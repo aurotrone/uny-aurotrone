@@ -63,7 +63,7 @@ it("middle-truncates long out-of-root source paths for table rows", () => {
 });
 
 it("ignores untrusted explicit env override for the stock source root", () => {
-  const homeDir = path.resolve(path.sep, "tmp", "o-home");
+  const homeDir = path.resolve(path.sep, "tmp", "aurotrone-home");
   const rawEnv = {
     AUROTRONE_BUNDLED_PLUGINS_DIR: "~/bundled",
     AUROTRONE_STATE_DIR: "~/state",

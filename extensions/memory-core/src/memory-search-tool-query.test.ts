@@ -1,8 +1,8 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   MemorySearchManager,
   MemorySearchResult,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { afterEach, expect, it, vi } from "vitest";
 import { executeMemorySearchToolQuery } from "./memory-search-tool-query.js";
 import { filterMemorySearchHitsBySessionVisibility } from "./session-search-visibility.js";

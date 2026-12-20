@@ -1,6 +1,6 @@
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { OAgentDatabaseReadOnlyResult } from "../../state/o-agent-db-readonly-open.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabaseReadOnlyResult } from "../../state/aurotrone-agent-db-readonly-open.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { readTranscriptContextVersionInTransaction } from "./session-accessor.sqlite-transcript-state.js";
 import { readHotSessionTranscriptSnapshot } from "./session-cold-storage-state.js";
@@ -13,7 +13,7 @@ import {
 } from "./session-transcript-read-bytes.js";
 import { readTranscriptPayload } from "./transcript-payload.js";
 
-type ExportDatabase = Pick<OAgentDatabase, "db" | "path">;
+type ExportDatabase = Pick<AurotroneAgentDatabase, "db" | "path">;
 
 type DeferredTranscriptRows = {
   deferred?: { afterSeq?: number; throughSeq: number; version: SessionTranscriptContextVersion };
@@ -23,7 +23,7 @@ type TranscriptPayloadSlice = { payloads: Array<string | undefined>; resumeAfter
 
 type TranscriptExportSliceParams<Snapshot> = {
   sessionId: string;
-  transaction: <T>(read: (database: ExportDatabase) => T) => OAgentDatabaseReadOnlyResult<T>;
+  transaction: <T>(read: (database: ExportDatabase) => T) => AurotroneAgentDatabaseReadOnlyResult<T>;
   readHead: (database: ExportDatabase, slicing?: { deferAboveBytes: number }) => Snapshot | "cold";
   batchHead?: Snapshot;
   projectEvent?: (event: TranscriptEvent) => TranscriptEvent;
@@ -132,7 +132,7 @@ function hotExportSnapshot<Snapshot>(sessionId: string, snapshot: Snapshot | "co
 }
 
 function readTranscriptPayloadSlice(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   { throughSeq }: { throughSeq: number },
   afterSeq: number | undefined,

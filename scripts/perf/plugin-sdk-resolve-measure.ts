@@ -8,7 +8,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { getPluginCache } from "../../src/plugins/plugin-cache.js";
-import { installOPluginSdkNativeResolver } from "../../src/plugins/plugin-sdk-native-resolver.js";
+import { installAurotronePluginSdkNativeResolver } from "../../src/plugins/plugin-sdk-native-resolver.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -54,17 +54,17 @@ try {
       JSON.stringify({
         name: "aurotrone",
         type: "module",
-        bin: { aurotrone: "./o.mjs" },
+        bin: { aurotrone: "./aurotrone.mjs" },
         exports: { "./plugin-sdk/core": "./dist/plugin-sdk/core.js" },
       }),
     );
-    write(path.join(host, "o.mjs"), "export {};\n");
+    write(path.join(host, "aurotrone.mjs"), "export {};\n");
     write(path.join(host, "dist/plugin-sdk/core.js"), "export const sdk = true;\n");
     const loader = path.join(host, "dist/plugins/loader.js");
     write(loader, "export {};\n");
     const entry = path.join(host, "external-plugin/index.js");
     write(entry, `export const index = ${index};\n`);
-    installOPluginSdkNativeResolver({
+    installAurotronePluginSdkNativeResolver({
       moduleUrl: pathToFileURL(loader).href,
       pluginModulePath: entry,
       pluginSdkResolution: "dist",
@@ -84,12 +84,12 @@ try {
     const entry = path.join(root, "entry.ts");
     write(
       entry,
-      'export function read() { return require("o/plugin-sdk/fixture").marker; }',
+      'export function read() { return require("aurotrone/plugin-sdk/fixture").marker; }',
     );
     const loader = getCachedPluginModuleLoader({
       modulePath: entry,
       importerUrl: import.meta.url,
-      aliasMap: { "o/plugin-sdk/fixture": sdkPath },
+      aliasMap: { "aurotrone/plugin-sdk/fixture": sdkPath },
       tryNative: false,
     });
     readSdk = (loader(entry) as { read(this: void): unknown }).read;

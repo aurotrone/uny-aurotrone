@@ -1,11 +1,11 @@
-import { ensureStatePostgresFragment, isStatePostgres } from "../state/o-state-db-engine.js";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import { hasOrphanTaskDeliveryRows } from "../state/o-state-db-task-delivery-recovery-preservation.js";
+import { ensureStatePostgresFragment, isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import { hasOrphanTaskDeliveryRows } from "../state/aurotrone-state-db-task-delivery-recovery-preservation.js";
 import {
-  runOStateWriteTransaction,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
-import { isOStateWriteContentionError } from "../state/o-state-ownership.js";
+  runAurotroneStateWriteTransaction,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
+import { isAurotroneStateWriteContentionError } from "../state/aurotrone-state-ownership.js";
 import { formatErrorMessage } from "./errors.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { isPostgresSqlConnection } from "./sql-connection.js";
@@ -43,7 +43,7 @@ export function runUpdateRunAdmission<T>(
       throw new Error(orphanHint);
     }
     try {
-      return runExistingOStateWriteTransaction(
+      return runExistingAurotroneStateWriteTransaction(
         ({ db, recoveryChanges }) => admitted(db, recoveryChanges),
         options,
         {
@@ -61,7 +61,7 @@ export function runUpdateRunAdmission<T>(
           { cause: error },
         );
       }
-      if (isOStateWriteContentionError(error)) {
+      if (isAurotroneStateWriteContentionError(error)) {
         throw new UpdateRunAdmissionBusyError(
           "Update history is busy. Admission was deferred; previous history is unchanged. Retry `aurotrone update` after the current database writer finishes.",
           { cause: error },
@@ -71,7 +71,7 @@ export function runUpdateRunAdmission<T>(
     }
   }
   if (isStatePostgres()) {
-    return withOStateStartupMigrationCheckpointDatabase((db) => {
+    return withAurotroneStateStartupMigrationCheckpointDatabase((db) => {
       if (!isPostgresSqlConnection(db)) {
         throw new Error("PostgreSQL update admission requires its selected engine");
       }
@@ -79,7 +79,7 @@ export function runUpdateRunAdmission<T>(
       return admitted(db, []);
     }, options);
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       db.exec(updateRunLedgerSchema); // sqlite-allow-raw -- Canonical first-use ledger DDL in its write transaction.
       return admitted(db, []);

@@ -721,7 +721,7 @@ function DetailPanel(props: ChatDetailPanelProps, host: ChatDetailPanelElement) 
   return <SidebarPanel {...lifecycle.snapshot()} />;
 }
 
-export const ChatDetailPanel = defineSolidBridge("o-chat-detail-panel", DetailPanel, {
+export const ChatDetailPanel = defineSolidBridge("aurotrone-chat-detail-panel", DetailPanel, {
   properties: chatDetailPanelProperties,
   ...detailPanelOperationLifetime,
 });

@@ -22,7 +22,7 @@ This is **not** a proof that Aurotrone is secure in all respects, and it does no
 
 ## Where the models live
 
-Models were maintained in a separate repo: `vignesh07/o-formal-models`.
+Models were maintained in a separate repo: `vignesh07/aurotrone-formal-models`.
 
 <Note>
 That repository is currently unreachable (GitHub returns "Repository not found" as of this writing). If it is still broken for you, ask in the Aurotrone maintainer channels for the current location before assuming the models were removed.

@@ -2,7 +2,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setImmediate } from "node:timers/promises";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getModelLlmRuntime } from "../../llm/model-runtime-binding.js";
 import * as llmStream from "../../llm/stream.js";
 import type { Model } from "../../llm/types.js";
@@ -152,12 +152,12 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 }};`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     providers: [id],
     configSchema: { type: "object", properties: {}, additionalProperties: false },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { pdfModel: { primary: `${id}/pdf-model` } } },
     models: {
       providers: {
@@ -274,7 +274,7 @@ it("normalizes a captured manifest alias once through PDF execution", async () =
     id: provider,
     body: `module.exports = { id: ${JSON.stringify(provider)}, register(api) { api.registerProvider({ id: ${JSON.stringify(provider)}, label: "PDF alias fixture", auth: [] }); } };`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id: provider,
     providers: [provider],
     configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -292,7 +292,7 @@ it("normalizes a captured manifest alias once through PDF execution", async () =
       },
     },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { pdfModel: { primary: `${provider}/entry` } } },
     models: { providers: { [provider]: { baseUrl, apiKey: "synthetic-fixture", models: [] } } },
     plugins: { allow: [provider], load: { paths: [plugin.file] }, slots: { memory: "none" } },

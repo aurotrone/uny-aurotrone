@@ -11,9 +11,9 @@ import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import { writeArtifacts as writeTree } from "./public-surface.test-support.js";
 
 const host = vi.hoisted(() => ({ root: "" }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRootSync: () => host.root,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRootSync: () => host.root,
 }));
 
 const commit = "a".repeat(40);
@@ -37,7 +37,7 @@ function fixture(stagedCommit?: string) {
       name: "@aurotrone/codex",
       aurotrone: { extensions: ["./index.js"] },
     },
-    "dist/extensions/codex/o.plugin.json": { id: "codex", configSchema: {} },
+    "dist/extensions/codex/aurotrone.plugin.json": { id: "codex", configSchema: {} },
     "dist/extensions/codex/index.js": "export default {};\n",
   });
   vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", undefined);

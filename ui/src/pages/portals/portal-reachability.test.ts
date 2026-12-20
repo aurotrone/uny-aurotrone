@@ -44,7 +44,7 @@ describe("probePortalReachable", () => {
         return Promise.reject(new TypeError("Failed to fetch"));
       }),
     );
-    await expect(probePortalReachable("http://127.0.0.1:42065/?o_portal=abc")).resolves.toBe(
+    await expect(probePortalReachable("http://127.0.0.1:42065/?aurotrone_portal=abc")).resolves.toBe(
       expected,
     );
   });

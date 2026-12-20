@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { extractToolPayload as extractQaToolPayload } from "o/plugin-sdk/tool-payload";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
 import { describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { QaSuiteScenarioSkipError } from "./errors.js";
@@ -408,7 +408,7 @@ function runGoalFlow(order: GoalFlowOrder) {
           receipt.kind === "nested"
             ? {
                 role: "custom",
-                customType: "o.nested-tool.v1",
+                customType: "aurotrone.nested-tool.v1",
                 display: true,
                 excludeFromContext: true,
                 content: "",
@@ -432,14 +432,14 @@ function runGoalFlow(order: GoalFlowOrder) {
                 toolName: "update_goal",
                 isError: false,
                 timestamp,
-                __o: { runId },
+                __aurotrone: { runId },
                 ...goalResult,
               };
         const terminal = (id: string, text: string) => ({
           message: {
             role: "assistant",
             stopReason: "stop",
-            __o: {
+            __aurotrone: {
               runId: id,
               ...(receipt.kind !== "nested"
                 ? { mirrorOrigin: "codex-app-server", runTerminal: true }
@@ -453,7 +453,7 @@ function runGoalFlow(order: GoalFlowOrder) {
           message: {
             role: "user",
             content: "continue",
-            __o: { transport: { messageId: inbound.id } },
+            __aurotrone: { transport: { messageId: inbound.id } },
           },
         };
         const read = {

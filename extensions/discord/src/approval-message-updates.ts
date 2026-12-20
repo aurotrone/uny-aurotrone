@@ -1,4 +1,4 @@
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import { parseExecApprovalData } from "./approval-custom-id.js";
 import { parseCustomId } from "./internal/components.base.js";
 

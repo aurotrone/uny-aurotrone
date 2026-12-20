@@ -10,8 +10,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { zstdCompressSync } from "node:zlib";
 import type { SessionColdRecord } from "../../src/config/sessions/session-cold-storage-codec.js";
-import type { OConfig } from "../../src/config/types.o.js";
-import type { DB } from "../../src/state/o-agent-db.generated.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
 
 const { values } = parseArgs({
   options: {
@@ -35,7 +35,7 @@ assert(
 const root = path.resolve(values["state-dir"]);
 const options = { agentId: "main", path: path.join(root, "agent.sqlite") };
 const stamp = Date.UTC(2026, 8, 1, 12);
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: { enabled: false },
   agents: { entries: { main: { workspace: path.join(root, "workspace") } } },
   session: { store: options.path },
@@ -59,8 +59,8 @@ process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
 process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
 process.env.TMPDIR = path.join(root, "tmp");
 
-const agent = await import("../../src/state/o-agent-db.js");
-const state = await import("../../src/state/o-state-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
 const { executeSqliteQuerySync: query, getNodeSqliteKysely: sql } =
   await import("../../src/infra/kysely-sync.js");
 const { formatSqliteSessionFileMarker } =
@@ -183,7 +183,7 @@ async function prepare() {
     const archivePath = resolveSessionColdArchivePath(options.path, `${hash}.jsonl.zst`);
     mkdirSync(path.dirname(archivePath), { recursive: true });
     writeFileSync(archivePath, bytes);
-    agent.runOAgentWriteTransaction(({ db }) => {
+    agent.runAurotroneAgentWriteTransaction(({ db }) => {
       const k = sql<DB>(db);
       query(
         db,
@@ -221,7 +221,7 @@ async function prepare() {
   }
   const { writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-  agent.runOAgentWriteTransaction((database) => {
+  agent.runAurotroneAgentWriteTransaction((database) => {
     for (let index = fixture.sessions; index < fixture.metadata; index++) {
       writeSessionEntry(database, `agent:main:metadata-${index}`, {
         sessionId: `metadata-${index}`,
@@ -348,7 +348,7 @@ async function measure() {
   const { resolveUsageCostPricingFingerprint } =
     await import("../../src/infra/session-cost-usage-pricing-context.js");
   setRuntimeConfigSnapshot(config);
-  const database = agent.openOAgentDatabase(options);
+  const database = agent.openAurotroneAgentDatabase(options);
   const counts = () => {
     const k = sql<DB>(database.db);
     return {
@@ -415,7 +415,7 @@ async function measure() {
     transactionCount?: number;
     workerOperations?: string[];
   }[] = [];
-  const diagnostics = channel("o.agent-database.reservation");
+  const diagnostics = channel("aurotrone.agent-database.reservation");
   const observe = (message: unknown) => {
     reservations.push(message as (typeof reservations)[number]);
   };
@@ -661,6 +661,6 @@ try {
     await measure();
   }
 } finally {
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }

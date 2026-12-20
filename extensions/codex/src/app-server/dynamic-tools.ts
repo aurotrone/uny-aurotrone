@@ -1,4 +1,4 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   createAgentToolResultMiddlewareRunner,
   extractMessagingToolSend,
@@ -26,7 +26,7 @@ import {
   sanitizeToolResult,
   type AnyAgentTool,
   type MessagingToolSend,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   collectAgentHarnessMessagingMediaUrls,
   copyInternalToolResultState,
@@ -41,15 +41,15 @@ import {
   type AgentHarnessToolResultTelemetry,
   type AcceptedSessionSpawn,
   type AgentHarnessToolExecutionSnapshot,
-} from "o/plugin-sdk/agent-harness-tool-runtime";
-import { emitTrustedDiagnosticEvent } from "o/plugin-sdk/diagnostic-runtime";
-import type { RemoteWorkspaceFileReader } from "o/plugin-sdk/file-access-runtime";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { emitTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   asNonArrayRecord,
   asOptionalRecord,
   isRecord,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   computerFrameImageIdentity,
   invalidateCodexComputerFrame,

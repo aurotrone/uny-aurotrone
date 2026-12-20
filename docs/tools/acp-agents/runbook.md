@@ -51,7 +51,7 @@ Quick `/acp` flow from chat:
     - `cancel` aborts the active turn when the backend supports cancellation; it does not delete the binding or session metadata.
     - Turn completion waits for queued output delivery. If delivery fails, Aurotrone cancels the active turn and waits for backend cleanup before starting the next queued turn, within the configured turn timeout.
     - `close` ends the ACP session from Aurotrone's point of view and removes the binding. A harness may still keep its own upstream history if it supports resume.
-    - The acpx plugin cleans up O-owned wrapper and adapter process trees after `close`, and reaps stale O-owned ACPX orphans during Gateway startup.
+    - The acpx plugin cleans up Aurotrone-owned wrapper and adapter process trees after `close`, and reaps stale Aurotrone-owned ACPX orphans during Gateway startup.
     - Idle runtime workers are eligible for cleanup after the built-in idle period; stored session metadata remains available for `/acp sessions`.
 
   </Accordion>

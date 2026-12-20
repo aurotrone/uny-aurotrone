@@ -40,7 +40,7 @@ const { postJsonRequestMock, resolveProviderHttpRequestConfigMock } = vi.hoisted
 }));
 
 // mock-isolation: Capture speech HTTP requests while retaining real response decoding, with no network access.
-vi.mock("o/plugin-sdk/provider-http", async () => {
+vi.mock("aurotrone/plugin-sdk/provider-http", async () => {
   const { assertOkOrThrowHttpError, readProviderBinaryResponse } =
     await import("../agents/provider-http-errors.js");
   return {

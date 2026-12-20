@@ -220,17 +220,17 @@ function resolveAgentActivation(
     log.warn(`ignoring Agent Plugins extensions in ${manifestPath}: expected an object`);
     return undefined;
   }
-  const oExtension = raw.extensions[AGENT_BUNDLE_EXTENSION_NAMESPACE];
-  if (oExtension === undefined) {
+  const aurotroneExtension = raw.extensions[AGENT_BUNDLE_EXTENSION_NAMESPACE];
+  if (aurotroneExtension === undefined) {
     return undefined;
   }
-  if (!isRecord(oExtension)) {
+  if (!isRecord(aurotroneExtension)) {
     log.warn(
       `ignoring Agent Plugins ${AGENT_BUNDLE_EXTENSION_NAMESPACE} extension in ${manifestPath}: expected an object`,
     );
     return undefined;
   }
-  return normalizeManifestActivation(oExtension.activation);
+  return normalizeManifestActivation(aurotroneExtension.activation);
 }
 
 export function loadBundleManifest(params: {

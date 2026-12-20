@@ -7,7 +7,7 @@ import {
   readTerminalSourceReplyDeliveryMirror,
 } from "../shared/chat-message-content.js";
 import { MODEL_FALLBACK_NOTICE_KIND } from "../shared/model-fallback-notice.js";
-import { isODeliveryMirrorAssistantMessage } from "../shared/transcript-only-o-assistant.js";
+import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
 import { readNestedToolActivity } from "./nested-tool-activity.js";
 import {
   readSessionTranscriptRunId,
@@ -25,7 +25,7 @@ export function isAssistantResultEventForRun(event: unknown, runId: string): boo
   ) {
     return false;
   }
-  const mirror = event.message.oDeliveryMirror;
+  const mirror = event.message.aurotroneDeliveryMirror;
   if (
     isRecord(mirror) &&
     (mirror.kind === MODEL_FALLBACK_NOTICE_KIND ||
@@ -121,7 +121,7 @@ export function matchesTranscriptEvent(
       (match.runId === undefined || readSessionTranscriptRunId(message) === match.runId) &&
       (projection === "navigation" ||
         !match.deliveryMirror ||
-        isODeliveryMirrorAssistantMessage(message))
+        isAurotroneDeliveryMirrorAssistantMessage(message))
     );
   }
   return message?.role === "assistant" && readSessionTranscriptRunId(message) === match.runId;

@@ -40,12 +40,12 @@ export type PluginInstallRuntime = Awaited<ReturnType<typeof loadPluginInstallRu
 
 export const defaultLogger: PluginInstallLogger = {};
 
-export function formatUnresolvedOPeerLinkError(packageName: string): string {
-  return `Installed plugin ${packageName} declares an aurotrone dependency, but Aurotrone could not create a plugin-local node_modules/o link. Run from a packaged Aurotrone install or reinstall Aurotrone, then retry.`;
+export function formatUnresolvedAurotronePeerLinkError(packageName: string): string {
+  return `Installed plugin ${packageName} declares an aurotrone dependency, but Aurotrone could not create a plugin-local node_modules/aurotrone link. Run from a packaged Aurotrone install or reinstall Aurotrone, then retry.`;
 }
 
 const MISSING_EXTENSIONS_ERROR =
-  'package.json missing o.extensions; update the plugin package to include o.extensions (for example ["./dist/index.js"]). See https://docs.o.ai/help/troubleshooting#plugin-install-fails-with-missing-o-extensions';
+  'package.json missing aurotrone.extensions; update the plugin package to include aurotrone.extensions (for example ["./dist/index.js"]). See https://docs.aurotrone.ai/help/troubleshooting#plugin-install-fails-with-missing-aurotrone-extensions';
 export async function readOptionalPackageManifest(params: {
   runtime: PluginInstallRuntime;
   packageDir: string;
@@ -65,7 +65,7 @@ export async function readOptionalPackageManifest(params: {
   }
 }
 
-export function ensureOExtensions(params: { manifest: PackageManifest }):
+export function ensureAurotroneExtensions(params: { manifest: PackageManifest }):
   | {
       ok: true;
       entries: string[];
@@ -86,7 +86,7 @@ export function ensureOExtensions(params: { manifest: PackageManifest }):
   if (resolved.status === "empty") {
     return {
       ok: false,
-      error: "package.json o.extensions is empty",
+      error: "package.json aurotrone.extensions is empty",
       code: PLUGIN_INSTALL_ERROR_CODE.EMPTY_AUROTRONE_EXTENSIONS,
     };
   }
@@ -388,7 +388,7 @@ export async function installPluginDirectoryIntoExtensions(params: {
     copyErrorPrefix: params.copyErrorPrefix,
     hasDeps: params.hasDeps,
     prepareOnly: params.prepareOnly,
-    omitOHostDependency: true,
+    omitAurotroneHostDependency: true,
     sourceHardlinks: params.sourceHardlinks ?? "reject",
     depsLogMessage: params.depsLogMessage,
     afterCopy: async (stagedDir: string) => {

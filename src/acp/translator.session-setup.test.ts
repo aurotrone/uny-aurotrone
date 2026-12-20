@@ -143,7 +143,7 @@ it("replays transcript text and thinking with current session controls and usage
 it.each([false, true])(
   "restores a split reply once unless the chat changes: %s",
   async (changed) => {
-    const note = { role: "assistant", content: "Checking", __o: { id: "reply" } };
+    const note = { role: "assistant", content: "Checking", __aurotrone: { id: "reply" } };
     const text = (value: string) => ({ type: "text", text: value });
     const { agent, sessionUpdate } = createPromptScenario({
       request: (method, params) => {
@@ -166,7 +166,7 @@ it.each([false, true])(
           hasMore: true,
           nextOffset: 2,
           messages: [
-            { ...note, __o: { id: "reply", truncated: true } },
+            { ...note, __aurotrone: { id: "reply", truncated: true } },
             { ...note, content: "Done" },
           ],
         };
@@ -192,7 +192,7 @@ it.each([false, true])(
 );
 
 it.each([false, true])("reloads a single clipped page unless it changes: %s", async (changed) => {
-  const user = { role: "user", __o: { id: "paste", truncated: true } };
+  const user = { role: "user", __aurotrone: { id: "paste", truncated: true } };
   let expanded = false;
   const { agent, sessionUpdate } = createPromptScenario({
     request: (method) => {

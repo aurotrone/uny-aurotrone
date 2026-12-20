@@ -1,7 +1,7 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getSessionKysely } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { readInheritedThrough } from "../config/sessions/transcript-header.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
 

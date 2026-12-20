@@ -8,17 +8,17 @@ import {
   readWorkspaceStateSnapshot,
   replaceWorkspaceAttestation,
 } from "../agents/workspace-state-store.js";
-import { withExistingOStateSchema } from "../state/o-state-db-schema-policy.js";
+import { withExistingAurotroneStateSchema } from "../state/aurotrone-state-db-schema-policy.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import type { OStateWorkerLeaseContext } from "../state/o-state-lease-context.js";
-import { runWithOStateLeasesWorker } from "../state/o-state-lease-worker-operation.js";
-import { withOStateLeaseAsync } from "../state/o-state-lease.js";
-import type { OStateLeaseIdentity } from "../state/o-state-lease.types.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import type { AurotroneStateWorkerLeaseContext } from "../state/aurotrone-state-lease-context.js";
+import { runWithAurotroneStateLeasesWorker } from "../state/aurotrone-state-lease-worker-operation.js";
+import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
+import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
   mergeWorkspaceBootstrapSetupStateForAdd,
   rollbackWorkspaceBootstrapSeedForAdd,
@@ -26,7 +26,7 @@ import {
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -39,8 +39,8 @@ const bootstrapSha256 = "a".repeat(64);
 
 type Fixture = {
   workspaceDir: string;
-  context: OStateWorkerContext;
-  leases: readonly OStateWorkerLeaseContext[];
+  context: AurotroneStateWorkerContext;
+  leases: readonly AurotroneStateWorkerLeaseContext[];
   read: () => ReturnType<typeof readWorkspaceStateSnapshot>;
 };
 
@@ -55,14 +55,14 @@ async function withAddLeases(run: (fixture: Fixture) => Promise<void>) {
   };
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", env.AUROTRONE_CONFIG_PATH);
-  const database = openOStateDatabase({ env });
-  await withExistingOStateSchema({ path: database.path }, async () => {
-    const context = captureOStateWorkerContext({ env });
-    await withOStateLeaseAsync(
+  const database = openAurotroneStateDatabase({ env });
+  await withExistingAurotroneStateSchema({ path: database.path }, async () => {
+    const context = captureAurotroneStateWorkerContext({ env });
+    await withAurotroneStateLeaseAsync(
       lease("core:template-add-allocation"),
       context,
       async (allocation) =>
-        withOStateLeaseAsync(lease("core:agent-deletion"), context, async (agent) => {
+        withAurotroneStateLeaseAsync(lease("core:agent-deletion"), context, async (agent) => {
           await Promise.all([allocation.assertOwned(), agent.assertOwned()]);
           await run({
             workspaceDir,
@@ -140,13 +140,13 @@ it.each(["missing", "mismatched", "duplicate", "stale"] as const)(
   "refuses %s lease facts without publishing bootstrap setup",
   async (mode) => {
     await withAddLeases(async (fixture) => {
-      const mutation = runWithOStateLeasesWorker(
+      const mutation = runWithAurotroneStateLeasesWorker(
         fixture.leases,
         fixture.context,
         (scope, identities) => {
           const first = expectDefined(identities[0], "allocation identity");
           const second = expectDefined(identities[1], "agent identity");
-          const leases: readonly OStateLeaseIdentity[] | undefined = {
+          const leases: readonly AurotroneStateLeaseIdentity[] | undefined = {
             missing: undefined,
             mismatched: [second, first],
             duplicate: [first, first],
@@ -192,7 +192,7 @@ it.each(["seed", "rollback"] as const)(
       let current = true;
       const revoked = new Error("Template Add authority retired before commit");
       await expect(
-        runWithOStateLeasesWorker(
+        runWithAurotroneStateLeasesWorker(
           fixture.leases,
           fixture.context,
           (scope, leases) =>

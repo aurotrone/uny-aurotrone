@@ -1,12 +1,12 @@
 import * as crypto from "node:crypto";
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
 import {
   isRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   readStringValue as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { AurotroneConfig, PluginRuntime, RuntimeEnv, HistoryEntry } from "../runtime-api.js";
 import { raceWithTimeoutAndAbort } from "./async.js";
 import { handleFeishuMessage } from "./bot.js";

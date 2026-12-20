@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import * as agentHarnessRuntime from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import * as agentHarnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createPluginRecord,
   createPluginRegistry,
   createPluginRuntimeMock,
   disposePluginRegistryInstances,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import { itemNotification } from "./protocol.test-helpers.js";
 import { startClockControlledAttempt } from "./run-attempt-lifecycle.test-support.js";
@@ -24,7 +24,7 @@ import {
   readTranscriptMessagesByIdentity,
 } from "./sqlite-session.test-helpers.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof agentHarnessRuntime>();
   return { ...actual, setActiveEmbeddedRun: vi.fn(actual.setActiveEmbeddedRun) };
 });

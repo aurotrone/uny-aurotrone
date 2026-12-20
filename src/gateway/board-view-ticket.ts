@@ -10,7 +10,7 @@ import { getOrCreateWeakOwnerMap } from "../shared/weak-owner-map.js";
 import type { GatewayContextResolver, GatewayRequestContext } from "./server-methods/types.js";
 import type { RemoteIngressPrincipalSnapshot } from "./server/client-identity-types.js";
 
-export const BOARD_HTTP_PATH_PREFIX = "/__o__/board/";
+export const BOARD_HTTP_PATH_PREFIX = "/__aurotrone__/board/";
 export const BOARD_VIEW_TICKET_TTL_MS = 20 * 60_000;
 
 const BOARD_VIEW_TICKET_SCOPE = "board-widget-view";

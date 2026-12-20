@@ -9,14 +9,14 @@ import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-reade
 import { reconstructAgentDeletionJournal } from "../state/agent-deletion-journal-recovery.js";
 import { readAgentDatabaseDeletionSnapshot } from "../state/agent-deletion-journal.read.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { countBlockingSessionSqliteIssues } from "./doctor-session-sqlite-types.js";
 import {
   jsonl,
@@ -29,7 +29,7 @@ import { expectMissing } from "./doctor-session-sqlite.publication-spies.test-su
 import { writeState } from "./doctor-session-sqlite.test-support.js";
 
 it("receipts indexless configured history and archives retired history while a plugin is pending", async () => {
-  await withOTestState({ label: "indexless-deferred-fleet" }, async (state) => {
+  await withAurotroneTestState({ label: "indexless-deferred-fleet" }, async (state) => {
     const f = await seedRetainedSource(state, "default", "codex");
     const { cfg, storePath } = f;
     cfg.agents = { entries: { main: {}, active: {} } };
@@ -137,7 +137,7 @@ it("receipts indexless configured history and archives retired history while a p
 it.each(["missing", "reconstructed-then-missing"] as const)(
   "preserves conflicting retained sources while deletion history is %s",
   async (history) => {
-    await withOTestState({ label: `r16-recover-${history}` }, async (state) => {
+    await withAurotroneTestState({ label: `r16-recover-${history}` }, async (state) => {
       const f = await seedRetainedSource(state);
       const { cfg, storePath } = f;
       const imported = await f.run();
@@ -153,8 +153,8 @@ it.each(["missing", "reconstructed-then-missing"] as const)(
         .replace('"content":"kept"', '"content":"conflict-after-hold"');
       fs.writeFileSync(transcript, changed);
       const indexBefore = fs.readFileSync(storePath);
-      await closeOAgentDatabasesAsync();
-      runOStateWriteTransaction(
+      await closeAurotroneAgentDatabasesAsync();
+      runAurotroneStateWriteTransaction(
         (database) => {
           database.db.exec("DROP TABLE agent_deletion_journal");
           if (history !== "missing") {
@@ -202,13 +202,13 @@ it.each(["missing", "reconstructed-then-missing"] as const)(
 );
 
 it("holds an existing unconfigured database before importing legacy sessions with unknown history", async () => {
-  await withOTestState({ label: "existing-database-unknown-history" }, async (state) => {
-    openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "existing-database-unknown-history" }, async (state) => {
+    openAurotroneStateDatabase({ env: state.env });
     const sessionsDir = state.sessionsDir("retained");
     const agentDir = state.agentDir("retained");
     fs.mkdirSync(sessionsDir, { recursive: true });
-    const sqlitePath = path.join(agentDir, "o-agent.sqlite");
-    const database = openOAgentDatabase({
+    const sqlitePath = path.join(agentDir, "aurotrone-agent.sqlite");
+    const database = openAurotroneAgentDatabase({
       agentId: "retained",
       path: sqlitePath,
       env: state.env,
@@ -216,7 +216,7 @@ it("holds an existing unconfigured database before importing legacy sessions wit
     database.db.exec(
       "CREATE TABLE retained_content (value TEXT); INSERT INTO retained_content VALUES ('keep');",
     );
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const storePath = path.join(sessionsDir, "sessions.json");
     const transcriptPath = path.join(sessionsDir, "legacy-kept.jsonl");
     fs.writeFileSync(

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -10,7 +10,7 @@ import {
   createTestConfigSnapshot,
 } from "../commands/test-runtime-config-helpers.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import {
   createPluginManifestRecordFixture as createPluginManifestRecord,
   createPluginMetadataSnapshotFixture as createPluginMetadataSnapshot,
@@ -183,8 +183,8 @@ vi.mock("../runtime.js", async () => {
 });
 
 function buildSnapshot(params: {
-  resolved: OConfig;
-  config: OConfig;
+  resolved: AurotroneConfig;
+  config: AurotroneConfig;
 }): ConfigFileSnapshot {
   return {
     ...createTestConfigSnapshot(params.resolved, params.config),
@@ -193,12 +193,12 @@ function buildSnapshot(params: {
   };
 }
 
-function setSnapshot(resolved: OConfig, config: OConfig = resolved) {
+function setSnapshot(resolved: AurotroneConfig, config: AurotroneConfig = resolved) {
   mockReadConfigFileSnapshot.mockResolvedValue(buildSnapshot({ resolved, config }));
 }
 
-function setGatewaySnapshot(secrets?: OConfig["secrets"]): void {
-  const resolved: OConfig = {
+function setGatewaySnapshot(secrets?: AurotroneConfig["secrets"]): void {
+  const resolved: AurotroneConfig = {
     gateway: { port: 18789 },
     ...(secrets ? { secrets } : {}),
   };
@@ -222,7 +222,7 @@ function writeSecurePluginEntrypoint(pathname: string, contents: string): void {
   fs.chmodSync(pathname, 0o644);
 }
 
-function withRuntimeDefaults(resolved: OConfig): OConfig {
+function withRuntimeDefaults(resolved: AurotroneConfig): AurotroneConfig {
   return {
     ...resolved,
     agents: {
@@ -269,12 +269,12 @@ async function runValidateJsonAndGetPayload() {
   };
 }
 
-function firstWrittenConfig(): OConfig {
+function firstWrittenConfig(): AurotroneConfig {
   const written = mockCall(mockWriteConfigFile)[0];
   if (!written) {
     throw new Error("expected written config");
   }
-  return written as OConfig;
+  return written as AurotroneConfig;
 }
 
 function firstWriteConfigOptions(): Parameters<ConfigCliWriter>[1] {
@@ -411,8 +411,8 @@ describe("config cli", () => {
         name: "plugin install records",
         args: [
           "set",
-          'plugins.installs["o-web-search"].spec',
-          '"@ollama/o-web-search@0.2.2"',
+          'plugins.installs["aurotrone-web-search"].spec',
+          '"@ollama/aurotrone-web-search@0.2.2"',
           "--strict-json",
           "--dry-run",
         ],
@@ -471,7 +471,7 @@ describe("config cli", () => {
     ] as const)(
       "cleans up inactive gateway credentials from $name",
       async ({ before, args, after, removed }) => {
-        const resolved: OConfig = {
+        const resolved: AurotroneConfig = {
           gateway: { auth: before },
         };
         setSnapshot(resolved);
@@ -485,7 +485,7 @@ describe("config cli", () => {
     );
 
     it("rejects protected model map replacement unless explicitly requested", async () => {
-      const resolved: OConfig = {
+      const resolved: AurotroneConfig = {
         agents: {
           defaults: {
             models: {
@@ -512,7 +512,7 @@ describe("config cli", () => {
       const refId = "REDIRECTED_REF_ID";
       const resolved = {
         channels: { discord: { accounts: [{ token: existingValue }] } },
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
       setSnapshot(resolved);
 
       await expect(
@@ -662,7 +662,7 @@ describe("config cli", () => {
     it.skipIf(process.platform === "win32")(
       "reports exec provider command-path errors in --json validate output",
       async () => {
-        const root = tempDirs.make("o-config-validate-json-link-");
+        const root = tempDirs.make("aurotrone-config-validate-json-link-");
         const symlinkPath = path.join(root, "node-link");
         fs.symlinkSync(process.execPath, symlinkPath);
         setGatewaySnapshot({
@@ -727,7 +727,7 @@ describe("config cli", () => {
     it("writes array-indexed sibling SecretRefs to their registered ref path in batch mode", async () => {
       const resolved = {
         channels: { discord: { accounts: [{ token: "existing-token" }] } },
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
       const ref = { source: "env", provider: "default", id: "DISCORD_ACCOUNT_TOKEN" };
       const configPath = "channels.discord.accounts[0].token";
       setSnapshot(resolved);
@@ -750,7 +750,7 @@ describe("config cli", () => {
     it("keeps a quoted numeric record key distinct from an array-indexed secret target", async () => {
       const resolved = {
         channels: { discord: { accounts: { "0": { token: "existing-token" } } } },
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
       const ref = { source: "env", provider: "default", id: "DISCORD_ACCOUNT_TOKEN" };
       setSnapshot(resolved);
 
@@ -811,7 +811,7 @@ describe("config cli", () => {
 
     it("preserves normal provider env keys and literal values", async () => {
       setGatewaySnapshot();
-      const command = path.join(tempDirs.make("o-config-provider-env-"), "resolver");
+      const command = path.join(tempDirs.make("aurotrone-config-provider-env-"), "resolver");
       writeSecurePluginEntrypoint(command, "// Fixture command; never executed.\n");
       await runConfigSet(
         "secrets.providers.runner",
@@ -849,7 +849,7 @@ describe("config cli", () => {
       ]),
     ])("does not disclose provider env values for a %s entry", async (_name, entry, message) => {
       const secret = "SYNTHETIC_PROVIDER_ENV_SECRET";
-      const command = path.join(tempDirs.make("o-config-provider-key-"), "resolver");
+      const command = path.join(tempDirs.make("aurotrone-config-provider-key-"), "resolver");
       writeSecurePluginEntrypoint(command, "// Fixture command; never executed.\n");
 
       await expect(
@@ -875,7 +875,7 @@ describe("config cli", () => {
     it.skipIf(process.platform === "win32")(
       "rejects an unsafe exec provider command before writing",
       async () => {
-        const root = tempDirs.make("o-config-set-link-");
+        const root = tempDirs.make("aurotrone-config-set-link-");
         const symlinkPath = path.join(root, "node-link");
         fs.symlinkSync(process.execPath, symlinkPath);
         setGatewaySnapshot({
@@ -893,7 +893,7 @@ describe("config cli", () => {
     );
 
     it("fails dry-run when skipped exec refs use an unconfigured provider", async () => {
-      const resolved: OConfig = {
+      const resolved: AurotroneConfig = {
         gateway: { port: 18789 },
         secrets: {
           providers: {},
@@ -936,7 +936,7 @@ describe("config cli", () => {
     it("retains an existing object for an empty-object config patch", async () => {
       const slack = { enabled: true, mode: "socket" as const };
       setSnapshot({ channels: { slack } });
-      const pathname = writeTempJson5File("o-config-patch-empty", {
+      const pathname = writeTempJson5File("aurotrone-config-patch-empty", {
         channels: { slack: {} },
       });
       await runConfigPatch(pathname);
@@ -955,7 +955,7 @@ describe("config cli", () => {
           },
         };
         if (mode !== "referenced") {
-          const rootDir = tempDirs.make("o-config-plugin-provider-");
+          const rootDir = tempDirs.make("aurotrone-config-plugin-provider-");
           writeSecurePluginEntrypoint(path.join(rootDir, "index.js"), "export default {};\n");
           writeSecurePluginEntrypoint(
             path.join(rootDir, "resolve.mjs"),
@@ -970,7 +970,7 @@ describe("config cli", () => {
                   origin: "bundled",
                   rootDir,
                   source: path.join(rootDir, "index.js"),
-                  manifestPath: path.join(rootDir, "o.plugin.json"),
+                  manifestPath: path.join(rootDir, "aurotrone.plugin.json"),
                   secretProviderIntegrations: {
                     vault: { source: "exec", command: "${node}", args: ["./resolve.mjs"] },
                   },
@@ -986,10 +986,10 @@ describe("config cli", () => {
                 gateway: { auth: { mode: "token" } },
                 secrets: { providers: { team: provider } },
               }
-            : { secrets: { providers: {} } }) as unknown as OConfig,
+            : { secrets: { providers: {} } }) as unknown as AurotroneConfig,
         );
         const patch = writeTempJson5File(
-          "o-config-plugin-provider",
+          "aurotrone-config-plugin-provider",
           mode === "referenced"
             ? {
                 gateway: {
@@ -1029,9 +1029,9 @@ describe("config cli", () => {
     );
 
     it("reports schema errors for deeply nested replacement values without an engine failure", async () => {
-      const resolved = {} as unknown as OConfig;
+      const resolved = {} as unknown as AurotroneConfig;
       setSnapshot(resolved);
-      const pathname = path.join(tempDirs.make("o-config-deep-replacement-"), "patch.json5");
+      const pathname = path.join(tempDirs.make("aurotrone-config-deep-replacement-"), "patch.json5");
       const nestedArray = "[".repeat(20_000) + "0" + "]".repeat(20_000);
       fs.writeFileSync(pathname, `{agents:{defaults:{params:${nestedArray}}}}`, "utf8");
       await expect(
@@ -1064,7 +1064,7 @@ describe("config cli", () => {
     });
 
     it("emits structured JSON and actionable stderr for a missing patch file", async () => {
-      const file = "/nonexistent/o-config-json-patch.json5";
+      const file = "/nonexistent/aurotrone-config-json-patch.json5";
       const message = `--file not found: ${file}`;
       await expect(runConfigPatch(file, "--dry-run", "--json")).rejects.toThrow(ExitError);
 
@@ -1149,7 +1149,7 @@ describe("config cli", () => {
         message: "provider removed",
       },
     ])("fails dry-run when $name breaks an existing ref", async ({ args, message }) => {
-      const resolved: OConfig = {
+      const resolved: AurotroneConfig = {
         gateway: {
           port: 18789,
           auth: {
@@ -1205,7 +1205,7 @@ describe("config cli", () => {
 
   describe("config unset", () => {
     it("prints unset dry-run JSON for an absent path", async () => {
-      const resolved: OConfig = {
+      const resolved: AurotroneConfig = {
         gateway: { port: 18789 },
         tools: {
           profile: "coding",
@@ -1235,7 +1235,7 @@ describe("config cli", () => {
     it("reports No change when removing a normalized duplicate leaves config unchanged", async () => {
       const retired = "google/gemini-3-pro-preview";
       const canonical = "google/gemini-3.1-pro-preview";
-      const resolved: OConfig = {
+      const resolved: AurotroneConfig = {
         agents: {
           defaults: {
             models: {
@@ -1254,7 +1254,7 @@ describe("config cli", () => {
     });
 
     it("validates existing refs when unset dry-run removes secret defaults", async () => {
-      const resolved: OConfig = {
+      const resolved: AurotroneConfig = {
         gateway: {
           port: 18789,
           auth: { mode: "token", token: "${WEB_SEARCH_API_KEY}" },
@@ -1268,7 +1268,7 @@ describe("config cli", () => {
             vaultenv: { source: "env" },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       setSnapshot(resolved);
 
       await runConfigCommand(["config", "unset", "secrets.defaults", "--dry-run"]);
@@ -1293,7 +1293,7 @@ describe("config cli", () => {
             },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const runtimeMerged = {
         agents: {
           defaults: {
@@ -1302,7 +1302,7 @@ describe("config cli", () => {
             },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const aliasPath = 'agents.defaults.models["openai/gpt-5.4"].alias';
       setSnapshot(resolved, runtimeMerged);
 
@@ -1352,7 +1352,7 @@ describe("config cli", () => {
         name: "broad plugin removal",
         config: {
           plugins: {
-            load: { paths: ["/tmp/o-plugins-a"] },
+            load: { paths: ["/tmp/aurotrone-plugins-a"] },
             entries: { canvas: { enabled: true } },
           },
         },
@@ -1391,11 +1391,11 @@ describe("config cli", () => {
     it.each([false, true])(
       "resolves the active path without initializing state (json=%s)",
       async (json) => {
-        const home = tempDirs.make("o-config-file-");
+        const home = tempDirs.make("aurotrone-config-file-");
         const profile = "configfile-probe";
         const stateDir = path.join(home, `.aurotrone-${profile}`);
         const configPath = json
-          ? path.join(os.tmpdir(), "o-json-config", "aurotrone.json")
+          ? path.join(os.tmpdir(), "aurotrone-json-config", "aurotrone.json")
           : path.join(stateDir, "aurotrone.json");
         vi.stubEnv("AUROTRONE_HOME", home);
         vi.stubEnv("AUROTRONE_CONFIG_PATH", "");
@@ -1408,7 +1408,7 @@ describe("config cli", () => {
         }
         mockReadConfigFileSnapshot.mockImplementationOnce(async () => {
           fs.mkdirSync(path.join(stateDir, "state"), { recursive: true });
-          fs.writeFileSync(path.join(stateDir, "state", "o.sqlite"), "initialized");
+          fs.writeFileSync(path.join(stateDir, "state", "aurotrone.sqlite"), "initialized");
           const snapshot = buildSnapshot({ resolved: {}, config: {} });
           snapshot.path = configPath;
           return snapshot;

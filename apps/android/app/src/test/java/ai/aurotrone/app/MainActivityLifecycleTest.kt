@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import android.content.ContentProvider
 import android.content.ContentValues
@@ -285,7 +285,7 @@ class MainActivityLifecycleTest {
       assertNull(appShadow.nextStartedService)
 
       NodeForegroundService.resume(app, startNow = true)
-      assertEquals("ai.o.app.action.RESUME", appShadow.nextStartedService.action)
+      assertEquals("ai.aurotrone.app.action.RESUME", appShadow.nextStartedService.action)
     } finally {
       NodeForegroundService.resume(app, startNow = false)
     }

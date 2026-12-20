@@ -19,7 +19,7 @@ import {
 } from "../../gateway/terminal/session-manager.test-helpers.js";
 import { bindGatewayContextResolver } from "../../plugins/runtime/gateway-context-binding.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
@@ -47,7 +47,7 @@ beforeAll(async () => {
   const env = { AUROTRONE_STATE_DIR: temporary.make("terminal-tool-incognito-") };
   actor = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   });
 });
 afterAll(async () => {

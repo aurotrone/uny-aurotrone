@@ -1,6 +1,6 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
-import ai.o.app.ui.rememberSystemAnimationsEnabled
+import ai.aurotrone.app.ui.rememberSystemAnimationsEnabled
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -66,7 +66,7 @@ private val RightEyeCenter = Offset(75f, 35f)
 
 /** Animated 120x120 Aurotrone mascot. [tint] keeps the single-color icon rendering path. */
 @Composable
-fun OMascot(
+fun AurotroneMascot(
   modifier: Modifier = Modifier,
   tint: Color? = null,
   contentDescription: String? = null,

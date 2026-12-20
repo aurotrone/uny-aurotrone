@@ -10,14 +10,14 @@ run_plugins_aurohub_scenario() {
       local server_port_file="$fixture_dir/aurohub-fixture-port"
       local server_pid_file="$fixture_dir/aurohub-fixture-pid"
 
-      o_plugins_validate_fixture_log_print_bytes || return $?
+      aurotrone_plugins_validate_fixture_log_print_bytes || return $?
 
       node scripts/e2e/lib/aurohub-fixture-server.cjs plugins "$server_port_file" >"$server_log" 2>&1 &
       local server_pid="$!"
       echo "$server_pid" >"$server_pid_file"
-      o_plugins_register_fixture_pid_file "$server_pid_file"
+      aurotrone_plugins_register_fixture_pid_file "$server_pid_file"
 
-      o_plugins_wait_fixture_port "$server_pid" "$server_port_file" "$server_log" "AuroHub fixture server"
+      aurotrone_plugins_wait_fixture_port "$server_pid" "$server_port_file" "$server_log" "AuroHub fixture server"
       local readiness_status=$?
       [ "$readiness_status" -eq 0 ] || return "$readiness_status"
       export AUROTRONE_AUROHUB_URL="http://127.0.0.1:$(cat "$server_port_file")"
@@ -38,30 +38,30 @@ run_plugins_aurohub_scenario() {
         echo "Ignoring ambient AuroHub URL for fixture-mode plugin E2E."
       fi
       unset AUROTRONE_AUROHUB_URL AUROHUB_URL
-      aurohub_fixture_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/o-aurohub-fixture.XXXXXX")"
+      aurohub_fixture_dir="$(mktemp -d "$AUROTRONE_PLUGINS_TMP_DIR/aurotrone-aurohub-fixture.XXXXXX")"
       start_aurohub_fixture_server "$aurohub_fixture_dir" || return "$?"
     fi
 
     AUROHUB_PLUGIN_SPEC="${AUROTRONE_PLUGINS_E2E_AUROHUB_SPEC:-$aurohub_default_plugin_spec}"
-    AUROHUB_PLUGIN_ID="${AUROTRONE_PLUGINS_E2E_AUROHUB_ID:-o-kitchen-sink-fixture}"
+    AUROHUB_PLUGIN_ID="${AUROTRONE_PLUGINS_E2E_AUROHUB_ID:-aurotrone-kitchen-sink-fixture}"
     export AUROHUB_PLUGIN_SPEC AUROHUB_PLUGIN_ID
 
     node scripts/e2e/lib/plugins/assertions.mjs aurohub-preflight
 
     run_plugins_fixture_logged install-aurohub plugins install "$AUROHUB_PLUGIN_SPEC"
-    run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-installed.json" plugins list --json
-    run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-inspect.json" plugins inspect "$AUROHUB_PLUGIN_ID" --json
+    run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-installed.json" plugins list --json
+    run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-inspect.json" plugins inspect "$AUROHUB_PLUGIN_ID" --json
 
     node scripts/e2e/lib/plugins/assertions.mjs aurohub-installed
 
-    o_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins update "$AUROHUB_PLUGIN_ID" >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-update.log" 2>&1
-    run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-updated.json" plugins list --json
-    run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-updated-inspect.json" plugins inspect "$AUROHUB_PLUGIN_ID" --json
+    aurotrone_e2e_maybe_timeout "$AUROTRONE_PLUGINS_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins update "$AUROHUB_PLUGIN_ID" >"$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-update.log" 2>&1
+    run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-updated.json" plugins list --json
+    run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-updated-inspect.json" plugins inspect "$AUROHUB_PLUGIN_ID" --json
 
     node scripts/e2e/lib/plugins/assertions.mjs aurohub-updated
 
-    run_plugins_o_logged uninstall-aurohub plugins uninstall "$AUROHUB_PLUGIN_SPEC" --force
-    run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-uninstalled.json" plugins list --json
+    run_plugins_aurotrone_logged uninstall-aurohub plugins uninstall "$AUROHUB_PLUGIN_SPEC" --force
+    run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-aurohub-uninstalled.json" plugins list --json
 
     node scripts/e2e/lib/plugins/assertions.mjs aurohub-removed
   fi

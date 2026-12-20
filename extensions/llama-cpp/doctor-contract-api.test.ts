@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { LLAMA_SERVER_RELEASE, selectLlamaServerAsset } from "./src/llama-server-assets.js";
 
 // mock-isolation: Resource ownership comes from the host; no real state is inspected or written.
-vi.mock("o/plugin-sdk/state-paths", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/state-paths")>()),
+vi.mock("aurotrone/plugin-sdk/state-paths", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/state-paths")>()),
   resolveManagedResourceStateDir: () => path.resolve("/fixture/operator"),
 }));
 
@@ -17,7 +17,7 @@ const oldCommand = path.join(root, "b10809", installation, asset.executable);
 const currentCommand = path.join(root, LLAMA_SERVER_RELEASE, installation, asset.executable);
 const legacyModel =
   "hf:ggml-org/embeddinggemma-300m-qat-q8_0-GGUF/embeddinggemma-300m-qat-Q8_0.gguf";
-const config = (command: string): OConfig => ({
+const config = (command: string): AurotroneConfig => ({
   memory: { search: { provider: "local", local: { modelPath: "/models/explicit.gguf" } } },
   models: {
     providers: {

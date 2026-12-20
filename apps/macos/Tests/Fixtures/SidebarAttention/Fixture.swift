@@ -1,11 +1,11 @@
 import AppKit
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import SwiftUI
 
-private actor SidebarFixtureTransport: OChatTransport {
-    let stream: AsyncStream<OChatTransportEvent>
-    private let continuation: AsyncStream<OChatTransportEvent>.Continuation
+private actor SidebarFixtureTransport: AurotroneChatTransport {
+    let stream: AsyncStream<AurotroneChatTransportEvent>
+    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
     let startedAt: Int
     private var questionRecords: [QuestionRecord]
 
@@ -22,7 +22,7 @@ private actor SidebarFixtureTransport: OChatTransport {
         ]
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 
@@ -34,26 +34,26 @@ private actor SidebarFixtureTransport: OChatTransport {
         true
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         .init(
             sessionKey: sessionKey, sessionId: "synthetic-conversation", messages: [], thinkingLevel: nil)
     }
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw URLError(.unsupportedURL)
     }
 
-    func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
         await onUpdate(.init(defaultId: "main", agents: [
             .init(id: "main", name: "Assistant", emoji: "🦞"),
             .init(id: "research", name: "Research", emoji: "🔎"),
         ]))
     }
 
-    func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
         [.init(
             modelID: "assistant",
             name: "Assistant",
@@ -65,15 +65,15 @@ private actor SidebarFixtureTransport: OChatTransport {
 
     func loadModelCatalog(
         sessionKey _: String,
-        agentID: String?) async throws -> OChatModelCatalogSnapshot
+        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
     {
         try await .init(choices: self.listModels(agentID: agentID), availabilityIsSessionScoped: true)
     }
 
     func listSessions(
-        limit _: Int?, search _: String?, archived _: Bool) async throws -> OChatSessionsListResponse
+        limit _: Int?, search _: String?, archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
         {"defaults":{"modelProvider":"fixture","model":"assistant","contextTokens":128000,
                      "modelSelectionTarget":"session"},"sessions":[
           {"key":"agent:main:main","agentId":"main","displayName":"Today","updatedAt":\(self.startedAt)},
@@ -89,9 +89,9 @@ private actor SidebarFixtureTransport: OChatTransport {
         """.utf8))
     }
 
-    func listSessionGroups() async throws -> OChatSessionGroupsResponse? {
+    func listSessionGroups() async throws -> AurotroneChatSessionGroupsResponse? {
         try JSONDecoder().decode(
-            OChatSessionGroupsResponse.self,
+            AurotroneChatSessionGroupsResponse.self,
             from: Data(#"{"groups":[{"name":"Projects","position":0}]}"#.utf8))
     }
 
@@ -145,16 +145,16 @@ private actor SidebarFixtureTransport: OChatTransport {
 private struct SidebarFixtureView: View {
     let transport: SidebarFixtureTransport
     let defaults: UserDefaults
-    @State private var viewModel: OChatViewModel
+    @State private var viewModel: AurotroneChatViewModel
     #if !ATTENTION_BASELINE
-    @State private var approvals: [OChatAttentionRequest]
+    @State private var approvals: [AurotroneChatAttentionRequest]
     #endif
 
     init(defaults: UserDefaults) {
         let transport = SidebarFixtureTransport()
         self.transport = transport
         self.defaults = defaults
-        _viewModel = State(initialValue: OChatViewModel(
+        _viewModel = State(initialValue: AurotroneChatViewModel(
             sessionKey: "agent:main:main", transport: transport, activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults)))
         #if !ATTENTION_BASELINE
@@ -178,10 +178,10 @@ private struct SidebarFixtureView: View {
 
     var body: some View {
         #if ATTENTION_BASELINE
-        OChatWindowShell(viewModel: self.viewModel)
+        AurotroneChatWindowShell(viewModel: self.viewModel)
             .defaultAppStorage(self.defaults)
         #else
-        OChatWindowShell(viewModel: self.viewModel, attentionRequests: self.approvals)
+        AurotroneChatWindowShell(viewModel: self.viewModel, attentionRequests: self.approvals)
             .defaultAppStorage(self.defaults)
             .toolbar {
                 ToolbarItemGroup(placement: .automatic) {
@@ -201,13 +201,13 @@ private struct SidebarFixtureView: View {
 
 @main
 private struct SidebarAttentionFixture: App {
-    private let suite = "ai.o.sidebar-attention-fixture.\(UUID().uuidString)"
+    private let suite = "ai.aurotrone.sidebar-attention-fixture.\(UUID().uuidString)"
     private let defaults: UserDefaults
 
     init() {
         self.defaults = UserDefaults(suiteName: self.suite)!
         // A private suite keeps disclosure, theme, and model preferences out of the operator's defaults.
-        self.defaults.set("Projects", forKey: "o.chat.collapsedSessionGroups")
+        self.defaults.set("Projects", forKey: "aurotrone.chat.collapsedSessionGroups")
     }
 
     var body: some Scene {

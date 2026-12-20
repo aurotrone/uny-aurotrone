@@ -15,8 +15,8 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const sameProcess = (pid: number, start: number | null) =>
   start !== null && getFileLockProcessStartTime(pid) === start;
 beforeEach(async () => {
-  vi.spyOn(await import("./tmp-o-dir.js"), "resolvePreferredOTmpDir").mockReturnValue(
-    roots.make("o-settlement-coordinator-"),
+  vi.spyOn(await import("./tmp-aurotrone-dir.js"), "resolvePreferredAurotroneTmpDir").mockReturnValue(
+    roots.make("aurotrone-settlement-coordinator-"),
   );
   vi.spyOn(
     await import("../daemon/systemd-scope.js"),
@@ -25,8 +25,8 @@ beforeEach(async () => {
     kind: "system",
     system: {
       scope: "system",
-      unitName: "o-gateway.service",
-      unitPath: "/etc/systemd/system/o-gateway.service",
+      unitName: "aurotrone-gateway.service",
+      unitPath: "/etc/systemd/system/aurotrone-gateway.service",
     },
   });
 });
@@ -38,7 +38,7 @@ afterEach(() => {
 it.runIf(process.platform === "linux").each(["SIGTERM", "success", "failed"] as const)(
   "requires physical helper settlement at the public replacement join (%s)",
   async (outcome) => {
-    const root = await fs.realpath(roots.make("o-settlement-"));
+    const root = await fs.realpath(roots.make("aurotrone-settlement-"));
     const socketPath = path.join(root, "updater.sock");
     const server = net.createServer();
     const connected = once(server, "connection");

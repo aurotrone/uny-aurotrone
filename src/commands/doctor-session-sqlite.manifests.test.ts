@@ -149,7 +149,7 @@ it("repairs a retained receipt with an impossible 262-byte destination without l
   expect(Buffer.byteLength(path.basename(move.archivePath))).toBe(262);
   const receipt = {
     manifestVersion: 3,
-    AurotroneVersion: "2026.10.8",
+    openAuroVersion: "2026.10.8",
     runId: "session-sqlite-long-path",
     startedAt: "2026-10-08T00:00:00.000Z",
     targets: [
@@ -257,7 +257,7 @@ it("checkpoints bulk archive moves without per-file manifest rewrites", async ()
   const store = createLegacyStore();
   const pointerPath = path.join(store.sessionDir, "session-1.trajectory-path.json");
   writeJson(pointerPath, {
-    traceSchema: "o-trajectory-pointer",
+    traceSchema: "aurotrone-trajectory-pointer",
     schemaVersion: 1,
     sessionId: "session-1",
     runtimeFile: store.trajectoryPath,
@@ -431,7 +431,7 @@ it.each([
     const move = { archivePath, sourcePath: store.storePath, kind: "legacy-store" };
     const receipt = {
       manifestVersion: 2,
-      AurotroneVersion: "2026.8.1-beta.1",
+      openAuroVersion: "2026.8.1-beta.1",
       runId: "session-sqlite-1785542400000-pre-artifact",
       startedAt: "2026-08-01T00:00:00.000Z",
       completedAt: "2026-08-01T00:00:01.000Z",

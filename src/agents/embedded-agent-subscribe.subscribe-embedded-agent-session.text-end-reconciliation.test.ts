@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { expect, it, vi } from "vitest";
 import { createDeliveryHarness } from "./embedded-agent-subscribe.delivery.test-support.js";
 import {

@@ -1,10 +1,10 @@
 import path from "node:path";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import {
   listSessionPendingInputs,
@@ -24,7 +24,7 @@ import {
 } from "../../infra/agent-run-registry.js";
 import { sha256HexPrefixCore } from "../../infra/crypto-digest.js";
 import { enableTurnObjectCensus, readTurnObjectCensus } from "../../infra/turn-object-census.js";
-import { createOCodingTools } from "../../plugin-sdk/agent-harness.js";
+import { createAurotroneCodingTools } from "../../plugin-sdk/agent-harness.js";
 import { createPluginRecord } from "../../plugins/loader-records.js";
 import { getActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -41,12 +41,12 @@ import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transc
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { exactToolGrant, projectToolGrant } from "../../shared/tool-grant.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../../trajectory/runtime-store.sqlite.js";
 import { createTrajectoryRuntimeRecorder } from "../../trajectory/runtime.js";
 import {
@@ -77,12 +77,12 @@ import {
   steerTestSessionTurn,
 } from "../embedded-agent-runner/runs.test-support.js";
 import { configFor, createPlatformAuthRoute } from "../model-auth.fixtures.test-support.js";
-import * as pluginTools from "../o-plugin-tools.js";
+import * as pluginTools from "../aurotrone-plugin-tools.js";
 import { createAgentRunRestartAbortError } from "../run-termination.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import { createStubTool } from "../test-helpers/agent-tool-stubs.js";
 import {
-  createOOnlyToolConstructionPlan,
+  createAurotroneOnlyToolConstructionPlan,
   createPluginOnlyToolConstructionPlan,
 } from "../test-helpers/tool-construction-plan.js";
 import { createZeroUsageFixture } from "../test-helpers/usage-fixtures.js";
@@ -167,8 +167,8 @@ function createTranscriptRecorder(admission: TranscriptTurnAdmission): UserTurnT
   };
 }
 
-vi.mock("./builtin-o.js", () => ({
-  createOAgentHarness: (): AgentHarness => {
+vi.mock("./builtin-aurotrone.js", () => ({
+  createAurotroneAgentHarness: (): AgentHarness => {
     const harness: AgentHarness = {
       id: "aurotrone",
       label: "Aurotrone embedded agent",
@@ -179,7 +179,7 @@ vi.mock("./builtin-o.js", () => ({
     builtInHarnesses.add(harness);
     return harness;
   },
-  isBuiltInOAgentHarness: (harness: AgentHarness) => builtInHarnesses.has(harness),
+  isBuiltInAurotroneAgentHarness: (harness: AgentHarness) => builtInHarnesses.has(harness),
 }));
 vi.mock("../model-auth.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../model-auth.js")>()),
@@ -213,12 +213,12 @@ const mockCallGatewayTool = vi.mocked(callGatewayTool);
 
 const originalRuntime = process.env.AUROTRONE_AGENT_RUNTIME;
 const trajectoryTempDirs = createTempDirTracker();
-let generationState: OTestState;
+let generationState: AurotroneTestState;
 let selectionAdmission: PreparedAgentRunAdmission;
 let selectionAdmittedRunContext: AdmittedRunContext;
 
 beforeEach(async () => {
-  generationState = await createOTestState({
+  generationState = await createAurotroneTestState({
     label: "harness-model-generation",
     applyEnv: false,
   });
@@ -272,7 +272,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   vi.unstubAllEnvs();
   await closeStateDatabaseForTest();
   trajectoryTempDirs.cleanup();
@@ -297,13 +297,13 @@ afterEach(async () => {
   await generationState.cleanup();
 });
 
-function createAttemptParams(config?: OConfig): EmbeddedRunAttemptParams {
+function createAttemptParams(config?: AurotroneConfig): EmbeddedRunAttemptParams {
   return createHarnessAttemptParams(selectionAdmittedRunContext, config);
 }
 
 function createTranscriptSession(sessionId = "session-1") {
   return {
-    ...createTurnTarget("/tmp/o-agent.sqlite", sessionId),
+    ...createTurnTarget("/tmp/aurotrone-agent.sqlite", sessionId),
     generation: "generation-1",
   };
 }
@@ -378,7 +378,7 @@ function registerSuccessfulCodexHarness(): void {
   });
 }
 
-function groupSenderDenyAllConfig(): OConfig {
+function groupSenderDenyAllConfig(): AurotroneConfig {
   return {
     channels: {
       telegram: {
@@ -391,10 +391,10 @@ function groupSenderDenyAllConfig(): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-function groupDenyAllConfig(): OConfig {
+function groupDenyAllConfig(): AurotroneConfig {
   return {
     channels: {
       telegram: {
@@ -405,10 +405,10 @@ function groupDenyAllConfig(): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-function providerRuntimeConfig(provider: string, runtime: string): OConfig {
+function providerRuntimeConfig(provider: string, runtime: string): AurotroneConfig {
   return configFor(provider, "https://api.openai.com/v1", {
     agentRuntime: { id: runtime },
   });
@@ -418,7 +418,7 @@ function agentModelRuntimeConfig(
   modelRef: string,
   runtime: string,
   agentId?: string,
-): OConfig {
+): AurotroneConfig {
   if (agentId) {
     return {
       agents: {
@@ -427,7 +427,7 @@ function agentModelRuntimeConfig(
           [agentId]: { models: { [modelRef]: { agentRuntime: { id: runtime } } } },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
   }
   return {
     agents: {
@@ -437,7 +437,7 @@ function agentModelRuntimeConfig(
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 const maybeCompactAgentHarnessSession = createHarnessCompactionFixture(() => ({
@@ -653,7 +653,7 @@ describe("runAgentHarnessAttempt", () => {
   it.each(["workspace", "explicit cwd"] as const)(
     "binds native provenance to staged input before dispatch and preserves it on a suppressed retry (%s)",
     async (directorySource) => {
-      const root = trajectoryTempDirs.make("o-harness-staged-annotation-");
+      const root = trajectoryTempDirs.make("aurotrone-harness-staged-annotation-");
       const workspaceDir = path.join(root, "workspace");
       const cwd = directorySource === "explicit cwd" ? path.join(root, "worktree") : undefined;
       const target = {
@@ -741,7 +741,7 @@ describe("runAgentHarnessAttempt", () => {
               role: "user",
               content: "hello",
               idempotencyKey: "run-1:user",
-              __o: expect.objectContaining({ ...annotation, runId: "run-1" }),
+              __aurotrone: expect.objectContaining({ ...annotation, runId: "run-1" }),
             }),
           }),
         );
@@ -830,7 +830,7 @@ describe("runAgentHarnessAttempt", () => {
   it.each(["declared", "missing", "expanded"] as const)(
     "limits selected harness Full authority to its captured node commands (%s)",
     async (descriptor) => {
-      const root = trajectoryTempDirs.make("o-harness-node-authority-");
+      const root = trajectoryTempDirs.make("aurotrone-harness-node-authority-");
       const sessionTarget = {
         agentId: "main",
         sessionId: "session-1",
@@ -1015,10 +1015,10 @@ describe("runAgentHarnessAttempt", () => {
       receivedPrivateAuthority = "systemAgentTool" in attemptParams;
       await Promise.resolve();
       hostScopeActive = isHostScopedAgentToolActive("aurotrone");
-      toolNames = createOCodingTools({
+      toolNames = createAurotroneCodingTools({
         config: { tools: { allow: ["read"], deny: ["aurotrone"], toolSearch: true } },
         runtimeToolAllowlist: ["aurotrone"],
-        toolConstructionPlan: createOOnlyToolConstructionPlan(),
+        toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
       }).map((tool) => tool.name);
       return createAttemptResult(harnessId);
     });
@@ -1068,7 +1068,7 @@ describe("runAgentHarnessAttempt", () => {
         assertSourceCurrent: () => work.signal.throwIfAborted(),
       });
       selectionAdmittedRunContext = await selectionAdmission.admit("plugin-harness");
-      const tempDir = trajectoryTempDirs.make("o-harness-trajectory-");
+      const tempDir = trajectoryTempDirs.make("aurotrone-harness-trajectory-");
       const storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
       const sessionKey = "agent:main:main";
       await replaceSessionEntry(
@@ -1562,22 +1562,22 @@ describe("runAgentHarnessAttempt", () => {
       runAttempt: pluginRunAttempt,
     });
     const cases: Array<{
-      config: OConfig;
+      config: AurotroneConfig;
       agentId?: string;
       sessionKey?: string;
     }> = [
-      { config: { tools: { deny: ["*"] } } as OConfig },
+      { config: { tools: { deny: ["*"] } } as AurotroneConfig },
       {
         config: {
           agents: { entries: { worker: { tools: { deny: ["*"] } } } },
-        } as OConfig,
+        } as AurotroneConfig,
         agentId: "worker",
       },
       {
         config: {
           agents: { defaults: { sandbox: { mode: "all" } } },
           tools: { sandbox: { tools: { deny: ["*"] } } },
-        } as OConfig,
+        } as AurotroneConfig,
         sessionKey: "agent:main:session-1",
       },
     ];
@@ -1974,14 +1974,14 @@ describe("runAgentHarnessAttempt", () => {
     });
 
     const cases: Array<{
-      config?: OConfig;
+      config?: AurotroneConfig;
       conversationToolPolicy?: EmbeddedRunAttemptParams["conversationToolPolicy"];
       agentId?: string;
       sessionKey?: string;
       swarmCollector?: boolean;
     }> = [
       {},
-      { config: { tools: { profile: "coding" } } as OConfig },
+      { config: { tools: { profile: "coding" } } as AurotroneConfig },
       { config: { tools: { profile: "full" } } },
       { config: { tools: { profile: "messaging" } } },
       { config: { tools: { profile: "minimal" } } },
@@ -2019,16 +2019,16 @@ describe("runAgentHarnessAttempt", () => {
       { swarmCollector: false },
       { swarmCollector: true },
       { conversationToolPolicy: { deny: ["exec"] } },
-      { config: { tools: { deny: ["exec"] } } as OConfig },
+      { config: { tools: { deny: ["exec"] } } as AurotroneConfig },
       {
         config: {
           agents: { entries: { worker: { tools: { deny: ["exec"] } } } },
-        } as OConfig,
+        } as AurotroneConfig,
         agentId: "worker",
         sessionKey: "agent:worker:session-1",
       },
       {
-        config: { tools: { deny: ["exec"] } } as OConfig,
+        config: { tools: { deny: ["exec"] } } as AurotroneConfig,
         conversationToolPolicy: {},
       },
     ];
@@ -2213,7 +2213,7 @@ describe("runAgentHarnessAttempt", () => {
     const sessionKey = "agent:main:session-1";
     let identity: ReturnType<typeof getGatewayToolCallerIdentity>;
     using resolvePluginTools = vi
-      .spyOn(pluginTools, "resolveOPluginToolsForOptionsAsync")
+      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
       .mockResolvedValue([
         {
           ...createStubTool("file_fetch"),
@@ -2305,7 +2305,7 @@ describe("selectAgentHarness", () => {
   ] as const)(
     "keeps authored reasoning metadata and native controls on %s Codex",
     (_label, api, baseUrl, additionalRuntimes) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models: {
           providers: {
             openai: {
@@ -2398,7 +2398,7 @@ describe("selectAgentHarness", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       resolveAvailableAgentHarnessPolicy({ provider: "openai", modelId: "gpt-5.5", config }),
@@ -2693,7 +2693,7 @@ describe("selectAgentHarness", () => {
   });
 
   it("keeps auth-route rematerialization on the caller-owned prepared generation", async () => {
-    const cfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
     const createStores = () => ({ authStorage: {} as never, modelRegistry: {} as never });
     const generationA = createModelGenerationFixture({
       agentDir: generationState.agentDir(),

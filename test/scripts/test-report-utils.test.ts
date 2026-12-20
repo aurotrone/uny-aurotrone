@@ -141,7 +141,7 @@ describe("scripts/test-report-utils runVitestJsonReport", () => {
   it("fails when Vitest exits successfully without writing a JSON report", async () => {
     const { runVitestJsonReport } = await import("../../scripts/test-report-utils.mts");
     spawnSyncMock.mockReturnValue({ status: 0 });
-    const reportPath = path.join(os.tmpdir(), `o-vitest-json-missing-${Date.now()}.json`);
+    const reportPath = path.join(os.tmpdir(), `aurotrone-vitest-json-missing-${Date.now()}.json`);
     const exitSpy = vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new Error(`process.exit ${String(code)}`);
     });

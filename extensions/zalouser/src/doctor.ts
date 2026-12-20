@@ -1,6 +1,6 @@
-import type { ChannelDoctorAdapter } from "o/plugin-sdk/channel-contract";
-import { createDangerousNameMatchingMutableAllowlistWarningCollector } from "o/plugin-sdk/channel-policy";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { ChannelDoctorAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import { createDangerousNameMatchingMutableAllowlistWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract.js";
 import { isZalouserMutableGroupEntry } from "./security-audit.js";
 

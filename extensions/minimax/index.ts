@@ -1,8 +1,8 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { streamSimple } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
 import {
   definePluginEntry,
-  type OConfig,
+  type AurotroneConfig,
   type ProviderAuthContext,
   type ProviderAuthResult,
   type ProviderCatalogContext,
@@ -10,28 +10,28 @@ import {
   type ProviderResolveDynamicModelContext,
   type ProviderRuntimeModel,
   type ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   MINIMAX_OAUTH_MARKER,
   buildOauthProviderAuthResult,
   isNonSecretApiKeyMarker,
-} from "o/plugin-sdk/provider-auth";
-import { buildOpenAICompatibleLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-entry";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
 import {
   buildProviderReplayFamilyHooks,
   normalizeModelCompat,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   streamWithPayloadPatch,
   wrapProviderPayloadHook,
-} from "o/plugin-sdk/provider-stream-shared";
-import { fetchMinimaxUsage } from "o/plugin-sdk/provider-usage";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { fetchMinimaxUsage } from "aurotrone/plugin-sdk/provider-usage";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   isRecord,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isMiniMaxModernModelId,
   MINIMAX_DEFAULT_MODEL_ID,
@@ -141,11 +141,11 @@ const MINIMAX_PROVIDER_HOOKS = {
   isModernModelRef: ({ modelId }: { modelId: string }) => isMiniMaxModernModelId(modelId),
 };
 
-function getProviderBaseUrl(cfg: OConfig, providerId: string): string | undefined {
+function getProviderBaseUrl(cfg: AurotroneConfig, providerId: string): string | undefined {
   return normalizeOptionalString(cfg.models?.providers?.[providerId]?.baseUrl);
 }
 
-function resolveMinimaxUsageBaseUrl(cfg: OConfig): string | undefined {
+function resolveMinimaxUsageBaseUrl(cfg: AurotroneConfig): string | undefined {
   return getProviderBaseUrl(cfg, PORTAL_PROVIDER_ID) ?? getProviderBaseUrl(cfg, API_PROVIDER_ID);
 }
 
@@ -357,7 +357,7 @@ export default definePluginEntry({
   name: "MiniMax",
   description: "Bundled MiniMax API-key and OAuth provider plugin",
   register(api) {
-    const portalBaseUrl = (config?: OConfig) =>
+    const portalBaseUrl = (config?: AurotroneConfig) =>
       normalizeOptionalString(
         (config ?? api.runtime.config.current()).models?.providers?.[PORTAL_PROVIDER_ID]?.baseUrl,
       );

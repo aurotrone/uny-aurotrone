@@ -8,7 +8,7 @@ import {
   resolveExpiresAtMsFromDurationMs,
 } from "@aurotrone/normalization-core/number-coercion";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveOsHomeRelativePath } from "../infra/home-dir.js";
 import { loadJsonFileThroughSymlink } from "../infra/json-file.js";
 import { attestClaudeNativeLoginOwner } from "../plugin-sdk/provider-auth-claude-compat.js";
@@ -482,7 +482,7 @@ export type NativeCliLoginAttestation = {
 
 export function isNativeCliLoginAttestationEnabled(
   backendId: string,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ): boolean {
   const pluginConfig = asOptionalRecord(config?.plugins?.entries?.anthropic?.config);
   return (

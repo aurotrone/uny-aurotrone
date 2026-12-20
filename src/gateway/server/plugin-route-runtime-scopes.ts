@@ -38,7 +38,7 @@ export function resolvePluginRouteRuntimeOperatorScopes(
     surface === "trusted-operator"
       ? requestAuth.trustDeclaredOperatorScopes
       : requestAuth.authMethod === "trusted-proxy" &&
-        getHeader(req, "x-o-scopes") !== undefined;
+        getHeader(req, "x-aurotrone-scopes") !== undefined;
   if (useTrustedScopes) {
     return resolveTrustedHttpOperatorScopes(req, requestAuth);
   }

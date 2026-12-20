@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { AgentHarnessModelRequestPolicyError } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { AgentHarnessModelRequestPolicyError } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { CODEX_APP_SERVER_INTERRUPT_TIMEOUT_MS } from "./attempt-client-cleanup.js";
 import { runBoundedCodexAppServerTurn } from "./bounded-turn.js";

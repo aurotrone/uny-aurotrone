@@ -4,16 +4,16 @@ import {
   type WorkboardCardCursor,
 } from "@aurotrone/workboard-contract";
 import type { Command } from "commander";
-import { runWithLocalStateOwner } from "o/plugin-sdk/cli-state-owner";
+import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
 import {
   addGatewayClientOptions,
   callGatewayFromCli,
   parseTimeoutMsWithFallback,
   isImplicitLocalGatewayTargetFromCli,
-} from "o/plugin-sdk/gateway-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { resolveWorkboardCardByIdOrPrefix } from "./card-lookup.js";
 import { redactClaimToken, redactDispatchResult } from "./card-redaction.js";
 import { compareCards } from "./store-card-helpers.js";

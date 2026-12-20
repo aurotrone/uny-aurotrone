@@ -1,6 +1,6 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.asJsonStringOrNull
+import ai.aurotrone.app.asJsonStringOrNull
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
@@ -87,7 +87,7 @@ internal class GatewayImageLoader(
     val url =
       origin
         .newBuilder()
-        .encodedPath("$basePath/__o__/link-favicon/$host")
+        .encodedPath("$basePath/__aurotrone__/link-favicon/$host")
         .query(null)
         .fragment(null)
         .build()
@@ -119,7 +119,7 @@ internal class GatewayImageLoader(
       gatewayUrl
         .toHttpUrlOrNull()
         ?.newBuilder()
-        ?.encodedPath("${basePath.trimEnd('/')}/__o__/assistant-media")
+        ?.encodedPath("${basePath.trimEnd('/')}/__aurotrone__/assistant-media")
         ?.query(null)
         ?.fragment(null)
         ?.addQueryParameter("source", source.trim())

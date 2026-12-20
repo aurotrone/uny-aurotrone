@@ -8,7 +8,7 @@ enum ChatSessionNavigation {
 
     static func aliasOwner(key: String, agentID: String?) -> AliasOwner? {
         let payloadAgent = ChatPayloadDecoding.trimmedNonEmptyString(agentID)?.lowercased()
-        let keyAgent = OChatSessionKey.agentID(from: key)
+        let keyAgent = AurotroneChatSessionKey.agentID(from: key)
         if let payloadAgent, let keyAgent, payloadAgent != keyAgent { return nil }
         return (payloadAgent ?? keyAgent).map(AliasOwner.agent) ?? .unowned
     }
@@ -20,9 +20,9 @@ enum ChatSessionNavigation {
     }
 
     static func normalizedKey(
-        _ key: String, agentID: String?, routing: OChatSessionRoutingContract.Components?) -> String
+        _ key: String, agentID: String?, routing: AurotroneChatSessionRoutingContract.Components?) -> String
     {
-        OChatSessionKey.comparisonKey(self.comparisonKey(
+        AurotroneChatSessionKey.comparisonKey(self.comparisonKey(
             key, agentID: agentID, scope: routing?.scope, mainKey: routing?.mainKey))
     }
 

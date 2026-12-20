@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as pluginInstall from "../plugins/install.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
@@ -11,8 +11,8 @@ import { resolveInstalledPluginIndexStorePath } from "../plugins/installed-plugi
 import { markRetainedManagedNpmInstall } from "../plugins/managed-npm-retention.js";
 import { isTrustedOfficialPluginInstallRecord } from "../plugins/official-external-install-records.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "../plugins/test-helpers/fs-fixtures.js";
-import * as stateDbReadOnly from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import * as stateDbReadOnly from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   checkPluginRegistryRepairPending,
   detectPluginRegistryHealthIssues,
@@ -51,7 +51,7 @@ afterEach(() => {
 });
 
 function makeTempDir() {
-  return makeTrackedTempDir("o-doctor-plugin-registry", tempDirs);
+  return makeTrackedTempDir("aurotrone-doctor-plugin-registry", tempDirs);
 }
 
 function managedFixture(options: Parameters<typeof createManagedNpmPlugin>[0]) {
@@ -177,7 +177,7 @@ describe("maybeRepairPluginRegistryState", () => {
   it("preserves the original registry read error and stored records before repair", async () => {
     const stateDir = makeTempDir();
     const records = { authoritative: { source: "npm", spec: "authoritative@1.0.0" } };
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         db.prepare(
           "INSERT OR REPLACE INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('plugins.installedIndex', ?, 123)",
@@ -194,7 +194,7 @@ describe("maybeRepairPluginRegistryState", () => {
       code: "ERR_SQLITE_ERROR",
       errcode: 5,
     });
-    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingOStateDatabaseReadOnly");
+    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly");
     readSpy.mockImplementationOnce(() => {
       throw error;
     });
@@ -207,7 +207,7 @@ describe("maybeRepairPluginRegistryState", () => {
     };
     await expect(maybeRepairPluginRegistryState(params)).rejects.toBe(error);
     readSpy.mockRestore();
-    const row = runOStateWriteTransaction(
+    const row = runAurotroneStateWriteTransaction(
       ({ db }) =>
         db
           .prepare(
@@ -331,7 +331,7 @@ describe("maybeRepairPluginRegistryState", () => {
     const build = {
       bundledDist: true,
       workerEntries: ["./worker.ts"],
-      oVersion: "2026.4.25",
+      aurotroneVersion: "2026.4.25",
     };
     const candidate = {
       ...createBundledCandidate({
@@ -408,9 +408,9 @@ describe("maybeRepairPluginRegistryState", () => {
 
   it("reports the supported manual recovery for invalid persisted records", async () => {
     const stateDir = makeTempDir();
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const installRecordsJson = '{"__proto__":{"source":"bogus"}}';
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const valueJson =
           '{"revision":123,"index":{"version":1,"hostContractVersion":"test",' +
@@ -443,7 +443,7 @@ describe("maybeRepairPluginRegistryState", () => {
       "delete only the config_machine_state row with state_key='plugins.installedIndex'",
     );
     expect(notes).toContain("rerun `aurotrone doctor --fix`");
-    const row = runOStateWriteTransaction(
+    const row = runAurotroneStateWriteTransaction(
       ({ db }) =>
         db
           .prepare(
@@ -512,7 +512,7 @@ describe("maybeRepairPluginRegistryState", () => {
         manifest.aurotrone = { ...manifest.aurotrone, extensions: ["./missing.js"] };
         fs.writeFileSync(manifestPath, JSON.stringify(manifest));
       }
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { allow: [pluginId], entries: { [pluginId]: { enabled: true } } },
       };
       const env = hermeticEnv({
@@ -570,7 +570,7 @@ describe("maybeRepairPluginRegistryState", () => {
           env,
         });
 
-        expect(fs.existsSync(path.join(managed.packageDir, "o.plugin.json"))).toBe(true);
+        expect(fs.existsSync(path.join(managed.packageDir, "aurotrone.plugin.json"))).toBe(true);
         expect(repaired.changes).toHaveLength(missingEntry && pass === 0 ? 1 : 0);
         expect(repaired.warnings).toEqual([]);
         expect(repaired.outcomes).toBeUndefined();

@@ -11,7 +11,7 @@ import { parseReplyDirectives } from "../../auto-reply/reply/reply-directives.js
 import { stripLeadingInboundMetadata } from "../../auto-reply/reply/strip-inbound-meta.js";
 import type { ReplyPayload } from "../../auto-reply/types.js";
 import { formatLocationText } from "../../channels/location.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   hasLegacyInteractiveReplyBlocks,
   hasMessagePresentationBlocks,
@@ -57,7 +57,7 @@ export type OutboundPayloadJson = Omit<
   Pick<ReplyPayload, "isError" | "mediaUrls"> & { mediaUrl: string | null };
 
 type OutboundPayloadPlanContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey?: string;
   surface?: string;
   conversationType?: SilentReplyConversationType;

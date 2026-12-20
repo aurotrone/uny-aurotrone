@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
-  ensureOExecMarkerOnProcess,
-  markOExecEnv,
+  ensureAurotroneExecMarkerOnProcess,
+  markAurotroneExecEnv,
   AUROTRONE_CLI_ENV_VAR,
-} from "./o-exec-env.js";
+} from "./aurotrone-exec-env.js";
 
 const AUROTRONE_CLI_ENV_VALUE = "1";
 
-describe("markOExecEnv", () => {
+describe("markAurotroneExecEnv", () => {
   it("returns a cloned env object with the exec marker set", () => {
     const env = { PATH: "/usr/bin", AUROTRONE_CLI: "0" };
-    const marked = markOExecEnv(env);
+    const marked = markAurotroneExecEnv(env);
 
     expect(marked).toEqual({
       PATH: "/usr/bin",
@@ -22,10 +22,10 @@ describe("markOExecEnv", () => {
   });
 });
 
-describe("ensureOExecMarkerOnProcess", () => {
+describe("ensureAurotroneExecMarkerOnProcess", () => {
   it("overwrites an existing marker on the provided process env", () => {
     const env = { PATH: "/usr/bin", [AUROTRONE_CLI_ENV_VAR]: "0" };
-    expect(ensureOExecMarkerOnProcess(env)).toBe(env);
+    expect(ensureAurotroneExecMarkerOnProcess(env)).toBe(env);
     expect(env[AUROTRONE_CLI_ENV_VAR]).toBe(AUROTRONE_CLI_ENV_VALUE);
   });
 
@@ -34,7 +34,7 @@ describe("ensureOExecMarkerOnProcess", () => {
     deleteTestEnvValue(AUROTRONE_CLI_ENV_VAR);
 
     try {
-      expect(ensureOExecMarkerOnProcess()).toBe(process.env);
+      expect(ensureAurotroneExecMarkerOnProcess()).toBe(process.env);
       expect(process.env[AUROTRONE_CLI_ENV_VAR]).toBe(AUROTRONE_CLI_ENV_VALUE);
     } finally {
       if (previous === undefined) {

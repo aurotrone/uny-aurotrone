@@ -4,13 +4,13 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import type { MANIFEST_KEY } from "../compat/legacy-names.js";
 import { resolveConfigDir } from "../utils.js";
-import type { OPackageManifest } from "./manifest.js";
+import type { AurotronePackageManifest } from "./manifest.js";
 
 export type ExternalPluginCatalogEntry = {
   name?: string;
   version?: string;
   description?: string;
-} & Partial<Record<typeof MANIFEST_KEY, OPackageManifest>>;
+} & Partial<Record<typeof MANIFEST_KEY, AurotronePackageManifest>>;
 
 export function parseExternalPluginCatalogEntries(raw: unknown): ExternalPluginCatalogEntry[] {
   const list = Array.isArray(raw)

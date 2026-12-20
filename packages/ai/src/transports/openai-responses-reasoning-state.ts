@@ -71,7 +71,7 @@ export function recordResponsesReasoningState(
     requestHash: responsesContinuationRequestFingerprint(request),
   };
   Object.assign(message, {
-    oResponsesInputReplay: { ...readResponsesInputReplayState(message), reasoning },
+    aurotroneResponsesInputReplay: { ...readResponsesInputReplayState(message), reasoning },
   });
 }
 

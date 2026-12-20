@@ -1,17 +1,17 @@
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
-import { applyModelCompatPatch } from "o/plugin-sdk/provider-model-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+import { applyModelCompatPatch } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   buildUsageErrorSnapshot,
   buildUsageHttpErrorSnapshot,
   parseProviderUsageNonNegativeNumber,
   resolveProviderUsageApiKeyAuth,
   type ProviderUsageSnapshot,
-} from "o/plugin-sdk/provider-usage";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-usage";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { VENICE_BASE_URL, VENICE_MODEL_DISCOVERY_OPTIONS } from "./models.js";
 import { applyVeniceConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildStaticVeniceProvider } from "./provider-catalog.js";
 import { resolveModelProfileClasses } from "./provider-policy-api.js";
 import { createVeniceStreamWrapper } from "./stream.js";

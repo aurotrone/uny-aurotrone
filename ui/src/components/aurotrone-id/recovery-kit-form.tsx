@@ -1,13 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled } from "solid-js";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import type { RecoveryKitDetails } from "../../lib/o-id/kit-export.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import type { RecoveryKitDetails } from "../../lib/aurotrone-id/kit-export.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { listen } from "../../lib/reactive/listener.ts";
 import { auroNameFromHostname } from "./auro-name.ts";
 import { OnePasswordKitSave } from "./onepassword-kit-save.tsx";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
 
 export function RecoveryKitForm(props: {
   details: RecoveryKitDetails;
@@ -32,9 +32,9 @@ export function RecoveryKitForm(props: {
     <>
       <OnePasswordKitSave details={props.details} accountEmail={props.accountEmail} />
       <form
-        id="o-recovery-kit"
-        name="o-recovery-kit"
-        aria-label={t("oId.kitTitle")}
+        id="aurotrone-recovery-kit"
+        name="aurotrone-recovery-kit"
+        aria-label={t("aurotroneId.kitTitle")}
         onSubmit={(event) => {
           event.preventDefault();
           if (retired || !props.saved) {
@@ -58,18 +58,18 @@ export function RecoveryAccountField(props: { accountEmail?: string | null; host
   });
   return (
     <label class="oc-dialog__row">
-      <span class="oc-dialog__row-label">{t("oId.kitAccount")}</span>
+      <span class="oc-dialog__row-label">{t("aurotroneId.kitAccount")}</span>
       <input
         ref={(element) => (input = element)}
-        id="o-recovery-kit-username"
-        class="o-id-kit__account"
+        id="aurotrone-recovery-kit-username"
+        class="aurotrone-id-kit__account"
         name="username"
         type="text"
         autocomplete="username"
         readonly
         value={
           props.accountEmail ||
-          t("oId.kitAccountFallback", { name: auroNameFromHostname(props.hostname) })
+          t("aurotroneId.kitAccountFallback", { name: auroNameFromHostname(props.hostname) })
         }
       />
     </label>
@@ -86,13 +86,13 @@ export function RecoveryCodeField(props: { code: string }) {
   });
   return (
     <div class="field">
-      <label for="o-recovery-kit-password">{t("oId.kitRecoveryCode")}</label>
+      <label for="aurotrone-recovery-kit-password">{t("aurotroneId.kitRecoveryCode")}</label>
       <div class="row">
         <input
           ref={(element) => (input = element)}
-          id="o-recovery-kit-password"
+          id="aurotrone-recovery-kit-password"
           name="password"
-          class="settings-input secret-reveal__code o-id-kit__secret"
+          class="settings-input secret-reveal__code aurotrone-id-kit__secret"
           type={shown() ? "text" : "password"}
           autocomplete="new-password"
           readonly
@@ -102,13 +102,13 @@ export function RecoveryCodeField(props: { code: string }) {
         <button
           type="button"
           class="btn btn--sm"
-          aria-controls="o-recovery-kit-password"
+          aria-controls="aurotrone-recovery-kit-password"
           onClick={() => setShown((value) => !value)}
         >
-          {t(shown() ? "oId.kitHideCode" : "oId.kitShowCode")}
+          {t(shown() ? "aurotroneId.kitHideCode" : "aurotroneId.kitShowCode")}
         </button>
       </div>
-      <p class="muted">{t("oId.kitPasswordManagerHint")}</p>
+      <p class="muted">{t("aurotroneId.kitPasswordManagerHint")}</p>
     </div>
   );
 }

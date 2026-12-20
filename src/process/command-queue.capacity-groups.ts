@@ -19,7 +19,7 @@ export type CommandLaneGroupSpec = {
 };
 
 const DRAINING_GROUPS = resolveGlobalSingleton(
-  Symbol.for("o.commandQueueDrainingGroups"),
+  Symbol.for("aurotrone.commandQueueDrainingGroups"),
   () => new WeakSet<LaneGroupState>(),
 );
 

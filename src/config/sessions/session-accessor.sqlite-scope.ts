@@ -8,22 +8,22 @@ import { getChildLogger } from "../../logging/logger.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { assertAgentSessionWriteAdmission } from "../../sessions/session-agent-work-admission.js";
 import {
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  withOAgentDatabaseRuntime,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseWriteTiming } from "../../state/o-agent-write-admission-state.js";
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  withAurotroneAgentDatabaseRuntime,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseWriteTiming } from "../../state/aurotrone-agent-write-admission-state.js";
 import {
   type AgentBackgroundWriteBudget,
-  runOAgentPathWriteAdmission,
-  runOAgentWorkerWrite,
-  runOAgentWriteAdmission,
-} from "../../state/o-agent-write-admission.js";
-import { isStateRuntimeSchemaReadyAtPath } from "../../state/o-state-db-admission.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  runAurotroneAgentPathWriteAdmission,
+  runAurotroneAgentWorkerWrite,
+  runAurotroneAgentWriteAdmission,
+} from "../../state/aurotrone-agent-write-admission.js";
+import { isStateRuntimeSchemaReadyAtPath } from "../../state/aurotrone-state-db-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { pickConfigEnvValues } from "../config-env-values.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../paths.js";
@@ -78,7 +78,7 @@ export {
 
 const SQLITE_SESSION_SLOW_WRITE_MS = 1_000;
 const SQLITE_SESSION_WRITE_ERROR_MAX_CHARS = 2_048;
-const sessionWriteDiagnostics = channel("o.session.write");
+const sessionWriteDiagnostics = channel("aurotrone.session.write");
 const writeEnvironmentKeys = [
   ...stateDirectoryEnvironmentKeys,
   "AUROTRONE_SUPERVISOR_MODE",
@@ -107,8 +107,8 @@ export function transcriptWriteScopeIsCurrent(
 }
 
 export function withSqliteSessionDatabase<T>(
-  options: OAgentDatabaseOptions,
-  operation: (database: OAgentDatabase) => T,
+  options: AurotroneAgentDatabaseOptions,
+  operation: (database: AurotroneAgentDatabase) => T,
   assertCurrent?: () => void,
   diagnostics?: SqliteSessionDatabaseAdmissionDiagnostics,
 ): T | Promise<T> {
@@ -122,22 +122,22 @@ export function withSqliteSessionDatabase<T>(
       }
     : undefined;
   const admittedOperation = finishAdmission
-    ? (database: OAgentDatabase) => {
+    ? (database: AurotroneAgentDatabase) => {
         finishAdmission();
         return operation(database);
       }
     : operation;
   try {
-    if (getOAgentDatabaseIfOpen(options)) {
+    if (getAurotroneAgentDatabaseIfOpen(options)) {
       if (diagnostics) {
         diagnostics.admissionMode = "cached";
       }
-      return admittedOperation(openOAgentDatabase(options));
+      return admittedOperation(openAurotroneAgentDatabase(options));
     }
     if (diagnostics) {
       diagnostics.admissionMode = "async";
     }
-    const result = withOAgentDatabaseRuntime(options, admittedOperation, assertCurrent);
+    const result = withAurotroneAgentDatabaseRuntime(options, admittedOperation, assertCurrent);
     return finishAdmission ? result.finally(finishAdmission) : result;
   } catch (error) {
     finishAdmission?.();
@@ -183,7 +183,7 @@ export async function runExclusiveSqliteSessionWrite<T>(
   const databaseOptions = toDatabaseOptions(scope);
   assertAgentSessionWriteAdmission(databaseOptions, scope.agentId);
   const timing: AgentDatabaseWriteTiming = { operationLabel: operation };
-  const storePath = resolveOAgentSqlitePath(databaseOptions);
+  const storePath = resolveAurotroneAgentSqlitePath(databaseOptions);
   const startedAt = performance.now();
   const timingFields = (completedAt: number) => ({
     pid: process.pid,
@@ -233,7 +233,7 @@ export async function runExclusiveSqliteSessionWrite<T>(
       { operation, ownerKind: isMainThread ? "main" : "worker", actorId: threadId },
       () =>
         writer === "worker"
-          ? runOAgentWorkerWrite(
+          ? runAurotroneAgentWorkerWrite(
               databaseOptions,
               admitted,
               timing,
@@ -244,7 +244,7 @@ export async function runExclusiveSqliteSessionWrite<T>(
                   ? "background"
                   : undefined,
             )
-          : runOAgentWriteAdmission(
+          : runAurotroneAgentWriteAdmission(
               databaseOptions,
               admitted,
               writer === "foreground-reentrant",
@@ -287,7 +287,7 @@ export function resolveSqliteTranscriptArchiveDirectory(
   scope: Pick<ResolvedSqliteReadScope, "agentId" | "env" | "ownerStorePath" | "path">,
 ): string {
   const storePath =
-    scope.ownerStorePath ?? resolveOAgentSqlitePath(toDatabaseOptions(scope));
+    scope.ownerStorePath ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope));
   return resolveSessionArtifactDirectory(storePath);
 }
 
@@ -339,7 +339,7 @@ export function resolveSqliteWriteAdmissionScope(
   return {
     agentId,
     env: effectiveEnv,
-    path: target?.path ?? resolveOAgentSqlitePath({ agentId, env: effectiveEnv }),
+    path: target?.path ?? resolveAurotroneAgentSqlitePath({ agentId, env: effectiveEnv }),
     ...(target?.shared ? { shared: true } : {}),
   };
 }
@@ -347,7 +347,7 @@ export function resolveSqliteWriteAdmissionScope(
 export function captureSqliteSessionWriteEnvironment(source = process.env): NodeJS.ProcessEnv {
   const env = pickConfigEnvValues(source, writeEnvironmentKeys);
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
-  if (isStateRuntimeSchemaReadyAtPath(resolveOStateSqlitePath(env))) {
+  if (isStateRuntimeSchemaReadyAtPath(resolveAurotroneStateSqlitePath(env))) {
     return env;
   }
   const initializationEnv = cloneEnvWithPlatformSemantics(source);
@@ -374,7 +374,7 @@ export function withPreparedSqliteScope<T>(
     return run(resolveSqliteScope(captured, undefined, target), false);
   }
   if (reserveSharedWrite && target?.shared) {
-    return runOAgentPathWriteAdmission(
+    return runAurotroneAgentPathWriteAdmission(
       target.path,
       async (_identity, assertCurrent) => {
         const prepared = await prepareSqliteScopeTarget(captured, signal);
@@ -400,7 +400,7 @@ export function captureLifecycleDatabaseScope<T extends ResolvedSqliteReadScope>
   return {
     ...scope,
     env,
-    path: resolveOAgentSqlitePath(toDatabaseOptions({ ...scope, env })),
+    path: resolveAurotroneAgentSqlitePath(toDatabaseOptions({ ...scope, env })),
   };
 }
 
@@ -408,6 +408,6 @@ export function formatLegacySqliteSessionMarkerForScope(scope: ResolvedTranscrip
   return formatSqliteSessionFileMarker({
     agentId: scope.agentId,
     sessionId: scope.sessionId,
-    storePath: scope.path ?? resolveOAgentSqlitePath(toDatabaseOptions(scope)),
+    storePath: scope.path ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope)),
   });
 }

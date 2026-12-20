@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { recordClientPresenceActivity } from "../server/client-presence.js";
@@ -51,7 +51,7 @@ function sendExternal(
 
 describe("chat.send error broadcast", () => {
   it("rejects a claimed leaf for a session that has not materialized", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await loadOrCreateProcessDeviceIdentityAsync();
       const ctx = createMockContext();
       const respond = await sendExternal(ctx, {
@@ -78,7 +78,7 @@ describe("chat.send error broadcast", () => {
   it.each([false, true])(
     "records new admission activity only if the socket remains live (closed=%s)",
     async (closedDuringAdmission) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         await loadOrCreateProcessDeviceIdentityAsync();
         const ctx = createMockContext();
         const client: GatewayWsClient = {
@@ -86,7 +86,7 @@ describe("chat.send error broadcast", () => {
           presenceKey: "activity-send",
           usesSharedGatewayAuth: false,
           socket: { readyState: 1 } as GatewayWsClient["socket"],
-          connect: gatewayConnect(["operator.admin"], { id: "o-tui", mode: "cli" }),
+          connect: gatewayConnect(["operator.admin"], { id: "aurotrone-tui", mode: "cli" }),
           authenticatedUserId: "send@activity.test",
           personPresence: { onlineSince: Date.now() - 1_000 },
         };
@@ -178,7 +178,7 @@ describe("chat.send error broadcast", () => {
   });
 
   it("scopes selected-agent global errors to the linked agent", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await loadOrCreateProcessDeviceIdentityAsync();
       const ctx = createMockContext();
       ctx.addChatRun.mockImplementation(() => {

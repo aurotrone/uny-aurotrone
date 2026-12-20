@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import type * as LanceDB from "@lancedb/lancedb";
 import type * as Arrow from "apache-arrow";
-import type { FileLockHandle } from "o/plugin-sdk/file-lock";
+import type { FileLockHandle } from "aurotrone/plugin-sdk/file-lock";
 import { acquireMemoryTableUsage, withExclusiveMemoryTable } from "./lancedb-custody.js";
 import { loadLanceDbModule } from "./lancedb-runtime.js";
 import {

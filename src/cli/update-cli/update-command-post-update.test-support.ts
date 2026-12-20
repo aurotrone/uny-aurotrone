@@ -130,7 +130,7 @@ export async function finishSuccessfulPackageSwitch(
   overrides: Partial<FinishUpdateParams> = {},
   options?: Parameters<typeof finishUpdate>[1],
 ): Promise<void> {
-  const packageRoot = params.packageRoot ?? "/tmp/o-update";
+  const packageRoot = params.packageRoot ?? "/tmp/aurotrone-update";
   const previousRoot = params.previousRoot ?? packageRoot;
   const input = finishParams({
     result: updateResult({
@@ -221,7 +221,7 @@ export async function runFinalizationFailureWithNativeExecutor(
   return failure;
 }
 
-export const programArguments = ["/usr/bin/node", "/tmp/o-update/dist/index.js", "gateway"];
+export const programArguments = ["/usr/bin/node", "/tmp/aurotrone-update/dist/index.js", "gateway"];
 
 export function managedServiceState(
   env: NodeJS.ProcessEnv = {},
@@ -373,7 +373,7 @@ export function registerManagedInstallEnvironmentTest({
   mocks,
 }: PostUpdateFixture<Pick<FixtureMocks, "readServiceState" | "restartService">>): void {
   it("removes operator overrides and process identity from the managed install environment", async () => {
-    const packageRoot = tempDirs.make("o-post-update-package-");
+    const packageRoot = tempDirs.make("aurotrone-post-update-package-");
     await fs.writeFile(
       path.join(packageRoot, "package.json"),
       JSON.stringify({ name: "aurotrone", version: VERSION }),
@@ -384,14 +384,14 @@ export function registerManagedInstallEnvironmentTest({
       "gateway",
     ];
     const identity = createManagedServiceIdentityFixture(
-      tempDirs.make("o-post-update-service-home-"),
+      tempDirs.make("aurotrone-post-update-service-home-"),
     );
     const managedEnvironment = {
       ANTHROPIC_API_KEY: "managed-provider",
       MANAGED_VALUE: "base",
       AUROTRONE_SERVICE_MARKER: "aurotrone",
       AUROTRONE_SERVICE_KIND: "gateway",
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.work",
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.work",
     };
     const effectiveEnvironment = {
       ...managedEnvironment,

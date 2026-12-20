@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { crc32 } from "node:zlib";
-import { convertToLlm, runAgentLoop } from "o/plugin-sdk/agent-core";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import { convertToLlm, runAgentLoop } from "aurotrone/plugin-sdk/agent-core";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, expect, it, vi } from "vitest";
 import bedrockPlugin from "../../extensions/amazon-bedrock/index.js";
 import { makeCall, makeTool } from "../../packages/agent-core/src/agent-loop.test-support.js";

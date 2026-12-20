@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { createTestWebInboundMessage } from "../inbound/test-message.test-helper.js";
 import { isBotMentioned } from "./mentions.js";
@@ -24,7 +24,7 @@ const makeMsg = ({ body = "", mentionedJids, ...identity }: TestMessageOverrides
 
 describe("isBotMentioned", () => {
   it("detects an explicit group @mention even when self is in allowFrom (#49317)", () => {
-    const cfg = { mentionRegexes: [/\bo\b/i], allowFrom: ["+15551234567"] };
+    const cfg = { mentionRegexes: [/\baurotrone\b/i], allowFrom: ["+15551234567"] };
     const msg = makeMsg({
       body: "@216372600647751 can you see this?",
       mentionedJids: ["216372600647751@lid"],
@@ -37,7 +37,7 @@ describe("isBotMentioned", () => {
 
   it("honors explicit self-chat overrides without recomputing from allowFrom", () => {
     const cfg = {
-      mentionRegexes: [/\bo\b/i],
+      mentionRegexes: [/\baurotrone\b/i],
       allowFrom: ["+15551230000"],
       isSelfChat: true,
     };
@@ -52,7 +52,7 @@ describe("isBotMentioned", () => {
 });
 
 it("uses @lid reverse mapping for mentions and self identity", async () => {
-  await withTempDir("o-lid-mapping-", async (authDir) => {
+  await withTempDir("aurotrone-lid-mapping-", async (authDir) => {
     await fs.writeFile(path.join(authDir, "lid-mapping-777_reverse.json"), JSON.stringify("+1777"));
 
     const mentionsBot = (message: TestMessageOverrides) =>

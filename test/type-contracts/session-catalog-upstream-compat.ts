@@ -5,9 +5,9 @@ import type {
   upsertSessionUpstreamLinkAsync,
   SessionUpstreamJsonValue,
   SessionUpstreamKind,
-} from "o/plugin-sdk/session-catalog";
+} from "aurotrone/plugin-sdk/session-catalog";
 import { expectTypeOf } from "vitest";
-import type { OStateDatabaseOptions } from "../../src/state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../../src/state/aurotrone-state-db.js";
 
 type ReleasedInput = {
   sessionKey: string;
@@ -26,7 +26,7 @@ type ReleasedLink = ReleasedInput & {
 };
 type ReleasedUpsert = (
   input: ReleasedInput,
-  options?: OStateDatabaseOptions & {
+  options?: AurotroneStateDatabaseOptions & {
     now?: number;
     ifAbsent?: true;
     assertCommitAllowed?: () => void;
@@ -35,7 +35,7 @@ type ReleasedUpsert = (
 type ReleasedDelete = (
   sessionKey: string,
   agentId: string,
-  options?: OStateDatabaseOptions & {
+  options?: AurotroneStateDatabaseOptions & {
     expected?: ReleasedLink;
     assertCommitAllowed?: () => void;
   },

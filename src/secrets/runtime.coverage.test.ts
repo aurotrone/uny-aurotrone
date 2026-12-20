@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { getPath, setPathCreateStrict } from "./path-utils.js";
 import { resolveSecretRefValues } from "./resolve.js";
@@ -90,7 +90,7 @@ const cases: Array<[string, string[], Record<string, unknown>]> = [
 test.each(cases)(
   "materializes %s credentials",
   async (prefix, fields, setup) => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: process.env.AUROTRONE_TEST_HOME };
     for (const [field, value] of Object.entries(setup)) {
       setPathCreateStrict(config, field.split("."), value);

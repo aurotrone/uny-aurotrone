@@ -40,7 +40,7 @@ async function installDeviceSettingsBridge(page: Page, snapshot: NativeDeviceSet
       configurable: true,
       value: {
         messageHandlers: {
-          oDeviceSettings: {
+          aurotroneDeviceSettings: {
             postMessage(message: unknown) {
               messages.push(message);
               if (
@@ -101,7 +101,7 @@ suite.define(() => {
         await triggers.fill("retained phrase");
         await gateway.setOnline(false);
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
           undefined,
           { polling: 50 },
         );
@@ -109,7 +109,7 @@ suite.define(() => {
         await gateway.setOnline(true);
         await page.clock.resume();
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
         );
         await page.locator('a[href="/settings/updates"]').click();
         await page.locator('a[href="/settings/talk"]').click();
@@ -292,7 +292,7 @@ suite.define(() => {
       async ({ page }) => {
         await installMockGateway(page);
         await page.goto(suite.server.baseUrl + "settings/device/permissions");
-        const surface = page.locator("o-device-permissions-page");
+        const surface = page.locator("aurotrone-device-permissions-page");
         await surface.getByText(/only available inside the Aurotrone app/).waitFor();
         const link = surface.getByRole("link", { name: "Learn more", exact: true });
         await link.focus();
@@ -337,7 +337,7 @@ suite.define(() => {
         const snapshot = createTauriDeviceSettingsSnapshot("linux");
         await installDeviceSettingsBridge(page, snapshot);
         await page.reload();
-        const devicePage = page.locator("o-device-page");
+        const devicePage = page.locator("aurotrone-device-page");
         const sharing = devicePage.getByRole("switch", { name: "Desktop sharing", exact: true });
         await expect.poll(() => sharing.isChecked()).toBe(true);
         await devicePage.getByText("Running", { exact: true }).waitFor();
@@ -430,7 +430,7 @@ suite.define(() => {
             .locator(".native-embed-header")
             .getByRole("heading", { name: "This iPhone", exact: true })
             .waitFor();
-          const devicePage = page.locator("o-device-page");
+          const devicePage = page.locator("aurotrone-device-page");
           const appearance = devicePage.getByRole("combobox", { name: "Appearance", exact: true });
           await expect.poll(() => appearance.inputValue()).toBe("system");
           expect(await devicePage.locator(".settings-row__title").allTextContents()).toEqual([
@@ -474,7 +474,7 @@ suite.define(() => {
           await capture("03-ios-appearance-saved");
           await page.locator(".native-embed-header__back").click();
           await list.locator('a[href="/settings/device/permissions"]').click();
-          const permissionsPage = page.locator("o-device-permissions-page");
+          const permissionsPage = page.locator("aurotrone-device-permissions-page");
           const precise = permissionsPage.locator(".settings-row").filter({
             has: page.locator(".settings-row__title").filter({ hasText: /^Precise location$/ }),
           });
@@ -515,7 +515,7 @@ suite.define(() => {
           .filter({ hasText: /^\s*This Mac\s*$/ })
           .waitFor();
         await sidebar.locator('a[href="/settings/device"]').waitFor();
-        const devicePage = page.locator("o-device-page");
+        const devicePage = page.locator("aurotrone-device-page");
         const dockIcon = devicePage.getByRole("switch", { name: "Show Dock icon", exact: true });
         await expect.poll(() => dockIcon.isChecked()).toBe(true);
         expect(await dockIcon.isDisabled()).toBe(false);
@@ -589,7 +589,7 @@ suite.define(() => {
 
         await sidebar.locator('a[href="/settings/device/permissions"]').click();
         await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/device/permissions");
-        const permissionsPage = page.locator("o-device-permissions-page");
+        const permissionsPage = page.locator("aurotrone-device-permissions-page");
         const notifications = permissionsPage.locator(".settings-row").filter({
           has: page.locator(".settings-row__title").filter({ hasText: /^Notifications$/ }),
         });
@@ -692,14 +692,14 @@ suite.define(() => {
         await installDeviceSettingsBridge(page, snapshot);
         await installMockGateway(page, { operatorScopes: ["operator.read"] });
         await page.goto(`${suite.server.baseUrl}settings/device`);
-        const devicePage = page.locator("o-device-page");
+        const devicePage = page.locator("aurotrone-device-page");
         const sidebar = page.locator(".settings-sidebar");
         const profile = devicePage.getByRole("textbox", { name: "Target profile", exact: true });
         const messages = () =>
           page.evaluate(() => (window as DeviceSettingsTestWindow).nativeDeviceSettingsMessages);
         const revisit = async () => {
           await sidebar.locator('a[href="/settings/device/permissions"]').click();
-          await page.locator("o-device-permissions-page").waitFor();
+          await page.locator("aurotrone-device-permissions-page").waitFor();
           await sidebar.locator('a[href="/settings/device"]').click();
           await profile.waitFor();
         };

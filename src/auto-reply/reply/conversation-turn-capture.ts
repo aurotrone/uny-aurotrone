@@ -15,7 +15,7 @@ import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-
 import { captureSessionStoreCandidateIdentities } from "../../config/sessions/session-store-read-candidates.js";
 import { captureSessionStoreReadCandidates } from "../../config/sessions/session-store-target-inventory.js";
 import { appendPreparedTranscriptEvent } from "../../config/sessions/session-transcript-event.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { buildConversationRef } from "../../routing/conversation-ref.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
@@ -30,7 +30,7 @@ import { buildChannelUserTurnSender } from "../../sessions/user-turn-transcript.
 import type { FinalizedRuntimeMsgContext } from "../templating.js";
 import { normalizeMessageTimestampMs } from "./message-timestamp.js";
 
-const CONVERSATION_TURN_REPLY_CUSTOM_TYPE = "o.conversation-turn-reply";
+const CONVERSATION_TURN_REPLY_CUSTOM_TYPE = "aurotrone.conversation-turn-reply";
 
 function readPersistedReplyText(message: unknown): string | undefined {
   const content = (message as { content?: unknown } | undefined)?.content;
@@ -40,7 +40,7 @@ function readPersistedReplyText(message: unknown): string | undefined {
 }
 
 async function capturePendingConversationTurnReplyUnsafe(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: FinalizedRuntimeMsgContext;
 }): Promise<boolean> {
   if (params.ctx.InboundAccessAuthorized !== true) {
@@ -255,7 +255,7 @@ async function capturePendingConversationTurnReplyUnsafe(params: {
 }
 
 export async function capturePendingConversationTurnReply(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: FinalizedRuntimeMsgContext;
 }): Promise<boolean> {
   try {

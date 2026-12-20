@@ -170,7 +170,7 @@ function mockInstalledPlugin(id: string, packageName: string, aurohubUrl = publi
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 beforeEach(() => {
-  vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("o-managed-install-home-"));
+  vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("aurotrone-managed-install-home-"));
   clearManagedPluginCatalogCache();
   for (const mock of Object.values(mocks)) {
     mock.mockReset();

@@ -28,7 +28,7 @@ export function createFixture(
       }),
     );
   }
-  const manifestPath = path.join(root, "o.plugin.json");
+  const manifestPath = path.join(root, "aurotrone.plugin.json");
   const manifest = JSON.stringify({ id: "fixture", configSchema: { type: "object" } });
   fs.writeFileSync(manifestPath, manifest);
   fs.writeFileSync(

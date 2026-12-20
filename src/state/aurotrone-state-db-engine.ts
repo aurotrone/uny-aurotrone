@@ -29,36 +29,36 @@ import {
   getStateRuntimeSchemaAdmission,
   publishStateRuntimeSchemaAdmission,
   publishStateSchemaVersionAdmission,
-} from "./o-state-db-admission.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { stateEngineInput } from "./o-state-db-engine-input.js";
-import { openTrackedStateDatabase } from "./o-state-db-handle.js";
-import { withLegacyPublicationDraft } from "./o-state-db-schema-v28-publication.js";
-import { withLegacyLocalWorkspaceManifests } from "./o-state-db-schema-v31-workspace-manifests.js";
+} from "./aurotrone-state-db-admission.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { stateEngineInput } from "./aurotrone-state-db-engine-input.js";
+import { openTrackedStateDatabase } from "./aurotrone-state-db-handle.js";
+import { withLegacyPublicationDraft } from "./aurotrone-state-db-schema-v28-publication.js";
+import { withLegacyLocalWorkspaceManifests } from "./aurotrone-state-db-schema-v31-workspace-manifests.js";
 import {
   withLegacyLocalWorkspaceCas,
   WORKSPACE_CAS_TABLES,
-} from "./o-state-db-schema-v35-workspace-cas.js";
+} from "./aurotrone-state-db-schema-v35-workspace-cas.js";
 import {
   TEMPLATE_STATE_POSTGRES_MIGRATION_SQL,
   withLegacyTemplateStateSchema,
   legacyTemplateStateIdentifier,
-} from "./o-state-db-schema-v36-template-names.js";
-import { withLegacyWorkerResourceReceipts } from "./o-state-db-schema-v37-resource-receipts.js";
-import { withLegacyRepositoryDiskAuthority } from "./o-state-db-schema-v38-repository-disk.js";
-import { withLegacyWorkerRetention } from "./o-state-db-schema-v39-worker-retention.js";
-import { withLegacyWorkspaceBootstrapDeferred } from "./o-state-db-schema-v40-lazy-additions.js";
-import { withLegacyWorkerProvisionSource } from "./o-state-db-schema-v40-worker-provision-source.js";
-import { withLegacyApprovalProfile } from "./o-state-db-schema-v41-approval-profile.js";
-import { withLegacyWorkerLossRecovery } from "./o-state-db-schema-v42-worker-loss-recovery.js";
+} from "./aurotrone-state-db-schema-v36-template-names.js";
+import { withLegacyWorkerResourceReceipts } from "./aurotrone-state-db-schema-v37-resource-receipts.js";
+import { withLegacyRepositoryDiskAuthority } from "./aurotrone-state-db-schema-v38-repository-disk.js";
+import { withLegacyWorkerRetention } from "./aurotrone-state-db-schema-v39-worker-retention.js";
+import { withLegacyWorkspaceBootstrapDeferred } from "./aurotrone-state-db-schema-v40-lazy-additions.js";
+import { withLegacyWorkerProvisionSource } from "./aurotrone-state-db-schema-v40-worker-provision-source.js";
+import { withLegacyApprovalProfile } from "./aurotrone-state-db-schema-v41-approval-profile.js";
+import { withLegacyWorkerLossRecovery } from "./aurotrone-state-db-schema-v42-worker-loss-recovery.js";
 import {
   admitStateSchemaFacts,
   PostgresSchemaAdmissionUnavailableError,
   parseStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
-import { withPostgresSchemaAdmissionRetry } from "./o-state-postgres-admission.js";
-import { writeStateSchemaContentVersion } from "./o-state-schema-publication.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { withPostgresSchemaAdmissionRetry } from "./aurotrone-state-postgres-admission.js";
+import { writeStateSchemaContentVersion } from "./aurotrone-state-schema-publication.js";
 import { statePostgresRuntime as runtime } from "./postgres-schema.generated/runtime.js";
 
 const recovery =
@@ -77,9 +77,9 @@ export function assertStateFileSnapshotAllowed(): void {
 export function inspectStateSqlite(db: Parameters<typeof openEngineStore>[0]["anchor"]) {
   const facts = getAdmittedSqliteSchemaFacts(db) ?? captureSqliteSchemaFacts(db);
   return {
-    hasEngineAnchor: facts.tables.has("o_engine_anchor"),
+    hasEngineAnchor: facts.tables.has("aurotrone_engine_anchor"),
     hasExistingData: [...facts.tables, ...facts.views, ...facts.triggers.keys()].some(
-      (name) => name !== "o_engine_anchor" && !name.startsWith("sqlite_"),
+      (name) => name !== "aurotrone_engine_anchor" && !name.startsWith("sqlite_"),
     ),
   };
 }
@@ -108,7 +108,7 @@ export function admitStatePostgres(db: PostgresSqlConnection, fresh: boolean): v
   if (facts.version === AUROTRONE_STATE_SCHEMA_VERSION) {
     assertPostgresCatalog(
       facts.catalog.filter(
-        (fact) => !fact.kind.endsWith("Definition") && fact.table !== "o_schema_meta",
+        (fact) => !fact.kind.endsWith("Definition") && fact.table !== "aurotrone_schema_meta",
       ),
       runtime.expectedCatalog.filter((fact) => !absent.has(fact.table)),
       { allowAdditive: true },
@@ -627,7 +627,7 @@ export function openExistingStatePostgresConnectionFromAnchor(
       database: { db, path: pathname },
       close() {
         throwSqliteLifecycleErrors(
-          AurotroneStateDatabaseCache.closeUnpublishedOStateDatabaseHandle({
+          openAuroStateDatabaseCache.closeUnpublishedAurotroneStateDatabaseHandle({
             db: selected,
             path: pathname,
           }),
@@ -637,7 +637,7 @@ export function openExistingStatePostgresConnectionFromAnchor(
       },
     };
   } catch (error) {
-    const errors = AurotroneStateDatabaseCache.closeUnpublishedOStateDatabaseHandle({
+    const errors = openAuroStateDatabaseCache.closeUnpublishedAurotroneStateDatabaseHandle({
       db: db ?? anchor,
       path: pathname,
     });

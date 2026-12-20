@@ -2,22 +2,22 @@
 set -euo pipefail
 trap "" PIPE
 export TERM=xterm-256color
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/onboard/first-agent-flow.sh
 AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY="${AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY:-0}"
 if [ "$AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY" != "1" ]; then
-  o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_FUNCTION_B64:?missing AUROTRONE_TEST_STATE_FUNCTION_B64}"
+  aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_FUNCTION_B64:?missing AUROTRONE_TEST_STATE_FUNCTION_B64}"
 fi
 ONBOARD_FLAGS="${ONBOARD_FLAGS:---flow quickstart --auth-choice skip --skip-channels --skip-skills --skip-daemon --skip-ui}"
 if [ -z "${AUROTRONE_ENTRY:-}" ] && [ "$AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY" != "1" ]; then
-  AUROTRONE_ENTRY="$(o_e2e_resolve_entrypoint)"
+  AUROTRONE_ENTRY="$(aurotrone_e2e_resolve_entrypoint)"
 fi
 export AUROTRONE_ENTRY
 ONBOARD_TMP_ROOT="${AUROTRONE_ONBOARD_E2E_TMPDIR:-${TMPDIR:-/tmp}}"
 ONBOARD_TMP_ROOT="${ONBOARD_TMP_ROOT%/}"
 [ -n "$ONBOARD_TMP_ROOT" ] || ONBOARD_TMP_ROOT="/tmp"
 mkdir -p "$ONBOARD_TMP_ROOT"
-ONBOARD_TMP_DIR="$(mktemp -d "$ONBOARD_TMP_ROOT/o-onboard.XXXXXX")"
+ONBOARD_TMP_DIR="$(mktemp -d "$ONBOARD_TMP_ROOT/aurotrone-onboard.XXXXXX")"
 AUROTRONE_E2E_LOG_DIR="$ONBOARD_TMP_DIR/logs"
 GATEWAY_LOG_PATH="$ONBOARD_TMP_DIR/gateway-e2e.log"
 GATEWAY_BACKEND_LOG_PATH="$ONBOARD_TMP_DIR/gateway-unhealthy-backend.log"
@@ -25,9 +25,9 @@ export AUROTRONE_E2E_LOG_DIR
 export GATEWAY_LOG_PATH
 mkdir -p "$AUROTRONE_E2E_LOG_DIR"
 cleanup_onboard_artifacts() {
-  o_e2e_stop_process "${GATEWAY_PID:-}"
-  o_e2e_stop_process "${GATEWAY_BACKEND_PID:-}"
-  o_e2e_stop_process "${mock_openai_pid:-}"
+  aurotrone_e2e_stop_process "${GATEWAY_PID:-}"
+  aurotrone_e2e_stop_process "${GATEWAY_BACKEND_PID:-}"
+  aurotrone_e2e_stop_process "${mock_openai_pid:-}"
   rm -rf "$ONBOARD_TMP_DIR"
 }
 if [ "$AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY" != "1" ]; then
@@ -36,7 +36,7 @@ fi
 
 
 if [ "$AUROTRONE_ONBOARD_SCENARIO_SOURCE_ONLY" != "1" ]; then
-  o_e2e_install_trash_shim
+  aurotrone_e2e_install_trash_shim
 fi
 
 send() {
@@ -106,13 +106,13 @@ wait_for_skills_prompt_or_ready() {
 
 start_gateway() {
   GATEWAY_BACKEND_PID=""
-  GATEWAY_PID="$(o_e2e_start_gateway "$AUROTRONE_ENTRY" 18789 "$GATEWAY_LOG_PATH")" || return $?
+  GATEWAY_PID="$(aurotrone_e2e_start_gateway "$AUROTRONE_ENTRY" 18789 "$GATEWAY_LOG_PATH")" || return $?
   gw_pid="$GATEWAY_PID"
 }
 
 start_reachable_unhealthy_gateway() {
   GATEWAY_BACKEND_PID="$(
-    o_e2e_start_gateway \
+    aurotrone_e2e_start_gateway \
       "$AUROTRONE_ENTRY" \
       18790 \
       "$GATEWAY_BACKEND_LOG_PATH"
@@ -122,7 +122,7 @@ start_reachable_unhealthy_gateway() {
     return 1
   fi
   GATEWAY_PID="$(
-    o_e2e_start_tracked_process \
+    aurotrone_e2e_start_tracked_process \
       "$GATEWAY_LOG_PATH" \
       env \
       AUROTRONE_ONBOARD_FIXTURE_PORT=18789 \
@@ -146,7 +146,7 @@ start_wizard_gateway() {
   gw_backend_pid="${GATEWAY_BACKEND_PID:-}"
   wait_for_gateway || return $?
   for _ in $(seq 1 60); do
-    if o_e2e_probe_http_status "http://127.0.0.1:18789/startupz" 200 1000; then
+    if aurotrone_e2e_probe_http_status "http://127.0.0.1:18789/startupz" 200 1000; then
       return 0
     fi
     sleep 1
@@ -159,11 +159,11 @@ wait_for_gateway() {
   local port="${1:-18789}"
   local log_path="${2:-$GATEWAY_LOG_PATH}"
   local wait_attempts
-  wait_attempts="$(o_e2e_read_positive_int_env AUROTRONE_ONBOARD_GATEWAY_WAIT_ATTEMPTS 20)" || return $?
+  wait_attempts="$(aurotrone_e2e_read_positive_int_env AUROTRONE_ONBOARD_GATEWAY_WAIT_ATTEMPTS 20)" || return $?
   local wait_interval_s="${AUROTRONE_ONBOARD_GATEWAY_WAIT_INTERVAL_S:-1}"
   local saw_listening_log="false"
   for _ in $(seq 1 "$wait_attempts"); do
-    if o_e2e_probe_tcp 127.0.0.1 "$port" 500 >/dev/null 2>&1; then
+    if aurotrone_e2e_probe_tcp 127.0.0.1 "$port" 500 >/dev/null 2>&1; then
       return 0
     fi
     if [ -f "$log_path" ] && grep -E -q "listening on ws://[^ ]+:${port}" "$log_path"; then
@@ -181,9 +181,9 @@ wait_for_gateway() {
 
 cleanup_wizard_case() {
   { exec 3>&-; } 2>/dev/null || true
-  o_e2e_stop_process "${wizard_pid:-}"
-  o_e2e_stop_process "${gw_pid:-}"
-  o_e2e_stop_process "${gw_backend_pid:-}"
+  aurotrone_e2e_stop_process "${wizard_pid:-}"
+  aurotrone_e2e_stop_process "${gw_pid:-}"
+  aurotrone_e2e_stop_process "${gw_backend_pid:-}"
   rm -rf "${input_fifo_dir:-}"
 }
 
@@ -202,7 +202,7 @@ run_wizard_cmd() {
   local wizard_status=0
 
   echo "== Wizard case: $case_name =="
-  o_test_state_create "$state_ref" empty
+  aurotrone_test_state_create "$state_ref" empty
 
   input_fifo_dir="$(mktemp -d "$ONBOARD_TMP_DIR/${case_name}.fifo.XXXXXX")"
   input_fifo="$input_fifo_dir/stdin.fifo"
@@ -219,7 +219,7 @@ run_wizard_cmd() {
     return 1
   fi
 
-  o_e2e_run_script_with_pty "$command" "$log_path" <"$input_fifo" 3>&- >/dev/null 2>&1 &
+  aurotrone_e2e_run_script_with_pty "$command" "$log_path" <"$input_fifo" 3>&- >/dev/null 2>&1 &
   wizard_pid=$!
 
   if ! exec 3>"$input_fifo"; then
@@ -256,7 +256,7 @@ run_wizard_cmd() {
 assert_onboard_config() {
   local scenario="$1"
   shift
-  o_e2e_assert_file "$AUROTRONE_CONFIG_PATH"
+  aurotrone_e2e_assert_file "$AUROTRONE_CONFIG_PATH"
   node scripts/e2e/lib/onboard/assert-config.mjs "$scenario" "$AUROTRONE_CONFIG_PATH" "$@"
 }
 
@@ -344,7 +344,7 @@ send_guided_health_flow() {
 validate_guided_skip_ui_log() {
   local log_path="$1"
   local mock_request_log="$2"
-  log_contains "Hi — I'm O. I keep this system running. Let's get you set up." || {
+  log_contains "Hi — I'm Aurotrone. I keep this system running. Let's get you set up." || {
     echo "Guided onboarding introduction was not rendered"
     return 1
   }
@@ -426,11 +426,11 @@ validate_guided_health_log() {
         echo "Guided onboarding did not report its reachable-but-unhealthy completion"
         return 1
       }
-      log_contains "https://docs.o.ai/gateway/health" || {
+      log_contains "https://docs.aurotrone.ai/gateway/health" || {
         echo "Guided onboarding health failure did not link the Gateway health documentation"
         return 1
       }
-      log_contains "https://docs.o.ai/gateway/troubleshooting" || {
+      log_contains "https://docs.aurotrone.ai/gateway/troubleshooting" || {
         echo "Guided onboarding health failure did not link the Gateway troubleshooting documentation"
         return 1
       }
@@ -456,20 +456,20 @@ run_guided_health_case() {
   local gateway_outcome="$3"
   local mock_log="$ONBOARD_TMP_DIR/${case_name}-mock-openai.log"
   local mock_request_log="$ONBOARD_TMP_DIR/${case_name}-mock-requests.jsonl"
-  o_test_state_create "$case_name" empty
-  export OPENAI_API_KEY="sk-o-${case_name}-e2e"
+  aurotrone_test_state_create "$case_name" empty
+  export OPENAI_API_KEY="sk-aurotrone-${case_name}-e2e"
   node scripts/e2e/lib/onboard/write-config.mjs \
     guided-skip-ui \
     "$AUROTRONE_CONFIG_PATH" \
     "$AUROTRONE_TEST_WORKSPACE_DIR" \
     "$mock_port"
   mock_openai_pid="$(
-    o_e2e_start_tracked_process \
+    aurotrone_e2e_start_tracked_process \
       "$mock_log" \
       env MOCK_PORT="$mock_port" MOCK_REQUEST_LOG="$mock_request_log" \
       node scripts/e2e/mock-openai-server.mjs
   )"
-  o_e2e_wait_mock_openai "$mock_port"
+  aurotrone_e2e_wait_mock_openai "$mock_port"
 
   run_wizard_cmd \
     "$case_name" \
@@ -479,7 +479,7 @@ run_guided_health_case() {
     "$gateway_outcome"
 
   validate_guided_health_log "$WIZARD_LOG_PATH" "$mock_request_log" "$gateway_outcome"
-  o_e2e_stop_process "$mock_openai_pid"
+  aurotrone_e2e_stop_process "$mock_openai_pid"
   mock_openai_pid=""
 }
 
@@ -487,20 +487,20 @@ run_case_guided_skip_ui() {
   local mock_port="19091"
   local mock_log="$ONBOARD_TMP_DIR/guided-skip-ui-mock-openai.log"
   local mock_request_log="$ONBOARD_TMP_DIR/guided-skip-ui-mock-requests.jsonl"
-  o_test_state_create guided-skip-ui empty
-  export OPENAI_API_KEY="sk-o-guided-skip-ui-e2e"
+  aurotrone_test_state_create guided-skip-ui empty
+  export OPENAI_API_KEY="sk-aurotrone-guided-skip-ui-e2e"
   node scripts/e2e/lib/onboard/write-config.mjs \
     guided-skip-ui \
     "$AUROTRONE_CONFIG_PATH" \
     "$AUROTRONE_TEST_WORKSPACE_DIR" \
     "$mock_port"
   mock_openai_pid="$(
-    o_e2e_start_tracked_process \
+    aurotrone_e2e_start_tracked_process \
       "$mock_log" \
       env MOCK_PORT="$mock_port" MOCK_REQUEST_LOG="$mock_request_log" \
       node scripts/e2e/mock-openai-server.mjs
   )"
-  o_e2e_wait_mock_openai "$mock_port"
+  aurotrone_e2e_wait_mock_openai "$mock_port"
 
   run_wizard_cmd \
     guided-skip-ui \
@@ -510,7 +510,7 @@ run_case_guided_skip_ui() {
 
   validate_guided_skip_ui_log "$WIZARD_LOG_PATH" "$mock_request_log"
   echo "QA_ASSERT cli.guided-onboarding pass"
-  o_e2e_stop_process "$mock_openai_pid"
+  aurotrone_e2e_stop_process "$mock_openai_pid"
   mock_openai_pid=""
 }
 
@@ -527,7 +527,7 @@ run_case_guided_health_failure() {
 run_local_onboard() {
   local case_name="$1"
   shift
-  o_e2e_run_logged "$case_name" node "$AUROTRONE_ENTRY" onboard \
+  aurotrone_e2e_run_logged "$case_name" node "$AUROTRONE_ENTRY" onboard \
     --non-interactive \
     --accept-risk \
     --flow quickstart \
@@ -541,7 +541,7 @@ run_local_onboard() {
 }
 
 run_case_local_basic() {
-  o_test_state_create local-basic empty
+  aurotrone_test_state_create local-basic empty
   run_local_onboard local-basic
 
   validate_local_basic_log "$AUROTRONE_E2E_LAST_LOG_PATH"
@@ -549,9 +549,9 @@ run_case_local_basic() {
   workspace_dir="$AUROTRONE_STATE_DIR/workspace"
   sessions_dir="$AUROTRONE_STATE_DIR/agents/main/sessions"
 
-  o_e2e_assert_dir "$sessions_dir"
+  aurotrone_e2e_assert_dir "$sessions_dir"
   for file in AGENTS.md BOOTSTRAP.md IDENTITY.md SOUL.md USER.md; do
-    o_e2e_assert_file "$workspace_dir/$file"
+    aurotrone_e2e_assert_file "$workspace_dir/$file"
   done
 
   assert_onboard_config local-basic "$workspace_dir"
@@ -559,9 +559,9 @@ run_case_local_basic() {
 }
 
 run_case_local_auth_refs() {
-  o_test_state_create local-auth-refs empty
-  export OPENAI_API_KEY="sk-o-onboard-auth-ref-e2e"
-  export AUROTRONE_GATEWAY_TOKEN="o-onboard-gateway-ref-e2e"
+  aurotrone_test_state_create local-auth-refs empty
+  export OPENAI_API_KEY="sk-aurotrone-onboard-auth-ref-e2e"
+  export AUROTRONE_GATEWAY_TOKEN="aurotrone-onboard-gateway-ref-e2e"
 
   run_local_onboard local-auth-refs \
     --auth-choice openai-api-key \
@@ -577,19 +577,19 @@ run_case_local_auth_refs() {
 }
 
 run_case_local_password() {
-  o_test_state_create local-password empty
+  aurotrone_test_state_create local-password empty
 
   run_local_onboard local-password \
     --auth-choice skip \
     --gateway-auth password \
-    --gateway-password "o-onboard-password-e2e"
+    --gateway-password "aurotrone-onboard-password-e2e"
 
   assert_onboard_config local-password
   echo "QA_ASSERT cli.gateway-auth-storage.password pass"
 }
 
 run_case_multi_agent() {
-  o_test_state_create multi-agent empty
+  aurotrone_test_state_create multi-agent empty
   node scripts/e2e/lib/onboard/write-config.mjs multi-agent "$AUROTRONE_CONFIG_PATH"
 
   run_local_onboard multi-agent --auth-choice skip
@@ -599,8 +599,8 @@ run_case_multi_agent() {
 }
 
 run_case_remote_non_interactive() {
-  o_test_state_create remote-non-interactive empty
-  o_e2e_run_logged remote-non-interactive node "$AUROTRONE_ENTRY" onboard --non-interactive --accept-risk \
+  aurotrone_test_state_create remote-non-interactive empty
+  aurotrone_e2e_run_logged remote-non-interactive node "$AUROTRONE_ENTRY" onboard --non-interactive --accept-risk \
     --mode remote \
     --remote-url ws://gateway.local:18789 \
     --remote-token remote-token \
@@ -612,7 +612,7 @@ run_case_remote_non_interactive() {
 }
 
 run_case_reset() {
-  o_test_state_create reset-config empty
+  aurotrone_test_state_create reset-config empty
   node scripts/e2e/lib/onboard/write-config.mjs reset "$AUROTRONE_CONFIG_PATH"
 
   run_local_onboard reset-config --reset
@@ -629,7 +629,7 @@ run_case_channels() {
 
 run_case_skills() {
   local home_dir
-  o_test_state_create skills empty
+  aurotrone_test_state_create skills empty
   home_dir="$HOME"
   node scripts/e2e/lib/onboard/write-config.mjs skills "$AUROTRONE_CONFIG_PATH"
 
@@ -641,7 +641,7 @@ run_case_skills() {
 
 validate_local_basic_log() {
   local log_path="$1"
-  o_e2e_assert_log_not_contains "$log_path" "systemctl --user unavailable"
+  aurotrone_e2e_assert_log_not_contains "$log_path" "systemctl --user unavailable"
 }
 
 run_selected_cases() {

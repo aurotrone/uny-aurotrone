@@ -153,7 +153,7 @@ WhatsApp runs through the gateway's web channel (Baileys Web). It starts automat
 
 Aurotrone spawns `imsg rpc` (JSON-RPC over stdio). No daemon or port required. This is the preferred path for new Aurotrone iMessage setups when the host can grant Messages database and Automation permissions.
 
-BlueBubbles support was removed. `channels.bluebubbles` is not a supported runtime config surface on current O. Migrate old configs to `channels.imessage`; use [BlueBubbles removal and the imsg iMessage path](/announcements/bluebubbles-imessage) for the short version and [Coming from BlueBubbles](/channels/imessage-from-bluebubbles) for the full translation table.
+BlueBubbles support was removed. `channels.bluebubbles` is not a supported runtime config surface on current Aurotrone. Migrate old configs to `channels.imessage`; use [BlueBubbles removal and the imsg iMessage path](/announcements/bluebubbles-imessage) for the short version and [Coming from BlueBubbles](/channels/imessage-from-bluebubbles) for the full translation table.
 
 If the Gateway is not running on the signed-in Messages Mac, keep `channels.imessage.enabled=true` and set `channels.imessage.cliPath` to the absolute path of a Gateway-local SSH wrapper that runs `imsg "$@"` on that Mac. Set `remoteHost` to the Messages Mac, not the Gateway host. Aurotrone auto-detects simple transparent SSH wrappers for compatibility, but complex wrappers require explicit `remoteHost`. The default local `imsg` path is macOS-only.
 
@@ -164,7 +164,7 @@ Before relying on an SSH wrapper for production sends, verify an outbound `imsg 
   channels: {
     imessage: {
       enabled: true,
-      cliPath: "/home/o/.aurotrone/scripts/imsg-ssh",
+      cliPath: "/home/aurotrone/.aurotrone/scripts/imsg-ssh",
       dbPath: "/Users/user/Library/Messages/chat.db",
       remoteHost: "user@messages-mac",
       dmPolicy: "pairing",

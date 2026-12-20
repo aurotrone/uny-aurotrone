@@ -8,7 +8,7 @@ import { isSubagentRegistryWriteCommand } from "../../agents/subagent-test-fixtu
 import { loadSubagentRegistryFromSqlite } from "../../agents/subagents/registry/subagent-registry-state.fixture.test-support.js";
 import { rowToSubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.store.codec.js";
 import { getSubagentRunByChildSessionKey } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import {
   loadSessionEntry,
@@ -39,7 +39,7 @@ import type { ReplyOperation } from "../../sessions/session-controller.contracts
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
 import { isSessionRunActiveForKey } from "../../sessions/session-controller.queries.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { stopSubagentsForRequester } from "./abort-operation.js";
 import { getAbortMemory, setAbortMemory } from "./abort-primitives.js";
 import { addSubagentFixture } from "./abort-subagent-registry.test-support.js";
@@ -85,7 +85,7 @@ describe("abort handling", () => {
   async function createAbortConfig(params: { sessionIdsByKey?: Record<string, string> } = {}) {
     const root = abortFixture.stateDir;
     const storePath = path.join(root, "sessions.json");
-    const cfg: OConfig = { session: { store: storePath } };
+    const cfg: AurotroneConfig = { session: { store: storePath } };
     await Promise.all(
       Object.entries(params.sessionIdsByKey ?? {}).map(([sessionKey, sessionId]) => {
         trackedAbortMemoryKeys.add(sessionKey);
@@ -99,7 +99,7 @@ describe("abort handling", () => {
   }
 
   async function runStopCommand(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey?: string;
     parentSessionKey?: string;
     from?: string;
@@ -142,7 +142,7 @@ describe("abort handling", () => {
 
   function enqueueQueuedFollowupRun(params: {
     root: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionId: string;
     sessionKey: string;
   }) {
@@ -168,7 +168,7 @@ describe("abort handling", () => {
     return followup;
   }
 
-  function createAbortOperation(cfg: OConfig, sessionKey: string, sessionId: string) {
+  function createAbortOperation(cfg: AurotroneConfig, sessionKey: string, sessionId: string) {
     const agentId = resolveSessionAgentId({ config: cfg, sessionKey });
     const operation = createReplyOperation({
       agentId,
@@ -187,7 +187,7 @@ describe("abort handling", () => {
   }
 
   function createActiveAbortOperation(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     sessionKey: string,
     sessionId: string,
     runId?: string,

@@ -10,13 +10,13 @@ import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { captureEnv, withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
-import * as cliInvocation from "./o-cli-invocation.js";
+import * as cliInvocation from "./aurotrone-cli-invocation.js";
 import {
   createSourceCliFixture,
   runSourceCliProbe,
   withSourceCliParent,
-} from "./o-cli-invocation.test-support.js";
-import { clearGatewayAgentCliShim, prepareGatewayAgentCliShim } from "./o-cli-shim.js";
+} from "./aurotrone-cli-invocation.test-support.js";
+import { clearGatewayAgentCliShim, prepareGatewayAgentCliShim } from "./aurotrone-cli-shim.js";
 
 const envSnapshot = captureEnv([
   "AUROTRONE_EXEC_SHELL_SNAPSHOT",
@@ -41,7 +41,7 @@ function execConfig(pathPrepend?: string[]) {
 
 describe.skipIf(process.platform === "win32")("Gateway agent CLI shim", () => {
   it("runs the source CLI version command outside the checkout", () =>
-    withTempDir("o-agent-cli-version-", async (root) => {
+    withTempDir("aurotrone-agent-cli-version-", async (root) => {
       const checkout = fileURLToPath(new URL("../../", import.meta.url));
       const entryPath = path.join(checkout, "src", "entry.ts");
       const callerCwd = path.join(root, "workspace");
@@ -67,7 +67,7 @@ describe.skipIf(process.platform === "win32")("Gateway agent CLI shim", () => {
     { profile: "work", expectedArgs: ["--profile", "work", "probe"] },
     { profile: undefined, expectedArgs: ["probe"] },
   ])("pins the running CLI before configured PATH entries (profile=$profile)", (testCase) =>
-    withTempDir("o-agent-cli-shim-", async (root) => {
+    withTempDir("aurotrone-agent-cli-shim-", async (root) => {
       const fixture = await createSourceCliFixture(root);
       const staleBinDir = path.join(root, "stale-bin");
       const staleCliPath = path.join(staleBinDir, "aurotrone");
@@ -110,7 +110,7 @@ describe.skipIf(process.platform === "win32")("Gateway agent CLI shim", () => {
   );
 
   it("grants Gateway identity only to its own CLI on its own state", () =>
-    withTempDir("o-agent-cli-identity-", async (root) => {
+    withTempDir("aurotrone-agent-cli-identity-", async (root) => {
       const stateDir = path.join(root, "state");
       const gatewayEnv = {
         AUROTRONE_STATE_DIR: stateDir,
@@ -118,12 +118,12 @@ describe.skipIf(process.platform === "win32")("Gateway agent CLI shim", () => {
         AUROTRONE_PROFILE: undefined,
         AUROTRONE_GATEWAY_TOKEN: "synthetic-gateway-token",
         AUROTRONE_GATEWAY_PORT: "18809",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.custom",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.custom",
         AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
       };
       const probe =
         'printf "%s,%s,%s;" "${AUROTRONE_GATEWAY_TOKEN-}" "${AUROTRONE_GATEWAY_PORT-}" "${AUROTRONE_LAUNCHD_LABEL-}"';
-      vi.spyOn(cliInvocation, "resolveCurrentOCliInvocation").mockReturnValue({
+      vi.spyOn(cliInvocation, "resolveCurrentAurotroneCliInvocation").mockReturnValue({
         command: "/bin/sh",
         args: ["-c", probe, "aurotrone"],
         cwd: root,
@@ -152,19 +152,19 @@ describe.skipIf(process.platform === "win32")("Gateway agent CLI shim", () => {
         return `${readExecText(result)}${local.env.AUROTRONE_GATEWAY_PORT}`;
       });
       expect(output).toBe(
-        ",,;synthetic-gateway-token,18809,ai.o.custom;,,;synthetic-gateway-token,18810,ai.o.custom;18809",
+        ",,;synthetic-gateway-token,18809,ai.aurotrone.custom;,,;synthetic-gateway-token,18810,ai.aurotrone.custom;18809",
       );
     }));
 
   it("renders an upgrade-stable Homebrew interpreter into the launcher", () =>
-    withTempDir("o-agent-cli-shim-brew-", async (root) => {
+    withTempDir("aurotrone-agent-cli-shim-brew-", async (root) => {
       const cellarNode = path.join(root, "Cellar", "node", "26.8.2", "bin", "node");
       const stableNode = path.join(root, "opt", "node", "bin", "node");
       for (const interpreter of [cellarNode, stableNode]) {
         await fs.mkdir(path.dirname(interpreter), { recursive: true });
         await fs.writeFile(interpreter, "", "utf8");
       }
-      vi.spyOn(cliInvocation, "resolveCurrentOCliInvocation").mockReturnValue({
+      vi.spyOn(cliInvocation, "resolveCurrentAurotroneCliInvocation").mockReturnValue({
         command: cellarNode,
         args: [path.join(root, "dist", "index.js")],
         cwd: root,
@@ -182,11 +182,11 @@ describe.skipIf(process.platform === "win32")("Gateway agent CLI shim", () => {
     }));
 
   it("keeps the resolved interpreter when no stable Homebrew path exists", () =>
-    withTempDir("o-agent-cli-shim-brew-keg-", async (root) => {
+    withTempDir("aurotrone-agent-cli-shim-brew-keg-", async (root) => {
       const cellarNode = path.join(root, "Cellar", "node", "26.8.2", "bin", "node");
       await fs.mkdir(path.dirname(cellarNode), { recursive: true });
       await fs.writeFile(cellarNode, "", "utf8");
-      vi.spyOn(cliInvocation, "resolveCurrentOCliInvocation").mockReturnValue({
+      vi.spyOn(cliInvocation, "resolveCurrentAurotroneCliInvocation").mockReturnValue({
         command: cellarNode,
         args: [path.join(root, "dist", "index.js")],
         cwd: root,
@@ -214,7 +214,7 @@ it.each([
 ])(
   "warns about node-host pathPrepend only for operator entries (configured=$configured)",
   ({ configured, expectedWarnings }) =>
-    withTempDir("o-agent-cli-shim-node-", async (stateDir) => {
+    withTempDir("aurotrone-agent-cli-shim-node-", async (stateDir) => {
       await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, prepareGatewayAgentCliShim);
       const config = execConfig(configured);
       expect(config.pathPrepend?.[0]).toBe(path.join(stateDir, "tmp", "agent-cli"));
@@ -231,8 +231,8 @@ it.each([
 );
 
 it("renders a Windows PATH launcher for the running CLI", () =>
-  withTempDir("o-agent-cli-shim-win-", async (root) => {
-    vi.spyOn(cliInvocation, "resolveCurrentOCliInvocation").mockReturnValue({
+  withTempDir("aurotrone-agent-cli-shim-win-", async (root) => {
+    vi.spyOn(cliInvocation, "resolveCurrentAurotroneCliInvocation").mockReturnValue({
       command: "C:\\Program Files\\nodejs\\node.exe",
       args: ["C:\\Aurotrone\\dist\\index.js"],
       cwd: "C:\\Aurotrone %USERPROFILE%!",
@@ -243,7 +243,7 @@ it("renders a Windows PATH launcher for the running CLI", () =>
         prepareGatewayAgentCliShim,
       ),
     );
-    expect(await fs.readFile(path.join(root, "tmp", "agent-cli", "o.cmd"), "utf8")).toBe(
+    expect(await fs.readFile(path.join(root, "tmp", "agent-cli", "aurotrone.cmd"), "utf8")).toBe(
       '@echo off\r\nsetlocal DisableDelayedExpansion\r\n"C:\\Program Files\\nodejs\\node.exe" C:\\Aurotrone\\dist\\index.js --profile work %*\r\n',
     );
   }));

@@ -8,23 +8,23 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { corruptSqliteIndexKey } from "../infra/sqlite-index-corruption.test-support.js";
 import { recordSessionStateEventsInDatabase } from "../sessions/session-state-events.kernel.js";
 import { readSessionStateSequence } from "../sessions/session-state-events.read.worker.js";
-import { stateV24Schema } from "./o-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { stateV24Schema } from "./aurotrone-historical-imports.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { withStateMigrationBackupForTest } from "./o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { withStateMigrationBackupForTest } from "./aurotrone-state-schema.test-support.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 import { migrateSqliteTableWithoutRowid } from "./sqlite-table-layout-migration.js";
 
 const legacySchema = stateV24Schema();
 const directories = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   });
 });
@@ -37,7 +37,7 @@ function withMigrationCustody(
     try {
       await run();
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 }
@@ -73,7 +73,7 @@ function head(
 
 function legacyDatabase(refusePublication = false) {
   const env = { AUROTRONE_STATE_DIR: directories.make("head-layout-v25-") };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
   db.exec(legacySchema);
@@ -103,7 +103,7 @@ it.each([
     const { options, pathname } = legacyDatabase();
     await withMigrationCustody(options, () => {
       if (schema === "current") {
-        expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+        expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
       }
       const source = new DatabaseSync(pathname);
       source.exec(`
@@ -113,7 +113,7 @@ it.each([
       `);
       source.close();
       corruptSqliteIndexKey(pathname, "idx_untouched_payload", "retained", "mismatch");
-      const result = repairOStateDatabaseSchema({ ...options, integrityCheck });
+      const result = repairAurotroneStateDatabaseSchema({ ...options, integrityCheck });
       expect(result.warnings).toEqual([]);
       expect(result.changes.some((change) => change.includes("idx_untouched_payload"))).toBe(
         integrityCheck === "full",
@@ -176,9 +176,9 @@ it.each(["runtime", "doctor"] as const)(
         ],
         () => {
           if (owner === "doctor") {
-            expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+            expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
           }
-          return openOStateDatabase(options);
+          return openAurotroneStateDatabase(options);
         },
       );
       expect(db.prepare("PRAGMA user_version").get()).toEqual({
@@ -192,7 +192,7 @@ it.each(["runtime", "doctor"] as const)(
         db.prepare("SELECT name FROM sqlite_schema WHERE name = 'local_head_updated'").get(),
       ).toEqual({ name: "local_head_updated" });
 
-      const inserted = runOStateWriteTransaction(
+      const inserted = runAurotroneStateWriteTransaction(
         ({ db: writer }) => record(writer, "main", "main-after", 200),
         options,
       );
@@ -204,13 +204,13 @@ it.each(["runtime", "doctor"] as const)(
           .get(),
       ).toEqual({ pruned_max_sequence: 1 });
       const after = heads(db);
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db: writer }) => record(writer, "main", "main-after", 300),
         options,
       );
       expect(heads(db)).toEqual(after);
-      await closeOStateDatabaseAsync();
-      expect(heads(openOStateDatabase(options).db)).toEqual(after);
+      await closeAurotroneStateDatabaseAsync();
+      expect(heads(openAurotroneStateDatabase(options).db)).toEqual(after);
     });
   },
 );
@@ -218,7 +218,7 @@ it.each(["runtime", "doctor"] as const)(
 it("rolls back the rebuilt head table and version when publication fails", async () => {
   const { options, pathname, before } = legacyDatabase(true);
   await withMigrationCustody(options, () => {
-    expect(() => openOStateDatabase(options)).toThrow("fixture publication refusal");
+    expect(() => openAurotroneStateDatabase(options)).toThrow("fixture publication refusal");
   });
   using db = new DatabaseSync(pathname, { readOnly: true });
   expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: 25 });
@@ -257,8 +257,8 @@ it("preserves local constraints, generated values, indexes, and triggers during 
 
 it("batches creation heads without rewinding replayed or shared-key agent heads", () => {
   const env = { AUROTRONE_STATE_DIR: directories.make("head-batch-") };
-  const options = { env, path: resolveOStateSqlitePath(env) };
-  const database = openOStateDatabase(options);
+  const options = { env, path: resolveAurotroneStateSqlitePath(env) };
+  const database = openAurotroneStateDatabase(options);
   const created = (agentId: string, dedupeKey: string) => ({
     sessionKey: "global",
     agentId,
@@ -274,7 +274,7 @@ it("batches creation heads without rewinding replayed or shared-key agent heads"
     created("main", "one"),
   ];
   const writeBatch = (batch: typeof events, now: number) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         recordSessionStateEventsInDatabase(
           db,
@@ -299,7 +299,7 @@ it("batches creation heads without rewinding replayed or shared-key agent heads"
     const stored = heads(database.db);
     expect(stored).toEqual([head("main", 5, 1, 200), head("other", 2, 0, 100)]);
     expect(() =>
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         writeBatch([created("main", "rolled-back")], 300);
         throw new Error("rollback batch");
       }, options),

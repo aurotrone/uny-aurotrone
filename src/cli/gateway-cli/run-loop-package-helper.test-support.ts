@@ -231,7 +231,7 @@ export async function writePackageLifecycleFixture(
         export const { assertForegroundUpdateOrigin } = handoff;
         `,
   );
-  const entrypoint = path.join(root, "o.mjs");
+  const entrypoint = path.join(root, "aurotrone.mjs");
   await fs.writeFile(
     entrypoint,
     `${bootstrap}

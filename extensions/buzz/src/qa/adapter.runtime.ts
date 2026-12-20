@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { QaBusConversationKind } from "o/plugin-sdk/qa-channel-protocol";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { QaBusConversationKind } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { BuzzInboundMessage } from "../message-event.js";
 import { buildBuzzTarget } from "../target.js";
 import { parseBuzzQaCredentialPayload, readBuzzQaCredentialFile } from "./credentials.js";
@@ -15,7 +15,7 @@ const BUZZ_GATEWAY_ACCOUNT_ID = "default";
 const BUZZ_MESSAGE_ID_MAPPING_TIMEOUT_MS = 5_000;
 
 function isBuzzMention(text: string) {
-  return /(^|\s)@o\b/iu.test(text);
+  return /(^|\s)@aurotrone\b/iu.test(text);
 }
 
 async function waitForBuzzChannelRunning(params: {
@@ -198,7 +198,7 @@ export async function createBuzzQaTransportAdapter(
             defaultTo: buildBuzzTarget(credentials.roomId),
           },
         },
-      }) as Pick<OConfig, "channels" | "messages">,
+      }) as Pick<AurotroneConfig, "channels" | "messages">,
     waitReady: async ({ gateway, timeoutMs, pollIntervalMs }) =>
       await waitForBuzzChannelRunning({
         accountId: BUZZ_GATEWAY_ACCOUNT_ID,

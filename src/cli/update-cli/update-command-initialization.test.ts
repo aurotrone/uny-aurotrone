@@ -3,8 +3,8 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { preflightODatabaseSchemas } from "../../state/o-database-preflight.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { preflightAurotroneDatabaseSchemas } from "../../state/aurotrone-database-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { execNodeEvalSync } from "../../test-utils/node-process.js";
 import { stepFixture } from "./update-command-fixtures.test-support.js";
 
@@ -20,7 +20,7 @@ import {
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const targetSchemas = { state: 16, agent: 19 };
 const doctorSuccess = stepFixture("aurotrone doctor", {
-  command: "node o.mjs doctor --non-interactive --fix",
+  command: "node aurotrone.mjs doctor --non-interactive --fix",
   cwd: "/selected-target",
   exitCode: 0,
   stdoutTail: "",
@@ -41,13 +41,13 @@ const initialize = (overrides: Partial<Options> = {}) =>
   });
 
 function freshEnvironment() {
-  const root = dirs.make("o-update-initialization-");
+  const root = dirs.make("aurotrone-update-initialization-");
   return { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "profile") };
 }
 beforeEach(() => {
   mocks.doctor.mockReset().mockResolvedValue(doctorSuccess);
   env = freshEnvironment();
-  filename = resolveOStateSqlitePath(env);
+  filename = resolveAurotroneStateSqlitePath(env);
 });
 
 function runIndependentSchemaWriter(value: string) {
@@ -88,7 +88,7 @@ async function publishTargetDatabase() {
 }
 
 async function checkTargetSchemas(selectedEnv: NodeJS.ProcessEnv) {
-  const result = await preflightODatabaseSchemas({
+  const result = await preflightAurotroneDatabaseSchemas({
     env: selectedEnv,
     scope: "state",
     supportedVersions: targetSchemas,

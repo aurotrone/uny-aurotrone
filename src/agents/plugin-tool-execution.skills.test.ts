@@ -3,8 +3,8 @@ import path from "node:path";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
-import type { OPluginDefinition } from "../plugins/plugin-definition.types.js";
-import type { OPluginToolFactory } from "../plugins/tool-types.js";
+import type { AurotronePluginDefinition } from "../plugins/plugin-definition.types.js";
+import type { AurotronePluginToolFactory } from "../plugins/tool-types.js";
 import { buildSkillSnapshot } from "../skills/loading/workspace-skill-prompt.js";
 import { readWorkspaceSkillSources } from "../skills/loading/workspace-skill-source-reader.js";
 import { syncWorkspaceSkills } from "../skills/loading/workspace-skill-sync.runtime.js";
@@ -26,10 +26,10 @@ import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandb
 import { registerAgentWorkspaceAccess } from "./workspace-access.js";
 
 const tempDirs = createTempDirTracker();
-let factory: OPluginToolFactory<2> | undefined;
+let factory: AurotronePluginToolFactory<2> | undefined;
 beforeAll(async () => {
   const { default: autoreview } = await loadBundledPluginFacade<{
-    default: OPluginDefinition;
+    default: AurotronePluginDefinition;
   }>({ pluginId: "autoreview", artifactBasename: "index.js" });
   autoreview.register!(
     createTestPluginApi({

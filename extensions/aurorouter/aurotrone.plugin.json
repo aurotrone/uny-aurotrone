@@ -87,7 +87,7 @@
     "runtimeAugment": true,
     "providers": {
       "aurorouter": {
-        "baseUrl": "https://aurorouter.o.ai/v1",
+        "baseUrl": "https://aurorouter.aurotrone.ai/v1",
         "api": "openai-responses",
         "defaultUtilityModels": {
           "anthropic": "anthropic/claude-haiku-5-5",

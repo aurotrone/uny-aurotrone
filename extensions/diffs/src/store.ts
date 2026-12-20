@@ -3,20 +3,20 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { gunzip, gzip } from "node:zlib";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { sha256Hex as hashToken } from "o/plugin-sdk/node-crypto-runtime";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { sha256Hex as hashToken } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   MAX_DATE_TIMESTAMP_MS,
   resolveTimestampMsToIsoString,
-} from "o/plugin-sdk/number-runtime";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   PluginBlobEntryInfo,
   PluginBlobRegistrationReceipt,
   PluginBlobStoreWithReceipts,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
 import {
   DIFF_ARTIFACT_ID_PATTERN,
   DIFF_ARTIFACT_TOKEN_PATTERN,

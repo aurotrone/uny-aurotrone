@@ -1,10 +1,10 @@
-import { buildThreadAwareOutboundSessionRoute } from "o/plugin-sdk/channel-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { buildOutboundBaseSessionKey, type RoutePeer } from "o/plugin-sdk/routing";
+import { buildThreadAwareOutboundSessionRoute } from "aurotrone/plugin-sdk/channel-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildOutboundBaseSessionKey, type RoutePeer } from "aurotrone/plugin-sdk/routing";
 import { parseDiscordTarget } from "./target-parsing.js";
 
 export type ResolveDiscordOutboundSessionRouteParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   accountId?: string | null;
   target: string;

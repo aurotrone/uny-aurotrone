@@ -140,7 +140,7 @@ describe("apply_patch ambiguous hunk matching", () => {
   });
 
   it("leaves the file byte-identical when an ambiguous patch is refused", async () => {
-    const dir = tempDirs.make("o-patch-amb-");
+    const dir = tempDirs.make("aurotrone-patch-amb-");
     const file = path.join(dir, "source.txt");
     const source = "before\ntarget\ntarget\nafter\n";
     await fs.writeFile(file, source);

@@ -11,7 +11,7 @@ import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { loadSessionTranscriptEvents } from "../config/sessions/session-transcript-events.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GatewayOperatorAccessDeniedError } from "./operator-access-policy.js";
 import { OperatorRefusalError } from "./operator-refusal.js";
 import * as operatorRecovery from "./operator-run-recovery.js";
@@ -114,7 +114,7 @@ function attemptsFor(child: SubagentRunRecord) {
 }
 
 const withState = (run: () => Promise<void>) =>
-  withOTestState(
+  withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       setRuntimeConfigSnapshot({});

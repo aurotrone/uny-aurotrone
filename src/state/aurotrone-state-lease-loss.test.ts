@@ -4,28 +4,28 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { createUpdateErrorFact } from "../infra/update-failure-facts.js";
 import { updateRunFixture } from "../infra/update-run-fixture.test-support.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 import {
-  renewOStateLease,
-  verifyOStateLeaseOwnership,
-} from "./o-state-lease-storage.js";
-import { acquireOStateLeaseInTransaction } from "./o-state-lease-store.js";
+  renewAurotroneStateLease,
+  verifyAurotroneStateLeaseOwnership,
+} from "./aurotrone-state-lease-storage.js";
+import { acquireAurotroneStateLeaseInTransaction } from "./aurotrone-state-lease-store.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "./o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "./aurotrone-state-worker-error.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const now = 1_800_000_000_000;
 const identity = { scope: "synthetic", key: "diagnostics", owner: "private-original-token" };
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each([
@@ -43,7 +43,7 @@ it.each([
       AUROTRONE_STATE_DIR: dirs.make("lease-loss-state-"),
     };
     const options = { env };
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const sql = getNodeSqliteKysely<Pick<DB, "state_leases">>(db);
     const params = {
       ...identity,
@@ -53,7 +53,7 @@ it.each([
       leaseMs: 5_000,
     };
     vi.spyOn(Date, "now").mockReturnValue(now);
-    acquireOStateLeaseInTransaction(db, identity, 5_000);
+    acquireAurotroneStateLeaseInTransaction(db, identity, 5_000);
     if (reason === "missing") {
       executeSqliteQuerySync(db, sql.deleteFrom("state_leases"));
     } else {
@@ -71,9 +71,9 @@ it.each([
     let lost: unknown;
     try {
       if (operation === "renew") {
-        renewOStateLease(params);
+        renewAurotroneStateLease(params);
       } else {
-        verifyOStateLeaseOwnership(params);
+        verifyAurotroneStateLeaseOwnership(params);
       }
     } catch (error) {
       lost = error;
@@ -87,8 +87,8 @@ it.each([
     expect(lost).toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST", loss });
     expect(lost).toHaveProperty("message", expect.stringContaining("retry the operation"));
     const transported = new Error("worker envelope");
-    retainOStateWorkerErrorPayload(transported, encodeOStateWorkerError(lost));
-    const hydrated = hydrateOStateWorkerError(transported);
+    retainAurotroneStateWorkerErrorPayload(transported, encodeAurotroneStateWorkerError(lost));
+    const hydrated = hydrateAurotroneStateWorkerError(transported);
     expect(hydrated).toMatchObject({ loss });
     expect(createUpdateErrorFact("plugin-finalization", hydrated, env).code).toBe(
       "AUROTRONE_STATE_LEASE_LOST",
@@ -115,7 +115,7 @@ it("preserves the generic loss when the diagnostic row cannot be read", () => {
   using db = openNodeSqliteDatabase(":memory:");
   db.exec("CREATE TABLE state_leases (scope TEXT, lease_key TEXT, owner TEXT, expires_at INTEGER)");
   expect(() =>
-    verifyOStateLeaseOwnership({ ...identity, leaseLabel: "state lease", transaction: db }),
+    verifyAurotroneStateLeaseOwnership({ ...identity, leaseLabel: "state lease", transaction: db }),
   ).toThrowError(
     expect.objectContaining({
       code: "AUROTRONE_STATE_LEASE_LOST",

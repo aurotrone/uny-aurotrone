@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { MatrixClient } from "./sdk.js";
 
 const MATRIX_PROFILE_AVATAR_MAX_BYTES = 10 * 1024 * 1024;

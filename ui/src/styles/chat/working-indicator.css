@@ -31,7 +31,7 @@
 .chat-reading-indicator--brand {
   animation: chatWorkingDotPulse 1.2s ease-in-out infinite;
 
-  & o-theme-brand-icon {
+  & aurotrone-theme-brand-icon {
     width: 18px;
     height: 18px;
   }

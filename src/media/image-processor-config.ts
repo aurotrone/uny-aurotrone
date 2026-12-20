@@ -1,6 +1,6 @@
 import { createRastermill, type ImageExecutionMode } from "rastermill";
 import { resolveSystemBin } from "../infra/resolve-system-bin.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 
 export const MAX_IMAGE_INPUT_PIXELS = 25_000_000;
 
@@ -19,8 +19,8 @@ export function createLocalImageProcessor(
     execution,
     limits,
     temp: {
-      rootDir: resolvePreferredOTmpDir(),
-      prefix: "o-img-",
+      rootDir: resolvePreferredAurotroneTmpDir(),
+      prefix: "aurotrone-img-",
     },
     commandResolver: (command) =>
       resolveSystemBin(command, { trust: command === "powershell" ? "strict" : "standard" }),

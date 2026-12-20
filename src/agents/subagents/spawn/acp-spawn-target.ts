@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { hasAcpAgentAllowlist, resolveAcpAgentPolicyError } from "../../../acp/policy.js";
 import { getAcpRuntimeBackend } from "../../../acp/runtime/registry.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   normalizeAgentIdSelectorStrict,
   normalizeOptionalAgentId,
@@ -25,7 +25,7 @@ type ResolvedAcpAgentTarget = {
 };
 
 function resolveAcpAgentTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   configAgentId?: string;
   agentBackend?: string;
@@ -44,7 +44,7 @@ function resolveAcpAgentTarget(params: {
 
 export function resolveTargetAcpAgentId(params: {
   requestedAgentId?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ResolvedAcpAgentTarget | { ok: false; error: string } {
   const normalizedRequest =
     params.requestedAgentId === undefined
@@ -88,14 +88,14 @@ export function resolveTargetAcpAgentId(params: {
   };
 }
 
-function isExplicitlyAllowedAcpAgent(cfg: OConfig, agentId: string): boolean {
+function isExplicitlyAllowedAcpAgent(cfg: AurotroneConfig, agentId: string): boolean {
   return (cfg.acp?.allowedAgents ?? []).some(
     (entry) => entry.trim() === "*" || normalizeOptionalAgentId(entry) === agentId,
   );
 }
 
 export function describeAcpSpawnTargetParameter(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   subagentRequesterId?: string,
   sender?: Omit<Parameters<typeof resolveAcpSenderSpawnError>[0], "targetAgentId" | "cwd">,
 ): string {

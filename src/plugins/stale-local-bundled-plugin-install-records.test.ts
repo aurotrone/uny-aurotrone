@@ -19,7 +19,7 @@ function fixture() {
     writeJsonFile(path.join(packageRoot, "package.json"), { name: "aurotrone" });
     writeCohortPackage(path.join(packageRoot, "dist", "extensions", "probe"), "probe");
   }
-  vi.stubGlobal("__oStandaloneRootUrl", pathToFileURL(`${current}/`).href);
+  vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(`${current}/`).href);
   const currentPath = path.join(current, "dist", "extensions", "probe");
   return {
     root,
@@ -58,7 +58,7 @@ it.each(["current", "source", "external", "lookalike", "missing", "npm", "dev-so
       installPath = path.join(root, kind === "source" ? "extensions" : "custom", "probe");
       writeCohortPackage(installPath, "probe");
     } else if (kind === "lookalike") {
-      writeJsonFile(path.join(previous, "package.json"), { name: "not-o" });
+      writeJsonFile(path.join(previous, "package.json"), { name: "not-aurotrone" });
     } else if (kind === "missing") {
       fs.rmSync(previous, { recursive: true });
     } else if (kind === "dev-source") {

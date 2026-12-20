@@ -12,7 +12,7 @@ const ensureToken = () => ensureExtensionRelayToken(env);
 const readToken = () => readExtensionRelayToken(env);
 
 beforeEach(() => {
-  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-relay-auth-")));
+  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-relay-auth-")));
   credentials = path.join(stateDir, "credentials");
   secretPath = path.join(credentials, "browser-extension-relay.secret");
   env = { AUROTRONE_STATE_DIR: stateDir };

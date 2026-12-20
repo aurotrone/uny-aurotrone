@@ -76,13 +76,13 @@ describe("default install identity", () => {
       [{ [key]: "/tmp/copied-home", AUROTRONE_HOME: accountHome }, false, false],
       [{ ...defaultPaths, HOME: undefined, [key]: "/tmp/copied-home" }, false],
     ]),
-    [{ AUROTRONE_HOME: "/srv/o" }, false],
+    [{ AUROTRONE_HOME: "/srv/aurotrone" }, false],
     ...["default", "work"].map((profile): [NodeJS.ProcessEnv, boolean] => [
       {
-        ...profileEnv("/srv/o", profile),
+        ...profileEnv("/srv/aurotrone", profile),
         HOME: undefined,
         AUROTRONE_PROFILE: profile === "default" ? undefined : profile,
-        AUROTRONE_HOME: "/srv/o",
+        AUROTRONE_HOME: "/srv/aurotrone",
       },
       false,
     ]),
@@ -119,7 +119,7 @@ describe("default install identity", () => {
   });
 
   it.each<[NodeJS.Platform, string, string]>([
-    ["darwin", "AUROTRONE_LAUNCHD_LABEL", "ai.o.gateway"],
+    ["darwin", "AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.gateway"],
     ["win32", "AUROTRONE_WINDOWS_TASK_NAME", "Aurotrone Gateway"],
   ])("rejects a named profile overriding native identity on %s", (platform, key, value) => {
     const env = { ...profileEnv(accountHome), [key]: value };
@@ -191,7 +191,7 @@ describe("state + config path candidates", () => {
   it("pins a relative state-dir override before later resolution", () => {
     const env = {
       AUROTRONE_STATE_DIR: "relative-state",
-      AUROTRONE_HOME: "/srv/o-home",
+      AUROTRONE_HOME: "/srv/aurotrone-home",
     };
 
     normalizeStateDirEnv(env);
@@ -205,7 +205,7 @@ describe("state + config path candidates", () => {
     const originalConfigPath = CONFIG_PATH;
     const originalNixMode = isNixMode;
     const originalStateDir = STATE_DIR;
-    const selectedStateDir = path.resolve("/tmp/o-selected-runtime-state");
+    const selectedStateDir = path.resolve("/tmp/aurotrone-selected-runtime-state");
     const selectedConfigPath = path.join(selectedStateDir, "selected.json");
     try {
       const pinned = pinRuntimePaths({
@@ -223,7 +223,7 @@ describe("state + config path candidates", () => {
       expect(isNixMode).toBe(true);
       expect(STATE_DIR).toBe(selectedStateDir);
 
-      const home = path.resolve("/tmp/o-profile-runtime-home");
+      const home = path.resolve("/tmp/aurotrone-profile-runtime-home");
       const stateDir = path.join(home, ".aurotrone-work");
       expect(pinRuntimePaths({ HOME: home, AUROTRONE_PROFILE: "work" })).toEqual({
         configPath: path.join(stateDir, "aurotrone.json"),
@@ -246,7 +246,7 @@ describe("resolveIncludeRoots", () => {
   const HOME = path.parse(process.cwd()).root + "fakehome";
 
   it("expands a leading tilde in each entry using the resolved home dir", () => {
-    const env = { AUROTRONE_INCLUDE_ROOTS: "~/share/o" };
+    const env = { AUROTRONE_INCLUDE_ROOTS: "~/share/aurotrone" };
     expect(resolveIncludeRoots(env, () => HOME)).toEqual([path.join(HOME, "share", "aurotrone")]);
   });
 

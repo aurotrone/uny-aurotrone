@@ -1,13 +1,13 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
-import { readByteStreamWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { danger, defaultRuntime } from "o/plugin-sdk/runtime-env";
-import { FsSafeError, readRegularFile } from "o/plugin-sdk/security-runtime";
+import { readByteStreamWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { danger, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { FsSafeError, readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asRecord,
   normalizeOptionalString,
   readStringField,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveBrowserActRequestTimeoutMs } from "../../browser/act-policy.js";
 import type { browserAct } from "../../browser/client-actions.js";
 import type { BrowserActRequest, BrowserFormField } from "../../browser/client-actions.types.js";

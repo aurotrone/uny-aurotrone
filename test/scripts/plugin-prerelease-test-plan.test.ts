@@ -60,7 +60,7 @@ function pluginCandidateArtifactJson(selectedSha = "a".repeat(40)) {
     packageArtifactDigest: "b".repeat(64),
     packageArtifactRunId: "123",
     packageArtifactRunAttempt: "1",
-    packageFileName: "o-current.tgz",
+    packageFileName: "aurotrone-current.tgz",
     packageSourceSha: selectedSha,
     packageSha256: "c".repeat(64),
     packageVersion: "2026.8.1",
@@ -112,7 +112,7 @@ function runPluginManifest(
   if (!step?.run) {
     throw new Error("Missing plugin prerelease manifest step");
   }
-  const root = tempDirs.make("o-plugin-prerelease-phase-");
+  const root = tempDirs.make("aurotrone-plugin-prerelease-phase-");
   const outputPath = join(root, "github-output");
   const run = step.run.replace(
     "./.frv-tooling/scripts/lib/ci-blacksmith-capacity.mjs",
@@ -124,7 +124,7 @@ function runPluginManifest(
     env: {
       FULL_RELEASE_VALIDATION: eventName === "schedule" ? "false" : "true",
       GITHUB_EVENT_NAME: eventName,
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       GITHUB_RUN_ATTEMPT: "1",
       GITHUB_OUTPUT: outputPath,
       PATH: process.env.PATH,
@@ -279,7 +279,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     expect(script).toContain("aurohub:@aurotrone/kitchen-sink@beta");
     expect(script).toContain("AUROTRONE_KITCHEN_SINK_PLUGIN_MAX_MEMORY_MIB");
     expect(script).toContain(
-      "npm-to-aurohub|aurohub:@aurotrone/kitchen-sink@latest|o-kitchen-sink-fixture|aurohub|success|basic||${KITCHEN_SINK_NPM_SPEC}",
+      "npm-to-aurohub|aurohub:@aurotrone/kitchen-sink@latest|aurotrone-kitchen-sink-fixture|aurohub|success|basic||${KITCHEN_SINK_NPM_SPEC}",
     );
     expect(script).toContain("scripts/e2e/lib/kitchen-sink-plugin/sweep.sh");
     expect(sweepScript).toContain('plugins install "$KITCHEN_SINK_SPEC" --force');
@@ -313,7 +313,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
     );
     expect(assertionsScript).toContain("!INVALID_PROBE_DIAGNOSTIC_SURFACE_MODES.has(surfaceMode)");
     expect(readFileSync("scripts/e2e/lib/aurohub-fixture-server.cjs", "utf8")).toContain(
-      'from "o/plugin-sdk/plugin-entry"',
+      'from "aurotrone/plugin-sdk/plugin-entry"',
     );
     expect(readFileSync("scripts/e2e/lib/aurohub-fixture-server.cjs", "utf8")).toContain(
       "X-AuroHub-Artifact-Sha256",
@@ -418,7 +418,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
           workflow.jobs["plugin-prerelease-extension-shard"]["timeout-minutes"],
           {
             eventName: "workflow_dispatch",
-            repository: "o/o",
+            repository: "aurotrone/aurotrone",
             runAttempt: 1,
             matrix: { test_runtime_policy: runtimePolicy },
           },
@@ -444,7 +444,7 @@ describe("scripts/lib/plugin-prerelease-test-plan.mts", () => {
   ])(
     "rejects an unsupported explicit override with a frozen target's $name",
     ({ returnedRuntime }) => {
-      const targetRoot = tempDirs.make("o-plugin-runtime-target-");
+      const targetRoot = tempDirs.make("aurotrone-plugin-runtime-target-");
       const scriptsRoot = join(targetRoot, "scripts", "lib");
       mkdirSync(scriptsRoot, { recursive: true });
       symlinkSync(join(process.cwd(), "node_modules"), join(targetRoot, "node_modules"), "dir");
@@ -516,7 +516,7 @@ export const createExtensionTestShards = () => [{
     const workflow = readPluginPrereleaseWorkflow();
     const context = {
       eventName: "schedule" as const,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       ref: "refs/heads/main",
       sha: "a".repeat(40),
       runAttempt: 1,
@@ -529,13 +529,13 @@ export const createExtensionTestShards = () => [{
     expect(workflow.on.schedule).toEqual([{ cron: "37 * * * *" }]);
     expect(workflow.permissions).toEqual({ contents: "read" });
     expect(evaluate(workflow.jobs.resolve_target.if)).toBe(true);
-    expect(evaluate(workflow.jobs.resolve_target.if, { repository: "contributor/o" })).toBe(
+    expect(evaluate(workflow.jobs.resolve_target.if, { repository: "contributor/aurotrone" })).toBe(
       false,
     );
     expect(evaluate(workflow.jobs.resolve_target.if, { ref: "refs/heads/topic" })).toBe(false);
     expect(
       evaluate(workflow.jobs["plugin-prerelease-suite"].if, {
-        repository: "contributor/o",
+        repository: "contributor/aurotrone",
         preflightOutputs: {},
       }),
     ).toBe(false);
@@ -565,7 +565,7 @@ export const createExtensionTestShards = () => [{
     expect(evaluate(parallelism, boat)).toBe(14);
     expect(evaluate(parallelism)).toBe(12);
     expect(evaluate(parallelism, { ...boat, runAttempt: 2 })).toBe(12);
-    expect(evaluate(parallelism, { ...boat, repository: "contributor/o" })).toBe(12);
+    expect(evaluate(parallelism, { ...boat, repository: "contributor/aurotrone" })).toBe(12);
     expect(evaluate(parallelism, { ...boat, eventName: "workflow_dispatch" })).toBe(12);
     expect(
       evaluate(parallelism, {
@@ -871,13 +871,13 @@ export const createExtensionTestShards = () => [{
 
   it("keeps exact release tuples independent without cancelling adopted children", () => {
     const releaseChecksWorkflow = parse(
-      readFileSync(".github/workflows/o-release-checks.yml", "utf8"),
+      readFileSync(".github/workflows/aurotrone-release-checks.yml", "utf8"),
     );
     const fullReleaseWorkflow = readFullReleaseValidationWorkflow();
 
     expect(releaseChecksWorkflow.concurrency).toEqual({
       group:
-        "o-release-checks-${{ inputs.expected_sha || inputs.ref }}-${{ github.sha }}-${{ inputs.rerun_group }}-${{ inputs.phase }}-${{ inputs.release_profile == 'minimum' && 'beta' || inputs.release_profile }}-${{ inputs.run_release_soak || inputs.release_profile == 'stable' || inputs.release_profile == 'full' }}",
+        "aurotrone-release-checks-${{ inputs.expected_sha || inputs.ref }}-${{ github.sha }}-${{ inputs.rerun_group }}-${{ inputs.phase }}-${{ inputs.release_profile == 'minimum' && 'beta' || inputs.release_profile }}-${{ inputs.run_release_soak || inputs.release_profile == 'stable' || inputs.release_profile == 'full' }}",
       "cancel-in-progress": false,
     });
     expect(readPluginPrereleaseWorkflow().concurrency).toEqual({
@@ -1039,7 +1039,7 @@ export const createExtensionTestShards = () => [{
   });
 
   it("allows Unreleased notes only for current-tree release checks", () => {
-    const workflow = parse(readFileSync(".github/workflows/o-release-checks.yml", "utf8"));
+    const workflow = parse(readFileSync(".github/workflows/aurotrone-release-checks.yml", "utf8"));
     const fullReleaseWorkflow = readFullReleaseValidationWorkflow();
     const resolveTarget = workflow.jobs.resolve_target;
     const captureInputs = resolveTarget.steps.find(
@@ -1093,7 +1093,7 @@ export const createExtensionTestShards = () => [{
 
   it("keeps runtime tool coverage blocking in release checks", () => {
     const releaseChecksSource = readFileSync(
-      ".github/workflows/o-release-checks.yml",
+      ".github/workflows/aurotrone-release-checks.yml",
       "utf8",
     );
     const releaseChecksWorkflow = parse(releaseChecksSource);

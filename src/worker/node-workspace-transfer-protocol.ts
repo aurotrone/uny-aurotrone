@@ -12,7 +12,7 @@ export const NODE_WORKSPACE_EMPTY_MANIFEST = JSON.stringify({
 });
 export const NODE_WORKSPACE_EMPTY_MANIFEST_REF = `sha256:${createHash("sha256").update(NODE_WORKSPACE_EMPTY_MANIFEST).digest("hex")}`;
 
-export const NODE_WORKSPACE_TRANSFER_PATH = "/__o__/worker-transfer/v1";
+export const NODE_WORKSPACE_TRANSFER_PATH = "/__aurotrone__/worker-transfer/v1";
 export const MAX_WORKSPACE_RESULT_GIT_PACK_BYTES = 256 * 1024 * 1024;
 
 export const NODE_WORKSPACE_GIT_HISTORY_SCRIPT = String.raw`

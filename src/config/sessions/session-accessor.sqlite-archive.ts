@@ -23,8 +23,8 @@ import { retainSqliteWriteAdmissionService } from "../../infra/sqlite-transactio
 import { createSqliteDatabaseAdmissionRelay } from "../../infra/sqlite-worker-operation-admission.js";
 import { createCpuTrackedWorker, receiveWorkerMemoryPort } from "../../infra/worker-cpu.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import { resolveQuarantineStorePath } from "../../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { resolveQuarantineStorePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { runExclusiveSqliteTranscriptArchiveWorker } from "./session-accessor.sqlite-archive-queue.js";
 import {
   runScopedSqliteArchiveOperation,
@@ -208,7 +208,7 @@ function runSqliteColdMutation<Result>(
 ): Promise<Result[]> {
   const params = {
     ...input,
-    stateContext: captureOStateWorkerContext({
+    stateContext: captureAurotroneStateWorkerContext({
       env: input.workerData.plan.databaseOptions.env,
     }),
   };

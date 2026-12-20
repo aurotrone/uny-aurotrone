@@ -4,7 +4,7 @@ import {
   isNodeDiscoveryOrigin,
   type DiscoveryRouteCheckpoint,
   type IrohEndpointKey,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 
 export type NodeV2Pin = {
   hostname: string;
@@ -67,7 +67,7 @@ export function parseNodeV2Link(text: string): NodeV2Link {
   const secret = fragment.get("secret");
   if (
     !url ||
-    url.protocol !== "o-node:" ||
+    url.protocol !== "aurotrone-node:" ||
     url.username ||
     url.password ||
     url.port ||

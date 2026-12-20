@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { constants, createZstdDecompress } from "node:zlib";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { root as openSafeRoot } from "o/plugin-sdk/file-access-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import type { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { root as openSafeRoot } from "aurotrone/plugin-sdk/file-access-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import type { CodexSessionSource, CodexThread } from "./app-server/protocol.js";
 import type {
   CodexCatalogIndexRow,
@@ -14,7 +14,7 @@ import type {
 import { detachCodexCatalogString } from "./session-catalog-limits.js";
 import { boundedCatalogString, truncateCodexCatalogPreview } from "./session-catalog-parsing.js";
 
-const loadTextChunking = createLazyRuntimeModule(() => import("o/plugin-sdk/text-chunking"));
+const loadTextChunking = createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/text-chunking"));
 
 const WINDOW_BYTES = 128 * 1024;
 const ROLLOUT_SOURCE_DENIAL_CODES = new Set([

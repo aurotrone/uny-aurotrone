@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 /// Adapts the existing menu catalog; the window's admitted target owns every route.
@@ -11,8 +11,8 @@ struct MacSidebarIdentityMenu: ViewModifier {
         let gateways = DashboardGatewayMenuModel.items(from: DashboardManager.shared.gatewayEntries)
         let current = gateways.first { $0.target == self.target }
         content.environment(
-            \.AurotroneSidebarIdentityMenu,
-            OSidebarIdentityMenu(
+            \.openAuroSidebarIdentityMenu,
+            AurotroneSidebarIdentityMenu(
                 gatewayName: current?.name,
                 isPrimary: current?.isPrimary == true)
             {

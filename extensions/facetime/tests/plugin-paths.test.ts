@@ -8,7 +8,7 @@ import {
 
 vi.mock("node:fs/promises", () => ({ access: vi.fn(), readFile: vi.fn(), readdir: vi.fn() }));
 
-const homebrewDir = "/opt/homebrew/opt/o-facetime/libexec";
+const homebrewDir = "/opt/homebrew/opt/aurotrone-facetime/libexec";
 
 describe("plugin paths", () => {
   beforeEach(() => {
@@ -44,7 +44,7 @@ describe("plugin paths", () => {
         : `${"b".repeat(64)}\n`,
     );
     await expect(ensureCaptureBinary()).rejects.toThrow(
-      "Compatible FaceTime native helpers are not installed. Run: brew install o/tap/o-facetime",
+      "Compatible FaceTime native helpers are not installed. Run: brew install aurotrone/tap/aurotrone-facetime",
     );
   });
 

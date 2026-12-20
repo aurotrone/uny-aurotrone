@@ -1,9 +1,9 @@
 import { isPathInsideWithRealpath } from "@aurotrone/fs-safe/path";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
 import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { getAgentToolActionDescriptor } from "../agent-tool-metadata.js";
-import type { OCodingToolsOptions } from "../agent-tools.options.js";
+import type { AurotroneCodingToolsOptions } from "../agent-tools.options.js";
 import {
   getCodeModeExecBeforeHookMetadataForToolKind,
   isCodeModeControlTool,
@@ -107,11 +107,11 @@ export function prepareHostWorkspaceReadiness(
 export function captureRequiredWorkspaceToolFloor(
   attempt: Partial<EmbeddedRunAttemptParams>,
   pluginId: string,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ):
   | {
       root: string;
-      apply: (options?: OCodingToolsOptions) => Partial<OCodingToolsOptions>;
+      apply: (options?: AurotroneCodingToolsOptions) => Partial<AurotroneCodingToolsOptions>;
     }
   | undefined {
   if (attempt.requireWorkspaceOnly !== true) {
@@ -135,7 +135,7 @@ export function captureRequiredWorkspaceToolFloor(
     throw new Error("required workspace tool surface has no captured root");
   }
   const root = requiredWorkspace.root;
-  const apply = (options?: OCodingToolsOptions): Partial<OCodingToolsOptions> => {
+  const apply = (options?: AurotroneCodingToolsOptions): Partial<AurotroneCodingToolsOptions> => {
     const requestedPermissionRoot = options?.sessionPermissionPolicy?.root;
     if (
       requestedPermissionRoot &&
@@ -168,7 +168,7 @@ export function captureRequiredWorkspaceToolFloor(
               ...(options?.toolConstructionPlan ?? {
                 includeBaseCodingTools: options?.includeCoreTools !== false,
                 includeChannelTools: options?.includeCoreTools !== false,
-                includeOTools: options?.includeCoreTools !== false,
+                includeAurotroneTools: options?.includeCoreTools !== false,
                 includePluginTools: true,
               }),
               includeShellTools: false,

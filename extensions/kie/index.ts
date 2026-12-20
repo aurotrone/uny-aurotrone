@@ -1,5 +1,5 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
 import { buildKieVideoGenerationProvider } from "./video-generation-provider.js";
 
 export default definePluginEntry({

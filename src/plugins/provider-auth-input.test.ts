@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 import { captureProviderApiKey } from "./provider-api-key-auth.js";
 import {
@@ -64,8 +64,8 @@ afterEach(() => {
 
 it("retains the storage reference while resolving through the staged workspace and explicit env", async () => {
   vi.stubEnv("MINIMAX_API_KEY", "host-key");
-  const workspaceDir = "/tmp/o-provider-workspace";
-  const config: OConfig = {
+  const workspaceDir = "/tmp/aurotrone-provider-workspace";
+  const config: AurotroneConfig = {
     agents: { entries: { main: {}, work: { workspace: workspaceDir } } },
     plugins: { entries: { minimax: { enabled: true } } },
   };

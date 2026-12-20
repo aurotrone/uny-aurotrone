@@ -35,12 +35,12 @@ import { LegacyPluginSdkResourceHost } from "../plugins/legacy-sdk-resource-host
 import { createOwnedTestInstance } from "../plugins/plugin-instance.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import * as stateReader from "../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWriter from "../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import * as stateReader from "../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWriter from "../state/aurotrone-state-worker-store.js";
 import { VERSION } from "../version.js";
 import {
   keyedStores,
@@ -80,7 +80,7 @@ function expectNoSql(sql: ReturnType<typeof observeHostDataSql>["calls"]) {
 }
 
 function loadNamespaceRows(
-  store: ReturnType<typeof openOStateDatabase>,
+  store: ReturnType<typeof openAurotroneStateDatabase>,
   input: { pluginId: string; namespace: string; maxBytes: number },
 ) {
   const response = executePluginStateCommand(
@@ -104,7 +104,7 @@ const updateRow = (
   column: string,
   value: string | bigint,
 ) =>
-  openOStateDatabase()
+  openAurotroneStateDatabase()
     .db.prepare(`UPDATE plugin_state_entries SET ${column} = ? ${rowScope} AND entry_key = ?`)
     .run(value, plugin, namespace, key);
 function authority(reason: string | Error) {
@@ -127,7 +127,7 @@ function authority(reason: string | Error) {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 it.for([false, true])(
@@ -140,7 +140,7 @@ it.for([false, true])(
     if (warm) {
       expect(await store.lookup("key")).toBe("persisted");
     }
-    const databasePath = resolveOStateSqlitePath(state.env);
+    const databasePath = resolveAurotroneStateSqlitePath(state.env);
     const writer = new DatabaseSync(databasePath);
     try {
       writer
@@ -163,7 +163,7 @@ it.for([false, true])(
       },
     );
     expect(artifacts()).toEqual(before);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await store.register("key", "after-inspection");
     expect(await store.lookup("key")).toBe("after-inspection");
   },
@@ -309,7 +309,7 @@ it.for(["register", "delete", "delete-aborted"] as const)(
 );
 
 it("opens cold state and cleans expiry off-thread on reopen", async ({ state }) => {
-  const databasePath = resolveOStateSqlitePath(state.env);
+  const databasePath = resolveAurotroneStateSqlitePath(state.env);
   const options = { namespace: "expiry", maxEntries: 10, env: state.env };
   const store = createPluginStateKeyedStore("fixture-plugin", options);
   const observation = observeHostDataSql();
@@ -323,7 +323,7 @@ it("opens cold state and cleans expiry off-thread on reopen", async ({ state }) 
     { key: "expired", value: { expired: true }, expiresAt: now - 1 },
     { key: "live", value: { live: true }, expiresAt: now + 86_400_000 },
   ]);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   for (const method of observation.calls) {
     method.mockClear();
   }
@@ -417,7 +417,7 @@ it.for(["delete", "register"] as const)(
   async (operation, { state }) => {
     const store = openStore<number>("fixture", "pending", { env: state.env });
     await store.register("record", 3);
-    const blocker = holdForeignWriter(captureOStateWorkerContext({ env: state.env }));
+    const blocker = holdForeignWriter(captureAurotroneStateWorkerContext({ env: state.env }));
     const create = workerStore.createSqliteWorkerWriteAdmission;
     const stages: string[] = [];
     try {
@@ -459,7 +459,7 @@ it("observes a nonresident key while another connection holds the writer", async
   const store = openStore<number>(pluginId, namespace, { env: state.env, maxEntries: count });
   const before = await store.observe("1");
   expect(before.value).toBe(1);
-  const blocking = holdForeignWriter(captureOStateWorkerContext({ env: state.env }));
+  const blocking = holdForeignWriter(captureAurotroneStateWorkerContext({ env: state.env }));
   try {
     await expect(store.observe("1")).resolves.toEqual(before);
     expect((await store.observe("missing")).value).toBeUndefined();
@@ -496,7 +496,7 @@ it("revalidates contended compareDelete and rolls back refused transactions", as
     throw new Error("Expected the shared-state worker");
   }
   const observation = await store.observe("workspace");
-  const captured = captureOStateWorkerContext({ env: state.env });
+  const captured = captureAurotroneStateWorkerContext({ env: state.env });
   const foreign = holdForeignWriter(captured);
   const posted = createDeferredCore();
   const nativePost = worker.postMessage.bind(worker);
@@ -564,14 +564,14 @@ it("persists exact journal bytes without host SQL or creating an absent read sou
   const observation = observeHostDataSql();
   try {
     expect(await read()).toEqual([]);
-    expect(existsSync(resolveOStateSqlitePath(env))).toBe(false);
+    expect(existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
     await appendMemoryHostEvent(workspaceDir, event, { env });
     expect(await read()).toEqual([event]);
     expectNoSql(observation.calls);
   } finally {
     observation.restore();
   }
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const rowsIn = (namespace: string) =>
     db
       .prepare(
@@ -675,7 +675,7 @@ it.for(["created_at", "expires_at"] as const)(
       namespace,
       ["healthy", "corrupt", "unsafe"].map((key, i) => ({ key, value: 1, createdAt: 1000 + i })),
     );
-    const { path: databasePath } = openOStateDatabase();
+    const { path: databasePath } = openAurotroneStateDatabase();
     updateRow(pluginId, namespace, "corrupt", "value_json", "invalid JSON");
     const { sync, store } = keyedStores(pluginId, { namespace, maxEntries: 3 });
     const corrupt = {
@@ -686,9 +686,9 @@ it.for(["created_at", "expires_at"] as const)(
     expect(() => sync.entries()).toThrowError(expect.objectContaining(corrupt));
     await expect(store.entries()).rejects.toMatchObject(corrupt);
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     updateRow(pluginId, namespace, "unsafe", column, 9223372036854775807n);
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     const snapshot = db.prepare(
       `SELECT * FROM plugin_state_entries ${rowScope} ORDER BY entry_key`,
     );
@@ -727,7 +727,7 @@ it("rejects oversized enumeration while preserving keyed and bulk reads", async 
       createdAt: 1000 + index,
     })),
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const store = openStore<string>("slack", namespace, { maxEntries: count });
   const observation = observeHostDataSql();
   await expect(store.entries()).rejects.toMatchObject({
@@ -753,7 +753,7 @@ it("reports worker memory exhaustion as a read failure", async ({ state: _state 
       code: "ERR_WORKER_OUT_OF_MEMORY",
     }),
   });
-  vi.spyOn(stateReader, "executeExistingOStateRead").mockRejectedValueOnce(cause);
+  vi.spyOn(stateReader, "executeExistingAurotroneStateRead").mockRejectedValueOnce(cause);
   const store = openStore<string>("slack", namespace);
   await expect(withArtifactPreservingStateReads(() => store.entries())).rejects.toMatchObject({
     code: "PLUGIN_STATE_READ_FAILED",
@@ -801,8 +801,8 @@ it("skips the writer only for physically absent resident deletes", async ({ stat
   ]);
   const store = openStore<number>(pluginId, namespace, { env: state.env });
   expect(await store.lookup("live")).toBe(1);
-  const context = captureOStateWorkerContext({ env: state.env });
-  using writes = vi.spyOn(stateWriter, "runOStateWorkerOperation");
+  const context = captureAurotroneStateWorkerContext({ env: state.env });
+  using writes = vi.spyOn(stateWriter, "runAurotroneStateWorkerOperation");
   const blocker = holdForeignWriter(context);
   try {
     await expect(store.delete("missing")).resolves.toBe(false);
@@ -826,14 +826,14 @@ it("keeps writer admission for guarded, cancellable, pending and cold deletes", 
   const env = state.env;
   const store = openStore<number>("memory-core", "delete-admission", { env });
   await store.register("entry", 1);
-  using writes = vi.spyOn(stateWriter, "runOStateWorkerOperation");
+  using writes = vi.spyOn(stateWriter, "runAurotroneStateWorkerOperation");
   expect(await store.delete("cold")).toBe(false);
   expect(writes).toHaveBeenCalledTimes(1);
   expect(await store.lookup("entry")).toBe(1);
   writes.mockClear();
   expect(await store.delete("guarded", { assertCurrent: vi.fn() })).toBe(false);
   expect(await store.delete("signal", { signal: new AbortController().signal })).toBe(false);
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const pending = beginPluginStatePublication(() => context.admission.identity.key);
   try {
     expect(await store.delete("pending")).toBe(false);
@@ -858,7 +858,7 @@ it("preserves ordered claims, scalar equality, expiry, and corrupt JSON errors",
   await expect(store.lookup("entry")).resolves.toBe(1);
   await expect(pendingWrite).resolves.toBe(true);
   const original = await store.entries();
-  const claims = vi.spyOn(stateWriter, "runOStateWorkerOperation");
+  const claims = vi.spyOn(stateWriter, "runAurotroneStateWorkerOperation");
   expect(await store.registerIfAbsent("entry", 2, { ttlMs: 60_000 })).toBe(false);
   expect(await store.entries()).toEqual(original);
   expect(claims.mock.calls.length).toBe(0);
@@ -867,7 +867,7 @@ it("preserves ordered claims, scalar equality, expiry, and corrupt JSON errors",
   ).rejects.toMatchObject({ code: "PLUGIN_STATE_INVALID_INPUT" });
   seed("slack", options.namespace, [{ key: "expired", value: 0, expiresAt: 1 }]);
   expect(await store.registerIfAbsent("entry", 2)).toBe(false);
-  const db = openOStateDatabase().db;
+  const db = openAurotroneStateDatabase().db;
   expect(db.prepare("SELECT 1 FROM plugin_state_entries WHERE expires_at = 1").all()).toEqual([]);
   claims.mockRestore();
   const deletion = store.delete("entry");
@@ -880,7 +880,7 @@ it("preserves ordered claims, scalar equality, expiry, and corrupt JSON errors",
   expect(await store.deleteIfEqual("entry", null)).toBe(true);
 
   legacy.register("entry", false);
-  const { path: databasePath } = openOStateDatabase();
+  const { path: databasePath } = openAurotroneStateDatabase();
   updateRow("slack", options.namespace, "entry", "value_json", "invalid JSON");
   const corrupt = await store.deleteIfEqual("entry", false).catch((error: unknown) => error);
   expect(corrupt).toBeInstanceOf(PluginStateStoreError);
@@ -902,7 +902,7 @@ it("bounds cold namespace payloads without dropping physically present expired r
     { key: "a", value: "live", createdAt: 1 },
     { key: "b", value: "expired", createdAt: 2, expiresAt: 1 },
   ]);
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   expect(
     loadNamespaceRows(database, { ...scope, maxBytes: 290 })?.map((row) => row.entry_key),
   ).toEqual(["a", "b"]);
@@ -966,7 +966,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL complete plugin-state views",
         { key: "b", value: "expired", createdAt: 2, expiresAt: 1 },
       ]),
     );
-    const database = withEngineStoreAdmission(() => openOStateDatabase());
+    const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
     if (!isPostgresSqlConnection(database.db)) {
       throw new Error("Expected the configured PostgreSQL engine");
     }

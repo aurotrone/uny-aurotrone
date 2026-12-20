@@ -29,7 +29,7 @@ const coveredAppServerPatterns = [
   "extensions/codex/src/app-server/elicitation-bridge.test.ts",
   "extensions/codex/src/app-server/native-execution-policy.test.ts",
   "extensions/codex/src/app-server/native-hook-relay.test.ts",
-  "extensions/codex/src/app-server/o-owned-tool-runtime-contract.test.ts",
+  "extensions/codex/src/app-server/aurotrone-owned-tool-runtime-contract.test.ts",
   "extensions/codex/src/app-server/request.test.ts",
   "extensions/codex/src/app-server/sandbox-exec-server*.test.ts",
   "extensions/codex/src/app-server/schema-normalization-runtime-contract.test.ts",

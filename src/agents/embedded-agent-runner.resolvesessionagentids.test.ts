@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setRetainedLegacyDefaultAgentId } from "../config/legacy.default-agent-owner-state.js";
 import { AgentSelectionRequiredError } from "./agent-scope-config.js";
 import { resolveSessionAgentIdStrict as resolve, resolveSessionAgentIds } from "./agent-scope.js";
 
-const config: OConfig = { agents: { entries: { main: {}, beta: {} } } };
+const config: AurotroneConfig = { agents: { entries: { main: {}, beta: {} } } };
 
 describe("session agent ownership", () => {
   it.each([
@@ -15,7 +15,7 @@ describe("session agent ownership", () => {
   });
 
   it("does not use retained migration metadata to select a runtime owner", () => {
-    const migrated: OConfig = {
+    const migrated: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, beta: {} } },
     };
     setRetainedLegacyDefaultAgentId(migrated, "beta");
@@ -36,7 +36,7 @@ describe("session agent ownership", () => {
   });
 
   it("keeps the selected owner for paired callers despite retained migration metadata", () => {
-    const paired: OConfig = {
+    const paired: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, beta: {} } },
     };
     setRetainedLegacyDefaultAgentId(paired, "main");

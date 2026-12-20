@@ -11,12 +11,12 @@ import {
   replaceSessionEntrySync,
 } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createChatRunState,
   createSessionEventSubscriberRegistry,
@@ -85,8 +85,8 @@ function createLineageHarness(projection: SessionRowProjection, key: string) {
 }
 
 it("keeps prepared lineage current across publications and store lifetimes without SQL", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const cfg: AurotroneConfig = {
       session: { scope: "global", mainKey: "dashboard:lineage-alias" },
     };
     setRuntimeConfigSnapshot(cfg);
@@ -128,7 +128,7 @@ it("keeps prepared lineage current across publications and store lifetimes witho
       await child.expectLineage(replacement);
       await deleteSessionEntryLifecycle({
         ...target,
-        storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+        storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
         archiveTranscript: false,
         target: { canonicalKey: key, storeKeys: [key] },
       });
@@ -169,7 +169,7 @@ it("keeps prepared lineage current across publications and store lifetimes witho
         if (incognito) {
           memorySessionActorOwners.closeDatabase({
             agentId: "main",
-            path: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+            path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
           });
           await harness.expectLineage(undefined);
         }

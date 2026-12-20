@@ -14,14 +14,14 @@ import {
 } from "../plugins/doctor-contract-registry.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 afterEach(closeStateDatabaseForTest);
 
 it("publishes deferred official Teams listener pins before candidate startup", async () => {
-  await withOTestState(
-    { prefix: "o-deferred-teams-", layout: "home" },
+  await withAurotroneTestState(
+    { prefix: "aurotrone-deferred-teams-", layout: "home" },
     async (state) => {
       const { home, stateDir, configPath } = state;
       const bundledRoot = path.join(home, "bundled");
@@ -35,7 +35,7 @@ it("publishes deferred official Teams listener pins before candidate startup", a
       for (const entry of ["config-doctor-api.js", "doctor-contract-api.js"]) {
         await write(bundledTeams, entry, contract);
       }
-      await write(bundledTeams, "o.plugin.json", manifest);
+      await write(bundledTeams, "aurotrone.plugin.json", manifest);
       Object.assign(state.envVars, {
         AUROTRONE_HOME: undefined,
         AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
@@ -62,7 +62,7 @@ it("publishes deferred official Teams listener pins before candidate startup", a
         aurotrone: { extensions: ["./index.cjs"] },
       });
       await write(root, "index.cjs", "module.exports = {};\n");
-      await write(root, "o.plugin.json", {
+      await write(root, "aurotrone.plugin.json", {
         ...manifest,
         channelConfigs: { msteams: { schema: { type: "object" } } },
         doctorContract: { configRepair: true },

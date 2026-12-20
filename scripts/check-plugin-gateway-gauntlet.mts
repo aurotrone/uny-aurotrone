@@ -331,7 +331,7 @@ export function createGauntletPrebuildCommand(repoRoot: string) {
   };
 }
 
-function oCommand(repoRoot: string, args: string[]) {
+function aurotroneCommand(repoRoot: string, args: string[]) {
   return {
     command: process.execPath,
     args: [path.join(repoRoot, "dist", "entry.js"), ...args],
@@ -373,7 +373,7 @@ function createIsolatedEnv(repoRoot: string, runRoot: string) {
   fs.mkdirSync(stateDir, { recursive: true });
   fs.writeFileSync(
     configPath,
-    `${JSON.stringify({ logging: { file: path.join(runRoot, "logs", "o.log") } })}\n`,
+    `${JSON.stringify({ logging: { file: path.join(runRoot, "logs", "aurotrone.log") } })}\n`,
     { encoding: "utf8", mode: 0o600, flag: "wx" },
   );
   return {
@@ -650,7 +650,7 @@ function buildSlashHelpProbe(
     cwd: params.repoRoot,
     env: params.env,
     logDir: path.join(params.outputDir, "logs", "slash-help"),
-    ...oCommand(params.repoRoot, [command, "--help"]),
+    ...aurotroneCommand(params.repoRoot, [command, "--help"]),
     label: `${params.plugin.id}-slash-${params.alias.name}`,
     phase: "slash:help",
     pluginId: params.plugin.id,
@@ -673,7 +673,7 @@ async function runPluginLifecycleCommand(
       cwd: params.repoRoot,
       env: params.env,
       logDir: path.join(params.outputDir, "logs", "lifecycle"),
-      ...oCommand(params.repoRoot, ["plugins", ...params.args]),
+      ...aurotroneCommand(params.repoRoot, ["plugins", ...params.args]),
       label: params.label,
       phase: `lifecycle:${params.phase}`,
       pluginId: params.pluginId,
@@ -831,7 +831,7 @@ async function main() {
     toRepoRelativePath(repoRoot, path.join(options.outputDir, "qa-suite"));
   }
   fs.mkdirSync(options.outputDir, { recursive: true });
-  const runRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-gauntlet-"));
+  const runRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-gauntlet-"));
   let preserveRunRoot = options.keepRunRoot;
   try {
     const env = createIsolatedEnv(repoRoot, runRoot);

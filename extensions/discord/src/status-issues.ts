@@ -1,18 +1,18 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import {
   appendMatchMetadata,
   isRecord,
   readAccountStatusSnapshot,
   resolveEnabledConfiguredAccountId,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import {
   asFiniteNumber,
   normalizeOptionalString,
   normalizeOptionalTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function isDiscordMessageContentIntentDisabled(value: unknown): boolean {
   return isRecord(value) && isRecord(value.intents) && value.intents.messageContent === "disabled";

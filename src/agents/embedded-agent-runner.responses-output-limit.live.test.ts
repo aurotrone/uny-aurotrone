@@ -7,8 +7,8 @@ import type {
   ResponseStreamEvent,
 } from "openai/resources/responses/responses.js";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/config.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import type { EmbeddedAgentEvent } from "./embedded-agent-subscribe.shared-types.js";
@@ -73,7 +73,7 @@ function observeTerminalResponse(
 
 describeLive("embedded Responses output-limit recovery live", () => {
   it("continues from a committed receipt after a real truncated tool call", async () => {
-    await withOTestState({ label: "responses-output-limit-live" }, async (state) => {
+    await withAurotroneTestState({ label: "responses-output-limit-live" }, async (state) => {
       const modelId = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
       const receiptPath = path.join(state.workspaceDir, "receipts.txt");
       const unfinishedPath = path.join(state.workspaceDir, "unfinished.txt");
@@ -90,7 +90,7 @@ describeLive("embedded Responses output-limit recovery live", () => {
         ...createLiveResponsesConfig(modelId, state.workspaceDir, 1024),
         tools: { exec: { host: "gateway", mode: "full" } },
         plugins: { allow: ["openai"], slots: { memory: "none" } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       await state.writeConfig(config);
       using _ = useLiveTestRuntimeConfig(config);
       const sessionManager = SessionManager.inMemory(state.workspaceDir);

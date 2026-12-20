@@ -190,7 +190,7 @@ export const CODE_MODE_MODULE_ACCESS_ERROR =
   "catalog.search(query) when the bounded quick index omits it. " +
   "Do not retry the same source with require() or an import.";
 
-const CODE_MODE_SYNTAX_ERROR_PREFIX = "SyntaxError at o-code-mode:user.js:";
+const CODE_MODE_SYNTAX_ERROR_PREFIX = "SyntaxError at aurotrone-code-mode:user.js:";
 
 export function describeStrayExecKeys(error: string, strayKeys: readonly string[]): string {
   if (strayKeys.length === 0 || !error.startsWith(CODE_MODE_SYNTAX_ERROR_PREFIX)) {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { FeatureInvocationContext } from "o/plugin-sdk/feature-plugin";
+import type { FeatureInvocationContext } from "aurotrone/plugin-sdk/feature-plugin";
 import {
   assertCallerCurrent,
   canChangeAssignments,

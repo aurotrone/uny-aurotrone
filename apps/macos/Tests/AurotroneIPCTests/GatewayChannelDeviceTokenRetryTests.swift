@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 extension NSLock {
     fileprivate func withDeviceRetryLock<T>(_ body: () -> T) -> T {
@@ -145,7 +145,7 @@ struct GatewayChannelDeviceTokenRetryTests {
                         caps: [],
                         commands: [],
                         permissions: [:],
-                        clientId: "o-macos-test",
+                        clientId: "aurotrone-macos-test",
                         clientMode: "ui",
                         clientDisplayName: "Aurotrone Test",
                         deviceAuthGatewayID: gatewayID))
@@ -218,7 +218,7 @@ struct GatewayChannelDeviceTokenRetryTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-ios-test",
+                clientId: "aurotrone-ios-test",
                 clientMode: "ui",
                 clientDisplayName: "iOS Test",
                 includeDeviceIdentity: true)
@@ -307,7 +307,7 @@ struct GatewayChannelDeviceTokenRetryTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "o-ios-test",
+                    clientId: "aurotrone-ios-test",
                     clientMode: "ui",
                     clientDisplayName: "iOS Test",
                     includeDeviceIdentity: true,
@@ -365,7 +365,7 @@ struct GatewayChannelDeviceTokenRetryTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-macos-test",
+                clientId: "aurotrone-macos-test",
                 clientMode: "ui",
                 clientDisplayName: "macOS Test",
                 includeDeviceIdentity: true))

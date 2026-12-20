@@ -2,8 +2,8 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { PostgresPhysicalFacts } from "../../infra/database-engine/physical-facts.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import type { SessionEntryMaintenanceAgeChange } from "./session-accessor.sqlite-maintenance-age.js";
 import type { SessionActorHotState } from "./session-actor-state.types.js";
 import type { SessionMembershipFact } from "./session-membership-facts.types.js";
@@ -11,7 +11,7 @@ import type { SessionTranscriptWatermark } from "./session-transcript-context-ve
 import type { SessionMaintenancePreservationPlan } from "./store-maintenance-preserve-snapshot.types.js";
 import type { InternalSessionEntry, SessionEntry } from "./types.js";
 
-export type SessionEntryCacheDatabase = Pick<OAgentDatabase, "agentId" | "db">;
+export type SessionEntryCacheDatabase = Pick<AurotroneAgentDatabase, "agentId" | "db">;
 
 export type SessionEntryCacheReadOptions = {
   cache: boolean;
@@ -313,7 +313,7 @@ export type SessionEntryCreationTarget = {
 
 function sessionCreationDatabaseIdentity(creation: CreationRecord) {
   return creation.source.kind === "native"
-    ? findOAgentDatabaseIdentity(creation.source.database)?.identity
+    ? findAurotroneAgentDatabaseIdentity(creation.source.database)?.identity
     : creation.source.databaseIdentity;
 }
 

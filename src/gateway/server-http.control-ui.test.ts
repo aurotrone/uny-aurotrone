@@ -46,7 +46,7 @@ function withUiRoot(
   run: (check: Check, root: string) => Promise<void>,
   configure: (root: string) => ServerOptions["overrides"] | Promise<ServerOptions["overrides"]>,
 ) {
-  return withTempDir("o-http-ui-", async (directory) => {
+  return withTempDir("aurotrone-http-ui-", async (directory) => {
     const root = await fs.realpath(directory);
     await fs.writeFile(nodePath.join(root, "index.html"), "<html>spa fallback</html>\n");
     await fs.mkdir(nodePath.join(root, "assets"));
@@ -70,7 +70,7 @@ it.each([
         "image/png",
       );
       const query = new URLSearchParams({ meta: "1", source: `media://inbound/${media.id}` });
-      const mediaPath = `${base}/__o__/assistant-media?${query}`;
+      const mediaPath = `${base}/__aurotrone__/assistant-media?${query}`;
       for (const [method, path] of [
         ["GET", mediaPath],
         ["POST", `${mediaPath}&allow=1`],
@@ -108,7 +108,7 @@ it.each(["token", "password", "trusted-proxy"] as const)(
           setRuntimeConfigSnapshot(cfg, cfg);
         }
         const file = await saveMediaBuffer(Buffer.from("preview"), "text/plain");
-        const path = `/__o__/assistant-media?meta=1&source=media://inbound/${file.id}`;
+        const path = `/__aurotrone__/assistant-media?meta=1&source=media://inbound/${file.id}`;
         const local = { remoteAddress: address };
         await check(`${path}&token=${secret}`, 401, local);
         const bearer = { ...local, authorization: `Bearer ${secret}` };
@@ -146,7 +146,7 @@ it.each(["", "/console/"])("leaves unclaimed media writes to startup at base %j"
     async (check) => {
       const base = basePath.replace(/\/$/, "");
       for (const query of ["meta=1", "allow=1", "meta=1&allow=0"]) {
-        await check(`${base}/__o__/assistant-media?${query}&source=missing.png`, 503, {
+        await check(`${base}/__aurotrone__/assistant-media?${query}&source=missing.png`, 503, {
           method: "POST",
           body: "Plugin runtime is starting",
         });
@@ -196,7 +196,7 @@ it("resolves identity for documents and bootstrap, not assets", () =>
       for (const path of ["/", "/chat"]) {
         const response = await check(path, 200);
         for (const fragment of [
-          'data-o-bootstrap-config="',
+          'data-aurotrone-bootstrap-config="',
           "&quot;assistantAgentId&quot;:&quot;research&quot;",
           "&quot;assistantName&quot;:&quot;Synthetic assistant&quot;",
         ]) {
@@ -374,7 +374,7 @@ it.each([false, true])(
         controlUiBasePath: "/console",
         ingressTransport: tunnel
           ? {
-              kind: "o-id-tunnel",
+              kind: "aurotrone-id-tunnel",
               clientIp: "192.0.2.1",
               peerKey: "test-peer",
               resolveChannel: () => ({ kind: "owner", peerKey: "test-peer" }),

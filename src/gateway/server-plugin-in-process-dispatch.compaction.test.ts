@@ -8,7 +8,7 @@ import { createManualCompactRecords } from "../config/sessions/transcript-messag
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { sessionCompactHandlers } from "./server-methods/sessions-compact.js";
 import { dispatchGatewayMethodInProcess } from "./server-plugin-in-process-dispatch.js";
@@ -23,7 +23,7 @@ it.each([
 ] as const)(
   "keeps in-process manual compaction authority at its worker commit (%s, revoked=%s)",
   (authority, revoke) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { agents: { entries: { main: {} } } };
       await state.writeConfig(cfg);
       const f = createSessionCompoundWorkerFixture();

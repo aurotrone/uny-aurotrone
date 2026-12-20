@@ -40,7 +40,7 @@ describe("matrix device actions", () => {
     expect(result).toEqual(expected);
   });
 
-  it("prunes stale O-managed devices but preserves the current device", async () => {
+  it("prunes stale Aurotrone-managed devices but preserves the current device", async () => {
     const current = device("du314Zpw3A", "Aurotrone Gateway", true);
     const devices = [
       current,

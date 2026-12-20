@@ -163,7 +163,7 @@ it.skipIf(process.platform === "win32").each(bootstrapModes)(
 it.skipIf(skipBrokerTests)(
   "starts, spawns, and closes without Gateway runtime recovery or logging",
   async () => {
-    const preload = path.join(tempDirs.make("o-broker-cold-"), "preload.mjs");
+    const preload = path.join(tempDirs.make("aurotrone-broker-cold-"), "preload.mjs");
     writeFileSync(
       preload,
       `import {registerHooks} from 'node:module';
@@ -211,7 +211,7 @@ describe.skipIf(skipBrokerTests)("spawn broker native transport", () => {
     return host.spawn(process.execPath, ["-e", source], options, initiate);
   }
   async function expectParent(pid: number) {
-    const argv0 = "o-broker-command";
+    const argv0 = "aurotrone-broker-command";
     const args = [
       "-e",
       "process.stdout.write(JSON.stringify({parent:process.ppid,argv0:process.argv0}))",
@@ -229,7 +229,7 @@ describe.skipIf(skipBrokerTests)("spawn broker native transport", () => {
   }
 
   it("fences guarded launches and settles custody from native receipts", async () => {
-    const marker = path.join(tempDirs.make("o-broker-launch-"), "started");
+    const marker = path.join(tempDirs.make("aurotrone-broker-launch-"), "started");
     let current = true;
     const denied = host.spawn(
       process.execPath,

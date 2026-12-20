@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig, RuntimeEnv } from "../runtime-api.js";
+import type { AurotroneConfig, RuntimeEnv } from "../runtime-api.js";
 
 // mock-isolation: Keep conversation state outside the monitor lifecycle and SSO fixtures.
 vi.mock("./conversation-store-state.js", () => ({
@@ -10,7 +10,7 @@ vi.mock("./polls.js", async (importOriginal) => ({
   createMSTeamsPollStoreState: vi.fn(() => ({})),
 }));
 
-export function createConfig(): OConfig {
+export function createConfig(): AurotroneConfig {
   return {
     channels: {
       msteams: {
@@ -24,12 +24,12 @@ export function createConfig(): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 export function updateMSTeamsConfig(
-  cfg: OConfig,
-  patch: NonNullable<NonNullable<OConfig["channels"]>["msteams"]>,
+  cfg: AurotroneConfig,
+  patch: NonNullable<NonNullable<AurotroneConfig["channels"]>["msteams"]>,
 ): void {
   const msteams = cfg.channels?.msteams;
   if (!cfg.channels || !msteams) {

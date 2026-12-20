@@ -45,7 +45,7 @@ async function createUploads(root: string, sizes: number[] | number, bytes = 0) 
   const byteSizes = typeof sizes === "number" ? Array<number>(sizes).fill(bytes) : sizes;
   return Promise.all(
     byteSizes.map(async (size, index) => {
-      const directory = path.join(root, `o-terminal-upload-retained-${index}`);
+      const directory = path.join(root, `aurotrone-terminal-upload-retained-${index}`);
       const file = await makeUpload(directory, "");
       if (size > 0) {
         await fs.truncate(file, size);
@@ -68,7 +68,7 @@ async function uploadLock(root: string) {
 async function retainedDirectories(root: string): Promise<string[]> {
   const entries = await fs.readdir(root, { withFileTypes: true });
   return entries
-    .filter((entry) => entry.isDirectory() && entry.name.startsWith("o-terminal-upload-"))
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith("aurotrone-terminal-upload-"))
     .map((entry) => entry.name);
 }
 
@@ -92,7 +92,7 @@ async function advanceUploadCleanup(root: string, ms: number): Promise<void> {
 let root: string;
 let stallMonitor: ReturnType<typeof createMainThreadStallMonitor> | undefined;
 beforeEach(() => {
-  root = tempDirs.make("o-terminal-upload-test-");
+  root = tempDirs.make("aurotrone-terminal-upload-test-");
 });
 afterEach(() => {
   stallMonitor?.stop();
@@ -122,8 +122,8 @@ it("stages arbitrary bytes under a private temporary directory", async () => {
 });
 
 it("uses the user-profile ACL boundary instead of a configurable Windows temp directory", async () => {
-  const homeDir = tempDirs.make("o-terminal-upload-windows-home-");
-  const sharedTemp = tempDirs.make("o-terminal-upload-windows-shared-");
+  const homeDir = tempDirs.make("aurotrone-terminal-upload-windows-home-");
+  const sharedTemp = tempDirs.make("aurotrone-terminal-upload-windows-shared-");
   vi.mocked(os.homedir).mockReturnValue(homeDir);
   vi.mocked(os.tmpdir).mockReturnValue(sharedTemp);
   const result = await stageTerminalUpload(
@@ -257,7 +257,7 @@ it("keeps the recovered expiry after renaming an over-budget set of upload direc
 });
 it("gives replacement directories their own expiry with 64-bit file identifiers", async () => {
   vi.useFakeTimers({ now: Date.now() + 60_000 });
-  const directory = path.join(root, "o-terminal-upload-replaced");
+  const directory = path.join(root, "aurotrone-terminal-upload-replaced");
   const movedDirectory = path.join(root, "operator-kept");
   const retentionMs = 24 * 60 * 60 * 1000;
   const remainingMs = 2 * 60 * 60 * 1000;
@@ -285,7 +285,7 @@ it("expires a future-dated upload without extending retention on each recovery s
   const nowMs = Date.UTC(2026, 8, 7, 12);
   const retentionMs = 1_000;
   vi.useFakeTimers({ now: nowMs });
-  const directory = path.join(root, "o-terminal-upload-future");
+  const directory = path.join(root, "aurotrone-terminal-upload-future");
   const retainedFile = await makeUpload(directory, "retained", nowMs + 2 ** 31 + retentionMs);
   await ensureTerminalUploadCleanup({ tempRoot: root, retentionMs });
   stallMonitor = createMainThreadStallMonitor();
@@ -403,9 +403,9 @@ it("bounds cleanup timers for over-budget recovery and repeated external deletio
 
 it("retries a recovery scan after a transient root failure", async () => {
   vi.useFakeTimers();
-  const parent = tempDirs.make("o-terminal-upload-retry-test-");
+  const parent = tempDirs.make("aurotrone-terminal-upload-retry-test-");
   root = path.join(parent, "root");
-  const directory = path.join(root, "o-terminal-upload-stale");
+  const directory = path.join(root, "aurotrone-terminal-upload-stale");
   await fs.writeFile(root, "temporarily not a directory");
   await ensureTerminalUploadCleanup({ tempRoot: root, retentionMs: 1 });
   await fs.rm(root);

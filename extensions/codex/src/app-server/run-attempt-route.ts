@@ -1,4 +1,4 @@
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { CodexAttemptNotificationController } from "./run-attempt-notification-controller.js";
 import type { createCodexAttemptServerRequestController } from "./run-attempt-server-requests.js";
 import type { StartedCodexAttemptResources } from "./run-attempt-start.js";

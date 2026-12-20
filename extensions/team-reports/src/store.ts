@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { SqliteWorkerStore } from "o/plugin-sdk/sqlite-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+import type { SqliteWorkerStore } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import type { TeamReportsOperations } from "./store-contract.js";
 import { TEAM_REPORTS_WRITES } from "./store-contract.js";
 import type { Period } from "./types.js";
@@ -110,7 +110,7 @@ export async function createTeamReportsStore(options: {
       "team-reports.sqlite",
     );
   const { openEngineWorkerStore, getDatabaseEngineInput, runEngineStoreOperation } =
-    await import("o/plugin-sdk/database-engine-runtime");
+    await import("aurotrone/plugin-sdk/database-engine-runtime");
   const input = getDatabaseEngineInput("team-reports");
   const worker = await openEngineWorkerStore<TeamReportsOperations>(
     {

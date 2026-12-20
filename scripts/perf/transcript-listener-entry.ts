@@ -243,7 +243,7 @@ process.on("message", (message: unknown) => {
     global.gc();
     const listeners = Reflect.get(
       globalThis,
-      Symbol.for("o.internalSessionTranscriptListeners"),
+      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
     ) as Set<unknown> | undefined;
     const result = {
       id: message.id,

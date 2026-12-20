@@ -2,8 +2,8 @@ import { readLegacyAcpMigrationContextInDatabase } from "../../config/sessions/s
 import { resolveSqliteSessionKey } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { withFreshOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
   matchesAcpSessionRuntimeLocator,
   resolveAcpSessionControlOwner,
@@ -31,7 +31,7 @@ export function readAcpSessionSourceInWorker(
     }
   };
   assertSource();
-  const read = withFreshOAgentDatabaseReadOnly(
+  const read = withFreshAurotroneAgentDatabaseReadOnly(
     (agent) =>
       readLegacyAcpMigrationContextInDatabase(
         agent,
@@ -54,7 +54,7 @@ export function readAcpSessionSourceInWorker(
 }
 
 export function readAcpSessionControlInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: AcpSessionControlConstraint,
 ) {
   const shared = readDatabasePathIdentitySync(database.path);

@@ -1,7 +1,7 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig, resolveEffectiveEnableState } from "./config-state.js";
 import { loadManifestMetadataSnapshot } from "./manifest-contract-eligibility.js";
 import { passesManifestOwnerBasePolicy } from "./manifest-owner-policy.js";
@@ -49,7 +49,7 @@ type ProviderAuthChoiceCandidate = Pick<
 };
 type ManifestProviderAuthChoiceParams = {
   pluginId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;

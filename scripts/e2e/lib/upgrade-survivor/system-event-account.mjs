@@ -18,8 +18,8 @@ assert(["stored", "literal", "env-ref", "no-model"].includes(mode));
 assert.match(commit, /^[a-f0-9]{40}$/);
 const port = Number(rawPort);
 const run = promisify(execFile);
-let cli = path.join(prefix, "bin/o");
-let pkg = path.join(prefix, "lib/node_modules/o");
+let cli = path.join(prefix, "bin/aurotrone");
+let pkg = path.join(prefix, "lib/node_modules/aurotrone");
 let residentLauncher;
 const readJson = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 assert.equal((await readJson(path.join(pkg, "package.json"))).version, version);
@@ -150,7 +150,7 @@ async function call(args, extra = {}) {
   return (await run(cli, args, { cwd: root, env, maxBuffer: 16 * 1024 * 1024, ...extra })).stdout;
 }
 function storedJob(id) {
-  return readDatabase(path.join(state, "state/o.sqlite"), (db) => {
+  return readDatabase(path.join(state, "state/aurotrone.sqlite"), (db) => {
     const row = db.prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?").get(id);
     assert(row, "expected the original job row");
     const { name, enabled, schedule, payload, agentId, sessionTarget, delivery } = JSON.parse(
@@ -284,11 +284,11 @@ try {
   );
   let updatedGateway;
   if (update.status === "running" && update.phase === "activating" && update.runId) {
-    residentLauncher = path.join(state, "git-install/o-launcher.mjs");
+    residentLauncher = path.join(state, "git-install/aurotrone-launcher.mjs");
     updatedGateway = await gateway("new-gateway");
     await waitForUpdateActivation(state, update.runId);
-    pkg = path.join(state, "git-install/o");
-    cli = path.join(pkg, "o.mjs");
+    pkg = path.join(state, "git-install/aurotrone");
+    cli = path.join(pkg, "aurotrone.mjs");
   } else {
     assertCompletedUpdate(update);
   }

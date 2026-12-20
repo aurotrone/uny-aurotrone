@@ -4,7 +4,7 @@ import AVFoundation
 #endif
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 
 private let voiceNoteMaximumDurationSeconds: TimeInterval = 180
 
@@ -38,7 +38,7 @@ extension VoiceNoteAudioCapture {
 }
 
 /// A completed voice-note recording ready to stage as a chat attachment.
-public struct OVoiceNoteRecording: Equatable, Sendable {
+public struct AurotroneVoiceNoteRecording: Equatable, Sendable {
     public let fileURL: URL
     public let durationSeconds: TimeInterval
 
@@ -51,13 +51,13 @@ public struct OVoiceNoteRecording: Equatable, Sendable {
 /// Main-actor voice-note recorder with explicit permission and capture states.
 @MainActor
 @Observable
-public final class OVoiceNoteRecorder {
+public final class AurotroneVoiceNoteRecorder {
     public enum State: Equatable {
         case idle
         case requestingPermission
         case recording(startedAt: Date, fileURL: URL)
-        case finished(recording: OVoiceNoteRecording)
-        case staging(recording: OVoiceNoteRecording)
+        case finished(recording: AurotroneVoiceNoteRecording)
+        case staging(recording: AurotroneVoiceNoteRecording)
         case failed(message: String)
     }
 
@@ -80,13 +80,13 @@ public final class OVoiceNoteRecorder {
 
     /// Creates a recorder backed by the system audio recorder.
     public convenience init() {
-        self.init(capture: OVoiceNoteAudioCapture())
+        self.init(capture: AurotroneVoiceNoteAudioCapture())
     }
 
     /// Creates a recorder with an injectable audio capture seam.
     public init(
         capture: any VoiceNoteAudioCapture,
-        durationLimit: TimeInterval = OVoiceNoteRecorder.maximumDurationSeconds,
+        durationLimit: TimeInterval = AurotroneVoiceNoteRecorder.maximumDurationSeconds,
         timerIntervalNanoseconds: UInt64 = 100_000_000,
         now: @escaping () -> Date = Date.init)
     {
@@ -133,20 +133,20 @@ public final class OVoiceNoteRecorder {
         return message
     }
 
-    public var completedRecording: OVoiceNoteRecording? {
+    public var completedRecording: AurotroneVoiceNoteRecording? {
         guard case let .finished(recording) = self.state else { return nil }
         return recording
     }
 
     /// Claims a finished recording exactly once while its captured chat stages it.
-    func claimCompletedRecording() -> OVoiceNoteRecording? {
+    func claimCompletedRecording() -> AurotroneVoiceNoteRecording? {
         guard case let .finished(recording) = self.state else { return nil }
         self.state = .staging(recording: recording)
         return recording
     }
 
     /// Releases chat ownership after the claimed recording was consumed.
-    func completeStaging(_ recording: OVoiceNoteRecording) {
+    func completeStaging(_ recording: AurotroneVoiceNoteRecording) {
         guard self.state == .staging(recording: recording) else { return }
         self.state = .idle
         self.elapsedSeconds = 0
@@ -195,13 +195,13 @@ public final class OVoiceNoteRecorder {
 
     /// Finishes the active recording and publishes its attachment handoff.
     @discardableResult
-    public func finish() -> OVoiceNoteRecording? {
+    public func finish() -> AurotroneVoiceNoteRecording? {
         guard case let .recording(_, fileURL) = self.state else { return nil }
 
         self.timerTask?.cancel()
         self.timerTask = nil
         let duration = max(0, self.capture.stop())
-        let recording = OVoiceNoteRecording(fileURL: fileURL, durationSeconds: duration)
+        let recording = AurotroneVoiceNoteRecording(fileURL: fileURL, durationSeconds: duration)
         self.elapsedSeconds = duration
         self.level = 0
         self.state = .finished(recording: recording)
@@ -281,7 +281,7 @@ public final class OVoiceNoteRecorder {
 
 /// AVAudioRecorder-backed AAC voice-note capture.
 @MainActor
-public final class OVoiceNoteAudioCapture: NSObject, VoiceNoteAudioCapture, AVAudioRecorderDelegate {
+public final class AurotroneVoiceNoteAudioCapture: NSObject, VoiceNoteAudioCapture, AVAudioRecorderDelegate {
     private var recorder: AVAudioRecorder?
     private var ownsAudioSession = false
     private var failureHandler: (@MainActor () -> Void)?
@@ -336,7 +336,7 @@ public final class OVoiceNoteAudioCapture: NSObject, VoiceNoteAudioCapture, AVAu
             recorder.isMeteringEnabled = true
             guard recorder.record() else {
                 throw NSError(
-                    domain: "OVoiceNoteAudioCapture",
+                    domain: "AurotroneVoiceNoteAudioCapture",
                     code: 1,
                     userInfo: [NSLocalizedDescriptionKey: "Audio recorder refused to start"])
             }
@@ -399,7 +399,7 @@ public final class OVoiceNoteAudioCapture: NSObject, VoiceNoteAudioCapture, AVAu
     }
 }
 
-func AurotroneVoiceNoteDurationLabel(_ durationSeconds: TimeInterval) -> String {
+func openAuroVoiceNoteDurationLabel(_ durationSeconds: TimeInterval) -> String {
     guard durationSeconds.isFinite else { return "0:00" }
     let boundedDuration = min(
         max(0, durationSeconds),

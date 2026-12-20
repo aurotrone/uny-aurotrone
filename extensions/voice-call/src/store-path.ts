@@ -1,15 +1,15 @@
 import os from "node:os";
 import path from "node:path";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import { resolveUserPath } from "./utils.js";
 
 export function resolveDefaultVoiceCallStoreDir(env: NodeJS.ProcessEnv = process.env): string {
   return path.join(resolveStateDir(env), "voice-calls");
 }
 
-function getVoiceCallConfigStore(config: OConfig): string {
+function getVoiceCallConfigStore(config: AurotroneConfig): string {
   for (const pluginId of ["voice-call", "@aurotrone/voice-call"]) {
     const store = resolvePluginConfigObject(config, pluginId)?.store;
     if (typeof store === "string" && store.trim()) {
@@ -20,7 +20,7 @@ function getVoiceCallConfigStore(config: OConfig): string {
 }
 
 export function resolveVoiceCallStorePath(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): string {
   const configuredStore = getVoiceCallConfigStore(params.config);

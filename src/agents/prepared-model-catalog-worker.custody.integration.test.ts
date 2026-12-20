@@ -37,7 +37,7 @@ const { makeTempDir, retireAfterTest, waitForWorkers, readCatalogWorkers } =
 const createStaticSnapshot = createStaticCatalogSnapshotFixture({ makeTempDir, retireAfterTest });
 
 beforeEach(() => {
-  vi.stubEnv("CODEX_HOME", makeTempDir("o-worker-empty-codex-"));
+  vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-worker-empty-codex-"));
 });
 
 it.for([
@@ -98,9 +98,9 @@ it.for([
     expect(parentCaptures.length).toBeGreaterThan(0);
     expect(captures.every(exists)).toBe(true);
     const filename = workerCaptures[0]!.filename;
-    const captureRoot = filename.slice(0, filename.indexOf(`${path.sep}o-plugin-build-`));
+    const captureRoot = filename.slice(0, filename.indexOf(`${path.sep}aurotrone-plugin-build-`));
     const instanceRoot = path.dirname(path.dirname(captureRoot));
-    expect(path.basename(captureRoot)).toMatch(/^o-model-catalog-/);
+    expect(path.basename(captureRoot)).toMatch(/^aurotrone-model-catalog-/);
     const stateDir = env.AUROTRONE_STATE_DIR!;
     expect(path.dirname(instanceRoot)).toBe(path.join(stateDir, "tmp", "plugin-captures"));
     expect(fs.existsSync(path.join(instanceRoot, "owner.sqlite"))).toBe(true);

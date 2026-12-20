@@ -17,7 +17,7 @@ headless Slack live lane cannot prove the bug.
 
 - **Mantis** - the Aurotrone system that runs these scenarios and publishes visual
   CI evidence and a PR comment.
-- **Crabbox** - the `o/crabbox` service that supplies warmed Linux
+- **Crabbox** - the `aurotrone/crabbox` service that supplies warmed Linux
   machines, leases, and VNC access.
 - **Convex** - the credential broker that leases QA Slack credentials to a run,
   so a workflow needs only the Convex broker secret and never a raw Slack token.
@@ -65,7 +65,7 @@ gh workflow run mantis-slack-desktop-smoke.yml \
 
 `candidate_ref` is restricted because the workflow uses live credentials: it
 must resolve to current `main` ancestry, a release tag, or an open PR head in
-`o/o`.
+`aurotrone/aurotrone`.
 
 The workflow produces:
 
@@ -74,7 +74,7 @@ The workflow produces:
 - `slack-desktop-smoke.png`, `slack-desktop-smoke.mp4`
 - `slack-desktop-smoke-preview.gif`, `slack-desktop-smoke-change.mp4`
 - `mantis-slack-desktop-smoke-summary.json`, `mantis-slack-desktop-smoke-report.md`
-- remote logs: `slack-desktop-command.log`, `o-gateway.log`, `chrome.log`, `ffmpeg.log`
+- remote logs: `slack-desktop-command.log`, `aurotrone-gateway.log`, `chrome.log`, `ffmpeg.log`
 
 The PR comment is updated in place via the hidden `<!-- mantis-slack-desktop-smoke -->` marker.
 
@@ -220,7 +220,7 @@ If the VM run fails but screenshots were copied back, inspect:
 cat mantis-slack-desktop-smoke-report.md
 cat mantis-slack-desktop-smoke-summary.json
 cat slack-desktop-command.log
-cat o-gateway.log
+cat aurotrone-gateway.log
 cat chrome.log
 cat ffmpeg.log
 ```

@@ -13,7 +13,7 @@ import { inspectDatabasePathIdentitySync } from "../infra/sqlite-worker-identity
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { reconstructAgentDeletionJournal } from "../state/agent-deletion-journal-recovery.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { readAgentProvenance } from "../test-utils/agent-provenance.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createAgentTestState } from "./agent-create.integration.test-support.js";
@@ -35,7 +35,7 @@ import {
 } from "./workspace.js";
 
 function addRecoveryHold(agentId: string, heldPath: string) {
-  runOStateWriteTransaction((database) => {
+  runAurotroneStateWriteTransaction((database) => {
     database.db.exec("DROP TABLE agent_deletion_journal");
     reconstructAgentDeletionJournal(database, [{ agentId, path: heldPath }]);
   });

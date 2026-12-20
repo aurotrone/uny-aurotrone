@@ -118,7 +118,7 @@ function composerFallback(attachments: ReturnType<typeof storedAttachment>[]) {
 }
 
 function toastAction() {
-  const host = document.createElement("o-toast-host");
+  const host = document.createElement("aurotrone-toast-host");
   document.body.append(host);
   onTestFinished(() => host.remove());
   return async () => {
@@ -134,7 +134,7 @@ function mountedPanes(session = "current") {
   const context = createSessionContext(owner, createSessionCapabilityFixture());
   const mount = (key = session) => {
     const pane = createPaneTestHost(
-      "o-chat-runtime-test",
+      "aurotrone-chat-runtime-test",
       ChatPaneRuntime,
     ) as unknown as TestChatPane;
     onTestFinished(() => pane.disconnectedCallback());

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import type { DoctorMemoryEmbeddingRuntimePayload } from "../gateway/server-methods/doctor.js";
 import { resolveRememberAcrossConversations } from "../memory-host-sdk/host/config-utils.js";
@@ -12,15 +12,15 @@ import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.
 const note = vi.hoisted(() => vi.fn());
 const resolveDefaultAgentId = vi.hoisted(() => vi.fn(() => "agent-default"));
 const listAgentIds = vi.hoisted(() =>
-  vi.fn((cfg: OConfig) =>
+  vi.fn((cfg: AurotroneConfig) =>
     cfg.agents?.entries ? Object.keys(cfg.agents.entries) : ["agent-default"],
   ),
 );
 const resolveAgentDir = vi.hoisted(() =>
-  vi.fn<(_cfg: OConfig, agentId: string) => string>(() => "/tmp/agent-default"),
+  vi.fn<(_cfg: AurotroneConfig, agentId: string) => string>(() => "/tmp/agent-default"),
 );
 const resolveAgentWorkspaceDir = vi.hoisted(() =>
-  vi.fn<(_cfg: OConfig, agentId: string) => string>(() => "/tmp/agent-default/workspace"),
+  vi.fn<(_cfg: AurotroneConfig, agentId: string) => string>(() => "/tmp/agent-default/workspace"),
 );
 const resolveMemorySearchConfig = vi.hoisted(() => vi.fn());
 const resolveApiKeyForProviderCore = vi.hoisted(() => vi.fn());
@@ -149,7 +149,7 @@ const activeMemoryIndex = createPluginMetadataSnapshotFixture({
 const { resolveMemorySearchConfig: resolveRealMemorySearchConfig } = await vi.importActual<
   typeof import("../agents/memory-search.js")
 >("../agents/memory-search.js");
-const cfg: OConfig = { plugins: { entries: { "active-memory": { enabled: true } } } };
+const cfg: AurotroneConfig = { plugins: { entries: { "active-memory": { enabled: true } } } };
 const skippedGatewayOptions = {
   gatewayMemoryProbe: { checked: false, ready: false, skipped: true },
 } satisfies NonNullable<Parameters<typeof noteMemorySearchHealth>[1]>;
@@ -164,7 +164,7 @@ const skippedAuthProfileOptions = {
   skipAuthProfileResolution: true,
 } satisfies NonNullable<Parameters<typeof noteMemorySearchHealth>[1]>;
 const compatibleRemote = { baseUrl: "http://127.0.0.1:1234/v1" };
-function providerConfig(provider: string, overrides: Partial<ModelProviderConfig>): OConfig {
+function providerConfig(provider: string, overrides: Partial<ModelProviderConfig>): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -200,7 +200,7 @@ async function runMemorySearchHealth(
   provider: string,
   options?: Parameters<typeof noteMemorySearchHealth>[1],
   overrides?: Record<string, unknown>,
-  config: OConfig = cfg,
+  config: AurotroneConfig = cfg,
 ) {
   stubMemorySearchConfig(provider, overrides);
   await noteMemorySearchHealth({ plugins: cfg.plugins, ...config }, options);
@@ -209,21 +209,21 @@ async function runMemorySearchHealth(
 const recallAgent = (rememberAcrossConversations: boolean) => ({
   memory: { search: { rememberAcrossConversations } },
 });
-function conversationRecallConfig(plugins?: OConfig["plugins"]): OConfig {
+function conversationRecallConfig(plugins?: AurotroneConfig["plugins"]): AurotroneConfig {
   return { agents: { entries: { personal: recallAgent(true) } }, plugins };
 }
 
-async function runConversationRecallHealth(plugins?: OConfig["plugins"]) {
+async function runConversationRecallHealth(plugins?: AurotroneConfig["plugins"]) {
   await runMemorySearchHealth("none", undefined, undefined, conversationRecallConfig(plugins));
 }
 
-async function runAuthLintHealth(provider: "openai" | "bedrock", config: OConfig = cfg) {
+async function runAuthLintHealth(provider: "openai" | "bedrock", config: AurotroneConfig = cfg) {
   await runMemorySearchHealth(provider, skippedAuthProfileOptions, undefined, config);
 }
 
 beforeEach(() => {
   note.mockClear();
-  listAgentIds.mockImplementation((config: OConfig) =>
+  listAgentIds.mockImplementation((config: AurotroneConfig) =>
     config.agents?.entries ? Object.keys(config.agents.entries) : ["agent-default"],
   );
   resolveMemorySearchConfig.mockReset();
@@ -265,7 +265,7 @@ function configureProviderHealth(health: MemoryHealth) {
   return close;
 }
 
-function collectFindings(config: OConfig) {
+function collectFindings(config: AurotroneConfig) {
   return collectMemorySearchHealthFindings({
     mode: "lint",
     cfg: config,
@@ -304,11 +304,11 @@ it.each([
     { plugins: { deny: ["active-memory"] } },
     "Remove active-memory from plugins.deny, set plugins.entries.active-memory.enabled=true, or",
   ],
-] satisfies Array<[string, OConfig, string | null]>)(
+] satisfies Array<[string, AurotroneConfig, string | null]>)(
   "reports effective Active Memory prerequisites with %s in normal Doctor and lint",
-  async (name, overrides: OConfig, expectedHint) => {
+  async (name, overrides: AurotroneConfig, expectedHint) => {
     const warns = expectedHint !== null;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...overrides,
       agents: { entries: { personal: {} } },
       memory: { search: { provider: "none", ...overrides.memory?.search } },
@@ -342,7 +342,7 @@ it.each([
 );
 
 it("explains private session imports for legacy workspace file sharing without repair", async () => {
-  const config: OConfig = { agents: { entries: { main: { workspaceFileMode: "0660" } } } };
+  const config: AurotroneConfig = { agents: { entries: { main: { workspaceFileMode: "0660" } } } };
   await noteMemorySearchHealth(config, { includeWorkspaceMemoryHealth: false });
   expect(note).toHaveBeenCalledWith(
     expect.stringMatching(/workspaceFileMode.*private \(0600\)/u),
@@ -380,7 +380,7 @@ it("collects a native provider acquisition failure as an unavailable warning", a
 });
 
 it("preserves disabled-memory lint filtering with multiple agents", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: { personal: recallAgent(false), secondary: recallAgent(false) } },
   };
   resolveMemorySearchConfig.mockReturnValue(undefined);
@@ -559,7 +559,7 @@ it.each([
   ["skipped downloadable model", "hf:some-org/some-model-GGUF/model.gguf", true, null],
   [
     "skipped missing local model",
-    "/definitely/missing/o-memory-model.gguf",
+    "/definitely/missing/aurotrone-memory-model.gguf",
     true,
     'Memory search provider is set to "local"',
   ],
@@ -596,7 +596,7 @@ it.each([
   ["default slot", undefined, false],
 ] as const)("checks an %s alternate memory slot entry", async (_name, entry, isActive) => {
   resolveActiveMemoryBackendConfig.mockReturnValue(null);
-  const config: OConfig = entry
+  const config: AurotroneConfig = entry
     ? {
         session: { dmScope: "per-peer" },
         plugins: { slots: { memory: "memory-lancedb" }, entries: { "memory-lancedb": entry } },
@@ -638,7 +638,7 @@ it.each([
     },
     'Remember across conversations is effectively enabled for agent "personal", but Active Memory does not allow memory_search. Add memory_search to the plugin toolsAllow list or set memory.search.rememberAcrossConversations to false.',
   ],
-] satisfies Array<[string, OConfig["plugins"], string]>)(
+] satisfies Array<[string, AurotroneConfig["plugins"], string]>)(
   "warns about protected conversation recall with %s",
   async (_name, plugins, message) => {
     await runConversationRecallHealth(plugins);

@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import { onTestFinished, vi } from "vitest";
 import { setDiscordRuntime } from "../runtime.js";
 import { createDiscordLivePolicyReader } from "./live-policy.js";
@@ -14,7 +14,7 @@ import {
 
 export async function prepareDiscordQueuedAdmission(params: {
   runtime: PluginRuntime;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   messageId: string;
   thread?: boolean;

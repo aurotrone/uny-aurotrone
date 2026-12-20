@@ -6,8 +6,8 @@ const { runQaProfileCommand, runQaSuiteCommand } = vi.hoisted(() => ({
   runQaSuiteCommand: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions: () => [],
 }));
 

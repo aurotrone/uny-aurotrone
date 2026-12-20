@@ -1,7 +1,7 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearEventType
-import ai.o.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearEventType
+import ai.aurotrone.wear.shared.WearProtocol
 import com.google.android.gms.wearable.CapabilityInfo
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService

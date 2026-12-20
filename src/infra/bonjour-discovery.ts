@@ -76,7 +76,7 @@ function remainingDiscoveryMs(timeoutMs: number, opts: GatewayBonjourDiscoverOpt
 }
 
 const DEFAULT_TIMEOUT_MS = 2000;
-const GATEWAY_SERVICE_TYPE = "_o-gw._tcp";
+const GATEWAY_SERVICE_TYPE = "_aurotrone-gw._tcp";
 
 function decodeDnsSdEscapes(value: string): string {
   const parts: Buffer[] = [];
@@ -199,7 +199,7 @@ function parseDnsSdBrowse(stdout: string): string[] {
     if (!line.includes("Add")) {
       continue;
     }
-    const match = line.match(/_o-gw\._tcp\.?\s+(.+)$/);
+    const match = line.match(/_aurotrone-gw\._tcp\.?\s+(.+)$/);
     if (match?.[1]) {
       instances.add(decodeDnsSdEscapes(match[1].trim()));
     }
@@ -359,7 +359,7 @@ async function discoverWideAreaViaTailnetDns(
     if (!ptrName) {
       continue;
     }
-    const instanceName = ptrName.replace(/\.?_o-gw\._tcp\..*$/, "");
+    const instanceName = ptrName.replace(/\.?_aurotrone-gw\._tcp\..*$/, "");
 
     const srv = await runCommandWithTimeout(
       ["dig", "+short", "+time=1", "+tries=1", nameserverArg, ptrName, "SRV"],

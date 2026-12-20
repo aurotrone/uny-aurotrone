@@ -236,8 +236,8 @@ describe("Gateway service readiness", () => {
         programArguments: [
           process.execPath,
           scenario === "custom-command"
-            ? "/custom/o.mjs"
-            : path.join(resolvePrefix(), "o-launcher.mjs"),
+            ? "/custom/aurotrone.mjs"
+            : path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
           "gateway",
           "run",
         ],
@@ -257,7 +257,7 @@ describe("Gateway service readiness", () => {
       service.readCommand.mockResolvedValue({
         programArguments: [
           process.execPath,
-          path.join(resolvePrefix(), "o-launcher.mjs"),
+          path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
           "gateway",
           "run",
         ],

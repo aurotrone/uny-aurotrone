@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveDiscordDirectoryUserId } from "./directory-cache.js";
 import { clearDiscordDirectoryCacheForTest } from "./directory-cache.test-support.js";
@@ -10,7 +10,7 @@ import {
 } from "./target-parsing.js";
 import { resolveDiscordTarget } from "./target-resolver.js";
 
-const config = (discord: NonNullable<OConfig["channels"]>["discord"]): OConfig => ({
+const config = (discord: NonNullable<AurotroneConfig["channels"]>["discord"]): AurotroneConfig => ({
   channels: { discord },
 });
 

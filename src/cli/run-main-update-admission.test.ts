@@ -14,7 +14,7 @@ import { updatePreflightCommand } from "./update-cli/update-command-preflight.js
 vi.mock("./update-cli/update-command-admit.js", () => ({
   updateAdmitCommand: vi.fn(async () => {
     createSubsystemLogger("state/sqlite").debug(
-      "SQLite read-only snapshot for /fixture/state/o.sqlite: 1.4 MiB, budget 302 seconds",
+      "SQLite read-only snapshot for /fixture/state/aurotrone.sqlite: 1.4 MiB, budget 302 seconds",
     );
     defaultRuntime.writeJson({ protocol: 1, verdict: "admit" });
   }),

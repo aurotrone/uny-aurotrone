@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 function coldFixture(perWorktreeConfig = true, partialCloneFilter?: string) {
-  const f = createMainRefreshFixture(tempDirs.make("o-pr-provision-"), {
+  const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-provision-"), {
     perWorktreeConfig,
     partialCloneFilter,
     precreateWorktree: false,
@@ -88,7 +88,7 @@ describePosix("native PR source provisioning", () => {
     expect(readFileSync(join(f.worktree, "src", "subject.ts"), "utf8")).toBe(
       "export const subject = 'main moved';\n",
     );
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
   });
 
   it("keeps disabled-acceleration seed, private checkpoint, and cleanup custody", () => {
@@ -100,7 +100,7 @@ describePosix("native PR source provisioning", () => {
     expectSeed(f);
     expect(f.git(f.worktree, "rev-parse", "FETCH_HEAD")).toBe(f.main);
     expect(f.git(f.canonical, "rev-parse", "refs/remotes/origin/main")).toBe(shared);
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     expect(existsSync(join(f.canonical, ".worktrees", ".templates"))).toBe(false);
   });
 
@@ -137,7 +137,7 @@ if (process.argv[1]?.endsWith("/worktree-provision.mts")) {
     expectSeed(f);
     expect(f.git(f.worktree, "rev-parse", "--show-toplevel")).toBe(join(physicalParent, "pr-42"));
     expect(f.git(f.worktree, "rev-parse", "FETCH_HEAD")).toBe(f.main);
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     expect(existsSync(join(physicalParent, ".templates"))).toBe(false);
   });
 
@@ -185,7 +185,7 @@ if (process.argv[1]?.endsWith("/worktree-provision.mts")) {
         expect(result.stderr).toContain("PR source checkout: filesystem template clone.");
       }
       expect(f.git(f.worktree, "rev-parse", "FETCH_HEAD")).toBe(f.main);
-      expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     },
   );
 
@@ -262,7 +262,7 @@ printf '${edit}\\n' > src/subject.ts
     expect(readFileSync(join(f.worktree, "src", "subject.ts"), "utf8")).toBe(`${edit}\n`);
     expect(existsSync(join(f.canonical, ".worktrees", ".templates"))).toBe(false);
     expect(f.git(f.canonical, "status", "--porcelain")).toBe("");
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
   });
 
   it("preserves a caller fsmonitor hook without enabling it in managed Git", () => {
@@ -297,7 +297,7 @@ printf '${edit}\\n' > src/subject.ts
     expect(readFileSync(join(f.worktree, "hook-evidence.txt"), "utf8")).toBe(
       "retained hook evidence\n",
     );
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
   });
 
   it("does not repair a caller seed moved by a checkout hook", () => {
@@ -321,7 +321,7 @@ printf '${edit}\\n' > src/subject.ts
     (change) => {
       const f = coldFixture(false);
       f.git(f.canonical, "config", "--unset", "core.hooksPath");
-      const lockRef = "refs/o/pr-operation-locks/42";
+      const lockRef = "refs/aurotrone/pr-operation-locks/42";
       const receipt = join(f.root, "hook-lock-change.txt");
       const hook = join(f.canonical, ".git", "hooks", "post-checkout");
       const changeLock =

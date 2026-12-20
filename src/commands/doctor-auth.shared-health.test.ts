@@ -8,12 +8,12 @@ import {
   writePersistedAuthProfileStoreRaw,
 } from "../agents/auth-profiles/sqlite.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   collectAuthProfileHealthFindings,
   inspectAuthProfileHealth,
@@ -43,11 +43,11 @@ afterEach(() => {
 });
 
 function withFleet(
-  run: (state: OTestState, cfg: OConfig) => Promise<void>,
+  run: (state: AurotroneTestState, cfg: AurotroneConfig) => Promise<void>,
   relocated = true,
 ) {
-  return withOTestState({ prefix: "o-doctor-auth-" }, async (state) => {
-    const cfg: OConfig = {
+  return withAurotroneTestState({ prefix: "aurotrone-doctor-auth-" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
       plugins: { enabled: false },
     };
@@ -61,13 +61,13 @@ function withFleet(
 function profiles(value: AuthProfileStore["profiles"], dir?: string) {
   writePersistedAuthProfileStoreRaw({ version: 1, profiles: value }, dir);
 }
-function doctorFixtureConfig(config: unknown): OConfig {
-  return config as OConfig;
+function doctorFixtureConfig(config: unknown): AurotroneConfig {
+  return config as AurotroneConfig;
 }
 const profileId = "diagnostic-provider:shared";
 const recoveryHint =
   "Re-authenticate with `aurotrone models auth login --provider diagnostic-provider --profile-id 'diagnostic-provider:shared'`.";
-const inspect = (cfg: OConfig, repair = false) =>
+const inspect = (cfg: AurotroneConfig, repair = false) =>
   inspectAuthProfileHealth({
     cfg,
     prompter: createDoctorPrompter({

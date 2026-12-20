@@ -56,7 +56,7 @@ type ShrinkwrapManifest = {
 };
 
 function usage(): string {
-  return "Usage: node scripts/check-o-package-tarball.mjs [--require-bundled-workspace-deps] <o.tgz>";
+  return "Usage: node scripts/check-aurotrone-package-tarball.mjs [--require-bundled-workspace-deps] <aurotrone.tgz>";
 }
 
 function fail(message: string): never {
@@ -229,7 +229,7 @@ function runPhase<Result>(label: string, action: () => Result): Result {
   } finally {
     if (phaseTimingsEnabled) {
       const durationMs = Math.round(performance.now() - startedAt);
-      console.error(`check-o-package-tarball: ${label} completed in ${durationMs}ms`);
+      console.error(`check-aurotrone-package-tarball: ${label} completed in ${durationMs}ms`);
     }
   }
 }
@@ -244,7 +244,7 @@ async function runPhaseAsync<Result>(
   } finally {
     if (phaseTimingsEnabled) {
       const durationMs = Math.round(performance.now() - startedAt);
-      console.error(`check-o-package-tarball: ${label} completed in ${durationMs}ms`);
+      console.error(`check-aurotrone-package-tarball: ${label} completed in ${durationMs}ms`);
     }
   }
 }
@@ -463,7 +463,7 @@ async function scanTarball(archivePath: string): Promise<{
 
 const archiveRoot =
   cliArgs.extraction?.workspace ??
-  fs.mkdtempSync(path.join(os.tmpdir(), "o-package-tarball-"));
+  fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-package-tarball-"));
 const archiveSnapshot = path.join(archiveRoot, "candidate.tgz");
 const extractDir = path.join(archiveRoot, "extract");
 let normalized: string[];
@@ -679,7 +679,7 @@ try {
   });
   if (phaseTimingsEnabled) {
     console.error(
-      `check-o-package-tarball: npm pack inventory (npm ${npmInventory.npmVersion}) completed in ${npmInventory.durationMs}ms`,
+      `check-aurotrone-package-tarball: npm pack inventory (npm ${npmInventory.npmVersion}) completed in ${npmInventory.durationMs}ms`,
     );
   }
   const { extra, missing } = compareNpmPackInventory(

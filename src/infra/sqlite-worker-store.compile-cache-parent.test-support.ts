@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { constants, enableCompileCache, getCompileCacheDir } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { enableOCompileCache } from "../entry.compile-cache.js";
+import { enableAurotroneCompileCache } from "../entry.compile-cache.js";
 import { resolveNodeCompileCacheEnv } from "./node-compile-cache-env.js";
 import { openSqliteWorkerStore, type SqliteWorkerStore } from "./sqlite-worker-store.js";
 
@@ -31,7 +31,7 @@ if (owner === "foreign") {
   const enabled = enableCompileCache(path.join(root, "foreign"));
   assert.equal(enabled.status, constants.compileCacheStatus.ENABLED);
 }
-enableOCompileCache({ currentFile: path.join(installRoot, "dist/entry.js"), installRoot });
+enableAurotroneCompileCache({ currentFile: path.join(installRoot, "dist/entry.js"), installRoot });
 assert.deepEqual({ ...process.env }, initialEnv, "enable must not mutate the environment");
 delete process.env.NODE_COMPILE_CACHE;
 const parentDirectory = getCompileCacheDir() ?? null;
@@ -49,7 +49,7 @@ if (owned) {
   assert.deepEqual(unconfigured, { FIXTURE_ONLY: "preserved" });
   const otherRoot = path.join(root, "other-install");
   fs.mkdirSync(otherRoot);
-  enableOCompileCache({
+  enableAurotroneCompileCache({
     currentFile: path.join(otherRoot, "dist", "entry.js"),
     installRoot: otherRoot,
   });

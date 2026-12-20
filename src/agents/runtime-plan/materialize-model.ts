@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { FailoverError } from "../failover/error.js";
 import { resolveBuiltInModelSuppressionFromManifest } from "../model-suppression.js";
@@ -15,7 +15,7 @@ import {
 } from "../provider-model-route.js";
 import type { AgentRuntimeAuthPlan } from "./types.js";
 
-const emptyRoutedConfig: OConfig = {};
+const emptyRoutedConfig: AurotroneConfig = {};
 
 export type RuntimeRouteModel = {
   provider?: string;
@@ -46,7 +46,7 @@ function modelMatchesPreparedTarget(params: {
 }
 
 type PreparedRuntimeModelRequest = {
-  config: OConfig;
+  config: AurotroneConfig;
   authProfileId?: string;
   authProfileMode?: ProviderModelRouteMaterializationAuthMode;
 };
@@ -54,7 +54,7 @@ type PreparedRuntimeModelRequest = {
 type PreparedRuntimeModelTarget = {
   provider: string;
   modelId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;
   route?: AgentRuntimeAuthPlan["modelRoute"];
@@ -114,7 +114,7 @@ export async function materializePreparedRuntimeModel<Model extends RuntimeRoute
   plan: AgentRuntimeAuthPlan;
   provider: string;
   modelId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;
   model?: Model;

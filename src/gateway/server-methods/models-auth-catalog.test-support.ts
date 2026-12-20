@@ -41,7 +41,7 @@ export async function waitForCatalogPublication<T>(params: {
 
 export function observeCatalogWorkerTasks() {
   let completedTasks = 0;
-  const tasks = channel("o.worker.task");
+  const tasks = channel("aurotrone.worker.task");
   const record = (message: unknown) => {
     if (
       isRecord(message) &&

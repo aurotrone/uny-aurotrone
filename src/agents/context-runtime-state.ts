@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
-const CONTEXT_WINDOW_RUNTIME_STATE_KEY = Symbol.for("o.contextWindowRuntimeState");
+const CONTEXT_WINDOW_RUNTIME_STATE_KEY = Symbol.for("aurotrone.contextWindowRuntimeState");
 
 const globalState = globalThis as typeof globalThis & {
   [CONTEXT_WINDOW_RUNTIME_STATE_KEY]?: {
     loadPromise: Promise<void> | null;
-    configuredConfig: OConfig | undefined;
+    configuredConfig: AurotroneConfig | undefined;
   };
 };
 

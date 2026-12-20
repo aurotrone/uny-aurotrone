@@ -20,8 +20,8 @@
     "build": {
       "staticAssets": [
         {
-          "source": "./assets/o-worker-wallpaper.png",
-          "output": "assets/o-worker-wallpaper.png"
+          "source": "./assets/aurotrone-worker-wallpaper.png",
+          "output": "assets/aurotrone-worker-wallpaper.png"
         },
         {
           "source": "./assets/console.svg",
@@ -34,7 +34,7 @@
       "build": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/crabbox",
       "copy": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/crabbox --copy",
       "buildOutputs": [
-        "dist/o.plugin.json"
+        "dist/aurotrone.plugin.json"
       ]
     }
   },

@@ -88,7 +88,7 @@ async function executeHandoff(
 LAUNCHCTL_STUB_DIR="$TMPDIR"
 printf '%s\\n' "$*" >> "$LAUNCHCTL_CALLS_PATH"
 printf '%s:%s:%s\\n' "\${BOUNDARY_PARENT+present}" "\${BOUNDARY_SERVICE+present}" "\${AUROTRONE_PROFILE+present}" >> "$TMPDIR/environment.calls"
-if [ "$1" = "print" ] && [ "$2" = "system/ai.o.gateway" ]; then
+if [ "$1" = "print" ] && [ "$2" = "system/ai.aurotrone.gateway" ]; then
   ${systemOwnership === "loaded" ? "exit 0" : "printf 'Could not find service\\n' >&2; exit 113"}
 fi
 ${launchctlStub}
@@ -99,7 +99,7 @@ ${launchctlStub}
     if (systemOwnership === "interrupted extraction") {
       fs.writeFileSync(
         path.join(systemDaemonsDir, "owner.plist"),
-        '<plist version="1.0"><dict><key>Label</key><string>ai.o.gateway</string></dict></plist>',
+        '<plist version="1.0"><dict><key>Label</key><string>ai.aurotrone.gateway</string></dict></plist>',
       );
       writeScript(
         "plutil",
@@ -154,7 +154,7 @@ exec /usr/bin/plutil "$@"
     const readLines = (name: string) => fs.readFileSync(file(name), "utf8").trim().split("\n");
     expect(new Set(readLines("environment.calls"))).toEqual(new Set(["::"]));
     const calls = readLines("launchctl.calls").filter(
-      (call) => call !== "print system/ai.o.gateway",
+      (call) => call !== "print system/ai.aurotrone.gateway",
     );
     const log = fs.readFileSync(path.join(stateDir, "logs", "gateway-restart.log"), "utf8");
     return { calls, exitCode, log };
@@ -215,7 +215,7 @@ it.for(["loaded", "interrupted extraction"] as const)(
     expect(result.log).toContain("restart blocked");
     expect(result.log).toContain(
       scenario === "loaded"
-        ? "loaded system LaunchDaemon system/ai.o.gateway"
+        ? "loaded system LaunchDaemon system/ai.aurotrone.gateway"
         : "could not inspect system LaunchDaemon plist",
     );
   },

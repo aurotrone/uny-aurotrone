@@ -1,4 +1,4 @@
-import { parseBooleanValue } from "o/plugin-sdk/string-coerce-runtime";
+import { parseBooleanValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { QaSuiteScenarioResult } from "./suite-types.js";
 
 export async function runQaScenarioWithFlakeRetry(

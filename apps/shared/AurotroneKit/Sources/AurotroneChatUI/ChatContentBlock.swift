@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 @MainActor
@@ -7,7 +7,7 @@ struct ChatContentBlock<Actions: View, Content: View>: View {
     let showsHeader: Bool
     let actions: Actions
     let content: Content
-    @Environment(\.AurotroneChatContentBlockNested) private var isNested
+    @Environment(\.openAuroChatContentBlockNested) private var isNested
 
     init(
         label: String? = nil,
@@ -26,13 +26,13 @@ struct ChatContentBlock<Actions: View, Content: View>: View {
                 HStack(spacing: 0) {
                     if let label = self.label {
                         Text(verbatim: label)
-                            .font(OChatTypography.caption2)
+                            .font(AurotroneChatTypography.caption2)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     self.actions
                         #if os(iOS)
-                            .font(OChatTypography.footnote)
+                            .font(AurotroneChatTypography.footnote)
                         #endif
                 }
                 .foregroundStyle(.secondary)
@@ -41,7 +41,7 @@ struct ChatContentBlock<Actions: View, Content: View>: View {
                 .frame(height: ChatContentBlockMetrics.headerHeight)
             }
             self.content
-                .environment(\.AurotroneChatContentBlockNested, true)
+                .environment(\.openAuroChatContentBlockNested, true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ChatContentBlockMetrics.surface(nested: self.isNested))
@@ -75,13 +75,13 @@ enum ChatContentBlockMetrics {
     static let cornerRadius: CGFloat = 14
     static let nestedCornerRadius: CGFloat = 10
     static let headerHeight: CGFloat = 34
-    static let inset = OChatTypography.Reading.cardPadding
+    static let inset = AurotroneChatTypography.Reading.cardPadding
     static let actionTrailingInset: CGFloat = 4
     static let actionFootprint: CGFloat = 32
     static func surface(nested: Bool) -> AnyShapeStyle {
         nested
-            ? AnyShapeStyle(Color(uiColor: OIOSBrand.raisedSurface))
-            : AnyShapeStyle(OChatTheme.contentBlock)
+            ? AnyShapeStyle(Color(uiColor: AurotroneIOSBrand.raisedSurface))
+            : AnyShapeStyle(AurotroneChatTheme.contentBlock)
     }
     #else
     static let cornerRadius: CGFloat = 12
@@ -90,7 +90,7 @@ enum ChatContentBlockMetrics {
     static let inset: CGFloat = 10
     static let actionTrailingInset: CGFloat = 2
     static func surface(nested _: Bool) -> AnyShapeStyle {
-        OChatTheme.subtleCard
+        AurotroneChatTheme.subtleCard
     }
     #endif
 
@@ -156,5 +156,5 @@ struct ChatHorizontalOverflowFade: ViewModifier {
 }
 
 extension EnvironmentValues {
-    @Entry var AurotroneChatContentBlockNested: Bool = false
+    @Entry var openAuroChatContentBlockNested: Bool = false
 }

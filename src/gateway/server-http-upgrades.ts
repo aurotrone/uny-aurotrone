@@ -142,10 +142,10 @@ function handleBudgetedGatewayWebSocketUpgrade(params: {
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
       const ingressSocket = ws as GatewayIngressWebSocket;
-      ingressSocket["__oPreauthBudgetKey"] = preauthBudgetKey;
+      ingressSocket["__aurotronePreauthBudgetKey"] = preauthBudgetKey;
       params.prepareSocket?.(ingressSocket);
       wss.emit("connection", ws, req);
-      if (ingressSocket["__oPreauthBudgetClaimed"]) {
+      if (ingressSocket["__aurotronePreauthBudgetClaimed"]) {
         budgetTransferred = true;
         socket.off("close", releaseUpgradeBudget);
       }

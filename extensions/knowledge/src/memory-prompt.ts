@@ -1,7 +1,7 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
 type Prompt = NonNullable<
-  Parameters<OPluginApi["registerMemoryCapability"]>[0]["promptBuilder"]
+  Parameters<AurotronePluginApi["registerMemoryCapability"]>[0]["promptBuilder"]
 >;
 
 export const buildKnowledgeMemoryPrompt: Prompt = (params) => {

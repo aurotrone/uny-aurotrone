@@ -13,7 +13,7 @@ describe("MCP relay frozen protocol vectors", () => {
     expect(identity.publicKey).toBe("ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ");
     expect(identity.gatewayId).toBe("gw_ZbYGc9btiEvwHCwiLYKtoH");
     expect(
-      identity.signChallenge("BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc", "mcp.o.ai"),
+      identity.signChallenge("BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc", "mcp.aurotrone.ai"),
     ).toBe(
       "wZaNEXDNbmhncHDPb_N5xVWk2IJD78-z-jg0_zvwiSspB7jo63XSwGuj7cHFx2evxQ8kII2r6dRIFeNlcqISAQ",
     );

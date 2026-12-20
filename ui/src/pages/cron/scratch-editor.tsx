@@ -65,7 +65,7 @@ export function CronScratchEditor(props: Props) {
     },
   );
   return (
-    <o-cron-scratch-editor>
+    <aurotrone-cron-scratch-editor>
       <Show when={scope()} keyed>
         {(owner) => (
           <ScratchFields
@@ -83,7 +83,7 @@ export function CronScratchEditor(props: Props) {
           />
         )}
       </Show>
-    </o-cron-scratch-editor>
+    </aurotrone-cron-scratch-editor>
   );
 }
 

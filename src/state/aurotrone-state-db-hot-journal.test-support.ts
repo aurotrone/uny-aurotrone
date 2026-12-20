@@ -45,12 +45,12 @@ export async function runHotRollbackJournalRecoveryProbe(params: {
     const countRows = (db, value) => Number(db.prepare(
       "SELECT COUNT(*) AS count FROM hot_journal_probe WHERE value = ?").get(value)?.count ?? 0);
     const {
-      closeOStateDatabaseForTest,
-      openExistingOStateDatabaseReadOnly,
-      openOStateDatabase,
+      closeAurotroneStateDatabaseForTest,
+      openExistingAurotroneStateDatabaseReadOnly,
+      openAurotroneStateDatabase,
     } = await import(${JSON.stringify(params.moduleUrl)});
 
-    const initial = openOStateDatabase({ path: databasePath });
+    const initial = openAurotroneStateDatabase({ path: databasePath });
     initial.db.exec(\`
       CREATE TABLE hot_journal_probe (id INTEGER PRIMARY KEY, value TEXT NOT NULL, payload BLOB NOT NULL);
       WITH RECURSIVE rows(id) AS (
@@ -59,7 +59,7 @@ export async function runHotRollbackJournalRecoveryProbe(params: {
       INSERT INTO hot_journal_probe (id, value, payload)
       SELECT id, 'committed', zeroblob(8192) FROM rows;
     \`);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
     const rollbackMode = new DatabaseSync(databasePath);
     rollbackMode.exec("PRAGMA journal_mode = DELETE;");
@@ -122,7 +122,7 @@ export async function runHotRollbackJournalRecoveryProbe(params: {
       result.journalBytesBeforeReadOnly = fs.statSync(journalPath).size;
       result.journalShaBeforeReadOnly = hashJournal();
       try {
-        const database = await openExistingOStateDatabaseReadOnly({ path: databasePath });
+        const database = await openExistingAurotroneStateDatabaseReadOnly({ path: databasePath });
         const uncommittedRows = database ? countRows(database.db, "uncommitted") : 0;
         database?.walMaintenance.close();
         result.readOnly = { error: null, opened: true, uncommittedRows };
@@ -134,10 +134,10 @@ export async function runHotRollbackJournalRecoveryProbe(params: {
       }
       result.journalExistsAfterReadOnly = fs.existsSync(journalPath);
       result.journalShaAfterReadOnly = hashJournal();
-      const reopened = openOStateDatabase({ path: databasePath });
+      const reopened = openAurotroneStateDatabase({ path: databasePath });
       result.committedRowsAfterRecovery = countRows(reopened.db, "committed");
       result.integrity = reopened.db.prepare("PRAGMA integrity_check").get()?.integrity_check;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       result.journalExistsAfterRecovery = fs.existsSync(journalPath);
       console.log(JSON.stringify(result));
     } finally {
@@ -145,7 +145,7 @@ export async function runHotRollbackJournalRecoveryProbe(params: {
         writer.kill("SIGKILL");
       }
       await writerClosed;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
     process.disconnect();
   `;

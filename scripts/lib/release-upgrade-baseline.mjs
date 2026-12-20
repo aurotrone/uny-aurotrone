@@ -14,7 +14,7 @@ function parseVersion(version) {
     : undefined;
 }
 
-function compareOVersions(leftVersion, rightVersion) {
+function compareAurotroneVersions(leftVersion, rightVersion) {
   const comparison = compareReleaseVersions(leftVersion, rightVersion);
   if (comparison === null) {
     throw new Error(`cannot compare Aurotrone versions: ${leftVersion} ${rightVersion}`);
@@ -33,7 +33,7 @@ function isEarlierStableSameReleaseMonth(params) {
     baseline?.channel === "stable" &&
     baseline.year === candidate.year &&
     baseline.month === candidate.month &&
-    compareOVersions(baseline.version, candidate.version) < 0
+    compareAurotroneVersions(baseline.version, candidate.version) < 0
   );
 }
 
@@ -45,7 +45,7 @@ function newestExtendedStablePredecessor(candidate, newestFirstStable) {
   return newestFirstStable.find(
     (version) =>
       isExtendedStableTrain(parseVersion(version)) &&
-      compareOVersions(version, candidate.version) < 0,
+      compareAurotroneVersions(version, candidate.version) < 0,
   );
 }
 
@@ -54,7 +54,7 @@ function isExtendedStablePredecessor(params) {
   return (
     isExtendedStableTrain(baseline) &&
     isExtendedStableTrain(candidate) &&
-    compareOVersions(baseline.version, candidate.version) < 0
+    compareAurotroneVersions(baseline.version, candidate.version) < 0
   );
 }
 
@@ -77,7 +77,7 @@ export function resolveReleaseUpgradeBaseline(candidateVersion, publishedVersion
 
   const published = allPublished
     .filter((version) => parseVersion(version)?.channel === "stable")
-    .toSorted((left, right) => compareOVersions(right, left));
+    .toSorted((left, right) => compareAurotroneVersions(right, left));
   const requestedBaseline = parseVersion(context.previousVersion);
   if (context.previousVersion !== undefined && !requestedBaseline) {
     throw new Error("previous_version must be a published stable predecessor");
@@ -89,11 +89,11 @@ export function resolveReleaseUpgradeBaseline(candidateVersion, publishedVersion
       (isExtendedStableTrain(candidate)
         ? newestExtendedStablePredecessor(candidate, published)
         : undefined) ??
-      published.find((version) => compareOVersions(version, candidate.version) < 0);
+      published.find((version) => compareAurotroneVersions(version, candidate.version) < 0);
     if (
       !baseline ||
       !published.includes(baseline) ||
-      compareOVersions(baseline, candidate.version) >= 0
+      compareAurotroneVersions(baseline, candidate.version) >= 0
     ) {
       throw new Error(
         requestedBaseline
@@ -101,7 +101,7 @@ export function resolveReleaseUpgradeBaseline(candidateVersion, publishedVersion
           : `no published stable Aurotrone baseline predates candidate ${candidate.version}`,
       );
     }
-    return `o@${baseline}`;
+    return `aurotrone@${baseline}`;
   }
 
   const line = /^extended-stable\/(?<year>\d{4})\.(?<month>[1-9]\d?)\.33$/u.exec(
@@ -143,13 +143,13 @@ export function resolveReleaseUpgradeBaseline(candidateVersion, publishedVersion
         : `no published stable baseline from the frozen release month or extended-stable line predates candidate ${candidate.version} on ${targetContextRef}`,
     );
   }
-  return `o@${baseline}`;
+  return `aurotrone@${baseline}`;
 }
 
 function primaryQualificationBaseline(candidateVersion, survivorVersions) {
   const candidate = parseVersion(candidateVersion);
   const newestFirst = survivorVersions.toSorted((left, right) =>
-    compareOVersions(right, left),
+    compareAurotroneVersions(right, left),
   );
   return (
     (isExtendedStableTrain(candidate)
@@ -176,7 +176,7 @@ export function validateQualificationBaselines(value, context = {}) {
   }
   const specs = [value.upgradeBaseline, ...value.upgradeSurvivorBaselines];
   const versions = specs.map((spec) => {
-    const version = typeof spec === "string" && spec.startsWith("o@") ? spec.slice(9) : "";
+    const version = typeof spec === "string" && spec.startsWith("aurotrone@") ? spec.slice(9) : "";
     if (parseVersion(version)?.channel !== "stable" || parseVersion(version)?.version !== version) {
       throw new Error("qualification baselines must be exact stable Aurotrone versions");
     }
@@ -199,7 +199,7 @@ export function validateQualificationBaselines(value, context = {}) {
     }
     if (
       value.upgradeBaseline !==
-      `o@${primaryQualificationBaseline(context.candidateVersion, versions.slice(1))}`
+      `aurotrone@${primaryQualificationBaseline(context.candidateVersion, versions.slice(1))}`
     ) {
       throw new Error(
         "qualification upgrade baseline must be the newest selected predecessor of the candidate's release train",
@@ -233,36 +233,36 @@ export function resolveQualificationBaselines({
   const compatible = [...new Set(publishedVersions)].filter(
     (version) =>
       parseVersion(version)?.channel === "stable" &&
-      compareOVersions(version, candidateVersion) < 0,
+      compareAurotroneVersions(version, candidateVersion) < 0,
   );
-  const newestFirst = compatible.toSorted((left, right) => compareOVersions(right, left));
+  const newestFirst = compatible.toSorted((left, right) => compareAurotroneVersions(right, left));
   const baselines = [upgradeBaseline];
   if (normalizeTargetContextRef(targetContextRef).startsWith("extended-stable/")) {
     const sameMonth = newestFirst.find((version) =>
       isEarlierStableSameReleaseMonth({ baseline: parseVersion(version), candidate }),
     );
     if (sameMonth) {
-      baselines.push(`o@${sameMonth}`);
+      baselines.push(`aurotrone@${sameMonth}`);
     }
   } else {
     baselines.push(
       ...newestFirst
         .filter((version) => classifyReleaseTrain(parseVersion(version)) === "stable")
         .slice(0, 2)
-        .map((version) => `o@${version}`),
+        .map((version) => `aurotrone@${version}`),
     );
     const extended = newestExtendedStablePredecessor(candidate, newestFirst);
     if (extended) {
-      baselines.push(`o@${extended}`);
+      baselines.push(`aurotrone@${extended}`);
     }
     if (
       oldestSupportedVersion !== null &&
-      compareOVersions(oldestSupportedVersion, candidateVersion) < 0
+      compareAurotroneVersions(oldestSupportedVersion, candidateVersion) < 0
     ) {
       if (!compatible.includes(oldestSupportedVersion)) {
         throw new Error("candidate-owned oldest-supported baseline is not published");
       }
-      baselines.push(`o@${oldestSupportedVersion}`);
+      baselines.push(`aurotrone@${oldestSupportedVersion}`);
     }
   }
   return validateQualificationBaselines(

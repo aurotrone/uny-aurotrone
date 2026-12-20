@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { buildQaTarget } from "o/plugin-sdk/qa-channel-protocol";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildQaTarget } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import { createQaPollingErrorState } from "../../qa-transport.js";
 import { readQaScenarioExecutionConfig } from "../../scenario-catalog.js";
 import {
@@ -283,8 +283,8 @@ export async function createMatrixQaTransportAdapter(
       });
       const actor = input.senderId === "observer" ? provisioning.observer : provisioning.driver;
       const actorClient = input.senderId === "observer" ? observerClient : driverClient;
-      const hasPortableMention = input.text.includes("@o");
-      const body = input.text.replaceAll("@o", provisioning.sut.userId);
+      const hasPortableMention = input.text.includes("@aurotrone");
+      const body = input.text.replaceAll("@aurotrone", provisioning.sut.userId);
       const mentionUserIds = hasPortableMention ? [provisioning.sut.userId] : undefined;
       const replyToEventId = input.replyToId ? nativeEventIds.get(input.replyToId) : undefined;
       const threadRootEventId = input.threadId ? nativeEventIds.get(input.threadId) : undefined;
@@ -335,7 +335,7 @@ export async function createMatrixQaTransportAdapter(
       busMessageIds.clear();
     },
     createGatewayConfig: () =>
-      buildMatrixQaConfig({} as OConfig, {
+      buildMatrixQaConfig({} as AurotroneConfig, {
         driverAccessToken: provisioning.driver.accessToken,
         driverUserId: provisioning.driver.userId,
         homeserver: harness.baseUrl,

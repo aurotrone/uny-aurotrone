@@ -317,7 +317,7 @@
   font-weight: 500;
 }
 
-:is(o-sessions-page, o-projects-page, o-worktrees-page, o-systems-page)
+:is(aurotrone-sessions-page, aurotrone-projects-page, aurotrone-worktrees-page, aurotrone-systems-page)
   .content-header.hub-page-header--stacked.sessions-hub-header {
   max-width: 888px;
   padding-block-start: 24px;
@@ -334,12 +334,12 @@
   min-height: 36px;
 }
 
-:is(o-sessions-page, o-projects-page, o-worktrees-page) .settings-page {
+:is(aurotrone-sessions-page, aurotrone-projects-page, aurotrone-worktrees-page) .settings-page {
   max-width: 888px;
   padding-inline: 24px;
 }
 
-.sessions-hub-header o-agent-select {
+.sessions-hub-header aurotrone-agent-select {
   width: auto;
   min-width: 0;
 }
@@ -358,16 +358,16 @@
 
 @media (max-width: 640px) {
   :is(
-      o-sessions-page,
-      o-projects-page,
-      o-worktrees-page,
-      o-systems-page
+      aurotrone-sessions-page,
+      aurotrone-projects-page,
+      aurotrone-worktrees-page,
+      aurotrone-systems-page
     )
     .content-header.hub-page-header--stacked.sessions-hub-header {
     padding: 8px 16px 0;
   }
 
-  :is(o-sessions-page, o-projects-page, o-worktrees-page) .settings-page {
+  :is(aurotrone-sessions-page, aurotrone-projects-page, aurotrone-worktrees-page) .settings-page {
     padding-inline: 16px;
   }
 }

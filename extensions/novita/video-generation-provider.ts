@@ -1,9 +1,9 @@
-import { resolveImageSourceUrl } from "o/plugin-sdk/image-generation";
+import { resolveImageSourceUrl } from "aurotrone/plugin-sdk/image-generation";
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "o/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -11,15 +11,15 @@ import {
   postJsonResponse,
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   VideoGenerationCatalogModelEntry,
   VideoGenerationModeCapabilities,
   VideoGenerationProvider,
   VideoGenerationProviderCapabilities,
   VideoGenerationRequest,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 
 const DEFAULT_BASE_URL = "https://api.novita.ai";
 const DEFAULT_MODEL = "wan2.6-t2v";

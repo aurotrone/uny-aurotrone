@@ -6,8 +6,8 @@ import { resolveMcpRequestContext } from "./mcp-http.request.js";
 function requestWithConversationHeaders() {
   const request = new IncomingMessage(new Socket());
   request.headers = {
-    "x-o-current-channel-id": "room:caller-selected",
-    "x-o-current-thread-ts": "caller-thread",
+    "x-aurotrone-current-channel-id": "room:caller-selected",
+    "x-aurotrone-current-thread-ts": "caller-thread",
   };
   return request;
 }

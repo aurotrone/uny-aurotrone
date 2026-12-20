@@ -11,7 +11,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../../test/helpers/openai-responses-sse.ts";
-import { createOTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import { createAurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 
@@ -28,7 +28,7 @@ export const backgroundWorkFixture = {
 };
 
 export async function createBackgroundWorkInstance(port: number, notifyOnExit = false) {
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "background-work",
     env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
     config: {

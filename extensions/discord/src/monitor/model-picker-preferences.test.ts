@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stateMigrations } from "../../doctor-contract-api.js";
 import { setDiscordRuntime } from "../runtime.js";
@@ -27,7 +27,7 @@ const openStore = (namespace = "model-picker-preferences", maxEntries = 2_000) =
   createPluginStateKeyedStoreForTests("discord", { namespace, maxEntries, env });
 
 beforeEach(async () => {
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-model-picker-"));
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-model-picker-"));
   env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   setDiscordRuntime({
     state: {
@@ -41,7 +41,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   await fs.rm(stateDir, { recursive: true, force: true });
 });

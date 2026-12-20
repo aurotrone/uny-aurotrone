@@ -1,26 +1,26 @@
-import { formatReasoningMessage, resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
-import { logTypingFailure } from "o/plugin-sdk/channel-feedback";
+import { formatReasoningMessage, resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
 import {
   isChannelPartialDeliveryError,
   type ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createChannelMessageReplyPipeline,
   formatChannelProgressDraftLineForEntry,
   resolveChannelPreviewStreamMode,
   resolveChannelStreamingBlockEnabled,
-} from "o/plugin-sdk/channel-outbound";
-import { toStringifiedError as toFeishuError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { toStringifiedError as toFeishuError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   getReplyPayloadTtsSupplement,
   resolveSendableOutboundReplyParts,
   resolveTextChunksWithFallback,
-} from "o/plugin-sdk/reply-payload";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { stripReasoningTagsFromText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { stripReasoningTagsFromText } from "aurotrone/plugin-sdk/text-chunking";
 import type { AurotroneConfig, OutboundIdentity, ReplyPayload, RuntimeEnv } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { resolveConfiguredHttpTimeoutMs } from "./client-timeout.js";

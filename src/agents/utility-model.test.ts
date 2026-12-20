@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { resolveStatusUtilityModel } from "../commands/models/list.status-utility.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import { loadPluginManifest } from "../plugins/manifest.js";
@@ -61,7 +61,7 @@ describe("resolveConfiguredSetupModelForAgent", () => {
   ])(
     "uses only an enabled utility setting for setup: %j",
     ({ utilityModel, expected, agentId = "main", unmarked = false }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         meta: unmarked ? undefined : { migrations: { utilityModelSeparation: true } },
         agents: {
           ownership: "explicit",
@@ -80,7 +80,7 @@ describe("resolveConfiguredSetupModelForAgent", () => {
   it.each([false, true])(
     "keeps the native primary for setup unless utility is selected (ACP=%s)",
     (acp) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: { model: "openai/gpt-5.5@openai:primary", utilityModel: "local-utility/tiny" },
           entries: { main: acp ? { model: "harness-only", runtime: { type: "acp" } } : {} },
@@ -98,7 +98,7 @@ describe("resolveConfiguredSetupModelForAgent", () => {
   it.each(["local-utility/tiny@local:utility", "helper@local:utility"])(
     "keeps the legacy implicit primary for setup alongside utility ref %s",
     (utilityModel) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             utilityModel,
@@ -304,7 +304,7 @@ it.each([
     foreignFailure,
     expected,
   }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: unpinned ? "fixture/primary" : "fixture/primary@work",
@@ -364,7 +364,7 @@ it.each([
 ])(
   "status names the main-model fallback only when it runs: $name",
   ({ declared, ref, notOffered }) => {
-    const cfg: OConfig = { agents: { defaults: { model: "fixture/primary" } } };
+    const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/primary" } } };
     setCurrentPluginMetadataSnapshot(
       snapshotWithDefaults({ fixture: declared }, resolveInstalledPluginIndexPolicyHash(cfg)),
       { config: cfg },
@@ -387,7 +387,7 @@ it.each([
 );
 
 it("disables utility work for a role that refuses it instead of spending the main model", () => {
-  const cfg: OConfig = { agents: { defaults: { model: "fixture/primary" } } };
+  const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/primary" } } };
   const catalog = {
     entries: [
       { provider: "fixture", id: "small" },
@@ -438,7 +438,7 @@ it.each([
 ])(
   "executes Auto fallback $fallback in its configured provider context ($agentOverride)",
   (expected) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: expected.agentOverride ? "other/primary" : "openai/gpt-6-sol@primary",
@@ -495,7 +495,7 @@ it.each([
 );
 
 it("keeps an automatically selected configured fallback on its own runtime", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         model: "anthropic/primary@work",
@@ -551,7 +551,7 @@ it("keeps an automatically selected configured fallback on its own runtime", () 
 });
 
 it("normalizes a primary alias only once when Auto recovers to that primary", () => {
-  const cfg: OConfig = { agents: { defaults: { model: "fixture/entry@work" } } };
+  const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/entry@work" } } };
   const metadataSnapshot = createPluginMetadataSnapshotFixture({
     plugins: [
       {
@@ -592,7 +592,7 @@ it("normalizes a primary alias only once when Auto recovers to that primary", ()
   });
 });
 
-function routed(model: string): OConfig {
+function routed(model: string): AurotroneConfig {
   return { agents: { defaults: { model: `router/${model}` } } };
 }
 
@@ -601,11 +601,11 @@ describe("resolveAutomaticUtilityRuntimeOverride", () => {
   const utility = "anthropic/claude-haiku-4-5";
   const cliEntry = { agentRuntime: { id: "claude-cli" } };
   const metadataSnapshot = snapshotWithDefaults({ anthropic: "claude-haiku-4-5" });
-  type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+  type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
   type Scenario = {
     name: string;
     defaults?: Defaults;
-    providers?: NonNullable<OConfig["models"]>["providers"];
+    providers?: NonNullable<AurotroneConfig["models"]>["providers"];
     utilityProvider?: string;
     utilityModelId?: string;
     metadataSnapshot?: typeof metadataSnapshot;
@@ -647,7 +647,7 @@ describe("resolveAutomaticUtilityRuntimeOverride", () => {
   ])(
     "inherits only an automatic model's eligible runtime: $name",
     ({ defaults, providers, expected, ...scenario }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { model: primary, models: { [primary]: cliEntry }, ...defaults } },
         ...(providers ? { models: { providers } } : {}),
       };

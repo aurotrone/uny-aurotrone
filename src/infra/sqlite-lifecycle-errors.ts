@@ -27,9 +27,9 @@ export function classifyRetiredSqliteSnapshotRemovalError(
   return error;
 }
 
-export class OStateOwnershipError extends Error {}
+export class AurotroneStateOwnershipError extends Error {}
 
-export class OStateOwnershipMetadataError extends OStateOwnershipError {
+export class AurotroneStateOwnershipMetadataError extends AurotroneStateOwnershipError {
   constructor(
     readonly databasePath: string,
     message: string,
@@ -38,11 +38,11 @@ export class OStateOwnershipMetadataError extends OStateOwnershipError {
       `Aurotrone shared state ownership metadata is invalid at ${databasePath}: ${message}. ` +
         "Repair it with AUROTRONE_SUPERVISOR_MODE=external aurotrone database ownership claim --manager <manager-id>.",
     );
-    this.name = "OStateOwnershipMetadataError";
+    this.name = "AurotroneStateOwnershipMetadataError";
   }
 }
 
-export class OStateExternalOwnershipError extends OStateOwnershipError {
+export class AurotroneStateExternalOwnershipError extends AurotroneStateOwnershipError {
   constructor(
     readonly databasePath: string,
     readonly managerId: string,
@@ -51,12 +51,12 @@ export class OStateExternalOwnershipError extends OStateOwnershipError {
       `Aurotrone shared state database ${databasePath} is externally supervised by ${managerId}. ` +
         "Use that external supervisor with AUROTRONE_SUPERVISOR_MODE=external for writable operations.",
     );
-    this.name = "OStateExternalOwnershipError";
+    this.name = "AurotroneStateExternalOwnershipError";
   }
 }
 
 export const SqliteCoordinatorError = resolveGlobalSingleton(
-  Symbol.for("o.sqliteCoordinatorError"),
+  Symbol.for("aurotrone.sqliteCoordinatorError"),
   () =>
     class CoordinatorError extends Error {
       constructor(

@@ -47,7 +47,7 @@ export function registerManagedCampaignFailureTests(
     async ({ updaterNotification, structuredFacts, gatewayHealth }) => {
       const reason = "update-recovery-pending";
       const diagnostic =
-        "Package publication recovery permissions are unsafe: /fixture/.o.package-activation-test (mode 0750, nlink 2).";
+        "Package publication recovery permissions are unsafe: /fixture/.aurotrone.package-activation-test (mode 0750, nlink 2).";
       const failureMessage = "Package publication is incomplete.";
       const facts = [
         {

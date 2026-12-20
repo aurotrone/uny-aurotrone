@@ -6,10 +6,10 @@ import { promisify } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import type { SessionRow } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
-import { createOTestInstance } from "../../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled } from "../../agents/live-test-helpers.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { loadOrCreateDeviceIdentity } from "../../infra/device-identity.js";
 import {
   extractAssistantPhaseText,
@@ -44,7 +44,7 @@ describeLive("Gateway visible worktree spawn (live)", () => {
   it("forks an active first turn into the parent's registered project", async () => {
     const modelId = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
     const modelRef = `openai/${modelId}`;
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-visible-spawn",
       env: {
         OPENAI_API_KEY: apiKey,
@@ -82,7 +82,7 @@ describeLive("Gateway visible worktree spawn (live)", () => {
         const remote = instance.state.path("registered-project.git");
         await git(["clone", "--bare", repository, remote]);
         await git(["remote", "add", "origin", remote]);
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           gateway: {
             mode: "local",
             port: instance.port,

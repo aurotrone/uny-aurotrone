@@ -1,17 +1,17 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.i18n.NativeStringResources
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.i18n.NativeStringResources
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -82,7 +82,7 @@ class SidebarCollapsibleHeaderTest {
         if (mounted.value) {
           DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
             AuroDesignTheme {
-              OSidebar(
+              AurotroneSidebar(
                 viewModel = model,
                 agents = emptyList(),
                 selectedAgentId = "main",

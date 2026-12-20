@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 import WebKit
 
 @MainActor

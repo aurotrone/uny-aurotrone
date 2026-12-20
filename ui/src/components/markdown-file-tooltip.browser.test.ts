@@ -10,10 +10,10 @@ let dispose: () => void;
 const filePath = "/Users/example/My Project/src/application.ts";
 
 beforeEach(async () => {
-  document.body.innerHTML = `<o-tooltip-provider><main class="chat-text" style="padding:80px 24px">${toSanitizedMarkdownHtml(
+  document.body.innerHTML = `<aurotrone-tooltip-provider><main class="chat-text" style="padding:80px 24px">${toSanitizedMarkdownHtml(
     `[application.ts](<${filePath}:42>) and \`src/next.ts\`.`,
     { fileLinks: true },
-  )}</main><button id="outside">Outside</button></o-tooltip-provider><o-toast-host></o-toast-host>`;
+  )}</main><button id="outside">Outside</button></aurotrone-tooltip-provider><aurotrone-toast-host></aurotrone-toast-host>`;
   dispose = installTitleTooltips(document);
   await page.getByRole("button", { name: "Outside", exact: true }).hover();
 });
@@ -24,19 +24,19 @@ afterEach(() => {
 });
 const anchor = () => document.querySelector<HTMLAnchorElement>("a[data-file-path]")!;
 const card = () =>
-  document.querySelector<HTMLElement>("o-tooltip[open] .markdown-file-tooltip");
+  document.querySelector<HTMLElement>("aurotrone-tooltip[open] .markdown-file-tooltip");
 const copyButton = () => page.getByRole("button", { name: "Copy path", exact: true });
 const outsideButton = () => page.getByRole("button", { name: "Outside", exact: true });
 async function focusFile() {
   anchor().focus();
   await expect.element(copyButton()).toBeVisible();
 }
-const tooltipOwner = () => copyButton().element().closest("o-tooltip")!;
-const waitForReopen = (tooltip: HTMLElementTagNameMap["o-tooltip"]) =>
+const tooltipOwner = () => copyButton().element().closest("aurotrone-tooltip")!;
+const waitForReopen = (tooltip: HTMLElementTagNameMap["aurotrone-tooltip"]) =>
   new Promise<void>((resolve) => {
     tooltip.addEventListener("overlay-after-show", () => resolve(), { once: true });
   });
-async function reopen(tooltip: HTMLElementTagNameMap["o-tooltip"]) {
+async function reopen(tooltip: HTMLElementTagNameMap["aurotrone-tooltip"]) {
   await outsideButton().hover();
   const reopened = waitForReopen(tooltip);
   await page.elementLocator(anchor()).hover();
@@ -63,7 +63,7 @@ it("keeps the popup reachable and copies the exact path without opening the file
   await expect.poll(() => card()?.querySelector('[role="status"]')?.textContent).toBe("Copied");
   expect(open).not.toHaveBeenCalled();
   expect(card()?.textContent).toContain(filePath);
-  expect(document.querySelectorAll("o-tooltip[open]")).toHaveLength(1);
+  expect(document.querySelectorAll("aurotrone-tooltip[open]")).toHaveLength(1);
   const tooltip = tooltipOwner();
   outside.focus();
   await page.elementLocator(anchor()).hover();

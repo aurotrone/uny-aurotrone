@@ -9,7 +9,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { makeCronJob } from "../../cron/delivery.test-helpers.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -35,11 +35,11 @@ it.each([
   ["channel", { channels: { telegram: { enabled: false } } }, false],
   ["model", { agents: { defaults: { model: "openai/changed" } } }, false],
   ["auth", { auth: { profiles: { selected: { provider: "openai", mode: "oauth" } } } }, false],
-] satisfies Array<[string, OConfig, boolean]>)(
+] satisfies Array<[string, AurotroneConfig, boolean]>)(
   "rechecks only event authority after a %s publication",
   (_change, patch, retained) => {
     for (const publishBeforeCapture of [false, true]) {
-      const before: OConfig = { agents: { entries: { main: {} } } };
+      const before: AurotroneConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(before);
       const after = { ...before, ...patch };
       if (publishBeforeCapture) {
@@ -69,8 +69,8 @@ it.each([
   ["session.maintenance.pruneAfter", true],
   ["session.store", false],
 ] as const)("scopes authored values and resolution facts at %s", (path, retained) => {
-  const before: OConfig = {};
-  const after: OConfig = {};
+  const before: AurotroneConfig = {};
+  const after: AurotroneConfig = {};
   setConfigResolutionFacts(before, createConfigResolutionFacts([]));
   setConfigResolutionFacts(
     after,
@@ -96,9 +96,9 @@ it.each([
   ["its own agent's secret reference", {}, "main.tts.providers.voice.apiKey", false],
   ["its own agent's identity reference", {}, "main.identity.avatar", true],
 ] satisfies Array<
-  [string, NonNullable<OConfig["agents"]>["entries"], string | undefined, boolean]
+  [string, NonNullable<AurotroneConfig["agents"]>["entries"], string | undefined, boolean]
 >)("keeps session events across a publication of %s", (_change, entries, factPath, retained) => {
-  const before: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  const before: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
   const after = {
     agents: { ...before.agents, entries: { ...before.agents?.entries, ...entries } },
   };
@@ -132,7 +132,7 @@ it.each([
 ] as const)(
   "delegates MCP authority only to its owning runtime: %s/%s",
   (agentRuntime, cliExecution, retained) => {
-    const config = (command: string): OConfig => ({
+    const config = (command: string): AurotroneConfig => ({
       mcp: { servers: { sentry: { command } } },
     });
     const before = config("before");
@@ -162,8 +162,8 @@ it.each([
   ["settings", { advisor: { enabled: true, config: { everyMinutes: 5 } } }],
   ["secret reference", { advisor: { enabled: true, config: { token: "${ADVISOR_TOKEN}" } } }],
 ] as const)("leaves plugin %s changes to the plugin reload owner", (_scenario, entries) => {
-  const before: OConfig = { plugins: { entries: { advisor: { enabled: false } } } };
-  const after: OConfig = { plugins: { entries } };
+  const before: AurotroneConfig = { plugins: { entries: { advisor: { enabled: false } } } };
+  const after: AurotroneConfig = { plugins: { entries } };
   setConfigResolutionFacts(before, createConfigResolutionFacts([]));
   setConfigResolutionFacts(
     after,
@@ -196,7 +196,7 @@ it.each([
 ] as const)("keeps the captured %s authority", (scenario, retained) => {
   const sourceExpression = scenario.includes("source expression");
   const endpoint = "https://upstream.example.test/v1";
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     auth: { profiles: { "upstream:manual": { provider: "upstream", mode: "api_key" } } },
     models: {
       providers: {

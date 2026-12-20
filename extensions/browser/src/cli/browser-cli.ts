@@ -7,10 +7,10 @@ import {
   formatCliCommand,
   formatHelpExamples,
   theme,
-} from "o/plugin-sdk/cli-runtime";
-import { addGatewayClientOptions } from "o/plugin-sdk/gateway-runtime";
-import { danger, defaultRuntime } from "o/plugin-sdk/runtime-env";
-import { formatDocsLink } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/cli-runtime";
+import { addGatewayClientOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { danger, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import { resolveBrowserLazySubcommand } from "../../cli-output-mode.js";
 import type { BrowserParentOpts } from "./browser-cli-shared.js";
 
@@ -39,7 +39,7 @@ const browserExamples = [
   "aurotrone browser hover 44",
   "aurotrone browser drag 10 11",
   "aurotrone browser select 9 OptionA OptionB",
-  "aurotrone browser upload /tmp/o/uploads/file.pdf",
+  "aurotrone browser upload /tmp/aurotrone/uploads/file.pdf",
   "aurotrone browser upload media://inbound/file.pdf",
   'aurotrone browser fill --fields \'[{"ref":"1","value":"Ada"}]\'',
   "aurotrone browser dialog --accept",
@@ -201,7 +201,7 @@ export function registerBrowserCli(
           true,
         )}\n\n${theme.muted("Docs:")} ${formatDocsLink(
           "/cli/browser",
-          "docs.o.ai/cli/browser",
+          "docs.aurotrone.ai/cli/browser",
         )}\n`,
     )
     .action(() => {

@@ -11,7 +11,7 @@ import { parseArgs } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { SessionCatalog } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../../src/gateway/server-methods/types.js";
 import type { SessionCatalogProvider } from "../../src/plugins/session-catalog.js";
 import { writeGatewayGcTraceMarker, readGatewayGcTrace } from "../lib/gateway-bench-profile.ts";
@@ -68,7 +68,7 @@ const agents = ["main", "work"];
 for (let index = 2; index < integer("agents", 2); index++) {
   agents.push(`work-${index}`);
 }
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { ownership: "explicit", entries: Object.fromEntries(agents.map((id) => [id, {}])) },
   plugins: { enabled: false },
 };
@@ -87,8 +87,8 @@ const [
   { setRuntimeConfigSnapshot },
   { replaceSessionEntrySync },
   { writeSessionEntry },
-  { runOAgentWriteTransaction, closeOAgentDatabasesAsync },
-  { closeOStateDatabaseAsync },
+  { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
+  { closeAurotroneStateDatabaseAsync },
   { createSessionRowProjection },
   { bindSessionRowProjection },
   { sessionCatalogHandlers },
@@ -104,8 +104,8 @@ const [
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/o-agent-db.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/gateway/session-row-projection.js"),
   import("../../src/gateway/session-row-projection-access.js"),
   import("../../src/gateway/server-methods/session-catalog.js"),
@@ -324,7 +324,7 @@ const observer = new PerformanceObserver((list) =>
 const loop = monitorEventLoopDelay({ resolution: 1 });
 try {
   for (const agentId of agents) {
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < sessionsPerAgent; index++) {
           writeSessionEntry(database, keyFor(agentId, index), entryFor(agentId, index));
@@ -730,6 +730,6 @@ try {
   }
   retireSessionCatalogLists(cfg);
   projection?.dispose();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

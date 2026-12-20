@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const script = readFileSync(DOCKER_SCRIPT_PATH, "utf8");
 const exactMarker = "telegram-reply-chain-exact-marker";
 
-const mkTempRoot = () => tempDirs.make("o-npm-telegram-live-");
+const mkTempRoot = () => tempDirs.make("aurotrone-npm-telegram-live-");
 
 function frozenSource(files: Record<string, string>) {
   const fixtureRoot = mkTempRoot();
@@ -88,11 +88,11 @@ printf '%s\\n' "$*" >> "$ARGV_LOG"; if [[ "$*" == "plugins install --help" && "$
     [
       "-c",
       `set -Eeuo pipefail
-source scripts/lib/o-e2e-instance.sh
-o_e2e_run_command() { "$@"; }
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_run_command() { "$@"; }
 runtime_home="$FIXTURE_ROOT/runtime"
 mkdir -p "$runtime_home"
-sut_command="$FIXTURE_ROOT/o"
+sut_command="$FIXTURE_ROOT/aurotrone"
 ${hotpath}`,
     ],
     {
@@ -119,7 +119,7 @@ it("keeps bounded installation and redacted runtime logging", () => {
 
 it("prints redacted hotpath failures outside the failed command's log", () => {
   const root = mkTempRoot();
-  const log = path.join(root, "o-npm-telegram-codex-install.log");
+  const log = path.join(root, "aurotrone-npm-telegram-codex-install.log");
   const redactor = writeFixture(
     root,
     "redactor.mjs",
@@ -130,15 +130,15 @@ it("prints redacted hotpath failures outside the failed command's log", () => {
       script.search(/\ndump_(?:hotpath_logs|debug_logs)\(\) \{/u),
       script.indexOf('\ntest -x "$sut_command"'),
     )
-    .replaceAll("/tmp/o-npm-telegram-", `${root}/o-npm-telegram-`);
+    .replaceAll("/tmp/aurotrone-npm-telegram-", `${root}/aurotrone-npm-telegram-`);
   const result = spawnSync(
     "/bin/bash",
     [
       "-c",
       `set -Eeuo pipefail
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 ${diagnostics}
-o_e2e_run_command /bin/sh -c 'echo "actionable failure fixture-secret"; exit 42' >"$FAILURE_LOG" 2>&1`,
+aurotrone_e2e_run_command /bin/sh -c 'echo "actionable failure fixture-secret"; exit 42' >"$FAILURE_LOG" 2>&1`,
     ],
     {
       cwd: repoRoot,
@@ -184,11 +184,11 @@ it("keeps the installed Aurotrone command as the package SUT", async () => {
   }
   const env = { NPM_CONFIG_PREFIX: prefix };
 
-  await expect(testing.resolveTrustedOCommand(command, env)).resolves.toEqual({
+  await expect(testing.resolveTrustedAurotroneCommand(command, env)).resolves.toEqual({
     executablePath: command,
     usePackagedPlugins: true,
   });
-  await expect(testing.resolveTrustedOCommand(harnessCommand, env)).rejects.toThrow(
+  await expect(testing.resolveTrustedAurotroneCommand(harnessCommand, env)).rejects.toThrow(
     "AUROTRONE_NPM_TELEGRAM_SUT_COMMAND must resolve inside NPM_CONFIG_PREFIX.",
   );
 });
@@ -249,7 +249,7 @@ it("adds loadable private SDK exports without replacing existing harness exports
     root,
     "load-private.mjs",
     `import assert from "node:assert/strict";
-assert.equal((await import("o/plugin-sdk/qa-lab")).harnessOnly, true);`,
+assert.equal((await import("aurotrone/plugin-sdk/qa-lab")).harnessOnly, true);`,
   );
   execFileSync(process.execPath, [loader], { cwd: root });
 });
@@ -363,7 +363,7 @@ it("continues the selected scenario with the leased primary participant", () => 
     timeoutMs: 45_000,
     maxFailures: 2,
     markerPrefix: "QA-TELEGRAM-RTT",
-    textPrefix: "@o Telegram RTT check. Reply exactly: ",
+    textPrefix: "@aurotrone Telegram RTT check. Reply exactly: ",
     chainReplies: true,
     input: { fromScenario: true, senderId: "primary" },
   });
@@ -549,10 +549,10 @@ it("refuses unknown source contracts and mismatched selected source identities",
 });
 
 const scenario = "telegram-published-upgrade-bindings";
-const published = "o@2026.9.6";
+const published = "aurotrone@2026.9.6";
 const candidatePath = "/package-under-test/candidate.tgz";
 function upgradeFixture() {
-  const root = tempDirs.make("o-telegram-upgrade-");
+  const root = tempDirs.make("aurotrone-telegram-upgrade-");
   const candidate = path.join(root, "candidate.tgz");
   writeFileSync(candidate, "package fixture");
   const executable = (name: string, source: string) =>
@@ -600,7 +600,7 @@ it.each([false, true])("uses the published registry only for baseline install=%s
 it.each([
   [`${scenario},channel-canary`, published, "must run alone"],
   [`channel-canary,\n${scenario}`, published, "must run alone"],
-  [scenario, "o@latest", "exact published baseline"],
+  [scenario, "aurotrone@latest", "exact published baseline"],
   [scenario, published, "deterministic mock-openai", "live-frontier"],
 ])(
   "rejects invalid upgrade requests: %s",
@@ -740,7 +740,7 @@ it.each([false, true])("isolates install and runtime credentials (upgrade=%s)", 
   expect(runs[1]).toContain(
     harness!.replace(
       ":/app/package.json:ro",
-      ":/app/extensions/qa-lab/node_modules/o/package.json:ro",
+      ":/app/extensions/qa-lab/node_modules/aurotrone/package.json:ro",
     ),
   );
   expect(runs[1]?.some((arg) => arg.startsWith(`${repoRoot}:/app`))).toBe(false);

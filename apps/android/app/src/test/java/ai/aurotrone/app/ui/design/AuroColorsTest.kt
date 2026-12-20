@@ -1,6 +1,6 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
-import ai.o.app.AppearanceThemeFamily
+import ai.aurotrone.app.AppearanceThemeFamily
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp

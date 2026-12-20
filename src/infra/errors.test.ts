@@ -83,10 +83,10 @@ it("masks gateway tokens and URL credentials with custom redaction patterns", ()
     expect(
       errors.formatErrorMessage(
         new Error(
-          "request to wss://bot:fake-password@example.test failed; x-o-token: fake-token",
+          "request to wss://bot:fake-password@example.test failed; x-aurotrone-token: fake-token",
         ),
       ),
-    ).toBe("request to wss://bot:***@example.test failed; x-o-token: ***");
+    ).toBe("request to wss://bot:***@example.test failed; x-aurotrone-token: ***");
   } finally {
     config.mockRestore();
   }

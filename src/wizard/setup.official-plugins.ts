@@ -2,7 +2,7 @@ import {
   ensureOnboardingPluginInstalled,
   type OnboardingPluginInstallEntry,
 } from "../commands/onboarding-plugin-install.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginPackageInstall } from "../plugins/manifest.js";
 import {
   getOfficialExternalPluginCatalogManifest,
@@ -21,7 +21,7 @@ type OfficialPluginOnboardingInstallEntry = OnboardingPluginInstallEntry & {
   description?: string;
 };
 
-function isInstalledOrConfigured(config: OConfig, pluginId: string): boolean {
+function isInstalledOrConfigured(config: AurotroneConfig, pluginId: string): boolean {
   return Boolean(config.plugins?.entries?.[pluginId] || config.plugins?.installs?.[pluginId]);
 }
 
@@ -55,11 +55,11 @@ function formatInstallHint(install: PluginPackageInstall): string {
 }
 
 export async function setupOfficialPluginInstalls(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
   workspaceDir?: string;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const config = params.config;
   const entries: OfficialPluginOnboardingInstallEntry[] = [];
   for (const entry of listOfficialExternalPluginCatalogEntries()) {

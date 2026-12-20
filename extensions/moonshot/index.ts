@@ -1,13 +1,13 @@
-import { describeOpenAiCompatibleVideo } from "o/plugin-sdk/media-understanding";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { buildOpenAICompatibleReplayPolicy } from "o/plugin-sdk/provider-model-shared";
+import { describeOpenAiCompatibleVideo } from "aurotrone/plugin-sdk/media-understanding";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { buildOpenAICompatibleReplayPolicy } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   createDefaultModelsPresetAppliers,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 import { wrapMoonshotStream } from "./native-video.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   buildMoonshotProvider,
   MOONSHOT_BASE_URL,
@@ -24,7 +24,7 @@ import { createKimiWebSearchProvider } from "./src/kimi-web-search-provider.js";
 
 const moonshotPresetAppliers = createDefaultModelsPresetAppliers<[string]>({
   primaryModelRef: MOONSHOT_DEFAULT_MODEL_REF,
-  resolveParams: (cfg: OConfig, baseUrl: string) => {
+  resolveParams: (cfg: AurotroneConfig, baseUrl: string) => {
     const defaultModel = buildMoonshotProvider().models.find(
       ({ id }) => id === MOONSHOT_DEFAULT_MODEL_ID,
     );

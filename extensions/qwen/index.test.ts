@@ -1,18 +1,18 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "o/plugin-sdk/llm";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "aurotrone/plugin-sdk/llm";
 import type {
   ProviderAuthContext,
   ProviderCatalogContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createQueuedWizardPrompter,
   createRuntimeEnv,
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "o/plugin-sdk/provider-auth";
-import { buildOpenAICompatibleLiveModels } from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
+import { buildOpenAICompatibleLiveModels } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
 import {
@@ -26,7 +26,7 @@ import {
 import qwenPlugin from "./index.js";
 import { QWEN_4_MAX_DEFAULT_THINKING_LEVELS } from "./model-profiles/qwen-4-max.generated.js";
 import { QWEN_TOKEN_PLAN_QWEN_4_MAX_DEFAULT_THINKING_LEVELS } from "./model-profiles/token-plan-qwen-4-max.generated.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { wrapQwenProviderStream } from "./stream.js";
 
 const legacyConfig = {
@@ -61,7 +61,7 @@ describe("qwen provider plugin", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  function authenticate(config: OConfig, providerId: string, methodId: string) {
+  function authenticate(config: AurotroneConfig, providerId: string, methodId: string) {
     const method = getProvider(providerId).auth.find((entry) => entry.id === methodId);
     assert(method, `missing Qwen auth method ${methodId}`);
     const { prompter } = createQueuedWizardPrompter({ textValues: ["qwen-fixture-key"] });
@@ -80,7 +80,7 @@ describe("qwen provider plugin", () => {
     });
   }
 
-  async function applySetup(config: OConfig, providerId: string, methodId: string) {
+  async function applySetup(config: AurotroneConfig, providerId: string, methodId: string) {
     const { configPatch } = await authenticate(config, providerId, methodId);
     assert(configPatch, "Qwen auth config patch missing");
     return applyProviderAuthConfigPatch(config, configPatch);
@@ -648,7 +648,7 @@ describe("qwen provider plugin", () => {
     "%s %s preserves credentials, endpoint, runtime-owned rows and aliases",
     async (provider, method, mode, endpoint) => {
       const authored = { alias: "Authored", params: { temperature: 0.2 } };
-      const input: OConfig = {
+      const input: AurotroneConfig = {
         models: { mode },
         agents: { defaults: { models: { "qwen/qwen3.5-plus": authored } } },
       };

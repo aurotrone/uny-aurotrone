@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("settles the workspace sidecar off the hook thread through contention, failure, and retirement", async () => {
-  const workspace = await fs.realpath(tempDirs.make("o-session-memory-sidecar-"));
+  const workspace = await fs.realpath(tempDirs.make("aurotrone-session-memory-sidecar-"));
   const preload = path.join(workspace, "observe.mjs");
   await fs.writeFile(
     preload,

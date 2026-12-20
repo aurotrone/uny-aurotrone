@@ -2,12 +2,12 @@ import type * as Dns from "node:dns/promises";
 import { readFile, writeFile } from "node:fs/promises";
 import { Bot, Context } from "grammy";
 import type { Api } from "grammy";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
-  createOTestState,
-  withOTestState,
-  type OTestState,
-} from "o/plugin-sdk/test-state";
+  createAurotroneTestState,
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { telegramBotInfoForTest } from "../bot.create-telegram-bot.test-support.js";
 import { useTelegramHttpFixture } from "../send.telegram-http.test-support.js";
@@ -25,10 +25,10 @@ vi.mock("node:dns/promises", async (importOriginal) => {
 
 describe("Telegram media acquisition through grammY and the media store", () => {
   const fixture = useTelegramHttpFixture();
-  let state: OTestState;
+  let state: AurotroneTestState;
   let api: Api;
   beforeEach(async () => {
-    state = await createOTestState({ label: "telegram-media-acquisition" });
+    state = await createAurotroneTestState({ label: "telegram-media-acquisition" });
     api = new Bot(fixture.cfg.channels.telegram.botToken, {
       client: { apiRoot: fixture.cfg.channels.telegram.apiRoot },
     }).api;
@@ -462,7 +462,7 @@ describe("Telegram downloaded image documents", () => {
       contentType: "image/jpeg",
       kind: "image",
     };
-    await withOTestState({ label: "telegram-image-document" }, async (state) => {
+    await withAurotroneTestState({ label: "telegram-image-document" }, async (state) => {
       const sourcePath = state.path(fixture.fileName);
       await writeFile(sourcePath, fixture.bytes);
       const fileId = "document-fixture";

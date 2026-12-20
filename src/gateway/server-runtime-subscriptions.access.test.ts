@@ -21,10 +21,10 @@ import { requestRpcSourceCancellation } from "../sessions/session-controller.rpc
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { onSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { forgetActiveSessionForShutdown } from "./active-sessions-shutdown-tracker.js";
 import { readGatewayAccessRevision } from "./gateway-access-revision.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
@@ -56,12 +56,12 @@ async function withAccessFixture(
     start: () => ReturnType<typeof startGatewayEventSubscriptions>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:identity-access",
-      storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     };
     const params = createSubscriptionTestFixture().createParams();
     const subscriptions: ReturnType<typeof startGatewayEventSubscriptions>[] = [];
@@ -90,7 +90,7 @@ async function withAccessFixture(
 it("invalidates access synchronously for committed create, move, reset, and delete", async () => {
   await withAccessFixture(async ({ scope, start }) => {
     start();
-    const database = openOAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
     const revision = readGatewayAccessRevision();
     const changes: Array<{ kind: string; revision: number; inTransaction: boolean }> = [];
     const observe = onSessionIdentityMutation((mutation) => {
@@ -207,7 +207,7 @@ it.each([
         await patchSessionEntryCore(scope, () => ({ label: "metadata only" }));
         expect(readGatewayAccessRevision()).toBe(revision);
         const replace = () =>
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             () => {
               replaceSessionEntrySync(scope, {
                 ...entry,

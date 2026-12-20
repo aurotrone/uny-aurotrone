@@ -27,7 +27,7 @@ import { withSessionTranscriptHydrationCaller } from "../config/sessions/session
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
 import { serializeJsonlLines } from "../config/sessions/transcript-jsonl.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
@@ -39,19 +39,19 @@ import {
 } from "../infra/session-sqlite-migration-readers.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
 import { normalizeMainKey } from "../routing/session-key.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import {
-  openOAgentDatabase,
-  type OAgentDatabase,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  type AurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  createOAgentDatabasePathMatcher,
-  isSameOAgentDatabasePath,
-} from "../state/o-agent-db.paths.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  createAurotroneAgentDatabasePathMatcher,
+  isSameAurotroneAgentDatabasePath,
+} from "../state/aurotrone-agent-db.paths.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   collectCanonicalSessionRepairPlan,
   type CanonicalPlacementKey,
@@ -174,7 +174,7 @@ function mergeCanonicalSessionEntryCandidates(
         ? winner.entry.updatedAt
         : 0;
     const incomingPreferred =
-      isSameOAgentDatabasePath(candidate.sqlitePath, destinationPath) &&
+      isSameAurotroneAgentDatabasePath(candidate.sqlitePath, destinationPath) &&
       candidate.sessionKey === candidate.canonicalKey;
     if (
       !winner ||
@@ -197,7 +197,7 @@ function mergeCanonicalSessionEntryCandidates(
 
 function selectCanonicalSessionCandidate(
   candidates: readonly CanonicalSessionCandidate[],
-  params: { cfg: OConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
 ) {
   const first = candidates[0];
   if (!first) {
@@ -227,7 +227,7 @@ function selectCanonicalSessionCandidate(
   const authoritativeStamp =
     requiredCandidates.find(
       (candidate) =>
-        isSameOAgentDatabasePath(candidate.sqlitePath, destination.sqlitePath) &&
+        isSameAurotroneAgentDatabasePath(candidate.sqlitePath, destination.sqlitePath) &&
         candidate.sessionKey === candidate.canonicalKey,
     )?.entry ??
     mergeCanonicalSessionEntryCandidates(requiredCandidates, destination.sqlitePath)?.entry;
@@ -245,14 +245,14 @@ type SingleDatabaseCanonicalRepairGroup = {
 
 function resolveSingleDatabaseCanonicalRepairGroup(
   candidates: readonly CanonicalSessionCandidate[],
-  params: { cfg: OConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
 ): SingleDatabaseCanonicalRepairGroup | undefined {
   const selected = selectCanonicalSessionCandidate(candidates, params);
   if (
     !selected ||
     candidates.some(
       (candidate) =>
-        !isSameOAgentDatabasePath(candidate.sqlitePath, selected.destination.sqlitePath),
+        !isSameAurotroneAgentDatabasePath(candidate.sqlitePath, selected.destination.sqlitePath),
     )
   ) {
     return undefined;
@@ -294,7 +294,7 @@ function listCanonicalDestinationAliasKeys(
 
 function applyCanonicalDestinationArtifacts(params: {
   copyWinnerAlias: boolean;
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   destinationStore: readonly CanonicalSessionCandidate[];
   rehomeDeliveries: boolean;
   winner: CanonicalSessionCandidate;
@@ -382,7 +382,7 @@ async function repairCanonicalSessionGroupsInSingleDatabase(
 
 async function repairCanonicalSessionGroup(
   candidates: readonly CanonicalSessionCandidate[],
-  params: { cfg: OConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
 ): Promise<string[]> {
   const selected = selectCanonicalSessionCandidate(candidates, params);
   if (!selected) {
@@ -391,7 +391,7 @@ async function repairCanonicalSessionGroup(
   await ensureTranscriptGenerationsForCanonicalRepair(candidates);
   const winner = selected.winner;
   const destination = selected.destination;
-  const isSameDatabasePath = createOAgentDatabasePathMatcher();
+  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
   const databaseKey = isSameDatabasePath.createIndex();
   const byDatabase = groupRecords(candidates, (candidate) => databaseKey(candidate.sqlitePath));
 
@@ -454,7 +454,7 @@ async function repairCanonicalSessionGroup(
     }
   }
   setCanonicalSqliteSessionMainKey(
-    openOAgentDatabase(resolveTargetSqliteOptions(destination, params.env)),
+    openAurotroneAgentDatabase(resolveTargetSqliteOptions(destination, params.env)),
     params.cfg.session?.mainKey,
   );
   const winnerResult = await applySessionEntryLifecycleMutation({
@@ -521,7 +521,7 @@ async function repairCanonicalLocalPlacementKeys(
   if (keys.size === 0) {
     return 0;
   }
-  const repairs = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+  const repairs = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => {
       if (!tableExists(db, "worker_session_placements")) {
         return [];
@@ -546,7 +546,7 @@ async function repairCanonicalLocalPlacementKeys(
   if (!params.apply || !repairs?.length) {
     return repairs?.length ?? 0;
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       let updated = 0;
       for (const repair of repairs) {
@@ -572,7 +572,7 @@ async function repairCanonicalLocalPlacementKeys(
 
 export async function repairCanonicalSessionKeys(params: {
   apply: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<CanonicalSessionKeyRepairReport> {
   const env = params.env ?? process.env;
@@ -587,10 +587,10 @@ export async function repairCanonicalSessionKeys(params: {
   if (params.apply) {
     for (const store of stores) {
       const options = resolveTargetSqliteOptions(store, env);
-      const stored = withOAgentDatabaseReadOnly(readStoredCanonicalSessionMainKey, options);
+      const stored = withAurotroneAgentDatabaseReadOnly(readStoredCanonicalSessionMainKey, options);
       if (!stored.found || stored.value !== normalizeMainKey(params.cfg.session?.mainKey)) {
         setCanonicalSqliteSessionMainKey(
-          openOAgentDatabase(options),
+          openAurotroneAgentDatabase(options),
           params.cfg.session?.mainKey,
         );
       }
@@ -632,7 +632,7 @@ export async function repairCanonicalSessionKeys(params: {
           );
           if (
             !nextSingleDatabaseGroup ||
-            !isSameOAgentDatabasePath(
+            !isSameAurotroneAgentDatabasePath(
               nextSingleDatabaseGroup.selected.destination.sqlitePath,
               singleDatabaseGroup.selected.destination.sqlitePath,
             )

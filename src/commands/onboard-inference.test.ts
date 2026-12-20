@@ -47,7 +47,7 @@ beforeEach(() => {
   ]) {
     vi.stubEnv(key, undefined);
   }
-  vi.stubEnv("HOME", tempDirs.make("o-onboard-inference-"));
+  vi.stubEnv("HOME", tempDirs.make("aurotrone-onboard-inference-"));
   vi.spyOn(os, "homedir").mockImplementation(() => process.env.HOME ?? "");
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   vi.spyOn(probes, "probeLocalCommand").mockImplementation(probeDeps({}));
@@ -105,7 +105,7 @@ describe("detectInferenceBackends", () => {
   ] as const)(
     "detects the %s login file for %s without reading credential values",
     async (selection, authMode) => {
-      const root = tempDirs.make("o-passive-login-");
+      const root = tempDirs.make("aurotrone-passive-login-");
       const selectedHome = path.join(root, "selected");
       const codexHome =
         selection === "home" ? path.join(selectedHome, ".codex") : path.join(root, "override");

@@ -1,19 +1,19 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AndroidScreenshotFixture
-import ai.o.app.AndroidScreenshotScene
-import ai.o.app.AppearanceTextScale
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.accessibility.AccessibilityComponentController
-import ai.o.app.accessibility.AccessibilityDevActivity
-import ai.o.app.accessibility.OAccessibilityService
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.AndroidScreenshotFixture
+import ai.aurotrone.app.AndroidScreenshotScene
+import ai.aurotrone.app.AppearanceTextScale
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.accessibility.AccessibilityComponentController
+import ai.aurotrone.app.accessibility.AccessibilityDevActivity
+import ai.aurotrone.app.accessibility.AurotroneAccessibilityService
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
@@ -161,7 +161,7 @@ class SensitivePhoneCapabilitiesSettingsTest {
       if (mounted.value) {
         activity = requireNotNull(LocalActivity.current)
         val scale by model.appearanceTextScale.collectAsState()
-        OTheme(textScale = scale) {
+        AurotroneTheme(textScale = scale) {
           AuroDesignTheme {
             FlavorPhoneCapabilitiesSettings(model)
           }
@@ -173,7 +173,7 @@ class SensitivePhoneCapabilitiesSettingsTest {
   private fun assertComponentsEnabled(enabled: Boolean) {
     val expected = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
     for (component in listOf(
-      ComponentName(app, OAccessibilityService::class.java),
+      ComponentName(app, AurotroneAccessibilityService::class.java),
       ComponentName(app, AccessibilityDevActivity::class.java),
     )) {
       assertEquals(expected, app.packageManager.getComponentEnabledSetting(component))

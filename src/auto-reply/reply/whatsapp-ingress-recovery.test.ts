@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { buildCurrentInboundPrompt } from "../../agents/embedded-agent-runner/run/runtime-context-prompt.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { GetReplyOptions } from "../get-reply-options.types.js";
 import type { MsgContext } from "../templating.js";
 import type { DispatchFromConfigResult } from "./dispatch-from-config.js";
@@ -29,7 +29,7 @@ const { runWhatsAppInbox } = await loadWhatsAppIngressRecoveryFixture();
 it.each(["batch", "blocked", "restricted"] as const)(
   "restores queued WhatsApp context across shutdown (%s)",
   async (scenario) => {
-    await withOTestState({ label: "whatsapp-recovery" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ label: "whatsapp-recovery" }, async ({ stateDir }) => {
       const turns: string[] = [];
       const prompts: string[] = [];
       for (const restart of [false, true]) {

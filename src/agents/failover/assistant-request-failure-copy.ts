@@ -70,13 +70,13 @@ const STORAGE_FAILURE_COPY: Record<GatewayStorageFailure, string> = {
   SQLITE_FULL:
     "Aurotrone couldn't save your conversation because the disk is full. Free up space on the computer running Aurotrone before continuing.",
   SQLITE_READONLY:
-    "Aurotrone doesn't have permission to save your conversation. Check folder permissions on the computer running O.",
+    "Aurotrone doesn't have permission to save your conversation. Check folder permissions on the computer running Aurotrone.",
   SQLITE_IOERR:
     "Aurotrone couldn't save your conversation. Check the storage on the computer running Aurotrone before continuing.",
   transcript_writer_fenced:
     "This conversation changed while Aurotrone was working. Check its latest messages before continuing.",
   session_actor_reconciliation:
-    "Aurotrone couldn't confirm the last update to this conversation. Some work may have been saved. Wait for current work to finish, then reopen the conversation and check its history before trying again. If it still fails, restart O.",
+    "Aurotrone couldn't confirm the last update to this conversation. Some work may have been saved. Wait for current work to finish, then reopen the conversation and check its history before trying again. If it still fails, restart Aurotrone.",
   "57014":
     "PostgreSQL canceled a database operation or its statement timed out. Check the conversation for completed work before trying again. If it happens again, ask the operator to check PostgreSQL timeouts and server activity.",
 };

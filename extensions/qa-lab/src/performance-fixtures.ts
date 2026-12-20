@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { QaGatewayChildStateMutationContext } from "./gateway-child-setup.js";
 import { parseQaCliJsonOutput } from "./json.js";
 
@@ -75,7 +75,7 @@ export async function prepareQaPerformanceFixture(
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id,
           configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -136,7 +136,7 @@ export async function prepareQaPerformanceFixture(
         }),
       );
       await fs.writeFile(
-        path.join(dir, "o.plugin.json"),
+        path.join(dir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: `qa-filesystem-${index}`,
           configSchema: { type: "object", additionalProperties: false, properties: {} },

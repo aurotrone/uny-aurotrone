@@ -1,5 +1,5 @@
 import { MessageChannel } from "node:worker_threads";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import type { WorkerOperationHandlers } from "../../state/worker-operation-registry.js";
 
 export async function loadAgentAuthProfileOperations() {

@@ -116,7 +116,7 @@ fs.readFileSync = function(path,...rest) {
  return result;
 };
 fs.writeFileSync = function(path, bytes, ...rest) {
- if (String(path).includes('o-pr-hash-')) {
+ if (String(path).includes('aurotrone-pr-hash-')) {
   temporaryFiles++; temporaryBytes += Buffer.byteLength(bytes);
  }
  return write.call(this,path,bytes,...rest);

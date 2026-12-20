@@ -1,7 +1,7 @@
-import { clampThinkingLevel, type Model } from "o/plugin-sdk/llm";
-import { parseModelRef } from "o/plugin-sdk/provider-model-shared";
+import { clampThinkingLevel, type Model } from "aurotrone/plugin-sdk/llm";
+import { parseModelRef } from "aurotrone/plugin-sdk/provider-model-shared";
 import { expect, it } from "vitest";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildKimiCodingProvider, normalizeKimiCodingModelId } from "./provider-catalog.js";
 import { isKimiK3ModelId } from "./provider-policy-api.js";
 

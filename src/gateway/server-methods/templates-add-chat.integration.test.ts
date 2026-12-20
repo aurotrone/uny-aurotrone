@@ -14,10 +14,10 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CronJobCreate } from "../../cron/types.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../../plugins/installed-plugin-index-records.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { AuroHubSourceError } from "../../templates/aurohub-source-artifact.js";
 import type { withResolvedAuroHubSource } from "../../templates/aurohub-source.js";
 import { digestTemplateBytes } from "../../templates/digest.js";
@@ -135,7 +135,7 @@ vi.mock("./session-change-event.js", () => ({ emitSessionsChanged: vi.fn() }));
 afterEach(async () => {
   vi.resetAllMocks();
   workspaceWrite.fail = undefined;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 beforeEach(() => {
@@ -561,7 +561,7 @@ it("completes only missing owned declarations on another device, preserving exis
 
 it.each<{
   name: string;
-  tools?: OConfig["tools"];
+  tools?: AurotroneConfig["tools"];
   operatorDeny?: string[];
   operatorAllow?: string[];
 }>([
@@ -694,7 +694,7 @@ it("creates the Template's agent without a plan and reports dependencies after i
     expect(skills.install).toHaveBeenCalledWith(
       expect.objectContaining({
         workspaceDir: workspace,
-        slug: "@aarav/goplaces",
+        slug: "@aurotrone/goplaces",
         version: "1.0.0",
       }),
     );
@@ -714,7 +714,7 @@ it("creates the Template's agent without a plan and reports dependencies after i
       expect(call).not.toHaveBeenCalled();
     }
     expect(Object.keys(plugins ?? {})).toEqual(["trip-notes"]);
-    expect(stored.plugins?.entries?.["expedia-o"]).toEqual({ enabled: false });
+    expect(stored.plugins?.entries?.["expedia-aurotrone"]).toEqual({ enabled: false });
 
     expect(greeting).toHaveBeenCalledOnce();
     expect(greeting.mock.calls[0]!.slice(1)).toEqual([
@@ -726,7 +726,7 @@ it("creates the Template's agent without a plan and reports dependencies after i
       expect.any(Function),
     ]);
     const opening = greeting.mock.calls[0]![4] as string;
-    expect(opening).toContain("@expediagroup/expedia-o");
+    expect(opening).toContain("@expediagroup/expedia-aurotrone");
     expect(opening).not.toContain('"action":"list","includeDisabled":true');
     expect(atGreeting.pending).toBeUndefined();
     expect(atGreeting).toMatchObject({ skill: false, mcp: false });
@@ -761,7 +761,7 @@ it.each([false, true])(
       skills.preflight.mockResolvedValue({
         ok: false,
         code: "skill_not_found",
-        error: "Skill @aarav/goplaces@1.0.0 was not found on AuroHub.",
+        error: "Skill @aurotrone/goplaces@1.0.0 was not found on AuroHub.",
       });
       await gateway.state.writeConfig({
         ...gateway.config(),
@@ -833,8 +833,8 @@ it.each([false, true])(
       });
       expect(replay).not.toHaveProperty("initializationPending");
       expect(Object.keys(gateway.config().agents!.entries!)).toEqual(["main", "travel-copilot"]);
-      expect(prompt).toContain('"kind":"skill","name":"@aarav/goplaces"');
-      expect(prompt).toContain("Skill @aarav/goplaces@1.0.0 was not found on AuroHub.");
+      expect(prompt).toContain('"kind":"skill","name":"@aurotrone/goplaces"');
+      expect(prompt).toContain("Skill @aurotrone/goplaces@1.0.0 was not found on AuroHub.");
       expect(prompt).toContain('"kind":"mcpServer","name":"docs"');
     });
   },
@@ -1066,7 +1066,7 @@ it("retries only the hidden setup after a failed first turn, preserving files an
       expect(prompt).not.toContain('"action":"add"');
       expect(prompt).not.toContain('"action":"list","includeDisabled":true');
       expect(prompt).not.toContain("Asia/Tokyo");
-      expect(prompt).toContain('"packageName":"@expediagroup/expedia-o"');
+      expect(prompt).toContain('"packageName":"@expediagroup/expedia-aurotrone"');
     }
     expect(await fs.readFile(path.join(workspace, "AURO.md"))).toEqual(
       await fs.readFile(path.join(gateway.root, "AURO.md")),

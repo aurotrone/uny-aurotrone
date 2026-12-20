@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { createSqliteAuditRecordStore } from "../infra/sqlite-audit-record-store.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
@@ -19,7 +19,7 @@ import {
   type ConfigSnapshotAuditRecord as Snapshot,
 } from "./config-journal-snapshot.kernel.js";
 
-const tempDirs = createSuiteTempRootTracker({ prefix: "o-config-journal-snapshot-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-config-journal-snapshot-" });
 
 beforeAll(() => tempDirs.setup());
 
@@ -171,6 +171,6 @@ it("falls back to a redaction marker when the fingerprint key cannot be stored",
 afterAll(() => tempDirs.cleanup());
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });

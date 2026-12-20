@@ -4,18 +4,18 @@ import { withinTest } from "../../../test/helpers/promise.js";
 import { retainLegacyDefaultAgentId } from "../../config/legacy.default-agent-owner.js";
 import { resolveInternalSessionEffectsIdentity } from "../../config/sessions/internal-session-key.js";
 import * as sessionAccessor from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { withAgentDatabasePreparationContext } from "../../state/agent-database-preparation-context.js";
 import { createAgentDatabaseStartupObservation } from "../../state/agent-database-startup-observation.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  inspectOAgentDatabaseOwner,
-  isOAgentDatabaseOpen,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  inspectAurotroneAgentDatabaseOwner,
+  isAurotroneAgentDatabaseOpen,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import {
   resolveSession,
@@ -24,10 +24,10 @@ import {
 } from "./session.js";
 
 it("resolves session IDs without loading unrelated saved snapshots", async () => {
-  await withOTestState({ label: "command-bounded-session-id" }, async (state) => {
+  await withAurotroneTestState({ label: "command-bounded-session-id" }, async (state) => {
     const storePath = state.statePath("sessions.sqlite");
     const sessionKey = "agent:main:selected";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       session: { store: storePath },
     };
@@ -47,7 +47,7 @@ it("resolves session IDs without loading unrelated saved snapshots", async () =>
         skillsSnapshot: { prompt: "unrelated prompt", skills: [] },
       },
     );
-    await closeOAgentDatabaseByPathAsync(storePath, "main");
+    await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
     const database = openNodeSqliteDatabase(storePath);
     try {
       database
@@ -71,10 +71,10 @@ it("resolves session IDs without loading unrelated saved snapshots", async () =>
 
 it("resolves a partitioned global session id with legacy ownership", async () => {
   const sessionKey = "global";
-  await withOTestState({ label: "command-partitioned-session-id" }, async (state) => {
+  await withAurotroneTestState({ label: "command-partitioned-session-id" }, async (state) => {
     const storePath = state.statePath("sessions.json");
     const agentIds = ["main", "ops"];
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: Object.fromEntries(agentIds.map((agentId) => [agentId, {}])),
       },
@@ -98,7 +98,7 @@ it("resolves a partitioned global session id with legacy ownership", async () =>
 });
 
 it("keeps exact shared SQLite ownership separate from the scan agent and physical owner", async () => {
-  await withOTestState({ label: "command-shared-session-id" }, async (state) => {
+  await withAurotroneTestState({ label: "command-shared-session-id" }, async (state) => {
     const storePath = state.statePath("shared.sqlite");
     await sessionAccessor.replaceSessionEntry(
       { agentId: "main", sessionKey: "global", storePath },
@@ -108,7 +108,7 @@ it("keeps exact shared SQLite ownership separate from the scan agent and physica
       { agentId: "ops", sessionKey: "agent:ops:work", storePath },
       { sessionId: "scoped-session", updatedAt: Date.now() },
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { ops: {}, main: {} } },
       session: { store: storePath },
     };
@@ -124,7 +124,7 @@ it("keeps exact shared SQLite ownership separate from the scan agent and physica
       storePath,
     });
     for (const owner of ["ops", "retired"]) {
-      const ownedCfg: OConfig = {
+      const ownedCfg: AurotroneConfig = {
         ...cfg,
         agents: { ...cfg.agents, defaults: { sessionStore: { agentId: owner } } },
       };
@@ -138,7 +138,7 @@ it("keeps exact shared SQLite ownership separate from the scan agent and physica
         ).toMatchObject({ agentId: "ops", sessionKey: "global", storePath });
       }
     }
-    expect(inspectOAgentDatabaseOwner(storePath)).toEqual({
+    expect(inspectAurotroneAgentDatabaseOwner(storePath)).toEqual({
       status: "owned",
       agentId: "main",
     });
@@ -148,15 +148,15 @@ it("keeps exact shared SQLite ownership separate from the scan agent and physica
 it.each(["work", "dashboard:incognito-work"])(
   "resolves the exact %s session without enumerating unrelated rows",
   async (key) => {
-    await withOTestState({ label: "command-exact-session" }, async (state) => {
+    await withAurotroneTestState({ label: "command-exact-session" }, async (state) => {
       const storePath = state.statePath("sessions.sqlite");
       const sessionKey = `agent:main:${key}`;
       const incognito = key.startsWith("dashboard:incognito-");
-      const memoryPath = resolveIncognitoOAgentSqlitePath({ agentId: "main" });
+      const memoryPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
       const cfg = {
         agents: { defaults: {} },
         session: { store: storePath, reset: { mode: "idle", idleMinutes: 60 } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const entry = {
         sessionId: "selected-session",
         updatedAt: Date.now(),
@@ -207,12 +207,12 @@ it.each([
   ["agent:Main:Signal:group:AbCdEf123", "agent:main:signal:group:AbCdEf123"],
   ["agent:main:matrix:channel:!Room:Example.org", "agent:main:matrix:channel:!Room:Example.org"],
 ])("resolves explicit key %s to its persisted locator %s", async (sessionKey, canonicalKey) => {
-  await withOTestState({ label: "command-uppercase-tail-session" }, async (state) => {
+  await withAurotroneTestState({ label: "command-uppercase-tail-session" }, async (state) => {
     const storePath = state.statePath("sessions.sqlite");
     const cfg = {
       agents: { defaults: {} },
       session: { store: storePath, reset: { mode: "idle", idleMinutes: 60 } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const first = await resolveSession({ cfg, sessionKey });
     expect(first.sessionKey).toBe(canonicalKey);
@@ -240,12 +240,12 @@ it.each([
     "agent:main:matrix:channel:!abc123:example.org",
   ],
 ])("keeps case-sensitive peers %s and %s in separate sessions", async (upper, lower) => {
-  await withOTestState({ label: "command-case-sensitive-peers" }, async (state) => {
+  await withAurotroneTestState({ label: "command-case-sensitive-peers" }, async (state) => {
     const storePath = state.statePath("sessions.sqlite");
     const cfg = {
       agents: { defaults: {} },
       session: { store: storePath, reset: { mode: "idle", idleMinutes: 60 } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     for (const sessionKey of [upper, lower]) {
       const created = await resolveSession({ cfg, sessionKey });
@@ -267,11 +267,11 @@ it.each([
 it.each(["agent:main:MAIN", "agent:main:Main"])(
   "routes the mixed-case main alias %s to the configured main session",
   async (sessionKey) => {
-    await withOTestState({ label: "command-main-alias-case" }, async (state) => {
+    await withAurotroneTestState({ label: "command-main-alias-case" }, async (state) => {
       const cfg = {
         agents: { defaults: {} },
         session: { store: state.statePath("sessions.sqlite"), mainKey: "work" },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
 
       expect((await resolveSession({ cfg, sessionKey })).sessionKey).toBe("agent:main:work");
     });
@@ -279,10 +279,10 @@ it.each(["agent:main:MAIN", "agent:main:Main"])(
 );
 
 it("does not provision a missing incognito lookup or select a hidden run-owned entry", async () => {
-  await withOTestState({ label: "command-private-session" }, async (state) => {
+  await withAurotroneTestState({ label: "command-private-session" }, async (state) => {
     const storePath = state.statePath("sessions.sqlite");
     const cfg = { agents: { defaults: {} }, session: { store: storePath } };
-    const incognitoPath = resolveIncognitoOAgentSqlitePath({ agentId: "main" });
+    const incognitoPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
     expect(
       (
         await resolveSessionKeyForRequestCore({
@@ -291,7 +291,7 @@ it("does not provision a missing incognito lookup or select a hidden run-owned e
         })
       ).sessionEntry,
     ).toBeUndefined();
-    expect(isOAgentDatabaseOpen(incognitoPath)).toBe(false);
+    expect(isAurotroneAgentDatabaseOpen(incognitoPath)).toBe(false);
     expect(fs.existsSync(storePath)).toBe(false);
 
     const hidden = resolveInternalSessionEffectsIdentity({ agentId: "main", runId: "hidden-run" });
@@ -312,7 +312,7 @@ it("does not provision a missing incognito lookup or select a hidden run-owned e
 it.for(["key", "id"] as const)(
   "waits for only the selected session's recovery before capturing its entry (%s)",
   async (target, { signal }) => {
-    await withOTestState({ label: "command-session-recovery" }, async (state) => {
+    await withAurotroneTestState({ label: "command-session-recovery" }, async (state) => {
       const storePath = state.statePath("sessions.sqlite");
       const cfg = { agents: { entries: { main: {} } }, session: { store: storePath } };
       const sessionKey = "agent:main:resuming";

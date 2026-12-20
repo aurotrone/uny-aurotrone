@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { setInternalToolTurnCompletion } from "../../../../packages/agent-core/src/internal-hooks.js";

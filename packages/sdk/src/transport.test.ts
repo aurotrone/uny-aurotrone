@@ -7,7 +7,7 @@ import {
   observeGatewayReconnects,
   takeGatewayResponseReceipt,
 } from "./transport.js";
-import type { GatewayEvent, OEvent } from "./types.js";
+import type { GatewayEvent, AurotroneEvent } from "./types.js";
 
 type MockGatewayClientInstance = {
   opts: {
@@ -80,8 +80,8 @@ describe("GatewayClientTransport", () => {
       const transport = new GatewayClientTransport();
       const oc = new Aurotrone({ transport });
       let rawIterator: AsyncIterator<GatewayEvent> | undefined;
-      let freshIterator: AsyncIterator<OEvent> | undefined;
-      let oldIterator: AsyncIterator<OEvent> | undefined;
+      let freshIterator: AsyncIterator<AurotroneEvent> | undefined;
+      let oldIterator: AsyncIterator<AurotroneEvent> | undefined;
       try {
         const connecting = oc.connect();
         const client = gatewayClientMocks.instances[0];

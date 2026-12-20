@@ -1,12 +1,12 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarPolicyModelTests {
     @Test func `all agent Pages restrict roots to selectable agents without discarding visible child trees`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:pin","pinned":true,"childSessions":["agent:ops:child"]},
           {"key":"agent:ops:child","parentSessionKey":"agent:main:pin"},
@@ -28,7 +28,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `all agent Pages retain pinned trees while every Home promotes its conversations`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:main","childSessions":["agent:main:home-child"]},
           {"key":"agent:other:main","childSessions":["agent:other:home-child"]},
@@ -78,7 +78,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `owner pruning retains workspace conflicts for compact child visibility`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:parent",
            "childSessions":["agent:main:a","agent:main:b","agent:main:c","agent:main:d","agent:main:review"],
@@ -106,10 +106,10 @@ struct ChatSessionSidebarPolicyModelTests {
 
     @Test(arguments: ["agent:main:cron:job", "agent:main:system-parent"])
     func `selected ancestry escapes ordinary discovery toggles`(parentKey: String) throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[{"key":"agent:main:child","spawnedBy":"\#(parentKey)","parentSessionKey":"\#(parentKey)"}]}
         """#.utf8)).sessions
-        let lineage = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let lineage = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[{"key":"\#(parentKey)","createdActor":{"type":"system"},"childSessions":["agent:main:child"]}]}
         """#.utf8)).sessions
         let roots = ChatSessionSidebarModel.sections(
@@ -125,7 +125,7 @@ struct ChatSessionSidebarPolicyModelTests {
 
     @Test(arguments: ["self", "other"])
     func `owner filtering promotes matching descendants through excluded parents`(ownerID: String) throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:parent","childSessions":["agent:main:subagent:run"],
            "owner":{"actor":{"type":"human","id":"other"}}},
@@ -148,11 +148,11 @@ struct ChatSessionSidebarPolicyModelTests {
         #expect(roots.first?.children.first?.children.isEmpty == true)
     }
 
-    @Test(arguments: [OChatSidebarStatus.active, .all])
+    @Test(arguments: [AurotroneChatSidebarStatus.active, .all])
     func `active child membership does not hide archived descendants from All`(
-        status: OChatSidebarStatus) throws
+        status: AurotroneChatSidebarStatus) throws
     {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","childSessions":["active","archived-listed"]},
           {"key":"active","parentSessionKey":"parent"},
@@ -172,13 +172,13 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `snoozed list shows an unselected spawned child until it wakes under its parent`() throws {
-        var rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        var rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:parent","childSessions":["agent:main:child"]},
           {"key":"agent:main:child","spawnedBy":"agent:main:parent","snoozedUntil":4102444800000}
         ]}
         """#.utf8)).sessions
-        func roots(_ status: OChatSidebarStatus) -> [ChatSessionSidebarModel.Node] {
+        func roots(_ status: AurotroneChatSidebarStatus) -> [ChatSessionSidebarModel.Node] {
             ChatSessionSidebarModel.sections(
                 sessions: rows, currentSessionKey: "agent:main:parent", query: "",
                 viewOptions: .init(status: status)).flatMap(\.nodes)
@@ -190,9 +190,9 @@ struct ChatSessionSidebarPolicyModelTests {
         #expect(roots(.active).first?.children.map(\.id) == ["agent:main:child"])
     }
 
-    @Test(arguments: [OChatSidebarStatus.active, .snoozed, .all])
-    func `descendants honor the current snooze filter`(status: OChatSidebarStatus) throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+    @Test(arguments: [AurotroneChatSidebarStatus.active, .snoozed, .all])
+    func `descendants honor the current snooze filter`(status: AurotroneChatSidebarStatus) throws {
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","childSessions":["awake","sleeping","unknown"],"snoozedUntil":4102444800000},
           {"key":"awake","parentSessionKey":"parent"},
@@ -211,12 +211,12 @@ struct ChatSessionSidebarPolicyModelTests {
                 (status == .snoozed ? ["sleeping"] : ["awake"])))
     }
 
-    @Test(arguments: [OChatSidebarStatus.all, .archived], [false, true])
+    @Test(arguments: [AurotroneChatSidebarStatus.all, .archived], [false, true])
     func `archived parents hide ordinary children but retain curated and selected roots`(
-        status: OChatSidebarStatus,
+        status: AurotroneChatSidebarStatus,
         selectedChild: Bool) throws
     {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","archived":true,"childSessions":["child","curated"]},
           {"key":"child","parentSessionKey":"parent","archived":true},
@@ -234,7 +234,7 @@ struct ChatSessionSidebarPolicyModelTests {
 
     @Test(arguments: ["parent", "subagent:worker"])
     func `persistent roots retain their fallback beneath archived run ancestry`(archivedKey: String) throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","childSessions":["subagent:worker"],"archived":\#(archivedKey == "parent")},
           {"key":"subagent:worker","parentSessionKey":"parent","childSessions":["child"],
@@ -252,7 +252,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `known queued descendants account for the subagent flag without adding running work`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","hasActiveSubagentRun":true,"childSessions":["subagent:wrapper"]},
           {"key":"subagent:wrapper","hasActiveSubagentRun":true,"childSessions":["subagent:queued"]},
@@ -271,7 +271,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `folded run counts honor explicit inactivity terminal status and archives`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","childSessions":["subagent:inactive","subagent:finished","subagent:archived"]},
           {"key":"subagent:inactive","status":"queued","hasActiveRun":false},
@@ -287,7 +287,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `local sidebar search keeps matching persistent children without their parents`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[{"key":"child","label":"Research plan","spawnedBy":"missing-parent"}]}
         """#.utf8)).sessions
         let roots = ChatSessionSidebarModel.sections(
@@ -297,10 +297,10 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `hydrated descriptors replace selected placeholders without duplicate children`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[{"key":"parent","childSessions":["agent:main:subagent:run"]}]}
         """#.utf8)).sessions
-        let extra = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let extra = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:subagent:run","parentSessionKey":"parent","childSessions":["selected"]},
           {"key":"selected","label":"Release plan","sessionId":"selected-id"}
@@ -315,7 +315,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `child reveal retains selected and folded failure branches but caps quiet rows`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent",
            "childSessions":["a","b","c","d","quiet","read-leaf","branch","selected","working","unread","conflict"]},
@@ -336,7 +336,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `Home projects hidden run load parents and promotes only persistent descendants`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:main:main","childSessions":["agent:main:subagent:run"]},
           {"key":"agent:main:subagent:run","spawnedBy":"agent:main:main","childSessions":["agent:main:child"]},
@@ -363,13 +363,13 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `supplemental global Home promotes its persistent child without becoming a row`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:ops:release-plan","agentId":"ops","sessionId":"release-plan",
            "label":"Release plan","parentSessionKey":"global","spawnedBy":"global"}
         ]}
         """#.utf8)).sessions
-        let extra = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let extra = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"global","agentId":"ops","kind":"global","sessionId":"ops-home",
            "childSessions":["agent:ops:release-plan"]}
@@ -391,7 +391,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `sidebar heartbeat classification precedes creation provenance`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"ordinary"},
           {"key":"unnamed","classification":"heartbeat","createdActor":{"type":"human"}},
@@ -407,7 +407,7 @@ struct ChatSessionSidebarPolicyModelTests {
     }
 
     @Test func `sidebar folds categorized runs but releases categorized persistent children`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"parent","pinned":true,"childSessions":["agent:main:subagent:run","curated","pinned-child"]},
           {"key":"agent:main:subagent:run","category":"Ops","parentSessionKey":"parent",

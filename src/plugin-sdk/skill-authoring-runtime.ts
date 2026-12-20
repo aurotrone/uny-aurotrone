@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureCurrentPluginInstanceAuthority } from "../plugins/plugin-instance-scope.js";
 import * as authoring from "../skills/lifecycle/skill-authoring.js";
 
@@ -24,7 +24,7 @@ export function validateSkillFile(
   });
 }
 
-export type SkillAuthoringTarget = { config: OConfig; agentId: string };
+export type SkillAuthoringTarget = { config: AurotroneConfig; agentId: string };
 
 function captureSkillsRoot(operation: string, target: SkillAuthoringTarget) {
   const authority = captureCurrentPluginInstanceAuthority();
@@ -38,7 +38,7 @@ function captureSkillsRoot(operation: string, target: SkillAuthoringTarget) {
   if (!record.agentSkillsDir) {
     throw new authoring.SkillAuthoringError(
       "no_skills_root",
-      `Plugin ${record.id} declares no agentSkillsDir in o.plugin.json, so it has no skills root to author.`,
+      `Plugin ${record.id} declares no agentSkillsDir in aurotrone.plugin.json, so it has no skills root to author.`,
     );
   }
   const skillsRoot = authoring.resolveAgentSkillsRoot({

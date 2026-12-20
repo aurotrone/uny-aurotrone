@@ -10,8 +10,8 @@ import { getSessionActorStorageBinding } from "../config/sessions/session-actor-
 import { prepareSessionSourceAuthority } from "../config/sessions/session-source-authority.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { sessionCreateHandlers } from "./server-methods/sessions-create.js";
 import { deleteGatewaySession } from "./server-methods/sessions-delete.js";
@@ -38,7 +38,7 @@ afterEach(() => {
 it.each(["reset", "delete"] as const)(
   "creates, reads, and %ss an incognito session without an ambient actor",
   async (operation) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig(cfg);
       await captureRuntimeConfigAsyncReader()();
       const sql = observeHostDataSql();
@@ -91,12 +91,12 @@ it.each(["reset", "delete"] as const)(
 );
 
 it("creates a fresh explicit incognito key under authorization captured before its memory owner exists", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await state.writeConfig(cfg);
     const key = "agent:main:dashboard:incognito-explicit-create";
     const location = {
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
     };
     const client = sharingPolicyClient({ scopes: ["operator.admin"] });
     const requestContext = context();

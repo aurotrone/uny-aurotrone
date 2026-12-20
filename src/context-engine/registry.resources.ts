@@ -22,7 +22,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { ContextEngine } from "./types.js";
 
 const registrationSources = resolveGlobalSingleton(
-  Symbol.for("o.contextEngineRegistrationSources"),
+  Symbol.for("aurotrone.contextEngineRegistrationSources"),
   () => new WeakMap<ContextEngineRegistration, PluginRegistryInspectionResources>(),
 );
 

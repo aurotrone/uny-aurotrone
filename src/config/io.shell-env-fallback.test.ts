@@ -21,7 +21,7 @@ vi.mock("../infra/shell-env.js", async (importOriginal) => ({
 
 describe("config io shell env fallback", () => {
   it("honors deferred shell env fallback when the config file is missing", async () => {
-    await withTempDir("o-shell-env-", async (home) => {
+    await withTempDir("aurotrone-shell-env-", async (home) => {
       const configPath = path.join(home, ".aurotrone", "aurotrone.json");
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       shellEnvMocks.shouldEnableShellEnvFallback.mockReturnValue(true);

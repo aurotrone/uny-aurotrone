@@ -1,7 +1,7 @@
 import {
   type fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import { expect, it, vi } from "vitest";
 import type { SourceStatus } from "../../types.js";
 import { readApiResponse } from "../http.js";
@@ -13,8 +13,8 @@ const network = vi.hoisted(() => ({
   fetch: vi.fn<NonNullable<Parameters<typeof fetchWithSsrFGuard>[0]["fetchImpl"]>>(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (options: Parameters<typeof actual.fetchWithSsrFGuard>[0]) =>

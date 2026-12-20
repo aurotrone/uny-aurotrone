@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { assert, expect, vi } from "vitest";
-import type { OModalDialog } from "../components/modal-dialog.tsx";
+import type { AurotroneModalDialog } from "../components/modal-dialog.tsx";
 
 export function nextFrame() {
   return new Promise<void>((resolve) => {
@@ -8,7 +8,7 @@ export function nextFrame() {
   });
 }
 
-export function afterModalHidden(modal: OModalDialog): Promise<void> {
+export function afterModalHidden(modal: AurotroneModalDialog): Promise<void> {
   const dialog = expectDefined(
     modal.querySelector<HTMLDialogElement>("dialog.oc-modal-dialog"),
     "rendered native modal dialog",
@@ -71,7 +71,7 @@ export function createModalDialogTestFixture(
   const requests: Promise<unknown>[] = [];
   const modals = new Set<HTMLElement>();
   const captureModals = () =>
-    document.body.querySelectorAll("o-modal-dialog").forEach((modal) => modals.add(modal));
+    document.body.querySelectorAll("aurotrone-modal-dialog").forEach((modal) => modals.add(modal));
   const observer = new MutationObserver(captureModals);
   observer.observe(document.body, { childList: true, subtree: true });
   let pendingCleanup: Promise<void> | undefined;
@@ -123,7 +123,7 @@ export function createModalDialogTestFixture(
 export function waitForConfirmDialogActions(): Promise<HTMLElement> {
   return waitForDialog(() =>
     expectDefined(
-      document.body.querySelector<HTMLElement>("o-modal-dialog o-modal-actions"),
+      document.body.querySelector<HTMLElement>("aurotrone-modal-dialog aurotrone-modal-actions"),
       "open confirm dialog",
     ),
   );
@@ -149,7 +149,7 @@ export const waitForRenderedModalDialog = getRenderedModalDialog;
 export async function waitForInputDialog(): Promise<HTMLInputElement> {
   await vi.dynamicImportSettled();
   for (let attempt = 0; attempt < 50; attempt += 1) {
-    const input = document.body.querySelector("o-modal-dialog input");
+    const input = document.body.querySelector("aurotrone-modal-dialog input");
     if (input instanceof HTMLInputElement) {
       return input;
     }
@@ -169,8 +169,8 @@ export async function submitInputDialog(value: string): Promise<void> {
 export async function getRenderedModalDialog(container: ParentNode) {
   const modal = await waitForDialog(() =>
     expectDefined(
-      container.querySelector<OModalDialog>("o-modal-dialog"),
-      "o-modal-dialog",
+      container.querySelector<AurotroneModalDialog>("aurotrone-modal-dialog"),
+      "aurotrone-modal-dialog",
     ),
   );
   await modal.updateComplete;

@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 #if canImport(AppKit)
 import AppKit
 #elseif canImport(UIKit)
@@ -22,7 +22,7 @@ struct ChatToolIconTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let data = try Data(contentsOf: packageRoot.appendingPathComponent(
-            "Sources/OKit/Resources/tool-display.json"))
+            "Sources/AurotroneKit/Resources/tool-display.json"))
         let config = try JSONDecoder().decode(Config.self, from: data)
         for (name, spec) in config.tools {
             #expect(ToolDisplayRegistry.resolve(name: name, args: nil).icon == spec.icon)

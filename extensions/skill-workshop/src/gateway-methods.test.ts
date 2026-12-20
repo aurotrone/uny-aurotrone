@@ -1,8 +1,8 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { canonicalizePath } from "o/plugin-sdk/skill-workshop-host-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { canonicalizePath } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerSkillWorkshopGatewayMethods } from "./gateway-methods.js";
 import { WorkshopReviewNotFoundError } from "./review-undo.js";
@@ -47,7 +47,7 @@ registerSkillWorkshopGatewayMethods(
 async function callGatewayHandler(
   method: string,
   params: Record<string, unknown>,
-  runtimeConfig: OConfig = config,
+  runtimeConfig: AurotroneConfig = config,
 ) {
   let ok: boolean | null = null;
   let response: unknown;
@@ -69,7 +69,7 @@ async function callGatewayHandler(
   return { ok, response, error };
 }
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { ops: {} } },
   plugins: { entries: { "skill-workshop": { config: { autonomous: { mode: "off" } } } } },
   meta: { migrations: { skillWorkshopPlugin: true } },
@@ -172,7 +172,7 @@ describe("skills.workshop gateway methods", () => {
   ])(
     "archives only for a configured agent matched up to ASCII case: %j",
     async (agentId, expected) => {
-      const twoAgents: OConfig = { ...config, agents: { entries: { ops: {}, kops: {} } } };
+      const twoAgents: AurotroneConfig = { ...config, agents: { entries: { ops: {}, kops: {} } } };
       library.archiveWorkshopSkill.mockResolvedValue(change);
 
       const result = await callGatewayHandler(

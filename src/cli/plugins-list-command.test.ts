@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRecord } from "../plugins/registry.js";
 import { createRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import type { PluginsListOptions } from "./plugins-list-command.js";
@@ -10,7 +10,7 @@ type SnapshotPlugin = Pick<PluginRecord, "id" | "enabled"> &
 
 function mockPluginListSnapshot(
   plugins: SnapshotPlugin[],
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   workspaceWarning?: string,
 ): void {
   // mock-isolation: Each plugin-list fixture supplies its config without loading operator state.

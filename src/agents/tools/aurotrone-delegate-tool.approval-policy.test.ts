@@ -3,13 +3,13 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { updateExecApprovals } from "../../infra/exec-approvals-store.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withPreparedToolConstruction } from "../tool-construction-preparation.js";
 import * as callerScope from "./gateway-caller-context.js";
 import { callInProcessGatewayTool } from "./in-process-gateway.js";
-import { createODelegateToolsForRunAsync } from "./o-delegate-tool.js";
+import { createAurotroneDelegateToolsForRunAsync } from "./aurotrone-delegate-tool.js";
 // mock-isolation: Observe the real delegate's proposal admission without applying privileged changes.
 vi.mock("./in-process-gateway.js", () => ({ callInProcessGatewayTool: vi.fn() }));
 const callGateway = vi.mocked(callInProcessGatewayTool);
@@ -20,8 +20,8 @@ afterEach(() => {
 it.each(["inferred", "full", "standing"] as const)(
   "captures the current host floor for a fresh delegated proposal (%s)",
   (mode) =>
-    withOTestState({ scenario: "minimal" }, async () => {
-      const config: OConfig = {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const config: AurotroneConfig = {
         tools: {
           exec: { host: "gateway" },
           ...(mode === "standing" ? { aurotrone: { autoApproveChanges: true } } : {}),
@@ -37,7 +37,7 @@ it.each(["inferred", "full", "standing"] as const)(
       const {
         tools: [tool],
       } = await withPreparedToolConstruction(config, {}, (prepared) =>
-        createODelegateToolsForRunAsync(
+        createAurotroneDelegateToolsForRunAsync(
           {
             sessionAgentId: "main",
             runSessionKey: "agent:main:approval-policy",

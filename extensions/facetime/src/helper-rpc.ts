@@ -1,9 +1,9 @@
 import { createHmac, randomUUID } from "node:crypto";
 import net from "node:net";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { asRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   DIAL_BUNDLES,
   FaceTimeHelperAmbiguousError,

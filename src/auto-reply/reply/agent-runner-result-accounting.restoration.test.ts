@@ -6,7 +6,7 @@ import { readModelFallbackNotice } from "../../shared/model-fallback-notice.js";
 import { useAccountingFixture } from "./agent-runner-accounting.test-support.js";
 import { agentAccountingPersistenceDiagnostic as primary } from "./agent-runner-result-accounting.persistence.test-support.js";
 
-const { database, createFixture } = useAccountingFixture("o-restoration-");
+const { database, createFixture } = useAccountingFixture("aurotrone-restoration-");
 const fallback = { provider: "fallback-fixture", model: "available" };
 afterEach(() => vi.restoreAllMocks());
 

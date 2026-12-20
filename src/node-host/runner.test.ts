@@ -6,8 +6,8 @@ import {
   selectGatewayConnectAuth,
 } from "../../packages/gateway-client/src/connect-auth.js";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
-import { fingerprint } from "../../packages/o-id-protocol/src/index.js";
-import { buildWorld } from "../../packages/o-id-protocol/src/testing/world.js";
+import { fingerprint } from "../../packages/aurotrone-id-protocol/src/index.js";
+import { buildWorld } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import * as oneShotExit from "../cli/one-shot-exit.js";
 import { getConfigResolutionFacts, setConfigResolutionFacts } from "../config/resolution-facts.js";
@@ -15,12 +15,12 @@ import { GatewayClientRequestError, type GatewayClientOptions } from "../gateway
 import { NODE_RUNNER_INVENTORY_UPDATE_METHOD } from "../infra/node-runner-inventory.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import {
-  getExistingOStateSchemaPath,
-  withExistingOStateSchema,
-} from "../state/o-state-db-schema-policy.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  getExistingAurotroneStateSchemaPath,
+  withExistingAurotroneStateSchema,
+} from "../state/aurotrone-state-db-schema-policy.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import * as nodeTunnel from "./o-id-transport.js";
+import * as nodeTunnel from "./aurotrone-id-transport.js";
 import {
   expectCalls,
   expectStartupTimeout,
@@ -123,23 +123,23 @@ describe("runNodeHost", () => {
 
   it("retains managed state admission while an external signal closes the runtime", async () => {
     mocks.useFakeRuntime = true;
-    const statePath = resolveOStateSqlitePath();
+    const statePath = resolveAurotroneStateSqlitePath();
     let cleanupStatePath: string | undefined;
     mocks.activeRuntime.close.mockImplementationOnce(async () => {
-      cleanupStatePath = getExistingOStateSchemaPath();
+      cleanupStatePath = getExistingAurotroneStateSchemaPath();
     });
     await withReadyNodeHost(
       async ({ running, stop }) => {
-        expect(getExistingOStateSchemaPath()).toBeUndefined();
+        expect(getExistingAurotroneStateSchemaPath()).toBeUndefined();
         stop();
         await running;
         expect(cleanupStatePath).toBe(statePath);
         expect(mocks.activeRuntime.close).toHaveBeenCalledOnce();
-        expect(getExistingOStateSchemaPath()).toBeUndefined();
+        expect(getExistingAurotroneStateSchemaPath()).toBeUndefined();
       },
       {},
       undefined,
-      (options) => withExistingOStateSchema({ path: statePath }, () => runNodeHost(options)),
+      (options) => withExistingAurotroneStateSchema({ path: statePath }, () => runNodeHost(options)),
     );
   });
 
@@ -544,8 +544,8 @@ describe("runNodeHost", () => {
       },
       {
         gatewayTarget: {
-          kind: "o-id",
-          oId: {
+          kind: "aurotrone-id",
+          aurotroneId: {
             hostname: world.binding.body.hostname,
             relayUrl: "https://relay.example/",
             discoveryUrl: "https://discovery.example",

@@ -100,7 +100,7 @@ function fixtures(): GatewaySessionRow[] {
     agentStatus: { note: "Checking the patch", expiresAt: Date.now() + 600000 },
   });
   add("channel-fallback", {
-    channelAvatarUrl: "/__o__/channel-avatar/stress-missing",
+    channelAvatarUrl: "/__aurotrone__/channel-avatar/stress-missing",
     hasActiveRun: true,
     status: "running",
   });
@@ -194,7 +194,7 @@ export async function settled(sidebar: Awaited<ReturnType<typeof mountSidebar>>[
   await vi.dynamicImportSettled();
   await sidebar.updateComplete;
   await Promise.all(
-    [...sidebar.querySelectorAll("o-viewer-avatar")].map((x) => x.updateComplete),
+    [...sidebar.querySelectorAll("aurotrone-viewer-avatar")].map((x) => x.updateComplete),
   );
   await new Promise<void>((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));

@@ -1,6 +1,6 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCallDeliveryRuntime } from "./call-delivery-runtime.js";
 import { normalizeVoiceCallConfig } from "./config.js";

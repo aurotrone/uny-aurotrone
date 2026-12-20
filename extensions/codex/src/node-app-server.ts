@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import type {
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicy,
-} from "o/plugin-sdk/plugin-entry";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicy,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveCodexWorkerAppServerCommand } from "./node-app-server-command.js";
 import { parseCodexNodePlacementWorkspace } from "./node-exec-server.js";
 
@@ -26,7 +26,7 @@ function parseRequest(value: unknown) {
   };
 }
 
-export function createCodexNodeAppServerCommand(): OPluginNodeHostCommand {
+export function createCodexNodeAppServerCommand(): AurotronePluginNodeHostCommand {
   const activeProcesses = new Set<() => Promise<void>>();
   const command = resolveCodexWorkerAppServerCommand();
   return {
@@ -79,7 +79,7 @@ export function createCodexNodeAppServerCommand(): OPluginNodeHostCommand {
   };
 }
 
-export function createCodexNodeAppServerInvokePolicy(): OPluginNodeInvokePolicy {
+export function createCodexNodeAppServerInvokePolicy(): AurotronePluginNodeInvokePolicy {
   return {
     commands: [resolveCodexWorkerAppServerCommand()],
     dangerous: true,

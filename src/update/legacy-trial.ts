@@ -9,7 +9,7 @@ import { persistInterruptedUpdateObservationAsync } from "../infra/update-run-in
 import { getUpdateRunAsync } from "../infra/update-run-reader.js";
 import { isUpdateRepairRun } from "../infra/update-run-record.js";
 import { recordUpdateRunStepAsync } from "../infra/update-run-write.async.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { resolveRuntimeServiceBuildId, VERSION } from "../version.js";
 import {
   legacyTrialReceipt,
@@ -59,7 +59,7 @@ export async function prepareLegacyTrialRun(
   ) {
     return;
   }
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const run = await getUpdateRunAsync(runId, { env, path: context.admission.databasePath });
   if (
     !run ||
@@ -118,7 +118,7 @@ export async function disarmLegacyTrial(
 }
 
 export async function recoverLegacyTrialRun(receipt: LegacyTrialReceipt): Promise<boolean> {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const result = await persistInterruptedUpdateObservationAsync(context, {
     legacyReady: receipt,
     detail: "The selected legacy Git release is core-ready after its original updater exited.",

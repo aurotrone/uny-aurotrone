@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildGatewaySessionRow } from "./session-utils-row.js";
 
 const channelKey = "agent:main:mattermost:channel:chan-alpha";
@@ -44,10 +44,10 @@ it.each<{ name: string; key: string; entry: Partial<SessionEntry>; model: string
     model: "gpt-5.6-sol",
   },
 ])("selects the reply path's model for $name", async ({ key, entry, model }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", label: "row-channel-model" },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir, model: "openai/gpt-5.6-sol" } },
         channels: { modelByChannel: { mattermost: { "chan-alpha": "openai/gpt-5.6-luna" } } },
       };
@@ -73,10 +73,10 @@ it.each<{ name: string; key: string; entry: Partial<SessionEntry>; model: string
 });
 
 it("keeps the last run's fallback model separate from the mapped selection", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", label: "row-channel-active" },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir, model: "openai/gpt-5.6-sol" } },
         channels: { modelByChannel: { mattermost: { "chan-alpha": "openai/gpt-5.6-luna" } } },
       };

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { requireGit } from "../agents/worktrees/git.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   CarryWorkRefusedError,
   importCarriedWork,
@@ -14,7 +14,7 @@ const commit = ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.tes
 const routes = ["a .git file", "alternates", "symlinked objects and refs", "an unreadable folder"];
 
 it("refuses an unrelated branch even when its clone has the project tip", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const project = path.join(state.root, "project");
     await fs.mkdir(project);
     await requireGit(project, ["init", "-q", "-b", "main"]);
@@ -24,7 +24,7 @@ it("refuses an unrelated branch even when its clone has the project tip", async 
     await requireGit(checkout, ["switch", "--orphan", "unrelated"]);
     await requireGit(checkout, [...commit, "--allow-empty", "-m", "Unrelated work"]);
 
-    const refName = "refs/o/carry/review";
+    const refName = "refs/aurotrone/carry/review";
     const carry = (checkoutPath: string) =>
       importCarriedWork({
         source: { kind: "host", workspaceDir: state.workspaceDir },
@@ -44,7 +44,7 @@ it("refuses an unrelated branch even when its clone has the project tip", async 
 it.each(routes)(
   "refuses and does not list a host checkout whose Git data has %s",
   async (route) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const project = path.join(state.root, "project");
       await fs.mkdir(project);
       await requireGit(project, ["init", "-q", "-b", "main"]);
@@ -86,7 +86,7 @@ it.each(routes)(
           source: { kind: "host", workspaceDir: state.workspaceDir },
           checkout: "checkout",
           projectRoot: project,
-          refName: "refs/o/carry/review",
+          refName: "refs/aurotrone/carry/review",
           assertCurrent() {},
         });
         await expect(refused).rejects.toBeInstanceOf(CarryWorkRefusedError);

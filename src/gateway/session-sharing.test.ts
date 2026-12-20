@@ -5,10 +5,10 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { readSessionMembersInWorker } from "../config/sessions/session-sharing-store.js";
 import { addSessionMember } from "../config/sessions/session-sharing-store.native.js";
 import { registerRpcSource } from "../sessions/session-controller.rpc-sources.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { authorizeOperatorScopesForMethod } from "./method-scopes.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
@@ -45,7 +45,7 @@ afterEach(() => {
   for (const release of authorizationReleases.splice(0)) {
     release();
   }
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 async function captureMutationAuthorization(
@@ -70,7 +70,7 @@ function isListed(
 
 describe("session sharing policy", () => {
   it("reserves communication changes for the direct human creator or administrator", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const creator = roleClient("write", "communication-creator");
@@ -116,7 +116,7 @@ describe("session sharing policy", () => {
   it.each(["view", "invited"] as const)(
     "keeps %s membership reads while limiting narrow writes to the caller's own rows",
     async (role) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async () => {
           const cfg = rolePolicyConfig();
@@ -186,7 +186,7 @@ describe("session sharing policy", () => {
   );
 
   it("denies starting a run on an existing foreign-agent session despite foreign-session write access", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig(["guest-agent"]);
       setRuntimeConfigSnapshot(cfg);
       const writer = roleClient("write", "foreign-agent-writer");
@@ -246,7 +246,7 @@ describe("session sharing policy", () => {
   });
 
   it("admits MCP App tool operations only in sessions meeting the requester's sandbox policy", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       cfg.gateway!.roles!.definitions!.write!.sandbox = "required";
       setRuntimeConfigSnapshot(cfg);
@@ -316,7 +316,7 @@ describe("session sharing policy", () => {
   });
 
   it("enforces closed role ceilings above shared visibility while preserving explicit membership and admin access", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const owner = roleClient("none", "owner");
@@ -443,7 +443,7 @@ describe("session sharing policy", () => {
   });
 
   it("keeps draft and incognito carve-outs even for roles permitting foreign-session writes", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const writer = roleClient("write", "draft-writer");
@@ -482,7 +482,7 @@ describe("session sharing policy", () => {
   });
 
   it("hides foreign cron sessions with none access across listings, reads, mutations, and broadcasts", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const creator = roleClient("none", "cron-creator");
@@ -634,7 +634,7 @@ describe("session sharing policy", () => {
   });
 
   it("requires participation for categorized adoption and message-cut lifecycle targets", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = {};
       setRuntimeConfigSnapshot(cfg);
       const sessionKey = "agent:main:dashboard:categorized-adoption";
@@ -681,7 +681,7 @@ describe("session sharing policy", () => {
   it.each(["read-only", "suggest"] as const)(
     "preserves visibility-authorized owner assignment for %s sessions at commit",
     async (visibility) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async () => {
           const cfg = {};
@@ -765,7 +765,7 @@ describe("session sharing policy", () => {
   });
 
   it("keeps incognito admin-only while treating identityless connections as owner-equivalent", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = {};
       setRuntimeConfigSnapshot(cfg);
       const sessionKey = "agent:main:dashboard:incognito-private";
@@ -839,7 +839,7 @@ describe("session sharing policy", () => {
   });
 
   it("keeps agent scope for progress cards and indirect run and approval authorization", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = {
         agents: { entries: { main: {}, work: {} } },
       } as never;

@@ -3,7 +3,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { err, ok, type Result } from "@aurotrone/normalization-core/result";
 import { estimateWorkerInputBytes } from "../../infra/worker-input-bytes.js";
 import type { WorkerTaskResponse } from "../../infra/worker-task-pool.types.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import type { CombinedSessionStoreTopologyRequest } from "./combined-store.types.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
 import { decodeSessionTranscriptWorkerReadError } from "./session-history-worker-errors.js";
@@ -554,7 +554,7 @@ const readers: Readers & ThisType<ReaderContext> = {
   ),
 };
 
-function sessionDiscoveryConfig({ agents, acp, session }: OConfig) {
+function sessionDiscoveryConfig({ agents, acp, session }: AurotroneConfig) {
   return { agents, acp, session };
 }
 

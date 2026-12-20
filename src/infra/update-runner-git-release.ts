@@ -458,7 +458,7 @@ export async function updateGitRelease(params: GitReleaseParams, prepareOnly?: t
     const smoke = await runStep(
       step(
         "git-release-smoke",
-        [opts.releaseNode ?? process.execPath, path.join(releaseRoot, "o.mjs"), "--version"],
+        [opts.releaseNode ?? process.execPath, path.join(releaseRoot, "aurotrone.mjs"), "--version"],
         releaseRoot,
         defaultCommandEnv,
       ),

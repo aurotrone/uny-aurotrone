@@ -9,9 +9,9 @@ import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-mo
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import "../llm/ai-transport-host.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runCronIsolatedAgentTurn } from "./isolated-agent/run.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "./scheduled-occurrence.test-support.js";
 import { cronTestJob } from "./service.fixture-builders.test-support.js";
@@ -64,7 +64,7 @@ it.each<ModelCase>([
 ])(
   "honors stored cron session fallback policy for %s",
   async (_name, modelOverrideSource, payload, expected, failure) => {
-    await withOTestState({ label: "cron-session-model" }, async (state) => {
+    await withAurotroneTestState({ label: "cron-session-model" }, async (state) => {
       installPrivateUpdateHandoffStore(state.root);
       const requests: string[] = [];
       const providerFetch: typeof fetch = async (input, init) => {
@@ -104,7 +104,7 @@ it.each<ModelCase>([
       vi.spyOn(globalThis, "fetch").mockImplementation(providerFetch);
       vi.spyOn(getAiTransportHost(), "buildModelFetch").mockReturnValue(providerFetch);
       const routeParams = { agentRuntime: { id: "aurotrone" }, params: { transport: "sse" } };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: {

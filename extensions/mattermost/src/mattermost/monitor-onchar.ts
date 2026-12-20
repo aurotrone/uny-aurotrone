@@ -1,4 +1,4 @@
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_ONCHAR_PREFIXES = [">", "!"];
 

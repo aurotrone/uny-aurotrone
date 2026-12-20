@@ -4,8 +4,8 @@ import { expect, onTestFinished } from "vitest";
 import { writeManagedGitHubProfileFiles } from "../../agents/github-tool-profile-files.js";
 import { resolveManagedGitHubProfileDir } from "../../agents/github-tool-profile-path.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createNodeWorkspaceTransferService } from "./node-workspace-transfer-service.js";
 import { startNodeWorkspaceTransferTestServer } from "./node-workspace-transfer.test-support.js";
 import type { WorkerEnvironmentStore } from "./store.js";
@@ -54,7 +54,7 @@ export async function createRepositoryNodeFixture({
   onTestFinished(async () => {
     await server.close();
     await workspaceTransfer.closeAll();
-    await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
   });
   return { runtime, workspaceTransfer, gatewayUrl: server.gatewayUrl };
 }

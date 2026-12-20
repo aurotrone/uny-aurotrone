@@ -64,9 +64,9 @@ Object.assign(process.env, {
     .join(" "),
 });
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { prepareSessionCostUsageRefreshLock } =
   await import("../../src/infra/session-cost-usage-cache.sqlite.js");
 const { partitionUsageCostRollup, usageCostPartitionKey, USAGE_COST_PARTITION_SCOPE } =
@@ -107,7 +107,7 @@ const encoded = partitionUsageCostRollup({
   rollup,
 });
 const agentId = "rollup-write";
-const opened = openOAgentDatabase({ agentId });
+const opened = openAurotroneAgentDatabase({ agentId });
 const db = opened.db;
 const id = (i: number) =>
   `/synthetic/agents/rollup-write/sessions/session-${String(i).padStart(6, "0")}.jsonl`;
@@ -249,6 +249,6 @@ try {
   }
 } finally {
   await owner.release();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as yieldImmediate } from "node:timers/promises";
-import type { setActiveEmbeddedRun } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import type { setActiveEmbeddedRun } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import {
   activatePluginForTest,
   loadUserTurnTranscriptRecorderFactoryForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createAsyncGate } from "../../../test-support/async-gate.test-support.js";
-import { prependCodexOPromptContext } from "./attempt-context.js";
+import { prependCodexAurotronePromptContext } from "./attempt-context.js";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { CODEX_TURN_START_TEXT_INPUT_MAX_CHARS } from "./context-engine-projection.js";
 import { createDynamicToolCall } from "./dynamic-tools.test-support.js";
@@ -40,10 +40,10 @@ import {
   createSteeringRecorder,
 } from "./run-attempt.steering.test-support.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
   const { createSteeringRuntimeMock } = await import("./run-attempt.steering.test-helpers.js");
   return createSteeringRuntimeMock(
-    await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>(),
+    await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>(),
   );
 });
 
@@ -116,7 +116,7 @@ it("checks authored quotes from two steering submissions consumed in one native 
   const name = "quote_probe";
   await fs.mkdir(plugin);
   await fs.writeFile(
-    path.join(plugin, "o.plugin.json"),
+    path.join(plugin, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "quote-probe",
       contracts: { tools: [name] },
@@ -139,7 +139,7 @@ it("checks authored quotes from two steering submissions consumed in one native 
   const params = createSteeringParams();
   params.runtimePlan = createCodexRuntimePlanFixture();
   setCodexTestModelSupportsTools(params, true);
-  const storePath = path.join(tempDir, "o-agent.sqlite");
+  const storePath = path.join(tempDir, "aurotrone-agent.sqlite");
   params.config = {
     session: { store: storePath },
     plugins: { allow: ["quote-probe"], load: { paths: [plugin] } },
@@ -162,7 +162,7 @@ it("checks authored quotes from two steering submissions consumed in one native 
   const decoration = "The workspace says London.";
   params.agentId = target.agentId;
   params.sessionTarget = target;
-  params.prompt = prependCodexOPromptContext(opener, decoration);
+  params.prompt = prependCodexAurotronePromptContext(opener, decoration);
   params.transcriptPrompt = opener;
   params.userTurnTranscriptRecorder = record(opener);
   await params.userTurnTranscriptRecorder.persistApproved();
@@ -517,7 +517,7 @@ it.each([
           message?: {
             role: string;
             content: string | Array<{ type: string; text?: string }>;
-            __o?: { mirrorIdentity?: string };
+            __aurotrone?: { mirrorIdentity?: string };
             provenance?: JsonObject;
           };
         }
@@ -534,7 +534,7 @@ it.each([
             {
               role: message.role,
               text,
-              mirrorIdentity: message["__o"]?.mirrorIdentity,
+              mirrorIdentity: message["__aurotrone"]?.mirrorIdentity,
               ...(message.provenance ? { provenance: message.provenance } : {}),
             },
           ]

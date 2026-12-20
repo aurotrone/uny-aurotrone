@@ -6,20 +6,20 @@ import { drainStoreWriterQueuesForTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import * as admissionTurn from "../infra/sqlite-database-admission-turn.js";
-import { withOAgentDatabaseWrite as writeDatabase } from "../plugin-sdk/sqlite-runtime.js";
+import { withAurotroneAgentDatabaseWrite as writeDatabase } from "../plugin-sdk/sqlite-runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  borrowOAgentDatabase as borrowDatabase,
-  closeOAgentDatabasesForTest as closeDatabases,
-  getOAgentDatabaseIfOpen as getOpenDatabase,
-  openOAgentDatabase as openDatabase,
-} from "./o-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "./o-agent-write-admission-state.js";
+  borrowAurotroneAgentDatabase as borrowDatabase,
+  closeAurotroneAgentDatabasesForTest as closeDatabases,
+  getAurotroneAgentDatabaseIfOpen as getOpenDatabase,
+  openAurotroneAgentDatabase as openDatabase,
+} from "./aurotrone-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "./aurotrone-agent-write-admission-state.js";
 import {
-  runOAgentWorkerWrite as workerWrite,
-  runOAgentWriteAdmission as admitWrite,
-} from "./o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite as workerWrite,
+  runAurotroneAgentWriteAdmission as admitWrite,
+} from "./aurotrone-agent-write-admission.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -28,8 +28,8 @@ describe("agent database write admission", () => {
   const releases: Array<() => void> = [];
 
   beforeEach(() => {
-    const root = fs.realpathSync(tempDirs.make("o-agent-write-admission-"));
-    options = { agentId: "main", path: path.join(root, "o-agent.sqlite") };
+    const root = fs.realpathSync(tempDirs.make("aurotrone-agent-write-admission-"));
+    options = { agentId: "main", path: path.join(root, "aurotrone-agent.sqlite") };
   });
 
   afterEach(async () => {
@@ -167,7 +167,7 @@ describe("agent database write admission", () => {
       const originalState = path.join(firstDirectory, "state");
       const stateDirectory = mode === "state directory";
       const selectedPath = stateDirectory
-        ? path.join(originalState, "agents/main/agent/o-agent.sqlite")
+        ? path.join(originalState, "agents/main/agent/aurotrone-agent.sqlite")
         : options.path;
       fs.mkdirSync(secondDirectory);
       const borrowed = mode === "borrowed" ? borrowDatabase(options) : undefined;
@@ -197,8 +197,8 @@ describe("agent database write admission", () => {
         expect(fs.existsSync(selectedPath)).toBe(true);
         expect(fs.existsSync(path.join(secondDirectory, path.basename(options.path)))).toBe(false);
         if (stateDirectory) {
-          expect(fs.existsSync(path.join(originalState, "state/o.sqlite"))).toBe(true);
-          expect(fs.existsSync(path.join(secondDirectory, "state/state/o.sqlite"))).toBe(
+          expect(fs.existsSync(path.join(originalState, "state/aurotrone.sqlite"))).toBe(true);
+          expect(fs.existsSync(path.join(secondDirectory, "state/state/aurotrone.sqlite"))).toBe(
             false,
           );
         }

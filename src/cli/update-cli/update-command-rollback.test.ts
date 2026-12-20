@@ -20,7 +20,7 @@ import type { PluginCohortRecoveryPair } from "../../infra/update-plugin-cohort-
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import * as processRunner from "../../process/exec.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import type { UpdateConfigSnapshot } from "./update-command-config-snapshot.js";
 import { resultFixture, stepFixture } from "./update-command-fixtures.test-support.js";
 import { inspectManagedGatewayServiceBeforeUpdate } from "./update-command-service-plan.js";
@@ -75,7 +75,7 @@ let candidateRoot: string;
 let previousRoot: string;
 let serviceStateDir: string;
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   dirs.cleanup();
@@ -382,8 +382,8 @@ it.for([
       pluginValidation: "skip",
     }).readConfigFileSnapshot();
     let activationConfig: UpdateConfigSnapshot | undefined;
-    const shared = path.join(stateDir, "state/o.sqlite");
-    const agent = path.join(stateDir, "agents/main/agent/o-agent.sqlite");
+    const shared = path.join(stateDir, "state/aurotrone.sqlite");
+    const agent = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
     if (change !== "new-shared-deferred") {
       setVersion(shared, 7);
     }
@@ -808,8 +808,8 @@ it.for([
   "no-baseline",
 ] as const)("refuses rollback after %s without marking data at risk", async (failure) => {
   const env = { AUROTRONE_STATE_DIR: serviceStateDir };
-  const agent = path.join(serviceStateDir, "agents/main/agent/o-agent.sqlite");
-  setVersion(path.join(serviceStateDir, "state/o.sqlite"), 7);
+  const agent = path.join(serviceStateDir, "agents/main/agent/aurotrone-agent.sqlite");
+  setVersion(path.join(serviceStateDir, "state/aurotrone.sqlite"), 7);
   setVersion(agent, 3);
   const { configSnapshot, schemaVersions } = await readRollbackFixtureState(serviceStateDir, env);
   if (failure === "schema-read-denied") {
@@ -848,7 +848,7 @@ it.for([
 
 it("keeps the risk when configuration cannot be restored after the package was", async () => {
   const env = { AUROTRONE_STATE_DIR: serviceStateDir };
-  setVersion(path.join(serviceStateDir, "state/o.sqlite"), 7);
+  setVersion(path.join(serviceStateDir, "state/aurotrone.sqlite"), 7);
   const configDir = dirs.make("rollback-config-restore-");
   const configPath = path.join(configDir, "aurotrone.json");
   const original = '{"gateway":{"mode":"local","port":19101}}\n';
@@ -898,7 +898,7 @@ it
   "keeps the risk when the recheck after a %s restore cannot be read",
   async (restored) => {
     const env = { AUROTRONE_STATE_DIR: serviceStateDir };
-    const agent = path.join(serviceStateDir, "agents/main/agent/o-agent.sqlite");
+    const agent = path.join(serviceStateDir, "agents/main/agent/aurotrone-agent.sqlite");
     const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
     setVersion(agent, 3);
     const { configSnapshot, schemaVersions } = await readRollbackFixtureState(serviceStateDir, env);

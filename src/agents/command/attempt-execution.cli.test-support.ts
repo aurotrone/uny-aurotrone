@@ -2,12 +2,12 @@ import path from "node:path";
 import { expect, it, vi, type Mock } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { resolveSessionPinnedHarnessId } from "../../sessions/agent-harness-session-key.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { listOAgentDatabasesForTest } from "../../state/o-agent-db.test-support.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { listAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.test-support.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -25,11 +25,11 @@ import { createCompletionHandoff } from "./attempt-execution.announce.test-suppo
 import type { runAgentAttempt } from "./attempt-execution.js";
 
 export function resetCliAttemptFixtureDatabases(suiteRoot: string): void {
-  for (const database of listOAgentDatabasesForTest()) {
+  for (const database of listAurotroneAgentDatabasesForTest()) {
     if (!database.path.startsWith(`${suiteRoot}${path.sep}`)) {
       continue;
     }
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (fixture) =>
         fixture.db.exec(`
           DELETE FROM session_transcript_fts;
@@ -91,7 +91,7 @@ export function makeRunAgentAttemptParams(
     providerOverride: provider,
     originalProvider: provider,
     modelOverride: model,
-    cfg: {} as OConfig,
+    cfg: {} as AurotroneConfig,
     sessionId: overrides.sessionEntry.sessionId,
     sessionAgentId: "main",
     sessionFile: path.join(overrides.workspaceDir, "session.jsonl"),
@@ -157,7 +157,7 @@ export function makeCliResult(text: string, sessionId = "session-cli"): Embedded
   };
 }
 
-export function cliRuntimeConfig(modelRef: string, runtime: string): OConfig {
+export function cliRuntimeConfig(modelRef: string, runtime: string): AurotroneConfig {
   return { agents: { defaults: { models: { [modelRef]: { agentRuntime: { id: runtime } } } } } };
 }
 
@@ -200,7 +200,7 @@ export async function runTrustedClaudeCompletionForTest({
     inheritedToolDeny: ["exec"],
   };
 
-  const sessionEntry = makeSessionEntry("o-session-cli-trusted-announce");
+  const sessionEntry = makeSessionEntry("aurotrone-session-cli-trusted-announce");
   const sessionStore: Record<string, SessionEntry> = {
     [trustedSessionKey]: sessionEntry,
     [trustedChildSessionKey]: trustedChildEntry,

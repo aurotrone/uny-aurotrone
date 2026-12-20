@@ -9,14 +9,14 @@ import { runWithDoctorMigrationBackup } from "../infra/update-doctor-migration-a
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import {
-  createODatabaseMaintenanceScope,
-  getODatabaseMaintenanceScope,
-  type ODatabaseMaintenanceScope,
-} from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { admitOMaintenanceLiveAuthorityReads } from "../state/o-state-maintenance-context.js";
+  createAurotroneDatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
+  type AurotroneDatabaseMaintenanceScope,
+} from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
 import { assertDoctorAgentLeaseAdmission } from "./doctor-agent-lease-refusal.js";
 import { acquireDoctorGatewayMaintenanceOwner } from "./doctor-maintenance-foreground.js";
 import { traceDoctorMaintenancePending } from "./doctor-maintenance-pending.js";
@@ -37,8 +37,8 @@ export async function createDoctorMaintenanceState(options: {
   const { params, env, settle } = options;
   const { resolveLegacyStateConfigPath, resolvePendingLegacyStateDirMigrationPaths } =
     await import("../infra/state-migrations.state-dir.js");
-  let resources: ODatabaseMaintenanceScope | undefined;
-  let resourcesParent: ODatabaseMaintenanceScope | undefined;
+  let resources: AurotroneDatabaseMaintenanceScope | undefined;
+  let resourcesParent: AurotroneDatabaseMaintenanceScope | undefined;
   let inspections: ReturnType<typeof createSqliteReadOnlyWorkerScope> | undefined;
   let owner: Awaited<ReturnType<typeof acquireDoctorGatewayMaintenanceOwner>> | undefined;
   const runOwnerCheck = (check: () => void) =>
@@ -48,7 +48,7 @@ export async function createDoctorMaintenanceState(options: {
     params.lendPolicyCustody?.(
       next && {
         assertCurrent: (policy) =>
-          getStateDatabaseSchemaLease(resolveOStateSqlitePath(selectedEnv))
+          getStateDatabaseSchemaLease(resolveAurotroneStateSqlitePath(selectedEnv))
             ? policy()
             : runOwnerCheck(() => next.assertCurrent(policy)),
       },
@@ -107,9 +107,9 @@ export async function createDoctorMaintenanceState(options: {
             drainRoot === undefined
               ? undefined
               : async () => {
-                  const { closeOAgentDatabasesAsync } =
-                    await import("../state/o-agent-db-lifecycle.js");
-                  await closeOAgentDatabasesAsync(drainRoot);
+                  const { closeAurotroneAgentDatabasesAsync } =
+                    await import("../state/aurotrone-agent-db-lifecycle.js");
+                  await closeAurotroneAgentDatabasesAsync(drainRoot);
                 },
           ),
         () => {
@@ -163,8 +163,8 @@ export async function createDoctorMaintenanceState(options: {
     try {
       acquired.assertCurrent(options.assertCurrent);
       assertAdmission?.();
-      resourcesParent = getODatabaseMaintenanceScope();
-      resources = createODatabaseMaintenanceScope({
+      resourcesParent = getAurotroneDatabaseMaintenanceScope();
+      resources = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         sqliteIntegrityCheck: params.integrityCheck,
         assertDatabaseAccess: acquired.assertDatabaseAccess,
@@ -177,7 +177,7 @@ export async function createDoctorMaintenanceState(options: {
       });
       if (liveAuthorityReadsAdmitted) {
         resources.run(() =>
-          admitOMaintenanceLiveAuthorityReads(resolveOStateSqlitePath(selectedEnv)),
+          admitAurotroneMaintenanceLiveAuthorityReads(resolveAurotroneStateSqlitePath(selectedEnv)),
         );
       }
       inspections = createSqliteReadOnlyWorkerScope({
@@ -238,7 +238,7 @@ export async function createDoctorMaintenanceState(options: {
         );
       }
       const acquired = await acquireDoctorGatewayMaintenanceOwner(
-        path.resolve(resolveOStateSqlitePath(selectedEnv)),
+        path.resolve(resolveAurotroneStateSqlitePath(selectedEnv)),
         selectedEnv,
         {
           ...params,
@@ -262,7 +262,7 @@ export async function createDoctorMaintenanceState(options: {
       }
       if (!capture || isStatePostgres()) {
         resources!.run(() =>
-          admitOMaintenanceLiveAuthorityReads(resolveOStateSqlitePath(selectedEnv)),
+          admitAurotroneMaintenanceLiveAuthorityReads(resolveAurotroneStateSqlitePath(selectedEnv)),
         );
         liveAuthorityReadsAdmitted = true;
       }
@@ -282,9 +282,9 @@ export async function createDoctorMaintenanceState(options: {
         );
       }
       owner!.assertCurrent(options.assertCurrent);
-      const sourceDatabase = resolveOStateSqlitePath(selectedEnv);
+      const sourceDatabase = resolveAurotroneStateSqlitePath(selectedEnv);
       await closeResources(sourceDir);
-      await owner!.run(() => closeOStateDatabaseByPathAsync(sourceDatabase));
+      await owner!.run(() => closeAurotroneStateDatabaseByPathAsync(sourceDatabase));
       await settleCapture();
       await owner!.release();
       setOwner(undefined);
@@ -313,9 +313,9 @@ export async function createDoctorMaintenanceState(options: {
         return { changes: [], warnings: [] };
       }
       const { repairDoctorSqliteNoCow } = await import("./doctor-sqlite-nocow.js");
-      const { closeAgentDatabaseReaders } = await import("../state/o-agent-db-readers.js");
+      const { closeAgentDatabaseReaders } = await import("../state/aurotrone-agent-db-readers.js");
       const stateDir = resolveStateDir(selectedEnv);
-      const databasePath = resolveOStateSqlitePath(selectedEnv);
+      const databasePath = resolveAurotroneStateSqlitePath(selectedEnv);
       assertOwnerCurrent();
       await closeResources(stateDir);
       try {
@@ -326,7 +326,7 @@ export async function createDoctorMaintenanceState(options: {
           ],
         );
         const result = await owner!.run(async () => {
-          await closeOStateDatabaseByPathAsync(databasePath);
+          await closeAurotroneStateDatabaseByPathAsync(databasePath);
           await assertDoctorAgentLeaseAdmission(selectedEnv, options.signal);
           return repairDoctorSqliteNoCow({
             paths,
@@ -343,14 +343,14 @@ export async function createDoctorMaintenanceState(options: {
     },
     async enableSqliteReclamation(agents: readonly AgentDatabaseMigrationTarget[]) {
       const { enableDoctorSqliteReclamation } = await import("./doctor-sqlite-reclamation.js");
-      const { closeOAgentDatabaseByPathAsync } =
-        await import("../state/o-agent-db-lifecycle.js");
-      const databasePath = resolveOStateSqlitePath(selectedEnv);
+      const { closeAurotroneAgentDatabaseByPathAsync } =
+        await import("../state/aurotrone-agent-db-lifecycle.js");
+      const databasePath = resolveAurotroneStateSqlitePath(selectedEnv);
       options.signal.throwIfAborted();
       assertOwnerCurrent();
       await resources!.run(async () => {
         for (const agent of agents) {
-          await closeOAgentDatabaseByPathAsync(agent.path, agent.agentId);
+          await closeAurotroneAgentDatabaseByPathAsync(agent.path, agent.agentId);
         }
       });
       await closeResources(null);
@@ -358,7 +358,7 @@ export async function createDoctorMaintenanceState(options: {
       let result: { warnings: string[] } | undefined;
       try {
         result = await owner!.run(async () => {
-          await closeOStateDatabaseByPathAsync(databasePath);
+          await closeAurotroneStateDatabaseByPathAsync(databasePath);
           await assertDoctorAgentLeaseAdmission(selectedEnv, options.signal);
           return enableDoctorSqliteReclamation({
             env: selectedEnv,

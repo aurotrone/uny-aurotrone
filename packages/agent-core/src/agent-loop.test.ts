@@ -304,7 +304,7 @@ describe("agentLoop tool termination", () => {
     expect(observe).toHaveBeenCalledExactlyOnceWith(search);
     expect(agent.state.messages.at(-1)).toMatchObject({
       role: "assistant",
-      __o: { turnTainted: true },
+      __aurotrone: { turnTainted: true },
     });
   });
 
@@ -328,7 +328,7 @@ describe("agentLoop tool termination", () => {
         (message): message is AssistantMessage => message.role === "assistant",
       );
       const metadata = (message: AgentMessage | undefined) =>
-        message ? (message as unknown as Record<string, unknown>)["__o"] : undefined;
+        message ? (message as unknown as Record<string, unknown>)["__aurotrone"] : undefined;
 
       expect(metadata(toolResult)).toEqual(
         tainted ? { resultContentSource: "network" } : undefined,
@@ -505,8 +505,8 @@ describe("agentLoop tool termination", () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: "tool_execution_end", executionStarted: false }),
     );
-    expect((toolResult as unknown as { __o?: unknown })?.["__o"]).toBeUndefined();
-    expect((assistant as unknown as { __o?: unknown })?.["__o"]).toBeUndefined();
+    expect((toolResult as unknown as { __aurotrone?: unknown })?.["__aurotrone"]).toBeUndefined();
+    expect((assistant as unknown as { __aurotrone?: unknown })?.["__aurotrone"]).toBeUndefined();
   });
 
   it.each([
@@ -544,7 +544,7 @@ describe("agentLoop tool termination", () => {
       expect(events).toContainEqual(
         expect.objectContaining({ type: "tool_execution_end", executionStarted: true }),
       );
-      expect((toolResult as unknown as { __o?: unknown })?.["__o"]).toEqual(
+      expect((toolResult as unknown as { __aurotrone?: unknown })?.["__aurotrone"]).toEqual(
         tainted ? { resultContentSource: "network" } : undefined,
       );
     },
@@ -890,7 +890,7 @@ describe("agentLoop tool termination", () => {
     expect(
       abortedMessages
         .filter((message) => message.role === "toolResult")
-        .every((message) => !(message as unknown as { __o?: unknown })["__o"]),
+        .every((message) => !(message as unknown as { __aurotrone?: unknown })["__aurotrone"]),
     ).toBe(true);
     expect(endEvents).toHaveLength(2);
     expect(endEvents).toEqual(
@@ -994,7 +994,7 @@ describe("steering waiting before a parallel batch", () => {
   const steer = { role: "user" as const, content: "wait", timestamp: 2 };
   const systemUpdate = {
     role: "custom" as const,
-    customType: "o.system-update",
+    customType: "aurotrone.system-update",
     content: "runtime fact",
     display: false,
     timestamp: 2,

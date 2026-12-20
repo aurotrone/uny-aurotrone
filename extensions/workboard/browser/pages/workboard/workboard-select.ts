@@ -1,4 +1,4 @@
-import type { ControlUiComponents } from "o/plugin-sdk/control-ui";
+import type { ControlUiComponents } from "aurotrone/plugin-sdk/control-ui";
 
 type PickerOption = Parameters<ControlUiComponents["mountSelectPicker"]>[1]["options"][number];
 

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { watchCodexNativeCompactionCompletion } from "./compact-lifecycle.js";
@@ -20,7 +20,7 @@ import {
   sendNativeResponse,
 } from "./thread-native.test-support.js";
 import { refreshCodexThreadPolicy } from "./thread-policy.js";
-import { prepareCodexThreadPrompt, resolveCodexOBaseInstructions } from "./thread-prompt.js";
+import { prepareCodexThreadPrompt, resolveCodexAurotroneBaseInstructions } from "./thread-prompt.js";
 import { buildThreadResumeParams, buildThreadStartParams } from "./thread-requests.js";
 import { CODEX_APP_SERVER_VERSION } from "./version.js";
 
@@ -75,16 +75,16 @@ async function compactProfileThread(client: CodexAppServerClient, threadId: stri
 }
 
 it.for([
-  { profileId: "o/gpt-5", nativeFile: false },
-  { profileId: "o/gpt-5", nativeFile: true },
-  { profileId: "o/base", nativeFile: false },
+  { profileId: "aurotrone/gpt-5", nativeFile: false },
+  { profileId: "aurotrone/gpt-5", nativeFile: true },
+  { profileId: "aurotrone/base", nativeFile: false },
 ])(
   "assembles $profileId with native file=$nativeFile through start, cold resume and compaction",
   { timeout: 75_000 },
   async ({ profileId, nativeFile }, context) => {
     const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       context.onTestFinished(async () => {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         cleanup();
       }),
     );
@@ -165,7 +165,7 @@ it.for([
     const params = {
       ...createParams(path.join(root, "session.jsonl"), native.cwd, {
         agents: {
-          defaults: { modelProfile: "o/base" },
+          defaults: { modelProfile: "aurotrone/base" },
           entries: { main: { modelProfile: profileId } },
         },
       }),
@@ -184,7 +184,7 @@ it.for([
     const originalProfile = structuredClone(prepared.modelProfile?.resolved);
     const profileInstructions =
       prepared.modelProfile?.resolved.common?.behavior?.chat?.prompt?.instructions?.text;
-    const hasGptProfile = profileId === "o/gpt-5";
+    const hasGptProfile = profileId === "aurotrone/gpt-5";
     if (hasGptProfile) {
       expect(profileInstructions).toContain("<persona_latch>");
     } else {
@@ -204,7 +204,7 @@ it.for([
           ? {
               ...params,
               modelId: "gpt-4.1",
-              config: { agents: { entries: { main: { modelProfile: "o/base" } } } },
+              config: { agents: { entries: { main: { modelProfile: "aurotrone/base" } } } },
             }
           : params;
       const activeGpt = hasGptProfile && phase !== "switch";
@@ -214,7 +214,7 @@ it.for([
           : prepared;
       if (phase === "switch") {
         expect(activePrompt.modelProfile?.resolved).toMatchObject({
-          profileId: "o/base",
+          profileId: "aurotrone/base",
           selection: { source: "agent-explicit" },
           context: { providerId: provider, canonicalModelId: active.modelId, runtime: "codex" },
         });
@@ -276,21 +276,21 @@ it.for([
           developerInstructions,
           refreshableInstructions: `Refreshable guidance for ${phase}.`,
         };
-        const AurotroneBase = resolveCodexOBaseInstructions(active, options);
-        expect(AurotroneBase).toContain("## Codex Runtime");
+        const openAuroBase = resolveCodexAurotroneBaseInstructions(active, options);
+        expect(openAuroBase).toContain("## Codex Runtime");
         if (phase === "start") {
-          originalBase = AurotroneBase;
+          originalBase = openAuroBase;
         } else if (phase === "switch") {
-          expect(AurotroneBase).not.toBe(originalBase);
+          expect(openAuroBase).not.toBe(originalBase);
         } else {
-          expect(AurotroneBase).toBe(originalBase);
+          expect(openAuroBase).toBe(originalBase);
         }
         if (activeGpt) {
-          expect(AurotroneBase).toContain(profileInstructions);
-          expect(AurotroneBase).toContain("Warm, collaborative, quietly supportive teammate.");
+          expect(openAuroBase).toContain(profileInstructions);
+          expect(openAuroBase).toContain("Warm, collaborative, quietly supportive teammate.");
         } else {
-          expect(AurotroneBase).not.toContain("<persona_latch>");
-          expect(AurotroneBase).not.toContain("Warm, collaborative, quietly supportive teammate.");
+          expect(openAuroBase).not.toContain("<persona_latch>");
+          expect(openAuroBase).not.toContain("Warm, collaborative, quietly supportive teammate.");
         }
         const request =
           phase === "start"
@@ -300,18 +300,18 @@ it.for([
                 threadId: threadId!,
                 preserveNativeModel: phase !== "switch",
               });
-        expect(request.baseInstructions).toBe(nativeFile ? undefined : AurotroneBase);
+        expect(request.baseInstructions).toBe(nativeFile ? undefined : openAuroBase);
         expect(request.developerInstructions).toContain(developerInstructions);
         expect(request.developerInstructions).toContain(options.refreshableInstructions);
         if (nativeFile) {
-          expect(request.developerInstructions).toContain(AurotroneBase);
+          expect(request.developerInstructions).toContain(openAuroBase);
         }
         expect(request).not.toHaveProperty("modelProfile");
         expect(request.config).not.toHaveProperty("modelProfile");
         expect(JSON.stringify(request)).not.toContain(profileId);
         if (phase === "switch") {
           expect(request).toMatchObject({ model: active.modelId, modelProvider: provider });
-          expect(JSON.stringify(request)).not.toContain("o/base");
+          expect(JSON.stringify(request)).not.toContain("aurotrone/base");
         } else if (phase === "resume") {
           expect(request).not.toHaveProperty("model");
           expect(request).not.toHaveProperty("modelProvider");
@@ -351,7 +351,7 @@ it.for([
         expect(capture.body).not.toHaveProperty("instructions");
         expect(Array.isArray(capture.body.input)).toBe(true);
         const developerTexts = inputTexts(capture.body, "developer");
-        expect(developerTexts).toContain(nativeFile ? fileInstructions : AurotroneBase);
+        expect(developerTexts).toContain(nativeFile ? fileInstructions : openAuroBase);
         const policies = developerTexts.filter((text) => text.includes(developerInstructions));
         expect(policies).toHaveLength(1);
         const [currentPolicy] = policies;
@@ -367,7 +367,7 @@ it.for([
           expect(developerTexts.indexOf(previousPolicy!)).toBeLessThan(
             developerTexts.indexOf(currentPolicy!),
           );
-          expect(JSON.stringify(capture.body)).not.toContain("o/base");
+          expect(JSON.stringify(capture.body)).not.toContain("aurotrone/base");
         }
         previousPolicy = currentPolicy;
         expect(developerTexts.some((text) => text.includes("<persona_latch>"))).toBe(hasGptProfile);
@@ -409,14 +409,14 @@ it.for([
           // Compaction rebuilds the active policy. Historical replacements
           // may disappear along with the persona they withdrew.
           const rebuilt = inputTexts(continuation.body, "developer");
-          expect(rebuilt).toContain(nativeFile ? fileInstructions : AurotroneBase);
+          expect(rebuilt).toContain(nativeFile ? fileInstructions : openAuroBase);
           const current = rebuilt.filter((text) => text.includes(developerInstructions));
           expect(current).toHaveLength(1);
           expect(current[0]).toContain(request.developerInstructions);
           expect(rebuilt.some((text) => text.includes(lowerInstructions))).toBe(false);
           expect(rebuilt.some((text) => text.includes("<persona_latch>"))).toBe(activeGpt);
           expect(JSON.stringify(continuation.body)).not.toContain(profileId);
-          expect(JSON.stringify(continuation.body)).not.toContain("o/base");
+          expect(JSON.stringify(continuation.body)).not.toContain("aurotrone/base");
         }
       } finally {
         removeUsage();

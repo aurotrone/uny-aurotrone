@@ -88,7 +88,7 @@ async function createFixture() {
   runGit(root, ["config", "user.name", "Locale Fixture"]);
   runGit(root, ["config", "user.email", "locale@example.invalid"]);
   put(root, "package.json", { type: "module" });
-  put(root, "extensions/example/o.plugin.json", { id: "example" });
+  put(root, "extensions/example/aurotrone.plugin.json", { id: "example" });
   put(root, "extensions/example/package.json", {
     name: "@aurotrone/example",
     type: "module",

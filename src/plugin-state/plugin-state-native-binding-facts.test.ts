@@ -2,13 +2,13 @@ import { afterEach, assert, expect, vi } from "vitest";
 import { holdForeignWriter } from "../infra/sqlite-worker-shared-state-admission.test-support.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import { preparePluginStateRead } from "../plugin-sdk/plugin-state-runtime.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { stateTest } from "./plugin-state-fixtures.test-support.js";
 import { pluginStatePublication, withPluginStatePublication } from "./plugin-state-publication.js";
 import {
@@ -42,7 +42,7 @@ afterEach(async () => {
     cleanup();
   }
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
@@ -54,7 +54,7 @@ it.for(["reject-new", "evict-oldest"] as const)(
     await store.register("b-\ufffd", "original");
     const a = await prepareGuard(store, "a");
     const b = await prepareGuard(store, "b-\ufffd");
-    const foreign = holdForeignWriter(captureOStateWorkerContext({ env }));
+    const foreign = holdForeignWriter(captureAurotroneStateWorkerContext({ env }));
     const writing = store.register("b-\ud800", "replacement");
     try {
       expect(() => b.read()).toThrow("authority is unavailable");
@@ -83,7 +83,7 @@ it("publishes native commits, not rolled-back changes", async ({ state: { env } 
   const native = createPluginStateSyncKeyedStore<string>("guard-test", options);
   native.register("session", "original");
   const guard = await prepareGuard(store, "session");
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   const exec = database.db.exec.bind(database.db);
   let commits = 0;
   vi.spyOn(database.db, "exec").mockImplementation((sql) => {
@@ -101,7 +101,7 @@ it("publishes native commits, not rolled-back changes", async ({ state: { env } 
     expect(() => guard.read()).toThrow("authority is unavailable");
     throw new Error("rollback deletion");
   };
-  expect(() => runOStateWriteTransaction(abortDeletion, { env })).toThrow(
+  expect(() => runAurotroneStateWriteTransaction(abortDeletion, { env })).toThrow(
     "rollback deletion",
   );
   expect(guard.read()).toBe("replacement");
@@ -172,7 +172,7 @@ it("preserves binding authority when a write is refused before dispatch", async 
   const store = openStore<string>(env);
   await store.register("session", "original");
   const guard = await prepareGuard(store);
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const scope = { pluginId: "guard-test", namespace: "bindings", key: "session" };
   const revoked = new Error("Write owner was revoked before dispatch");
   let current = true;
@@ -189,7 +189,7 @@ it("preserves binding authority when a write is refused before dispatch", async 
     scope,
   );
   await expect(
-    runOStateWorkerOperation(
+    runAurotroneStateWorkerOperation(
       context,
       (worker) => worker.execute({ type: "pluginState.delete", input: scope }),
       {

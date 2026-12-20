@@ -317,7 +317,7 @@ describe("config cli SecretRef builder schema validation", () => {
   it("rejects an unregistered target in dry-run like a real write", async () => {
     const raw =
       '{"gateway":{"mode":"local"},"secrets":{"providers":{"default":{"source":"env"}}}}\n';
-    await withFile("o-config-cli-builder-schema-", raw, async ({ configPath }) => {
+    await withFile("aurotrone-config-cli-builder-schema-", raw, async ({ configPath }) => {
       await withEnvAsync({ AUROTRONE_CONFIG_DRY_RUN_TEST_SECRET: "fixture" }, async () => {
         const command = [
           "config",
@@ -366,7 +366,7 @@ describe("config CLI file imports", () => {
     "config $command $flag reads the exact quoted filename",
     async ({ command, flag, siblingLevel }) => {
       await withFile(
-        "o-config-cli-literal-file-",
+        "aurotrone-config-cli-literal-file-",
         '{"gateway":{"mode":"local"},"logging":{"level":"info"}}',
         async ({ configPath, tempDir }) => {
           const file = path.join(tempDir, "import.json5");
@@ -416,7 +416,7 @@ describe("config CLI rejections", () => {
     const setting = "channels.discord.guilds.123456789012345678.requireMention";
     const raw =
       '{"channels":{"discord":{"guilds":{"123456789012345678":{"requireMention":true}}}}}\n';
-    await withFile("o-config-cli-refusal-", raw, async ({ configPath, tempDir }) => {
+    await withFile("aurotrone-config-cli-refusal-", raw, async ({ configPath, tempDir }) => {
       const patchPath = path.join(tempDir, "patch.json");
       fs.writeFileSync(
         patchPath,
@@ -464,7 +464,7 @@ describe("config CLI rejections", () => {
       ]),
     }),
   ])("does not relabel operational failures as unsaved settings: %s", async (error) => {
-    await withFile("o-config-cli-operational-", "{}", async () => {
+    await withFile("aurotrone-config-cli-operational-", "{}", async () => {
       vi.spyOn(configRuntime, "replaceConfigFile").mockRejectedValueOnce(error);
       await expect(invoke(["config", "set", "gateway.port", "19000"])).rejects.toMatchObject({
         name: "ExitError",

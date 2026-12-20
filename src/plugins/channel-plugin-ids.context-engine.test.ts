@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   resolveGatewayStartupMetadataPluginIds,
   resolveGatewayStartupPluginPlanFromRegistry,
@@ -20,7 +20,7 @@ describe("context engine startup ownership", () => {
         },
       ],
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         allow: ["lossless-auro"],
         entries: { "lossless-auro": { enabled: true } },

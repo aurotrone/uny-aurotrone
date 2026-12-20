@@ -16,10 +16,10 @@ import { recoveryFixture } from "../../gateway/operator-run-recovery.test-suppor
 import { createReadService } from "../../gateway/server-methods/cron-read.test-support.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { formatErrorMessage } from "../../infra/errors.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { markCronJobActive } from "../active-jobs.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { CronOperatorSourceError, cronOperatorSourceRefusal } from "../operator-source-error.js";
@@ -56,7 +56,7 @@ describe("cron failure alert outcome write-back", () => {
   const endedAt = dueAt + 10;
 
   it("retains a stored operator-source incident when an authorized force run retries the refused source", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const store = fixtures.makeStorePath();
       const profile = ensureProfileForEmail("fixture-operator-source@example.test");
       setUserProfileRole(profile.id, "scheduler");
@@ -853,7 +853,7 @@ describe("cron failure alert outcome write-back", () => {
       sendCronFailureAlert,
     });
 
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     database.exec(`
       CREATE TRIGGER reject_outcome_write
       BEFORE UPDATE ON cron_jobs

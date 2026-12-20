@@ -552,7 +552,7 @@ async function main() {
     const fixture = {
       bootstrapReceipt: {
         bundleHash: bundle.bundleHash,
-        oVersion: bundle.oVersion,
+        aurotroneVersion: bundle.aurotroneVersion,
         protocolFeatures: [...bundle.protocolFeatures],
       },
       ssh: {

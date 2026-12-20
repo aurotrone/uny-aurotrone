@@ -13,15 +13,15 @@ import { ExitError } from "../runtime.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  getActiveOStateDatabaseReadSnapshot,
-  withExistingOStateDatabaseReadOnly,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  getActiveAurotroneStateDatabaseReadSnapshot,
+  withExistingAurotroneStateDatabaseReadOnly,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -34,7 +34,7 @@ it.each([
   "healthy-delete",
   "healthy-wal",
 ] as const)("selects the startup state source safely: %s", async (scenario) => {
-  await withOTestState({ label: "gateway-hot-journal" }, async (state) => {
+  await withAurotroneTestState({ label: "gateway-hot-journal" }, async (state) => {
     await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
     const ownership = JSON.stringify({
       version: 1,
@@ -42,7 +42,7 @@ it.each([
       managerId: "fixture-supervisor",
       claimedAt: 1,
     });
-    const database = openOStateDatabase({ env: state.env });
+    const database = openAurotroneStateDatabase({ env: state.env });
     const insert = database.db.prepare(
       "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
     );
@@ -55,7 +55,7 @@ it.each([
     if (scenario === "healthy-delete") {
       database.db.exec("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode=DELETE;");
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     if (hot) {
       createHotSqliteRollbackJournal({
         path: databasePath,
@@ -79,7 +79,7 @@ it.each([
     if (scenario === "recover") {
       await expect(
         withLiveStateReads(() =>
-          withOStateDatabaseReadSnapshot(
+          withAurotroneStateDatabaseReadSnapshot(
             async () => readConfigMachineState("hot-journal.fixture", { env: state.env }),
             { env: state.env },
           ),
@@ -108,7 +108,7 @@ it.each([
       gateway: true,
       observe: false,
       validateStartupConfig: () => {
-        const selected = getActiveOStateDatabaseReadSnapshot({ env: state.env });
+        const selected = getActiveAurotroneStateDatabaseReadSnapshot({ env: state.env });
         expect(selected?.location).toBeDefined();
         selectedSources.add(selected!.location);
       },
@@ -165,18 +165,18 @@ it.each([
         expect(source).toBe(databasePath);
       }
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 });
 
 it.each(["heartbeat", "included diagnostics"] as const)(
   "admits %s repair before changing authored files",
   async (legacy) => {
-    await withOTestState({ label: "gateway-config-repair-admission" }, async (state) => {
+    await withAurotroneTestState({ label: "gateway-config-repair-admission" }, async (state) => {
       const local = { gateway: { mode: "local" }, plugins: { enabled: false } };
       await state.writeConfig(local);
-      const databasePath = openOStateDatabase({ env: state.env }).path;
-      await closeOStateDatabaseAsync();
+      const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+      await closeAurotroneStateDatabaseAsync();
       const includePath = state.statePath("diagnostics.json");
       await state.writeConfig({
         ...local,
@@ -206,7 +206,7 @@ it.each(["heartbeat", "included diagnostics"] as const)(
             expect(fs.readFileSync(includePath, "utf8")).toBe(includeBefore);
           }
           expect(
-            withExistingOStateDatabaseReadOnly(
+            withExistingAurotroneStateDatabaseReadOnly(
               ({ db }) => db.prepare("PRAGMA database_list").get()?.file,
               { env: state.env },
             ),
@@ -230,7 +230,7 @@ it.each(["heartbeat", "included diagnostics"] as const)(
         expect(fs.readFileSync(state.configPath, "utf8")).toBe(rootBefore);
         expect(JSON.parse(fs.readFileSync(includePath, "utf8"))).toEqual({ otel: {} });
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     });
   },
 );

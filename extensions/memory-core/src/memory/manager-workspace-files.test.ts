@@ -2,16 +2,16 @@ import { hash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { registerAgentWorkspaceAccess } from "o/plugin-sdk/agent-workspace-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { registerAgentWorkspaceAccess } from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   buildFileEntry,
   listMemoryFiles,
   MEMORY_INDEX_CHUNKS_TABLE,
   readMemoryFile,
   type MemoryWorkspaceFiles,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { readAgentMemoryFile } from "o/plugin-sdk/memory-core-host-runtime-files";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { readAgentMemoryFile } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getMemoryWorkspaceMaintenance,

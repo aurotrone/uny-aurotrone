@@ -1,5 +1,5 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createManagerHarness, FakeProvider, markCallAnswered } from "./manager.test-harness.js";
 import type { HangupCallInput } from "./types.js";

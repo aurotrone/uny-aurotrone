@@ -139,7 +139,7 @@ function rejectModuleImport(): never {
 
 function compileController(source: string): Script {
   return new Script(source, {
-    filename: "o-code-mode:controller.js",
+    filename: "aurotrone-code-mode:controller.js",
     importModuleDynamically: rejectModuleImport,
   });
 }
@@ -148,11 +148,11 @@ const initializeScript = compileController(
   String.raw`
     (() => {
       // Keep native encoding prototypes private when this worker is reused.
-      const Encoder = globalThis.__oNodeTextEncoder;
-      const Decoder = globalThis.__oNodeTextDecoder;
+      const Encoder = globalThis.__aurotroneNodeTextEncoder;
+      const Decoder = globalThis.__aurotroneNodeTextDecoder;
       const Bytes = Uint8Array;
-      delete globalThis.__oNodeTextEncoder;
-      delete globalThis.__oNodeTextDecoder;
+      delete globalThis.__aurotroneNodeTextEncoder;
+      delete globalThis.__aurotroneNodeTextDecoder;
       Object.defineProperties(globalThis, {
         TextEncoder: { value: class TextEncoder {
           #encoder = new Encoder();
@@ -174,37 +174,37 @@ const initializeScript = compileController(
       });
     })();
 
-    Object.assign(globalThis, JSON.parse(__oNodeInit));
-    delete globalThis.__oNodeInit;
-    globalThis.__oMaxPendingToolCalls = __oNodeMaxPending;
-    delete globalThis.__oNodeMaxPending;
+    Object.assign(globalThis, JSON.parse(__aurotroneNodeInit));
+    delete globalThis.__aurotroneNodeInit;
+    globalThis.__aurotroneMaxPendingToolCalls = __aurotroneNodeMaxPending;
+    delete globalThis.__aurotroneNodeMaxPending;
     ${CODE_MODE_CONTROLLER_SOURCE}
 
     (() => {
-      const finish = globalThis.__oNodeFinish;
-      delete globalThis.__oNodeFinish;
+      const finish = globalThis.__aurotroneNodeFinish;
+      delete globalThis.__aurotroneNodeFinish;
       Object.defineProperties(globalThis, {
-        __oNodeObserveResult: { value: (result) => {
-          result.then(value => finish(true, value), error => finish(false, __oEncodeError(error)));
+        __aurotroneNodeObserveResult: { value: (result) => {
+          result.then(value => finish(true, value), error => finish(false, __aurotroneEncodeError(error)));
         }},
       });
     })();
   `,
 );
-const settleScript = compileController("__oSettleBridge()");
+const settleScript = compileController("__aurotroneSettleBridge()");
 const drainScript = compileController(
   `(() => {
-    const error = __oAdmissionError();
-    if (!error) __oDrainQueuedRequests();
+    const error = __aurotroneAdmissionError();
+    if (!error) __aurotroneDrainQueuedRequests();
     return error;
   })()`,
 );
-const observeResultScript = compileController("__oNodeObserveResult(__oResult)");
+const observeResultScript = compileController("__aurotroneNodeObserveResult(__aurotroneResult)");
 const rejectionScript = compileController(
   `(() => {
-    const error = __oNodeRejection;
-    delete globalThis.__oNodeRejection;
-    return __oEncodeError(error);
+    const error = __aurotroneNodeRejection;
+    delete globalThis.__aurotroneNodeRejection;
+    return __aurotroneEncodeError(error);
   })()`,
 );
 
@@ -258,9 +258,9 @@ function createCell(
     progress,
   };
   cell = current;
-  context["__oNodeTextEncoder"] = TextEncoder;
-  context["__oNodeTextDecoder"] = TextDecoder;
-  context["__oHostRequest"] = (
+  context["__aurotroneNodeTextEncoder"] = TextEncoder;
+  context["__aurotroneNodeTextDecoder"] = TextDecoder;
+  context["__aurotroneHostRequest"] = (
     method: string,
     argsJson: string,
     id: string,
@@ -289,14 +289,14 @@ function createCell(
       current.location,
     ).join("\n");
   };
-  context["__oHostCancelRequest"] = (id: string) => {
+  context["__aurotroneHostCancelRequest"] = (id: string) => {
     const index = current.pendingRequests.findIndex((request) => request.id === id);
     if (index >= 0) {
       current.pendingRequests.splice(index, 1);
       current.canceledRequestIds.push(id);
     }
   };
-  context["__oHostTakeBridgeReply"] = () => {
+  context["__aurotroneHostTakeBridgeReply"] = () => {
     const request = current.replies?.[current.replyIndex];
     if (!request) {
       return undefined;
@@ -306,15 +306,15 @@ function createCell(
     request.json = "";
     return reply;
   };
-  context["__oHostObserveNetworkContent"] = () => {
+  context["__aurotroneHostObserveNetworkContent"] = () => {
     current.networkContentObserved = true;
     current.progress.observeNetworkContent();
   };
-  context["__oHostOutput"] = (json: string) => current.progress.append(json);
-  context["__oNodeInit"] = new TextDecoder().decode(input.initialization);
-  context["__oNodeMaxPending"] = input.config.maxPendingToolCalls;
-  context["__oMaxOutputBytes"] = input.config.maxOutputBytes;
-  context["__oNodeFinish"] = (ok: boolean, json: string) => {
+  context["__aurotroneHostOutput"] = (json: string) => current.progress.append(json);
+  context["__aurotroneNodeInit"] = new TextDecoder().decode(input.initialization);
+  context["__aurotroneNodeMaxPending"] = input.config.maxPendingToolCalls;
+  context["__aurotroneMaxOutputBytes"] = input.config.maxOutputBytes;
+  context["__aurotroneNodeFinish"] = (ok: boolean, json: string) => {
     current.outcome = { ok, json };
   };
   progress.deadline = performance.timeOrigin + deadline;
@@ -491,7 +491,7 @@ async function run(input: NodeInput, channel?: WorkerTaskChannel): Promise<NodeR
       const outcome = current.outcome!;
       let failureJson = outcome.ok ? undefined : outcome.json;
       if (outcome.ok && current.rejections.size > 0) {
-        current.context["__oNodeRejection"] = current.rejections.values().next().value;
+        current.context["__aurotroneNodeRejection"] = current.rejections.values().next().value;
         failureJson = String(evaluate(current, rejectionScript));
       }
       if (failureJson !== undefined) {

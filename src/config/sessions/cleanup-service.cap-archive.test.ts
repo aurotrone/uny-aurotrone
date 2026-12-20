@@ -20,7 +20,7 @@ import { runSessionsCleanup, serializeSessionCleanupResult } from "./cleanup-ser
 import { loadSessionEntry, replaceSessionEntrySync } from "./session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cleanup-cap-summary-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cleanup-cap-summary-");
 
 describe("session cleanup cap archives", () => {
   it("uses unarchived pressure consistently in preview and apply", async () => {

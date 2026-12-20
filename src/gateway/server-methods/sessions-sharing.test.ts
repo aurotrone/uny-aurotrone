@@ -17,9 +17,9 @@ import { readSessionMembersInWorker } from "../../config/sessions/session-sharin
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
 import * as sharingLifecycle from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabasesForTest,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
   attachGatewayLocalUserIngress,
@@ -110,7 +110,7 @@ function hasSession(result: SessionsListResult | undefined, key: string) {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 function sessionMembersListEvidenceResult(responses: Parameters<RespondFn>[]) {
@@ -326,7 +326,7 @@ it("keeps hidden incognito rows from changing non-owner list metadata (search: i
     const before = await listFor(viewer);
     await seedIncognito(
       incognitoKey,
-      resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+      resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
       "session-incognito",
     );
 
@@ -343,7 +343,7 @@ it("never previews sessions hidden from sessions.list", () =>
     const sessionKey = "agent:main:dashboard:incognito-preview";
     await seedIncognito(
       sessionKey,
-      resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+      resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
       "session-incognito-preview",
     );
     const previewContext = context(vi.fn());

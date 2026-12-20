@@ -23,7 +23,7 @@ export function nodeArtifacts(enabledPluginIds = NODE_BOOTSTRAP.enabledPluginIds
       workerBundleHash: BUNDLE_ARTIFACT.bundleHash,
       workerArchiveSha256: BUNDLE_ARTIFACT.tarballSha256,
       enabledPluginIds: [...enabledPluginIds],
-      oVersion: BUNDLE_ARTIFACT.oVersion,
+      aurotroneVersion: BUNDLE_ARTIFACT.aurotroneVersion,
       protocolFeatures: [...BUNDLE_ARTIFACT.protocolFeatures],
     },
     assertCurrent: () => {},
@@ -33,7 +33,7 @@ export function nodeArtifacts(enabledPluginIds = NODE_BOOTSTRAP.enabledPluginIds
 export async function pendingNodeEnrollment(
   record: WorkerEnvironmentRecord,
   waitForDeviceId: () => Promise<string>,
-  oVersion = NODE_BOOTSTRAP.oVersion,
+  aurotroneVersion = NODE_BOOTSTRAP.aurotroneVersion,
 ) {
   const pending = await testState.store.ensureNodeEnrollment(record.environmentId);
   return {
@@ -41,8 +41,8 @@ export async function pendingNodeEnrollment(
     setupId: expectDefined(pending.nodeSetupId, "pending node enrollment"),
     setupCode: "synthetic-setup",
     displayName: "Fixture node",
-    oVersion,
-    nodeBootstrap: { ...NODE_BOOTSTRAP, oVersion },
+    aurotroneVersion,
+    nodeBootstrap: { ...NODE_BOOTSTRAP, aurotroneVersion },
     waitForDeviceId,
   };
 }

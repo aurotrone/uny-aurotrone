@@ -3,16 +3,16 @@ import { createServer } from "node:http";
 import { createConnection, type AddressInfo } from "node:net";
 import { text } from "node:stream/consumers";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromDangerouslyAllowPrivateNetwork,
-} from "o/plugin-sdk/ssrf-runtime";
-import { canonicalizeWebhookRouteKey } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { canonicalizeWebhookRouteKey } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterAll, expect, onTestFinished, vi } from "vitest";
 import type { AurotroneConfig, RuntimeEnv } from "../runtime-api.js";
 import { FeishuConfigSchema } from "./config-schema.js";

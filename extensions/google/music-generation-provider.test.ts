@@ -13,8 +13,8 @@ vi.mock("./google-genai-runtime.js", () => ({
   createGoogleGenAI: createGoogleGenAIMock,
 }));
 
-import * as providerAuthRuntime from "o/plugin-sdk/provider-auth-runtime";
-import { expectExplicitMusicGenerationCapabilities } from "o/plugin-sdk/provider-test-contracts";
+import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { expectExplicitMusicGenerationCapabilities } from "aurotrone/plugin-sdk/provider-test-contracts";
 import type { GoogleGenerateContentResponse } from "./generate-content-response.js";
 import { createGoogleMusicGenerationProviderMetadata } from "./generation-provider-metadata.js";
 import { googleMusicGenerationProvider } from "./music-generation-provider.js";

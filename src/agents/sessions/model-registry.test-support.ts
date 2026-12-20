@@ -2,20 +2,20 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { replacePersistedPluginModelCatalogs } from "../plugin-model-catalog.js";
 
 export function installModelRegistryTestFixtures() {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       for (const dir of tempDirs.dirs) {
-        await closeOAgentDatabasesAsync(dir);
+        await closeAurotroneAgentDatabasesAsync(dir);
       }
       cleanup();
     }),
   );
   function writeModelsJson(contents: unknown): string {
-    const dir = tempDirs.make("o-model-registry-");
+    const dir = tempDirs.make("aurotrone-model-registry-");
     const file = join(dir, "models.json");
     writeFileSync(file, JSON.stringify(contents, null, 2), "utf-8");
     return file;

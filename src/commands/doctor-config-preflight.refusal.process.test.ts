@@ -11,11 +11,11 @@ import {
 } from "../cli/cli-process-child.test-helpers.js";
 import { writeExecApprovalsConfigRow } from "../infra/exec-approvals-sqlite.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { registerLegacyDriverTests } from "./doctor-config-preflight.legacy-driver.test-support.js";
 import {
@@ -29,7 +29,7 @@ const DOCTOR_CHILD_TIMEOUT_MS = 60_000;
 const approvalsSql = "SELECT raw_json FROM exec_approvals_config WHERE config_key = 'current'";
 
 function fixture(prefix: string) {
-  const root = fs.realpathSync(tempDirs.createTempDir(`o-doctor-${prefix}-`));
+  const root = fs.realpathSync(tempDirs.createTempDir(`aurotrone-doctor-${prefix}-`));
   const stateDir = path.join(root, "state");
   const configPath = path.join(root, "aurotrone.json");
   fs.mkdirSync(stateDir);
@@ -61,9 +61,9 @@ function runDoctor(root: string, env: NodeJS.ProcessEnv, extraArgs: string[] = [
 it("refuses missing deferral metadata with the 2026.9.2 row only in WAL", async () => {
   const { root, stateDir, configPath, env: childEnv } = fixture("update-wal");
   const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath };
-  const shared = openOStateDatabase({ env }).path;
+  const shared = openAurotroneStateDatabase({ env }).path;
   createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, { env });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const runtimeRoot = createBuiltRuntime(root, undefined, {
     copyDirectories: true,
     emptyExtensions: true,
@@ -125,7 +125,7 @@ it(
     const { root, stateDir, configPath, env } = fixture("unsupported-state");
     const workspaceDir = path.join(root, "workspace");
     const sourcePath = path.join(stateDir, "exec-approvals.json");
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     fs.mkdirSync(workspaceDir);
     writeFixtureJsonSync(configPath, {
       agents: { ownership: "explicit", entries: { main: { workspace: workspaceDir } } },
@@ -134,7 +134,7 @@ it(
     });
     const legacy = JSON.stringify({ version: 1, defaults: { security: "full" }, agents: {} });
     fs.writeFileSync(sourcePath, legacy);
-    const seeded = openOStateDatabase({ env });
+    const seeded = openAurotroneStateDatabase({ env });
     try {
       const identity = resolveWorkspaceStateIdentity(workspaceDir);
       seeded.db
@@ -147,7 +147,7 @@ it(
         file: { version: 1, defaults: { security: "deny" }, agents: {} },
       });
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
     const result = await runDoctor(root, env);
     const output = `${result.stdout}\n${result.stderr}`;
@@ -185,7 +185,7 @@ it(
     const result = await runDoctor(root, env);
     const output = `${result.stdout}\n${result.stderr}`;
     expect(result, output).toMatchObject({ signal: null, code: 1 });
-    using db = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+    using db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
       readOnly: true,
     });
     expect(db.prepare(approvalsSql).all()).toEqual([]);

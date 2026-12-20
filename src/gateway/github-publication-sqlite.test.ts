@@ -3,9 +3,9 @@ import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statem
 import { updateRegistryWorktree } from "../agents/worktrees/registry.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { digestGitHubPublicationRequest as requestDigest } from "./github-publication-receipt.js";
 import { readSharedGitHubPublicationRequestInDatabase as readShared } from "./github-publication-shared-read.kernel.js";
@@ -32,7 +32,7 @@ import {
 installGitHubPublicationTestHarness();
 afterEach(() => vi.restoreAllMocks());
 
-const database = () => requireNativeSqliteDatabase(openOStateDatabase().db);
+const database = () => requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
 const readRows = () =>
   database().prepare("SELECT * FROM github_publication_requests ORDER BY request_id").all();
 const readCurrent = () =>
@@ -112,7 +112,7 @@ describe("publication SQLite materialization", () => {
   );
 
   it("discovers the latest current receipt without materializing its older history", () => {
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       for (let index = 0; index < 70; index += 1) {
         insertSharedWorktreeReceipt(`history-${index}`, {
           createdAtMs: index,

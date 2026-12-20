@@ -14,14 +14,14 @@ import {
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import {
-  OAgentDatabaseReadOnlyScope,
-  runInScopedOAgentReadSnapshot,
-  withScopedOAgentDatabaseReadOnly,
-} from "../../state/o-agent-db-readonly-scope.js";
+  AurotroneAgentDatabaseReadOnlyScope,
+  runInScopedAurotroneAgentReadSnapshot,
+  withScopedAurotroneAgentDatabaseReadOnly,
+} from "../../state/aurotrone-agent-db-readonly-scope.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import {
   resolveSqliteTranscriptScope,
@@ -36,7 +36,7 @@ import { reconcileSessionTranscriptIndexInTransaction } from "./session-transcri
 import { withHistoryDatabase } from "./session-transcript-worker-scopes.js";
 import { createTranscriptEventInserter } from "./transcript-payload.js";
 
-const statements = channel("o.database.statement");
+const statements = channel("aurotrone.database.statement");
 let observed: string[] = [];
 const observe = (message: unknown) => {
   observed.push((message as { sql?: string }).sql ?? "");
@@ -56,7 +56,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL chat.history page reads", () 
   });
 
   it("reads legacy messages through the history worker with bounded query batches", async () => {
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const sessionId = randomUUID();
     const scope = {
       agentId: "main",
@@ -69,7 +69,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL chat.history page reads", () 
     );
     replaceSessionEntrySync(scope, { sessionId, updatedAt: 1 });
     const resolved = resolveSqliteTranscriptScope(scope);
-    runOAgentWriteTransaction((writable) => {
+    runAurotroneAgentWriteTransaction((writable) => {
       ensureTranscriptSessionRoot(writable, resolved, 1);
       ensureTranscriptGenerationInTransaction(writable, sessionId);
       const insert = createTranscriptEventInserter(writable.db, sessionId);
@@ -94,7 +94,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL chat.history page reads", () 
       entryValidationKey: scope.sessionKey,
     };
     await withHistoryDatabase(target.database, "history.by-id", async () => {
-      const retained = withScopedOAgentDatabaseReadOnly(({ db }) => db, target.database);
+      const retained = withScopedAurotroneAgentDatabaseReadOnly(({ db }) => db, target.database);
       if (!retained.found || !isPostgresSqlConnection(retained.value)) {
         throw new Error("Expected the retained PostgreSQL history reader");
       }
@@ -163,7 +163,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL chat.history page reads", () 
       provider: "openai",
     },
   ])("reads a $name in one read-only snapshot", async ({ entry, provider }) => {
-    const database = withEngineStoreAdmission(() => openOAgentDatabase({ agentId: "main" }));
+    const database = withEngineStoreAdmission(() => openAurotroneAgentDatabase({ agentId: "main" }));
     const sessionId = randomUUID();
     const scope = {
       agentId: "main",
@@ -175,7 +175,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL chat.history page reads", () 
     withEngineStoreAdmission(() => {
       replaceSessionEntrySync(scope, { sessionId, updatedAt: 1 });
       const resolved = resolveSqliteTranscriptScope(scope);
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writable) =>
           replaceSqliteTranscriptEventsInTransaction(writable, resolved, [
             { type: "session", version: 3, id: sessionId },
@@ -211,7 +211,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL chat.history page reads", () 
           transcript: { ...scope, sessionFile: scope.sessionKey },
           database: target,
           stateDatabase: {
-            path: path.join(pair.root, "state", "o.sqlite"),
+            path: path.join(pair.root, "state", "aurotrone.sqlite"),
             environment: { ...process.env, AUROTRONE_STATE_DIR: pair.root },
           },
         },
@@ -230,14 +230,14 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL chat.history page reads", () 
   });
 
   it("rolls back a held snapshot after a failed read and opens a fresh one", async () => {
-    const database = withEngineStoreAdmission(() => openOAgentDatabase({ agentId: "main" }));
+    const database = withEngineStoreAdmission(() => openAurotroneAgentDatabase({ agentId: "main" }));
     const target = { agentId: "main", path: database.path };
     const read = (sql: string) =>
-      withScopedOAgentDatabaseReadOnly(({ db }) => db.prepare(sql).get(), target);
+      withScopedAurotroneAgentDatabaseReadOnly(({ db }) => db.prepare(sql).get(), target);
     statements.subscribe(observe);
-    await new OAgentDatabaseReadOnlyScope().run(target, () =>
-      runInScopedOAgentReadSnapshot(async () => {
-        expect(() => read("SELECT 1 FROM o_missing_table")).toThrow();
+    await new AurotroneAgentDatabaseReadOnlyScope().run(target, () =>
+      runInScopedAurotroneAgentReadSnapshot(async () => {
+        expect(() => read("SELECT 1 FROM aurotrone_missing_table")).toThrow();
         await Promise.resolve();
         expect(read("SELECT 1 AS value")).toEqual({ found: true, value: { value: 1 } });
       }),

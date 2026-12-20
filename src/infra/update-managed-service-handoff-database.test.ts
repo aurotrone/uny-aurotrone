@@ -17,7 +17,7 @@ import { resolveServiceManagerEnv } from "../daemon/service-process-env.js";
 import { listDirectoryTreeStrictSync } from "./directory-walk.js";
 import * as nodeSqlite from "./node-sqlite.js";
 import { classifySqliteMutation } from "./sqlite-schema-mutation.js";
-import * as tempRoot from "./tmp-o-dir.js";
+import * as tempRoot from "./tmp-aurotrone-dir.js";
 import {
   createManagedHandoffLeaseDatabase,
   type ManagedUpdateLeaseDatabaseIdentity,
@@ -35,7 +35,7 @@ beforeEach(() => {
   directory = path.join(root, "private-tmp");
   databasePath = path.join(directory, "managed-update-handoffs.sqlite");
   fs.mkdirSync(directory, { mode: 0o700 });
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(directory);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
 });
 
 afterEach(() => vi.restoreAllMocks());

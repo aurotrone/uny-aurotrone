@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { writeFixtureJson } from "../plugins/loader-fixture-builders.test-support.js";
 import { acquirePluginRegistryForInspection, loadPluginRegistryHandle } from "../plugins/loader.js";
 import {
@@ -24,7 +24,7 @@ const closedResource = { database: { isOpen: false }, disposals: 1 };
 type Mode = "buffer" | "reject";
 function fixtureFor(id: string, outcome: Mode, holdLookup = false) {
   const dir = makePluginLoaderTempDir();
-  const key = `__o_video_resources_${path.basename(dir)}`;
+  const key = `__aurotrone_video_resources_${path.basename(dir)}`;
   const lookupStarted = createDeferredCore();
   const lookupResume = createDeferredCore();
   if (!holdLookup) {
@@ -88,7 +88,7 @@ function fixtureFor(id: string, outcome: Mode, holdLookup = false) {
       },
     });`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     contracts: { videoGenerationProviders: [id] },
     configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -141,7 +141,7 @@ async function exercise([, mode, owner, selection]: Scenario) {
   const fixture = fixtureFor(first ? "second" : "native", mode, owner === "managed");
   first?.resume.resolve();
   const plugins = first ? [first.plugin, fixture.plugin] : [fixture.plugin];
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: {
       allow: plugins.map((plugin) => plugin.id),
       load: { paths: plugins.map((plugin) => plugin.file) },

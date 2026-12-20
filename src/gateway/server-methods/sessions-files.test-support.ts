@@ -218,7 +218,7 @@ export function writeWorkspaceFile(root: string, filePath: string, content: stri
 export function createWorkspaceFixture(prefix: string): string {
   const tempRoot = fs.realpathSync(os.tmpdir());
   const workspaceRoot = fs.mkdtempSync(path.join(tempRoot, prefix));
-  writeWorkspaceFile(workspaceRoot, "package.json", '{"name":"o-test"}\n');
+  writeWorkspaceFile(workspaceRoot, "package.json", '{"name":"aurotrone-test"}\n');
   writeWorkspaceFile(workspaceRoot, "src/readme.md", "# Read me\n");
   writeWorkspaceFile(workspaceRoot, "ui/chat.ts", "export const chat = true;\n");
   writeWorkspaceFile(workspaceRoot, "ui/vite.config.ts", "export default {};\n");
@@ -241,7 +241,7 @@ export function prepareSessionFilesTest(
 ): string {
   vi.clearAllMocks();
   mocks.readDelta.mockReset();
-  const workspaceRoot = createWorkspaceFixture("o-session-files-test-");
+  const workspaceRoot = createWorkspaceFixture("aurotrone-session-files-test-");
   mocks.resolveDefaultAgentId.mockReturnValue("main");
   mocks.resolveAgentWorkspaceDir.mockReturnValue(workspaceRoot);
   mocks.execOpenPath.mockResolvedValue(undefined);

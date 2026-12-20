@@ -2,15 +2,15 @@ import { randomUUID } from "node:crypto";
 import type {
   AgentHarnessSessionForkParams,
   AgentHarnessSessionDeletionParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { loadExecApprovalsReadOnlyAsync } from "o/plugin-sdk/exec-approvals-runtime";
-import { buildNativeHookRelayCommandPlan } from "o/plugin-sdk/native-hook-relay-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import { buildNativeHookRelayCommandPlan } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type { CodexSessionCatalogControl } from "../session-catalog-types.js";
 import { prepareCodexWorkspaceDeveloperInstructions } from "./attempt-workspace-context.js";
-import { resolveOExecPolicyForCodexAppServer } from "./config-exec-approvals.js";
+import { resolveAurotroneExecPolicyForCodexAppServer } from "./config-exec-approvals.js";
 import { readCodexEffectiveConfig } from "./config-layer-policy.js";
 import { assertCodexModelBackedReviewerEffectiveConfig } from "./config-reviewer.js";
 import { resolveCodexSupervisionAppServerRuntimeOptions } from "./config.js";
@@ -52,7 +52,7 @@ type Initialization = NonNullable<AgentHarnessSessionDeletionParams["initializat
 export async function prepareCanonicalCodexFork(params: {
   created: Created;
   initialization: Initialization;
-  config: OConfig;
+  config: AurotroneConfig;
   context: NonNullable<CodexSessionCatalogControl["forkContext"]>;
   model: string;
   modelProvider: string;
@@ -92,7 +92,7 @@ export async function prepareCanonicalCodexFork(params: {
     agentDir: context.agentDir,
     model: params.model,
     modelProvider: params.modelProvider,
-    execPolicy: resolveOExecPolicyForCodexAppServer({
+    execPolicy: resolveAurotroneExecPolicyForCodexAppServer({
       config,
       agentId: created.agentId,
       approvals: await loadExecApprovalsReadOnlyAsync(),

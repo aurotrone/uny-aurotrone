@@ -297,7 +297,7 @@ async function showTableDialog(
   if (state.dialog) {
     return;
   }
-  let dialog: HTMLElementTagNameMap["o-modal-dialog"] | undefined;
+  let dialog: HTMLElementTagNameMap["aurotrone-modal-dialog"] | undefined;
   const stopListeners: Array<() => void> = [];
   const close = () => {
     if (state.dialog?.close === close) {
@@ -321,7 +321,7 @@ async function showTableDialog(
     if (state.dialog?.close !== close || !owner.isConnected || !trigger.isConnected) {
       return;
     }
-    dialog = document.createElement("o-modal-dialog");
+    dialog = document.createElement("aurotrone-modal-dialog");
     const content = mountExpandedMarkdownTable(dialog, table, trigger, owner, close, stopListeners);
     for (const target of content.querySelectorAll<HTMLElement>(SESSION_TITLE_TARGET_SELECTOR)) {
       stopListeners.push(registerSessionTitleTarget(target, document.createElement("span")));

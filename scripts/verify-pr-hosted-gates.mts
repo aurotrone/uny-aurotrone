@@ -453,7 +453,7 @@ function findPatchIdenticalCiReuse({
 
 type PatchIdenticalReuse = NonNullable<ReturnType<typeof findPatchIdenticalCiReuse>>;
 
-const CI_GATE_CHECK_NAME = "o/ci-gate";
+const CI_GATE_CHECK_NAME = "aurotrone/ci-gate";
 
 function hasSuccessfulCiGateJob(run: WorkflowRun, ciGateJobs: CiGateJob[], nowMs: number) {
   if (!run?.id || !Array.isArray(ciGateJobs)) {

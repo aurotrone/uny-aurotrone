@@ -12,7 +12,7 @@ import {
 let tempRoot: string | null = null;
 
 async function makeHome(): Promise<string> {
-  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-doctor-config-audit-"));
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-config-audit-"));
   return tempRoot;
 }
 
@@ -30,7 +30,7 @@ describe("detectConfigAuditScrubIssue", () => {
     await fs.mkdir(path.dirname(auditPath), { recursive: true, mode: 0o700 });
     const record = {
       ts: "2026-05-02T00:03:48.471Z",
-      argv: ["node", "o.mjs", "config", "set", "x", "xoxb-bad-token-1234567890abcdef"],
+      argv: ["node", "aurotrone.mjs", "config", "set", "x", "xoxb-bad-token-1234567890abcdef"],
       execArgv: [],
     };
     await fs.writeFile(auditPath, `${JSON.stringify(record)}\n`, { encoding: "utf8", mode: 0o600 });

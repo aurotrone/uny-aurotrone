@@ -218,7 +218,7 @@ let broker: SpawnBrokerHost | undefined;
 let run: ManagedRun | undefined;
 let result: Promise<Observed<RunExit>> | undefined;
 let extinction: Promise<Observed<void>> | undefined;
-const coreKey = "o.spawn-broker-shutdown-measure";
+const coreKey = "aurotrone.spawn-broker-shutdown-measure";
 Object.defineProperty(globalThis, Symbol.for(coreKey), {
   value: {
     async start() {

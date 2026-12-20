@@ -41,7 +41,7 @@ it("accepts preparation without replacing serving bytes, but rejects reuse or pa
   fs.writeFileSync(path.join(root, "dist/index.js"), "baseline runtime\n");
   const before = snapshotServingPackage(root, path.join(root, "state"));
   const trial = { phase: "pending", runId: "new-first-hop", version: target };
-  fs.writeFileSync(path.join(root, ".o-launcher"), "/resident/o-launcher.mjs\n");
+  fs.writeFileSync(path.join(root, ".aurotrone-launcher"), "/resident/aurotrone-launcher.mjs\n");
   expect(() => assertPreparedFirstHop(before, preparedRun(), target, trial)).not.toThrow();
   expect(() =>
     assertPreparedFirstHop({ ...before, runIds: [trial.runId] }, preparedRun(), target, trial),
@@ -112,7 +112,7 @@ it.each(["writable", "blocked", "not-requested"] as const)(
     const root = tempDirs.make("first-hop-failure-");
     const state = path.join(root, "state");
     fs.mkdirSync(state);
-    const database = new DatabaseSync(path.join(state, "o.sqlite"));
+    const database = new DatabaseSync(path.join(state, "aurotrone.sqlite"));
     try {
       database.exec(
         "CREATE TABLE update_runs (run_id TEXT PRIMARY KEY, phase TEXT, status TEXT, reason TEXT)",

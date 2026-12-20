@@ -22,7 +22,7 @@ import {
   getRuntimeConfigSnapshot,
   type RuntimeConfigSnapshotRefreshParams,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -91,7 +91,7 @@ async function resolveLoadablePluginOrigins(params: {
   return listPluginOriginsFromMetadataSnapshot(params.plugins);
 }
 
-function shouldLoadPluginMetadataForSecrets(config: OConfig): boolean {
+function shouldLoadPluginMetadataForSecrets(config: AurotroneConfig): boolean {
   const entries = config.plugins?.entries;
   if (isRecord(entries) && Object.values(entries).some(hasPluginConfigValues)) {
     return true;
@@ -116,9 +116,9 @@ function shouldLoadPluginMetadataForSecrets(config: OConfig): boolean {
 }
 
 type PrepareSecretsRuntimeSnapshotParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   inspectChannelContracts?: ChannelContractInspection;
-  assignmentConfig?: OConfig;
+  assignmentConfig?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   agentDirs?: string[];
   explicitAgentDirs?: readonly string[] | null;
@@ -368,7 +368,7 @@ export function activateSecretsRuntimeSnapshot(snapshot: PreparedSecretsRuntimeS
 
 export function activateSecretsRuntimeSnapshotWithSource(
   snapshot: PreparedSecretsRuntimeSnapshot,
-  runtimeSourceConfig: OConfig,
+  runtimeSourceConfig: AurotroneConfig,
 ): void {
   activateSecretsRuntimeSnapshotState({
     ...createSecretsRuntimeSnapshotActivation(snapshot),
@@ -379,7 +379,7 @@ export function activateSecretsRuntimeSnapshotWithSource(
 export function activateSecretsRuntimeSnapshotIfCurrent(
   snapshot: PreparedSecretsRuntimeSnapshot,
   expectedRevision: number,
-  options?: { preserveActivationLineage?: boolean; runtimeSourceConfig?: OConfig },
+  options?: { preserveActivationLineage?: boolean; runtimeSourceConfig?: AurotroneConfig },
 ): boolean {
   return activateSecretsRuntimeSnapshotStateIfCurrent({
     ...createSecretsRuntimeSnapshotActivation(snapshot),
@@ -393,7 +393,7 @@ export function prepareSecretsRuntimeSnapshotRestore(
   snapshot: PreparedSecretsRuntimeSnapshot,
   expectedRevision: number,
   ownedSnapshot: PreparedSecretsRuntimeSnapshot,
-  options?: { runtimeSourceConfig?: OConfig },
+  options?: { runtimeSourceConfig?: AurotroneConfig },
 ) {
   return prepareSecretsRuntimeSnapshotRestoreState({
     ...createSecretsRuntimeSnapshotActivation(snapshot),
@@ -410,7 +410,7 @@ type PreparedSecretsRuntimeRefresh = {
 
 function coercePreflightRefresh(
   value: unknown,
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
 ): PreparedSecretsRuntimeRefresh | null {
   if (!value || typeof value !== "object") {
     return null;
@@ -424,9 +424,9 @@ function coercePreflightRefresh(
 }
 
 async function prepareActiveSecretsRuntimeRefresh(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   includeAuthStoreRefs?: boolean,
-  providerAuthConfig?: OConfig,
+  providerAuthConfig?: AurotroneConfig,
 ): Promise<PreparedSecretsRuntimeRefresh | null> {
   const expectedRevision = getActiveSecretsRuntimeSnapshotRevisionState();
   const reusedSnapshot = !providerAuthConfig
@@ -470,7 +470,7 @@ export async function preflightActiveSecretsRuntimeSnapshotRefresh(
 }
 
 export async function refreshActiveSecretsRuntimeSnapshotForConfig(
-  params: RuntimeConfigSnapshotRefreshParams & { runtimeSourceConfig?: OConfig },
+  params: RuntimeConfigSnapshotRefreshParams & { runtimeSourceConfig?: AurotroneConfig },
 ): Promise<boolean> {
   let candidate = coercePreflightRefresh(params.preflightResult, params.sourceConfig);
   for (;;) {
@@ -509,7 +509,7 @@ function patchResolvedSecretRefLeaves(params: {
   current: unknown;
   source: unknown;
   resolved: unknown;
-  defaults: NonNullable<OConfig["secrets"]>["defaults"];
+  defaults: NonNullable<AurotroneConfig["secrets"]>["defaults"];
 }): ResolvedSecretRefPatch {
   if (parseSecretRef(params.source, params.defaults)) {
     return isDeepStrictEqual(params.current, params.resolved) ||
@@ -554,7 +554,7 @@ function patchResolvedSecretRefLeaves(params: {
   return { changed: false, value: params.current };
 }
 
-function selectProviderAuthConfig(config: OConfig): OConfig {
+function selectProviderAuthConfig(config: AurotroneConfig): AurotroneConfig {
   return {
     ...(config.secrets === undefined ? {} : { secrets: config.secrets }),
     ...(config.models === undefined ? {} : { models: config.models }),
@@ -639,7 +639,7 @@ export async function refreshActiveProviderAuthRuntimeSnapshot(): Promise<boolea
       defaults: activeSnapshot.sourceConfig.secrets?.defaults,
     });
     if (modelsPatch.changed) {
-      config.models = modelsPatch.value as OConfig["models"];
+      config.models = modelsPatch.value as AurotroneConfig["models"];
     }
     const refreshedSnapshot: PreparedSecretsRuntimeSnapshot = {
       ...activeSnapshot,

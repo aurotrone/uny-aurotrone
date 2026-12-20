@@ -6,15 +6,15 @@ import nodeModule from "node:module";
 import path from "node:path";
 import { text } from "node:stream/consumers";
 import type { FetchLike } from "@modelcontextprotocol/client";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { OAuthCredential } from "./auth-profiles/types.js";
 
 const PLUGIN_ID = "mcp-proof-owner";
 const PROVIDER_ID = "mcp-proof-provider";
 const EXTERNAL_PROFILE = `${PROVIDER_ID}:external`;
 const STORED_PROFILE = `${PROVIDER_ID}:stored`;
-const OBSERVER_CHANNEL = "o.test.mcpAuthIntegrationObserver";
-type HookContext = { config?: OConfig; agentDir?: string };
+const OBSERVER_CHANNEL = "aurotrone.test.mcpAuthIntegrationObserver";
+type HookContext = { config?: AurotroneConfig; agentDir?: string };
 type ProviderEvent = { kind: string; owner: string };
 type ProviderObservation = ProviderEvent & { context?: HookContext };
 const providerEvents: ProviderEvent[] = [];
@@ -60,7 +60,7 @@ function writeProvider(root: string, owner: string, tokenUrl: string, enabled = 
   const credentialPath = path.join(root, `external-${owner}.txt`);
   fs.writeFileSync(credentialPath, "first");
   fs.writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
@@ -117,7 +117,7 @@ module.exports = {
 };
 `,
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       allow: [PLUGIN_ID],
       load: { paths: [source] },
@@ -582,12 +582,12 @@ async function main(): Promise<void> {
     try {
       if (authRuntimeEntered) {
         const { closeAuthProfileReadPool } = await import("./auth-profiles/sqlite.js");
-        const { closeOAgentDatabasesForTest } =
-          await import("../state/o-agent-db.js");
-        const { closeOStateDatabaseForTest } = await import("../state/o-state-db.js");
+        const { closeAurotroneAgentDatabasesForTest } =
+          await import("../state/aurotrone-agent-db.js");
+        const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
         closeAuthProfileReadPool();
-        closeOAgentDatabasesForTest();
-        closeOStateDatabaseForTest();
+        closeAurotroneAgentDatabasesForTest();
+        closeAurotroneStateDatabaseForTest();
       }
     } finally {
       observer.unsubscribe(observe);

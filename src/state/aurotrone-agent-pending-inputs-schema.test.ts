@@ -20,41 +20,41 @@ import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
-import { canonicalSessionValidationSchemaSql } from "./o-agent-canonical-validation-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "./o-agent-db-maintenance.js";
-import { ensureOAgentDatabaseSchema } from "./o-agent-db-schema.js";
+import { canonicalSessionValidationSchemaSql } from "./aurotrone-agent-canonical-validation-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "./aurotrone-agent-db-maintenance.js";
+import { ensureAurotroneAgentDatabaseSchema } from "./aurotrone-agent-db-schema.js";
 import {
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { migrateAgentPendingInputEndingsInTransaction } from "./o-agent-pending-input-endings-schema.js";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { migrateAgentPendingInputEndingsInTransaction } from "./aurotrone-agent-pending-input-endings-schema.js";
 import {
   ensureSessionPendingInputsSchema,
   ensureSessionInputCompletionsSchema,
   hasPendingInputConsumptionColumn,
   hasSessionPendingInputsSchema,
-} from "./o-agent-pending-inputs-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+} from "./aurotrone-agent-pending-inputs-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import {
-  assertOMigrationWitnessPreserved,
-  captureOMigrationWitness,
-} from "./o-migration-witness.js";
+  assertAurotroneMigrationWitnessPreserved,
+  captureAurotroneMigrationWitness,
+} from "./aurotrone-migration-witness.js";
 import {
   expectRow,
   expectRows,
   readRow,
   readRows,
-} from "./o-state-db-fixtures.test-support.js";
-import { tableHasColumn, tableExists } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-state-db-fixtures.test-support.js";
+import { tableHasColumn, tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-input-schema-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-input-schema-");
 const fixture = () => ({ agentId: "main", env: { AUROTRONE_STATE_DIR: sessionDirs.make() } });
 async function closeAgents() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 }
 async function previousDatabase(filename: string, version?: 42 | 43) {
   await closeAgents();
@@ -82,7 +82,7 @@ async function migratePreviousDatabase(
   pathname: string,
 ) {
   await withAgentDatabaseMaintenanceLease(options, (maintenance) =>
-    migrateOAgentDatabaseForMaintenance({ ...options, pathname }, maintenance),
+    migrateAurotroneAgentDatabaseForMaintenance({ ...options, pathname }, maintenance),
   );
 }
 async function stage(
@@ -160,17 +160,17 @@ describe("pending input additive schema", () => {
       sessionId: "test",
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
-    const filename = openOAgentDatabase(options).path;
+    const filename = openAurotroneAgentDatabase(options).path;
     const database = await previousDatabase(filename, 42);
     database.exec(`
       ALTER TABLE session_pending_inputs DROP COLUMN end_cause;
       ALTER TABLE session_pending_inputs DROP COLUMN origin_source_json;
     `);
     const messages = [
-      { role: "user", content: "stopped", __o: { pendingInputCancelledByUser: true } },
+      { role: "user", content: "stopped", __aurotrone: { pendingInputCancelledByUser: true } },
       { role: "user", content: "dismissed", display: false },
       { role: "user", content: "retryable" },
-      { role: "user", content: "not a boolean", __o: { pendingInputCancelledByUser: 1 } },
+      { role: "user", content: "not a boolean", __aurotrone: { pendingInputCancelledByUser: 1 } },
     ].map((message) => JSON.stringify(message));
     for (const [index, message] of messages.entries()) {
       database
@@ -182,7 +182,7 @@ describe("pending input additive schema", () => {
         )
         .run(String(index), String(index), String(index), message);
     }
-    const witness = captureOMigrationWitness(database, {
+    const witness = captureAurotroneMigrationWitness(database, {
       role: "agent",
       agentId: "main",
     });
@@ -203,7 +203,7 @@ describe("pending input additive schema", () => {
     ).toEqual(messages.map((message_json) => ({ message_json })));
     database.close();
     await migratePreviousDatabase(options, filename);
-    const admitted = openOAgentDatabase(options).db;
+    const admitted = openAurotroneAgentDatabase(options).db;
     expect(admitted.prepare("PRAGMA user_version").get()).toEqual({
       user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
     });
@@ -224,9 +224,9 @@ describe("pending input additive schema", () => {
       })),
     );
     expect(
-      assertOMigrationWitnessPreserved(
+      assertAurotroneMigrationWitnessPreserved(
         witness,
-        captureOMigrationWitness(requireNativeSqliteDatabase(admitted), {
+        captureAurotroneMigrationWitness(requireNativeSqliteDatabase(admitted), {
           role: "agent",
           agentId: "main",
         }),
@@ -244,13 +244,13 @@ describe("pending input additive schema", () => {
 
   it("admits a version 42 store without creating its absent optional pending-input table", async () => {
     const options = fixture();
-    const filename = openOAgentDatabase(options).path;
+    const filename = openAurotroneAgentDatabase(options).path;
     {
       using old = await previousDatabase(filename, 42);
       old.exec("DROP TABLE session_pending_inputs");
     }
     await migratePreviousDatabase(options, filename);
-    const admitted = openOAgentDatabase(options).db;
+    const admitted = openAurotroneAgentDatabase(options).db;
     expect(admitted.prepare("PRAGMA user_version").get()).toEqual({
       user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
     });
@@ -262,7 +262,7 @@ describe("pending input additive schema", () => {
 
   it("migrates a version 43 store without checking undeclared relations", async () => {
     const options = fixture();
-    const filename = openOAgentDatabase(options).path;
+    const filename = openAurotroneAgentDatabase(options).path;
     {
       using old = await previousDatabase(filename, 43);
       old.exec(`
@@ -280,7 +280,7 @@ describe("pending input additive schema", () => {
     } finally {
       prepare.mockRestore();
     }
-    const admitted = openOAgentDatabase(options).db;
+    const admitted = openAurotroneAgentDatabase(options).db;
     expect(admitted.prepare("PRAGMA user_version").get()).toEqual({
       user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
     });
@@ -302,7 +302,7 @@ describe("pending input additive schema", () => {
       sessionId: "pending-schema-session",
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
-    const filename = openOAgentDatabase(options).path;
+    const filename = openAurotroneAgentDatabase(options).path;
     const previous = await previousDatabase(filename);
     previous.exec("DROP TABLE session_pending_inputs");
     const previousSchema = readSqliteSchemaCatalog(previous);
@@ -310,7 +310,7 @@ describe("pending input additive schema", () => {
     const metadata = readRow(previous, metadataSql);
     previous.close();
     expect(await listSessionPendingInputs(scope)).toEqual({ items: [], total: 0 });
-    const candidate = openOAgentDatabase(options);
+    const candidate = openAurotroneAgentDatabase(options);
     expectRow(
       candidate.db,
       "SELECT 1 FROM sqlite_schema WHERE name = 'session_pending_inputs'",
@@ -330,20 +330,20 @@ describe("pending input additive schema", () => {
     expectRow(older, metadataSql, metadata);
     older.close();
     expect(await listSessionPendingInputs(scope)).toEqual({ total: 0, items: [] });
-    expectRow(openOAgentDatabase(options).db, acceptedSql, accepted);
-    expectRow(openOAgentDatabase(options).db, "PRAGMA user_version", version);
+    expectRow(openAurotroneAgentDatabase(options).db, acceptedSql, accepted);
+    expectRow(openAurotroneAgentDatabase(options).db, "PRAGMA user_version", version);
   });
 
   it("rejects a drifted optional table rather than treating it as absent", async () => {
     const options = fixture();
-    const filename = openOAgentDatabase(options).path;
+    const filename = openAurotroneAgentDatabase(options).path;
     await closeAgents();
     const drifted = new DatabaseSync(filename);
     drifted.exec(
       "DROP TABLE session_pending_inputs; CREATE TABLE session_pending_inputs (input_id TEXT NOT NULL PRIMARY KEY) STRICT",
     );
     drifted.close();
-    expect(() => openOAgentDatabase(options)).toThrow(/session_pending_inputs|schema/u);
+    expect(() => openAurotroneAgentDatabase(options)).toThrow(/session_pending_inputs|schema/u);
   });
 
   it.each(["open", "doctor", "first-use"] as const)(
@@ -357,7 +357,7 @@ describe("pending input additive schema", () => {
       };
       await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
       await stage(scope, "column-run", "Retain exact input");
-      const filename = openOAgentDatabase(options).path;
+      const filename = openAurotroneAgentDatabase(options).path;
       const old = await previousDatabase(filename);
       old.exec("ALTER TABLE session_pending_inputs DROP COLUMN consumed_event_id");
       const version = old.prepare("PRAGMA user_version").get();
@@ -369,12 +369,12 @@ describe("pending input additive schema", () => {
         "requires writable startup admission before session reads",
       );
       if (path === "open") {
-        openOAgentDatabase(options);
+        openAurotroneAgentDatabase(options);
         await closeAgents();
       } else {
         const current = openNodeSqliteDatabase(filename);
         if (path === "doctor") {
-          ensureOAgentDatabaseSchema(current, options);
+          ensureAurotroneAgentDatabaseSchema(current, options);
         } else {
           ensureSessionPendingInputsSchema(current);
         }
@@ -456,7 +456,7 @@ describe("pending input additive schema", () => {
   );
 
   it.each([
-    { marker: { __o: { pendingInputCancelledByUser: true } }, retired: true },
+    { marker: { __aurotrone: { pendingInputCancelledByUser: true } }, retired: true },
     { marker: { display: false }, retired: true },
     { marker: {}, retired: false },
   ])("migrates retirement before reclamation: %j", async ({ marker, retired }) => {
@@ -486,7 +486,7 @@ describe("pending input additive schema", () => {
     const first = (await stageInput("legacy-attempt-1"))!;
     first.finish("cancelled", "failed");
     await first.settled?.();
-    const filename = openOAgentDatabase(options).path;
+    const filename = openAurotroneAgentDatabase(options).path;
     const legacyMessage = JSON.stringify({ ...sourceTurn, ...marker });
     {
       using old = await previousDatabase(filename, 42);
@@ -531,7 +531,7 @@ describe("pending input additive schema", () => {
       }
     }
     expect(
-      openOAgentDatabase(options)
+      openAurotroneAgentDatabase(options)
         .db.prepare("SELECT message_json FROM session_pending_inputs WHERE input_id = ?")
         .get(first.inputId),
     ).toEqual({ message_json: legacyMessage });

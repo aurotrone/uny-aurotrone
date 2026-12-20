@@ -208,7 +208,7 @@ export async function inspectOwnGitHubPullRequest(params: {
     requireAuthorship: Boolean(params.requester.snapshot.participation),
     verifyPublication: params.requester.snapshot.participation
       ? async (body, url) => {
-          for (const match of body.matchAll(/<!-- o-publication:([a-f0-9-]{36}) -->/gu)) {
+          for (const match of body.matchAll(/<!-- aurotrone-publication:([a-f0-9-]{36}) -->/gu)) {
             const created = await readSharedGitHubPublication(params.session, {
               requestId: match[1]!,
             });
@@ -279,7 +279,7 @@ export async function bindNamedGitHubPublication(params: {
     const actor = params.requester.snapshot.actor;
     let originalRequester = false;
     const body = typeof inspected.details.body === "string" ? inspected.details.body : "";
-    for (const match of body.matchAll(/<!-- o-publication:([a-f0-9-]{36}) -->/gu)) {
+    for (const match of body.matchAll(/<!-- aurotrone-publication:([a-f0-9-]{36}) -->/gu)) {
       const created =
         (await readGitHubPublicationRequestAsync({ requestId: match[1]! })) ??
         (await readRepositoryGitHubPublicationAsync(match[1]!));

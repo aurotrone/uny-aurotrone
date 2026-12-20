@@ -1,11 +1,11 @@
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, expect, it, vi } from "vitest";
 import "./agent-command.test-mocks.js";
 import "./agent-command-attempt.test-mocks.js";
 import { runEmbeddedAgent } from "../agents/embedded-agent.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import {
   createDirectOutboundTestAdapter,
@@ -71,7 +71,7 @@ it.each([
       channels: {
         telegram: { accounts: { rich: { richMessages: true }, plain: { richMessages: false } } },
       },
-    } satisfies OConfig);
+    } satisfies AurotroneConfig);
     await agentCommandFromIngress(
       {
         message: "child finished",

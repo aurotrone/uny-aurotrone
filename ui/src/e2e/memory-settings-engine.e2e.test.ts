@@ -84,7 +84,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/memory/settings");
         await gateway.waitForRequest("plugins.list");
-        const surface = page.locator("o-memory-settings");
+        const surface = page.locator("aurotrone-memory-settings");
         await surface.getByText("memory-lancedb", { exact: true }).waitFor();
         const advice = surface.getByText("Reconnect to change the memory engine.", { exact: true });
         const prematureAdvice = await advice.count();
@@ -249,7 +249,7 @@ suite.define(() => {
           .first()
           .screenshot({
             animations: "disabled",
-            path: path.join(uiProofArtifactDir, "01-o-memory-selected.png"),
+            path: path.join(uiProofArtifactDir, "01-aurotrone-memory-selected.png"),
           });
       }
     });
@@ -319,7 +319,7 @@ suite.define(() => {
       expect(pageErrors).toEqual([]);
 
       if (captureUiProofEnabled) {
-        await page.locator("o-memory-settings").screenshot({
+        await page.locator("aurotrone-memory-settings").screenshot({
           animations: "disabled",
           path: path.join(uiProofArtifactDir, "03-addon-committed-refresh-warning.png"),
         });

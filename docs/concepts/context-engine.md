@@ -28,7 +28,7 @@ Aurotrone ships with a built-in `legacy` engine and uses it by default. Install 
     <Tabs>
       <Tab title="From npm">
         ```bash
-        aurotrone plugins install @martian-engineering/lossless-assistant
+        aurotrone plugins install @martian-engineering/lossless-auro
         ```
       </Tab>
       <Tab title="From a local path">
@@ -45,10 +45,10 @@ Aurotrone ships with a built-in `legacy` engine and uses it by default. Install 
     {
       plugins: {
         slots: {
-          contextEngine: "lossless-assistant", // must match the plugin's registered engine id
+          contextEngine: "lossless-auro", // must match the plugin's registered engine id
         },
         entries: {
-          "lossless-assistant": {
+          "lossless-auro": {
             enabled: true,
             // Plugin-specific config goes here (see the plugin's docs)
           },
@@ -114,7 +114,7 @@ instead. See [Failure isolation](#failure-isolation).
 Register a context engine with the plugin API:
 
 ```ts
-import { buildMemorySystemPromptAddition } from "o/plugin-sdk/core";
+import { buildMemorySystemPromptAddition } from "aurotrone/plugin-sdk/core";
 
 // `buildContext`, `countTokens`, and `commitAcceptedTurn` below are your own
 // plugin's helpers to implement. They are not part of the plugin SDK.
@@ -266,7 +266,7 @@ when a retry presents a key that is already committed.
 
 - `messages` contains only the range from the admitted user entry through the accepted terminal entry.
 - The host calls `commitTurn` only for accepted successful turns. Failed or aborted turns do not advance engine state. Failed commits remain queued and are retried.
-- To read the earlier transcript during bootstrap or rebuild, use `readSessionTranscriptVisibleMessageDelta(...)` from `o/plugin-sdk/context-engine-transcript-runtime`. Pass `start: "reset-window"` to begin at the latest same-session reset. See [Context engine transcript cursor](/plugins/sdk-runtime/agent#context-engine-transcript-cursor).
+- To read the earlier transcript during bootstrap or rebuild, use `readSessionTranscriptVisibleMessageDelta(...)` from `aurotrone/plugin-sdk/context-engine-transcript-runtime`. Pass `start: "reset-window"` to begin at the latest same-session reset. See [Context engine transcript cursor](/plugins/sdk-runtime/agent#context-engine-transcript-cursor).
 
 Without the full declaration and method, Aurotrone uses the legacy context path for
 the whole turn, including retries, and tries the configured engine again on the
@@ -389,7 +389,7 @@ once and retries.
 `ownsCompaction: false` does **not** mean Aurotrone automatically falls back to the legacy engine's compaction path. A no-op `compact()` is unsafe for a non-owning engine because it disables `/compact` and overflow recovery.
 </Warning>
 
-Either implement your own algorithm and set `ownsCompaction: true`, or set `ownsCompaction: false` and have `compact()` call `delegateCompactionToRuntime(...)` from `o/plugin-sdk/core` to use the built-in compaction.
+Either implement your own algorithm and set `ownsCompaction: true`, or set `ownsCompaction: false` and have `compact()` call `delegateCompactionToRuntime(...)` from `aurotrone/plugin-sdk/core` to use the built-in compaction.
 
 ### Compaction requests
 
@@ -420,7 +420,7 @@ When a compaction does nothing, return `compacted: false` with a `reason`, which
 
 The slot selects the ID passed to `api.registerContextEngine()`, not necessarily
 the plugin's manifest ID. A plugin with different IDs declares its engines in
-`o.plugin.json`:
+`aurotrone.plugin.json`:
 
 ```json
 {
@@ -452,7 +452,7 @@ keeps the selector and tells you which engine ID to set.
 
 ## Relationship to compaction and memory
 
-- **Memory plugins** (`plugins.slots.memory`) provide search and retrieval; context engines control what the model sees. Engines that want the active memory prompt should use `buildMemorySystemPromptAddition(...)` from `o/plugin-sdk/core`.
+- **Memory plugins** (`plugins.slots.memory`) provide search and retrieval; context engines control what the model sees. Engines that want the active memory prompt should use `buildMemorySystemPromptAddition(...)` from `aurotrone/plugin-sdk/core`.
 - **Session pruning** of old tool results in memory runs with any context engine.
 
 ## Tips

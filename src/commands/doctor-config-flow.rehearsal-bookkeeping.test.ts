@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { readConfigFileSnapshot, writeConfigFile } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -16,7 +16,7 @@ const withHome = useDoctorConfigPreflightHome();
 it("preserves the released updater's bookkeeping comparison during candidate Doctor", async () => {
   await withHome(async (home) => {
     const configPath = path.join(home, "aurotrone.json");
-    const original: OConfig = {
+    const original: AurotroneConfig = {
       meta: { lastTouchedVersion: "2026.9.4", migrations: { modelPolicyAllowlist: true } },
       wizard: {
         lastRunAt: "2026-09-10T12:00:00.000Z",
@@ -45,14 +45,14 @@ it("preserves the released updater's bookkeeping comparison during candidate Doc
         await runInitialConfigWriteHealth(ctx);
         expect(ctx.configWriteRefusal).toBeUndefined();
         await writeConfigFile(ctx.cfg);
-        const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+        const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
         for (const key of ["meta", "wizard", "plugins"] as const) {
           expect.soft(saved[key], key).toEqual(original[key]);
         }
         expect((await readConfigFileSnapshot()).valid).toBe(true);
 
         await withEnvAsync({ AUROTRONE_UPDATE_IN_PROGRESS: undefined }, async () => {
-          const activated: OConfig = {
+          const activated: AurotroneConfig = {
             ...original,
             meta: { lastTouchedVersion: "2026.9.4" },
             agents: {
@@ -65,7 +65,7 @@ it("preserves the released updater's bookkeeping comparison during candidate Doc
           };
           await fs.writeFile(configPath, JSON.stringify(activated));
           await writeConfigFile(activated);
-          const after = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+          const after = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
           expect(after.agents?.defaults?.modelPolicy?.allow).toEqual(["openai/gpt-5.6-sol"]);
           expect(after.meta).toMatchObject({
             lastTouchedVersion: VERSION,

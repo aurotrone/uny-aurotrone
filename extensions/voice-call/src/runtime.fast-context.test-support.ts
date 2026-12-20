@@ -1,7 +1,7 @@
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 
 type MockSessionEntry = {

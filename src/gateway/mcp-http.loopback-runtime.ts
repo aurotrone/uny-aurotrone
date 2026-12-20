@@ -60,7 +60,7 @@ type McpLoopbackToolCallCaptureHandle = {
 let activeRuntime: McpLoopbackRuntime | undefined;
 let nextToolCallCaptureGeneration = 0;
 const toolCallCaptures = resolveGlobalMap<string, McpLoopbackToolCallCapture>(
-  Symbol.for("o.mcpLoopbackToolCallCaptures"),
+  Symbol.for("aurotrone.mcpLoopbackToolCallCaptures"),
   (captures) => {
     for (const key of captures.keys()) {
       deleteMcpLoopbackToolCallCapture(key);
@@ -312,7 +312,7 @@ const MCP_AUTH_HEADERS = {
 } as const;
 
 const MCP_CAPTURE_HEADERS = {
-  "x-o-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+  "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
 } as const;
 
 function createMcpServerConfig(port: number, headers: Record<string, string>, alwaysLoad = true) {

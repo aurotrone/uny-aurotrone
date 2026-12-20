@@ -63,7 +63,7 @@ describe("plugins search command", () => {
   });
 
   it.each([
-    ["o-calendar", "work", undefined, " --profile work", "o-calendar@latest"],
+    ["aurotrone-calendar", "work", undefined, " --profile work", "aurotrone-calendar@latest"],
     ["@aurotrone/diffs", undefined, undefined, "", "@aurotrone/diffs"],
     ["@composio/composio", "work", "staging", " --container staging", "@composio/composio"],
   ] satisfies [string, string | undefined, string | undefined, string, string][])(
@@ -71,7 +71,7 @@ describe("plugins search command", () => {
     async (packageName, profile, container, context, spec) => {
       mocks.searchInstallablePluginPackages.mockResolvedValueOnce([
         result(packageName, { family: "code-plugin", summary: "Calendar sync" }, 12),
-        result("o-calendar-bundle", { channel: "official", isOfficial: true }, 10),
+        result("aurotrone-calendar-bundle", { channel: "official", isOfficial: true }, 10),
       ]);
 
       await withEnvAsync(
@@ -83,7 +83,7 @@ describe("plugins search command", () => {
       );
 
       const output = mocks.logs.join("\n");
-      expect(output).toContain("o-calendar-bundle");
+      expect(output).toContain("aurotrone-calendar-bundle");
       expect(output).toContain(packageName);
       expect(output).toContain(`Install: aurotrone${context} plugins install ${spec}`);
     },

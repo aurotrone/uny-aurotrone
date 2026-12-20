@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import { isSlackSetupAccountConfigured } from "./account-configured.js";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import { slackBaseConfigAdapter } from "./config-adapter.js";

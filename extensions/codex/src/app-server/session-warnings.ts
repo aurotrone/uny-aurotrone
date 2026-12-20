@@ -1,9 +1,9 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   prepareSessionEntryPatch,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import { readCodexAppServerWarningMessage } from "./client-notifications.js";
 import { readCodexNotificationScope } from "./notification-correlation.js";
 import { isJsonObject, type CodexServerNotification } from "./protocol.js";

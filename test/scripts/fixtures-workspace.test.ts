@@ -8,7 +8,7 @@ const FIXTURE_SCRIPT = "scripts/e2e/lib/fixture.mjs";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function runDelete(transport?: string, maxBytes?: string) {
-  const root = tempDirs.make("o-fixture-workspace-");
+  const root = tempDirs.make("aurotrone-fixture-workspace-");
   const workspace = path.join(root, "workspace");
   const outputPath = path.join(root, "agents-delete.json");
   const agentsPath = path.join(root, "agents.json");
@@ -52,8 +52,8 @@ describe("workspace fixture assertions", () => {
   });
 
   it("prepares Open WebUI without retired workspace setup state", () => {
-    const workspaceDir = tempDirs.make("o-fixture-workspace-");
-    const rootStatePath = path.join(workspaceDir, "o-workspace-state.json");
+    const workspaceDir = tempDirs.make("aurotrone-fixture-workspace-");
+    const rootStatePath = path.join(workspaceDir, "aurotrone-workspace-state.json");
     writeFileSync(rootStatePath, "{}\n");
     const result = spawnSync(process.execPath, [FIXTURE_SCRIPT, "openwebui-workspace"], {
       encoding: "utf8",

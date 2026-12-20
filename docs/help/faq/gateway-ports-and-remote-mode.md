@@ -20,7 +20,7 @@ read_when:
 
   </Accordion>
 
-  <a id="why-does-o-gateway-status-say-runtime-running-but-connectivity-probe-failed" />
+  <a id="why-does-aurotrone-gateway-status-say-runtime-running-but-connectivity-probe-failed" />
 
   <Accordion title='Why does aurotrone gateway status report a running process but a failed connection?'>
     "Running" is the **supervisor's** view (launchd/systemd/schtasks); the connectivity check is the CLI actually connecting to the gateway WebSocket. In `aurotrone gateway status`, compare the connection target URL with `Listening:` (what is actually bound on the port), and inspect `Last gateway error:` for the failure cause when the process is alive but the port is not listening.
@@ -109,7 +109,7 @@ read_when:
 
     Recommended: `aurotrone --profile <name> ...` per instance (auto-creates `~/.aurotrone-<name>`), a unique `gateway.port` per profile config (or `--port` for manual runs), and a per-profile service with `aurotrone --profile <name> gateway install`.
 
-    Profiles also suffix service names: launchd `ai.aurotrone.<profile>`, systemd `o-gateway-<profile>.service`, Windows `Aurotrone Gateway (<profile>)`. The unqualified `o-gateway` systemd unit only exists for the default profile; the legacy pre-rename systemd unit name `aurotrone-gateway` is migrated automatically.
+    Profiles also suffix service names: launchd `ai.aurotrone.<profile>`, systemd `aurotrone-gateway-<profile>.service`, Windows `Aurotrone Gateway (<profile>)`. The unqualified `aurotrone-gateway` systemd unit only exists for the default profile; the legacy pre-rename systemd unit name `aurotrone-gateway` is migrated automatically.
 
     Full guide: [Multiple gateways](/gateway/multiple-gateways).
 

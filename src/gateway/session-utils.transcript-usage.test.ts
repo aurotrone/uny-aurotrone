@@ -5,7 +5,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildSessionRowFixture } from "./session-list.test-support.js";
 import type { SessionTranscriptUsageSnapshot } from "./session-transcript-derived-readers.js";
 import { readRecentSessionUsageFromTranscriptAsync } from "./session-transcript-usage.js";
@@ -51,7 +51,7 @@ test.each([
 );
 
 test("reads selected-agent usage when global session IDs coincide", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({ agents: { entries: { main: {}, work: {} } } });
     const targets = ["main", "work"].map((agentId) => ({
       agentId,

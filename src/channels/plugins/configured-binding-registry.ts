@@ -3,7 +3,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { parseConfiguredAcpSessionKey } from "../../acp/persistent-bindings.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ConversationRef } from "../../infra/outbound/session-binding-service.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../../routing/session-key.js";
 import type {
@@ -24,12 +24,12 @@ function resolveAccountMatchPriority(match: string | undefined, actual: string):
   return normalizeAccountId(match) === actual ? 2 : 0;
 }
 
-export function validateConfiguredBindings(cfg: OConfig): void {
+export function validateConfiguredBindings(cfg: AurotroneConfig): void {
   resolveCompiledBindingRegistry(cfg);
 }
 
 export function resolveConfiguredBindingRecord(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId: string;
   conversationId: string;
@@ -43,7 +43,7 @@ export function resolveConfiguredBindingRecord(params: {
 }
 
 export function resolveConfiguredBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   conversation: ConversationRef;
 }): ConfiguredBindingResolution | null {
   const channel = normalizeOptionalLowercaseString(params.conversation.channel);
@@ -105,7 +105,7 @@ export function resolveConfiguredBinding(params: {
 }
 
 export function resolveConfiguredBindingRecordBySessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
 }): ConfiguredBindingRecordResolution | null {
   const registry = resolveCompiledBindingRegistry(params.cfg);

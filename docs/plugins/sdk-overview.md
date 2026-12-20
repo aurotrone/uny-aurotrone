@@ -4,7 +4,7 @@ title: "Plugin SDK overview"
 sidebarTitle: "Plugin SDK overview"
 read_when:
   - You need to know which SDK subpath to import from
-  - You want a reference for all registration methods on OPluginApi
+  - You want a reference for all registration methods on AurotronePluginApi
   - You are looking up a specific SDK export
 ---
 
@@ -12,8 +12,8 @@ The plugin SDK is the typed contract between plugins and core. This page is the
 reference for **what to import** and **what you can register**.
 
 <Note>
-  This page is for plugin authors using `o/plugin-sdk/*` inside
-  O. For external apps, scripts, dashboards, CI jobs, and IDE extensions
+  This page is for plugin authors using `aurotrone/plugin-sdk/*` inside
+  Aurotrone. For external apps, scripts, dashboards, CI jobs, and IDE extensions
   that want to run agents through the Gateway, use
   [Gateway integrations for external apps](/gateway/external-apps) instead.
 </Note>
@@ -25,7 +25,7 @@ Looking for a how-to guide instead? Start with [Building plugins](/plugins/build
 ## API stability
 
 All Aurotrone plugin APIs are **experimental**. This includes every
-`o/plugin-sdk/*` subpath, registration and runtime APIs, channel and
+`aurotrone/plugin-sdk/*` subpath, registration and runtime APIs, channel and
 provider contracts, hooks, and native Control UI APIs. These contracts can
 change between Aurotrone releases.
 
@@ -53,7 +53,7 @@ ordinary plugin loading are unaffected by that opt-out.
 
 ## Registration API
 
-The `register(api)` callback receives an `OPluginApi` object with these
+The `register(api)` callback receives an `AurotronePluginApi` object with these
 methods:
 
 Each group of registration methods has its own page:
@@ -72,7 +72,7 @@ Each group of registration methods has its own page:
 
 Plugins that provide an external team-chat surface for a session can register
 the single process-wide provider exported by
-`o/plugin-sdk/session-discussion`. Its `info({ sessionKey })` method
+`aurotrone/plugin-sdk/session-discussion`. Its `info({ sessionKey })` method
 reports whether a discussion is unavailable, ready to open, or already open;
 `open({ sessionKey })` creates or resolves the discussion and returns its embed
 and external URLs. Registering another provider replaces the current provider.
@@ -88,7 +88,7 @@ and external URLs. Registering another provider replaces the current provider.
 | `api.source`             | `string`                  | Plugin source path                                                                                           |
 | `api.runtimeSource`      | `string?`                 | Selected runtime entrypoint path, when the loader has selected a runtime artifact                            |
 | `api.rootDir`            | `string?`                 | Plugin root directory (optional)                                                                             |
-| `api.config`             | `OConfig`          | Current config snapshot (active in-memory runtime snapshot when available)                                   |
+| `api.config`             | `AurotroneConfig`          | Current config snapshot (active in-memory runtime snapshot when available)                                   |
 | `api.pluginConfig`       | `Record<string, unknown>` | Plugin-specific config from `plugins.entries.<id>.config`                                                    |
 | `api.runtime`            | `PluginRuntime`           | [Runtime helpers](/plugins/sdk-runtime)                                                                      |
 | `api.logger`             | `PluginLogger`            | Scoped logger (`debug`, `info`, `warn`, `error`)                                                             |

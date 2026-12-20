@@ -30,12 +30,12 @@ const settle = () =>
   });
 const selector = (family: CoreProjectionFamily) =>
   ({
-    "agent-rows": "o-agent-row-chip",
+    "agent-rows": "aurotrone-agent-row-chip",
     outbox: '[data-attention-kind="outbox"]',
     "board-pins": "[data-pin-widget]",
   })[family];
 function mockGateway(): ControlUiMockGateway {
-  const value: unknown = Reflect.get(window, "oControlUiE2eGateway");
+  const value: unknown = Reflect.get(window, "aurotroneControlUiE2eGateway");
   if (!value) {
     throw new Error("The projection benchmark requires the existing synthetic Gateway");
   }
@@ -262,7 +262,7 @@ function createFixture(family: CoreProjectionFamily, instrumented: boolean) {
   };
 }
 
-window.oProjectionFixture = {
+window.aurotroneProjectionFixture = {
   async setup(family, instrumented) {
     active?.dispose();
     active =

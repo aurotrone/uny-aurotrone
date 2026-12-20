@@ -2,7 +2,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it } from "vitest";
 import { buildGoogleInteractionsParams } from "../../../../packages/ai/src/providers/google-interactions-request.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { Model } from "../../../llm/types.js";
 import { loadPluginManifest } from "../../../plugins/manifest.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
@@ -11,12 +11,12 @@ import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../../../plugins/runtime/generation-scope.js";
 import type { ProviderPlugin } from "../../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   prepareSystemAgentRunAdmission,
   resolveAdmittedRunActiveAssertion,
 } from "../../admitted-run-context.js";
-import { createOCodingToolsInternal } from "../../agent-tools.js";
+import { createAurotroneCodingToolsInternal } from "../../agent-tools.js";
 import { createAgentHarnessToolSurfaceRuntimeCore } from "../../harness/tool-surface-bridge.js";
 import { modelCatalogRowToEntry } from "../../model-catalog-entry.js";
 import { loadManifestModelProviderConfigs } from "../../model-catalog-manifest.js";
@@ -38,8 +38,8 @@ import { prepareEmbeddedRunAuthPlan } from "./auth-plan.js";
 import { selectEmbeddedRunHarness } from "./model-harness.js";
 
 it("preserves preferred Code Mode through cold Google subscription-route materialization", async () => {
-  await withOTestState({ label: "google-cold-auth-route" }, async (state) => {
-    const config: OConfig = {};
+  await withAurotroneTestState({ label: "google-cold-auth-route" }, async (state) => {
+    const config: AurotroneConfig = {};
     const provider = "google";
     const modelId = "gemini-4-neon";
     const baseUrl = "https://generativelanguage.googleapis.com/v1beta";
@@ -202,7 +202,7 @@ it("preserves preferred Code Mode through cold Google subscription-route materia
             modelToolsEnabled: true,
           });
           try {
-            const tools = createOCodingToolsInternal({
+            const tools = createAurotroneCodingToolsInternal({
               config,
               modelProvider: provider,
               modelId,

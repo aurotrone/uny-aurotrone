@@ -1,7 +1,7 @@
 export type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 export type { ChannelMessageActionContext } from "../channels/plugins/types.public.js";
 export type { PluginRuntime } from "../plugins/runtime/types.js";
-export type { OPluginApi } from "../plugins/types.js";
+export type { AurotronePluginApi } from "../plugins/types.js";
 
 export { emptyPluginConfigSchema } from "../plugins/config-schema.js";
 

@@ -6,10 +6,10 @@ import pg from "pg";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { readUserBackgroundCommand } from "../../state/user-background.kernel.js";
 import {
   ensureUserBackgroundSchema,
@@ -24,7 +24,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -45,7 +45,7 @@ it.skipIf(!connection)(
       const { database, first, second, facts } = withEngineStoreAdmission(() => {
         const firstProfile = ensureProfileForEmail("first@example.test", options);
         const secondProfile = ensureProfileForEmail("second@example.test", options);
-        const opened = openOStateDatabase(options);
+        const opened = openAurotroneStateDatabase(options);
         const physical = getPostgresPhysicalFacts(opened.db);
         assert(physical, "Expected PostgreSQL state admission");
         opened.db.exec("SET lock_timeout = '100ms'");
@@ -85,7 +85,7 @@ it.skipIf(!connection)(
           ).toBe("on");
         });
         expect(() =>
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               db.prepare("UPDATE user_profiles SET merged_into = ? WHERE id = ?").run(
                 second.id,
@@ -112,7 +112,7 @@ it.skipIf(!connection)(
       });
     } finally {
       await blocker.query("ROLLBACK");
-      await closeOStateDatabaseByPathAsync(pathname);
+      await closeAurotroneStateDatabaseByPathAsync(pathname);
       retireSqliteDatabaseAdmissionForPath(pathname);
       resetDatabaseEngineSelectionForTest();
       try {

@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { SpeechVoiceOption } from "o/plugin-sdk/speech";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { SpeechVoiceOption } from "aurotrone/plugin-sdk/speech";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { resolveActiveTalkProviderConfig } from "o/plugin-sdk/talk-config-runtime";
-import { definePluginEntry, type OPluginApi } from "./api.js";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveActiveTalkProviderConfig } from "aurotrone/plugin-sdk/talk-config-runtime";
+import { definePluginEntry, type AurotronePluginApi } from "./api.js";
 
 function mask(s: string): string {
   const trimmed = s.trim();
@@ -55,7 +55,7 @@ export default definePluginEntry({
   id: "talk-voice",
   name: "Talk Voice",
   description: "Select the active Talk voice and manage Talk voice configuration",
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     const loadTool = createLazyRuntimeModule(() => import("./tool.js"));
     api.registerTool(
       (ctx) => {
@@ -87,7 +87,7 @@ export default definePluginEntry({
         const tokens = args.split(/\s+/).filter(Boolean);
         const action = normalizeLowercaseStringOrEmpty(tokens[0] ?? "status");
 
-        const cfg = api.runtime.config.current() as OConfig;
+        const cfg = api.runtime.config.current() as AurotroneConfig;
         const active = resolveActiveTalkProviderConfig(cfg.talk);
         if (!active) {
           return {

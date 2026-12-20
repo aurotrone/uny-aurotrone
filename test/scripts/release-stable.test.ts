@@ -63,14 +63,14 @@ function newCut(packageVersion = RELEASE, missing = ""): FakeStep[] {
       missing === "changelog" ? 1 : 0,
     ),
     gitShow(
-      `${CUT_SHA}:CHANGELOG.md${RELEASE}.md`,
+      `${CUT_SHA}:CHANGELOG/records/${RELEASE}.md`,
       "Contributor credit.\n",
       missing === "records" ? 1 : 0,
     ),
   ];
 }
 
-const publishWorkflow = "o-release-publish.yml";
+const publishWorkflow = "aurotrone-release-publish.yml";
 const toolingTag = "release-publish/bbbbbbbbbbbb-123";
 const parentDispatch = () => dispatchWorkflow(publishWorkflow, REPOSITORY, toolingTag);
 const parentRuns = (runs: object[]) => workflowRuns(publishWorkflow, REPOSITORY, runs);
@@ -91,7 +91,7 @@ function publicationWatchFixture(approvalPending = false) {
     ...identity,
     id: 301,
     run_attempt: 3,
-    path: ".github/workflows/o-release-publish.yml",
+    path: ".github/workflows/aurotrone-release-publish.yml",
     actor: { login: "release-test" },
     status: approvalPending ? "in_progress" : "completed",
     conclusion: approvalPending ? null : "success",
@@ -120,7 +120,7 @@ function publicationWatchFixture(approvalPending = false) {
         "plugin-npm-release.yml",
         "plugin-aurohub-release.yml",
         "plugin-aurohub-new.yml",
-        "o-npm-release.yml",
+        "aurotrone-npm-release.yml",
       ].map((file) =>
         jsonStep("gh", ["api", "*"], {
           workflow_runs: observedChildren.filter((run) => run.path.endsWith(`/${file}`)),
@@ -224,7 +224,7 @@ describe("release:stable CLI", () => {
       step("git", ["merge-base", "--is-ancestor", CUT_SHA, tip]),
       gitShow(`${tip}:package.json`, JSON.stringify({ version: RELEASE })),
       gitShow(`${tip}:CHANGELOG/${RELEASE}.md`, `## ${RELEASE}\n`),
-      gitShow(`${tip}:CHANGELOG.md${RELEASE}.md`),
+      gitShow(`${tip}:CHANGELOG/records/${RELEASE}.md`),
     ]);
     expect(result.status, result.output).toBe(0);
     expect(release.readState().cut).toEqual({ cutSha: CUT_SHA, releaseSha: tip });
@@ -376,8 +376,8 @@ describe("release:stable CLI", () => {
     const result = release.run([
       ...publishPreparation(true),
       step("gh", ["api", "user", "--jq", ".login"], "release-test\n"),
-      ...workflowDispatch("o-macos-validate.yml", "o/releases", 201),
-      ...workflowDispatch("o-macos-publish.yml", "o/releases", 202),
+      ...workflowDispatch("aurotrone-macos-validate.yml", "aurotrone/releases", 201),
+      ...workflowDispatch("aurotrone-macos-publish.yml", "aurotrone/releases", 202),
     ]);
     expect(result.status, result.output).toBe(2);
     expect(result.stderr).toContain(`Approve publication of v${RELEASE}? [y/N]`);
@@ -392,9 +392,9 @@ describe("release:stable CLI", () => {
       publish: { macosValidateRunId: "201", macosPreflightRunId: "202" },
     });
     expect(retained.publish.publishRunId).toBeUndefined();
-    const preflight = result.calls.find((call) => call.args[2] === "o-macos-publish.yml");
+    const preflight = result.calls.find((call) => call.args[2] === "aurotrone-macos-publish.yml");
     expect(preflight?.args).toEqual([
-      ...dispatchWorkflow("o-macos-publish.yml", "o/releases").match,
+      ...dispatchWorkflow("aurotrone-macos-publish.yml", "aurotrone/releases").match,
       ...fields(
         `tag=v${RELEASE}`,
         `source_ref=release/${RELEASE}`,
@@ -487,7 +487,7 @@ describe("release:stable CLI", () => {
     const liveChildren = [
       child(701),
       child(702, "Plugin AuroHub Release", "plugin-aurohub-release.yml"),
-      child(703, "Aurotrone NPM Release", "o-npm-release.yml"),
+      child(703, "Aurotrone NPM Release", "aurotrone-npm-release.yml"),
       ...ignored,
     ];
     const childGateReads = () => [
@@ -607,7 +607,7 @@ describe("release:stable CLI", () => {
     const failed = release.run([
       ...publishPreparation(),
       gitShow(
-        `${TOOLING_SHA}:.github/workflows/o-release-publish.yml`,
+        `${TOOLING_SHA}:.github/workflows/aurotrone-release-publish.yml`,
         "release-approval-receipt",
       ),
       gitShow(
@@ -615,7 +615,7 @@ describe("release:stable CLI", () => {
         "sweep_superseded_children",
       ),
       gitShow(
-        `${TOOLING_SHA}:.github/workflows/o-npm-release.yml`,
+        `${TOOLING_SHA}:.github/workflows/aurotrone-npm-release.yml`,
         "environment: npm-publish",
       ),
       step("gh", ["api", "user", "--jq", ".login"], "release-test\n"),
@@ -666,19 +666,19 @@ describe("release:stable CLI", () => {
     state.operator.publicationApproved = null;
     delete state.publish.macosValidateRunId;
     const release = publishing(state);
-    const workflow = "o-macos-validate.yml";
+    const workflow = "aurotrone-macos-validate.yml";
     const result = release.run([
       ...publishPreparation(),
       step("gh", ["workflow", "run", workflow]),
       workflowRuns(
         workflow,
-        "o/releases",
+        "aurotrone/releases",
         [201, 211].map((id) => workflowRun(workflow, id, "macOS Validate")),
       ),
     ]);
     expect(result.status, result.output).toBe(2);
     expect(result.stderr).toContain(`Ambiguous dispatch of ${workflow}: runs 201, 211`);
-    expect(result.stderr).toContain(`gh run list --repo o/releases --workflow ${workflow}`);
+    expect(result.stderr).toContain(`gh run list --repo aurotrone/releases --workflow ${workflow}`);
     expect(release.readState().publish.macosValidateRunId).toBeUndefined();
   });
 

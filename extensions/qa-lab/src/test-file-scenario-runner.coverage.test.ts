@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   runCommandWithTimeout,
   withCommandProcessScope,
-} from "o/plugin-sdk/process-runtime";
-import { createFixtureLifetime } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaEvidenceInvocation } from "./evidence-invocation.js";
 import {

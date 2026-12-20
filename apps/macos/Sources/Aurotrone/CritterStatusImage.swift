@@ -58,7 +58,7 @@ struct CritterStatusImage: NSViewRepresentable {
 final class CritterMotionView: NSView {
     let imageView = NSImageView(frame: NSRect(x: -9, y: -9, width: 18, height: 18))
     private let rotationView = NSView(frame: NSRect(x: 9, y: 9, width: 0, height: 0))
-    private static let animationPrefix = "o.critter.motion."
+    private static let animationPrefix = "aurotrone.critter.motion."
     private var animationSequence: UInt64 = 0
     private var targetAngle: CGFloat = 0
     private var targetOffset: CGFloat = 0

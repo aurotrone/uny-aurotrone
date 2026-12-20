@@ -8,15 +8,15 @@ import { resolveConfiguredGitHubHost } from "../agents/github-host.js";
 import { slugifyWorktreeTitle } from "../agents/worktrees/name.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sha256HexPrefixCore } from "../infra/crypto-digest.js";
 import type { GitOperationStarter } from "../infra/git-network-retry.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import {
-  withOStateLeaseAsync,
-  type OStateAsyncLeaseContext,
-} from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateAsyncLeaseContext,
+} from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { resolveProjectDirectory, withProjectCheckoutLifecycle } from "./project-checkout.js";
 import { warnIfProjectCloneShallow } from "./project-clone-preparation.runtime.js";
 import {
@@ -38,7 +38,7 @@ import type { ProjectRegistryIdentity, ProjectRegistryRecord } from "./project-r
 const PROJECT_CLONE_LEASE_MS = 30_000;
 const PROJECT_CLONE_WAIT_MS = 30_000;
 
-type ProjectCloneOperationOptions = Pick<OStateDatabaseOptions, "path" | "env"> & {
+type ProjectCloneOperationOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
   signal?: AbortSignal;
   timeoutMs?: number;
   leaseWaitMs?: number;
@@ -48,7 +48,7 @@ type ProjectCloneOperationOptions = Pick<OStateDatabaseOptions, "path" | "env"> 
 };
 
 function projectLeaseStarter(
-  leases: readonly OStateAsyncLeaseContext[],
+  leases: readonly AurotroneStateAsyncLeaseContext[],
   startRun?: GitOperationStarter,
 ): GitOperationStarter {
   return async <T>(run: () => T): Promise<Awaited<T>> => {
@@ -66,7 +66,7 @@ function projectLeaseStarter(
 }
 
 export async function materializeProjectClone(
-  input: { cfg: OConfig; gitUrl: string; name?: string; requiredCommit?: string },
+  input: { cfg: AurotroneConfig; gitUrl: string; name?: string; requiredCommit?: string },
   options: ProjectCloneOperationOptions & {
     observeFreshClone?: (
       project: ProjectRegistryRecord,
@@ -84,10 +84,10 @@ export async function materializeProjectClone(
     );
   }
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureOStateWorkerContext({ path: options.path, env });
+  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
   const databaseOptions = { path: context.admission.databasePath, env };
   const fingerprint = sha256HexPrefixCore(parsed.url, 16);
-  return await withOStateLeaseAsync(
+  return await withAurotroneStateLeaseAsync(
     {
       scope: "projects.clone",
       key: fingerprint,
@@ -268,7 +268,7 @@ async function withCurrentProjectClone<T>(
   };
   const { signal, timeoutMs, token, assertCurrent, startRun } = options;
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureOStateWorkerContext({ path: options.path, env });
+  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
   return await withProjectCheckoutLifecycle(
     selectedProject.repoRoot,
     { context, signal },
@@ -278,9 +278,9 @@ async function withCurrentProjectClone<T>(
         assertCurrent?.();
       };
       const startCheckoutRun = projectLeaseStarter([lease], startRun);
-      const { runWithOStateLeasesWorker } =
-        await import("../state/o-state-lease-worker-operation.js");
-      const current = await runWithOStateLeasesWorker(
+      const { runWithAurotroneStateLeasesWorker } =
+        await import("../state/aurotrone-state-lease-worker-operation.js");
+      const current = await runWithAurotroneStateLeasesWorker(
         [lease],
         context,
         (scope, identities) =>
@@ -330,11 +330,11 @@ async function withCurrentProjectClone<T>(
 export async function removeClonedProjectCheckout(
   project: ProjectRegistryRecord,
   assertUnreferenced: () => void | Promise<void>,
-  options: Pick<OStateDatabaseOptions, "path" | "env"> & { assertCurrent?: () => void } = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & { assertCurrent?: () => void } = {},
 ): Promise<boolean> {
   const selectedProject = { ...project };
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
-  const context = captureOStateWorkerContext({ path: options.path, env });
+  const context = captureAurotroneStateWorkerContext({ path: options.path, env });
   const databaseOptions = { path: context.admission.databasePath, env };
   return await withProjectCheckoutLifecycle(
     selectedProject.repoRoot,
@@ -371,9 +371,9 @@ export async function removeClonedProjectCheckout(
       }
       await lease.assertOwned();
       await assertUnreferenced();
-      const { runWithOStateLeasesWorker } =
-        await import("../state/o-state-lease-worker-operation.js");
-      const result = await runWithOStateLeasesWorker(
+      const { runWithAurotroneStateLeasesWorker } =
+        await import("../state/aurotrone-state-lease-worker-operation.js");
+      const result = await runWithAurotroneStateLeasesWorker(
         [lease],
         context,
         (scope, identities) =>

@@ -4,7 +4,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readCronRunHistoryPageForTests } from "./run-history.test-support.js";
 import { CronService } from "./service.js";
 import { createNoopLogger } from "./service.test-harness.js";
@@ -14,8 +14,8 @@ import { cronStoreKey } from "./store/key.js";
 const BASE_TIME = Date.parse("2026-01-15T13:55:00.000Z");
 
 it("deduplicates isolated scheduler execution and persisted run history across reload", () =>
-  withOTestState(
-    { layout: "state-only", prefix: "o-cron-state-dedup-" },
+  withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-cron-state-dedup-" },
     async (state) => {
       const storePath = state.path("cron", "jobs.json");
       const atMs = BASE_TIME + 1_000;

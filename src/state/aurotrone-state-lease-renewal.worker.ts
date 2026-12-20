@@ -3,16 +3,16 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { runWithSqliteBusyTimeout } from "../infra/sqlite-busy-timeout.js";
 import { withSqliteDatabaseWriteScope } from "../infra/sqlite-database-admission.js";
 import { runSqliteSingleStatementSync } from "../infra/sqlite-transaction.js";
-import type { DB } from "./o-state-db.generated.js";
-import { LEASE_CONTENTION_RETRY_MS } from "./o-state-lease-heartbeat-shared.js";
-import { stateLeaseWriteScope } from "./o-state-lease-store.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
+import { LEASE_CONTENTION_RETRY_MS } from "./aurotrone-state-lease-heartbeat-shared.js";
+import { stateLeaseWriteScope } from "./aurotrone-state-lease-store.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
 
 export type StateLeaseRenewalOutcome =
   | { expiresAt: number | undefined }
   | { error: unknown; retryAt: number };
 export type StateLeaseRenewal = {
-  identity: OStateLeaseIdentity;
+  identity: AurotroneStateLeaseIdentity;
   leaseMs: number;
   intervalMs: number;
   isActive(): boolean;
@@ -20,7 +20,7 @@ export type StateLeaseRenewal = {
   complete(outcome: StateLeaseRenewalOutcome): void;
 };
 
-function identityKey(identity: OStateLeaseIdentity): string {
+function identityKey(identity: AurotroneStateLeaseIdentity): string {
   return JSON.stringify([identity.scope, identity.key, identity.owner]);
 }
 

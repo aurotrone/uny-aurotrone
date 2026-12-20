@@ -12,7 +12,7 @@ import {
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { authorizeGatewaySessionCreation, resolveCreatorSandbox } from "./operator-role-policy.js";
 import { createSyntheticPluginRuntimeClient } from "./server-plugin-runtime-client.js";
 import { resolveOperatorSessionCreation } from "./session-creation-provenance.js";
@@ -21,7 +21,7 @@ import { authorizeSessionAgentRun } from "./session-sharing-policy.js";
 
 export function resolveSandboxedSessionCreation(
   client: Parameters<typeof resolveOperatorSessionCreation>[0],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ReturnType<typeof resolveOperatorSessionCreation> | undefined {
   const creation = resolveOperatorSessionCreation(client);
   return resolveCreatorSandbox(cfg, creation) === "required"
@@ -31,7 +31,7 @@ export function resolveSandboxedSessionCreation(
 
 export function prepareGatewayOperatorSessionRun(params: {
   authority: AdmittedRunOperatorAuthority;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   currentSource: () => {

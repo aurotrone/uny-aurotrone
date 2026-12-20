@@ -344,7 +344,7 @@ async function withCodex(socket, run) {
       client.once("error", () => reject(new Error("Known Codex owner unavailable")));
     });
     await request("initialize", {
-      clientInfo: { name: "o-pr-closeout", version: "1" },
+      clientInfo: { name: "aurotrone-pr-closeout", version: "1" },
       capabilities: { experimentalApi: true },
     });
     client.send(JSON.stringify({ method: "initialized", params: {} }));
@@ -487,7 +487,7 @@ function checkNativeEvidence(plan) {
 
 function requireLock(plan, ref, oid) {
   if (
-    ref !== `refs/o/pr-operation-locks/${plan.pr}` ||
+    ref !== `refs/aurotrone/pr-operation-locks/${plan.pr}` ||
     !oid ||
     git(plan.root, "rev-parse", "--verify", ref).trim() !== oid
   ) {

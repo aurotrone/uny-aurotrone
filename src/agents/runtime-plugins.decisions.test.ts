@@ -5,13 +5,13 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeFixtureJson } from "../plugins/loader-fixture-builders.test-support.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { resetPluginLoaderTestStateForTest, writePlugin } from "../plugins/loader.test-fixtures.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { loadAgentRuntimePluginRegistryHandle } from "./runtime-plugins.js";
 
 afterEach(() => {
@@ -20,14 +20,14 @@ afterEach(() => {
 });
 
 it("lets a separate credential-free plugin invoke the prepared Gateway decision provider", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     prefix: "decisions-prepared-registry-",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   const { workspaceDir } = state;
   function createPlugin(id: string, registration: string, manifest: Record<string, unknown>) {
     const entry = writePlugin({ id, dir: state.statePath(id), registration });
-    writeFixtureJson(entry.dir, "o.plugin.json", { id, ...manifest });
+    writeFixtureJson(entry.dir, "aurotrone.plugin.json", { id, ...manifest });
     return entry.file;
   }
   const provider = createPlugin(
@@ -71,7 +71,7 @@ it("lets a separate credential-free plugin invoke the prepared Gateway decision 
       configSchema: { type: "object", additionalProperties: false },
     },
   );
-  const source: OConfig = {
+  const source: AurotroneConfig = {
     agents: { defaults: { decisionModel: "fixture/synthetic" } },
     plugins: {
       allow: ["fixture", "consumer"],
@@ -93,7 +93,7 @@ it("lets a separate credential-free plugin invoke the prepared Gateway decision 
     }),
   });
   expect(activated.autoEnabledReasons.fixture).toEqual(["fixture decision provider selected"]);
-  const runtime: OConfig = structuredClone(activated.config);
+  const runtime: AurotroneConfig = structuredClone(activated.config);
   runtime.plugins!.entries!.fixture!.config!.apiKey = "synthetic-prepared";
   setRuntimeConfigSnapshot(runtime, source);
   const root = await loadAndActivateRootPluginRegistry({

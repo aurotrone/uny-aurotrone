@@ -2,14 +2,14 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ELEVATION_LABEL="ai.o.mac.elevation-host"
-NORMAL_LABEL="ai.o.mac"
-EXPECTED_BUNDLE_ID="ai.o.mac"
+ELEVATION_LABEL="ai.aurotrone.mac.elevation-host"
+NORMAL_LABEL="ai.aurotrone.mac"
+EXPECTED_BUNDLE_ID="ai.aurotrone.mac"
 EXPECTED_TEAM_ID="FWJYW4S8P8"
 EXPECTED_AUTHORITY="Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)"
-DEFAULT_APP="/Applications/O.app"
-RECOVERY_APP_PLAN_XATTR="com.o.elevation.recovery-app-plan"
-RECOVERY_MIGRATION_IDENTITY_XATTR="com.o.elevation.recovery-migration-identity"
+DEFAULT_APP="/Applications/Aurotrone.app"
+RECOVERY_APP_PLAN_XATTR="com.aurotrone.elevation.recovery-app-plan"
+RECOVERY_MIGRATION_IDENTITY_XATTR="com.aurotrone.elevation.recovery-migration-identity"
 
 COMMAND="${1:-}"
 [[ -n "$COMMAND" ]] && shift || true
@@ -217,7 +217,7 @@ fi
 PLIST_PATH="${HOME}/Library/LaunchAgents/${ELEVATION_LABEL}.plist"
 NORMAL_PLIST_PATH="${HOME}/Library/LaunchAgents/${NORMAL_LABEL}.plist"
 RECEIPT_PATH="${STATE_DIR}/elevation-host-install.json"
-BRIDGE_SOCKET="${HOME}/Library/Application Support/O/bridge.sock"
+BRIDGE_SOCKET="${HOME}/Library/Application Support/Aurotrone/bridge.sock"
 
 cleanup_work_root() {
   if [[ -n "$WORK_ROOT" && -d "$WORK_ROOT" ]]; then
@@ -405,7 +405,7 @@ verify_elevation_code() (
     [[ "$resolved" == "$signed_path" ]] ||
       fail "elevation runtime directory missing or symlinked: $signed_path (canonical directory spelling required)"
   done
-  inventory="$(mktemp -d "${TMPDIR:-/tmp}/o-elevation-code.XXXXXX")" ||
+  inventory="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-elevation-code.XXXXXX")" ||
     fail 'could not create elevation code inventory'
   trap 'rm -rf "$inventory"' EXIT
   find "$app" -print0 >"$inventory/paths" || fail 'could not scan elevation code'
@@ -557,16 +557,16 @@ verify_elevation_code() (
 
   local binary required metadata version commit built_at build_id
   version="$(plist_value "$app" CFBundleShortVersionString)"
-  commit="$(plist_value "$app" OGitCommit)"
-  built_at="$(plist_value "$app" OBuildTimestamp)"
-  build_id="$(plist_value "$app" ORuntimeBuildID)"
+  commit="$(plist_value "$app" AurotroneGitCommit)"
+  built_at="$(plist_value "$app" AurotroneBuildTimestamp)"
+  build_id="$(plist_value "$app" AurotroneRuntimeBuildID)"
   [[ -n "$version" && -n "$commit" && -n "$built_at" && -n "$build_id" ]] ||
     fail 'elevation app is missing runtime build identity'
-  for required in bin/bun lib/libsqlite3.dylib lib/node_modules/o/o.mjs \
-    lib/node_modules/o/dist/mac-node-worker.js \
-    lib/node_modules/o/dist/extensions/browser/setup-entry.js \
-    lib/node_modules/o/dist/control-ui/index.html \
-    lib/node_modules/o/dist/build-info.json; do
+  for required in bin/bun lib/libsqlite3.dylib lib/node_modules/aurotrone/aurotrone.mjs \
+    lib/node_modules/aurotrone/dist/mac-node-worker.js \
+    lib/node_modules/aurotrone/dist/extensions/browser/setup-entry.js \
+    lib/node_modules/aurotrone/dist/control-ui/index.html \
+    lib/node_modules/aurotrone/dist/build-info.json; do
     [[ -f "$runtime/$required" && -r "$runtime/$required" ]] ||
       fail "elevation runtime payload is incomplete: $runtime/$required"
   done
@@ -583,13 +583,13 @@ verify_elevation_code() (
         fail "elevation runtime binary lacks native $arch code: $binary"
     done
   done
-  metadata="$runtime/lib/node_modules/o/dist/build-info.json"
+  metadata="$runtime/lib/node_modules/aurotrone/dist/build-info.json"
   jq -e -s --arg version "$version" --arg commit "$commit" --arg builtAt "$built_at" --arg buildId "$build_id" '
     length == 1 and (.[0] |
       .version == $version and .commit == $commit and .builtAt == $builtAt and .buildId == $buildId)
   ' "$metadata" >/dev/null 2>&1 || fail "elevation runtime build metadata does not match app: $runtime"
 
-  local helper="$app/Contents/MacOS/o-mlx-tts"
+  local helper="$app/Contents/MacOS/aurotrone-mlx-tts"
   if [[ -f "$helper" ]] && grep -q '<key>' <<<"$(entitlements_for "$helper")"; then
     fail "MLX helper must be signed without app entitlements: $helper"
   fi
@@ -606,7 +606,7 @@ elevation_plist_binds_app() {
   [[ -n "$plist" && -f "$plist" && ! -L "$plist" ]] || return 1
   label="$(plist_file_value "$plist" Label)"
   [[ "$label" == "$ELEVATION_LABEL" ]] || return 1
-  executable="$APP_PATH/Contents/MacOS/O"
+  executable="$APP_PATH/Contents/MacOS/Aurotrone"
   if program="$(plutil -extract Program raw -o - "$plist" 2>/dev/null)"; then
     [[ "$program" == "$executable" ]] || return 1
   elif plutil -extract Program xml1 -o /dev/null "$plist" 2>/dev/null; then
@@ -627,7 +627,7 @@ elevation_receipt_binds_app() {
       .appPath == $appPath and
       .plistPath == $plistPath and
       (
-        (.schemaVersion == 3 and .kind == "o-elevation-install") or
+        (.schemaVersion == 3 and .kind == "aurotrone-elevation-install") or
         (
           (has("schemaVersion") | not) and (has("kind") | not) and
           keys == ["appPath","archiveSha256","backupPath","peekabooCommit","plistPath","previousPlist","sourceCommit"]
@@ -641,7 +641,7 @@ loaded_elevation_job_binds_app() {
   snapshot="$(job_snapshot "$job_domain")"
   [[ -n "$snapshot" ]] || return 1
   program="$(awk -F' = ' '/^[[:space:]]*program = / {print $2; exit}' <<<"$snapshot")"
-  [[ "$program" == "$APP_PATH/Contents/MacOS/O" ]] || return 1
+  [[ "$program" == "$APP_PATH/Contents/MacOS/Aurotrone" ]] || return 1
   grep -Eq '^[[:space:]]*--elevation-host[[:space:]]*$' <<<"$snapshot"
 }
 
@@ -742,7 +742,7 @@ quarantine_entry_unsafe_elevation_app() {
   fi
   if [[ "$quarantine_failed" == "0" ]]; then
     if quarantine_container="$(mktemp -d "$STATE_DIR/elevation-host.quarantined-app.XXXXXX")"; then
-      quarantine_app="$quarantine_container/O.app"
+      quarantine_app="$quarantine_container/Aurotrone.app"
       rename_app_exclusively "$APP_PATH" "$quarantine_app" || quarantine_failed=1
       if path_matches_identity "$quarantine_app" "$app_identity" &&
         { [[ "$app_kind" == "symlink" && -L "$quarantine_app" ]] ||
@@ -781,9 +781,9 @@ verify_elevation_app() {
   [[ "$(plist_value "$app" CFBundleIdentifier)" == "$EXPECTED_BUNDLE_ID" ]] ||
     fail "elevation app bundle id must be $EXPECTED_BUNDLE_ID"
   local source_commit peekaboo_commit
-  source_commit="$(plist_value "$app" OGitCommit)"
+  source_commit="$(plist_value "$app" AurotroneGitCommit)"
   peekaboo_commit="$(plist_value "$app" PeekabooSourceCommit)"
-  [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]] || fail 'elevation app has invalid OGitCommit'
+  [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]] || fail 'elevation app has invalid AurotroneGitCommit'
   [[ "$peekaboo_commit" =~ ^[0-9a-f]{40}$ ]] || fail 'elevation app has invalid PeekabooSourceCommit'
   verify_signed_app_identity "$app" ||
     fail "elevation app must be signed for every architecture by $EXPECTED_AUTHORITY"
@@ -807,7 +807,7 @@ verify_rollback_app() {
   local app="$1" expected_arm64_cdhash="$2" expected_x86_64_cdhash="$3"
   [[ -d "$app" && ! -L "$app" ]] || return 1
   [[ "$(plist_value "$app" CFBundleIdentifier)" == "$EXPECTED_BUNDLE_ID" ]] || return 1
-  [[ "$(plist_value "$app" OGitCommit)" =~ ^[0-9a-f]{40}$ ]] || return 1
+  [[ "$(plist_value "$app" AurotroneGitCommit)" =~ ^[0-9a-f]{40}$ ]] || return 1
   verify_signed_app_identity "$app" || return 1
   [[ -n "$expected_arm64_cdhash" && -n "$expected_x86_64_cdhash" ]] || return 1
   [[ "$(codesign_value_for_arch "$app" CDHash arm64)" == "$expected_arm64_cdhash" ]] || return 1
@@ -1063,7 +1063,7 @@ prepare_authenticated_artifact_inputs() {
   [[ -f "$installer" && ! -L "$installer" ]] || fail "elevation installer not found or symlinked: $installer"
 
   cleanup_artifact_snapshot
-  ARTIFACT_SNAPSHOT_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/o-elevation-inputs.XXXXXX")"
+  ARTIFACT_SNAPSHOT_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-elevation-inputs.XXXXXX")"
   AUTHENTICATED_RECEIPT_PATH="$ARTIFACT_SNAPSHOT_ROOT/receipt.json"
   cp -p "$receipt" "$AUTHENTICATED_RECEIPT_PATH"
   local receipt_sha receipt_archive_checksum receipt_installer_checksum
@@ -1075,7 +1075,7 @@ prepare_authenticated_artifact_inputs() {
   jq -e '
     type == "object" and
     keys == ["architectures","archive","archiveChecksum","archiveSha256","authority","build","cdhashes","entitlementsSha256","installer","installerChecksum","installerSha256","kind","notarizationId","peekabooCommit","schemaVersion","sourceCommit","teamIdentifier","version"] and
-    .schemaVersion == 1 and .kind == "o-elevation-artifact" and
+    .schemaVersion == 1 and .kind == "aurotrone-elevation-artifact" and
     (.architectures | type == "object" and keys == ["helper","main"]) and
     (.cdhashes | type == "object" and keys == ["arm64","x86_64"]) and
     (.entitlementsSha256 | type == "object" and keys == ["helper","main"]) and
@@ -1120,7 +1120,7 @@ verify_artifact_receipt() {
   jq -e '
     type == "object" and
     keys == ["architectures","archive","archiveChecksum","archiveSha256","authority","build","cdhashes","entitlementsSha256","installer","installerChecksum","installerSha256","kind","notarizationId","peekabooCommit","schemaVersion","sourceCommit","teamIdentifier","version"] and
-    .schemaVersion == 1 and .kind == "o-elevation-artifact" and
+    .schemaVersion == 1 and .kind == "aurotrone-elevation-artifact" and
     (.architectures | type == "object" and keys == ["helper","main"]) and
     (.cdhashes | type == "object" and keys == ["arm64","x86_64"]) and
     (.entitlementsSha256 | type == "object" and keys == ["helper","main"]) and
@@ -1133,7 +1133,7 @@ verify_artifact_receipt() {
   installer_name="$AUTHENTICATED_INSTALLER_NAME"
   archive_sha="$(shasum -a 256 "$archive" | awk '{print $1}')"
   installer_sha="$(shasum -a 256 "$installer" | awk '{print $1}')"
-  source_commit="$(plist_value "$app" OGitCommit)"
+  source_commit="$(plist_value "$app" AurotroneGitCommit)"
   peekaboo_commit="$(plist_value "$app" PeekabooSourceCommit)"
 
   [[ "$(receipt_string "$receipt" '.archive' archive)" == "$archive_name" ]] || fail 'artifact receipt archive name mismatch'
@@ -1158,10 +1158,10 @@ verify_artifact_receipt() {
     fail 'artifact receipt arm64 CDHash mismatch'
   [[ "$(receipt_string "$receipt" '.cdhashes.x86_64' cdhashes.x86_64)" == "$x86_64_cdhash" ]] ||
     fail 'artifact receipt x86_64 CDHash mismatch'
-  [[ "$(receipt_string "$receipt" '.architectures.main' architectures.main)" == "$(lipo -archs "$app/Contents/MacOS/O")" ]] || fail 'artifact receipt main architecture mismatch'
-  [[ "$(receipt_string "$receipt" '.architectures.helper' architectures.helper)" == "$(lipo -archs "$app/Contents/MacOS/o-mlx-tts")" ]] || fail 'artifact receipt helper architecture mismatch'
-  [[ "$(receipt_string "$receipt" '.entitlementsSha256.main' entitlementsSha256.main)" == "$(entitlements_for "$app/Contents/MacOS/O" | shasum -a 256 | awk '{print $1}')" ]] || fail 'artifact receipt main entitlement mismatch'
-  [[ "$(receipt_string "$receipt" '.entitlementsSha256.helper' entitlementsSha256.helper)" == "$(entitlements_for "$app/Contents/MacOS/o-mlx-tts" | shasum -a 256 | awk '{print $1}')" ]] || fail 'artifact receipt helper entitlement mismatch'
+  [[ "$(receipt_string "$receipt" '.architectures.main' architectures.main)" == "$(lipo -archs "$app/Contents/MacOS/Aurotrone")" ]] || fail 'artifact receipt main architecture mismatch'
+  [[ "$(receipt_string "$receipt" '.architectures.helper' architectures.helper)" == "$(lipo -archs "$app/Contents/MacOS/aurotrone-mlx-tts")" ]] || fail 'artifact receipt helper architecture mismatch'
+  [[ "$(receipt_string "$receipt" '.entitlementsSha256.main' entitlementsSha256.main)" == "$(entitlements_for "$app/Contents/MacOS/Aurotrone" | shasum -a 256 | awk '{print $1}')" ]] || fail 'artifact receipt main entitlement mismatch'
+  [[ "$(receipt_string "$receipt" '.entitlementsSha256.helper' entitlementsSha256.helper)" == "$(entitlements_for "$app/Contents/MacOS/aurotrone-mlx-tts" | shasum -a 256 | awk '{print $1}')" ]] || fail 'artifact receipt helper entitlement mismatch'
 
   VERIFIED_ARTIFACT_RECEIPT_SHA="$receipt_sha"
   VERIFIED_INSTALLER_SHA="$installer_sha"
@@ -1173,38 +1173,38 @@ verify_artifact_set() {
   prepare_authenticated_artifact_inputs "$ARTIFACT_RECEIPT" "$ARCHIVE" "${BASH_SOURCE[0]}"
   extract_verified_artifact "${BASH_SOURCE[0]}" staged_app
   printf 'Elevation artifact verified: source=%s peekaboo=%s\n' \
-    "$(plist_value "$staged_app" OGitCommit)" "$(plist_value "$staged_app" PeekabooSourceCommit)"
+    "$(plist_value "$staged_app" AurotroneGitCommit)" "$(plist_value "$staged_app" PeekabooSourceCommit)"
 }
 
 extract_verified_artifact() {
   local installer="$1" output_variable="$2" candidate_helper candidate_helper_sha entries
   [[ -f "$AUTHENTICATED_ARCHIVE_PATH" ]] || fail "archive not found: $AUTHENTICATED_ARCHIVE_PATH"
   cleanup_work_root
-  WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/o-elevation.XXXXXX")"
+  WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-elevation.XXXXXX")"
   ditto -x -k "$AUTHENTICATED_ARCHIVE_PATH" "$WORK_ROOT" || return $?
   entries="$(find "$WORK_ROOT" -mindepth 1 -maxdepth 1 -print | sort)"
-  [[ "$entries" == "$WORK_ROOT/O.app" && -d "$WORK_ROOT/O.app" &&
-    ! -L "$WORK_ROOT/O.app" ]] || fail 'elevation archive root must contain exactly physical O.app'
+  [[ "$entries" == "$WORK_ROOT/Aurotrone.app" && -d "$WORK_ROOT/Aurotrone.app" &&
+    ! -L "$WORK_ROOT/Aurotrone.app" ]] || fail 'elevation archive root must contain exactly physical Aurotrone.app'
 
 
-  candidate_helper="$WORK_ROOT/O.app/Contents/MacOS/O"
+  candidate_helper="$WORK_ROOT/Aurotrone.app/Contents/MacOS/Aurotrone"
   [[ -f "$candidate_helper" && ! -L "$candidate_helper" && -x "$candidate_helper" ]] ||
     fail 'authenticated elevation rename helper is unavailable'
   candidate_helper_sha="$(shasum -a 256 "$candidate_helper" | awk '{print $1}')" || return $?
   verify_artifact_receipt \
-    "$AUTHENTICATED_RECEIPT_PATH" "$AUTHENTICATED_ARCHIVE_PATH" "$WORK_ROOT/O.app" "$installer" || return $?
+    "$AUTHENTICATED_RECEIPT_PATH" "$AUTHENTICATED_ARCHIVE_PATH" "$WORK_ROOT/Aurotrone.app" "$installer" || return $?
   AUTHENTICATED_RENAME_HELPER="$candidate_helper"
   AUTHENTICATED_RENAME_HELPER_SHA="$candidate_helper_sha"
-  printf -v "$output_variable" '%s' "$WORK_ROOT/O.app"
+  printf -v "$output_variable" '%s' "$WORK_ROOT/Aurotrone.app"
 }
 
 stage_verified_app_for_install() {
   local source_app="$1" source_commit="$2" peekaboo_commit="$3"
   cleanup_staged_install_app
   STAGED_APP_CONTAINER="$(mktemp -d "${APP_PATH}.incoming-${source_commit}.XXXXXX")"
-  STAGED_INSTALL_APP_PATH="$STAGED_APP_CONTAINER/O.app"
+  STAGED_INSTALL_APP_PATH="$STAGED_APP_CONTAINER/Aurotrone.app"
   ditto "$source_app" "$STAGED_INSTALL_APP_PATH"
-  [[ "$(plist_value "$STAGED_INSTALL_APP_PATH" OGitCommit)" == "$source_commit" ]] ||
+  [[ "$(plist_value "$STAGED_INSTALL_APP_PATH" AurotroneGitCommit)" == "$source_commit" ]] ||
     fail 'same-filesystem staged app source mismatch'
   [[ "$(plist_value "$STAGED_INSTALL_APP_PATH" PeekabooSourceCommit)" == "$peekaboo_commit" ]] ||
     fail 'same-filesystem staged Peekaboo source mismatch'
@@ -1221,11 +1221,11 @@ prepare_current_app_rename_helper() {
   verify_recorded_current_app "$source_app" ||
     fail 'current recovery app cannot authenticate the exclusive rename helper'
   cleanup_work_root
-  WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/o-elevation-current.XXXXXX")"
-  ditto "$source_app" "$WORK_ROOT/O.app"
-  verify_recorded_current_app "$WORK_ROOT/O.app" ||
+  WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-elevation-current.XXXXXX")"
+  ditto "$source_app" "$WORK_ROOT/Aurotrone.app"
+  verify_recorded_current_app "$WORK_ROOT/Aurotrone.app" ||
     fail 'copied recovery app cannot authenticate the exclusive rename helper'
-  AUTHENTICATED_RENAME_HELPER="$WORK_ROOT/O.app/Contents/MacOS/O"
+  AUTHENTICATED_RENAME_HELPER="$WORK_ROOT/Aurotrone.app/Contents/MacOS/Aurotrone"
   [[ -f "$AUTHENTICATED_RENAME_HELPER" && ! -L "$AUTHENTICATED_RENAME_HELPER" &&
     -x "$AUTHENTICATED_RENAME_HELPER" ]] || fail 'authenticated elevation rename helper is unavailable'
   AUTHENTICATED_RENAME_HELPER_SHA="$(shasum -a 256 "$AUTHENTICATED_RENAME_HELPER" | awk '{print $1}')"
@@ -1262,7 +1262,7 @@ preserve_current_app_for_recovery() {
   else
     failed_container="$(mktemp -d "${APP_PATH}.failed-elevation-host-${ROLLBACK_FAILED_SOURCE}.XXXXXX")" ||
       return 1
-    failed_path="$failed_container/O.app"
+    failed_path="$failed_container/Aurotrone.app"
   fi
   if ! rename_app_exclusively "$APP_PATH" "$failed_path"; then
     rmdir "$failed_container" 2>/dev/null || true
@@ -1292,7 +1292,7 @@ preserve_current_app_for_recovery() {
 
 render_plist() {
   local destination="$1"
-  local executable="$APP_PATH/Contents/MacOS/O"
+  local executable="$APP_PATH/Contents/MacOS/Aurotrone"
   local log_path="$STATE_DIR/logs/mac-app.log"
   local environment_json
   environment_json="$(jq -cn \
@@ -1347,7 +1347,7 @@ refresh_runtime_paths() {
   RECEIPT_PATH="$FINAL_RECEIPT_PATH"
 }
 
-resolve_reusable_o_cli() {
+resolve_reusable_aurotrone_cli() {
   local cli
   cli="$(command -v aurotrone 2>/dev/null || true)"
   case "$cli" in /*) ;; *) fail 'aurotrone CLI is required for gateway node attestation' ;; esac
@@ -1376,7 +1376,7 @@ resolve_migration_inputs() {
   args="$(plutil -extract ProgramArguments json -o - "$MIGRATE_LAUNCH_AGENT" 2>/dev/null || true)"
   jq -e 'type == "array" and length > 0 and all(.[]; type == "string")' <<<"$args" >/dev/null 2>&1 ||
     fail 'migration LaunchAgent must have a string ProgramArguments array'
-  app_binary="$APP_PATH/Contents/MacOS/O"
+  app_binary="$APP_PATH/Contents/MacOS/Aurotrone"
   if jq -e --arg appBinary "$app_binary" '
       .[0] == $appBinary and
       (.[1:] | index("--background-only") != null) and
@@ -1393,11 +1393,11 @@ resolve_migration_inputs() {
     inline_state="$(plist_file_value "$MIGRATE_LAUNCH_AGENT" EnvironmentVariables.AUROTRONE_STATE_DIR)"
     case "$inline_state" in /*) ;; *) fail 'app migration LaunchAgent must expose an absolute AUROTRONE_STATE_DIR' ;; esac
     inline_config="$(plist_file_value "$MIGRATE_LAUNCH_AGENT" EnvironmentVariables.AUROTRONE_CONFIG_PATH)"
-    resolve_reusable_o_cli
+    resolve_reusable_aurotrone_cli
   else
     MIGRATION_KIND="canonical-node"
-    [[ "$MIGRATION_LABEL" == "ai.o.node" ]] ||
-      fail 'non-app migration sources must be the canonical ai.o.node LaunchAgent'
+    [[ "$MIGRATION_LABEL" == "ai.aurotrone.node" ]] ||
+      fail 'non-app migration sources must be the canonical ai.aurotrone.node LaunchAgent'
     jq -e '
       def validTail:
         length == 0 or
@@ -1441,7 +1441,7 @@ resolve_migration_inputs() {
     MIGRATION_NODE_WRAPPER_SHA="$(shasum -a 256 "$node_wrapper" | awk '{print $1}')"
     MIGRATION_NODE_WRAPPER_IDENTITY="$(durable_path_identity "$node_wrapper")" ||
       fail 'canonical node wrapper identity could not be inspected'
-    resolve_reusable_o_cli
+    resolve_reusable_aurotrone_cli
   fi
   if [[ "$STATE_DIR_EXPLICIT" == "1" && "$STATE_DIR" != "$inline_state" ]]; then
     fail '--state-dir does not match the migration LaunchAgent AUROTRONE_STATE_DIR'
@@ -1488,7 +1488,7 @@ try:
     lines = raw.decode("utf-8").split("\n")
 except UnicodeDecodeError:
     raise SystemExit("ERROR: canonical node environment must be UTF-8") from None
-header = "# Generated by O. Do not edit while the gateway service is installed."
+header = "# Generated by Aurotrone. Do not edit while the gateway service is installed."
 if not lines or lines[0] != header:
     raise SystemExit("ERROR: canonical node environment lacks its generated header")
 
@@ -1554,7 +1554,7 @@ migration_receipt_matches_backup_plist() {
   args="$(plutil -extract ProgramArguments json -o - "$plist_path" 2>/dev/null)" || return 1
   jq -e 'type == "array" and length > 0 and all(.[]; type == "string")' <<<"$args" >/dev/null 2>&1 ||
     return 1
-  app_binary="$APP_PATH/Contents/MacOS/O"
+  app_binary="$APP_PATH/Contents/MacOS/Aurotrone"
   if jq -e --arg appBinary "$app_binary" '
       .[0] == $appBinary and
       (.[1:] | index("--background-only") != null) and
@@ -1566,7 +1566,7 @@ migration_receipt_matches_backup_plist() {
       -z "$MIGRATION_NODE_WRAPPER_PATH" && -z "$MIGRATION_NODE_WRAPPER_SHA" ]]
     return
   fi
-  [[ "$MIGRATION_KIND" == "canonical-node" && "$plist_label" == "ai.o.node" ]] || return 1
+  [[ "$MIGRATION_KIND" == "canonical-node" && "$plist_label" == "ai.aurotrone.node" ]] || return 1
   jq -e '
     def validTail:
       length == 0 or
@@ -1585,7 +1585,7 @@ migration_receipt_matches_backup_plist() {
 }
 
 background_app_records() {
-  local app_binary="$APP_PATH/Contents/MacOS/O" pid command_line executable attach_only
+  local app_binary="$APP_PATH/Contents/MacOS/Aurotrone" pid command_line executable attach_only
   while IFS= read -r pid; do
     [[ "$pid" =~ ^[0-9]+$ ]] || continue
     executable="$(lsof -a -p "$pid" -d txt -Fn 2>/dev/null | sed -n 's/^n//p' | head -n 1)"
@@ -1602,7 +1602,7 @@ background_app_records() {
 }
 
 app_binary_pids() {
-  local app_binary="$APP_PATH/Contents/MacOS/O" pid executable lsof_output listed_status
+  local app_binary="$APP_PATH/Contents/MacOS/Aurotrone" pid executable lsof_output listed_status
   local pids="" pgrep_status=0
   pids="$(pgrep -x Aurotrone 2>/dev/null)" || pgrep_status=$?
   case "$pgrep_status" in
@@ -1614,7 +1614,7 @@ app_binary_pids() {
     [[ "$pid" =~ ^[0-9]+$ ]] || continue
     if ! lsof_output="$(lsof -a -p "$pid" -d txt -Fn 2>/dev/null)"; then
       listed_status=0
-      o_pid_is_listed "$pid" || listed_status=$?
+      aurotrone_pid_is_listed "$pid" || listed_status=$?
       case "$listed_status" in
         0|2) return 1 ;;
         1) continue ;;
@@ -1623,7 +1623,7 @@ app_binary_pids() {
     executable="$(sed -n 's/^n//p' <<<"$lsof_output" | head -n 1)"
     if [[ -z "$executable" ]]; then
       listed_status=0
-      o_pid_is_listed "$pid" || listed_status=$?
+      aurotrone_pid_is_listed "$pid" || listed_status=$?
       case "$listed_status" in
         0|2) return 1 ;;
         1) continue ;;
@@ -1633,7 +1633,7 @@ app_binary_pids() {
   done <<<"$pids"
 }
 
-o_pid_is_listed() {
+aurotrone_pid_is_listed() {
   local _expected_pid="$1" pgrep_status=0
   pgrep -x Aurotrone >/dev/null 2>&1 || pgrep_status=$?
   case "$pgrep_status" in
@@ -1659,7 +1659,7 @@ resolve_adoption_inputs() {
   MIGRATION_KIND="running-app"
   [[ -n "$CONFIG_PATH" ]] || CONFIG_PATH="$STATE_DIR/aurotrone.json"
   refresh_runtime_paths
-  resolve_reusable_o_cli
+  resolve_reusable_aurotrone_cli
   local records=() record
   while IFS= read -r record; do
     [[ -n "$record" ]] && records+=("$record")
@@ -1761,7 +1761,7 @@ restore_adopted_app_after_cutover() {
   relaunch_adopted_app || return 1
   RECOVERY_RELAUNCHED_ADOPTED_PID="$ADOPTION_PID"
 }
-run_o_cli() {
+run_aurotrone_cli() {
   [[ "${#AUROTRONE_CLI[@]}" -gt 0 && -n "${AUROTRONE_CLI[0]}" ]] ||
     fail 'aurotrone CLI is required for gateway node attestation'
   local env_args=(
@@ -1779,27 +1779,27 @@ prepare_gateway_attestation() {
   [[ -d "$STATE_DIR" && ! -L "$STATE_DIR" ]] || fail "state directory is missing or symlinked: $STATE_DIR"
   [[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" ]] || fail "config is missing or symlinked: $CONFIG_PATH"
   local mode remote_url token password profile identity_json node_id nodes_json
-  mode="$(run_o_cli config get gateway.mode --json 2>/dev/null || true)"
+  mode="$(run_aurotrone_cli config get gateway.mode --json 2>/dev/null || true)"
   jq -e '. == "remote"' <<<"$mode" >/dev/null 2>&1 ||
     fail 'elevation host requires app-readable gateway.mode=remote in the selected config'
-  remote_url="$(run_o_cli config get gateway.remote.url --json 2>/dev/null || true)"
+  remote_url="$(run_aurotrone_cli config get gateway.remote.url --json 2>/dev/null || true)"
   jq -e 'type == "string" and length > 0' <<<"$remote_url" >/dev/null 2>&1 ||
     fail 'elevation host requires a nonempty app-readable gateway.remote.url'
-  token="$(run_o_cli config get gateway.remote.token --json 2>/dev/null || true)"
-  password="$(run_o_cli config get gateway.remote.password --json 2>/dev/null || true)"
+  token="$(run_aurotrone_cli config get gateway.remote.token --json 2>/dev/null || true)"
+  password="$(run_aurotrone_cli config get gateway.remote.password --json 2>/dev/null || true)"
   if ! jq -e 'type == "string" and length > 0' <<<"$token" >/dev/null 2>&1 &&
     ! jq -e 'type == "string" and length > 0' <<<"$password" >/dev/null 2>&1
   then
     fail 'elevation host requires app-readable string auth in gateway.remote.token or gateway.remote.password'
   fi
 
-  profile="$(defaults read "$EXPECTED_BUNDLE_ID" o.macNodeIdentityProfile 2>/dev/null || true)"
+  profile="$(defaults read "$EXPECTED_BUNDLE_ID" aurotrone.macNodeIdentityProfile 2>/dev/null || true)"
   [[ "$profile" == 'primary' || "$profile" == 'node' ]] ||
     fail 'macOS app node identity profile is unavailable; launch and pair the app before migration'
   if [[ "$MIGRATION_KIND" == 'canonical-node' && "$profile" != 'primary' ]]; then
     fail 'canonical node migration requires the macOS app to select the primary identity profile'
   fi
-  identity_json="$(run_o_cli node identity --identity "$profile" --json 2>/dev/null || true)"
+  identity_json="$(run_aurotrone_cli node identity --identity "$profile" --json 2>/dev/null || true)"
   node_id="$(jq -r '.deviceId // empty' <<<"$identity_json")"
   [[ "${#node_id}" -ge 8 && "${#node_id}" -le 256 && "$node_id" =~ ^[A-Za-z0-9._:-]+$ ]] ||
     fail 'selected macOS node identity is missing or invalid'
@@ -1813,7 +1813,7 @@ prepare_gateway_attestation() {
   then
     fail 'managed upgrade identity does not match the existing elevation install receipt'
   fi
-  nodes_json="$(run_o_cli nodes status --json --timeout 5000 2>/dev/null || true)"
+  nodes_json="$(run_aurotrone_cli nodes status --json --timeout 5000 2>/dev/null || true)"
   jq -e --arg nodeId "$node_id" '
     [.nodes[]? | select(.nodeId == $nodeId)] as $matches |
     ($matches | length) == 1 and
@@ -1831,7 +1831,7 @@ prepare_gateway_attestation() {
 verify_gateway_node_readiness() {
   local expected_version="$1" nodes_json
   for _ in $(seq 1 30); do
-    nodes_json="$(run_o_cli nodes status --connected --json --timeout 3000 2>/dev/null || true)"
+    nodes_json="$(run_aurotrone_cli nodes status --connected --json --timeout 3000 2>/dev/null || true)"
     if jq -e \
       --arg nodeId "$EXPECTED_NODE_ID" \
       --arg version "$expected_version" \
@@ -1839,7 +1839,7 @@ verify_gateway_node_readiness() {
         [.nodes[]? | select(.nodeId == $nodeId)] as $matches |
         ($matches | length) == 1 and
         $matches[0].connected == true and
-        $matches[0].clientId == "o-macos" and
+        $matches[0].clientId == "aurotrone-macos" and
         $matches[0].clientMode == "node" and
         (($matches[0].uiVersion == $version) or ($matches[0].version == $version)) and
         (($matches[0].connectedAtMs | numbers) > $previousConnectedAt) and
@@ -1880,7 +1880,7 @@ ensure_no_normal_owner() {
     [[ -n "$MIGRATE_LAUNCH_AGENT" && "$candidate_plist" == "$MIGRATE_LAUNCH_AGENT" ]] && continue
     candidate_label="$(plutil -extract Label raw -o - "$candidate_plist" 2>/dev/null || true)"
     candidate_program="$(plutil -extract ProgramArguments.0 raw -o - "$candidate_plist" 2>/dev/null || true)"
-    if [[ "$candidate_program" == "$APP_PATH/Contents/MacOS/O" ]]; then
+    if [[ "$candidate_program" == "$APP_PATH/Contents/MacOS/Aurotrone" ]]; then
       fail "conflicting Aurotrone launch agent is installed: ${candidate_label:-$candidate_plist}"
     fi
   done < <(find "$(dirname "$PLIST_PATH")" -maxdepth 1 -type f -name '*.plist' -print0 2>/dev/null)
@@ -1894,7 +1894,7 @@ ensure_no_normal_owner() {
   while IFS= read -r pid; do
     [[ -n "$pid" ]] || continue
     command_line="$(ps -p "$pid" -o command= 2>/dev/null || true)"
-    [[ "$command_line" == "$APP_PATH/Contents/MacOS/O"* ]] || continue
+    [[ "$command_line" == "$APP_PATH/Contents/MacOS/Aurotrone"* ]] || continue
     [[ -n "$elevation_pid" && "$pid" == "$elevation_pid" ]] ||
       [[ -n "$migration_pid" && "$pid" == "$migration_pid" ]] ||
       [[ -n "$ADOPTION_PID" && "$pid" == "$ADOPTION_PID" ]] ||
@@ -1971,7 +1971,7 @@ write_install_receipt() {
   local tmp="${target}.tmp.$$"
   jq -n \
     --argjson schemaVersion 3 \
-    --arg kind 'o-elevation-install' \
+    --arg kind 'aurotrone-elevation-install' \
     --arg transactionState "$transaction_state" \
     --arg transactionId "$INSTALL_TRANSACTION_ID" \
     --arg sourceCommit "$source_commit" \
@@ -2077,7 +2077,7 @@ verify_install_receipt() {
     type == "object" and
     keys == ["adoptedApp","appPath","archiveSha256","artifactReceiptSha256","backupCDHashes","backupPath","cdhashes","configPath","installerSha256","kind","migration","nodeId","nodeProfile","peekabooCommit","plistPath","previousPlist","previousPlistSha256","previousPlistWasLoaded","previousReceipt","previousReceiptSha256","schemaVersion","sourceCommit","stateDir","transactionId","transactionState"] and
     .schemaVersion == 3 and
-    .kind == "o-elevation-install" and
+    .kind == "aurotrone-elevation-install" and
     (.transactionState == "installing" or .transactionState == "installed") and
     (.transactionId | type == "string" and test("^[0-9A-F-]{36}$")) and
     (.sourceCommit | type == "string" and test("^[0-9a-f]{40}$")) and
@@ -2128,7 +2128,7 @@ verify_install_receipt() {
     fail 'elevation install receipt schema is invalid'
   fi
   if [[ "$verify_current_app" == "1" ]]; then
-    [[ "$(jq -r '.sourceCommit' "$RECEIPT_PATH")" == "$(plist_value "$APP_PATH" OGitCommit)" ]] ||
+    [[ "$(jq -r '.sourceCommit' "$RECEIPT_PATH")" == "$(plist_value "$APP_PATH" AurotroneGitCommit)" ]] ||
       fail 'installed app source does not match the elevation install receipt'
     [[ "$(jq -r '.peekabooCommit' "$RECEIPT_PATH")" == "$(plist_value "$APP_PATH" PeekabooSourceCommit)" ]] ||
       fail 'installed Peekaboo source does not match the elevation install receipt'
@@ -2161,7 +2161,7 @@ package_host() {
   local source_commit prefix zip_path receipt_path checksum_path installer_path installer_checksum_path notary_result
   source_commit="$(git -C "$ROOT_DIR" rev-parse HEAD)"
   [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]] || fail 'could not resolve exact source commit'
-  prefix="O-${source_commit}-Peekaboo-${EXPECTED_PEEKABOO_SOURCE_COMMIT}-stable"
+  prefix="Aurotrone-${source_commit}-Peekaboo-${EXPECTED_PEEKABOO_SOURCE_COMMIT}-stable"
   zip_path="$OUTPUT_DIR/${prefix}.zip"
   receipt_path="$OUTPUT_DIR/${prefix}.json"
   checksum_path="$zip_path.sha256"
@@ -2171,7 +2171,7 @@ package_host() {
     [[ ! -e "$output" ]] || fail "immutable elevation output already exists: $output"
   done
   mkdir -p "$OUTPUT_DIR"
-  NOTARY_RESULT_TEMP="$(mktemp "${TMPDIR:-/tmp}/o-elevation-notary.XXXXXX")"
+  NOTARY_RESULT_TEMP="$(mktemp "${TMPDIR:-/tmp}/aurotrone-elevation-notary.XXXXXX")"
   notary_result="$NOTARY_RESULT_TEMP"
 
   SIGN_IDENTITY="$EXPECTED_AUTHORITY" \
@@ -2182,15 +2182,15 @@ package_host() {
     SKIP_DSYM=1 \
     "$ROOT_DIR/scripts/package-mac-dist.sh"
 
-  local app="$ROOT_DIR/dist/O.app"
+  local app="$ROOT_DIR/dist/Aurotrone.app"
   verify_elevation_app "$app"
-  [[ "$(plist_value "$app" OGitCommit)" == "$source_commit" ]] ||
+  [[ "$(plist_value "$app" AurotroneGitCommit)" == "$source_commit" ]] ||
     fail 'packaged elevation source does not match HEAD'
   [[ "$(plist_value "$app" PeekabooSourceCommit)" == "$EXPECTED_PEEKABOO_SOURCE_COMMIT" ]] ||
     fail 'packaged elevation Peekaboo source does not match the requested release head'
   local version source_zip
   version="$(plist_value "$app" CFBundleShortVersionString)"
-  source_zip="$ROOT_DIR/dist/O-${version}.zip"
+  source_zip="$ROOT_DIR/dist/Aurotrone-${version}.zip"
   [[ -f "$source_zip" ]] || fail "distribution zip missing: $source_zip"
   local tmp_zip="${zip_path}.tmp.$$"
   cp "$source_zip" "$tmp_zip"
@@ -2208,10 +2208,10 @@ package_host() {
     fail 'portable installer does not match the selected source commit'
   notary_id="$(jq -r '.id // empty' "$notary_result")"
   [[ -n "$notary_id" ]] || fail 'accepted notarization id was not recorded'
-  main_archs="$(lipo -archs "$app/Contents/MacOS/O")"
-  helper_archs="$(lipo -archs "$app/Contents/MacOS/o-mlx-tts")"
-  main_entitlements="$(entitlements_for "$app/Contents/MacOS/O" | shasum -a 256 | awk '{print $1}')"
-  helper_entitlements="$(entitlements_for "$app/Contents/MacOS/o-mlx-tts" | shasum -a 256 | awk '{print $1}')"
+  main_archs="$(lipo -archs "$app/Contents/MacOS/Aurotrone")"
+  helper_archs="$(lipo -archs "$app/Contents/MacOS/aurotrone-mlx-tts")"
+  main_entitlements="$(entitlements_for "$app/Contents/MacOS/Aurotrone" | shasum -a 256 | awk '{print $1}')"
+  helper_entitlements="$(entitlements_for "$app/Contents/MacOS/aurotrone-mlx-tts" | shasum -a 256 | awk '{print $1}')"
   arm64_cdhash="$(codesign_value_for_arch "$app" CDHash arm64)"
   x86_64_cdhash="$(codesign_value_for_arch "$app" CDHash x86_64)"
   [[ -n "$arm64_cdhash" && -n "$x86_64_cdhash" ]] || fail 'could not resolve per-architecture app CDHashes'
@@ -2219,7 +2219,7 @@ package_host() {
   mv "$tmp_installer" "$installer_path"
   jq -n \
     --argjson schemaVersion 1 \
-    --arg kind 'o-elevation-artifact' \
+    --arg kind 'aurotrone-elevation-artifact' \
     --arg archive "$(basename "$zip_path")" \
     --arg archiveSha256 "$archive_sha" \
     --arg archiveChecksum "$(basename "$checksum_path")" \
@@ -2252,7 +2252,7 @@ package_host() {
   prepare_authenticated_artifact_inputs "$receipt_path" "$zip_path" "$installer_path"
   local extracted
   extract_verified_artifact "$installer_path" extracted
-  [[ "$(plist_value "$extracted" OGitCommit)" == "$source_commit" ]] ||
+  [[ "$(plist_value "$extracted" AurotroneGitCommit)" == "$source_commit" ]] ||
     fail 'extracted elevation source mismatch'
   printf 'Elevation archive: %s\nInstaller: %s\nReceipt: %s\nArchive SHA-256: %s\nInstaller SHA-256: %s\nReceipt SHA-256: %s\n' \
     "$zip_path" "$installer_path" "$receipt_path" "$archive_sha" "$installer_sha" \
@@ -2268,7 +2268,7 @@ install_host() {
   local planned_archive_sha planned_arm64_cdhash planned_x86_64_cdhash
   prepare_authenticated_artifact_inputs "$ARTIFACT_RECEIPT" "$ARCHIVE" "${BASH_SOURCE[0]}"
   extract_verified_artifact "${BASH_SOURCE[0]}" staged_app
-  source_commit="$(plist_value "$staged_app" OGitCommit)"
+  source_commit="$(plist_value "$staged_app" AurotroneGitCommit)"
   peekaboo_commit="$(plist_value "$staged_app" PeekabooSourceCommit)"
   planned_archive_sha="$(shasum -a 256 "$AUTHENTICATED_ARCHIVE_PATH" | awk '{print $1}')"
   planned_arm64_cdhash="$(receipt_string "$AUTHENTICATED_RECEIPT_PATH" '.cdhashes.arm64' cdhashes.arm64)"
@@ -2289,7 +2289,7 @@ install_host() {
     [[ -d "$APP_PATH" && ! -L "$APP_PATH" ]] ||
       fail 'installed Aurotrone app is missing, symlinked, or not a bundle directory'
     local installed_commit
-    installed_commit="$(plist_value "$APP_PATH" OGitCommit)"
+    installed_commit="$(plist_value "$APP_PATH" AurotroneGitCommit)"
     [[ "$installed_commit" =~ ^[0-9a-f]{40}$ ]] || fail 'installed Aurotrone app has no exact source receipt'
     ROLLBACK_APP_PATH="$(mktemp -u "${APP_PATH}.rollback-elevation-host-${installed_commit}.XXXXXX")"
 
@@ -2627,7 +2627,7 @@ recover_install() {
   then
     preserve_current_app_for_recovery 'damaged current app' || return 1
   elif [[ "$CUTOVER_APP_MUTATED" == "1" && -d "$APP_PATH" &&
-    "$(plist_value "$APP_PATH" OGitCommit)" == "$ROLLBACK_FAILED_SOURCE" ]]
+    "$(plist_value "$APP_PATH" AurotroneGitCommit)" == "$ROLLBACK_FAILED_SOURCE" ]]
   then
     preserve_current_app_for_recovery 'failed elevation app' || return 1
   elif [[ "$CUTOVER_APP_MUTATED" == "1" && -d "$APP_PATH" ]]; then
@@ -3028,7 +3028,7 @@ status_host() {
   [[ -f "$PLIST_PATH" ]] || fail "elevation launch agent is not installed: $PLIST_PATH"
   local args loaded_pid plist_config
   args="$(plutil -extract ProgramArguments json -o - "$PLIST_PATH")"
-  [[ "$(jq -c . <<<"$args")" == "$(jq -cn --arg executable "$APP_PATH/Contents/MacOS/O" '[$executable,"--elevation-host"]')" ]] ||
+  [[ "$(jq -c . <<<"$args")" == "$(jq -cn --arg executable "$APP_PATH/Contents/MacOS/Aurotrone" '[$executable,"--elevation-host"]')" ]] ||
     fail 'elevation launch agent arguments are not canonical'
   [[ "$(plutil -extract RunAtLoad raw -o - "$PLIST_PATH")" == 'true' ]] || fail 'RunAtLoad is not enabled'
   [[ "$(plutil -extract KeepAlive raw -o - "$PLIST_PATH")" == 'true' ]] || fail 'KeepAlive is not enabled'
@@ -3044,7 +3044,7 @@ status_host() {
   loaded_pid="$(job_pid)"
   [[ "$loaded_pid" =~ ^[0-9]+$ ]] || fail 'elevation launch agent is not running'
   verify_bridge_readiness "$loaded_pid" || fail 'elevation Bridge is not ready for the launchd-owned process'
-  resolve_reusable_o_cli
+  resolve_reusable_aurotrone_cli
   if [[ "$INSTALL_RECEIPT_SCHEMA" == 'legacy' ]]; then
     prepare_gateway_attestation
   else
@@ -3054,7 +3054,7 @@ status_host() {
   BEFORE_NODE_CONNECTED_AT=-1
   verify_gateway_node_readiness "$(plist_value "$APP_PATH" CFBundleShortVersionString)" ||
     fail 'elevation macOS computer-use node is not ready on the configured gateway'
-  printf 'Elevation host ready: pid=%s source=%s\n' "$loaded_pid" "$(plist_value "$APP_PATH" OGitCommit)"
+  printf 'Elevation host ready: pid=%s source=%s\n' "$loaded_pid" "$(plist_value "$APP_PATH" AurotroneGitCommit)"
   tcc_summary || return $?
 }
 
@@ -3065,7 +3065,7 @@ select_recovery_receipt() {
   [[ -f "$PENDING_RECEIPT_PATH" && ! -L "$PENDING_RECEIPT_PATH" ]] ||
     fail 'pending elevation install receipt is not a regular file'
   local current_source final_transaction_id pending_source pending_transaction_id
-  current_source="$(plist_value "$APP_PATH" OGitCommit)"
+  current_source="$(plist_value "$APP_PATH" AurotroneGitCommit)"
   pending_source="$(jq -r '.sourceCommit // empty' "$PENDING_RECEIPT_PATH" 2>/dev/null || true)"
   pending_transaction_id="$(jq -r '.transactionId // empty' "$PENDING_RECEIPT_PATH" 2>/dev/null || true)"
   final_transaction_id="$(jq -r '.transactionId // empty' "$FINAL_RECEIPT_PATH" 2>/dev/null || true)"
@@ -3142,7 +3142,7 @@ recover_host() {
   ROLLBACK_ADOPTED_APP_WAS_RUNNING="$(jq -r 'if .adoptedApp.wasRunning then 1 else 0 end' "$RECEIPT_PATH")"
   ROLLBACK_ADOPTED_APP_ATTACH_ONLY="$(jq -r 'if .adoptedApp.attachOnly then 1 else 0 end' "$RECEIPT_PATH")"
   current_receipt_sha="$(shasum -a 256 "$RECEIPT_PATH" | awk '{print $1}')"
-  RECOVERY_FAILED_APP_PLANNED_PATH="${APP_PATH}.failed-elevation-host-${ROLLBACK_FAILED_SOURCE}.${current_receipt_sha:0:12}/O.app"
+  RECOVERY_FAILED_APP_PLANNED_PATH="${APP_PATH}.failed-elevation-host-${ROLLBACK_FAILED_SOURCE}.${current_receipt_sha:0:12}/Aurotrone.app"
   read_optional_receipt_xattr plan_value "$RECOVERY_APP_PLAN_XATTR" ||
     fail 'could not inspect the recovery app transaction binding'
   if [[ -n "$plan_value" ]]; then
@@ -3480,7 +3480,7 @@ if [[ "$COMMAND" == "install" || "$COMMAND" == "migration-plan" ]]; then
   [[ -n "$CONFIG_PATH" ]] || CONFIG_PATH="$STATE_DIR/aurotrone.json"
   refresh_runtime_paths
   if [[ "${#AUROTRONE_CLI[@]}" == "0" ]]; then
-    resolve_reusable_o_cli
+    resolve_reusable_aurotrone_cli
   fi
   prepare_gateway_attestation
 fi
@@ -3494,7 +3494,7 @@ case "$COMMAND" in
   recover) recover_host ;;
   uninstall) uninstall_host ;;
   print-plist)
-    WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/o-elevation-plist.XXXXXX")"
+    WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-elevation-plist.XXXXXX")"
     render_plist "$WORK_ROOT/agent.plist"
     cat "$WORK_ROOT/agent.plist"
     ;;

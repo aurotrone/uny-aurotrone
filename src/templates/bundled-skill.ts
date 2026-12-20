@@ -1,5 +1,5 @@
 import { lstat } from "node:fs/promises";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { evaluateSkillInstallPolicy } from "../plugins/install-security-scan.js";
 import { installExtractedSkillRoot } from "../skills/lifecycle/archive-install.js";
 import { resolveWorkspaceSkillInstallDir } from "../skills/lifecycle/install-paths.js";
@@ -20,7 +20,7 @@ export async function preflightBundledTemplateSkill(params: {
   workspace: string;
   snapshot?: TemplateDirectorySnapshot;
   omit?: string[];
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Promise<TemplatePackagePreflightResult> {
   try {
     const snapshot =
@@ -184,7 +184,7 @@ export async function installBundledTemplateSkill(params: {
   }
 }
 
-function bundledSkillPolicy(path: string, config?: OConfig) {
+function bundledSkillPolicy(path: string, config?: AurotroneConfig) {
   return {
     config,
     installId: "template-bundled",

@@ -35,7 +35,7 @@ type SecretsStoreViewProps = {
   bulkInvalidNames: readonly string[];
 };
 
-const DOCS_URL = "https://docs.o.ai/gateway/secrets#shared-secret-store";
+const DOCS_URL = "https://docs.aurotrone.ai/gateway/secrets#shared-secret-store";
 
 function TextAreaField(props: {
   view: SecretsStoreViewProps;
@@ -300,7 +300,7 @@ function SecretDialog(props: {
     props.view.state.act((state) => state.closeDialog(bulk));
   };
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       prop:initialFocus={props.initialFocus}
       label={title()}
       description={
@@ -342,7 +342,7 @@ function SecretDialog(props: {
             </InlineAlert>
           </Show>
         </div>
-        <o-modal-actions class="oc-dialog__footer">
+        <aurotrone-modal-actions class="oc-dialog__footer">
           <button class="btn" type="button" disabled={props.view.busy} onClick={close}>
             {t("common.cancel")}
           </button>
@@ -361,9 +361,9 @@ function SecretDialog(props: {
           >
             {props.view.busy ? t("common.saving") : t("common.save")}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </form>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }
 

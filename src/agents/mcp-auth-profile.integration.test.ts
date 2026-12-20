@@ -47,7 +47,7 @@ describe("MCP profile auth through real credential owners", () => {
   ])(
     "%s: %s",
     async (scenario) => {
-      const root = tempDirs.make("o-mcp-auth-demand-");
+      const root = tempDirs.make("aurotrone-mcp-auth-demand-");
       const { stdout } = await execFileAsync(
         nodeExecutable,
         [...resolveRuntimeWorkerArgv(fixtureUrl, nodeExecutable), scenario, root],

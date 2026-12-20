@@ -52,12 +52,12 @@ it("reconciles persisted voice while preserving the live tail", async () => {
     {
       role: "user",
       content: "Tell me about otters.",
-      __o: { id: "voice:call:1" },
+      __aurotrone: { id: "voice:call:1" },
     },
     {
       role: "assistant",
       content: "Otters use rocks to open shellfish.",
-      __o: { id: "voice:call:2" },
+      __aurotrone: { id: "voice:call:2" },
     },
   ];
   renderChatPropsInto(fixture, props);
@@ -80,8 +80,8 @@ it("keeps an unsaved voice caption above messages typed after it", async () => {
   fixture.style.cssText = "display:block;height:900px;width:100%";
   document.body.append(fixture);
   const typedExchange = [
-    { role: "user", content: "Typed question.", __o: { id: "m-1", runId: "run-1" } },
-    { role: "assistant", content: "Typed answer.", __o: { id: "m-2", runId: "run-1" } },
+    { role: "user", content: "Typed question.", __aurotrone: { id: "m-1", runId: "run-1" } },
+    { role: "assistant", content: "Typed answer.", __aurotrone: { id: "m-2", runId: "run-1" } },
   ];
   const props = createChatProps({
     transcript: createChatTranscript(() => "talk-chronology", { canFollowEnd: () => true }),
@@ -103,8 +103,8 @@ it("keeps an unsaved voice caption above messages typed after it", async () => {
   await expect.poll(() => fixture!.querySelectorAll(".agent-chat__voice-turn").length).toBe(1);
   props.messages = [
     ...typedExchange,
-    { role: "assistant", content: "Spoken answer.", __o: { id: "voice:call:2" } },
-    { role: "user", content: "Typed follow-up.", __o: { id: "m-3", runId: "run-2" } },
+    { role: "assistant", content: "Spoken answer.", __aurotrone: { id: "voice:call:2" } },
+    { role: "user", content: "Typed follow-up.", __aurotrone: { id: "m-3", runId: "run-2" } },
   ];
   renderChatPropsInto(fixture, props);
   const order = () =>

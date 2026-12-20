@@ -1,14 +1,14 @@
-import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "o/plugin-sdk/agent-runtime";
-import { AuthStorage } from "o/plugin-sdk/agent-sessions";
+import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "aurotrone/plugin-sdk/agent-runtime";
+import { AuthStorage } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   markMigrationItemConflict,
   markMigrationItemError,
   markMigrationItemSkipped,
-} from "o/plugin-sdk/migration";
-import type { PlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import type { MigrationItem, MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
-import { updateAuthProfileStoreWithLock } from "o/plugin-sdk/provider-auth";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/migration";
+import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import type { MigrationItem, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { updateAuthProfileStoreWithLock } from "aurotrone/plugin-sdk/provider-auth";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   applyAuthProfileConfigWithConflictCheck,
   hasAuthProfileConfigConflict,

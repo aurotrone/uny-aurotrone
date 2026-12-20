@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -9,15 +9,15 @@ struct LiveActivityStateMapperTests {
 
     private static func turn(
         active: Bool = true,
-        steps: [OChatLiveTurn.Step] = [],
-        plan: [OChatLiveTurn.PlanStep] = [],
+        steps: [AurotroneChatLiveTurn.Step] = [],
+        plan: [AurotroneChatLiveTurn.PlanStep] = [],
         question: String? = nil,
         subagents: Int = 0,
         error: String? = nil,
         reply: String? = nil,
-        replyID: UUID? = nil) -> OChatLiveTurn
+        replyID: UUID? = nil) -> AurotroneChatLiveTurn
     {
-        OChatLiveTurn(
+        AurotroneChatLiveTurn(
             sessionKey: "agent:main:fix",
             sessionTitle: "Fix login redirect",
             isActive: active,
@@ -31,10 +31,10 @@ struct LiveActivityStateMapperTests {
     }
 
     private static func state(
-        _ turn: OChatLiveTurn,
+        _ turn: AurotroneChatLiveTurn,
         approval: LiveActivityApprovalInput? = nil,
         connected: Bool = true,
-        voice: LiveActivityVoiceInput? = nil) -> OActivityAttributes.ContentState?
+        voice: LiveActivityVoiceInput? = nil) -> AurotroneActivityAttributes.ContentState?
     {
         LiveActivityStateMapper.state(
             turn: LiveActivityTurnInput(turn: turn, approval: approval, isConnected: connected),
@@ -44,7 +44,7 @@ struct LiveActivityStateMapperTests {
             lastUpdate: self.now)
     }
 
-    private static let tools: [OChatLiveTurn.Step] = [
+    private static let tools: [AurotroneChatLiveTurn.Step] = [
         .init(title: "Searching the code", genericTitle: "Searching", isPending: false),
         .init(title: "Running pnpm test", genericTitle: "Running commands", isPending: true),
     ]
@@ -106,7 +106,7 @@ struct LiveActivityStateMapperTests {
             #expect(size <= LiveActivityPayload.byteBudget)
             #expect(fitted.approvalID == state.approvalID)
             #expect(fitted.questionID == state.questionID)
-            let view = OActivityPresentation(state: fitted)
+            let view = AurotroneActivityPresentation(state: fitted)
             if state.phase == .approval {
                 #expect(view.actions == [.review])
                 #expect(view.lockLines.first?.text == "Inspect output")
@@ -126,10 +126,10 @@ struct LiveActivityStateMapperTests {
         let voice = LiveActivityVoiceInput(isListening: false, isSpeaking: false, isMuted: true, samples: nil)
         let working = try #require(Self.state(Self.turn(steps: Self.tools), voice: voice))
         let decoded = try JSONDecoder().decode(
-            OActivityAttributes.ContentState.self,
+            AurotroneActivityAttributes.ContentState.self,
             from: JSONEncoder().encode(working))
         #expect(decoded.phase == .working)
-        #expect(OActivityPresentation(state: decoded).call == .init(isMuted: true, showsStop: true))
+        #expect(AurotroneActivityPresentation(state: decoded).call == .init(isMuted: true, showsStop: true))
     }
 
     @MainActor @Test func `quiet call renews before staleness without audio`() throws {
@@ -140,8 +140,8 @@ struct LiveActivityStateMapperTests {
         let renewed = try #require(LiveActivityManager.renewedState(state, now: tick))
         #expect(renewed.updatedAt == tick)
         #expect(tick.addingTimeInterval(LiveActivityManager.staleAfter) > Self.now.addingTimeInterval(301))
-        #expect(OActivityPresentation(state: renewed).call == .init(isMuted: true, showsStop: false))
-        for phase in [OActivityAttributes.ContentState.Phase.offline, .finished, .failed, .approval, .question] {
+        #expect(AurotroneActivityPresentation(state: renewed).call == .init(isMuted: true, showsStop: false))
+        for phase in [AurotroneActivityAttributes.ContentState.Phase.offline, .finished, .failed, .approval, .question] {
             var ineligible = state
             ineligible.phase = phase
             #expect(LiveActivityManager.renewedState(ineligible, now: tick) == nil)
@@ -149,25 +149,25 @@ struct LiveActivityStateMapperTests {
     }
 
     @Test func `previous widget payloads load without microphone field`() throws {
-        typealias State = OActivityAttributes.ContentState
+        typealias State = AurotroneActivityAttributes.ContentState
         let decoder = JSONDecoder()
         let previous = try decoder.decode(
             State.self,
             from: Data(#"{"phase":"muted","caption":"Agent","inCall":true}"#.utf8))
         #expect(previous.isMicrophoneMuted)
-        #expect(OActivityPresentation(state: previous).call?.isMuted == true)
+        #expect(AurotroneActivityPresentation(state: previous).call?.isMuted == true)
         let legacy = try decoder.decode(
             State.self,
             from: Data(#"{"status":"toolRunning","startedAt":123,"agentBadge":"A","toolName":"read"}"#.utf8))
         #expect(legacy.phase == .working)
         #expect(legacy.badge == "A")
         #expect(legacy.updatedAt == Date(timeIntervalSinceReferenceDate: 123))
-        #expect(OActivityPresentation(state: legacy, isStale: true).compactMark == .offline)
+        #expect(AurotroneActivityPresentation(state: legacy, isStale: true).compactMark == .offline)
     }
 
     @Test func `a turn without a step yet is thinking`() throws {
         let state = try #require(Self.state(Self.turn()))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.phase == .thinking)
         #expect(state.caption == "Fix login redirect")
@@ -178,13 +178,13 @@ struct LiveActivityStateMapperTests {
     }
 
     @Test func `with a plan the line is the plan step between the previous and the next`() throws {
-        let plan: [OChatLiveTurn.PlanStep] = [
+        let plan: [AurotroneChatLiveTurn.PlanStep] = [
             .init(text: "Read the router code", status: .completed),
             .init(text: "Fix the redirect", status: .inProgress),
             .init(text: "Update the login tests", status: .pending),
         ]
         let state = try #require(Self.state(Self.turn(steps: Self.tools, plan: plan)))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.phase == .working)
         #expect(presentation.islandLines.map(\.text) == [
@@ -199,7 +199,7 @@ struct LiveActivityStateMapperTests {
     }
 
     @Test func `a finished plan falls back to the current action`() throws {
-        let plan = [OChatLiveTurn.PlanStep(text: "Read the router code", status: .completed)]
+        let plan = [AurotroneChatLiveTurn.PlanStep(text: "Read the router code", status: .completed)]
         let state = try #require(Self.state(Self.turn(steps: Self.tools, plan: plan)))
 
         #expect(state.line == "Running pnpm test")
@@ -207,7 +207,7 @@ struct LiveActivityStateMapperTests {
 
     @Test func `without a plan the Lock Screen names the kind of action instead of the command`() throws {
         let state = try #require(Self.state(Self.turn(steps: Self.tools)))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(presentation.islandLines.map(\.text) == ["Searching the code", "Running pnpm test"])
         #expect(presentation.lockLines.map(\.text) == ["Searching", "Running commands"])
@@ -234,7 +234,7 @@ struct LiveActivityStateMapperTests {
             summary: "Clean and rebuild",
             allowedDecisions: ["allow-once", "allow-always", "deny"])
         let state = try #require(Self.state(Self.turn(steps: Self.tools), approval: approval))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.phase == .approval)
         #expect(presentation.compactMark == .need)
@@ -248,7 +248,7 @@ struct LiveActivityStateMapperTests {
     @Test func `an approval without both direct answers opens the app instead`() throws {
         let approval = LiveActivityApprovalInput(id: "a", command: nil, summary: nil, allowedDecisions: ["deny"])
         let state = try #require(Self.state(Self.turn(), approval: approval))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(presentation.actions == [.review])
         #expect(presentation.islandLines.map(\.text) == ["Command needs approval"])
@@ -263,7 +263,7 @@ struct LiveActivityStateMapperTests {
         var tracker = LiveActivityTurnTracker()
         tracker.observe(question, identity: Self.identity, now: Self.now)
         let state = try #require(Self.state(question.turn))
-        #expect(OActivityPresentation(state: state).actions == [.answer])
+        #expect(AurotroneActivityPresentation(state: state).actions == [.answer])
         tracker.observe(idle, identity: Self.identity, now: Self.now)
         #expect(LiveActivityStateMapper.state(
             turn: idle,
@@ -281,7 +281,7 @@ struct LiveActivityStateMapperTests {
 
     @Test func `an open question asks for an answer in the session`() throws {
         let state = try #require(Self.state(Self.turn(active: false, question: "Which of the 4 failing tests matter?")))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.phase == .question)
         #expect(presentation.actions == [.answer])
@@ -293,7 +293,7 @@ struct LiveActivityStateMapperTests {
         turn.questionID = "q-1"
         turn.questionOptions = ["release/2.4", "main"]
         let state = try #require(Self.state(turn))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.questionID == "q-1")
         #expect(presentation.actions == [
@@ -305,12 +305,12 @@ struct LiveActivityStateMapperTests {
         // Without the card to answer, the choices cannot be sent: Answer opens the session.
         var orphan = state
         orphan.questionID = nil
-        #expect(OActivityPresentation(state: orphan).actions == [.answer])
+        #expect(AurotroneActivityPresentation(state: orphan).actions == [.answer])
     }
 
     @Test func `offline work does not look active`() throws {
         let state = try #require(Self.state(Self.turn(steps: Self.tools), connected: false))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.phase == .offline)
         #expect(state.updatedAt == Self.now)
@@ -321,7 +321,7 @@ struct LiveActivityStateMapperTests {
 
     @Test func `a stale working state renders as out of date`() throws {
         let state = try #require(Self.state(Self.turn(steps: Self.tools)))
-        let presentation = OActivityPresentation(state: state, isStale: true)
+        let presentation = AurotroneActivityPresentation(state: state, isStale: true)
 
         #expect(presentation.compactMark == .offline)
         #expect(presentation.call == nil)
@@ -331,7 +331,7 @@ struct LiveActivityStateMapperTests {
         let voice = LiveActivityVoiceInput(isListening: true, isSpeaking: false, isMuted: false, samples: [10, 200])
         let idle = Self.turn(active: false)
         let listening = try #require(Self.state(idle, voice: voice))
-        let presentation = OActivityPresentation(state: listening)
+        let presentation = AurotroneActivityPresentation(state: listening)
 
         #expect(listening.phase == .listening)
         #expect(listening.caption == "Auro")
@@ -342,7 +342,7 @@ struct LiveActivityStateMapperTests {
         muted.isMuted = true
         let mutedState = try #require(Self.state(idle, voice: muted))
         #expect(mutedState.phase == .muted)
-        #expect(OActivityPresentation(state: mutedState).call?.isMuted == true)
+        #expect(AurotroneActivityPresentation(state: mutedState).call?.isMuted == true)
 
         var speaking = voice
         speaking.isSpeaking = true
@@ -352,7 +352,7 @@ struct LiveActivityStateMapperTests {
     @Test func `work during a call keeps the call buttons beside the action`() throws {
         let voice = LiveActivityVoiceInput(isListening: true, isSpeaking: false, isMuted: false, samples: nil)
         let state = try #require(Self.state(Self.turn(steps: Self.tools), voice: voice))
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.phase == .working)
         #expect(state.caption == "Auro")
@@ -456,8 +456,8 @@ struct LiveActivityStateMapperTests {
             identity: Self.identity,
             lastUpdate: Self.now)
         #expect(state?.phase == .finished)
-        #expect(state.map { OActivityPresentation(state: $0).reply } == "Fixed. All 42 tests pass.")
-        #expect(state.map { OActivityPresentation(state: $0).minimalTone } == .green)
+        #expect(state.map { AurotroneActivityPresentation(state: $0).reply } == "Fixed. All 42 tests pass.")
+        #expect(state.map { AurotroneActivityPresentation(state: $0).minimalTone } == .green)
 
         let expiredEarly = tracker.expireTerminal(now: Self.now.addingTimeInterval(60))
         #expect(!expiredEarly)
@@ -482,7 +482,7 @@ struct LiveActivityStateMapperTests {
             now: Self.now)
         let terminal = try #require(tracker.terminal)
         let state = LiveActivityStateMapper.terminalState(terminal)
-        let presentation = OActivityPresentation(state: state)
+        let presentation = AurotroneActivityPresentation(state: state)
 
         #expect(state.phase == .failed)
         #expect(presentation.islandLines.map(\.text) == ["The model stopped responding"])

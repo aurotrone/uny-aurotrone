@@ -18,7 +18,7 @@ import "./browser-panel.ts";
 
 const hostTab = { target: "host", profile: "managed", targetId: "t1" } as const;
 const nodeTab = { target: "node", node: "node-a", profile: "work", targetId: "t1" } as const;
-type Panel = HTMLElementTagNameMap["o-browser-panel"];
+type Panel = HTMLElementTagNameMap["aurotrone-browser-panel"];
 
 const observed = new Map<Element, (width: number, height: number) => void>();
 setupBrowserPanelTestCleanup();
@@ -124,7 +124,7 @@ function browserGateway(
 
 const disposers = new WeakMap<Panel, () => void>();
 async function mountPanel(client: Panel["client"], presented = true) {
-  const panel = document.createElement("o-browser-panel");
+  const panel = document.createElement("aurotrone-browser-panel");
   panel.embedded = true;
   panel.presented = presented;
   panel.available = true;

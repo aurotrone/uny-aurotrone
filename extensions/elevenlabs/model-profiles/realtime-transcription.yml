@@ -8,7 +8,7 @@ metadata:
       revision: 3cd085a294242a9227c5aa3aba56c5bd783ce182
     - uri: https://github.com/aurotrone/aurotrone/blob/28093c2ab78246e82ffa5c3c2423e07d158fc16b/extensions/elevenlabs/realtime-transcription-provider-factory.ts
       revision: 28093c2ab78246e82ffa5c3c2423e07d158fc16b
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [elevenlabs]
   runtimes: [embedded]

@@ -4,7 +4,7 @@ import { withinTest } from "../../../test/helpers/promise.js";
 import { waitForGatewayActiveWork } from "../../infra/gateway-active-work.js";
 import * as systemDisks from "../../infra/system-disks.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resetGatewayTestState } from "../gateway.test-support.js";
 import { pairOperatorDeviceFixture } from "../paired-device.test-support.js";
 import {
@@ -25,7 +25,7 @@ it(
     timeout: 60_000,
   },
   async ({ signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "system-info-authority",
         env: createAuthorityGatewayTestEnv(),

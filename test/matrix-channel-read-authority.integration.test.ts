@@ -19,7 +19,7 @@ import {
 import { createPluginRuntime } from "../src/plugins/runtime/index.js";
 import { createPluginRecord } from "../src/plugins/status.test-fixtures.js";
 import { defaultRuntime } from "../src/runtime.js";
-import { closeOStateDatabaseAsync } from "../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../src/state/aurotrone-state-db.js";
 import {
   closeHttpServer,
   listenLoopback,
@@ -55,13 +55,13 @@ const toolContext = {
 };
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-matrix-read-authority-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-matrix-read-authority-"));
   for (const key of Object.keys(process.env).filter((name) => name.startsWith("MATRIX_"))) {
     vi.stubEnv(key, undefined);
   }

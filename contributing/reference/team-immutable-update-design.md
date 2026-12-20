@@ -144,8 +144,8 @@ measurements; this design does not claim one.
 
 The CLI entry is `src/cli/update-cli.ts` and `src/cli/update-cli/*`, rather than a
 `src/commands/update*` implementation. The maintained user references are
-[Update](https://docs.aurotrone.eu.cc/cli/update), [How updates run](https://docs.aurotrone.eu.cc/cli/update/how-updates-run),
-[Status and history](https://docs.aurotrone.eu.cc/cli/update#update-status), and
+[Update](https://docs.aurotrone.ai/cli/update), [How updates run](https://docs.aurotrone.ai/cli/update/how-updates-run),
+[Status and history](https://docs.aurotrone.ai/cli/update#update-status), and
 [Update and plugin testing](../help/testing-updates-plugins.md). There is no matching
 `docs/help/update*` family at this revision.
 

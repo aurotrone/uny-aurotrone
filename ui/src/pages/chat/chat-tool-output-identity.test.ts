@@ -10,7 +10,7 @@ it("preserves result references and provenance when two calls share a transcript
       role: "assistant",
       runId: "run",
       timestamp: 1,
-      __o: { id: "calls" },
+      __aurotrone: { id: "calls" },
       content: ["a", "b"].map((id) => ({ type: "toolCall", id, name: "exec", arguments: {} })),
     },
     ...["a", "b"].map((id, index) => ({
@@ -19,7 +19,7 @@ it("preserves result references and provenance when two calls share a transcript
       toolName: "exec",
       runId: "run",
       timestamp: index + 2,
-      __o: {
+      __aurotrone: {
         id: `result-${id}`,
         truncated: index === 1,
         reason: index === 1 ? "display-cap" : undefined,

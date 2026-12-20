@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronStoredJob } from "../cron/types.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import {
@@ -8,7 +8,7 @@ import {
   sessionHasAutomation,
 } from "./session-automation-index.js";
 
-const cfg: OConfig = {};
+const cfg: AurotroneConfig = {};
 const subscriptions: (() => void)[] = [];
 function watchChanges() {
   const changes: unknown[] = [];
@@ -62,7 +62,7 @@ test("unchanged bindings publish nothing, including shared bindings and in-place
 });
 
 test("publishes additions, removals, retargets, and mutable routing config deltas", () => {
-  const config: OConfig = { session: { mainKey: "first" } };
+  const config: AurotroneConfig = { session: { mainKey: "first" } };
   const source = registerJobs();
   expect(sessionHasAutomation("agent:main:first", config)).toBe(false);
   const expectChanges = watchChanges();
@@ -107,7 +107,7 @@ test("reads adopt replacement config and default agents without replacing jobs",
   source.defaultAgentId = "work";
   expect(sessionHasAutomation("agent:work:main", cfg)).toBe(true);
   expect(sessionHasAutomation("agent:main:main", cfg)).toBe(false);
-  const next: OConfig = { session: { mainKey: "next" } };
+  const next: AurotroneConfig = { session: { mainKey: "next" } };
   expect(sessionHasAutomation("agent:work:next", next)).toBe(true);
   expect(sessionHasAutomation("agent:work:main", next)).toBe(false);
 });

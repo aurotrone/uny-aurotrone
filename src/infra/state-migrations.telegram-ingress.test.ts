@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createChannelIngressDrain } from "../channels/message/ingress-drain.js";
 import { createChannelIngressQueue } from "../channels/message/ingress-queue.js";
 import type { PluginDoctorStateMigration } from "../plugins/doctor-contract-module.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPluginDoctorStateMigrationContext } from "./state-migrations.plugin-doctor-context.js";
 import {
   expectFile as expectBytes,
@@ -69,7 +69,7 @@ async function withSpool(
   run: (fixture: ReturnType<typeof spoolFixture>) => Promise<void>,
   accountId = "default",
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "telegram-spool-import", applyEnv: false },
     async ({ env, stateDir }) => {
       const fixture = spoolFixture(env, stateDir, accountId);
@@ -379,7 +379,7 @@ describe("Telegram JSON spool Doctor import", () => {
             expect(await queue.listPending()).toEqual(failure === "receipt" ? [] : committed);
             await expectMissing(source);
             expect(
-              openOStateDatabase({ env })
+              openAurotroneStateDatabase({ env })
                 .db.prepare("SELECT removed_source FROM migration_sources WHERE source_path = ?")
                 .get(source),
             ).toEqual({ removed_source: 1 });
@@ -398,7 +398,7 @@ describe("Telegram JSON spool Doctor import", () => {
         const bytes =
           '{"version":1,"updateId":43,"receivedAt":100,"failure":{"reason":"timeout","message":"original","failedAt":200}}\n';
         await fs.writeFile(source, bytes);
-        const { db } = openOStateDatabase({ env });
+        const { db } = openAurotroneStateDatabase({ env });
         let transactionChecks = 0;
         let interrupt = true;
         makeInput(() => {

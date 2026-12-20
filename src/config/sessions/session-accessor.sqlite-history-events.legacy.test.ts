@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-message-fixtures.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { appendTranscriptEvent } from "./session-accessor.js";
 import { readRecentSessionTranscriptHistoryEvents } from "./session-accessor.sqlite-history-events.test-support.js";
@@ -55,7 +55,7 @@ function toolResult(id: string, parentId: string, content: string, details?: unk
   });
 }
 
-const openDatabase = () => openOAgentDatabase({ agentId: scope.agentId, env: scope.env });
+const openDatabase = () => openAurotroneAgentDatabase({ agentId: scope.agentId, env: scope.env });
 const storedRows = (table = "transcript_events", columns = "*", scoped = true) =>
   openDatabase()
     .db.prepare(

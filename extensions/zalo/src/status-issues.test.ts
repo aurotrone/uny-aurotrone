@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { expectOpenDmPolicyConfigIssue } from "o/plugin-sdk/channel-test-helpers";
+import { expectOpenDmPolicyConfigIssue } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { describe, it } from "vitest";
 import { zaloPlugin } from "./channel.js";
 

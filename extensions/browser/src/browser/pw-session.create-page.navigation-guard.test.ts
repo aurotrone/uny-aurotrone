@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { SsrFBlockedError } from "o/plugin-sdk/security-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
 import { chromium, errors } from "playwright-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-support/browser-security.mock.js";

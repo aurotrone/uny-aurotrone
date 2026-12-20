@@ -5,9 +5,9 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import type { ChatPageHost } from "../pages/chat/chat-state-host.ts";
 import { resolveChatSnapshotKey } from "../pages/chat/session-snapshot-key.ts";
 import type { SessionSnapshotStore } from "../pages/chat/session-snapshot-store.ts";
@@ -145,7 +145,7 @@ async function startProvider() {
   };
 }
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let provider: Awaited<ReturnType<typeof startProvider>>;
 const suite = createControlUiE2eSuite({
   name: "Speech supplements through real chat.send and cursor history",
@@ -153,7 +153,7 @@ const suite = createControlUiE2eSuite({
   async startServer() {
     provider = await startProvider();
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "speech-supplement",
         env: {
           HOME: process.env.HOME,

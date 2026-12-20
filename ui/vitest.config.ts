@@ -43,7 +43,7 @@ const workspaceSourceAliases = [
   ...sharedVitestConfig.resolve.alias.filter(
     (alias) =>
       alias.replacement.startsWith(`${path.join(repoRoot, "packages")}${path.sep}`) ||
-      (typeof alias.find === "string" && alias.find.startsWith("o/plugin-sdk/")),
+      (typeof alias.find === "string" && alias.find.startsWith("aurotrone/plugin-sdk/")),
   ),
 ];
 function includeUiTests(patterns: string[], env = process.env): string[] {

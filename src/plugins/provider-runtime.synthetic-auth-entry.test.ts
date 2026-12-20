@@ -17,7 +17,7 @@ import { withPluginRuntimeGenerationScope } from "./runtime/generation-scope.js"
 
 let testRoot: string;
 beforeEach(() => {
-  testRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-auth-entry-")));
+  testRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-auth-entry-")));
 });
 afterEach(() => fs.rmSync(testRoot, { recursive: true, force: true }));
 

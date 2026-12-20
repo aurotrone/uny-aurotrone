@@ -1,5 +1,5 @@
 export const PLUGIN_COMMAND_DISPATCH: unique symbol = Symbol.for(
-  "o.pluginCommandDispatch",
+  "aurotrone.pluginCommandDispatch",
 ) as never;
 
 export type PluginCommandReplyOptions = Readonly<{

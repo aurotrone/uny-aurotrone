@@ -304,7 +304,7 @@ export function focusWithoutTooltip(
   target: HTMLElement | null | undefined,
   options?: FocusOptions,
 ) {
-  const tooltip = target?.closest<TooltipElement>("o-tooltip");
+  const tooltip = target?.closest<TooltipElement>("aurotrone-tooltip");
   if (tooltip && target) {
     tooltip.focusTriggerWithoutOpening(target, options);
   } else {
@@ -312,16 +312,16 @@ export function focusWithoutTooltip(
   }
 }
 
-if (!customElements.get("o-tooltip")) {
-  customElements.define("o-tooltip", TooltipElement);
+if (!customElements.get("aurotrone-tooltip")) {
+  customElements.define("aurotrone-tooltip", TooltipElement);
 }
-if (!customElements.get("o-tooltip-provider")) {
-  customElements.define("o-tooltip-provider", TooltipProvider);
+if (!customElements.get("aurotrone-tooltip-provider")) {
+  customElements.define("aurotrone-tooltip-provider", TooltipProvider);
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-tooltip-provider": TooltipProvider;
-    "o-tooltip": TooltipElement;
+    "aurotrone-tooltip-provider": TooltipProvider;
+    "aurotrone-tooltip": TooltipElement;
   }
 }

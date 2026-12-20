@@ -1,14 +1,14 @@
-import type { ChannelIngressContextBinding } from "o/plugin-sdk/channel-ingress-runtime";
+import type { ChannelIngressContextBinding } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   resolveChannelGroupPolicy,
   resolveChannelGroupRequireMention,
-} from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveDefaultGroupPolicy,
   resolveOpenProviderRuntimeGroupPolicy,
-} from "o/plugin-sdk/runtime-group-policy";
-import { normalizeE164 } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
+import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { getSelfIdentity, getSenderIdentity } from "./identity.js";
 import { resolveWhatsAppGroupConversationId } from "./inbound/group-conversation.js";
@@ -20,7 +20,7 @@ import { isSelfChatMode } from "./targets-runtime.js";
 type ResolvedWhatsAppInboundPolicy = ReturnType<typeof resolveWhatsAppInboundPolicy>;
 
 export function resolveWhatsAppInboundPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   selfE164?: string | null;
 }) {
@@ -41,7 +41,7 @@ export function resolveWhatsAppInboundPolicy(params: {
     groupPolicy: account.groupPolicy,
     defaultGroupPolicy,
   });
-  const resolvedGroupCfg: OConfig = {
+  const resolvedGroupCfg: AurotroneConfig = {
     channels: { whatsapp: { groupPolicy, groups: account.groups } },
   };
   const isSamePhone = (value?: string | null) => value != null && value === params.selfE164;
@@ -72,7 +72,7 @@ export function resolveWhatsAppInboundPolicy(params: {
 }
 
 export async function resolveWhatsAppIngressAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   policy: ResolvedWhatsAppInboundPolicy;
   isGroup: boolean;
   conversationId: string;
@@ -117,7 +117,7 @@ export async function resolveWhatsAppIngressAccess(params: {
 }
 
 export async function resolveWhatsAppCommandAuthorized(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   msg: AdmittedWebInboundMessage;
   policy?: ResolvedWhatsAppInboundPolicy;
   authDir?: string;

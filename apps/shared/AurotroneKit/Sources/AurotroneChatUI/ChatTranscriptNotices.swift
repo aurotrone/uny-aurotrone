@@ -2,20 +2,20 @@ import SwiftUI
 
 struct ChatAssistantIntroCard: View {
     let text: String
-    let prompts: [OChatView.StarterPrompt]
-    let onPrompt: (OChatView.StarterPrompt) -> Void
+    let prompts: [AurotroneChatView.StarterPrompt]
+    let onPrompt: (AurotroneChatView.StarterPrompt) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(self.text)
-                .font(OChatTypography.body)
-                .foregroundStyle(OChatTheme.assistantText)
+                .font(AurotroneChatTypography.body)
+                .foregroundStyle(AurotroneChatTheme.assistantText)
                 .multilineTextAlignment(.leading)
                 .padding(.vertical, 10)
                 .padding(.horizontal, 14)
                 .background(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(OChatTheme.assistantBubble))
+                        .fill(AurotroneChatTheme.assistantBubble))
 
             ForEach(self.prompts) { prompt in
                 Button {
@@ -23,18 +23,18 @@ struct ChatAssistantIntroCard: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text(prompt.title)
-                            .font(OChatTypography.body(size: 15, weight: .semibold, relativeTo: .callout))
+                            .font(AurotroneChatTypography.body(size: 15, weight: .semibold, relativeTo: .callout))
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 8)
                         Image(systemName: "arrow.up.right")
-                            .font(OChatTypography.captionSemiBold)
+                            .font(AurotroneChatTypography.captionSemiBold)
                             .foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 10)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(OChatTheme.subtleCard))
+                            .fill(AurotroneChatTheme.subtleCard))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("chat-starter-\(prompt.id)")
@@ -74,7 +74,7 @@ struct ChatDelayedLoadingIndicator: View {
 }
 #endif
 
-/// An empty chat's notice. On iPhone it is the app's empty state (`OEmptyState`, as on the app's other empty
+/// An empty chat's notice. On iPhone it is the app's empty state (`AurotroneEmptyState`, as on the app's other empty
 /// pages), with the chat's type and a larger touch area around its capsule.
 struct ChatNoticeCard: View {
     let systemImage: String
@@ -90,7 +90,7 @@ struct ChatNoticeCard: View {
     private static let touchSideOutset: CGFloat = 8
 
     var body: some View {
-        OEmptyState(
+        AurotroneEmptyState(
             systemImage: self.systemImage,
             title: self.title,
             message: self.message,
@@ -106,9 +106,9 @@ struct ChatNoticeCard: View {
                     .buttonStyle(.plain)
                     .accessibilityHidden(true)
                     Button(action: action) {
-                        OEmptyStateActionTitle(actionTitle, typography: .chat)
+                        AurotroneEmptyStateActionTitle(actionTitle, typography: .chat)
                     }
-                    .AurotroneEmptyStateCapsule()
+                    .openAuroEmptyStateCapsule()
                     .padding(.vertical, Self.touchOutset)
                     .padding(.horizontal, Self.touchSideOutset)
                 }
@@ -120,20 +120,20 @@ struct ChatNoticeCard: View {
     var body: some View {
         ContentUnavailableView {
             Label(self.title, systemImage: self.systemImage)
-                .font(OChatTypography.headline)
+                .font(AurotroneChatTypography.headline)
         } description: {
             if let message {
                 Text(message)
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
             }
         } actions: {
             if let actionTitle, let action {
                 Button(action: action) {
                     Text(actionTitle)
-                        .font(OChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
+                        .font(AurotroneChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(OChatTheme.accent)
+                .tint(AurotroneChatTheme.accent)
                 .controlSize(.large)
             }
         }
@@ -152,16 +152,16 @@ struct ChatNoticeBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: self.systemImage)
-                .font(OChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
+                .font(AurotroneChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
                 .foregroundStyle(self.tint)
                 .padding(.top, 1)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.title)
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
 
                 Text(self.message)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
@@ -186,7 +186,7 @@ struct ChatNoticeBanner: View {
         .padding(.vertical, 10)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(OChatTheme.subtleCard)
+                .fill(AurotroneChatTheme.subtleCard)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)))

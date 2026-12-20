@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import type { OPluginApi } from "o/plugin-sdk/plugin-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import tavilyPlugin from "../index.js";
 
-export function captureTavilyTools(config: OConfig = {}) {
-  const registeredTools = new Map<string, Parameters<OPluginApi["registerTool"]>[0]>();
+export function captureTavilyTools(config: AurotroneConfig = {}) {
+  const registeredTools = new Map<string, Parameters<AurotronePluginApi["registerTool"]>[0]>();
   tavilyPlugin.register(
     createTestPluginApi({
       config,
@@ -16,7 +16,7 @@ export function captureTavilyTools(config: OConfig = {}) {
       },
     }),
   );
-  return (name: string, context: OPluginToolContext = { config }) => {
+  return (name: string, context: AurotronePluginToolContext = { config }) => {
     const factory = registeredTools.get(name);
     if (typeof factory !== "function") {
       throw new Error("Expected Tavily tools to register as runtime-context factories");

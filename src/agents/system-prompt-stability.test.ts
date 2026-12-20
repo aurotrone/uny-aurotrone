@@ -10,7 +10,7 @@ describe("system prompt stability for cache hits", () => {
   let workspaceDir: string;
 
   beforeEach(async () => {
-    workspaceDir = await makeTempWorkspace("o-system-prompt-stability-");
+    workspaceDir = await makeTempWorkspace("aurotrone-system-prompt-stability-");
   });
 
   it("returns identical results for same inputs across multiple calls", async () => {

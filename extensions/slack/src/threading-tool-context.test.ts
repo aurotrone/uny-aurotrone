@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it } from "vitest";
 import { buildSlackThreadingToolContext } from "./threading-tool-context.js";
 
 type Context = Parameters<typeof buildSlackThreadingToolContext>[0]["context"];
-function build(context: Context, slack?: NonNullable<OConfig["channels"]>["slack"]) {
+function build(context: Context, slack?: NonNullable<AurotroneConfig["channels"]>["slack"]) {
   return buildSlackThreadingToolContext({ cfg: { channels: { slack } }, accountId: null, context });
 }
 const anchor = "1771999998.834199";

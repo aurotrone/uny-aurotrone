@@ -2,15 +2,15 @@ import Foundation
 import GRDB
 import OSLog
 
-private let historyPageCacheLogger = Logger(subsystem: "ai.aurotrone", category: "OChatHistoryPageCache")
+private let historyPageCacheLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatHistoryPageCache")
 
-extension OClientDatabases {
+extension AurotroneClientDatabases {
     static let historyPageCacheFilename = "gateway-history-pages.sqlite"
     static let historyPageDatabaseBytes = 32 * 1024 * 1024
 
     static func openHistoryPageCache(at url: URL) throws -> DatabaseQueue {
         var configuration = Configuration()
-        configuration.label = "O.gateway-history-pages"
+        configuration.label = "Aurotrone.gateway-history-pages"
         configuration.busyMode = .timeout(5)
         configuration.prepareDatabase { db in
             try db.execute(sql: "PRAGMA secure_delete = ON")
@@ -47,14 +47,14 @@ extension OClientDatabases {
     }
 }
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     static let maxHistoryPageMessagesPerSession = 600
     static let maxHistoryPageBytesPerSession = 512 * 1024
     static let maxHistoryPageBytesPerInstallation = 24 * 1024 * 1024
     private static let maxHistoryPagesPerSession = 8
     private static let maxHistoryPagesPerInstallation = maxHistoryPagesPerSession * maxCachedTranscripts
 
-    func loadHistoryPage(sessionKey: String, agentID: String?, cursor: String) async -> [OChatMessage]? {
+    func loadHistoryPage(sessionKey: String, agentID: String?, cursor: String) async -> [AurotroneChatMessage]? {
         guard !self.isRetired, let queue = self.databases.historyPageQueue else { return nil }
         do {
             let args: StatementArguments = [self.gatewayID, Self.normalizedAgentID(agentID), sessionKey, cursor]
@@ -65,7 +65,7 @@ extension OChatSQLiteTranscriptCache {
                 """
                 return try Data.fetchOne(db, sql: sql, arguments: args)
             }
-            return data.flatMap { try? JSONDecoder().decode([OChatMessage].self, from: $0) }
+            return data.flatMap { try? JSONDecoder().decode([AurotroneChatMessage].self, from: $0) }
         } catch is CancellationError {
             return nil
         } catch {
@@ -75,7 +75,7 @@ extension OChatSQLiteTranscriptCache {
     }
 
     func storeHistoryPage(
-        _ messages: [OChatMessage],
+        _ messages: [AurotroneChatMessage],
         sessionKey: String,
         agentID: String?,
         cursor: String,

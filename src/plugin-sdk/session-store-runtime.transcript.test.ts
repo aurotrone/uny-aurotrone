@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { loadTranscriptEvents, readTranscriptStatsAsync } from "./session-store-runtime.js";
 
 it("reads committed transcript events and stats off the host through the SDK", async () => {
-  await withOTestState({ label: "sdk-transcript-reads" }, async (state) => {
+  await withAurotroneTestState({ label: "sdk-transcript-reads" }, async (state) => {
     const scope = {
       agentId: "main",
       env: state.env,

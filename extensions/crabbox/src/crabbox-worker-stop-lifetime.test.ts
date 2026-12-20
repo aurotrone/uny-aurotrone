@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { runCommandWithTimeout, type SpawnResult } from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runCommandWithTimeout, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
 import { expect, it, vi } from "vitest";
 import * as processRunner from "./crabbox-process.js";
 import { openWarmImageStore } from "./crabbox-state.test-support.js";
@@ -35,7 +35,7 @@ const azureStopArgs = ["crabbox", "stop", "--provider", "azure", "--id", LEASE_I
 it.each(["capture", "stop", "retirement"] as const)(
   "interrupts destroy during %s after child settlement and preserves restart cleanup",
   async (phase) => {
-    const marker = path.join(tempDirs.make("o-crabbox-interrupt-"), "release");
+    const marker = path.join(tempDirs.make("aurotrone-crabbox-interrupt-"), "release");
     const started = createDeferred<void>();
     const controller = new AbortController();
     const interrupted = new Error("Worker reconciliation interrupted by shutdown");
@@ -254,7 +254,7 @@ it.each([
   { exitCode: 5, elapsedMs: 6 * 60_000, outcome: "failure" },
   { exitCode: 0, elapsedMs: 18 * 60_000, outcome: "timeout" },
 ])("preserves destroy custody through late $outcome", async ({ exitCode, elapsedMs, outcome }) => {
-  const marker = path.join(tempDirs.make("o-crabbox-stop-"), "release");
+  const marker = path.join(tempDirs.make("aurotrone-crabbox-stop-"), "release");
   const started = createDeferred<void>();
   let childResult: SpawnResult | undefined;
   let armed = false;

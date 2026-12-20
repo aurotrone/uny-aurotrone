@@ -24,7 +24,7 @@ import {
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
 import { captureSessionTarget } from "../sessions/session-controller.target.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { pairedOperator, recoveryFixture } from "./operator-run-recovery.test-support.js";
 import { registerRpcSourceForTest } from "./server-methods/rpc-source-fixtures.test-support.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
@@ -39,7 +39,7 @@ it.for([
   { name: "other run", update: { lastRunId: "other-run" }, marked: true },
   { name: "active lifecycle", update: { lifecycleRunId: "new-run" }, marked: true },
 ])("saves restart state after helper completion ($name)", ({ update, marked }) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const target = {
       agentId: "main",
@@ -101,7 +101,7 @@ it.for([
 );
 
 it("preserves accepted user work while an automation backend is detached between attempts", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:steered-cron",
@@ -158,7 +158,7 @@ it("preserves accepted user work while an automation backend is detached between
   }));
 
 it("retains the exact chat requester after a late restart terminal arrives", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const requester = await recoveryFixture(
       stateDir,

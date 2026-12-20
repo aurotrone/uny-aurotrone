@@ -2,18 +2,18 @@ import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo, Socket } from "node:net";
 import { promisify } from "node:util";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import {
   isProviderAuthProfileConfigured,
   isProviderAuthProfileConfiguredAsync,
-} from "o/plugin-sdk/provider-auth";
-import { acquireTestPortBlock } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const guardedFetch = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardedFetch,
 }));
 
@@ -104,8 +104,8 @@ it.each(["success", "http-error", "stalled-headers", "stalled-body"] as const)(
         server.listen(claim.port, "127.0.0.1", resolve);
       });
       vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "0");
-      const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-        "o/plugin-sdk/ssrf-runtime",
+      const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+        "aurotrone/plugin-sdk/ssrf-runtime",
       );
       guardedFetch.mockImplementation(async (params) => {
         const result = await actual.fetchWithSsrFGuard(params);

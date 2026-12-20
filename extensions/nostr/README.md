@@ -4,7 +4,7 @@ Nostr DM channel plugin for Aurotrone using NIP-04 encrypted direct messages.
 
 ## Overview
 
-This extension adds Nostr as a messaging channel to O. It enables your bot to:
+This extension adds Nostr as a messaging channel to Aurotrone. It enables your bot to:
 
 - Receive encrypted DMs from Nostr users
 - Send encrypted responses back

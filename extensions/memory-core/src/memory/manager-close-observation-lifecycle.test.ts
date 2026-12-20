@@ -4,10 +4,10 @@ import { DatabaseSync } from "node:sqlite";
 import type {
   EmbeddingInput,
   EmbeddingProviderCallOptions,
-} from "o/plugin-sdk/embedding-providers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/embedding-providers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureMemoryCoreStateForTests, resetMemoryCoreStateForTests } from "../test-helpers.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -35,8 +35,8 @@ const embedding = vi.hoisted(() => ({
       (inputs: EmbeddingInput[], options: EmbeddingProviderCallOptions) => Promise<number[][]>
     >(),
 }));
-vi.mock("o/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/file-access-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 vi.mock("./embeddings.js", async (importOriginal) => ({
@@ -65,10 +65,10 @@ type CloseFields = {
 const observerFailure = new Error("observer retirement failed");
 
 describe("MemoryIndexManager observation close lifecycle", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   const managers: MemoryIndexManager[] = [];
   beforeAll(async () => {
-    state = await createOTestState({ label: "memory-manager-observation-close" });
+    state = await createAurotroneTestState({ label: "memory-manager-observation-close" });
     await configureMemoryCoreStateForTests();
     await fs.mkdir(path.join(state.workspaceDir, "memory"));
     await fs.writeFile(path.join(state.workspaceDir, "memory", "note.md"), "Alpha memory.");
@@ -92,7 +92,7 @@ describe("MemoryIndexManager observation close lifecycle", () => {
 
   async function open(beforeWorkerClose: (fields: CloseFields) => void | Promise<void>) {
     const agentId = `observation-close-${managers.length}`;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: false },
       agents: { defaults: { workspace: state.workspaceDir }, entries: { [agentId]: {} } },
       memory: {

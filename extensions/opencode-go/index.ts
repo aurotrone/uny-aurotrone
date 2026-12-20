@@ -1,15 +1,15 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildOauthProviderAuthResult,
   resolveOAuthApiKeyMarker,
-} from "o/plugin-sdk/provider-auth";
-import { runLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { resolveFirstProviderCatalogAuth } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { resolveFirstProviderCatalogAuth } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
 import { OPENCODE_GO_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   buildOpencodeGoLiveProviderConfig,
   buildStaticOpencodeGoProviderConfig,

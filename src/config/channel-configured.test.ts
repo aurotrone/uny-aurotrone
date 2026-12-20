@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { isChannelConfigured } from "./channel-configured.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const bundledPlugins = vi.hoisted(() => ({
   getBundledChannelPlugin: vi.fn<() => ChannelPlugin | undefined>(),
@@ -22,7 +22,7 @@ function configuredStatePlugin(
   return createChannelTestPluginBase({ id, config: { hasConfiguredState } });
 }
 
-function configured(channel: string, config: OConfig["channels"], env = {}) {
+function configured(channel: string, config: AurotroneConfig["channels"], env = {}) {
   return isChannelConfigured({ channels: config }, channel, env);
 }
 function setupPlugins(
@@ -57,7 +57,7 @@ describe("isChannelConfigured", () => {
   });
 
   it.each([true, false])("honors explicit channel enabled=%s", (enabled) => {
-    expect(configured("o-weixin", { "o-weixin": { enabled } })).toBe(enabled);
+    expect(configured("aurotrone-weixin", { "aurotrone-weixin": { enabled } })).toBe(enabled);
   });
 
   it("honors Matrix bootstrap metadata without consulting operational credential hooks", () => {

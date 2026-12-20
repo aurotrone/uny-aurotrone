@@ -2,7 +2,7 @@ import {
   createChannelReplayGuard,
   runClaimableDedupeClaimLoop,
   type ChannelReplayClaimHandle,
-} from "o/plugin-sdk/persistent-dedupe";
+} from "aurotrone/plugin-sdk/persistent-dedupe";
 
 const SLACK_MESSAGE_DISPATCH_DEDUPE_TTL_MS = 24 * 60 * 60 * 1000;
 const SLACK_MESSAGE_DISPATCH_DEDUPE_MEMORY_MAX_ENTRIES = 20_000;

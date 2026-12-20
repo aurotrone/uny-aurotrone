@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, vi } from "vitest";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   FsSafeStoreCommand,
   FsSafeStoreReply,
@@ -14,20 +14,20 @@ import { workerMutationAssertion } from "../infra/worker-mutation-authority.js";
 import { reconstructAgentDeletionJournal } from "../state/agent-deletion-journal-recovery.js";
 import { readAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.kernel.js";
 import {
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { nodeFilePath } from "../test-utils/node-file-path.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type {
   WorkspaceFilesystemCommand,
   WorkspaceFilesystemReadCommand,
@@ -38,13 +38,13 @@ import { executeWorkspaceFilesystemOperation } from "./workspace-filesystem.work
 
 export async function createAgentTestState(
   label: string,
-  options: Parameters<typeof createOTestState>[0] = {},
+  options: Parameters<typeof createAurotroneTestState>[0] = {},
   beforeCleanup = () => {
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
   },
 ) {
-  const state = await createOTestState({ scenario: "minimal", label, ...options });
+  const state = await createAurotroneTestState({ scenario: "minimal", label, ...options });
   onTestFinished(async () => {
     beforeCleanup();
     await state.cleanup();
@@ -52,7 +52,7 @@ export async function createAgentTestState(
   const readConfig = () => fs.readFile(state.configPath, "utf8");
   return Object.assign(state, {
     readConfig,
-    readJsonConfig: async (): Promise<OConfig> => JSON.parse(await readConfig()),
+    readJsonConfig: async (): Promise<AurotroneConfig> => JSON.parse(await readConfig()),
   });
 }
 
@@ -63,24 +63,24 @@ export async function expectMissing(...paths: string[]) {
 }
 
 export async function prepareRecoveryHolds(
-  state: OTestState,
+  state: AurotroneTestState,
   agentId: string,
   held = [
-    { agentId, path: path.join(state.agentDir(agentId), "o-agent.sqlite") },
-    { agentId, path: state.path("parked", "o-agent.sqlite") },
-    { agentId: "kept", path: path.join(state.agentDir("kept"), "o-agent.sqlite") },
+    { agentId, path: path.join(state.agentDir(agentId), "aurotrone-agent.sqlite") },
+    { agentId, path: state.path("parked", "aurotrone-agent.sqlite") },
+    { agentId: "kept", path: path.join(state.agentDir("kept"), "aurotrone-agent.sqlite") },
   ],
 ) {
   for (const target of held) {
     const key = `agent:${target.agentId}:main`;
     const entry = { sessionId: `preserved-${target.agentId}`, updatedAt: 1 };
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => writeSessionEntry(database, key, entry, { previousEntry: null }),
       { ...target, env: state.env },
     );
   }
-  closeOAgentDatabasesForTest();
-  runOStateWriteTransaction(
+  closeAurotroneAgentDatabasesForTest();
+  runAurotroneStateWriteTransaction(
     (database) => {
       database.db.exec("DROP TABLE agent_deletion_journal");
       reconstructAgentDeletionJournal(database, held);
@@ -91,7 +91,7 @@ export async function prepareRecoveryHolds(
     held,
     bytes: await Promise.all(held.map((target) => fs.readFile(target.path))),
     readBytes: () => Promise.all(held.map((target) => fs.readFile(target.path))),
-    readHolds: () => readAgentDeletionRecoveryHolds(openOStateDatabase({ env: state.env })),
+    readHolds: () => readAgentDeletionRecoveryHolds(openAurotroneStateDatabase({ env: state.env })),
   };
 }
 

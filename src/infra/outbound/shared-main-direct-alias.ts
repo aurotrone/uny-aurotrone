@@ -1,11 +1,11 @@
 import { isRouteBinding, listConfiguredBindings } from "../../config/bindings.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeRouteBindingChannelId } from "../../routing/binding-scope.js";
 import { buildAgentMainSessionKey } from "../../routing/session-key.js";
 import type { OutboundSessionRoute } from "./outbound-session.js";
 
 export function isSharedMainDirectAlias(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   channel: string;
   route: OutboundSessionRoute;

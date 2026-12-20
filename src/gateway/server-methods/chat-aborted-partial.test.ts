@@ -16,7 +16,7 @@ import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcri
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "../session-utils.js";
 import * as partial from "./chat-aborted-partial.js";
@@ -86,7 +86,7 @@ async function armStoppedRun(
 it.each(["rpc", "subagent-kill"] as const)(
   "saves a partial after %s without inheriting another session's transcript writer",
   (cause) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const producer = createDeferred<unknown>();
       const run = await armStoppedRun(state.sessionsDir(), producer.promise);
       const parent = {
@@ -112,8 +112,8 @@ it.each(["rpc", "subagent-kill"] as const)(
             expect.objectContaining({
               message: expect.objectContaining({
                 role: "assistant",
-                oDisplayContent: [{ type: "text", text: run.text }],
-                oAbort: { aborted: true, origin: "rpc", runId: run.runId },
+                aurotroneDisplayContent: [{ type: "text", text: run.text }],
+                aurotroneAbort: { aborted: true, origin: "rpc", runId: run.runId },
               }),
             }),
           ]),
@@ -134,7 +134,7 @@ it.each([
 ] as const)(
   "saves a stopped run that already saved %s its text once for display, whole for the model",
   (_name, tail, modelText, display) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const producer = createDeferred<unknown>();
       const run = await armStoppedRun(
         state.sessionsDir(),
@@ -162,8 +162,8 @@ it.each([
                 { type: "text", text: modelText },
                 { type: "text", text: "[Response interrupted]" },
               ],
-              oDisplayContent: display,
-              oAbort: { aborted: true, origin: "rpc", runId: run.runId },
+              aurotroneDisplayContent: display,
+              aurotroneAbort: { aborted: true, origin: "rpc", runId: run.runId },
             }),
           }),
         ]);
@@ -180,7 +180,7 @@ it.each([
   ["wrapped rejected partial", CLI_PARTIAL_OUTPUT_REJECTED_ERROR_CODE, true, false],
   ["unrelated format failure", undefined, false, true],
 ] as const)("honors the settled producer's %s", (_name, code, wrapped, retained) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const producer = createDeferred<unknown>();
     const run = await armStoppedRun(state.sessionsDir(), producer.promise);
     try {
@@ -195,7 +195,7 @@ it.each([
       await save;
       const message = expect.objectContaining({
         role: "assistant",
-        oDisplayContent: [{ type: "text", text: run.text }],
+        aurotroneDisplayContent: [{ type: "text", text: run.text }],
       });
       expect(await loadTranscriptEvents(run.scope)).toEqual(
         retained ? expect.arrayContaining([expect.objectContaining({ message })]) : run.before,
@@ -210,7 +210,7 @@ it.each([
 );
 
 it("reports the partial as unsaved when the producer's completion rejects", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const producer = createDeferred<unknown>();
     const run = await armStoppedRun(state.sessionsDir(), producer.promise);
     try {
@@ -238,7 +238,7 @@ it("reports the partial as unsaved when the producer's completion rejects", () =
 it.each(["logical", "physical"] as const)(
   "does not save a stopped reply after a %s store switch with the same session ID",
   (change) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const original = state.statePath("original", "catalog.sqlite");
       const replacement = state.statePath("replacement", "catalog.sqlite");
       const alias = state.statePath("selected");

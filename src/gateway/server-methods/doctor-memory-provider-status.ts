@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage as formatError } from "../../infra/errors.js";
 import type { MemoryHealth } from "../../plugins/memory-provider-runtime-types.js";
 import { getActiveMemoryProviderCore } from "../../plugins/memory-runtime.js";
@@ -15,7 +15,7 @@ type ProviderStatusRequest = Pick<
   GatewayRequestHandlerOptions,
   "client" | "context" | "hasCurrentClientAuthority" | "respond" | "signal"
 > & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   providerId: string;
 };

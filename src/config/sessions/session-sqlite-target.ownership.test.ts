@@ -1,12 +1,12 @@
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../../state/o-agent-db-registry.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db-registry.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   loadSessionEntry,
   loadSessionEntryReadOnly,
@@ -50,12 +50,12 @@ describe("explicit SQLite session target ownership", () => {
         const stateDir = path.join(home, ".aurotrone");
         const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
         const databasePath = path.join(home, "shared.sqlite");
-        openOAgentDatabase({ agentId: "ops", env, path: databasePath });
-        await closeOAgentDatabaseByPathAsync(databasePath);
+        openAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
+        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
         if (registration === "missing") {
-          unregisterOAgentDatabase({ agentId: "ops", env, path: databasePath });
+          unregisterAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
         } else {
-          registerOAgentDatabase({ agentId: "main", env, path: databasePath });
+          registerAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
         }
 
         expect(resolveSqliteTargetFromSessionStorePath(databasePath, { env })).toMatchObject({
@@ -78,10 +78,10 @@ describe("explicit SQLite session target ownership", () => {
         const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") };
         const storePath = path.join(home, locator);
         const databasePath = path.join(home, database);
-        openOAgentDatabase({ agentId: "ops", env, path: databasePath });
-        await closeOAgentDatabaseByPathAsync(databasePath);
-        unregisterOAgentDatabase({ agentId: "ops", env, path: databasePath });
-        registerOAgentDatabase({ agentId: "main", env, path: databasePath });
+        openAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
+        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+        unregisterAurotroneAgentDatabase({ agentId: "ops", env, path: databasePath });
+        registerAurotroneAgentDatabase({ agentId: "main", env, path: databasePath });
 
         expect(resolveSqliteTargetFromSessionStorePath(storePath, { env })).toMatchObject({
           agentId: "main",

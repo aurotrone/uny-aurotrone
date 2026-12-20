@@ -10,7 +10,7 @@ const json = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 const variants = ["aurohub", "vercel"] as const;
 
 function fixture(name: (typeof variants)[number]) {
-  const root = tempDirs.make("o-pinned-cli-");
+  const root = tempDirs.make("aurotrone-pinned-cli-");
   const source = path.join(root, "source");
   const destination = path.join(root, "installed");
   const output = path.join(root, "github-output");

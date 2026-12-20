@@ -1,12 +1,12 @@
 import "../../test-utils/prepare-compiled-subprocesses.js";
 import { expect, it } from "vitest";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { formatCliProcessFailure, runCliProcessChild } from "../cli-process-child.test-helpers.js";
 
 it("captures databases after the updater's old lazy import chunks are replaced", async () => {
-  await withOTestState(
-    { prefix: "o-update-backup-runtime-", scenario: "minimal", applyEnv: false },
+  await withAurotroneTestState(
+    { prefix: "aurotrone-update-backup-runtime-", scenario: "minimal", applyEnv: false },
     async (state) => {
       const script = String.raw`
         import assert from "node:assert/strict";
@@ -42,7 +42,7 @@ it("captures databases after the updater's old lazy import chunks are replaced",
 
         await import(preparationModule);
         await fs.rm(oldDist, { recursive: true });
-        const databasePath = path.join(stateDir, "state", "o.sqlite");
+        const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
         await fs.mkdir(path.dirname(databasePath), { recursive: true });
         using database = new DatabaseSync(databasePath);
         database.exec("PRAGMA user_version=17; CREATE TABLE payload(value TEXT); INSERT INTO payload VALUES ('retained'); CREATE TABLE agent_databases(path TEXT);");

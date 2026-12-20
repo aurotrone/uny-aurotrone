@@ -117,7 +117,7 @@ class ProbeEngine extends LegacyContextEngine {
     disposals++;
   }
 }
-const key = Symbol.for("o.perf.pluginInvocationScope");
+const key = Symbol.for("aurotrone.perf.pluginInvocationScope");
 Object.defineProperty(globalThis, key, {
   configurable: true,
   value: {
@@ -136,7 +136,7 @@ for (let index = 0; index < pluginCount; index++) {
   await fs.mkdir(directory);
   const entry = path.join(directory, "index.cjs");
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       ...(index === 0 ? { kind: "context-engine", contextEngineIds: [id] } : {}),
@@ -146,7 +146,7 @@ for (let index = 0; index < pluginCount; index++) {
   await fs.writeFile(
     entry,
     `module.exports = { id: ${JSON.stringify(id)}, register(api) {
-    ${index === 0 ? 'api.registerContextEngine("invocation-0", () => globalThis[Symbol.for("o.perf.pluginInvocationScope")].create());' : ""}
+    ${index === 0 ? 'api.registerContextEngine("invocation-0", () => globalThis[Symbol.for("aurotrone.perf.pluginInvocationScope")].create());' : ""}
     api.registerTool(() => ({ name: ${JSON.stringify(id)}, label: "Synthetic", description: "Synthetic unused sibling", parameters: { type: "object", properties: {} }, execute: async () => ({ content: [] }) }), { name: ${JSON.stringify(id)} });
   } };`,
   );

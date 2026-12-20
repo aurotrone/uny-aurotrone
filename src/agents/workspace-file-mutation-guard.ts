@@ -3,14 +3,14 @@ import {
   assertAgentDeletionRecoveryHoldPredicate,
   type AgentDeletionRecoveryHoldPredicate,
 } from "../state/agent-deletion-journal-recovery.kernel.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import type { WorkspaceStateGuard } from "./workspace-state-store.worker-contract.js";
 
 export function assertCurrentAgentDeletionRecoveryHolds(
   predicate: AgentDeletionRecoveryHoldPredicate,
 ): void {
   withEngineStoreAdmission(() =>
-    withExistingOStateDatabaseCurrentReadOnly(
+    withExistingAurotroneStateDatabaseCurrentReadOnly(
       (database) => assertAgentDeletionRecoveryHoldPredicate(database, predicate),
       { allowNativeRead: true },
     ),

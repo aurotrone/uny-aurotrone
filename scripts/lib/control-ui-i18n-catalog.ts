@@ -81,8 +81,8 @@ import { registerNativeGatewayEnglish } from "../../ui/src/i18n/locales/en-nativ
 import { registerNativeLinkMenuEnglish } from "../../ui/src/i18n/locales/en-native-link-menu.ts";
 import { registerNativeRuntimeRecoveryEnglish } from "../../ui/src/i18n/locales/en-native-runtime-recovery.ts";
 import { registerNewSessionSetupEnglish } from "../../ui/src/i18n/locales/en-new-session-setup.ts";
-import { registerOIdDialogsEnglish } from "../../ui/src/i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../ui/src/i18n/locales/en-o-id.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../ui/src/i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../ui/src/i18n/locales/en-aurotrone-id.ts";
 import { registerPermissionErrorsEnglish } from "../../ui/src/i18n/locales/en-permission-errors.ts";
 import { registerPermissionPickerEnglish } from "../../ui/src/i18n/locales/en-permission-picker.ts";
 import { registerPersonalInstructionsEnglish } from "../../ui/src/i18n/locales/en-personal-instructions.ts";
@@ -242,8 +242,8 @@ const sourceFiles = [
   "en-session-placement.ts",
   "en-new-session-runtime.ts",
   "en-new-session-setup.ts",
-  "en-o-id.ts",
-  "en-o-id-dialogs.ts",
+  "en-aurotrone-id.ts",
+  "en-aurotrone-id-dialogs.ts",
   "en-access.ts",
   "en-plugin-consent.ts",
   "en-plugin-management.ts",
@@ -854,8 +854,8 @@ export function loadControlUiSourceCatalog(): TranslationMap {
     registerSessionMachineEnglish.catalog,
     registerSessionPlacementEnglish.catalog,
     registerNewSessionSetupEnglish.catalog,
-    registerOIdEnglish.catalog,
-    registerOIdDialogsEnglish.catalog,
+    registerAurotroneIdEnglish.catalog,
+    registerAurotroneIdDialogsEnglish.catalog,
     registerAccessEnglish.catalog,
     registerPluginConsentEnglish.catalog,
     registerPluginManagementEnglish.catalog,

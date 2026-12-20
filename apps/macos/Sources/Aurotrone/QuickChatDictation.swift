@@ -71,7 +71,7 @@ final class QuickChatDictation: @unchecked Sendable {
 
     typealias UpdateHandler = @MainActor @Sendable (Event) -> Void
 
-    private let queue = DispatchQueue(label: "ai.o.quickchat.dictation")
+    private let queue = DispatchQueue(label: "ai.aurotrone.quickchat.dictation")
     private let capture = SpeechCaptureResources(mode: .dictation)
     private var sessionID = UUID()
 

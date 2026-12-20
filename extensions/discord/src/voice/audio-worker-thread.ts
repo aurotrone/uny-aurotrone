@@ -4,7 +4,7 @@ import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
   resolveRuntimeWorkerArgv,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import type { DiscordAudioEvent, DiscordAudioWorkerOptions } from "./audio-worker-protocol.js";
 
 export type DiscordAudioWorkerThread = Pick<Worker, "postMessage" | "terminate"> & {

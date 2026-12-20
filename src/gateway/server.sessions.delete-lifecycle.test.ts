@@ -43,7 +43,7 @@ import {
   releaseSessionControllerClaim,
 } from "../sessions/session-controller.mailbox.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { deleteIncognitoSessionForReset } from "./session-reset-incognito.js";
 import { embeddedRunMock, rpcReq, testState, writeSessionStore } from "./test-helpers.js";
 import {
@@ -120,7 +120,7 @@ async function seedSession(
 ) {
   const store = await createSessionStoreDir();
   const storePath = options.incognito
-    ? resolveIncognitoOAgentSqlitePath({ agentId: "main" })
+    ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })
     : store.storePath;
   const target = { agentId: "main", storePath, sessionKey: key };
   const entry = sessionStoreEntry(id, options);

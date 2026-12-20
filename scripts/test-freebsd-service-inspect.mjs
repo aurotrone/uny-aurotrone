@@ -12,11 +12,11 @@ if (process.platform !== "freebsd" || process.geteuid() !== 0) {
   process.exit(1);
 }
 
-const work = fs.mkdtempSync(path.join(os.tmpdir(), "o-rc-inspect-"));
+const work = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-rc-inspect-"));
 fs.chmodSync(work, 0o700);
 const root = path.join(work, "root");
 fs.mkdirSync(root, { mode: 0o755 });
-const helper = "/usr/local/libexec/o-service-inspect.mjs";
+const helper = "/usr/local/libexec/aurotrone-service-inspect.mjs";
 const discoveryHelper = "/usr/local/libexec/lib/freebsd-service-discovery.mjs";
 const escapedCase = "deadline closes captures held by an escaped daemon";
 const escapedOnly = process.argv[2] === "--escaped-pipe-only";
@@ -267,61 +267,61 @@ try {
   );
 
   const definition = "#!/bin/sh\ntouch /service-executed\n";
-  write("/custom/rc.d/o", definition, 0o755);
-  write("/second/rc.d/o", definition, 0o755);
+  write("/custom/rc.d/aurotrone", definition, 0o755);
+  write("/second/rc.d/aurotrone", definition, 0o755);
   write("/etc/rc.conf", ". /etc/root-only.conf\n");
   write("/etc/root-only.conf", 'local_startup="/custom/rc.d /second/rc.d"\n', 0o600);
   await check("root-only include and shadowed definitions", () => {
     const result = run();
     assert.equal(result.status, "present");
-    assert.equal(result.selected, "/custom/rc.d/o");
+    assert.equal(result.selected, "/custom/rc.d/aurotrone");
     assert.deepEqual(
       result.definitions.map((entry) => entry.path),
-      ["/custom/rc.d/o", "/second/rc.d/o"],
+      ["/custom/rc.d/aurotrone", "/second/rc.d/aurotrone"],
     );
   });
   await check("inherited environment cannot skip native configuration", () => {
     assert.equal(
       run({ env: { _rc_conf_loaded: "true", local_startup: "/absent", NODE_OPTIONS: "" } })
         .selected,
-      "/custom/rc.d/o",
+      "/custom/rc.d/aurotrone",
     );
   });
-  fs.chmodSync(fixturePath("/custom/rc.d/o"), 0o644);
+  fs.chmodSync(fixturePath("/custom/rc.d/aurotrone"), 0o644);
   await check("non-executable definition remains present", () => {
     const result = run();
     assert.equal(result.definitions[0].executable, false);
-    assert.equal(result.selected, "/second/rc.d/o");
+    assert.equal(result.selected, "/second/rc.d/aurotrone");
   });
-  fs.chmodSync(fixturePath("/second/rc.d/o"), 0o644);
+  fs.chmodSync(fixturePath("/second/rc.d/aurotrone"), 0o644);
   await check("no executable definition is not absence", () => {
     assert.equal(run().status, "present");
     assert.equal(run().selected, null);
   });
-  write("/etc/rc.conf.d/o", 'local_startup="/absent"\n');
+  write("/etc/rc.conf.d/aurotrone", 'local_startup="/absent"\n');
   await check("per-service overrides do not redirect global discovery", () =>
     assert.equal(run().status, "present"),
   );
   write("/etc/rc.conf", 'rc_conf_files="/etc/second.conf"\n');
   write("/etc/second.conf", 'local_startup="/custom/rc.d"\n');
   await check("native rc_conf_files chaining", () =>
-    assert.equal(run().definitions[0].path, "/custom/rc.d/o"),
+    assert.equal(run().definitions[0].path, "/custom/rc.d/aurotrone"),
   );
   write("/etc/rc.conf", 'local_startup="/cus*/rc.d"\n');
   await check("native startup glob expansion", () =>
-    assert.equal(run().definitions[0].path, "/custom/rc.d/o"),
+    assert.equal(run().definitions[0].path, "/custom/rc.d/aurotrone"),
   );
   fs.mkdirSync(fixturePath("/noexec"));
   execFileSync("/sbin/mount", ["-t", "tmpfs", "-o", "noexec", "tmpfs", fixturePath("/noexec")]);
   noexecMounted = true;
-  write("/noexec/rc.d/o", definition, 0o755);
+  write("/noexec/rc.d/aurotrone", definition, 0o755);
   write("/etc/rc.conf", 'local_startup="/noexec/rc.d"\n');
   await check("executable selection matches native test on a noexec mount", () => {
     const native = spawnSync("/usr/sbin/chroot", [
       root,
       "/bin/test",
       "-x",
-      "/noexec/rc.d/o",
+      "/noexec/rc.d/aurotrone",
     ]);
     assert.ok(native.status === 0 || native.status === 1);
     assert.equal(run().definitions[0].executable, native.status === 0);
@@ -356,13 +356,13 @@ try {
     assert.equal(run().reason, "unsafe-path-ownership"),
   );
   fs.chmodSync(fixturePath("/custom/rc.d"), 0o755);
-  fs.renameSync(fixturePath("/custom/rc.d/o"), fixturePath("/custom/rc.d/target"));
-  fs.symlinkSync("target", fixturePath("/custom/rc.d/o"));
+  fs.renameSync(fixturePath("/custom/rc.d/aurotrone"), fixturePath("/custom/rc.d/target"));
+  fs.symlinkSync("target", fixturePath("/custom/rc.d/aurotrone"));
   await check("symlink definition is unknown", () =>
     assert.equal(run().reason, "symbolic-link-needs-owner-inspection"),
   );
-  fs.unlinkSync(fixturePath("/custom/rc.d/o"));
-  fs.renameSync(fixturePath("/custom/rc.d/target"), fixturePath("/custom/rc.d/o"));
+  fs.unlinkSync(fixturePath("/custom/rc.d/aurotrone"));
+  fs.renameSync(fixturePath("/custom/rc.d/target"), fixturePath("/custom/rc.d/aurotrone"));
   for (const redirect of ["", " >&2"]) {
     write("/etc/rc.conf", `echo private-fixture-value${redirect}\n`);
     await check(`native output is rejected and redacted ${redirect || "stdout"}`, () =>
@@ -372,7 +372,7 @@ try {
   const bytePath = Buffer.concat([Buffer.from("/nonutf8-"), Buffer.from([255])]);
   fs.mkdirSync(Buffer.concat([Buffer.from(root), bytePath]));
   fs.writeFileSync(
-    Buffer.concat([Buffer.from(root), bytePath, Buffer.from("/o")]),
+    Buffer.concat([Buffer.from(root), bytePath, Buffer.from("/aurotrone")]),
     definition,
     { mode: 0o755 },
   );

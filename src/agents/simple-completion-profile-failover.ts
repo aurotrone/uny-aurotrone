@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AssistantMessage, Model } from "../llm/types.js";
 import { getModelProviderRuntimePluginHandle } from "../plugins/provider-hook-runtime.js";
 import { advanceAuthProfileCandidate } from "./auth-profiles/advance.js";
@@ -35,7 +35,7 @@ function didProviderStart(result: AssistantMessage): boolean {
 
 export async function completeWithAuthProfileFailover(params: {
   prepared: PreparedModel & { authProfiles?: SimpleCompletionAuthProfiles };
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   signal?: AbortSignal;
   assertCurrent: () => void;

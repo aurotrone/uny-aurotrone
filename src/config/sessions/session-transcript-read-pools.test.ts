@@ -7,18 +7,18 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { runWithSqliteDatabaseAdmissionTurn } from "../../infra/sqlite-database-admission-turn.js";
 import * as readAdmission from "../../state/agent-database-admission.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  invalidateOAgentDatabaseValidation,
-  setOAgentDatabaseValidation,
-} from "../../state/o-agent-db-validation-cache.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+  invalidateAurotroneAgentDatabaseValidation,
+  setAurotroneAgentDatabaseValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { withTranscriptDatabase } from "./session-transcript-fixture.test-support.js";
 import { createSessionTranscriptReadPool } from "./session-transcript-read-worker-runtime.js";
@@ -27,12 +27,12 @@ import { withSessionHistoryWorkerDatabase } from "./session-transcript-worker-ru
 
 async function withReaders(
   run: (
-    state: OTestState,
+    state: AurotroneTestState,
     read: (path: string) => Promise<unknown>,
     workers: () => Worker[],
   ) => Promise<void>,
 ) {
-  await withOTestState({ label: "foreground-reader" }, async (state) => {
+  await withAurotroneTestState({ label: "foreground-reader" }, async (state) => {
     const pool = createSessionTranscriptReadPool<SessionSqliteTargetWorkerInput>(1);
     const posts = vi.spyOn(Worker.prototype, "postMessage");
     const workers = () =>
@@ -51,7 +51,7 @@ async function withReaders(
     } finally {
       const retained = new Set(workers());
       posts.mockRestore();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await Promise.all(
         [...retained]
           .filter((worker) => worker.threadId !== -1)
@@ -74,13 +74,13 @@ it.each(["exact", "family", "alias", "history-reuse", "history-first"] as const)
         selection === "alias"
           ? path.join(alias, "transcript.sqlite")
           : sharesHistory
-            ? resolveOAgentSqlitePath({ agentId: "main", env: state.env })
+            ? resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
             : state.statePath(selection === "family" ? "transcript.json" : "transcript.sqlite");
       const closingPath = sharesHistory
         ? storePath
         : state.statePath(selection === "family" ? "transcript.main.sqlite" : "transcript.sqlite");
       const otherPath = state.statePath("other.sqlite");
-      const maintenance = createODatabaseMaintenanceScope();
+      const maintenance = createAurotroneDatabaseMaintenanceScope();
       if (selection !== "history-first") {
         await maintenance.run(() => read(storePath));
       }
@@ -101,15 +101,15 @@ it.each(["exact", "family", "alias", "history-reuse", "history-first"] as const)
       }
       const first = workers()[0];
       expect(first!.threadId).toBeGreaterThan(0);
-      await closeOAgentDatabaseByPathAsync(closingPath);
+      await closeAurotroneAgentDatabaseByPathAsync(closingPath);
       expect(first!.threadId).toBe(-1);
 
       await read(otherPath);
       const replacement = workers().at(-1)!;
-      await closeOAgentDatabaseByPathAsync(closingPath);
+      await closeAurotroneAgentDatabaseByPathAsync(closingPath);
       expect(replacement.threadId).toBeGreaterThan(0);
       await read(otherPath);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect(replacement.threadId).toBe(-1);
     });
   },
@@ -127,7 +127,7 @@ it("revokes a foreground read waiting for database admission before it can reope
       const rejected = expect(pending).rejects.toThrow(
         "Session transcript database read was revoked",
       );
-      await closeOAgentDatabaseByPathAsync(storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(storePath);
       startedGate.release();
       await preceding;
       await rejected;
@@ -170,8 +170,8 @@ it("captures renewed physical validation after queued read admission", async () 
           throw new Error("Read admission was not held");
         }),
       ]);
-      invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
-      setOAgentDatabaseValidation(database);
+      invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
+      setAurotroneAgentDatabaseValidation(database);
       release.resolve();
       await expect(pending).resolves.toBe(true);
     } finally {

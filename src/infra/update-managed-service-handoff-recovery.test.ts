@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as childTree from "../process/child-process-tree.js";
-import * as stateDb from "../state/o-state-db.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
 import * as bootReader from "./update-managed-service-handoff-boot.js";
 import { createManagedHandoffLeaseStore } from "./update-managed-service-handoff-lease.js";
 import { createManagedHandoffRecoveryFixture } from "./update-managed-service-handoff-recovery.test-support.js";
@@ -13,8 +13,8 @@ import * as ledger from "./update-run-ledger.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await stateDb.closeOStateDatabaseAsync();
-    stateDb.closeOStateDatabaseForTest();
+    await stateDb.closeAurotroneStateDatabaseAsync();
+    stateDb.closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -165,7 +165,7 @@ it("preserves an incomplete rollback across repair state overrides", async () =>
 
   await expect(prepareRepair()).rejects.toThrow(/rollback.*update status/u);
 
-  const directory = path.join(fixture.root, "o-update-run-handoff-original-profile");
+  const directory = path.join(fixture.root, "aurotrone-update-run-handoff-original-profile");
   fs.mkdirSync(directory, { mode: 0o700 });
   const handoff = {
     updateLeaseOwner: previous.owner,

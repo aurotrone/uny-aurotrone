@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const CODEX_APP_SERVER_RUNTIME_MODEL_PARAM = "codexAppServerRuntimeModel";
 

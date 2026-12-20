@@ -1,20 +1,20 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   MemoryEmbeddingProvider,
   MemoryEmbeddingProviderRuntime,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   createMemorySearchDeadlineControl,
   type MemorySearchDeadlineControl,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryManagerEmbeddingOps } from "./manager-embedding-ops.js";
 
 const memoryWarnings = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/memory-core-host-engine-foundation", async (original) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-foundation", async (original) => {
   const actual =
-    await original<typeof import("o/plugin-sdk/memory-core-host-engine-foundation")>();
+    await original<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-foundation")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => {

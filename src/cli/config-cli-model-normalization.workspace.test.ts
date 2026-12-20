@@ -4,7 +4,7 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestModelDefinition } from "../commands/test-runtime-config-helpers.js";
 import { resolveConfigWidePluginMetadataSnapshotAsync } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDefaultPluginExtensionsDir } from "../plugins/install-paths.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
@@ -27,7 +27,7 @@ function writeProviderPlugin(root: string, prefix: string) {
   });
   const files = {
     "package.json": { name: id, aurotrone: { extensions: ["./index.js"] } },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id,
       providers: ["custom"],
       configSchema: { type: "object" },
@@ -53,7 +53,7 @@ it("preserves global provider policies across workspace changes without executin
   writeProviderPlugin(path.join(resolveDefaultPluginExtensionsDir(env), "normalizer"), "global");
   writeProviderPlugin(path.join(previous, ".aurotrone/extensions/normalizer"), "old");
   writeProviderPlugin(path.join(next, ".aurotrone/extensions/normalizer"), "new");
-  const baseConfig: OConfig = {
+  const baseConfig: AurotroneConfig = {
     agents: {
       entries: {
         main: { workspace: path.join(home, "main") },

@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/sag",
+              "formula": "aurotrone/tap/sag",
               "bins": ["sag"],
               "label": "Install sag (brew)",
             },

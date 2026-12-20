@@ -26,14 +26,14 @@ describe("resolveConfiguredLogFilePath", () => {
   it.each([
     [undefined, "aurotrone"],
     ["Default", "aurotrone"],
-    ["dev", "o-dev"],
-    ["QA_Profile", "o--1q-1a-0-1profile"],
+    ["dev", "aurotrone-dev"],
+    ["QA_Profile", "aurotrone--1q-1a-0-1profile"],
   ])("uses the %s profile filename", async (profile, prefix) => {
     expect(path.basename(await resolveForProfile(profile))).toBe(`${prefix}-2026-07-22.log`);
   });
 
   it.each([
-    ["qa-profile", "o-qa--profile-2026-07-22.log"],
+    ["qa-profile", "aurotrone-qa--profile-2026-07-22.log"],
     ["-1q-1a-0-1profile", undefined],
   ])("keeps QA_Profile distinct from %s", async (profile, expected) => {
     const other = await resolveForProfile(profile);
@@ -47,7 +47,7 @@ describe("resolveConfiguredLogFilePath", () => {
     const first = await resolveForProfile("A".repeat(80));
     const second = await resolveForProfile("B".repeat(80));
 
-    expect(path.basename(first)).toMatch(/^o--3[a-f0-9]{64}-2026-07-22\.log$/u);
+    expect(path.basename(first)).toMatch(/^aurotrone--3[a-f0-9]{64}-2026-07-22\.log$/u);
     expect(path.basename(first).length).toBeLessThanOrEqual(255);
     expect(first).not.toBe(second);
   });
@@ -55,12 +55,12 @@ describe("resolveConfiguredLogFilePath", () => {
   it("preserves an explicit logging.file override", async () => {
     vi.stubEnv("AUROTRONE_PROFILE", "dev");
     expect(
-      await resolveConfiguredLogFilePath({ logging: { file: "/var/log/o/custom.log" } }),
-    ).toBe("/var/log/o/custom.log");
+      await resolveConfiguredLogFilePath({ logging: { file: "/var/log/aurotrone/custom.log" } }),
+    ).toBe("/var/log/aurotrone/custom.log");
   });
 
   it("isolates default logs with the state directory even without a named profile", async () => {
-    await withTempDir("o-log-isolation-", async (root) => {
+    await withTempDir("aurotrone-log-isolation-", async (root) => {
       vi.stubEnv("AUROTRONE_PROFILE", undefined);
       const files: string[] = [];
       for (const name of ["production", "test-harness"]) {
@@ -77,26 +77,26 @@ describe("resolveConfiguredLogFilePath", () => {
 });
 
 it.each([
-  ["o-dev-2026-07-22.log", "o-dev-2026-07-23.log"],
-  ["o-YYYY-MM-DD.log", "o-2026-07-23.log"],
+  ["aurotrone-dev-2026-07-22.log", "aurotrone-dev-2026-07-23.log"],
+  ["aurotrone-YYYY-MM-DD.log", "aurotrone-2026-07-23.log"],
 ])("advances %s while preserving its family", (before, after) => {
   expect(
-    resolveRollingLogFilePathForDate(`/tmp/o/${before}`, new Date(2026, 6, 23, 12)),
-  ).toBe(`/tmp/o/${after}`);
+    resolveRollingLogFilePathForDate(`/tmp/aurotrone/${before}`, new Date(2026, 6, 23, 12)),
+  ).toBe(`/tmp/aurotrone/${after}`);
 });
 
 it("keeps default and named profile fallback families separate", () => {
   expect(
-    isSameRollingLogFileFamily("o-dev-2026-07-22.log", "o-dev-2026-07-21.log"),
+    isSameRollingLogFileFamily("aurotrone-dev-2026-07-22.log", "aurotrone-dev-2026-07-21.log"),
   ).toBe(true);
-  expect(isSameRollingLogFileFamily("o-dev-2026-07-22.log", "o-2026-07-22.log")).toBe(
+  expect(isSameRollingLogFileFamily("aurotrone-dev-2026-07-22.log", "aurotrone-2026-07-22.log")).toBe(
     false,
   );
 });
 
 it("keeps legacy explicit dated paths rolling without broadening the override contract", () => {
-  expect(isLegacyRollingLogFilePath("o-2026-07-22.log")).toBe(true);
-  expect(isLegacyRollingLogFilePath("o-YYYY-MM-DD.log")).toBe(true);
-  expect(isLegacyRollingLogFilePath("o-dev-2026-07-22.log")).toBe(false);
-  expect(isLegacyRollingLogFilePath("o-configured.log")).toBe(false);
+  expect(isLegacyRollingLogFilePath("aurotrone-2026-07-22.log")).toBe(true);
+  expect(isLegacyRollingLogFilePath("aurotrone-YYYY-MM-DD.log")).toBe(true);
+  expect(isLegacyRollingLogFilePath("aurotrone-dev-2026-07-22.log")).toBe(false);
+  expect(isLegacyRollingLogFilePath("aurotrone-configured.log")).toBe(false);
 });

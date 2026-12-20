@@ -5,10 +5,10 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { planLegacyStateMigrationsReadOnly } from "./state-migrations.doctor.js";
 import { captureLegacyStateSnapshotIdentity as captureIdentity } from "./state-migrations.plan.js";
@@ -69,12 +69,12 @@ function writeWalIndexHeaderChecksum(header: Buffer): void {
 }
 
 async function makeFixture() {
-  return createMigrationFixture(await tempDirs.make("o-migration-plan-identity-"));
+  return createMigrationFixture(await tempDirs.make("aurotrone-migration-plan-identity-"));
 }
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
@@ -99,7 +99,7 @@ it("defers the Workshop proposal export without touching copied proposal files",
 
 it.each([false, true])("plans without mutating WAL state (missing shm: %s)", async (missing) => {
   const fixture = await makeFixture();
-  const databasePath = resolveOStateSqlitePath(fixture.env);
+  const databasePath = resolveAurotroneStateSqlitePath(fixture.env);
   const sourcePath = missing ? path.join(fixture.root, "wal-source.sqlite") : databasePath;
   using database = openWal(sourcePath);
   if (missing) {
@@ -146,7 +146,7 @@ it("continues binding ordinary copied-state files whose names end in -shm", asyn
 
 it("binds fake files and directories at a SQLite shared-memory path", async () => {
   const fixture = await makeFixture();
-  const databasePath = resolveOStateSqlitePath(fixture.env);
+  const databasePath = resolveAurotroneStateSqlitePath(fixture.env);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   database.exec("CREATE TABLE planner_probe (id INTEGER PRIMARY KEY);");

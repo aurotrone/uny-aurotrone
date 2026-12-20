@@ -115,7 +115,7 @@ function PingMetric(props: { name: string; value: number | undefined }) {
 function Ping(props: ConnectionProps) {
   return (
     <div class="connection-metric connection-ping">
-      <o-sparkline
+      <aurotrone-sparkline
         class="gateway-vital connection-ping__trend"
         prop:label={t("connection.ping.latest")}
         prop:samples={props.pingSamples}

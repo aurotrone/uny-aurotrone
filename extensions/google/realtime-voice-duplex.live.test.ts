@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
-import type { RealtimeVoiceBridge } from "o/plugin-sdk/realtime-voice";
-import { REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ as PCM } from "o/plugin-sdk/realtime-voice";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import type { RealtimeVoiceBridge } from "aurotrone/plugin-sdk/realtime-voice";
+import { REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ as PCM } from "aurotrone/plugin-sdk/realtime-voice";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { expect, it, vi } from "vitest";
 import { GOOGLE_LIVE_DUPLEX_MODEL } from "./realtime-voice-metadata.js";
 import { buildGoogleRealtimeVoiceProvider } from "./realtime-voice-provider.js";

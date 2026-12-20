@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, expectTypeOf, it } from "vitest";
 import "../agents/test-helpers/fast-coding-tools.js";
-import "../agents/test-helpers/fast-o-tools.js";
+import "../agents/test-helpers/fast-aurotrone-tools.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  createOCodingTools,
-  createOCodingToolsInternal,
+  createAurotroneCodingTools,
+  createAurotroneCodingToolsInternal,
 } from "../agents/agent-tools.js";
 import {
   expectReadWriteEditTools,
@@ -16,7 +16,7 @@ import { captureSkillReadRoot } from "../skills/runtime/resource-root.js";
 import { createCanonicalFixtureSkill } from "../skills/test-support/test-helpers.js";
 
 const temps = useAutoCleanupTempDirTracker(afterEach);
-type Tool = ReturnType<typeof createOCodingTools>[number];
+type Tool = ReturnType<typeof createAurotroneCodingTools>[number];
 const read = (tool: Tool, path: string) => tool.execute("read", { path });
 const denied = (result: Promise<unknown>, pattern = /Path escapes sandbox root/i) =>
   expect(result).rejects.toThrow(pattern);
@@ -26,18 +26,18 @@ const mutationBoundary = /Path escapes sandbox root|outside-workspace/i;
 
 it("keeps prepared skill resources out of the public SDK contract", () => {
   type Sdk = typeof import("./agent-harness.js");
-  type PublicFactory = Sdk["createOCodingTools"];
+  type PublicFactory = Sdk["createAurotroneCodingTools"];
   expectTypeOf<NonNullable<Parameters<PublicFactory>[0]>>().not.toHaveProperty(
     "skillReadResources",
   );
   expectTypeOf<Parameters<PublicFactory>["length"]>().toEqualTypeOf<0 | 1>();
-  expectTypeOf<Sdk>().not.toHaveProperty("createOCodingToolsInternal");
+  expectTypeOf<Sdk>().not.toHaveProperty("createAurotroneCodingToolsInternal");
 });
 
 it.each(["empty", "populated"] as const)(
   "ignores prepared skill resources supplied through public options (%s)",
   async (selection) => {
-    const rootDir = temps.make("o-public-skill-resources-");
+    const rootDir = temps.make("aurotrone-public-skill-resources-");
     const workspaceDir = join(rootDir, "workspace");
     await fs.mkdir(workspaceDir);
     const makeSkill = async (name: string, text: string) => {
@@ -65,13 +65,13 @@ it.each(["empty", "populated"] as const)(
           ? { skills: [], hostRoots: [] }
           : { skills: [preparedSkill], hostRoots: [captureSkillReadRoot(preparedSkill.baseDir)] },
     };
-    const { readTool } = expectReadWriteEditTools(createOCodingTools(options));
+    const { readTool } = expectReadWriteEditTools(createAurotroneCodingTools(options));
     await readText(readTool, snapshotPath, "Public");
     await denied(read(readTool, path));
 
     const { skillReadResources, ...publicOptions } = options;
     const internal = expectReadWriteEditTools(
-      createOCodingToolsInternal(publicOptions, skillReadResources),
+      createAurotroneCodingToolsInternal(publicOptions, skillReadResources),
     );
     await denied(read(internal.readTool, snapshotPath));
     if (selection === "populated") {

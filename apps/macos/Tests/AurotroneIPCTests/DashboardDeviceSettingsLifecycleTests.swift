@@ -42,7 +42,7 @@ extension DashboardWindowOwnershipTests {
         }
         let server = try await DashboardHTTPFixture.start()
         defer { server.stop() }
-        let autosaveName = "ODashboardWindow-Test-\(UUID().uuidString)"
+        let autosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
         defer { NSWindow.removeFrame(usingName: autosaveName) }
         let auth = DashboardWindowAuth.nativeDevice(
             gatewayUrl: server.websocketURL().absoluteString,
@@ -70,7 +70,7 @@ extension DashboardWindowOwnershipTests {
         _ = try await controller.webView.evaluateJavaScript("""
         window.deviceReplies = [];
         function recordDeviceReply(type, request) {
-          window.webkit.messageHandlers.oDeviceSettings.postMessage(request).then(
+          window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage(request).then(
             value => window.deviceReplies.push({type, value}),
             error => window.deviceReplies.push({type, error: error.message}));
         }
@@ -115,7 +115,7 @@ extension DashboardWindowOwnershipTests {
             second.show(url: server.url(), auth: auth)
             try await Self.waitForDashboardDocument(second)
             _ = try await second.webView.callAsyncJavaScript("""
-            return await window.webkit.messageHandlers.oDeviceSettings.postMessage({
+            return await window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage({
               type: 'set', key: 'browser.cookieSync.domains', value: []
             });
             """, in: nil, contentWorld: .page)

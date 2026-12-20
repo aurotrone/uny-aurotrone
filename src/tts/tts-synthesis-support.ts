@@ -1,7 +1,7 @@
 import type { Result } from "@aurotrone/normalization-core/result";
 import { normalizeOptionalString } from "../../packages/normalization-core/src/string-coerce.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig, ResolvedTtsPersona, TtsProvider } from "../config/types.js";
+import type { AurotroneConfig, ResolvedTtsPersona, TtsProvider } from "../config/types.js";
 import { logVerbose } from "../globals.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { redactSensitiveText } from "../logging/redact.js";
@@ -97,7 +97,7 @@ type TtsProviderReadyResolution =
 
 type TtsRequestSetupParams = {
   text: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prefsPath?: string;
   providerOverride?: TtsProvider;
   disableFallback?: boolean;
@@ -107,7 +107,7 @@ type TtsRequestSetupParams = {
 };
 
 type TtsRequestSetup = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   config: ResolvedTtsConfig;
   persona?: ResolvedTtsPersona;
   providers: VoiceProviderCandidate[];
@@ -246,7 +246,7 @@ type TtsProviderSuccess<TSynthesis> = {
 };
 
 export async function executeTtsProviderAttempts<TSynthesis, TResult>(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   config: ResolvedTtsConfig;
   persona?: ResolvedTtsPersona;
   providers: VoiceProviderCandidate[];

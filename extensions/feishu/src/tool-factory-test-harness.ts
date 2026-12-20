@@ -1,8 +1,8 @@
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import type { OPluginApi } from "../runtime-api.js";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "../runtime-api.js";
 
 type ToolContextLike = Pick<
-  OPluginToolContext,
+  AurotronePluginToolContext,
   "agentAccountId" | "config" | "runtimeConfig"
 >;
 
@@ -41,10 +41,10 @@ function asToolLike(tool: unknown, fallbackName?: string): ToolLike {
   };
 }
 
-export function createToolFactoryHarness(cfg: OPluginApi["config"]) {
+export function createToolFactoryHarness(cfg: AurotronePluginApi["config"]) {
   const registered: RegisteredTool[] = [];
 
-  const api: Pick<OPluginApi, "config" | "logger" | "registerTool"> = {
+  const api: Pick<AurotronePluginApi, "config" | "logger" | "registerTool"> = {
     config: cfg,
     logger: {
       info: () => {},
@@ -77,7 +77,7 @@ export function createToolFactoryHarness(cfg: OPluginApi["config"]) {
   };
 
   return {
-    api: api as OPluginApi,
+    api: api as AurotronePluginApi,
     resolveTool,
     registered,
   };

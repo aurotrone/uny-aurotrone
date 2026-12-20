@@ -15,7 +15,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import express from "express";
 import * as z from "zod/v4";
 
-const READY_TYPE = "o-mcp-parity-ready";
+const READY_TYPE = "aurotrone-mcp-parity-ready";
 const APP_URI = "ui://parity/app";
 
 function readOption(name) {
@@ -117,7 +117,7 @@ function createProbeServer(
   catalogState.generations ??= {};
   const generation = (catalogState.generations[label] ?? 0) + 1;
   catalogState.generations[label] = generation;
-  const server = new Server({ name: `o-mcp-parity-${label}`, version: "1.0.0" });
+  const server = new Server({ name: `aurotrone-mcp-parity-${label}`, version: "1.0.0" });
   const initialToolConfig = {
     description: `MCP parity probe for ${label}`,
     inputSchema: z.object({ marker: z.string() }),

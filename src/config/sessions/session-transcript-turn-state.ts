@@ -72,7 +72,7 @@ export function buildExpectedTranscriptTurnSessionPatch(params: {
     ) {
       continue;
     }
-    const metadata = asOptionalRecord(message["__o"]);
+    const metadata = asOptionalRecord(message["__aurotrone"]);
     if (metadata?.lateMedia === true || metadata?.beforeAgentRunBlocked !== undefined) {
       continue;
     }

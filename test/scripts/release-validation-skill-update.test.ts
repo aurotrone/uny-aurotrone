@@ -13,7 +13,7 @@ const execFileAsync = promisify(execFile);
 const testNodeExecPath = resolveTestNodeExecPath();
 const checkerSource = path.resolve(
   process.env.AUROTRONE_TEST_RELEASE_VALIDATION_CHECKER ??
-    ".agents/skills/o-release-validation/scripts/check-update.mjs",
+    ".agents/skills/aurotrone-release-validation/scripts/check-update.mjs",
 );
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const writeJson = (file: string, value: unknown) => writeFile(file, JSON.stringify(value));
@@ -108,7 +108,7 @@ test.each([".aurohub", ".aurodhub"])(
       { AUROTRONE_STATE_DIR: stateLink },
       {
         AUROTRONE_STATE_DIR: "",
-        AUROTRONE_CONFIG_PATH: path.join(workspace, "custom-o.json"),
+        AUROTRONE_CONFIG_PATH: path.join(workspace, "custom-aurotrone.json"),
       },
       { AUROTRONE_HOME: fixture, AUROTRONE_STATE_DIR: "~/workspace" },
     ]) {

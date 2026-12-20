@@ -1,7 +1,7 @@
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeEvent,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 
@@ -11,13 +11,13 @@ const mocks = await vi.hoisted(async () => {
 });
 const { FakeWebSocket } = mocks;
 
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 
 // mock-isolation: Reconnect tests control credential completion without host auth storage or refresh work.
-vi.mock("o/plugin-sdk/provider-auth", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
   isProviderAuthProfileConfigured: mocks.isProviderAuthProfileConfiguredMock,
   isProviderAuthProfileConfiguredAsync: mocks.isProviderAuthProfileConfiguredMock,
   resolveProviderAuthProfileApiKey: mocks.resolveProviderAuthProfileApiKeyMock,

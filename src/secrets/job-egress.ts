@@ -36,7 +36,7 @@ export async function withJobSecretEgress<T>(
     return { name: secret.name, sentinel, allowedHosts: secret.allowedHosts };
   });
   await using resources = new AsyncDisposableStack();
-  const caDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-job-egress-"));
+  const caDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-job-egress-"));
   resources.defer(() => fs.rm(caDir, { recursive: true, force: true }));
   params.signal?.throwIfAborted();
   const proxy = await startSecretEgressProxyWorker({

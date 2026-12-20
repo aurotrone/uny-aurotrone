@@ -74,15 +74,15 @@ const target = (storePath: string) => ({
   sessionKey: `agent:main:synthetic-cron-${stem}`,
   storePath,
 });
-const { createOTestState } = await import("../../src/test-utils/o-test-state.js");
+const { createAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
 const { SessionManager } = await import("../../src/agents/sessions/session-manager.js");
 const { resolveEmbeddedSessionContextLimits } =
   await import("../../src/agents/embedded-agent-runner/run/session-context-limits.js");
 const { withSessionTranscriptHydrationCaller } =
   await import("../../src/config/sessions/session-transcript-hydration-caller.js");
-const { closeOAgentDatabaseByPathAsync } =
-  await import("../../src/state/o-agent-db.js");
-const state = await createOTestState({ label: "facts-cron-model" });
+const { closeAurotroneAgentDatabaseByPathAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const state = await createAurotroneTestState({ label: "facts-cron-model" });
 const limits = resolveEmbeddedSessionContextLimits({});
 try {
   if (values.mode === "prepare") {
@@ -165,7 +165,7 @@ try {
       });
     }
     await waitForSessionTranscriptProjection(selected);
-    await closeOAgentDatabaseByPathAsync(selected.storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(selected.storePath);
     using db = new DatabaseSync(file("natural"));
     db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     const metadata = db
@@ -308,7 +308,7 @@ try {
           row.modelMessagesDigest === digest(context.messages),
       ),
     );
-    await closeOAgentDatabaseByPathAsync(selected.storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(selected.storePath);
     using db = new DatabaseSync(selected.storePath, { readOnly: true });
     const rows = entries.map((entry) => {
       const row = db
@@ -339,7 +339,7 @@ try {
       .get(selected.sessionId);
     const pending = db
       .prepare(`SELECT count(*) rows FROM session_transcript_active_event_facts WHERE session_id=?
-      AND json_extract(dependency_navigation_json, '$.message.oModelPlacement')='pending'`)
+      AND json_extract(dependency_navigation_json, '$.message.aurotroneModelPlacement')='pending'`)
       .get(selected.sessionId);
     const cold = db
       .prepare("SELECT count(*) rows FROM session_transcript_cold_archives WHERE session_id=?")
@@ -414,7 +414,7 @@ try {
       for (let sample = 0; sample < samples; sample++) {
         for (const phase of sample % 2 === 0 ? phases : phases.toReversed()) {
           const selected = target(file(phase));
-          await closeOAgentDatabaseByPathAsync(selected.storePath);
+          await closeAurotroneAgentDatabaseByPathAsync(selected.storePath);
           control.prepare("SELECT buf696_target(?, 1)").get(selected.storePath);
           const load = loadGate();
           control.prepare("SELECT buf696_reset()").get();
@@ -472,7 +472,7 @@ try {
           assert(result.readSpans > 0, "VFS instrumentation did not observe the real worker open");
           results.push(result);
           emit(result);
-          await closeOAgentDatabaseByPathAsync(selected.storePath);
+          await closeAurotroneAgentDatabaseByPathAsync(selected.storePath);
         }
       }
       const first = results[0];
@@ -492,7 +492,7 @@ try {
     } finally {
       control.prepare("SELECT buf696_restore()").get();
       for (const phase of phases) {
-        await closeOAgentDatabaseByPathAsync(file(phase));
+        await closeAurotroneAgentDatabaseByPathAsync(file(phase));
       }
     }
   }

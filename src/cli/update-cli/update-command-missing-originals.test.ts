@@ -12,13 +12,13 @@ import {
 } from "../../infra/session-sqlite-migration-manifest.js";
 import { resolveTargetSqlitePath } from "../../infra/session-sqlite-migration-readers.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { updateCleanupCommand } from "./cleanup.js";
 
 afterEach(() => vi.restoreAllMocks());
 
 it("summarizes missing originals once without phantom paths or bytes in preview and apply", async () => {
-  await withOTestState({ label: "cleanup-missing-originals" }, async (state) => {
+  await withAurotroneTestState({ label: "cleanup-missing-originals" }, async (state) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const target = {
       agentId: "main",

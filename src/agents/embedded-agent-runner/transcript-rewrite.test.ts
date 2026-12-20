@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import {
@@ -25,7 +25,7 @@ import { readSessionPendingInputReceiptsInWorker } from "../../config/sessions/s
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { installSessionToolResultGuard } from "../session-tool-result-guard.js";
 import { sessionManagerReadInitialContext } from "../sessions/session-manager-current-turn.js";
@@ -410,7 +410,7 @@ describe("rewriteTranscriptEntriesInSessionManager", () => {
         await manager.reloadPersistedTranscriptAsync();
         const projected = {
           ...receipt.message,
-          __o: { modelPromptProjection: { version: 1, text } },
+          __aurotrone: { modelPromptProjection: { version: 1, text } },
         };
         await receipt.run(() =>
           rewrite(manager, expectDefined(earlier, "first assistant"), assistant("repaired", 1)),
@@ -420,7 +420,7 @@ describe("rewriteTranscriptEntriesInSessionManager", () => {
         await expectSourcePositions(relocated);
         for (const invalid of [
           receipt.message,
-          { ...projected, __o: { modelPromptProjection: { version: 1, text: "forged" } } },
+          { ...projected, __aurotrone: { modelPromptProjection: { version: 1, text: "forged" } } },
         ]) {
           await expect(receipt.run(() => rewrite(manager, relocated, invalid))).rejects.toThrow(
             "Pending input relocation",
@@ -498,7 +498,7 @@ describe("rewriteTranscriptEntriesInSessionManager", () => {
         let rewriteTarget = toolEntryId;
         let currentEntryId = receipt.inputId;
         const beforeNested = getBranchMessages(manager);
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           () => {
             expect(() => receipt.run(() => manager.prepareTranscriptRewrite())).toThrow(
               "Transcript rewrite must own its commit",
@@ -649,7 +649,7 @@ describe("rewriteTranscriptEntriesInSessionManager", () => {
       expect(compaction.tokensAfter).toBe(tokensAfter);
       expect(compaction.firstKeptEntryId).not.toBe(keptAssistantEntryId);
       expect(compaction.id).not.toBe(originalCompactionId);
-      const { __o: rewrittenIdentity } = compaction;
+      const { __aurotrone: rewrittenIdentity } = compaction;
       expect(rewrittenIdentity).toEqual(identity);
     },
   );

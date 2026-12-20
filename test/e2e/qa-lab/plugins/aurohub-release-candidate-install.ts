@@ -185,8 +185,8 @@ async function buildCandidateTarballFromCheckout(options: ProducerOptions) {
   const destination = path.join(options.artifactBase, "package");
   await fs.mkdir(destination, { recursive: true });
   const evalScript = `
-    import { packO } from "./scripts/e2e/parallels/package-artifact.ts";
-    const artifact = await packO({ destination: ${JSON.stringify(destination)} });
+    import { packAurotrone } from "./scripts/e2e/parallels/package-artifact.ts";
+    const artifact = await packAurotrone({ destination: ${JSON.stringify(destination)} });
     process.stdout.write(${JSON.stringify(CHECKOUT_BUILD_RESULT_PREFIX)} + JSON.stringify({ path: artifact.path }) + "\\n");
   `;
   const result = await execFileAsync(

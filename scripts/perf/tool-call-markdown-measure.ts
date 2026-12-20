@@ -29,7 +29,7 @@ const turns = count("turns", 5);
 const paragraphs = count("paragraphs", 128);
 const chunkSize = count("chunk-size", 16);
 const parseWork = { calls: 0, characters: 0, largest: 0 };
-const counterKey = "o.tool-call-markdown-measure";
+const counterKey = "aurotrone.tool-call-markdown-measure";
 Reflect.set(globalThis, Symbol.for(counterKey), (length: number) => {
   parseWork.calls++;
   parseWork.characters += length;

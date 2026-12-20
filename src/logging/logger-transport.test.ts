@@ -15,7 +15,7 @@ describe("logger transport registry", () => {
 
     expect(
       (globalThis as typeof globalThis & Record<PropertyKey, unknown>)[
-        Symbol.for("o.logging.transports")
+        Symbol.for("aurotrone.logging.transports")
       ],
     ).toBeUndefined();
   });

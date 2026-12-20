@@ -4,7 +4,7 @@ import {
   warmPreparedDecisionHttp,
 } from "../agents/decision-inference.test-support.js";
 import { isRecordedModelFallbackStop } from "../agents/model-fallback-stop.js";
-import { prepareOModelProfiles } from "../agents/model-profile.js";
+import { prepareAurotroneModelProfiles } from "../agents/model-profile.js";
 import * as builtIn from "../agents/model-profiles/built-in.js";
 import { listDecisionModels } from "../gateway/server-methods/models-list-capabilities.js";
 import { withRerank } from "./rerank.test-support.js";
@@ -134,7 +134,7 @@ it("sorts a list only when rerank reasoning stays omitted", async () => {
       });
       expect(requests).toHaveLength(0);
 
-      const profile = prepareOModelProfiles(
+      const profile = prepareAurotroneModelProfiles(
         {
           schemaVersion: 2,
           profiles: [

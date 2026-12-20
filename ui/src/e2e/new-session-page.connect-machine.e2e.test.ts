@@ -34,7 +34,7 @@ async function openConnection(scenario: ControlUiMockGatewayScenario) {
   await page.getByRole("button", { name: "Connect a device" }).click();
   const request = await gateway.waitForRequest("device.pair.setupCode");
   expect(request.params).toEqual({ includeQr: false, joinUrl: true });
-  const dialog = page.locator('o-modal-dialog[label="Connect a device"]');
+  const dialog = page.locator('aurotrone-modal-dialog[label="Connect a device"]');
   return { page, gateway, dialog };
 }
 

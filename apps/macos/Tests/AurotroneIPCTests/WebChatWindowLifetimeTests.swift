@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -149,7 +149,7 @@ struct WebChatWindowLifetimeTests {
             await manager.openGatewayWindow(for: .profile(profile.id), newWindow: true).value
             manager.show(sessionKey: "primary-proof")
             manager.show(sessionKey: "second-primary")
-            let originalGatewayID = GatewayDiscoveryPreferences.deviceAuthGatewayID(root: OConfigFile.loadDict())
+            let originalGatewayID = GatewayDiscoveryPreferences.deviceAuthGatewayID(root: AurotroneConfigFile.loadDict())
 
             manager.preparePrimaryGateway(gatewayID: originalGatewayID)
             #expect(manager.openWindowCount(for: .primary) == 2)
@@ -320,15 +320,15 @@ func withWebChatManagerLifetime(
     if let failure { throw failure }
 }
 
-private final class ClosingWindowChatTransport: @unchecked Sendable, OChatTransport {
+private final class ClosingWindowChatTransport: @unchecked Sendable, AurotroneChatTransport {
     let changed = AsyncTestSignal()
     let releaseHistory = AsyncTestGate()
     private let lock = NSLock()
     private var didStartHistory = false
     private var didReturnHistory = false
     private var didTerminateObservation = false
-    private let stream: AsyncStream<OChatTransportEvent>
-    private let continuation: AsyncStream<OChatTransportEvent>.Continuation
+    private let stream: AsyncStream<AurotroneChatTransportEvent>
+    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
 
     init() {
         (self.stream, self.continuation) = AsyncStream.makeStream()
@@ -351,14 +351,14 @@ private final class ClosingWindowChatTransport: @unchecked Sendable, OChatTransp
         self.lock.withLock { self.didTerminateObservation }
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         self.lock.withLock { self.didStartHistory = true }
         self.changed.notify()
         await self.releaseHistory.wait()
         self.lock.withLock { self.didReturnHistory = true }
         self.changed.notify()
         // A response may already have been decoded when its caller is canceled.
-        return try JSONDecoder().decode(OChatHistoryPayload.self, from: Data("""
+        return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data("""
         {"sessionKey":"\(sessionKey)","sessionId":"late-history","thinkingLevel":"off",\
         "messages":[{"role":"assistant","content":[{"type":"text","text":"late Gateway history"}]}]}
         """.utf8))
@@ -369,16 +369,16 @@ private final class ClosingWindowChatTransport: @unchecked Sendable, OChatTransp
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
-        OChatSendResponse(runId: idempotencyKey, status: "accepted")
+        AurotroneChatSendResponse(runId: idempotencyKey, status: "accepted")
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 
@@ -387,23 +387,23 @@ private final class ClosingWindowChatTransport: @unchecked Sendable, OChatTransp
     }
 }
 
-private actor ClosingWindowTranscriptCache: OChatTranscriptCache {
-    private(set) var savedTranscripts: [[OChatMessage]] = []
+private actor ClosingWindowTranscriptCache: AurotroneChatTranscriptCache {
+    private(set) var savedTranscripts: [[AurotroneChatMessage]] = []
 
-    func loadSessions() async -> [OChatSessionEntry] {
+    func loadSessions() async -> [AurotroneChatSessionEntry] {
         []
     }
 
-    func loadTranscript(sessionKey _: String) async -> [OChatMessage] {
+    func loadTranscript(sessionKey _: String) async -> [AurotroneChatMessage] {
         []
     }
 
-    func storeSessions(_: [OChatSessionEntry]) async {}
+    func storeSessions(_: [AurotroneChatSessionEntry]) async {}
 
     func storeCanonicalTranscript(
         sessionKey _: String,
         agentID _: String?,
-        messages: [OChatMessage],
+        messages: [AurotroneChatMessage],
         canonicalMessageIdempotencyKeys _: Set<String>) async
     {
         self.savedTranscripts.append(messages)

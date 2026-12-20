@@ -20,7 +20,7 @@ import {
   type SessionStoreTarget,
 } from "../config/sessions/targets.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRealpathOrAbsolute as canonicalFilePath } from "../infra/boundary-path.js";
 import type { DeferredPluginSessionImport } from "../infra/deferred-plugin-session-sources.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -76,7 +76,7 @@ export type HistoricalArchiveSources = Map<
 >;
 
 export function collectHistoricalArchiveSources(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const result: HistoricalArchiveSources = new Map();
@@ -211,7 +211,7 @@ function readArchivedSessionOwnership(
           "This archive warning does not indicate SQLite corruption. " +
           "No action is needed if all expected conversations are present. " +
           "If history is missing, preserve the archive and migration manifests and follow " +
-          "https://docs.o.ai/cli/doctor/sqlite-maintenance#changed-archived-registry",
+          "https://docs.aurotrone.ai/cli/doctor/sqlite-maintenance#changed-archived-registry",
       });
     }
   }
@@ -385,7 +385,7 @@ async function discoverLegacyHistoricalTranscripts(params: {
 }
 
 export function gatherLegacyArchiveCoverage(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   targets: readonly SessionStoreTarget[],
   knownTargets = resolveAllAgentSessionStoreCandidateTargetsSync(cfg, { env }),

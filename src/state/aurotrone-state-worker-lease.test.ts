@@ -7,19 +7,19 @@ import { createSqliteWorkerClientActor } from "../infra/sqlite-worker-client.tes
 import type { SqliteWorkerStore } from "../infra/sqlite-worker-contract.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 import {
-  createODatabaseMaintenanceScope,
-  observeODatabaseMaintenanceResource,
-  runOutsideODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import type { OStateWorkerOperations } from "./o-state-worker-contract.js";
-import { getOStateWorkerOwner } from "./o-state-worker-owner.js";
+  createAurotroneDatabaseMaintenanceScope,
+  observeAurotroneDatabaseMaintenanceResource,
+  runOutsideAurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperations } from "./aurotrone-state-worker-contract.js";
+import { getAurotroneStateWorkerOwner } from "./aurotrone-state-worker-owner.js";
 import {
-  createOStateWorkerLease,
-  runOStateWorkerOperation,
-} from "./o-state-worker-store.js";
+  createAurotroneStateWorkerLease,
+  runAurotroneStateWorkerOperation,
+} from "./aurotrone-state-worker-store.js";
 
-type DomainScope = Pick<SqliteWorkerStore<OStateWorkerOperations>, "execute">;
+type DomainScope = Pick<SqliteWorkerStore<AurotroneStateWorkerOperations>, "execute">;
 
 function endSession(sessionId: string, endedAt = 1) {
   return { type: "capture.endSession" as const, input: { sessionId, endedAt } };
@@ -27,14 +27,14 @@ function endSession(sessionId: string, endedAt = 1) {
 
 const physical = vi.hoisted(() => ({
   client: undefined as
-    | ReturnType<typeof createSqliteWorkerClient<OStateWorkerOperations>>
+    | ReturnType<typeof createSqliteWorkerClient<AurotroneStateWorkerOperations>>
     | undefined,
   events: [] as unknown[],
   beforeDispatch: undefined as (() => void) | undefined,
   commandCompletion: undefined as Promise<void> | undefined,
   openGate: undefined as Promise<void> | undefined,
   onOpen: undefined as (() => void) | undefined,
-  databaseAdmission: undefined as OStateWorkerContext["admission"] | undefined,
+  databaseAdmission: undefined as AurotroneStateWorkerContext["admission"] | undefined,
   ownerKey: Symbol("synthetic-shared-worker-owner"),
 }));
 
@@ -45,7 +45,7 @@ vi.mock("../shared/global-singleton.js", async (importOriginal) => {
     resolveGlobalSingleton: (...args: Parameters<typeof actual.resolveGlobalSingleton>) => {
       const [key, ...rest] = args;
       return actual.resolveGlobalSingleton(
-        key === Symbol.for("o.sharedStateWorkerOwner") ? physical.ownerKey : key,
+        key === Symbol.for("aurotrone.sharedStateWorkerOwner") ? physical.ownerKey : key,
         ...rest,
       );
     },
@@ -53,21 +53,21 @@ vi.mock("../shared/global-singleton.js", async (importOriginal) => {
 });
 
 // mock-isolation: the synthetic physical database must not reach the real cache singleton lifecycle.
-vi.mock("./o-state-db-cache.js", () => ({
-  assertPublishedOStateDatabaseLifecycle: () => {},
-  AurotroneStateDatabaseCache: {
-    getKnownOStateDatabaseIdentity: () => physical.databaseAdmission?.identity,
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  assertPublishedAurotroneStateDatabaseLifecycle: () => {},
+  openAuroStateDatabaseCache: {
+    getKnownAurotroneStateDatabaseIdentity: () => physical.databaseAdmission?.identity,
   },
-  captureOStateDatabaseReadAdmission: () => {
+  captureAurotroneStateDatabaseReadAdmission: () => {
     if (!physical.databaseAdmission) {
       throw new Error("Synthetic database admission is not initialized");
     }
     return physical.databaseAdmission;
   },
-  getOStateDatabaseTerminalFailureAsync: async () => undefined,
-  publishOStateDatabaseWorkerAdmission: () => {},
-  registerOStateDatabaseAsyncResource: () => () => {},
-  registerOStateDatabaseLifecycleListener: () => () => {},
+  getAurotroneStateDatabaseTerminalFailureAsync: async () => undefined,
+  publishAurotroneStateDatabaseWorkerAdmission: () => {},
+  registerAurotroneStateDatabaseAsyncResource: () => () => {},
+  registerAurotroneStateDatabaseLifecycleListener: () => () => {},
 }));
 
 vi.mock("../infra/runtime-worker-url.js", () => ({
@@ -96,9 +96,9 @@ vi.mock("../infra/sqlite-worker-store.js", async (importOriginal) => {
     getSqliteWorkerActorIdentity: () => current().client.actor,
     retireSqliteWorkerActor: async () => current().store.close(),
     runSqliteWorkerStoreOperation: <T>(
-      store: SqliteWorkerStore<OStateWorkerOperations>,
+      store: SqliteWorkerStore<AurotroneStateWorkerOperations>,
       operation: (scope: DomainScope) => Promise<T>,
-      context: OStateWorkerContext,
+      context: AurotroneStateWorkerContext,
       assertCurrent: () => void,
     ) => {
       expect(store).toBe(current().store);
@@ -121,7 +121,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   fixture.releaseGates();
   await fixture.close();
-  await getOStateWorkerOwner().close();
+  await getAurotroneStateWorkerOwner().close();
   vi.useRealTimers();
   physical.client = undefined;
   physical.events = [];
@@ -141,7 +141,7 @@ function createLeaseFixture() {
   };
   const openGate = defer();
   const actor = createSqliteWorkerClientActor();
-  physical.client = createSqliteWorkerClient<OStateWorkerOperations>({
+  physical.client = createSqliteWorkerClient<AurotroneStateWorkerOperations>({
     actor,
     isDraining: () => false,
     isAvailable: () => true,
@@ -156,8 +156,8 @@ function createLeaseFixture() {
       physical.events.push("physical-close");
     },
   });
-  const maintenance = createODatabaseMaintenanceScope();
-  const context: OStateWorkerContext = {
+  const maintenance = createAurotroneDatabaseMaintenanceScope();
+  const context: AurotroneStateWorkerContext = {
     maintenanceScope: maintenance,
     admission: {
       coordinationKey: actor.key,
@@ -183,7 +183,7 @@ function createLeaseFixture() {
       physical.openGate = openGate.promise;
     },
     lease: (finalize?: (scope: DomainScope) => Promise<void>) =>
-      maintenance.run(() => createOStateWorkerLease(context, finalize)),
+      maintenance.run(() => createAurotroneStateWorkerLease(context, finalize)),
     async close(...pending: Promise<unknown>[]) {
       openGate.resolve();
       await Promise.allSettled(pending);
@@ -193,7 +193,7 @@ function createLeaseFixture() {
 }
 
 it("keeps concurrent leases serving after a reused entry loses only its caller's admission", async () => {
-  const owner = getOStateWorkerOwner();
+  const owner = getAurotroneStateWorkerOwner();
   const first = fixture.lease();
   const second = fixture.lease();
   await Promise.all([first.ready, second.ready]);
@@ -237,7 +237,7 @@ it("retires retained leases before closing their shared worker and permits a fre
   const first = fixture.lease();
   const second = fixture.lease();
   await Promise.all([first.ready, second.ready]);
-  const closing = getOStateWorkerOwner().close();
+  const closing = getAurotroneStateWorkerOwner().close();
   try {
     await expect(first.execute(endSession("first"))).rejects.toThrow(
       "Shared-state worker lease is closed",
@@ -385,7 +385,7 @@ it.for([
     const { maintenance, context, openGate } = fixture;
     const opens = vi.fn();
     physical.onOpen = opens;
-    const owner = getOStateWorkerOwner();
+    const owner = getAurotroneStateWorkerOwner();
     const canceled = new AbortController();
     const first = maintenance.run(() => owner.open(context, { signal: canceled.signal }));
     const surviving = maintenance.run(() => owner.open(context));
@@ -413,13 +413,13 @@ it("retires an abandoned actor after joining its accepted native opening", async
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   fixture.pauseOpen();
   const { context, openGate } = fixture;
-  const owner = getOStateWorkerOwner();
+  const owner = getAurotroneStateWorkerOwner();
   const opening = fixture.defer();
   physical.onOpen = opening.resolve;
   const cancel = new AbortController();
   const reason = new Error("callback abandoned its accepted opening");
   const operation = vi.fn(async () => undefined);
-  const pending = runOStateWorkerOperation(
+  const pending = runAurotroneStateWorkerOperation(
     { ...context, maintenanceScope: undefined },
     operation,
     { signal: cancel.signal },
@@ -461,8 +461,8 @@ it.each(["replaced", "revoked"] as const)(
       if (change === "revoked") {
         revoked = true;
       } else {
-        runOutsideODatabaseMaintenanceScope(() =>
-          observeODatabaseMaintenanceResource(lease),
+        runOutsideAurotroneDatabaseMaintenanceScope(() =>
+          observeAurotroneDatabaseMaintenanceResource(lease),
         );
         maintenance.own(lease, "shared-resources", () => lease.release());
       }

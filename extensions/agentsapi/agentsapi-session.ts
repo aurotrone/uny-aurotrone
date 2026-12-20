@@ -1,7 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { APIUserAbortError } from "openai";
 import type { Turn } from "openai/resources/beta/agents/sessions/turns";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   AgentsApiClient,
   isAgentsApiTerminalTurn,

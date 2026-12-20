@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { buildSandboxHostProxyHtml, decodeSandboxHostCsp } from "../agents/sandbox-host.js";
-import { resolveOIdAuroOrigin } from "./o-id/auro-origin.js";
+import { resolveAurotroneIdAuroOrigin } from "./aurotrone-id/auro-origin.js";
 import type { GatewayClient } from "./server-methods/client-types.js";
 import { getTailscaleSandboxOrigin } from "./tailscale-published-origin.js";
 
@@ -42,7 +42,7 @@ function sandboxHostLabel(auroHost: string): string {
 }
 
 function auroSandboxOrigin(client: GatewayClient | null | undefined): string | undefined {
-  return client?.browserOrigin?.oIdTunnel ? resolveOIdAuroOrigin() : undefined;
+  return client?.browserOrigin?.aurotroneIdTunnel ? resolveAurotroneIdAuroOrigin() : undefined;
 }
 
 export function usesAuroSandbox(client: GatewayClient | null | undefined): boolean {

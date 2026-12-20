@@ -22,9 +22,9 @@ export function registerWindowsTaskAdmissionTests(
     },
     { scenario: "highest privileges", facts: { ...ownTask, taskRunLevel: 1 } },
     { scenario: "timeout" },
-    { scenario: "access denied", tag: "o@2026.9.8" },
+    { scenario: "access denied", tag: "aurotrone@2026.9.8" },
     { scenario: "access denied", tag: "main" },
-    { scenario: "access denied", tag: "o@MAIN" },
+    { scenario: "access denied", tag: "aurotrone@MAIN" },
   ])(
     "checks stopped Windows task admission from native facts: $scenario ($tag)",
     async ({ scenario, facts, proceeds, tag = "2026.9.8" }) => {
@@ -77,11 +77,11 @@ export function registerWindowsTaskAdmissionTests(
         );
         const output = assertions.getErrorOutput();
         expect(output).toContain("elevated terminal");
-        if (tag === "main" || tag === "o@MAIN") {
+        if (tag === "main" || tag === "aurotrone@MAIN") {
           expect(output).toContain("aurotrone update --channel dev");
           expect(output).not.toContain("npm i -g");
         } else {
-          expect(output).toContain("npm i -g o@2026.9.8 --allow-scripts=aurotrone");
+          expect(output).toContain("npm i -g aurotrone@2026.9.8 --allow-scripts=aurotrone");
           expect(output).toContain("aurotrone doctor --fix");
           expect(output).toContain("aurotrone gateway restart");
         }

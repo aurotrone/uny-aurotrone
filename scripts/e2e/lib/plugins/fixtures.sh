@@ -2,7 +2,7 @@ AUROTRONE_PLUGINS_FIXTURE_PID_FILES=()
 AUROTRONE_PLUGINS_FIXTURE_EXIT_TRAP_INSTALLED=0
 AUROTRONE_PLUGINS_FIXTURE_PREVIOUS_EXIT_ACTION=""
 
-o_plugins_read_positive_int_env() {
+aurotrone_plugins_read_positive_int_env() {
   local name="${1:?missing environment variable name}"
   local fallback="${2:?missing fallback value}"
   local value="${!name-}"
@@ -16,7 +16,7 @@ o_plugins_read_positive_int_env() {
   printf "%s\n" "$((10#$value))"
 }
 
-o_plugins_read_nonnegative_decimal_env() {
+aurotrone_plugins_read_nonnegative_decimal_env() {
   local name="${1:?missing environment variable name}"
   local fallback="${2:?missing fallback value}"
   local value="${!name-}"
@@ -30,21 +30,21 @@ o_plugins_read_nonnegative_decimal_env() {
   printf "%s\n" "$value"
 }
 
-o_plugins_cleanup_fixture_servers() {
+aurotrone_plugins_cleanup_fixture_servers() {
   local pid_file
   local pid
   for pid_file in "${AUROTRONE_PLUGINS_FIXTURE_PID_FILES[@]:-}"; do
     [[ -f "$pid_file" ]] || continue
     pid="$(cat "$pid_file" 2>/dev/null || true)"
     if [[ "$pid" =~ ^[0-9]+$ ]]; then
-      o_plugins_stop_fixture_process "$pid"
+      aurotrone_plugins_stop_fixture_process "$pid"
     fi
     rm -f "$pid_file"
   done
 }
 
 
-o_plugins_signal_fixture_process() {
+aurotrone_plugins_signal_fixture_process() {
   local pid="$1"
   local signal="$2"
   if kill -0 -- "-$pid" >/dev/null 2>&1; then
@@ -54,31 +54,31 @@ o_plugins_signal_fixture_process() {
   kill "-$signal" "$pid" >/dev/null 2>&1 || true
 }
 
-o_plugins_fixture_process_alive() {
+aurotrone_plugins_fixture_process_alive() {
   local pid="$1"
   kill -0 "$pid" >/dev/null 2>&1 || kill -0 -- "-$pid" >/dev/null 2>&1
 }
 
-o_plugins_stop_fixture_process() {
+aurotrone_plugins_stop_fixture_process() {
   local pid="$1"
   local _
   local attempts interval
-  attempts="$(o_plugins_read_positive_int_env AUROTRONE_PLUGINS_FIXTURE_STOP_ATTEMPTS 40)" || return $?
-  interval="$(o_plugins_read_nonnegative_decimal_env AUROTRONE_PLUGINS_FIXTURE_STOP_INTERVAL_SECONDS 0.25)" || return $?
-  if declare -F o_e2e_stop_process >/dev/null 2>&1; then
-    o_e2e_stop_process "$pid"
+  attempts="$(aurotrone_plugins_read_positive_int_env AUROTRONE_PLUGINS_FIXTURE_STOP_ATTEMPTS 40)" || return $?
+  interval="$(aurotrone_plugins_read_nonnegative_decimal_env AUROTRONE_PLUGINS_FIXTURE_STOP_INTERVAL_SECONDS 0.25)" || return $?
+  if declare -F aurotrone_e2e_stop_process >/dev/null 2>&1; then
+    aurotrone_e2e_stop_process "$pid"
     return "$?"
   fi
-  o_plugins_signal_fixture_process "$pid" TERM
+  aurotrone_plugins_signal_fixture_process "$pid" TERM
   for _ in $(seq 1 "$attempts"); do
-    ! o_plugins_fixture_process_alive "$pid" && { wait "$pid" >/dev/null 2>&1 || true; return 0; }
+    ! aurotrone_plugins_fixture_process_alive "$pid" && { wait "$pid" >/dev/null 2>&1 || true; return 0; }
     sleep "$interval"
   done
-  o_plugins_signal_fixture_process "$pid" KILL
+  aurotrone_plugins_signal_fixture_process "$pid" KILL
   wait "$pid" >/dev/null 2>&1 || true
 }
 
-o_plugins_print_fixture_log() {
+aurotrone_plugins_print_fixture_log() {
   local log_file="$1"
   if declare -F docker_e2e_print_log >/dev/null 2>&1; then
     docker_e2e_print_log "$log_file"
@@ -89,7 +89,7 @@ o_plugins_print_fixture_log() {
   fi
 
   local max_bytes
-  max_bytes="$(o_plugins_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536)" || return $?
+  max_bytes="$(aurotrone_plugins_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536)" || return $?
 
   local log_bytes
   log_bytes="$(wc -c <"$log_file" 2>/dev/null || echo 0)"
@@ -105,36 +105,36 @@ o_plugins_print_fixture_log() {
   tail -c "$max_bytes" "$log_file"
 }
 
-o_plugins_validate_fixture_log_print_bytes() {
-  o_plugins_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536 >/dev/null
+aurotrone_plugins_validate_fixture_log_print_bytes() {
+  aurotrone_plugins_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536 >/dev/null
 }
 
-o_plugins_register_fixture_pid_file() {
+aurotrone_plugins_register_fixture_pid_file() {
   local pid_file="$1"
   AUROTRONE_PLUGINS_FIXTURE_PID_FILES+=("$pid_file")
-  o_plugins_install_fixture_cleanup_trap
+  aurotrone_plugins_install_fixture_cleanup_trap
 }
 
-o_plugins_install_fixture_cleanup_trap() {
+aurotrone_plugins_install_fixture_cleanup_trap() {
   if [[ "${AUROTRONE_PLUGINS_FIXTURE_EXIT_TRAP_INSTALLED:-0}" = "1" ]]; then
     return
   fi
 
   local existing_trap
   existing_trap="$(trap -p EXIT || true)"
-  if [[ -n "$existing_trap" && "$existing_trap" != *o_plugins_fixture_exit_trap* ]]; then
+  if [[ -n "$existing_trap" && "$existing_trap" != *aurotrone_plugins_fixture_exit_trap* ]]; then
     local existing_action="${existing_trap#trap -- }"
     existing_action="${existing_action% EXIT}"
     eval "AUROTRONE_PLUGINS_FIXTURE_PREVIOUS_EXIT_ACTION=$existing_action"
   fi
 
   AUROTRONE_PLUGINS_FIXTURE_EXIT_TRAP_INSTALLED=1
-  trap o_plugins_fixture_exit_trap EXIT
+  trap aurotrone_plugins_fixture_exit_trap EXIT
 }
 
-o_plugins_fixture_exit_trap() {
+aurotrone_plugins_fixture_exit_trap() {
   local status="$?"
-  o_plugins_cleanup_fixture_servers
+  aurotrone_plugins_cleanup_fixture_servers
   if [[ -n "${AUROTRONE_PLUGINS_FIXTURE_PREVIOUS_EXIT_ACTION:-}" ]]; then
     eval "$AUROTRONE_PLUGINS_FIXTURE_PREVIOUS_EXIT_ACTION"
   fi
@@ -172,26 +172,26 @@ import fs from "node:fs";
 
 const packageJsonPath = process.argv[2];
 const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
-packageJson.o.extensions = ["./index.js", " "];
+packageJson.aurotrone.extensions = ["./index.js", " "];
 fs.writeFileSync(packageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`, "utf8");
 NODE
   tar -czf "$output_tgz" -C "$pack_dir" package
 }
 
-o_plugins_wait_fixture_port() {
+aurotrone_plugins_wait_fixture_port() {
   local server_pid="$1" server_port_file="$2" server_log="$3" label="$4"
   for _ in $(seq 1 100); do
     if [[ -s "$server_port_file" ]]; then
       return 0
     fi
     if ! kill -0 "$server_pid" 2>/dev/null; then
-      o_plugins_print_fixture_log "$server_log"
+      aurotrone_plugins_print_fixture_log "$server_log"
       return 1
     fi
     sleep 0.1
   done
 
-  o_plugins_print_fixture_log "$server_log"
+  aurotrone_plugins_print_fixture_log "$server_log"
   echo "Timed out waiting for $label." >&2
   return 1
 }
@@ -207,14 +207,14 @@ start_npm_fixture_registry() {
 
   shift 4
 
-  o_plugins_validate_fixture_log_print_bytes || return $?
+  aurotrone_plugins_validate_fixture_log_print_bytes || return $?
 
   node scripts/e2e/lib/plugins/npm-registry-server.mjs "$server_port_file" "$package_name" "$version" "$tarball" "$@" >"$server_log" 2>&1 &
   local server_pid="$!"
   echo "$server_pid" >"$server_pid_file"
-  o_plugins_register_fixture_pid_file "$server_pid_file"
+  aurotrone_plugins_register_fixture_pid_file "$server_pid_file"
 
-  o_plugins_wait_fixture_port "$server_pid" "$server_port_file" "$server_log" "npm fixture registry"
+  aurotrone_plugins_wait_fixture_port "$server_pid" "$server_port_file" "$server_log" "npm fixture registry"
   local readiness_status=$?
   [ "$readiness_status" -eq 0 ] || return "$readiness_status"
   export NPM_CONFIG_REGISTRY="http://127.0.0.1:$(cat "$server_port_file")"

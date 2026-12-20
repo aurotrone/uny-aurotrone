@@ -4,7 +4,7 @@ import { registerPreparedModelRuntimePublicationListener } from "../agents/prepa
 import { isInternalSessionEffectsKey } from "../config/sessions/internal-session-key.js";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { requestCostUsageCacheRefresh } from "../infra/session-cost-usage-cache-runtime.js";
 import { getActiveRemoteModelCatalog } from "../model-catalog/remote-overlay.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
@@ -15,7 +15,7 @@ import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admis
 import { listGatewayAgentsBasic } from "./agent-list.js";
 
 export function startSessionCostUsageProjectionLifetime(params: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   warn: (message: string) => void;
   canStartBackfill?: Promise<boolean>;
 }) {

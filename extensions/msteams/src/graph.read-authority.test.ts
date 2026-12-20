@@ -1,6 +1,6 @@
 import type { ServerResponse } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const transport = vi.hoisted(() => ({
@@ -14,8 +14,8 @@ const transport = vi.hoisted(() => ({
   releases: 0,
 }));
 
-vi.mock("o/plugin-sdk/fetch-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   captureChannelReadAuthority: () => transport.authority,
 }));
 
@@ -60,8 +60,8 @@ vi.mock("../runtime-api.js", async (original) => {
   };
 });
 
-vi.mock("o/plugin-sdk/provider-http", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/provider-http")>();
+vi.mock("aurotrone/plugin-sdk/provider-http", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/provider-http")>();
   return {
     ...actual,
     async readProviderJsonResponse(...args: Parameters<typeof actual.readProviderJsonResponse>) {

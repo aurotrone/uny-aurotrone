@@ -41,7 +41,7 @@ it("follows the replacement Gateway version and ignores the retired source", () 
     </ApplicationProvider>
   ));
   flush();
-  expect(view.container.querySelector("o-about-page")).not.toBeNull();
+  expect(view.container.querySelector("aurotrone-about-page")).not.toBeNull();
   expect(view.container.textContent).toContain("2026.10.1");
   expect(view.container.textContent).toContain("aaaaaaa");
   expect(view.container.querySelector('time[datetime="2026-10-21T11:55:00.000Z"]')).not.toBeNull();

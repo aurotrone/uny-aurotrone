@@ -17,7 +17,7 @@ const temporary = useAutoCleanupTempDirTracker(afterEach);
 it.runIf(process.platform === "linux" && process.getuid?.() === 0)(
   "execs one physical generation and keeps lazy imports pinned after current changes, refusing an escaping pointer",
   async () => {
-    const fixture = temporary.make("o-immutable-launcher-");
+    const fixture = temporary.make("aurotrone-immutable-launcher-");
     const root = path.join(fixture, "installation");
     fs.mkdirSync(root, { mode: 0o755 });
     const runtime = path.join(fixture, "node");
@@ -111,7 +111,7 @@ describe.runIf(process.platform === "linux" && process.getuid?.() === 0)(
       fs.symlinkSync(`releases/${oldSha}`, path.join(root, "current"));
       const control = resolvePackageActivationControl(resolvePackageActivationAnchor(root));
       const journal = path.join(control, "operation.sqlite");
-      const launcher = path.join(root, "bin", "o-gateway");
+      const launcher = path.join(root, "bin", "aurotrone-gateway");
       if (install) {
         await installImmutableLauncher({ root, runtimePath: runtime });
       } else {
@@ -370,7 +370,7 @@ describe.runIf(process.platform === "linux" && process.getuid?.() === 0)(
           upgrade: { version, assertCurrent: () => {} },
         });
         expect(fileIdentity(f.launcher)).not.toBe(oldIdentity);
-        expect(fs.readFileSync(path.join(f.control, `o-gateway.v${version}`), "utf8")).toBe(
+        expect(fs.readFileSync(path.join(f.control, `aurotrone-gateway.v${version}`), "utf8")).toBe(
           previous,
         );
         f.write(f.operation("stopping"));
@@ -418,7 +418,7 @@ describe.runIf(process.platform === "linux" && process.getuid?.() === 0)(
       const rename = fs.renameSync;
       vi.spyOn(fs, "renameSync").mockImplementation((source, destination) => {
         rename(source, destination);
-        if (String(destination) === path.join(f.control, "o-gateway.v1")) {
+        if (String(destination) === path.join(f.control, "aurotrone-gateway.v1")) {
           current = false;
         }
       });
@@ -437,7 +437,7 @@ describe.runIf(process.platform === "linux" && process.getuid?.() === 0)(
         }),
       ).rejects.toThrow("upgrade authority ended");
       expect(fs.readFileSync(f.launcher, "utf8")).toBe(previous);
-      expect(fs.readFileSync(path.join(f.control, "o-gateway.v1"), "utf8")).toBe(previous);
+      expect(fs.readFileSync(path.join(f.control, "aurotrone-gateway.v1"), "utf8")).toBe(previous);
     });
   },
 );

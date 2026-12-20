@@ -4,15 +4,15 @@ import type { AddressInfo } from "node:net";
 import { buffer } from "node:stream/consumers";
 import { AbortController as TelegramAbortController } from "abort-controller";
 import { Bot } from "grammy";
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
-} from "o/plugin-sdk/conversation-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   addTestHook,
   createEmptyPluginRegistry,
@@ -21,11 +21,11 @@ import {
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import { dispatchInboundMessage } from "o/plugin-sdk/reply-runtime";
-import * as transcriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { dispatchInboundMessage } from "aurotrone/plugin-sdk/reply-runtime";
+import * as transcriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 import type { TelegramMessageContext } from "./bot-message-context.js";
 import { dispatchTelegramMessage } from "./bot-message-dispatch.js";
@@ -48,8 +48,8 @@ type DispatchScenario = {
   replyToMode?: DispatchParams["replyToMode"];
   accountId?: string;
   telegramCfg?: DispatchParams["telegramCfg"];
-  cfg?: OConfig;
-  onDispatch?: (cfg: OConfig) => void;
+  cfg?: AurotroneConfig;
+  onDispatch?: (cfg: AurotroneConfig) => void;
   context?: TelegramMessageContext;
   textLimit?: number;
   allowErrors?: boolean;
@@ -96,7 +96,7 @@ export function telegramReplyId(fields: Record<string, unknown>) {
 export function createTelegramDispatchHttpFixture() {
   let server: Server;
   let apiRoot: string;
-  let state: OTestState;
+  let state: AurotroneTestState;
   let bot: Bot;
   let nextMessageId = 0;
   let inboundSequence = 0;
@@ -251,7 +251,7 @@ export function createTelegramDispatchHttpFixture() {
   beforeEach(async () => {
     vi.stubEnv("NO_PROXY", "127.0.0.1,localhost,::1");
     vi.stubEnv("no_proxy", "127.0.0.1,localhost,::1");
-    state = await createOTestState({ label: "telegram-dispatch-http" });
+    state = await createAurotroneTestState({ label: "telegram-dispatch-http" });
     const append = transcriptRuntime.appendAssistantMirrorMessageByIdentity;
     const observer = vi
       .spyOn(transcriptRuntime, "appendAssistantMirrorMessageByIdentity")
@@ -445,7 +445,7 @@ export function createTelegramDispatchHttpFixture() {
         ...scenario?.telegramCfg,
         replyToMode,
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...scenario?.cfg,
         session: { store: state.path("sessions.json"), ...scenario?.cfg?.session },
         channels: {

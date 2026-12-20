@@ -1,4 +1,4 @@
-import { createNativeApprovalTestFixture } from "o/plugin-sdk/channel-test-helpers";
+import { createNativeApprovalTestFixture } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { describe, expect, it } from "vitest";
 import { whatsappApprovalCapability } from "./approval-native.js";
 

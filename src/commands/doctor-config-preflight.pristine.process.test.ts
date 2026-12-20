@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
 import {
@@ -51,7 +51,7 @@ async function run(runtimeRoot: string, env: NodeJS.ProcessEnv, script: string) 
 }
 
 it("leaves config and state absent on repeated readiness checks", async () => {
-  const root = await fs.promises.realpath(tempDirs.make("o-configless-checkpoint-"));
+  const root = await fs.promises.realpath(tempDirs.make("aurotrone-configless-checkpoint-"));
   const { runtimeRoot, runtimeUrl } = createRuntime(root, doctorConfigRuntimeEntrypoints.startup);
   const stateDir = path.join(root, "state");
   const configPath = path.join(root, "aurotrone.json");
@@ -87,7 +87,7 @@ describe("CLI readiness after early config observation", () => {
   let runtimeTempDir: string;
 
   beforeAll(() => {
-    const root = fs.realpathSync(tempDirs.make("o-cli-pristine-runtime-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-cli-pristine-runtime-"));
     runtime = createRuntime(root, doctorConfigRuntimeEntrypoints.preflight);
     runtimeTempDir = path.join(root, "tmp");
     fs.mkdirSync(runtimeTempDir);
@@ -97,16 +97,16 @@ describe("CLI readiness after early config observation", () => {
     "preserves current config and observed health (state already exists: %s)",
     async (existingState) => {
       const { runtimeRoot, sourceUrl, processEntrypointsUrl } = runtime;
-      const root = fs.realpathSync(tempDirs.make("o-cli-pristine-observation-"));
+      const root = fs.realpathSync(tempDirs.make("aurotrone-cli-pristine-observation-"));
       const stateDir = path.join(root, "state");
       const configPath = path.join(root, "aurotrone.json");
       const timelinePath = path.join(root, "timeline.jsonl");
       const configRaw = JSON.stringify({
         gateway: { mode: "local", port: 19876, auth: { mode: "token", token: "test-token" } },
         agents: { defaults: { workspace: path.join(root, "workspace") } },
-        logging: { file: path.join(root, "o.log") },
+        logging: { file: path.join(root, "aurotrone.log") },
         plugins: { enabled: false },
-      } satisfies OConfig);
+      } satisfies AurotroneConfig);
       fs.writeFileSync(configPath, configRaw);
       const env = childEnv(
         {
@@ -135,7 +135,7 @@ describe("CLI readiness after early config observation", () => {
       export * from ${JSON.stringify(sourceUrl("gateway/call.ts"))};
       export async function callGateway(options) {
         if (options.method !== "sessions.resolve") throw new Error("Unexpected RPC: " + options.method);
-        globalThis[Symbol.for("o.test.pristineStartupRpcCalls")].push({
+        globalThis[Symbol.for("aurotrone.test.pristineStartupRpcCalls")].push({
           method: options.method, params: options.params, url: options.url ?? null,
           configMode: options.config?.gateway?.mode, configPort: options.config?.gateway?.port,
         });
@@ -150,7 +150,7 @@ describe("CLI readiness after early config observation", () => {
       import path from "node:path";
       import { DatabaseSync } from "node:sqlite";
       import { registerHooks } from "node:module";
-      const calls = globalThis[Symbol.for("o.test.pristineStartupRpcCalls")] = [];
+      const calls = globalThis[Symbol.for("aurotrone.test.pristineStartupRpcCalls")] = [];
       registerHooks({
         resolve(specifier, context, nextResolve) {
           const parent = context.parentURL ?? "";
@@ -168,12 +168,12 @@ describe("CLI readiness after early config observation", () => {
         },
       });
       if (${existingState}) {
-        const { openOStateDatabase, closeOStateDatabase } =
-          await import(${JSON.stringify(sourceUrl("state/o-state-db.ts"))});
-        openOStateDatabase({ env: process.env });
-        closeOStateDatabase();
+        const { openAurotroneStateDatabase, closeAurotroneStateDatabase } =
+          await import(${JSON.stringify(sourceUrl("state/aurotrone-state-db.ts"))});
+        openAurotroneStateDatabase({ env: process.env });
+        closeAurotroneStateDatabase();
       }
-      const databasePath = path.join(process.env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+      const databasePath = path.join(process.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
       const databaseExistedBefore = fs.existsSync(databasePath);
       const { runCli } = await import(${JSON.stringify(sourceUrl("cli/run-main.ts"))});
       process.argv = [process.execPath, "aurotrone", "attach", "movies-a1166b81",

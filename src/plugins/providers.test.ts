@@ -12,7 +12,7 @@ import { createIndexFixture } from "./test-helpers/installed-plugin-index-fixtur
 import type { ProviderPlugin } from "./types.js";
 
 type ResolveRuntimePluginRegistry = typeof import("./loader.js").resolveRuntimePluginRegistry;
-type LoadOPlugins = typeof import("./loader.js").loadOPlugins;
+type LoadAurotronePlugins = typeof import("./loader.js").loadAurotronePlugins;
 type IsPluginRegistryLoadInFlight = typeof import("./loader.js").isPluginRegistryLoadInFlight;
 type LoadPluginManifestRegistry =
   typeof import("./manifest-registry.js").loadPluginManifestRegistryCore;
@@ -25,7 +25,7 @@ type ApplyPluginAutoEnable = typeof import("../config/plugin-auto-enable.js").ap
 type SetActivePluginRegistry = typeof import("./runtime.js").setActivePluginRegistry;
 
 const runtimeLoader = vi.fn<ResolveRuntimePluginRegistry>();
-const setupLoader = vi.fn<LoadOPlugins>();
+const setupLoader = vi.fn<LoadAurotronePlugins>();
 const setupInspection = vi.fn<typeof import("./loader.js").acquirePluginRegistryForInspection>();
 const isPluginRegistryLoadInFlightMock = vi.fn<IsPluginRegistryLoadInFlight>((_options) => false);
 const manifestLoader = vi.fn<LoadPluginManifestRegistry>();
@@ -48,7 +48,7 @@ function manifest(id: string, overrides: Partial<PluginManifestRecord> = {}): Pl
     providers: [id],
     rootDir: `/tmp/${id}`,
     source: overrides.origin ?? "bundled",
-    manifestPath: `/tmp/${id}/o.plugin.json`,
+    manifestPath: `/tmp/${id}/aurotrone.plugin.json`,
     ...overrides,
   });
 }
@@ -124,7 +124,7 @@ describe("resolvePluginProviders", () => {
     setManifestPlugins([]);
     // mock-isolation: Provider selection uses fixture registries without acquiring live plugin generations.
     vi.doMock("./loader.js", () => ({
-      loadOPlugins: setupLoader,
+      loadAurotronePlugins: setupLoader,
       acquirePluginRegistryForInspection: setupInspection,
       isPluginRegistryLoadInFlight: isPluginRegistryLoadInFlightMock,
       resolveRuntimePluginRegistry: runtimeLoader,
@@ -564,7 +564,7 @@ describe("resolvePluginProviders", () => {
     );
     const hooks = createProviderHookRuntime(
       createProviderRegistryResolver({
-        loadOPlugins: setupLoader,
+        loadAurotronePlugins: setupLoader,
         acquirePluginRegistryForInspection: setupInspection,
         resolveRuntimePluginRegistry: runtimeLoader,
         isPluginRegistryLoadInFlight: isPluginRegistryLoadInFlightMock,

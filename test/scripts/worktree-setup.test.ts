@@ -20,7 +20,7 @@ const COLD_SCRIPT_INPUTS = collectRuntimeImportClosure(repoRoot, [
 ]);
 
 function makePreparationFixture() {
-  const directory = tempDirs.make("o-preparation-");
+  const directory = tempDirs.make("aurotrone-preparation-");
   const rootDir = path.join(directory, "repo");
   const controls = path.join(directory, "controls");
   fs.mkdirSync(rootDir);
@@ -61,7 +61,7 @@ function makePreparationFixture() {
   json("package.json", { name: "aurotrone", type: "module", packageManager: pin });
   write("pnpm-workspace.yaml", "packages:\n  - .\n  - packages/*\n  - extensions/*\n  - ui\n");
   write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
-  json("ui/package.json", { name: "o-control-ui", version: "0.0.0" });
+  json("ui/package.json", { name: "aurotrone-control-ui", version: "0.0.0" });
   json("packages/support/package.json", { name: "@aurotrone/support", version: "0.0.0" });
   json("extensions/isolated/package.json", {
     name: "@aurotrone/isolated",
@@ -72,7 +72,7 @@ function makePreparationFixture() {
       release: { publishToNpm: true },
     },
   });
-  json("extensions/isolated/o.plugin.json", { id: "isolated" });
+  json("extensions/isolated/aurotrone.plugin.json", { id: "isolated" });
   write("extensions/isolated/index.ts", "export {};\n");
   for (const phase of ["build", "copy"]) {
     json("extensions/asset-" + phase + "/package.json", {
@@ -80,7 +80,7 @@ function makePreparationFixture() {
       aurotrone: { assetScripts: { [phase]: "node asset.mjs" } },
     });
   }
-  write(".o/worktree-profiles/gateway", "scripts\npackages\nextensions\nsrc\n");
+  write(".aurotrone/worktree-profiles/gateway", "scripts\npackages\nextensions\nsrc\n");
   write("src/gateway/input.ts", "export {};\n");
   write("apps/android/build.gradle.kts", "// Omitted by the synthetic gateway cone.\n");
 
@@ -221,7 +221,7 @@ it("plans source plugins and both asset-only inventories", async () => {
       "./extensions/isolated...",
       "./packages/*...",
       "./ui...",
-      "o...",
+      "aurotrone...",
     ]
       .flatMap((filter) => ["--filter", filter])
       .concat(["install", "--frozen-lockfile"]),
@@ -265,7 +265,7 @@ it.each([
       hook = [
         'const file = "extensions/asset-copy/package.json";',
         'const pkg = JSON.parse(fs.readFileSync(file, "utf8"));',
-        "delete pkg.o.assetScripts.copy;",
+        "delete pkg.aurotrone.assetScripts.copy;",
         "fs.writeFileSync(file, JSON.stringify(pkg));",
       ].join("\n");
     }
@@ -292,7 +292,7 @@ it.each([
         expect(fixture.exists(input)).toBe(false);
       } else {
         const pkg = JSON.parse(fixture.read("extensions/asset-copy/package.json"));
-        expect(pkg.o.assetScripts.copy).toBeUndefined();
+        expect(pkg.aurotrone.assetScripts.copy).toBeUndefined();
       }
       fixture.assertNoOutputs();
     }

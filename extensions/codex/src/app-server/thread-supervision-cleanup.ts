@@ -1,4 +1,4 @@
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   unsubscribeCodexThreadBestEffort,

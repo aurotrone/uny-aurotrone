@@ -23,18 +23,18 @@ import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.test
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY } from "../state/o-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY } from "../state/aurotrone-state-schema-compatibility.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { ExecApprovalManager } from "./exec-approval-manager.js";
@@ -58,7 +58,7 @@ import { createExecApprovalPresentation } from "./operator-approval-store.test-s
 import { resolveOperatorApprovalInDatabase as resolveOperatorApprovalNative } from "./operator-approval-store.transitions.worker.js";
 
 type StandingGrantDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   | "operator_approval_standing_grants"
   | "operator_approval_standing_grant_generations"
   | "operator_approvals"
@@ -66,12 +66,12 @@ type StandingGrantDatabase = Pick<
 >;
 type NewOperatorApproval = Parameters<typeof insertOperatorApproval>[0]["approval"];
 
-const CRON_STORE_KEY = "/tmp/o-standing-grant-test-store";
+const CRON_STORE_KEY = "/tmp/aurotrone-standing-grant-test-store";
 const NOW_MS = 1_756_000_000_000;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60_000;
 
 const tempDirs: string[] = [];
-const receipts = new WeakMap<OStateDatabaseOptions, CronRunReceiptHandle>();
+const receipts = new WeakMap<AurotroneStateDatabaseOptions, CronRunReceiptHandle>();
 
 const PREVIOUS_STANDING_GRANT_SCHEMA = AUROTRONE_STATE_SCHEMA_SQL.replace(
   `CREATE TABLE IF NOT EXISTS operator_approval_standing_grant_generations (
@@ -105,9 +105,9 @@ const GRANT_TABLE_SQL = `
   ) STRICT;
 `;
 
-function createDatabaseOptions(): OStateDatabaseOptions {
+function createDatabaseOptions(): AurotroneStateDatabaseOptions {
   const stateDir = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "o-standing-grant-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-standing-grant-")),
   );
   tempDirs.push(stateDir);
   return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
@@ -115,8 +115,8 @@ function createDatabaseOptions(): OStateDatabaseOptions {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   for (const dir of tempDirs.splice(0)) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -161,10 +161,10 @@ function cronJob(overrides: Partial<CronStoredJob> = {}): CronStoredJob {
 }
 
 function seedCronJob(
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
   job: CronStoredJob = cronJob(),
 ): string {
-  const database = openOStateDatabase(databaseOptions);
+  const database = openAurotroneStateDatabase(databaseOptions);
   upsertCronJobRow(database.db, CRON_STORE_KEY, job, 0);
   const loaded = loadedCronStoreFromRows(loadCronRows(database.db, CRON_STORE_KEY));
   const loadedJob = loaded.store.jobs.find((entry) => entry.id === job.id);
@@ -180,7 +180,7 @@ function seedCronJob(
     });
     receipts.set(
       databaseOptions,
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) =>
           claimCronRunReceiptInDatabaseForTest({
             database: db,
@@ -200,7 +200,7 @@ const OPERATION_BINDING = buildCronExecOperationBinding({
 });
 
 async function mintGrant(params: {
-  databaseOptions: OStateDatabaseOptions;
+  databaseOptions: AurotroneStateDatabaseOptions;
   approvalId?: string;
   jobConfigRevision: string;
   operationBinding?: string;
@@ -230,8 +230,8 @@ async function mintGrant(params: {
   expect(resolved.outcome).toBe("resolved");
 }
 
-function readGrantRows(databaseOptions: OStateDatabaseOptions) {
-  const database = openOStateDatabase(databaseOptions);
+function readGrantRows(databaseOptions: AurotroneStateDatabaseOptions) {
+  const database = openAurotroneStateDatabase(databaseOptions);
   if (!tableExists(database.db, "operator_approval_standing_grants")) {
     return null;
   }
@@ -246,13 +246,13 @@ async function seedMintedGrant(opts: { expiresAtMs?: number | null } = {}) {
   const databaseOptions = createDatabaseOptions();
   const revision = seedCronJob(databaseOptions);
   await mintGrant({ databaseOptions, jobConfigRevision: revision, ...opts });
-  const database = openOStateDatabase(databaseOptions);
+  const database = openAurotroneStateDatabase(databaseOptions);
   const stateDb = getNodeSqliteKysely<StandingGrantDatabase>(database.db);
   return { databaseOptions, revision, database, stateDb };
 }
 
 function grantInput(params: {
-  databaseOptions: OStateDatabaseOptions;
+  databaseOptions: AurotroneStateDatabaseOptions;
   revision: string;
   operationBinding?: string;
   nowMs?: number;
@@ -268,10 +268,10 @@ function grantInput(params: {
 }
 
 function consumeInWorker(
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
   input: Parameters<typeof consumeCronStandingGrant>[1],
 ) {
-  const context = captureOStateWorkerContext(databaseOptions);
+  const context = captureAurotroneStateWorkerContext(databaseOptions);
   return consumeCronStandingGrant(context, input, () => {});
 }
 
@@ -284,7 +284,7 @@ describe("cron standing grant mint", () => {
     const databaseOptions = createDatabaseOptions();
     const revision = seedCronJob(databaseOptions);
     await insertOperatorApproval({ approval: approval("approval-1"), databaseOptions });
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     writeExecApprovalsConfigRow({
       db: database.db,
       file: { version: 1, defaults: { allowAlways: false } },
@@ -332,7 +332,7 @@ describe("cron standing grant mint", () => {
       expect(grant.agent_id).toBe("main");
       expect(grant.cron_job_id).toBe("job-1");
       expect(grant.job_config_revision).toBe(revision);
-      const database = openOStateDatabase(databaseOptions);
+      const database = openAurotroneStateDatabase(databaseOptions);
       const stateDb = getNodeSqliteKysely<StandingGrantDatabase>(database.db);
       const generationRows = executeSqliteQuerySync(
         database.db,
@@ -351,11 +351,11 @@ describe("cron standing grant mint", () => {
     const databaseOptions = createDatabaseOptions();
     const revision = seedCronJob(databaseOptions);
     await insertOperatorApproval({ approval: approval("approval-1"), databaseOptions });
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     database.db.exec(GRANT_TABLE_SQL);
 
     expect(() =>
-      runOStateWriteTransaction((lockedDatabase) => {
+      runAurotroneStateWriteTransaction((lockedDatabase) => {
         mintCronStandingGrantLocked(lockedDatabase, {
           approvalId: "approval-1",
           agentId: "main",
@@ -404,8 +404,8 @@ describe("cron standing grant mint", () => {
     const databaseOptions = createDatabaseOptions();
     const revision = seedCronJob(databaseOptions);
     await mintGrant({ databaseOptions, jobConfigRevision: revision });
-    const pathname = openOStateDatabase(databaseOptions).path;
-    await closeOStateDatabaseAsync();
+    const pathname = openAurotroneStateDatabase(databaseOptions).path;
+    await closeAurotroneStateDatabaseAsync();
 
     const previousReader = new DatabaseSync(pathname);
     try {
@@ -703,14 +703,14 @@ describe("cron standing grant consumption", () => {
 
   it("does not reuse a grant generation after an older writer deletes the job", async () => {
     const { databaseOptions, revision } = await seedMintedGrant();
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     const stateDb = getNodeSqliteKysely<StandingGrantDatabase>(database.db);
     const originalRow = executeSqliteQuerySync(
       database.db,
       stateDb.selectFrom("cron_jobs").selectAll().where("job_id", "=", "job-1"),
     ).rows[0]!;
     const pathname = database.path;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const previousWriter = new DatabaseSync(pathname);
     try {
       previousWriter.prepare("DELETE FROM cron_jobs WHERE job_id = ?").run("job-1");
@@ -751,7 +751,7 @@ describe("cron standing grant consumption", () => {
     expect((await consume({ databaseOptions, revision: recreatedRevision })).outcome).toBe(
       "job-revision-changed",
     );
-    const reopened = openOStateDatabase(databaseOptions);
+    const reopened = openAurotroneStateDatabase(databaseOptions);
     const reopenedDb = getNodeSqliteKysely<StandingGrantDatabase>(reopened.db);
     expect(
       executeSqliteQuerySync(
@@ -827,8 +827,8 @@ describe("cron standing grant consumption", () => {
 
   it("survives a gateway restart and orphan cleanup of pending approvals", async () => {
     const { databaseOptions, revision } = await seedMintedGrant();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await recoverOperatorApprovalsOnStartup({
       runtimeEpoch: "epoch-2",
       nowMs: NOW_MS + 5_000,
@@ -845,17 +845,17 @@ describe("standing grant operator surfaces", () => {
   it.each([
     {
       operation: "consume",
-      run: async (databaseOptions: OStateDatabaseOptions, revision: string) =>
+      run: async (databaseOptions: AurotroneStateDatabaseOptions, revision: string) =>
         expect((await consume({ databaseOptions, revision })).outcome).toBe("no-grant"),
     },
     {
       operation: "list",
-      run: async (databaseOptions: OStateDatabaseOptions) =>
+      run: async (databaseOptions: AurotroneStateDatabaseOptions) =>
         expect(await listCronStandingGrants({ databaseOptions })).toEqual([]),
     },
     {
       operation: "revoke",
-      run: async (databaseOptions: OStateDatabaseOptions) =>
+      run: async (databaseOptions: AurotroneStateDatabaseOptions) =>
         expect(
           (await revokeCronStandingGrant({ grantId: "missing", revokedBy: "x", databaseOptions }))
             .outcome,
@@ -960,7 +960,7 @@ describe("standing grant operator surfaces", () => {
   it("rebuilds the unshipped mandatory-expiry table shape on first use", async () => {
     const databaseOptions = createDatabaseOptions();
     const revision = seedCronJob(databaseOptions);
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     database.db.exec(
       GRANT_TABLE_SQL.replace(
         "expires_at_ms INTEGER CHECK (expires_at_ms IS NULL OR expires_at_ms >= created_at_ms)",

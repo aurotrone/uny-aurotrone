@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { getWorkerMessageMetrics } from "../../infra/worker-message-metrics.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { WorkerSessionPlacementRecord } from "./placement-record.js";
 import {
   createPlacementSessionRetirement,
@@ -154,8 +154,8 @@ it("fences the environment before retiring its failed placement", async () => {
 });
 
 it("bounds discovery replies, preserves local identities, and retires only ownerless placements", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
-    const placements = createWorkerSessionPlacementStore({ database: openOStateDatabase() });
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
     const requested = await placements.startDispatch(sessionIdentity("requested"));
     await placements.startDispatch(sessionIdentity("failed"));
     await placements.fail({ sessionId: "failed", recoveryError: "failure ".repeat(128) });

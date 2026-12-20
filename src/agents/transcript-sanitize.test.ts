@@ -36,7 +36,7 @@ const toolCall = (command = "API_TOKEN=sk-abcdef1234567890xyz") => ({
 it("preserves secret-shaped text, tool arguments, details, and sender metadata", () => {
   const source = "API_TOKEN = computeToken()\nAPI_KEY=sk-abcdef1234567890xyz";
   const messages = [
-    { role: "user", content: source, __o: { senderId: "person", humanMentions: [] } },
+    { role: "user", content: source, __aurotrone: { senderId: "person", humanMentions: [] } },
     { role: "assistant", content: [text(source), toolCall(source)] },
     {
       role: "toolResult",

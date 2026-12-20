@@ -1,12 +1,12 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
-public enum OChatSidebarStatus: String, Sendable { case active, snoozed, archived, all }
-public enum OChatSidebarAgentScope: Equatable, Sendable { case selected, all }
+public enum AurotroneChatSidebarStatus: String, Sendable { case active, snoozed, archived, all }
+public enum AurotroneChatSidebarAgentScope: Equatable, Sendable { case selected, all }
 
-public struct OChatSidebarQuery: Equatable, Sendable {
+public struct AurotroneChatSidebarQuery: Equatable, Sendable {
     public var agentID: String?
-    public var status: OChatSidebarStatus
+    public var status: AurotroneChatSidebarStatus
     public var search: String
     public var ownerId: String?
     public var involvingMe: Bool?
@@ -15,7 +15,7 @@ public struct OChatSidebarQuery: Equatable, Sendable {
 
     public init(
         agentID: String?,
-        status: OChatSidebarStatus = .active,
+        status: AurotroneChatSidebarStatus = .active,
         search: String = "",
         ownerId: String? = nil,
         involvingMe: Bool? = nil,
@@ -47,14 +47,14 @@ public struct OChatSidebarQuery: Equatable, Sendable {
     }
 }
 
-public protocol OChatSidebarTransport: OChatTransport {
-    func acquireSidebarRequest() async throws -> @Sendable (OChatGatewayRequest) async throws -> Data
+public protocol AurotroneChatSidebarTransport: AurotroneChatTransport {
+    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data
     func loadSidebarAgentAvatar(_ source: String) async -> Data?
 }
 
-extension OChatGatewayRequests {
-    public static func sidebarSessions(query: OChatSidebarQuery, limit: Int, offset: Int = 0)
-        -> OChatGatewayRequest
+extension AurotroneChatGatewayRequests {
+    public static func sidebarSessions(query: AurotroneChatSidebarQuery, limit: Int, offset: Int = 0)
+        -> AurotroneChatGatewayRequest
     {
         let query = query.wire
         let request = self.sessionsList(
@@ -80,17 +80,17 @@ extension OChatGatewayRequests {
         } else if let ownerId = query.ownerId {
             params["ownerId"] = AnyCodable(ownerId)
         }
-        return OChatGatewayRequest(method: request.method, params: params, timeoutMs: request.timeoutMs)
+        return AurotroneChatGatewayRequest(method: request.method, params: params, timeoutMs: request.timeoutMs)
     }
 
-    public static func sidebarTranscriptSearch(query: OChatSidebarQuery) -> OChatGatewayRequest {
+    public static func sidebarTranscriptSearch(query: AurotroneChatSidebarQuery) -> AurotroneChatGatewayRequest {
         let request = self.sidebarSessions(query: query, limit: 25)
         var scope = request.params
         // ui/src/lib/sessions/transcript-search.ts:22: pagination/enrichment do not restrict the search corpus.
         for key in ["limit", "offset", "includeDerivedTitles", "includeLastMessage", "ownerFirst", "search"] {
             scope.removeValue(forKey: key)
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.search",
             params: [
                 "query": AnyCodable(query.search), "limit": AnyCodable(25), "scope": AnyCodable(scope),

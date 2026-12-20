@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
-import type { Channel } from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
+import type { Channel } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
 import type { AuthorityRefusal } from "./authority-result.js";
-import type { OIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import { createDiscoveryClient } from "./discovery-client.js";
 import { gatewayKeyPath, loadStagedGatewaySigner, stageGatewayKey } from "./gateway-key.js";
 import type { RebindPreparation } from "./rebind-operations.js";
 import { reconcileRegistration } from "./registration-recovery.js";
 import type { createServiceGatewayKey } from "./service-gateway-key.js";
-import type { OIdStatus } from "./service-status.js";
+import type { AurotroneIdStatus } from "./service-status.js";
 import { ed25519PublicKeyHex, loadKeyFile, stagedKeyPath } from "./tunnel-child/keyfile.js";
 import { discardStagedEndpointKey, stageEndpointKey } from "./tunnel-runtime.js";
 
@@ -39,17 +39,17 @@ export type PublishedLookup = { descriptor: unknown } | { error: string; detail:
 
 type Deps = {
   getStateDir: () => string;
-  getConfig: () => GatewayOIdConfig | undefined;
-  getAuthority: () => Promise<OIdAuthority>;
+  getConfig: () => GatewayAurotroneIdConfig | undefined;
+  getAuthority: () => Promise<AurotroneIdAuthority>;
   gatewayKey: ReturnType<typeof createServiceGatewayKey>;
-  restartRemoteAccess: () => Promise<OIdStatus>;
+  restartRemoteAccess: () => Promise<AurotroneIdStatus>;
   holdCode: (code: string | undefined) => void;
   log: { info: (message: string) => void };
 };
 
 export function createServiceRebind(deps: Deps) {
   const settledRegistration = async (
-    owner: OIdAuthority,
+    owner: AurotroneIdAuthority,
   ): Promise<AuthorityRefusal | undefined> => {
     if (owner.current()?.discovery.owner_account_id) {
       return undefined;
@@ -147,7 +147,7 @@ export function createServiceRebind(deps: Deps) {
     }
     const committed = { ok: true, moved: true, bindingSeq: result.bindingSeq } as const;
     try {
-      deps.log.info(`o-id: moved to new keys (binding ${result.bindingSeq})`);
+      deps.log.info(`aurotrone-id: moved to new keys (binding ${result.bindingSeq})`);
       deps.holdCode(code);
       const status = await deps.restartRemoteAccess();
       if (status.state === "failed" || status.state === "keys_refused") {

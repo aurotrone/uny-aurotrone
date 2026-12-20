@@ -121,7 +121,7 @@ describe("security review workflow trust boundaries", () => {
     { name: "resolve", recovered: true },
     { name: "review", recovered: true },
   ] as const)("stages trusted $name sources (recovered=$recovered)", ({ name, recovered }) => {
-    const workspace = tempDirs.make("o-security-checkout-retry-");
+    const workspace = tempDirs.make("aurotrone-security-checkout-retry-");
     const failedSource = materializeJobSources(workspace, name);
     if (recovered) {
       mkdirSync(join(failedSource, ".git"), { recursive: true });
@@ -351,7 +351,7 @@ describe("security review workflow trust boundaries", () => {
                 owner: "example",
                 repo: "project",
                 sha,
-                context: "o/ci-gate",
+                context: "aurotrone/ci-gate",
                 state: "failure",
                 description: "PR #42: Security review setup failed; see workflow details",
                 target_url: "https://github.com/example/project/actions/runs/123",
@@ -681,7 +681,7 @@ describe("security review workflow trust boundaries", () => {
   it.skipIf(process.platform === "win32")(
     "installs only the frozen trusted tooling project and makes its policy packages importable",
     () => {
-      const root = tempDirs.make("o-security-review-runtime-");
+      const root = tempDirs.make("aurotrone-security-review-runtime-");
       const workspace = join(root, "workspace");
       const runnerTemp = join(root, "runner");
       const bin = join(root, "bin");
@@ -830,7 +830,7 @@ describe("security review ownership", () => {
     ...[
       ".github/CODEOWNERS",
       "SECURITY.md",
-      ".github/codeql/o-boundary/queries/managed-proxy-runtime-mutation.ql",
+      ".github/codeql/aurotrone-boundary/queries/managed-proxy-runtime-mutation.ql",
       ".github/workflows/codeql-macos-critical-security.yml",
       ".github/workflows/security-review.yml",
       ".github/security-review-policy.yml",
@@ -844,7 +844,7 @@ describe("security review ownership", () => {
       "scripts/lib/bounded-response.mjs",
       "scripts/lib/pnpm-lockfile-documents.mjs",
       "scripts/lib/release-version.mjs",
-    ].map((path) => ({ path, owners: ["@aurotrone/o-secops"] })),
+    ].map((path) => ({ path, owners: ["@aurotrone/aurotrone-secops"] })),
     ...[
       "src/gateway/auth.ts",
       "src/secrets/store/secret-store.ts",
@@ -854,12 +854,12 @@ describe("security review ownership", () => {
       "docs/gateway/secrets.md",
     ].map((path) => ({ path, owners: [] })),
     ...[
-      ".github/workflows/o-npm-release.yml",
+      ".github/workflows/aurotrone-npm-release.yml",
       "contributing/reference/RELEASING.md",
-      "scripts/o-npm-publish.sh",
-      "scripts/o-npm-release-check.ts",
+      "scripts/aurotrone-npm-publish.sh",
+      "scripts/aurotrone-npm-release-check.ts",
       "scripts/release-check.ts",
-    ].map((path) => ({ path, owners: ["@aurotrone/release-managers-o"] })),
+    ].map((path) => ({ path, owners: ["@aurotrone/release-managers-aurotrone"] })),
   ])("keeps the designated review authority for $path", ({ path, owners }) => {
     expect(ownersFor(path)).toEqual(owners);
   });

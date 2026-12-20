@@ -1,4 +1,4 @@
-import type { GatewayRequestHandlers } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayRequestHandlers } from "aurotrone/plugin-sdk/gateway-runtime";
 import type { PlaywrightOwnedPage } from "./browser/pw-session-page.types.js";
 
 export type BrowserDashboardRequest = {

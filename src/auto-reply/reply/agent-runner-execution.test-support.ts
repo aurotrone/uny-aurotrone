@@ -497,7 +497,7 @@ export function expectBlockReplyCall(
 
 export function makeTestSessionStorePath(): string {
   return path.join(
-    useAutoCleanupTempDirTracker(onTestFinished).make("o-agent-execution-store-"),
+    useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-agent-execution-store-"),
     "sessions.json",
   );
 }

@@ -1,11 +1,11 @@
 import { WebAPIRateLimitedError } from "@slack/web-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createTestPluginServiceScheduler,
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
-} from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPresenceStore } from "../../../test-support/presence-store.js";
 import type { PreparedSlackMessage } from "./message-handler/types.js";

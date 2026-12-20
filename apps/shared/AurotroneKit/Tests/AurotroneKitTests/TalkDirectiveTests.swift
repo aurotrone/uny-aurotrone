@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import OKit
+@testable import AurotroneKit
 
 final class TalkDirectiveTests: XCTestCase {
     func testResolvesNormalizedVoiceAliases() {

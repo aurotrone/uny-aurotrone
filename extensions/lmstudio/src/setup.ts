@@ -1,20 +1,20 @@
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { ProviderAppGuidedSetupContext } from "o/plugin-sdk/plugin-entry";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { ProviderAppGuidedSetupContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildApiKeyCredential,
   ensureApiKeyFromEnvOrPrompt,
   hasConfiguredSecretInput,
   normalizeOptionalSecretInput,
-  type OConfig,
+  type AurotroneConfig,
   type SecretInput,
   type SecretInputMode,
-} from "o/plugin-sdk/provider-auth";
-import { removeProviderAuthProfilesWithLock } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { removeProviderAuthProfilesWithLock } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   resolveDefaultModelMaxTokens,
   type ModelDefinitionConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { withAgentModelAliases } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { withAgentModelAliases } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   applyProviderDefaultModel,
   configureOpenAICompatibleSelfHostedProviderNonInteractive,
@@ -22,10 +22,10 @@ import {
   type ProviderAuthResult,
   type ProviderPrepareDynamicModelContext,
   type ProviderRuntimeModel,
-} from "o/plugin-sdk/provider-setup";
-import { isTruthyEnvValue } from "o/plugin-sdk/runtime-env";
-import { WizardCancelledError, type WizardPrompter } from "o/plugin-sdk/setup";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-setup";
+import { isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
+import { WizardCancelledError, type WizardPrompter } from "aurotrone/plugin-sdk/setup";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   LMSTUDIO_DEFAULT_API_KEY_ENV_VAR,
   LMSTUDIO_DEFAULT_INFERENCE_BASE_URL,
@@ -87,7 +87,7 @@ function resolveLmstudioSetupDefaultInferenceBaseUrl(env: NodeJS.ProcessEnv = pr
     : LMSTUDIO_DEFAULT_INFERENCE_BASE_URL;
 }
 
-function stripLmstudioStoredAuthConfig(cfg: OConfig): OConfig {
+function stripLmstudioStoredAuthConfig(cfg: AurotroneConfig): AurotroneConfig {
   const { profiles: _profiles, order: _order, ...restAuth } = cfg.auth ?? {};
   const nextProfiles = Object.fromEntries(
     Object.entries(cfg.auth?.profiles ?? {}).filter(
@@ -356,7 +356,7 @@ export async function detectAppGuidedLmstudioAvailability(
 }
 
 export async function promptAndConfigureLmstudioInteractive(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   prompter?: WizardPrompter;
@@ -683,7 +683,7 @@ export async function validateLmstudioNonInteractive(
 
 export async function configureLmstudioNonInteractive(
   ctx: ProviderAuthMethodNonInteractiveContext,
-): Promise<OConfig | null> {
+): Promise<AurotroneConfig | null> {
   const validated = await validateNonInteractiveLmstudioDiscovery(ctx);
   const {
     baseUrl,

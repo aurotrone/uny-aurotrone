@@ -1,14 +1,14 @@
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 
 export function stubAuditChannelPlugin(params: {
   id: string;
   label: string;
   commands: ChannelPlugin["commands"];
   collectAuditFindings: NonNullable<ChannelPlugin["security"]>["collectAuditFindings"];
-  resolveAccount: (cfg: OConfig, accountId: string | null | undefined) => unknown;
-  inspectAccount?: (cfg: OConfig, accountId: string | null | undefined) => unknown;
-  isConfigured?: (account: unknown, cfg: OConfig) => boolean;
+  resolveAccount: (cfg: AurotroneConfig, accountId: string | null | undefined) => unknown;
+  inspectAccount?: (cfg: AurotroneConfig, accountId: string | null | undefined) => unknown;
+  isConfigured?: (account: unknown, cfg: AurotroneConfig) => boolean;
 }): ChannelPlugin {
   return {
     id: params.id,

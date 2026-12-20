@@ -5,24 +5,24 @@ import { createConfigIO } from "../../config/io.js";
 import { isConfigValidationFailedError } from "../../config/io.write-errors.js";
 import { resolveConfigPath } from "../../config/paths.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../../config/sessions/targets.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createUpdatePreflightFailure } from "../../infra/update-preflight-details.js";
-import { preflightODatabaseSchemaContexts } from "../../state/o-database-preflight-contexts.js";
+import { preflightAurotroneDatabaseSchemaContexts } from "../../state/aurotrone-database-preflight-contexts.js";
 import {
   AUROTRONE_DATABASE_SCHEMA_DOCS_URL,
-  type IncompatibleODatabase,
-  type IndeterminateODatabase,
-  type ODatabaseSchemaPreflight,
-} from "../../state/o-database-preflight.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
-import { isArtifactPreservingStateRead } from "../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  type IncompatibleAurotroneDatabase,
+  type IndeterminateAurotroneDatabase,
+  type AurotroneDatabaseSchemaPreflight,
+} from "../../state/aurotrone-database-preflight.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import { isArtifactPreservingStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { UpdatePreMutationError } from "./shared.js";
 import { createUpdateConfigFailure } from "./update-command-config-failure.js";
 
 type TargetDatabaseSchemaContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 };
 
@@ -32,7 +32,7 @@ export type TargetDatabaseSchemaContextOptions = {
   | {
       validateConfigForAdmission: (
         snapshot: ConfigFileSnapshot,
-      ) => Promise<OConfig | undefined>;
+      ) => Promise<AurotroneConfig | undefined>;
       configValidation?: never;
     }
   | {
@@ -71,14 +71,14 @@ export function isCandidateAdmissionContextCovered(
 ): boolean {
   return (
     resolveConfigPath(env) === resolveConfigPath(admissionEnv) &&
-    resolveOStateSqlitePath(env) === resolveOStateSqlitePath(admissionEnv)
+    resolveAurotroneStateSqlitePath(env) === resolveAurotroneStateSqlitePath(admissionEnv)
   );
 }
 
 export function formatSchemaRefusalLines(
   schemas: {
-    incompatible: readonly IncompatibleODatabase[];
-    indeterminate: readonly IndeterminateODatabase[];
+    incompatible: readonly IncompatibleAurotroneDatabase[];
+    indeterminate: readonly IndeterminateAurotroneDatabase[];
   },
   dryRun = false,
 ): string[] {
@@ -131,7 +131,7 @@ export async function captureTargetDatabaseSchemaContext(
   if (validateConfigForAdmission && !isArtifactPreservingStateRead()) {
     throw new Error("Candidate config projection requires artifact-preserving admission.");
   }
-  let admissionConfig: OConfig | undefined;
+  let admissionConfig: AurotroneConfig | undefined;
   try {
     admissionConfig =
       validateConfigForAdmission && !legacyConfigPlan
@@ -169,10 +169,10 @@ export async function captureTargetDatabaseSchemaContext(
 }
 
 export async function checkTargetDatabaseSchemasForContexts(
-  supportedVersions: OSchemaVersions | undefined,
+  supportedVersions: AurotroneSchemaVersions | undefined,
   contexts: readonly TargetDatabaseSchemaContext[],
   onAgentDatabaseChecked?: (candidates: number) => Promise<void>,
-): Promise<ODatabaseSchemaPreflight> {
+): Promise<AurotroneDatabaseSchemaPreflight> {
   if (!supportedVersions) {
     return { incompatible: [], indeterminate: [] };
   }
@@ -199,7 +199,7 @@ export async function checkTargetDatabaseSchemasForContexts(
       }
     }),
   );
-  return preflightODatabaseSchemaContexts({
+  return preflightAurotroneDatabaseSchemaContexts({
     contexts: inspectionContexts,
     onAgentDatabaseChecked,
     supportedVersions,
@@ -207,6 +207,6 @@ export async function checkTargetDatabaseSchemasForContexts(
   });
 }
 
-export function hasSchemaRefusal(schemas: ODatabaseSchemaPreflight): boolean {
+export function hasSchemaRefusal(schemas: AurotroneDatabaseSchemaPreflight): boolean {
   return schemas.incompatible.length > 0 || schemas.indeterminate.length > 0;
 }

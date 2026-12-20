@@ -1,4 +1,4 @@
-import { buildControlUiSessionPath } from "o/plugin-sdk/session-discussion";
+import { buildControlUiSessionPath } from "aurotrone/plugin-sdk/session-discussion";
 
 export function controlSessionUrl(
   baseUrl: string | undefined,

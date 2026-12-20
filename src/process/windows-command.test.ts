@@ -9,7 +9,7 @@ import { resolveSafeChildProcessInvocation, resolveWindowsCommandShim } from "./
 
 const windowsIt = it.extend<{ cwd: string }>({
   cwd: async ({ task: _task }, use) =>
-    withTempDir("o-windows-command-", async (cwd) => {
+    withTempDir("aurotrone-windows-command-", async (cwd) => {
       const files = ["bin/tool.exe", "cwd/tool.exe", "tool.exe", "runner", "pnpm.exe", "pnpm.cmd"];
       await Promise.all(["bin", "cwd"].map((dir) => mkdir(path.join(cwd, dir))));
       await Promise.all(files.map((file) => writeFile(path.join(cwd, file), "")));
@@ -110,7 +110,7 @@ describe.runIf(process.platform === "win32")("Windows batch argv preservation", 
   it.each(["argv.cmd", "argv with spaces.cmd", "argv with ^caret.cmd"])(
     "preserves literal, empty and quoted argv through %s",
     (file) =>
-      withTempDir("o-batch-argv-", async (cwd) => {
+      withTempDir("aurotrone-batch-argv-", async (cwd) => {
         const command = await writeArgvFixture(cwd, file);
         const result = await runCommandWithTimeout([command, ...args], { cwd, timeoutMs: 5_000 });
         expect(result).toMatchObject({ code: 0, termination: "exit" });
@@ -122,7 +122,7 @@ describe.runIf(process.platform === "win32")("Windows batch argv preservation", 
   it.each(["argv.cmd", "argv with spaces.cmd", "argv^caret.cmd", "node.exe"])(
     "preserves literal arguments through a real PTY running %s",
     (file) =>
-      withTempDir("o-batch-argv-pty-", async (cwd) => {
+      withTempDir("aurotrone-batch-argv-pty-", async (cwd) => {
         const ptyArgs =
           file === "node.exe"
             ? ["alpha", "", "two words", "two\twords", "A&B", "100%", "left|right", "<in", ">out"]
@@ -162,7 +162,7 @@ describe.runIf(process.platform === "win32")("Windows batch argv preservation", 
   it.each(["&", "|", "<", ">", "%", "\r", "\n"])(
     "continues to reject unsafe batch argument character %j before launch",
     (character) =>
-      withTempDir("o-batch-argv-reject-", async (cwd) => {
+      withTempDir("aurotrone-batch-argv-reject-", async (cwd) => {
         const command = path.join(cwd, "argv.cmd");
         await writeFile(command, "@exit /b 99\r\n");
         await expect(

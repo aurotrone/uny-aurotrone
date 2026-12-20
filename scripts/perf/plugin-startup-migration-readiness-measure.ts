@@ -58,7 +58,7 @@ const [owner, state, native, statements, roles, lifecycle, snapshots] = await Pr
   import(ownerUrl.href) as Promise<
     typeof import("../../src/plugins/plugin-state-migration-readiness.js")
   >,
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/infra/node-sqlite.js"),
   import("../../src/infra/kysely-sync-cache-state.js"),
   import("../../src/infra/database-engine/admission-scope.js"),
@@ -78,7 +78,7 @@ const originalBackup = sqlite.backup;
 let backupCount = 0;
 let backupBytes = 0;
 try {
-  const database = state.openOStateDatabase({ env });
+  const database = state.openAurotroneStateDatabase({ env });
   assert(!isPostgresSqlConnection(database.db), "This benchmark requires SQLite");
   if (!values.reuse) {
     const cipher = createCipheriv("aes-256-ctr", Buffer.alloc(32), Buffer.alloc(16));
@@ -87,7 +87,7 @@ try {
     );
     try {
       for (let offset = 0; offset < sharedMiB; offset += 32) {
-        state.runOStateWriteTransaction(
+        state.runAurotroneStateWriteTransaction(
           () => {
             for (let index = offset; index < Math.min(offset + 32, sharedMiB); index++) {
               const payload = cipher.update(Buffer.alloc(768 * 1024)).toString("base64");
@@ -173,7 +173,7 @@ try {
   process.stdout.write(output);
 } finally {
   sqlite.backup = originalBackup;
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   await snapshots.cleanupSnapshotOperations();
   await lifecycle.closeDefaultRetainedNativeWorkerSource();
 }

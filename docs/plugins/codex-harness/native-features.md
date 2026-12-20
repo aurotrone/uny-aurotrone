@@ -87,7 +87,7 @@ Connect to the same local Codex App Server to reuse your existing
 `$CODEX_HOME/config.toml` (`~/.codex/config.toml` by default), login, and native
 threads. Codex owns loading that file, trusted project configuration, and its
 normal configuration precedence. You do not need to copy the TOML into
-Aurotrone or sign in again through O.
+Aurotrone or sign in again through Aurotrone.
 
 On macOS or Linux, keep the existing Codex daemon running. If you use Codex's
 standalone managed installation and its daemon is not running, start it with:
@@ -158,15 +158,15 @@ Connecting to the shared daemon reuses its native login; it does not import that
 login into an Aurotrone auth profile. For a ChatGPT login, both paths below use
 OAuth and Codex App Server. The difference is who owns the credentials.
 
-| Aspect                | Shared native daemon: Unix transport and user home                                                                                   | O-managed OAuth: managed stdio and agent home                                                                                                                               |
+| Aspect                | Shared native daemon: Unix transport and user home                                                                                   | Aurotrone-managed OAuth: managed stdio and agent home                                                                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Login source          | The native Codex account in the selected `CODEX_HOME`. No second Aurotrone sign-in is required.                                       | The selected Aurotrone OAuth profile.                                                                                                                                               |
 | Handoff to Codex      | Aurotrone attaches without sending an Aurotrone profile to `account/login/start` or replacing the daemon's login.                      | Aurotrone sends an access token, ChatGPT account ID, and plan type through `account/login/start`. It does not send the refresh token.                                               |
 | Credential storage    | Codex keeps its configured native credential store, such as a file or keyring.                                                       | Aurotrone keeps durable credentials in its credential store. Codex holds the handed-off tokens in memory, not in `auth.json`. The agent's Codex config and threads still persist.   |
-| Token refresh         | Codex refreshes its native ChatGPT login. Attaching does not create another refresh owner in O.                               | Codex requests fresh access tokens from O. Aurotrone refreshes the original profile; the refresh token stays with that owner.                                                |
+| Token refresh         | Codex refreshes its native ChatGPT login. Attaching does not create another refresh owner in Aurotrone.                               | Codex requests fresh access tokens from Aurotrone. Aurotrone refreshes the original profile; the refresh token stays with that owner.                                                |
 | Later turns           | Turns keep using native authentication. Retaining a thread subscription does not copy or pin an Aurotrone credential.                 | A reused client keeps its original profile and refresh owner. Changing the account under a profile selects a new client rather than redirecting the old client's refresh requests. |
 | Gateway environment   | Attaching does not change the already-running daemon's environment. Its own launch environment and native configuration still apply. | Prepared managed launches clear `CODEX_API_KEY`, `OPENAI_API_KEY`, and `CODEX_ACCESS_TOKEN` so inherited values do not replace the selected handoff.                               |
-| CLI and Desktop login | The connection uses native authentication without logging that home into an O-selected account.                               | The default `<agentDir>/codex-home` is separate from the native home; the handoff does not overwrite the CLI or Desktop login.                                                     |
+| CLI and Desktop login | The connection uses native authentication without logging that home into an Aurotrone-selected account.                               | The default `<agentDir>/codex-home` is separate from the native home; the handoff does not overwrite the CLI or Desktop login.                                                     |
 
 A stored Aurotrone profile can coexist with a native login, but it is not a
 fallback credential for a supervised native Chat. Native authentication failures
@@ -293,7 +293,7 @@ Aurotrone accepts Codex's `openaiForm` elicitation variant for the
 protocol semantics; opening a URL is not confirmation that the step is complete.
 
 Codex applies its native approval policy before forwarding a form. For manual
-Apps in O-created threads, use a prompting permission mode such as Guarded
+Apps in Aurotrone-created threads, use a prompting permission mode such as Guarded
 or Workspace when a tool requires interactive input. Full access maps to the
 native `never` approval policy, which can decline these forms before Aurotrone
 receives them. Aurotrone does not open a second MCP connection to bypass that policy.

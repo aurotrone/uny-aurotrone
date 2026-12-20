@@ -8,16 +8,16 @@ import {
 import { hasConfiguredUnavailableCredentialStatus } from "../channels/account-snapshot-fields.js";
 import { buildChannelAccountNotes, formatChannelAllowFrom } from "../channels/account-summary.js";
 import { formatChannelStatusState } from "../channels/plugins/status-state.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
 import { formatTimeAgo } from "./format-time/format-relative.ts";
 
 export async function buildChannelSummary(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: {
     colorize?: boolean;
     includeAllowFrom?: boolean;
-    sourceConfig?: OConfig;
+    sourceConfig?: AurotroneConfig;
   },
 ): Promise<string[]> {
   const lines: string[] = [];

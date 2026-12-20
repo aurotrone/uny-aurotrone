@@ -144,7 +144,7 @@ it("serves an implicit Codex completion on Aurotrone only when Codex does not li
         ? {
             policy: { runtime: "aurotrone", runtimeSource: "model" },
             selectedHarnessId: "aurotrone",
-            selectedReason: "forced_o",
+            selectedReason: "forced_aurotrone",
             candidates: [],
             builtIn: true,
           }

@@ -1,7 +1,7 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 private func questionRecord(
@@ -44,15 +44,15 @@ private func questionRecord(
 @MainActor
 struct ChatQuestionCardTests {
     @Test func `option accessibility label includes its description`() {
-        #expect(OQuestionCard.optionAccessibilityLabel(
+        #expect(AurotroneQuestionCard.optionAccessibilityLabel(
             QuestionOption(label: "Pizza", description: "  Fast\n")) == "Pizza, Fast")
-        #expect(OQuestionCard.optionAccessibilityLabel(QuestionOption(label: "Tacos")) == "Tacos")
-        #expect(OQuestionCard.optionAccessibilityLabel(
+        #expect(AurotroneQuestionCard.optionAccessibilityLabel(QuestionOption(label: "Tacos")) == "Tacos")
+        #expect(AurotroneQuestionCard.optionAccessibilityLabel(
             QuestionOption(label: "Soup", description: "  ")) == "Soup")
     }
 
     @Test func `question card single select and other are exclusive`() {
-        let model = OQuestionCardModel(record: questionRecord())
+        let model = AurotroneQuestionCardModel(record: questionRecord())
         model.toggleOption(questionID: "meal", value: "Pizza")
         #expect(model.beginSubmission() == ["meal": ["Pizza"]])
         model.failSubmission("retry")
@@ -63,14 +63,14 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question card multi select uses declared option order`() {
-        let model = OQuestionCardModel(record: questionRecord(multiSelect: true))
+        let model = AurotroneQuestionCardModel(record: questionRecord(multiSelect: true))
         model.toggleOption(questionID: "meal", value: "Tacos")
         model.toggleOption(questionID: "meal", value: "Pizza")
         #expect(model.beginSubmission() == ["meal": ["Pizza", "Tacos"]])
     }
 
     @Test func `question card number selection uses declared option order`() {
-        let model = OQuestionCardModel(record: questionRecord(multiSelect: true))
+        let model = AurotroneQuestionCardModel(record: questionRecord(multiSelect: true))
 
         #expect(model.toggleOption(questionID: "meal", optionNumber: 2))
         #expect(model.toggleOption(questionID: "meal", optionNumber: 1))
@@ -83,7 +83,7 @@ struct ChatQuestionCardTests {
             questionid: "part", header: "Part", question: "Choose parts",
             options: [QuestionOption(label: "Bolt", value: "part:m4"), QuestionOption(label: "Bolt", value: "part:m6")],
             presentation: "form", multiselect: true, isother: true)
-        let model = OQuestionCardModel(record: questionRecord(questions: [question]))
+        let model = AurotroneQuestionCardModel(record: questionRecord(questions: [question]))
         model.toggleOption(questionID: "part", value: "Bolt")
         #expect(model.beginSubmission() == nil)
         model.toggleOption(questionID: "part", value: "part:m6")
@@ -101,7 +101,7 @@ struct ChatQuestionCardTests {
             presentation: "form", multiselect: true, answerformat: "lines", allowempty: true,
             defaultanswers: [" first ", "second"], isother: true)
         let record = questionRecord(questions: [question])
-        let model = OQuestionCardModel(record: record)
+        let model = AurotroneQuestionCardModel(record: record)
         #expect(model.beginSubmission() == ["tags": [" first ", "second"]])
         model.failSubmission("retry")
         model.setOtherText(questionID: "tags", value: "")
@@ -111,22 +111,22 @@ struct ChatQuestionCardTests {
 
     @Test func `question card maps expiry and answer origin`() {
         let now = Date(timeIntervalSince1970: 1500)
-        let expired = OQuestionCardModel(record: questionRecord(expiresAtMs: 1_499_000))
+        let expired = AurotroneQuestionCardModel(record: questionRecord(expiresAtMs: 1_499_000))
         #expect(expired.status(at: now) == .expired)
         #expect(expired.remainingSeconds(at: now) == 0)
 
-        let remote = OQuestionCardModel(record: questionRecord())
-        remote.apply(resolved: OQuestionResolvedEvent(id: remote.id, status: .answered))
+        let remote = AurotroneQuestionCardModel(record: questionRecord())
+        remote.apply(resolved: AurotroneQuestionResolvedEvent(id: remote.id, status: .answered))
         #expect(remote.status(at: Date(timeIntervalSince1970: 1500)) == .answeredElsewhere)
 
-        let local = OQuestionCardModel(record: questionRecord())
+        let local = AurotroneQuestionCardModel(record: questionRecord())
         local.markAnsweredLocally(answers: QuestionAnswers(answers: ["meal": AnyCodable(["Pizza"])]))
-        local.apply(resolved: OQuestionResolvedEvent(id: local.id, status: .answered))
+        local.apply(resolved: AurotroneQuestionResolvedEvent(id: local.id, status: .answered))
         #expect(local.status(at: Date(timeIntervalSince1970: 1500)) == .answered)
     }
 
     @Test func `question card pending refresh preserves submission`() {
-        let model = OQuestionCardModel(record: questionRecord(expiresAtMs: Int.max))
+        let model = AurotroneQuestionCardModel(record: questionRecord(expiresAtMs: Int.max))
         model.toggleOption(questionID: "meal", value: "Pizza")
         #expect(model.beginSubmission() != nil)
 
@@ -138,7 +138,7 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question card ignores replayed pending record after terminal event`() {
-        let model = OQuestionCardModel(record: questionRecord())
+        let model = AurotroneQuestionCardModel(record: questionRecord())
         model.apply(resolved: .init(id: model.id, status: .answered))
 
         #expect(!model.apply(record: questionRecord(createdAtMs: 2_000_000)))
@@ -146,7 +146,7 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question card preserves canonical answers across answerless refresh`() throws {
-        let model = OQuestionCardModel(record: questionRecord())
+        let model = AurotroneQuestionCardModel(record: questionRecord())
         model.toggleOption(questionID: "meal", value: "Pizza")
         let answers = try #require(model.beginSubmission())
         model.markAnsweredLocally(answers: QuestionAnswers(answers: answers.mapValues(AnyCodable.init)))
@@ -156,7 +156,7 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question card preserves canonical answers across answerless resolved event`() throws {
-        let model = OQuestionCardModel(record: questionRecord())
+        let model = AurotroneQuestionCardModel(record: questionRecord())
         model.toggleOption(questionID: "meal", value: "Pizza")
         let answers = try #require(model.beginSubmission())
         model.markAnsweredLocally(answers: QuestionAnswers(answers: answers.mapValues(AnyCodable.init)))
@@ -167,30 +167,30 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question card preserves run identity across local terminal records`() {
-        let answered = OQuestionCardModel(record: questionRecord())
+        let answered = AurotroneQuestionCardModel(record: questionRecord())
         answered.markAnsweredLocally(answers: QuestionAnswers(answers: ["meal": AnyCodable(["Pizza"])]))
         #expect(answered.record.runid == "run-question")
 
-        let skipped = OQuestionCardModel(record: questionRecord())
+        let skipped = AurotroneQuestionCardModel(record: questionRecord())
         skipped.markSkippedLocally()
         #expect(skipped.record.runid == "run-question")
 
-        let elsewhere = OQuestionCardModel(record: questionRecord())
+        let elsewhere = AurotroneQuestionCardModel(record: questionRecord())
         elsewhere.markAnsweredElsewhere()
         #expect(elsewhere.record.runid == "run-question")
 
-        let resolved = OQuestionCardModel(record: questionRecord())
+        let resolved = AurotroneQuestionCardModel(record: questionRecord())
         resolved.apply(resolved: .init(id: resolved.id, status: .answered))
         #expect(resolved.record.runid == "run-question")
 
-        let refreshed = OQuestionCardModel(record: questionRecord(answers: .init(answers: [:])))
+        let refreshed = AurotroneQuestionCardModel(record: questionRecord(answers: .init(answers: [:])))
         #expect(refreshed.apply(record: questionRecord(status: .answered, runId: "run-refresh")))
         #expect(refreshed.record.runid == "run-refresh")
     }
 
     @Test func `question card locally expired state remains terminal`() {
         let expiresAt = Date(timeIntervalSince1970: 1500)
-        let model = OQuestionCardModel(record: questionRecord(expiresAtMs: 1_500_000))
+        let model = AurotroneQuestionCardModel(record: questionRecord(expiresAtMs: 1_500_000))
 
         #expect(model.observeLocalExpiry(at: expiresAt))
         #expect(!model.observeLocalExpiry(at: expiresAt.addingTimeInterval(15)))
@@ -198,7 +198,7 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question card stores canonical answers in gateway record shape`() throws {
-        let model = OQuestionCardModel(record: questionRecord())
+        let model = AurotroneQuestionCardModel(record: questionRecord())
         model.toggleOption(questionID: "meal", value: "Pizza")
         let answers = try #require(model.beginSubmission())
         model.markAnsweredLocally(answers: QuestionAnswers(answers: answers.mapValues(AnyCodable.init)))
@@ -210,20 +210,20 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question completions override unavailable recovery race`() throws {
-        let answered = OQuestionCardModel(record: questionRecord())
+        let answered = AurotroneQuestionCardModel(record: questionRecord())
         answered.toggleOption(questionID: "meal", value: "Pizza")
         let answers = try #require(answered.beginSubmission())
         answered.markRecoveryUnavailable()
         answered.markAnsweredLocally(answers: QuestionAnswers(answers: answers.mapValues(AnyCodable.init)))
         #expect(answered.status() == .answered)
 
-        let skipped = OQuestionCardModel(record: questionRecord())
+        let skipped = AurotroneQuestionCardModel(record: questionRecord())
         #expect(skipped.beginSkip())
         skipped.markRecoveryUnavailable()
         skipped.markSkippedLocally()
         #expect(skipped.status() == .cancelled)
 
-        let answeredElsewhere = OQuestionCardModel(record: questionRecord())
+        let answeredElsewhere = AurotroneQuestionCardModel(record: questionRecord())
         answeredElsewhere.markRecoveryUnavailable()
         answeredElsewhere.markAnsweredElsewhere()
         #expect(answeredElsewhere.status() == .answeredElsewhere)
@@ -233,20 +233,20 @@ struct ChatQuestionCardTests {
         let answers = QuestionAnswers(answers: [
             "meal": AnyCodable(["Pizza", "extra hot"]),
         ])
-        let answered = OQuestionCardModel(record: questionRecord(status: .answered, answers: answers))
+        let answered = AurotroneQuestionCardModel(record: questionRecord(status: .answered, answers: answers))
         let question = answered.record.questions[0]
         #expect(answered.terminalSummaryText(for: question) == "Pizza, extra hot")
 
-        let elsewhere = OQuestionCardModel(record: questionRecord(status: .answered))
+        let elsewhere = AurotroneQuestionCardModel(record: questionRecord(status: .answered))
         #expect(elsewhere.terminalSummaryText(for: question) == "Answered elsewhere")
 
-        let skipped = OQuestionCardModel(record: questionRecord(status: .cancelled))
+        let skipped = AurotroneQuestionCardModel(record: questionRecord(status: .cancelled))
         #expect(skipped.terminalSummaryText(for: question) == "Skipped")
 
-        let expired = OQuestionCardModel(record: questionRecord(status: .expired))
+        let expired = AurotroneQuestionCardModel(record: questionRecord(status: .expired))
         #expect(expired.terminalSummaryText(for: question) == "Expired")
 
-        let unavailable = OQuestionCardModel(record: questionRecord())
+        let unavailable = AurotroneQuestionCardModel(record: questionRecord())
         unavailable.markRecoveryUnavailable()
         #expect(unavailable.status() == .unavailable)
         #expect(unavailable.terminalSummaryText(for: question) == "Unavailable")
@@ -255,7 +255,7 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `question card title is the question it asks`() {
-        #expect(OQuestionCardModel(record: questionRecord()).cardTitle == "Choose dinner")
+        #expect(AurotroneQuestionCardModel(record: questionRecord()).cardTitle == "Choose dinner")
 
         let questions = [
             Question(
@@ -269,7 +269,7 @@ struct ChatQuestionCardTests {
                 question: "Pick a drink",
                 options: [QuestionOption(label: "Water")]),
         ]
-        #expect(OQuestionCardModel(record: questionRecord(questions: questions)).cardTitle == "Choose dinner")
+        #expect(AurotroneQuestionCardModel(record: questionRecord(questions: questions)).cardTitle == "Choose dinner")
         let introduced = QuestionRecord(
             id: "ask_456",
             message: "Plan the evening",
@@ -277,18 +277,18 @@ struct ChatQuestionCardTests {
             createdatms: 1_000_000,
             expiresatms: 4_000_000_000_000,
             status: .pending)
-        #expect(OQuestionCardModel(record: introduced).cardTitle == "Plan the evening")
+        #expect(AurotroneQuestionCardModel(record: introduced).cardTitle == "Plan the evening")
 
-        let answered = OQuestionCardModel(record: questionRecord(
+        let answered = AurotroneQuestionCardModel(record: questionRecord(
             status: .answered,
             answers: QuestionAnswers(answers: ["meal": AnyCodable(["Pizza"])])))
         #expect(answered.terminalAnswer(for: answered.record.questions[0]) == "Pizza")
-        let skipped = OQuestionCardModel(record: questionRecord(status: .cancelled))
+        let skipped = AurotroneQuestionCardModel(record: questionRecord(status: .cancelled))
         #expect(skipped.terminalAnswer(for: skipped.record.questions[0]) == nil)
     }
 
     @Test func `question card skip transitions to persistent skipped summary`() {
-        let model = OQuestionCardModel(record: questionRecord())
+        let model = AurotroneQuestionCardModel(record: questionRecord())
 
         #expect(model.beginSkip())
         #expect(model.isSkipping)
@@ -300,14 +300,14 @@ struct ChatQuestionCardTests {
 
     @Test(arguments: [" synthetic-value \t\n", "   ", ""])
     func `secret draft preserves bytes`(value: String) {
-        let model = OQuestionCardModel(record: questionRecord(isSecret: true))
+        let model = AurotroneQuestionCardModel(record: questionRecord(isSecret: true))
         model.setOtherText(questionID: "meal", value: value)
         #expect(model.beginSubmission() == (value.isEmpty ? nil : ["meal": [value]]))
     }
 
     @Test(arguments: ["answered", "cancelled", "expired", "unavailable", "localExpiry", "localSkip", "recovery"])
     func `terminal state discards secret draft`(transition: String) {
-        let model = OQuestionCardModel(record: questionRecord(isSecret: true))
+        let model = AurotroneQuestionCardModel(record: questionRecord(isSecret: true))
         model.setOtherText(questionID: "meal", value: "synthetic-only-value")
         switch transition {
         case "answered": model.apply(resolved: .init(id: model.id, status: .answered))
@@ -325,7 +325,7 @@ struct ChatQuestionCardTests {
     }
 
     @Test func `host consent preserves proposal and allows empty override`() {
-        let model = OQuestionCardModel(record: questionRecord(
+        let model = AurotroneQuestionCardModel(record: questionRecord(
             isSecret: true,
             secretStore: .init(name: "TASK_TOKEN", kind: AnyCodable("secret"), allowedhosts: ["api.example.test"])))
         #expect(model.secretStoreAllowedHostsText == "api.example.test")
@@ -336,11 +336,11 @@ struct ChatQuestionCardTests {
         model.setOtherText(questionID: "meal", value: "   ")
         #expect(model.secretStoreAllowedHosts == [])
         #expect(model.canSubmit)
-        #expect(OQuestionCardModel(record: questionRecord()).secretStoreAllowedHosts == nil)
+        #expect(AurotroneQuestionCardModel(record: questionRecord()).secretStoreAllowedHosts == nil)
     }
 
     @Test func `only retryable validation preserves secret draft`() {
-        let model = OQuestionCardModel(record: questionRecord(isSecret: true))
+        let model = AurotroneQuestionCardModel(record: questionRecord(isSecret: true))
         model.setOtherText(questionID: "meal", value: "  synthetic-value  ")
         #expect(model.beginSubmission() != nil)
         model.failSubmission("Invalid hostname", preserveSecretDraft: true)

@@ -1,7 +1,7 @@
 import {
   GatewayClient,
   startGatewayClientWhenEventLoopReady,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   createMeetingVoiceCallGateway,
   joinMeetingViaVoiceCallGateway,
@@ -9,9 +9,9 @@ import {
   type MeetingVoiceCallGateway,
   type MeetingVoiceCallGatewayClient,
   type MeetingVoiceCallSurface,
-} from "o/plugin-sdk/meeting-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/meeting-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { GoogleMeetConfig } from "./config.js";
 
 const GOOGLE_MEET_VOICE_CALL_SURFACE: MeetingVoiceCallSurface = {

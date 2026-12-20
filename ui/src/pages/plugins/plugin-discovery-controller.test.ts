@@ -311,7 +311,7 @@ it("counts only settled manual searches across refresh, filters and connection i
     intent: "all",
     query: "memory",
     pageSize: 100,
-    searchSource: "o-control-ui",
+    searchSource: "aurotrone-control-ui",
   });
   expect(read().result).toEqual({ items: [entry(1)] });
 

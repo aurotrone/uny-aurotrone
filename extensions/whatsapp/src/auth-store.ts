@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatCliCommand } from "o/plugin-sdk/cli-runtime";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   assertNoSymlinkParents,
   isPathStrictlyInside,
-} from "o/plugin-sdk/file-access-runtime";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
 import {
   info,
   success,
   getChildLogger,
   defaultRuntime,
   type RuntimeEnv,
-} from "o/plugin-sdk/runtime-env";
-import { resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/runtime-env";
+import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveOAuthDir } from "./auth-store.runtime.js";
 import {
   assertWebCredsPathRegularFileOrMissing,

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getInternalToolExecutionPreparer } from "../../../../packages/agent-core/src/internal-hooks.js";
 import { runWithAgentToolExecutionContext } from "../../../../packages/agent-core/src/tool-execution-context.js";
 import { withTestTimeout } from "../../../../test/helpers/promise.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isEmbeddedMode, setEmbeddedMode } from "../../../infra/embedded-mode.js";
 import {
   EmbeddedPluginApprovalBroker,
@@ -30,7 +30,7 @@ import {
 } from "../../code-mode.js";
 import { runUntilCompleted } from "../../code-mode.test-support.js";
 import { createAgentHarnessPromptToolPolicy } from "../../harness/prompt-tool-policy.js";
-import { prepareOModelProfiles } from "../../model-profile.js";
+import { prepareAurotroneModelProfiles } from "../../model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "../../model-profiles/base.generated.js";
 import { wrapToolDefinition } from "../../sessions/tools/tool-definition-wrapper.js";
 import { makeAgentAssistantMessage } from "../../test-helpers/agent-message-fixtures.js";
@@ -49,11 +49,11 @@ import { createInstalledSkillTools } from "../../tools/installed-skill-tools.js"
 import { prepareEmbeddedAttemptClientTools } from "./attempt-client-tools.js";
 import { wrapEmbeddedAttemptToolWithActivity } from "./tool-activity-heartbeat.js";
 
-const CODE_MODE_CONFIG: OConfig = { tools: { codeMode: true, toolSearch: false } };
-const TOOL_SEARCH_CONFIG: OConfig = {
+const CODE_MODE_CONFIG: AurotroneConfig = { tools: { codeMode: true, toolSearch: false } };
+const TOOL_SEARCH_CONFIG: AurotroneConfig = {
   tools: { codeMode: false, toolSearch: { enabled: true, mode: "tools" } },
 };
-const CATALOGS_DISABLED_CONFIG: OConfig = {
+const CATALOGS_DISABLED_CONFIG: AurotroneConfig = {
   tools: { codeMode: false, toolSearch: false },
 };
 const RUN_CONTEXT = {
@@ -93,7 +93,7 @@ function pluginTool(
   return tool;
 }
 
-function seedCatalog(mode: "code-mode" | "tool-search", config: OConfig) {
+function seedCatalog(mode: "code-mode" | "tool-search", config: AurotroneConfig) {
   const catalogRef = createToolSearchCatalogRef();
   const context = { config, catalogRef, ...RUN_CONTEXT };
   const controlTools =
@@ -119,7 +119,7 @@ function prepare({
   toolSearchProfileDefaults,
   ...overrides
 }: Partial<Omit<PrepareParams, "attempt">> & {
-  attemptConfig?: OConfig;
+  attemptConfig?: AurotroneConfig;
   catalogRef?: ReturnType<typeof createToolSearchCatalogRef>;
 } = {}) {
   return prepareEmbeddedAttemptClientTools({
@@ -577,7 +577,7 @@ describe("prepareEmbeddedAttemptClientTools", () => {
   });
 
   it("partially defers client tools without losing registration, hooks, or call provenance", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: {
         toolSearch: {
           mode: "tools",
@@ -632,9 +632,9 @@ describe("prepareEmbeddedAttemptClientTools", () => {
   });
 
   it("keeps the selected profile's directory mode when client tools explicitly refresh", () => {
-    const baseProfileId = "o/base";
-    const profileId = "o/client-refresh";
-    const resolveProfile = prepareOModelProfiles(
+    const baseProfileId = "aurotrone/base";
+    const profileId = "aurotrone/client-refresh";
+    const resolveProfile = prepareAurotroneModelProfiles(
       {
         schemaVersion: 2,
         profiles: [
@@ -645,7 +645,7 @@ describe("prepareEmbeddedAttemptClientTools", () => {
             metadata: { namespace: "aurotrone", name: "client-refresh" },
             extends: baseProfileId,
             spec: {
-              "o.ai": {
+              "aurotrone.ai": {
                 schemaVersion: 1,
                 embedded: { chat: { defaults: { tools: { toolSearch: { mode: "directory" } } } } },
               },
@@ -661,7 +661,7 @@ describe("prepareEmbeddedAttemptClientTools", () => {
       { agent: profileId },
     );
     const include = [{ source: "client" as const }];
-    const config: OConfig = { tools: { toolSearch: { mode: "tools", include } } };
+    const config: AurotroneConfig = { tools: { toolSearch: { mode: "tools", include } } };
     const catalogRef = seedCatalog("tool-search", config);
     try {
       const result = prepare({
@@ -684,7 +684,7 @@ describe("prepareEmbeddedAttemptClientTools", () => {
   });
 
   it("ignores Tool Search selectors for independently engaged Code Mode client tools", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: {
         codeMode: true,
         toolSearch: { enabled: false, include: [], exclude: [{ name: "*" }] },

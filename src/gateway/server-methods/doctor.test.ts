@@ -35,7 +35,7 @@ describe("doctor.memory agent targeting", () => {
     getRuntimeConfig.mockReset().mockReturnValue({});
     listAgentIds.mockClear();
     resolveDefaultAgentId.mockReset().mockReturnValue("main");
-    resolveAgentWorkspaceDir.mockReset().mockReturnValue("/tmp/o");
+    resolveAgentWorkspaceDir.mockReset().mockReturnValue("/tmp/aurotrone");
     getMemorySearchManager.mockReset().mockResolvedValue({
       manager: null,
       error: "memory search unavailable",
@@ -81,7 +81,7 @@ describe("doctor.memory.status", () => {
   beforeEach(() => {
     getRuntimeConfig.mockReset().mockReturnValue({});
     resolveDefaultAgentId.mockClear();
-    resolveAgentWorkspaceDir.mockReset().mockReturnValue("/tmp/o");
+    resolveAgentWorkspaceDir.mockReset().mockReturnValue("/tmp/aurotrone");
     resolveMemorySearchConfig.mockReset().mockReturnValue({ enabled: true });
     getMemorySearchManager.mockReset();
   });

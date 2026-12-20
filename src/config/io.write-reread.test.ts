@@ -5,13 +5,13 @@ import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { startGatewayConfigReloader } from "../gateway/config-reload.js";
 import { createWatcherMock } from "../gateway/config-reload.watcher.test-support.js";
-import * as tmpDirOwner from "../infra/tmp-o-dir.js";
+import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
@@ -31,8 +31,8 @@ import {
   type RuntimeConfigSnapshotRefreshHandler,
 } from "./runtime-snapshot.js";
 import * as configFileSource from "./source-file.js";
-import { withTempHome, writeOConfig } from "./test-helpers.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.o.js";
+import { withTempHome, writeAurotroneConfig } from "./test-helpers.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.aurotrone.js";
 import { withConfigWriteLock } from "./write-lock.js";
 
 const original = '{"gateway":{"mode":"local","port":18789}}\n';
@@ -81,7 +81,7 @@ function expectPostCommitError(
   });
 }
 
-const workerRoots = createSuiteTempRootTracker({ prefix: "o-config-reread-workers-" });
+const workerRoots = createSuiteTempRootTracker({ prefix: "aurotrone-config-reread-workers-" });
 const workers = createConfigIoWorkerFixture();
 beforeAll(async () => {
   await workers.setup(await workerRoots.setup());
@@ -94,7 +94,7 @@ afterAll(async () => {
 afterEach(() => {
   setRuntimeConfigSnapshotRefreshHandler(null);
   clearRuntimeConfigSnapshot();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -105,7 +105,7 @@ const withJournal = (
   withTempHome(async (home) => {
     const configPath = path.join(home, ".aurotrone", "aurotrone.json");
     const tmp = vi
-      .spyOn(tmpDirOwner, "resolvePreferredOTmpDir")
+      .spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir")
       .mockReturnValue(await fs.mkdtemp(path.join(home, "coordinator-")));
     try {
       await withEnvAsync(
@@ -129,7 +129,7 @@ const withJournal = (
           ),
       );
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       tmp.mockRestore();
     }
   });
@@ -171,7 +171,7 @@ async function reconcileStartup(snapshot: ConfigFileSnapshot) {
 
 it("shares raw snapshot hashes between config writes and gateway startup reconciliation", async () => {
   await withJournal(async (io, home, configPath) => {
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     using prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
     const write = await io.writeConfigFile({ gateway: { port: 18789 } });
     expect(prepare.mock.calls.filter(([sql]) => sql.includes("diagnostic_events"))).toEqual([]);
@@ -180,7 +180,7 @@ it("shares raw snapshot hashes between config writes and gateway startup reconci
     expect(await latestSlot(home)).toMatchObject({ rawHash: write.persistedHash });
     await reconcileStartup(writtenSnapshot);
     expect(externalRecords(home)).toEqual([]);
-    const handEditedAuthoredConfig = structuredClone(writtenSnapshot.parsed) as OConfig;
+    const handEditedAuthoredConfig = structuredClone(writtenSnapshot.parsed) as AurotroneConfig;
     handEditedAuthoredConfig.gateway = { ...handEditedAuthoredConfig.gateway, port: 18790 };
     await fs.writeFile(configPath, `${JSON.stringify(handEditedAuthoredConfig, null, 2)}\n`);
     const handEditedSnapshot = await readConfigFileSnapshotForRuntimeTransaction({});
@@ -215,7 +215,7 @@ it("reseeds a shared state slot when the gateway starts for another config path"
 
 it("preserves committed source provenance when the post-write reread is invalid", async () => {
   await withTempHome(async (home) => {
-    const configPath = await writeOConfig(home, {
+    const configPath = await writeAurotroneConfig(home, {
       gateway: { mode: "local", port: 18789 },
       agents: { entries: { main: {} }, defaults: { compaction: {} } },
     });

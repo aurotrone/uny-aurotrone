@@ -9,8 +9,8 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { enqueueKeyedTask } from "../../plugin-sdk/keyed-async-queue.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { sleep } from "../../utils/sleep.js";
 import {
   assertManagedWorktreeRemovalComplete,
@@ -48,7 +48,7 @@ type WorktreeRunLease = {
 };
 
 type WorktreeRunSource = {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   record: ManagedWorktreeRecord;
 };
 
@@ -59,7 +59,7 @@ const gitLockTransitionTails = new Map<string, Promise<void>>();
 
 type LeaseCleanup = {
   env: NodeJS.ProcessEnv;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   id: string;
   token: string;
   rowDeleted: boolean;
@@ -75,7 +75,7 @@ export function withGitLockTransition<T>(id: string, task: () => Promise<T>): Pr
   return enqueueKeyedTask({ tails: gitLockTransitionTails, key: id, task });
 }
 
-async function retainGitLock(context: OStateWorkerContext, id: string): Promise<void> {
+async function retainGitLock(context: AurotroneStateWorkerContext, id: string): Promise<void> {
   await withGitLockTransition(id, async () => {
     const held = heldGitLocks.get(id) ?? { refcount: 0, gitLocked: false };
     const needsLock = held.refcount === 0 && !held.gitLocked;
@@ -146,7 +146,7 @@ export async function resolveWorktreeForPath(params: {
   sessionEntry?: { worktree?: { id: string } };
   candidatePaths: Array<string | undefined>;
 }): Promise<WorktreeRunSource | undefined> {
-  const context = captureOStateWorkerContext({ env: process.env });
+  const context = captureAurotroneStateWorkerContext({ env: process.env });
   const boundId = params.sessionEntry?.worktree?.id;
   if (boundId !== undefined) {
     const record = await readRegistryWorktree(context, boundId);
@@ -302,7 +302,7 @@ async function acquireWorktreeRunLeaseInScope(
   opts: NonNullable<Parameters<typeof acquireWorktreeRunLease>[1]>,
 ): Promise<WorktreeRunLease> {
   const env = opts.env ?? process.env;
-  const context = opts.source?.context ?? captureOStateWorkerContext({ env });
+  const context = opts.source?.context ?? captureAurotroneStateWorkerContext({ env });
   const observed = opts.source?.record;
   if (observed && observed.id !== id) {
     throw new Error("Worktree run source belongs to another worktree");
@@ -401,7 +401,7 @@ const testing = {
 };
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.worktreeRunLeaseTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.worktreeRunLeaseTestApi")] = {
     testing,
   };
 }

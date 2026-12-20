@@ -44,7 +44,7 @@ suite.define(() => {
           },
           { id: "check", name: "exec", arguments: { command: "pnpm test release-notes" } },
         ];
-        const messages: (Record<string, unknown> & { __o?: Record<string, unknown> })[] = [
+        const messages: (Record<string, unknown> & { __aurotrone?: Record<string, unknown> })[] = [
           { role: "user", content: "Check the release notes." },
           {
             role: "assistant",
@@ -62,15 +62,15 @@ suite.define(() => {
           })),
           ...["first", "second"].map((itemId) => ({
             role: "system",
-            __o: { kind: "compaction", itemId, tokensBefore: 80000, tokensAfter: 20000 },
+            __aurotrone: { kind: "compaction", itemId, tokensBefore: 80000, tokensAfter: 20000 },
           })),
           { role: "assistant", ...provider, content: final, stopReason: "stop" },
         ];
         messages.forEach((message, index) =>
           Object.assign(message, {
             timestamp: now - 10000 + index * 1000,
-            __o: {
-              ...message["__o"],
+            __aurotrone: {
+              ...message["__aurotrone"],
               id: String(index),
               seq: index + 1,
               runId,

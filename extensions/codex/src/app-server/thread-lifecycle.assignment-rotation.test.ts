@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { embeddedAgentLog, AUROTRONE_VERSION } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { embeddedAgentLog, AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   claimCodexAppServerLiveThread,
@@ -285,7 +285,7 @@ describe("native assignment custody across ordinary parent rotation", () => {
       },
     };
     const identity = (version: string) => ({
-      userAgent: `o/0.164.0 (Linux) (aurotrone; ${version})`,
+      userAgent: `aurotrone/0.164.0 (Linux) (aurotrone; ${version})`,
       serverVersion: "0.164.0",
       codexHome: "/home/agent",
       platformFamily: "unix",

@@ -1,10 +1,10 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveAgentSkillsRoot } from "../loading/skill-paths.js";
 
 export function workshopPluginConfig(
   settings: Record<string, unknown>,
-  base: OConfig = {},
-): OConfig {
+  base: AurotroneConfig = {},
+): AurotroneConfig {
   return {
     ...base,
     plugins: {
@@ -16,7 +16,7 @@ export function workshopPluginConfig(
 }
 
 export function resolveWorkshopSkillsDir(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {

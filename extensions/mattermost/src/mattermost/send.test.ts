@@ -1,10 +1,10 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   chunkMarkdownTextWithMode,
   resolveChunkMode,
   resolveTextChunkLimit,
-} from "o/plugin-sdk/reply-chunking";
+} from "aurotrone/plugin-sdk/reply-chunking";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setMattermostRuntime } from "../runtime.js";
 import type * as Client from "./client.js";

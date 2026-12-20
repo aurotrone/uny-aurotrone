@@ -4,7 +4,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { sqliteWorkerPreloadEnv } from "./sqlite-worker-preload.test-support.js";
@@ -14,14 +14,14 @@ export async function withUsageWorkerPreload(
   preload: string,
   operation: () => Promise<void>,
 ) {
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await closeStateDatabaseForTest();
   await withEnvAsync({ AUROTRONE_STATE_DIR: root, ...sqliteWorkerPreloadEnv(preload) }, async () => {
     setRuntimeConfigSnapshot({});
     try {
       await operation();
     } finally {
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       await closeStateDatabaseForTest();
       clearRuntimeConfigSnapshot();
     }

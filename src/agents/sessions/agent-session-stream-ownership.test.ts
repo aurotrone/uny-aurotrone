@@ -234,7 +234,7 @@ it.each([
     if (hasItemDone) {
       const signature = JSON.parse(thinking.thinkingSignature ?? "null");
       expect(signature).toMatchObject({ id: "rs_test" });
-      expect(thinking).toHaveProperty("oReasoningReplay", replayMetadata);
+      expect(thinking).toHaveProperty("aurotroneReasoningReplay", replayMetadata);
       expect(signature).toHaveProperty("encrypted_content", "synthetic-ciphertext");
     }
     expect(Object.isFrozen(thinking)).toBe(true);
@@ -260,9 +260,9 @@ it.each([
     if (reasoning.encrypted_content) {
       expect(serializedInput).toContain('"encrypted_content":"synthetic-ciphertext"');
     } else {
-      expect(thinking).not.toHaveProperty("oReasoningReplay");
+      expect(thinking).not.toHaveProperty("aurotroneReasoningReplay");
       expect(serializedInput).not.toContain('"encrypted_content":"synthetic-ciphertext"');
     }
-    expect(serializedInput).not.toContain("oReasoningReplay");
+    expect(serializedInput).not.toContain("aurotroneReasoningReplay");
   },
 );

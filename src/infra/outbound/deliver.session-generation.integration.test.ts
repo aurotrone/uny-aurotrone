@@ -3,8 +3,8 @@ import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getDeliveryQueueEntryStatus } from "../delivery-queue-sqlite.test-support.js";
 import {
   createDeliveryBarrier,
@@ -22,7 +22,7 @@ const queueStatus = (id: string) =>
   getDeliveryQueueEntryStatus("outbound-session-generation-v1", id);
 
 function fixture() {
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const sessionKey = "agent:main:result-generation";
   const entry = { sessionId: "result-generation", lifecycleRevision: "original", updatedAt: 1 };
   writeSessionEntry(database, sessionKey, entry);
@@ -54,7 +54,7 @@ function fixture() {
 it.each(["original", "reset"])(
   "rechecks %s generation after awaited dispatch preparation",
   async (revision) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { update, send, dispatch, queued } = fixture();
       const gate = createDeliveryBarrier();
       send.mockResolvedValue({ messageId: "result" });
@@ -88,7 +88,7 @@ it.each(["original", "reset"])(
 );
 
 it("retains a completed result through temporary lifecycle unavailability", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const { generation, update, send, dispatch, queued } = fixture();
     const gate = createDeliveryBarrier();
     const mutation = runSessionMutation({
@@ -144,7 +144,7 @@ it("retains a completed result through temporary lifecycle unavailability", asyn
 });
 
 it("replays queued results to the conversation key across a reset", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { generation, update, send } = fixture();
     const enqueue = (id: string) =>
       enqueueDeliveryOnce(

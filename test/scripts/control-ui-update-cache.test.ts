@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reports payload roots and cycles without treating source maps as chunk dependencies", () => {
-  const root = tempDirs.make("o-update-cache-");
+  const root = tempDirs.make("aurotrone-update-cache-");
   const builds = ["base", "head"].map((side, index) => {
     const directory = path.join(root, side);
     fs.mkdirSync(path.join(directory, "assets"), { recursive: true });

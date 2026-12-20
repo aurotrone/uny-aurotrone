@@ -19,7 +19,7 @@ import {
   tryBorrowGatewayStateOwner,
 } from "./gateway-state-owner.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const cleanup: (() => Promise<unknown>)[] = [];
@@ -64,12 +64,12 @@ async function acquireOnHost(role: "maintenance" | "gateway" = "maintenance") {
     throw new Error("Gateway ownership was not acquired");
   }
   cleanup.push(lock.release);
-  return { lock, databasePath: path.join(stateDir, "state", "o.sqlite") };
+  return { lock, databasePath: path.join(stateDir, "state", "aurotrone.sqlite") };
 }
 
 function ownerBackends(schemaPrefix: string) {
   const key = createHash("sha256")
-    .update(`o.gateway-owner:${schemaPrefix}`)
+    .update(`aurotrone.gateway-owner:${schemaPrefix}`)
     .digest()
     .readBigUInt64BE();
   return query<{ pid: number }>(
@@ -127,7 +127,7 @@ describe.skipIf(!connection)("Gateway ownership with ownership installation", ()
           .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
       ),
     );
-    await expect(refused).rejects.not.toThrow(/o\.sqlite/);
+    await expect(refused).rejects.not.toThrow(/aurotrone\.sqlite/);
 
     await first.lock.release();
     await first.lock.release();

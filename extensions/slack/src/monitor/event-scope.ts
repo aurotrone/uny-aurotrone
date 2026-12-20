@@ -1,6 +1,6 @@
 import type { WebClient, WebClientOptions } from "@slack/web-api";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getSlackListenerWriteClient } from "../client.js";
 import type { SlackInstallationIdentity } from "./enterprise-install.js";
 

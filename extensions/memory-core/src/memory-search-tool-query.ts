@@ -10,9 +10,9 @@ import {
   type MemorySearchRuntimeDebug,
   type MemorySearchResult,
   type MemorySource,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-runtime-core";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { captureMemoryRebuildNotice } from "./memory-rebuild-notice.js";
 import { filterMemorySearchHitsBySessionVisibility } from "./session-search-visibility.js";
 import { buildMemorySearchUnavailableResult } from "./tools.shared.js";
@@ -49,11 +49,11 @@ type MemorySearchToolQuery = {
   requestedCorpus?: "memory" | "wiki" | "all" | "sessions";
   sessionKey?: string;
   activeProjectKeys?: readonly string[];
-  conversationRecall?: OPluginToolContext["conversationRecall"];
+  conversationRecall?: AurotronePluginToolContext["conversationRecall"];
 };
 
 type MemorySearchToolVisibility = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sandboxed: boolean;
 };

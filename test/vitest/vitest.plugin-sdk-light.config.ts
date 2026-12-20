@@ -5,7 +5,7 @@ export function createPluginSdkLightVitestConfig(env?: Record<string, string | u
   return createScopedVitestConfig(pluginSdkLightTestFiles, {
     dir: "src",
     env,
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
     intersectIncludeFile: true,
     name: "plugin-sdk-light",
     passWithNoTests: true,

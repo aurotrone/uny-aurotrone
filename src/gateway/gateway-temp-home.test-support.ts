@@ -24,7 +24,7 @@ export const GATEWAY_TEST_ENV_KEYS = [
 ] as const;
 
 async function createEmptyBundledPluginsDir(tempHome: string): Promise<string> {
-  const bundledPluginsDir = path.join(tempHome, "o-test-empty-bundled-plugins");
+  const bundledPluginsDir = path.join(tempHome, "aurotrone-test-empty-bundled-plugins");
   await fs.mkdir(bundledPluginsDir, { recursive: true });
   return bundledPluginsDir;
 }

@@ -7,8 +7,8 @@ title: "Policy plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Adds policy-backed doctor checks for workspace conformance.
 
@@ -21,7 +21,7 @@ Adds policy-backed doctor checks for workspace conformance.
 
 - CLI commands: `aurotrone policy`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Behavior
 
@@ -79,7 +79,7 @@ for its selector. Overlay rules are additional claims, so they do not weaken
 top-level policy and can produce their own findings when the same observed
 config violates both scopes.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->
 
 ## Related docs
 

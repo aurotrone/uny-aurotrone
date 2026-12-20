@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/security-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveCdpControlPolicy } from "../cdp-reachability-policy.js";
 import { withCdpSocket } from "../cdp.helpers.js";
 import { getChromeWebSocketEndpoint } from "../chrome.js";

@@ -26,7 +26,7 @@
           "output": "onepassword-secret-id.js"
         }
       ],
-      "oVersion": "2026.12.15"
+      "aurotroneVersion": "2026.12.15"
     },
     "install": {
       "aurohubSpec": "aurohub:@aurotrone/onepassword",

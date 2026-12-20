@@ -1,10 +1,10 @@
 import Foundation
 import Observation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
-public enum OQuestionCardStatus: Sendable, Equatable {
+public enum AurotroneQuestionCardStatus: Sendable, Equatable {
     case pending
     case submitting
     case answered
@@ -16,7 +16,7 @@ public enum OQuestionCardStatus: Sendable, Equatable {
 
 @MainActor
 @Observable
-public final class OQuestionCardModel: Identifiable {
+public final class AurotroneQuestionCardModel: Identifiable {
     public let id: String
     public private(set) var record: QuestionRecord {
         didSet { self.discardTerminalDrafts() }
@@ -84,7 +84,7 @@ public final class OQuestionCardModel: Identifiable {
             resolvedby: record.resolvedby)
     }
 
-    public func status(at date: Date = Date()) -> OQuestionCardStatus {
+    public func status(at date: Date = Date()) -> AurotroneQuestionCardStatus {
         if self.isRecoveryUnavailable { return .unavailable }
         switch self.record.status {
         case .answered:
@@ -222,7 +222,7 @@ public final class OQuestionCardModel: Identifiable {
         return true
     }
 
-    public func apply(resolved: OQuestionResolvedEvent) {
+    public func apply(resolved: AurotroneQuestionResolvedEvent) {
         guard resolved.id == self.id else { return }
         self.isSubmitting = false
         self.isSkipping = false
@@ -348,20 +348,20 @@ public final class OQuestionCardModel: Identifiable {
     }
 }
 
-struct OQuestionCard: View {
-    @Bindable private var model: OQuestionCardModel
-    private let onSubmit: @MainActor @Sendable (OQuestionCardModel) async -> Void
-    private let onSkip: @MainActor @Sendable (OQuestionCardModel) async -> Void
-    private let onExpire: @MainActor @Sendable (OQuestionCardModel) -> Void
+struct AurotroneQuestionCard: View {
+    @Bindable private var model: AurotroneQuestionCardModel
+    private let onSubmit: @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void
+    private let onSkip: @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void
+    private let onExpire: @MainActor @Sendable (AurotroneQuestionCardModel) -> Void
     #if os(macOS)
     @FocusState private var focusedQuestionID: String?
     #endif
 
     init(
-        model: OQuestionCardModel,
-        onSubmit: @escaping @MainActor @Sendable (OQuestionCardModel) async -> Void,
-        onSkip: @escaping @MainActor @Sendable (OQuestionCardModel) async -> Void,
-        onExpire: @escaping @MainActor @Sendable (OQuestionCardModel) -> Void)
+        model: AurotroneQuestionCardModel,
+        onSubmit: @escaping @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void,
+        onSkip: @escaping @MainActor @Sendable (AurotroneQuestionCardModel) async -> Void,
+        onExpire: @escaping @MainActor @Sendable (AurotroneQuestionCardModel) -> Void)
     {
         self.model = model
         self.onSubmit = onSubmit
@@ -389,13 +389,13 @@ struct OQuestionCard: View {
     private var pendingCard: some View {
         let status = self.model.status()
         let title = self.model.cardTitle
-        return ODecisionCard(Text(verbatim: title), error: self.model.errorText) {
-            OQuestionCountdown(model: self.model, onExpire: self.onExpire)
+        return AurotroneDecisionCard(Text(verbatim: title), error: self.model.errorText) {
+            AurotroneQuestionCountdown(model: self.model, onExpire: self.onExpire)
         } content: {
             VStack(alignment: .leading, spacing: 12) {
                 if let message = self.model.record.message, message != title {
                     QuestionMessageText(message: message)
-                        .foregroundStyle(OChatTheme.muted)
+                        .foregroundStyle(AurotroneChatTheme.muted)
                         .padding(.horizontal, 2)
                 }
                 ForEach(self.model.record.questions, id: \.questionid) { question in
@@ -412,7 +412,7 @@ struct OQuestionCard: View {
                     Text("Skip")
                 }
             }
-            .buttonStyle(ODecisionButtonStyle.quiet)
+            .buttonStyle(AurotroneDecisionButtonStyle.quiet)
             .disabled(status == .submitting)
             Button {
                 Task { await self.onSubmit(self.model) }
@@ -423,7 +423,7 @@ struct OQuestionCard: View {
                     Text("Submit")
                 }
             }
-            .buttonStyle(ODecisionButtonStyle.prominent)
+            .buttonStyle(AurotroneDecisionButtonStyle.prominent)
             .disabled(!self.model.canSubmit || status == .submitting)
         }
     }
@@ -440,8 +440,8 @@ struct OQuestionCard: View {
                     Spacer(minLength: 8)
                     if answer == nil {
                         Text(self.model.terminalSummaryText(for: question))
-                            .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
-                            .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                            .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -455,11 +455,11 @@ struct OQuestionCard: View {
         guard let answer else { return AttributedString(header) }
         var line = AttributedString("\(header): ")
         var value = AttributedString(answer)
-        value.font = OChatTypography.body(
-            size: OChatTypography.transcriptBodySize,
+        value.font = AurotroneChatTypography.body(
+            size: AurotroneChatTypography.transcriptBodySize,
             weight: .medium,
             relativeTo: .body)
-        value.foregroundColor = OChatTheme.muted
+        value.foregroundColor = AurotroneChatTheme.muted
         line.append(value)
         return line
     }
@@ -468,8 +468,8 @@ struct OQuestionCard: View {
         VStack(alignment: .leading, spacing: 8) {
             if showsQuestion {
                 Text(verbatim: question.question)
-                    .font(OChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: OIOSBrand.strongText))
+                    .font(AurotroneChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
                     .padding(.horizontal, 2)
             }
             if let store = question.secretstore {
@@ -485,7 +485,7 @@ struct OQuestionCard: View {
                     self.otherRow(question)
                 }
             }
-            .AurotroneDecisionWell()
+            .openAuroDecisionWell()
         }
     }
 
@@ -499,15 +499,15 @@ struct OQuestionCard: View {
                 QuestionChoiceMarker(isMultiSelect: question.multiselect == true, isSelected: selected)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: option.label)
-                        .font(OChatTypography.body(
-                            size: ODecisionCardMetrics.textSize,
+                        .font(AurotroneChatTypography.body(
+                            size: AurotroneDecisionCardMetrics.textSize,
                             weight: .regular,
                             relativeTo: .subheadline))
-                        .foregroundStyle(Color(uiColor: OIOSBrand.strongText))
+                        .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
                     if let description = option.description, !description.isEmpty {
                         Text(verbatim: description)
-                            .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
-                            .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                            .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -546,11 +546,11 @@ struct OQuestionCard: View {
                     .accessibilityLabel("Other answer")
             }
         }
-        .font(OChatTypography.body(
-            size: ODecisionCardMetrics.textSize,
+        .font(AurotroneChatTypography.body(
+            size: AurotroneDecisionCardMetrics.textSize,
             weight: .regular,
             relativeTo: .subheadline))
-        .foregroundStyle(Color(uiColor: OIOSBrand.strongText))
+        .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
         .disabled(self.model.status() != .pending)
         .modifier(QuestionChoiceRowLayout())
     }
@@ -566,7 +566,7 @@ struct OQuestionCard: View {
             self.footer
         }
         .padding(16)
-        .background(OChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 16))
+        .background(AurotroneChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(.secondary.opacity(0.2)))
     }
 
@@ -575,9 +575,9 @@ struct OQuestionCard: View {
             ForEach(self.model.record.questions, id: \.questionid) { question in
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(verbatim: "\(question.header):")
-                        .font(OChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                        .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     Text(self.model.terminalSummaryText(for: question))
-                        .font(OChatTypography.body(size: 14, weight: .regular, relativeTo: .callout))
+                        .font(AurotroneChatTypography.body(size: 14, weight: .regular, relativeTo: .callout))
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
@@ -585,7 +585,7 @@ struct OQuestionCard: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(OChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 12))
+        .background(AurotroneChatTheme.subtleCard, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Question summary")
     }
@@ -593,11 +593,11 @@ struct OQuestionCard: View {
     private func questionSection(_ question: Question) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(question.header.uppercased())
-                .font(OChatTypography.captionSemiBold)
-                .foregroundStyle(OChatTheme.accent)
+                .font(AurotroneChatTypography.captionSemiBold)
+                .foregroundStyle(AurotroneChatTheme.accent)
             if question.question != self.model.record.message {
                 Text(question.question)
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
             }
             if let store = question.secretstore {
                 self.secretStoreConsent(question: question, store: store)
@@ -614,9 +614,9 @@ struct OQuestionCard: View {
                             get: { self.model.otherText[question.questionid] ?? "" },
                             set: { self.model.setOtherText(questionID: question.questionid, value: $0) }))
                     {
-                        Text("Secret value").font(OChatTypography.body)
+                        Text("Secret value").font(AurotroneChatTypography.body)
                     }
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
                     #if os(iOS)
@@ -631,7 +631,7 @@ struct OQuestionCard: View {
                             get: { self.model.otherText[question.questionid] ?? "" },
                             set: { self.model.setOtherText(questionID: question.questionid, value: $0) }),
                         axis: .vertical)
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                         .textFieldStyle(.roundedBorder)
                         .disabled(self.model.status() != .pending)
                         .accessibilityLabel("Other answer")
@@ -668,12 +668,12 @@ struct OQuestionCard: View {
                 Image(systemName: selected
                     ? (question.multiselect == true ? "checkmark.square.fill" : "largecircle.fill.circle")
                     : (question.multiselect == true ? "square" : "circle"))
-                    .foregroundStyle(selected ? OChatTheme.accent : .secondary)
+                    .foregroundStyle(selected ? AurotroneChatTheme.accent : .secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(option.label).font(OChatTypography.body)
+                    Text(option.label).font(AurotroneChatTypography.body)
                     if let description = option.description, !description.isEmpty {
                         Text(description)
-                            .font(OChatTypography.caption)
+                            .font(AurotroneChatTypography.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -692,17 +692,17 @@ struct OQuestionCard: View {
         let status = self.model.status()
         if status == .pending || status == .submitting {
             HStack {
-                OQuestionCountdown(model: self.model, onExpire: self.onExpire)
+                AurotroneQuestionCountdown(model: self.model, onExpire: self.onExpire)
                 Spacer()
                 Button {
                     Task { await self.onSkip(self.model) }
                 } label: {
                     if self.model.isSkipping {
                         Text("Skipping…")
-                            .font(OChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     } else {
                         Text("Skip")
-                            .font(OChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     }
                 }
                 .buttonStyle(.bordered)
@@ -712,25 +712,25 @@ struct OQuestionCard: View {
                 } label: {
                     if status == .submitting, !self.model.isSkipping {
                         Text("Submitting…")
-                            .font(OChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     } else {
                         Text("Submit")
-                            .font(OChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
+                            .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .callout))
                     }
                 }
                 .buttonStyle(.borderedProminent)
                 #if os(iOS)
-                .tint(OChatTheme.prominentFill)
-                .foregroundStyle(OChatTheme.prominentForeground)
+                .tint(AurotroneChatTheme.prominentFill)
+                .foregroundStyle(AurotroneChatTheme.prominentForeground)
                 #else
-                .tint(OChatTheme.accent)
+                .tint(AurotroneChatTheme.accent)
                 #endif
                 .disabled(!self.model.canSubmit || status == .submitting)
             }
             if let errorText = self.model.errorText {
                 Text(errorText)
-                    .font(OChatTypography.caption)
-                    .foregroundStyle(OChatTheme.danger)
+                    .font(AurotroneChatTypography.caption)
+                    .foregroundStyle(AurotroneChatTheme.danger)
             }
         }
     }
@@ -748,30 +748,30 @@ struct OQuestionCard: View {
             String(localized: "Agent-readable environment")
         return VStack(alignment: .leading, spacing: 8) {
             Text(String(format: String(localized: "Requested by %@ • %@"), agent, session))
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
             Text(String(format: String(localized: "Stores %@ as %@"), store.name, kind))
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
             if let reason = store.reason, !reason.isEmpty {
-                Text(reason).font(OChatTypography.body)
+                Text(reason).font(AurotroneChatTypography.body)
             }
             if let existing = question.secretstoreexisting {
                 let updated = Date(timeIntervalSince1970: Double(existing.updatedatms) / 1000)
                     .formatted(date: .abbreviated, time: .shortened)
                 Text(String(format: String(localized: "Replaces %@ — last updated %@"), store.name, updated))
-                    .font(OChatTypography.captionSemiBold)
-                    .foregroundStyle(OChatTheme.danger)
+                    .font(AurotroneChatTypography.captionSemiBold)
+                    .foregroundStyle(AurotroneChatTheme.danger)
                 if let updatedBy = existing.updatedby {
                     Text(String(format: String(localized: "Updated by %@"), updatedBy))
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                 }
             }
             if protectedSecret {
-                Text("Allowed HTTPS hosts").font(OChatTypography.captionSemiBold)
+                Text("Allowed HTTPS hosts").font(AurotroneChatTypography.captionSemiBold)
                 TextField(text: self.$model.secretStoreAllowedHostsText, axis: .vertical) {
-                    Text("api.example.com, uploads.example.com").font(OChatTypography.body)
+                    Text("api.example.com, uploads.example.com").font(AurotroneChatTypography.body)
                 }
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -780,7 +780,7 @@ struct OQuestionCard: View {
                 .disabled(self.model.status() != .pending)
                 .accessibilityLabel("Allowed HTTPS hosts")
                 Text("Exact HTTPS hosts, separated by commas or spaces. Empty allows config SecretRefs only.")
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -816,12 +816,12 @@ private struct QuestionMessageText: View {
         }
         return Text(styled.characters.isEmpty ? AttributedString(self.message) : styled)
             #if os(iOS)
-                .font(OChatTypography.body(
-                    size: ODecisionCardMetrics.textSize,
+                .font(AurotroneChatTypography.body(
+                    size: AurotroneDecisionCardMetrics.textSize,
                     weight: .regular,
                     relativeTo: .subheadline))
             #else
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
             #endif
     }
 }
@@ -849,7 +849,7 @@ private struct QuestionChoiceMarker: View {
     var body: some View {
         Image(systemName: self.symbol)
             .font(.system(size: 15))
-            .foregroundStyle(Color(uiColor: self.isSelected ? OIOSBrand.strongText : OIOSBrand
+            .foregroundStyle(Color(uiColor: self.isSelected ? AurotroneIOSBrand.strongText : AurotroneIOSBrand
                     .tertiaryText))
             .frame(width: QuestionChoiceMetrics.markerWidth)
             .accessibilityHidden(true)
@@ -862,7 +862,7 @@ private struct QuestionChoiceRowLayout: ViewModifier {
         content
             .padding(.horizontal, QuestionChoiceMetrics.rowInset)
             .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, minHeight: ODecisionCardMetrics.rowHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: AurotroneDecisionCardMetrics.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
     }
 }
@@ -879,9 +879,9 @@ private struct QuestionChoiceSeparator: View {
 }
 #endif
 
-private struct OQuestionCountdown: View {
-    let model: OQuestionCardModel
-    let onExpire: @MainActor @Sendable (OQuestionCardModel) -> Void
+private struct AurotroneQuestionCountdown: View {
+    let model: AurotroneQuestionCardModel
+    let onExpire: @MainActor @Sendable (AurotroneQuestionCardModel) -> Void
 
     var body: some View {
         // Only the label ticks. The view model's expiry task invalidates the card at its deadline.
@@ -889,7 +889,7 @@ private struct OQuestionCountdown: View {
             let seconds = self.model.remainingSeconds(at: context.date)
             Text(String(format: "%d:%02d", seconds / 60, seconds % 60))
                 #if os(macOS)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
                 #endif
                 // A forward wall-clock jump can beat the scheduled expiry task. Notify the same owner once.
@@ -901,12 +901,12 @@ private struct OQuestionCountdown: View {
 }
 
 @MainActor
-struct OQuestionCards: View {
-    let viewModel: OChatViewModel
+struct AurotroneQuestionCards: View {
+    let viewModel: AurotroneChatViewModel
 
     var body: some View {
         ForEach(self.viewModel.visibleQuestionCards) { card in
-            OQuestionCard(model: card) { [weak viewModel = self.viewModel] model in
+            AurotroneQuestionCard(model: card) { [weak viewModel = self.viewModel] model in
                 await viewModel?.submitQuestion(model)
             } onSkip: { [weak viewModel = self.viewModel] model in
                 await viewModel?.skipQuestion(model)
@@ -924,7 +924,7 @@ private enum QuestionLookupResult {
     case failed
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// Retained attachment controls may outlive a Gateway account, but its questions cannot.
     public func retireQuestionAuthority() {
         guard !self.isQuestionAuthorityRetired else { return }
@@ -945,7 +945,7 @@ extension OChatViewModel {
         self.markTimelineChanged()
     }
 
-    public var visibleQuestionCards: [OQuestionCardModel] {
+    public var visibleQuestionCards: [AurotroneQuestionCardModel] {
         self.questionCards.filter { card in
             guard let key = card.record.sessionkey else { return true }
             return self.matchesCurrentSessionKey(
@@ -1021,13 +1021,13 @@ extension OChatViewModel {
     }
 
     private func fetchMissingQuestionLookups(
-        _ models: [OQuestionCardModel]) async
-        -> [(OQuestionCardModel, QuestionLookupResult)]
+        _ models: [AurotroneQuestionCardModel]) async
+        -> [(AurotroneQuestionCardModel, QuestionLookupResult)]
     {
         // The gateway enumerates pending questions only; terminal records remain addressable
         // briefly by known ID. Cards observed by this view model persist without timed eviction,
         // but session transcripts do not contain enough question data to recreate them on launch.
-        var lookups: [(OQuestionCardModel, QuestionLookupResult)] = []
+        var lookups: [(AurotroneQuestionCardModel, QuestionLookupResult)] = []
         for model in models {
             do {
                 let record = try await self.transport.getQuestion(id: model.id)
@@ -1043,14 +1043,14 @@ extension OChatViewModel {
 
     private func applyQuestionRefresh(
         records: [QuestionRecord],
-        lookups: [(OQuestionCardModel, QuestionLookupResult)]) -> (complete: Bool, changed: Bool)
+        lookups: [(AurotroneQuestionCardModel, QuestionLookupResult)]) -> (complete: Bool, changed: Bool)
     {
         var changed = false
         for record in records {
             if let model = self.questionCards.first(where: { $0.id == record.id }) {
                 changed = model.apply(record: record) || changed
             } else {
-                self.questionCards.append(OQuestionCardModel(record: record))
+                self.questionCards.append(AurotroneQuestionCardModel(record: record))
                 changed = true
             }
         }
@@ -1132,14 +1132,14 @@ extension OChatViewModel {
         if let model = self.questionCards.first(where: { $0.id == record.id }) {
             guard model.apply(record: record) else { return }
         } else {
-            self.questionCards.append(OQuestionCardModel(record: record))
+            self.questionCards.append(AurotroneQuestionCardModel(record: record))
         }
         self.questionStateRevision &+= 1
         self.syncQuestionExpirations()
         self.markTimelineChanged()
     }
 
-    func resolveQuestionEvent(_ event: OQuestionResolvedEvent) {
+    func resolveQuestionEvent(_ event: AurotroneQuestionResolvedEvent) {
         guard !self.isQuestionAuthorityRetired else { return }
         self.questionCards.first(where: { $0.id == event.id })?.apply(resolved: event)
         self.questionStateRevision &+= 1
@@ -1147,7 +1147,7 @@ extension OChatViewModel {
         self.markTimelineChanged()
     }
 
-    func handleQuestionEvent(_ event: OChatTransportEvent) -> Task<Void, Never>? {
+    func handleQuestionEvent(_ event: AurotroneChatTransportEvent) -> Task<Void, Never>? {
         switch event {
         case let .questionRequested(question): self.upsertQuestion(question)
         case let .questionResolved(resolved): self.resolveQuestionEvent(resolved)
@@ -1162,7 +1162,7 @@ extension OChatViewModel {
         return Task { [weak self] in await self?.refreshQuestions() }
     }
 
-    func submitQuestion(_ model: OQuestionCardModel) async {
+    func submitQuestion(_ model: AurotroneQuestionCardModel) async {
         guard !self.isQuestionAuthorityRetired,
               self.questionCards.contains(where: { $0 === model }),
               let answers = model.beginSubmission()
@@ -1190,7 +1190,7 @@ extension OChatViewModel {
         }
     }
 
-    func skipQuestion(_ model: OQuestionCardModel) async {
+    func skipQuestion(_ model: AurotroneQuestionCardModel) async {
         guard !self.isQuestionAuthorityRetired,
               self.questionCards.contains(where: { $0 === model }),
               model.beginSkip()
@@ -1211,7 +1211,7 @@ extension OChatViewModel {
     }
 
     func expireQuestionIfNeeded(
-        _ model: OQuestionCardModel,
+        _ model: AurotroneQuestionCardModel,
         at date: Date = Date())
     {
         guard !self.isQuestionAuthorityRetired,

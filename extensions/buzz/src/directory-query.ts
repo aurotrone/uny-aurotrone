@@ -1,5 +1,5 @@
-import type { ChannelDirectoryEntry } from "o/plugin-sdk/directory-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import type { ChannelDirectoryEntry } from "aurotrone/plugin-sdk/directory-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function applyBuzzDirectoryQueryAndLimit(
   entries: ChannelDirectoryEntry[],

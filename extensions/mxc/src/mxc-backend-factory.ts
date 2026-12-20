@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import type { CreateSandboxBackendParams, SandboxBackendHandle } from "o/plugin-sdk/sandbox";
+import type { CreateSandboxBackendParams, SandboxBackendHandle } from "aurotrone/plugin-sdk/sandbox";
 import type { MxcConfig } from "./config.js";
 import { createMxcSandboxBackendHandle } from "./mxc-backend.js";
 
 function sanitizeRuntimeId(value: string): string {
   if (/:workspace:[a-f0-9]{32}$/i.test(value.trim())) {
     const hash = createHash("sha256").update(value).digest("hex").slice(0, 32);
-    return `o-mxc-workspace-${hash}`;
+    return `aurotrone-mxc-workspace-${hash}`;
   }
   const slug = value
     .toLowerCase()
@@ -14,7 +14,7 @@ function sanitizeRuntimeId(value: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
   const hash = createHash("sha256").update(value).digest("hex").slice(0, 8);
-  return `o-mxc-${slug || "sandbox"}-${hash}`;
+  return `aurotrone-mxc-${slug || "sandbox"}-${hash}`;
 }
 
 export function createMxcSandboxBackendFactory(config: MxcConfig) {

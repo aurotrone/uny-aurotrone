@@ -26,20 +26,20 @@ import type { SessionEventReceipt } from "../auto-reply/reply/session-event-cont
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry, updateSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withExecRequestTurn } from "../infra/exec-request-context.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import { exactToolGrant, projectToolGrant } from "../shared/tool-grant.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import * as testState from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import * as testState from "../test-utils/aurotrone-test-state.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "./mcp-http.js";
 import * as mcp from "./mcp-http.test-support.js";
 
 type ToolSurface = { native: string[] | undefined; mcp: string[] };
-let state: testState.OTestState;
-let config: OConfig;
+let state: testState.AurotroneTestState;
+let config: AurotroneConfig;
 const contexts: PreparedCliRunContext[] = [];
 const loopbacks: NonNullable<Awaited<ReturnType<typeof openHarnessToolLoopback>>>[] = [];
 const admissions: PreparedAgentRunAdmission[] = [];
@@ -53,8 +53,8 @@ const writeCommand = (name: string, text: string) => ({
 });
 
 beforeAll(async () => {
-  state = await testState.createOTestState({
-    prefix: "o-mcp-exec-completion-",
+  state = await testState.createAurotroneTestState({
+    prefix: "aurotrone-mcp-exec-completion-",
     layout: "state-only",
     env: {
       AUROTRONE_TEST_FAST: "0",
@@ -82,7 +82,7 @@ beforeAll(async () => {
   };
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   setActivePluginRegistry(createEmptyPluginRegistry());
   setRawCliBackendForPrepareTest({
     ...buildDefaultTestCliBackend({ bundleMcp: true }),

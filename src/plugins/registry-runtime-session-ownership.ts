@@ -13,7 +13,7 @@ import { assertSessionEntryPatchAuthority } from "../config/sessions/session-ent
 import { composeSessionSourceAssertion } from "../config/sessions/session-source-authority.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSessionStoreIdentity } from "../gateway/session-store-key.js";
 import {
   classifySessionKeyShape,
@@ -75,7 +75,7 @@ export function createPluginSessionOwnership(
 ) {
   const { registryParams } = state;
   // SAFETY: Logical session resolution only reads the immutable runtime config snapshot.
-  const currentSessionConfig = () => registryParams.runtime.config.current() as OConfig;
+  const currentSessionConfig = () => registryParams.runtime.config.current() as AurotroneConfig;
   const requireHarnessRegistration = (value: unknown, action: string) => {
     const harnessId = normalizeOptionalAgentRuntimeId(value);
     if (!harnessId) {

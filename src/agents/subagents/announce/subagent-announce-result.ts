@@ -144,7 +144,7 @@ export async function readSubagentRunFinalAnswerUsing(
               ).text,
             ).text,
           ).text;
-    const metadata = asOptionalObjectRecord(message?.["__o"]);
+    const metadata = asOptionalObjectRecord(message?.["__aurotrone"]);
     return answer
       ? {
           text: answer,

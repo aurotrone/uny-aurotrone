@@ -11,7 +11,7 @@ import { formatConfigIssueLines } from "../config/issue-format.js";
 import { renderConfigValidationIssueLines } from "../config/issue-location.js";
 import { formatConfigFilePath } from "../config/logging.js";
 import type { ConfigValidationIssue } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   coerceSecretRef,
   isSecretRef,
@@ -115,7 +115,7 @@ function pathContains(parent: readonly string[], child: readonly string[]): bool
   return parent.length <= child.length && parent.every((part, index) => part === child[index]);
 }
 
-function selectConfigMutationSecrets(config: OConfig, operations: ConfigSetOperation[]) {
+function selectConfigMutationSecrets(config: AurotroneConfig, operations: ConfigSetOperation[]) {
   const paths = operations.map(({ setPath }) => setPath);
   const changedProviders = new Set<string>();
   const changedDefaults = new Set<string>();
@@ -195,7 +195,7 @@ function selectConfigMutationSecrets(config: OConfig, operations: ConfigSetOpera
 }
 
 function collectStrictConfigErrors(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">,
   deferredPluginMigrations?: readonly DeferredPluginMigration[],
   skipPluginValidation?: true,
@@ -216,7 +216,7 @@ function collectStrictConfigErrors(
 }
 
 export function assertStrictConfigForMutation(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">,
   deferredPluginMigrations?: readonly DeferredPluginMigration[],
   skipPluginValidation?: true,
@@ -236,7 +236,7 @@ export function assertStrictConfigForMutation(
 }
 
 export async function collectConfigSecretProviderErrors(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   selection?: ConfigMutationSecretSelection;
 }): Promise<ConfigValidationIssue[]> {
   const providers = params.config.secrets?.providers ?? {};
@@ -281,14 +281,14 @@ export async function collectConfigSecretProviderErrors(params: {
 }
 
 export async function validateConfigMutation(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   modelValidation?: {
-    config: OConfig;
-    previousConfig: OConfig;
+    config: AurotroneConfig;
+    previousConfig: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     previousEnv?: NodeJS.ProcessEnv;
   };
-  previousConfig: OConfig;
+  previousConfig: AurotroneConfig;
   operations: ConfigSetOperation[];
   options: ConfigMutationOptions;
   configPath: string;

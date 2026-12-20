@@ -32,7 +32,7 @@ import {
 const specPath = process.env.AUROTRONE_INSTALLED_TERMINAL_OBSERVER;
 const historicalHasherSha256 = "27908b03b67e1b9a820228dd69a1938eef0a1444f1d5ad2d4239010fb140b3c7";
 const hasherRelativePath = "dist/infra/package-update-integrity-hasher.worker.js";
-const heartbeatRelativePath = "dist/state/o-state-lease-heartbeat.worker.js";
+const heartbeatRelativePath = "dist/state/aurotrone-state-lease-heartbeat.worker.js";
 const closedEntryPaths = {
   "sqlite-session": "dist/infra/sqlite-readonly-location.worker.js",
   "finalizer-check": "dist/infra/update-migrated-finalize.worker.js",
@@ -555,7 +555,7 @@ function isHeartbeatPackageRoot(root, spec) {
     typeof spec.root === "string" &&
     path.resolve(root) === root &&
     (root === spec.root ||
-      /^\.aurotrone\.update-stage-[^/]+\/lib\/node_modules\/o$/u.test(
+      /^\.aurotrone\.update-stage-[^/]+\/lib\/node_modules\/aurotrone$/u.test(
         path.relative(path.dirname(spec.root), root),
       ))
   );
@@ -866,7 +866,7 @@ function install(spec) {
       entry = fs.realpathSync(entry);
       assert.equal(
         entry,
-        path.join(spec.root, "o.mjs"),
+        path.join(spec.root, "aurotrone.mjs"),
         "Installed launcher does not select the admitted package",
       );
     }
@@ -878,7 +878,7 @@ function install(spec) {
       return;
     }
     const relativeEntry = path.relative(root, entry);
-    if (relativeEntry !== "o.mjs" && !relativeEntry.startsWith(`dist${path.sep}`)) {
+    if (relativeEntry !== "aurotrone.mjs" && !relativeEntry.startsWith(`dist${path.sep}`)) {
       return;
     }
     assert.equal(fs.realpathSync(entry), entry);
@@ -971,7 +971,7 @@ function install(spec) {
       if (!workerData || Object.keys(workerData).length !== 1) {
         return undefined;
       }
-      cache = publishedCacheScope(workerData.oCompileCacheDirectory, spec);
+      cache = publishedCacheScope(workerData.aurotroneCompileCacheDirectory, spec);
       if (
         !cache ||
         path.dirname(path.dirname(cache.directory)) !== path.join(cache.base, "aurotrone") ||
@@ -1196,7 +1196,7 @@ function install(spec) {
     }
     const role =
       values.length === 3 &&
-      values[1] === "--o-sqlite-readonly-child" &&
+      values[1] === "--aurotrone-sqlite-readonly-child" &&
       values[2] === "session"
         ? "sqlite-session"
         : values.length === 2 && values[1] === "--check"
@@ -1837,7 +1837,7 @@ function readObservation(directory, spec = {}) {
       const contract = packageContract?.closedEntries?.find((item) => item.role === entry.role);
       const mode =
         entry?.role === "sqlite-session"
-          ? ["--o-sqlite-readonly-child", "session"]
+          ? ["--aurotrone-sqlite-readonly-child", "session"]
           : ["--check"];
       const qualifiedPackage = qualifiedPackageEntry(entry, row);
       const boundPackageEntry =

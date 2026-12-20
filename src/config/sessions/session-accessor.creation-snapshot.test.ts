@@ -2,8 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeTempDir, cleanupTempDirs } from "../../../test/helpers/temp-dir.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import * as agentDb from "../../state/o-agent-db.js";
-import * as stateDb from "../../state/o-state-db.js";
+import * as agentDb from "../../state/aurotrone-agent-db.js";
+import * as stateDb from "../../state/aurotrone-state-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -32,7 +32,7 @@ function fixture(sessionKey = "agent:main:target") {
     session: { store: resolveSessionStorePathCore(undefined, { agentId: "main", env }) },
   });
   const scope = { agentId: "main", env, sessionKey };
-  const database = () => agentDb.openOAgentDatabase(scope);
+  const database = () => agentDb.openAurotroneAgentDatabase(scope);
   return {
     scope,
     database,
@@ -62,10 +62,10 @@ const savedEntry = (prompt: string): SessionEntry => ({
 const inspectOnly = () => ({ ok: false as const, error: "inspection complete" });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await agentDb.closeOAgentDatabasesAsync();
-  agentDb.closeOAgentDatabasesForTest();
-  await stateDb.closeOStateDatabaseAsync();
-  stateDb.closeOStateDatabaseForTest();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  agentDb.closeAurotroneAgentDatabasesForTest();
+  await stateDb.closeAurotroneStateDatabaseAsync();
+  stateDb.closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   cleanupTempDirs(tempDirs);
 });
@@ -160,7 +160,7 @@ it("preserves normalized and opaque target identities after reopening", async ()
   ] as const) {
     put({ sessionId: sessionKey, updatedAt: 1, label, archivedAt }, sessionKey);
   }
-  agentDb.closeOAgentDatabasesForTest();
+  agentDb.closeAurotroneAgentDatabasesForTest();
   const result = await createSession(
     { ...scope, sessionKey: "AGENT:MAIN:MATRIX:GROUP:!Room:example.org" },
     (context) => {
@@ -214,8 +214,8 @@ it.each(["mismatched-time", "nul"])(
     const rejectsCorrupt = () =>
       expect(createSession(scope, inspectOnly)).rejects.toThrow("aurotrone doctor --fix");
     await rejectsCorrupt();
-    await agentDb.closeOAgentDatabasesAsync();
-    agentDb.closeOAgentDatabasesForTest();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    agentDb.closeAurotroneAgentDatabasesForTest();
     await rejectsCorrupt();
   },
 );

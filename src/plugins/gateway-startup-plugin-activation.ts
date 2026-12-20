@@ -1,6 +1,6 @@
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { collectConfiguredAgentHarnessRuntimes } from "../agents/harness-runtimes.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withBundledPluginEnablementCompat } from "./bundled-compat.js";
 import { isBundledProviderCompatPlugin } from "./bundled-provider-compat.js";
 import { normalizePluginsConfig, resolveEffectivePluginActivationState } from "./config-state.js";
@@ -23,9 +23,9 @@ import { manifestOwnsWorkerProvider } from "./worker-provider-manifest.js";
 
 type PluginStartupActivationParams = {
   plugin: InstalledPluginIndexRecord;
-  config: OConfig;
+  config: AurotroneConfig;
   pluginsConfig: NormalizedPluginsConfig;
-  activationSource: { plugins: NormalizedPluginsConfig; rootConfig?: OConfig };
+  activationSource: { plugins: NormalizedPluginsConfig; rootConfig?: AurotroneConfig };
   platform?: NodeJS.Platform;
   env?: NodeJS.ProcessEnv;
 };
@@ -71,13 +71,13 @@ type StartupContractKey =
 export function addRequiredAgentHarnessPluginIds(
   target: Set<string>,
   params: {
-    activationSourceConfig: OConfig;
-    config: OConfig;
+    activationSourceConfig: AurotroneConfig;
+    config: AurotroneConfig;
     index: InstalledPluginIndex;
     pluginsConfig: NormalizedPluginsConfig;
     activationSource: {
       plugins: NormalizedPluginsConfig;
-      rootConfig?: OConfig;
+      rootConfig?: AurotroneConfig;
     };
     env: NodeJS.ProcessEnv;
     platform?: NodeJS.Platform;

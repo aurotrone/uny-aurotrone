@@ -1,10 +1,10 @@
-import { readConfiguredProviderCatalogEntries } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
+import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
 import {
   buildProviderReplayFamilyHooks,
   resolveFamilyForwardCompatModel,
-} from "o/plugin-sdk/provider-model-shared";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
 import {
   FEATHERLESS_BASE_URL,
   FEATHERLESS_DEFAULT_MODEL_ID,
@@ -14,7 +14,7 @@ import {
   isFeatherlessCatalogModelId,
 } from "./models.js";
 import { applyFeatherlessConnectionConfig, FEATHERLESS_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "featherless";
 

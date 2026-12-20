@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { injectQaBusInboundMessage } from "../../qa-channel/api.js";
 import { startQaBusServer } from "./bus-server.js";

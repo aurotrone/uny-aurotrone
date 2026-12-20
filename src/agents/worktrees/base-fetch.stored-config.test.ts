@@ -44,7 +44,7 @@ describe("worktree base resolution over existing stored repository shapes", () =
   let tip: string;
 
   beforeEach(async () => {
-    root = tempDirs.make("o-stored-git-config-");
+    root = tempDirs.make("aurotrone-stored-git-config-");
     operatorConfig = path.join(root, "operator.gitconfig");
     await fs.writeFile(operatorConfig, "");
     vi.stubEnv("GIT_CONFIG_GLOBAL", operatorConfig);

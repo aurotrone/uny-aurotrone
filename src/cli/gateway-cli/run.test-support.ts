@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RespawnSupervisor } from "../../infra/supervisor-markers.js";
 import "./run.js";
 
@@ -9,7 +9,7 @@ type GatewayRunTestLogger = {
 
 type GatewayRunTestApi = {
   createConfiguredGatewayHealthProbe(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ): (params: { host: string; port: number }) => Promise<boolean>;
   isGatewayHealthzResponse(statusCode: number | undefined, body: string): boolean;
   resolveGatewayLockErrorExitCode(err: unknown): number;
@@ -25,7 +25,7 @@ type GatewayRunTestApi = {
 
 function getTestApi(): GatewayRunTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.gatewayRunTestApi")
+    Symbol.for("aurotrone.gatewayRunTestApi")
   ] as GatewayRunTestApi;
 }
 

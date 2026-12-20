@@ -2,12 +2,12 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   resolveRuntimeDependencyEntrypointUrl,
   runCommandWithTimeout,
-} from "o/plugin-sdk/process-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 
 const REQUIRED_MATRIX_PACKAGES = [
   "matrix-js-sdk",

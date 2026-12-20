@@ -1,13 +1,13 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as activationPlanner from "./activation-planner.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   clearPluginLoaderCache,
   EMPTY_PLUGIN_SCHEMA,
-  loadOPlugins,
+  loadAurotronePlugins,
   makePluginLoaderTempDir,
   writePlugin,
 } from "./loader.test-fixtures.js";
@@ -75,7 +75,7 @@ function fixture(
     configSchema: EMPTY_PLUGIN_SCHEMA,
   };
   for (const manifest of [helperManifest, otherManifest]) {
-    writeFileSync(path.join(manifest.rootDir, "o.plugin.json"), JSON.stringify(manifest));
+    writeFileSync(path.join(manifest.rootDir, "aurotrone.plugin.json"), JSON.stringify(manifest));
   }
   const snapshot = createPluginMetadataSnapshotFixture({
     plugins: [helperManifest, otherManifest],
@@ -100,7 +100,7 @@ function fixture(
     otherSource: other.file,
     registrations: () => (existsSync(marker) ? readFileSync(marker, "utf8") : ""),
     load: (channelPluginLoadIntent: "setup" | "full", onlyPluginIds = query.onlyPluginIds) =>
-      loadOPlugins({
+      loadAurotronePlugins({
         config,
         env: {},
         installRecords: {},
@@ -194,7 +194,7 @@ describe("provider selection registration coverage", () => {
   it("activates the Bedrock API owner for a custom provider without loading other owners", () => {
     const manifest = JSON.parse(
       readFileSync(
-        new URL("../../extensions/amazon-bedrock/o.plugin.json", import.meta.url),
+        new URL("../../extensions/amazon-bedrock/aurotrone.plugin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -226,10 +226,10 @@ describe("provider selection registration coverage", () => {
       },
     ];
     for (const plugin of plugins) {
-      writeFileSync(path.join(plugin.rootDir, "o.plugin.json"), JSON.stringify(plugin));
+      writeFileSync(path.join(plugin.rootDir, "aurotrone.plugin.json"), JSON.stringify(plugin));
     }
     const snapshot = createPluginMetadataSnapshotFixture({ plugins });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: ["amazon-bedrock", "unrelated-owner"] },
       models: {
         providers: {
@@ -263,7 +263,7 @@ describe("provider selection registration coverage", () => {
       source: `/plugins/${id}/index.js`,
       provider: { id, label: id, auth: [] },
     }));
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: { custom: { api: "ollama", baseUrl: "https://example.test", models: [] } },
       },

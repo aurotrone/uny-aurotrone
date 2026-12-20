@@ -2,7 +2,7 @@ import syncFs, { existsSync, realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { transcodeAudioBuffer, transcodeAudioBufferToOpus } from "./audio-transcode.js";
 
 const runFfmpegMock = vi.hoisted(() => vi.fn());
@@ -64,7 +64,7 @@ it.each<[OpusOptions, string, string]>([
   await expect(
     transcodeAudioBufferToOpus({ audioBuffer: Buffer.from("source-mp3"), ...options }),
   ).resolves.toEqual(Buffer.from("opus-output"));
-  const tempRoot = realpathSync(resolvePreferredOTmpDir());
+  const tempRoot = realpathSync(resolvePreferredAurotroneTmpDir());
   const prefix = options.tempPrefix === "tts-test-" ? options.tempPrefix : "";
   expect(inputPath.startsWith(path.join(tempRoot, prefix))).toBe(true);
   expect([existsSync(inputPath), existsSync(outputPath)]).toEqual([false, false]);

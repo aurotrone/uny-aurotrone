@@ -30,9 +30,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 function createFixture(bytes: Buffer) {
-  const sourceRoot = tempDirs.make("o-readonly-copy-source-");
+  const sourceRoot = tempDirs.make("aurotrone-readonly-copy-source-");
   const sourcePath = path.join(sourceRoot, "source.sqlite");
-  const stagingRoot = tempDirs.make("o-readonly-copy-staging-");
+  const stagingRoot = tempDirs.make("aurotrone-readonly-copy-staging-");
   fs.writeFileSync(sourcePath, bytes, { mode: 0o600 });
   return {
     sourcePath,

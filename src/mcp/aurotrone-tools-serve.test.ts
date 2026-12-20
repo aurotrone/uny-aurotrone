@@ -4,7 +4,7 @@ import { afterAll, afterEach, assert, expect, it, onTestFinished, vi } from "vit
 import { captureRuntimeConfigAsyncReader, clearRuntimeConfigSnapshot } from "../config/config.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { operatorRefusalText } from "../gateway/operator-refusal.js";
 import { hashSystemAgentOperation } from "../system-agent/operator-approval.js";
 import { withSystemAgentOverviewSources } from "../system-agent/overview.test-support.js";
@@ -15,21 +15,21 @@ import {
   AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV as ARMED_ENV,
   AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_SURFACE_ENV as SURFACE_ENV,
   AUROTRONE_TOOLS_MCP_TOOLS_ENV as TOOLS_ENV,
-  resolveOToolsMcpSystemAgentSurface as resolveSurface,
-  resolveOToolsMcpToolSelection as resolveSelection,
-} from "./o-tools-serve-config.js";
+  resolveAurotroneToolsMcpSystemAgentSurface as resolveSurface,
+  resolveAurotroneToolsMcpToolSelection as resolveSelection,
+} from "./aurotrone-tools-serve-config.js";
 import {
   AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV as SESSION_ENV,
-  resolveOToolsForMcp,
-} from "./o-tools-serve.js";
+  resolveAurotroneToolsForMcp,
+} from "./aurotrone-tools-serve.js";
 import { createPluginToolsMcpHandlers } from "./plugin-tools-handlers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-mcp-subagent-policy-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-mcp-subagent-policy-");
 
 afterEach(() => vi.unstubAllEnvs());
 
-async function handlersFor(params: Parameters<typeof resolveOToolsForMcp>[0]) {
-  return createPluginToolsMcpHandlers(await resolveOToolsForMcp(params));
+async function handlersFor(params: Parameters<typeof resolveAurotroneToolsForMcp>[0]) {
+  return createPluginToolsMcpHandlers(await resolveAurotroneToolsForMcp(params));
 }
 
 function serverConfig(options: Parameters<typeof buildSystemAgentToolsMcpServerConfig>[0]) {
@@ -88,14 +88,14 @@ it("does not expose cron to a persisted sub-agent ACP session", async () => {
 it("applies the configured profile and allow/deny policy to served tools and calls", async () => {
   vi.stubEnv(SESSION_ENV, "agent:work:acp:policy");
   const gateway = { port: 9 };
-  const served = async (config: OConfig) =>
+  const served = async (config: AurotroneConfig) =>
     (await handlersFor({ agentId: "work", config: { gateway, ...config } })).listTools();
   expect((await served({})).tools.map((tool) => tool.name)).toEqual(["automations"]);
   for (const config of [
     { agents: { entries: { work: { tools: { deny: ["cron"] } } } } },
     { tools: { deny: ["automations"] } },
     { tools: { profile: "minimal" } },
-  ] satisfies OConfig[]) {
+  ] satisfies AurotroneConfig[]) {
     expect((await served(config)).tools).toEqual([]);
     const handlers = await handlersFor({ agentId: "work", config: { gateway, ...config } });
     for (const name of ["automations", "cron"]) {
@@ -109,7 +109,7 @@ it("applies the configured profile and allow/deny policy to served tools and cal
 
 it("rechecks the configured tool policy before each call", async () => {
   const configPath = path.join(sessionDirs.make(), "aurotrone.json");
-  const write = (config: OConfig) =>
+  const write = (config: AurotroneConfig) =>
     fs.writeFile(configPath, JSON.stringify({ gateway: { port: 9 }, ...config }));
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
   vi.stubEnv(SESSION_ENV, "agent:work:acp:withdrawn");
@@ -137,7 +137,7 @@ it("rechecks the configured tool policy before each call", async () => {
 
 it("passes the disabled cron trigger gate through MCP", async () => {
   vi.stubEnv(SESSION_ENV, "agent:worker:main");
-  const [tool] = await resolveOToolsForMcp({
+  const [tool] = await resolveAurotroneToolsForMcp({
     config: { cron: { triggers: { enabled: false } } },
   });
   assert.isDefined(tool, "expected the automations tool to be resolved");
@@ -146,7 +146,7 @@ it("passes the disabled cron trigger gate through MCP", async () => {
 
 it("requires the managed bridge to pass a real agent session key", async () => {
   vi.stubEnv(SESSION_ENV, "");
-  await expect(resolveOToolsForMcp()).rejects.toThrow(SESSION_ENV);
+  await expect(resolveAurotroneToolsForMcp()).rejects.toThrow(SESSION_ENV);
 });
 
 it("keeps the generated helper owner through MCP diagnostic actions", async () => {

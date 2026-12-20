@@ -15,7 +15,7 @@ ui/src/components/image-lightbox-content.tsx	1
 ui/src/components/markdown-dom-ref.ts	1
 ui/src/components/markdown-element-refs-solid.ts	2
 ui/src/components/markdown-mermaid.tsx	1
-ui/src/components/o-mascot.tsx	1
+ui/src/components/aurotrone-mascot.tsx	1
 ui/src/components/session-background.tsx	1
 ui/src/components/session-menu-settings.ts	1
 ui/src/components/session-owner-filter.ts	1

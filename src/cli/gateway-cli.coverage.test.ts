@@ -336,11 +336,11 @@ describe("gateway-cli coverage", () => {
   );
 
   it("prints the latest stability bundle without calling Gateway", async () => {
-    const tempDir = tempDirs.make("o-gateway-cli-bundle-");
+    const tempDir = tempDirs.make("aurotrone-gateway-cli-bundle-");
     const bundleDir = path.join(tempDir, "logs", "stability");
     const bundlePath = path.join(
       bundleDir,
-      "o-stability-2026-04-22T12-00-00-000Z-123-test.json",
+      "aurotrone-stability-2026-04-22T12-00-00-000Z-123-test.json",
     );
     const bundle = {
       version: 1,
@@ -352,7 +352,7 @@ describe("gateway-cli coverage", () => {
         arch: process.arch,
         node: process.versions.node,
         uptimeMs: 2000,
-        oVersion: "2026.4.22-beta.1+fixture",
+        aurotroneVersion: "2026.4.22-beta.1+fixture",
         buildId: "2026.4.22-abcdef012345-2026-04-22T12-00-00.000Z",
         commit: "abcdef0",
       },
@@ -442,7 +442,7 @@ describe("gateway-cli coverage", () => {
     "writes %s export with service-owned snapshots (timeout=%i, JSON=%s)",
     async (command, timeoutMs, json) => {
       callGateway.mockResolvedValue({ ok: true, source: "serving-gateway" });
-      const tempDir = tempDirs.make("o-gateway-cli-support-");
+      const tempDir = tempDirs.make("aurotrone-gateway-cli-support-");
       const outputPath = path.join(tempDir, "diagnostics.zip");
       await withEnvAsync(
         { AUROTRONE_STATE_DIR: tempDir, AUROTRONE_TEST_FILE_LOG: undefined },
@@ -494,7 +494,7 @@ describe("gateway-cli coverage", () => {
   );
 
   it("gateway diagnostics export redacts namespaced paths in the ZIP across repeated exports", async () => {
-    const stateDir = tempDirs.make("o-gateway-redaction-");
+    const stateDir = tempDirs.make("aurotrone-gateway-redaction-");
     const configPath = path.join(stateDir, "aurotrone.json");
     const logPath = path.join(stateDir, "input.log");
     const userProfile = "C:\\Users\\support-user";
@@ -518,7 +518,7 @@ describe("gateway-cli coverage", () => {
       [`\\\\?\\${userProfile}\\Documents\\error.txt`, "~\\Documents\\error.txt"],
       ["scanned \\\\?\\D:\\unrelated\\root", "scanned \\\\?\\D:\\unrelated\\root"],
       ["\\\\?\\UNC\\server\\share\\config.json", "\\\\?\\UNC\\server\\share\\config.json"],
-      ["\\\\.\\pipe\\o-gateway", "\\\\.\\pipe\\o-gateway"],
+      ["\\\\.\\pipe\\aurotrone-gateway", "\\\\.\\pipe\\aurotrone-gateway"],
     ] as const;
     writeFixtureJsonSync(configPath, { logging: { file: logPath }, plugins: { enabled: false } });
     fs.writeFileSync(logPath, cases.map(([msg]) => JSON.stringify({ msg })).join("\n") + "\n");
@@ -541,7 +541,7 @@ describe("gateway-cli coverage", () => {
             const outputPath = path.join(stateDir, filename);
             await runGatewayCommand(["diagnostics", "export", "--output", outputPath, "--json"]);
             const zip = await JSZip.loadAsync(fs.readFileSync(outputPath));
-            const logs = await zip.file("logs/o-sanitized.jsonl")?.async("string");
+            const logs = await zip.file("logs/aurotrone-sanitized.jsonl")?.async("string");
             const diagnostics = JSON.parse(
               (await zip.file("diagnostics.json")?.async("string")) ?? "{}",
             ).logs;
@@ -587,7 +587,7 @@ describe("gateway-cli coverage", () => {
   });
 
   it("rejects an explicitly empty gateway diagnostics export --log-bytes", async () => {
-    const tempDir = tempDirs.make("o-gateway-cli-empty-");
+    const tempDir = tempDirs.make("aurotrone-gateway-cli-empty-");
     const outputPath = path.join(tempDir, "diagnostics.zip");
     await withEnvAsync(
       { AUROTRONE_STATE_DIR: tempDir, AUROTRONE_TEST_FILE_LOG: undefined },
@@ -606,27 +606,27 @@ describe("gateway-cli coverage", () => {
     [
       {
         instanceName: "Studio gateway",
-        host: "studio.o.internal",
+        host: "studio.aurotrone.internal",
         port: 18789,
         lanHost: "untrusted.example.test",
         tailnetDns: "untrusted.tailnet.test",
         gatewayPort: 12345,
       },
-      "ws://studio.o.internal:18789",
+      "ws://studio.aurotrone.internal:18789",
     ],
     [
       {
         instanceName: "Secure gateway",
-        host: "secure.o.internal",
+        host: "secure.aurotrone.internal",
         port: 18789,
         gatewayTls: true,
       },
-      "wss://secure.o.internal:18789",
+      "wss://secure.aurotrone.internal:18789",
     ],
     [
       {
         instanceName: "Unresolved gateway",
-        lanHost: "unresolved.o.internal",
+        lanHost: "unresolved.aurotrone.internal",
         gatewayPort: 18789,
       },
       null,

@@ -63,7 +63,7 @@ function stubAvatarUrls(url?: string) {
 async function createAgentSelect(
   overrides: Partial<Omit<AgentSelectElement, keyof HTMLElement>> = {},
 ): Promise<AgentSelectElement> {
-  const element = document.createElement("o-agent-select");
+  const element = document.createElement("aurotrone-agent-select");
   element.options = options;
   element.value = "alpha";
   Object.assign(element, overrides);

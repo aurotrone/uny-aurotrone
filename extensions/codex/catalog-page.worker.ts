@@ -1,4 +1,4 @@
-import { serveWorkerTasks } from "o/plugin-sdk/worker-task-server";
+import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
 import {
   decodeCodexCatalogFrame,
   type CodexCatalogDecodeInput,

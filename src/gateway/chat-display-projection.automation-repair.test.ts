@@ -8,7 +8,7 @@ import {
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { buildCronFailureRepairBrief } from "../cron/service/failure-repair-brief.js";
 import { buildPersistedUserTurnMessage } from "../sessions/user-turn-transcript.message.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { projectChatDisplayMessages } from "./chat-display-projection.js";
 import { readChatHistoryPage } from "./server-methods/chat-history-pages.js";
 import { projectPendingInputMessage } from "./server-methods/chat-pending-inputs.js";
@@ -20,7 +20,7 @@ const watcherNotice =
 it.each(["cron_failure_repair", "restart", "session_state", "session"] as const)(
   "keeps %s inputs in the model transcript, not pending, live, or reloaded chat",
   async (sourceTool) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const entry = { sessionId: "automation-repair", updatedAt: 1 };
       const scope = {
         agentId: "main",
@@ -52,7 +52,7 @@ it.each(["cron_failure_repair", "restart", "session_state", "session"] as const)
         role: "assistant",
         content: "Updated the queue helper path.",
         timestamp: 3,
-        __o: { runId: "cron-failure-repair:repair-1" },
+        __aurotrone: { runId: "cron-failure-repair:repair-1" },
       };
       const quote = { ...human, content: brief, timestamp: 4 };
       await appendTranscriptMessages(scope, {
@@ -80,7 +80,7 @@ it.each(["cron_failure_repair", "restart", "session_state", "session"] as const)
       expect(live(repair)).toBeUndefined();
       if (sourceTool === "restart") {
         expect(history.messages[1]).toMatchObject({
-          __o: { turnBoundary: true, continuation: { source: "restart" } },
+          __aurotrone: { turnBoundary: true, continuation: { source: "restart" } },
         });
       }
       expect(live(answer)?.message).toMatchObject(answer);
@@ -98,7 +98,7 @@ it.each(["cron_failure_repair", "restart", "session_state", "session"] as const)
         });
         expect(continued.payload?.message).toMatchObject({
           ...answer,
-          __o: {
+          __aurotrone: {
             runId: "cron-failure-repair:repair-1",
             turnBoundary: true,
             continuation: { source: "restart" },

@@ -86,7 +86,7 @@ struct NotificationSettingsHubRow: View {
         let choiceOn = NotificationDeliveryChoice.isOn(
             authorization: authorization,
             servingEnabled: self.servingEnabled,
-            usesHostedRelay: PushBuildConfig.current.usesOHostedRelay,
+            usesHostedRelay: PushBuildConfig.current.usesAurotroneHostedRelay,
             disclosureAccepted: PushEnrollmentConsent.disclosureAccepted)
         switch NotificationDeliveryState.resolve(choiceOn: choiceOn, inputs: .current(self.appModel)) {
         case .off: return "Off"
@@ -165,11 +165,11 @@ struct NotificationDeliveryInputs: Equatable {
     /// Screenshot fixture without a Gateway: the connection is staged, and the registration counts
     /// as submitted only after the app model's retry ran with an Apple token.
     static let fixtureEnabled =
-        ProcessInfo.processInfo.arguments.contains("--o-screenshot-notification-registration-failure")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-notification-registration-failure")
     @MainActor static var fixtureSubmitted = false
     /// Screenshot fixture: the token iOS sends for the launch request is lost, as when Apple
     /// doesn't answer. Tokens are accepted again once the app asks iOS for one from Settings.
-    static let dropsLaunchToken = ProcessInfo.processInfo.arguments.contains("--o-screenshot-apns-token-lost")
+    static let dropsLaunchToken = ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-apns-token-lost")
     @MainActor static var tokenRequestedAgain = false
     #endif
 }

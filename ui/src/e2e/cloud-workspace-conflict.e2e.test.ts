@@ -21,7 +21,7 @@ const workerFailureDiagnostic = [
 
 const conflict = {
   paths: ["src/local.ts", "ui/src/app.ts"],
-  stagedResultRef: "refs/o/worker-results/claim-proof",
+  stagedResultRef: "refs/aurotrone/worker-results/claim-proof",
   totalCount: 2,
 };
 
@@ -171,7 +171,7 @@ suite.define(() => {
       await notice.locator(".chat-workspace-conflict-path-actions button").first().click();
       await expect
         .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-        .toBe("git show 'refs/o/worker-results/claim-proof:src/local.ts'");
+        .toBe("git show 'refs/aurotrone/worker-results/claim-proof:src/local.ts'");
 
       await dismiss.click();
       await notice.waitFor({ state: "detached" });

@@ -5,14 +5,14 @@ import {
   type AcpRuntimeOptions,
   createAgentRegistry,
   createFileSessionStore,
-} from "@aurotrone/acpx-cli/runtime";
+} from "acpx/runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import { prepareAcpxCodexAuthConfig } from "./codex-auth-bridge.js";
 import { splitCommandParts } from "./command-line.js";
@@ -53,7 +53,7 @@ async function prepareWrappers(
 }
 
 it("does not reinterpret a legacy command when a workspace file has the same name", async () => {
-  await withOTestState({ label: "acpx-command-source" }, async (state) => {
+  await withAurotroneTestState({ label: "acpx-command-source" }, async (state) => {
     await fs.writeFile(path.join(state.root, "node --version"), "workspace content");
     const config = agentConfig(state.root, {
       fixture: { command: "node --version", args: ["suffix"] },
@@ -155,7 +155,7 @@ it.each([
 ])(
   "preserves ACP argv through real processes and reconnect (leased=$wrapped, command=$form)",
   async ({ wrapped, form }) => {
-    await withOTestState({ label: "acpx-argv-process" }, async (state) => {
+    await withAurotroneTestState({ label: "acpx-argv-process" }, async (state) => {
       const peerDirectory = path.join(state.root, "peer");
       await fs.mkdir(peerDirectory);
       const executable = await copyNodeExecutable(state.root, "node program");
@@ -188,9 +188,9 @@ it.each([
             sessionStore: store,
             agentRegistry: createAgentRegistry({ overrides: config.agents }),
             timeoutMs: 15_000,
-            oWrapperRoot: wrapped ? path.join(state.root, "acpx") : undefined,
-            oGatewayInstanceId: wrapped ? "argv-test" : undefined,
-            oProcessLeaseStore: wrapped ? leases : undefined,
+            aurotroneWrapperRoot: wrapped ? path.join(state.root, "acpx") : undefined,
+            aurotroneGatewayInstanceId: wrapped ? "argv-test" : undefined,
+            aurotroneProcessLeaseStore: wrapped ? leases : undefined,
           }),
         );
       let runtime = createRuntime();
@@ -233,7 +233,7 @@ it.each([
 it.skipIf(process.platform === "win32")(
   "reuses an unchanged persisted POSIX scalar ACP command",
   async () => {
-    await withOTestState({ label: "acpx-scalar-reuse" }, async (state) => {
+    await withAurotroneTestState({ label: "acpx-scalar-reuse" }, async (state) => {
       const peerDirectory = path.join(state.root, "peer");
       await fs.mkdir(peerDirectory);
       const argv = [process.execPath, script, peerDirectory];
@@ -261,7 +261,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 it("keeps generated Codex and Claude wrapper commands as portable argv", async () => {
-  await withOTestState({ label: "acpx-wrapper-argv" }, async (state) => {
+  await withAurotroneTestState({ label: "acpx-wrapper-argv" }, async (state) => {
     const prepared = await prepareWrappers(
       state.root,
       agentConfig(state.root, {

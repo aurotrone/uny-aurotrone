@@ -1,4 +1,4 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
 import { POLICY_CHECK_IDS } from "./check-ids.js";
 
 export function policyEvidenceFinding(

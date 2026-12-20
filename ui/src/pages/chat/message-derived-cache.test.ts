@@ -14,7 +14,7 @@ it("shares one weak table for normalized messages, tool cards, and row revisions
     role: "user",
     content: "Keep this source message.",
     timestamp: 10,
-    __o: { id: "derived-cache-source", seq: 1 },
+    __aurotrone: { id: "derived-cache-source", seq: 1 },
     metadata: {
       toJSON: () => {
         serializations++;

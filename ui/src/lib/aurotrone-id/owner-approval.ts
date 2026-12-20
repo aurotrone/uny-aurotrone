@@ -25,11 +25,11 @@ import {
   type NodeDescription,
   type ReceiveMailResponse,
   type SasStart,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { createDeviceMail, readOwnerApprovalContext, type DeviceMail } from "./device-mail.ts";
-import type { OIdRecoveryUse } from "./types.ts";
+import type { AurotroneIdRecoveryUse } from "./types.ts";
 
 type Attempt = {
   start: SasStart;
@@ -101,7 +101,7 @@ export function createOwnerApproval(
   initialClient: GatewayBrowserClient,
   onRequest: (request: OwnerApprovalRequest) => void,
   onKitUsed: (device: string | undefined) => void = () => {},
-  onMemberDeviceAdded: (recoveryUse: OIdRecoveryUse | undefined) => void = () => {},
+  onMemberDeviceAdded: (recoveryUse: AurotroneIdRecoveryUse | undefined) => void = () => {},
 ) {
   const abort = new AbortController();
   let client = initialClient;
@@ -458,7 +458,7 @@ export function createOwnerApproval(
       throw new Error("This browser needs Web Locks to coordinate owner approval across tabs.");
     }
     await navigator.locks.request(
-      `o-id-approval:${link.auroId}`,
+      `aurotrone-id-approval:${link.auroId}`,
       { ifAvailable: true },
       async (lock) => {
         if (!lock) {
@@ -663,7 +663,7 @@ export function createOwnerApproval(
         requireLive();
         a.submissionStarted = true;
         await client.request(
-          "oId.authority",
+          "aurotroneId.authority",
           { action: "submit", statement },
           { signal: abort.signal, retainSentResultOnAbort: true },
         );

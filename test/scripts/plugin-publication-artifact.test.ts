@@ -22,20 +22,20 @@ const WORKFLOW_SHA = "2".repeat(40);
 const ARTIFACT_ID = 12345;
 const RUN_ID = 67890;
 const RUN_ATTEMPT = 2;
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const WORKFLOW_PATH = ".github/workflows/plugin-npm-release.yml";
 const ARTIFACT_NAME = "plugin-npm-package-meta-2026.7.1-beta.3";
 const PACKAGE_NAME = "@aurotrone/meta-provider";
 const PRODUCER_JOB_NAME = `Preflight plugin npm package (${PACKAGE_NAME})`;
 const PACKAGE_VERSION = "2026.7.1-beta.3";
 const PACKAGE_DIR = "extensions/meta";
-const TARBALL_NAME = "o-meta-provider-2026.7.1-beta.3.tgz";
+const TARBALL_NAME = "aurotrone-meta-provider-2026.7.1-beta.3.tgz";
 const MANUAL_OVERRIDE_REASON =
   "Aurotrone Release Publish run 12345 approved token release for v2026.7.1-beta.3";
 const PUBLICATION_REASON = "First npm publication for the approved beta3 Meta package.";
 const PUBLISHER_POLICY = {
   policyId: "2026.7.1-beta.3",
-  schema: "o.plugin-npm-publisher-policy/v1",
+  schema: "aurotrone.plugin-npm-publisher-policy/v1",
   sha256: "6a40c33756ff1016744bb929660c1d9bf271cd478b0b9811fa8e2d8f1f775e95",
 };
 const WORKFLOW_BINDING = {
@@ -47,7 +47,7 @@ const WORKFLOW_BINDING = {
 };
 
 const { createTempDir } = createScriptTestHarness();
-const tempDir = () => createTempDir("o-plugin-publication-artifact-");
+const tempDir = () => createTempDir("aurotrone-plugin-publication-artifact-");
 
 function stagingFixture(markerName = "marker") {
   const root = tempDir();
@@ -352,7 +352,7 @@ function createFixture(
   const tarball = createTarball([
     { path: "package/", type: "5" },
     { content: packageJson, path: "package/package.json" },
-    { content: '{"id":"meta"}\n', path: "package/o.plugin.json" },
+    { content: '{"id":"meta"}\n', path: "package/aurotrone.plugin.json" },
     { content: "export default {};\n", path: "package/index.js" },
   ]);
   writeFileSync(tarballPath, tarball);
@@ -649,7 +649,7 @@ describe("plugin publication artifact", () => {
       ["artifact size", { artifactSizeBytes: fixture.zip.length + 1 }],
       ["workflow run id", { producerRunId: RUN_ID + 1 }],
       ["workflow run attempt", { producerRunAttempt: RUN_ATTEMPT + 1 }],
-      ["repository", { repository: "o/not-o" }],
+      ["repository", { repository: "aurotrone/not-aurotrone" }],
       ["workflow SHA", { workflowSha: "3".repeat(40) }],
       ["workflow path", { workflowPath: ".github/workflows/other.yml" }],
       ["workflow event", { workflowEvent: "workflow_call" }],
@@ -676,7 +676,7 @@ describe("plugin publication artifact", () => {
     for (const overrides of [
       { status: "in_progress" },
       { conclusion: "cancelled" },
-      { head_repository: { full_name: "o/not-o" } },
+      { head_repository: { full_name: "aurotrone/not-aurotrone" } },
     ]) {
       const fixture = createFixture();
       const run = JSON.parse(readFileSync(fixture.workflowRunPath, "utf8"));
@@ -1223,7 +1223,7 @@ describe("plugin publication artifact", () => {
       const firstMember = gzipSync(
         Buffer.concat([
           ...packageEntries(markerPath).map(tarEntry),
-          tarEntry({ content: '{"id":"meta"}\n', path: "package/o.plugin.json" }),
+          tarEntry({ content: '{"id":"meta"}\n', path: "package/aurotrone.plugin.json" }),
         ]),
       );
       const secondMember = createTarball([
@@ -1407,7 +1407,7 @@ describe("plugin publication artifact", () => {
   ])("requires exact Meta identity and publication flags (%#)", (manifest, params) => {
     const { artifactDir } = stagePackage((marker) => [
       ...packageEntries(marker, manifest),
-      { content: '{"id":"meta"}\n', path: "package/o.plugin.json" },
+      { content: '{"id":"meta"}\n', path: "package/aurotrone.plugin.json" },
     ]);
     expectTarballError(
       artifactDir,

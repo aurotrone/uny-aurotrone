@@ -10,14 +10,14 @@ import {
   withPreparedDaemonRuntimePinStore,
 } from "../daemon/runtime-pin-store.js";
 import { deleteConfigMachineState } from "../state/config-machine-state-write.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -77,7 +77,7 @@ export function initializeFreshDaemonRuntimePinMigration(env: NodeJS.ProcessEnv)
   if (readDaemonRuntimePinMigrationReceipt(env)) {
     return;
   }
-  const legacyPin = withExistingOStateDatabaseCurrentReadOnly(
+  const legacyPin = withExistingAurotroneStateDatabaseCurrentReadOnly(
     ({ db }) => {
       if (getAdmittedSqliteSchemaFacts(db)?.tables.has("config_machine_state") === false) {
         return undefined;
@@ -100,14 +100,14 @@ export function initializeFreshDaemonRuntimePinMigration(env: NodeJS.ProcessEnv)
     db
       .prepare(`INSERT INTO daemon_runtime_pin_migration VALUES (1, ?, 'complete', ?)
         ON CONFLICT(version) DO NOTHING`)
-      .run(resolveOStateSqlitePath(env), Date.now()),
+      .run(resolveAurotroneStateSqlitePath(env), Date.now()),
   );
 }
 
 export function copyDaemonRuntimePins(env: NodeJS.ProcessEnv): void {
-  const sourceState = resolveOStateSqlitePath(env);
+  const sourceState = resolveAurotroneStateSqlitePath(env);
   const rows =
-    withExistingOStateDatabaseCurrentReadOnly(
+    withExistingAurotroneStateDatabaseCurrentReadOnly(
       ({ db }) =>
         getAdmittedSqliteSchemaFacts(db)?.tables.has("config_machine_state") === false
           ? []
@@ -147,14 +147,14 @@ export function hasDaemonRuntimePinMigrationWork(env: NodeJS.ProcessEnv): boolea
   if (isStatePostgres()) {
     throw new Error("PostgreSQL runtime pin receipts are completed by their store owner.");
   }
-  return !daemonRuntimePinMigrationComplete(env, resolveOStateSqlitePath(env));
+  return !daemonRuntimePinMigrationComplete(env, resolveAurotroneStateSqlitePath(env));
 }
 
 export async function migrateDaemonRuntimePins(env: NodeJS.ProcessEnv): Promise<MigrationMessages> {
   if (await completeUnshippedDaemonRuntimePinMigrationAsync(env)) {
     return { changes: [], warnings: [] };
   }
-  const sourceState = resolveOStateSqlitePath(env);
+  const sourceState = resolveAurotroneStateSqlitePath(env);
   const migrationComplete = (stateEnv: NodeJS.ProcessEnv) =>
     daemonRuntimePinMigrationComplete(stateEnv, sourceState);
   try {
@@ -182,7 +182,7 @@ export async function migrateDaemonRuntimePins(env: NodeJS.ProcessEnv): Promise<
         daemonRuntimePinMigrationSourcesMatch(receipt.source_state, sourceState);
       return withPreparedDaemonRuntimePinStore(lockedEnv, async (target) => {
         const sourceHandle = fs.existsSync(sourceState)
-          ? openOStateDatabase({ env: lockedEnv })
+          ? openAurotroneStateDatabase({ env: lockedEnv })
           : undefined;
         const sourceDatabase = sourceHandle?.db ?? target.database;
         if (isPostgresSqlConnection(sourceDatabase)) {
@@ -194,7 +194,7 @@ export async function migrateDaemonRuntimePins(env: NodeJS.ProcessEnv): Promise<
           () => {
             const movedRows = !fs.existsSync(sourceState)
               ? 0
-              : runOStateWriteTransaction(
+              : runAurotroneStateWriteTransaction(
                   (database) => {
                     const source = database.db;
                     const sourceDb = getNodeSqliteKysely<Pick<DB, "config_machine_state">>(source);

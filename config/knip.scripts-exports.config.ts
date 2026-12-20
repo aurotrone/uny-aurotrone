@@ -31,16 +31,16 @@ const repositoryToolEntries = [
   "config/knip-vite-consumers.mjs!",
   ".github/actions/setup-node-env/dependency-fingerprint.mjs!",
   ".github/workflows/labeler.yml!",
-  ".github/workflows/o-release-publish.yml!",
+  ".github/workflows/aurotrone-release-publish.yml!",
   ".github/workflows/full-release-validation.yml!",
-  ".github/workflows/o-stable-main-closeout.yml!",
+  ".github/workflows/aurotrone-stable-main-closeout.yml!",
   ".github/workflows/plugin-prerelease.yml!",
   "apps/android/scripts/build-release-artifacts.ts!",
   "security/opengrep/check-rule-metadata.mjs!",
   "security/opengrep/compile-rules.mjs!",
   "skills/create-template/scripts/inventory.mjs!",
   "skills/meme-maker/scripts/meme.mjs!",
-  "scripts/check-o-package-tarball.mts!",
+  "scripts/check-aurotrone-package-tarball.mts!",
 ] as const;
 
 const sourceTestConsumerEntries = [

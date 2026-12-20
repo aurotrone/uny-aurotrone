@@ -1,7 +1,7 @@
 import Foundation
 import Security
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct GenericPasswordKeychainStoreTests {
     @Test func `existing item is replaced with update only`() {
@@ -52,7 +52,7 @@ struct GenericPasswordKeychainStoreTests {
     }
 
     @Test func `shared access group scopes keychain mutation queries`() {
-        let accessGroup = "group.ai.ofoundation.app.shared"
+        let accessGroup = "group.ai.aurotronefoundation.app.shared"
         var updateQuery: [String: Any] = [:]
         var addQuery: [String: Any] = [:]
 

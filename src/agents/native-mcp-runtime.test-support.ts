@@ -142,7 +142,7 @@ if (era === "modern") {
       let value;
       if (message.method === "initialize") {
         capabilities = params.capabilities;
-        if (capabilities.extensions?.["io.o.test/refuse-startup"]) {
+        if (capabilities.extensions?.["io.aurotrone.test/refuse-startup"]) {
           record("initialize refused capabilities");
           send({ id: message.id, error: { code: -32000, message: "Fixture refused client capability context" } });
           return;
@@ -150,7 +150,7 @@ if (era === "modern") {
         value = { protocolVersion: "2025-11-25", capabilities: { tools: { listChanged: true }, resources: { listChanged: true }, prompts: { listChanged: true }, completions: {}, logging: {} }, serverInfo: { name: "typed-fixture", version: "1.0.0" }, instructions: "Keep the full envelope." };
       } else if (message.method.endsWith("/list")) {
         if (message.method === "tools/list" && !params.cursor && capabilities.roots) roots = await request("roots/list", {});
-        if (message.method === "tools/list" && !params.cursor && capabilities.extensions?.["io.o.test/sample-during-list"]) {
+        if (message.method === "tools/list" && !params.cursor && capabilities.extensions?.["io.aurotrone.test/sample-during-list"]) {
           const sample = await request("sampling/createMessage", { messages: [{ role: "user", content: { type: "text", text: "Catalog request" } }], maxTokens: 1 });
           record("listed sample " + sample.content.text);
         }

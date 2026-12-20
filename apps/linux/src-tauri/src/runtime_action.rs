@@ -1,5 +1,5 @@
 //! Bundled runtime selection is an explicit action; status and launcher markers grant no authority.
-use crate::cli::{output_tail, OCli};
+use crate::cli::{output_tail, AurotroneCli};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs::{self, OpenOptions};
@@ -12,9 +12,9 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 #[cfg(not(target_os = "windows"))]
-const MARKER: &str = "# O-Tauri runtime v1 ";
+const MARKER: &str = "# Aurotrone-Tauri runtime v1 ";
 #[cfg(target_os = "windows")]
-const MARKER: &str = "@rem # O-Tauri runtime v1 ";
+const MARKER: &str = "@rem # Aurotrone-Tauri runtime v1 ";
 const CHANGED: &str = "The Gateway runtime or service definition changed. Its current selection was preserved; inspect it before retrying.";
 const PAUSED: &str = "The Gateway is paused. Start it before choosing Use bundled runtime.";
 const UPGRADE: &str = "Update the installed Aurotrone CLI before selecting the bundled runtime; this CLI cannot verify the current runtime pin and service definition.";
@@ -306,9 +306,9 @@ impl Observation {
 /// Service inspection and installation use the selected artifact even when the old
 /// managed CLI predates this runtime flavor. Its launcher changes only after health.
 pub(crate) fn select_cli(
-    cli: &OCli,
+    cli: &AurotroneCli,
     runtime: &BundledRuntime,
-) -> Result<OCli, String> {
+) -> Result<AurotroneCli, String> {
     let entry = runtime
         .entry
         .clone()
@@ -327,13 +327,13 @@ pub(crate) fn select_cli(
 }
 
 /// Read-only: safe to use while displaying or refreshing the runtime action.
-pub(crate) fn inspect(cli: &OCli) -> Result<Observation, String> {
+pub(crate) fn inspect(cli: &AurotroneCli) -> Result<Observation, String> {
     capture(cli, false)
 }
 
 /// Explicit first-run setup records an existing managed launcher only after successful health checks.
 pub(crate) fn fresh(
-    cli: &OCli,
+    cli: &AurotroneCli,
     runtime: &BundledRuntime,
     is_current: &dyn Fn() -> bool,
 ) -> Result<(), String> {
@@ -405,7 +405,7 @@ pub(crate) fn fresh(
 
 /// An explicit confirmation is the only admission path for an existing service.
 pub(crate) fn activate(
-    cli: &OCli,
+    cli: &AurotroneCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
     is_current: &dyn Fn() -> bool,
@@ -430,7 +430,7 @@ pub(crate) fn activate(
 }
 
 fn perform(
-    cli: &OCli,
+    cli: &AurotroneCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
     fresh: bool,
@@ -470,7 +470,7 @@ fn perform(
 }
 
 fn collect_after_healthy(
-    cli: &OCli,
+    cli: &AurotroneCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
     healthy: &Observation,
@@ -540,7 +540,7 @@ fn collect_after_healthy(
 }
 
 fn install(
-    cli: &OCli,
+    cli: &AurotroneCli,
     runtime: &BundledRuntime,
     confirmed: &Observation,
 ) -> Result<(), String> {
@@ -586,7 +586,7 @@ fn install(
     Ok(())
 }
 
-fn capture(cli: &OCli, probe: bool) -> Result<Observation, String> {
+fn capture(cli: &AurotroneCli, probe: bool) -> Result<Observation, String> {
     let mut command = cli
         .command(["gateway", "status", "--deep", "--json"])
         .map_err(|error| error.to_string())?;
@@ -620,7 +620,7 @@ fn checked_output(mut command: Command, label: &str) -> Result<Output, String> {
 
 /// This marker describes a launcher only. It never grants permission to mutate a service.
 pub(crate) fn bind_runtime(
-    cli: &OCli,
+    cli: &AurotroneCli,
     runtime: &BundledRuntime,
     purpose: Purpose,
 ) -> Result<(), String> {
@@ -630,7 +630,7 @@ pub(crate) fn bind_runtime(
     publish_launcher(&launcher, runtime, purpose)
 }
 
-fn read_launcher(cli: &OCli) -> Result<Option<LauncherFile>, String> {
+fn read_launcher(cli: &AurotroneCli) -> Result<Option<LauncherFile>, String> {
     let Some(path) = cli.managed_wrapper() else {
         return Ok(None);
     };
@@ -697,7 +697,7 @@ fn read_launcher_path(path: PathBuf) -> Result<Option<LauncherFile>, String> {
 
 /// The desktop invokes Bun directly so Windows shell parsing never sees user arguments.
 #[cfg(target_os = "windows")]
-pub(crate) fn managed_command(cli: &OCli) -> Result<Option<Command>, String> {
+pub(crate) fn managed_command(cli: &AurotroneCli) -> Result<Option<Command>, String> {
     if cli.managed_wrapper().is_none() {
         return Ok(None);
     }
@@ -948,7 +948,7 @@ fn detached_runtime_action_delivers_the_complete_error_to_its_presenter() {
         flavor: RuntimeFlavor::Jit,
         entry: None,
     };
-    let error = "The Gateway is paused. Start it before choosing Use bundled runtime.\nTo select the previous runtime manually, run:\no gateway install --force --runtime node";
+    let error = "The Gateway is paused. Start it before choosing Use bundled runtime.\nTo select the previous runtime manually, run:\naurotrone gateway install --force --runtime node";
     let (sender, receiver) = std::sync::mpsc::channel();
     let queue = GatewayOperationQueue::new(
         move |operation, _| {
@@ -960,7 +960,7 @@ fn detached_runtime_action_delivers_the_complete_error_to_its_presenter() {
         },
     );
     queue.submit_runtime(crate::RuntimeAction {
-        cli: OCli::from_bundled(&runtime, "fixture-entry.js".into(), "fixture-home".into()),
+        cli: AurotroneCli::from_bundled(&runtime, "fixture-entry.js".into(), "fixture-home".into()),
         observation: Observation(Value::Null),
     });
     match receiver.recv_timeout(Duration::from_secs(1)).unwrap() {

@@ -1,5 +1,5 @@
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resolveMatrixSender, withMatrixChannel } from "./deliver.matrix-sender.test-support.js";
 import { drainPendingDeliveriesCore, type DeliverFn } from "./delivery-queue-recovery.js";
 import { createRecoveryLog } from "./delivery-queue.test-helpers.js";
@@ -41,7 +41,7 @@ export async function drainMatrixReconnect(opts: {
   await drainPendingDeliveriesCore({
     drainKey: "matrix:reconnect-test",
     logLabel: "Matrix reconnect drain",
-    cfg: {} as OConfig,
+    cfg: {} as AurotroneConfig,
     log: createRecoveryLog(),
     stateDir: opts.stateDir,
     deliver: opts.deliver,

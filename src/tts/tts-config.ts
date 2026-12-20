@@ -11,7 +11,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { TtsAutoMode, TtsConfig, TtsMode, TtsProvider } from "../config/types.tts.js";
 import { mergeDeep } from "../infra/deep-merge.js";
 import { hasErrnoCode } from "../infra/errno.js";
@@ -68,7 +68,7 @@ function asTtsConfig(value: unknown): TtsConfig | undefined {
 }
 
 export function resolveEffectiveTtsConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   contextOrAgentId?: string | TtsConfigResolutionContext,
 ): TtsConfig {
   const context =
@@ -92,7 +92,7 @@ export function resolveEffectiveTtsConfig(
 }
 
 export function resolveConfiguredTtsMode(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   contextOrAgentId?: string | TtsConfigResolutionContext,
 ): TtsMode {
   return resolveEffectiveTtsConfig(cfg, contextOrAgentId).mode ?? "final";
@@ -174,7 +174,7 @@ export function resolveTtsAutoModeFromPrefs(prefs: TtsUserPrefs): TtsAutoMode | 
 }
 
 export async function shouldAttemptTtsPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   preparedTtsPreferences: PreparedTtsPreferences;
   ttsAuto?: string;
   agentId?: string;

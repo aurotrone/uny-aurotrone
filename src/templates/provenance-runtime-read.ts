@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { isArtifactPreservingStateRead } from "../state/o-state-db-readonly.js";
+import { isArtifactPreservingStateRead } from "../state/aurotrone-state-db-readonly.js";
 import {
-  registerOStateDatabaseLifecycleListener,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { resolveDatabasePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  registerAurotroneStateDatabaseLifecycleListener,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import type { TemplateInstallSchemaVersionRow } from "./provenance-runtime-read.kernel.js";
 import { parseTemplateInstallRecordSchemaVersion } from "./provenance-schema-version.js";
 
@@ -30,14 +30,14 @@ type TemplateInstallSchemaVersionSnapshot =
     }
   | { kind: "uninitialized" };
 
-type TemplateInstallSchemaVersionReadOptions = OStateDatabaseOptions & {
+type TemplateInstallSchemaVersionReadOptions = AurotroneStateDatabaseOptions & {
   artifactPreservingReadOnly?: boolean;
 };
 
 const snapshotsByPath = new Map<string, TemplateInstallSchemaVersionSnapshot>();
 export const templateSchemaVersionNotifications = { onChanged: () => {} };
 const handedOffFacts = resolveGlobalSingleton(
-  Symbol.for("o.templateInstallSchemaVersionFacts"),
+  Symbol.for("aurotrone.templateInstallSchemaVersionFacts"),
   () =>
     new AsyncLocalStorage<{
       path: string;
@@ -94,7 +94,7 @@ function failedSchemaVersionSnapshot(
   };
 }
 
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind === "failure-cleared" || event.kind === "opened") {
     return;
   }
@@ -110,12 +110,12 @@ registerOStateDatabaseLifecycleListener((event) => {
   templateSchemaVersionNotifications.onChanged();
 });
 
-function resolveSnapshotPath(options: OStateDatabaseOptions): string {
+function resolveSnapshotPath(options: AurotroneStateDatabaseOptions): string {
   return options.database?.path ?? resolveDatabasePath(options);
 }
 
 export function captureTemplateInstallSchemaVersionFacts(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
   const path = resolveSnapshotPath(options);
   const snapshot = readCachedTemplateInstallSchemaVersions(options);
@@ -167,7 +167,7 @@ export function withTemplateInstallSchemaVersionFacts<T>(
   });
 }
 
-function readHandedOffFacts(options: OStateDatabaseOptions) {
+function readHandedOffFacts(options: AurotroneStateDatabaseOptions) {
   const scope = handedOffFacts.getStore();
   if (!scope) {
     return undefined;
@@ -179,7 +179,7 @@ function readHandedOffFacts(options: OStateDatabaseOptions) {
 }
 
 export function readCachedTemplateInstallSchemaVersions(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): TemplateInstallSchemaVersionSnapshot {
   return (
     readHandedOffFacts(options) ??
@@ -215,12 +215,12 @@ export async function prepareTemplateInstallSchemaVersions(
   let snapshot: TemplateInstallSchemaVersionSnapshot;
   let assertCurrent: (() => void) | undefined;
   try {
-    const context = captureOStateWorkerContext({ path, env: options.env });
+    const context = captureAurotroneStateWorkerContext({ path, env: options.env });
     assertCurrent = context.admission.assertCurrent;
     if (previous?.kind === "ready") {
       snapshot = previous;
     } else {
-      const rows = await runOStateWorkerOperation(
+      const rows = await runAurotroneStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({

@@ -8,13 +8,13 @@ import { findModelInCatalog } from "../agents/model-catalog-lookup.js";
 import type { resolveSelectedAndActiveModel } from "../auto-reply/model-runtime.js";
 import type { ThinkingCatalogEntry } from "../auto-reply/thinking.js";
 import { resolveFreshSessionTotalTokens, type SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SessionTranscriptUsageSnapshot } from "../gateway/session-transcript-derived-readers.js";
 import { formatTokenCount, resolvePromptCacheStats } from "../utils/token-format.js";
 import { resolveActiveFallbackState } from "./fallback-notice-state.js";
 
 export type StatusMessageUsageArgs = {
-  config: OConfig;
+  config: AurotroneConfig;
   modelRefs: ReturnType<typeof resolveSelectedAndActiveModel>;
   sessionEntry?: SessionEntry;
   activeModel?: { modelProvider: string; model: string };

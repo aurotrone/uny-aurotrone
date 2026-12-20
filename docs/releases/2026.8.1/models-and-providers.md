@@ -824,7 +824,7 @@ Supported GPT and Claude routes expose larger context options. Normal GPT-5.5 an
 - fix(bedrock): requests respect model output limit when reasoning is off [#119155](https://github.com/aurotrone/aurotrone/pull/119155)
 - Stop bodyless 400 errors from triggering false compaction [#119596](https://github.com/aurotrone/aurotrone/pull/119596)
 - fix(agent-core): preserve explicit reasoning off through Agent Core handoff [#120020](https://github.com/aurotrone/aurotrone/pull/120020)
-- Honor Aurotrone Router model reasoning effort metadata [#120631](https://github.com/aurotrone/aurotrone/pull/120631)
+- Honor Auro Router model reasoning effort metadata [#120631](https://github.com/aurotrone/aurotrone/pull/120631)
 - Preserve long Responses sessions across cloud-worker handoff [#120803](https://github.com/aurotrone/aurotrone/pull/120803)
 - Enable native max thinking for supported Ollama Cloud models [#121074](https://github.com/aurotrone/aurotrone/pull/121074)
 - Preserve GPT-5 personality settings during doctor migration [#121346](https://github.com/aurotrone/aurotrone/pull/121346)

@@ -3,17 +3,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMattermostConnectOnce } from "./monitor-websocket.js";
 
 const captureHost = vi.hoisted(() => ({
-  capture: vi.fn<typeof import("o/plugin-sdk/proxy-capture").captureWsEventAsync>(),
+  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureWsEventAsync>(),
   createWebSocket: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: captureHost.createWebSocket,
 }));
 
-vi.mock("o/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/proxy-capture")>()),
+vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
   captureWsEventAsync: captureHost.capture,
 }));
 

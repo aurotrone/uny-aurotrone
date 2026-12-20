@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { vi } from "vitest";
 import { resolveServiceManagerEnv } from "../../src/daemon/service-process-env.js";
-import * as temporaryRoot from "../../src/infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../src/infra/tmp-aurotrone-dir.js";
 import * as managedHandoff from "../../src/infra/update-managed-service-handoff-lease.js";
 import * as handoffWorker from "../../src/infra/update-managed-service-handoff-worker.js";
 export { writePrivateUpdateHandoffChildGuard } from "./private-update-handoff-child-guard.js";
@@ -25,14 +25,14 @@ export function installPrivateUpdateHandoffStore(directory: string) {
     assert.equal(path.isAbsolute(actual), true);
     assert.equal(path.resolve(actual), databasePath);
     assert.equal(fs.realpathSync(path.dirname(actual)), privateDirectory);
-    assert.notEqual(actual, "/tmp/o/managed-update-handoffs.sqlite");
-    assert.notEqual(actual, "/private/tmp/o/managed-update-handoffs.sqlite");
+    assert.notEqual(actual, "/tmp/aurotrone/managed-update-handoffs.sqlite");
+    assert.notEqual(actual, "/private/tmp/aurotrone/managed-update-handoffs.sqlite");
     if (fs.existsSync(actual)) {
       assert.equal(fs.realpathSync(actual), databasePath);
     }
   };
   assertDatabasePath(databasePath);
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(privateDirectory);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(privateDirectory);
   vi.spyOn(managedHandoff, "resolveManagedUpdateLeaseDatabasePath").mockReturnValue(databasePath);
   const prepareStore = handoffWorker.prepareManagedHandoffParentStore;
   vi.spyOn(handoffWorker, "prepareManagedHandoffParentStore").mockImplementation((options) => {

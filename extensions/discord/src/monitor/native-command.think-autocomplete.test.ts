@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import * as bindings from "o/plugin-sdk/conversation-binding-runtime";
-import { useBundledProviderPolicyArtifactsForTest } from "o/plugin-sdk/plugin-test-runtime";
-import * as sessions from "o/plugin-sdk/session-store-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as bindings from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { useBundledProviderPolicyArtifactsForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as sessions from "aurotrone/plugin-sdk/session-store-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { ChannelType, type AutocompleteInteraction } from "../internal/discord.js";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
@@ -12,27 +12,27 @@ import { createNoopThreadBindingManager } from "./thread-bindings.js";
 type BindingResolution = NonNullable<
   ReturnType<typeof bindings.resolveConfiguredBindingRoute>["bindingResolution"]
 >;
-vi.mock("o/plugin-sdk/conversation-binding-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof bindings>()),
   ensureConfiguredBindingRouteReady: vi.fn<typeof bindings.ensureConfiguredBindingRouteReady>(),
   resolveConfiguredBindingRoute: vi.fn<typeof bindings.resolveConfiguredBindingRoute>(),
 }));
 
-vi.mock("o/plugin-sdk/native-command-registry", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/native-command-registry")>()),
+vi.mock("aurotrone/plugin-sdk/native-command-registry", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/native-command-registry")>()),
   loadCommandArgMenuModelCatalog: vi.fn(async () => []),
 }));
 
-vi.mock("o/plugin-sdk/agent-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-runtime")>()),
   getPreparedModelCatalogSnapshot: vi.fn(() => ({ entries: [], routeVariants: [] })),
   normalizeProviderId: (value: string) => value.trim().toLowerCase(),
-  resolveAgentDir: (_cfg: OConfig, agentId: string) => `/tmp/agents/${agentId}/agent`,
-  resolveAgentWorkspaceDir: (_cfg: OConfig, agentId: string) => `/tmp/workspaces/${agentId}`,
+  resolveAgentDir: (_cfg: AurotroneConfig, agentId: string) => `/tmp/agents/${agentId}/agent`,
+  resolveAgentWorkspaceDir: (_cfg: AurotroneConfig, agentId: string) => `/tmp/workspaces/${agentId}`,
   resolveDefaultModelForAgent: () => ({ provider: "anthropic", model: "claude-sonnet-4.5" }),
 }));
 
-const STORE_PATH = `${os.tmpdir()}/o-discord-think-autocomplete-${process.pid}.json`;
+const STORE_PATH = `${os.tmpdir()}/aurotrone-discord-think-autocomplete-${process.pid}.json`;
 const SESSION_KEY = "agent:main:main";
 afterEach(() => {
   sessions.clearSessionStoreCacheForTest();
@@ -76,7 +76,7 @@ it("reads configured binding choices without preparing its runtime", async () =>
     ok: false,
     error: "acpx exited",
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { model: { primary: "anthropic/claude-sonnet-4.5" } } },
     session: { store: STORE_PATH },
   };

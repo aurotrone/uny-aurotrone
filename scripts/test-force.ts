@@ -51,7 +51,7 @@ async function killGatewayListeners(port: number): Promise<PortProcess[]> {
 function runTests() {
   const isolatedLock =
     process.env.AUROTRONE_GATEWAY_LOCK ??
-    path.join(os.tmpdir(), `o-gateway.lock.test.${Date.now()}`);
+    path.join(os.tmpdir(), `aurotrone-gateway.lock.test.${Date.now()}`);
   const result = spawnSync(process.execPath, ["--import", "tsx", "scripts/test-projects.mts"], {
     stdio: "inherit",
     env: {

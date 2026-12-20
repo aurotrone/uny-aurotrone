@@ -41,7 +41,7 @@ const remoteSearchResult = {
   projects: [
     {
       name: "aurotrone",
-      fullName: "o/o",
+      fullName: "aurotrone/aurotrone",
       description: "Personal AI assistant",
       cloneUrl: "https://github.com/aurotrone/aurotrone.git",
       webUrl: "https://github.com/aurotrone/aurotrone",
@@ -64,7 +64,7 @@ suite.define(() => {
           const ref = branch ? "release/current" : "main";
           const appUrl = new URL(suite.server.baseUrl);
           const gatewayUrl = `${appUrl.protocol === "https:" ? "wss:" : "ws:"}//${appUrl.host}`;
-          const storageKey = `o.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
+          const storageKey = `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
           if (source !== "explicit") {
             const preference = branch
               ? {
@@ -268,7 +268,7 @@ suite.define(() => {
         role: "user",
         content: message,
         timestamp: acceptedAt,
-        __o: {
+        __aurotrone: {
           id: "pending:accepted-project-input",
           senderId: "synthetic-author",
           senderName: "Synthetic Author",
@@ -352,11 +352,11 @@ suite.define(() => {
           "No GitHub account is configured for the web app or Gateway. Only public GitHub results are shown.",
         )
         .waitFor();
-      await place.getByRole("button", { name: /o\/o/u }).click();
+      await place.getByRole("button", { name: /aurotrone\/aurotrone/u }).click();
 
       expect(await gateway.getRequests("projects.add")).toHaveLength(0);
       await pollLocatorText(trigger.locator(".new-session-page__trigger-label")).toBe(
-        "o/o",
+        "aurotrone/aurotrone",
       );
       expect(await trigger.getAttribute("data-project-id")).toBeNull();
 

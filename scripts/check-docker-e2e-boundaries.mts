@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import packageJson from "../package.json" with { type: "json" };
-import { laneResources, lanesNeedOPackage, laneWeight } from "./lib/docker-e2e-plan.mts";
+import { laneResources, lanesNeedAurotronePackage, laneWeight } from "./lib/docker-e2e-plan.mts";
 import {
   allReleasePathLanes,
   mainLanes,
@@ -107,7 +107,7 @@ function validateUniqueLanes(label: string, lanes: readonly (typeof mainLanes)[n
 function validateLane(label: string, lane: (typeof mainLanes)[number]) {
   const resources = laneResources(lane);
   const sourceCheckoutImageLane = sourceCheckoutImageLanes.has(lane.name);
-  const needsPackage = lanesNeedOPackage([lane]);
+  const needsPackage = lanesNeedAurotronePackage([lane]);
   const localImageBuild = sourceCheckoutImageLane || (needsPackage && !lane.e2eImageKind);
   if (!lane.name || typeof lane.name !== "string") {
     errors.push(`${label}: Docker E2E lane is missing a string name`);

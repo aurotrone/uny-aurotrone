@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   captureSkillLibraryPreparation,
   prepareSkillLibrarySelection,
@@ -18,7 +18,7 @@ export async function resolveEmbeddedRunSkillEntries(params: {
   workspaceDir: string;
   executionWorkspaceDir?: string;
   executionWorkspaceFileHost?: "gateway";
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   eligibility?: SkillEligibilityContext;
   skillsSnapshot?: SkillSnapshot;

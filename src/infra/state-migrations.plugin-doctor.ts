@@ -2,7 +2,7 @@ import os from "node:os";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
 import { resolveOAuthDir, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginDoctorStateMigrationEntry } from "../plugins/doctor-contract-module.js";
 import {
   readPluginDoctorContracts,
@@ -14,7 +14,7 @@ import {
 import { sqliteOnlyMigrationNotice } from "../plugins/doctor-migration-applicability.js";
 import { preparePluginDoctorMigrationResources } from "../plugins/doctor-migration-resources.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
 import type { DeferredPluginMigration } from "./deferred-plugin-migrations.contract.js";
 import { formatErrorMessage } from "./errors.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
@@ -313,7 +313,7 @@ export async function runPluginDoctorStateMigrationPlans(params: {
     LegacyStateDetection,
     "stateDir" | "oauthDir" | "doctorOnlyStateMigrations" | "invocationPurpose"
   >;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   plannedActions?: readonly PlannedPluginDoctorAction[];
   inventory?: PluginDoctorStateMigrationInventory;
@@ -457,7 +457,7 @@ async function migratePluginDoctorStatePlans(
 }
 
 export async function runPostSessionPluginDoctorStateRepairs(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   maintenanceAuthority?: { assertCurrent(): void };
   plannedActions?: readonly PlannedPluginDoctorAction[];
@@ -654,7 +654,7 @@ export async function runPostSessionPluginDoctorStateRepairs(params: {
 }
 
 export async function autoMigrateLegacyPluginDoctorState(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
   log?: MigrationLogger;

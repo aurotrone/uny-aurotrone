@@ -40,7 +40,7 @@ function speechProvider(
 }
 async function setTalkConfig(talk: Record<string, unknown>) {
   const { setRuntimeConfigSnapshot } = await import("../config/config.js");
-  const config = { commands: { ownerDisplaySecret: "o-test-owner-display-secret" }, talk };
+  const config = { commands: { ownerDisplaySecret: "aurotrone-test-owner-display-secret" }, talk };
   setRuntimeConfigSnapshot(config, config);
 }
 async function withAcmeSpeechProvider(run: () => Promise<void>) {

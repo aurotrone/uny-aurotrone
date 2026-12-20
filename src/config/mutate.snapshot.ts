@@ -10,7 +10,7 @@ import { resolveManagedRuntimeEnvBaseline } from "./io.runtime-env.js";
 import type { ConfigMutationIO } from "./mutate.io.types.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
 import { hasManagedRuntimeConfigWriteOwner } from "./runtime-snapshot.js";
-import type { ConfigFileSnapshot } from "./types.o.js";
+import type { ConfigFileSnapshot } from "./types.aurotrone.js";
 
 export function assertBaseHashMatches(
   snapshot: ConfigFileSnapshot,

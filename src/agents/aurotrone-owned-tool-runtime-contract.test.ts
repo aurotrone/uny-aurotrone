@@ -1,10 +1,10 @@
-import type { AgentTool } from "o/plugin-sdk/agent-core";
+import type { AgentTool } from "aurotrone/plugin-sdk/agent-core";
 import {
-  installOOwnedToolHooks,
-  resetOOwnedToolHooks,
+  installAurotroneOwnedToolHooks,
+  resetAurotroneOwnedToolHooks,
   textToolResult,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
-import type { ExtensionContext } from "o/plugin-sdk/agent-sessions";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import type { ExtensionContext } from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, expect, it, vi } from "vitest";
 import { toToolDefinitions } from "./agent-tool-definition-adapter.js";
 import { createToolHandlerMocks } from "./agent-tool-handler-state.test-helpers.js";
@@ -13,7 +13,7 @@ import { handleToolExecutionEnd } from "./embedded-agent-subscribe.handlers.tool
 import { handleToolExecutionStart } from "./embedded-agent-subscribe.handlers.tools.start.js";
 import { prepareToolResult } from "./embedded-agent-tool-results.js";
 
-afterEach(resetOOwnedToolHooks);
+afterEach(resetAurotroneOwnedToolHooks);
 const session = {
   agentId: "agent-1",
   sessionId: "session-1",
@@ -39,7 +39,7 @@ it.each(["success", "error", "message", "blocked"] as const)(
         }
       : { command: fails ? "false" : "pwd" };
     const adjustedParams = messaging ? undefined : fails ? { timeoutSec: 1 } : { mode: "safe" };
-    const hooks = installOOwnedToolHooks({
+    const hooks = installAurotroneOwnedToolHooks({
       adjustedParams,
       ...(blocked ? { blockReason: "blocked by policy" } : {}),
     });

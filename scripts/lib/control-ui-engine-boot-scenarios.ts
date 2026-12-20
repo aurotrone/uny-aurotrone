@@ -36,7 +36,7 @@ export function createEngineTranscript(messages: number) {
     role: index % 2 === 0 ? "user" : "assistant",
     content: `Transcript 0 message ${index}.\n${"Synthetic transcript detail.\n".repeat(4)}`,
     timestamp: 1_800_000_000_000 + index * 1_000,
-    __o: { id: `interaction-0-${index}`, seq: index + 1 },
+    __aurotrone: { id: `interaction-0-${index}`, seq: index + 1 },
   }));
 }
 

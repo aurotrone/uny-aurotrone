@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import path from "node:path";
-import { runCommandWithTimeout, type CommandOptions } from "o/plugin-sdk/process-runtime";
+import { runCommandWithTimeout, type CommandOptions } from "aurotrone/plugin-sdk/process-runtime";
 
 export function runCrabboxProcess(argv: string[], options: CommandOptions & { timeoutMs: number }) {
   const command =

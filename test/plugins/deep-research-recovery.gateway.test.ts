@@ -60,7 +60,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../../src/test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import {
   interruptPendingResearchCapture,
   prepareResearchRecoveryConfig,
@@ -115,12 +115,12 @@ it.each([
     const queued = scenario.startsWith("queued-") || scenario === "portable-agent-owner";
     const duplicate = scenario === "duplicate-admission-source";
     const refresh = scenario === "refresh-before-work" || scenario === "portable-refresh";
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       clearPluginLoaderCache();
       resetPluginRuntimeStateForTest();
-      const loadSource = pluginLoader.loadOPluginsAsync;
+      const loadSource = pluginLoader.loadAurotronePluginsAsync;
       const sourceLoader = vi
-        .spyOn(pluginLoader, "loadOPluginsAsync")
+        .spyOn(pluginLoader, "loadAurotronePluginsAsync")
         .mockImplementation((options) =>
           loadSource({ ...options, preferBuiltPluginArtifacts: false, pluginSdkResolution: "src" }),
         );

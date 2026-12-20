@@ -4,7 +4,7 @@
 
 enum BrowserInspectScript {
     static let source = #"""
-    function oInspectBrowserElement(x, y) {
+    function aurotroneInspectBrowserElement(x, y) {
       const el = document.elementFromPoint(x, y);
       if (!el) return null;
       const rect = el.getBoundingClientRect();

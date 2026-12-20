@@ -1,10 +1,10 @@
 import type { ICreateClientOpts } from "matrix-js-sdk/lib/matrix.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { vi } from "vitest";
 import { getMatrixRuntime } from "../../runtime.js";
 import {

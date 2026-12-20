@@ -3,11 +3,11 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   formatInboundMediaUnavailableText,
   toInboundMediaFactsWithMetadata,
-} from "o/plugin-sdk/channel-inbound";
-import { collectErrorGraphCandidates } from "o/plugin-sdk/error-runtime";
-import { extensionForMime } from "o/plugin-sdk/media-mime";
-import { MediaFetchError, unlinkIfExists } from "o/plugin-sdk/media-runtime";
-import { resolveExpiresAtMsFromDurationMs } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
+import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { MediaFetchError, unlinkIfExists } from "aurotrone/plugin-sdk/media-runtime";
+import { resolveExpiresAtMsFromDurationMs } from "aurotrone/plugin-sdk/number-runtime";
 import {
   createHostedOutboundMediaStore,
   resolveHostedOutboundMediaRequest,
@@ -16,10 +16,10 @@ import {
   type HostedOutboundMediaMetaRecord,
   type HostedOutboundMediaStore,
   type OutboundMediaLoadOptions,
-} from "o/plugin-sdk/outbound-media";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { isTransientNetworkError } from "o/plugin-sdk/retry-runtime";
-import { safeEqualSecret, SsrFBlockedError } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/outbound-media";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { isTransientNetworkError } from "aurotrone/plugin-sdk/retry-runtime";
+import { safeEqualSecret, SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
 import { assertSmsCredentialOwnerAvailable } from "./credential-availability.js";
 import { getSmsRuntime } from "./runtime.js";
 import { TWILIO_MMS_MAX_BYTES } from "./twilio.js";
@@ -92,7 +92,7 @@ const TWILIO_MMS_EXTENSION_BY_TYPE: Readonly<Record<string, string>> = {
 };
 const SMS_OUTBOUND_MEDIA_TTL_MS = 10 * 60_000;
 const SMS_OUTBOUND_MEDIA_ID_RE = /^[a-f0-9]{24}$/;
-const SMS_OUTBOUND_MEDIA_TOKEN_PARAM_PREFIX = "__o_mms_token";
+const SMS_OUTBOUND_MEDIA_TOKEN_PARAM_PREFIX = "__aurotrone_mms_token";
 const SMS_OUTBOUND_MEDIA_NAMESPACE = "hosted-outbound-media";
 const SMS_OUTBOUND_MEDIA_CHUNKS_NAMESPACE = "hosted-outbound-media-chunks";
 const SMS_OUTBOUND_MEDIA_MAX_ENTRIES = 64;

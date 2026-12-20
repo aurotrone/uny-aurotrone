@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createOnnxProvider } from "./decisions.js";
 import { InferenceWorkerClient } from "./worker-client.js";
@@ -29,7 +29,7 @@ afterAll(() => receipts.close());
 type FixtureEvent = { kind: string; pid: number; text?: string };
 
 function fixture(options: { holdInit?: boolean } = {}) {
-  const dir = tempDirs.make("o-onnx-client-");
+  const dir = tempDirs.make("aurotrone-onnx-client-");
   const entry = path.join(dir, "worker.mjs");
   const eventsPath = path.join(dir, "events.jsonl");
   fs.writeFileSync(eventsPath, "");

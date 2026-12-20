@@ -1,10 +1,10 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
 import { llamaCppProviderDiscovery } from "../provider-discovery.js";
 import {
   DEFAULT_LLAMA_CPP_MODEL_REVISION,
@@ -69,7 +69,7 @@ function wrapLlamaCppStream(ctx: ProviderWrapStreamFnContext): StreamFn | undefi
 }
 
 export function registerLlamaCppProvider(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   mediaProvider: MediaUnderstandingProvider,
 ): void {
   api.registerProvider({

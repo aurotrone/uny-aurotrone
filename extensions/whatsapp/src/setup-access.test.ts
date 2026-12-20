@@ -1,5 +1,5 @@
-import { createQueuedWizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
-import { moveSingleAccountChannelSectionToDefaultAccount } from "o/plugin-sdk/setup";
+import { createQueuedWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { moveSingleAccountChannelSectionToDefaultAccount } from "aurotrone/plugin-sdk/setup";
 import { describe, expect, it } from "vitest";
 import { whatsappSetupPlugin } from "./channel.setup.js";
 import {

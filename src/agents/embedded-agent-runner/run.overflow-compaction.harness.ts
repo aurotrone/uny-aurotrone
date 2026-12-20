@@ -15,7 +15,7 @@ import type {
   PluginHookBeforePromptBuildResult,
 } from "../../plugins/types.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { AuthProfileStore } from "../auth-profiles/types.js";
 import type { FailoverReason } from "../failover/signal.js";
 import { clearAgentHarnesses, registerAgentHarness } from "../harness/registry.js";
@@ -374,7 +374,7 @@ const mockedHasUsableCustomProviderApiKey = vi.fn(() => false);
 const mockedMarkAuthProfileSuccess = vi.fn(async () => {});
 const mockedShouldPreferExplicitConfigApiKeyAuth = vi.fn(() => false);
 
-export function createOverflowRunParams(state: Pick<OTestState, "workspaceDir">) {
+export function createOverflowRunParams(state: Pick<AurotroneTestState, "workspaceDir">) {
   return {
     agentId: "main",
     sessionId: "test-session",
@@ -903,7 +903,7 @@ export async function loadRunOverflowCompactionHarness(): Promise<{
   }));
 
   vi.doMock("../models-config.js", () => ({
-    ensureOModelsJson: vi.fn(async () => {}),
+    ensureAurotroneModelsJson: vi.fn(async () => {}),
   }));
 
   vi.doMock("../prepared-model-runtime.js", () => ({
@@ -1023,7 +1023,7 @@ export async function loadRunOverflowCompactionHarness(): Promise<{
 
 export async function warmRunOverflowCompactionHarness(
   runEmbeddedAgent: TestRunEmbeddedAgent,
-  state: Pick<OTestState, "workspaceDir">,
+  state: Pick<AurotroneTestState, "workspaceDir">,
   params?: Partial<Parameters<typeof runEmbeddedAgent>[0]>,
 ): Promise<void> {
   resetRunOverflowCompactionHarnessMocks();

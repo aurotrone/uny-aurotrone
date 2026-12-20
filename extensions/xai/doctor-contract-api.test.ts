@@ -1,18 +1,18 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readMigrationConfigPath } from "o/plugin-sdk/migration";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readMigrationConfigPath } from "aurotrone/plugin-sdk/migration";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { xaiPluginConfig as pluginConfig } from "./plugin-config.test-support.js";
 
-function mediaConfig(models: unknown[]): OConfig {
-  return { tools: { media: { models } } } as OConfig;
+function mediaConfig(models: unknown[]): AurotroneConfig {
+  return { tools: { media: { models } } } as AurotroneConfig;
 }
 
 function imageEntry(overrides: Record<string, unknown> = {}) {
   return { provider: "xai", model: "grok-4-fast", capabilities: ["image"], ...overrides };
 }
 
-function migrate(config: OConfig, count: number) {
+function migrate(config: AurotroneConfig, count: number) {
   const original = structuredClone(config);
   expect(
     legacyConfigRules.filter((rule) =>
@@ -62,7 +62,7 @@ describe("xAI doctor contract", () => {
       models: {
         providers: { xai: { baseUrl: "https://api.x.ai/v1", api: "openai-responses", models } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = migrate(config, 4);
     expect(result.config.plugins?.entries?.xai?.config).toEqual({

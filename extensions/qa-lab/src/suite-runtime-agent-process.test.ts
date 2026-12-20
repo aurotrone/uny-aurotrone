@@ -1,7 +1,7 @@
 import { syncBuiltinESMExports } from "node:module";
 import timersPromises from "node:timers/promises";
 import { promisify } from "node:util";
-import type { CommandOptions, SpawnResult } from "o/plugin-sdk/process-runtime";
+import type { CommandOptions, SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult as spawnResult } from "../../test-support/command-result.test-support.js";
 
@@ -13,8 +13,8 @@ const waitForGatewayHealthyMock = vi.hoisted(() => vi.fn(async () => undefined))
 const waitForTransportReadyMock = vi.hoisted(() => vi.fn(async () => undefined));
 const readTranscriptMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runUtf8CommandWithTimeout: runCommandMock,
 }));
 

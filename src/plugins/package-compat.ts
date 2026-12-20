@@ -75,18 +75,18 @@ export function resolvePackagePluginApiRange(
     return { ok: true };
   }
   if (!isRecord(compat)) {
-    return { ok: false, error: "package.json o.compat must be an object" };
+    return { ok: false, error: "package.json aurotrone.compat must be an object" };
   }
   if (!("pluginApi" in compat)) {
     return { ok: true };
   }
   const pluginApi = compat.pluginApi;
   if (typeof pluginApi !== "string") {
-    return { ok: false, error: "package.json o.compat.pluginApi must be a string" };
+    return { ok: false, error: "package.json aurotrone.compat.pluginApi must be a string" };
   }
   const range = pluginApi.trim();
   if (!range) {
-    return { ok: false, error: "package.json o.compat.pluginApi must not be empty" };
+    return { ok: false, error: "package.json aurotrone.compat.pluginApi must not be empty" };
   }
   return { ok: true, range };
 }
@@ -107,7 +107,7 @@ type PackageCompatibilityParams = {
   allowLegacyBareSemver?: boolean;
 };
 
-export function checkOPackageCompatibility(params: PackageCompatibilityParams) {
+export function checkAurotronePackageCompatibility(params: PackageCompatibilityParams) {
   const { currentHostVersion } = params;
   const installMetadata = isRecord(params.packageMetadata)
     ? params.packageMetadata.install
@@ -132,10 +132,10 @@ export function checkOPackageCompatibility(params: PackageCompatibilityParams) {
   return { ok: true as const };
 }
 
-export function validateOPackageInstallCompatibility(
+export function validateAurotronePackageInstallCompatibility(
   params: PackageCompatibilityParams & { pluginId: string },
 ): PluginInstallFailureResult | null {
-  const compatibility = checkOPackageCompatibility(params);
+  const compatibility = checkAurotronePackageCompatibility(params);
   if (compatibility.ok) {
     return null;
   }
@@ -143,7 +143,7 @@ export function validateOPackageInstallCompatibility(
     case "invalid":
       return {
         ok: false,
-        error: `invalid package.json o.install.minHostVersion: ${compatibility.error}`,
+        error: `invalid package.json aurotrone.install.minHostVersion: ${compatibility.error}`,
         code: PLUGIN_INSTALL_ERROR_CODE.INVALID_MIN_HOST_VERSION,
       };
     case "unknown_host_version":
@@ -161,7 +161,7 @@ export function validateOPackageInstallCompatibility(
     case "invalid_plugin_api":
       return {
         ok: false,
-        error: `invalid package.json o.compat.pluginApi: ${compatibility.error}`,
+        error: `invalid package.json aurotrone.compat.pluginApi: ${compatibility.error}`,
         code: PLUGIN_INSTALL_ERROR_CODE.INVALID_PLUGIN_API,
       };
     default:

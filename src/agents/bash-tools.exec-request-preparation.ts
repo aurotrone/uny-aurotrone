@@ -14,8 +14,8 @@ import {
   installationTargetEnv,
   LOCAL_INSTALLATION_TARGET_UNSUPPORTED,
 } from "../infra/installation-target-context.js";
-import { omitGatewayAgentCliPath, omitGatewayIdentityEnv } from "../infra/o-cli-shim.js";
-import { AUROTRONE_CLI_ENV_VAR, buildExecRoutingEnv } from "../infra/o-exec-env.js";
+import { omitGatewayAgentCliPath, omitGatewayIdentityEnv } from "../infra/aurotrone-cli-shim.js";
+import { AUROTRONE_CLI_ENV_VAR, buildExecRoutingEnv } from "../infra/aurotrone-exec-env.js";
 import { mergeProcessEnv, resolveEnvironmentValue } from "../infra/process-env.js";
 import {
   getShellPathFromLoginShell,

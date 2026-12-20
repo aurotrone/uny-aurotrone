@@ -129,16 +129,16 @@ describe("AppSidebar project session activity", () => {
     const { sidebar, group } = await mountCatalog([
       {
         threadId: "active-thread",
-        cwd: "/work/o",
+        cwd: "/work/aurotrone",
         status: "active",
         canContinue: false,
         canArchive: false,
       },
-      { threadId: "idle-thread", cwd: "/work/o" },
+      { threadId: "idle-thread", cwd: "/work/aurotrone" },
       { threadId: "loose-thread" },
     ]);
 
-    const project = group("project:/work/o");
+    const project = group("project:/work/aurotrone");
     const active = sidebar.querySelector('[data-session-key*="active-thread"]');
     const idle = sidebar.querySelector('[data-session-key*="idle-thread"]');
     const loose = sidebar.querySelector('[data-session-key*="loose-thread"]');

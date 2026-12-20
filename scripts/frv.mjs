@@ -87,7 +87,7 @@ import {
 } from "./release-ci-summary.mjs";
 
 const execFileAsync = promisify(childProcess.execFile);
-const DEFAULT_REPOSITORY = "o/o";
+const DEFAULT_REPOSITORY = "aurotrone/aurotrone";
 const DEFAULT_POLL_MS = 30_000;
 const DEFAULT_TIMEOUT_MS = 12 * 60 * 60_000;
 const DEFAULT_RECONCILE_TIMEOUT_MS = 60_000;
@@ -405,7 +405,7 @@ async function ghJson(repository, path, options, fresh) {
 }
 
 async function downloadExecutionPlan(repository, runId, options = {}) {
-  const directory = mkdtempSync(join(tmpdir(), "o-frv-plan-"));
+  const directory = mkdtempSync(join(tmpdir(), "aurotrone-frv-plan-"));
   try {
     try {
       await execGhRead(
@@ -3147,7 +3147,7 @@ async function inspectPublicationStatus(options) {
     observePublicationJobs(publication, publisher, jobs);
     const evidence = await reader.readArtifact(
       publisher,
-      `o-release-postpublish-diagnostics-${publisher.id}-${publisher.run_attempt}`,
+      `aurotrone-release-postpublish-diagnostics-${publisher.id}-${publisher.run_attempt}`,
       PUBLICATION_DIAGNOSTIC,
       PUBLICATION_LIMITS.diagnosticBytes,
     );
@@ -3220,7 +3220,7 @@ async function inspectPublicationStatus(options) {
     } else if (evidence.state === "missing") {
       const artifacts = await reader.listArtifacts(String(publisher.id));
       if (
-        artifacts.some((item) => item.name?.startsWith("o-release-postpublish-evidence-"))
+        artifacts.some((item) => item.name?.startsWith("aurotrone-release-postpublish-evidence-"))
       ) {
         publication.diagnostics.state = "legacy-only";
       }
@@ -3228,7 +3228,7 @@ async function inspectPublicationStatus(options) {
     authenticatingRelationship = false;
     const auroHub = await reader.readArtifact(
       publisher,
-      `o-release-children-${publisher.id}-${publisher.run_attempt}`,
+      `aurotrone-release-children-${publisher.id}-${publisher.run_attempt}`,
       "dispatch.json",
       PUBLICATION_LIMITS.diagnosticBytes,
     );
@@ -3497,7 +3497,7 @@ const FAILED_JOB_CONCLUSIONS = new Set([
 ]);
 
 function frvStatePath(repository, runId, suffix) {
-  return join(tmpdir(), "o-frv", `${repository.replace("/", "-")}-${runId}-${suffix}`);
+  return join(tmpdir(), "aurotrone-frv", `${repository.replace("/", "-")}-${runId}-${suffix}`);
 }
 
 function readWatchState(path, repository, parentRunId) {

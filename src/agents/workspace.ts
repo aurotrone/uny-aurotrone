@@ -9,7 +9,7 @@ import { isPathInside } from "../infra/path-guards.js";
 import { exactWorkspaceEntryExists } from "../memory/root-memory-files.js";
 import { isCronSessionKey, isSubagentSessionKey } from "../routing/session-key.js";
 import { deriveSessionChatTypeFromKey } from "../sessions/session-chat-type-shared.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import { resolveUserPath } from "../utils.js";
 import { getAgentWorkspaceAccess } from "./workspace-access.js";
 import {
@@ -376,7 +376,7 @@ async function workspaceSetupStateHasSurvivalEvidence(params: {
 
 export async function isWorkspaceSetupCompleted(
   dir: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<boolean> {
   const state = (await readCanonicalWorkspaceStateSnapshot(dir, options)).setup;
   return Boolean(state.setupCompletedAt);
@@ -384,7 +384,7 @@ export async function isWorkspaceSetupCompleted(
 
 export async function resolveWorkspaceBootstrapStatus(
   dir: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<"pending" | "complete"> {
   const resolvedDir = resolveUserPath(dir);
   const bootstrapPath = path.join(resolvedDir, DEFAULT_BOOTSTRAP_FILENAME);

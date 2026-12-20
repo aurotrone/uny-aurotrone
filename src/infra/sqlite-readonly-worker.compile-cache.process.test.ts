@@ -10,7 +10,7 @@ afterEach(() => fixture.cleanup());
 it("inherits the owned compile cache and drains retained children before close", async ({
   signal,
 }) => {
-  const root = fixture.createTempDir("o-sqlite-child-cache-");
+  const root = fixture.createTempDir("aurotrone-sqlite-child-cache-");
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: root,

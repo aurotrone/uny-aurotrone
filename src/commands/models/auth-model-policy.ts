@@ -12,7 +12,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { applyPrimaryModel } from "../../plugins/provider-model-primary.js";
 import { captureGatewayRootWorkAdmissionContinuationScope } from "../../process/gateway-work-admission.js";
 import type { RuntimeEnv } from "../../runtime.js";
@@ -20,9 +20,9 @@ import { ProviderAuthConfigApplyError } from "../../shared/provider-auth-result.
 import { resolveModelsTargetAgent, updateConfig } from "./shared.js";
 
 export function applyProviderLoginDefaultModel(
-  config: OConfig,
+  config: AurotroneConfig,
   model: string,
-): OConfig {
+): AurotroneConfig {
   const next = applyPrimaryModel(config, model);
   if (
     resolveConfiguredModelPolicyAllow({ cfg: config }).configPath ===
@@ -35,9 +35,9 @@ export function applyProviderLoginDefaultModel(
   return next;
 }
 
-export function withoutProviderModelPolicy<T extends Pick<Partial<OConfig>, "agents">>(
+export function withoutProviderModelPolicy<T extends Pick<Partial<AurotroneConfig>, "agents">>(
   patch: T,
-  config: OConfig,
+  config: AurotroneConfig,
 ): T {
   const connection = structuredClone(patch);
   if (connection.agents?.defaults) {
@@ -55,7 +55,7 @@ export function withoutProviderModelPolicy<T extends Pick<Partial<OConfig>, "age
   return connection;
 }
 
-function policyNamesProvider(config: OConfig, agentId: string, provider: string): boolean {
+function policyNamesProvider(config: AurotroneConfig, agentId: string, provider: string): boolean {
   const { allowedKeys } = createModelVisibilityPolicy({
     cfg: config,
     catalog: [],
@@ -66,7 +66,7 @@ function policyNamesProvider(config: OConfig, agentId: string, provider: string)
 }
 
 export function allowProviderModelsInConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   providerId: string,
 ): string | undefined {
@@ -103,7 +103,7 @@ export type ProviderModelAccess = { message: string; applied: boolean };
 
 export async function allowLoginProviderModels(
   params: {
-    config: OConfig;
+    config: AurotroneConfig;
     runtime: RuntimeEnv;
     signal?: AbortSignal;
     assertCurrent?: () => void;

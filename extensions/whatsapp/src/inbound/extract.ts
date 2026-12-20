@@ -4,15 +4,15 @@ import {
   formatLocationText,
   type ChannelInboundMediaInput,
   type NormalizedLocation,
-} from "o/plugin-sdk/channel-inbound";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asOptionalRecord,
   isRecord,
   readNonBlankString,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveComparableIdentity, type WhatsAppReplyContext } from "../identity.js";
 import { parseVcard } from "../vcard.js";
 import { resolveInboundMediaMimetype } from "./media-mimetype.js";

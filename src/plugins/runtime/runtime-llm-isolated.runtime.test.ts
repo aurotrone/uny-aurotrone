@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as modelsConfigState from "../../agents/models-config-state.js";
 import { PreparedModelRuntimeOwnerNotPublishedError } from "../../agents/prepared-model-runtime.errors.js";
 import { resolveSimpleCompletionSelectionForAgent } from "../../agents/simple-completion-selection.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginEntryConfig } from "../../config/types.plugins.js";
 import {
   onTrustedInternalDiagnosticEvent,
@@ -40,9 +40,9 @@ const cfg = {
       model: "openai/gpt-5.5",
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
-function configWithPluginPolicy(pluginId: string, llm: PluginEntryConfig["llm"]): OConfig {
+function configWithPluginPolicy(pluginId: string, llm: PluginEntryConfig["llm"]): AurotroneConfig {
   return { ...cfg, plugins: { entries: { [pluginId]: { llm } } } };
 }
 

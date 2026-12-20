@@ -7,7 +7,7 @@ import {
   createOpenAiResponsesModelConfig,
   startOpenAiResponsesModelServer,
 } from "./helpers/openai-responses-model-fixture.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createScheduledRestartConnector } from "./plugin-command-scheduled-restart.test-support.js";
 
 const PLUGIN_ID = "scheduled-restart-bundled-proof";
@@ -98,7 +98,7 @@ async function stagePackage(root: string, tickFile: string, signal: AbortSignal)
       }),
     );
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },
@@ -206,7 +206,7 @@ it.skipIf(process.platform === "win32")(
       toolSearch: false,
     };
     config.cron = { enabled: true };
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "plugin-scheduled-restart-bundled",
       cwd: pkg.packageRoot,
       entrypoint: [path.join(pkg.packageRoot, "dist", "index.js")],

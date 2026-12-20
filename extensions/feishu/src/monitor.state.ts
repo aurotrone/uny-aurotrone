@@ -2,7 +2,7 @@ import {
   createFixedWindowRateLimiter,
   createWebhookAnomalyTracker,
   WEBHOOK_RATE_LIMIT_DEFAULTS,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import type { RuntimeEnv } from "../runtime-api.js";
 
 export const botOpenIds = new Map<string, string>();

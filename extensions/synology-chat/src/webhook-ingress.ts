@@ -1,11 +1,11 @@
-import { createStandardRawEventIngressMonitor } from "o/plugin-sdk/channel-ingress-runtime";
+import { createStandardRawEventIngressMonitor } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   createChannelIngressError,
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
-} from "o/plugin-sdk/channel-outbound";
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { collectErrorGraphCandidates, formatErrorMessage } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { collectErrorGraphCandidates, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { getSynologyRuntime } from "./runtime.js";
 
 export type SynologyWebhookRawEvent = {

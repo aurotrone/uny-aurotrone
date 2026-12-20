@@ -21,7 +21,7 @@ function prepareText(mime: string, encoding: BufferEncoding = "latin1") {
 }
 
 async function localDocument(text: string | Buffer, name: string, mime: string, named = false) {
-  const workspaceDir = tempDirs.make("o-document-context-");
+  const workspaceDir = tempDirs.make("aurotrone-document-context-");
   const mediaPath = path.join(workspaceDir, name);
   await fs.writeFile(mediaPath, text);
   const ctx: MsgContext = {

@@ -15,7 +15,7 @@ import {
 } from "./secret-file.js";
 
 const tempDirs = createTrackedTempDirs();
-const createTempDir = () => tempDirs.make("o-secret-file-test-");
+const createTempDir = () => tempDirs.make("aurotrone-secret-file-test-");
 
 afterEach(() => tempDirs.cleanup());
 

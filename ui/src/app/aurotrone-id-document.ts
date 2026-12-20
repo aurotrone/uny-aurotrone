@@ -3,7 +3,7 @@ import {
   CONTROL_UI_ID_LABS_ATTRIBUTE,
 } from "../../../src/gateway/control-ui-bootstrap-contract.js";
 
-export function AurotroneIdDocumentConfig(): { basePath: string } | null {
+export function openAuroIdDocumentConfig(): { basePath: string } | null {
   const root = document.documentElement;
   const basePath = root.getAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE);
   return root.getAttribute(CONTROL_UI_ID_LABS_ATTRIBUTE) === "true" && basePath !== null

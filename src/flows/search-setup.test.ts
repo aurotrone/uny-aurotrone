@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { configFor } from "../agents/model-auth.fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginEnable from "../plugins/enable.js";
 import type { PluginWebSearchProviderEntry } from "../plugins/types.js";
 import { createNonExitingRuntime } from "../runtime.js";
@@ -30,7 +30,7 @@ const mockGrokProvider = vi.hoisted(() => ({
   pluginId: "xai",
   label: "Grok",
   hint: "Search with xAI",
-  docsUrl: "https://docs.o.ai/tools/web",
+  docsUrl: "https://docs.aurotrone.ai/tools/web",
   requiresCredential: true,
   credentialLabel: "xAI API key",
   placeholder: "xai-...",
@@ -99,7 +99,7 @@ const ensureOnboardingPluginInstalled = vi.hoisted(() =>
             [entry.pluginId]: {
               source: "npm",
               spec: entry.install.npmSpec,
-              installPath: `/tmp/o-plugins/${entry.pluginId}`,
+              installPath: `/tmp/aurotrone-plugins/${entry.pluginId}`,
             },
           },
         },
@@ -122,7 +122,7 @@ function latestPluginInstallRequest() {
   )[0];
 }
 
-function grokPluginsWithCredential(enabled?: boolean): OConfig["plugins"] {
+function grokPluginsWithCredential(enabled?: boolean): AurotroneConfig["plugins"] {
   return {
     allow: ["xai"],
     entries: {
@@ -135,7 +135,7 @@ function grokPluginsWithCredential(enabled?: boolean): OConfig["plugins"] {
 }
 
 function setup(
-  config: OConfig,
+  config: AurotroneConfig,
   prompter = createWizardPrompter(),
   options?: Parameters<typeof runSearchSetupFlow>[3],
 ) {
@@ -146,7 +146,7 @@ function grokPrompter(selectValues = ["grok", "no"], key = "") {
   return createWizardPrompter({ text: vi.fn(async () => key) }, { selectValues });
 }
 
-function expectSearch(config: OConfig, provider: string, enabled = true) {
+function expectSearch(config: AurotroneConfig, provider: string, enabled = true) {
   expect(config.tools?.web?.search).toMatchObject({ provider, enabled });
 }
 
@@ -159,7 +159,7 @@ beforeEach(() => {
 });
 
 it("keeps search config unchanged when plugin capability consent is declined", async () => {
-  const config: OConfig = { plugins: { entries: { xai: { enabled: false } } } };
+  const config: AurotroneConfig = { plugins: { entries: { xai: { enabled: false } } } };
   const reason = "Plugin requires capability consent.";
   const enable = vi.spyOn(pluginEnable, "enablePluginWithCapabilityConsent").mockResolvedValueOnce({
     config,
@@ -194,8 +194,8 @@ it("keeps search config unchanged when plugin capability consent is declined", a
 
 it("names no-provider and user-skip outcomes as kept-current", async () => {
   webSearchProviderMocks.resolvePluginWebSearchProviders.mockReturnValue([]);
-  const original: OConfig = { gateway: { mode: "local" } };
-  const noProviderConfig: OConfig = { ...original, plugins: { enabled: false } };
+  const original: AurotroneConfig = { gateway: { mode: "local" } };
+  const noProviderConfig: AurotroneConfig = { ...original, plugins: { enabled: false } };
   expect(await setup(noProviderConfig)).toEqual({
     outcome: "kept-current",
     config: noProviderConfig,
@@ -239,7 +239,7 @@ it.each([
         {
           ...mockGrokProvider,
           runSetup: undefined,
-          getConfiguredCredentialFallback: (config: OConfig) => ({
+          getConfiguredCredentialFallback: (config: AurotroneConfig) => ({
             path: "models.providers.xai.apiKey",
             value: config.models?.providers?.xai?.apiKey,
           }),
@@ -249,7 +249,7 @@ it.each([
         kind === "inline"
           ? "synthetic-model-key"
           : { source: "env" as const, provider: "default", id: "XAI_MODEL_TEST_KEY" };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { allow: ["xai"] },
         ...configFor("xai", "https://api.x.ai/v1", { apiKey: credential }),
       };
@@ -307,7 +307,7 @@ it("shows provider credential notes before SecretRef setup notes", async () => {
       "Secret references enabled — Aurotrone will store a reference instead of the API key.",
       "Env var: XAI_API_KEY.",
       "Set XAI_API_KEY in the Gateway environment.",
-      "Docs: https://docs.o.ai/tools/web",
+      "Docs: https://docs.aurotrone.ai/tools/web",
     ].join("\n"),
     "Web search",
   );
@@ -383,7 +383,7 @@ it("returns an install-failed outcome without changing config", async () => {
     pluginId: "brave",
     status: "failed",
   });
-  const original: OConfig = { gateway: { mode: "local" } };
+  const original: AurotroneConfig = { gateway: { mode: "local" } };
   const result = await setup(original, grokPrompter(["brave"], "brave-test-key"));
 
   expect(result).toEqual({

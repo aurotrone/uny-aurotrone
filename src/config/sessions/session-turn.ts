@@ -6,7 +6,7 @@ import {
   throwSqliteLifecycleErrors,
 } from "../../infra/sqlite-lifecycle-errors.js";
 import { retainSqliteWorkerErrorCode } from "../../infra/sqlite-worker-contract.js";
-import { captureOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { captureSessionPendingInputWorkerCustody } from "./session-accessor.sqlite-pending-inputs.js";
 import { withSessionEntryWorker } from "./session-accessor.sqlite-replacement-worker.js";
 import {
@@ -73,7 +73,7 @@ export async function appendSessionTurnInWorker(
     throw new Error("Input actor changed the transcript's physical target");
   }
   const memory = inputActor?.actor.target.database.kind === "memory";
-  const execution = inputActor ? undefined : captureOAgentDatabaseExecution(database);
+  const execution = inputActor ? undefined : captureAurotroneAgentDatabaseExecution(database);
   const ownerSource = options.ownerSource;
   const custody = captureSessionPendingInputWorkerCustody();
   let custodyRequired = false;

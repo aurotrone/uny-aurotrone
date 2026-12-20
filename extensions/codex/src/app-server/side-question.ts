@@ -8,16 +8,16 @@ import {
   resolveSandboxContext,
   type AgentHarnessSideQuestionParamsV2,
   type AgentHarnessSideQuestionResult,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import {
   loadCodexBundleMcpApprovalConfig,
   resolveCodexMcpToolOverridesForAgent,
-} from "o/plugin-sdk/codex-mcp-projection";
-import { loadExecApprovalsReadOnlyAsync } from "o/plugin-sdk/exec-approvals-runtime";
-import type { registerNativeHookRelayForBundledRuntime } from "o/plugin-sdk/native-hook-relay-runtime";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import type { registerNativeHookRelayForBundledRuntime } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveCodexAppServerForModelProvider } from "./app-server-policy.js";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import { retireUnsafeCodexTurnClientBestEffort } from "./attempt-client-cleanup.js";
@@ -42,14 +42,14 @@ import {
   readCodexPluginConfig,
   readCodexRequirementsToml,
   resolveCodexAppServerHomeScope,
-  resolveOExecPolicyForCodexAppServer,
+  resolveAurotroneExecPolicyForCodexAppServer,
   resolveCodexModelBackedReviewerPolicyContext,
   shouldAutoApproveCodexAppServerApprovals,
   withMcpElicitationsApprovalPolicy,
 } from "./config.js";
 import {
   buildDynamicTools,
-  resolveCodexExternalSandboxPolicyForOSandbox,
+  resolveCodexExternalSandboxPolicyForAurotroneSandbox,
   resolveCodexMessageToolProvider,
   resolveCodexSandboxEnvironmentSelection,
   shouldEnableCodexAppServerNativeToolSurface,
@@ -200,7 +200,7 @@ export async function runCodexAppServerSideQuestion(
   });
   const agentWorkspaceDir =
     params.workspaceDir?.trim() || resolveAgentWorkspaceDir(params.cfg, sessionAgentId);
-  const execPolicy = resolveOExecPolicyForCodexAppServer({
+  const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
     permissionMode: params.sessionEntry.permissionMode,
     execOverrides: params.sessionEntry.permissionMode
       ? { mode: CODEX_SESSION_PERMISSION_EXEC_MODES[params.sessionEntry.permissionMode] }
@@ -902,7 +902,7 @@ export async function runCodexAppServerSideQuestion(
                   ...(sandboxEnvironment
                     ? {
                         cwd: sandboxEnvironment.cwd,
-                        sandboxPolicy: resolveCodexExternalSandboxPolicyForOSandbox(
+                        sandboxPolicy: resolveCodexExternalSandboxPolicyForAurotroneSandbox(
                           params.sandbox ?? undefined,
                         ),
                         environments: resolveCodexSandboxEnvironmentSelection(

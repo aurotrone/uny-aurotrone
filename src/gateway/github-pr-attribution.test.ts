@@ -97,7 +97,7 @@ describe("managed PR attribution", () => {
     expect(result.status).toBe("published");
     const body = postedBodies.at(-1)!;
     expect(body).toContain("Keep human credit and work-session links.");
-    expect(body).toContain(`<!-- o-publication:${result.requestId} -->`);
+    expect(body).toContain(`<!-- aurotrone-publication:${result.requestId} -->`);
     const enabled = state === "on" || state === "existing-footer";
     expect(body.split(PR_ATTRIBUTION_FOOTER).length - 1).toBe(enabled ? 1 : 0);
     if (state === "optout") {

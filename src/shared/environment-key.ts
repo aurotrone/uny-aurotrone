@@ -1,7 +1,7 @@
 import { resolveGlobalSingleton } from "./global-singleton.js";
 
 const processEnvironment = resolveGlobalSingleton(
-  Symbol.for("o.processEnvironmentKey"),
+  Symbol.for("aurotrone.processEnvironmentKey"),
   () => ({ key: {}, aliases: new WeakSet<object>([process.env]) }),
 );
 

@@ -6,10 +6,10 @@ import {
 } from "../../infra/kysely-sync.js";
 import { runSqliteDeferredTransactionSync } from "../../infra/sqlite-transaction.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
   copySessionDeliveriesForRepair,
   resolveSqliteCanonicalRepairLookupKeys,
@@ -41,7 +41,7 @@ import type { SessionEntry } from "./types.js";
 
 export function copySqliteSessionOwnedStateForCanonicalRepair(params: {
   canonicalKey: string;
-  destinationDatabase: OAgentDatabase;
+  destinationDatabase: AurotroneAgentDatabase;
   preferredEntry?: SessionEntry;
   preferredSessionKey?: string;
   source: { agentId: string; storePath: string };
@@ -51,7 +51,7 @@ export function copySqliteSessionOwnedStateForCanonicalRepair(params: {
   const source = resolveSqliteStoreScope(params.source.storePath, {
     agentId: params.source.agentId,
   });
-  const sourceDatabase = openOAgentDatabase(toDatabaseOptions(source));
+  const sourceDatabase = openAurotroneAgentDatabase(toDatabaseOptions(source));
   runSqliteDeferredTransactionSync(
     sourceDatabase.db,
     () =>
@@ -75,7 +75,7 @@ export function listSqliteSessionGenerationIdsForCanonicalRepair(params: {
   storePath: string;
 }): string[] {
   const source = resolveSqliteStoreScope(params.storePath, { agentId: params.agentId });
-  const database = openOAgentDatabase(toDatabaseOptions(source));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(source));
   return readSessionGenerationIdsForKeys(database, uniqueStrings(params.sourceKeys), {
     exactStoredKeys: true,
   });
@@ -108,8 +108,8 @@ export async function ensureSqliteTranscriptGenerationsForCanonicalRepair(
   }
   for (const group of byDatabase.values()) {
     const options = toDatabaseOptions(group.resolved);
-    const sourceDatabase = openOAgentDatabase(options);
-    const readSessionIds = (database: OAgentDatabase) =>
+    const sourceDatabase = openAurotroneAgentDatabase(options);
+    const readSessionIds = (database: AurotroneAgentDatabase) =>
       uniqueStrings([
         ...group.sources.flatMap((source) => collectSessionStateIdsForEntry(source.entry)),
         ...readSessionGenerationIdsForKeys(
@@ -139,7 +139,7 @@ export async function ensureSqliteTranscriptGenerationsForCanonicalRepair(
     await runExclusiveSqliteSessionWrite(
       group.resolved,
       async () => {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) => {
             const sessionIds = readSessionIds(database);
             const db = getSessionKysely(database.db);
@@ -168,7 +168,7 @@ export async function ensureSqliteTranscriptGenerationsForCanonicalRepair(
 }
 
 export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepair(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   canonicalKey: string,
   previousKeys: readonly string[],
 ): void {
@@ -178,7 +178,7 @@ export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepair(
 }
 
 export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepairBatch(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   repairs: readonly { canonicalKey: string; previousKeys: readonly string[] }[],
 ): void {
   if (repairs.length === 0) {
@@ -233,10 +233,10 @@ export function rehomeSqliteSessionDeliveryReferencesForCanonicalRepairBatch(
 
 function copySqliteSessionOwnedStateForRepair(params: {
   canonicalKey: string;
-  destination: OAgentDatabase;
+  destination: AurotroneAgentDatabase;
   preferredEntry?: SessionEntry;
   preferredSessionKey?: string;
-  source: OAgentDatabase;
+  source: AurotroneAgentDatabase;
   sourceEntries: readonly SessionEntry[];
   sourceKeys: readonly string[];
 }): void {

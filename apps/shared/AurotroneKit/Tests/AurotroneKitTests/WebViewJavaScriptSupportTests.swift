@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 #if canImport(WebKit)
 struct WebViewJavaScriptSupportTests {

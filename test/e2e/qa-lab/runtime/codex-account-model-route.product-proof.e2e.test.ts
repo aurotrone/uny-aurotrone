@@ -4,10 +4,10 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createJsonlRequestTailer } from "../../../../scripts/e2e/lib/codex-media-path/jsonl-request-tail.mts";
-import { closeOAgentDatabasesForTest } from "../../../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
 import type { FixtureReceiptChannel } from "../../../helpers/fixture-receipts.js";
 import { connectGatewayStatusClient } from "../../../helpers/gateway-e2e-harness.js";
-import type { OTestInstance } from "../../../helpers/o-test-instance.js";
+import type { AurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import {
   createCodexProductInstance,
@@ -37,7 +37,7 @@ const oauthAccess = [
 type AppServerLogEntry = { id?: number | string; method?: string; params?: unknown };
 type Credentials = "chatgpt" | "chatgpt+api-key" | "api-key";
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let receipts: FixtureReceiptChannel;
 let receiptClientUrl: string;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
@@ -53,7 +53,7 @@ afterAll(async () => {
 });
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });

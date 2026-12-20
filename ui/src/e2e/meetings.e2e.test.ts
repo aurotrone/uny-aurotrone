@@ -325,7 +325,7 @@ suite.define(() => {
           "settings/communications?section=transcripts#settings-communications-meeting-capture";
         const captureUrl = `${suite.server.baseUrl}${capturePath}`;
         await page.goto(meetingUrl);
-        const view = page.locator("o-meetings-page");
+        const view = page.locator("aurotrone-meetings-page");
         const title = view.getByRole("heading", { name: "Design review", exact: true });
         await title.focus();
         await expect
@@ -396,7 +396,7 @@ suite.define(() => {
       await page.goto(
         `${suite.server.baseUrl}meetings?selector=${encodeURIComponent(activeMeeting.selector)}`,
       );
-      const view = page.locator("o-meetings-page");
+      const view = page.locator("aurotrone-meetings-page");
       const reader = view.locator(".transcripts-reader");
       const row = view.getByRole("link", { name: /Product huddle/ });
       await reader.getByRole("heading", { name: "Product huddle", exact: true }).waitFor();
@@ -531,7 +531,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}meetings`);
-      const view = page.locator("o-meetings-page");
+      const view = page.locator("aurotrone-meetings-page");
       await view.getByRole("link", { name: /Design review/ }).waitFor();
       expect(await view.locator(".meetings-day h2").allTextContents()).toEqual([
         "August 12, 2026",
@@ -574,7 +574,7 @@ suite.define(() => {
           methodResponses: { "transcripts.list": { sessions: [meeting], nextCursor: null } },
         });
         await page.goto(`${suite.server.baseUrl}meetings`);
-        const view = page.locator("o-meetings-page");
+        const view = page.locator("aurotrone-meetings-page");
         await view.getByRole("link", { name: /Design review/ }).waitFor();
         await expectAbsent(view.locator(".transcripts-filters details"));
         const search = view.getByRole("searchbox", { name: "Search meetings", exact: true });
@@ -603,7 +603,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}meetings`);
-      const view = page.locator("o-meetings-page");
+      const view = page.locator("aurotrone-meetings-page");
       await view.getByRole("link", { name: /Design review/ }).waitFor();
       const filters = view.locator("form.transcripts-filters");
       const trigger = view.getByRole("button", { name: "Filters", exact: true });
@@ -689,11 +689,11 @@ suite.define(() => {
         methodResponses: { "transcripts.list": { sessions: [], nextCursor: null } },
       });
       await page.goto(`${suite.server.baseUrl}meetings`);
-      const view = page.locator("o-meetings-page");
+      const view = page.locator("aurotrone-meetings-page");
       await view.getByRole("heading", { name: "No meetings yet." }).waitFor();
       expect(
         await view.getByRole("link", { name: "Set up meeting transcripts" }).getAttribute("href"),
-      ).toBe("https://docs.o.ai/cli/transcripts");
+      ).toBe("https://docs.aurotrone.ai/cli/transcripts");
       await gateway.setMethodResponse("transcripts.list", {
         __mockError: { code: "UNAVAILABLE", message: "Meetings temporarily unavailable" },
       });

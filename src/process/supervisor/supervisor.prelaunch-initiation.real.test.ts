@@ -29,7 +29,7 @@ function ownedTreeSpawn(cwd: string, script: string, initiateSpawn?: SpawnInput[
 it.skipIf(process.platform === "win32")(
   "a launch refused before initiation does not fence a later shutdown",
   async () => {
-    const cwd = tempDirs.make("o-prelaunch-initiation-");
+    const cwd = tempDirs.make("aurotrone-prelaunch-initiation-");
     const ran = path.join(cwd, "ran");
     const supervisor = createProcessSupervisor();
     supervisor.acquireScopeCleanup("prelaunch-initiation", { processTree: "required-all" });
@@ -63,7 +63,7 @@ it.skipIf(process.platform === "win32")(
 it.skipIf(process.platform === "win32")(
   "a refusal after the launch frame was written reports cleanup failure before later shutdown",
   async () => {
-    const cwd = tempDirs.make("o-postlaunch-initiation-");
+    const cwd = tempDirs.make("aurotrone-postlaunch-initiation-");
     const supervisor = createProcessSupervisor();
     supervisor.acquireScopeCleanup("prelaunch-initiation", { processTree: "required-all" });
 

@@ -30,9 +30,9 @@ vi.mock("../update/gateway-trial.js", async (original) => ({
   observeLegacyTrialReadiness: trial.ready,
   schedulePluginMaintenance: trial.plugins,
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRootSync: () => fixture.root,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRootSync: () => fixture.root,
 }));
 vi.mock("../version.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../version.js")>()),
@@ -121,7 +121,7 @@ async function registerRunHandoff(
 
 beforeEach(async () => {
   resetGatewayWorkAdmission();
-  fixture.root = directories.make("o-replaced-install-");
+  fixture.root = directories.make("aurotrone-replaced-install-");
   fixture.buildId = "build-before";
   trial.ready.mockReset().mockResolvedValue(undefined);
   trial.residentReady.mockReset().mockResolvedValue(undefined);
@@ -177,7 +177,7 @@ describe("launcher stop before readiness", () => {
     const exited = once(child, "exit");
     try {
       expect((await once(child, "message"))[0]).toBe("waiting");
-      child.send({ type: "o.stop" });
+      child.send({ type: "aurotrone.stop" });
       expect(await exited, stderr).toEqual([null, "SIGTERM"]);
       expect(stderr).toMatch(
         /\[gateway\] startup phase: sessions\.materialize starting total=[\d.]+ms; stopped before ready; failing: startup-sidecars; open phases: gateway\.request-runtime > sessions\.materialize/,
@@ -332,7 +332,7 @@ describe("running installation replacement", () => {
     const globalRoot = fixture.root;
     const stableRoot = path.join(globalRoot, "node_modules", "aurotrone");
     const packageRoot = (version: string) =>
-      path.join(globalRoot, `node_modules/.pnpm/o@${version}/node_modules/o`);
+      path.join(globalRoot, `node_modules/.pnpm/aurotrone@${version}/node_modules/aurotrone`);
     fixture.root = packageRoot("2026.9.4");
     await fs.mkdir(path.join(fixture.root, "dist"), { recursive: true });
     await fs.symlink(fixture.root, stableRoot, "junction");
@@ -357,7 +357,7 @@ describe("running installation replacement", () => {
   it("keeps the registered Gateway root authoritative across duplicate SDK module copies", async () => {
     const handoff = registerReplacement();
     await writeIdentity();
-    fixture.root = directories.make("o-copied-sdk-");
+    fixture.root = directories.make("aurotrone-copied-sdk-");
     vi.resetModules();
     const copiedModule = await import("./stale-install.js");
     await copiedModule.checkGatewayInstallationReplacement();
@@ -366,7 +366,7 @@ describe("running installation replacement", () => {
   });
 
   it("leaves a replaced installation to the update run that holds it", async () => {
-    vi.stubEnv("TMPDIR", directories.make("o-update-lease-"));
+    vi.stubEnv("TMPDIR", directories.make("aurotrone-update-lease-"));
     const [{ createManagedHandoffLeaseStore }, { resolveUpdateInstallRoot }] = await Promise.all([
       import("../infra/update-managed-service-handoff-lease.js"),
       import("../infra/update-install-root.js"),

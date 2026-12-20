@@ -19,7 +19,7 @@ const expectedRows = [{ value: "registrar" }, { value: "action" }];
 const activePhases = ["opened", "registrar-entered", "registrar-completed", "action-entered"];
 
 it("keeps native plugin resources through registration and action, then disposes at CLI completion", async () => {
-  const root = tempDirs.make("o-cli-registration-resources-");
+  const root = tempDirs.make("aurotrone-cli-registration-resources-");
   const pluginDir = path.join(root, "plugin");
   const stateDir = path.join(root, "state");
   const configPath = path.join(root, "aurotrone.json");
@@ -28,7 +28,7 @@ it("keeps native plugin resources through registration and action, then disposes
   fs.mkdirSync(pluginDir);
   fs.mkdirSync(stateDir);
   const files = {
-    "o.plugin.json": JSON.stringify({
+    "aurotrone.plugin.json": JSON.stringify({
       id: "cli-native-resource",
       configSchema: { type: "object", additionalProperties: false, properties: {} },
     }),

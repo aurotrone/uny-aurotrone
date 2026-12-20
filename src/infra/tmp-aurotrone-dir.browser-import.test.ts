@@ -4,9 +4,9 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { build, type Plugin } from "esbuild";
 import { describe, expect, it } from "vitest";
 
-describe("tmp-o-dir browser-safe import", () => {
+describe("tmp-aurotrone-dir browser-safe import", () => {
   it("loads when a browser fs shim omits constants", async () => {
-    const resultKey = `__oTmpDirBrowserImport_${crypto.randomUUID().replaceAll("-", "_")}`;
+    const resultKey = `__aurotroneTmpDirBrowserImport_${crypto.randomUUID().replaceAll("-", "_")}`;
     const nodeShimPlugin: Plugin = {
       name: "node-browser-shims",
       setup(pluginBuild) {
@@ -36,15 +36,15 @@ describe("tmp-o-dir browser-safe import", () => {
       plugins: [nodeShimPlugin],
       stdin: {
         contents: `
-          import { DEFAULT_POSIX_TMP_ROOT, resolvePreferredOTmpDir } from "./src/infra/tmp-o-dir.ts";
+          import { DEFAULT_POSIX_TMP_ROOT, resolvePreferredAurotroneTmpDir } from "./src/infra/tmp-aurotrone-dir.ts";
           globalThis.${resultKey} = {
             posixTmpDir: DEFAULT_POSIX_TMP_ROOT,
-            resolverType: typeof resolvePreferredOTmpDir,
+            resolverType: typeof resolvePreferredAurotroneTmpDir,
           };
         `,
         loader: "ts",
         resolveDir: process.cwd(),
-        sourcefile: "tmp-o-dir-browser-entry.ts",
+        sourcefile: "tmp-aurotrone-dir-browser-entry.ts",
       },
       write: false,
     });
@@ -58,7 +58,7 @@ describe("tmp-o-dir browser-safe import", () => {
 
     try {
       expect((globalThis as Record<string, unknown>)[resultKey]).toEqual({
-        posixTmpDir: "/tmp/o",
+        posixTmpDir: "/tmp/aurotrone",
         resolverType: "function",
       });
     } finally {

@@ -81,8 +81,8 @@ function hasMatchingGatewayPluginRoute(
 
 export async function createGatewayHttpTransport(params: {
   scheduler: GatewayScheduler;
-  cfg: import("../config/config.js").OConfig;
-  getRuntimeConfig?: () => import("../config/config.js").OConfig;
+  cfg: import("../config/config.js").AurotroneConfig;
+  getRuntimeConfig?: () => import("../config/config.js").AurotroneConfig;
   bindHost: string;
   port: number;
   onListening?: () => void;

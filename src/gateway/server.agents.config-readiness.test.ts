@@ -25,7 +25,7 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import * as pluginLifecycleLease from "../plugins/plugin-lifecycle-lease.js";
 import { getActiveGatewayRootWorkHolders } from "../process/gateway-work-admission.js";
 import { readAgentDeletionJournalAsync } from "../state/agent-deletion-journal.js";
-import { OStateLeaseAcquisitionError } from "../state/o-state-lease-error.js";
+import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
 import { setCanonicalUserPreferences } from "../state/user-preferences.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import {
@@ -33,9 +33,9 @@ import {
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import * as configReload from "./config-reload.js";
 import * as agentDatabases from "./server-reload-agent-databases.js";
@@ -57,7 +57,7 @@ const token = "agent-config-readiness-token";
 const recoveryRestart = vi.fn(() => {
   throw new Error("Agent mutations must hot-apply without a recovery restart");
 });
-let state: OTestState;
+let state: AurotroneTestState;
 let claim: Awaited<ReturnType<typeof acquireTestPortBlock>>;
 let owner: Awaited<ReturnType<typeof acquireGatewayLock>>;
 let server: Awaited<ReturnType<typeof startGatewayServer>>;
@@ -115,7 +115,7 @@ beforeAll(async () => {
         creationBookkeepingCompleted.resolve();
       }
     });
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "agent-config-readiness",
     env: {
       AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
@@ -553,7 +553,7 @@ it("reports unavailable publication and saved-only mutations", async ({ signal }
         );
       } else {
         acquire.mockRejectedValue(
-          new OStateLeaseAcquisitionError("plugin lifecycle lease", {
+          new AurotroneStateLeaseAcquisitionError("plugin lifecycle lease", {
             kind: "store-unavailable",
             reason,
           }),

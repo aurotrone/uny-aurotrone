@@ -181,7 +181,7 @@ describe("agents route", () => {
   it("recovers the dynamic pathname without leaking the internal router parameter", async () => {
     expect(
       await loadRoute(
-        "/settings/agents?__oAgentPath=%2Fsettings%2Fagents%2Fresearch%2Fmemory&probe=1",
+        "/settings/agents?__aurotroneAgentPath=%2Fsettings%2Fagents%2Fresearch%2Fmemory&probe=1",
       ),
     ).toEqual({
       location: location("/settings/agents/research/memory?probe=1"),

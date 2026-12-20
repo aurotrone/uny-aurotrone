@@ -23,7 +23,7 @@ import {
 import { isNonSecretApiKeyMarker } from "../agents/model-auth-markers.js";
 import { normalizeProviderId } from "../agents/model-selection.js";
 import { CONFIG_BACKUP_COUNT } from "../config/backup-rotation.js";
-import { replaceConfigFile, resolveStateDir, type OConfig } from "../config/config.js";
+import { replaceConfigFile, resolveStateDir, type AurotroneConfig } from "../config/config.js";
 import { configWriteSecretMigration } from "../config/io.types.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
 import {
@@ -148,7 +148,7 @@ function scrubEnvRaw(
 }
 
 function applyProviderPlanMutations(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   upserts: Record<string, SecretProviderConfig> | undefined;
   deletes: string[] | undefined;
 }): boolean {
@@ -517,7 +517,7 @@ function loadProjectedAuthStore(target: AuthProfileStoreTarget) {
 
 function resolveAuthStoreForTarget(params: {
   target: SecretsPlanTarget;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
   authStores: Map<string, ProjectedAuthStore>;
@@ -865,7 +865,7 @@ export const testing = {
   async projectConfigForTest(params: {
     plan: SecretsApplyPlan;
     env?: NodeJS.ProcessEnv;
-  }): Promise<OConfig> {
+  }): Promise<AurotroneConfig> {
     const projected = await projectPlanState({
       plan: params.plan,
       env: params.env ?? process.env,

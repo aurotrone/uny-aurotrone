@@ -6,7 +6,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { resolveApiKeyForProviderCore } from "../../agents/model-auth.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { callGateway } from "../../gateway/call.js";
 import { buildGatewayConnectionDetailsWithResolvers } from "../../gateway/connection-details.js";
 import { isLoopbackHost } from "../../gateway/net.js";
@@ -140,10 +140,10 @@ export async function runTtsConvert(params: {
 }
 
 async function injectTtsAuthProfileApiKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider?: string;
   channelId?: string;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const { cfg } = params;
   if (!params.provider) {
     return cfg;
@@ -209,7 +209,7 @@ async function injectTtsAuthProfileApiKey(params: {
 function findTtsProviderConfig(
   tts: unknown,
   providerId: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): { key: string; value: unknown } | undefined {
   if (!isObjectRecord(tts)) {
     return undefined;

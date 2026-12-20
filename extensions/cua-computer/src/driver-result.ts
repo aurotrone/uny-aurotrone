@@ -2,9 +2,9 @@ import {
   COMPUTER_USE_V2_ACTION_NAMES,
   type ComputerActResult,
   type ComputerUseV2ActionName,
-} from "o/plugin-sdk/computer-use";
-import { canonicalizeBase64 } from "o/plugin-sdk/media-runtime";
-import { asOptionalRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/computer-use";
+import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
+import { asOptionalRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import type { CuaDriverSession, CuaToolResult } from "./driver-client.js";
 import {

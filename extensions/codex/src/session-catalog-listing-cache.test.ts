@@ -1,5 +1,5 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CodexThread } from "./app-server/protocol.js";
 import { catalogFactory, catalogProvider } from "./session-catalog-resident.test-support.js";
@@ -8,7 +8,7 @@ import {
   createCodexSessionCatalogControl as makeControl,
   config,
   idleThread,
-  type OConfig,
+  type AurotroneConfig,
 } from "./session-catalog.test-helpers.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -135,7 +135,7 @@ it("fails a repeated native hydration cursor instead of publishing an incomplete
 });
 
 it("captures the current config for requests across agents and homes", async () => {
-  const initial: OConfig = { agents: { defaults: { workspace: "/workspace/a" } } };
+  const initial: AurotroneConfig = { agents: { defaults: { workspace: "/workspace/a" } } };
   let runtimeConfig = initial;
   commandRpcMocks.codexControlRequest.mockResolvedValue({ thread: idleThread() });
   const factory = catalogFactory({ getRuntimeConfig: () => runtimeConfig });

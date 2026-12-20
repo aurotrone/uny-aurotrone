@@ -1,7 +1,7 @@
 import { splitTrailingAuthProfile } from "../../../agents/model-ref-profile.js";
 import { getRecord } from "../../../config/legacy.shared.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import type { ModelProviderConfig } from "../../../config/types.models.js";
 import type { PluginDoctorProviderRename } from "../../../plugins/doctor-contract-module.js";
 import {
@@ -20,7 +20,7 @@ function urlOrigin(value: string): string | undefined {
 }
 
 export function planProviderRenames(
-  config: OConfig,
+  config: AurotroneConfig,
   declarations: readonly ProviderRename[],
 ): ProviderRename[] {
   return declarations.filter(({ from, baseUrl }) => {
@@ -65,9 +65,9 @@ function mergeProviders(
 }
 
 export function applyProviderRenames(
-  config: OConfig,
+  config: AurotroneConfig,
   renames: readonly ProviderRename[],
-): { config: OConfig; changes: string[] } {
+): { config: AurotroneConfig; changes: string[] } {
   if (renames.length === 0) {
     return { config, changes: [] };
   }
@@ -99,8 +99,8 @@ export function applyProviderRenames(
   };
   let rewritten = rewriteModelRefs(config, "config", changes, normalize)
     // SAFETY: The walker preserves the config shape, changing only model-reference strings and map keys.
-    .value as OConfig;
-  let updatedEntries: NonNullable<OConfig["agents"]>["entries"];
+    .value as AurotroneConfig;
+  let updatedEntries: NonNullable<AurotroneConfig["agents"]>["entries"];
   for (const [agentId, agent] of agentEntries) {
     const search = agent.memory?.search;
     const provider = search?.provider ?? memoryDefaults?.provider;

@@ -1,9 +1,9 @@
 import ConcurrencyExtras
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 private struct ApprovalFixtureRequest: Encodable, Sendable {
     struct Command: Encodable, Sendable {
@@ -88,7 +88,7 @@ private actor ApprovalGatewayRequestLog {
     func listResponse(method: String) throws -> String {
         // Start fixture lifetimes at the Gateway response, after cold connection work.
         let requests = switch method {
-        case "o.approval.list": self.makeListedSystemRequests()
+        case "aurotrone.approval.list": self.makeListedSystemRequests()
         case "plugin.approval.list": self.makeListedPluginRequests()
         default: self.makeListedRequests()
         }
@@ -467,13 +467,13 @@ struct ExecApprovalQueueStoreTests {
     }
 
     @Test func `system agent approvals resolve through the unified kind-aware gateway method`() async throws {
-        let fixture = ApprovalGatewayFixture(advertisedMethods: ["o.approval.list"])
+        let fixture = ApprovalGatewayFixture(advertisedMethods: ["aurotrone.approval.list"])
         try await fixture.withStore { store in
             store.start()
             await store.refresh()
 
             let request = ApprovalFixtureRequest(id: "system", allowedDecisions: ["allow-once", "deny"])
-            try await fixture.sendEvent(name: "o.approval.requested", payload: request.json)
+            try await fixture.sendEvent(name: "aurotrone.approval.requested", payload: request.json)
             try await TestWait.observed("system approval") { store.requests.first?.id == "system" }
             try #require(store.requests.first?.id == "system")
             let queued = try #require(store.requests.first)
@@ -494,7 +494,7 @@ struct ExecApprovalQueueStoreTests {
         let fixture = ApprovalGatewayFixture(
             initialRequests: { [ApprovalFixtureRequest(id: "exec-pending")] },
             systemRequests: { [ApprovalFixtureRequest(id: "system-pending", command: "echo recovered")] },
-            advertisedMethods: supportsSystemList ? ["o.approval.list"] : [])
+            advertisedMethods: supportsSystemList ? ["aurotrone.approval.list"] : [])
         try await fixture.withStore { store in
             store.start()
             let initialLease = try await fixture.gateway.acquireServerLease()
@@ -510,7 +510,7 @@ struct ExecApprovalQueueStoreTests {
             var captured: ExecApprovalQueueItem?
             if supportsSystemList {
                 let event = ApprovalFixtureRequest(id: "system-pending", command: "echo before-reconnect")
-                try await fixture.sendEvent(name: "o.approval.requested", payload: event.json)
+                try await fixture.sendEvent(name: "aurotrone.approval.requested", payload: event.json)
                 try await TestWait.observed("approval before reconnect") {
                     store.requests.contains { $0.preview == "echo before-reconnect" }
                 }
@@ -520,7 +520,7 @@ struct ExecApprovalQueueStoreTests {
             }
             await fixture.gateway.shutdown()
             #expect(!fixture.gateway.serverLeaseMatchesCurrentState(initialLease))
-            let listsBeforeReconnect = await fixture.requestLog.requests(method: "o.approval.list")
+            let listsBeforeReconnect = await fixture.requestLog.requests(method: "aurotrone.approval.list")
             await store.refresh()
             let recoveredLease = try #require(await fixture.gateway.captureServerLease())
             #expect(recoveredLease != initialLease)
@@ -530,7 +530,7 @@ struct ExecApprovalQueueStoreTests {
                 await store.resolve(request: captured, decision: .deny)
             }
             #expect(await fixture.requestLog.requests(method: "approval.resolve").isEmpty)
-            let systemLists = await fixture.requestLog.requests(method: "o.approval.list")
+            let systemLists = await fixture.requestLog.requests(method: "aurotrone.approval.list")
 
             if supportsSystemList {
                 #expect(systemLists.count > listsBeforeReconnect.count)
@@ -562,7 +562,7 @@ struct ExecApprovalQueueStoreTests {
         let fixture = ApprovalGatewayFixture(
             initialRequests: { [ApprovalFixtureRequest(id: "exec-pending", command: "exec-\(phase.value)")] },
             systemRequests: { [ApprovalFixtureRequest(id: "system-pending", command: "system-\(phase.value)")] },
-            advertisedMethods: ["o.approval.list"])
+            advertisedMethods: ["aurotrone.approval.list"])
         try await fixture.withStore { store in
             store.start()
             await store.refresh()

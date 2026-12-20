@@ -1,14 +1,14 @@
-import type { BaseTokenResolution } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { BaseTokenResolution } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveAccountEntry,
-} from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/routing";
 import {
   normalizeResolvedSecretInputString,
   resolveSecretInputString,
-} from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/secret-input";
 import { selectDiscordRuntimeConfig } from "./runtime-config.js";
 
 type DiscordTokenSource = "env" | "config" | "none";
@@ -29,7 +29,7 @@ export function normalizeDiscordToken(raw: unknown, path: string): string | unde
 }
 
 function resolveDiscordTokenValue(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   value: unknown;
   path: string;
 }): DiscordTokenResolution | undefined {
@@ -50,7 +50,7 @@ function resolveDiscordTokenValue(params: {
 }
 
 export function resolveDiscordToken(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: { accountId?: string | null; envToken?: string | null } = {},
 ): DiscordTokenResolution {
   const selectedCfg = selectDiscordRuntimeConfig(cfg);

@@ -2,29 +2,29 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
 import {
-  closeRetainedOStateReadConnections,
-  withOStateReadOnlyLocation,
-} from "./o-state-db-read-connection.js";
-import type { OStateReadOnlyDatabase } from "./o-state-read.types.js";
+  closeRetainedAurotroneStateReadConnections,
+  withAurotroneStateReadOnlyLocation,
+} from "./aurotrone-state-db-read-connection.js";
+import type { AurotroneStateReadOnlyDatabase } from "./aurotrone-state-read.types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    closeRetainedOStateReadConnections();
-    await closeOStateDatabaseAsync();
+    closeRetainedAurotroneStateReadConnections();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 function fixture() {
-  const root = tempDirs.make("o-nested-state-reader-");
+  const root = tempDirs.make("aurotrone-nested-state-reader-");
   const pathname = path.join(root, "state.sqlite");
   const seed = openNodeSqliteDatabase(pathname);
   seed.exec("CREATE TABLE sample (value INTEGER); INSERT INTO sample VALUES (1)");
   seed.close();
-  const read = <T>(operation: (database: OStateReadOnlyDatabase) => T) =>
-    withOStateReadOnlyLocation(
+  const read = <T>(operation: (database: AurotroneStateReadOnlyDatabase) => T) =>
+    withAurotroneStateReadOnlyLocation(
       operation,
       pathname,
       pathname,
@@ -39,8 +39,8 @@ function fixture() {
 
 it("settles nested readers without closing the caller's retained handle", () => {
   const { read, value } = fixture();
-  const operation = ({ db }: OStateReadOnlyDatabase) => {
-    const nestedReaders: OStateReadOnlyDatabase["db"][] = [];
+  const operation = ({ db }: AurotroneStateReadOnlyDatabase) => {
+    const nestedReaders: AurotroneStateReadOnlyDatabase["db"][] = [];
     expect(
       read(({ db: nested }) => {
         nestedReaders.push(nested);

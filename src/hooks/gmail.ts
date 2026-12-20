@@ -2,7 +2,7 @@ import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coe
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import {
-  type OConfig,
+  type AurotroneConfig,
   DEFAULT_GATEWAY_PORT,
   type HooksGmailTailscaleMode,
   resolveGatewayPort,
@@ -104,7 +104,7 @@ export function buildDefaultHookUrl(
 }
 
 export function resolveGmailHookRuntimeConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   overrides: GmailHookOverrides,
 ): { ok: true; value: GmailHookRuntimeConfig } | { ok: false; error: string } {
   const hooks = cfg.hooks;

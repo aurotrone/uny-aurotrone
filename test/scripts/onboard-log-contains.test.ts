@@ -11,7 +11,7 @@ describe("onboard log-contains helper", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   function writeLog(contents: string) {
-    const root = tempDirs.make("o-onboard-log-");
+    const root = tempDirs.make("aurotrone-onboard-log-");
     const logPath = path.join(root, "wizard.log");
     writeFileSync(logPath, contents, "utf8");
     return logPath;

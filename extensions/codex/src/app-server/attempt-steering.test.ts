@@ -1,6 +1,6 @@
-import { runAgentHarnessGatewayQuestion } from "o/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingAuthority } from "o/plugin-sdk/agent-harness-session-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { runAgentHarnessGatewayQuestion } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingAuthority } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAsyncGate as pause } from "../../../test-support/async-gate.test-support.js";
 import { registerCodexSteeringConfirmationCases } from "./attempt-steering.confirmation.test-support.js";

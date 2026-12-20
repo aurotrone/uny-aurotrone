@@ -129,7 +129,7 @@ const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   token,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "o-control-ui",
+  clientName: "aurotrone-control-ui",
   clientBuildId: entry
     ? (readBuildIdFromBuildInfoForModuleUrl(pathToFileURL(entry).href) ?? undefined)
     : undefined,

@@ -6,7 +6,7 @@ import { Writable } from "node:stream";
 import { text } from "node:stream/consumers";
 import { setImmediate } from "node:timers/promises";
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createFeishuClient, type FeishuClientCredentials } from "./client.js";
@@ -17,13 +17,13 @@ const { captureReadAuthority, resolveProxy } = vi.hoisted(() => ({
   resolveProxy: vi.fn<() => Promise<undefined>>(),
 }));
 
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   return { ...actual, captureChannelReadAuthority: captureReadAuthority };
 });
 
-vi.mock("o/plugin-sdk/extension-shared", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/extension-shared")>();
+vi.mock("aurotrone/plugin-sdk/extension-shared", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/extension-shared")>();
   return { ...actual, resolveAmbientNodeProxyAgent: resolveProxy };
 });
 
@@ -190,8 +190,8 @@ describe("Feishu read authority over the real Lark SDK transport", () => {
 
   afterAll(() => {
     authority.disable();
-    vi.doUnmock("o/plugin-sdk/fetch-runtime");
-    vi.doUnmock("o/plugin-sdk/extension-shared");
+    vi.doUnmock("aurotrone/plugin-sdk/fetch-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/extension-shared");
     vi.resetModules();
   });
 
@@ -220,7 +220,7 @@ describe("Feishu read authority over the real Lark SDK transport", () => {
     ]);
     expect(paths()).toEqual([AUTH_PATH, `${MESSAGE_PATH}/om_current`]);
     for (const request of requests) {
-      expect(request.headers["user-agent"]).toMatch(/^o-feishu-builtin\//);
+      expect(request.headers["user-agent"]).toMatch(/^aurotrone-feishu-builtin\//);
     }
   });
 

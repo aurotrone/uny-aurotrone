@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { describePeriod } from "./periods.js";
 import { githubItem } from "./reports-data.test-support.js";
@@ -9,8 +9,8 @@ import { buildRoster } from "./roster.js";
 import { createSqliteWorkerBackend, openTeamReportsDatabase } from "./store.worker.js";
 
 const captured = vi.hoisted(() => ({ databases: [] as DatabaseSync[] }));
-vi.mock("o/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/sqlite-worker-runtime")>();
+vi.mock("aurotrone/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/sqlite-worker-runtime")>();
   return {
     ...actual,
     openNodeSqliteDatabase: (...args: Parameters<typeof actual.openNodeSqliteDatabase>) => {

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { writeMigrationReport } from "../plugin-sdk/migration-runtime.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
@@ -136,7 +136,7 @@ function hasPendingDeferredMigrationItems(
 }
 
 async function createPromotionConfigRuntime(
-  config: OConfig,
+  config: AurotroneConfig,
 ): Promise<MigrationConfigRuntime> {
   const { mutateConfigFile } = await import("../config/mutate.js");
   let currentConfig = structuredClone(config);
@@ -153,7 +153,7 @@ async function createPromotionConfigRuntime(
 export async function finalizeSetupMigrationPromotion(params: {
   provider: MigrationProviderPlugin;
   resume: SetupMigrationPromotionResume;
-  config: OConfig;
+  config: AurotroneConfig;
   stateDir: string;
   logger: MigrationProviderContext["logger"];
   prompter: WizardPrompter;

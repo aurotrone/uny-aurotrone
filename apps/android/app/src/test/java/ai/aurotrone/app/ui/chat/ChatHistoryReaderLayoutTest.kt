@@ -1,9 +1,9 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatHistoryPaging
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.chat.ChatHistoryPaging
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.app.Application
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn

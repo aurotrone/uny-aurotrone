@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { asRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { asRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   fetchQaFixtureJson,
   outputText,
@@ -169,7 +169,7 @@ async function writeFakePlugin(params: {
     "utf8",
   );
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     `${JSON.stringify(
       {
         id: FAKE_PLUGIN_ID,
@@ -387,12 +387,12 @@ export async function runToolSearchGatewayLane(params: {
       headers: {
         authorization: `Bearer ${gatewayToken}`,
         "content-type": "application/json",
-        "x-o-scopes": "operator.write",
-        "x-o-agent": "qa",
-        "x-o-session-key": sessionKey,
+        "x-aurotrone-scopes": "operator.write",
+        "x-aurotrone-agent": "qa",
+        "x-aurotrone-session-key": sessionKey,
       },
       body: JSON.stringify({
-        model: "o/qa",
+        model: "aurotrone/qa",
         input: [
           {
             type: "message",

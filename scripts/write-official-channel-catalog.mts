@@ -63,7 +63,7 @@ function readRepositoryPackageJsons(repoRoot: string) {
       continue;
     }
     try {
-      const pluginManifestPath = path.join(extensionsRoot, dirent.name, "o.plugin.json");
+      const pluginManifestPath = path.join(extensionsRoot, dirent.name, "aurotrone.plugin.json");
       packageJsons.push({
         dirName: dirent.name,
         packageJson: JSON.parse(fs.readFileSync(packageJsonPath, "utf8")),
@@ -187,7 +187,7 @@ function buildCatalogEntry(packageJson: unknown, pluginManifest: unknown): Catal
 }
 
 function getCatalogChannelId(entry: CatalogEntry) {
-  return trimString(entry.o.channel.id) || trimString(entry.name);
+  return trimString(entry.aurotrone.channel.id) || trimString(entry.name);
 }
 
 function setUniqueCatalogEntry(
@@ -210,8 +210,8 @@ function setUniqueCatalogEntry(
 }
 
 function stripSeedOnlyDocsMetadata(entry: CatalogEntry): CatalogEntry {
-  const hostConfig = isRecord(entry.o.channelHostConfig)
-    ? entry.o.channelHostConfig
+  const hostConfig = isRecord(entry.aurotrone.channelHostConfig)
+    ? entry.aurotrone.channelHostConfig
     : null;
   if (!hostConfig || !("docsInventory" in hostConfig)) {
     return entry;
@@ -239,11 +239,11 @@ export function buildOfficialChannelCatalog(params: CatalogParams = {}): {
   for (const entry of Array.isArray(officialExternalChannelSeed.entries)
     ? officialExternalChannelSeed.entries
     : []) {
-    const defaultChoice = entry.o.install.defaultChoice;
+    const defaultChoice = entry.aurotrone.install.defaultChoice;
     if (defaultChoice !== "aurohub" && defaultChoice !== "npm" && defaultChoice !== "local") {
       throw new Error(`invalid install choice for official channel seed package "${entry.name}"`);
     }
-    const channelConfigs = toCatalogChannelConfigs(entry.o.channelConfigs);
+    const channelConfigs = toCatalogChannelConfigs(entry.aurotrone.channelConfigs);
     if (!channelConfigs) {
       throw new Error(`invalid channel configs for official channel seed package "${entry.name}"`);
     }
@@ -252,7 +252,7 @@ export function buildOfficialChannelCatalog(params: CatalogParams = {}): {
       aurotrone: {
         ...entry.aurotrone,
         channelConfigs,
-        install: { ...entry.o.install, defaultChoice },
+        install: { ...entry.aurotrone.install, defaultChoice },
       },
     } satisfies CatalogEntry;
     setUniqueCatalogEntry(
@@ -335,9 +335,9 @@ function toChannelDocsEntry(
   },
   sourceOverride?: ChannelDocsSource,
 ) {
-  const channel = isRecord(entry.o.channel) ? entry.o.channel : null;
-  const hostConfig = isRecord(entry.o.channelHostConfig)
-    ? entry.o.channelHostConfig
+  const channel = isRecord(entry.aurotrone.channel) ? entry.aurotrone.channel : null;
+  const hostConfig = isRecord(entry.aurotrone.channelHostConfig)
+    ? entry.aurotrone.channelHostConfig
     : null;
   const exposure = channel && isRecord(channel.exposure) ? channel.exposure : null;
   if (!channel || exposure?.docs === false) {
@@ -579,7 +579,7 @@ function buildHiddenChannelDocsRoutes(repoRoot: string) {
   for (const entry of Array.isArray(officialExternalChannelSeed.entries)
     ? officialExternalChannelSeed.entries
     : []) {
-    const channel = isRecord(entry?.aurotrone?.channel) ? entry.o.channel : null;
+    const channel = isRecord(entry?.aurotrone?.channel) ? entry.aurotrone.channel : null;
     const channelId = trimString(channel?.id);
     if (channelId && channel) {
       channelsById.set(channelId, channel);

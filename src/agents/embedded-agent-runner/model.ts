@@ -1,5 +1,5 @@
 import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model } from "../../llm/types.js";
 import { resolveModelCostConfig } from "../../model-catalog/usage-pricing.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
@@ -90,7 +90,7 @@ export async function resolveModelAsync(
   provider: string,
   modelId: string,
   agentDir?: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options?: AsyncModelResolutionOptions,
 ): Promise<ModelResolution> {
   options?.assertCurrent?.();
@@ -385,7 +385,7 @@ export async function resolveModelAsync(
 function buildUnknownModelError(params: {
   provider: string;
   modelId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   runtimeHooks?: ProviderRuntimeHooks;
@@ -424,10 +424,10 @@ function buildUnknownModelError(params: {
 function buildMissingProviderModelRegistrationHint(params: {
   provider: string;
   modelId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): string | undefined {
   if (normalizeProviderId(params.provider) === "openai-codex") {
-    return `"openai-codex" is a legacy provider ID. Run \`aurotrone doctor --fix\` to migrate legacy model and provider config to the current OpenAI format. If the provider has no authenticated profile, run \`aurotrone models status\` to check provider auth and re-authenticate if needed. See https://docs.o.ai/concepts/model-providers.`;
+    return `"openai-codex" is a legacy provider ID. Run \`aurotrone doctor --fix\` to migrate legacy model and provider config to the current OpenAI format. If the provider has no authenticated profile, run \`aurotrone models status\` to check provider auth and re-authenticate if needed. See https://docs.aurotrone.ai/concepts/model-providers.`;
   }
   const configuredModels = params.cfg?.agents?.defaults?.models;
   if (!configuredModels) {
@@ -441,7 +441,7 @@ function buildMissingProviderModelRegistrationHint(params: {
   }
   const agentRuntimeId = configuredEntry.agentRuntime?.id;
   if (agentRuntimeId) {
-    return `Found agents.defaults.models["${agentModelKey}"] bound to the "${agentRuntimeId}" agent runtime. Models served by an agent runtime come from that runtime and its linked account, not from models.providers["${params.provider}"].models[] — registering it there will not make it usable. Confirm "${params.modelId}" is still offered by the "${agentRuntimeId}" runtime and switch agents.defaults.model.primary to a currently available model (run \`aurotrone models list --refresh --provider ${params.provider}\` to list them). See https://docs.o.ai/concepts/model-providers.`;
+    return `Found agents.defaults.models["${agentModelKey}"] bound to the "${agentRuntimeId}" agent runtime. Models served by an agent runtime come from that runtime and its linked account, not from models.providers["${params.provider}"].models[] — registering it there will not make it usable. Confirm "${params.modelId}" is still offered by the "${agentRuntimeId}" runtime and switch agents.defaults.model.primary to a currently available model (run \`aurotrone models list --refresh --provider ${params.provider}\` to list them). See https://docs.aurotrone.ai/concepts/model-providers.`;
   }
   const providerConfig = findNormalizedProviderValue(
     params.cfg?.models?.providers,
@@ -450,5 +450,5 @@ function buildMissingProviderModelRegistrationHint(params: {
   if (providerConfig?.models?.some((entry) => entry.id === params.modelId)) {
     return undefined;
   }
-  return `Found agents.defaults.models["${agentModelKey}"], but no matching models.providers["${params.provider}"].models[] entry. Add { "id": "${params.modelId}", "name": "${params.modelId}" } to models.providers["${params.provider}"].models[] to register this provider model. For custom or proxy providers, also set api and baseUrl so requests route to the intended endpoint. See https://docs.o.ai/concepts/model-providers.`;
+  return `Found agents.defaults.models["${agentModelKey}"], but no matching models.providers["${params.provider}"].models[] entry. Add { "id": "${params.modelId}", "name": "${params.modelId}" } to models.providers["${params.provider}"].models[] to register this provider model. For custom or proxy providers, also set api and baseUrl so requests route to the intended endpoint. See https://docs.aurotrone.ai/concepts/model-providers.`;
 }

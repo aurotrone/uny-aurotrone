@@ -1,7 +1,7 @@
 import { engineGreatest, engineLeast } from "../../infra/database-engine/scalar.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 
 type SkillUsageDatabase = Pick<DB, "skill_usage">;
 
@@ -17,7 +17,7 @@ export type PreparedSkillUsage = {
 export type SkillUsageRow = { skillFile: string; useCount: number; lastUsedAtMs: number };
 
 export function readSkillUsageInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   skillFiles: readonly string[],
 ): SkillUsageRow[] {
   if (skillFiles.length === 0) {
@@ -38,7 +38,7 @@ export function readSkillUsageInDatabase(
 }
 
 export function recordSkillUsageInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   event: PreparedSkillUsage,
 ) {
   const kysely = getNodeSqliteKysely<SkillUsageDatabase>(database.db);

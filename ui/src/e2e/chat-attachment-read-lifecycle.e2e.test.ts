@@ -95,7 +95,7 @@ async function waitForCommittedAttachmentDraft(
   text: string,
 ): Promise<void> {
   const defaults = await page
-    .locator('o-chat-pane[aria-hidden="false"]')
+    .locator('aurotrone-chat-pane[aria-hidden="false"]')
     .evaluate((element) => {
       const { state } = element as HTMLElement & { state: UiSessionDefaultsHost };
       return {
@@ -129,7 +129,7 @@ suite.define(() => {
       const proofDir = path.join(suite.artifactDir, "home-handoff");
       await mkdir(proofDir, { recursive: true });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, homeKey));
-      const home = page.locator("o-chat-page");
+      const home = page.locator("aurotrone-chat-page");
       const composer = home.locator(".agent-chat__composer-combobox textarea");
       await composer.fill(draft);
       await home.locator(".agent-chat__file-input").setInputFiles({
@@ -138,11 +138,11 @@ suite.define(() => {
         buffer: Buffer.from("Synthetic attachment payload survives Home handoff."),
       });
       await home.locator('.chat-attachment-thumb[aria-busy="true"]').waitFor();
-      await page.evaluate(() => window.oControlUi?.navigate("sessions"));
+      await page.evaluate(() => window.aurotroneControlUi?.navigate("sessions"));
       await page.waitForURL((url) => url.pathname.endsWith("/sessions"));
-      await page.locator("o-sessions-page").waitFor();
+      await page.locator("aurotrone-sessions-page").waitFor();
       await page.locator(".sidebar-footer-bar__home").click();
-      const dock = page.locator("o-assistant-panel");
+      const dock = page.locator("aurotrone-assistant-panel");
       const dockComposer = dock.locator(".agent-chat__composer-combobox textarea");
       await dockComposer.waitFor({ state: "visible" });
       await expect.poll(() => dockComposer.inputValue()).toBe(draft);
@@ -205,16 +205,16 @@ suite.define(() => {
       const prefix = {
         role: "assistant",
         content: "Synthetic conversation before the selected turn.",
-        __o: { id: "rewind-prefix", seq: 1 },
+        __aurotrone: { id: "rewind-prefix", seq: 1 },
       };
       const gateway = await installMockGateway(page, {
         historyMessages: [
           prefix,
-          { role: "user", content: earlierText, __o: { id: "rewind-user", seq: 2 } },
+          { role: "user", content: earlierText, __aurotrone: { id: "rewind-user", seq: 2 } },
           {
             role: "assistant",
             content: "Synthetic answer after the selected turn.",
-            __o: { id: "rewind-answer", seq: 3 },
+            __aurotrone: { id: "rewind-answer", seq: 3 },
           },
         ],
       });
@@ -368,13 +368,13 @@ suite.define(() => {
         const ready = {
           content: [{ text: "Ready for the held Enter check.", type: "text" }],
           role: "assistant",
-          __o: { id: "held-enter-ready", seq: 1 },
+          __aurotrone: { id: "held-enter-ready", seq: 1 },
         };
         const gateway = await installMockGateway(page, { historyMessages: [ready] });
         const pageErrors: string[] = [];
         page.on("pageerror", (error) => pageErrors.push(error.message));
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, "main"));
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const composer = pane.locator(".agent-chat__composer-combobox textarea");
         await pane.getByText("Ready for the held Enter check.", { exact: true }).waitFor();
         await gateway.waitForRequest("sessions.messages.subscribe");
@@ -407,14 +407,14 @@ suite.define(() => {
         const terminalMessage = {
           content: [{ text: terminalText, type: "text" }],
           role: "assistant",
-          __o: { id: "held-enter-terminal", seq: 3 },
+          __aurotrone: { id: "held-enter-terminal", seq: 3 },
         };
         const historyMessages = [
           ready,
           {
             content: [{ text: initialText, type: "text" }],
             role: "user",
-            __o: {
+            __aurotrone: {
               id: "held-enter-initial-user",
               idempotencyKey: `${initialRunId}:user`,
               seq: 2,
@@ -556,7 +556,7 @@ suite.define(() => {
           await waitForCommittedState(
             page,
             ({ messageId, followUpContent, queuedTurns }) => {
-              const active = document.querySelector('o-chat-pane[aria-hidden="false"]');
+              const active = document.querySelector('aurotrone-chat-pane[aria-hidden="false"]');
               const input = active?.querySelector(".agent-chat__composer-combobox textarea");
               return (
                 input instanceof HTMLTextAreaElement &&
@@ -711,10 +711,10 @@ suite.define(() => {
     });
     const activeComposer = (page: Page) =>
       page.locator(
-        'o-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox textarea',
+        'aurotrone-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox textarea',
       );
     const activeAttachments = (page: Page) =>
-      page.locator('o-chat-pane[aria-hidden="false"] .chat-attachment-thumb');
+      page.locator('aurotrone-chat-pane[aria-hidden="false"] .chat-attachment-thumb');
     try {
       const firstPage = await context.newPage();
       await installMockGateway(firstPage, {
@@ -730,7 +730,7 @@ suite.define(() => {
       await navigateToControlUiSession(firstPage, secondSession);
       await activeComposer(firstPage).fill("restart draft B with removable file");
       await firstPage
-        .locator('o-chat-pane[aria-hidden="false"] .agent-chat__file-input')
+        .locator('aurotrone-chat-pane[aria-hidden="false"] .agent-chat__file-input')
         .setInputFiles({
           name: "remove-me.txt",
           mimeType: "text/plain",
@@ -769,7 +769,7 @@ suite.define(() => {
       await activeAttachments(restoredPage).first().waitFor();
       expect(await activeAttachments(restoredPage).count()).toBe(1);
       await restoredPage
-        .locator('o-chat-pane[aria-hidden="false"] .chat-attachment-remove')
+        .locator('aurotrone-chat-pane[aria-hidden="false"] .chat-attachment-remove')
         .click();
       await expect.poll(() => activeAttachments(restoredPage).count()).toBe(0);
 
@@ -920,7 +920,7 @@ suite.define(() => {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, firstSession));
       const activeComposer = () =>
         page.locator(
-          'o-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox textarea',
+          'aurotrone-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox textarea',
         );
       await activeComposer().fill("Private session A attachment");
       await pastePng(activeComposer());
@@ -941,7 +941,7 @@ suite.define(() => {
         .toBe(0);
       await expect
         .poll(() =>
-          page.locator('o-chat-pane[aria-hidden="false"] .chat-attachment-thumb').count(),
+          page.locator('aurotrone-chat-pane[aria-hidden="false"] .chat-attachment-thumb').count(),
         )
         .toBe(0);
 
@@ -964,7 +964,7 @@ suite.define(() => {
         return proof.finish();
       });
       await page
-        .locator('o-chat-pane[aria-hidden="false"]')
+        .locator('aurotrone-chat-pane[aria-hidden="false"]')
         .getByRole("img", { name: "pixel.png" })
         .waitFor();
     });

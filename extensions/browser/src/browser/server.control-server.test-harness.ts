@@ -1,5 +1,5 @@
 import type { RequestListener } from "node:http";
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import { deriveDefaultBrowserCdpPortRange } from "../config/port-defaults.js";
 import * as browserServer from "../server.js";
@@ -447,7 +447,7 @@ const chromeMcpMocks = vi.hoisted(() => ({
   uploadChromeMcpFile: vi.fn(async () => {}),
 }));
 
-const chromeUserDataDir = vi.hoisted(() => ({ dir: "/tmp/o" }));
+const chromeUserDataDir = vi.hoisted(() => ({ dir: "/tmp/aurotrone" }));
 installChromeUserDataDirHooks(chromeUserDataDir);
 
 function makeProc(pid = 123) {
@@ -502,14 +502,14 @@ function loadConfig() {
   };
 }
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: loadConfig,
   captureRuntimeConfigAsyncReader: () => async () => loadConfig(),
   getRuntimeConfigSnapshot: vi.fn(() => null),
 }));
 
-vi.mock("o/plugin-sdk/config-mutation", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => {
   const mutateConfigFile = vi.fn(
     async (params: {
       mutate: (
@@ -533,7 +533,7 @@ vi.mock("o/plugin-sdk/config-mutation", async (importOriginal) => {
     },
   );
   return {
-    ...(await importOriginal<typeof import("o/plugin-sdk/config-mutation")>()),
+    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/config-mutation")>()),
     mutateConfigFile,
   };
 });
@@ -544,7 +544,7 @@ vi.mock("./chrome.js", () => ({
   isChromeCdpOwnedByPid: vi.fn(async () => true),
   isChromeCdpReady: vi.fn(async () => state.reachable),
   isChromeReachable: vi.fn(async () => state.reachable),
-  launchOChrome: vi.fn(async (_resolved: unknown, profile: { cdpPort: number }) => {
+  launchAurotroneChrome: vi.fn(async (_resolved: unknown, profile: { cdpPort: number }) => {
     launchCalls.push({ port: profile.cdpPort });
     state.reachable = true;
     return {
@@ -555,11 +555,11 @@ vi.mock("./chrome.js", () => ({
       proc,
     };
   }),
-  resolveOUserDataDir: vi.fn(() => chromeUserDataDir.dir),
-  stopOwnedOChrome: vi.fn<typeof import("./chrome.js").stopOwnedOChrome>(
+  resolveAurotroneUserDataDir: vi.fn(() => chromeUserDataDir.dir),
+  stopOwnedAurotroneChrome: vi.fn<typeof import("./chrome.js").stopOwnedAurotroneChrome>(
     async () => ({ status: "not-running" }),
   ),
-  stopOChrome: vi.fn(async () => {
+  stopAurotroneChrome: vi.fn(async () => {
     state.reachable = false;
   }),
 }));
@@ -586,8 +586,8 @@ vi.mock("./pw-ai.js", () => ({ pwAi: pwMocks }));
 
 vi.mock("./chrome-mcp.js", () => chromeMcpMocks);
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   MEDIA_MAX_BYTES: 5 * 1024 * 1024,
   ensureMediaDir: vi.fn(async () => {}),
   getMediaDir: vi.fn(() => "/tmp"),

@@ -1,15 +1,15 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayChannelSummary
-import ai.o.app.GatewayChannelsSummary
-import ai.o.app.GatewaySummaryState
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroListItem
-import ai.o.app.ui.design.AuroListPanel
-import ai.o.app.ui.design.AuroStatus
-import ai.o.app.ui.design.AuroStatusPill
-import ai.o.app.ui.design.AuroTextBadge
-import ai.o.app.ui.design.badgeInitials
+import ai.aurotrone.app.GatewayChannelSummary
+import ai.aurotrone.app.GatewayChannelsSummary
+import ai.aurotrone.app.GatewaySummaryState
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroListItem
+import ai.aurotrone.app.ui.design.AuroListPanel
+import ai.aurotrone.app.ui.design.AuroStatus
+import ai.aurotrone.app.ui.design.AuroStatusPill
+import ai.aurotrone.app.ui.design.AuroTextBadge
+import ai.aurotrone.app.ui.design.badgeInitials
 import androidx.compose.runtime.Composable
 
 /** Settings screen for gateway channel readiness and account status. */

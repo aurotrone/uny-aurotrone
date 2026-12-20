@@ -131,9 +131,9 @@ function runAppServer() {
         sendResult(
           message.id,
           createFakeInitializeResponse({
-            name: "o-qa-codex-heartbeat",
+            name: "aurotrone-qa-codex-heartbeat",
             version: appServerVersion,
-            userAgent: `o/${appServerVersion} (test)`,
+            userAgent: `aurotrone/${appServerVersion} (test)`,
           }),
         );
         return;
@@ -269,7 +269,7 @@ async function installProviderRedirect() {
       );
     }
     const compactionUrl = pathToFileURL(path.join(distDir, compactionChunks[0])).href;
-    const holdKey = "o.qa.codex-heartbeat-host-compaction-commit";
+    const holdKey = "aurotrone.qa.codex-heartbeat-host-compaction-commit";
     globalThis[Symbol.for(holdKey)] = async ({ sessionId, sessionKey }) => {
       const response = await originalFetch(`${providerBaseUrl}/qa/host-compaction-commit`, {
         method: "POST",

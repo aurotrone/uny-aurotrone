@@ -1,4 +1,4 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
 import android.app.Notification
 import android.app.NotificationManager

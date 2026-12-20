@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deriveDeliveryQueueRetentionColumns } from "../infra/delivery-queue-retention-columns.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createLocalSqliteSnapshotProvider } from "../snapshot/local-repository.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   backupSqliteCreateCommand,
   backupSqliteListCommand,
@@ -33,11 +33,11 @@ vi.mock("../config/config.js", async (importOriginal) => {
   };
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
-  state = await createOTestState({
-    prefix: "o-backup-sqlite-",
+  state = await createAurotroneTestState({
+    prefix: "aurotrone-backup-sqlite-",
     layout: "state-only",
   });
   configMocks.getRuntimeConfig.mockReset().mockReturnValue({
@@ -97,8 +97,8 @@ describe("SQLite backup commands", () => {
       const tempDir = state.root;
       const repositoryPath = path.join(tempDir, "snapshots");
       const scratchPath = path.join(tempDir, "scratch");
-      const restorePath = path.join(tempDir, "restore", "o.sqlite");
-      const databasePath = resolveOStateSqlitePath();
+      const restorePath = path.join(tempDir, "restore", "aurotrone.sqlite");
+      const databasePath = resolveAurotroneStateSqlitePath();
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       await fs.mkdir(scratchPath, { mode: 0o700 });
       await fs.chmod(scratchPath, 0o700);
@@ -112,7 +112,7 @@ describe("SQLite backup commands", () => {
       });
       expect(created.manifest.database).toMatchObject({
         role: "global",
-        basename: "o.sqlite",
+        basename: "aurotrone.sqlite",
         userVersion: AUROTRONE_STATE_SCHEMA_VERSION,
       });
       expect(JSON.parse(String(runtime.log.mock.calls[0]?.[0]))).toEqual(created);
@@ -232,7 +232,7 @@ describe("SQLite backup commands", () => {
 
   it("does not claim completion when a corrupt database also rejects outcome recording", async () => {
     const repositoryPath = state.path("snapshots");
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     await fs.writeFile(databasePath, Buffer.alloc(32));
     const runtime = createRuntime();

@@ -26,7 +26,7 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 
 const provider = "qwen-token-plan";
 const modelId = "deepseek-v4-pro";
-const profileId = "o/qwen-token-plan-deepseek-v4-pro";
+const profileId = "aurotrone/qwen-token-plan-deepseek-v4-pro";
 const endpoints = [
   "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
   "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
@@ -192,12 +192,12 @@ describe.each(hooks)("%s registered DeepSeek V4 Pro profile", (hook) => {
       expect(resolved.profileId).toBe(profileId);
       expect(resolved.selection.source).toBe("model");
       expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual([
-        "o/base",
+        "aurotrone/base",
         profileId,
       ]);
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId,
-        packIdentity: "o/built-in",
+        packIdentity: "aurotrone/built-in",
         inherited: false,
       });
       expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual(

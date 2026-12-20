@@ -30,11 +30,11 @@ stay on direct loopback.
 
 | Write                                         | Function                                   | Allowed channels       | Notes                                                                                               |
 | --------------------------------------------- | ------------------------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| Link assistant (pin R for good)                    | `linkAuro`                                 | local_operator         | spec 4                                                                                              |
+| Link auro (pin R for good)                    | `linkAuro`                                 | local_operator         | spec 4                                                                                              |
 | MembershipChange by an owner device           | `submitStatement`                          | tunnel, local_operator | `seq` must be current + 1; an `add_owner_device` certificate has the change's signer                |
 | MembershipChange signed by R (kit enrollment) | `submitStatement`                          | any, incl. mailbox     | `add_owner_device` via mailbox emits `notify_owners: kit_used`                                      |
 | Revocation                                    | `submitStatement`                          | any                    | removes keys listed at or before its `seq`, with every owner device they approved (no history kept) |
-| InviteCap + proof key                         | `registerInvite`                           | tunnel, local_operator | `secret_hash` must equal SHA-256(proof key); expires within a week; at most 100 per assistant            |
+| InviteCap + proof key                         | `registerInvite`                           | tunnel, local_operator | `secret_hash` must equal SHA-256(proof key); expires within a week; at most 100 per auro            |
 | InviteRedemption                              | `submitRedemption`                         | any (normally mailbox) | becomes **pending**, reserves the invite, admits nothing                                            |
 | Approve redemption                            | `submitStatement` (`add` with `invite_id`) | tunnel, local_operator | must match the pending account and peer key; role equals invite role exactly                        |
 | Deny redemption                               | `submitStatement` (`deny_invite`)          | tunnel, local_operator | consumes the invite                                                                                 |
@@ -56,9 +56,9 @@ Reset:
   new ServerBinding and is dropped;
 - removes every owner device, member and invite, closes every tunnel session and invalidates
   every tunnel-bound token. Local access is unaffected;
-- replaces K_gw and keeps K_srv, the assistant id, the hostname and all assistant data. The membership
+- replaces K_gw and keeps K_srv, the auro id, the hostname and all auro data. The membership
   `seq` keeps counting up (Discovery and clients order snapshots by it);
-- publishes, together, the new binding (signed by R', same assistant, hostname and K_srv, new K_gw,
+- publishes, together, the new binding (signed by R', same auro, hostname and K_srv, new K_gw,
   binding_seq + 1) and a `RootReset { auro_id, new_root_pub: R', binding_seq, issued_at }`
   signed by K_gw, the key in the binding being replaced (discovery.md, "Owner reset").
 
@@ -68,27 +68,27 @@ value is `malformed`. Nothing R signed counts under R'.
 
 A browser pinned to R that reads the new descriptor gets `owner_reset` from
 `verifyBindingForPin` when the reset is valid and signed by the K_gw its pin stored: it opens no socket, keeps no new pin and shows
-"The owner reset access to this assistant. Set up this browser again." It is set up again with the
+"The owner reset access to this auro. Set up this browser again." It is set up again with the
 new kit (kit enrollment below) or an approval from a new owner device. A root change without a
 valid RootReset is still `root_mismatch`, the substitution warning.
 
 The old K_gw signs the reset evidence, not the publication request. The new K_gw signs
 the request and snapshot. Discovery checks the account code separately.
 
-### Unlinking a assistant (OCF-281)
+### Unlinking a auro (OCF-281)
 
-Unlinking ends a assistant's link to Aurotrone ID for good. It is offered only on the machine:
+Unlinking ends a auro's link to Aurotrone ID for good. It is offered only on the machine:
 `aurotrone id unlink` and an Unlink item on a direct `local_operator` Control UI connection.
 Over the tunnel the Gateway refuses it with
 `not_local_operator` and the UI does not show it. Before anything happens the owner is shown how
-many people and devices lose access, that the address stops working at once and that the assistant's
+many people and devices lose access, that the address stops working at once and that the auro's
 name can never be used again, by any account.
 
 Unlinking needs Discovery to hold the current binding, because Discovery accepts a AuroUnlink
 only for the binding it stores. While a move to new keys or an owner reset is not yet published
 (the binding is newer than the one Discovery confirmed), the Gateway refuses with
 `binding_unpublished` and keeps everything; the owner publishes first (`aurotrone id status`,
-`aurotrone id publish`). A assistant that was never registered at Discovery unlinks locally only.
+`aurotrone id publish`). A auro that was never registered at Discovery unlinks locally only.
 
 Unlinking:
 
@@ -97,19 +97,19 @@ Unlinking:
   no older K_gw can sign one Discovery accepts;
 - removes every owner device, member, member device, node and invite, stops the tunnel child,
   closes every tunnel session and invalidates every tunnel-bound token, and clears the link and
-  binding. Local access, conversations and other assistant data stay;
+  binding. Local access, conversations and other auro data stay;
 - sends the statement to Discovery (`unlinkAuro`, discovery.md "Unlinking"). If Discovery
   cannot be reached, the Gateway has still unlinked locally; it keeps the signed statement as a
   pending unlink and sends it when Discovery is next reachable. Discovery's `unlinked` answer to
   a repeat means the earlier send arrived.
 
-Re-linking the machine later is a new assistant: a new assistant id and a new name, with no members.
+Re-linking the machine later is a new auro: a new auro id and a new name, with no members.
 
-A pinned client that reads the assistant gets `unlinked` from Discovery with the AuroUnlink. It runs
-`verifyAuroUnlinkForPin`: signed by the K_gw the pin stored, for the pinned assistant, not for an
+A pinned client that reads the auro gets `unlinked` from Discovery with the AuroUnlink. It runs
+`verifyAuroUnlinkForPin`: signed by the K_gw the pin stored, for the pinned auro, not for an
 older binding than the pin has seen. A verified unlink is final: the client clears the pin,
-opens no socket, does not retry and shows "This assistant was unlinked by its owner." An unlink that
-does not verify is not final; the client keeps its pin and treats the assistant as unavailable.
+opens no socket, does not retry and shows "This auro was unlinked by its owner." An unlink that
+does not verify is not final; the client keeps its pin and treats the auro as unavailable.
 
 The [v2 account Unlink proposal](v2-proposal.md#account-unlink) uses the external ownership
 key, not an owner device or a v1 recovery credential. It does not change local v1 unlink
@@ -117,7 +117,7 @@ or its pinned-client checks.
 
 Owner device certificates have **no expiry unless the person approving the device enters
 one** (`expires_at: null`). A device stops being an owner when its certificate expires or
-it is removed from the assistant's allowlist.
+it is removed from the auro's allowlist.
 
 `ownerDeviceCertBody` is the certificate builder approvers use: `expires_at` defaults to
 null, and an explicit expiry must be after the issue time. Approval UIs (SAS approval, owner
@@ -144,14 +144,14 @@ Not modeled here (Gateway work): pending-redemption expiry after 7 days, and per
 ## Invites (spec 6.3)
 
 1. The owner device generates `invite_id` (128 bits) and a 32-byte link secret, derives the
-   **proof key** = HKDF-SHA-256(secret, salt `o/invite/v1`, info `proof-key`), signs an
+   **proof key** = HKDF-SHA-256(secret, salt `aurotrone/invite/v1`, info `proof-key`), signs an
    InviteCap with `secret_hash = SHA-256(proof key)`, and registers cap + proof key
    **directly** at the Gateway. Discovery never sees the secret or the proof key.
 2. Link: `https://<host>/join#i=<invite_id>.<base64url secret>&r=<fp(R) hex>`. The fragment
    never reaches a server.
 3. The invitee signs in, makes D_I and W_I, and mails a self-signed `InviteRedemption` with
    required display `label` and
-   `proof = HMAC-SHA-256(proof key, "o/invite-proof/v1\0" || JCS({ account_id,
+   `proof = HMAC-SHA-256(proof key, "aurotrone/invite-proof/v1\0" || JCS({ account_id,
    auro_id, device_pub, invite_id, peer_key }))`.
 4. The Gateway verifies (`verifyInviteRedemption`): self-signature, invite match, expiry,
    proof, audience (account id or email asserted by Aurotrone ID). Result: **pending**.
@@ -161,7 +161,7 @@ Not modeled here (Gateway work): pending-redemption expiry after 7 days, and per
 
 The Gateway keeps an invite only while it can matter. `registerInvite` refuses a cap that has
 expired or expires more than a week from now, deletes spent records first, and refuses a new
-invite while the assistant holds 100. A record is spent once its cap expired (plus the clock skew)
+invite while the auro holds 100. A record is spent once its cap expired (plus the clock skew)
 and no redemption is pending on it (`withoutSpentInvites`); the Gateway also deletes spent
 records before its other writes. Removing an owner device deletes the open invites it
 registered.
@@ -174,10 +174,10 @@ registered.
 | 2    | E -> N `accept` {eph_E, device_pub(D_E)}                                         |                                               |
 | 3    | N -> E `key` {eph_N}                                                             | E: `verifySasCommitment`                      |
 | 4    | both: ss = X25519, T = SHA-256(JCS({start, commit, eph_e, eph_n, device_pub_e})) | `sasSharedSecret`, `sasTranscript`            |
-| 5    | both show 6 digits: HKDF(ss, info `o/sas/v1`                              |                                               | hex(T)) mod 10^6                                  | `sasCode`                     |
+| 5    | both show 6 digits: HKDF(ss, info `aurotrone/sas/v1`                              |                                               | hex(T)) mod 10^6                                  | `sasCode`                     |
 | 6    | user confirms "matches" on both screens                                          |                                               |
 | 7    | E -> Gateway (direct): MembershipChange `add_owner_device`                       | authority                                     |
-| 8    | E -> N: AES-256-GCM under HKDF(ss, `o/sas-mac/v1`                         |                                               | hex(T)) of {R pub, binding, OwnerDeviceCert(D_N)} | `sealHandoff` / `openHandoff` |
+| 8    | E -> N: AES-256-GCM under HKDF(ss, `aurotrone/sas-mac/v1`                         |                                               | hex(T)) of {R pub, binding, OwnerDeviceCert(D_N)} | `sealHandoff` / `openHandoff` |
 | 9    | N verifies the binding under R and the binding host, pins, connects              | `verifyBindingForPin`                         |
 
 Why the commitment matters: a relay in the middle must fix the key it gives E (inside the
@@ -193,17 +193,17 @@ approver, using `ownerDeviceCertBody` and the SAS helpers above. The Gateway
 holds neither D nor the recovery-kit root. Direct-loopback operator access alone cannot sign.
 
 The local browser sends its account token and exact D-signed Discovery request through the
-owner-only `oId.authority` `device_mail` relay. The relay constructs only fixed device
+owner-only `aurotroneId.authority` `device_mail` relay. The relay constructs only fixed device
 binding/mailbox paths, preserves request bytes/signature, prohibits redirects and checks current
 owner authorization before and after the request. It never signs device mail with K_gw.
 This avoids adding loopback origins to Discovery's CORS policy.
 
 For mail addressing, the browser binds D with a separate non-extractable mailbox-only peer
 proof key W. W is not added to its owner certificate, membership, or tunnel admission.
-Discovery's optional `O-Owner-Certificate` header names the request's own D (the
+Discovery's optional `Aurotrone-Owner-Certificate` header names the request's own D (the
 certificate's `device_pub` must equal the signing device). Discovery then requires D in the
-`owner_devices` of the assistant's K_gw-signed snapshot for the current binding, with
-`approve_device` among the caps listed there, for the assistant's owner account. It does not trust
+`owner_devices` of the auro's K_gw-signed snapshot for the current binding, with
+`approve_device` among the caps listed there, for the auro's owner account. It does not trust
 the certificate's own caps, signature or window: the snapshot is the authority. This
 lets a local certificate with no peer keys read owner mail. It does not grant
 membership or give an account session owner-device authority.
@@ -213,11 +213,11 @@ Approve a new device** without refreshing. Approval requires matching six-digit 
 Expiry is optional and defaults to none. Failed or uncertain membership submissions are not
 resubmitted by the attempt; no sealed handoff is sent before confirmed admission.
 
-Manual verification on an existing assistant:
+Manual verification on an existing auro:
 
-1. Use the original browser profile and exact local origin that linked the assistant. `localhost`
+1. Use the original browser profile and exact local origin that linked the auro. `localhost`
    and `127.0.0.1` have different IndexedDB key stores. Sign in to Aurotrone ID if needed.
-2. Open the assistant's remote address in a separate fresh browser profile. Sign in as the same
+2. Open the auro's remote address in a separate fresh browser profile. Sign in as the same
    owner and choose **Approve from another device**.
 3. In the original local Control UI, open the new-browser notification or **Signed-in devices →
    Approve a new device**. Compare all six digits on both screens; deny if they differ.
@@ -303,23 +303,23 @@ sequence when the owner approves. It is not implemented or exposed as a configur
 `admitRecoveredMemberDevice` is the decision point after key/account validation; the public
 owner-evidence record is independent of that policy choice.
 
-The Gateway stores each use in a separate `member-recovery-use:<seq>` row in its assistant namespace,
+The Gateway stores each use in a separate `member-recovery-use:<seq>` row in its auro namespace,
 in the same transaction as membership. Records retain the display name at admission and survive
 kit replacement, browser revocation and member removal. Only the owner People response exposes
 them. No record contains a kit secret, and no record grants admission. History remains with the
-assistant record; no age-based deletion policy is applied.
+auro record; no age-based deletion policy is applied.
 Removing the member deletes the whole MemberRecord, including its kit; re-invitation creates
 no recovery key. A saved signature still needs the current membership sequence and listed key.
 
 `createMemberRecoveryKit` generates a 128-bit secret and derives an Ed25519 member key using
-HKDF-SHA-256 salt `o/member-recovery/v1`, info `ed25519-seed`. It never derives R.
-The JSON export contains `kind: "o-member-recovery-kit"`, `auro_id`, `account_id`,
+HKDF-SHA-256 salt `aurotrone/member-recovery/v1`, info `ed25519-seed`. It never derives R.
+The JSON export contains `kind: "aurotrone-member-recovery-kit"`, `auro_id`, `account_id`,
 `hostname`, `root_fp` and a checksummed `OCM1-` code. OCM1 uses the OCK1 payload encoding,
 but its distinct prefix and derivation domain prevent an owner-kit interpretation.
-The whole artifact is required: its saved root pin authenticates the assistant after site-data loss.
+The whole artifact is required: its saved root pin authenticates the auro after site-data loss.
 The secret and signer exist only during creation/recovery, never on Gateway or Discovery.
 
-Recovery checks the signed-in account, assistant and hostname against the artifact, verifies the
+Recovery checks the signed-in account, auro and hostname against the artifact, verifies the
 binding under its root pin and the K_gw snapshot, then signs the new browser's D/W admission
 at snapshot seq + 1. `member_recovery` mail carries that single signed MembershipChange.
 The Gateway independently verifies the current recovery-key listing and same-account target.
@@ -354,7 +354,7 @@ direction, including an owner D or R with the same raw bytes as node W.
    Registration enforces `MAX_NODE_INVITE_LIFETIME_SECONDS` (3600 seconds / 1 hour) from
    creation and from registration, without a clock-skew extension. Expired caps are refused.
 2. `buildNodeJoinLink` encodes `NodeJoinLink` as
-   `o-node://join#i=<invite_id>.<base64url secret>&c=<auro_id>&r=<fp(R) hex>&h=<hostname>&relay=<URL>[&d=<Discovery origin>]`.
+   `aurotrone-node://join#i=<invite_id>.<base64url secret>&c=<auro_id>&r=<fp(R) hex>&h=<hostname>&relay=<URL>[&d=<Discovery origin>]`.
    Values are URL-encoded. `parseNodeJoinLink` is the strict CLI/deep-link decoder. The five
    required fields must occur exactly once and the optional `d` at most once; unknown fields,
    query, path, credentials and malformed secrets/pins/origins are refused. `d` must be an
@@ -363,7 +363,7 @@ direction, including an owner D or R with the same raw bytes as node W.
    without credentials, query or fragment. The link has no long-lived key. Treat the whole
    fragment as a secret: never put it in logs, analytics or an HTTP request target.
 3. The node generates W locally, computes `computeNodeRedemptionProof(proofKey, parts)`:
-   HMAC-SHA-256(proof key, `"o/node-invite-proof/v1\0"` || JCS({ auro_id, invite_id,
+   HMAC-SHA-256(proof key, `"aurotrone/node-invite-proof/v1\0"` || JCS({ auro_id, invite_id,
    peer_key })), lowercase hex. The existing proof-key derivation is shared, but the HMAC
    domain and signed statement type are separate from member invitations.
 4. W signs `NodeRedemption { auro_id, invite_id, peer_key, description, proof, requested_at }`. The
@@ -383,7 +383,7 @@ direction, including an owner D or R with the same raw bytes as node W.
    supremacy, but must still name a matching pending node redemption.
 6. The node polls `getNodeDescriptor` using W, honoring rate-limit backoff. Only when W is
    in the verified current-binding snapshot's `node_peer_keys` may Discovery return the
-   descriptor and snapshot. The node checks the link's assistant ID, root fingerprint and hostname
+   descriptor and snapshot. The node checks the link's auro ID, root fingerprint and hostname
    with `verifyBindingForPin`, applies `assessFreshness` to the snapshot, and dials only the
    verified K_srv. A pending/denied node gets no descriptor through node authentication.
    No node mailbox-read permission or user sign-in is needed.
@@ -404,7 +404,7 @@ contain at most `MAX_NODE_SURFACE_ITEMS` (64) unique names of at most
 These bounds also bound the serialized signed description; no free-form nested payload is allowed.
 
 `nodeVerificationCode({ auro_id, invite_id, peer_key, description })` computes SHA-256 over
-UTF-8 `"o/node-verification-code/v1\0"` followed by JCS of exactly those four fields.
+UTF-8 `"aurotrone/node-verification-code/v1\0"` followed by JCS of exactly those four fields.
 Interpret the first four digest bytes as an unsigned big-endian integer, reduce modulo
 1,000,000 and display six decimal digits with leading zeroes. List order is signed and stays
 unchanged for code calculation. Proof and timestamps are excluded so Gateway receipt time
@@ -413,7 +413,7 @@ The code is for human comparison, not a credential, signature or automatic-appro
 
 ### Discovery bootstrap routing
 
-A assistant hostname and an iroh relay URL may both differ from Discovery; clients **must not
+A auro hostname and an iroh relay URL may both differ from Discovery; clients **must not
 infer** the API origin from either. The creating Gateway therefore states its configured
 Discovery origin explicitly in the link's optional `d` field, so one link is enough. The
 headless command contract is `aurotrone node join <link> [--discovery-url <https-origin>]`.
@@ -427,7 +427,7 @@ configured Discovery origin, especially for staging and independently hosted dep
 The Discovery base is an HTTPS origin without userinfo, path (except `/`), query or fragment;
 HTTP is permitted only for localhost testbeds. API paths in `DISCOVERY_ENDPOINTS` are resolved
 against that origin. Store the chosen origin alongside the node's enrollment for subsequent
-polling/reconnect. This is routing configuration, not authority: the link's assistant ID, hostname
+polling/reconnect. This is routing configuration, not authority: the link's auro ID, hostname
 and root fingerprint must still verify the descriptor, binding and snapshot before dialing.
 Never send the invite secret or proof key to the configured Discovery origin.
 
@@ -480,7 +480,7 @@ preserves its listing seq and inactivity clock. `isAdmitted` includes node keys;
 distinguishes node-only principals. `snapshotBody` includes sorted `node_peer_keys` in the
 K_gw-signed snapshot, never in owner/member lists.
 
-When loading a assistant persisted before node enrollment, the Gateway initializes the missing
+When loading a auro persisted before node enrollment, the Gateway initializes the missing
 unsigned `nodes` and `node_invites` maps before exposing its authority. Existing membership,
 listing sequences and signed statements remain unchanged. The upgrade schedules a newly
 signed snapshot with `node_peer_keys`; it never inserts fields into an old signed envelope.

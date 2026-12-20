@@ -13,12 +13,12 @@ const storageConfig = {
   accessKeyId: "access",
   bucket: "qa-artifacts",
   endpoint: "https://example.r2.cloudflarestorage.com",
-  publicBaseUrl: "https://qa.o.ai",
+  publicBaseUrl: "https://qa.aurotrone.ai",
   region: "auto",
   secretAccessKey: "secret",
 };
 const artifactRoot = "mantis/discord/pr-1/run-1";
-const rawBase = `https://qa.o.ai/${artifactRoot}`;
+const rawBase = `https://qa.aurotrone.ai/${artifactRoot}`;
 const marker = "<!-- mantis-discord-status-reactions -->";
 type ArtifactFetch = NonNullable<Parameters<typeof publishArtifactFiles>[0]["fetchImpl"]>;
 function render(manifest: ReturnType<typeof loadEvidenceManifest>) {
@@ -100,7 +100,7 @@ describe("scripts/mantis/publish-pr-evidence", () => {
   it("selects only Mantis-owned status comments", () => {
     const source = readFileSync("scripts/mantis/publish-pr-evidence.mjs", "utf8");
 
-    expect(source).toContain('.user.login == "o-mantis[bot]"');
+    expect(source).toContain('.user.login == "aurotrone-mantis[bot]"');
   });
 
   it("keeps required booleans for sibling trusted evidence producers", () => {
@@ -170,7 +170,7 @@ describe("scripts/mantis/publish-pr-evidence", () => {
     });
     expect(new Headers(requests[0]?.headers).get("authorization")).toContain("Credential=access/");
     expect(String(requests[4]?.body)).toContain(
-      '"url": "https://qa.o.ai/mantis/discord/pr-1/run-1/baseline.png"',
+      '"url": "https://qa.aurotrone.ai/mantis/discord/pr-1/run-1/baseline.png"',
     );
   });
 

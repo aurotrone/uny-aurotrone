@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { readCronJobScratchState } from "./scratch-store.js";
 import { cronTestDeps, cronTestJob } from "./service.fixture-builders.test-support.js";
 import { setupCronServiceSuite } from "./service.test-harness.js";
@@ -90,7 +90,7 @@ describe("cron one-shot removal", () => {
     await writeScratch("scratch must survive rollback", "original-source");
     const scratchBefore = readCronJobScratchState(storePath, job.id);
 
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     database.exec(`
       CREATE TRIGGER reject_final_cron_job_delete
       BEFORE DELETE ON cron_jobs

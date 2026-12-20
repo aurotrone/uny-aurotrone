@@ -7,8 +7,8 @@ import {
 } from "./placement-record.js";
 
 export const WORKER_CREDENTIAL_TTL_MS = 10 * 60_000;
-const WORKER_CREDENTIAL_HASH_DOMAIN = "o-worker-credential-v1\0";
-const WORKER_TURN_CREDENTIAL_HASH_DOMAIN = "o-worker-turn-credential-v1\0";
+const WORKER_CREDENTIAL_HASH_DOMAIN = "aurotrone-worker-credential-v1\0";
+const WORKER_TURN_CREDENTIAL_HASH_DOMAIN = "aurotrone-worker-turn-credential-v1\0";
 const WORKER_CREDENTIAL_BYTES = 32;
 
 export type WorkerCredentialRecord = {

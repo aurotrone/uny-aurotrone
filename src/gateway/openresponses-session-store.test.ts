@@ -2,9 +2,9 @@ import { existsSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCorePluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import { seedPluginStateEntriesForTests } from "../plugin-state/plugin-state-store.test-helpers.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { lookupResponseSession, rememberResponseSession } from "./openresponses-session-store.js";
 
 const scope = {
@@ -21,11 +21,11 @@ const storeOptions = {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 it("keeps reads and Incognito noncreating, and scoped continuity survives reopen until expiry", async () => {
-  await withOTestState({ label: "openresponses-reopen" }, async ({ env }) => {
+  await withAurotroneTestState({ label: "openresponses-reopen" }, async ({ env }) => {
     const input = { ...scope, responseId: "resp_reopen" };
     expect(await lookupResponseSession(input, env)).toBeUndefined();
     for (const privateKeys of [
@@ -36,11 +36,11 @@ it("keeps reads and Incognito noncreating, and scoped continuity survives reopen
     ]) {
       await rememberResponseSession({ ...input, ...privateKeys }, env);
     }
-    expect(existsSync(resolveOStateSqlitePath(env))).toBe(false);
+    expect(existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
 
     const sessionKey = "agent:main:openresponses:retained";
     await rememberResponseSession({ ...input, sessionKey }, env);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await lookupResponseSession(input, env)).toBe(sessionKey);
     for (const mismatch of [
       { responseId: "unknown" },
@@ -65,7 +65,7 @@ it("keeps reads and Incognito noncreating, and scoped continuity survives reopen
         expiresAt: expiredAt,
       },
     ]);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await lookupResponseSession(input, env)).toBeUndefined();
   });
 });

@@ -45,7 +45,7 @@ async function waitFor(check: () => boolean, label: string) {
   }
 }
 function mockGateway(): ControlUiMockGateway {
-  const value: unknown = Reflect.get(window, "oControlUiE2eGateway");
+  const value: unknown = Reflect.get(window, "aurotroneControlUiE2eGateway");
   if (!value) {
     throw new Error("SDK fixture requires the existing synthetic Gateway");
   }
@@ -74,7 +74,7 @@ export function createSdkAvatarFixture(family: SdkAvatarFamily, instrumented: bo
     },
   };
   const rows = (group: Group) =>
-    group.root.querySelectorAll<AgentAvatarElement>("o-agent-avatar");
+    group.root.querySelectorAll<AgentAvatarElement>("aurotrone-agent-avatar");
   const snapshot = (phase: string) => {
     if (!probe) {
       return;
@@ -323,7 +323,7 @@ export function createSdkAvatarFixture(family: SdkAvatarFamily, instrumented: bo
       const retained = a.mounted.find((entry) => entry.factory === 1)!;
       retained.handle.update({ agentId: a.agentId, label: "A retained SDK update" });
       await settle();
-      const updated = retained.host.querySelector<AgentAvatarElement>("o-agent-avatar");
+      const updated = retained.host.querySelector<AgentAvatarElement>("aurotrone-agent-avatar");
       if (updated?.option.label !== "A retained SDK update") {
         throw new Error("SDK retained handle.update lost its latest props");
       }

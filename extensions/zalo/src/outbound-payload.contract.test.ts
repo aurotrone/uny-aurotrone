@@ -2,19 +2,19 @@ import {
   installChannelOutboundPayloadContractSuite,
   primeChannelOutboundSendMock,
   type OutboundPayloadHarnessParams,
-} from "o/plugin-sdk/channel-contract-testing";
+} from "aurotrone/plugin-sdk/channel-contract-testing";
 import {
   createMessageReceiptFromOutboundResults,
   sendDurableMessageBatch,
   verifyChannelMessageAdapterCapabilityProofs,
-} from "o/plugin-sdk/channel-outbound";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { zaloPlugin } from "./channel.js";
 

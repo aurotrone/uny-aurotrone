@@ -1,16 +1,16 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.GatewayWireRequest
-import ai.o.app.GatewayWireTestServer
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.SecurePrefs
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.GatewayWireRequest
+import ai.aurotrone.app.GatewayWireTestServer
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -392,13 +392,13 @@ private class FileAttachmentGateway : AutoCloseable {
               "messages",
               Json.parseToJsonElement(
                 """[
-        {"role":"user","content":"Please prepare the release report and metrics.","__o":{"id":"file-question"}},
+        {"role":"user","content":"Please prepare the release report and metrics.","__aurotrone":{"id":"file-question"}},
         {"role":"assistant","content":[
           {"type":"text","text":"Here are the release files."},
           {"type":"file","artifactId":"report","fileName":"$PDF_NAME","mimeType":"application/pdf"},
           {"type":"file","artifactId":"metrics","fileName":"$CSV_NAME","mimeType":"text/csv"},
           {"type":"text","text":"The PDF summarizes the checks; the CSV contains the results."}
-        ],"__o":{"id":"file-answer"}}
+        ],"__aurotrone":{"id":"file-answer"}}
       ]""",
               ) as JsonArray,
             )

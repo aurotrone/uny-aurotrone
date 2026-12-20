@@ -1,4 +1,4 @@
-const SERIALIZED_EVENT_PAYLOAD = Symbol("o.serializedEventPayload");
+const SERIALIZED_EVENT_PAYLOAD = Symbol("aurotrone.serializedEventPayload");
 
 export type SerializedEventPayload = {
   readonly json: string;

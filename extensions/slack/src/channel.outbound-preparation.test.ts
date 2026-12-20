@@ -1,6 +1,6 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { OutboundDeliveryResult } from "o/plugin-sdk/channel-send-result";
-import type { OConfig, SlackAccountConfig } from "o/plugin-sdk/config-contracts";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { OutboundDeliveryResult } from "aurotrone/plugin-sdk/channel-send-result";
+import type { AurotroneConfig, SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it, vi } from "vitest";
 import { slackPlugin } from "./channel.js";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
@@ -10,7 +10,7 @@ const outbound = slackPlugin.outbound!;
 function context(
   account: SlackAccountConfig = { mode: "http", postAs: "user", userToken: "test-user-token" },
 ) {
-  const cfg: OConfig = { channels: { slack: { accounts: { work: account } } } };
+  const cfg: AurotroneConfig = { channels: { slack: { accounts: { work: account } } } };
   return { cfg, accountId: "work", to: "channel:C123", text: "hello", payload: { text: "hello" } };
 }
 function sender() {

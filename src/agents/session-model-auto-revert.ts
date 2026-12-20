@@ -15,7 +15,7 @@ import {
   promoteValidatedModelFallback,
   type AgentPatchedSessionModelFallback,
 } from "../config/sessions/session-model-fallback.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { rethrowIncognitoSessionError } from "../state/incognito-session-error.js";
 import { resolveFailoverReasonFromError } from "./failover-error.js";
@@ -36,7 +36,7 @@ type SessionModelRunOutcome =
   | { success: false; error?: unknown; reason?: FailoverReason };
 
 export async function createAgentPatchedSessionModelRunGuard(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string | undefined;
   sessionKey: string | undefined;
   storePath: string | undefined;
@@ -210,7 +210,7 @@ export async function createAgentPatchedSessionModelRunGuard(params: {
                 config: cfg,
                 message: {
                   role: "custom" as const,
-                  customType: "o.system-note",
+                  customType: "aurotrone.system-note",
                   content: note,
                   display: true,
                   timestamp,

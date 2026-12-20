@@ -2,7 +2,7 @@ import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   resolveGatewayLaunchAgentLabel,
   resolveGatewaySystemdServiceName,
@@ -223,7 +223,7 @@ export async function generateTeamShapeFixture(
         ),
       },
       logging: { file: path.join(stateDir, "gateway.log") },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     for (const agent of Object.values(config.agents.entries)) {
       mkdirSync(agent.workspace, { recursive: true });
     }
@@ -234,17 +234,17 @@ export async function generateTeamShapeFixture(
       { seedTeamShapeExtras },
       agentDb,
       stateDb,
-      { retainOStateDatabaseForIdle },
+      { retainAurotroneStateDatabaseForIdle },
     ] = await Promise.all([
       import("./team-shape-sessions.ts"),
       import("./team-shape-extras.ts"),
-      import("../../src/state/o-agent-db.js"),
-      import("../../src/state/o-state-db.js"),
-      import("../../src/state/o-state-db-cache.js"),
+      import("../../src/state/aurotrone-agent-db.js"),
+      import("../../src/state/aurotrone-state-db.js"),
+      import("../../src/state/aurotrone-state-db-cache.js"),
     ]);
-    const agent = agentDb.openOAgentDatabase({ agentId: options.agentId ?? "main" });
-    const state = stateDb.openOStateDatabase();
-    const releaseState = retainOStateDatabaseForIdle(state);
+    const agent = agentDb.openAurotroneAgentDatabase({ agentId: options.agentId ?? "main" });
+    const state = stateDb.openAurotroneStateDatabase();
+    const releaseState = retainAurotroneStateDatabaseForIdle(state);
     let summary;
     try {
       await agent.walMaintenance.stop();
@@ -263,7 +263,7 @@ export async function generateTeamShapeFixture(
       state.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       const { sessions, generationMs: sessionGenerationMs, ...sessionMetrics } = seeded;
       summary = {
-        format: "o-team-shape-v1",
+        format: "aurotrone-team-shape-v1",
         profile,
         seed: options.seed,
         now: options.now,
@@ -279,8 +279,8 @@ export async function generateTeamShapeFixture(
       };
     } finally {
       releaseState();
-      await agentDb.closeOAgentDatabasesAsync();
-      await stateDb.closeOStateDatabaseAsync();
+      await agentDb.closeAurotroneAgentDatabasesAsync();
+      await stateDb.closeAurotroneStateDatabaseAsync();
     }
     writeFileSync(
       path.join(stateDir, "team-shape-summary.json"),

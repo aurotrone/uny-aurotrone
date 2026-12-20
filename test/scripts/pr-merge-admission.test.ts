@@ -226,7 +226,7 @@ describePosix("native merge outcome with real Git and supervised lock recovery",
 
   function expectReviewedRefusal(f: Fixture, reason: string) {
     proof.pendingGates(f);
-    proof.configureMerge(f, { reviewedHead: f.head, requiredCheckName: "o/ci-gate" });
+    proof.configureMerge(f, { reviewedHead: f.head, requiredCheckName: "aurotrone/ci-gate" });
     expect(proof.expectExit(f.run(), 1).output).toContain(reason);
     expectNoDispatch(f);
   }

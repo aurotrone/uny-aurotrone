@@ -469,14 +469,14 @@ async function settleRefusedRestartCompletions(params: {
     const result = await runWithoutOwnedSessionTranscriptWrites(() =>
       appendSessionTranscriptReport(chat, {
         kind: "custom",
-        customTypes: ["o.system-note"],
+        customTypes: ["aurotrone.system-note"],
         selectReport: (latest) => {
           return isRecord(latest?.details) &&
             latest.details.source === REFUSED_NOTICE_SOURCE &&
             latest.details.resultsKey === resultsKey
             ? undefined
             : {
-                customType: "o.system-note",
+                customType: "aurotrone.system-note",
                 content: notice,
                 display: true,
                 details: { source: REFUSED_NOTICE_SOURCE, resultsKey },

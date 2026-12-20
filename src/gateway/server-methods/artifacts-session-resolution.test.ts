@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import {
   ArtifactSessionResolutionError,
@@ -26,7 +26,7 @@ vi.mock("../server-session-key.js", () => ({ resolveSessionForRun: resolveRunSes
 async function sessionFixture(
   sessionKey: string,
   entry: Parameters<typeof upsertSessionEntryCore>[1],
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ) {
   setRuntimeConfigSnapshot(cfg);
   const scope = { agentId: "main", sessionKey };
@@ -80,7 +80,7 @@ it("waits for indirect artifact topology without waiting for unrelated row enric
 });
 
 it("denies direct and indirect incognito selectors while preserving admin access", async () => {
-  await withOTestState(profileState, async () => {
+  await withAurotroneTestState(profileState, async () => {
     const sessionKey = "agent:main:dashboard:incognito-artifacts";
     const cfg = { agents: { entries: { main: {} } } };
     const { read, allows } = await sessionFixture(
@@ -103,7 +103,7 @@ it("denies direct and indirect incognito selectors while preserving admin access
 });
 
 it("hides foreign draft artifacts behind direct and run selectors", async () => {
-  await withOTestState(profileState, async () => {
+  await withAurotroneTestState(profileState, async () => {
     setRuntimeConfigSnapshot({});
     const viewerProfile = ensureProfileForEmail("viewer@example.com");
     const ownerProfile = ensureProfileForEmail("owner@example.com");

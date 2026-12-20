@@ -2,7 +2,7 @@
 import { mockPluginProviders, useDoctorLegacyConfigFixture } from "./doctor/shared/legacy-config-fixture.test-support.js";
 import { describe, expect, it } from "vitest";
 import { listAgentEntries } from "../agents/agent-roster.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   createPluginMetadataSnapshot,
   makeRegistry,
@@ -114,7 +114,7 @@ describe("normalizeCompatibilityConfigValues", () => {
           plugin: {
             ...createChannelTestPluginBase({ id: "undeclared-demo", label: "Undeclared Demo" }),
             setup: {
-              applyAccountConfig: ({ cfg }: { cfg: OConfig }) => cfg,
+              applyAccountConfig: ({ cfg }: { cfg: AurotroneConfig }) => cfg,
             },
           },
         },

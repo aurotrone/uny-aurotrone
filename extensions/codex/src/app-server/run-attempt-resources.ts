@@ -1,6 +1,6 @@
-import type { AgentHarnessRuntimeArtifactBinding } from "o/plugin-sdk/agent-harness-runtime";
-import { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+import type { AgentHarnessRuntimeArtifactBinding } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,

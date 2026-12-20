@@ -1,4 +1,4 @@
-import { buildAgentRuntimePlan } from "o/plugin-sdk/agent-harness-runtime";
+import { buildAgentRuntimePlan } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CodexConfigReadResponse, JsonObject } from "./protocol.js";
 import type {
@@ -11,7 +11,7 @@ import {
   createParams,
   resetThreadLifecycleTestFixtures,
 } from "./thread-lifecycle.test-fixtures.js";
-import { prepareCodexThreadPrompt, resolveCodexOBaseInstructions } from "./thread-prompt.js";
+import { prepareCodexThreadPrompt, resolveCodexAurotroneBaseInstructions } from "./thread-prompt.js";
 import {
   buildCodexThreadConfiguration,
   buildThreadResumeParams,
@@ -76,7 +76,7 @@ describe("Codex prepared profile generation", () => {
         },
       },
     };
-    const provisional = resolveCodexOBaseInstructions(params, {
+    const provisional = resolveCodexAurotroneBaseInstructions(params, {
       nativeModelProvider: "codex",
       hostSystemAgentActive: false,
     });
@@ -88,14 +88,14 @@ describe("Codex prepared profile generation", () => {
       canonicalModelId: modelId,
       runtime: "codex",
     });
-    expect(native.modelProfile?.resolved.profileId).toBe("o/openai-gpt-5");
+    expect(native.modelProfile?.resolved.profileId).toBe("aurotrone/openai-gpt-5");
     expect(native.modelProfile?.resolved.selection.source).toBe("class");
     expect(() =>
       prepareCodexThreadPrompt({ ...params, agentId: "other" }, { provider: "openai", modelId }),
     ).toThrow("Unknown profile: fixture/missing");
   });
 
-  it.each(["auto", "o/gpt-5"])(
+  it.each(["auto", "aurotrone/gpt-5"])(
     "carries the agent's %s profile through native start and resume",
     async (modelProfile) => {
       const params = {
@@ -105,14 +105,14 @@ describe("Codex prepared profile generation", () => {
         modelId,
         config: {
           agents: {
-            defaults: { modelProfile: "o/base" },
+            defaults: { modelProfile: "aurotrone/base" },
             entries: { worker: { modelProfile } },
           },
         },
       };
       const native = prepareCodexThreadPrompt(params, { provider: "openai", modelId });
       expect(native.modelProfile?.resolved.profileId).toBe(
-        modelProfile === "auto" ? "o/openai-gpt-5" : modelProfile,
+        modelProfile === "auto" ? "aurotrone/openai-gpt-5" : modelProfile,
       );
       expect(native.modelProfile?.resolved.selection.source).toBe(
         modelProfile === "auto" ? "class" : "agent-explicit",
@@ -153,7 +153,7 @@ describe("Codex prepared profile generation", () => {
   );
 
   it("lowers the actual native OpenAI profile when config/read reports unset null", () => {
-    expect(prepared.modelProfile?.resolved.profileId).toBe("o/openai-gpt-5");
+    expect(prepared.modelProfile?.resolved.profileId).toBe("aurotrone/openai-gpt-5");
     expect(prepared.modelProfile?.resolved.context).toMatchObject({
       providerId: "openai",
       canonicalModelId: modelId,
@@ -212,9 +212,9 @@ describe("Codex prepared profile generation", () => {
   it("does not borrow the outer OpenAI defaults for a native provider alias", () => {
     const native = prepareCodexThreadPrompt(
       { config: {}, modelId, runtimePlan: outer },
-      { provider: "o_token_sharing", modelId },
+      { provider: "aurotrone_token_sharing", modelId },
     );
-    expect(native.modelProfile?.resolved.context.providerId).toBe("o_token_sharing");
+    expect(native.modelProfile?.resolved.context.providerId).toBe("aurotrone_token_sharing");
     expect(
       native.modelProfile?.resolved.common?.behavior?.chat?.defaults?.generation,
     ).toBeUndefined();

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveChannelDraftStreamingChunking,
   type ChannelDraftStreamingChunking,
@@ -13,7 +13,7 @@ const defaults: ChannelDraftStreamingChunking = {
 const cases: Array<{
   name: string;
   channelId: "discord" | "telegram";
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   accountId?: string;
   fallbackLimit: number;
   expected: ChannelDraftStreamingChunking;

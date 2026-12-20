@@ -11,7 +11,7 @@ import {
 } from "./relay-auth-v2-crypto.js";
 import { hasExactKeys, parseStrictJsonObject } from "./strict-json.js";
 
-export const EXTENSION_RELAY_V2_PROTOCOL = "o-extension-relay.v2";
+export const EXTENSION_RELAY_V2_PROTOCOL = "aurotrone-extension-relay.v2";
 
 const CHALLENGE_LIFETIME_MS = 10_000;
 const MAX_CLOCK_SKEW_MS = 30_000;

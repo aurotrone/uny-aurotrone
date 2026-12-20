@@ -14,7 +14,7 @@ import {
   type SidebarAttentionKind,
 } from "./sidebar-attention-dismissals.ts";
 
-const ATTENTION_KEY = 'o.control.sidebarAttention.v2:["ws://gateway.test","alice"]';
+const ATTENTION_KEY = 'aurotrone.control.sidebarAttention.v2:["ws://gateway.test","alice"]';
 
 beforeEach(() => vi.stubGlobal("localStorage", createTestStorageMock()));
 afterEach(() => vi.unstubAllGlobals());
@@ -44,14 +44,14 @@ it("preserves dismissals outside a partial agent inventory", () => {
 });
 
 it("does not re-arm an immutable recovery use while the owner history is absent", () => {
-  const dismissal = chip("AurotroneIdRecoveryUse", '["synthetic-auro",9]');
+  const dismissal = chip("openAuroIdRecoveryUse", '["synthetic-auro",9]');
   dismissSidebarAttention(ATTENTION_KEY, dismissal);
   reconcileSidebarAttentionDismissals({ key: ATTENTION_KEY, active: [] });
   expect(isSidebarAttentionDismissed(loadDismissals(ATTENTION_KEY), dismissal)).toBe(true);
   expect(
     isSidebarAttentionDismissed(
       loadDismissals(ATTENTION_KEY),
-      chip("AurotroneIdRecoveryUse", '["synthetic-auro",10]'),
+      chip("openAuroIdRecoveryUse", '["synthetic-auro",10]'),
     ),
   ).toBe(false);
 });
@@ -83,7 +83,7 @@ it("merges with the persisted map so another tab's dismissal survives", () => {
 });
 
 it("leaves unknown-owner legacy dismissals untouched and unadopted", () => {
-  const legacyKey = "o.control.sidebarAttention.v1:ws://gateway.test";
+  const legacyKey = "aurotrone.control.sidebarAttention.v1:ws://gateway.test";
   const legacy = JSON.stringify({ cronFailed: "legacy-signature" });
   localStorage.setItem(legacyKey, legacy);
   expect(loadDismissals(ATTENTION_KEY)).toEqual({});

@@ -41,13 +41,13 @@ describe("release readiness consumes receipt-backed recovery", () => {
         repository: f.direct.repository,
         runId: 9300,
         runAttempt: 1,
-        workflowPath: ".github/workflows/o-release-prepare.yml",
+        workflowPath: ".github/workflows/aurotrone-release-prepare.yml",
         workflowEvent: "workflow_dispatch",
         workflowHeadBranch: tooling.ref,
         workflowSha: tooling.sha,
       };
       const ready = {
-        schema: "o.release-ready/v1",
+        schema: "aurotrone.release-ready/v1",
         repository: f.direct.repository,
         sourceSha: f.direct.q,
         tooling,
@@ -58,7 +58,7 @@ describe("release readiness consumes receipt-backed recovery", () => {
           full_release_validation_run_id: "900",
           full_release_validation_run_attempt: "1",
           plugin_publish_scope: "all-publishable",
-          publish_o_npm: "true",
+          publish_aurotrone_npm: "true",
           publish_docker_only: "false",
           release_evidence_mode: "full-release-validation",
         },
@@ -88,7 +88,7 @@ describe("release readiness consumes receipt-backed recovery", () => {
         ...f.run,
         id: 9400,
         head_branch: tooling.ref,
-        path: ".github/workflows/o-release-publish.yml",
+        path: ".github/workflows/aurotrone-release-publish.yml",
       };
       let tagReads = 0;
       const posts: string[][] = [];
@@ -108,7 +108,7 @@ describe("release readiness consumes receipt-backed recovery", () => {
         if (path === "commits/" + ready.inputs.tag) {
           return JSON.stringify({ sha: f.direct.q });
         }
-        if (path === "actions/workflows/o-release-publish.yml/dispatches") {
+        if (path === "actions/workflows/aurotrone-release-publish.yml/dispatches") {
           posts.push(args);
           return JSON.stringify({ workflow_run_id: 9400 });
         }
@@ -178,14 +178,14 @@ describe("release readiness consumes receipt-backed recovery", () => {
         process.exitCode = undefined;
         process.argv = [
           process.execPath,
-          resolve("scripts/o-release-ready.mjs"),
+          resolve("scripts/aurotrone-release-ready.mjs"),
           "dispatch-publish",
           "--artifact",
           artifactPath,
           "--output",
           outputDir,
         ];
-        await import("../../scripts/o-release-ready.mjs");
+        await import("../../scripts/aurotrone-release-ready.mjs");
         expect(process.exitCode ?? 0, errors.join("\n")).toBe(revoke ? 1 : 0);
         expect(tagReads).toBe(2);
         expect(posts).toHaveLength(revoke ? 0 : 1);

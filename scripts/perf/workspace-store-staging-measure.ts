@@ -105,7 +105,7 @@ if (mode === "prepare") {
       await buildWorkspaceStageInput({
         inputPath,
         stagingRoot: root,
-        stagedResultRef: "refs/o/worker-results/synthetic-store",
+        stagedResultRef: "refs/aurotrone/worker-results/synthetic-store",
         baseManifestRef: `sha256:${hash(baseRaw)}`,
         currentManifestRef: captured.manifestRef,
         baseManifestRaw: new TextEncoder().encode(baseRaw),

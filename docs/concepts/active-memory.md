@@ -29,7 +29,7 @@ reader job. Open the page that matches your task.
 | [How active memory works](/concepts/active-memory/how-it-works)                | You want the escalation flow, or you are checking whether a conversation is eligible.                  |
 | [Session controls](/concepts/active-memory/session-controls)                   | You want to pause it for one conversation, or see what it injected.                                    |
 | [Query modes, prompts, and models](/concepts/active-memory/tuning)             | You are trading recall quality against latency, or picking a recall model.                             |
-| [Memory tools](/concepts/active-memory/memory-tools)                           | You are choosing recall tools, or wiring active memory to built-in memory, LanceDB, or Lossless Aurotrone.  |
+| [Memory tools](/concepts/active-memory/memory-tools)                           | You are choosing recall tools, or wiring active memory to built-in memory, LanceDB, or Lossless Auro.  |
 | [Advanced overrides and transcripts](/concepts/active-memory/advanced-options) | You need a prompt or thinking override, or blocking sub-agent transcripts on disk.                     |
 | [Configuration reference](/concepts/active-memory/configuration)               | You need the type, range, or default for an active memory key.                                         |
 | [Recommended setup](/concepts/active-memory/recommended-setup)                 | You want a starting configuration, or the cold-start grace budget after a v2026.4.x upgrade.           |
@@ -38,7 +38,7 @@ reader job. Open the page that matches your task.
 ## Where each section moved
 
 Every section heading from the previous single-page version keeps its anchor
-here, so an existing link such as `/concepts/active-memory#lossless-assistant` still
+here, so an existing link such as `/concepts/active-memory#lossless-auro` still
 resolves. Each entry points at the page that now holds the content.
 
 - <a id="remember-across-conversations" />[Remember across conversations](/concepts/active-memory/enabling#remember-across-conversations)
@@ -59,7 +59,7 @@ resolves. Each entry points at the page that now holds the content.
 - <a id="memory-tools" />[Memory tools](/concepts/active-memory/memory-tools#memory-tools)
   - <a id="built-in-memory" />[Built-in memory](/concepts/active-memory/memory-tools#built-in-memory)
   - <a id="lancedb-memory" />[LanceDB memory](/concepts/active-memory/memory-tools#lancedb-memory)
-  - <a id="lossless-assistant" />[Lossless Aurotrone](/concepts/active-memory/memory-tools#lossless-assistant)
+  - <a id="lossless-auro" />[Lossless Auro](/concepts/active-memory/memory-tools#lossless-auro)
 - <a id="advanced-escape-hatches" />[Advanced escape hatches](/concepts/active-memory/advanced-options#advanced-escape-hatches)
 - <a id="transcript-persistence" />[Transcript persistence](/concepts/active-memory/advanced-options#transcript-persistence)
 - <a id="configuration" />[Configuration](/concepts/active-memory/configuration#configuration)
@@ -67,10 +67,10 @@ resolves. Each entry points at the page that now holds the content.
   - <a id="cold-start-grace" />[Cold-start grace](/concepts/active-memory/recommended-setup#cold-start-grace)
 - <a id="debugging" />[Debugging](/concepts/active-memory/troubleshooting#debugging)
 - <a id="common-issues" />[Common issues](/concepts/active-memory/troubleshooting#common-issues)
-  - <a id="registered-recall-tools-return-overbatim531end" />[Registered recall tools return `status=policy-disabled`](/concepts/active-memory/troubleshooting#registered-recall-tools-return-status-policy-disabled)
+  - <a id="registered-recall-tools-return-aurotroneverbatim531end" />[Registered recall tools return `status=policy-disabled`](/concepts/active-memory/troubleshooting#registered-recall-tools-return-status-policy-disabled)
   - <a id="embedding-provider-switched-or-stopped-working" />[Embedding provider switched or stopped working](/concepts/active-memory/troubleshooting#embedding-provider-switched-or-stopped-working)
   - <a id="recall-feels-slow-empty-or-inconsistent" />[Recall feels slow, empty, or inconsistent](/concepts/active-memory/troubleshooting#recall-feels-slow-empty-or-inconsistent)
-  - <a id="first-recall-after-gateway-restart-returns-overbatim551end" />[First recall after gateway restart returns `status=timeout`](/concepts/active-memory/troubleshooting#first-recall-after-gateway-restart-returns-status-timeout)
+  - <a id="first-recall-after-gateway-restart-returns-aurotroneverbatim551end" />[First recall after gateway restart returns `status=timeout`](/concepts/active-memory/troubleshooting#first-recall-after-gateway-restart-returns-status-timeout)
 
 ## Related pages
 

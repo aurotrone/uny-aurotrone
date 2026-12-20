@@ -6,7 +6,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../config/runtime-write-application.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { requireActivePluginChannelRegistry } from "../plugins/runtime.js";
 import type { ChannelKind, GatewayReloadPlan } from "./config-reload-plan.js";
 import type { GatewayCronState } from "./server-cron-contract.js";
@@ -33,7 +33,7 @@ export type ReloadTestFactories = {
 };
 
 export function createHotReloadPublication(
-  sourceConfig: OConfig = {},
+  sourceConfig: AurotroneConfig = {},
   isCurrent = () => true,
 ): GatewayHotReloadPublication {
   return { sourceConfig, isCurrent, publish: async (commit) => await commit() };
@@ -117,14 +117,14 @@ export function createPluginReloadPlan(): GatewayReloadPlan {
 }
 
 export function createValidConfigSnapshot(
-  config: OConfig,
+  config: AurotroneConfig,
   hash: string,
 ): ConfigFileSnapshot {
   return createSnapshot({ sourceConfig: config, hash, raw: JSON.stringify(config) });
 }
 
 export function createConfigWriteNotification(
-  config: OConfig,
+  config: AurotroneConfig,
   persistedHash: string,
   revision: number,
   fingerprint: string,
@@ -178,7 +178,7 @@ export function captureConfigWriteListener(
   };
 }
 
-export function createDirectConfigWriteFixture(initialConfig: OConfig) {
+export function createDirectConfigWriteFixture(initialConfig: AurotroneConfig) {
   let snapshot = createValidConfigSnapshot(initialConfig, "initial");
   const ref = createConfigWriteListenerRef();
   const subscribeToWrites: ManagedGatewayConfigReloaderParams["subscribeToWrites"] = (listener) =>
@@ -327,7 +327,7 @@ export function createManagedRestartSequenceConfigs() {
   vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
   vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
   const secret = (id: string) => ({ source: "env" as const, provider: "default", id });
-  const gatewayConfig = (port: number, token?: string, enabled = true): OConfig => ({
+  const gatewayConfig = (port: number, token?: string, enabled = true): AurotroneConfig => ({
     gateway: {
       port,
       reload: {},
@@ -352,7 +352,7 @@ export function createManagedRestartSequenceConfigs() {
           },
         },
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     invalidNoopConfig: {
       ...deferredConfig,
       plugins: {
@@ -362,10 +362,10 @@ export function createManagedRestartSequenceConfigs() {
           },
         },
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     replacementConfig: {
       gateway: { ...deferredConfig.gateway, bind: "lan" },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
   };
 }
 

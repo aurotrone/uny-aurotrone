@@ -18,7 +18,7 @@ vi.mock("../config/sessions/session-accessor.js", async (importOriginal) => ({
 }));
 
 it("preserves per-root cycle choices and database-local missing owners in repair groups", async () => {
-  await withStateDirEnv("o-doctor-owner-evidence-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-doctor-owner-evidence-", async ({ stateDir }) => {
     const key = (name: string) => `agent:main:dashboard:${name}`;
     const stores: ExistingAgentDatabaseTarget[] = ["local", "remote"].map((name) => ({
       agentId: "main",

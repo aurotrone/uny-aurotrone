@@ -23,7 +23,7 @@ it.each([
 ] as const)(
   "prepares %s version %s with %s auth (%s, install=%s)",
   (existing, installedVersion, mode, key, shouldInstall) => {
-    const home = createTempDir("o-acp-claude-setup-");
+    const home = createTempDir("aurotrone-acp-claude-setup-");
     const bin = path.join(home, "bin");
     const prefix = path.join(home, "npm");
     const installedBin = path.join(prefix, "bin");

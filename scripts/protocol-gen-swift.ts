@@ -140,7 +140,7 @@ function registerNamedSchema(name: string, schema: JsonSchema, objectName: strin
   schemaNameByObject.set(schema, objectName);
   const signature = schemaSignature(schema);
   registerUniqueName(schemaNameBySignature, signature, name);
-  const identity = schema["~oClosedObjectIdentity"];
+  const identity = schema["~aurotroneClosedObjectIdentity"];
   if (identity) {
     const names = schemaNamesByIdentity.get(identity) ?? new Map<string, string | undefined>();
     registerUniqueName(names, signature, name);
@@ -204,7 +204,7 @@ function swiftType(schema: JsonSchema, required: boolean, allowStructuralNamed =
   const t = normalizedSchema.type;
   const isOptional = !required;
   let base: string;
-  const identity = schema["~oClosedObjectIdentity"];
+  const identity = schema["~aurotroneClosedObjectIdentity"];
   let named = namedSchema(normalizedSchema, allowStructuralNamed, identity);
   if (!named && nullableTypeArray && (normalizedSchema.anyOf || normalizedSchema.oneOf)) {
     const { type: _normalizedType, ...normalizedStructuralSchema } = normalizedSchema;

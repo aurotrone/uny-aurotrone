@@ -1,15 +1,15 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     private func launchDiscovery(mode: String, style: String, type: String = "L", arguments: [String] = []) throws
     -> XCUIApplication {
         self.launchApp(
             for: ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "discovery"),
             appearance: style,
             additionalArguments: [
-                "--o-chat-info-fixture", "--o-chat-switch-fixture", "--o-activity-fixture",
-                "--o-activity-fixture-pr-only",
-                "--o-info-" + mode,
+                "--aurotrone-chat-info-fixture", "--aurotrone-chat-switch-fixture", "--aurotrone-activity-fixture",
+                "--aurotrone-activity-fixture-pr-only",
+                "--aurotrone-info-" + mode,
                 "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + type,
             ] + arguments)
         return try XCTUnwrap(self.app)
@@ -80,7 +80,7 @@ extension OSnapshotUITests {
             let populated = try self.launchDiscovery(
                 mode: "populated",
                 style: style,
-                arguments: ["--o-info-main-media"])
+                arguments: ["--aurotrone-info-main-media"])
             populated.buttons["chat-agent-identity"].tap()
             XCTAssertTrue(populated.buttons["chat-info-media-main-notes"].waitForExistence(timeout: 8))
             XCTAssertTrue(populated.buttons["chat-info-automation-brief"].label.contains("Weekdays at 5:00 PM"))
@@ -105,7 +105,7 @@ extension OSnapshotUITests {
                 let app = try self.launchDiscovery(
                     mode: "populated",
                     style: style,
-                    arguments: ["--o-info-thumbnail-" + state])
+                    arguments: ["--aurotrone-info-thumbnail-" + state])
                 self.savedDiscovery(in: app)
                 let palette = app.buttons["chat-info-media-palette"]
                 let layout = app.buttons["chat-info-media-layout"]
@@ -158,7 +158,7 @@ extension OSnapshotUITests {
                 let app = try self.launchDiscovery(
                     mode: state == "mixed" ? "populated" : state,
                     style: style,
-                    arguments: state == "mixed" ? ["--o-info-automations-only"] :
+                    arguments: state == "mixed" ? ["--aurotrone-info-automations-only"] :
                         [])
                 self.savedDiscovery(in: app)
                 XCTAssertEqual(app.staticTexts["No files yet"].exists, state == "mixed")

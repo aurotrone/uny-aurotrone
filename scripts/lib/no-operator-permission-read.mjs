@@ -29,8 +29,8 @@ export const ADMISSION_FILES = new Map([
   ["src/gateway/http-auth-user-profile.ts", 5],
   ["src/gateway/human-mention-policy.ts", 6],
   ["src/gateway/ios-approval-push-authority.ts", 2],
-  ["src/gateway/o-id/member-profiles.ts", 2],
-  ["src/gateway/o-id/member-role-change.ts", 2],
+  ["src/gateway/aurotrone-id/member-profiles.ts", 2],
+  ["src/gateway/aurotrone-id/member-role-change.ts", 2],
   ["src/gateway/operator-access-policy.ts", 4],
   ["src/gateway/operator-admission.ts", 5],
   ["src/gateway/operator-model-presentation.ts", 2],
@@ -60,7 +60,7 @@ export const ADMISSION_FILES = new Map([
   ["src/gateway/server-methods/users-role.ts", 2],
   ["src/gateway/server/ws-connection/authenticated-request-dispatch.ts", 2],
   ["src/gateway/server/ws-connection/connect-hello.ts", 4],
-  ["src/gateway/server/ws-connection/connect-o-id-member-grant.ts", 2],
+  ["src/gateway/server/ws-connection/connect-aurotrone-id-member-grant.ts", 2],
   ["src/gateway/server/ws-connection/connect-operator-access.ts", 4],
   ["src/gateway/server/ws-connection/connect-session.ts", 2],
   ["src/gateway/server/ws-origin-policy.ts", 3],
@@ -87,13 +87,13 @@ export const MINT_FILES = new Map([
 ]);
 
 export const TOOL_OWNER_READ_FILES = new Map([
-  ["src/agents/o-tools.gateway.ts", 1],
-  ["src/agents/o-tools.plugin-context.ts", 1],
-  ["src/agents/o-tools.ts", 1],
+  ["src/agents/aurotrone-tools.gateway.ts", 1],
+  ["src/agents/aurotrone-tools.plugin-context.ts", 1],
+  ["src/agents/aurotrone-tools.ts", 1],
   ["src/agents/tools/gateway-tool.ts", 1],
   ["src/agents/tools/message-tool-discovery.ts", 1],
   ["src/agents/tools/message-tool-execution.ts", 1],
-  ["src/agents/tools/o-delegate-tool.ts", 1],
+  ["src/agents/tools/aurotrone-delegate-tool.ts", 1],
   ["src/agents/tools/session-portal-target.ts", 4],
   ["src/agents/tools/sessions-operator-authority.ts", 1],
   ["src/agents/tools/sessions-send-self-hold.ts", 1],
@@ -103,7 +103,7 @@ export const TOOL_OWNER_READ_FILES = new Map([
 ]);
 const TOOL_ROOTS = [
   "src/agents/tools/",
-  "src/agents/o-tools",
+  "src/agents/aurotrone-tools",
   `${BOUNDARY_GUARD_FIXTURE_ROOT}/tool-owner-read-violation.ts`,
 ];
 

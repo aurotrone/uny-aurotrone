@@ -131,12 +131,12 @@ it.each([
   {
     name: "package-install",
     code: "ETARGET",
-    spec: "o@2026.11.10",
-    shown: "o@2026.11.10",
+    spec: "aurotrone@2026.11.10",
+    shown: "aurotrone@2026.11.10",
   },
   { name: "global update", code: "ETARGET", spec: "file-type@22.1.1", shown: undefined },
   { name: "package-install", code: "E404", spec: "@example/dependency@*", shown: undefined },
-  { name: "package-install", code: "E404", spec: "o@acme-canary", shown: "aurotrone" },
+  { name: "package-install", code: "E404", spec: "aurotrone@acme-canary", shown: "aurotrone" },
 ])("reports actionable $name $code facts for $spec", async ({ name, code, spec, shown }) => {
   const step = await installStep(
     async () =>
@@ -150,7 +150,7 @@ it.each([
         ].join("\n"),
       ),
     {
-      argv: ["npm", "install", "-g", "o@latest", "--registry=https://private.invalid"],
+      argv: ["npm", "install", "-g", "aurotrone@latest", "--registry=https://private.invalid"],
       cwd: "/private/install",
     },
   );
@@ -177,7 +177,7 @@ it.each([
       "npm error code E401",
       [
         "npm error 401 Unauthorized - GET https://deploy",
-        "npm_SyntheticToken123@registry.acme-internal.example/o",
+        "npm_SyntheticToken123@registry.acme-internal.example/aurotrone",
       ].join(":"),
     ],
   },
@@ -200,7 +200,7 @@ it.each([
     secret: /buildbox-acme/u,
     lines: [
       "npm error code EAI_AGAIN",
-      "npm error request to http://buildbox-acme:4873/o failed, reason: getaddrinfo EAI_AGAIN buildbox-acme",
+      "npm error request to http://buildbox-acme:4873/aurotrone failed, reason: getaddrinfo EAI_AGAIN buildbox-acme",
     ],
   },
   {

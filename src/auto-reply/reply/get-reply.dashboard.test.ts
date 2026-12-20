@@ -11,9 +11,9 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { getAbortMemory, setAbortMemory } from "./abort-primitives.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
@@ -27,7 +27,7 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
   })),
 }));
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 const followupSessionKey = "agent:main:followup-payload-proof";
 afterEach(async () => {
   await state?.cleanup();
@@ -37,7 +37,7 @@ afterEach(async () => {
 });
 
 async function createCommandReplyFixture(label: string) {
-  const fixture = await createOTestState({
+  const fixture = await createAurotroneTestState({
     label,
     env: { AUROTRONE_TEST_FAST: "0" },
   });

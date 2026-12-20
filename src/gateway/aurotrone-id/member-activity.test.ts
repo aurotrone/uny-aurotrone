@@ -16,11 +16,11 @@ vi.mock("../../sessions/session-controller.rpc-sources.js", () => ({
   getRpcSourceIdentity: (ref: { sessionKey: string }) => ({ sessionKey: ref.sessionKey }),
 }));
 
-const { createOIdMemberActivity } = await import("./member-activity.js");
+const { createAurotroneIdMemberActivity } = await import("./member-activity.js");
 
-const { recordOIdTunnelConnection, resetOIdTunnelConnectionsForTest } =
+const { recordAurotroneIdTunnelConnection, resetAurotroneIdTunnelConnectionsForTest } =
   await import("./tunnel-connections.js");
-afterEach(resetOIdTunnelConnectionsForTest);
+afterEach(resetAurotroneIdTunnelConnectionsForTest);
 
 const BOB = `iroh:${"bb".repeat(32)}`;
 const CAROL = `iroh:${"cc".repeat(32)}`;
@@ -28,7 +28,7 @@ const client = (connId: string, peerKey: string | undefined, lastActivityAt?: nu
   ({
     connId,
     connectionLastActivityAt: lastActivityAt,
-    internal: peerKey ? { oIdPeerKey: peerKey } : {},
+    internal: peerKey ? { aurotroneIdPeerKey: peerKey } : {},
   }) as never;
 
 describe("member activity", () => {
@@ -51,7 +51,7 @@ describe("member activity", () => {
         },
       ],
     ];
-    const reader = createOIdMemberActivity({
+    const reader = createAurotroneIdMemberActivity({
       clients: () => [
         client("c-bob", BOB, 1_000),
         client("c-bob-2", BOB, 2_000),
@@ -71,7 +71,7 @@ describe("member activity", () => {
 
   it("keeps active runs visible after their initiating tunnel connection closes", () => {
     const closed = new AbortController();
-    recordOIdTunnelConnection("c-bob", BOB, closed.signal);
+    recordAurotroneIdTunnelConnection("c-bob", BOB, closed.signal);
     closed.abort();
     mocks.entries = [
       [
@@ -79,7 +79,7 @@ describe("member activity", () => {
         { adapter: { requester: { connectionId: "c-bob" } }, active: true, sessionKey: "s-bob" },
       ],
     ];
-    const reader = createOIdMemberActivity({ clients: () => [] });
+    const reader = createAurotroneIdMemberActivity({ clients: () => [] });
     expect(reader.describe([BOB])[BOB]).toEqual({
       connections: 0,
       lastSeenAt: null,
@@ -90,7 +90,7 @@ describe("member activity", () => {
   it("keeps the last time it saw a member after they disconnect", () => {
     mocks.entries = [];
     let connected = true;
-    const reader = createOIdMemberActivity({
+    const reader = createAurotroneIdMemberActivity({
       clients: () => (connected ? [client("c-bob", BOB, 5_000)] : []),
       now: () => 9_000,
     });

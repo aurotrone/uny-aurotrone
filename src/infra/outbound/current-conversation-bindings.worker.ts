@@ -1,5 +1,5 @@
-import { withExistingOStateDatabaseReadOnly } from "../../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -31,7 +31,7 @@ function runBindingTransaction<T>(
   update: (db: EngineConnection) => T,
   database = context.open(),
 ): T {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
       const result = withCurrentConversationBindingWorkerReceipt(db, () => update(db));
@@ -109,7 +109,7 @@ export const conversationBindingOperations = {
     input: readonly ConversationRef[],
     { stateOptions },
   ): ReadonlyArray<SessionBindingRecord | null> =>
-    withExistingOStateDatabaseReadOnly(
+    withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) => inspectCurrentConversationBindingRecordsInDatabase(db, input),
       stateOptions(),
     ) ?? input.map(() => null),

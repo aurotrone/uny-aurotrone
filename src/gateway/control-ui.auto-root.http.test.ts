@@ -21,7 +21,7 @@ describe("handleControlUiHttpRequest prepared root lifecycle", () => {
   ] as const)(
     "serves $file only with bundled hardlink provenance ($kind)",
     async ({ kind, file, url, code }) => {
-      const root = tempDirs.make("o-ui-auto-root-");
+      const root = tempDirs.make("aurotrone-ui-auto-root-");
       await fs.mkdir(path.join(root, "assets"));
       const source = path.join(root, "source");
       await fs.writeFile(
@@ -46,7 +46,7 @@ describe("handleControlUiHttpRequest prepared root lifecycle", () => {
         code === 404
           ? "Not Found"
           : file === "index.html"
-            ? '<html data-o-control-ui-base-path="" data-o-terminal-enabled="true">fallback-hardlink</html>\n'
+            ? '<html data-aurotrone-control-ui-base-path="" data-aurotrone-terminal-enabled="true">fallback-hardlink</html>\n'
             : "console.log('hi');",
       );
     },

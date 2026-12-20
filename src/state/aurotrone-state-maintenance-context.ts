@@ -21,7 +21,7 @@ export type AgentSchemaMigration = {
   supportedVersion: number;
 };
 
-export type ODatabaseMaintenanceScope = {
+export type AurotroneDatabaseMaintenanceScope = {
   readonly ownsSchemaMaintenance: boolean;
   readonly sqliteIntegrityCheck?: "quick" | "full";
   assertOwnerCurrent(this: void, access?: "read"): void;
@@ -43,12 +43,12 @@ export type ODatabaseMaintenanceScope = {
 };
 
 const liveAuthorityReads = resolveGlobalSingleton(
-  Symbol.for("o.maintenanceLiveAuthorityReads"),
-  () => new WeakMap<ODatabaseMaintenanceScope, Set<string>>(),
+  Symbol.for("aurotrone.maintenanceLiveAuthorityReads"),
+  () => new WeakMap<AurotroneDatabaseMaintenanceScope, Set<string>>(),
 );
 
 export function allowsMaintenanceLiveAuthorityReads(
-  scope: ODatabaseMaintenanceScope,
+  scope: AurotroneDatabaseMaintenanceScope,
   pathname: string,
 ): boolean {
   const canonicalPath = resolveIdentityPathViaExistingAncestorSync(pathname);
@@ -56,11 +56,11 @@ export function allowsMaintenanceLiveAuthorityReads(
 }
 
 export function hasAdmittedMaintenanceLiveAuthorityReads(
-  scope: ODatabaseMaintenanceScope,
+  scope: AurotroneDatabaseMaintenanceScope,
   pathname: string,
 ): boolean {
   for (
-    let current: ODatabaseMaintenanceScope | undefined = scope;
+    let current: AurotroneDatabaseMaintenanceScope | undefined = scope;
     current;
     current = maintenanceResources.parents.get(current)
   ) {
@@ -72,7 +72,7 @@ export function hasAdmittedMaintenanceLiveAuthorityReads(
 }
 
 export function maintenanceOwnerHasSourceCustody(
-  scope: ODatabaseMaintenanceScope | undefined,
+  scope: AurotroneDatabaseMaintenanceScope | undefined,
   pathname: string,
 ): boolean {
   if (!scope?.ownsSchemaMaintenance) {
@@ -83,7 +83,7 @@ export function maintenanceOwnerHasSourceCustody(
 }
 
 export function readCustodiedDrainedSqliteSource(pathname: string): BigIntStats | undefined {
-  if (!maintenanceOwnerHasSourceCustody(getODatabaseMaintenanceScope(), pathname)) {
+  if (!maintenanceOwnerHasSourceCustody(getAurotroneDatabaseMaintenanceScope(), pathname)) {
     return undefined;
   }
   const canonicalPath = resolveIdentityPathViaExistingAncestorSync(pathname);
@@ -99,7 +99,7 @@ export function readCustodiedDrainedSqliteSource(pathname: string): BigIntStats 
 const MAINTENANCE_IN_PROCESS_COPY_MAX_BYTES = 64 * 1024 * 1024;
 
 export function maintenanceOwnerMayCopySourcesInProcess(
-  scope: ODatabaseMaintenanceScope | undefined,
+  scope: AurotroneDatabaseMaintenanceScope | undefined,
   pathname: string,
 ): boolean {
   if (!maintenanceOwnerHasSourceCustody(scope, pathname)) {
@@ -116,33 +116,33 @@ export function maintenanceOwnerMayCopySourcesInProcess(
 }
 
 export const maintenanceResources = resolveGlobalSingleton(
-  Symbol.for("o.databaseMaintenanceResources"),
+  Symbol.for("aurotrone.databaseMaintenanceResources"),
   () => ({
     current: new AsyncLocalStorage<{
-      scope: ODatabaseMaintenanceScope;
+      scope: AurotroneDatabaseMaintenanceScope;
       active: boolean;
       workerAccess?: boolean;
     }>(),
     claims: new WeakMap<
       object,
-      MaintenanceResource & { scope: ODatabaseMaintenanceScope; release: () => void }
+      MaintenanceResource & { scope: AurotroneDatabaseMaintenanceScope; release: () => void }
     >(),
-    parents: new WeakMap<ODatabaseMaintenanceScope, ODatabaseMaintenanceScope>(),
+    parents: new WeakMap<AurotroneDatabaseMaintenanceScope, AurotroneDatabaseMaintenanceScope>(),
   }),
 );
 
-export function getODatabaseMaintenanceScope():
-  | ODatabaseMaintenanceScope
+export function getAurotroneDatabaseMaintenanceScope():
+  | AurotroneDatabaseMaintenanceScope
   | undefined {
   return maintenanceResources.current.getStore()?.scope;
 }
 
-export function isODatabaseMaintenanceWorkerAccess(): boolean {
+export function isAurotroneDatabaseMaintenanceWorkerAccess(): boolean {
   return maintenanceResources.current.getStore()?.workerAccess === true;
 }
 
-export function admitOMaintenanceLiveAuthorityReads(pathname: string): void {
-  const scope = getODatabaseMaintenanceScope();
+export function admitAurotroneMaintenanceLiveAuthorityReads(pathname: string): void {
+  const scope = getAurotroneDatabaseMaintenanceScope();
   if (!scope?.ownsSchemaMaintenance) {
     throw new Error("Live authority reads require database maintenance ownership");
   }
@@ -156,27 +156,27 @@ export function admitOMaintenanceLiveAuthorityReads(pathname: string): void {
   admitted.add(pathname);
 }
 
-export function runOutsideODatabaseMaintenanceScope<T>(operation: () => T): T {
+export function runOutsideAurotroneDatabaseMaintenanceScope<T>(operation: () => T): T {
   return maintenanceResources.current.exit(operation);
 }
 
-export function isODatabaseMaintenanceResourceOwned(
+export function isAurotroneDatabaseMaintenanceResourceOwned(
   resource: object,
-  scope: ODatabaseMaintenanceScope,
+  scope: AurotroneDatabaseMaintenanceScope,
 ): boolean {
   return maintenanceResources.claims.get(resource)?.scope === scope;
 }
 
-export function getODatabaseMaintenanceResourceScope(
+export function getAurotroneDatabaseMaintenanceResourceScope(
   resource: object,
-): ODatabaseMaintenanceScope | undefined {
+): AurotroneDatabaseMaintenanceScope | undefined {
   return maintenanceResources.claims.get(resource)?.scope;
 }
 
 export function runMaintenance<T>(
-  scope: ODatabaseMaintenanceScope,
+  scope: AurotroneDatabaseMaintenanceScope,
   operation: () => T,
-  workerAccess = isODatabaseMaintenanceWorkerAccess(),
+  workerAccess = isAurotroneDatabaseMaintenanceWorkerAccess(),
 ): T {
   const accepted = { scope, active: true, workerAccess };
   try {
@@ -197,9 +197,9 @@ export function runMaintenance<T>(
   }
 }
 
-export function captureODatabaseMaintenanceResource(
+export function captureAurotroneDatabaseMaintenanceResource(
   resource: object,
-  expectedScope: ODatabaseMaintenanceScope,
+  expectedScope: AurotroneDatabaseMaintenanceScope,
 ) {
   const claim = maintenanceResources.claims.get(resource);
   const assertCurrent = () => {
@@ -222,12 +222,12 @@ export function captureODatabaseMaintenanceResource(
   };
 }
 
-export function observeODatabaseMaintenanceResource(resource: object | undefined): void {
+export function observeAurotroneDatabaseMaintenanceResource(resource: object | undefined): void {
   if (!resource) {
     return;
   }
   const claim = maintenanceResources.claims.get(resource);
-  const current = getODatabaseMaintenanceScope();
+  const current = getAurotroneDatabaseMaintenanceScope();
   if (!claim) {
     return;
   }
@@ -244,12 +244,12 @@ export function observeODatabaseMaintenanceResource(resource: object | undefined
 }
 
 function commonMaintenanceAncestor(
-  owner: ODatabaseMaintenanceScope,
-  scope: ODatabaseMaintenanceScope | undefined,
-): ODatabaseMaintenanceScope | undefined {
-  const ancestors = new Set<ODatabaseMaintenanceScope>();
+  owner: AurotroneDatabaseMaintenanceScope,
+  scope: AurotroneDatabaseMaintenanceScope | undefined,
+): AurotroneDatabaseMaintenanceScope | undefined {
+  const ancestors = new Set<AurotroneDatabaseMaintenanceScope>();
   for (
-    let current: ODatabaseMaintenanceScope | undefined = owner;
+    let current: AurotroneDatabaseMaintenanceScope | undefined = owner;
     current;
     current = maintenanceResources.parents.get(current)
   ) {

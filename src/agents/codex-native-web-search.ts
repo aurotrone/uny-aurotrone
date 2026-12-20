@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasAvailableCodexAuth,
   isCodexNativeSearchEligibleModel,
@@ -7,7 +7,7 @@ import { resolveCodexNativeWebSearchConfig } from "./codex-native-web-search.sha
 import { resolveDefaultModelForAgent } from "./model-selection.js";
 
 export async function isCodexNativeWebSearchRelevant(params: {
-  config: OConfig;
+  config: AurotroneConfig;
 }): Promise<boolean> {
   if (resolveCodexNativeWebSearchConfig(params.config).enabled) {
     return true;

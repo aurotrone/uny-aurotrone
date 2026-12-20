@@ -15,7 +15,7 @@ import { projectedToolDetails } from "./driver-result.js";
 import { createCuaMcpDriver } from "./mcp-driver-client.js";
 
 if (process.platform !== "win32") {
-  const { mcpStdioRuntime } = await import("o/plugin-sdk/agent-harness-runtime");
+  const { mcpStdioRuntime } = await import("aurotrone/plugin-sdk/agent-harness-runtime");
   await mcpStdioRuntime.load();
 }
 
@@ -108,7 +108,7 @@ function createSessionEndpoint(
       expect(request.params).toEqual({
         protocolVersion: "2025-06-18",
         capabilities: {},
-        clientInfo: { name: "o-cua-computer", version: "1" },
+        clientInfo: { name: "aurotrone-cua-computer", version: "1" },
       });
       request.reply({ protocolVersion: "2025-06-18" });
     } else if (request.method === "tools/call" && request.params?.name === "start_session") {
@@ -168,7 +168,7 @@ describe.runIf(process.platform !== "win32")("CUA MCP proxy transport", () => {
       replyWith({
         list_windows: toolResult(CUA_DRIVER_CONTRACT_FIXTURES.listWindows),
         bring_to_front: { ...toolResult({ pid: 4242, window_id: 99, ...structured }), isError },
-        end_session: toolResult({ session: "o-test", active: false }),
+        end_session: toolResult({ session: "aurotrone-test", active: false }),
       }),
     );
     const driver = managedDriver({ ...endpoint, env: process.env });
@@ -195,7 +195,7 @@ describe.runIf(process.platform !== "win32")("CUA MCP proxy transport", () => {
         }),
         list_windows: toolResult({ windows: [] }),
         get_session_state: sessionState("desktop"),
-        end_session: toolResult({ session: "o-test", active: false }),
+        end_session: toolResult({ session: "aurotrone-test", active: false }),
       }),
       "desktop",
     );
@@ -235,7 +235,7 @@ describe.runIf(process.platform !== "win32")("CUA MCP proxy transport", () => {
     expect(startCalls).toHaveLength(1);
     expect(startCalls[0]?.params?.arguments).not.toHaveProperty("capture_scope");
     const session = startCalls[0]?.params?.arguments?.session;
-    expect(session).toEqual(expect.stringMatching(/^o-/));
+    expect(session).toEqual(expect.stringMatching(/^aurotrone-/));
     expect(toolCalls(endpoint, "get_session_state")[0]?.params?.arguments?.session).toBe(session);
     expect(
       toolCalls(endpoint, "list_windows").map((call) => call.params?.arguments?.session),
@@ -477,7 +477,7 @@ describe.runIf(process.platform !== "win32")("CUA MCP proxy transport", () => {
       if (request.method === "tools/call" && request.params?.name === "list_windows") {
         held.push(request);
       } else if (request.method === "tools/call" && request.params?.name === "end_session") {
-        request.reply(toolResult({ session: "o-test", active: false }));
+        request.reply(toolResult({ session: "aurotrone-test", active: false }));
       }
     });
     const driver = managedDriver(endpoint);
@@ -486,7 +486,7 @@ describe.runIf(process.platform !== "win32")("CUA MCP proxy transport", () => {
     expect(driver.isAvailable()).toBe(true);
     await vi.waitFor(() => expect(held).toHaveLength(64));
     expect(held[0]?.params?.arguments).toMatchObject({
-      session: expect.stringMatching(/^o-/),
+      session: expect.stringMatching(/^aurotrone-/),
     });
     for (const request of held) {
       request.reply(toolResult({ windows: [] }));

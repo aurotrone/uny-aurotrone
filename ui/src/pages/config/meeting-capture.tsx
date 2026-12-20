@@ -466,7 +466,7 @@ export function MeetingCaptureSettings(props: SettingsProps) {
     );
   }
   return (
-    <o-meeting-capture-settings>
+    <aurotrone-meeting-capture-settings>
       <SettingsPage>
         <div class="settings-stack" id={COMMUNICATION_SETTINGS_TARGET_IDS.meetingCapture}>
           <SettingsSection
@@ -625,6 +625,6 @@ export function MeetingCaptureSettings(props: SettingsProps) {
           {props.buildEditor?.()}
         </SettingsDisclosure>
       </div>
-    </o-meeting-capture-settings>
+    </aurotrone-meeting-capture-settings>
   );
 }

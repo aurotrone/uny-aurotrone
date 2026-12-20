@@ -93,7 +93,7 @@ import {
   copyRuntimeConfigWriteApplication,
   publishRuntimeConfigWrite,
 } from "./runtime-write-application.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 import { validateConfigObjectWithPlugins } from "./validation.js";
 import { createConfigWriteAuthorityGuard, mergeConfigWriteOptions } from "./write-authority.js";
 import {
@@ -111,9 +111,9 @@ export type ConfigReplaceResult = {
   path: string;
   previousHash: string | null;
   snapshot: ConfigFileSnapshot;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   persistedHash: string | null;
-  persistedSourceConfig?: OConfig;
+  persistedSourceConfig?: AurotroneConfig;
   afterWrite: ConfigWriteAfterWrite;
   followUp: ConfigWriteFollowUp;
   billingRouteWarnings?: string[];
@@ -130,12 +130,12 @@ export type ConfigMutationContext = {
 };
 
 export type ConfigTransformResult<T> = {
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   result?: T;
 };
 
 export type ConfigMutationCommitParams = {
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   snapshot: ConfigFileSnapshot;
   baseHash?: string;
   writeOptions?: ConfigWriteOptions;
@@ -144,9 +144,9 @@ export type ConfigMutationCommitParams = {
 };
 
 export type ConfigMutationCommitResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   persistedHash: string | null;
-  persistedSourceConfig?: OConfig;
+  persistedSourceConfig?: AurotroneConfig;
   afterWrite?: ConfigWriteAfterWrite;
 };
 
@@ -162,7 +162,7 @@ export type TransformConfigFileParams<T> = {
   io?: ConfigMutationIO;
   commit?: ConfigMutationCommit;
   transform: (
-    currentConfig: OConfig,
+    currentConfig: AurotroneConfig,
     context: ConfigMutationContext,
     preservation: Pick<ConfigWriteOptions, "envSnapshotForRestore">,
   ) => Promise<ConfigTransformResult<T>> | ConfigTransformResult<T>;
@@ -251,7 +251,7 @@ async function withConfigMutationSnapshotLock<T>(
 }
 
 export async function withConfigMutationExclusive<T>(
-  fn: (config: OConfig) => Promise<T>,
+  fn: (config: AurotroneConfig) => Promise<T>,
 ): Promise<T> {
   return await withConfigMutationSnapshotLock(undefined, (prepared) =>
     fn(prepared.snapshot.sourceConfig),
@@ -260,10 +260,10 @@ export async function withConfigMutationExclusive<T>(
 
 function resolveIncludeOwnedWriteCandidate(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   writeOptions?: ConfigWriteOptions;
   io?: ConfigMutationIO;
-}): (IncludeWriteBoundary & { nextConfig: OConfig }) | null {
+}): (IncludeWriteBoundary & { nextConfig: AurotroneConfig }) | null {
   if (
     params.writeOptions?.persistCanonicalAgentRoster === true ||
     hasWebhookMigrationProgress(params.snapshot.sourceConfig, params.nextConfig)
@@ -290,7 +290,7 @@ function resolveIncludeOwnedWriteCandidate(params: {
       ...projection,
       valueSource: projection.explicitSetValueSource,
       persistedCandidate: projectConfigWriteSource(projection),
-    }) as OConfig, // SAFETY: Projection and path edits preserve the config object.
+    }) as AurotroneConfig, // SAFETY: Projection and path edits preserve the config object.
     projection.unsetPaths,
   );
   const values = prepareConfigWriteValues({
@@ -334,7 +334,7 @@ function resolveIncludeOwnedWriteCandidate(params: {
 
 export function resolveConfigIncludeWriteBoundary(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   persistCanonicalAgentRoster?: boolean;
   explicitSetPaths?: ConfigWriteOptions["explicitSetPaths"];
 }): IncludeWriteBoundary | null {
@@ -389,7 +389,7 @@ function snapshotProvesBrokenInclude(snapshot: ConfigFileSnapshot, includePath: 
 
 async function tryWriteIncludeOwnedConfigMutation(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   deferredPluginMigrations?: readonly DeferredPluginMigration[];
   afterWrite?: ConfigWriteOptions["afterWrite"];
   writeOptions?: ConfigWriteOptions;
@@ -514,7 +514,7 @@ async function tryWriteIncludeOwnedConfigMutation(params: {
           applyConfigEnvVars(nextConfig, runtimeCandidateEnv);
           const runtimeConfigToWrite = resolveConfigEnvVars(nextConfig, runtimeCandidateEnv, {
             onMissing: () => {},
-          }) as OConfig;
+          }) as AurotroneConfig;
           const validated = validateConfigObjectWithPlugins(runtimeConfigToWrite, {
             ...(params.writeOptions?.skipPluginValidation
               ? { pluginValidation: "skip" as const }
@@ -721,8 +721,8 @@ async function tryWriteIncludeOwnedConfigMutation(params: {
 }
 
 export type ConfigReplaceInput =
-  | { sourceConfig: OConfig; nextConfig?: never }
-  | { nextConfig: OConfig; sourceConfig?: never };
+  | { sourceConfig: AurotroneConfig; nextConfig?: never }
+  | { nextConfig: AurotroneConfig; sourceConfig?: never };
 
 type ConfigReplaceParams = ConfigReplaceInput & {
   baseHash?: string;
@@ -1011,7 +1011,7 @@ export async function transformConfigFileWithRetry<T = void>(
 }
 
 type MutateConfigFileParams<T> = Omit<TransformConfigFileParams<T>, "transform" | "commit"> & {
-  mutate: (draft: OConfig, context: ConfigMutationContext) => Promise<T | void> | T | void;
+  mutate: (draft: AurotroneConfig, context: ConfigMutationContext) => Promise<T | void> | T | void;
 };
 
 function configMutationTransform<T>(

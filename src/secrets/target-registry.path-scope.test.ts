@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { SecretTargetRegistryEntry } from "./target-registry-types.js";
@@ -316,7 +316,7 @@ describe("secret target path ownership", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     expect(
       query
         .discoverConfigSecretTargetsByIds(

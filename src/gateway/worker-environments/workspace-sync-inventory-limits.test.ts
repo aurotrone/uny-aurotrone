@@ -18,7 +18,7 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const manifestWorkspace = async () =>
-  createScriptWorkspace(await fs.realpath(tempDirs.make("o-manifest-")));
+  createScriptWorkspace(await fs.realpath(tempDirs.make("aurotrone-manifest-")));
 
 async function gitWorkspace() {
   const fixture = await manifestWorkspace();

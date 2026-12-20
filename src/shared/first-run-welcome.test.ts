@@ -29,7 +29,7 @@ const card: AuroHubRecommendation = {
 test("the prompt asks for the localized, named welcome verbatim, not the matched inventory", () => {
   const copy = firstRunWelcomeCopy("es", "Ada");
   expect(copy.intro).toBe(
-    "Hola, soy Ada, tu agente de O. Puedo ayudarte directamente o crear otros agentes para ti.",
+    "Hola, soy Ada, tu agente de Aurotrone. Puedo ayudarte directamente o crear otros agentes para ti.",
   );
   const matched = firstRunWelcomePrompt(copy, true);
   expect(matched).toMatch(/verbatim/i);
@@ -57,7 +57,7 @@ test.each([
     const message = makeAgentAssistantMessage({ content: [{ type: "text", text }] });
     const result = withFirstRunWelcomeCards(message, "Aquí están:", [card]);
     expect(result.content).toBe(message.content);
-    expect(message).not.toHaveProperty("oDisplayContent");
+    expect(message).not.toHaveProperty("aurotroneDisplayContent");
     expect(result.content).toEqual([{ type: "text", text }]);
     expect(readAssistantDisplayContent(result)).toEqual(
       anchored

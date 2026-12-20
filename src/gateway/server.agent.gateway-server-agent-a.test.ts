@@ -40,7 +40,7 @@ import {
 
 installGatewayTestHooks({ scope: "suite" });
 
-const gatewaySuite = installConnectedSessionStoreGatewaySuite("o-gw-session-", {
+const gatewaySuite = installConnectedSessionStoreGatewaySuite("aurotrone-gw-session-", {
   client: { id: "gateway-client", version: "1.0.0", platform: "test", mode: "backend" },
 });
 
@@ -420,7 +420,7 @@ describe("gateway server agent", () => {
       sessionTarget("sess-main-offloaded-media", String(call.sessionKey)),
     );
     expect(pending.items).toHaveLength(1);
-    expect(pending.items[0]?.message["__o"]?.media).toEqual(
+    expect(pending.items[0]?.message["__aurotrone"]?.media).toEqual(
       expect.arrayContaining([expect.objectContaining({ url: media?.[0]?.url })]),
     );
     const inboundAfter = await listInboundMedia();

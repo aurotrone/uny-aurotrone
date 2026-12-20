@@ -12,7 +12,7 @@ The unified Talk session controller, its supported session combinations, and the
 ## Talk and realtime voice migration
 
 Realtime voice, telephony, meeting, and browser Talk code shares one Talk
-session controller exported by `o/plugin-sdk/realtime-voice`. All
+session controller exported by `aurotrone/plugin-sdk/realtime-voice`. All
 bundled surfaces use it: browser relay, managed-room handoff, voice-call
 realtime, voice-call streaming STT, Google Meet realtime, and native
 push-to-talk. Gateway advertises one live Talk event channel in
@@ -23,7 +23,7 @@ push-to-talk. Gateway advertises one live Talk event channel in
 | Core Talk controller                  | Event envelope, active turn state, capture state, output-audio state, recent event history, stale-turn rejection.                                                                     |
 | Provider plugins                      | Vendor-specific realtime session setup.                                                                                                                                               |
 | Browser-meeting plugins               | `MeetingPlatformAdapter`: URL rules, DOM scripts, manual-action mapping, captions, creation, and dial-in plans. Also platform REST APIs, OAuth, artifacts, selectors, and wire names. |
-| `o/plugin-sdk/meeting-runtime` | Session, browser, audio, node-host, agent-consult, and voice-call mechanics for meeting plugins.                                                                                      |
+| `aurotrone/plugin-sdk/meeting-runtime` | Session, browser, audio, node-host, agent-consult, and voice-call mechanics for meeting plugins.                                                                                      |
 | Voice-call and Google Meet            | Telephony and meeting adapters.                                                                                                                                                       |
 | Browser and native apps               | Device capture and playback UX.                                                                                                                                                       |
 

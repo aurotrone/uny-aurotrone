@@ -221,7 +221,7 @@ suite.define(() => {
         await page.evaluate(() =>
           window.dispatchEvent(
             new StorageEvent("storage", {
-              key: "o.control.chatComposer.v4:changed",
+              key: "aurotrone.control.chatComposer.v4:changed",
               storageArea: sessionStorage,
             }),
           ),
@@ -240,7 +240,7 @@ suite.define(() => {
         await page.evaluate(() =>
           window.dispatchEvent(
             new StorageEvent("storage", {
-              key: "o.control.chatComposer.v4:changed",
+              key: "aurotrone.control.chatComposer.v4:changed",
               storageArea: sessionStorage,
             }),
           ),
@@ -276,7 +276,7 @@ suite.define(() => {
           .getByText("Split seed completed.", { exact: true })
           .waitFor();
         await selectChatLayoutAction(page, "Open split view");
-        const panes = page.locator("o-chat-pane.chat-split-view__pane");
+        const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
         await expect.poll(() => panes.count()).toBe(2);
         const left = panes.nth(0);
         const right = panes.nth(1);
@@ -326,7 +326,7 @@ suite.define(() => {
         await expectRequestCountStable(gateway, "chat.send", 1);
         const original = await page.evaluate(() =>
           Object.keys(sessionStorage)
-            .filter((key) => key.startsWith("o.control.chatComposer.v4:"))
+            .filter((key) => key.startsWith("aurotrone.control.chatComposer.v4:"))
             .flatMap((key) => {
               const store = JSON.parse(sessionStorage.getItem(key)!) as {
                 sessions: Record<string, { queue?: ChatQueueItem[] }>;
@@ -415,7 +415,7 @@ suite.define(() => {
         const solidModule = await page.evaluateHandle<
           typeof import("../test-helpers/solid-render.tsx")
         >('import("/src/test-helpers/solid-render.tsx")');
-        const legacyKey = `o.control.chatComposer.v2:${encodeURIComponent("ws://recovery-fence.test")}`;
+        const legacyKey = `aurotrone.control.chatComposer.v2:${encodeURIComponent("ws://recovery-fence.test")}`;
         const legacyValue = JSON.stringify({
           version: 2,
           gatewayOwner: "ws://recovery-fence.test",
@@ -479,7 +479,7 @@ suite.define(() => {
         if (change === "incognito") {
           expect(await notice.locator(".chat-outbox-recovery-row").count()).toBe(0);
           expect(await restore.count()).toBe(0);
-          expect(await page.locator("o-modal-dialog").count()).toBe(0);
+          expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
           expect(await page.evaluate((key) => sessionStorage.getItem(key), legacyKey)).toBe(
             legacyValue,
           );
@@ -497,7 +497,7 @@ suite.define(() => {
           expect(await restore.isDisabled()).toBe(false);
         } else {
           await restore.click();
-          const dialog = page.locator("o-modal-dialog");
+          const dialog = page.locator("aurotrone-modal-dialog");
           await dialog.getByText(/Add this saved copy to “Main/).waitFor();
           await page.evaluate(
             ({ host: currentHost, change: retirement }) => {
@@ -526,7 +526,7 @@ suite.define(() => {
         }
         const records = await page.evaluate(() => {
           const raw = sessionStorage.getItem(
-            `o.control.chatComposer.v4:${encodeURIComponent("ws://recovery-fence.test")}`,
+            `aurotrone.control.chatComposer.v4:${encodeURIComponent("ws://recovery-fence.test")}`,
           );
           if (!raw) {
             throw new Error("Missing migrated recovery state");
@@ -542,7 +542,7 @@ suite.define(() => {
         expect(
           await page.evaluate(() => {
             const raw = sessionStorage.getItem(
-              `o.control.chatComposer.v4:${encodeURIComponent("ws://recovery-fence.test")}:account:owner`,
+              `aurotrone.control.chatComposer.v4:${encodeURIComponent("ws://recovery-fence.test")}:account:owner`,
             );
             return raw ? JSON.parse(raw).sessions : {};
           }),

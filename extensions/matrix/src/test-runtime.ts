@@ -3,14 +3,14 @@ import path from "node:path";
 import {
   implicitMentionKindWhen,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-mention-gating";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/channel-mention-gating";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenBlobStoreOptions,
   OpenKeyedStoreOptions,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginBlobStoreForTests,
   resetPluginBlobStoreForTests,
@@ -18,18 +18,18 @@ import {
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { afterAll, vi } from "vitest";
 import { setMatrixRuntime } from "./runtime.js";
 
 const defaultStateDir = fs.realpathSync(
-  fs.mkdtempSync(path.join(resolvePreferredOTmpDir(), "o-matrix-test-state-")),
+  fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-matrix-test-state-")),
 );
 
 export async function resetMatrixTestStores(): Promise<void> {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginBlobStoreForTests({ closeDatabase: false });
   resetPluginStateStoreForTests();
 }

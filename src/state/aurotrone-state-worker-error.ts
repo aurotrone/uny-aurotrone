@@ -11,17 +11,17 @@ import {
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
   DATABASE_QUARANTINE_READ_CLEANUP_ERROR_NAME,
-  OQuarantineReadCleanupError,
-} from "./o-quarantine-error.js";
+  AurotroneQuarantineReadCleanupError,
+} from "./aurotrone-quarantine-error.js";
 import {
-  markOStateDatabaseFailure,
-  readOStateDatabaseFailurePath,
-} from "./o-state-db-failure.js";
+  markAurotroneStateDatabaseFailure,
+  readAurotroneStateDatabaseFailurePath,
+} from "./aurotrone-state-db-failure.js";
 import {
   createError,
   identifyError,
   type ErrorIdentity,
-} from "./o-state-worker-error-identity.js";
+} from "./aurotrone-state-worker-error-identity.js";
 
 type ErrorValue =
   | { ref: number }
@@ -40,7 +40,7 @@ type ErrorNode = ErrorIdentity & {
   errors?: ErrorValue[];
 };
 
-export type OStateWorkerErrorPayload = {
+export type AurotroneStateWorkerErrorPayload = {
   version: 1;
   root: number;
   nodes: ErrorNode[];
@@ -65,10 +65,10 @@ function isWorkerOutcomeCode(value: unknown): value is "outcome-unknown" | "unav
   return value === "outcome-unknown" || value === "unavailable";
 }
 
-export function encodeOStateWorkerError(
+export function encodeAurotroneStateWorkerError(
   error: unknown,
   options: ErrorGraphOptions = {},
-): OStateWorkerErrorPayload | undefined {
+): AurotroneStateWorkerErrorPayload | undefined {
   if (!(error instanceof Error)) {
     return undefined;
   }
@@ -117,7 +117,7 @@ export function encodeOStateWorkerError(
       const workerOutcome =
         hasSqliteWorkerErrorCode(current, "outcome-unknown") ||
         hasSqliteWorkerErrorCode(current, "unavailable");
-      const stateDatabasePath = readOStateDatabaseFailurePath(current);
+      const stateDatabasePath = readAurotroneStateDatabaseFailurePath(current);
       const errcode = "errcode" in current ? current.errcode : undefined;
       canonical ||=
         workerOutcome ||
@@ -125,7 +125,7 @@ export function encodeOStateWorkerError(
         nativeOpen ||
         isNativeErrorCode(errcode) ||
         isSqliteLockError(current) ||
-        current instanceof OQuarantineReadCleanupError ||
+        current instanceof AurotroneQuarantineReadCleanupError ||
         (identity.type !== "error" && identity.type !== "aggregate");
       const code = "code" in current ? current.code : undefined;
       const errno = "errno" in current ? current.errno : undefined;
@@ -160,7 +160,7 @@ export function encodeOStateWorkerError(
 }
 
 function decodeErrorGraph(
-  value: OStateWorkerErrorPayload,
+  value: AurotroneStateWorkerErrorPayload,
   options: ErrorGraphOptions,
 ): { errors: Error[]; root: number } | undefined {
   try {
@@ -203,7 +203,7 @@ function decodeErrorGraph(
         markSqliteNativeOpenFailure(error);
       }
       if (node.stateDatabasePath !== undefined) {
-        markOStateDatabaseFailure(error, node.stateDatabasePath);
+        markAurotroneStateDatabaseFailure(error, node.stateDatabasePath);
       }
       for (const [key, propertyValue] of Object.entries({
         ...(node.code !== undefined ? { code: node.code } : {}),
@@ -228,25 +228,25 @@ function decodeErrorGraph(
 }
 
 const retainedPayloads = resolveGlobalSingleton(
-  Symbol.for("o.sharedStateWorkerErrorPayloads"),
-  () => new WeakMap<Error, OStateWorkerErrorPayload>(),
+  Symbol.for("aurotrone.sharedStateWorkerErrorPayloads"),
+  () => new WeakMap<Error, AurotroneStateWorkerErrorPayload>(),
 );
 
-export function retainOStateWorkerErrorPayload(
+export function retainAurotroneStateWorkerErrorPayload(
   error: Error,
-  payload: OStateWorkerErrorPayload | undefined,
+  payload: AurotroneStateWorkerErrorPayload | undefined,
 ): void {
   if (payload) {
     retainedPayloads.set(error, payload);
   }
 }
 
-export function hydrateOStateWorkerError(value: Error, options?: ErrorGraphOptions): Error;
-export function hydrateOStateWorkerError(
+export function hydrateAurotroneStateWorkerError(value: Error, options?: ErrorGraphOptions): Error;
+export function hydrateAurotroneStateWorkerError(
   value: unknown,
   options?: ErrorGraphOptions,
 ): unknown;
-export function hydrateOStateWorkerError(
+export function hydrateAurotroneStateWorkerError(
   value: unknown,
   options: ErrorGraphOptions = {},
 ): unknown {

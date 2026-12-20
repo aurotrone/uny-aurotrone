@@ -5,27 +5,27 @@ import { onTestFinished } from "vitest";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.entry.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import type { BoardStore, BoardSessionTarget } from "./board-store.js";
 import { SqliteBoardStore } from "./sqlite-board-store.js";
 
 export async function closeBoardDatabases() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 export function createTestBoardStore(options: { stateDir?: string } = {}): SqliteBoardStore {
   const ownsStateDir = options.stateDir === undefined;
-  const stateDir = options.stateDir ?? mkdtempSync(path.join(tmpdir(), "o-board-store-"));
+  const stateDir = options.stateDir ?? mkdtempSync(path.join(tmpdir(), "aurotrone-board-store-"));
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const seededSessions = new Set<string>();
 
@@ -46,7 +46,7 @@ export function createTestBoardStore(options: { stateDir?: string } = {}): Sqlit
           : `agent:${agentId}:${sessionKey}`;
       const identity = `${agentId}\0${canonicalSessionKey}`;
       if (!seededSessions.has(identity)) {
-        const database = openOAgentDatabase({ agentId, env });
+        const database = openAurotroneAgentDatabase({ agentId, env });
         replaceSessionEntrySync(
           { agentId, sessionKey: canonicalSessionKey, storePath: database.path },
           { sessionId: `board-test-${seededSessions.size}`, updatedAt: Date.now() },

@@ -124,7 +124,7 @@ describe("agent-created Template drafts", () => {
           }),
         },
         {
-          path: "notes/o.plugin.json",
+          path: "notes/aurotrone.plugin.json",
           content: JSON.stringify({
             id: "notes",
             configSchema: { type: "object", properties: {} },

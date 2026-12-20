@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { accessSync, constants, lstatSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
-export const stagingPrefix = "o-crabbox-sync-";
+export const stagingPrefix = "aurotrone-crabbox-sync-";
 const gitRoutingKeys = new Set([
   "GIT_DIR",
   "GIT_WORK_TREE",

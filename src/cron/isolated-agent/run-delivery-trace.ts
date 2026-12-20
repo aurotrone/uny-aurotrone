@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { wrapPromptDataBlock } from "../../agents/sanitize-for-prompt.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   SourceDeliveryOutcome,
   SourceDeliveryPlan,
@@ -172,7 +172,7 @@ export function buildCronDeliveryTrace(params: {
 }
 
 export async function createCronToolsAllowPreflightDiagnostics(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   jobId: string;
   provider: string;
   model: string;
@@ -234,7 +234,7 @@ export async function createCronToolsAllowPreflightDiagnostics(params: {
 }
 
 export async function resolveCronDeliveryContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   job: CronStoredJob;
   agentId: string;
 }) {

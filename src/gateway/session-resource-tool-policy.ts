@@ -4,7 +4,7 @@ import { isConversationToolAllowed } from "../agents/conversation-tool-policy-pi
 import { resolveSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js";
 import type { SessionCapabilityLookup } from "../agents/subagents/spawn/subagent-session-store.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { sessionDeliveryOrigin } from "../utils/delivery-context.read.js";
@@ -27,7 +27,7 @@ export function refuseSessionResourceToolPolicy(
 }
 
 export function resolveSessionResourceToolPolicy(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   client: GatewayClient | null;
   current: NonNullable<ReturnType<SessionRowProjection["sharingTarget"]>>;
   readPreparedSessionEntry: (query: {

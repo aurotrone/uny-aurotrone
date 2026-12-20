@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { zstdCompressSync } from "node:zlib";
-import { createOCodingTools } from "o/plugin-sdk/agent-harness";
+import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
 import { describe, expect, it } from "vitest";
 import { memoryForgetHarness, memoryOrigin } from "./memory-forget.suite.test-support.js";
 
@@ -15,7 +15,7 @@ describe("memory forget", () => {
     await h.recordOrigins([memoryOrigin("historical", "target")]);
     const diaryPath = h.path("DREAMS.md");
     const historical =
-      "# Dream Diary\n## Memory Consolidation History\n- Highlights:\n  - `+ <!-- o-memory-promotion:historical -->`\n  - `+ Untraceable historical fact.`\n";
+      "# Dream Diary\n## Memory Consolidation History\n- Highlights:\n  - `+ <!-- aurotrone-memory-promotion:historical -->`\n  - `+ Untraceable historical fact.`\n";
     await fs.writeFile(diaryPath, historical);
     const preview = await forget({ sessionIds: ["target"], dryRun: true });
     expect(preview.refusals).toEqual([expect.stringContaining("review them manually")]);
@@ -33,7 +33,7 @@ describe("memory forget", () => {
     const selected =
       "  - `+ Session ID: target; Selected private fact.`\n    Selected continuation.";
     const survivor =
-      "  - `+ Keep this unrelated historical fact.`\n<!-- o-memory-promotion:unrelated -->\n- Unrelated adjacent marked entry.";
+      "  - `+ Keep this unrelated historical fact.`\n<!-- aurotrone-memory-promotion:unrelated -->\n- Unrelated adjacent marked entry.";
     const heading = "## Memory Consolidation History\n";
     await fs.writeFile(diaryPath, `${heading}${selected}\n${survivor}\n`);
     const report = await forget({ sessionIds: ["target"] });
@@ -90,7 +90,7 @@ describe("memory forget curated writes", () => {
     async (kind) => {
       await h.seedSession("target");
       const curatedContent = "# Long-Term Memory\nThe launch code is violet.\n";
-      const writeTool = createOCodingTools({
+      const writeTool = createAurotroneCodingTools({
         workspaceDir: h.workspaceDir,
         config: h.cfg,
         sessionId: "target",

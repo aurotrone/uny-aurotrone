@@ -49,7 +49,7 @@ function nativeEnvSignature(): string {
 
 function probeCache(): LruCache<ProbeCacheEntry> {
   return resolveGlobalSingleton<LruCache<ProbeCacheEntry>>(
-    Symbol.for("o.worktreeFilesystemProbeCache"),
+    Symbol.for("aurotrone.worktreeFilesystemProbeCache"),
     () => new LruCache<ProbeCacheEntry>(64),
     (cache) => {
       cache.clear();
@@ -78,7 +78,7 @@ async function read(
 ): Promise<FsSafeCopyReply> {
   assertActive(options);
   const runtime = resolveGlobalSingleton<ReadRuntime>(
-    Symbol.for("o.worktreeFilesystemReads"),
+    Symbol.for("aurotrone.worktreeFilesystemReads"),
     () => ({}),
     (owned) => {
       owned.closing ??= (owned.pool?.close() ?? Promise.resolve()).finally(() => {

@@ -4,39 +4,39 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { runSqliteReadOperationSync as runRead } from "../infra/sqlite-schema-facts.js";
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
 import {
-  listORegisteredAgentDatabasesAsync as listAgentDbs,
-  prepareOAgentDatabaseRegistrySnapshotRead as prepareRegistryRead,
-} from "./o-agent-db-registry-listing.js";
+  listAurotroneRegisteredAgentDatabasesAsync as listAgentDbs,
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead as prepareRegistryRead,
+} from "./aurotrone-agent-db-registry-listing.js";
 import {
-  registerOAgentDatabase as registerAgentDb,
-  unregisterOAgentDatabase as unregisterAgentDb,
-} from "./o-agent-db-registry.js";
-import { readRegisteredAgentDatabaseRows as readRegistryRows } from "./o-agent-db-registry.read.js";
-import { readOStateReadOnlyLocation as readStateLocation } from "./o-state-db-read-connection.js";
-import * as stateReads from "./o-state-db-readonly.js";
+  registerAurotroneAgentDatabase as registerAgentDb,
+  unregisterAurotroneAgentDatabase as unregisterAgentDb,
+} from "./aurotrone-agent-db-registry.js";
+import { readRegisteredAgentDatabaseRows as readRegistryRows } from "./aurotrone-agent-db-registry.read.js";
+import { readAurotroneStateReadOnlyLocation as readStateLocation } from "./aurotrone-state-db-read-connection.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function createRegistry(malformed = false) {
-  const stateDir = tempDirs.make("o-registry-settled-");
+  const stateDir = tempDirs.make("aurotrone-registry-settled-");
   const options = {
-    path: path.join(stateDir, "state", "o.sqlite"),
+    path: path.join(stateDir, "state", "aurotrone.sqlite"),
     env: { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_TEST_FAST: "1" },
   };
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   if (malformed) {
     database.db.exec("DROP TABLE agent_databases; CREATE VIEW agent_databases AS SELECT 1");
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   return options;
 }
 
@@ -48,7 +48,7 @@ function registration(options: ReturnType<typeof createRegistry>, agentId: strin
       options.env.AUROTRONE_STATE_DIR,
       "agents",
       agentId,
-      "agent/o-agent.sqlite",
+      "agent/aurotrone-agent.sqlite",
     ),
   };
 }
@@ -63,20 +63,20 @@ it("reads an admitted registry without enumerating the canonical schema on cold 
       ([separator]: readonly unknown[], index) =>
         separator === "\n" && split.mock.contexts[index] === AUROTRONE_STATE_SCHEMA_SQL,
     ).length;
-  const { readRegisteredAgentDatabaseRows } = await import("./o-agent-db-registry.read.js");
+  const { readRegisteredAgentDatabaseRows } = await import("./aurotrone-agent-db-registry.read.js");
   const coldSplits = schemaLineSplits();
   const coldEnumerations = tableNames.mock.calls.length;
 
-  const stateDatabase = await import("./o-state-db.js");
-  const { getStateRuntimeSchemaAdmission } = await import("./o-state-db-admission.js");
+  const stateDatabase = await import("./aurotrone-state-db.js");
+  const { getStateRuntimeSchemaAdmission } = await import("./aurotrone-state-db-admission.js");
   const { runSqliteReadOperationSync } = await import("../infra/sqlite-schema-facts.js");
-  const stateDir = tempDirs.make("o-registry-cold-");
-  const pathname = path.join(stateDir, "state", "o.sqlite");
+  const stateDir = tempDirs.make("aurotrone-registry-cold-");
+  const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
   const options = { path: pathname, env: { AUROTRONE_STATE_DIR: stateDir } };
   try {
-    stateDatabase.openOStateDatabase(options);
-    stateDatabase.closeOStateDatabaseForTest();
-    const { db } = stateDatabase.openOStateDatabase(options);
+    stateDatabase.openAurotroneStateDatabase(options);
+    stateDatabase.closeAurotroneStateDatabaseForTest();
+    const { db } = stateDatabase.openAurotroneStateDatabase(options);
     db.exec(`INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at, size_bytes)
       VALUES ('worker', 'agent.sqlite', 1, 10, NULL)`);
     split.mockClear();
@@ -90,7 +90,7 @@ it("reads an admitted registry without enumerating the canonical schema on cold 
     expect(coldEnumerations).toBe(0);
     expect(tableNames).not.toHaveBeenCalledWith(AUROTRONE_STATE_SCHEMA_SQL);
   } finally {
-    stateDatabase.closeOStateDatabaseForTest();
+    stateDatabase.closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -112,9 +112,9 @@ it("discovers the published registry across overlapping creation and deletion", 
   const target = (agentId: string) => registration(options, agentId);
   registerAgentDb(target("main"));
   registerAgentDb(target("temporary-0"));
-  const read = stateReads.executeExistingOStateRead;
+  const read = stateReads.executeExistingAurotroneStateRead;
   let publications = 0;
-  vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(async (...args) => {
+  vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(async (...args) => {
     const reply = await read(...args);
     if (args[1].type === "agentDatabaseRegistry.read" && publications < 3) {
       registerAgentDb(target(`temporary-${publications + 1}`));
@@ -133,7 +133,7 @@ it("discovers the published registry across overlapping creation and deletion", 
 
 it("reuses registry admission across writes and unrelated pending migrations", () => {
   const options = createRegistry();
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const read = (artifactPreserving = false) =>
     runRead(db, () => readRegistryRows(db, options.path, artifactPreserving));
   const checkBoth = (expected: unknown[]) => {
@@ -142,11 +142,11 @@ it("reuses registry admission across writes and unrelated pending migrations", (
   };
   checkBoth([]);
   db.exec(`INSERT INTO agent_databases (agent_id, path, schema_version, last_seen_at, size_bytes)
-      VALUES ('worker', 'agents/worker/o-agent.sqlite', 1, 10, NULL)`);
+      VALUES ('worker', 'agents/worker/aurotrone-agent.sqlite', 1, 10, NULL)`);
   const expectedRows = [
     {
       agentId: "worker",
-      path: path.join(options.env.AUROTRONE_STATE_DIR, "agents/worker/o-agent.sqlite"),
+      path: path.join(options.env.AUROTRONE_STATE_DIR, "agents/worker/aurotrone-agent.sqlite"),
       schemaVersion: 1,
       lastSeenAt: 10,
       sizeBytes: null,
@@ -166,7 +166,7 @@ it("reuses registry admission across writes and unrelated pending migrations", (
 
 it.each([2, 8])("refuses a pending migration that changes the v%i registry", (version) => {
   const options = createRegistry();
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   db.exec(`PRAGMA user_version = ${version};
     UPDATE schema_meta SET schema_version = ${version};
     DELETE FROM config_machine_state WHERE state_key = 'state.schema.contentVersion';`);

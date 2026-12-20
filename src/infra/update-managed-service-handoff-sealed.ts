@@ -33,8 +33,8 @@ export { parseLaunchctlJob } from "../daemon/launchctl-job.js";
 export { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
 export { classifyUpdateOutcome } from "../shared/update-outcome-classification.js";
 
-export { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
-export { assertOStateWriteAllowed } from "../state/o-state-ownership.js";
+export { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+export { assertAurotroneStateWriteAllowed } from "../state/aurotrone-state-ownership.js";
 export { resolveImmutableSqliteFileUri } from "./node-sqlite.js";
 export { procCgroupMembershipMatches } from "./update-managed-service-handoff-scope.js";
 export { packageActivationIdentity } from "./package-update-activation-paths.js";

@@ -11,7 +11,7 @@ import { partitionMcpServersByConnectionScope } from "../agents/mcp-connection-r
 import { collectExplicitAllowlist, normalizeToolPolicyName } from "../agents/tool-policy.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { isUpdateDoctorLintPass } from "../commands/doctor/shared/update-phase.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -94,7 +94,7 @@ function synthesizeBundleMcpAllowlistSentinelName(params: {
 }
 
 function collectBundleMcpDiagnosticSentinels(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   modelRef: { provider: string; model: string };
   diagnostic: McpToolCatalogDiagnostic;
@@ -133,7 +133,7 @@ function collectBundleMcpDiagnosticSentinels(params: {
 }
 
 function shouldReportBundleMcpRuntimeDiagnostic(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   modelRef: { provider: string; model: string };
   diagnostic: McpToolCatalogDiagnostic;
@@ -154,7 +154,7 @@ function shouldReportBundleMcpRuntimeDiagnostic(params: {
 }
 
 export async function collectRuntimeToolSchemaFindings(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   options: DoctorToolSchemaOptions = {},
 ): Promise<readonly HealthFinding[]> {
   const [

@@ -46,7 +46,7 @@ function sparseGuard(
   args = ["-p", "test/tsconfig/tsconfig.core.test.json"],
 ) {
   return getSparseTsgoGuardError(args, {
-    cwd: options?.cwd ?? createTempDir("o-run-tsgo-"),
+    cwd: options?.cwd ?? createTempDir("aurotrone-run-tsgo-"),
     isSparseCheckoutEnabled: () => true,
     ...options,
   });
@@ -115,7 +115,7 @@ describe("run-tsgo sparse guard", () => {
   });
 
   it("rejects package-test sparse worktrees missing inherited declaration roots", () => {
-    const cwd = createTempDir("o-run-tsgo-");
+    const cwd = createTempDir("aurotrone-run-tsgo-");
 
     expect(
       getSparseTsgoGuardError(["-p", "test/tsconfig/tsconfig.test.packages.json"], {
@@ -133,7 +133,7 @@ describe("run-tsgo sparse guard", () => {
   });
 
   it("rejects sparse core worktrees that include only selected ui and package files", () => {
-    const cwd = createTempDir("o-run-tsgo-");
+    const cwd = createTempDir("aurotrone-run-tsgo-");
     const files = ["packages/one.ts", "ui/config/one.ts", "ui/src/one.ts"];
     for (const file of files) {
       write(cwd, file, "");
@@ -183,7 +183,7 @@ describe.skipIf(process.platform === "win32")("run-tsgo watchdog", () => {
     expect(resolveTsgoTimeoutMs({ AUROTRONE_TSGO_TIMEOUT_MS: "30000" })).toBe(30_000);
   });
 
-  function writeFakeTsgo(body: string, cwd = createTempDir("o-run-tsgo-watchdog-")) {
+  function writeFakeTsgo(body: string, cwd = createTempDir("aurotrone-run-tsgo-watchdog-")) {
     if (!fs.existsSync(path.join(cwd, "package.json"))) {
       write(cwd, "package.json", '{"private":true}\n');
     }
@@ -258,7 +258,7 @@ describe.skipIf(process.platform === "win32")("run-tsgo watchdog", () => {
   it("rejects and drains compiler descendants left after a successful leader exit", async ({
     signal,
   }) => {
-    const cwd = createTempDir("o-run-tsgo-lingering-");
+    const cwd = createTempDir("aurotrone-run-tsgo-lingering-");
     const descendantPidPath = path.join(cwd, "descendant.pid");
     writeFakeTsgo(
       `#!/usr/bin/env node

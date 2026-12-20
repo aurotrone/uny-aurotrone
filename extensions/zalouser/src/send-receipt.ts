@@ -2,7 +2,7 @@ import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
   type MessageReceiptPartKind,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 
 export function createZalouserSendReceipt(params: {
   messageId?: string;

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWebSocketTransport } from "./transport-websocket.js";
 
 const state = vi.hoisted(() => ({ socket: undefined as EventEmitter | undefined }));
-vi.mock("o/plugin-sdk/websocket-runtime", async () => {
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async () => {
   const { EventEmitter } = await import("node:events");
   return {
     WebSocket: class extends EventEmitter {

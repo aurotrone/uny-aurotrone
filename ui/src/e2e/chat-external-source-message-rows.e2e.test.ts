@@ -52,7 +52,7 @@ suite.define(() => {
           {
             role: "assistant",
             content: [{ type: "text", text: reply }],
-            oDeliveryMirror: {
+            aurotroneDeliveryMirror: {
               kind: "message-tool-source-reply",
               final: false,
               toolCallId: "here",

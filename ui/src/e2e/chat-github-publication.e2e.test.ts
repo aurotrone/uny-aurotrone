@@ -124,7 +124,7 @@ suite.define(() => {
           "sessions.github.status": { result, confirmation: null },
         },
       },
-      "o/publication-progress",
+      "aurotrone/publication-progress",
       width,
     );
     const mobile = width === 390;
@@ -291,7 +291,7 @@ suite.define(() => {
     });
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
     await showPublicationBranch(gateway);
-    const panes = page.locator("o-chat-pane.chat-split-view__pane");
+    const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
     await expect.poll(() => panes.count()).toBe(2);
     const first = panes.nth(0);
     const second = panes.nth(1);

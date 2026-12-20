@@ -22,7 +22,7 @@ import {
   runWithSessionSourceScope,
   type SessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeMessagePresentation } from "../../interactive/payload.js";
 import { readBooleanParam } from "../../plugin-sdk/boolean-param.js";
 import { extractToolPayload } from "../../plugin-sdk/tool-payload.js";
@@ -120,7 +120,7 @@ export function projectGatewayQueuedDeliveryResult(error: unknown) {
 }
 
 export async function applyMessageCrossContextMarker(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   action: ChannelMessageActionName;
   target: string;

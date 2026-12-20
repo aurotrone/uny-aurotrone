@@ -2,11 +2,11 @@ import AVFAudio
 import Foundation
 import Network
 import Observation
-import OProtocol
+import AurotroneProtocol
 import Synchronization
 import Testing
 import XCTest
-@testable import OWatchApp
+@testable import AurotroneWatchApp
 
 @MainActor
 struct WatchRealtimeMediaTests {

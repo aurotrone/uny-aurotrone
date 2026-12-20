@@ -110,7 +110,7 @@ it.each<[string, (f: ReturnType<typeof setup>) => unknown]>([
   [
     "state-root",
     (f) => {
-      f.installation.manifestPath = `${f.context.stateDir}\\browser\\native-messaging\\windows\\${f.installation.generation}\\ai.o.browser_bootstrap.json`;
+      f.installation.manifestPath = `${f.context.stateDir}\\browser\\native-messaging\\windows\\${f.installation.generation}\\ai.aurotrone.browser_bootstrap.json`;
     },
   ],
 ])("rejects %s before credential work", async (_kind, corrupt) => {

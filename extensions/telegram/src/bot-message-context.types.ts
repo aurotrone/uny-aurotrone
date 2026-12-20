@@ -3,14 +3,14 @@ import type { Message } from "grammy/types";
 import type {
   buildChannelInboundEventContext,
   ChannelCommandSource,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import type { OConfig, DmPolicy } from "o/plugin-sdk/config-contracts";
-import type { PluginCommandDispatch } from "o/plugin-sdk/plugin-command-runtime";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { AurotroneConfig, DmPolicy } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginCommandDispatch } from "aurotrone/plugin-sdk/plugin-command-runtime";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import type { telegramSessionStoreRuntime } from "./bot-message-context.session.runtime.js";
 import type { TelegramMediaKind } from "./bot/body-helpers.js";
 import type { TelegramThreadSpec } from "./bot/helpers.js";
@@ -89,8 +89,8 @@ export type BuildTelegramMessageContextParams = {
   storeAllowFrom: string[];
   options?: TelegramMessageContextOptions;
   bot: Bot;
-  resolveDirectAvatar?: (ctx: TelegramContext, cfg: OConfig) => string | undefined;
-  cfg: OConfig;
+  resolveDirectAvatar?: (ctx: TelegramContext, cfg: AurotroneConfig) => string | undefined;
+  cfg: AurotroneConfig;
   account: { accountId: string };
   ownerAgentId?: string;
   historyLimit: number;
@@ -103,12 +103,12 @@ export type BuildTelegramMessageContextParams = {
   resolveGroupActivation: (params: {
     agentId?: string;
     sessionKey: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   }) => boolean | undefined | Promise<boolean | undefined>;
-  resolveGroupRequireMention: (chatId: string | number, cfg: OConfig) => boolean;
+  resolveGroupRequireMention: (chatId: string | number, cfg: AurotroneConfig) => boolean;
   resolveTelegramGroupConfig: TelegramGroupConfigResolver;
   runtime?: TelegramMessageContextRuntimeOverrides;
   sessionRuntime: TelegramMessageContextSessionRuntime;
-  upsertPairingRequest?: typeof import("o/plugin-sdk/conversation-runtime").upsertChannelPairingRequest;
+  upsertPairingRequest?: typeof import("aurotrone/plugin-sdk/conversation-runtime").upsertChannelPairingRequest;
   sendChatActionHandler: TelegramSendChatActionHandler;
 };

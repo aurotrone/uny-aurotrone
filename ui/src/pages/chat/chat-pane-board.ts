@@ -59,7 +59,7 @@ import {
 } from "./sidebar-layout.ts";
 
 export abstract class ChatPaneBoard extends ChatPaneHistory {
-  boardView: HTMLElementTagNameMap["o-board-view"] | null = null;
+  boardView: HTMLElementTagNameMap["aurotrone-board-view"] | null = null;
   private nullBoardProvider: { cacheKey: string; provider: BoardProvider } | undefined;
   readonly dashboardPresentation: { defaultWrite: { owner: string } | undefined } = {
     defaultWrite: undefined,

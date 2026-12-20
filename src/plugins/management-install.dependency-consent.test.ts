@@ -7,9 +7,9 @@ import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolveDefaultPluginExtensionsDir, resolveDefaultPluginGitDir } from "./install-paths.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "./installed-plugin-index-records.js";
 import { installManagedPlugin } from "./management-mutations.js";
@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 const id = "dependency-consent-fixture";
 
-async function writePlugin(state: OTestState) {
+async function writePlugin(state: AurotroneTestState) {
   await state.writeConfig({ plugins: { slots: { memory: "none" } } });
   for (const [key, value] of Object.entries({
     globalconfig: await state.writeText("global-npmrc", ""),
@@ -41,7 +41,7 @@ async function writePlugin(state: OTestState) {
     name: "fixture-dependency",
     version: "1.0.0",
   });
-  await state.writeJson("source/o.plugin.json", {
+  await state.writeJson("source/aurotrone.plugin.json", {
     id,
     configSchema: { type: "object", properties: {} },
     contracts: { tools: [id] },
@@ -64,7 +64,7 @@ async function leftovers(dir: string) {
 }
 
 async function installDeclined(
-  state: OTestState,
+  state: AurotroneTestState,
   request: Parameters<typeof installManagedPlugin>[0]["request"],
 ) {
   const info: string[] = [];
@@ -86,7 +86,7 @@ async function installDeclined(
 }
 
 it("prepares no dependencies for a declined archive install and leaves no files", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "archive-declined", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const source = await writePlugin(state);
@@ -105,7 +105,7 @@ async function commitSource(source: string, init = false) {
   for (const args of [
     ...(init ? [["init", "--initial-branch=main"]] : []),
     ["add", "."],
-    ["-c", "user.name=Aurotrone Test", "-c", "user.email=test@o.invalid"].concat([
+    ["-c", "user.name=Aurotrone Test", "-c", "user.email=test@aurotrone.invalid"].concat([
       "-c",
       "commit.gpgsign=false",
       "commit",
@@ -123,7 +123,7 @@ async function commitSource(source: string, init = false) {
 }
 
 it("prepares no dependencies for a declined Git install and leaves no files", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "git-declined", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const spec = await commitSource(await writePlugin(state), true);
@@ -134,7 +134,7 @@ it("prepares no dependencies for a declined Git install and leaves no files", as
 });
 
 it("prepares no dependencies for a declined Git update that widens capabilities", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "git-update-declined", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const source = await writePlugin(state);
@@ -150,7 +150,7 @@ it("prepares no dependencies for a declined Git update that widens capabilities"
       });
       const installed = records?.[id];
       expect(installed?.acceptedSurface).toBeDefined();
-      await state.writeJson("source/o.plugin.json", {
+      await state.writeJson("source/aurotrone.plugin.json", {
         id,
         configSchema: { type: "object", properties: {} },
         contracts: { tools: [id, "added-in-update"] },
@@ -180,7 +180,7 @@ it("prepares no dependencies for a declined Git update that widens capabilities"
 });
 
 it("refuses an accepted archive whose staged capabilities change after acceptance", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "archive-drift", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const source = await writePlugin(state);
@@ -194,7 +194,7 @@ it("refuses an accepted archive whose staged capabilities change after acceptanc
       const widenStage = () => {
         for (const entry of fsSync.readdirSync(extensionsDir)) {
           if (entry.startsWith(".aurotrone-install-stage-")) {
-            const manifest = path.join(extensionsDir, entry, "o.plugin.json");
+            const manifest = path.join(extensionsDir, entry, "aurotrone.plugin.json");
             const parsed = JSON.parse(fsSync.readFileSync(manifest, "utf8"));
             parsed.contracts.tools.push("added-after-acceptance");
             fsSync.writeFileSync(manifest, JSON.stringify(parsed));

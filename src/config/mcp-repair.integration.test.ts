@@ -6,9 +6,9 @@ import { createMcpProbeFixture } from "../agents/agent-bundle-mcp-probe.test-sup
 import { probeMcpServers } from "../cli/mcp-cli-probe.js";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
 import { startNodeHostMcpManager } from "../node-host/mcp.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createConfigIO } from "./io.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 import type { McpServerConfig } from "./types.mcp.js";
 
 const fixtureDirs: string[] = [];
@@ -21,7 +21,7 @@ afterEach(async () => {
 it.each(["mcp", "nodeHost"] as const)(
   "preserves %s transport intent through Doctor until explicit repair and rejects requester process I/O",
   async (owner) => {
-    await withOTestState({ prefix: "mcp-repair-effect-" }, async (state) => {
+    await withAurotroneTestState({ prefix: "mcp-repair-effect-" }, async (state) => {
       const fixture = await createMcpProbeFixture(fixtureDirs);
       const serverPath = path.join(fixture.params.workspaceDir, "server.mjs");
       const starts = path.join(fixture.params.workspaceDir, "starts.log");
@@ -36,7 +36,7 @@ it.each(["mcp", "nodeHost"] as const)(
         observe: false,
         pluginValidation: "core-only",
       });
-      const wrap = (server: McpServerConfig, legacy = false): OConfig => {
+      const wrap = (server: McpServerConfig, legacy = false): AurotroneConfig => {
         const mcp = {
           servers: {
             docs: legacy ? { ...server, disabled: true, connectTimeout: 3, timeout: 12 } : server,

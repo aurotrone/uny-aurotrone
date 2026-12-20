@@ -13,7 +13,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import packageJson from "../../package.json" with { type: "json" };
 import { renderDocsHeadingMap } from "../../scripts/docs-list.js";
 import { collectNpmPackInventory } from "../../scripts/lib/npm-pack-inventory.mts";
-import { restorePrepackArtifacts } from "../../scripts/o-postpack.mjs";
+import { restorePrepackArtifacts } from "../../scripts/aurotrone-postpack.mjs";
 import { preparePackageChangelog } from "../../scripts/package-changelog.mjs";
 import { preparePackageDocsMap, restorePackageDocsMap } from "../../scripts/package-docs-map.mjs";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -38,7 +38,7 @@ const prepareArtifacts = async () => {
   await preparePackageChangelog(root);
 };
 beforeEach(() => {
-  root = tempDirs.make("o-package-docs-map-");
+  root = tempDirs.make("aurotrone-package-docs-map-");
   mkdirSync(file("docs"));
   write("docs/page.md", "# Package docs\n");
   write("package.json", '{"name":"aurotrone","version":"2026.8.1"}\n');
@@ -54,7 +54,7 @@ it("ships plugin reference pages with authored guidance", () => {
     .filter((name) => name.endsWith(".md"))
     .filter((name) =>
       readFileSync(path.join(source, name), "utf8").includes(
-        "<!-- o-plugin-reference:manual-start -->",
+        "<!-- aurotrone-plugin-reference:manual-start -->",
       ),
     )
     .map((name) => `${prefix}${name}`)
@@ -85,7 +85,7 @@ it.each(["source stub", "generated map"])(
     expect(results.find((result) => result.status === "rejected")).toMatchObject({
       reason: {
         code: "PACKAGE_DOCS_MAP_ACTIVE",
-        message: expect.stringContaining("node scripts/o-postpack.mjs"),
+        message: expect.stringContaining("node scripts/aurotrone-postpack.mjs"),
       },
     });
     expect(read()).toBe(generatedMap());
@@ -116,7 +116,7 @@ it("keeps the lifecycle lock until interrupted changelog state is restored", asy
     false,
   ]);
 });
-it.each([".o-lifecycle-pending", "dist/o-install-guard"])(
+it.each([".aurotrone-lifecycle-pending", "dist/aurotrone-install-guard"])(
   "retains the lifecycle lock when %s cannot be removed",
   async (relativePath) => {
     const markerPath = file(relativePath);

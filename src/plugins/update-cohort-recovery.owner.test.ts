@@ -7,9 +7,9 @@ import { getUpdateRun, createUpdateRun } from "../infra/update-run-ledger.js";
 import * as recoveryStore from "../infra/update-run-recovery-store.js";
 import { updateRunWarningMessages } from "../infra/update-run-step.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { hashJson } from "./installed-plugin-index-hash.js";
 import { normalizeInstallRecordMap } from "./installed-plugin-index-install-records.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "./installed-plugin-index-records.js";
@@ -27,7 +27,7 @@ import { config, fence, generation, packageName } from "./update-cohort-recovery
 afterEach(() => vi.restoreAllMocks());
 
 function beginOwnerCohortRecovery(
-  state: OTestState,
+  state: AurotroneTestState,
   original: ReturnType<typeof generation>,
   latest: ReturnType<typeof generation>,
   sourceSnapshots: PluginSourceSnapshotIndexChange[],
@@ -96,7 +96,7 @@ function beginOwnerCohortRecovery(
 it.each(["install record", "source snapshot"] as const)(
   "keeps a later installation %s together with its plugin's other state",
   async (laterChange) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "cohort-owner-key", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig(config);
@@ -195,7 +195,7 @@ it.each(["install record", "source snapshot"] as const)(
 );
 
 it("keeps every plugin snapshot of an installation when one of them changed later", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "cohort-owner-pack", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       await state.writeConfig(config);
@@ -205,7 +205,7 @@ it("keeps every plugin snapshot of an installation when one of them changed late
         const installed = generation(state, version, "pack");
         const manifest = path.join(installed.packageDir, "package.json");
         const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
-        pkg.o.extensions = ["./dist/a.js", "./dist/b.js"];
+        pkg.aurotrone.extensions = ["./dist/a.js", "./dist/b.js"];
         fs.writeFileSync(manifest, JSON.stringify(pkg));
         for (const entry of ["a", "b"]) {
           fs.writeFileSync(path.join(installed.packageDir, "dist", `${entry}.js`), "export {};\n");

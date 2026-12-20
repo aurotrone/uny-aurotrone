@@ -1,6 +1,6 @@
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
-import manifest from "../../o.plugin.json" with { type: "json" };
+import manifest from "../../aurotrone.plugin.json" with { type: "json" };
 import { resolveRuntimeForTest } from "./config.test-support.js";
 
 describe("Codex network proxy config admission", () => {

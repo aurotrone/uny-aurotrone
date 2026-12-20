@@ -6,8 +6,8 @@ import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async
 import type { DebugProxyCliStore } from "../proxy-capture/store.types.js";
 import type { CaptureWorkerOperations } from "../proxy-capture/store.worker-contract.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
 import { registerSignalExitGate } from "./signal-exit-barrier.js";
 
@@ -40,8 +40,8 @@ export function withProxyCaptureOwner<T>(
                   recoveryCommand: "aurotrone proxy sessions",
                   assertTargetCurrent: assertCurrent,
                   runLocal: ({ assertCurrent: assertOwnerCurrent }) =>
-                    runOStateWorkerOperation(
-                      captureOStateWorkerContext({ env }),
+                    runAurotroneStateWorkerOperation(
+                      captureAurotroneStateWorkerContext({ env }),
                       (scope) => scope.execute({ type, input }),
                       { assertCurrent: assertOwnerCurrent },
                     ),
@@ -54,7 +54,7 @@ export function withProxyCaptureOwner<T>(
               controller.signal.throwIfAborted();
               return await action(
                 {
-                  dbPath: path.join(resolveStateDir(env), "state", "o.sqlite"),
+                  dbPath: path.join(resolveStateDir(env), "state", "aurotrone.sqlite"),
                   upsertSession: (input) => execute("capture.upsertSession", input),
                   endSession: (sessionId, endedAt = Date.now()) =>
                     execute("capture.endSession", { sessionId, endedAt }),

@@ -24,7 +24,7 @@ import { formatUnknownChannelMessage } from "../../cli/error-format.js";
 import { ExpectedCliError } from "../../cli/expected-cli-error.js";
 import { parseTimeoutMsWithFallback } from "../../cli/parse-timeout.js";
 import { getCliPluginInvocationResources } from "../../cli/runtime-cleanup-scope.js";
-import { captureRuntimeConfigAsyncReader, type OConfig } from "../../config/config.js";
+import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../../config/config.js";
 import { danger } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { runCliPluginInspection } from "../../plugins/plugin-instance-invocation.js";
@@ -126,7 +126,7 @@ function renderDisplayLine(line: ChannelCapabilitiesDisplayLine) {
   }
 }
 
-async function resolveCapabilitiesRuntimeConfig(config: OConfig, runtime: RuntimeEnv) {
+async function resolveCapabilitiesRuntimeConfig(config: AurotroneConfig, runtime: RuntimeEnv) {
   return (
     await resolveCommandConfigWithSecrets({
       config,

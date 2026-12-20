@@ -6,33 +6,33 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { getStateSchemaVersionAdmission } from "./o-state-db-admission.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { assertCurrentStateRuntimeSchema } from "./o-state-db-fast-path.js";
+import { getStateSchemaVersionAdmission } from "./aurotrone-state-db-admission.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { assertCurrentStateRuntimeSchema } from "./aurotrone-state-db-fast-path.js";
 import {
   admitStateSchemaFacts,
   assertSupportedStateSchemaVersion,
-} from "./o-state-db-schema-version.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { withLeaseWriteTransaction } from "./o-state-lease-storage.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { withLeaseWriteTransaction } from "./aurotrone-state-lease-storage.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 async function openDeferredState(options: { env: NodeJS.ProcessEnv }) {
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, options);
   db.prepare(
     "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
   ).run("state.schema.contentVersion", String(AUROTRONE_STATE_SCHEMA_VERSION), Date.now());
   db.exec(`PRAGMA user_version = 15;
     UPDATE schema_meta SET schema_version = 15 WHERE meta_key = 'primary';`);
-  await closeOStateDatabaseAsync();
-  return { run, opened: openOStateDatabase(options) };
+  await closeAurotroneStateDatabaseAsync();
+  return { run, opened: openAurotroneStateDatabase(options) };
 }
 
 it("adopts a peer process publication on a retained connection", async () => {
@@ -68,7 +68,7 @@ it("adopts a peer process publication on a retained connection", async () => {
     reader.close();
   }
 
-  const borrowed = openOStateDatabase(options);
+  const borrowed = openAurotroneStateDatabase(options);
   const borrowedDatabase = requireNativeSqliteDatabase(borrowed.db);
   expect(borrowed).toBe(opened);
   expect(getStateSchemaVersionAdmission(borrowed.db)).toEqual({

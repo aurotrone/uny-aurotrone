@@ -51,14 +51,14 @@ it.each([
     const readBoot = vi.mocked(spawnSync).mockReturnValue(bootResult);
     vi.resetModules();
     const { readAgentDatabaseLeaseProvenance } =
-      await import("./o-agent-db-lease-provenance.js");
+      await import("./aurotrone-agent-db-lease-provenance.js");
     const provenance = readAgentDatabaseLeaseProvenance(pathname);
     expect(provenance).toMatch(/^process-v1:[a-f0-9]{64}$/);
     expect(readBoot).toHaveBeenCalledOnce();
 
     readBoot.mockReturnValue({ ...bootResult, stdout: Buffer.from("unavailable") });
     vi.resetModules();
-    const unknownBoot = await import("./o-agent-db-lease-provenance.js");
+    const unknownBoot = await import("./aurotrone-agent-db-lease-provenance.js");
     expect(unknownBoot.readAgentDatabaseLeaseProvenance(pathname)).toBeNull();
   },
 );
@@ -71,7 +71,7 @@ it.each(["success", "timeout"] as const)(
     mockProcessPlatform("win32");
     vi.resetModules();
     const { prepareAgentDatabaseLeaseProvenance, readAgentDatabaseLeaseProvenance } =
-      await import("./o-agent-db-lease-provenance.js");
+      await import("./aurotrone-agent-db-lease-provenance.js");
     const pending = prepareAgentDatabaseLeaseProvenance();
     expect(pending).toBeDefined();
     expect(prepareAgentDatabaseLeaseProvenance()).toBe(pending);
@@ -105,7 +105,7 @@ it.each(["success", "timeout"] as const)(
         signal: null,
       });
       vi.resetModules();
-      const synchronous = await import("./o-agent-db-lease-provenance.js");
+      const synchronous = await import("./aurotrone-agent-db-lease-provenance.js");
       expect(prepared).toMatch(/^process-v1:[a-f0-9]{64}$/);
       expect(prepared).toBe(synchronous.readAgentDatabaseLeaseProvenance(pathname));
     }

@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import android.animation.ValueAnimator
 import android.content.BroadcastReceiver

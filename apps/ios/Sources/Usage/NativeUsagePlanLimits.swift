@@ -20,16 +20,16 @@ struct NativeUsagePlanLimits: View {
                     ForEach(Array((provider.billing ?? []).enumerated()), id: \.offset) { _, entry in
                         if let value = entry.value {
                             LabeledContent {
-                                Text(verbatim: value).font(OType.headlineBold).monospacedDigit()
+                                Text(verbatim: value).font(AurotroneType.headlineBold).monospacedDigit()
                                     .foregroundStyle(.primary)
                             } label: {
                                 if let label = entry.label {
-                                    Text(verbatim: label).font(OType.body)
+                                    Text(verbatim: label).font(AurotroneType.body)
                                 } else {
                                     switch entry.type {
-                                    case "balance": Text("Balance").font(OType.body)
-                                    case "spend": Text("Spend").font(OType.body)
-                                    default: Text("Budget").font(OType.body)
+                                    case "balance": Text("Balance").font(AurotroneType.body)
+                                    case "spend": Text("Spend").font(AurotroneType.body)
+                                    default: Text("Budget").font(AurotroneType.body)
                                     }
                                 }
                             }
@@ -41,12 +41,12 @@ struct NativeUsagePlanLimits: View {
                         NativeUsageProviderMark(provider: provider.provider ?? provider.displayName, size: 15)
                             .foregroundStyle(Color(uiColor: .label))
                             .frame(width: 28, height: 28)
-                            .background(OBrand.pageRow, in: Circle())
+                            .background(AurotroneBrand.pageRow, in: Circle())
                             .overlay { Circle().strokeBorder(Color(uiColor: .separator), lineWidth: 0.5) }
-                        Text(verbatim: provider.displayName).font(OType.headline)
+                        Text(verbatim: provider.displayName).font(AurotroneType.headline)
                             .foregroundStyle(Color(uiColor: .label))
                         if let plan = provider.plan {
-                            Text(verbatim: plan).font(OType.subhead).foregroundStyle(.secondary)
+                            Text(verbatim: plan).font(AurotroneType.subhead).foregroundStyle(.secondary)
                         }
                     }
                     .textCase(nil)
@@ -57,33 +57,33 @@ struct NativeUsagePlanLimits: View {
                     // The provider's own summary and error stay available as quiet lines under its rows.
                     VStack(alignment: .leading, spacing: 2) {
                         if let summary = provider.summary {
-                            Text(verbatim: summary).font(OType.footnote).foregroundStyle(.secondary)
+                            Text(verbatim: summary).font(AurotroneType.footnote).foregroundStyle(.secondary)
                         }
                         if let error = provider.error {
-                            Text(verbatim: error).font(OType.footnote).foregroundStyle(OBrand.warn)
+                            Text(verbatim: error).font(AurotroneType.footnote).foregroundStyle(AurotroneBrand.warn)
                         }
                     }
                 }
             }
             if self.failed || self.refreshing {
                 Text(self.failed ? "Couldn’t load plan limits." : "Updating plan limits…")
-                    .font(OType.footnote).foregroundStyle(.secondary)
+                    .font(AurotroneType.footnote).foregroundStyle(.secondary)
                     .listRowBackground(Color.clear)
             }
         } else if self.failed {
             Section {
-                Text("Couldn’t load plan limits.").font(OType.headline)
-                Button { self.retry() } label: { Text("Try again").font(OType.body) }
+                Text("Couldn’t load plan limits.").font(AurotroneType.headline)
+                Button { self.retry() } label: { Text("Try again").font(AurotroneType.body) }
             }
         } else if self.plans == nil || self.refreshing {
-            ProgressView { Text("Loading plan limits…").font(OType.subhead) }
+            ProgressView { Text("Loading plan limits…").font(AurotroneType.subhead) }
                 .frame(maxWidth: .infinity).listRowBackground(Color.clear)
         } else {
             ContentUnavailableView {
-                Label { Text("No plan limits").font(OType.title3) }
+                Label { Text("No plan limits").font(AurotroneType.title3) }
                     icon: { Image(systemName: "gauge.with.needle") }
             } description: {
-                Text("Providers that report limits or balances appear here.").font(OType.body)
+                Text("Providers that report limits or balances appear here.").font(AurotroneType.body)
             }
             .listRowBackground(Color.clear)
         }
@@ -96,23 +96,23 @@ private struct NativeUsageLimitRow: View {
 
     var body: some View {
         let name = [self.window.groupLabel, self.window.label].compactMap(\.self).joined(separator: " · ")
-        let tone = self.window.isLow ? OBrand.warn : Color.primary
+        let tone = self.window.isLow ? AurotroneBrand.warn : Color.primary
         let reset = self.window.resetDescription()
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(verbatim: name).font(OType.body).lineLimit(1)
+                Text(verbatim: name).font(AurotroneType.body).lineLimit(1)
                 Spacer(minLength: 0)
                 Text(self.left).foregroundStyle(tone).monospacedDigit().layoutPriority(1)
             }
             if let reset {
-                Text(verbatim: reset).font(OType.footnote).foregroundStyle(.secondary)
+                Text(verbatim: reset).font(AurotroneType.footnote).foregroundStyle(.secondary)
                     .monospacedDigit().padding(.top, 2)
             }
             Capsule().fill(Color(uiColor: .tertiarySystemFill))
                 .overlay(alignment: .leading) {
                     GeometryReader { proxy in
                         Capsule()
-                            .fill(self.window.isLow ? OBrand.warn : Color(uiColor: .systemGray))
+                            .fill(self.window.isLow ? AurotroneBrand.warn : Color(uiColor: .systemGray))
                             .frame(width: proxy.size.width * self.window.remaining)
                     }
                 }
@@ -125,14 +125,14 @@ private struct NativeUsageLimitRow: View {
     private var left: AttributedString {
         guard self.window.remaining > 0 else {
             var text = AttributedString(String(localized: "Limit reached"))
-            text.font = OType.subheadSemiBold
+            text.font = AurotroneType.subheadSemiBold
             return text
         }
         let amount = self.window.remaining.formatted(.percent.precision(.fractionLength(0)))
         var text = AttributedString(String(format: String(localized: "%@ left"), amount))
-        text.font = OType.subhead
+        text.font = AurotroneType.subhead
         if let range = text.range(of: amount) {
-            text[range].font = OType.headlineBold
+            text[range].font = AurotroneType.headlineBold
         }
         return text
     }

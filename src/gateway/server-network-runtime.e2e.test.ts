@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { Agent, getGlobalDispatcher, setGlobalDispatcher } from "undici";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
   GATEWAY_TEST_ENV_KEYS,
@@ -32,7 +32,7 @@ describe("gateway network runtime", () => {
       deleteTestEnvValue(key);
     }
     ({ tempHome } = await setupGatewayTempHome({
-      prefix: "o-gw-network-home-",
+      prefix: "aurotrone-gw-network-home-",
       minimalGateway: true,
     }));
     setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
@@ -49,7 +49,7 @@ describe("gateway network runtime", () => {
     }
   });
 
-  async function writeConfig(gateway: OConfig["gateway"]) {
+  async function writeConfig(gateway: AurotroneConfig["gateway"]) {
     const configPath = path.join(tempHome, ".aurotrone", "aurotrone.json");
     const raw = `${JSON.stringify({ gateway }, null, 2)}\n`;
     await fs.mkdir(path.dirname(configPath), { recursive: true });

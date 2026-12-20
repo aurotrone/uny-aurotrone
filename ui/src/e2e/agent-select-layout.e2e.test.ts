@@ -27,7 +27,7 @@ suite.define(() => {
         if (width === 390) {
           await page.locator(".topbar-nav-toggle").click();
         }
-        const picker = page.locator(".settings-sidebar__agent o-agent-select");
+        const picker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
         const trigger = picker.locator(".agent-select__trigger");
         const openPicker = async () => {
           await picker.waitFor();

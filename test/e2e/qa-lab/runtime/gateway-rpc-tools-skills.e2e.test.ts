@@ -12,7 +12,7 @@ it(
   { timeout: 30_000 },
   async () => {
     await withRpcGateway(
-      tempDirs.make("o-rpc-tools-skills-"),
+      tempDirs.make("aurotrone-rpc-tools-skills-"),
       {
         name: "rpc-tools-skills",
         skipProviders: true,
@@ -62,7 +62,7 @@ it(
           }),
         );
         expect(await client.request("skills.skillCard", { skillKey: "catalog-proof" })).toEqual({
-          schema: "o.skills.skill-card.v1",
+          schema: "aurotrone.skills.skill-card.v1",
           skillKey: "catalog-proof",
           ...cardMetadata,
           content: SKILL_CARD,

@@ -37,7 +37,7 @@ const EXPECTED_PROJECT_ENV = {
 };
 
 function withNpmConfig(run: (dir: string, env: NodeJS.ProcessEnv) => void) {
-  return withTempDir("o-npm-config-", async (dir) => {
+  return withTempDir("aurotrone-npm-config-", async (dir) => {
     const home = path.join(dir, "home");
     const globalconfig = path.join(dir, "global-npmrc");
     fsSync.mkdirSync(home);
@@ -67,7 +67,7 @@ describe("npm project install env", () => {
     (key) => {
       withMockedPlatform("linux", () => {
         vi.spyOn(fsSync, "existsSync").mockImplementation((candidate) => candidate === "/bin/sh");
-        const input = key ? { [key]: "/custom/sh" } : { PATH: "/tmp/o-npm-global/bin" };
+        const input = key ? { [key]: "/custom/sh" } : { PATH: "/tmp/aurotrone-npm-global/bin" };
         expect(createNpmProjectInstallEnv(input)).toEqual({
           ...EXPECTED_PROJECT_ENV,
           ...(key ? input : { ...input, NPM_CONFIG_SCRIPT_SHELL: "/bin/sh" }),
@@ -106,7 +106,7 @@ describe("npm project install env", () => {
   });
 
   it("resolves global config from the explicitly selected npm working directory", async () => {
-    await withTempDir("o-npm-config-", async (dir) => {
+    await withTempDir("aurotrone-npm-config-", async (dir) => {
       const home = path.join(dir, "home");
       const callerDir = path.join(dir, "caller");
       const npmRoot = path.join(dir, "npm-root");

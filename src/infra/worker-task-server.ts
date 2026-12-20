@@ -6,7 +6,7 @@ import {
   type WorkerTaskHandler,
   type SynchronousWorkerTaskHandler,
 } from "@aurotrone/worker-runtime/worker";
-import { scheduleOCompileCacheFlush } from "../../node-compile-cache.mjs";
+import { scheduleAurotroneCompileCacheFlush } from "../../node-compile-cache.mjs";
 import { loggingState } from "../logging/state.js";
 import {
   applyAgentDatabaseReaderRequest,
@@ -219,7 +219,7 @@ function serve<Output, Input>(
         databaseAdmissionPort ??= context.databaseAdmissionPort;
       },
       onIdle() {
-        scheduleOCompileCacheFlush();
+        scheduleAurotroneCompileCacheFlush();
         if (options.idleGc !== false) {
           scheduleWorkerIdleGc();
         }

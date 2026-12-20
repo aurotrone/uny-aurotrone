@@ -23,7 +23,7 @@ type AuroHubDispatchTarget = {
   inputs: AuroHubDispatchInputs;
 };
 
-type OReleaseAuroHubPlanArgs = {
+type AurotroneReleaseAuroHubPlanArgs = {
   bootstrapWorkflowRef: string;
   bootstrapWorkflowSha: string;
   releaseTag: string;
@@ -38,7 +38,7 @@ type OReleaseAuroHubPlanArgs = {
   preparedArtifact?: string;
 };
 
-type OReleaseAuroHubPlan = {
+type AurotroneReleaseAuroHubPlan = {
   warnings: string[];
   bootstrapWorkflowSha: string;
   auroHubWorkflowRef: string;
@@ -107,9 +107,9 @@ function assertNoPackageOverlap(
   }
 }
 
-export function parseOReleaseAuroHubPlanArgs(
+export function parseAurotroneReleaseAuroHubPlanArgs(
   argv: string[],
-): OReleaseAuroHubPlanArgs {
+): AurotroneReleaseAuroHubPlanArgs {
   const values = [...argv];
   if (values[0] === "--") {
     values.shift();
@@ -206,15 +206,15 @@ export function parseOReleaseAuroHubPlanArgs(
   };
 }
 
-export async function buildOReleaseAuroHubPlan(
-  args: OReleaseAuroHubPlanArgs,
+export async function buildAurotroneReleaseAuroHubPlan(
+  args: AurotroneReleaseAuroHubPlanArgs,
   options: {
     rootDir?: string;
     fetchImpl?: typeof fetch;
     registryBaseUrl?: string;
     resolveLatestVersion?: NpmLatestVersionResolver;
   } = {},
-): Promise<OReleaseAuroHubPlan> {
+): Promise<AurotroneReleaseAuroHubPlan> {
   const bootstrapWorkflowRef = requireBootstrapWorkflowRef(args.bootstrapWorkflowRef);
   const bootstrapWorkflowSha = requireCommitSha(args.bootstrapWorkflowSha, "bootstrapWorkflowSha");
   const releaseTag = requireArg(args.releaseTag, "releaseTag");

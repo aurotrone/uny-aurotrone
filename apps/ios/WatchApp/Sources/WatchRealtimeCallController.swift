@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Synchronization
 
 @MainActor
@@ -185,7 +185,7 @@ final class WatchRealtimeCallController {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "o-watchos",
+            clientId: "aurotrone-watchos",
             clientMode: "node",
             clientDisplayName: "Aurotrone Watch Voice",
             deviceIdentityProfile: .primary,
@@ -206,7 +206,7 @@ final class WatchRealtimeCallController {
                         BridgeInvokeResponse(
                             id: request.id,
                             ok: false,
-                            error: ONodeError(
+                            error: AurotroneNodeError(
                                 code: .unavailable,
                                 message: "Voice connection has no node commands."))
                     },

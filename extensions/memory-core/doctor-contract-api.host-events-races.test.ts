@@ -1,8 +1,8 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createDoctorContext,
@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function fixture(raw?: string) {
-  const root = tempDirs.make("o-host-events-move-race-");
+  const root = tempDirs.make("aurotrone-host-events-move-race-");
   const workspaceDir = path.join(root, "workspace");
   const eventDir = path.join(workspaceDir, "memory", ".dreams");
   const active = path.join(eventDir, "events.jsonl");

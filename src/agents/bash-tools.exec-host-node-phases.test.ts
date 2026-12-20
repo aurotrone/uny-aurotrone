@@ -190,7 +190,7 @@ describe("node execution target resolution", () => {
       nodes: [
         executableNode("node-shared-exec", {
           displayName: "build-worker",
-          clientId: "o-macos",
+          clientId: "aurotrone-macos",
         }),
         executableNode("node-shared-canvas", {
           displayName: "build-worker",

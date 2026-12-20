@@ -78,7 +78,7 @@ export function ConfigStructuredDraft(
     );
   };
   return (
-    <o-config-form-structured-draft class={props.class}>
+    <aurotrone-config-form-structured-draft class={props.class}>
       {props.renderNode(() => ({
         ...props.params,
         value: draft().value,
@@ -105,14 +105,14 @@ export function ConfigStructuredDraft(
           </div>
         </div>
       </Show>
-    </o-config-form-structured-draft>
+    </aurotrone-config-form-structured-draft>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-config-form-structured-draft": HTMLAttributes<HTMLElement>;
+      "aurotrone-config-form-structured-draft": HTMLAttributes<HTMLElement>;
     }
   }
 }

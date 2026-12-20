@@ -15,7 +15,7 @@ it.for([
 ] as const)(
   "releases completed caller context from %s",
   async ([resource, collected], { signal }) => {
-    const root = fixture.createTempDir("o-lifecycle-tail-retention-");
+    const root = fixture.createTempDir("aurotrone-lifecycle-tail-retention-");
     const executable =
       resource === "worker-pool" || resource === "cleanup-deadline" ? process.execPath : undefined;
     const result = await fixture.track(

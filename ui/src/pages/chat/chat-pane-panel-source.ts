@@ -17,7 +17,7 @@ export type ChatBoardPanelSource = {
     paneId: string;
     sessionKey: string;
     onFaceChange?: (paneId: string, sessionKey: string, face: ResolvedBoardView["face"]) => void;
-    boardView: HTMLElementTagNameMap["o-board-view"] | null;
+    boardView: HTMLElementTagNameMap["aurotrone-board-view"] | null;
     selectBoardTab(activeTabId: string): void;
   };
   board: ResolvedBoardView;

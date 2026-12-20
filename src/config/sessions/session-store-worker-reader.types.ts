@@ -1,4 +1,4 @@
-import type { AgentDatabaseRegistryChange } from "../../state/o-agent-db-contract.js";
+import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
 import type { CanonicalSessionReaderContinuation } from "./session-canonical-key.js";
 import type { PreparedSessionEntryWorkerRead } from "./session-entry-read-runtime.types.js";
 import type { SessionStoreReadCustody } from "./session-store-read-candidates.js";

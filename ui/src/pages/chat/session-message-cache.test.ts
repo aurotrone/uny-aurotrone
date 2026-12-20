@@ -71,7 +71,7 @@ describe("session message cache", () => {
     const message = {
       role: "assistant",
       content: [{ type: "text", text: "synthetic-requester-code" }],
-      oPrivateCommand: { content, text: "[login code redacted]" },
+      aurotronePrivateCommand: { content, text: "[login code redacted]" },
     };
     write(widgetSnapshot([message]));
     expect(read()?.messages).toEqual([
@@ -85,7 +85,7 @@ describe("session message cache", () => {
   it("reweighs changed reactions without walking retained messages again after append", () => {
     const { cache, write, read, append } = createCacheContext();
     write(widgetSnapshot([{ role: "user", content: "first" }]));
-    append("home", { role: "assistant", content: "second", __o: { id: "reply" } });
+    append("home", { role: "assistant", content: "second", __aurotrone: { id: "reply" } });
     const snapshot = read()!;
     const iterate = vi.spyOn(snapshot.messages, Symbol.iterator);
     const publish = vi.fn();
@@ -104,13 +104,13 @@ describe("session message cache", () => {
 
   it("trims a whole sequence on reaction overflow and reuses the reduced weight", () => {
     const { cache, write, read } = createCacheContext();
-    const latest = { role: "assistant", content: "latest", __o: { id: "reply", seq: 2 } };
+    const latest = { role: "assistant", content: "latest", __aurotrone: { id: "reply", seq: 2 } };
     const messages = [
       untimedMessage("assistant", "x".repeat(MAX_CACHED_CHAT_SNAPSHOT_WEIGHT - 4096), {
         id: "first",
         seq: 1,
       }),
-      { role: "assistant", content: "sibling", __o: { id: "sibling", seq: 1 } },
+      { role: "assistant", content: "sibling", __aurotrone: { id: "sibling", seq: 1 } },
       latest,
     ];
     write(widgetSnapshot(messages));
@@ -179,7 +179,7 @@ describe("session message cache", () => {
         return images;
       },
     };
-    const message = { role: "assistant", content: "Image", __o: { id: "image" } };
+    const message = { role: "assistant", content: "Image", __aurotrone: { id: "image" } };
     write(widgetSnapshot([message], "two", { rowDisplay: { image: row } }), "other");
     expect(read("other")?.rowDisplay?.image?.images).toBe(images);
     const snapshot = widgetSnapshot(["Text"]);
@@ -220,7 +220,7 @@ describe("session message cache", () => {
     expect(publish).toHaveBeenCalledTimes(2);
     write(
       widgetSnapshot(
-        [{ role: "assistant", content: "Other", __o: { id: "other" } }],
+        [{ role: "assistant", content: "Other", __aurotrone: { id: "other" } }],
         "two",
         { rowDisplay: { other: { images: { source: image } } } },
       ),
@@ -254,7 +254,7 @@ describe("session message cache", () => {
     },
   ] satisfies Partial<ChatSessionSnapshot>[])("retains %j across the same incarnation", (facts) => {
     const { read, write } = createCacheContext();
-    const messages = [{ role: "assistant", content: "Cached", __o: { id: "reply" } }];
+    const messages = [{ role: "assistant", content: "Cached", __aurotrone: { id: "reply" } }];
     write(widgetSnapshot(messages, "session-1", facts));
     write(widgetSnapshot(messages.slice(), "session-1"));
     expect(read()).toMatchObject(facts);
@@ -534,8 +534,8 @@ describe("session message cache", () => {
   it("claims a shared gateway event only once across retained panes", () => {
     const { writeMessages, append, messages } = createCacheContext();
     const target = "agent:ops:background";
-    const cached = { role: "user", content: "cached", __o: { id: "cached", seq: 1 } };
-    const final = { role: "assistant", content: "final", __o: { id: "final", seq: 2 } };
+    const cached = { role: "user", content: "cached", __aurotrone: { id: "cached", seq: 1 } };
+    const final = { role: "assistant", content: "final", __aurotrone: { id: "final", seq: 2 } };
     const event = { messageId: "final", messageSeq: 2 };
     writeMessages(target, [cached]);
     append(target, final, event);
@@ -599,14 +599,14 @@ describe("session message cache", () => {
     const content = "x".repeat(4 * 1024 * 1024);
     write({
       messages: [
-        { role: "assistant", content, __o: { id: "first", seq: 1 } },
+        { role: "assistant", content, __aurotrone: { id: "first", seq: 1 } },
         {
           role: "assistant",
           content,
           projection: "sibling",
-          __o: { id: "sibling", seq: 1 },
+          __aurotrone: { id: "sibling", seq: 1 },
         },
-        { role: "assistant", content, __o: { id: "last", seq: 2 } },
+        { role: "assistant", content, __aurotrone: { id: "last", seq: 2 } },
       ],
       rowDisplay: {
         first: { links: { source: { title: "First linked task" } } },

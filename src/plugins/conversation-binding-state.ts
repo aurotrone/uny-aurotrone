@@ -2,8 +2,8 @@ import { createDedupeCache, type DedupeCache } from "../infra/dedupe.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { normalizeChannel } from "./conversation-binding-session-key.js";
 import type { PluginBindingApprovalEntry } from "./conversation-binding-state.types.js";
 
@@ -20,7 +20,7 @@ type PluginBindingGlobalState = {
 };
 
 export const pluginBindingGlobalState = resolveGlobalSingleton<PluginBindingGlobalState>(
-  Symbol.for("o.plugins.binding.global-state"),
+  Symbol.for("aurotrone.plugins.binding.global-state"),
   () => ({
     fallbackNoticeBindingIds: createDedupeCache({ ttlMs: 0, maxSize: 4_096 }),
     approvalsCache: null,
@@ -101,16 +101,16 @@ function serializeApprovalOperation<T>(run: () => Promise<T>): Promise<T> {
 }
 
 async function getApprovals(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<PluginBindingApprovalsState> {
   if (pluginBindingGlobalState.approvalsCache) {
     return pluginBindingGlobalState.approvalsCache;
   }
   let approvals: PluginBindingApprovalEntry[];
   try {
-    const { runOStateWorkerOperation } =
-      await import("../state/o-state-worker-store.js");
-    approvals = await runOStateWorkerOperation(context, (scope) =>
+    const { runAurotroneStateWorkerOperation } =
+      await import("../state/aurotrone-state-worker-store.js");
+    approvals = await runAurotroneStateWorkerOperation(context, (scope) =>
       scope.execute({ type: "plugins.conversationBindingApprovals.read", input: undefined }),
     );
   } catch (error) {
@@ -126,7 +126,7 @@ export function hasPersistentApproval(params: {
   accountId: string;
 }): Promise<boolean> {
   const key = buildApprovalScopeKey(params);
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   return serializeApprovalOperation(async () =>
     (await getApprovals(context)).approvals.some((entry) => buildApprovalScopeKey(entry) === key),
   );
@@ -135,11 +135,11 @@ export function hasPersistentApproval(params: {
 export function addPersistentApproval(entry: PluginBindingApprovalEntry): Promise<void> {
   const prepared = { ...entry };
   const key = buildApprovalScopeKey(prepared);
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   return serializeApprovalOperation(async () => {
-    const { runOStateWorkerOperation } =
-      await import("../state/o-state-worker-store.js");
-    await runOStateWorkerOperation(context, (scope) =>
+    const { runAurotroneStateWorkerOperation } =
+      await import("../state/aurotrone-state-worker-store.js");
+    await runAurotroneStateWorkerOperation(context, (scope) =>
       scope.execute({ type: "plugins.conversationBindingApprovals.upsert", input: prepared }),
     );
     const approvals = (await getApprovals(context)).approvals.filter(

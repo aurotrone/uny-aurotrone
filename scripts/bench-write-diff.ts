@@ -7,7 +7,7 @@ import { createWriteTool } from "../src/agents/sessions/tools/write.js";
 
 const samples = 40;
 const warmups = 8;
-const directory = await mkdtemp(path.join(os.tmpdir(), "o-write-bench-"));
+const directory = await mkdtemp(path.join(os.tmpdir(), "aurotrone-write-bench-"));
 const tool = createWriteTool(directory);
 const results = [];
 try {

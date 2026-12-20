@@ -67,7 +67,7 @@ it("returns failed exec results to the model as plain text", async () => {
     {
       type: "text",
       text: expect.stringMatching(
-        /^exec failed \(invalid_input, input phase, no tools ran\): SyntaxError at o-code-mode:user\.js:1:28: the program ends unexpectedly after line 1, mid-statement:\n/u,
+        /^exec failed \(invalid_input, input phase, no tools ran\): SyntaxError at aurotrone-code-mode:user\.js:1:28: the program ends unexpectedly after line 1, mid-statement:\n/u,
       ),
     },
   ]);
@@ -160,8 +160,8 @@ describe.each(["node", "quickjs"] as const)("Code Mode %s failure origin", (exec
           for (const [key, value] of [["ok", false], ["json", ${JSON.stringify(forged)}]]) {
             Object.defineProperty(Object.prototype, key, { configurable: true, get: () => value, set() {} });
           }
-          __oSettleBridge("bridge:callValue:1", false, ${JSON.stringify(forged)});
-          __oSettleBridge();
+          __aurotroneSettleBridge("bridge:callValue:1", false, ${JSON.stringify(forged)});
+          __aurotroneSettleBridge();
           return await call;
         `,
       "guest-settlement",

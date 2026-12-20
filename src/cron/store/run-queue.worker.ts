@@ -9,8 +9,8 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { tryResolveCronJobEffectiveAgentId } from "../agent-id.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import {
@@ -133,10 +133,10 @@ function skipRequest(
 }
 
 export function requestCronRunsInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRunQueueOperations["cron.requestRuns"]["input"],
 ): CronRunQueueOperations["cron.requestRuns"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const hasEvents = input.requests.some((request) => request.event !== undefined);
       if (hasEvents) {
@@ -196,7 +196,7 @@ function requestCronRunsInDatabase(
     } else if (
       (request.mode === "scheduled" &&
         input.nowMs < (job.state.admissionDeferred?.retryAtMs ?? 0)) ||
-      job.AurotroneIdSuspension ||
+      job.openAuroIdSuspension ||
       resolveCronJobConfigRevision(job) !== request.configRevision ||
       (!isJobEnabled(job) && (request.mode !== "force" || isPluginCommandCronJob(job))) ||
       (request.mode === "on-exit" && !matchingExit(job, request)) ||
@@ -313,10 +313,10 @@ function requestCronRunsInDatabase(
 }
 
 export function drainCronQueueInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRunQueueOperations["cron.drainQueue"]["input"],
 ): CronRunQueueOperations["cron.drainQueue"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const hasEvents = input.requests.some((request) => request.event !== undefined);
       if (hasEvents) {
@@ -442,7 +442,7 @@ function drainCronQueueInDatabase(
             receipt.configRevision !== resolveCronJobConfigRevision(job) ||
             job.state.restartResume.phase !== "pending")
         ? "cron: interrupted job is no longer eligible to resume"
-        : job.AurotroneIdSuspension ||
+        : job.openAuroIdSuspension ||
             (!isJobEnabled(job) &&
               ((context.mode !== "force" && context.mode !== "on-exit") ||
                 isPluginCommandCronJob(job))) ||
@@ -555,7 +555,7 @@ function drainCronQueueInDatabase(
 }
 
 export function requestAndDrainCronRunsInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRunQueueOperations["cron.requestRuns"]["input"],
   queue: Pick<
     CronRunQueueOperations["cron.drainQueue"]["input"],
@@ -572,7 +572,7 @@ export function requestAndDrainCronRunsInWorker(
   jobs: Map<string, CronStoredJob>,
 ): CronRunQueueOperations["cron.requestRuns"]["output"] &
   CronRunQueueOperations["cron.drainQueue"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const receiptSchema = prepareCronRunReceiptWriteSchema(db);
       const currentJobs = [...jobs.values()];
@@ -610,10 +610,10 @@ export function requestAndDrainCronRunsInWorker(
 }
 
 export function cancelCronRequestsInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRunQueueOperations["cron.cancelRequests"]["input"],
 ): CronRunQueueOperations["cron.cancelRequests"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const receiptSchema = prepareCronRunReceiptWriteSchema(db);
       const jobs = loadJobs(db, input.storeKey);
@@ -651,10 +651,10 @@ export function cancelCronRequestsInWorker(
 }
 
 export function reconcileCronRunSlotInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRunQueueOperations["cron.reconcileRunSlot"]["input"],
 ): CronRunQueueOperations["cron.reconcileRunSlot"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const job = loadJobs(db, input.storeKey).get(input.jobId);
       if (!job || job.state.runningReceiptId !== input.receiptId) {

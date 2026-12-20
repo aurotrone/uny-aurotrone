@@ -10,22 +10,22 @@ import {
 } from "../infra/sqlite-worker-contract.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
-  OStateLeaseAcquisitionError,
-  OStateLeaseError,
-} from "./o-state-lease-error.js";
-import { LEASE_CONTENTION_RETRY_MS } from "./o-state-lease-heartbeat-shared.js";
-import { STATE_LEASE_WRITE_BACKOFF } from "./o-state-lease-storage.js";
-import type { OStateLeaseAcquisition } from "./o-state-lease.types.js";
+  AurotroneStateLeaseAcquisitionError,
+  AurotroneStateLeaseError,
+} from "./aurotrone-state-lease-error.js";
+import { LEASE_CONTENTION_RETRY_MS } from "./aurotrone-state-lease-heartbeat-shared.js";
+import { STATE_LEASE_WRITE_BACKOFF } from "./aurotrone-state-lease-storage.js";
+import type { AurotroneStateLeaseAcquisition } from "./aurotrone-state-lease.types.js";
 
 const log = createSubsystemLogger("state/lease");
 
-export async function acquireOStateLease(params: {
+export async function acquireAurotroneStateLease(params: {
   label: string;
   waitMs: number;
   signal?: AbortSignal;
   assertCurrent(): void;
   prepare?(this: void): void;
-  acquire(assertCurrent: () => void, signal?: AbortSignal): Promise<OStateLeaseAcquisition>;
+  acquire(assertCurrent: () => void, signal?: AbortSignal): Promise<AurotroneStateLeaseAcquisition>;
   acquired(expiresAt: number): void;
 }): Promise<void> {
   const startedAt = performance.now();
@@ -34,9 +34,9 @@ export async function acquireOStateLease(params: {
   let attempt = 0;
   let waitReported = false;
   const cancellation = params.signal ? new AbortController() : undefined;
-  let aborted: OStateLeaseAcquisitionError | undefined;
+  let aborted: AurotroneStateLeaseAcquisitionError | undefined;
   const abort = () => {
-    aborted ??= new OStateLeaseAcquisitionError(
+    aborted ??= new AurotroneStateLeaseAcquisitionError(
       params.label,
       {
         kind: "aborted",
@@ -58,7 +58,7 @@ export async function acquireOStateLease(params: {
   try {
     while (true) {
       assertCurrent();
-      let outcome: OStateLeaseAcquisition;
+      let outcome: AurotroneStateLeaseAcquisition;
       let acquiring = false;
       try {
         if (preparation) {
@@ -75,9 +75,9 @@ export async function acquireOStateLease(params: {
         const foreignLockCause =
           acquiring &&
           error instanceof Error &&
-          !(error instanceof OStateLeaseError) &&
+          !(error instanceof AurotroneStateLeaseError) &&
           !(error instanceof AggregateError) &&
-          error.name === "OStateLeaseError" &&
+          error.name === "AurotroneStateLeaseError" &&
           "code" in error &&
           error.code === "AUROTRONE_STATE_LEASE_STORAGE_FAILED" &&
           error.cause instanceof Error &&
@@ -89,7 +89,7 @@ export async function acquireOStateLease(params: {
         if (
           !foreignLockCause &&
           !(
-            error instanceof OStateLeaseError &&
+            error instanceof AurotroneStateLeaseError &&
             error.code === "AUROTRONE_STATE_LEASE_STORAGE_FAILED"
           ) &&
           !isSqliteLockError(error) &&
@@ -102,7 +102,7 @@ export async function acquireOStateLease(params: {
           throw error;
         }
         const failure =
-          error instanceof OStateLeaseError ? error.cause : (foreignLockCause ?? error);
+          error instanceof AurotroneStateLeaseError ? error.cause : (foreignLockCause ?? error);
         if (isSqliteLockError(failure)) {
           assertCurrent();
           const remainingMs = deadline - performance.now();
@@ -123,7 +123,7 @@ export async function acquireOStateLease(params: {
             }
           }
         }
-        throw new OStateLeaseAcquisitionError(
+        throw new AurotroneStateLeaseAcquisitionError(
           params.label,
           {
             kind: "store-unavailable",
@@ -140,7 +140,7 @@ export async function acquireOStateLease(params: {
       assertCurrent();
       const now = performance.now();
       if (now >= deadline) {
-        throw new OStateLeaseAcquisitionError(params.label, outcome);
+        throw new AurotroneStateLeaseAcquisitionError(params.label, outcome);
       }
       if (!waitReported) {
         waitReported = true;

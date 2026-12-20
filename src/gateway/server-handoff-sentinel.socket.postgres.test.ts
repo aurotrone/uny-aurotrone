@@ -19,14 +19,14 @@ import {
   resolveManagedUpdateLeaseDatabasePath,
 } from "../infra/update-managed-service-handoff-lease.js";
 import type { ManagedHandoffSentinelRequest } from "../infra/update-managed-service-handoff-sentinel.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { startGatewayServer } from "./server.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 import { acquireGatewayE2ePortBlock, startClaimedGateway } from "./test-helpers.listener.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection =
   typeof configured === "string" ? configured : process.env.AUROTRONE_HANDOFF_TEST_CONNECTION;
 const runtimeUrl = resolveRuntimeWorkerUrl({
@@ -37,7 +37,7 @@ const runtimeUrl = resolveRuntimeWorkerUrl({
 
 describe.skipIf(!connection)("managed handoff successor socket on PostgreSQL", () => {
   it("discovers the live successor and records through its authenticated socket from a fresh child", async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "handoff-successor-socket",
       env: {
         ...KERNEL_TEST_ENV,
@@ -105,10 +105,10 @@ describe.skipIf(!connection)("managed handoff successor socket on PostgreSQL", (
       );
       await server.startupSettled;
       {
-        using anchor = openNodeSqliteDatabase(resolveOStateSqlitePath(state.env), {
+        using anchor = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(state.env), {
           readOnly: true,
         });
-        const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get();
+        const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
         if (typeof row?.schema !== "string") {
           throw new Error("Missing PostgreSQL anchor");
         }

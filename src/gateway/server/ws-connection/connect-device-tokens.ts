@@ -9,10 +9,10 @@ import { captureGatewayCredentialAuthPolicy } from "../../auth-policy.js";
 import { CONTROL_UI_ROLE_REFRESH_CAP } from "../../control-ui-bootstrap-contract.js";
 import { retireSupersededDeviceTokenClients } from "../../device-token-client-lifecycle.js";
 import {
-  oIdPeerKeyOf,
+  aurotroneIdPeerKeyOf,
   recordDeviceTokenPeer,
-  recordTokenlessOIdOperator,
-} from "../../o-id/device-token-binding.js";
+  recordTokenlessAurotroneIdOperator,
+} from "../../aurotrone-id/device-token-binding.js";
 import {
   isOperatorRoleEnforcedFor,
   operatorRoleSubject,
@@ -52,7 +52,7 @@ type DeviceTokenContext = Pick<
 > & {
   connectParams?: Pick<GatewayConnectPhaseContext["connectParams"], "caps">;
   handler: {
-    ingressAttribution: Parameters<typeof oIdPeerKeyOf>[0];
+    ingressAttribution: Parameters<typeof aurotroneIdPeerKeyOf>[0];
     clients: Iterable<GatewayWsClient>;
   };
 };
@@ -87,7 +87,7 @@ async function issueGatewayConnectDeviceTokens(params: {
           generation: sessionSharedGatewaySessionGeneration,
         }
       : undefined;
-  const nodePrincipal = role === "node" ? state.authResult.oId : undefined;
+  const nodePrincipal = role === "node" ? state.authResult.aurotroneId : undefined;
   const trustedProxyCliUi = params.issueToTrustedProxyCliUi && !isBrowserOperatorUi && !isWebchat;
   const issuedDeviceGrant =
     (!trustedProxyAuthOk || trustedProxyCliUi || params.person) &&
@@ -105,7 +105,7 @@ async function issueGatewayConnectDeviceTokens(params: {
           approval:
             nodePrincipal?.kind === "node" && nodePrincipal.authority
               ? {
-                  approvedVia: "o-id-node",
+                  approvedVia: "aurotrone-id-node",
                   peerKey: nodePrincipal.peerKey,
                   authority: nodePrincipal.authority,
                 }
@@ -191,21 +191,21 @@ export function createGatewayConnectDeviceTokenPreparation(
     const tokensStartedAt = performance.now();
     const personal =
       role === "operator" &&
-      authResult.oId?.kind !== "owner" &&
+      authResult.aurotroneId?.kind !== "owner" &&
       Boolean(
         authResult.deviceTokenPerson || (isPersonalCredentialUi(state) && authResult.user?.trim()),
       );
     const tokenless = Boolean(
       state.remoteIngressPrincipal ||
       authResult.delegation ||
-      authResult.oId?.kind === "member" ||
-      (authResult.oId?.kind === "node" &&
-        authResult.oId.authority &&
-        "v" in authResult.oId.authority) ||
+      authResult.aurotroneId?.kind === "member" ||
+      (authResult.aurotroneId?.kind === "node" &&
+        authResult.aurotroneId.authority &&
+        "v" in authResult.aurotroneId.authority) ||
       (!personal &&
         role === "operator" &&
-        authResult.oId?.kind !== "owner" &&
-        (isOperatorRoleEnforcedFor(configSnapshot, subject) || subject.oIdMember) &&
+        authResult.aurotroneId?.kind !== "owner" &&
+        (isOperatorRoleEnforcedFor(configSnapshot, subject) || subject.aurotroneIdMember) &&
         authResult.user?.trim()),
     );
     if (personal && tokenless && state.device && previousIdentity) {
@@ -247,7 +247,7 @@ export function createGatewayConnectDeviceTokenPreparation(
             onTokensRetired,
           });
 
-    const issuedPeerKey = oIdPeerKeyOf(context.handler.ingressAttribution);
+    const issuedPeerKey = aurotroneIdPeerKeyOf(context.handler.ingressAttribution);
     if (issuedPeerKey && state.device) {
       for (const issued of [deviceToken, ...bootstrapDeviceTokens]) {
         if (issued) {
@@ -261,7 +261,7 @@ export function createGatewayConnectDeviceTokenPreparation(
       if (role === "operator" && !deviceToken && state.isControlUi) {
         const current = await getPairedDevice(state.device.id);
         if (current?.clientId === GATEWAY_CLIENT_IDS.CONTROL_UI) {
-          await recordTokenlessOIdOperator(state.device.id, issuedPeerKey);
+          await recordTokenlessAurotroneIdOperator(state.device.id, issuedPeerKey);
         }
       }
     }
@@ -281,7 +281,7 @@ export async function completeGatewayConnectDeviceTokens(
     | "isDeviceTokenSubjectCurrent"
   >,
   profile:
-    | { profileId: string; oIdAccountIds?: readonly string[]; isCurrent: () => boolean }
+    | { profileId: string; aurotroneIdAccountIds?: readonly string[]; isCurrent: () => boolean }
     | undefined,
   finalScopes?: string[],
 ): Promise<void> {
@@ -292,7 +292,7 @@ export async function completeGatewayConnectDeviceTokens(
   delete state.prepareDeviceTokens;
   const subject = operatorRoleSubject(profile);
   const isSubjectCurrent = () =>
-    state.authResult.oId?.kind === "owner" || profile?.isCurrent() !== false;
+    state.authResult.aurotroneId?.kind === "owner" || profile?.isCurrent() !== false;
   state.isDeviceTokenSubjectCurrent = isSubjectCurrent;
   const tokens = await prepare(subject, isSubjectCurrent, finalScopes);
   if (!isSubjectCurrent()) {

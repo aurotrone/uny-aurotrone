@@ -27,7 +27,7 @@ vi.mock("../lib/idle-import.ts", async (original) => {
   };
 });
 // mock-isolation: simulate a failed owner-action chunk before its exports can run.
-vi.mock("../lib/o-id/open-browser-approval.ts", () => {
+vi.mock("../lib/aurotrone-id/open-browser-approval.ts", () => {
   throw new Error("Owner action unavailable");
 });
 let store: ReturnType<typeof createSidebarAttentionStore> | undefined;
@@ -42,7 +42,7 @@ afterEach(() => {
 
 async function mountAttention(entries?: SidebarInboxEntry[]) {
   const sources = {
-    config: { current: { oIdEnabled: false }, subscribe: () => () => undefined },
+    config: { current: { aurotroneIdEnabled: false }, subscribe: () => () => undefined },
     gateway: {
       snapshot: { phase: "connected", client: null, hello: null },
       connection: { gatewayUrl: "" },
@@ -66,7 +66,7 @@ async function mountAttention(entries?: SidebarInboxEntry[]) {
     ...sources,
     sidebarAttention: store,
   } as unknown as ApplicationContext);
-  const element = document.createElement("o-sidebar-attention");
+  const element = document.createElement("aurotrone-sidebar-attention");
   provider.append(element);
   document.body.append(provider);
   await waitForSolid(() => expect(element.querySelector("button")).not.toBeNull());
@@ -110,7 +110,7 @@ it("refreshes recovery even when the outer owner-action chunk fails to load", as
   const { trigger } = await mountAttention([
     {
       type: "attention",
-      kind: "AurotroneIdKeys",
+      kind: "openAuroIdKeys",
       category: "system",
       severity: "error",
       icon: "key",
@@ -119,10 +119,10 @@ it("refreshes recovery even when the outer owner-action chunk fails to load", as
       signature: "recovery",
       dismissal: null,
       requiresAction: true,
-      action: { kind: "AurotroneIdRecovery", label: "Recover" },
+      action: { kind: "openAuroIdRecovery", label: "Recover" },
     },
   ]);
-  const refresh = vi.spyOn(store!, "refreshOId");
+  const refresh = vi.spyOn(store!, "refreshAurotroneId");
   trigger.click();
   await vi.dynamicImportSettled();
   await waitForSolid(() => expect(document.querySelector(".sidebar-issues-panel")).not.toBeNull());

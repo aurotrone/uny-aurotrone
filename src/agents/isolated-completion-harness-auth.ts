@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import { reconcileAuthProfileQuotaBlocks } from "./auth-profiles/usage.js";
 import type { resolveModelAsync } from "./embedded-agent-runner/model.js";
@@ -24,7 +24,7 @@ export async function prepareIsolatedHarnessAuth(params: {
   harness: Pick<AgentHarness, "id" | "authBootstrap">;
   provider: string;
   request: { model: string; authProfileId?: string; abortSignal?: AbortSignal };
-  context: { config: OConfig; agentId: string; agentDir: string; workspaceDir: string };
+  context: { config: AurotroneConfig; agentId: string; agentDir: string; workspaceDir: string };
   snapshot: PreparedModelRuntimeSnapshot;
   resolveAuthorizedModel: typeof resolveModelAsync;
   assertCurrent: () => void;

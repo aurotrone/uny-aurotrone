@@ -88,7 +88,7 @@ async function fetchJoinPayload(
     signal?.throwIfAborted();
     const guarded = await fetchWithSsrFGuard({
       url: target.toString(),
-      auditContext: "o-connect-join",
+      auditContext: "aurotrone-connect-join",
       maxRedirects: 0,
       requireHttps: target.protocol === "https:",
       timeoutMs: JOIN_FETCH_TIMEOUT_MS,
@@ -228,7 +228,7 @@ export function registerConnectCli(program: Command): void {
   addNodeCommandOptions(
     program.command("connect").description("Connect this machine to an Aurotrone Gateway as a node"),
   )
-    .argument("[target]", "o-node URL, oc-pair URL, setup code, or HTTPS Gateway join URL")
+    .argument("[target]", "aurotrone-node URL, oc-pair URL, setup code, or HTTPS Gateway join URL")
     .option("--service", "Install and run the node host as an OS service", false)
     .option("--ephemeral", "Run as an environment-managed disposable session host", false)
     .option(
@@ -238,7 +238,7 @@ export function registerConnectCli(program: Command): void {
     )
     .option("--target-file <path>", "Read the connect target from a private file and remove it")
     .option("--display-name <name>", "Override the node display name")
-    .option("--discovery-url <url>", "Discovery API origin for an o-node invitation")
+    .option("--discovery-url <url>", "Discovery API origin for an aurotrone-node invitation")
     .addHelpText(
       "after",
       () =>
@@ -266,13 +266,13 @@ export function registerConnectCli(program: Command): void {
         if (!resolvedTarget) {
           throw new Error(formatMissingTargetError(opts, await loadResumableNodeHostGateway()));
         }
-        if (URL.parse(resolvedTarget)?.protocol === "o-node:") {
+        if (URL.parse(resolvedTarget)?.protocol === "aurotrone-node:") {
           if (opts.ephemeral || opts.sessionHost) {
             throw new Error(
               "Aurotrone ID node invitations do not support --ephemeral or --session-host.",
             );
           }
-          const { runNodeJoin } = await import("../node-host/o-id-join.js");
+          const { runNodeJoin } = await import("../node-host/aurotrone-id-join.js");
           await runNodeJoin(resolvedTarget, {
             service: opts.service,
             discoveryUrl: opts.discoveryUrl,
@@ -283,7 +283,7 @@ export function registerConnectCli(program: Command): void {
           return;
         }
         if (opts.discoveryUrl !== undefined) {
-          throw new Error("--discovery-url requires an o-node invitation link.");
+          throw new Error("--discovery-url requires an aurotrone-node invitation link.");
         }
         const joinTarget = parseJoinTarget(resolvedTarget);
         const signal = joinTarget ? getAsyncWorkSignal() : undefined;

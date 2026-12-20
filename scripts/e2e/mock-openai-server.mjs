@@ -496,7 +496,7 @@ function progressDraftEvents(body, bodyText) {
       return null;
     }
     return preambleThenToolCallEvents("Checking the workspace before answering.", "exec", {
-      command: "sleep 2 && echo o-draft-proof",
+      command: "sleep 2 && echo aurotrone-draft-proof",
     });
   }
   return responseEvents("AUROTRONE_E2E_DRAFTPROOF");
@@ -824,7 +824,7 @@ const server = http.createServer((req, res) => {
     if (req.method === "GET" && url.pathname === "/v1/models") {
       writeJson(res, 200, {
         object: "list",
-        data: [{ id: "gpt-5.6-luna", object: "model", owned_by: "o-e2e" }],
+        data: [{ id: "gpt-5.6-luna", object: "model", owned_by: "aurotrone-e2e" }],
       });
       return;
     }
@@ -945,7 +945,7 @@ const server = http.createServer((req, res) => {
             body.stream !== false,
             "Checking the workspace before answering.",
             "exec",
-            { command: "sleep 2 && echo o-draft-proof" },
+            { command: "sleep 2 && echo aurotrone-draft-proof" },
           );
           return;
         }

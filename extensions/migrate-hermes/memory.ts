@@ -3,14 +3,14 @@ import {
   createMigrationItem,
   MIGRATION_REASON_TARGET_EXISTS,
   summarizeMigrationItems,
-} from "o/plugin-sdk/migration";
-import { resolvePlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
+} from "aurotrone/plugin-sdk/migration";
+import { resolvePlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
 import type {
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type { HermesSource } from "./source.js";
 
 const MIGRATION_REASON_TARGET_NOT_REGULAR = "target is not a regular file";

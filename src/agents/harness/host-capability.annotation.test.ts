@@ -25,7 +25,7 @@ import {
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { readClosedTranscriptTurnInDatabase } from "../../config/sessions/session-accessor.transcript-range.worker.js";
 import * as sessionMessageRewrite from "../../config/sessions/session-message-rewrite.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPassthroughEngineMethods } from "../../context-engine/context-engine.test-support.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import { createWorkerSessionPlacementStore } from "../../gateway/worker-environments/placement-store.js";
@@ -42,12 +42,12 @@ import type {
   UserTurnTranscriptAnnotation,
 } from "../../sessions/user-turn-transcript.types.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeMessagesForLlmBoundary } from "../embedded-agent-runner/run/attempt-llm-boundary.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { convertToLlm } from "../sessions/messages.js";
@@ -84,12 +84,12 @@ function nativeAnnotation(
 async function withAdmission(
   run: (fixture: Awaited<ReturnType<typeof prepareAdmission>>) => Promise<void>,
   options: Partial<Pick<CreateUserTurnTranscriptRecorderParams, "input" | "beforeMessageWrite">> & {
-    config?: OConfig;
+    config?: AurotroneConfig;
     persist?: boolean;
     cronBaseKey?: string;
   } = {},
 ) {
-  await withOTestState({ label: "admission-annotation" }, async (state) => {
+  await withAurotroneTestState({ label: "admission-annotation" }, async (state) => {
     setRuntimeConfigSnapshot(options.config ?? {}, options.config);
     const fixture = await prepareAdmission(
       path.join(state.sessionsDir(), "sessions.json"),
@@ -133,7 +133,7 @@ async function prepareAdmission(
     lifecycleRevision: "initial",
   });
   const patchSession = (patch: Record<string, unknown>) =>
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         writeSessionEntry(database, target.sessionKey, {
           ...expectDefined(loadSessionEntry(target), "session"),
@@ -260,7 +260,7 @@ describe("host-owned current admission annotation", () => {
           expect(refreshed.generation).not.toBe(original.generation);
           expect(f.recorder.getPersistedMessage?.()).toMatchObject({
             content: "prompt",
-            __o: { ...nativeAnnotation(), runId: f.attempt.runId },
+            __aurotrone: { ...nativeAnnotation(), runId: f.attempt.runId },
           });
           const after = await loadTranscriptEvents(f.target);
           expect(after).toHaveLength(before.length);
@@ -448,7 +448,7 @@ describe("host-owned current admission annotation", () => {
         const updates = vi.fn();
         const unsubscribe = onInternalSessionTranscriptUpdate(updates);
         try {
-          const { db } = openOAgentDatabase({ agentId: "main" });
+          const { db } = openAurotroneAgentDatabase({ agentId: "main" });
           const searchRows = () =>
             db
               .prepare("SELECT * FROM session_transcript_fts WHERE session_id = ?")
@@ -491,7 +491,7 @@ describe("host-owned current admission annotation", () => {
           expect(f.recorder.getPersistedMessage?.()).toMatchObject({
             content: "prompt",
             provenance,
-            __o: {
+            __aurotrone: {
               mirrorIdentity: "native-turn:prompt",
               upstreamUserText: "native prompt",
             },
@@ -667,7 +667,7 @@ describe("host-owned current admission annotation", () => {
   it("revalidates the captured host-owned worker claim inside the write transaction", async () => {
     await withAdmission(async (f) => {
       const placements = createWorkerSessionPlacementStore();
-      seedAttachedPlacementEnvironment(openOStateDatabase(), {
+      seedAttachedPlacementEnvironment(openAurotroneStateDatabase(), {
         environmentId: "annotation-worker",
         sessionId: f.target.sessionId,
         ownerEpoch: 7,
@@ -762,8 +762,8 @@ describe("host-owned current admission annotation", () => {
       {
         beforeMessageWrite: ({ message }) => ({
           ...message,
-          __o: {
-            ...asOptionalRecord(Reflect.get(message, "__o")),
+          __aurotrone: {
+            ...asOptionalRecord(Reflect.get(message, "__aurotrone")),
             ...nativeAnnotation(),
             runId: "another-run",
           },

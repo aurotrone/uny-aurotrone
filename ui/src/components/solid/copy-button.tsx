@@ -25,7 +25,7 @@ export function CopyButton(props: {
         let feedback!: HTMLSpanElement;
         const [outcome, setOutcome] = createSignal<string>();
         return (
-          <o-tooltip
+          <aurotrone-tooltip
             prop:content={(props.iconFeedback && outcome()) || label()}
             prop:describe={false}
           >
@@ -64,7 +64,7 @@ export function CopyButton(props: {
               </span>
             </button>
             <span ref={(element) => (feedback = element)} data-copy-feedback role="status" hidden />
-          </o-tooltip>
+          </aurotrone-tooltip>
         );
       }}
     </For>

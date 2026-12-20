@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveQaArtifactPath } from "./cli-paths.js";
 import { buildQaOccurrenceEvidenceSummary } from "./evidence-summary.js";

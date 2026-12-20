@@ -3,7 +3,7 @@ import type {
   ImageGenerationProviderPlugin,
   MediaUnderstandingProviderPlugin,
   MusicGenerationProviderPlugin,
-  OPluginApi,
+  AurotronePluginApi,
   ProviderPlugin,
   RealtimeTranscriptionProviderPlugin,
   SpeechProviderPlugin,
@@ -14,7 +14,7 @@ import type {
 export { createCapturedPluginRegistration };
 
 type RegistrablePlugin = {
-  register(api: OPluginApi): void;
+  register(api: AurotronePluginApi): void;
 };
 
 export type RegisteredProviderCollections = {
@@ -29,7 +29,7 @@ export type RegisteredProviderCollections = {
 };
 
 export async function registerSingleProviderPlugin(params: {
-  register(api: OPluginApi): void;
+  register(api: AurotronePluginApi): void;
 }): Promise<ProviderPlugin> {
   const captured = createCapturedPluginRegistration();
   params.register(captured.api);

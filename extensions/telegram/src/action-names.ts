@@ -1,4 +1,4 @@
-import type { ChannelMessageActionName } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageActionName } from "aurotrone/plugin-sdk/channel-contract";
 
 export const TELEGRAM_MESSAGE_ACTION_MAP = {
   delete: "deleteMessage",

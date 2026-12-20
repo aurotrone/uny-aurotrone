@@ -110,8 +110,8 @@ suite.define(() => {
           });
           const stamp = () =>
             document.documentElement.classList.add(
-              "o-native-macos",
-              "o-native-web-chrome",
+              "aurotrone-native-macos",
+              "aurotrone-native-web-chrome",
             );
           if (document.documentElement) {
             stamp();
@@ -123,7 +123,7 @@ suite.define(() => {
           methodResponses: {
             "logs.tail": {
               cursor: logLines.length,
-              file: "/tmp/o/o-2026-07-21.log",
+              file: "/tmp/aurotrone/aurotrone-2026-07-21.log",
               lines: logLines,
               reset: true,
             },
@@ -178,7 +178,7 @@ suite.define(() => {
           methodResponses: {
             "logs.tail": {
               cursor: logLines.length,
-              file: "/tmp/o/o-2026-07-21.log",
+              file: "/tmp/aurotrone/aurotrone-2026-07-21.log",
               lines: logLines,
               reset: true,
             },

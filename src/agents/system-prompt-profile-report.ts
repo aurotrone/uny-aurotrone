@@ -31,11 +31,11 @@ const toolFields = ownerDefaults.flatMap(([tool, defaults]) =>
   Object.keys(defaults).map((key) => ({
     tool,
     key,
-    field: `/o.ai/embedded/chat/defaults/tools/${tool}/${key}`,
+    field: `/aurotrone.ai/embedded/chat/defaults/tools/${tool}/${key}`,
   })),
 );
-const catalogPath = "/o.ai/embedded/chat/defaults/tools/catalog";
-const workspacePath = "/o.ai/embedded/chat/defaults/workspaceContext";
+const catalogPath = "/aurotrone.ai/embedded/chat/defaults/tools/catalog";
+const workspacePath = "/aurotrone.ai/embedded/chat/defaults/workspaceContext";
 const fields = new Set([
   catalogPath,
   workspacePath,

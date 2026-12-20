@@ -10,12 +10,12 @@ import {
 } from "../gateway/managed-image-record-store.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { createTempHomeEnv, type TempHomeEnv } from "../test-utils/temp-home.js";
 import { markTrustedGeneratedHtmlPath } from "./web-media.js";
@@ -26,9 +26,9 @@ describe("cleanOldMedia managed-subtree retention", () => {
   let owner: ReturnType<typeof acquireGatewayStateOwner>;
 
   beforeAll(async () => {
-    tempHome = await createTempHomeEnv("o-test-home-");
+    tempHome = await createTempHomeEnv("aurotrone-test-home-");
     store = await import("./store.js");
-    const { path: databasePath } = openOStateDatabase();
+    const { path: databasePath } = openAurotroneStateDatabase();
     owner = acquireGatewayStateOwner({
       databasePath,
       payload: {
@@ -41,8 +41,8 @@ describe("cleanOldMedia managed-subtree retention", () => {
   });
 
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     owner.release();
     await tempHome.restore();
   });
@@ -165,10 +165,10 @@ describe("cleanOldMedia managed-subtree retention", () => {
       size: staleManagedOutgoing.size,
     });
 
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     const marker = executeSqliteQueryTakeFirstSync(
       db,
-      getNodeSqliteKysely<Pick<OStateKyselyDatabase, "outbound_media_provenance">>(db)
+      getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "outbound_media_provenance">>(db)
         .selectFrom("outbound_media_provenance")
         .select("realpath")
         .where("realpath", "=", staleOutbound.path),

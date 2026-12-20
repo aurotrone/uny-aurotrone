@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, vi, type MockInstan
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ConfigSnapshotReadOptions } from "../config/io.types.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV } from "../daemon/constants.js";
 import { loggingState } from "../logging/state.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -151,7 +151,7 @@ const progressDoneMock = vi.hoisted(() => vi.fn());
 const createCliProgressMock = vi.hoisted(() => vi.fn(() => ({ done: progressDoneMock })));
 const loadConfigMock = vi.hoisted(() =>
   vi.fn<
-    (...args: Parameters<typeof import("../config/io.js").readBestEffortConfig>) => OConfig
+    (...args: Parameters<typeof import("../config/io.js").readBestEffortConfig>) => AurotroneConfig
   >(() => ({})),
 );
 const readSourceConfigBestEffortMock = vi.hoisted(() => vi.fn(async () => ({})));
@@ -284,7 +284,7 @@ vi.mock("../utils.js", async (importOriginal) => ({
   pinConfigDir: vi.fn(),
 }));
 
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 
 vi.mock("../infra/runtime-guard.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/runtime-guard.js")>()),

@@ -67,7 +67,7 @@ import {
   buildSystemUpdateMessage,
 } from "./runtime-context-prompt.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-99495-boundary-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-99495-boundary-");
 const TS = 1717570800000;
 const options = { timezone: "UTC" };
 const user = (text: string, timestamp = TS): UserMessage => ({
@@ -96,7 +96,7 @@ const carrier = (content: string, timestamp = TS): AgentMessage => ({
   customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
   content,
   display: false,
-  details: { source: "o-runtime-context", runtimeContextCarrier: true },
+  details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
   timestamp,
 });
 function toolRound(round: number, api: "openai-completions" | "openai-responses"): AgentMessage[] {
@@ -484,7 +484,7 @@ describe("prompt-cache boundary regressions", () => {
               : []),
           ],
           errorMessage: "private provider diagnostic",
-          __o: { runId: "first-run", itemId: "first-item" },
+          __aurotrone: { runId: "first-run", itemId: "first-item" },
         };
         const messages = [
           user("First question"),
@@ -507,7 +507,7 @@ describe("prompt-cache boundary regressions", () => {
             provider: failed.provider,
             model: failed.model,
             content: [{ type: "text" as const, text: "Recovered reply." }],
-            __o: { runId: "recovered-run", itemId: "recovered-item" },
+            __aurotrone: { runId: "recovered-run", itemId: "recovered-item" },
           },
           staged,
           operator,
@@ -685,7 +685,7 @@ describe("prompt-cache boundary regressions", () => {
     const late = expectDefined(persisted.at(-1), "persisted late-media turn");
     expect(next).toHaveLength(sent.length + 1);
     expect(next.slice(0, sent.length)).toEqual(sent);
-    expect(late).toMatchObject({ content: "", __o: { lateMedia: true } });
+    expect(late).toMatchObject({ content: "", __aurotrone: { lateMedia: true } });
     expect(next.at(-1)).toMatchObject({
       content: `${buildTimestampPrefix(new Date(TS), options)}[media attached: ${mediaPath}]`,
     });
@@ -757,7 +757,7 @@ describe("prompt-cache boundary regressions", () => {
     const transcriptMessage = {
       ...runtimeMessage,
       content: "The launch is Friday",
-      __o: { senderId: "alice-id", senderName: "Alice", senderUsername: "alice" },
+      __aurotrone: { senderId: "alice-id", senderName: "Alice", senderUsername: "alice" },
     };
     const boundaryOptions = {
       ...options,

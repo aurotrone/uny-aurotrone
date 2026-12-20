@@ -91,7 +91,7 @@ async function withStatusFixture(
   overrides: InvocationEnvironment,
   run: (accountHome: string, print: StatusPrinter) => Promise<void>,
 ): Promise<void> {
-  await withTestDir({ prefix: "o-status-install-hints-" }, async (accountHome) => {
+  await withTestDir({ prefix: "aurotrone-status-install-hints-" }, async (accountHome) => {
     vi.spyOn(os, "homedir").mockReturnValue(accountHome);
     vi.spyOn(os, "userInfo").mockImplementation(() => ({
       uid: 1000,
@@ -170,7 +170,7 @@ async function createStatus(surface: StatusSurface, accountHome: string): Promis
   } else if (surface === "cached-label") {
     status.service.runtime = { status: "running", pid: 4242, cachedLabel: true };
   } else if (surface === "version-mismatch") {
-    status.cli = { version: "2026.6.35", entrypoint: path.join(accountHome, "bin/o") };
+    status.cli = { version: "2026.6.35", entrypoint: path.join(accountHome, "bin/aurotrone") };
     status.service.targetRole = "target";
     status.service.layout = {
       execStart: "/usr/bin/node /service-install/dist/index.js gateway",
@@ -385,7 +385,7 @@ describe("eligible status recovery", () => {
                 AUROTRONE_PROFILE: "work",
                 AUROTRONE_STATE_DIR: path.join(accountHome, ".aurotrone-work"),
                 AUROTRONE_CONFIG_PATH: path.join(accountHome, ".aurotrone-work", "aurotrone.json"),
-                AUROTRONE_LAUNCHD_LABEL: "ai.o.work",
+                AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.work",
               }
             : kind === "config-audit"
               ? { AUROTRONE_SERVICE_REPAIR_POLICY: "external" }
@@ -407,7 +407,7 @@ describe("eligible status recovery", () => {
             expect(output).toContain("The Gateway did not report its own version");
           }
           if (kind === "cached-label") {
-            expect(output).toContain("launchctl bootout gui/$UID/ai.o.gateway");
+            expect(output).toContain("launchctl bootout gui/$UID/ai.aurotrone.gateway");
           }
         },
       );

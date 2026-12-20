@@ -1,4 +1,4 @@
-import { isSenderIdAllowed } from "o/plugin-sdk/allow-from";
+import { isSenderIdAllowed } from "aurotrone/plugin-sdk/allow-from";
 import {
   projectChannelCommandText,
   type BuildChannelInboundEventContextAsyncParams,
@@ -8,13 +8,13 @@ import {
   formatInboundMediaUnavailableText,
   resolveEnvelopeFormatOptions,
   toLocationContext,
-} from "o/plugin-sdk/channel-inbound";
-import { normalizeCommandBody } from "o/plugin-sdk/command-surface";
-import { resolveChannelContextVisibilityMode } from "o/plugin-sdk/context-visibility-runtime";
-import { timestampMsToIsoString } from "o/plugin-sdk/number-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { evaluateSupplementalContextVisibility } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { normalizeCommandBody } from "aurotrone/plugin-sdk/command-surface";
+import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
+import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { evaluateSupplementalContextVisibility } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeAllowFrom } from "./bot-access.js";
 import type { BuildTelegramInboundContextPayloadParams } from "./bot-message-context.session.types.js";
 import type {

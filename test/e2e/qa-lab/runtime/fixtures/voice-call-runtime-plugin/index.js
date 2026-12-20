@@ -30,7 +30,7 @@ export default {
               request.onToolCall?.({
                 itemId: "qa-consult-item",
                 callId: "qa-consult-call",
-                name: "o_agent_consult",
+                name: "aurotrone_agent_consult",
                 args: {
                   question: "Use the embedded agent context to identify the caller request.",
                   context: "Realtime provider context marker: VOICE-CONSULT-42",
@@ -58,7 +58,7 @@ export default {
       },
     });
     api.registerGatewayMethod("qa.voiceCall.streamSession", async ({ params, respond }) => {
-      const coordinator = globalThis[Symbol.for("o.voice-call.runtimeCoordinator")];
+      const coordinator = globalThis[Symbol.for("aurotrone.voice-call.runtimeCoordinator")];
       const runtime = await coordinator?.current?.ensureRuntime();
       const callId = typeof params?.callId === "string" ? params.callId : "";
       const call = runtime?.manager?.getCall?.(callId);

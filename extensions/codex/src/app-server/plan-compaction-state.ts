@@ -1,8 +1,8 @@
 import { Buffer } from "node:buffer";
-import type { EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
-import type { AgentPlanStep } from "o/plugin-sdk/channel-outbound";
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
-import { stripInvisibleUnicode } from "o/plugin-sdk/web-content-extractor";
+import type { EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentPlanStep } from "aurotrone/plugin-sdk/channel-outbound";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { stripInvisibleUnicode } from "aurotrone/plugin-sdk/web-content-extractor";
 import type { CodexAppServerClient } from "./client.js";
 import { isJsonObject } from "./protocol.js";
 

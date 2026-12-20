@@ -3,8 +3,8 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { readOStateLease } from "../state/o-state-lease-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { readAurotroneStateLease } from "../state/aurotrone-state-lease-store.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { readTranscriptExportOwnership } from "../transcripts/store-sqlite-read.js";
 import { transcriptSessionExportKey, TranscriptsStore } from "../transcripts/store.js";
@@ -61,7 +61,7 @@ it("retains the export lease while accepted bookkeeping has an unknown settlemen
     });
   const result = store.materializeSessionArtifacts(session, "metadata");
   const observed = observeSettlement(result);
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   const identity = { scope: "meeting-transcript.export", key: transcriptSessionExportKey(session) };
   try {
     await Promise.race([
@@ -72,7 +72,7 @@ it("retains the export lease while accepted bookkeeping has an unknown settlemen
     ]);
     await setImmediate();
     expect(observed.settled).toBe(false);
-    const lease = readOStateLease(database.db, identity);
+    const lease = readAurotroneStateLease(database.db, identity);
     expect(lease).toBeDefined();
     expect(readTranscriptExportOwnership(database.db, session)?.export_pending_json).toBe(
       '["metadata.json"]',
@@ -84,7 +84,7 @@ it("retains the export lease while accepted bookkeeping has an unknown settlemen
       error: new Error("Export bookkeeping settlement is unknown"),
     });
     await expect(result).rejects.toMatchObject({ code: "outcome-unknown" });
-    expect(readOStateLease(database.db, identity)).toEqual(lease);
+    expect(readAurotroneStateLease(database.db, identity)).toEqual(lease);
     expect(existsSync(store.sessionDir(session))).toBe(false);
   } finally {
     settlement.resolve({ kind: "completed" });

@@ -1,5 +1,5 @@
 import type { CreateSessionOptions } from "@microsoft/copilot-sdk";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   buildCredentialSafetyPrompt,
   buildDelegationGuidanceSection,
@@ -8,11 +8,11 @@ import {
   resolveAgentHarnessBeforePromptBuildResult,
   resolveMainSessionDelegationMode,
   runAgentHarnessLlmInputHook,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   normalizeUniqueStringEntries,
   readNonEmptyStringPreservingWhitespace as readNonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readResolvedAttemptPath, type resolvePoolAcquire } from "./attempt-config.js";
 import { isRawCopilotModelRun } from "./attempt-mode.js";
 import {
@@ -31,7 +31,7 @@ import { createCopilotUserInputBridge } from "./user-input-bridge.js";
 import { loadCopilotWorkspaceInstructions } from "./workspace-bootstrap.js";
 
 const COPILOT_HARNESS_IDENTITY =
-  "You are a personal agent running inside O. Your available Aurotrone capabilities are policy-filtered for this turn; use only the exact tools exposed to you.";
+  "You are a personal agent running inside Aurotrone. Your available Aurotrone capabilities are policy-filtered for this turn; use only the exact tools exposed to you.";
 
 export async function createCopilotSessionSetup(params: {
   attempt: AttemptParamsLike;

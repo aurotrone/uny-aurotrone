@@ -11,7 +11,7 @@ import {
   loadExactSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { activeExecRequestOwners } from "../infra/exec-request-context.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { reportGitHubPublicationTranscript } from "./github-publication-transcript.js";
@@ -72,7 +72,7 @@ it("binds native chat.send through stop, resume, and completed-turn follow-up", 
     plugins: { slots: { memory: "none" } },
     tools: { profile: "minimal" },
     gateway: { auth: { mode: "token", token: "first-turn-test" } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   gateway = await startGatewayWithClient({
     cfg,
     configPath: state.configPath,
@@ -208,8 +208,8 @@ it("binds native chat.send through stop, resume, and completed-turn follow-up", 
   expect(events).toContainEqual(
     expect.objectContaining({
       message: expect.objectContaining({
-        oDisplayContent: [{ type: "text", text: partial }],
-        oAbort: { aborted: true, origin: "stop-command", runId },
+        aurotroneDisplayContent: [{ type: "text", text: partial }],
+        aurotroneAbort: { aborted: true, origin: "stop-command", runId },
       }),
     }),
   );

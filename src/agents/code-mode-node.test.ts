@@ -425,7 +425,7 @@ it.each([
   "keeps workers warm across %s",
   async (scenario, rounds, concurrency, limits, maxWorkers) => {
     const parked = scenario === "concurrent continuations";
-    channel("o.memory.critical").publish({});
+    channel("aurotrone.memory.critical").publish({});
     const before = workerStarts();
     for (let round = 0; round < rounds; round++) {
       const results = await Promise.all(
@@ -445,7 +445,7 @@ it.each([
             return;
           }
           const result = waiting(outcome);
-          channel("o.memory.critical").publish({});
+          channel("aurotrone.memory.critical").publish({});
           expect(await resume(result)).toMatchObject({
             status: "completed",
             value: { json: "1" },
@@ -493,7 +493,7 @@ it("preserves published output when interrupting inherited JSON hooks", async ({
     import.meta.url,
   );
   const notifications = new BroadcastChannel(randomUUID());
-  const environmentKey = "o.codeModeTimeoutOutputTest";
+  const environmentKey = "aurotrone.codeModeTimeoutOutputTest";
   const previousEnvironment = getEnvironmentData(environmentKey);
   setEnvironmentData(environmentKey, notifications.name);
   const published = createDeferred();

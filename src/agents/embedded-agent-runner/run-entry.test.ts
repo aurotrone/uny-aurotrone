@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildReplyUsageState } from "../../auto-reply/reply/reply-usage-state.js";
 import { prepareSessionUsageUpdate } from "../../auto-reply/reply/session-usage.js";
 import * as runtimeConfig from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as runRegistry from "../../infra/agent-run-registry.js";
 import { resolveModelCostConfig } from "../../model-catalog/usage-pricing.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
@@ -494,7 +494,7 @@ describe("runEmbeddedAgentEntry", () => {
 
   it("honors configured endpoint equivalence when publishing a receipt", async () => {
     const row = { ...makeModel("team/chat"), responseModelEquivalent: true };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       models: { providers: { broker: { baseUrl: "https://broker.example/v1", models: [row] } } },
     };
     const result = await runReceipt(

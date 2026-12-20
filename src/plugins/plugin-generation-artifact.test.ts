@@ -43,7 +43,7 @@ it.each(["require", "import"] as const)(
     const source = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-optional-"));
     cleanups.push(() => fs.rmSync(source, { recursive: true, force: true }));
     const entry = path.join(source, "index.cjs");
-    const dependencyName = "o-capture-optional-fixture";
+    const dependencyName = "aurotrone-capture-optional-fixture";
     const load =
       mode === "require" ? `require('${dependencyName}')` : `await import('${dependencyName}')`;
     fs.writeFileSync(
@@ -254,12 +254,12 @@ it.each(["dependencies", "optionalDependencies", "peerDependencies"])(
     cleanups.push(() => fs.rmSync(source, { recursive: true, force: true }));
     fs.writeFileSync(
       path.join(source, "package.json"),
-      JSON.stringify({ [kind]: { "o-capture-missing-fixture": "1.0.0" } }),
+      JSON.stringify({ [kind]: { "aurotrone-capture-missing-fixture": "1.0.0" } }),
     );
     fs.writeFileSync(path.join(source, "index.cjs"), "exports.value = 'ready';");
     if (kind === "dependencies") {
       expect(() => capturePluginGenerationArtifact(source)).toThrow(
-        "Plugin dependency o-capture-missing-fixture is missing",
+        "Plugin dependency aurotrone-capture-missing-fixture is missing",
       );
     } else {
       const artifact = capturePluginGenerationArtifact(source);

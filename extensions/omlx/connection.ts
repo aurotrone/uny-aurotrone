@@ -1,14 +1,14 @@
-import type { OConfig } from "o/plugin-sdk/provider-auth";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 import {
   resolveProviderRequestHeaders,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
-import { resolveConfiguredSecretInputString } from "o/plugin-sdk/secret-input-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+import { resolveConfiguredSecretInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
 import { OMLX_DEFAULT_BASE_URL, OMLX_PROVIDER_ID } from "./defaults.js";
 
-type ConnectionContext = { config: OConfig; env: NodeJS.ProcessEnv };
+type ConnectionContext = { config: AurotroneConfig; env: NodeJS.ProcessEnv };
 
 export function withoutOmlxAuthentication(configured: ModelProviderConfig): ModelProviderConfig {
   const authHeaderNames = new Set(["authorization"]);

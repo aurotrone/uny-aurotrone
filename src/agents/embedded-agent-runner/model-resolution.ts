@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
 import type { AuthProfileCredential } from "../auth-profiles/types.js";
 import type { ModelFallbackRouteResolution } from "../model-fallback.types.js";
@@ -17,7 +17,7 @@ export async function resolveTieredModel(params: {
   modelId: string;
   requestedRouteResolution?: ModelFallbackRouteResolution;
   agentDir: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir: string;
   authProfileId?: string;
   authProfileMode?: AuthProfileCredential["type"] | "aws-sdk";

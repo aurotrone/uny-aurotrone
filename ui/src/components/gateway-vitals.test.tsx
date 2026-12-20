@@ -47,7 +47,7 @@ async function show(statuses: GatewayStatusSnapshot[]) {
     update(statuses);
   }
   flush();
-  await root.querySelector<TestSparkline>("o-sparkline")!.updateComplete;
+  await root.querySelector<TestSparkline>("aurotrone-sparkline")!.updateComplete;
 }
 
 describe("Gateway CPU attribution", () => {
@@ -72,7 +72,7 @@ describe("Gateway CPU attribution", () => {
     ).toEqual(["18%", "220%", "≈20%"]);
     const chart = root.querySelector<HTMLElement>(".sparkline-tile__chart")!;
     chart.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, clientX: 0 }));
-    await root.querySelector<TestSparkline>("o-sparkline")!.updateComplete;
+    await root.querySelector<TestSparkline>("aurotrone-sparkline")!.updateComplete;
     expect(root.querySelector(".sparkline-tile__value")?.textContent).toContain("0.54 cores");
     expect(root.querySelector(".sparkline-tile__secondary")?.textContent).toBe("Host 23%");
   });

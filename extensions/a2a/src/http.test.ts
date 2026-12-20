@@ -2,11 +2,11 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { VERSION } from "o/plugin-sdk/cli-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginRuntimeStateForTest } from "o/plugin-sdk/plugin-test-runtime";
-import { getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
+import { VERSION } from "aurotrone/plugin-sdk/cli-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginRuntimeStateForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   createMockIncomingRequest,
   createMockServerResponse,
@@ -14,7 +14,7 @@ import {
   withEnv,
   withServer,
   withStateDirEnv,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveA2aChannelAccount } from "./accounts.js";
 import { a2aChannelPlugin } from "./channel.js";
@@ -102,7 +102,7 @@ afterEach(async () => {
 
 async function startHttpHarness(options?: {
   terminalStore?: ReturnType<typeof createTerminalStoreFixture>;
-  config?: OConfig;
+  config?: AurotroneConfig;
   a2aConfig?: Partial<A2aChannelConfig>;
   onDispatch?: (message: Parameters<typeof dispatchA2aInbound>[0]) => Promise<void>;
 }) {

@@ -1,4 +1,4 @@
-o-mermaid {
+aurotrone-mermaid {
   display: block;
   position: relative;
   min-width: 0;
@@ -10,7 +10,7 @@ o-mermaid {
   color: var(--text);
   font-family: var(--font-body);
 }
-o-mermaid > .actions {
+aurotrone-mermaid > .actions {
   position: absolute;
   inset-block-start: 6px;
   inset-inline-end: 6px;
@@ -19,7 +19,7 @@ o-mermaid > .actions {
   align-items: center;
   gap: 2px;
 }
-o-mermaid > .actions :is(.copy-button, .oc-menu-trigger) {
+aurotrone-mermaid > .actions :is(.copy-button, .oc-menu-trigger) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -33,29 +33,29 @@ o-mermaid > .actions :is(.copy-button, .oc-menu-trigger) {
   font: inherit;
   cursor: default;
 }
-o-mermaid > .actions :is(.copy-button, .oc-menu-trigger):hover,
-o-mermaid > .actions .oc-menu-trigger[aria-expanded="true"] {
+aurotrone-mermaid > .actions :is(.copy-button, .oc-menu-trigger):hover,
+aurotrone-mermaid > .actions .oc-menu-trigger[aria-expanded="true"] {
   background: var(--bg-hover);
   color: var(--text);
 }
-o-mermaid > .actions :is(.copy-button, .oc-menu-trigger):focus-visible {
+aurotrone-mermaid > .actions :is(.copy-button, .oc-menu-trigger):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-o-mermaid > .actions :is(.copy-button, .oc-menu-trigger) svg {
+aurotrone-mermaid > .actions :is(.copy-button, .oc-menu-trigger) svg {
   width: 15px;
   height: 15px;
 }
-o-mermaid > .actions .copy-button {
+aurotrone-mermaid > .actions .copy-button {
   opacity: 0;
   pointer-events: none;
 }
-o-mermaid:hover > .actions .copy-button,
-o-mermaid:focus-within > .actions .copy-button {
+aurotrone-mermaid:hover > .actions .copy-button,
+aurotrone-mermaid:focus-within > .actions .copy-button {
   opacity: 1;
   pointer-events: auto;
 }
-o-mermaid > .copy-feedback {
+aurotrone-mermaid > .copy-feedback {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -63,19 +63,19 @@ o-mermaid > .copy-feedback {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-o-mermaid > .actions .oc-menu {
+aurotrone-mermaid > .actions .oc-menu {
   --oc-overlay-distance: 4px;
 
   min-width: 160px;
   background: var(--bg-elevated);
 }
-o-mermaid > .actions .oc-menu-item {
+aurotrone-mermaid > .actions .oc-menu-item {
   min-height: var(--menu-item-height);
   padding: 0 8px;
   font: 12px var(--font-body);
   cursor: default;
 }
-o-mermaid > .preview {
+aurotrone-mermaid > .preview {
   display: block;
   width: 100%;
   padding: 36px 16px 16px;
@@ -87,17 +87,17 @@ o-mermaid > .preview {
   cursor: default;
   overflow: auto;
 }
-o-mermaid > .preview:focus-visible {
+aurotrone-mermaid > .preview:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-o-mermaid > .preview img {
+aurotrone-mermaid > .preview img {
   display: block;
   width: 100%;
   max-height: 480px;
   object-fit: contain;
 }
-o-mermaid > .source {
+aurotrone-mermaid > .source {
   margin: 0;
   padding: 36px 16px 16px;
   border: 0;
@@ -108,28 +108,28 @@ o-mermaid > .source {
   font: 12px/1.6 var(--mono);
   tab-size: 2;
 }
-o-mermaid > .source > code {
+aurotrone-mermaid > .source > code {
   font-family: monospace;
   font-size: inherit;
 }
-o-mermaid > .status {
+aurotrone-mermaid > .status {
   margin: 0;
   padding: 36px 16px 12px;
   font-size: 12px;
   color: var(--muted);
 }
 @media (hover: none), (pointer: coarse) {
-  o-mermaid > .actions :is(.copy-button, .oc-menu-trigger) {
+  aurotrone-mermaid > .actions :is(.copy-button, .oc-menu-trigger) {
     width: 36px;
     height: 36px;
   }
-  o-mermaid > .actions .copy-button {
+  aurotrone-mermaid > .actions .copy-button {
     opacity: 1;
     pointer-events: auto;
   }
-  o-mermaid > .preview,
-  o-mermaid > .source,
-  o-mermaid > .status {
+  aurotrone-mermaid > .preview,
+  aurotrone-mermaid > .source,
+  aurotrone-mermaid > .status {
     padding-top: 44px;
   }
 }

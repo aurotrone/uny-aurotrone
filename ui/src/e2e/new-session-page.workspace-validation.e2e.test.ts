@@ -264,7 +264,7 @@ suite.define(() => {
           localStorage.setItem(key, JSON.stringify({ agents: { main: preference } }));
         },
         {
-          key: `o.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`,
+          key: `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`,
           preference: {
             workspace,
             folder: workspace,
@@ -370,7 +370,7 @@ suite.define(() => {
       await expectOpen(checkout, true);
       await expectBrowser(name).toHaveAccessibleName("Name");
       await name.fill("picker-inputs");
-      const branchPreview = "Creates branch o/picker-inputs in a separate checkout.";
+      const branchPreview = "Creates branch aurotrone/picker-inputs in a separate checkout.";
       await expectBrowser(name).toHaveAccessibleDescription(branchPreview);
 
       await baseRef.hover();
@@ -514,7 +514,7 @@ suite.define(() => {
             .poll(() =>
               page.evaluate(() => {
                 const storageKey = Object.keys(localStorage).find((candidate) =>
-                  candidate.startsWith("o.new-session.preferences.v1:"),
+                  candidate.startsWith("aurotrone.new-session.preferences.v1:"),
                 );
                 const value = storageKey
                   ? (JSON.parse(localStorage.getItem(storageKey) ?? "null") as {
@@ -796,7 +796,7 @@ suite.define(() => {
 
           await page.evaluate(() => window.dispatchEvent(new Event("test-release-recovery-scope")));
           await waitForGatewayRecoveryScope(page);
-          await page.locator("o-new-session-page").evaluate(async (element) => {
+          await page.locator("aurotrone-new-session-page").evaluate(async (element) => {
             await (element as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
           });
           expect(await page.locator(".new-session-page__error").allTextContents()).toEqual([]);
@@ -856,7 +856,7 @@ suite.define(() => {
           await expect
             .poll(() => page.locator(".chat-working-indicator").textContent())
             .toContain("Reconnecting");
-          expect(await page.locator("o-chat-pane").count()).toBe(0);
+          expect(await page.locator("aurotrone-chat-pane").count()).toBe(0);
           await resumeGateway(page, gateway);
         }
         await expectRequests(gateway, "agents.list", agentRequestsBefore + 1);

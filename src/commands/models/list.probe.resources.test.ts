@@ -14,7 +14,7 @@ import * as authProfileSqlite from "../../agents/auth-profiles/sqlite.js";
 import type { OAuthCredential } from "../../agents/auth-profiles/types.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../agents/prepared-model-runtime.test-support.js";
 import { makeAssistantMessageFixture } from "../../agents/test-helpers/assistant-message-fixtures.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getPluginInstance } from "../../plugins/plugin-instance-scope.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { PluginRegistryInspectionResources } from "../../plugins/registry-inspection-resources.js";
@@ -24,7 +24,7 @@ import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestModelDefinition } from "../test-runtime-config-helpers.js";
 import { runAuthProbes } from "./list.probe.js";
 
@@ -49,7 +49,7 @@ it.each([
   "checks $source credentials ($status) with sessionless credential custody",
   async (scenario) => {
     const { source: credentialSource, status } = scenario;
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "probe-sessionless-resources",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
     });
@@ -96,7 +96,7 @@ it.each([
       version: "1.0.0",
       aurotrone: { extensions: ["./index.cjs"] },
     });
-    await state.writeJson("plugin/o.plugin.json", {
+    await state.writeJson("plugin/aurotrone.plugin.json", {
       id: pluginId,
       providers: [provider],
       configSchema: { type: "object" },
@@ -105,7 +105,7 @@ it.each([
       "plugin/index.cjs",
       `module.exports = { id: '${pluginId}', register(api) { api.registerProvider({ id: '${provider}', label: 'Probe fixture', auth: [], formatApiKey: c => c.access, refreshOAuth: async () => { const response = await fetch('http://127.0.0.1:${refreshAddress.port}/token'); return response.json(); } }); } };`,
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: { workspace: state.workspaceDir } },
         defaults: { workspace: state.workspaceDir },
@@ -265,7 +265,7 @@ it.each([
       }
       expect(contextEngine).not.toHaveBeenCalled();
       if (credentialSource === "direct") {
-        expect(privateDir).toContain("o-auth-probe-");
+        expect(privateDir).toContain("aurotrone-auth-probe-");
         expect(fs.existsSync(privateDir!)).toBe(false);
       } else {
         expect(privateDir).toBeUndefined();

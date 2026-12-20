@@ -91,7 +91,7 @@ it.each(cases)(
               agentWorkspaceDir: workspace.dir,
               workspaceAccess: "rw",
               containerWorkdir: "/sandbox",
-              containerName: "o-sbx-test",
+              containerName: "aurotrone-sbx-test",
               docker: {},
               backend,
             },

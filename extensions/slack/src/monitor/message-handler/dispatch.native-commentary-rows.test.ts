@@ -136,7 +136,7 @@ it("turns the work-summary row into the first commentary row instead of leaving 
     ["The build passed; running the tests next.", "complete"],
     ["Tests passed.", "complete"],
   ]);
-  expect(rows.has("o_summary")).toBe(true);
+  expect(rows.has("aurotrone_summary")).toBe(true);
 });
 
 it("keeps every commentary row once when a turn writes more notes than the draft window", async () => {

@@ -12,7 +12,7 @@ import {
   openPostgresEngineTestStore,
 } from "./engine-store.test-support.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterAll);
 const tables = [
@@ -74,7 +74,7 @@ describe.skipIf(!connection)("PostgreSQL search extension admission", () => {
   const row = (sql: string, ...values: string[]) => db.prepare(sql).get(...values);
   const expectDefinitions = (...names: string[]) => {
     const definitions = row(
-      "SELECT search_extensions::text AS definitions FROM o_schema_meta",
+      "SELECT search_extensions::text AS definitions FROM aurotrone_schema_meta",
     )?.definitions;
     for (const name of names) {
       expect(definitions).toEqual(expect.stringContaining(name));
@@ -138,7 +138,7 @@ describe.skipIf(!connection)("PostgreSQL search extension admission", () => {
           statements.push(value.sql);
         }
       };
-      const events = channel("o.database.statement");
+      const events = channel("aurotrone.database.statement");
       events.subscribe(observe);
       try {
         const previous = db;
@@ -161,7 +161,7 @@ describe.skipIf(!connection)("PostgreSQL search extension admission", () => {
       expect(
         db
           .prepare(
-            "SELECT id FROM keywords WHERE o_search @@ plainto_tsquery('o_simple_unaccent', 'cafe')",
+            "SELECT id FROM keywords WHERE aurotrone_search @@ plainto_tsquery('aurotrone_simple_unaccent', 'cafe')",
           )
           .all(),
       ).toEqual([{ id: "one" }]);
@@ -287,7 +287,7 @@ describe.skipIf(!connection)("PostgreSQL search extension admission", () => {
       );
       expect(
         row(
-          "SELECT 1 AS present FROM information_schema.columns WHERE table_schema = ? AND table_name = 'broken' AND column_name = 'o_search'",
+          "SELECT 1 AS present FROM information_schema.columns WHERE table_schema = ? AND table_name = 'broken' AND column_name = 'aurotrone_search'",
           db.schema,
         ),
       ).toBeUndefined();
@@ -299,7 +299,7 @@ describe.skipIf(!connection)("PostgreSQL search extension admission", () => {
       ).toBeUndefined();
       expect(
         row(
-          "SELECT to_jsonb(meta)->>'search_extensions' AS definitions FROM o_schema_meta AS meta",
+          "SELECT to_jsonb(meta)->>'search_extensions' AS definitions FROM aurotrone_schema_meta AS meta",
         )?.definitions,
       ).not.toEqual(expect.stringContaining("broken-search"));
       const recovered = admitStoreSearch(db, textSchema("broken"), { extension: "broken-search" });
@@ -328,13 +328,13 @@ describe.skipIf(!connection)("PostgreSQL search extension admission", () => {
       ).toThrow("outer owner rollback");
       expect(
         row(
-          "SELECT 1 AS present FROM information_schema.columns WHERE table_schema = ? AND table_name = 'nested' AND column_name = 'o_search'",
+          "SELECT 1 AS present FROM information_schema.columns WHERE table_schema = ? AND table_name = 'nested' AND column_name = 'aurotrone_search'",
           db.schema,
         ),
       ).toBeUndefined();
       expect(
         row(
-          "SELECT to_jsonb(meta)->>'search_extensions' AS definitions FROM o_schema_meta AS meta",
+          "SELECT to_jsonb(meta)->>'search_extensions' AS definitions FROM aurotrone_schema_meta AS meta",
         )?.definitions,
       ).not.toEqual(expect.stringContaining("nested-search"));
       const readmitted = db.runTransaction(() => {

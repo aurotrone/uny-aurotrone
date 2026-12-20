@@ -1,10 +1,10 @@
 import { listModelAliasCandidates } from "../../agents/model-selection-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const DEFAULT_MODEL_SHORTCUT_PATTERN = /\/default(?=$|\s|:)/i;
 
 export function listCommandModelAliases(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string | undefined,
   commandText: string,
 ): string[] {

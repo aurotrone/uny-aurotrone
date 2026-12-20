@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { lookupTelegramChatId } from "./api-fetch.js";
 import { telegramPlugin } from "./channel.js";
@@ -13,7 +13,7 @@ describe("telegram target resolution", () => {
     const lookupMock = vi.mocked(lookupTelegramChatId);
     lookupMock.mockResolvedValue("-1001234567890");
 
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         telegram: {
           botToken: "123456:ABC-DEF",

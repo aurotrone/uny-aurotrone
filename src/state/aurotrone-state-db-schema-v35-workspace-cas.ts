@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { ensureColumn, tableExists } from "./o-state-db-schema-helpers.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { ensureColumn, tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 export const WORKSPACE_CAS_TABLES = [
   "local_workspace_tree_packs",

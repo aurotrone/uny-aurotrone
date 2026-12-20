@@ -6,7 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { McpServer } from "@modelcontextprotocol/server";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CronCreatorAuthorityCapability } from "../gateway/cron-creator-authority-grant.types.js";
 import type { GatewaySchedulerClock } from "../infra/gateway-scheduler.js";
@@ -25,9 +25,9 @@ import {
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   acquireSessionMcpRuntime,
   disposeAllSessionMcpRuntimes,
@@ -81,14 +81,14 @@ vi.mock("./command/runtime-loaders.js", () => ({
 
 vi.mock("./mcp-transport.js", () => ({ resolveMcpTransport: mocks.resolveTransport }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 beforeEach(async () => {
   await disposeAllSessionMcpRuntimes();
   Reflect.deleteProperty(globalThis, SESSION_MCP_RUNTIME_MANAGER_KEY);
   clock = createGatewaySchedulerClock();
   mocks.scheduler.clock = clock.clock;
-  state = await createOTestState({ label: "local-command-authority" });
+  state = await createAurotroneTestState({ label: "local-command-authority" });
 });
 afterEach(async () => {
   await disposeAllSessionMcpRuntimes();
@@ -641,7 +641,7 @@ describe("agent command static capabilities", () => {
           const { stdout } = await promisify(execFile)(
             process.execPath,
             [
-              path.resolve("o.mjs"),
+              path.resolve("aurotrone.mjs"),
               "agent",
               "--local",
               "--agent",
@@ -684,7 +684,7 @@ describe("agent command static capabilities", () => {
           });
         }
       },
-      { prefix: "o-static-first-request-" },
+      { prefix: "aurotrone-static-first-request-" },
     );
   });
 });

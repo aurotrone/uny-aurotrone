@@ -1,10 +1,10 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { attachModelProviderRequestTransport } from "o/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import { streamSimple } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { attachModelProviderRequestTransport } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ const auth = vi.hoisted(() => ({
   isProviderAuthError: () => false,
 }));
 // mock-isolation: Use only synthetic Router keys; never read real auth stores or credentials.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => auth);
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => auth);
 import plugin from "./index.js";
 import { AuroRouterCatalogRefusal } from "./provider-catalog.js";
 

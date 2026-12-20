@@ -1,10 +1,10 @@
-import { formatErrorMessage, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { formatErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   GatewayClient,
   startGatewayClientWhenEventLoopReady,
-} from "o/plugin-sdk/gateway-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { formatQaGatewayLogsForError } from "./gateway-log-redaction.js";
 
 type QaGatewayClientOptions = ConstructorParameters<typeof GatewayClient>[0];

@@ -5,7 +5,7 @@ import {
   deviceMailRoute,
   type DeviceMailRequest,
   type SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { readResponseWithLimit } from "../../infra/http-response-body.js";
 
 export async function relayDeviceMail(params: {
@@ -44,8 +44,8 @@ export async function relayDeviceMail(params: {
   }
   const headers = {
     authorization: `Bearer ${r.idToken}`,
-    "o-signature": r.signature,
-    "o-owner-certificate": JSON.stringify(r.certificate).replace(
+    "aurotrone-signature": r.signature,
+    "aurotrone-owner-certificate": JSON.stringify(r.certificate).replace(
       /[^\x20-\x7e]/g,
       (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
     ),

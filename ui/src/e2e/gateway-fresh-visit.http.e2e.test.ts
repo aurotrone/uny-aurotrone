@@ -28,9 +28,9 @@ const suite = createControlUiE2eSuite({
       currentUiRoot = await mkdtemp(path.resolve(".aurotrone/tmp/fallback-current-ui-"));
       await buildProductionControlUiE2e(currentUiRoot, "fallback-current-source");
     }
-    const { createOTestState } =
-      await import("../../../src/test-utils/o-test-state.ts");
-    const state = await createOTestState({
+    const { createAurotroneTestState } =
+      await import("../../../src/test-utils/aurotrone-test-state.ts");
+    const state = await createAurotroneTestState({
       prefix: "fresh-browser-maintenance-",
       scenario: "minimal",
       applyEnv: true,
@@ -164,7 +164,7 @@ suite.define(() => {
           starting = false;
           runtime.resolve();
           await expect
-            .poll(() => page.locator("#o-maintenance").count(), { timeout: 20_000 })
+            .poll(() => page.locator("#aurotrone-maintenance").count(), { timeout: 20_000 })
             .toBe(0);
           expect(page.url()).toBe(target);
         } finally {
@@ -187,7 +187,7 @@ suite.define(() => {
         const baseUrl = suite.server.baseUrl;
         await page.addInitScript(() => {
           addEventListener(
-            "o-control-ui-rendered",
+            "aurotrone-control-ui-rendered",
             () => {
               document.documentElement.dataset.proofRendered = "yes";
             },
@@ -209,7 +209,7 @@ suite.define(() => {
         if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
           const frame = await takeControlUiScreenshotFrame(
             page,
-            page.locator("#o-mount-fallback"),
+            page.locator("#aurotrone-mount-fallback"),
             [title],
             { animations: "disabled" },
           );
@@ -218,13 +218,13 @@ suite.define(() => {
             frame.png,
           );
         }
-        expect(await page.locator("#o-mount-fallback-summary").textContent()).not.toMatch(
+        expect(await page.locator("#aurotrone-mount-fallback-summary").textContent()).not.toMatch(
           /restart|updat/i,
         );
         expect(await page.getByRole("button").count()).toBe(0);
         failAssets = false;
         await expect
-          .poll(() => page.locator("#o-mount-fallback").isVisible(), { timeout: 30_000 })
+          .poll(() => page.locator("#aurotrone-mount-fallback").isVisible(), { timeout: 30_000 })
           .toBe(false);
         await expect
           .poll(() => page.locator("html").getAttribute("data-proof-rendered"), { timeout: 30_000 })

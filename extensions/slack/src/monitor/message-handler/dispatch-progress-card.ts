@@ -1,11 +1,11 @@
 import type {
   createChannelProgressWorkCounter,
   ChannelProgressDraftCompositorSnapshot,
-} from "o/plugin-sdk/channel-outbound";
-import { resolveGatewayPublicOrigin } from "o/plugin-sdk/config-contracts";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { buildControlUiSessionPath } from "o/plugin-sdk/session-discussion";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveGatewayPublicOrigin } from "aurotrone/plugin-sdk/config-contracts";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { buildControlUiSessionPath } from "aurotrone/plugin-sdk/session-discussion";
 import { buildSlackCompleteBlocksFallbackText } from "../../blocks-fallback.js";
 import { createSlackDraftStream } from "../../draft-stream.js";
 import { formatSlackError } from "../../errors.js";

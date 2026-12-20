@@ -4,7 +4,7 @@ import { expect, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { persistSessionTranscriptTurn } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry, SessionSystemPromptReport } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { foldUsageOverviewFamilies } from "../../infra/session-cost-usage-overview-load.js";
 import { createEmptyCostUsageTotals } from "../../infra/session-cost-usage-totals.js";
 import type {
@@ -24,11 +24,11 @@ type ProjectionOptions = Omit<Parameters<typeof createSessionRowProjectionFixtur
 export async function invokeUsage(
   method: string,
   params: Record<string, unknown>,
-  config: OConfig,
+  config: AurotroneConfig,
   options: {
     rows?: ProjectionOptions;
-    getRuntimeConfig?: () => OConfig;
-    context?: { getRuntimeConfig: () => OConfig; sessionRowProjectionOwner?: object };
+    getRuntimeConfig?: () => AurotroneConfig;
+    context?: { getRuntimeConfig: () => AurotroneConfig; sessionRowProjectionOwner?: object };
     client?: GatewayClient | null;
     signal?: AbortSignal;
     respond?: ReturnType<typeof vi.fn>;
@@ -147,9 +147,9 @@ export const contextReport = (generatedAt: number, ordinal = 0): SessionSystemPr
 });
 
 export const usageRoleConfig = (
-  base: OConfig,
+  base: AurotroneConfig,
   others: "none" | "invited" | "view" = "none",
-): OConfig => ({
+): AurotroneConfig => ({
   ...base,
   gateway: {
     roles: {
@@ -163,7 +163,7 @@ export const usageRoleConfig = (
 
 export const usageClient = (profileId?: string): GatewayClient => ({
   connect: gatewayConnect(profileId ? ["operator.read", "operator.write"] : ["operator.read"], {
-    id: profileId ? "o-control-ui" : "gateway-client",
+    id: profileId ? "aurotrone-control-ui" : "gateway-client",
     mode: profileId ? "webchat" : "backend",
   }),
   authenticatedUserProfile: profileId ? gatewayProfile(profileId) : undefined,
@@ -176,8 +176,8 @@ export type UsageSessionStoreFixture = Pick<
 >;
 
 export function createUsageStorePaths() {
-  const root = useAutoCleanupTempDirTracker(onTestFinished).make("o-usage-store-");
-  return (agentId: string) => path.join(root, "agents", agentId, "agent", "o-agent.sqlite");
+  const root = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-usage-store-");
+  return (agentId: string) => path.join(root, "agents", agentId, "agent", "aurotrone-agent.sqlite");
 }
 
 export const createUsageSessionStoreFixture = (

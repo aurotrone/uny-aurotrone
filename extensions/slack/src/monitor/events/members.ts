@@ -1,8 +1,8 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
-import { reportChannelRoomJoin } from "o/plugin-sdk/channel-join-intro-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { danger } from "o/plugin-sdk/runtime-env";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { readSlackMessages } from "../../actions.js";
 import { SlackSystemEventAuthRetryError } from "../auth.js";
 import type { SlackMonitorContext } from "../context.js";

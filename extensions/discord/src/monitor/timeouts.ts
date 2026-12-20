@@ -1,5 +1,5 @@
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 export const DISCORD_DEFAULT_LISTENER_TIMEOUT_MS = 120_000;
 export const DISCORD_DEFAULT_INBOUND_WORKER_TIMEOUT_MS = 30 * 60_000;

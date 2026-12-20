@@ -2,7 +2,7 @@ import path from "node:path";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { resolveAgentWorkspaceDir, tryResolveDefaultAgentId } from "../../../agents/agent-scope.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   buildBundledPluginLoadPathAliases,
   normalizeBundledLookupPath,
@@ -21,7 +21,7 @@ type BundledPluginLoadPathHit = {
   pathLabel: string;
 };
 
-function isONodeModulesPackageRoot(packageRoot: string): boolean {
+function isAurotroneNodeModulesPackageRoot(packageRoot: string): boolean {
   const normalized = normalizeBundledLookupPath(packageRoot);
   const packageDir = path.basename(normalized);
   const parentDir = path.basename(path.dirname(normalized));
@@ -29,7 +29,7 @@ function isONodeModulesPackageRoot(packageRoot: string): boolean {
 }
 
 export function scanBundledPluginLoadPathMigrations(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): BundledPluginLoadPathHit[] {
   const plugins = asNullableRecord(cfg.plugins);
@@ -87,7 +87,7 @@ export function scanBundledPluginLoadPathMigrations(
       const old =
         parsePackagedBundledPluginPath(normalized) ?? parseLegacyBundledPluginPath(normalized);
       match =
-        old?.packageRoot && old.bundledLeaf && isONodeModulesPackageRoot(old.packageRoot)
+        old?.packageRoot && old.bundledLeaf && isAurotroneNodeModulesPackageRoot(old.packageRoot)
           ? packagedBundledLeafMap.get(normalizeBundledLookupPath(old.bundledLeaf))
           : undefined;
     }
@@ -121,10 +121,10 @@ export function collectBundledPluginLoadPathWarnings(params: {
 }
 
 export function maybeRepairBundledPluginLoadPaths(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
 } {
   const hits = scanBundledPluginLoadPathMigrations(cfg, env);

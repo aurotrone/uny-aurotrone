@@ -5,13 +5,13 @@ import { resolveCronOperatorExecutionRevision } from "../../cron/service/jobs-to
 import {
   requiresCronRecreation,
   suspendedCronProfile,
-} from "../../cron/service/o-id-impact.js";
+} from "../../cron/service/aurotrone-id-impact.js";
 import type {
   CronReauthorization,
   CronReauthorizationResult,
 } from "../../cron/store/job-mutations.types.js";
 import type { CronStoredJob } from "../../cron/types.js";
-import { isOIdTunnelPrincipalCurrent } from "../o-id/tunnel-principal.js";
+import { isAurotroneIdTunnelPrincipalCurrent } from "../aurotrone-id/tunnel-principal.js";
 import { CronPermissionRefusal } from "../operator-refusal.js";
 import { assertCronModelJobAllowed } from "./cron-caller-scope.js";
 import { isDirectGatewayUserClient } from "./cron-creator-authority-admission.js";
@@ -37,13 +37,13 @@ function recoveryAccess(client: GatewayClient | null) {
   ) {
     return undefined;
   }
-  const principal = client?.internal?.oIdPrincipal;
+  const principal = client?.internal?.aurotroneIdPrincipal;
   if (
     principal
       ? principal.kind === "node" ||
         !principal.authority ||
         !("v" in principal.authority) ||
-        !isOIdTunnelPrincipalCurrent(principal)
+        !isAurotroneIdTunnelPrincipalCurrent(principal)
       : !client?.internal?.isLocalClient
   ) {
     return undefined;
@@ -75,13 +75,13 @@ export const cronListSuspendedHandler: GatewayRequestHandler = async (request) =
   assertCronReadCurrent(request);
   const access = recoveryAccess(client);
   const jobs = (context.cron.getLoadedJobs() ?? []).flatMap((job) =>
-    job.AurotroneIdSuspension && access?.canRecover(job)
+    job.openAuroIdSuspension && access?.canRecover(job)
       ? [
           {
             id: job.id,
             revision: resolveCronJobConfigRevision(job),
             name: job.displayName || job.name,
-            wasEnabled: job.AurotroneIdSuspension.wasEnabled,
+            wasEnabled: job.openAuroIdSuspension.wasEnabled,
             ...(requiresCronRecreation(job) ? { recreate: true } : {}),
           },
         ]
@@ -118,7 +118,7 @@ export const cronReauthorizeHandler: GatewayRequestHandler = async (request) => 
   }
   const { profileId, human } = access;
   const cron = context.cron;
-  if (!cron.reauthorizeOIdJobs) {
+  if (!cron.reauthorizeAurotroneIdJobs) {
     respond(
       false,
       undefined,
@@ -214,7 +214,7 @@ export const cronReauthorizeHandler: GatewayRequestHandler = async (request) => 
       }
     }
     assertCurrent();
-    const result = await cron.reauthorizeOIdJobs(prepared, () => {
+    const result = await cron.reauthorizeAurotroneIdJobs(prepared, () => {
       assertCurrent();
       for (const source of sources) {
         source.throwIfAborted();

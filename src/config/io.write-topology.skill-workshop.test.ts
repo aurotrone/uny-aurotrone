@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { prepareConfigWriteTopology } from "./io.write-topology.js";
 import { createSnapshot } from "./mutate.test-support.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
-const prepare = (sourceConfig: OConfig, nextConfig: OConfig, paths: string[][]) =>
+const prepare = (sourceConfig: AurotroneConfig, nextConfig: AurotroneConfig, paths: string[][]) =>
   prepareConfigWriteTopology({
     snapshot: { ...createSnapshot({ sourceConfig }), authoredConfig: sourceConfig },
     nextConfig,
@@ -13,7 +13,7 @@ const prepare = (sourceConfig: OConfig, nextConfig: OConfig, paths: string[][]) 
   });
 
 it("refuses a plugins write, even an equal value, while built-in-era Workshop policy is ignored", async () => {
-  const legacy: OConfig = { plugins: { entries: { "skill-workshop": { enabled: false } } } };
+  const legacy: AurotroneConfig = { plugins: { entries: { "skill-workshop": { enabled: false } } } };
   const path = [["plugins", "entries", "skill-workshop", "enabled"]];
 
   await expect(prepare(legacy, structuredClone(legacy), path)).rejects.toThrow("doctor --fix");

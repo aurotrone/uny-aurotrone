@@ -1,7 +1,7 @@
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildConnectorPluginApprovalElicitation,
@@ -116,7 +116,7 @@ function buildCurrentCodexApprovalElicitation(overrides: JsonObject = {}, meta?:
         tool_title: "Create pull request",
         tool_description: "Creates a pull request in the selected repository.",
         tool_params_display: [
-          { name: "repo", display_name: "Repository", value: "o/o" },
+          { name: "repo", display_name: "Repository", value: "aurotrone/aurotrone" },
         ],
       },
     ),
@@ -336,7 +336,7 @@ describe("Codex app-server elicitation bridge", () => {
   it.each([
     {
       name: "raw tool identity",
-      display: [{ name: "repo", value: "o/o" }],
+      display: [{ name: "repo", value: "aurotrone/aurotrone" }],
       grant: true,
     },
     { name: "absent display metadata", display: undefined, grant: true },
@@ -367,7 +367,7 @@ describe("Codex app-server elicitation bridge", () => {
       id: "raw-call",
       server,
       tool: "_create.issue-v2",
-      arguments: { repo: "o/o", limit: 3 },
+      arguments: { repo: "aurotrone/aurotrone", limit: 3 },
     };
     let activeItem: typeof item | undefined = testCase.missingItem ? undefined : item;
     const result = await handleCodexAppServerElicitationRequest({
@@ -547,7 +547,7 @@ describe("Codex app-server elicitation bridge", () => {
             {
               name: "repo",
               display_name: "Repository\u202e",
-              value: "\u001b]8;;https://evil.example\u001b\\o/o\u001b]8;;\u001b\\",
+              value: "\u001b]8;;https://evil.example\u001b\\aurotrone/aurotrone\u001b]8;;\u001b\\",
             },
           ],
         },
@@ -556,7 +556,7 @@ describe("Codex app-server elicitation bridge", () => {
       contains: [
         "GitHub Injected: approve",
         "Tool: Visible tool",
-        "Repository: o/o",
+        "Repository: aurotrone/aurotrone",
         "- Approve this tool call: Confirm access",
       ],
       excludes: ["https://evil.example", "\u001b", "\u009b", "\u202e"],
@@ -605,12 +605,12 @@ describe("Codex app-server elicitation bridge", () => {
             {
               name: "repo",
               display_name: "\u202e",
-              value: "o/o",
+              value: "aurotrone/aurotrone",
             },
           ],
         },
       ),
-      contains: ["- repo: o/o", "- approve: Confirm access"],
+      contains: ["- repo: aurotrone/aurotrone", "- approve: Confirm access"],
       excludes: ["- field: Confirm access"],
     },
     {

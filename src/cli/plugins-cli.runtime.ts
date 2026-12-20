@@ -8,7 +8,7 @@ import {
   readConfigFileSnapshot,
 } from "../config/config.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { emitDiagnosticsTimelineEvent } from "../infra/diagnostics-timeline.js";
 import { consoleReportWithFoldedSeparators } from "../logging/console.js";
 import { resolvePluginInstallSources } from "../plugins/install-channel-specs.js";
@@ -479,7 +479,7 @@ export async function runPluginsDoctorCommand(opts: PluginDoctorOptions = {}): P
           : healthyMessage;
         lines.push("", summary);
       }
-      const docs = formatDocsLink("/tools/plugin", "docs.o.ai/tools/plugin");
+      const docs = formatDocsLink("/tools/plugin", "docs.aurotrone.ai/tools/plugin");
       lines.push("");
       lines.push(`${theme.muted("Docs:")} ${docs}`);
       return lines.join("\n");
@@ -525,7 +525,7 @@ function emitMarketplaceFeedTelemetry(params: {
   command: "entries" | "refresh";
   failedPinnedRefresh?: boolean;
   opts: MarketplaceFeedTelemetryOptions;
-  config?: OConfig;
+  config?: AurotroneConfig;
   payload: MarketplaceRefreshPayload;
 }): void {
   const attributes: Record<string, string | number | boolean | null> = {

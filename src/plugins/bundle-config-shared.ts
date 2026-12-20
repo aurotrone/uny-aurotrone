@@ -1,5 +1,5 @@
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { matchRootFileOpenFailure } from "../infra/boundary-file-read.js";
 import { isRecord } from "../utils.js";
 import { normalizePluginsConfig, resolveEffectivePluginActivationState } from "./config-state.js";
@@ -75,7 +75,7 @@ export function readBundleJsonObject(params: {
 
 export function loadEnabledBundleConfig<TConfig>(params: {
   workspaceDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   createEmptyConfig: () => TConfig;
   loadBundleConfig: (params: {

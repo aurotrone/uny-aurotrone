@@ -10,7 +10,7 @@ import { tryResolveAmbientOwnerAgentId } from "../../agents/agent-scope.js";
 import { captureScheduledOperatorSource } from "../../agents/operator-run-recovery-source.js";
 import { resolveIngressWorkspaceOverrideForSessionRun } from "../../agents/spawned-context.js";
 import { attributeDelegatedSessionCreator } from "../../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveCronJobEffectiveAgentId,
   tryResolveCronJobEffectiveAgentId,
@@ -152,7 +152,7 @@ export function normalizeCronUpdateRequest(params: unknown): {
 }
 
 export async function assertValidCronUpdatePatch(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   defaultAgentId?: string;
   currentJob: CronStoredJob;
   patch: CronJobPatch;
@@ -241,7 +241,7 @@ export async function assertValidCronUpdatePatch(params: {
 export async function assertValidCronSessionTarget(
   input: CronJobCreate &
     Partial<Pick<CronStoredJob, "scheduledToolPolicy" | "toolsAllowProvenance">>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<void> {
   const targetSessionKey =
     resolveCronSessionTargetSessionKey(input.sessionTarget) ??
@@ -312,7 +312,7 @@ export async function captureCronCreatorSession(
     onOperatorAuthority?: (authority: AdmittedRunOperatorAuthority) => void;
     executionParent?: CronStoredJob["owner"];
   },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ) {
   const inheritedAuthority = caller.client?.internal?.operatorRunAuthority;
   const scriptCopy = job.activationPending || job.requiresOperatorSource;
@@ -373,10 +373,10 @@ export async function captureCronCreatorSession(
       directGatewayRequester ||
       caller.captureIndependentOperatorSource ||
       (admittedToolCaller && job.payload.kind === "agentTurn") ||
-      inheritedAuthority?.oIdPrincipal ||
-      caller.client?.internal?.oIdPrincipal ||
+      inheritedAuthority?.aurotroneIdPrincipal ||
+      caller.client?.internal?.aurotroneIdPrincipal ||
       job.operatorSource?.source.kind === "gateway" ||
-      job.operatorSource?.source.snapshot.oIdPrincipal,
+      job.operatorSource?.source.snapshot.aurotroneIdPrincipal,
     );
   let captured: Awaited<ReturnType<typeof prepareGatewayOperatorRunAuthority>>;
   try {
@@ -520,7 +520,7 @@ export async function captureCronCreatorSession(
 
 export async function cronRunQueuesBehindCaller(params: {
   job: CronStoredJob;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   caller?: { agentId: string; sessionKey: string };
   resolveDefaultAgentId: () => string | undefined;
 }): Promise<boolean> {

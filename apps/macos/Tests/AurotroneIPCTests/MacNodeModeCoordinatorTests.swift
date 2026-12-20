@@ -1,6 +1,6 @@
 import Foundation
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -26,7 +26,7 @@ private actor CoordinatorInvokeLifecycleProbe {
             return BridgeInvokeResponse(
                 id: request.id,
                 ok: false,
-                error: ONodeError(
+                error: AurotroneNodeError(
                     code: .unavailable,
                     message: "UNAVAILABLE: canceled by route invalidation"))
         }
@@ -290,10 +290,10 @@ struct MacNodeModeCoordinatorTests {
             nodeHostWorkerRetryPolicy: MacNodeHostWorkerRetryPolicy(maximumRetryCount: 0))
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(
-            command: ["/usr/local/bin/o", "node", "worker"])
+            command: ["/usr/local/bin/aurotrone", "node", "worker"])
         await confirmation("terminal worker failure") { confirmed in
             let observer = notificationCenter.addObserver(
-                forName: .oNodeHostWorkerRetryExhausted,
+                forName: .aurotroneNodeHostWorkerRetryExhausted,
                 object: coordinator,
                 queue: nil)
             { notification in
@@ -321,7 +321,7 @@ struct MacNodeModeCoordinatorTests {
                 maximumRetryCount: 1,
                 initialDelayNanoseconds: 50_000_000,
                 maximumDelayNanoseconds: 50_000_000))
-        let command = ["/usr/local/bin/o", "node", "worker"]
+        let command = ["/usr/local/bin/aurotrone", "node", "worker"]
         defer { sleeper.release() }
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(command: command)
@@ -344,7 +344,7 @@ struct MacNodeModeCoordinatorTests {
             session: session,
             runtime: MacNodeRuntime(nodeHostWorker: worker),
             nodeHostWorker: worker)
-        let command = ["/usr/local/bin/o", "node", "worker"]
+        let command = ["/usr/local/bin/aurotrone", "node", "worker"]
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(command: command)
         await coordinator.handleNodeHostConfigurationChange().value
@@ -373,7 +373,7 @@ struct MacNodeModeCoordinatorTests {
             nodeHostWorkerRetryPolicy: MacNodeHostWorkerRetryPolicy(maximumRetryCount: 0))
 
         try coordinator.prepareNodeHostWorkerRetryForTesting(
-            command: ["/usr/local/bin/o", "node", "worker"])
+            command: ["/usr/local/bin/aurotrone", "node", "worker"])
         let initialFailure = try await coordinator.resolveWorkerManifestForConnection(provider: .peekaboo)
         #expect(initialFailure.unavailable?.reason == CoordinatorFailingStartWorkerProbe.failureReason)
         #expect(initialFailure.unavailable?.diagnostic == CoordinatorFailingStartWorkerProbe.failureDiagnostic)
@@ -634,7 +634,7 @@ struct MacNodeModeCoordinatorTests {
             caps: ["computer"],
             commands: ["computer.act"],
             permissions: [:],
-            clientId: "o-macos",
+            clientId: "aurotrone-macos",
             clientMode: "node",
             clientDisplayName: "macOS Test",
             includeDeviceIdentity: false)
@@ -831,16 +831,16 @@ extension MacNodeModeCoordinatorTests {
             connectionMode: .remote)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
 
-        #expect(!caps.contains(OCapability.browser.rawValue))
-        #expect(!commands.contains(OBrowserCommand.proxy.rawValue))
+        #expect(!caps.contains(AurotroneCapability.browser.rawValue))
+        #expect(!commands.contains(AurotroneBrowserCommand.proxy.rawValue))
         #expect(commands.filter { $0.hasPrefix("canvas.") } == [
-            OCanvasCommand.present.rawValue,
-            OCanvasCommand.hide.rawValue,
-            OCanvasCommand.navigate.rawValue,
+            AurotroneCanvasCommand.present.rawValue,
+            AurotroneCanvasCommand.hide.rawValue,
+            AurotroneCanvasCommand.navigate.rawValue,
         ])
-        #expect(commands.contains(OSystemCommand.notify.rawValue))
-        #expect(!commands.contains(OFileSystemCommand.listDir.rawValue))
-        #expect(!commands.contains(OSystemCommand.run.rawValue))
+        #expect(commands.contains(AurotroneSystemCommand.notify.rawValue))
+        #expect(!commands.contains(AurotroneFileSystemCommand.listDir.rawValue))
+        #expect(!commands.contains(AurotroneSystemCommand.run.rawValue))
     }
 
     @Test func `Aurotrone ID routes omit hosted canvas`() {
@@ -849,10 +849,10 @@ extension MacNodeModeCoordinatorTests {
             supportsHostedCanvas: false)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
 
-        #expect(!caps.contains(OCapability.canvas.rawValue))
+        #expect(!caps.contains(AurotroneCapability.canvas.rawValue))
         #expect(commands.allSatisfy { !$0.hasPrefix("canvas.") })
-        #expect(caps.contains(OCapability.screen.rawValue))
-        #expect(commands.contains(OSystemCommand.notify.rawValue))
+        #expect(caps.contains(AurotroneCapability.screen.rawValue))
+        #expect(commands.contains(AurotroneSystemCommand.notify.rawValue))
     }
 
     @Test func `node permission metadata omits unknown authorization state`() {
@@ -873,8 +873,8 @@ extension MacNodeModeCoordinatorTests {
             connectionMode: .local)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
 
-        #expect(!caps.contains(OCapability.browser.rawValue))
-        #expect(!commands.contains(OBrowserCommand.proxy.rawValue))
+        #expect(!caps.contains(AurotroneCapability.browser.rawValue))
+        #expect(!commands.contains(AurotroneBrowserCommand.proxy.rawValue))
     }
 
     @Test func `local mode omits native session catalogs`() {
@@ -907,7 +907,7 @@ extension MacNodeModeCoordinatorTests {
             command: MacNodeCodexThreadCatalogContract.turnsCommand,
             catalogAdvertised: false))
         #expect(MacNodeModeCoordinator.routeSnapshotAllowsCodexCatalogInvoke(
-            command: OSystemCommand.notify.rawValue,
+            command: AurotroneSystemCommand.notify.rawValue,
             catalogAdvertised: false))
         #expect(MacNodeModeCoordinator.routeSnapshotAllowsClaudeCatalogInvoke(
             command: MacNodeClaudeSessionCatalogContract.listCommand,
@@ -916,7 +916,7 @@ extension MacNodeModeCoordinatorTests {
             command: MacNodeClaudeSessionCatalogContract.readCommand,
             catalogAdvertised: false))
         #expect(MacNodeModeCoordinator.routeSnapshotAllowsClaudeCatalogInvoke(
-            command: OSystemCommand.notify.rawValue,
+            command: AurotroneSystemCommand.notify.rawValue,
             catalogAdvertised: false))
     }
 
@@ -942,7 +942,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(OConfigFile.configuredBundledPluginAllowed(
+        #expect(AurotroneConfigFile.configuredBundledPluginAllowed(
             "codex",
             root: enabledByConfigPath))
         #expect(MacNodeCodexThreadCatalog.shouldAdvertise(root: enabledByConfigPath))
@@ -1038,7 +1038,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(!OConfigFile.configuredBundledPluginAllowed(
+        #expect(!AurotroneConfigFile.configuredBundledPluginAllowed(
             "codex",
             root: pluginDisabled))
         #expect(!MacNodeCodexThreadCatalog.shouldAdvertise(root: pluginDisabled))
@@ -1067,7 +1067,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(!OConfigFile.configuredBundledPluginAllowed(
+        #expect(!AurotroneConfigFile.configuredBundledPluginAllowed(
             "codex",
             root: omittedByAllowlist))
         #expect(!MacNodeCodexThreadCatalog.shouldAdvertise(root: omittedByAllowlist))
@@ -1127,7 +1127,7 @@ extension MacNodeModeCoordinatorTests {
                 ],
             ],
         ]
-        #expect(OConfigFile.pluginEntry("codex", root: ambiguousEntryAliases) == nil)
+        #expect(AurotroneConfigFile.pluginEntry("codex", root: ambiguousEntryAliases) == nil)
         #expect(!MacNodeCodexThreadCatalog.shouldAdvertise(root: ambiguousEntryAliases))
     }
 
@@ -1135,17 +1135,17 @@ extension MacNodeModeCoordinatorTests {
         let caps = MacNodeModeCoordinator.resolvedCaps(
             connectionMode: .local)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
-        #expect(caps.contains(OCapability.computer.rawValue))
-        #expect(commands.contains(OComputerCommand.act.rawValue))
+        #expect(caps.contains(AurotroneCapability.computer.rawValue))
+        #expect(commands.contains(AurotroneComputerCommand.act.rawValue))
     }
 
     @Test func `camera remains discoverable before consent`() {
         let caps = MacNodeModeCoordinator.resolvedCaps(
             connectionMode: .local)
         let commands = MacNodeModeCoordinator.resolvedCommands(caps: caps)
-        #expect(commands.contains(OCameraCommand.list.rawValue))
-        #expect(commands.contains(OCameraCommand.ptzStatus.rawValue))
-        #expect(commands.contains(OCameraCommand.ptzControl.rawValue))
+        #expect(commands.contains(AurotroneCameraCommand.list.rawValue))
+        #expect(commands.contains(AurotroneCameraCommand.ptzStatus.rawValue))
+        #expect(commands.contains(AurotroneCameraCommand.ptzControl.rawValue))
     }
 
     @Test func `tls pin store key uses default wss port`() throws {

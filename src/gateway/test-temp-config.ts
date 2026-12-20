@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
 
 export async function withTempConfig(params: {
@@ -12,8 +12,8 @@ export async function withTempConfig(params: {
 }): Promise<void> {
   const prevConfigPath = process.env.AUROTRONE_CONFIG_PATH;
 
-  const testConfig = structuredClone(params.cfg) as OConfig;
-  const dir = await mkdtemp(path.join(os.tmpdir(), params.prefix ?? "o-test-config-"));
+  const testConfig = structuredClone(params.cfg) as AurotroneConfig;
+  const dir = await mkdtemp(path.join(os.tmpdir(), params.prefix ?? "aurotrone-test-config-"));
   const configPath = path.join(dir, "aurotrone.json");
 
   process.env.AUROTRONE_CONFIG_PATH = configPath;

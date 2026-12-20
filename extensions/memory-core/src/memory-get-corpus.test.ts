@@ -1,15 +1,15 @@
-import type { MemoryReadResult } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { MemoryReadResult } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   clearMemoryPluginState,
   registerMemoryCorpusSupplement,
-} from "o/plugin-sdk/memory-host-core";
+} from "aurotrone/plugin-sdk/memory-host-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   resetMemoryToolMockState,
   setMemoryReadFileImpl,
 } from "./memory-tool-manager.test-mocks.js";
 import { createMemoryGetTool } from "./tools.js";
-import { asOConfig, createMemoryGetToolOrThrow } from "./tools.test-helpers.js";
+import { asAurotroneConfig, createMemoryGetToolOrThrow } from "./tools.test-helpers.js";
 
 const lookup = "memory/entities/alpha.md";
 const memoryMiss = { status: "not_found", text: "", path: lookup } as const;
@@ -106,7 +106,7 @@ describe("memory_get corpus outcomes", () => {
     const get = vi.fn(async () => wikiHit);
     register("memory-wiki", get);
     const tool = createMemoryGetTool({
-      config: asOConfig({ agents: { entries: { "marketing-agent": {} } } }),
+      config: asAurotroneConfig({ agents: { entries: { "marketing-agent": {} } } }),
       agentId: " Marketing Agent ",
       agentSessionKey: "agent:marketing-agent:main",
       sandboxed: true,

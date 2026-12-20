@@ -1,7 +1,7 @@
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { extractSocket, type ApprovalRow } from "../infra/client-credential-migration-data.js";
-import { sanitizeOGlobalStateSnapshot } from "./o-state-snapshot-sanitizer.js";
+import { sanitizeAurotroneGlobalStateSnapshot } from "./aurotrone-state-snapshot-sanitizer.js";
 
 describe("Aurotrone state snapshot sanitizer", () => {
   let database: DatabaseSync;
@@ -40,7 +40,7 @@ describe("Aurotrone state snapshot sanitizer", () => {
         ) VALUES (?, ?, '/stale.sock', 1, ?, ?, ?, ?, ?, ?, 1)`,
       )
       .run("current", raw, ...staleMetadata);
-    sanitizeOGlobalStateSnapshot(database);
+    sanitizeAurotroneGlobalStateSnapshot(database);
     return database
       .prepare("SELECT * FROM exec_approvals_config WHERE config_key = 'current'")
       .get() as ApprovalRow;
@@ -156,7 +156,7 @@ describe("Aurotrone state snapshot sanitizer", () => {
         expect(restored.socket?.path).toBe(socket ? "/tmp/exec.sock" : undefined);
         expect(row.raw_json).not.toContain("snapshot-test-token");
 
-        sanitizeOGlobalStateSnapshot(database);
+        sanitizeAurotroneGlobalStateSnapshot(database);
         const { raw_json: repeatedJson, ...repeatedFields } = database
           .prepare("SELECT * FROM exec_approvals_config WHERE config_key = 'current'")
           .get() as ApprovalRow;

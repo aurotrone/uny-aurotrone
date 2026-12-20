@@ -1,6 +1,6 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatPermissionMode
+import ai.aurotrone.app.chat.ChatPermissionMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

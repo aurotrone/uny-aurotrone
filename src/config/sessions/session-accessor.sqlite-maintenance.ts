@@ -5,12 +5,12 @@ import type { captureRuntimeWorkerGenerationContext } from "../../infra/runtime-
 import { getChildLogger } from "../../logging/logger.js";
 import { emitMaintenanceWorktreeArchive } from "../../sessions/session-lifecycle-events.js";
 import {
-  resolveOAgentSqlitePath,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import type { captureODatabaseMaintenanceResource } from "../../state/o-state-db-async-lifecycle.js";
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import type { captureAurotroneDatabaseMaintenanceResource } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { resolveStateDir } from "../state-dir.js";
 import { withSqliteTranscriptArchiveSession } from "./session-accessor.sqlite-archive-session.js";
 import { publishSessionStateArchives } from "./session-accessor.sqlite-archive-store.js";
@@ -74,11 +74,11 @@ export type SessionEntryMaintenanceState = {
   activeSessionKeys: Set<string>;
   ageChanges: Map<string, SessionEntryMaintenanceAgeChange>;
   assertCurrent: () => void;
-  captureExecution: () => Promise<OAgentDatabaseExecution | undefined>;
+  captureExecution: () => Promise<AurotroneAgentDatabaseExecution | undefined>;
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
   runInRuntimeGeneration: ReturnType<typeof captureRuntimeWorkerGenerationContext>;
-  maintenanceResource?: ReturnType<typeof captureODatabaseMaintenanceResource>;
-  execution?: OAgentDatabaseExecution;
+  maintenanceResource?: ReturnType<typeof captureAurotroneDatabaseMaintenanceResource>;
+  execution?: AurotroneAgentDatabaseExecution;
   active?: Promise<void>;
   release?: Promise<void>;
   retirement?: Promise<void>;
@@ -121,7 +121,7 @@ export async function readSessionEntryMaintenanceAgeAfterWriterRelease(
   > & {
     ageChanges: Map<string, SessionEntryMaintenanceAgeChange>;
     assertCurrent: () => void;
-    retainedExecution?: OAgentDatabaseExecution;
+    retainedExecution?: AurotroneAgentDatabaseExecution;
     readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
   },
 ): Promise<
@@ -150,7 +150,7 @@ export async function refreshSqliteSessionPlannerStatisticsBestEffort(
   deletedEntries: number,
   options: {
     isCurrent?: () => boolean;
-    retainedExecution?: OAgentDatabaseExecution;
+    retainedExecution?: AurotroneAgentDatabaseExecution;
     readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
   } = {},
 ): Promise<void> {
@@ -166,7 +166,7 @@ export async function refreshSqliteSessionPlannerStatisticsBestEffort(
   ) {
     return;
   }
-  const storePath = resolveOAgentSqlitePath(toDatabaseOptions(scope));
+  const storePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope));
   const active = plannerMaintenanceByStore.get(storePath);
   if (active) {
     await active;
@@ -209,7 +209,7 @@ async function readSessionTranscriptJsonlBytes(
   scope: Pick<ResolvedSqliteReadScope, "agentId" | "env" | "path">,
   sessionIds: readonly string[],
   isCurrent: () => boolean,
-  retainedExecution?: OAgentDatabaseExecution,
+  retainedExecution?: AurotroneAgentDatabaseExecution,
 ): Promise<Map<string, number>> {
   const bytesBySessionId = new Map<string, number>();
   const options = resolveSessionReclamationDatabaseOptions(toDatabaseOptions(scope));
@@ -265,7 +265,7 @@ async function readSessionTranscriptJsonlBytes(
 }
 
 export function applySessionEntryMaintenance(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   params: {
     activeSessionKey?: string;
     activeSessionKeys?: readonly string[];
@@ -323,7 +323,7 @@ export async function finalizeSessionEntryMaintenancePlansAfterWriterReleaseBest
   options: {
     deletedEntriesBeforeMaintenance?: number;
     isCurrent?: () => boolean;
-    retainedExecution?: OAgentDatabaseExecution;
+    retainedExecution?: AurotroneAgentDatabaseExecution;
     readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
     publishArchives?: (
       requested: readonly SessionLifecycleArchivedTranscript[],
@@ -334,7 +334,7 @@ export async function finalizeSessionEntryMaintenancePlansAfterWriterReleaseBest
     await emitMaintenanceWorktreeArchive(resolveStateDir(scope.env), {
       agentId: scope.agentId,
       selector: scope.ownerStorePath,
-      databasePath: resolveOAgentSqlitePath(toDatabaseOptions(scope)),
+      databasePath: resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope)),
     });
   }
   const isCurrent = options.isCurrent ?? (() => true);

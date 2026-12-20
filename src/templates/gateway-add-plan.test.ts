@@ -152,7 +152,7 @@ describe("Gateway Template Add plan", () => {
     [3, 4],
     [10, 11],
   ])("allocates copy %i's successor %i without filling gaps", async (last, next) => {
-    const stateDir = tempDirs.make("o-templates-numbered-add-");
+    const stateDir = tempDirs.make("aurotrone-templates-numbered-add-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const source = await readFixture();
     const config = {
@@ -180,7 +180,7 @@ describe("Gateway Template Add plan", () => {
     ["its identity name", { identity: { name: "Workspace" } }, "Workspace 2"],
     ["no name", {}, undefined],
   ] as const)("names a copy of a Template without agent.name from %s", async (_, naming, name) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-templates-unnamed-copy-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-templates-unnamed-copy-"));
     const fixture = await readFixture();
     const source = {
       ...fixture,
@@ -234,7 +234,7 @@ describe("Gateway Template Add plan", () => {
   });
 
   it("rejects a reserved system agent ID like agents add", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-templates-reserved-add-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-templates-reserved-add-"));
     const fixture = await readFixture();
     const reserved = expect.objectContaining({ code: "reserved_agent_id" });
 
@@ -270,7 +270,7 @@ describe("Gateway Template Add plan", () => {
     async (mode) => {
       const stateDir = path.join(
         realpathSync(os.tmpdir()),
-        "o-templates-gateway-default-root",
+        "aurotrone-templates-gateway-default-root",
       );
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
       const mainWorkspace = path.join(stateDir, "workspace");
@@ -298,7 +298,7 @@ describe("Gateway Template Add plan", () => {
   );
 
   it("reviews a fresh sibling when Remove retained the previous workspace", async () => {
-    const stateDir = tempDirs.make("o-templates-gateway-readd-");
+    const stateDir = tempDirs.make("aurotrone-templates-gateway-readd-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const retained = path.join(stateDir, "workspace-workflow-operator");
     mkdirSync(retained);
@@ -322,7 +322,7 @@ describe("Gateway Template Add plan", () => {
   )(
     "preserves admitted workspace identity through $alias with $owner ownership",
     async ({ alias, owner }) => {
-      const root = realpathSync(tempDirs.make("o-templates-gateway-admitted-"));
+      const root = realpathSync(tempDirs.make("aurotrone-templates-gateway-admitted-"));
       const physicalRoot = path.join(root, "physical");
       const workspace = path.join(physicalRoot, "workspace");
       mkdirSync(workspace, { recursive: true });
@@ -387,7 +387,7 @@ describe("Gateway Template Add plan", () => {
     [2, 3],
     [1024, 1025],
   ])("skips %i occupied workspaces and selects sibling %i", async (occupied, next) => {
-    const stateDir = tempDirs.make("o-templates-gateway-siblings-");
+    const stateDir = tempDirs.make("aurotrone-templates-gateway-siblings-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const base = path.join(stateDir, "workspace-workflow-operator");
     for (let index = 1; index <= occupied; index += 1) {
@@ -399,7 +399,7 @@ describe("Gateway Template Add plan", () => {
   });
 
   it("skips a sibling claimed by another configured agent even when absent on disk", async () => {
-    const stateDir = tempDirs.make("o-templates-gateway-agent-sibling-");
+    const stateDir = tempDirs.make("aurotrone-templates-gateway-agent-sibling-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const base = path.join(stateDir, "workspace-workflow-operator");
     mkdirSync(base);
@@ -416,7 +416,7 @@ describe("Gateway Template Add plan", () => {
   });
 
   it("changes plan integrity when the reviewed sibling becomes occupied", async () => {
-    const stateDir = tempDirs.make("o-templates-gateway-sibling-drift-");
+    const stateDir = tempDirs.make("aurotrone-templates-gateway-sibling-drift-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const base = path.join(stateDir, "workspace-workflow-operator");
     mkdirSync(base);
@@ -437,7 +437,7 @@ describe("Gateway Template Add plan", () => {
   it("keeps an explicitly configured workspace for a blocked agent", async () => {
     const stateDir = path.join(
       realpathSync(os.tmpdir()),
-      "o-templates-gateway-explicit-root",
+      "aurotrone-templates-gateway-explicit-root",
     );
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const source = await readFixture();
@@ -468,7 +468,7 @@ describe("Gateway Template Add plan", () => {
       const source = await readFixture();
       const workspace = path.join(
         realpathSync(os.tmpdir()),
-        "o-templates-gateway-deep-overlap",
+        "aurotrone-templates-gateway-deep-overlap",
       );
       const nested = path.join(workspace, "nested-agent");
       const plan = await buildTemplateAddPlan({

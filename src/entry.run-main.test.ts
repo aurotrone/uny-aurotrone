@@ -12,7 +12,7 @@ import type { PluginRuntime } from "./plugin-sdk/runtime-store.js";
 import { buildPluginApi } from "./plugins/api-builder.js";
 import { instrumentPluginInstanceApi } from "./plugins/api-facades.js";
 import { PluginInstance } from "./plugins/plugin-instance.js";
-import type { OPluginCliRegistrar } from "./plugins/plugin-registration.types.js";
+import type { AurotronePluginCliRegistrar } from "./plugins/plugin-registration.types.js";
 
 describe("entry run-main boundary", () => {
   let previousExitCode: typeof process.exitCode;
@@ -108,7 +108,7 @@ describe("entry run-main boundary", () => {
   it.each([false, true])("reports plugin action failures (JSON: %s)", async (json) => {
     const message = "--limit must be a positive integer";
     instance = new PluginInstance("fixture");
-    let registrar: OPluginCliRegistrar | undefined;
+    let registrar: AurotronePluginCliRegistrar | undefined;
     const api = instrumentPluginInstanceApi(
       buildPluginApi({
         id: "fixture",
@@ -168,7 +168,7 @@ it.each([
   "preserves $phase failure output after installation replacement (JSON: $json, trace: $trace, updater marker: $marker)",
   async ({ json, phase, trace, marker }) => {
     const failureMessage = `${marker === undefined ? "global-install-failed: " : ""}original update failure`;
-    const root = await fs.realpath(dirs.make("o-entry-replacement-"));
+    const root = await fs.realpath(dirs.make("aurotrone-entry-replacement-"));
     const sources = [
       "src/entry.ts",
       "src/shared/detached-async-context.ts",

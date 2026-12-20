@@ -50,7 +50,7 @@ it.skipIf(process.platform === "win32")(
     for (const [relative, content] of files) {
       await write(relative, content);
     }
-    const staged = `media/inbound/o-staged-${"a".repeat(64)}`;
+    const staged = `media/inbound/aurotrone-staged-${"a".repeat(64)}`;
     const marker = `${staged}/.gitignore`;
     const stagedFile = `${staged}/input.pyc`;
     const installerFile = `${staged}/node_modules/generated.txt`;

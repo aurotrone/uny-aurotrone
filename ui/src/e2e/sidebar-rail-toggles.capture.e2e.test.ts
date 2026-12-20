@@ -16,10 +16,10 @@ suite.define(() => {
       async ({ page }) => {
         await installMockGateway(page);
         await page.goto(`${suite.server.baseUrl}new`);
-        const sidebar = page.locator("o-app-sidebar .sidebar-shell");
+        const sidebar = page.locator("aurotrone-app-sidebar .sidebar-shell");
         const selected = page.locator('[data-navigation-view][aria-pressed="true"]');
         const collapse = page
-          .locator("o-app-sidebar")
+          .locator("aurotrone-app-sidebar")
           .getByRole("button", { name: "Collapse sidebar", exact: true });
         await sidebar.waitFor({ state: "visible" });
         await page.locator('[data-navigation-view="online"]').click();

@@ -55,13 +55,13 @@ import {
   AGENT_DATABASE_PREFLIGHT_CONCURRENCY,
   AGENT_DATABASE_PREPARATION_CONCURRENCY,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
+} from "./aurotrone-agent-db-contract.js";
 import {
-  createOAgentDatabasePathMatcher,
-  includesOAgentDatabasePath,
-} from "./o-agent-db.paths.js";
-import type { ODatabaseSchemaPreflight } from "./o-database-preflight.types.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  createAurotroneAgentDatabasePathMatcher,
+  includesAurotroneAgentDatabasePath,
+} from "./aurotrone-agent-db.paths.js";
+import type { AurotroneDatabaseSchemaPreflight } from "./aurotrone-database-preflight.types.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const log = createSubsystemLogger("state/agent-admission");
 const startupAdmission = new AsyncLocalStorage<AgentDatabaseStartupAdmission>();
@@ -106,7 +106,7 @@ class AgentDatabaseStartupAdmission {
 
   prepareSchemaHeaders(env: NodeJS.ProcessEnv) {
     const prepared: PreparedSchemaHeaders = {
-      statePath: resolveOStateSqlitePath(env),
+      statePath: resolveAurotroneStateSqlitePath(env),
       headers: new Map(),
     };
     this.preparedSchemaHeaders = prepared;
@@ -128,7 +128,7 @@ class AgentDatabaseStartupAdmission {
     return (pathname: string, supportedVersion: number) => {
       const header = prepared?.headers.get(pathname);
       return !this.stopped &&
-        prepared?.statePath === resolveOStateSqlitePath(env) &&
+        prepared?.statePath === resolveAurotroneStateSqlitePath(env) &&
         header !== undefined &&
         header.version >= supportedVersion &&
         (header.minReader ?? header.version) <= supportedVersion
@@ -139,7 +139,7 @@ class AgentDatabaseStartupAdmission {
 
   recordStateSchemaPreparation(env: NodeJS.ProcessEnv): void {
     const prepared = this.preparedSchemaHeaders;
-    if (this.stopped || prepared?.statePath !== resolveOStateSqlitePath(env)) {
+    if (this.stopped || prepared?.statePath !== resolveAurotroneStateSqlitePath(env)) {
       return;
     }
     const schema = getOrLoadSqliteDatabaseAdmissionForPath(
@@ -160,7 +160,7 @@ class AgentDatabaseStartupAdmission {
   takePreparedStateSchema(env: NodeJS.ProcessEnv): (() => void) | undefined {
     const prepared = this.preparedSchemaHeaders;
     const state = prepared?.state;
-    if (!prepared || !state || prepared.statePath !== resolveOStateSqlitePath(env)) {
+    if (!prepared || !state || prepared.statePath !== resolveAurotroneStateSqlitePath(env)) {
       return undefined;
     }
     const assertCurrent = () => {
@@ -203,7 +203,7 @@ class AgentDatabaseStartupAdmission {
     runtimePaths: readonly string[],
     runtimeAgentIds: ReadonlySet<string>,
   ) {
-    const samePath = createOAgentDatabasePathMatcher();
+    const samePath = createAurotroneAgentDatabasePathMatcher();
     return {
       signal: this.signal,
       canDefer: (target: PendingInspection["target"]) =>
@@ -211,7 +211,7 @@ class AgentDatabaseStartupAdmission {
         target.agentId !== undefined &&
         target.agentId !== this.requiredAgentId &&
         runtimeAgentIds.has(target.agentId) &&
-        includesOAgentDatabasePath(runtimePaths, target.path, samePath),
+        includesAurotroneAgentDatabasePath(runtimePaths, target.path, samePath),
       track: (work: Promise<unknown>) => this.track(work),
       defer: (inspections: PendingInspection[], reason: string) =>
         this.defer({ env, inspections, reason }),
@@ -220,7 +220,7 @@ class AgentDatabaseStartupAdmission {
 
   recordInspectionFailure(
     target: PendingInspection["target"],
-    inspection: ODatabaseSchemaPreflight,
+    inspection: AurotroneDatabaseSchemaPreflight,
     error: unknown,
   ): boolean {
     this.signal.throwIfAborted();
@@ -248,11 +248,11 @@ class AgentDatabaseStartupAdmission {
 
   reuseRefusal(
     target: PendingInspection["target"],
-    inspection: ODatabaseSchemaPreflight,
+    inspection: AurotroneDatabaseSchemaPreflight,
     priorRefusals?: ReadonlyMap<string, AgentDatabaseAdmissionRefusal>,
   ): boolean {
     const refusal = target.agentId && priorRefusals?.get(target.agentId);
-    if (!refusal || !includesOAgentDatabasePath(refusal.paths, target.path)) {
+    if (!refusal || !includesAurotroneAgentDatabasePath(refusal.paths, target.path)) {
       return false;
     }
     (inspection.agentRefusals ??= []).push(refusal);
@@ -414,7 +414,7 @@ class AgentDatabaseStartupAdmission {
             const result = results[index];
             return (
               result?.status === "fulfilled" &&
-              includesOAgentDatabasePath(result.value.readReadyAgentPaths ?? [], target.path)
+              includesAurotroneAgentDatabasePath(result.value.readReadyAgentPaths ?? [], target.path)
             );
           });
           phase("readiness");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { PluginRuntime, PluginStateKeyedStore, VisitorGrantStopOutcome } from "../api.js";
 import { createVisitorAccessReader } from "./access.js";
@@ -39,7 +39,7 @@ export const visitorConfig: VisitorAccessConfig = {
   accountId: "test-account",
   appId: "test-app",
   apiToken: "test-token",
-  policyName: "Visitors (o-managed)",
+  policyName: "Visitors (aurotrone-managed)",
   defaultTtlDays: 14,
   maxVisitors: 50,
 };
@@ -56,7 +56,7 @@ export const githubRule = {
     claim_value: "42",
   },
 };
-export type GatewayRoles = NonNullable<NonNullable<OConfig["gateway"]>["roles"]>;
+export type GatewayRoles = NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]>;
 export const guestRole: GatewayRoles["definitions"][string] = {
   accessPolicyPlugin: "visitor-access",
   sessions: { others: "view" },
@@ -192,7 +192,7 @@ export function visitorFixture(
     githubAccountIds?: number[];
     githubAccountId?: number;
     githubLogin?: string;
-    gatewayConfig?: OConfig;
+    gatewayConfig?: AurotroneConfig;
     profiles?: ProfileFixture[];
     githubProfiles?: Array<{ accountId: number; profileId: string }>;
     store?: PluginStateKeyedStore<VisitorGrant>;

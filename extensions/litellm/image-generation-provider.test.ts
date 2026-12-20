@@ -1,8 +1,8 @@
-import type { ImageGenerationRequest } from "o/plugin-sdk/image-generation";
+import type { ImageGenerationRequest } from "aurotrone/plugin-sdk/image-generation";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { buildLitellmImageGenerationProvider } from "./image-generation-provider.js";
 

@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import android.content.ContentResolver
 import android.content.Intent
@@ -7,7 +7,7 @@ import androidx.core.content.IntentCompat
 import java.util.Locale
 
 /** Android Assistant entry point used by manifest-declared app actions. */
-const val actionAskO = "ai.o.app.action.ASK_AUROTRONE"
+const val actionAskAurotrone = "ai.aurotrone.app.action.ASK_AUROTRONE"
 
 /** Debug action that opens the Voice tab directly for Android E2E automation. */
 val actionOpenVoiceE2e = "${BuildConfig.APPLICATION_ID}.OPEN_VOICE_E2E"
@@ -87,12 +87,12 @@ fun parseAssistantLaunchIntent(intent: Intent?): AssistantLaunchRequest? {
   val source =
     when (action) {
       Intent.ACTION_ASSIST -> "assist"
-      actionAskO -> "app_action"
+      actionAskAurotrone -> "app_action"
       else -> return null
     }
   return AssistantLaunchRequest(
     source = source,
-    prompt = if (action == actionAskO) intent.getStringExtra(extraAssistantPrompt)?.trim()?.ifEmpty { null } else null,
+    prompt = if (action == actionAskAurotrone) intent.getStringExtra(extraAssistantPrompt)?.trim()?.ifEmpty { null } else null,
     autoSend = false,
   )
 }

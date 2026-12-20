@@ -23,7 +23,7 @@ function mockMinGitDownload(arch: string, content: string, digest?: string) {
   const assetUrl = `https://example.test/${assetName}`;
   const payload = Buffer.from(content);
   const expectedSha256 = digest ?? createHash("sha256").update(payload).digest("hex");
-  const targetDir = tempDirs.make("o-windows-smoke-");
+  const targetDir = tempDirs.make("aurotrone-windows-smoke-");
   runMock.mockImplementation((command: string, args: string[]) => {
     if (command === "python3") {
       return {

@@ -1,6 +1,6 @@
 import { expect as expectBrowser } from "playwright/test";
 import { expect, it } from "vitest";
-import type { OIdStatusResult } from "../lib/o-id/types.ts";
+import type { AurotroneIdStatusResult } from "../lib/aurotrone-id/types.ts";
 import { installMockGateway } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
@@ -12,7 +12,7 @@ suite.define(() => {
     { label: "touch", width: 390, height: 844, touch: true, length: 64 },
   ])("keeps the full member role and owner-only copy readable on $label", async (scenario) => {
     const role = "w".repeat(scenario.length);
-    const status: OIdStatusResult = {
+    const status: AurotroneIdStatusResult = {
       status: { state: "on" },
       channel: "tunnel",
       link: { linked: true },
@@ -38,9 +38,9 @@ suite.define(() => {
       },
       async ({ page }) => {
         const gateway = await installMockGateway(page, {
-          oIdEnabled: true,
+          aurotroneIdEnabled: true,
           operatorScopes: ["operator.read"],
-          methodResponses: { "oId.status": status },
+          methodResponses: { "aurotroneId.status": status },
         });
         await page.goto(suite.server.baseUrl + "access");
         const surface = page.locator(".ocid-access");
@@ -55,7 +55,7 @@ suite.define(() => {
         }
         expect(await surface.getByRole("button").count()).toBe(0);
         expect(await surface.getByRole("link").count()).toBe(0);
-        expect(await gateway.getRequests("oId.people")).toHaveLength(0);
+        expect(await gateway.getRequests("aurotroneId.people")).toHaveLength(0);
         await page.evaluate(() => document.fonts.ready);
         for (const text of texts) {
           const geometry = await surface.getByText(text, { exact: true }).evaluate((paragraph) => {

@@ -1,12 +1,12 @@
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { readActionsPayload, readFields } from "./shared.js";
 
 function withInput<T>(bytes: string | Buffer, run: (file: string) => Promise<T>, symlink = false) {
-  return withTempDir("o-browser-input-", async (root) => {
+  return withTempDir("aurotrone-browser-input-", async (root) => {
     const file = path.join(root, "input.json");
     await fs.writeFile(file, bytes);
     if (symlink) {
@@ -86,7 +86,7 @@ it.skipIf(process.platform === "win32").each([
   ["fields", true],
   ["actions", false],
 ] as const)("rejects FIFO %s files (symlink: %s)", async (kind, symlink) => {
-  await withTempDir("o-browser-fields-", async (tempDir) => {
+  await withTempDir("aurotrone-browser-fields-", async (tempDir) => {
     const fifoPath = path.join(tempDir, "fields.pipe");
     execFileSync("mkfifo", [fifoPath]);
     if (symlink) {

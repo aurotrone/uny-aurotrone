@@ -33,5 +33,5 @@ scanned. Known-secret patterns and the model guard still see the full original
 text. This is local syntax recognition, not verification that a repository or
 commit exists or is public; Reef does not fetch the link.
 
-See the [Reef guide](https://docs.o.ai/channels/reef) for setup, pairing,
+See the [Reef guide](https://docs.aurotrone.ai/channels/reef) for setup, pairing,
 and per-friend autonomy.

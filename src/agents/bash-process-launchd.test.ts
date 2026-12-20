@@ -47,7 +47,7 @@ const list = (row?: string, whileInFlight?: () => Promise<unknown>) =>
   respond(`PID\tStatus\tLabel\n-\t0\tcom.apple.other\n${row ? `${row}\n` : ""}`, 0, whileInFlight);
 
 beforeEach(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-launchd-"));
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-launchd-"));
   await fs.mkdir(path.join(dir, "processes"));
   vi.stubEnv("AUROTRONE_STATE_DIR", dir);
   spawn.mockReset();

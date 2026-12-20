@@ -4,7 +4,7 @@ import { TextDecoder } from "node:util";
 import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
 import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { mergeDeep } from "../infra/deep-merge.js";
 import { isPlainObject } from "../infra/plain-object.js";
 
@@ -75,7 +75,7 @@ export async function resolveAgentExecPrompt(
   return positionalMessage;
 }
 
-function buildExecConfigDefaults(): OConfig {
+function buildExecConfigDefaults(): AurotroneConfig {
   return {
     env: { shellEnv: { enabled: false } },
     agents: { defaults: { sandbox: { mode: "off" } } },
@@ -89,7 +89,7 @@ function buildExecConfigDefaults(): OConfig {
 
 export async function resolveExecBaseConfig(
   opts: Pick<AgentExecCliOptions, "authEnvOnly" | "config" | "configOverride" | "isolated">,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   if (opts.configOverride?.length && opts.authEnvOnly === true) {
     throw new Error("--config-override cannot be combined with --auth-env-only.");
   }
@@ -130,9 +130,9 @@ export async function resolveExecBaseConfig(
 }
 
 export async function applyExecConfigOverrides(
-  base: OConfig,
+  base: AurotroneConfig,
   overrides: string[] = [],
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   if (overrides.length === 0) {
     return base;
   }
@@ -169,17 +169,17 @@ export async function applyExecConfigOverrides(
 }
 
 export function buildExecRunConfig(params: {
-  base: OConfig;
+  base: AurotroneConfig;
   cwd: string;
   opts?: Pick<AgentExecCliOptions, "localModelLean">;
-}): OConfig {
+}): AurotroneConfig {
   const opts = params.opts ?? {};
   const { base: inheritedBase, cwd } = params;
   const { session, ...root } = inheritedBase;
   const { store: _store, ...sessionWithoutStore } = session ?? {};
   const withoutSessionStore = session ? { ...root, session: sessionWithoutStore } : inheritedBase;
   const entries = withoutSessionStore.agents?.entries;
-  const base: OConfig = entries
+  const base: AurotroneConfig = entries
     ? {
         ...withoutSessionStore,
         agents: {
@@ -206,5 +206,5 @@ export function buildExecRunConfig(params: {
       },
     },
     skills: { load: { watch: false } },
-  }) as OConfig; // SAFETY: Merging three typed configs preserves the OConfig shape.
+  }) as AurotroneConfig; // SAFETY: Merging three typed configs preserves the AurotroneConfig shape.
 }

@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { ConfigValidationIssue, OConfig } from "../config/types.o.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "../config/types.aurotrone.js";
 import * as lifecycleLease from "../plugins/plugin-lifecycle-lease.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -69,7 +69,7 @@ async function doctor(...args: string[]) {
 }
 
 function mockPluginDoctorValidationWarnings(warnings: ConfigValidationIssue[]) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       allow: ["imessage", "memory-core"],
       entries: { google: { config: { apiKey: "test-google-key" } } },
@@ -255,7 +255,7 @@ describe("plugins cli list", () => {
     ["codex", "disabled", 'Enable the "codex" plugin'],
     ["codex", "denied", 'Remove "codex" from plugins.deny'],
   ] as const)("reports actionable %s runtime guidance when %s", async (id, state, guidance) => {
-    const config: OConfig =
+    const config: AurotroneConfig =
       id === "acpx"
         ? { acp: { backend: id } }
         : {

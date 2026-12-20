@@ -1,14 +1,14 @@
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ErrorCodes, errorShape } from "o/plugin-sdk/gateway-runtime";
+import { ErrorCodes, errorShape } from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   definePluginEntry,
-  type OPluginServiceContextV2,
-} from "o/plugin-sdk/plugin-entry";
+  type AurotronePluginServiceContextV2,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { z } from "zod";
 import { parseTeamReportsConfig, resolveTeamReportsConfig } from "./src/config.js";
 import { createTeamReportsHttpHandler } from "./src/http.js";
@@ -85,7 +85,7 @@ export default definePluginEntry({
       },
     });
 
-    async function initialize(ctx: OPluginServiceContextV2) {
+    async function initialize(ctx: AurotronePluginServiceContextV2) {
       const config = parseTeamReportsConfig(
         ctx.config.plugins?.entries?.["team-reports"]?.config ?? api.pluginConfig,
         ctx.config.gateway?.controlUi?.basePath,

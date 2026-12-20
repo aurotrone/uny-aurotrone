@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { promiseHooks } from "node:v8";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { mergeChatStreamMessage } from "../../packages/gateway-client/src/chat-stream-message.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { writeOpenAiResponsesSse } from "../../test/helpers/openai-responses-sse.js";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -211,7 +211,7 @@ async function runFixture() {
       },
     },
     cron: { enabled: false },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
   const benchEnv = createGatewayBenchEnv(path.join(root, "home"), configPath, {
     startupTrace: false,
@@ -276,7 +276,7 @@ async function runFixture() {
     url: `ws://127.0.0.1:${port}`,
     token,
     origin: `http://127.0.0.1:${port}`,
-    clientName: "o-control-ui",
+    clientName: "aurotrone-control-ui",
     mode: "webchat",
     platform: "web",
     scopes: ["operator.admin"],

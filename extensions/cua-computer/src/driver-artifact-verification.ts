@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { sha256FileSync } from "@aurotrone/fs-safe/durability";
-import { asOptionalRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DRIVER_PACKAGE = "@trycua/cua-driver";
 

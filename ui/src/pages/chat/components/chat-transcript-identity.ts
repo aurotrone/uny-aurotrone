@@ -65,7 +65,7 @@ export function resolveTranscriptParticipants(
               return false;
             }
             const sender = resolveMessageSender(
-              asOptionalRecord(asOptionalRecord(message)?.["__o"]),
+              asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]),
             );
             return Boolean(
               sender &&

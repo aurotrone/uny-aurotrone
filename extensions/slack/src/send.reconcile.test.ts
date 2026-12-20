@@ -1,6 +1,6 @@
 import type { MessageMetadata } from "@slack/types";
 import type { WebClient } from "@slack/web-api";
-import type { ChannelMessageUnknownSendContext } from "o/plugin-sdk/channel-outbound";
+import type { ChannelMessageUnknownSendContext } from "aurotrone/plugin-sdk/channel-outbound";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
 import type { SlackPostMessagePayload } from "./post-message-payload.js";
@@ -42,11 +42,11 @@ function createClient() {
   return stub as typeof stub & WebClient;
 }
 function expectParts(metadata: MessageMetadata[], indexes: number[]) {
-  expect(metadata.map((part) => part.event_payload.o_delivery_part_index)).toEqual(indexes);
-  expect(metadata.map((part) => part.event_payload.o_delivery_part_count)).toEqual(
+  expect(metadata.map((part) => part.event_payload.aurotrone_delivery_part_index)).toEqual(indexes);
+  expect(metadata.map((part) => part.event_payload.aurotrone_delivery_part_count)).toEqual(
     indexes.map(() => indexes.length),
   );
-  expect(new Set(metadata.map((part) => part.event_payload.o_delivery_id)).size).toBe(1);
+  expect(new Set(metadata.map((part) => part.event_payload.aurotrone_delivery_id)).size).toBe(1);
 }
 describe("Slack durable reconciliation", () => {
   let client: ReturnType<typeof createClient>;
@@ -147,7 +147,7 @@ describe("Slack durable reconciliation", () => {
     });
     const requests = client.chat.postMessage.mock.calls.map(([request]) => request);
     expect(requests[0]?.text).toBe(`Pipeline\n\nApprove\n\n${caption} (table)\nAccount\nAcme`);
-    expect(requests[0]?.metadata?.event_payload.o_delivery_part_count).toBe(1);
+    expect(requests[0]?.metadata?.event_payload.aurotrone_delivery_part_count).toBe(1);
     const fallback = requests.slice(1);
     expect(fallback).toHaveLength(4);
     expect(
@@ -257,9 +257,9 @@ describe("Slack durable reconciliation", () => {
   it("paginates past malformed signatures to find the exact durable id", async () => {
     const metadata = await marker();
     expect(JSON.stringify(metadata)).not.toContain("queue-1");
-    const signature = metadata.event_payload.o_delivery_signature as string;
+    const signature = metadata.event_payload.aurotrone_delivery_signature as string;
     const tampered = tamper(metadata, {
-      o_delivery_signature: "é".repeat(signature.length),
+      aurotrone_delivery_signature: "é".repeat(signature.length),
     });
     client.conversations.history
       .mockResolvedValueOnce({
@@ -287,12 +287,12 @@ describe("Slack durable reconciliation", () => {
     const metadata = client.chat.postMessage.mock.calls.map(([request]) => request.metadata!);
     expectParts(metadata, [0, 1, 2]);
     expect(
-      new Set(metadata.map((part) => part.event_payload.o_delivery_signature)).size,
+      new Set(metadata.map((part) => part.event_payload.aurotrone_delivery_signature)).size,
     ).toBe(3);
     const first = metadata[0]!;
     const forged = [
       first,
-      ...[1, 2].map((part) => tamper(first, { o_delivery_part_index: part })),
+      ...[1, 2].map((part) => tamper(first, { aurotrone_delivery_part_index: part })),
     ];
     client.conversations.history.mockResolvedValueOnce({
       messages: forged.map((part, i) => ({ ts: ids[i], metadata: part })),

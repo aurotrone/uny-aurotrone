@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
 import { captureRuntimeConfigAsyncReader } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { sessionKey } from "./server-methods/sessions-github-read.test-support.js";
@@ -24,14 +24,14 @@ export function expectOwnerReadiness(readiness: unknown) {
 }
 
 export async function proveOwnerSharingThroughCli(options: {
-  config: OConfig;
+  config: AurotroneConfig;
   prompt: string;
   finalText: string;
   waitMs: number;
   signal: AbortSignal;
   env?: Record<string, string | undefined>;
 }) {
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "owner-sharing-authority",
     state: { prepareProfileCatalog: true },
     signal: options.signal,

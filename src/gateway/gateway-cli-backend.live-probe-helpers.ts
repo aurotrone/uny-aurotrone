@@ -18,7 +18,7 @@ import {
   assertLiveImageProbeReply,
   buildLiveCronProbeMessage,
   createLiveCronProbeSpec,
-  runOCliJson,
+  runAurotroneCliJson,
   type CronListJob,
 } from "./live-agent-probes.js";
 import { getActiveMcpLoopbackRuntime } from "./mcp-http.loopback-runtime.js";
@@ -81,7 +81,7 @@ async function removeCliCronJobBestEffort(params: {
   env: NodeJS.ProcessEnv;
 }): Promise<void> {
   try {
-    await runOCliJson(
+    await runAurotroneCliJson(
       [
         "cron",
         "rm",
@@ -188,10 +188,10 @@ async function callLoopbackJsonRpc(params: {
     "x-session-key": params.sessionKey,
   };
   if (params.messageProvider) {
-    headers["x-o-message-channel"] = params.messageProvider;
+    headers["x-aurotrone-message-channel"] = params.messageProvider;
   }
   if (params.accountId) {
-    headers["x-o-account-id"] = params.accountId;
+    headers["x-aurotrone-account-id"] = params.accountId;
   }
   const timeoutMs = parsePositiveInt(
     params.env?.AUROTRONE_MCP_LOOPBACK_PROBE_TIMEOUT_MS,

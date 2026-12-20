@@ -59,10 +59,10 @@ const registryModuleUrl = values["registry-module"]
 const registry: typeof import("../../src/agents/sandbox/registry.js") = await import(
   registryModuleUrl.href
 );
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-const { resolveOStateSqlitePath } =
-  await import("../../src/state/o-state-db.paths.js");
-const database = { path: resolveOStateSqlitePath(), env: process.env };
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { resolveAurotroneStateSqlitePath } =
+  await import("../../src/state/aurotrone-state-db.paths.js");
+const database = { path: resolveAurotroneStateSqlitePath(), env: process.env };
 const inspector = new Session();
 const collections: Array<{ startTime: number; duration: number; kind: number }> = [];
 const observer = new PerformanceObserver((list) => {
@@ -279,6 +279,6 @@ try {
   clearInterval(memoryTimer);
   observer.disconnect();
   inspector.disconnect();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await rm(stateDir, { recursive: true, force: true });
 }

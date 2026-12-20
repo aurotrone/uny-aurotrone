@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveUserPath } from "../utils.js";
 import { isPluginInPackageBundledRoots, isSourceCheckoutRoot } from "./bundled-dir.js";
@@ -38,7 +38,7 @@ function readPackageName(packageJsonPath: string): string | null {
   }
 }
 
-export function resolveODevSourceRoot(env: NodeJS.ProcessEnv = process.env): string | null {
+export function resolveAurotroneDevSourceRoot(env: NodeJS.ProcessEnv = process.env): string | null {
   const rawRoot = env[AUROTRONE_DEV_SOURCE_ROOT_ENV]?.trim();
   if (!rawRoot) {
     return null;
@@ -62,11 +62,11 @@ export function resolveODevSourceRoot(env: NodeJS.ProcessEnv = process.env): str
 export function resolveBundledPluginSourceRoot(
   env: NodeJS.ProcessEnv = process.env,
 ): string | null {
-  const selected = resolveODevSourceRoot(env);
+  const selected = resolveAurotroneDevSourceRoot(env);
   if (selected) {
     return selected;
   }
-  const hostRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const hostRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   return hostRoot &&
     (isSourceCheckoutRoot(hostRoot) || readStagedOfficialPluginIds(hostRoot).length > 0)
     ? hostRoot
@@ -93,7 +93,7 @@ export function isBundledPluginInsideDevSourceRoot(params: {
   ) {
     return false;
   }
-  if (resolveODevSourceRoot(params.env)) {
+  if (resolveAurotroneDevSourceRoot(params.env)) {
     return true;
   }
   const hostRoot = pluginCacheRealpathSync(devSourceRoot);

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { createAgentHarnessToolSurfaceRuntimeCore } from "./harness/tool-surface-bridge.js";
 import { prepareCandidateModelProfile } from "./model-profile-selection.js";
@@ -36,7 +36,7 @@ it.each<
     string,
     string,
     "tools" | false | undefined,
-    NonNullable<OConfig["tools"]>["toolSearch"],
+    NonNullable<AurotroneConfig["tools"]>["toolSearch"],
     boolean,
   ]
 >([
@@ -140,7 +140,7 @@ it("defers optional direct schemas for small models on the host and worker", () 
     searchDefaultLimit: 5,
     maxSearchLimit: 10,
   });
-  expect(plan.toolSearchOrigins.enabled).toMatchObject({ profileId: "o/small" });
+  expect(plan.toolSearchOrigins.enabled).toMatchObject({ profileId: "aurotrone/small" });
   const presentation = prepareAgentToolSurfacePresentation(inputs);
   const optional = createStubTool("scheduled_plugin");
   setPluginToolMeta(optional, { pluginId: "fixture", optional: true, alwaysLoadedRank: 1 });

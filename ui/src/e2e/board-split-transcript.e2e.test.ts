@@ -14,7 +14,7 @@ async function newPage(size = viewport) {
 }
 
 async function retainDashboard(page: Page) {
-  const view = page.locator("o-board-view");
+  const view = page.locator("aurotrone-board-view");
   const initial = await view.elementHandle();
   expect(initial).not.toBeNull();
   return {
@@ -320,7 +320,7 @@ suite.define(() => {
       .toBe("true");
     await sidePanel.locator('[data-panel-slot="dashboard"]:not([hidden])').waitFor();
     await page
-      .locator('o-chat-pane[aria-hidden="false"]')
+      .locator('aurotrone-chat-pane[aria-hidden="false"]')
       .last()
       .getByText("The board chat is currently active.", { exact: true })
       .waitFor();

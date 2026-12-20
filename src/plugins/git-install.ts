@@ -254,7 +254,7 @@ export async function installPluginFromGitSpec(
     };
   };
   if (params.dryRun) {
-    return await withInstallWorkspace("o-git-plugin-", (tmpDir) =>
+    return await withInstallWorkspace("aurotrone-git-plugin-", (tmpDir) =>
       prepare(path.join(tmpDir, "repo")),
     );
   }

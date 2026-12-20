@@ -12,7 +12,7 @@ import {
   loadMemorySessionMetadataBatchAsync,
 } from "../../plugin-sdk/memory-core-host-engine-sessions.js";
 import { readTranscriptStatsBatchReadOnlySync } from "../../plugin-sdk/memory-core-host-transcript-stats.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { SessionActorAuthority, SessionActorStorage } from "./session-actor-contract.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 import { memoryStorage } from "./session-actor-memory-publication.test-support.js";
@@ -43,7 +43,7 @@ describe("actor-owned transcript search", () => {
   const lifetime = { assertCurrent() {}, assertReadable() {} };
   const agentId = "main";
   const env = { AUROTRONE_STATE_DIR: "/synthetic/incognito-search" };
-  const storePath = resolveIncognitoOAgentSqlitePath({ agentId, env });
+  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
   afterEach(() => memorySessionActorOwners.reset());
 
   function message(
@@ -249,7 +249,7 @@ describe("Memory export from the session actor", () => {
     agentId: "main",
     sessionId: "before-reset",
     sessionKey: "agent:main:dashboard:incognito-memory-corpus",
-    storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
     env,
   };
   const owners: Array<{ agentId: string; path: string }> = [];
@@ -340,7 +340,7 @@ describe("Memory export from the session actor", () => {
       agentId: "other",
       sessionId: "other-window",
       sessionKey: "agent:other:dashboard:incognito-other",
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId: "other", env }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "other", env }),
     };
     await fixture(other);
     await runWithSessionActorStorage(
@@ -370,7 +370,7 @@ describe("Memory export from the session actor", () => {
       ...scope,
       agentId: "absent",
       sessionKey: "agent:absent:dashboard:incognito-absent",
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId: "absent", env }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "absent", env }),
     };
     expect(await buildSessionEntry(missing.sessionKey, missing)).toBeNull();
     expect(

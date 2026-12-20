@@ -1,4 +1,4 @@
-import type { ControlUiView } from "o/plugin-sdk/control-ui";
+import type { ControlUiView } from "aurotrone/plugin-sdk/control-ui";
 import { t } from "../../i18n/index.ts";
 
 export function createLazyWorkboardPage(load: () => Promise<ControlUiView>): ControlUiView {

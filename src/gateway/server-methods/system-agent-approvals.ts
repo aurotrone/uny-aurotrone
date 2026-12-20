@@ -5,7 +5,7 @@ import {
 import type { GatewayRequestHandlers } from "./types.js";
 
 export const systemAgentApprovalHandlers: GatewayRequestHandlers = {
-  "o.approval.list": async ({ respond, client, context }) => {
+  "aurotrone.approval.list": async ({ respond, client, context }) => {
     const manager = context.systemAgentApprovalManager;
     respond(
       true,

@@ -1,11 +1,11 @@
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
-import * as stateReads from "./o-state-db-readonly.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 import { linkEmail, setAvatar, setDisplayName } from "./user-profile-writes.worker.js";
 import { createProfileAvatarReader } from "./user-profiles-avatar.js";
 import { useProfileDatabase } from "./user-profiles-fixture.test-support.js";
@@ -13,7 +13,7 @@ import { ensureProfileForEmail } from "./user-profiles.js";
 
 const { options, hydrate } = useProfileDatabase("profile-avatar-cache-");
 const inspect = (id: string) => createProfileAvatarReader(id, options).inspect();
-const observeReads = () => vi.spyOn(stateReads, "executeExistingOStateRead");
+const observeReads = () => vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
 function upload(id: string, bytes: Uint8Array) {
   expect(setAvatar(id, bytes, "image/png", options).ok).toBe(true);
 }
@@ -62,7 +62,7 @@ it.each(["settled", "pending"] as const)(
     const retained = await inspect(profiles[1]!.id);
     const started = createTestCheckpoint();
     const release = createDeferred();
-    const originalRead = stateReads.executeExistingOStateRead;
+    const originalRead = stateReads.executeExistingAurotroneStateRead;
     const heldRead =
       phase === "pending"
         ? observeReads().mockImplementationOnce(async (...args) => {
@@ -122,8 +122,8 @@ it.each(["database close and reopen", "avatar replacement"] as const)(
     expect((await warm.loadBytes())?.bytes).toEqual(bytes);
 
     if (boundary === "database close and reopen") {
-      await closeOStateDatabaseByPathAsync(options.path);
-      openOStateDatabase(options);
+      await closeAurotroneStateDatabaseByPathAsync(options.path);
+      openAurotroneStateDatabase(options);
       expect(() => warm.loadBytes()).toThrow("Aurotrone state database read admission changed");
     } else {
       bytes = new Uint8Array([4, 5]);

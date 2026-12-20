@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { cronRunLogEntryToDetail } from "../run-history-detail.js";
@@ -48,14 +48,14 @@ function job(id: string, overrides: Partial<CronJob> = {}): CronJob {
 async function recoveryStore(jobs: CronJob[]) {
   const { storePath } = await makeStorePath();
   await writeCronStoreSnapshot({ storePath, jobs });
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const storeKey = cronStoreKey(storePath);
   return {
     storePath,
     storeKey,
     context,
     recover: (liveReceiptIds?: string[]) =>
-      executeOStateWorker(context, {
+      executeAurotroneStateWorker(context, {
         type: "cron.recoverRuns",
         input: { storeKey, nowMs: now + 1_000, liveReceiptIds },
       }),
@@ -64,7 +64,7 @@ async function recoveryStore(jobs: CronJob[]) {
       receiptId = `manual:${storeKey}:${entry.id}`,
       requestRunId?: string,
     ) =>
-      executeOStateWorker(context, {
+      executeAurotroneStateWorker(context, {
         type: "cron.requestRuns",
         input: {
           storeKey,
@@ -92,7 +92,7 @@ async function recoveryStore(jobs: CronJob[]) {
       ).entries;
     },
     receiptStatus: (receiptId: string) =>
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?")
         .get(receiptId),
   };
@@ -107,7 +107,7 @@ async function activateManual(
   expect(requested.rejected).toEqual([]);
   expect(requested.accepted).toHaveLength(1);
   const request = requested.accepted[0]!;
-  const launch = await executeOStateWorker(store.context, {
+  const launch = await executeAurotroneStateWorker(store.context, {
     type: "cron.drainQueue",
     input: {
       storeKey: store.storeKey,
@@ -140,7 +140,7 @@ async function record(
   },
   triggerEval?: { fired: boolean; stateChanged: boolean; state?: unknown },
 ) {
-  await executeOStateWorker(store.context, {
+  await executeAurotroneStateWorker(store.context, {
     type: "cron.recordRun",
     input: {
       storeKey: store.storeKey,
@@ -193,7 +193,7 @@ describe("worker-owned startup recovery", () => {
     });
     const store = await recoveryStore([entry]);
     const receiptId = createCronScheduledRunId(store.storeKey, entry.id, now);
-    await executeOStateWorker(store.context, {
+    await executeAurotroneStateWorker(store.context, {
       type: "cron.requestRuns",
       input: {
         storeKey: store.storeKey,
@@ -212,7 +212,7 @@ describe("worker-owned startup recovery", () => {
     });
     let recovered = false;
     const drain = (nowMs = now + 2_000) =>
-      executeOStateWorker(store.context, {
+      executeAurotroneStateWorker(store.context, {
         type: "cron.drainQueue",
         input: {
           storeKey: store.storeKey,
@@ -225,7 +225,7 @@ describe("worker-owned startup recovery", () => {
     const first = (await drain()).launches[0]!;
     const runId = `cron:${entry.id}:${first.runReceipt.startedAtMs}:${receiptId}`;
     const settle = (launch: typeof first, interruptedByRestart: boolean, deferred = false) =>
-      executeOStateWorker(store.context, {
+      executeAurotroneStateWorker(store.context, {
         type: "cron.finalizeRuns",
         input: {
           storeKey: store.storeKey,
@@ -401,7 +401,7 @@ describe("worker-owned startup recovery", () => {
       const enabled = (await loadCronStore(store.storePath)).jobs[0]!;
       const nextRunAtMs = enabled.state.nextRunAtMs!;
       const nextReceiptId = createCronScheduledRunId(store.storeKey, entry.id, nextRunAtMs);
-      await executeOStateWorker(store.context, {
+      await executeAurotroneStateWorker(store.context, {
         type: "cron.requestRuns",
         input: {
           storeKey: store.storeKey,
@@ -597,7 +597,7 @@ describe("worker-owned startup recovery", () => {
     const receipt = await activateManual(store, entry, "legacy-public-run");
     await record(store, receipt, { status: "ok" });
     const internalRunId = `cron:${entry.id}:${now}:${receipt.receiptId}`;
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare(
         "UPDATE task_runs SET status = 'running', ended_at = NULL, detail_json = ? WHERE runtime = 'cron' AND run_id = ?",
       )
@@ -684,7 +684,7 @@ describe("worker-owned startup recovery", () => {
     const entry = job("recorded-pending-timeout");
     const store = await recoveryStore([entry]);
     const receipt = await activateManual(store, entry);
-    await executeOStateWorker(store.context, {
+    await executeAurotroneStateWorker(store.context, {
       type: "cron.finalizeRuns",
       input: {
         storeKey: store.storeKey,
@@ -739,7 +739,7 @@ describe("worker-owned startup recovery", () => {
     const entry = job("replacement", { schedule: { kind: "at", at: new Date(now).toISOString() } });
     const store = await recoveryStore([entry]);
     await activateManual(store, entry);
-    await executeOStateWorker(store.context, {
+    await executeAurotroneStateWorker(store.context, {
       type: "cron.mutateJobs",
       input: {
         storeKey: store.storeKey,
@@ -779,7 +779,7 @@ describe("worker-owned startup recovery", () => {
     const entry = job("rollback");
     const store = await recoveryStore([entry]);
     await activateManual(store, entry);
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.exec(`CREATE TRIGGER reject_recovery BEFORE UPDATE ON cron_jobs
       WHEN NEW.job_id = 'rollback' BEGIN SELECT RAISE(ABORT, 'injected recovery failure'); END`);
     try {

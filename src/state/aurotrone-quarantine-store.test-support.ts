@@ -7,19 +7,19 @@ import {
   serializeSqliteFileGeneration,
   type SqliteFileGeneration,
 } from "../infra/sqlite-file-generation.js";
-import type { ODatabaseKind } from "./o-quarantine-error.js";
-import { ensureOQuarantineStore } from "./o-quarantine-store.js";
-import { resolveQuarantineStorePath } from "./o-state-db.paths.js";
+import type { AurotroneDatabaseKind } from "./aurotrone-quarantine-error.js";
+import { ensureAurotroneQuarantineStore } from "./aurotrone-quarantine-store.js";
+import { resolveQuarantineStorePath } from "./aurotrone-state-db.paths.js";
 
-export function seedODatabaseQuarantine(options: {
+export function seedAurotroneDatabaseQuarantine(options: {
   env?: NodeJS.ProcessEnv;
   generation?: SqliteFileGeneration;
-  kind: ODatabaseKind;
+  kind: AurotroneDatabaseKind;
   path: string;
   reason: string;
 }): void {
   const env = options.env ?? process.env;
-  ensureOQuarantineStore(env);
+  ensureAurotroneQuarantineStore(env);
   const storePath = resolveQuarantineStorePath(env);
   const { DatabaseSync } = requireNodeSqlite();
   const database = new DatabaseSync(storePath);
@@ -44,7 +44,7 @@ export function seedODatabaseQuarantine(options: {
 export function readPersistedQuarantineRow(pathname: string, options: { env: NodeJS.ProcessEnv }) {
   const stateDir = options.env.AUROTRONE_STATE_DIR;
   assert(typeof stateDir === "string" && path.isAbsolute(stateDir));
-  const storePath = path.join(stateDir, "state", "o-quarantine.sqlite");
+  const storePath = path.join(stateDir, "state", "aurotrone-quarantine.sqlite");
   if (!existsSync(storePath)) {
     return undefined;
   }

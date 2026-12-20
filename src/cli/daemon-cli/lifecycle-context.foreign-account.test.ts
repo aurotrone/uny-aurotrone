@@ -4,7 +4,7 @@ import { createGatewayLifecycleContext } from "./lifecycle-context.js";
 
 const service = { readRuntime: async () => ({ status: "unknown" as const }) };
 const command = (foreignServiceAccount?: string): GatewayServiceCommandConfig => ({
-  programArguments: ["/usr/bin/o", "gateway", "--port", "29171"],
+  programArguments: ["/usr/bin/aurotrone", "gateway", "--port", "29171"],
   ...(foreignServiceAccount ? { foreignServiceAccount } : {}),
 });
 

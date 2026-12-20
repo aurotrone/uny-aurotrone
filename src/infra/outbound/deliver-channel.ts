@@ -12,7 +12,7 @@ import type {
   ChannelOutboundTargetRef,
 } from "../../channels/plugins/types.adapters.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import {
@@ -57,7 +57,7 @@ export async function createChannelHandler(params: ChannelHandlerParams): Promis
 }
 
 async function loadBootstrappedChannelPlugin(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   channel: string;
 }): Promise<{ plugin?: ChannelPlugin; pluginRegistry?: PluginRegistry }> {
@@ -100,7 +100,7 @@ function scopeChannelHandler(
 }
 
 export async function resolveOutboundDurableFinalDeliverySupport(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   channel: string;
   requirements?: DurableFinalDeliveryRequirements;

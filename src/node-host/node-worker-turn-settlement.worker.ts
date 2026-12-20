@@ -7,8 +7,8 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
 import type { NodeWorkerLaunchReceipt } from "./node-worker-launch-receipt.js";
 
 export function settleNodeWorkerActiveTurns(
@@ -16,7 +16,7 @@ export function settleNodeWorkerActiveTurns(
   owner: NodeWorkerLaunchReceipt,
   schema = getAdmittedSqliteSchemaFacts(database),
   returnPostimage = false,
-): Selectable<OStateDatabase["node_worker_turns"]> | undefined {
+): Selectable<AurotroneStateDatabase["node_worker_turns"]> | undefined {
   if (
     owner.state === "pending" ||
     owner.state === "running" ||
@@ -24,7 +24,7 @@ export function settleNodeWorkerActiveTurns(
   ) {
     return undefined;
   }
-  const update = getNodeSqliteKysely<Pick<OStateDatabase, "node_worker_turns">>(database)
+  const update = getNodeSqliteKysely<Pick<AurotroneStateDatabase, "node_worker_turns">>(database)
     .updateTable("node_worker_turns")
     .set((expression) => {
       const completedAt = engineGreatest(database, [

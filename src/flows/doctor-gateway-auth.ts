@@ -1,5 +1,5 @@
 import { isRedactedSecretValue } from "../config/redact-sentinel.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import { resolveGatewayAuthToken } from "../gateway/auth-token-resolution.js";
 import { resolveGatewayAuth } from "../gateway/auth.js";
@@ -11,7 +11,7 @@ import { getSkippedExecRefStaticError } from "../secrets/exec-resolution-policy.
 import type { HealthCheckContext, HealthFinding } from "./health-checks.js";
 
 function buildGatewayTokenSecretRefUnavailableMessage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ref: SecretRef;
   unresolvedRefReason?: string;
 }): string {

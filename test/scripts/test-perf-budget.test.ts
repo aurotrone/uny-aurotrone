@@ -14,7 +14,7 @@ it.each([
 ])(
   "keeps runner failures blocking and reports timing limits ($actions/$childExitCode)",
   ({ actions, childExitCode, expectedExitCode }) => {
-    const root = tempDirs.make("o-perf-budget-boundary-");
+    const root = tempDirs.make("aurotrone-perf-budget-boundary-");
     const preloadPath = path.join(root, "vitest-report-fixture.mjs");
     const summaryPath = path.join(root, "summary.md");
     fs.writeFileSync(

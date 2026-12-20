@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   evaluateChromeMcpScript,
   takeChromeMcpScreenshotOnTarget,
@@ -15,7 +15,7 @@ import { extractJsonMessage } from "./chrome-mcp-result.js";
 import { resolveChromeMcpSnapshotRef, withChromeMcpTarget } from "./chrome-mcp-routing.js";
 import { SNAPSHOT_URL_SCRIPT, parseSnapshotUrls, type SnapshotUrlEntry } from "./snapshot-urls.js";
 
-const CHROME_MCP_OVERLAY_ATTR = "data-o-mcp-overlay";
+const CHROME_MCP_OVERLAY_ATTR = "data-aurotrone-mcp-overlay";
 
 export async function collectChromeMcpSnapshotUrls(
   params: ChromeMcpTargetOperation,

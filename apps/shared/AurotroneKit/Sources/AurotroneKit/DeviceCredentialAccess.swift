@@ -1,5 +1,5 @@
 import Foundation
-import ONativeState
+import AurotroneNativeState
 import Synchronization
 
 public enum DeviceCredentialAccess {
@@ -11,8 +11,8 @@ public enum DeviceCredentialAccess {
 
     private static let configuration = Mutex(Configuration())
     public static func prepareAppRoots(identityRoot: URL, executionRoot: URL) throws {
-        let separate = try OClientCredentialStore.canonicalPath(identityRoot) !=
-            OClientCredentialStore.canonicalPath(executionRoot)
+        let separate = try AurotroneClientCredentialStore.canonicalPath(identityRoot) !=
+            AurotroneClientCredentialStore.canonicalPath(executionRoot)
         let roots = separate ? [identityRoot, executionRoot] : [identityRoot]
         let custody = try AppClientCredentialCustody(roots: roots, independentRoots: separate ? [identityRoot] : [])
         self.configuration.withLock { $0.appCustody = custody }
@@ -55,10 +55,10 @@ public enum DeviceCredentialAccess {
 
     public static func executeForApp(root: URL, operation: ClientCredentialOperation) throws -> ClientCredentialResult {
         guard let custody = self.configuration.withLock({ $0.appCustody }) else {
-            throw ONativeStateError("The app credential owner is closed")
+            throw AurotroneNativeStateError("The app credential owner is closed")
         }
         guard custody.owns(root: root) else {
-            throw ONativeStateError("Client credential root does not match an active app owner")
+            throw AurotroneNativeStateError("Client credential root does not match an active app owner")
         }
         if let missing = try self.missingInspection(root: root, operation: operation) { return missing }
         return try custody.withOwner(root: root, inspection: self.isInspection(operation)) { owner in
@@ -79,10 +79,10 @@ public enum DeviceCredentialAccess {
         operation: ClientCredentialOperation) throws -> ClientCredentialResult?
     {
         guard self.isInspection(operation),
-              !FileManager.default.fileExists(atPath: OClientCredentialStore.databaseURL(rootURL: root).path)
+              !FileManager.default.fileExists(atPath: AurotroneClientCredentialStore.databaseURL(rootURL: root).path)
         else { return nil }
         let sharedFile = try ClientCredentialReceipt.SharedFile.inspectIfPresent(
-            root.appendingPathComponent("state/o.sqlite"))
+            root.appendingPathComponent("state/aurotrone.sqlite"))
         var inputs: [URL] = []
         for profile in [GatewayDeviceIdentityProfile.primary, .node, .shareExtension] {
             let directory = root.appendingPathComponent("identity")
@@ -90,8 +90,8 @@ public enum DeviceCredentialAccess {
                 directory.appendingPathComponent(profile.identityFileName),
                 directory.appendingPathComponent(profile.authFileName),
             ]
-            if try OClientCredentialStore.canonicalPath(root) ==
-                OClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
+            if try AurotroneClientCredentialStore.canonicalPath(root) ==
+                AurotroneClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
             {
                 for source in DeviceIdentityPaths.legacyIdentitySources(profile: profile) {
                     inputs += [source.identityURL, source.authURL]
@@ -102,7 +102,7 @@ public enum DeviceCredentialAccess {
             [$0.appendingPathExtension("native-importing"), $0.appendingPathExtension("doctor-importing")]
         }
         guard sharedFile == nil, !inputs.contains(where: { FileManager.default.fileExists(atPath: $0.path) }) else {
-            throw ONativeStateError(
+            throw AurotroneNativeStateError(
                 "Local credentials require migration; run aurotrone doctor --fix before inspecting them")
         }
         switch operation.kind {
@@ -119,7 +119,7 @@ public enum DeviceCredentialAccess {
 
     private static func execute(
         _ operation: ClientCredentialOperation,
-        owner: OClientCredentialStore) throws -> ClientCredentialResult
+        owner: AurotroneClientCredentialStore) throws -> ClientCredentialResult
     {
         let candidate = operation.kind == .identityCreate ? operation.identity : nil
         if let candidate {
@@ -188,7 +188,7 @@ public enum DeviceCredentialAccess {
         (0...9_007_199_254_740_991).contains(value) ? value : nil
     }
 
-    private static func validateIdentity(_ identity: OClientCredentialStore.Identity) throws {
+    private static func validateIdentity(_ identity: AurotroneClientCredentialStore.Identity) throws {
         guard self.validTimestamp(identity.createdAtMs) != nil,
               self.validTimestamp(identity.updatedAtMs) != nil
         else {
@@ -201,11 +201,11 @@ public enum DeviceCredentialAccess {
             createdAtMs: identity.createdAtMs)
     }
 
-    static func withOwner<T>(root: URL, _ operation: (OClientCredentialStore) throws -> T) throws -> T {
+    static func withOwner<T>(root: URL, _ operation: (AurotroneClientCredentialStore) throws -> T) throws -> T {
         let configured = self.configuration.withLock { $0 }
         if let custody = configured.appCustody { return try custody.withOwner(root: root, operation) }
         guard configured.executor == nil else {
-            throw ONativeStateError("Local credential import requires the active app owner")
+            throw AurotroneNativeStateError("Local credential import requires the active app owner")
         }
         return try self.withPreparedOwner(root: root, independent: self.qualifiesIndependentRoot(root), operation)
     }
@@ -215,8 +215,8 @@ public enum DeviceCredentialAccess {
         return true
         #else
         guard let legacy = DeviceIdentityPaths.legacyStateDirURL() else { return false }
-        return try OClientCredentialStore.canonicalPath(root) ==
-            OClientCredentialStore.canonicalPath(legacy)
+        return try AurotroneClientCredentialStore.canonicalPath(root) ==
+            AurotroneClientCredentialStore.canonicalPath(legacy)
         #endif
     }
 
@@ -224,25 +224,25 @@ public enum DeviceCredentialAccess {
         root: URL,
         independent: Bool,
         inspection: Bool = false,
-        _ operation: (OClientCredentialStore) throws -> T) throws -> T
+        _ operation: (AurotroneClientCredentialStore) throws -> T) throws -> T
     {
-        let shared = root.appendingPathComponent("state/o.sqlite")
-        try ONativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
-        let owner = try OClientCredentialStore(rootURL: root, createIfMissing: !inspection, migration: true)
+        let shared = root.appendingPathComponent("state/aurotrone.sqlite")
+        try AurotroneNativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, createIfMissing: !inspection, migration: true)
         defer { owner.close() }
         try NativeClientCredentialMigration.prepare(
             root: root, owner: owner, allowIndependentSource: independent, inspection: inspection)
         try owner.assertReady(rootURL: root)
         try Task.checkCancellation()
-        try ONativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
+        try AurotroneNativeStateSQLite.assertNoOfflineMaintenance(databaseURL: shared)
         return try operation(owner)
     }
 
-    fileprivate static func prepareLegacy(owner: OClientCredentialStore, root: URL) throws {
+    fileprivate static func prepareLegacy(owner: AurotroneClientCredentialStore, root: URL) throws {
         for profile in [GatewayDeviceIdentityProfile.primary, .node, .shareExtension] {
             let sources: [DeviceIdentityPaths.LegacyIdentitySource]
-            if try OClientCredentialStore.canonicalPath(root) ==
-                OClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
+            if try AurotroneClientCredentialStore.canonicalPath(root) ==
+                AurotroneClientCredentialStore.canonicalPath(DeviceIdentityPaths.stateDirURL())
             {
                 sources = DeviceIdentityPaths.legacyIdentitySources(profile: profile)
             } else {
@@ -282,8 +282,8 @@ final class AppClientCredentialCustody: @unchecked Sendable {
     private var closed = false
 
     init(roots: [URL], independentRoots: [URL]) throws {
-        self.roots = try Set(roots.map(OClientCredentialStore.canonicalPath))
-        self.independentRoots = try Set(independentRoots.map(OClientCredentialStore.canonicalPath))
+        self.roots = try Set(roots.map(AurotroneClientCredentialStore.canonicalPath))
+        self.independentRoots = try Set(independentRoots.map(AurotroneClientCredentialStore.canonicalPath))
         for root in roots {
             try self.withOwner(root: root) { owner in
                 try DeviceCredentialAccess.prepareLegacy(owner: owner, root: root)
@@ -292,20 +292,20 @@ final class AppClientCredentialCustody: @unchecked Sendable {
     }
 
     func owns(root: URL) -> Bool {
-        guard let key = try? OClientCredentialStore.canonicalPath(root) else { return false }
+        guard let key = try? AurotroneClientCredentialStore.canonicalPath(root) else { return false }
         return self.lock.withLock { !self.closed && self.roots.contains(key) }
     }
 
     func withOwner<T>(
         root: URL,
         inspection: Bool = false,
-        _ operation: (OClientCredentialStore) throws -> T) throws -> T
+        _ operation: (AurotroneClientCredentialStore) throws -> T) throws -> T
     {
         self.lock.lock()
         defer { self.lock.unlock() }
-        let key = try OClientCredentialStore.canonicalPath(root)
+        let key = try AurotroneClientCredentialStore.canonicalPath(root)
         guard !self.closed, self.roots.contains(key) else {
-            throw ONativeStateError("Client credential root does not match an active app owner")
+            throw AurotroneNativeStateError("Client credential root does not match an active app owner")
         }
         return try DeviceCredentialAccess.withPreparedOwner(
             root: root,

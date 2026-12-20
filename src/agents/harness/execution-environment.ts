@@ -11,7 +11,7 @@ import {
 } from "../../config/sessions/session-actor-storage-binding.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   type ToolGrant,
   isExactToolGrant,
@@ -147,7 +147,7 @@ function resolveAgentHarnessExecutionRestriction(
 
 export function resolveAgentHarnessSessionExecutionRestriction(params: {
   harness: AgentHarnessExecutionMetadata;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   entry: Pick<

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join, posix, relative, resolve, sep } from "node:path";
 import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { memoryImportSourceForPath } from "../plugin-sdk/memory-host-markdown.js";
 import { AsyncContext } from "../shared/async-context.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
@@ -30,7 +30,7 @@ type ReadPosition = NonNullable<SourceReadPage["next"]>;
 const savedMemoryRecovery = {
   unavailable: "To copy saved memories, use the owner’s private chat outside the sandbox.",
   "migration-required":
-    "These saved memories aren’t assigned to an agent. Run aurotrone doctor --fix and restart O.",
+    "These saved memories aren’t assigned to an agent. Run aurotrone doctor --fix and restart Aurotrone.",
   "plugin-required": "Install or update the Memory LanceDB plugin and allow it to run.",
   incomplete:
     "A saved memory was only partly copied. Restore the exact version you started copying.",
@@ -86,7 +86,7 @@ export function bindMemoryImportWorkspace(
 }
 
 export function hasLanceDbImportSource(
-  config: OConfig,
+  config: AurotroneConfig,
   stateDir = resolveStateDir(),
 ): boolean {
   return (
@@ -456,7 +456,7 @@ type CaptureSourceVersion = (version: string, sha256?: string) => void;
 export const memoryReadSourceCapture = new AsyncContext<{
   forPath: (readPath: string) => CaptureSourceVersion | undefined;
   readonly footer: string;
-}>(Symbol.for("o.readSourceCapture"));
+}>(Symbol.for("aurotrone.readSourceCapture"));
 
 function formatMemoryReadReceipt(receipt: string): string {
   return `\n\n[Copy "readReceipt":"${receipt}" into the Memory import complete call.]`;

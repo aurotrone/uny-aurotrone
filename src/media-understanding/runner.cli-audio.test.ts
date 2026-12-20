@@ -45,7 +45,7 @@ async function runAudioEntry(
   options?: Overrides,
 ): Promise<Awaited<ReturnType<typeof runCliEntry>>> {
   let result: Awaited<ReturnType<typeof runCliEntry>> = null;
-  await withAudioFixture("o-cli-audio", async (fixture) => {
+  await withAudioFixture("aurotrone-cli-audio", async (fixture) => {
     result = await runFixture(fixture, entry, options);
   });
   return result;
@@ -54,7 +54,7 @@ async function runAudioEntry(
 function withCompressedAudio(run: (fixture: Fixture) => Promise<void>, extension = "mp3") {
   return withMediaFixture(
     {
-      filePrefix: "o-cli-compressed",
+      filePrefix: "aurotrone-cli-compressed",
       extension,
       mediaType: extension === "ogg" ? "audio/ogg" : "audio/mpeg",
       fileContents: createSafeAudioFixtureBuffer(),
@@ -146,7 +146,7 @@ it.each([
   ["cli-missing-command", undefined, false],
   ["cli-missing-attachment-arg", "invalid-transcribe", true],
 ] as const)("reports %s and handles configured fallback", async (reason, command, fallback) => {
-  await withAudioFixture("o-cli-invalid", async (fixture) => {
+  await withAudioFixture("aurotrone-cli-invalid", async (fixture) => {
     const invalid: MediaUnderstandingModelConfig = {
       type: "cli",
       command,
@@ -189,7 +189,7 @@ it.each([
 });
 
 it("preserves custom arguments relative to the attachment working directory", async () => {
-  await withAudioFixture("o-cli-custom-input", async (fixture) => {
+  await withAudioFixture("aurotrone-cli-custom-input", async (fixture) => {
     const args = ["describe", path.basename(fixture.mediaPath)];
     expect((await runFixture(fixture, { command: "agy", args }))?.text).toBe("cli transcript");
     expectExec(
@@ -234,7 +234,7 @@ it("keeps CLI prompt and transcript text out of the fallback warning", async () 
       code: 1,
     }),
   );
-  await withAudioFixture("o-cli-fallback-content", async (fixture) => {
+  await withAudioFixture("aurotrone-cli-fallback-content", async (fixture) => {
     const base: MediaUnderstandingModelConfig = { type: "cli", capabilities: ["audio"] };
     const failing = {
       ...base,
@@ -324,7 +324,7 @@ it.each([
   { command: "whisper-cli", language: "auto", expected: "auto" },
   { command: "sherpa-onnx-offline", expected: undefined },
 ])("runs auto-discovered audio tools with language: %j", async (options) => {
-  await withTestDir({ prefix: "o-auto-language-" }, async (dir) => {
+  await withTestDir({ prefix: "aurotrone-auto-language-" }, async (dir) => {
     const command = options.command ?? "whisper";
     const sherpa = command === "sherpa-onnx-offline";
     const sherpaFiles = ["tokens.txt", "encoder.onnx", "decoder.onnx", "joiner.onnx"];
@@ -362,7 +362,7 @@ it.each([
     const fixture = options.converted
       ? (run: (fixture: Fixture) => Promise<void>) => withCompressedAudio(run, "ogg")
       : (run: (fixture: Fixture) => Promise<void>) =>
-          withAudioFixture("o-auto-language", run);
+          withAudioFixture("aurotrone-auto-language", run);
     await fixture(async ({ ctx, media, cache, mediaPath: inputPath }) => {
       mediaPath = await fs.realpath(inputPath);
       const result = await withEnvAsync(
@@ -484,7 +484,7 @@ it.each([
       return { stdout: "" };
     });
     try {
-      await withAudioFixture("o-cli-scratch", async (fixture) => {
+      await withAudioFixture("aurotrone-cli-scratch", async (fixture) => {
         const result = runFixture(fixture, whisper);
         if (executionFails) {
           await expect(result).rejects.toBe(executionError);

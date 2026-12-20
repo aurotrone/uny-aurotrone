@@ -24,18 +24,18 @@ import type {
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import type { ChannelMeta } from "../channels/plugins/types.public.js";
 import type { ReplyToMode } from "../config/types.base.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
-import type { OPluginApi } from "../plugins/types.js";
+import type { AurotronePluginApi } from "../plugins/types.js";
 import { createAttachedChannelResultAdapter } from "./channel-send-result.js";
 import { createCachedLazyValueGetter } from "./lazy-value.js";
 export type {
-  OPluginService,
-  OPluginServiceContext,
-  OPluginServiceContextV2,
-  OPluginServiceV2,
-  OPluginServiceV3,
-  OPluginServiceContextV3,
+  AurotronePluginService,
+  AurotronePluginServiceContext,
+  AurotronePluginServiceContextV2,
+  AurotronePluginServiceV2,
+  AurotronePluginServiceV3,
+  AurotronePluginServiceContextV3,
   PluginServiceSessionWorkV1,
   PluginServiceSessionWorkContextV1,
   PluginServiceSchedulerV1,
@@ -47,10 +47,10 @@ export type {
   AgentHarness,
   AnyAgentTool,
   MediaUnderstandingProviderPlugin,
-  OPluginApi,
-  OPluginCommandDefinition,
-  OPluginConfigSchema,
-  OPluginDefinition,
+  AurotronePluginApi,
+  AurotronePluginCommandDefinition,
+  AurotronePluginConfigSchema,
+  AurotronePluginDefinition,
   PluginCommandContext,
   PluginCommandResult,
   PluginAgentEventEmitParams,
@@ -144,9 +144,9 @@ export type {
 } from "@aurotrone/model-catalog-core/model-catalog-types";
 export type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 export type {
-  OPluginActiveModelContext,
-  OPluginToolContext,
-  OPluginToolFactory,
+  AurotronePluginActiveModelContext,
+  AurotronePluginToolContext,
+  AurotronePluginToolFactory,
   PluginHookReplyPayloadSendingContext,
   PluginHookReplyPayloadSendingEvent,
   PluginHookReplyPayloadSendingResult,
@@ -156,16 +156,16 @@ export type {
   PluginHookReplyDispatchResult,
 } from "../plugins/types.js";
 export type {
-  OPluginGatewayEventScope,
-  OPluginGatewayEvents,
-  OPluginSessionsChangedEvent,
+  AurotronePluginGatewayEventScope,
+  AurotronePluginGatewayEvents,
+  AurotronePluginSessionsChangedEvent,
 } from "../plugins/gateway-events.js";
 export type {
   MemoryPluginCapability,
   MemoryPluginPublicArtifact,
   MemoryPluginPublicArtifactsProvider,
 } from "../plugins/memory-state.js";
-export type { OConfig } from "../config/config.js";
+export type { AurotroneConfig } from "../config/config.js";
 export type { OutboundIdentity } from "../infra/outbound/identity.js";
 export type { HistoryEntry } from "../auto-reply/reply/history.types.js";
 export type { ReplyPayload } from "./reply-payload.js";
@@ -272,7 +272,7 @@ export { formatZonedTimestamp } from "../infra/format-time/format-datetime.js";
 export { resolveConfiguredAcpBindingRecord } from "../acp/persistent-bindings.resolve.js";
 
 export async function ensureConfiguredAcpBindingReady(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   configuredBinding: ResolvedConfiguredAcpBinding | null;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const runtime = await import("../acp/persistent-bindings.lifecycle.js");
@@ -317,9 +317,9 @@ type DefineChannelPluginEntryOptions<TPlugin = ChannelPlugin> = {
   plugin: TPlugin;
   configSchema?: ChannelEntryConfigSchema<TPlugin> | (() => ChannelEntryConfigSchema<TPlugin>);
   setRuntime?: (runtime: PluginRuntime) => void;
-  registerCliMetadata?: (api: OPluginApi) => void;
-  registerFull?: (api: OPluginApi) => void;
-  registerCapabilities?: (api: OPluginApi) => void;
+  registerCliMetadata?: (api: AurotronePluginApi) => void;
+  registerFull?: (api: AurotronePluginApi) => void;
+  registerCapabilities?: (api: AurotronePluginApi) => void;
 };
 
 type DefinedChannelPluginEntry<TPlugin> = {
@@ -327,7 +327,7 @@ type DefinedChannelPluginEntry<TPlugin> = {
   name: string;
   description: string;
   configSchema: ChannelConfigSchema;
-  register: (api: OPluginApi) => void;
+  register: (api: AurotronePluginApi) => void;
   channelPlugin: TPlugin;
   setChannelRuntime?: (runtime: PluginRuntime) => void;
 };
@@ -382,7 +382,7 @@ export function defineChannelPluginEntry<TPlugin>({
     get configSchema() {
       return getConfigSchema();
     },
-    register(api: OPluginApi) {
+    register(api: AurotronePluginApi) {
       if (api.registrationMode === "cli-metadata") {
         registerCliMetadata?.(api);
         return;
@@ -455,7 +455,7 @@ type ChatChannelThreadingReplyModeOptions<TResolvedAccount> =
   | { topLevelReplyToMode: string }
   | {
       scopedAccountReplyToMode: {
-        resolveAccount: (cfg: OConfig, accountId?: string | null) => TResolvedAccount;
+        resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => TResolvedAccount;
         resolveReplyToMode: (
           account: TResolvedAccount,
           chatType?: string | null,

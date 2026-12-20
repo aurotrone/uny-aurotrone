@@ -583,7 +583,7 @@ describe("session organizer destructive confirmations", () => {
         ? deleteSession(h.host, rows[0]!, h.scope)
         : deleteSessionsBatch(h.host, rows, h.scope);
     const actions = await waitForConfirmDialogActions();
-    const message = document.body.querySelector("o-modal-dialog")?.textContent;
+    const message = document.body.querySelector("aurotrone-modal-dialog")?.textContent;
     expect.soft(message).toContain(text);
     expect(h.deleteOne).not.toHaveBeenCalled();
     expect(h.deleteMany).not.toHaveBeenCalled();
@@ -601,14 +601,14 @@ describe("session organizer destructive confirmations", () => {
       deleted: [rows[1]!.key],
       errors: [{ target: { key: rows[0]!.key }, error: retryError }],
       preservedWorktrees: [
-        preservedWorktree("busy", "wt-busy", "o/busy", "/worktrees/busy"),
+        preservedWorktree("busy", "wt-busy", "aurotrone/busy", "/worktrees/busy"),
       ],
     });
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => undefined);
 
     const pending = deleteSessionsBatch(h.host, rows, h.scope);
     const actions = await waitForConfirmDialogActions();
-    expect(document.body.querySelector("o-modal-dialog")?.textContent).toContain(
+    expect(document.body.querySelector("aurotrone-modal-dialog")?.textContent).toContain(
       "Delete 2 sessions?This deletes the session entries but keeps archived copies of their chat history.",
     );
     answerConfirmDialog(actions, "confirm");
@@ -623,7 +623,7 @@ describe("session organizer destructive confirmations", () => {
       })),
     );
     expectError(h, retryError);
-    expect(alertSpy).toHaveBeenCalledWith("Managed worktrees:\no/busy — workspace is busy");
+    expect(alertSpy).toHaveBeenCalledWith("Managed worktrees:\naurotrone/busy — workspace is busy");
     alertSpy.mockRestore();
   });
 
@@ -647,7 +647,7 @@ describe("session organizer destructive confirmations", () => {
       expect(showToast).not.toHaveBeenCalled();
       return;
     }
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(showToast).toHaveBeenCalledWith({ severity: "error", message: operation.staleMessage });
 
     h.renewScope();
@@ -702,7 +702,7 @@ describe("session organizer destructive confirmations", () => {
       const pending = h.remove();
       await answer();
       const worktreeActions = await waitForConfirmDialogActions();
-      expect(document.body.querySelector("o-modal-dialog")?.textContent).toContain(
+      expect(document.body.querySelector("aurotrone-modal-dialog")?.textContent).toContain(
         "Session needs attention: couldn’t save a recovery snapshot of the workspace.",
       );
       answerConfirmDialog(worktreeActions, "confirm");
@@ -737,7 +737,7 @@ describe("session organizer destructive confirmations", () => {
       }
       answerConfirmDialog(actions, "confirm");
     } else {
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     }
     await pending;
     expect(h.deleteOne).toHaveBeenCalledOnce();
@@ -818,7 +818,7 @@ describe("session organizer destructive confirmations", () => {
     const pending = h.remove(sessionRow(0), { offerSkip: true });
     const actions = await waitForConfirmDialogActions();
     const skip = actions
-      .closest("o-modal-dialog")
+      .closest("aurotrone-modal-dialog")
       ?.querySelector<HTMLInputElement>('.exec-approval-skip input[type="checkbox"]');
     if (!skip) {
       throw new Error("expected the skip checkbox");
@@ -837,7 +837,7 @@ describe("session organizer destructive confirmations", () => {
 
     await stopCloudWorker(h.host, cloudWorkerRow(true), h.scope);
 
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(h.request).not.toHaveBeenCalled();
   });
 });
@@ -887,7 +887,7 @@ describe("session organizer batch archive confirmation", () => {
         Object.assign(row, { archived, hasActiveRun: true, gatewayHasActiveRun: false }),
       );
       await h.action({ kind: "toggle-archived" }, rows, false);
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
       if (!archived) {
         await endArchiveUndoWindow(h);
       }

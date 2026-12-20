@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import type { MSTeamsConfig } from "../runtime-api.js";
 
 export function resolveMSTeamsWebhookPath(

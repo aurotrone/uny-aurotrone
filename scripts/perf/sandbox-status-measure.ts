@@ -6,7 +6,7 @@ import { registerHooks } from "node:module";
 import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 
 const { values } = parseArgs({
   options: {
@@ -68,7 +68,7 @@ const sessions = Array.from({ length: 10000 }, (_, i) => ({
 const env = Object.fromEntries(
   Array.from({ length: 40 }, (_, i) => [`FIXTURE_${i}`, `value-${i}`]),
 );
-const configs: Array<{ name: string; cfg: OConfig }> = [false, true].map((rich) => ({
+const configs: Array<{ name: string; cfg: AurotroneConfig }> = [false, true].map((rich) => ({
   name: rich ? "configured-container" : "minimal-container",
   cfg: {
     plugins: { entries: plugins },

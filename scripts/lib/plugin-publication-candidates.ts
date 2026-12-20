@@ -36,7 +36,7 @@ export const PLUGIN_NPM_RELEASE_AUTHORITY_PATHS = [
   "scripts/lib/plugin-npm-release.ts",
   "scripts/lib/tsx-cli-shim.mjs",
   "scripts/tsx.mjs",
-  "scripts/o-npm-extended-stable-release.mjs",
+  "scripts/aurotrone-npm-extended-stable-release.mjs",
   "scripts/plugin-npm-publish.sh",
   "scripts/plugin-npm-release-admission.py",
   "scripts/plugin-release-branch-admission.py",

@@ -1,9 +1,9 @@
-import { parseRetryAfterHeaderSeconds } from "o/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+import { parseRetryAfterHeaderSeconds } from "aurotrone/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import {
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
   type SsrFPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import { z } from "zod";
 import type { GithubSourceConfig, SourceStatus } from "../../types.js";
 import {

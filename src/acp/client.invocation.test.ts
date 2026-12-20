@@ -10,7 +10,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawn: spawnMock,
 }));
 // mock-isolation: The spawn fixture must not mutate the host PATH.
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 vi.mock("../secrets/provider-env-vars.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../secrets/provider-env-vars.js")>()),
   listKnownProviderAuthEnvVarNamesCore: () => ["ACP_FIXTURE_API_KEY"],
@@ -30,8 +30,8 @@ const stopBeforeHandshake = new Error("fixture stops at the ACP spawn boundary")
 
 function standalone(argv1?: string) {
   vi.stubGlobal(
-    "__oStandaloneRootUrl",
-    pathToFileURL(tempDirs.make("o-acp-standalone-")).href,
+    "__aurotroneStandaloneRootUrl",
+    pathToFileURL(tempDirs.make("aurotrone-acp-standalone-")).href,
   );
   process.argv = argv1 ? [process.execPath, argv1] : [process.execPath];
 }
@@ -64,7 +64,7 @@ afterEach(() => {
 });
 
 it("pins a loose entry symlink before the ACP arguments", async () => {
-  const entry = path.join(tempDirs.make("o-acp-loose-"), "o.mjs");
+  const entry = path.join(tempDirs.make("aurotrone-acp-loose-"), "aurotrone.mjs");
   await writeFile(entry, "export {};\n");
   const link = path.join(path.dirname(entry), "current.mjs");
   await symlink(entry, link);
@@ -78,7 +78,7 @@ it.each([
   { server: "self", strip: true },
   { server: "custom", strip: false },
 ])("scrubs the actual $server server environment", async ({ server, strip }) => {
-  standalone(server === "default" ? "/$bunfs/root/o" : undefined);
+  standalone(server === "default" ? "/$bunfs/root/aurotrone" : undefined);
   process.env = {
     PATH: "/usr/bin",
     AUROTRONE_SHELL: "host-shell",
@@ -113,8 +113,8 @@ it.each([
 });
 
 it("rejects unresolved Windows wrappers before spawning a shell", async () => {
-  const dir = tempDirs.make("o-acp-client-test-");
-  const shimPath = path.join(dir, "o.cmd");
+  const dir = tempDirs.make("aurotrone-acp-client-test-");
+  const shimPath = path.join(dir, "aurotrone.cmd");
   await writeFile(shimPath, "@ECHO off\r\necho wrapper\r\n", "utf8");
   vi.stubGlobal(
     "process",

@@ -278,7 +278,7 @@ function resolveProviderAttributionPolicy(
         reviewNote:
           "Documented app attribution headers. Applied on OpenRouter endpoints regardless of configured provider id.",
         headers: {
-          "HTTP-Referer": "https://o.ai",
+          "HTTP-Referer": "https://aurotrone.ai",
           "X-OpenRouter-Title": policy.product,
           "X-OpenRouter-Categories": OPENROUTER_ATTRIBUTION_CATEGORIES,
         },
@@ -305,7 +305,7 @@ function resolveProviderAttributionPolicy(
         reviewNote:
           'Vercel documents: "AI Gateway reads two request headers when present: http-referer … x-title". Applied on ai-gateway.vercel.sh regardless of configured provider id.',
         headers: {
-          "HTTP-Referer": "https://o.ai",
+          "HTTP-Referer": "https://aurotrone.ai",
           "X-Title": policy.product,
         },
       };

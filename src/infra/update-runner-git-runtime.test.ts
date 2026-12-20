@@ -55,7 +55,7 @@ describe("Git runtime promotion", () => {
 
   beforeEach(async () => {
     directory = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-git-runtime-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-git-runtime-")),
     );
     root = path.join(directory, "checkout");
     await writeCheckout(root, "original");
@@ -514,7 +514,7 @@ runtimeIt.for([false, true])(
           runRuntimePostBuild,
         }),
       ).toBe(0);
-      expect(spawnCalls).toEqual([[process.execPath, "o.mjs", "--version"]]);
+      expect(spawnCalls).toEqual([[process.execPath, "aurotrone.mjs", "--version"]]);
       expect(runRuntimePostBuild).not.toHaveBeenCalled();
     }
   },

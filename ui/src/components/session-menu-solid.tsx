@@ -305,7 +305,7 @@ function SessionMenuContent(
 }
 
 export const SessionMenu = defineSolidBridge<SessionMenuProps>(
-  "o-session-menu",
+  "aurotrone-session-menu",
   (props, host) => (
     <Show when={props.anchor} keyed>
       {(anchor) => SessionMenuContent(props, host, anchor)}
@@ -344,6 +344,6 @@ export const SessionMenu = defineSolidBridge<SessionMenuProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-session-menu": SolidBridgeElement<SessionMenuProps>;
+    "aurotrone-session-menu": SolidBridgeElement<SessionMenuProps>;
   }
 }

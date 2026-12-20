@@ -1,5 +1,5 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import type { ConfigSnapshot } from "../api/types.ts";
 import type { ControlUiMockGatewayScenario } from "./control-ui-e2e.ts";
 
@@ -33,7 +33,7 @@ function createTeamScaleConfig() {
     mcp: { servers: {} },
     tts: { maxTextLength: 4096 },
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...display,
     models: {
       providers: Object.fromEntries(

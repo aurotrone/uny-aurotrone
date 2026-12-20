@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import * as packageDistImports from "../../../scripts/lib/package-dist-imports.mjs";
 import { collectPackageDistInventory } from "../../infra/package-dist-inventory.js";
 import * as packageRootImports from "../../infra/package-root-imports.js";
-import * as tmpDirs from "../../infra/tmp-o-dir.js";
+import * as tmpDirs from "../../infra/tmp-aurotrone-dir.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import type { NodeBootstrapArtifactWorkerTasks } from "./node-bootstrap-artifact-contract.js";
 import * as artifactWorker from "./node-bootstrap-artifact-worker.js";
@@ -42,7 +42,7 @@ vi.mock("./node-bootstrap-artifact-worker.js", async () => {
 
 const { fixture, createProvider, tempDirs } = useNodeBootstrapArtifactFixtures();
 
-async function runNode(root: string, entry = "o.mjs") {
+async function runNode(root: string, entry = "aurotrone.mjs") {
   const { stdout } = await promisify(execFile)(process.execPath, [path.join(root, entry)]);
   return stdout.trim();
 }
@@ -273,7 +273,7 @@ describe("node bootstrap distribution", () => {
     const installedBrowser = path.join(target, "node_modules/@fixture/browser");
     await expectMissing(installedBrowser, [".env", "node_modules"]);
     for (const entry of [
-      "o.mjs",
+      "aurotrone.mjs",
       "node_modules/@fixture/browser/build/src/bin/browser.js",
     ]) {
       expect(await runNode(target, entry)).toBe("bundled-notice");
@@ -346,7 +346,7 @@ describe("node bootstrap distribution", () => {
       expect(concurrent).toBe(artifact);
       expect(artifact).toMatchObject({
         buildId,
-        oVersion: version,
+        aurotroneVersion: version,
         enabledPluginIds: ["remote-runtime"],
       });
       const bytes = await fs.readFile(artifact.tarballPath);
@@ -391,7 +391,7 @@ describe("node bootstrap distribution", () => {
       );
       if (process.platform !== "win32") {
         for (const [relative, requestedMode] of [
-          ["o.mjs", 0o755],
+          ["aurotrone.mjs", 0o755],
           ["dist/shared.js", 0o644],
         ] as const) {
           const sourceMode = (await fs.stat(path.join(packageRoot, relative))).mode;
@@ -460,7 +460,7 @@ describe("node bootstrap distribution", () => {
     await writeOwnedChunks(packageRoot, chunks);
     const importer =
       entry === "launcher"
-        ? "o.mjs"
+        ? "aurotrone.mjs"
         : entry === "install"
           ? "scripts/preinstall.mjs"
           : "dist/entry.js";
@@ -558,7 +558,7 @@ describe("node bootstrap distribution", () => {
       const failure = new Error("temporary storage unavailable");
       const makeTemp =
         stage === "root resolution"
-          ? vi.spyOn(tmpDirs, "resolvePreferredOTmpDir").mockImplementationOnce(() => {
+          ? vi.spyOn(tmpDirs, "resolvePreferredAurotroneTmpDir").mockImplementationOnce(() => {
               throw failure;
             })
           : vi.spyOn(fs, "mkdtemp").mockRejectedValueOnce(failure);

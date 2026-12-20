@@ -4,7 +4,7 @@ import type { SidebarAttentionElement } from "./sidebar-attention.tsx";
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-sidebar-attention": SidebarAttentionElement;
+    "aurotrone-sidebar-attention": SidebarAttentionElement;
   }
 }
 

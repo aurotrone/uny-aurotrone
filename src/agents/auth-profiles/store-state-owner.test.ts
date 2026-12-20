@@ -11,7 +11,7 @@ import {
   activateSecretsRuntimeSnapshotStateIfCurrent as restoreIfCurrent,
 } from "../../secrets/runtime-state.js";
 import { prepareSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
 import { withEnv, withEnvAsync } from "../../test-utils/env.js";
 import {
   loadPersistedAuthProfileStore as readPersistedStore,
@@ -128,7 +128,7 @@ describe("explicit auth state ownership", () => {
       }
       bindSnapshot(second, agentDir);
       const prepared = await prepare(first, agentDir);
-      await closeOAgentDatabaseByPathAsync(first.agentPath);
+      await closeAurotroneAgentDatabaseByPathAsync(first.agentPath);
       if (bookkeepingOwner === "cleared-local") {
         await updateAuthProfileStoreWithLock({
           stateDir: second.stateDir,
@@ -178,7 +178,7 @@ describe("explicit auth state ownership", () => {
         seedRoot("second"),
         seedRoot(currentKey),
       ]);
-      const agentDir = tempDirs.make("o-auth-owner-rebound-agent-");
+      const agentDir = tempDirs.make("aurotrone-auth-owner-rebound-agent-");
       const agentPath = resolveAuthProfileDatabasePath(agentDir);
       if (mode === "rollback") {
         await persistProfile(first, "local", apiKey("stable-local"), agentDir);
@@ -200,7 +200,7 @@ describe("explicit auth state ownership", () => {
       const revision = activeRevision();
       const expected = mode === "rollback" ? first : third;
       if (mode === "rollback") {
-        await closeOAgentDatabaseByPathAsync(agentPath);
+        await closeAurotroneAgentDatabaseByPathAsync(agentPath);
         await update(second, agentDir, { usageStats: { local: { lastUsed: 25 } } });
       }
       if (mode !== "rollback") {
@@ -231,7 +231,7 @@ describe("explicit auth state ownership", () => {
   it("rejects a prepared snapshot after a scope-only owner transition", async () => {
     const first = await seedRoot("same");
     const second = await seedRoot("same");
-    const agentDir = tempDirs.make("o-auth-owner-stale-preparation-");
+    const agentDir = tempDirs.make("aurotrone-auth-owner-stale-preparation-");
     withEnv(first.env, () => setSnapshot(store("same"), agentDir));
     const prepared = await prepare(first, agentDir, () => store("same"));
     withEnv(second.env, () => setSnapshot(store("same"), agentDir));
@@ -265,7 +265,7 @@ describe("explicit auth state ownership", () => {
 
   it("ignores agent relocation when the selected shared owner is the state database", async () => {
     const root = await seedRoot("first");
-    const relocated = tempDirs.make("o-auth-owner-irrelevant-relocation-");
+    const relocated = tempDirs.make("aurotrone-auth-owner-irrelevant-relocation-");
     withEnv({ ...root.env, AUROTRONE_AGENT_DIR: relocated }, () => {
       setSnapshot(readStore(root.agentDir), root.agentDir);
     });
@@ -278,7 +278,7 @@ describe("explicit auth state ownership", () => {
     "rejects %s whose explicit state root disagrees with its owner",
     async (operation) => {
       const root = await seedRoot("first");
-      const otherStateDir = tempDirs.make("o-auth-owner-mismatch-");
+      const otherStateDir = tempDirs.make("aurotrone-auth-owner-mismatch-");
       const baseline = capturePersistence(undefined, { stateDir: root.stateDir });
       if (operation === "save") {
         expect(() =>
@@ -386,7 +386,7 @@ describe("explicit auth state ownership", () => {
     await persistProfile(first, "oauth", oauth, first.agentDir);
     expect(readPersistedStore(first.agentDir)?.profiles.oauth).toEqual(oauth);
     await persistProfile(first, "oauth", oauth);
-    const freshAgentDir = tempDirs.make("o-auth-owner-fresh-agent-");
+    const freshAgentDir = tempDirs.make("aurotrone-auth-owner-fresh-agent-");
     await update(first, freshAgentDir, { profiles: { oauth } });
     expect(readPersistedStore(freshAgentDir)?.profiles.oauth).toBeUndefined();
     expect(readPersistedStore(first.agentDir)?.profiles.oauth).toEqual(oauth);

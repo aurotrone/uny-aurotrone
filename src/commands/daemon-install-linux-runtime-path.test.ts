@@ -66,7 +66,7 @@ printf '%s' '${output}'
       platform: "linux" as const,
       port: 18789,
     };
-    const unitFile = path.join(home, "o-gateway.service");
+    const unitFile = path.join(home, "aurotrone-gateway.service");
     const fresh = roundTrip(await buildGatewayInstallPlan(params));
     expect(fresh.environment.PATH!.split(":").slice(0, 4)).toEqual([
       selected,

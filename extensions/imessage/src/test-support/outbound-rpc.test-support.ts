@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { OTestState } from "o/plugin-sdk/test-state";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, vi } from "vitest";
 import { imessagePlugin } from "../channel.js";
 
@@ -35,12 +35,12 @@ export const entitySeparator = "&#35;&#43;&#35;&#43;&#35;";
 export const fencedYaml = ["```yaml", ...roles.map((role) => `${role}:`), "```"].join("\n");
 
 export function createIMessageOutboundRpcFixture(
-  AurotroneState: OTestState,
+  openAuroState: AurotroneTestState,
   sendMessageIMessage: typeof import("../send.js").sendMessageIMessage,
 ) {
-  const cliPath = AurotroneState.path("fake-imsg");
-  const requestLogPath = AurotroneState.path("fake-imsg-requests.jsonl");
-  const actionLogPath = AurotroneState.path("fake-imsg-actions.jsonl");
+  const cliPath = openAuroState.path("fake-imsg");
+  const requestLogPath = openAuroState.path("fake-imsg-requests.jsonl");
+  const actionLogPath = openAuroState.path("fake-imsg-actions.jsonl");
   fs.writeFileSync(
     cliPath,
     `#!${process.execPath}

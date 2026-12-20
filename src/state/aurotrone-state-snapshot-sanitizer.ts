@@ -6,10 +6,10 @@ import {
 import type { ExecApprovalsFile } from "../infra/exec-approvals-core.js";
 import { projectionValues } from "../infra/exec-approvals-sqlite.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 
-type SnapshotSanitizerDatabase = Pick<OStateKyselyDatabase, "exec_approvals_config">;
+type SnapshotSanitizerDatabase = Pick<AurotroneStateKyselyDatabase, "exec_approvals_config">;
 
 const FAIL_CLOSED_EXEC_APPROVALS: ExecApprovalsFile = {
   version: 1,
@@ -22,7 +22,7 @@ const FAIL_CLOSED_EXEC_APPROVALS: ExecApprovalsFile = {
   agents: {},
 };
 
-export function sanitizeOStateLeaseRows(database: DatabaseSync): void {
+export function sanitizeAurotroneStateLeaseRows(database: DatabaseSync): void {
   for (const table of ["state_leases", "agent_database_leases"]) {
     if (tableExists(database, table)) {
       database.prepare(`DELETE FROM ${table}`).run(); // sqlite-allow-raw -- Offline snapshot maintenance boundary; fixed table names.
@@ -30,8 +30,8 @@ export function sanitizeOStateLeaseRows(database: DatabaseSync): void {
   }
 }
 
-export function sanitizeOGlobalStateSnapshot(database: DatabaseSync): void {
-  sanitizeOStateLeaseRows(database);
+export function sanitizeAurotroneGlobalStateSnapshot(database: DatabaseSync): void {
+  sanitizeAurotroneStateLeaseRows(database);
   if (tableExists(database, "delivery_queue_entries")) {
     database.prepare("DELETE FROM delivery_queue_entries").run(); // sqlite-allow-raw -- Offline snapshot maintenance boundary.
   }

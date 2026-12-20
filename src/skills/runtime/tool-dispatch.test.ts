@@ -6,14 +6,14 @@ import {
   markAgentToolExecutionUnavailable,
 } from "../../agents/agent-tool-availability.js";
 import { copyAgentToolMetadata } from "../../agents/agent-tool-metadata.js";
-import * as AurotroneTools from "../../agents/o-tools.js";
+import * as openAuroTools from "../../agents/aurotrone-tools.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../../secrets/provider-env-vars.js";
 import { GATEWAY_OWNER_ONLY_CORE_TOOLS } from "../../security/dangerous-tools.js";
@@ -29,7 +29,7 @@ const makeTool = (name: string) => ({
   execute: vi.fn(),
 });
 
-const createOToolsAsyncMock = vi.fn<typeof AurotroneTools.createOToolsAsync>(
+const createAurotroneToolsAsyncMock = vi.fn<typeof openAuroTools.createAurotroneToolsAsync>(
   async () => ["read", "cron", "exec", "conversations_send"].map(makeTool),
 );
 const sessionDirs = useSessionStoreTempDirs(
@@ -38,7 +38,7 @@ const sessionDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "o-skill-delegated-policy-",
+  "aurotrone-skill-delegated-policy-",
 );
 
 const dispatchDefaults = {
@@ -46,19 +46,19 @@ const dispatchDefaults = {
   cfg: {},
   agentId: "main",
   sessionKey: "agent:main:telegram:direct:user-1",
-  workspaceDir: "/tmp/o-skill-tool-dispatch-test",
+  workspaceDir: "/tmp/aurotrone-skill-tool-dispatch-test",
   provider: "openai",
   model: "gpt-5.5",
   senderIsOwner: true,
 } satisfies Parameters<typeof resolveSkillDispatchTools>[0];
 const dispatch = (params: Partial<Parameters<typeof resolveSkillDispatchTools>[0]> = {}) => {
-  vi.spyOn(AurotroneTools, "createOToolsAsync").mockImplementation(
-    createOToolsAsyncMock,
+  vi.spyOn(openAuroTools, "createAurotroneToolsAsync").mockImplementation(
+    createAurotroneToolsAsyncMock,
   );
   return resolveSkillDispatchTools({ ...dispatchDefaults, ...params });
 };
 const toolNames = (tools: Awaited<ReturnType<typeof dispatch>>) => tools.map((tool) => tool.name);
-const lastArgs = () => createOToolsAsyncMock.mock.calls.at(-1)?.[0];
+const lastArgs = () => createAurotroneToolsAsyncMock.mock.calls.at(-1)?.[0];
 const liveDispatch = (params: Parameters<typeof dispatch>[0]) =>
   resolveSkillDispatchTools({ ...dispatchDefaults, ...params });
 
@@ -77,7 +77,7 @@ it.each([
 ] as const)(
   "gates ask_user on the inbound %j surface (deny: %s)",
   async (message, deny, available) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: false },
       tools: { allow: ["ask_user"], deny: deny ? ["ask_user"] : [] },
     };
@@ -102,10 +102,10 @@ it.each([
   [{ profile: "coding" }, maintenanceActions],
   [{ profile: "full" }, fullGatewayActions],
   [{ profile: "messaging", alsoAllow: ["gateway"] }, fullGatewayActions],
-] satisfies Array<[OConfig["tools"], string[]]>)(
+] satisfies Array<[AurotroneConfig["tools"], string[]]>)(
   "limits gateway actions to the skill dispatch policy: %j",
   async (toolPolicy, actions) => {
-    const config: OConfig = { plugins: { enabled: false }, tools: toolPolicy };
+    const config: AurotroneConfig = { plugins: { enabled: false }, tools: toolPolicy };
     setRuntimeConfigSnapshot(config);
     const tools = await liveDispatch({
       message: { surface: "webchat" },
@@ -170,7 +170,7 @@ it("retains refused definitions without passing their authority to children or c
   for (const tool of [refused, callable]) {
     setPluginToolMeta(tool, { pluginId: "fixture", optional: false });
   }
-  createOToolsAsyncMock.mockResolvedValueOnce([
+  createAurotroneToolsAsyncMock.mockResolvedValueOnce([
     callable,
     markAgentToolExecutionUnavailable(
       copyAgentToolMetadata(refused, gateAgentToolExecution(refused, "Unavailable this turn")),
@@ -207,7 +207,7 @@ it("carries command skill file identity into tool diagnostics", async () => {
 it("uses persisted delegated policy instead of a sender wildcard", async () => {
   const storePath = path.join(sessionDirs.make(), "sessions.json");
   const sessionKey = "agent:main:subagent:skill-child";
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     session: { store: storePath },
     tools: {
       toolsBySender: { "*": { deny: ["group:runtime", "group:fs"] }, "id:alice": {} },

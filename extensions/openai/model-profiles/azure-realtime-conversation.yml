@@ -8,7 +8,7 @@ metadata:
       revision: 2e7b00f97adbd61f58c456e5411cc8e0c6872725
     - uri: https://github.com/aurotrone/aurotrone/blob/2e7b00f97adbd61f58c456e5411cc8e0c6872725/extensions/openai/realtime-voice-protocol.ts#L168
       revision: 2e7b00f97adbd61f58c456e5411cc8e0c6872725
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [openai]
   runtimes: [embedded]

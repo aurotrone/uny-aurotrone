@@ -88,7 +88,7 @@ Address an instruction in markdown by section and item instead of by line
 number:
 
 ```bash
-aurotrone path resolve 'oc://AGENTS.md/runtime-safety/o-gateway'
+aurotrone path resolve 'oc://AGENTS.md/runtime-safety/aurotrone-gateway'
 ```
 
 Validate a path in CI or a preflight script before the script reads or
@@ -463,7 +463,7 @@ steps:
   - id: fetch
     command: gmail.search
   - id: classify
-    command: o.invoke
+    command: aurotrone.invoke
 ```
 
 ```bash
@@ -477,7 +477,7 @@ steps:
   - id: fetch
     command: gmail.search
   - id: classify-renamed
-    command: o.invoke
+    command: aurotrone.invoke
 ```
 
 YAML uses the `yaml` package's `Document` API rather than a hand-rolled

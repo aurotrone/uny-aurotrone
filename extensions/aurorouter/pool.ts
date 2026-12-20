@@ -1,4 +1,4 @@
-import { asBoolean, asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asBoolean, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type Eligibility = "eligible" | "exhausted" | "cooldown" | "stale" | "reauth_required";
 type AuroRouterPoolTraffic = {

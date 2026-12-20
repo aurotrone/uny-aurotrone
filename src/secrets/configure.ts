@@ -13,7 +13,7 @@ import { listAgentIds, resolveAgentDir, resolveDefaultAgentId } from "../agents/
 import { AUTH_STORE_VERSION } from "../agents/auth-profiles/constants.js";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { readPersistedSharedAuthProfileStoreRaw } from "../agents/auth-profiles/sqlite.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   coerceSecretRef,
   isValidEnvSecretRefId,
@@ -75,7 +75,7 @@ function parseOptionalPositiveInt(value: string, max: number): number | undefine
 }
 
 function setSecretProvider(
-  config: OConfig,
+  config: AurotroneConfig,
   providerAlias: string,
   providerConfig: SecretProviderConfig,
 ): void {
@@ -84,7 +84,7 @@ function setSecretProvider(
   config.secrets.providers[providerAlias] = providerConfig;
 }
 
-function removeSecretProvider(config: OConfig, providerAlias: string): boolean {
+function removeSecretProvider(config: AurotroneConfig, providerAlias: string): boolean {
   if (!config.secrets?.providers) {
     return false;
   }
@@ -129,7 +129,7 @@ function providerHint(provider: SecretProviderConfig): string {
   return `exec (${provider.jsonOnly === false ? "json+text" : "json"})`;
 }
 
-function toSourceChoices(config: OConfig): Array<{ value: SecretRefSource; label: string }> {
+function toSourceChoices(config: AurotroneConfig): Array<{ value: SecretRefSource; label: string }> {
   return (["env", "store", "file", "exec"] as const)
     .filter(
       (source) =>
@@ -241,7 +241,7 @@ function resolveSuggestedEnvSecretId(candidate: ConfigureCandidate): string | un
   return getProviderEnvVarsCore(hintedProvider)[0];
 }
 
-function resolveConfigureAgentId(config: OConfig, explicitAgentId?: string): string {
+function resolveConfigureAgentId(config: AurotroneConfig, explicitAgentId?: string): string {
   const knownAgentIds = new Set(listAgentIds(config));
   if (explicitAgentId === undefined) {
     return resolveDefaultAgentId(config);
@@ -498,7 +498,7 @@ async function promptProviderConfig(
 }
 
 async function configureProvidersInteractive(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<void> {
   const manifestRegistry = loadPluginManifestRegistryCore({ config, env });
@@ -671,7 +671,7 @@ export async function runSecretsConfigureInteractive(
     };
     const candidates = buildConfigureCandidatesForScope({
       config: stagedConfig,
-      authoredOConfig: snapshot.resolved,
+      authoredAurotroneConfig: snapshot.resolved,
       authProfiles: {
         agentId: configureAgentId,
         store: authStore,

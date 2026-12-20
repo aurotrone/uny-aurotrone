@@ -1,4 +1,4 @@
-import { sleep, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import { sleep, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 
 const GATEWAY_RELOAD_WAIT_MS = 15_000;
 const GATEWAY_RELOAD_POLL_MS = 500;
@@ -40,7 +40,7 @@ export async function verifyBuzzAfterSetup(params: {
   runtime: RuntimeEnv;
 }): Promise<void> {
   try {
-    const { callGatewayFromCli } = await import("o/plugin-sdk/gateway-runtime");
+    const { callGatewayFromCli } = await import("aurotrone/plugin-sdk/gateway-runtime");
     const reloadDeadline = performance.now() + GATEWAY_RELOAD_WAIT_MS;
     let reloadPending = false;
     while (true) {

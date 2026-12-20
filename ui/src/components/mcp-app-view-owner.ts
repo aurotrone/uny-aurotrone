@@ -13,7 +13,7 @@ import { parseMcpAppLink } from "../lib/mcp-app-route.ts";
 import { openExternalUrlSafe } from "../lib/open-external-url.ts";
 import { listen } from "../lib/reactive/listener.ts";
 import { observeResize } from "../lib/reactive/observers.ts";
-import { OAppBridge, bindMcpAppResourceHandlers } from "./mcp-app-bridge.ts";
+import { AurotroneAppBridge, bindMcpAppResourceHandlers } from "./mcp-app-bridge.ts";
 import { createMcpAppConfirm } from "./mcp-app-confirm.ts";
 import {
   buildMcpAppFrameHostContext,
@@ -526,7 +526,7 @@ export function createMcpAppView(
             detail: { sessionKey, viewId, state: modelContext },
           }),
         );
-      const bridge = new OAppBridge(
+      const bridge = new AurotroneAppBridge(
         null,
         { name: "Aurotrone", version: "1.0.0" },
         buildMcpAppHostCapabilities(

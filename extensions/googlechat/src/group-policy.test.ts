@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveGoogleChatGroupRequireMention } from "./group-policy.js";
 
@@ -13,7 +13,7 @@ describe("googlechat group policy", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveGoogleChatGroupRequireMention({ cfg, groupId: "spaces/exact" })).toBe(false);
     expect(resolveGoogleChatGroupRequireMention({ cfg, groupId: "spaces/other" })).toBe(true);
@@ -30,7 +30,7 @@ describe("googlechat group policy", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       resolveGoogleChatGroupRequireMention({ cfg, accountId: "work", groupId: "spaces/exact" }),
@@ -45,7 +45,7 @@ describe("googlechat group policy", () => {
           accounts: { work: { groups: {} } },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       resolveGoogleChatGroupRequireMention({ cfg, accountId: "work", groupId: "spaces/exact" }),

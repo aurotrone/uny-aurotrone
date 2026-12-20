@@ -7,16 +7,16 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { openOAgentSqliteWorkerStore } from "../../state/o-agent-worker-store.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { resolveProviderAuthAliasMap } from "../provider-auth-aliases.js";
 import { AUTH_STORE_VERSION, reportCommittedInlineAuthFailure } from "./constants.js";
 import type { InlineAuthFailureOperations } from "./inline-usage-kernel.js";
@@ -79,7 +79,7 @@ export async function withAuthProfileUsage<T>(
   const env = cloneEnvWithPlatformSemantics(getScopedAuthProfileEnv() ?? process.env);
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
   const selectedDir = resolveRuntimeAuthProfileAgentDir(agentDir);
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const capturedOwnership = resolveSharedAuthStoreOwnershipAsync(context).then(
     (value) => ({ ok: true, value }) as const,
     (error: unknown) => ({ ok: false, error }) as const,
@@ -89,7 +89,7 @@ export async function withAuthProfileUsage<T>(
   const readers = new Map<string, Awaited<ReturnType<typeof prepareAgentAuthProfileRowsRead>>>();
   const executions = new Map<
     string,
-    Promise<Result<Awaited<ReturnType<typeof captureOAgentDatabaseExecutionAsync>>, unknown>>
+    Promise<Result<Awaited<ReturnType<typeof captureAurotroneAgentDatabaseExecutionAsync>>, unknown>>
   >();
   const preparation = reserveAuthProfileUsagePreparation([
     context.admission.identity.key,
@@ -112,7 +112,7 @@ export async function withAuthProfileUsage<T>(
       }
       executions.set(
         databasePath,
-        captureOAgentDatabaseExecutionAsync(
+        captureAurotroneAgentDatabaseExecutionAsync(
           target,
           identity.key.startsWith("file:") ? toAgentExecutionConstraints(identity) : {},
         ).then(
@@ -242,8 +242,8 @@ export async function withAuthProfileUsage<T>(
         ) => {
           if (!result.ok) {
             const error = new Error("Auth usage transaction failed");
-            retainOStateWorkerErrorPayload(error, result.error);
-            throw hydrateOStateWorkerError(error, { includeOrdinary: true });
+            retainAurotroneStateWorkerErrorPayload(error, result.error);
+            throw hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
           }
           receipt = result.receipt;
           committed = receipt;
@@ -266,7 +266,7 @@ export async function withAuthProfileUsage<T>(
         };
         try {
           if (databasePath === context.admission.databasePath) {
-            return await runOStateWorkerOperation(
+            return await runAurotroneStateWorkerOperation(
               context,
               async (scope) =>
                 publish(await scope.execute({ type: "authProfiles.usage", input }), () =>
@@ -279,10 +279,10 @@ export async function withAuthProfileUsage<T>(
             );
           }
           const target = { path: databasePath, agentId: execution!.agentId, env };
-          return await runOAgentWriteAdmission(
+          return await runAurotroneAgentWriteAdmission(
             target,
             async () => {
-              const client = await openOAgentSqliteWorkerStore<InlineAuthFailureOperations>(
+              const client = await openAurotroneAgentSqliteWorkerStore<InlineAuthFailureOperations>(
                 target,
                 { execution: execution! },
                 {

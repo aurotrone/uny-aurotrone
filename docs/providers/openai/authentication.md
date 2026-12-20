@@ -14,7 +14,7 @@ Choose your OpenAI authentication method based on the access you need:
   one-time device code, which works locally and on remote machines. OpenAI-hosted
   plugins require a grant with connector scopes.
 - **Sign in with ChatGPT** (SIWC): use your ChatGPT plan for eligible Responses API
-  requests in O. OpenAI-hosted plugins are not supported yet.
+  requests in Aurotrone. OpenAI-hosted plugins are not supported yet.
 - **API key:** use OpenAI Platform models with your project's permissions and
   API billing.
 
@@ -40,7 +40,7 @@ Choose your OpenAI authentication method based on the access you need:
 | Permission control                                     | App-specific OAuth grants and workspace policy            | Codex product permissions and workspace policy              | API-key and project permissions                            |
 | Default model endpoint                                 | `https://api.openai.com/v1/responses`                     | `https://chatgpt.com/backend-api/codex/responses`           | `https://api.openai.com/v1/responses` for Responses models |
 
-Credential refresh above refers to O-stored profiles. Codex owns a
+Credential refresh above refers to Aurotrone-stored profiles. Codex owns a
 separate native user-home login and its refresh.
 
 Aurotrone refreshes SIWC credentials on use within five minutes of expiry. For
@@ -52,7 +52,7 @@ existing fallback behavior.
 
 Image and file input support depends on the selected model and is separate from
 image generation and Files API permissions. Realtime voice varies by route; see
-[OpenAI coverage and cost](/providers/openai/coverage-and-cost#o-feature-coverage).
+[OpenAI coverage and cost](/providers/openai/coverage-and-cost#aurotrone-feature-coverage).
 
 **Choose SIWC for app-specific authorization.** You authorize Aurotrone as its
 own application, with consent for basic identity and eligible model use. Manage

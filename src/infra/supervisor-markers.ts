@@ -25,7 +25,7 @@ export type RespawnSupervisor = "launchd" | "systemd" | "schtasks";
 type GatewayRespawnSupervisor = RespawnSupervisor | "external";
 
 interface DetectRespawnSupervisorOptions {
-  includeLinuxOGatewayServiceMarker?: boolean;
+  includeLinuxAurotroneGatewayServiceMarker?: boolean;
 }
 
 function hasAnyHint(env: NodeJS.ProcessEnv, keys: readonly string[]): boolean {
@@ -35,7 +35,7 @@ function hasAnyHint(env: NodeJS.ProcessEnv, keys: readonly string[]): boolean {
   });
 }
 
-function hasOGatewayServiceMarker(env: NodeJS.ProcessEnv): boolean {
+function hasAurotroneGatewayServiceMarker(env: NodeJS.ProcessEnv): boolean {
   return (
     env.AUROTRONE_SERVICE_MARKER?.trim() === "aurotrone" &&
     env.AUROTRONE_SERVICE_KIND?.trim() === "gateway"
@@ -64,8 +64,8 @@ export function detectRespawnSupervisor(
   }
   if (platform === "linux") {
     return hasAnyHint(env, SUPERVISOR_HINTS.systemd) ||
-      (options.includeLinuxOGatewayServiceMarker === true &&
-        hasOGatewayServiceMarker(env))
+      (options.includeLinuxAurotroneGatewayServiceMarker === true &&
+        hasAurotroneGatewayServiceMarker(env))
       ? "systemd"
       : null;
   }
@@ -73,7 +73,7 @@ export function detectRespawnSupervisor(
     if (hasAnyHint(env, SUPERVISOR_HINTS.schtasks)) {
       return "schtasks";
     }
-    return hasOGatewayServiceMarker(env) ? "schtasks" : null;
+    return hasAurotroneGatewayServiceMarker(env) ? "schtasks" : null;
   }
   return null;
 }
@@ -92,7 +92,7 @@ export function detectGatewayRespawnSupervisor(
 export function detectGatewayRespawnSupervisorIdentity(): GatewayOwnerSupervisor | null {
   const env = process.env;
   const kind = detectGatewayRespawnSupervisor(env, process.platform, {
-    includeLinuxOGatewayServiceMarker: true,
+    includeLinuxAurotroneGatewayServiceMarker: true,
   });
   if (!kind) {
     return null;

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveDefaultAgentDir } from "o/plugin-sdk/agent-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import { expect, it, vi } from "vitest";
 import {
   consumeCodexAppServerLiveThread,

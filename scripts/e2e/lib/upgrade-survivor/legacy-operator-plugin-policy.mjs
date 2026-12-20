@@ -12,8 +12,8 @@ const writeJson = (file, value) =>
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 function installedVersion() {
-  const root = path.join(process.env.npm_config_prefix, "lib/node_modules/o");
-  const entry = fs.realpathSync(path.join(process.env.npm_config_prefix, "bin/o"));
+  const root = path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone");
+  const entry = fs.realpathSync(path.join(process.env.npm_config_prefix, "bin/aurotrone"));
   const relative = path.relative(fs.realpathSync(root), entry);
   assert(
     relative && !relative.startsWith("..") && !path.isAbsolute(relative),

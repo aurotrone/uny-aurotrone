@@ -31,7 +31,7 @@ describeBrowser("transcript search layout", () => {
               <div class="agent-chat__search-bar">
                 ${iconSvg}
                 <input type="text" placeholder="Search messages" />
-                <o-tooltip><button class="btn btn--ghost" type="button">${iconSvg}</button></o-tooltip>
+                <aurotrone-tooltip><button class="btn btn--ghost" type="button">${iconSvg}</button></aurotrone-tooltip>
               </div>
         </section>`);
 
@@ -53,7 +53,7 @@ describeBrowser("transcript search layout", () => {
           const style = getComputedStyle(node);
           return keys.split(" ").map((key) => style.getPropertyValue(key));
         }, properties);
-      const [scale] = await css("html", "--o-corner-radius-scale");
+      const [scale] = await css("html", "--aurotrone-corner-radius-scale");
       const chat = await getBoundingBox(page, ".chat");
       const inputBox = await getBoundingBox(page, ".agent-chat__search-bar input");
       const closeButton = await getBoundingBox(page, ".agent-chat__search-bar button");

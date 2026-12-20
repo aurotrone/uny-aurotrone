@@ -30,7 +30,7 @@ function richDragData() {
       dataTransfer: transfer,
     }),
   );
-  expect(transfer.getData("application/x-o-mentions")).not.toBe("");
+  expect(transfer.getData("application/x-aurotrone-mentions")).not.toBe("");
   return {
     dragOperationsMask: 1,
     items: [...transfer.types].map((mimeType) => ({ mimeType, data: transfer.getData(mimeType) })),

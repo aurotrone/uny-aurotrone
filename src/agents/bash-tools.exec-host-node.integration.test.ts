@@ -41,9 +41,9 @@ import type { Deferred } from "../shared/deferred.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createOperationalRunInstanceRef } from "./admitted-run-context.js";
 import { projectAgentToolsExecPolicy } from "./agent-tools.execution-policy.js";
 import { executeNodeHostCommand } from "./bash-tools.exec-host-node.js";
@@ -66,7 +66,7 @@ vi.mock("./tools/gateway.js", () => ({
   readGatewayCallOptions: vi.fn(() => ({})),
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let printfRealPath: string;
 let invokeCount: number;
 let rawPolicyReadable: boolean;
@@ -89,7 +89,7 @@ beforeEach(async ({ onTestFinished }) => {
     null,
     "default",
   );
-  state = await createOTestState({ label: "node-exec-policy" });
+  state = await createAurotroneTestState({ label: "node-exec-policy" });
   printfRealPath = await fs.realpath("/usr/bin/printf");
   await state.writeConfig({});
   await captureRuntimeConfigAsyncReader()();
@@ -1056,7 +1056,7 @@ it.each([
     const gatewayRestricted = policy === "gateway-only" || policy === "both-allowlists";
     const canonical = policy === "canonical" || policy === "canonical-tightened";
     const allowed = policy === "allowed" || canonical;
-    const nodeState = await createOTestState({
+    const nodeState = await createAurotroneTestState({
       label: "remote-path-node",
       scenario: "minimal",
       applyEnv: false,

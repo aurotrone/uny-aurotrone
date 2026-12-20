@@ -5,20 +5,20 @@ import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { digestGitHubPublicationRequest } from "../gateway/github-publication-receipt.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as version } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as version } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  detectOStateDatabaseSchemaMigrations as detectMigrations,
-  openOStateDatabase as openDatabase,
-  repairOStateDatabaseSchema as repairSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  detectAurotroneStateDatabaseSchemaMigrations as detectMigrations,
+  openAurotroneStateDatabase as openDatabase,
+  repairAurotroneStateDatabaseSchema as repairSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 import { resolveSchemaMigrationBackupTables } from "./schema-migration-backup-scope.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 
@@ -43,7 +43,7 @@ const directories = useAutoCleanupTempDirTracker((cleanup) => {
 });
 function legacyDatabase(absent: boolean, refuse = false, sourceVersion = 27) {
   const env = { AUROTRONE_STATE_DIR: directories.make("publication-draft-migration-") };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
   db.exec(AUROTRONE_STATE_SCHEMA_SQL.replaceAll("\n  draft INTEGER,", ""));

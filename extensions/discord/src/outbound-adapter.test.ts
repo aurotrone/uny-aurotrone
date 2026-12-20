@@ -3,7 +3,7 @@ import {
   renderMessagePresentationFallbackText,
   type MessagePresentation,
   type MessagePresentationButton,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { buildDiscordComponentMessage } from "./components.builders.js";
 import type { DiscordComponentMessageSpec } from "./components.types.js";
@@ -17,9 +17,9 @@ import {
 import { createDiscordSendReceipt } from "./send.receipt.js";
 
 const outboundWarnSpy = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/runtime-env")>(
-    "o/plugin-sdk/runtime-env",
+vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
+    "aurotrone/plugin-sdk/runtime-env",
   );
   return {
     ...actual,
@@ -531,7 +531,7 @@ it("notifies inbound event delivery after shared outbound delivery succeeds", as
     await outbound.afterDeliverPayload?.({
       ...deliveredPayload(),
       payload: discordPayload("delivered", {
-        __oInboundEventDelivery: {
+        __aurotroneInboundEventDelivery: {
           sessionKey: "agent:main:discord:channel:c1",
           inboundEventKind: "room_event",
         },

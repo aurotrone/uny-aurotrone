@@ -3,8 +3,8 @@ import {
   ChannelType as DiscordChannelType,
   type APIApplicationCommandChannelOption,
 } from "discord-api-types/v10";
-import type { OConfig, DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import type { NativeCommandSpec } from "o/plugin-sdk/native-command-registry";
+import type { AurotroneConfig, DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { NativeCommandSpec } from "aurotrone/plugin-sdk/native-command-registry";
 import {
   Command,
   CommandWithSubcommands,
@@ -37,7 +37,7 @@ export const DISCORD_VOICE_COMMAND_SPEC = {
 
 type VoiceCommandContext = {
   readPolicy?: DiscordLivePolicyReader;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordAccountConfig;
   accountId: string;
   groupPolicy: "open" | "disabled" | "allowlist";

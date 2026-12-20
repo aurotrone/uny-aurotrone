@@ -16,20 +16,20 @@ import { createUpdateRun } from "../infra/update-run-ledger.js";
 import { PLUGIN_LIFECYCLE_LEASE_IDENTITY } from "../plugins/plugin-lifecycle-lease-identity.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readConfigMachineStateRowInDatabase } from "./config-machine-state-row.js";
 import { writeConfigMachineState } from "./config-machine-state-write.js";
 import {
-  closeOStateDatabaseAsync,
-  registerOStateDatabaseAsyncResource,
-} from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { getOStateWorkerOwner } from "./o-state-worker-owner.js";
-import { createOStateWorkerLease } from "./o-state-worker-store.js";
-import * as worker from "./o-state.worker.js";
+  closeAurotroneStateDatabaseAsync,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { getAurotroneStateWorkerOwner } from "./aurotrone-state-worker-owner.js";
+import { createAurotroneStateWorkerLease } from "./aurotrone-state-worker-store.js";
+import * as worker from "./aurotrone-state.worker.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let activeBackend: ReturnType<typeof worker.createSqliteWorkerBackend> | undefined;
 const key = "tts.prefsPath";
 const expected = { value_json: '"updated"', updated_at_ms: 12_345 };
@@ -40,10 +40,10 @@ function readPersistedRow(reader: DatabaseSync) {
 }
 async function openBackend(kind: "existing" | "native-closed" | "native" = "existing") {
   if (kind !== "native") {
-    openOStateDatabase();
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase();
+    await closeAurotroneStateDatabaseAsync();
   }
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const run = <T>(operation: () => T) => runWithSqliteWorkerStateContext(context, operation);
   const { databasePath, identity } = context.admission;
   const options = { databasePath, existingIdentity: identity.key };
@@ -54,13 +54,13 @@ async function openBackend(kind: "existing" | "native-closed" | "native" = "exis
   return { run, backend, databasePath };
 }
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "o-worker-settlement-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "aurotrone-worker-settlement-", applyEnv: true });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
   await activeBackend?.close();
   activeBackend = undefined;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await state.cleanup();
 });
 
@@ -90,7 +90,7 @@ it.each([false, true])(
   async (failExchange) => {
     writeConfigMachineState(key, "original");
     const { run, backend, databasePath } = await openBackend("native");
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     using reader = new DatabaseSync(databasePath, { readOnly: true });
     await backend[SQLITE_WORKER_PREPARE_COMMAND]?.("machineState.write");
     const [before] = captureSqliteDatabaseAdmissions(undefined, { location: databasePath });
@@ -142,7 +142,7 @@ it("closes an existing-only actor without recreating its missing database", asyn
 it.each(["existing", "native-closed"] as const)("settles the %s update writer", async (kind) => {
   const run = createUpdateRun({ trigger: "cli" });
   const { run: inContext, backend } = await openBackend(kind);
-  const native = kind === "native-closed" ? openOStateDatabase() : undefined;
+  const native = kind === "native-closed" ? openAurotroneStateDatabase() : undefined;
   vi.spyOn(operationAdmission, "requestSqliteWorkerOperationAdmission").mockImplementation(
     () => {},
   );
@@ -201,7 +201,7 @@ it.each(["removed", "replaced"] as const)("refuses a %s locator with a hardlink"
 
 it("rejects leaked readers and unfinished transactions through the same actor settlement hook", async () => {
   const { backend } = await openBackend("native");
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const query = getNodeSqliteKysely<{ schema_meta: { schema_version: number } }>(db)
     .selectFrom("schema_meta")
     .select("schema_version");
@@ -226,15 +226,15 @@ it("rejects leaked readers and unfinished transactions through the same actor se
 });
 
 it("joins shared-state leases before actor retirement and refuses fresh shutdown admission", async () => {
-  const writer = openOStateDatabase();
-  const context = captureOStateWorkerContext({ path: writer.path });
-  const lease = createOStateWorkerLease(context);
+  const writer = openAurotroneStateDatabase();
+  const context = captureAurotroneStateWorkerContext({ path: writer.path });
+  const lease = createAurotroneStateWorkerLease(context);
   await lease.ready;
-  const store = await getOStateWorkerOwner().open(context);
+  const store = await getAurotroneStateWorkerOwner().open(context);
   assert(store);
   const entered = createDeferredCore();
   const finish = createDeferredCore();
-  const unregister = registerOStateDatabaseAsyncResource({
+  const unregister = registerAurotroneStateDatabaseAsyncResource({
     async close() {
       entered.resolve();
       await finish.promise;
@@ -245,14 +245,14 @@ it("joins shared-state leases before actor retirement and refuses fresh shutdown
   try {
     await entered.promise;
     expect(() => getSqliteWorkerActorIdentity(store)).not.toThrow();
-    expect(() => captureOStateWorkerContext({ path: writer.path })).toThrow(/closed/);
+    expect(() => captureAurotroneStateWorkerContext({ path: writer.path })).toThrow(/closed/);
     expect(writer.db.isOpen).toBe(true);
     finish.resolve();
     await closing;
     expect(() => getSqliteWorkerActorIdentity(store)).toThrow(/unavailable/);
     expect(writer.db.isOpen).toBe(false);
     expect(context.admission.assertCurrent).toThrow(/admission changed/);
-    expect(openOStateDatabase({ path: writer.path }).db.isOpen).toBe(true);
+    expect(openAurotroneStateDatabase({ path: writer.path }).db.isOpen).toBe(true);
   } finally {
     finish.resolve();
     await lease.retire();

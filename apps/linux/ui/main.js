@@ -306,7 +306,7 @@ async function connect(action) {
     title: "One moment",
   } : {
     activity: "Checking local services…",
-    description: "Finding your gateway and preparing O.",
+    description: "Finding your gateway and preparing Aurotrone.",
     title: "Connecting to Aurotrone",
   });
   try {

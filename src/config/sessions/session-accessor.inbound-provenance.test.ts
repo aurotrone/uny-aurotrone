@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveDefaultSessionStorePath } from "./paths.js";
 import { loadSessionEntry, updateSessionLastRoute } from "./session-accessor.sqlite-entry.js";
 
 it("does not stamp a conversation route or blank name as the creating actor", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const storePath = resolveDefaultSessionStorePath("main");
     const participantKey = "agent:main:webchat:dm:route-participant";
     const participant = await updateSessionLastRoute({

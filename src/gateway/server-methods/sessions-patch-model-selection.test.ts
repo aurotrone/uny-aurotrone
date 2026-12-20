@@ -30,11 +30,11 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as sessionMailbox from "../../sessions/session-controller.mailbox.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as modelsList from "./models-list-result.js";
 import {
   createSessionMutationCatalog,
@@ -56,7 +56,7 @@ vi.mock("../../auto-reply/reply/agent-runner-memory.js", () => ({
 }));
 // mock-isolation: Use the fixture config without ambient runtime or secret-Gateway state.
 vi.mock("../../auto-reply/reply/agent-runner-utils.js", () => ({
-  resolveQueuedReplyExecutionConfig: async (config: OConfig) => config,
+  resolveQueuedReplyExecutionConfig: async (config: AurotroneConfig) => config,
 }));
 
 const withState = setupSessionMutationState();
@@ -76,7 +76,7 @@ const catalog: ModelCatalogEntry[] = ["configured", "x", "y", "z"].map((id) => (
   name: id,
   reasoning: id !== "z",
 }));
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     defaults: {
       model: "fixture/configured",
@@ -104,7 +104,7 @@ const queuedAccount = {
 };
 
 async function admitQueued(
-  state: OTestState,
+  state: AurotroneTestState,
   queued: FollowupRun,
   onQueuedFollowupAdmitted?: () => Promise<void>,
 ) {
@@ -176,7 +176,7 @@ it("records inherited Blue falling back to Standard when the model changes", () 
         baseUrl: "https://api.openai.com/v1",
       }),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {
           model: "openai/synthetic-blue-source",
@@ -223,7 +223,7 @@ it("records inherited Blue falling back to Standard when the model changes", () 
         sessionId,
         storePath: path.join(state.sessionsDir(), "sessions.json"),
       })
-    ).filter((event) => asOptionalRecord(event)?.customType === "o.access-program-fallback");
+    ).filter((event) => asOptionalRecord(event)?.customType === "aurotrone.access-program-fallback");
     expect(notices).toEqual([
       expect.objectContaining({
         type: "custom_message",
@@ -250,7 +250,7 @@ it.each([false, true])(
         sessionKey: incognito ? "agent:main:dashboard:incognito-model-selection" : sessionKey,
         sessionId,
         storePath: incognito
-          ? resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env })
+          ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
           : path.join(state.sessionsDir(), "sessions.json"),
       };
       if (incognito) {
@@ -296,7 +296,7 @@ it.each([false, true])(
 );
 
 function enqueue(
-  state: OTestState,
+  state: AurotroneTestState,
   prompt: string,
   overrides: Partial<InternalFollowupRun["run"]> = {},
   storePath?: string,

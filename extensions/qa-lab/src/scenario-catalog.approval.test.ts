@@ -1,10 +1,10 @@
 import { qaChannelPlugin } from "@aurotrone/qa-channel/api.js";
-import { resolveCommandAuthorization } from "o/plugin-sdk/command-auth-native";
+import { resolveCommandAuthorization } from "aurotrone/plugin-sdk/command-auth-native";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it } from "vitest";
 import { buildQaGatewayConfig } from "./qa-gateway-config.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";

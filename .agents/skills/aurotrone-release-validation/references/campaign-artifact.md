@@ -12,7 +12,7 @@ SHA supplied in `RELEASE_VALIDATION_TAG`,
 1. Resolve its stable train, release URL, commit, the previous stable release,
    and one immutable guidance SHA from the current `origin/main`. Record that
    exact SHA; both analysis windows end there.
-2. Fetch `https://docs.aurotrone.eu.cc/maturity/scorecard.md`. Extract the live
+2. Fetch `https://docs.aurotrone.ai/maturity/scorecard.md`. Extract the live
    surface names, taxonomy links, M-levels, maturity labels, and score-band
    guidance. Stop if it cannot be parsed; never use a hardcoded catalog.
 3. Read complete release notes and source history. Group all user-visible and

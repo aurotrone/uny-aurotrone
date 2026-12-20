@@ -16,7 +16,7 @@ import { markPreparedModelCatalogFull } from "../../agents/prepared-model-runtim
 import type { PreparedModelRuntimeSnapshot } from "../../agents/prepared-model-runtime.types.js";
 import * as localStateOwner from "../../cli/local-state-owner.js";
 import * as runtimeConfig from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as gateway from "../../gateway/call.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
 import * as proxyLifecycle from "../../infra/net/proxy/proxy-lifecycle.js";
@@ -46,7 +46,7 @@ const model: ModelChoice = {
   alias: "work",
   tags: ["default"],
 };
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     entries: { work: { workspace: "/tmp/published-cli-work" } },
@@ -63,7 +63,7 @@ const cfg: OConfig = {
   },
 };
 function createOwner(
-  config: OConfig = cfg,
+  config: AurotroneConfig = cfg,
   providerOutcomes: ProviderCatalogOutcome[] = [],
 ): PreparedModelRuntimeSnapshot {
   const entry = {
@@ -280,7 +280,7 @@ describe("models list published transport", () => {
   it.each(["remote", "implicit"] as const)(
     "does not use local endpoints for %s Gateway outcomes",
     async (target) => {
-      const localConfig: OConfig = {
+      const localConfig: AurotroneConfig = {
         ...cfg,
         ...(target === "remote"
           ? { gateway: { mode: "remote", remote: { url: "wss://selected-gateway.example" } } }
@@ -309,7 +309,7 @@ describe("models list published transport", () => {
     "Check provider credentials and models.providers.ollama.baseUrl (http://127.0.0.1:11599/). If you host the server, make sure it’s running. Then run aurotrone models list --refresh.";
 
   function configureOllamaEndpoint(baseUrl: string) {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...cfg,
       models: { providers: { ollama: { baseUrl, models: [] } } },
     };
@@ -391,7 +391,7 @@ describe("models list published transport", () => {
 
   it("uses the local catalog owner's resolved configuration for endpoint guidance", async () => {
     const connectionConfig = configureOllamaEndpoint("http://127.0.0.1:11599");
-    const localConfig: OConfig = {
+    const localConfig: AurotroneConfig = {
       ...connectionConfig,
       models: { providers: { ollama: { baseUrl: "http://127.0.0.1:11600", models: [] } } },
     };

@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: o-home-pvc
+  name: aurotrone-home-pvc
   labels:
     app: aurotrone
 spec:

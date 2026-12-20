@@ -1,8 +1,8 @@
 import {
   defineStableChannelIngressIdentity,
   type ChannelIngressIdentifierKind,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseSlackTarget } from "../target-parsing.js";
 import { normalizeSlackSlug } from "./allow-list.js";
 

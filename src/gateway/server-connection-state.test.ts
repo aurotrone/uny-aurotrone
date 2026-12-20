@@ -11,7 +11,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listSystemPresence, upsertPresence } from "../infra/system-presence.js";
 import { requestRpcSourceCancellation } from "../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
@@ -19,7 +19,7 @@ import { sessionChanges } from "../sessions/session-row-changes.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { makeClient as makeBroadcastClient } from "./server-broadcast.test-helpers.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
@@ -52,8 +52,8 @@ function humanEntry(
 
 function makeState(
   bootId: string,
-  cfg: OConfig = {},
-  getRuntimeConfig?: () => OConfig,
+  cfg: AurotroneConfig = {},
+  getRuntimeConfig?: () => AurotroneConfig,
 ) {
   const state = createGatewayConnectionState({
     scheduler: createTestGatewayScheduler(),
@@ -119,7 +119,7 @@ function identify(
 
 function controlUi(client: GatewayWsClient) {
   client.connect.client = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "test",
     platform: "web",
     mode: "webchat",
@@ -194,8 +194,8 @@ describe("gateway connection state", () => {
   });
 
   it("shares active-run snapshots within a publication and refreshes after Stop", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      const cfg: OConfig = {};
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const cfg: AurotroneConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const scope = {
         agentId: "main",
@@ -236,10 +236,10 @@ describe("gateway connection state", () => {
   });
 
   it("uses committed policy for projected and plain session events through tentative activation", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const reader = ensureProfileForEmail("event-policy-reader@example.test");
       const other = ensureProfileForEmail("event-policy-other@example.test");
-      const config = (others: "none" | "view"): OConfig => ({
+      const config = (others: "none" | "view"): AurotroneConfig => ({
         agents: { entries: { main: {} } },
         gateway: {
           roles: {
@@ -387,7 +387,7 @@ describe("gateway connection state", () => {
   });
 
   it("advertises online people only through live operator connections", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const reads = { count: 0 };
       const requester = makeClient("requester", reads);
       const recipient = makeClient("recipient", reads);
@@ -434,8 +434,8 @@ describe("gateway connection state", () => {
   });
 
   it("broadcasts to 50 members from committed facts while rows are dirty and revokes immediately without SQL", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cfg: OConfig = {};
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cfg: AurotroneConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const scope = { agentId: "main", sessionKey: "agent:main:broadcast-members" };
       await upsertSessionEntryCore(scope, humanEntry("broadcast-members", "suggest", "owner"));
@@ -521,8 +521,8 @@ describe("gateway connection state", () => {
   });
 
   it("serves current presence through broadcasts, RPCs, and hello without SQL while display rows are dirty", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cfg: OConfig = { agents: { entries: { main: {} } } };
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const reader = ensureProfileForEmail("presence-reader@example.test");
       const sharedKey = "agent:main:presence-shared";

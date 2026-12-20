@@ -168,11 +168,11 @@ test("metadata RPCs recover from retryable startup and preserve owner isolation 
     preparePendingAgentDatabase,
     recordAgentDatabaseAdmissions,
   } = await import("../state/agent-database-admission.js");
-  const { resolveOAgentSqlitePath } = await import("../state/o-agent-db.paths.js");
+  const { resolveAurotroneAgentSqlitePath } = await import("../state/aurotrone-agent-db.paths.js");
   const env = { ...process.env };
   const refusal = createAgentDatabaseInspectionRefusal({
     agentId: "main",
-    paths: [resolveOAgentSqlitePath({ agentId: "main", env })],
+    paths: [resolveAurotroneAgentSqlitePath({ agentId: "main", env })],
     pending: true,
     reason: "Synthetic deferred startup admission",
   });

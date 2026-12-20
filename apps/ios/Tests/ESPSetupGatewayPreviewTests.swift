@@ -1,8 +1,8 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 struct ESPSetupGatewayPreviewTests {
@@ -17,7 +17,7 @@ struct ESPSetupGatewayPreviewTests {
             var options = GatewayWebSocketTestSupport.identityFreeOperatorConnectOptions
             options.allowStoredDeviceAuth = false
             options.deviceAuthGatewayID = stableID
-            let url = try #require(URL(string: "wss://gateway.example.com:443/o"))
+            let url = try #require(URL(string: "wss://gateway.example.com:443/aurotrone"))
             model.activeGatewayConnectConfig = GatewayConnectConfig(
                 url: url,
                 stableID: stableID,
@@ -33,7 +33,7 @@ struct ESPSetupGatewayPreviewTests {
                 token: "fixture-operator-token",
                 scopes: ["operator.admin"],
                 gatewayID: stableID))
-            let code = #"{"url":"wss://gateway.example.com:443/o","urls":["wss://fallback.example.com:18789"],"bootstrapToken":"fixture-device-bootstrap"}"#
+            let code = #"{"url":"wss://gateway.example.com:443/aurotrone","urls":["wss://fallback.example.com:18789"],"bootstrapToken":"fixture-device-bootstrap"}"#
             let socket = GatewayTestWebSocketTask(sendHook: { socket, message, _ in
                 guard GatewayWebSocketTestSupport.requestMethod(from: message) == "device.pair.setupCode"
                 else { return }
@@ -66,7 +66,7 @@ struct ESPSetupGatewayPreviewTests {
             } else {
                 let preview = try await ESPSetupGatewayPreview.prepare(appModel: model)
                 #expect(preview.link.connectionEndpoints.compactMap(\.websocketURL).map(\.absoluteString) == [
-                    "wss://gateway.example.com:443/o", "wss://fallback.example.com:18789",
+                    "wss://gateway.example.com:443/aurotrone", "wss://fallback.example.com:18789",
                 ])
                 try await preview.authorize(appModel: model)
                 DeviceAuthStore.clearToken(deviceId: identity.deviceId, role: "operator", gatewayID: stableID)

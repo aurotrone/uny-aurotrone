@@ -2,9 +2,9 @@ import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createSubsystemLogger, redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { racePromiseWithAbortSignal, raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger, redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { racePromiseWithAbortSignal, raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { redactCdpUrl } from "./cdp.helpers.js";
 import {
   CHROME_MCP_HANDSHAKE_TIMEOUT_MS,
@@ -35,7 +35,7 @@ export function createChromeMcpSession(
   });
   const client = new Client(
     {
-      name: "o-browser",
+      name: "aurotrone-browser",
       version: "0.0.0",
     },
     { versionNegotiation: { mode: "legacy" } },

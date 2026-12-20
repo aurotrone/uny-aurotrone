@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as outputFiles from "./output-files.js";
 import { observeOutputWriteSettlement } from "./output-files.test-support.js";
@@ -101,7 +101,7 @@ describe("Playwright download capture cancellation", () => {
       const publishing = stage === "publishing";
       const fakeClock = deadline || publishing;
       const timeoutMessage = mode === "passive" ? "passive download timeout" : "download timeout";
-      const outputRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-download-"));
+      const outputRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-download-"));
       const outputPath = path.join(outputRoot, "download.bin");
       const { write, writeSettled } = observeOutputWriteSettlement(outputFiles);
       const release = Promise.withResolvers<void>();

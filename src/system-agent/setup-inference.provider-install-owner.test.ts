@@ -10,7 +10,7 @@ import * as embeddedAgent from "../agents/embedded-agent.js";
 import { fingerprintResolvedProviderAuth } from "../agents/execution-auth-binding.js";
 import * as modelAuth from "../agents/model-auth.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolvePluginArtifactDeclaredSurface } from "../plugins/capability-artifact.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
@@ -25,7 +25,7 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { activateSetupInference } from "./setup-inference-activate.js";
 
 // mock-isolation: Setup probes replace model I/O without loading the embedded runtime.
@@ -57,7 +57,7 @@ it.each([
 ] as const)(
   "binds a newly installed provider to its real artifact (change: %s)",
   (_change, replaceDuringProbe, restoreAfterCommit) =>
-    withOTestState(
+    withAurotroneTestState(
       { label: "provider-install-owner", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig({
@@ -134,13 +134,13 @@ it.each([
             version: "1.0.0",
             aurotrone: { extensions: ["./index.cjs"] },
           });
-          await writeJson(path.join(pluginRoot, "o.plugin.json"), {
+          await writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
             id: providerId,
             providers: [providerId],
             configSchema: { type: "object", properties: {}, additionalProperties: false },
           });
           await fs.writeFile(pluginEntry, pluginSource);
-          const config: OConfig = structuredClone(params.config);
+          const config: AurotroneConfig = structuredClone(params.config);
           ((config.plugins ??= {}).entries ??= {})[providerId] = { enabled: true };
           config.models = {
             providers: {

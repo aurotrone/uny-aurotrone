@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { MatrixQaObservedEvent } from "../substrate/events.js";
 import { requestMatrixJson } from "../substrate/request.js";
 import { createMatrixQaRoomObserver } from "../substrate/sync.js";

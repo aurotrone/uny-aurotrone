@@ -152,7 +152,7 @@ describe("sidebar owner filter", () => {
     const scope = gatewayCredentialScope(gatewayUrl);
     const rememberProfile = (profileId: string | null) =>
       localStorage.setItem(
-        `o.control.bootRecord.v1:${scope}`,
+        `aurotrone.control.bootRecord.v1:${scope}`,
         JSON.stringify(makeBootRecord(scope, { recoveryScope: "scope-ada", profileId })),
       );
     const hello = {

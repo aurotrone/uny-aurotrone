@@ -58,7 +58,7 @@ describe("agents.workspace RPC handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testRoot = fs.realpathSync(
-      fs.mkdtempSync(path.join(os.tmpdir(), "o-agents-workspace-test-")),
+      fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agents-workspace-test-")),
     );
     workspaceRoot = path.join(testRoot, "workspace");
     fs.mkdirSync(workspaceRoot);

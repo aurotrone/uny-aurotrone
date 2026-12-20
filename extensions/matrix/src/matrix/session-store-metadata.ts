@@ -1,10 +1,10 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   deliveryContextFromSession,
   sessionDeliveryOrigin,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixDirectUserId, resolveMatrixTargetIdentity } from "./target-ids.js";
 
 function resolveMatrixRoomTargetId(value: unknown): string | undefined {

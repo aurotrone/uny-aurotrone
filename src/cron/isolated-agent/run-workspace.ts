@@ -3,7 +3,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { resolveIngressWorkspaceOverrideForSessionRun } from "../../agents/spawned-context.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { AgentDefaultsConfig } from "../../config/types.agent-defaults.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionEffectRef } from "../../sessions/session-controller.lifecycle.js";
 import {
   resolveSessionSkillExecutionWorkspace,
@@ -25,7 +25,7 @@ import { resolveCronAgentSessionKey } from "./session-key.js";
 type CronParentWorkspaceBinding = Readonly<{ sessionKey: string; entry: SessionEntry }>;
 
 export async function prepareCronSessionWorkspace(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   input: RunCronAgentTurnParams;
   agentId: string;
   agentCfg: AgentDefaultsConfig;
@@ -87,7 +87,7 @@ export async function prepareCronSessionWorkspace(params: {
 }
 
 async function resolveCronSessionWorkspace(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionTarget: string;
   admissionSource: RunCronAgentTurnParams["admissionSource"];
@@ -142,7 +142,7 @@ async function resolveCronSessionWorkspace(params: {
 }
 
 function resolveTargetBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionTarget: string;
   sessionKey: string;

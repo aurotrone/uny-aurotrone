@@ -1,8 +1,8 @@
-import { readConfiguredProviderCatalogEntries } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildNovitaVideoGenerationProvider } from "./video-generation-provider.js";
 
 const PROVIDER_ID = "novita";

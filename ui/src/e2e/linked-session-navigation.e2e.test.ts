@@ -61,7 +61,7 @@ suite.define(() => {
                     path: "/synthetic/worktrees/owner",
                     repoFingerprint: "0123456789abcdef",
                     baseRef: "main",
-                    branch: "o/synthetic-owner",
+                    branch: "aurotrone/synthetic-owner",
                     createdAt: timestamp,
                     lastActiveAt: timestamp,
                   },
@@ -71,7 +71,7 @@ suite.define(() => {
           });
           await page.goto(`${suite.server.baseUrl}settings/worktrees`);
           const link = page
-            .locator("o-worktrees-page")
+            .locator("aurotrone-worktrees-page")
             .getByRole("listitem")
             .filter({ hasText: "synthetic-owner-worktree" })
             .getByRole("link", { name: "Session", exact: true });

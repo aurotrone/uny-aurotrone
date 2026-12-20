@@ -2,12 +2,12 @@ import {
   resolveDefaultModelMaxTokens,
   type ModelDefinitionConfig,
   type ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   SELF_HOSTED_DEFAULT_CONTEXT_WINDOW,
   SELF_HOSTED_DEFAULT_COST,
-} from "o/plugin-sdk/provider-setup";
-import { asPositiveSafeInteger } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-setup";
+import { asPositiveSafeInteger } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { LLAMA_CPP_SERVER, type LlamaServerIdentity } from "./defaults.js";
 import {
   matchesLlamaServerModelEndpoint,

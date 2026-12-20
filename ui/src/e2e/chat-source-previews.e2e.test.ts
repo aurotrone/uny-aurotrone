@@ -33,7 +33,7 @@ async function verifySources(page: Page, mode: (typeof modes)[number]) {
     },
   );
   const faviconRequests: string[] = [];
-  await page.route("**/__o__/link-favicon/**", async (route) => {
+  await page.route("**/__aurotrone__/link-favicon/**", async (route) => {
     faviconRequests.push(route.request().url());
     expect(route.request().headers()["authorization"]).toBe("Bearer e2e-device-token");
     await route.fulfill(

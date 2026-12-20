@@ -1,5 +1,5 @@
 import type { WAMessage } from "baileys";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   approvalReactionDecisionSetsMatch,
   buildApprovalReactionDeliveredBindingMarker,
@@ -13,14 +13,14 @@ import {
   resolveTypedApprovalReactionTarget,
   type ApprovalReactionDeliveryBinding,
   type ApprovalReactionTargetRecord,
-} from "o/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyDecision } from "o/plugin-sdk/approval-reply-runtime";
-import type { OutboundDeliveryResult } from "o/plugin-sdk/channel-send-result";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { MessagePresentation } from "o/plugin-sdk/interactive-runtime";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { normalizeUniqueTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { OutboundDeliveryResult } from "aurotrone/plugin-sdk/channel-send-result";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { normalizeUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { getWhatsAppApprovalApprovers, whatsappApprovalAuth } from "./approval-auth.js";
 import { listWhatsAppDeliveredMessageIdentities } from "./inbound/send-result.js";
@@ -193,7 +193,7 @@ export async function registerWhatsAppApprovalReactionTarget(params: {
 }
 
 export async function registerWhatsAppApprovalReactionTargetForDeliveredPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: { channel: string; to: string; accountId?: string | null };
   payload: ReplyPayload;
   results: readonly OutboundDeliveryResult[];
@@ -273,7 +273,7 @@ export async function resolveWhatsAppApprovalReactionTargetWithPersistence(param
 }
 
 export async function maybeResolveWhatsAppApprovalReaction(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   msg: WAMessage;
   selfJid?: string | null;
@@ -358,7 +358,7 @@ export async function maybeResolveWhatsAppApprovalReaction(params: {
     approvers: getWhatsAppApprovalApprovers({ cfg: params.cfg, accountId: params.accountId }),
     authorizeActorAction: (input) => whatsappApprovalAuth.authorizeActorActionAsync(input),
     loadResolver: async () =>
-      (await import("o/plugin-sdk/approval-gateway-runtime")).resolveApprovalOverGateway,
+      (await import("aurotrone/plugin-sdk/approval-gateway-runtime")).resolveApprovalOverGateway,
     clearTarget: () =>
       unregisterWhatsAppApprovalReactionTarget({
         accountId: params.accountId,

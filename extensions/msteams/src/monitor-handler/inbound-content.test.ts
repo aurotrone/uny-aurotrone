@@ -1,4 +1,4 @@
-import { createChannelCommandSource } from "o/plugin-sdk/channel-inbound";
+import { createChannelCommandSource } from "aurotrone/plugin-sdk/channel-inbound";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../attachments/download.js", async (importOriginal) => ({

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createMigrationItem, MIGRATION_REASON_TARGET_EXISTS } from "o/plugin-sdk/migration";
-import type { PlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import type { MigrationItem } from "o/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { createMigrationItem, MIGRATION_REASON_TARGET_EXISTS } from "aurotrone/plugin-sdk/migration";
+import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { exists, parseHermesConfig, readText, sanitizeName } from "./helpers.js";
 import type { HermesSource } from "./source.js";
 

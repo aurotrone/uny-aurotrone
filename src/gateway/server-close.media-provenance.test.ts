@@ -8,8 +8,8 @@ import * as provenance from "../media/generated-html-provenance.js";
 import { saveMediaBuffer } from "../media/store.js";
 import * as webMedia from "../media/web-media.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import * as managedImages from "./managed-image-attachments.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 import { startGatewayMaintenanceTimers } from "./server-maintenance.js";
@@ -32,7 +32,7 @@ it("settles accepted media provenance cleanup across the close prelude before sh
     const artifact = await saveMediaBuffer(html, "text/html", "outbound", undefined, "proof.html");
     await webMedia.markTrustedGeneratedHtmlPath(artifact.path, html);
     await fs.unlink(artifact.path);
-    const shared = openOStateDatabase({ env: fixture.state.env }).db;
+    const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
     let acceptedSignal: AbortSignal | undefined;
     const prune = provenance.pruneGeneratedHtmlProvenance;
     const pruning = vi
@@ -81,7 +81,7 @@ it("settles accepted media provenance cleanup across the close prelude before sh
     await vi.advanceTimersByTimeAsync(60 * 60_000);
     expect(pruning).toHaveBeenCalledOnce();
     vi.useRealTimers();
-    using database = new DatabaseSync(resolveOStateSqlitePath(fixture.state.env), {
+    using database = new DatabaseSync(resolveAurotroneStateSqlitePath(fixture.state.env), {
       readOnly: true,
     });
     expect(database.prepare("SELECT realpath FROM outbound_media_provenance").all()).toEqual([]);

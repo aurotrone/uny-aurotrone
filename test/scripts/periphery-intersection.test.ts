@@ -13,8 +13,8 @@ import {
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const WORKFLOW_PATH = ".github/workflows/macos-periphery.yml";
-const FINDING_SOURCE = "../shared/OKit/Sources/OKit/Example.swift";
-const SOURCE_FILE = "apps/shared/OKit/Sources/OKit/Example.swift";
+const FINDING_SOURCE = "../shared/AurotroneKit/Sources/AurotroneKit/Example.swift";
+const SOURCE_FILE = "apps/shared/AurotroneKit/Sources/AurotroneKit/Example.swift";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 type WorkflowStep = {
@@ -31,7 +31,7 @@ const workflow = parse(readFileSync(WORKFLOW_PATH, "utf8")) as Workflow;
 
 function finding(overrides: Record<string, unknown> = {}) {
   return {
-    ids: ["s:11OKit7ExampleV"],
+    ids: ["s:11AurotroneKit7ExampleV"],
     kind: "struct",
     location: `${FINDING_SOURCE}:12:8`,
     name: "Example",
@@ -41,15 +41,15 @@ function finding(overrides: Record<string, unknown> = {}) {
 
 it("sorts findings deterministically", () => {
   const later = finding({
-    ids: ["s:11OKit5LaterV"],
-    location: "../shared/OKit/Sources/OKit/Later.swift:2:1",
+    ids: ["s:11AurotroneKit5LaterV"],
+    location: "../shared/AurotroneKit/Sources/AurotroneKit/Later.swift:2:1",
     name: "Later",
   });
   expect(intersectFindings([later, finding()], [finding(), later])).toEqual([finding(), later]);
 });
 
 it("honors bare Periphery ignore comments on or above declarations", () => {
-  const root = tempDirs.make("o-periphery-intersection-");
+  const root = tempDirs.make("aurotrone-periphery-intersection-");
   const source = join(root, SOURCE_FILE);
   mkdirSync(dirname(source), { recursive: true });
   writeFileSync(
@@ -67,7 +67,7 @@ it("honors bare Periphery ignore comments on or above declarations", () => {
 
 it.each([
   ["iOS", { ids: [] }, "has no usable Swift USR"],
-  ["macOS", { location: "Sources/App.swift:1:1" }, "is outside shared OKit sources"],
+  ["macOS", { location: "Sources/App.swift:1:1" }, "is outside shared AurotroneKit sources"],
 ] as const)("fails closed for invalid %s findings: %s", (label, overrides, error) => {
   expect(() => validateFindings([finding(overrides)], label)).toThrow(
     `${label} finding 0 ${error}`,
@@ -76,7 +76,7 @@ it.each([
 
 it("maps relative scan locations to repository annotations", () => {
   expect(formatAnnotation(finding())).toBe(
-    "::error file=apps/shared/OKit/Sources/OKit/Example.swift,line=12,col=8,title=Dead shared Swift code::struct Example",
+    "::error file=apps/shared/AurotroneKit/Sources/AurotroneKit/Example.swift,line=12,col=8,title=Dead shared Swift code::struct Example",
   );
 });
 

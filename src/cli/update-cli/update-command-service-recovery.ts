@@ -20,7 +20,7 @@ import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createNullWriter } from "../../shared/null-writer.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { formatCliCommand } from "../command-format.js";
 import {
   renderRestartDiagnostics,
@@ -243,7 +243,7 @@ export async function admitInstalledGatewayRecovery(
       params.preManagedServiceStop.serviceEnv ??
       params.opts.run?.env ??
       process.env;
-    const sharedPath = resolveOStateSqlitePath(env);
+    const sharedPath = resolveAurotroneStateSqlitePath(env);
     const schemaPaths = resolveGatewayRecoverySchemaPaths(env);
     const inspect = async () => {
       const databases = await readUpdateStateSchemaVersions({

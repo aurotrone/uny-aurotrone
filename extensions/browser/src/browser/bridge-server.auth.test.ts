@@ -35,7 +35,7 @@ describe("startBrowserBridgeServer auth", () => {
     [
       "127.0.0.1",
       { authPassword: "secret-password" },
-      { "x-o-password": "secret-password" },
+      { "x-aurotrone-password": "secret-password" },
     ],
   ] as const)(
     "authenticates through the returned bridge URL on %s with %j",

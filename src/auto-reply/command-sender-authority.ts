@@ -1,4 +1,4 @@
-const COMMAND_SENDER_AUTHORITY = Symbol("o.commandSenderAuthority");
+const COMMAND_SENDER_AUTHORITY = Symbol("aurotrone.commandSenderAuthority");
 
 type CommandSenderAuthority = () => string | undefined;
 type CommandSenderContext = { [COMMAND_SENDER_AUTHORITY]?: CommandSenderAuthority };

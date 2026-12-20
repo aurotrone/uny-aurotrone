@@ -264,7 +264,7 @@ suite.define(() => {
       }
       expect(await composer.inputValue()).toBe(draft);
       await capture("composer");
-      const picker = page.locator(".new-session-page__select--agent o-agent-select");
+      const picker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
       await picker.locator(".agent-select__trigger").tap();
       await picker.getByRole("option", { name: "Scout", exact: true }).tap();
       await expect.poll(() => picker.locator(".agent-select__label").textContent()).toBe("Scout");
@@ -283,7 +283,7 @@ suite.define(() => {
       expect(await header.getAttribute("aria-label")).toBe("New session");
 
       await header.locator(".mobile-header__search").tap();
-      await page.locator("o-command-palette [role='dialog']").first().waitFor();
+      await page.locator("aurotrone-command-palette [role='dialog']").first().waitFor();
       await page.keyboard.press("Escape");
       await navigationDrawerToggle(page).tap();
       await waitForMobileSidebarDrawerOpen(page);
@@ -367,7 +367,7 @@ suite.define(() => {
       const draftPlace = await place();
       await gateway.deferNext("sessions.create");
       await page.locator(".new-session-page__start-submit").tap();
-      const pending = page.locator("o-pending-session-create");
+      const pending = page.locator("aurotrone-pending-session-create");
       await pending.locator(".agent-chat__header--mobile").waitFor();
       expect(await pending.locator(".chat-pane__header").count()).toBe(0);
       const pendingAppearance = await appearance();

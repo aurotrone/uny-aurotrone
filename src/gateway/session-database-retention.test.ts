@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { expectCollected, weak } from "./session-collection.test-support.js";
 import { withAcceptedSuffix } from "./session-row-projection.accepted-facts.test-support.js";
 import { prepareSessionMutationFacts } from "./session-sharing-preparation.js";
@@ -24,7 +24,7 @@ it("does not render the accepted suffix after dispose", async () => {
 });
 
 it("does not retain discovery context in active session authority", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     const target = { agentId: "main", sessionKey: "agent:main:retention" };
     const prepare = () => prepareSessionMutationFacts({ cfg, ...target });

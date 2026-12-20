@@ -9,8 +9,8 @@ const directLookup = vi.hoisted(() =>
   }),
 );
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) =>

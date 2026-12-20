@@ -1,9 +1,9 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// The same row as recorded for a model that answered it.
     func answered(by provider: String, model: String, served: String? = nil) -> Self {
         guard self.role.lowercased() == "assistant" else { return self }
@@ -15,7 +15,7 @@ extension OChatMessage {
     }
 }
 
-extension [OChatMessage] {
+extension [AurotroneChatMessage] {
     /// Fixtures written for folding read as an OpenAI model's: only those turns fold (web isOpenAIWorkSegment).
     func answeredByOpenAI() -> Self {
         self.map { $0.provider == nil ? $0.answered(by: "openai", model: "gpt-5.6") : $0 }
@@ -115,7 +115,7 @@ struct ChatReplyPhaseTests {
     }
 
     @Test func `the served model decides, not the route or the composer`() {
-        let routed = OChatMessage(role: "assistant", content: [], timestamp: 1)
+        let routed = AurotroneChatMessage(role: "assistant", content: [], timestamp: 1)
         #expect(routed.answered(by: "aurorouter", model: "openai/gpt-5.6").isRecordedOpenAIModel)
         #expect(routed.answered(by: "aurorouter", model: "openai/gpt-5.6", served: "gpt-5.6-2026-10-01")
             .isRecordedOpenAIModel)
@@ -145,28 +145,20 @@ struct ChatReplyPhaseTests {
 
     // MARK: - Fixtures
 
-    private static let user = OChatMessage(
-        role: "user",
-        content: [.init(type: "text", text: "Check it", mimeType: nil, fileName: nil, content: nil)],
-        timestamp: 1)
+    private static let user = testChatText(role: "user", text: "Check it", at: 1)
 
     private static func text(
         _ text: String,
         at time: Double,
         phase: String? = nil,
-        stop: String? = nil) -> OChatMessage
+        stop: String? = nil) -> AurotroneChatMessage
     {
-        OChatMessage(
-            role: "assistant",
-            content: [.init(type: "text", text: text, mimeType: nil, fileName: nil, content: nil)],
-            timestamp: time,
-            stopReason: stop,
-            phase: phase)
+        testChatText(role: "assistant", text: text, at: time, stopReason: stop, phase: phase)
     }
 
-    private static func call(_ name: String, at time: Double) -> OChatMessage {
+    private static func call(_ name: String, at time: Double) -> AurotroneChatMessage {
         let id = "call-\(Int(time))"
-        return OChatMessage(
+        return AurotroneChatMessage(
             role: "assistant",
             content: [
                 .init(type: "toolCall", text: nil, mimeType: nil, fileName: nil, content: nil, id: id, name: name),
@@ -177,13 +169,13 @@ struct ChatReplyPhaseTests {
     }
 
     private static func collapse(
-        _ messages: [OChatMessage], provider: String, model: String,
+        _ messages: [AurotroneChatMessage], provider: String, model: String,
         served: String? = nil) -> [ChatTranscriptRow]
     {
         self.fold(messages.map { $0.answered(by: provider, model: model, served: served) })
     }
 
-    private static func fold(_ messages: [OChatMessage]) -> [ChatTranscriptRow] {
+    private static func fold(_ messages: [AurotroneChatMessage]) -> [ChatTranscriptRow] {
         ChatTranscriptRow.collapseCompletedWork(ChatTranscriptRow.build(from: messages), runWorking: false)
     }
 

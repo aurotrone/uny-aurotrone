@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { mockMatrixQaHttp } from "../substrate/http.test-support.js";
 import { createMatrixQaE2eeTestContext } from "./scenario-runtime-e2ee.test-helpers.js";

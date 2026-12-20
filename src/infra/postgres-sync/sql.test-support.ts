@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import type { EngineConnection } from "../sql-connection.js";
 
 export function observeStatementEvents() {
-  const statements = channel("o.database.statement");
+  const statements = channel("aurotrone.database.statement");
   const events: unknown[] = [];
   const record = (event: unknown) => events.push(event);
   statements.subscribe(record);

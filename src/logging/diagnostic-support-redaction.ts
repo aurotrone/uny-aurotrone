@@ -558,7 +558,7 @@ export function redactPublicSupportDiagnosticLine(
     !packagePath.startsWith("/") &&
     packagePath
       .split("/")
-      .every((part) => part !== ".." && (!part.includes("@") || part === "@o"))
+      .every((part) => part !== ".." && (!part.includes("@") || part === "@aurotrone"))
   ) {
     return line;
   }
@@ -594,23 +594,23 @@ export function redactPublicSupportDiagnosticLine(
   if (maintenance) {
     return maintenance[0];
   }
-  const requirement = /^Required: o@(\S+) (.*); detected: Node (\S+) at /u.exec(line);
+  const requirement = /^Required: aurotrone@(\S+) (.*); detected: Node (\S+) at /u.exec(line);
   if (requirement) {
     const [, target = "", required = "", detected = ""] = requirement;
     const engine = /^(?:Node [0-9.<>=|^~* +]+|a working Node runtime)$/u.test(required)
       ? required
       : "[redacted-requirement]";
     return truncateUtf16Safe(
-      `Target package: o@${redactPublicSupportVersion(target)}; Required runtime: ${engine}; Running Node: ${redactPublicSupportVersion(detected)}`,
+      `Target package: aurotrone@${redactPublicSupportVersion(target)}; Required runtime: ${engine}; Running Node: ${redactPublicSupportVersion(detected)}`,
       200,
     );
   }
   const runtime =
-    /^Target package: o@(\S+); Minimum Node engine: (\S+); Running Node: (\S+)$/u.exec(line);
+    /^Target package: aurotrone@(\S+); Minimum Node engine: (\S+); Running Node: (\S+)$/u.exec(line);
   if (runtime) {
     const [target, minimum, running] = runtime.slice(1).map(redactPublicSupportVersion);
     return truncateUtf16Safe(
-      `Target package: o@${target}; Minimum Node engine: ${minimum}; Running Node: ${running}`,
+      `Target package: aurotrone@${target}; Minimum Node engine: ${minimum}; Running Node: ${running}`,
       200,
     );
   }

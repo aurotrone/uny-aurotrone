@@ -107,10 +107,10 @@ export function createHovercard({
     Object.assign(context.sessions, { state: { result } });
   }
   const provider = document.createElement(
-    "o-session-progress-hovercard-provider",
+    "aurotrone-session-progress-hovercard-provider",
   ) as SessionProgressHovercardProvider;
   Object.assign(provider, { context, gateway });
-  const sidebar = Object.assign(document.createElement("o-app-sidebar"), {
+  const sidebar = Object.assign(document.createElement("aurotrone-app-sidebar"), {
     expandedAgentId: () => (browser ? "research" : selectedId),
     findSidebarHovercardRowByKey: () => ({
       key: sessionKey,

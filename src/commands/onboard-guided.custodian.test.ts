@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GuidedOrchestrationFixture as GuidedOnboardingDeps } from "./onboard-guided-runtime.test-support.js";
 import { setupGuidedCustodianTestSuite } from "./onboard-guided.custodian.test-support.js";
 
@@ -60,7 +60,7 @@ describe("runGuidedOnboarding", () => {
   it.each([true, false])(
     "opens the saved welcome without a bootstrap send (direct TUI: %s)",
     async (tui) => {
-      const workspace = tempDirs.make("o-onboard-welcome-");
+      const workspace = tempDirs.make("aurotrone-onboard-welcome-");
       await fs.writeFile(path.join(workspace, "BOOTSTRAP.md"), "fixture");
       const sessionKey = "agent:ada:dashboard:saved-welcome";
       welcomeRpc.mockResolvedValueOnce({ sessionKey, agentId: "ada" });
@@ -74,7 +74,7 @@ describe("runGuidedOnboarding", () => {
       );
       expect(welcomeRpc).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
-          method: "o.setup.welcome",
+          method: "aurotrone.setup.welcome",
           params: {},
           scopes: ["operator.admin"],
         }),
@@ -490,7 +490,7 @@ describe("runGuidedOnboarding", () => {
   });
 
   it("rejects a replaced config before recording inference setup ownership", async () => {
-    const replacementConfig: OConfig = {
+    const replacementConfig: AurotroneConfig = {
       wizard: { securityAcknowledgedAt: "2026-08-03T00:00:00.000Z" },
     };
     const activate = vi.fn<NonNullable<GuidedOnboardingDeps["activate"]>>(async (params) => {
@@ -589,7 +589,7 @@ describe("runGuidedOnboarding", () => {
   it("rejects replacement config identity at the setup config-write boundary", async () => {
     const setupEffects = vi.fn();
     const applySetup = vi.fn<NonNullable<GuidedOnboardingDeps["applySetup"]>>(async (params) => {
-      const replacementConfig: OConfig = {
+      const replacementConfig: AurotroneConfig = {
         agents: { defaults: { workspace: params.workspace } },
         wizard: { securityAcknowledgedAt: "2026-08-03T00:00:00.000Z" },
       };
@@ -609,14 +609,14 @@ describe("runGuidedOnboarding", () => {
   it.each([
     {
       label: "installation identity",
-      replace: (config: OConfig): OConfig => ({
+      replace: (config: AurotroneConfig): AurotroneConfig => ({
         ...config,
         wizard: { ...config.wizard, securityAcknowledgedAt: "2026-08-03T00:00:00.000Z" },
       }),
     },
     {
       label: "effective workspace",
-      replace: (config: OConfig): OConfig => ({
+      replace: (config: AurotroneConfig): AurotroneConfig => ({
         ...config,
         agents: {
           ...config.agents,
@@ -627,7 +627,7 @@ describe("runGuidedOnboarding", () => {
   ])(
     "keeps onboarding pending when $label changes before the completion lock",
     async ({ replace }) => {
-      const completionLock = vi.fn(async (effect: (config: OConfig) => Promise<unknown>) => {
+      const completionLock = vi.fn(async (effect: (config: AurotroneConfig) => Promise<unknown>) => {
         localOnboarding.persisted.config = replace(localOnboarding.persisted.config ?? {});
         return await effect(localOnboarding.persisted.config);
       });
@@ -710,7 +710,7 @@ describe("runGuidedOnboarding", () => {
   );
 
   it("returns a utility-only installation to the setup assistant instead of regular agent hatch", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       meta: { migrations: { utilityModelSeparation: true } },
       agents: {
         defaults: { utilityModel: "fixture/small", workspace: "/tmp/work" },

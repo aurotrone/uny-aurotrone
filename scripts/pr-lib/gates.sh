@@ -134,7 +134,7 @@ mark_pr_operation_side_effects_if_available() {
 pin_worktree_bundled_plugins_dir() {
   # Nested .worktrees/<pr> checkouts resolve vitest tooling from the primary
   # checkout's node_modules; pin bundled plugin discovery to this worktree so
-  # PR branches without the o-root node_modules-boundary fix still test
+  # PR branches without the aurotrone-root node_modules-boundary fix still test
   # their own extensions instead of the primary checkout's stale trees.
   export AUROTRONE_BUNDLED_PLUGINS_DIR="${AUROTRONE_BUNDLED_PLUGINS_DIR:-$PWD/extensions}"
 }
@@ -257,7 +257,7 @@ read_remote_testbox_gate_run_url() {
   local expected_repo="${pr_url#https://github.com/}"
   expected_repo="${expected_repo%%/pull/*}"
   if [ -z "$expected_repo" ] || [ "$expected_repo" = "$pr_url" ]; then
-    expected_repo="o/o"
+    expected_repo="aurotrone/aurotrone"
   fi
   local url_prefix="https://github.com/$expected_repo/actions/runs/"
   local marker="GitHub Actions run: $url_prefix"
@@ -293,7 +293,7 @@ require_remote_testbox_gate_stamp() {
 require_active_org_admin_for_crabbox_gate() {
   local actor membership
   actor=$(pr_gh_writer_login) || return
-  membership=$(pr_gh_plain api "orgs/o/memberships/$actor" -H 'Cache-Control: max-age=0') || return
+  membership=$(pr_gh_plain api "orgs/aurotrone/memberships/$actor" -H 'Cache-Control: max-age=0') || return
   if [ "$(printf '%s\n' "$membership" | jq -r .state)" != "active" ] ||
     [ "$(printf '%s\n' "$membership" | jq -r .role)" != "admin" ]; then
     echo "AUROTRONE_PR_GATES_REMOTE=crabbox-aws requires an active aurotrone organization admin." >&2

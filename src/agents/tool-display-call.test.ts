@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { stripOMcpToolPrefix, unwrapToolCallForDisplay } from "./tool-display-call.js";
+import { stripAurotroneMcpToolPrefix, unwrapToolCallForDisplay } from "./tool-display-call.js";
 
-it("stripOMcpToolPrefix strips only the loopback transport prefix", () => {
-  expect(stripOMcpToolPrefix("mcp__o__memory_search")).toBe("memory_search");
-  expect(stripOMcpToolPrefix("mcp_o_memory_search")).toBe("memory_search");
-  expect(stripOMcpToolPrefix("memory_search")).toBe("memory_search");
-  expect(stripOMcpToolPrefix("mcp__other__tool")).toBe("mcp__other__tool");
-  expect(stripOMcpToolPrefix("mcp_other_tool")).toBe("mcp_other_tool");
+it("stripAurotroneMcpToolPrefix strips only the loopback transport prefix", () => {
+  expect(stripAurotroneMcpToolPrefix("mcp__aurotrone__memory_search")).toBe("memory_search");
+  expect(stripAurotroneMcpToolPrefix("mcp_aurotrone_memory_search")).toBe("memory_search");
+  expect(stripAurotroneMcpToolPrefix("memory_search")).toBe("memory_search");
+  expect(stripAurotroneMcpToolPrefix("mcp__other__tool")).toBe("mcp__other__tool");
+  expect(stripAurotroneMcpToolPrefix("mcp_other_tool")).toBe("mcp_other_tool");
 });
 
 describe("Tool Search display input", () => {

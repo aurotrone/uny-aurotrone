@@ -2,12 +2,12 @@ import { setImmediate } from "node:timers/promises";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createLivePreviewLifecycle,
   createMessageReceiptFromOutboundResults,
-} from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import * as clientModule from "./client.js";
 import type { MattermostClient } from "./client.js";

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { finalizePluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -12,7 +12,7 @@ const activeModel = {
   model: "deepseek/deepseek-v4.1-flash",
   supportsImages: true,
 };
-const resolve = (cfg: OConfig, active?: typeof activeModel) =>
+const resolve = (cfg: AurotroneConfig, active?: typeof activeModel) =>
   resolvePdfModelConfigForTool({
     cfg,
     activeModel: active,
@@ -23,7 +23,7 @@ function configuredProvider(
   primary: string,
   modelId?: string,
   input: ("text" | "image")[] = ["text"],
-): OConfig {
+): AurotroneConfig {
   return {
     agents: { defaults: { model: { primary } } },
     models: {

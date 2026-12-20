@@ -143,7 +143,7 @@ export async function executePreparedCliRun(
 
   const attemptPrompt = cliSessionIdToUse
     ? params.prompt
-    : (context.AurotroneHistoryPrompt ?? params.prompt);
+    : (context.openAuroHistoryPrompt ?? params.prompt);
   const preparedSessionId = resolveCliSessionId(context.reusableCliSession);
   const preparedResume =
     useResume &&
@@ -594,7 +594,7 @@ export async function executePreparedCliRun(
           executionMode: params.executionMode ?? "agent",
           toolAvailability:
             params.cliToolAvailability && nodePlacement
-              ? { native: params.cliToolAvailability.native, Aurotrone: [] }
+              ? { native: params.cliToolAvailability.native, openAuro: [] }
               : params.cliToolAvailability,
           hostOwnedTools: context.hostOwnedTools,
           useResume,
@@ -646,7 +646,7 @@ export async function executePreparedCliRun(
         });
       }
       const handoffRecord =
-        !cliSessionIdToUse && context.AurotroneHistoryPrompt !== undefined
+        !cliSessionIdToUse && context.openAuroHistoryPrompt !== undefined
           ? context.contextHandoff
           : undefined;
       runOutput = await executeCliProcess({

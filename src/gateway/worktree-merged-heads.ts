@@ -1,6 +1,6 @@
 import type { ManagedWorktreeRecord } from "../agents/worktrees/types.js";
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runGitReadOperation } from "../infra/git-read-cache.js";
 import type { GitMergedPullHead } from "../infra/git-read-operations.js";
 import { getInProcessGatewayRequestContext } from "../plugins/runtime/gateway-request-scope.js";
@@ -12,7 +12,7 @@ import { getSessionRowProjection } from "./session-row-projection-access.js";
 
 export async function readKnownWorktreeMergedHeads(
   record: ManagedWorktreeRecord,
-  config: OConfig,
+  config: AurotroneConfig,
 ): Promise<readonly GitMergedPullHead[]> {
   if (record.ownerKind !== "session" || !record.ownerId) {
     return [];

@@ -6,9 +6,9 @@ import {
   readConfigFileSnapshot,
   readConfigFileSnapshotForWrite,
 } from "../config/config.js";
-import { withTempHome, writeOConfig } from "../config/test-helpers.js";
+import { withTempHome, writeAurotroneConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -20,7 +20,7 @@ import {
 const read = (file: string) => fs.readFile(file, "utf8");
 const readJson = async (file: string) => JSON.parse(await read(file));
 const migratedOtel = { enabled: false, endpoint: "http://collector.test:4317" };
-afterEach(closeOStateDatabaseForTest);
+afterEach(closeAurotroneStateDatabaseForTest);
 
 it.each(["include", "invalid", "doctor"] as const)(
   "preserves authored plugin scope during %s config repair",
@@ -29,7 +29,7 @@ it.each(["include", "invalid", "doctor"] as const)(
       const diagnostics = {
         otel: { enabled: true, endpoint: "http://collector.test:4317", protocol: "grpc" },
       };
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         gateway: { mode: "local", ...(scenario === "invalid" ? { port: "invalid" } : {}) },
         diagnostics: scenario === "include" ? { $include: "diagnostics.json" } : diagnostics,
         plugins: { entries: { canvas: { enabled: true, config: { host: { enabled: false } } } } },
@@ -84,7 +84,7 @@ it.each(["unchanged", "root edit", "include edit", "different profile"] as const
   (scenario) =>
     withTempHome((home) =>
       withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           gateway: { $include: "gateway.json" },
         });
         const includePath = path.join(path.dirname(configPath), "gateway.json");

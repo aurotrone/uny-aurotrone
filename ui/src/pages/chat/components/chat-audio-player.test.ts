@@ -7,7 +7,7 @@ import { flush, waitForSolid } from "../../../test-helpers/solid-settle.ts";
 import { CHAT_AUDIO_WAVEFORM_MAX_BYTES } from "./chat-audio-waveform.ts";
 import "./chat-audio-player.tsx";
 
-type ChatAudioPlayer = HTMLElementTagNameMap["o-chat-audio-player"];
+type ChatAudioPlayer = HTMLElementTagNameMap["aurotrone-chat-audio-player"];
 
 const audio = (player: ChatAudioPlayer) => player.querySelector("audio")!;
 const downloadLink = (player: ChatAudioPlayer) =>
@@ -35,7 +35,7 @@ async function fail(player: ChatAudioPlayer) {
 }
 function transcodePlayer() {
   return createPlayer("voice", {
-    src: "/__o__/assistant-media?source=voice.caf&mediaTicket=ticket",
+    src: "/__aurotrone__/assistant-media?source=voice.caf&mediaTicket=ticket",
     sourceIdentity: "/tmp/voice.caf",
     label: "voice.caf",
     playback: "transcode",
@@ -104,7 +104,7 @@ async function createPlayer(
   label: string,
   overrides: Partial<ChatAudioPlayer> = {},
 ): Promise<ChatAudioPlayer> {
-  const player = document.createElement("o-chat-audio-player");
+  const player = document.createElement("aurotrone-chat-audio-player");
   player.src = `https://example.com/${label}.mp3`;
   player.sourceIdentity = `media://${label}`;
   player.label = `${label}.mp3`;
@@ -277,7 +277,7 @@ describe("ChatAudioPlayer", () => {
     expect(player.querySelector("audio")).toBeNull();
     expect(card(player, "--compact")).not.toBeNull();
     fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
-    player.src = "/__o__/assistant-media?source=voice.caf&mediaTicket=recovered";
+    player.src = "/__aurotrone__/assistant-media?source=voice.caf&mediaTicket=recovered";
     await player.updateComplete;
     await vi.runAllTimersAsync();
     await player.updateComplete;
@@ -571,7 +571,7 @@ describe("ChatAudioPlayer", () => {
     const player = await createPlayer("identity-before");
     const media = audio(player);
     const { play, pause } = mockActivePlayback(media);
-    player.src = "/__o__/assistant-media?source=after.caf&mediaTicket=ticket";
+    player.src = "/__aurotrone__/assistant-media?source=after.caf&mediaTicket=ticket";
     player.sourceIdentity = "media://identity-after";
     player.label = "after.caf";
     player.playback = "transcode";
@@ -582,7 +582,7 @@ describe("ChatAudioPlayer", () => {
     expect(pause).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      "/__o__/assistant-media?source=after.caf&mediaTicket=ticket&playback=1",
+      "/__aurotrone__/assistant-media?source=after.caf&mediaTicket=ticket&playback=1",
     );
     expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("Authorization")).toBe(
       "Bearer new-principal",

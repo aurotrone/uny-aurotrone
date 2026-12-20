@@ -9,8 +9,8 @@ import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import {
-  installOInternalCorePackageNativeResolver,
-  installOPluginSdkNativeResolver,
+  installAurotroneInternalCorePackageNativeResolver,
+  installAurotronePluginSdkNativeResolver,
 } from "./plugin-sdk-native-resolver.js";
 
 function writeFile(targetPath: string, content = "export default {};\n") {
@@ -19,11 +19,11 @@ function writeFile(targetPath: string, content = "export default {};\n") {
   return targetPath;
 }
 
-function writeFakeOPackage(root: string, extraSdkExports: string[] = []) {
+function writeFakeAurotronePackage(root: string, extraSdkExports: string[] = []) {
   writeJsonFile(path.join(root, "package.json"), {
     name: "aurotrone",
     type: "module",
-    bin: { aurotrone: "./o.mjs" },
+    bin: { aurotrone: "./aurotrone.mjs" },
     exports: {
       "./cli-entry": "./dist/cli-entry.js",
       "./plugin-sdk/agent-runtime": "./dist/plugin-sdk/agent-runtime.js",
@@ -35,7 +35,7 @@ function writeFakeOPackage(root: string, extraSdkExports: string[] = []) {
       ),
     },
   });
-  writeFile(path.join(root, "o.mjs"), "#!/usr/bin/env node\n");
+  writeFile(path.join(root, "aurotrone.mjs"), "#!/usr/bin/env node\n");
   const distRoot = path.join(root, "dist");
   const pluginSdkDir = path.join(distRoot, "plugin-sdk");
   for (const [file, content] of Object.entries({
@@ -89,7 +89,7 @@ function addFakePluginSdkDistExport(root: string, subpath: string): string {
 
 function createInternalCoreAliasFixture(prefix: string) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
-  const { loaderModulePath } = writeFakeOPackage(root);
+  const { loaderModulePath } = writeFakeAurotronePackage(root);
   const sourcePath = writeFile(
     path.join(root, "packages/markdown-core/src/code-spans.ts"),
     "export {};\n",
@@ -103,10 +103,10 @@ function createInternalCoreAliasFixture(prefix: string) {
 }
 
 function sdkFixture(
-  prefix = "o-sdk-native-",
+  prefix = "aurotrone-sdk-native-",
   root = fs.mkdtempSync(path.join(os.tmpdir(), prefix)),
 ) {
-  const host = writeFakeOPackage(root);
+  const host = writeFakeAurotronePackage(root);
   const externalPluginEntry = writeExternalPluginEntry(path.join(root, "external-plugin"));
   const moduleUrl = pathToFileURL(host.loaderModulePath).href;
   return {
@@ -119,9 +119,9 @@ function sdkFixture(
 }
 
 function devFixture() {
-  const stable = sdkFixture("o-sdk-native-stable-");
-  const devRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-sdk-native-dev-source-"));
-  writeFakeOPackage(devRoot);
+  const stable = sdkFixture("aurotrone-sdk-native-stable-");
+  const devRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sdk-native-dev-source-"));
+  writeFakeAurotronePackage(devRoot);
   fs.mkdirSync(path.join(devRoot, "src"), { recursive: true });
   fs.mkdirSync(path.join(devRoot, "extensions"), { recursive: true });
   return { ...stable, devRoot };
@@ -134,41 +134,41 @@ function expectResolved(parent: string, specifier: string, target: string) {
 function expectSdk(parent: string, root: string, subpath = "agent-runtime", extension = "") {
   expectResolved(
     parent,
-    `o/plugin-sdk/${subpath}${extension}`,
+    `aurotrone/plugin-sdk/${subpath}${extension}`,
     path.join(root, "dist/plugin-sdk", `${subpath}.js`),
   );
 }
 
-describe("installOInternalCorePackageNativeResolver", () => {
+describe("installAurotroneInternalCorePackageNativeResolver", () => {
   afterEach(() => vi.restoreAllMocks());
   it("isolates host aliases and rescans them only after metadata lifecycle invalidation", () => {
-    const first = createInternalCoreAliasFixture("o-sdk-native-core-host-a-");
-    const second = createInternalCoreAliasFixture("o-sdk-native-core-host-b-");
+    const first = createInternalCoreAliasFixture("aurotrone-sdk-native-core-host-a-");
+    const second = createInternalCoreAliasFixture("aurotrone-sdk-native-core-host-b-");
     const existsSync = vi.spyOn(fs, "existsSync");
 
-    installOInternalCorePackageNativeResolver({ moduleUrl: first.moduleUrl });
+    installAurotroneInternalCorePackageNativeResolver({ moduleUrl: first.moduleUrl });
     existsSync.mockClear();
-    installOInternalCorePackageNativeResolver({ moduleUrl: second.moduleUrl });
+    installAurotroneInternalCorePackageNativeResolver({ moduleUrl: second.moduleUrl });
     expect(existsSync).toHaveBeenCalledWith(second.sourcePath);
     for (const host of [first, second]) {
       expectResolved(host.coreSourceParent, "@aurotrone/markdown-core/code-spans", host.sourcePath);
     }
     existsSync.mockClear();
-    installOInternalCorePackageNativeResolver({ moduleUrl: first.moduleUrl });
+    installAurotroneInternalCorePackageNativeResolver({ moduleUrl: first.moduleUrl });
     expect(existsSync).not.toHaveBeenCalled();
     clearPluginMetadataLifecycleCaches();
     existsSync.mockClear();
-    installOInternalCorePackageNativeResolver({ moduleUrl: first.moduleUrl });
+    installAurotroneInternalCorePackageNativeResolver({ moduleUrl: first.moduleUrl });
     expect(existsSync).toHaveBeenCalledWith(first.sourcePath);
   });
 });
 
-describe("installOPluginSdkNativeResolver", () => {
+describe("installAurotronePluginSdkNativeResolver", () => {
   it("resolves installed plugin SDK imports to the dev source root", () => {
     const { options, externalPluginEntry, devRoot } = devFixture();
     vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", devRoot);
     try {
-      installOPluginSdkNativeResolver(options);
+      installAurotronePluginSdkNativeResolver(options);
       expectSdk(externalPluginEntry, devRoot);
     } finally {
       vi.unstubAllEnvs();
@@ -178,17 +178,17 @@ describe("installOPluginSdkNativeResolver", () => {
   it("replaces native SDK aliases and removes stale subpaths when a plugin switches dev roots", () => {
     const { root, options, externalPluginEntry, requireFromPlugin, devRoot } = devFixture();
     const stableExtraPath = addFakePluginSdkDistExport(root, "stable-extra");
-    installOPluginSdkNativeResolver(options);
+    installAurotronePluginSdkNativeResolver(options);
     expectSdk(externalPluginEntry, root);
-    expectResolved(externalPluginEntry, "o/plugin-sdk/stable-extra", stableExtraPath);
-    installOPluginSdkNativeResolver({ ...options, devSourceRoot: devRoot });
+    expectResolved(externalPluginEntry, "aurotrone/plugin-sdk/stable-extra", stableExtraPath);
+    installAurotronePluginSdkNativeResolver({ ...options, devSourceRoot: devRoot });
     expectSdk(externalPluginEntry, devRoot);
-    expect(() => requireFromPlugin.resolve("o/plugin-sdk/stable-extra")).toThrow();
+    expect(() => requireFromPlugin.resolve("aurotrone/plugin-sdk/stable-extra")).toThrow();
   });
 
   it("keeps overlapping parent precedence across first demand and reinstallation", () => {
-    const broad = sdkFixture("o-sdk-broad-host-");
-    const narrow = sdkFixture("o-sdk-narrow-host-");
+    const broad = sdkFixture("aurotrone-sdk-broad-host-");
+    const narrow = sdkFixture("aurotrone-sdk-narrow-host-");
     const broadEntry = broad.externalPluginEntry;
     const narrowEntry = writeExternalPluginEntry(path.join(path.dirname(broadEntry), "nested"));
     const narrowOptions = {
@@ -200,12 +200,12 @@ describe("installOPluginSdkNativeResolver", () => {
       ...broad.options,
       devSourceRoot: broad.root,
     };
-    installOPluginSdkNativeResolver(narrowOptions);
-    installOPluginSdkNativeResolver(broadOptions);
+    installAurotronePluginSdkNativeResolver(narrowOptions);
+    installAurotronePluginSdkNativeResolver(broadOptions);
     expectSdk(broadEntry, broad.root);
     expectSdk(narrowEntry, broad.root, "channel-outbound", ".js");
 
-    installOPluginSdkNativeResolver(broadOptions);
+    installAurotronePluginSdkNativeResolver(broadOptions);
     expectSdk(narrowEntry, narrow.root, "channel-inbound");
     expectSdk(broadEntry, broad.root, "channel-inbound");
   });
@@ -219,16 +219,16 @@ describe("installOPluginSdkNativeResolver", () => {
     }
 
     try {
-      installOPluginSdkNativeResolver({ ...options, pluginSdkResolution: "dist" });
+      installAurotronePluginSdkNativeResolver({ ...options, pluginSdkResolution: "dist" });
 
       expect(fs.existsSync(path.join(distRoot, "extensions"))).toBe(false);
       expectSdk(externalPluginEntry, root, "channel-outbound");
-      const sdk = requireFromPlugin("o/plugin-sdk/channel-outbound") as {
+      const sdk = requireFromPlugin("aurotrone/plugin-sdk/channel-outbound") as {
         defineChannelMessageAdapter?: () => string;
       };
 
       expect(sdk.defineChannelMessageAdapter?.()).toBe("adapter");
-      expect(() => requireFromPlugin.resolve("o/not-plugin-sdk/channel-outbound")).toThrow();
+      expect(() => requireFromPlugin.resolve("aurotrone/not-plugin-sdk/channel-outbound")).toThrow();
     } finally {
       if (process.platform !== "win32") {
         fs.chmodSync(distRoot, distMode);
@@ -237,8 +237,8 @@ describe("installOPluginSdkNativeResolver", () => {
   });
 
   it("keeps SDK and internal schema aliases available for native ESM lazy imports", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-sdk-native-esm-resolver-"));
-    const { loaderModulePath } = writeFakeOPackage(root, [
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sdk-native-esm-resolver-"));
+    const { loaderModulePath } = writeFakeAurotronePackage(root, [
       "late-entry",
       "process-runtime",
       "race-entry",
@@ -281,11 +281,11 @@ describe("installOPluginSdkNativeResolver", () => {
     const entryPath = writeExternalPluginEntry(path.join(root, "external-plugin"));
     writeFile(
       entryPath,
-      'import { defineChannelMessageAdapter } from "o/plugin-sdk/channel-outbound"; export * as workerRuntime from "o/plugin-sdk/process-runtime"; export const eager = defineChannelMessageAdapter(); export const loadLazy = () => import("./lazy.js"); export { raceMarker } from "o/plugin-sdk/race-entry";\n',
+      'import { defineChannelMessageAdapter } from "aurotrone/plugin-sdk/channel-outbound"; export * as workerRuntime from "aurotrone/plugin-sdk/process-runtime"; export const eager = defineChannelMessageAdapter(); export const loadLazy = () => import("./lazy.js"); export { raceMarker } from "aurotrone/plugin-sdk/race-entry";\n',
     );
     writeFile(
       path.join(path.dirname(entryPath), "lazy.js"),
-      'export { late as lazy } from "o/plugin-sdk/late-entry.js";\n',
+      'export { late as lazy } from "aurotrone/plugin-sdk/late-entry.js";\n',
     );
     const resolverModuleUrl = pathToFileURL(
       path.join(process.cwd(), "src", "plugins", "plugin-sdk-native-resolver.ts"),
@@ -297,14 +297,14 @@ import fs from "node:fs";
 import Module from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { installOInternalCorePackageNativeResolver, installOPluginSdkNativeResolver } from ${JSON.stringify(resolverModuleUrl)};
+import { installAurotroneInternalCorePackageNativeResolver, installAurotronePluginSdkNativeResolver } from ${JSON.stringify(resolverModuleUrl)};
 import { getPluginCache } from ${JSON.stringify(new URL("./plugin-cache.ts", resolverModuleUrl).href)};
 const { root, loaderModulePath, aliasFreeLoaderPath, aiToolSchemaPath, coreEntryPath, entryPath } = ${JSON.stringify({ root, loaderModulePath, aliasFreeLoaderPath, aiToolSchemaPath, coreEntryPath, entryPath })};
 const originalResolver = Module._resolveFilename;
-installOInternalCorePackageNativeResolver({ moduleUrl: pathToFileURL(aliasFreeLoaderPath).href });
-installOPluginSdkNativeResolver({ moduleUrl: pathToFileURL(aliasFreeLoaderPath).href });
+installAurotroneInternalCorePackageNativeResolver({ moduleUrl: pathToFileURL(aliasFreeLoaderPath).href });
+installAurotronePluginSdkNativeResolver({ moduleUrl: pathToFileURL(aliasFreeLoaderPath).href });
 const aliasFreeUnchanged = Module._resolveFilename === originalResolver;
-installOPluginSdkNativeResolver({
+installAurotronePluginSdkNativeResolver({
   moduleUrl: pathToFileURL(loaderModulePath).href,
   pluginModulePath: entryPath,
   pluginSdkResolution: "dist",
@@ -338,7 +338,7 @@ assert.equal(core.schemaSource, pathToFileURL(fs.realpathSync(aiToolSchemaPath))
 assert.equal(contextScans, 0, "native imports must not scan prepared SDK contexts");
 assert.equal(raceHits, process.versions.bun ? 0 : 1, "prewarm must encounter the simulated race exactly once");
 const brokenWrapperPath = path.join(path.dirname(entryPath), "broken-wrapper.mjs");
-fs.writeFileSync(brokenWrapperPath, 'import "o/plugin-sdk/broken-entry";');
+fs.writeFileSync(brokenWrapperPath, 'import "aurotrone/plugin-sdk/broken-entry";');
 await assert.rejects(import(pathToFileURL(brokenWrapperPath).href), /sdk load boom/);
 console.log(JSON.stringify({ aliasFreeUnchanged, eager: module.eager, lazy: lazy.lazy, raceMarker: module.raceMarker, raceHits }));
 `,
@@ -367,7 +367,7 @@ console.log(JSON.stringify({ aliasFreeUnchanged, eager: module.eager, lazy: lazy
     }
   });
 
-  it("resolves internal core packages only for O-owned source parents", () => {
+  it("resolves internal core packages only for Aurotrone-owned source parents", () => {
     const { root, options, requireFromPlugin } = sdkFixture();
     const packages = {
       "normalization-core": ["string-coerce", "boolean-coercion", "result", "agent-id"],
@@ -399,7 +399,7 @@ console.log(JSON.stringify({ aliasFreeUnchanged, eager: module.eager, lazy: lazy
       }));
     });
     const coreSourceParent = writeFile(path.join(root, "src/config/plugin-web-search-config.ts"));
-    installOPluginSdkNativeResolver({ ...options, pluginSdkResolution: "dist" });
+    installAurotronePluginSdkNativeResolver({ ...options, pluginSdkResolution: "dist" });
     for (const { specifier, sourcePath } of sources) {
       expectResolved(coreSourceParent, specifier, sourcePath);
       expect(() => requireFromPlugin.resolve(specifier)).toThrow();
@@ -407,8 +407,8 @@ console.log(JSON.stringify({ aliasFreeUnchanged, eager: module.eager, lazy: lazy
   });
 
   it("scopes private SSRF SDK aliases to bundled local IPC native parents", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-sdk-native-ssrf-"));
-    const { loaderModulePath } = writeFakeOPackage(root);
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sdk-native-ssrf-"));
+    const { loaderModulePath } = writeFakeAurotronePackage(root);
     const internalPath = path.join(root, "dist", "plugin-sdk", "ssrf-runtime-internal.js");
     fs.writeFileSync(internalPath, "export const ssrfInternal = true;\n", "utf8");
     const owners = (
@@ -424,7 +424,7 @@ console.log(JSON.stringify({ aliasFreeUnchanged, eager: module.eager, lazy: lazy
       return { entry, allowed: plugin !== "demo" };
     });
     for (const { entry } of owners) {
-      installOPluginSdkNativeResolver({
+      installAurotronePluginSdkNativeResolver({
         moduleUrl: pathToFileURL(loaderModulePath).href,
         pluginModulePath: entry,
         pluginSdkResolution: "dist",
@@ -432,7 +432,7 @@ console.log(JSON.stringify({ aliasFreeUnchanged, eager: module.eager, lazy: lazy
     }
     for (const { entry, allowed } of owners) {
       const resolve = () =>
-        createRequire(entry).resolve("o/plugin-sdk/ssrf-runtime-internal");
+        createRequire(entry).resolve("aurotrone/plugin-sdk/ssrf-runtime-internal");
       if (allowed) {
         expect(fs.realpathSync(resolve())).toBe(fs.realpathSync(internalPath));
       } else {

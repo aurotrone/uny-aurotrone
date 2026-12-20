@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentTool } from "o/plugin-sdk/agent-core";
+import type { AgentTool } from "aurotrone/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toToolDefinitions } from "./agent-tool-definition-adapter.js";

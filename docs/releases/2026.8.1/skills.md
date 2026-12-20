@@ -3,7 +3,7 @@ title: "v2026.8.1: Skills"
 description: "Creating, validating, finding, installing, and calling skills now follow one connected path, with Skill Workshop holding proposals, checks, decisions, and applied history."
 ---
 
-[Skills](/tools/skills) turn the way you work into reusable instructions your Aurotrone can follow again, and this release connects the entire path. You can create and validate a skill, find or install it, call it directly from a conversation, review proposed changes, and have supported edits ready on the next turn of a persistent session. Invalid skills are reported individually, so the rest of the catalog remains available.
+[Skills](/tools/skills) turn the way you work into reusable instructions your Auro can follow again, and this release connects the entire path. You can create and validate a skill, find or install it, call it directly from a conversation, review proposed changes, and have supported edits ready on the next turn of a persistent session. Invalid skills are reported individually, so the rest of the catalog remains available.
 
 Skill Workshop brings proposals, checks, decisions, and applied history into one workflow. Self-learning can turn substantial work and durable corrections into proposed improvements, or maintain skills created through Workshop when automatic learning is enabled, while skills owned by you or someone else stay under their owner's control.
 

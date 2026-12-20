@@ -11,7 +11,7 @@ import { MAX_MANAGED_FILE_BYTES } from "./source-limits.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 async function project(skills: unknown[] = [{ path: "bundles/checked" }]) {
-  const root = tempDirs.make("o-template-bundled-");
+  const root = tempDirs.make("aurotrone-template-bundled-");
   await mkdir(join(root, "bundles", "checked"), { recursive: true });
   writeJsonFile(join(root, "package.json"), {
     name: "checked-template",
@@ -45,7 +45,7 @@ describe("bundled Template project sources", () => {
         version: "1.0.0",
         aurotrone: { extensions: ["./index.js"] },
       });
-      writeJsonFile(join(plugin, "o.plugin.json"), {
+      writeJsonFile(join(plugin, "aurotrone.plugin.json"), {
         id: "native-dual",
         name: "Native dual plugin",
         configSchema: {},
@@ -73,7 +73,7 @@ describe("bundled Template project sources", () => {
         type: "module",
         aurotrone: { extensions: ["./index.js"] },
       });
-      writeJsonFile(join(plugin, "o.plugin.json"), { id: "tpl-dup", configSchema: {} });
+      writeJsonFile(join(plugin, "aurotrone.plugin.json"), { id: "tpl-dup", configSchema: {} });
       await writeFile(
         join(plugin, "index.js"),
         "export default { id: 'tpl-dup', register() {} };\n",

@@ -1,4 +1,4 @@
-import type { QaBusInboundMessageInput } from "o/plugin-sdk/qa-channel-protocol";
+import type { QaBusInboundMessageInput } from "aurotrone/plugin-sdk/qa-channel-protocol";
 import { describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";

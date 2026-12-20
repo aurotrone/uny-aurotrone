@@ -18,7 +18,7 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import { countTranscriptEventsForPath } from "../infra/session-sqlite-migration-readers.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import { resolveActiveSqliteTranscriptFile } from "./doctor-session-sqlite-transcript-file.js";
 import type { DoctorSessionSqliteTargetReport } from "./doctor-session-sqlite-types.js";
 
@@ -58,7 +58,7 @@ function currentMigrationIssues(
     ),
   ];
   try {
-    const read = withOAgentDatabaseReadOnly(
+    const read = withAurotroneAgentDatabaseReadOnly(
       (database) => {
         const query = getSessionKysely(database.db);
         const live = new Set(
@@ -243,7 +243,7 @@ export function collectSessionSqliteMigrationFindings(
   const historicalExamples: { storePath: string; message: string }[] = [];
   const historicalPaths = new Set<string>();
   let historicalCount = 0;
-  const docsUrl = "https://docs.o.ai/cli/doctor/sqlite-maintenance#session-sqlite-migration";
+  const docsUrl = "https://docs.aurotrone.ai/cli/doctor/sqlite-maintenance#session-sqlite-migration";
   for (const target of targets) {
     const current: DoctorSessionSqliteTargetReport["issues"][number][] = [];
     for (const issue of target.issues) {

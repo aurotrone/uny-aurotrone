@@ -117,7 +117,7 @@ test.for(["by-id", "count"] as const)(
       expect(messageEvent.payload).toMatchObject({
         messageId: "msg-selected",
         message: {
-          __o: {
+          __aurotrone: {
             id: "msg-selected",
             seq: 1,
             transcriptPosition: { source: expect.any(String), rawSeq: expect.any(Number) },

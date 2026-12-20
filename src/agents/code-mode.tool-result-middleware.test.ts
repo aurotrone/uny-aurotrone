@@ -118,7 +118,7 @@ it.skipIf(process.platform === "win32")(
           "const shell = await exec(" +
           JSON.stringify(input) +
           ");" +
-          'const failed = await exec({ command: "__o_missing_fixture_command__", yieldMs: 1000 });' +
+          'const failed = await exec({ command: "__aurotrone_missing_fixture_command__", yieldMs: 1000 });' +
           'return { shell, failed, file: await read({ path: "fixture.json" }), schema: await schema_result({}) };';
         try {
           const outer = await harness.tools[0]!.execute("outer-cell", { code });
@@ -151,7 +151,7 @@ it.skipIf(process.platform === "win32")(
             },
           });
           expect(events[1]).toMatchObject({
-            args: { command: "__o_missing_fixture_command__", yieldMs: 1000 },
+            args: { command: "__aurotrone_missing_fixture_command__", yieldMs: 1000 },
             cwd,
             isError: true,
             result: { details: { status: "failed", exitCode: 127 } },

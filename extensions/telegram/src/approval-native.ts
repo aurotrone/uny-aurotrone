@@ -1,20 +1,20 @@
-import { createApproverRestrictedNativeApprovalCapabilityAsync } from "o/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "o/plugin-sdk/approval-handler-adapter-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
 import {
   createChannelApproverDmTargetResolverAsync,
   createChannelNativeOriginTargetResolverAsync,
   resolveApprovalRequestChannelAccountIdAsync,
-} from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
-import type { ChannelApprovalCapability } from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listTelegramAccountIds, resolveDefaultTelegramAccountId } from "./accounts.js";
 import {
   getTelegramExecApprovalApprovers,

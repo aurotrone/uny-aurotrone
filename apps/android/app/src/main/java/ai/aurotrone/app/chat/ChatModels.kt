@@ -1,8 +1,8 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.asJsonStringOrNull
-import ai.o.app.gateway.SessionObserverDigest
-import ai.o.app.gateway.isInboundMediaSource
+import ai.aurotrone.app.asJsonStringOrNull
+import ai.aurotrone.app.gateway.SessionObserverDigest
+import ai.aurotrone.app.gateway.isInboundMediaSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -86,8 +86,8 @@ data class ChatDeliveryMirror(
   val kind: String,
 )
 
-private val transcriptOnlyOModels = setOf("delivery-mirror", "gateway-injected")
-private val AurotroneDeliveryMirrorKinds =
+private val transcriptOnlyAurotroneModels = setOf("delivery-mirror", "gateway-injected")
+private val openAuroDeliveryMirrorKinds =
   setOf(
     "channel-final",
     "channel-final-suppressed",
@@ -95,9 +95,9 @@ private val AurotroneDeliveryMirrorKinds =
     "cron-direct-delivery-context",
   )
 
-internal fun ChatMessage.isTranscriptOnlyOAssistant(): Boolean =
+internal fun ChatMessage.isTranscriptOnlyAurotroneAssistant(): Boolean =
   role == "assistant" &&
-    ((provider == "aurotrone" && model in transcriptOnlyOModels) || deliveryMirror?.kind in AurotroneDeliveryMirrorKinds)
+    ((provider == "aurotrone" && model in transcriptOnlyAurotroneModels) || deliveryMirror?.kind in openAuroDeliveryMirrorKinds)
 
 @Serializable
 data class ChatMessageUsage(

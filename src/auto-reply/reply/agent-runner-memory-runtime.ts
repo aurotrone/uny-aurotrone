@@ -13,7 +13,7 @@ import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions.js";
 import { resolveProjectedSessionContextTokens } from "../../config/sessions/context-token-provenance.js";
 import { isExplicitChatFork } from "../../config/sessions/session-entry-lineage.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MemoryFlushRunParams } from "./agent-runner-memory.types.js";
 import type { FollowupRun } from "./queue.js";
 
@@ -36,7 +36,7 @@ export function shouldEstimatePreflightTranscript(
 }
 
 type FollowupRuntimeParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   followupRun: FollowupRun;
   sessionEntry?: Pick<
     SessionEntry,

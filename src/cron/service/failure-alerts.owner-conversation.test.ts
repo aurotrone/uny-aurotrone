@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   loadTranscriptEvents,
   replaceSessionEntry,
@@ -12,10 +12,10 @@ import {
   captureActivePluginRegistrySnapshot,
   restoreActivePluginRegistrySnapshot,
 } from "../../plugins/runtime.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import { createCliDeps } from "../isolated-agent.delivery.test-helpers.js";
@@ -50,8 +50,8 @@ async function withOwnerConversation(
     transcript: () => Promise<string>;
   }) => Promise<void>,
 ) {
-  await withOTestState(
-    { layout: "state-only", prefix: "o-cron-owner-alert-" },
+  await withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-cron-owner-alert-" },
     async (state) => {
       const sessionStore = path.join(state.root, "agents", "main", "sessions", "sessions.json");
       const scope = { agentId: "main", sessionKey, storePath: sessionStore };
@@ -64,7 +64,7 @@ async function withOwnerConversation(
             JSON.stringify(await loadTranscriptEvents({ ...scope, sessionId: "owner-session" })),
         });
       } finally {
-        await closeOAgentDatabasesAsync(state.root);
+        await closeAurotroneAgentDatabasesAsync(state.root);
       }
     },
   );
@@ -154,7 +154,7 @@ const otherKey = "agent:main:dashboard:another";
 const notDelivered = expect.objectContaining({ status: "not-delivered" });
 
 function sendAlert(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   job: Pick<FailureAlert["job"], "sessionTarget" | "sessionKey" | "owner" | "sourceConversation">,
   route?: Pick<FailureAlert, "channel" | "to" | "inheritSessionThread">,
 ) {
@@ -304,7 +304,7 @@ it.each([
   "keeps the %s alert with its recorded conversation after its main alias changes",
   async (binding) => {
     await withOwnerConversation(async ({ cfg }) => {
-      const config: OConfig = { session: { ...cfg.session, scope: "global" } };
+      const config: AurotroneConfig = { session: { ...cfg.session, scope: "global" } };
       const store = { agentId: "main", storePath: cfg.session.store };
       const groupTopic = binding === "channel DM topic";
       const parentKey = groupTopic ? "agent:main:telegram:group:-100123" : "agent:main:main";

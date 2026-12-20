@@ -1,25 +1,25 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createFileSessionStore } from "@aurotrone/acpx-cli/runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { createFileSessionStore } from "acpx/runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stateMigrations } from "../doctor-contract-api.js";
 import { createEmptyAcpxKeyedStore } from "./empty-keyed-store.test-support.js";
 import { AcpxRuntime } from "./runtime.js";
 
 type CleanupResult = Awaited<
-  ReturnType<(typeof import("./process-reaper.js"))["cleanupOOwnedAcpxProcessTree"]>
+  ReturnType<(typeof import("./process-reaper.js"))["cleanupAurotroneOwnedAcpxProcessTree"]>
 >;
 
 const { runtimeRegistry } = vi.hoisted(() => ({
@@ -33,25 +33,25 @@ const { prepareAcpxCodexAuthConfigMock } = vi.hoisted(() => ({
     async ({ pluginConfig }: { pluginConfig: unknown }) => pluginConfig,
   ),
 }));
-const { cleanupOOwnedAcpxProcessTreeMock } = vi.hoisted(() => ({
-  cleanupOOwnedAcpxProcessTreeMock: vi.fn(
+const { cleanupAurotroneOwnedAcpxProcessTreeMock } = vi.hoisted(() => ({
+  cleanupAurotroneOwnedAcpxProcessTreeMock: vi.fn(
     async (
       _params: Parameters<
-        (typeof import("./process-reaper.js"))["cleanupOOwnedAcpxProcessTree"]
+        (typeof import("./process-reaper.js"))["cleanupAurotroneOwnedAcpxProcessTree"]
       >[0],
     ): Promise<CleanupResult> => ({
       terminatedPids: [],
     }),
   ),
 }));
-const { cleanupOOwnedAcpxPendingLeaseMock } = vi.hoisted(() => ({
-  cleanupOOwnedAcpxPendingLeaseMock: vi.fn(async (): Promise<CleanupResult> => ({
+const { cleanupAurotroneOwnedAcpxPendingLeaseMock } = vi.hoisted(() => ({
+  cleanupAurotroneOwnedAcpxPendingLeaseMock: vi.fn(async (): Promise<CleanupResult> => ({
     terminatedPids: [],
     skippedReason: "missing-root",
   })),
 }));
-const { reapStaleOOwnedAcpxOrphansMock } = vi.hoisted(() => ({
-  reapStaleOOwnedAcpxOrphansMock: vi.fn(async (): Promise<CleanupResult> => ({
+const { reapStaleAurotroneOwnedAcpxOrphansMock } = vi.hoisted(() => ({
+  reapStaleAurotroneOwnedAcpxOrphansMock: vi.fn(async (): Promise<CleanupResult> => ({
     terminatedPids: [],
   })),
 }));
@@ -76,8 +76,8 @@ vi.mock("node:os", async (importOriginal) => ({
   availableParallelism: availableParallelismMock,
 }));
 
-vi.mock("@aurotrone/acpx-cli/runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/acpx-cli/runtime")>();
+vi.mock("acpx/runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("acpx/runtime")>();
   return { ...actual, createFileSessionStore: vi.fn(actual.createFileSessionStore) };
 });
 
@@ -93,13 +93,13 @@ vi.mock("./codex-auth-bridge.js", () => ({
 }));
 
 vi.mock("./process-reaper.js", () => ({
-  cleanupOOwnedAcpxPendingLease: cleanupOOwnedAcpxPendingLeaseMock,
-  cleanupOOwnedAcpxProcessTree: cleanupOOwnedAcpxProcessTreeMock,
-  reapStaleOOwnedAcpxOrphans: reapStaleOOwnedAcpxOrphansMock,
+  cleanupAurotroneOwnedAcpxPendingLease: cleanupAurotroneOwnedAcpxPendingLeaseMock,
+  cleanupAurotroneOwnedAcpxProcessTree: cleanupAurotroneOwnedAcpxProcessTreeMock,
+  reapStaleAurotroneOwnedAcpxOrphans: reapStaleAurotroneOwnedAcpxOrphansMock,
 }));
 
 import { getAcpRuntimeBackend } from "../runtime-api.js";
-import type { OPluginServiceContext } from "../runtime-api.js";
+import type { AurotronePluginServiceContext } from "../runtime-api.js";
 import {
   ACPX_PROBE_LEASE_SESSION_KEY,
   openAcpxProcessLeaseStateStore,
@@ -121,13 +121,13 @@ beforeEach(async () => {
     return createMockRuntime();
   });
   testWorkspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-acpx-service-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-acpx-service-",
   });
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   runtimeRegistry.clear();
   vi.clearAllMocks();
@@ -137,7 +137,7 @@ afterEach(async () => {
   await testWorkspace.cleanup();
 });
 
-function createServiceContext(workspaceDir: string): OPluginServiceContext {
+function createServiceContext(workspaceDir: string): AurotronePluginServiceContext {
   return {
     workspaceDir,
     stateDir: path.join(workspaceDir, ".aurotrone-plugin-state"),
@@ -151,7 +151,7 @@ function createServiceContext(workspaceDir: string): OPluginServiceContext {
   };
 }
 
-function createOpenKeyedStore(ctx: OPluginServiceContext) {
+function createOpenKeyedStore(ctx: AurotronePluginServiceContext) {
   const env = { ...process.env, AUROTRONE_STATE_DIR: ctx.stateDir };
   return <T>(options: OpenKeyedStoreOptions) =>
     createPluginStateKeyedStoreForTests<T>("acpx", {
@@ -161,7 +161,7 @@ function createOpenKeyedStore(ctx: OPluginServiceContext) {
 }
 
 function createAcpxRuntimeService(
-  ctx: OPluginServiceContext,
+  ctx: AurotronePluginServiceContext,
   params: Omit<
     Parameters<typeof createRealAcpxRuntimeService>[0],
     "backendLifecycle" | "openKeyedStore"
@@ -187,14 +187,14 @@ function createAcpxRuntimeService(
   });
 }
 
-function openGatewayInstanceStore(ctx: OPluginServiceContext) {
+function openGatewayInstanceStore(ctx: AurotronePluginServiceContext) {
   return createOpenKeyedStore(ctx)<AcpxGatewayInstanceRecord>({
     namespace: ACPX_GATEWAY_INSTANCE_NAMESPACE,
     maxEntries: ACPX_GATEWAY_INSTANCE_MAX_ENTRIES,
   });
 }
 
-function openProcessLeaseStore(ctx: OPluginServiceContext) {
+function openProcessLeaseStore(ctx: AurotronePluginServiceContext) {
   return openAcpxProcessLeaseStateStore(createOpenKeyedStore(ctx));
 }
 
@@ -221,7 +221,7 @@ function createRuntimeWithoutProcesses() {
   });
 }
 async function seedActiveLease(
-  ctx: OPluginServiceContext,
+  ctx: AurotronePluginServiceContext,
   overrides: Partial<AcpxProcessLease> = {},
 ) {
   const wrapperRoot = path.join(ctx.stateDir, "acpx");
@@ -544,7 +544,7 @@ describe("createAcpxRuntimeService", () => {
       sessionKey: "agent:codex:acp:test",
       rootPid: 101,
     });
-    cleanupOOwnedAcpxProcessTreeMock.mockResolvedValueOnce({
+    cleanupAurotroneOwnedAcpxProcessTreeMock.mockResolvedValueOnce({
       terminatedPids: [101, 102],
     });
     acpxRuntimeConstructorMock.mockImplementation(function MockAcpxRuntime() {
@@ -554,14 +554,14 @@ describe("createAcpxRuntimeService", () => {
 
     await service.start(ctx);
 
-    expect(cleanupOOwnedAcpxProcessTreeMock).toHaveBeenCalledWith({
+    expect(cleanupAurotroneOwnedAcpxProcessTreeMock).toHaveBeenCalledWith({
       rootPid: 101,
       expectedLeaseId: "lease-1",
       expectedGatewayInstanceId: "gw-test",
       wrapperRoot,
       assertCurrent: expect.any(Function),
     });
-    expect(ctx.logger.info).toHaveBeenCalledWith("reaped 2 stale O-owned ACPX processes");
+    expect(ctx.logger.info).toHaveBeenCalledWith("reaped 2 stale Aurotrone-owned ACPX processes");
 
     await service.stop?.(ctx);
   });
@@ -596,7 +596,7 @@ describe("createAcpxRuntimeService", () => {
     const service = createAcpxRuntimeService(ctx, { openKeyedStore: createEmptyAcpxKeyedStore });
     const sessionsDir = path.join(ctx.stateDir, "acpx", "sessions");
     await fs.mkdir(sessionsDir, { recursive: true });
-    for (const id of ["global", "o-owner-v1-existing", "agent:free:acp:test"]) {
+    for (const id of ["global", "aurotrone-owner-v1-existing", "agent:free:acp:test"]) {
       await fs.writeFile(path.join(sessionsDir, `${encodeURIComponent(id)}.json`), "{}");
     }
 
@@ -611,7 +611,7 @@ describe("createAcpxRuntimeService", () => {
     expect(acpxRuntimeConstructorMock).toHaveBeenCalledWith(
       expect.objectContaining({
         elicitationModes: ["form", "url"],
-        oLegacyBareSessionKeys: new Set(["global", "o-owner-v1-existing"]),
+        aurotroneLegacyBareSessionKeys: new Set(["global", "aurotrone-owner-v1-existing"]),
       }),
     );
 
@@ -830,9 +830,9 @@ it("catalog-only acquisition and disposal preserve another active runtime lease"
   });
   await inspection.start(ctx);
   await inspection.stop?.(ctx);
-  expect(cleanupOOwnedAcpxProcessTreeMock).not.toHaveBeenCalled();
-  expect(cleanupOOwnedAcpxPendingLeaseMock).not.toHaveBeenCalled();
-  expect(reapStaleOOwnedAcpxOrphansMock).not.toHaveBeenCalled();
+  expect(cleanupAurotroneOwnedAcpxProcessTreeMock).not.toHaveBeenCalled();
+  expect(cleanupAurotroneOwnedAcpxPendingLeaseMock).not.toHaveBeenCalled();
+  expect(reapStaleAurotroneOwnedAcpxOrphansMock).not.toHaveBeenCalled();
   expect(await openProcessLeaseStore(ctx).lookup(lease.leaseId)).toEqual(lease);
   expect(getAcpRuntimeBackend("acpx")?.runtime).toBe(primary);
   expect(inspectionShutdown).toHaveBeenCalledOnce();

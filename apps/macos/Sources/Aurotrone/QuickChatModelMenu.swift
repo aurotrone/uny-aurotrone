@@ -1,5 +1,5 @@
 import AppKit
-import OChatUI
+import AurotroneChatUI
 
 @MainActor
 enum QuickChatModelMenu {
@@ -17,9 +17,9 @@ enum QuickChatModelMenu {
         if model.canSelectDefaultModel {
             let defaultItem = quickChatMenuItem(
                 title: String(localized: "Session default"),
-                selected: model.selectedModelSelectionID == OChatViewModel.defaultModelSelectionID)
+                selected: model.selectedModelSelectionID == AurotroneChatViewModel.defaultModelSelectionID)
             { [weak model] in
-                model?.selectModel(OChatViewModel.defaultModelSelectionID)
+                model?.selectModel(AurotroneChatViewModel.defaultModelSelectionID)
             }
             menu.addItem(defaultItem)
         }

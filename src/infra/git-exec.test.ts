@@ -265,7 +265,7 @@ it.each([
 
 it("overrides maintenance.autoDetach only for an explicitly owned Git command", async () => {
   const key = "maintenance.autoDetach";
-  await withTestDir({ prefix: "o-git-exec-maintenance-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-git-exec-maintenance-" }, async (root) => {
     const env = { GIT_CONFIG_COUNT: "0", GIT_CONFIG_PARAMETERS: undefined };
     await requireGitCommand(root, ["init"], { env });
     await requireGitCommand(root, ["config", key, "true"], { env });
@@ -282,7 +282,7 @@ it("overrides maintenance.autoDetach only for an explicitly owned Git command", 
 it.each(["text", "bytes", "buffered", "text-wait", "bytes-wait"] as const)(
   "refuses an alias retargeted during %s credential admission without synchronous path checks",
   async (mode) => {
-    await withTestDir({ prefix: "o-git-source-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-git-source-" }, async (root) => {
       const selected = path.join(root, "selected");
       const successor = path.join(root, "successor");
       const alias = path.join(root, "alias");
@@ -425,7 +425,7 @@ describe("required Git output", () => {
     input: string | Buffer,
     run: (root: string, args: string[]) => Promise<void>,
   ) {
-    await withTestDir({ prefix: "o-git-output-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-git-output-" }, async (root) => {
       await requireGitCommand(root, ["init"]);
       const oid = await requireGitCommand(root, ["hash-object", "-w", "--stdin"], { input });
       await run(root, ["cat-file", "blob", oid]);

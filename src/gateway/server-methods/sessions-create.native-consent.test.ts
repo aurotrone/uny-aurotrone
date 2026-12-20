@@ -6,12 +6,12 @@ import {
 } from "../../agents/harness/acp-native-process.test-support.js";
 import type * as ModelRuntimeChoice from "../../agents/model-runtime-choice.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { requireActivePluginRegistry } from "../../plugins/runtime.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { startSessionMutationRequest } from "./sessions-mutations.native-consent.test-support.js";
@@ -36,8 +36,8 @@ it.each([
 ])(
   "only promotes a direct admin's remembered native runtime at creation (admin=$admin, profiled=$profiled, tool=$tool)",
   ({ admin, profiled, tool }) =>
-    withOTestState({ label: "create-native-consent" }, async (state) => {
-      const config: OConfig = {
+    withAurotroneTestState({ label: "create-native-consent" }, async (state) => {
+      const config: AurotroneConfig = {
         tools: { profile: "full", deny: ["browser"] },
         agents: {
           defaults: { workspace: state.workspaceDir, model: "acp-opencode/selected" },

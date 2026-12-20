@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginConfigState from "../plugins/config-state.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 import { buildPluginMetadataProviderFacts } from "../plugins/plugin-metadata-provider-facts.js";
@@ -71,7 +71,7 @@ function metadataSnapshot(...plugins: MockManifestPlugin[]) {
     hooks: [],
     rootDir: `/plugins/${plugin.id}`,
     source: `/plugins/${plugin.id}/index.js`,
-    manifestPath: `/plugins/${plugin.id}/o.plugin.json`,
+    manifestPath: `/plugins/${plugin.id}/aurotrone.plugin.json`,
     ...plugin,
   }));
   return {
@@ -329,12 +329,12 @@ describe("provider env vars dynamic manifest metadata", () => {
     pluginRegistryMocks.getCurrentPluginMetadataSnapshot.mockReturnValue(
       metadataSnapshot(LOAD_PATH_PROVIDER_PLUGIN),
     );
-    const frozen: OConfig = Object.freeze({ plugins: Object.freeze({}) });
+    const frozen: AurotroneConfig = Object.freeze({ plugins: Object.freeze({}) });
     expect(resolveProviderAuthLookupMaps({ config: frozen })).toBe(
       resolveProviderAuthLookupMaps({ config: frozen }),
     );
 
-    const mutable: OConfig = { plugins: {} };
+    const mutable: AurotroneConfig = { plugins: {} };
     expect(resolveProviderAuthLookupMaps({ config: mutable })).not.toBe(
       resolveProviderAuthLookupMaps({ config: mutable }),
     );

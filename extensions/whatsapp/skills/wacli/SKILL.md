@@ -13,14 +13,14 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/wacli",
+              "formula": "aurotrone/tap/wacli",
               "bins": ["wacli"],
               "label": "Install wacli (brew)",
             },
             {
               "id": "go",
               "kind": "go",
-              "module": "github.com/o/wacli/cmd/wacli@latest",
+              "module": "github.com/aurotrone/wacli/cmd/wacli@latest",
               "bins": ["wacli"],
               "label": "Install wacli (go)",
             },

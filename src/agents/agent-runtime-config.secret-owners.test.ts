@@ -12,7 +12,7 @@ import {
   getRuntimeConfigSnapshotMetadata as snapshotMetadata,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ModelsConfigSchema } from "../config/zod-schema.core.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import { getPath, setPathCreateStrict } from "../secrets/path-utils.js";
@@ -31,9 +31,9 @@ import {
   refreshActiveProviderAuthRuntimeSnapshot,
 } from "../secrets/runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolveAgentRuntimeConfig as resolveRuntimeConfig } from "./agent-runtime-config.js";
 import { resolveApiKeyForProviderCore } from "./model-auth-provider.js";
 
@@ -41,7 +41,7 @@ const { callGatewayMock } = vi.hoisted(() => ({ callGatewayMock: vi.fn() }));
 vi.mock("../gateway/call.js", () => ({ callGateway: callGatewayMock }));
 
 const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
-let state: OTestState;
+let state: AurotroneTestState;
 const secretRef = (id: string, source: "env" | "store" = "env") => ({
   source,
   provider: "default",
@@ -57,7 +57,7 @@ const fallbackStore = () => ({
   },
 });
 function providerAuth(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   overrides: Partial<Parameters<typeof resolveApiKeyForProviderCore>[0]> = {},
 ) {
   return resolveApiKeyForProviderCore({
@@ -67,7 +67,7 @@ function providerAuth(
     ...overrides,
   });
 }
-function pinOfflineConfig(config: OConfig) {
+function pinOfflineConfig(config: AurotroneConfig) {
   setRuntimeConfigSnapshot(config, config);
   vi.spyOn(configIo, "readConfigFileSnapshotForWrite").mockRejectedValue(
     new Error("fixture has no source file"),
@@ -75,7 +75,7 @@ function pinOfflineConfig(config: OConfig) {
   callGatewayMock.mockRejectedValue(new Error("fixture gateway offline"));
 }
 
-function providerConfig(): OConfig {
+function providerConfig(): AurotroneConfig {
   const provider = (baseUrl: string, api: "openai-completions" | "ollama", key: string) => ({
     baseUrl,
     api,
@@ -113,7 +113,7 @@ async function activateProviderConfig(config = providerConfig()) {
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ label: "agent-secret-owner" });
+  state = await createAurotroneTestState({ label: "agent-secret-owner" });
   clearSecretsRuntimeSnapshot();
   vi.stubEnv("TEST_HEALTHY_PROVIDER_KEY", undefined);
   vi.stubEnv("TEST_COLD_PROVIDER_KEY", undefined);
@@ -139,7 +139,7 @@ afterEach(async () => {
 
 describe("agent execution respects prepared secret owners", () => {
   it("reuses active config without copying source or reload-only plugin metadata", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       agents: { defaults: { workspace: "/fixture/workspace" } },
     };
@@ -359,7 +359,7 @@ describe("agent execution respects prepared secret owners", () => {
   });
 
   it("resolves a persona-only agent SecretRef for local agent commands", async () => {
-    const config: OConfig = { plugins: { enabled: false } };
+    const config: AurotroneConfig = { plugins: { enabled: false } };
     const keyPath = [
       ..."agents.entries.reader.tts.personas".split("."),
       "reader.uk",

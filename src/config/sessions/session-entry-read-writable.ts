@@ -2,11 +2,11 @@ import path from "node:path";
 import { readSqliteDatabaseWriteTokenForPath } from "../../infra/sqlite-database-admission.js";
 import { readDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import type { AgentDatabaseRegistryChange } from "../../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type {
@@ -60,7 +60,7 @@ export async function readSessionEntryInWorker(
     if (!agentId) {
       throw new Error("Cannot resolve SQLite session scope without an agent id");
     }
-    storePath = resolveOAgentSqlitePath({ agentId, env });
+    storePath = resolveAurotroneAgentSqlitePath({ agentId, env });
   }
   const { candidates } = await prepareSessionStoreReaderCandidates(storePath, {
     inspection: false,
@@ -72,7 +72,7 @@ export async function readSessionEntryInWorker(
       const sessionKey = resolveSqliteSessionKey(scope.sessionKey, target.logicalAgentId);
       const options = { ...target.database, env };
       const targetIdentity = await readDatabasePathIdentity(options.path);
-      const execution = await captureOAgentDatabaseExecutionAsync(
+      const execution = await captureAurotroneAgentDatabaseExecutionAsync(
         options,
         toAgentExecutionConstraints(targetIdentity),
       );
@@ -92,7 +92,7 @@ export async function readSessionEntryInWorker(
       let entry: SessionEntry | undefined;
       let readTarget: SessionEntryTargetPatchScope | undefined;
       try {
-        entry = await runOAgentWorkerWrite(options, async () => {
+        entry = await runAurotroneAgentWorkerWrite(options, async () => {
           await owner.refreshBeforeDispatch(() => execution.assertCurrent());
           execution.assertCurrent();
           await execution.prepare(source);

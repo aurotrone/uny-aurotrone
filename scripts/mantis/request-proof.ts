@@ -41,7 +41,7 @@ export const requestIdentitySchema = z
     plan_sha256: digest.optional(),
     repository: z.strictObject({
       id: numericId,
-      full_name: z.literal("o/o"),
+      full_name: z.literal("aurotrone/aurotrone"),
     }),
     pull_request: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
     candidate_sha: sha,

@@ -18,14 +18,14 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 
 describe("voicewake config", () => {
   it("returns defaults when missing", async () => {
-    const baseDir = tempDirs.make("o-voicewake-");
+    const baseDir = tempDirs.make("aurotrone-voicewake-");
     await expect(loadVoiceWakeConfig(baseDir)).resolves.toEqual({
       triggers: defaultVoiceWakeTriggers(),
     });
   });
 
   it("sanitizes and persists triggers", async () => {
-    const baseDir = tempDirs.make("o-voicewake-");
+    const baseDir = tempDirs.make("aurotrone-voicewake-");
     const saved = await setVoiceWakeTriggers(["  hi  ", "", "  there "], baseDir);
     expect(saved.triggers).toEqual(["hi", "there"]);
 
@@ -36,7 +36,7 @@ describe("voicewake config", () => {
   });
 
   it("does not read retired JSON trigger files at runtime", async () => {
-    const baseDir = tempDirs.make("o-voicewake-");
+    const baseDir = tempDirs.make("aurotrone-voicewake-");
     await fs.mkdir(path.join(baseDir, "settings"), { recursive: true });
     await fs.writeFile(
       path.join(baseDir, "settings", "voicewake.json"),
@@ -53,7 +53,7 @@ describe("voicewake config", () => {
   });
 
   it("does not recreate the retired JSON trigger file", async () => {
-    const baseDir = tempDirs.make("o-voicewake-");
+    const baseDir = tempDirs.make("aurotrone-voicewake-");
     await setVoiceWakeTriggers(["wake"], baseDir);
     await expect(fs.readFile(path.join(baseDir, "settings", "voicewake.json"))).rejects.toThrow(
       /ENOENT/u,

@@ -24,7 +24,7 @@ export type FinalizeInboundContextOptions = {
   forceChatType?: boolean;
 };
 
-const FINALIZED_INBOUND_CONTEXT = Symbol("o.finalizedInboundContext");
+const FINALIZED_INBOUND_CONTEXT = Symbol("aurotrone.finalizedInboundContext");
 
 function normalizeTextField(value: unknown): string | undefined {
   if (typeof value !== "string") {

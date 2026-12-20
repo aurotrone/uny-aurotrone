@@ -296,7 +296,7 @@ function RoutePresentation(props: {
   );
   return (
     <Dynamic
-      component={props.presentation ? "o-route-presentation" : "o-route-fragment"}
+      component={props.presentation ? "aurotrone-route-presentation" : "aurotrone-route-fragment"}
       ref={props.ref}
       style={{ display: props.presentation && !props.presented ? "none" : "contents" }}
       hidden={props.presentation ? !props.presented : undefined}
@@ -311,11 +311,11 @@ function RoutePresentation(props: {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-router-outlet": HTMLAttributes<HTMLElement> & {
-        "onAurotrone-route-element"?: (event: RouteElementEvent) => void;
+      "aurotrone-router-outlet": HTMLAttributes<HTMLElement> & {
+        "onOpenauro-route-element"?: (event: RouteElementEvent) => void;
       };
-      "o-route-presentation": HTMLAttributes<HTMLElement>;
-      "o-route-fragment": HTMLAttributes<HTMLElement>;
+      "aurotrone-route-presentation": HTMLAttributes<HTMLElement>;
+      "aurotrone-route-fragment": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -575,10 +575,10 @@ export function RouterOutlet(props: RouterOutletProps): SolidJSX.Element {
   });
 
   return (
-    <o-router-outlet
+    <aurotrone-router-outlet
       inert={props.inert}
       aria-disabled={props["aria-disabled"]}
-      onAurotrone-route-element={elements.register}
+      onOpenauro-route-element={elements.register}
       ref={(element) => {
         host = element;
         const readinessHost = Object.defineProperties(element, {
@@ -616,10 +616,10 @@ export function RouterOutlet(props: RouterOutletProps): SolidJSX.Element {
         />
       </Show>
       <Show when={presentation().waiting}>
-        <o-route-fragment style={{ display: "contents" }}>
+        <aurotrone-route-fragment style={{ display: "contents" }}>
           <LoadingState route />
-        </o-route-fragment>
+        </aurotrone-route-fragment>
       </Show>
-    </o-router-outlet>
+    </aurotrone-router-outlet>
   );
 }

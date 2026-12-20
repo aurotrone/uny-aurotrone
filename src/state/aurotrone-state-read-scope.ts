@@ -8,29 +8,29 @@ import {
 import { configureSqliteSnapshotReadCache } from "../infra/sqlite-snapshot.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "./o-state-db-async-lifecycle.js";
-import { registerOStateDatabaseAsyncResource } from "./o-state-db-cache.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "./aurotrone-state-db-async-lifecycle.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "./aurotrone-state-db-cache.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
 import {
-  openOStateReadOnlyLocation,
-  withOStateReadOnlyLocation,
-} from "./o-state-db-read-connection.js";
+  openAurotroneStateReadOnlyLocation,
+  withAurotroneStateReadOnlyLocation,
+} from "./aurotrone-state-db-read-connection.js";
 import type {
-  OStateReadOnlyDatabase,
+  AurotroneStateReadOnlyDatabase,
   RetainedReadScope,
-} from "./o-state-read.types.js";
+} from "./aurotrone-state-read.types.js";
 
 export function readRetainedStateSnapshot<T>(
-  scope: RetainedReadScope & { reader?: ReturnType<typeof openOStateReadOnlyLocation> },
+  scope: RetainedReadScope & { reader?: ReturnType<typeof openAurotroneStateReadOnlyLocation> },
   source: { location: string },
-  operation: (database: OStateReadOnlyDatabase) => T,
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
 ): T {
   const { location } = source;
   if (isStatePostgres()) {
-    return withOStateReadOnlyLocation(operation, scope.path, location);
+    return withAurotroneStateReadOnlyLocation(operation, scope.path, location);
   }
   if (!scope.reader) {
-    const reader = openOStateReadOnlyLocation(scope.path, location);
+    const reader = openAurotroneStateReadOnlyLocation(scope.path, location);
     let closed = false;
     scope.resources.add({
       async close() {
@@ -47,7 +47,7 @@ export function readRetainedStateSnapshot<T>(
     }
     scope.reader = reader;
   }
-  return withOStateReadOnlyLocation(operation, scope.path, {
+  return withAurotroneStateReadOnlyLocation(operation, scope.path, {
     location,
     connection: scope.reader,
   });
@@ -91,7 +91,7 @@ export function createRetainedReadScope(
       }
       const ownedIdentity = typeof identity === "function" ? identity() : identity;
       if (ownedIdentity) {
-        unregister ??= registerOStateDatabaseAsyncResource({
+        unregister ??= registerAurotroneStateDatabaseAsyncResource({
           async close(current) {
             if (
               !current ||

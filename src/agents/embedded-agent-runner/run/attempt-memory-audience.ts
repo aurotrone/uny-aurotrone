@@ -1,6 +1,6 @@
 import { resolveSessionStorePathForScope } from "../../../config/sessions/session-store-path.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { readScheduledMemoryParent } from "../../../cron/execution-context-registry.js";
 import {
   assertMemoryAudienceSession,
@@ -16,7 +16,7 @@ const retainedAudience = () => {};
 
 type AttemptMemoryRun = {
   memoryAudience?: MemoryAudience;
-  config?: OConfig;
+  config?: AurotroneConfig;
   senderIsOwner?: boolean;
   admittedRunContext?: AdmittedRunContext;
 };

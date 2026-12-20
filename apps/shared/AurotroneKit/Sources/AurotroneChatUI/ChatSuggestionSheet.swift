@@ -6,7 +6,7 @@ import SwiftUI
 /// Queue and Send now on the right. Swiping the sheet down leaves the suggestion waiting.
 @available(iOS 26.0, *)
 struct ChatSuggestionSheet: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let suggestionID: String
     @Environment(\.dismiss) private var dismiss
     @ScaledMetric(relativeTo: .caption) private var avatarSize: CGFloat = 18
@@ -15,7 +15,7 @@ struct ChatSuggestionSheet: View {
     /// The sheet's height with all of its content shown; a long suggestion grows up to the large detent.
     @State private var fittedHeight: CGFloat?
 
-    private var suggestion: OSessionSuggestion? {
+    private var suggestion: AurotroneSessionSuggestion? {
         self.viewModel.sessionParticipation.suggestions.pending.first { $0.id == self.suggestionID }
     }
 
@@ -57,24 +57,24 @@ struct ChatSuggestionSheet: View {
     private var header: some View {
         VStack(spacing: 1) {
             Text("Suggestion")
-                .font(OChatTypography.headline)
+                .font(AurotroneChatTypography.headline)
             if let author = self.suggestion?.author {
                 // "From <avatar> <name>", the avatar centered on the line, as over the author's messages.
                 HStack(spacing: 4) {
                     Text("From")
                     // Drawn as its own layer: the toolbar's vibrancy otherwise lightens the disc in dark
                     // mode and darkens it in light, away from the color the chat shows.
-                    OChatPersonInitials(
+                    AurotroneChatPersonInitials(
                         name: author.displayName,
-                        hue: OChatParticipantColors.hue(for: author.id),
+                        hue: AurotroneChatParticipantColors.hue(for: author.id),
                         size: self.avatarSize)
                         .drawingGroup()
                     Text(verbatim: author.displayName)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
-                .font(OChatTypography.caption)
-                .foregroundStyle(OChatTheme.muted)
+                .font(AurotroneChatTypography.caption)
+                .foregroundStyle(AurotroneChatTheme.muted)
             }
         }
         .accessibilityElement(children: .combine)
@@ -84,7 +84,7 @@ struct ChatSuggestionSheet: View {
     /// Dismiss and Edit on the left, Queue and Send now on the right; Send now is the prominent one.
     /// When the titles don't fit on one line, as at accessibility text sizes, Queue and Send now take
     /// a full-width row each under Dismiss and Edit, in the same order.
-    private func actions(_ suggestion: OSessionSuggestion) -> some View {
+    private func actions(_ suggestion: AurotroneSessionSuggestion) -> some View {
         GlassEffectContainer(spacing: 10) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) {
@@ -110,39 +110,39 @@ struct ChatSuggestionSheet: View {
         .padding(.bottom, 6)
     }
 
-    private func dismissButton(_ suggestion: OSessionSuggestion) -> some View {
+    private func dismissButton(_ suggestion: AurotroneSessionSuggestion) -> some View {
         Button { self.resolve(suggestion, "dismiss") } label: {
             self.symbol("xmark", resolution: "dismiss")
         }
         .accessibilityLabel(Text("Dismiss suggestion"))
         .accessibilityIdentifier("chat-suggestion-dismiss")
-        .AurotroneFloatingAction(.circle)
+        .openAuroFloatingAction(.circle)
     }
 
-    private func editButton(_ suggestion: OSessionSuggestion) -> some View {
+    private func editButton(_ suggestion: AurotroneSessionSuggestion) -> some View {
         Button { self.resolve(suggestion, "edit") } label: {
             self.symbol("pencil", resolution: "edit")
         }
         .accessibilityLabel(Text("Edit in composer"))
         .accessibilityIdentifier("chat-suggestion-edit")
-        .AurotroneFloatingAction(.circle)
+        .openAuroFloatingAction(.circle)
     }
 
-    private func queueButton(_ suggestion: OSessionSuggestion, fills: Bool) -> some View {
+    private func queueButton(_ suggestion: AurotroneSessionSuggestion, fills: Bool) -> some View {
         Button { self.resolve(suggestion, "queue") } label: {
             self.label("Queue", resolution: "queue")
                 .frame(maxWidth: fills ? .infinity : nil)
         }
-        .AurotroneFloatingAction()
+        .openAuroFloatingAction()
         .accessibilityIdentifier("chat-suggestion-queue")
     }
 
-    private func sendButton(_ suggestion: OSessionSuggestion, fills: Bool) -> some View {
+    private func sendButton(_ suggestion: AurotroneSessionSuggestion, fills: Bool) -> some View {
         Button { self.resolve(suggestion, "send") } label: {
             self.label("Send now", resolution: "send")
                 .frame(maxWidth: fills ? .infinity : nil)
         }
-        .AurotroneFloatingAction(prominent: true)
+        .openAuroFloatingAction(prominent: true)
         .accessibilityIdentifier("chat-suggestion-send")
     }
 
@@ -154,16 +154,16 @@ struct ChatSuggestionSheet: View {
     }
 
     private func symbol(_ systemName: String, resolution: String) -> some View {
-        OFloatingActionSymbol(systemName: systemName)
+        AurotroneFloatingActionSymbol(systemName: systemName)
             .opacity(self.pending == resolution ? 0 : 1)
             .overlay { if self.pending == resolution { ProgressView() } }
     }
 
-    private func isResolving(_ suggestion: OSessionSuggestion) -> Bool {
+    private func isResolving(_ suggestion: AurotroneSessionSuggestion) -> Bool {
         self.viewModel.sessionParticipation.suggestions.resolving.contains(suggestion.id)
     }
 
-    private func resolve(_ suggestion: OSessionSuggestion, _ resolution: String) {
+    private func resolve(_ suggestion: AurotroneSessionSuggestion, _ resolution: String) {
         self.pending = resolution
         Task {
             let resolved = await self.viewModel.resolveSessionSuggestion(suggestion, resolution: resolution)

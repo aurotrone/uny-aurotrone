@@ -1,19 +1,19 @@
-import { coerceNativeSetting, normalizeAllowFromList } from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readChannelAllowFromStore } from "o/plugin-sdk/conversation-runtime";
+import { coerceNativeSetting, normalizeAllowFromList } from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   resolveNativeCommandsEnabled,
   resolveNativeSkillsEnabled,
-} from "o/plugin-sdk/native-command-config-runtime";
-import type { OPluginSecurityAuditCollector } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/native-command-config-runtime";
+import type { AurotronePluginSecurityAuditCollector } from "aurotrone/plugin-sdk/plugin-entry";
 import type { ResolvedSlackAccount } from "./accounts.js";
 
 export async function collectSlackSecurityAuditFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   account: ResolvedSlackAccount;
 }) {
-  const findings: Awaited<ReturnType<OPluginSecurityAuditCollector>> = [];
+  const findings: Awaited<ReturnType<AurotronePluginSecurityAuditCollector>> = [];
   const slackCfg = params.account.config ?? {};
   const accountId = params.accountId?.trim() || params.account.accountId || "default";
   const slashCommandConfigured =

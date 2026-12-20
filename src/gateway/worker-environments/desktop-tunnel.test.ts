@@ -101,7 +101,7 @@ function launchApp(
     ssh,
     app: {
       id: "browser",
-      executablePath: "/usr/local/bin/o-worker-browser",
+      executablePath: "/usr/local/bin/aurotrone-worker-browser",
       ...(args ? { args } : {}),
       cdpPort: 9222,
     },
@@ -209,7 +209,7 @@ describe("worker desktop tunnels", () => {
       ]),
     );
     expect(start.argv[start.argv.indexOf("-L") + 1]).toMatch(
-      /o-worker-desktop-.+\/desktop\.sock:127\.0\.0\.1:5900$/u,
+      /aurotrone-worker-desktop-.+\/desktop\.sock:127\.0\.0\.1:5900$/u,
     );
     expect(start.argv.at(-1)).toBe("worker@worker.example.test");
     expect(start.options.input).toBeUndefined();
@@ -561,7 +561,7 @@ describe("worker desktop tunnels", () => {
       await vi.waitFor(() => expect(fake.runs).toHaveLength(1), { interval: 1 });
       const run = fake.runs[0]!;
       expect(run.argv.at(-1)).toBe(
-        "'/usr/local/bin/o-worker-browser'" +
+        "'/usr/local/bin/aurotrone-worker-browser'" +
           (args ? " 'arg with spaces' 'literal;$(text)'" : ""),
       );
       expect(run.options.timeoutMs).toBeGreaterThan(0);

@@ -20,7 +20,7 @@ import {
 import { prepareOperatorModelPolicy } from "../agents/operator-model-policy.js";
 import { selectUtilityModel } from "../agents/utility-model-selection.js";
 import { readUtilityModelSetting } from "../agents/utility-model-setting.js";
-import type { ConfigValidationIssue, OConfig } from "../config/types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "../config/types.js";
 import { resolveRuntimeCliBackends } from "../plugins/cli-backends.runtime.js";
 import { loadManifestMetadataSnapshot } from "../plugins/manifest-contract-eligibility.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -28,7 +28,7 @@ import { resolvePluginSetupCliBackend } from "../plugins/setup-registry.js";
 import type { CliBackendPlugin } from "../plugins/types.js";
 
 export function collectUtilityModelWarnings(
-  config: OConfig,
+  config: AurotroneConfig,
   loadMetadata: () => Pick<PluginMetadataSnapshot, "plugins"> &
     Partial<Pick<PluginMetadataSnapshot, "owners">> = () =>
     loadManifestMetadataSnapshot({ config }),

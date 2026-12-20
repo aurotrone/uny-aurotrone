@@ -4,10 +4,10 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
 import type {
-  OStateDatabase,
-  OStateDatabaseOptions,
-} from "../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { WorkerOperationContext } from "../state/worker-operation-registry.js";
 import type { CronStandingGrantRecord } from "./operator-approval-standing-grants.types.js";
 import * as grants from "./operator-approval-standing-grants.worker.js";
@@ -38,14 +38,14 @@ function transact<Payload, Result>(
   context: Context,
   apply: (
     input: Payload & {
-      databaseOptions: OStateDatabaseOptions & { database: OStateDatabase };
+      databaseOptions: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase };
     },
   ) => Result,
   receiptOf?: (result: Result) => OperatorApprovalCommitReceipt | undefined,
 ): Result {
   const options = { ...context.stateOptions(), database: context.open() };
   requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     const approval = operatorApprovalPublication.capture(database.db, () =>
       operatorStandingGrantPublication.capture(database.db, () =>
         execApprovalsPublication.capture(database.db, () =>

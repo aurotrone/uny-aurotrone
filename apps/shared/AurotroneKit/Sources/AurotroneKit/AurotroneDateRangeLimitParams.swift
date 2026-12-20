@@ -1,6 +1,6 @@
 import Foundation
 
-public struct ODateRangeLimitParams: Codable, Sendable, Equatable {
+public struct AurotroneDateRangeLimitParams: Codable, Sendable, Equatable {
     public var startISO: String?
     public var endISO: String?
     public var limit: Int?

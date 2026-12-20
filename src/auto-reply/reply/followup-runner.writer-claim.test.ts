@@ -7,8 +7,8 @@ import { resetPreparedModelRuntimeSnapshotsForTest } from "../../agents/prepared
 import { createAgentRunDirectAbortError } from "../../agents/run-termination.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createFollowupRunner } from "./followup-runner.js";
 import { enqueueFollowupRun } from "./queue.js";
 import { createMockFollowupRun } from "./test-helpers.js";
@@ -19,7 +19,7 @@ vi.mock("../../agents/embedded-agent-runner/run/attempt-session-runtime-prepare.
   prepareEmbeddedAttemptSessionRuntime: startup,
 }));
 
-const state = await createOTestState({
+const state = await createAurotroneTestState({
   label: "followup-writer-failure",
   env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
 });
@@ -34,9 +34,9 @@ it.each(["failure", "cancellation"] as const)(
     startup.mockReset();
     const sessionKey = "agent:main:writer-failure";
     const sessionId = "writer-failure-session";
-    const storePath = path.join(state.sessionsDir(), "o-agent.sqlite");
+    const storePath = path.join(state.sessionsDir(), "aurotrone-agent.sqlite");
     const scope = { agentId: "main", storePath, sessionKey };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: storePath },
       agents: {
         entries: { main: { workspace: state.workspaceDir, agentDir: state.agentDir() } },

@@ -79,7 +79,7 @@ export function readSessionTranscriptReplayGroupsCore(
                     eb(
                       jsonPathValue(database.db, navigation, sql.lit("$.customType")),
                       "=",
-                      "o.system-prompt",
+                      "aurotrone.system-prompt",
                     ),
                   ]),
                 ]),

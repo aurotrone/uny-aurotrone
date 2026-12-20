@@ -2,7 +2,7 @@ import { buildControlUiSessionPath } from "@aurotrone/session-url-contract";
 import type { NotificationSessionScope } from "../../packages/gateway-protocol/src/schema/push.js";
 import { resolveAgentIdentity } from "../agents/identity.js";
 import { sessionCreatorProfileId } from "../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeWebPushDisplayLabel } from "../infra/push-web-preferences.js";
 import type { NotificationIntent } from "./notification-intent.js";
 import type { GatewayClient } from "./server-methods/types.js";
@@ -23,18 +23,18 @@ import { prepareProjectedSessionSharing } from "./session-sharing-read.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 
 export type NotificationAuthoritySnapshot = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessions: Map<string, PreparedSessionMutationFacts>;
 };
 
 export type NotificationSessionFacts = {
-  read: (cfg: OConfig) => Map<string, PreparedSessionMutationFacts>;
+  read: (cfg: AurotroneConfig) => Map<string, PreparedSessionMutationFacts>;
   publication: (prepare?: () => Promise<void>) => (() => Promise<void>) | undefined;
 };
 
 export async function withNotificationSessionFacts<T>(
   params: {
-    getRuntimeConfig: () => OConfig;
+    getRuntimeConfig: () => AurotroneConfig;
     sessionKeys?: readonly string[];
     agentId?: string;
   },
@@ -114,7 +114,7 @@ export function currentNotificationRecipientProfileId(
 
 export function resolveNotificationPath(
   intent: NotificationIntent,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): string | undefined {
   if (intent.path) {
     return intent.path;
@@ -137,7 +137,7 @@ export function resolveNotificationPath(
 
 export function readNotificationAgentName(
   intent: NotificationIntent,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): string | undefined {
   if (intent.accountWide || !intent.agentId) {
     return undefined;

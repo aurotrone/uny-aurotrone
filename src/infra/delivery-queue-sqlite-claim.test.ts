@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   createInitialDeliveryProducerClaim,
   dispatchDeliveryQueueEntryPlatformSendInDatabase,
@@ -32,7 +32,7 @@ describe("delivery queue SQLite dispatch ownership", () => {
   const { tmpDir } = installDeliveryQueueTmpDirHooks();
   const queueName = "test-dispatch-owner";
   const openTestDatabase = (stateDir: string) =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
   type DispatchParams = Parameters<typeof dispatchDeliveryQueueEntryPlatformSendInDatabase>[1] & {
     stateDir: string;
   };
@@ -43,7 +43,7 @@ describe("delivery queue SQLite dispatch ownership", () => {
   const reserveAttempt = (
     params: Parameters<typeof reserveDeliveryQueueEntryAttemptInDatabase>[1] & { stateDir: string },
   ) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       (database) => reserveDeliveryQueueEntryAttemptInDatabase(database, params),
       { env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } },
     );
@@ -74,7 +74,7 @@ describe("delivery queue SQLite dispatch ownership", () => {
         expect(settle()).toBe(true);
       }
 
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(getDeliveryQueueEntryStatus(queueName, entry.id, stateDir)).toBe(
         rollback ? "pending" : "completed",
       );

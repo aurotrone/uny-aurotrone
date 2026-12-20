@@ -66,7 +66,7 @@ function inspectWithPowerShell(script: string, maxBuffer?: number, timeout = 5_0
 }
 
 const PROCESS_PRIORITY_SOURCE = `using System; using System.Runtime.InteropServices;
-public static class OProcessPriority {
+public static class AurotroneProcessPriority {
   [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr h, int c, ref int v, int l, out int r);
   [DllImport("kernel32.dll")] static extern bool GetProcessInformation(IntPtr h, int c, ref int v, int l);
   public static int Io(IntPtr h) { int v = 0, r; return NtQueryInformationProcess(h, 33, ref v, 4, out r) == 0 ? v : -1; }
@@ -80,7 +80,7 @@ export function readProcessPriorities(
   const script = [
     "$ErrorActionPreference='Stop'",
     `Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${source}')))`,
-    `$rows=foreach($id in @(${pids.map((pid) => String(Math.trunc(pid))).join(",")})){$p=Get-Process -Id $id; [pscustomobject]@{pid=$id;cpu=[string]$p.PriorityClass;io=[OProcessPriority]::Io($p.Handle);memory=[OProcessPriority]::Memory($p.Handle)}}`,
+    `$rows=foreach($id in @(${pids.map((pid) => String(Math.trunc(pid))).join(",")})){$p=Get-Process -Id $id; [pscustomobject]@{pid=$id;cpu=[string]$p.PriorityClass;io=[AurotroneProcessPriority]::Io($p.Handle);memory=[AurotroneProcessPriority]::Memory($p.Handle)}}`,
     "[Console]::Out.Write((ConvertTo-Json -Compress -InputObject @($rows)))",
   ].join("; ");
   const result = inspectWithPowerShell(script, undefined, 60_000);

@@ -34,7 +34,7 @@ export function classifyStandalonePlugins(sourceRoot) {
     if (!entry.isDirectory()) {
       continue;
     }
-    const manifestPath = path.join(extensionsRoot, entry.name, "o.plugin.json");
+    const manifestPath = path.join(extensionsRoot, entry.name, "aurotrone.plugin.json");
     if (!fs.existsSync(manifestPath)) {
       continue;
     }
@@ -195,7 +195,7 @@ export function createStandalonePluginContract({ runtimeRoot, plugins, embeddedP
     if (typeof runtime !== "string") {
       throw new Error(`Plugin SDK export ${name} has no runtime entry`);
     }
-    sdk[`o/${name.slice(2)}`] = compiledPluginEntry(
+    sdk[`aurotrone/${name.slice(2)}`] = compiledPluginEntry(
       runtimeRoot,
       runtime,
       embeddedPaths,
@@ -210,7 +210,7 @@ export function createStandalonePluginContract({ runtimeRoot, plugins, embeddedP
   const selected = new Set(plugins.embedded);
   for (const directory of plugins.embeddedDirs) {
     const root = `dist/extensions/${directory}`;
-    const plugin = readPluginContractManifest(runtimeRoot, `${root}/o.plugin.json`);
+    const plugin = readPluginContractManifest(runtimeRoot, `${root}/aurotrone.plugin.json`);
     if (typeof plugin.id !== "string" || !selected.delete(plugin.id)) {
       throw new Error(`Unexpected or duplicate bundled plugin ID: ${plugin.id}`);
     }
@@ -221,7 +221,7 @@ export function createStandalonePluginContract({ runtimeRoot, plugins, embeddedP
     const resolution = resolvePackageExtensionEntries(pkg);
     if (resolution.status === "invalid" || resolution.status === "empty") {
       throw new Error(
-        `Bundled plugin ${plugin.id}: ${resolution.status === "invalid" ? resolution.error : "package.json o.extensions is empty"}`,
+        `Bundled plugin ${plugin.id}: ${resolution.status === "invalid" ? resolution.error : "package.json aurotrone.extensions is empty"}`,
       );
     }
     const fallback =

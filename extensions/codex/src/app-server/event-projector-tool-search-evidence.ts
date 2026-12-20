@@ -1,5 +1,5 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type JsonObject } from "./protocol.js";
 import type { CodexTrajectoryRecorder } from "./trajectory.js";
 

@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { assert, expect, it, onTestFinished } from "vitest";
 import { closeTrackedBrowserTabsForSessions } from "./browser-maintenance.js";
 import { setupMaintenance } from "./browser-maintenance.test-support.js";
@@ -12,7 +12,7 @@ import { BROWSER_TAB_UNREACHABLE_RETIRE_MS } from "./src/browser/constants.js";
 import * as registry from "./src/browser/session-tab-registry.js";
 
 it("closes owned tabs over their transports and rechecks claims after runtime lookup", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const requests: string[] = [];
     const closedTargets: string[] = [];
     const targets = new Set(["owned", "user"]);

@@ -3,7 +3,7 @@ import { acknowledgeInternalToolResult } from "../../packages/agent-core/src/int
 import { publishTranscriptUpdate } from "../config/sessions/session-accessor.js";
 import type { TranscriptEntryAnchor } from "../config/sessions/transcript-entry-anchor.js";
 import { shellCallResultKey } from "../config/sessions/transcript-shell-receipt.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { bindAgentAssistantSource, readAgentAssistantSource } from "../infra/agent-events.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import type {
@@ -18,7 +18,7 @@ import {
   withRuntimeUserTurnTranscriptRecorder,
   withCurrentRuntimeUserTurnTranscriptRecorder,
 } from "../sessions/user-turn-transcript-runtime-context.js";
-import { isTranscriptOnlyOAssistantModel } from "../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantModel } from "../shared/transcript-only-aurotrone-assistant.js";
 import type { AssistantErrorTranscript } from "./assistant-error-transcript.js";
 import type { AgentMessage } from "./runtime/index.js";
 import {
@@ -131,7 +131,7 @@ function clearsPendingToolCalls(
       message.excludeFromContext === true) ||
     (message.role === "assistant" &&
       toolCalls.length === 0 &&
-      isTranscriptOnlyOAssistantModel(
+      isTranscriptOnlyAurotroneAssistantModel(
         normalizeOptionalString(message.provider) ?? "",
         normalizeOptionalString(message.model) ?? "",
       ));
@@ -153,7 +153,7 @@ export function installSessionToolResultGuard(
     ) => AgentMessage;
     allowSyntheticToolResults?: boolean;
     missingToolResultText?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
     maxToolResultChars?: number;
     suppressNextUserMessagePersistence?: boolean;
     withCompactionPersistence?: CompactionAppendPersistence;

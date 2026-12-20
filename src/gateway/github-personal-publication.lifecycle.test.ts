@@ -27,9 +27,9 @@ import { preparePersonalGitHubSessionReceiptDeletion } from "../state/github-per
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
 import { prepareGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.js";
 import { readGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.worker.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { readUserGitHubConnectionAsync } from "../state/user-github-connections.js";
 import { readPersonalGitHubPublicationInDatabase } from "./github-personal-publication-store.worker.js";
@@ -44,8 +44,8 @@ import { insertSharedWorktreeReceipt } from "./github-shared-publication.test-su
 function holdReceiptDeletion(afterPreparation?: () => Promise<void>) {
   const waiting = createDeferredCore();
   const release = createDeferredCore();
-  const runOperation = stateWorker.runOStateWorkerOperation;
-  const holdReceipt = vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementation(
+  const runOperation = stateWorker.runAurotroneStateWorkerOperation;
+  const holdReceipt = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementation(
     new Proxy(runOperation, {
       apply(
         target,
@@ -112,11 +112,11 @@ describe("personal publication session lifecycle", () => {
     );
 
   const readReceipt = (requestId: string) =>
-    readPersonalGitHubPublicationInDatabase(openOStateDatabase().db, fixture.owner, {
+    readPersonalGitHubPublicationInDatabase(openAurotroneStateDatabase().db, fixture.owner, {
       requestId,
     });
   const readLifecycle = (binding: Parameters<typeof readGitHubPublicationSessionLifecycle>[0]) =>
-    readGitHubPublicationSessionLifecycle(binding, openOStateDatabase().db);
+    readGitHubPublicationSessionLifecycle(binding, openAurotroneStateDatabase().db);
 
   async function publishReceipt() {
     const { client, context, coordinator } = fixture;
@@ -234,7 +234,7 @@ describe("personal publication session lifecycle", () => {
       lifecycleRevision: "receipt-successor-generation",
       updatedAt: Date.now(),
     };
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: "main",
       path: resolveSqliteTargetFromSessionStorePath(session.storePath, { agentId: "main" }).path,
     });
@@ -340,7 +340,7 @@ describe("personal publication session lifecycle", () => {
             publicationKind: "personal",
             requestId: late.requestId,
           },
-          openOStateDatabase().db,
+          openAurotroneStateDatabase().db,
         )?.lifecycle_revision,
       ).toBe(original.lifecycleRevision);
       lateReceipt.resolve(late.requestId);
@@ -394,7 +394,7 @@ describe("personal publication session lifecycle", () => {
             publicationKind: "personal",
             requestId: lateRequestId,
           },
-          openOStateDatabase().db,
+          openAurotroneStateDatabase().db,
         ),
       ).toBeUndefined();
     } finally {

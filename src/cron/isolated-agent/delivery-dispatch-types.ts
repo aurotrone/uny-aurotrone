@@ -1,7 +1,7 @@
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { NormalizeReplySkipReason } from "../../auto-reply/reply/normalize-reply-skip-reason.js";
 import type { CliDeps } from "../../cli/outbound-send-deps.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { TtsAutoMode } from "../../config/types.tts.js";
 import type { SourceDeliveryOutcome } from "../../infra/outbound/source-delivery-plan.js";
 import type { CronCompletionDeliveryFence } from "../delivery-attempt-fence.js";
@@ -17,7 +17,7 @@ import type { DeliveryTargetResolution } from "./delivery-target.js";
 export type SuccessfulCronDeliveryTarget = Extract<DeliveryTargetResolution, { ok: true }>;
 
 export type DispatchCronDeliveryParams = {
-  cfgWithAgentDefaults: OConfig;
+  cfgWithAgentDefaults: AurotroneConfig;
   deps: CliDeps;
   job: CronJob;
   deliveryAttemptFence: CronCompletionDeliveryFence | null;

@@ -186,7 +186,7 @@ describe.skipIf(process.platform !== "linux")("explicit immutable adoption after
     });
     mocks.launcher.mockImplementation(async ({ upgrade }) => {
       upgrade?.assertCurrent();
-      return path.join(root, "bin/o-gateway");
+      return path.join(root, "bin/aurotrone-gateway");
     });
   });
   afterEach(() => vi.restoreAllMocks());

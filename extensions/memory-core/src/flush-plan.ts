@@ -5,9 +5,9 @@ import {
   resolveEffectiveCompactionReserveTokens,
   SILENT_REPLY_TOKEN,
   type MemoryFlushPlan,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
-import { formatMemoryCalendarDay } from "o/plugin-sdk/memory-core-host-status";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { formatMemoryCalendarDay } from "aurotrone/plugin-sdk/memory-core-host-status";
 import { resolveMemoryCoreNowMs } from "./time.js";
 
 const DEFAULT_MEMORY_FLUSH_SOFT_TOKENS = 4000;
@@ -47,7 +47,7 @@ function normalizeNonNegativeInt(value: unknown): number | null {
 
 export function buildMemoryFlushPlan(
   params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     nowMs?: number;
     contextWindowTokens?: number;
   } = {},

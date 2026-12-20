@@ -7,7 +7,7 @@ import {
 import { MANIFEST_KEY } from "../../compat/legacy-names.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { isPrereleaseSemverVersion, parseRegistryNpmSpec } from "../../infra/npm-registry-spec.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { listChannelCatalogEntries } from "../../plugins/channel-catalog-registry.js";
 import type { PluginDiscoveryResult } from "../../plugins/discovery.js";
 import {
@@ -104,7 +104,7 @@ function resolveOfficialCatalogPaths(options: CatalogOptions): string[] {
     return normalizeStringEntries(options.officialCatalogPaths);
   }
 
-  const packageRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   const candidates = packageRoot
     ? [path.join(packageRoot, OFFICIAL_CHANNEL_CATALOG_RELATIVE_PATH)]
     : [];
@@ -273,7 +273,7 @@ function resolveOfficialCatalogDocsPath(
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return undefined;
   }
-  const origin = "https://docs.o.ai";
+  const origin = "https://docs.aurotrone.ai";
   const url = new URL(value, origin);
   return url.origin === origin && !url.pathname.startsWith("//")
     ? `${url.pathname}${url.search}${url.hash}`

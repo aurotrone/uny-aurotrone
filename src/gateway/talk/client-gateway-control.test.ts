@@ -34,7 +34,7 @@ function consult(owner: ControlOwner, itemId: string, callId: string, question: 
   owner.control.onToolCall?.({
     itemId,
     callId,
-    name: "o_agent_consult",
+    name: "aurotrone_agent_consult",
     args: { question },
   });
 }
@@ -129,7 +129,7 @@ describe("Talk client Gateway control owner", () => {
         owner.control.onToolCall?.({
           itemId: callId,
           callId,
-          name: "o_agent_control",
+          name: "aurotrone_agent_control",
           args: { text: "cancel", mode: "cancel" },
         });
       if (outcome === "cancelled") {

@@ -5,7 +5,7 @@ import { withTestDir } from "../test-helpers/temp-dir.js";
 import { readBuiltRuntimeCommit } from "./update-git-runtime.js";
 
 it("returns null when build provenance omits the commit", async () => {
-  await withTestDir({ prefix: "o-built-commit-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-built-commit-" }, async (root) => {
     await fs.mkdir(path.join(root, "dist"), { recursive: true });
     await fs.writeFile(
       path.join(root, "dist", "build-info.json"),

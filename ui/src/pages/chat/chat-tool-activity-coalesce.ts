@@ -1,7 +1,7 @@
 import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
 import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { stripOMcpToolPrefix } from "../../../../src/agents/tool-display-call.js";
+import { stripAurotroneMcpToolPrefix } from "../../../../src/agents/tool-display-call.js";
 import {
   isToolCallContentType,
   isToolResultContentType,
@@ -64,7 +64,7 @@ function resultBlock(card: ToolCard): Record<string, unknown> {
     isError: card.isError,
     exitCode: card.exitCode,
     subagentCollectionErrors: card.subagentCollectionErrors,
-    __o: {
+    __aurotrone: {
       id: card.resultMessageId,
       toolOutput: card.toolOutput,
       truncated: card.outputTruncated,
@@ -141,7 +141,7 @@ function readProjections(item: MessageItem, index: number): Projection[] {
     const raw = asRecord(block)!;
     const id = resolveToolBlockId(raw, message)!;
     const call = isToolCallContentType(raw.type);
-    const live = message["__oToolStreamLive"] === true;
+    const live = message["__aurotroneToolStreamLive"] === true;
     const card = prepared.get(raw) ?? extractToolBlockCardsCached(originalMessage, raw)[0];
     return {
       source,
@@ -162,7 +162,7 @@ function readProjections(item: MessageItem, index: number): Projection[] {
           : 2
         : !live
           ? 3
-          : message["__oToolStreamResultReceived"] === true
+          : message["__aurotroneToolStreamResultReceived"] === true
             ? 2
             : 1,
       block: {
@@ -172,7 +172,7 @@ function readProjections(item: MessageItem, index: number): Projection[] {
           ? { arguments: card?.args }
           : {
               text: card?.outputText,
-              __o: {
+              __aurotrone: {
                 id: card?.resultMessageId,
                 toolOutput: card?.toolOutput,
                 truncated: card?.outputTruncated,
@@ -262,7 +262,7 @@ function coalesceTurn(items: ChatItem[]): ChatItem[] {
     return buildToolStreamIdentity(projection.runId ?? "", projection.id);
   };
   const nameOf = (projection: Projection) =>
-    stripOMcpToolPrefix(projection.name).toLowerCase();
+    stripAurotroneMcpToolPrefix(projection.name).toLowerCase();
   const names = new Map<string, Set<string>>();
   for (const projection of projections) {
     const key = identity(projection);
@@ -291,7 +291,7 @@ function coalesceTurn(items: ChatItem[]): ChatItem[] {
     invocation.projections.push(projection);
     const kind = projection.call ? "call" : "result";
     invocation[kind] = preferProjection(invocation[kind], projection);
-    if (projection.source.message["__oToolStreamLive"] === true) {
+    if (projection.source.message["__aurotroneToolStreamLive"] === true) {
       invocation.live = projection.source.message;
     }
     if (projection.source.standalone) {
@@ -330,7 +330,7 @@ function coalesceTurn(items: ChatItem[]): ChatItem[] {
       continue;
     }
     const message = owner.source.message;
-    const metadata = asRecord(message["__o"]);
+    const metadata = asRecord(message["__aurotrone"]);
     const result = invocation.result;
     const viewSource =
       result &&
@@ -344,13 +344,13 @@ function coalesceTurn(items: ChatItem[]): ChatItem[] {
         ? owner.source.index
         : invocation.first);
     const resultReceived = result !== undefined && result.rank > 1;
-    const itemEnded = invocation.live?.["__oToolStreamItemEnded"] === true;
+    const itemEnded = invocation.live?.["__aurotroneToolStreamItemEnded"] === true;
     const completed = resultReceived || itemEnded;
     const transcript =
       message.messageId ??
       metadata?.id ??
       result?.source.message.messageId ??
-      asRecord(result?.source.message["__o"])?.id;
+      asRecord(result?.source.message["__aurotrone"])?.id;
     const content = [
       ...(invocation.call ? [{ ...invocation.call.block, name: invocation.call.name }] : []),
       ...(result ? [{ ...result.block, name: invocation.call?.name ?? result.name }] : []),
@@ -364,9 +364,9 @@ function coalesceTurn(items: ChatItem[]): ChatItem[] {
       resultReceived,
       itemEnded,
       transcript,
-      invocation.live?.["__oToolStreamDiffStat"],
-      invocation.live?.["__oToolStreamLiveOutput"],
-      invocation.live?.["__oToolStreamReceivedAt"],
+      invocation.live?.["__aurotroneToolStreamDiffStat"],
+      invocation.live?.["__aurotroneToolStreamLiveOutput"],
+      invocation.live?.["__aurotroneToolStreamReceivedAt"],
       (names.get(identity(owner))?.size ?? 0) > 1 ? owner.name : undefined,
     ]);
     const bundleKey = `${owner.source.index}:${viewSource?.index ?? ""}:${renderingKey}`;
@@ -437,16 +437,16 @@ function coalesceTurn(items: ChatItem[]): ChatItem[] {
         ...(transcript ? { messageId: transcript } : {}),
         ...(invocation.live
           ? {
-              __oToolStreamLive: true,
-              __oToolStreamResultReceived: resultReceived,
-              __oToolStreamItemEnded: itemEnded,
-              __oToolStreamLiveOutput: completed
+              __aurotroneToolStreamLive: true,
+              __aurotroneToolStreamResultReceived: resultReceived,
+              __aurotroneToolStreamItemEnded: itemEnded,
+              __aurotroneToolStreamLiveOutput: completed
                 ? undefined
-                : invocation.live["__oToolStreamLiveOutput"],
-              __oToolStreamDiffStat: completed
+                : invocation.live["__aurotroneToolStreamLiveOutput"],
+              __aurotroneToolStreamDiffStat: completed
                 ? undefined
-                : invocation.live["__oToolStreamDiffStat"],
-              __oToolStreamReceivedAt: invocation.live["__oToolStreamReceivedAt"],
+                : invocation.live["__aurotroneToolStreamDiffStat"],
+              __aurotroneToolStreamReceivedAt: invocation.live["__aurotroneToolStreamReceivedAt"],
             }
           : {}),
       },
@@ -567,7 +567,7 @@ export function coalesceToolActivityMessages(
     let owner: object | undefined;
     for (const item of turn) {
       const message = item.kind === "message" ? asRecord(item.message) : null;
-      if (item.kind !== "message" || !message || message["__oToolStreamLive"] === true) {
+      if (item.kind !== "message" || !message || message["__aurotroneToolStreamLive"] === true) {
         result.push(...coalesceTurn(turn));
         return;
       }

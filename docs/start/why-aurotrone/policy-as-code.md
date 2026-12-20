@@ -7,7 +7,7 @@ read_when:
   - You need to understand how approvals are bound and when requests are denied
 ---
 
-Code-based enforcement is not unique to Aurotrone — Claude Code, Codex, and Goose all gate approvals in code. Structural tool gating in a multi-channel assistant, rather than a terminal, is rarer: [permission modes](/gateway/permission-modes) shape which tools exist at all. For O-managed tools, a `read-only` session omits `edit`, `write`, and `apply_patch`, and its exec tool resolves to a deny policy at the call boundary. Native harnesses can retain their own tool surface and apply native permission controls separately ([Codex runtime policy](/plugins/codex-harness/runtime-behavior)). `full` requires `operator.admin`, and scopes are derived from request parameters before dispatch ([operator scopes](/gateway/operator-scopes)), so a method with a privileged parameter still needs the privileged scope.
+Code-based enforcement is not unique to Aurotrone — Claude Code, Codex, and Goose all gate approvals in code. Structural tool gating in a multi-channel assistant, rather than a terminal, is rarer: [permission modes](/gateway/permission-modes) shape which tools exist at all. For Aurotrone-managed tools, a `read-only` session omits `edit`, `write`, and `apply_patch`, and its exec tool resolves to a deny policy at the call boundary. Native harnesses can retain their own tool surface and apply native permission controls separately ([Codex runtime policy](/plugins/codex-harness/runtime-behavior)). `full` requires `operator.admin`, and scopes are derived from request parameters before dispatch ([operator scopes](/gateway/operator-scopes)), so a method with a privileged parameter still needs the privileged scope.
 
 Three controls govern separate decisions ([sandbox vs. tool policy vs. elevated](/gateway/sandbox-vs-tool-policy-vs-elevated)). The sandbox decides where tools run. Tool policy decides which tools exist; deny always wins. Routine policy-filter diagnostics name the configured layer and matched deny entries at debug level; the [durable audit ledger](/gateway/audit) records blocked outcomes separately, without the matched rule. `tools.elevated` is an exec-only escape hatch that cannot override a deny.
 
@@ -15,7 +15,7 @@ Three controls govern separate decisions ([sandbox vs. tool policy vs. elevated]
 
 ```mermaid actions={true} placement="top-right"
 flowchart LR
-  MODE["Permission mode"] -->|"read-only: mutation tools absent"| REG["O-managed tools"]
+  MODE["Permission mode"] -->|"read-only: mutation tools absent"| REG["Aurotrone-managed tools"]
   REG --> TP["Tool policy: deny wins"]
   TP --> PLACE["Exec placement: gateway host, sandbox, or node"]
   PLACE -->|"approval required"| APR["Bind approved command, cwd, environment, file operands"]

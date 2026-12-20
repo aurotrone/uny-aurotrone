@@ -1,6 +1,6 @@
 import vm from "node:vm";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, expect, it, vi } from "vitest";
 import { createRelayCommandHandler } from "../../../chrome-extension/modules/relay-command-handler.js";
 import {

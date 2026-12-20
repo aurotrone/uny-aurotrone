@@ -1,7 +1,7 @@
 import {
   describeImagesWithModel,
   describeImageWithModel,
-} from "o/plugin-sdk/media-understanding";
+} from "aurotrone/plugin-sdk/media-understanding";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { deepinfraMediaUnderstandingProvider } from "./media-understanding-provider.js";
 
@@ -9,8 +9,8 @@ const { transcribeOpenAiCompatibleAudioMock } = vi.hoisted(() => ({
   transcribeOpenAiCompatibleAudioMock: vi.fn(async () => ({ text: "hello", model: "whisper" })),
 }));
 
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/provider-http")>();
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>();
   return {
     ...actual,
     transcribeOpenAiCompatibleAudio: transcribeOpenAiCompatibleAudioMock,
@@ -18,7 +18,7 @@ vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/provider-http");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-http");
   vi.resetModules();
 });
 

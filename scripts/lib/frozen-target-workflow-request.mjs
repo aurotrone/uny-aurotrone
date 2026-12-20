@@ -61,7 +61,7 @@ export function buildFrozenTargetWorkflowRequest(env) {
     upgradeSurvivorBaseline:
       qualificationBaselines?.upgradeBaseline ??
       env.ADMISSION_BASELINE ??
-      get("published_upgrade_survivor_baseline", "o@latest"),
+      get("published_upgrade_survivor_baseline", "aurotrone@latest"),
     upgradeSurvivorBaselines:
       qualificationBaselines?.upgradeSurvivorBaselines.join(" ") ??
       env.ADMISSION_BASELINES ??
@@ -101,7 +101,7 @@ export function buildFrozenTargetWorkflowRequest(env) {
     requestedBaselines: {
       baseline:
         qualificationBaselines?.upgradeBaseline ??
-        get("published_upgrade_survivor_baseline", "o@latest"),
+        get("published_upgrade_survivor_baseline", "aurotrone@latest"),
       baselines:
         qualificationBaselines?.upgradeSurvivorBaselines.join(" ") ??
         get("published_upgrade_survivor_baselines"),

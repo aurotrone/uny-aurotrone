@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as channelCatalog from "../../../channels/plugins/catalog.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { initializeNativeSessionCatalogPreferences } from "../../../plugins/native-session-catalog-config.js";
 import * as providerInstallCatalog from "../../../plugins/provider-install-catalog.js";
 import { collectUpdateDeferredPluginIds } from "./missing-configured-plugin-install.candidates.js";
@@ -52,7 +52,7 @@ describe("Doctor plugin installation intent", () => {
   });
 
   it("retains a selected runtime even when its native conversations are disabled", () => {
-    const cfg: OConfig = initializeNativeSessionCatalogPreferences({
+    const cfg: AurotroneConfig = initializeNativeSessionCatalogPreferences({
       agents: { defaults: { models: { "example/starter": { agentRuntime: { id: "codex" } } } } },
     });
     expect(collectConfiguredPluginIds(cfg, {}).has("codex")).toBe(true);

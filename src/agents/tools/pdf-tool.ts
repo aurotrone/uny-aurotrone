@@ -5,7 +5,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { Type } from "typebox";
 import { attachInternalToolResultContentSource } from "../../../packages/agent-core/src/internal-hooks.js";
 import { omitNullRequestHeaders } from "../../../packages/llm-core/src/utils/request-headers.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureAmbientGatewayOperatorAuthority } from "../../gateway/operator-invocation-authority.js";
 import { createMediaAssistantTextCoercer } from "../../media-understanding/assistant-text.js";
 import { providerSupportsNativePdfDocument } from "../../media-understanding/defaults.js";
@@ -97,7 +97,7 @@ const PdfToolSchema = Type.Object({
   maxBytesMb: optionalFiniteNumberSchema({ exclusiveMinimum: 0 }),
 });
 
-function hasExplicitPdfToolModelConfig(config?: OConfig): boolean {
+function hasExplicitPdfToolModelConfig(config?: AurotroneConfig): boolean {
   return (
     hasToolModelConfig(coercePdfModelConfig(config)) ||
     hasToolModelConfig(coerceImageModelConfig(config))
@@ -105,7 +105,7 @@ function hasExplicitPdfToolModelConfig(config?: OConfig): boolean {
 }
 
 export function createPdfTool(options?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   authProfileStore?: AuthProfileStore;

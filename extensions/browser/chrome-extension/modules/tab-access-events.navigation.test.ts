@@ -72,7 +72,7 @@ async function createNavigationHarness(
     scheduleTabsSync() {},
     detachDebugger,
     pauseTab: async (tabId) => await policy.pause(tabId),
-    removeTabFromOGroup: async () => {},
+    removeTabFromAurotroneGroup: async () => {},
     runAccessMutation: async (task) => await task(),
   });
   return {
@@ -363,7 +363,7 @@ describe("Chrome navigation event access", () => {
       const harness = await createNavigationHarness("all", { fileAccessAllowed });
       const releaseLookup = harness.deferLookup();
       try {
-        harness.update({ url: "file:///tmp/o-navigation-proof.html" });
+        harness.update({ url: "file:///tmp/aurotrone-navigation-proof.html" });
         harness.emitNavigation();
         expect(harness.send).toHaveBeenCalledTimes(fileAccessAllowed ? navigationEvents.length : 0);
       } finally {

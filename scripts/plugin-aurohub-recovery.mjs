@@ -12,7 +12,7 @@ import {
 } from "./lib/aurohub-publication-state.mjs";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 
-const PACKAGE_PATTERN = /^@o\/[a-z0-9][a-z0-9._-]*$/u;
+const PACKAGE_PATTERN = /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u;
 const VERSION_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/u;
 const RECOVERY_CONFLICT = Symbol("recoveryConflict");
 
@@ -100,7 +100,7 @@ export function createAuroHubRecoveryManifest(transactionsInput, recordsInput) {
   }
   return {
     schemaVersion: 1,
-    kind: "o-aurohub-recovery-manifest",
+    kind: "aurotrone-aurohub-recovery-manifest",
     identity: transactions.identity,
     packages,
   };
@@ -111,7 +111,7 @@ export function validateAuroHubRecoveryManifest(manifest) {
     !manifest ||
     typeof manifest !== "object" ||
     manifest.schemaVersion !== 1 ||
-    manifest.kind !== "o-aurohub-recovery-manifest" ||
+    manifest.kind !== "aurotrone-aurohub-recovery-manifest" ||
     !Array.isArray(manifest.packages)
   ) {
     throw new Error("Invalid AuroHub recovery manifest.");
@@ -545,7 +545,7 @@ async function main() {
     });
     const snapshot = {
       schemaVersion: 1,
-      kind: "o-aurohub-cleanup-snapshot",
+      kind: "aurotrone-aurohub-cleanup-snapshot",
       childRunId: process.env.CHILD_RUN_ID,
       childRunAttempt: process.env.CHILD_RUN_ATTEMPT,
       completeManifestAvailable: process.env.COMPLETE_MANIFEST_AVAILABLE === "true",

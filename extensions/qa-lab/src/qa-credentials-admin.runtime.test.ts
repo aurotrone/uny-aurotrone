@@ -1,5 +1,5 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { jsonResponse, withServer } from "o/plugin-sdk/test-env";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { jsonResponse, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   addQaCredentialSet,

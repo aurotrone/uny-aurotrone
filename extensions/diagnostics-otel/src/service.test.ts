@@ -81,9 +81,9 @@ const meterProviderShutdown = vi.hoisted(() => vi.fn().mockResolvedValue(undefin
 const diagWarn = vi.hoisted(() => vi.fn());
 const detectResourcesMock = vi.hoisted(() =>
   vi.fn((_options: { detectors?: unknown[] }) => ({
-    attributes: { "o.test.detected": "1" },
+    attributes: { "aurotrone.test.detected": "1" },
     merge: vi.fn((configured: { attributes?: Record<string, unknown> }) => ({
-      attributes: { "o.test.detected": "1", ...configured.attributes },
+      attributes: { "aurotrone.test.detected": "1", ...configured.attributes },
     })),
   })),
 );
@@ -156,11 +156,11 @@ vi.mock("@opentelemetry/exporter-logs-otlp-proto", () => ({
   OTLPLogExporter: exporters.logs.ctor,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   registerUnhandledRejectionHandler: unhandledRejectionHandlerState.register,
 }));
 
-vi.mock("o/plugin-sdk/fetch-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", () => ({
   createNodeProxyAgent: createNodeProxyAgentMock,
 }));
 
@@ -228,7 +228,7 @@ import {
   resetDiagnosticEventsForTest,
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPrivateData,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import {
   emitDiagnosticEventWithTrustedTraceContext,
   emitInternalDiagnosticEventForTest,
@@ -236,7 +236,7 @@ import {
   logMessageDispatchStarted,
   logMessageProcessed,
   runWithDiagnosticTraceContext,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { emitDiagnosticEvent, type DiagnosticEventPayload } from "../api.js";
 import { MAX_RETAINED_TRUSTED_SPAN_CONTEXTS } from "./service-constants.js";
 import {
@@ -389,8 +389,8 @@ function expectAbsent(attributes: Record<string, unknown> | undefined, ...keys: 
   }
 }
 
-function expectNoOAttrs(attributes: Record<string, unknown> | undefined, keys: string) {
-  expectAbsent(attributes, ...keys.split(" ").map((key) => `o.${key}`));
+function expectNoAurotroneAttrs(attributes: Record<string, unknown> | undefined, keys: string) {
+  expectAbsent(attributes, ...keys.split(" ").map((key) => `aurotrone.${key}`));
 }
 
 function toolResponse(id: string, response: unknown) {
@@ -658,7 +658,7 @@ async function captureModelContent(
   await startServiceFixture(["traces"], { captureContent: true });
   emitCompletedContent("model.call.completed", { modelContent }, overrides);
   await flushDiagnosticEvents();
-  return firstSpanAttributes("o.model.call");
+  return firstSpanAttributes("aurotrone.model.call");
 }
 
 afterAll(() => {
@@ -669,7 +669,7 @@ afterAll(() => {
   vi.doUnmock("@opentelemetry/sdk-logs");
   vi.doUnmock("@opentelemetry/sdk-metrics");
   vi.doUnmock("@opentelemetry/sdk-trace");
-  vi.doUnmock("o/plugin-sdk/fetch-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/fetch-runtime");
   vi.doUnmock("@opentelemetry/resources");
   vi.doUnmock("@opentelemetry/semantic-conventions");
   vi.resetModules();
@@ -792,37 +792,37 @@ describe("diagnostics-otel service", () => {
     });
     emitEvent("run.attempt", { runId: "run-1", attempt: 2 });
 
-    const webhook = { "o.channel": "telegram", "o.webhook": "telegram-post" };
-    const queued = { "o.channel": "telegram", "o.source": "telegram" };
-    const lane = { "o.lane": "main" };
-    const stuck = { "o.state": "processing" };
-    const processed = { "o.channel": "telegram", "o.outcome": "completed" };
+    const webhook = { "aurotrone.channel": "telegram", "aurotrone.webhook": "telegram-post" };
+    const queued = { "aurotrone.channel": "telegram", "aurotrone.source": "telegram" };
+    const lane = { "aurotrone.lane": "main" };
+    const stuck = { "aurotrone.state": "processing" };
+    const processed = { "aurotrone.channel": "telegram", "aurotrone.outcome": "completed" };
     expectMetrics([
-      counter("o.webhook.received", 1, webhook),
-      histogram("o.webhook.duration_ms", 120, webhook),
-      counter("o.message.queued", 1, queued),
-      histogram("o.queue.depth", 2, queued),
-      histogram("o.queue.depth", 3, lane),
-      counter("o.message.processed", 1, processed),
-      histogram("o.message.duration_ms", 55, processed),
-      histogram("o.queue.wait_ms", 10, lane),
-      counter("o.session.stuck", 1, stuck),
-      histogram("o.session.stuck_age_ms", 125_000, stuck),
-      counter("o.run.attempt", 1, { "o.attempt": 2 }),
+      counter("aurotrone.webhook.received", 1, webhook),
+      histogram("aurotrone.webhook.duration_ms", 120, webhook),
+      counter("aurotrone.message.queued", 1, queued),
+      histogram("aurotrone.queue.depth", 2, queued),
+      histogram("aurotrone.queue.depth", 3, lane),
+      counter("aurotrone.message.processed", 1, processed),
+      histogram("aurotrone.message.duration_ms", 55, processed),
+      histogram("aurotrone.queue.wait_ms", 10, lane),
+      counter("aurotrone.session.stuck", 1, stuck),
+      histogram("aurotrone.session.stuck_age_ms", 125_000, stuck),
+      counter("aurotrone.run.attempt", 1, { "aurotrone.attempt": 2 }),
     ]);
-    expect(telemetryState.histograms.get("o.queue.depth")?.record).toHaveBeenCalledTimes(2);
-    expect(telemetryState.counters.get("o.session.stuck")?.add).toHaveBeenCalledTimes(1);
+    expect(telemetryState.histograms.get("aurotrone.queue.depth")?.record).toHaveBeenCalledTimes(2);
+    expect(telemetryState.counters.get("aurotrone.session.stuck")?.add).toHaveBeenCalledTimes(1);
     for (const [channel, source, duration, completion] of [
-      ["telegram", "webhook", 25, { "o.outcome": "completed" }],
-      ["unknown", "unknown", 30, { "o.reason": "none" }],
+      ["telegram", "webhook", 25, { "aurotrone.outcome": "completed" }],
+      ["unknown", "unknown", 30, { "aurotrone.reason": "none" }],
     ] as const) {
-      const attrs = { "o.channel": channel, "o.source": source };
+      const attrs = { "aurotrone.channel": channel, "aurotrone.source": source };
       const completed = expect.objectContaining({ ...attrs, ...completion });
       expectMetrics([
-        counter("o.message.received", 1, attrs),
-        counter("o.message.dispatch.started", 1, attrs),
-        counter("o.message.dispatch.completed", 1, completed),
-        histogram("o.message.dispatch.duration_ms", duration, completed),
+        counter("aurotrone.message.received", 1, attrs),
+        counter("aurotrone.message.dispatch.started", 1, attrs),
+        counter("aurotrone.message.dispatch.completed", 1, completed),
+        histogram("aurotrone.message.dispatch.duration_ms", duration, completed),
       ]);
     }
     emitEvent("session.turn.created", {
@@ -831,25 +831,25 @@ describe("diagnostics-otel service", () => {
       channel: "telegram",
       trigger: "user",
     });
-    expectCounter("o.session.turn.created", 1, {
-      "o.agent": "agent.default",
-      "o.channel": "telegram",
-      "o.trigger": "user",
+    expectCounter("aurotrone.session.turn.created", 1, {
+      "aurotrone.agent": "agent.default",
+      "aurotrone.channel": "telegram",
+      "aurotrone.trigger": "user",
     });
 
     const spanNames = telemetryState.tracer.startSpan.mock.calls.map((call) => call[0]);
-    expect(spanNames).toContain("o.session.stuck");
-    const webhookSpanOptions = startedSpanOptions("o.webhook.processed");
-    expect(webhookSpanOptions?.attributes).not.toHaveProperty("o.chatId");
+    expect(spanNames).toContain("aurotrone.session.stuck");
+    const webhookSpanOptions = startedSpanOptions("aurotrone.webhook.processed");
+    expect(webhookSpanOptions?.attributes).not.toHaveProperty("aurotrone.chatId");
     expect(webhookSpanOptions?.startTime).toBeTypeOf("number");
-    const messageSpanOptions = startedSpanOptions("o.message.processed");
+    const messageSpanOptions = startedSpanOptions("aurotrone.message.processed");
     expect(messageSpanOptions?.attributes).toMatchObject({
-      "o.channel": "telegram",
-      "o.outcome": "completed",
-      "o.reason": "unknown",
+      "aurotrone.channel": "telegram",
+      "aurotrone.outcome": "completed",
+      "aurotrone.reason": "unknown",
     });
-    expect(messageSpanOptions?.attributes).not.toHaveProperty("o.chatId");
-    expect(messageSpanOptions?.attributes).not.toHaveProperty("o.messageId");
+    expect(messageSpanOptions?.attributes).not.toHaveProperty("aurotrone.chatId");
+    expect(messageSpanOptions?.attributes).not.toHaveProperty("aurotrone.messageId");
     expect(messageSpanOptions?.startTime).toBeTypeOf("number");
 
     await emitEventAndFlush("log.record", {
@@ -893,7 +893,7 @@ describe("diagnostics-otel service", () => {
     };
     await service.start(ctx);
     emitTrustedEvent("run.started");
-    const runSpan = spanByName("o.run");
+    const runSpan = spanByName("aurotrone.run");
 
     const stopError = await Promise.resolve(service.stop?.(ctx)).catch((error: unknown) => error);
 
@@ -1178,8 +1178,8 @@ describe("diagnostics-otel service", () => {
     expect(traceProviderCtor).not.toHaveBeenCalled();
     expect(meterProviderCtor).not.toHaveBeenCalled();
     expect(unhandledRejectionHandlerState.register).not.toHaveBeenCalled();
-    expect(lastHistogramRecord("o.run.duration_ms")?.[0]).toBe(100);
-    expect(startedSpanOptions("o.run")?.attributes?.["o.outcome"]).toBe("completed");
+    expect(lastHistogramRecord("aurotrone.run.duration_ms")?.[0]).toBe(100);
+    expect(startedSpanOptions("aurotrone.run")?.attributes?.["aurotrone.outcome"]).toBe("completed");
     expect(logEmit).not.toHaveBeenCalled();
     expect(registerOwnedSdkRuntimeMock).not.toHaveBeenCalled();
     await service.stop?.(ctx);
@@ -1241,70 +1241,70 @@ describe("diagnostics-otel service", () => {
     await flushDiagnosticEvents();
     const emitCall = mockCallArg(logEmit, 0);
     expect(emitCall).toMatchObject({
-      body: "o.security.event",
+      body: "aurotrone.security.event",
       severityText: "WARN",
       severityNumber: 13,
     });
     expect(emitCall.attributes).toMatchObject({
-      "o.security.event_id": "security-event-1",
-      "o.security.category": "tool",
-      "o.security.action": "tool.execution.blocked",
-      "o.security.outcome": "denied",
-      "o.security.severity": "medium",
-      "o.security.reason": "tools.deny",
-      "o.security.actor.kind": "agent",
-      "o.security.actor.id_hash": "agent-hash-1",
-      "o.security.actor.role": "operator",
-      "o.security.actor.scopes": "operator.read,operator.approvals",
-      "o.security.target.kind": "plugin",
-      "o.security.target.name": "@acme/security-event-plugin",
-      "o.security.target.owner": "plugin-installer",
-      "o.security.policy.id": "tools.exec",
-      "o.security.policy.decision": "deny",
-      "o.security.policy.reason": "allowlist.miss",
-      "o.security.control.id": "exec-approval",
-      "o.security.control.family": "approval",
-      "o.security.attribute.params_kind": "object",
-      "o.security.attribute.secretish": "unknown",
+      "aurotrone.security.event_id": "security-event-1",
+      "aurotrone.security.category": "tool",
+      "aurotrone.security.action": "tool.execution.blocked",
+      "aurotrone.security.outcome": "denied",
+      "aurotrone.security.severity": "medium",
+      "aurotrone.security.reason": "tools.deny",
+      "aurotrone.security.actor.kind": "agent",
+      "aurotrone.security.actor.id_hash": "agent-hash-1",
+      "aurotrone.security.actor.role": "operator",
+      "aurotrone.security.actor.scopes": "operator.read,operator.approvals",
+      "aurotrone.security.target.kind": "plugin",
+      "aurotrone.security.target.name": "@acme/security-event-plugin",
+      "aurotrone.security.target.owner": "plugin-installer",
+      "aurotrone.security.policy.id": "tools.exec",
+      "aurotrone.security.policy.decision": "deny",
+      "aurotrone.security.policy.reason": "allowlist.miss",
+      "aurotrone.security.control.id": "exec-approval",
+      "aurotrone.security.control.family": "approval",
+      "aurotrone.security.attribute.params_kind": "object",
+      "aurotrone.security.attribute.secretish": "unknown",
     });
     expect(emitCall.context).toEqual({
       spanContext: { traceId: TRACE_ID, spanId: SPAN_ID, traceFlags: 1, isRemote: true },
     });
-    expectNoOAttrs(emitCall.attributes, "security.attribute.__proto__");
+    expectNoAurotroneAttrs(emitCall.attributes, "security.attribute.__proto__");
     expect(JSON.stringify(emitCall)).not.toContain("sk-test-secret");
   });
 
   const payloadAttributes = {
-    "o.payload.action": "rejected",
-    "o.payload.surface": "gateway.frame",
-    "o.channel": "web",
-    "o.plugin": "none",
-    "o.reason": "body-too-large",
+    "aurotrone.payload.action": "rejected",
+    "aurotrone.payload.surface": "gateway.frame",
+    "aurotrone.channel": "web",
+    "aurotrone.plugin": "none",
+    "aurotrone.reason": "body-too-large",
   };
 
   const skillAttributes = {
-    "o.agent": "main",
-    "o.skill.activation": "read",
-    "o.skill.name": "tiny-llm-brainstorm",
-    "o.skill.source": "workspace",
-    "o.toolName": "read",
+    "aurotrone.agent": "main",
+    "aurotrone.skill.activation": "read",
+    "aurotrone.skill.name": "tiny-llm-brainstorm",
+    "aurotrone.skill.source": "workspace",
+    "aurotrone.toolName": "read",
   };
 
   const loopAttributes = {
-    "o.toolName": "process",
-    "o.loop.level": "critical",
-    "o.loop.action": "block",
-    "o.loop.detector": "tool_repeat",
-    "o.loop.count": 20,
-    "o.loop.paired_tool": "read",
+    "aurotrone.toolName": "process",
+    "aurotrone.loop.level": "critical",
+    "aurotrone.loop.action": "block",
+    "aurotrone.loop.detector": "tool_repeat",
+    "aurotrone.loop.count": 20,
+    "aurotrone.loop.paired_tool": "read",
   };
 
   const audioAttributes = {
-    "o.talk.brain": "agent-consult",
-    "o.talk.event_type": "input.audio.delta",
-    "o.talk.mode": "realtime",
-    "o.talk.provider": "openai",
-    "o.talk.transport": "gateway-relay",
+    "aurotrone.talk.brain": "agent-consult",
+    "aurotrone.talk.event_type": "input.audio.delta",
+    "aurotrone.talk.mode": "realtime",
+    "aurotrone.talk.provider": "openai",
+    "aurotrone.talk.transport": "gateway-relay",
   };
   test.each<RecorderCase>([
     {
@@ -1322,8 +1322,8 @@ describe("diagnostics-otel service", () => {
         reason: "body-too-large",
       },
       metrics: [
-        counter("o.payload.large", 1, payloadAttributes),
-        histogram("o.payload.large_bytes", 2048, payloadAttributes),
+        counter("aurotrone.payload.large", 1, payloadAttributes),
+        histogram("aurotrone.payload.large_bytes", 2048, payloadAttributes),
       ],
     },
     {
@@ -1341,12 +1341,12 @@ describe("diagnostics-otel service", () => {
         skillFingerprint: "756e078a6680219e5930a735773815848dab098ba6225f03ad7a8da86fbd7e603",
         trace: createTestTrace(TOOL_SPAN_ID, CHILD_SPAN_ID),
       },
-      metrics: [counter("o.skill.used", 1, skillAttributes)],
+      metrics: [counter("aurotrone.skill.used", 1, skillAttributes)],
       span: {
-        name: "o.skill.used",
+        name: "aurotrone.skill.used",
         attributes: {
           ...skillAttributes,
-          "o.skill.fingerprint":
+          "aurotrone.skill.fingerprint":
             "756e078a6680219e5930a735773815848dab098ba6225f03ad7a8da86fbd7e603",
         },
         omittedText: ["run-should-not-export", "session-should-not-export"],
@@ -1366,9 +1366,9 @@ describe("diagnostics-otel service", () => {
         message: "CRITICAL: repeated secret-bearing tool output",
         pairedToolName: "read",
       },
-      metrics: [counter("o.tool.loop", 1, loopAttributes)],
+      metrics: [counter("aurotrone.tool.loop", 1, loopAttributes)],
       span: {
-        name: "o.tool.loop",
+        name: "aurotrone.tool.loop",
         attributes: loopAttributes,
         status: { code: 2, message: "tool_repeat:block" },
         omittedText: ["session-key", "secret-bearing"],
@@ -1424,39 +1424,39 @@ describe("diagnostics-otel service", () => {
       ],
       metrics: [
         counter(
-          "o.session.recovery.requested",
+          "aurotrone.session.recovery.requested",
           1,
           expect.objectContaining({
-            "o.state": "processing",
-            "o.action": "abort",
-            "o.active_work_kind": "tool_call",
+            "aurotrone.state": "processing",
+            "aurotrone.action": "abort",
+            "aurotrone.active_work_kind": "tool_call",
           }),
           "first",
         ),
         counter(
-          "o.session.recovery.completed",
+          "aurotrone.session.recovery.completed",
           1,
           expect.objectContaining({
-            "o.state": "processing",
-            "o.status": "released",
-            "o.action": "abort-active-run",
+            "aurotrone.state": "processing",
+            "aurotrone.status": "released",
+            "aurotrone.action": "abort-active-run",
           }),
           "first",
         ),
         histogram(
-          "o.session.recovery.age_ms",
+          "aurotrone.session.recovery.age_ms",
           13_000,
-          expect.objectContaining({ "o.status": "released" }),
+          expect.objectContaining({ "aurotrone.status": "released" }),
           "last",
         ),
-        counter("o.talk.event", 1, audioAttributes, undefined, [
+        counter("aurotrone.talk.event", 1, audioAttributes, undefined, [
           "talk-session-should-not-export",
           "turn-should-not-export",
         ]),
-        histogram("o.talk.audio.bytes", 320, audioAttributes),
-        histogram("o.talk.event.duration_ms", 45, {
+        histogram("aurotrone.talk.audio.bytes", 320, audioAttributes),
+        histogram("aurotrone.talk.event.duration_ms", 45, {
           ...audioAttributes,
-          "o.talk.event_type": "latency.metrics",
+          "aurotrone.talk.event_type": "latency.metrics",
         }),
       ],
     },
@@ -1470,9 +1470,9 @@ describe("diagnostics-otel service", () => {
       }, // pragma: allowlist secret
       metrics: [
         counter(
-          "o.session.state",
+          "aurotrone.session.state",
           1,
-          expect.objectContaining({ "o.reason": expect.stringContaining("…") }),
+          expect.objectContaining({ "aurotrone.reason": expect.stringContaining("…") }),
           "first",
           ["ghp_abcdefghijklmnopqrstuvwxyz123456"], // pragma: allowlist secret
         ),
@@ -1487,7 +1487,7 @@ describe("diagnostics-otel service", () => {
         queueSize: 2,
       },
       metrics: [
-        counter("o.queue.lane.enqueue", 1, { "o.lane": "session" }, undefined, [
+        counter("aurotrone.queue.lane.enqueue", 1, { "aurotrone.lane": "session" }, undefined, [
           "Agent:qa:otel-trace-smoke",
         ]),
       ],
@@ -1562,12 +1562,12 @@ describe("diagnostics-otel service", () => {
             reason: "emit_failed",
             errorCategory: "TypeError",
           });
-          expectCounter("o.telemetry.exporter.events", 1, {
-            "o.exporter": "diagnostics-otel",
-            "o.signal": "logs",
-            "o.status": "failure",
-            "o.reason": "emit_failed",
-            "o.errorCategory": "TypeError",
+          expectCounter("aurotrone.telemetry.exporter.events", 1, {
+            "aurotrone.exporter": "diagnostics-otel",
+            "aurotrone.signal": "logs",
+            "aurotrone.status": "failure",
+            "aurotrone.reason": "emit_failed",
+            "aurotrone.errorCategory": "TypeError",
           });
           expect(
             events.filter((event) => event.reason === "emit_failed").map((event) => event.status),
@@ -1660,7 +1660,7 @@ describe("diagnostics-otel service", () => {
       logsToOtlp: true,
       logsToStdout: false,
       resource: {} as never,
-      serviceName: "o-test",
+      serviceName: "aurotrone-test",
     });
     const attributes = new Proxy<Record<string, string | number | boolean>>(
       {},
@@ -1703,7 +1703,7 @@ describe("diagnostics-otel service", () => {
 
   test("ignores untrusted telemetry exporter events for OTEL metrics", async () => {
     await startServiceFixture(["metrics"]);
-    telemetryState.counters.get("o.telemetry.exporter.events")?.add.mockClear();
+    telemetryState.counters.get("aurotrone.telemetry.exporter.events")?.add.mockClear();
     emitEvent("telemetry.exporter", {
       exporter: "spoofed-plugin-exporter",
       signal: "metrics",
@@ -1712,7 +1712,7 @@ describe("diagnostics-otel service", () => {
     });
 
     expect(
-      telemetryState.counters.get("o.telemetry.exporter.events")?.add,
+      telemetryState.counters.get("aurotrone.telemetry.exporter.events")?.add,
     ).not.toHaveBeenCalled();
   });
 
@@ -1746,19 +1746,19 @@ describe("diagnostics-otel service", () => {
       );
       await flushDiagnosticEvents();
       if (owner === "run") {
-        const status = mockCallArg(spanByName("o.run").setStatus, 0) as { message?: string };
+        const status = mockCallArg(spanByName("aurotrone.run").setStatus, 0) as { message?: string };
         expect(status.message).not.toContain(secret);
         expect(status.message).toMatch(/\.\.\.\(truncated\)$/u);
         expect(status.message?.length).toBeLessThanOrEqual(4 * 1024 + 20);
       } else {
-        expect(startedSpanOptions("o.harness.run")?.attributes?.["o.error"]).toBe(
+        expect(startedSpanOptions("aurotrone.harness.run")?.attributes?.["aurotrone.error"]).toBe(
           message,
         );
-        expect(spanByName("o.harness.run").setStatus).toHaveBeenCalledWith({
+        expect(spanByName("aurotrone.harness.run").setStatus).toHaveBeenCalledWith({
           code: 2,
           message,
         });
-        expectNoOAttrs(lastHistogramRecord("o.harness.duration_ms")?.[1], "error");
+        expectNoAurotroneAttrs(lastHistogramRecord("aurotrone.harness.duration_ms")?.[1], "error");
       }
     },
   );
@@ -1804,7 +1804,7 @@ describe("diagnostics-otel service", () => {
   );
 
   test.each([false, true])("preserves collector TLS material with proxy=%s", async (proxy) => {
-    const certDir = mkdtempSync(path.join(tmpdir(), "o-otel-tls-"));
+    const certDir = mkdtempSync(path.join(tmpdir(), "aurotrone-otel-tls-"));
     try {
       const rootCertificatePath = path.join(certDir, "root.pem");
       writeFileSync(rootCertificatePath, proxy ? "root-certificate" : "explicit-root-certificate");
@@ -1926,7 +1926,7 @@ describe("diagnostics-otel service", () => {
       captureContent: true,
       configure: (ctx) => {
         omitConfiguredProtocol(ctx);
-        ctx.config.diagnostics!.otel!.serviceName = "rovoauro-o";
+        ctx.config.diagnostics!.otel!.serviceName = "rovoauro-aurotrone";
       },
     });
     const stdout = captureStdoutWrites();
@@ -1949,8 +1949,8 @@ describe("diagnostics-otel service", () => {
       const record = parseSingleStdoutDiagnosticLogLine(stdout.writes);
       expect(record.ts).toMatch(/^\d{4}-\d{2}-\d{2}T/);
       expect(record).toMatchObject({
-        signal: "o.diagnostic.log",
-        "service.name": "rovoauro-o",
+        signal: "aurotrone.diagnostic.log",
+        "service.name": "rovoauro-aurotrone",
         severityText: "WARN",
         severityNumber: 13,
         trace_id: TRACE_ID,
@@ -1959,11 +1959,11 @@ describe("diagnostics-otel service", () => {
       expect(String(record.body)).not.toContain("sk-1234567890abcdef1234567890abcdef");
       expect(String(record.body)).toContain("sk-123");
       expect(record.attributes).toMatchObject({
-        "o.log.level": "WARN",
-        "o.subsystem": "diagnostic",
-        "o.traceFlags": "01",
+        "aurotrone.log.level": "WARN",
+        "aurotrone.subsystem": "diagnostic",
+        "aurotrone.traceFlags": "01",
       });
-      const tokenAttr = record.attributes?.["o.token"];
+      const tokenAttr = record.attributes?.["aurotrone.token"];
       expect(tokenAttr).not.toBe("ghp_abcdefghijklmnopqrstuvwxyz123456"); // pragma: allowlist secret
       expect(JSON.stringify(record)).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz123456"); // pragma: allowlist secret
     } finally {
@@ -2007,37 +2007,37 @@ describe("diagnostics-otel service", () => {
       attributes,
       trace: createTestTrace(SPAN_ID),
       code: {
-        filepath: "/Users/alice/o/src/private.ts",
+        filepath: "/Users/alice/aurotrone/src/private.ts",
         line: 42,
         functionName: "handler",
-        location: "/Users/alice/o/src/private.ts:42",
+        location: "/Users/alice/aurotrone/src/private.ts:42",
       },
     } as Parameters<typeof emitDiagnosticEvent>[0]);
     await flushDiagnosticEvents();
 
     const emitCall = mockCallArg(logEmit, 0);
     for (const key of [...diagnosticIdKeys, "traceFlags"]) {
-      expect(Object.hasOwn(emitCall.attributes ?? {}, `o.${key}`)).toBe(false);
+      expect(Object.hasOwn(emitCall.attributes ?? {}, `aurotrone.${key}`)).toBe(false);
     }
-    expect(emitCall.attributes?.["o.provider"]).toBe("openai");
+    expect(emitCall.attributes?.["aurotrone.provider"]).toBe("openai");
     expect(telemetryState.tracer.setSpanContext).not.toHaveBeenCalled();
     expect(emitCall.context).toBeUndefined();
     expect(emitCall.body).toBe(`${"x".repeat(4095)}...(truncated)`);
-    expect(emitCall.attributes?.["o.good"]).toBe(`${"y".repeat(4095)}...(truncated)`);
+    expect(emitCall.attributes?.["aurotrone.good"]).toBe(`${"y".repeat(4095)}...(truncated)`);
     expect(emitCall.attributes).toMatchObject({ "code.lineno": 42, "code.function": "handler" });
-    expect(Object.hasOwn(emitCall.attributes ?? {}, `o.${PROTO_KEY}`)).toBe(false);
-    expectNoOAttrs(emitCall.attributes, "constructor prototype");
+    expect(Object.hasOwn(emitCall.attributes ?? {}, `aurotrone.${PROTO_KEY}`)).toBe(false);
+    expectNoAurotroneAttrs(emitCall.attributes, "constructor prototype");
     expect(
       Object.hasOwn(
         emitCall.attributes ?? {},
-        "o.sk-1234567890abcdef1234567890abcdef", // pragma: allowlist secret
+        "aurotrone.sk-1234567890abcdef1234567890abcdef", // pragma: allowlist secret
       ),
     ).toBe(false);
     expectAbsent(
       emitCall.attributes,
-      "o.bad key",
+      "aurotrone.bad key",
       "code.filepath",
-      "o.code.location",
+      "aurotrone.code.location",
     );
   });
 
@@ -2094,86 +2094,86 @@ describe("diagnostics-otel service", () => {
     });
     expect(telemetryState.spans).toHaveLength(4);
 
-    const runOptions = startedSpanOptions("o.run");
+    const runOptions = startedSpanOptions("aurotrone.run");
     expect(runOptions?.attributes).toMatchObject({
-      "o.outcome": "completed",
-      "o.provider": "openai",
-      "o.model": "gpt-5.4",
-      "o.channel": "webchat",
+      "aurotrone.outcome": "completed",
+      "aurotrone.provider": "openai",
+      "aurotrone.model": "gpt-5.4",
+      "aurotrone.channel": "webchat",
     });
     expectAbsent(runOptions?.attributes, "gen_ai.system", "gen_ai.request.model");
     expectAbsent(
       runOptions?.attributes,
-      "o.runId",
-      "o.sessionKey",
-      "o.traceId",
+      "aurotrone.runId",
+      "aurotrone.sessionKey",
+      "aurotrone.traceId",
       "gen_ai.conversation.id",
-      "o.session.id",
+      "aurotrone.session.id",
     );
     expect(runOptions?.startTime).toBeTypeOf("number");
 
-    const modelCall = startedSpanCall("o.model.call");
+    const modelCall = startedSpanCall("aurotrone.model.call");
     const modelOptions = modelCall?.[1];
     expect(modelOptions?.attributes).toMatchObject({
       "gen_ai.system": "openai",
       "gen_ai.request.model": "gpt-5.4",
       "gen_ai.operation.name": "text_completion",
     });
-    expectAbsent(modelOptions?.attributes, "gen_ai.provider.name", "o.callId");
+    expectAbsent(modelOptions?.attributes, "gen_ai.provider.name", "aurotrone.callId");
     expectAbsent(
       modelOptions?.attributes,
-      "o.runId",
-      "o.sessionKey",
+      "aurotrone.runId",
+      "aurotrone.sessionKey",
       "gen_ai.conversation.id",
-      "o.session.id",
+      "aurotrone.session.id",
     );
     expect(modelOptions?.startTime).toBeTypeOf("number");
     expect(modelOptions?.kind).toBe(2);
     expect(modelCall?.[2]).toBeUndefined();
 
-    const harnessCall = startedSpanCall("o.harness.run");
+    const harnessCall = startedSpanCall("aurotrone.harness.run");
     const harnessOptions = harnessCall?.[1];
     expect(harnessOptions?.attributes).toMatchObject({
-      "o.harness.id": "codex",
-      "o.harness.plugin": "codex-plugin",
-      "o.outcome": "completed",
-      "o.provider": "codex",
-      "o.model": "gpt-5.4",
-      "o.channel": "qa",
-      "o.harness.result_classification": "reasoning-only",
-      "o.harness.yield_detected": true,
-      "o.harness.items.started": 3,
-      "o.harness.items.completed": 2,
-      "o.harness.items.active": 1,
+      "aurotrone.harness.id": "codex",
+      "aurotrone.harness.plugin": "codex-plugin",
+      "aurotrone.outcome": "completed",
+      "aurotrone.provider": "codex",
+      "aurotrone.model": "gpt-5.4",
+      "aurotrone.channel": "qa",
+      "aurotrone.harness.result_classification": "reasoning-only",
+      "aurotrone.harness.yield_detected": true,
+      "aurotrone.harness.items.started": 3,
+      "aurotrone.harness.items.completed": 2,
+      "aurotrone.harness.items.active": 1,
     });
-    expectAbsent(harnessOptions?.attributes, "o.runId", "o.sessionId");
+    expectAbsent(harnessOptions?.attributes, "aurotrone.runId", "aurotrone.sessionId");
     expectAbsent(
       harnessOptions?.attributes,
-      "o.sessionKey",
-      "o.traceId",
+      "aurotrone.sessionKey",
+      "aurotrone.traceId",
       "gen_ai.conversation.id",
-      "o.session.id",
+      "aurotrone.session.id",
     );
     expect(harnessOptions?.startTime).toBeTypeOf("number");
     expect(harnessCall?.[2]).toBeUndefined();
 
-    const toolCall = startedSpanCall("o.tool.execution");
+    const toolCall = startedSpanCall("aurotrone.tool.execution");
     const toolOptions = toolCall?.[1];
     expect(toolOptions?.attributes).toMatchObject({
-      "o.toolName": "read",
-      "o.tool.source": "core",
-      "o.errorCategory": "TypeError",
-      "o.errorCode": "429",
-      "o.tool.params.kind": "object",
+      "aurotrone.toolName": "read",
+      "aurotrone.tool.source": "core",
+      "aurotrone.errorCategory": "TypeError",
+      "aurotrone.errorCode": "429",
+      "aurotrone.tool.params.kind": "object",
       "gen_ai.tool.name": "read",
     });
     expectAbsent(
       toolOptions?.attributes,
-      "o.toolCallId",
-      "o.runId",
-      "o.sessionKey",
+      "aurotrone.toolCallId",
+      "aurotrone.runId",
+      "aurotrone.sessionKey",
       "gen_ai.conversation.id",
-      "o.session.id",
+      "aurotrone.session.id",
     );
     expect(toolOptions?.startTime).toBe(6_980);
     expectAbsent(toolOptions, "kind");
@@ -2185,53 +2185,53 @@ describe("diagnostics-otel service", () => {
       ["response_bytes", 567],
       ["time_to_first_byte_ms", 45],
     ] as const) {
-      const record = lastHistogramRecord(`o.model_call.${metric}`);
+      const record = lastHistogramRecord(`aurotrone.model_call.${metric}`);
       expect(record?.[0]).toBe(value);
       expect(record?.[1]).toMatchObject({
-        "o.provider": "openai",
-        "o.model": "gpt-5.4",
+        "aurotrone.provider": "openai",
+        "aurotrone.model": "gpt-5.4",
       });
     }
-    const modelSpanAttributes = firstSpanAttributes("o.model.call");
+    const modelSpanAttributes = firstSpanAttributes("aurotrone.model.call");
     expect(modelSpanAttributes).toMatchObject({
-      "o.model_call.request_bytes": 1234,
-      "o.model_call.response_bytes": 567,
-      "o.model_call.time_to_first_byte_ms": 45,
-      "o.model_call.prompt.input_messages_count": 2,
-      "o.model_call.prompt.input_messages_chars": 3456,
-      "o.model_call.prompt.system_prompt_chars": 789,
-      "o.model_call.prompt.tool_definitions_count": 4,
-      "o.model_call.prompt.tool_definitions_chars": 2345,
-      "o.model_call.prompt.total_chars": 6590,
-      "o.model_call.usage.input_tokens": 100,
-      "o.model_call.usage.output_tokens": 20,
-      "o.model_call.usage.cache_read_input_tokens": 30,
-      "o.model_call.usage.cache_creation_input_tokens": 5,
-      "o.model_call.usage.reasoning_output_tokens": 8,
-      "o.model_call.usage.prompt_tokens": 135,
-      "o.model_call.usage.total_tokens": 155,
+      "aurotrone.model_call.request_bytes": 1234,
+      "aurotrone.model_call.response_bytes": 567,
+      "aurotrone.model_call.time_to_first_byte_ms": 45,
+      "aurotrone.model_call.prompt.input_messages_count": 2,
+      "aurotrone.model_call.prompt.input_messages_chars": 3456,
+      "aurotrone.model_call.prompt.system_prompt_chars": 789,
+      "aurotrone.model_call.prompt.tool_definitions_count": 4,
+      "aurotrone.model_call.prompt.tool_definitions_chars": 2345,
+      "aurotrone.model_call.prompt.total_chars": 6590,
+      "aurotrone.model_call.usage.input_tokens": 100,
+      "aurotrone.model_call.usage.output_tokens": 20,
+      "aurotrone.model_call.usage.cache_read_input_tokens": 30,
+      "aurotrone.model_call.usage.cache_creation_input_tokens": 5,
+      "aurotrone.model_call.usage.reasoning_output_tokens": 8,
+      "aurotrone.model_call.usage.prompt_tokens": 135,
+      "aurotrone.model_call.usage.total_tokens": 155,
       "gen_ai.usage.input_tokens": 135,
       "gen_ai.usage.output_tokens": 20,
     });
-    const runDuration = lastHistogramRecord("o.run.duration_ms");
+    const runDuration = lastHistogramRecord("aurotrone.run.duration_ms");
     expect(runDuration?.[0]).toBe(100);
-    expectAbsent(runDuration?.[1], "o.runId");
-    const harnessDuration = lastHistogramRecord("o.harness.duration_ms");
+    expectAbsent(runDuration?.[1], "aurotrone.runId");
+    const harnessDuration = lastHistogramRecord("aurotrone.harness.duration_ms");
     expect(harnessDuration?.[0]).toBe(90);
     expect(harnessDuration?.[1]).toMatchObject({
-      "o.harness.id": "codex",
-      "o.harness.plugin": "codex-plugin",
-      "o.outcome": "completed",
+      "aurotrone.harness.id": "codex",
+      "aurotrone.harness.plugin": "codex-plugin",
+      "aurotrone.outcome": "completed",
     });
-    expectAbsent(harnessDuration?.[1], "o.runId", "o.sessionKey");
-    const toolDuration = lastHistogramRecord("o.tool.execution.duration_ms");
+    expectAbsent(harnessDuration?.[1], "aurotrone.runId", "aurotrone.sessionKey");
+    const toolDuration = lastHistogramRecord("aurotrone.tool.execution.duration_ms");
     expect(toolDuration?.[0]).toBe(20);
-    expect(toolDuration?.[1]?.["o.tool.source"]).toBe("core");
-    expectAbsent(toolDuration?.[1], "o.errorCode", "o.runId");
+    expect(toolDuration?.[1]?.["aurotrone.tool.source"]).toBe("core");
+    expectAbsent(toolDuration?.[1], "aurotrone.errorCode", "aurotrone.runId");
 
-    const toolSpan = spanByName("o.tool.execution");
+    const toolSpan = spanByName("aurotrone.tool.execution");
     expect(toolSpan?.setStatus).toHaveBeenCalledWith({ code: 2, message: "TypeError" });
-    expect(firstSpanEndTime("o.tool.execution")).toBe(7_000);
+    expect(firstSpanEndTime("aurotrone.tool.execution")).toBe(7_000);
     expect(telemetryState.tracer.setSpanContext).not.toHaveBeenCalled();
   });
 
@@ -2256,22 +2256,22 @@ describe("diagnostics-otel service", () => {
       trace: createTestTrace(TOOL_SPAN_ID, GRANDCHILD_SPAN_ID),
     });
 
-    expect(startedSpanOptions("o.run")?.attributes).toMatchObject({
+    expect(startedSpanOptions("aurotrone.run")?.attributes).toMatchObject({
       "gen_ai.conversation.id": "session-1",
-      "o.session.id": "session-1",
+      "aurotrone.session.id": "session-1",
     });
-    expect(startedSpanOptions("o.model.call")?.attributes).toMatchObject({
+    expect(startedSpanOptions("aurotrone.model.call")?.attributes).toMatchObject({
       "gen_ai.conversation.id": "session-1",
-      "o.session.id": "session-1",
+      "aurotrone.session.id": "session-1",
     });
-    expect(startedSpanOptions("o.tool.execution")?.attributes).toMatchObject({
+    expect(startedSpanOptions("aurotrone.tool.execution")?.attributes).toMatchObject({
       "gen_ai.conversation.id": "session-1",
-      "o.session.id": "session-1",
+      "aurotrone.session.id": "session-1",
     });
-    expect(startedSpanOptions("o.run")?.attributes).not.toMatchObject({
+    expect(startedSpanOptions("aurotrone.run")?.attributes).not.toMatchObject({
       "gen_ai.conversation.id": "agent:forge:main",
     });
-    expectAbsent(startedSpanOptions("o.run")?.attributes, "o.sessionKey");
+    expectAbsent(startedSpanOptions("aurotrone.run")?.attributes, "aurotrone.sessionKey");
   });
 
   test("closes a tracked blocked tool span once without creating a duplicate", async () => {
@@ -2295,10 +2295,10 @@ describe("diagnostics-otel service", () => {
     });
 
     const toolSpans = telemetryState.spans.filter(
-      (span) => span.name === "o.tool.execution",
+      (span) => span.name === "aurotrone.tool.execution",
     );
     expect(toolSpans).toHaveLength(1);
-    expect(startedSpanOptions("o.tool.execution")?.startTime).toBe(1_000);
+    expect(startedSpanOptions("aurotrone.tool.execution")?.startTime).toBe(1_000);
     expect(toolSpans[0]?.end).toHaveBeenCalledTimes(1);
     expect(toolSpans[0]?.end).toHaveBeenCalledWith(1_250);
   });
@@ -2328,37 +2328,37 @@ describe("diagnostics-otel service", () => {
           : {}),
       });
 
-      const failoverOptions = startedSpanOptions("o.model.failover");
+      const failoverOptions = startedSpanOptions("aurotrone.model.failover");
       expect(failoverOptions?.attributes).toMatchObject({
-        "o.provider": "anthropic",
-        "o.model": "claude-opus-4-6",
-        "o.failover.reason": "overloaded",
-        "o.lane": expectedLane,
+        "aurotrone.provider": "anthropic",
+        "aurotrone.model": "claude-opus-4-6",
+        "aurotrone.failover.reason": "overloaded",
+        "aurotrone.lane": expectedLane,
         ...(withDestination
           ? {
-              "o.failover.to_provider": "openai",
-              "o.failover.to_model": "gpt-5.4",
-              "o.failover.suspended": true,
-              "o.failover.cascade_depth": 1,
+              "aurotrone.failover.to_provider": "openai",
+              "aurotrone.failover.to_model": "gpt-5.4",
+              "aurotrone.failover.suspended": true,
+              "aurotrone.failover.cascade_depth": 1,
             }
           : {}),
       });
-      expectNoOAttrs(failoverOptions?.attributes, "sessionId sessionKey");
+      expectNoAurotroneAttrs(failoverOptions?.attributes, "sessionId sessionKey");
       expect(failoverOptions?.startTime).toBeTypeOf("number");
-      expect(firstSpanEndTime("o.model.failover")).toBeTypeOf("number");
+      expect(firstSpanEndTime("aurotrone.model.failover")).toBeTypeOf("number");
       expect(JSON.stringify(failoverOptions?.attributes)).not.toContain(
         "Agent:qa:otel-trace-smoke",
       );
-      expect(firstCounterAddCall("o.model.failover")).toStrictEqual([
+      expect(firstCounterAddCall("aurotrone.model.failover")).toStrictEqual([
         1,
         {
-          "o.failover.reason": "overloaded",
-          "o.failover.suspended": withDestination ? "true" : "unknown",
-          "o.lane": expectedLane,
-          "o.model": "claude-opus-4-6",
-          "o.provider": "anthropic",
-          "o.failover.to_model": withDestination ? "gpt-5.4" : "unknown",
-          "o.failover.to_provider": withDestination ? "openai" : "unknown",
+          "aurotrone.failover.reason": "overloaded",
+          "aurotrone.failover.suspended": withDestination ? "true" : "unknown",
+          "aurotrone.lane": expectedLane,
+          "aurotrone.model": "claude-opus-4-6",
+          "aurotrone.provider": "anthropic",
+          "aurotrone.failover.to_model": withDestination ? "gpt-5.4" : "unknown",
+          "aurotrone.failover.to_provider": withDestination ? "openai" : "unknown",
         },
       ]);
     },
@@ -2416,7 +2416,7 @@ describe("diagnostics-otel service", () => {
     );
 
     const modelCallAttrs = telemetryState.tracer.startSpan.mock.calls
-      .filter((call) => call[0] === "o.model.call")
+      .filter((call) => call[0] === "aurotrone.model.call")
       .map((call) => call[1]?.attributes);
     expect(modelCallAttrs).toHaveLength(4);
     expect(modelCallAttrs[0]).toMatchObject({
@@ -2434,28 +2434,28 @@ describe("diagnostics-otel service", () => {
       "gen_ai.request.model": "gpt-5.4",
       "gen_ai.operation.name": "chat",
       "error.type": "TimeoutError",
-      "o.failureKind": "terminated",
+      "aurotrone.failureKind": "terminated",
     });
-    expectNoOAttrs(modelCallAttrs[2], "upstreamRequestIdHash");
-    expect(startedSpanOptions("o.model.call", 2)?.startTime).toBeTypeOf("number");
-    const errorSpan = telemetryState.spans.filter((span) => span.name === "o.model.call")[2];
-    expect(errorSpan?.addEvent).toHaveBeenCalledWith("o.provider.request", {
-      "o.upstreamRequestIdHash": "sha256:123456abcdef",
+    expectNoAurotroneAttrs(modelCallAttrs[2], "upstreamRequestIdHash");
+    expect(startedSpanOptions("aurotrone.model.call", 2)?.startTime).toBeTypeOf("number");
+    const errorSpan = telemetryState.spans.filter((span) => span.name === "aurotrone.model.call")[2];
+    expect(errorSpan?.addEvent).toHaveBeenCalledWith("aurotrone.provider.request", {
+      "aurotrone.upstreamRequestIdHash": "sha256:123456abcdef",
     });
-    const errorDuration = telemetryState.histograms.get("o.model_call.duration_ms")?.record
+    const errorDuration = telemetryState.histograms.get("aurotrone.model_call.duration_ms")?.record
       .mock.calls[2];
     expect(errorDuration?.[0]).toBe(40);
-    expect(errorDuration?.[1]?.["o.failureKind"]).toBe("terminated");
-    expectNoOAttrs(errorDuration?.[1], "upstreamRequestIdHash");
+    expect(errorDuration?.[1]?.["aurotrone.failureKind"]).toBe("terminated");
+    expectNoAurotroneAttrs(errorDuration?.[1], "upstreamRequestIdHash");
     for (const attrs of [modelCallAttrs[0], modelCallAttrs[2]]) {
       expect(attrs).toMatchObject({
-        "o.model_call.usage.input_tokens": 0,
-        "o.model_call.usage.output_tokens": 0,
-        "o.model_call.usage.cache_read_input_tokens": 0,
-        "o.model_call.usage.cache_creation_input_tokens": 0,
-        "o.model_call.usage.reasoning_output_tokens": 0,
-        "o.model_call.usage.prompt_tokens": 0,
-        "o.model_call.usage.total_tokens": 0,
+        "aurotrone.model_call.usage.input_tokens": 0,
+        "aurotrone.model_call.usage.output_tokens": 0,
+        "aurotrone.model_call.usage.cache_read_input_tokens": 0,
+        "aurotrone.model_call.usage.cache_creation_input_tokens": 0,
+        "aurotrone.model_call.usage.reasoning_output_tokens": 0,
+        "aurotrone.model_call.usage.prompt_tokens": 0,
+        "aurotrone.model_call.usage.total_tokens": 0,
         "gen_ai.usage.input_tokens": 0,
         "gen_ai.usage.output_tokens": 0,
         "gen_ai.usage.cache_read.input_tokens": 0,
@@ -2463,24 +2463,24 @@ describe("diagnostics-otel service", () => {
       });
     }
     for (const key of [
-      "o.model_call.request_bytes",
-      "o.model_call.response_bytes",
-      "o.model_call.time_to_first_byte_ms",
+      "aurotrone.model_call.request_bytes",
+      "aurotrone.model_call.response_bytes",
+      "aurotrone.model_call.time_to_first_byte_ms",
     ]) {
       expect(modelCallAttrs[0]).not.toHaveProperty(key);
     }
     expect(
       Object.keys(modelCallAttrs[1] ?? {}).filter(
-        (key) => key.startsWith("o.model_call.usage.") || key.startsWith("gen_ai.usage."),
+        (key) => key.startsWith("aurotrone.model_call.usage.") || key.startsWith("gen_ai.usage."),
       ),
     ).toEqual([]);
     expect(modelCallAttrs[3]).toMatchObject({
-      "o.model_call.usage.cache_creation_input_tokens": 7,
-      "o.model_call.usage.prompt_tokens": 7,
+      "aurotrone.model_call.usage.cache_creation_input_tokens": 7,
+      "aurotrone.model_call.usage.prompt_tokens": 7,
       "gen_ai.usage.input_tokens": 7,
       "gen_ai.usage.cache_creation.input_tokens": 7,
     });
-    expect(modelCallAttrs[3]).not.toHaveProperty("o.model_call.usage.input_tokens");
+    expect(modelCallAttrs[3]).not.toHaveProperty("aurotrone.model_call.usage.input_tokens");
   });
 
   test("uses latest GenAI request and agent span shapes only when semconv opt-in is set", async () => {
@@ -2504,7 +2504,7 @@ describe("diagnostics-otel service", () => {
     );
     await emitEventAndFlush("model.usage", { usage: { input: 3, output: 2 } }, ["trace"]);
 
-    expect(startedSpanOptions("o.model.call")).toBeUndefined();
+    expect(startedSpanOptions("aurotrone.model.call")).toBeUndefined();
     const modelCallOptions = startedSpanOptions("text_completion gpt-5.4");
     expect(modelCallOptions?.attributes).toMatchObject({
       "gen_ai.provider.name": "openai",
@@ -2519,11 +2519,11 @@ describe("diagnostics-otel service", () => {
       "gen_ai.provider.name": "anthropic",
       "gen_ai.request.model": "claude-opus-4-7",
       "gen_ai.operation.name": "invoke_agent",
-      "o.model_call.observation_unit": "turn",
+      "aurotrone.model_call.observation_unit": "turn",
     });
     expect(agentTurnOptions?.startTime).toBeTypeOf("number");
     expect(agentTurnOptions?.kind).toBe(2);
-    const modelUsageOptions = startedSpanOptions("o.model.usage");
+    const modelUsageOptions = startedSpanOptions("aurotrone.model.usage");
     expect(modelUsageOptions?.attributes).toMatchObject({
       "gen_ai.provider.name": "openai",
       "gen_ai.request.model": "gpt-5.4",
@@ -2556,24 +2556,24 @@ describe("diagnostics-otel service", () => {
       trace: createTestTrace(GRANDCHILD_SPAN_ID, SPAN_ID),
     });
 
-    const contextCall = startedSpanCall("o.context.assembled");
+    const contextCall = startedSpanCall("aurotrone.context.assembled");
     const contextOptions = contextCall?.[1];
-    const runSpan = telemetryState.spans.find((span) => span.name === "o.run");
+    const runSpan = telemetryState.spans.find((span) => span.name === "aurotrone.run");
     const runSpanId = runSpan?.spanContext.mock.results[0]?.value?.spanId;
     expect(contextOptions?.attributes).toMatchObject({
-      "o.provider": "openai",
-      "o.model": "gpt-5.4",
-      "o.channel": "webchat",
-      "o.trigger": "message",
-      "o.context.message_count": 12,
-      "o.context.history_text_chars": 1234,
-      "o.context.history_image_blocks": 2,
-      "o.context.max_message_text_chars": 456,
-      "o.context.system_prompt_chars": 789,
-      "o.context.prompt_chars": 42,
-      "o.context.prompt_images": 1,
-      "o.context.token_budget": 128_000,
-      "o.context.reserve_tokens": 4096,
+      "aurotrone.provider": "openai",
+      "aurotrone.model": "gpt-5.4",
+      "aurotrone.channel": "webchat",
+      "aurotrone.trigger": "message",
+      "aurotrone.context.message_count": 12,
+      "aurotrone.context.history_text_chars": 1234,
+      "aurotrone.context.history_image_blocks": 2,
+      "aurotrone.context.max_message_text_chars": 456,
+      "aurotrone.context.system_prompt_chars": 789,
+      "aurotrone.context.prompt_chars": 42,
+      "aurotrone.context.prompt_images": 1,
+      "aurotrone.context.token_budget": 128_000,
+      "aurotrone.context.reserve_tokens": 4096,
     });
     expect(contextOptions?.startTime).toBeTypeOf("number");
     expect(JSON.stringify(contextCall)).not.toContain("session-key");
@@ -2613,12 +2613,12 @@ describe("diagnostics-otel service", () => {
       });
     });
 
-    const messageSpan = spanByName("o.message.processed");
+    const messageSpan = spanByName("aurotrone.message.processed");
     const messageSpanContext = messageSpan.spanContext();
     expect(messageSpan.end).toHaveBeenCalledTimes(1);
     await waitForDiagnosticEventsDrained();
 
-    const deliveryParentContexts = startedSpanParentContexts("o.message.delivery");
+    const deliveryParentContexts = startedSpanParentContexts("aurotrone.message.delivery");
     expect(deliveryParentContexts).toHaveLength(125);
     expect(deliveryParentContexts.every((parent) => parent?.traceId === TRACE_ID)).toBe(true);
     expect(
@@ -2642,7 +2642,7 @@ describe("diagnostics-otel service", () => {
       trace: createTestTrace(GRANDCHILD_SPAN_ID, SPAN_ID),
     });
 
-    expect(startedSpanParentContexts("o.run")).toEqual([undefined, undefined]);
+    expect(startedSpanParentContexts("aurotrone.run")).toEqual([undefined, undefined]);
   });
 
   test.each([false, true])(
@@ -2654,7 +2654,7 @@ describe("diagnostics-otel service", () => {
       try {
         await startServiceFixture(["traces", "metrics"]);
         emitTrustedEvent("run.started");
-        const runSpanContext = spanByName("o.run").spanContext();
+        const runSpanContext = spanByName("aurotrone.run").spanContext();
         if (late) {
           emitTrustedEvent("run.completed");
           vi.setSystemTime(Date.now() + LATE_CHILD_ELAPSED_MS);
@@ -2669,7 +2669,7 @@ describe("diagnostics-otel service", () => {
           emitTrustedEvent("run.completed");
         }
         await flushDiagnosticEvents();
-        const parentContext = startedSpanParentContexts("o.model.call")[0];
+        const parentContext = startedSpanParentContexts("aurotrone.model.call")[0];
         expect(parentContext?.traceId).toBe(TRACE_ID);
         expect(parentContext?.spanId).toBe(runSpanContext.spanId);
       } finally {
@@ -2690,7 +2690,7 @@ describe("diagnostics-otel service", () => {
       emitTrustedEvent("run.completed", { runId, trace: runTrace });
     }
     const newestRunSpanId = numberedSpanId(MAX_RETAINED_TRUSTED_SPAN_CONTEXTS - 1);
-    const newestRunSpan = telemetryState.spans.findLast((span) => span.name === "o.run");
+    const newestRunSpan = telemetryState.spans.findLast((span) => span.name === "aurotrone.run");
     telemetryState.tracer.startSpan.mockClear();
 
     emitTrustedEvent("model.usage", {
@@ -2700,7 +2700,7 @@ describe("diagnostics-otel service", () => {
       trace: createTestTrace(MODEL_USAGE_SPAN_ID, numberedSpanId(0)),
     });
 
-    const usageParents = startedSpanParentContexts("o.model.usage");
+    const usageParents = startedSpanParentContexts("aurotrone.model.usage");
     expect(usageParents[0]?.spanId).toBe(newestRunSpan?.spanContext().spanId);
     expect(usageParents[1]).toBeUndefined();
   });
@@ -2722,11 +2722,11 @@ describe("diagnostics-otel service", () => {
     expect(telemetryState.tracer.startSpan).not.toHaveBeenCalled();
   });
 
-  test("nests exec spans under the run when the trace context is O-owned", async () => {
+  test("nests exec spans under the run when the trace context is Aurotrone-owned", async () => {
     await startServiceFixture(["traces", "metrics"]);
 
     emitTrustedEvent("run.started");
-    const runSpanContext = spanByName("o.run").spanContext();
+    const runSpanContext = spanByName("aurotrone.run").spanContext();
     const execEvent = {
       type: "exec.process.completed",
       target: "host",
@@ -2741,7 +2741,7 @@ describe("diagnostics-otel service", () => {
     emitDiagnosticEvent(execEvent);
     await flushDiagnosticEvents();
 
-    const execParents = startedSpanParentContexts("o.exec");
+    const execParents = startedSpanParentContexts("aurotrone.exec");
     expect(execParents[0]?.traceId).toBe(TRACE_ID);
     expect(execParents[0]?.spanId).toBe(runSpanContext.spanId);
     expect(execParents[1]).toBeUndefined();
@@ -2761,32 +2761,32 @@ describe("diagnostics-otel service", () => {
       failureKind: "runtime-error",
     });
 
-    const execDuration = lastHistogramRecord("o.exec.duration_ms");
+    const execDuration = lastHistogramRecord("aurotrone.exec.duration_ms");
     expect(execDuration?.[0]).toBe(30);
     expect(execDuration?.[1]).toMatchObject({
-      "o.exec.target": "host",
-      "o.exec.mode": "child",
-      "o.outcome": "failed",
-      "o.failureKind": "runtime-error",
+      "aurotrone.exec.target": "host",
+      "aurotrone.exec.mode": "child",
+      "aurotrone.outcome": "failed",
+      "aurotrone.failureKind": "runtime-error",
     });
 
-    const execCall = startedSpanCall("o.exec");
+    const execCall = startedSpanCall("aurotrone.exec");
     const execOptions = execCall?.[1];
     expect(execOptions?.attributes).toMatchObject({
-      "o.exec.target": "host",
-      "o.exec.mode": "child",
-      "o.outcome": "failed",
-      "o.exec.command_length": 42,
-      "o.exec.exit_code": 1,
-      "o.exec.timed_out": false,
-      "o.failureKind": "runtime-error",
+      "aurotrone.exec.target": "host",
+      "aurotrone.exec.mode": "child",
+      "aurotrone.outcome": "failed",
+      "aurotrone.exec.command_length": 42,
+      "aurotrone.exec.exit_code": 1,
+      "aurotrone.exec.timed_out": false,
+      "aurotrone.failureKind": "runtime-error",
     });
-    expectNoOAttrs(execOptions?.attributes, "exec.command exec.workdir sessionKey");
+    expectNoAurotroneAttrs(execOptions?.attributes, "exec.command exec.workdir sessionKey");
     expect(execOptions?.startTime).toBeTypeOf("number");
 
-    const execSpan = spanByName("o.exec");
+    const execSpan = spanByName("aurotrone.exec");
     expect(execSpan?.setStatus).toHaveBeenCalledWith({ code: 2, message: "runtime-error" });
-    expect(firstSpanEndTime("o.exec")).toBeTypeOf("number");
+    expect(firstSpanEndTime("aurotrone.exec")).toBeTypeOf("number");
   });
 
   test("exports message delivery spans and metrics with low-cardinality attributes", async () => {
@@ -2812,14 +2812,14 @@ describe("diagnostics-otel service", () => {
       sessionKey: "session-secret",
     });
 
-    expectCounter("o.message.delivery.started", 1, {
-      "o.channel": "matrix",
-      "o.delivery.kind": "text",
+    expectCounter("aurotrone.message.delivery.started", 1, {
+      "aurotrone.channel": "matrix",
+      "aurotrone.delivery.kind": "text",
     });
-    const records = telemetryState.histograms.get("o.message.delivery.duration_ms")?.record
+    const records = telemetryState.histograms.get("aurotrone.message.delivery.duration_ms")?.record
       .mock.calls;
     const spans = telemetryState.tracer.startSpan.mock.calls.filter(
-      (call) => call[0] === "o.message.delivery",
+      (call) => call[0] === "aurotrone.message.delivery",
     );
     expect(spans).toHaveLength(2);
     for (const [index, duration, attributes] of [
@@ -2827,19 +2827,19 @@ describe("diagnostics-otel service", () => {
         0,
         25,
         {
-          "o.channel": "matrix",
-          "o.delivery.kind": "text",
-          "o.outcome": "completed",
+          "aurotrone.channel": "matrix",
+          "aurotrone.delivery.kind": "text",
+          "aurotrone.outcome": "completed",
         },
       ],
       [
         1,
         40,
         {
-          "o.channel": "discord",
-          "o.delivery.kind": "media",
-          "o.outcome": "error",
-          "o.errorCategory": "TypeError",
+          "aurotrone.channel": "discord",
+          "aurotrone.delivery.kind": "media",
+          "aurotrone.outcome": "error",
+          "aurotrone.errorCategory": "TypeError",
         },
       ],
     ] as const) {
@@ -2848,16 +2848,16 @@ describe("diagnostics-otel service", () => {
       const options = spans[index]?.[1];
       expect(options?.attributes).toMatchObject({
         ...attributes,
-        ...(index === 0 ? { "o.delivery.result_count": 1 } : {}),
+        ...(index === 0 ? { "aurotrone.delivery.result_count": 1 } : {}),
       });
       expect(options?.startTime).toBeTypeOf("number");
-      expectNoOAttrs(
+      expectNoAurotroneAttrs(
         options?.attributes,
         "chatId sessionKey messageId conversationId content to",
       );
     }
     const errorSpan = telemetryState.spans.find(
-      (span) => span.name === "o.message.delivery" && span.setStatus.mock.calls.length > 0,
+      (span) => span.name === "aurotrone.message.delivery" && span.setStatus.mock.calls.length > 0,
     );
     expect(errorSpan?.setStatus).toHaveBeenCalledWith({ code: 2, message: "TypeError" });
   });
@@ -2888,39 +2888,39 @@ describe("diagnostics-otel service", () => {
         { toolCallId: "tool-1" },
       );
       await flushDiagnosticEvents();
-      const model = startedSpanOptions("o.model.call");
-      const tool = startedSpanOptions("o.tool.execution");
+      const model = startedSpanOptions("aurotrone.model.call");
+      const tool = startedSpanOptions("aurotrone.tool.execution");
       const modelAttrs = model?.attributes;
       const toolAttrs = tool?.attributes;
-      expectNoOAttrs(modelAttrs, "content.system_prompt");
+      expectNoAurotroneAttrs(modelAttrs, "content.system_prompt");
       expect(toolAttrs).toMatchObject({
         "gen_ai.tool.call.id": "tool-1",
         "gen_ai.operation.name": "execute_tool",
       });
       if (captureContent) {
-        expect(modelAttrs?.["o.content.output_messages"]).toBe("model reply");
-        expect(String(modelAttrs?.["o.content.input_messages"])).not.toContain(
+        expect(modelAttrs?.["aurotrone.content.output_messages"]).toBe("model reply");
+        expect(String(modelAttrs?.["aurotrone.content.input_messages"])).not.toContain(
           "sk-1234567890abcdef1234567890abcdef",
         ); // pragma: allowlist secret
-        expect(toolAttrs?.["o.content.tool_input"]).toBe("tool input");
+        expect(toolAttrs?.["aurotrone.content.tool_input"]).toBe("tool input");
         expect(toolAttrs?.["gen_ai.tool.call.arguments"]).toBe(
-          toolAttrs?.["o.content.tool_input"],
+          toolAttrs?.["aurotrone.content.tool_input"],
         );
-        expect(typeof toolAttrs?.["o.content.tool_output"]).toBe("string");
-        expect(String(toolAttrs?.["o.content.tool_output"]).length).toBeLessThanOrEqual(
+        expect(typeof toolAttrs?.["aurotrone.content.tool_output"]).toBe("string");
+        expect(String(toolAttrs?.["aurotrone.content.tool_output"]).length).toBeLessThanOrEqual(
           MAX_TEST_OTEL_CONTENT_ATTRIBUTE_CHARS + OTEL_TRUNCATED_SUFFIX_MAX_CHARS,
         );
-        expect(String(toolAttrs?.["o.content.tool_output"])).not.toContain("a".repeat(11));
+        expect(String(toolAttrs?.["aurotrone.content.tool_output"])).not.toContain("a".repeat(11));
         expect(toolAttrs?.["gen_ai.tool.call.result"]).toBe(
-          toolAttrs?.["o.content.tool_output"],
+          toolAttrs?.["aurotrone.content.tool_output"],
         );
       } else {
         for (const key of ["input_messages", "output_messages"]) {
-          expect(Object.hasOwn(modelAttrs ?? {}, `o.content.${key}`)).toBe(false);
+          expect(Object.hasOwn(modelAttrs ?? {}, `aurotrone.content.${key}`)).toBe(false);
         }
         for (const key of [
-          "o.content.tool_input",
-          "o.content.tool_output",
+          "aurotrone.content.tool_input",
+          "aurotrone.content.tool_output",
           "gen_ai.tool.call.arguments",
           "gen_ai.tool.call.result",
         ]) {
@@ -3034,8 +3034,8 @@ describe("diagnostics-otel service", () => {
     for (const key of [
       "gen_ai.input.messages",
       "gen_ai.output.messages",
-      "o.content.input_messages",
-      "o.content.output_messages",
+      "aurotrone.content.input_messages",
+      "aurotrone.content.output_messages",
     ]) {
       const value = stringAttribute(attrs, key);
       expect(value).not.toContain(canary);
@@ -3047,8 +3047,8 @@ describe("diagnostics-otel service", () => {
       { type: "text", content: "visible output" },
       { type: "tool_call", id: "tool-1", name: "lookup", arguments: { query: "visible" } },
     ]);
-    const input = JSON.parse(stringAttribute(attrs, "o.content.input_messages"))[0]?.content;
-    const output = JSON.parse(stringAttribute(attrs, "o.content.output_messages"))[0]
+    const input = JSON.parse(stringAttribute(attrs, "aurotrone.content.input_messages"))[0]?.content;
+    const output = JSON.parse(stringAttribute(attrs, "aurotrone.content.output_messages"))[0]
       ?.content;
     expect(input).toEqual([
       { type: "reasoning", redacted: true },

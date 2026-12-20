@@ -1,6 +1,6 @@
-import { type Model, streamSimple } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import { type Model, streamSimple } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { describe, expect, it } from "vitest";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import {

@@ -4,7 +4,7 @@ import { slackPlugin } from "../../extensions/slack/api.js";
 import { telegramPlugin } from "../../extensions/telegram/api.js";
 import type { ChannelOutboundAdapter } from "../../src/channels/plugins/outbound.types.js";
 import { renderPresentationForDelivery } from "../../src/channels/plugins/outbound/presentation-delivery.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { buildNotificationChatPayload } from "../../src/gateway/notification-presentation.js";
 
 const URL = "https://auro.example/chat/research/thread%2E1";
@@ -28,7 +28,7 @@ async function deliverThrough(
   outbound: ChannelOutboundAdapter | undefined,
   input: typeof payload = payload,
 ) {
-  const cfg = {} as OConfig;
+  const cfg = {} as AurotroneConfig;
   return await renderPresentationForDelivery(
     {
       presentationCapabilities: outbound?.resolvePresentationCapabilities

@@ -24,10 +24,10 @@ import { createHostSandboxFsBridge } from "../../agents/test-helpers/host-sandbo
 import { resolveCurrentTurnImages } from "../../auto-reply/reply/current-turn-images.js";
 import { stageSandboxMedia } from "../../auto-reply/reply/stage-sandbox-media.js";
 import type { TemplateContext } from "../../auto-reply/templating.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { buildPersistedUserTurnMessage } from "../../sessions/user-turn-transcript.message.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   attachmentParams,
   prepareAttachmentFixture,
@@ -39,9 +39,9 @@ registerAgentSessionLoopTestLifecycle();
 
 it("keeps repeated uploads once through staging and replay", async () => {
   const count = 2;
-  await withOTestState({ label: "native-image-staging" }, async (state) => {
+  await withAurotroneTestState({ label: "native-image-staging" }, async (state) => {
     const bytes = createSolidPngBuffer(1, 1, { r: 255, g: 0, b: 0 });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: { workspace: state.workspaceDir } },
         defaults: {

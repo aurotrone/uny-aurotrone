@@ -1,16 +1,16 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   defineChannelSetupContract,
   type ChannelSetupAdapter,
   type ChannelSetupInput,
-} from "o/plugin-sdk/channel-setup";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   applyAccountNameToChannelSection,
   applySetupAccountConfigPatch,
   prepareScopedSetupConfig,
-} from "o/plugin-sdk/setup";
-import { createSetupInputPresenceValidator } from "o/plugin-sdk/setup-runtime";
+} from "aurotrone/plugin-sdk/setup";
+import { createSetupInputPresenceValidator } from "aurotrone/plugin-sdk/setup-runtime";
 import { normalizeMattermostBaseUrl } from "./mattermost/client.js";
 
 const channel = "mattermost" as const;
@@ -21,11 +21,11 @@ type MattermostSetupInput = ChannelSetupInput & {
 };
 
 export function applyMattermostSetupConfigPatch(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   name?: string;
   patch: Record<string, unknown>;
-}): OConfig {
+}): AurotroneConfig {
   return applySetupAccountConfigPatch({
     cfg: prepareScopedSetupConfig({
       cfg: params.cfg,

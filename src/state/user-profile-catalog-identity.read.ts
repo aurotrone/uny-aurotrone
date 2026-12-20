@@ -5,7 +5,7 @@ import {
   getSqliteReadOperationRevision,
   type SqliteReadOperationRevision,
 } from "../infra/sqlite-schema-facts.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import { selectStoredGitHubIdentities } from "./user-profile-github-identity.js";
 import { selectUserProfileDisplaysInDatabase } from "./user-profile-identity.read.js";
 import { projectUserProfileDisplay } from "./user-profiles-internal.js";

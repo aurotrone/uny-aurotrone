@@ -81,7 +81,7 @@ it("reuses complete actor context with the worker's byte bounds, anchors and rol
           type: "custom_message",
           id: "runtime-context",
           parentId: "model-snapshot",
-          customType: "o.runtime-context",
+          customType: "aurotrone.runtime-context",
           content: "Current synthetic runtime facts",
           display: false,
         },

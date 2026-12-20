@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { formatAudioTranscriptForAgent } from "../plugin-sdk/media-understanding-runtime.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { applyMediaUnderstanding } from "./apply.js";
@@ -10,7 +10,7 @@ import { transcribeAudioAttachments, transcribeFirstAudio } from "./audio-prefli
 import type { MediaUnderstandingProvider } from "./provider-types.js";
 import { createSafeAudioFixtureBuffer } from "./runner.test-utils.js";
 
-type AudioConfig = NonNullable<NonNullable<NonNullable<OConfig["tools"]>["media"]>["audio"]>;
+type AudioConfig = NonNullable<NonNullable<NonNullable<AurotroneConfig["tools"]>["media"]>["audio"]>;
 type SelectionOptions = {
   emptyFirst?: boolean;
   failFirst?: boolean;
@@ -38,13 +38,13 @@ async function audioFiles(dir: string, names: string[]) {
   );
 }
 
-function audioConfig(command: string, args: string[], audio: AudioConfig): OConfig {
+function audioConfig(command: string, args: string[], audio: AudioConfig): AurotroneConfig {
   return {
     plugins: { enabled: false },
     tools: { media: { models: [{ type: "cli", command, args, capabilities: ["audio"] }], audio } },
   };
 }
-function enrichAudio(ctx: MsgContext, cfg: OConfig, workspaceDir: string) {
+function enrichAudio(ctx: MsgContext, cfg: AurotroneConfig, workspaceDir: string) {
   return applyMediaUnderstanding({ ctx, cfg, workspaceDir, processingMode: "audio-only" });
 }
 vi.mock("../process/exec.js", async (importOriginal) => {
@@ -79,7 +79,7 @@ describe("audio preflight attachment handoff", () => {
   });
 
   it("forwards the selected workspace through preflight to the provider request", async () => {
-    await withTestDir({ prefix: "o-audio-preflight-workspace-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-audio-preflight-workspace-" }, async (dir) => {
       const media = await audioFiles(dir, ["voice.wav"]);
       const providers: Record<string, MediaUnderstandingProvider> = {
         fixture: {
@@ -92,7 +92,7 @@ describe("audio preflight attachment handoff", () => {
           },
         },
       };
-      const cfg: OConfig = { plugins: { enabled: false }, tools: { media: { audio: {} } } };
+      const cfg: AurotroneConfig = { plugins: { enabled: false }, tools: { media: { audio: {} } } };
       const ctx: MsgContext = { Body: "<media:audio>", media };
 
       const transcript = await transcribeFirstAudio({
@@ -115,7 +115,7 @@ describe("audio preflight attachment handoff", () => {
   ])(
     "keeps first-only preflight separate from %s",
     async (_name, attachments, emptyFirst, textField) => {
-      await withTestDir({ prefix: "o-audio-preflight-" }, async (dir) => {
+      await withTestDir({ prefix: "aurotrone-audio-preflight-" }, async (dir) => {
         const callsPath = path.join(dir, "calls.txt");
         const media = await audioFiles(dir, ["previous.wav", "first.wav", "second.wav"]);
         const cfg = audioConfig(
@@ -204,7 +204,7 @@ process.stdout.write(process.argv[3] === "empty" && name === "first.wav" ? "  \\
     "preserves configured %s through internal preflight and later enrichment",
     async (_name, attachments, expected, markers, options = {}) => {
       const { emptyFirst, failFirst, attachmentCount, previousImageFailure } = options;
-      await withTestDir({ prefix: "o-audio-selection-" }, async (dir) => {
+      await withTestDir({ prefix: "aurotrone-audio-selection-" }, async (dir) => {
         const calls: string[] = [];
         runExecMock.mockImplementation(async (_command, args: string[]) => {
           const attachmentPath = args[0];

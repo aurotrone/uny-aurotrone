@@ -15,11 +15,11 @@ import os from "node:os";
 import path from "node:path";
 import { text as readBody } from "node:stream/consumers";
 import { setTimeout as sleep } from "node:timers/promises";
-import { startOCrablineAdapter } from "@aurotrone/crabline";
+import { startAurotroneCrablineAdapter } from "@aurotrone/crabline";
 import { asRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import {
   createQaGatewayChild,
@@ -41,7 +41,7 @@ import { resolveDeliveryQueueAttemptCount } from "../../../../src/infra/delivery
 import { executeSqliteQuerySync } from "../../../../src/infra/kysely-sync.js";
 import { OUTBOUND_EXECUTABLE_QUEUE_NAMES } from "../../../../src/infra/outbound/delivery-queue-namespaces.js";
 import { projectOutboundDelivery } from "../../../../src/infra/outbound/delivery-queue-projection.js";
-import { withOStateDatabaseReadOnly } from "../../../../src/state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadOnly } from "../../../../src/state/aurotrone-state-db-readonly.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { readQaSubagentRuns } from "../../../helpers/qa-subagent-runs.js";
 import {
@@ -66,7 +66,7 @@ type WireWrite = {
   accepted?: { id: string; text: string };
   identityOmitted?: true;
 };
-type CrablineAdapter = Awaited<ReturnType<typeof startOCrablineAdapter>>;
+type CrablineAdapter = Awaited<ReturnType<typeof startAurotroneCrablineAdapter>>;
 type Cleanup = () => Promise<void>;
 type Gateway = Awaited<ReturnType<ReturnType<typeof createQaGatewayChild>["start"]>>;
 
@@ -115,7 +115,7 @@ async function createPresentationTransport(
   options?: Parameters<typeof startPresentationApi>[3],
 ) {
   const writes: WireWrite[] = [];
-  const adapter = await startOCrablineAdapter({
+  const adapter = await startAurotroneCrablineAdapter({
     channel,
     recorderPath: path.join(directory, "provider.jsonl"),
   });
@@ -226,8 +226,8 @@ async function injectProviderMessage(
   return response;
 }
 
-function createGroupOnlyGatewayConfig(adapter: CrablineAdapter): OConfig {
-  const config = adapter.createGatewayConfig() as OConfig;
+function createGroupOnlyGatewayConfig(adapter: CrablineAdapter): AurotroneConfig {
+  const config = adapter.createGatewayConfig() as AurotroneConfig;
   if (config.channels?.discord) {
     const discord = config.channels.discord;
     discord.dm = { ...discord.dm, enabled: false };
@@ -547,12 +547,12 @@ function sendCompletionResponse(response: ServerResponse, marker: string, sequen
 }
 
 function progressConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   channel: "discord" | "slack",
   native: boolean,
   toolProgress: boolean,
   compact = false,
-): OConfig {
+): AurotroneConfig {
   const streaming = {
     mode: "progress" as const,
     progress: {
@@ -607,7 +607,7 @@ function progressCase(
 async function writePluginManifest(directory: string, id: string) {
   await fs.mkdir(directory);
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -617,10 +617,10 @@ async function writePluginManifest(directory: string, id: string) {
 }
 
 function pluginConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   id: string,
   directory: string,
-): OConfig["plugins"] {
+): AurotroneConfig["plugins"] {
   return {
     ...config.plugins,
     allow: [...(config.plugins?.allow ?? []), id],
@@ -662,7 +662,7 @@ async function startTablePresentationFixture(
     await writePluginManifest(mutationPluginDir, mutationPluginId);
     await fs.writeFile(
       path.join(mutationPluginDir, "index.mjs"),
-      `import { applySessionEntryPatch, getSessionEntryAsync, listSessionEntriesAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+      `import { applySessionEntryPatch, getSessionEntryAsync, listSessionEntriesAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 export default {
   id: "${mutationPluginId}",
   register(api) {
@@ -1329,7 +1329,7 @@ describe("channel progress presentation through an isolated Gateway", () => {
       ...presentationGatewayOptions(adapter, api, `http://127.0.0.1:${providerPort}/v1`),
       transport: {
         requiredPluginIds: adapter.requiredPluginIds,
-        createGatewayConfig: () => adapter.createGatewayConfig() as OConfig,
+        createGatewayConfig: () => adapter.createGatewayConfig() as AurotroneConfig,
       },
       mutateConfig: (config) => {
         const configured = progressConfig(config, "slack", false, true);
@@ -1729,7 +1729,7 @@ describe("channel progress presentation through an isolated Gateway", () => {
       task = taskRuns[0];
       const run = task;
       delivery = run?.childSessionKey === childSessionKey ? run?.delivery : undefined;
-      const pendingRows = withOStateDatabaseReadOnly(
+      const pendingRows = withAurotroneStateDatabaseReadOnly(
         (database) =>
           executeSqliteQuerySync(
             database.db,
@@ -1972,7 +1972,7 @@ describe("channel progress presentation through an isolated Gateway", () => {
       if (!tools && channel === "slack" && native) {
         const ownRows = progressWrites
           .flatMap(({ body }) => readChunks(body.chunks))
-          .filter((chunk) => chunk.type === "task_update" && chunk.id !== "o_summary");
+          .filter((chunk) => chunk.type === "task_update" && chunk.id !== "aurotrone_summary");
         expect(JSON.stringify(ownRows)).not.toMatch(expectedToolRow);
       } else if (!tools) {
         expect(progressText).not.toMatch(expectedToolRow);
@@ -2023,7 +2023,7 @@ describe("channel progress presentation through an isolated Gateway", () => {
       if (channel === "slack" && native) {
         const toolRows = tasks.filter(
           (task) =>
-            task.id !== "o_summary" &&
+            task.id !== "aurotrone_summary" &&
             nativeToolTitle.test(readStringValue(task.title) ?? ""),
         );
         expect(toolRows.length > 0).toBe(tools);

@@ -7,24 +7,24 @@ import { readSessionArchiveText } from "../../../test/helpers/session-archive.js
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import * as queue from "../../shared/store-writer-queue.js";
-import { closeCachedOAgentDatabase } from "../../state/o-agent-db-lifecycle.js";
-import { clearOAgentDatabaseValidationCache } from "../../state/o-agent-db-validation-cache.js";
+import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { clearAurotroneAgentDatabaseValidationCache } from "../../state/aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { drainSessionDiskBudgetWorkers } from "./disk-budget-runtime.js";
 import * as diskBudget from "./disk-budget.js";
 import { appendTranscriptMessage, resetSessionEntryLifecycle } from "./session-accessor.js";
@@ -45,7 +45,7 @@ import {
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 
-const states: OTestState[] = [];
+const states: AurotroneTestState[] = [];
 const work: Promise<unknown>[] = [];
 const releaseGates: Array<() => void> = [];
 afterEach(async () => {
@@ -55,10 +55,10 @@ afterEach(async () => {
   await Promise.allSettled(work.splice(0));
   vi.restoreAllMocks();
   await drainSessionDiskBudgetWorkers();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   for (const state of states.splice(0).toReversed()) {
     await state.cleanup();
@@ -91,7 +91,7 @@ function currentRow(databasePath: string, sessionKey: string) {
 }
 
 async function makeState(scenario: "minimal" | "empty" = "minimal") {
-  const state = await createOTestState({ layout: "state-only", scenario });
+  const state = await createAurotroneTestState({ layout: "state-only", scenario });
   states.push(state);
   return state;
 }
@@ -149,7 +149,7 @@ it.each([
         : state.path("custom", layout === "shared" ? "shared.sqlite" : "sessions.json");
     fs.mkdirSync(path.dirname(storePath), { recursive: true });
     if (layout === "shared") {
-      openOAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+      openAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
     }
     const sessionKey =
       victim === "cap-entry"
@@ -197,12 +197,12 @@ it.each([
       env: state.env,
     };
     const forgetCachedDatabase = () => {
-      const cached = getOAgentDatabaseIfOpen(databaseOptions);
+      const cached = getAurotroneAgentDatabaseIfOpen(databaseOptions);
       if (cached) {
-        closeCachedOAgentDatabase(cached);
+        closeCachedAurotroneAgentDatabase(cached);
       }
-      clearOAgentDatabaseValidationCache(state.root);
-      expect(getOAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
+      clearAurotroneAgentDatabaseValidationCache(state.root);
+      expect(getAurotroneAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
     };
     forgetCachedDatabase();
 
@@ -377,7 +377,7 @@ it.each([
       .map((walkEntry) => walkEntry.relativePath)
       .map(String)
       .toSorted();
-    const successorStatePath = resolveOStateSqlitePath({
+    const successorStatePath = resolveAurotroneStateSqlitePath({
       AUROTRONE_STATE_DIR: trigger === "relative-kick" ? path.join(successor, "state") : successor,
     });
     const successorRow = (sql: string) =>
@@ -440,7 +440,7 @@ it("skips an originating incognito budget kick without disk or background work",
   const state = await makeState("empty");
   const successor = state.path("successor-state");
   fs.mkdirSync(successor);
-  const sentinel = resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env });
+  const sentinel = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
   const queueSpy = vi.spyOn(queue, "runQueuedStoreWrite");
   const measureSpy = vi.spyOn(diskBudget, "measureSessionPhysicalDiskUsage");
   kickSessionHistoryDiskBudgetMaintenance({

@@ -3,7 +3,7 @@ import path from "node:path";
 import { Command } from "commander";
 import { afterAll, afterEach, beforeEach, expect, it } from "vitest";
 import { channelFixtureSource, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { loadOPluginCliRegistry, loadOPlugins } from "./loader.js";
+import { loadAurotronePluginCliRegistry, loadAurotronePlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   inlineChannelPluginEntryFactorySource,
@@ -13,7 +13,7 @@ import {
   writePlugin,
   writePluginMetadata,
 } from "./loader.test-fixtures.js";
-import type { OPluginCliRootCommandDescriptor } from "./types.js";
+import type { AurotronePluginCliRootCommandDescriptor } from "./types.js";
 
 beforeEach(useNoBundledPlugins);
 afterEach(resetPluginLoaderTestStateForTest);
@@ -25,7 +25,7 @@ function pluginConfig(file: string, id: string) {
 
 function cliBody(
   id: string,
-  descriptors: OPluginCliRootCommandDescriptor[],
+  descriptors: AurotronePluginCliRootCommandDescriptor[],
   commands?: string[],
 ) {
   return `module.exports = { id: ${JSON.stringify(id)}, register(api) {
@@ -77,7 +77,7 @@ it.each(["explicit", "auto", "denied", "disabled"] as const)(
       autoEnabledReasons:
         policy === "auto" ? { [targetId]: ["configured fixture", "selected fixture"] } : undefined,
     };
-    const registry = await loadOPluginCliRegistry(options);
+    const registry = await loadAurotronePluginCliRegistry(options);
     const enabled = policy === "explicit" || policy === "auto";
     const reasons = {
       auto: "configured fixture; selected fixture",
@@ -121,7 +121,7 @@ it("keeps an explicit empty CLI metadata registry authoritative", async () => {
     filename: "index.cjs",
     body: 'module.exports = { id: "empty-scope", register(api) { api.registerCli(() => {}, { commands: ["empty-scope"] }); } };',
   });
-  const registry = await loadOPluginCliRegistry({
+  const registry = await loadAurotronePluginCliRegistry({
     config: pluginConfig(plugin.file, plugin.id),
     manifestRegistry: { plugins: [], diagnostics: [] },
     installRecords: {},
@@ -152,7 +152,7 @@ module.exports = { id: "packaged-cli-metadata", register() {} };`,
     ]),
   );
 
-  const registry = await loadOPluginCliRegistry({
+  const registry = await loadAurotronePluginCliRegistry({
     config: pluginConfig(pluginDir, plugin.id),
   });
 
@@ -216,13 +216,13 @@ module.exports = defineChannelPluginEntry({
     },
   };
   const registry = full
-    ? loadOPlugins({
+    ? loadAurotronePlugins({
         config,
         activate: false,
         cache: false,
         channelPluginLoadIntent: "full",
       })
-    : await loadOPluginCliRegistry({ config });
+    : await loadAurotronePluginCliRegistry({ config });
   expect(fs.existsSync(fullMarker)).toBe(full);
   expect(fs.existsSync(setupMarker)).toBe(false);
   expect(registry.plugins.find((entry) => entry.id === id)?.status).toBe("loaded");
@@ -250,7 +250,7 @@ it("sanitizes plugin CLI descriptor descriptions and rejects unsafe command name
     ),
   });
 
-  const registry = await loadOPluginCliRegistry({
+  const registry = await loadAurotronePluginCliRegistry({
     cache: false,
     config: pluginConfig(plugin.dir, plugin.id),
   });
@@ -283,8 +283,8 @@ it("normalizes nested commands without root-only machine-output metadata", async
   });
   const config = pluginConfig(plugin.file, plugin.id);
 
-  const metadataRegistry = await loadOPluginCliRegistry({ cache: false, config });
-  const fullRegistry = loadOPlugins({ cache: false, config });
+  const metadataRegistry = await loadAurotronePluginCliRegistry({ cache: false, config });
+  const fullRegistry = loadAurotronePlugins({ cache: false, config });
   for (const registry of [metadataRegistry, fullRegistry]) {
     expect(
       registry.plugins.find((entry) => entry.id === "machine-output-cli")?.cliCommands,

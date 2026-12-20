@@ -55,14 +55,14 @@ export type GithubIssueSubmitHooks = GithubIssueReconcileHooks & {
 };
 
 const GITHUB_REPOSITORY = "github.com/aurotrone/aurotrone";
-const GITHUB_REPOSITORY_ISSUES_API = "repos/o/o/issues";
+const GITHUB_REPOSITORY_ISSUES_API = "repos/aurotrone/aurotrone/issues";
 const GITHUB_ISSUE_CREATE_TIMEOUT_MS = 30_000;
 const GITHUB_OUTPUT_MAX_BYTES = 1024 * 1024;
 const GITHUB_ISSUE_BODY_MAX_BYTES = 20_000;
 const GITHUB_ISSUE_TITLE_MAX_BYTES = 512;
 const GITHUB_PREFILL_URL_MAX_BYTES = 8_000;
 const GITHUB_BODY_TRUNCATED_SUFFIX = "\n\n...<truncated>";
-const GITHUB_MARKER_RE = /^o-report:[a-f0-9]{64}$/u;
+const GITHUB_MARKER_RE = /^aurotrone-report:[a-f0-9]{64}$/u;
 const GITHUB_AUTH_ARGS = ["auth", "status", "--active", "--hostname", "github.com"] as const;
 const inflightSubmissions = new Map<string, Promise<GithubIssueSubmitResult>>();
 
@@ -89,7 +89,7 @@ function prepareGithubIssueBrowserFallback(
 export function prepareGithubIssue(input: { body: string; title: string }) {
   const title = boundUtf8(input.title, GITHUB_ISSUE_TITLE_MAX_BYTES);
   const boundedBody = boundUtf8(input.body, GITHUB_ISSUE_BODY_MAX_BYTES);
-  const marker = `o-report:${createHash("sha256")
+  const marker = `aurotrone-report:${createHash("sha256")
     .update(title)
     .update("\0")
     .update(boundedBody)
@@ -126,7 +126,7 @@ function createdIssueUrl(value: unknown): string | undefined {
       url.origin === "https://github.com" &&
       !url.search &&
       !url.hash &&
-      /^\/o\/o\/issues\/\d+$/u.test(url.pathname)
+      /^\/aurotrone\/aurotrone\/issues\/\d+$/u.test(url.pathname)
     ) {
       return url.toString();
     }

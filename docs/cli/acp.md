@@ -115,7 +115,7 @@ aurotrone acp client
 aurotrone acp client --server-args --url wss://gateway-host:18789 --token-file ~/.aurotrone/gateway.token
 
 # Override the server command (default: aurotrone)
-aurotrone acp client --server "node" --server-args o.mjs acp --url ws://127.0.0.1:19001
+aurotrone acp client --server "node" --server-args aurotrone.mjs acp --url ws://127.0.0.1:19001
 ```
 
 Permission model (client debug mode):
@@ -202,7 +202,7 @@ Each ACP session maps to a single Gateway session key. One agent can have many s
 
 Per-session `mcpServers` are not supported in bridge mode. If an ACP client sends them during `newSession` or `loadSession`, the bridge returns a clear error instead of silently ignoring them.
 
-If you want ACPX-backed sessions to see Aurotrone plugin tools or selected built-in tools such as `cron`, enable the gateway-side ACPX MCP bridges instead of trying to pass per-session `mcpServers`. See [ACP Agents](/tools/acp-agents-setup#plugin-tools-mcp-bridge) and [Aurotrone tools MCP bridge](/tools/acp-agents-setup#o-tools-mcp-bridge).
+If you want ACPX-backed sessions to see Aurotrone plugin tools or selected built-in tools such as `cron`, enable the gateway-side ACPX MCP bridges instead of trying to pass per-session `mcpServers`. See [ACP Agents](/tools/acp-agents-setup#plugin-tools-mcp-bridge) and [Aurotrone tools MCP bridge](/tools/acp-agents-setup#aurotrone-tools-mcp-bridge).
 
 ## Use from `acpx` (Codex, Claude, other ACP clients)
 
@@ -247,7 +247,7 @@ If you want `acpx aurotrone` to target a specific Gateway and session key every 
 For a repo-local Aurotrone checkout, use the direct CLI entrypoint instead of the dev runner so the ACP stream stays clean:
 
 ```bash
-env AUROTRONE_HIDE_BANNER=1 AUROTRONE_SUPPRESS_NOTES=1 node o.mjs acp ...
+env AUROTRONE_HIDE_BANNER=1 AUROTRONE_SUPPRESS_NOTES=1 node aurotrone.mjs acp ...
 ```
 
 This is the easiest way to let Codex, Claude Code, or another ACP-aware client pull contextual information from an Aurotrone agent without scraping a terminal.

@@ -11,7 +11,7 @@ import {
   getResolvedConfigEnvSecretRef,
   setConfigResolutionFacts,
 } from "../../../config/resolution-facts.js";
-import { writeOConfig } from "../../../config/test-helpers.js";
+import { writeAurotroneConfig } from "../../../config/test-helpers.js";
 import type { ConfigFileSnapshot } from "../../../config/types.js";
 import {
   readDeferredPluginMigrations,
@@ -23,7 +23,7 @@ import { withPluginGenerationSourceCustody } from "../../../plugins/plugin-gener
 import * as pluginModuleLoader from "../../../plugins/plugin-module-loader-cache.js";
 import { seedInstalledPluginIndex } from "../../../plugins/test-helpers/installed-plugin-index.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { withDoctorConfigPreflightHome } from "../../doctor-config-preflight.test-support.js";
 import { createTestConfigSnapshot } from "../../test-runtime-config-helpers.js";
 import {
@@ -100,7 +100,7 @@ describe("automatic config repair", () => {
   ])(
     "preserves legacy X Search preferences for %s across repair and reload",
     async (model, target) => {
-      await withOTestState({ label: "doctor-x-search" }, async (state) => {
+      await withAurotroneTestState({ label: "doctor-x-search" }, async (state) => {
         const settings = {
           enabled: false,
           model,
@@ -128,7 +128,7 @@ describe("automatic config repair", () => {
   );
 
   it("doctor --fix preserves an unstamped config's implicit primary without prior state", async () => {
-    await withOTestState({ label: "doctor-unstamped-primary" }, async (state) => {
+    await withAurotroneTestState({ label: "doctor-unstamped-primary" }, async (state) => {
       await state.writeConfig(
         idleConfig({
           plugins: { enabled: false },
@@ -146,7 +146,7 @@ describe("automatic config repair", () => {
         }),
       );
       expect(
-        await fs.stat(state.statePath("state", "o.sqlite")).catch(() => null),
+        await fs.stat(state.statePath("state", "aurotrone.sqlite")).catch(() => null),
       ).toBeNull();
       const snapshot = await readFixture(state.configPath);
       const plan = await requireRepair(snapshot);
@@ -170,7 +170,7 @@ describe("automatic config repair", () => {
         return loadModule(options);
       });
     onTestFinished(() => nativeRepair.mockRestore());
-    await withOTestState({ prefix: "o-channel-owner-repair-" }, async (state) => {
+    await withAurotroneTestState({ prefix: "aurotrone-channel-owner-repair-" }, async (state) => {
       await state.writeConfig({
         agents: { list: [{ id: "${LEGACY_CHANNEL_AGENT}" }, { id: "main" }] },
         channels: { telegram: { botToken: "123456:synthetic-owner" } },
@@ -256,7 +256,7 @@ describe("automatic config repair", () => {
           ),
           fs.writeFile(path.join(root, "index.mjs"), "export default { register() {} };"),
           fs.writeFile(
-            path.join(root, "o.plugin.json"),
+            path.join(root, "aurotrone.plugin.json"),
             JSON.stringify({
               id: "pending-owner",
               configSchema: { type: "object" },
@@ -368,7 +368,7 @@ describe("automatic config repair", () => {
       const outputPath = browser ? "browser.executablePath" : "memory.search.remote.apiKey";
       await withDoctorConfigPreflightHome((home) =>
         withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", ...env }, async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             ...config,
             ...(!browser ? { messages: { queue: { allowCollaborativeSteering: steering } } } : {}),
             gateway: { mode: "local" },
@@ -409,9 +409,9 @@ describe("automatic config repair", () => {
   });
 
   it("projects legacy backup roots without touching the shared state database", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-startup-repair-preview-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-startup-repair-preview-"));
     try {
-      await fs.mkdir(path.join(root, "state", "o.sqlite"), { recursive: true });
+      await fs.mkdir(path.join(root, "state", "aurotrone.sqlite"), { recursive: true });
       await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
         const snapshot = invalidSnapshot(
           {

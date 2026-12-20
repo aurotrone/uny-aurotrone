@@ -1,5 +1,5 @@
 import type { Relay } from "nostr-tools";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openBuzzRelaySubscription, queryBuzzRelaySnapshot } from "./relay-subscription.js";
 

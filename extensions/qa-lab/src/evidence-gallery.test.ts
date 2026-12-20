@@ -165,7 +165,7 @@ describe("evidence gallery", () => {
     absoluteEntry.result = {
       status: "blocked",
       failure: {
-        reason: `Command failed at ${repoRoot}/o.mjs and file://${repoRoot}/trace.log`,
+        reason: `Command failed at ${repoRoot}/aurotrone.mjs and file://${repoRoot}/trace.log`,
       },
     };
     absoluteEntry.coverage = [{ id: "qa-lab.absolute-artifact-path", role: `${repoRoot}/role` }];
@@ -207,7 +207,7 @@ describe("evidence gallery", () => {
       id: "<repo-root>/qa-lab.absolute-artifact-path",
       kind: "<repo-root>/vitest-test",
       title: "Absolute artifact path at <repo-root>",
-      failureReason: "Command failed at <repo-root>/o.mjs and file://<repo-root>/trace.log",
+      failureReason: "Command failed at <repo-root>/aurotrone.mjs and file://<repo-root>/trace.log",
     });
     expect(model.profile).toBe("<repo-root>/qa-profile");
     expect(JSON.stringify(model)).not.toContain(repoRoot);
@@ -294,7 +294,7 @@ describe("evidence gallery", () => {
     });
     await writeJson(path.join(runDir, "release-ledger.json"), { counts: matrixCounts });
     await writeJson(path.join(suiteDir, QA_EVIDENCE_FILENAME), {
-      kind: "o.qa.evidence-summary",
+      kind: "aurotrone.qa.evidence-summary",
       schemaVersion: 2,
       generatedAt: "2026-06-17T12:00:00.000Z",
       evidenceMode: "full",
@@ -459,7 +459,7 @@ describe("evidence gallery", () => {
     await writeJson(evidencePath, collisionEvidence);
     await expect(resolveArtifact("escape.log")).rejects.toThrow("Evidence artifact not found.");
     await expect(
-      buildQaEvidenceGalleryModel({ evidencePath: "/tmp/not-o-evidence.json", repoRoot }),
+      buildQaEvidenceGalleryModel({ evidencePath: "/tmp/not-aurotrone-evidence.json", repoRoot }),
     ).rejects.toThrow("Evidence path not found.");
   });
 });

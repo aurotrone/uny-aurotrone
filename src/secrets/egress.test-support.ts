@@ -4,7 +4,7 @@ import { beforeEach, vi } from "vitest";
 import type { startSecretEgressProxyWorker } from "./egress-proxy/proxy-worker.js";
 
 export const publicCa = "synthetic-public-ca-bundle";
-export const hostProxy = "http://o:synthetic-proxy-token@127.0.0.1:12345";
+export const hostProxy = "http://aurotrone:synthetic-proxy-token@127.0.0.1:12345";
 
 const startProxy = vi.hoisted(() => vi.fn<typeof startSecretEgressProxyWorker>());
 export { startProxy };

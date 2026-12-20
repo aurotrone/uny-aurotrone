@@ -3,7 +3,7 @@ import {
   findForeignLaunchdJobs,
   type ForeignLaunchdJob,
 } from "../../daemon/launchd-foreign-jobs.js";
-import type { StaleOUpdateLaunchdJob } from "../../daemon/launchd.js";
+import type { StaleAurotroneUpdateLaunchdJob } from "../../daemon/launchd.js";
 import {
   readGatewayForcedRestartSummary,
   type GatewayForcedRestartSummary,
@@ -12,7 +12,7 @@ import { formatErrorMessage } from "../../infra/errors.js";
 import { redactSupportDiagnosticLine } from "../../logging/diagnostic-support-redaction.js";
 
 type LaunchdJobDiagnostics = {
-  staleUpdateLaunchdJobs?: StaleOUpdateLaunchdJob[];
+  staleUpdateLaunchdJobs?: StaleAurotroneUpdateLaunchdJob[];
   staleLaunchdInspectionError?: string;
   foreignLaunchdJobs?: ForeignLaunchdJob[];
   foreignLaunchdInspectionError?: string;
@@ -26,8 +26,8 @@ export async function gatherLaunchdJobDiagnostics(
   const diagnostics: LaunchdJobDiagnostics = {};
   if (deep) {
     try {
-      const { findStaleOUpdateLaunchdJobs } = await import("../../daemon/launchd.js");
-      const stale = await findStaleOUpdateLaunchdJobs(env);
+      const { findStaleAurotroneUpdateLaunchdJobs } = await import("../../daemon/launchd.js");
+      const stale = await findStaleAurotroneUpdateLaunchdJobs(env);
       if (stale.length) {
         diagnostics.staleUpdateLaunchdJobs = stale;
       }

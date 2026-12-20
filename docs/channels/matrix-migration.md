@@ -13,7 +13,7 @@ For most users, the upgrade is in place:
 - the plugin stays `@aurotrone/matrix`
 - the channel stays `matrix`
 - your config stays under `channels.matrix`
-- cached credentials move into the shared `state/o.sqlite` plugin state
+- cached credentials move into the shared `state/aurotrone.sqlite` plugin state
 - runtime state stays under `~/.aurotrone/matrix/`
 
 You do not need to rename config keys or reinstall the plugin under a new name.

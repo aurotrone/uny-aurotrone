@@ -14,7 +14,7 @@ import {
   type SignedStatement,
   type StatementSigner,
   type UnlinkAuroResponse,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 
 export class DiscoveryRequestError extends Error {
   constructor(

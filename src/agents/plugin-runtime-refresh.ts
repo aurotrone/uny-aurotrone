@@ -13,7 +13,7 @@ type Refresh = {
   getSupersededRuntimeRetries?: () => number;
 };
 
-const refreshScope = new AsyncContext<Refresh>(Symbol.for("o.agentPluginRuntimeRefresh"));
+const refreshScope = new AsyncContext<Refresh>(Symbol.for("aurotrone.agentPluginRuntimeRefresh"));
 
 export function captureAgentPluginRuntimeRefresh() {
   const owner = refreshScope.getStore();

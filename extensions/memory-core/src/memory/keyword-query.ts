@@ -1,6 +1,6 @@
-import type { TextQuery } from "o/plugin-sdk/database-engine-worker-runtime";
-import { extractKeywords } from "o/plugin-sdk/memory-core-host-engine-knn";
-import { normalizeStringEntries, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import type { TextQuery } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import { extractKeywords } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type FtsCanonicalTokenizer = "unicode61" | "trigram";
 

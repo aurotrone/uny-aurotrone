@@ -1,8 +1,8 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { applyProviderAuthConfigPatch } from "o/plugin-sdk/provider-auth";
-import type { WizardPrompter } from "o/plugin-sdk/setup";
-import { jsonResponse, requestBodyText, requestUrl } from "o/plugin-sdk/test-env";
-import { oversizedJsonResponse } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
+import type { WizardPrompter } from "aurotrone/plugin-sdk/setup";
+import { jsonResponse, requestBodyText, requestUrl } from "aurotrone/plugin-sdk/test-env";
+import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOllamaModelDefinition } from "./provider-models.js";
 import { ensureOllamaModelPulled, promptAndConfigureOllama } from "./setup.js";
@@ -25,8 +25,8 @@ const fetchWithSsrFGuardMock = vi.hoisted(() =>
   })),
 );
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (...args: Parameters<typeof actual.fetchWithSsrFGuard>) =>

@@ -33,14 +33,14 @@ permission UI unless a different presentation mode is intended.
 For background Accessibility automation and window-ID capture, launch the app
 binary with `--no-activate --chat` (or `--dashboard`). Windows remain behind the
 active app; macOS permission/file dialogs and interactive Keychain access are
-deferred. See [launch and debugging](https://docs.o.ai/platforms/mac/webchat#launch-and-debugging).
+deferred. See [launch and debugging](https://docs.aurotrone.ai/platforms/mac/webchat#launch-and-debugging).
 
 ## App profiles
 
 Launch a separately configured app instance with the same profile name used by the CLI:
 
 ```bash
-AUROTRONE_PROFILE=work /Applications/O.app/Contents/MacOS/O
+AUROTRONE_PROFILE=work /Applications/Aurotrone.app/Contents/MacOS/Aurotrone
 ```
 
 Profile names use 1–64 lowercase letters, numbers, underscores, or hyphens and
@@ -84,7 +84,7 @@ state and profile for the app and CLI; do not put credentials in the command lin
 The app accepts the same identity-only contract for all three catalog families:
 
 ```text
-aurotrone://plugins/install?name=o-hello-world
+aurotrone://plugins/install?name=aurotrone-hello-world
 aurotrone://skills/install?name=%40alice%2Fcalendar
 aurotrone://templates/install?name=%40maker%2Ftravel-planner
 ```
@@ -147,8 +147,8 @@ later** starts no Gateway; it ends on a short ready page, along with node and
 browser-Gateway completions.
 
 Native Aurotrone ID enrollment is not implemented in this build. The production
-`OnboardingOIDService` reports that limitation; it cannot report a linked
-assistant or an approved device. The native views support injected service results
+`OnboardingAurotroneIDService` reports that limitation; it cannot report a linked
+auro or an approved device. The native views support injected service results
 for design/testing. Recovery-kit saving, account sign-in, and native node/operator
 transports still need their credential-owning implementations. Node approval and
 chat approval are separate stages: the six-digit node code does not grant chat
@@ -161,7 +161,7 @@ The 535-point page area vertically centers shorter pages in production; the
 resulting title gaps are not compressed for screenshots. Navigation is omitted
 rather than presenting an unverified connection as complete. The evidence label
 sits below the content rectangle.
-`OnboardingOIDRenderTests` captures the actual 574-point-wide sheet view
+`OnboardingAurotroneIDRenderTests` captures the actual 574-point-wide sheet view
 at its intrinsic height, including Close and without an onboarding mascot. Its
 synthetic service states and missing dependencies are labeled explicitly; they
 are not successful enrollment evidence. Both are opt-in through
@@ -179,7 +179,7 @@ Development bundle (signed but not notarized):
 scripts/package-mac-app.sh
 ```
 
-This creates `dist/O.app` and signs it via `scripts/codesign-mac-app.sh`.
+This creates `dist/Aurotrone.app` and signs it via `scripts/codesign-mac-app.sh`.
 It is not a distribution artifact. For a notarized app ZIP and DMG, use:
 
 ```bash
@@ -195,7 +195,7 @@ notarization credentials, and its archive is not a general-download artifact.
 scripts/mac-elevation-host.sh package \
   --peekaboo-source-commit <full-peekaboo-sha>
 cd dist/elevation-host
-export PREFIX="O-<full-o-sha>-Peekaboo-<full-peekaboo-sha>-stable"
+export PREFIX="Aurotrone-<full-aurotrone-sha>-Peekaboo-<full-peekaboo-sha>-stable"
 export INSTALLER_SHA256="<authenticated-installer-sha256>"
 export RECEIPT_SHA256="<authenticated-receipt-sha256>"
 [[ "$(shasum -a 256 "$PREFIX-installer.sh" | awk '{print $1}')" == "$INSTALLER_SHA256" ]] || exit 1
@@ -206,17 +206,17 @@ shasum -a 256 -c "$PREFIX-installer.sh.sha256"
   --receipt "$PREFIX.json" \
   --receipt-sha256 "$RECEIPT_SHA256"
 ./"$PREFIX-installer.sh" migration-plan \
-  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.o.node.plist"
+  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.aurotrone.node.plist"
 ./"$PREFIX-installer.sh" install \
   --archive "$PREFIX.zip" \
   --receipt "$PREFIX.json" \
   --receipt-sha256 "$RECEIPT_SHA256" \
-  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.o.node.plist"
+  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.aurotrone.node.plist"
 ./"$PREFIX-installer.sh" status --state-dir "<existing-state-dir>"
 ```
 
 The elevation package is ZIP-only, notarized and stapled, contains exactly
-`O.app`, omits Apple Events entitlements, records an immutable receipt,
+`Aurotrone.app`, omits Apple Events entitlements, records an immutable receipt,
 and verifies a freshly extracted copy. The same source-addressed artifact set
 includes a portable installer copied from that exact Git commit plus separate
 archive and installer checksum files. Transfer the archive, receipt, portable
@@ -234,10 +234,10 @@ paired macOS node identity in the selected state directory. Use
 running background app with no LaunchAgent, use the explicit
 `--adopt-running-app` plan/install option instead. The installer copies no token
 or password: it preserves only the state and config ownership paths, then
-requires the same node identity to reconnect as `o-macos/node` with the
+requires the same node identity to reconnect as `aurotrone-macos/node` with the
 new app version and computer-use capabilities before committing. Installation owns the separate
-`ai.o.mac.elevation-host` launchd job with `RunAtLoad` and `KeepAlive`.
-It refuses to replace or race the ordinary `ai.o.mac` Launch at login
+`ai.aurotrone.mac.elevation-host` launchd job with `RunAtLoad` and `KeepAlive`.
+It refuses to replace or race the ordinary `ai.aurotrone.mac` Launch at login
 job. `recover` restores the recorded prior bundle after a failed cutover;
 `uninstall` removes only the elevation job and preserves the app, state,
 Keychain, TCC, and recovery receipt. Installation exits successfully once the

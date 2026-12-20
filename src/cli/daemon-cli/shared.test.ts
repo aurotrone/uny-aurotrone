@@ -62,11 +62,11 @@ describe("renderGatewayServiceStartHints", () => {
   it("prepends a single container restart hint when AUROTRONE_CONTAINER_HINT is set", () => {
     expect(
       renderGatewayServiceStartHints({
-        AUROTRONE_CONTAINER_HINT: "o-demo-container",
+        AUROTRONE_CONTAINER_HINT: "aurotrone-demo-container",
         AUROTRONE_PROFILE: "work",
       } as NodeJS.ProcessEnv),
     ).toEqual([
-      "Restart the container or the service that manages it for o-demo-container.",
+      "Restart the container or the service that manages it for aurotrone-demo-container.",
     ]);
   });
 });
@@ -79,7 +79,7 @@ describe("filterContainerGenericHints", () => {
           "systemd user services are unavailable; install/enable systemd or run the gateway under your supervisor.",
           "If you're in a container, run the gateway in the foreground instead of `aurotrone gateway`.",
         ],
-        { AUROTRONE_CONTAINER_HINT: "o-demo-container" } as NodeJS.ProcessEnv,
+        { AUROTRONE_CONTAINER_HINT: "aurotrone-demo-container" } as NodeJS.ProcessEnv,
       ),
     ).toStrictEqual([]);
   });

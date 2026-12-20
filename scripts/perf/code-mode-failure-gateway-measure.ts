@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import {
@@ -111,7 +111,7 @@ if (values.reuse) {
   env = generated.env;
   writeFileSync(markerPath, JSON.stringify(fixture, null, 2) + "\n");
 }
-const config = JSON.parse(readFileSync(configPath, "utf8")) as OConfig;
+const config = JSON.parse(readFileSync(configPath, "utf8")) as AurotroneConfig;
 applyMockOpenAiModelConfig(config, { mockPort: providerPort, modelRef: `openai/${model}` });
 config.models!.providers!.openai!.api = "openai-completions";
 for (const item of config.models!.providers!.openai!.models) {
@@ -449,7 +449,7 @@ try {
         memoryAfter: after.memory,
         allocation,
         records,
-        agentDatabaseBytes: statSync(path.join(root, "agents/main/agent/o-agent.sqlite"))
+        agentDatabaseBytes: statSync(path.join(root, "agents/main/agent/aurotrone-agent.sqlite"))
           .size,
       },
       null,

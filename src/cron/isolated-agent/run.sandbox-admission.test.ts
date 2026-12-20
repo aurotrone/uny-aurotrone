@@ -7,7 +7,7 @@ import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-su
 import { buildDefaultTestCliBackend } from "../../agents/cli-runner.test-helpers.js";
 import { FailoverError } from "../../agents/failover-error.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ScheduledOccurrence } from "../scheduled-occurrence.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "../scheduled-occurrence.test-support.js";
 import { makeIsolatedAgentJobFixture, makeIsolatedAgentParamsFixture } from "./job-fixtures.js";
@@ -25,7 +25,7 @@ const actualCliRunner = await vi.importActual<typeof import("../../agents/cli-ru
 const sessionId = "cron-sandbox-admission-session";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-type AgentDefaults = NonNullable<OConfig["agents"]>["defaults"];
+type AgentDefaults = NonNullable<AurotroneConfig["agents"]>["defaults"];
 
 describe("cron isolated-agent sandbox placement admission", () => {
   setupRunCronIsolatedAgentTurnSuite();
@@ -41,7 +41,7 @@ describe("cron isolated-agent sandbox placement admission", () => {
     } = {},
   ) {
     const { model, sessionKey = "existing-cron-session", agentModel, occurrence } = options;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: path.join(tempDir, "sessions.json") },
       agents: {
         defaults,
@@ -88,7 +88,7 @@ describe("cron isolated-agent sandbox placement admission", () => {
       version: 42,
     });
     harness.resolveAgentConfigMock.mockImplementation(
-      (cfg: OConfig, id: string) => cfg.agents?.entries?.[id],
+      (cfg: AurotroneConfig, id: string) => cfg.agents?.entries?.[id],
     );
     const acquireRuntime = expectDefined(
       harness.acquirePreparedModelRuntimeMock.getMockImplementation(),

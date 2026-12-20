@@ -99,7 +99,7 @@ it.each([false, true])(
       toolCallId: "read-1",
       toolName: "read",
       content: [{ type: "text", text: "Saved file contents" }],
-      __o: { id: "result", seq: 2 },
+      __aurotrone: { id: "result", seq: 2 },
     };
     const answer = untimedMessage("assistant", "The retained answer", { id: "answer", seq: 3 });
     const call = untimedMessage(

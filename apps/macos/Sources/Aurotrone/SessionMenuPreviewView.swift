@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import OSLog
 import SwiftUI
 
@@ -284,7 +284,7 @@ enum SessionMenuPreviewLoader {
     private static func requestPreview(
         keys: [String],
         maxItems: Int,
-        gateway: GatewayConnection) async throws -> (OSessionsPreviewPayload, GatewayConnection.ServerLease)
+        gateway: GatewayConnection) async throws -> (AurotroneSessionsPreviewPayload, GatewayConnection.ServerLease)
     {
         let boundedItems = self.normalizeMaxItems(maxItems)
         let timeoutMs = Int(self.previewTimeoutSeconds * 1000)
@@ -310,7 +310,7 @@ enum SessionMenuPreviewLoader {
     }
 
     private static func snapshot(
-        from entry: OSessionPreviewEntry,
+        from entry: AurotroneSessionPreviewEntry,
         maxItems: Int) -> SessionMenuPreviewSnapshot
     {
         let items = self.previewItems(from: entry, maxItems: maxItems)
@@ -330,7 +330,7 @@ enum SessionMenuPreviewLoader {
     }
 
     private static func previewItems(
-        from entry: OSessionPreviewEntry,
+        from entry: AurotroneSessionPreviewEntry,
         maxItems: Int) -> [SessionPreviewItem]
     {
         let boundedItems = self.normalizeMaxItems(maxItems)

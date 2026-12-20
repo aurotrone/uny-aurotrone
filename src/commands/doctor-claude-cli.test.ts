@@ -49,7 +49,7 @@ let workspaceDir: string;
 let commandPath: string;
 beforeEach(() => {
   vi.mocked(childProcess.spawnSync).mockReset().mockImplementation(actualChildProcess.spawnSync);
-  const root = tempDirs.make("o-doctor-claude-cli-");
+  const root = tempDirs.make("aurotrone-doctor-claude-cli-");
   homeDir = path.join(root, "home");
   workspaceDir = path.join(root, "workspace");
   const binDir = path.join(root, "bin");

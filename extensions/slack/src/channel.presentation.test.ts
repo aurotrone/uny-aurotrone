@@ -1,4 +1,4 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
 import { assert, expect, it, vi } from "vitest";
 import { createSlackActions } from "./channel-actions.js";
 import { slackPlugin } from "./channel.js";

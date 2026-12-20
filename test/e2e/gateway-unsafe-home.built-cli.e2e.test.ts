@@ -6,7 +6,7 @@ import {
   startOpenAiResponsesModelServer,
 } from "../helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
 
 it.skipIf(process.platform === "win32")(
   "starts the Gateway and runs a turn under a group-writable HOME",
@@ -26,7 +26,7 @@ it.skipIf(process.platform === "win32")(
         });
       },
     });
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-unsafe-home",
       config: createOpenAiResponsesModelConfig({
         baseUrl: model.baseUrl,

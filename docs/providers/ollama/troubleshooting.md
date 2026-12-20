@@ -154,9 +154,9 @@ sidebarTitle: "Troubleshooting"
     Ollama 0.40's generic parser can mistake a chat-template marker for an
     advertised tool name. Tool Search uses the collision-free `dispatch_action`
     name across providers, with the same name in instructions, requests, and
-    new session history. It no longer needs an `o_tool_call` wire alias.
+    new session history. It no longer needs an `aurotrone_tool_call` wire alias.
     Directly exposed names that still collide, such as `ls`, `name`, and
-    `function`, retain transport-only aliases such as `o_ls`. Execution
+    `function`, retain transport-only aliases such as `aurotrone_ls`. Execution
     and session history keep those tools' original names.
 
     These remaining aliases cover native Ollama and the Ollama plugin's identified

@@ -5,7 +5,7 @@ import { booleanFlag, parseFlagArgs } from "./lib/arg-utils.mts";
 import { parseReleaseVersion } from "./lib/release-version.mjs";
 import { versionValueFlag } from "./lib/version-script-args.ts";
 
-export const MACOS_INFO_PLIST = "apps/macos/Sources/O/Resources/Info.plist";
+export const MACOS_INFO_PLIST = "apps/macos/Sources/Aurotrone/Resources/Info.plist";
 
 type ReleaseVersionMode = "check" | "write";
 

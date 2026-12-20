@@ -5,9 +5,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../runtime-worker-url.js";
 import {
   collectEntrySpoolPaths,
@@ -82,8 +82,8 @@ beforeEach(async () => {
 afterEach(async () => {
   await stopChild?.();
   stopChild = undefined;
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   await fs.rm(stateDir, { recursive: true, force: true });
   await fs.rm(sourceDir, { recursive: true, force: true });
 });

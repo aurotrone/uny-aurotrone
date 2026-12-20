@@ -12,11 +12,11 @@ import {
   nativeApprovalTargetsMatch,
   shouldSuppressLocalNativeExecApprovalPrompt,
 } from "./approval-native-helpers.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 
 const EMPTY_SESSION_CFG = {
   session: { store: ".artifacts/test/approval-native-helpers-empty-sessions.json" },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 function createMatrixRouteGates(options?: {
   enabledAccounts?: readonly string[];
@@ -78,7 +78,7 @@ const targetsConfig = {
   approvals: {
     exec: { enabled: true, mode: "targets", targets: [{ channel: "matrix", to: "room-1" }] },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 describe("createNativeApprovalMessagingTargetResolvers", () => {
   const resolvers = createNativeApprovalMessagingTargetResolvers({
@@ -141,7 +141,7 @@ describe("createNativeApprovalChannelRouteGates", () => {
         ...targetsConfig.approvals,
         plugin: { enabled: true, mode: "session" },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(gates.canApprovalPotentiallyRouteToChannel({ cfg, approvalKind: "exec" })).toBe(true);
     expect(
@@ -182,7 +182,7 @@ describe("createNativeApprovalChannelRouteGates", () => {
           sessionFilter: ["matrix:room"],
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const eligible = (request: ExecApprovalRequest) =>
       gates.isSessionApprovalEligible({ cfg, approvalKind: "exec", request });

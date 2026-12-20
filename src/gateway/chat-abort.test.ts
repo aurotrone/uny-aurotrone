@@ -650,7 +650,7 @@ describe("abortChatRunById", () => {
       message: {
         role: "assistant",
         content: [{ type: "text", text: "  Partial reply  " }],
-        __o: { runId, idempotencyKey: `${runId}:assistant` },
+        __aurotrone: { runId, idempotencyKey: `${runId}:assistant` },
         timestamp: now.getTime(),
       },
     });
@@ -802,7 +802,7 @@ describe("abortChatRunById", () => {
           kind: "canvas",
           surface: "assistant_message",
           render: "url",
-          url: "/__o__/canvas/documents/finished/index.html",
+          url: "/__aurotrone__/canvas/documents/finished/index.html",
           viewId: "finished",
           sandbox: "scripts",
         },
@@ -858,7 +858,7 @@ describe("stopped reply presentation", () => {
       message: {
         role: "assistant",
         content: [{ type: "text", text: "Saved.\n\nTail." }],
-        oDisplayContent: [{ type: "text", text: "Tail." }],
+        aurotroneDisplayContent: [{ type: "text", text: "Tail." }],
         timestamp: now.getTime(),
       },
     });

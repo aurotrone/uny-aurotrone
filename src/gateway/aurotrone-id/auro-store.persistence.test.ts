@@ -5,25 +5,25 @@ import {
   formatIrohEndpointKey,
   signStatement,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { withEngineStoreAdmission } from "../../infra/database-engine/admission-scope.js";
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { stateTest } from "../../plugin-state/plugin-state-fixtures.test-support.js";
 import { createCorePluginStateKeyedStore } from "../../plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import * as stateWriter from "../../state/o-state-worker-store.js";
-import { createOIdAuthority } from "./authority.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import * as stateWriter from "../../state/aurotrone-state-worker-store.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { readStoredAuro, writeStoredAuro } from "./auro-store.js";
 import { fullAuro } from "./auro-store.test-support.js";
 import { stageGatewayKey } from "./gateway-key.js";
 import { applyMailboxMessage } from "./mailbox-reader.js";
-import { linkedAuro, ownerInvite, redemptionMail, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, ownerInvite, redemptionMail, serviceFor } from "./aurotrone-id.test-support.js";
 import { ed25519PublicKeyHex, loadOrCreateEndpointKey } from "./tunnel-child/keyfile.js";
 import * as tunnelRuntime from "./tunnel-runtime.js";
 
-const it = stateTest("o-id-auro-persistence");
+const it = stateTest("aurotrone-id-auro-persistence");
 afterEach(() => vi.restoreAllMocks());
 
 it("saves an escaped full-capacity auro and restores every section after reopening", async ({
@@ -32,7 +32,7 @@ it("saves an escaped full-capacity auro and restores every section after reopeni
   state.applyEnv();
   const record = fullAuro();
   await writeStoredAuro(record);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await readStoredAuro()).toMatchObject(record);
 });
 
@@ -42,11 +42,11 @@ it("rolls every section back when a later section fails inside the real writer t
   state.applyEnv();
   const record = fullAuro();
   await writeStoredAuro(record);
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   withEngineStoreAdmission(() =>
     db.exec(`
     CREATE TRIGGER refuse_auro_members BEFORE INSERT ON plugin_state_entries
-    WHEN NEW.plugin_id = 'core:o-id' AND NEW.entry_key = 'members'
+    WHEN NEW.plugin_id = 'core:aurotrone-id' AND NEW.entry_key = 'members'
     BEGIN SELECT RAISE(ABORT, 'synthetic auro partition failure'); END;
   `),
   );
@@ -58,7 +58,7 @@ it("rolls every section back when a later section fails inside the real writer t
   } finally {
     withEngineStoreAdmission(() => db.exec("DROP TRIGGER refuse_auro_members"));
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await readStoredAuro()).toMatchObject(record);
 });
 
@@ -92,7 +92,7 @@ it("restores browser notices and cancellation receipts without changing membersh
       display_name: "Untrusted",
       email: null,
       device_fp: null,
-      reported_by: "o-id",
+      reported_by: "aurotrone-id",
     },
     received_at: now,
     expires_at: now + 86400,
@@ -111,8 +111,8 @@ it("restores browser notices and cancellation receipts without changing membersh
     ok: true,
     events: [],
   });
-  await closeOStateDatabaseAsync();
-  const reopened = createOIdAuthority(store);
+  await closeAurotroneStateDatabaseAsync();
+  const reopened = createAurotroneIdAuthority(store);
   await reopened.load();
   expect(reopened.current()?.authority).toEqual(before);
   expect(reopened.current()?.member_browser_requests?.member?.notice).toMatchObject({
@@ -129,8 +129,8 @@ it("restores browser notices and cancellation receipts without changing membersh
     message.payload.request_id = char.repeat(32);
     expect(await reopened.memberBrowserRequest(message)).toMatchObject({ ok: true });
   }
-  await closeOStateDatabaseAsync();
-  const canceled = createOIdAuthority(store);
+  await closeAurotroneStateDatabaseAsync();
+  const canceled = createAurotroneIdAuthority(store);
   message.payload.action = "request";
   message.payload.request_id = "a".repeat(32);
   expect(await canceled.memberBrowserRequest(message)).toMatchObject({
@@ -184,7 +184,7 @@ it("opens pre-notice v2 rows and adds browser requests without changing schema o
     "token-bindings": { v: 1, bindings: token_bindings },
   };
   const store = createCorePluginStateKeyedStore<unknown>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "auro",
     retention: "retained",
   });
@@ -192,14 +192,14 @@ it("opens pre-notice v2 rows and adds browser requests without changing schema o
     await store.register(key, value);
   }
   const unrelated = createCorePluginStateKeyedStore<unknown>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "upgrade-sentinel",
     retention: "retained",
   });
   await unrelated.register("untouched", { value: "preserve me" });
   const inspect = () =>
     withEngineStoreAdmission(() => {
-      const { db } = openOStateDatabase();
+      const { db } = openAurotroneStateDatabase();
       return {
         schema: db.prepare("SELECT type, name, sql FROM sqlite_schema ORDER BY type, name").all(),
         version: db.prepare("PRAGMA user_version").get(),
@@ -209,13 +209,13 @@ it("opens pre-notice v2 rows and adds browser requests without changing schema o
       };
     });
   const before = inspect();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const loaded = await readStoredAuro();
   expect(loaded).toEqual(record);
   expect(inspect()).toEqual(before);
   const [accountId, request] = Object.entries(requests!)[0]!;
   await writeStoredAuro({ ...loaded!, member_browser_requests: { [accountId]: request } });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await readStoredAuro()).toEqual({
     ...record,
     member_browser_requests: { [accountId]: request },
@@ -240,7 +240,7 @@ it("moves prior rows without losing bindings and refuses an incomplete partition
     token_bindings: [],
   };
   const store = createCorePluginStateKeyedStore<unknown>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "auro",
     retention: "retained",
   });
@@ -250,7 +250,7 @@ it("moves prior rows without losing bindings and refuses an incomplete partition
   const loaded = await readStoredAuro();
   expect(loaded?.token_bindings).toEqual([binding]);
   await writeStoredAuro(loaded!);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await readStoredAuro()).toMatchObject({ ...record, token_bindings: [binding] });
   await store.delete("token-bindings");
   await expect(readStoredAuro()).rejects.toThrow("missing token-bindings");
@@ -277,15 +277,15 @@ it("unlinks a auro stored before unlinking existed and keeps its pending unlink 
   };
   expect(JSON.stringify(priorRows)).not.toMatch(/pending_unlinks|registration_unsent/);
   const store = createCorePluginStateKeyedStore<unknown>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "auro",
     retention: "retained",
   });
   for (const [key, value] of Object.entries(priorRows)) {
     await store.register(key, value);
   }
-  await closeOStateDatabaseAsync();
-  const upgraded = createOIdAuthority();
+  await closeAurotroneStateDatabaseAsync();
+  const upgraded = createAurotroneIdAuthority();
   await upgraded.load();
   const config = { enabled: true, discoveryUrl: "https://discovery.example.test" };
   const { service } = serviceFor(upgraded, config, auro.stateDir);
@@ -308,14 +308,14 @@ it("unlinks a auro stored before unlinking existed and keeps its pending unlink 
   } finally {
     await service.stop();
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const reopened = await readStoredAuro();
   expect(reopened).toMatchObject({ authority: null, binding: null, hostname: null });
   expect(reopened?.pending_unlinks).toEqual([
     expect.objectContaining({ hostname: auro.authority.current()!.hostname }),
   ]);
   up = true;
-  const restarted = serviceFor(createOIdAuthority(), config, auro.stateDir);
+  const restarted = serviceFor(createAurotroneIdAuthority(), config, auro.stateDir);
   await restarted.service.reconcileRuntimePolicy();
   await vi.waitFor(async () => expect((await readStoredAuro())?.pending_unlinks).toBeUndefined());
   await restarted.service.stop();
@@ -412,7 +412,7 @@ it("restores approved invite replays after reopening and keeps pre-upgrade consu
       invites: { ...stored.authority!.invites, [legacy.inviteId]: legacyInvite },
     },
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
   const reopened = (await readStoredAuro())!;
   expect(reopened.authority!.invites[current.inviteId]).toMatchObject({
@@ -420,7 +420,7 @@ it("restores approved invite replays after reopening and keeps pre-upgrade consu
     approved: { account_id: "acct-bob", peer_key: current.mail.peerKey },
   });
   expect(reopened.authority!.invites[legacy.inviteId]).not.toHaveProperty("approved");
-  const authority = createOIdAuthority();
+  const authority = createAurotroneIdAuthority();
   await authority.load();
   const before = authority.current();
   const sink = {
@@ -443,7 +443,7 @@ for (const end of ["disable", "stop"] as const) {
   it(`refuses a verified rebind held at real storage admission after ${end}`, async ({ state }) => {
     state.applyEnv();
     const auro = await linkedAuro({ read: readStoredAuro, write: writeStoredAuro });
-    const directory = path.join(auro.stateDir, "o-id");
+    const directory = path.join(auro.stateDir, "aurotrone-id");
     const endpointFile = path.join(directory, "endpoint.key");
     const { key: endpoint } = await loadOrCreateEndpointKey(endpointFile);
     const record = (await readStoredAuro())!;
@@ -458,7 +458,7 @@ for (const end of ["disable", "stop"] as const) {
         auro.root,
       ),
     });
-    const authority = createOIdAuthority();
+    const authority = createAurotroneIdAuthority();
     await authority.load();
     await authority.recordDiscovery({ owner_account_id: "owner", published_binding_seq: 1 });
     const config = { enabled: true };

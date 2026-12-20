@@ -15,7 +15,7 @@ vi.mock("../../../infra/backoff.js", async (importOriginal) => ({
 beforeEach(() => vi.mocked(sleepWithAbort).mockClear());
 
 const stopped = {
-  errorCode: "o_repetitive_output",
+  errorCode: "aurotrone_repetitive_output",
   errorMessage: "Repetitive output stopped. Shorten or rephrase your request before retrying.",
   diagnostics: [],
   content: [{ type: "text", text: "[Repetitive output stopped]" }],

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
-import * as authRuntime from "o/plugin-sdk/agent-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
+import * as authRuntime from "aurotrone/plugin-sdk/agent-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useCodexWorkerProvisioningFixture } from "../node-app-server-command.test-support.js";
 import { startCodexAttemptThread } from "./attempt-startup.js";
@@ -163,7 +163,7 @@ it.each(["native", "disconnect"] as const)("distinguishes %s from caller closure
   const fixture = await connect();
   if (mode === "native") {
     await fixture.deliver({
-      method: "o/process/exited",
+      method: "aurotrone/process/exited",
       params: { code: 23, signal: null },
     });
   }
@@ -282,7 +282,7 @@ it("keeps worker refresh outside host auth after attempt startup without losing 
     expect.soft(response).toMatchObject({
       error: {
         code: -32603,
-        message: "ChatGPT token refresh requires an O-owned auth profile.",
+        message: "ChatGPT token refresh requires an Aurotrone-owned auth profile.",
       },
     });
     expect.soft(response.result).toBeUndefined();

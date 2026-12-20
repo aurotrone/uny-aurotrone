@@ -9,7 +9,7 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
   case "${BASH_SOURCE[0]:-}" in
     ""|bash|-bash|/dev/stdin)
 
-      AUROTRONE_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/o-installer.XXXXXX")" || exit 1
+      AUROTRONE_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-installer.XXXXXX")" || exit 1
       export AUROTRONE_INSTALLER_REEXEC_FILE
       trap 'rm -f -- "$AUROTRONE_INSTALLER_REEXEC_FILE"' EXIT
       { printf '#!/bin/bash\n'; cat; } > "$AUROTRONE_INSTALLER_REEXEC_FILE" || exit 1
@@ -50,11 +50,11 @@ installer_error() {
   local msg="$1"
   emit_json error message "$msg"
   log "ERROR: $msg"
-  log "Support: https://community.o.ai/"
+  log "Support: https://community.aurotrone.ai/"
 }
 installer_npm_version_error() {
   log "ERROR: unable to determine npm version; no package changes were made"
-  log "Support: https://community.o.ai/" >&2
+  log "Support: https://community.aurotrone.ai/" >&2
 }
 installer_clone_error() {
   fail "Could not publish the cloned checkout: ${1}. Inspect the destination for partial files, move it or choose another --git-dir, then retry."
@@ -144,7 +144,7 @@ NODE_RELEASE_VERSION_CORE=""
 APK_NODE_BIN_DIR="/usr/bin"
 NPM_LOGLEVEL="${AUROTRONE_NPM_LOGLEVEL:-error}"
 INSTALL_METHOD="${AUROTRONE_INSTALL_METHOD:-npm}"
-GIT_DIR="${AUROTRONE_GIT_DIR:-${AUROTRONE_EFFECTIVE_HOME}/o}"
+GIT_DIR="${AUROTRONE_GIT_DIR:-${AUROTRONE_EFFECTIVE_HOME}/aurotrone}"
 GIT_UPDATE="${AUROTRONE_GIT_UPDATE:-1}"
 JSON=0
 JSON_EVENT_FD=1
@@ -160,15 +160,15 @@ print_usage() {
   cat <<EOF
 Usage: install-cli.sh [options]
 
-Support: https://community.o.ai/
-FAQ: https://docs.o.ai/help/faq
+Support: https://community.aurotrone.ai/
+FAQ: https://docs.aurotrone.ai/help/faq
 
   --json                              Emit NDJSON events (no human output)
   --prefix <path>                     Install prefix (default: ~/.aurotrone; use \$AUROTRONE_PREFIX to override)
   --install-method, --method npm|git  Install via npm (default) or from a git checkout
   --npm                               Shortcut for --install-method npm
   --git, --github                     Shortcut for --install-method git
-  --git-dir, --dir <path>             Checkout directory (default: ~/o, or \$AUROTRONE_HOME/o)
+  --git-dir, --dir <path>             Checkout directory (default: ~/aurotrone, or \$AUROTRONE_HOME/aurotrone)
   --no-git-update                     Skip rebasing local main (Git fetches can still occur)
   --version <ver>                     Aurotrone version (default: latest)
   --compatible-with <ver>             Refuse a CLI that cannot modify config written by <ver>
@@ -305,8 +305,8 @@ fail_freebsd_source_install() {
 prepare_tmpdir() {
   local base tmp fallback=0
   base="$(resolve_installer_path "${TMPDIR:-/tmp}")"
-  if ! tmp="$(mktemp -d "${base%/}/o-install.XXXXXX" 2>/dev/null)"; then
-    if ! tmp="$(mktemp -d /tmp/o-install.XXXXXX 2>/dev/null)"; then
+  if ! tmp="$(mktemp -d "${base%/}/aurotrone-install.XXXXXX" 2>/dev/null)"; then
+    if ! tmp="$(mktemp -d /tmp/aurotrone-install.XXXXXX 2>/dev/null)"; then
       fail "Cannot create a temporary directory. Check permissions for TMPDIR and /tmp, then retry setup."
     fi
     fallback=1
@@ -787,7 +787,7 @@ install_alpine_node() {
   emit_json step name node status ok method apk version "$installed_version"
 }
 
-o_version_is_compatible_with() {
+aurotrone_version_is_compatible_with() {
   local candidate="$1"
   local config_writer="$2"
 
@@ -870,7 +870,7 @@ process.exit(compare(candidate, writer) < 0 ? 1 : 0);
 NODE
 }
 
-require_o_version_compatible() {
+require_aurotrone_version_compatible() {
   local candidate="$1"
   local config_writer="${REQUIRED_COMPATIBLE_VERSION:-}"
   if [[ -z "$config_writer" ]]; then
@@ -878,7 +878,7 @@ require_o_version_compatible() {
   fi
 
   local status=0
-  o_version_is_compatible_with "$candidate" "$config_writer" || status=$?
+  aurotrone_version_is_compatible_with "$candidate" "$config_writer" || status=$?
   if [[ "$status" -eq 0 ]]; then
     return 0
   fi
@@ -888,12 +888,12 @@ require_o_version_compatible() {
   fail "Aurotrone ${candidate} is older than config writer ${config_writer}. Choose a newer CLI channel or retry after the channel is updated."
 }
 
-resolve_npm_o_version() {
+resolve_npm_aurotrone_version() {
   local requested="$1"
-  installer_npm_view "o@${requested}" version 2>/dev/null | awk 'NF { value = $0 } END { print value }'
+  installer_npm_view "aurotrone@${requested}" version 2>/dev/null | awk 'NF { value = $0 } END { print value }'
 }
 
-resolve_git_checkout_o_version() {
+resolve_git_checkout_aurotrone_version() {
   local repo_dir="$1"
   "$(node_bin)" -e '
     const fs = require("node:fs");
@@ -998,7 +998,7 @@ install_node() {
 
   (umask 077; mkdir -p "${PREFIX}/tools")
 
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/o-node.XXXXXX")"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-node.XXXXXX")"
   TMPFILES+=("$tmp")
   base_url="https://nodejs.org/dist/v${NODE_VERSION}"
   tarball="node-v${NODE_VERSION}-${os}-${arch}.tar.gz"
@@ -1064,7 +1064,7 @@ ensure_pnpm() {
   [[ "$spec" == pnpm@* ]] || spec="pnpm@12.15.0"
   version="${spec#pnpm@}"
   version="${version%%+*}"
-  pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-pnpm.XXXXXX")" || return 1
+  pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")" || return 1
   TMPFILES+=("$pnpm_dir")
   if [[ -x "$(node_dir)/bin/corepack" ]]; then
     corepack_cmd="$(node_dir)/bin/corepack"
@@ -1155,9 +1155,9 @@ commit_wrapper_backup() {
   WRAPPER_BACKUP_PATH=""
 }
 
-install_o() {
+install_aurotrone() {
   local requested="${AUROTRONE_VERSION:-latest}"
-  if is_o_source_package_install_spec "$requested"; then
+  if is_aurotrone_source_package_install_spec "$requested"; then
     if [[ "$(os_detect)" == "freebsd" ]]; then
       fail_freebsd_source_install
     fi
@@ -1175,13 +1175,13 @@ install_o() {
   if [[ -n "${REQUIRED_COMPATIBLE_VERSION:-}" ]]; then
 
 
-    resolved_requested="$(resolve_npm_o_version "$requested" || true)"
+    resolved_requested="$(resolve_npm_aurotrone_version "$requested" || true)"
     if ! is_published_npm_version "$resolved_requested"; then
       fail "Could not resolve Aurotrone ${requested} before compatibility checking."
     fi
-    require_o_version_compatible "$resolved_requested"
+    require_aurotrone_version_compatible "$resolved_requested"
   fi
-  local install_spec="o@${resolved_requested}"
+  local install_spec="aurotrone@${resolved_requested}"
   if [[ "$resolved_requested" == *"://"* || "$resolved_requested" == /* || "$resolved_requested" == ./* || "$resolved_requested" == ../* || "$resolved_requested" =~ ^(file|github|git\+|npm): || "$(to_lowercase_ascii "$resolved_requested")" =~ \.(tgz|tar|tar\.gz)$ ]]; then
     install_spec="$resolved_requested"
   fi
@@ -1196,26 +1196,26 @@ install_o() {
   fi
 
   local installed_entry lifecycle_pending legacy_install_guard
-  installed_entry="$(node_dir)/lib/node_modules/o/dist/entry.js"
-  lifecycle_pending="$(node_dir)/lib/node_modules/o/.aurotrone-lifecycle-pending"
-  legacy_install_guard="$(node_dir)/lib/node_modules/o/dist/o-install-guard"
+  installed_entry="$(node_dir)/lib/node_modules/aurotrone/dist/entry.js"
+  lifecycle_pending="$(node_dir)/lib/node_modules/aurotrone/.aurotrone-lifecycle-pending"
+  legacy_install_guard="$(node_dir)/lib/node_modules/aurotrone/dist/aurotrone-install-guard"
   local npm_install_args=(install -g --prefix "$(node_dir)" "${npm_args[@]}")
   [[ -z "$lifecycle_arg" ]] || npm_install_args+=("$lifecycle_arg")
   npm_install_args+=("$install_spec")
   if ! env -u NPM_CONFIG_BEFORE -u npm_config_before -u NPM_CONFIG_MIN_RELEASE_AGE -u npm_config_min_release_age -u npm_config_min-release-age "$npm_cmd" "${npm_install_args[@]}" || [[ ! -f "$installed_entry" || -e "$lifecycle_pending" || -e "$legacy_install_guard" ]]; then
-    log "npm install o@${resolved_requested} did not produce a usable package; retrying once"
+    log "npm install aurotrone@${resolved_requested} did not produce a usable package; retrying once"
     if ! env -u NPM_CONFIG_BEFORE -u npm_config_before -u NPM_CONFIG_MIN_RELEASE_AGE -u npm_config_min_release_age -u npm_config_min-release-age "$npm_cmd" "${npm_install_args[@]}" || [[ ! -f "$installed_entry" || -e "$lifecycle_pending" || -e "$legacy_install_guard" ]]; then
       installer_error "npm install did not produce a usable Aurotrone package"
       return 1
     fi
   fi
 
-  publish_executable_wrapper "${PREFIX}/bin/o" \
-    "${PREFIX}/tools/node/bin/node" "$(node_dir)/lib/node_modules/o/dist/entry.js"
+  publish_executable_wrapper "${PREFIX}/bin/aurotrone" \
+    "${PREFIX}/tools/node/bin/node" "$(node_dir)/lib/node_modules/aurotrone/dist/entry.js"
   emit_json step name aurotrone status ok version "$requested"
 }
 
-install_o_from_git() {
+install_aurotrone_from_git() {
   local repo_dir="$1"
   local repo_url="https://github.com/aurotrone/aurotrone.git"
   local fresh_checkout=0
@@ -1232,9 +1232,9 @@ install_o_from_git() {
 
   emit_json step name aurotrone status start method git repo "$repo_url"
   if [[ -e "$repo_dir/.git" ]]; then
-    log "Installing Aurotrone from git checkout: ${repo_dir}"
+    log "Installing Openauro from git checkout: ${repo_dir}"
   else
-    log "Installing Aurotrone from GitHub (${repo_url})..."
+    log "Installing Openauro from GitHub (${repo_url})..."
   fi
 
   emit_json step name git-tools status start
@@ -1263,12 +1263,12 @@ install_o_from_git() {
       } > "$tools/.gitignore"
     fi
     local git_ref
-    git_ref="$(resolve_git_o_ref "")"
+    git_ref="$(resolve_git_aurotrone_ref "")"
     log "Using git ref: ${git_ref}"
     if [[ "$fresh_checkout" -eq 0 ]]; then
       emit_json step name git-update status start
     fi
-    checkout_git_o_ref "$repo_dir" "$git_ref"
+    checkout_git_aurotrone_ref "$repo_dir" "$git_ref"
     if [[ "$fresh_checkout" -eq 0 ]]; then
       emit_json step name git-update status ok
     fi
@@ -1279,11 +1279,11 @@ install_o_from_git() {
 
   if [[ -n "${REQUIRED_COMPATIBLE_VERSION:-}" ]]; then
     local resolved_version
-    resolved_version="$(resolve_git_checkout_o_version "$repo_dir" 2>/dev/null || true)"
+    resolved_version="$(resolve_git_checkout_aurotrone_version "$repo_dir" 2>/dev/null || true)"
     if [[ -z "$resolved_version" ]]; then
       fail "Could not resolve the Git checkout version before compatibility checking."
     fi
-    require_o_version_compatible "$resolved_version"
+    require_aurotrone_version_compatible "$resolved_version"
   fi
 
   ensure_pnpm "$repo_dir"
@@ -1309,7 +1309,7 @@ install_o_from_git() {
   run_pnpm -C "$repo_dir" build
   emit_json step name cli-build status ok
 
-  activate_git_checkout_cli "${PREFIX}/tools/node/bin/node" "$repo_dir" "" "${PREFIX}/bin/o"
+  activate_git_checkout_cli "${PREFIX}/tools/node/bin/node" "$repo_dir" "" "${PREFIX}/bin/aurotrone"
   emit_json step name aurotrone status ok method git
 }
 
@@ -1327,7 +1327,7 @@ if (service?.loaded !== true) {
   const tools = fs.realpathSync(path.join(prefix, "tools"));
   const root = service.layout?.packageRootReal;
   // An upgrade may move the package between private Node versions within one prefix.
-  const ownsPackage = file => file && /^node-v[^/]+\/(?:releases\/[^/]+\/)?lib\/node_modules\/o$/.test(path.relative(tools, file));
+  const ownsPackage = file => file && /^node-v[^/]+\/(?:releases\/[^/]+\/)?lib\/node_modules\/aurotrone$/.test(path.relative(tools, file));
   const runner = service.command?.programArguments?.[0];
   function resolveRecordedPath(file) {
     // A removed private Node (or its whole version directory) is still repairable.
@@ -1347,14 +1347,14 @@ if (service?.loaded !== true) {
     const slot = path.dirname(path.dirname(entry));
     if (path.basename(slot) !== "aurotrone" || entry !== path.join(slot, "dist", "index.js")) return false;
     const dir = fs.realpathSync(path.dirname(slot));
-    const isResidentRelease = file => /^releases\/[^./][^/]*\/o$/.test(path.relative(dir, file));
+    const isResidentRelease = file => /^releases\/[^./][^/]*\/aurotrone$/.test(path.relative(dir, file));
     if (!isResidentRelease(root) || fs.realpathSync(slot) !== root) return false;
     // A later release-to-release trial no longer identifies the original installation.
     const trial = JSON.parse(fs.readFileSync(path.join(dir, "releases", ".trial"), "utf8"));
     if (trial.v !== 2 || trial.phase !== "committed" || path.resolve(dir, trial.target) !== root) return false;
     const previous = fs.realpathSync(path.resolve(dir, trial.previous));
     if (isResidentRelease(previous)) return false;
-    const usesLauncher = service.command?.programArguments?.includes(path.join(path.dirname(slot), "o-launcher.mjs"));
+    const usesLauncher = service.command?.programArguments?.includes(path.join(path.dirname(slot), "aurotrone-launcher.mjs"));
     return ownsGitCheckout(previous) || (usesLauncher && ownsPackage(previous));
   }
   if (ownsPackage(root) || ownsGitCheckout(root) || ownsConvertedPackage()) {
@@ -1373,7 +1373,7 @@ if (service?.loaded !== true) {
 }
 
 refresh_gateway_service_if_loaded() {
-  local auro="${PREFIX}/bin/o" refresh_output scope port
+  local auro="${PREFIX}/bin/aurotrone" refresh_output scope port
   local install_args=(gateway install --force)
   if [[ ! -x "$auro" ]]; then
     return 0
@@ -1473,7 +1473,7 @@ main() {
   export PATH
 
   if [[ "$INSTALL_METHOD" == "git" ]]; then
-    install_o_from_git "$GIT_DIR"
+    install_aurotrone_from_git "$GIT_DIR"
   else
     install_node "$(os_detect)" "$(arch_detect)"
     if [[ "$RUNTIME_ONLY" -eq 0 ]]; then
@@ -1482,13 +1482,13 @@ main() {
     if [[ "$SET_NPM_PREFIX" -eq 1 ]]; then
       fix_npm_prefix_if_needed
     fi
-    install_o
+    install_aurotrone
   fi
 
   local installed_version
-  if ! installed_version="$("${PREFIX}/bin/o" --version 2>/dev/null | head -n 1 | tr -d '\r')" ||
+  if ! installed_version="$("${PREFIX}/bin/aurotrone" --version 2>/dev/null | head -n 1 | tr -d '\r')" ||
     [[ -z "$installed_version" ]]; then
-    fail "Installed Aurotrone CLI did not return a version successfully from ${PREFIX}/bin/o."
+    fail "Installed Aurotrone CLI did not return a version successfully from ${PREFIX}/bin/aurotrone."
   fi
   commit_wrapper_backup
 
@@ -1549,20 +1549,20 @@ main() {
 
     if [[ "$RUN_ONBOARD" -eq 0 || "$RUNTIME_ONLY" -eq 1 ]]; then
       local quoted_auro=""
-      printf -v quoted_auro '%q' "${bin_dir}/o"
+      printf -v quoted_auro '%q' "${bin_dir}/aurotrone"
       echo "Run ${quoted_auro} onboard to finish setup."
     fi
   fi
-  log "Support: https://community.o.ai/"
+  log "Support: https://community.aurotrone.ai/"
 
   if [[ "$onboard_with_stdio" -eq 1 ]]; then
-    "${PREFIX}/bin/o" onboard
+    "${PREFIX}/bin/aurotrone" onboard
   elif [[ -n "$onboard_tty" ]]; then
 
-    "${PREFIX}/bin/o" onboard <>"$onboard_tty" >&0
+    "${PREFIX}/bin/aurotrone" onboard <>"$onboard_tty" >&0
   elif [[ "$RUN_ONBOARD" -eq 1 && "$RUNTIME_ONLY" -eq 0 ]]; then
     local quoted_auro=""
-    printf -v quoted_auro '%q' "${bin_dir}/o"
+    printf -v quoted_auro '%q' "${bin_dir}/aurotrone"
     printf '%s\n' "No terminal available; run ${quoted_auro} onboard to finish setup." >&2
   fi
 }

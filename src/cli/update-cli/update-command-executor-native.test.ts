@@ -133,7 +133,7 @@ it
     const { root, control } = fixture();
     const target = fs.realpathSync(process.cwd());
     const config = path.join(root, "aurotrone.json");
-    const label = `ai.o.proof.${randomUUID()}`;
+    const label = `ai.aurotrone.proof.${randomUUID()}`;
     const plist = path.join(root, "Library", "LaunchAgents", `${label}.plist`);
     const childEnv: NodeJS.ProcessEnv = {
       ...process.env,

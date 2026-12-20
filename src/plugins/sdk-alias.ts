@@ -10,8 +10,8 @@ import {
 } from "@aurotrone/normalization-core/string-normalization";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveRequiredHomeDir } from "../infra/home-dir.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
-import { resolveODevSourceRoot } from "./dev-source-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveAurotroneDevSourceRoot } from "./dev-source-root.js";
 import { PLUGIN_SOURCE_MODULE_EXTENSIONS } from "./native-module-require.js";
 import { PUBLIC_SURFACE_SOURCE_EXTENSIONS } from "./package-entrypoints.js";
 import {
@@ -181,7 +181,7 @@ function listPluginSdkSubpathsFromPackageJson(pkg: PluginSdkPackageJson): string
     .toSorted();
 }
 
-function hasTrustedORootIndicator(params: {
+function hasTrustedAurotroneRootIndicator(params: {
   packageRoot: string;
   packageJson: PluginSdkPackageJson;
 }): boolean {
@@ -197,7 +197,7 @@ function hasTrustedORootIndicator(params: {
     return (facts.trustedRoot = false);
   }
   const hasCliEntryExport = Object.hasOwn(packageExports, "./cli-entry");
-  const hasOBin =
+  const hasAurotroneBin =
     (typeof params.packageJson.bin === "string" &&
       normalizeLowercaseStringOrEmpty(params.packageJson.bin).includes("aurotrone")) ||
     (typeof params.packageJson.bin === "object" &&
@@ -205,8 +205,8 @@ function hasTrustedORootIndicator(params: {
       typeof params.packageJson.bin.aurotrone === "string");
   return (facts.trustedRoot =
     hasCliEntryExport ||
-    hasOBin ||
-    pluginCacheExistsSync(path.join(params.packageRoot, "o.mjs")));
+    hasAurotroneBin ||
+    pluginCacheExistsSync(path.join(params.packageRoot, "aurotrone.mjs")));
 }
 
 function readPluginSdkSubpathsFromPackageRoot(packageRoot: string): string[] | null {
@@ -215,21 +215,21 @@ function readPluginSdkSubpathsFromPackageRoot(packageRoot: string): string[] | n
     return facts.exportedSubpaths;
   }
   const pkg = readPluginSdkPackageJson(packageRoot);
-  if (!pkg || !hasTrustedORootIndicator({ packageRoot, packageJson: pkg })) {
+  if (!pkg || !hasTrustedAurotroneRootIndicator({ packageRoot, packageJson: pkg })) {
     return (facts.exportedSubpaths = null);
   }
   const subpaths = listPluginSdkSubpathsFromPackageJson(pkg);
   return (facts.exportedSubpaths = subpaths.length > 0 ? subpaths : null);
 }
 
-function resolveTrustedORootFromArgvHint(params: {
+function resolveTrustedAurotroneRootFromArgvHint(params: {
   argv1?: string;
   cwd: string;
 }): string | null {
   if (!params.argv1) {
     return null;
   }
-  const packageRoot = resolveOPackageRootSync({
+  const packageRoot = resolveAurotronePackageRootSync({
     cwd: params.cwd,
     argv1: params.argv1,
   });
@@ -240,7 +240,7 @@ function resolveTrustedORootFromArgvHint(params: {
   if (!packageJson) {
     return null;
   }
-  return hasTrustedORootIndicator({ packageRoot, packageJson }) ? packageRoot : null;
+  return hasTrustedAurotroneRootIndicator({ packageRoot, packageJson }) ? packageRoot : null;
 }
 
 function* pluginSdkAncestorDirs(startDir: string): Generator<string> {
@@ -268,13 +268,13 @@ export function resolveLoaderPackageRoot(
   params: LoaderModuleResolveParams & { modulePath: string },
 ): string | null {
   const cwd = params.cwd ?? path.dirname(params.modulePath);
-  const fromModulePath = resolveOPackageRootSync({ cwd });
+  const fromModulePath = resolveAurotronePackageRootSync({ cwd });
   if (fromModulePath) {
     return fromModulePath;
   }
   const argv1 = params.argv1 ?? process.argv[1];
   const moduleUrl = params.moduleUrl ?? (params.modulePath ? undefined : import.meta.url);
-  return resolveOPackageRootSync({
+  return resolveAurotronePackageRootSync({
     cwd,
     ...(argv1 ? { argv1 } : {}),
     ...(moduleUrl ? { moduleUrl } : {}),
@@ -334,7 +334,7 @@ function listArgvRuntimeFallbackStartDirs(argv1: string | undefined): string[] {
 function resolveDevSourceRootParam(params: { devSourceRoot?: string | null }): string | null {
   return params.devSourceRoot !== undefined
     ? params.devSourceRoot
-    : resolveODevSourceRoot(process.env);
+    : resolveAurotroneDevSourceRoot(process.env);
 }
 
 function resolveLoaderPluginSdkPackageRoot(
@@ -346,9 +346,9 @@ function resolveLoaderPluginSdkPackageRoot(
   }
   const cwd = params.cwd ?? path.dirname(params.modulePath);
   return (
-    (params.moduleUrl ? resolveOPackageRootSync({ moduleUrl: params.moduleUrl }) : null) ??
-    resolveOPackageRootSync({ cwd }) ??
-    resolveTrustedORootFromArgvHint({ cwd, argv1: params.argv1 }) ??
+    (params.moduleUrl ? resolveAurotronePackageRootSync({ moduleUrl: params.moduleUrl }) : null) ??
+    resolveAurotronePackageRootSync({ cwd }) ??
+    resolveTrustedAurotroneRootFromArgvHint({ cwd, argv1: params.argv1 }) ??
     findNearestPluginSdkPackageRoot(path.dirname(params.modulePath)) ??
     (params.cwd ? findNearestPluginSdkPackageRoot(params.cwd) : null) ??
     findNearestPluginSdkPackageRoot(process.cwd())
@@ -374,7 +374,7 @@ function resolvePluginSdkAliasCandidateOrder(params: {
     : ["src", "dist"];
 }
 
-const PLUGIN_SDK_PACKAGE_NAMES = ["o/plugin-sdk", "@aurotrone/plugin-sdk"] as const;
+const PLUGIN_SDK_PACKAGE_NAMES = ["aurotrone/plugin-sdk", "@aurotrone/plugin-sdk"] as const;
 const CODEX_MCP_PROJECTION_PLUGIN_SDK_SUBPATH = "codex-mcp-projection";
 const CODEX_SESSION_TRANSCRIPT_PLUGIN_SDK_SUBPATH = "codex-session-transcript-runtime";
 const NATIVE_HOOK_RELAY_RUNTIME_PLUGIN_SDK_SUBPATH = "native-hook-relay-runtime";

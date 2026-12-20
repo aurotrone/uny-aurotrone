@@ -5,8 +5,8 @@ import type {
   IdentifierAuthentication,
   ChannelIngressIdentitySubjectInput,
   ResolveChannelMessageIngressParams,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { RequestClient } from "../internal/discord.js";
 import { getDiscordRuntime } from "../runtime.js";
 import { canViewDiscordGuildChannel } from "../send.permissions.js";
@@ -28,7 +28,7 @@ type DiscordCommandAccessParams = {
   accountId: string;
   sender: DiscordIngressSender;
   allowNameMatching: boolean;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   token?: string;
   rest?: RequestClient;
   conversationId?: string;
@@ -54,7 +54,7 @@ function createDiscordDmIngressSubject(
 }
 
 function createDiscordDynamicAccessGroupResolver(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   token?: string;
   rest?: RequestClient;
 }): ResolveChannelMessageIngressParams["resolveAccessGroupMembership"] {
@@ -85,7 +85,7 @@ function createDiscordDynamicAccessGroupResolver(params: {
 
 function createDiscordIngressResolver(params: {
   accountId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   token?: string;
   rest?: RequestClient;
   readStoreAllowFrom?: ResolveChannelMessageIngressParams["readStoreAllowFrom"];

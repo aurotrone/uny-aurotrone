@@ -30,14 +30,14 @@ import { hasErrnoCode } from "./errno.js";
 import { createFileLockManager } from "./file-lock-manager.js";
 import { runWithMainThreadTask } from "./main-thread-stall.js";
 import { isLockOwnerDefinitelyStale } from "./stale-lock-file.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 
-const TERMINAL_UPLOAD_PREFIX = "o-terminal-upload-";
+const TERMINAL_UPLOAD_PREFIX = "aurotrone-terminal-upload-";
 const TERMINAL_UPLOAD_CLEANUP_RETRY_MS = 60 * 60 * 1000;
 const MAX_RETAINED_BYTES = 256 * 1024 * 1024;
 const MAX_RETAINED_DIRECTORIES = 64;
 const MAX_STAGED_NAME_BYTES = 180;
-const uploadLocks = createFileLockManager("o.terminal-upload");
+const uploadLocks = createFileLockManager("aurotrone.terminal-upload");
 const pendingUploadLockReleases = new Map<string, () => Promise<void>>();
 const uploadQueue = new BoundedSerialQueue({
   maxPendingCount: MAX_RETAINED_DIRECTORIES,
@@ -121,7 +121,7 @@ async function withUploadLock<T>(
   run: (assertHeld: () => Promise<void>) => Promise<T>,
 ): Promise<T> {
   const uid = typeof process.getuid === "function" ? process.getuid() : "user";
-  const privateRoot = resolvePreferredOTmpDir({
+  const privateRoot = resolvePreferredAurotroneTmpDir({
     preferredDir: path.join(root, `.aurotrone-terminal-staging-${uid}`),
     tmpdir: () => root,
   });

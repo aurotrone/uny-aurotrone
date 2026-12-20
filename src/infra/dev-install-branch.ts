@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import { pathEntryExists } from "./path-existence.js";
 
 const GIT_TIMEOUT_MS = 3000;
@@ -48,7 +48,7 @@ async function detectDevInstallGitBranch(packageRoot: string | null): Promise<st
 let cached: Promise<string | null> | null = null;
 
 export function resolveDevInstallGitBranch(): Promise<string | null> {
-  cached ??= resolveOPackageRoot({
+  cached ??= resolveAurotronePackageRoot({
     argv1: process.argv[1],
     cwd: process.cwd(),
     moduleUrl: import.meta.url,

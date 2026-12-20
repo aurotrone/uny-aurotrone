@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { isOStateWriteContentionError } from "../state/o-state-ownership.js";
+import { isAurotroneStateWriteContentionError } from "../state/aurotrone-state-ownership.js";
 import { formatErrorMessage } from "./errors.js";
 import { trimLogTail } from "./restart-sentinel.js";
 import { isSqliteSchemaVersionError } from "./sqlite-user-version.js";
@@ -160,7 +160,7 @@ export async function deferPackageStateVerification(
     isSqliteSchemaVersionError(cause);
   if (
     !candidateOwnsVerification &&
-    (params.restart !== false || !isOStateWriteContentionError(cause))
+    (params.restart !== false || !isAurotroneStateWriteContentionError(cause))
   ) {
     throw error;
   }

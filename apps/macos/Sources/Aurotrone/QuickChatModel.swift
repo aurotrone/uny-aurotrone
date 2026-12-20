@@ -1,9 +1,9 @@
 import Foundation
 import Observation
-import OChatUI
-import OIPC
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneIPC
+import AurotroneKit
+import AurotroneProtocol
 
 enum QuickChatAgentAvatar: Equatable, Sendable {
     case none
@@ -98,12 +98,12 @@ enum QuickChatSendState: Equatable {
 private struct ControlPatchRequest: Equatable {
     let presentationID: UUID
     let gatewayID: String?
-    let target: OChatSessionTarget
-    let settings: OChatSessionSettingsPatch
+    let target: AurotroneChatSessionTarget
+    let settings: AurotroneChatSessionSettingsPatch
 
     var selectionID: String? {
         guard let model = self.settings.model else { return nil }
-        return model ?? OChatViewModel.defaultModelSelectionID
+        return model ?? AurotroneChatViewModel.defaultModelSelectionID
     }
 }
 
@@ -115,28 +115,28 @@ private struct ControlPatchSettlement {
 private struct AgentsResolution {
     let displays: [QuickChatAgentDisplay]
     let selected: QuickChatAgentDisplay?
-    let target: OChatSessionTarget?
+    let target: AurotroneChatSessionTarget?
 }
 
 private struct RetryIdentity {
     let draft: String
     let message: String
     let thinking: String?
-    let attachments: [OChatAttachmentPayload]
+    let attachments: [AurotroneChatAttachmentPayload]
     var idempotencyKey: String
 }
 
 private struct QuickChatDraftAddress: Hashable {
     let gatewayID: String?
     /// An offline main draft waits for the same Gateway to identify its default conversation.
-    let target: OChatSessionTarget?
+    let target: AurotroneChatSessionTarget?
 }
 
 @MainActor
 @Observable
 private final class QuickChatDraft {
     let address: QuickChatDraftAddress?
-    var store: OChatSQLiteTranscriptCache?
+    var store: AurotroneChatSQLiteTranscriptCache?
     var text = ""
     var dirty = false
     var resolvingDefault = false
@@ -163,18 +163,18 @@ final class QuickChatModel {
         String,
         String?,
         String,
-        [OChatAttachmentPayload]) async throws -> String
+        [AurotroneChatAttachmentPayload]) async throws -> String
     typealias PermissionStatusProvider = @MainActor ([Capability]) async -> [Capability: Bool]
     typealias PermissionGrantProvider = @MainActor ([Capability]) async -> [Capability: Bool]
     typealias ConnectionGateProvider = @MainActor () -> QuickChatConnectionGate
     typealias FrontmostAppNameProvider = @MainActor () -> String
     typealias TextContextCaptureProvider = @MainActor () async -> QuickChatTextContextCaptureOutcome
     typealias ModelControlsProvider = @MainActor (
-        OChatSessionTarget) async throws -> QuickChatModelControlSnapshot
+        AurotroneChatSessionTarget) async throws -> QuickChatModelControlSnapshot
     typealias ModelCatalogEventsProvider = @MainActor () async -> AsyncStream<GatewayConnection.PushDelivery>
     typealias SettingsPatchProvider = @MainActor (
-        OChatSessionTarget,
-        OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        AurotroneChatSessionTarget,
+        AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
 
     static let trackedPermissions: [Capability] = [.notifications, .accessibility, .screenRecording]
 
@@ -200,10 +200,10 @@ final class QuickChatModel {
     }
 
     @ObservationIgnored private let gatewayIDProvider: @MainActor () -> String?
-    @ObservationIgnored private let draftStoreProvider: @MainActor (String) -> OChatSQLiteTranscriptCache?
-    @ObservationIgnored private var draftStore: OChatSQLiteTranscriptCache?
+    @ObservationIgnored private let draftStoreProvider: @MainActor (String) -> AurotroneChatSQLiteTranscriptCache?
+    @ObservationIgnored private var draftStore: AurotroneChatSQLiteTranscriptCache?
     @ObservationIgnored private var presentationGatewayID: String?
-    @ObservationIgnored private var offlineDraftOwner: OChatSessionTarget?
+    @ObservationIgnored private var offlineDraftOwner: AurotroneChatSessionTarget?
     /// Parked editors stay in memory until their write or in-flight send settles.
     @ObservationIgnored private var pendingDraftWrites: [QuickChatDraftAddress: QuickChatDraft] = [:]
     private var draft = QuickChatDraft()
@@ -233,11 +233,11 @@ final class QuickChatModel {
     private(set) var isDictating = false
     private(set) var dictationStatusMessage: String?
     private(set) var dictationSelectionRange: NSRange?
-    private(set) var modelChoices: [OChatModelChoice] = []
+    private(set) var modelChoices: [AurotroneChatModelChoice] = []
     private(set) var currentSessionModelSelectionID: String?
     private(set) var currentSessionThinkingLevel: String?
-    private(set) var thinkingOptions: [OChatThinkingLevelOption] = []
-    private(set) var speed = OChatFastModeProfile.resolve(session: nil, model: nil)
+    private(set) var thinkingOptions: [AurotroneChatThinkingLevelOption] = []
+    private(set) var speed = AurotroneChatFastModeProfile.resolve(session: nil, model: nil)
     private var requestedModelSelectionID: String?
 
     private(set) var selectedModelSelectionID: String? {
@@ -245,7 +245,7 @@ final class QuickChatModel {
             guard !self.modelCatalogInvalidated else { return nil }
             guard self.modelSelectionPolicy?.restricted == true,
                   let selectionID = self.requestedModelSelectionID else { return self.requestedModelSelectionID }
-            if selectionID == OChatViewModel.defaultModelSelectionID {
+            if selectionID == AurotroneChatViewModel.defaultModelSelectionID {
                 return self.canSelectDefaultModel ? selectionID : nil
             }
             return self.modelChoices.contains(where: { $0.selectionID == selectionID }) ? selectionID : nil
@@ -255,7 +255,7 @@ final class QuickChatModel {
 
     private(set) var selectedThinkingLevel: String?
     private(set) var modelDefaultProvider: String?
-    private(set) var modelSelectionPolicy: OChatModelSelectionPolicy?
+    private(set) var modelSelectionPolicy: AurotroneChatModelSelectionPolicy?
     private(set) var modelCatalogInvalidated = false
     var isLoadingModelControls: Bool {
         self.modelControlsTask != nil
@@ -268,7 +268,7 @@ final class QuickChatModel {
     private(set) var modelControlStatusMessage: String?
     /// Route of the most recently accepted send; navigation reads this immutable value
     /// instead of sampling live routing state that an agent switch could move meanwhile.
-    private(set) var lastAcceptedRoute: OChatSessionTarget?
+    private(set) var lastAcceptedRoute: AurotroneChatSessionTarget?
     private(set) var lastAcceptedIdempotencyKey: String?
 
     @ObservationIgnored private let sessionKeyProvider: SessionKeyProvider
@@ -285,14 +285,14 @@ final class QuickChatModel {
     @ObservationIgnored private let settingsPatchProvider: SettingsPatchProvider
     /// Invoked with the snapshotted route just before a send is dispatched, for every
     /// send path (text and capture); wires the reply consumer's pre-bind.
-    @ObservationIgnored var onSendDispatched: ((OChatSessionTarget) -> Void)?
-    @ObservationIgnored var onConversationChanged: ((OChatSessionTarget?) -> Void)?
+    @ObservationIgnored var onSendDispatched: ((AurotroneChatSessionTarget) -> Void)?
+    @ObservationIgnored var onConversationChanged: ((AurotroneChatSessionTarget?) -> Void)?
     @ObservationIgnored private var presentationID = UUID()
     @ObservationIgnored private var rosterLookupSequence = 0
     @ObservationIgnored private var appliedRosterLookup = 0
     @ObservationIgnored private var agentsScope: String?
     @ObservationIgnored private var agentsMainKey: String?
-    @ObservationIgnored private var baseRoutingTarget: OChatSessionTarget?
+    @ObservationIgnored private var baseRoutingTarget: AurotroneChatSessionTarget?
     @ObservationIgnored private var sendTask: Task<String, Error>?
     private var permissionTask: Task<Void, Never>?
     @ObservationIgnored private var permissionPollTask: Task<Void, Never>?
@@ -303,12 +303,12 @@ final class QuickChatModel {
     @ObservationIgnored private var dictationTextSession: QuickChatDictationTextSession?
     private var modelControlsTask: Task<Void, Never>?
     @ObservationIgnored private var modelCatalogEventsTask: Task<Void, Never>?
-    private var controlPatchSettlementsByTarget: [OChatSessionTarget: ControlPatchSettlement] = [:]
-    @ObservationIgnored private var appliedModelSelections: [OChatSessionTarget: String] = [:]
+    private var controlPatchSettlementsByTarget: [AurotroneChatSessionTarget: ControlPatchSettlement] = [:]
+    @ObservationIgnored private var appliedModelSelections: [AurotroneChatSessionTarget: String] = [:]
 
     init(
         gatewayID: @escaping @MainActor () -> String? = { nil },
-        draftStore: @escaping @MainActor (String) -> OChatSQLiteTranscriptCache? = { _ in nil },
+        draftStore: @escaping @MainActor (String) -> AurotroneChatSQLiteTranscriptCache? = { _ in nil },
         sessionKeyProvider: @escaping SessionKeyProvider = {
             await GatewayConnection.shared.mainSessionKey()
         },
@@ -367,7 +367,7 @@ final class QuickChatModel {
         settingsPatchProvider: @escaping SettingsPatchProvider = { target, settings in
             let transport = MacGatewayChatTransport(defaultGlobalAgentID: target.agentID)
             guard let lease = await transport.acquireSessionSettingsRouteLease() else {
-                throw OChatTransportSendError.notDispatched
+                throw AurotroneChatTransportSendError.notDispatched
             }
             return try await lease.patchSessionSettings(
                 target.sessionKey,
@@ -504,7 +504,7 @@ final class QuickChatModel {
             self.applyAgentsList(result, resolution: resolution)
             let modelControlsTask = self.modelControlsTask
             if let store = self.draftStore,
-               let identity = OChatSessionRoutingIdentity(
+               let identity = AurotroneChatSessionRoutingIdentity(
                    scope: self.agentsScope, mainSessionKey: result.mainkey, defaultAgentID: result.defaultid),
                await store.loadSessionRoutingIdentity() != identity, self.appliedRosterLookup == lookup
             {
@@ -710,11 +710,11 @@ final class QuickChatModel {
         let textContext = self.textContext
         let message = Self.assembleMessage(draft: baseMessage, context: textContext)
 
-        let attachment: OChatAttachmentPayload
+        let attachment: AurotroneChatAttachmentPayload
         do {
             attachment = try await Task.detached(priority: .userInitiated) {
                 let processed = try ChatImageProcessor.processForUpload(data: data)
-                return OChatAttachmentPayload(
+                return AurotroneChatAttachmentPayload(
                     type: "file",
                     mimeType: "image/jpeg",
                     fileName: fileName,
@@ -753,13 +753,13 @@ final class QuickChatModel {
     nonisolated static func routingTarget(
         scope: String?,
         selectedAgentID: String,
-        mainKey: String) -> OChatSessionTarget
+        mainKey: String) -> AurotroneChatSessionTarget
     {
         if scope?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "global" {
-            return OChatSessionTarget(sessionKey: "global", agentID: selectedAgentID)
+            return AurotroneChatSessionTarget(sessionKey: "global", agentID: selectedAgentID)
         }
         // Canonical agent keys already encode ownership; a redundant agentId is rejected.
-        return OChatSessionTarget(
+        return AurotroneChatSessionTarget(
             sessionKey: "agent:\(selectedAgentID):\(mainKey)",
             agentID: nil)
     }
@@ -775,13 +775,13 @@ final class QuickChatModel {
 
     nonisolated static func routingTarget(
         override: QuickChatSessionTargetOverride?,
-        base: OChatSessionTarget) -> OChatSessionTarget
+        base: AurotroneChatSessionTarget) -> AurotroneChatSessionTarget
     {
         guard let override else { return base }
         // sessions.list preserves the bare global sentinel. It needs the same explicit
         // agent owner as the selected base route when session scope is global.
         let agentID = override.key.lowercased() == "global" ? base.agentID : nil
-        return OChatSessionTarget(sessionKey: override.key, agentID: agentID)
+        return AurotroneChatSessionTarget(sessionKey: override.key, agentID: agentID)
     }
 
     nonisolated static func screenshotFileName(appName: String) -> String {
@@ -862,7 +862,7 @@ final class QuickChatModel {
     private func refreshFallbackIdentity(id: UUID) async {
         let resolvedSessionKey = await self.sessionKeyProvider()
         guard self.isCurrentPresentation(id), !Task.isCancelled else { return }
-        let target = OChatSessionTarget(sessionKey: resolvedSessionKey, agentID: nil)
+        let target = AurotroneChatSessionTarget(sessionKey: resolvedSessionKey, agentID: nil)
         await self.awaitControlPatchSettlement(for: target)
         // Use cached routing for an offline draft only. Dispatch still follows live Gateway routing.
         let needsOfflineOwner = self.connectionGate != .available &&
@@ -917,7 +917,7 @@ final class QuickChatModel {
         self.refreshModelControls(for: target)
     }
 
-    private func setRoutingTarget(_ target: OChatSessionTarget?) {
+    private func setRoutingTarget(_ target: AurotroneChatSessionTarget?) {
         let previous = self.conversationTarget
         if self.routingTarget != target { self.clearTextContext() }
         defer {
@@ -949,7 +949,7 @@ final class QuickChatModel {
         let draft = self.pendingDraftWrites[next] ?? QuickChatDraft(next)
         draft.store = self.draftStore
         if transferring, let prior = editing.address {
-            draft.text = OChatComposerDraft.appending(editing.text, to: draft.text)
+            draft.text = AurotroneChatComposerDraft.appending(editing.text, to: draft.text)
             draft.dirty = true
             draft.resolvingDefault = true
             self.pendingDraftWrites.removeValue(forKey: prior)
@@ -966,7 +966,7 @@ final class QuickChatModel {
             let stored = await store.quickChatDraft(for: owner)
             draft.load = nil
             guard let stored else { return }
-            draft.text = OChatComposerDraft.appending(draft.text, to: stored)
+            draft.text = AurotroneChatComposerDraft.appending(draft.text, to: stored)
             draft.loaded = true
             if self.draft !== draft || draft.resolvingDefault {
                 self.parkDraft(draft)
@@ -1008,7 +1008,7 @@ final class QuickChatModel {
         { sessionKey, agentID, message, thinking, idempotencyKey, attachments in
             let route = try await gateway.captureRequiredRoute()
             if gateway === GatewayConnection.shared, gatewayID != MacChatTranscriptCache.currentGatewayID() {
-                throw OChatTransportSendError.notDispatched
+                throw AurotroneChatTransportSendError.notDispatched
             }
             let response = try await withGatewayStartupAdmission(method: "chat.send") {
                 try await gateway.chatSend(
@@ -1026,7 +1026,7 @@ final class QuickChatModel {
 
     private func performSend(
         messageOverride: String?,
-        attachments: [OChatAttachmentPayload],
+        attachments: [AurotroneChatAttachmentPayload],
         draftOverride: (text: String, revision: UInt64)? = nil,
         textContextOverride: QuickChatTextContext? = nil,
         continuesCapturePipeline: Bool = false) async -> Bool
@@ -1054,7 +1054,7 @@ final class QuickChatModel {
 
         let sessionKey = self.sessionKey
         let agentID = self.sendAgentID
-        let route = OChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
+        let route = AurotroneChatSessionTarget(sessionKey: sessionKey, agentID: agentID)
         let selectedModelSelectionID = self.selectedModelSelectionID
         guard await self.applySelectedModelIfNeeded(
             to: route,
@@ -1194,7 +1194,7 @@ extension QuickChatModel {
     func selectModel(_ selectionID: String) {
         guard self.canUseModelControls, !self.isUpdatingModel, let target = self.routingTarget else { return }
         let normalized = selectionID.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard (normalized == OChatViewModel.defaultModelSelectionID && self.canSelectDefaultModel) ||
+        guard (normalized == AurotroneChatViewModel.defaultModelSelectionID && self.canSelectDefaultModel) ||
             self.modelChoices.contains(where: {
                 $0.selectionID == normalized && $0.manualSelectionAllowed != false && $0.available != false
             })
@@ -1211,7 +1211,7 @@ extension QuickChatModel {
         }
     }
 
-    func selectSpeed(_ mode: OChatFastMode?) {
+    func selectSpeed(_ mode: AurotroneChatFastMode?) {
         guard self.canUseModelControls, let target = self.routingTarget,
               mode == nil || self.speed.supportsFastMode,
               mode != self.speed.override else { return }
@@ -1226,16 +1226,16 @@ extension QuickChatModel {
         return String(format: String(localized: "Message %@"), self.agentDisplay.name)
     }
 
-    var routingTarget: OChatSessionTarget? {
+    var routingTarget: AurotroneChatSessionTarget? {
         guard !self.sessionKey.isEmpty else { return nil }
-        return OChatSessionTarget(sessionKey: self.sessionKey, agentID: self.sendAgentID)
+        return AurotroneChatSessionTarget(sessionKey: self.sessionKey, agentID: self.sendAgentID)
     }
 
     var activePresentationID: UUID? {
         self.isPresentationActive ? self.presentationID : nil
     }
 
-    var conversationTarget: OChatSessionTarget? {
+    var conversationTarget: AurotroneChatSessionTarget? {
         self.draft.address?.target ?? self.routingTarget
     }
 
@@ -1304,9 +1304,9 @@ extension QuickChatModel {
             guard self.needsConversationRefresh, self.connectionGate == .available else { return }
         case let .event(event):
             guard event.event == "config.changed" || event.event == "chat.metadata.changed",
-                  let metadata = OChatGatewayPayloadCodec.event(from: event),
+                  let metadata = AurotroneChatGatewayPayloadCodec.event(from: event),
                   metadata.refreshesModelCatalog(
-                      forAgentID: target.agentID ?? OChatSessionKey.agentID(from: target.sessionKey))
+                      forAgentID: target.agentID ?? AurotroneChatSessionKey.agentID(from: target.sessionKey))
             else { return }
             if case .modelSelectionChanged = metadata {
                 self.invalidateModelChoices()
@@ -1330,7 +1330,7 @@ extension QuickChatModel {
         self.modelChoices = []
     }
 
-    private func refreshModelControls(for target: OChatSessionTarget, afterSettingsChange: Bool = false) {
+    private func refreshModelControls(for target: AurotroneChatSessionTarget, afterSettingsChange: Bool = false) {
         guard self.isPresentationActive else { return }
         self.modelControlsTask?.cancel()
         self.modelControlsTask = Task { [weak self] in
@@ -1370,8 +1370,8 @@ extension QuickChatModel {
 
     @discardableResult
     private func startControlPatch(
-        settings: OChatSessionSettingsPatch,
-        target: OChatSessionTarget) -> ControlPatchSettlement
+        settings: AurotroneChatSessionSettingsPatch,
+        target: AurotroneChatSessionTarget) -> ControlPatchSettlement
     {
         let previousSettlement = self.controlPatchSettlementsByTarget[target]
         if let previousSettlement, previousSettlement.request.settings == settings {
@@ -1399,7 +1399,7 @@ extension QuickChatModel {
     }
 
     private func applySelectedModelIfNeeded(
-        to target: OChatSessionTarget,
+        to target: AurotroneChatSessionTarget,
         selectionID: String?) async -> Bool
     {
         if let settlement = self.controlPatchSettlementsByTarget[target] {
@@ -1465,7 +1465,7 @@ extension QuickChatModel {
         self.controlPatchSettlementsByTarget.removeValue(forKey: request.target)
     }
 
-    private func awaitControlPatchSettlement(for target: OChatSessionTarget?) async {
+    private func awaitControlPatchSettlement(for target: AurotroneChatSessionTarget?) async {
         guard let target,
               let settlement = self.controlPatchSettlementsByTarget[target]
         else { return }

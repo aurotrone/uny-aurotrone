@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { isFutureDateTimestampMs } from "o/plugin-sdk/number-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { isFutureDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
 import {
   normalizeStringEntries,
   type BaseProbeResult,

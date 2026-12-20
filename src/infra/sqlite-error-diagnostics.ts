@@ -234,18 +234,18 @@ const SQLITE_INSPECTION_OPERATIONS = {
 type SqliteInspectionOperation = keyof typeof SQLITE_INSPECTION_OPERATIONS;
 
 const inspectionOperations = resolveGlobalSingleton(
-  Symbol.for("o.sqliteInspectionOperations"),
+  Symbol.for("aurotrone.sqliteInspectionOperations"),
   () => new WeakMap<object, SqliteInspectionOperation>(),
 );
 
 const nativeOpenFailures = resolveGlobalSingleton(
-  Symbol.for("o.sqliteNativeOpenFailures"),
+  Symbol.for("aurotrone.sqliteNativeOpenFailures"),
   () => new WeakSet<object>(),
 );
 
 type SqliteSnapshotFailureScope = { failure?: { error: unknown } };
 const snapshotFailureScopes = resolveGlobalSingleton(
-  Symbol.for("o.sqliteSnapshotFailureScopes"),
+  Symbol.for("aurotrone.sqliteSnapshotFailureScopes"),
   () => new AsyncLocalStorage<SqliteSnapshotFailureScope>(),
 );
 

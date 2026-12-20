@@ -4,7 +4,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { resolveGatewayPort } from "../config/config.js";
 import { isConfigReadFailure } from "../config/io.invalid-config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasConfiguredSecretInput, isValidEnvSecretRefId } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { assertSupportedRuntime } from "../infra/runtime-guard.js";
@@ -151,8 +151,8 @@ function validatePreflightOptions(opts: OnboardOptions, runtime: RuntimeEnv): bo
 async function validateResetAuthChoice(params: {
   opts: OnboardOptions;
   runtime: RuntimeEnv;
-  baseConfig: OConfig;
-  discoveryConfig: OConfig;
+  baseConfig: AurotroneConfig;
+  discoveryConfig: AurotroneConfig;
   workspaceDir: string;
   resetScope: ResetScope;
 }): Promise<boolean> {
@@ -533,7 +533,7 @@ export async function setupWizardCommand(
     reject(
       [
         "Non-interactive setup requires explicit risk acknowledgement.",
-        "Read: https://docs.o.ai/gateway/security",
+        "Read: https://docs.aurotrone.ai/gateway/security",
         `Re-run with: ${formatCliCommand("aurotrone onboard --non-interactive --accept-risk ...")}`,
       ].join("\n"),
     );
@@ -551,7 +551,7 @@ export async function setupWizardCommand(
         "Windows detected - Aurotrone runs great on WSL2!",
         "Native Windows might be trickier.",
         "Quick setup: wsl --install (one command, one reboot)",
-        "Guide: https://docs.o.ai/platforms/windows",
+        "Guide: https://docs.aurotrone.ai/platforms/windows",
       ].join("\n"),
     );
   }
@@ -606,7 +606,7 @@ export async function setupWizardCommand(
         return;
       }
       const baseConfig = snapshot.sourceConfig ?? (snapshot.valid ? snapshot.config : {});
-      const setupBaseConfig: OConfig = {};
+      const setupBaseConfig: AurotroneConfig = {};
       const setupWorkspaceDir = resolveUserPath(normalizedOpts.workspace ?? DEFAULT_WORKSPACE);
       const configuredWorkspace: unknown =
         normalizedOpts.workspace ?? baseConfig.agents?.defaults?.workspace;

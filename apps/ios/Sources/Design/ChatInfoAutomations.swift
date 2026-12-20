@@ -1,6 +1,6 @@
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
 /// Compact cron.list carries timings but intentionally omits event commands and full job payloads.
@@ -45,7 +45,7 @@ struct ChatInfoAutomation: Decodable, Identifiable, Sendable {
 }
 
 extension ChatInfoVisit {
-    static func automationQuery(for target: OChatSessionTarget, isProfile: Bool) -> CronListParams? {
+    static func automationQuery(for target: AurotroneChatSessionTarget, isProfile: Bool) -> CronListParams? {
         guard let agent = target.agentID?.trimmedNonEmpty else { return nil }
         return CronListParams(
             sessionkey: isProfile ? nil : target.sessionKey,
@@ -117,9 +117,9 @@ struct ChatInfoAutomations: View {
             if self.visit.isProfile, case let .loaded(page) = self.automations, page.hasMore {
                 Button { self.showsAll = true } label: {
                     HStack(spacing: 1) {
-                        Text("See all").font(OType.footnoteMedium).foregroundStyle(OBrand.textStrong)
-                        Image(systemName: "chevron.right").font(OType.caption2SemiBold)
-                            .foregroundStyle(OBrand.textTertiary)
+                        Text("See all").font(AurotroneType.footnoteMedium).foregroundStyle(AurotroneBrand.textStrong)
+                        Image(systemName: "chevron.right").font(AurotroneType.caption2SemiBold)
+                            .foregroundStyle(AurotroneBrand.textTertiary)
                     }.contentShape(.rect)
                 }
                 .buttonStyle(.plain).accessibilityLabel(Text("See all automations"))
@@ -145,8 +145,8 @@ struct ChatInfoAutomations: View {
                         .id(self.app.operatorAuthorityGeneration)
                 }
             } else {
-                Text("Couldn’t open this automation").font(OType.body)
-                    .foregroundStyle(OBrand.textSecondary).presentationDetents([.medium])
+                Text("Couldn’t open this automation").font(AurotroneType.body)
+                    .foregroundStyle(AurotroneBrand.textSecondary).presentationDetents([.medium])
             }
         })
         .navigationDestination(isPresented: self.$showsAll) {
@@ -154,8 +154,8 @@ struct ChatInfoAutomations: View {
                 AutomationsScreen(gatewayID: gatewayID, scope: self.visit.catalogTarget)
                     .id(self.app.operatorAuthorityGeneration)
             } else {
-                Text("Couldn’t load automations").font(OType.body)
-                    .foregroundStyle(OBrand.textSecondary)
+                Text("Couldn’t load automations").font(AurotroneType.body)
+                    .foregroundStyle(AurotroneBrand.textSecondary)
             }
         }
         .onChange(of: self.showsAll) { _, shown in

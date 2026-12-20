@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { Readable } from "node:stream";
 import { MessageChannel } from "node:worker_threads";
 import type { OpusEncoderHandle } from "libopus-wasm";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const { createEncoderMock, createDecoderMock } = vi.hoisted(() => ({

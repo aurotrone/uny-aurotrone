@@ -33,7 +33,7 @@ function fixture() {
     </Tooltip>
   ));
   flush();
-  const host = view.container.querySelector("o-tooltip")!;
+  const host = view.container.querySelector("aurotrone-tooltip")!;
   const trigger = host.querySelector<HTMLButtonElement>(":scope > button")!;
   const surface = host.shadowRoot!.querySelector<HTMLElement>(".tooltip-surface")!;
   return { view, host, trigger, surface };
@@ -77,7 +77,7 @@ describe("Solid tooltip policy", () => {
       </Tooltip>
     ));
     flush();
-    const host = view.container.querySelector("o-tooltip")!;
+    const host = view.container.querySelector("aurotrone-tooltip")!;
     const oldTrigger = host.querySelector("button")!;
     oldTrigger.focus();
     await host.updateComplete;
@@ -139,7 +139,7 @@ describe("Solid tooltip policy", () => {
         flush();
         const id = anchor.getAttribute("aria-describedby")!;
         expect(anchorRoot.getElementById(id)?.textContent).toBe("External details");
-        expect(view.container.querySelector("o-tooltip")?.hasAttribute("open")).toBe(true);
+        expect(view.container.querySelector("aurotrone-tooltip")?.hasAttribute("open")).toBe(true);
         view.unmount();
         expect(anchorRoot.getElementById(id)).toBeNull();
         expect(anchor.hasAttribute("aria-describedby")).toBe(false);
@@ -176,7 +176,7 @@ describe("Solid tooltip policy", () => {
       vi.advanceTimersByTime(150);
       await controller.updateComplete;
       flush();
-      const host = view.container.querySelector("o-tooltip")!;
+      const host = view.container.querySelector("aurotrone-tooltip")!;
       expect(host.hasAttribute("open")).toBe(true);
       expect(shadow.getElementById(anchor.getAttribute("aria-describedby")!)?.textContent).toBe(
         "Request details",
@@ -231,7 +231,7 @@ describe("Solid tooltip policy", () => {
       "other-description",
     );
     expect(oldTrigger.getAttribute("aria-describedby")).toContain(
-      "old-description o-tooltip-",
+      "old-description aurotrone-tooltip-",
     );
     setReplacement(true);
     flush();
@@ -239,7 +239,7 @@ describe("Solid tooltip policy", () => {
     const newTrigger = target;
     expect(oldTrigger.getAttribute("aria-describedby")).toBe("old-description");
     expect(newTrigger.getAttribute("aria-describedby")).toContain(
-      "new-description o-tooltip-",
+      "new-description aurotrone-tooltip-",
     );
     view.unmount();
     expect(newTrigger.getAttribute("aria-describedby")).toBe("new-description");
@@ -330,7 +330,7 @@ describe("Solid tooltip policy", () => {
       );
       try {
         flush();
-        const host = view.container.querySelector("o-tooltip")!;
+        const host = view.container.querySelector("aurotrone-tooltip")!;
         expect(trigger.parentElement?.parentElement).toBe(host);
         expect(action.closest('[slot="content"]')).not.toBeNull();
         trigger.focus();

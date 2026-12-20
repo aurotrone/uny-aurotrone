@@ -1,10 +1,10 @@
 import type { Message } from "grammy/types";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createChannelReplayGuard,
   runClaimableDedupeClaimLoop,
   type ChannelReplayClaimHandle,
-} from "o/plugin-sdk/persistent-dedupe";
+} from "aurotrone/plugin-sdk/persistent-dedupe";
 
 const TELEGRAM_MESSAGE_DISPATCH_DEDUPE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const TELEGRAM_MESSAGE_DISPATCH_DEDUPE_NAMESPACE = "global";

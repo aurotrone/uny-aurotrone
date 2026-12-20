@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../../test-utils/prepare-compiled-subprocesses.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import type { PluginDoctorConfigContracts } from "../../../plugins/doctor-contract-registry.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import type * as ChannelLegacyMigrate from "./channel-legacy-config-migrate.js";
@@ -51,7 +51,7 @@ describe("bundled channel legacy config migrations", () => {
 
   it("only renames heartbeat blocks that use the common visibility shape", () => {
     loadBundledChannelDoctorContractApi.mockReturnValue({
-      normalizeCompatibilityConfig: ({ cfg }: { cfg: OConfig }) => ({
+      normalizeCompatibilityConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
         config: cfg,
         changes: [],
       }),
@@ -89,7 +89,7 @@ describe("bundled channel legacy config migrations", () => {
       loadBundledChannelDoctorContractApi.mockImplementation((channelId: string) =>
         channelId === "slack"
           ? {
-              normalizeCompatibilityConfig: ({ cfg }: { cfg: OConfig }) => ({
+              normalizeCompatibilityConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
                 config: {
                   channels: {
                     slack: { ...cfg.channels?.slack, normalizedByBundledContract: true },
@@ -116,7 +116,7 @@ describe("bundled channel legacy config migrations", () => {
 
   it("applies prepared repairs after bundled normalizers without changing the input", () => {
     loadBundledChannelDoctorContractApi.mockReturnValue({
-      normalizeCompatibilityConfig: ({ cfg }: { cfg: OConfig }) => ({
+      normalizeCompatibilityConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
         config: { ...cfg, gateway: { ...cfg.gateway, port: 20000 } },
         changes: ["bundled repair"],
       }),

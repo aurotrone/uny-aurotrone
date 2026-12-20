@@ -15,18 +15,18 @@ import {
 } from "../proxy-capture/runtime.js";
 import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { registerOAgentDatabaseAsyncResource } from "./o-agent-db-resources.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { retainOStateDatabase } from "./o-state-db-cache.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { retainAurotroneStateDatabase } from "./aurotrone-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 type Maintenance = Awaited<ReturnType<typeof beginCaptureMaintenance>>;
@@ -35,7 +35,7 @@ type CaptureStore = Awaited<ReturnType<typeof acquireDebugProxyCaptureStoreAsync
 function withResources(
   run: (fixture: {
     env: NodeJS.ProcessEnv;
-    agent: (agentId: string) => ReturnType<typeof openOAgentDatabase>;
+    agent: (agentId: string) => ReturnType<typeof openAurotroneAgentDatabase>;
     begin: (producer: CaptureMaintenanceProducer) => Promise<Maintenance>;
     capture: (sessionId: string) => ReturnType<typeof captureSettings>;
     read: (run: (store: CaptureStore) => Promise<void>) => Promise<void>;
@@ -43,11 +43,11 @@ function withResources(
   }) => Promise<void>,
   scenario?: "external-service",
 ) {
-  return withOTestState({ label: "maintenance-resources", scenario }, async ({ env }) => {
+  return withAurotroneTestState({ label: "maintenance-resources", scenario }, async ({ env }) => {
     await using cleanup = new AsyncDisposableStack();
     await run({
       env,
-      agent: (agentId) => openOAgentDatabase({ agentId, env }),
+      agent: (agentId) => openAurotroneAgentDatabase({ agentId, env }),
       async begin(producer) {
         const owner = await beginCaptureMaintenance(producer, env);
         cleanup.defer(() => owner.release());
@@ -130,7 +130,7 @@ it("settles its agent resource before closing the associated native handle", () 
     const observed: boolean[] = [];
     const owned = lock.run(() => {
       const database = agent("owned");
-      const unregister = registerOAgentDatabaseAsyncResource({
+      const unregister = registerAurotroneAgentDatabaseAsyncResource({
         agentId: database.agentId,
         path: database.path,
         revoke() {},
@@ -159,8 +159,8 @@ it.each(["new", "existing", "borrowed"] as const)(
       }
       const lock = await begin("Gateway lock");
       const borrowed = await lock.run(async () => {
-        const database = mode === "borrowed" ? openOStateDatabase({ env }) : undefined;
-        const reference = database && retainOStateDatabase(database);
+        const database = mode === "borrowed" ? openAurotroneStateDatabase({ env }) : undefined;
+        const reference = database && retainAurotroneStateDatabase(database);
         defer(async () => reference?.release());
         await store.register("owned", { value: "owned" });
         return database && reference ? { database, reference } : undefined;

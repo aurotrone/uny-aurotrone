@@ -3,7 +3,7 @@ import {
   resolveAgentMainSessionKey,
 } from "../../../config/sessions/main-session.js";
 import type { InternalSessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { hasPairedCardRenderer } from "../../../infra/device-pairing.js";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import {
@@ -12,13 +12,13 @@ import {
   isExactToolGrant,
   createExactToolMatcher,
 } from "../../../shared/tool-grant.js";
-import { isIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.js";
 import {
   readAdmittedRunOperatorAuthority,
   type AdmittedRunContext,
 } from "../../admitted-run-context.js";
 import { resolveSessionGitCoauthorPrompt } from "../../git-coauthor-prompt.js";
-import { prepareProgressCardToolForOTools } from "../../o-tools.registration.js";
+import { prepareProgressCardToolForAurotroneTools } from "../../aurotrone-tools.registration.js";
 import {
   isSessionProjectMoveEligible,
   sessionProjectGuidanceSource,
@@ -35,7 +35,7 @@ export async function prepareAttemptSystemPromptAdditions(params: {
   workspaceDir: string;
   cwd?: string;
   authProfileId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   extraSystemPrompt?: string;
   modelId: string;
   provider: string;
@@ -51,7 +51,7 @@ export async function prepareAttemptSystemPromptAdditions(params: {
   const incognito =
     isIncognitoSessionKey(params.sessionKey) ||
     (params.storePath &&
-      isIncognitoOAgentSqlitePath(params.storePath, { agentId: params.agentId }));
+      isIncognitoAurotroneAgentSqlitePath(params.storePath, { agentId: params.agentId }));
   if (incognito) {
     const existing = extraSystemPrompt;
     extraSystemPrompt = existing
@@ -74,7 +74,7 @@ export async function prepareAttemptSystemPromptAdditions(params: {
     !mainSession &&
     (!isExactToolGrant(params.toolsAllow) ||
       createExactToolMatcher(params.toolsAllow)("progress_card")) &&
-    (await prepareProgressCardToolForOTools({
+    (await prepareProgressCardToolForAurotroneTools({
       agentId: params.agentId,
       agentSessionKey: params.sessionKey,
       config: params.config,

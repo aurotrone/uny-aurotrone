@@ -229,7 +229,7 @@ describe("plugin install mutation-free preflight", () => {
     [["git:github.com/acme/demo", "--pin"], "--pin is not supported with git: installs."],
     [["aurohub:demo", "--pin"], "--pin is only supported with npm registry installs."],
     [
-      ["npm-pack:/tmp/o-plugin-preflight-test.tgz", "--pin"],
+      ["npm-pack:/tmp/aurotrone-plugin-preflight-test.tgz", "--pin"],
       "--pin is only supported with npm registry installs.",
     ],
     [[".", "--pin"], "--pin is only supported with npm registry installs."],
@@ -237,7 +237,7 @@ describe("plugin install mutation-free preflight", () => {
     [["npm:"], "Unsupported npm plugin spec: missing package."],
     [["npm-pack:"], "Unsupported npm-pack plugin spec: missing archive path."],
     [["git:"], "unsupported git: plugin spec: git:"],
-    [["file:o-missing-plugin-preflight-test.js"], "Plugin path not found:"],
-    [["./o-missing-plugin-preflight-test.tgz"], "Plugin path not found:"],
+    [["file:aurotrone-missing-plugin-preflight-test.js"], "Plugin path not found:"],
+    [["./aurotrone-missing-plugin-preflight-test.tgz"], "Plugin path not found:"],
   ] satisfies [string[], string][])("rejects %j before the lifecycle lease", expectRejected);
 });

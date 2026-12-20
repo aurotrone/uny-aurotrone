@@ -1,5 +1,5 @@
 import { ChannelType } from "discord-api-types/v10";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   auditDiscordChannelPermissionsWithFetcher as auditPermissions,
@@ -7,12 +7,12 @@ import {
 } from "./audit-core.js";
 
 const fetchPermissions = vi.fn();
-function legacyConfig(channels: Record<string, { allow: boolean }>): OConfig {
+function legacyConfig(channels: Record<string, { allow: boolean }>): AurotroneConfig {
   return {
     channels: { discord: { guilds: { "123": { channels } } } },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
-function audit(channelIds: string[], cfg: OConfig) {
+function audit(channelIds: string[], cfg: AurotroneConfig) {
   return auditPermissions({
     cfg,
     token: "t",

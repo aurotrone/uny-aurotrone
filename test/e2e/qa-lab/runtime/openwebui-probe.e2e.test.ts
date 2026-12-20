@@ -176,7 +176,7 @@ it("passes in models mode when Open WebUI exposes the Aurotrone model", async ()
       "/api/models": (request, response) => {
         expect(request.headers.authorization).toBe("Bearer test-token");
         expect(request.headers.cookie).toContain("openwebui-session=test");
-        respondJson(response, { data: [{ id: "o/default" }] });
+        respondJson(response, { data: [{ id: "aurotrone/default" }] });
       },
     },
     {
@@ -187,7 +187,7 @@ it("passes in models mode when Open WebUI exposes the Aurotrone model", async ()
   expect(result.status).toBe(0);
   expect(JSON.parse(result.stdout)).toMatchObject({
     mode: "models",
-    model: "o/default",
+    model: "aurotrone/default",
     ok: true,
   });
 });
@@ -196,7 +196,7 @@ it("fails chat mode when the Open WebUI reply omits the expected nonce", async (
   const result = await probe(
     {
       "/api/v1/auths/signin": signin(),
-      "/api/models": json({ data: [{ id: "o/default" }] }),
+      "/api/models": json({ data: [{ id: "aurotrone/default" }] }),
       "/api/chat/completions": (request, response) => {
         const authorization = request.headers.authorization ?? "";
         const cookie = request.headers.cookie ?? "";

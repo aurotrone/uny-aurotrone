@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -11,9 +11,9 @@ struct SessionListSubagentTests {
         pinned: Bool = false,
         running: Bool = false,
         parent: String? = nil,
-        children: [String]? = nil) -> OChatSessionEntry
+        children: [String]? = nil) -> AurotroneChatSessionEntry
     {
-        var entry = OChatSessionEntry(key: key, updatedAt: time, label: key)
+        var entry = AurotroneChatSessionEntry(key: key, updatedAt: time, label: key)
         entry.pinned = pinned
         entry.hasActiveRun = running
         entry.parentSessionKey = parent
@@ -22,7 +22,7 @@ struct SessionListSubagentTests {
     }
 
     /// Every key on the sidebar, each with its depth, in display order.
-    private static func listed(_ rows: [OChatSessionEntry]) -> [String] {
+    private static func listed(_ rows: [AurotroneChatSessionEntry]) -> [String] {
         func flatten(_ node: ChatSessionSidebarModel.Node, depth: Int) -> [String] {
             [String(repeating: ">", count: depth) + node.session.key] +
                 node.children.flatMap { flatten($0, depth: depth + 1) }
@@ -92,11 +92,11 @@ struct SessionListSubagentTests {
     }
 
     private static func page(
-        _ rows: [OChatSessionEntry],
+        _ rows: [AurotroneChatSessionEntry],
         total: Int,
-        offset: Int) -> OChatSessionsListResponse
+        offset: Int) -> AurotroneChatSessionsListResponse
     {
-        OChatSessionsListResponse(
+        AurotroneChatSessionsListResponse(
             ts: nil,
             path: nil,
             count: rows.count,

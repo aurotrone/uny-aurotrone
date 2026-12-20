@@ -5,8 +5,8 @@ import {
   emitSessionIdentityMutation,
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
   bindPreparedSessionEntryPublication,
   type PreparedSessionEntryChanges,
@@ -22,7 +22,7 @@ import {
 } from "./session-entry-publication-source.js";
 import type { SessionEntry } from "./types.js";
 
-type SessionIdentityDatabase = Pick<OAgentDatabase, "agentId" | "db" | "path">;
+type SessionIdentityDatabase = Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">;
 
 function toSessionIdentityTarget(
   entry: Pick<SessionEntry, "sessionId"> | undefined,
@@ -193,7 +193,7 @@ export function prepareSessionIdentityPublication(
   previous: ReadonlyMap<string, SessionEntry>,
   current: ReadonlyMap<string, SessionEntry>,
 ): () => void {
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   const prepared = {
     source: captureSessionEntryPublicationSource(database.db, { ...identity }),
     entries: current,

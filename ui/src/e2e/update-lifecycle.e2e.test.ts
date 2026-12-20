@@ -57,7 +57,7 @@ suite.define(() => {
           .getByRole("button", { name: "Update and restart", exact: true })
           .click();
         await page
-          .locator("o-modal-dialog")
+          .locator("aurotrone-modal-dialog")
           .getByRole("button", { name: "Update and restart", exact: true })
           .waitFor();
         expect(await gateway.getRequests("update.run")).toHaveLength(0);

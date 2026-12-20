@@ -1,24 +1,24 @@
 import type { Message } from "grammy/types";
-import { firstDefined } from "o/plugin-sdk/allow-from";
+import { firstDefined } from "aurotrone/plugin-sdk/allow-from";
 import {
   buildMentionRegexes,
   implicitMentionKindWhen,
   matchesMentionWithExplicit,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveBotThreadMentionPolicy } from "o/plugin-sdk/channel-mention-gating";
-import { hasControlCommand } from "o/plugin-sdk/command-detection";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
+import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
 import type {
-  OConfig,
+  AurotroneConfig,
   TelegramGroupConfig,
   TelegramTopicConfig,
-} from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
-import type { ChannelReplayClaimHandle } from "o/plugin-sdk/persistent-dedupe";
-import { danger, logVerbose, warn } from "o/plugin-sdk/runtime-env";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import type { ChannelReplayClaimHandle } from "aurotrone/plugin-sdk/persistent-dedupe";
+import { danger, logVerbose, warn } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveTelegramAccountConfig } from "./accounts.js";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import type { NormalizedAllowFrom } from "./bot-access.js";
@@ -66,7 +66,7 @@ import { resolveTelegramGroupIngestEnabled } from "./group-config-helpers.js";
 import { resolveTelegramCommandIngressAuthorization } from "./ingress.js";
 
 type MediaAuthorization = {
-  authorizationCfg: OConfig;
+  authorizationCfg: AurotroneConfig;
   chatId: number;
   isGroup: boolean;
   threadSpec: TelegramThreadSpec;

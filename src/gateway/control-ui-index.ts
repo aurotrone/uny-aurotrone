@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { escapeHtml } from "../shared/html-escape.js";
-import { isOIdEnabled } from "../shared/o-id-policy.js";
+import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
 import { escapeRegExp } from "../shared/regexp.js";
 import {
   buildControlUiRootAssetPath,
@@ -69,7 +69,7 @@ export async function serveControlUiIndexHtml(
   uiPath: string,
   basePath?: string,
   allowWasm?: boolean,
-  config?: OConfig,
+  config?: AurotroneConfig,
   buildId?: string,
   sessionEntryPath?: string,
   isSessionEntryCurrent?: () => boolean,
@@ -94,7 +94,7 @@ export async function serveControlUiIndexHtml(
   const bootstrapAttribute = bootstrapConfig
     ? ` ${CONTROL_UI_BOOTSTRAP_CONFIG_ATTRIBUTE}="${escapeHtml(JSON.stringify(bootstrapConfig))}"`
     : "";
-  const idAttribute = isOIdEnabled(config?.gateway?.oId)
+  const idAttribute = isAurotroneIdEnabled(config?.gateway?.aurotroneId)
     ? ` ${CONTROL_UI_ID_LABS_ATTRIBUTE}="true"`
     : "";
   const environmentAttributes = environment
@@ -109,7 +109,7 @@ export async function serveControlUiIndexHtml(
       .replace(
         /<html\b/i,
         () =>
-          `<html${basePathAttribute}${ingress ? ' data-o-remote-ingress="true"' : ""}${proxySessionEntry ? ' data-o-proxy-session-entry="true"' : ""} ${CONTROL_UI_TERMINAL_ENABLED_ATTRIBUTE}="${allowWasm === true}"${environmentAttributes}${buildAttribute}${bootstrapAttribute}${idAttribute}`,
+          `<html${basePathAttribute}${ingress ? ' data-aurotrone-remote-ingress="true"' : ""}${proxySessionEntry ? ' data-aurotrone-proxy-session-entry="true"' : ""} ${CONTROL_UI_TERMINAL_ENABLED_ATTRIBUTE}="${allowWasm === true}"${environmentAttributes}${buildAttribute}${bootstrapAttribute}${idAttribute}`,
       ),
   );
   const document = sessionEntryPath

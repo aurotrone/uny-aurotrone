@@ -8,7 +8,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { SubagentRunReadRecord } from "../../src/agents/subagents/registry/subagent-registry-read.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { MaterializedRow, Row } from "../../src/gateway/session-row-projection-record.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -76,7 +76,7 @@ const sessions = 10_000;
 const anchor = Date.UTC(2026, 9, 27);
 const actualNow = Date.now;
 Date.now = () => anchor;
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     entries: Object.fromEntries(Array.from({ length: agents }, (_, i) => [`synthetic-${i}`, {}])),
     defaults: { model: "fixture/model" },

@@ -9,7 +9,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { listSessionPendingInputs } from "../../config/sessions/session-accessor.pending-inputs.js";
 import { readSessionEntryInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDirectChatContext } from "../../gateway/server-chat.agent-events.test-helpers.js";
 import { successfulChatTurn } from "../../gateway/server-methods/chat-send-authority.test-support.js";
 import { handleChatSend } from "../../gateway/server-methods/chat-send-handler.js";
@@ -21,10 +21,10 @@ import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-ident
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -51,7 +51,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
           process.platform === "win32" ? "junction" : "dir",
         );
         vi.stubEnv("AUROTRONE_STATE_DIR", stateAlias);
-        const config: OConfig = withFullRuntimeReplyConfig({
+        const config: AurotroneConfig = withFullRuntimeReplyConfig({
           ...JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8")),
           agents: {
             defaults: {
@@ -65,12 +65,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
         fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
         setRuntimeConfigSnapshot(config, config);
         await loadOrCreateProcessDeviceIdentityAsync();
-        const stateDatabase = withEngineStoreAdmission(() => openOStateDatabase());
-        withEngineStoreAdmission(() => openOAgentDatabase({ agentId: "main" }));
+        const stateDatabase = withEngineStoreAdmission(() => openAurotroneStateDatabase());
+        withEngineStoreAdmission(() => openAurotroneAgentDatabase({ agentId: "main" }));
         const scope = {
           agentId: "main",
           sessionKey: "agent:main:main",
-          storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+          storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
         };
         const context = createDirectChatContext({
           getRuntimeConfig: () => config,
@@ -81,7 +81,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         const client: GatewayClient = createOperatorWsClient({
           connId: "state-alias-client",
           scopes: ["operator.read", "operator.write", "operator.admin"],
-          clientInfo: { id: "o-control-ui", mode: "webchat" },
+          clientInfo: { id: "aurotrone-control-ui", mode: "webchat" },
         });
         const params = {
           sessionKey: scope.sessionKey,

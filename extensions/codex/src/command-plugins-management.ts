@@ -1,7 +1,7 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { PluginCommandContext, PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import { CODEX_PLUGINS_MARKETPLACE_NAME } from "./app-server/config.js";
 import { isOpenAiCuratedMarketplaceName } from "./app-server/plugin-inventory.js";
 import type { v2 } from "./app-server/protocol.js";
@@ -562,7 +562,7 @@ function formatPluginList(
   const keyW = Math.max(...rows.map((r) => r.displayKey.length));
   const pluginW = Math.max(...rows.map((r) => r.pluginName.length));
   return [
-    "Codex sub-plugins in Aurotrone config (~/.aurotrone/aurotrone.json):",
+    "Codex sub-plugins in Openauro config (~/.aurotrone/aurotrone.json):",
     "",
     ...rows.map(
       (r) =>

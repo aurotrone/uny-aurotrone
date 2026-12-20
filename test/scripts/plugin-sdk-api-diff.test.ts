@@ -337,7 +337,7 @@ it.each([
       expect(child.status, child.stderr).toBe(0);
       expect(decode(JSON.parse(readFileSync(jsonPath, "utf8")))).toEqual(emptyDiff);
       expect(decode(JSON.parse(readFileSync(evidencePath, "utf8")))).toEqual({
-        schema: "o.plugin-sdk-api-release-evidence/v1",
+        schema: "aurotrone.plugin-sdk-api-release-evidence/v1",
         status: "checked",
         baseRef: "same-commit",
         baseSha: headSha,
@@ -457,7 +457,7 @@ ${writeRevisionInstall(binDir)}
     });
     expect(child.status, child.stderr).toBe(0);
     const bundle = JSON.parse(readFileSync(evidencePath, "utf8"));
-    expect(decode(bundle).schema).toBe("o.plugin-sdk-api-release-evidence-set/v2");
+    expect(decode(bundle).schema).toBe("aurotrone.plugin-sdk-api-release-evidence-set/v2");
     const reports = expandDiffs(JSON.parse(readFileSync(jsonPath, "utf8")));
     for (const [selector, ref] of Object.entries(bases)) {
       const evidence = selectEvidence({ evidence: bundle, npmDistTag: selector });

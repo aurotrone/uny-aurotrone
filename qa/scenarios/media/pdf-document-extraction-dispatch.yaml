@@ -7,10 +7,10 @@ scenario:
   coverage:
     primary:
       - media.pdf-document-extraction-dispatch
-  objective: Verify PDF intake dispatches through the bundled document extractor to real @aurotrone/pdf and reports disabled extraction explicitly.
+  objective: Verify PDF intake dispatches through the bundled document extractor to real auropdf and reports disabled extraction explicitly.
   successCriteria:
     - The bundled document-extract plugin supplies the PDF extractor.
-    - A parseable inline PDF yields its sentinel text through real @aurotrone/pdf.
+    - A parseable inline PDF yields its sentinel text through real auropdf.
     - Bundled document extractor discovery selects the pdf extractor.
     - Disabling document extraction produces the explicit unavailable error.
   docsRefs:
@@ -24,4 +24,4 @@ scenario:
   execution:
     kind: vitest
     path: test/e2e/qa-lab/media/pdf-document-extraction-dispatch.e2e.test.ts
-    summary: Run a parseable inline PDF through bundled extractor discovery, real @aurotrone/pdf extraction, and the disabled-plugin failure path.
+    summary: Run a parseable inline PDF through bundled extractor discovery, real auropdf extraction, and the disabled-plugin failure path.

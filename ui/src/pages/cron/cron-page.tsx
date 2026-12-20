@@ -80,7 +80,7 @@ export function CronPageContent(props: { page: ReturnType<typeof createCronPage>
       <Show when={listsJobs}>
         <HubPageHeader
           active="cron"
-          docsUrl="https://docs.o.ai/automation/cron-jobs"
+          docsUrl="https://docs.aurotrone.ai/automation/cron-jobs"
           actions={
             <>
               <AgentScopeControl
@@ -157,9 +157,9 @@ function CronPageBody(props: { routeSearch?: string; host: HTMLElement }) {
 function CronPage(props: { routeSearch?: string }) {
   let host!: HTMLElement;
   return (
-    <o-cron-page ref={(element) => (host = element)}>
+    <aurotrone-cron-page ref={(element) => (host = element)}>
       <CronPageBody routeSearch={props.routeSearch} host={host} />
-    </o-cron-page>
+    </aurotrone-cron-page>
   );
 }
 

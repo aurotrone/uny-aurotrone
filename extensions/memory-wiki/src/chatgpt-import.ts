@@ -5,14 +5,14 @@ import path from "node:path";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "o/plugin-sdk/memory-host-markdown";
-import { timestampMsToIsoString } from "o/plugin-sdk/number-runtime";
-import { readRegularFile, root as fsRoot } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/memory-host-markdown";
+import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
+import { readRegularFile, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asNullableRecord,
   isRecord,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isFsSafeErrorCode,
   moveTargetToRecovery,

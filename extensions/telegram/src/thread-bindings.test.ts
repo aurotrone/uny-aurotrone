@@ -1,11 +1,11 @@
 import {
   IncognitoSessionEndedError,
   rethrowIncognitoSessionError,
-} from "o/plugin-sdk/acp-runtime";
-import { getSessionBindingService } from "o/plugin-sdk/conversation-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { openOStateDatabase } from "o/plugin-sdk/plugin-state-test-runtime";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/acp-runtime";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { openAurotroneStateDatabase } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const createForumTopicMock = vi.hoisted(() =>
@@ -71,9 +71,9 @@ describe("telegram thread bindings", () => {
 
   it("approves, refreshes, reloads, and detaches an opaque plugin target without an agent owner", async () => {
     const { createInteractiveConversationBindingHelpers } =
-      await import("o/plugin-sdk/plugin-runtime");
+      await import("aurotrone/plugin-sdk/plugin-runtime");
     const { resolvePluginConversationBindingApproval } =
-      await import("o/plugin-sdk/conversation-runtime");
+      await import("aurotrone/plugin-sdk/conversation-runtime");
     const cfg = { agents: { entries: { alpha: {}, beta: {} } } };
     const accountId = "plugin-owner";
     let manager = await createManager({ accountId, cfg });
@@ -300,7 +300,7 @@ describe("telegram thread bindings", () => {
           : expect(pending).resolves.toMatchObject({ targetSessionKey: replacement });
       await entered.promise;
       const readOnly = phase === "after-commit-readonly";
-      const native = readOnly ? openOStateDatabase().db : undefined;
+      const native = readOnly ? openAurotroneStateDatabase().db : undefined;
       try {
         native?.exec("PRAGMA query_only = ON");
         service.touch(bound.bindingId, 42, conversation);
@@ -708,7 +708,7 @@ describe("telegram thread bindings", () => {
   it.each([
     { target: "agent:main:acp:stale", storeReadFailed: false, retained: false },
     { target: "agent:main:acp:read-failed", storeReadFailed: true, retained: true },
-    { target: "plugin-binding:o-codex-app-server:valid", retained: true },
+    { target: "plugin-binding:aurotrone-codex-app-server:valid", retained: true },
   ])("reconciles $target on restart", async ({ target, storeReadFailed, retained }) => {
     await storeBinding(target);
     if (storeReadFailed !== undefined) {

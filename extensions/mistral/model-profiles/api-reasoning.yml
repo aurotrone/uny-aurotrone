@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/4c138f4c916a058e67291f3469e335c34d97f844/extensions/mistral/provider-policy-api.ts#L128-L169
       revision: 4c138f4c916a058e67291f3469e335c34d97f844
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [mistral]
   runtimes: [embedded]

@@ -232,7 +232,7 @@ it.each<[name: string, frames: unknown[], expected: string[][]]>([
   [
     "fresh and warm parent initialization",
     [
-      nativeInit(["Read", "Bash", "mcp__o__automations"], {
+      nativeInit(["Read", "Bash", "mcp__aurotrone__automations"], {
         session_id: "reused-session",
       }),
       result("first turn complete"),
@@ -240,7 +240,7 @@ it.each<[name: string, frames: unknown[], expected: string[][]]>([
       result("warm turn complete"),
       nativeInit([], { session_id: "replacement-session" }),
     ],
-    [["Read", "Bash", "mcp__o__automations"], ["Read"], []],
+    [["Read", "Bash", "mcp__aurotrone__automations"], ["Read"], []],
   ],
   [
     "subagent and non-initialization exclusion",
@@ -485,7 +485,7 @@ it("preserves indentation and narration positions after a held reply and a disca
     toolStart("first-read", 1),
     claudeStreamEvent({ type: "content_block_stop", index: 1 }),
     messageStop,
-    result("Interim.", { o_interim_result: true }),
+    result("Interim.", { aurotrone_interim_result: true }),
     ...draftMessage,
     ...message("First.\n\n"),
     { ...assistant([{ type: "text", text: "First.\n\n" }]), uuid: "saved-prefix" },
@@ -626,7 +626,7 @@ it("delivers completed shared-prefix results before settlement and retains retry
   });
   for (const text of results.slice(0, 2)) {
     parser.push(
-      joinJsonlFrames(result(text, { subtype: "success", o_interim_result: true }), ""),
+      joinJsonlFrames(result(text, { subtype: "success", aurotrone_interim_result: true }), ""),
     );
   }
   expect(completed).toEqual(results.slice(0, 2));
@@ -648,7 +648,7 @@ it("does not redeliver repeated or empty held result acknowledgments", () => {
     "",
   ]) {
     parser.push(
-      joinJsonlFrames(result(text, { subtype: "success", o_interim_result: true }), ""),
+      joinJsonlFrames(result(text, { subtype: "success", aurotrone_interim_result: true }), ""),
     );
   }
   parser.finish();
@@ -674,7 +674,7 @@ it.each([
 ])("does not dispatch failed held results: $subtype $terminal_reason", (fields) => {
   const completed: string[] = [];
   const parser = createClaudeParser({ onCompletedReply: (text) => completed.push(text) });
-  finishFrames(parser, { type: "result", ...fields, o_interim_result: true });
+  finishFrames(parser, { type: "result", ...fields, aurotrone_interim_result: true });
   expect(completed).toEqual([]);
   expect(parser.getOutput()?.errorText).toBeTruthy();
 });

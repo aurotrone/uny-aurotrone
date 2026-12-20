@@ -20,11 +20,11 @@ import {
 } from "../agents/prepared-model-runtime.js";
 import { resolvePreparedModelRuntimeOwnerBySnapshot } from "../agents/prepared-model-runtime.owner.js";
 import { registerPreparedModelRuntimePublicationListener } from "../agents/prepared-model-runtime.publication-events.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createGatewayChatMetadataLifecycle } from "./server-chat-metadata-lifecycle.js";
 import * as projectionRuntime from "./server-methods/chat-metadata-session-projection.js";
 import * as commands from "./server-methods/commands-list-result.js";
@@ -41,7 +41,7 @@ const buildProjection = vi.fn<typeof projectionRuntime.prepareChatMetadataModelP
   }),
 );
 let owner: PreparedModelRuntimeSnapshot;
-let state: OTestState;
+let state: AurotroneTestState;
 let stop: (() => Promise<void>) | undefined;
 const modelIds = (entries: ModelCatalogSnapshot["entries"]) =>
   entries.map(({ id }) => id).toSorted();
@@ -54,7 +54,7 @@ const publication = (changed: boolean, refreshStatusChanged = true) => ({
 });
 
 beforeEach(async () => {
-  state = await createOTestState({ label: "catalog-renewal-metadata" });
+  state = await createAurotroneTestState({ label: "catalog-renewal-metadata" });
   await resetPreparedModelRuntimeHarness(state);
   clearBuilds();
   vi.spyOn(commands, "buildCommandsListResult").mockImplementation(buildCommands);
@@ -74,7 +74,7 @@ afterEach(async ({ task }) => {
 });
 
 async function createRenewalLifecycle() {
-  const config: OConfig = { agents: { entries: { main: {} } } };
+  const config: AurotroneConfig = { agents: { entries: { main: {} } } };
   mocks.configuredAgentIds = ["main"];
   mocks.authStorage.getAll.mockReturnValue({
     custom: { type: "api_key", key: "synthetic-custom-key" },

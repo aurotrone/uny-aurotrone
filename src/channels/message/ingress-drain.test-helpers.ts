@@ -1,9 +1,9 @@
 import type { Insertable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createChannelIngressQueue,
   type ChannelIngressQueue,
@@ -70,19 +70,19 @@ export function createTestIngressQueue(
 }
 
 export async function withTempState<T>(fn: (stateDir: string) => Promise<T>): Promise<T> {
-  return await withOTestState(
-    { layout: "state-only", prefix: "o-ingress-drain-", applyEnv: false },
+  return await withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-ingress-drain-", applyEnv: false },
     ({ stateDir }) => fn(stateDir),
   );
 }
 
 export function seedPendingBacklog(stateDir: string, total: number): void {
-  const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
-  const kysely = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "channel_ingress_events">>(
+  const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+  const kysely = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">>(
     database.db,
   );
   for (let offset = 0; offset < total; offset += 500) {
-    const rows: Array<Insertable<OStateKyselyDatabase["channel_ingress_events"]>> = [];
+    const rows: Array<Insertable<AurotroneStateKyselyDatabase["channel_ingress_events"]>> = [];
     const end = Math.min(offset + 500, total);
     for (let index = offset; index < end; index += 1) {
       rows.push({

@@ -114,7 +114,7 @@ export function resolveWorkerDeployGeneratorInputs(rootDir = process.cwd()) {
     ),
     resolveFsSafePackageManifest(rootDir),
     path.join(rootDir, "pnpm-lock.yaml"),
-    path.join(rootDir, "extensions/code-mode-quickjs/o.plugin.json"),
+    path.join(rootDir, "extensions/code-mode-quickjs/aurotrone.plugin.json"),
     resolveQuickJsWasiAsset(rootDir, "quickjs-wasi/quickjs.wasm"),
     resolveQuickJsWasiAsset(rootDir, "quickjs-wasi/encoding.so"),
   ] as const;
@@ -228,8 +228,8 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
       const manifest = resolveFsSafePackageManifest(rootDir);
       this.addWatchFile(path.join(rootDir, "pnpm-lock.yaml"));
       this.addWatchFile(quickJsManifestPath);
-      const meta = this.meta as typeof this.meta & { oStandaloneSource?: boolean };
-      if (meta.oStandaloneSource !== true) {
+      const meta = this.meta as typeof this.meta & { aurotroneStandaloneSource?: boolean };
+      if (meta.aurotroneStandaloneSource !== true) {
         for (const [fileName, source] of Object.entries(wasmAssets)) {
           this.emitFile({
             type: "asset",
@@ -298,13 +298,13 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
           meta?: {
             rollupVersion?: string;
             watchMode?: boolean;
-            oStandaloneSource?: boolean;
+            aurotroneStandaloneSource?: boolean;
           };
         },
         code: string,
         id: string,
       ) {
-        const embedWasm = this.meta?.oStandaloneSource === true;
+        const embedWasm = this.meta?.aurotroneStandaloneSource === true;
         const fsSafeTransform = fsSafeAssets.transform.handler.call(this, code, id);
         if (fsSafeTransform !== null) {
           return transformWorkerDarwinNativeLoader(fsSafeTransform, nativeAssets);
@@ -329,7 +329,7 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
           );
         }
         if (resolvedId === browserRuntimeBridgePath) {
-          if (this.meta?.oStandaloneSource === true) {
+          if (this.meta?.aurotroneStandaloneSource === true) {
             const placeholder = `  async createAttachedBrowserToolRuntime() {
     throw new Error("worker deploy Browser runtime was not composed by the build");
   }`;
@@ -348,11 +348,11 @@ export function createWorkerDeployBuildPlugin(rootDir = process.cwd()) {
         }
         if (resolvedId === codeModeExecutorPath) {
           return `import type { CodeModeExecutor } from "../agents/code-mode-executor-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isManifestPluginOwnerAllowedByControlPlanePolicy } from "./manifest-control-plane-policy.js";
 const plugin = { ...${fs.readFileSync(quickJsManifestPath, "utf8")}, origin: "bundled" as const };
 export function resolvePluginCodeModeExecutor(
-  executorId: CodeModeExecutor["id"], config?: OConfig,
+  executorId: CodeModeExecutor["id"], config?: AurotroneConfig,
   _options?: { portableWorker?: boolean },
 ): CodeModeExecutor {
   if (!plugin.contracts.codeModeExecutors.includes(executorId) ||
@@ -433,7 +433,7 @@ export function resolvePluginCodeModeExecutor(
           );
         }
         if (resolvedId === playwrightRuntimePath) {
-          if (this.meta?.oStandaloneSource !== true) {
+          if (this.meta?.aurotroneStandaloneSource !== true) {
             return WORKER_PLAYWRIGHT_RUNTIME;
           }
           const replacements: readonly (readonly [string, string])[] = [
@@ -494,7 +494,7 @@ export function resolvePluginCodeModeExecutor(
             this.error("ws bootstrap changed; update the worker deploy transform");
           }
           const wsPackageRoot = resolveWsPackageRoot();
-          if (this.meta?.oStandaloneSource !== true) {
+          if (this.meta?.aurotroneStandaloneSource !== true) {
             const installedWsWrapperUrl = pathToFileURL(
               fs.realpathSync(path.join(wsPackageRoot, "wrapper.mjs")),
             ).href;

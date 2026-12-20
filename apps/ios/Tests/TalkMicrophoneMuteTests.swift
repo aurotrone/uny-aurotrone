@@ -1,7 +1,7 @@
 import AVFAudio
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import Testing
 import XCTest
 @testable import Aurotrone

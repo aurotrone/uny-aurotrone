@@ -39,8 +39,8 @@ let completedSetup:
 
 function fixture() {
   if (!completedSetup) {
-    const f = createMainRefreshFixture(tempDirs.make("o-pr-main-refresh-"));
-    const snapshot = setupSnapshots.make("o-pr-main-refresh-setup-");
+    const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-main-refresh-"));
+    const snapshot = setupSnapshots.make("aurotrone-pr-main-refresh-setup-");
     copyTreeCloseOnExec(f.root, snapshot);
     completedSetup = { fixture: f, snapshot, env: { ...f.env } };
     return f;
@@ -67,13 +67,13 @@ function recoverFixtureLock(f: ReturnType<typeof fixture>, oid: string) {
       f.canonical,
       "for-each-ref",
       "--format=%(refname)",
-      "refs/o/pr-operation-locks/42",
+      "refs/aurotrone/pr-operation-locks/42",
     ),
   ).toBe("");
 }
 
 function expectWorkflowBinding(f: ReturnType<typeof fixture>, source: string) {
-  const ref = "refs/o/pr-workflow-bindings/42";
+  const ref = "refs/aurotrone/pr-workflow-bindings/42";
   const binding = f.git(f.canonical, "rev-parse", ref);
   expect(JSON.parse(f.git(f.canonical, "show", `${ref}:binding.json`))).toEqual({
     version: 1,
@@ -88,7 +88,7 @@ function expectWorkflowBinding(f: ReturnType<typeof fixture>, source: string) {
       f.canonical,
       "for-each-ref",
       "--format=%(refname)",
-      "refs/o/pr-workflow-qualification",
+      "refs/aurotrone/pr-workflow-qualification",
     ),
   ).toBe("");
   return binding;
@@ -98,7 +98,7 @@ describePosix("native PR main refresh boundaries", () => {
   it("preserves guarded Git backend delegation without reentering fixture instrumentation", () => {
     const originalPath = process.env.PATH;
     const configuredGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
-    const root = tempDirs.make("o-pr-git-backend-");
+    const root = tempDirs.make("aurotrone-pr-git-backend-");
     const bin = join(root, "bin");
     const observations = join(root, "backend.log");
     mkdirSync(bin);
@@ -148,7 +148,7 @@ process.exit(result.status ?? 1);
     );
     vi.stubEnv("PATH", `${bin}${delimiter}${originalPath ?? ""}`);
     try {
-      const f = createMainRefreshFixture(tempDirs.make("o-pr-main-refresh-"));
+      const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-main-refresh-"));
       const result = f.run("review-checkout-main");
       expect(result.status, result.stdout + result.stderr).toBe(0);
       expect(f.git(f.worktree, "rev-parse", "HEAD")).toBe(f.main);
@@ -568,7 +568,7 @@ process.exit(result.status ?? 1);
       });
     }
     expect(failed.stderr).toContain("Released the operation lock for PR #42");
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     f.configure({ failDetach: false, failPrFetch: false });
     const result = f.run("prepare-init");
     expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -626,7 +626,7 @@ process.exit(result.status ?? 1);
       "PR_AUTHOR_ACCESS_AT_PREP=maintainer\n",
     );
     expect(
-      f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/o/pr-operation-locks"),
+      f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks"),
     ).toBe("");
     expect(f.git(f.canonical, "rev-parse", "HEAD")).toBe(f.main);
     expect(f.events().filter((e) => e.kind === "unexpected-push")).toEqual([]);
@@ -727,7 +727,7 @@ ${readFileSync(gitShim, "utf8")}
     expect(result.stdout).toContain("merge-run complete for PR #42");
     const landed = f.git(f.origin, "rev-parse", "refs/heads/main");
     expect(
-      JSON.parse(f.git(f.canonical, "show", "refs/o/pr-merge-outcomes/42:outcome.json")),
+      JSON.parse(f.git(f.canonical, "show", "refs/aurotrone/pr-merge-outcomes/42:outcome.json")),
     ).toMatchObject({ phase: "complete", head: f.head, main: f.main, landed });
     expect(f.git(f.canonical, "rev-parse", `${landed}^{tree}`)).toBe(
       f.git(f.canonical, "rev-parse", `${f.head}^{tree}`),
@@ -742,9 +742,9 @@ ${readFileSync(gitShim, "utf8")}
     ).toHaveLength(2);
     expect(existsSync(f.worktree)).toBe(false);
     expect(
-      f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/o/pr-operation-locks"),
+      f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks"),
     ).toBe("");
-    const outcome = f.git(f.canonical, "rev-parse", "refs/o/pr-merge-outcomes/42");
+    const outcome = f.git(f.canonical, "rev-parse", "refs/aurotrone/pr-merge-outcomes/42");
     f.git(f.canonical, "update-ref", "-d", "refs/remotes/origin/main");
     for (const command of [
       ["merge-run", "42"],
@@ -753,14 +753,14 @@ ${readFileSync(gitShim, "utf8")}
       const resumed = f.run(command);
       expect(resumed.status, resumed.stdout + resumed.stderr).toBe(0);
       expect(resumed.stdout).toContain("already complete for PR #42; no side effects.");
-      expect(f.git(f.canonical, "rev-parse", "refs/o/pr-merge-outcomes/42")).toBe(outcome);
+      expect(f.git(f.canonical, "rev-parse", "refs/aurotrone/pr-merge-outcomes/42")).toBe(outcome);
       expect(existsSync(f.worktree)).toBe(false);
       for (const ref of [
         "pr-workflow-bindings",
         "pr-workflow-qualification",
         "pr-operation-locks",
       ]) {
-        expect(f.git(f.canonical, "for-each-ref", `refs/o/${ref}`)).toBe("");
+        expect(f.git(f.canonical, "for-each-ref", `refs/aurotrone/${ref}`)).toBe("");
       }
     }
     expect(f.events().filter((e) => e.kind === "leased-cleanup")).toHaveLength(1);
@@ -778,7 +778,7 @@ ${readFileSync(gitShim, "utf8")}
       expect(existsSync(join(f.local, "gates.env"))).toBe(checkpoint === 3);
       expect(existsSync(join(f.local, "prep.env"))).toBe(false);
       expect(f.events().filter((e) => e.kind === "main-fetch")).toHaveLength(checkpoint);
-      expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     },
   );
 
@@ -930,7 +930,7 @@ ${readFileSync(gitShim, "utf8")}
   ])(
     "retains canonical fetch filtering ($filter) without changing Git config or shared checkpoints",
     ({ filter, smallIncluded, largeIncluded }) => {
-      const f = createMainRefreshFixture(tempDirs.make("o-pr-main-filter-"), {
+      const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-main-filter-"), {
         partialCloneFilter: filter,
       });
       symlinkSync(f.origin, join(f.root, "origin=filter.git"));
@@ -1068,7 +1068,7 @@ ${readFileSync(gitShim, "utf8")}
   });
 
   it("fetches pinned authoritative commits as promisor packs without a promisor history walk", () => {
-    const f = createMainRefreshFixture(tempDirs.make("o-pr-authoritative-filter-"), {
+    const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-authoritative-filter-"), {
       partialCloneFilter: "blob:none",
     });
     const authority = join(f.root, "authority.git");
@@ -1356,7 +1356,7 @@ echo UNEXPECTED_SUCCESS
         expect(f.git(f.worktree, "status", "--porcelain")).toBe("");
       }
       expect(failed.stderr).toContain("Released the operation lock for PR #42");
-      expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
       f.configure({ failFetchAt: 0 });
       const result = f.run("review-checkout-main");
       expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -1388,7 +1388,7 @@ echo UNEXPECTED_SUCCESS
     expect(identities()).toEqual(original);
     expect(f.git(f.worktree, "write-tree")).toBe(before);
     expect(f.git(f.worktree, "rev-parse", "HEAD")).toBe(f.head);
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-workflow-bindings")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-workflow-bindings")).toBe("");
     f.configure({ failFetchAt: 0 });
     const first = f.run("review-checkout-main");
     expect(first.status, first.stdout + first.stderr).toBe(0);
@@ -1418,13 +1418,13 @@ echo UNEXPECTED_SUCCESS
     expect(f.events().filter((e) => e.kind === "main-fetch")).toHaveLength(1);
     expect(f.git(f.worktree, "write-tree")).toBe(before);
     expect(f.git(f.worktree, "rev-parse", "HEAD")).toBe(f.head);
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-workflow-bindings")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-workflow-bindings")).toBe("");
     expect(
       f.git(
         f.canonical,
         "for-each-ref",
         "--format=%(objectname)",
-        "refs/o/pr-workflow-qualification/42",
+        "refs/aurotrone/pr-workflow-qualification/42",
       ),
     ).toBe(f.main);
   });
@@ -1450,7 +1450,7 @@ echo UNEXPECTED_SUCCESS
     } finally {
       f.env.NODE_OPTIONS = nodeOptions;
     }
-    expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
   });
 
   it("invalidates the previous snapshot when the same operation provisions a new worktree", () => {
@@ -1479,7 +1479,7 @@ printf 'replacement=%s\\n' "$PR_MAIN_SHA"
     ).toEqual([f.main, f.movedMain, f.movedMain]);
     expect(f.git(f.worktree, "rev-parse", "HEAD")).toBe(f.movedMain);
     expect(
-      f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/o/pr-operation-locks"),
+      f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks"),
     ).toBe("");
   });
 
@@ -1543,7 +1543,7 @@ read -r release < "$AUROTRONE_TEST_FETCH_HOLD"
         controller.once("error", reject);
         controller.once("close", resolve);
       });
-      const lockRef = "refs/o/pr-operation-locks/42";
+      const lockRef = "refs/aurotrone/pr-operation-locks/42";
       const ownerFields = (oid: string) =>
         Object.fromEntries(
           f
@@ -1753,7 +1753,7 @@ printf 'caller-locale=%s\\n' "$LC_ALL"
           f.canonical,
           "for-each-ref",
           "--format=%(refname)",
-          "refs/o/pr-merge-outcomes/42",
+          "refs/aurotrone/pr-merge-outcomes/42",
         ),
       ).toBe("");
       expect(f.git(f.origin, "rev-parse", "refs/heads/main")).toBe(incomingMain);
@@ -1873,11 +1873,11 @@ merge_run 42 || exit 1
         f.canonical,
         "for-each-ref",
         "--format=%(refname)",
-        "refs/o/pr-merge-outcomes/42",
+        "refs/aurotrone/pr-merge-outcomes/42",
       ),
     ).toBe("");
     expect(f.git(f.origin, "rev-parse", "refs/heads/main")).toBe(f.movedMain);
-    expect(readdirSync(f.root).filter((name) => name.startsWith("o-pr-drift."))).toEqual([]);
+    expect(readdirSync(f.root).filter((name) => name.startsWith("aurotrone-pr-drift."))).toEqual([]);
   });
 
   it.each([false, true])("retains successful unrelated drift results (files=%s)", (hasFiles) => {
@@ -1892,7 +1892,7 @@ fi`,
     );
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stdout).toContain(hasFiles ? "no overlap" : "no mainline changes");
-    expect(readdirSync(f.root).filter((name) => name.startsWith("o-pr-drift."))).toEqual([]);
+    expect(readdirSync(f.root).filter((name) => name.startsWith("aurotrone-pr-drift."))).toEqual([]);
   });
 
   it("rejects a moved prepared branch without consuming CI proof", () => {
@@ -1932,7 +1932,7 @@ fi`,
     expect(ghCalls.some((e) => e.args?.includes("merge"))).toBe(false);
     expect(ghCalls.some((e) => e.args?.[0] === "workflow")).toBe(false);
     expect(f.git(f.origin, "rev-parse", "refs/heads/main")).toBe(f.main);
-    expect(f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/o")).toBe("");
+    expect(f.git(f.canonical, "for-each-ref", "--format=%(refname)", "refs/aurotrone")).toBe("");
   });
 
   it.each([

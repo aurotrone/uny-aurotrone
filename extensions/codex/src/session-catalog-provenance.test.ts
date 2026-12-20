@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { constants, zstdCompressSync } from "node:zlib";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  isOManagedCodexThread,
+  isAurotroneManagedCodexThread,
   readCodexSessionMeta,
 } from "./session-catalog-provenance.js";
 import {
@@ -151,15 +151,15 @@ describe("Codex catalog provenance", () => {
       originator: "codex_cli_rs",
     });
     const thread = idleThread({ id: "uncached-originator", path: file, originator: "aurotrone" });
-    await expect(isOManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
+    await expect(isAurotroneManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
     await expect(
-      isOManagedCodexThread({ ...thread, originator: null }, path.dirname(file)),
+      isAurotroneManagedCodexThread({ ...thread, originator: null }, path.dirname(file)),
     ).resolves.toBe(false);
   });
 
   it("requires a selected local sessions root even for API provenance", async () => {
     await expect(
-      isOManagedCodexThread(
+      isAurotroneManagedCodexThread(
         idleThread({ path: "/outside/rollout.jsonl", originator: "aurotrone" }),
         undefined,
       ),
@@ -190,12 +190,12 @@ describe("Codex catalog provenance", () => {
     });
     const thread = idleThread({ id: threadId, path: compressed });
     try {
-      await expect(isOManagedCodexThread(thread, path.dirname(file))).resolves.toBe(false);
+      await expect(isAurotroneManagedCodexThread(thread, path.dirname(file))).resolves.toBe(false);
     } finally {
       openSpy.mockRestore();
     }
     expect(failedHandle?.fd).toBe(-1);
-    await expect(isOManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
+    await expect(isAurotroneManagedCodexThread(thread, path.dirname(file))).resolves.toBe(true);
   });
 });
 

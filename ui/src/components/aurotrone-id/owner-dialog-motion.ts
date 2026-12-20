@@ -105,7 +105,7 @@ export function createOwnerDialogMotion() {
       }
       card.getBoundingClientRect();
       for (const row of rows) {
-        row.classList.add("o-id-devices__row--gone");
+        row.classList.add("aurotrone-id-devices__row--gone");
         row.style.height = "0px";
       }
       await new Promise<void>((resolve) => {

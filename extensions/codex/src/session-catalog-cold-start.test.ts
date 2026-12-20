@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CodexThreadListParams } from "./app-server/protocol.js";
 import { catalogThread } from "./session-catalog-client.test-support.js";

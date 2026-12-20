@@ -34,7 +34,7 @@ export function collectPluginSafetyInspectedFiles(
   const skillScopes: Array<readonly [string, string]> = [];
   withPluginCache(createPluginCache({ kind: "operation" }), () => {
     for (const entry of entries) {
-      if (path.basename(entry.path) !== "o.plugin.json") {
+      if (path.basename(entry.path) !== "aurotrone.plugin.json") {
         continue;
       }
       const rootDir = path.dirname(entry.path);
@@ -87,7 +87,7 @@ export function collectPluginSafetyInspectedFiles(
         }
       }
       [
-        "o.plugin.json",
+        "aurotrone.plugin.json",
         "package.json",
         PORTABLE_PLUGIN_ICON_PATH,
         PLUGIN_ACTIVITY_ICON_PATH,

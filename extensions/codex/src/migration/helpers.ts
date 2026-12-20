@@ -1,8 +1,8 @@
 import os from "node:os";
 import path from "node:path";
 import { tryReadJson } from "@aurotrone/fs-safe/json";
-import { safeStat } from "o/plugin-sdk/path-existence-runtime";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export async function isDirectory(filePath: string | undefined): Promise<boolean> {
   if (!filePath) {

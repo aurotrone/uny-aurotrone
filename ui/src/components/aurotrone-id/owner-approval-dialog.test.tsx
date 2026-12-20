@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTROL_UI_BASE_PATH_ATTRIBUTE } from "../../../../src/gateway/control-ui-bootstrap-contract.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
-import type { OwnerApprovalRequest } from "../../lib/o-id/owner-approval.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import type { OwnerApprovalRequest } from "../../lib/aurotrone-id/owner-approval.ts";
 import "../../lib/toast-host.tsx";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
 import { showOwnerApprovalDialog } from "./owner-approval-dialog.tsx";
@@ -11,7 +11,7 @@ import { showOwnerDevicesDialog } from "./owner-devices-dialog.tsx";
 
 let endFeature = () => {};
 beforeEach(() => {
-  endFeature = startOIdFeatureLifetime();
+  endFeature = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => endFeature());
 
@@ -26,7 +26,7 @@ const fixture = vi.hoisted(() => ({
   decide: vi.fn(),
 }));
 // mock-isolation: the approval lifetime is driven by the test instead of a live Gateway mailbox.
-vi.mock("../../lib/o-id/owner-approval-lifetime.ts", () => ({
+vi.mock("../../lib/aurotrone-id/owner-approval-lifetime.ts", () => ({
   ownerApprovalFor: () => ({
     read: () => ({
       ready: true,
@@ -123,7 +123,7 @@ describe("local owner matching-number dialog", () => {
     await done;
   });
   it("shows an unconfirmed approval once as a toast and keeps the recovery action", async () => {
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     fixture.code = "004210";
     fixture.decide.mockImplementationOnce(async () => {
       fixture.uncertain = true;
@@ -150,13 +150,13 @@ describe("local owner matching-number dialog", () => {
         ),
       ).toBe(true);
     });
-    expect(document.querySelector("o-modal-dialog .aurotrone-id-devices__error")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog .aurotrone-id-devices__error")).toBeNull();
     expect(toast.querySelector("details")).toBeNull();
     document.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click();
     await done;
   });
   it("toasts the uncertain result of approving a member’s browser", async () => {
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     const member = { name: "Alice", email: "alice@example.test", location: null };
     fixture.member = member;
     fixture.code = "004210";
@@ -170,7 +170,7 @@ describe("local owner matching-number dialog", () => {
       onDevices: vi.fn(),
     });
     const dialog = await vi.waitFor(() => {
-      const host = document.querySelector("o-modal-dialog");
+      const host = document.querySelector("aurotrone-modal-dialog");
       expect(host?.querySelector('input[inputmode="numeric"]')).not.toBeNull();
       return host!;
     });
@@ -198,7 +198,7 @@ describe("local owner matching-number dialog", () => {
       window.history.replaceState(null, "", `${basePath}/new`);
       fixture.member = { name: "Alice", email: "alice@example.test", location: null };
       fixture.uncertain = true;
-      const toast = document.body.appendChild(document.createElement("o-toast-host"));
+      const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
       const onDevices = vi.fn();
       const done = showOwnerApprovalDialog({ client: {} as GatewayBrowserClient, onDevices });
       await vi.waitFor(() => expect(document.querySelector("a.btn.primary")).not.toBeNull());
@@ -217,9 +217,9 @@ describe("local owner matching-number dialog", () => {
   );
   it("removes confirmation for expired or uncertain requests and opens Signed-in devices", async () => {
     fixture.code = "482917";
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     const request = vi.fn(async (method: string) =>
-      method === "oId.people"
+      method === "aurotroneId.people"
         ? { link: { linked: true, ownerDevices: [] } }
         : { channel: "local_operator" },
     );

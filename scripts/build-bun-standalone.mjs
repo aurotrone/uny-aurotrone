@@ -152,7 +152,7 @@ try {
     cause: error,
   });
 }
-const oIdentity = resolveStandaloneBuildIdentity(
+const aurotroneIdentity = resolveStandaloneBuildIdentity(
   runtimeBuildInfo,
   JSON.parse(fs.readFileSync(path.join(runtimeRoot, "package.json"), "utf8")).version,
 );
@@ -163,14 +163,14 @@ const sqlite = stageStandaloneSqlite({
 });
 
 fs.writeFileSync(
-  path.join(runtimeRoot, "o-install-owner.json"),
+  path.join(runtimeRoot, "aurotrone-install-owner.json"),
   JSON.stringify(
     {
       schemaVersion: 1,
       owner: "desktop-app",
       displayName: "Aurotrone standalone build",
       updateHint:
-        "Update the owning app, or rebuild and replace aurotrone, runtime/ and manifest.json together. See https://docs.o.ai/install/standalone#update-the-complete-artifact.",
+        "Update the owning app, or rebuild and replace aurotrone, runtime/ and manifest.json together. See https://docs.aurotrone.ai/install/standalone#update-the-complete-artifact.",
     },
     null,
     2,
@@ -450,27 +450,27 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isMainThread } from "node:worker_threads";
 const root = path.join(path.dirname(process.execPath), "runtime");
-globalThis.__oStandaloneRootUrl = pathToFileURL(root + "/").href;
-globalThis.__oStandaloneBuildInfo = Object.freeze(${JSON.stringify(STANDALONE_BUILD_MARKER)});
+globalThis.__aurotroneStandaloneRootUrl = pathToFileURL(root + "/").href;
+globalThis.__aurotroneStandaloneBuildInfo = Object.freeze(${JSON.stringify(STANDALONE_BUILD_MARKER)});
 ${createUnrenderedModuleUrlBootstrap()}
 ${mode === "aot" ? "globalThis.__zod_globalConfig = { ...globalThis.__zod_globalConfig, jitless: true };" : ""}
 const entries = ${initialEmbeddedPathsExpression};
 const commonJsEntries = new Set(${JSON.stringify(commonJsEntries)});
 function embedded(pathname) {
-  pathname = globalThis.__oStandaloneOriginalPath?.(pathname) ?? pathname;
+  pathname = globalThis.__aurotroneStandaloneOriginalPath?.(pathname) ?? pathname;
   return entries(pathname) ?? entries(path.relative(root, pathname).split(path.sep).join("/"));
 }
-globalThis.__oStandaloneEmbeddedPath = embedded;
+globalThis.__aurotroneStandaloneEmbeddedPath = embedded;
 ${artifacts.bootstrap}
 ${metadata.bootstrap}
 ${native.bootstrap}
-globalThis.__oStandaloneResolve = (parent, specifier, from = parent) => {
-  const resolved = globalThis.__oStandaloneNativeResolve(from, specifier);
+globalThis.__aurotroneStandaloneResolve = (parent, specifier, from = parent) => {
+  const resolved = globalThis.__aurotroneStandaloneNativeResolve(from, specifier);
   return resolved === undefined ? import.meta.resolve(specifier, from) : pathToFileURL(resolved).href;
 };
-globalThis.__oStandaloneImport = (parent, specifier, options) => {
+globalThis.__aurotroneStandaloneImport = (parent, specifier, options) => {
   const text = String(specifier);
-  let target = globalThis.__oStandaloneNativeResolve(parent, text) ?? text;
+  let target = globalThis.__aurotroneStandaloneNativeResolve(parent, text) ?? text;
   if (target.startsWith("file:")) target = fileURLToPath(target);
   else if (target === text && !path.isAbsolute(text) && !text.startsWith("node:") && !text.startsWith("bun:")) {
     target = Bun.resolveSync(text, path.dirname(fileURLToPath(parent)));
@@ -564,7 +564,7 @@ const buildOptions = {
   metafile: true,
   plugins: [
     {
-      name: "o-standalone-paths",
+      name: "aurotrone-standalone-paths",
       setup(build) {
         if (sourceGraph) {
           build.onResolve({ filter: /.*/ }, async (args) => {
@@ -682,7 +682,7 @@ const buildOptions = {
                 parse(contents, { ecmaVersion: "latest", sourceType: "module" }),
               );
             }
-            if (relative === "o.mjs") {
+            if (relative === "aurotrone.mjs") {
               const candidates = [
                 ...new Set(
                   [...contents.matchAll(/["'](\.\/dist\/[^"']+\.[cm]?js)["']/g)].map(
@@ -698,7 +698,7 @@ const buildOptions = {
                 .join("");
               contents = contents.replaceAll(
                 "await import(specifier)",
-                `await (${choices}import(new URL(specifier, globalThis.__oStandaloneRootUrl).href))`,
+                `await (${choices}import(new URL(specifier, globalThis.__aurotroneStandaloneRootUrl).href))`,
               );
             }
             contents = native.transform({ filename: nativeFilename(filename), contents }).contents;
@@ -1006,7 +1006,7 @@ const artifactsToPublish = await compileStandaloneArtifacts({
   external,
   bunExecutable: process.execPath,
   bun: bunIdentity,
-  aurotrone: oIdentity,
+  aurotrone: aurotroneIdentity,
   plugins,
   prunedSourceDirs,
   nativeModules,
@@ -1087,7 +1087,7 @@ await publishStandaloneArtifacts({
   runtimeRoot,
   manifestInputs: {
     bun: bunIdentity,
-    aurotrone: oIdentity,
+    aurotrone: aurotroneIdentity,
     plugins,
     pluginContract,
     nativeModules,

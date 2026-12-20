@@ -27,7 +27,7 @@ export function formatRemoteStagingUnavailable(
   return `[media unavailable: ${name} (${size}) is larger than the ${limit} limit for files copied to a remote workspace; an operator can raise agents.defaults.mediaMaxMb]`;
 }
 
-const STAGED_INPUT_DIRECTORY_PREFIX = "media/inbound/o-staged-";
+const STAGED_INPUT_DIRECTORY_PREFIX = "media/inbound/aurotrone-staged-";
 export const STAGED_INPUT_GIT_PATHSPEC = `:(glob)${STAGED_INPUT_DIRECTORY_PREFIX}*/**`;
 export const STAGED_INPUT_GITIGNORE =
   "# Raw task inputs remain private; copy outputs into the project to publish.\n*\n";

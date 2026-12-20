@@ -12,7 +12,7 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import type { SqliteWorkerRequest } from "../../infra/sqlite-worker-contract.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cronOwnerHardeningEntrypoints } from "../owner-hardening-runtime.test-support.js";
 import { CronService } from "../service.js";
@@ -143,7 +143,7 @@ it("cannot overwrite runtime committed by a scheduler process", async () => {
     }),
   );
 
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await runSchedulerChild(cases.map(({ canary, storePath }) => ({ jobId: canary.id, storePath })));
 
   for (const { storePath, canary, cron, operation, target } of cases) {

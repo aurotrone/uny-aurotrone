@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createAgentHarnessHostCapabilitiesForTest,
   createMockPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   shouldEnableCodexAppServerHostedWebSearchSurface,

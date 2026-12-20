@@ -1,7 +1,7 @@
 import { resolveMergedModelProviderConfig } from "../../config/model-provider-config.js";
 import { resolveCollapsedSessionAuthPinSource } from "../../config/sessions/auth-profile-override-provenance.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { resolveAuthProfileOrder } from "../auth-profiles/order.js";
 import { ensureAuthProfileStoreAsync } from "../auth-profiles/store-runtime.js";
@@ -49,7 +49,7 @@ export function resolveCommandAuthProfileSelection(params: {
 }
 
 export async function resolveHarnessAuthProfileSelection(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir: string;
   workspaceDir: string;
   provider: string;

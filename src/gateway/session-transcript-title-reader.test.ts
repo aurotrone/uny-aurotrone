@@ -31,7 +31,7 @@ vi.mock("../config/sessions/session-accessor.sqlite-active-events.js", async (im
   };
 });
 
-const fixture = useTranscriptFixture("o-transcript-titles-");
+const fixture = useTranscriptFixture("aurotrone-transcript-titles-");
 const { scopeFor, writeTranscript, appendMessages } = fixture;
 beforeEach(() => vi.clearAllMocks());
 

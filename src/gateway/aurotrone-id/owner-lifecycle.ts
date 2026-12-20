@@ -1,16 +1,16 @@
 import type {
   AuthorityEvent,
   InactivityWindows,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
-import type { OIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import { createOwnerExpiryTimer } from "./owner-expiry.js";
 
 const DAY_SECONDS = 86400;
 
 function inactivityWindows(
-  config: GatewayOIdConfig | undefined,
+  config: GatewayAurotroneIdConfig | undefined,
 ): Partial<InactivityWindows> {
   const owner = config?.ownerDeviceInactivityDays;
   const member = config?.memberDeviceInactivityDays;
@@ -21,8 +21,8 @@ function inactivityWindows(
 }
 
 export async function ownerLifecycleEvents(
-  owner: OIdAuthority,
-  config: GatewayOIdConfig | undefined,
+  owner: AurotroneIdAuthority,
+  config: GatewayAurotroneIdConfig | undefined,
   log: { info: (message: string) => void },
 ): Promise<AuthorityEvent[] | undefined> {
   const dropped = await owner.dropInactive(inactivityWindows(config));
@@ -31,10 +31,10 @@ export async function ownerLifecycleEvents(
     return undefined;
   }
   if (dropped.length > 0) {
-    log.info(`o-id: dropped ${dropped.length} device key(s) unused too long`);
+    log.info(`aurotrone-id: dropped ${dropped.length} device key(s) unused too long`);
   }
   if (expired.length > 0) {
-    log.info(`o-id: closing sessions of ${expired.length} expired owner device key(s)`);
+    log.info(`aurotrone-id: closing sessions of ${expired.length} expired owner device key(s)`);
   }
   const peers = [...new Set([...dropped, ...expired])];
   return [
@@ -46,14 +46,14 @@ export async function ownerLifecycleEvents(
 }
 
 export async function armLocalExpiry(
-  owner: OIdAuthority,
+  owner: AurotroneIdAuthority,
   readObserver: () => object | undefined,
-  getConfig: () => GatewayOIdConfig | undefined,
+  getConfig: () => GatewayAurotroneIdConfig | undefined,
   timer: Pick<ReturnType<typeof createOwnerExpiryTimer>, "arm">,
 ): Promise<void> {
   const observing = readObserver();
   const deadline = await owner.nextOwnerExpiry(inactivityWindows(getConfig()));
-  if (observing && observing === readObserver() && isOIdEnabled(getConfig())) {
+  if (observing && observing === readObserver() && isAurotroneIdEnabled(getConfig())) {
     timer.arm(deadline);
   }
 }

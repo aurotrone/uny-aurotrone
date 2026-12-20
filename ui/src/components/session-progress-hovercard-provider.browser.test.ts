@@ -57,10 +57,10 @@ it("preserves child connections and follows only the current provider through re
       disconnections += 1;
     }
   }
-  customElements.define("o-progress-provider-connection-probe", ConnectionProbe);
+  customElements.define("aurotrone-progress-provider-connection-probe", ConnectionProbe);
   const h = fixture("Original gateway");
   const replacement = fixture("Replacement gateway");
-  const child = document.createElement("o-progress-provider-connection-probe");
+  const child = document.createElement("aurotrone-progress-provider-connection-probe");
   h.provider.append(child);
   await h.mount();
   expect({ connections, disconnections }).toEqual({ connections: 1, disconnections: 0 });

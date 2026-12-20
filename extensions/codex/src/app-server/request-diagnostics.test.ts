@@ -1,9 +1,9 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
-import * as diagnostics from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { runWithDiagnosticTraceContext } from "o/plugin-sdk/plugin-test-runtime";
-import { resetLogger, setLoggerOverride } from "o/plugin-sdk/runtime-env";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import * as diagnostics from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runWithDiagnosticTraceContext } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const shared = vi.hoisted(() => ({

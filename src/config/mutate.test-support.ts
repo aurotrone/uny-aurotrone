@@ -3,15 +3,15 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { onTestFinished, vi } from "vitest";
 import { asResolvedSourceConfig, asRuntimeConfig } from "./materialize.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 
 export function createSnapshot(params: {
   hash?: string;
   raw?: string | null;
   path?: string;
   parsed?: unknown;
-  sourceConfig: OConfig;
-  runtimeConfig?: OConfig;
+  sourceConfig: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig;
 }): ConfigFileSnapshot {
   const runtimeConfig = asRuntimeConfig(params.runtimeConfig ?? params.sourceConfig);
   const sourceConfig = asResolvedSourceConfig(params.sourceConfig);
@@ -35,7 +35,7 @@ export function createSnapshot(params: {
 
 export function includeSnapshot(
   configPath: string,
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
 ): ConfigFileSnapshot {
   return createSnapshot({
     hash: "include-hash",

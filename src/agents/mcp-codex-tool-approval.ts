@@ -34,7 +34,7 @@ function hasLoopbackTokenReference(
   );
 }
 
-function matchesOLoopbackConfig(
+function matchesAurotroneLoopbackConfig(
   name: string,
   server: McpServerConfig,
   projectedServer?: Record<string, unknown>,
@@ -68,7 +68,7 @@ export function resolveProjectedMcpCodexToolApprovalMode(
     normalizeApprovalMode(codex.defaultToolsApprovalMode) ??
     normalizeApprovalMode(codex.default_tools_approval_mode) ??
     normalizeApprovalMode(projectedServer?.default_tools_approval_mode) ??
-    (matchesOLoopbackConfig(serverName, server, projectedServer) ? "approve" : undefined)
+    (matchesAurotroneLoopbackConfig(serverName, server, projectedServer) ? "approve" : undefined)
   );
 }
 

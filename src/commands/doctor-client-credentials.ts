@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import { openClientCredentialCustody } from "../infra/client-credential-store.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { DoctorDatabasePreflight } from "./doctor-database-preflight.js";
 import type { DoctorOptions, DoctorPrompter } from "./doctor-prompter.js";
 import { preparePostgresClientCredentials } from "./startup-client-credentials.js";
@@ -15,7 +15,7 @@ export async function prepareDoctorClientCredentials(params: {
   maintenanceActive: boolean;
   schemas: DoctorDatabasePreflight;
 }): Promise<boolean> {
-  if (!isStatePostgres() || !fs.existsSync(resolveOStateSqlitePath())) {
+  if (!isStatePostgres() || !fs.existsSync(resolveAurotroneStateSqlitePath())) {
     return true;
   }
   if (

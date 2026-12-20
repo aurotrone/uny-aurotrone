@@ -1,27 +1,27 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { ChannelIngressContextBinding } from "o/plugin-sdk/channel-ingress-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelIngressContextBinding } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   consumeChannelAdmissionEvidence,
   createChannelAdmissionAudit,
   createHostChannelInboundEventContextBuilder,
   createHostChannelIngressRuntime,
   readChannelContextAdmissionEvidence,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { resolveCommandAuthorization } from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { resolveCommandAuthorization } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
-} from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   createReplyDispatcher,
   dispatchInboundMessage,
   resetInboundDedupe,
-} from "o/plugin-sdk/reply-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/reply-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import * as imessageRuntime from "../runtime.js";
 import { createInboundDecisionParams } from "./inbound-decision.test-support.js";
@@ -33,11 +33,11 @@ import {
 it.each(["context-only", "permitted", "revoked", "reassigned", "unavailable"] as const)(
   "direct reply route retains admission and binding ownership: %s",
   async (dispatchState) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const bound = dispatchState !== "context-only";
       const chatId = bound ? 42 : undefined;
       const scope = { channel: "imessage", accountId: "default" };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { store: state.path("sessions.json") },
         commands: { ownerAllowFrom: ["imessage:+15555550123"] },
         ...(bound

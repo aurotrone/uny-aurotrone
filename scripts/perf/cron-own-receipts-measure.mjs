@@ -71,8 +71,8 @@ const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snap
 const cfg = JSON.parse(await readFile(configPath, "utf8"));
 setRuntimeConfigSnapshot(cfg);
 const { saveCronStore } = await import("../../src/cron/store.js");
-const { runOStateWriteTransaction, closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db.js");
+const { runAurotroneStateWriteTransaction, closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db.js");
 const { recordCronRunInDatabase } = await import("../../src/cron/store/run-history.kernel.js");
 const { cronRunLogEntryToDetail } = await import("../../src/cron/run-history-detail.js");
 const { cronStoreKey } = await import("../../src/cron/store/key.js");
@@ -114,7 +114,7 @@ try {
         state: {},
       })),
     });
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       for (let job = 0; job < jobs; job++) {
         for (let run = 0; run < runsPerJob; run++) {
           const jobId = `synthetic-${job}`,
@@ -326,6 +326,6 @@ try {
     }
   }
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

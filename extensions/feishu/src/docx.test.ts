@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FEISHU_HTTP_TIMEOUT_MS } from "./client-timeout.js";
 import { createToolFactoryHarness } from "./tool-factory-test-harness.js";
@@ -355,7 +355,7 @@ describe("feishu_doc image fetch hardening", () => {
     await executeDoc(
       {
         action: "upload_file",
-        file_path: "/tmp/o-1000/test-local.txt",
+        file_path: "/tmp/aurotrone-1000/test-local.txt",
         filename: "test-local.txt",
       },
       { fsPolicy: { workspaceOnly: true } },

@@ -2,9 +2,9 @@ import {
   DEFAULT_ACCOUNT_ID,
   createSetupTranslator,
   type ChannelSetupWizard,
-  type OConfig,
-} from "o/plugin-sdk/setup";
-import { formatCliCommand, formatDocsLink } from "o/plugin-sdk/setup-tools";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/setup";
+import { formatCliCommand, formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import type { WhatsAppAccountConfig } from "./account-types.js";
 import {
   resolveDefaultWhatsAppAccountId,
@@ -23,14 +23,14 @@ const t = createSetupTranslator();
 
 type SetupPrompter = Parameters<NonNullable<ChannelSetupWizard["finalize"]>>[0]["prompter"];
 type SetupRuntime = Parameters<NonNullable<ChannelSetupWizard["finalize"]>>[0]["runtime"];
-type WhatsAppConfig = NonNullable<NonNullable<OConfig["channels"]>["whatsapp"]>;
+type WhatsAppConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>;
 
 function isDefaultWhatsAppAccountKey(accountId: string): boolean {
   return accountId.trim().toLowerCase() === DEFAULT_ACCOUNT_ID;
 }
 
 function resolveWhatsAppAccountWriteKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): string | undefined {
   if (accountId !== DEFAULT_ACCOUNT_ID) {
@@ -44,17 +44,17 @@ function resolveWhatsAppAccountWriteKey(
   return keys.find(isDefaultWhatsAppAccountKey) ?? DEFAULT_ACCOUNT_ID;
 }
 
-function resolveWhatsAppConfigPathPrefix(cfg: OConfig, accountId: string): string {
+function resolveWhatsAppConfigPathPrefix(cfg: AurotroneConfig, accountId: string): string {
   const key = resolveWhatsAppAccountWriteKey(cfg, accountId);
   return key === undefined ? "channels.whatsapp" : `channels.whatsapp.accounts.${key}`;
 }
 
 function mergeWhatsAppConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   patch: Partial<WhatsAppAccountConfig>,
   options?: { unsetOnUndefined?: string[] },
-): OConfig {
+): AurotroneConfig {
   const channelConfig: WhatsAppConfig = { ...cfg.channels?.whatsapp };
   const targetAccountId = resolveWhatsAppAccountWriteKey(cfg, accountId);
   const atRoot = targetAccountId === undefined;
@@ -93,10 +93,10 @@ function mergeWhatsAppConfig(
 }
 
 export function addWhatsAppLinkedOwner(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   e164: string,
-): OConfig | undefined {
+): AurotroneConfig | undefined {
   const account = resolveWhatsAppAccount({ cfg, accountId });
   const owner = normalizeWhatsAppAllowFromEntry(e164);
   const allowFrom = account.allowFrom ?? [];
@@ -112,7 +112,7 @@ export function addWhatsAppLinkedOwner(
 }
 
 export async function finalizeWhatsAppSetup(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   forceAllowFrom: boolean;
   prompter: SetupPrompter;
@@ -188,7 +188,7 @@ export async function finalizeWhatsAppSetup(params: {
   const { forceAllowFrom, prompter } = params;
   const accountId = selectedAccountId.trim() || DEFAULT_ACCOUNT_ID;
   const account = resolveWhatsAppAccount({ cfg, accountId });
-  async function promptWhatsAppLinkedPhone(): Promise<OConfig> {
+  async function promptWhatsAppLinkedPhone(): Promise<AurotroneConfig> {
     const phone = await prompter.select({
       message: t("wizard.whatsapp.linkedPhonePrompt"),
       options: [

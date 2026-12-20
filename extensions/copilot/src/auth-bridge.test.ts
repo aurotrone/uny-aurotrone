@@ -67,9 +67,9 @@ describe("resolveCopilotAuth", () => {
   });
 
   it("respects AUROTRONE_HOME env var as the home root", () => {
-    vi.stubEnv("AUROTRONE_HOME", "/custom/o");
+    vi.stubEnv("AUROTRONE_HOME", "/custom/aurotrone");
     expect(resolveAuth().copilotHome).toBe(
-      resolve("/custom/o/.aurotrone/agents/agent-1/copilot"),
+      resolve("/custom/aurotrone/.aurotrone/agents/agent-1/copilot"),
     );
   });
 

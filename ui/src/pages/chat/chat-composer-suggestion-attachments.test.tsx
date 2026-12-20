@@ -9,10 +9,10 @@ import {
   resetTranscriptTestDom,
 } from "./components/chat-transcript.test-support.ts";
 
-let toastHost: HTMLElementTagNameMap["o-toast-host"];
+let toastHost: HTMLElementTagNameMap["aurotrone-toast-host"];
 beforeEach(() => {
   installTranscriptDomMocks();
-  toastHost = document.body.appendChild(document.createElement("o-toast-host"));
+  toastHost = document.body.appendChild(document.createElement("aurotrone-toast-host"));
 });
 afterEach(() => {
   toastHost.remove();

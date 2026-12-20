@@ -73,7 +73,7 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
         "config.get",
         "config.patch",
         "models.probe",
-        "o.setup.detect",
+        "aurotrone.setup.detect",
       ],
       methodResponses: {
         "config.get": sourceConfigSnapshot(config, "credential-only-model-provider"),
@@ -105,10 +105,10 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
             },
           ],
         },
-        "o.setup.detect": {
+        "aurotrone.setup.detect": {
           candidates: [],
           manualProviders: [{ id: "openai", label: "OpenAI" }],
-          workspace: "/tmp/o-e2e",
+          workspace: "/tmp/aurotrone-e2e",
           setupComplete: false,
         },
         ...emptyUsage(NOW),
@@ -181,7 +181,7 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
       await page.goto(`${server.baseUrl}settings/model-providers`);
       const defaults = page.locator(".model-providers__defaults");
       await defaults.waitFor();
-      const picker = defaults.locator("o-select-picker").first();
+      const picker = defaults.locator("aurotrone-select-picker").first();
       await picker.locator(".picker-select__trigger").click();
       const otherModel = picker.locator('[role="option"][data-value="openai/gpt-4.1"]');
       expect(await otherModel.getAttribute("aria-disabled")).toBe("true");
@@ -439,7 +439,7 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
       await expect
         .poll(() =>
           modelPickerValue(
-            page.locator(".model-providers__defaults o-select-picker").first(),
+            page.locator(".model-providers__defaults aurotrone-select-picker").first(),
           ),
         )
         .toBe("openai/gpt-5.5");
@@ -509,7 +509,7 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
         "Access verified",
       );
 
-      const primary = page.locator(".model-providers__defaults o-select-picker").first();
+      const primary = page.locator(".model-providers__defaults aurotrone-select-picker").first();
       const defaultPatchCount = (await gateway.getRequests("config.patch")).length;
       const updatedDefaultsConfig = {
         ...keyedConfig,
@@ -615,12 +615,12 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
       await page.goto(`${server.baseUrl}settings/model-providers`);
       const defaults = page.locator(".model-providers__defaults");
       await defaults.locator("[data-models-more-settings]").click();
-      const utility = page.locator("o-select-picker:has(#model-providers-utility-model)");
-      await expect.poll(() => modelPickerValue(utility)).toBe("__o_automatic_utility__");
+      const utility = page.locator("aurotrone-select-picker:has(#model-providers-utility-model)");
+      await expect.poll(() => modelPickerValue(utility)).toBe("__aurotrone_automatic_utility__");
       for (const choice of [
         { label: "GPT-5 Mini", value: "openai/gpt-5-mini", setting: "openai/gpt-5-mini" },
         { label: "Disabled", value: "", setting: "" },
-        { label: "Auto", value: "__o_automatic_utility__", setting: null },
+        { label: "Auto", value: "__aurotrone_automatic_utility__", setting: null },
       ]) {
         const before = (await gateway.getRequests("config.patch")).length;
         await gateway.deferNext("config.patch");
@@ -654,7 +654,7 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
         }
         await expect.poll(() => modelPickerValue(utility)).toBe(choice.value);
         await expect
-          .poll(() => modelPickerValue(defaults.locator("o-select-picker").first()))
+          .poll(() => modelPickerValue(defaults.locator("aurotrone-select-picker").first()))
           .toBe("");
       }
     } finally {
@@ -698,7 +698,7 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
 
     try {
       await page.goto(`${server.baseUrl}settings/model-providers`);
-      const agentPicker = page.locator(".settings-sidebar__agent o-agent-select");
+      const agentPicker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker.getByRole("option", { name: "Writer", exact: true }).click();
       await expect
@@ -707,12 +707,12 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
       await expect
         .poll(() =>
           modelPickerValue(
-            page.locator(".model-providers__defaults o-select-picker").first(),
+            page.locator(".model-providers__defaults aurotrone-select-picker").first(),
           ),
         )
         .toBe("openai/initial-model");
 
-      const primary = page.locator(".model-providers__defaults o-select-picker").first();
+      const primary = page.locator(".model-providers__defaults aurotrone-select-picker").first();
       const savedConfig = {
         agents: { defaults: { model: "openai/saved-model" } },
       };
@@ -755,7 +755,7 @@ describeControlUiE2e("Control UI Models mocked Gateway E2E", () => {
       await expect
         .poll(() =>
           modelPickerValue(
-            page.locator(".model-providers__defaults o-select-picker").first(),
+            page.locator(".model-providers__defaults aurotrone-select-picker").first(),
           ),
         )
         .toBe("openai/reconnected-model");

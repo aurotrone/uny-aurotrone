@@ -9,9 +9,9 @@ import { storeOriginDeviceToken as seedOriginDeviceToken } from "../infra/device
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 import { closeActiveGatewayServers } from "./gateway-backed-exit.test-helpers.js";
@@ -34,7 +34,7 @@ export async function prepareGatewayCliFixture(
 
 export async function seedDeviceAuth(root: string, stateDir: string, url: string, token: string) {
   const env = { ...process.env, HOME: root, AUROTRONE_HOME: root, AUROTRONE_STATE_DIR: stateDir };
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   const identity = loadOrCreateDeviceIdentity({ env });
   await seedOriginDeviceToken({
     gatewayScope: gatewayOriginScope(url),
@@ -44,8 +44,8 @@ export async function seedDeviceAuth(root: string, stateDir: string, url: string
     scopes: ["operator.admin"],
     env,
   });
-  closeOStateDatabaseForTest();
-  using database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  closeAurotroneStateDatabaseForTest();
+  using database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   database.prepare("PRAGMA schema_version").get();
@@ -64,7 +64,7 @@ export async function snapshotDirectoryContents(root: string): Promise<Record<st
         await visit(absolutePath);
       } else if (stat.isSymbolicLink()) {
         snapshot[relativePath] = `symlink:${await fs.readlink(absolutePath)}`;
-      } else if (name === "o.sqlite-shm") {
+      } else if (name === "aurotrone.sqlite-shm") {
         snapshot[relativePath] = `file:sqlite-shared-memory:${stat.size}`;
       } else {
         snapshot[relativePath] = `file:${createHash("sha256")
@@ -95,7 +95,7 @@ export async function prepareUnreachableGatewayCliFixture(params: {
   label: string;
   seeded: boolean;
 }): Promise<{ root: string; stateDir: string; configPath: string }> {
-  const root = tempDirs.make(`o-${params.label}-${params.seeded ? "seeded" : "absent"}-`);
+  const root = tempDirs.make(`aurotrone-${params.label}-${params.seeded ? "seeded" : "absent"}-`);
   const { stateDir, configPath } = await prepareGatewayCliFixture(root, {
     mode: "remote",
     auth: { mode: "none" },

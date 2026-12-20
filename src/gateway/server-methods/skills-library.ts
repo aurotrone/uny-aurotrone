@@ -36,7 +36,7 @@ import {
 import { captureSkillLibraryAccess } from "../../skills/library/store-access.js";
 import { projectSkillLibraryList, type SkillLibraryAuthority } from "../../skills/library/store.js";
 import { SkillLibraryError } from "../../skills/skill-library-error.js";
-import { currentOwnerDevicePrincipal } from "../o-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "../aurotrone-id/tunnel-principal.js";
 import { resolvePluginSessionOwnershipError } from "../session-plugin-ownership.js";
 import { resolveSessionMutationAuthorizationAsync } from "../session-sharing-authorization-async.js";
 import { captureSessionSharingMemoryFacts } from "../session-sharing-incognito.js";

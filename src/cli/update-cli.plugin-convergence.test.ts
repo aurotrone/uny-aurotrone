@@ -11,7 +11,7 @@ import {
   mockPostCoreConvergenceOnce,
   stableConfig,
 } from "./update-cli/update-cli-config.test-support.js";
-import { writeOPackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
 
 await vi.hoisted(() => import("./update-cli-mocks.test-support.js"));
 
@@ -66,7 +66,7 @@ describe("update-cli", () => {
   });
 
   it("post-core resume children leave run ownership with the parent", async () => {
-    const resultDir = createCaseDir("o-post-core-result");
+    const resultDir = createCaseDir("aurotrone-post-core-result");
     const resultPath = path.join(resultDir, "plugins.json");
     await fs.mkdir(resultDir, { recursive: true });
     const parentRun = update.createUpdateRun({
@@ -155,12 +155,12 @@ describe("update-cli", () => {
     );
 
     const root = createCaseDir("consent-finalize");
-    await writeOPackageFixture(root, "1.0.0", {
+    await writeAurotronePackageFixture(root, "1.0.0", {
       git: true,
       builtSha: "a".repeat(40),
       entrySource: "export {};\n",
     });
-    vi.mocked(update.resolveOPackageRoot).mockResolvedValue(root);
+    vi.mocked(update.resolveAurotronePackageRoot).mockResolvedValue(root);
     mockOwnedGitService(root);
     mockGatewayHealth("1.0.0", "consent-gateway", "fixture-original-build");
     vi.mocked(update.resolveGatewayInstallEntrypoint).mockResolvedValueOnce(

@@ -12,9 +12,9 @@ import {
   runSqliteReadOperationSync,
   type SqliteReadScopeRevision,
 } from "../../infra/sqlite-schema-facts.js";
-import { SESSION_PARTICIPANTS_TABLE } from "../../state/o-agent-db-contract.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { SESSION_PARTICIPANTS_TABLE } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { readCurrentSessionEntryCacheParticipants } from "./session-accessor.sqlite-entry-cache-state.js";
 import { readSessionActorParticipants } from "./session-actor-entry-publication.worker.js";
 import type { SessionParticipantRecord } from "./session-membership-facts.types.js";
@@ -24,10 +24,10 @@ import type { SessionEntry } from "./types.js";
 
 export type { SessionParticipantRecord } from "./session-membership-facts.types.js";
 
-type SessionParticipantRow = Selectable<OAgentKyselyDatabase["session_participants"]>;
+type SessionParticipantRow = Selectable<AurotroneAgentKyselyDatabase["session_participants"]>;
 
 function selectParticipantRows(database: EngineConnection) {
-  return getNodeSqliteKysely<OAgentKyselyDatabase>(database)
+  return getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database)
     .selectFrom("session_participants")
     .select([
       "session_key",

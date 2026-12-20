@@ -2,11 +2,11 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../../infra/sqlite-schema-ensure.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { ensureStatePostgresFragment } from "../../state/o-state-db-engine.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { ensureStatePostgresFragment } from "../../state/aurotrone-state-db-engine.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
 
 const WORKSHOP_CHANGE_ACTIONS = [
   "create",
@@ -49,10 +49,10 @@ const MAX_CHANGES_PER_AGENT = 500;
 const ensureWorkshopChangesSchema = createSqliteSchemaEnsurer(
   () =>
     [
-      getOStateFeatureSchemaSql("skill_workshop_changes", {
+      getAurotroneStateFeatureSchemaSql("skill_workshop_changes", {
         endMarker: "ON skill_workshop_changes(agent_id, created_at_ms);",
       }),
-      getOStateFeatureSchemaSql("skill_workshop_activity"),
+      getAurotroneStateFeatureSchemaSql("skill_workshop_activity"),
     ].join("\n"),
   {
     tables: ["skill_workshop_changes", "skill_workshop_activity"],
@@ -68,7 +68,7 @@ export type WorkshopChangesQuery = {
 };
 
 export function recordWorkshopChangeInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   change: WorkshopChange,
 ): void {
   const { db } = database;

@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { redactSensitiveText } from "../logging/redact.js";
@@ -44,7 +44,7 @@ export async function prepareProviderDiscoveryAuth(
     resolveProviderApiKey: ProviderApiKeyResolver;
     resolveProviderAuth: ProviderAuthResolver;
   },
-  config?: OConfig,
+  config?: AurotroneConfig,
 ) {
   const profiles = new Map<string, () => string>();
   for (const [profileId, credential] of Object.entries(authStore.profiles)) {
@@ -140,7 +140,7 @@ export async function prepareProviderCatalogOAuthAuth(
     isActive: () => boolean;
     onPreparationFailure: (profileIds: readonly string[]) => void;
   },
-  config?: OConfig,
+  config?: AurotroneConfig,
 ) {
   const failedProfileIds: string[] = [];
   const failures: Array<{ profileId: string; message: string }> = [];

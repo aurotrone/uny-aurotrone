@@ -7,7 +7,7 @@ import { managedWorktrees } from "../../agents/worktrees/service.js";
 import { makeWorktreeRecord } from "../../agents/worktrees/service.test-support.js";
 import type { ManagedWorktreeRecord } from "../../agents/worktrees/types.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { listObservedProjects as discoverProjects } from "./projects-observed.js";
 import type { GatewayClient, GatewayRequestContext } from "./types.js";
@@ -75,7 +75,7 @@ async function listObservedProjects(
   vi.spyOn(managedWorktrees, "resolveRepositoryIdentities").mockImplementation((roots) =>
     Promise.all(roots.map((root) => resolveRepositoryIdentity(root).catch(() => undefined))),
   );
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
   const context = { getRuntimeConfig: () => cfg } as GatewayRequestContext;
   return (await discoverProjects(context, client, store)).projects;
 }
@@ -195,7 +195,7 @@ describe("projects.list observed projects", () => {
 
     const projects = await listObservedProjects(
       async (checkoutPath) =>
-        identity(checkoutPath, { originUrl: "https://github.com/o/alpha.git" }),
+        identity(checkoutPath, { originUrl: "https://github.com/aurotrone/alpha.git" }),
       { worktrees, client: authenticatedClient("admin@example.com", ["operator.admin"]) },
     );
 

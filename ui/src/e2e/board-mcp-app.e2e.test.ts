@@ -108,7 +108,7 @@ async function waitForMountedApp(page: Page): Promise<void> {
 async function cycleBoardProviderConnection(page: Page): Promise<void> {
   await page.evaluate(() => {
     const surface = document.querySelector(".board-session-surface");
-    const pane = surface?.closest("o-chat-pane");
+    const pane = surface?.closest("aurotrone-chat-pane");
     const lease = pane ? Reflect.get(pane, "boardProviderLease") : undefined;
     const context = pane ? Reflect.get(pane, "context") : undefined;
     const client = context?.gateway.snapshot.client;
@@ -129,10 +129,10 @@ async function cycleBoardProviderConnection(page: Page): Promise<void> {
 
 async function readBoardIdentity(page: Page, capture = false) {
   return await page.evaluate((shouldCapture) => {
-    const storageKey = "__oBoardIdentity";
+    const storageKey = "__aurotroneBoardIdentity";
     const surface = document.querySelector<HTMLElement>(".board-session-surface");
-    const board = surface?.querySelector("o-board-view");
-    const cell = board?.querySelector("o-board-widget-cell");
+    const board = surface?.querySelector("aurotrone-board-view");
+    const cell = board?.querySelector("aurotrone-board-widget-cell");
     const appView = cell?.querySelector("mcp-app-view");
     const iframe = appView?.querySelector("iframe");
     const current = [surface, board, cell, appView, iframe];
@@ -203,7 +203,7 @@ suite.define(() => {
           profile: { id: "operator-two", displayName: "Operator Two", emails: [] },
         });
         await page.evaluate(async () => {
-          const pane = document.querySelector("o-chat-pane");
+          const pane = document.querySelector("aurotrone-chat-pane");
           const context = pane && (Reflect.get(pane, "context") as ApplicationContext);
           if (!context) {
             throw new Error("Dashboard context is missing");
@@ -461,7 +461,7 @@ suite.define(() => {
     await expectRetainedBoardPresentation(page, "expanded");
     const frameInsets = () =>
       page.evaluate(() => {
-        const board = document.querySelector("o-board-view");
+        const board = document.querySelector("aurotrone-board-view");
         const body = board?.querySelector(".board-widget__body");
         const frame = board?.querySelector("mcp-app-view")?.querySelector("iframe");
         if (!board || !body || !frame) {

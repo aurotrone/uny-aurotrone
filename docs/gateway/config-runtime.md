@@ -13,11 +13,11 @@ For the full key index and the other top-level config domains, see [Configuratio
 
 ## `worktreeRoot`
 
-Optional global root directory for [managed worktree](/concepts/managed-worktrees) checkouts. Defaults to `<o-state-dir>/worktrees`.
+Optional global root directory for [managed worktree](/concepts/managed-worktrees) checkouts. Defaults to `<aurotrone-state-dir>/worktrees`.
 
 ```json5
 {
-  worktreeRoot: "/mnt/workspaces/o-worktrees",
+  worktreeRoot: "/mnt/workspaces/aurotrone-worktrees",
 }
 ```
 
@@ -69,7 +69,7 @@ The `models` root also owns global model-catalog behavior.
     // Optional. Hosted catalog updates default on.
     catalogRefresh: {
       enabled: true,
-      // url: "https://catalog.example.com/o/catalog.json",
+      // url: "https://catalog.example.com/aurotrone/catalog.json",
     },
   },
 }
@@ -87,7 +87,7 @@ The `models` root also owns global model-catalog behavior.
   release or declared under `models.providers.*.models[].cost`.
 - `models.catalogRefresh.url`: optional HTTPS mirror override (plain HTTP is
   accepted only for explicit localhost testing). The default is
-  `https://catalog.o.ai/models/v3/catalog.json`. Mirrors can serve v1, v2, or v3.
+  `https://catalog.aurotrone.ai/models/v3/catalog.json`. Mirrors can serve v1, v2, or v3.
   After an upgrade, a catalog downloaded from the earlier v1 or v2 default keeps
   serving, including offline, until the first v3 download succeeds.
   The Gateway checks in the background at startup, every six hours, and when this
@@ -180,7 +180,7 @@ hosted catalog traffic.
 ```json5
 {
   discovery: {
-    wideArea: { domain: "o.internal" },
+    wideArea: { domain: "aurotrone.internal" },
   },
 }
 ```
@@ -207,7 +207,7 @@ Setup: `aurotrone dns setup --apply`.
 ```
 
 - `channel`: release channel - `"stable"`, `"extended-stable"`, `"beta"`, or `"dev"`. Extended-stable is package-only: foreground commands own installation, while the Gateway may emit read-only update hints.
-- `checkOnStart`: check for updates through `https://telemetry.o.ai/api/latest-version` when the Gateway starts and at most once every 24 hours afterward (default: `true`). The default request shares only the Aurotrone version and platform information in its `User-Agent`; anonymous feature statistics are included only when `telemetry.enabled` is `true`. Setting this to `false`, or setting `AUROTRONE_NO_AUTO_UPDATE=1`, prevents all automatic update requests, feature statistics, and update notices, even when `auto.enabled` is `true`. Stored extended-stable selections use the same read-only hint and 24-hour hint schedule.
+- `checkOnStart`: check for updates through `https://telemetry.aurotrone.ai/api/latest-version` when the Gateway starts and at most once every 24 hours afterward (default: `true`). The default request shares only the Aurotrone version and platform information in its `User-Agent`; anonymous feature statistics are included only when `telemetry.enabled` is `true`. Setting this to `false`, or setting `AUROTRONE_NO_AUTO_UPDATE=1`, prevents all automatic update requests, feature statistics, and update notices, even when `auto.enabled` is `true`. Stored extended-stable selections use the same read-only hint and 24-hour hint schedule.
 - `auto.enabled`: enable background auto-update campaigns for stable and beta package installs and dev git installs when `checkOnStart` is also enabled (default: `false`). Extended-stable never applies automatically.
 
 Headless nodes have a separate default-on `nodeHost.autoUpdate.enabled` policy

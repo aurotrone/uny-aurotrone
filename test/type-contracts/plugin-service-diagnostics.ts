@@ -1,10 +1,10 @@
 import { expectTypeOf } from "vitest";
-import type { OPluginServiceContext as CoreServiceContext } from "../../src/plugin-sdk/core.js";
+import type { AurotronePluginServiceContext as CoreServiceContext } from "../../src/plugin-sdk/core.js";
 import type {
   DiagnosticEventPayload,
   DiagnosticEventPrivateData,
 } from "../../src/plugin-sdk/diagnostic-runtime.js";
-import type { OPluginServiceContext as PluginEntryServiceContext } from "../../src/plugin-sdk/plugin-entry.js";
+import type { AurotronePluginServiceContext as PluginEntryServiceContext } from "../../src/plugin-sdk/plugin-entry.js";
 
 type ListenerArgs<T extends { internalDiagnostics?: unknown }> =
   NonNullable<T["internalDiagnostics"]> extends { onEvent: infer TOnEvent }

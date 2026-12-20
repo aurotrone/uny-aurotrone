@@ -12,7 +12,7 @@ import { toErrorObject } from "../../infra/errors.js";
 import { readTranscriptMessages } from "../../sessions/user-turn-transcript.test-support.js";
 import { readModelFallbackNotice } from "../../shared/model-fallback-notice.js";
 import { restoreTimersAndMocks } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "../scheduled-occurrence.test-support.js";
 import "./run-executor.runtime.js";
 import "./run-embedded.runtime.js";
@@ -21,7 +21,7 @@ import { runCronIsolatedAgentTurn } from "./run.js";
 afterEach(restoreTimersAndMocks);
 
 it("continues one cron user turn when the primary times out after provider dispatch", () =>
-  withOTestState({ label: "cron-fallback-transcript" }, async (state) => {
+  withAurotroneTestState({ label: "cron-fallback-transcript" }, async (state) => {
     await mkdir(state.agentDir(), { recursive: true });
     await writeFile(
       path.join(state.agentDir(), "settings.json"),
@@ -133,7 +133,7 @@ it("continues one cron user turn when the primary times out after provider dispa
     const messages = await readTranscriptMessages({
       sessionId: result.sessionId!,
       sessionKey: result.sessionKey!,
-      storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     });
     const userMessages = messages.filter((entry) => entry.role === "user");
     expect(userMessages).toHaveLength(1);

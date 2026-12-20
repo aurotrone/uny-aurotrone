@@ -17,7 +17,7 @@ struct ChatTranscriptSearchResults: Equatable {
         }
     }
 
-    private static func matches(_ message: OChatMessage, query: String) -> Bool {
+    private static func matches(_ message: AurotroneChatMessage, query: String) -> Bool {
         let text = ChatMessageVisibleText.visibleText(in: message)
         if text.localizedStandardContains(query) { return true }
         guard text.rangeOfCharacter(from: Self.inlineMarkdownMarkers) != nil else { return false }
@@ -100,7 +100,7 @@ struct ChatTranscriptSearch: ViewModifier {
                 .accessibilityIdentifier("chat-transcript-search")
 
             Text(self.resultLabel(results: results))
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
                 .fixedSize()

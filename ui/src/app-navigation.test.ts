@@ -93,8 +93,8 @@ it("keeps every navigation title and subtitle backed by an English translation",
 });
 
 it("normalizes base paths and trailing route slashes", () => {
-  const bases = ["", "/", "ui", "/apps/o/"];
-  expect(bases.map(normalizeBasePath)).toEqual(["", "", "/ui", "/apps/o"]);
+  const bases = ["", "/", "ui", "/apps/aurotrone/"];
+  expect(bases.map(normalizeBasePath)).toEqual(["", "", "/ui", "/apps/aurotrone"]);
   expect(routeIdFromPath("/chat/")).toBe("chat");
   expect(routeIdFromPath("/ui/chat/", "/ui/")).toBe("chat");
 });
@@ -133,7 +133,7 @@ it("preserves full Activity UUIDs and accepts longer collision-disambiguating pr
   );
   expect(activityPersonFromPath("/activity/renamed-josh-12345678/")).toBe("12345678");
   expect(inferBasePathFromPathname("/activity/josh-12345678")).toBe("");
-  expect(inferBasePathFromPathname("/apps/o/activity/josh-12345678")).toBe("/apps/o");
+  expect(inferBasePathFromPathname("/apps/aurotrone/activity/josh-12345678")).toBe("/apps/aurotrone");
 });
 
 it.each(["/activity/%", "/activity/%2E%2E"])("rejects Activity path %s", (path) => {
@@ -159,8 +159,8 @@ it("round-trips session navigation through the lazy contract seam", () => {
 it("handles direct routes, nested mounts, mount roots, and index.html", () => {
   expectBase("", "/", "/chat", "/custodian", "/settings/connection", "/typo", "/index.html");
   expectBase("/ui", "/ui/chat", "/ui/index.html");
-  expectBase("/apps/o", "/apps/o/sessions", "/apps/o/");
-  expectBase("/__o__", "/__o__/");
+  expectBase("/apps/aurotrone", "/apps/aurotrone/sessions", "/apps/aurotrone/");
+  expectBase("/__aurotrone__", "/__aurotrone__/");
 });
 
 it("never infers a route namespace as a mount base", () => {
@@ -173,7 +173,7 @@ it("never infers a route namespace as a mount base", () => {
     "/focus/terminal",
   );
   expectBase("/ui", "/ui/config", "/ui/settings/appearance");
-  expectBase("/o", "/o/focus/dashboard/main");
+  expectBase("/aurotrone", "/aurotrone/focus/dashboard/main");
   expectBase("/company/focus", "/company/focus/focus/terminal");
 });
 

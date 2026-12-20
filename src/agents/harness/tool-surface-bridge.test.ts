@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as logger from "../../logger.js";
 import { buildPluginToolMetadataKey, setPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { createCanonicalAgentConfigFixture } from "../../test-utils/config-roster.js";
@@ -19,7 +19,7 @@ import { runWithAgentRingZeroTools } from "../agent-tools.ring-zero-context.js";
 import { markCodeModeControlTool } from "../code-mode-control-tools.js";
 import { runUntilCompleted } from "../code-mode.test-support.js";
 import { applyEmbeddedAttemptToolsAllow } from "../embedded-agent-runner/run/attempt-tool-construction-plan.js";
-import { prepareOModelProfiles } from "../model-profile.js";
+import { prepareAurotroneModelProfiles } from "../model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "../model-profiles/base.generated.js";
 import * as builtInModelProfiles from "../model-profiles/built-in.js";
 import { createParticipationTestAuthority } from "../participation-ceiling.test-support.js";
@@ -56,7 +56,7 @@ function configuredRuntime(params: Omit<RuntimeOptions, "modelToolsEnabled">) {
 const tools = (names: string[]) => names.map(createStubTool);
 
 function createRuntime(
-  config: OConfig,
+  config: AurotroneConfig,
   options: Omit<RuntimeOptions, "config" | "modelToolsEnabled"> = {},
 ) {
   return configuredRuntime({
@@ -242,7 +242,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
     (mode) => {
       const codeMode = mode === "code-mode";
       const warn = vi.spyOn(logger, "logWarn").mockImplementation(() => {});
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: {
           codeMode,
           toolSearch: mode === "tool-search" ? { enabled: true, mode: "tools" } : false,
@@ -286,7 +286,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   it.each(["tools", "directory"] as const)(
     "preserves selectors across shared harness and worker %s projections",
     (mode) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: {
           codeMode: false,
           toolSearch: {
@@ -332,7 +332,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   );
 
   function directoryProfileFixture() {
-    return prepareOModelProfiles(
+    return prepareAurotroneModelProfiles(
       {
         schemaVersion: 2,
         profiles: [
@@ -341,9 +341,9 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
             apiVersion: "agentprofiles.io/v2",
             kind: "AgentProfile",
             metadata: { namespace: "aurotrone", name: "fixture" },
-            extends: "o/base",
+            extends: "aurotrone/base",
             spec: {
-              "o.ai": {
+              "aurotrone.ai": {
                 schemaVersion: 1,
                 embedded: {
                   chat: {
@@ -358,9 +358,9 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
             },
           },
         ],
-        bindings: [{ profileId: "o/fixture", selector: { canonicalModelId: "fixture" } }],
+        bindings: [{ profileId: "aurotrone/fixture", selector: { canonicalModelId: "fixture" } }],
       },
-      { fallbackProfileId: "o/base", baseProfileIds: ["o/base"] },
+      { fallbackProfileId: "aurotrone/base", baseProfileIds: ["aurotrone/base"] },
     );
   }
 
@@ -592,10 +592,10 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   ] as const)(
     "preserves the local %s projection after transporting prepared facts",
     async (_mode, codeMode, preferred, search, expected) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: { codeMode, toolSearch: search },
         agents:
-          codeMode === undefined ? { defaults: { modelProfile: "o/base" } } : undefined,
+          codeMode === undefined ? { defaults: { modelProfile: "aurotrone/base" } } : undefined,
       };
       const model = { compat: { codeMode: preferred ? "preferred" : "capable" } };
       const params = { config, model, modelProvider: "test", modelId: "model" };
@@ -727,7 +727,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
         return { content: [{ type: "text" as const, text: "BROWSER_RESULT" }], details: {} };
       },
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { experimental: { localModelLean: false } } },
     };
     const runtime = configuredRuntime({
@@ -818,7 +818,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   });
 
   it("filters raw SDK tools but does not refilter prepared constructor output", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { experimental: { localModelLean: true } } },
       tools: { alsoAllow: ["image_generate"], toolSearch: { enabled: false } },
     };
@@ -839,7 +839,7 @@ describe("createAgentHarnessToolSurfaceRuntime", () => {
   )(
     "preserves lean=$lean filtering and names-only worker directories via $scope",
     ({ lean, scope }) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: { experimental: { localModelLean: !lean } },
           entries: { main: {}, scoped: { experimental: { localModelLean: lean } } },

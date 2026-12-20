@@ -27,7 +27,7 @@ describe("Claude Desktop overlay cache", () => {
   let closeWatch = vi.fn(async () => {});
 
   beforeEach(async () => {
-    home = await fs.mkdtemp(path.join(os.tmpdir(), "o-desktop-overlay-"));
+    home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-desktop-overlay-"));
     vi.stubEnv("LOCALAPPDATA", path.join(home, "other-profile"));
     now = Date.UTC(2026, 0, 1);
     dirty = new Set();

@@ -1,4 +1,4 @@
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { importSqliteSessionRowsBatch } from "./session-accessor.sqlite-import.js";
 import { replaceSessionOwnerInTransaction } from "./session-accessor.sqlite-owner.js";
@@ -28,7 +28,7 @@ export async function seedUnindexedTranscriptForTest(
 ): Promise<void> {
   await importSqliteSessionRows(params);
   const resolved = { ...resolveSqliteScope(params), sessionId: params.entry.sessionId };
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     replaceSessionOwnerInTransaction(database, resolved.sessionKey, params.entry.owner);
     const first = params.events[0];
     if (first) {

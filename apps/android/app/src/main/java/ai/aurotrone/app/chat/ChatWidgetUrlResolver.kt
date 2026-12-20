@@ -1,12 +1,12 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.GatewayCanvasHostRoute
-import ai.o.app.gateway.GatewayTlsParams
+import ai.aurotrone.app.gateway.GatewayCanvasHostRoute
+import ai.aurotrone.app.gateway.GatewayTlsParams
 import java.net.URI
 import java.net.URLDecoder
 
 internal object ChatWidgetUrlResolver {
-  private const val DOCUMENTS_PATH = "/__o__/canvas/documents"
+  private const val DOCUMENTS_PATH = "/__aurotrone__/canvas/documents"
 
   fun resolve(
     surfaceUrl: String?,
@@ -115,7 +115,7 @@ internal object ChatWidgetUrlResolver {
     if (scheme != "http" && scheme != "https") return null
     if (parsed.host.isNullOrBlank() || parsed.rawUserInfo != null || parsed.rawQuery != null || parsed.rawFragment != null) return null
     val segments = parsed.rawPath.split('/').filter(String::isNotEmpty)
-    if (segments.size < 3 || segments[segments.lastIndex - 2] != "__o__" || segments[segments.lastIndex - 1] != "cap") return null
+    if (segments.size < 3 || segments[segments.lastIndex - 2] != "__aurotrone__" || segments[segments.lastIndex - 1] != "cap") return null
     if (decodeRepeatedly(segments.last())?.isEmpty() != false) return null
     return parsed
   }

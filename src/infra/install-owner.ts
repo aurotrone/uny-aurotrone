@@ -17,7 +17,7 @@ export type InstallOwner = Omit<z.infer<typeof InstallOwnerSchema>, "owner"> & {
   owner: z.infer<typeof InstallOwnerSchema>["owner"] | "immutable-deployer";
 };
 
-const markerPath = (root: string) => path.join(root, "o-install-owner.json");
+const markerPath = (root: string) => path.join(root, "aurotrone-install-owner.json");
 const markerOptions = { maxBytes: 16_384 };
 
 export function readInstallOwnerSync(root: string | null): InstallOwner | null {

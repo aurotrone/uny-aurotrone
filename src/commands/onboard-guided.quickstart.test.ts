@@ -110,7 +110,7 @@ describe("runGuidedOnboarding quick start", () => {
     const securityNotes = vi
       .mocked(prompter.note)
       .mock.calls.filter(([message]) =>
-        message.includes("https://docs.o.ai/gateway/security"),
+        message.includes("https://docs.aurotrone.ai/gateway/security"),
       );
     expect(securityNotes).toHaveLength(1);
     expect(prompter.note).not.toHaveBeenCalledWith(
@@ -461,7 +461,7 @@ describe("runGuidedOnboarding quick start", () => {
         },
         async () => {
           const entrypoint = await setEntrypoint(
-            testTempDirs.make("o-guided-entrypoint-"),
+            testTempDirs.make("aurotrone-guided-entrypoint-"),
             kind,
           );
           if (kind === "npx") {
@@ -482,9 +482,9 @@ describe("runGuidedOnboarding quick start", () => {
             .mock.calls.map(([message]) => message)
             .join("\n");
           if (kind === "npx") {
-            expect(notes).toContain(`npx o@${VERSION} onboard`);
-            expect(notes).toContain(`npx o@${VERSION} channels add`);
-            expect(notes).toContain(`npx o@${VERSION} dashboard`);
+            expect(notes).toContain(`npx aurotrone@${VERSION} onboard`);
+            expect(notes).toContain(`npx aurotrone@${VERSION} channels add`);
+            expect(notes).toContain(`npx aurotrone@${VERSION} dashboard`);
             expect(notes).not.toContain("`aurotrone onboard`");
           } else {
             expect(notes).toContain(

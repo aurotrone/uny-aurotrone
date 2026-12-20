@@ -222,7 +222,7 @@ export function resolveSystemdScopeFromServicePath(
 
 export function resolveSystemdUnitNameFromServicePath(sourcePath: string | undefined): string {
   const base = sourcePath ? path.posix.basename(sourcePath.replaceAll("\\", "/")) : "";
-  return base.endsWith(".service") ? base : "o-gateway.service";
+  return base.endsWith(".service") ? base : "aurotrone-gateway.service";
 }
 
 export async function resolveSystemdServiceRewriteBlock(

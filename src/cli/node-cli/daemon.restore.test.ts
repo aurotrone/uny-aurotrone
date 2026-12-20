@@ -22,7 +22,7 @@ const service = createMockGatewayService();
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const observed = { revision: "observed", definition: "failed-node", stored: false };
 const workingDirectory = "/retained/node-workspace";
-const programArguments = ["/failed/node", "/failed/o.mjs", "node", "run"];
+const programArguments = ["/failed/node", "/failed/aurotrone.mjs", "node", "run"];
 
 async function runNode(command: string, ...args: string[]) {
   const program = new Command().exitOverride();
@@ -66,14 +66,14 @@ beforeEach(() => {
 afterEach(restoreMocksAndEnvs);
 
 it.each([
-  { runtime: "node", pinned: false, changed: false, launcher: "o.mjs" },
-  { runtime: "bun", pinned: true, changed: false, launcher: "o.mjs" },
+  { runtime: "node", pinned: false, changed: false, launcher: "aurotrone.mjs" },
+  { runtime: "bun", pinned: true, changed: false, launcher: "aurotrone.mjs" },
   { runtime: "node", pinned: false, changed: false, launcher: "dist/entry.js" },
-  { runtime: "node", pinned: false, changed: true, launcher: "o.mjs" },
+  { runtime: "node", pinned: false, changed: true, launcher: "aurotrone.mjs" },
 ] as const)(
   "restores $runtime via $launcher (pin=$pinned, changed=$changed)",
   async ({ runtime, pinned, changed, launcher }) => {
-    const root = tempDirs.make("o-node-restore-");
+    const root = tempDirs.make("aurotrone-node-restore-");
     const cli = {
       executable: path.join(root, runtime),
       entrypoint: path.join(root, "dist", "index.js"),

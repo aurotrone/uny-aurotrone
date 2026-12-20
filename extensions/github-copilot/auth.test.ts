@@ -1,17 +1,17 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const loadStore = vi.hoisted(() => vi.fn());
 const resolveDirectSecret = vi.hoisted(() => vi.fn());
 const resolveProfileSecret = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   ensureAuthProfileStoreAsync: loadStore,
 }));
 
 // mock-isolation: Credential resolution uses fixture secrets, never the operator's secret providers.
-vi.mock("o/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
   resolveConfiguredSecretInputWithFallback: resolveDirectSecret,
   resolveRequiredConfiguredSecretRefInputString: resolveProfileSecret,
 }));
@@ -42,8 +42,8 @@ const setProfile = (profile: Record<string, unknown>) =>
   setProfiles({ [PROFILE]: { provider: "github-copilot", ...profile } });
 function providerConfig(
   auth: "api-key" | "oauth",
-  apiKey: NonNullable<NonNullable<OConfig["models"]>["providers"]>[string]["apiKey"],
-): OConfig {
+  apiKey: NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]["apiKey"],
+): AurotroneConfig {
   const provider = { auth, apiKey, baseUrl: "https://api.githubcopilot.com", models: [] };
   return { models: { providers: { "github-copilot": provider } } };
 }
@@ -60,8 +60,8 @@ const oauthProfile = (enterpriseUrl?: string, refresh = " durable-github-token "
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/provider-auth");
-  vi.doUnmock("o/plugin-sdk/secret-input-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-auth");
+  vi.doUnmock("aurotrone/plugin-sdk/secret-input-runtime");
   vi.resetModules();
 });
 

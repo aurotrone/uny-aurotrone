@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { DecisionBatchV2, DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
+import type { DecisionBatchV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
 import { afterEach, expect, it, vi } from "vitest";
 
 afterEach(() => {

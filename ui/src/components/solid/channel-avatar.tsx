@@ -9,7 +9,7 @@ export type ChannelAvatarProps = {
 };
 
 export const ChannelAvatar = defineSolidBridge<ChannelAvatarProps>(
-  "o-channel-avatar",
+  "aurotrone-channel-avatar",
   (props, host) => {
     host.style.display = "contents";
     const [revision, invalidate] = createSignal(0, { ownedWrite: true });
@@ -62,6 +62,6 @@ type ChannelAvatarElement = SolidBridgeElement<ChannelAvatarProps>;
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-channel-avatar": ChannelAvatarElement;
+    "aurotrone-channel-avatar": ChannelAvatarElement;
   }
 }

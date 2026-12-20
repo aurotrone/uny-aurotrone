@@ -11,12 +11,12 @@ import * as operationAdmission from "../../infra/sqlite-worker-operation-admissi
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createDesktopSessionRegistry } from "../desktop/session-registry.js";
 import { createGatewayWorkerPlacementChangePublisher } from "../server-worker-placement-change-events.js";
@@ -48,14 +48,14 @@ type IdleFixtureOptions = Partial<
 
 describe("worker placement idle suspension", () => {
   let nowMs: number;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let placements: ReturnType<typeof createWorkerSessionPlacementStore>;
 
   beforeEach(() => {
     setRuntimeConfigSnapshot({});
     nowMs = 1_000;
-    const root = tempDirs.make("o-worker-idle-sweep-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("aurotrone-worker-idle-sweep-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     placements = createWorkerSessionPlacementStore({ database, now: () => nowMs });
   });
   afterEach(() => vi.restoreAllMocks());
@@ -168,8 +168,8 @@ describe("worker placement idle suspension", () => {
       { ...REQUEST, env },
       { sessionId: REQUEST.sessionId, updatedAt: 1 },
     );
-    const sessionDatabase = openOAgentDatabase({ agentId: REQUEST.agentId, env });
-    await closeOAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
+    const sessionDatabase = openAurotroneAgentDatabase({ agentId: REQUEST.agentId, env });
+    await closeAurotroneAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
     const entered = createDeferredCore();
     const release = createDeferredCore();
     const controller = new AbortController();
@@ -207,7 +207,7 @@ describe("worker placement idle suspension", () => {
     } finally {
       release.resolve();
       await Promise.allSettled([writer, sweeping]);
-      await closeOAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
     }
     expect(writerSettled).toBe(true);
   });

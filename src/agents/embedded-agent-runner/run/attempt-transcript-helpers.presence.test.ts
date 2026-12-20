@@ -6,19 +6,19 @@ import { hasSessionTranscriptMessageInDatabase } from "../../../config/sessions/
 import { replaceTranscriptEventsSync } from "../../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import type { SessionTranscriptRuntimeTarget } from "../../../config/sessions/session-accessor.types.js";
 import { createTranscriptEventInserter } from "../../../config/sessions/transcript-payload.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { resolveExistingAttemptTranscriptState } from "./attempt-transcript-helpers.js";
 
 function withPresence(
   run: (
     target: SessionTranscriptRuntimeTarget,
-    database: ReturnType<typeof openOAgentDatabase>,
+    database: ReturnType<typeof openAurotroneAgentDatabase>,
     expectPresence: (expected: boolean) => Promise<void>,
   ) => Promise<void>,
 ) {
-  return withOTestState({ label: "bootstrap-presence" }, async (state) => {
+  return withAurotroneTestState({ label: "bootstrap-presence" }, async (state) => {
     const sessionTarget = {
       agentId: "main",
       sessionId: "bootstrap-presence",
@@ -26,7 +26,7 @@ function withPresence(
       storePath: path.join(state.sessionsDir(), "sessions.json"),
     };
     replaceSessionEntrySync(sessionTarget, { sessionId: sessionTarget.sessionId, updatedAt: 1 });
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     const input = { ...sessionTarget, sessionTarget, sessionFile: sessionTarget.sessionKey };
     await run(sessionTarget, database, (expected) =>
       expect(resolveExistingAttemptTranscriptState(input)).resolves.toEqual({

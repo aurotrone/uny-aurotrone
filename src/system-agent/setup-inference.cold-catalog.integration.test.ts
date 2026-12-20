@@ -6,11 +6,11 @@ import { loadPersistedPluginModelCatalogs } from "../agents/plugin-model-catalog
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { runSystemAgentWithInference } from "../commands/system-agent-with-inference.js";
 import { captureRuntimeConfigAsyncReader } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { verifySetupInferenceConfig } from "./setup-inference-turn.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
@@ -22,7 +22,7 @@ it.each([
   { name: "failed account listing", pinned: true, listing: "failed", succeeds: false },
   { name: "cancelled account listing", pinned: true, listing: "cancelled", succeeds: false },
 ] as const)("checks setup against a cold catalog: $name", async ({ pinned, listing, succeeds }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "setup-cold-catalog", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const requests: string[] = [];
@@ -128,7 +128,7 @@ it.each([
             "} } }); } };",
           ].join("\n"),
         );
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             entries: { main: { workspace: state.workspaceDir } },
             defaults: {

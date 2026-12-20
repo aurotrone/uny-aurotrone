@@ -5,24 +5,24 @@ import type { SessionEntry } from "../config/sessions.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import * as sessionGroupCategories from "../config/sessions/session-group-categories.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
-import * as stateDatabase from "../state/o-state-db.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
+import * as stateDatabase from "../state/aurotrone-state-db.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   ensureSessionGroupCatalog,
   mutateSessionGroupCatalog,
@@ -45,9 +45,9 @@ import { SessionMutationAuthorizationChangedError } from "./session-mutation-aut
 describe("session groups catalog", () => {
   let root: string;
   let env: NodeJS.ProcessEnv;
-  let state: OTestState;
-  const cfg = {} as OConfig;
-  const groupCfg: OConfig = {
+  let state: AurotroneTestState;
+  const cfg = {} as AurotroneConfig;
+  const groupCfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: { systemAgent: { agentId: "main" } },
@@ -69,7 +69,7 @@ describe("session groups catalog", () => {
   const groupDefaults = (name: string, cwd: string, worktree = true) => ({ name, cwd, worktree });
 
   beforeEach(async () => {
-    state = await createOTestState({ scenario: "empty", layout: "state-only" });
+    state = await createAurotroneTestState({ scenario: "empty", layout: "state-only" });
     root = state.stateDir;
     env = state.env;
     await ensureSessionGroupCatalog(env);
@@ -171,7 +171,7 @@ describe("session groups catalog", () => {
     expect(readConfigMachineState("sidebar.sectionOrder", { env })).toEqual(expectedSectionOrder);
 
     await put(["Beta", "Alpha"]);
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     expect(readSessionGroupCatalogSnapshot(db)).toMatchObject({
       groups: groups("Beta", "Alpha"),
       sectionOrder: expectedSectionOrder,
@@ -205,13 +205,13 @@ describe("session groups catalog", () => {
   });
 
   it("keeps a stale defaults update schema-free on a legacy database", async () => {
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     db.exec("ALTER TABLE session_groups DROP COLUMN cwd;");
     db.exec("ALTER TABLE session_groups DROP COLUMN worktree;");
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
     expect(await defaults("Missing", "/repos/missing")).toBeNull();
-    const columns = openOStateDatabase({ env })
+    const columns = openAurotroneStateDatabase({ env })
       .db.prepare("PRAGMA table_info(session_groups)")
       .all() as Array<{ name: string }>;
     const columnNames = columns.map((column) => column.name);
@@ -224,7 +224,7 @@ describe("session groups catalog", () => {
     requireNodeSqlite();
     const counters = observeMainThreadSql();
     try {
-      const operation = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+      const operation = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
       expect(await register("Work")).toBe(false);
       expect(operation).not.toHaveBeenCalled();
       expect(catalog().groups).toEqual(groups("Work"));
@@ -289,9 +289,9 @@ describe("session groups catalog", () => {
     expect(readSessionGroupCatalog(aliasEnv).groups).toEqual(groups("Travel", "Work"));
     expect(readSessionGroupCatalog(aliasEnv).sectionOrder).toEqual(["category:Travel", "work"]);
 
-    await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(aliasEnv));
+    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(aliasEnv));
     const { DatabaseSync } = requireNodeSqlite();
-    const offline = new DatabaseSync(resolveOStateSqlitePath(env));
+    const offline = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
     try {
       offline.prepare("UPDATE session_groups SET position = ? WHERE name = ?").run(2, "Travel");
     } finally {
@@ -331,8 +331,8 @@ describe("session groups catalog", () => {
         stages.push(request.stage);
       },
     );
-    const originalTransaction = stateDatabase.runOStateWriteTransaction;
-    vi.spyOn(stateDatabase, "runOStateWriteTransaction").mockImplementationOnce(
+    const originalTransaction = stateDatabase.runAurotroneStateWriteTransaction;
+    vi.spyOn(stateDatabase, "runAurotroneStateWriteTransaction").mockImplementationOnce(
       (operation, options, transactionOptions) => {
         originalTransaction(
           ({ db }) => {
@@ -346,7 +346,7 @@ describe("session groups catalog", () => {
       },
     );
 
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     expect(
       mutateSessionGroupCatalogInDatabase(database, { kind: "register", name: "Travel" }, env)
         .changed,
@@ -498,7 +498,7 @@ describe("session groups catalog", () => {
           if (!removed) {
             removed = true;
             queueMicrotask(() => {
-              stateDatabase.runOStateWriteTransaction(
+              stateDatabase.runAurotroneStateWriteTransaction(
                 ({ db }) => {
                   db.prepare("DELETE FROM session_groups WHERE name = ?").run("New");
                 },
@@ -577,7 +577,7 @@ describe("session groups catalog", () => {
             if (lateAgent === "main") {
               expect(session.category()).toBe("New");
             }
-            runOAgentWriteTransaction(
+            runAurotroneAgentWriteTransaction(
               (database) => {
                 writeSessionEntry(database, lateKey, member("late"));
               },

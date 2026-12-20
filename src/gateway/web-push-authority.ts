@@ -2,7 +2,7 @@ import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
 } from "../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withCurrentDevicePairingSnapshot } from "../infra/device-pairing-worker.js";
 import { hasEffectivePairedDeviceRole, type PairedDevice } from "../infra/device-pairing.js";
 import {
@@ -18,12 +18,12 @@ import {
   withNotificationSessionFacts,
   type NotificationAuthoritySnapshot,
 } from "./notification-authority.js";
-import { prepareDeviceTokenBindingLookup } from "./o-id/device-token-binding.js";
+import { prepareDeviceTokenBindingLookup } from "./aurotrone-id/device-token-binding.js";
 import {
-  oIdSubjectRolePolicy,
-  prepareOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  aurotroneIdSubjectRolePolicy,
+  prepareAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
   isOperatorRoleEnforcedFor,
@@ -39,7 +39,7 @@ export type CurrentWebPushTarget = {
   scopes: string[];
   userProfileId: string | null;
   profile: GatewayClient["preparedSessionProfile"];
-  principal: OIdTunnelPrincipal | undefined;
+  principal: AurotroneIdTunnelPrincipal | undefined;
   preferences: ReturnType<typeof resolveEffectiveWebPushPreferences>;
 };
 
@@ -49,7 +49,7 @@ export type WebPushAuthority = NotificationAuthoritySnapshot & {
   profile: Awaited<ReturnType<typeof prepareUserProfileCatalog>> | undefined;
   preferences: Map<string, unknown>;
   devicePeer: Awaited<ReturnType<typeof prepareDeviceTokenBindingLookup>>;
-  principal: Awaited<ReturnType<typeof prepareOIdTunnelPrincipalLookup>>;
+  principal: Awaited<ReturnType<typeof prepareAurotroneIdTunnelPrincipalLookup>>;
 };
 
 export function currentPushDevice(
@@ -95,7 +95,7 @@ export function currentPushDevice(
   ) {
     return undefined;
   }
-  const rolePolicy = oIdSubjectRolePolicy(principal, () =>
+  const rolePolicy = aurotroneIdSubjectRolePolicy(principal, () =>
     userProfileId && profile ? notificationRecipientRolePolicy(cfg, profile) : undefined,
   );
   if (
@@ -162,7 +162,7 @@ export function listCurrentWebPushTargets(
 export async function withCurrentWebPushAuthority<T>(
   params: {
     stateDir?: string;
-    getRuntimeConfig: () => OConfig;
+    getRuntimeConfig: () => AurotroneConfig;
     sessionKeys?: readonly string[];
     agentId?: string;
     preparePublication?: () => Promise<void>;
@@ -175,7 +175,7 @@ export async function withCurrentWebPushAuthority<T>(
 ): Promise<T | undefined> {
   const { eventBindings, limitPreparation = (operation) => operation() } = params;
   const [devicePeer, principal] = await limitPreparation(() =>
-    Promise.all([prepareDeviceTokenBindingLookup(), prepareOIdTunnelPrincipalLookup()]),
+    Promise.all([prepareDeviceTokenBindingLookup(), prepareAurotroneIdTunnelPrincipalLookup()]),
   );
   const delivery = await withNotificationSessionFacts(params, async (sessions) => {
     const preparePublication = sessions.publication(params.preparePublication);
@@ -273,7 +273,7 @@ type NotificationRecipientProfile = NonNullable<GatewayClient["preparedSessionPr
 };
 
 function notificationRecipientRolePolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   profile: NotificationRecipientProfile,
 ) {
   return resolveOperatorRolePolicyForAssignment(
@@ -286,7 +286,7 @@ function notificationRecipientRolePolicy(
 }
 
 export function notificationPersonClient(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   profile: NotificationRecipientProfile;
   requiredScopes: readonly string[];
   visibilityScopes?: readonly string[];
@@ -341,7 +341,7 @@ export function pushDeviceClient(
   const version = `${platform}-push`;
   return {
     preparedSessionProfile: target.profile,
-    ...(target.principal ? { internal: { oIdPrincipal: target.principal } } : {}),
+    ...(target.principal ? { internal: { aurotroneIdPrincipal: target.principal } } : {}),
     connect: {
       minProtocol: 1,
       maxProtocol: 1,

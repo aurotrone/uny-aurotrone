@@ -261,7 +261,7 @@ function installTransport({ rtt, updateReload }: { rtt: number; updateReload: bo
 }
 
 function isFullyLive(count: number) {
-  if (window.oControlUi?.snapshot().gatewayPhase !== "connected") {
+  if (window.aurotroneControlUi?.snapshot().gatewayPhase !== "connected") {
     return false;
   }
   type PaneProbe = HTMLElement & {
@@ -276,7 +276,7 @@ function isFullyLive(count: number) {
     };
   };
   const visiblePanes = [
-    ...document.querySelectorAll<PaneProbe>("o-chat-pane.chat-pane-cache__pane--visible"),
+    ...document.querySelectorAll<PaneProbe>("aurotrone-chat-pane.chat-pane-cache__pane--visible"),
   ];
   if (
     visiblePanes.length !== count ||
@@ -573,7 +573,7 @@ try {
                 {
                   role: "assistant",
                   content: "Synthetic reconnect history before transport loss",
-                  __o: { id: "reconnect-history-1", seq: 1 },
+                  __aurotrone: { id: "reconnect-history-1", seq: 1 },
                 },
               ];
 
@@ -684,7 +684,7 @@ try {
               result.stage = "visible-panes";
               await page.waitForFunction(
                 (count) =>
-                  document.querySelectorAll("o-chat-pane.chat-pane-cache__pane--visible")
+                  document.querySelectorAll("aurotrone-chat-pane.chat-pane-cache__pane--visible")
                     .length === count,
                 panes,
               );
@@ -730,7 +730,7 @@ try {
                 signal,
               );
               await page.waitForFunction(
-                () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+                () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
               );
               if (scenario === "restart" || scenario === "update") {
                 owner = createListOwner();
@@ -752,7 +752,7 @@ try {
                 {
                   role: "assistant",
                   content: "Reconciled reconnect history witness",
-                  __o: { id: "reconnect-history-2", seq: 2 },
+                  __aurotrone: { id: "reconnect-history-2", seq: 2 },
                 },
               ];
               await gateway.setHistoryMessages(reconciledHistory);
@@ -762,7 +762,7 @@ try {
               if (scenario === "update") {
                 await page.evaluate(() =>
                   sessionStorage.setItem(
-                    "o.controlUi.staleChunkReloadBuildId",
+                    "aurotrone.controlUi.staleChunkReloadBuildId",
                     JSON.stringify({ buildId: "reconnect-next-build", at: Date.now() }),
                   ),
                 );
@@ -814,7 +814,7 @@ try {
               result.stage = "restore";
               if (values["graph-counts"]) {
                 await page.evaluate((label) => {
-                  const graph = Reflect.get(window, "__oReactiveGraph");
+                  const graph = Reflect.get(window, "__aurotroneReactiveGraph");
                   if (!graph) {
                     throw new Error("--graph-counts requires the explicit reactive graph build");
                   }
@@ -831,9 +831,9 @@ try {
                   .getByRole("button", { name: /Server updated/u })
                   .waitFor({ timeout: 30_000 });
                 await page.waitForFunction(() => {
-                  const phase = window.oControlUi?.snapshot().gatewayPhase;
+                  const phase = window.aurotroneControlUi?.snapshot().gatewayPhase;
                   const pane = document.querySelector(
-                    "o-chat-pane.chat-pane-cache__pane--active",
+                    "aurotrone-chat-pane.chat-pane-cache__pane--active",
                   );
                   const draft = pane?.querySelector<HTMLTextAreaElement>(
                     ".agent-chat__composer-combobox textarea",
@@ -859,7 +859,7 @@ try {
               const after = await metrics(cdp);
               if (values["graph-counts"]) {
                 const graph = await page.evaluate(() =>
-                  Reflect.get(window, "__oReactiveGraph").stop(),
+                  Reflect.get(window, "__aurotroneReactiveGraph").stop(),
                 );
                 const artifact = `${id}.reactive-graph.json`;
                 await writeFile(path.join(output, artifact), JSON.stringify(graph, null, 2));
@@ -1040,7 +1040,7 @@ try {
                       {
                         listCalls,
                         browser: await page.evaluate(() => ({
-                          snapshot: window.oControlUi?.snapshot(),
+                          snapshot: window.aurotroneControlUi?.snapshot(),
                           transport: Reflect.get(window, "reconnectBench"),
                           names: [
                             ...document.querySelectorAll(".sidebar-recent-session__name"),

@@ -4,9 +4,9 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import type { CityResponse, Reader } from "maxmind";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { tempFile } from "o/plugin-sdk/file-access-runtime";
-import { readByteStreamWithLimit } from "o/plugin-sdk/response-limit-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { tempFile } from "aurotrone/plugin-sdk/file-access-runtime";
+import { readByteStreamWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import { expandDatabaseUrls, type GeolocationSettings } from "./config.js";
 
 const gunzipAsync = promisify(gunzip);

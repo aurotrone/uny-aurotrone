@@ -1,4 +1,4 @@
-import type { CliBackendExecuteContextV2 } from "o/plugin-sdk/cli-backend";
+import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
 
 const PROTOCOL_FLAGS = new Set([
   "-p",
@@ -75,15 +75,15 @@ export function prepareClaudeCliTransportArgs(context: CliBackendExecuteContextV
     if (flag === "--tools") {
       tools = names;
     } else {
-      allowedTools.push(...names.filter((name) => name.startsWith("mcp__o__")));
+      allowedTools.push(...names.filter((name) => name.startsWith("mcp__aurotrone__")));
     }
   }
   let approvedTools = [...new Set(allowedTools)];
   if (context.toolAvailability) {
     tools = [...context.toolAvailability.native, ...(context.toolAvailability.discovery ?? [])];
-    approvedTools = context.toolAvailability.Aurotrone
-      .map((name) => `mcp__o__${name}`)
-      .filter((name) => allowedTools.includes(name) || allowedTools.includes("mcp__o__*"));
+    approvedTools = context.toolAvailability.openAuro
+      .map((name) => `mcp__aurotrone__${name}`)
+      .filter((name) => allowedTools.includes(name) || allowedTools.includes("mcp__aurotrone__*"));
   }
   args.push(
     "--print",

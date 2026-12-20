@@ -5,15 +5,15 @@ import { expect, it } from "vitest";
 import { boardFixture, htmlWidget } from "../../boards/board-store.fixtures.test-support.js";
 import { closeBoardDatabases } from "../../boards/board-store.test-support.js";
 import { SqliteBoardStore } from "../../boards/sqlite-board-store.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { assertEngineStoreExecutionAllowed, withEngineStoreAdmission } from "./admission-scope.js";
 import { installDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 it.skipIf(!connection)(
@@ -23,7 +23,7 @@ it.skipIf(!connection)(
     await client.connect();
     let namespace: string | undefined;
     try {
-      await withOTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
         installDatabaseEngineSelection({
           effectiveEngines: resolveDatabaseFamilyEngines({
             database: { families: { agent: { engine: "postgres" } } },
@@ -39,7 +39,7 @@ it.skipIf(!connection)(
             namespace = getPostgresPhysicalFacts(value.database.db)!.namespace;
             return value;
           });
-          await closeOAgentDatabasesAsync();
+          await closeAurotroneAgentDatabasesAsync();
           expect(() => assertEngineStoreExecutionAllowed()).toThrow(
             "PostgreSQL connections must run in a worker",
           );
@@ -70,7 +70,7 @@ it.skipIf(!connection)(
               props: report,
             }),
           );
-          await closeOAgentDatabasesAsync();
+          await closeAurotroneAgentDatabasesAsync();
           expect(
             await new SqliteBoardStore(seeded.storeOptions).getSnapshot(seeded.target),
           ).toMatchObject({ revision: published.revision, widgets: published.widgets });

@@ -13,19 +13,19 @@ import { readMainTableList } from "../infra/sqlite-strict.js";
 import { readSqliteUserVersion, readSqliteWriterAppVersion } from "../infra/sqlite-user-version.js";
 import { configureSqliteReadOnlyPragmas } from "../infra/sqlite-wal.js";
 import { isValidAgentId } from "../routing/session-key.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { assertOAgentDatabaseForMaintenance } from "./o-agent-db-maintenance.js";
-import type { ExistingAgentSchemaMeta } from "./o-agent-db-metadata.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { assertAurotroneAgentDatabaseForMaintenance } from "./aurotrone-agent-db-maintenance.js";
+import type { ExistingAgentSchemaMeta } from "./aurotrone-agent-db-metadata.js";
 import {
   assertCanonicalAgentPersistenceVersion,
-  assertOAgentCurrentRuntimeSchema,
+  assertAurotroneAgentCurrentRuntimeSchema,
   readExistingAgentSchemaMeta,
   hasPendingCurrentVersionAgentDatabaseMigration,
-  assertOAgentSchemaContains,
-  getOAgentMigrationSchema,
-} from "./o-agent-db-schema-helpers.js";
-import type { OAgentSchemaPreflightResult } from "./o-database-preflight.types.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
+  assertAurotroneAgentSchemaContains,
+  getAurotroneAgentMigrationSchema,
+} from "./aurotrone-agent-db-schema-helpers.js";
+import type { AurotroneAgentSchemaPreflightResult } from "./aurotrone-database-preflight.types.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
 
 export type AgentSchemaInspectionInput = {
   pathname: string;
@@ -70,10 +70,10 @@ function isEmptyAgentStore(
   ) {
     return false;
   }
-  assertOAgentSchemaContains(
+  assertAurotroneAgentSchemaContains(
     database,
     input.pathname,
-    getOAgentMigrationSchema(metadata.schemaVersion),
+    getAurotroneAgentMigrationSchema(metadata.schemaVersion),
   );
   for (const table of readMainTableList(database, { includeInternal: true })) {
     if (table.type === "shadow" || table.name === "sqlite_schema") {
@@ -173,7 +173,7 @@ export function inspectAgentDatabaseSchema(
       (!input.requireStartupMigrationReadiness || version > 0)
     ) {
       checkingShape = true;
-      const needsIndexRepair = assertOAgentDatabaseForMaintenance(database, {
+      const needsIndexRepair = assertAurotroneAgentDatabaseForMaintenance(database, {
         agentId,
         pathname: input.pathname,
         allowStartupIndexRepair: input.requireStartupMigrationReadiness,
@@ -203,13 +203,13 @@ export function inspectAgentDatabaseSchema(
   }
 }
 
-export async function preflightOAgentDatabasePath(
+export async function preflightAurotroneAgentDatabasePath(
   databasePath: string,
   agentId: string,
-): Promise<OAgentSchemaPreflightResult> {
+): Promise<AurotroneAgentSchemaPreflightResult> {
   const resolvedPath = path.resolve(databasePath);
   const base = {
-    schema: "o.agent-schema-preflight.v1" as const,
+    schema: "aurotrone.agent-schema-preflight.v1" as const,
     databasePath: resolvedPath,
     agentId,
     targetVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
@@ -238,8 +238,8 @@ export async function preflightOAgentDatabasePath(
     assertSqliteIntegrity(database, resolvedPath);
     foundVersion = readSqliteUserVersion(database);
     status = "incompatible";
-    assertOAgentDatabaseForMaintenance(database, { agentId, pathname: resolvedPath });
-    assertOAgentCurrentRuntimeSchema(database, { agentId, pathname: resolvedPath });
+    assertAurotroneAgentDatabaseForMaintenance(database, { agentId, pathname: resolvedPath });
+    assertAurotroneAgentCurrentRuntimeSchema(database, { agentId, pathname: resolvedPath });
     return { ...base, foundVersion, status: "exact" as const };
   } catch (error) {
     return { ...base, foundVersion, status, reason: formatErrorMessage(error) };

@@ -324,7 +324,7 @@
             .chat-pr-mobile--empty,
             .task-progress-details--mobile
           )
-          > o-panel-empty-state
+          > aurotrone-panel-empty-state
       )
     ) {
     padding: var(--mobile-content-inset) var(--mobile-content-inset) 24px;

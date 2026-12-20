@@ -16,7 +16,7 @@ import {
   createAgentRunRestartAbortError,
   createAgentRunSupersededAbortError,
 } from "../../agents/run-termination.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { PluginHookReplyDispatchEvent } from "../../plugins/hook-types.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -88,13 +88,13 @@ describe("dispatchReplyFromConfig", () => {
     async (aborted) => {
       const refusal = {
         agentId: "cleaner",
-        paths: ["/synthetic/agents/cleaner/o-agent.cleaner.sqlite"],
+        paths: ["/synthetic/agents/cleaner/aurotrone-agent.cleaner.sqlite"],
         embeddedOwnerId: "main",
         code: "agent-database-ownership-mismatch" as const,
         reason: "Refused agent cleaner: its database belongs to main.",
         repairHint: "Keep the main copy and quarantine the divergent cleaner copy, then restart.",
       };
-      const cfg: OConfig = { agents: { entries: { main: {}, cleaner: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: {}, cleaner: {} } } };
       const dispatcher = createDispatcher();
       const replyResolver = vi.fn(async () => ({ text: "must not run" }));
       const abort = new AbortController();
@@ -179,7 +179,7 @@ describe("dispatchReplyFromConfig", () => {
       async (
         _ctx: MsgContext,
         _opts?: GetReplyOptions,
-        _cfg?: OConfig,
+        _cfg?: AurotroneConfig,
         _preparedRuntime?: unknown,
       ) => ({ text: "hi" }) satisfies ReplyPayload,
     );
@@ -666,7 +666,7 @@ describe("dispatchReplyFromConfig", () => {
       ChatType: "channel",
       SessionKey: "agent:main:slack:channel:C123",
     });
-    const cfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
     const replyResolver = async (
       _ctx: MsgContext,
       opts?: GetReplyOptions,
@@ -1202,7 +1202,7 @@ describe("dispatchReplyFromConfig", () => {
         SessionKey: sessionKey,
         MessageSid: messageSid,
         To: "telegram:-1003774691295",
-        BodyForAgent: "@o recover",
+        BodyForAgent: "@aurotrone recover",
       });
 
     const firstTurn = dispatchTestReply(

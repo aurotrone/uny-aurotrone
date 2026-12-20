@@ -5,7 +5,7 @@ import { restoreCiAdaptivePriors } from "../../scripts/ci-adaptive-priors.mjs";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { makeStoredZip } from "./actions-artifact-zip.test-support.js";
 
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const revision = "a".repeat(40);
 const tree = "b".repeat(40);
 const consumerRevision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();

@@ -4,11 +4,11 @@ import {
   runAgentHarnessGatewayQuestion,
   type AgentHarnessUserInputQuestion,
   type EmbeddedRunAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   escapeChatDisplayText as escapeCopilotChatText,
   sanitizeChatDisplayText as sanitizeCopilotDisplayText,
-} from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-normalization-runtime";
 
 type CopilotUserInputRequest = Parameters<CopilotUserInputHandler>[0];
 type CopilotUserInputResponse = Awaited<ReturnType<CopilotUserInputHandler>>;

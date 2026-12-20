@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import WebKit
 
 extension DashboardWindowController {
@@ -11,7 +11,7 @@ extension DashboardWindowController {
         window.__AUROTRONE_NATIVE_WEB_CHROME__ = true;
         window.__AUROTRONE_NATIVE_BROWSER_CUTOUTS__ = true;
         window.addEventListener('aurotrone:native-commands-state', () => {
-          window.webkit.messageHandlers.oCommands.postMessage({type: 'commands-state'});
+          window.webkit.messageHandlers.aurotroneCommands.postMessage({type: 'commands-state'});
         });
         """
         userContentController.addUserScript(
@@ -26,31 +26,31 @@ extension DashboardWindowController {
         let css = """
         \(DashboardDeviceSymbolStyle.css())
         html.aurotrone-native-macos.aurotrone-native-web-chrome {
-          --o-native-titlebar-height: \(DashboardWindowLayout.titlebarHeight)px;
+          --aurotrone-native-titlebar-height: \(DashboardWindowLayout.titlebarHeight)px;
         }
         @media (min-width: 700px) {
           /* Both desktop navigation surfaces must clear AppKit's window controls
              and drag regions or their first interactive row becomes unreachable. */
           html.aurotrone-native-macos .sidebar-shell,
           html.aurotrone-native-macos .settings-sidebar__header {
-            padding-top: max(14px, var(--o-native-titlebar-height)) !important;
+            padding-top: max(14px, var(--aurotrone-native-titlebar-height)) !important;
           }
         }
         """
         let script = """
         (() => {
           try {
-            if (document.getElementById("o-native-macos-chrome")) return;
+            if (document.getElementById("aurotrone-native-macos-chrome")) return;
             const style = document.createElement("style");
-            style.id = "o-native-macos-chrome";
+            style.id = "aurotrone-native-macos-chrome";
             style.textContent = \(WebViewJavaScriptSupport.jsValue(css));
-            document.documentElement.classList.add("o-native-macos", "o-native-web-chrome");
+            document.documentElement.classList.add("aurotrone-native-macos", "aurotrone-native-web-chrome");
             document.head.appendChild(style);
             const root = document.documentElement;
             const publishBrowserColorScheme = () => {
               const colorScheme = root.dataset.themeMode;
               if (colorScheme === 'light' || colorScheme === 'dark') {
-                window.webkit.messageHandlers.oBrowser
+                window.webkit.messageHandlers.aurotroneBrowser
                   .postMessage({type: 'set-color-scheme', colorScheme}).catch(() => {});
               }
             };

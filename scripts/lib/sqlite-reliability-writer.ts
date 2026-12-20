@@ -197,19 +197,19 @@ async function runWriterChild(argv: string[]): Promise<void> {
     database.exec(STRESS_TABLE_SQL);
     const next = database
       .prepare(
-        "SELECT COALESCE(MAX(batch), -1) + 1 AS next_batch FROM o_reliability_entries",
+        "SELECT COALESCE(MAX(batch), -1) + 1 AS next_batch FROM aurotrone_reliability_entries",
       )
       .get() as { next_batch?: number | bigint };
     let nextBatch = Number(next.next_batch ?? 0);
     const insert = database.prepare(
-      "INSERT INTO o_reliability_entries (batch, ordinal, payload) VALUES (?, ?, ?)",
+      "INSERT INTO aurotrone_reliability_entries (batch, ordinal, payload) VALUES (?, ?, ?)",
     );
     const upsertSentinel = database.prepare(`
-      INSERT INTO o_reliability_sentinel (id, payload) VALUES (1, ?)
+      INSERT INTO aurotrone_reliability_sentinel (id, payload) VALUES (1, ?)
       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload
     `);
     const deleteExpired = database.prepare(
-      "DELETE FROM o_reliability_entries WHERE batch < ?",
+      "DELETE FROM aurotrone_reliability_entries WHERE batch < ?",
     );
     process.on("message", (message: unknown) => {
       if (!message || typeof message !== "object") {

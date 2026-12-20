@@ -11,32 +11,32 @@ import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { holdStateDatabaseWriteTransaction } from "../test-utils/state-database-contention.js";
 import {
   AGENT_DATABASE_MAINTENANCE_LEASE,
-  assertNoOAgentDatabaseLeases,
-} from "./o-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease as maintain } from "./o-agent-db-maintenance-lease.js";
+  assertNoAurotroneAgentDatabaseLeases,
+} from "./aurotrone-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease as maintain } from "./aurotrone-agent-db-maintenance-lease.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 import {
-  withOStateLease as withLease,
-  type OStateLeaseContext,
-} from "./o-state-lease.js";
+  withAurotroneStateLease as withLease,
+  type AurotroneStateLeaseContext,
+} from "./aurotrone-state-lease.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -52,9 +52,9 @@ function leaseOptions(options: { env: NodeJS.ProcessEnv } | { path: string }) {
 function source(holdAgent = false, provenance = true) {
   const root = dirs.make("state-lease-before-migration-");
   const env = { HOME: root, AUROTRONE_STATE_DIR: root };
-  const pathname = openOStateDatabase({ env }).path;
-  const agent = holdAgent ? openOAgentDatabase({ agentId: "worker", env }) : undefined;
-  closeOStateDatabaseForTest();
+  const pathname = openAurotroneStateDatabase({ env }).path;
+  const agent = holdAgent ? openAurotroneAgentDatabase({ agentId: "worker", env }) : undefined;
+  closeAurotroneStateDatabaseForTest();
   using db = openNodeSqliteDatabase(pathname);
   restorePreTemplateStateIdentifiersForTest(db);
   addPreCutoverClientCredentialTablesForTest(db);
@@ -149,7 +149,7 @@ it("keeps the maintenance lease live across an explicitly owned migration", asyn
     expect(inspect(f.pathname).version).toEqual({ user_version: 15 });
     lease.assertOwned();
     await withStateMigrationBackupForTest(f.options, () => {
-      openOStateDatabase(f.options);
+      openAurotroneStateDatabase(f.options);
       lease.assertOwned();
     });
     lease.assertOwned();
@@ -167,7 +167,7 @@ it("waits through write contention before existing-schema maintenance", async ({
       const holder = holdStateDatabaseWriteTransaction(f.pathname, 250);
       try {
         await holder.ready;
-        assertNoOAgentDatabaseLeases(maintenance, f.options);
+        assertNoAurotroneAgentDatabaseLeases(maintenance, f.options);
       } finally {
         holder.release();
         await holder.joined;
@@ -181,8 +181,8 @@ it("drains cached agent handles from another profile using their own lease datab
   const target = source(true);
   const otherRoot = dirs.make("state-lease-other-profile-");
   const otherEnv = { HOME: otherRoot, AUROTRONE_STATE_DIR: otherRoot };
-  const otherState = openOStateDatabase({ env: otherEnv }).path;
-  const otherAgent = openOAgentDatabase({ agentId: "other", env: otherEnv });
+  const otherState = openAurotroneStateDatabase({ env: otherEnv }).path;
+  const otherAgent = openAurotroneAgentDatabase({ agentId: "other", env: otherEnv });
   const otherBefore = inspect(otherState);
   let entered = false;
   await maintain(target.options, async (lease) => {
@@ -243,7 +243,7 @@ it("refuses nested maintenance redirection before creating another database", as
 });
 
 it("joins nested maintenance work before releasing the actual durable lease", async ({ f }) => {
-  const entered = createDeferred<OStateLeaseContext>();
+  const entered = createDeferred<AurotroneStateLeaseContext>();
   const release = createDeferred();
   const outside = new AsyncResource("outside-maintenance-root");
   const settled = vi.fn();

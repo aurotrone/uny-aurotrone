@@ -7,7 +7,7 @@ export function createSharedCoreVitestConfig(env?: Record<string, string | undef
     env,
     exclude: databaseWorkerCoreTestFiles,
     intersectIncludeFile: true,
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
     name: "shared-core",
     passWithNoTests: true,
   });

@@ -12,9 +12,9 @@ import {
 } from "../../plugins/runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  createOTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
 import { createWorkerPlacementMoveService } from "../worker-environments/placement-move-service.js";
@@ -41,12 +41,12 @@ import type { GatewayRequestContext, RespondFn } from "./types.js";
 
 const mocks = getDispatchTestMocks();
 const originalPluginRegistry = getActivePluginRegistry();
-const worktree = { id: "worktree-1", branch: "o/cloud-test", repoRoot: "/repo" };
+const worktree = { id: "worktree-1", branch: "aurotrone/cloud-test", repoRoot: "/repo" };
 const moveSource = { generation: 4, environmentId: "environment-previous", ownerEpoch: 1 };
 const projectProfiles = { "github.com/acme/app": "test" };
 
 beforeAll(async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     layout: "state-only",
     label: "sessions-dispatch",
   });
@@ -590,7 +590,7 @@ describe("sessions.dispatch", () => {
     },
   );
   it("requires admin before resolving a configured project profile", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         session: { store: state.statePath("sessions.json") },
         cloudWorkers: {
@@ -846,7 +846,7 @@ describe("sessions.dispatch", () => {
     it.each(["success", "persisted failure"] as const)(
       "publishes a %s placement change to another session subscriber",
       async (outcome) => {
-        await withOTestState({ scenario: "minimal" }, async () => {
+        await withAurotroneTestState({ scenario: "minimal" }, async () => {
           let placement = reclaimActivePlacement();
           const reclaimError = new Error("worker teardown failed after committing placement");
           const reclaim = vi.fn(async () => {

@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { deriveDeliveryQueueRetentionColumns } from "./delivery-queue-retention-columns.js";
 import { pruneDeliveryQueueTombstones } from "./delivery-queue-sqlite-bound.js";
@@ -36,7 +36,7 @@ describe("delivery queue pending terminal transition", () => {
   const tempDirs = createTempDirTracker();
   const queueName = "terminal-test";
   const openTestDatabase = () =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
   const status = (id: string, ownerQueue = queueName) =>
     getDeliveryQueueEntryStatus(ownerQueue, id, stateDir);
   const seed = <T extends DeliveryQueueEntryState>(
@@ -110,12 +110,12 @@ describe("delivery queue pending terminal transition", () => {
   }
 
   beforeEach(() => {
-    stateDir = tempDirs.make("o-dq-terminal-");
+    stateDir = tempDirs.make("aurotrone-dq-terminal-");
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     tempDirs.cleanup();
   });
 

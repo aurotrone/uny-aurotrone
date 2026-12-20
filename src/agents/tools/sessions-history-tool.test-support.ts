@@ -22,7 +22,7 @@ export function readMessageId(message: unknown): string | undefined {
   if (!message || typeof message !== "object" || Array.isArray(message)) {
     return undefined;
   }
-  const meta = (message as Record<string, unknown>)["__o"];
+  const meta = (message as Record<string, unknown>)["__aurotrone"];
   if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
     return undefined;
   }

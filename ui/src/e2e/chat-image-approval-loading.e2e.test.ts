@@ -35,7 +35,7 @@ suite.define(() => {
         ];
         const protectedSource = "/outside/needs-approval.png";
         const requests: { source: string; meta: boolean; method: string }[] = [];
-        await page.route("**/__o__/assistant-media?**", async (route) => {
+        await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
           const url = new URL(route.request().url());
           const source = url.searchParams.get("source") ?? "";
           const meta = url.searchParams.get("meta") === "1";
@@ -85,7 +85,7 @@ suite.define(() => {
               })),
             ],
             timestamp: index + 1,
-            __o: { id, seq: index + 1 },
+            __aurotrone: { id, seq: index + 1 },
           })),
         });
         await page.goto(suite.server.baseUrl + "chat");

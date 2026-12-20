@@ -3,13 +3,13 @@ import { join } from "node:path";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { readTemplateDraft } from "../templates/draft.js";
 import type { TemplateAddPlan } from "../templates/types.js";
 import { registerTemplatesCli } from "./templates-cli.js";
 
 const runtime = vi.hoisted(() => ({
-  hostConfig: vi.fn<() => OConfig>(() => ({})),
+  hostConfig: vi.fn<() => AurotroneConfig>(() => ({})),
   log: vi.fn(),
   error: vi.fn(),
   writeJson: vi.fn<(value: unknown) => void>(),
@@ -46,7 +46,7 @@ describe("Template project CLI", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("creates isolated private proposals without starting from the Control UI", async () => {
-    const workspace = tempDirs.make("o-chat-template-draft-");
+    const workspace = tempDirs.make("aurotrone-chat-template-draft-");
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const program = new Command().exitOverride();
       program.configureOutput({ writeErr: () => undefined });
@@ -68,15 +68,15 @@ describe("Template project CLI", () => {
   it("previews a Template with sessions_spawn inherited from the host", async () => {
     runtime.hostConfig.mockReturnValueOnce({ tools: { allow: ["sessions_spawn"] } });
     await runTemplatesDevCommand("src/templates/fixtures/delegating-agent", {
-      workspace: join(tempDirs.make("o-template-delegation-preview-"), "workspace"),
+      workspace: join(tempDirs.make("aurotrone-template-delegation-preview-"), "workspace"),
     });
     expect(runtime.log).not.toHaveBeenCalledWith(expect.stringMatching(/^Model:|^Delegation:/));
     expect(runtime.log).toHaveBeenCalledWith("Blocked actions: 0");
   });
 
   it("runs create, validate, build, and offline dev against the built artifact", async () => {
-    const root = join(tempDirs.make("o-template-author-"), "author-flow");
-    const artifact = join(tempDirs.make("o-template-author-output-"), "author-flow.tgz");
+    const root = join(tempDirs.make("aurotrone-template-author-"), "author-flow");
+    const artifact = join(tempDirs.make("aurotrone-template-author-output-"), "author-flow.tgz");
     await runTemplatesCreateCommand(root, { json: true });
     await runTemplatesValidateCommand(root, { json: true });
     await runTemplatesBuildCommand(root, { out: artifact, json: true });
@@ -87,10 +87,10 @@ describe("Template project CLI", () => {
     };
     await runTemplatesDevCommand(root, options);
     expect(payloads()).toMatchObject([
-      { schemaVersion: "o.templateProject.v1" },
-      { schemaVersion: "o.templateProject.v1", excludedPaths: [] },
-      { schemaVersion: "o.templateBuild.v1", excludedPaths: [] },
-      { schemaVersion: "o.templateDev.v1", mutationAllowed: false, offline: true },
+      { schemaVersion: "aurotrone.templateProject.v1" },
+      { schemaVersion: "aurotrone.templateProject.v1", excludedPaths: [] },
+      { schemaVersion: "aurotrone.templateBuild.v1", excludedPaths: [] },
+      { schemaVersion: "aurotrone.templateDev.v1", mutationAllowed: false, offline: true },
     ]);
     const { integrity } = payloads()[2] as { integrity: string };
     expect(devPlan(3)).toMatchObject({
@@ -105,7 +105,7 @@ describe("Template project CLI", () => {
     const first = devPlan(3);
     await runTemplatesDevCommand(root, options);
     expect(first).toEqual(devPlan(4));
-    expect(JSON.stringify(first)).not.toContain("o-template-artifact-");
+    expect(JSON.stringify(first)).not.toContain("aurotrone-template-artifact-");
     expect(first.template.packageRoot).toMatch(/^template-artifact:sha256:/u);
     await expect(runTemplatesDevCommand(root, { ...options, agentId: "" })).rejects.toThrow(
       "__exit__:1",
@@ -124,9 +124,9 @@ describe("Template project CLI", () => {
     [runTemplatesBuildCommand, {}, "Build", undefined],
     [runTemplatesDevCommand, {}, "Dev", undefined],
   ] as const)("reports failure %#", async ([run, ids, kind, code]) => {
-    const dir = join(tempDirs.make("o-template-errors-"), "missing");
+    const dir = join(tempDirs.make("aurotrone-template-errors-"), "missing");
     await expect(run(dir, { ...ids, out: `${dir}.tgz`, json: true })).rejects.toThrow("__exit__:1");
-    const schemaVersion = `o.template${kind}.v1`;
+    const schemaVersion = `aurotrone.template${kind}.v1`;
     expect(payloads()).toMatchObject([{ schemaVersion, ok: false }]);
     expect(payloads()[0]).toMatchObject({ error: { code: code ?? expect.any(String) } });
     expect(existsSync(dir)).toBe(false);

@@ -13,10 +13,10 @@ import type {
   SessionUpstreamActivity,
 } from "../plugins/session-catalog.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -38,7 +38,7 @@ import {
 
 type Check = NonNullable<SessionCatalogProvider["checkUpstreamActivity"]>;
 type TickOptions = NonNullable<Parameters<typeof runSessionUpstreamMonitorTick>[0]>;
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-upstream-monitor-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-upstream-monitor-");
 const sessionKey = "agent:main:adopted:a-watched";
 const otherKey = "agent:main:adopted:b-other";
 let database: { env: NodeJS.ProcessEnv };
@@ -55,8 +55,8 @@ beforeEach(() => {
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
@@ -97,7 +97,7 @@ async function watch(catalogId = "claude") {
   mockOwnTexts();
 }
 function link(key = sessionKey) {
-  return readSessionUpstreamLinkInDatabase(openOStateDatabase(database).db, key, "main");
+  return readSessionUpstreamLinkInDatabase(openAurotroneStateDatabase(database).db, key, "main");
 }
 async function events(key = sessionKey) {
   return (await listSessionStateEventsSince(key, "main", 0, 20, database)).events;
@@ -179,7 +179,7 @@ describe("session upstream monitor", () => {
 
   it("keeps the marker available when its durable event insert fails", async () => {
     await watch();
-    openOStateDatabase(database).db.exec(`
+    openAurotroneStateDatabase(database).db.exec(`
       CREATE TRIGGER reject_upstream_event BEFORE INSERT ON session_state_events
       BEGIN SELECT RAISE(FAIL, 'synthetic event write failure'); END;
     `);
@@ -232,7 +232,7 @@ describe("session upstream monitor", () => {
       [{ offset: 8 }],
     ]);
     expect(check.mock.calls[0]?.[1]).toEqual({ allowProcessHomeFallback: false });
-    const row = openOStateDatabase(database)
+    const row = openAurotroneStateDatabase(database)
       .db.prepare("SELECT dedupe_key FROM session_state_events WHERE session_key = ?")
       .get(sessionKey) as { dedupe_key: string };
     expect(row.dedupe_key).toMatch(new RegExp(`^upstream:${sessionKey}:[0-9a-f]{16}:8$`));
@@ -412,7 +412,7 @@ describe("session upstream monitor", () => {
     expect(await events()).toEqual([
       expect.objectContaining({ occurredAt: now - 24 * 60 * 60_000 }),
     ]);
-    const cursor = openOStateDatabase(database)
+    const cursor = openAurotroneStateDatabase(database)
       .db.prepare("SELECT updated_at FROM session_watch_cursors WHERE target_session_key = ?")
       .get(sessionKey) as { updated_at: number };
     expect(cursor.updated_at).toBe(now);
@@ -511,7 +511,7 @@ describe("session upstream monitor", () => {
             message: {
               role: "user",
               content: "visible prompt",
-              __o: {
+              __aurotrone: {
                 mirrorOrigin: "codex-app-server",
                 upstreamUserText: " exact   decorated prompt ",
               },

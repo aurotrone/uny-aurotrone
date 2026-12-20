@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createPluginMetadataSnapshotFixture } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginMetadataSnapshotFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, vi } from "vitest";
 import { createCronAuthorityCapabilityFixture } from "./codex-app-server.test-fixtures.js";
 import {
@@ -39,8 +39,8 @@ const mcpMocks = vi.hoisted(() => ({
 
 export { mcpMocks };
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
   return {
     ...actual,
     materializeRequesterScopedMcpToolsForHarnessRun: async (
@@ -91,8 +91,8 @@ vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/codex-mcp-projection", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/codex-mcp-projection")>();
+vi.mock("aurotrone/plugin-sdk/codex-mcp-projection", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/codex-mcp-projection")>();
   return {
     ...actual,
     runWithCronCreatorAuthorityCapabilityResolver: (

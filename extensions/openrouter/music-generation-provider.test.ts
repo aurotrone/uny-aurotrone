@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
-import { expectExplicitMusicGenerationCapabilities } from "o/plugin-sdk/provider-test-contracts";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import { expectExplicitMusicGenerationCapabilities } from "aurotrone/plugin-sdk/provider-test-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenRouterMusicGenerationProvider } from "./music-generation-provider.js";
 

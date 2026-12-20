@@ -19,7 +19,7 @@ const history = [
     role: "user",
     content: prompt,
     timestamp,
-    __o: { ...identity("request", 1), idempotencyKey: runId + ":user" },
+    __aurotrone: { ...identity("request", 1), idempotencyKey: runId + ":user" },
   },
   {
     role: "assistant",
@@ -37,7 +37,7 @@ const history = [
         },
       },
     ],
-    __o: identity("call", 2),
+    __aurotrone: identity("call", 2),
   },
   {
     ...createNestedToolActivity({
@@ -63,7 +63,7 @@ const history = [
       startedAt: timestamp + 1_100,
       timestamp: timestamp + 1_200,
     }),
-    __o: identity("nested", 3),
+    __aurotrone: identity("nested", 3),
   },
   {
     role: "toolResult",
@@ -71,7 +71,7 @@ const history = [
     toolCallId: "exec",
     content: [{ type: "text", text: "Image generation accepted." }],
     timestamp: timestamp + 1_300,
-    __o: identity("result", 4),
+    __aurotrone: identity("result", 4),
   },
 ];
 

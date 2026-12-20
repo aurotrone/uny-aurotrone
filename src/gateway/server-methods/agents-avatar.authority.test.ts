@@ -6,7 +6,7 @@ import {
   resetIsolatedCompletionTestState,
 } from "../../agents/isolated-completion.test-support.js";
 import { prepareOperatorModelPolicy } from "../../agents/operator-model-policy.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createGardenKeeperDesign } from "../avatar-design.test-support.js";
 import { agentAvatarGenerateHandler } from "./agents-avatar.js";
 import { expectRpcError, expectRpcResult } from "./rpc-response.test-support.js";
@@ -23,7 +23,7 @@ vi.mock("../../agents/isolated-completion-route.js", () => ({
   resolveIsolatedCompletionRoute: utility.route,
 }));
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { defaults: { model: { primary: "test-provider/allowed" } } },
 };
 const design = createGardenKeeperDesign("A gardener with a sprout.", "");

@@ -8,11 +8,11 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { registerTranscriptsCli } from "../cli/program/register.transcripts.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { transcriptSessionExportKey, TranscriptsStore } from "../transcripts/store.js";
 import type {
   TranscriptSessionDescriptor as Session,
@@ -31,8 +31,8 @@ type ExportRow = { export_manifest_json: string; export_pending_json: string };
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -68,7 +68,7 @@ async function seed(count: number, modified = false, missingMetadata = false) {
   const files = await store.materializeSessionArtifacts(session, "transcript");
   const raw = await fs.readFile(files.transcriptPath, "utf8");
   const hash = digest(raw);
-  const { db: database, path: dbPath } = openOStateDatabase({ env });
+  const { db: database, path: dbPath } = openAurotroneStateDatabase({ env });
   const read = () => {
     const row = database
       .prepare(

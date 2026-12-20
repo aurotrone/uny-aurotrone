@@ -4,7 +4,7 @@ import { Command } from "commander";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { ConfigFileSnapshot } from "../config/types.o.js";
+import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
 import {
   loadConfigForInstall,
   resolvePluginInstallInvalidConfigPolicy,
@@ -61,7 +61,7 @@ describe("selected bundled install config recovery", () => {
         name: "@fixture/recovery",
         aurotrone: { install: { allowInvalidConfigRecovery } },
       });
-      writeFixtureJsonSync(path.join(localPath, "o.plugin.json"), {
+      writeFixtureJsonSync(path.join(localPath, "aurotrone.plugin.json"), {
         id: pluginId,
         configSchema: { type: "object", properties: {} },
       });

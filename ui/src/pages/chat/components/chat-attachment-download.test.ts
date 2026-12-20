@@ -23,7 +23,7 @@ async function mountDownload() {
     .mockReturnValueOnce(first.promise)
     .mockReturnValueOnce(replacement.promise);
   const container = createChatSidebarContainer();
-  const panel = document.createElement("o-chat-detail-panel");
+  const panel = document.createElement("aurotrone-chat-detail-panel");
   panel.attachmentRuntime = { connectionEpoch: 1 };
   panel.content = {
     kind: "attachment",

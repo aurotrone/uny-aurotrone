@@ -169,10 +169,10 @@ export function ChatToolOutput(props: Props) {
     );
   }
   return (
-    <o-chat-tool-output class={props.class}>
+    <aurotrone-chat-tool-output class={props.class}>
       <Show when={lifetime()} keyed>
         {(_current) => <Read target={target()} />}
       </Show>
-    </o-chat-tool-output>
+    </aurotrone-chat-tool-output>
   );
 }

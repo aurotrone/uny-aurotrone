@@ -1,7 +1,7 @@
 import type { SkillLibraryFile } from "../../packages/gateway-protocol/src/schema/skill-library.js";
 import type { Skill } from "./loading/skill-contract.js";
 
-export const SKILLS_DISCOVERY_KEY = Symbol.for("o.skillsDiscovery");
+export const SKILLS_DISCOVERY_KEY = Symbol.for("aurotrone.skillsDiscovery");
 
 export type SkillInstallSpec = {
   id?: string;
@@ -20,7 +20,7 @@ export type SkillInstallSpec = {
   targetDir?: string;
 };
 
-export type OSkillMetadata = {
+export type AurotroneSkillMetadata = {
   always?: boolean;
   skillKey?: string;
   primaryEnv?: string;
@@ -94,7 +94,7 @@ type SkillExposure = {
 export type SkillEntry = {
   skill: Skill;
   frontmatter: ParsedSkillFrontmatter;
-  metadata?: OSkillMetadata;
+  metadata?: AurotroneSkillMetadata;
   invocation?: SkillInvocationPolicy;
   exposure?: SkillExposure;
   syncSourceDir?: string;

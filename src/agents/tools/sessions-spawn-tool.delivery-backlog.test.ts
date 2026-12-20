@@ -41,7 +41,7 @@ describe("sessions_spawn with retained completion deliveries", () => {
 
   it("starts visible work without changing suspended results", async () => {
     const backlog = structuredClone([...subagentRuns.values()]);
-    await withTestDir({ prefix: "o-spawn-delivery-backlog-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-spawn-delivery-backlog-" }, async (dir) => {
       const gateway = { call: callInProcessGatewayTool };
       const callGateway = vi.spyOn(gateway, "call").mockResolvedValue({
         key: "agent:main:dashboard:new-child",

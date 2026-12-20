@@ -19,7 +19,7 @@ import {
 
 it("authenticates the exact Q policy blob and rejects changed content or schema", () => {
   const bytes = Buffer.from(
-    JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: [] }),
+    JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: [] }),
   );
   const payload = {
     path: "scripts/lib/release-validation-waivers.json",
@@ -70,7 +70,7 @@ it("keeps main empty and never falls back from a missing or invalid Q ledger", a
   }
   expect(() => readReleaseValidationWaivers(() => "corrupt JSON")).toThrow();
   const source = JSON.stringify({
-    schema: "o.release-validation-waivers/v1",
+    schema: "aurotrone.release-validation-waivers/v1",
     waivers: [grant],
   });
   expect(readReleaseValidationWaivers(() => source)).toEqual([grant]);
@@ -82,7 +82,7 @@ it("does not promote frozen outcome- or aggregate-specific approvals to broad gr
   const plain = { ...grant, jobName: leaf.name };
   const frozen = parseReleaseValidationWaivers(
     JSON.stringify({
-      schema: "o.release-validation-waivers/v1",
+      schema: "aurotrone.release-validation-waivers/v1",
       waivers: [
         { ...plain, aggregates: [] },
         { ...plain, aggregates: [], cancelledStep: "Run workload" },
@@ -133,7 +133,7 @@ it("checks staged waiver additions without rejecting unchanged frozen selectors"
   const write = (waivers: unknown[]) =>
     writeFileSync(
       join(cwd, ledger),
-      JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers }),
+      JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers }),
     );
   const check = () =>
     spawnSync(

@@ -1,7 +1,7 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import type { SessionCatalogEntrySnapshot } from "o/plugin-sdk/session-catalog";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { SessionCatalogEntrySnapshot } from "aurotrone/plugin-sdk/session-catalog";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 /* oxlint-disable typescript/unbound-method -- assertions inspect vi.fn-backed object methods, not unbound class methods. */
 import { describe, expect, it, vi } from "vitest";
 import { createLazyCodexAppServerBindingStore } from "./app-server/session-binding-store.js";
@@ -38,7 +38,7 @@ import {
   createCodexTestBindingStore,
   type CodexAppServerBindingStore,
   type CodexAppServerThreadBinding,
-  type OConfig,
+  type AurotroneConfig,
 } from "./session-catalog.test-helpers.js";
 
 const importHistory = transcriptMirrorMocks.importCodexThreadHistoryToTranscript;
@@ -106,7 +106,7 @@ function adoptionFixture(
 function recoveryFixture(entry?: ReturnType<typeof adoptedEntry>) {
   const f = adoptionFixture({ entries: entry ? [{ sessionKey: SESSION_KEY, entry }] : [] });
   const identity = sessionBindingIdentity({
-    sessionId: entry?.sessionId ?? "o-session-existing",
+    sessionId: entry?.sessionId ?? "aurotrone-session-existing",
     sessionKey: SESSION_KEY,
     config,
   });
@@ -149,7 +149,7 @@ async function withBulkState(
   try {
     await run(state, createLazyCodexAppServerBindingStore(state));
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
   }
 }
@@ -242,7 +242,7 @@ it("refreshes bulk adoption authority after a generation changes or a binding di
 });
 
 it("reports duplicate adoption across agents before decoding a later malformed bulk row", async () => {
-  const cohortConfig: OConfig = {
+  const cohortConfig: AurotroneConfig = {
     agents: { entries: { main: {}, beta: {}, gamma: {} } },
   };
   const duplicates = ["main", "beta"].map((agentId) => adoptionSummary("duplicate", agentId));
@@ -564,7 +564,7 @@ it("creates one pending locked branch and reuses its source mapping", async () =
 it("does not join concurrent local continues across explicit agent owners", async () => {
   const runtimeConfig = {
     agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
-  } as OConfig;
+  } as AurotroneConfig;
   const f = adoptionFixture();
   const { api } = createGatewayApi(f.runtime, runtimeConfig);
 
@@ -627,7 +627,7 @@ it("does not archive a source with an interrupted initializing branch", async ()
   const f = recoveryFixture(
     interruptedAdoptionEntry({
       sourceThreadId: THREAD_ID,
-      sessionId: "o-session-initializing",
+      sessionId: "aurotrone-session-initializing",
     }),
   );
   await expect(f.archive()).rejects.toThrow(
@@ -762,13 +762,13 @@ describe("adoption recovery", () => {
 
   it("fails closed when a mapped session generation changes before restore", async () => {
     const f = recoveryFixture({
-      ...adoptedEntry({ sourceThreadId, sessionId: "o-session-stale" }),
+      ...adoptedEntry({ sourceThreadId, sessionId: "aurotrone-session-stale" }),
       archivedAt: 123,
     });
     await f.seed();
     const control = createEligibleControl({
       readThread: vi.fn(async () => {
-        f.entries[0]!.entry.sessionId = "o-session-replacement";
+        f.entries[0]!.entry.sessionId = "aurotrone-session-replacement";
         return idleThread({ id: "thread-1-branch" });
       }),
     });

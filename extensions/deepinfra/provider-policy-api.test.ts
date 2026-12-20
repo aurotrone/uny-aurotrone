@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-types";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-types";
 import { describe, expect, it } from "vitest";
 import { normalizeConfig, resolveModelProfileClasses } from "./provider-policy-api.js";
 

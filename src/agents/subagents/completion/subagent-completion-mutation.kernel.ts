@@ -6,7 +6,7 @@ import {
   SESSION_DELIVERY_QUEUE_NAME,
   type QueuedSessionDelivery,
 } from "../../../infra/session-delivery-queue.records.js";
-import type { OStateDatabase } from "../../../state/o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "../../../state/aurotrone-state-db-contract.js";
 import {
   matchesSubagentChildSessionOwner,
   resolveSubagentChildAgentId,
@@ -98,7 +98,7 @@ export function retiredCancellationEndedAt(
 }
 
 function ownsRetiredCancellation(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   subagent: SubagentRunRecord,
   expected: SubagentRunRecord,
 ): boolean {
@@ -161,7 +161,7 @@ function prepareHistorySettledCompletion(
 }
 
 function commitCompletionMutations(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   mutations: readonly CompletionMutation[],
 ): SubagentCompletionMutationResult {
   const rows = mutations
@@ -217,7 +217,7 @@ function prepareRequesterBatch(
 }
 
 function mutateRequesterBatch(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: Extract<SubagentCompletionMutation, { kind: "requesterWake" | "requesterBatch" }>,
 ): SubagentCompletionMutationResult {
   if (params.committed) {
@@ -266,7 +266,7 @@ function mutateRequesterBatch(
 }
 
 function reconcileRequesterWake(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: Extract<SubagentCompletionMutation, { kind: "requesterWake" | "requesterBatch" }>,
 ): SubagentCompletionMutationResult {
   const committed = params.committed;
@@ -334,7 +334,7 @@ function reconcileRequesterWake(
 }
 
 export function mutateSubagentCompletionInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   mutation: SubagentCompletionMutation,
 ): SubagentCompletionMutationResult {
   switch (mutation.kind) {

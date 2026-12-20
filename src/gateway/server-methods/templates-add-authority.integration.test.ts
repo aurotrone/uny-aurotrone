@@ -12,14 +12,14 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import { parseCanonicalSqliteSessionEntry } from "../../config/sessions/session-entry-json.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { resolveSessionWorkStartError } from "../../config/sessions/session-work-start.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { copyPackageDirInstallTransactionRequest } from "../../infra/install-package-dir.js";
 import { auroHubSecurityResponse } from "../../plugins/aurohub.test-fixtures.js";
 import { createAuroHubArchiveFactory } from "../../plugins/aurohub.test-support.js";
 import { resolveDefaultPluginExtensionsDir } from "../../plugins/install-paths.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../../plugins/installed-plugin-index-records.js";
 import type { PluginLifecycleRuntimeApply } from "../../plugins/lifecycle.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { TemplateAddMutationError } from "../../templates/add-mutation-error.js";
 import type { withResolvedAuroHubSource } from "../../templates/aurohub-source.js";
 import {
@@ -29,7 +29,7 @@ import {
 } from "../../templates/gateway-add-plan.js";
 import { templateSourceDirectory } from "../../templates/manifest-contract.js";
 import { readTemplateManifestFile } from "../../templates/reader.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { templatesAddHandlers } from "./templates-add.js";
 import type { GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
@@ -171,7 +171,7 @@ vi.mock("./session-change-event.js", () => ({ emitSessionsChanged: vi.fn() }));
 
 afterEach(async () => {
   vi.clearAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 const agentId = "authority-fixture";
 const sessionKey = "agent:authority-fixture:main";
@@ -202,8 +202,8 @@ it.each([
   "intent-retry",
   "instruction-interrupted",
 ] as const)("completes templates.add.apply through final owners: %s", async (boundary) => {
-  await withOTestState({ label: "template-request-authority" }, async (state) => {
-    let config: OConfig = {
+  await withAurotroneTestState({ label: "template-request-authority" }, async (state) => {
+    let config: AurotroneConfig = {
       gateway: { controlUi: { experimental: { templates: true } } },
       agents: {
         entries: { main: { workspace: state.path("existing-workspace") } },
@@ -421,7 +421,7 @@ it.each([
           await state.writeConfig(config);
           setRuntimeConfigSnapshot(config);
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         if (boundary.startsWith("cli-")) {
           const retry = await planTemplateAddForGateway({
             config,
@@ -447,7 +447,7 @@ it.each([
           expect(greeting).not.toHaveBeenCalled();
           expect(await fs.readFile(partial, "utf8")).toBe("print(1)");
           await fs.rename(partial, state.path("saved-brief.py"));
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
         }
         respond.mockClear();
         await templatesAddHandlers["templates.add.apply"]!({
@@ -513,7 +513,7 @@ it.each([
 });
 
 it("publishes a Template plugin artifact through its original request", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "template-plugin-request-authority",
       env: {
@@ -537,7 +537,7 @@ it("publishes a Template plugin artifact through its original request", async ()
           version: "1.0.0",
           aurotrone: { extensions: ["./index.js"] },
         }),
-        "o.plugin.json": pluginManifest,
+        "aurotrone.plugin.json": pluginManifest,
         "index.js": "export default { register() {} };\n",
       });
       pluginIo.detail.mockResolvedValue({
@@ -556,7 +556,7 @@ it("publishes a Template plugin artifact through its original request", async ()
       });
       pluginIo.security.mockResolvedValue(auroHubSecurityResponse(pluginPackage, "1.0.0"));
       pluginIo.download.mockResolvedValue({ ...archive, cleanup: async () => {} });
-      let config: OConfig = {
+      let config: AurotroneConfig = {
         gateway: { controlUi: { experimental: { templates: true } } },
         agents: {
           entries: { main: { workspace: state.path("existing-workspace") } },
@@ -678,7 +678,7 @@ it("publishes a Template plugin artifact through its original request", async ()
         if (!("directory" in held)) {
           throw new Error("Template request settled before the real plugin staging boundary");
         }
-        expect(await fs.readFile(path.join(held.directory, "o.plugin.json"), "utf8")).toBe(
+        expect(await fs.readFile(path.join(held.directory, "aurotrone.plugin.json"), "utf8")).toBe(
           pluginManifest,
         );
         await expect(fs.stat(installedDir)).rejects.toMatchObject({ code: "ENOENT" });
@@ -705,7 +705,7 @@ it("publishes a Template plugin artifact through its original request", async ()
           })
         )?.[pluginId];
         const stored = (await readConfigFileSnapshot()).config;
-        expect(await fs.readFile(path.join(installedDir, "o.plugin.json"), "utf8")).toBe(
+        expect(await fs.readFile(path.join(installedDir, "aurotrone.plugin.json"), "utf8")).toBe(
           pluginManifest,
         );
         expect(record).toMatchObject({
@@ -727,8 +727,8 @@ it("publishes a Template plugin artifact through its original request", async ()
 });
 
 it("loads pre-Template stored session bytes without pending fields and permits ordinary work", async () => {
-  await withOTestState({ label: "template-session-compatibility" }, async () => {
-    const config: OConfig = { agents: { entries: { main: {} } } };
+  await withAurotroneTestState({ label: "template-session-compatibility" }, async () => {
+    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(config);
     const entry = parseCanonicalSqliteSessionEntry({
       entry_json:

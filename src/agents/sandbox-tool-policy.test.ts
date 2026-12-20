@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveEffectiveToolPolicy } from "./agent-tools.policy.js";
 import { pickSandboxToolPolicy } from "./sandbox-tool-policy.js";
 import { resolveEffectiveToolFsRootExpansionAllowed } from "./tool-fs-policy.js";
@@ -45,7 +45,7 @@ describe("pickSandboxToolPolicy", () => {
   });
 
   it("keeps global alsoAllow additive in effective tool policy resolution", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: {
         profile: "coding",
         alsoAllow: ["lobster"],
@@ -58,7 +58,7 @@ describe("pickSandboxToolPolicy", () => {
   });
 
   it("does not block fs root expansion when only global alsoAllow is configured", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: {
         alsoAllow: ["lobster"],
       },

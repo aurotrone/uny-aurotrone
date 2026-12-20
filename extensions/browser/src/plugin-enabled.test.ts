@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveBrowserPluginEnableState } from "./plugin-enabled.js";
 
@@ -13,7 +13,7 @@ describe("resolveBrowserPluginEnableState", () => {
             },
           },
         },
-      } as OConfig),
+      } as AurotroneConfig),
     ).toEqual({ enabled: false, reason: "disabled in config" });
   });
 });

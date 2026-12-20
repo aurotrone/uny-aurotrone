@@ -6,7 +6,7 @@ import type { ChannelOperatorDenial } from "../gateway/channel-operator-authorit
 import { operatorRefusalText } from "../gateway/operator-refusal.js";
 import type { MsgContext } from "./templating.js";
 
-const REQUESTER_PROFILE = Symbol("o.requesterProfile");
+const REQUESTER_PROFILE = Symbol("aurotrone.requesterProfile");
 const unlinkedChannelRuns = new WeakMap<OperationalRunInstanceRef, () => void>();
 
 export type PreparedRequesterProfile = Readonly<{

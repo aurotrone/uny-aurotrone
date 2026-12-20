@@ -4,7 +4,7 @@ import {
   type SqliteWorkerAdmissionFactory,
 } from "../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../infra/sqlite-worker-operation-settlement.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { createKeyedStateDomainPublication } from "../state/state-domain-publication.js";
 
 export function sessionUpstreamPresenceKey(sessionKey: string, agentId: string): string {
@@ -18,7 +18,7 @@ export const sessionUpstreamPresencePublication = createKeyedStateDomainPublicat
 });
 
 export function observeSessionUpstreamPresence(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   sessionKey: string,
   agentId: string,
 ) {
@@ -60,7 +60,7 @@ export function observeSessionUpstreamPresence(
 
 export function withSessionUpstreamPublication(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {
     const owner = createAdmission(operation);

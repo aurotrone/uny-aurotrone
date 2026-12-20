@@ -1,6 +1,6 @@
 import Intents
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import XCTest
 @testable import Aurotrone
 
@@ -12,7 +12,7 @@ final class IOSShareSuggestionTests: XCTestCase {
         let extensionURL = try XCTUnwrap(FileManager.default.contentsOfDirectory(
             at: plugins,
             includingPropertiesForKeys: nil)
-            .first { $0.lastPathComponent == "OShareExtension.appex" })
+            .first { $0.lastPathComponent == "AurotroneShareExtension.appex" })
         let bundle = try XCTUnwrap(Bundle(url: extensionURL))
         let definition = try XCTUnwrap(bundle.infoDictionary?["NSExtension"] as? [String: Any])
         let attributes = try XCTUnwrap(definition["NSExtensionAttributes"] as? [String: Any])
@@ -58,7 +58,7 @@ final class IOSShareSuggestionTests: XCTestCase {
           {"key":"agent:auro:ios-new","label":"Balcony garden","updatedAt":20}
         ]
         """#
-        let entries = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(json.utf8))
+        let entries = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(json.utf8))
         let sessions = NodeAppModel.shareRecentSessions(from: entries, mainSessionKey: "main", agentID: "auro")
         XCTAssertEqual(sessions.map(\.title), ["Main chat", "Balcony garden", "Lisbon trip"])
         // Home keeps the relay's key form so the sheet shows it once.
@@ -73,7 +73,7 @@ final class IOSShareSuggestionTests: XCTestCase {
           {"key":"agent:auro:ios-untitled","updatedAt":30}
         ]
         """#
-        let entries = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(json.utf8))
+        let entries = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(json.utf8))
         let sessions = NodeAppModel.shareRecentSessions(from: entries, mainSessionKey: "main", agentID: "auro")
         XCTAssertEqual(sessions.map(\.title), ["Plan the Lisbon trip"])
     }
@@ -86,7 +86,7 @@ final class IOSShareSuggestionTests: XCTestCase {
                 #"{"key":"\#(row.key)","label":"\#(row.label)","archived":\#(row.archived),"updatedAt":\#(row.updatedAt)}"#
             }
             let data = Data("[\(json.joined(separator: ","))]".utf8)
-            let entries = try JSONDecoder().decode([OChatSessionEntry].self, from: data)
+            let entries = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: data)
             return NodeAppModel.shareRecentSessions(from: entries, mainSessionKey: "main", agentID: "auro")
         }
         func destinations(_ sessions: [ShareRecentSession]) -> ShareRecentDestinations {

@@ -8,15 +8,15 @@ import type { SqliteIntegrityOperation } from "../infra/sqlite-integrity.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
-import type { PendingAgentDatabaseOpen } from "./o-agent-db-lifecycle.js";
-import { withOAgentDatabaseWrite as writeDatabase } from "./o-agent-db-write.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
+import type { PendingAgentDatabaseOpen } from "./aurotrone-agent-db-lifecycle.js";
+import { withAurotroneAgentDatabaseWrite as writeDatabase } from "./aurotrone-agent-db-write.js";
 import {
-  withOAgentDatabaseAdmission as admitDatabase,
-  withOAgentDatabaseAsync as useDatabase,
-} from "./o-agent-db.js";
+  withAurotroneAgentDatabaseAdmission as admitDatabase,
+  withAurotroneAgentDatabaseAsync as useDatabase,
+} from "./aurotrone-agent-db.js";
 
 const boundary = vi.hoisted(() => {
   const controls: { ready: Promise<void>; onIntegrity?: (signal?: AbortSignal) => void } = {
@@ -33,18 +33,18 @@ const boundary = vi.hoisted(() => {
       terminal: { peek: () => undefined },
       pending: new Map<string, PendingAgentDatabaseOpen>(),
       activePending: new Set<PendingAgentDatabaseOpen>(),
-      databases: new Map<string, OAgentDatabase>(),
+      databases: new Map<string, AurotroneAgentDatabase>(),
     },
     route: vi.fn(
-      (options: OAgentDatabaseOptions) =>
+      (options: AurotroneAgentDatabaseOptions) =>
         options.path ??
         `${options.env?.AUROTRONE_STATE_DIR ?? "/synthetic/default"}/${options.agentId}.sqlite`,
     ),
-    admit: vi.fn(async (_options: OAgentDatabaseOptions, run: () => Promise<unknown>) => {
+    admit: vi.fn(async (_options: AurotroneAgentDatabaseOptions, run: () => Promise<unknown>) => {
       await controls.ready;
       return await run();
     }),
-    open: vi.fn((_options: OAgentDatabaseOptions) => {}),
+    open: vi.fn((_options: AurotroneAgentDatabaseOptions) => {}),
   };
 });
 
@@ -61,34 +61,34 @@ vi.mock("../config/state-dir.js", () => ({
   resolveStateDir: (env: NodeJS.ProcessEnv) => env.AUROTRONE_STATE_DIR ?? "/synthetic/default",
 }));
 // mock-isolation: Use a deterministic route to observe the captured environment before admission.
-vi.mock("./o-agent-db.paths.js", () => ({
-  INCOGNITO_AGENT_SQLITE_BASENAME: "incognito-o-agent.sqlite",
-  resolveOAgentSqlitePath: boundary.route,
+vi.mock("./aurotrone-agent-db.paths.js", () => ({
+  INCOGNITO_AGENT_SQLITE_BASENAME: "incognito-aurotrone-agent.sqlite",
+  resolveAurotroneAgentSqlitePath: boundary.route,
 }));
 // mock-isolation: This fixture tests native one-shot env/admission, not worker discovery.
-vi.mock("./o-agent-execution.js", () => ({
-  supportsOAgentDatabaseExecution: () => false,
+vi.mock("./aurotrone-agent-execution.js", () => ({
+  supportsAurotroneAgentDatabaseExecution: () => false,
 }));
 // mock-isolation: Capture environment before queued admission without opening real databases.
-vi.mock("./o-agent-write-admission.js", () => ({
-  runOAgentWriteAdmission: boundary.admit,
+vi.mock("./aurotrone-agent-write-admission.js", () => ({
+  runAurotroneAgentWriteAdmission: boundary.admit,
 }));
 // mock-isolation: Admission uses the fixture's pending-open cache without real lifecycle state.
-vi.mock("./o-agent-db-lifecycle.js", () => ({
+vi.mock("./aurotrone-agent-db-lifecycle.js", () => ({
   agentDatabaseLifecycle: boundary.cache,
 }));
 // mock-isolation: Synthetic admission owns the handle; this fixture observes borrow release only.
-vi.mock("./o-agent-db-borrower.js", () => ({ retainAgentDatabase: vi.fn(() => vi.fn()) }));
+vi.mock("./aurotrone-agent-db-borrower.js", () => ({ retainAgentDatabase: vi.fn(() => vi.fn()) }));
 // mock-isolation: The fixture supplies database admission without opening operator databases.
 vi.mock("./agent-database-admission.js", () => ({ assertAgentDatabaseAdmitted: vi.fn() }));
 vi.mock("./agent-deletion-cleanup.js", () => ({
   assertAgentDeletionDatabaseCleanupAccess: vi.fn(),
   getAgentDeletionDatabaseCleanup: () => undefined,
 }));
-vi.mock("./o-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-async-lifecycle.js")>()),
-  getODatabaseMaintenanceScope: () => undefined,
-  observeODatabaseMaintenanceResource: vi.fn(),
+vi.mock("./aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-async-lifecycle.js")>()),
+  getAurotroneDatabaseMaintenanceScope: () => undefined,
+  observeAurotroneDatabaseMaintenanceResource: vi.fn(),
 }));
 vi.mock("../infra/sqlite-integrity-worker.js", () => ({
   assertSqliteIntegrityInWorker: boundary.integrity,
@@ -96,15 +96,15 @@ vi.mock("../infra/sqlite-integrity-worker.js", () => ({
 // mock-isolation: Keep native integrity checks outside this environment-capture fixture.
 vi.mock("../infra/sqlite-integrity.js", () => ({ runSqliteIntegrityCheckSync: vi.fn() }));
 // mock-isolation: Exercise the admission owner without native database initialization.
-vi.mock("./o-agent-db.js", async () => {
+vi.mock("./aurotrone-agent-db.js", async () => {
   const { DatabaseSync } = await import("node:sqlite");
   const { createSqliteWalReclamationResult } = await import("../infra/sqlite-wal-reclamation.js");
-  const { createOAgentDatabaseAdmissionOwner } =
-    await import("./o-agent-db-admission.js");
-  const { registerOAgentDatabaseIdentity } = await import("./o-agent-db-identity.js");
-  const owner = createOAgentDatabaseAdmissionOwner(function* (
-    options: OAgentDatabaseOptions,
-  ): SqliteIntegrityOperation<OAgentDatabase> {
+  const { createAurotroneAgentDatabaseAdmissionOwner } =
+    await import("./aurotrone-agent-db-admission.js");
+  const { registerAurotroneAgentDatabaseIdentity } = await import("./aurotrone-agent-db-identity.js");
+  const owner = createAurotroneAgentDatabaseAdmissionOwner(function* (
+    options: AurotroneAgentDatabaseOptions,
+  ): SqliteIntegrityOperation<AurotroneAgentDatabase> {
     const pathname = boundary.route(options);
     writeFileSync(pathname, "", { flag: "wx" });
     const database = {
@@ -118,13 +118,13 @@ vi.mock("./o-agent-db.js", async () => {
         reclaimFreePages: createSqliteWalReclamationResult,
       },
     };
-    registerOAgentDatabaseIdentity(database.db);
+    registerAurotroneAgentDatabaseIdentity(database.db);
     yield { database: database.db, databaseLabel: database.path };
     boundary.open(options);
     boundary.cache.databases.set(database.path, database);
     return database;
   });
-  return { ...owner, getOAgentDatabaseIfOpen: vi.fn() };
+  return { ...owner, getAurotroneAgentDatabaseIfOpen: vi.fn() };
 });
 
 afterEach(() => {
@@ -135,13 +135,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-const databasePath = (database: OAgentDatabase) => database.path;
+const databasePath = (database: AurotroneAgentDatabase) => database.path;
 
 it.each([
-  { driver: "write", platform: "win32", stateKey: "O_State_Dir", input: "plain" },
-  { driver: "write", platform: "win32", stateKey: "O_State_Dir", input: "precloned" },
-  { driver: "async", platform: "win32", stateKey: "O_State_Dir", input: "plain" },
-  { driver: "admission", platform: "win32", stateKey: "O_State_Dir", input: "plain" },
+  { driver: "write", platform: "win32", stateKey: "Aurotrone_State_Dir", input: "plain" },
+  { driver: "write", platform: "win32", stateKey: "Aurotrone_State_Dir", input: "precloned" },
+  { driver: "async", platform: "win32", stateKey: "Aurotrone_State_Dir", input: "plain" },
+  { driver: "admission", platform: "win32", stateKey: "Aurotrone_State_Dir", input: "plain" },
   { driver: "write", platform: "linux", stateKey: "AUROTRONE_STATE_DIR", input: "plain" },
 ] as const)("pins $input environment through $driver capture on $platform", async (fixture) => {
   const originalRoot = dirs.make("agent-db-env-capture-");

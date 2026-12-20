@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ContextEngine, ContextEngineRuntimeContext } from "../../context-engine/types.js";
 import {
   acquireAgentRunPreparedModelRuntimeMock,
@@ -32,7 +32,7 @@ const [
     replaceSessionEntrySync,
     upsertSessionEntryCore,
   },
-  { closeOAgentDatabasesAsync, closeOAgentDatabasesForTest },
+  { closeAurotroneAgentDatabasesAsync, closeAurotroneAgentDatabasesForTest },
   { SessionManager: PersistentSessionManager },
   sessionManagerViews,
   safetyTimeout,
@@ -43,7 +43,7 @@ const [
 ] = await Promise.all([
   import("../../auto-reply/reply/session-updates.js"),
   import("../../config/sessions/session-accessor.js"),
-  import("../../state/o-agent-db.js"),
+  import("../../state/aurotrone-agent-db.js"),
   import("../sessions/session-manager.js"),
   import("../sessions/session-manager-view-types.js"),
   import("./compaction-safety-timeout.js"),
@@ -60,8 +60,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     restoreTranscriptBridge?.();
     restoreTranscriptBridge = undefined;
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     cleanup();
     clearRuntimeConfigSnapshot();
   }),
@@ -193,7 +193,7 @@ function observeHydration() {
 }
 
 beforeEach(async () => {
-  workspaceDir = await realpath(tempDirs.make("o-queued-successor-"));
+  workspaceDir = await realpath(tempDirs.make("aurotrone-queued-successor-"));
   resetCompactHooksHarnessMocks(workspaceDir);
   setRuntimeConfigSnapshot({});
   maintain.mockReset();
@@ -309,7 +309,7 @@ it.each([
       models: [],
       ...(!nativePinned ? { headers: { "X-Compaction-Fixture": "preserve" } } : {}),
     };
-    const config: OConfig = { models: { providers: { openai: provider } } };
+    const config: AurotroneConfig = { models: { providers: { openai: provider } } };
     if (!nativePinned) {
       config.agents = {
         defaults: { models: { "openai/gpt-5.6-luna": { params: { temperature: 0.2 } } } },

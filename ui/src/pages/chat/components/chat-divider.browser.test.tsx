@@ -94,7 +94,7 @@ it("offers notice text to transcript search highlighting", async () => {
   try {
     await expect
       .poll(() =>
-        Array.from(CSS.highlights.get("o-chat-search") ?? [], (range) =>
+        Array.from(CSS.highlights.get("aurotrone-chat-search") ?? [], (range) =>
           range instanceof Range ? range.toString() : null,
         ),
       )

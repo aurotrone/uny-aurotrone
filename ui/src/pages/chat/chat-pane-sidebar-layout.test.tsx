@@ -54,9 +54,9 @@ function resolveBoard(layout: SidebarLayout = { columns: [] }, view = board(), p
 
 async function settledRegion(container: HTMLElement) {
   await waitForSolid(() =>
-    expect(container.querySelector("o-chat-sidebar-region")).not.toBeNull(),
+    expect(container.querySelector("aurotrone-chat-sidebar-region")).not.toBeNull(),
   );
-  const region = container.querySelector("o-chat-sidebar-region")!;
+  const region = container.querySelector("aurotrone-chat-sidebar-region")!;
   await region.updateComplete;
   return region;
 }
@@ -301,7 +301,7 @@ describe("chat pane sidebar layout", () => {
     document.body.append(container);
     const layout = singleSlot("detail");
     await renderLayout(container, layout);
-    const region = container.querySelector("o-chat-sidebar-region")!;
+    const region = container.querySelector("aurotrone-chat-sidebar-region")!;
     const primary = container.querySelector("[data-primary]");
     const detail = container.querySelector("[data-detail]")!;
     const checkbox = detail.querySelector("input")!;
@@ -363,7 +363,7 @@ describe("chat pane sidebar layout", () => {
     const { container: parent, layout } = await nativeCloseLayoutFixture();
     containers.push(parent);
     flush();
-    const region = parent.querySelector("o-chat-sidebar-region")!;
+    const region = parent.querySelector("aurotrone-chat-sidebar-region")!;
     await region.updateComplete;
     parent.querySelector("textarea")!.focus();
 

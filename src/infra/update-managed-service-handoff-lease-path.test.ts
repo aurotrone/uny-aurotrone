@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { buildServiceEnvironment } from "../daemon/service-env.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
-import * as temporaryRoot from "./tmp-o-dir.js";
+import * as temporaryRoot from "./tmp-aurotrone-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "./update-managed-service-handoff-lease.js";
 import { resolveLegacyGatewayManagedUpdateLeaseDatabasePath } from "./update-managed-service-handoff-legacy-store.js";
 
@@ -20,8 +20,8 @@ it.skipIf(process.platform === "win32")(
     vi.spyOn(os, "tmpdir").mockReturnValue("/tmp");
     vi.spyOn(process, "getuid").mockReturnValue(501);
     let sharedOwner = 501;
-    const resolve = temporaryRoot.resolvePreferredOTmpDir;
-    vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockImplementation((options) =>
+    const resolve = temporaryRoot.resolvePreferredAurotroneTmpDir;
+    vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockImplementation((options) =>
       resolve({
         ...options,
         platform: "linux",
@@ -33,17 +33,17 @@ it.skipIf(process.platform === "win32")(
           isDirectory: () => true,
           isSymbolicLink: () => false,
           mode: directory === "/tmp" ? 0o40775 : 0o40700,
-          uid: directory === "/tmp/o" ? sharedOwner : 501,
+          uid: directory === "/tmp/aurotrone" ? sharedOwner : 501,
         }),
       }),
     );
 
     expect(resolveManagedUpdateLeaseDatabasePath()).toBe(
-      "/tmp/o-501/managed-update-handoffs.sqlite",
+      "/tmp/aurotrone-501/managed-update-handoffs.sqlite",
     );
     sharedOwner = 502;
     expect(resolveManagedUpdateLeaseDatabasePath()).toBe(
-      "/tmp/o-501/managed-update-handoffs.sqlite",
+      "/tmp/aurotrone-501/managed-update-handoffs.sqlite",
     );
   },
 );
@@ -57,7 +57,7 @@ function useCallerEnvironment(env: Record<string, string | undefined>) {
 it.runIf(process.platform === "darwin")(
   "shares one macOS lease store across the Gateway service, terminals, and profiles",
   () => {
-    vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockImplementation(
+    vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockImplementation(
       (options) => options?.preferredDir ?? "",
     );
     const userTemp = execFileSync("/usr/bin/getconf", ["DARWIN_USER_TEMP_DIR"], {
@@ -83,7 +83,7 @@ it.runIf(process.platform === "darwin")(
     expect(gateway.TMPDIR).toBe(path.join(terminal.AUROTRONE_STATE_DIR, "tmp"));
     const shared = path.join(
       path.resolve(userTemp),
-      `o-${process.getuid!()}`,
+      `aurotrone-${process.getuid!()}`,
       "managed-update-handoffs.sqlite",
     );
 
@@ -93,12 +93,12 @@ it.runIf(process.platform === "darwin")(
     }
     useCallerEnvironment(terminal);
     expect(resolveLegacyGatewayManagedUpdateLeaseDatabasePath()).toBe(
-      path.join(gateway.TMPDIR!, `o-${process.getuid!()}`, "managed-update-handoffs.sqlite"),
+      path.join(gateway.TMPDIR!, `aurotrone-${process.getuid!()}`, "managed-update-handoffs.sqlite"),
     );
     const isolated = dirs.make("handoff-isolated-tmp-");
     useCallerEnvironment({ ...terminal, TMPDIR: isolated });
     expect(resolveManagedUpdateLeaseDatabasePath()).toBe(
-      path.join(isolated, `o-${process.getuid!()}`, "managed-update-handoffs.sqlite"),
+      path.join(isolated, `aurotrone-${process.getuid!()}`, "managed-update-handoffs.sqlite"),
     );
   },
 );
@@ -114,7 +114,7 @@ it.skipIf(process.platform === "win32")(
       TMPDIR: terminalTmp,
     });
     expect(resolveManagedUpdateLeaseDatabasePath()).toBe(
-      path.join(terminalTmp, `o-${process.getuid!()}`, "managed-update-handoffs.sqlite"),
+      path.join(terminalTmp, `aurotrone-${process.getuid!()}`, "managed-update-handoffs.sqlite"),
     );
   },
 );

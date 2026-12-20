@@ -71,7 +71,7 @@ export function buildScheduledTaskXml(params: {
 }
 
 export async function writeTaskXmlTempFile(xml: string): Promise<string> {
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-task-xml-"));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-task-xml-"));
   const xmlPath = path.join(tmpDir, "task.xml");
   const bom = Buffer.from([0xff, 0xfe]);
   const body = Buffer.from(xml, "utf16le");

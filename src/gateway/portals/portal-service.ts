@@ -367,10 +367,10 @@ export function createGatewayPortalService(params: {
     : undefined;
 
   const summarize = (portal: PortalEntry): PortalOpenResult => {
-    const tokenQuery = `o_portal=${portal.token}`;
+    const tokenQuery = `aurotrone_portal=${portal.token}`;
     const publicUrl = `${portal.publicOrigin}${portal.path ?? "/"}`;
     const openableUrl = new URL(publicUrl);
-    openableUrl.searchParams.set("o_portal", portal.token);
+    openableUrl.searchParams.set("aurotrone_portal", portal.token);
     return {
       id: portal.id,
       title: portal.title,

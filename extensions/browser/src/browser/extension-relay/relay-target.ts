@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type FilterEntry = { type?: string; exclude?: boolean };
 type Interest = { filter: FilterEntry[]; flatten: boolean; admitted: boolean };

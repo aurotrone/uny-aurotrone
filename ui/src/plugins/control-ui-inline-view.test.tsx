@@ -225,7 +225,7 @@ it.each([true, false])("uses the latest queued visibility from presented=%s", as
     flush();
     await waitForSolid(() => expect(dispose).toHaveBeenCalledOnce());
     expect(original.signal.aborted).toBe(true);
-    expect(placeholder?.querySelector("o-plugin-view")).toBeNull();
+    expect(placeholder?.querySelector("aurotrone-plugin-view")).toBeNull();
     await expect(original.host.request("fixture.hidden")).rejects.toThrow("view has ended");
     expect(runtime.request).not.toHaveBeenCalled();
 

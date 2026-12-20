@@ -4,7 +4,7 @@ import { captureRuntimeConfigAsyncReader, getRuntimeConfig } from "../../config/
 import type { AgentDefaultsConfig } from "../../config/types.agent-defaults.js";
 import { CronService } from "../../cron/service.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 
 export const deletionGatewayEnv = {
@@ -19,7 +19,7 @@ export const deletionGatewayEnv = {
 };
 
 export async function configureDeletionAgents(
-  state: OTestState,
+  state: AurotroneTestState,
   workspace = state.path("doomed"),
   defaults?: Pick<AgentDefaultsConfig, "skipBootstrap">,
 ) {
@@ -34,7 +34,7 @@ export async function configureDeletionAgents(
 }
 
 export function createDeletionCron(
-  state: OTestState,
+  state: AurotroneTestState,
   runIsolatedAgentJob: ConstructorParameters<typeof CronService>[0]["runIsolatedAgentJob"] = vi.fn(
     async () => ({ status: "ok" as const }),
   ),
@@ -61,7 +61,7 @@ export function createDeletionCron(
 }
 
 export async function expectDeletedStorage(
-  state: OTestState,
+  state: AurotroneTestState,
   agentId: string,
   workspace: string,
   databasePath: string,

@@ -1,8 +1,8 @@
 import { resolve } from "node:path";
 import type { CopilotSession, MessageOptions, CreateSessionOptions } from "@microsoft/copilot-sdk";
-import type { AgentHarness } from "o/plugin-sdk/agent-harness-runtime";
-import type { ImageContent } from "o/plugin-sdk/llm";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import type { AgentHarness } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ImageContent } from "aurotrone/plugin-sdk/llm";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { tokenFingerprint } from "./auth-bridge.js";
 import { createCopilotByokProxy } from "./byok-proxy.js";
 import { buildAssistantMessage } from "./event-bridge-transcript.js";

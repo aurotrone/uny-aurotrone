@@ -14,7 +14,7 @@ import { createDeferredCore } from "../shared/deferred.js";
 import type { NodeHostClient } from "./client.js";
 import { prepareNodeHostRuntime } from "./runtime.js";
 
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 vi.mock("./mcp.js", () => ({
   startNodeHostMcpManager: vi.fn(async () => ({ descriptors: [], close: async () => {} })),
 }));

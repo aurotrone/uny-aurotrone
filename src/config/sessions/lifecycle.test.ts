@@ -11,7 +11,7 @@ import {
 } from "./session-accessor.js";
 import type { SessionEntry } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-lifecycle-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-lifecycle-");
 
 let storePath: string;
 

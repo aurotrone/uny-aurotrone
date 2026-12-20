@@ -17,7 +17,7 @@ import {
   testing as nativeHookRelayTesting,
 } from "../agents/harness/native-hook-relay.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
@@ -44,7 +44,7 @@ async function terminateChild(child: ChildProcessWithoutNullStreams): Promise<vo
 }
 
 async function createLingeringPluginFixture() {
-  const root = tempDirs.make("o-hooks-cli-");
+  const root = tempDirs.make("aurotrone-hooks-cli-");
   const stateDir = path.join(root, "state");
   const pluginDir = path.join(root, "linger-plugin");
   const markerPath = path.join(root, "registered");
@@ -81,7 +81,7 @@ async function createLingeringPluginFixture() {
 async function createRelayPreloadFixture(
   mode: "natural-exit" | "missing-drain-callbacks" = "natural-exit",
 ) {
-  const root = tempDirs.make("o-hooks-relay-");
+  const root = tempDirs.make("aurotrone-hooks-relay-");
   const markerPath = path.join(root, "loaded");
   const preloadPath = path.join(root, "natural-exit.mjs");
   const stateDir = path.join(root, "state");
@@ -107,7 +107,7 @@ async function createRelayPreloadFixture(
 }
 
 async function createTimeoutOwnershipFixture() {
-  const root = tempDirs.make("o-hooks-timeout-owner-");
+  const root = tempDirs.make("aurotrone-hooks-timeout-owner-");
   const nodeWrapperPath = path.join(root, "node-with-tsx");
   const pidLogPath = path.join(root, "pids");
   const preloadPath = path.join(root, "track-relay-pid.mjs");
@@ -358,7 +358,7 @@ describe("hooks CLI process lifecycle", () => {
         args: relayArgs(
           relay.relayId,
           "--state-db",
-          resolveOStateSqlitePath(),
+          resolveAurotroneStateSqlitePath(),
           "--generation",
           relay.generation,
           "--timeout",

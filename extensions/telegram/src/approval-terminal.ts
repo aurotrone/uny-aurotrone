@@ -1,13 +1,13 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
 import type {
   ExpiredApprovalView,
   ResolvedApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   buildSystemAgentApprovalResolvedText,
   formatApprovalDecisionLabel,
-} from "o/plugin-sdk/approval-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
 
 const TELEGRAM_APPROVAL_DETAIL_MAX_CHARS = 2_800;
 const TELEGRAM_APPROVAL_ID_MAX_CHARS = 512;

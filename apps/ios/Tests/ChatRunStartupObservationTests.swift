@@ -2,17 +2,17 @@ import Foundation
 import Observation
 import Synchronization
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatRunStartupObservationTests: XCTestCase {
     func testAnswerSequenceAdvancesWithoutInvalidatingStartupLabels() throws {
-        let model = OChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
         model.pendingRuns.insert("run")
         defer { model.clearPendingRuns() }
         func agent(_ seq: Int, stream: String, data: String, runID: String = "run") throws {
             let json = #"{"runId":"\#(runID)","seq":\#(seq),"stream":"\#(stream)","data":\#(data)}"#
-            let event = try JSONDecoder().decode(OAgentEventPayload.self, from: Data(json.utf8))
+            let event = try JSONDecoder().decode(AurotroneAgentEventPayload.self, from: Data(json.utf8))
             model.handleTransportEvent(.agent(event))
         }
         func notifications(_ update: () throws -> Void) rethrows -> [Int] {

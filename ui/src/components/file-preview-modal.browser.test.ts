@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextFrame } from "../test-helpers/modal-dialog.ts";
-import type { OModalDialog } from "./modal-dialog.tsx";
+import type { AurotroneModalDialog } from "./modal-dialog.tsx";
 import "./file-preview-modal.tsx";
 
 const browserMode = "__vitest_browser__" in globalThis;
@@ -21,7 +21,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function resolveRenderedDialog(modal: OModalDialog) {
+async function resolveRenderedDialog(modal: AurotroneModalDialog) {
   await modal.updateComplete;
   await nextFrame();
   const dialog = modal.querySelector("dialog");
@@ -38,13 +38,13 @@ async function resolveRenderedDialog(modal: OModalDialog) {
 async function mountPreview(width: number, activePath = initialFilePath) {
   const { page } = await import("vitest/browser");
   await page.viewport(width, 844);
-  const preview = document.createElement("o-file-preview-modal");
-  preview.style.setProperty("--o-modal-show-duration", "150ms");
+  const preview = document.createElement("aurotrone-file-preview-modal");
+  preview.style.setProperty("--aurotrone-modal-show-duration", "150ms");
   preview.files = files;
   preview.activePath = activePath;
   document.body.append(preview);
   await preview.updateComplete;
-  const ownerDialog = preview.querySelector<OModalDialog>("o-modal-dialog");
+  const ownerDialog = preview.querySelector<AurotroneModalDialog>("aurotrone-modal-dialog");
   expect(ownerDialog).toBeInstanceOf(HTMLElement);
   const dialog = await resolveRenderedDialog(ownerDialog!);
   return { preview, dialog };
@@ -53,10 +53,10 @@ async function mountPreview(width: number, activePath = initialFilePath) {
 async function mountModal(width: number, variant: string, modalWidth: string) {
   const { page } = await import("vitest/browser");
   await page.viewport(width, 844);
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   modal.label = "Preview";
-  modal.style.setProperty("--o-modal-show-duration", "150ms");
-  modal.style.setProperty("--o-modal-width", modalWidth);
+  modal.style.setProperty("--aurotrone-modal-show-duration", "150ms");
+  modal.style.setProperty("--aurotrone-modal-width", modalWidth);
   modal.className = variant;
   modal.textContent = "Preview";
   document.body.append(modal);
@@ -85,7 +85,7 @@ function expectVerticalFit(rect: DOMRect) {
 
 function expectFooter(preview: HTMLElement, dialogBounds: DOMRect) {
   const footer = bounds(preview, ".foot");
-  const close = bounds(preview, ".foot o-modal-actions button");
+  const close = bounds(preview, ".foot aurotrone-modal-actions button");
   expect(footer.top).toBeGreaterThanOrEqual(bounds(preview, ".body").bottom - 1);
   expect(close.right).toBeLessThanOrEqual(dialogBounds.right + 1);
   expect(close.bottom).toBeLessThanOrEqual(dialogBounds.bottom + 1);
@@ -219,7 +219,7 @@ describe.runIf(browserMode)("skill bundle file preview", () => {
       trigger.textContent = "Open skill";
       document.body.append(trigger);
       trigger.focus();
-      const preview = document.createElement("o-file-preview-modal");
+      const preview = document.createElement("aurotrone-file-preview-modal");
       preview.layout = "document";
       preview.label = "Operator guide";
       preview.activePath = "SKILL.md";
@@ -243,11 +243,11 @@ describe.runIf(browserMode)("skill bundle file preview", () => {
       preview.addEventListener("file-preview-close", () => preview.remove());
       document.body.append(preview);
       await preview.updateComplete;
-      const owner = preview.querySelector<OModalDialog>("o-modal-dialog")!;
+      const owner = preview.querySelector<AurotroneModalDialog>("aurotrone-modal-dialog")!;
       const dialog = await resolveRenderedDialog(owner);
       expect(
         preview.querySelector(
-          ".search, o-modal-actions, .chips, .item-meta, .state, .list-section, .detail-head, .foot, .chat-copy-btn, .code-block-copy, script",
+          ".search, aurotrone-modal-actions, .chips, .item-meta, .state, .list-section, .detail-head, .foot, .chat-copy-btn, .code-block-copy, script",
         ),
       ).toBeNull();
       const close = element(preview, '[aria-label="Close"]');

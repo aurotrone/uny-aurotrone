@@ -13,7 +13,7 @@ import {
 import type { SessionEntryWithForkRequesterInput } from "../../config/sessions/session-entry-lineage.js";
 import type { ParentForkEntryPatch } from "../../config/sessions/session-parent-fork.types.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   assertModelSelectionUnlocked,
   MODEL_SELECTION_LOCKED_PARENT_FORK_MESSAGE,
@@ -25,7 +25,7 @@ type ParentForkDecisionParams = {
   parentSessionKey?: string;
   parentEntry: SessionEntry;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   storePath?: string;
 };
 

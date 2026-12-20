@@ -11,14 +11,14 @@ import {
 const serviceSource = `
 const HELP = "Constant help.";
 const MEMORY_METRICS = [
-  ["heapUsed", "o_fixture_heap_bytes", "heap usage"],
-  ["external", "o_fixture_external_bytes", "external memory"],
+  ["heapUsed", "aurotrone_fixture_heap_bytes", "heap usage"],
+  ["external", "aurotrone_fixture_external_bytes", "external memory"],
 ] as const;
 export function record(store: Store, labels: Labels, fresh: boolean) {
-  store.counter("o_fixture_requests_total", "Requests received.", labels);
-  store.histogram("o_fixture_duration_seconds", HELP, labels, 1);
+  store.counter("aurotrone_fixture_requests_total", "Requests received.", labels);
+  store.histogram("aurotrone_fixture_duration_seconds", HELP, labels, 1);
   const recordFrame = fresh ? store.counterValue : store.counter;
-  recordFrame("o_fixture_frames_total", "Frames by bound.", labels, 1);
+  recordFrame("aurotrone_fixture_frames_total", "Frames by bound.", labels, 1);
   for (const [field, name, description] of MEMORY_METRICS) {
     store.gauge(name, \`Latest \${description} by script.\`, { script: field }, 1);
   }
@@ -26,7 +26,7 @@ export function record(store: Store, labels: Labels, fresh: boolean) {
 `;
 
 const storeSource = `
-const DROPPED_NAME = "o_fixture_dropped_total";
+const DROPPED_NAME = "aurotrone_fixture_dropped_total";
 export function render(header: Header) {
   for (const [type, map] of [["counter", counters], ["gauge", gauges]]) {
     if (type === "counter" && map.size > 0) {
@@ -38,8 +38,8 @@ export function render(header: Header) {
 
 const budgetSource = `
 export const PROMETHEUS_FAMILY_LIMITS = {
-  o_fixture_requests_total: 256,
-  o_fixture_duration_seconds: 128,
+  aurotrone_fixture_requests_total: 256,
+  aurotrone_fixture_duration_seconds: 128,
 } as const;
 `;
 
@@ -56,37 +56,37 @@ describe("Prometheus metric catalog generator", () => {
 
     expect(buildPrometheusMetricCatalog({ observations, mentioned, familyLimits })).toEqual([
       {
-        name: "o_fixture_dropped_total",
+        name: "aurotrone_fixture_dropped_total",
         type: "counter",
         help: "Dropped observations.",
         familyLimit: undefined,
       },
       {
-        name: "o_fixture_duration_seconds",
+        name: "aurotrone_fixture_duration_seconds",
         type: "histogram",
         help: "Constant help.",
         familyLimit: 128,
       },
       {
-        name: "o_fixture_external_bytes",
+        name: "aurotrone_fixture_external_bytes",
         type: "gauge",
         help: "Latest external memory by script.",
         familyLimit: undefined,
       },
       {
-        name: "o_fixture_frames_total",
+        name: "aurotrone_fixture_frames_total",
         type: "counter",
         help: "Frames by bound.",
         familyLimit: undefined,
       },
       {
-        name: "o_fixture_heap_bytes",
+        name: "aurotrone_fixture_heap_bytes",
         type: "gauge",
         help: "Latest heap usage by script.",
         familyLimit: undefined,
       },
       {
-        name: "o_fixture_requests_total",
+        name: "aurotrone_fixture_requests_total",
         type: "counter",
         help: "Requests received.",
         familyLimit: 256,
@@ -103,14 +103,14 @@ describe("Prometheus metric catalog generator", () => {
       buildPrometheusMetricCatalog({
         observations,
         mentioned,
-        familyLimits: { o_fixture_missing_total: 128 },
+        familyLimits: { aurotrone_fixture_missing_total: 128 },
       }),
-    ).toThrow("o_fixture_missing_total: no recorder call");
+    ).toThrow("aurotrone_fixture_missing_total: no recorder call");
   });
 
   it("replaces only the generated block", () => {
     const block = renderPrometheusMetricCatalog([
-      { name: "o_fixture_total", type: "counter", help: "A | B", familyLimit: 1024 },
+      { name: "aurotrone_fixture_total", type: "counter", help: "A | B", familyLimit: 1024 },
     ]);
     const page = [
       "Intro",
@@ -124,7 +124,7 @@ describe("Prometheus metric catalog generator", () => {
 
     expect(next.startsWith("Intro\n<!-- BEGIN GENERATED")).toBe(true);
     expect(next.endsWith("<!-- END GENERATED: prometheus metric catalog -->\nOutro")).toBe(true);
-    expect(next).toContain("- `o_fixture_total` (counter, 1,024): A | B");
+    expect(next).toContain("- `aurotrone_fixture_total` (counter, 1,024): A | B");
     expect(next).not.toContain("stale");
   });
 

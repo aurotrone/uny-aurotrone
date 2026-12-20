@@ -21,21 +21,21 @@ async function seedTrajectorySession(tempHome: string, sessionKey: string) {
     ...process.env,
     HOME: tempHome,
     USERPROFILE: tempHome,
-    AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
     AUROTRONE_STATE_DIR: stateDir,
   };
   delete env.AUROTRONE_HOME;
-  const [{ upsertSessionEntryCore }, { closeOAgentDatabaseByPath }] = await Promise.all([
+  const [{ upsertSessionEntryCore }, { closeAurotroneAgentDatabaseByPath }] = await Promise.all([
     import("../src/config/sessions/session-accessor.js"),
-    import("../src/state/o-agent-db.js"),
+    import("../src/state/aurotrone-agent-db.js"),
   ]);
   setRuntimeConfigSnapshot({});
   await upsertSessionEntryCore(
     { agentId: "main", env, sessionKey },
     { sessionId: "trajectory-process-session", updatedAt: 1 },
   );
-  closeOAgentDatabaseByPath(
-    path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+  closeAurotroneAgentDatabaseByPath(
+    path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
   );
 }
 
@@ -124,16 +124,16 @@ it.each([
     expect(result.status, result.stderr).toBe(0);
     if (testCase.json) {
       expect(JSON.parse(result.stdout)).toMatchObject({
-        displayPath: `.o/trajectory-exports/${output}`,
+        displayPath: `.aurotrone/trajectory-exports/${output}`,
         sessionId: "trajectory-process-session",
       });
     } else {
       expect(result.stdout).toContain("✅ Trajectory exported!");
-      expect(result.stdout).toContain(`.o/trajectory-exports/${output}`);
+      expect(result.stdout).toContain(`.aurotrone/trajectory-exports/${output}`);
       expect(result.stdout).toContain("trajectory-process-session");
     }
     await fs.access(
-      path.join(tempHome, ".o", "trajectory-exports", output, "manifest.json"),
+      path.join(tempHome, ".aurotrone", "trajectory-exports", output, "manifest.json"),
     );
   });
 });

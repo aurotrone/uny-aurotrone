@@ -6,11 +6,11 @@ import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resetFileLockStateForTest } from "../../plugin-sdk/file-lock.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import {
   connectUserModelAccount,
   readUserModelAuthProfile,
@@ -88,9 +88,9 @@ describe("inherited auth-profile usage persistence", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     clearRuntimeAuthProfileStoreSnapshots();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     resetFileLockStateForTest();
     env.restore();
   });
@@ -418,7 +418,7 @@ describe("inherited auth-profile usage persistence", () => {
       lastGood: contaminated.lastGood,
       usageStats: contaminated.usageStats,
     });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
     const expectSharedOnly = (store: AuthProfileStore | null | undefined) => {
       expect(store?.profiles).toEqual(shared.profiles);
@@ -437,7 +437,7 @@ describe("inherited auth-profile usage persistence", () => {
       preserveOrderProfileIds: [profileId, missingId],
       preserveStateProfileIds: [profileId, missingId],
     });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expectSharedOnly(loadPersistedAuthProfileStore(mainAgentDir));
     setRuntimeAuthProfileStoreSnapshot(contaminated, mainAgentDir);
     expectSharedOnly(ensureAuthProfileStore(mainAgentDir));

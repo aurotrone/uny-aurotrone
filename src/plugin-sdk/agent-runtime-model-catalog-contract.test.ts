@@ -18,7 +18,7 @@ import {
   loadModelCatalog,
   loadPreparedModelCatalog,
   resolveThinkingDefaultWithRuntimeCatalog,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 
 beforeEach(() => {
   mocks.getSnapshot.mockReset().mockReturnValue({ entries, routeVariants: [] });

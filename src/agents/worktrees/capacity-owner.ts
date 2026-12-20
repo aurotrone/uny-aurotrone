@@ -1,5 +1,5 @@
 import path from "node:path";
-import { getRuntimeConfig, type OConfig } from "../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -51,7 +51,7 @@ export function createWorktreeCapacityOwner({
   getConfig = getRuntimeConfig,
 }: {
   env?: NodeJS.ProcessEnv;
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
 }) {
   const configuredMaxCount = () => getConfig().worktreeMaxCount ?? DEFAULT_WORKTREE_MAX_COUNT;
   async function admit(guard: WorktreeAllocationGuard): Promise<void> {

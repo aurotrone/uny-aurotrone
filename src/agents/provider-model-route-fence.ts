@@ -1,7 +1,7 @@
 import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ModelApi,
   ProviderModelRouteAuthRequirement,
@@ -47,7 +47,7 @@ type RouteObservation = {
 };
 type ObservedRoutesResolver = (observed: RouteObservation) => ProviderModelRouteResolution | null;
 type RouteResolverOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   primaryModel?: ProviderModelRef;
   resolveProfileAuthMode?: (profileId: string) => string | undefined;
@@ -125,7 +125,7 @@ function isAutomaticProviderModelRouteFenced(
 
 type StoredFenceContext = FenceContext & {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   store?: AuthProfileStore;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
   now?: number;

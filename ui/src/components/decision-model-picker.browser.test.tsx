@@ -32,7 +32,7 @@ async function mount(overrides: Partial<Parameters<typeof DecisionModelPicker>[0
     await updatePickers(container);
   };
   await update();
-  const picker = container.querySelector<SelectPicker>("o-select-picker")!;
+  const picker = container.querySelector<SelectPicker>("aurotrone-select-picker")!;
   const find = (selector: string) => picker.querySelector<HTMLElement>(selector)!;
   const trigger = picker.querySelector<HTMLButtonElement>(".picker-select__trigger")!;
   await userEvent.click(trigger);

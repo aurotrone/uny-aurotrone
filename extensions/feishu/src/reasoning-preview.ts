@@ -1,5 +1,5 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import { getSessionEntryAsync } from "o/plugin-sdk/session-store-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
 import type { AurotroneConfig } from "../runtime-api.js";
 
 export async function resolveFeishuReasoningPreviewEnabled(params: {

@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-openai-web-search-minimal-e2e" AUROTRONE_OPENAI_WEB_SEARCH_MINIMAL_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-openai-web-search-minimal-e2e" AUROTRONE_OPENAI_WEB_SEARCH_MINIMAL_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_OPENAI_WEB_SEARCH_MINIMAL_E2E_SKIP_BUILD:-0}"
 PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_OPENAI_WEB_SEARCH_MINIMAL_PORT 18789)"
 
@@ -22,7 +22,7 @@ echo "Running OpenAI web_search minimal reasoning Docker E2E..."
 docker_e2e_run_logged_with_harness openai-web-search-minimal \
   --add-host api.openai.com:127.0.0.1 \
   -e "AUROTRONE_GATEWAY_TOKEN=$TOKEN" \
-  -e "OPENAI_API_KEY=sk-o-web-search-minimal-e2e" \
+  -e "OPENAI_API_KEY=sk-aurotrone-web-search-minimal-e2e" \
   -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
   -e "PORT=$PORT" \
   -e "MOCK_PORT=$MOCK_PORT" \

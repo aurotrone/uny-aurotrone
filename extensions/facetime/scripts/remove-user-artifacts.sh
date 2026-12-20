@@ -8,14 +8,14 @@ fi
 
 user_home=$1
 temporary_root=$2
-/bin/rm -rf "$user_home/Library/Caches/O/FaceTime/driver/OBridge.driver"
+/bin/rm -rf "$user_home/Library/Caches/Aurotrone/FaceTime/driver/AurotroneBridge.driver"
 /bin/rm -f \
-  "$user_home/Library/Application Support/O/FaceTime/helper-ipc-key" \
-  "$user_home/Library/Application Support/O/FaceTime/helper-build.sha256"
+  "$user_home/Library/Application Support/Aurotrone/FaceTime/helper-ipc-key" \
+  "$user_home/Library/Application Support/Aurotrone/FaceTime/helper-build.sha256"
 for container in com.apple.FaceTime com.apple.mobilephone; do
   staged="$user_home/Library/Containers/$container/Data/tmp"
   if test -d "$staged"; then
     /usr/bin/find "$staged" -maxdepth 1 -type f -name 'FaceTimeHelper*.dylib' -delete
   fi
 done
-/bin/rm -rf "$temporary_root/o-facetime-macabi"
+/bin/rm -rf "$temporary_root/aurotrone-facetime-macabi"

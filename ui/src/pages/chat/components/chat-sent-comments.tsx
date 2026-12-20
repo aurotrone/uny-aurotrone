@@ -189,7 +189,7 @@ function SentComments(props: {
   });
   const count = () => sources().filter((_, index) => comments()[index] !== null).length;
   return (
-    <o-chat-sent-comments style={{ display: "contents" }}>
+    <aurotrone-chat-sent-comments style={{ display: "contents" }}>
       <Loading>
         <Show
           when={inline()}
@@ -237,7 +237,7 @@ function SentComments(props: {
                   {(comment) => (
                     <div class="chat-sent-comments-inline__item">
                       <blockquote aria-label={t("chat.messages.annotationSelectedText")}>
-                        <o-tooltip
+                        <aurotrone-tooltip
                           class="chat-comment-preview"
                           prop:placement="top-start"
                           prop:autoSize={true}
@@ -256,7 +256,7 @@ function SentComments(props: {
                           >
                             {comment().text}
                           </div>
-                        </o-tooltip>
+                        </aurotrone-tooltip>
                       </blockquote>
                       <Show when={comment().comment}>
                         <div class="chat-sent-comments-inline__comment">{comment().comment}</div>
@@ -272,6 +272,6 @@ function SentComments(props: {
           {(source, index) => <Show when={comments()[index] === null}>{source().fallback()}</Show>}
         </For>
       </Loading>
-    </o-chat-sent-comments>
+    </aurotrone-chat-sent-comments>
   );
 }

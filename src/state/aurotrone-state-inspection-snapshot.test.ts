@@ -4,30 +4,30 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { createSqliteFamilyEngines } from "../infra/database-engine/selection-fixture.test-support.js";
 import {
-  getActiveOStateDatabaseReadSnapshotAsync,
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync,
-} from "./o-state-db-readonly.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { withArtifactPreservingStateSnapshot } from "./o-state-inspection-snapshot.js";
+  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
+} from "./aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { withArtifactPreservingStateSnapshot } from "./aurotrone-state-inspection-snapshot.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 
 it("shares one private image with SQLite readers and none with readers selected for PostgreSQL", async () => {
-  const stateDir = tempDirs.make("o-state-inspection-snapshot-");
+  const stateDir = tempDirs.make("aurotrone-state-inspection-snapshot-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("XDG_CACHE_HOME", path.join(stateDir, "cache"));
-  const databasePath = openOStateDatabase().path;
-  await closeOStateDatabaseAsync();
+  const databasePath = openAurotroneStateDatabase().path;
+  await closeAurotroneStateDatabaseAsync();
 
   const seen = await withArtifactPreservingStateSnapshot(new AbortController().signal, async () => {
-    const first = await getActiveOStateDatabaseReadSnapshotAsync();
-    const again = await getActiveOStateDatabaseReadSnapshotAsync();
+    const first = await getActiveAurotroneStateDatabaseReadSnapshotAsync();
+    const again = await getActiveAurotroneStateDatabaseReadSnapshotAsync();
     const postgres = await withPostgresState(() =>
-      getActiveOStateDatabaseReadSnapshotAsync(),
+      getActiveAurotroneStateDatabaseReadSnapshotAsync(),
     );
     const postgresRead = await withPostgresState(() => settle(readExisting()));
     return { first: first?.location, again: again?.location, postgres, postgresRead };
@@ -52,7 +52,7 @@ function withPostgresState<T>(operation: () => T): T {
 }
 
 function readExisting() {
-  return withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(() => "read");
+  return withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(() => "read");
 }
 
 async function settle<T>(read: Promise<T>) {

@@ -15,13 +15,13 @@ import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { USER_PROFILE_AVATAR_MIME_TYPES } from "../shared/avatar-limits.js";
 import { userProfileDisplayName } from "../shared/user-profile-display-name.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import { stageUserProfileEmailBindingChange } from "./user-profile-events.js";
 import type { UserProfileMutationContext } from "./user-profile-mutation.js";
 import {
-  AurotroneIdInvitePlaceholderProvider,
-  AurotroneIdProfileProvider,
-} from "./user-profile-o-id.types.js";
+  openAuroIdInvitePlaceholderProvider,
+  openAuroIdProfileProvider,
+} from "./user-profile-aurotrone-id.types.js";
 import type {
   UserProfileAvatar,
   UserProfileAvatarInspection,
@@ -249,11 +249,11 @@ export function selectProfileDisplayEntries(db: EngineConnection, ids?: string[]
               eb
                 .selectFrom("user_profile_identities")
                 .select("profile_id")
-                .where("provider", "=", AurotroneIdProfileProvider)
+                .where("provider", "=", openAuroIdProfileProvider)
                 .whereRef("profile_id", "=", "user_profiles.id"),
             )
-            .as("has_o_id_identity")
-        : eb.val(0).as("has_o_id_identity"),
+            .as("has_aurotrone_id_identity")
+        : eb.val(0).as("has_aurotrone_id_identity"),
     )
     .select((eb) =>
       tableExists(db, "user_profile_identities")
@@ -262,7 +262,7 @@ export function selectProfileDisplayEntries(db: EngineConnection, ids?: string[]
               eb
                 .selectFrom("user_profile_identities")
                 .select("profile_id")
-                .where("provider", "=", AurotroneIdInvitePlaceholderProvider)
+                .where("provider", "=", openAuroIdInvitePlaceholderProvider)
                 .whereRef("profile_id", "=", "user_profiles.id"),
             )
             .as("invite_placeholder")
@@ -272,14 +272,14 @@ export function selectProfileDisplayEntries(db: EngineConnection, ids?: string[]
   return rows.map(
     ({
       gateway_owner_created_at,
-      has_o_id_identity,
+      has_aurotrone_id_identity,
       invite_placeholder,
       ...row
     }): [string, ProfileDisplayRow] => [
       row.id,
       {
         ...row,
-        ...(has_o_id_identity ? { hasOIdIdentity: true } : {}),
+        ...(has_aurotrone_id_identity ? { hasAurotroneIdIdentity: true } : {}),
         ...(invite_placeholder ? { invitePlaceholder: true } : {}),
         ...(gateway_owner_created_at == null
           ? {}
@@ -539,8 +539,8 @@ export function projectCatalogUserProfileIdentity(
   return (
     profile && {
       profileId: profile.id,
-      ...(profile.oIdAccountIds
-        ? { oIdAccountIds: profile.oIdAccountIds }
+      ...(profile.aurotroneIdAccountIds
+        ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
         : {}),
       role: profile.role ?? null,
       githubLogin: profile.githubLogin ?? null,
@@ -612,8 +612,8 @@ export function bindPreparedUserProfileIdentity(
     const profile = assertCurrent(requiredEmailBindingIds, requiredGithubAccountIds);
     return {
       profileId,
-      ...(profile.oIdAccountIds
-        ? { oIdAccountIds: profile.oIdAccountIds }
+      ...(profile.aurotroneIdAccountIds
+        ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
         : {}),
       assignedRole: profile.role || null,
       githubLogin: profile.githubLogin ?? null,
@@ -644,12 +644,12 @@ export function bindPreparedUserProfileIdentity(
       return {
         profile: {
           profileId: profile.profileId,
-          ...(profile.oIdAccountIds
-            ? { oIdAccountIds: profile.oIdAccountIds }
+          ...(profile.aurotroneIdAccountIds
+            ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
             : {}),
           emails: [...(bindings.emailsByProfile.get(profileId) ?? [])].toSorted(),
           ...projectUserProfileGitHubFacts(rows.get(profileId)),
-          ...(rows.get(profileId)?.hasOIdIdentity ? { hasOIdIdentity: true } : {}),
+          ...(rows.get(profileId)?.hasAurotroneIdIdentity ? { hasAurotroneIdIdentity: true } : {}),
           assignedRole: profile.assignedRole,
           githubLogin: profile.githubLogin,
         },

@@ -88,7 +88,7 @@ describe("config form renderer", () => {
     renderForm(analysis, {
       activeSection: "gateway",
       repeatedHeadings: ["gateway"],
-      uiHints: { gateway: { docsUrl: "https://docs.o.ai/gateway" } },
+      uiHints: { gateway: { docsUrl: "https://docs.aurotrone.ai/gateway" } },
     });
     await waitForSolid(() => expect(texts(".settings-section__desc")).toHaveLength(1));
     expect(container.querySelector("h2.settings-section__heading")).toBeNull();
@@ -108,7 +108,7 @@ describe("config form renderer", () => {
     renderForm(analyze({ example: object({ enabled: { type: "boolean" } }) }), {
       activeSection: "example",
       repeatedHeadings: ["Example"],
-      uiHints: { example: { docsUrl: "https://docs.o.ai/gateway" } },
+      uiHints: { example: { docsUrl: "https://docs.aurotrone.ai/gateway" } },
     });
     await waitForSolid(() =>
       expect(container.querySelector(".settings-section__help-button")).not.toBeNull(),
@@ -752,7 +752,7 @@ describe("config form renderer", () => {
   it.each([true, false])("renders section help only with a docs URL: %s", async (hasDocs) => {
     renderForm(rootAnalysis, {
       uiHints: hasDocs
-        ? { gateway: { docsUrl: "https://docs.o.ai/gateway/configuration" } }
+        ? { gateway: { docsUrl: "https://docs.aurotrone.ai/gateway/configuration" } }
         : {},
       activeSection: "gateway",
     });
@@ -775,7 +775,7 @@ describe("config form renderer", () => {
     const popover = expectElement(link.closest('[role="dialog"]'), "section help popover");
     expect(button.getAttribute("aria-controls")).toBe(popover.id);
     expect(popover.getAttribute("aria-label")).toBe("Help for Gateway");
-    expect(link.getAttribute("href")).toBe("https://docs.o.ai/gateway/configuration");
+    expect(link.getAttribute("href")).toBe("https://docs.aurotrone.ai/gateway/configuration");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
 

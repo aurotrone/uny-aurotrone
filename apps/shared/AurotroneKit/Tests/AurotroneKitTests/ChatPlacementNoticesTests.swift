@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatPlacementNoticesTests {
-    private func placement(state: String = "active", _ fields: String) throws -> OChatSessionEntry.Placement {
+    private func placement(state: String = "active", _ fields: String) throws -> AurotroneChatSessionEntry.Placement {
         try JSONDecoder().decode(
-            OChatSessionEntry.Placement.self,
+            AurotroneChatSessionEntry.Placement.self,
             from: Data(#"""
             {"state":"\#(state)","generation":1,"createdAtMs":1,"updatedAtMs":2,"stateChangedAtMs":2,\#(fields)}
             """#.utf8))
@@ -61,8 +61,8 @@ struct ChatPlacementNoticesTests {
     }
 
     @Test func `the disk and the update rank below the connection`() {
-        #expect(OChatStatusPriority.preparingSession < OChatStatusPriority.reconnecting)
-        #expect(OChatStatusPriority.diskCritical < OChatStatusPriority.preparingSession)
+        #expect(AurotroneChatStatusPriority.preparingSession < AurotroneChatStatusPriority.reconnecting)
+        #expect(AurotroneChatStatusPriority.diskCritical < AurotroneChatStatusPriority.preparingSession)
     }
 
     @Test func `the transferred amount drops the unit it shares with the total`() {

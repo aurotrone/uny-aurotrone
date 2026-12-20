@@ -5,7 +5,7 @@ import { ChannelIcon } from "../../components/solid/channel-icon.tsx";
 import { IconButton } from "../../components/solid/icon-button.tsx";
 import { Icon } from "../../components/solid/icon.tsx";
 import { InlineAlert } from "../../components/solid/inline-alert.tsx";
-import "../../components/o-mascot.tsx";
+import "../../components/aurotrone-mascot.tsx";
 import { LoadingState } from "../../components/solid/loading-state.tsx";
 import {
   SettingsEmpty,
@@ -203,7 +203,7 @@ export function ChannelsView(props: ChannelsProps) {
           {!groups().connected && snapshot() ? (
             <div class="channels-empty">
               {}
-              <o-mascot mood="sleepy" prop:size={80} />
+              <aurotrone-mascot mood="sleepy" prop:size={80} />
               <SettingsEmpty message={t("channels.hub.noneConnected")} />
             </div>
           ) : (
@@ -491,7 +491,7 @@ function WizardStepBody(props: {
         <div class="channels-wizard__message">{props.wizard.step.title}</div>
       ) : undefined}
       {message() ? <div class={outputClass()}>{message()}</div> : undefined}
-      <o-modal-actions class="channels-wizard__footer">
+      <aurotrone-modal-actions class="channels-wizard__footer">
         {gatewayOwned() ? renderCloseButton(props.controls, "common.cancel") : undefined}
         {gatewayOwned() || props.controls.mutationBusy?.wizard || props.wizard.busy ? (
           <WizardBusyButton
@@ -506,7 +506,7 @@ function WizardStepBody(props: {
             {t("channels.setup.continue")}
           </button>
         )}
-      </o-modal-actions>
+      </aurotrone-modal-actions>
     </Show>
   );
 }
@@ -529,9 +529,9 @@ function renderDoneBody(channels: readonly string[], props: ChannelsProps) {
       <div class="channels-wizard__note">
         {t(changed ? "channels.setup.doneBody" : "channels.setup.doneNoChangesBody")}
       </div>
-      <o-modal-actions class="channels-wizard__footer">
+      <aurotrone-modal-actions class="channels-wizard__footer">
         {renderCloseButton(props, changed ? "channels.setup.finish" : "common.close", true)}
-      </o-modal-actions>
+      </aurotrone-modal-actions>
     </>
   );
 }
@@ -573,7 +573,7 @@ function WizardDialog(props: { controls: ChannelsProps }) {
     return current.phase === "done" ? current : undefined;
   };
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       label={t("channels.setup.dialogLabel", { channel: label() })}
       onModal-cancel={() => props.controls.wizardHost.close()}
     >
@@ -632,9 +632,9 @@ function WizardDialog(props: { controls: ChannelsProps }) {
             )}
           </Show>
           <Show when={wizard().phase === "starting"}>
-            <o-modal-actions class="channels-wizard__footer">
+            <aurotrone-modal-actions class="channels-wizard__footer">
               <WizardBusyButton statusLabel={t("channels.setup.starting")} />
-            </o-modal-actions>
+            </aurotrone-modal-actions>
           </Show>
           <Show when={error()}>
             {(failure) => (
@@ -665,6 +665,6 @@ function WizardDialog(props: { controls: ChannelsProps }) {
           </For>
         </div>
       </div>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

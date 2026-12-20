@@ -24,7 +24,7 @@ import type { AgentToolGatewayRequestCaller } from "./in-process-gateway.js";
 import { createSessionsTool } from "./sessions-tool.js";
 import { withSessionToolTestCaller } from "./sessions-tool.test-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-sessions-tool-self-archive-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sessions-tool-self-archive-");
 const authority = (profileId: string, scopes = ["operator.write"], signal?: AbortSignal) =>
   createTestOperatorAuthority({
     profileId,

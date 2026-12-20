@@ -41,7 +41,7 @@ export function createPluginRecord(params: {
   description?: string;
   packageVersion?: string;
   version?: string;
-  builtWithOVersion?: string;
+  builtWithAurotroneVersion?: string;
   packageName?: string;
   format?: PluginFormat;
   bundleFormat?: PluginBundleFormat;
@@ -79,7 +79,7 @@ export function createPluginRecord(params: {
     description: params.description,
     packageVersion: params.packageVersion,
     version: params.version,
-    builtWithOVersion: params.builtWithOVersion,
+    builtWithAurotroneVersion: params.builtWithAurotroneVersion,
     packageName: params.packageName,
     format: params.format ?? "aurotrone",
     bundleFormat: params.bundleFormat,
@@ -187,18 +187,18 @@ function resolvePluginImportHint(
   try {
     const text = String(node).replaceAll("\\", "/");
     const seam =
-      /(?:The requested module ['"]aurotrone\/|Package subpath ['"]\.\/)(plugin-sdk\/[\w./-]{1,160})['"] (?:does not provide an export named|is not defined by ["']exports["'] in .*\/o\/package\.json)/.exec(
+      /(?:The requested module ['"]aurotrone\/|Package subpath ['"]\.\/)(plugin-sdk\/[\w./-]{1,160})['"] (?:does not provide an export named|is not defined by ["']exports["'] in .*\/aurotrone\/package\.json)/.exec(
         text,
       )?.[1];
     if (seam) {
       const sdkCompatibility = {
-        seam: `o/${seam}`,
+        seam: `aurotrone/${seam}`,
         coreVersion: VERSION,
-        builtWithOVersion: record.builtWithOVersion,
+        builtWithAurotroneVersion: record.builtWithAurotroneVersion,
         nestedSdk: Boolean(
           record.rootDir &&
           text.includes(
-            `${record.rootDir.replaceAll("\\", "/")}/node_modules/o/package.json`,
+            `${record.rootDir.replaceAll("\\", "/")}/node_modules/aurotrone/package.json`,
           ),
         ),
       };
@@ -208,7 +208,7 @@ function resolvePluginImportHint(
           ? `run \`aurotrone plugins update ${record.id}\``
           : "update this plugin or contact its author";
       return {
-        hint: `Plugin ${record.id} cannot import ${sdkCompatibility.seam} (built with Aurotrone ${record.builtWithOVersion ?? "unknown"}; running core ${VERSION}); ${repair}`,
+        hint: `Plugin ${record.id} cannot import ${sdkCompatibility.seam} (built with Aurotrone ${record.builtWithAurotroneVersion ?? "unknown"}; running core ${VERSION}); ${repair}`,
         sdkCompatibility,
       };
     }

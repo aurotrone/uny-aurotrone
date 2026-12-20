@@ -19,9 +19,9 @@ const outputPath = "contributing/reference/database-schemas/worker-access-invent
 const primitives = new Map([
   ["executeSqliteQuerySync", "Q"],
   ["executeSqliteQueryTakeFirstSync", "F"],
-  ["runOStateWriteTransaction", "S"],
-  ["runOAgentWriteTransaction", "A"],
-  ["withOAgentDatabaseReadOnly", "R"],
+  ["runAurotroneStateWriteTransaction", "S"],
+  ["runAurotroneAgentWriteTransaction", "A"],
+  ["withAurotroneAgentDatabaseReadOnly", "R"],
 ]);
 const excluded =
   /(?:^|\/)(?:__tests__|__fixtures__|test|tests|test-utils|test-helpers|test-support|test-fixtures|test-harness|fixtures|e2e)(?:\/|$)|(?:^|[/.-])(?:test|spec|e2e|test-support|test-helpers|test-fixtures|test-harness|test-runtime)(?:[.-])/;
@@ -32,7 +32,7 @@ const reviewed = new Map([
     {
       tier: "T3",
       evidence:
-        "Read only through session-entry-read.worker.ts. Commits run in session-reset.kernel.ts, replacement-state, and projection-state under their existing execution workers; native creation requires off-thread or schema/agent-maintenance custody (session-accessor.sqlite-creation.ts and o-agent-execution-scope.ts). Memory creation returns before these kernels.",
+        "Read only through session-entry-read.worker.ts. Commits run in session-reset.kernel.ts, replacement-state, and projection-state under their existing execution workers; native creation requires off-thread or schema/agent-maintenance custody (session-accessor.sqlite-creation.ts and aurotrone-agent-execution-scope.ts). Memory creation returns before these kernels.",
     },
   ],
   [
@@ -239,7 +239,7 @@ const reviewed = new Map([
     {
       priority: 99,
       evidence:
-        "Durable instance listings use session-transcript.worker.ts; deprecated memory-session SDK readers retain the native implementation. The async facade's incognito branch reaches withOAgentDatabaseReadOnly, which returns database-missing before SQL for that sentinel.",
+        "Durable instance listings use session-transcript.worker.ts; deprecated memory-session SDK readers retain the native implementation. The async facade's incognito branch reaches withAurotroneAgentDatabaseReadOnly, which returns database-missing before SQL for that sentinel.",
     },
   ],
   [
@@ -342,7 +342,7 @@ const reviewed = new Map([
     {
       priority: 99,
       evidence:
-        "All mutations flow through writeSessionEntry in entry-store.ts, or conversation.register in o-agent-execution-operations.ts. The latter is worker-only; writeSessionEntry also serves opaque SDK transactions and CLI import. Preserve the mixed classification of the shared identity and association kernels.",
+        "All mutations flow through writeSessionEntry in entry-store.ts, or conversation.register in aurotrone-agent-execution-operations.ts. The latter is worker-only; writeSessionEntry also serves opaque SDK transactions and CLI import. Preserve the mixed classification of the shared identity and association kernels.",
     },
   ],
   [
@@ -495,7 +495,7 @@ const reviewedOperations = new Map([
           "resetAgentToolUsageInDatabase",
         ],
         evidence:
-          "Begin/flush run in session-actor-append.worker.ts inside the transcript actor transaction; prune/flush/firstSeen/reset/import run only in the toolUsage.* handlers that o-agent-execution-operations.ts loads from o-agent-execution-tool-usage.worker.ts in the agent execution worker; status and live-run reads run in tool-usage-read.worker.ts under session-history-read-operation.worker.ts. Host imports are types.",
+          "Begin/flush run in session-actor-append.worker.ts inside the transcript actor transaction; prune/flush/firstSeen/reset/import run only in the toolUsage.* handlers that aurotrone-agent-execution-operations.ts loads from aurotrone-agent-execution-tool-usage.worker.ts in the agent execution worker; status and live-run reads run in tool-usage-read.worker.ts under session-history-read-operation.worker.ts. Host imports are types.",
       },
       {
         tier: "T3",
@@ -512,7 +512,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["writeDurableProcess", "listDurableProcesses"],
         evidence:
-          "Only o-state-worker-registry.ts loads durableProcessOperations for durableProcess.write (writeDurableProcess), and o-state-read-operation-registry.ts loads durableProcessReadOperations for durableProcess.list (listDurableProcesses). The main-thread createDurableProcessStore facade only awaits those worker operations; the native store fixture forbids host SQL during its warm read/write flow.",
+          "Only aurotrone-state-worker-registry.ts loads durableProcessOperations for durableProcess.write (writeDurableProcess), and aurotrone-state-read-operation-registry.ts loads durableProcessReadOperations for durableProcess.list (listDurableProcesses). The main-thread createDurableProcessStore facade only awaits those worker operations; the native store fixture forbids host SQL during its warm read/write flow.",
       },
     ],
   ],
@@ -524,7 +524,7 @@ const reviewedOperations = new Map([
         operations: ["loadTranscriptReadSnapshotSync"],
         binding: "result",
         evidence:
-          "Only captureAuthoritativeMemoryEvents supplies readOnly: true, through readSessionMemoryCapture dispatched by session-history-read-operation.worker.ts or o-agent-execution-operations.ts. Native SessionManager open/reload, loadTranscriptEventsSync, and transcript-commit.kernel.ts omit this option and return before this opener; their shared SQL remains T1.",
+          "Only captureAuthoritativeMemoryEvents supplies readOnly: true, through readSessionMemoryCapture dispatched by session-history-read-operation.worker.ts or aurotrone-agent-execution-operations.ts. Native SessionManager open/reload, loadTranscriptEventsSync, and transcript-commit.kernel.ts omit this option and return before this opener; their shared SQL remains T1.",
       },
     ],
   ],
@@ -664,18 +664,18 @@ const reviewedOperations = new Map([
     ],
   ],
   [
-    "src/state/o-state-db-delivery-queue-backfill.ts",
+    "src/state/aurotrone-state-db-delivery-queue-backfill.ts",
     [
       {
         tier: "T3",
         operations: ["hasLegacyDeliveryQueueFailureCompactionWork"],
         evidence:
-          "Read-only Doctor plan only: hasDeliveryQueueBackfillWork, called from planOStateDatabaseDoctorRepair (Doctor schema preparation and its config-flow pending check) on a read-only connection; no Gateway runtime caller.",
+          "Read-only Doctor plan only: hasDeliveryQueueBackfillWork, called from planAurotroneStateDatabaseDoctorRepair (Doctor schema preparation and its config-flow pending check) on a read-only connection; no Gateway runtime caller.",
       },
     ],
   ],
   [
-    "src/state/o-state-db-legacy-backfills.ts",
+    "src/state/aurotrone-state-db-legacy-backfills.ts",
     [
       {
         tier: "T2",
@@ -867,7 +867,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["readPendingInputSourceInDatabase"],
         evidence:
-          "Only session-history-read-operation.worker.ts handles session-pending-input-source, or readPendingInput reaches this reader through session.pendingInputs.read in o-agent-execution.worker.ts. The host native adapter invokes only completion.",
+          "Only session-history-read-operation.worker.ts handles session-pending-input-source, or readPendingInput reaches this reader through session.pendingInputs.read in aurotrone-agent-execution.worker.ts. The host native adapter invokes only completion.",
       },
     ],
   ],
@@ -879,7 +879,7 @@ const reviewedOperations = new Map([
         operations: ["mutatePendingInput"],
         guard: 'input.kind === "stage"',
         evidence:
-          "Stage SQL executes only through session.pendingInputs.mutate in o-agent-execution.worker.ts or session-actor-phase.worker.ts. The host nativeMutation adapter accepts only complete, so this guard excludes native completion and its shared helpers.",
+          "Stage SQL executes only through session.pendingInputs.mutate in aurotrone-agent-execution.worker.ts or session-actor-phase.worker.ts. The host nativeMutation adapter accepts only complete, so this guard excludes native completion and its shared helpers.",
       },
       {
         tier: "W",
@@ -975,7 +975,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["readSessionTranscriptJsonlBytesInDatabase"],
         evidence:
-          "Only o-agent-execution-operations.ts handles session.maintenance.size and session-accessor.sqlite-archive.worker.ts handles maintenance-size with this reader. Other maintenance preparation operations remain mixed.",
+          "Only aurotrone-agent-execution-operations.ts handles session.maintenance.size and session-accessor.sqlite-archive.worker.ts handles maintenance-size with this reader. Other maintenance preparation operations remain mixed.",
       },
       {
         tier: "T3",
@@ -1025,7 +1025,7 @@ const reviewedOperations = new Map([
         tier: "T3",
         operations: ["loadReplySessionInitializationEntriesForMaintenance"],
         evidence:
-          "Reply initialization resolves memory first and uses readExactEntries for supported database execution. This helper is reached only when supportsOAgentDatabaseExecution is false under exclusive native maintenance; ordinary Gateway and deletion cleanup retain their worker authority.",
+          "Reply initialization resolves memory first and uses readExactEntries for supported database execution. This helper is reached only when supportsAurotroneAgentDatabaseExecution is false under exclusive native maintenance; ordinary Gateway and deletion cleanup retain their worker authority.",
       },
     ],
   ],
@@ -1067,7 +1067,7 @@ const reviewedOperations = new Map([
           "upsertAcpSessionMetaForMaintenance.publish",
         ],
         evidence:
-          "Only session-meta-write.ts calls this native adapter when supportsOAgentDatabaseExecution is false under exclusive schema/agent maintenance. Ordinary writes dispatch to the worker; agent-deletion cleanup supplies workerAuthority, and memory readers have no file scope for this adapter.",
+          "Only session-meta-write.ts calls this native adapter when supportsAurotroneAgentDatabaseExecution is false under exclusive schema/agent maintenance. Ordinary writes dispatch to the worker; agent-deletion cleanup supplies workerAuthority, and memory readers have no file scope for this adapter.",
       },
     ],
   ],
@@ -1191,18 +1191,18 @@ const reviewedOperations = new Map([
     ],
   ],
   [
-    "src/state/o-quarantine-store.ts",
+    "src/state/aurotrone-quarantine-store.ts",
     [
       {
         tier: "T2",
         operations: [
-          "readOAgentIntegrityVerification.read",
-          "recordOAgentIntegrityVerification",
+          "readAurotroneAgentIntegrityVerification.read",
+          "recordAurotroneAgentIntegrityVerification",
           "invalidateAgentIntegrityVerification",
-          "markOAgentIntegrityClean",
+          "markAurotroneAgentIntegrityClean",
         ],
         evidence:
-          "Integrity lease primitives: o-agent-db-lease.ts reads during claim/reclaim, records admission, invalidates stale/unclean leases and marks final release. Failed native close invalidates before releasing its lease; schema-inspection.worker.ts also reads receipts. These are admission/release/repair exceptions, not ordinary Gateway queries.",
+          "Integrity lease primitives: aurotrone-agent-db-lease.ts reads during claim/reclaim, records admission, invalidates stale/unclean leases and marks final release. Failed native close invalidates before releasing its lease; schema-inspection.worker.ts also reads receipts. These are admission/release/repair exceptions, not ordinary Gateway queries.",
       },
     ],
   ],
@@ -1213,40 +1213,40 @@ const reviewedOperations = new Map([
         tier: "T2",
         operations: ["hasPreJournalStateSchema"],
         evidence:
-          "Missing-schema admission only: o-state-db-schema-runtime.ts initialization, o-state-db-repair.ts and readRetainedAgentDeletionsFromDatabase's pre-journal compatibility branch.",
+          "Missing-schema admission only: aurotrone-state-db-schema-runtime.ts initialization, aurotrone-state-db-repair.ts and readRetainedAgentDeletionsFromDatabase's pre-journal compatibility branch.",
       },
     ],
   ],
   [
-    "src/state/o-agent-db-metadata-write.ts",
+    "src/state/aurotrone-agent-db-metadata-write.ts",
     [
       {
         tier: "T2",
         operations: ["persistAgentSchemaMetadata"],
         evidence:
-          "Only o-agent-db-schema-helpers.ts and o-agent-db-schema.ts call this schema admission/migration writer.",
+          "Only aurotrone-agent-db-schema-helpers.ts and aurotrone-agent-db-schema.ts call this schema admission/migration writer.",
       },
     ],
   ],
   [
-    "src/state/o-agent-session-window-repair.ts",
+    "src/state/aurotrone-agent-session-window-repair.ts",
     [
       {
         tier: "T2",
         operations: ["hasSessionWindowOrphans", "repairSessionWindowOrphans"],
         evidence:
-          "Version migration and Doctor repair only: o-agent-db-schema.ts ensureAgentSchema calls both only when a pending migration crosses the session_windows validation version; doctor-migration-backup.ts probes before its pre-migration backup; state-migrations.session-window-repair.ts and state-migrations.media-persistence.ts repair under Doctor maintenance.",
+          "Version migration and Doctor repair only: aurotrone-agent-db-schema.ts ensureAgentSchema calls both only when a pending migration crosses the session_windows validation version; doctor-migration-backup.ts probes before its pre-migration backup; state-migrations.session-window-repair.ts and state-migrations.media-persistence.ts repair under Doctor maintenance.",
       },
     ],
   ],
   [
-    "src/state/o-state-db-maintenance.ts",
+    "src/state/aurotrone-state-db-maintenance.ts",
     [
       {
         tier: "T2",
         operations: ["writeCurrentStateSchemaMetadata"],
         evidence:
-          "Only o-state-db-schema-runtime.ts schema initialization/admission writes the current schema marker.",
+          "Only aurotrone-state-db-schema-runtime.ts schema initialization/admission writes the current schema marker.",
       },
     ],
   ],
@@ -1413,7 +1413,7 @@ const reviewedOperations = new Map([
       {
         tier: "T2",
         operations: ["advanceTranscriptMutationAtInTransaction"],
-        guard: "!findOAgentDatabaseIdentity(database)",
+        guard: "!findAurotroneAgentDatabaseIdentity(database)",
         evidence:
           "Only the unadmitted legacy UPDATE is guarded here. createMigrationDatabaseHandle in state-migrations.agent-database.ts supplies raw media/directive migration handles. Durable runtime openers register identity before exposure; their RETURNING executor remains T1.",
       },
@@ -1444,7 +1444,7 @@ const reviewedOperations = new Map([
           "runSessionMaintenanceMetadataInTransaction.run",
         ],
         evidence:
-          "Only o-agent-execution-maintenance.ts and runSessionMaintenanceMetadataInDatabase call this transaction. The former is registered solely in the execution worker; the latter is called only by the reclamation kernel, whose native branch requires an off-thread or schema/agent-maintenance owner. Its local run callback stays synchronous and never escapes: PostgreSQL invokes it directly; SQLite invokes it inside runWithSqliteBusyTimeout.",
+          "Only aurotrone-agent-execution-maintenance.ts and runSessionMaintenanceMetadataInDatabase call this transaction. The former is registered solely in the execution worker; the latter is called only by the reclamation kernel, whose native branch requires an off-thread or schema/agent-maintenance owner. Its local run callback stays synchronous and never escapes: PostgreSQL invokes it directly; SQLite invokes it inside runWithSqliteBusyTimeout.",
       },
     ],
   ],
@@ -1476,19 +1476,19 @@ const reviewedOperations = new Map([
     ],
   ],
   [
-    "src/state/o-state-db.ts",
+    "src/state/aurotrone-state-db.ts",
     [
       {
         tier: "T2",
-        operations: ["reconcileOStateSchemaPublication"],
+        operations: ["reconcileAurotroneStateSchemaPublication"],
         evidence:
-          "Native callers are openOStateDatabaseWithBusyTimeout admission; the Gateway watcher awaits reconcileOStateSchemaPublicationAsync, dispatched as database.publishSchema by o-state.worker.ts. The transaction publishes the admitted schema under exclusive schema maintenance.",
+          "Native callers are openAurotroneStateDatabaseWithBusyTimeout admission; the Gateway watcher awaits reconcileAurotroneStateSchemaPublicationAsync, dispatched as database.publishSchema by aurotrone-state.worker.ts. The transaction publishes the admitted schema under exclusive schema maintenance.",
       },
       {
         tier: "T2",
-        operations: ["withOStateStartupMigrationCheckpointDatabase"],
+        operations: ["withAurotroneStateStartupMigrationCheckpointDatabase"],
         evidence:
-          "Startup checkpoint callers only: startup-migration-checkpoint.ts:84,157 serves CLI startup-config-preflight.ts admission/heartbeat/release; gateway-owner-lease.ts:253,282 claims/releases the process lock, whose runtime heartbeat already uses o-state-lease-heartbeat.ts. Other shared-state writes remain T1.",
+          "Startup checkpoint callers only: startup-migration-checkpoint.ts:84,157 serves CLI startup-config-preflight.ts admission/heartbeat/release; gateway-owner-lease.ts:253,282 claims/releases the process lock, whose runtime heartbeat already uses aurotrone-state-lease-heartbeat.ts. Other shared-state writes remain T1.",
       },
     ],
   ],
@@ -1545,7 +1545,7 @@ const reviewedOperations = new Map([
           "recordSessionTranscriptArchivePublishResults",
         ],
         evidence:
-          "Only archive-transaction.ts:24,30 and o-agent-execution-operations.ts:433,445 call prepare/record. Runtime publication dispatches through session-archive-publication.ts to the agent execution worker. The alternate archive-store.ts route passes reclamation-run.ts:68,140: native reclamation requires a worker or explicit schema/agent maintenance custody; !supportsOAgentDatabaseExecution alone never admits native reclamation.",
+          "Only archive-transaction.ts:24,30 and aurotrone-agent-execution-operations.ts:433,445 call prepare/record. Runtime publication dispatches through session-archive-publication.ts to the agent execution worker. The alternate archive-store.ts route passes reclamation-run.ts:68,140: native reclamation requires a worker or explicit schema/agent maintenance custody; !supportsAurotroneAgentDatabaseExecution alone never admits native reclamation.",
       },
       {
         tier: "T3",
@@ -1573,7 +1573,7 @@ const reviewedOperations = new Map([
         tier: "T3",
         operations: ["readActivePathNavigationMovedFromProjection"],
         evidence:
-          "Only session-transcript-anchor-read.kernel.ts reads this fact, beside the active-path relation it already resolves there; that kernel is reached by entry-read, entry-cohort, hydration-read and history-read-operation workers, plus o-agent-execution-operations.ts registered in execution.worker.ts. chat-send admission consumes the prepared boolean, never this query, and the incognito route resolves it in the memory actor before SQLite opens.",
+          "Only session-transcript-anchor-read.kernel.ts reads this fact, beside the active-path relation it already resolves there; that kernel is reached by entry-read, entry-cohort, hydration-read and history-read-operation workers, plus aurotrone-agent-execution-operations.ts registered in execution.worker.ts. chat-send admission consumes the prepared boolean, never this query, and the incognito route resolves it in the memory actor before SQLite opens.",
       },
       {
         tier: "T3",
@@ -1586,7 +1586,7 @@ const reviewedOperations = new Map([
         operations: ["assertSessionTranscriptContextAnchorInDatabase"],
         guard: "expectedAuthority",
         evidence:
-          "Only the expectedAuthority SELECT is covered. model-context.ts:202 forwards it from anchor-read.kernel.ts:215; callers are entry-read, entry-cohort, hydration-read and history-read-operation workers, plus o-agent-execution-operations.ts:185 registered in execution.worker.ts:454. Runtime anchor readers use owned cohorts or transcript-worker readAnchors. Released detached validators accept only version/admission, and withTranscriptContextSnapshot omits expectedAuthority; shared anchor helpers remain mixed.",
+          "Only the expectedAuthority SELECT is covered. model-context.ts:202 forwards it from anchor-read.kernel.ts:215; callers are entry-read, entry-cohort, hydration-read and history-read-operation workers, plus aurotrone-agent-execution-operations.ts:185 registered in execution.worker.ts:454. Runtime anchor readers use owned cohorts or transcript-worker readAnchors. Released detached validators accept only version/admission, and withTranscriptContextSnapshot omits expectedAuthority; shared anchor helpers remain mixed.",
       },
     ],
   ],
@@ -1597,7 +1597,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["hasSessionTranscriptMessageInDatabase"],
         evidence:
-          "Only session-transcript-anchor-read.kernel.ts and session-history-read-operation.worker.ts call this query. The anchor kernel is reached by entry-read, entry-cohort, hydration-read and history-read-operation workers, plus o-agent-execution-operations.ts registered in execution.worker.ts. The sibling header query retains its synchronous SDK callers.",
+          "Only session-transcript-anchor-read.kernel.ts and session-history-read-operation.worker.ts call this query. The anchor kernel is reached by entry-read, entry-cohort, hydration-read and history-read-operation workers, plus aurotrone-agent-execution-operations.ts registered in execution.worker.ts. The sibling header query retains its synchronous SDK callers.",
       },
     ],
   ],
@@ -2094,7 +2094,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["selectSkillLibraryRevisionManifestsBatch"],
         evidence:
-          "Manifest batch only called by o-state-read.worker.ts:477; metadata batch remains host-reachable",
+          "Manifest batch only called by aurotrone-state-read.worker.ts:477; metadata batch remains host-reachable",
       },
     ],
   ],
@@ -2139,7 +2139,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["readActiveCronRunReceiptsInDatabase"],
         evidence:
-          "read-command.ts currentReceipt and run-recovery.read.ts route through o-state-read.worker.ts; remaining direct callers are run-admission.worker.ts and runtime-maintenance.worker.ts",
+          "read-command.ts currentReceipt and run-recovery.read.ts route through aurotrone-state-read.worker.ts; remaining direct callers are run-admission.worker.ts and runtime-maintenance.worker.ts",
       },
     ],
   ],
@@ -2219,7 +2219,7 @@ const reviewedOperations = new Map([
           "mergeUserPreferences",
         ],
         evidence:
-          "Preference read/write dispatch at user-preferences.worker.ts:52,74; merge/GitHub helpers only in user-profile-writes.worker.ts:375,425,482 and o-state-read.worker.ts:616; acknowledgements and profile merges share the same worker-owned preference upsert",
+          "Preference read/write dispatch at user-preferences.worker.ts:52,74; merge/GitHub helpers only in user-profile-writes.worker.ts:375,425,482 and aurotrone-state-read.worker.ts:616; acknowledgements and profile merges share the same worker-owned preference upsert",
       },
     ],
   ],
@@ -2230,7 +2230,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["readUserProfileEmailBindings", "readUserProfileSnapshotSync"],
         evidence:
-          "Registered profile writers and o-state-read.worker.ts execute these readers. Full-profile and project-alias reads use the committed catalog. Released SDK identity/display fallbacks retain native reads.",
+          "Registered profile writers and aurotrone-state-read.worker.ts execute these readers. Full-profile and project-alias reads use the committed catalog. Released SDK identity/display fallbacks retain native reads.",
       },
     ],
   ],
@@ -2242,7 +2242,7 @@ const reviewedOperations = new Map([
         operations: ["readAgentDeletionPathFenceRows"],
         binding: "rows",
         evidence:
-          "Native SQL is limited to o-agent-db lease/schema/registry admission and Doctor journal restore/quarantine. Agent event guards without an explicit database consume published owner facts. Explicit-database deletion/recovery and Cron availability callers execute in their existing workers.",
+          "Native SQL is limited to aurotrone-agent-db lease/schema/registry admission and Doctor journal restore/quarantine. Agent event guards without an explicit database consume published owner facts. Explicit-database deletion/recovery and Cron availability callers execute in their existing workers.",
       },
       {
         tier: "W",
@@ -2580,7 +2580,7 @@ const reviewedOperations = new Map([
           "readSandboxRegistryRowInDatabase",
         ],
         evidence:
-          "Registry mutations, including reservation and removal-intent selection, run only through sandboxRegistryOperations in registry-write.worker.ts; insertIfMissing delegates to registry-import.worker.ts. Read helpers run through o-state-read-handlers.ts in the read worker. Synchronous sandbox effect checks consume registry-currentness.ts facts maintained by committed receipts.",
+          "Registry mutations, including reservation and removal-intent selection, run only through sandboxRegistryOperations in registry-write.worker.ts; insertIfMissing delegates to registry-import.worker.ts. Read helpers run through aurotrone-state-read-handlers.ts in the read worker. Synchronous sandbox effect checks consume registry-currentness.ts facts maintained by committed receipts.",
       },
     ],
   ],
@@ -2607,7 +2607,7 @@ const reviewedOperations = new Map([
           "loadSubagentRunsForSessionsInDatabase",
         ],
         evidence:
-          "Exact rows serve completion admission workers. Session-list and child reads serve o-state-read.worker.ts. Registry rows serve store.worker.ts maintenance/versioned/session reads or completion-mutation.kernel.ts through completion-admission.worker.ts. Descendant selection is called only by store.worker.ts; the native digest comparison has been removed.",
+          "Exact rows serve completion admission workers. Session-list and child reads serve aurotrone-state-read.worker.ts. Registry rows serve store.worker.ts maintenance/versioned/session reads or completion-mutation.kernel.ts through completion-admission.worker.ts. Descendant selection is called only by store.worker.ts; the native digest comparison has been removed.",
       },
     ],
   ],
@@ -2642,7 +2642,7 @@ const reviewedOperations = new Map([
           "getRegistryWorktreeProvisionedChunkInDatabase",
         ],
         evidence:
-          "Runtime reads and exact-row predicates use worktrees/dispatch.worker.ts and registry-run-end.worker.ts through the shared-state worker registry. Cleanup inventory uses o-state-read-handlers.ts in the read worker. Live-path discovery is private to worktreeReadOperations, loaded by o-state-read-operation-registry.ts and executed by o-state-read.worker.ts. Native fixture readers live only in registry.test-support.ts; Doctor migration lists keep their separate registry.ts queries.",
+          "Runtime reads and exact-row predicates use worktrees/dispatch.worker.ts and registry-run-end.worker.ts through the shared-state worker registry. Cleanup inventory uses aurotrone-state-read-handlers.ts in the read worker. Live-path discovery is private to worktreeReadOperations, loaded by aurotrone-state-read-operation-registry.ts and executed by aurotrone-state-read.worker.ts. Native fixture readers live only in registry.test-support.ts; Doctor migration lists keep their separate registry.ts queries.",
       },
     ],
   ],
@@ -2686,7 +2686,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["readWorktreeRunLeaseStateInDatabase", "assertRegistryMutationCustody"],
         evidence:
-          "Run-lease inventory is dispatched by o-state-read-handlers.ts in the read worker. Registry mutation custody is called only by registry-run-end.worker.ts. The actual lease read/reap primitives remain synchronous exemptions.",
+          "Run-lease inventory is dispatched by aurotrone-state-read-handlers.ts in the read worker. Registry mutation custody is called only by registry-run-end.worker.ts. The actual lease read/reap primitives remain synchronous exemptions.",
       },
     ],
   ],
@@ -2894,7 +2894,7 @@ const reviewedOperations = new Map([
           "readHeartbeatMonitorScratchFromDatabase",
         ],
         evidence:
-          "Only cron/store/read-command.ts calls the snapshot through o-state-read-handlers.ts in o-state-read.worker.ts. The private heartbeat reader is called only by that snapshot; host callers dispatch cron.scratch through scratch-read.ts.",
+          "Only cron/store/read-command.ts calls the snapshot through aurotrone-state-read-handlers.ts in aurotrone-state-read.worker.ts. The private heartbeat reader is called only by that snapshot; host callers dispatch cron.scratch through scratch-read.ts.",
       },
     ],
   ],
@@ -2934,7 +2934,7 @@ const reviewedOperations = new Map([
           "pruneDeliveryQueueTombstones",
         ],
         evidence:
-          "Native migration: src/infra/outbound/delivery-queue-migration.ts:308; schema backfill: src/state/o-state-db-delivery-queue-backfill.ts:93. Bounded pruning also serves native namespace migration through delivery-queue-sqlite.kernel.ts:192. Other terminalization/pruning callers are delivery-queue.worker.ts:117,316,387,457 and session-delivery-queue.worker.ts:264.",
+          "Native migration: src/infra/outbound/delivery-queue-migration.ts:308; schema backfill: src/state/aurotrone-state-db-delivery-queue-backfill.ts:93. Bounded pruning also serves native namespace migration through delivery-queue-sqlite.kernel.ts:192. Other terminalization/pruning callers are delivery-queue.worker.ts:117,316,387,457 and session-delivery-queue.worker.ts:264.",
       },
       {
         tier: "W",
@@ -3015,7 +3015,7 @@ const reviewedOperations = new Map([
           "insertStoredDeviceIdentityIfAbsent",
         ],
         evidence:
-          "Live callers use device-identity-async.ts through o-state.worker.ts. Native callers are startup-local-cli-pairing.ts (server-runtime-state-prepare boot), node-host/runner.ts and startup-state-readiness.ts (node boot/connect CLI), config-preflight-snapshot.ts, doctor-device-pairing.ts, doctor-heartbeat-schedule.ts (Doctor cadence migration only), and state-migrations.device-identity*.ts (Doctor).",
+          "Live callers use device-identity-async.ts through aurotrone-state.worker.ts. Native callers are startup-local-cli-pairing.ts (server-runtime-state-prepare boot), node-host/runner.ts and startup-state-readiness.ts (node boot/connect CLI), config-preflight-snapshot.ts, doctor-device-pairing.ts, doctor-heartbeat-schedule.ts (Doctor cadence migration only), and state-migrations.device-identity*.ts (Doctor).",
       },
     ],
   ],
@@ -3244,7 +3244,7 @@ const reviewedOperations = new Map([
         tier: "T3",
         operations: ["readUpdateRunRecord", "hasStoredUpdateRecovery", "readUpdateRuns"],
         evidence:
-          "Runtime reads dispatch through update-run-reader.ts to o-state-read.worker.ts; mutations read their current record in update-run-mutation.worker.ts, reconciliation and interruption workers. Native readers serve CLI update-command-* / update-repair-command.ts, Doctor admission, update-migrated-finalize.worker.ts and update-repair-turn-worker.ts. Gateway update/report/restart/notice and startup campaign callers use async APIs; generated managed-handoff ledger reads execute in the helper child.",
+          "Runtime reads dispatch through update-run-reader.ts to aurotrone-state-read.worker.ts; mutations read their current record in update-run-mutation.worker.ts, reconciliation and interruption workers. Native readers serve CLI update-command-* / update-repair-command.ts, Doctor admission, update-migrated-finalize.worker.ts and update-repair-turn-worker.ts. Gateway update/report/restart/notice and startup campaign callers use async APIs; generated managed-handoff ledger reads execute in the helper child.",
       },
     ],
   ],
@@ -3315,7 +3315,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["readAgentDeletionJournalStatusInDatabase"],
         evidence:
-          "src/state/o-state-read-handlers.ts under read worker; other executor src/state/o-agent-execution.worker.ts:190.",
+          "src/state/aurotrone-state-read-handlers.ts under read worker; other executor src/state/aurotrone-agent-execution.worker.ts:190.",
       },
     ],
   ],
@@ -3379,28 +3379,28 @@ const reviewedOperations = new Map([
           "readGitHubPublicationSessionLifecycle",
         ],
         evidence:
-          "Native insert/read kernels run only in gateway/github-publication-store.worker.ts, gateway/github-personal-publication-store.worker.ts, state/github-publication.worker.ts and state/o-state-read.worker.ts. Gateway callers use readGitHubPublicationSessionLifecycleInWorker; remaining native references are test fixtures.",
+          "Native insert/read kernels run only in gateway/github-publication-store.worker.ts, gateway/github-personal-publication-store.worker.ts, state/github-publication.worker.ts and state/aurotrone-state-read.worker.ts. Gateway callers use readGitHubPublicationSessionLifecycleInWorker; remaining native references are test fixtures.",
       },
     ],
   ],
   [
-    "src/state/o-agent-canonical-validation-receipt.ts",
+    "src/state/aurotrone-agent-canonical-validation-receipt.ts",
     [
       {
         tier: "T2",
-        operations: ["loadOAgentCanonicalValidationReceipt"],
+        operations: ["loadAurotroneAgentCanonicalValidationReceipt"],
         evidence:
-          "setOAgentDatabaseValidation loads the receipt only during registry/schema admission; the other caller is o-agent-db-readonly-open.ts under !isMainThread. Runtime hasPersistedOAgentCanonicalValidation consumes only the admitted cache.",
+          "setAurotroneAgentDatabaseValidation loads the receipt only during registry/schema admission; the other caller is aurotrone-agent-db-readonly-open.ts under !isMainThread. Runtime hasPersistedAurotroneAgentCanonicalValidation consumes only the admitted cache.",
       },
       {
         tier: "T2",
-        operations: ["clearPersistedOAgentCanonicalValidation"],
+        operations: ["clearPersistedAurotroneAgentCanonicalValidation"],
         evidence:
           "Invalidation is restricted to startup/Doctor main-key migration and allowStoredAlias import/repair branches; ordinary session writers do not enable those branches.",
       },
       {
         tier: "W",
-        operations: ["recordOAgentCanonicalValidation"],
+        operations: ["recordAurotroneAgentCanonicalValidation"],
         evidence:
           "src/config/sessions/session-accessor.sqlite-mutation-worker.runtime.ts:392; loaded only by archive.worker.ts:523,594.",
       },
@@ -3418,64 +3418,64 @@ const reviewedOperations = new Map([
     ],
   ],
   [
-    "src/state/o-agent-db-path-repair.ts",
+    "src/state/aurotrone-agent-db-path-repair.ts",
     [
       {
         tier: "T3",
-        operations: ["repairOAgentDatabasePaths"],
+        operations: ["repairAurotroneAgentDatabasePaths"],
         evidence:
           "Only noteDoctorAgentDatabasePathHealth calls the repair, within its Doctor transaction. Entry: doctor:state-integrity run callback in src/flows/doctor-health-contributions-initial.ts.",
       },
     ],
   ],
   [
-    "src/state/o-agent-db-registry.ts",
+    "src/state/aurotrone-agent-db-registry.ts",
     [
       {
         tier: "T2",
-        operations: ["registerOAgentDatabase"],
+        operations: ["registerAurotroneAgentDatabase"],
         evidence:
-          "Database-open admission only: o-agent-db.ts registers a newly admitted physical store; o-agent-db-schema.ts registers after schema initialization. Runtime async opens perform admission in the agent executor; synchronous SDK/Doctor opens retain the admission exception.",
+          "Database-open admission only: aurotrone-agent-db.ts registers a newly admitted physical store; aurotrone-agent-db-schema.ts registers after schema initialization. Runtime async opens perform admission in the agent executor; synchronous SDK/Doctor opens retain the admission exception.",
       },
       {
         tier: "T2",
         operations: ["resolveRegisteredAgentDatabaseStoredPath"],
         evidence:
-          "Private locator query used only by database-open registration admission and unregisterOAgentDatabase; unregister runs in o-agent-db-registry.worker.ts or offline state-migrations.media-persistence.ts.",
+          "Private locator query used only by database-open registration admission and unregisterAurotroneAgentDatabase; unregister runs in aurotrone-agent-db-registry.worker.ts or offline state-migrations.media-persistence.ts.",
       },
       {
         tier: "W",
-        operations: ["unregisterOAgentDatabase"],
+        operations: ["unregisterAurotroneAgentDatabase"],
         evidence:
-          "Runtime removal is dispatched by o-agent-db-registry.worker.ts; the only native production caller is offline Doctor migration state-migrations.media-persistence.ts. No Gateway native caller remains.",
+          "Runtime removal is dispatched by aurotrone-agent-db-registry.worker.ts; the only native production caller is offline Doctor migration state-migrations.media-persistence.ts. No Gateway native caller remains.",
       },
       {
         tier: "T3",
-        operations: ["unregisterOAgentDatabases"],
+        operations: ["unregisterAurotroneAgentDatabases"],
         evidence:
           "Plural unregister: CLI auro removal src/templates/lifecycle-delete-support.ts:519 → cli/templates-cli.runtime.ts:562; CLI agent deletion src/commands/agents.commands.delete.ts:450 → cli/program/register.agent.ts:183.",
       },
     ],
   ],
   [
-    "src/state/o-state-ownership-operations.ts",
+    "src/state/aurotrone-state-ownership-operations.ts",
     [
       {
         tier: "T3",
-        operations: ["claimOwnershipRow", "claimOStateOwnership"],
+        operations: ["claimOwnershipRow", "claimAurotroneStateOwnership"],
         evidence:
           "Only src/cli/program/register.database.ts:56 invokes claim; its private claimOwnershipRow calls remain within this CLI operation.",
       },
     ],
   ],
   [
-    "src/state/o-state-snapshot-sanitizer.ts",
+    "src/state/aurotrone-state-snapshot-sanitizer.ts",
     [
       {
         tier: "T3",
-        operations: ["sanitizeOGlobalStateSnapshot"],
+        operations: ["sanitizeAurotroneGlobalStateSnapshot"],
         evidence:
-          "CLI SQLite/git backups: src/snapshot/local-repository.ts:148, git-backup.ts:310 → o-snapshot-copy.ts:68; archive/Doctor backup via src/infra/backup-create.ts:320,332,352 → backup-sqlite-snapshot.ts:287; developer reliability scripts also use the provider.",
+          "CLI SQLite/git backups: src/snapshot/local-repository.ts:148, git-backup.ts:310 → aurotrone-snapshot-copy.ts:68; archive/Doctor backup via src/infra/backup-create.ts:320,332,352 → backup-sqlite-snapshot.ts:287; developer reliability scripts also use the provider.",
       },
     ],
   ],
@@ -3533,7 +3533,7 @@ const reviewedOperations = new Map([
           "applyVerifiedGitHubIdentity.writeIdentity",
         ],
         evidence:
-          "Read dispatcher src/state/o-state-read.worker.ts:577; mutations user-profile-writes.worker.ts:474,482 and merges :375,425. Role authority runs only through user-profiles.worker.ts:152. ensureEmail path user-profiles.worker.ts:61; private writeIdentity only from applyVerifiedGitHubIdentity; private selectGitHubProfileAlias only from readGitHubIdentityBinding and the read-worker cached-binding command (o-state-read.worker.ts:520).",
+          "Read dispatcher src/state/aurotrone-state-read.worker.ts:577; mutations user-profile-writes.worker.ts:474,482 and merges :375,425. Role authority runs only through user-profiles.worker.ts:152. ensureEmail path user-profiles.worker.ts:61; private writeIdentity only from applyVerifiedGitHubIdentity; private selectGitHubProfileAlias only from readGitHubIdentityBinding and the read-worker cached-binding command (aurotrone-state-read.worker.ts:520).",
       },
     ],
   ],
@@ -3566,7 +3566,7 @@ const reviewedOperations = new Map([
           "readProfileAvatarInDatabase",
         ],
         evidence:
-          "Creation/link/merge/sync calls flow through src/state/user-profiles.worker.ts:61,69,71 and user-profile-writes.worker.ts:375,400,409,425,480; identity/avatar reads dispatch only from o-state-read.worker.ts:577,604,631.",
+          "Creation/link/merge/sync calls flow through src/state/user-profiles.worker.ts:61,69,71 and user-profile-writes.worker.ts:375,400,409,425,480; identity/avatar reads dispatch only from aurotrone-state-read.worker.ts:577,604,631.",
       },
     ],
   ],
@@ -3577,7 +3577,7 @@ const reviewedOperations = new Map([
         tier: "W",
         operations: ["mergeUserProfiles"],
         evidence:
-          "Only src/state/user-profile-writes.worker.ts:453,505,562 and the Aurotrone ID placeholder fold in user-profile-o-id.worker.ts:linkOIdUserProfile execute mergeUserProfiles.",
+          "Only src/state/user-profile-writes.worker.ts:453,505,562 and the Aurotrone ID placeholder fold in user-profile-aurotrone-id.worker.ts:linkAurotroneIdUserProfile execute mergeUserProfiles.",
       },
     ],
   ],
@@ -3630,7 +3630,7 @@ const reviewedOperations = new Map([
           "acknowledgeTrajectoryArchive",
         ],
         evidence:
-          "Registration and acknowledgment dispatch through o-agent-execution-operations.ts. Activity recording is part of the same worker's trajectory append transaction.",
+          "Registration and acknowledgment dispatch through aurotrone-agent-execution-operations.ts. Activity recording is part of the same worker's trajectory append transaction.",
       },
     ],
   ],
@@ -3644,7 +3644,7 @@ const reviewedOperations = new Map([
           "prepareSqliteTrajectoryRuntimeWindow",
         ],
         evidence:
-          "PostgreSQL sinks dispatch trajectory.events.append through o-agent-execution-operations.ts. SQLite capture and retention use session logs. SQL fixtures seed legacy events in runtime-store.test-support.ts.",
+          "PostgreSQL sinks dispatch trajectory.events.append through aurotrone-agent-execution-operations.ts. SQLite capture and retention use session logs. SQL fixtures seed legacy events in runtime-store.test-support.ts.",
       },
       {
         tier: "T3",
@@ -3679,7 +3679,7 @@ const workerModules = new Set([
   "src/plugins/installed-plugin-snapshot-candidates.kernel.ts",
   "src/config/sessions/session-accessor.sqlite-compaction.ts",
   "src/agents/sandbox/persistent-exec-store.kernel.ts",
-  "src/state/o-agent-execution-maintenance.ts",
+  "src/state/aurotrone-agent-execution-maintenance.ts",
   "src/config/sessions/session-accessor.sqlite-entry-identity.ts",
   "extensions/memory-core/src/memory/manager-publication-postgres.ts",
   "src/infra/database-engine/postgres-vector.ts",
@@ -3704,7 +3704,7 @@ const workerModules = new Set([
   "src/state/user-profile-read.worker.ts",
   "src/state/user-profile-enterprise-github-identity.ts",
   "src/state/user-profile-catalog-identity.read.ts",
-  "src/state/user-profile-o-id.read.ts",
+  "src/state/user-profile-aurotrone-id.read.ts",
   "src/gateway/github-personal-publication-store.worker.ts",
   "src/gateway/github-publication-store.worker.ts",
   "src/state/user-github-connections.worker.ts",
@@ -3850,7 +3850,7 @@ const workerModules = new Set([
   "src/state/backup-run-records.worker.ts",
   "src/state/github-personal-publication-lifecycle.ts",
   "src/state/github-publication-source.kernel.ts",
-  "src/state/o-state-lease-worker.ts",
+  "src/state/aurotrone-state-lease-worker.ts",
   "src/state/session-repository-workspaces.kernel.ts",
 
   "src/transcripts/store-sqlite-read.ts",
@@ -3860,11 +3860,11 @@ const workerModules = new Set([
   "src/transcripts/store-worker-write.ts",
 ]);
 const exceptionModules = new Set([
-  "src/state/o-state-db-transaction.ts",
-  "src/state/o-state-lease-store.ts",
-  "src/state/o-state-lease-storage.ts",
-  "src/state/o-agent-db-lease-rows.ts",
-  "src/state/o-agent-db-lease.ts",
+  "src/state/aurotrone-state-db-transaction.ts",
+  "src/state/aurotrone-state-lease-store.ts",
+  "src/state/aurotrone-state-lease-storage.ts",
+  "src/state/aurotrone-agent-db-lease-rows.ts",
+  "src/state/aurotrone-agent-db-lease.ts",
   "src/infra/gateway-boot-lifecycle.ts",
   "src/infra/sqlite-staging-token.ts",
 ]);
@@ -3994,8 +3994,8 @@ function classifyKnownEntry(file, operation) {
   }
   if (
     exceptionModules.has(file) ||
-    (file === "src/state/o-state-db-schema-runtime.ts" &&
-      operation === "ensureOStateRuntimeSchema")
+    (file === "src/state/aurotrone-state-db-schema-runtime.ts" &&
+      operation === "ensureAurotroneStateRuntimeSchema")
   ) {
     return "T2";
   }

@@ -9,7 +9,7 @@ import { readSessionRuntimeOwnershipAsync } from "../../agents/harness/session-r
 import { getPendingPreparedModelRuntimeReplacement } from "../../agents/prepared-model-catalog.js";
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
 import { resolveSwarmConfig } from "../../agents/subagents/swarm/swarm-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -88,7 +88,7 @@ const CHAT_METADATA_CACHE_MAX_ENTRIES = 64;
 const EMPTY_AUTH_STORE: AuthProfileStore = { version: 1, profiles: {} };
 
 export function createGatewayChatMetadataRuntime(params: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   getContext: () => GatewayModelCatalogContext;
   onChanged?: (change: {
     agentId?: string;

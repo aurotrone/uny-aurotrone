@@ -26,11 +26,11 @@ it("keeps silence in CSS and preserves the first level transition when activity 
   try {
     await waitForSolid(() =>
       expect(
-        view.container.querySelector("o-microphone-activity")?.getAttribute("data-level"),
+        view.container.querySelector("aurotrone-microphone-activity")?.getAttribute("data-level"),
       ).toBe("0"),
     );
     expect(renderer.create).not.toHaveBeenCalled();
-    const host = view.container.querySelector("o-microphone-activity");
+    const host = view.container.querySelector("aurotrone-microphone-activity");
 
     source.set(0.6);
     expect(host?.getAttribute("data-level")).toBe("0.6");
@@ -38,7 +38,7 @@ it("keeps silence in CSS and preserves the first level transition when activity 
     const active = expectDefined(renderer.create.mock.results[0], "active renderer").value;
     expect(vi.mocked(active.setLevel).mock.calls).toEqual([[0], [0.6]]);
     expect(host?.getAttribute("data-level")).toBe("0.6");
-    expect(view.container.querySelector("o-microphone-activity")).toBe(host);
+    expect(view.container.querySelector("aurotrone-microphone-activity")).toBe(host);
 
     source.set(0);
     expect(renderer.create).toHaveBeenCalledOnce();
@@ -58,7 +58,7 @@ it("keeps the host while replacing only the status/source canvas lifetime", asyn
   let mounted = true;
   try {
     await waitForSolid(() => expect(renderer.create).toHaveBeenCalledTimes(1));
-    const host = view.container.querySelector("o-microphone-activity");
+    const host = view.container.querySelector("aurotrone-microphone-activity");
     const firstCanvas = host?.querySelector("canvas");
     const first = expectDefined(renderer.create.mock.results[0], "first renderer").value;
     expect(first.setLevel).toHaveBeenLastCalledWith(0.2);
@@ -79,7 +79,7 @@ it("keeps the host while replacing only the status/source canvas lifetime", asyn
     );
     const second = expectDefined(renderer.create.mock.results[1], "second renderer").value;
     expect(second.setLevel).toHaveBeenLastCalledWith(0.8);
-    expect(view.container.querySelector("o-microphone-activity")).toBe(host);
+    expect(view.container.querySelector("aurotrone-microphone-activity")).toBe(host);
 
     const replacement = new RealtimeTalkLevelSignal();
     replacement.set(0.35);
@@ -115,11 +115,11 @@ it("uses CSS while connecting and adopts the live source when the meter becomes 
   try {
     await waitForSolid(() =>
       expect(
-        view.container.querySelector("o-microphone-activity")?.getAttribute("data-level"),
+        view.container.querySelector("aurotrone-microphone-activity")?.getAttribute("data-level"),
       ).toBe("0"),
     );
     expect(renderer.create).not.toHaveBeenCalled();
-    const host = view.container.querySelector("o-microphone-activity");
+    const host = view.container.querySelector("aurotrone-microphone-activity");
     expect(host?.querySelector("canvas")).toBeNull();
     connectingSource.set(0.6);
     expect(host?.getAttribute("data-level")).toBe("0");
@@ -128,7 +128,7 @@ it("uses CSS while connecting and adopts the live source when the meter becomes 
     await waitForSolid(() => expect(renderer.create).toHaveBeenCalledTimes(1));
     const active = expectDefined(renderer.create.mock.results[0], "active renderer").value;
     expect(active.setLevel).toHaveBeenLastCalledWith(0.6);
-    expect(view.container.querySelector("o-microphone-activity")).toBe(host);
+    expect(view.container.querySelector("aurotrone-microphone-activity")).toBe(host);
 
     setStatus("connecting");
     await waitForSolid(() => expect(active.dispose).toHaveBeenCalledOnce());

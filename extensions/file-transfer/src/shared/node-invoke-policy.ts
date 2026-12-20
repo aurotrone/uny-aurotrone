@@ -1,18 +1,18 @@
 import crypto from "node:crypto";
-import { ARCHIVE_LIMIT_ERROR_CODE, ArchiveLimitError } from "o/plugin-sdk/archive";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { ARCHIVE_LIMIT_ERROR_CODE, ArchiveLimitError } from "aurotrone/plugin-sdk/archive";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   asPositiveFiniteNumber,
   parseStrictNonNegativeInteger,
-} from "o/plugin-sdk/number-runtime";
-import { readPositiveIntegerParam } from "o/plugin-sdk/param-readers";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
 import type {
-  OPluginNodeInvokePolicy,
-  OPluginNodeInvokePolicyContext,
-  OPluginNodeInvokePolicyResult,
-} from "o/plugin-sdk/plugin-entry";
-import { getPluginRuntimeGatewayRequestScope } from "o/plugin-sdk/plugin-runtime";
-import { asNullableRecord, asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+  AurotronePluginNodeInvokePolicy,
+  AurotronePluginNodeInvokePolicyContext,
+  AurotronePluginNodeInvokePolicyResult,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
+import { asNullableRecord, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { bindFileTransferAudit } from "./audit-context.js";
 import type { FileTransferAuditOp } from "./audit.js";
 import {
@@ -204,9 +204,9 @@ function validateBoundedReplyRequest(
 }
 
 function preserveFileStreamRefusal(
-  result: OPluginNodeInvokePolicyResult,
+  result: AurotronePluginNodeInvokePolicyResult,
   boundedFileStream: boolean,
-): OPluginNodeInvokePolicyResult {
+): AurotronePluginNodeInvokePolicyResult {
   const payload = boundedFileStream && result.ok ? asNullableRecord(result.payload) : null;
   if (
     payload?.ok === false &&
@@ -224,8 +224,8 @@ function preserveFileStreamRefusal(
 }
 
 async function handleFileTransferInvoke(
-  ctx: OPluginNodeInvokePolicyContext,
-): Promise<OPluginNodeInvokePolicyResult> {
+  ctx: AurotronePluginNodeInvokePolicyContext,
+): Promise<AurotronePluginNodeInvokePolicyResult> {
   if (!FILE_TRANSFER_NODE_INVOKE_COMMANDS.includes(ctx.command as FileTransferNodeInvokeCommand)) {
     return { ok: false, code: "UNSUPPORTED_COMMAND", message: "unsupported file-transfer command" };
   }
@@ -478,7 +478,7 @@ async function handleFileTransferInvoke(
     : result;
 }
 
-export function createFileTransferNodeInvokePolicy(): OPluginNodeInvokePolicy {
+export function createFileTransferNodeInvokePolicy(): AurotronePluginNodeInvokePolicy {
   return {
     commands: [...FILE_TRANSFER_NODE_INVOKE_COMMANDS],
     handle: handleFileTransferInvoke,

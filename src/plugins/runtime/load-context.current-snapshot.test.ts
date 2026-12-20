@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   getCurrentPluginMetadataSnapshot,
   setGatewayPluginMetadataSnapshot,
@@ -19,7 +19,7 @@ vi.mock("../plugin-metadata-snapshot.js", async (importOriginal) => ({
 }));
 
 function createSnapshot(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir: string;
 }): PluginMetadataSnapshot {
   const policyHash = resolveInstalledPluginIndexPolicyHash(params.config);

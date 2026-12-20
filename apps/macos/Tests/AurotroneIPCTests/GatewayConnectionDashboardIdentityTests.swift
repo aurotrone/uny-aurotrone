@@ -3,7 +3,7 @@ import ConcurrencyExtras
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 struct DashboardIdentityFixture: Sendable {
     let config: GatewayConnection.Config
@@ -186,7 +186,7 @@ struct GatewayConnectionDashboardIdentityTests {
         await fixture.connection.shutdown()
     }
 
-    @Test(arguments: [nil, "/__o__"])
+    @Test(arguments: [nil, "/__aurotrone__"])
     @MainActor
     func `remote dashboards open under the Control UI mount advertised by hello`(basePath: String?) async throws {
         let fixture = try DashboardIdentityFixture(announcement: nil, controlUiBasePath: basePath)

@@ -1,15 +1,15 @@
 import { randomBytes } from "@noble/hashes/utils.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateIdentity, signReceipt } from "../protocol/index.js";
 import {
@@ -71,7 +71,7 @@ describe("Reef replay worker ownership", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.mocked(randomBytes).mockReset();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
   });
 

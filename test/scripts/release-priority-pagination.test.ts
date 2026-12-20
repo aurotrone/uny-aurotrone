@@ -23,7 +23,7 @@ function searchClient(runs: Run[]) {
       }),
     };
   };
-  return createClient("o/o", {
+  return createClient("aurotrone/aurotrone", {
     apiText: async (resource: string) =>
       select(resource)
         .matches.slice(0, 1_000)

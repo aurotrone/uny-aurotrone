@@ -1,13 +1,13 @@
 import type { DatabaseSync } from "node:sqlite";
 import { sql, type ExpressionBuilder } from "kysely";
 import { parseSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
 import {
   hasSessionUsageTables,
   SESSION_USAGE_TABLES,
   type UsageTablesDatabase,
-} from "../state/o-agent-session-usage-schema.js";
-import { tableExists, tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+} from "../state/aurotrone-agent-session-usage-schema.js";
+import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
   executeSqliteQuerySync,
@@ -55,7 +55,7 @@ const RETIRED_ROLLUP_SCOPES = [
 ];
 const ROLLUP_PRUNE_BATCH_SIZE = 32;
 
-type AgentCacheDatabase = Pick<OAgentKyselyDatabase, "cache_entries"> & {
+type AgentCacheDatabase = Pick<AurotroneAgentKyselyDatabase, "cache_entries"> & {
   session_usage_sources: {
     rollup_key: string;
     rollup_facts: string | null;

@@ -141,7 +141,7 @@ Validation:
       },
       vault: {
         source: "exec",
-        command: "/usr/local/bin/o-vault-resolver",
+        command: "/usr/local/bin/aurotrone-vault-resolver",
         passEnv: ["PATH", "VAULT_ADDR"],
       },
     },
@@ -185,7 +185,7 @@ Notes:
 }
 ```
 
-- Per-agent profiles are stored in `<agentDir>/o-agent.sqlite` (`auth_profile_store`).
+- Per-agent profiles are stored in `<agentDir>/aurotrone-agent.sqlite` (`auth_profile_store`).
 - Stored auth profiles support value-level refs (`keyRef` for `api_key`, `tokenRef` for `token`) for static credential modes.
 - Legacy flat `auth-profiles.json` maps such as `{ "provider": { "apiKey": "..." } }` are not a runtime format; `aurotrone doctor --fix` rewrites them to standard `provider:default` API-key profiles with a `.legacy-flat.*.bak` backup.
 - OAuth-mode profiles (`auth.profiles.<id>.mode = "oauth"`) do not support SecretRef-backed auth-profile credentials.
@@ -219,8 +219,8 @@ Split config into multiple files:
 - Nested includes: up to 10 levels deep.
 - Paths: resolved relative to the including file, but must stay inside the top-level config directory (`dirname` of `aurotrone.json`). Absolute/`../` forms are allowed only when they still resolve inside that boundary. Set `AUROTRONE_INCLUDE_ROOTS` (absolute paths) to allow additional roots outside the config directory.
 - Limits: paths must not contain null bytes and must be strictly shorter than 4096 characters before and after resolution; each included file is capped at 2 MB.
-- O-owned writes whose changed keys are all owned by one single-file include at an object-key path write through to the deepest owning include. This supports top-level sections and nested object-map entries, including numeric object keys, while leaving `aurotrone.json` intact. Write-through only targets include files inside the top-level config directory; includes admitted through `AUROTRONE_INCLUDE_ROOTS` stay read-only for O-owned writes.
-- Root includes (every section of a config whose root object authors `$include`), actual array-entry includes, include arrays, sibling overrides, files shared by multiple logical paths, changes spanning ownership boundaries, nested includes beneath a merged same-path or ancestor owner, and includes whose own file still authors a nested `$include` directive are read-only for O-owned writes; those writes are rejected instead of flattening the config.
+- Aurotrone-owned writes whose changed keys are all owned by one single-file include at an object-key path write through to the deepest owning include. This supports top-level sections and nested object-map entries, including numeric object keys, while leaving `aurotrone.json` intact. Write-through only targets include files inside the top-level config directory; includes admitted through `AUROTRONE_INCLUDE_ROOTS` stay read-only for Aurotrone-owned writes.
+- Root includes (every section of a config whose root object authors `$include`), actual array-entry includes, include arrays, sibling overrides, files shared by multiple logical paths, changes spanning ownership boundaries, nested includes beneath a merged same-path or ancestor owner, and includes whose own file still authors a nested `$include` directive are read-only for Aurotrone-owned writes; those writes are rejected instead of flattening the config.
 - `aurotrone doctor --fix` writes through the same boundary; a run that mixes a root-owned repair with an include-owned repair is refused as a whole; that refused write leaves every file unchanged (earlier writes in the same run stay saved), and Doctor names the boundary to repair by hand, plus the included file or files when the root file authors that boundary's `$include` (an agent-roster boundary is named without its file).
 - Errors: clear messages for missing files, parse errors, circular includes, invalid path format, and excessive length.
 

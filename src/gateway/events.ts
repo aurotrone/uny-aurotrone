@@ -12,7 +12,7 @@ import type { GatewayBroadcastFn } from "./server-broadcast-types.js";
 
 export const MODEL_RUN_OUTPUT = "model-run-output";
 
-export const GATEWAY_EVENT_ID_PEOPLE_CHANGED = "oId.people.changed" as const;
+export const GATEWAY_EVENT_ID_PEOPLE_CHANGED = "aurotroneId.people.changed" as const;
 
 export const GATEWAY_EVENT_DEVICE_PAIR_CHANGED = "device.pair.changed" as const;
 
@@ -101,8 +101,8 @@ export const GATEWAY_EVENTS = [
   "question.resolved",
   "plugin.approval.requested",
   "plugin.approval.resolved",
-  "o.approval.requested",
-  "o.approval.resolved",
+  "aurotrone.approval.requested",
+  "aurotrone.approval.resolved",
   "terminal.data",
   "terminal.exit",
   GATEWAY_EVENT_UPDATE_AVAILABLE,

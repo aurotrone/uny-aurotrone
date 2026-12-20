@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import { resolveSessionArtifactDirectory } from "./paths.js";
 import { readSessionStateDeleteSnapshot } from "./session-accessor.sqlite-delete-snapshot.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
@@ -15,7 +15,7 @@ import {
 import { readSessionColdTranscript } from "./session-cold-storage-state.js";
 
 export function prepareArchivedSessionDetachment(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   storePath: string,
   candidate: SessionDetachmentCandidate,
   admissionIdentities: readonly string[] = [],
@@ -62,7 +62,7 @@ export function prepareArchivedSessionDetachment(
     return undefined;
   }
   if (
-    typeof readOAgentDatabaseIdentity(database).identity !== "string" ||
+    typeof readAurotroneAgentDatabaseIdentity(database).identity !== "string" ||
     (checkReferences &&
       readReferencedSessionIds(database, keys, sessionIds, undefined, assertCurrent).size > 0)
   ) {

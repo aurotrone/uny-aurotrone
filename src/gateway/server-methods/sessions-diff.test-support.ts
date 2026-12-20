@@ -42,7 +42,7 @@ export function initRepo(root: string, objectFormat?: "sha1" | "sha256"): void {
     args.push(`--object-format=${objectFormat}`);
   }
   git(root, ...args);
-  git(root, "config", "user.email", "test@o.test");
+  git(root, "config", "user.email", "test@aurotrone.test");
   git(root, "config", "user.name", "Test");
   git(root, "config", "commit.gpgsign", "false");
 }

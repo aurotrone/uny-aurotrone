@@ -5,7 +5,7 @@ import { getCallSites } from "node:util";
 import * as v8 from "node:v8";
 import { runInNewContext } from "node:vm";
 import { isMainThread } from "node:worker_threads";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { hasProfilerConflict } from "./diagnostic-profile.js";
 import { createStallKernelRecorder } from "./diagnostic-stall-kernel.js";
 import {
@@ -48,7 +48,7 @@ function captureKernelReturnFrames(): Runtime.CallFrame[] | undefined {
 
 export function createStallFlightRecorder(warn: (message: string) => void) {
   const packageRoot = isMainThread
-    ? resolveOPackageRootSync({ moduleUrl: import.meta.url })
+    ? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url })
     : null;
   const kernel = createStallKernelRecorder(warn, packageRoot);
   let active: v8.SyncCPUProfileHandle | undefined;
@@ -58,7 +58,7 @@ export function createStallFlightRecorder(warn: (message: string) => void) {
   let startedAt = 0;
   const native = Number(versions.node.split(".")[0]) >= 26;
   let disabled = !isMainThread || Boolean(versions.bun);
-  const captureSymbol = Symbol.for("o.stallFlightRecorder.capture");
+  const captureSymbol = Symbol.for("aurotrone.stallFlightRecorder.capture");
   const stopProfile = () => {
     if (Object.getOwnPropertyDescriptor(globalThis, captureSymbol)?.value === capture) {
       Reflect.deleteProperty(globalThis, captureSymbol);

@@ -70,11 +70,11 @@ struct ApprovalNotificationCategoryRegistrationTests {
     }
 
     private static func exec(
-        actionID: String = "o.exec-approval.review",
+        actionID: String = "aurotrone.exec-approval.review",
         actionOptions: UNNotificationActionOptions = [.foreground]) -> UNNotificationCategory
     {
         UNNotificationCategory(
-            identifier: "o.exec-approval",
+            identifier: "aurotrone.exec-approval",
             actions: [UNNotificationAction(identifier: actionID, title: "Review", options: actionOptions)],
             intentIdentifiers: [],
             options: [])
@@ -85,9 +85,9 @@ struct ApprovalNotificationCategoryRegistrationTests {
         categoryOptions: UNNotificationCategoryOptions = []) -> UNNotificationCategory
     {
         UNNotificationCategory(
-            identifier: "o.plugin-approval",
+            identifier: "aurotrone.plugin-approval",
             actions: [UNNotificationAction(
-                identifier: "o.plugin-approval.review",
+                identifier: "aurotrone.plugin-approval.review",
                 title: title,
                 options: [.foreground])],
             intentIdentifiers: [],
@@ -96,7 +96,7 @@ struct ApprovalNotificationCategoryRegistrationTests {
 
     private static func watch() -> UNNotificationCategory {
         UNNotificationCategory(
-            identifier: "o.watch.prompt.category.r4-fixture",
+            identifier: "aurotrone.watch.prompt.category.r4-fixture",
             actions: [UNNotificationAction(identifier: "watch.remove", title: "Remove", options: [.destructive])],
             intentIdentifiers: [],
             options: [])

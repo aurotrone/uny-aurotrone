@@ -12,7 +12,7 @@ import {
   getGatewayContextLifetime,
   getGatewayContextResolver,
 } from "./runtime/gateway-request-scope.js";
-import type { OPluginServiceContext } from "./types.js";
+import type { AurotronePluginServiceContext } from "./types.js";
 
 export function createPluginServiceNodeInvoker(options: {
   registry: PluginRegistry;
@@ -21,8 +21,8 @@ export function createPluginServiceNodeInvoker(options: {
   isStopping: () => boolean;
 }):
   | {
-      invoke: NonNullable<OPluginServiceContext["invokeNode"]>;
-      openDuplex: NonNullable<OPluginServiceContext["openNodeDuplex"]>;
+      invoke: NonNullable<AurotronePluginServiceContext["invokeNode"]>;
+      openDuplex: NonNullable<AurotronePluginServiceContext["openNodeDuplex"]>;
       stop: () => void;
     }
   | undefined {
@@ -43,7 +43,7 @@ export function createPluginServiceNodeInvoker(options: {
     lifetime.abort(new Error("Plugin service node access stopped"));
     materializeErrorStack(lifetime.signal.reason);
   });
-  type Request = Parameters<NonNullable<OPluginServiceContext["invokeNode"]>>[0];
+  type Request = Parameters<NonNullable<AurotronePluginServiceContext["invokeNode"]>>[0];
   const prepare = (request: Request, duplex = false) => {
     const signal = AbortSignal.any(request.signal ? [...signals, request.signal] : signals);
     const assertCurrent = () => {

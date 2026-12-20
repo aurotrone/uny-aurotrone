@@ -10,7 +10,7 @@ current provider policy.
   response by the Muse reader test. Gateway and browser tests reuse these rows
   through real enrichment and configured `models.list` projection.
 - `hosted-meta.json`: Meta IDs, labels, context windows, generation time, and
-  recommendation metadata from <https://catalog.o.ai/models/v2/catalog.json>.
+  recommendation metadata from <https://catalog.aurotrone.ai/models/v2/catalog.json>.
   Unconsumed fields are omitted. The response had no OpenRouter recommendations.
 - `openrouter-meta.json`: Muse IDs, canonical slugs, labels, and context windows
   from <https://openrouter.ai/api/v1/models>. Unconsumed fields are omitted.

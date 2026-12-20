@@ -22,10 +22,10 @@ import {
 } from "../plugins/plugin-cache.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { maybeRepairPluginRegistryState } from "./doctor-plugin-registry.js";
 
-const PACKAGE_NAME = "@proof/o-generation";
+const PACKAGE_NAME = "@proof/aurotrone-generation";
 const PLUGIN_ID = "generation-proof";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -64,14 +64,14 @@ function setInstallTimestamp(packageDir: string, timestamp: Date): void {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   clearLoadInstalledPluginIndexInstallRecordsCache();
 });
 
 it.each([false, true])(
   "does not restore repaired records (independent writer: %s)",
   async (independentWriter) => {
-    const stateDir = tempDirs.make("o-doctor-plugin-scope-");
+    const stateDir = tempDirs.make("aurotrone-doctor-plugin-scope-");
     const env = {
       ...process.env,
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
@@ -105,7 +105,7 @@ it.each([false, true])(
 it.each(["record", "recency"] as const)(
   "retires stale generations using %s authority",
   async (authority) => {
-    const stateDir = tempDirs.make("o-doctor-plugin-generation-");
+    const stateDir = tempDirs.make("aurotrone-doctor-plugin-generation-");
     const active = writeManaged(stateDir, "1.0.0", true);
     const stale = writeManaged(stateDir, "9.0.0");
     await seedInstalledPluginIndex(

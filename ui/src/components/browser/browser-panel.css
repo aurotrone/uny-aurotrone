@@ -1,4 +1,4 @@
-o-browser-panel {
+aurotrone-browser-panel {
   .bp--bottom {
     left: var(--shell-nav-width, 0);
     right: var(--oc-terminal-reserve-right, 0px);
@@ -8,8 +8,8 @@ o-browser-panel {
     top: max(
       var(--shell-topbar-height, 0px),
       min(
-        var(--o-native-window-controls-width, 0px),
-        var(--o-native-titlebar-height, 0px)
+        var(--aurotrone-native-window-controls-width, 0px),
+        var(--aurotrone-native-titlebar-height, 0px)
       )
     );
     right: var(--oc-terminal-reserve-right, 0px);

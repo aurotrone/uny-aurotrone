@@ -2,7 +2,7 @@ import {
   parseStatement,
   withoutSpentInvites,
   type AuthorityEvent,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro, InviteReport } from "./auro-store.js";
 import { expirePendingRedemptions } from "./invite-expiry.js";
 

@@ -28,7 +28,7 @@ function collectKeys(keys: string[]) {
 it.each([false, true])("captures surviving postimages with a separate anchor: %s", (separate) => {
   const anchor = database();
   const db = separate
-    ? Object.assign(database(), { anchor, [Symbol.for("o.postgres-sync-connection")]: true })
+    ? Object.assign(database(), { anchor, [Symbol.for("aurotrone.postgres-sync-connection")]: true })
     : anchor;
   const write = (sessionKey: string) =>
     sessionChanges.emit({ sessionKey, facts: { kind: "unchanged" } }, db);

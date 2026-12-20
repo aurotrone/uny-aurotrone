@@ -115,7 +115,7 @@ export async function installGatewayTerminalCli(params: {
       (isNodeRuntime(runtime) || isBunRuntime(runtime)) &&
       packageRoot &&
       packageEntrypoint &&
-      ["o.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js"].some(
+      ["aurotrone.mjs", "dist/index.js", "dist/index.mjs", "dist/entry.js"].some(
         (name) => path.join(packageRoot, name) === packageEntrypoint,
       );
     if (
@@ -146,8 +146,8 @@ export async function installGatewayTerminalCli(params: {
       );
       return;
     }
-    const launcher = path.join(state, "bin/o");
-    const terminal = path.join(home, ".aurotrone/bin/o");
+    const launcher = path.join(state, "bin/aurotrone");
+    const terminal = path.join(home, ".aurotrone/bin/aurotrone");
     const existing = await lstatIfExists(launcher);
     const previous = existing?.isFile() ? await snapshot(launcher) : undefined;
     if (existing && !previous?.buffer.toString("utf8").startsWith(signature)) {
@@ -243,7 +243,7 @@ export async function installDesktopTerminalPath(
   if (!home) {
     throw new Error("HOME is not set");
   }
-  const expected = path.join(home, ".aurotrone/bin", windows ? "o.cmd" : "aurotrone");
+  const expected = path.join(home, ".aurotrone/bin", windows ? "aurotrone.cmd" : "aurotrone");
   const metadata = await lstatIfExists(launcher);
   if (
     launcher !== expected ||
@@ -254,7 +254,7 @@ export async function installDesktopTerminalPath(
   }
   const bytes = await readRegularFile({ filePath: launcher, maxBytes: 65536 });
   const marker = decodeUtf8Input(bytes.buffer, launcher).split(/\r?\n/)[1];
-  const prefix = windows ? "@rem # O-Tauri runtime v1 " : "# O-Tauri runtime v1 ";
+  const prefix = windows ? "@rem # Aurotrone-Tauri runtime v1 " : "# Aurotrone-Tauri runtime v1 ";
   const selection: unknown = marker?.startsWith(prefix)
     ? JSON.parse(marker.slice(prefix.length))
     : undefined;
@@ -322,7 +322,7 @@ export async function installDesktopTerminalPath(
       "} finally { $key.Dispose() }",
       "Add-Type -Namespace Aurotrone -Name TerminalEnvironment -MemberDefinition '[System.Runtime.InteropServices.DllImport(\"user32.dll\", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.IntPtr wParam, string lParam, uint flags, uint timeout, out System.IntPtr result);'",
       "$result = [IntPtr]::Zero",
-      "if ([O.TerminalEnvironment]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [IntPtr]::Zero, 'Environment', 2, 5000, [ref]$result) -eq [IntPtr]::Zero) { throw 'User PATH saved, but environment notification failed. Sign out and back in before opening a terminal.' }",
+      "if ([Aurotrone.TerminalEnvironment]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [IntPtr]::Zero, 'Environment', 2, 5000, [ref]$result) -eq [IntPtr]::Zero) { throw 'User PATH saved, but environment notification failed. Sign out and back in before opening a terminal.' }",
     ].join("\n");
     execFileSync(
       getWindowsPowerShellExePath(env),

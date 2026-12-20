@@ -3,11 +3,11 @@ import { defaultApiRegistry } from "@aurotrone/ai/internal/runtime";
 import { prepareModelForSimpleCompletion } from "@aurotrone/ai/transports";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { type Api, completeSimple, type Model } from "o/plugin-sdk/llm";
+import { type Api, completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, readRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { coerceSecretRef, type SecretInput } from "../config/types.secrets.js";
 import { parseLiveCsvFilter } from "../media-generation/live-test-helpers.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
@@ -48,7 +48,7 @@ import {
 } from "./model-auth.js";
 import { createDiscoveredAgentModelNormalizer } from "./model-discovery-normalize.js";
 import { resolveBuiltInModelSuppressionFromManifest } from "./model-suppression.js";
-import { ensureOModelsJson } from "./models-config.js";
+import { ensureAurotroneModelsJson } from "./models-config.js";
 import { createConfiguredProviderLocalServiceAcquirer } from "./provider-local-service.js";
 import type { StreamFn } from "./runtime/index.js";
 import {
@@ -119,7 +119,7 @@ const LOCAL_OLLAMA_HOSTNAMES = new Set([
   "host.docker.internal",
   "host.orb.internal",
 ]);
-let activeLiveCompletionConfig: OConfig | undefined;
+let activeLiveCompletionConfig: AurotroneConfig | undefined;
 
 type OllamaRuntimeApi = {
   createConfiguredOllamaStreamFn: (params: {
@@ -130,7 +130,7 @@ type OllamaRuntimeApi = {
 
 const describeLive = LIVE ? describe : describe.skip;
 
-function useLiveCompletionConfig(config: OConfig): Disposable {
+function useLiveCompletionConfig(config: AurotroneConfig): Disposable {
   const runtimeConfig = useLiveTestRuntimeConfig(config);
   activeLiveCompletionConfig = config;
   return {
@@ -205,10 +205,10 @@ function filterLiveModelRefsByProvider(
 }
 
 function applyLiveProviderDiscoveryPluginCompat(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   providers: readonly string[] | undefined;
   env?: NodeJS.ProcessEnv;
-}): OConfig {
+}): AurotroneConfig {
   return applyLiveOllamaProviderEnvCompat({
     config: applyLiveProviderPluginDiscoveryCompat(params),
     providers: params.providers,
@@ -217,10 +217,10 @@ function applyLiveProviderDiscoveryPluginCompat(params: {
 }
 
 function applyLiveOllamaProviderEnvCompat(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   providers: readonly string[] | undefined;
   env?: NodeJS.ProcessEnv;
-}): OConfig {
+}): AurotroneConfig {
   if (!params.providers?.some((provider) => normalizeProviderId(provider) === "ollama")) {
     return params.config;
   }
@@ -259,7 +259,7 @@ function applyLiveOllamaProviderEnvCompat(params: {
 }
 
 async function ensureLiveProviderApisRegistered(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   providers: readonly string[] | undefined;
 }): Promise<void> {
   if (
@@ -360,7 +360,7 @@ function isLocalOllamaBaseUrl(baseUrl: string): boolean {
   }
 }
 
-function resolveLiveOllamaBaseUrl(model: Pick<Model, "baseUrl">, config?: OConfig): string {
+function resolveLiveOllamaBaseUrl(model: Pick<Model, "baseUrl">, config?: AurotroneConfig): string {
   return (
     readStringProperty(model, "baseUrl") ||
     readConfiguredOllamaBaseUrl(config?.models?.providers?.ollama) ||
@@ -370,7 +370,7 @@ function resolveLiveOllamaBaseUrl(model: Pick<Model, "baseUrl">, config?: OConfi
 
 function isLiveLocalOllamaModel(
   model: Pick<Model, "provider" | "baseUrl">,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): boolean {
   return (
     normalizeProviderId(model.provider) === "ollama" &&
@@ -380,7 +380,7 @@ function isLiveLocalOllamaModel(
 
 function canReuseConfiguredLocalOllamaApiKey(
   model: Pick<Model, "baseUrl">,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): boolean {
   const providerConfig = config?.models?.providers?.ollama;
   if (isOllamaRemoteApiKeyReference(providerConfig?.apiKey)) {
@@ -415,7 +415,7 @@ function canonicalOllamaCredentialBaseUrl(baseUrl: string): string {
 
 async function resolveLiveModelApiKeyInfo(params: {
   model: Model;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requireProfileKeys: boolean;
 }): Promise<Awaited<ReturnType<typeof getApiKeyForModelCore>>> {
   if (isLiveLocalOllamaModel(params.model, params.cfg)) {
@@ -698,7 +698,7 @@ describe("explicit live model discovery scope", () => {
   it("hydrates Ollama Cloud provider settings from live env when Ollama is in scope", () => {
     const cfg = {
       plugins: {},
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = applyLiveProviderDiscoveryPluginCompat({
       config: cfg,
@@ -720,7 +720,7 @@ describe("explicit live model discovery scope", () => {
   it("defaults Ollama live provider settings to the local endpoint", () => {
     const cfg = {
       plugins: {},
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = applyLiveProviderDiscoveryPluginCompat({
       config: cfg,
@@ -749,7 +749,7 @@ describe("explicit live model discovery scope", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = applyLiveProviderDiscoveryPluginCompat({
       config: cfg,
@@ -777,7 +777,7 @@ describe("explicit live model discovery scope", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     const result = applyLiveProviderDiscoveryPluginCompat({
       config: cfg,
@@ -797,7 +797,7 @@ describe("explicit live model discovery scope", () => {
   it("uses the local Ollama auth marker for self-hosted live env URLs", () => {
     const cfg = {
       plugins: {},
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     for (const baseUrl of [
       "http://127.0.0.1:11434",
@@ -843,7 +843,7 @@ describe("explicit live model discovery scope", () => {
             },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
 
       const result = applyLiveProviderDiscoveryPluginCompat({
         config: cfg,
@@ -875,7 +875,7 @@ describe("explicit live model discovery scope", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = applyLiveProviderDiscoveryPluginCompat({
       config: cfg,
@@ -906,7 +906,7 @@ describe("explicit live model discovery scope", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = applyLiveProviderDiscoveryPluginCompat({
       config: cfg,
@@ -1470,7 +1470,7 @@ describeLive("live models (profile keys)", () => {
       });
       logProgress("[live-models] preparing models.json");
       await withLiveStageTimeout(
-        ensureOModelsJson(
+        ensureAurotroneModelsJson(
           cfg,
           undefined,
           providerList ? { providerDiscoveryProviderIds: providerList } : undefined,

@@ -36,13 +36,13 @@ suite.define(() => {
             role: "user",
             content: "Prepare the museum inventory.",
             timestamp: 1_800_000_000_000,
-            __o: { id: "recovered-search-prompt", seq: 1 },
+            __aurotrone: { id: "recovered-search-prompt", seq: 1 },
           },
           {
             role: "assistant",
             content: "Museum inventory preview\n...(truncated)...",
             timestamp: 1_800_000_000_001,
-            __o: { id: messageId, seq: 2, truncated: true },
+            __aurotrone: { id: messageId, seq: 2, truncated: true },
           },
         ],
       });
@@ -107,7 +107,7 @@ suite.define(() => {
     const artifactDir = createControlUiE2eArtifactDir("chat-search-highlight");
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       const sessionKey = "agent:main:search-highlight";
-      await page.route("**/__o__/link-favicon/example.com", (route) =>
+      await page.route("**/__aurotrone__/link-favicon/example.com", (route) =>
         route.fulfill({
           body: Buffer.from(PIXEL_PNG.split(",")[1]!, "base64"),
           contentType: "image/png",
@@ -128,7 +128,7 @@ suite.define(() => {
             role: "user",
             content: "**Draft** the pull request for @**Ada** Lovelace.",
             timestamp: 1_800_000_000_000,
-            __o: {
+            __aurotrone: {
               id: "search-highlight-prompt",
               seq: 1,
               humanMentions: [{ profileId: "profile-ada", start: 31, end: 48 }],
@@ -148,7 +148,7 @@ suite.define(() => {
               "**Cafe**\u0301 now",
             ].join("\n\n"),
             timestamp: 1_800_000_000_001,
-            __o: { id: "search-highlight-answer", seq: 2 },
+            __aurotrone: { id: "search-highlight-answer", seq: 2 },
           },
         ],
       });
@@ -164,7 +164,7 @@ suite.define(() => {
       await reply.waitFor({ state: "visible" });
       const marked = () =>
         page.evaluate(() =>
-          Array.from(CSS.highlights.get("o-chat-search") ?? [], (range) => ({
+          Array.from(CSS.highlights.get("aurotrone-chat-search") ?? [], (range) => ({
             text: range instanceof Range ? range.toString() : "",
             code: Boolean(range.startContainer.parentElement?.closest(".chat-text code")),
           })),
@@ -261,7 +261,7 @@ suite.define(() => {
 
       await pane.getByRole("button", { name: "Close search", exact: true }).click();
       await expect
-        .poll(() => page.evaluate(() => CSS.highlights.has("o-chat-search")))
+        .poll(() => page.evaluate(() => CSS.highlights.has("aurotrone-chat-search")))
         .toBe(false);
       await expect.poll(() => prompt.count()).toBe(1);
     });

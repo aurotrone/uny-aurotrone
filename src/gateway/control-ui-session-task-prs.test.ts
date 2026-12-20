@@ -16,12 +16,12 @@ import {
   waitForPublicationGate,
 } from "../state/github-publication-fixtures.test-support.js";
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import { mergeProfiles } from "../state/user-profile-writes.worker.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type { ControlUiSessionPullRequestSnapshot } from "./control-ui-contract.js";
 import { createFixture, sessionKey } from "./control-ui-session-pr-access.test-support.js";
 import {
@@ -37,10 +37,10 @@ import { startExactAuthorizationRequest } from "./server-methods.authorization.t
 import { getSessionRowProjection } from "./session-row-projection-access.js";
 import * as records from "./session-row-projection-record.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let fixture: Awaited<ReturnType<typeof createFixture>>;
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
   fixture = await createFixture("operator.read", true);
   vi.stubEnv("GH_TOKEN", "");
   vi.stubEnv("GITHUB_TOKEN", "");
@@ -483,7 +483,7 @@ it("reads own and nested receipts without a checkout, refreshes on commit, and n
   receipt(sessionKey, 1);
   receipt(grandchild, 2);
   const fetcher = stubOffline("No GitHub allowed for passive rows");
-  const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   await passive();
   expect(latest()).toMatchObject({
     branchRead: false,
@@ -602,7 +602,7 @@ it("keeps personal receipts viewer-scoped and withdraws inaccessible descendants
     owner: "example",
     repo: "repository",
     number: 1,
-    branch: "o/worker-proof",
+    branch: "aurotrone/worker-proof",
     sourceSessionKey: child,
     sourceAgentId: "main",
   };

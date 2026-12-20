@@ -10,8 +10,8 @@ import {
   type IrohEndpointKey,
   type MemberRole,
   type PublicKeyText,
-} from "../../../../packages/o-id-protocol/src/index.ts";
-import { changeMembership, type Membership } from "../../lib/o-id/membership.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
+import { changeMembership, type Membership } from "../../lib/aurotrone-id/membership.ts";
 import { signAsOwner, signMembershipChange } from "./owner-signing.ts";
 import type { Invite, Link, RemovalSummary } from "./types.ts";
 
@@ -68,7 +68,7 @@ export async function createInvite(
     single_use: true,
     secret_hash: await inviteSecretHash(proofKey),
   });
-  const registered = await request<{ profileId?: string } | undefined>("oId.authority", {
+  const registered = await request<{ profileId?: string } | undefined>("aurotroneId.authority", {
     action: "register_invite",
     cap,
     proofKey: bytesToBase64url(proofKey),
@@ -108,7 +108,7 @@ export async function decideInvite(
         }
       : { op: "deny_invite", invite_id: invite.inviteId },
   );
-  await request("oId.authority", { action: "submit", statement });
+  await request("aurotroneId.authority", { action: "submit", statement });
 }
 
 export async function removeMember(
@@ -117,7 +117,7 @@ export async function removeMember(
   accountId: string,
 ): Promise<RemovalSummary | null> {
   const statement = await signMembershipChange(link, { op: "remove", account_id: accountId });
-  const result = await request<{ removal?: RemovalSummary | null }>("oId.authority", {
+  const result = await request<{ removal?: RemovalSummary | null }>("aurotroneId.authority", {
     action: "submit",
     statement,
   });

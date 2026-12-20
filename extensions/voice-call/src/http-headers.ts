@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type HttpHeaderMap = Record<string, string | string[] | undefined>;
 

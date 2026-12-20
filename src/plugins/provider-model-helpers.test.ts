@@ -1,4 +1,4 @@
-import type { ModelRegistry } from "o/plugin-sdk/agent-sessions";
+import type { ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
 import { expect, it } from "vitest";
 import {
   cloneFirstTemplateModel,

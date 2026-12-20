@@ -10,13 +10,13 @@ import {
 import { resolveSessionColdArchivePath } from "../config/sessions/session-cold-storage-codec.js";
 import { readSessionColdTranscript } from "../config/sessions/session-cold-storage-state.js";
 import { runSessionColdStorageMaintenance } from "../config/sessions/session-cold-storage.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { createCanonicalRepairFixture } from "./doctor-session-repair-fixture.test-support.js";
 import { sessionSqlFixture } from "./doctor-session-sqlite.sql.test-support.js";
 import { withDoctorSqliteMaintenanceLock } from "./doctor-sqlite-maintenance-lock.js";
 
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 
 describe("doctor canonical session-key retention repair", () => {
   it.each(["current", "historical", "damaged"])(
@@ -101,7 +101,7 @@ describe("doctor canonical session-key retention repair", () => {
   );
 
   it("copies only a cross-store winner and archives its stale same-store duplicate", async () => {
-    await withStateDirEnv("o-doctor-canonical-cross-store-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-doctor-canonical-cross-store-", async ({ stateDir }) => {
       const { scope, insert, load, transcript, database, repair } = createCanonicalRepairFixture(
         stateDir,
         "shared",
@@ -168,7 +168,7 @@ describe("doctor canonical session-key retention repair", () => {
 
   it("copies a lone cross-store winner's normalized delivery key and retained progress", async () => {
     await withStateDirEnv(
-      "o-doctor-canonical-cross-store-delivery-",
+      "aurotrone-doctor-canonical-cross-store-delivery-",
       async ({ stateDir }) => {
         const { insert, database, expectRepair } = createCanonicalRepairFixture(stateDir, "work", [
           "main",

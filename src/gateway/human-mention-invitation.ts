@@ -2,7 +2,7 @@ import type { Result } from "@aurotrone/normalization-core/result";
 import type { ErrorShape } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionMentionInvitation } from "../config/sessions/session-sharing-authority.types.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readResidentUserProfileAliases } from "../state/user-profile-list.js";
 import type { CurrentUserProfileDisplay } from "./current-user-profile-display.js";
 import type { MentionInbox } from "./mention-inbox.contracts.js";
@@ -16,16 +16,16 @@ type InvitationTarget = Parameters<MentionInbox["prepareInvitation"]>[1] & {
 
 export function prepareHumanMentionInvitation(
   context: {
-    getRuntimeConfig: () => OConfig;
+    getRuntimeConfig: () => AurotroneConfig;
     readRecipientPolicy: (
       profileId: string,
-      cfg: OConfig,
+      cfg: AurotroneConfig,
     ) => GatewayOperatorRoleDefinition | undefined;
     isActive: () => boolean;
     readProfile: (profileId: string) => MentionProfile | undefined;
     identify: (
       client: GatewayClient | null,
-      cfg: OConfig,
+      cfg: AurotroneConfig,
     ) => Result<
       {
         profile: MentionProfile;
@@ -36,7 +36,7 @@ export function prepareHumanMentionInvitation(
     recipientProfile: (
       profileId: string,
       target: InvitationTarget,
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       canInvite: boolean,
     ) => MentionProfile | undefined;
   },

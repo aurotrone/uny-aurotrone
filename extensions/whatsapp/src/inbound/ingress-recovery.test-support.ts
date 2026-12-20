@@ -1,5 +1,5 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
 import { expect, vi } from "vitest";
 import { createMonitorContext } from "../auto-reply/monitor/monitor.test-support.js";
 import { createWebOnMessageHandler } from "../auto-reply/monitor/on-message.js";

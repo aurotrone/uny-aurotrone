@@ -2,7 +2,7 @@ import path from "node:path";
 import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { resolveOCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
 import { buildGatewayInstallPlan } from "../../commands/daemon-install-helpers.js";
 import { resolveGatewayInstallEntrypoint } from "../../daemon/gateway-entrypoint.js";
 import {
@@ -224,7 +224,7 @@ export async function isUpdatedInstallGatewayExecutorSupported(params: {
     params.onUnsupported?.("missing Gateway entrypoint");
     return false;
   }
-  const invocation = resolveOCliInvocation({
+  const invocation = resolveAurotroneCliInvocation({
     execPath: params.nodeRunner ?? resolveNodeRunner(),
     entryPath: entrypoint,
     execArgv: [],
@@ -400,7 +400,7 @@ export async function runUpdatedInstallGatewayCommand(
     grant?: UpdateCommandChildGrant,
     bindChild?: (pid: number, argv?: readonly string[]) => void,
   ) => {
-    const invocation = resolveOCliInvocation({
+    const invocation = resolveAurotroneCliInvocation({
       execPath: nodeRunner,
       entryPath: entrypoint,
       execArgv: [],

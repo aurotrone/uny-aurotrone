@@ -368,7 +368,7 @@ function PairingPromptContent(params: {
     </label>
   );
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       label={dialogTitle()}
       onModal-cancel={() => params.props.onPairingPromptCancel()}
     >
@@ -409,7 +409,7 @@ function PairingPromptContent(params: {
             <InlineAlert tone="warning">{t("channels.pairing.commandOwnerNeedsAdmin")}</InlineAlert>
           ) : undefined}
         </div>
-        <o-modal-actions class="oc-dialog__footer">
+        <aurotrone-modal-actions class="oc-dialog__footer">
           <button
             type="button"
             class="btn"
@@ -426,8 +426,8 @@ function PairingPromptContent(params: {
           >
             {t(busy() ? "common.loading" : `channels.pairing.${params.prompt.kind}`)}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </div>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

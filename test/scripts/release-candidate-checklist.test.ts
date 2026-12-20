@@ -41,7 +41,7 @@ import {
   formatReleasePublishPreflight,
 } from "../../scripts/lib/release-publish-preflight-interface.mts";
 import { classifyReleaseTrain, parseReleaseVersion } from "../../scripts/lib/release-version.mjs";
-import { validateReleaseButtonInputs } from "../../scripts/o-release-ready.mjs";
+import { validateReleaseButtonInputs } from "../../scripts/aurotrone-release-ready.mjs";
 import {
   PluginSdkApiAcknowledgementError,
   createPluginSdkApiReleaseEvidence,
@@ -125,8 +125,8 @@ const coordinatorContext = {
 const scenarioCatalog = (scenarios = ["base"], oldestSupportedBaseline: string | null = null) =>
   JSON.stringify({ oldestSupportedBaseline, scenarios, assertionOnlyScenarios: [] });
 const windowsAssets = [
-  { name: "OCompanion-Setup-x64.exe", digest: `sha256:${"a".repeat(64)}` },
-  { name: "OCompanion-Setup-arm64.exe", digest: `sha256:${"b".repeat(64)}` },
+  { name: "AurotroneCompanion-Setup-x64.exe", digest: `sha256:${"a".repeat(64)}` },
+  { name: "AurotroneCompanion-Setup-arm64.exe", digest: `sha256:${"b".repeat(64)}` },
 ];
 const windowsReleaseUrl = "https://github.com/aurotrone/aurotrone-windows-node/releases/tag/v0.6.3";
 
@@ -145,7 +145,7 @@ function coreTarball(name: string) {
   return {
     packageName: `@aurotrone/${name}`,
     packageVersion: "2026.7.1-beta.3",
-    tarballName: `o-${name}-2026.7.1-beta.3.tgz`,
+    tarballName: `aurotrone-${name}-2026.7.1-beta.3.tgz`,
     tarballSha256: `${name}-sha`,
   };
 }
@@ -161,7 +161,7 @@ function preflightManifest(tarballs: Record<string, unknown>) {
     releaseTag: preflightIdentity.tag,
     releaseSha: preflightIdentity.targetSha,
     npmDistTag: preflightIdentity.npmDistTag,
-    tarballName: "o-2026.7.1-beta.3.tgz",
+    tarballName: "aurotrone-2026.7.1-beta.3.tgz",
     tarballSha256: "root-sha",
     ...tarballs,
   };
@@ -175,7 +175,7 @@ function candidateState() {
 }
 
 function candidateGitFixture(files: Record<string, string>) {
-  const root = tempDirs.make("o-candidate-");
+  const root = tempDirs.make("aurotrone-candidate-");
   const git = (...args: string[]) => run("git", args, { cwd: root, capture: true }).trim();
   git("init", "--initial-branch=main");
   git("config", "user.name", "Release Fixture");
@@ -288,7 +288,7 @@ if (process.cwd() === ${JSON.stringify(toolingRoot)}) {
         `#!/usr/bin/env node
 const args = process.argv.slice(2);
 if (args.join(" ") === "auth token") process.stdout.write("fixture-token");
-else if (args[0] === "api" && args[1] === ${JSON.stringify(`repos/o/o/git/ref/tags/${toolingTag}`)}) {
+else if (args[0] === "api" && args[1] === ${JSON.stringify(`repos/aurotrone/aurotrone/git/ref/tags/${toolingTag}`)}) {
   process.stdout.write(JSON.stringify({ref: ${JSON.stringify(`refs/tags/${toolingTag}`)}, object: {type: "commit", sha: ${JSON.stringify(sha)}}}));
 } else if (args[0] === "run" && args[1] === "download") {
   process.stderr.write("fixture artifact download reached"); process.exit(1);
@@ -305,9 +305,9 @@ if (path.endsWith("/jobs")) return Response.json({jobs: []});
 if (path.endsWith("/pending_deployments")) return Response.json([]);
 const id = Number(path.split("/").at(-1));
 if (![111, 222, 333, 444, 555].includes(id)) throw new Error("Unexpected request: " + input);
-return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
+return Response.json({id, run_attempt: 1, repository: {full_name: "aurotrone/aurotrone"},
   name: id === 111 ? "Full Release Validation" : id === 222 ? "Full Release Artifacts" : "Aurotrone NPM Release",
-  path: id === 111 ? ".github/workflows/full-release-validation.yml" : id === 222 ? ".github/workflows/full-release-artifacts.yml" : ".github/workflows/o-npm-release.yml",
+  path: id === 111 ? ".github/workflows/full-release-validation.yml" : id === 222 ? ".github/workflows/full-release-artifacts.yml" : ".github/workflows/aurotrone-npm-release.yml",
   head_branch: id === 555 ? "untrusted" : "main", head_sha: ${JSON.stringify(sha)}, event: "workflow_dispatch",
   status: "completed", conclusion: "success", html_url: "https://github.com/aurotrone/aurotrone/actions/runs/" + id});
 };`,
@@ -612,8 +612,8 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
     );
     splitChangelog({ rootDir: root });
     writeFileSync(
-      join(root, "CHANGELOG.md"),
-      "## 2026.7.1\n\n<!-- o-docs-mirror-v1 {} -->\n\nPublished reader prose without accounting rows.\n",
+      join(root, "CHANGELOG/2026.7.1.md"),
+      "## 2026.7.1\n\n<!-- aurotrone-docs-mirror-v1 {} -->\n\nPublished reader prose without accounting rows.\n",
     );
     git("add", ".");
     git("commit", "-m", "docs: replace visible prose");
@@ -788,7 +788,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
         : join(targetRoot, "evidence");
       options.outputDir = defaultOutput ? "" : outputDir;
       mkdirSync(join(outputDir, "npm-preflight"), { recursive: true });
-      writeFileSync(join(outputDir, "npm-preflight", "o.tgz"), "fixture");
+      writeFileSync(join(outputDir, "npm-preflight", "aurotrone.tgz"), "fixture");
       const log = vi.fn();
       const writeState = vi.fn<(path: string, state: unknown) => void>(
         workflowSha
@@ -847,7 +847,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
         },
       });
       const npmManifest = {
-        tarballName: "o.tgz",
+        tarballName: "aurotrone.tgz",
         tarballSha256: "fixture-digest",
         corePackageTarballs: [],
         dependencyTarballs: [],
@@ -918,7 +918,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
             execPath: process.execPath,
           },
           TextDecoder,
-          DEFAULT_REPO: "o/o",
+          DEFAULT_REPO: "aurotrone/aurotrone",
           resolvePath: (...paths: string[]) => join(...paths),
           console: { log, warn: log },
           TOOLING_ROOT: "/trusted/tooling",
@@ -1020,7 +1020,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
             return {
               workflowName: sealedRecovery ? "Aurotrone Release Prepare" : "Full Release Validation",
               workflowPath: sealedRecovery
-                ? ".github/workflows/o-release-prepare.yml"
+                ? ".github/workflows/aurotrone-release-prepare.yml"
                 : ".github/workflows/full-release-validation.yml",
               headBranch: options.workflowRef,
               status: "completed",
@@ -1034,7 +1034,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
               mkdirSync(artifactDir, { recursive: true });
               writeFileSync(
                 join(artifactDir, "plugin-sdk-api-release-diff.md"),
-                "# Plugin SDK API diff\n\nlatest: v2026.8.1 → fixture\n\nAcknowledgement digest: `f4b495f3`\n\n## Exports added (1)\n\n- `o/plugin-sdk` — `send`\n",
+                "# Plugin SDK API diff\n\nlatest: v2026.8.1 → fixture\n\nAcknowledgement digest: `f4b495f3`\n\n## Exports added (1)\n\n- `aurotrone/plugin-sdk` — `send`\n",
               );
             }
           },
@@ -1077,7 +1077,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
               });
             }
             mkdirSync(join(outputDir, "npm-preflight"), { recursive: true });
-            writeFileSync(join(outputDir, "npm-preflight", "o.tgz"), "fixture");
+            writeFileSync(join(outputDir, "npm-preflight", "aurotrone.tgz"), "fixture");
             return {
               producer: { runId: "222", runAttempt: "1" },
               run: {
@@ -1153,7 +1153,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
         );
         if (sdkReport) {
           expect(error.message).toContain("## Exports added (1)");
-          expect(error.message).toContain("- `o/plugin-sdk` — `send`");
+          expect(error.message).toContain("- `aurotrone/plugin-sdk` — `send`");
         } else {
           expect(error.message).toContain(
             "Review the Plugin SDK API diff artifact before rerunning.",
@@ -1257,7 +1257,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
         expect(JSON.parse(selection!.slice("publication_selection_json=".length))).toMatchObject({
           route: publicationRoute,
           npmDistTag: options.npmDistTag,
-          publishAurotroneNpm: true,
+          publishOpenauroNpm: true,
           pluginPublishScope: "all-publishable",
           plugins: [],
         });
@@ -1300,7 +1300,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
       expect(evidence.publishPreflight.failed).toBe(preflightFailure);
       if (publicationRoute === "prepared") {
         expect(evidence.publishPreflight.command).toBe(evidence.prepareCommand);
-        expect(output).not.toContain("o-release-publish.yml");
+        expect(output).not.toContain("aurotrone-release-publish.yml");
       }
       if (preflightFailure) {
         expect(output).not.toContain("direct publication / recovery command:");
@@ -1526,8 +1526,8 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
 
     expect(
       isDirectReleaseCandidateExecution(
-        "/tmp/o-release-tooling/checkout/scripts/release-candidate-checklist.mts",
-        "/private/tmp/o-release-tooling/checkout/scripts/release-candidate-checklist.mts",
+        "/tmp/aurotrone-release-tooling/checkout/scripts/release-candidate-checklist.mts",
+        "/private/tmp/aurotrone-release-tooling/checkout/scripts/release-candidate-checklist.mts",
         realpath,
       ),
     ).toBe(true);
@@ -1729,13 +1729,13 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
         "## 2026.7.1",
         "## 2026.7.1-beta.3",
       ),
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       tag: "v2026.7.1-beta.3",
     });
     expect(() =>
       validateCandidateReleaseNotes({
         changelog: "## 2026.7.1\n\n- Cumulative stale notes.",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         tag: "v2026.7.1-beta.3",
       }),
     ).toThrow("does not contain ## 2026.7.1-beta.3");
@@ -1897,7 +1897,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
     "runs Parallels against exact candidate bytes with independent Q=%s",
     async (independentQ) => {
       const command = candidateParallelsShellCommand(
-        ".artifacts/preflight/o candidate.tgz",
+        ".artifacts/preflight/aurotrone candidate.tgz",
         "/opt/homebrew/bin/gtimeout",
         [],
         [],
@@ -1913,7 +1913,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
       );
       expect(
         candidateParallelsShellCommand(
-          ".artifacts/preflight/o candidate.tgz",
+          ".artifacts/preflight/aurotrone candidate.tgz",
           "/opt/homebrew/bin/gtimeout",
           ["ai candidate.tgz"],
           ["codex candidate.tgz"],
@@ -1921,7 +1921,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
           "/candidate",
         ),
       ).toContain(
-        "'--target-tarball' '.artifacts/preflight/o candidate.tgz' '--dependency-tarball' 'ai candidate.tgz' '--registry-package-tarball' 'codex candidate.tgz' '--macos-snapshot-hint' 'macOS 26.5 Node 24' '--json'",
+        "'--target-tarball' '.artifacts/preflight/aurotrone candidate.tgz' '--dependency-tarball' 'ai candidate.tgz' '--registry-package-tarball' 'codex candidate.tgz' '--macos-snapshot-hint' 'macOS 26.5 Node 24' '--json'",
       );
       const caller = checklistSource.match(
         /const parallels = runParallelsIfNeeded\([\s\S]*?\);/u,
@@ -1933,7 +1933,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
         ),
         {
           options: parseArgs(["--tag", "v2026.9.1"]),
-          tarballPath: ".artifacts/preflight/o candidate.tgz",
+          tarballPath: ".artifacts/preflight/aurotrone candidate.tgz",
           dependencyTarballPaths: [],
           revalidatedRegistryArtifacts: [],
           targetRoot: "/candidate",
@@ -1977,8 +1977,8 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
   );
 
   it("binds Parallels registry packages to plugin preflight manifests", () => {
-    const artifactDir = tempDirs.make("o-plugin-preflight-");
-    const tarballName = "o-codex-2026.7.1-beta.3.tgz";
+    const artifactDir = tempDirs.make("aurotrone-plugin-preflight-");
+    const tarballName = "aurotrone-codex-2026.7.1-beta.3.tgz";
     const tarballPath = join(artifactDir, tarballName);
     const sourceDir = join(artifactDir, "source");
     const packageDir = join(sourceDir, "package");
@@ -1995,7 +1995,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
     const tarballSha256 = pack("@aurotrone/codex");
     const manifestPath = join(artifactDir, "plugin-publication-manifest.json");
     const manifest = {
-      schema: "o.plugin-publication-artifact/v1",
+      schema: "aurotrone.plugin-publication-artifact/v1",
       schemaVersion: 1,
       targetSha: "candidate-sha",
       package: { name: "@aurotrone/codex", version: "2026.7.1-beta.3" },
@@ -2038,7 +2038,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
       validatePreflightManifest(preflightManifest({ dependencyTarballs }), preflightIdentity);
     expect(() => validate([aiTarball])).not.toThrow();
     expect(() => validate(undefined)).toThrow("missing dependency tarball metadata");
-    expect(() => validate([{ ...aiTarball, tarballName: "../o-ai.tgz" }])).toThrow(
+    expect(() => validate([{ ...aiTarball, tarballName: "../aurotrone-ai.tgz" }])).toThrow(
       "invalid dependency tarball metadata",
     );
   });
@@ -2223,7 +2223,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
           workflowRunId: 444,
         },
         npmManifest: {
-          tarballName: "o.tgz",
+          tarballName: "aurotrone.tgz",
           tarballSha256: "b".repeat(64),
           packageVersion: options.tag.slice(1),
         },
@@ -2270,7 +2270,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
         package_artifact_digest: "a".repeat(64),
         package_artifact_run_attempt: 1,
         package_artifact_run_id: "444",
-        package_file_name: "o.tgz",
+        package_file_name: "aurotrone.tgz",
         package_sha256: "b".repeat(64),
         package_source_sha: "c".repeat(40),
         package_version: options.tag.slice(1),
@@ -2281,8 +2281,8 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
   it("round-trips the prepared command into the full release button contract", () => {
     const preparedWorkflowRef = "release-publish/bbbbbbbbbbbb-123";
     const windowsNodeInstallerDigests = JSON.stringify({
-      "OCompanion-Setup-x64.exe": `sha256:${"a".repeat(64)}`,
-      "OCompanion-Setup-arm64.exe": `sha256:${"b".repeat(64)}`,
+      "AurotroneCompanion-Setup-x64.exe": `sha256:${"a".repeat(64)}`,
+      "AurotroneCompanion-Setup-arm64.exe": `sha256:${"b".repeat(64)}`,
     });
     const options = {
       ...parseArgs([
@@ -2315,9 +2315,9 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
     expect(args.slice(0, 7)).toEqual([
       "workflow",
       "run",
-      "o-release-prepare.yml",
+      "aurotrone-release-prepare.yml",
       "--repo",
-      "o/o",
+      "aurotrone/aurotrone",
       "--ref",
       preparedWorkflowRef,
     ]);
@@ -2349,16 +2349,16 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
     [{ tag_name: "v0.6.4" }, "Windows source release tag mismatch: expected v0.6.3, got v0.6.4"],
     [
       { assets: [] },
-      "must contain exactly one required asset OCompanion-Setup-x64.exe; found 0",
+      "must contain exactly one required asset AurotroneCompanion-Setup-x64.exe; found 0",
     ],
     [
       {
         assets: [
-          { name: "OCompanion-Setup-x64.exe", digest: "" },
-          { name: "OCompanion-Setup-arm64.exe", digest: `sha256:${"b".repeat(64)}` },
+          { name: "AurotroneCompanion-Setup-x64.exe", digest: "" },
+          { name: "AurotroneCompanion-Setup-arm64.exe", digest: `sha256:${"b".repeat(64)}` },
         ],
       },
-      "asset OCompanion-Setup-x64.exe is missing its SHA-256 digest",
+      "asset AurotroneCompanion-Setup-x64.exe is missing its SHA-256 digest",
     ],
   ])("validates stable Windows source release %j", async (override, message) => {
     const result = validateWindowsSourceRelease("v0.6.3", {
@@ -2400,7 +2400,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
 
   it("uses a positive integer GitHub API timeout env", async () => {
     const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => {
-      expect(_url).toBe("https://api.github.com/repos/o/o/actions/runs");
+      expect(_url).toBe("https://api.github.com/repos/aurotrone/aurotrone/actions/runs");
       expect(init?.signal).toBeInstanceOf(AbortSignal);
       expect(init?.headers).toMatchObject({
         Accept: "application/vnd.github+json",
@@ -2412,7 +2412,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
 
     await withGithubApiTimeoutEnv("2500", async () => {
       await expect(
-        githubApi("repos/o/o/actions/runs", {
+        githubApi("repos/aurotrone/aurotrone/actions/runs", {
           fetchImpl,
           token: "test-token",
         }),
@@ -2426,7 +2426,7 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
 
     await withGithubApiTimeoutEnv(raw, async () => {
       await expect(
-        githubApi("repos/o/o/actions/runs", {
+        githubApi("repos/aurotrone/aurotrone/actions/runs", {
           fetchImpl,
           token: "test-token",
         }),
@@ -2446,14 +2446,14 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
     });
 
     await expect(
-      githubApi("repos/o/o/actions/runs", {
+      githubApi("repos/aurotrone/aurotrone/actions/runs", {
         fetchImpl,
         maxBodyBytes: 64,
         timeoutMs: 1234,
         token: "test-token",
       }),
     ).rejects.toThrow(
-      "GitHub API repos/o/o/actions/runs response body exceeded 64 bytes",
+      "GitHub API repos/aurotrone/aurotrone/actions/runs response body exceeded 64 bytes",
     );
   });
 
@@ -2465,12 +2465,12 @@ return Response.json({id, run_attempt: 1, repository: {full_name: "o/o"},
     });
 
     await expect(
-      githubApi("repos/o/o/actions/runs", {
+      githubApi("repos/aurotrone/aurotrone/actions/runs", {
         fetchImpl,
         timeoutMs: 25,
         token: "test-token",
       }),
-    ).rejects.toThrow("GitHub API repos/o/o/actions/runs timed out after 25ms");
+    ).rejects.toThrow("GitHub API repos/aurotrone/aurotrone/actions/runs timed out after 25ms");
   });
 });
 
@@ -2486,7 +2486,7 @@ describe("GitHub API public fallback", () => {
         .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
 
       await expect(
-        githubApi("repos/o/o/actions/runs/123", {
+        githubApi("repos/aurotrone/aurotrone/actions/runs/123", {
           token: "x",
           fetchImpl,
         }),
@@ -2511,18 +2511,18 @@ describe("receipt recovery checklist consumption", () => {
       false,
     ],
     ["Unrelated workflow", ".github/workflows/full-release-receipt-recovery.yml", true],
-    ["Aurotrone Release Prepare", ".github/workflows/o-release-prepare.yml", true],
+    ["Aurotrone Release Prepare", ".github/workflows/aurotrone-release-prepare.yml", true],
     ["Aurotrone Release Prepare", ".github/workflows/unrelated.yml", false],
-    ["Aurotrone Release Prepare", ".github/workflows/o-release-prepare.yml", false, "topic"],
+    ["Aurotrone Release Prepare", ".github/workflows/aurotrone-release-prepare.yml", false, "topic"],
     [
       "Aurotrone Release Prepare",
-      ".github/workflows/o-release-prepare.yml",
+      ".github/workflows/aurotrone-release-prepare.yml",
       true,
       "release-publish/bbbbbbbbbbbb-123",
     ],
     [
       "Aurotrone Release Prepare",
-      ".github/workflows/o-release-prepare.yml",
+      ".github/workflows/aurotrone-release-prepare.yml",
       false,
       "release-publish/cccccccccccc-123",
     ],

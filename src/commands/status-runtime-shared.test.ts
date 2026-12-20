@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
@@ -45,9 +45,9 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.resolveNodeService,
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => null,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => null,
 }));
 
 function usageParams(runtime: "codex" | "aurotrone" = "codex") {
@@ -60,7 +60,7 @@ function usageParams(runtime: "codex" | "aurotrone" = "codex") {
           models: { "openai/gpt-5.5": { agentRuntime: { id: runtime } } },
         },
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     agentDir: "/tmp/status-agent",
   };
 }
@@ -88,7 +88,7 @@ function usageSummary(updatedAt: number, providers: object[]) {
 }
 
 function explicitAgents(
-  entries: NonNullable<OConfig["agents"]>["entries"],
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
   systemAgentId?: string,
 ) {
   return {

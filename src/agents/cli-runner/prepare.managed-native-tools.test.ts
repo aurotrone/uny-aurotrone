@@ -4,7 +4,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveMcpLoopbackPolicyTools,
   resolveMcpLoopbackScopedTools,
@@ -64,7 +64,7 @@ beforeEach(() => {
     revokeMintedMcpLoopbackClientGrant: () => true,
     resolveMcpLoopbackPolicyTools,
     resolveMcpLoopbackScopedTools,
-    resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     getCliLiveSessionGeneration: () => undefined,
     loadManifestModelCatalog: () => [],
@@ -83,7 +83,7 @@ afterEach(async () => {
   cliBackendsTesting.resetDepsForTest();
 });
 
-it.each<[string, OConfig["tools"], string[], { apiKey: string }?]>([
+it.each<[string, AurotroneConfig["tools"], string[], { apiKey: string }?]>([
   ["allowed", { allow: ["read", "web_search"] }, ["Agent", "WebSearch"]],
   ["outside the allowlist", { allow: ["read"] }, ["Agent"]],
   ["denied by group", { deny: ["group:web"] }, ["Agent"]],
@@ -143,7 +143,7 @@ it.each<[string, OConfig["tools"], string[], { apiKey: string }?]>([
   },
 );
 
-it.each<[string, OConfig, string[]]>([
+it.each<[string, AurotroneConfig, string[]]>([
   ["by default", {}, ["WebSearch"]],
   ["with workspace-only files", { tools: { fs: { workspaceOnly: true } } }, ["WebSearch"]],
   [
@@ -171,9 +171,9 @@ it.each<[string, OConfig, string[]]>([
 
 const googleModelKey = {
   models: { providers: { google: { baseUrl: "", apiKey: "google-model-key", models: [] } } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
-it.each<[string, OConfig, string[], boolean]>([
+it.each<[string, AurotroneConfig, string[], boolean]>([
   ["a model-provider key keeps native search", googleModelKey, ["WebSearch"], false],
   [
     "a pinned provider wins",
@@ -200,7 +200,7 @@ it.each<[string, OConfig, string[], boolean]>([
     config: { session: { store: sessionTarget.storePath }, ...config },
   });
   expect(context.params.cliToolAvailability?.native).toEqual(native);
-  expect(context.params.cliToolAvailability?.Aurotrone.includes("web_search")).toBe(managed);
+  expect(context.params.cliToolAvailability?.openAuro.includes("web_search")).toBe(managed);
   await context.preparedBackend.cleanup?.();
 });
 

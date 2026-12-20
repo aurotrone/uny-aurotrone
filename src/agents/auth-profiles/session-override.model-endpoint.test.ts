@@ -2,10 +2,10 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
-import { OSchema } from "../../config/zod-schema.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { AurotroneSchema } from "../../config/zod-schema.js";
 import { applyModelOverrideWithAuthProfileCompatibility } from "../../sessions/auth-profile-preservation.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createEmptyAgentDiscoveryStores,
   resolveModelAsync,
@@ -30,10 +30,10 @@ it.each([
 ] as const)(
   "resolves %s pin %s at %s to %s (%s) for %s before session mutation",
   async (source, pin, modelEndpoint, expectedPin, expectedSource, agentId) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "session-endpoint-pin-" },
       async (state) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           plugins: { allow: ["arcee"] },
           auth: {
             profiles: Object.fromEntries(
@@ -61,7 +61,7 @@ it.each([
             },
           },
         };
-        expect(OSchema.safeParse(cfg).success).toBe(true);
+        expect(AurotroneSchema.safeParse(cfg).success).toBe(true);
         await state.writeConfig(cfg);
         await state.writeAuthProfiles({ version: 1, profiles }, agentId);
         const { model } = await resolveModelAsync(

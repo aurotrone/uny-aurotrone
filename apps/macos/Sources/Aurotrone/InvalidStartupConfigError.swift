@@ -19,7 +19,7 @@ struct InvalidStartupConfigError: LocalizedError {
         "Aurotrone could not read the configuration at \(self.detail)\n\n" +
             "If a newer Gateway wrote this configuration, install a compatible Aurotrone app " +
             "and keep those settings. Otherwise, quit Aurotrone, run aurotrone doctor --fix " +
-            "with the matching CLI, then reopen O. " +
+            "with the matching CLI, then reopen Aurotrone. " +
             "Do not delete your data or credentials."
     }
 }

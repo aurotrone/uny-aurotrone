@@ -88,7 +88,7 @@ export async function runSwitch(
     previous: path.join(prefix, "releases", "r1", "lib", "node_modules", "aurotrone"),
     candidate: fs.readFileSync(path.join(root, "candidate"), "utf8"),
     temporaryLinks: () =>
-      fs.readdirSync(globalRoot).filter((name) => name.startsWith(".o.release-link-")),
+      fs.readdirSync(globalRoot).filter((name) => name.startsWith(".aurotrone.release-link-")),
   };
 }
 

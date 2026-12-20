@@ -8,7 +8,7 @@ import type { ManagedWorktreeService } from "../agents/worktrees/service.js";
 import { makeWorktreeRecord } from "../agents/worktrees/service.test-support.js";
 import * as backoff from "../infra/backoff.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 
 type ListingOwnerFixture = {
@@ -24,7 +24,7 @@ type ListingOwnerFixture = {
 async function seedRecord(fixture: ListingOwnerFixture, id: string) {
   const record = makeWorktreeRecord(fixture.repo, id, {
     path: path.join(fixture.root, id),
-    branch: `o/${id}`,
+    branch: `aurotrone/${id}`,
     ownerKind: "manual",
   });
   await insertRegistryWorktree(fixture.env, record, { provisionedPaths: [] });
@@ -32,7 +32,7 @@ async function seedRecord(fixture: ListingOwnerFixture, id: string) {
 }
 
 async function changeOwner(fixture: ListingOwnerFixture, mode: "offline" | "embedded" | "gateway") {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await fixture.owner?.release();
   const target = mode === "embedded" ? { role: "agent-embedded" as const } : { port: fixture.port };
   const options = { env: fixture.env, ...target, allowInTests: true, timeoutMs: 0 };

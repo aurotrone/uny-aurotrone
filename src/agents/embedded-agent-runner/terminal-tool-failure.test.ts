@@ -23,7 +23,7 @@ describe("resolveEmbeddedRunTerminalToolFailure", () => {
           toolName: "exec",
           errorCode: "invalid_input",
           error:
-            "Unknown tool id: MCP.notes.read. Use o.tools.search to find a tool, o.tools.describe to inspect it, then o.tools.call with the exact id or name.",
+            "Unknown tool id: MCP.notes.read. Use aurotrone.tools.search to find a tool, aurotrone.tools.describe to inspect it, then aurotrone.tools.call with the exact id or name.",
         },
       }),
     ).toEqual({
@@ -36,7 +36,7 @@ describe("resolveEmbeddedRunTerminalToolFailure", () => {
   it("projects a failed resumed Code Mode run from the wait control", () => {
     expect(
       resolve(
-        "Unknown tool id: MCP.notes.read. Did you mean: MCP.notes.list? Use o.tools.search to find a tool, o.tools.describe to inspect it, then o.tools.call with the exact id or name.",
+        "Unknown tool id: MCP.notes.read. Did you mean: MCP.notes.list? Use aurotrone.tools.search to find a tool, aurotrone.tools.describe to inspect it, then aurotrone.tools.call with the exact id or name.",
         "wait",
         "invalid_input",
       ),
@@ -46,7 +46,7 @@ describe("resolveEmbeddedRunTerminalToolFailure", () => {
   it("recognizes the wrapped bridge error a live exec failure actually records", () => {
     expect(
       resolve(
-        "Error: Unknown tool id: MCP.notes.frobnicate. Did you mean: automations, browser? Use tools.search to find a tool, tools.describe to inspect it, then tools.call with the exact id or name.\n    at settle (o-code-mode:controller.js:125:49)\n",
+        "Error: Unknown tool id: MCP.notes.frobnicate. Did you mean: automations, browser? Use tools.search to find a tool, tools.describe to inspect it, then tools.call with the exact id or name.\n    at settle (aurotrone-code-mode:controller.js:125:49)\n",
         "exec",
         "internal_error",
       ),
@@ -78,7 +78,7 @@ describe("resolveEmbeddedRunTerminalToolFailure", () => {
   it("does not persist an identifier fragment that could be secret-shaped", () => {
     expect(
       resolve(
-        "Unknown tool id: MCP.sk_test_abcdefghijklmnopqrstuvwxyz.read. Did you mean: MCP.notes.read? Use o.tools.search to find a tool, o.tools.describe to inspect it, then o.tools.call with the exact id or name.",
+        "Unknown tool id: MCP.sk_test_abcdefghijklmnopqrstuvwxyz.read. Did you mean: MCP.notes.read? Use aurotrone.tools.search to find a tool, aurotrone.tools.describe to inspect it, then aurotrone.tools.call with the exact id or name.",
       ),
     ).toEqual(unknownTool("exec"));
   });

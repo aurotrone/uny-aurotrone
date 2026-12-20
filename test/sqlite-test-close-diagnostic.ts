@@ -7,7 +7,7 @@ declare module "vitest" {
 }
 
 export function sqliteTestAgentResources() {
-  return readGlobalSingleton(Symbol.for("o.agentDatabaseAsyncResources")) as
+  return readGlobalSingleton(Symbol.for("aurotrone.agentDatabaseAsyncResources")) as
     | {
         active: ReadonlySet<unknown>;
         closing: ReadonlyMap<unknown, Promise<void> | undefined>;

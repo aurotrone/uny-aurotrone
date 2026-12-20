@@ -6,7 +6,7 @@ import {
   resolveAgentMainSessionKey,
   type SessionEntry,
 } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveAgentDeliveryPlanWithSessionRoute } from "../../infra/outbound/agent-delivery.js";
 import { defaultRuntime, withoutRuntimeOutput } from "../../runtime.js";
 import { resolveSendPolicy } from "../../sessions/send-policy.js";
@@ -55,7 +55,7 @@ export function buildBareSessionResetResponse(params: {
 }
 
 export async function resolveBareSessionResetResult(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   context: GatewayRequestHandlerOptions["context"];
   reason: "new" | "reset";
   sessionId?: string;
@@ -176,7 +176,7 @@ export async function loadBareSessionResetDeliverySession(params: {
   sessionKey: string;
   agentId?: string;
 }): Promise<{
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry?: SessionEntry;
   agentId: string;
 }> {

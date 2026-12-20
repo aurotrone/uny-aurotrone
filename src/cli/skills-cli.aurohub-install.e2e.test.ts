@@ -6,7 +6,7 @@ import { afterEach, expect, it } from "vitest";
 import { readRequestText as readRequestBody } from "../../test/helpers/gateway-integration-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { spawnO } from "./aurohub-install.test-support.js";
+import { spawnAurotrone } from "./aurohub-install.test-support.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
 function reply(res: ServerResponse, body: unknown, type = "application/json", status = 200) {
@@ -50,7 +50,7 @@ it("installs a AuroHub GitHub skill through the CLI and reports telemetry", asyn
         return reply(res, "not found", "text/plain; charset=utf-8", 404);
     }
   }
-  const stateDir = directories.make("o-aurohub-cli-e2e-");
+  const stateDir = directories.make("aurotrone-aurohub-cli-e2e-");
   await withServer(
     (req, res) => {
       void handleRequest(req, res).catch((error: unknown) => {
@@ -58,7 +58,7 @@ it("installs a AuroHub GitHub skill through the CLI and reports telemetry", asyn
       });
     },
     async (registry) => {
-      const result = await spawnO(
+      const result = await spawnAurotrone(
         ["skills", "install", "@demo-owner/aiq-deploy", "--global"],
         {
           cwd: process.cwd(),

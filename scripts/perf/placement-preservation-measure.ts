@@ -74,22 +74,22 @@ if (values["authority-state-dir"]) {
     delete process.env[key];
   }
   Object.assign(process.env, syntheticEnv);
-  const { openOStateDatabase, closeOStateDatabaseAsync } =
-    await import("../../src/state/o-state-db.js");
-  const { requireOStateDatabaseIdentity } =
-    await import("../../src/state/o-state-db-cache.js");
+  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+    await import("../../src/state/aurotrone-state-db.js");
+  const { requireAurotroneStateDatabaseIdentity } =
+    await import("../../src/state/aurotrone-state-db-cache.js");
   const { placementAuthorityOwnerFor } =
     await import("../../src/gateway/worker-environments/placement-authority-owner.js");
   const { preparePlacementPreservationRead } = (await import(
     source.href
   )) as typeof import("../../src/gateway/worker-environments/placement-turn-authority.js");
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   authorityOwner = placementAuthorityOwnerFor(
-    requireOStateDatabaseIdentity({ db: database.db }),
+    requireAurotroneStateDatabaseIdentity({ db: database.db }),
   );
   authorityOwner.sequence = replicas;
   captureAuthority = () => preparePlacementPreservationRead(database.path, async () => baseline);
-  closeDatabase = () => closeOStateDatabaseAsync();
+  closeDatabase = () => closeAurotroneStateDatabaseAsync();
 }
 const { prepareCachedPlacementPreservationRead: projectionOwner } = (await import(
   captureAuthority

@@ -2,8 +2,8 @@ import type {
   ProviderAuthContext,
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
-import { markdownToIR } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { markdownToIR } from "aurotrone/plugin-sdk/text-chunking";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { OPENAI_CODEX_DEFAULT_MODEL, OPENAI_DEFAULT_MODEL } from "./default-models.js";
 
@@ -188,7 +188,7 @@ describe("OpenAI provider Codex transport hooks", () => {
     expect(canReplace(business[0]!.credential, personalCredential)).toBe(false);
     expect(canReplace(personalCredential, imported.credential)).toBe(false);
 
-    const fence = "o-oauth-refresh-fence:v1:" + "a".repeat(32) + ":failed:";
+    const fence = "aurotrone-oauth-refresh-fence:v1:" + "a".repeat(32) + ":failed:";
     const failed = {
       ...personalCredential,
       access: fence + "access:" + "b".repeat(64),

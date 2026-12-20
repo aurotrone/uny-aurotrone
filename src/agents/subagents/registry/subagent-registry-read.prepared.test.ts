@@ -1,9 +1,9 @@
 import { aroundEach, describe, expect, it, vi } from "vitest";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import {
-  createOTestState,
-  withOTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import {
   configureMockSubagentRegistryPersistence,
   createSubagentRunRecord,
@@ -84,7 +84,7 @@ function readLatest() {
   );
 }
 aroundEach((runTest) =>
-  withOTestState(
+  withAurotroneTestState(
     { env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       subagentRuns.clear();
@@ -251,8 +251,8 @@ describe("prepared subagent publication ownership", () => {
     const original = runMap(retained);
     saveSubagentRegistryToSqlite(original);
     await restore();
-    const other = await createOTestState({
-      prefix: "o-subagent-other-",
+    const other = await createAurotroneTestState({
+      prefix: "aurotrone-subagent-other-",
       applyEnv: false,
     });
     try {

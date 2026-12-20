@@ -1,4 +1,4 @@
-import type { loadAuthProfileStoreForSecretsRuntime as loadStore } from "o/plugin-sdk/agent-runtime";
+import type { loadAuthProfileStoreForSecretsRuntime as loadStore } from "aurotrone/plugin-sdk/agent-runtime";
 import { fingerprintTokenAuthProfileCacheKey } from "./auth-cache-key.js";
 
 export type AuthProfileStore = ReturnType<typeof loadStore>;

@@ -1,4 +1,4 @@
-import { defineBundledChannelEntry } from "o/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
 import { registerClickClackDiscussions } from "./runtime-api.js";
 
 export default defineBundledChannelEntry({

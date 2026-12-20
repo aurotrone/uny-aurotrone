@@ -4,15 +4,15 @@ import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-stor
 import { isSecretValueRegisteredForRedaction as isRegistered } from "../../logging/secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "../../logging/secret-redaction-registry.test-support.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { resolveSecretRefString } from "../resolve.js";
 import { resolveSecretSentinel } from "../sentinel.js";
 import {
@@ -31,7 +31,7 @@ import {
 } from "./secret-store.js";
 
 const scope = { kind: "team" } as const;
-let state: OTestState;
+let state: AurotroneTestState;
 
 function entry(name: string, value: string, options: Partial<SecretStoreWriteEntry> = {}) {
   return { name, value, kind: "secret" as const, ...options };
@@ -68,7 +68,7 @@ function spyOnCallerSql(includeRun = true) {
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "secret-metadata-worker-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "secret-metadata-worker-", applyEnv: true });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -165,7 +165,7 @@ it("loads only named protected rows with their host policy in a worker snapshot"
 });
 
 it("rejects oversized value and exec replies without returning partial secrets", async () => {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const insert = db.prepare(
     "INSERT INTO secret_store_entries (scope_kind, scope_id, name, kind, value, created_at_ms, updated_at_ms) VALUES ('team', '', ?, 'env', ?, 1, 1)",
   );
@@ -190,7 +190,7 @@ it("rejects oversized value and exec replies without returning partial secrets",
 });
 
 it("sets, lists, rolls back, and deletes metadata in FIFO order without caller-thread SQL", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   await closeDatabase();
   const assertNoCallerSql = spyOnCallerSql();
   const original = {
@@ -244,9 +244,9 @@ it("sets, lists, rolls back, and deletes metadata in FIFO order without caller-t
 it.each(["transaction", "commit"] as const)(
   "rolls back a batch when current host authority is withdrawn at %s",
   async (withdrawAt) => {
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const stages: string[] = [];
-    const operation = runOStateWorkerOperation(
+    const operation = runAurotroneStateWorkerOperation(
       context,
       (owner) =>
         owner.execute({

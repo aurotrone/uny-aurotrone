@@ -1,14 +1,14 @@
 import type {
   AgentHarnessV2,
   AgentHarnessSessionForkResult,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   isRecord,
   normalizeOptionalString,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexSessionCatalogControlFactory } from "../session-catalog-types.js";
 import { codexLastTerminalTurnId, codexUpstreamBaseline } from "../session-upstream-marker.js";
 import { forkCanonicalCodexSession } from "./canonical-session-fork.js";
@@ -40,7 +40,7 @@ export async function forkCodexUpstreamSession(
     bindingStore: CodexAppServerBindingStore;
     controlFactory: CodexSessionCatalogControlFactory;
     harnessRuntimeId: string;
-    resolveConfig?: () => OConfig | undefined;
+    resolveConfig?: () => AurotroneConfig | undefined;
     runtime: PluginRuntime;
   },
 ): Promise<AgentHarnessSessionForkResult> {

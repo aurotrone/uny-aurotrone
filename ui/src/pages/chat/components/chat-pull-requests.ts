@@ -8,7 +8,7 @@ import type { GitHubPublicationView } from "../../../lib/sessions/github-publica
 import { getSafeLocalStorage } from "../../../local-storage.ts";
 import type { ChatPullRequestsProps } from "./chat-pull-request-shared.tsx";
 
-const DISMISSED_STORAGE_KEY = "o.chat.dismissedPullRequests";
+const DISMISSED_STORAGE_KEY = "aurotrone.chat.dismissedPullRequests";
 const DISMISSED_SESSION_LIMIT = 20;
 
 export function chatPullRequestId(

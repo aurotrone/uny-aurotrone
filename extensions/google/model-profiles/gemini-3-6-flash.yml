@@ -8,7 +8,7 @@ metadata:
       revision: 1c36928b4495234a6685a4428086eaa58d6ede89
     - uri: https://github.com/aurotrone/aurotrone/blob/1c36928b4495234a6685a4428086eaa58d6ede89/extensions/google/provider-policy.ts#L148-L179
       revision: 1c36928b4495234a6685a4428086eaa58d6ede89
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [google]
   runtimes: [embedded]

@@ -2,9 +2,9 @@ import {
   createEmptyPluginRegistry,
   createStartAccountContext,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setZaloRuntime } from "../runtime-api.js";
 import { resolveZaloAccount } from "./accounts.js";

@@ -1,8 +1,8 @@
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import type { EngineConnection } from "./sql-connection.js";
 import {
   createSqliteAuditRecordKernel,
@@ -11,7 +11,7 @@ import {
 } from "./sqlite-audit-record.kernel.js";
 
 export function createSqliteAuditRecordStore<T>(
-  options: OStateDatabaseOptions & { scope: string; maxEntries: number },
+  options: AurotroneStateDatabaseOptions & { scope: string; maxEntries: number },
 ) {
   const scope = options.scope;
   const maxEntries = Math.max(1, Math.floor(options.maxEntries));
@@ -21,27 +21,27 @@ export function createSqliteAuditRecordStore<T>(
   return {
     upsert(key: string, value: T, createdAt = Date.now()): void {
       const record = prepare({ key, value, createdAt });
-      runOStateWriteTransaction(({ db }) => kernel(db).upsert(record), options);
+      runAurotroneStateWriteTransaction(({ db }) => kernel(db).upsert(record), options);
     },
     registerLegacyMany(records: readonly SqliteAuditRecordEntry<T>[]): void {
       const prepared = records.map(prepare);
       if (prepared.length === 0) {
         return;
       }
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => kernel(db).registerLegacyMany(prepared),
         options,
       );
     },
     entries() {
-      return kernel(openOStateDatabase(options).db).entries();
+      return kernel(openAurotroneStateDatabase(options).db).entries();
     },
     latest(params: { limit: number; beforeSequence?: number }) {
       const limit = Math.max(0, Math.floor(params.limit));
       if (limit === 0) {
         return [];
       }
-      return kernel(openOStateDatabase(options).db).latest({ ...params, limit });
+      return kernel(openAurotroneStateDatabase(options).db).latest({ ...params, limit });
     },
   };
 }

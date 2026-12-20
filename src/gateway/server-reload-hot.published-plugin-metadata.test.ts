@@ -13,7 +13,7 @@ import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as cronRuntime from "./server-cron.js";
 import {
   createDefaultGatewayReloadState,
@@ -34,7 +34,7 @@ afterEach(() => {
 it("uses published plugin metadata when restarting cron", async () => {
   setActivePluginRegistry(registry);
   using loadMetadata = vi.spyOn(pluginMetadata, "loadPluginMetadataSnapshot");
-  await withOTestState({ label: "post-commit-plugin-metadata" }, async () => {
+  await withAurotroneTestState({ label: "post-commit-plugin-metadata" }, async () => {
     const owner = "memory-owner";
     const config = { plugins: { slots: { memory: owner } } };
     setRuntimeConfigSnapshot(config);

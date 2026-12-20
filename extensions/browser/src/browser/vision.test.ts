@@ -12,12 +12,12 @@ const { describeImage, normalize, save } = vi.hoisted(() => ({
   normalize: vi.fn(),
   save: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-understanding-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>()),
   describeImageFile: describeImage,
 }));
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   saveMediaBuffer: save,
 }));
 vi.mock("./screenshot.js", async (importOriginal) => ({

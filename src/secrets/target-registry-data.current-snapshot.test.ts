@@ -37,7 +37,7 @@ function writeChannelContract(
   ownership: "channelConfigs" | "channels" = "channels",
   targetId = `channels.${channelId}.token`,
 ) {
-  const rootDir = makeTrackedTempDir("o-target-registry-channel", tempDirs);
+  const rootDir = makeTrackedTempDir("aurotrone-target-registry-channel", tempDirs);
   fs.writeFileSync(
     path.join(rootDir, "secret-contract-api.cjs"),
     `module.exports = { secretTargetRegistryEntries: [${JSON.stringify({
@@ -172,7 +172,7 @@ describe("getSecretTargetRegistry metadata reuse", () => {
       const missing = {
         ...broken,
         id: "missing",
-        rootDir: makeTrackedTempDir("o-target-registry-missing", tempDirs),
+        rootDir: makeTrackedTempDir("aurotrone-target-registry-missing", tempDirs),
       };
       const failure = "Unable to resolve bundled plugin public surface fixture dependency failed";
       fs.writeFileSync(
@@ -209,7 +209,7 @@ describe("getSecretTargetRegistry metadata reuse", () => {
     "reports a rejected contract boundary during source generation after runtime cached the rejection",
     async () => {
       const record = writeChannelContract("blocked");
-      const outsideDir = makeTrackedTempDir("o-contract-outside", tempDirs);
+      const outsideDir = makeTrackedTempDir("aurotrone-contract-outside", tempDirs);
       fs.linkSync(
         path.join(record.rootDir, "secret-contract-api.cjs"),
         path.join(outsideDir, "linked-contract.cjs"),
@@ -246,7 +246,7 @@ describe("getSecretTargetRegistry metadata reuse", () => {
   });
 
   it("preserves plugin, array, and record identity across discovery, setup, and apply", async () => {
-    const rootDir = makeTrackedTempDir("o-target-registry-plugin-identity", tempDirs);
+    const rootDir = makeTrackedTempDir("aurotrone-target-registry-plugin-identity", tempDirs);
     const pluginContracts = [
       { id: "foo.config.bar", secretPath: "token", refId: "DOTTED_TOKEN" },
       { id: "foo", secretPath: "bar.config.token", refId: "NESTED_TOKEN" },
@@ -266,7 +266,7 @@ describe("getSecretTargetRegistry metadata reuse", () => {
         configSchema: { type: "object", additionalProperties: true },
         configContracts: { secretInputs: { paths: [{ path: secretPath }] } },
       };
-      fs.writeFileSync(path.join(pluginRoot, "o.plugin.json"), JSON.stringify(manifest));
+      fs.writeFileSync(path.join(pluginRoot, "aurotrone.plugin.json"), JSON.stringify(manifest));
       return createPluginManifestRecordFixture({
         ...manifest,
         origin: "config",

@@ -114,7 +114,7 @@ function installSessionCreateTestMocks() {
 export function setupPersistentSessionCreateTestHarness() {
   let dir: string | undefined;
   const { openClient } = setupSessionCreateTestHarness(async (makeTempDir) => {
-    dir = await fs.realpath(makeTempDir("o-session-create-persistent-"));
+    dir = await fs.realpath(makeTempDir("aurotrone-session-create-persistent-"));
   });
   afterEach(async () => {
     if (dir) {

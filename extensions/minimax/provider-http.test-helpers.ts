@@ -1,10 +1,10 @@
-import { getProviderHttpMocks } from "o/plugin-sdk/provider-http-test-mocks";
+import { getProviderHttpMocks } from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import { beforeEach, expect } from "vitest";
 
 export {
   getProviderHttpMocks as getMinimaxProviderHttpMocks,
   installProviderHttpMockCleanup as installMinimaxProviderHttpMockCleanup,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 
 const minimaxProviderHttpMocks = getProviderHttpMocks();
 
@@ -72,4 +72,4 @@ export function loadMinimaxMusicGenerationProviderModule() {
 export function loadMinimaxVideoGenerationProviderModule() {
   return import("./video-generation-provider.js");
 }
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";

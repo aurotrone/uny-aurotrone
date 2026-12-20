@@ -1,7 +1,7 @@
 import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
 import { describe, expect, it, vi } from "vitest";
 import { createCronRegressionState } from "../../test/helpers/cron/service-regression-fixtures.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { setupCronServiceSuite } from "./service.test-harness.js";
 import { start } from "./service/ops-lifecycle.js";
@@ -13,7 +13,7 @@ import { cronStoreKey } from "./store/key.js";
 import type { CronJob, CronStoredJob } from "./types.js";
 
 const { logger: noopLogger, makeStorePath } = setupCronServiceSuite({
-  prefix: "o-cron-overflow-",
+  prefix: "aurotrone-cron-overflow-",
   baseTimeIso: "2025-12-13T17:00:00.000Z",
 });
 
@@ -164,7 +164,7 @@ describe("CronService startup catch-up repair scoping", () => {
     const enqueueSessionEvent = vi.fn((_text: string, context?: { contextKey?: string }) => {
       if (context?.contextKey && deferredAutoDisableReasons.has(context.contextKey)) {
         if (!order.includes("persist")) {
-          const rows = openOStateDatabase()
+          const rows = openAurotroneStateDatabase()
             .db.prepare(
               "SELECT state_json AS stateJson FROM cron_jobs WHERE store_key = ? AND job_id IN (?, ?) ORDER BY job_id",
             )

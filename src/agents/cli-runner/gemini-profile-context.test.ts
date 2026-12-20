@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CliBackendConfig } from "../../plugins/cli-backend.types.js";
 import { resolvePluginSetupCliBackend } from "../../plugins/setup-registry.js";
 import { testing as cliBackendsTesting } from "../cli-backends.test-support.js";
@@ -15,7 +15,7 @@ import { makeRunAgentAttemptParams } from "../command/attempt-execution.cli.test
 import { buildCommonCommandRunParams } from "../command/attempt-run-params.js";
 import { runWithModelFallback } from "../model-fallback-runner.js";
 import { prepareCandidateModelProfile } from "../model-profile-selection.js";
-import { prepareOModelProfiles } from "../model-profile.js";
+import { prepareAurotroneModelProfiles } from "../model-profile.js";
 import { buildCliSessionBinding } from "./cli-run-settlement.js";
 import { executePreparedCliRun } from "./execute.js";
 import {
@@ -61,7 +61,7 @@ beforeEach(() => {
     isWorkspaceBootstrapPending: async () => false,
     resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
     getActiveMcpLoopbackRuntime: () => undefined,
-    resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     getCliLiveSessionGeneration: () => undefined,
     loadManifestModelCatalog: () => [],
   });
@@ -99,9 +99,9 @@ async function prepareTurn(
 ) {
   const { dir, sessionTarget } = fixture.session;
   const { model = modelId, preparedModelProfile, ...runOverrides } = overrides;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
-      defaults: { workspace: dir, modelProfile: "o/gpt-5" },
+      defaults: { workspace: dir, modelProfile: "aurotrone/gpt-5" },
       entries: { main: { modelProfile: automatic ? "auto" : undefined } },
     },
     plugins: { enabled: false },
@@ -130,7 +130,7 @@ async function prepareTurn(
     ? preparedModelProfile
     : selected;
   expect(selected.modelProfile.resolved.profileId).toBe(
-    automatic ? "o/base" : "o/gpt-5",
+    automatic ? "aurotrone/base" : "aurotrone/gpt-5",
   );
   const common = buildCommonCommandRunParams(params, {
     disableTools: false,
@@ -221,7 +221,7 @@ it.for([
       expect(prompt.indexOf(caller)).toBeLessThan(prompt.indexOf(message));
       expect(prompt.indexOf(message)).toBeLessThan(prompt.indexOf(turnInstructions));
     }
-    expect(prompt).not.toContain("You are a personal assistant running inside O.");
+    expect(prompt).not.toContain("You are a personal assistant running inside Aurotrone.");
     expect(prompt).not.toContain("No Aurotrone tool list is injected");
     expect(prompt.split("<persona_latch>")).toHaveLength(automatic ? 1 : 2);
     expect(prompt.split("Warm, collaborative, quietly supportive teammate.")).toHaveLength(
@@ -287,7 +287,7 @@ function fixtureProfile(
   model: string,
   instructions: { text: string } | { file: { path: string } },
 ) {
-  return prepareOModelProfiles(
+  return prepareAurotroneModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
@@ -371,7 +371,7 @@ it("forwards each Gemini profile through process resume and model fallback", asy
           cliSessionBinding: binding,
           preparedModelProfile: {
             modelProfile: fixtureProfile(model, { text: marker(model) }),
-            selection: { agent: "auto", defaults: "o/gpt-5" },
+            selection: { agent: "auto", defaults: "aurotrone/gpt-5" },
             policy: undefined,
           },
         }),
@@ -408,7 +408,7 @@ it("rejects unsupported profile files through actual preparation", async () => {
     prepareTurn(false, caller, {
       preparedModelProfile: {
         modelProfile,
-        selection: { defaults: "o/gpt-5" },
+        selection: { defaults: "aurotrone/gpt-5" },
         policy: undefined,
       },
     }),

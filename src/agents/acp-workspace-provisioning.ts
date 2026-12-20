@@ -1,6 +1,6 @@
 import { resolveAcpSessionCwd } from "@aurotrone/acp-core/runtime/session-identifiers";
 import type { SessionAcpMeta } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   isImplicitAcpWorkspaceCandidate,
   resolveAgentWorkspaceProvisioning,
@@ -8,7 +8,7 @@ import {
 } from "./agent-scope-config.js";
 
 export async function resolveAcpAgentWorkspaceProvisioningForTurn(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   workspaceDir?: string;
   cwd?: string;

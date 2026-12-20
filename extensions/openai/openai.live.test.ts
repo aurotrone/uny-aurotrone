@@ -2,23 +2,23 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import OpenAI from "openai";
-import type { ResolvedTtsConfig } from "o/plugin-sdk/agent-runtime";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { coerceErrorMessage as formatLiveOpenAIError } from "o/plugin-sdk/error-runtime";
+import type { ResolvedTtsConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { coerceErrorMessage as formatLiveOpenAIError } from "aurotrone/plugin-sdk/error-runtime";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   normalizeTranscriptForMatch,
   runRealtimeSttLiveTest,
-} from "o/plugin-sdk/provider-test-contracts";
+} from "aurotrone/plugin-sdk/provider-test-contracts";
 import {
   isOverloadedErrorMessage,
   isServerErrorMessage,
   isTimeoutErrorMessage,
-} from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { createReferencePng as createSyntheticPng } from "../test-support/generation-live-test-helpers.js";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
@@ -83,7 +83,7 @@ function resolveLiveOpenAISkipReason(error: unknown): string | null {
   return null;
 }
 
-function createLiveConfig(): OConfig {
+function createLiveConfig(): AurotroneConfig {
   return createModelProviderConfig({
     openai: {
       apiKey: OPENAI_API_KEY,

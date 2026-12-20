@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveExplicitLiveModelCandidates } from "../gateway/gateway-models.profiles.live.test-helpers.js";
 import { loadPluginManifest } from "../plugins/manifest.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -24,7 +24,7 @@ const metadataPlugins = ["deepseek", "xai"].map((id) => {
   return Object.assign(loaded.manifest, { rootDir, source: path.join(rootDir, "index.ts") });
 });
 let metadataSnapshot: ReturnType<typeof createPluginMetadataSnapshotFixture>;
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: {
     enabled: true,
     allow: ["deepseek", "xai"],

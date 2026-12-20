@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderRuntimePluginHandle } from "../plugins/provider-hook-runtime.js";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 import { resolveProviderReasoningOutputModeWithPlugin } from "../plugins/provider-runtime.js";
@@ -7,7 +7,7 @@ import { resolveProviderReasoningOutputModeWithPlugin } from "../plugins/provide
 export function isReasoningTagProvider(
   provider: string | undefined | null,
   options?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     env?: NodeJS.ProcessEnv;
     modelId?: string;

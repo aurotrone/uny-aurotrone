@@ -89,7 +89,7 @@ export function runGh(args) {
   const route =
     args[0] === "run"
       ? "run view " + args[2]
-      : args[1]?.replace(/^repos\/o\/o\//u, "");
+      : args[1]?.replace(/^repos\/aurotrone\/aurotrone\//u, "");
   process.stdout.write(response(route, "gh"));
 }
 
@@ -121,7 +121,7 @@ if (process.env.NPM_CLI_ENTRYPOINT && import.meta.url !== pathToFileURL(process.
     }
     return new Response(
       Uint8Array.from(
-        response(url.pathname.replace(/^\/repos\/o\/o\//u, "") + url.search, "fetch"),
+        response(url.pathname.replace(/^\/repos\/aurotrone\/aurotrone\//u, "") + url.search, "fetch"),
       ),
     );
   };

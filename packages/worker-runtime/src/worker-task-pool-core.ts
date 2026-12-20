@@ -60,7 +60,7 @@ import type {
 } from "./worker-task-pool.types.js";
 
 const runInWorkerPoolContext = AsyncLocalStorage.snapshot();
-const memoryPressure = channel("o.memory.critical");
+const memoryPressure = channel("aurotrone.memory.critical");
 
 type WorkerReply<Output> = { status: "ok"; value: Output } | { status: "failed"; error: string };
 export class WorkerTaskPoolCore<Input, Output> {

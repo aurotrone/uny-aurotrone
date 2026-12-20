@@ -15,7 +15,7 @@ const visit = (id: string, profile: string, runId: string) => ({
   toolCallId: id,
   toolName: "browser",
   content: "Page inspected.",
-  __o: { id, runId },
+  __aurotrone: { id, runId },
   details: {
     browserTab: { target: "host", profile, targetId: id, url, title: "Fix completed chat work" },
   },
@@ -28,11 +28,11 @@ const history = [
     ...openAiAuthor,
     content: "The pull request is published.",
     stopReason: "stop",
-    __o: { runId: "first-run" },
+    __aurotrone: { runId: "first-run" },
   },
   {
     role: "assistant",
-    content: "Published o/o#197528.",
+    content: "Published aurotrone/aurotrone#197528.",
     provider: "aurotrone",
     model: "gateway-publication",
     stopReason: "stop",
@@ -44,7 +44,7 @@ const history = [
     ...openAiAuthor,
     content: "Verified [PR #197528](" + url + "). The fix is ready for review.",
     stopReason: "stop",
-    __o: { runId: "second-run" },
+    __aurotrone: { runId: "second-run" },
   },
 ].map((message, index) => Object.assign(message, { timestamp: 1_800_000_000_000 + index * 1_000 }));
 
@@ -73,14 +73,14 @@ suite.define(() => {
               work.first(),
             ]),
           );
-          expect(await thread.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await gateway.getRequests("browser.request")).toHaveLength(0);
           const composer = page.locator(".agent-chat__composer-combobox textarea");
           await composer.fill("Keep this draft while I inspect the work.");
           await work.first().click();
           const tool = thread.locator(".chat-tool-msg-summary").first();
           await tool.waitFor();
-          expect(await thread.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
           await tool.click();
           const output = thread.locator(".chat-tool-msg-body").first();
           await output.getByText("Page inspected.", { exact: true }).waitFor();
@@ -88,15 +88,15 @@ suite.define(() => {
             path.join(directory, "expanded.png"),
             await takeControlUiElementScreenshot(page, page.locator(".chat-main"), [output]),
           );
-          expect(await thread.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await gateway.getRequests("browser.request")).toHaveLength(0);
           expect(await gateway.getRequests("controlUi.linkPreview")).toHaveLength(0);
           await work.first().click();
-          await expect.poll(() => thread.locator("o-browser-tab-card").count()).toBe(0);
+          await expect.poll(() => thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await composer.inputValue()).toBe("Keep this draft while I inspect the work.");
           await page.reload();
           await reply.waitFor();
-          expect(await thread.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await thread.locator('a[href="' + url + '"]').count()).toBeGreaterThan(0);
         },
       );

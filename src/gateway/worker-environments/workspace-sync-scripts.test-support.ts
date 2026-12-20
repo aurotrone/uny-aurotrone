@@ -63,7 +63,7 @@ export async function initializeScriptGitWorkspace(workspace: string, stagedPath
       "-c",
       "user.name=Aurotrone Test",
       "-c",
-      "user.email=test@o.invalid",
+      "user.email=test@aurotrone.invalid",
       "commit",
       "--quiet",
       "-m",

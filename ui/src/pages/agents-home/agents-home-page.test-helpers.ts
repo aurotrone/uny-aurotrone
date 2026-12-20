@@ -212,7 +212,7 @@ export function createPage(options: PageOptions = {}) {
       hello: {
         ...gatewayHelloForMethods(
           [
-            "o.chat",
+            "aurotrone.chat",
             "templates.catalog.search",
             "templates.catalog.detail",
             "templates.add.apply",

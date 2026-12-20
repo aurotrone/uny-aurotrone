@@ -3,7 +3,7 @@ import {
   createEmptyPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useTelegramHttpFixture } from "../send.telegram-http.test-support.js";
 import { deliverReplies } from "./delivery.js";

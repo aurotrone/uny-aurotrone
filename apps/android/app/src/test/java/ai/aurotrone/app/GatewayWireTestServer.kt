@@ -1,8 +1,8 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayRequestRejected
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

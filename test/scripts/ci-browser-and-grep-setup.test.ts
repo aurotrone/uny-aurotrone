@@ -17,8 +17,8 @@ const browser = parse(readFileSync(".github/actions/setup-playwright-chromium/ac
 it.each([
   ["ci", "security-fast", "Check main push ratchets and protocol additions", ".ci-harness"],
   [
-    "o-npm-preflight",
-    "check_o_npm_stage",
+    "aurotrone-npm-preflight",
+    "check_aurotrone_npm_stage",
     "Check source, test types, and architecture",
     ".release-harness",
   ],
@@ -49,7 +49,7 @@ describe.skipIf(process.platform === "win32")("CI browser and grep setup", () =>
     "%s with real curl",
     async ([, failures, corrupt, attempts, status, stalled], { command, signal }) => {
       await command.lifetime.run(async () => {
-        const root = command.createTempDir("o-ripgrep-retry-");
+        const root = command.createTempDir("aurotrone-ripgrep-retry-");
         const directory = "ripgrep-15.2.0-x86_64-unknown-linux-musl";
         mkdirSync(path.join(root, directory));
         writeFileSync(
@@ -139,7 +139,7 @@ describe.skipIf(process.platform === "win32")("CI browser and grep setup", () =>
   );
 
   it.each(["15.2.0", "14.1.1", undefined])("checks runner rg %s against the CI pin", (version) => {
-    const root = tempDirs.make("o-grep-setup-");
+    const root = tempDirs.make("aurotrone-grep-setup-");
     const bin = path.join(root, "bin");
     mkdirSync(bin);
     const githubPath = path.join(root, "github-path");
@@ -196,7 +196,7 @@ describe.skipIf(process.platform === "win32")("CI browser and grep setup", () =>
   });
 
   it.each(["X64", "ARM64"])("keys Chromium by installed target version and %s", (arch) => {
-    const root = tempDirs.make("o-browser-cache-");
+    const root = tempDirs.make("aurotrone-browser-cache-");
     const packageDir = path.join(root, "ui/node_modules/playwright");
     mkdirSync(packageDir, { recursive: true });
     writeFileSync(path.join(root, "ui/package.json"), '{"devDependencies":{"playwright":"*"}}');

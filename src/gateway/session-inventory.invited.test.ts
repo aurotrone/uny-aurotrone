@@ -6,10 +6,10 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { withCurrentSessionListRows } from "./session-list-read-result.js";
 import { prepareProjectedSessionPresentation } from "./session-row-presentation.js";
@@ -26,7 +26,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["profile", "actor"] as const)(
   "uses current invited membership for %s inventory, linked children, and buffered enrichment",
   async (principal) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       const owner = ensureProfileForEmail("owner@inventory.test");
       const member = ensureProfileForEmail("member@inventory.test");
@@ -139,7 +139,7 @@ it.each(["profile", "actor"] as const)(
 );
 
 it("authorizes linked children from the physical lineage store, not a duplicate key", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();
@@ -173,7 +173,7 @@ it("authorizes linked children from the physical lineage store, not a duplicate 
         { agentId: "main", key: child, storePath: workPath },
         { ...entry("linked"), parentSessionKey: parent },
       );
-      registerOAgentDatabase({ agentId: "main", path: workPath });
+      registerAurotroneAgentDatabase({ agentId: "main", path: workPath });
       for (const [sessionKey, storePath] of [
         [parent, workPath],
         [child, mainPath],

@@ -39,7 +39,7 @@ import {
   consumePreExecutionBlockedToolCall,
   wrapToolWithBeforeToolCallHook,
 } from "../agent-tools.before-tool-call.js";
-import { createOTools } from "../o-tools.js";
+import { createAurotroneTools } from "../aurotrone-tools.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import { createMessageTool } from "./message-tool-execution.js";
@@ -1403,7 +1403,7 @@ it.each([false, true])("respects a prepared catalog absence: %s", (preparedAbsen
 });
 it.each<{
   name: string;
-  options: Parameters<typeof createOTools>[0];
+  options: Parameters<typeof createAurotroneTools>[0];
   action: { target?: string; message: string };
   expected: Record<string, unknown>;
 }>([
@@ -1444,10 +1444,10 @@ it.each<{
     action: { message: "hi" },
     expected: { responsePrefixContext: { provider: "p", model: "m", thinkingLevel: "high" } },
   },
-])("forwards $name through createOTools", async ({ options, action, expected }) => {
+])("forwards $name through createAurotroneTools", async ({ options, action, expected }) => {
   mockSendResult({ channel: "slack", to: action.target ?? "channel:C123" });
   registerPlugins(createChannelPlugin({ id: "slack", actions: ["send"] }));
-  const tool = createOTools({ config: {}, agentChannel: "slack", ...options }).find(
+  const tool = createAurotroneTools({ config: {}, agentChannel: "slack", ...options }).find(
     (candidate) => candidate.name === "message",
   );
   await tool?.execute("1", { action: "send", channel: "slack", ...action });
@@ -2047,7 +2047,7 @@ describe("message tool boot-echo guard", () => {
         );
       }
     });
-    await withTempDir("o-boot-echo-", async (workspaceDir) => {
+    await withTempDir("aurotrone-boot-echo-", async (workspaceDir) => {
       await fs.writeFile(`${workspaceDir}/BOOT.md`, bootText);
       const { runBootOnce } = await import("../../gateway/boot.js");
       await expect(

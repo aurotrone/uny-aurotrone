@@ -2526,7 +2526,7 @@
           "done": "Ended FaceTime call"
         }
       },
-      "o_end_call": {
+      "aurotrone_end_call": {
         "default": {
           "action": "End voice call",
           "running": "Ending voice call",

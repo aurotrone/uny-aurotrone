@@ -108,7 +108,7 @@ export async function writeGallery(directory: string, capture: Capture) {
   await writeFile(
     path.join(directory, "index.html"),
     `<!doctype html><html lang="en"><meta charset="utf-8"><title>Control UI parity</title><style>body{font:16px system-ui;margin:2rem;background:#eee;color:#222}article{background:white;padding:1rem;margin:1rem 0}img{max-width:100%;max-height:700px;object-fit:contain}textarea{display:block;width:95%;height:5rem}button{padding:.7rem}h2{overflow-wrap:anywhere}</style><h1>Control UI parity</h1><p>Synthetic mock Gateway. Source ${escape(capture.source.head)}. ${capture.complete ? "Complete" : "Incomplete"} capture, ${capture.shots.length} shots.</p><button id="copy">Copy feedback</button><p id="copy-result" role="status"></p>${cards}<script>
-const key = 'o-parity-feedback-' + ${JSON.stringify(capture.catalog)};
+const key = 'aurotrone-parity-feedback-' + ${JSON.stringify(capture.catalog)};
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
 for (const input of document.querySelectorAll('textarea')) {
   input.value = saved[input.dataset.id] || '';

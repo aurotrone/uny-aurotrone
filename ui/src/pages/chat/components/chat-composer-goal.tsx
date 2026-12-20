@@ -84,7 +84,7 @@ export function ChatGoalActions(props: GoalPresentationProps) {
         {(action) => (
           <>
             {visibleAction(action) ? (
-              <o-tooltip
+              <aurotrone-tooltip
                 content={t(
                   action === "resume" && props.resumeBusy
                     ? "chat.goals.busy"
@@ -110,7 +110,7 @@ export function ChatGoalActions(props: GoalPresentationProps) {
                   <Icon name={goalActionIcons[action]} />
                   <span class="agent-chat__goal-action-label">{t(`chat.goals.${action}Chip`)}</span>
                 </button>
-              </o-tooltip>
+              </aurotrone-tooltip>
             ) : null}
           </>
         )}
@@ -150,7 +150,7 @@ function BlockedGoalResumeDialog(props: {
   const description = () =>
     t(lastNote() ? "chat.goals.blockedResumeDescription" : "chat.goals.blockedResumeWithoutNote");
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       label={title()}
       description={description()}
       prop:initialFocus={() => keepButton}
@@ -176,7 +176,7 @@ function BlockedGoalResumeDialog(props: {
             <textarea ref={(element) => (noteInput = element)} rows={3} maxlength={2_000} />
           </label>
         </div>
-        <o-modal-actions class="oc-dialog__footer">
+        <aurotrone-modal-actions class="oc-dialog__footer">
           <button
             ref={(element) => (keepButton = element)}
             class="btn"
@@ -193,9 +193,9 @@ function BlockedGoalResumeDialog(props: {
           >
             {t("chat.goals.retryGoal")}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </section>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }
 
@@ -268,7 +268,7 @@ function GoalCard(props: Omit<ChatGoalProps, "goal"> & { goal: SessionGoal }) {
           )}
         </span>
         <span class="agent-chat__goal-copy">
-          <o-tooltip prop:content={pauseReason() ?? ""} disabled={!pauseReason()}>
+          <aurotrone-tooltip prop:content={pauseReason() ?? ""} disabled={!pauseReason()}>
             <span
               class="agent-chat__goal-label"
               role="status"
@@ -276,7 +276,7 @@ function GoalCard(props: Omit<ChatGoalProps, "goal"> & { goal: SessionGoal }) {
             >
               {statusLabel()}
             </span>
-          </o-tooltip>
+          </aurotrone-tooltip>
           <span class="agent-chat__goal-objective">{props.goal.objective}</span>
         </span>
         <GoalElapsed goal={props.goal} class="agent-chat__goal-elapsed" />

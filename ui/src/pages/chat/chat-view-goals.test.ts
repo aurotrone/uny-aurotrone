@@ -119,7 +119,7 @@ it("exposes the pause reason in a keyboard-accessible tooltip and freezes elapse
   const label = goalPart("label");
   expect(label?.textContent).toBe("Goal paused");
   expect(label?.getAttribute("tabindex")).toBe("0");
-  expect(label?.closest("o-tooltip")?.content).toBe(pauseReason);
+  expect(label?.closest("aurotrone-tooltip")?.content).toBe(pauseReason);
   expect(text("detail-note")).toBe(pauseReason);
   expect(goalPart("icon")?.innerHTML).not.toBe(runningIcon);
   expect(goalPart("icon")?.getAttribute("aria-hidden")).toBe("true");
@@ -131,7 +131,7 @@ it("exposes the pause reason in a keyboard-accessible tooltip and freezes elapse
   renderGoal({ lastStatusNote: "Continuing after the pause" });
   const runningLabel = goalPart("label");
   expect(runningLabel?.hasAttribute("tabindex")).toBe(false);
-  expect(runningLabel?.closest("o-tooltip")?.content).toBe("");
+  expect(runningLabel?.closest("aurotrone-tooltip")?.content).toBe("");
 });
 
 it("restores goal actions and expansion after a transient missing session goal", async () => {

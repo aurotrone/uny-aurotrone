@@ -1,5 +1,5 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function chunkMatrixStateJson(
   value: string,

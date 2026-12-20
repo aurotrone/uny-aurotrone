@@ -1,15 +1,15 @@
 /// <reference lib="esnext.array" />
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import type {
   AssistantMessage,
   AssistantMessageEvent,
   Context,
   Model,
-} from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { assert, describe, expect, it, vi } from "vitest";
-import type manifest from "./o.plugin.json";
+import type manifest from "./aurotrone.plugin.json";
 import { wrapKimiProviderStream } from "./stream.js";
 
 function createFakeStream<T, E>(resultMessage: T, events: E[] = []) {
@@ -214,7 +214,7 @@ describe("kimi tool-call markup wrapper", () => {
     "isolates %s policy and default effort",
     async (changedId) => {
       vi.resetModules();
-      vi.doMock("./o.plugin.json", async (importOriginal) => {
+      vi.doMock("./aurotrone.plugin.json", async (importOriginal) => {
         const actual = await importOriginal<{ default: typeof manifest }>();
         const changed = structuredClone(actual.default);
         const row = changed.modelCatalog.providers.kimi.models.find(({ id }) => id === changedId);
@@ -256,7 +256,7 @@ describe("kimi tool-call markup wrapper", () => {
           });
         }
       } finally {
-        vi.doUnmock("./o.plugin.json");
+        vi.doUnmock("./aurotrone.plugin.json");
         vi.resetModules();
       }
     },

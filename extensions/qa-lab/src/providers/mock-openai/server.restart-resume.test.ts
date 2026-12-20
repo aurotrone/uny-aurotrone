@@ -1,4 +1,4 @@
-import { GATEWAY_RESTART_RESUME_TEXT } from "o/plugin-sdk/qa-runtime";
+import { GATEWAY_RESTART_RESUME_TEXT } from "aurotrone/plugin-sdk/qa-runtime";
 import { expect, it } from "vitest";
 import type { ResponsesInputItem } from "./mock-openai-contracts.js";
 import {

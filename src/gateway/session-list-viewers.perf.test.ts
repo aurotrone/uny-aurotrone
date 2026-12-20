@@ -24,7 +24,7 @@ import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plug
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as visibility from "../shared/session-list-visibility.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 import { setDisplayName } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
@@ -89,7 +89,7 @@ function patchEntry(
 }
 
 test("list search keeps resident assistant names without reading an all-archive order", async () => {
-  await withStateDirEnv("o-list-search-names-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-list-search-names-", async ({ stateDir }) => {
     const cfg = initialize({
       agents: { entries: { main: { identity: { name: "Sentinel" } } } },
     });
@@ -141,7 +141,7 @@ test("list search keeps resident assistant names without reading an all-archive 
 });
 
 test("profile reads reuse roster facets and select only associated rows after metadata churn", async () => {
-  await withStateDirEnv("o-list-profile-work-", async () => {
+  await withStateDirEnv("aurotrone-list-profile-work-", async () => {
     const cfg = initialize();
     const reader = viewer("reader");
     const selected = viewer("selected").authenticatedUserProfile!.profileId;
@@ -320,7 +320,7 @@ test("profile reads reuse roster facets and select only associated rows after me
 });
 
 test("reuses invited pages until committed membership changes their visible roster", async () => {
-  await withStateDirEnv("o-list-invited-", async () => {
+  await withStateDirEnv("aurotrone-list-invited-", async () => {
     const scopes = ["operator.read", "operator.write"] as const;
     const cfg = initialize({
       agents: { entries: { main: {}, work: {} } },
@@ -426,7 +426,7 @@ test("reuses invited pages until committed membership changes their visible rost
 });
 
 test("preserves viewer pages across publications while bounding shared predicate work", async () => {
-  await withStateDirEnv("o-list-viewer-golden-", async () => {
+  await withStateDirEnv("aurotrone-list-viewer-golden-", async () => {
     const cfg = initialize({
       agents: { entries: { main: {} }, defaults: { thinkingDefault: "off" as const } },
     });
@@ -545,7 +545,7 @@ test("preserves viewer pages across publications while bounding shared predicate
           patchEntry(store, "agent:main:b", { visibility: "shared" });
           await deleteSessionEntryLifecycle({
             agentId: "main",
-            storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+            storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
             archiveTranscript: false,
             target: { canonicalKey: "agent:main:c", storeKeys: ["agent:main:c"] },
           });
@@ -561,7 +561,7 @@ test("preserves viewer pages across publications while bounding shared predicate
 });
 
 test("refreshes cached lists after placement readiness and refuses disposed responses", async () => {
-  await withStateDirEnv("o-list-placement-readiness-", async () => {
+  await withStateDirEnv("aurotrone-list-placement-readiness-", async () => {
     const cfg = initialize();
     const alice = viewer("alice");
     const bob = ensureProfileForEmail("bob@placement.example");
@@ -667,7 +667,7 @@ test("refreshes cached lists after placement readiness and refuses disposed resp
 });
 
 test.each([true, false])("shares unchanged list selection (wire=%s)", async (wire) => {
-  await withStateDirEnv("o-list-selection-repeat-", async () => {
+  await withStateDirEnv("aurotrone-list-selection-repeat-", async () => {
     const cfg = initialize();
     const alice = viewer("alice");
     const bob = viewer("bob");
@@ -736,7 +736,7 @@ test.each([true, false])("shares unchanged list selection (wire=%s)", async (wir
 });
 
 test("indexed recall preserves pinned visibility without inventory paging", async () => {
-  await withStateDirEnv("o-search-selection-", async () => {
+  await withStateDirEnv("aurotrone-search-selection-", async () => {
     const cfg = initialize({ agents: { entries: { main: {}, work: {} } } });
     const requester = "agent:main:dashboard:requester";
     const archived = "agent:main:dashboard:archived";

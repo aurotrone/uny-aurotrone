@@ -1,8 +1,8 @@
 import { isToolAllowedByPolicyName } from "../agents/tool-policy-match.js";
 import { expandToolGroups, resolveToolProfilePolicy } from "../agents/tool-policy-shared.js";
-import type { TemplateOAgentSettings } from "./manifest-contract.js";
+import type { TemplateAurotroneAgentSettings } from "./manifest-contract.js";
 
-type TemplateToolSettings = NonNullable<TemplateOAgentSettings["tools"]>;
+type TemplateToolSettings = NonNullable<TemplateAurotroneAgentSettings["tools"]>;
 type TemplateToolProfileSelection = Omit<
   Pick<TemplateToolSettings, "profile" | "allow" | "alsoAllow" | "deny">,
   "profile"
@@ -46,8 +46,8 @@ export function resolveTemplateToolProfileSnapshot(
 }
 
 export function materializeTemplateToolProfile(
-  settings: TemplateOAgentSettings,
-): TemplateOAgentSettings {
+  settings: TemplateAurotroneAgentSettings,
+): TemplateAurotroneAgentSettings {
   const tools = settings.tools;
   if (!tools) {
     return settings;

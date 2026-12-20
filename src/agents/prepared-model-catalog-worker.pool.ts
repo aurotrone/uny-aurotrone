@@ -110,7 +110,7 @@ export class CatalogWorkerTaskPool extends WorkerTaskPool<CatalogTask, CatalogRe
           this.sourceCapture = await this.captures.createSource(
             0,
             { stateDir: resolveStateDir(this.env), placement: "state" },
-            "o-model-catalog-",
+            "aurotrone-model-catalog-",
           );
         } catch (error) {
           const failure = toErrorObject(error, "Catalog capture preparation failed");

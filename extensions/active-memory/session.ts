@@ -1,11 +1,11 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   deliveryContextFromSession,
   rethrowIncognitoSessionError,
   sessionDeliveryOrigin,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   ACTIVE_MEMORY_DEBUG_PREFIX,
   ACTIVE_MEMORY_STATUS_PREFIX,
@@ -21,7 +21,7 @@ export type ActiveMemorySessionSnapshot = {
 };
 
 export async function prepareActiveMemorySession(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   agentId: string;
   sessionKey?: string;
   sessionId?: string;
@@ -190,7 +190,7 @@ function sanitizeDebugText(text: string): string {
 }
 
 export async function persistPluginStatusLines(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   agentId: string;
   sessionKey?: string;
   statusLine?: string;

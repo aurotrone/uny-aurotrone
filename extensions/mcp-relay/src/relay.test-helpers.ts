@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import {
   GatewayControlUiIngressError,
   type GatewayControlUiIngressFactoryV2,
@@ -8,14 +8,14 @@ import {
   type GatewayIngressPrincipalOptionsV1,
   type GatewayIngressMessage,
   type GatewayIngressSocketV1,
-} from "o/plugin-sdk/gateway-ingress";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/gateway-ingress";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { onTestFinished, vi } from "vitest";
 import { identityFromPrivateKey, RelayError } from "./protocol.js";
 import { RelayService, type RelaySocket } from "./service.js";
@@ -106,7 +106,7 @@ export function createStateFixture(now = () => 0) {
   return {
     effects,
     runtime,
-    open: (url = "https://mcp.o.ai") => new RelayState(runtime, url, () => {}),
+    open: (url = "https://mcp.aurotrone.ai") => new RelayState(runtime, url, () => {}),
     seed: (value: unknown, key = "identity") => {
       rows.set(key, JSON.stringify(value));
     },
@@ -124,7 +124,7 @@ const VECTOR_PRIVATE_KEY = Buffer.from(
     "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
   "hex",
 ).toString("base64url");
-export const CHALLENGE = { type: "challenge", protocol: 1, nonce: NONCE, relay: "mcp.o.ai" };
+export const CHALLENGE = { type: "challenge", protocol: 1, nonce: NONCE, relay: "mcp.aurotrone.ai" };
 export const CLIENT = { id: "synthetic-client", name: "Synthetic client" };
 
 export function grantFixture(overrides: Partial<RelayGrant> = {}): RelayGrant {
@@ -252,7 +252,7 @@ export async function createTransportFixture(
     scheduler,
     state,
     identity: identityFromPrivateKey(VECTOR_PRIVATE_KEY),
-    relayUrl: "https://mcp.o.ai",
+    relayUrl: "https://mcp.aurotrone.ai",
     gateway: { name: "Synthetic Gateway", version: "2026.10.9" },
     operations,
     socketFactory: (address) => {

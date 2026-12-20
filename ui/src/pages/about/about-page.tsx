@@ -11,7 +11,7 @@ import { AboutView } from "./view.tsx";
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-about-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-about-page": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -42,7 +42,7 @@ export function AboutPage() {
   });
 
   return (
-    <o-about-page>
+    <aurotrone-about-page>
       <SettingsPageHeader title={t("tabs.about")} />
       <SettingsWorkspace>
         <AboutView
@@ -52,6 +52,6 @@ export function AboutPage() {
           onPokeAurod={pokeAurod}
         />
       </SettingsWorkspace>
-    </o-about-page>
+    </aurotrone-about-page>
   );
 }

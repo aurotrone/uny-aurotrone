@@ -63,7 +63,7 @@ if (output) {
     }
   };
   syncBuiltinESMExports();
-  channel("o.database.statement").subscribe((value) => {
+  channel("aurotrone.database.statement").subscribe((value) => {
     record({ ...value, source: "diagnostic" });
   });
 }

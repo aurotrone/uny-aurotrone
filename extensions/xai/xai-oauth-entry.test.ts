@@ -1,4 +1,4 @@
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { oauthRuntimeMocks, oauthRuntimeLoaded } = vi.hoisted(() => ({

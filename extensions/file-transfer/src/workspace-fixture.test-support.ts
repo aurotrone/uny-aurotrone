@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as workspace from "o/plugin-sdk/agent-workspace-runtime";
-import type * as Plugin from "o/plugin-sdk/plugin-entry";
-import * as testApi from "o/plugin-sdk/plugin-test-api";
+import * as workspace from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import type * as Plugin from "aurotrone/plugin-sdk/plugin-entry";
+import * as testApi from "aurotrone/plugin-sdk/plugin-test-api";
 import { expect, vi } from "vitest";
 import { createWorkspaceNodeDispatcher } from "./workspace-service.test-support.js";
 
 export async function createWorkspaceFixture(parent: string, unary = false) {
   const state: {
     local: string;
-    openDuplex: Plugin.OPluginServiceContext["openNodeDuplex"];
+    openDuplex: Plugin.AurotronePluginServiceContext["openNodeDuplex"];
   } = { local: path.join(parent, "gateway"), openDuplex: undefined };
   const remote = path.join(parent, "harness");
   await Promise.all([state.local, remote].map((dir) => fs.mkdir(dir)));
@@ -29,14 +29,14 @@ export async function createWorkspaceFixture(parent: string, unary = false) {
     nodes: { "node-1": nodePolicy },
   };
   const dispatch = createWorkspaceNodeDispatcher(remote);
-  const invoke = vi.fn<Plugin.OPluginApi["runtime"]["nodes"]["invoke"]>(async (request) => {
+  const invoke = vi.fn<Plugin.AurotronePluginApi["runtime"]["nodes"]["invoke"]>(async (request) => {
     if (!unary) {
       throw new Error("Lifecycle must use the paired stream");
     }
     expect(request.nodeId).toBe("node-1");
     return dispatch(request, pluginConfig);
   });
-  const registerService = vi.fn<Plugin.OPluginApi["registerService"]>();
+  const registerService = vi.fn<Plugin.AurotronePluginApi["registerService"]>();
   const scheduler = testApi.createTestPluginServiceScheduler();
   const api = testApi.createTestPluginApi({
     config: { plugins: { entries: { "file-transfer": { config: pluginConfig } } } },
@@ -44,7 +44,7 @@ export async function createWorkspaceFixture(parent: string, unary = false) {
     runtime: {
       agent: { resolveAgentWorkspaceDir: (): string => fixture.local },
       nodes: { invoke },
-    } as unknown as Plugin.OPluginApi["runtime"],
+    } as unknown as Plugin.AurotronePluginApi["runtime"],
     registerService,
   });
   const fixture = {
@@ -88,7 +88,7 @@ export function workspaceSkillRequest(
       workspaceDir: local,
       ...(includeState ? { stateDir: local, pluginSkillsDir: path.join(local, "plugins") } : {}),
       managedSkillsDir: path.join(local, "managed"),
-      roots: [{ dir: path.join(local, "skills"), source: "o-workspace", tier: "workspace" }],
+      roots: [{ dir: path.join(local, "skills"), source: "aurotrone-workspace", tier: "workspace" }],
       pluginSkillRoots: [],
     },
     limits: { maxCandidatesPerRoot: 100, maxSkillsLoadedPerSource: 100, maxSkillFileBytes: 65536 },

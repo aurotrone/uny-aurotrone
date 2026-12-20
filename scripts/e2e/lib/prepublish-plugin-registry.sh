@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-o_prepublish_plugin_registry_configure_docker_args() {
+aurotrone_prepublish_plugin_registry_configure_docker_args() {
   local registry_dir="$1"
   local resolved_registry_dir
   resolved_registry_dir="$(cd "$registry_dir" && pwd)"
@@ -20,16 +20,16 @@ o_prepublish_plugin_registry_configure_docker_args() {
   fi
 
   AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DOCKER_ARGS=(
-    -e AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR=/tmp/o-prepublish-plugin-registry
+    -e AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR=/tmp/aurotrone-prepublish-plugin-registry
     -e AUROTRONE_DOCKER_E2E_SELECTED_SHA="$source_sha"
     -e AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$candidate_version"
     -e AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$manifest_sha256"
-    -v "$resolved_registry_dir:/tmp/o-prepublish-plugin-registry:ro"
-    --entrypoint /opt/o-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh
+    -v "$resolved_registry_dir:/tmp/aurotrone-prepublish-plugin-registry:ro"
+    --entrypoint /opt/aurotrone-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh
   )
 }
 
-o_prepublish_plugin_registry_start() {
+aurotrone_prepublish_plugin_registry_start() {
   local artifact_dir="$1" source_sha="$2" candidate_version="$3"
   local manifest_sha256="$4" registry_root="$5" pid_variable="$6"
   shift 6
@@ -132,7 +132,7 @@ NODE
 
 
 
-o_prepublish_plugin_registry_run_published() {
+aurotrone_prepublish_plugin_registry_run_published() {
   if [ -z "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-}" ]; then
     "$@"
     return
@@ -143,10 +143,10 @@ o_prepublish_plugin_registry_run_published() {
 
 
 
-o_prepublish_plugin_registry_run_mounted() (
+aurotrone_prepublish_plugin_registry_run_mounted() (
   set -euo pipefail
   local registry_root registry_pid="" command_pid=""
-  registry_root="$(mktemp -d "${TMPDIR:-/tmp}/o-prepublish-registry.XXXXXX")"
+  registry_root="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-prepublish-registry.XXXXXX")"
   cleanup_registry_command() {
     local pid
     for pid in "$command_pid" "$registry_pid"; do
@@ -164,7 +164,7 @@ o_prepublish_plugin_registry_run_mounted() (
 
 
   AUROTRONE_NPM_REGISTRY_DIST_TAGS="" AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM=1 \
-    o_prepublish_plugin_registry_start_mounted "$registry_root" registry_pid '[]'
+    aurotrone_prepublish_plugin_registry_start_mounted "$registry_root" registry_pid '[]'
   if [ -n "$registry_pid" ]; then
     export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL="$NPM_CONFIG_REGISTRY"
   fi
@@ -173,13 +173,13 @@ o_prepublish_plugin_registry_run_mounted() (
   wait "$command_pid"
 )
 
-o_prepublish_plugin_registry_start_mounted() {
+aurotrone_prepublish_plugin_registry_start_mounted() {
   local registry_root="$1" pid_variable="$2" required_packages_json="$3"
   shift 3
   [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] || return 0
 
   AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_REQUIRED_PACKAGES_JSON="$required_packages_json" \
-    o_prepublish_plugin_registry_start \
+    aurotrone_prepublish_plugin_registry_start \
     "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR" \
     "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:?missing selected SHA}" \
     "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}" \
@@ -190,5 +190,5 @@ o_prepublish_plugin_registry_start_mounted() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  o_prepublish_plugin_registry_run_mounted "$@"
+  aurotrone_prepublish_plugin_registry_run_mounted "$@"
 fi

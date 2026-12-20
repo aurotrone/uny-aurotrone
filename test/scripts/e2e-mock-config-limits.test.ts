@@ -15,9 +15,9 @@ import { captureFullEnv } from "../../src/test-utils/env.js";
 import { getFreePort } from "../../src/test-utils/ports.js";
 import { withTempDir } from "../../src/test-utils/temp-dir.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "../helpers/promise.js";
 import { runSqliteSessionsTranscriptsFlipProof } from "../helpers/sqlite-sessions-transcripts-flip-proof.js";
 import { stopChildProcess } from "../helpers/stop-child-process.js";
@@ -26,9 +26,9 @@ vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   return { ...actual, spawn: vi.fn(actual.spawn) };
 });
-vi.mock("../helpers/o-test-instance.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../helpers/o-test-instance.js")>();
-  return { ...actual, createOTestInstance: vi.fn(actual.createOTestInstance) };
+vi.mock("../helpers/aurotrone-test-instance.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../helpers/aurotrone-test-instance.js")>();
+  return { ...actual, createAurotroneTestInstance: vi.fn(actual.createAurotroneTestInstance) };
 });
 vi.mock("../helpers/stop-child-process.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../helpers/stop-child-process.js")>();
@@ -269,7 +269,7 @@ async function withControl(
   logRequests = false,
   env: Record<string, string> = {},
 ) {
-  await withTempDir("o-mock-control-", async (root) => {
+  await withTempDir("aurotrone-mock-control-", async (root) => {
     const control = join(root, "response.json");
     const requestLog = join(root, "requests.ndjson");
     await writeFile(control, JSON.stringify(initial));
@@ -475,8 +475,8 @@ describe("mock OpenAI response markers", () => {
             name: call.name,
             arguments: args,
           });
-          taskExpect(args.command).toBe("sleep 2 && echo o-draft-proof");
-          const toolOutput = "o-draft-proof\n";
+          taskExpect(args.command).toBe("sleep 2 && echo aurotrone-draft-proof");
+          const toolOutput = "aurotrone-draft-proof\n";
 
           const finalStartedAt = performance.now();
           const facts = runtimeText("Current conversation facts");
@@ -763,7 +763,7 @@ describe("mock OpenAI response markers", () => {
   it("records bounded media facts without provider payload bytes", async (ctx) => {
     const pdfBytes = "private-pdf-bytes";
     const pdfBase64 = Buffer.from(pdfBytes).toString("base64");
-    await withTempDir("o-mock-content-facts-", async (root) => {
+    await withTempDir("aurotrone-mock-content-facts-", async (root) => {
       const requestLog = join(root, "requests.ndjson");
       await writeFile(requestLog, "");
       await withMockServer(
@@ -1015,7 +1015,7 @@ describe("e2e mock and config helper numeric limits", () => {
     { script: mockOpenAiPath, name: "mock-openai" },
     { script: webSearchMockPath, name: "mock-openai-web-search" },
   ])("reports request log failures from $name", async ({ script, name }, ctx) => {
-    await withTempDir("o-mock-request-log-", async (requestLogDirectory) => {
+    await withTempDir("aurotrone-mock-request-log-", async (requestLogDirectory) => {
       const webSearch = script === webSearchMockPath;
       await withMockServer(
         ctx,
@@ -1083,14 +1083,14 @@ describe("SQLite flip mock endpoint ownership", () => {
       process.env.ANTHROPIC_API_KEY = "ambient-provider-fixture";
       const previousEnv = { ...process.env };
       const actualInstance = await vi.importActual<
-        typeof import("../helpers/o-test-instance.js")
-      >("../helpers/o-test-instance.js");
+        typeof import("../helpers/aurotrone-test-instance.js")
+      >("../helpers/aurotrone-test-instance.js");
       const actualStop = await vi.importActual<typeof import("../helpers/stop-child-process.js")>(
         "../helpers/stop-child-process.js",
       );
       const configFailure = new Error("fixture configuration write failed");
       const stopFailure = new Error("mock process closure could not be verified");
-      let instance: OTestInstance | undefined;
+      let instance: AurotroneTestInstance | undefined;
       let publishedPort: number | undefined;
       let mockChild: ChildProcess | undefined;
       const mockClosed = vi.fn();
@@ -1098,8 +1098,8 @@ describe("SQLite flip mock endpoint ownership", () => {
       const cli = vi.fn(async (): Promise<never> => {
         throw new Error("CLI ran before configuration completed");
       });
-      vi.mocked(createOTestInstance).mockImplementation(async (options) => {
-        instance = await actualInstance.createOTestInstance(options);
+      vi.mocked(createAurotroneTestInstance).mockImplementation(async (options) => {
+        instance = await actualInstance.createAurotroneTestInstance(options);
         instance.cli = cli;
         instance.entrypoint = cli;
         const { state, homeDir, stateDir } = instance;
@@ -1130,7 +1130,7 @@ describe("SQLite flip mock endpoint ownership", () => {
           expect(childEnv).toMatchObject({
             HOME: homeDir,
             AUROTRONE_STATE_DIR: stateDir,
-            OPENAI_API_KEY: "sk-o-e2e-mock",
+            OPENAI_API_KEY: "sk-aurotrone-e2e-mock",
           });
           expect(childEnv?.ANTHROPIC_API_KEY).toBeUndefined();
           await expect(tryBind(publishedPort)).resolves.toMatchObject({ code: "EADDRINUSE" });
@@ -1192,7 +1192,7 @@ describe("SQLite flip mock endpoint ownership", () => {
           await actualStop.stopChildProcess(child, timeout);
         }
         await instance?.cleanup();
-        vi.mocked(createOTestInstance).mockReset();
+        vi.mocked(createAurotroneTestInstance).mockReset();
         vi.mocked(stopChildProcess).mockReset();
         vi.mocked(spawn).mockClear();
         envSnapshot.restore();

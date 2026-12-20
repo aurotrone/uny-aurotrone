@@ -1,22 +1,22 @@
 import { MatrixEvent, type IEvent } from "matrix-js-sdk/lib/matrix.js";
-import type { WireRecorder } from "o/plugin-sdk/channel-contract-testing";
+import type { WireRecorder } from "aurotrone/plugin-sdk/channel-contract-testing";
 import {
   implicitMentionKindWhen,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-mention-gating";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/channel-mention-gating";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   chunkMarkdownTextWithMode,
   resolveChunkMode,
   resolveTextChunkLimit,
-} from "o/plugin-sdk/reply-chunking";
-import { convertMarkdownTables } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/reply-chunking";
+import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
 import type { MatrixClient } from "./matrix/sdk.js";
 import { installMatrixTestRuntime } from "./test-runtime.js";
 
-const BOT_USER_ID = "@o:example.org";
+const BOT_USER_ID = "@aurotrone:example.org";
 
 export function installMatrixDeliveryTraceRuntime() {
   installMatrixTestRuntime({

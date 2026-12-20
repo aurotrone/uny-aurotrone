@@ -6,7 +6,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getCommandPositionalsWithRootOptions } from "../infra/cli-root-options.js";
 import { resolveGatewayDotEnvPath } from "../infra/dotenv-global-paths.js";
 import { isTruthyEnvValue } from "../infra/env.js";
@@ -246,7 +246,7 @@ function formatExcludedPluginCommand(command: string, owner: string): string {
 
 export function resolveMissingPluginCommandMessage(
   pluginId: string,
-  config?: OConfig,
+  config?: AurotroneConfig,
   options?: {
     resolveCommandAliasOwner?: typeof resolveManifestCommandAliasOwner;
     resolveToolOwner?: typeof resolveManifestToolOwner;

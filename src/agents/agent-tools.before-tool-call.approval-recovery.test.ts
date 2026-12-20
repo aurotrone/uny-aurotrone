@@ -12,7 +12,7 @@ import { recoverStuckDiagnosticSession } from "../logging/diagnostic-stuck-sessi
 import { resetDiagnosticStateForTest } from "../logging/diagnostic.test-support.js";
 import type { ReplyOperation } from "../sessions/session-controller.contracts.js";
 import type { SessionControllerWatchdogAttempt } from "../sessions/session-controller.watchdog.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   getAdmittedRunDelegatedAuthority,
   prepareSystemAgentRunAdmission,
@@ -144,7 +144,7 @@ function recover() {
 }
 
 it.each([0, 600_000])("protects approval across %i ms clock step", async (jumpMs) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     if (jumpMs) {
       handle = {
         ...handle,
@@ -179,7 +179,7 @@ it.each([0, 600_000])("protects approval across %i ms clock step", async (jumpMs
 });
 
 it("stops protecting the run once the approval window has passed", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { outcome } = requestApproval(120_000);
     await vi.advanceTimersByTimeAsync(0);
     await expect(recover()).resolves.toMatchObject({ reason: "active_reply_work" });
@@ -196,7 +196,7 @@ it("stops protecting the run once the approval window has passed", async () => {
 });
 
 it("does not protect a run whose approval wait was cancelled", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const controller = new AbortController();
     const { outcome } = requestApproval(480_000, controller.signal);
     await vi.advanceTimersByTimeAsync(0);

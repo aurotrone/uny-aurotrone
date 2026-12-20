@@ -16,7 +16,7 @@ import { SpawnBrokerError } from "./protocol.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const executable = process.execPath;
 async function brokenRuntime(diagnostic: string, mode: number, exit = 134) {
-  const runtime = path.join(tempDirs.make("o-broker-runtime-"), "node");
+  const runtime = path.join(tempDirs.make("aurotrone-broker-runtime-"), "node");
   await writeFile(runtime, `#!/bin/sh\necho "${diagnostic}" >&2\nexit ${exit}\n`, { mode });
   return runtime;
 }
@@ -63,7 +63,7 @@ it.skipIf(process.platform === "win32")(
 it.for([undefined, true] as const)(
   "retains bounded, redacted UTF-8 stderr on shutdown (native resources: %s)",
   async (nativeResources, { task, onTestFinished }) => {
-    const dir = tempDirs.make("o-broker-stderr-");
+    const dir = tempDirs.make("aurotrone-broker-stderr-");
     const worker = path.join(dir, "worker.mjs");
     const pending: { phase: string; pid?: number } = { phase: "write fixture" };
     const parentEvents: string[] = [];

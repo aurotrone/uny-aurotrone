@@ -30,7 +30,7 @@ const WORKFLOW_PATH = ".github/workflows/docker-release-prepare.yml";
 const PRODUCER_WORKFLOWS = new Set([
   ".github/workflows/full-release-validation.yml",
   ".github/workflows/full-release-artifacts.yml",
-  ".github/workflows/o-release-publish.yml",
+  ".github/workflows/aurotrone-release-publish.yml",
   ".github/workflows/docker-image-refresh.yml",
   WORKFLOW_PATH,
 ]);
@@ -279,14 +279,14 @@ export AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK=1 AWS_EC2_METADATA_DISABL
 export AWS_CONFIG_FILE="$smoke_home/aws-config" AWS_SHARED_CREDENTIALS_FILE="$smoke_home/aws-credentials"
 cd "$smoke_cwd"
 # One-shot agent runs do not seed starter files; persistent agent creation does.
-node /app/o.mjs agents add workspace-bootstrap-smoke --non-interactive --workspace "$smoke_cwd/workspace" --json
+node /app/aurotrone.mjs agents add workspace-bootstrap-smoke --non-interactive --workspace "$smoke_cwd/workspace" --json
 for file in AGENTS.md SOUL.md IDENTITY.md USER.md BOOTSTRAP.md; do
   if [ ! -f "$smoke_cwd/workspace/$file" ]; then echo "Missing bootstrapped workspace file: $file"; exit 1; fi
 done
 `;
 
 function smokeImage(directory, architecture, variant, configDigest) {
-  const image = `o-release-smoke:${architecture}-${variant}`;
+  const image = `aurotrone-release-smoke:${architecture}-${variant}`;
   run(
     "skopeo",
     [
@@ -1007,7 +1007,7 @@ async function main() {
         manifest,
         revalidateAuthority,
         payloadDirectory: values.directory,
-        images: [`ghcr.io/${env.GITHUB_REPOSITORY.toLowerCase()}`, "docker.io/o/o"],
+        images: [`ghcr.io/${env.GITHUB_REPOSITORY.toLowerCase()}`, "docker.io/aurotrone/aurotrone"],
       });
       appendFileSync(env.GITHUB_OUTPUT, `vcr_source_digests<<EOF\n${sourceDigests}\nEOF\n`);
       appendFileSync(

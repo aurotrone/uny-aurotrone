@@ -62,7 +62,7 @@ let env: GatewayServiceEnv;
 
 function readService(sourceEnv: GatewayServiceEnv) {
   const unitPath = resolveSystemdUnitPath(sourceEnv);
-  const target = { scope: "user" as const, unitName: "o-gateway.service", unitPath };
+  const target = { scope: "user" as const, unitName: "aurotrone-gateway.service", unitPath };
   return readCommand(sourceEnv, { requireEffective: true, systemdReadTarget: target });
 }
 
@@ -70,7 +70,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   mockProcessPlatform("linux");
   vi.spyOn(process, "geteuid").mockReturnValue(1000);
-  home = dirs.make("o-transport-");
+  home = dirs.make("aurotrone-transport-");
   env = transportEnv(home);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -97,7 +97,7 @@ it.each(["custom", "private", "unavailable"] as const)("shares %s transport", as
     }
     children.push([command, bus, options?.env?.XDG_RUNTIME_DIR]);
     if (args.includes("LoadUnit")) {
-      return { ...missing, stderr: "Call failed: Unit o-gateway.service not found." };
+      return { ...missing, stderr: "Call failed: Unit aurotrone-gateway.service not found." };
     }
     return success("");
   });
@@ -321,7 +321,7 @@ it.each([true, false])("rechecks timed-out admission (%s)", async (privateAvaila
 
 async function stopFixture(latency = 0, failedAttempts = 0, scope: "user" | "system" = "user") {
   vi.spyOn(process, "geteuid").mockReturnValue(scope === "system" ? 0 : 1000);
-  const target = { scope, unitName: "o-gateway.service", unitPath: home };
+  const target = { scope, unitName: "aurotrone-gateway.service", unitPath: home };
   vi.spyOn(systemdScope, "findInstalledSystemdGatewayScope").mockResolvedValue(target);
   const f = {
     clock: { now: 0, probes: 0 },
@@ -485,10 +485,10 @@ it.each(["retired", "slow-guard", "stop"] as const)(
     const run = mode === "stop" ? systemctl : busctl;
     const args =
       mode === "stop"
-        ? ["stop", "o-gateway.service"]
+        ? ["stop", "aurotrone-gateway.service"]
         : (
             "--auto-start=no call :1.42 /org/freedesktop/systemd1 " +
-            "org.freedesktop.systemd1.Manager LoadUnit s o-gateway.service"
+            "org.freedesktop.systemd1.Manager LoadUnit s aurotrone-gateway.service"
           ).split(" ");
     const result = run(commandEnv(`load-${mode}`), args, 500, () => {
       if (!active) {

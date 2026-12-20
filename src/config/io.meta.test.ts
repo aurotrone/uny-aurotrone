@@ -3,7 +3,7 @@ import { VERSION } from "../version.js";
 import { stampConfigWriteMetadata } from "./io.meta.js";
 import { computeModelPolicyAllowlist } from "./model-policy-allowlist-migration.js";
 import type { AgentModelEntryConfig, AgentModelPolicyConfig } from "./types.agent-defaults.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { validateConfigObjectRaw } from "./validation-core.js";
 
 const models = { "openai/gpt-5.5": {} };
@@ -11,7 +11,7 @@ const marker = { migrations: { modelPolicyAllowlist: true as const } };
 const withModels = (
   entries: Record<string, AgentModelEntryConfig>,
   modelPolicy?: AgentModelPolicyConfig,
-): OConfig => ({
+): AurotroneConfig => ({
   agents: {
     defaults: { models: entries, ...(modelPolicy ? { modelPolicy } : {}) },
     entries: { main: {} },
@@ -19,7 +19,7 @@ const withModels = (
 });
 const legacy = withModels(models);
 const restricted = withModels(models, { allow: Object.keys(models) });
-const perAgent: OConfig = {
+const perAgent: AurotroneConfig = {
   agents: {
     defaults: legacy.agents?.defaults,
     entries: { worker: { models: { "anthropic/claude-sonnet-4-6": {} } } },
@@ -28,7 +28,7 @@ const perAgent: OConfig = {
 
 describe("config write metadata stamping", () => {
   const cases: Array<
-    [string, OConfig | null, OConfig, AgentModelPolicyConfig | undefined]
+    [string, AurotroneConfig | null, AurotroneConfig, AgentModelPolicyConfig | undefined]
   > = [
     ["retains restrictions after removing metadata", legacy, {}, { allow: Object.keys(models) }],
     ["materializes only default restrictions", perAgent, perAgent, { allow: Object.keys(models) }],
@@ -59,7 +59,7 @@ describe("config write metadata stamping", () => {
   });
 
   it("keeps the implicit-model era version until a primary is configured", () => {
-    const previous: OConfig = { meta: { lastTouchedVersion: "2026.11.6" } };
+    const previous: AurotroneConfig = { meta: { lastTouchedVersion: "2026.11.6" } };
     const unrelated = { ...previous, gateway: { port: 18_880 } };
     expect(stampConfigWriteMetadata(unrelated, undefined, previous).meta?.lastTouchedVersion).toBe(
       "2026.11.6",
@@ -71,7 +71,7 @@ describe("config write metadata stamping", () => {
   });
 
   it("keeps an unversioned existing config unstamped until a primary is configured", () => {
-    const unrelated: OConfig = { gateway: { port: 18_880 } };
+    const unrelated: AurotroneConfig = { gateway: { port: 18_880 } };
     const first = stampConfigWriteMetadata(unrelated, undefined, {});
     expect(first.meta?.lastTouchedVersion).toBeUndefined();
     expect(
@@ -128,11 +128,11 @@ describe("config write metadata stamping", () => {
   );
 
   it("extends only pre-split skill_workshop policy once, then records the split", () => {
-    const previous: OConfig = {
+    const previous: AurotroneConfig = {
       tools: { allow: ["skill_workshop"], deny: ["exec"] },
       agents: { entries: { main: { tools: { allow: ["read"] } } } },
     };
-    const next: OConfig = {
+    const next: AurotroneConfig = {
       tools: previous.tools,
       agents: { entries: { main: { tools: { deny: ["skill_workshop"] } } } },
     };

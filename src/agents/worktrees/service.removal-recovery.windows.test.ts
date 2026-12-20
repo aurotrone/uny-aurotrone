@@ -22,7 +22,7 @@ it.each([
 ])(
   "recovers an ordinary native Git executable, missing=$missing, keepGitLink=$keepGitLink",
   async ({ missing, keepGitLink }) => {
-    const root = await fs.realpath(dirs.make("o-recovery-executable-"));
+    const root = await fs.realpath(dirs.make("aurotrone-recovery-executable-"));
     const repo = await initialize(root);
     await git(repo, "config", "core.filemode", "false");
     await fs.writeFile(path.join(repo, "tool.sh"), "#!/bin/sh\nexit 0\n");
@@ -72,7 +72,7 @@ it.each([
       "fixture interrupted native removal",
     );
     fault.mockRestore();
-    const snapshot = await git(repo, "rev-parse", `refs/o/removals/${record.id}`);
+    const snapshot = await git(repo, "rev-parse", `refs/aurotrone/removals/${record.id}`);
     expect(await git(repo, "ls-tree", snapshot, "tool.sh")).toMatch(/^100755 /);
     await expect(service.recoverRemoval({ id: record.id, snapshot })).resolves.toMatchObject({
       removed: true,
@@ -80,7 +80,7 @@ it.each([
     await expect(fs.stat(record.path)).rejects.toMatchObject({ code: "ENOENT" });
     expect(await git(repo, "branch", "--list", record.branch)).toBe("");
     expect(
-      await git(repo, "for-each-ref", "--format=%(refname)", `refs/o/removals/${record.id}`),
+      await git(repo, "for-each-ref", "--format=%(refname)", `refs/aurotrone/removals/${record.id}`),
     ).toBe("");
     expect(await git(repo, "show", `${snapshot}:tool.sh`)).toBe("#!/bin/sh\nexit 0");
     expect(getRegistryWorktree(env, record.id)?.removedAt).toEqual(expect.any(Number));

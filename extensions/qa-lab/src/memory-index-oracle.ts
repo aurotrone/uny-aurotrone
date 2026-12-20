@@ -1,5 +1,5 @@
-import { consumeRootOptionToken } from "o/plugin-sdk/cli-argv";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { consumeRootOptionToken } from "aurotrone/plugin-sdk/cli-argv";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function assertQaMemoryIndexStatus(payload: unknown, selectedAgent?: string): void {
   if (!Array.isArray(payload) || payload.length === 0) {

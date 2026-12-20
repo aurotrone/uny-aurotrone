@@ -2,16 +2,16 @@ import { Worker } from "node:worker_threads";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { runNodeScript } from "../../../test/helpers/run-node-script.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import * as state from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import * as state from "../../state/aurotrone-state-db.js";
 import * as accountOps from "../../state/user-model-account-operations.js";
 import { readUserModelAccountRecord } from "../../state/user-model-account-records.kernel.js";
 import * as accounts from "../../state/user-model-accounts.js";
 import { mergeCanonicalUserProfiles } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureAuthProfileAuthorization } from "./authorization.js";
 import { withPersonalAuthProfileStore } from "./personal-store.js";
 import { authProfileRuntimeMode } from "./runtime-scope.js";
@@ -53,7 +53,7 @@ async function capture(profileId: string, assertCurrent = () => {}) {
 function withAccount(
   run: (account: ReturnType<typeof fixture> & { env: NodeJS.ProcessEnv }) => Promise<void>,
 ) {
-  return withOTestState({ scenario: "minimal" }, ({ env }) => run({ ...fixture(), env }));
+  return withAurotroneTestState({ scenario: "minimal" }, ({ env }) => run({ ...fixture(), env }));
 }
 
 async function withoutMainThreadSql<T>(run: () => T | Promise<T>) {
@@ -74,7 +74,7 @@ function expectRetired(grant: Awaited<ReturnType<typeof capture>>) {
 
 function mutateRecord(profileId: string, transform: (value: string) => string | undefined) {
   const ownerProfileId = profileId.split(":")[1]!;
-  state.runOStateWriteTransaction(({ db }) => {
+  state.runAurotroneStateWriteTransaction(({ db }) => {
     const query = getNodeSqliteKysely<Pick<DB, "secret_store_entries">>(db);
     const scope = {
       scope_kind: "identity",
@@ -142,13 +142,13 @@ it("keeps its private lifetime through OAuth/usage updates and unlink, with chea
 it("survives owner restart but rotates on identical-byte same-ID reconnect", () =>
   withAccount(async ({ profileId, reconnect }) => {
     const { authorizationId } = await capture(profileId);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const restarted = await capture(profileId);
     expect(restarted.authorizationId).toBe(authorizationId);
     expect((await reconnect()).authProfileId).toBe(profileId);
     expectRetired(restarted);
     await expect(restarted.revalidate()).rejects.toMatchObject(retired);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const replacement = await capture(profileId);
     expect(replacement.authorizationId).not.toBe(authorizationId);
     replacement.assertCurrent();
@@ -159,7 +159,7 @@ it("allows concurrent adoption after an out-of-process reconnect without revivin
     const original = await capture(profileId);
 
     const operationsUrl = new URL("../../state/user-model-account-operations.ts", import.meta.url);
-    const databaseUrl = new URL("../../state/o-state-db-cache.ts", import.meta.url);
+    const databaseUrl = new URL("../../state/aurotrone-state-db-cache.ts", import.meta.url);
     const replacement = await runNodeScript(
       [
         "--import",
@@ -167,10 +167,10 @@ it("allows concurrent adoption after an out-of-process reconnect without revivin
         "--input-type=module",
         "-e",
         `import { connectUserModelAccountAsync } from ${JSON.stringify(operationsUrl.href)}; ` +
-          `import { closeOStateDatabaseAsync } from ${JSON.stringify(databaseUrl.href)}; ` +
+          `import { closeAurotroneStateDatabaseAsync } from ${JSON.stringify(databaseUrl.href)}; ` +
           `const result = await connectUserModelAccountAsync({ ownerProfileId: ${JSON.stringify(owner.id)}, ` +
           `credential: ${JSON.stringify(credential)}, matchesCredential: () => true, assertCurrent() {} });` +
-          "console.log(result.authProfileId); await closeOStateDatabaseAsync();",
+          "console.log(result.authProfileId); await closeAurotroneStateDatabaseAsync();",
       ],
       env,
       30_000,
@@ -212,10 +212,10 @@ it("explicitly enrolls a legacy record once through the native writer without ex
       return JSON.stringify(record);
     });
     const grant = await withoutMainThreadSql(() => capture(profileId));
-    const { db } = state.openOStateDatabase();
+    const { db } = state.openAurotroneStateDatabase();
     const raw = readUserModelAccountRecord(db, owner.id, `model-account:${profileId}`)!;
     expect(JSON.parse(raw).authorizationId).toMatch(/^[0-9a-f-]{36}$/);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const restarted = await capture(profileId);
     expect(restarted.authorizationId).toBe(grant.authorizationId);
     expect(accounts.readUserModelAuthProfile(profileId)).not.toHaveProperty("authorizationId");
@@ -237,7 +237,7 @@ it("retires transferred ownership and preserves a distinct lifetime after restar
     const grant = await capture(profileId);
     await mergeCanonicalUserProfiles(owner.id, target.id);
     expectRetired(grant);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const transferred = await capture(profileId);
     expect(transferred.authorizationId).not.toBe(grant.authorizationId);
     transferred.assertCurrent();

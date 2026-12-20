@@ -27,8 +27,8 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
         workspaceAccess: "none", // none (default) | ro | rw
         workspaceRoot: "~/.aurotrone/sandboxes",
         docker: {
-          image: "o-sandbox:trixie-slim",
-          containerPrefix: "o-sbx-",
+          image: "aurotrone-sandbox:trixie-slim",
+          containerPrefix: "aurotrone-sbx-",
           workdir: "/workspace",
           readOnlyRoot: true,
           tmpfs: ["/tmp", "/var/tmp", "/run"],
@@ -47,7 +47,7 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
             nproc: 256,
           },
           seccompProfile: "/path/to/seccomp.json",
-          apparmorProfile: "o-sandbox",
+          apparmorProfile: "aurotrone-sandbox",
           dns: ["1.1.1.1", "8.8.8.8"],
           extraHosts: ["internal.service:10.0.0.5"],
           binds: ["/home/user/source:/source:rw"],
@@ -55,7 +55,7 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
         ssh: {
           target: "user@gateway-host:22",
           command: "ssh",
-          workspaceRoot: "/tmp/o-sandboxes",
+          workspaceRoot: "/tmp/aurotrone-sandboxes",
           strictHostKeyChecking: true,
           updateHostKeys: true,
           identityFile: "~/.ssh/id_ed25519",
@@ -68,8 +68,8 @@ Optional sandboxing for the embedded agent. See [Sandboxing](/gateway/sandboxing
         },
         browser: {
           enabled: false,
-          image: "o-sandbox-browser:trixie-slim",
-          network: "o-sandbox-browser",
+          image: "aurotrone-sandbox-browser:trixie-slim",
+          network: "aurotrone-sandbox-browser",
           cdpPort: 9222,
           cdpSourceRange: "172.21.0.1/32",
           vncPort: 5900,
@@ -133,7 +133,7 @@ Plugin-managed backends keep runtime-specific settings under their plugin entrie
 
 - `target`: SSH target in `user@host[:port]` form
 - `command`: SSH client command (default: `ssh`)
-- `workspaceRoot`: absolute remote root used for per-scope workspaces (default: `/tmp/o-sandboxes`)
+- `workspaceRoot`: absolute remote root used for per-scope workspaces (default: `/tmp/aurotrone-sandboxes`)
 - `identityFile` / `certificateFile` / `knownHostsFile`: existing local files passed to OpenSSH
 - `identityData` / `certificateData` / `knownHostsData`: inline contents or SecretRefs that Aurotrone materializes into temp files at runtime
 - `strictHostKeyChecking` / `updateHostKeys`: OpenSSH host-key policy knobs (both default `true`)
@@ -182,7 +182,7 @@ Plugin-managed backends keep runtime-specific settings under their plugin entrie
           gateway: "lab", // optional
           gatewayEndpoint: "https://lab.example", // optional
           workspace: "research", // optional existing OpenShell workspace
-          policy: "/etc/o/openshell-policy.yaml", // optional host-side YAML file
+          policy: "/etc/aurotrone/openshell-policy.yaml", // optional host-side YAML file
           providers: ["openai"], // optional
           gpu: false,
           autoProviders: true,
@@ -222,7 +222,7 @@ copies stream from disk. SSH and remote workspace transfers still buffer each fi
 noVNC observer access is password-protected and brokered through a one-time, authenticated bootstrap URL. The observer URL is deliberately omitted from model-visible system prompt context.
 
 - `allowHostControl: false` (default) blocks sandboxed sessions from targeting the host browser.
-- `network` defaults to `o-sandbox-browser` (dedicated bridge network). Set to `bridge` only when you explicitly want global bridge connectivity. `"none"` is unsupported because CDP ports must be published to the host; `"host"` is blocked too. On upgrade, `aurotrone doctor --fix` disables sidecars affected by a persisted `"none"` value and restores the dedicated network without silently enabling egress.
+- `network` defaults to `aurotrone-sandbox-browser` (dedicated bridge network). Set to `bridge` only when you explicitly want global bridge connectivity. `"none"` is unsupported because CDP ports must be published to the host; `"host"` is blocked too. On upgrade, `aurotrone doctor --fix` disables sidecars affected by a persisted `"none"` value and restores the dedicated network without silently enabling egress.
 - `cdpSourceRange` optionally restricts CDP ingress at the container edge to a CIDR range (for example `172.21.0.1/32`).
 - `sandbox.browser.binds` mounts additional host directories into the sandbox browser container only. When set (including `[]`), it replaces `docker.binds` for the browser container.
 - The sandbox browser container's Chromium always launches with `--no-sandbox --disable-setuid-sandbox` (containers do not have the kernel primitives Chrome's own sandbox needs); there is no config toggle for this.

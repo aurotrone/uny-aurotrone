@@ -33,8 +33,8 @@ import {
   withTarball,
 } from "./package-tarball-fixture.js";
 
-const CHECK_SCRIPT = "scripts/check-o-package-tarball.mts";
-const PUBLIC_CHECK_SCRIPT = "scripts/check-o-package-tarball.mjs";
+const CHECK_SCRIPT = "scripts/check-aurotrone-package-tarball.mts";
+const PUBLIC_CHECK_SCRIPT = "scripts/check-aurotrone-package-tarball.mjs";
 const LEGACY_AI_RUNTIME_PACKAGE_JSON = JSON.stringify({
   name: "@aurotrone/ai",
   version: "2026.7.2-beta.4",
@@ -83,7 +83,7 @@ function checkCraftedTarball(
   entries: Array<HeaderData & { body?: Buffer | string; pax?: HeaderData }>,
   expectedErrors: string | string[],
 ) {
-  const root = tempDirs.make("o-package-tarball-crafted-");
+  const root = tempDirs.make("aurotrone-package-tarball-crafted-");
   const tarball = join(root, "crafted.tgz");
   writeCraftedTarball(tarball, entries);
   const result = spawnSync(process.execPath, [resolve(CHECK_SCRIPT), tarball], {
@@ -96,7 +96,7 @@ function checkCraftedTarball(
 }
 
 it("extracts a digest-bound package without lifecycle and rejects mismatched bytes or links", () => {
-  const root = tempDirs.make("o-package-extract-");
+  const root = tempDirs.make("aurotrone-package-extract-");
   const tarball = join(root, "input.tgz");
   const manifest = JSON.stringify({ name: "aurotrone", scripts: { postinstall: "exit 99" } });
   const entries: Array<HeaderData & { body?: string }> = [
@@ -111,7 +111,7 @@ it("extracts a digest-bound package without lifecycle and rejects mismatched byt
         : entries,
     );
     const bytes = readFileSync(tarball);
-    const workspace = tempDirs.make("o-package-extract-workspace-");
+    const workspace = tempDirs.make("aurotrone-package-extract-workspace-");
     const digest =
       mode === "digest" ? "0".repeat(64) : createHash("sha256").update(bytes).digest("hex");
     const result = spawnSync(
@@ -190,13 +190,13 @@ function checkTarball({
   );
 }
 
-describe("check-o-package-tarball", () => {
+describe("check-aurotrone-package-tarball", () => {
   it("prints help before touching tarball state", () => {
     const result = spawnSync("node", [PUBLIC_CHECK_SCRIPT, "--help"], { encoding: "utf8" });
 
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain(
-      "Usage: node scripts/check-o-package-tarball.mjs [--require-bundled-workspace-deps] <o.tgz>",
+      "Usage: node scripts/check-aurotrone-package-tarball.mjs [--require-bundled-workspace-deps] <aurotrone.tgz>",
     );
     expect(result.stderr).toBe("");
   });
@@ -208,7 +208,7 @@ describe("check-o-package-tarball", () => {
     expect(unknown.stderr).toContain("Unknown Aurotrone package tarball check option: --tag");
     expect(unknown.stderr).not.toContain("Aurotrone package tarball does not exist");
 
-    const extra = spawnSync("node", [CHECK_SCRIPT, "o.tgz", "extra"], {
+    const extra = spawnSync("node", [CHECK_SCRIPT, "aurotrone.tgz", "extra"], {
       encoding: "utf8",
     });
 
@@ -300,8 +300,8 @@ describe("check-o-package-tarball", () => {
   });
 
   it("rejects an archive package.json symlink before changing its external target", () => {
-    const root = tempDirs.make("o-package-tarball-link-");
-    const externalRoot = tempDirs.make("o-package-link-target-");
+    const root = tempDirs.make("aurotrone-package-tarball-link-");
+    const externalRoot = tempDirs.make("aurotrone-package-link-target-");
     const externalManifestPath = join(externalRoot, "package.json");
     const capturePath = join(root, "npm-pack-capture.json");
     const originalBytes = Buffer.from(
@@ -507,7 +507,7 @@ syncBuiltinESMExports();
     "package/caf\u00e9.txt",
     "package/cafe\u0301.txt",
   ])("matches tar 8's Windows extraction mapping for %s", (name) => {
-    const root = tempDirs.make("o-package-tarball-winchars-");
+    const root = tempDirs.make("aurotrone-package-tarball-winchars-");
     const tarball = join(root, "crafted.tgz");
     writeCraftedTarball(tarball, [{ path: name, type: "File", body: "x" }]);
     const extractedRoot = join(root, "extracted");
@@ -611,7 +611,7 @@ syncBuiltinESMExports();
     });
   });
 
-  it.each([["bundled plugin manifest", "dist/extensions/example/o.plugin.json", "{}\n"]])(
+  it.each([["bundled plugin manifest", "dist/extensions/example/aurotrone.plugin.json", "{}\n"]])(
     "rejects a packaged %s omitted from the postinstall inventory",
     (_, relativePath, contents) => {
       checkTarball({
@@ -672,7 +672,7 @@ syncBuiltinESMExports();
 
   it("rejects package .npmrc without loading its external log policy", () => {
     const packagePath = ".npmrc";
-    const externalLogsDir = tempDirs.make("o-npmrc-logs-");
+    const externalLogsDir = tempDirs.make("aurotrone-npmrc-logs-");
     const sentinelPath = join(externalLogsDir, "2000-01-01T00_00_00_000Z-debug-0.log");
     const sentinelBytes = Buffer.from("must survive npm config loading\n");
     writeFileSync(sentinelPath, sentinelBytes);

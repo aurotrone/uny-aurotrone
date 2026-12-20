@@ -25,7 +25,7 @@ implicitly. The `openai/*` prefix alone does not select a runtime.
   `aurotrone doctor --fix`.
 
 OpenAI explicitly supports subscription OAuth usage in external tools and
-workflows like O.
+workflows like Aurotrone.
 
 OpenAI is documented on nine pages:
 
@@ -57,7 +57,7 @@ page that holds the content.
 - <a id="status-indicator" />[Status indicator](/providers/openai/setup#status-indicator)
 - <a id="doctor-warning" />[Doctor warning](/providers/openai/setup#doctor-warning)
 - <a id="context-window-defaults-and-long-context-opt-in" />[Context window defaults and long-context opt-in](/providers/openai/setup#context-window-defaults-and-long-context-opt-in)
-- <a id="embedded-o-translation" />[Embedded Aurotrone translation](/providers/openai/setup#embedded-o-translation)
+- <a id="embedded-aurotrone-translation" />[Embedded Aurotrone translation](/providers/openai/setup#embedded-aurotrone-translation)
 - <a id="native-codex-translation" />[Native Codex translation](/providers/openai/setup#native-codex-translation)
 - <a id="catalog-recovery" />[Catalog recovery](/providers/openai/setup#catalog-recovery)
 - <a id="api-key-openai-platform" />[API key (OpenAI Platform)](/providers/openai/setup#api-key-openai-platform)
@@ -85,7 +85,7 @@ page that holds the content.
 **[OpenAI coverage and cost](/providers/openai/coverage-and-cost)**
 
 - <a id="usage-and-cost-tracking" />[Usage and cost tracking](/providers/openai/coverage-and-cost#usage-and-cost-tracking)
-- <a id="o-feature-coverage" />[Aurotrone feature coverage](/providers/openai/coverage-and-cost#o-feature-coverage)
+- <a id="aurotrone-feature-coverage" />[Aurotrone feature coverage](/providers/openai/coverage-and-cost#aurotrone-feature-coverage)
 - <a id="memory-embeddings" />[Memory embeddings](/providers/openai/coverage-and-cost#memory-embeddings)
 
 **[OpenAI image generation](/providers/openai/image-and-video)**

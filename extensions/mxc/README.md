@@ -1,6 +1,6 @@
 # @aurotrone/mxc-sandbox
 
-Official MXC sandbox execution plugin for O.
+Official MXC sandbox execution plugin for Aurotrone.
 
 This plugin lets Aurotrone run tool execution through MXC on Windows hosts with
 ProcessContainer support.
@@ -57,7 +57,7 @@ and out-of-range values fail plugin activation with an actionable error
 | `debug`          | `boolean`                         | `false`                                | Forwards debug output from the MXC SDK launcher.                                                                                                              |
 | `mxcPolicyPaths` | `string[]`                        | unset (built-in baseline only)         | Every entry must be a non-empty absolute path. See [Sandbox policy files](#sandbox-policy-files).                                                             |
 
-Any other key is rejected. `o.plugin.json` publishes the same schema
+Any other key is rejected. `aurotrone.plugin.json` publishes the same schema
 (enums, `minimum`/`maximum` bounds) so `aurotrone config` validation and CLI
 help stay in sync with plugin runtime validation.
 
@@ -108,7 +108,7 @@ help stay in sync with plugin runtime validation.
 Use an already configured Aurotrone installation with MXC installed and enabled
 on a supported Windows host. These commands create a uniquely named test agent
 and a new temporary workspace, leaving existing agents and workspaces alone.
-[`aurotrone config patch --stdin`](https://docs.o.ai/cli/config#config-patch)
+[`aurotrone config patch --stdin`](https://docs.aurotrone.ai/cli/config#config-patch)
 applies sandbox settings only to that agent. Installation-wide MXC settings
 and policy files remain unchanged; review them before testing because they
 apply to the test agent too.
@@ -186,7 +186,7 @@ Example policy:
   "filesystem": {
     "restrictToProjectDir": true,
     "additionalReadonlyPaths": ["C:\\Tools\\Aurotrone\\shared-readonly"],
-    "additionalReadwritePaths": ["D:\\OScratch"]
+    "additionalReadwritePaths": ["D:\\AurotroneScratch"]
   },
   "process": {
     "timeoutSeconds": 120

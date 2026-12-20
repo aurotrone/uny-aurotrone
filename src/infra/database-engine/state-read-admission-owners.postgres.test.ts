@@ -5,13 +5,13 @@ import { setTimeout as delay } from "node:timers/promises";
 import { getEnvironmentData } from "node:worker_threads";
 import { expect, it } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { installPostgresStateFixture } from "../../state/o-state-db.postgres-fixture.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { installPostgresStateFixture } from "../../state/aurotrone-state-db.postgres-fixture.test-support.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { usePostgresTestHarness } from "../postgres-sync/postgres.test-support.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
 import { createSqliteDatabaseAdmissionRelay } from "../sqlite-worker-operation-admission.js";
@@ -24,7 +24,7 @@ import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 type Result = {
   ok: boolean;
@@ -42,12 +42,12 @@ it
   async (operation) => {
     const prefix = `state_owners_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     try {
-      await withOTestState({ label: "state-admission-owners" }, async (state) => {
+      await withAurotroneTestState({ label: "state-admission-owners" }, async (state) => {
         installDatabaseEngineSelection({
           effectiveEngines: resolveDatabaseFamilyEngines({ database: { engine: "postgres" } }),
           postgres: { connection: connection!, schemaPrefix: prefix },
         });
-        const owner = withEngineStoreAdmission(() => openOStateDatabase({ env: state.env }));
+        const owner = withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: state.env }));
         const publisherGate = new Int32Array(
           new SharedArrayBuffer(4 * Int32Array.BYTES_PER_ELEMENT),
         );
@@ -180,7 +180,7 @@ it
         }
       });
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       resetDatabaseEngineSelectionForTest();
       await withPostgresConnection({ connection: connection!, schemaPrefix: prefix }, (client) =>
         dropPostgresTestSchemas(client, prefix),
@@ -194,12 +194,12 @@ const { prefix, client } = fragmentHarness;
 it.skipIf(!connection).each([false, true])(
   "accepts a peer update ledger without hiding drift (drift: %s)",
   async (drift) => {
-    await withOTestState({ label: "state-fragments" }, async (state) => {
-      const pathname = state.statePath("state", "o.sqlite");
+    await withAurotroneTestState({ label: "state-fragments" }, async (state) => {
+      const pathname = state.statePath("state", "aurotrone.sqlite");
       const env = state.env;
       installPostgresStateFixture(connection!, prefix);
       const options = { path: pathname, env };
-      const database = withEngineStoreAdmission(() => openOStateDatabase(options));
+      const database = withEngineStoreAdmission(() => openAurotroneStateDatabase(options));
       expect(withEngineStoreAdmission(() => tableExists(database.db, "update_runs"))).toBe(false);
       const child = spawnSync(
         process.execPath,
@@ -231,7 +231,7 @@ it.skipIf(!connection).each([false, true])(
       }
       const rows = await client.query(`SELECT run_id FROM "${namespace}".update_runs`);
       expect(rows.rows).toHaveLength(drift ? 1 : 2);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     });
   },
 );

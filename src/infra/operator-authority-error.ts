@@ -13,7 +13,7 @@ export class GatewayOperatorAccessDeniedError extends Error {
 }
 
 export const GatewayRequestAuthorityExpiredError = resolveGlobalSingleton(
-  Symbol.for("o.gatewayRequestAuthorityExpiredError"),
+  Symbol.for("aurotrone.gatewayRequestAuthorityExpiredError"),
   () =>
     class extends Error {
       constructor() {
@@ -23,7 +23,7 @@ export const GatewayRequestAuthorityExpiredError = resolveGlobalSingleton(
 );
 
 export const GatewayOperatorAccessUnavailableError = resolveGlobalSingleton(
-  Symbol.for("o.gatewayOperatorAccessUnavailableError"),
+  Symbol.for("aurotrone.gatewayOperatorAccessUnavailableError"),
   () =>
     class extends Error {
       constructor() {
@@ -54,7 +54,7 @@ type OperatorAuthorityFailure = {
   operatorAuthorityAgeMs: number;
 };
 
-const failureMetadata = Symbol.for("o.operator-authority-failure");
+const failureMetadata = Symbol.for("aurotrone.operator-authority-failure");
 
 export function createOperatorAuthorityInactiveError(
   reason: OperatorAuthorityFailure["operatorAuthorityReason"],

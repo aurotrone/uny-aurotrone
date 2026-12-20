@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private func makeSessionActionOutboxDirectory() throws -> URL {
     let directory = FileManager.default.temporaryDirectory
@@ -12,9 +12,9 @@ private func makeSessionActionOutboxDirectory() throws -> URL {
 
 private func sessionActionOutboxCommand(
     id: String,
-    text: String) -> OChatOutboxCommand
+    text: String) -> AurotroneChatOutboxCommand
 {
-    OChatOutboxCommand(
+    AurotroneChatOutboxCommand(
         id: id,
         sessionKey: "main",
         text: text,
@@ -175,13 +175,13 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
     private let branchSwitchGate: SessionActionCompletionGate?
     private let branchListGates: [SessionActionCompletionGate]
     private let rewindEditorText: String?
-    private let rewindEditorAttachments: [OChatEditorAttachment]?
+    private let rewindEditorAttachments: [AurotroneChatEditorAttachment]?
     private let forkAtMessageSessionKey: String
     private let forkAtMessageEditorText: String?
-    private let forkAtMessageEditorAttachments: [OChatEditorAttachment]?
+    private let forkAtMessageEditorAttachments: [AurotroneChatEditorAttachment]?
     private let forkAtMessageAttachmentsIncomplete: Bool
-    private let branches: [OChatSessionBranch]
-    private let branchListResponses: [[OChatSessionBranch]]
+    private let branches: [AurotroneChatSessionBranch]
+    private let branchListResponses: [[AurotroneChatSessionBranch]]
     private let branchListFailureIndices: Set<Int>
     private let historyGates: [Int: SessionActionCompletionGate]
     private let historyFailureIndices: Set<Int>
@@ -200,13 +200,13 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
         branchSwitchGate: SessionActionCompletionGate? = nil,
         branchListGates: [SessionActionCompletionGate] = [],
         rewindEditorText: String? = "rewound draft",
-        rewindEditorAttachments: [OChatEditorAttachment]? = nil,
+        rewindEditorAttachments: [AurotroneChatEditorAttachment]? = nil,
         forkAtMessageSessionKey: String = "forked-at-message",
         forkAtMessageEditorText: String? = "forked draft",
-        forkAtMessageEditorAttachments: [OChatEditorAttachment]? = nil,
+        forkAtMessageEditorAttachments: [AurotroneChatEditorAttachment]? = nil,
         forkAtMessageAttachmentsIncomplete: Bool = false,
-        branches: [OChatSessionBranch] = [],
-        branchListResponses: [[OChatSessionBranch]] = [],
+        branches: [AurotroneChatSessionBranch] = [],
+        branchListResponses: [[AurotroneChatSessionBranch]] = [],
         branchListFailureIndices: Set<Int> = [],
         historyGates: [Int: SessionActionCompletionGate] = [:],
         historyFailureIndices: Set<Int> = [],
@@ -239,7 +239,7 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
         self.sendSucceeds = sendSucceeds
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         let callIndex = await self.state.recordHistory(sessionKey)
         await self.historyGates[callIndex]?.suspendCompletion()
         if self.historyFailureIndices.contains(callIndex) {
@@ -248,7 +248,7 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
                 code: 2,
                 userInfo: [NSLocalizedDescriptionKey: "history unavailable"])
         }
-        return OChatHistoryPayload(
+        return AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "session-\(sessionKey)",
             messages: [],
@@ -260,12 +260,12 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         await self.state.recordSend(sessionKey: sessionKey)
         await self.sendGate?.suspendCompletion()
         if self.sendSucceeds {
-            return OChatSendResponse(runId: idempotencyKey, status: "accepted")
+            return AurotroneChatSendResponse(runId: idempotencyKey, status: "accepted")
         }
         throw NSError(domain: "SessionActionTransport", code: 1)
     }
@@ -278,22 +278,22 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
 
     func rewindSession(
         sessionKey: String,
-        entryId: String) async throws -> OChatRewindResponse
+        entryId: String) async throws -> AurotroneChatRewindResponse
     {
         await self.state.recordRewind(sessionKey: sessionKey, entryID: entryId)
         await self.rewindGate?.suspendCompletion()
-        return OChatRewindResponse(
+        return AurotroneChatRewindResponse(
             editorText: self.rewindEditorText,
             editorAttachments: self.rewindEditorAttachments)
     }
 
     func forkSessionAtMessage(
         sessionKey: String,
-        entryId: String) async throws -> OChatForkAtMessageResponse
+        entryId: String) async throws -> AurotroneChatForkAtMessageResponse
     {
         await self.state.recordForkAtMessage(sessionKey: sessionKey, entryID: entryId)
         await self.forkAtMessageGate?.suspendCompletion()
-        return OChatForkAtMessageResponse(
+        return AurotroneChatForkAtMessageResponse(
             sessionKey: self.forkAtMessageSessionKey,
             editorText: self.forkAtMessageEditorText,
             editorAttachments: self.forkAtMessageEditorAttachments,
@@ -302,7 +302,7 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
 
     func listSessionBranches(
         sessionKey: String,
-        agentID _: String?) async throws -> OChatSessionBranchesResponse
+        agentID _: String?) async throws -> AurotroneChatSessionBranchesResponse
     {
         let callIndex = await self.state.recordBranchList(sessionKey)
         if self.branchListGates.indices.contains(callIndex) {
@@ -314,7 +314,7 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
         let branches = self.branchListResponses.indices.contains(callIndex)
             ? self.branchListResponses[callIndex]
             : self.branches
-        return OChatSessionBranchesResponse(branches: branches)
+        return AurotroneChatSessionBranchesResponse(branches: branches)
     }
 
     func switchSessionBranch(sessionKey: String, agentID _: String?, leafEntryId: String) async throws {
@@ -341,7 +341,7 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
         agentID: String?,
         parentSessionKey: String?,
         worktree _: Bool?,
-        worktreeBaseRef: String?) async throws -> OChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
     {
         guard self.directCreateSupported else {
             // Mirror the protocol default so direct-path expectations stay fail-closed.
@@ -349,48 +349,48 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
                 ? "sessions.create not supported by this transport"
                 : "sessions.create agent/base-ref options not supported by this transport"
             throw NSError(
-                domain: "OChatTransport",
+                domain: "AurotroneChatTransport",
                 code: 0,
                 userInfo: [NSLocalizedDescriptionKey: message])
         }
         _ = await self.state.recordCreate(key: key, agentID: agentID, parentKey: parentSessionKey)
-        return OChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
+        return AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
     }
 
-    func acquireSessionGroupsRouteLease() async -> OChatSessionGroupsRouteLease? {
+    func acquireSessionGroupsRouteLease() async -> AurotroneChatSessionGroupsRouteLease? {
         let state = self.state
-        return OChatSessionGroupsRouteLease(
+        return AurotroneChatSessionGroupsRouteLease(
             listGroups: {
-                OChatSessionGroupsResponse(groups: [
-                    OChatSessionGroup(name: "Existing", position: 0),
+                AurotroneChatSessionGroupsResponse(groups: [
+                    AurotroneChatSessionGroup(name: "Existing", position: 0),
                 ])
             },
             putGroups: { names in
                 await state.recordGroupPut(names)
-                return OChatSessionGroupsMutationResponse(
+                return AurotroneChatSessionGroupsMutationResponse(
                     ok: true,
                     groups: names.enumerated().map {
-                        OChatSessionGroup(name: $0.element, position: $0.offset)
+                        AurotroneChatSessionGroup(name: $0.element, position: $0.offset)
                     },
                     updatedSessions: nil)
             },
             renameGroup: { _, _ in
-                OChatSessionGroupsMutationResponse(ok: true, groups: [], updatedSessions: nil)
+                AurotroneChatSessionGroupsMutationResponse(ok: true, groups: [], updatedSessions: nil)
             },
             deleteGroup: { _ in
-                OChatSessionGroupsMutationResponse(ok: true, groups: [], updatedSessions: nil)
+                AurotroneChatSessionGroupsMutationResponse(ok: true, groups: [], updatedSessions: nil)
             })
     }
 
-    func acquireNewSessionRouteLease() async -> OChatNewSessionRouteLease? {
+    func acquireNewSessionRouteLease() async -> AurotroneChatNewSessionRouteLease? {
         let state = self.state
         let createGate = self.createGate
         let createIsUnsupported = self.createIsUnsupported
-        return OChatNewSessionRouteLease(
+        return AurotroneChatNewSessionRouteLease(
             loadAgents: { onUpdate in
-                await onUpdate(OChatAgentsListResponse(
+                await onUpdate(AurotroneChatAgentsListResponse(
                     defaultId: "worker",
-                    agents: [OChatAgentChoice(id: "worker", workspaceGit: true)]))
+                    agents: [AurotroneChatAgentChoice(id: "worker", workspaceGit: true)]))
             },
             createSession: { key, _, agentID, parentKey, _, _ in
                 let index = await state.recordCreate(key: key, agentID: agentID, parentKey: parentKey)
@@ -399,11 +399,11 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
                 }
                 if createIsUnsupported {
                     throw NSError(
-                        domain: "OChatTransport",
+                        domain: "AurotroneChatTransport",
                         code: 0,
                         userInfo: [NSLocalizedDescriptionKey: "sessions.create not supported by this transport"])
                 }
-                return OChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
+                return AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
             })
     }
 
@@ -415,12 +415,12 @@ private final class SessionActionTransport: @unchecked Sendable, ChatTransportSt
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         await self.state.recordSessionListRequest()
         await self.sessionListGate?.suspendCompletion()
         throw NSError(
-            domain: "OChatTransport",
+            domain: "AurotroneChatTransport",
             code: 0,
             userInfo: [NSLocalizedDescriptionKey: "sessions.list not supported by this transport"])
     }
@@ -542,8 +542,8 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `batch mutation includes selected server-search entry outside live roster`() async {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
-        let searchResult = OChatSessionEntry(key: "older-search-result")
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        let searchResult = AurotroneChatSessionEntry(key: "older-search-result")
 
         let result = await viewModel.performSessionBatch(sessions: [searchResult], action: .pin)
 
@@ -554,12 +554,12 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `batch archive carries each observed identity and rejects missing identity`() async {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         let result = await viewModel.performSessionBatch(
             sessions: [
-                OChatSessionEntry(key: "durable", sessionId: "session-durable"),
-                OChatSessionEntry(key: "missing"),
+                AurotroneChatSessionEntry(key: "durable", sessionId: "session-durable"),
+                AurotroneChatSessionEntry(key: "missing"),
             ],
             action: .archive)
 
@@ -571,7 +571,7 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `group create lists and replaces through one captured route lease`() async throws {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let lease = try await viewModel.sessionGroupsRouteLease()
 
         let groups = try await viewModel.createSessionGroup(named: "New", using: lease)
@@ -586,7 +586,7 @@ struct ChatViewModelSessionActionTests {
     @Test func `remote group mutations bump the catalog revision`() async {
         let transport = SessionActionTransport()
         let viewModel = await MainActor.run {
-            OChatViewModel(sessionKey: "main", transport: transport)
+            AurotroneChatViewModel(sessionKey: "main", transport: transport)
         }
 
         await MainActor.run {
@@ -599,8 +599,8 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `batch delete rejects current session while attachment owner is pinned`() async {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "worker", transport: transport)
-        viewModel.attachments = [OPendingAttachment(
+        let viewModel = AurotroneChatViewModel(sessionKey: "worker", transport: transport)
+        viewModel.attachments = [AurotronePendingAttachment(
             url: nil,
             data: Data([1]),
             fileName: "draft.png",
@@ -608,7 +608,7 @@ struct ChatViewModelSessionActionTests {
             preview: nil)]
 
         let result = await viewModel.performSessionBatch(
-            sessions: [OChatSessionEntry(key: "worker")],
+            sessions: [AurotroneChatSessionEntry(key: "worker")],
             action: .delete)
 
         #expect(result.succeededKeys.isEmpty)
@@ -618,9 +618,9 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `new session options list and create through one captured route lease`() async throws {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let lease = try await viewModel.newSessionRouteLease()
-        var response: OChatAgentsListResponse?
+        var response: AurotroneChatAgentsListResponse?
         try await lease.loadAgents { response = $0 }
 
         await viewModel.startNewSession(
@@ -636,7 +636,7 @@ struct ChatViewModelSessionActionTests {
         let createGate = SessionActionCompletionGate()
         let transport = SessionActionTransport(createGate: createGate)
         var observedSelections: [String] = []
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             onSessionChanged: { observedSelections.append($0) })
@@ -669,7 +669,7 @@ struct ChatViewModelSessionActionTests {
         let transport = SessionActionTransport(
             createGate: createGate,
             createIsUnsupported: createIsUnsupported)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let lease = try await viewModel.newSessionRouteLease()
 
         let create = Task {
@@ -701,7 +701,7 @@ struct ChatViewModelSessionActionTests {
             createGate: createGate,
             createIsUnsupported: createIsUnsupported,
             sessionListGate: createIsUnsupported ? nil : sessionListGate)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let lease = try await viewModel.newSessionRouteLease()
 
         let create = Task {
@@ -729,7 +729,7 @@ struct ChatViewModelSessionActionTests {
     @Test func `navigation during unsupported new session reset preserves the newer selection`() async throws {
         let resetGate = SessionActionCompletionGate()
         let transport = SessionActionTransport(resetGate: resetGate, createIsUnsupported: true)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let lease = try await viewModel.newSessionRouteLease()
 
         let create = Task {
@@ -755,7 +755,7 @@ struct ChatViewModelSessionActionTests {
         // which throws the canonical unsupported error; the worktree request must
         // surface it instead of taking the plain-new reset fallback.
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         let created = await viewModel.startNewSession(worktree: true)
 
@@ -767,7 +767,7 @@ struct ChatViewModelSessionActionTests {
     @Test(arguments: ["agent:worker:ordinary", "agent:worker:main"], [false, true])
     func `sidebar new chat does not inherit the selected conversation`(key: String, captured: Bool) async throws {
         let transport = SessionActionTransport(directCreateSupported: !captured)
-        let viewModel = OChatViewModel(sessionKey: key, transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: key, transport: transport)
         if captured {
             let lease = try await viewModel.newSessionRouteLease()
             #expect(await viewModel.startNewSession(
@@ -781,7 +781,7 @@ struct ChatViewModelSessionActionTests {
     @Test(arguments: ["agent:worker:ordinary", "agent:worker:main"])
     func `slash new retains parent for gateway settings inheritance`(key: String) async {
         let transport = SessionActionTransport(directCreateSupported: true)
-        let viewModel = OChatViewModel(sessionKey: key, transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: key, transport: transport)
         viewModel.input = "/new"
         await viewModel.send()?.value
         // The parent is the request-level contract for Gateway model, auth,
@@ -791,7 +791,7 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `slash new opens the host new chat page without creating a session`() async {
         let transport = SessionActionTransport(directCreateSupported: true)
-        let viewModel = OChatViewModel(sessionKey: "agent:worker:ordinary", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "agent:worker:ordinary", transport: transport)
         var openedNewChat = 0
         viewModel.openNewChat = { openedNewChat += 1 }
         viewModel.input = "/new"
@@ -805,7 +805,7 @@ struct ChatViewModelSessionActionTests {
     @Test(arguments: ["worker", "other"])
     func `inheriting creation respects authoritative agent ownership`(agentID: String) async {
         let transport = SessionActionTransport(directCreateSupported: true)
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "agent:worker:ordinary", transport: transport)
         #expect(await viewModel.performStartNewSession(
             agentID: agentID, inheritCurrentSession: true, worktree: false))
@@ -815,10 +815,10 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `ambiguous agent ownership omits the parent session`() async throws {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         // Roster entries must not decide the current agent: "main" is unscoped and
         // no active agent is set, so agent selection crosses an ownership boundary.
-        viewModel.sessions = [OChatSessionEntry(key: "agent:worker:main")]
+        viewModel.sessions = [AurotroneChatSessionEntry(key: "agent:worker:main")]
         let lease = try await viewModel.newSessionRouteLease()
 
         await viewModel.startNewSession(
@@ -832,7 +832,7 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `active agent identity keeps ordinary creation standalone`() async throws {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             activeAgentId: "worker")
@@ -852,7 +852,7 @@ struct ChatViewModelSessionActionTests {
         // The selected conversation must not become the persisted parent of
         // an ordinary new chat; nested lineage hid the new session in the PWA sidebar.
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "agent:main:pinned-dashboard-thread",
             transport: transport)
         let lease = try await viewModel.newSessionRouteLease()
@@ -869,7 +869,7 @@ struct ChatViewModelSessionActionTests {
     @Test func `plain new chat from a non-main session omits the parent on the direct transport path`() async throws {
         // Cover the lease-less call path (new-chat button, /new command).
         let transport = SessionActionTransport(directCreateSupported: true)
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "agent:main:pinned-dashboard-thread",
             transport: transport)
 
@@ -887,14 +887,14 @@ struct ChatViewModelSessionActionTests {
         let transport = SessionActionTransport(
             rewindEditorText: "edit this turn",
             rewindEditorAttachments: [
-                OChatEditorAttachment(
+                AurotroneChatEditorAttachment(
                     mimeType: "image/png",
                     data: imageData.base64EncodedString()),
-                OChatEditorAttachment(mimeType: "image/png", data: "%%%"),
+                AurotroneChatEditorAttachment(mimeType: "image/png", data: "%%%"),
             ])
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.input = "old draft"
-        viewModel.attachments = [OPendingAttachment(
+        viewModel.attachments = [AurotronePendingAttachment(
             url: nil,
             data: Data("old image".utf8),
             fileName: "old.png",
@@ -920,12 +920,12 @@ struct ChatViewModelSessionActionTests {
             rewindGate: gate,
             rewindEditorText: "Plan the garden beds.",
             branches: self.branches())
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.input = "Check the planting dates."
 
         let rewind = Task { await viewModel.rewindToMessage(self.userMessage(entryID: "message-42")) }
         await gate.waitUntilStarted()
-        let image = OPendingAttachment(
+        let image = AurotronePendingAttachment(
             url: nil, data: Data("new image".utf8), fileName: "new.png", mimeType: "image/png", preview: nil)
         viewModel.attachments = [image]
         if let retyped {
@@ -943,7 +943,7 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `rewind does not dispatch while busy`() async {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.isSending = true
 
         await viewModel.rewindToMessage(self.userMessage(entryID: "message-42"))
@@ -955,15 +955,15 @@ struct ChatViewModelSessionActionTests {
     @Test func `rewind waits for current session outbox confirmation`() async throws {
         let directory = try makeSessionActionOutboxDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let store = databases.store(gatewayID: "gw-test")
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: nil)
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: nil)
         #expect(await store.updateLastActiveLeafEntryID("leaf-active", expectedEpoch: 0, for: scope))
         #expect(await store.enqueueCommand(sessionActionOutboxCommand(
             id: "rewind-pending",
             text: "wait before rewind")))
         let transport = SessionActionTransport(branches: self.branches())
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             outbox: store)
@@ -988,12 +988,12 @@ struct ChatViewModelSessionActionTests {
     @Test func `fork at message waits for current session outbox confirmation`() async throws {
         let directory = try makeSessionActionOutboxDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = try OClientDatabases(directoryURL: directory).store(gatewayID: "gw-test")
+        let store = try AurotroneClientDatabases(directoryURL: directory).store(gatewayID: "gw-test")
         #expect(await store.enqueueCommand(sessionActionOutboxCommand(
             id: "fork-pending",
             text: "wait before fork")))
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             outbox: store)
@@ -1018,16 +1018,16 @@ struct ChatViewModelSessionActionTests {
     @Test func `rewind bumps branch epoch and parks a racing enqueue`() async throws {
         let directory = try makeSessionActionOutboxDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let store = databases.store(gatewayID: "gw-test")
         let siblingStore = databases.store(gatewayID: "gw-test")
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: nil)
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: nil)
         #expect(await store.updateLastActiveLeafEntryID("leaf-active", expectedEpoch: 0, for: scope))
         let rewindGate = SessionActionCompletionGate()
         let transport = SessionActionTransport(
             rewindGate: rewindGate,
             branches: self.branches(activeLeafEntryID: "leaf-new"))
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             outbox: store)
@@ -1052,17 +1052,17 @@ struct ChatViewModelSessionActionTests {
         let racedCommand = try #require(await store.loadCommands().first)
         #expect(racedCommand.id == "racing-rewind")
         #expect(racedCommand.status == .failed)
-        #expect(OChatSQLiteTranscriptCache.outboxDisplayError(racedCommand.lastError) ==
+        #expect(AurotroneChatSQLiteTranscriptCache.outboxDisplayError(racedCommand.lastError) ==
             "Session branch changed; review and retry this message.")
     }
 
     @Test func `rewind list failure clears lease and later reconcile delivers`() async throws {
         let directory = try makeSessionActionOutboxDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let store = databases.store(gatewayID: "gw-test")
         let siblingStore = databases.store(gatewayID: "gw-test")
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: nil)
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: nil)
         #expect(await store.updateLastActiveLeafEntryID("leaf-active", expectedEpoch: 0, for: scope))
         let sendGate = SessionActionCompletionGate()
         let transport = SessionActionTransport(
@@ -1070,7 +1070,7 @@ struct ChatViewModelSessionActionTests {
             branchListFailureIndices: [0],
             sendGate: sendGate,
             sendSucceeds: true)
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             outbox: store)
@@ -1102,7 +1102,7 @@ struct ChatViewModelSessionActionTests {
     @Test func `branch refresh populates state`() async {
         let branches = self.branches()
         let transport = SessionActionTransport(branches: branches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         await viewModel.refreshSessionBranches()
 
@@ -1115,7 +1115,7 @@ struct ChatViewModelSessionActionTests {
         let staleBranches = self.branches()
         let freshBranches = self.branches(activeLeafEntryID: "leaf-new")
         let transport = SessionActionTransport(branches: freshBranches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = staleBranches
 
         await viewModel.refreshSessionBranches()
@@ -1125,14 +1125,14 @@ struct ChatViewModelSessionActionTests {
     }
 
     @Test func `branch message count uses localized singular and plural forms`() {
-        #expect(OChatComposer.branchMessageCount(1) == "1 message")
-        #expect(OChatComposer.branchMessageCount(2) == "2 messages")
+        #expect(AurotroneChatComposer.branchMessageCount(1) == "1 message")
+        #expect(AurotroneChatComposer.branchMessageCount(2) == "2 messages")
     }
 
     @Test func `branch refresh failure preserves cached branches`() async {
         let branches = self.branches()
         let transport = SessionActionTransport(branchListFailureIndices: [0])
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = branches
 
         await viewModel.refreshSessionBranches()
@@ -1145,10 +1145,10 @@ struct ChatViewModelSessionActionTests {
     @Test func `read only branch refresh failure preserves replay eligibility`() async throws {
         let directory = try makeSessionActionOutboxDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = try OClientDatabases(directoryURL: directory).store(gatewayID: "gw-test")
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: nil)
+        let store = try AurotroneClientDatabases(directoryURL: directory).store(gatewayID: "gw-test")
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: nil)
         let transport = SessionActionTransport(branchListFailureIndices: [0])
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             outbox: store)
@@ -1167,7 +1167,7 @@ struct ChatViewModelSessionActionTests {
         let transport = SessionActionTransport(
             branchListGates: [firstGate],
             branchListResponses: [oldBranches, newBranches])
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         let firstRefresh = Task { await viewModel.refreshSessionBranches() }
         await firstGate.waitUntilStarted()
@@ -1185,7 +1185,7 @@ struct ChatViewModelSessionActionTests {
     @Test func `branch switch refreshes history and branch state`() async {
         let branches = self.branches()
         let transport = SessionActionTransport(branches: branches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = branches
         self.retainCompletedNarration(in: viewModel)
 
@@ -1214,7 +1214,7 @@ struct ChatViewModelSessionActionTests {
             branches: freshBranches,
             historyGates: [2: historyReloadGate],
             historyFailureIndices: [0, 1])
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = staleBranches
         viewModel.messages = [self.userMessage(entryID: "pre-switch")]
         let originalSession = viewModel.currentSessionSnapshot()
@@ -1256,7 +1256,7 @@ struct ChatViewModelSessionActionTests {
     @Test func `branch switch does not dispatch while busy`() async {
         let branches = self.branches()
         let transport = SessionActionTransport(branches: branches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = branches
         viewModel.isSending = true
 
@@ -1271,7 +1271,7 @@ struct ChatViewModelSessionActionTests {
         let gate = SessionActionCompletionGate()
         let branches = self.branches()
         let transport = SessionActionTransport(branchSwitchGate: gate, branches: branches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = branches
 
         let firstSwitch = Task { await viewModel.switchToBranch("leaf-new") }
@@ -1287,7 +1287,7 @@ struct ChatViewModelSessionActionTests {
         let gate = SessionActionCompletionGate()
         let branches = self.branches()
         let transport = SessionActionTransport(branchSwitchGate: gate, branches: branches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = branches
         viewModel.input = "new message"
 
@@ -1318,7 +1318,7 @@ struct ChatViewModelSessionActionTests {
         let gate = SessionActionCompletionGate()
         let branches = self.branches()
         let transport = SessionActionTransport(branchSwitchGate: gate, branches: branches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = branches
 
         let branchSwitch = Task { await viewModel.switchToBranch("leaf-new") }
@@ -1339,7 +1339,7 @@ struct ChatViewModelSessionActionTests {
         let gate = SessionActionCompletionGate()
         let branches = self.branches()
         let transport = SessionActionTransport(branchSwitchGate: gate, branches: branches)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.sessionBranches = branches
 
         let branchSwitch = Task { await viewModel.switchToBranch("leaf-new") }
@@ -1364,14 +1364,14 @@ struct ChatViewModelSessionActionTests {
         let transport = SessionActionTransport(
             forkAtMessageSessionKey: "agent:main:forked",
             forkAtMessageEditorText: "continue here",
-            forkAtMessageEditorAttachments: [OChatEditorAttachment(
+            forkAtMessageEditorAttachments: [AurotroneChatEditorAttachment(
                 mimeType: "image/webp",
-                data: imageData.base64EncodedString()), OChatEditorAttachment(
+                data: imageData.base64EncodedString()), AurotroneChatEditorAttachment(
                 mimeType: "application/pdf",
                 data: documentData.base64EncodedString(),
                 fileName: "report.pdf")],
             forkAtMessageAttachmentsIncomplete: true)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         await viewModel.forkAtMessage(self.userMessage(entryID: "message-42"))
 
@@ -1390,13 +1390,13 @@ struct ChatViewModelSessionActionTests {
     @Test func `editor restore keeps the image that fits and warns on its draft`() {
         let image = Data(repeating: 0x41, count: 5_000_000)
         let larger = Data(repeating: 0x41, count: 5_000_001)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: SessionActionTransport())
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: SessionActionTransport())
         viewModel.restoreEditorAttachments([
-            OChatEditorAttachment(
+            AurotroneChatEditorAttachment(
                 mimeType: "image/png",
                 data: image.base64EncodedString(),
                 fileName: "within.png"),
-            OChatEditorAttachment(
+            AurotroneChatEditorAttachment(
                 mimeType: "image/png",
                 data: larger.base64EncodedString(),
                 fileName: "above.png"),
@@ -1414,7 +1414,7 @@ struct ChatViewModelSessionActionTests {
         let transport = SessionActionTransport(
             forkAtMessageGate: forkGate,
             forkAtMessageSessionKey: "agent:main:forked")
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         let fork = Task { await viewModel.forkAtMessage(self.userMessage(entryID: "message-42")) }
         await forkGate.waitUntilStarted()
@@ -1429,7 +1429,7 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `remote rewind refreshes current transcript only`() async {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         #expect(viewModel.handleTransportEvent(.sessionsChanged(.init(sessionKey: "other", reason: "rewind"))) == nil)
         await viewModel.handleTransportEvent(.sessionsChanged(.init(sessionKey: "main", reason: "rewind")))?.value
@@ -1439,7 +1439,7 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `remote branch switch refreshes current transcript and branches only`() async {
         let transport = SessionActionTransport(branches: self.branches())
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         viewModel.setReplyTarget(messageID: UUID(), text: "old branch", senderLabel: "User")
         viewModel.input = "new message"
 
@@ -1459,8 +1459,8 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `fork does not mutate gateway while session switching is blocked`() async {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
-        viewModel.attachments = [OPendingAttachment(
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        viewModel.attachments = [AurotronePendingAttachment(
             url: nil,
             data: Data([1]),
             fileName: "draft.png",
@@ -1478,8 +1478,8 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `fork routes active sessions through the completed-message boundary`() async {
         let transport = SessionActionTransport()
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
-        viewModel.sessions = [OChatSessionEntry(key: "main", hasActiveRun: true)]
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        viewModel.sessions = [AurotroneChatSessionEntry(key: "main", hasActiveRun: true)]
 
         await viewModel.forkSession(key: "main")
 
@@ -1488,7 +1488,7 @@ struct ChatViewModelSessionActionTests {
 
     @Test func `boundary-aware fork remains compatible with legacy transports`() async throws {
         let legacy = LegacyForkTransport()
-        let transport: any OChatTransport = legacy
+        let transport: any AurotroneChatTransport = legacy
 
         let childKey = try await transport.forkSession(
             parentKey: "main",
@@ -1501,7 +1501,7 @@ struct ChatViewModelSessionActionTests {
     @Test func `fork completion does not override newer navigation`() async {
         let forkGate = SessionActionCompletionGate()
         let transport = SessionActionTransport(forkGate: forkGate)
-        let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
 
         let fork = Task { await viewModel.forkSession(key: "main") }
         await forkGate.waitUntilStarted()
@@ -1515,11 +1515,11 @@ struct ChatViewModelSessionActionTests {
 }
 
 extension ChatViewModelSessionActionTests {
-    private func retainCompletedNarration(in viewModel: OChatViewModel) {
+    private func retainCompletedNarration(in viewModel: AurotroneChatViewModel) {
         // This transport emits no sessions.changed echo. The successful local
         // mutation must discard retained narration from the previous branch.
         viewModel.updateActiveSessionRunIDs(["completed-run"])
-        viewModel.handleTransportEvent(.agent(OAgentEventPayload(
+        viewModel.handleTransportEvent(.agent(AurotroneAgentEventPayload(
             runId: "completed-run",
             seq: 1,
             stream: "item",
@@ -1534,31 +1534,31 @@ extension ChatViewModelSessionActionTests {
         ])
     }
 
-    private func userMessage(entryID: String) -> OChatMessage {
-        OChatMessage(
+    private func userMessage(entryID: String) -> AurotroneChatMessage {
+        AurotroneChatMessage(
             role: "user",
             content: [],
             timestamp: nil,
             transcriptMessageID: entryID)
     }
 
-    private func confirmingMessage(commandID: String) -> OChatMessage {
-        OChatMessage(
+    private func confirmingMessage(commandID: String) -> AurotroneChatMessage {
+        AurotroneChatMessage(
             role: "user",
             content: [],
             timestamp: nil,
             idempotencyKey: "\(commandID):user")
     }
 
-    private func branches(activeLeafEntryID: String = "leaf-active") -> [OChatSessionBranch] {
+    private func branches(activeLeafEntryID: String = "leaf-active") -> [AurotroneChatSessionBranch] {
         [
-            OChatSessionBranch(
+            AurotroneChatSessionBranch(
                 leafEntryId: "leaf-active",
                 headline: "Current path",
                 messageCount: 4,
                 updatedAt: "2026-07-19T12:00:00Z",
                 active: activeLeafEntryID == "leaf-active"),
-            OChatSessionBranch(
+            AurotroneChatSessionBranch(
                 leafEntryId: "leaf-new",
                 headline: "Alternate path",
                 messageCount: 2,
@@ -1571,8 +1571,8 @@ extension ChatViewModelSessionActionTests {
 #if os(macOS)
 extension ChatViewModelSessionActionTests {
     @Test func `sidebar Markdown pages the requested session without changing the selected conversation`() async throws {
-        let vm = OChatViewModel(sessionKey: "main", transport: SessionActionTransport())
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(#"""
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: SessionActionTransport())
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
         {"key":"agent:research:release-plan","sessionId":"session-123","label":"Release plan"}
         """#.utf8))
         var offsets: [Int] = []
@@ -1609,8 +1609,8 @@ extension ChatViewModelSessionActionTests {
 
     @Test(arguments: ["sessionId", "nextOffset"])
     func `sidebar Markdown refuses mixed or nonadvancing transcript pages`(_ changedField: String) async throws {
-        let vm = OChatViewModel(sessionKey: "main", transport: SessionActionTransport())
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(#"""
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: SessionActionTransport())
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
         {"key":"agent:research:release-plan","sessionId":"session-123"}
         """#.utf8))
         var call = 0
@@ -1642,15 +1642,15 @@ extension ChatViewModelSessionActionTests {
     }
 
     @Test func `sidebar Markdown preserves repeated projected messages while removing page overlap`() async throws {
-        let vm = OChatViewModel(sessionKey: "main", transport: SessionActionTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: SessionActionTransport())
         let session = try JSONDecoder().decode(
-            OChatSessionEntry.self,
+            AurotroneChatSessionEntry.self,
             from: Data(#"{"key":"agent:research:thread"}"#.utf8))
         var count = 0
         let connection = try sidebarMenuConnection { _ in
             count += 1
-            let overlap = "{\"role\":\"assistant\",\"timestamp\":1,\"content\":\"Repeated\",\"__o\":{\"id\":\"row-1\",\"seq\":1,\"recordTimestampMs\":\(count)}}"
-            let sibling = "{\"role\":\"assistant\",\"timestamp\":1,\"content\":\"Sibling projection\",\"__o\":{\"id\":\"row-1\",\"seq\":1}}"
+            let overlap = "{\"role\":\"assistant\",\"timestamp\":1,\"content\":\"Repeated\",\"__aurotrone\":{\"id\":\"row-1\",\"seq\":1,\"recordTimestampMs\":\(count)}}"
+            let sibling = "{\"role\":\"assistant\",\"timestamp\":1,\"content\":\"Sibling projection\",\"__aurotrone\":{\"id\":\"row-1\",\"seq\":1}}"
             let rows = count == 1 ? "\(overlap),\(overlap),\(sibling)" : "\(overlap),\(sibling)"
             return Data(
                 "{\"sessionId\":\"s-1\",\"totalMessages\":3,\"deltaCursor\":\"cursor-1\",\"hasMore\":\(count == 1),\"nextOffset\":1,\"messages\":[\(rows)]}"

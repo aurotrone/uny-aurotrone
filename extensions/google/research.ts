@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "o/plugin-sdk/string-normalization-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { withGoogleResearchAuth, type GoogleResearchAuthContext } from "./research-auth.js";
 import { finalResearchOutput } from "./research-output.js";
 

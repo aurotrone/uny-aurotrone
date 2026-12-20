@@ -13,7 +13,7 @@ import {
   resolveChannelStreamingProgressCommentary,
   type StreamingCompatEntry,
 } from "../../../channels/streaming.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { onAgentEventForRun } from "../../../infra/agent-events.js";
 import {
   resolveEventSessionKeyForPolicy,
@@ -65,7 +65,7 @@ function mergeStreamingConfig(base: unknown, override: unknown): unknown {
 }
 
 function resolveParentProgressStreamingEntry(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   deliveryContext: DeliveryContext | undefined;
 }): StreamingCompatEntry | undefined {
   const channelId = normalizeOptionalString(params.deliveryContext?.channel);
@@ -103,7 +103,7 @@ export function startAcpSpawnParentStreamRelay(params: {
   agentId: string;
   eventRouting: EventSessionRoutingPolicy;
   deliveryContext?: DeliveryContext;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): AcpSpawnParentRelayHandle {
   const { runId, parentSessionKey, eventRouting } = params;
   const relayLabel = truncate(params.agentId.replace(/\s+/g, " ").trim(), 40) || "ACP child";

@@ -42,7 +42,7 @@ const sessionIds = new Set<string>();
 afterEach(() => clearEmbeddedSessionPromptStates([...sessionIds]));
 
 const isCheckpoint = (entry: SessionEntry) =>
-  entry.type === "custom" && entry.customType === "o.system-prompt";
+  entry.type === "custom" && entry.customType === "aurotrone.system-prompt";
 const hasCompaction = (manager: SessionManager) =>
   manager.getBranch().some((entry) => entry.type === "compaction");
 

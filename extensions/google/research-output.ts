@@ -1,4 +1,4 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function finalResearchOutput(steps: unknown[]): Record<string, unknown>[] {
   const selected: Record<string, unknown>[] = [];

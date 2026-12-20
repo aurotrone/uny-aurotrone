@@ -10,7 +10,7 @@ describe("Codex auth profile recovery", () => {
     const request = vi.fn();
     const rejection = await applyCodexAppServerAuthProfile({
       client: { request } as never,
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       authProfileId: "openai:work",
       authProfileStore: { version: 1, profiles: {} },
       authRequirement: "subscription",
@@ -39,7 +39,7 @@ describe("Codex auth profile recovery", () => {
     const startSpy = vi.spyOn(CodexAppServerClient, "start");
     const rejection = await getSharedCodexAppServerClient({
       startOptions: { transport: "stdio", command: "codex", args: ["app-server"], headers: {} },
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       preparedAuth: {
         kind: "profile",
         profileId: "openai:work",

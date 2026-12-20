@@ -116,7 +116,7 @@ function seededRuns(now: number): UpdateRunRecord[] {
             check: "npm",
             code: "install-failed",
             npmErrorCode: "ECONNRESET",
-            packageSpec: "o@2026.12.1",
+            packageSpec: "aurotrone@2026.12.1",
             message: "npm could not download the package.",
           },
         ],
@@ -231,7 +231,7 @@ async function openUpdates(
     },
   });
   await page.addInitScript((ledger) => {
-    const mock = (window as MockGatewayWindow).oControlUiE2eGateway!;
+    const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
     mock.setRequestHandler("update.runs.list", ({ params, respond }) => {
       const limit =
         params &&
@@ -431,7 +431,7 @@ suite.define(() => {
           "update.run",
           "update.runs.list",
           "update.runs.get",
-          "o.chat",
+          "aurotrone.chat",
         ],
         operatorScopes: ["operator.read", "operator.write", "operator.admin"],
         methodResponses: {
@@ -512,7 +512,7 @@ suite.define(() => {
       currentVersion: "2026.12.2",
       latestVersion: "2026.12.2",
       currentSha: "a".repeat(40),
-      repositoryUrl: "https://github.com/example/o",
+      repositoryUrl: "https://github.com/example/aurotrone",
     };
     await suite.withPage(pageOptions(1280, "light"), async ({ page }) => {
       await openUpdates(page, runs, runs[0]!, {
@@ -564,7 +564,7 @@ suite.define(() => {
     "keeps long plugin output inside the timeline at %i px",
     async (width) => {
       const now = Date.now();
-      const source = `/var/lib/o-team-example/${"workspaces/shared/plugins/".repeat(6)}dist`;
+      const source = `/var/lib/aurotrone-team-example/${"workspaces/shared/plugins/".repeat(6)}dist`;
       const run = createUpdateRunRecordFixture("6f0c3a1e-1d2b-4c3d-8e4f-5a6b7c8d9e09", {
         trigger: "api",
         status: "succeeded",

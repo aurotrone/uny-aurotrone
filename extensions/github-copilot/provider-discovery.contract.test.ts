@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { describeGithubCopilotProviderDiscoveryContract } from "o/plugin-sdk/provider-test-contracts";
+import { describeGithubCopilotProviderDiscoveryContract } from "aurotrone/plugin-sdk/provider-test-contracts";
 
 describeGithubCopilotProviderDiscoveryContract({
   load: () => import("./index.js"),

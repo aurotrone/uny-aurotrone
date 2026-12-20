@@ -88,7 +88,7 @@ it("resends a turn a context engine imported during mid-turn compaction without 
               .slice(userIndex + 1)
               .filter(
                 (message) =>
-                  message.role !== "custom" || message.customType !== "o.runtime-context",
+                  message.role !== "custom" || message.customType !== "aurotrone.runtime-context",
               ),
           ];
 

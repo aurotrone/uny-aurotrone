@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasBundledChannelPackageState } from "./package-state-probes.js";
 
 describe("bundled channel configured-state metadata", () => {
@@ -72,7 +72,7 @@ describe("bundled channel configured-state metadata", () => {
   ] satisfies Array<{
     name: string;
     channelId: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
   }>)("accepts the owner-specific $name contract", ({ channelId, cfg, env }) => {
     expect(

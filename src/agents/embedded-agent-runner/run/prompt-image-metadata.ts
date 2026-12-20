@@ -12,7 +12,7 @@ export type MediaImageLayout = {
 export function readPersistedImageBlockFactIndexes(
   message: AgentMessage,
 ): ImageFactIndex[] | undefined {
-  const value = asOptionalRecord(Reflect.get(message, "__o"))?.mediaImageBlockFactIndexes;
+  const value = asOptionalRecord(Reflect.get(message, "__aurotrone"))?.mediaImageBlockFactIndexes;
   if (!Array.isArray(value)) {
     return undefined;
   }
@@ -21,7 +21,7 @@ export function readPersistedImageBlockFactIndexes(
 
 export function readPersistedMediaImageLayout(message: object): MediaImageLayout | undefined {
   const record = asOptionalRecord(
-    asOptionalRecord(Reflect.get(message, "__o"))?.mediaImageLayout,
+    asOptionalRecord(Reflect.get(message, "__aurotrone"))?.mediaImageLayout,
   );
   if (!record) {
     return undefined;

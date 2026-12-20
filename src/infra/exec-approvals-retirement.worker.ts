@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { normalizeAgentIdStrict } from "../routing/session-key.js";
 import type { AgentDeletionWorkerGuard } from "../state/agent-deletion-worker-contract.js";
 import { assertAgentDeletionWorkerPredicate } from "../state/agent-deletion.worker.js";
-import { assertOStateLeaseWorkerOwnedInTransaction } from "../state/o-state-lease-worker.js";
+import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "../state/aurotrone-state-lease-worker.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
@@ -35,7 +35,7 @@ function retireAgentPolicies(
   }
   return context.write(
     (database) => {
-      assertOStateLeaseWorkerOwnedInTransaction(database.db, guard.lease);
+      assertAurotroneStateLeaseWorkerOwnedInTransaction(database.db, guard.lease);
       assertAgentDeletionWorkerPredicate(database, guard.predicate);
       const captured = execApprovalsPublication.capture(database.db, () => {
         const current = snapshotFromExecApprovalsDatabase(database.db, context.stateOptions().env);
@@ -72,7 +72,7 @@ function retireAgentPolicies(
         return { changed, raw, entries };
       });
       const { changed, raw, entries } = captured.result;
-      assertOStateLeaseWorkerOwnedInTransaction(
+      assertAurotroneStateLeaseWorkerOwnedInTransaction(
         database.db,
         guard.lease,
         "write",

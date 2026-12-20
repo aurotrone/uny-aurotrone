@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createAuthTestLifecycle,
@@ -27,7 +27,7 @@ const providerEnvVarsById = vi.hoisted((): Record<string, readonly string[]> => 
 
 vi.mock("../config/paths.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/paths.js")>()),
-  resolveStateDir: () => process.env.AUROTRONE_STATE_DIR ?? "/tmp/o-state",
+  resolveStateDir: () => process.env.AUROTRONE_STATE_DIR ?? "/tmp/aurotrone-state",
 }));
 
 // mock-isolation: Auth onboarding uses fixture provider IDs without loading plugin alias metadata.
@@ -75,7 +75,7 @@ describe("writeOAuthCredentials", () => {
   afterEach(lifecycle.cleanup);
 
   async function setupAgents(external = false) {
-    const env = await setupAuthTestEnv("o-oauth-");
+    const env = await setupAuthTestEnv("aurotrone-oauth-");
     lifecycle.track(env);
     const root = path.join(env.stateDir, ...(external ? ["external", "agents"] : ["agents"]));
     const main = path.join(root, "main", "agent");
@@ -181,7 +181,7 @@ describe("upsertApiKeyProfile secret refs", () => {
   }
 
   it("persists the deprecated synchronous API-key write before returning", async () => {
-    const env = await setupAuthTestEnv("o-onboard-auth-sync-");
+    const env = await setupAuthTestEnv("aurotrone-onboard-auth-sync-");
     lifecycle.track(env);
     const profileId = upsertApiKeyProfile({
       provider: "openai",
@@ -205,7 +205,7 @@ describe("upsertApiKeyProfile secret refs", () => {
   });
 
   it("handles plaintext, ref mode, and inline env-ref provider keys", async () => {
-    const env = await setupAuthTestEnv("o-onboard-auth-credentials-");
+    const env = await setupAuthTestEnv("aurotrone-onboard-auth-credentials-");
     lifecycle.track(env);
     process.env.MOONSHOT_API_KEY = "sk-moonshot-env"; // pragma: allowlist secret
     process.env.OPENAI_API_KEY = "sk-openai-env"; // pragma: allowlist secret

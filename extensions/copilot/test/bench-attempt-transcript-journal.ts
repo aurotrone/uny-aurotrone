@@ -4,16 +4,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { BroadcastChannel } from "node:worker_threads";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessagesByIdentity,
   readVisibleSessionTranscriptMessageEntries,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { makeTextToolResult } from "../../test-support/message-fixtures.test-support.js";
 import { createAttemptTranscriptJournal } from "../src/attempt-transcript-journal.js";
 import type { AttemptParamsLike } from "../src/attempt-types.js";
@@ -137,6 +137,6 @@ try {
   console.log(JSON.stringify({ historyBytes, groups: 10, measurements }));
 } finally {
   channel.close();
-  await closeOAgentDatabasesAsync(process.env.AUROTRONE_STATE_DIR);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(process.env.AUROTRONE_STATE_DIR);
+  await closeAurotroneStateDatabaseAsync();
 }

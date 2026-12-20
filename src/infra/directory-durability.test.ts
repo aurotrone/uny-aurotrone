@@ -44,7 +44,7 @@ describe("directory durability compatibility", () => {
 
   it("preserves its target with a receipt when fail-closed durability rejects", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    const directoryPath = tempDirs.make("o-publish-cleanup-");
+    const directoryPath = tempDirs.make("aurotrone-publish-cleanup-");
     const sourcePath = path.join(directoryPath, "source.txt");
     const targetPath = path.join(directoryPath, "target.txt");
     await fs.writeFile(sourcePath, "complete publication");
@@ -66,7 +66,7 @@ describe("directory durability compatibility", () => {
 
   it("propagates real directory I/O failures", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    const directoryPath = tempDirs.make("o-directory-io-");
+    const directoryPath = tempDirs.make("aurotrone-directory-io-");
     const originalOpen = fs.open.bind(fs);
     vi.spyOn(fs, "open").mockImplementation(async (filePath, flags, mode) => {
       const handle = await originalOpen(filePath, flags, mode);
@@ -81,7 +81,7 @@ describe("directory durability compatibility", () => {
     "preserves Windows %s directory-open compatibility",
     async (code) => {
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-      const directoryPath = tempDirs.make("o-directory-windows-");
+      const directoryPath = tempDirs.make("aurotrone-directory-windows-");
       vi.spyOn(fs, "open").mockRejectedValue(Object.assign(new Error(code), { code }));
 
       await expect(syncDirectoryIfSupported(directoryPath)).resolves.toEqual({

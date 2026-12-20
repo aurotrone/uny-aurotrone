@@ -1,7 +1,7 @@
 import {
   addTimerTimeoutGraceMs,
   clampPositiveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 
 export function resolveQaGatewayTimeoutWithGraceMs(timeoutMs: unknown): number | undefined {
   const timeout = clampPositiveTimerTimeoutMs(timeoutMs);

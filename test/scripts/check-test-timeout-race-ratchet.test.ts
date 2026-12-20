@@ -47,7 +47,7 @@ it("counts references and imported aliases without counting import specifiers or
 
 it("bounds native snapshot preparation across a full batch and overflow", () => {
   const size = 33;
-  const root = tempDirs.make("o-timeout-batch-");
+  const root = tempDirs.make("aurotrone-timeout-batch-");
   const { write } = fixtureFiles(root);
   const entries = Array.from(
     { length: size },
@@ -132,7 +132,7 @@ it("bounds native snapshot preparation across a full batch and overflow", () => 
 });
 
 it("blocks added sites, reads the index, ignores the owner, and demands shrinking removed sites", () => {
-  const root = tempDirs.make("o-test-timeout-race-");
+  const root = tempDirs.make("aurotrone-test-timeout-race-");
   const { write } = fixtureFiles(root);
   const baselinePath = path.join(root, "config/test-timeout-race-baseline.txt");
   const sourcePath = path.join(root, "test/example.test.ts");

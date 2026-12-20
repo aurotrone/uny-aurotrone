@@ -124,7 +124,7 @@ export function appendChatBubble(
       prepareChatMessageRender({
         role: "user",
         content: options.text ?? "",
-        ...(options.entryId ? { __o: { id: options.entryId } } : {}),
+        ...(options.entryId ? { __aurotrone: { id: options.entryId } } : {}),
       }),
       {
         messageId: options.messageId ?? "test-message",

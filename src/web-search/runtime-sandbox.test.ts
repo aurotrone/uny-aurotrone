@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWebFetchTool } from "../agents/tools/web-fetch.js";
 import * as webGuardedFetch from "../agents/tools/web-guarded-fetch.js";
 import { createWebSearchTool } from "../agents/tools/web-search.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { clearActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -27,7 +27,7 @@ it.each(["configured", "automatic"])(
     const pluginDir = path.join(root, pluginId);
     fs.mkdirSync(pluginDir);
     fs.writeFileSync(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: pluginId,
         contracts: { webSearchProviders: [pluginId], webFetchProviders: [pluginId] },
@@ -52,7 +52,7 @@ it.each(["configured", "automatic"])(
   }};`,
     );
     const provider = selection === "configured" ? pluginId : undefined;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         allow: [pluginId],
         load: { paths: [pluginDir] },

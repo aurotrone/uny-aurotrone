@@ -2,20 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { classifyOArgv, parseProcCmdline } from "./gateway-process-argv.js";
+import { classifyAurotroneArgv, parseProcCmdline } from "./gateway-process-argv.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-type Options = NonNullable<Parameters<typeof classifyOArgv>[1]>;
+type Options = NonNullable<Parameters<typeof classifyAurotroneArgv>[1]>;
 function expectKind(argv: string[], kind: string, opts: Options = {}) {
-  expect(classifyOArgv(argv, opts).kind).toBe(kind);
+  expect(classifyAurotroneArgv(argv, opts).kind).toBe(kind);
 }
 function expectEntry(argv: string[], entryIndex?: number, opts: Options = {}) {
-  expect(classifyOArgv(argv, opts)).toEqual(
+  expect(classifyAurotroneArgv(argv, opts)).toEqual(
     entryIndex === undefined ? { kind: "other" } : { kind: "aurotrone", entryIndex },
   );
 }
 function uncertain(argv: string[], cause: string) {
-  expect(classifyOArgv(argv)).toMatchObject({ kind: "unclassified", cause });
+  expect(classifyAurotroneArgv(argv)).toMatchObject({ kind: "unclassified", cause });
 }
 
 function scriptFixture(entry: string, packageName = "aurotrone") {
@@ -40,12 +40,12 @@ it("classifies executable identities and the requested command, excluding argume
     [["node", built.script, "doctor"], "gateway", "other"],
     [["node", built.script, "doctor"], "doctor", "aurotrone"],
     [["python", "doctor", "worker.py"], "doctor", "other"],
-    [["C:\\bin\\o.cmd", "gateway"], "gateway", "aurotrone"],
-    [["C:\\bin\\o-gateway.EXE"], "gateway", "aurotrone"],
-    [["o-doctor"], "gateway", "other"],
+    [["C:\\bin\\aurotrone.cmd", "gateway"], "gateway", "aurotrone"],
+    [["C:\\bin\\aurotrone-gateway.EXE"], "gateway", "aurotrone"],
+    [["aurotrone-doctor"], "gateway", "other"],
     [["aurotrone", "agent", "--message", "gateway"], "gateway", "other"],
     [["aurotrone", "--profile", "gateway", "status"], "gateway", "other"],
-    [["node", "/srv/o/o.mjs", "tui", "--local"], undefined, "aurotrone"],
+    [["node", "/srv/aurotrone/aurotrone.mjs", "tui", "--local"], undefined, "aurotrone"],
     [["aurotrone"], undefined, "aurotrone"],
   ];
   for (const [argv, command, kind] of cases) {
@@ -66,7 +66,7 @@ it("classifies the runtime script after flags and subcommands without adopting a
     [["bun", "--hot", "run", owned.script, "gateway"], 3],
     [["node", "--import", owned.script, other.script, owned.script], undefined],
     [["node", "--eval", "0", owned.script], undefined],
-    [["node", other.script, "/opt/o/o.mjs"], undefined],
+    [["node", other.script, "/opt/aurotrone/aurotrone.mjs"], undefined],
     [["node", "--import", "loader.js", "--no-warnings", owned.script], 4],
     [["node", "--trace-uncaught", owned.script], 2],
     [["node", "--cpu-prof-name", owned.script, other.script], undefined],
@@ -93,7 +93,7 @@ it("uses the resolved entrypoint for relative spellings and launcher targets", (
   ] as const) {
     expectKind(["node", script], "aurotrone", { cwd });
   }
-  const launcher = scriptFixture("o.mjs");
+  const launcher = scriptFixture("aurotrone.mjs");
   const resolved = vi.spyOn(fs, "realpathSync").mockReturnValue(launcher.script);
   try {
     expectKind(["node", path.join(launcher.root, "dist/index.js")], "aurotrone");

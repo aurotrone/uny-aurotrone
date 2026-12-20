@@ -23,7 +23,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function createPlatformSkills() {
-  const workspaceDir = tempDirs.make("o-skill-platform-");
+  const workspaceDir = tempDirs.make("aurotrone-skill-platform-");
   const fixtures = [
     ["alias", { os: ["macos"], requires: { bins: ["mac-tool"] } }],
     ["canonical", { os: ["darwin"], requires: { anyBins: ["mac-alternative"] } }],

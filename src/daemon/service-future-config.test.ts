@@ -25,7 +25,7 @@ it.each([
   "guards every $kind mutation when config was written by a newer Aurotrone",
   async ({ kind, resolve, stateName }) => {
     mockSystemAccountHome();
-    const tempHome = await makeTempWorkspace("o-service-future-config-");
+    const tempHome = await makeTempWorkspace("aurotrone-service-future-config-");
     const stateDir = path.join(tempHome, stateName);
     const configPath = path.join(stateDir, "aurotrone.json");
     const envSnapshot = captureEnv([

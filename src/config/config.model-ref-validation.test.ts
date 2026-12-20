@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 import { validateConfigObjectWithPlugins as validate } from "./validation.js";
 
 const registry = (
@@ -55,7 +55,7 @@ it("accepts a chat-suppressed image model as an image generation selection only"
     },
   });
   const image = "google/gemini-nano-banana-2.1";
-  const check = (agents: OConfig["agents"]) => {
+  const check = (agents: AurotroneConfig["agents"]) => {
     const result = validate({ agents }, { pluginMetadataSnapshot: { manifestRegistry } });
     return result.ok ? [] : result.issues;
   };

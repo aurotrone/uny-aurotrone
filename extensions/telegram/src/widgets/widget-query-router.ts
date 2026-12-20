@@ -1,7 +1,7 @@
 import type { Context } from "grammy";
 import type { Message } from "grammy/types";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { danger, logVerbose } from "o/plugin-sdk/runtime-env";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveTelegramAccount } from "../accounts.js";
 import type { TelegramCallbackMessageRuntime } from "../bot-handlers.callback-router-controls.js";
 import type { TelegramHandlerAuthorization } from "../bot-handlers.inbound-authorization.js";

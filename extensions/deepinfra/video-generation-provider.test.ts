@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
-import { expectExplicitVideoGenerationCapabilities } from "o/plugin-sdk/provider-test-contracts";
-import type { VideoGenerationRequest } from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import { expectExplicitVideoGenerationCapabilities } from "aurotrone/plugin-sdk/provider-test-contracts";
+import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { DEEPINFRA_VIDEO_FALLBACK_MODELS } from "./media-models.js";
 import { MP4_VIDEO } from "./video-generation.test-support.js";
@@ -210,7 +210,7 @@ describe("deepinfra video generation provider", () => {
             deepinfra: { baseUrl: "https://video.example.com/v1/openai" },
           },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
     });
 
     expect(
@@ -246,7 +246,7 @@ describe("deepinfra video generation provider", () => {
             deepinfra: { nativeBaseUrl: "https://gw.example.com/v1/inference" },
           },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
     });
 
     expect(resolveProviderHttpRequestConfigMock.mock.calls[0]?.[0]).toMatchObject({
@@ -271,7 +271,7 @@ describe("deepinfra video generation provider", () => {
               },
             },
           },
-        } as unknown as OConfig,
+        } as unknown as AurotroneConfig,
       })
       .then(
         () => undefined,

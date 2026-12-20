@@ -1,5 +1,5 @@
-import type { ChannelIngressQueue } from "o/plugin-sdk/channel-outbound";
-import { computeBackoff, type BackoffPolicy } from "o/plugin-sdk/runtime-env";
+import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
+import { computeBackoff, type BackoffPolicy } from "aurotrone/plugin-sdk/runtime-env";
 import { getTelegramRuntime } from "./runtime.js";
 import { normalizeTelegramStateAccountId } from "./state-account-id.js";
 import type { TelegramSpooledUpdatePayload } from "./telegram-ingress-spool.payload.js";

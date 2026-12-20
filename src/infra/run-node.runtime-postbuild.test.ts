@@ -5,7 +5,7 @@ import {
   bundledDistPluginFile,
   bundledPluginFile,
   bundledPluginRoot,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, onTestFinished, vi } from "vitest";
 import * as liveGatewayDistFence from "../../scripts/lib/live-gateway-dist-fence.mts";
 import {
@@ -207,7 +207,7 @@ describe("run-node script", () => {
       expect(spawnCalls).toEqual([]);
       expect(runRuntimePostBuild).not.toHaveBeenCalled();
       expect(stderrChunks.join("")).toContain(expectedReason);
-      expect(stderrChunks.join("")).toContain("node o.mjs");
+      expect(stderrChunks.join("")).toContain("node aurotrone.mjs");
     });
   }
 
@@ -298,7 +298,7 @@ describe("run-node script", () => {
       files: {
         [ROOT_SRC]: "export const value = 1;\n",
         [ROOT_PACKAGE]:
-          '{"name":"o-test","exports":{"./plugin-sdk/core":"./dist/plugin-sdk/core.js"}}\n',
+          '{"name":"aurotrone-test","exports":{"./plugin-sdk/core":"./dist/plugin-sdk/core.js"}}\n',
         [DIST_PLUGIN_SDK_CORE]: "export const core = true;\n",
         [DIST_AUROTRONE_ALIAS_PACKAGE]:
           '{"name":"aurotrone","type":"module","exports":{"./plugin-sdk/core":"./plugin-sdk/core.js"}}\n',
@@ -465,7 +465,7 @@ describe("run-node script", () => {
         files: {
           [ROOT_PACKAGE]: JSON.stringify(
             {
-              name: "o-test",
+              name: "aurotrone-test",
               exports: {
                 "./plugin-sdk/string-coerce-runtime": "./dist/plugin-sdk/string-coerce-runtime.js",
               },
@@ -640,7 +640,7 @@ describe("run-node script", () => {
         [EXTENSION_MANIFEST]: demoManifest,
         [DIST_EXTENSION_INDEX]: emptyModule,
         [bundledPluginFile("qa-lab", "index.ts")]: emptyModule,
-        [bundledPluginFile("qa-lab", "o.plugin.json")]:
+        [bundledPluginFile("qa-lab", "aurotrone.plugin.json")]:
           '{"id":"qa-lab","configSchema":{"type":"object"}}\n',
         [distQaLabIndex]: emptyModule,
         [QA_LAB_PLUGIN_SDK_ENTRY]: "export {};\n",
@@ -661,7 +661,7 @@ describe("run-node script", () => {
     ).toBe(0);
     expect(bootstrap.spawnCalls).toEqual([statusCommandSpawn()]);
     await expect(fs.readFile(resolvePath(tmp, distQaLabIndex), "utf8")).resolves.toBe(emptyModule);
-    await expectManifestId(tmp, bundledDistPluginFile("qa-lab", "o.plugin.json"), "qa-lab");
+    await expectManifestId(tmp, bundledDistPluginFile("qa-lab", "aurotrone.plugin.json"), "qa-lab");
 
     const gateway = createCurrentGitSpawnRecorder({ gitStatus });
     expect(

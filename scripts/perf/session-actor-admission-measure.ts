@@ -58,17 +58,17 @@ async function readState(): Promise<Pick<SessionActorHotState, "target" | "entry
     };
   }
   process.env.AUROTRONE_STATE_DIR = path.resolve(values["state-dir"]!);
-  const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-    await import("../../src/state/o-agent-db.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-  const { readOAgentDatabaseIdentity } =
-    await import("../../src/state/o-agent-db-identity.js");
+  const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+    await import("../../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  const { readAurotroneAgentDatabaseIdentity } =
+    await import("../../src/state/aurotrone-agent-db-identity.js");
   const { createSessionActorFactory } =
     await import("../../src/config/sessions/session-actor-durable.js");
   try {
     const options = { agentId: "main", env: process.env };
-    const database = openOAgentDatabase(options);
-    const identity = readOAgentDatabaseIdentity(database);
+    const database = openAurotroneAgentDatabase(options);
+    const identity = readAurotroneAgentDatabaseIdentity(database);
     assert(identity.identity);
     const actor = await createSessionActorFactory({ ...options, path: database.path }).acquire(
       {
@@ -91,8 +91,8 @@ async function readState(): Promise<Pick<SessionActorHotState, "target" | "entry
       await actor.release();
     }
   } finally {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }
 const state = await readState();

@@ -1,7 +1,7 @@
 import {
   defineBundledChannelEntry,
   loadBundledEntryExportSync,
-} from "o/plugin-sdk/channel-entry-contract";
+} from "aurotrone/plugin-sdk/channel-entry-contract";
 
 export default defineBundledChannelEntry({
   id: "nostr",

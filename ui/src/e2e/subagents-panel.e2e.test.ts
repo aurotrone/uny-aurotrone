@@ -36,7 +36,7 @@ async function seedRecoverableDraft(page: Page) {
       }
       sessionStorage.setItem("subagent-recovery-seeded", "yes");
       sessionStorage.setItem(
-        "o.control.chatComposer.v4:" + encodeURIComponent(gatewayUrl),
+        "aurotrone.control.chatComposer.v4:" + encodeURIComponent(gatewayUrl),
         JSON.stringify({
           version: 4,
           gatewayOwner: gatewayUrl,
@@ -181,7 +181,7 @@ suite.define(() => {
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
         await openChatSidePanelType(page, "Subagents");
-        const panel = page.locator("o-chat-subagents-panel");
+        const panel = page.locator("aurotrone-chat-subagents-panel");
         const managed = panel.locator(`[data-session-key="${child.key}"]`);
         const openManaged = managed.locator(
           ".subagents-desktop__open, .chat-subagents-mobile__open",
@@ -330,7 +330,7 @@ suite.define(() => {
           });
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
           await openChatSidePanelType(page, "Subagents");
-          const panel = page.locator("o-chat-subagents-panel:visible");
+          const panel = page.locator("aurotrone-chat-subagents-panel:visible");
           const row = (key: string) => panel.locator('[data-session-key="' + key + '"]');
           for (const entry of [child, other]) {
             const name = row(entry.key).locator(
@@ -413,7 +413,7 @@ suite.define(() => {
         const report = [
           "Ready: the navigation preference repair is implemented and verified.",
           "### Worktree",
-          "`/workspace/o/personal-navigation-preferences`",
+          "`/workspace/aurotrone/personal-navigation-preferences`",
           "### Changed",
           "- Preserve the latest navigation choice while a save is pending.\n- Keep preferences scoped to the signed-in profile.\n- Reconcile delayed updates without restoring an older selection.",
           "### Repair",
@@ -447,7 +447,7 @@ suite.define(() => {
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
         await openChatSidePanelType(page, "Subagents");
-        const panel = page.locator("o-chat-subagents-panel");
+        const panel = page.locator("aurotrone-chat-subagents-panel");
         await panel
           .locator(".subagents-desktop__open")
           .filter({ has: page.getByText(child.label, { exact: true }) })
@@ -486,7 +486,7 @@ suite.define(() => {
           .poll(() =>
             thread.evaluate((element) => {
               const outer = element
-                .closest("o-chat-subagents-panel")!
+                .closest("aurotrone-chat-subagents-panel")!
                 .getBoundingClientRect();
               const inner = element.getBoundingClientRect();
               return Math.max(
@@ -546,7 +546,7 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
       await openChatSidePanelType(page, "Subagents");
-      const panel = page.locator("o-chat-subagents-panel");
+      const panel = page.locator("aurotrone-chat-subagents-panel");
       const waitingRow = panel.locator(`[data-session-key="${waiting.key}"]`);
       await waitingRow.waitFor();
 
@@ -665,16 +665,16 @@ suite.define(() => {
         });
         await seedRecoverableDraft(page);
         await page.addInitScript(() => {
-          window.addEventListener("o-command-palette-target", (event) => {
+          window.addEventListener("aurotrone-command-palette-target", (event) => {
             const { owner, onSlashCommand } = (event as CustomEvent<CommandPaletteTargetDetail>)
               .detail;
-            if (onSlashCommand && owner.closest("o-chat-subagents-panel")) {
+            if (onSlashCommand && owner.closest("aurotrone-chat-subagents-panel")) {
               document.documentElement.dataset.subagentClaimedInput = "true";
             }
           });
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
-        const parentPane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const parentPane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const draft = parentPane.locator(".agent-chat__composer-combobox textarea");
         await draft.fill("Keep this parent draft");
         const recovery = parentPane.locator(".chat-outbox-recovery-row");
@@ -687,7 +687,7 @@ suite.define(() => {
             .count(),
         ).toBe(0);
         await openChatSidePanelType(page, "Subagents");
-        const panel = parentPane.locator("o-chat-subagents-panel");
+        const panel = parentPane.locator("aurotrone-chat-subagents-panel");
         const row = panel.locator(`[data-session-key="${child.key}"]`);
         await row
           .locator(".subagents-desktop__open")
@@ -774,13 +774,13 @@ suite.define(() => {
         await expectAbsent(detail, [
           "textarea",
           ".agent-chat__disabled-banner",
-          ".chat-subagent-detail__header o-elapsed-time",
+          ".chat-subagent-detail__header aurotrone-elapsed-time",
         ]);
         expect(await detail.getByRole("button", { name: "Open parent session" }).count()).toBe(0);
         expect(await draft.inputValue()).toBe("Keep this parent draft");
         expect(await page.locator("html").getAttribute("data-subagent-claimed-input")).toBeNull();
 
-        expect(await detail.locator("o-chat-outbox-recovery").count()).toBe(0);
+        expect(await detail.locator("aurotrone-chat-outbox-recovery").count()).toBe(0);
         expect(await recovery.count()).toBe(1);
         await recovery.getByRole("button", { name: "Restore", exact: true }).waitFor();
         await recovery.getByRole("button", { name: "Delete", exact: true }).waitFor();
@@ -798,7 +798,7 @@ suite.define(() => {
           .first()
           .click();
         await detail
-          .locator("o-chat-tool-output")
+          .locator("aurotrone-chat-tool-output")
           .getByText("Notice source", { exact: true })
           .waitFor();
         await detail.getByRole("button", { name: "Close Review", exact: true }).click();
@@ -817,7 +817,7 @@ suite.define(() => {
           });
           await expect.poll(() => stop.isDisabled()).toBe(true);
           await otherRow.locator(".subagents-desktop__open").click();
-          const childPane = panel.locator("o-chat-pane");
+          const childPane = panel.locator("aurotrone-chat-pane");
           await childPane.getByRole("button", { name: "Back to Subagents", exact: true }).waitFor();
           expect(await draft.inputValue()).toBe("Keep this parent draft");
         } finally {
@@ -828,7 +828,7 @@ suite.define(() => {
         await expectNoRequests(gateway, ["chat.send", "chat.abort"]);
         expect(await draft.inputValue()).toBe("Keep this parent draft");
         await page.reload();
-        await parentPane.locator("o-chat-subagents-panel").waitFor();
+        await parentPane.locator("aurotrone-chat-subagents-panel").waitFor();
         expect(await draft.inputValue()).toBe("Keep this parent draft");
       },
     );
@@ -869,7 +869,7 @@ suite.define(() => {
                   role: "user",
                   content: "Review the image.",
                   timestamp: Date.now(),
-                  __o: { id: "fork-request", seq: 1 },
+                  __aurotrone: { id: "fork-request", seq: 1 },
                 },
               ],
             },
@@ -878,7 +878,7 @@ suite.define(() => {
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
         const originalUrl = page.url();
-        const parentPane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const parentPane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const composer = parentPane.locator(".agent-chat__composer-combobox textarea");
         await composer.fill("Keep the original parent draft");
         expect(
@@ -889,7 +889,7 @@ suite.define(() => {
         ).toBe(0);
         await openChatSidePanelType(page, "Subagents");
         await parentPane
-          .locator("o-chat-subagents-panel")
+          .locator("aurotrone-chat-subagents-panel")
           .locator(".subagents-desktop__open")
           .filter({ has: page.getByText(child.label, { exact: true }) })
           .click();
@@ -912,7 +912,7 @@ suite.define(() => {
           editorAttachments: [{ mimeType: "image/png", data: imageData }],
         });
         const forkLink = page.locator(
-          `o-app-sidebar [data-session-key="${fork.key}"] a.sidebar-recent-session__link`,
+          `aurotrone-app-sidebar [data-session-key="${fork.key}"] a.sidebar-recent-session__link`,
         );
         await forkLink.waitFor();
         if (refuse) {
@@ -965,14 +965,14 @@ suite.define(() => {
           });
           await seedRecoverableDraft(page);
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, child.key));
-          const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+          const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
           const notice = pane.locator(".agent-chat__disabled-banner--replacement");
           await notice.getByText("View-only subagent", { exact: true }).waitFor();
           await notice.getByText(`Continue in ${parent.label}.`, { exact: true }).waitFor();
 
           await expectAbsent(pane, [
             ".agent-chat__composer-combobox textarea",
-            "o-chat-outbox-recovery",
+            "aurotrone-chat-outbox-recovery",
           ]);
           if (width < 900) {
             await pane.getByRole("button", { name: "Actions for " + child.label }).click();

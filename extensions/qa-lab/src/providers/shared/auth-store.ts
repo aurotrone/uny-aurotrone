@@ -3,7 +3,7 @@ import {
   loadAuthProfileStoreForRuntimeAsync,
   updateAuthProfileStoreWithLock,
   type AuthProfileCredential,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 
 export async function writeQaAuthProfiles(params: {
   agentId: string | undefined;

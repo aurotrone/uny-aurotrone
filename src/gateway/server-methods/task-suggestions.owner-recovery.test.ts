@@ -4,9 +4,9 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { initializeRepository } from "../server.sessions.create.projects.test-support.js";
 import { abandonTaskSuggestionAcceptance } from "../task-suggestion-registry.js";
 import { sessionCreateHandlers } from "./sessions-create.js";
@@ -34,21 +34,21 @@ beforeEach(async () => {
 afterEach(async () => {
   await dismissPendingTaskSuggestions();
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
 });
 
 it.each(["worktree", "local", "cloud", "session"] as const)(
   "keeps %s suggestions retryable when their owner is temporarily unavailable",
   (mode) =>
-    withOTestState({ scenario: "minimal" }, async ({ root }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ root }) => {
       setRuntimeConfigSnapshot({});
       await upsertSessionEntryCore(
         { agentId: "main", sessionKey: SOURCE_SESSION_KEY },
         { sessionId: "source-session", updatedAt: 1 },
       );
       const taskId = await createSourceSuggestion();
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { other: {} } },
         cloudWorkers: { profiles: { primary: { provider: "test" } } },
       };

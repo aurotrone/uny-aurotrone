@@ -1,10 +1,10 @@
-import type { ResolvedChannelMessageIngress } from "o/plugin-sdk/channel-ingress-runtime";
+import type { ResolvedChannelMessageIngress } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { handleDiscordDmCommandDecision } from "./dm-command-decision.js";
 
 const { upsertPairingRequestMock } = vi.hoisted(() => ({ upsertPairingRequestMock: vi.fn() }));
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
   upsertChannelPairingRequest: upsertPairingRequestMock,
 }));
 

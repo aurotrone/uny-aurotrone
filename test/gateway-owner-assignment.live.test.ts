@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_OWNER_ASSIGNMENT !== "1")(
   "continues authorized work when owner assignment and profile lookup cannot resolve a person",
@@ -15,9 +15,9 @@ it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_OWNER_ASSIGNMENT !=
       return;
     }
     const profile = "owner-proof-" + randomUUID();
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: profile,
-      entrypoint: ["o.mjs", "--profile", profile],
+      entrypoint: ["aurotrone.mjs", "--profile", profile],
       state: { layout: "split" },
       config: {
         plugins: { allow: ["openai"], slots: { memory: "none" } },

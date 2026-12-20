@@ -12,7 +12,7 @@ const unit = (value: string, state = "translated") => ({ stringUnit: { state, va
 const [cameraSource, cameraTranslation] = ["Camera", "Caméra"];
 const site = (kind: string, platform: "ios" | "macos") => ({
   kind,
-  path: `apps/${platform}/Sources/${platform === "macos" ? "O/" : ""}Example.swift`,
+  path: `apps/${platform}/Sources/${platform === "macos" ? "Aurotrone/" : ""}Example.swift`,
 });
 function makeEntry(id: string, source: string, sites: Entry["sites"]): Entry {
   return { id: `native.apple.${id}`, source, surface: "apple", sites };
@@ -27,10 +27,10 @@ const probe = vi.hoisted(() => ({
   catalogs: new Map<string, string>(),
   captureWrites: false,
   paths: [
-    "apps/macos/Sources/O/OnboardingAISetupView.swift",
+    "apps/macos/Sources/Aurotrone/OnboardingAISetupView.swift",
     "apps/ios/Sources/Gateway/ExecApprovalPromptDialog.swift",
-    "apps/shared/OKit/Sources/OChatUI/ChatComposer+Controls.swift",
-    "apps/shared/OKit/Sources/OKit/GatewayDiscoveryStatusText.swift",
+    "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatComposer+Controls.swift",
+    "apps/shared/AurotroneKit/Sources/AurotroneKit/GatewayDiscoveryStatusText.swift",
   ],
 }));
 
@@ -67,7 +67,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 async function installNativeTranslationFixture(missingLocale?: string) {
   probe.catalogs.clear();
   probe.nativeTranslationFixture = "";
-  const root = await mkdtemp(path.join(os.tmpdir(), "o-apple-native-i18n-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-apple-native-i18n-"));
   const directory = path.join(root, "native");
   await mkdir(directory);
   for (const locale of NATIVE_I18N_LOCALES) {
@@ -213,7 +213,7 @@ it("checks both app catalogs through the public strict and obsolete-warning path
       ["ios", path.resolve("apps/ios/Resources/Localizable.xcstrings"), build.catalog],
       [
         "macos",
-        path.resolve("apps/macos/Sources/O/Resources/Localizable.xcstrings"),
+        path.resolve("apps/macos/Sources/Aurotrone/Resources/Localizable.xcstrings"),
         macosBuild.catalog,
       ],
     ] as const) {

@@ -1,4 +1,4 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 /** Shared Talk-mode timing defaults used by capture, parser, and UI fallback paths. */
 internal object TalkDefaults {

@@ -15,7 +15,7 @@ import {
 
 export const KIT_SECRET_BYTES = 16;
 export const KIT_FORMAT_VERSION = 1;
-export const ROOT_SEED_SALT = "o/owner-root/v1";
+export const ROOT_SEED_SALT = "aurotrone/owner-root/v1";
 export const ROOT_SEED_INFO = "ed25519-seed";
 
 const KIT_PREFIX = "OCK1";

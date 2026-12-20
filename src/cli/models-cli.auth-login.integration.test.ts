@@ -7,7 +7,7 @@ import * as providerAuthPersistence from "../plugins/provider-auth-persistence.j
 import type { ProviderPlugin } from "../plugins/types.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { runRegisteredCli } from "../test-utils/command-runner.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runLocalProviderLogin } from "../tui/tui-auth-invocation.js";
 import { registerModelsCli } from "./models-cli.js";
 import { createCliTtyMock } from "./test-runtime-capture.js";
@@ -48,8 +48,8 @@ vi.mock("../plugins/providers.runtime.js", () => ({
 }));
 
 describe("models auth login owner integration", () => {
-  function withLoginState(run: Parameters<typeof withOTestState>[1]) {
-    return withOTestState(
+  function withLoginState(run: Parameters<typeof withAurotroneTestState>[1]) {
+    return withAurotroneTestState(
       { label: "models-auth-login-owner", scenario: "minimal" },
       async (state) => {
         await state.writeConfig({

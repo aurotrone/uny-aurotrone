@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { updateNpmInstalledPlugins } from "./update-installed.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -38,7 +38,7 @@ it.each([
         },
       }),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         installs: {
           demo: {

@@ -8,7 +8,7 @@ import { createPluginRecord } from "./loader-records.js";
 import { resolvePluginCapabilityCatalogContext } from "./loader-runtime-load.js";
 import { createPluginRegistry } from "./registry.js";
 import type { PluginRuntime } from "./runtime/types.js";
-import type { AnyAgentTool, OPluginApi } from "./types.js";
+import type { AnyAgentTool, AurotronePluginApi } from "./types.js";
 
 function registrationRecord(id: string) {
   return createPluginRecord({
@@ -91,7 +91,7 @@ describe("captured plugin registration", () => {
   it("rejects asynchronous captured factories without capturing promises", async () => {
     const captured = createCapturedPluginRegistration();
     const invalid = (() => Promise.reject(new Error("factory rejected"))) as unknown as Parameters<
-      OPluginApi["registerSpeechProvider"]
+      AurotronePluginApi["registerSpeechProvider"]
     >[0];
     expect(() => captured.api.registerSpeechProvider(invalid)).toThrow("must be synchronous");
     expect(captured.speechProviders).toEqual([]);
@@ -327,9 +327,9 @@ describe("captured plugin registration", () => {
 
   it("returns synthetic scheduled-turn ids independent of human-readable names", async () => {
     let scheduleSessionTurn:
-      | OPluginApi["session"]["workflow"]["scheduleSessionTurn"]
+      | AurotronePluginApi["session"]["workflow"]["scheduleSessionTurn"]
       | undefined;
-    let registerSessionSchedulerJob: OPluginApi["registerSessionSchedulerJob"] | undefined;
+    let registerSessionSchedulerJob: AurotronePluginApi["registerSessionSchedulerJob"] | undefined;
     const captured = capturePluginRegistration({
       id: "captured-custom-plugin",
       name: "Captured Custom Plugin",

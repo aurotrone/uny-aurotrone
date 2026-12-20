@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   hashCodexAppServerBindingFingerprint,

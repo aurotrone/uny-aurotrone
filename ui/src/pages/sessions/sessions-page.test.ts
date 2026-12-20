@@ -281,7 +281,7 @@ describe("sessions page lifecycle", () => {
       expect(document.activeElement).toBe(input);
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
       await waitForFast(() =>
-        expect(document.body.querySelector("o-modal-dialog")).toBeNull(),
+        expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull(),
       );
       expect(patch).toHaveBeenCalledTimes(2);
     } finally {
@@ -304,7 +304,7 @@ describe("sessions page lifecycle", () => {
       await chooseAdvanced(page, target, "delete");
       const actions = await waitForConfirmDialogActions();
       expect((await getRenderedModalDialog(document.body)).dialog.open).toBe(true);
-      expect(page.querySelector("o-session-menu")).toBeNull();
+      expect(page.querySelector("aurotrone-session-menu")).toBeNull();
       expect(sessions.deleteMany).not.toHaveBeenCalled();
       answerConfirmDialog(actions, "confirm");
       await waitForFast(() => expect(sessions.deleteMany).toHaveBeenCalledOnce());
@@ -794,13 +794,13 @@ describe("sessions page plugin actions", () => {
 
     current.resolve({ worktreePath: "/work/trees/current" });
     await waitForFast(() => expect(menu.work?.worktreePath).toBe("/work/trees/current"));
-    expect(page.querySelector("o-session-menu")).toBe(menu);
+    expect(page.querySelector("aurotrone-session-menu")).toBe(menu);
 
     expect(await openRowMenu(page, rows[0]!)).toBe(menu);
     expect(menu.work).toBeNull();
     reopened.resolve({ worktreePath: "/work/trees/reopened" });
     await waitForFast(() => expect(menu.work?.worktreePath).toBe("/work/trees/reopened"));
-    expect(page.querySelector("o-session-menu")).toBe(menu);
+    expect(page.querySelector("aurotrone-session-menu")).toBe(menu);
     expect(load).toHaveBeenCalledTimes(3);
   });
 
@@ -811,7 +811,7 @@ describe("sessions page plugin actions", () => {
     publish([{ ...row, label: "Refreshed" }]);
     await page.updateComplete;
     await menu.updateComplete;
-    expect(page.querySelector("o-session-menu")).toBe(menu);
+    expect(page.querySelector("aurotrone-session-menu")).toBe(menu);
     expect(menu.pluginActions[0]?.label).toBe("Review Refreshed");
 
     const current = { ...row, label: "Latest" };

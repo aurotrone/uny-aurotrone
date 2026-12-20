@@ -1,5 +1,5 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
-import type { PendingApprovalView } from "o/plugin-sdk/approval-handler-runtime";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { PendingApprovalView } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { msTeamsApprovalControls } from "./approval-card-actions.js";
 import {
@@ -60,7 +60,7 @@ it("preserves complete Aurotrone Change cards across phases", () => {
       actions: actions.map(({ label: actionLabel }, index) => ({
         type: "Action.Submit",
         title: actionLabel,
-        data: { oAction: "approval", token: tokens[index] },
+        data: { aurotroneAction: "approval", token: tokens[index] },
       })),
     },
     actionTokens: actions.map(({ decision: actionDecision }, index) => ({

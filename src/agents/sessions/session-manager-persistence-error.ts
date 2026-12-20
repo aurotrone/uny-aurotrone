@@ -2,10 +2,10 @@ import type { SessionTranscriptContextVersion } from "../../config/sessions/sess
 import type { SessionMetadataOperations } from "../../config/sessions/session-manager-write-contract.js";
 import type { SessionTranscriptTargetBinding } from "../../config/sessions/transcript-target-binding.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-  type OStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+  type AurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
 import { recordModelFallbackStop } from "../model-fallback-stop.js";
 
 type AcknowledgedMetadataReply = {
@@ -57,13 +57,13 @@ export async function receiveSessionManagerCommit<Key extends keyof SessionMetad
 }
 
 export function committedTranscriptViewError(
-  payload: OStateWorkerErrorPayload | undefined,
+  payload: AurotroneStateWorkerErrorPayload | undefined,
 ): Error {
   const error = new Error("Committed session transcript view could not be reconstructed");
   if (payload) {
-    retainOStateWorkerErrorPayload(error, payload);
+    retainAurotroneStateWorkerErrorPayload(error, payload);
   }
-  return hydrateOStateWorkerError(error, { includeOrdinary: true });
+  return hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
 }
 
 export class SessionEntryCommittedError extends Error {

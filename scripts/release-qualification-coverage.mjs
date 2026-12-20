@@ -4,7 +4,7 @@ import { canonicalAsciiJson, compareAscii } from "./lib/canonical-json.mjs";
 import { isRecord } from "./lib/record-shared.mjs";
 
 export const QUALIFICATION_COVERAGE_PATH = "scripts/lib/release-qualification-coverage.json";
-const SCHEMA = "o.release-qualification-coverage/v1";
+const SCHEMA = "aurotrone.release-qualification-coverage/v1";
 
 function object(value, keys, label) {
   if (
@@ -115,7 +115,7 @@ export function resolveQualificationCoverage(policy, inputs) {
     "qualification coverage policy",
   );
   object(policy.profiles, ["beta", "stable", "full"], "qualification coverage profiles");
-  if (policy.schema !== "o.release-qualification-policy/v1") {
+  if (policy.schema !== "aurotrone.release-qualification-policy/v1") {
     throw new Error("Unsupported qualification policy schema");
   }
   const profile = inputs.release_profile;

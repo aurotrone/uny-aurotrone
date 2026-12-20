@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DaemonStatus } from "../cli/daemon-cli/status.gather.js";
 import type { GatewayBindMode } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ExitError } from "../runtime.js";
 import { CONTROL_UI_OWNER_BOOTSTRAP_PROFILE } from "../shared/device-bootstrap-profile.js";
 import { expectNoCalls } from "../test-utils/mock-call-assertions.js";
@@ -325,12 +325,12 @@ function mockBoundSnapshot(
   mockSnapshot("abc123", params);
 }
 
-function mockAliasOwnership(loopbackPid = 4242, commandLine = "o-gateway") {
+function mockAliasOwnership(loopbackPid = 4242, commandLine = "aurotrone-gateway") {
   inspectPortUsage.mockResolvedValue({
     port: 18789,
     status: "busy",
     listeners: [
-      { pid: 4242, commandLine: "o-gateway", address: "10.0.0.5:18789" },
+      { pid: 4242, commandLine: "aurotrone-gateway", address: "10.0.0.5:18789" },
       { pid: loopbackPid, commandLine, address: "127.0.0.1:18789" },
     ],
     hints: [],
@@ -468,7 +468,7 @@ describe("dashboardCommand --json", () => {
     browserBootstrapExpiresAtMs: 123_456,
   };
 
-  function mockGateway(gateway: OConfig["gateway"]) {
+  function mockGateway(gateway: AurotroneConfig["gateway"]) {
     readConfigFileSnapshot.mockResolvedValue({ valid: true, sourceConfig: { gateway } });
   }
 

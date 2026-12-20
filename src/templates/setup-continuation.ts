@@ -6,8 +6,8 @@ import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlit
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { sessionEntryCommitGuardOptions } from "../config/sessions/session-source-authority.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { withOStateLeaseAsync } from "../state/o-state-lease.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { withResolvedAuroHubSource } from "./aurohub-source.js";
 import type { ChatTemplateAddInput } from "./gateway-add-input.js";
 import type { GatewayTemplateAddApplyResult } from "./gateway-add-result.js";
@@ -17,7 +17,7 @@ import type { TemplateReadResult } from "./types.js";
 export async function continueTemplateSetup(
   input: ChatTemplateAddInput,
   agentIdInput: string,
-  stateContext: OStateWorkerContext,
+  stateContext: AurotroneStateWorkerContext,
   preparedSource?: Extract<TemplateReadResult, { ok: true }>,
 ): Promise<GatewayTemplateAddApplyResult | undefined> {
   const agentId = normalizeAgentId(agentIdInput);
@@ -85,7 +85,7 @@ export async function continueTemplateSetup(
   }
   input.onSetupResumed?.(agentId);
   try {
-    return await withOStateLeaseAsync(
+    return await withAurotroneStateLeaseAsync(
       {
         scope: "core:agent-deletion",
         key: agentId,

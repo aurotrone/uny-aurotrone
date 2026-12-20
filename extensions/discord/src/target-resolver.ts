@@ -1,5 +1,5 @@
-import { buildMessagingTarget, type MessagingTarget } from "o/plugin-sdk/channel-targets";
-import type { DirectoryConfigParams } from "o/plugin-sdk/directory-runtime";
+import { buildMessagingTarget, type MessagingTarget } from "aurotrone/plugin-sdk/channel-targets";
+import type { DirectoryConfigParams } from "aurotrone/plugin-sdk/directory-runtime";
 import { resolveDiscordAccount, resolveDiscordAccountAllowFrom } from "./accounts.js";
 import { rememberDiscordDirectoryUser } from "./directory-cache.js";
 import { listDiscordDirectoryPeersLive } from "./directory-live.js";

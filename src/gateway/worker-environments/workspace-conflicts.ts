@@ -69,7 +69,7 @@ export function projectWorkspaceConflictDetails(
       (entryPath): entryPath is string => typeof entryPath === "string" && entryPath.length > 0,
     ) ||
     typeof details.stagedResultRef !== "string" ||
-    !/^refs\/o\/worker-results\/[A-Za-z0-9-]+$/u.test(details.stagedResultRef) ||
+    !/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(details.stagedResultRef) ||
     (totalCount !== undefined &&
       (typeof totalCount !== "number" ||
         !Number.isSafeInteger(totalCount) ||

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
 import {
@@ -23,7 +23,7 @@ const writeMemory = (root: string, text = "staged\n") => fs.writeFile(memoryPath
 const readMemory = (root: string) => fs.readFile(memoryPath(root), "utf8");
 
 function migrationPaths() {
-  const root = tempRoots.make("o-migration-stage-");
+  const root = tempRoots.make("aurotrone-migration-stage-");
   const stateDir = path.join(root, "state");
   const workspaceDir = path.join(root, "workspace");
   const reportDir = path.join(stateDir, "migration", "claude", "attempt");
@@ -47,7 +47,7 @@ async function stageMemory(paths = migrationPaths()) {
 type Stage = Awaited<ReturnType<typeof createStage>>;
 type Promotion = Parameters<Stage["promote"]>[0];
 
-function recover(stateDir: string, config: OConfig = {}) {
+function recover(stateDir: string, config: AurotroneConfig = {}) {
   return recoverSetupMigrationPromotion({
     stateDir,
     providerId: "claude",
@@ -147,13 +147,13 @@ async function createRecoveryFixture(phase: RecoveryPhase) {
 }
 
 afterEach(async () => {
-  const [{ closeOAgentDatabasesForTest }, { closeOStateDatabaseForTest }] =
+  const [{ closeAurotroneAgentDatabasesForTest }, { closeAurotroneStateDatabaseForTest }] =
     await Promise.all([
-      import("../state/o-agent-db.js"),
-      import("../state/o-state-db.js"),
+      import("../state/aurotrone-agent-db.js"),
+      import("../state/aurotrone-state-db.js"),
     ]);
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   tempRoots.cleanup();
 });
 
@@ -163,7 +163,7 @@ it.each([
 ])(
   "compares missing promotion targets using the destination filesystem's %s rules",
   async (_rule, probe, alias, left, right) => {
-    const root = tempRoots.make("o-migration-case-");
+    const root = tempRoots.make("aurotrone-migration-case-");
     await fs.mkdir(path.join(root, probe));
     const originalEntries = await fs.readdir(root);
     const aliases = await fs.stat(path.join(root, alias)).then(
@@ -192,7 +192,7 @@ it.each([
 it.runIf(process.platform !== "win32")(
   "rejects overlap through a dangling parent symlink",
   async () => {
-    const root = tempRoots.make("o-migration-dangling-parent-");
+    const root = tempRoots.make("aurotrone-migration-dangling-parent-");
     const workspace = path.join(root, "future-workspace");
     const alias = path.join(root, "workspace-alias");
     await fs.symlink(workspace, alias);

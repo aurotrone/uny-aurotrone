@@ -43,7 +43,7 @@ async function envelopeFor(
 }
 
 async function resetEnvelope(Provider: string, soft: boolean) {
-  const workspaceDir = tempDirs.make("o-prompt-reset-");
+  const workspaceDir = tempDirs.make("aurotrone-prompt-reset-");
   await fs.mkdir(path.join(workspaceDir, "memory"));
   await fs.writeFile(
     path.join(workspaceDir, "memory", "2026-04-11.md"),
@@ -529,7 +529,7 @@ it.each([
       }),
     );
     expect(prompt.includes("PR attribution")).toBe(enabled);
-    expect(prompt.includes("🦞 Made with [Aurotrone](https://o.ai)")).toBe(enabled);
+    expect(prompt.includes("🦞 Made with [Aurotrone](https://aurotrone.ai)")).toBe(enabled);
     if (enabled) {
       expect(prompt).toContain("this request from this verified requester only");
       expect(prompt).toContain("Do not carry it to later requests or other requesters");

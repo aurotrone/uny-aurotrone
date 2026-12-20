@@ -11,7 +11,7 @@ function writeFile(file: string, content: string): void {
 }
 
 function installProcSafe(root: string, source: string, addon: boolean): void {
-  const modules = path.join(root, "node_modules", "@o");
+  const modules = path.join(root, "node_modules", "@aurotrone");
   writeFile(path.join(modules, "proc-safe", "package.json"), '{"type":"module"}');
   writeFile(
     path.join(modules, "proc-safe", "dist", "identity.js"),
@@ -23,7 +23,7 @@ function installProcSafe(root: string, source: string, addon: boolean): void {
 }
 
 function installAddon(root: string): void {
-  const addon = path.join(root, "node_modules", "@o", `proc-safe-freebsd-${process.arch}`);
+  const addon = path.join(root, "node_modules", "@aurotrone", `proc-safe-freebsd-${process.arch}`);
   writeFile(path.join(addon, "package.json"), '{"main":"proc-safe-native.node"}');
   writeFile(path.join(addon, "proc-safe-native.node"), "");
 }
@@ -36,7 +36,7 @@ async function loadFrom(roots: readonly string[]): Promise<unknown> {
 }
 
 it("loads proc-safe only from a recorded tree that also carries its addon", async () => {
-  const host = fs.realpathSync(dirs.make("o-package-native-"));
+  const host = fs.realpathSync(dirs.make("aurotrone-package-native-"));
   installAddon(host);
   const live = path.join(host, "live");
   const previous = path.join(host, "anchor", "previous");

@@ -1,5 +1,5 @@
-import { createStartAccountContext } from "o/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { WebChannelStatus } from "./auto-reply/types.js";
 

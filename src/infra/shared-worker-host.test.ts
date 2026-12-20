@@ -81,9 +81,9 @@ it("routes diagnostics before loading the SQLite endpoint's file logger", async 
   const host = resolveRuntimeProcessEntrypointUrl("sharedWorkerHost");
   const probe = `
     import { workerData } from "node:worker_threads";
-    const fileLoggerLoaded = () => Object.hasOwn(globalThis, Symbol.for("o.fileLogTransport"));
+    const fileLoggerLoaded = () => Object.hasOwn(globalThis, Symbol.for("aurotrone.fileLogTransport"));
     await import(workerData.host);
-    const routed = globalThis[Symbol.for("o.loggingState")].forceConsoleToStderr;
+    const routed = globalThis[Symbol.for("aurotrone.loggingState")].forceConsoleToStderr;
     const cold = fileLoggerLoaded();
     await import(workerData.sqlite);
     workerData.control.postMessage([routed, cold, fileLoggerLoaded()]);
@@ -319,7 +319,7 @@ function stateReadRequest(root: string, databasePath: string) {
 it.runIf(process.platform === "linux")(
   "releases a hosted reader's native handles on a logical stop while the host stays up",
   async () => {
-    const root = readerRoot("o-shared-host-reader-");
+    const root = readerRoot("aurotrone-shared-host-reader-");
     const file = seedReader(root);
     const handles = () =>
       readdirSync("/proc/self/fd").filter((fd) => {
@@ -346,7 +346,7 @@ it.runIf(process.platform === "linux")(
 );
 
 it("starts a new host for a reader that was still starting when a sibling replaced the host", async () => {
-  const root = readerRoot("o-shared-host-starting-reader-");
+  const root = readerRoot("aurotrone-shared-host-starting-reader-");
   const file = seedReader(root);
   const sibling = carrier("sqlite-store:agent");
   await sibling.started;
@@ -367,7 +367,7 @@ it("starts a new host for a reader that was still starting when a sibling replac
 });
 
 it("latches the bootstrap failure when the shared host itself dies under a starting reader", async () => {
-  const root = readerRoot("o-shared-host-crashed-reader-");
+  const root = readerRoot("aurotrone-shared-host-crashed-reader-");
   const file = seedReader(root);
   const sibling = carrier("sqlite-store:agent");
   await sibling.started;
@@ -395,7 +395,7 @@ it("latches the bootstrap failure when the shared host itself dies under a start
 it("fails endpoints and frees the slot when the host constructor is refused", async () => {
   initializeGatewayResourceProfile({ profile: "lean" });
   const previous = process.env.NODE_OPTIONS;
-  process.env.NODE_OPTIONS = "--o-invalid-shared-host-option";
+  process.env.NODE_OPTIONS = "--aurotrone-invalid-shared-host-option";
   let agent: ReturnType<typeof carrier>;
   try {
     agent = carrier("sqlite-store:agent");
@@ -521,7 +521,7 @@ async function waitForActiveHostWork(endpoint: HostedWorkerEndpoint): Promise<vo
 it.runIf(process.platform === "linux").each(["healthy", "timer", "service", "late-start"] as const)(
   "bounds a graceful sibling stop during synchronous SQLite work (%s)",
   async (mode) => {
-    const { root, warmFile, busyFile } = busyReaderFiles("o-shared-host-busy-stop-");
+    const { root, warmFile, busyFile } = busyReaderFiles("aurotrone-shared-host-busy-stop-");
     const sibling = carrier("sqlite-store:agent");
     await sibling.started;
     const pool = readerPool("stateRead");
@@ -671,7 +671,7 @@ it("still fails a graceful stop at the deadline when sibling endpoints are idle"
 it.runIf(process.platform === "linux")(
   "still enforces the stop deadline for terminal shutdown even while a sibling is busy",
   async () => {
-    const { root, warmFile, busyFile } = busyReaderFiles("o-shared-host-shutdown-busy-");
+    const { root, warmFile, busyFile } = busyReaderFiles("aurotrone-shared-host-shutdown-busy-");
     const sibling = carrier("sqlite-store:agent");
     await sibling.started;
     const pool = readerPool("stateRead");
@@ -738,7 +738,7 @@ it("still fails a graceful stop at the deadline when sibling tasks keep completi
 it.runIf(process.platform === "linux")(
   "enforces the 10s cleanup deadline after real stop delivery while an async sibling stays active",
   async () => {
-    const root = readerRoot("o-shared-host-stop-receipt-");
+    const root = readerRoot("aurotrone-shared-host-stop-receipt-");
     const storePath = path.join(root, "sessions.json");
 
     const retiring = carrier("sqlite-store:agent");

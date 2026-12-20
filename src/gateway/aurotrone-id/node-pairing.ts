@@ -6,17 +6,17 @@ import {
   executeDevicePairingMutation,
 } from "../../infra/device-pairing-worker.js";
 import { listDevicePairing } from "../../infra/device-pairing.js";
-import type { OIdNodePairingProvenance } from "../../infra/device-pairing.types.js";
+import type { AurotroneIdNodePairingProvenance } from "../../infra/device-pairing.types.js";
 import { normalizeNodeApprovalSurfaceList } from "../../infra/node-pairing-surface.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  AurotroneIdNodeDescription,
-  type OIdTunnelPrincipal,
+  isAurotroneIdTunnelPrincipalCurrent,
+  openAuroIdNodeDescription,
+  type AurotroneIdTunnelPrincipal,
 } from "./tunnel-principal.js";
 
-export async function approveOIdNodePairing(params: {
+export async function approveAurotroneIdNodePairing(params: {
   requestId: string;
-  principal: OIdTunnelPrincipal;
+  principal: AurotroneIdTunnelPrincipal;
   deviceId: string;
   publicKey: string;
   commands: readonly string[];
@@ -29,11 +29,11 @@ export async function approveOIdNodePairing(params: {
   if (principal.kind !== "node" || !principal.authority) {
     return null;
   }
-  const description = AurotroneIdNodeDescription(principal.peerKey);
+  const description = openAuroIdNodeDescription(principal.peerKey);
   if (!description) {
     return null;
   }
-  if (!isOIdTunnelPrincipalCurrent(principal)) {
+  if (!isAurotroneIdTunnelPrincipalCurrent(principal)) {
     return null;
   }
   const assertCurrent = () => {
@@ -45,7 +45,7 @@ export async function approveOIdNodePairing(params: {
   };
   const result = await executeDevicePairingMutation(
     {
-      type: "devicePairing.approveOIdNode",
+      type: "devicePairing.approveAurotroneIdNode",
       input: {
         requestId: params.requestId,
         peerKey: principal.peerKey,
@@ -88,13 +88,13 @@ export async function approveOIdNodePairing(params: {
 
 export async function removeNodePairings(peerKeys: readonly string[]): Promise<string[]> {
   return await executeDevicePairingMutation({
-    type: "devicePairing.removeOIdNodes",
+    type: "devicePairing.removeAurotroneIdNodes",
     input: { peerKeys, nowMs: Date.now() },
   });
 }
 
 export async function reconcileNodePairings(
-  isCurrent: (source: OIdNodePairingProvenance) => boolean,
+  isCurrent: (source: AurotroneIdNodePairingProvenance) => boolean,
 ): Promise<string[]> {
   const { paired } = await listDevicePairing();
   const sources = paired.flatMap((device) => {
@@ -106,7 +106,7 @@ export async function reconcileNodePairings(
   }
   return await executeDevicePairingMutation(
     {
-      type: "devicePairing.removeOIdNodes",
+      type: "devicePairing.removeAurotroneIdNodes",
       input: { peerKeys: sources.map((source) => source.peerKey), sources, nowMs: Date.now() },
     },
     {

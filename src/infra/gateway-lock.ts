@@ -12,11 +12,11 @@ import { writeConsoleDiagnosticWarning } from "../logging/json-console-line.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getProcessStartTime, isPidAlive, isPidDefinitelyDead } from "../shared/pid-alive.js";
 import {
-  createODatabaseMaintenanceScope,
-  getODatabaseMaintenanceScope,
-} from "../state/o-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
-import { ensureOStatePermissions } from "../state/o-state-db-permissions.js";
+  createAurotroneDatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
+} from "../state/aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { ensureAurotroneStatePermissions } from "../state/aurotrone-state-db-permissions.js";
 import { acquireWithWait } from "./acquire-with-wait.js";
 import { sha256HexPrefixCore } from "./crypto-digest.js";
 import { readProcessMachineIdentity } from "./current-machine-identity.js";
@@ -52,7 +52,7 @@ import {
 } from "./gateway-owner-lease.js";
 import type { GatewayOwnerSupervisor } from "./gateway-owner-lease.types.js";
 import { createGatewayPostgresCustody } from "./gateway-postgres-custody.js";
-import { classifyOArgv } from "./gateway-process-argv.js";
+import { classifyAurotroneArgv } from "./gateway-process-argv.js";
 import { captureStalledGatewayStartup } from "./gateway-startup-owner.js";
 import { createGatewayStateProjection } from "./gateway-state-owner-lifecycle.js";
 import {
@@ -179,7 +179,7 @@ function resolveGatewayOwnerStatusSync(
       : role === "skill-workshop-apply"
         ? "skills"
         : "gateway";
-  const identity = classifyOArgv(args, command ? { command, pid } : { pid });
+  const identity = classifyAurotroneArgv(args, command ? { command, pid } : { pid });
   remainingTimeoutMs();
   return identity.kind === "aurotrone" ? "alive" : "unknown";
 }
@@ -241,7 +241,7 @@ export function resolveGatewayLockPaths(env: NodeJS.ProcessEnv, suppliedLockDir?
     configPath,
     stateDir,
     stateLockPath: path.join(lockDir, "gateway.state.lock"),
-    ownerLockPath: resolveGatewayStateOwnerPath(path.join(stateDir, "state", "o.sqlite")),
+    ownerLockPath: resolveGatewayStateOwnerPath(path.join(stateDir, "state", "aurotrone.sqlite")),
   };
 }
 
@@ -381,7 +381,7 @@ async function assertHistoricalLockOwnerStopped(
   if (!payload) {
     return;
   }
-  const databasePath = path.join(paths.stateDir, "state", "o.sqlite");
+  const databasePath = path.join(paths.stateDir, "state", "aurotrone.sqlite");
   if (classifyGatewayLockProcessNamespace(payload, lockPath) === "unknown") {
     throw new GatewayLockNamespaceError(payload, lockPath);
   }
@@ -416,7 +416,7 @@ export async function acquireGatewayLock(
   }
   const role = opts.databaseAccess === "none" ? "sqlite-maintenance" : (opts.role ?? "gateway");
   const paths = resolveGatewayLockPaths(env, opts.lockDir);
-  const databasePath = path.join(paths.stateDir, "state", "o.sqlite");
+  const databasePath = path.join(paths.stateDir, "state", "aurotrone.sqlite");
   const now = opts.now ?? performance.now.bind(performance);
   const startedAt = now();
   const heartbeatWaitMs = GATEWAY_OWNER_HEARTBEAT_STALE_MS + 5_000;
@@ -458,7 +458,7 @@ export async function acquireGatewayLock(
       : {}),
     ...(typeof startTime === "number" && Number.isFinite(startTime) ? { startTime } : {}),
   };
-  const parentMaintenance = getODatabaseMaintenanceScope();
+  const parentMaintenance = getAurotroneDatabaseMaintenanceScope();
   let borrowedOwner: ReturnType<typeof tryBorrowGatewayStateOwner>;
   if (role === "sqlite-maintenance" && parentMaintenance?.ownsSchemaMaintenance) {
     parentMaintenance.assertAdmission();
@@ -521,7 +521,7 @@ export async function acquireGatewayLock(
               try {
                 await owner.run(() => {
                   if (role === "gateway") {
-                    ensureOStatePermissions(databasePath, env, { createDirectory: true });
+                    ensureAurotroneStatePermissions(databasePath, env, { createDirectory: true });
                   }
                   return assertGatewayOwnerLeaseStopped(env, owner, role === "sqlite-maintenance");
                 });
@@ -631,7 +631,7 @@ export async function acquireGatewayLock(
   };
   const resources =
     role === "sqlite-maintenance"
-      ? createODatabaseMaintenanceScope({
+      ? createAurotroneDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: (access) => assertStateOwnerCurrent(undefined, access),
           assertDatabaseAccess,

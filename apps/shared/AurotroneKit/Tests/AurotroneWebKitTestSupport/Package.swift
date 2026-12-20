@@ -3,13 +3,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "OWebKitTestSupport",
+    name: "AurotroneWebKitTestSupport",
     platforms: [.macOS(.v15)],
     products: [
-        .library(name: "OWebKitTestSupport", targets: ["OWebKitTestSupport"]),
+        .library(name: "AurotroneWebKitTestSupport", targets: ["AurotroneWebKitTestSupport"]),
     ],
     targets: [
         .target(
-            name: "OWebKitTestSupport",
+            name: "AurotroneWebKitTestSupport",
             linkerSettings: [.linkedFramework("WebKit")]),
     ])

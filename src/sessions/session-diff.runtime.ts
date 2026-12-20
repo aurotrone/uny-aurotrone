@@ -198,7 +198,7 @@ async function collectUntrackedFiles(
   }
   const directory = hasGitWorkerContext()
     ? await requestGitWorkerEffect({ type: "git.temporary-directory", input: {} })
-    : await fs.mkdtemp(nodePath.join(os.tmpdir(), "o-diff-"));
+    : await fs.mkdtemp(nodePath.join(os.tmpdir(), "aurotrone-diff-"));
   try {
     const objectsPath = await gitOut(root, ["rev-parse", "--git-path", "objects"]);
     if (objectsPath === null) {

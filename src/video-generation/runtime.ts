@@ -1,10 +1,11 @@
+import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
 import {
   buildMediaGenerationNormalizationMetadata,
   resolveMediaGeometryOverrides,
 } from "../../packages/media-generation-core/src/normalization.js";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { resolveAgentModelTimeoutMsValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   getVideoGenerationProvider,
@@ -38,7 +39,7 @@ import type {
 
 const log = createSubsystemLogger("video-generation");
 const MODEL_CAPABILITY_LOOKUP_TIMEOUT_MS = 5_000;
-const SUPPORTED_DURATIONS_HINT = Symbol.for("o.videoGeneration.supportedDurations");
+const SUPPORTED_DURATIONS_HINT = Symbol.for("aurotrone.videoGeneration.supportedDurations");
 
 type VideoGenerationRuntimeDeps = {
   getProvider?: typeof getVideoGenerationProvider;
@@ -98,7 +99,7 @@ function mergeVideoGenerationProviderCapabilities(
 }
 
 export function listRuntimeVideoGenerationProviders(
-  params?: { config?: OConfig },
+  params?: { config?: AurotroneConfig },
   deps: VideoGenerationRuntimeDeps = {},
 ) {
   return (deps.listProviders ?? listVideoGenerationProviders)(params?.config);
@@ -364,18 +365,6 @@ async function runVideoGeneration(
         } else if (durationSeconds !== undefined && supportedDurations) {
           durationSeconds = selectSupportedVideoDuration(durationSeconds, supportedDurations);
         }
-        if (
-          typeof requestedDurationSeconds === "number" &&
-          typeof durationSeconds === "number" &&
-          requestedDurationSeconds !== durationSeconds
-        ) {
-          normalization.durationSeconds = {
-            requested: requestedDurationSeconds,
-            applied: durationSeconds,
-            ...(supportedDurations?.length ? { supportedValues: supportedDurations } : {}),
-          };
-        }
-        const appliedNormalization = Object.keys(normalization).length ? normalization : undefined;
         const generationRequest: Parameters<typeof provider.generateVideo>[0] & {
           [SUPPORTED_DURATIONS_HINT]?: readonly number[];
         } = {
@@ -401,6 +390,20 @@ async function runVideoGeneration(
           generationRequest[SUPPORTED_DURATIONS_HINT] = supportedDurations;
         }
         const result: VideoGenerationResult = await provider.generateVideo(generationRequest);
+        const appliedDurationSeconds =
+          asFiniteNumber(result.metadata?.normalizedDurationSeconds) ?? durationSeconds;
+        if (
+          typeof requestedDurationSeconds === "number" &&
+          typeof appliedDurationSeconds === "number" &&
+          requestedDurationSeconds !== appliedDurationSeconds
+        ) {
+          normalization.durationSeconds = {
+            requested: requestedDurationSeconds,
+            applied: appliedDurationSeconds,
+            ...(supportedDurations?.length ? { supportedValues: supportedDurations } : {}),
+          };
+        }
+        const appliedNormalization = Object.keys(normalization).length ? normalization : undefined;
         if (!Array.isArray(result.videos) || result.videos.length === 0) {
           throw new Error("Video generation provider returned no videos.");
         }

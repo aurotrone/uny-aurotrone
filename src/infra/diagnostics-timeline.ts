@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
 import { appendRegularFileSync } from "@aurotrone/fs-safe/advanced";
 import { hasObservedModelUsage } from "../agents/usage.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CommandQueueWait } from "../process/command-queue.types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { DiagnosticBaseEvent } from "./diagnostic-event-snapshot.js";
@@ -17,7 +17,7 @@ import { getActiveDiagnosticTraceContext } from "./diagnostic-trace-context.js";
 import { isTruthyEnvValue } from "./env.js";
 import { runWithMainThreadTask } from "./main-thread-stall.js";
 
-const AUROTRONE_DIAGNOSTICS_TIMELINE_SCHEMA_VERSION = "o.diagnostics.v1";
+const AUROTRONE_DIAGNOSTICS_TIMELINE_SCHEMA_VERSION = "aurotrone.diagnostics.v1";
 const MAX_PENDING_TIMELINE_BYTES = 64 * 1024;
 
 type DiagnosticsTimelineEventType =
@@ -118,7 +118,7 @@ type DiagnosticsTimelineSpanOptions = DiagnosticsTimelineOptions &
   };
 
 export type DiagnosticsTimelineOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 };
 
@@ -128,7 +128,7 @@ type ActiveDiagnosticsTimelineSpan = Pick<
 > & { spanId: string };
 
 type StartedDiagnosticsTimelineSpan = ActiveDiagnosticsTimelineSpan & {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   startedAt: number;
   omitErrorMessage?: boolean;
@@ -210,7 +210,7 @@ export function observeDiagnosticsTimelinePhases(initialPhase: string) {
   };
 }
 const timelineWriter = resolveGlobalSingleton(
-  Symbol.for("o.diagnosticsTimelineWriter"),
+  Symbol.for("aurotrone.diagnosticsTimelineWriter"),
   () => {
     type Capture = { path: string; id: string; sequence: number; failedWrites: number };
     let capture: Capture | undefined;

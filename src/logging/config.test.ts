@@ -9,7 +9,7 @@ import { applyLoggingConfig, resetLogger } from "./logger.js";
 let tempDirs: string[] = [];
 
 function writeConfig(source: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-logging-config-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-logging-config-"));
   tempDirs.push(dir);
   const configPath = path.join(dir, "aurotrone.json");
   fs.writeFileSync(configPath, source);
@@ -41,7 +41,7 @@ describe("readLoggingConfig", () => {
     const configPath = writeConfig(`{
       logging: {
         level: "debug",
-        file: "/tmp/o-custom.log",
+        file: "/tmp/aurotrone-custom.log",
         maxFileBytes: 1234,
       },
     }`);
@@ -49,7 +49,7 @@ describe("readLoggingConfig", () => {
     withEnv({ AUROTRONE_CONFIG_PATH: configPath }, () => {
       expect(readLoggingConfig()).toStrictEqual({
         level: "debug",
-        file: "/tmp/o-custom.log",
+        file: "/tmp/aurotrone-custom.log",
         maxFileBytes: 1234,
       });
     });
@@ -122,8 +122,8 @@ describe("readLoggingConfig", () => {
       consoleStyle: "json",
     });
     expect(
-      readConfig(configPath, { AUROTRONE_TEST_LOG_FILE: "/tmp/o-env-backed.log" }),
-    ).toStrictEqual({ consoleStyle: "json", file: "/tmp/o-env-backed.log", level: "debug" });
+      readConfig(configPath, { AUROTRONE_TEST_LOG_FILE: "/tmp/aurotrone-env-backed.log" }),
+    ).toStrictEqual({ consoleStyle: "json", file: "/tmp/aurotrone-env-backed.log", level: "debug" });
   });
 
   it("preserves custom redaction patterns while another logging field is unresolved", () => {
@@ -137,12 +137,12 @@ describe("readLoggingConfig", () => {
   });
 
   it("returns undefined for missing or malformed config files", () => {
-    expect(readConfig(path.join(os.tmpdir(), "o-missing-config.json"))).toBeUndefined();
+    expect(readConfig(path.join(os.tmpdir(), "aurotrone-missing-config.json"))).toBeUndefined();
     expect(readConfig(writeConfig(`{ logging: `))).toBeUndefined();
   });
 
   it("caches a missing config until the path selector changes", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-logging-config-missing-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-logging-config-missing-"));
     tempDirs.push(dir);
     const firstPath = path.join(dir, "missing-first.json");
     const secondPath = path.join(dir, "missing-second.json");

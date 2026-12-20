@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   acquireFileLock,
   FILE_LOCK_STALE_ERROR_CODE,
   FILE_LOCK_TIMEOUT_ERROR_CODE,
   type FileLockHandle,
-} from "o/plugin-sdk/file-lock";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/file-lock";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 const WHATSAPP_CONNECTION_OWNER_BUSY_CODE = "whatsapp_connection_owner_busy";
 

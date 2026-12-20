@@ -7,7 +7,7 @@ Use raster exports for stable compositing behind transparent chat images. SVG ba
 After editing an SVG, re-export it with FFmpeg built with librsvg and libwebp (verified with FFmpeg 8.0.1). The unpremultiply step converts librsvg’s premultiplied pixels to WebP’s straight alpha, preserving the intended tint and opacity:
 
 ```sh
-ffmpeg -i ui/src/assets/themes/assistant-light.svg -vf "format=gbrap,unpremultiply=inplace=1,format=bgra" -c:v libwebp -lossless 1 -compression_level 6 -quality 100 ui/src/assets/themes/assistant-light.webp
+ffmpeg -i ui/src/assets/themes/auro-light.svg -vf "format=gbrap,unpremultiply=inplace=1,format=bgra" -c:v libwebp -lossless 1 -compression_level 6 -quality 100 ui/src/assets/themes/auro-light.webp
 ```
 
 Keep the intrinsic 1600×1000 canvas, transparency, quiet center, and matching palette colors. The CSS uses `?no-inline` so inactive themes do not inflate startup CSS or trigger image downloads. Verify desktop/mobile contrast and image continuity with the theme-background and image-handoff browser tests.

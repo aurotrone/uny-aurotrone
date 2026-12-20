@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createQueuedDiagnosticPhaseEmitter,
   emitTrustedDiagnosticEvent,
@@ -18,7 +18,7 @@ type CompletionUsage = Pick<
 >;
 
 type CompletionUsageOwner = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   agentDir: string;
   purpose?: IsolatedCompletionPurpose;
@@ -110,7 +110,7 @@ export async function observeIsolatedCompletionUsage<T>(
 }
 
 export function createIsolatedCompletionDiagnostics(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   purpose?: IsolatedCompletionPurpose;
   provider: string;
   model: string;
@@ -130,7 +130,7 @@ export function createIsolatedCompletionDiagnostics(params: {
   let resultAt = started;
   let outcome: "completed" | "error" | "aborted" = "error";
   return {
-    setConfig(value: OConfig) {
+    setConfig(value: AurotroneConfig) {
       config = value;
     },
     dispatch<T>(kind: "cli" | "harness", run: () => Promise<T>): Promise<T> {

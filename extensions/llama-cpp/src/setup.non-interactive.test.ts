@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { Command } from "commander";
-import type { ProviderAuthMethodNonInteractiveContext } from "o/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import type { ProviderAuthMethodNonInteractiveContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig } from "../doctor-contract-api.js";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import { DEFAULT_LLAMA_CPP_EMBEDDING_MODEL } from "./defaults.js";
 import { mocks, tempRoot } from "./setup.test-support.js";
 

@@ -64,7 +64,7 @@ check_apple_signature() {
   target=$1
   expected_identifier=$2
   label=$3
-  details=$(/usr/bin/mktemp /private/tmp/o-xcode-signature.XXXXXX)
+  details=$(/usr/bin/mktemp /private/tmp/aurotrone-xcode-signature.XXXXXX)
   if ! /usr/bin/codesign --verify --strict "$target" >/dev/null 2>&1 ||
      ! /usr/bin/codesign -dv --verbose=4 "$target" >"$details" 2>&1; then
     reject "$label is not signed by Apple: $target"

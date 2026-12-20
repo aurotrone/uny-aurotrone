@@ -33,7 +33,7 @@ it("keeps the released raw SDK transaction synchronous through its deprecation w
         String(message).includes("sqlite-runtime.prepareSqliteQuerySync is deprecated"),
       );
     expect(preparationWarnings()).toHaveLength(1);
-    expect(preparationWarnings()[0]?.[0]).toContain("openOAgentSqliteWorkerStoreV2");
+    expect(preparationWarnings()[0]?.[0]).toContain("openAurotroneAgentSqliteWorkerStoreV2");
     expect(preparationWarnings()[0]?.[0]).toContain("first January 2027 stable release");
     prepareSqliteQuerySync(database, () => query.selectFrom("items").select("value"));
     expect(preparationWarnings()).toHaveLength(1);

@@ -24,13 +24,13 @@ import { resolveGatewayDotEnvPath } from "../infra/dotenv-global-paths.js";
 import { readDotEnvFileAsync } from "../infra/dotenv-global.js";
 import { hasErrnoCode, ignoreMissingPath } from "../infra/errno.js";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
-import { classifyOArgv } from "../infra/gateway-process-argv.js";
+import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
 import { SystemdProfileConflictError } from "../infra/gateway-supervision.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { readDatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { parseTcpPortFromArgs } from "../infra/tcp-port.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   GATEWAY_SERVICE_KIND,
   isGatewayServiceEnv,
@@ -521,7 +521,7 @@ export async function resolveLegacySystemdUninstallTarget(
   env: GatewayServiceEnv,
   unitName: string,
 ): Promise<SystemdServiceReadTarget | "running" | "kept" | undefined> {
-  const defaultGateway = unitName === "o.service";
+  const defaultGateway = unitName === "aurotrone.service";
   const selector = /^(?:AUROTRONE|AUROTRONE)_(?:HOME|STATE_DIR|PROFILE|CONFIG_PATH)=/u;
   const result = await execSystemctlUser(
     env,
@@ -594,7 +594,7 @@ export async function resolveLegacySystemdUninstallTarget(
   const outsideHome = !isPathInside(home, unitPath);
   const legacyUnit = resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE)
     ? resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE)
-    : "o.service";
+    : "aurotrone.service";
   if (outsideHome && unitName !== legacyUnit) {
     return retained;
   }
@@ -659,7 +659,7 @@ export async function resolveLegacySystemdUninstallTarget(
   ) {
     return retained;
   }
-  const identity = classifyOArgv(programArguments, {
+  const identity = classifyAurotroneArgv(programArguments, {
     command: "gateway",
     cwd: workingDirectory,
     requirePackageIdentity: true,
@@ -884,7 +884,7 @@ async function gatewaysShareDatabase(
   remaining: () => number | undefined,
 ): Promise<boolean> {
   const database = (serviceEnv: GatewayServiceEnv) =>
-    readDatabasePathIdentity(resolveOStateSqlitePath(serviceEnv)).catch(() => {
+    readDatabasePathIdentity(resolveAurotroneStateSqlitePath(serviceEnv)).catch(() => {
       throw unverifiedGatewayState();
     });
   const [peer, user] = await Promise.all([database(systemEnv), database(userEnv)]);

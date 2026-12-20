@@ -11,7 +11,7 @@ import {
   resolveNativeSharedAuthStorePath as resolveSharedAuthStorePath,
 } from "../agents/auth-profiles/path-resolve.native.js";
 import { resolveAuthProfileDatabasePath } from "../agents/auth-profiles/sqlite.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { safeStatSync } from "../infra/path-guards.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -46,7 +46,7 @@ function isReachableConfiguredAgentDir(params: {
 }
 
 export function listOrphanAgentDirs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   stateDir: string,
   onUnavailable?: (pathname: string, error: unknown) => void,
 ): OrphanAgentDir[] {

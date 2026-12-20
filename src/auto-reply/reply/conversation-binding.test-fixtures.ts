@@ -6,7 +6,7 @@ export function createPluginBindingRecord({
   targetSessionKey,
   conversation,
   boundAt = 1710000000000,
-  pluginId = "o-codex-app-server",
+  pluginId = "aurotrone-codex-app-server",
   ...metadata
 }: Pick<SessionBindingRecord, "bindingId" | "targetSessionKey" | "conversation"> &
   Partial<Pick<SessionBindingRecord, "boundAt">> &

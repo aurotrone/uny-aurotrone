@@ -4,7 +4,7 @@ import type {
   SessionTranscriptCorpusScope,
 } from "../../../packages/memory-host-sdk/src/host/session-transcript-corpus.types.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
-import { prepareOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+import { prepareAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { withSessionActorStorage } from "./session-actor-storage-acquisition.js";
 import {
@@ -106,7 +106,7 @@ export async function readSessionTranscriptCorpusInWorker(
       const artifacts = await prepareArtifacts();
       assertCurrent();
       if (options.readOnly !== true && !continuation) {
-        await prepareOAgentDatabaseExecution(database, assertCurrent);
+        await prepareAurotroneAgentDatabaseExecution(database, assertCurrent);
       }
       const entries = await reader.readCorpusInventory({ scope, options, artifacts, continuation });
       assertCurrent();

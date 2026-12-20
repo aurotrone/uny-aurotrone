@@ -7,7 +7,7 @@ import {
 import { createGatewayMatrixFixture } from "../../scripts/lib/code-mode-matrix-gateway-fixtures.js";
 import { createMatrixPerformanceFixture } from "../../scripts/lib/code-mode-matrix-performance-fixtures.js";
 import { findLegacyConfigIssues } from "../../src/config/legacy.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../../src/config/validation-core.js";
 
 const MODEL = "anthropic/claude-sonnet-5-5";
@@ -118,7 +118,7 @@ it.each([
       },
     },
   },
-] satisfies OConfig[])("rejects fixture-owned activation overrides: %j", (configPatch) => {
+] satisfies AurotroneConfig[])("rejects fixture-owned activation overrides: %j", (configPatch) => {
   for (const mode of ["direct", "auto", "code"] as const) {
     expect(() =>
       createGatewayMatrixConfig({

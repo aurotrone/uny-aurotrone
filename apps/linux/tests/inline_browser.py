@@ -51,7 +51,7 @@ aria-label="Dashboard pointer control">Dashboard pointer control</button>
     assert(response.ok, 'Fixture rejected report: ' + step);
   }
   async function post(message) {
-    const reply = await window.webkit.messageHandlers.oBrowser.postMessage(message);
+    const reply = await window.webkit.messageHandlers.aurotroneBrowser.postMessage(message);
     assert(reply && reply.ok === true, message.type + ': ' + (reply?.error ?? 'invalid reply'));
     return reply;
   }
@@ -77,7 +77,7 @@ aria-label="Dashboard pointer control">Dashboard pointer control</button>
     if (event.isTrusted) report('dashboard-pointer-click');
   });
   try {
-    await until(() => typeof window.webkit?.messageHandlers?.oBrowser?.postMessage === 'function'
+    await until(() => typeof window.webkit?.messageHandlers?.aurotroneBrowser?.postMessage === 'function'
       && state(), 'native dashboard bridge ready');
     if (phase === 1) {
       assert(state().tabs.length === 0, 'Isolated app starts with no browser tabs');
@@ -181,7 +181,7 @@ aria-label="Dashboard pointer control">Dashboard pointer control</button>
   } catch (error) {
     document.getElementById('status').textContent = 'FAIL: native inline browser regression';
     await report('failure', {error:String(error.message ?? error), readiness:{
-      handler:typeof window.webkit?.messageHandlers?.oBrowser?.postMessage === 'function',
+      handler:typeof window.webkit?.messageHandlers?.aurotroneBrowser?.postMessage === 'function',
       state:!!state(), tauri:typeof window.__TAURI_INTERNALS__?.invoke === 'function',
       token:!!window.__AUROTRONE_NATIVE_BROWSER_TOKEN__}});
   }
@@ -247,7 +247,7 @@ class GatewayFixture(ThreadingHTTPServer):
         config.chmod(0o600)
         # The read-only fixture CLI describes the same isolated Gateway.
         # Unexpected service or installation commands remain failures.
-        cli = config.parent / "bin/o"
+        cli = config.parent / "bin/aurotrone"
         cli.parent.mkdir(mode=0o700)
         dashboard_url = f"http://127.0.0.1:{self.server_port}/fixture/"
         cli.write_text(

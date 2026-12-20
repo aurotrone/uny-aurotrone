@@ -1,12 +1,12 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveReactionLevel,
   type ResolvedReactionLevel,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import { resolveMergedWhatsAppAccountConfig } from "./account-config.js";
 
 export function resolveWhatsAppReactionLevel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
 }): ResolvedReactionLevel {
   const account = resolveMergedWhatsAppAccountConfig({

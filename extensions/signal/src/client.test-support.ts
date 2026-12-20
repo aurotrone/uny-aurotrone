@@ -1,6 +1,6 @@
 import http from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as fetchRuntime from "o/plugin-sdk/fetch-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as fetchRuntime from "aurotrone/plugin-sdk/fetch-runtime";
 import { afterEach, expect, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 

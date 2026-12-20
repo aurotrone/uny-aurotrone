@@ -5,10 +5,10 @@ import {
   type SilentReplyConversationType,
   type SilentReplyPolicy,
 } from "../shared/silent-reply-policy.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export function resolveSilentReplySettings(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey?: string;
   surface?: string;
   conversationType?: SilentReplyConversationType;

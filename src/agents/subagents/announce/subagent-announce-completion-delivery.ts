@@ -2,7 +2,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { sanitizePendingFinalDeliveryText } from "../../../auto-reply/reply/pending-final-delivery-state.js";
 import { runOutsideAdmittedTurnScopes } from "../../../auto-reply/reply/queue/drain-admission-scope.js";
 import { createReplyMediaPathNormalizer } from "../../../auto-reply/reply/reply-media-paths.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { runOutsideOperatorToolGatewayAuthority } from "../../../gateway/operator-tool-gateway-authority.js";
 import { waitForGatewayDispatch } from "../../../gateway/server-in-process-dispatch.js";
 import type { GatewayLifecycleTypingParams } from "../../../gateway/server-instance-runtime.types.js";
@@ -273,7 +273,7 @@ function collectDirectCompletionContent(params: {
 }
 
 export async function deliverCompletionDirect(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requesterSessionKey: string;
   runtimePolicySessionKey?: string;
   sourceSessionKey?: string;

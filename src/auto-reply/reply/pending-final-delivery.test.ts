@@ -132,14 +132,14 @@ it.each([
   {
     name: "old explicit quote",
     transcript:
-      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"oDelivery":{"replyToId":"90"}}',
+      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"aurotroneDelivery":{"replyToId":"90"}}',
     expectedTarget: "90",
     expectedText: undefined,
   },
   {
     name: "new implicit source",
     transcript:
-      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"oDelivery":{"sourceMessageId":"101"}}',
+      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"aurotroneDelivery":{"sourceMessageId":"101"}}',
     expectedTarget: "101",
     expectedText: "Stored answer",
   },
@@ -152,11 +152,11 @@ it.each([
     const payload = withAssistantReplySource(
       {
         text: projected?.text,
-        ...(projected?.oDelivery?.replyToId
-          ? { replyToId: projected.oDelivery.replyToId }
+        ...(projected?.aurotroneDelivery?.replyToId
+          ? { replyToId: projected.aurotroneDelivery.replyToId }
           : {}),
       },
-      projected?.oDelivery?.sourceMessageId,
+      projected?.aurotroneDelivery?.sourceMessageId,
     );
     const finals = applyReplyThreading({
       payloads: [payload],

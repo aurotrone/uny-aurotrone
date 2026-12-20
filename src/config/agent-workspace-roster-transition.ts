@@ -8,13 +8,13 @@ import {
 import { normalizeAgentId } from "../routing/session-key.js";
 import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-journal.read.js";
 import { resolveSessionStorePathCore } from "./sessions/paths.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export class AgentDeletionTargetsPendingError extends Error {}
 
 export async function assertAgentDeletionTargetsUnchanged(
-  sourceConfig: OConfig,
-  targetConfig: OConfig,
+  sourceConfig: AurotroneConfig,
+  targetConfig: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
   const existing = new Set(listAgentIds(sourceConfig));
@@ -55,10 +55,10 @@ export async function assertAgentDeletionTargetsUnchanged(
 }
 
 export function pinSurvivorWorkspaceForRosterCollapse(
-  sourceConfig: OConfig,
-  targetConfig: OConfig,
+  sourceConfig: AurotroneConfig,
+  targetConfig: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
-): { config: OConfig; insertedPaths: string[][] } {
+): { config: AurotroneConfig; insertedPaths: string[][] } {
   const sourceEntries = listAgentEntries(sourceConfig);
   const targetEntries = listAgentEntries(targetConfig);
   if (sourceEntries.length <= 1 || targetEntries.length !== 1) {

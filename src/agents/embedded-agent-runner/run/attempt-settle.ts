@@ -49,7 +49,7 @@ import { settleEmbeddedAttemptStream } from "./attempt-stream-settle.js";
 import { buildPromptImageFailureNotice } from "./images.js";
 import { shouldDeferHooksForSupersededPreparedRuntime } from "./superseded-runtime-recovery.js";
 
-const FAILED_PROMPT_MEDIA_NOTE_TYPE = "o.system-note";
+const FAILED_PROMPT_MEDIA_NOTE_TYPE = "aurotrone.system-note";
 const FAILED_PROMPT_MEDIA_NOTE_SOURCE = "prompt-image-hydration";
 
 type SettledPhaseInput = EmbeddedAttemptExecutionPhaseInput & {

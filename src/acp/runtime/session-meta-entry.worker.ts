@@ -5,10 +5,10 @@ import { assertCanonicalSessionKeyWrite } from "../../config/sessions/session-ca
 import { mergeSessionEntry } from "../../config/sessions/types.js";
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import { assertAcpSessionMutationEntry } from "./session-meta-entry.kernel.js";
 import type {
   AcpSessionEntryMutationInput,
@@ -16,13 +16,13 @@ import type {
 } from "./session-meta-entry.types.js";
 
 export function mutateAcpSessionEntryInWorker(
-  opened: OAgentDatabase,
-  options: OAgentDatabaseOptions,
+  opened: AurotroneAgentDatabase,
+  options: AurotroneAgentDatabaseOptions,
   input: AcpSessionEntryMutationInput,
   admit: (stage: "transaction" | "commit", publication?: unknown) => void,
 ): AcpSessionEntryMutationResult {
   assertCanonicalSessionKeyWrite(input.sessionKey, input.agentId);
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => {
       if (database.db !== opened.db) {
         throw new Error("ACP entry mutation lost its canonical database owner");

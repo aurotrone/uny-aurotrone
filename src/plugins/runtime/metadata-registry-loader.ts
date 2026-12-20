@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadPluginRegistryHandle } from "../loader.js";
 import type { PluginManifestRegistry } from "../manifest-registry.js";
 import { hasExplicitPluginIdScope } from "../plugin-scope.js";
@@ -8,8 +8,8 @@ import { buildPluginRuntimeLoadOptions, type PluginRuntimeLoadContext } from "./
 import { resolvePluginRuntimeLoadContext } from "./load-context.resolve.js";
 
 export function loadPluginMetadataRegistrySnapshot(options?: {
-  config?: OConfig;
-  activationSourceConfig?: OConfig;
+  config?: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   logger?: PluginLogger;
   workspaceDir?: string;

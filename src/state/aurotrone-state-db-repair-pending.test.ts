@@ -5,19 +5,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { corruptSqliteIndexKey } from "../infra/sqlite-index-corruption.test-support.js";
 import * as snapshotStaging from "../infra/sqlite-snapshot-staging.js";
-import { seedODatabaseQuarantine } from "./o-quarantine-store.test-support.js";
-import { createDanglingSkillWorkshopReviewIndex } from "./o-state-db-corruption.test-support.js";
-import { checkOStateDatabaseRepairPending } from "./o-state-db-repair-pending.js";
+import { seedAurotroneDatabaseQuarantine } from "./aurotrone-quarantine-store.test-support.js";
+import { createDanglingSkillWorkshopReviewIndex } from "./aurotrone-state-db-corruption.test-support.js";
+import { checkAurotroneStateDatabaseRepairPending } from "./aurotrone-state-db-repair-pending.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseIndexesForDoctor,
-  repairOStateDatabaseReadabilityForDoctor,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseIndexesForDoctor,
+  repairAurotroneStateDatabaseReadabilityForDoctor,
+} from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.restoreAllMocks();
     cleanup();
   }),
@@ -25,8 +25,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 async function stateFixture() {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("state-repair-pending-") };
-  const databasePath = openOStateDatabase({ env }).path;
-  await closeOStateDatabaseAsync();
+  const databasePath = openAurotroneStateDatabase({ env }).path;
+  await closeAurotroneStateDatabaseAsync();
   const gateway = new DatabaseSync(databasePath);
   gateway.prepare("SELECT count(*) FROM sqlite_schema").get();
   return { env, databasePath, gateway };
@@ -46,7 +46,7 @@ function snapshotStore(databasePath: string) {
 }
 
 function decide(env: NodeJS.ProcessEnv, integrityCheck: "quick" | "full" = "quick") {
-  return checkOStateDatabaseRepairPending({ env, integrityCheck });
+  return checkAurotroneStateDatabaseRepairPending({ env, integrityCheck });
 }
 
 function watchCopies() {
@@ -56,7 +56,7 @@ function watchCopies() {
   ];
 }
 
-describe("checkOStateDatabaseRepairPending", () => {
+describe("checkAurotroneStateDatabaseRepairPending", () => {
   it("finds nothing on a healthy store and leaves it untouched", async () => {
     const { env, databasePath, gateway } = await stateFixture();
     const copies = watchCopies();
@@ -93,7 +93,7 @@ describe("checkOStateDatabaseRepairPending", () => {
       expect(decide(env)).toBe("work");
       expect(snapshotStore(databasePath)).toEqual(before);
 
-      await repairOStateDatabaseIndexesForDoctor({ env, integrityCheck: "quick" });
+      await repairAurotroneStateDatabaseIndexesForDoctor({ env, integrityCheck: "quick" });
       expect(fs.statSync(databasePath).mode & 0o777).toBe(0o600);
       expect(decide(env)).toBe("none");
       gateway.close();
@@ -102,7 +102,7 @@ describe("checkOStateDatabaseRepairPending", () => {
 
   it("reports a quarantined store as work until the index repair clears it", async () => {
     const { env, databasePath, gateway } = await stateFixture();
-    seedODatabaseQuarantine({
+    seedAurotroneDatabaseQuarantine({
       env,
       kind: "state",
       path: databasePath,
@@ -113,7 +113,7 @@ describe("checkOStateDatabaseRepairPending", () => {
     expect(decide(env)).toBe("work");
     expect(snapshotStore(databasePath)).toEqual(before);
 
-    const repaired = await repairOStateDatabaseIndexesForDoctor({
+    const repaired = await repairAurotroneStateDatabaseIndexesForDoctor({
       env,
       integrityCheck: "quick",
     });
@@ -135,7 +135,7 @@ describe("checkOStateDatabaseRepairPending", () => {
     expect(decide(env)).toBe("work");
     expect(snapshotStore(databasePath)).toEqual(before);
 
-    const repaired = await repairOStateDatabaseReadabilityForDoctor({ env });
+    const repaired = await repairAurotroneStateDatabaseReadabilityForDoctor({ env });
     expect(repaired.changes).toEqual([
       expect.stringContaining("Preserved and recovered 1 orphan task delivery rows"),
     ]);
@@ -160,7 +160,7 @@ describe("checkOStateDatabaseRepairPending", () => {
     expect(decide(env, "full")).toBe("work");
     expect(snapshotStore(databasePath)).toEqual(before);
 
-    const repaired = await repairOStateDatabaseIndexesForDoctor({
+    const repaired = await repairAurotroneStateDatabaseIndexesForDoctor({
       env,
       integrityCheck: "full",
     });
@@ -177,7 +177,7 @@ describe("checkOStateDatabaseRepairPending", () => {
     expect(decide(env)).toBe("work");
     expect(snapshotStore(databasePath)).toEqual(before);
 
-    const repaired = await repairOStateDatabaseReadabilityForDoctor({ env });
+    const repaired = await repairAurotroneStateDatabaseReadabilityForDoctor({ env });
     expect(repaired.changes).toEqual(["Removed dangling legacy Skill Workshop review index"]);
     expect(decide(env)).toBe("none");
     gateway.close();

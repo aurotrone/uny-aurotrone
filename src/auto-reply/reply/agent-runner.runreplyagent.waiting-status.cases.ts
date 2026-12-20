@@ -23,7 +23,7 @@ import {
   noteReplyOperationSteeredUserInput,
 } from "../../sessions/reply-operation-steered-input.js";
 import { findSessionControllerOperationByRunId } from "../../sessions/session-controller.queries.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import type { ReplyPayload } from "../types.js";
 import { createBlockReplySource, setBlockReplyDelivery } from "./block-reply-delivery.js";
@@ -50,7 +50,7 @@ export async function mockAcceptedWaitingStatusRun(
     | ((params: RunEmbeddedAgentInternalParams) => Promise<EmbeddedAgentRunResult>),
   completionTarget?: "parent",
 ): Promise<void> {
-  const testState = await createOTestState({ label: "reply-waiting-child" });
+  const testState = await createAurotroneTestState({ label: "reply-waiting-child" });
   await resetSubagentRegistryForTests({ persist: false });
   onTestFinished(async () => {
     await resetSubagentRegistryForTests({ persist: false });

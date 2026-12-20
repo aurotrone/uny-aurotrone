@@ -1,5 +1,5 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { readSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import {
   appendSelectedTranscriptReportInTransaction,
@@ -16,7 +16,7 @@ import {
 import type { SessionPendingInputRow } from "./session-pending-input.types.js";
 
 export function appendLegacyOwedOutputInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: Extract<PendingInputMutation, { kind: "finish" }>,
   row: SessionPendingInputRow | undefined,
 ): boolean {

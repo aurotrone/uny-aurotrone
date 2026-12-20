@@ -14,7 +14,7 @@ const mockSvg = (body = square) =>
   vi.spyOn(globalThis, "fetch").mockImplementation(async () => response(svg(body)));
 const common = {
   auth: { settings: { token: "synthetic-activity-token" } },
-  resourceBasePath: "/o",
+  resourceBasePath: "/aurotrone",
   gatewayUrl: window.location.origin.replace(/^http/u, "ws"),
 };
 const activityParams = (pluginId: string) => ({
@@ -42,7 +42,7 @@ describe.runIf("__vitest_browser__" in globalThis)("plugin activity icon decoder
     expect(url).not.toBeNull();
     onTestFinished(() => URL.revokeObjectURL(url!));
     const route =
-      "/o/__o__/plugin-activity-icon/custom-plugin?tool=mcp__custom__lookup";
+      "/aurotrone/__aurotrone__/plugin-activity-icon/custom-plugin?tool=mcp__custom__lookup";
     expect(fetch.mock.calls.map(([path]) => path)).toEqual([route, route]);
     expect(
       fetch.mock.calls.map(([, init]) => new Headers(init?.headers).get("Authorization")),
@@ -55,7 +55,7 @@ describe.runIf("__vitest_browser__" in globalThis)("plugin activity icon decoder
       .mockImplementation(async () => response());
     const params = {
       ...common,
-      url: "/__o__/plugin-theme-art/test/theme/icon/mark?v=recover",
+      url: "/__aurotrone__/plugin-theme-art/test/theme/icon/mark?v=recover",
     };
     await expect(loadTheme(params)).resolves.toBeNull();
     const recovered = await loadTheme(params);
@@ -64,7 +64,7 @@ describe.runIf("__vitest_browser__" in globalThis)("plugin activity icon decoder
 
   it("rasterizes plugin theme artwork once per content URL, including concurrent callers", async () => {
     mockSvg();
-    const params = { ...common, url: "/__o__/plugin-theme-art/test/theme/hat/beret?v=1" };
+    const params = { ...common, url: "/__aurotrone__/plugin-theme-art/test/theme/hat/beret?v=1" };
     const [first, concurrent] = await Promise.all([loadTheme(params), loadTheme(params)]);
     expect(first).not.toBeNull();
     expect(concurrent).toBe(first);

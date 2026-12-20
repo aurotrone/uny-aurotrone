@@ -3,24 +3,24 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createAcpRuntime } from "@aurotrone/acpx-cli/runtime";
+import { createAcpRuntime } from "acpx/runtime";
 import {
   getAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
   tryDispatchAcpReplyHook,
-} from "o/plugin-sdk/acp-runtime-backend";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/acp-runtime-backend";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRegisteredAcpxService } from "./registration.test-support.js";
-import type { OPluginApi, OPluginServiceContext } from "./runtime-api.js";
+import type { AurotronePluginApi, AurotronePluginServiceContext } from "./runtime-api.js";
 import setupPlugin from "./setup-api.js";
 
 type BackendLifecycle = {
@@ -30,7 +30,7 @@ type BackendLifecycle = {
 type ServiceOptions = {
   backendLifecycle?: BackendLifecycle;
   getAllowedAgents?: () => string[] | undefined;
-  openKeyedStore?: OPluginApi["runtime"]["state"]["openKeyedStoreV2"];
+  openKeyedStore?: AurotronePluginApi["runtime"]["state"]["openKeyedStoreV2"];
 };
 
 const { realRuntime, startMock, stopMock, createServiceMock, nativePrograms } = vi.hoisted(() => {
@@ -53,8 +53,8 @@ const { realRuntime, startMock, stopMock, createServiceMock, nativePrograms } = 
   };
 });
 
-vi.mock("@aurotrone/acpx-cli/agent-registry", async (importActual) => {
-  const actual = await importActual<typeof import("@aurotrone/acpx-cli/agent-registry")>();
+vi.mock("acpx/agent-registry", async (importActual) => {
+  const actual = await importActual<typeof import("acpx/agent-registry")>();
   return {
     createAgentRegistry: (options: Parameters<typeof actual.createAgentRegistry>[0]) =>
       actual.createAgentRegistry({
@@ -70,8 +70,8 @@ vi.mock("@aurotrone/acpx-cli/agent-registry", async (importActual) => {
   };
 });
 
-vi.mock("@aurotrone/acpx-cli/runtime", async (importActual) => {
-  const actual = await importActual<typeof import("@aurotrone/acpx-cli/runtime")>();
+vi.mock("acpx/runtime", async (importActual) => {
+  const actual = await importActual<typeof import("acpx/runtime")>();
   return { ...actual, createAcpRuntime: vi.fn(actual.createAcpRuntime) };
 });
 
@@ -86,7 +86,7 @@ const createRuntimeService = createServiceMock.getMockImplementation();
 assert(createRuntimeService);
 
 function createHarnessApi(options: Parameters<typeof createTestPluginApi>[0] = {}) {
-  const harnesses = new Map<string, Parameters<OPluginApi["registerAgentHarness"]>[0]>();
+  const harnesses = new Map<string, Parameters<AurotronePluginApi["registerAgentHarness"]>[0]>();
   const api = createTestPluginApi({
     id: "acpx",
     runtime: createPluginRuntimeMock({ config: { current: () => ({}) } }),
@@ -106,7 +106,7 @@ function createHarnessApi(options: Parameters<typeof createTestPluginApi>[0] = {
   };
 }
 
-function catalogInput(workspaceDir = "/test/work", config: OPluginApi["config"] = {}) {
+function catalogInput(workspaceDir = "/test/work", config: AurotronePluginApi["config"] = {}) {
   return { config, agentId: "main", agentDir: workspaceDir, workspaceDir };
 }
 
@@ -154,7 +154,7 @@ describe("acpx plugin", () => {
   });
 
   it("declares setup auto-enable reasons for ACPX-owned ACP config", () => {
-    const registerAutoEnableProbe = vi.fn<OPluginApi["registerAutoEnableProbe"]>();
+    const registerAutoEnableProbe = vi.fn<AurotronePluginApi["registerAutoEnableProbe"]>();
     setupPlugin.register(createTestPluginApi({ registerAutoEnableProbe }));
     const probe = registerAutoEnableProbe.mock.calls[0]?.[0];
     assert(probe, "expected ACPX setup plugin to register an auto-enable probe");
@@ -180,11 +180,11 @@ describe("acpx plugin", () => {
     ]) {
       nativePrograms.add(command);
     }
-    let config: OPluginApi["config"] = {
+    let config: AurotronePluginApi["config"] = {
       acp: { allowedAgents: ["codex"] },
     };
-    const methods = vi.fn<OPluginApi["registerGatewayMethod"]>();
-    const reload = vi.fn<OPluginApi["registerReload"]>();
+    const methods = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
+    const reload = vi.fn<AurotronePluginApi["registerReload"]>();
     const { getHarness } = createHarnessApi({
       config,
       runtime: createPluginRuntimeMock({ config: { current: () => config } }),
@@ -567,11 +567,11 @@ const stoppedDuringActivation = () =>
   expect.objectContaining({ message: "ACPX runtime service stopped during activation" });
 
 describe("acpx register runtime service", () => {
-  let ctx: OPluginServiceContext;
+  let ctx: AurotronePluginServiceContext;
   beforeEach(() => {
     createServiceMock.mockImplementation(createRuntimeService);
     ctx = {
-      stateDir: "/tmp/o-acpx-register-test/state",
+      stateDir: "/tmp/aurotrone-acpx-register-test/state",
       config: {},
       logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
     };

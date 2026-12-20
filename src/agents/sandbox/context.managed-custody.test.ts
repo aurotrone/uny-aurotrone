@@ -8,7 +8,7 @@ import { useWorkspaceFilesystemBlock } from "../../../test/helpers/workspace-fil
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import type { SessionCreatedActor } from "../../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveSandboxConfigForAgent } from "./config.js";
 import { execContainer } from "./container-engine.js";
 import * as custody from "./context-custody.test-support.js";
@@ -94,7 +94,7 @@ it.skipIf(process.platform === "win32")(
       Object.fromEntries(
         Object.entries(env).map(([key, value]) => [
           key,
-          value.startsWith("/tmp/o-deps") ? path.join(state.root, "guest", value) : value,
+          value.startsWith("/tmp/aurotrone-deps") ? path.join(state.root, "guest", value) : value,
         ]),
       );
     const run = (cwd: string, command: string, env: Record<string, string> = {}) => {
@@ -269,7 +269,7 @@ it.each(["agent", "session", "shared"] as const)(
       workspaceAccess: "rw",
       workspaceRoot: path.join(state.root, "sandboxes"),
     } as const;
-    const cfg: OConfig = { agents: { defaults: { sandbox } } };
+    const cfg: AurotroneConfig = { agents: { defaults: { sandbox } } };
     setRuntimeConfigSnapshot(cfg);
     const actors: Array<SessionCreatedActor | undefined> = [
       { type: "human", source: "profile", id },
@@ -325,7 +325,7 @@ it.each(["agent", "session", "shared"] as const)(
       expect.soft(new Set(allLayouts.map((layout) => layout[key])).size, key).toBe(13);
     }
     const containers = allLayouts.map(({ scopeKey }) =>
-      buildSandboxContainerName("o-sbx-", slugifySessionKey(scopeKey)),
+      buildSandboxContainerName("aurotrone-sbx-", slugifySessionKey(scopeKey)),
     );
     expect.soft(new Set(containers).size).toBe(13);
   },

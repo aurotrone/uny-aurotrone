@@ -137,7 +137,7 @@ describe("repository disk authority and pending-result recovery", () => {
       f.repositories.acceptCheckpoint({
         workspaceId: bound.workspaceId,
         expectedRevision: bound.revision,
-        checkpointRef: "refs/o/worker-results/stale-mirror",
+        checkpointRef: "refs/aurotrone/worker-results/stale-mirror",
         manifestHash: "sha256:" + "c".repeat(64),
         assertCurrent,
       }),
@@ -179,7 +179,7 @@ describe("repository disk authority and pending-result recovery", () => {
       await expect(
         f.placements.recordStagedWorkspaceResult(
           claim,
-          "refs/o/worker-results/stale",
+          "refs/aurotrone/worker-results/stale",
           f.repository.workspaceId,
         ),
       ).rejects.toThrow("cannot stage a mirrored checkpoint");

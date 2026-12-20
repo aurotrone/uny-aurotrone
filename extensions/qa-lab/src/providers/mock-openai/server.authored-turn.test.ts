@@ -211,7 +211,7 @@ const readTask =
   "Failed tool terminal recovery QA check: read the missing file, then respond with exact marker: `READ-END`.";
 const missingReadError = `ENOENT: no such file or directory, open ${missingPath}`;
 const readDiagnostic = `File not found: /workspace/${missingPath}.`;
-const workerFrame = "\n    at run (o-code-mode:user.js:1:8)";
+const workerFrame = "\n    at run (aurotrone-code-mode:user.js:1:8)";
 const failedExec = (error: string) =>
   `exec failed (internal_error, guest phase, tools may have run): ${error}\nOutput before the failure:\nchecking`;
 const readHistory = `[user]\n${readTask}`;

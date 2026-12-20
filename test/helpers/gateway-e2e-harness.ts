@@ -6,10 +6,10 @@ import { loadOrCreateDeviceIdentity } from "../../src/infra/device-identity.js";
 import { sleep } from "../../src/utils.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../src/utils/message-channel.js";
 import { acquireGatewayTestClient, GatewayTestClientCleanupError } from "./gateway-client.js";
-import type { OTestInstance } from "./o-test-instance.js";
+import type { AurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 
-export type GatewayInstance = OTestInstance;
+export type GatewayInstance = AurotroneTestInstance;
 
 const GATEWAY_CONNECT_STATUS_TIMEOUT_MS = 10_000;
 const GATEWAY_NODE_STATUS_TIMEOUT_MS = 15_000;

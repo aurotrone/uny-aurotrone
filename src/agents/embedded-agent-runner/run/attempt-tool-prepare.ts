@@ -23,7 +23,7 @@ import {
   readPolicyPermissionCeiling,
   resolveAdmittedRunActiveAssertion,
 } from "../../admitted-run-context.js";
-import { createOCodingToolsInternalAsync } from "../../agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "../../agent-tools.async.js";
 import { assertMemoryFlushPersistenceToolAvailable } from "../../agent-tools.memory-flush.js";
 import { getChannelAgentToolMeta } from "../../channel-tool-metadata.js";
 import { createCodeModePermissionChangeReason } from "../../code-mode-permission-change.js";
@@ -79,10 +79,10 @@ import type { EmbeddedRunAttemptInternalParams } from "./internal-params.js";
 import { participationDisablesCodeMode } from "./participation-tool-series.js";
 import type { EmbeddedRunAttemptParams } from "./types.js";
 
-type OCodingToolsOptions = NonNullable<
-  Parameters<typeof createOCodingToolsInternalAsync>[0]
+type AurotroneCodingToolsOptions = NonNullable<
+  Parameters<typeof createAurotroneCodingToolsInternalAsync>[0]
 >;
-type SkillUsagePaths = OCodingToolsOptions["skillUsagePaths"];
+type SkillUsagePaths = AurotroneCodingToolsOptions["skillUsagePaths"];
 
 function knowledgeRememberCallKey(toolCallId: string) {
   const call = getAgentToolExecutionContext();
@@ -100,15 +100,15 @@ export async function prepareEmbeddedAttemptToolBase(params: {
   attempt: EmbeddedRunAttemptInternalParams;
   setup: EmbeddedAttemptSetup;
   markCoreToolStage: (name: string) => void;
-  onYield: NonNullable<OCodingToolsOptions["onYield"]>;
+  onYield: NonNullable<AurotroneCodingToolsOptions["onYield"]>;
   runAbortController: AbortController;
   runTrace: DiagnosticTraceContext;
   skillUsagePaths: SkillUsagePaths;
-  skillReadResources?: Parameters<typeof createOCodingToolsInternalAsync>[1];
+  skillReadResources?: Parameters<typeof createAurotroneCodingToolsInternalAsync>[1];
   skillsSnapshot: EmbeddedRunAttemptParams["skillsSnapshot"];
   codeModeSkills: readonly CodeModeSkill[];
-  installedSkills?: OCodingToolsOptions["installedSkills"];
-  getCurrentUserMessages?: OCodingToolsOptions["getCurrentUserMessages"];
+  installedSkills?: AurotroneCodingToolsOptions["installedSkills"];
+  getCurrentUserMessages?: AurotroneCodingToolsOptions["getCurrentUserMessages"];
   toolSearchCatalogExecutor: ToolSearchCatalogToolExecutor;
 }) {
   const { attempt } = params;
@@ -244,7 +244,7 @@ export async function prepareEmbeddedAttemptToolBase(params: {
   const cronCreatorToolAllowlist: CronCreatorToolAllowlistEntry[] = [];
   const cronCreatorToolAllowlistCaptureRef: CronToolsAllowCaptureRef = {};
   const inheritedToolAllowlist: string[] = [];
-  const childToolPolicyCapture: NonNullable<OCodingToolsOptions["childToolPolicyCapture"]> =
+  const childToolPolicyCapture: NonNullable<AurotroneCodingToolsOptions["childToolPolicyCapture"]> =
     {};
   const additionalInheritedToolNamesRef: string[] = [];
   const generationCleanups: Array<(reason: string) => Promise<void>> = [];
@@ -403,14 +403,14 @@ export async function prepareEmbeddedAttemptToolBase(params: {
     messageToolAvailable = true;
     childToolPolicyCapture.refresh = undefined;
     additionalInheritedToolNamesRef.length = 0;
-    let constructedToolsRaw: Awaited<ReturnType<typeof createOCodingToolsInternalAsync>> =
+    let constructedToolsRaw: Awaited<ReturnType<typeof createAurotroneCodingToolsInternalAsync>> =
       [];
     if (shouldConstructTools) {
       const assertActive = resolveAdmittedRunActiveAssertion(
         attempt.admittedRunContext,
         abortSignal,
       );
-      const codingToolOptions: OCodingToolsOptions = {
+      const codingToolOptions: AurotroneCodingToolsOptions = {
         exactToolGrant: exact,
         getCurrentUserMessages: params.getCurrentUserMessages,
         awaitSessionDiffBaseline,
@@ -516,7 +516,7 @@ export async function prepareEmbeddedAttemptToolBase(params: {
           : undefined,
         onYield: params.onYield,
       };
-      const allTools = await createOCodingToolsInternalAsync(
+      const allTools = await createAurotroneCodingToolsInternalAsync(
         codingToolOptions,
         params.skillReadResources,
         undefined,
@@ -539,7 +539,7 @@ export async function prepareEmbeddedAttemptToolBase(params: {
             : tool,
         );
       }
-      params.markCoreToolStage("attempt:create-o-coding-tools");
+      params.markCoreToolStage("attempt:create-aurotrone-coding-tools");
       constructedToolsRaw = toolsAllowGated
         ? gateEmbeddedAttemptToolsAllow(boundTools, exact ?? effectiveToolsAllow, {
             toolMeta: getPluginToolMeta,

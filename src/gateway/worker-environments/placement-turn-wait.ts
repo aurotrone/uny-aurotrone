@@ -6,7 +6,7 @@ import { required, type WorkerSessionPlacementRecord } from "./placement-record.
 type TurnClaimReleaseWaiter = (error?: Error) => void;
 
 const turnClaimReleaseWaiters = resolveGlobalMap<string, Map<string, Set<TurnClaimReleaseWaiter>>>(
-  Symbol.for("o.turnClaimReleaseWaiters"),
+  Symbol.for("aurotrone.turnClaimReleaseWaiters"),
   (waitersByPath) => {
     const error = new Error("Gateway lifecycle ended while waiting for turn claim release");
     for (const bySession of waitersByPath.values()) {

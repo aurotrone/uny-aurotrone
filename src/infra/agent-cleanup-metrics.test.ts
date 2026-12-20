@@ -6,7 +6,7 @@ import {
 } from "./agent-cleanup-metrics.js";
 
 it("bounds age tracking and isolates retired collectors from late completions", () => {
-  const step = "o-trajectory-flush";
+  const step = "aurotrone-trajectory-flush";
   expect(beginCleanupStep(step)).toBeUndefined();
   vi.useFakeTimers();
   const a = collectAgentCleanupMetrics();

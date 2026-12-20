@@ -2,14 +2,14 @@ import path from "node:path";
 import { afterAll } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { withIsolatedTestHome } from "../../../../test/test-env.js";
-import type { OConfig } from "../../../config/types.js";
-import { closeOStateDatabaseAsync } from "../../../state/o-state-db-cache.js";
+import type { AurotroneConfig } from "../../../config/types.js";
+import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db-cache.js";
 
 type PluginFixture = { id: string; npmSpec: string; label?: string };
 type ChannelFixture = PluginFixture & { trustedSourceLinkedOfficialInstall?: boolean };
 type InstallRecords = Record<string, Record<string, unknown>>;
 
-export function configuredPlugin(id: string): OConfig {
+export function configuredPlugin(id: string): AurotroneConfig {
   return { plugins: { entries: { [id]: { enabled: true } } } };
 }
 
@@ -17,7 +17,7 @@ export async function setupPluginInstallTestState() {
   const testHome = await withIsolatedTestHome({ mode: "hermetic" });
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       cleanup();
       testHome.cleanup();
     }),
@@ -107,7 +107,7 @@ export function successfulInstall(params: {
   return {
     ok: true as const,
     pluginId: params.pluginId,
-    targetDir: params.targetDir ?? `/tmp/o-plugins/${params.pluginId}`,
+    targetDir: params.targetDir ?? `/tmp/aurotrone-plugins/${params.pluginId}`,
     version,
     npmResolution: {
       name: params.npmSpec,

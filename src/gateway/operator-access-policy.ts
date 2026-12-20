@@ -3,7 +3,7 @@ import {
   type GatewayOperatorAccessCause,
 } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { OperatorAccessDecision } from "../infra/operator-access-decision.js";
 import {
   GatewayOperatorAccessDeniedError,
@@ -21,7 +21,7 @@ import { getPluginRegistryState } from "../plugins/runtime-state.js";
 import { onUserProfilesChanged, readUserProfileVersion } from "../state/user-profile-events.js";
 import { captureResidentUserProfileAccess } from "../state/user-profile-list.js";
 import type { UserProfileAccessFacts } from "../state/user-profiles.types.js";
-import type { OIdTunnelPrincipal } from "./o-id/tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "./aurotrone-id/tunnel-principal.js";
 import type { GatewayOperatorAccessAuthority } from "./operator-access-policy.types.js";
 import { isOperatorRoleEnforcedFor, operatorRoleSubject } from "./operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "./operator-role-policy.js";
@@ -77,13 +77,13 @@ function currentAccessPolicies() {
 
 type GatewayOperatorAccessSource = {
   profileId?: string;
-  oIdAccountIds?: readonly string[];
-  oIdPrincipal?: OIdTunnelPrincipal;
+  aurotroneIdAccountIds?: readonly string[];
+  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
   grant?: GatewayAccessGrantRef | null;
 };
 
 export function hasGatewayOperatorAccessPolicies(
-  config: OConfig,
+  config: AurotroneConfig,
   _source: GatewayOperatorAccessSource = {},
 ): boolean {
   return (
@@ -97,7 +97,7 @@ export function hasGatewayOperatorAccessPolicies(
 }
 
 function usesGitHubRoleAssignments(
-  config: OConfig,
+  config: AurotroneConfig,
   assignedRole: string | null,
   _source: GatewayOperatorAccessSource = {},
 ): boolean {
@@ -113,7 +113,7 @@ function usesGitHubRoleAssignments(
 function resolveAccessPolicyRole(
   profileId: string,
   assignedRole: string | null,
-  config: OConfig,
+  config: AurotroneConfig,
   githubLogin: string | null,
   _source: GatewayOperatorAccessSource,
 ) {
@@ -143,7 +143,7 @@ function pluginProfile(
 
 export function resolveGatewayOperatorAccessAuthority(
   profileId: string,
-  config: OConfig,
+  config: AurotroneConfig,
   inputOptions: GatewayOperatorAccessSource & { requireLivePolicySet?: boolean } = {},
 ): GatewayOperatorAccessAuthority | null {
   if (profileId === GATEWAY_OWNER_PROFILE_ID) {
@@ -151,7 +151,7 @@ export function resolveGatewayOperatorAccessAuthority(
   }
   if (
     !inputOptions.requireLivePolicySet &&
-    !config.gateway?.oId?.enabled &&
+    !config.gateway?.aurotroneId?.enabled &&
     !hasGatewayOperatorAccessPolicies(config, inputOptions)
   ) {
     return null;
@@ -161,7 +161,7 @@ export function resolveGatewayOperatorAccessAuthority(
   const options = {
     ...inputOptions,
     profileId: profile.profileId,
-    oIdAccountIds: profile.oIdAccountIds,
+    aurotroneIdAccountIds: profile.aurotroneIdAccountIds,
   };
   const emails = [...profile.emails];
   const githubAccountIds = [...(profile.githubAccountIds ?? [])];
@@ -170,7 +170,7 @@ export function resolveGatewayOperatorAccessAuthority(
   return resolvePreparedGatewayOperatorAccessAuthority(
     {
       profileId: profile.profileId,
-      oIdAccountIds: profile.oIdAccountIds,
+      aurotroneIdAccountIds: profile.aurotroneIdAccountIds,
       emails,
       githubAccountIds,
       role: profile.assignedRole,
@@ -189,8 +189,8 @@ export function resolveGatewayOperatorAccessAuthority(
             (usesGithubAssignments && current.githubLogin !== profile.githubLogin) ||
             emails.some((email) => !currentEmails.has(email)) ||
             githubAccountIds.some((accountId) => !current.githubAccountIds?.includes(accountId)) ||
-            (profile.oIdAccountIds ?? []).some(
-              (accountId) => !current.oIdAccountIds?.includes(accountId),
+            (profile.aurotroneIdAccountIds ?? []).some(
+              (accountId) => !current.aurotroneIdAccountIds?.includes(accountId),
             )
           ) {
             return false;
@@ -209,13 +209,13 @@ export function resolvePreparedGatewayOperatorAccessAuthority(
   profile: Readonly<{
     profileId: string;
     emails: readonly string[];
-    oIdAccountIds?: readonly string[];
+    aurotroneIdAccountIds?: readonly string[];
     githubAccountIds?: readonly number[];
     githubLogin?: string | null;
     role: string | null;
     isCurrent: () => boolean;
   }>,
-  config: OConfig,
+  config: AurotroneConfig,
   inputOptions: GatewayOperatorAccessSource & { requireLivePolicySet?: boolean } = {},
 ): GatewayOperatorAccessAuthority | null {
   if (profile.profileId === GATEWAY_OWNER_PROFILE_ID) {
@@ -224,7 +224,7 @@ export function resolvePreparedGatewayOperatorAccessAuthority(
   const options = {
     ...inputOptions,
     profileId: profile.profileId,
-    oIdAccountIds: profile.oIdAccountIds,
+    aurotroneIdAccountIds: profile.aurotroneIdAccountIds,
   };
   const policies = currentAccessPolicies();
   if (options.grant && !policies.some(({ pluginId }) => pluginId === options.grant?.pluginId)) {

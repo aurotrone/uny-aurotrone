@@ -33,7 +33,7 @@ export const publicationMethods = [
 
 export async function showPublicationBranch(
   gateway: Awaited<ReturnType<typeof installMockGateway>>,
-  branch = "o/personal-publication",
+  branch = "aurotrone/personal-publication",
   expectedSessionKey?: string,
 ) {
   const key = await waitForWatchedSessionKey(gateway, expectedSessionKey);

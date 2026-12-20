@@ -127,12 +127,12 @@ describe("inline compaction status", () => {
       { container },
     );
     if (phase === "active") {
-      expect(container.querySelector("o-tooltip")).toBeNull();
+      expect(container.querySelector("aurotrone-tooltip")).toBeNull();
       expect(container.querySelector('[role="status"]')).toBeNull();
       expect(container.getBoundingClientRect().height).toBe(0);
       return;
     }
-    await container.querySelector("o-tooltip")!.updateComplete;
+    await container.querySelector("aurotrone-tooltip")!.updateComplete;
     const indicator = container.querySelector<HTMLElement>(".compaction-indicator")!;
     const icon = indicator.querySelector("svg")!;
     expect(getComputedStyle(indicator).borderTopWidth).toBe("1px");

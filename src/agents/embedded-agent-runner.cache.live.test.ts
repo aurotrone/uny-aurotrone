@@ -4,12 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { supportsClaudeInHistorySystemMessages } from "@aurotrone/llm-core/model-contracts/anthropic";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AssistantMessage, Message, Tool } from "o/plugin-sdk/llm";
+import type { AssistantMessage, Message, Tool } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
-import { disposeOAgentDatabaseByPath } from "../state/o-agent-db-disposal.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../state/aurotrone-agent-db-disposal.js";
 import { captureEnv, setTestEnvValue, withEnvAsync } from "../test-utils/env.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import {
@@ -208,7 +208,7 @@ async function runEmbeddedCacheProbe(params: {
   suffix: string;
   transport?: "sse" | "websocket";
   promptSections?: number;
-  config?: OConfig;
+  config?: AurotroneConfig;
   toolLoop?: boolean;
 }): Promise<CacheRun> {
   const sessionPaths = buildRunnerSessionPaths(params.sessionId);
@@ -535,17 +535,17 @@ describeCacheLive("embedded agent runner prompt caching (live)", () => {
     await import("./prepared-model-runtime.js");
     (
       (globalThis as Record<PropertyKey, unknown>)[
-        Symbol.for("o.preparedModelRuntimeTestApi")
+        Symbol.for("aurotrone.preparedModelRuntimeTestApi")
       ] as { setModelRuntimeBuildTimeoutMsForTest(timeoutMs: number): void }
     ).setModelRuntimeBuildTimeoutMsForTest(10 * 60_000);
     const rootDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-live-cache-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-cache-")),
     );
     const agentDir = path.join(rootDir, "agents", "main", "agent");
     liveRunnerPaths = {
       rootDir,
       agentDir,
-      storePath: path.join(agentDir, "o-agent.sqlite"),
+      storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
     };
     liveCacheTraceFile = path.join(rootDir, "cache-trace.jsonl");
     liveTestPngBase64 = (await fs.readFile(LIVE_TEST_PNG_URL)).toString("base64");
@@ -570,7 +570,7 @@ describeCacheLive("embedded agent runner prompt caching (live)", () => {
     previousCacheTraceEnv = undefined;
     liveCacheTraceFile = undefined;
     if (liveRunnerPaths) {
-      await disposeOAgentDatabaseByPath(liveRunnerPaths.storePath);
+      await disposeAurotroneAgentDatabaseByPath(liveRunnerPaths.storePath);
       await fs.rm(liveRunnerPaths.rootDir, { recursive: true, force: true });
     }
     liveRunnerPaths = undefined;

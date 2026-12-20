@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   fetchWithSsrFGuard,
   GuardedFetchRedirectError,
   isLoopbackHost,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseBeamPacket } from "../packet-contract/packet-v2.generated.js";
 import { BEAM_MAX_BODY_BYTES, BEAM_RETENTION_MS } from "./types.js";
 

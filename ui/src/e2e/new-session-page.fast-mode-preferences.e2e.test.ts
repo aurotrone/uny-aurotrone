@@ -78,7 +78,7 @@ suite.define(() => {
     async (source) => {
       await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
         const preference = { model: "openai/speed-fixture", fastMode: "ultrafast" };
-        const storageKey = `o.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`;
+        const storageKey = `aurotrone.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`;
         if (source === "browser") {
           await page.addInitScript(
             ({ key, saved }) =>
@@ -155,7 +155,7 @@ suite.define(() => {
     "remembers authenticated Access and enabled or disabled Fast mode with reasoning across new sessions (%s)",
     async (source) => {
       const context = await suite.newBrowserContext(createControlUiE2eContextOptions());
-      const storageKey = `o.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`;
+      const storageKey = `aurotrone.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`;
       let entries: Record<string, unknown> = { "new-session.migration.v1": true };
       let page!: Page;
       let gateway!: MockGatewayControls;

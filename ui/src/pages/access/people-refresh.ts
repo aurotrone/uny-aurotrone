@@ -59,7 +59,7 @@ export function observePeople(
     return request;
   };
 
-  const stopEvents = host.onEvent("oId.people.changed", () => {
+  const stopEvents = host.onEvent("aurotroneId.people.changed", () => {
     if (disposed || !connected || host.signal.aborted) {
       return;
     }

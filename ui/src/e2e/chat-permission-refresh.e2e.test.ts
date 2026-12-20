@@ -40,7 +40,7 @@ suite.define(() => {
         });
 
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, session.key));
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const trigger = pane.locator('[data-chat-permission-select="true"]');
         await expect.poll(() => trigger.getAttribute("data-chat-select-value")).toBe("guarded");
         await expect.poll(async () => (await trigger.textContent())?.trim()).toBe("Ask me");
@@ -116,7 +116,7 @@ suite.define(() => {
 
     try {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, session.key));
-      const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
       const trigger = pane.locator('[data-chat-permission-select="true"]');
       await expect.poll(() => trigger.getAttribute("data-chat-select-value")).toBe("guarded");
       const listRequests = (await gateway.getRequests("sessions.list", rosterMatch)).length;
@@ -175,7 +175,7 @@ suite.define(() => {
       label: "Session A",
       permissionMode: "guarded",
       sessionId: "session-a-original",
-      sessionRoot: "/workspace/projects/o",
+      sessionRoot: "/workspace/projects/aurotrone",
       updatedAt: 2,
     };
     const gateway = await installMockGateway(page, {
@@ -187,7 +187,7 @@ suite.define(() => {
 
     try {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, session.key));
-      const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
       const trigger = pane.locator('[data-chat-permission-select="true"]');
       await trigger.waitFor({ state: "visible", timeout: 10_000 });
       expect(await trigger.getAttribute("data-chat-select-value")).toBe("guarded");
@@ -233,8 +233,8 @@ suite.define(() => {
       const workspaceEventListCount = await page.evaluate(
         ({ session: eventSession, match }) => {
           const mockGateway = (
-            window as Window & { oControlUiE2eGateway?: ControlUiMockGateway }
-          ).oControlUiE2eGateway;
+            window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway }
+          ).aurotroneControlUiE2eGateway;
           if (!mockGateway) {
             throw new Error("Mock Gateway is not installed");
           }

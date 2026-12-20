@@ -475,7 +475,7 @@ optional missing-browser skips remain unchanged. If later Gateway readiness
 expires, its error also retains the last completed HTTP failure so a final
 deadline-edge timeout does not hide useful status and error-category evidence.
 
-Gateway-hosted exec can inherit the [secret egress proxy](https://docs.aurotrone.eu.cc/gateway/secrets/secret-store-and-egress#secret-egress-proxy). Loopback HTTP is still subject to proxy authentication. A successful Node preflight does not prove that WebKit can reach the same preview.
+Gateway-hosted exec can inherit the [secret egress proxy](https://docs.aurotrone.ai/gateway/secrets/secret-store-and-egress#secret-egress-proxy). Loopback HTTP is still subject to proxy authentication. A successful Node preflight does not prove that WebKit can reach the same preview.
 
 On Linux with the Gateway’s credentialed HTTP proxy, ordinary `pnpm test:ui:e2e` runs (including full-suite and sharded runs) automatically put the browser and fixture on private loopback using the rootless Podman launcher below. Calling `scripts/run-vitest.mjs run` with the standard UI E2E config selects the same route. Prepare the pinned Playwright image locally first. Missing prerequisites fail rather than falling back to the proxy. Host-only scenario settings and artifact exports are rejected rather than silently dropped. Full-suite and shard discovery stop if a matching test would be left out of the snapshot. Stage a new source test, or move it outside excluded private paths. Watch on a keyless host: the isolated snapshot cannot observe subsequent edits. Unproxied watch and CI retain their normal browser preparation.
 
@@ -539,8 +539,8 @@ node scripts/run-vitest.mjs --isolated-image "$IMAGE_ID" run \
 - Useful overrides:
   - `AUROTRONE_E2E_OPENSHELL=1` to enable the test when running the broader e2e suite manually
   - `AUROTRONE_E2E_OPENSHELL_COMMAND=/path/to/openshell` to point at a non-default CLI binary or wrapper script
-  - `aurotrone_E2E_OPENSHELL_CONFIG_HOME=/path/to/config` to expose the registered gateway config to the isolated test
-  - `aurotrone_E2E_OPENSHELL_HOST_IP=172.18.0.1` to replace the host policy fixture's default ranges with one explicit Docker gateway address and its existing `/32` suffix
+  - `AUROTRONE_E2E_OPENSHELL_CONFIG_HOME=/path/to/config` to expose the registered gateway config to the isolated test
+  - `AUROTRONE_E2E_OPENSHELL_HOST_IP=172.18.0.1` to replace the host policy fixture's default ranges with one explicit Docker gateway address and its existing `/32` suffix
 
 ### Live (real providers + real models)
 
@@ -558,7 +558,7 @@ node scripts/run-vitest.mjs --isolated-image "$IMAGE_ID" run \
   - Prefer running narrowed subsets instead of "everything"
 - Live runs use already-exported API keys and staged auth profiles.
 - By default, live runs still isolate `HOME` and copy config/auth material into a temp test home so unit fixtures cannot mutate your real `~/.aurotrone`.
-- Set `aurotrone_LIVE_USE_REAL_HOME=1` only when you intentionally need live tests to use your real home directory.
+- Set `AUROTRONE_LIVE_USE_REAL_HOME=1` only when you intentionally need live tests to use your real home directory.
 - `pnpm test:live` defaults to a quieter mode: it keeps `[live] ...` progress output and mutes gateway bootstrap logs/Bonjour chatter. Set `AUROTRONE_LIVE_TEST_QUIET=0` if you want the full startup logs back.
 - API key rotation (provider-specific): set `*_API_KEYS` with comma/semicolon format or `*_API_KEY_1`, `*_API_KEY_2` (for example `OPENAI_API_KEYS`, `ANTHROPIC_API_KEYS`, `GEMINI_API_KEYS`) or per-live override via `AUROTRONE_LIVE_*_KEY`; tests retry on rate limit responses.
 - Progress/heartbeat output:

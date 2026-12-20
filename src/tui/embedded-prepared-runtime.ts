@@ -1,10 +1,10 @@
 import { refreshPreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export class EmbeddedPreparedModelRuntimeHost {
   private ready: Promise<void> = Promise.resolve();
 
-  publish(config: OConfig): void {
+  publish(config: AurotroneConfig): void {
     this.ready = refreshPreparedModelRuntimeSnapshots(config);
     void this.ready.catch(() => undefined);
   }

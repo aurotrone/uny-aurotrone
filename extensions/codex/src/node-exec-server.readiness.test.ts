@@ -1,10 +1,10 @@
 import { once } from "node:events";
 import { access } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import type { OPluginNodeHostCommandIo } from "o/plugin-sdk/node-host";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
-import * as tempPaths from "o/plugin-sdk/temp-path";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
+import * as tempPaths from "aurotrone/plugin-sdk/temp-path";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setManagedCodexPluginRoot } from "./app-server/managed-binary.js";
 import type { CodexStdioChild } from "./app-server/stdio-worker.js";
@@ -48,7 +48,7 @@ async function startFixture(readyBeforeRegistrationReturns = false, repositoryPe
     emitChunk: async () => {},
     onInput: () => {},
     frames: { send, onMessage: receiver },
-  } satisfies OPluginNodeHostCommandIo;
+  } satisfies AurotronePluginNodeHostCommandIo;
   const { promise: childCreated, resolve: resolveChild } = Promise.withResolvers<CodexStdioChild>();
   let privateHome: string | undefined;
   const create = transport.createStdioTransport;

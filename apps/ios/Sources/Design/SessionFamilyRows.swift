@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 /// One line of a session list that shows parents with their children underneath.
@@ -64,7 +64,7 @@ enum SessionFamilyRows {
     }
 
     /// Every session of a family, the parent first.
-    static func members(_ node: ChatSessionSidebarModel.Node) -> [OChatSessionEntry] {
+    static func members(_ node: ChatSessionSidebarModel.Node) -> [AurotroneChatSessionEntry] {
         [node.session] + node.children.flatMap(self.members)
     }
 
@@ -94,7 +94,7 @@ struct SessionFamilyDisclosure: View {
                     .font(self.chevronFont)
                     .rotationEffect(.degrees(self.isExpanded ? 90 : 0))
             }
-            .foregroundStyle(OSidebarPalette.muted)
+            .foregroundStyle(AurotroneSidebarPalette.muted)
             .padding(.leading, 6)
             .padding(.trailing, 10)
             .frame(minWidth: 40, minHeight: 44, alignment: .trailing)
@@ -116,7 +116,7 @@ struct SessionFamilyShowMoreButton: View {
     var body: some View {
         Button(action: self.action) {
             Text(verbatim: Self.title)
-                .foregroundStyle(OSidebarPalette.muted)
+                .foregroundStyle(AurotroneSidebarPalette.muted)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .padding(.leading, self.leading)
                 .contentShape(Rectangle())

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { linkSourcePluginDependencies } from "./lib/bundled-plugin-dependency-links.mjs";
-import { ensureOExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
+import { ensureAurotroneExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
 
 const app = fs.realpathSync(process.argv[2]);
 if (process.platform !== "linux" || process.arch !== "x64") {
@@ -43,7 +43,7 @@ execFileSync(process.execPath, [path.join(scripts, "prune-docker-plugin-dist.mjs
   cwd: app,
   stdio: "inherit",
 });
-ensureOExtensionAlias({
+ensureAurotroneExtensionAlias({
   repoRoot: app,
   distExtensionsRoot: path.join(app, "dist/extensions"),
 });

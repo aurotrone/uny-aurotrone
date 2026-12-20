@@ -154,7 +154,7 @@ export function projectChatTerminalMessage(params: {
               canvasBlocks,
             ),
           }),
-      ...(idempotencyKey ? { __o: { runId, idempotencyKey } } : {}),
+      ...(idempotencyKey ? { __aurotrone: { runId, idempotencyKey } } : {}),
     },
     canvasBlocks,
   );

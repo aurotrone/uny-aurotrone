@@ -7,8 +7,8 @@ import {
 } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { ensureColumn, tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { ensureColumn, tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
 export const SESSION_PENDING_INPUTS_TABLE = "session_pending_inputs";
 export const SESSION_INPUT_COMPLETIONS_TABLE = "session_input_completions";

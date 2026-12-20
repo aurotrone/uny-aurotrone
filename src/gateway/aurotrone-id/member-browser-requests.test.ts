@@ -3,10 +3,10 @@ import {
   formatEd25519PublicKey,
   formatIrohEndpointKey,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { restoreMocksAndTimers } from "../../test-utils/mock-cleanup.js";
 import { applyMailboxMessage, createMailboxSink } from "./mailbox-reader.js";
-import { linkedAuro, memoryStore, nowSeconds, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, memoryStore, nowSeconds, serviceFor } from "./aurotrone-id.test-support.js";
 
 afterEach(restoreMocksAndTimers);
 
@@ -45,7 +45,7 @@ async function setup() {
       email: "spoof@example.test",
       display_name: "Spoof",
       device_fp: null,
-      reported_by: "o-id",
+      reported_by: "aurotrone-id",
     },
     location_hint: "Reported place",
     received_at: nowSeconds(),

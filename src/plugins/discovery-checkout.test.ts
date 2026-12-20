@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
-import { discoverOPlugins } from "./discovery.js";
+import { discoverAurotronePlugins } from "./discovery.js";
 import { resolvePluginManifestInstallOwner } from "./manifest-install-owner.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -28,7 +28,7 @@ function writePlugin(root: string, id: string, extension: string) {
     name: `@aurotrone/${id}`,
     aurotrone: { extensions: [`./index.${extension}`] },
   });
-  writeJsonFile(path.join(root, "o.plugin.json"), { id, configSchema: { type: "object" } });
+  writeJsonFile(path.join(root, "aurotrone.plugin.json"), { id, configSchema: { type: "object" } });
   fs.writeFileSync(path.join(root, `index.${extension}`), "export default {};\n");
 }
 
@@ -52,7 +52,7 @@ function discoveryEnv(stateDir: string, bundledDir: string | undefined, realChec
 it.each(["home", "state"])(
   "keeps official global installs trusted when the workspace is %s",
   (workspace) => {
-    const home = makeDir("o-global-provenance");
+    const home = makeDir("aurotrone-global-provenance");
     const stateDir = path.join(home, ".aurotrone");
     const pluginDir = path.join(stateDir, "extensions", "codex");
     writePlugin(pluginDir, "codex", "js");
@@ -69,7 +69,7 @@ it.each(["home", "state"])(
       },
     };
     withPluginCache(createPluginCache(), () => {
-      const discovery = discoverOPlugins({ env, workspaceDir, installRecords });
+      const discovery = discoverAurotronePlugins({ env, workspaceDir, installRecords });
       const registry = loadPluginManifestRegistryCore({
         discovery,
         env,
@@ -90,7 +90,7 @@ it.each(["home", "state"])(
 it.each(["default", "source"])(
   "selects the checkout %s tree over a tracked local copy without trusting unrelated plugins",
   (tree) => {
-    const stateDir = makeDir("o-checkout-shadow");
+    const stateDir = makeDir("aurotrone-checkout-shadow");
     const installRecords = Object.fromEntries(
       ["codex", "diffs", "unrelated"].map((id) => {
         const pluginDir = path.join(stateDir, "extensions", id);
@@ -106,7 +106,7 @@ it.each(["default", "source"])(
       const registry = loadPluginManifestRegistryCore({
         env,
         installRecords,
-        candidates: discoverOPlugins({ env, installRecords }).candidates,
+        candidates: discoverAurotronePlugins({ env, installRecords }).candidates,
       });
       const selected = registry.plugins.find((plugin) => plugin.id === "codex");
       for (const [id, expected] of [
@@ -156,10 +156,10 @@ it.each(
   ),
 )("keeps $selection $alias aliases bundled in a $tree tree", ({ tree, alias, selection }) => {
   const realCheckout = tree === "checkout";
-  const stateDir = makeDir("o-host-provenance");
+  const stateDir = makeDir("aurotrone-host-provenance");
   const bundledDir = realCheckout
     ? path.join(checkout, "extensions")
-    : makeDir("o-bundled-tree");
+    : makeDir("aurotrone-bundled-tree");
   const id = realCheckout ? "codex" : "hosted";
   const pluginRoot = path.join(bundledDir, id);
   if (!realCheckout) {
@@ -173,7 +173,7 @@ it.each(
   const aliasRoot = alias.endsWith("directory") ? selectedPath : path.dirname(selectedPath);
   const env = discoveryEnv(stateDir, bundledDir, realCheckout);
   withPluginCache(createPluginCache(), () => {
-    const discovery = discoverOPlugins({
+    const discovery = discoverAurotronePlugins({
       env,
       extraPaths: selection === "configured" ? [selectedPath] : [],
       installRecords:

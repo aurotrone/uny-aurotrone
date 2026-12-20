@@ -4,7 +4,7 @@ import {
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { MatrixSyncIngressHandler } from "../client/file-sync-store.js";
 import { isPollEventType } from "../poll-types.js";

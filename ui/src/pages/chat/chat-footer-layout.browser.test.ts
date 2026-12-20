@@ -262,7 +262,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
                 <div class="chat-prs"><article class="chat-pr">Pull request</article></div>
                 <div class="session-suggestions">Suggestion</div>
                 <div class="chat-inline-approval">Approval context</div>
-                <o-plugin-contributions><button data-plugin-action>Plugin action</button></o-plugin-contributions>
+                <aurotrone-plugin-contributions><button data-plugin-action>Plugin action</button></aurotrone-plugin-contributions>
               </div>`,
           ),
         )}</section>`);
@@ -404,7 +404,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
           "chat-footer__context",
           `
           ${withPullRequest ? '<div class="chat-prs"><article class="chat-pr" data-state="open"><a class="chat-pr__link" href="https://github.com/example/repo/pull/42">PR #42</a></article></div>' : ""}
-          <o-plugin-contributions></o-plugin-contributions>
+          <aurotrone-plugin-contributions></aurotrone-plugin-contributions>
           <div class="agent-chat__composer-notices"></div>`,
         );
         const chat = nest(
@@ -421,7 +421,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
                 ${nest("sidebar-region__header", '<header class="chat-pane__header">Session</header>')}
                 <div class="sidebar-region__primary" data-region="main"><section class="chat">${chat}</section></div>
               </div></main>
-              <o-toast-host data-toast-placement="shell">${nest("app-toast-lanes > app-toast-lane app-toast-lane--top-center > app-toast", "Connection notice")}</o-toast-host>
+              <aurotrone-toast-host data-toast-placement="shell">${nest("app-toast-lanes > app-toast-lane app-toast-lane--top-center > app-toast", "Connection notice")}</aurotrone-toast-host>
             </div>
           </body></html>`);
         await waitForLayoutSettled(page, ".chat-main__conversation, .agent-chat__composer-shell");
@@ -468,7 +468,7 @@ describeBrowserLayout.concurrent("chat footer browser layout", () => {
           node.prepend(content);
           content.insertAdjacentHTML(
             "beforeend",
-            '<o-chat-outbox-recovery style="display:contents"></o-chat-outbox-recovery>',
+            '<aurotrone-chat-outbox-recovery style="display:contents"></aurotrone-chat-outbox-recovery>',
           );
           notices.innerHTML =
             '<span class="chat-composer-lit-content" style="display:contents"></span>';

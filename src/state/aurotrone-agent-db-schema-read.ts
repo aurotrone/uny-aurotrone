@@ -12,14 +12,14 @@ import { StartupMaintenanceRequiredError } from "../infra/startup-maintenance-re
 import {
   AGENT_MEDIA_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
+} from "./aurotrone-agent-db-contract.js";
 import {
   readExistingAgentSchemaMeta,
   type ExistingAgentSchemaMeta,
-} from "./o-agent-db-metadata.js";
-import { OAgentDatabaseMediaMigrationRequiredError } from "./o-agent-db-migration-required.js";
+} from "./aurotrone-agent-db-metadata.js";
+import { AurotroneAgentDatabaseMediaMigrationRequiredError } from "./aurotrone-agent-db-migration-required.js";
 
-export { readExistingAgentSchemaMeta } from "./o-agent-db-metadata.js";
+export { readExistingAgentSchemaMeta } from "./aurotrone-agent-db-metadata.js";
 
 export function readAgentDatabaseSchemaVersion(db: EngineConnection): number {
   if (isPostgresSqlConnection(db)) {
@@ -87,7 +87,7 @@ export function assertCanonicalAgentPersistenceVersion(
   pathname: string,
   userVersion = readAgentDatabaseSchemaVersion(db),
 ): void {
-  if (getAdmittedSqliteSchemaFacts(db)?.tables.has("o_engine_anchor")) {
+  if (getAdmittedSqliteSchemaFacts(db)?.tables.has("aurotrone_engine_anchor")) {
     throw new Error(
       "This agent store lives in PostgreSQL; set database.engine to postgres and configure database.postgres.connection.",
     );
@@ -101,7 +101,7 @@ export function assertCanonicalAgentPersistenceVersion(
   }
   const isNewUnownedDatabase = userVersion === 0 && !hasAgentDatabaseApplicationSchema(db);
   if (userVersion < AGENT_MEDIA_SCHEMA_VERSION && !isNewUnownedDatabase) {
-    throw new OAgentDatabaseMediaMigrationRequiredError(pathname, userVersion);
+    throw new AurotroneAgentDatabaseMediaMigrationRequiredError(pathname, userVersion);
   }
   if (userVersion < AUROTRONE_AGENT_SCHEMA_VERSION && !isNewUnownedDatabase) {
     throw new StartupMaintenanceRequiredError(

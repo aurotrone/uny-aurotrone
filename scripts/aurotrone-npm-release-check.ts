@@ -179,9 +179,9 @@ export function collectReleasePackageMetadataErrors(pkg: PackageJson): string[] 
       }.`,
     );
   }
-  if (pkg.bin?.aurotrone !== "o.mjs") {
+  if (pkg.bin?.aurotrone !== "aurotrone.mjs") {
     errors.push(
-      `package.json bin.aurotrone must be "o.mjs"; found "${pkg.bin?.aurotrone ?? ""}".`,
+      `package.json bin.aurotrone must be "aurotrone.mjs"; found "${pkg.bin?.aurotrone ?? ""}".`,
     );
   }
   if (/^(?:file|link|workspace):/u.test(pkg.dependencies?.[FS_SAFE_PACKAGE] ?? "")) {
@@ -552,7 +552,7 @@ async function main(): Promise<number> {
 
   if (errors.length > 0) {
     for (const error of errors) {
-      console.error(`o-npm-release-check: ${error}`);
+      console.error(`aurotrone-npm-release-check: ${error}`);
     }
     return 1;
   }
@@ -560,7 +560,7 @@ async function main(): Promise<number> {
   const parsedVersion = parseReleaseVersion(pkg.version ?? "");
   const channel = parsedVersion?.channel ?? "unknown";
   console.log(
-    `o-npm-release-check: validated ${channel} release ${pkg.version} (monthly patch version${skipPackValidation ? "; metadata-only" : ""}).`,
+    `aurotrone-npm-release-check: validated ${channel} release ${pkg.version} (monthly patch version${skipPackValidation ? "; metadata-only" : ""}).`,
   );
   return 0;
 }

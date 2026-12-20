@@ -18,7 +18,7 @@ export async function retireStandaloneGitWrapper(params: {
   assertCurrent?: () => void;
 }): Promise<{ error?: string }> {
   const platform = params.platform ?? process.platform;
-  const wrapperName = platform === "win32" ? "o.cmd" : "aurotrone";
+  const wrapperName = platform === "win32" ? "aurotrone.cmd" : "aurotrone";
   const searchDirs = params.searchDirs ?? [
     path.join(os.homedir(), ".local", "bin"),
     ...(process.env.PATH ?? "").split(path.delimiter),

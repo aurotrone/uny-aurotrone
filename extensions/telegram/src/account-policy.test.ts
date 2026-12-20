@@ -1,7 +1,7 @@
 import {
   createAccountPolicyInheritanceCases,
   validateTestChannelConfig,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import { describe, expect, it } from "vitest";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { TelegramConfigSchema } from "./config-schema.js";

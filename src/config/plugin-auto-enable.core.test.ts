@@ -30,7 +30,7 @@ import {
   setConfigResolutionFacts,
 } from "./resolution-facts.js";
 import type { ModelProviderConfig } from "./types.models.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import type { PluginEntryConfig } from "./types.plugins.js";
 import { validateConfigObject } from "./validation.js";
 
@@ -62,7 +62,7 @@ vi.mock("../channels/plugins/package-state-probes.js", async (importOriginal) =>
 const setupRegistryMock = vi.hoisted(() => ({
   resolvePluginSetupRegistryAsync: vi.fn(async (_params: { pluginIds?: readonly string[] }) => {}),
   resolvePluginSetupAutoEnableReasons: vi.fn(
-    (params: { config?: OConfig; pluginIds?: readonly string[] }) => {
+    (params: { config?: AurotroneConfig; pluginIds?: readonly string[] }) => {
       const pluginIds = new Set(params.pluginIds ?? []);
       const browserEntry = params.config?.plugins?.entries?.browser;
       const hasBrowserEntry =
@@ -106,24 +106,24 @@ const plugin = (id: string, options: Omit<ManifestPlugin, "id" | "channels">): M
   channels: [],
   ...options,
 });
-function pluginConfig(id: string, entry: PluginEntryConfig, allow?: string[]): OConfig {
+function pluginConfig(id: string, entry: PluginEntryConfig, allow?: string[]): AurotroneConfig {
   return { plugins: { entries: { [id]: entry }, ...(allow ? { allow } : {}) } };
 }
-function autoEnable(config: OConfig, plugins?: Parameters<typeof makeRegistry>[0]) {
+function autoEnable(config: AurotroneConfig, plugins?: Parameters<typeof makeRegistry>[0]) {
   return applyPluginAutoEnable({
     config,
     env,
     ...(plugins ? { manifestRegistry: makeRegistry(plugins) } : {}),
   });
 }
-function slackConfig(plugins: OConfig["plugins"]): OConfig {
+function slackConfig(plugins: AurotroneConfig["plugins"]): AurotroneConfig {
   return { channels: { slack: { botToken: "x" } }, plugins };
 }
 function modelConfig(
   id: string,
   baseUrl: string,
   options: Partial<ModelProviderConfig>,
-): OConfig {
+): AurotroneConfig {
   return { models: { providers: { [id]: { baseUrl, models: [], ...options } } } };
 }
 const emptyDiscovery: PluginDiscoveryResult = { candidates: [], diagnostics: [] };
@@ -158,7 +158,7 @@ describe("applyPluginAutoEnable core", () => {
         { enabled: id === ids[0] && rewrite ? undefined : true },
       ]),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       channels: Object.fromEntries(ids.map((id) => [id, { enabled: true }])),
       plugins: { entries: { ...entries, "team-reports": { enabled: false } } },
     };
@@ -222,7 +222,7 @@ describe("applyPluginAutoEnable core", () => {
   ] as const)(
     "reuses current metadata only with compatible load paths: %j -> %j",
     (snapshotPaths, runtimePaths, reuse) => {
-      const withPaths = (paths: readonly string[]): OConfig => ({
+      const withPaths = (paths: readonly string[]): AurotroneConfig => ({
         plugins: {
           allow: ["existing"],
           ...(paths.length ? { load: { paths: [...paths] } } : {}),
@@ -281,7 +281,7 @@ describe("applyPluginAutoEnable core", () => {
     },
   );
 
-  it.each<[string, OConfig?, ManifestPlugin[]?, NodeJS.ProcessEnv?]>([
+  it.each<[string, AurotroneConfig?, ManifestPlugin[]?, NodeJS.ProcessEnv?]>([
     ["undefined config"],
     [
       "unrelated Slack environment",
@@ -348,7 +348,7 @@ describe("applyPluginAutoEnable core", () => {
     },
   );
 
-  it.each<OConfig>([{ browser: { enabled: false } }, { tools: { allow: ["browser"] } }])(
+  it.each<AurotroneConfig>([{ browser: { enabled: false } }, { tools: { allow: ["browser"] } }])(
     "does not load disabled browser plugin manifests with setup input %j",
     (setup) => {
       const readFileSync = vi.spyOn(fs, "readFileSync");
@@ -364,7 +364,7 @@ describe("applyPluginAutoEnable core", () => {
       expect(result.changes).toStrictEqual([]);
       expect(
         readFileSync.mock.calls.some(
-          ([filePath]) => typeof filePath === "string" && filePath.endsWith("o.plugin.json"),
+          ([filePath]) => typeof filePath === "string" && filePath.endsWith("aurotrone.plugin.json"),
         ),
       ).toBe(false);
     },
@@ -398,7 +398,7 @@ describe("applyPluginAutoEnable core", () => {
   it("bounds repeated model-candidate preference checks without changing plugin precedence", () => {
     const deny = ["blocked"];
     const denyChecks = vi.spyOn(deny, "includes");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: Object.fromEntries(
@@ -445,7 +445,7 @@ describe("applyPluginAutoEnable core", () => {
     ["Aurotrone preference", "aurotrone", undefined, false],
     ["implicit subscription route with legacy Completions", undefined, "openai-completions", true],
   ] as const)("preserves %s for auth-profile models", (_name, runtime, api, codexEnabled) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       auth: { profiles: { "openai:work": { provider: "openai", mode: "oauth" } } },
       ...(api ? modelConfig("openai", "https://api.openai.com/v1", { api }) : {}),
       agents: {
@@ -599,7 +599,7 @@ describe("applyPluginAutoEnable core", () => {
   );
 
   it("loads one registry to detect and materialize configured plugins", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: "fixture/model" } },
       plugins: { allow: ["existing"] },
     };
@@ -619,7 +619,7 @@ describe("applyPluginAutoEnable core", () => {
   });
 
   it("resolves current metadata once per apply and observes replacement between calls", () => {
-    const config: OConfig = { channels: { apn: { someKey: "value" } } };
+    const config: AurotroneConfig = { channels: { apn: { someKey: "value" } } };
     const firstRegistry = makeRegistry([{ id: "apn-one", channels: ["apn"] }]);
     const secondRegistry = makeRegistry([{ id: "apn-two", channels: ["apn"] }]);
     setCurrentPluginMetadataSnapshot(
@@ -645,7 +645,7 @@ describe("applyPluginAutoEnable core", () => {
 
   it("carries loader resolution facts onto a config the auto-enable rewrite rebuilt", () => {
     const unresolvedPath = "channels.a2a.peers.hermes.outboundToken";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       channels: {
         slack: { botToken: "${SLACK_UNSET_TOKEN}" },
         a2a: {
@@ -672,7 +672,7 @@ describe("applyPluginAutoEnable core", () => {
   });
 
   it("leaves a config without loader facts without facts", () => {
-    const config: OConfig = { channels: { slack: { botToken: "x" } } };
+    const config: AurotroneConfig = { channels: { slack: { botToken: "x" } } };
     const result = applyPluginAutoEnable({ config, env });
     expect(result.config).not.toBe(config);
     expect(getConfigResolutionFacts(result.config)).toBeNull();

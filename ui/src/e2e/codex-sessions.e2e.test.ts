@@ -152,7 +152,7 @@ suite.define(() => {
             worktree: {
               id: "startup-phases",
               branch: "startup-phases",
-              repoRoot: "/workspace/o",
+              repoRoot: "/workspace/aurotrone",
             },
           },
         ),
@@ -164,7 +164,7 @@ suite.define(() => {
               [
                 makeHost("gateway:local", "Local Codex", [
                   makeNativeSession("thread-startup", "Trace startup labels to code paths", {
-                    cwd: "/workspace/o",
+                    cwd: "/workspace/aurotrone",
                   }),
                 ]),
               ],
@@ -176,7 +176,7 @@ suite.define(() => {
               [
                 makeHost("gateway:claude", "Local Claude", [
                   makeNativeSession("thread-claude", "Review the provider catalog UI", {
-                    cwd: "/workspace/o",
+                    cwd: "/workspace/aurotrone",
                     canArchive: false,
                   }),
                 ]),
@@ -266,11 +266,11 @@ suite.define(() => {
             makeCatalog("codex", "Codex", [
               makeHost("gateway:local", "Local Codex", [
                 makeNativeSession("thread-local", "Local planning session", {
-                  cwd: "/Users/dev/o",
+                  cwd: "/Users/dev/aurotrone",
                   createdActor: creator("profile-ada", "Ada"),
                 }),
                 makeNativeSession("thread-worktree", "Worktree fix session", {
-                  cwd: "/Users/dev/o/.claude/worktrees/fix-1",
+                  cwd: "/Users/dev/aurotrone/.claude/worktrees/fix-1",
                   createdActor: creator("profile-zoe", "Zoe"),
                 }),
                 makeNativeSession("thread-other", "Other project session", {
@@ -299,7 +299,7 @@ suite.define(() => {
       await expect
         .poll(() =>
           page.evaluate(() => {
-            const palette = document.getElementById("o-theme-palette-knot");
+            const palette = document.getElementById("aurotrone-theme-palette-knot");
             return (
               document.documentElement.dataset.theme === "openknot" &&
               document.documentElement.dataset.themeMode === "dark" &&
@@ -321,22 +321,22 @@ suite.define(() => {
       const projectHeads = section.locator("[data-session-catalog-project]");
       await expect.poll(() => projectHeads.count()).toBe(2);
       await expectListItems(localHostList, 2);
-      const oProject = section.locator(
-        '[data-session-catalog-project="project:/Users/dev/o"]',
+      const aurotroneProject = section.locator(
+        '[data-session-catalog-project="project:/Users/dev/aurotrone"]',
       );
-      const oProjectItem = oProject.locator("..");
-      const oProjectList = oProjectItem.locator(":scope > [role=list]");
-      expect(await oProjectItem.getAttribute("role")).toBe("listitem");
-      expect(await oProjectList.getAttribute("aria-label")).toBe("Local Codex: aurotrone");
+      const aurotroneProjectItem = aurotroneProject.locator("..");
+      const aurotroneProjectList = aurotroneProjectItem.locator(":scope > [role=list]");
+      expect(await aurotroneProjectItem.getAttribute("role")).toBe("listitem");
+      expect(await aurotroneProjectList.getAttribute("aria-label")).toBe("Local Codex: aurotrone");
       expect(
-        await oProject.locator(".sidebar-session-catalog-project__label").textContent(),
+        await aurotroneProject.locator(".sidebar-session-catalog-project__label").textContent(),
       ).toBe("aurotrone");
       expect(
-        await oProject.locator(".sidebar-session-catalog-project__count").textContent(),
+        await aurotroneProject.locator(".sidebar-session-catalog-project__count").textContent(),
       ).toBe("2");
       const projectRows = section.locator(".sidebar-recent-session--catalog-project-child");
       await expect.poll(() => projectRows.count()).toBe(3);
-      await expectListItems(oProjectList, 2);
+      await expectListItems(aurotroneProjectList, 2);
       const buildHostList = section.locator(
         '[data-session-catalog-host="node:build"] > .sidebar-session-catalog-host__sessions',
       );
@@ -353,7 +353,7 @@ suite.define(() => {
         ),
       ).toBe(1);
       const tone = await readTextTone(
-        oProject.locator(".sidebar-session-catalog-project__label"),
+        aurotroneProject.locator(".sidebar-session-catalog-project__label"),
       );
       expect(tone.distanceToText).toBeLessThan(tone.distanceToMuted);
       expect(await projectLabel(section, "project:/Users/dev/other")).toBe("other");
@@ -379,24 +379,24 @@ suite.define(() => {
       await expect.poll(() => projectHeads.count()).toBe(2);
       expect(await readGrouping(page)).toBe("project");
 
-      await oProject.click();
-      await expect.poll(() => oProject.getAttribute("aria-expanded")).toBe("false");
+      await aurotroneProject.click();
+      await expect.poll(() => aurotroneProject.getAttribute("aria-expanded")).toBe("false");
       expect(await section.getByText("Local planning session", { exact: true }).count()).toBe(0);
       expect(await section.getByText("Worktree fix session", { exact: true }).count()).toBe(0);
       expect(await section.getByText("Other project session", { exact: true }).count()).toBe(1);
-      expect(await oProject.count()).toBe(1);
+      expect(await aurotroneProject.count()).toBe(1);
       expect(
-        await oProject.locator(".sidebar-session-catalog-project__count").textContent(),
+        await aurotroneProject.locator(".sidebar-session-catalog-project__count").textContent(),
       ).toBe("2");
       expect(
         await page.evaluate(
           (key) => JSON.parse(localStorage.getItem(key) ?? "[]"),
           collapsedSessionSectionsStorageKey,
         ),
-      ).toContain("catalog-project:codex:gateway:local:project:/Users/dev/o");
+      ).toContain("catalog-project:codex:gateway:local:project:/Users/dev/aurotrone");
 
-      await oProject.click();
-      await expect.poll(() => oProject.getAttribute("aria-expanded")).toBe("true");
+      await aurotroneProject.click();
+      await expect.poll(() => aurotroneProject.getAttribute("aria-expanded")).toBe("true");
       expect(await section.getByText("Local planning session", { exact: true }).count()).toBe(1);
       expect(await section.getByText("Worktree fix session", { exact: true }).count()).toBe(1);
       expect(
@@ -404,7 +404,7 @@ suite.define(() => {
           (key) => JSON.parse(localStorage.getItem(key) ?? "[]"),
           collapsedSessionSectionsStorageKey,
         ),
-      ).not.toContain("catalog-project:codex:gateway:local:project:/Users/dev/o");
+      ).not.toContain("catalog-project:codex:gateway:local:project:/Users/dev/aurotrone");
     } finally {
       await page.close();
     }
@@ -558,7 +558,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat`);
       await expandCodingSection(page);
       await page.getByText("External release check", { exact: true }).click();
-      const pane = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
+      const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
       await browserExpect(pane.getByText(/The publication check failed/)).toBeVisible();
       await pane.locator(".chat-activity-group__summary").click();
       await browserExpect(pane.locator(".chat-tool-msg-summary")).toHaveCount(5);
@@ -647,7 +647,7 @@ suite.define(() => {
     await expandCodingSection(page);
     await page.getByText("Release checklist", { exact: true }).click();
     const catalogPane = page
-      .locator("o-chat-pane.chat-pane-cache__pane--visible")
+      .locator("aurotrone-chat-pane.chat-pane-cache__pane--visible")
       .filter({ hasText: "prepare release" });
     await catalogPane.getByText("prepare release", { exact: true }).waitFor();
     await expect.poll(() => catalogPane.getByText(reason, { exact: true }).count()).toBe(1);

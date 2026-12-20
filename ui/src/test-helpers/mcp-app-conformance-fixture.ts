@@ -22,7 +22,7 @@ export function observeMcpAppHttpResponses(gatewayPort: number) {
     if (
       request.socket.localPort === gatewayPort &&
       request.method === "POST" &&
-      request.url === "/__o__/mcp-app/view"
+      request.url === "/__aurotrone__/mcp-app/view"
     ) {
       responses.push(response);
     }

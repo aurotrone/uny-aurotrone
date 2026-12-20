@@ -18,9 +18,9 @@ import { UpdatePreMutationError } from "../infra/update-pre-mutation-error.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
   AUROTRONE_STATE_SCHEMA_VERSION,
-  parsePackageOSchemaVersions,
-  type OSchemaVersions,
-} from "../state/o-schema-versions.js";
+  parsePackageAurotroneSchemaVersions,
+  type AurotroneSchemaVersions,
+} from "../state/aurotrone-schema-versions.js";
 import {
   resolveUpdateInstallationIdentity,
   updateInstallationMismatch,
@@ -31,7 +31,7 @@ export type ServingRelease = {
   root: string;
   version: string;
   sha: string | null;
-  schemas: OSchemaVersions | undefined;
+  schemas: AurotroneSchemaVersions | undefined;
   selection?: {
     slot: string;
     capture: Extract<PackageReleaseSlotCapture, { kind: "link" }>;
@@ -41,8 +41,8 @@ export type ServingRelease = {
 
 export async function readReleaseSchemas(
   root: string,
-): Promise<OSchemaVersions | undefined> {
-  return parsePackageOSchemaVersions(
+): Promise<AurotroneSchemaVersions | undefined> {
+  return parsePackageAurotroneSchemaVersions(
     JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8")),
   );
 }

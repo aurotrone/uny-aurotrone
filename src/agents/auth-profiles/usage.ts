@@ -6,7 +6,7 @@ import {
 } from "@aurotrone/normalization-core/number-coercion";
 import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
 import { omitNullRequestHeaders } from "../../../packages/llm-core/src/utils/request-headers.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { cancelUnreadResponseBody } from "../../infra/http-body.js";
 import { sqlitePrimaryResultCode } from "../../infra/sqlite-error-diagnostics.js";
@@ -85,7 +85,7 @@ const testing = {
   },
 };
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.authProfileUsageTestApi")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.authProfileUsageTestApi")] =
     testing;
 }
 
@@ -220,7 +220,7 @@ async function probeWhamForCooldown(
       Accept: "application/json",
       originator: "aurotrone",
       ...(version ? { version } : {}),
-      "User-Agent": `o/${version || "dev"}`,
+      "User-Agent": `aurotrone/${version || "dev"}`,
     };
     if (profile.accountId) {
       defaultHeaders["ChatGPT-Account-Id"] = profile.accountId;
@@ -322,7 +322,7 @@ async function runWhamHalfOpenReprobe(params: {
   store: AuthProfileStore;
   profileId: string;
   agentDir?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   forModel?: string;
   expectedProfile: OAuthCredential;
   startedAt: number;
@@ -403,7 +403,7 @@ export async function maybeReprobeWhamBlockedProfiles(params: {
   store: AuthProfileStore;
   profileIds: string[];
   agentDir?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   forModel?: string;
   now?: number;
 }): Promise<WhamReprobeResult> {
@@ -495,7 +495,7 @@ export async function maybeReprobeWhamBlockedProfiles(params: {
 export async function reconcileAuthProfileQuotaBlocks(params: {
   authProfileStore?: AuthProfileStore;
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   modelId: string;
   sessionAuthProfileId?: string;
@@ -532,7 +532,7 @@ export async function markAuthProfileFailure(params: {
   profileId: string;
   reason: AuthProfileFailureReason;
   rejectedOAuthAccessHash?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   runId?: string;
   modelId?: string;
@@ -660,7 +660,7 @@ export async function markInlineProviderApiKeyFailure(params: {
   store: AuthProfileStore;
   provider: string;
   reason: AuthProfileFailureReason;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir: string;
   runId?: string;
   modelId?: string;

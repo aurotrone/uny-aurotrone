@@ -4,12 +4,12 @@ import {
   type ChannelIngressQueue,
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
-} from "o/plugin-sdk/channel-outbound";
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { collectErrorGraphCandidates, formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { asSafeIntegerInRange } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { collectErrorGraphCandidates, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { asSafeIntegerInRange } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getIMessageRuntime } from "../runtime.js";
 import type { createIMessageGroupHistory } from "./group-history.js";
 import { parseIMessageNotification } from "./parse-notification.js";

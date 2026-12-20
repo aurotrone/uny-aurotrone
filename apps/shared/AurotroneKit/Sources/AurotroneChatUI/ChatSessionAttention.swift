@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-public struct OChatAttentionRequest: Identifiable, Equatable, Sendable {
+public struct AurotroneChatAttentionRequest: Identifiable, Equatable, Sendable {
     public enum Kind: String, Hashable, Sendable {
         case question
         case approval
@@ -46,19 +46,19 @@ public struct OChatAttentionRequest: Identifiable, Equatable, Sendable {
     }
 }
 
-public struct OChatAttentionSummary: Identifiable, Equatable, Sendable {
+public struct AurotroneChatAttentionSummary: Identifiable, Equatable, Sendable {
     public struct DisclosureIdentity: Hashable, Sendable {
         let ownerID: Data?
-        let kind: OChatAttentionRequest.Kind
+        let kind: AurotroneChatAttentionRequest.Kind
         let requestID: Data
         let sessionKey: Data?
         let createdAtMs: Double
     }
 
-    public let kind: OChatAttentionRequest.Kind
-    public let oldest: OChatAttentionRequest
+    public let kind: AurotroneChatAttentionRequest.Kind
+    public let oldest: AurotroneChatAttentionRequest
     public let count: Int
-    public var id: OChatAttentionRequest.Kind {
+    public var id: AurotroneChatAttentionRequest.Kind {
         self.kind
     }
 
@@ -102,7 +102,7 @@ extension ChatSessionSidebarModel {
         sessionRoutingContract: String?) -> Bool
     {
         self.isSessionInActiveAgentScope(key: source, agentID: sourceAgentID, activeAgentID: agentID) &&
-            OChatViewModel.matchesCurrentSessionKey(
+            AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: source,
                 agentId: sourceAgentID,
                 current: sessionKey,
@@ -113,12 +113,12 @@ extension ChatSessionSidebarModel {
 
     @MainActor
     public static func attentionSummary(
-        requests: [OChatAttentionRequest],
-        sessions: [OChatSessionEntry],
+        requests: [AurotroneChatAttentionRequest],
+        sessions: [AurotroneChatSessionEntry],
         mainSessionKey: String,
         activeAgentID: String?,
         sessionRoutingContract: String?,
-        now: Date = Date()) -> OChatAttentionSummary?
+        now: Date = Date()) -> AurotroneChatAttentionSummary?
     {
         let nowMs = now.timeIntervalSince1970 * 1000
         let pending = requests.filter { request in
@@ -142,18 +142,18 @@ extension ChatSessionSidebarModel {
         guard let oldest = pending.first else { return nil }
         var seen = Set<Data>()
         let requests = pending.filter { $0.kind == oldest.kind && seen.insert(Data($0.id.utf8)).inserted }
-        return OChatAttentionSummary(
+        return AurotroneChatAttentionSummary(
             kind: oldest.kind, oldest: oldest, count: requests.reduce(0) { $0 + $1.count })
     }
 }
 
-extension OChatViewModel {
-    public var pendingQuestionAttentionRequests: [OChatAttentionRequest] {
+extension AurotroneChatViewModel {
+    public var pendingQuestionAttentionRequests: [AurotroneChatAttentionRequest] {
         self.questionCards.compactMap { card in
             guard card.status() == .pending || card.status() == .submitting else { return nil }
             let record = card.record
             let preview = ChatPayloadDecoding.trimmedNonEmptyString(record.questions.first?.question)
-            return OChatAttentionRequest(
+            return AurotroneChatAttentionRequest(
                 id: record.id,
                 kind: .question,
                 sessionKey: record.sessionkey,
@@ -167,26 +167,26 @@ extension OChatViewModel {
     }
 }
 
-public struct OChatAttentionPresentation: Equatable, Sendable {
+public struct AurotroneChatAttentionPresentation: Equatable, Sendable {
     private let targetID: Data
-    private let requestID: OChatAttentionSummary.DisclosureIdentity
+    private let requestID: AurotroneChatAttentionSummary.DisclosureIdentity
 
-    public init(targetID: String, requestID: OChatAttentionSummary.DisclosureIdentity) {
+    public init(targetID: String, requestID: AurotroneChatAttentionSummary.DisclosureIdentity) {
         self.targetID = Data(targetID.utf8)
         self.requestID = requestID
     }
 }
 
-public struct OChatAttentionBadge: View {
-    public let summary: OChatAttentionSummary
+public struct AurotroneChatAttentionBadge: View {
+    public let summary: AurotroneChatAttentionSummary
     private let targetID: String
-    @Binding private var presentation: OChatAttentionPresentation?
+    @Binding private var presentation: AurotroneChatAttentionPresentation?
     private let showsCount: Bool
 
     public init(
-        summary: OChatAttentionSummary,
+        summary: AurotroneChatAttentionSummary,
         targetID: String,
-        presentation: Binding<OChatAttentionPresentation?>,
+        presentation: Binding<AurotroneChatAttentionPresentation?>,
         showsCount: Bool = false)
     {
         self.summary = summary
@@ -195,8 +195,8 @@ public struct OChatAttentionBadge: View {
         self.showsCount = showsCount
     }
 
-    private var selection: OChatAttentionPresentation {
-        OChatAttentionPresentation(targetID: self.targetID, requestID: self.summary.disclosureIdentity)
+    private var selection: AurotroneChatAttentionPresentation {
+        AurotroneChatAttentionPresentation(targetID: self.targetID, requestID: self.summary.disclosureIdentity)
     }
 
     private var isPresented: Binding<Bool> {
@@ -218,7 +218,7 @@ public struct OChatAttentionBadge: View {
         } label: {
             Image(systemName: self.summary.kind == .question ? "hand.raised.fill" : "checkmark.shield")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(OChatTheme.warning)
+                .foregroundStyle(AurotroneChatTheme.warning)
                 #if os(iOS)
                 .frame(width: 44, height: 44)
                 #else
@@ -227,11 +227,11 @@ public struct OChatAttentionBadge: View {
                 .overlay(alignment: .topTrailing) {
                     if self.showsCount {
                         Text(self.summary.count, format: .number)
-                            .font(OChatTypography.body(size: 9, weight: .bold, relativeTo: .caption))
+                            .font(AurotroneChatTypography.body(size: 9, weight: .bold, relativeTo: .caption))
                             .monospacedDigit()
                             .padding(.horizontal, 3)
                             .frame(minWidth: 14, minHeight: 14)
-                            .background(OChatTheme.warning.opacity(0.2), in: Capsule())
+                            .background(AurotroneChatTheme.warning.opacity(0.2), in: Capsule())
                     }
                 }
                 .contentShape(Rectangle())
@@ -244,7 +244,7 @@ public struct OChatAttentionBadge: View {
         .popover(isPresented: self.isPresented) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(self.summary.title)
-                    .font(OChatTypography.body(size: 14, weight: .semibold, relativeTo: .body))
+                    .font(AurotroneChatTypography.body(size: 14, weight: .semibold, relativeTo: .body))
                     .lineLimit(nil)
                 ViewThatFits(in: .vertical) {
                     self.preview
@@ -253,7 +253,7 @@ public struct OChatAttentionBadge: View {
                 .frame(maxHeight: 280)
                 if let additional = self.summary.additionalRequestsText {
                     Text(additional)
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(nil)
                 }
@@ -274,7 +274,7 @@ public struct OChatAttentionBadge: View {
 
     private var preview: some View {
         Text(verbatim: self.summary.oldest.preview)
-            .font(OChatTypography.body)
+            .font(AurotroneChatTypography.body)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .lineLimit(nil)

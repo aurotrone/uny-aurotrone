@@ -8,7 +8,7 @@ import { expectBytesEqual } from "../../../test/helpers/file-snapshots.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.js";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { SQLITE_READONLY_CHILD_ARG } from "../../infra/runtime-process-entrypoints.js";
 import { withSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -16,16 +16,16 @@ import { resolveInstalledPluginIndexPolicyHash } from "../../plugins/installed-p
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import "../../templates/tool-policy-runtime.js";
 import { connectUserModelAccount } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { ensureAuthProfileStoreWithoutExternalProfiles } from "../auth-profiles/store-runtime.js";
 import { withAuthProfileStoreAgentDir } from "../auth-profiles/store.js";
 import { resolveModelPluginMetadataSnapshot } from "../model-discovery-context.js";
@@ -53,10 +53,10 @@ vi.mock("node:child_process", async (importOriginal) => {
   return { ...mocked, default: mocked };
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 let auth: ReturnType<typeof guardModelFixtureAuth>;
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "model-generation",
     env: { CODEX_HOME: undefined },
   });
@@ -75,7 +75,7 @@ function generationFixture(
   options: Omit<
     Parameters<typeof createModelGenerationFixture>[0],
     "agentDir" | "workspaceDir" | "config"
-  > & { config?: OConfig },
+  > & { config?: AurotroneConfig },
 ) {
   return createModelGenerationFixture({
     agentDir: state.agentDir(),
@@ -377,7 +377,7 @@ describe("model runtime generation scope", () => {
   });
 
   it("preserves metadata compatibility for mutable-scope discovery", async () => {
-    const config = { plugins: { enabled: false } } satisfies OConfig;
+    const config = { plugins: { enabled: false } } satisfies AurotroneConfig;
     await state.writeConfig(config);
     await captureRuntimeConfigAsyncReader()();
     const generation = generationFixture({
@@ -410,8 +410,8 @@ describe("model runtime generation scope", () => {
         },
       },
     });
-    const databasePath = openOStateDatabase({ env: state.env }).path;
-    await closeOStateDatabaseAsync();
+    const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+    await closeAurotroneStateDatabaseAsync();
     const preparedPaths: Array<string | null> = [];
     const execPaths: Array<string | null> = [];
     const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
@@ -644,7 +644,7 @@ describe("model runtime generation scope", () => {
   );
 
   it("keeps concurrent prepared generations isolated across awaited runtime hooks", async () => {
-    const config = {} satisfies OConfig;
+    const config = {} satisfies AurotroneConfig;
     let arrivals = 0;
     const { promise: gate, resolve: release } = createDeferred();
     const prepareDynamicModel = async () => {
@@ -686,7 +686,7 @@ describe("model runtime generation scope", () => {
   });
 
   it("keeps metadata-only prepared generations from borrowing current runtime hooks", async () => {
-    const config = {} satisfies OConfig;
+    const config = {} satisfies AurotroneConfig;
     const generationA = generationFixture({
       config,
       label: "a",

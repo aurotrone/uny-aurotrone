@@ -5,7 +5,7 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
 fi
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 
 cli="${1:?expected absolute packaged CLI path}"
 QA_CRON_FIXTURE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/qa-cron-child.XXXXXX")"
@@ -15,7 +15,7 @@ export AUROTRONE_STATE_DIR="$HOME/state" AUROTRONE_CONFIG_PATH="$HOME/config.jso
 export AUROTRONE_DISABLE_BONJOUR=1 AUROTRONE_SKIP_CHANNELS=1
 gateway_pid=""
 cleanup() {
-  o_e2e_terminate_gateways "$gateway_pid"
+  aurotrone_e2e_terminate_gateways "$gateway_pid"
   rm -rf "$QA_CRON_FIXTURE_DIR"
 }
 trap cleanup EXIT
@@ -38,6 +38,6 @@ writeFileSync(AUROTRONE_CONFIG_PATH, JSON.stringify({
 writeFileSync(AUROTRONE_STATE_DIR + "/exec-approvals.json", JSON.stringify({ version: 1, defaults: policy }));
 NODE
 
-gateway_pid="$(o_e2e_start_gateway "$cli" "$AUROTRONE_GATEWAY_PORT" "$HOME/gateway.log")"
-o_e2e_wait_gateway_ready "$gateway_pid" "$HOME/gateway.log" 360 "$AUROTRONE_GATEWAY_PORT"
+gateway_pid="$(aurotrone_e2e_start_gateway "$cli" "$AUROTRONE_GATEWAY_PORT" "$HOME/gateway.log")"
+aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$HOME/gateway.log" 360 "$AUROTRONE_GATEWAY_PORT"
 node test/e2e/qa-lab/runtime/cron-script-child-outlives-job.mts --cli "$cli"

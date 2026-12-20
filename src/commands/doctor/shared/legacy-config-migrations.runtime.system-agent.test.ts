@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { resolveAmbientOwnerAgentId } from "../../../agents/agent-scope-config.js";
 import { findLegacyConfigIssues } from "../../../config/legacy.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import { resolveLegacyHeartbeatAgents } from "../../doctor-heartbeat-legacy.js";
 import { applyLegacyDoctorMigrations } from "./legacy-config-compat.js";
@@ -23,10 +23,10 @@ const migrate = (raw: unknown) =>
     sourceConfigBeforeMigrations: raw,
     pluginCompatibility: createPluginDoctorConfigContractsFixture(),
   });
-const config = (agents: NonNullable<OConfigWithLegacyRoster["agents"]>) => ({ agents });
-const heartbeatIds = (cfg: OConfigWithLegacyRoster) =>
+const config = (agents: NonNullable<AurotroneConfigWithLegacyRoster["agents"]>) => ({ agents });
+const heartbeatIds = (cfg: AurotroneConfigWithLegacyRoster) =>
   resolveLegacyHeartbeatAgents(cfg).map(({ agentId }) => agentId);
-function expectOwner(cfg: OConfig, agentId: string) {
+function expectOwner(cfg: AurotroneConfig, agentId: string) {
   expect(resolveAmbientOwnerAgentId(cfg)).toBe(agentId);
   expect(cfg.agents?.defaults?.systemAgent).toEqual({ agentId });
   expect(cfg).not.toHaveProperty("agents.defaults.heartbeat");
@@ -74,7 +74,7 @@ it.each([false, true])("preserves the marked owner (explicit=%s)", (explicit) =>
     expect(resolveAmbientOwnerAgentId(raw)).toBe("ops");
     expect(findLegacySystemAgentOwnerIssue(raw)).toBeUndefined();
   }
-  const migrated: OConfig = migrate(raw).next ?? raw;
+  const migrated: AurotroneConfig = migrate(raw).next ?? raw;
   expectOwner(migrated, "ops");
   if (!explicit) {
     expect(migrated.agents?.entries?.ops).not.toHaveProperty("default");
@@ -84,7 +84,7 @@ it.each([false, true])("preserves the marked owner (explicit=%s)", (explicit) =>
 it("preserves per-agent heartbeat enrollment", () => {
   const raw = config({ defaults: {}, entries: { main: {}, ops: { heartbeat: { every: "1h" } } } });
   expect(heartbeatIds(raw)).toEqual(["ops"]);
-  const migrated: OConfig = migrate(raw).next ?? {};
+  const migrated: AurotroneConfig = migrate(raw).next ?? {};
   expect(migrated.agents?.defaults?.systemAgent?.agentId).toBe("main");
   expect(migrated).not.toHaveProperty("agents.defaults.heartbeat");
   expect(heartbeatIds(migrated)).toEqual(["ops"]);

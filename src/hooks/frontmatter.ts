@@ -1,15 +1,15 @@
 import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeCsvOrLooseStringList } from "@aurotrone/normalization-core/string-normalization";
 import {
-  applyOManifestInstallCommonFields,
-  parseOManifestInstallBase,
-  resolveOManifestBlock,
-  resolveOManifestInstall,
-  resolveOManifestOs,
-  resolveOManifestRequires,
+  applyAurotroneManifestInstallCommonFields,
+  parseAurotroneManifestInstallBase,
+  resolveAurotroneManifestBlock,
+  resolveAurotroneManifestInstall,
+  resolveAurotroneManifestOs,
+  resolveAurotroneManifestRequires,
 } from "../shared/frontmatter.js";
 import type {
-  OHookMetadata,
+  AurotroneHookMetadata,
   HookEntry,
   HookInstallSpec,
   ParsedHookFrontmatter,
@@ -18,12 +18,12 @@ import type {
 export { parseFrontmatterBlock as parseHookFrontmatter } from "../../packages/markdown-core/src/frontmatter.js";
 
 function parseInstallSpec(input: unknown): HookInstallSpec | undefined {
-  const parsed = parseOManifestInstallBase(input, ["bundled", "npm", "git"]);
+  const parsed = parseAurotroneManifestInstallBase(input, ["bundled", "npm", "git"]);
   if (!parsed) {
     return undefined;
   }
   const { raw } = parsed;
-  const spec = applyOManifestInstallCommonFields<HookInstallSpec>(
+  const spec = applyAurotroneManifestInstallCommonFields<HookInstallSpec>(
     {
       kind: parsed.kind as HookInstallSpec["kind"],
     },
@@ -41,14 +41,14 @@ function parseInstallSpec(input: unknown): HookInstallSpec | undefined {
 
 export function resolveHookManifestMetadata(
   frontmatter: ParsedHookFrontmatter,
-): OHookMetadata | undefined {
-  const metadataObj = resolveOManifestBlock({ frontmatter });
+): AurotroneHookMetadata | undefined {
+  const metadataObj = resolveAurotroneManifestBlock({ frontmatter });
   if (!metadataObj) {
     return undefined;
   }
-  const requires = resolveOManifestRequires(metadataObj);
-  const install = resolveOManifestInstall(metadataObj, parseInstallSpec);
-  const osRaw = resolveOManifestOs(metadataObj);
+  const requires = resolveAurotroneManifestRequires(metadataObj);
+  const install = resolveAurotroneManifestInstall(metadataObj, parseInstallSpec);
+  const osRaw = resolveAurotroneManifestOs(metadataObj);
   return {
     always: typeof metadataObj.always === "boolean" ? metadataObj.always : undefined,
     emoji: readStringValue(metadataObj.emoji),

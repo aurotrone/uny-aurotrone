@@ -198,10 +198,10 @@ it("keeps a model setup choice usable when a text answer advances during a busy 
   await saving;
   flush();
   await updatePickers(container);
-  const picker = container.querySelector<HTMLElement>("o-select-picker")!;
+  const picker = container.querySelector<HTMLElement>("aurotrone-select-picker")!;
   expect(picker.querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
   await choosePickerValue(picker, "0");
-  container.querySelector<HTMLButtonElement>("o-modal-actions button")!.click();
+  container.querySelector<HTMLButtonElement>("aurotrone-modal-actions button")!.click();
   expect(answer).toHaveBeenLastCalledWith("openai");
 });
 
@@ -216,8 +216,8 @@ it("keeps model submission in its native form", () => {
   const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const cancelControl = container.querySelector<HTMLButtonElement>(".cancel")!;
   expect(submitButton.form).toBe(form);
-  expect(submitButton.closest("o-modal-actions")).not.toBeNull();
-  expect(cancelControl.closest("o-modal-actions")).not.toBeNull();
+  expect(submitButton.closest("aurotrone-modal-actions")).not.toBeNull();
+  expect(cancelControl.closest("aurotrone-modal-actions")).not.toBeNull();
   submitButton.click();
   expect(answer).toHaveBeenCalledExactlyOnceWith("synthetic-answer");
   cancelControl.click();
@@ -263,7 +263,7 @@ it("shows the pasted-address field of a browser sign-in and finishes with it", (
   const finish = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   expect(finish.textContent).toBe("Finish sign-in");
   expect(finish.disabled).toBe(true);
-  const footer = finish.closest("o-modal-actions")!;
+  const footer = finish.closest("aurotrone-modal-actions")!;
   expect([...footer.querySelectorAll("button")]).toEqual([
     container.querySelector(".cancel"),
     finish,
@@ -289,7 +289,7 @@ it("submits the channel ID from a single-choice picker", async () => {
   const { container, answer } = mountChannelChoice("telegram", { channelSelect: true });
   await updatePickers(container);
   await choosePickerValue(
-    container.querySelector<HTMLElement>("o-select-picker")!,
+    container.querySelector<HTMLElement>("aurotrone-select-picker")!,
     "discord",
   );
   expect(answer).not.toHaveBeenCalled();

@@ -9,7 +9,7 @@ import { resolveTerminalMainSessionTranscriptRegistryCheck } from "../../config/
 import { readSessionTranscriptAnchorsAsync } from "../../config/sessions/session-transcript-anchor-read.js";
 import { isRecoverableTerminalSessionStatus } from "../../config/sessions/terminal-status.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   isAcpSessionKey,
   isCronSessionKey,
@@ -38,7 +38,7 @@ import {
 
 export async function buildAgentSessionPatch(params: {
   freshEntry: SessionEntry | undefined;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionAgentId: string;
   canonicalSessionKey: string;
   storePath: string;

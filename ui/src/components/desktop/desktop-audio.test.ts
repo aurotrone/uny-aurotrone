@@ -240,17 +240,17 @@ it.each([
 
 it("streams audio over the remote-access loader's socket", async () => {
   const root = document.documentElement;
-  root.setAttribute("data-o-id-enabled", "true");
-  root.setAttribute("data-o-control-ui-base-path", "");
+  root.setAttribute("data-aurotrone-id-enabled", "true");
+  root.setAttribute("data-aurotrone-control-ui-base-path", "");
   onTestFinished(() => {
-    root.removeAttribute("data-o-id-enabled");
-    root.removeAttribute("data-o-control-ui-base-path");
+    root.removeAttribute("data-aurotrone-id-enabled");
+    root.removeAttribute("data-aurotrone-control-ui-base-path");
   });
   const carried = new AudioSocketMock("wss://gateway.test/desktop/audio");
   const { send } = carried;
   AudioSocketMock.instances = [];
   const createWebSocket = vi.fn(() => carried);
-  vi.stubGlobal("__oTransport", { createWebSocket });
+  vi.stubGlobal("__aurotroneTransport", { createWebSocket });
   audio.connect({ audio: desktopAudioStream }, "wss://gateway.test/base/");
   expect(createWebSocket).toHaveBeenCalledExactlyOnceWith("wss://gateway.test/desktop/audio");
   expect(AudioSocketMock.instances).toHaveLength(0);

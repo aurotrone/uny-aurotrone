@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 
 async function withAliasRoot(cb: (root: string) => Promise<void>): Promise<void> {
-  await withTestDir({ prefix: "o-path-alias-", subdir: "root" }, cb);
+  await withTestDir({ prefix: "aurotrone-path-alias-", subdir: "root" }, cb);
 }
 
 describe("assertNoPathAliasEscape", () => {

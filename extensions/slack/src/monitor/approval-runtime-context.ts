@@ -1,9 +1,9 @@
 import type { App } from "@slack/bolt";
 import type { WebClient } from "@slack/web-api";
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelRuntimeSurface } from "o/plugin-sdk/channel-contract";
-import { registerChannelRuntimeContext } from "o/plugin-sdk/channel-runtime-context";
-import type { SlackAccountConfig } from "o/plugin-sdk/config-contracts";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
+import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
+import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { SlackInstallationIdentity } from "./enterprise-install.js";
 
 export function registerSlackApprovalRuntimeContext(params: {

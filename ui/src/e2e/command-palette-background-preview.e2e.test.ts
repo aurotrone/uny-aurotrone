@@ -43,9 +43,9 @@ suite.define(() => {
       });
       await page.evaluate((session) => {
         type MockGatewayWindow = Window & {
-          oControlUiE2eGateway?: { emit: (event: string, payload: unknown) => void };
+          aurotroneControlUiE2eGateway?: { emit: (event: string, payload: unknown) => void };
         };
-        (window as MockGatewayWindow).oControlUiE2eGateway?.emit("sessions.changed", {
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.emit("sessions.changed", {
           sessionKey: session.key,
           reason: "create",
           ts: session.updatedAt,
@@ -55,7 +55,7 @@ suite.define(() => {
       const sidebarRow = page.locator(`.sidebar-recent-session[data-session-key="${key}"] a`);
       await sidebarRow.waitFor({ state: "visible" });
       await sidebarRow.click();
-      const preview = page.locator("o-pending-session-create");
+      const preview = page.locator("aurotrone-pending-session-create");
       await preview.waitFor({ state: "visible" });
       const bubble = preview.locator(".chat-group.user .chat-bubble");
       await expect

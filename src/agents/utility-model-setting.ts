@@ -2,7 +2,7 @@ import {
   resolveAgentModelFallbackValues,
   resolveSelectedModelFallbacksOverride,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentEntry } from "./agent-scope-config.js";
 
 type UtilityModelSetting =
@@ -11,7 +11,7 @@ type UtilityModelSetting =
   | { kind: "auto"; fallbacks: string[] };
 
 export function readUtilityModelSetting(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId?: string,
 ): UtilityModelSetting {
   const agent = agentId ? resolveAgentEntry(cfg, agentId)?.utilityModel : undefined;

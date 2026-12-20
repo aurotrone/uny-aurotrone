@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { WorkerDesktopEndpoint } from "../../plugins/types.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { REQUEST, seedActivePlacement } from "./placement-dispatch-test-fixtures.js";
 import { createWorkerSessionPlacementStore } from "./placement-store.js";
@@ -33,7 +33,7 @@ describe("worker environment runtime refresh", () => {
   const sessionId = REQUEST.sessionId;
   const tempDirs = useStateDatabaseTempDirs();
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let store: WorkerEnvironmentStore;
   let nowMs: number;
   const {
@@ -49,8 +49,8 @@ describe("worker environment runtime refresh", () => {
   });
 
   beforeEach(async () => {
-    root = tempDirs.make("o-worker-env-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("aurotrone-worker-env-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     nowMs = 1_000;
     store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
   });
@@ -58,7 +58,7 @@ describe("worker environment runtime refresh", () => {
   const replacement = {
     ...BOOTSTRAP_RECEIPT,
     bundleHash: "c".repeat(64),
-    oVersion: "2026.7.2",
+    aurotroneVersion: "2026.7.2",
     protocolFeatures: BOOTSTRAP_RECEIPT.protocolFeatures.toSorted(),
   };
 
@@ -140,9 +140,9 @@ describe("worker environment runtime refresh", () => {
           updatedAtMs: nowMs,
         });
       }
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
-      database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
+      database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
       store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
       expect(store.get(environmentId)?.bootstrapReceipt).toEqual(replacement);
       if (placement) {
@@ -162,7 +162,7 @@ describe("worker environment runtime refresh", () => {
     const staleInputs = [
       { expectedOwnerEpoch: input.expectedOwnerEpoch + 1 },
       { expectedNodeDeviceId: "node-replaced" },
-      { expectedBootstrapReceipt: { ...BOOTSTRAP_RECEIPT, oVersion: "2026.6.1" } },
+      { expectedBootstrapReceipt: { ...BOOTSTRAP_RECEIPT, aurotroneVersion: "2026.6.1" } },
       { expectedBootstrapReceipt: { ...BOOTSTRAP_RECEIPT, protocolFeatures: [] } },
       {
         expectedState: "attached" as const,

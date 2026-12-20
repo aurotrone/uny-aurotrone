@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const MAX_OUTPUT_BYTES = 64 * 1024;
-const HEADER = "o-rc-discovery-v1";
+const HEADER = "aurotrone-rc-discovery-v1";
 const CONTEXT = {
   cwd: "/",
   env: { HOME: "/", PATH: "/sbin:/bin:/usr/sbin:/usr/bin", LC_ALL: "C" },
@@ -63,7 +63,7 @@ async function readNativeConfiguration(timeoutMs, registerExitCleanup) {
       "/bin/sh",
       [
         "-c",
-        `. /etc/rc.subr\nload_rc_config\nprintf '${HEADER}\\000'\nfor directory in /etc/rc.d $local_startup; do\n  executable=0\n  [ -x "$directory/o" ] && executable=1\n  printf '%s\\000%s\\000' "$directory" "$executable"\ndone`,
+        `. /etc/rc.subr\nload_rc_config\nprintf '${HEADER}\\000'\nfor directory in /etc/rc.d $local_startup; do\n  executable=0\n  [ -x "$directory/aurotrone" ] && executable=1\n  printf '%s\\000%s\\000' "$directory" "$executable"\ndone`,
       ],
       { ...CONTEXT, detached: true, stdio: ["ignore", "pipe", "pipe"] },
     );

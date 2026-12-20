@@ -758,26 +758,26 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "AUROTRONE_GH_TOKEN must permit Actions dispatch/read on aurotrone/aurotrone.eu.cc." >&2
+            echo "AUROTRONE_GH_TOKEN must permit Actions dispatch/read on aurotrone/aurotrone.ai." >&2
             exit 1
           fi
           # The website owns deployment and readback. Dispatch once and wait for
           # the returned run ID; never substitute an unrelated successful run.
           run_id="$(gh api --method POST \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            repos/aurotrone/aurotrone.eu.cc/actions/workflows/companion-downloads-deployed.yml/dispatches \
+            repos/aurotrone/aurotrone.ai/actions/workflows/companion-downloads-deployed.yml/dispatches \
             -f ref=main -F return_run_details=true \
-            -f 'inputs[site_url]=https://aurotrone.eu.cc/' --jq '.workflow_run_id')"
+            -f 'inputs[site_url]=https://aurotrone.ai/' --jq '.workflow_run_id')"
           [[ "$run_id" =~ ^[1-9][0-9]*$ ]] || { echo "Website dispatch did not return a run ID." >&2; exit 1; }
-          echo "Website verification: https://github.com/aurotrone/aurotrone.eu.cc/actions/runs/aurotrone.eu.cc/actions/runs/$run_id" >> "$GITHUB_STEP_SUMMARY"
+          echo "Website verification: https://github.com/aurotrone/aurotrone.ai/actions/runs/$run_id" >> "$GITHUB_STEP_SUMMARY"
           # A just-dispatched run can briefly return 404 for its jobs, which
           # makes `gh run watch` fail before the run starts (v2026.11.8).
           for attempt in 1 2 3 4 5 6; do
-            gh api "repos/aurotrone/aurotrone.eu.cc/actions/runs/$run_id/jobs" --silent && break
+            gh api "repos/aurotrone/aurotrone.ai/actions/runs/$run_id/jobs" --silent && break
             (( attempt < 6 )) || { echo "Website run $run_id jobs did not become readable." >&2; exit 1; }
             sleep 10
           done
-          gh run watch "$run_id" --repo aurotrone/aurotrone.eu.cc --exit-status --interval 15
+          gh run watch "$run_id" --repo aurotrone/aurotrone.ai --exit-status --interval 15
 
       - name: Attach immutable closeout evidence
         env:

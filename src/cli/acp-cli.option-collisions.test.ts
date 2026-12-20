@@ -58,7 +58,7 @@ it.each([7, 130])("preserves client exit code %i without logging it as failure",
 });
 
 it("rejects mixed password flags and file flags", async () => {
-  await withTempSecretFiles("o-acp-cli-", { password: "pw_file\n" }, async (files) => {
+  await withTempSecretFiles("aurotrone-acp-cli-", { password: "pw_file\n" }, async (files) => {
     // pragma: allowlist secret
     await parseAcp(["--password", "pw_inline", "--password-file", files.passwordFile ?? ""]);
   });
@@ -80,7 +80,7 @@ it("warns when inline secret flags are used", async () => {
 });
 
 it("trims token file path before reading", async () => {
-  await withTempSecretFiles("o-acp-cli-", { token: " tok_file \n" }, async (files) => {
+  await withTempSecretFiles("aurotrone-acp-cli-", { token: " tok_file \n" }, async (files) => {
     await parseAcp(["--token-file", `  ${files.tokenFile ?? ""}  `]);
   });
 

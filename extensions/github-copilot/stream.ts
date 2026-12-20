@@ -1,11 +1,11 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   applyAnthropicEphemeralCacheControlMarkers,
   projectCopilotRequestFacts,
   wrapProviderPayloadHook,
-} from "o/plugin-sdk/provider-stream-shared";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { sanitizeCopilotReplayResponsePayload } from "./connection-bound-ids.js";
 import { stripCopilotAssistantThinkingMessages } from "./replay-policy.js";
 import { buildCopilotRuntimeHeaders } from "./runtime-identity.js";

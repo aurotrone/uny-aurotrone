@@ -6,7 +6,7 @@ import type {
   WAMessage,
   WASocket,
 } from "baileys";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
   DEFAULT_RECONNECT_POLICY,
   computeBackoff,

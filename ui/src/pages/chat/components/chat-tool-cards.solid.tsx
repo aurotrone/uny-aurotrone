@@ -309,7 +309,7 @@ export function ChatToolCard(props: ToolCardProps) {
       presented={props.options.presented ?? true}
       enabled={props.options.mediaReadAllowed !== false}
       renderDefault={() => (
-        <o-chat-tool-card style={{ display: "contents" }}>
+        <aurotrone-chat-tool-card style={{ display: "contents" }}>
           <ToolCardView
             card={props.card}
             output={output()}
@@ -318,7 +318,7 @@ export function ChatToolCard(props: ToolCardProps) {
           >
             {props.children}
           </ToolCardView>
-        </o-chat-tool-card>
+        </aurotrone-chat-tool-card>
       )}
     />
   );

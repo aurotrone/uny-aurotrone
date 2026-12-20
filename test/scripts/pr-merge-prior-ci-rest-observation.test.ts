@@ -338,7 +338,7 @@ describePosix("prior-CI whole REST observation fallback", () => {
       [
         ["admin", "active organization admin"],
         ["review", "current enforced reviews must be satisfied"],
-        ["security", "unsuccessful o/security-sensitive-review"],
+        ["security", "unsuccessful aurotrone/security-sensitive-review"],
       ] as const
     ).flatMap(([fault, diagnostic]) =>
       (["quota expiry", "final REST read"] as const).map((boundary) => ({

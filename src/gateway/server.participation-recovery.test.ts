@@ -10,8 +10,8 @@ import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-ent
 import { listSessionPendingInputs } from "../config/sessions/session-pending-input-history.js";
 import { removeSessionMember } from "../config/sessions/session-sharing-store.js";
 import { loadCronJobsStore } from "../cron/store.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { withInvitedGuestGateway } from "./guest-session-access.test-support.js";
 import { readClosedDatabase } from "./server-close.lifecycle.test-support.js";
@@ -183,7 +183,7 @@ it("readmits persisted participant work after restart without substituting the c
       restarting = true;
       recovery = createDeferred();
       await fixture.restart(async () => {
-        const database = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+        const database = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
         const [stored] = readClosedDatabase(
           database,
           "SELECT entry_json FROM session_nodes WHERE session_key = ?",
@@ -280,7 +280,7 @@ it("readmits persisted participant work after restart without substituting the c
       await withinTest(recovery.promise, signal);
       recovery = createDeferred();
       await fixture.restart(async () => {
-        const database = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+        const database = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
         const [stored] = readClosedDatabase(
           database,
           "SELECT entry_json FROM session_nodes WHERE session_key = ?",
@@ -306,7 +306,7 @@ it("readmits persisted participant work after restart without substituting the c
           snapshot: { profileId: carol.id, participationCeiling: { sessionKey: key } },
         });
         expect(await removeSessionMember(target, carol.id)).not.toBeNull();
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         providerReplies.reply = undefined;
       });
       await withinTest(recovery.promise, signal);

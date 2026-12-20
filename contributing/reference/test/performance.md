@@ -46,11 +46,11 @@ The existing Kitchen Sink RPC walk can compare a fresh Gateway with plugins
 disabled against a fresh Gateway with only Kitchen Sink `conformance` active:
 
 ```bash
-aurotrone_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
+AUROTRONE_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
   pnpm test:plugins:kitchen-sink-rpc -- --resource-profile /out/resources.json
 ```
 
-This mode requires Linux Node with `process.threadCpuUsage`, a built aurotrone
+This mode requires Linux Node with `process.threadCpuUsage`, a built Aurotrone
 entry in the current package root, `dist/build-info.json` with a full source
 commit, and a local npm-pack fixture. It does not download a floating fixture.
 The normal RPC walk, including its Bun command, is unchanged.
@@ -62,7 +62,7 @@ image, then execute with explicit limits and networking disabled:
 ```bash
 docker run --rm --network none --memory 4g --cpus 2 --pids-limit 512 \
   -v "$PWD/proof-output:/out" -w /app \
-  -e aurotrone_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
+  -e AUROTRONE_KITCHEN_SINK_NPM_SPEC=npm-pack:/fixtures/kitchen-sink.tgz \
   <prepared-image> \
   node --import ./scripts/tsx.mjs scripts/e2e/kitchen-sink-rpc-walk.mts \
   --resource-profile /out/resources.json
@@ -407,7 +407,7 @@ identity into the shared ref-mutation queue instead of repeating discovery.
 Node capture reuses this pool and its compiled manifest program rather than
 starting a process per verification. Each capture has a private workspace, hash
 memo, and limits; the node host owns Git inventory commands. For acceptance and
-recovery ordering, see [session lifecycle](https://docs.aurotrone.eu.cc/gateway/cloud-workers/session-lifecycle#accept-a-completed-turn).
+recovery ordering, see [session lifecycle](https://docs.aurotrone.ai/gateway/cloud-workers/session-lifecycle#accept-a-completed-turn).
 
 Compare workspace inventory, manifest capture, and result preparation against a
 frozen source checkout with its own installed dependencies:

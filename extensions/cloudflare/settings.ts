@@ -1,4 +1,4 @@
-import { isSecretRef, isValidSecretRef, type SecretInput } from "o/plugin-sdk/secret-input";
+import { isSecretRef, isValidSecretRef, type SecretInput } from "aurotrone/plugin-sdk/secret-input";
 
 export type R2Settings = {
   accountId: string;

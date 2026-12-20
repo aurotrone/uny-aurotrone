@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { waitForGate, createTestCheckpoint } from "../agents/entered-gate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { expectPartialCall } from "../test-utils/expect-partial-call.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { UpdateCheckResult } from "./update-check.js";
 import {
   closeUpdateFixtureDatabases,
@@ -28,7 +28,7 @@ let { writeConfigMachineState } = await import("../state/config-machine-state-wr
 let { readConfigMachineState } = await import("../state/config-machine-state.js");
 let { createGatewaySchedulerClock, createTestGatewayScheduler } =
   await import("../test-utils/gateway-scheduler-clock.js");
-let { createOTestState } = await import("../test-utils/o-test-state.js");
+let { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
 let { reserveTestPortListener } = await import("../test-utils/port-claims.js");
 let { readRestartSentinel, writeRestartSentinel } = await import("./restart-sentinel.js");
 let { UpdateCampaignController } = await import("./update-campaign.js");
@@ -44,7 +44,7 @@ async function importUpdateFixtureModules() {
   ({ readConfigMachineState } = await import("../state/config-machine-state.js"));
   ({ createGatewaySchedulerClock, createTestGatewayScheduler } =
     await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ createOTestState } = await import("../test-utils/o-test-state.js"));
+  ({ createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
   ({ reserveTestPortListener } = await import("../test-utils/port-claims.js"));
   ({ readRestartSentinel, writeRestartSentinel } = await import("./restart-sentinel.js"));
   ({ UpdateCampaignController } = await import("./update-campaign.js"));
@@ -70,12 +70,12 @@ const UPDATE_CHECK_STATE_KEY = "update.checkState";
 
 describe("update-startup", () => {
   let tempDir: string;
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   let scheduler: ReturnType<typeof createTestGatewayScheduler>;
   let clock: ReturnType<typeof createGatewaySchedulerClock>;
   let triageResult: Extract<Awaited<ReturnType<typeof triage>>, { status: "completed" }>;
 
-  let resolveOPackageRoot: (typeof import("./o-root.js"))["resolveOPackageRoot"];
+  let resolveAurotronePackageRoot: (typeof import("./aurotrone-root.js"))["resolveAurotronePackageRoot"];
   let checkUpdateStatus: (typeof import("./update-check.js"))["checkUpdateStatus"];
   let resolveNpmChannelTag: (typeof import("./update-check.js"))["resolveNpmChannelTag"];
   let runCommandWithTimeout: (typeof import("../process/exec.js"))["runCommandWithTimeout"];
@@ -90,7 +90,7 @@ describe("update-startup", () => {
 
   async function importStartupModules() {
     autoRun = await import("./update-startup-auto-run.js");
-    ({ resolveOPackageRoot } = await import("./o-root.js"));
+    ({ resolveAurotronePackageRoot } = await import("./aurotrone-root.js"));
     ({ checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js"));
     ({ runCommandWithTimeout } = await import("../process/exec.js"));
     ({ runGatewayUpdateCheck: runGatewayUpdateCheckOwner, getUpdateEffectiveChannel } =
@@ -101,7 +101,7 @@ describe("update-startup", () => {
   }
 
   type CheckOptions = {
-    cfg: OConfig | (() => OConfig);
+    cfg: AurotroneConfig | (() => AurotroneConfig);
     log?: Parameters<typeof runGatewayUpdateCheckOwner>[0]["log"];
     isNixMode?: boolean;
   };
@@ -151,7 +151,7 @@ describe("update-startup", () => {
     return readConfigMachineState<PersistedUpdateCheckState>(UPDATE_CHECK_STATE_KEY) ?? null;
   }
 
-  function expectLastTelemetryConfig(config: OConfig) {
+  function expectLastTelemetryConfig(config: AurotroneConfig) {
     const call = telemetry.mock.lastCall;
     expect(call?.[0]()).toEqual(config);
   }
@@ -168,9 +168,9 @@ describe("update-startup", () => {
     clock = createGatewaySchedulerClock(Date.parse("2026-01-17T10:00:00Z"));
     vi.spyOn(Date, "now").mockImplementation(clock.clock.now);
     scheduler = createTestGatewayScheduler(clock.clock);
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-update-check-suite-",
+      prefix: "aurotrone-update-check-suite-",
       env: {
         AUROTRONE_PROFILE: undefined,
         AUROTRONE_NO_AUTO_UPDATE: undefined,
@@ -196,7 +196,7 @@ describe("update-startup", () => {
     triage.mockReset().mockResolvedValue(triageResult);
 
     await importStartupModules();
-    vi.mocked(resolveOPackageRoot).mockClear();
+    vi.mocked(resolveAurotronePackageRoot).mockClear();
     vi.mocked(checkUpdateStatus).mockClear();
     telemetry.mockReset().mockResolvedValue(null);
     vi.mocked(resolveNpmChannelTag).mockClear();
@@ -249,7 +249,7 @@ describe("update-startup", () => {
   });
 
   it("retries install identity initialization after a failed probe", async () => {
-    vi.mocked(resolveOPackageRoot).mockResolvedValue("/opt/o");
+    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
     vi.mocked(checkUpdateStatus).mockRejectedValueOnce(new Error("probe failed"));
 
     await expect(getUpdateEffectiveChannel()).rejects.toThrow("probe failed");
@@ -263,7 +263,7 @@ describe("update-startup", () => {
     const entered = createDeferred();
     const probe = createDeferred<UpdateCheckResult>();
     const status = createDevGitStatus({ behind: 0, fetchOk: false });
-    vi.mocked(resolveOPackageRoot).mockResolvedValue("/opt/o");
+    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
     vi.mocked(checkUpdateStatus).mockImplementationOnce(pauseAt(entered, probe));
 
     const first = getUpdateEffectiveChannel();
@@ -289,8 +289,8 @@ describe("update-startup", () => {
   }
 
   function mockPackageInstallStatus() {
-    const root = "/opt/o";
-    vi.mocked(resolveOPackageRoot).mockResolvedValue(root);
+    const root = "/opt/aurotrone";
+    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue(root);
     const status = {
       root,
       installKind: "package",
@@ -306,7 +306,7 @@ describe("update-startup", () => {
   }
 
   function mockDevGitStatus(params?: Parameters<typeof createDevGitStatus>[0]) {
-    vi.mocked(resolveOPackageRoot).mockResolvedValue("/opt/o");
+    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
     const status = createDevGitStatus(params);
     vi.mocked(checkUpdateStatus).mockResolvedValue(status);
     return status;
@@ -329,7 +329,7 @@ describe("update-startup", () => {
 
   function autoConfig(
     channel: "stable" | "beta" | "dev" | "extended-stable" = "beta",
-  ): OConfig {
+  ): AurotroneConfig {
     return { update: { channel, auto: { enabled: true } } };
   }
 
@@ -516,7 +516,7 @@ describe("update-startup", () => {
     const requests: string[] = [];
     const server = createServer((request, response) => {
       requests.push(request.url ?? "");
-      if (request.url === "/o/extended-stable") {
+      if (request.url === "/aurotrone/extended-stable") {
         response.on("close", () => selectorClosed.resolve(response.writableEnded));
         response.setHeader("content-type", "application/json");
         response.write('{"version":"');
@@ -544,7 +544,7 @@ describe("update-startup", () => {
       controller.abort();
       await expect(withinTest(checking, signal)).rejects.toMatchObject({ name: "AbortError" });
       expect(await withinTest(selectorClosed.promise, signal)).toBe(false);
-      expect(requests).toEqual(["/o/extended-stable"]);
+      expect(requests).toEqual(["/aurotrone/extended-stable"]);
       expect(getUpdateAvailable()).toBeNull();
     } finally {
       controller.abort();
@@ -625,12 +625,12 @@ describe("update-startup", () => {
     await importStartupModules();
     scheduler = createTestGatewayScheduler(clock.clock);
     createTestUpdateCheck({ cfg: {} });
-    vi.mocked(resolveOPackageRoot).mockClear();
+    vi.mocked(resolveAurotronePackageRoot).mockClear();
     vi.mocked(checkUpdateStatus).mockClear();
     vi.mocked(resolveNpmChannelTag).mockClear();
-    vi.mocked(resolveOPackageRoot).mockResolvedValue("/opt/o");
+    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
     vi.mocked(checkUpdateStatus).mockResolvedValue({
-      root: "/opt/o",
+      root: "/opt/aurotrone",
       installKind: "git",
       packageManager: "unknown",
     } satisfies UpdateCheckResult);
@@ -655,7 +655,7 @@ describe("update-startup", () => {
     await runExtendedStableUpdateCheck({ isNixMode: true });
 
     expectNoCalls(
-      resolveOPackageRoot,
+      resolveAurotronePackageRoot,
       checkUpdateStatus,
       resolveNpmChannelTag,
       telemetry,
@@ -672,7 +672,7 @@ describe("update-startup", () => {
     });
     mockDevGitStatus({
       branch: "HEAD",
-      repositoryUrl: "https://github.com/example/o",
+      repositoryUrl: "https://github.com/example/aurotrone",
     });
     const longSubject = "x".repeat(140);
     vi.mocked(runCommandWithTimeout).mockResolvedValueOnce(
@@ -995,7 +995,7 @@ describe("update-startup", () => {
   it("uses current config for scheduled update and catalog checks", async () => {
     mockPackageUpdateStatus("beta", "2.0.0-beta.1");
     process.env.NODE_ENV = "production";
-    let cfg: OConfig = { update: { channel: "beta" } };
+    let cfg: AurotroneConfig = { update: { channel: "beta" } };
     scheduleGatewayUpdateCheck({ cfg: () => cfg });
     await clock.advanceBy(0);
     expect(getUpdateSchedule()?.channel).toBe("beta");
@@ -1020,7 +1020,7 @@ describe("update-startup", () => {
     const discovery = createDeferred<UpdateCheckResult>();
     const entered = createDeferred();
     vi.mocked(checkUpdateStatus).mockImplementationOnce(pauseAt(entered, discovery));
-    let cfg: OConfig = { telemetry: { enabled: true } };
+    let cfg: AurotroneConfig = { telemetry: { enabled: true } };
     const params = {
       cfg: () => cfg,
     };
@@ -1047,7 +1047,7 @@ describe("update-startup", () => {
     "rechecks $channel countdown admission after $change",
     async ({ channel, change }) => {
       mockPackageUpdateStatus("beta", "2.0.0-beta.1");
-      let cfg: OConfig = { update: { channel, auto: { enabled: true } } };
+      let cfg: AurotroneConfig = { update: { channel, auto: { enabled: true } } };
       const runAutoUpdate = mockAutoUpdate();
       const params = {
         cfg: () => cfg,
@@ -1252,7 +1252,7 @@ describe("update-startup", () => {
   it("keeps external auto-update supervision authoritative over native systemd markers", async () => {
     mockPackageUpdateStatus("beta", "2.0.0-beta.1");
     process.env.AUROTRONE_SUPERVISOR_MODE = "external";
-    process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway.service";
+    process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
     supervisor.mockReturnValue("systemd");
     const log = { info: vi.fn() };
     const runAutoUpdate = mockAutoUpdate();

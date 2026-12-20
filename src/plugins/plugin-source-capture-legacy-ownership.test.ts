@@ -49,8 +49,8 @@ it.each([
   async (_name, uid, peerUid, captureUid, changed, removed) => {
     Object.defineProperty(process, "getuid", { configurable: true, value: () => uid });
     const roots = [
-      path.join(temporary, "o-plugin-build-retained"),
-      path.join(stateDir, "tmp", "o-model-catalog-retained"),
+      path.join(temporary, "aurotrone-plugin-build-retained"),
+      path.join(stateDir, "tmp", "aurotrone-model-catalog-retained"),
     ];
     for (const root of roots) {
       fs.mkdirSync(root, { mode: 0o700 });

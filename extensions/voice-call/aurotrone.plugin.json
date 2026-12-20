@@ -176,22 +176,22 @@
     },
     "realtime.toolPolicy": {
       "label": "Realtime Tool Policy",
-      "help": "Controls the shared o_agent_consult tool.",
+      "help": "Controls the shared aurotrone_agent_consult tool.",
       "advanced": true
     },
     "realtime.consultPolicy": {
       "label": "Realtime Consult Policy",
-      "help": "Guides when the realtime voice model should call o_agent_consult.",
+      "help": "Guides when the realtime voice model should call aurotrone_agent_consult.",
       "advanced": true
     },
     "realtime.consultThinkingLevel": {
       "label": "Consult Thinking Level",
-      "help": "Optional override for the regular agent run behind realtime o_agent_consult calls.",
+      "help": "Optional override for the regular agent run behind realtime aurotrone_agent_consult calls.",
       "advanced": true
     },
     "realtime.consultFastMode": {
       "label": "Consult Fast Mode",
-      "help": "Optional fast mode override for the regular agent run behind realtime o_agent_consult calls.",
+      "help": "Optional fast mode override for the regular agent run behind realtime aurotrone_agent_consult calls.",
       "advanced": true
     },
     "realtime.fastContext.enabled": {

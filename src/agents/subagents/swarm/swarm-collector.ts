@@ -1,6 +1,6 @@
 import { withSessionEntryReadOnlyInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   consumeSwarmStructuredOutput,
   peekSwarmStructuredOutput,
@@ -30,7 +30,7 @@ export function prepareTerminatedCollectorLaunch(
   entry: SubagentRunRecord,
   endedAt: number,
   error: string,
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   prepared: { entry: SessionEntry | undefined },
 ): void {
   entry.swarmLaunchPending = false;
@@ -49,7 +49,7 @@ export function prepareTerminatedCollectorLaunch(
 
 export function updateSwarmCollectorCompletion(
   entry: SubagentRunRecord,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prepared: { entry: SessionEntry | undefined },
   reason?: NonNullable<SubagentRunRecord["collectorCompletion"]>["reason"],
 ): boolean {
@@ -97,7 +97,7 @@ export function updateSwarmCollectorCompletion(
 
 export async function prepareSwarmCollectorCompletion(
   entry: SubagentRunRecord,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   assertCurrent?: () => void,
 ): Promise<{ entry: SessionEntry | undefined }> {
   if (!entry.collect || entry.collectorCompletion) {

@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { raceWithTimeout } from "../../../packages/retry/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { readSessionBindingInspectionConversation } from "../../infra/outbound/session-binding-normalization.js";
 import {
@@ -82,7 +82,7 @@ function resolveConfiguredBindingConversationRef(
 
 export function resolveConfiguredBindingRoute(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     route: ResolvedAgentRoute;
   } & ConfiguredBindingRouteConversationInput,
 ): ConfiguredBindingRouteResult {
@@ -273,7 +273,7 @@ export function resolveRuntimeConversationBindingRoute(
 
 export async function ensureConfiguredBindingRouteReady(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   bindingResolution: ConfiguredBindingResolution | null;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   return await raceWithTimeout(

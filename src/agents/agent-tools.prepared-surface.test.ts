@@ -3,45 +3,45 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { createWorkerPlacementTools } from "../worker/worker-placement-tools.js";
-import { createOCodingToolsInternalAsync } from "./agent-tools.async.js";
-import { createOCodingToolsInternal as buildTools } from "./agent-tools.js";
+import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { createAurotroneCodingToolsInternal as buildTools } from "./agent-tools.js";
 import { runWithAgentRingZeroTools } from "./agent-tools.ring-zero-context.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import * as coreCodingTools from "./core-coding-tools.js";
-import * as pluginTools from "./o-plugin-tools.js";
-import { createOTools } from "./o-tools.js";
+import * as pluginTools from "./aurotrone-plugin-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import { projectAgentToolDefinition } from "./prepared-tool-definition.js";
 import { prepareCoreToolPolicy } from "./prepared-tool-surface.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
-const baseOptions = (Aurotrone = false, deny: string[] = []) => ({
+const baseOptions = (openAuro = false, deny: string[] = []) => ({
   workspaceDir: tempDirs.make("prepared-surface-"),
-  config: Aurotrone ? {} : { tools: { exec: { host: "gateway" as const }, deny } },
+  config: openAuro ? {} : { tools: { exec: { host: "gateway" as const }, deny } },
   wrapBeforeToolCallHook: false,
   toolConstructionPlan: {
-    includeBaseCodingTools: !Aurotrone,
-    includeShellTools: !Aurotrone,
+    includeBaseCodingTools: !openAuro,
+    includeShellTools: !openAuro,
     includeChannelTools: false,
-    includeOTools: Aurotrone,
+    includeAurotroneTools: openAuro,
     includePluginTools: false,
   },
 });
 
-it.each([buildTools, createOCodingToolsInternalAsync])(
+it.each([buildTools, createAurotroneCodingToolsInternalAsync])(
   "does not construct globally denied tools and retains host-owned tools (%#)",
   async (build) => {
     const core = vi.spyOn(coreCodingTools, "createCoreCodingTools");
     const plugin = vi
-      .spyOn(pluginTools, "resolveOPluginToolsForOptions")
+      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptions")
       .mockReturnValue([]);
     const pluginAsync = vi
-      .spyOn(pluginTools, "resolveOPluginToolsForOptionsAsync")
+      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
       .mockResolvedValue([]);
-    vi.mocked(createOTools).mockClear();
+    vi.mocked(createAurotroneTools).mockClear();
     const host = createStubTool("host_ping");
     const options = {
       workspaceDir: tempDirs.make("denied-tools-"),
@@ -52,7 +52,7 @@ it.each([buildTools, createOCodingToolsInternalAsync])(
     expect(tools.map((tool) => tool.name)).toEqual([host.name]);
     expect(await build({ ...options, includeCoreTools: false })).toEqual([]);
     expect(core.mock.calls.length).toBe(0);
-    expect(vi.mocked(createOTools).mock.calls.length).toBe(0);
+    expect(vi.mocked(createAurotroneTools).mock.calls.length).toBe(0);
     expect(plugin.mock.calls.length).toBe(0);
     expect(pluginAsync.mock.calls.length).toBe(0);
   },

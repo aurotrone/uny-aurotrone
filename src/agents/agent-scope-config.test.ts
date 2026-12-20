@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
 import type {
   LegacyAgentListEntry,
-  OConfigWithLegacyRoster,
+  AurotroneConfigWithLegacyRoster,
 } from "../config/legacy.roster.js";
 import {
   clearRuntimeConfigSnapshot,
@@ -11,7 +11,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import * as agentRoster from "./agent-roster.js";
 import {
@@ -43,18 +43,18 @@ import {
 
 vi.unmock("./agent-scope-config.js");
 
-function fleet(agents: NonNullable<OConfig["agents"]>): OConfig {
+function fleet(agents: NonNullable<AurotroneConfig["agents"]>): AurotroneConfig {
   return { agents };
 }
 const twoAgents = () => fleet({ entries: { main: {}, ops: {} } });
-const explicitFleet = (agentId?: string): OConfigWithLegacyRoster => ({
+const explicitFleet = (agentId?: string): AurotroneConfigWithLegacyRoster => ({
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId } },
     entries: { ops: { default: true }, research: {} },
   },
 });
-const legacy = (list?: LegacyAgentListEntry[]): OConfigWithLegacyRoster => ({
+const legacy = (list?: LegacyAgentListEntry[]): AurotroneConfigWithLegacyRoster => ({
   agents: { list },
 });
 
@@ -198,10 +198,10 @@ describe("agent roster resolution", () => {
     const config = fleet({
       ownership: "explicit",
       defaults: { systemAgent: { agentId: "beta" } },
-      entries: { alpha: {}, beta: { agentDir: "/tmp/o-beta-agent" } },
+      entries: { alpha: {}, beta: { agentDir: "/tmp/aurotrone-beta-agent" } },
     });
 
-    expect(defaultAgentDir(config)).toBe(path.resolve("/tmp/o-beta-agent"));
+    expect(defaultAgentDir(config)).toBe(path.resolve("/tmp/aurotrone-beta-agent"));
   });
 
   it("uses the recorded explicit owner ahead of migration provenance and retired markers", () => {
@@ -399,7 +399,7 @@ describe("agent roster resolution", () => {
   });
 
   it("keeps the implicit default workspace inside an overridden state directory", () => {
-    const stateDir = "/srv/o-scratch";
+    const stateDir = "/srv/aurotrone-scratch";
 
     expect(
       resolveAgentWorkspaceDir({}, "main", {

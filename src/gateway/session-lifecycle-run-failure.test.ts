@@ -62,7 +62,7 @@ import {
 } from "../infra/agent-run-terminal-writes.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { abortChatRunById, registerChatAbortController, type ChatAbortOps } from "./chat-abort.js";
 import { projectChatDisplayMessages } from "./chat-display-projection.core.js";
 import { createChatRunState } from "./server-chat-state.js";
@@ -149,7 +149,7 @@ describe("durable pre-reply run failure", () => {
   it.each([true, false].flatMap((direct) => [true, false].map((history) => ({ direct, history }))))(
     "preserves native timeout details through live=$direct and history=$history audiences",
     async ({ direct, history }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({ messages: { providerErrorDetails: { direct, history } } });
         await seed();
         const generic = "The request timed out.";
@@ -184,7 +184,7 @@ describe("durable pre-reply run failure", () => {
         );
         const savedGeneric = renderAssistantRequestFailureCopy({ reason: "timeout" });
         expect(visible.at(-1)).toMatchObject({
-          oRunError: {
+          aurotroneRunError: {
             runId,
             summary: history ? savedGeneric + notice.slice(generic.length) : savedGeneric,
           },
@@ -194,7 +194,7 @@ describe("durable pre-reply run failure", () => {
   );
 
   it("keeps runner-produced mount timeout guidance in saved Chat", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       const failure = toSandboxProvisioningError(
@@ -225,7 +225,7 @@ describe("durable pre-reply run failure", () => {
       const visible = projectChatDisplayMessages(
         await readSessionMessagesAsync(target, { mode: "full", reason: "mount timeout notice" }),
       );
-      expect(visible.at(-1)).toMatchObject({ oRunError: { runId, summary: notice } });
+      expect(visible.at(-1)).toMatchObject({ aurotroneRunError: { runId, summary: notice } });
       expect(reply).toEqual({ text: notice, isGenericRunnerFailure: false });
       expect(await reports()).toMatchObject([{ content: notice, details: { runId } }]);
     });
@@ -242,7 +242,7 @@ describe("durable pre-reply run failure", () => {
   ])(
     "amends only the wording of a $reason failure receipt after a rewrite",
     async ({ reason, recoveries, history }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({ messages: { providerErrorDetails: { history } } });
         await seed();
         const original = "Choose another model.";
@@ -298,7 +298,7 @@ describe("durable pre-reply run failure", () => {
         const visible = projectChatDisplayMessages(
           await readSessionMessagesAsync(target, { mode: "full", reason: "rewritten failure" }),
         );
-        expect(visible.at(-1)?.oRunError).toEqual({
+        expect(visible.at(-1)?.aurotroneRunError).toEqual({
           runId,
           summary: notice,
           summaryAsTitle: true,
@@ -319,13 +319,13 @@ describe("durable pre-reply run failure", () => {
   it.each(["embedded", "command-rpc"] as const)(
     "keeps an internal missing result failed without blaming the prior successful user request through %s",
     async (route) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed("success");
         const previous = await loadTranscriptEvents(target);
         for (const entry of previous) {
           if (isRecord(entry) && isRecord(entry.message) && entry.message.role === "assistant") {
-            entry.message["__o"] = { runId: "successful-user-run" };
+            entry.message["__aurotrone"] = { runId: "successful-user-run" };
           }
         }
         await replaceTranscriptEvents(target, previous);
@@ -442,7 +442,7 @@ describe("durable pre-reply run failure", () => {
   );
 
   it("publishes and persists one incomplete-turn notice after the model stops without an answer", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       const assistant = buildEmbeddedRunnerAssistant({
@@ -454,7 +454,7 @@ describe("durable pre-reply run failure", () => {
           type: "message",
           id: "reasoning-only-assistant",
           parentId: "user-turn",
-          message: { ...assistant, __o: { runId } },
+          message: { ...assistant, __aurotrone: { runId } },
         },
       ]);
       const resolved = await resolveEmbeddedRunTerminal(
@@ -485,7 +485,7 @@ describe("durable pre-reply run failure", () => {
       const visible = projectChatDisplayMessages(
         await readSessionMessagesAsync(target, { mode: "full", reason: "missing reply notice" }),
       );
-      expect(visible.at(-1)).toMatchObject({ oRunError: { runId, summary: notice } });
+      expect(visible.at(-1)).toMatchObject({ aurotroneRunError: { runId, summary: notice } });
       expect(loadSessionEntry(target)).toMatchObject({
         status: "failed",
         abortedLastRun: false,
@@ -497,7 +497,7 @@ describe("durable pre-reply run failure", () => {
   it.each(["timeout", "rpc", "auth-revoked", undefined])(
     "preserves the active turn when a queued follow-up ends with %s",
     async (stopReason) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         const before = structuredClone(loadSessionEntry(target));
@@ -608,7 +608,7 @@ describe("durable pre-reply run failure", () => {
   );
 
   it("records one child failure outside its requester's ended turn and retains it after the next run", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       const requester = await resolveSessionTranscriptRuntimeTarget({
@@ -656,7 +656,7 @@ describe("durable pre-reply run failure", () => {
   it.each(["raw", "auth", "auth_permanent", "api_key_expired", "route_unavailable"] as const)(
     "keeps %s provider guidance through terminal persistence and history",
     async (kind) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         const secret = "synthetic-provider-diagnostic-secret";
@@ -715,11 +715,11 @@ describe("durable pre-reply run failure", () => {
           await readSessionMessagesAsync(target, { mode: "full", reason: "failure presentation" }),
         );
         expect(visible.at(-1)).toMatchObject({
-          oRunError: { runId, summary: failureCopy },
+          aurotroneRunError: { runId, summary: failureCopy },
         });
         if (kind === "auth") {
           expect(visible.at(-1)).toMatchObject({
-            oRunError: {
+            aurotroneRunError: {
               cause: { provider: "openai", failoverReason: "auth" },
               presentation: {
                 title: "Aurotrone couldn’t sign in to the model provider.",
@@ -727,12 +727,12 @@ describe("durable pre-reply run failure", () => {
             },
           });
           expect(canonicalCopy).toBe(failureCopy);
-          expect(JSON.stringify(visible.at(-1)?.oRunError)).not.toContain(
+          expect(JSON.stringify(visible.at(-1)?.aurotroneRunError)).not.toContain(
             "providerErrorMessagePreview",
           );
         }
         if (kind === "raw") {
-          expect(visible.at(-1)?.oRunError).not.toHaveProperty("presentation");
+          expect(visible.at(-1)?.aurotroneRunError).not.toHaveProperty("presentation");
         }
         expect(JSON.stringify(report)).not.toContain(secret);
         expect(JSON.stringify(visible)).not.toContain(secret);
@@ -743,7 +743,7 @@ describe("durable pre-reply run failure", () => {
   it.each(["full", "incomplete"])(
     "presents a %s placeholder refusal through a goal failure",
     async (kind) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         const prefix =
@@ -774,7 +774,7 @@ describe("durable pre-reply run failure", () => {
   );
 
   it("keeps verbose provider format diagnostics out of normal notices", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       const providerError = `400 ${JSON.stringify({
@@ -794,7 +794,7 @@ describe("durable pre-reply run failure", () => {
         await readSessionMessagesAsync(target, { mode: "full", reason: "failure presentation" }),
       );
       expect(visible.at(-1)).toMatchObject({
-        oRunError: {
+        aurotroneRunError: {
           runId,
           summary:
             "⚠️ The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Aurotrone app.",
@@ -807,7 +807,7 @@ describe("durable pre-reply run failure", () => {
   it.each(["active", "inactive", "other-run", "commentary", "success"] as const)(
     "persists one terminal receipt despite assistant output on the %s branch",
     async (branch) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed(branch);
         await persistGatewaySessionLifecycleEvent({ ...target, event });
@@ -830,7 +830,7 @@ describe("durable pre-reply run failure", () => {
   ] as const)(
     "records a run-timeout kill delivered as an aborted $phase event",
     async ({ phase, error: timeoutError, reason, ...timeoutFields }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         await persistGatewaySessionLifecycleEvent({
@@ -867,7 +867,7 @@ describe("durable pre-reply run failure", () => {
     { phase: "aborted" },
     { phase: "completed" },
   ])("does not report $phase / $stopReason", async (data) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       await persistGatewaySessionLifecycleEvent({ ...target, event: { ...event, data } });
@@ -876,7 +876,7 @@ describe("durable pre-reply run failure", () => {
   });
 
   it("sanitizes and bounds the stored error", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       const secret = [
@@ -936,7 +936,7 @@ describe("durable pre-reply run failure", () => {
       cause: "Cloud workspace reconciliation exceeds the 25000 entry limit.",
     },
   ])("retains the terminal cause of a bounded $name", async ({ prefix, context, cause }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       await persistGatewaySessionLifecycleEvent({
@@ -958,7 +958,7 @@ describe("durable pre-reply run failure", () => {
         await readSessionMessagesAsync(target, { mode: "full", reason: "failure diagnostic" }),
       );
       expect(visible.at(-1)).toMatchObject({
-        oRunError: { runId, summary: "Your request couldn't be completed." },
+        aurotroneRunError: { runId, summary: "Your request couldn't be completed." },
       });
       expect(visible.at(-1)).not.toHaveProperty("details.error");
       expect(report?.content).toBe("Your request couldn't be completed.");
@@ -966,7 +966,7 @@ describe("durable pre-reply run failure", () => {
   });
 
   it.each(["session", "run"])("does not report a stale %s error", async (stale) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       await persistGatewaySessionLifecycleEvent({
@@ -985,7 +985,7 @@ describe("durable pre-reply run failure", () => {
   it.each(["before", "after"])(
     "rejects authority revoked %s the lifecycle commit",
     async (when) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         await seed();
         let current = when === "after";
@@ -1014,7 +1014,7 @@ describe("durable pre-reply run failure", () => {
   );
 
   it("refuses a receipt after another writer claims the accepted terminal's session", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed();
       let replacement: Promise<unknown> | undefined;
@@ -1125,7 +1125,7 @@ describe("CLI history through Gateway terminal persistence", () => {
   it.each(["end", "error"] as const)(
     "retains same-account context after %s outside the CLI stack",
     async (phase) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const f = await createCliHistoryFixture();
         try {
@@ -1158,7 +1158,7 @@ describe("CLI history through Gateway terminal persistence", () => {
   );
 
   it("keeps normal completion pending until its accepted write finishes", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = await createCliHistoryFixture();
       const release = createDeferred();
@@ -1188,7 +1188,7 @@ describe("CLI history through Gateway terminal persistence", () => {
   });
 
   it("settles a closed writer", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = await createCliHistoryFixture();
       const before = await loadTranscriptEvents(f.cliTarget);

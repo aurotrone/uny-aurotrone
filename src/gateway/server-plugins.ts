@@ -4,7 +4,7 @@ import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import { allowsProcessHomeSessionScan } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveBundledCodeReloadPluginIds } from "../plugins/bundled-plugin-dev-reload.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { extractPluginInstallRecordsFromInstalledPluginIndex } from "../plugins/installed-plugin-index-install-records.js";
@@ -13,7 +13,7 @@ import type {
   PluginLoadOptions,
   PluginRuntimeRecovery,
 } from "../plugins/loader-types.js";
-import { loadOPluginsAsync } from "../plugins/loader.js";
+import { loadAurotronePluginsAsync } from "../plugins/loader.js";
 import { loadPluginLookUpTable, type PluginLookUpTable } from "../plugins/plugin-lookup-table.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { getPluginModuleLoaderStats } from "../plugins/plugin-module-loader-cache.js";
@@ -107,7 +107,7 @@ export async function dispatchTrustedPluginGatewayMethod<T>(
     throw new Error(
       `Gateway requests are only available to bundled or trusted official plugins. ${
         pluginId ? `Plugin "${pluginId}" is neither.` : "This call carries no plugin identity."
-      } See https://docs.o.ai/plugins/sdk-runtime#api-runtime-gateway`,
+      } See https://docs.aurotrone.ai/plugins/sdk-runtime#api-runtime-gateway`,
     );
   }
   if (
@@ -404,8 +404,8 @@ function createGatewayPluginRuntimeBindings(
 }
 
 export async function loadGatewayPlugins(params: {
-  cfg: OConfig;
-  activationSourceConfig?: OConfig;
+  cfg: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   autoEnabledReasons: Readonly<Record<string, string[]>>;
   workspaceDir?: string;
   coreGatewayHandlers?: Record<string, GatewayRequestHandler>;
@@ -489,10 +489,10 @@ export async function loadGatewayPlugins(params: {
         resolvePluginSubagentOverridePolicies(resolvedConfig),
       )
     : undefined;
-  let pluginRegistry: Awaited<ReturnType<typeof loadOPluginsAsync>>;
+  let pluginRegistry: Awaited<ReturnType<typeof loadAurotronePluginsAsync>>;
   try {
     pluginRegistry = gatewayRuntimeBindings
-      ? await loadOPluginsAsync({
+      ? await loadAurotronePluginsAsync({
           ...buildPluginRuntimeLoadOptions(loadContext),
           activate: false,
           runtimeSideEffects: true,

@@ -1,14 +1,14 @@
-import { createAgentRegistry } from "@aurotrone/acpx-cli/agent-registry";
+import { createAgentRegistry } from "acpx/agent-registry";
 import {
   getAcpRuntimeBackend,
   registerAcpRuntimeBackend,
   requireAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
   tryDispatchAcpReplyHook,
-} from "o/plugin-sdk/acp-runtime-backend";
-import type { OPluginService, OPluginServiceContext } from "o/plugin-sdk/core";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginApi } from "./runtime-api.js";
+} from "aurotrone/plugin-sdk/acp-runtime-backend";
+import type { AurotronePluginService, AurotronePluginServiceContext } from "aurotrone/plugin-sdk/core";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginApi } from "./runtime-api.js";
 import { ACPX_NATIVE_AGENT_IDS } from "./src/config-schema.js";
 import { createAcpAgentHarness, createAcpNativeSessionControls } from "./src/harness.js";
 import { isAcpxNativeAgentEnabled, listAcpxNativeAgents } from "./src/native-agents.js";
@@ -33,10 +33,10 @@ const plugin = {
   id: "acpx",
   name: "ACPX Runtime",
   description: "Embedded ACP runtime backend with plugin-owned session and transport management.",
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     registerPiSessionCatalog(api);
     const pluginConfig = api.pluginConfig;
-    let ctx: OPluginServiceContext | null = null;
+    let ctx: AurotronePluginServiceContext | null = null;
     let published = false;
     let lifecycleRevision = 0;
     let ownedRuntime: CompleteAcpRuntime | null = null;
@@ -138,8 +138,8 @@ const plugin = {
       return deferredRuntime;
     }
 
-    const service: OPluginService & {
-      getRuntime: (serviceContext: OPluginServiceContext) => Promise<CompleteAcpRuntime>;
+    const service: AurotronePluginService & {
+      getRuntime: (serviceContext: AurotronePluginServiceContext) => Promise<CompleteAcpRuntime>;
     } = {
       id: "acpx-runtime",
       async getRuntime(serviceContext) {

@@ -1,25 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
-import { resolveStateDir, resolveUserPath } from "o/plugin-sdk/state-paths";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { resolveStateDir, resolveUserPath } from "aurotrone/plugin-sdk/state-paths";
 import {
   asBoolean,
   asOptionalRecord as readRecord,
   readStringValue as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const RETIRED_HOST_KEYS = ["root", "port", "liveReload"] as const;
 
-function readLegacyCanvasRoot(config: OConfig): unknown {
+function readLegacyCanvasRoot(config: AurotroneConfig): unknown {
   const legacyHost = readRecord(readRecord(config)?.canvasHost);
   const pluginHost = readRecord(resolvePluginConfigObject(config, "canvas")?.host);
   return { ...legacyHost, ...pluginHost }.root;
 }
 
 export function resolveLegacyCanvasDocumentsDir(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): string | null {
@@ -61,8 +61,8 @@ export function listLegacyCanvasDocumentIds(documentsDir: string): string[] {
   }
 }
 
-export function migrateCanvasHostConfig(config: OConfig): {
-  config: OConfig;
+export function migrateCanvasHostConfig(config: AurotroneConfig): {
+  config: AurotroneConfig;
   changes: string[];
 } | null {
   const legacyHost = readRecord((config as { canvasHost?: unknown }).canvasHost);
@@ -89,7 +89,7 @@ export function migrateCanvasHostConfig(config: OConfig): {
     return null;
   }
 
-  const next = structuredClone(config) as OConfig & { canvasHost?: unknown };
+  const next = structuredClone(config) as AurotroneConfig & { canvasHost?: unknown };
   delete next.canvasHost;
   const enabled = asBoolean(existingHost?.enabled) ?? asBoolean(legacyHost?.enabled);
   const nextPlugins = readRecord(next.plugins) ?? {};

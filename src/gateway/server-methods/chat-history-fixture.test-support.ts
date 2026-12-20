@@ -4,14 +4,14 @@ import { expect, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { chatHistoryHandlers } from "./chat-history-handler.js";
 import type { createHistoryReadContext } from "./chat-history.test-helpers.js";
 import { chatMessageGetHandlers } from "./chat-message-get-handler.js";
 import type { GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
-export const withHistoryState = (use: Parameters<typeof withOTestState>[1]) =>
-  withOTestState({ scenario: "minimal" }, use);
+export const withHistoryState = (use: Parameters<typeof withAurotroneTestState>[1]) =>
+  withAurotroneTestState({ scenario: "minimal" }, use);
 
 export function seedHistoryTranscript(
   scope: Parameters<typeof replaceTranscriptEvents>[0],

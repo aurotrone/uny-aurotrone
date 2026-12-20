@@ -1,9 +1,9 @@
 import { hasLocalWorkspaceProjectionInDatabase } from "../../gateway/worker-environments/local-workspace-store.kernel.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db-contract.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db-contract.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import {
   worktreeRegistryPublication,
   withWorktreeRegistryWorkerReceipt,
@@ -29,9 +29,9 @@ export function deferWorktreeCleanupInWorker(
     retry?: WorktreeRemovalDeferral;
     removalToken?: string;
   },
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): boolean {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) =>
       withWorktreeRegistryWorkerReceipt(db, () => {
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
@@ -76,9 +76,9 @@ export function retireMissingWorktreeInWorker(
     >;
     removedAt: number;
   },
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): { record?: ManagedWorktreeRecord; protection?: "local-workspace-projection" } {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) =>
       withWorktreeRegistryWorkerReceipt(db, () => {
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
@@ -98,7 +98,7 @@ export function retireMissingWorktreeInWorker(
             .where((eb) =>
               eb.or([
                 eb("snapshot_ref", "is", null),
-                eb("snapshot_ref", "not like", "refs/o/snapshots/exact-%"),
+                eb("snapshot_ref", "not like", "refs/aurotrone/snapshots/exact-%"),
               ]),
             )
             .where("path", "=", observed.path)

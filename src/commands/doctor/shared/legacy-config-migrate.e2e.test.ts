@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveMemorySearchConfig } from "../../../agents/memory-search.js";
 import { setConfigValueAtPath } from "../../../config/config-paths.js";
 import { findLegacyConfigIssues } from "../../../config/legacy.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { validateConfigObjectRaw } from "../../../config/validation.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import { projectRetiredHeartbeatConfig } from "../../doctor-heartbeat-legacy.js";
@@ -231,7 +231,7 @@ describe("legacy config migration end to end", () => {
   });
 
   it("preserves canonical OpenAI personality over the retired prompt overlay", () => {
-    const raw: OConfigWithLegacyRoster = {
+    const raw: AurotroneConfigWithLegacyRoster = {
       agents: { defaults: { promptOverlays: { gpt5: { personality: "off" } } } },
       plugins: { entries: { openai: { config: { personality: "friendly" } } } },
     };

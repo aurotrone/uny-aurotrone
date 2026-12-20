@@ -1,4 +1,4 @@
-import { parseControlUiSessionPath } from "o/plugin-sdk/session-discussion";
+import { parseControlUiSessionPath } from "aurotrone/plugin-sdk/session-discussion";
 
 export function sessionShareControlUiOrigin(value: unknown): string | undefined {
   if (typeof value !== "string" || !/^https?:\/\/[^/]+\/?$/.test(value) || /[\s\\?#]/.test(value)) {

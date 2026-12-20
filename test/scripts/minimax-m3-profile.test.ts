@@ -30,7 +30,7 @@ import {
 const provider = "minimax";
 const id = "MiniMax-M3";
 const route = { provider, modelId: id, wireModelId: id, runtime: "aurotrone" };
-const profileId = "o/minimax-m3";
+const profileId = "aurotrone/minimax-m3";
 const target = { provider, model: id, agentRuntime: "aurotrone" };
 
 afterEach(() => {
@@ -52,29 +52,29 @@ it("selects the authored M3 preference and inherits both embedded tool policies"
   const { resolved, codeMode, toolSearch } = prepareCandidateModelProfile(route).modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual(reasoning);
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
     inherited: false,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
   });
   for (const origin of [toolSearch?.origins.enabled, codeMode?.origins.enabled]) {
-    expect(origin).toMatchObject({ profileId: "o/base", inherited: true });
+    expect(origin).toMatchObject({ profileId: "aurotrone/base", inherited: true });
   }
 });
 
 it.each([
-  ["minimax", "MiniMax-M3.1-Flash", "aurotrone", "o/minimax-m31-flash"],
-  ["minimax", "MiniMax-M3.1-Flash-Preview", "aurotrone", "o/base"],
-  ["minimax", "MiniMax-M3.1-Flash-Future", "aurotrone", "o/base"],
-  ["minimax", "MiniMax-M3.2", "aurotrone", "o/base"],
-  ["minimax", "MiniMax-M3-preview", "aurotrone", "o/base"],
-  ["minimax", "minimax-m3", "aurotrone", "o/base"],
-  ["minimax-portal", id, "aurotrone", "o/base"],
-  ["minimax-cn", id, "aurotrone", "o/base"],
-  ["openrouter", id, "aurotrone", "o/base"],
-  ["minimax", id, "native-fixture", "o/base"],
+  ["minimax", "MiniMax-M3.1-Flash", "aurotrone", "aurotrone/minimax-m31-flash"],
+  ["minimax", "MiniMax-M3.1-Flash-Preview", "aurotrone", "aurotrone/base"],
+  ["minimax", "MiniMax-M3.1-Flash-Future", "aurotrone", "aurotrone/base"],
+  ["minimax", "MiniMax-M3.2", "aurotrone", "aurotrone/base"],
+  ["minimax", "MiniMax-M3-preview", "aurotrone", "aurotrone/base"],
+  ["minimax", "minimax-m3", "aurotrone", "aurotrone/base"],
+  ["minimax-portal", id, "aurotrone", "aurotrone/base"],
+  ["minimax-cn", id, "aurotrone", "aurotrone/base"],
+  ["openrouter", id, "aurotrone", "aurotrone/base"],
+  ["minimax", id, "native-fixture", "aurotrone/base"],
 ])("keeps %s/%s on %s outside automatic M3 selection", (providerId, modelId, runtime, expected) => {
   const prepared = prepareCandidateModelProfile({
     provider: providerId,
@@ -185,7 +185,7 @@ it.each(["api.minimax.io", "api.minimaxi.com"])(
     const authored = prepareCandidateModelProfile(route);
     const base = prepareCandidateModelProfile({
       ...route,
-      config: { agents: { defaults: { modelProfile: "o/base" } } },
+      config: { agents: { defaults: { modelProfile: "aurotrone/base" } } },
     });
     const alternate = prepareThinkingProfileFixture({
       provider,

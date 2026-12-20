@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepareOModelProfiles } from "./model-profile.js";
+import { prepareAurotroneModelProfiles } from "./model-profile.js";
 import { resolveBuiltInModelProfile } from "./model-profiles/built-in.js";
 import { BUILT_IN_MODEL_PROFILE_IDS } from "./model-profiles/public-ids.generated.js";
 import { buildModelProfileReport, readModelProfileReport } from "./system-prompt-profile-report.js";
@@ -19,7 +19,7 @@ const inputs = {
   skillsPrompt: "",
   tools: [],
 };
-const toolPath = "/o.ai/embedded/chat/defaults/tools/";
+const toolPath = "/aurotrone.ai/embedded/chat/defaults/tools/";
 
 function readSaved(modelProfile: unknown) {
   const run = buildSystemPromptReport({ ...inputs, source: "run" });
@@ -34,14 +34,14 @@ describe("admitted profile diagnostics", () => {
       modelSizeClass: "tiny",
     });
     const report = buildModelProfileReport(profile);
-    expect(report).toMatchObject({ profileId: "o/small", selectionSource: "size" });
+    expect(report).toMatchObject({ profileId: "aurotrone/small", selectionSource: "size" });
     expect(
       report.origins
-        .filter((origin) => origin.profileId === "o/small")
+        .filter((origin) => origin.profileId === "aurotrone/small")
         .map((origin) => origin.field),
     ).toEqual([
       toolPath + "catalog",
-      "/o.ai/embedded/chat/defaults/workspaceContext",
+      "/aurotrone.ai/embedded/chat/defaults/workspaceContext",
       "/behavior/chat/prompt/sectionReplacements/execution_bias",
     ]);
     expect(readSaved(report)).toEqual(report);
@@ -50,28 +50,28 @@ describe("admitted profile diagnostics", () => {
 
   it("distinguishes inherited embedded owner origins from common prompt origins", () => {
     const profile = resolveBuiltInModelProfile(context, {
-      agent: "o/gpt-5",
-      defaults: "o/base",
+      agent: "aurotrone/gpt-5",
+      defaults: "aurotrone/base",
     });
     const report = buildModelProfileReport(profile);
     expect(report).toMatchObject({
       status: "resolved",
-      profileId: "o/gpt-5",
+      profileId: "aurotrone/gpt-5",
       selectionSource: "agent-explicit",
-      ancestry: [{ profileId: "o/base" }, { profileId: "o/gpt-5" }],
+      ancestry: [{ profileId: "aurotrone/base" }, { profileId: "aurotrone/gpt-5" }],
       truncated: false,
     });
     expect(report.origins).toEqual(
       expect.arrayContaining([
         {
           field: "/behavior/chat/prompt/instructions",
-          profileId: "o/gpt-5",
+          profileId: "aurotrone/gpt-5",
           kind: "profile",
           inherited: false,
         },
         {
-          field: "/o.ai/embedded/chat/defaults/tools/toolSearch/searchDefaultLimit",
-          profileId: "o/base",
+          field: "/aurotrone.ai/embedded/chat/defaults/tools/toolSearch/searchDefaultLimit",
+          profileId: "aurotrone/base",
           kind: "base",
           inherited: true,
         },
@@ -84,7 +84,7 @@ describe("admitted profile diagnostics", () => {
       expect(report.origins.filter(({ field }) => field.startsWith(prefix))).toEqual(
         paths.map((field) => ({
           field,
-          profileId: "o/base",
+          profileId: "aurotrone/base",
           kind: "base",
           inherited: true,
         })),
@@ -96,8 +96,8 @@ describe("admitted profile diagnostics", () => {
 
   it("reports only the exact cache retention origin at build and replay", () => {
     const defaults = { cache: { retention: "long" } };
-    const profileId = "o/base";
-    const profile = prepareOModelProfiles(
+    const profileId = "aurotrone/base";
+    const profile = prepareAurotroneModelProfiles(
       {
         schemaVersion: 2,
         profiles: [
@@ -134,7 +134,7 @@ describe("admitted profile diagnostics", () => {
   });
 
   it("reports the selected Code Mode override without its value or owner metadata", () => {
-    const profileId = "o/gpt-5";
+    const profileId = "aurotrone/gpt-5";
     const profile = resolveBuiltInModelProfile(context, { agent: profileId });
     const run = buildSystemPromptReport({
       ...inputs,
@@ -179,7 +179,7 @@ describe("admitted profile diagnostics", () => {
 
   it("bounds each collection and excludes even identifier-shaped private data", () => {
     const profile = resolveBuiltInModelProfile(context);
-    const profileId = "o/private-name";
+    const profileId = "aurotrone/private-name";
     const report = buildModelProfileReport({
       ...profile,
       resolved: {
@@ -226,25 +226,25 @@ describe("admitted profile diagnostics", () => {
   });
 
   it("filters private labels, values and malformed entries from mixed saved reports", () => {
-    const profileId = "o/base";
+    const profileId = "aurotrone/base";
     const field = toolPath + "codeMode/executor";
     const origin = { field, profileId, kind: "base", inherited: true };
     const redacted = "[redacted]";
     const saved = {
       status: "resolved",
-      profileId: "o/base ",
+      profileId: "aurotrone/base ",
       selectionSource: "private",
       ancestry: [null, { profileId, packIdentity: "private" }],
       origins: [
         null,
         { ...origin, value: "private" },
-        { ...origin, field: field + "/private", profileId: "o/base-private" },
+        { ...origin, field: field + "/private", profileId: "aurotrone/base-private" },
         { ...origin, kind: "private" },
         { ...origin, inherited: "true" },
       ],
       diagnostics: [
         { profileId, reason: "missing:wireModelId", message: "private" },
-        { profileId, reason: "o/private:mismatch:task" },
+        { profileId, reason: "aurotrone/private:mismatch:task" },
         { profileId, reason: "mismatch:task:private" },
         { profileId: [profileId], reason: ["missing:task"] },
         null,
@@ -278,7 +278,7 @@ describe("admitted profile diagnostics", () => {
     "omits a saved selection without a nonblank %s",
     (key) => {
       const report = buildModelProfileReport(resolveBuiltInModelProfile(context));
-      for (const invalid of [undefined, null, "", "  ", 42, ["o/base"]]) {
+      for (const invalid of [undefined, null, "", "  ", 42, ["aurotrone/base"]]) {
         expect(readSaved({ ...report, [key]: invalid })).toBeUndefined();
       }
     },
@@ -291,7 +291,7 @@ describe("admitted profile diagnostics", () => {
       expect(readSaved({ ...report, [key]: "private" })).toBeUndefined();
       const entries = Array.from({ length: 33 }, () => ({
         field: toolPath + "codeMode/enabled",
-        profileId: "o/base",
+        profileId: "aurotrone/base",
         kind: "base",
         inherited: true,
         reason: "mismatch:runtime",

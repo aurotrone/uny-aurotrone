@@ -102,7 +102,7 @@ function validate(
 ) {
   return validateTriageUpdateResolution({
     failure: savedFailure,
-    installRoot: "/fixture/o",
+    installRoot: "/fixture/aurotrone",
     env,
     signal,
     validateDoctor,

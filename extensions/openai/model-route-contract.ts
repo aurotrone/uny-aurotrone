@@ -1,4 +1,4 @@
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export const OPENAI_DEFAULT_RUNTIME_CONTEXT_TOKENS = 272_000;
 export const OPENAI_CODEX_GPT_61_SOL_CONTEXT_TOKENS = 500_000;

@@ -18,7 +18,7 @@ const scripts = [
 for (const script of scripts) {
   const outputPath = path.join(
     repoRoot,
-    `apps/macos/Sources/O/${script.name}.generated.swift`,
+    `apps/macos/Sources/Aurotrone/${script.name}.generated.swift`,
   );
   let delimiter = "#";
   while (script.source.includes(`"""${delimiter}`) || script.source.includes(`\\${delimiter}`)) {

@@ -93,13 +93,13 @@ esac
 const contextRef = "release/2026.9.7";
 const qualificationAdmission = JSON.stringify({ runId: "55", runAttempt: 1 });
 const qualificationBaselines = JSON.stringify({
-  upgradeBaseline: "o@2026.9.6",
-  upgradeSurvivorBaselines: ["o@2026.9.6"],
+  upgradeBaseline: "aurotrone@2026.9.6",
+  upgradeSurvivorBaselines: ["aurotrone@2026.9.6"],
 });
 function workflowEnv() {
   return {
     ...process.env,
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_RUN_ID: "77",
     GITHUB_RUN_ATTEMPT: "1",
     TARGET_SHA: targetSha,
@@ -162,7 +162,7 @@ function writeChildWaiverFixture(root: string, waivers: unknown[] = []) {
   );
   writeFileSync(
     join(scripts, "lib/release-validation-waivers.json"),
-    JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers }),
+    JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers }),
   );
 }
 

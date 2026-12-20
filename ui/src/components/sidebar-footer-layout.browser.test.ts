@@ -96,7 +96,7 @@ describeBrowserLayout("sidebar footer layout", () => {
             <aside class="settings-sidebar">
               <div class="sidebar-shell__content"></div>
               <footer class="settings-sidebar__footer">
-                <o-settings-save-indicator></o-settings-save-indicator>
+                <aurotrone-settings-save-indicator></aurotrone-settings-save-indicator>
                 <span class="sidebar-footer-build">2026.8.1 · git@5328856</span>
               </footer>
             </aside>
@@ -128,7 +128,7 @@ describeBrowserLayout("sidebar footer layout", () => {
       );
       const card = sidebar.querySelector<HTMLElement>(".sidebar-identity-card")!;
       const avatarElement = card.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
-        "o-viewer-avatar",
+        "aurotrone-viewer-avatar",
       )!;
       await avatarElement.updateComplete;
       await page.locator(".sidebar-identity-card").evaluate((element, markup) => {

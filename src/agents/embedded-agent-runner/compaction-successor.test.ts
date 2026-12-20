@@ -15,7 +15,7 @@ import {
   tryBeginGatewayRootWorkAdmission,
 } from "../../process/gateway-work-admission.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { PreparedAgentRunAdmission } from "../admitted-run-context.js";
 import type {
   AcceptedCompactionSuccessor,
@@ -52,7 +52,7 @@ async function withAcceptanceFixture(
     writeLegacyArtifact: () => Promise<string>;
   }) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "compaction-successor", scenario: "minimal" },
     async (state) => {
       const config = {};
@@ -78,7 +78,7 @@ async function withAcceptanceFixture(
         agentId: "main",
         sessionId: randomUUID(),
         sessionKey: `agent:main:${randomUUID()}`,
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
       await replaceSessionEntry(target, {
         sessionId: target.sessionId,
@@ -417,9 +417,9 @@ describe("acceptCompactionSuccessor", () => {
 
   it("does not recreate a removed predecessor store during successor validation", async () => {
     await withAcceptanceFixture({}, async (fixture) => {
-      const { closeOAgentDatabaseByPathAsync } =
-        await import("../../state/o-agent-db.js");
-      await closeOAgentDatabaseByPathAsync(fixture.target.storePath);
+      const { closeAurotroneAgentDatabaseByPathAsync } =
+        await import("../../state/aurotrone-agent-db.js");
+      await closeAurotroneAgentDatabaseByPathAsync(fixture.target.storePath);
       await fs.rm(fixture.target.storePath);
 
       await expect(fixture.accept({ result: { ok: true, compacted: true } })).rejects.toThrow(

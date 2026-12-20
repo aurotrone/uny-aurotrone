@@ -1,5 +1,5 @@
 import type { SessionPermissionMode } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import { resolveExecDefaultsAsync, type ExecPolicyOverrides } from "./exec-defaults.js";
 import { SESSION_PERMISSION_BY_EXEC_MODE } from "./session-permission-exec-mode.js";
@@ -11,7 +11,7 @@ export async function prepareRunSessionPermissionPolicy(params: {
   root: string;
   mode?: SessionPermissionMode;
   fullAccessConsentSessionId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   sandboxAvailable: boolean;
   execOverrides?: ExecPolicyOverrides;
@@ -54,7 +54,7 @@ export async function prepareRunSessionPermissionPolicy(params: {
 // A target without a session mode follows its configured exec defaults. When those are already
 // at least as strict as the sender's ceiling, the configured base stays in force unchanged.
 async function configuredModeIsBroader(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   sandboxAvailable: boolean;
   execOverrides?: ExecPolicyOverrides;

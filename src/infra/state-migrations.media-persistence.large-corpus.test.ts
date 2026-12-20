@@ -2,9 +2,9 @@ import { spawnSync } from "node:child_process";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { deriveTranscriptPredicateFields } from "../config/sessions/transcript-predicate-fields.js";
-import { closeOAgentDatabases } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { closeOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabases } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { mergeProcessEnv } from "./process-env.js";
 
@@ -19,8 +19,8 @@ const messagePredicates = deriveTranscriptPredicateFields(
 );
 const tempDir = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeOAgentDatabases();
-    closeOStateDatabase();
+    closeAurotroneAgentDatabases();
+    closeAurotroneStateDatabase();
     cleanup();
   });
 });
@@ -37,7 +37,7 @@ function runMigration(stateDir: string, script: string, memoryMb?: number): unkn
 }
 
 function createWindows(stateDir: string, prefix: string, count: number) {
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: "main",
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
@@ -68,12 +68,12 @@ function migrationChildEnv(stateDir: string): NodeJS.ProcessEnv {
 }
 
 const MEDIA_CARRIER_SCRIPT = String.raw`
-  const mediaCarrier = (message) => [message.__o?.media?.[0]?.path,
+  const mediaCarrier = (message) => [message.__aurotrone?.media?.[0]?.path,
     Object.hasOwn(message, "MediaPath")];
 `;
 const CHILD_IMPORTS = String.raw`
   import { DatabaseSync } from "node:sqlite";
-  import { resolveOAgentSqlitePath } from "./src/state/o-agent-db.ts";
+  import { resolveAurotroneAgentSqlitePath } from "./src/state/aurotrone-agent-db.ts";
   import { readSqliteTranscriptPayload, sqliteTranscriptPayloadColumns } from "./scripts/lib/sqlite-transcript-payload.mjs";
 `;
 const MIGRATE_SCRIPT = String.raw`
@@ -85,7 +85,7 @@ const CHILD_SCRIPT = String.raw`
   import { createHash } from "node:crypto";
   import { migrateLegacyMediaPersistence } from "./src/infra/state-migrations.media-persistence.ts";
   ${CHILD_IMPORTS}
-  const path = resolveOAgentSqlitePath({ agentId: "main", env: process.env });
+  const path = resolveAurotroneAgentSqlitePath({ agentId: "main", env: process.env });
   let db = new DatabaseSync(path, { readOnly: true });
   const read = (session, seq) => readSqliteTranscriptPayload(db.prepare(
     "SELECT " + sqliteTranscriptPayloadColumns(db) + " FROM transcript_events WHERE session_id=? AND seq=?",
@@ -119,9 +119,9 @@ const CHILD_SCRIPT = String.raw`
   db.close();
 `;
 const SESSION_WINDOW_CHILD_SCRIPT = String.raw`
-  import { resolveOAgentSqlitePath } from "./src/state/o-agent-db.ts";
+  import { resolveAurotroneAgentSqlitePath } from "./src/state/aurotrone-agent-db.ts";
   import { migrateLegacyMediaPersistence } from "./src/infra/state-migrations.media-persistence.ts";
-  const path = resolveOAgentSqlitePath({ agentId: "main", env: process.env });
+  const path = resolveAurotroneAgentSqlitePath({ agentId: "main", env: process.env });
   ${MIGRATE_SCRIPT}
   process.stdout.write(JSON.stringify(migration) + "\n");
 `;
@@ -139,7 +139,7 @@ const SPARSE_EVENT_CHILD_SCRIPT = String.raw`
   const { migrateLegacyMediaPersistence } = await import(
     "./src/infra/state-migrations.media-persistence.ts"
   );
-  const path = resolveOAgentSqlitePath({ agentId: "main", env: process.env });
+  const path = resolveAurotroneAgentSqlitePath({ agentId: "main", env: process.env });
   ${MIGRATE_SCRIPT}
   const migrationSelects = mediaSelects;
   const db = new DatabaseSync(path, { readOnly: true });
@@ -217,11 +217,11 @@ function createCorpus(stateDir: string, sparse = false): void {
 
 function finishCorpus(db: ReturnType<typeof createWindows>["db"]) {
   db.exec("COMMIT; UPDATE session_nodes SET entry_valid=1");
-  closeOAgentDatabases();
+  closeAurotroneAgentDatabases();
 }
 
 it("bounds retained payload bytes when a row batch contains oversized identity events", () => {
-  const stateDir = tempDir.make("o-media-oversized-events-");
+  const stateDir = tempDir.make("aurotrone-media-oversized-events-");
   const database = createWindows(stateDir, "oversized-", 1);
   database.db
     .prepare(`WITH RECURSIVE n(i) AS (
@@ -231,7 +231,7 @@ it("bounds retained payload bytes when a row batch contains oversized identity e
         'data', ?), i+1 FROM n`)
     .run("x".repeat(8 * 1024 * 1024));
   database.db.exec("COMMIT");
-  closeOAgentDatabases();
+  closeAurotroneAgentDatabases();
   expect(runMigration(stateDir, SESSION_WINDOW_CHILD_SCRIPT, 256)).toEqual({
     changes: [],
     warnings: [],
@@ -239,14 +239,14 @@ it("bounds retained payload bytes when a row batch contains oversized identity e
 }, 130_000);
 
 it("does not materialize every session window under a 128 MiB old-space cap", () => {
-  const stateDir = tempDir.make("o-media-session-windows-");
+  const stateDir = tempDir.make("aurotrone-media-session-windows-");
   finishCorpus(createWindows(stateDir, "window-", SESSION_WINDOW_COUNT).db);
   const output = runMigration(stateDir, SESSION_WINDOW_CHILD_SCRIPT, 128);
   expect(output).toEqual({ changes: [], warnings: [] });
 }, 130_000);
 
 it("rewrites bounded batches under a 256 MiB old-space cap", () => {
-  const stateDir = tempDir.make("o-media-corpus-");
+  const stateDir = tempDir.make("aurotrone-media-corpus-");
   createCorpus(stateDir);
   const output = runMigration(stateDir, CHILD_SCRIPT, 256);
   expect(output).toMatchObject({
@@ -269,7 +269,7 @@ it("rewrites bounded batches under a 256 MiB old-space cap", () => {
 }, 130_000);
 
 it("bounds SQLite crossings across many event-bearing sessions", () => {
-  const stateDir = tempDir.make("o-media-sparse-events-");
+  const stateDir = tempDir.make("aurotrone-media-sparse-events-");
   createCorpus(stateDir, true);
   const output = runMigration(stateDir, SPARSE_EVENT_CHILD_SCRIPT) as {
     changes: string[];

@@ -22,14 +22,14 @@ import {
   projectTranscriptRetainedDataSql,
 } from "../../config/sessions/session-transcript-retained-data.js";
 import { createTranscriptEventInserter } from "../../config/sessions/transcript-payload.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../kysely-sync.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { PostgresSyncConnection } from "../postgres-sync/connection.js";
 import { admitSqliteSchema } from "../sqlite-schema-facts.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const messageEvent = (message: Record<string, unknown>) => ({ type: "message", message });
 const readRows = <Row>(db: DatabaseSync, query: Compilable<Row>) =>
@@ -40,7 +40,7 @@ const fixtures = [
   messageEvent({
     role: "user",
     content: "λ🦞",
-    __o: { upstreamUserText: "private" },
+    __aurotrone: { upstreamUserText: "private" },
     providerReplay: { type: "fixture" },
   }),
   messageEvent({
@@ -62,10 +62,10 @@ const fixtures = [
     content: [{ type: "text", text: LEGACY_MISSING_TOOL_RESULT_TEXT }],
   }),
   ...["prompt-update", "runtime-context", "other"].flatMap((kind) => [
-    messageEvent({ role: "user", customType: "o.system-update", details: { kind } }),
+    messageEvent({ role: "user", customType: "aurotrone.system-update", details: { kind } }),
     {
       type: "custom_message",
-      customType: "o.system-update",
+      customType: "aurotrone.system-update",
       details: { kind },
       content: "private",
       display: true,
@@ -73,7 +73,7 @@ const fixtures = [
   ]),
   ...[{}, { restart: false }, { restart: true }].map((data) => ({
     type: "custom",
-    customType: "o.system-prompt",
+    customType: "aurotrone.system-prompt",
     data,
   })),
   { type: "custom", id: "retained", data: { opaque: "λ🦞", nested: [true, null] } },
@@ -89,8 +89,8 @@ const exactJsonFixtures = [
   '{"type":"reset","timestamp":1.00}',
   '{"type":"reset","timestamp":1e-7}',
   '{"type":"reset","reason":"\\uD83E\\uDD9E \\u03bb \\n \\\""}',
-  '{"type":"message","message":{"role":"user","content":"日本語 🦞","__o":{"upstreamUserText":"private","runId":"kept"}}}',
-  '{"type":"message","message":{"role":"toolResult","details":{"oSyntheticMissingToolResult":1.00},"content":[],"providerReplay":{"type":"checkpoint","number":1e20}}}',
+  '{"type":"message","message":{"role":"user","content":"日本語 🦞","__aurotrone":{"upstreamUserText":"private","runId":"kept"}}}',
+  '{"type":"message","message":{"role":"toolResult","details":{"aurotroneSyntheticMissingToolResult":1.00},"content":[],"providerReplay":{"type":"checkpoint","number":1e20}}}',
   '{"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":null,"name":{"unknown":1.00}}],"unknown":null}}',
 ];
 const passthrough = ["{ malformed", "null", "true", "17", '"text"', "[]"];

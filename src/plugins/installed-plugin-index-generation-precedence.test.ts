@@ -90,7 +90,7 @@ function setInstallTimestamp(packageDir: string, timestampMs: number): void {
 
 describe("managed npm generation-dir loader precedence", () => {
   it("matches the authoritative generation case-insensitively on Windows", async () => {
-    const stateDir = tempDirs.make("o-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
     const newerPackageDir = writeManaged(stateDir, "3.0.0", "discord-newer-on-windows");
     const downgradedPackageDir = writeManaged(stateDir, "1.0.0");
     orderInstalls(downgradedPackageDir, newerPackageDir);
@@ -112,7 +112,7 @@ describe("managed npm generation-dir loader precedence", () => {
   });
 
   it("warns when install recency replaces a dangling managed authority", async () => {
-    const stateDir = tempDirs.make("o-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
     const npmDir = path.join(stateDir, "npm");
     const recentPackageDir = writeManaged(stateDir, "1.0.0", "discord-recent-after-dangling");
     const olderPackageDir = writeManaged(stateDir, "9.0.0");
@@ -135,7 +135,7 @@ describe("managed npm generation-dir loader precedence", () => {
   });
 
   it("does not treat unrelated legacy-root metadata changes as plugin recency", async () => {
-    const stateDir = tempDirs.make("o-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
     const recentPackageDir = writeManaged(stateDir, "1.0.0", "discord-recent-from-legacy");
     const olderPackageDir = writeManagedNpmPlugin({
       stateDir,
@@ -157,7 +157,7 @@ describe("managed npm generation-dir loader precedence", () => {
   });
 
   it("excludes doctor-retired generations when recovering without authority", async () => {
-    const stateDir = tempDirs.make("o-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
     const retiredPackageDir = writeManaged(stateDir, "3.0.0", "discord-retired");
     const recoveredPackageDir = writeManaged(stateDir, "1.0.0");
     await markRetainedManagedNpmInstall({

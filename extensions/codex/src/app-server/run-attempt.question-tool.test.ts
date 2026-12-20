@@ -1,5 +1,5 @@
 import path from "node:path";
-import { gateAgentToolExecution } from "o/plugin-sdk/agent-runtime-test-contracts";
+import { gateAgentToolExecution } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { expect, it } from "vitest";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
 import { flattenCodexDynamicToolFunctions, type CodexDynamicToolSpec } from "./protocol.js";
@@ -104,10 +104,10 @@ it.each([false, true])(
         additionalContext?: AdditionalContext;
       };
       expect(
-        turn.additionalContext?.o_temporal_context?.value?.includes("use `session_status`"),
+        turn.additionalContext?.aurotrone_temporal_context?.value?.includes("use `session_status`"),
       ).toBe(!refused);
       expect(
-        turn.additionalContext?.o_source_delivery?.value?.includes(
+        turn.additionalContext?.aurotrone_source_delivery?.value?.includes(
           "Use `message(action=send)`",
         ),
       ).toBe(!refused);
@@ -146,7 +146,7 @@ it("refreshes task card guidance when an automation reuses an interactive thread
         additionalContext?: AdditionalContext;
       };
       expect(turn.threadId).toBe("thread-1");
-      const delivery = turn.additionalContext?.o_source_delivery?.value;
+      const delivery = turn.additionalContext?.aurotrone_source_delivery?.value;
       for (const name of names) {
         expect(delivery).toContain(
           `${name}: ${allowed.includes(name) ? "available." : "unavailable. Do not call"}`,

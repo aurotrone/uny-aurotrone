@@ -6,7 +6,7 @@ import type {
 } from "../../packages/gateway-protocol/src/index.js";
 import { isWellFormedApprovalId } from "../../packages/gateway-protocol/src/schema/approvals.js";
 import { findChatChannelLabel } from "../channels/ids.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withOperatorApprovalsGatewayClient } from "../gateway/operator-approvals-client.js";
 import { isApprovalNotFoundError } from "./approval-errors.js";
 import { getGatewayNativeApprovalRuntime } from "./approval-gateway-runtime-context.js";
@@ -15,7 +15,7 @@ import type { ChannelApprovalKind } from "./approval-types.js";
 import type { SystemAgentApprovalRequest } from "./system-agent-approvals.js";
 
 type ResolveApprovalOverGatewayBaseParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   approvalId: string;
   decision: ApprovalDecision;
   channel?: string;
@@ -200,7 +200,7 @@ export async function resolveApprovalOverGateway(
 }
 
 export async function isPendingSystemAgentApprovalOverGateway(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   approvalId: string;
   clientDisplayName: string;
 }): Promise<boolean> {
@@ -210,7 +210,7 @@ export async function isPendingSystemAgentApprovalOverGateway(params: {
   if (scopedGatewayRuntime) {
     return hasId(
       await scopedGatewayRuntime.request<SystemAgentApprovalRequest[]>(
-        "o.approval.list",
+        "aurotrone.approval.list",
         {},
         { clientDisplayName: params.clientDisplayName },
       ),
@@ -220,7 +220,7 @@ export async function isPendingSystemAgentApprovalOverGateway(params: {
     { config: params.cfg, clientDisplayName: params.clientDisplayName },
     async (gatewayClient) =>
       hasId(
-        await gatewayClient.request<SystemAgentApprovalRequest[]>("o.approval.list", {}),
+        await gatewayClient.request<SystemAgentApprovalRequest[]>("aurotrone.approval.list", {}),
       ),
   );
 }

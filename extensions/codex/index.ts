@@ -1,14 +1,14 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   resolveEffectiveEnableState,
   resolveLivePluginConfigObject,
-} from "o/plugin-sdk/plugin-config-runtime";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { registerCodexCliMetadata } from "./cli-metadata.js";
 import {
   createCodexAppServerAgentHarness,
@@ -79,10 +79,10 @@ import { createCodexWebSearchProvider } from "./src/web-search-provider.js";
 
 const loadAccountUsage = createLazyRuntimeModule(() => import("./src/account-usage-runtime.js"));
 const loadPluginState = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/plugin-state-runtime"),
+  () => import("aurotrone/plugin-sdk/plugin-state-runtime"),
 );
 const loadConfigMutation = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/config-mutation"),
+  () => import("aurotrone/plugin-sdk/config-mutation"),
 );
 const loadSessionBinding = createLazyRuntimeModule(
   () => import("./src/app-server/session-binding.js"),
@@ -112,8 +112,8 @@ export default definePluginEntry({
     api.registerService(codexNativeProfileRecoveryService);
     setManagedCodexPluginRoot(api.rootDir);
     api.registerProvider(codexProviderDiscovery);
-    const resolveCurrentConfig = () => api.runtime.config.current() as OConfig;
-    const resolvePluginConfig = (resolveConfig: () => OConfig) => {
+    const resolveCurrentConfig = () => api.runtime.config.current() as AurotroneConfig;
+    const resolvePluginConfig = (resolveConfig: () => AurotroneConfig) => {
       const liveConfig = resolveConfig();
       const livePluginConfig = resolveLivePluginConfigObject(
         () => liveConfig,
@@ -203,7 +203,7 @@ export default definePluginEntry({
     const sessionCatalogControlFactory = createCodexSessionCatalogControl({
       resolveRuntimeOptions: resolveCodexSupervisionAppServerRuntimeOptions,
       managedThreads: bindingStore.managedThreads,
-      config: api.config as OConfig,
+      config: api.config as AurotroneConfig,
       getPluginConfig: resolveCurrentPluginConfig,
       getRuntimeConfig: resolveCurrentConfig,
       openResidentState: (homeId) =>

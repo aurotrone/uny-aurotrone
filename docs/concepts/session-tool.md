@@ -483,7 +483,7 @@ completion can no longer be claimed, the tool returns an error with
 
 ## Status and orchestration helpers
 
-`session_status` is the `/status`-equivalent tool for the current or another visible session. It reports usage, time, model/runtime state, and linked background tasks. `model=default` clears a per-session override. Use `sessionKey="current"` for the caller's session; client labels such as `o-tui` are not session keys.
+`session_status` is the `/status`-equivalent tool for the current or another visible session. It reports usage, time, model/runtime state, and linked background tasks. `model=default` clears a per-session override. Use `sessionKey="current"` for the caller's session; client labels such as `aurotrone-tui` are not session keys.
 
 Status reports known background commands and what the session is waiting for. During a turn, the current session's card shows the thinking level and fast mode in use for that turn.
 

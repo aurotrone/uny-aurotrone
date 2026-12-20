@@ -14,7 +14,7 @@ import { assertStaleDoctorGatewayStopped } from "../commands/doctor-maintenance-
 import * as doctorMaintenance from "../commands/doctor-maintenance.js";
 import { runDoctorSessionSqlite } from "../commands/doctor-session-sqlite.js";
 import { loadExactSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { cronRunLogEntryToDetail } from "../cron/run-history-detail.js";
 import { CronService } from "../cron/service.js";
 import { resolveCronJobsStorePathFromConfig } from "../cron/store.js";
@@ -46,12 +46,12 @@ import * as packageJson from "../infra/package-json.js";
 import { createDoctorServiceInspectionBudget } from "../infra/update-doctor-deadline.js";
 import * as builtRuntime from "../infra/update-git-runtime.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 const { mocks, createDoctorRuntime, createDoctorConfig, stubDoctorEnv, withDoctorState } =
   await import("./doctor-health.test-support.js");
@@ -89,7 +89,7 @@ async function expectRefusal(
   }
 }
 function resultState(
-  run: (state: OTestState, resultPath: string, before: Buffer) => Promise<void>,
+  run: (state: AurotroneTestState, resultPath: string, before: Buffer) => Promise<void>,
 ) {
   return withDoctorState(async (state) => {
     await state.writeConfig({});
@@ -110,7 +110,7 @@ function snapshot(runtime: GatewayServiceRuntime, port: number) {
   };
 }
 
-function managedService(state: OTestState, events: string[] = []) {
+function managedService(state: AurotroneTestState, events: string[] = []) {
   let running = true;
   let pid = 4200;
   mocks.resident.mockImplementation(() => (running ? { pid } : undefined));
@@ -128,7 +128,7 @@ function managedService(state: OTestState, events: string[] = []) {
     readCommand: async () => ({
       programArguments: [
         process.execPath,
-        path.join(process.cwd(), "o.mjs"),
+        path.join(process.cwd(), "aurotrone.mjs"),
         "gateway",
         "--port",
         "19754",
@@ -212,7 +212,7 @@ it.each([
   "keeps update Doctor successful with a %s heartbeat runtime owner",
   async (ownership) => {
     await resultState(async (state, resultPath) => {
-      const cfg: OConfig = createDoctorConfig(state);
+      const cfg: AurotroneConfig = createDoctorConfig(state);
       const missingRunOwner = ownership === "missing-run-owner";
       const legacyDefault = ownership === "legacy-default";
       if (legacyDefault) {
@@ -234,7 +234,7 @@ it.each([
       const replayFinishedRun = ownership === "notification" || disabledDuringConversion;
       const offline =
         ownership === "stopped" || missingRunOwner || legacyDefault || replayFinishedRun;
-      const storeKey = runOStateWriteTransaction(
+      const storeKey = runAurotroneStateWriteTransaction(
         ({ db }) => {
           const key = resolveCronStoreKeyInDatabase(db, storePath, state.env);
           const job = upsertCronJobRow(
@@ -316,7 +316,7 @@ it.each([
         { env: state.env },
       );
       const read = () =>
-        withExistingOStateDatabaseReadOnly(
+        withExistingAurotroneStateDatabaseReadOnly(
           ({ db }) => ({
             rows: loadCronRows(db, storeKey),
             history: readCronRunRecordsInDatabase(db),
@@ -350,7 +350,7 @@ it.each([
             expect(await service.readRuntime()).toMatchObject({ status: "stopped" });
           }
           if (legacyDefault) {
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               (database) => {
                 const [job] = decodeDoctorHeartbeatJobRows(loadCronRows(database.db, storeKey));
                 expect(job).toBeDefined();
@@ -410,7 +410,7 @@ it.each([
           expect(recovered.state.lastDurationMs).toBe(500);
           expect(after.history).toHaveLength(1);
           expect(
-            withExistingOStateDatabaseReadOnly(
+            withExistingAurotroneStateDatabaseReadOnly(
               ({ db }) => readCronQuarantinedJobsInDatabase(db, storeKey),
               { env: state.env },
             ),
@@ -728,7 +728,7 @@ it.each([false, true])(
     await resultState(async (state, resultPath, configBefore) => {
       const legacyTmpDir = state.path("legacy-tmp");
       const uid = process.getuid?.();
-      const lockDir = path.join(legacyTmpDir, uid === undefined ? "aurotrone" : `o-${uid}`);
+      const lockDir = path.join(legacyTmpDir, uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
       fs.mkdirSync(lockDir, { recursive: true });
       const configHash = createHash("sha256").update(state.configPath).digest("hex").slice(0, 8);
       const lockPath = path.join(lockDir, `gateway.${configHash}.lock`);
@@ -760,7 +760,7 @@ it.each([false, true])(
         expectUncalled(service.stop, service.restart, mocks.config, mocks.runContributions);
         expect(fs.readFileSync(state.configPath)).toEqual(configBefore);
         expect(fs.readFileSync(lockPath, "utf8")).toBe(lockBefore);
-        expect(fs.existsSync(resolveOStateSqlitePath(state.env))).toBe(false);
+        expect(fs.existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
         expectResult(resultPath, {
           status: "error",
           configHash: "unchanged",

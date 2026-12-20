@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ONodeErrorCode: String, Codable, Sendable {
+public enum AurotroneNodeErrorCode: String, Codable, Sendable {
     case notPaired = "NOT_PAIRED"
     case unauthorized = "UNAUTHORIZED"
     case backgroundUnavailable = "NODE_BACKGROUND_UNAVAILABLE"
@@ -11,37 +11,37 @@ public enum ONodeErrorCode: String, Codable, Sendable {
     case permissionMissing = "PERMISSION_MISSING"
 }
 
-public enum OPermissionState: String, Codable, Sendable {
+public enum AurotronePermissionState: String, Codable, Sendable {
     case notDetermined = "not-determined"
     case denied
     case restartRequired = "restart-required"
     case staleGrant = "stale-grant"
-    case disabledInO = "disabled-in-o"
+    case disabledInAurotrone = "disabled-in-aurotrone"
 }
 
-public struct OPermissionDetails: Codable, Sendable, Equatable {
+public struct AurotronePermissionDetails: Codable, Sendable, Equatable {
     public var capabilities: [String]
-    public var state: OPermissionState
+    public var state: AurotronePermissionState
 
-    public init(capabilities: [String], state: OPermissionState) {
+    public init(capabilities: [String], state: AurotronePermissionState) {
         self.capabilities = capabilities
         self.state = state
     }
 }
 
-public struct ONodeError: Error, Codable, Sendable, Equatable {
-    public var code: ONodeErrorCode
+public struct AurotroneNodeError: Error, Codable, Sendable, Equatable {
+    public var code: AurotroneNodeErrorCode
     public var message: String
     public var retryable: Bool?
     public var retryAfterMs: Int?
-    public var details: OPermissionDetails?
+    public var details: AurotronePermissionDetails?
 
     public init(
-        code: ONodeErrorCode,
+        code: AurotroneNodeErrorCode,
         message: String,
         retryable: Bool? = nil,
         retryAfterMs: Int? = nil,
-        details: OPermissionDetails? = nil)
+        details: AurotronePermissionDetails? = nil)
     {
         self.code = code
         self.message = message

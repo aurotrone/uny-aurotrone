@@ -1,9 +1,9 @@
-import { createLazyRuntimeMethod, createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeMethod, createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   createWebSearchProviderContractFields,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search-config-contract";
+} from "aurotrone/plugin-sdk/provider-web-search-config-contract";
 
 const KIMI_CREDENTIAL_PATH = "plugins.entries.moonshot.config.webSearch.apiKey";
 
@@ -33,7 +33,7 @@ export function createKimiWebSearchProvider(): WebSearchProviderPlugin {
     envVars: ["KIMI_API_KEY", "MOONSHOT_API_KEY"],
     placeholder: "sk-...",
     signupUrl: "https://platform.moonshot.cn/",
-    docsUrl: "https://docs.o.ai/tools/web",
+    docsUrl: "https://docs.aurotrone.ai/tools/web",
     autoDetectOrder: 40,
     credentialPath: KIMI_CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

@@ -24,7 +24,7 @@ export function indexRecordedSubagentStopNames(messages: readonly unknown[]) {
         positions.set(id, {
           index,
           canonical: readTranscriptDisplayPosition(
-            asOptionalRecord(asOptionalRecord(item.message)?.["__o"])?.transcriptPosition,
+            asOptionalRecord(asOptionalRecord(item.message)?.["__aurotrone"])?.transcriptPosition,
           ),
         });
       }
@@ -44,7 +44,7 @@ export function indexRecordedSubagentStopNames(messages: readonly unknown[]) {
     for (const item of coalesceToolActivityMessages(items)) {
       if (
         item.kind !== "message" ||
-        asOptionalRecord(asOptionalRecord(item.message)?.["__o"])?.catalogSource === true
+        asOptionalRecord(asOptionalRecord(item.message)?.["__aurotrone"])?.catalogSource === true
       ) {
         continue;
       }

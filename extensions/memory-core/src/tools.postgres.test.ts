@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EmbeddingInput } from "o/plugin-sdk/embedding-providers";
-import type { MemorySearchManager } from "o/plugin-sdk/memory-core-host-engine-storage";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import type { EmbeddingInput } from "aurotrone/plugin-sdk/embedding-providers";
+import type { MemorySearchManager } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeAllMemorySearchManagers, getMemorySearchManager } from "./memory/index.js";
 import * as memorySources from "./memory/manager-source-state.js";
@@ -24,8 +24,8 @@ vi.mock("./memory/local-file-watcher.js", async (original) => ({
   ...(await original<typeof import("./memory/local-file-watcher.js")>()),
   LocalMemoryFileWatcher: (await import("./memory/file-watcher.js")).MemoryFileWatcher,
 }));
-vi.mock("o/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/file-access-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 
@@ -59,18 +59,18 @@ type Hit = { path: string; source: string; score: number; snippet: string };
 type Result = { results: Hit[]; unavailable?: boolean; error?: string; action?: string };
 
 describe.skipIf(!database.connection)("PostgreSQL memory_search product flows", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
-  let config: OConfig;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let config: AurotroneConfig;
   let run: ReturnType<typeof AsyncLocalStorage.snapshot>;
   const managers = new Map<string, MemorySearchManager>();
   const workspace = (id: string) => path.join(state.workspaceDir, id);
-  const agent = (id: string, searchConfig?: NonNullable<OConfig["memory"]>["search"]) => ({
+  const agent = (id: string, searchConfig?: NonNullable<AurotroneConfig["memory"]>["search"]) => ({
     workspace: workspace(id),
     ...(searchConfig ? { memory: { search: searchConfig } } : {}),
   });
 
   beforeAll(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "memory-search-product-pg",
       layout: "state-only",
     });

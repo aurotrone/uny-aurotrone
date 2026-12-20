@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import { Readable } from "node:stream";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS,
   type runFfmpeg,
   type runFfprobe,
   type transcodeAudioBufferToOpus,
-} from "o/plugin-sdk/media-runtime";
-import { withEnvAsync, withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { saveMessageResourceFeishu, sendMediaFeishu } from "./media.js";
@@ -78,8 +78,8 @@ vi.mock("./runtime.js", () => ({
   getFeishuRuntime: () => ({ media: { loadWebMedia: loadWebMediaMock } }),
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/media-runtime")>();
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>();
   return {
     ...actual,
     transcodeAudioBufferToOpus: transcodeAudioMock,
@@ -127,7 +127,7 @@ function expectMediaLoad(url: string, localRoots: readonly string[], extra = {})
 }
 
 async function withIsolatedHome<T>(run: () => Promise<T>): Promise<T> {
-  return withTempDir("o-feishu-media-", (tempHome) => withEnvAsync({ HOME: tempHome }, run));
+  return withTempDir("aurotrone-feishu-media-", (tempHome) => withEnvAsync({ HOME: tempHome }, run));
 }
 
 function downloadResource(
@@ -151,7 +151,7 @@ afterAll(() => {
     "./accounts.js",
     "./targets.js",
     "./runtime.js",
-    "o/plugin-sdk/media-runtime",
+    "aurotrone/plugin-sdk/media-runtime",
   ]) {
     vi.doUnmock(id);
   }
@@ -392,7 +392,7 @@ describe("sendMediaFeishu msg_type routing", () => {
       webMedia("报告—详情（2026）.pdf", "application/pdf", "local-file"),
     );
 
-    const roots = ["/allowed/workspace", "/tmp/o"];
+    const roots = ["/allowed/workspace", "/tmp/aurotrone"];
     await sendMedia({ mediaUrl: "/allowed/workspace/file.pdf", mediaLocalRoots: roots });
 
     expectMediaLoad("/allowed/workspace/file.pdf", roots);

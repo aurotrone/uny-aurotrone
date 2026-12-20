@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import {
   pluginCommandResultContinuesAgent,
   type PluginCommandNativeCandidate,
-} from "o/plugin-sdk/plugin-command-runtime";
-import { hasOutboundReplyContent } from "o/plugin-sdk/reply-payload";
-import { formatSqliteSessionFileMarker } from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-command-runtime";
+import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+import { formatSqliteSessionFileMarker } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import type { TelegramPluginCommandContinuation } from "./bot-handlers.types.js";
 import {
@@ -23,7 +23,7 @@ import { recordSentMessage } from "./sent-message-cache.js";
 
 const EMPTY_RESPONSE_FALLBACK = "No response generated. Please try again.";
 
-type TelegramNativeReplyPayload = import("o/plugin-sdk/plugin-entry").PluginCommandResult;
+type TelegramNativeReplyPayload = import("aurotrone/plugin-sdk/plugin-entry").PluginCommandResult;
 type TelegramNativeReplyChannelData = {
   buttons?: TelegramInlineButtons;
   pin?: boolean;

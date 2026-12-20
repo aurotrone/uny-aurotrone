@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 struct TailscaleServeGatewayBeacon: Equatable {
     var displayName: String

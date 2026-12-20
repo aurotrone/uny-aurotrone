@@ -1,9 +1,9 @@
 import { expect } from "vitest";
 import type { ChannelDirectoryEntry } from "../channel-contract.js";
-import type { OConfig } from "../config-contracts.js";
+import type { AurotroneConfig } from "../config-contracts.js";
 
 export type DirectoryListFn = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   query?: string | null;
   limit?: number | null;
@@ -11,7 +11,7 @@ export type DirectoryListFn = (params: {
 
 export async function expectDirectoryIds(
   listFn: DirectoryListFn,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   expected: string[],
   options?: { sorted?: boolean },
 ) {

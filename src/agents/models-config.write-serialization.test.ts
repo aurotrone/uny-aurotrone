@@ -27,7 +27,7 @@ import {
 
 type CacheRow = { value_json: string; updated_at: number };
 function readRawCatalogCacheRow(agentDir: string, pluginId: string): CacheRow {
-  const database = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"), {
+  const database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"), {
     readOnly: true,
   });
   try {
@@ -40,7 +40,7 @@ function readRawCatalogCacheRow(agentDir: string, pluginId: string): CacheRow {
   }
 }
 
-const planOModelsJsonMock = vi.fn();
+const planAurotroneModelsJsonMock = vi.fn();
 const writePrivateStoreTextWriteMock = vi.fn();
 type StoreWrite = {
   filePath: string;
@@ -66,7 +66,7 @@ function publishCatalog(agentDir: string, pluginId: string, contents: string) {
 }
 
 function planCatalog(pluginId: string, contents: string) {
-  planOModelsJsonMock.mockResolvedValue({
+  planAurotroneModelsJsonMock.mockResolvedValue({
     action: "write",
     contents: emptyModelsJson,
     pluginCatalogWrites: catalogWrites(pluginId, contents),
@@ -93,12 +93,12 @@ async function expectPrivate(filePath: string) {
 
 installModelsConfigTestHooks();
 
-let ensureOModelsJson: typeof import("./models-config.js").ensureOModelsJson;
+let ensureAurotroneModelsJson: typeof import("./models-config.js").ensureAurotroneModelsJson;
 let clearPluginMetadataLifecycleCaches: typeof import("../plugins/plugin-metadata-lifecycle.js").clearPluginMetadataLifecycleCaches;
 
 beforeAll(async () => {
   vi.doMock("./models-config.plan.js", () => ({
-    planOModelsJson: (...args: unknown[]) => planOModelsJsonMock(...args),
+    planAurotroneModelsJson: (...args: unknown[]) => planAurotroneModelsJsonMock(...args),
   }));
   vi.doMock("../infra/private-file-store.js", async () => {
     const actual = await vi.importActual<typeof import("../infra/private-file-store.js")>(
@@ -120,7 +120,7 @@ beforeAll(async () => {
       },
     };
   });
-  ({ ensureOModelsJson } = await import("./models-config.js"));
+  ({ ensureAurotroneModelsJson } = await import("./models-config.js"));
   ({ clearPluginMetadataLifecycleCaches } =
     await import("../plugins/plugin-metadata-lifecycle.js"));
 });
@@ -128,7 +128,7 @@ beforeAll(async () => {
 beforeEach(() => {
   clearPluginMetadataLifecycleCaches();
   writePrivateStoreTextWriteMock.mockReset().mockImplementation(writeActual);
-  planOModelsJsonMock
+  planAurotroneModelsJsonMock
     .mockReset()
     .mockImplementation(
       async (params: { context: { cfg?: typeof CUSTOM_PROXY_MODELS_CONFIG } }) => ({
@@ -179,12 +179,12 @@ it("prunes after pending discovery publishes", async ({ agentDir }) => {
   await replacePersistedPluginModelCatalogs({ agentDir, pluginCatalogWrites });
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  planOModelsJsonMock.mockImplementationOnce(async () => {
+  planAurotroneModelsJsonMock.mockImplementationOnce(async () => {
     entered.resolve();
     await release.promise;
     return { action: "noop", pluginCatalogWrites };
   });
-  const discovery = ensureOModelsJson({}, agentDir);
+  const discovery = ensureAurotroneModelsJson({}, agentDir);
   await entered.promise;
   const removal = pruneRemovedProviderPluginModelCatalogs({
     agentDir,
@@ -196,11 +196,11 @@ it("prunes after pending discovery publishes", async ({ agentDir }) => {
   const pruned = catalog({});
   const expected = [{ pluginId: "ollama", contents: pruned }];
   expect(loadPersistedPluginModelCatalogsReadOnly(agentDir)).toEqual(expected);
-  planOModelsJsonMock.mockImplementationOnce(async ({ pluginCatalogs }) => {
+  planAurotroneModelsJsonMock.mockImplementationOnce(async ({ pluginCatalogs }) => {
     expect(pluginCatalogs).toEqual(expected);
     return { action: "noop", pluginCatalogWrites: catalogWrites("ollama", pruned) };
   });
-  const next = await ensureOModelsJson({}, agentDir);
+  const next = await ensureAurotroneModelsJson({}, agentDir);
   expect(next.publishedSource?.pluginCatalogs).toEqual(expected);
 });
 
@@ -227,13 +227,13 @@ it("refreshes prices only for the published agent", async ({ home }) => {
         allowPluginNormalization: false,
       })
     )?.input;
-  await ensureOModelsJson(config, firstDir, options);
-  await ensureOModelsJson(configFor(5), secondDir, options);
+  await ensureAurotroneModelsJson(config, firstDir, options);
+  await ensureAurotroneModelsJson(configFor(5), secondDir, options);
   expect([await price(firstDir), await price(secondDir)]).toEqual([1, 5]);
   const firstFingerprint = await resolveModelCostConfigFingerprint(config, firstDir);
   const secondFingerprint = await resolveModelCostConfigFingerprint(config, secondDir);
 
-  const updated = await ensureOModelsJson(configFor(9), firstDir, options);
+  const updated = await ensureAurotroneModelsJson(configFor(9), firstDir, options);
 
   expect(updated).toEqual({});
   expect(await readGeneratedModelsJson(firstDir)).toEqual({
@@ -257,7 +257,7 @@ it("publishes live catalog refreshes without retaining their configurations", as
     const contents = catalog({ fixture: cachedProvider(baseUrl) });
     planCatalog("fixture", contents);
 
-    const result = await ensureOModelsJson(
+    const result = await ensureAurotroneModelsJson(
       modelConfig("fixture", baseUrl),
       agentDir,
       options,
@@ -271,7 +271,7 @@ it("publishes live catalog refreshes without retaining their configurations", as
       { pluginId: "fixture", contents },
     ]);
   }
-  expect(planOModelsJsonMock).toHaveBeenCalledTimes(3);
+  expect(planAurotroneModelsJsonMock).toHaveBeenCalledTimes(3);
   expect(await fs.readFile(path.join(agentDir, "models.json"), "utf8")).toBe(emptyModelsJson);
   expect(MODELS_JSON_STATE.readyCache.size).toBe(0);
 });
@@ -287,10 +287,10 @@ it("bounds readiness history and key size while preserving cache hits", async ({
   const options = { pluginMetadataSnapshot: createPluginMetadataSnapshotFixture() };
   planCatalog("fixture", catalog({}));
 
-  await ensureOModelsJson(config, agentDir, options);
-  await ensureOModelsJson(config, agentDir, options);
+  await ensureAurotroneModelsJson(config, agentDir, options);
+  await ensureAurotroneModelsJson(config, agentDir, options);
 
-  expect(planOModelsJsonMock).toHaveBeenCalledOnce();
+  expect(planAurotroneModelsJsonMock).toHaveBeenCalledOnce();
   expect(readyCache.size).toBe(128);
   expect(readyCache.has("past-0")).toBe(false);
   const admittedKeys = [...readyCache.keys()].filter((key) => !key.startsWith("past-"));
@@ -319,7 +319,7 @@ it("reuses alternating configurations while keeping cached models private and cu
     },
   };
 
-  const first = await ensureOModelsJson(cfg);
+  const first = await ensureAurotroneModelsJson(cfg);
   expect(first.publishedSource).toEqual({
     modelsJsonContents: emptyModelsJson,
     pluginCatalogs: [{ pluginId: "fixture", contents }],
@@ -335,20 +335,20 @@ it("reuses alternating configurations while keeping cached models private and cu
   await expect(
     fs.access(path.join(home, ".aurotrone", "agents", "main", "agent", "models.json")),
   ).rejects.toMatchObject({ code: "ENOENT" });
-  await ensureOModelsJson({ ...cfg, models: { mode: "merge" } });
+  await ensureAurotroneModelsJson({ ...cfg, models: { mode: "merge" } });
   if (process.platform !== "win32") {
     await fs.chmod(modelsPath, 0o644);
   }
-  expect(await ensureOModelsJson(cfg)).toEqual({});
-  expect(planOModelsJsonMock).toHaveBeenCalledTimes(2);
+  expect(await ensureAurotroneModelsJson(cfg)).toEqual({});
+  expect(planAurotroneModelsJsonMock).toHaveBeenCalledTimes(2);
   expect(writePrivateStoreTextWriteMock).toHaveBeenCalledOnce();
   expect(await fs.readFile(modelsPath, "utf8")).toBe(emptyModelsJson);
   await expectPrivate(modelsPath);
   await fs.writeFile(modelsPath, '{"external":true}\n', "utf8");
   const externalMtime = new Date(Date.now() + 2000);
   await fs.utimes(modelsPath, externalMtime, externalMtime);
-  await ensureOModelsJson(cfg);
-  expect(planOModelsJsonMock).toHaveBeenCalledTimes(3);
+  await ensureAurotroneModelsJson(cfg);
+  expect(planAurotroneModelsJsonMock).toHaveBeenCalledTimes(3);
   expect(await fs.readFile(modelsPath, "utf8")).toBe(emptyModelsJson);
 });
 
@@ -361,7 +361,7 @@ it("writes plugin catalogs into SQLite, not files", async ({ agentDir }) => {
   });
   planCatalog("zai", contents);
 
-  await ensureOModelsJson({}, agentDir);
+  await ensureAurotroneModelsJson({}, agentDir);
 
   expect(await readGeneratedModelsJson(agentDir)).toEqual({ providers: {} });
   const stored = loadPersistedPluginModelCatalogsReadOnly(agentDir);
@@ -373,11 +373,11 @@ it("writes plugin catalogs into SQLite, not files", async ({ agentDir }) => {
 
 it("removes stale plugin catalogs from SQLite", async ({ agentDir }) => {
   await publishCatalog(agentDir, "old-provider", `${catalog({})}\n`);
-  planOModelsJsonMock.mockResolvedValue({ action: "noop", pluginCatalogWrites: {} });
+  planAurotroneModelsJsonMock.mockResolvedValue({ action: "noop", pluginCatalogWrites: {} });
   await fs.mkdir(agentDir, { recursive: true });
   await fs.writeFile(path.join(agentDir, "models.json"), emptyModelsJson);
 
-  const result = await ensureOModelsJson({}, agentDir);
+  const result = await ensureAurotroneModelsJson({}, agentDir);
 
   expect(result.publishedSource?.pluginCatalogs).toEqual([]);
   expect(loadPersistedPluginModelCatalogsReadOnly(agentDir)).toEqual([]);
@@ -395,7 +395,7 @@ it("plans persisted bytes without repair or fingerprint churn", async ({ agentDi
     catalog({ nvidia: { ...nvidia, api: "openai-completions" } }),
   );
   const malformed = catalog({ nvidia });
-  const database = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"));
+  const database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
   try {
     database
       .prepare(
@@ -405,17 +405,17 @@ it("plans persisted bytes without repair or fingerprint churn", async ({ agentDi
   } finally {
     database.close();
   }
-  planOModelsJsonMock.mockImplementation(async ({ pluginCatalogs }) => {
+  planAurotroneModelsJsonMock.mockImplementation(async ({ pluginCatalogs }) => {
     expect(pluginCatalogs).toEqual([{ pluginId: "nvidia", contents: malformed }]);
     return { action: "skip" };
   });
 
-  await ensureOModelsJson({}, agentDir);
+  await ensureAurotroneModelsJson({}, agentDir);
   const unchanged = readRawCatalogCacheRow(agentDir, "nvidia");
   expect(unchanged).toEqual({ value_json: malformed, updated_at: 42 });
-  await ensureOModelsJson({}, agentDir);
+  await ensureAurotroneModelsJson({}, agentDir);
 
-  expect(planOModelsJsonMock).toHaveBeenCalledOnce();
+  expect(planAurotroneModelsJsonMock).toHaveBeenCalledOnce();
   expect(readRawCatalogCacheRow(agentDir, "nvidia")).toEqual(unchanged);
 });
 
@@ -429,13 +429,13 @@ it.for(["noop", "write"] as const)(
     if (process.platform !== "win32") {
       await fs.chmod(modelsPath, 0o644);
     }
-    planOModelsJsonMock.mockResolvedValue(
+    planAurotroneModelsJsonMock.mockResolvedValue(
       action === "noop" ? { action } : { action, contents },
     );
 
-    await ensureOModelsJson({}, agentDir);
+    await ensureAurotroneModelsJson({}, agentDir);
 
-    expect(planOModelsJsonMock).toHaveBeenCalledOnce();
+    expect(planAurotroneModelsJsonMock).toHaveBeenCalledOnce();
     expect(writePrivateStoreTextWriteMock).not.toHaveBeenCalled();
     expect(await fs.readFile(modelsPath, "utf8")).toBe(contents);
     await expectPrivate(modelsPath);
@@ -471,7 +471,7 @@ it("serializes concurrent models.json writes", async ({ home: _home }) => {
     }
   });
 
-  const writes = Promise.all(configs.map((cfg) => ensureOModelsJson(cfg)));
+  const writes = Promise.all(configs.map((cfg) => ensureAurotroneModelsJson(cfg)));
   await entered.promise;
   await Promise.resolve();
   release.resolve();

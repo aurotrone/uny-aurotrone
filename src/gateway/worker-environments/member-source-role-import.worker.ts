@@ -3,15 +3,15 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import {
   importLegacyMemberQueuedSource,
-  type LegacyOIdMemberRoleImport,
-} from "../o-id/member-source-role-import.js";
+  type LegacyAurotroneIdMemberRoleImport,
+} from "../aurotrone-id/member-source-role-import.js";
 import { decodeQueuedOperatorRecoverySource } from "../operator-run-recovery-source.codec.js";
 import { queryWorkerEnvironmentStore } from "./store-row-codec.js";
 import { executeWorkerEnvironmentWrite } from "./store-write.js";
 
 export function importLegacyEnvironmentMemberSources(
   db: EngineConnection,
-  input: LegacyOIdMemberRoleImport,
+  input: LegacyAurotroneIdMemberRoleImport,
   touch: (id: string) => void,
 ): void {
   const stateDb = queryWorkerEnvironmentStore(db);

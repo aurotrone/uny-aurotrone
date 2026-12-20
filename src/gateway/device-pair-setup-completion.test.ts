@@ -53,7 +53,7 @@ describe("device pair setup completion", () => {
     ["limited", PAIRING_SETUP_BOOTSTRAP_PROFILE],
     ["node", NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE],
   ] as const)("broadcasts authoritative %s completion metadata", async (access, profile) => {
-    const baseDir = await tempDirs.make(`o-setup-completion-${access}-`);
+    const baseDir = await tempDirs.make(`aurotrone-setup-completion-${access}-`);
     const paired: PairedDevice = {
       deviceId,
       publicKey: "public-key-123",
@@ -85,7 +85,7 @@ describe("device pair setup completion", () => {
   });
 
   it("ignores generic bootstrap records without setup correlation", async () => {
-    const baseDir = await tempDirs.make("o-setup-completion-generic-");
+    const baseDir = await tempDirs.make("aurotrone-setup-completion-generic-");
     const broadcast = vi.fn();
     const handoff = await setupHandoff(baseDir);
     broadcastSetupHandoffCompletion({ handoff, broadcast });

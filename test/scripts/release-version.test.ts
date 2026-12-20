@@ -4,10 +4,10 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { fixtureFiles } from "./script-fixture-files.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const MACOS_INFO = "apps/macos/Sources/O/Resources/Info.plist";
+const MACOS_INFO = "apps/macos/Sources/Aurotrone/Resources/Info.plist";
 
 function writeFixture() {
-  const files = fixtureFiles(tempDirs.make("o-release-version-"));
+  const files = fixtureFiles(tempDirs.make("aurotrone-release-version-"));
   const { write, json, read, root } = files;
   json("package.json", { name: "aurotrone", version: "2026.6.11", private: true });
   write(

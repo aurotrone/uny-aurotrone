@@ -92,8 +92,8 @@ function runtimeFixture(
     ...overrides,
   });
   const options = captureSqliteWorkerOpen({
-    moduleUrl: new URL("file:///o/dist/backend.js"),
-    databasePath: "/state/o.sqlite",
+    moduleUrl: new URL("file:///aurotrone/dist/backend.js"),
+    databasePath: "/state/aurotrone.sqlite",
     input: undefined,
   });
   const replyOwner = () => ({ fail: vi.fn(), finish: vi.fn(), dispatch: vi.fn() });
@@ -137,7 +137,7 @@ function captureDepartureWarnings() {
       cleanup();
     });
   });
-  const file = path.join(tempDirs.make("o-sqlite-worker-departure-"), "departure.log");
+  const file = path.join(tempDirs.make("aurotrone-sqlite-worker-departure-"), "departure.log");
   setLoggerOverride({ level: "warn", consoleLevel: "silent", file });
   return async () => {
     await flushLogger();
@@ -399,8 +399,8 @@ it.each([
     const opening = caller.run(owner, () =>
       captureSqliteWorkerOpen(
         {
-          moduleUrl: new URL("file:///o/dist/device-auth-store.sqlite.js"),
-          databasePath: "/state/o.sqlite",
+          moduleUrl: new URL("file:///aurotrone/dist/device-auth-store.sqlite.js"),
+          databasePath: "/state/aurotrone.sqlite",
           input: undefined,
           ...(owned
             ? { existingOnly: true, admission: { identity: "file:opening", assertCurrent } }

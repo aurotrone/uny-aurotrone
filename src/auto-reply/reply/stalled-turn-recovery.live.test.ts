@@ -11,7 +11,7 @@ import {
   useLiveTestRuntimeConfig,
 } from "../../agents/live-test-helpers.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestFollowupRun } from "./agent-runner.test-fixtures.js";
 import { buildStalledTurnRecoveryRun } from "./stalled-turn-recovery.js";
 
@@ -55,7 +55,7 @@ describe.skipIf(!isLiveTestEnabled(["OPENAI_LIVE_TEST"]))(
     ])(
       "finishes and verifies $name without restarting pending work",
       async ({ name, newerMessage, expected }) => {
-        await withOTestState({ prefix: "stalled-turn-recovery-live-" }, async (state) => {
+        await withAurotroneTestState({ prefix: "stalled-turn-recovery-live-" }, async (state) => {
           const modelId = process.env.AUROTRONE_STALLED_RECOVERY_MODEL ?? "gpt-6.1-sol";
           const config = {
             ...createLiveResponsesConfig(modelId, state.workspaceDir, 4096),

@@ -7,7 +7,7 @@ import { writeToolCallResponse } from "../../../src/gateway/gateway-provider-fix
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -107,7 +107,7 @@ async function startProvider() {
 }
 
 describe.skipIf(!enabled)("Task proof: Steer through a real Gateway", () => {
-  let instance: OTestInstance;
+  let instance: AurotroneTestInstance;
   let provider: Awaited<ReturnType<typeof startProvider>>;
   const suite = createControlUiE2eSuite({
     name: "Steer real Gateway",

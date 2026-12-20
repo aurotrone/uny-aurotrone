@@ -133,7 +133,7 @@ test("guest revocation and discard do not flush queued audio or gracefully final
     },
   });
   setTestPluginRegistry(registry);
-  const identityDir = tempDirs.make("o-guest-dictation-wire-");
+  const identityDir = tempDirs.make("aurotrone-guest-dictation-wire-");
   try {
     mark("gateway-start");
     await withGatewayServer(async ({ port }) => {

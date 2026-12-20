@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import * as migrationSdk from "o/plugin-sdk/runtime-doctor-migrations";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import * as migrationSdk from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import type {
   ChannelIngressLegacyEntry,
   PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeTelegramStateAccountId } from "./state-account-id.js";
 
 type SpoolSource = {
@@ -156,7 +156,7 @@ export const telegramIngressSpoolMigration = {
   label: "Telegram JSON ingress spool",
   collectBackupResources: ({ stateDir }) => [
     { path: path.join(stateDir, "telegram"), kind: "directory" },
-    { path: path.join(stateDir, "state", "o.sqlite"), kind: "sqlite" },
+    { path: path.join(stateDir, "state", "aurotrone.sqlite"), kind: "sqlite" },
   ],
   async detectLegacyState({ stateDir }) {
     const sources = await listSpoolSources(stateDir);

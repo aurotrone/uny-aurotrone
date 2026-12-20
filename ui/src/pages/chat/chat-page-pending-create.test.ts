@@ -40,7 +40,7 @@ class TranscriptPane extends HTMLElement {
     }
   }
 }
-customElements.define("o-chat-pane", TranscriptPane);
+customElements.define("aurotrone-chat-pane", TranscriptPane);
 
 beforeAll(async () => {
   await PendingSessionCreate.preload();
@@ -53,7 +53,7 @@ beforeEach(() => {
 });
 
 async function mountPage(previousSessionKey: string) {
-  const page = document.createElement("o-chat-page");
+  const page = document.createElement("aurotrone-chat-page");
   const { context } = setNavigationContext(page);
   Object.assign(context, { theme: { subscribe: () => () => undefined } });
   Object.assign(context.agents, { subscribe: () => () => undefined });
@@ -116,7 +116,7 @@ it.each([
     const { sessionKey, creation, clear } = f.beginCreate(agentId, displayName, agentCreation);
     await settleChatPage(page);
     await settleChatPage(page);
-    expect(page.querySelector("o-pending-session-create")).not.toBeNull();
+    expect(page.querySelector("aurotrone-pending-session-create")).not.toBeNull();
     expect(page.textContent).toContain(displayName);
     expect(page.querySelector(".chat-thread-inner .chat-working-indicator")?.textContent).toContain(
       agentCreation ? "Creating new agent" : "Starting",
@@ -138,7 +138,7 @@ it.each([
     clear();
     await settleChatPage(page);
     await settleChatPage(page);
-    expect(page.querySelector("o-pending-session-create")).toBeNull();
+    expect(page.querySelector("aurotrone-pending-session-create")).toBeNull();
     expect(presentedSessions).toContain(sessionKey);
     expect(presentedSessions).not.toContain(previousKey);
     expect(context.gateway.setSessionKey).toHaveBeenLastCalledWith(sessionKey);
@@ -170,7 +170,7 @@ it.each(["rollback", "admission"] as const)(
     const agentId = "bot-new-agent";
     const { sessionKey, creation, clear } = f.beginCreate(agentId, "New agent");
     await settleChatPage(page);
-    expect(page.querySelector("o-pending-session-create")).not.toBeNull();
+    expect(page.querySelector("aurotrone-pending-session-create")).not.toBeNull();
     expect(visiblePane(page)).not.toContain("Transcript:");
 
     context.agents.state.pendingAgent = undefined;
@@ -183,7 +183,7 @@ it.each(["rollback", "admission"] as const)(
     clear();
     await settleChatPage(page);
     await settleChatPage(page);
-    expect(page.querySelector("o-pending-session-create")).toBeNull();
+    expect(page.querySelector("aurotrone-pending-session-create")).toBeNull();
     expect(page.querySelector(`[data-unbound-pane-id="${unboundPaneId}"]`)).not.toBeNull();
     expect(
       loadSettings()
@@ -191,7 +191,7 @@ it.each(["rollback", "admission"] as const)(
         .find((pane) => pane.id === unboundPaneId)?.sessionKey,
     ).toBe("global");
     if (outcome === "rollback") {
-      expect(page.querySelector("o-chat-pane")).toBeNull();
+      expect(page.querySelector("aurotrone-chat-pane")).toBeNull();
     } else {
       expect(visiblePane(page)).toContain(`Transcript: ${sessionKey}`);
     }
@@ -213,7 +213,7 @@ it("previews a background start's prompt and retries its failure in place", asyn
   page.data = { sessionKey, agentId: "main", creation, face: "chat" };
   await settleChatPage(page);
   await settleChatPage(page);
-  expect(page.querySelector("o-pending-session-create")).not.toBeNull();
+  expect(page.querySelector("aurotrone-pending-session-create")).not.toBeNull();
   await vi.dynamicImportSettled();
   await vi.waitFor(() =>
     expect(page.querySelector(".chat-group.user")?.textContent).toContain(
@@ -244,6 +244,6 @@ it("previews a background start's prompt and retries its failure in place", asyn
   preview.clear();
   await settleChatPage(page);
   await settleChatPage(page);
-  expect(page.querySelector("o-pending-session-create")).toBeNull();
+  expect(page.querySelector("aurotrone-pending-session-create")).toBeNull();
   expect(visiblePane(page)).toContain(`Transcript: ${sessionKey}`);
 });

@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import {
@@ -28,7 +28,7 @@ import { shouldIncludeSkill } from "./config.js";
 import { useLoadingFixture } from "./loading.test-support.js";
 import { buildSkillSnapshot } from "./workspace-skill-prompt.js";
 
-const fixture = useLoadingFixture("o-skills-suite-", "state");
+const fixture = useLoadingFixture("aurotrone-skills-suite-", "state");
 const pluginEnvSnapshot = captureEnv(["AUROTRONE_DISABLE_BUNDLED_PLUGINS"]);
 
 const resolveTestSkillDirs = (workspaceDir: string) => ({
@@ -80,12 +80,12 @@ function envSkillEntries(name: string, metadata: SkillEntry["metadata"]): SkillE
 
 function skillConfig(
   name: string,
-  config: NonNullable<NonNullable<OConfig["skills"]>["entries"]>[string],
-): OConfig {
+  config: NonNullable<NonNullable<AurotroneConfig["skills"]>["entries"]>[string],
+): AurotroneConfig {
   return { skills: { entries: { [name]: config } } };
 }
 
-function rawSkillApiKeyRefConfig(skillName: string): OConfig {
+function rawSkillApiKeyRefConfig(skillName: string): AurotroneConfig {
   return skillConfig(skillName, {
     apiKey: { source: "file", provider: "default", id: `/skills/entries/${skillName}/apiKey` },
   });
@@ -177,7 +177,7 @@ describe("buildWorkspaceSkillCommandSpecs", () => {
     const workspaceDir = await makeWorkspace();
     const config = {
       plugins: { entries: { "compound-bundle": { enabled: true } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     buildWorkspaceSkillCommandSpecs(workspaceDir, {
       ...resolveTestSkillDirs(workspaceDir),
@@ -255,7 +255,7 @@ describe("shouldIncludeSkill", () => {
     requires: { env: [envName] },
   });
 
-  function shouldInclude(config?: OConfig): boolean {
+  function shouldInclude(config?: AurotroneConfig): boolean {
     return shouldIncludeSkill({ entry, config, bundledAllowlist: undefined });
   }
 

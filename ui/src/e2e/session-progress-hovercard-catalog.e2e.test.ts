@@ -32,7 +32,7 @@ suite.define(() => {
         const host = expectDefined(catalog.catalogs[0]?.hosts[0], "catalog host");
         host.hostId = "gateway:codex";
         Object.assign(expectDefined(host.sessions[0], "catalog session"), {
-          cwd: "/work/o",
+          cwd: "/work/aurotrone",
           gitBranch: "catalog-hovercard",
           createdAt: nowSeconds - 2 * 60 * 60,
           updatedAt: nowSeconds - 5 * 60,
@@ -66,12 +66,12 @@ suite.define(() => {
         expect(await part("context-text").allTextContents()).toEqual([
           "aurotrone / catalog-hovercard",
         ]);
-        expect(await card.textContent()).not.toContain("/work/o");
+        expect(await card.textContent()).not.toContain("/work/aurotrone");
 
         await row.getByRole("button", { name: "Open session menu" }).dispatchEvent("click");
         await expect.poll(() => card.count()).toBe(0);
         await expect
-          .poll(() => page.locator("o-catalog-session-menu").getByRole("menuitem").count())
+          .poll(() => page.locator("aurotrone-catalog-session-menu").getByRole("menuitem").count())
           .toBeGreaterThan(0);
         await page
           .locator(`[data-session-key="${selectedSessionKey}"]`)

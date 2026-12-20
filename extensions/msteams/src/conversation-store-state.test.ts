@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createMSTeamsConversationStoreState } from "./conversation-store-state.js";
 import type {
@@ -35,7 +35,7 @@ describe("msteams conversation store (plugin state)", () => {
   beforeEach(() => {
     resetPluginStateStoreForTests();
     setMSTeamsRuntime(msteamsRuntimeStub);
-    stateDir = tempDirs.make("o-msteams-store-");
+    stateDir = tempDirs.make("aurotrone-msteams-store-");
     env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   });
@@ -145,7 +145,7 @@ describe("msteams conversation store (plugin state)", () => {
     await store.upsert(thread("new"), reference(thread("new"), { user }));
     const idsAfter = (await store.list()).map((entry) => entry.conversationId).toSorted();
     expect(idsAfter).toEqual([thread("active"), thread("legacy"), thread("new")]);
-    await fs.promises.access(path.join(stateDir, "state", "o.sqlite"));
+    await fs.promises.access(path.join(stateDir, "state", "aurotrone.sqlite"));
   });
 
   it("isolates account lookups and removal while preserving the default namespace", async () => {

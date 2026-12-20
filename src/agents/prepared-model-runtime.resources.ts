@@ -24,7 +24,7 @@ import {
 } from "./runtime-plugins.js";
 
 const state = resolveGlobalSingleton(
-  Symbol.for("o.ephemeralPreparedRegistryResources"),
+  Symbol.for("aurotrone.ephemeralPreparedRegistryResources"),
   () => ({
     views: new Set<PreparedRegistryResources>(),
     registries: new WeakMap<PluginRegistry, PreparedRegistryResources>(),

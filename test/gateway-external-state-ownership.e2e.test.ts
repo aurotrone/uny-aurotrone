@@ -5,22 +5,22 @@ import { withStateDatabaseSchemaMaintenance } from "../src/infra/state-database-
 import { readUpdateRunDriver, type UpdateRunDriver } from "../src/infra/update-run-driver.js";
 import { createUpdateRun, finishUpdateRun } from "../src/infra/update-run-ledger.js";
 import { ABANDONED_UPDATE_RUN_MS } from "../src/infra/update-run-timeouts.js";
-import { closeOStateDatabaseByPath } from "../src/state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPath } from "../src/state/aurotrone-state-db-cache.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../src/state/o-state-db-contract.js";
-import { openOStateDatabase } from "../src/state/o-state-db.js";
+} from "../src/state/aurotrone-state-db-contract.js";
+import { openAurotroneStateDatabase } from "../src/state/aurotrone-state-db.js";
 import { withEnv } from "../src/test-utils/env.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
 const publicationGraceMs = 5 * 60_000;
 
 async function createPublicationInstance(name: string) {
-  return createOTestInstance({
+  return createAurotroneTestInstance({
     name,
     config: { update: { checkOnStart: false, auto: { enabled: false } } },
     env: {
@@ -36,9 +36,9 @@ async function createPublicationInstance(name: string) {
   });
 }
 
-function seedDeferredState(instance: OTestInstance, terminal: boolean) {
+function seedDeferredState(instance: AurotroneTestInstance, terminal: boolean) {
   const options = { env: instance.env };
-  const { db, path: databasePath } = openOStateDatabase(options);
+  const { db, path: databasePath } = openAurotroneStateDatabase(options);
   try {
     const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, options);
     const now = Date.now();
@@ -60,16 +60,16 @@ function seedDeferredState(instance: OTestInstance, terminal: boolean) {
       UPDATE schema_meta SET schema_version = 15 WHERE meta_key = 'primary';`);
     return { databasePath, runId: run.runId };
   } finally {
-    closeOStateDatabaseByPath(databasePath);
+    closeAurotroneStateDatabaseByPath(databasePath);
   }
 }
 
 function seedInactiveUpdateRun(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   input: { ageMs: number; phase?: "requested" | "staging"; driver?: UpdateRunDriver },
 ) {
   const options = { env: instance.env };
-  const { db, path: databasePath } = openOStateDatabase(options);
+  const { db, path: databasePath } = openAurotroneStateDatabase(options);
   try {
     const run = createUpdateRun(
       {
@@ -103,7 +103,7 @@ function seedInactiveUpdateRun(
     );
     return { databasePath, runId: run.runId, lastActivity };
   } finally {
-    closeOStateDatabaseByPath(databasePath);
+    closeAurotroneStateDatabaseByPath(databasePath);
   }
 }
 
@@ -114,8 +114,8 @@ function readUpdateOutcome(db: DatabaseSync, runId: string) {
 }
 
 async function expectGatewayStillServing(
-  instance: OTestInstance,
-  child: NonNullable<OTestInstance["child"]>,
+  instance: AurotroneTestInstance,
+  child: NonNullable<AurotroneTestInstance["child"]>,
 ) {
   expect(instance.child).toBe(child);
   expect(child.exitCode).toBeNull();
@@ -144,7 +144,7 @@ function readSchemaVersions(db: DatabaseSync) {
   };
 }
 
-function expectGatewayOwnsState(instance: OTestInstance, databasePath: string) {
+function expectGatewayOwnsState(instance: AurotroneTestInstance, databasePath: string) {
   withEnv({ HOME: instance.env.HOME, USERPROFILE: instance.env.USERPROFILE }, () =>
     expect(() =>
       withStateDatabaseSchemaMaintenance({ databasePath }, () => "unexpected authority"),
@@ -271,7 +271,7 @@ describe("Gateway external shared-state ownership", () => {
           { env: instance.env },
         );
       }
-      closeOStateDatabaseByPath(inactive.databasePath);
+      closeAurotroneStateDatabaseByPath(inactive.databasePath);
       const repair = await instance.cli(["update", "repair", "--json"]);
       expect(repair.code, `${repair.stderr}\n${repair.stdout}`).toBe(0);
       expect(JSON.parse(repair.stdout)).toMatchObject({
@@ -446,7 +446,7 @@ describe("Gateway external shared-state ownership", () => {
   }, 120_000);
 
   it("refuses unmarked startup and accepts the external supervisor marker", async () => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-external-state-owner",
       env: { AUROTRONE_SUPERVISOR_MODE: "external" },
       startTimeoutMs: 30_000,
@@ -480,7 +480,7 @@ describe("Gateway external shared-state ownership", () => {
       const preflight = await instance.cli(["database", "preflight", preflightPath, "--json"]);
       expect(preflight.code, `${preflight.stderr}\n${preflight.stdout}`).toBe(0);
       expect(JSON.parse(preflight.stdout)).toMatchObject({
-        schema: "o.state-schema-preflight.v1",
+        schema: "aurotrone.state-schema-preflight.v1",
         status: "exact",
         requiresWrite: false,
       });
@@ -492,7 +492,7 @@ describe("Gateway external shared-state ownership", () => {
       ]);
       expect(unreadable.code).toBe(1);
       expect(JSON.parse(unreadable.stdout)).toMatchObject({
-        schema: "o.state-schema-preflight.v1",
+        schema: "aurotrone.state-schema-preflight.v1",
         status: "indeterminate",
       });
       const status = await instance.cli(["database", "ownership", "status", "--json"]);

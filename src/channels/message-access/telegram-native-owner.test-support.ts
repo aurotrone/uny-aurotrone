@@ -4,7 +4,7 @@ import type {
   ModelsAuthLoginFlowOptions,
   ModelsAuthLoginFlowResult,
 } from "../../commands/models/auth.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginRuntimeMock } from "../../plugin-sdk/test-helpers/plugin-runtime-mock.js";
 import { registerPluginCommand } from "../../plugins/commands.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
@@ -14,9 +14,9 @@ import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { ChannelPlugin } from "../plugins/types.public.js";
 import { createHostIngressFixture, withTestChannelRegistry } from "./host-ingress.test-support.js";
 import { createCommandOwnerTestRoles } from "./operator-authority.test-support.js";
@@ -41,7 +41,7 @@ type TelegramNativeCommandTestDriver = {
 };
 const { createTelegramNativeCommandTestDriver } = await loadBundledPluginFacade<{
   createTelegramNativeCommandTestDriver: (options: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     runtime: PluginRuntime;
   }) => Promise<TelegramNativeCommandTestDriver>;
 }>({
@@ -61,7 +61,7 @@ export async function withTelegramNativeOwners(
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
   asserted = false,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await withTestChannelRegistry(telegramPlugin, async () => {
       const fixture = await createFixture(asserted, state);
       using _ = { [Symbol.dispose]: () => fixture.close() };
@@ -70,8 +70,8 @@ export async function withTelegramNativeOwners(
   });
 }
 
-async function createFixture(asserted: boolean, state: OTestState) {
-  const cfg: OConfig = {
+async function createFixture(asserted: boolean, state: AurotroneTestState) {
+  const cfg: AurotroneConfig = {
     commands: { ownerAllowFrom: ["telegram:999999"] },
     channels: { telegram: { dmPolicy: "pairing", allowFrom: [] } },
     gateway: { roles: createCommandOwnerTestRoles() },

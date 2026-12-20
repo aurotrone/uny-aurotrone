@@ -1,6 +1,6 @@
-import type { StableChannelIngressIdentityParams } from "o/plugin-sdk/channel-ingress-runtime";
+import type { StableChannelIngressIdentityParams } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 
-export { resolveOpenProviderRuntimeGroupPolicy as resolveZaloRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+export { resolveOpenProviderRuntimeGroupPolicy as resolveZaloRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 
 const ZALO_ALLOW_FROM_PREFIX_RE = /^(zalo|zl):/i;
 

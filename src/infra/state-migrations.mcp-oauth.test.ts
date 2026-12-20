@@ -7,12 +7,12 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { operatorMcpOAuthIdentity } from "../agents/mcp-oauth-identity.js";
 import { clearMcpOAuthCredentials } from "../agents/mcp-oauth.js";
 import * as pidAlive from "../shared/pid-alive.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withRestoredMocks } from "../test-utils/vitest-spies.js";
 import {
   executeSqliteQuerySync,
@@ -33,7 +33,7 @@ import {
 import { resolveLegacyMigrationSourceKey } from "./state-migrations.receipts.js";
 
 type MigrationDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "mcp_oauth_stores" | "migration_sources"
 >;
 type LegacySource = { fileName?: string; value?: unknown; bytes?: Buffer };
@@ -42,8 +42,8 @@ const DEFAULT_FILE_NAME = "server-0123456789abcdef.json";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   });
@@ -52,12 +52,12 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 let env: NodeJS.ProcessEnv;
 let stateDir: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("o-mcp-oauth-migration-");
+  stateDir = tempDirs.make("aurotrone-mcp-oauth-migration-");
   env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
 });
 
 function database() {
-  return openOStateDatabase({ env }).db;
+  return openAurotroneStateDatabase({ env }).db;
 }
 const sql = () => getNodeSqliteKysely<MigrationDatabase>(database());
 
@@ -283,8 +283,8 @@ it.each(["publication-error", "result-delivery-error", "native-exit"] as const)(
         return migrated;
       });
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
     expect(fs.existsSync(sourcePath)).toBe(false);
     expect(stored().tokens).toEqual(validStore().tokens);
@@ -309,8 +309,8 @@ it.each(["publication-error", "result-delivery-error", "native-exit"] as const)(
       expect(result.changes).toEqual([]);
       expect(await fsp.readFile(claimPath)).toEqual(bytes);
       deleteCanonical();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       await observingImport(sourcePath, "observe", async (retryObservation) => {
         const retry = await migrate();
         expect(retry.warnings).toEqual([]);
@@ -428,7 +428,7 @@ it.skipIf(process.platform === "win32").each([
 ])("rejects a symlinked legacy directory %s", async (timing, warning) => {
   const sourceDir = path.join(stateDir, "mcp-oauth");
   const displacedDir = `${sourceDir}.displaced`;
-  const externalDir = tempDirs.make("o-mcp-oauth-external-");
+  const externalDir = tempDirs.make("aurotrone-mcp-oauth-external-");
   const externalSource = path.join(externalDir, DEFAULT_FILE_NAME);
   await fsp.writeFile(externalSource, JSON.stringify(validStore()));
   const atLock = timing === "at the lock boundary";

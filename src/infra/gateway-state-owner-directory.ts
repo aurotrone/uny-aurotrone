@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
 import { resolveGatewayLockDirForCanonicalStateDir } from "../config/paths.js";
-import { resolveOStateDirForDatabasePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import { sha256HexPrefixCore } from "./crypto-digest.js";
 import {
   resolveIdentityPathViaExistingAncestor,
@@ -127,7 +127,7 @@ function stateOwnerDirectory(canonical: string): string {
         "Local",
         "Aurotrone",
         "locks",
-        uid === undefined ? "o-state-owners" : `o-state-owners-${uid}`,
+        uid === undefined ? "aurotrone-state-owners" : `aurotrone-state-owners-${uid}`,
       )
-    : resolveGatewayLockDirForCanonicalStateDir(resolveOStateDirForDatabasePath(canonical));
+    : resolveGatewayLockDirForCanonicalStateDir(resolveAurotroneStateDirForDatabasePath(canonical));
 }

@@ -10,7 +10,7 @@ import {
   findMissingRequiredAndroidNodeCommands,
 } from "../../test/helpers/gateway/android-node-capabilities-required-commands.js";
 import { isLiveTestEnabled, readLiveTestConfig } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { parseNodeList, parsePairingList } from "../shared/node-list-parse.js";
 import type { NodeListNode } from "../shared/node-list-types.js";
@@ -228,7 +228,7 @@ const COMMAND_PROFILES: Record<string, CommandProfile> = {
     allowedErrorCodes: ["NOT_AUTHORIZED"],
   },
   "contacts.search": {
-    buildParams: () => ({ query: "__o_live_no_match__", limit: 1 }),
+    buildParams: () => ({ query: "__aurotrone_live_no_match__", limit: 1 }),
     timeoutMs: 20_000,
     outcome: "success",
     allowedErrorCodes: ["CONTACTS_PERMISSION_REQUIRED"],
@@ -294,8 +294,8 @@ async function resolveGatewayConnection() {
 async function resolvePolicyConfigForRun(params: {
   client: GatewayClient;
   connectionDetails: ReturnType<typeof buildGatewayConnectionDetails>;
-  loadLocalConfig?: () => OConfig | Promise<OConfig>;
-}): Promise<OConfig> {
+  loadLocalConfig?: () => AurotroneConfig | Promise<AurotroneConfig>;
+}): Promise<AurotroneConfig> {
   if (shouldFetchRemotePolicyConfig(params.connectionDetails)) {
     const raw = await params.client.request("config.get", {});
     return unwrapRemoteConfigSnapshot(raw);
@@ -328,7 +328,7 @@ describe("resolvePolicyConfigForRun", () => {
   });
 
   it("still uses local config loading for local loopback runs", async () => {
-    const localConfig = { gateway: { bind: "127.0.0.1" } } as unknown as OConfig;
+    const localConfig = { gateway: { bind: "127.0.0.1" } } as unknown as AurotroneConfig;
     const loadLocalConfig = vi.fn(() => localConfig);
 
     const result = await resolvePolicyConfigForRun({

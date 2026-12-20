@@ -21,7 +21,7 @@ export type LocalWorkspaceManifestChange = { path: string; node?: LocalWorkspace
 
 function digest(domain: string, ...values: (string | number | null)[]): string {
   return `sha256:${createHash("sha256")
-    .update(JSON.stringify([`o.local-workspace.${domain}.v1`, ...values]))
+    .update(JSON.stringify([`aurotrone.local-workspace.${domain}.v1`, ...values]))
     .digest("hex")}`;
 }
 

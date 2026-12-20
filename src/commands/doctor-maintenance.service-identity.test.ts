@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import type { GatewayService } from "../daemon/service.js";
 import { createMockGatewayService, mockSystemAccountHome } from "../daemon/service.test-helpers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { useDoctorMaintenanceRuntimeDirectory } from "./doctor-maintenance.test-support.js";
 import { repairAuthProfileMigration } from "./doctor/auth-profile-repair.js";
@@ -40,7 +40,7 @@ it.each([
     if (platform) {
       vi.spyOn(process, "platform", "get").mockReturnValue(platform);
     }
-    await withOTestState(
+    await withAurotroneTestState(
       {
         env: {
           AUROTRONE_PROFILE: undefined,
@@ -64,10 +64,10 @@ it.each([
           serviceRoot = tempDirs.make("doctor-app-owned-runtime-");
           fs.writeFileSync(path.join(serviceRoot, "package.json"), '{"name":"aurotrone"}');
           fs.writeFileSync(
-            path.join(serviceRoot, "o-install-owner.json"),
-            '{"schemaVersion":1,"owner":"macos-app","displayName":"O.app","updateHint":"Update O.app to update this Gateway."}',
+            path.join(serviceRoot, "aurotrone-install-owner.json"),
+            '{"schemaVersion":1,"owner":"macos-app","displayName":"Aurotrone.app","updateHint":"Update Aurotrone.app to update this Gateway."}',
           );
-          fs.writeFileSync(path.join(serviceRoot, "o.mjs"), "");
+          fs.writeFileSync(path.join(serviceRoot, "aurotrone.mjs"), "");
         }
         mocks.service = createMockGatewayService({
           isLoaded: vi.fn(async () => !appOwned || running),
@@ -76,7 +76,7 @@ it.each([
             ...(appOwned ? { systemd: { managerUid: process.getuid?.() ?? 501 } } : {}),
           })),
           readCommand: vi.fn(async () => ({
-            programArguments: [process.execPath, path.join(serviceRoot, "o.mjs"), "gateway"],
+            programArguments: [process.execPath, path.join(serviceRoot, "aurotrone.mjs"), "gateway"],
             environment: { HOME: home, AUROTRONE_HOME: home },
           })),
         });
@@ -86,7 +86,7 @@ it.each([
           runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
         });
         if (running) {
-          await expect(pending).rejects.toThrow("Managed by O.app");
+          await expect(pending).rejects.toThrow("Managed by Aurotrone.app");
           expect(fs.readFileSync(sourcePath, "utf8")).toBe(source);
           assertServiceUnchanged();
           return;

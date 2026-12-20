@@ -12,7 +12,7 @@ import { resolvePendingFinalDeliveryCompletion } from "../../auto-reply/reply/pe
 import { sendDurableMessageBatchCore } from "../../channels/message/send.js";
 import { createDirectPendingFinalCustody } from "../../channels/turn/direct-delivery-custody.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import { inspectOAgentDatabaseOwner } from "../../state/o-agent-db.js";
+import { inspectAurotroneAgentDatabaseOwner } from "../../state/aurotrone-agent-db.js";
 import { settlePendingFinalDelivery } from "./delivery-completion.js";
 import { installRecoveryHooks, markFinal } from "./delivery-completion.shard-test-support.js";
 import { enqueueDeliveryOnce } from "./delivery-queue-storage.js";
@@ -247,7 +247,7 @@ describe("pending-final durable delivery completion", () => {
           ).toEqual(entry.pendingFinalDelivery);
         }
       } else {
-        expect(inspectOAgentDatabaseOwner(storePath)).toEqual({
+        expect(inspectAurotroneAgentDatabaseOwner(storePath)).toEqual({
           status: "owned",
           agentId: "main",
         });

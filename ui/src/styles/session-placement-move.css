@@ -1,5 +1,5 @@
 .session-move-modal {
-  --o-modal-width: 440px;
+  --aurotrone-modal-width: 440px;
 }
 
 .session-move-modal .session-move {
@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: var(--o-modal-height-limit, 85dvh);
+  max-height: var(--aurotrone-modal-height-limit, 85dvh);
   color: var(--text);
   font-size: 13px;
   font-variant-numeric: tabular-nums;

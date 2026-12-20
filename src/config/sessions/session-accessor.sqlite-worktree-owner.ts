@@ -9,8 +9,8 @@ import {
   readJsonPredicateScalar,
   scanJsonObjectFields,
 } from "../../state/json-predicate-fields.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
 import {
   assertCanonicalSessionKeyWrite,
@@ -44,7 +44,7 @@ function readWorktree(value: string): NonNullable<SessionEntry["worktree"]> {
 const terminalActivityFields = ["endedAt", "lastActivityAt", "sessionStartedAt"] as const;
 
 export function readSessionWorktreeOwnerFactsInDatabase(
-  database: Pick<OAgentReadOnlyDatabase, "db">,
+  database: Pick<AurotroneAgentReadOnlyDatabase, "db">,
   sessionKeys: readonly string[],
   includeTerminalActivity = false,
 ): SessionEntrySummary[] {

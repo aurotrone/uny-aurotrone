@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   resolveEventSessionKeyForPolicy,
   resolveEventSessionRoutingPolicy,
@@ -8,7 +8,7 @@ import {
 } from "./event-session-routing.js";
 
 const telegramSessionKey = "agent:main:telegram:work:direct:123";
-const singleOwnerConfig: OConfig = {
+const singleOwnerConfig: AurotroneConfig = {
   agents: { entries: { main: {} } },
   session: { dmScope: "main" },
   channels: { telegram: { accounts: { work: { allowFrom: ["123"] } } } },
@@ -16,7 +16,7 @@ const singleOwnerConfig: OConfig = {
 function expectRoute(sessionKey: string, policy: EventSessionRoutingPolicy, destination: string) {
   expect(resolveEventSessionKeyForPolicy(sessionKey, policy)).toBe(destination);
 }
-function allowlistConfig(channels: OConfig["channels"]): OConfig {
+function allowlistConfig(channels: AurotroneConfig["channels"]): AurotroneConfig {
   return { agents: { entries: { main: {} } }, channels };
 }
 
@@ -105,7 +105,7 @@ describe("event session routing", () => {
 
   it("preserves route-binding direct session overrides under global dmScope=main", () => {
     const sessionKey = telegramSessionKey;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...singleOwnerConfig,
       bindings: [
         {

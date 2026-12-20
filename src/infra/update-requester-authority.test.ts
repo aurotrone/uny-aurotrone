@@ -7,14 +7,14 @@ import { captureCommandOwnerIdentity } from "../auto-reply/command-owner-facts.j
 import { ensureCliPluginRegistryLoaded } from "../cli/plugin-registry-loader.js";
 import { createUpdateCommandAuthority } from "../cli/update-cli/update-command-authority.js";
 import { withUpdateCommandExecutor } from "../cli/update-cli/update-command-executor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveChannelOperatorAdminAuthority } from "../gateway/channel-operator-authority.js";
 import { createAdminMemberRoleConfig } from "../gateway/operator-role.test-support.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
 import { clearActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
   linkUserChannelIdentity,
   unlinkUserChannelIdentity,
@@ -76,7 +76,7 @@ vi.mock("../commands/doctor/legacy-config-repair.js", async (importOriginal) => 
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   });
@@ -88,7 +88,7 @@ let env: NodeJS.ProcessEnv;
 const requester = { channel: "synthetic", senderId: "owner" };
 const allowed = JSON.stringify({ commands: { ownerAllowFrom: ["owner"] } });
 const target = () => ({ installRoot: root, stateDir: root, configPath, workspaceDir: root });
-const writeConfig = (config: OConfig | string) =>
+const writeConfig = (config: AurotroneConfig | string) =>
   fs.writeFile(configPath, typeof config === "string" ? config : JSON.stringify(config));
 const authorityFor = (identity: UpdateRequester = requester) =>
   createManagedUpdateRequesterAuthority(identity, env);
@@ -160,7 +160,7 @@ it("does not reload requester policy for every file removed by finalizer package
 });
 
 async function linkedAdmins() {
-  const config: OConfig = createAdminMemberRoleConfig();
+  const config: AurotroneConfig = createAdminMemberRoleConfig();
   await writeConfig(config);
   const options = { env };
   const ada = ensureProfileForEmail("ada@example.test", options);
@@ -287,7 +287,7 @@ it.each(["profile", "configured-owner"])(
       env,
     );
     const current = create(fixture.requester);
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       assertOwnerCurrent: () => assertCurrent(identity.isCurrentIdentity),
     });
     try {
@@ -333,8 +333,8 @@ it.each(["callback", "local-executor"] as const)(
       await reject({ assertCurrent() {} });
       return;
     }
-    const temp = await import("./tmp-o-dir.js");
-    const selected = vi.spyOn(temp, "resolvePreferredOTmpDir").mockReturnValue(root);
+    const temp = await import("./tmp-aurotrone-dir.js");
+    const selected = vi.spyOn(temp, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
     try {
       await withUpdateCommandExecutor(run.runId, async (owner) => {
         const fence = await owner.enter(root);
@@ -495,7 +495,7 @@ it.each(["owner check", "identity preparation"] as const)(
   "the update helper's %s releases worker-held state readers before Doctor",
   async (entry) => {
     const run = create();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     for (const [name, value] of Object.entries(env)) {
       vi.stubEnv(name, value);
     }
@@ -510,7 +510,7 @@ it.each(["owner check", "identity preparation"] as const)(
         requester,
       );
     }
-    const exclusive = new DatabaseSync(path.join(root, "state", "o.sqlite"));
+    const exclusive = new DatabaseSync(path.join(root, "state", "aurotrone.sqlite"));
     try {
       exclusive.exec(
         "PRAGMA busy_timeout = 0; PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE; ROLLBACK;",

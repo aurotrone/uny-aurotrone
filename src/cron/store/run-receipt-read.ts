@@ -7,7 +7,7 @@ import {
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { readAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
-import type { DB as OStateDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { hasCanonicalCronDeliveryMode } from "./delivery-codec.js";
 import { loadedCronStoreFromRows, loadCronRows } from "./row-codec.js";
 import type {
@@ -19,7 +19,7 @@ import type {
   CronRunReceiptStatus,
 } from "./run-receipt.types.js";
 
-export type CronRunReceiptDatabase = Pick<OStateDatabase, "cron_run_receipts">;
+export type CronRunReceiptDatabase = Pick<AurotroneStateDatabase, "cron_run_receipts">;
 export type CronRunReceiptRow = Selectable<CronRunReceiptDatabase["cron_run_receipts"]>;
 
 function isReceiptStatus(value: string): value is CronRunReceiptStatus {

@@ -12,8 +12,8 @@ import {
   buildGroupEntrySchema,
   buildMultiAccountChannelSchema,
   requireOpenAllowFrom,
-} from "o/plugin-sdk/channel-config-schema";
-import { buildSecretInputSchema } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
 import { z } from "zod";
 
 const MattermostGroupSchema = buildGroupEntrySchema({

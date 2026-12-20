@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getAgentToolAssistantTurnId } from "../../packages/agent-core/src/tool-execution-context.js";
 import { getRuntimeConfigSnapshot, selectLiveRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveMessageActionTurnAuthorization,
   resolveMessageActionTurnCapability,
@@ -32,11 +32,11 @@ import {
   setPluginToolMeta,
 } from "../plugins/tool-metadata.js";
 import type {
-  OPluginToolAuthQuery,
-  OPluginToolDelivery,
+  AurotronePluginToolAuthQuery,
+  AurotronePluginToolDelivery,
 } from "../plugins/tool-types.js";
 import { resolvePluginTools, resolvePluginToolsSteps } from "../plugins/tools.js";
-import type { OPluginToolContext } from "../plugins/types.js";
+import type { AurotronePluginToolContext } from "../plugins/types.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
 import { sanitizeNodeIdFragment, sanitizeServerName } from "./agent-bundle-mcp-names.js";
 import { gateAgentToolExecution } from "./agent-tool-availability.js";
@@ -62,9 +62,9 @@ import {
   resolveApiKeyForProviderCore as resolveProviderAuth,
 } from "./model-auth.js";
 import {
-  resolveOPluginToolInputs,
-  type OPluginToolOptions,
-} from "./o-tools.plugin-context.js";
+  resolveAurotronePluginToolInputs,
+  type AurotronePluginToolOptions,
+} from "./aurotrone-tools.plugin-context.js";
 import { bindSessionExec } from "./plugin-session-exec.js";
 import { preparePluginToolExecutionCapabilities } from "./plugin-tool-execution.js";
 import type { PreparedModelRuntimeSnapshot } from "./prepared-model-runtime.types.js";
@@ -143,7 +143,7 @@ function isAgentToolResult(value: unknown): value is AgentToolResult<unknown> {
   return isRecord(value) && Array.isArray(value.content);
 }
 
-type ResolveOPluginToolsOptions = OPluginToolOptions & {
+type ResolveAurotronePluginToolsOptions = AurotronePluginToolOptions & {
   preparedModelRuntime?: PreparedModelRuntimeSnapshot;
   pluginToolAllowlist?: string[];
   pluginToolDenylist?: string[];
@@ -156,11 +156,11 @@ const loadMessageActionRunner = createLazyRuntimeModule(
 );
 
 function createPluginToolDelivery(params: {
-  options: ResolveOPluginToolsOptions | undefined;
-  context: OPluginToolContext;
-  bindingConfig: OConfig | undefined;
-  resolveConfig: () => OConfig | undefined;
-}): OPluginToolDelivery | undefined {
+  options: ResolveAurotronePluginToolsOptions | undefined;
+  context: AurotronePluginToolContext;
+  bindingConfig: AurotroneConfig | undefined;
+  resolveConfig: () => AurotroneConfig | undefined;
+}): AurotronePluginToolDelivery | undefined {
   const deliveryContext = params.context.deliveryContext;
   const agentId = params.context.agentId;
   const sessionKey = params.context.sessionKey;
@@ -299,7 +299,7 @@ function createPluginToolDelivery(params: {
 
 function applySkillLibraryGrant(
   tools: AnyAgentTool[],
-  options: ResolveOPluginToolsOptions | undefined,
+  options: ResolveAurotronePluginToolsOptions | undefined,
   registry: ReturnType<typeof getActivePluginRegistry> | undefined,
   fixedListing: boolean,
 ): AnyAgentTool[] {
@@ -343,15 +343,15 @@ function applySkillLibraryGrant(
 }
 
 type PluginToolOptions = {
-  options?: ResolveOPluginToolsOptions;
-  resolvedConfig?: OConfig;
+  options?: ResolveAurotronePluginToolsOptions;
+  resolvedConfig?: AurotroneConfig;
   existingToolNames?: Set<string>;
 };
 
-export async function resolveOPluginToolsForOptionsAsync(
+export async function resolveAurotronePluginToolsForOptionsAsync(
   params: PluginToolOptions,
 ): Promise<AnyAgentTool[]> {
-  const steps = resolveOPluginToolSteps(params);
+  const steps = resolveAurotronePluginToolSteps(params);
   let step = steps.next();
   while (!step.done) {
     await step.value;
@@ -360,8 +360,8 @@ export async function resolveOPluginToolsForOptionsAsync(
   return step.value;
 }
 
-export function resolveOPluginToolsForOptions(params: PluginToolOptions): AnyAgentTool[] {
-  const steps = resolveOPluginToolSteps(params);
+export function resolveAurotronePluginToolsForOptions(params: PluginToolOptions): AnyAgentTool[] {
+  const steps = resolveAurotronePluginToolSteps(params);
   const step = steps.next();
   if (!step.done) {
     void step.value.catch(() => {});
@@ -370,7 +370,7 @@ export function resolveOPluginToolsForOptions(params: PluginToolOptions): AnyAge
   return step.value;
 }
 
-function* resolveOPluginToolSteps(
+function* resolveAurotronePluginToolSteps(
   params: PluginToolOptions,
 ): Generator<Promise<void>, AnyAgentTool[], void> {
   const inputConfig = params.resolvedConfig ?? params.options?.config;
@@ -379,7 +379,7 @@ function* resolveOPluginToolSteps(
     inputConfig === undefined || availabilityConfig === getRuntimeConfigSnapshot();
   const resolveCurrentRuntimeConfig = () =>
     followsRuntimeConfig ? selectLiveRuntimeConfig() : availabilityConfig;
-  const pluginToolInputs = resolveOPluginToolInputs({
+  const pluginToolInputs = resolveAurotronePluginToolInputs({
     options: params.options,
     resolvedConfig: params.resolvedConfig,
     runtimeConfig: availabilityConfig,
@@ -401,8 +401,8 @@ function* resolveOPluginToolSteps(
     : undefined;
   const listTypedToolProfileIds = (
     providerId: string,
-    cfg: OConfig | undefined,
-    credentialType: NonNullable<OPluginToolAuthQuery["credentialType"]>,
+    cfg: AurotroneConfig | undefined,
+    credentialType: NonNullable<AurotronePluginToolAuthQuery["credentialType"]>,
   ): string[] =>
     !authProfileStore ||
     resolveProviderAuthScope({
@@ -418,7 +418,7 @@ function* resolveOPluginToolSteps(
           includePendingOAuthRefresh: true,
         }).filter((profileId) => authProfileStore.profiles[profileId]?.type === credentialType);
   const hasAuthForProvider = authProfileStore
-    ? (providerId: string, query?: OPluginToolAuthQuery) =>
+    ? (providerId: string, query?: AurotronePluginToolAuthQuery) =>
         query?.credentialType
           ? listTypedToolProfileIds(providerId, availabilityConfig, query.credentialType).length > 0
           : hasProviderAuthForTool({
@@ -432,7 +432,7 @@ function* resolveOPluginToolSteps(
   const resolveApiKeyForProvider = authProfileStore
     ? async (
         providerId: string,
-        query?: OPluginToolAuthQuery,
+        query?: AurotronePluginToolAuthQuery,
       ): Promise<string | undefined> => {
         const cfg = resolveCurrentRuntimeConfig();
         const workspaceDir = pluginToolInputs.context.workspaceDir;

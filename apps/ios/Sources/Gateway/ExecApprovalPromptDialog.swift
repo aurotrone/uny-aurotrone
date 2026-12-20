@@ -1,6 +1,6 @@
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
 struct ChatSessionApproval: View {
@@ -85,7 +85,7 @@ private struct SessionApprovalCard: View {
     }
 
     var body: some View {
-        ODecisionCard(
+        AurotroneDecisionCard(
             Text(self.isExec
                 ? String(format: String(localized: "%@ wants to run a command"), self.agentName)
                 : String(localized: "Approval needed")),
@@ -106,8 +106,8 @@ private struct SessionApprovalCard: View {
                 self.request
                 if let detail = self.prompt.detailText, !detail.isEmpty {
                     Text(verbatim: detail)
-                        .font(OType.mono)
-                        .foregroundStyle(OBrand.textStrong)
+                        .font(AurotroneType.mono)
+                        .foregroundStyle(AurotroneBrand.textStrong)
                         .lineLimit(6)
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -117,26 +117,26 @@ private struct SessionApprovalCard: View {
                 ApprovalScopeDetails(prompt: self.prompt)
                 if let warning = self.prompt.warningText, !warning.isEmpty {
                     Text(verbatim: warning)
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.primary)
                         .padding(.horizontal, 2)
                 }
                 if let outcome = self.outcome {
                     Text(verbatim: outcome)
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 2)
                 } else if self.isResolving, self.error == nil {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small)
-                        Text("Resolving…").font(OType.footnote)
+                        Text("Resolving…").font(AurotroneType.footnote)
                     }
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 2)
                     .accessibilityElement(children: .combine)
                 } else if self.prompt.kind == ApprovalKind.systemAgent.rawValue, !self.canReview {
                     Text("Open Aurotrone on an authorized device to review this approval.")
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 2)
                 }
@@ -144,19 +144,19 @@ private struct SessionApprovalCard: View {
         } footer: {
             if self.outcome != nil {
                 Button("Dismiss", action: self.dismiss)
-                    .buttonStyle(ODecisionButtonStyle.quiet)
+                    .buttonStyle(AurotroneDecisionButtonStyle.quiet)
             } else if self.prompt.kind == ApprovalKind.systemAgent.rawValue {
                 // A proposed change is read before it is decided.
                 if self.canReview {
                     Button("Review approval", action: self.review)
-                        .buttonStyle(ODecisionButtonStyle.prominent)
+                        .buttonStyle(AurotroneDecisionButtonStyle.prominent)
                         .accessibilityIdentifier("approval-system-review")
                 }
             } else {
                 ForEach(self.prompt.cardDecisions, id: \.self) { decision in
                     Button(decision.label) { self.decide(decision) }
                         .buttonStyle(decision == .deny
-                            ? ODecisionButtonStyle.quiet : ODecisionButtonStyle.prominent)
+                            ? AurotroneDecisionButtonStyle.quiet : AurotroneDecisionButtonStyle.prominent)
                         .disabled(self.isResolving)
                 }
             }
@@ -172,12 +172,12 @@ private struct SessionApprovalCard: View {
                 if self.isExec {
                     Image(systemName: "terminal")
                         .font(.system(size: 15))
-                        .foregroundStyle(OBrand.textTertiary)
+                        .foregroundStyle(AurotroneBrand.textTertiary)
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: self.prompt.commandText)
-                    .font(self.isExec ? OType.mono : OType.subhead)
-                    .foregroundStyle(OBrand.textStrong)
+                    .font(self.isExec ? AurotroneType.mono : AurotroneType.subhead)
+                    .foregroundStyle(AurotroneBrand.textStrong)
                     .lineLimit(self.isExec ? 1 : 2)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -194,7 +194,7 @@ private struct SessionApprovalCard: View {
         }
         .buttonStyle(.plain)
         .disabled(!self.canReview)
-        .AurotroneDecisionWell()
+        .openAuroDecisionWell()
         .accessibilityIdentifier("chat-approval-details")
     }
 }
@@ -215,12 +215,12 @@ struct ApprovalScopeDetails: View {
     var body: some View {
         if let scope = self.prompt.scope {
             Text(verbatim: scope.summary)
-                .font(OType.footnote)
+                .font(AurotroneType.footnote)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("chat-approval-scope")
             if self.prompt.kind == ApprovalKind.plugin.rawValue, let command = scope.command {
                 Text(verbatim: command)
-                    .font(OType.mono)
+                    .font(AurotroneType.mono)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

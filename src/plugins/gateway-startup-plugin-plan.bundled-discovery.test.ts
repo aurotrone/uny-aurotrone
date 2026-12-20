@@ -35,10 +35,10 @@ describe("gateway startup plan under bundledDiscovery compat", () => {
 
   it("keeps provider owners while omitted non-providers remain strict", async () => {
     const compatRoot = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-plan-compat-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plan-compat-")),
     );
     const plainRoot = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-plan-plain-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plan-plain-")),
     );
     const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
     try {

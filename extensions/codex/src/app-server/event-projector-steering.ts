@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prepareAgentRunTerminalReply } from "o/plugin-sdk/agent-harness-runtime";
+import { prepareAgentRunTerminalReply } from "aurotrone/plugin-sdk/agent-harness-runtime";
 
 type SteeringAssistantPrefix = {
   itemId: string;

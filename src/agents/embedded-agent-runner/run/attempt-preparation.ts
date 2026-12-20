@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { measureEmbeddedAgentPreparation } from "./preparation-timing.js";
 
 let nextPreparationStart = Promise.resolve();
@@ -10,7 +10,7 @@ let preparationStarts = MAX_PREPARATION_STARTS_PER_SLICE;
 let preparationSyncMs = 0;
 
 export function createEmbeddedAttemptPreparation(options: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   assertCurrent: () => void;
 }) {
   return async <T>(stage: string, run: () => Promise<T> | T): Promise<T> => {

@@ -12,10 +12,10 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { withSqliteReaderOwner } from "../../infra/sqlite-reader-lifecycle.js";
 import * as queue from "../../shared/store-writer-queue.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { replaceConfigFile } from "../config.js";
 import * as diskBudget from "./disk-budget.js";
 import { deleteSessionEntryLifecycle, resetSessionEntryLifecycle } from "./session-accessor.js";
@@ -31,13 +31,13 @@ import { enforceSqliteSessionHistoryDiskBudget } from "./session-history-evictio
 const maintenance = { mode: "enforce" as const, maxDiskBytes: 1, highWaterBytes: 1 };
 
 describe("SQLite post-commit history maintenance", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   let tempDir: string;
   let storePath: string;
   const { createHistoricalTranscript, database, sessionExists, readArchiveNames } =
     createSessionHistoryBudgetFixture(() => ({ storePath, tempDir }));
 
-  installHistoryBudgetState("o-session-history-budget-", (state, dir, store) => {
+  installHistoryBudgetState("aurotrone-session-history-budget-", (state, dir, store) => {
     testState = state;
     tempDir = dir;
     storePath = store;
@@ -63,7 +63,7 @@ describe("SQLite post-commit history maintenance", () => {
       await historical("publication-source", "archive the original physical generation", 1);
       const owner = database();
       const replacementPath = testState.statePath("publication-replacement.sqlite");
-      const replacement = openOAgentDatabase({
+      const replacement = openAurotroneAgentDatabase({
         agentId: "main",
         path: replacementPath,
         env: testState.env,
@@ -71,11 +71,11 @@ describe("SQLite post-commit history maintenance", () => {
       replacement.db.exec(
         "CREATE TABLE successor_marker (value TEXT); INSERT INTO successor_marker VALUES ('untouched');",
       );
-      await closeOAgentDatabaseByPathAsync(replacementPath);
+      await closeAurotroneAgentDatabaseByPathAsync(replacementPath);
       const replacementBytes = fs.readFileSync(replacementPath);
       owner.walMaintenance.checkpoint();
       if (boundary === "initial measurement") {
-        await closeOAgentDatabaseByPathAsync(owner.path);
+        await closeAurotroneAgentDatabaseByPathAsync(owner.path);
       }
       const entered = createTestCheckpoint();
       const release = createDeferred();

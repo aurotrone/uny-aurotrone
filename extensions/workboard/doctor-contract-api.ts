@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 const databasePath = (stateDir: string) =>
   path.join(stateDir, "plugins/workboard/workboard.sqlite");
@@ -12,7 +12,7 @@ async function checkCardOrphans(stateDir: string, repair: boolean) {
   if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
     return null;
   }
-  const sqlite = await import("o/plugin-sdk/sqlite-worker-runtime");
+  const sqlite = await import("aurotrone/plugin-sdk/sqlite-worker-runtime");
   const location = repair ? sqlite.resolveExistingSqliteFileUri(file) : file;
   using db = sqlite.openNodeSqliteDatabase(location, {
     readOnly: !repair,
@@ -28,7 +28,7 @@ async function checkCardOrphans(stateDir: string, repair: boolean) {
   if (!tables.length || !repair) {
     return tables.length ? "Workboard has orphaned card rows." : null;
   }
-  const { backupDoctorSqliteRepair } = await import("o/plugin-sdk/doctor-repair-runtime");
+  const { backupDoctorSqliteRepair } = await import("aurotrone/plugin-sdk/doctor-repair-runtime");
   const backup = await backupDoctorSqliteRepair(file, "workboard-card-orphans");
   sqlite.runSqliteImmediateTransactionSync(db, () => {
     for (const table of tables) {

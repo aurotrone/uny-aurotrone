@@ -4,7 +4,7 @@ import {
   prepareSqliteQuerySync,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
   BOARD_WIDGET_SNAPSHOT_COLUMNS,
   type SelectedBoardTabRow,

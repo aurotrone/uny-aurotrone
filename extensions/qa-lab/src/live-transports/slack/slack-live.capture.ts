@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { AsyncDebugProxyCaptureReader } from "o/plugin-sdk/proxy-capture";
+import type { AsyncDebugProxyCaptureReader } from "aurotrone/plugin-sdk/proxy-capture";
 import { safeParseQaJson } from "../../json.js";
 import type { SlackObservedMessage } from "./slack-live.contracts.js";
 import { collectSlackBlockText } from "./slack-live.observations.js";

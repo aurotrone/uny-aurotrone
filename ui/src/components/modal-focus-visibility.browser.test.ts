@@ -14,7 +14,7 @@ afterEach(() => container.remove());
 async function mount() {
   const opener = document.createElement("button");
   opener.textContent = "Open";
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   modal.manual = true;
   modal.label = "Confirm";
   modal.setReturnFocusTarget(opener);

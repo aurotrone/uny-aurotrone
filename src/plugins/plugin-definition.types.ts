@@ -1,29 +1,29 @@
-import type { OPluginApi } from "./plugin-api.types.js";
-import type { OPluginConfigSchema } from "./plugin-config-schema.types.js";
+import type { AurotronePluginApi } from "./plugin-api.types.js";
+import type { AurotronePluginConfigSchema } from "./plugin-config-schema.types.js";
 import type { PluginKind } from "./plugin-kind.types.js";
 import type {
-  OPluginReloadRegistration,
-  OPluginSecurityAuditCollector,
+  AurotronePluginReloadRegistration,
+  AurotronePluginSecurityAuditCollector,
 } from "./plugin-registration.types.js";
-import type { OPluginNodeHostCommand } from "./types.node-host.js";
+import type { AurotronePluginNodeHostCommand } from "./types.node-host.js";
 
-export type OPluginDefinition = {
+export type AurotronePluginDefinition = {
   id?: string;
   name?: string;
   description?: string;
   version?: string;
   /**
-   * @deprecated Declare exclusive plugin kind in `o.plugin.json` via
+   * @deprecated Declare exclusive plugin kind in `aurotrone.plugin.json` via
    * manifest `kind`. Runtime-exported `kind` is kept as a compatibility
    * fallback for older plugins and may require loading plugin runtime on
    * metadata-only command paths.
    */
   kind?: PluginKind | PluginKind[];
-  configSchema?: OPluginConfigSchema;
-  reload?: OPluginReloadRegistration;
-  nodeHostCommands?: OPluginNodeHostCommand[];
-  securityAuditCollectors?: OPluginSecurityAuditCollector[];
-  register?: (api: OPluginApi) => void;
+  configSchema?: AurotronePluginConfigSchema;
+  reload?: AurotronePluginReloadRegistration;
+  nodeHostCommands?: AurotronePluginNodeHostCommand[];
+  securityAuditCollectors?: AurotronePluginSecurityAuditCollector[];
+  register?: (api: AurotronePluginApi) => void;
 };
 
-export type OPluginModule = OPluginDefinition | ((api: OPluginApi) => void);
+export type AurotronePluginModule = AurotronePluginDefinition | ((api: AurotronePluginApi) => void);

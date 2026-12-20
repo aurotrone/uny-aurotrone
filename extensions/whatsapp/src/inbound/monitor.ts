@@ -1,6 +1,6 @@
 import type { WAMessageKey, WASocket } from "baileys";
-import { getChildLogger } from "o/plugin-sdk/logging-core";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+import { getChildLogger } from "aurotrone/plugin-sdk/logging-core";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import { logWhatsAppVerbose } from "../auto-reply/loggers.js";
 import { createWaSocket, waitForWaConnection } from "../session.js";
 import { resolveWhatsAppSocketTiming, type WhatsAppSocketTimingOptions } from "../socket-timing.js";

@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { ChannelType, type GatewayThreadDeleteDispatchData } from "discord-api-types/v10";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { withEnvAsync, withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { withEnvAsync, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { DiscordThreadDeleteListener } from "./listeners.js";
 
@@ -16,12 +16,12 @@ const OTHER_THREAD_ID = "998877665544332211";
 
 describe("DiscordThreadDeleteListener session-store integration", () => {
   it("deletes matching sessions from every configured agent store", async () => {
-    await withStateDirEnv("o-discord-thread-delete-", async ({ tempRoot, stateDir }) => {
+    await withStateDirEnv("aurotrone-discord-thread-delete-", async ({ tempRoot, stateDir }) => {
       await withEnvAsync({ AUROTRONE_STATE_DIR: await fs.realpath(stateDir) }, async () => {
         const cfg = {
           session: { store: path.join(await fs.realpath(tempRoot), "shared", "sessions.json") },
           agents: { entries: { main: {}, work: {} } },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         const session = (
           agentId: string,
           suffix: string,

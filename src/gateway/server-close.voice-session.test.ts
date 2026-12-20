@@ -17,8 +17,8 @@ import {
 } from "../infra/diagnostic-events.js";
 import { tryBeginGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import * as agentDatabase from "../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import * as agentDatabase from "../state/aurotrone-agent-write-admission.js";
 import { readVoiceSessionRecordInTransaction } from "../talk/client-voice-session-store.js";
 import { ensureClientVoiceAgentSessionEntry } from "../talk/client-voice-session-write.js";
 import { seedSession } from "../talk/client-voice-session.fixture.test-support.js";
@@ -167,7 +167,7 @@ it("settles accepted voice work with diagnostics disabled even when provider cle
         toolStarted.resolve();
         await releaseTool.promise;
         const failedWrite = vi
-          .spyOn(agentDatabase, "runOAgentWorkerWrite")
+          .spyOn(agentDatabase, "runAurotroneAgentWorkerWrite")
           .mockImplementationOnce(() => {
             throw new Error("synthetic tool persistence failure");
           });
@@ -285,7 +285,7 @@ it("settles accepted voice work with diagnostics disabled even when provider cle
       }),
     );
     using database = new DatabaseSync(
-      resolveOAgentSqlitePath({ agentId: target.agentId, env: fixture.state.env }),
+      resolveAurotroneAgentSqlitePath({ agentId: target.agentId, env: fixture.state.env }),
       { readOnly: true },
     );
     expect(readVoiceSessionRecordInTransaction({ db: database }, voiceSessionId)).toMatchObject({

@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveManifestDeprecatedProviderAuthChoice } from "../plugins/provider-auth-choices.js";
 import type { AuthChoice } from "./onboard-types.js";
 
 export function resolveLegacyOnboardAuthChoice(
   authChoice: AuthChoice | undefined,
   params?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     env?: NodeJS.ProcessEnv;
   },

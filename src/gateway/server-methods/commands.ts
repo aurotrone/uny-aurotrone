@@ -4,7 +4,7 @@ import {
   errorShape,
   validateCommandsListParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ExecutionSkillWorkspace } from "../../skills/loading/workspace-skill-roots.js";
 import { authorizeOperatorScopesForMethod } from "../method-scopes.js";
 import { authorizeGatewaySessionCreation, resolveCreatorSandbox } from "../operator-role-policy.js";
@@ -22,7 +22,7 @@ async function prepareProjectSkillScope(
   params: Pick<
     GatewayRequestHandlerOptions,
     "client" | "context" | "signal" | "hasCurrentClientAuthority"
-  > & { cfg: OConfig; agentId: string; projectId: string },
+  > & { cfg: AurotroneConfig; agentId: string; projectId: string },
 ): Promise<{ root: ExecutionSkillWorkspace; assertDisclosable: () => Promise<void> } | undefined> {
   const { cfg, agentId, client } = params;
   const canCreate = () =>

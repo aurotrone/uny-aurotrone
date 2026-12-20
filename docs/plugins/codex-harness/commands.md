@@ -106,7 +106,7 @@ the problem and keeps the selected native thread intact. It does not silently
 start another thread. Use `/new` to start with the current harness tools, or
 continue the preserved thread in native Codex.
 
-If an ordinary O-managed native thread was deleted, the next turn starts
+If an ordinary Aurotrone-managed native thread was deleted, the next turn starts
 a fresh native thread while keeping the selected model and provider. This
 recovery preserves pending manual attachments and native-model-owned threads.
 It does not replay a turn whose native outcome is uncertain.
@@ -123,7 +123,7 @@ the conversation and resend the message.
 
 `/fast` controls the shared Aurotrone policy. A directive-only `/fast off`
 persists `off` in the Aurotrone session and sends `null` on affected Codex
-harness turns to clear the O-owned service-tier override. `/fast default`
+harness turns to clear the Aurotrone-owned service-tier override. `/fast default`
 clears only that session layer, so lower-precedence shared defaults may still
 resolve to `on`, `off`, `auto`, or `ultrafast`.
 

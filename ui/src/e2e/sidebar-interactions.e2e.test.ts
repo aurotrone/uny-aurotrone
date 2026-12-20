@@ -73,7 +73,7 @@ suite.define(() => {
         if (phone) {
           await page.getByRole("button", { name: "Expand sidebar", exact: true }).tap();
         }
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await sidebar.getByRole("button", { name: /Agent menu|Switch agent/ }).click();
         const menu = sidebar.locator(".sidebar-agent-menu");
         await expect
@@ -175,7 +175,7 @@ suite.define(() => {
           await expect
             .poll(() =>
               link.evaluate(
-                (element) => element.closest("o-tooltip")?.hasAttribute("open") ?? false,
+                (element) => element.closest("aurotrone-tooltip")?.hasAttribute("open") ?? false,
               ),
             )
             .toBe(true);
@@ -298,7 +298,7 @@ suite.define(() => {
       const composer = page.locator(".agent-chat__composer-combobox > textarea");
       const draft = "Keep this draft while opening agent settings";
       await composer.fill(draft);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await sidebar.getByRole("button", { name: /Switch agent/ }).click();
       const menu = sidebar.locator(".sidebar-agent-menu");
       const mainSwitch = menu.getByRole("menuitem", { name: "Scheduled Automations", exact: true });
@@ -362,7 +362,7 @@ suite.define(() => {
         routeId: "agents",
         pathname: "/settings/agents/research",
       });
-      expect(await page.evaluate(() => window.oControlUi?.snapshot().sessionKey)).toBe(
+      expect(await page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey)).toBe(
         "agent:main:main",
       );
       await page.locator(".settings-sidebar__back").click();
@@ -373,7 +373,7 @@ suite.define(() => {
       await researchSwitch.focus();
       await page.keyboard.press("Enter");
       await expectPath(page, controlUiSessionPath("agent:research:main"));
-      const card = sidebar.locator("o-sidebar-agent-card");
+      const card = sidebar.locator("aurotrone-sidebar-agent-card");
       await expectText(card.locator(".sidebar-agent-card__name"), "Research");
       const image = card.locator(".sidebar-agent-card__avatar img");
       await expect.poll(() => image.getAttribute("src")).toBe(pixelAvatar);
@@ -418,7 +418,7 @@ suite.define(() => {
       });
 
       await page.goto(`${suite.server.baseUrl}chat`);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await sidebar.getByRole("button", { name: /Switch agent/ }).click();
       const menu = sidebar.locator(".sidebar-agent-menu");
       const research = menu.getByRole("menuitem", { name: "Research", exact: true });
@@ -478,8 +478,8 @@ suite.define(() => {
           },
         });
         await page.goto(`${suite.server.baseUrl}chat`);
-        await page.locator("o-app-sidebar .sidebar-agent-card__main").click();
-        const menu = page.locator("o-app-sidebar .sidebar-agent-menu");
+        await page.locator("aurotrone-app-sidebar .sidebar-agent-card__main").click();
+        const menu = page.locator("aurotrone-app-sidebar .sidebar-agent-menu");
         await menu.evaluate(async (dropdown) => {
           await document.fonts.ready;
           await Promise.all(dropdown.getAnimations().map((animation) => animation.finished));

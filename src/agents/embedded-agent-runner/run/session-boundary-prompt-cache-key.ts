@@ -27,5 +27,5 @@ export function resolveSessionBoundaryPromptCacheKey(params: {
     // Keep the established scope for direct routes, and split an alias only by its actual target.
     ...(params.wireModelId && params.wireModelId !== params.modelId ? [params.wireModelId] : []),
   ]);
-  return `o-${sha256HexPrefixCore(scope, 32)}`;
+  return `aurotrone-${sha256HexPrefixCore(scope, 32)}`;
 }

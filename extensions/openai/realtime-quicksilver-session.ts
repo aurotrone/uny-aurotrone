@@ -1,18 +1,18 @@
 import { randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBrowserSession,
   RealtimeVoiceBrowserSessionCreateRequest,
   RealtimeVoiceGatewayControl,
   RealtimeVoiceProviderCapabilities,
-} from "o/plugin-sdk/realtime-voice";
-import type { RealtimeVoiceAgentConsultTranscriptEntry } from "o/plugin-sdk/realtime-voice-provider";
-import { readRequestBodyWithLimit } from "o/plugin-sdk/webhook-request-guards";
-import { type RawData, WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import type { RealtimeVoiceAgentConsultTranscriptEntry } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { readRequestBodyWithLimit } from "aurotrone/plugin-sdk/webhook-request-guards";
+import { type RawData, WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import { hangupOpenAILiveCall } from "./realtime-live-api.js";
 import { OpenAIQuicksilverDelegationController } from "./realtime-quicksilver-delegation-controller.js";
@@ -105,7 +105,7 @@ export type OpenAIQuicksilverBrowserSessionBroker = {
 
 export function createOpenAIQuicksilverBrowserSessionBroker(
   params: {
-    getConfig: () => OConfig | undefined;
+    getConfig: () => AurotroneConfig | undefined;
     logger: Pick<PluginLogger, "debug" | "warn">;
     fetchImpl?: typeof fetch;
     webSocketFactory?: OpenAIQuicksilverSocketFactory;

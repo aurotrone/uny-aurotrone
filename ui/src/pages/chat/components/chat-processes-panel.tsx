@@ -39,7 +39,7 @@ type ChatProcessesPanelProps = SessionPanelProps & {
 export type ChatProcessesPanel = SolidBridgeElement<ChatProcessesPanelProps>;
 
 export const ChatProcessesPanel = defineSolidBridge<ChatProcessesPanelProps>(
-  "o-chat-processes-panel",
+  "aurotrone-chat-processes-panel",
   (props, host) => {
     const [finishedOpen, setFinishedOpen] = createSignal(false);
     let list!: HTMLDivElement;
@@ -660,6 +660,6 @@ export const ChatProcessesPanel = defineSolidBridge<ChatProcessesPanelProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-processes-panel": ChatProcessesPanel;
+    "aurotrone-chat-processes-panel": ChatProcessesPanel;
   }
 }

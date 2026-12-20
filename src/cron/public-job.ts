@@ -3,7 +3,7 @@ import type { CronJob, CronStoredJob } from "./types.js";
 
 export function toPublicCronJob(job: CronStoredJob): CronJob {
   const {
-    AurotroneIdSuspension: _AurotroneIdSuspension,
+    openAuroIdSuspension: _openAuroIdSuspension,
     requiresOperatorSource,
     pluginCommand: _pluginCommand,
     operatorSource,

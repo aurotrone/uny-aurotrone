@@ -16,14 +16,14 @@ vi.mock("../../plugins/channel-catalog-registry.js", () => ({
 
 const runningPackageRoot = vi.hoisted(() => ({ current: undefined as string | undefined }));
 
-vi.mock("../../infra/o-root.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../infra/o-root.js")>();
-  type PackageRootOptions = Parameters<typeof actual.resolveOPackageRootSync>[0];
+vi.mock("../../infra/aurotrone-root.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../infra/aurotrone-root.js")>();
+  type PackageRootOptions = Parameters<typeof actual.resolveAurotronePackageRootSync>[0];
   return {
     ...actual,
-    resolveOPackageRootSync: (opts: PackageRootOptions) =>
+    resolveAurotronePackageRootSync: (opts: PackageRootOptions) =>
       (opts.moduleUrl ? runningPackageRoot.current : undefined) ??
-      actual.resolveOPackageRootSync(opts),
+      actual.resolveAurotronePackageRootSync(opts),
   };
 });
 
@@ -37,7 +37,7 @@ import { getChannelPluginCatalogEntry } from "./catalog.js";
 const tempDirs: string[] = [];
 
 function makeRoot() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-channel-catalog-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channel-catalog-")));
   tempDirs.push(root);
   return root;
 }

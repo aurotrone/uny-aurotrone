@@ -7,9 +7,9 @@ import { parseAgentSessionKey } from "../../routing/session-key.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import type { runPreparedReply } from "./get-reply-run.js";
 import { finalizeInboundContextForSdk } from "./inbound-context.js";
@@ -21,7 +21,7 @@ const replyRunTempDirs = createTempDirTracker();
 
 export function resetPreparedReplySessionStore() {
   vi.mocked(resolveSessionStorePathCore).mockReturnValue(
-    path.join(replyRunTempDirs.make("o-reply-run-"), "session-store"),
+    path.join(replyRunTempDirs.make("aurotrone-reply-run-"), "session-store"),
   );
 }
 
@@ -43,8 +43,8 @@ export async function cleanupPreparedReplyFixtures() {
     operation.complete();
     await operation.ownerSettlement;
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   replyRunTempDirs.cleanup();
 }
 

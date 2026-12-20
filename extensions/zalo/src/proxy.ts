@@ -1,4 +1,4 @@
-import { makeProxyFetch } from "o/plugin-sdk/fetch-runtime";
+import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
 import type { ZaloFetch } from "./api.js";
 
 const proxyCache = new Map<string, ZaloFetch>();

@@ -10,7 +10,7 @@ import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { cancelUnreadResponseBody, readResponseWithLimit } from "../infra/http-body.js";
 import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
@@ -100,7 +100,7 @@ async function readInputSource(
     signal,
     policy: { allowPrivateNetwork: false, hostnameAllowlist: limits.urlAllowlist },
     auditContext: `openresponses.${kind}`,
-    init: { headers: { "User-Agent": "O-Gateway/1.0" } },
+    init: { headers: { "User-Agent": "Aurotrone-Gateway/1.0" } },
   });
 
   let result: InputFetchResult;
@@ -248,7 +248,7 @@ export async function extractFileContentFromBuffer(params: {
   mimeType?: string;
   charset?: string;
   limits: InputFileLimits;
-  config?: OConfig;
+  config?: AurotroneConfig;
   classification?: AttachmentClassification;
   signal?: AbortSignal;
 }): Promise<InputFileExtractResult> {

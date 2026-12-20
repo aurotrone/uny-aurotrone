@@ -15,8 +15,8 @@ import {
   type SqliteSchemaFacts,
 } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { readTableColumns, tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import { readTableColumns, tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { workerInferenceMetadata } from "./inference-placement.js";
 import type { WorkerPlacementMoveIntent } from "./placement-move-intent.types.js";
 import { workerPlacementMoveFromRow } from "./placement-move-row-codec.js";
@@ -189,7 +189,7 @@ function readProjectionRows(
       "ssh_key_ref_json",
       "desktop_json",
       "bootstrap_bundle_hash",
-      "bootstrap_o_version",
+      "bootstrap_aurotrone_version",
       "bootstrap_protocol_features_json",
       "bootstrap_install_kind",
       "owner_epoch",

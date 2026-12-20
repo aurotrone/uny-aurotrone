@@ -1,4 +1,4 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../../test-support/streaming-error-response.js";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
@@ -34,7 +34,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Exercise Google Chat response handling with controlled local HTTP, not DNS policy.
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   buildHostnameAllowlistPolicyFromSuffixAllowlist:
     mocks.buildHostnameAllowlistPolicyFromSuffixAllowlist,
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
@@ -85,7 +85,7 @@ function expireGoogleChatCertCache(): void {
 }
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.doUnmock("google-auth-library");
   vi.doUnmock("./auth.js");
   vi.resetModules();

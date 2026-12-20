@@ -8,8 +8,8 @@ import {
   type SqliteDatabaseAdmissions,
 } from "../infra/sqlite-database-admission.js";
 import { inspectPostgresMediaPersistence } from "../infra/state-migrations.media-persistence-inspection.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db.js";
-import { closeOStateDatabaseAsync } from "./o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
 
 const input: {
   admissions: SqliteDatabaseAdmissions;
@@ -36,8 +36,8 @@ if (parentPort) {
   } catch (error) {
     reply = { error: error instanceof Error ? (error.stack ?? error.message) : String(error) };
   } finally {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   parentPort.postMessage(reply, []);
   parentPort.close();

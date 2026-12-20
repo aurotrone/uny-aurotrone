@@ -11,7 +11,7 @@ import { createAnthropicPayloadLogger } from "../../anthropic-payload-log.js";
 import { createCacheTrace } from "../../cache-trace.js";
 import { bindCodeModeSessionStore } from "../../code-mode-session-store.js";
 import { DEFAULT_CONTEXT_TOKENS } from "../../defaults.js";
-import { getOSystemUpdateKind } from "../../internal-runtime-context.js";
+import { getAurotroneSystemUpdateKind } from "../../internal-runtime-context.js";
 import { MODEL_WITHOUT_TOOLS_SURFACE } from "../../model-tool-support.js";
 import type { AgentSession, SessionManager } from "../../sessions/index.js";
 import { withSessionManagerAppend } from "../../sessions/session-manager-append-admission.js";
@@ -356,7 +356,7 @@ export async function prepareEmbeddedAttemptSessionRuntime(input: {
   let projectedSystemPrompt: string | undefined;
   const sessionTools: { refresh?: () => void } = {};
   const isPromptUpdate = (message: unknown) =>
-    getOSystemUpdateKind(message) === "prompt-update";
+    getAurotroneSystemUpdateKind(message) === "prompt-update";
   const prepareSystemPromptUpdate: SystemPromptUpdatePreparation | undefined =
     usesSystemPromptSeries
       ? async (nextPrompt: string, freshlyRendered = false, permissionNotice?: string) => {

@@ -1,21 +1,21 @@
-import type { MediaPlaceholderTextFact } from "o/plugin-sdk/channel-inbound";
+import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
 import {
   kindFromMime,
   type OutboundMediaAccess,
   resolveOutboundAttachmentFromUrl,
-} from "o/plugin-sdk/media-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import {
   asPositiveSafeInteger,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccount } from "./accounts.js";
 import { signalRpcRequest, type SignalTransportKind } from "./client-adapter.js";
 import { markdownToSignalText, type SignalTextStyleRange } from "./format.js";
@@ -25,7 +25,7 @@ import { registerSignalReplyContext } from "./reply-authors.js";
 import { resolveSignalRpcContext } from "./rpc-context.js";
 
 export type SignalSendOpts = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   baseUrl?: string;
   transportKind?: SignalTransportKind;
   account?: string;
@@ -267,7 +267,7 @@ export async function sendMessageSignal(
       body: message,
       media: outboundMedia ? [outboundMedia] : undefined,
       sourceTimestamp: timestamp,
-      sentByO:
+      sentByAurotrone:
         target.type === "group" && asPositiveSafeInteger(timestamp) !== undefined
           ? true
           : undefined,

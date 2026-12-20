@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelProvider

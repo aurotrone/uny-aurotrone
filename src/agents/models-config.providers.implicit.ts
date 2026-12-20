@@ -3,7 +3,7 @@ import {
   normalizeProviderId,
 } from "@aurotrone/model-catalog-core/provider-id";
 import { raceWithTimeout } from "@aurotrone/retry";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import {
   getProviderCatalogRefresh,
@@ -76,10 +76,10 @@ export type DiscoveredCatalogs = Map<string, { pluginId?: string; provider: Prov
 type ImplicitProviderParams = {
   agentDir: string;
   authStore?: AuthProfileStore;
-  config?: OConfig;
-  discoveryAuthConfig?: OConfig;
+  config?: AurotroneConfig;
+  discoveryAuthConfig?: AurotroneConfig;
   discoveryAuthEnv?: NodeJS.ProcessEnv;
-  sourceConfigForSecrets?: OConfig;
+  sourceConfigForSecrets?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   explicitProviders?: Record<string, ProviderConfig> | null;
@@ -557,7 +557,7 @@ export async function prepareImplicitProviderStaticCatalog(
 
 export async function resolveImplicitProviders(
   params: ImplicitProviderParams,
-): Promise<NonNullable<OConfig["models"]>["providers"]> {
+): Promise<NonNullable<AurotroneConfig["models"]>["providers"]> {
   const env = params.env ?? process.env;
   const refresh = params.providerDiscoveryEntriesOnly ? undefined : getProviderCatalogRefresh();
   const providerDiscoveryProviderIds = refresh?.providerIds ?? params.providerDiscoveryProviderIds;

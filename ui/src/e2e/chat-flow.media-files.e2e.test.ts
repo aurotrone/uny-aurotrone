@@ -45,12 +45,12 @@ const rectangle = (locator: Locator) =>
 suite.define(() => {
   it("renders relative assistant media through the session-scoped ticket route", async () => {
     const page = await newChatPage(suite);
-    const source = "o/tmp/github-panel/v2-proof/github-pr-diff-light.png";
+    const source = "aurotrone/tmp/github-panel/v2-proof/github-pr-diff-light.png";
     const expired = ".aurotrone/tmp/proof/expired.png";
     const caption = "Browser proof from this task's workspace.";
     const imageBytes = await readFile(path.join(process.cwd(), "ui/public/apple-touch-icon.png"));
     const requests: URL[] = [];
-    await page.route("**/__o__/assistant-media?**", async (route) => {
+    await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
       const url = new URL(route.request().url());
       requests.push(url);
       expect(url.searchParams.get("sessionKey")).toBe("agent:main:main");
@@ -108,8 +108,8 @@ suite.define(() => {
       hasTouch: true,
     });
     const filename = "测试 Q3 notes.pdf";
-    const source = `/tmp/o/${filename}`;
-    const mediaUrl = `/__o__/assistant-media?source=${encodeURIComponent(source)}&mediaTicket=ticket-download`;
+    const source = `/tmp/aurotrone/${filename}`;
+    const mediaUrl = `/__aurotrone__/assistant-media?source=${encodeURIComponent(source)}&mediaTicket=ticket-download`;
     await installMockGateway(page, {
       historyMessages: assistantHistory([
         { type: "text", text: "Your report is ready." },
@@ -337,7 +337,7 @@ suite.define(() => {
           (url) => !url.searchParams.has("variant") && !url.searchParams.has("meta"),
         );
       await installAssistantMediaCacheMiss(page);
-      await page.route("**/__o__/assistant-media?**", async (route) => {
+      await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
         const request = route.request();
         const url = new URL(request.url());
         requestedMediaUrls.push(url);
@@ -369,7 +369,7 @@ suite.define(() => {
             id: "user-inbound-media-ref",
             role: "user",
             content: [{ type: "text", text: "🖼️ Attached image" }],
-            __o: {
+            __aurotrone: {
               media: [
                 {
                   path: source,
@@ -424,7 +424,7 @@ suite.define(() => {
         await page.getByRole("menuitem", { name: "Download image", exact: true }).click();
         expect((await download).suggestedFilename()).toBe("Attached image.png");
         expect(originals()).toHaveLength(1);
-        expect(await page.locator("o-image-lightbox").count()).toBe(0);
+        expect(await page.locator("aurotrone-image-lightbox").count()).toBe(0);
         return;
       }
       const image = page.locator("img.chat-message-image");
@@ -435,7 +435,7 @@ suite.define(() => {
       expect(previewRequest?.searchParams.get("variant")).toBe(boundedPreview ? "thumbnail" : null);
       const inlineSource = await image.getAttribute("src");
       await page.getByRole("button", { name: /Open image/ }).click();
-      const display = page.locator("o-image-lightbox img").first();
+      const display = page.locator("aurotrone-image-lightbox img").first();
       await display.waitFor({ state: "visible" });
       if (boundedPreview) {
         await expect.poll(() => display.getAttribute("src")).toContain("width=1920");

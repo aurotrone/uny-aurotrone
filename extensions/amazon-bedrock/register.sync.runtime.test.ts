@@ -1,4 +1,4 @@
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { bedrockModel } from "./bedrock.test-support.js";
 import amazonBedrockPlugin from "./index.js";

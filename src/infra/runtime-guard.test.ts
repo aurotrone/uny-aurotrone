@@ -93,7 +93,7 @@ function createRuntime() {
 describe("runtime-guard", () => {
   it("warns once across launcher and runtime admission for a certificate-only gap", async () => {
     const runtime = createRuntime();
-    const warningKey = Symbol.for("o.nodeSecurityWarningPrinted");
+    const warningKey = Symbol.for("aurotrone.nodeSecurityWarningPrinted");
     const globals = globalThis as unknown as Record<symbol, unknown>;
     const prior = globals[warningKey];
     delete globals[warningKey];
@@ -324,7 +324,7 @@ describe("runtime-guard", () => {
         `Detected: ${detected}.`,
         `PATH searched: ${path}`,
         "Install Node: https://nodejs.org/en/download",
-        "Upgrade Node and re-run o.",
+        "Upgrade Node and re-run aurotrone.",
       ].join("\n"),
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
@@ -442,7 +442,7 @@ describe("runtime failure diagnostics", () => {
 
 describe("sealed worker runtime", () => {
   let disconnect: MockInstance<NonNullable<typeof process.disconnect>>;
-  const warningKey = Symbol.for("o.nodeSecurityWarningPrinted");
+  const warningKey = Symbol.for("aurotrone.nodeSecurityWarningPrinted");
   const globals = globalThis as unknown as Record<symbol, unknown>;
   let priorWarning: unknown;
   const originalArgv = process.argv;

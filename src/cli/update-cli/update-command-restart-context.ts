@@ -1,5 +1,5 @@
 import { isRestartEnabled } from "../../config/commands.flags.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import {
   readDaemonRuntimePin,
   withDaemonRuntimePinMigration,

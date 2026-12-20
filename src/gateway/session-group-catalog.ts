@@ -1,17 +1,17 @@
 import path from "node:path";
 import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OStateDatabaseReadAdmission } from "../state/o-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import type {
   SessionGroupCatalogMutation,
   SessionGroupCatalogMutationResult,
@@ -43,10 +43,10 @@ function isCatalogAdmission(value: unknown): value is SessionGroupCatalogAdmissi
 }
 
 export async function readSessionGroupMembershipInWorker(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<SessionGroupMembershipSnapshot> {
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     { env },
     {
       type: "sessionGroups.members",
@@ -60,7 +60,7 @@ export async function readSessionGroupMembershipInWorker(
 }
 
 type Catalog = {
-  admission?: OStateDatabaseReadAdmission;
+  admission?: AurotroneStateDatabaseReadAdmission;
   revision: number;
   absent?: boolean;
   snapshot?: SessionGroupCatalogSnapshot;
@@ -68,7 +68,7 @@ type Catalog = {
   writing?: Promise<unknown>;
 };
 
-const catalogs = resolveGlobalSingleton(Symbol.for("o.sessionGroupCatalog"), () => {
+const catalogs = resolveGlobalSingleton(Symbol.for("aurotrone.sessionGroupCatalog"), () => {
   const entries = new Map<string, Catalog>();
   const invalidate = (pathname?: string, identityKey?: string) => {
     for (const [key, catalog] of entries) {
@@ -83,13 +83,13 @@ const catalogs = resolveGlobalSingleton(Symbol.for("o.sessionGroupCatalog"), () 
       }
     }
   };
-  registerOStateDatabaseAsyncResource({
+  registerAurotroneStateDatabaseAsyncResource({
     phase: "after-resources",
     async close(identity) {
       invalidate(identity?.canonicalPath, identity?.key);
     },
   });
-  registerOStateDatabaseLifecycleListener((event) => {
+  registerAurotroneStateDatabaseLifecycleListener((event) => {
     const pathname = event.kind === "opened" ? event.database.path : event.path;
     if (event.kind !== "opened") {
       invalidate(pathname, event.identity?.key);
@@ -109,7 +109,7 @@ const catalogs = resolveGlobalSingleton(Symbol.for("o.sessionGroupCatalog"), () 
 });
 
 function catalogFor(env: NodeJS.ProcessEnv): Catalog {
-  const pathname = path.resolve(resolveOStateSqlitePath(env));
+  const pathname = path.resolve(resolveAurotroneStateSqlitePath(env));
   let catalog = catalogs.get(pathname);
   if (!catalog) {
     catalog = { revision: 0 };
@@ -118,7 +118,7 @@ function catalogFor(env: NodeJS.ProcessEnv): Catalog {
   return catalog;
 }
 
-function bindCatalog(admission: OStateDatabaseReadAdmission): Catalog {
+function bindCatalog(admission: AurotroneStateDatabaseReadAdmission): Catalog {
   const current = catalogs.get(admission.databasePath);
   const shared = [...catalogs.values()].find(
     (catalog) => catalog.admission?.identity.key === admission.identity.key,
@@ -153,13 +153,13 @@ export async function ensureSessionGroupCatalog(
   if (catalogFor(env).snapshot) {
     return;
   }
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const catalog = bindCatalog(context.admission);
   while (!catalog.snapshot) {
     if (!catalog.reading) {
       const revision = catalog.revision;
       catalog.reading = (async () => {
-        const result = await executeExistingOStateRead(
+        const result = await executeExistingAurotroneStateRead(
           { env: context.environment, path: context.admission.databasePath },
           { type: "sessionGroups.snapshot" },
         );
@@ -199,7 +199,7 @@ export function mutateSessionGroupCatalog(
   assertCurrent?: (facts?: SessionGroupCatalogAdmission) => void,
 ) {
   const mutation = structuredClone(input);
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const catalog = bindCatalog(context.admission);
   const write = async (): Promise<SessionGroupCatalogMutationResult> => {
     context.admission.assertCurrent();
@@ -212,7 +212,7 @@ export function mutateSessionGroupCatalog(
     }
     catalog.revision += 1;
     try {
-      const result = await runOStateWorkerOperation(
+      const result = await runAurotroneStateWorkerOperation(
         context,
         (scope) => scope.execute({ type: "sessionGroups.mutate", input: mutation }),
         {

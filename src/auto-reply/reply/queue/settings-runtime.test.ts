@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveQueueSettings } from "./settings-runtime.js";
 
 const getLoadedChannelPluginMock = vi.hoisted(() => vi.fn());
@@ -18,7 +18,7 @@ describe("resolveQueueSettings runtime defaults", () => {
       },
     });
 
-    expect(resolveQueueSettings({ cfg: {} as OConfig, channel: "demo" })).toEqual({
+    expect(resolveQueueSettings({ cfg: {} as AurotroneConfig, channel: "demo" })).toEqual({
       mode: "steer",
       debounceMs: 125,
       cap: 20,
@@ -30,7 +30,7 @@ describe("resolveQueueSettings runtime defaults", () => {
   it("falls back without loading bundled channel plugins", async () => {
     getLoadedChannelPluginMock.mockReturnValueOnce(undefined);
 
-    expect(resolveQueueSettings({ cfg: {} as OConfig, channel: "telegram" })).toEqual({
+    expect(resolveQueueSettings({ cfg: {} as AurotroneConfig, channel: "telegram" })).toEqual({
       mode: "steer",
       debounceMs: 500,
       cap: 20,

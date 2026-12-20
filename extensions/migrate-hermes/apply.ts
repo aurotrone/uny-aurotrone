@@ -6,7 +6,7 @@ import {
   markMigrationItemConflict,
   markMigrationItemError,
   summarizeMigrationItems,
-} from "o/plugin-sdk/migration";
+} from "aurotrone/plugin-sdk/migration";
 import {
   archiveMigrationItem,
   copyMemoryMigrationFileItem,
@@ -14,15 +14,15 @@ import {
   resolvePlannedMigrationTargets,
   withCachedMigrationConfigRuntime,
   writeMigrationReport,
-} from "o/plugin-sdk/migration-runtime";
+} from "aurotrone/plugin-sdk/migration-runtime";
 import type {
   MigrationApplyResult,
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "o/plugin-sdk/plugin-entry";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { applyAuthItem } from "./auth.js";
 import { appendItem } from "./helpers.js";
 import {
@@ -34,7 +34,7 @@ import { applyModelItem } from "./model.js";
 import { buildHermesPlan } from "./plan.js";
 import { applySecretItem } from "./secrets.js";
 
-const HERMES_SQLITE_SNAPSHOT_PREFIX = "o-migrate-hermes-sqlite-";
+const HERMES_SQLITE_SNAPSHOT_PREFIX = "aurotrone-migrate-hermes-sqlite-";
 
 function isHermesMemoryOnlyCopyItem(item: MigrationItem): boolean {
   return (
@@ -73,7 +73,7 @@ async function archiveHermesItem(item: MigrationItem, reportDir: string): Promis
 
   try {
     return await withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: HERMES_SQLITE_SNAPSHOT_PREFIX },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: HERMES_SQLITE_SNAPSHOT_PREFIX },
       async ({ dir: tempDir }) => {
         const snapshotPath = path.join(tempDir, path.basename(sourcePath));
         const source = openNodeSqliteDatabase(sourcePath, { readOnly: true });
@@ -93,7 +93,7 @@ async function archiveHermesItem(item: MigrationItem, reportDir: string): Promis
     let recoveryArchive: MigrationItem;
     try {
       recoveryArchive = await withTempWorkspace(
-        { rootDir: resolvePreferredOTmpDir(), prefix: HERMES_SQLITE_SNAPSHOT_PREFIX },
+        { rootDir: resolvePreferredAurotroneTmpDir(), prefix: HERMES_SQLITE_SNAPSHOT_PREFIX },
         async ({ dir: tempDir }) => {
           const recoveryDir = path.join(tempDir, `${path.basename(sourcePath)}-recovery`);
           await fs.mkdir(recoveryDir, { recursive: true });

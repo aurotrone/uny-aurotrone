@@ -463,7 +463,7 @@ throws. Native request retries, delays, and timeouts stay with the harness.
 
 ## Native harness completion delivery
 
-Bundled harnesses use `o/plugin-sdk/agent-harness-completion` to deliver
+Bundled harnesses use `aurotrone/plugin-sdk/agent-harness-completion` to deliver
 native child results to the requester:
 
 1. Before publishing the parent registration or starting child work, await

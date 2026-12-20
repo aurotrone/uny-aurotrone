@@ -48,7 +48,7 @@ afterAll(async () => {
 });
 
 async function createPristineFixture() {
-  const parent = await fs.mkdtemp(path.join(os.tmpdir(), "o-feature-pack-seed-"));
+  const parent = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-feature-pack-seed-"));
   pristineParent = parent;
   const rootDir = path.join(parent, "draft-review");
   await runPluginsInitCommand("draft-review", { directory: rootDir, type: "feature" });
@@ -60,7 +60,7 @@ async function createPristineFixture() {
     bundle: true,
     platform: "node",
     format: "esm",
-    external: ["o/*"],
+    external: ["aurotrone/*"],
     logLevel: "silent",
   });
   await fs.writeFile(
@@ -78,7 +78,7 @@ async function createPristineFixture() {
 
 async function fixture() {
   const pristineRoot = await (pristineFixturePromise ??= createPristineFixture());
-  const parent = await fs.mkdtemp(path.join(os.tmpdir(), "o-feature-pack-"));
+  const parent = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-feature-pack-"));
   directories.push(parent);
   const rootDir = path.join(parent, "draft-review");
   await fs.cp(pristineRoot, rootDir, { recursive: true, verbatimSymlinks: true });
@@ -105,14 +105,14 @@ void describe("plugin artifact authoring", () => {
     const { rootDir, parent } = await fixture();
     await fs.appendFile(
       path.join(rootDir, "dist/index.js"),
-      '\nexport const __oCreateRequire = 1; export const createRequire = "author"; export const require = (name) => "local:" + name; export const globalThis = "author-global";\n' +
-        'if (__oCreateRequire !== 1 || createRequire !== "author" || require("value") !== "local:value" || globalThis !== "author-global") throw new Error("Author bindings changed");\n',
+      '\nexport const __aurotroneCreateRequire = 1; export const createRequire = "author"; export const require = (name) => "local:" + name; export const globalThis = "author-global";\n' +
+        'if (__aurotroneCreateRequire !== 1 || createRequire !== "author" || require("value") !== "local:value" || globalThis !== "author-global") throw new Error("Author bindings changed");\n',
     );
     await fs.appendFile(
       path.join(rootDir, "dist/name.cjs"),
-      '\nif (typeof require("o/plugin-sdk/feature-plugin").defineFeaturePlugin !== "function") throw new Error("CommonJS SDK dependency failed");\n',
+      '\nif (typeof require("aurotrone/plugin-sdk/feature-plugin").defineFeaturePlugin !== "function") throw new Error("CommonJS SDK dependency failed");\n',
     );
-    const manifestPath = path.join(rootDir, "o.plugin.json");
+    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
     const sourceManifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
     sourceManifest.skills = ["./skills/demo", "./skills/demo/references"];
     sourceManifest.controlUi.panelIcon = "skills/demo/icon.svg";
@@ -162,12 +162,12 @@ void describe("plugin artifact authoring", () => {
     const metadata = JSON.parse(await fs.readFile(path.join(packageRoot, "package.json"), "utf8"));
     assert.equal(metadata.dependencies, undefined);
     assert.equal(metadata.scripts, undefined);
-    assert.equal(metadata.o.controlUi, undefined);
+    assert.equal(metadata.aurotrone.controlUi, undefined);
     await assert.rejects(fs.stat(path.join(packageRoot, "skills/demo/node_modules")), {
       code: "ENOENT",
     });
     const manifest = JSON.parse(
-      await fs.readFile(path.join(packageRoot, "o.plugin.json"), "utf8"),
+      await fs.readFile(path.join(packageRoot, "aurotrone.plugin.json"), "utf8"),
     );
     assert.ok(
       (await fs.readFile(path.join(packageRoot, manifest.controlUi.entry), "utf8")).includes(
@@ -209,7 +209,7 @@ void describe("plugin artifact authoring", () => {
       })(sourceEntryPath),
     );
     assert.partialDeepStrictEqual(sourceLoaded, {
-      __oCreateRequire: 1,
+      __aurotroneCreateRequire: 1,
       createRequire: "author",
       globalThis: "author-global",
       default: { id: "draft-review" },
@@ -255,7 +255,7 @@ void describe("plugin artifact authoring", () => {
       importMap = false,
     }) => {
       const { rootDir, parent } = await fixture();
-      const manifestPath = path.join(rootDir, "o.plugin.json");
+      const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
       const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
       manifest.skills = [directory];
       await fs.writeFile(manifestPath, JSON.stringify(manifest));
@@ -268,7 +268,7 @@ void describe("plugin artifact authoring", () => {
       await fs.writeFile(path.join(rootDir, ".env"), "PRIVATE_SETTING=local-only\n");
       const packagePath = path.join(rootDir, "package.json");
       const metadata = JSON.parse(await fs.readFile(packagePath, "utf8"));
-      metadata.o.extensions = ["./dist/backend.mjs"];
+      metadata.aurotrone.extensions = ["./dist/backend.mjs"];
       if (importMap) {
         metadata.imports = { "#skill-value": "./skills/demo/value.js" };
         await fs.writeFile(
@@ -338,7 +338,7 @@ void describe("plugin artifact authoring", () => {
     ({ id }) => `packs ${id} with its installed runtime and metadata intact`,
     async ({ id, filename, runtime, setup, inferred = false }) => {
       const parent = await fs.realpath(
-        await fs.mkdtemp(path.join(os.tmpdir(), "o-tool-pack-")),
+        await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tool-pack-")),
       );
       directories.push(parent);
       const rootDir = path.join(parent, "project");
@@ -368,7 +368,7 @@ void describe("plugin artifact authoring", () => {
       const entry = (
         marker: string,
         sharedPath = "./shared.js",
-      ) => `import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+      ) => `import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 import { shared } from ${JSON.stringify(sharedPath)}; shared.ready = true;
 export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name: "Packed tool", description: "Artifact fixture", tools: (tool) => [tool({ name: "artifact_echo", description: "Echo", optional: true, parameters: { type: "object", properties: {} }, execute: async () => ({ ok: true }) })] }), { artifactMarker: ${JSON.stringify(marker)}, shared });`;
       await fs.writeFile(
@@ -396,7 +396,7 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
         );
       }
       await runPluginsBuildCommand({ root: rootDir });
-      const sourceManifest = await fs.readFile(path.join(rootDir, "o.plugin.json"));
+      const sourceManifest = await fs.readFile(path.join(rootDir, "aurotrone.plugin.json"));
       const jsonOutput: unknown[] = [];
       defaultRuntime.writeJson = (value) => jsonOutput.push(value);
       await runPluginsPackCommand({ root: rootDir, json: true });
@@ -408,15 +408,15 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
       const packageDir = path.join(extracted, "package");
       const manifest = JSON.parse(await fs.readFile(path.join(packageDir, "package.json"), "utf8"));
       assert.deepEqual(
-        await fs.readFile(path.join(packageDir, "o.plugin.json")),
+        await fs.readFile(path.join(packageDir, "aurotrone.plugin.json")),
         sourceManifest,
       );
-      assert.deepEqual(manifest.o.compat, packageManifest.o.compat);
+      assert.deepEqual(manifest.aurotrone.compat, packageManifest.aurotrone.compat);
       assert.deepEqual(
         await validatePackageExtensionEntriesForInstall({
           packageDir,
           manifest,
-          extensions: manifest.o.extensions,
+          extensions: manifest.aurotrone.extensions,
         }),
         { ok: true },
       );
@@ -429,7 +429,7 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
       };
       const [entryPath] = resolvePackageRuntimeExtensionSources({
         ...resolution,
-        extensions: manifest.o.extensions,
+        extensions: manifest.aurotrone.extensions,
       });
       const loaded = await loadToolPlugin({ rootDir: packageDir, entryPath: entryPath! });
       assert.partialDeepStrictEqual(loaded.entry, {
@@ -451,7 +451,7 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
         };
         const [sourceEntryPath] = resolvePackageRuntimeExtensionSources({
           ...sourceResolution,
-          extensions: manifest.o.extensions,
+          extensions: manifest.aurotrone.extensions,
         });
         const setupPath = resolvePackageSetupSource(sourceResolution);
         assert.ok(setupPath);
@@ -496,7 +496,7 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
       bundle: true,
       platform: "node",
       format: "esm",
-      external: ["o/*"],
+      external: ["aurotrone/*"],
       write: false,
       logLevel: "silent",
     });
@@ -540,7 +540,7 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
   void it("packs standard-builder lazy chunks for use without source or dependencies", async () => {
     const { rootDir, parent } = await fixture();
     const metadata = JSON.parse(await fs.readFile(path.join(rootDir, "package.json"), "utf8"));
-    const source = path.resolve(rootDir, metadata.o.controlUi);
+    const source = path.resolve(rootDir, metadata.aurotrone.controlUi);
     await fs.writeFile(
       source,
       'export async function loadPage() { return (await import("./lazy-page.js")).page; }',
@@ -557,7 +557,7 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
     await extract({ file: archive, cwd: extracted, strict: true });
     const packageRoot = path.join(extracted, "package");
     const manifest = JSON.parse(
-      await fs.readFile(path.join(packageRoot, "o.plugin.json"), "utf8"),
+      await fs.readFile(path.join(packageRoot, "aurotrone.plugin.json"), "utf8"),
     );
     const assets = await fs.readdir(path.dirname(path.join(packageRoot, manifest.controlUi.entry)));
     assert.ok(assets.some((name) => name.startsWith("chunk-")));
@@ -572,9 +572,9 @@ export default Object.assign(defineToolPlugin({ id: ${JSON.stringify(id)}, name:
     const { rootDir, parent } = await fixture();
     const packagePath = path.join(rootDir, "package.json");
     const metadata = JSON.parse(await fs.readFile(packagePath, "utf8"));
-    delete metadata.o.controlUi;
+    delete metadata.aurotrone.controlUi;
     await fs.writeFile(packagePath, JSON.stringify(metadata));
-    const manifestPath = path.join(rootDir, "o.plugin.json");
+    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
     const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
     const directory = "dist/control-ui/prebuilt";
     manifest.controlUi = {

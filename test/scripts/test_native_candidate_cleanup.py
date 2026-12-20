@@ -23,7 +23,7 @@ class NativeCandidateCleanupTest(unittest.TestCase):
             if args[2:4] == ("network", "inspect"):
                 return subprocess.CompletedProcess(args, 1, b"", b"not found")
             if args[2:4] == ("volume", "inspect"):
-                info = [{"Labels": {"org.o.native-candidate": owner}}]
+                info = [{"Labels": {"org.aurotrone.native-candidate": owner}}]
                 return subprocess.CompletedProcess(args, 0, json.dumps(info).encode(), b"")
             self.assertEqual(args[2:4], ("volume", "rm"))
             self.assertIn("cleanup: docker volume rm started", log.getvalue())

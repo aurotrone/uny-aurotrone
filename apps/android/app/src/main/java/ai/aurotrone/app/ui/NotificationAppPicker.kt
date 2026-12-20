@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.node.DeviceNotificationListenerService
+import ai.aurotrone.app.node.DeviceNotificationListenerService
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager

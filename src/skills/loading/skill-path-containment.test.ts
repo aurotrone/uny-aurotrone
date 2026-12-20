@@ -28,7 +28,7 @@ async function link(target: string, destination: string, type: "dir" | "file" = 
   return destination;
 }
 
-const fixture = useLoadingFixture("o-skills-skill-path-containment-", true);
+const fixture = useLoadingFixture("aurotrone-skills-skill-path-containment-", true);
 let caseIndex = 0;
 
 const newDir = () => fixture.createDir();
@@ -92,7 +92,7 @@ it("rejects hardlinked workspace skills while preserving ordinary files", async 
   const entries = load(workspace);
 
   expect(entries.map(({ skill: { name, source } }) => ({ name, source }))).toEqual([
-    { name: accepted, source: "o-workspace" },
+    { name: accepted, source: "aurotrone-workspace" },
   ]);
   expectWarning(warn, "Skipping invalid skill:", rejected);
   expect(warningLine(warn)).toMatch(/hardlink/iu);
@@ -101,7 +101,7 @@ it("rejects hardlinked workspace skills while preserving ordinary files", async 
 function discoveredNames(
   workspace: string,
   extraDirs: string[] = [],
-  limits: NonNullable<import("../../config/types.o.js").OConfig["skills"]> = {},
+  limits: NonNullable<import("../../config/types.aurotrone.js").AurotroneConfig["skills"]> = {},
 ) {
   return load(workspace, {
     config: { skills: { load: { extraDirs }, ...limits } },
@@ -274,7 +274,7 @@ describe.runIf(process.platform !== "win32")("symlink containment", () => {
       warn,
       "Skipping escaped skill path outside its configured root:",
       "reason=symlink-escape",
-      "source=o-workspace",
+      "source=aurotrone-workspace",
       `root=${path.join(workspace, "skills")}`,
       `requested=${requested}`,
       "resolved=",
@@ -307,7 +307,7 @@ describe.runIf(process.platform !== "win32")("symlink containment", () => {
       expectWarning(
         warn,
         "Skipping escaped skill path outside its configured root:",
-        `source=o-${source}`,
+        `source=aurotrone-${source}`,
         source === "bundled" ? "reason=bundled-symlink-escape" : "reason=symlink-escape",
       );
       if (source === "bundled") {

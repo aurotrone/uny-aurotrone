@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import * as history from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import { SessionMetadataUnavailableError } from "../state/session-metadata-unavailable-error.js";
 import {
   createFixture,
@@ -24,7 +24,7 @@ const {
   readSessionMessagesMock,
   resolvePlaybackTranscodeMock,
 } = vi.hoisted(() => ({
-  getRuntimeConfigMock: vi.fn<() => OConfig>(() => ({})),
+  getRuntimeConfigMock: vi.fn<() => AurotroneConfig>(() => ({})),
   authorizeGatewayHttpRequestOrReplyMock: vi.fn(),
   resolveSharedSecretHttpOperatorScopesMock: vi.fn(),
   resolveOpenAiCompatibleHttpSenderIsOwnerMock: vi.fn(),
@@ -80,7 +80,7 @@ describe("managed media response authority", () => {
       const { attachmentId, sessionKey, originalPath } = await createFixture(stateDir);
       const url = `/api/chat/media/outgoing/${encodeURIComponent(sessionKey)}/${attachmentId}/full`;
       readSessionMessagesMock.mockResolvedValue([
-        { content: [{ type: "image", url }], __o: { id: "msg-1" } },
+        { content: [{ type: "image", url }], __aurotrone: { id: "msg-1" } },
       ]);
       authorizeGatewayHttpRequestOrReplyMock.mockResolvedValue({});
       resolveSharedSecretHttpOperatorScopesMock.mockReturnValue(["operator.read"]);
@@ -132,7 +132,7 @@ describe("managed media response authority", () => {
         ]);
         if (outcome === "retired") {
           expect(databasePath).toBeDefined();
-          closing = closeOAgentDatabaseByPathAsync(databasePath!);
+          closing = closeAurotroneAgentDatabaseByPathAsync(databasePath!);
         }
         gate.release();
         if (outcome === "schema-missing") {

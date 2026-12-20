@@ -2,14 +2,14 @@ import CryptoKit
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 /// The Mac's member join: paste an owner's invite, send the redemption, wait as pending and join
 /// with the invite's role and no node; or, already a member, approve this Mac from another of the
 /// member's devices. Discovery is scripted; no Keychain or app state is touched.
 @MainActor
-struct OnboardingOIDMemberJoinTests {
-    private static let configuration = MacOIDConfiguration(
+struct OnboardingAurotroneIDMemberJoinTests {
+    private static let configuration = MacAurotroneIDConfiguration(
         issuer: URL(string: "https://id.example.test/api/auth")!,
         clientID: "fixture-client",
         discoveryOrigin: URL(string: "https://discovery.example.test")!)
@@ -18,12 +18,12 @@ struct OnboardingOIDMemberJoinTests {
 
     /// What one test observes of the service's effects.
     private final class Effects {
-        var installed: [MacOIDDevice] = []
+        var installed: [MacAurotroneIDDevice] = []
         var forgotten: [UUID] = []
         var joined: [String] = []
-        var saved: OIDDiscoverySession?
+        var saved: AurotroneIDDiscoverySession?
         var clipboard: String?
-        var staged: [UUID: OIDCanonicalJSON] = [:]
+        var staged: [UUID: AurotroneIDCanonicalJSON] = [:]
         var now = Date(timeIntervalSince1970: 1_800_000_000)
     }
 
@@ -32,8 +32,8 @@ struct OnboardingOIDMemberJoinTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let http = MemberDiscovery()
         let effects = Effects()
-        let digest = OIDNodeIdentity.base64URL(Data(repeating: 1, count: 32))
-        let secret = OIDNodeIdentity.base64URL(Data(repeating: 2, count: 32))
+        let digest = AurotroneIDNodeIdentity.base64URL(Data(repeating: 1, count: 32))
+        let secret = AurotroneIDNodeIdentity.base64URL(Data(repeating: 2, count: 32))
         effects.clipboard = "https://\(Self.auro)/join#v=2&auroId=test&generation=g1&bindingDigest=\(digest)" +
             "&inviteId=be6d608a-6460-4a87-83f6-7b40a3dbc31e&secret=\(secret)"
         let service = Self.service(http: http, effects: effects, defaults: defaults)
@@ -42,17 +42,17 @@ struct OnboardingOIDMemberJoinTests {
         #expect(try await service.perform(.pasteInvite) == .memberRequest(
             auro: Self.auro, device: "Fixture Mac", account: "bob@example.test"))
         #expect(await http.redemptions == 0)
-        let store = MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database())
+        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database())
         let step = try await service.perform(.requestJoin)
         let pending = try #require(store.pendingJoin())
         let code = try #require(pending.comparisonCode)
         #expect(step == .memberPending(auro: Self.auro, device: "Fixture Mac", code: code))
-        let before = try OIDV2Join.resume(
+        let before = try AurotroneIDV2Join.resume(
             record: #require(effects.staged[pending.deviceEnrollmentID]), origin: Self.configuration.discoveryOrigin)
         #expect(!before.submitted)
         await #expect(throws: URLError.self) { try await service.perform(.checkApproval) }
         service.cancel()
-        let after = try OIDV2Join.resume(
+        let after = try AurotroneIDV2Join.resume(
             record: #require(effects.staged[pending.deviceEnrollmentID]), origin: Self.configuration.discoveryOrigin)
         #expect(after.submitted)
         #expect(before.peerKey == after.peerKey)
@@ -80,14 +80,14 @@ struct OnboardingOIDMemberJoinTests {
         #expect(try await service.perform(.pasteInvite) == .memberRequest(
             auro: Self.auro, device: "Fixture Mac", account: "bob@example.test"))
         #expect(try await service.perform(.requestJoin) == .memberPending(auro: Self.auro, device: "Fixture Mac"))
-        let pending = try #require(MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database())
+        let pending = try #require(MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database())
             .pendingJoin())
         #expect(pending.auroID == Self.auroID && pending.accountID == "acct_bob")
         #expect(await http.redemptions == 1)
         #expect(effects.saved?.token == "ds_member")
         #expect(effects.saved?.refreshToken == "fixture-refresh")
 
-        let model = OnboardingOIDModel(service: service, onJoined: { effects.joined.append($0) })
+        let model = OnboardingAurotroneIDModel(service: service, onJoined: { effects.joined.append($0) })
         await model.perform(.retry)?.value
         for _ in 0..<200 where effects.installed.isEmpty {
             try await Task.sleep(for: .milliseconds(5))
@@ -101,7 +101,7 @@ struct OnboardingOIDMemberJoinTests {
         #expect(device.admission == .member)
         #expect(device.memberAccountID == "acct_bob")
         #expect(effects.joined == [Self.auro])
-        #expect(MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
+        #expect(MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
         model.cancel()
     }
 
@@ -164,11 +164,11 @@ struct OnboardingOIDMemberJoinTests {
         _ = try await first.perform(.pasteInvite)
         _ = try await first.perform(.requestJoin)
         first.cancel()
-        let pending = try #require(MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database())
+        let pending = try #require(MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database())
             .pendingJoin())
         #expect(effects.forgotten.isEmpty)
 
-        let owned = try ownsV2 ? [MacOIDV2SessionTests.listing()] : []
+        let owned = try ownsV2 ? [MacAurotroneIDV2SessionTests.listing()] : []
         let reopened = Self.service(
             http: MemberDiscovery(account: account, owned: owned),
             effects: effects,
@@ -188,10 +188,10 @@ struct OnboardingOIDMemberJoinTests {
             #expect(cancelled == .problem(.notInvited(account: "bob@example.test")))
         }
         #expect(effects.forgotten == [pending.deviceEnrollmentID])
-        #expect(MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
+        #expect(MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
 
         // Another account's sign-in does not pick up someone else's request.
-        let store = MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database())
+        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database())
         store.savePendingJoin(pending)
         let other = Self.service(http: MemberDiscovery(account: "acct_other"), effects: effects, defaults: defaults)
         #expect(try await other.perform(.signIn) == .problem(.notInvited(account: "bob@example.test")))
@@ -202,7 +202,7 @@ struct OnboardingOIDMemberJoinTests {
         let (defaults, suite) = try Self.defaults()
         defer { defaults.removePersistentDomain(forName: suite) }
         let effects = Effects()
-        let store = MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database())
+        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database())
         let deviceID = UUID()
         store.savePendingJoin(.init(
             hostname: Self.auro,
@@ -238,7 +238,7 @@ struct OnboardingOIDMemberJoinTests {
         _ = try await service.perform(.signIn)
         _ = try await service.perform(.joinWithInvite)
         _ = try await service.perform(.pasteInvite)
-        let store = MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database())
+        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database())
         if refused {
             #expect(try await service.perform(.requestJoin) == .problem(.inviteInvalid))
             #expect(store.pendingJoin() == nil)
@@ -265,7 +265,7 @@ struct OnboardingOIDMemberJoinTests {
         _ = try await service.perform(.joinWithInvite)
         _ = try await service.perform(.pasteInvite)
         await #expect(throws: URLError.self) { try await service.perform(.requestJoin) }
-        #expect(MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
+        #expect(MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
         effects.clipboard = nil
         // Ask to join again, without pasting: the same invite is sent once the lookup works.
         #expect(try await service.perform(.requestJoin) == .memberPending(auro: Self.auro, device: "Fixture Mac"))
@@ -284,7 +284,7 @@ struct OnboardingOIDMemberJoinTests {
         _ = try await service.perform(.pasteInvite)
         await #expect(throws: URLError.self) { try await service.perform(.requestJoin) }
         // Nothing reached the auro: no pending request, and that attempt's keys are gone.
-        #expect(MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
+        #expect(MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database()).pendingJoin() == nil)
         #expect(effects.forgotten.count == 1)
         #expect(await http.redemptions == 0)
         #expect(try await service.perform(.requestJoin) == .memberPending(auro: Self.auro, device: "Fixture Mac"))
@@ -303,13 +303,13 @@ struct OnboardingOIDMemberJoinTests {
     }
 
     /// The fixture auro's root key.
-    private nonisolated static func root() throws -> OIDNodeIdentity {
-        try OIDNodeIdentity(seed: Data(repeating: 9, count: 32))
+    private nonisolated static func root() throws -> AurotroneIDNodeIdentity {
+        try AurotroneIDNodeIdentity(seed: Data(repeating: 9, count: 32))
     }
 
     private static func link() throws -> String {
-        let fp = try OIDStatement.fingerprint(self.root().signingKey).dropFirst(3)
-        let secret = OIDNodeIdentity.base64URL(Data(repeating: 7, count: 32))
+        let fp = try AurotroneIDStatement.fingerprint(self.root().signingKey).dropFirst(3)
+        let secret = AurotroneIDNodeIdentity.base64URL(Data(repeating: 7, count: 32))
         return "https://\(self.auro)/join#i=00112233445566778899aabbccddeeff.\(secret)&r=\(fp)"
     }
 
@@ -317,10 +317,10 @@ struct OnboardingOIDMemberJoinTests {
         http: MemberDiscovery,
         effects: Effects,
         defaults: UserDefaults,
-        approveWhileWaiting: Bool = false) -> OnboardingOIDSignInService
+        approveWhileWaiting: Bool = false) -> OnboardingAurotroneIDSignInService
     {
         let database = self.database()
-        return OnboardingOIDSignInService(
+        return OnboardingAurotroneIDSignInService(
             configuration: self.configuration,
             databaseURL: database,
             nodeInvitations: OnboardingNodeInvitationService(
@@ -341,10 +341,10 @@ struct OnboardingOIDMemberJoinTests {
                 trustStore: { _, _ in TrustStore() },
                 readKitFile: { nil },
                 readInviteLink: { effects.clipboard },
-                store: MacOIDDeviceStore(defaults: defaults, databaseURL: database),
+                store: MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: database),
                 stageJoin: { join, id, origin in effects.staged[id] = join.pendingRecord(origin: origin) },
                 resumeJoin: { id, origin in
-                    try OIDV2Join.resume(record: #require(effects.staged[id]), origin: origin)
+                    try AurotroneIDV2Join.resume(record: #require(effects.staged[id]), origin: origin)
                 },
                 savedSession: { effects.saved },
                 saveSession: { effects.saved = $0 },
@@ -358,31 +358,31 @@ struct OnboardingOIDMemberJoinTests {
     }
 
     /// Deterministic per-enrollment seeds, so a resumed request finds the same W.
-    private struct MemoryKey: OIDNodeIdentityStore {
+    private struct MemoryKey: AurotroneIDNodeIdentityStore {
         let id: UUID
-        let purpose: OIDKeyPurpose
+        let purpose: AurotroneIDKeyPurpose
         func loadOrCreateSeed() async throws -> Data {
             Data(SHA256.hash(data: Data((self.id.uuidString + self.purpose.rawValue).utf8)))
         }
     }
 
-    private actor TrustStore: OIDNodeTrustStore {
-        var observed: OIDNodeTrustState?
-        func load(hostname _: String) -> OIDNodeTrustState? {
+    private actor TrustStore: AurotroneIDNodeTrustStore {
+        var observed: AurotroneIDNodeTrustState?
+        func load(hostname _: String) -> AurotroneIDNodeTrustState? {
             self.observed
         }
 
-        func observe(hostname _: String, state: OIDNodeTrustState) throws {
-            self.observed = try OIDNodeTrust.mergeObservation(state, with: self.observed)
+        func observe(hostname _: String, state: AurotroneIDNodeTrustState) throws {
+            self.observed = try AurotroneIDNodeTrust.mergeObservation(state, with: self.observed)
         }
 
-        func prepareEnrollment(_ request: OIDEnrollmentTrustRequest) throws {
+        func prepareEnrollment(_ request: AurotroneIDEnrollmentTrustRequest) throws {
             if let replacement = try request.replacement(for: self.observed) {
                 self.observed = replacement
             }
         }
 
-        func commit(_ target: OIDNodeTrustTarget) throws {
+        func commit(_ target: AurotroneIDNodeTrustTarget) throws {
             self.observed = target.state
         }
     }
@@ -390,9 +390,9 @@ struct OnboardingOIDMemberJoinTests {
     /// Discovery for an invitee: a join ticket names the auro, and once an owner approves, the
     /// account lists it and its snapshot names the redeemed W as a member. For an existing `member`,
     /// it also plays the member's other device approving this Mac over SAS.
-    private actor MemberDiscovery: OIDNodeEnrollmentHTTP {
+    private actor MemberDiscovery: AurotroneIDNodeEnrollmentHTTP {
         private let account: String
-        private let owned: [OIDCanonicalJSON]
+        private let owned: [AurotroneIDCanonicalJSON]
         private(set) var v2Requests = 0
         private let member: Bool
         private let gateway = Curve25519.Signing.PrivateKey()
@@ -402,8 +402,8 @@ struct OnboardingOIDMemberJoinTests {
 
         private let mailFailure: MailFailure?
         private var peer: String?
-        private var start: [String: OIDCanonicalJSON]?
-        private var inbox: [OIDCanonicalJSON] = []
+        private var start: [String: AurotroneIDCanonicalJSON]?
+        private var inbox: [AurotroneIDCanonicalJSON] = []
         private(set) var redemptions = 0
         private(set) var auros = 0
         private(set) var recipients: [String] = []
@@ -413,7 +413,7 @@ struct OnboardingOIDMemberJoinTests {
 
         init(
             account: String = "acct_bob",
-            owned: [OIDCanonicalJSON] = [],
+            owned: [AurotroneIDCanonicalJSON] = [],
             member: Bool = false,
             mailFailure: MailFailure? = nil,
             lookupFailures: Int = 0,
@@ -431,9 +431,9 @@ struct OnboardingOIDMemberJoinTests {
             self.role = role
         }
 
-        func send(_ request: URLRequest) async throws -> OIDNodeEnrollmentHTTPResponse {
-            let json = { (value: OIDCanonicalJSON) in
-                OIDNodeEnrollmentHTTPResponse(status: 200, body: value.encoded)
+        func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
+            let json = { (value: AurotroneIDCanonicalJSON) in
+                AurotroneIDNodeEnrollmentHTTPResponse(status: 200, body: value.encoded)
             }
             let listed = self.role != nil && self.peer != nil
             switch (request.httpMethod ?? "GET", request.url?.path ?? "") {
@@ -452,9 +452,9 @@ struct OnboardingOIDMemberJoinTests {
                 throw URLError(.networkConnectionLost)
             case ("GET", "/v1/auros"):
                 self.auros += 1
-                let auros: [OIDCanonicalJSON] = listed || self.member ? [.object([
-                    "auro_id": .string(OnboardingOIDMemberJoinTests.auroID),
-                    "hostname": .string(OnboardingOIDMemberJoinTests.auro),
+                let auros: [AurotroneIDCanonicalJSON] = listed || self.member ? [.object([
+                    "auro_id": .string(OnboardingAurotroneIDMemberJoinTests.auroID),
+                    "hostname": .string(OnboardingAurotroneIDMemberJoinTests.auro),
                     "relationship": .string("member"), "role": .string(self.role ?? "operator"),
                     "online": .bool(true),
                 ])] : []
@@ -465,7 +465,7 @@ struct OnboardingOIDMemberJoinTests {
             case ("POST", "/v1/join-tickets"):
                 return json(.object([
                     "ticket": .string("dt_unused"), "origin": .string("https://unused.example.test"),
-                    "expires_at": .integer(1), "auro_id": .string(OnboardingOIDMemberJoinTests.auroID),
+                    "expires_at": .integer(1), "auro_id": .string(OnboardingAurotroneIDMemberJoinTests.auroID),
                 ]))
             case ("POST", "/v1/devices") where self.bindFailures > 0:
                 self.bindFailures -= 1
@@ -481,12 +481,12 @@ struct OnboardingOIDMemberJoinTests {
                 if messages.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
                 return json(.object(["messages": .array(messages), "cursor": .string("1")]))
             case let ("POST", path) where path.hasSuffix("/mailbox") && self.member:
-                let mail = try OIDCanonicalJSON.parse(request.httpBody ?? Data()).fields(["to", "payload"])
+                let mail = try AurotroneIDCanonicalJSON.parse(request.httpBody ?? Data()).fields(["to", "payload"])
                 try self.recipients.append(mail["to"]!.text())
                 try self.approve(mail["payload"]!.fields(["kind", "request_id", "step", "data"]))
                 return json(.object([:]))
             case let ("POST", path) where path.hasSuffix("/mailbox"):
-                let payload = try OIDCanonicalJSON.parse(request.httpBody ?? Data())
+                let payload = try AurotroneIDCanonicalJSON.parse(request.httpBody ?? Data())
                     .fields(["to", "payload"])["payload"]!.fields(["kind", "redemption"])
                 let body = try payload["redemption"]!.fields(["v", "type", "body", "signer", "alg", "sig"])["body"]!
                 let fields = try body.fields([
@@ -507,12 +507,12 @@ struct OnboardingOIDMemberJoinTests {
 
         /// The member's other device E: accept the request, then add N to the account (the snapshot
         /// lists it) and seal the pin with no certificate.
-        private func approve(_ payload: [String: OIDCanonicalJSON]) throws {
+        private func approve(_ payload: [String: AurotroneIDCanonicalJSON]) throws {
             guard case let .object(data) = payload["data"]! else { return }
             let requestID = try payload["request_id"]!.text()
-            let approver = try OIDNodeIdentity(seed: Data(repeating: 8, count: 32))
-            let reply = { (step: String, data: [String: OIDCanonicalJSON]) in
-                OIDCanonicalJSON.object([
+            let approver = try AurotroneIDNodeIdentity(seed: Data(repeating: 8, count: 32))
+            let reply = { (step: String, data: [String: AurotroneIDCanonicalJSON]) in
+                AurotroneIDCanonicalJSON.object([
                     "message_id": .string(UUID().uuidString), "to": .string("fp:n"),
                     "payload": .object([
                         "kind": .string("enrollment"), "request_id": .string(requestID), "step": .string(step),
@@ -525,7 +525,7 @@ struct OnboardingOIDMemberJoinTests {
                 self.start = data
                 self.peer = try data["peer_key"]!.text()
                 self.inbox.append(reply("accept", [
-                    "eph_pub": .string(OIDNodeIdentity.hex(self.ephemeralE.publicKey.rawRepresentation)),
+                    "eph_pub": .string(AurotroneIDNodeIdentity.hex(self.ephemeralE.publicKey.rawRepresentation)),
                     "device_pub": .string(approver.signingKey),
                 ]))
             case "key":
@@ -533,64 +533,64 @@ struct OnboardingOIDMemberJoinTests {
                 let commit = try start["commit"]!.text()
                 start["commit"] = nil
                 start["request_id"] = .string(requestID)
-                let ephN = try OIDNodeIdentity.unhex(data["eph_pub"]!.text())
+                let ephN = try AurotroneIDNodeIdentity.unhex(data["eph_pub"]!.text())
                 let shared = try self.ephemeralE.sharedSecretFromKeyAgreement(with: .init(rawRepresentation: ephN))
                     .withUnsafeBytes { Data($0) }
-                let transcript = Data(SHA256.hash(data: OIDCanonicalJSON.object([
+                let transcript = Data(SHA256.hash(data: AurotroneIDCanonicalJSON.object([
                     "start": .object(start), "commit": .string(commit),
-                    "eph_e": .string(OIDNodeIdentity.hex(self.ephemeralE.publicKey.rawRepresentation)),
-                    "eph_n": .string(OIDNodeIdentity.hex(ephN)), "device_pub_e": .string(approver.signingKey),
+                    "eph_e": .string(AurotroneIDNodeIdentity.hex(self.ephemeralE.publicKey.rawRepresentation)),
+                    "eph_n": .string(AurotroneIDNodeIdentity.hex(ephN)), "device_pub_e": .string(approver.signingKey),
                 ]).encoded))
                 let key = HKDF<SHA256>.deriveKey(
                     inputKeyMaterial: SymmetricKey(data: shared),
                     salt: Data(),
-                    info: Data(("o/sas-mac/v1" + OIDNodeIdentity.hex(transcript)).utf8),
+                    info: Data(("aurotrone/sas-mac/v1" + AurotroneIDNodeIdentity.hex(transcript)).utf8),
                     outputByteCount: 32)
                 let descriptor = try self.descriptor().fields([
                     "v", "auro_id", "transport", "relay_url", "root_pub", "binding", "published_at",
                 ])
-                let handoff = OIDCanonicalJSON.object([
+                let handoff = AurotroneIDCanonicalJSON.object([
                     "root_pub": descriptor["root_pub"]!, "binding": descriptor["binding"]!, "cert": .null,
                 ])
                 let box = try AES.GCM.seal(handoff.encoded, using: key)
                 self.role = "operator"
                 self.inbox.append(reply("sealed", [
-                    "nonce": .string(OIDNodeIdentity.hex(box.nonce)),
-                    "ciphertext": .string(OIDNodeIdentity.hex(box.ciphertext + box.tag)),
+                    "nonce": .string(AurotroneIDNodeIdentity.hex(box.nonce)),
+                    "ciphertext": .string(AurotroneIDNodeIdentity.hex(box.ciphertext + box.tag)),
                 ]))
             default: break
             }
         }
 
-        private func descriptor() throws -> OIDCanonicalJSON {
-            let root = try OnboardingOIDMemberJoinTests.root()
+        private func descriptor() throws -> AurotroneIDCanonicalJSON {
+            let root = try OnboardingAurotroneIDMemberJoinTests.root()
             let now = Int64(Date().timeIntervalSince1970)
-            let binding = try OIDStatement.sign(
+            let binding = try AurotroneIDStatement.sign(
                 "ServerBinding",
                 body: .object([
-                    "auro_id": .string(OnboardingOIDMemberJoinTests
+                    "auro_id": .string(OnboardingAurotroneIDMemberJoinTests
                         .auroID),
-                    "hostname": .string(OnboardingOIDMemberJoinTests
+                    "hostname": .string(OnboardingAurotroneIDMemberJoinTests
                         .auro),
                     "k_srv": .string("iroh:" + String(
                         repeating: "5",
                         count: 64)),
-                    "k_gw": .string("ed25519:" + OIDNodeIdentity
+                    "k_gw": .string("ed25519:" + AurotroneIDNodeIdentity
                         .hex(self.gateway.publicKey.rawRepresentation)),
                     "binding_seq": .integer(1), "root_epoch": .integer(1),
                     "issued_at": .integer(now),
                 ]),
                 signer: root)
             return .object([
-                "v": .integer(1), "auro_id": .string(OnboardingOIDMemberJoinTests.auroID),
+                "v": .integer(1), "auro_id": .string(OnboardingAurotroneIDMemberJoinTests.auroID),
                 "transport": .string("iroh"), "relay_url": .string("https://relay.example.test"),
                 "root_pub": .string(root.signingKey), "binding": binding, "published_at": .integer(now),
             ])
         }
 
-        private func snapshot() throws -> OIDCanonicalJSON {
-            let body = OIDCanonicalJSON.object([
-                "auro_id": .string(OnboardingOIDMemberJoinTests.auroID), "seq": .integer(2),
+        private func snapshot() throws -> AurotroneIDCanonicalJSON {
+            let body = AurotroneIDCanonicalJSON.object([
+                "auro_id": .string(OnboardingAurotroneIDMemberJoinTests.auroID), "seq": .integer(2),
                 "binding_seq": .integer(1), "issued_at": .integer(Int64(Date().timeIntervalSince1970)),
                 "owner_devices": .array([]), "owner_peer_keys": .array([]), "node_peer_keys": .array([]),
                 "members": .array([.object([
@@ -600,11 +600,11 @@ struct OnboardingOIDMemberJoinTests {
                 "protocols": .object(["statement": .array([.integer(1)]), "descriptor": .array([.integer(1)])]),
             ])
             let signature = try self.gateway.signature(
-                for: Data("o/MembershipSnapshot/v1\0".utf8) + body.encoded)
+                for: Data("aurotrone/MembershipSnapshot/v1\0".utf8) + body.encoded)
             return .object([
                 "v": .integer(1), "type": .string("MembershipSnapshot"), "body": body,
-                "signer": .string("ed25519:" + OIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)),
-                "alg": .string("ed25519"), "sig": .string(OIDNodeIdentity.base64URL(signature)),
+                "signer": .string("ed25519:" + AurotroneIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)),
+                "alg": .string("ed25519"), "sig": .string(AurotroneIDNodeIdentity.base64URL(signature)),
             ])
         }
     }

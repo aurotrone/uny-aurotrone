@@ -1,19 +1,19 @@
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderPlugin,
   SpeechSynthesisRequest,
-} from "o/plugin-sdk/speech-core";
+} from "aurotrone/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asFiniteNumber,
   asOptionalRecord,
   filterStringRecord,
   normalizeOptionalString as trimToUndefined,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { AZURE_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 // Profiles select the file codec. Azure's sample rate and encoding stay provider-owned.
@@ -83,7 +83,7 @@ async function azureSpeechTTS(req: SpeechSynthesisRequest, outputFormatOverride?
     throw new Error("Azure Speech API key missing");
   }
   const { resolveGeneratedMediaMaxBytes } =
-    await import("o/plugin-sdk/media-generation-runtime");
+    await import("aurotrone/plugin-sdk/media-generation-runtime");
   const text = req.text;
   const outputFormat =
     outputFormatOverride ??
@@ -94,9 +94,9 @@ async function azureSpeechTTS(req: SpeechSynthesisRequest, outputFormatOverride?
   const voice = voiceOverride ?? config.voice;
   const url = azureSpeechUrl({ ...config, path: "/cognitiveservices/v1" });
   const { assertOkOrThrowProviderError, readProviderBinaryResponse } =
-    await import("o/plugin-sdk/provider-http");
+    await import("aurotrone/plugin-sdk/provider-http");
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("o/plugin-sdk/ssrf-runtime");
+    await import("aurotrone/plugin-sdk/ssrf-runtime");
   const { response, release } = await fetchWithSsrFGuard({
     url,
     init: {
@@ -282,9 +282,9 @@ export function buildAzureSpeechProvider(): SpeechProviderPlugin {
       });
       const timeoutMs = config?.timeoutMs ?? req.timeoutMs;
       const { assertOkOrThrowProviderError, readProviderJsonResponse } =
-        await import("o/plugin-sdk/provider-http");
+        await import("aurotrone/plugin-sdk/provider-http");
       const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-        await import("o/plugin-sdk/ssrf-runtime");
+        await import("aurotrone/plugin-sdk/ssrf-runtime");
       const { response, release } = await fetchWithSsrFGuard({
         url,
         init: {

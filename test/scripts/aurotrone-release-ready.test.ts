@@ -29,12 +29,12 @@ import {
   buildReleaseExecutionPlanArtifact,
   composeReleaseAttemptJobs,
 } from "../../scripts/full-release-validation-policy.mjs";
-import { validateOCorePostpublishEvidence } from "../../scripts/o-core-postpublish.mjs";
+import { validateAurotroneCorePostpublishEvidence } from "../../scripts/aurotrone-core-postpublish.mjs";
 import {
   readyArtifactName,
   validateReadyRelease,
   validateReleaseButtonInputs,
-} from "../../scripts/o-release-ready.mjs";
+} from "../../scripts/aurotrone-release-ready.mjs";
 import { preparedNpmArtifactName } from "../../scripts/plugin-npm-prepared-release.mjs";
 import { expectedChildDispatches } from "../../scripts/release-ci-summary.mjs";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -43,7 +43,7 @@ import {
   qualificationBaselinesJson,
 } from "./release-qualification-admission.test-support.js";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const SOURCE_SHA = "a".repeat(40);
 const TOOLING_SHA = "b".repeat(40);
 const TOOLING = {
@@ -86,7 +86,7 @@ function descriptor(target: "npm" | "aurohub") {
 
 function readyRelease() {
   return {
-    schema: "o.release-ready/v1",
+    schema: "aurotrone.release-ready/v1",
     repository: REPOSITORY,
     sourceSha: SOURCE_SHA,
     tooling: { ...TOOLING },
@@ -98,7 +98,7 @@ function readyRelease() {
 function readinessDescriptor() {
   return {
     ...descriptor("npm"),
-    workflowPath: ".github/workflows/o-release-prepare.yml",
+    workflowPath: ".github/workflows/aurotrone-release-prepare.yml",
     artifactName: readyArtifactName(SOURCE_SHA, 300, 1),
   };
 }
@@ -106,13 +106,13 @@ function readinessDescriptor() {
 function publicationRequest(ready = readyRelease(), resumeRunId = "") {
   const effectiveInputs = {
     ...ready.inputs,
-    ...(resumeRunId ? { o_npm_resume_run_id: resumeRunId } : {}),
+    ...(resumeRunId ? { aurotrone_npm_resume_run_id: resumeRunId } : {}),
     prepared_plugins: JSON.stringify(ready.plugins),
   };
   return {
-    schema: "o.release-dispatch/v1",
+    schema: "aurotrone.release-dispatch/v1",
     repository: REPOSITORY,
-    workflowPath: ".github/workflows/o-release-publish.yml",
+    workflowPath: ".github/workflows/aurotrone-release-publish.yml",
     workflowEvent: "workflow_dispatch",
     state: "acknowledged",
     button: { runId: 900, runAttempt: 1 },
@@ -123,7 +123,7 @@ function publicationRequest(ready = readyRelease(), resumeRunId = "") {
       repository: REPOSITORY,
       runId: 700,
       runAttempt: 1,
-      workflowPath: ".github/workflows/o-release-publish.yml",
+      workflowPath: ".github/workflows/aurotrone-release-publish.yml",
       workflowEvent: "workflow_dispatch",
       workflowHeadBranch: TOOLING.ref,
       workflowSha: TOOLING_SHA,
@@ -132,7 +132,7 @@ function publicationRequest(ready = readyRelease(), resumeRunId = "") {
     tooling: TOOLING,
     preparedArtifact: readinessDescriptor(),
     inputs: effectiveInputs,
-    oNpmResumeRunId: effectiveInputs.o_npm_resume_run_id ?? null,
+    aurotroneNpmResumeRunId: effectiveInputs.aurotrone_npm_resume_run_id ?? null,
   };
 }
 
@@ -211,12 +211,12 @@ describe("release readiness contract", () => {
       releasePublishRunId: String(expected.parentRunId),
       npmRegistrySignaturesVerified: true,
       npmProvenanceAttestationMatched: true,
-      oNpmIntegrity: "sha512-synthetic",
-      oNpmTarball: "https://registry.npmjs.org/o/-/o-2026.9.2-beta.1.tgz",
+      aurotroneNpmIntegrity: "sha512-synthetic",
+      aurotroneNpmTarball: "https://registry.npmjs.org/aurotrone/-/aurotrone-2026.9.2-beta.1.tgz",
     };
-    expect(validateOCorePostpublishEvidence(evidence, expected)).toBe(evidence);
+    expect(validateAurotroneCorePostpublishEvidence(evidence, expected)).toBe(evidence);
     expect(() =>
-      validateOCorePostpublishEvidence(
+      validateAurotroneCorePostpublishEvidence(
         { ...evidence, releasePublishRunId: "701" },
         expected,
       ),
@@ -230,14 +230,14 @@ describe("release readiness contract", () => {
         inputs({
           tag,
           npm_dist_tag: channel,
-          publish_o_npm: true,
+          publish_aurotrone_npm: true,
           publish_docker_only: false,
         }),
       );
       expect(value).toEqual({
         ...inputs({ tag, npm_dist_tag: channel }),
         plugin_publish_scope: "all-publishable",
-        publish_o_npm: "true",
+        publish_aurotrone_npm: "true",
         publish_docker_only: "false",
         release_evidence_mode: "full-release-validation",
       });
@@ -256,7 +256,7 @@ describe("release readiness contract", () => {
     ["moving validation attempt", { full_release_validation_run_attempt: "latest" }],
     ["selected repair", { plugin_publish_scope: "selected" }],
     ["partial roster", { plugins: "example" }],
-    ["core omission", { publish_o_npm: false }],
+    ["core omission", { publish_aurotrone_npm: false }],
     ["Docker-only repair", { publish_docker_only: true }],
     ["focused evidence", { release_evidence_mode: "authorized-beta-focused" }],
     ["output injection", { windows_node_tag: "v2026.9.2\nother=true" }],
@@ -271,7 +271,7 @@ describe("release readiness contract", () => {
   });
 
   it.each([
-    ["repository", (value) => void (value.repository = "o/fork")],
+    ["repository", (value) => void (value.repository = "aurotrone/fork")],
     ["source SHA", (value) => void (value.sourceSha = "d".repeat(40))],
     ["tooling SHA", (value) => void (value.tooling.sha = "d".repeat(40))],
     ["tooling ref", (value) => void (value.tooling.fullRef = "refs/heads/main")],
@@ -279,7 +279,7 @@ describe("release readiness contract", () => {
     ["extra registry", (value) => Object.assign(value.plugins, { other: descriptor("npm") })],
     [
       "missing normalized inputs",
-      (value) => Reflect.deleteProperty(value.inputs, "publish_o_npm"),
+      (value) => Reflect.deleteProperty(value.inputs, "publish_aurotrone_npm"),
     ],
     ["channel drift", (value) => void (value.inputs.npm_dist_tag = "latest")],
     ["npm producer", (value) => void (value.plugins.npm.workflowSha = "d".repeat(40))],
@@ -300,7 +300,7 @@ describe("release readiness contract", () => {
 type Trace = { event: string; args?: string[]; [key: string]: unknown };
 
 function releaseWorkflow(name: "prepare" | "promote" | "publish") {
-  return parse(readFileSync(`.github/workflows/o-release-${name}.yml`, "utf8"));
+  return parse(readFileSync(`.github/workflows/aurotrone-release-${name}.yml`, "utf8"));
 }
 
 function writeFixtureFile(root: string, file: string, content: string) {
@@ -325,13 +325,13 @@ function mockReadiness(scripts: string, ready = readyRelease()) {
 }
 
 function bridgeFixture(releaseRunAttempt = 1, conclusion = "success") {
-  const root = tempDirs.make("o-release-ready-");
+  const root = tempDirs.make("aurotrone-release-ready-");
   const harness = join(root, ".release-harness");
   const scripts = join(harness, "scripts");
   mkdirSync(scripts, { recursive: true });
   copyFileSync(
-    resolve("scripts/o-release-ready.mjs"),
-    join(scripts, "o-release-ready.mjs"),
+    resolve("scripts/aurotrone-release-ready.mjs"),
+    join(scripts, "aurotrone-release-ready.mjs"),
   );
   writeFixtureFile(
     scripts,
@@ -434,7 +434,7 @@ function bridgeFixture(releaseRunAttempt = 1, conclusion = "success") {
       trace('gh', { args });
       if (args[1]?.startsWith('repos/${REPOSITORY}/commits/')) return JSON.stringify({ sha: '${SOURCE_SHA}' });
       if (args[1]?.startsWith('repos/${REPOSITORY}/actions/runs/700/artifacts?')) return JSON.stringify({ total_count: 1, artifacts: [{
-        id: 710, name: 'o-release-postpublish-evidence-' + (process.env.FIXTURE_RELEASE_TAG ?? 'v2026.9.2-beta.1'),
+        id: 710, name: 'aurotrone-release-postpublish-evidence-' + (process.env.FIXTURE_RELEASE_TAG ?? 'v2026.9.2-beta.1'),
         digest: 'sha256:${"c".repeat(64)}', size_in_bytes: 100, expired: false,
         workflow_run: { id: 700, head_sha: '${TOOLING_SHA}' }
       }] });
@@ -442,7 +442,7 @@ function bridgeFixture(releaseRunAttempt = 1, conclusion = "success") {
         throw new Error('unexpected GitHub operation: ' + JSON.stringify(args));
       }
       return JSON.stringify({ id: 700, run_attempt: ${releaseRunAttempt}, repository: { full_name: '${REPOSITORY}' },
-        path: '.github/workflows/o-release-publish.yml', event: 'workflow_dispatch',
+        path: '.github/workflows/aurotrone-release-publish.yml', event: 'workflow_dispatch',
         head_branch: ${JSON.stringify(TOOLING.ref)}, head_sha: '${TOOLING_SHA}', status: 'completed', conclusion: ${JSON.stringify(conclusion)} });
     }
   `,
@@ -459,10 +459,10 @@ function bridgeFixture(releaseRunAttempt = 1, conclusion = "success") {
   );
   writeFixtureFile(
     scripts,
-    "o-core-postpublish.mjs",
+    "aurotrone-core-postpublish.mjs",
     `
     import { trace } from './fixture-trace.mjs';
-    export async function verifyOCorePostpublish({ parent }) {
+    export async function verifyAurotroneCorePostpublish({ parent }) {
       trace('core-publication-verified', { runId: parent.id, runAttempt: parent.run_attempt });
       if (process.env.FIXTURE_CORE_POSTPUBLISH_EVIDENCE !== 'true') {
         throw new Error('fixture core npm postpublish evidence missing');
@@ -517,7 +517,7 @@ function runReady(
   return spawnSync(
     process.execPath,
     [
-      join(fixture.scripts, "o-release-ready.mjs"),
+      join(fixture.scripts, "aurotrone-release-ready.mjs"),
       ...args,
       "--output",
       join(fixture.root, output),
@@ -595,17 +595,17 @@ describe("release readiness executable handoff", () => {
         fixture.scripts,
         "lib/release-publish-children.sh",
         `
-      o_npm_expected_workflow_ref="$GITHUB_REF"
-      o_npm_expected_workflow_sha="$PARENT_WORKFLOW_SHA"
+      aurotrone_npm_expected_workflow_ref="$GITHUB_REF"
+      aurotrone_npm_expected_workflow_sha="$PARENT_WORKFLOW_SHA"
       is_android_release() { return 1; }
       is_stable_release() { return 1; }
       verify_release_tag_target() { :; }
       render_github_release_notes() { :; }
       guard_existing_public_release() { :; }
-      resolve_o_npm_publish_state() {
-        o_npm_already_published=false
-        o_npm_expected_workflow_ref="$CHILD_WORKFLOW_REF"
-        o_npm_expected_workflow_sha="$PARENT_WORKFLOW_SHA"
+      resolve_aurotrone_npm_publish_state() {
+        aurotrone_npm_already_published=false
+        aurotrone_npm_expected_workflow_ref="$CHILD_WORKFLOW_REF"
+        aurotrone_npm_expected_workflow_sha="$PARENT_WORKFLOW_SHA"
       }
       resolve_aurohub_release_plan() { aurohub_plan_path="$AUROHUB_PLAN_PATH"; }
       append_aurohub_dispatch_args() { aurohub_dispatch_args=(-f "plugins=fixture"); }
@@ -889,7 +889,7 @@ function finalizationFixture(overrides: Record<string, unknown> = {}) {
       console.log(JSON.stringify(release()));
     } else if (args[0] === 'api' && args[1].startsWith('repos/${REPOSITORY}/actions/runs/700/artifacts?')) {
       console.log(JSON.stringify({ total_count: 1, artifacts: [{
-        id: 710, name: 'o-release-postpublish-evidence-' + process.env.FIXTURE_RELEASE_TAG,
+        id: 710, name: 'aurotrone-release-postpublish-evidence-' + process.env.FIXTURE_RELEASE_TAG,
         digest: 'sha256:${"c".repeat(64)}', size_in_bytes: 100, expired: false,
         workflow_run: { id: 700, head_sha: '${TOOLING_SHA}' }
       }] }));
@@ -897,18 +897,18 @@ function finalizationFixture(overrides: Record<string, unknown> = {}) {
       if (state.publicationReadbackUnavailable) process.exit(1);
       console.log(JSON.stringify({ id: 700, run_attempt: state.parentRunAttempt,
         repository: { full_name: '${REPOSITORY}' }, event: 'workflow_dispatch',
-        path: '.github/workflows/o-release-publish.yml', head_sha: '${TOOLING_SHA}',
+        path: '.github/workflows/aurotrone-release-publish.yml', head_sha: '${TOOLING_SHA}',
         head_branch: '${TOOLING.ref}', status: 'completed', conclusion: state.parentConclusion,
         ...state.publicationProducer }));
     } else if (args[0] === 'api' && args[1] === 'repos/${REPOSITORY}/actions/runs/900') {
       console.log(JSON.stringify({ id: 900, run_attempt: 1,
         repository: { full_name: '${REPOSITORY}' }, event: 'workflow_dispatch',
         path: process.env.FIXTURE_ACTIVATION_OWNER === 'button'
-          ? '.github/workflows/o-release-promote.yml' : '.github/workflows/o-release-publish.yml',
+          ? '.github/workflows/aurotrone-release-promote.yml' : '.github/workflows/aurotrone-release-publish.yml',
         head_sha: '${TOOLING_SHA}',
         head_branch: process.env.GITHUB_REF_NAME, status: 'in_progress', conclusion: null,
         ...state.currentWriter }));
-    } else if (args[0] === 'api' && args[1] === 'repos/${REPOSITORY}/actions/workflows/o-release-publish.yml/dispatches') {
+    } else if (args[0] === 'api' && args[1] === 'repos/${REPOSITORY}/actions/workflows/aurotrone-release-publish.yml/dispatches') {
       const receipt = join(process.env.RUNNER_TEMP, 'release-button/dispatch.json');
       appendFileSync(process.env.FIXTURE_TRACE, JSON.stringify({ event: 'publication-dispatch',
         request: existsSync(receipt) ? JSON.parse(readFileSync(receipt, 'utf8')) : null }) + '\\n');
@@ -1060,7 +1060,7 @@ function finalizationFixture(overrides: Record<string, unknown> = {}) {
 
 function preparationRequest() {
   return {
-    schema: "o.release-ready/v1",
+    schema: "aurotrone.release-ready/v1",
     repository: REPOSITORY,
     sourceSha: SOURCE_SHA,
     tooling: TOOLING,
@@ -1096,7 +1096,7 @@ async function preparationEvidence(
     JSON.stringify({
       route,
       npmDistTag: selectedInputs.npm_dist_tag,
-      publishAurotroneNpm: publishCore,
+      publishOpenauroNpm: publishCore,
       pluginPublishScope: "all-publishable",
       plugins: [],
       ...(selectedInputs.windows_node_tag
@@ -1113,8 +1113,8 @@ async function preparationEvidence(
   const baselines: { upgradeBaseline: string; upgradeSurvivorBaselines: string[] } =
     context.startsWith("extended-stable/")
       ? {
-          upgradeBaseline: "o@2026.7.33",
-          upgradeSurvivorBaselines: ["o@2026.7.33", "o@2026.8.1"],
+          upgradeBaseline: "aurotrone@2026.7.33",
+          upgradeSurvivorBaselines: ["aurotrone@2026.7.33", "aurotrone@2026.8.1"],
         }
       : JSON.parse(qualificationBaselinesJson);
   const laneInputs = { qualification_baselines_json: JSON.stringify(baselines) };
@@ -1874,8 +1874,8 @@ describe("release preparation recovery", () => {
     npm_dist_tag: "beta",
     windows_node_tag: "v1.2.3",
     windows_node_installer_digests: JSON.stringify({
-      "OCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
-      "OCompanion-Setup-arm64.exe": `sha256:${"e".repeat(64)}`,
+      "AurotroneCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
+      "AurotroneCompanion-Setup-arm64.exe": `sha256:${"e".repeat(64)}`,
     }),
   };
   it.each(["valid", "invalid-json", "invalid-digest", "route-mismatch"] as const)(
@@ -1891,7 +1891,7 @@ describe("release preparation recovery", () => {
         scenario === "invalid-json"
           ? { windows_node_installer_digests: "{" }
           : scenario === "invalid-digest"
-            ? { windows_node_installer_digests: '{"OCompanion-Setup-x64.exe":"bad"}' }
+            ? { windows_node_installer_digests: '{"AurotroneCompanion-Setup-x64.exe":"bad"}' }
             : {},
       );
       expect(result.status, result.stderr).toBe(scenario === "valid" ? 0 : 1);
@@ -2067,7 +2067,7 @@ describe("release preparation recovery", () => {
 
   it.each([
     ["schema", { schema: "different" }],
-    ["repository", { repository: "o/fork" }],
+    ["repository", { repository: "aurotrone/fork" }],
     ["source", { sourceSha: "c".repeat(40) }],
     ["tooling", { tooling: { ...TOOLING, sha: "c".repeat(40) } }],
     ["frozen inputs", { inputs: validateReleaseButtonInputs(inputs({ preflight_run_id: "999" })) }],
@@ -2091,7 +2091,7 @@ describe("release preparation recovery", () => {
   );
 
   it.each([
-    ["workflow", { path: ".github/workflows/o-release-publish.yml" }],
+    ["workflow", { path: ".github/workflows/aurotrone-release-publish.yml" }],
     ["attempt", { run_attempt: 0 }],
   ])("rejects a recovered producer with the wrong %s", async (_label, preparationProducer) => {
     const fixture = await preparationFixture({ preparationProducer });
@@ -2156,10 +2156,10 @@ process.exitCode = 1;
           plugin_sdk_api_acknowledgement: "12345678",
           windows_node_tag: "v1.2.3",
           windows_node_installer_digests: JSON.stringify({
-            "OCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
-            "OCompanion-Setup-arm64.exe": `sha256:${"e".repeat(64)}`,
+            "AurotroneCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
+            "AurotroneCompanion-Setup-arm64.exe": `sha256:${"e".repeat(64)}`,
           }),
-          ...(sealedResumeRunId ? { o_npm_resume_run_id: sealedResumeRunId } : {}),
+          ...(sealedResumeRunId ? { aurotrone_npm_resume_run_id: sealedResumeRunId } : {}),
         }),
       );
       const fixture = publicationFixture({}, ready);
@@ -2192,7 +2192,7 @@ process.exitCode = 1;
       );
       expect(dispatchedInputs).toEqual({
         ...ready.inputs,
-        ...(resumeRunId ? { o_npm_resume_run_id: resumeRunId } : {}),
+        ...(resumeRunId ? { aurotrone_npm_resume_run_id: resumeRunId } : {}),
         prepared_plugins: JSON.stringify(ready.plugins),
       });
       const request = JSON.parse(
@@ -2208,7 +2208,7 @@ process.exitCode = 1;
       expect(activate.env.RELEASE_NPM_DIST_TAG).toBe("${{ needs.publish.outputs.npm_dist_tag }}");
       if (resumeRunId) {
         const verify = workflow.jobs.verify.steps.find((step: { run?: string }) =>
-          step.run?.includes("o-release-ready.mjs verify"),
+          step.run?.includes("aurotrone-release-ready.mjs verify"),
         );
         const verified = runWorkflowStep(fixture, verify.run, {
           RELEASE_REQUEST: JSON.stringify(request),
@@ -2233,12 +2233,12 @@ process.exitCode = 1;
       const fixture = finalizationFixture();
       const result = runReady(
         fixture,
-        ["dispatch-publish", `--o-npm-resume-run-id=${resumeRunId}`],
+        ["dispatch-publish", `--aurotrone-npm-resume-run-id=${resumeRunId}`],
         "invalid-resume",
         { cwd: dirname(fixture.scripts) },
       );
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("o_npm_resume_run_id must be a positive safe integer");
+      expect(result.stderr).toContain("aurotrone_npm_resume_run_id must be a positive safe integer");
       expect(fixture.trace().filter((entry) => entry.args?.includes("POST"))).toEqual([]);
       expect(existsSync(fixture.env.GITHUB_OUTPUT)).toBe(false);
     },
@@ -2375,8 +2375,8 @@ describe("prepared Windows handoff", () => {
         windows_node_tag: selected ? "v1.2.3" : "",
         windows_node_installer_digests: digests
           ? JSON.stringify({
-              "OCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
-              "OCompanion-Setup-arm64.exe": `sha256:${"e".repeat(64)}`,
+              "AurotroneCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
+              "AurotroneCompanion-Setup-arm64.exe": `sha256:${"e".repeat(64)}`,
             })
           : "",
       };
@@ -2471,7 +2471,7 @@ describe("prepared Windows handoff", () => {
         inputs: {
           tag,
           prepared_plugins: request.inputs.prepared_plugins,
-          publish_o_npm: true,
+          publish_aurotrone_npm: true,
         },
         needs: {
           resolve_release_target: {

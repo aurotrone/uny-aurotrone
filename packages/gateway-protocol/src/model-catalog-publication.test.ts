@@ -8,7 +8,7 @@ const target = { agentId: "main" };
 const connect = {
   minProtocol: 4,
   maxProtocol: 4,
-  client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+  client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
 };
 
 it("bounds the negotiated connect revision without opening the connect schema", () => {

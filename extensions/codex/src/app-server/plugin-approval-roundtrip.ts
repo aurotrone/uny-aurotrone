@@ -1,10 +1,10 @@
 import type {
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   ExecApprovalDecision,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { isApprovalNotFoundError, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isApprovalNotFoundError, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 
 type AgentHarnessHostCapabilities = Pick<
   EmbeddedRunAttemptParams["hostCapabilities"],

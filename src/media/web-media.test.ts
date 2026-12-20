@@ -9,9 +9,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
 import { resolveStateDir } from "../config/paths.js";
 import { hasErrnoCode } from "../infra/errors.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { readImageMetadataFromHeader } from "./image-header-metadata.js";
 import {
@@ -84,7 +84,7 @@ async function stageHtml(body = Buffer.from("<!doctype html><h1>report</h1>")) {
 
 beforeAll(async () => {
   media = await import("./web-media.js");
-  fixtureRoot = suiteDirs.make("web-media-core-", resolvePreferredOTmpDir());
+  fixtureRoot = suiteDirs.make("web-media-core-", resolvePreferredAurotroneTmpDir());
   tinyPngFile = await writeFile("tiny.png", TINY_PNG);
   workspaceDir = path.join(fixtureRoot, "workspace");
   await writeFile("chart.png", TINY_PNG, workspaceDir);
@@ -115,7 +115,7 @@ describe("loadWebMedia", () => {
     ["FILE://attacker/share/evil.png", "invalid-file-url", true, false],
     ["\\\\attacker\\share\\evil.png", "network-path-not-allowed", true, true],
     [
-      "/__o__/canvas/documents/../collection.media/tiny.png",
+      "/__aurotrone__/canvas/documents/../collection.media/tiny.png",
       "path-not-allowed",
       false,
       false,
@@ -483,7 +483,7 @@ describe("loadWebMedia", () => {
       const replacement = Buffer.from("<!doctype html><h1>B</h1>");
       expect(replacement.length).toBe(original.length);
       const saved = await stageHtml(original);
-      expect(path.resolve(saved.path)).toContain(path.resolve(resolvePreferredOTmpDir()));
+      expect(path.resolve(saved.path)).toContain(path.resolve(resolvePreferredAurotroneTmpDir()));
       await expectAccessError(loadWithHostRead(saved.path));
       await media.markTrustedGeneratedHtmlPath(saved.path, original);
       const allowed = await loadWithHostRead(saved.path);
@@ -492,7 +492,7 @@ describe("loadWebMedia", () => {
       expect(allowed.trustedGeneratedHtmlSource).toBe(true);
       await fs.writeFile(saved.path, replacement);
       await expectAccessError(loadWithHostRead(saved.path));
-    }, resolvePreferredOTmpDir());
+    }, resolvePreferredAurotroneTmpDir());
   });
 
   it("keeps HTML provenance when filesystem inspection fails transiently", async () => {
@@ -515,10 +515,10 @@ describe("loadWebMedia", () => {
     await inState(async (root) => {
       const { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } =
         await import("../infra/kysely-sync.js");
-      const { openOStateDatabase, runOStateWriteTransaction } =
-        await import("../state/o-state-db.js");
+      const { openAurotroneStateDatabase, runAurotroneStateWriteTransaction } =
+        await import("../state/aurotrone-state-db.js");
       type ProvenanceDb = Pick<DB, "outbound_media_provenance">;
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         executeSqliteQuerySync(
           db,
           getNodeSqliteKysely<ProvenanceDb>(db)
@@ -536,7 +536,7 @@ describe("loadWebMedia", () => {
         );
       });
       await media.pruneStaleTrustedGeneratedHtmlMarkers();
-      const { db } = openOStateDatabase();
+      const { db } = openAurotroneStateDatabase();
       const count = executeSqliteQueryTakeFirstSync(
         db,
         getNodeSqliteKysely<ProvenanceDb>(db)
@@ -564,7 +564,7 @@ describe("loadWebMedia", () => {
   ] as const)(
     "rejects a trusted HTML %s to an outside file",
     async (_kind, linkFile, unavailableCode) => {
-      const root = tempDirs.make("html-outside-", path.dirname(resolvePreferredOTmpDir()));
+      const root = tempDirs.make("html-outside-", path.dirname(resolvePreferredAurotroneTmpDir()));
       const outside = await writeFile(
         "report.html",
         "<!doctype html><title>Outside</title><body>secret</body>\n",

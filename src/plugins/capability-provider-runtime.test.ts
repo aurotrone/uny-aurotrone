@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { clearBundledDiscoveryModeMemo } from "./bundled-discovery-state.js";
@@ -21,7 +21,7 @@ let discoveryEnvSnapshot: ReturnType<typeof captureEnv> | undefined;
 function setBundledDiscoveryCompat(): void {
   if (!discoveryCompatRoot) {
     discoveryCompatRoot = fs.realpathSync(
-      fs.mkdtempSync(path.join(os.tmpdir(), "o-capability-compat-")),
+      fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-capability-compat-")),
     );
     const seedSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
     setTestEnvValue("AUROTRONE_STATE_DIR", discoveryCompatRoot);
@@ -298,7 +298,7 @@ describe("resolvePluginCapabilityProviders", () => {
         },
       },
     );
-    const cfg: OConfig = { plugins: { entries } };
+    const cfg: AurotroneConfig = { plugins: { entries } };
     for (const enabled of [false, true]) {
       firstEntry.enabled = enabled;
       enumerations = 0;
@@ -325,7 +325,7 @@ describe("resolvePluginCapabilityProviders", () => {
       provider: { generateImage },
     });
     const prepared = prepareMediaCapabilityProviders({
-      cfg: { plugins } as OConfig,
+      cfg: { plugins } as AurotroneConfig,
       registry,
       pluginMetadataSnapshot: {
         index: { plugins: [{ pluginId: "blocked", origin: "bundled", enabled: false }] },
@@ -381,7 +381,7 @@ describe("resolvePluginCapabilityProviders", () => {
     mocks.resolveRuntimePluginRegistry.mockImplementation((params?: unknown) =>
       params === undefined ? active : createEmptyPluginRegistry(),
     );
-    const cfg = { plugins: { allow: ["allowed-plugin"] } } as OConfig;
+    const cfg = { plugins: { allow: ["allowed-plugin"] } } as AurotroneConfig;
 
     expect(
       resolvePluginCapabilityProvider({
@@ -432,7 +432,7 @@ describe("resolvePluginCapabilityProviders", () => {
         deny: [] as string[],
         entries: { " FIRST ": { enabled: true }, second: { enabled: false } },
       };
-      const cfg: OConfig = { plugins };
+      const cfg: AurotroneConfig = { plugins };
       const resolve = () => resolvePluginCapabilityProviders({ key: "speechProviders", cfg });
 
       expect(resolve()).toEqual([registry.speechProviders[0]?.provider]);
@@ -471,7 +471,7 @@ describe("resolvePluginCapabilityProviders", () => {
       params === undefined ? active : loaded,
     );
 
-    const cfg: OConfig = { plugins: { allow: ["fal", "xai", "unconfigured-image"] } };
+    const cfg: AurotroneConfig = { plugins: { allow: ["fal", "xai", "unconfigured-image"] } };
     const providers = resolvePluginCapabilityProviders({
       key: "imageGenerationProviders",
       cfg,
@@ -519,7 +519,7 @@ describe("resolvePluginCapabilityProviders", () => {
       params === undefined ? active : loaded,
     );
 
-    const providers = resolvePluginCapabilityProviders({ key, cfg: cfg as OConfig });
+    const providers = resolvePluginCapabilityProviders({ key, cfg: cfg as AurotroneConfig });
 
     expectResolvedCapabilityProviderIds(providers, ["google", "openai"]);
     expectActiveRegistryLookup(["openai"]);
@@ -605,7 +605,7 @@ describe("resolvePluginCapabilityProviders", () => {
             audio: { enabled: true },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expectResolvedCapabilityProviderIds(providers, ["openai", "deepgram", "google"]);
@@ -624,7 +624,7 @@ describe("resolvePluginCapabilityProviders", () => {
       cfg: {
         plugins: { entries: { microsoft: { enabled: true } } },
         tts: { provider: "edge" },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expectResolvedCapabilityProviderIds(providers, ["microsoft"]);
@@ -652,7 +652,7 @@ describe("resolvePluginCapabilityProviders", () => {
       key: "speechProviders",
       cfg: {
         tts: { provider: "google" },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expectResolvedCapabilityProviderIds(providers, ["openai", "google"]);
@@ -704,7 +704,7 @@ describe("resolvePluginCapabilityProviders", () => {
     mocks.resolveRuntimePluginRegistry.mockImplementation((options?: unknown) =>
       options === undefined ? undefined : loaded,
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { allow: ["google", "microsoft", "elevenlabs"], deny: [...deny] },
       tts: {
         provider: requested[0],
@@ -722,7 +722,7 @@ describe("resolvePluginCapabilityProviders", () => {
     const key = "musicGenerationProviders";
     const providers = resolvePluginCapabilityProviders({
       key,
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
     });
 
     expectNoResolvedCapabilityProviders(providers as Array<{ id: string }>);
@@ -731,7 +731,7 @@ describe("resolvePluginCapabilityProviders", () => {
   });
 
   it("does not load targeted non-speech capability providers when plugins are globally disabled", () => {
-    const cfg = { plugins: { enabled: false, allow: ["custom-plugin"] } } as OConfig;
+    const cfg = { plugins: { enabled: false, allow: ["custom-plugin"] } } as AurotroneConfig;
     const provider = resolvePluginCapabilityProvider({
       key: "embeddingProviders",
       providerId: "gemini",

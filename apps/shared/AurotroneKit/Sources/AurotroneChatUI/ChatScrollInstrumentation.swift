@@ -5,7 +5,7 @@ import ObjectiveC
 import UIKit
 #endif
 
-private let chatScrollSignposter = OSSignposter(subsystem: "ai.ofoundation.app", category: "ChatScroll")
+private let chatScrollSignposter = OSSignposter(subsystem: "ai.aurotronefoundation.app", category: "ChatScroll")
 
 /// Instruments-visible intervals for the transcript's scroll-affecting work (category `ChatScroll`).
 /// They ship: names are static strings and no message is formatted, so a disabled signposter costs a
@@ -65,7 +65,7 @@ struct ChatScrollSignpostInterval {
 
 #if os(iOS)
 /// Names the code writing the transcript scroller's offset for the behavior probe's `offset`
-/// events. Outside a DEBUG build launched with `--o-behavior-probe` this is a direct call.
+/// events. Outside a DEBUG build launched with `--aurotrone-behavior-probe` this is a direct call.
 @MainActor
 enum ChatScrollWriter {
     @inline(__always)

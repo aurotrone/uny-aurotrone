@@ -2,12 +2,12 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { nextEventLoopTurn, withinTest } from "../../test/helpers/promise.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const runtimeMocks = vi.hoisted(() => ({
   createDispatch: vi.fn(),
@@ -235,7 +235,7 @@ async function withRecoveryRuntime(
   options: Parameters<typeof createRecoveryRuntime>[0],
   verify: (runtime: ReturnType<typeof createRecoveryRuntime>) => Promise<void>,
 ): Promise<void> {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const runtime = createRecoveryRuntime(options);
     try {
       await verify(runtime);
@@ -297,9 +297,9 @@ describe("worker placement recovery session events", () => {
   it.for(["before reconnect", "after reconnect"] as const)(
     "admits the next turn when the interrupted result is retained %s",
     async (handoff, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
         await gitInit(workspaceDir);
-        const database = openOStateDatabase();
+        const database = openAurotroneStateDatabase();
         const placements = createWorkerSessionPlacementStore({ database });
         const harness = await createHarness(database, placements, { workspacePath: workspaceDir });
         const active = await harness.placements.seedActive(harness.attached.ownerEpoch);

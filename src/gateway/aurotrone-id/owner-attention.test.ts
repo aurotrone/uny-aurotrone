@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PENDING_REDEMPTION_TTL_SECONDS,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import { fullAuro, id, NOW } from "./auro-store.test-support.js";
 import { createOwnerAttentionAlerts } from "./owner-attention.js";

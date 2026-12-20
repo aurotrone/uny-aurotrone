@@ -28,13 +28,13 @@ const attachment = {
 };
 const documentSource = {
   role: "assistant",
-  __o: { id: "source" },
+  __aurotrone: { id: "source" },
   content: [{ type: "attachment", attachment }],
 };
 const photoSource = {
   role: "user",
   content: [],
-  __o: { id: "source", senderId: "mira", senderName: "Mira", senderIdentity: identity },
+  __aurotrone: { id: "source", senderId: "mira", senderName: "Mira", senderIdentity: identity },
 };
 it.each([
   ["loaded", documentSource, "Aurotrone", "report.pdf"] as const,
@@ -59,7 +59,7 @@ function agentSource(agentId?: string, metadata: Record<string, unknown> = {}) {
     role: "assistant",
     content: "The original answer",
     ...(agentId ? { senderSession: { sessionKey: `agent:${agentId}:main`, agentId } } : {}),
-    __o: { id: "source", ...metadata },
+    __aurotrone: { id: "source", ...metadata },
   };
 }
 const reviewer = {

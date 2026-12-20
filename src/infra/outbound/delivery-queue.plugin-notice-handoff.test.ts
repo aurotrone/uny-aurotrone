@@ -4,7 +4,7 @@ import { createPluginRecord } from "../../plugins/loader-records.js";
 import { revokePluginRecord } from "../../plugins/registry-lifecycle.js";
 import { createTestPluginRegistry } from "../../plugins/registry-runtime.test-helpers.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createOutboundTestPlugin } from "../../test-utils/channel-plugins.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { deriveDeliveryQueueRetentionColumns } from "../delivery-queue-retention-columns.js";
@@ -127,7 +127,7 @@ it.each([
 ])("still loads and sends %s stored by v2026.10.9", async (_case, id, extra) => {
   const json = storedV2026109Row(id, extra);
   const db = requireNativeSqliteDatabase(
-    openOStateDatabase({ env: resolveDeliveryQueueStateEnv(outbound.tmpDir()) }).db,
+    openAurotroneStateDatabase({ env: resolveDeliveryQueueStateEnv(outbound.tmpDir()) }).db,
   );
   db.prepare(
     `INSERT INTO delivery_queue_entries

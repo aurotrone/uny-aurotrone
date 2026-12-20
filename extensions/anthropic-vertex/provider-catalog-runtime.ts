@@ -1,5 +1,5 @@
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { buildAnthropicVertexProvider } from "./provider-catalog.js";
 import { hasAnthropicVertexAvailableAuth } from "./region.js";
 

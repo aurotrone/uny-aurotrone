@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import { gunzipSync } from "node:zlib";
-import type { DB } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { engineNullSafeEqual } from "./database-engine/scalar.js";
 import { getNodeSqliteKysely, prepareSqliteQueryTakeFirstSync } from "./kysely-sync.js";
@@ -99,7 +99,7 @@ export function detectLegacyDebugProxyCaptureSidecar(
   const paths = resolveLegacyDebugProxyCapturePaths(stateDir);
   if (
     path.resolve(paths.sourcePath) ===
-    path.resolve(resolveOStateSqlitePath({ ...env, AUROTRONE_STATE_DIR: stateDir }))
+    path.resolve(resolveAurotroneStateSqlitePath({ ...env, AUROTRONE_STATE_DIR: stateDir }))
   ) {
     return { ...paths, hasLegacy: false };
   }
@@ -472,7 +472,7 @@ export function migrateLegacyDebugProxyCaptureSidecar(params: {
   }
 
   try {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const selectBlob = db.prepare(
           `SELECT encoding, size_bytes AS "sizeBytes", sha256, data

@@ -5,9 +5,9 @@ import { expect, it } from "vitest";
 import type { SessionsCreateResult } from "../../../packages/gateway-protocol/src/schema/sessions.ts";
 import config from "../../../test/fixtures/config-corpus/provider-partially-unavailable.json" with { type: "json" };
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.ts";
 import type { ModelCatalogResult } from "../api/types.ts";
@@ -22,7 +22,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
 const requireRecord = createRequireRecord("record", "expected-object-value");
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 const tempDirs = createTempDirTracker();
 const suite = createControlUiE2eSuite({
@@ -54,7 +54,7 @@ const suite = createControlUiE2eSuite({
       };
     `,
     );
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "partial-refresh",
       gatewayToken: config.gateway.auth.token,
       env: {
@@ -233,7 +233,7 @@ suite.define(() => {
                   }
                   const view = document.querySelector<
                     HTMLElement & { updateComplete: Promise<boolean> }
-                  >("o-new-session-page");
+                  >("aurotrone-new-session-page");
                   return (await view?.updateComplete) === true;
                 });
                 return (
@@ -289,7 +289,7 @@ suite.define(() => {
                         transcriptReady: boolean;
                         updateComplete: Promise<unknown>;
                       }
-                    >('o-chat-pane[aria-hidden="false"]');
+                    >('aurotrone-chat-pane[aria-hidden="false"]');
                     await pane?.updateComplete;
                     const state = pane?.state;
                     return (

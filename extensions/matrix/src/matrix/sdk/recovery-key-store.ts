@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { CryptoCallbacks } from "matrix-js-sdk/lib/crypto-api/index.js";
 import { decodeRecoveryKey } from "matrix-js-sdk/lib/crypto-api/recovery-key.js";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import {
   readMatrixRecoveryKeyStateForPathAsync,

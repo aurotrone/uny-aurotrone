@@ -264,8 +264,8 @@ export async function readSystemdDefinitionMutationCapability(
         options?.systemdReadTarget?.unitName ?? path.basename(resolveSystemdUnitPath(env));
       const { environment = env, operation, ...readOptions } = options ?? {};
       const names =
-        selected === "o-gateway.service"
-          ? [selected, "o.service"]
+        selected === "aurotrone-gateway.service"
+          ? [selected, "aurotrone.service"]
           : systemdGatewayOwnershipUnits(env, selected, operation);
       const budget =
         options?.timeoutMs && Number.isFinite(options.timeoutMs) && options.timeoutMs > 0

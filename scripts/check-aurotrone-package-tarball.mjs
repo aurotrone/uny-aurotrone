@@ -1,4 +1,4 @@
 #!/usr/bin/env node
 import { runTsxCliShim } from "./lib/tsx-cli-shim.mjs";
 
-await runTsxCliShim(import.meta.url, { implementation: "./check-o-package-tarball.mts" });
+await runTsxCliShim(import.meta.url, { implementation: "./check-aurotrone-package-tarball.mts" });

@@ -20,7 +20,7 @@ export type ChildRuntimeViability = {
   available: boolean;
 };
 const runtime = resolveGlobalSingleton(
-  Symbol.for("o.childRuntimeViability"),
+  Symbol.for("aurotrone.childRuntimeViability"),
   (): {
     initialPath: string;
     initialIdentity?: string;

@@ -23,7 +23,7 @@ describe("managed handoff sentinel owner", () => {
   const handoff = {
     handoffId: "managed-handoff",
     runId: "managed-run",
-    root: "/fixture/o",
+    root: "/fixture/aurotrone",
   };
   const handoffPayload = {
     kind: "update" as const,

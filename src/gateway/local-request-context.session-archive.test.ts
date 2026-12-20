@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { createOCodingTools } from "../agents/agent-tools.js";
+import { createAurotroneCodingTools } from "../agents/agent-tools.js";
 import {
   seedSubagentRunForReadTest,
   resetSubagentRegistryForTests,
@@ -12,7 +12,7 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { assignSessionOwner } from "../config/sessions/session-accessor.sqlite-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { LegacyPluginSdkResourceHost } from "../plugins/legacy-sdk-resource-host.js";
 import {
   getPluginRuntimeGatewayRequestScope,
@@ -23,7 +23,7 @@ import {
   captureSessionTarget,
 } from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "./chat-abort.js";
 import { withLocalGatewayRequestScope } from "./local-request-context.js";
 import { seedSessionToolsEntry } from "./local-request-context.session-tools.test-support.js";
@@ -39,7 +39,7 @@ const TARGET = "agent:main:dashboard:assigned-archive";
 const TARGET_ID = "assigned-archive-id";
 const session = (sessionKey: string) => ({ agentId: "main", sessionKey });
 const entry = (sessionKey: string) => loadSessionEntry(session(sessionKey));
-const findTool = (tools: ReturnType<typeof createOCodingTools>, name = "sessions") =>
+const findTool = (tools: ReturnType<typeof createAurotroneCodingTools>, name = "sessions") =>
   expectDefined(
     tools.find((tool) => tool.name === name),
     `${name} tool`,
@@ -53,7 +53,7 @@ const requestScope = () => {
   const request = expectDefined(getPluginRuntimeGatewayRequestScope(), "local Gateway scope");
   return { ...request, context: expectDefined(request.context, "local Gateway context") };
 };
-const toolOptions = (config: OConfig, sessionKey: string, sessionId: string) => ({
+const toolOptions = (config: AurotroneConfig, sessionKey: string, sessionId: string) => ({
   config,
   agentId: "main",
   sessionKey,
@@ -77,9 +77,9 @@ afterEach(async () => {
   fixtureRun = undefined;
 });
 
-function withSessionToolsFixture(run: (cfg: OConfig) => Promise<void>) {
-  return (fixtureRun = withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+function withSessionToolsFixture(run: (cfg: AurotroneConfig) => Promise<void>) {
+  return (fixtureRun = withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       ...rolePolicyConfig(),
       agents: { entries: { main: { workspace: state.workspaceDir } } },
       tools: { sessions: { visibility: "all" } },
@@ -120,7 +120,7 @@ describe("scoped session archive tools", () => {
             runId,
           };
           for (const tools of [
-            createOCodingTools({ ...options, swarmCollector: true }),
+            createAurotroneCodingTools({ ...options, swarmCollector: true }),
             (await resolveGatewayScopedTools({ ...options, cfg, surface: "loopback" })).tools,
           ]) {
             const tool = findTool(tools);
@@ -143,7 +143,7 @@ describe("scoped session archive tools", () => {
         const options = toolOptions(cfg, TARGET, TARGET_ID);
         const check = async () => {
           await expect(
-            findTool(createOCodingTools(options)).execute("no-archive", {
+            findTool(createAurotroneCodingTools(options)).execute("no-archive", {
               action: "patch",
               archived: true,
             }),
@@ -211,7 +211,7 @@ describe("scoped session archive tools", () => {
         try {
           await withOperator(client, async () => {
             const tool = findTool(
-              createOCodingTools(toolOptions(cfg, requesterKey, "stop-requester-id")),
+              createAurotroneCodingTools(toolOptions(cfg, requesterKey, "stop-requester-id")),
             );
             const stop = withGatewayToolCallerIdentity(
               {
@@ -277,11 +277,11 @@ describe("scoped session archive tools", () => {
         identities: [sessionKey, sessionId],
         assertAllowed: () => {},
       });
-      let retained: ReturnType<typeof createOCodingTools>[number] | undefined;
+      let retained: ReturnType<typeof createAurotroneCodingTools>[number] | undefined;
       try {
         const result = await withOperator(client, async () => {
           const options = toolOptions(cfg, sessionKey, sessionId);
-          const tools = createOCodingTools(options);
+          const tools = createAurotroneCodingTools(options);
           const gatewayTools = (
             await resolveGatewayScopedTools({
               ...options,

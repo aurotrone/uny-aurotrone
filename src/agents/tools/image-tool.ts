@@ -5,7 +5,7 @@ import { Type } from "typebox";
 import { findCapabilityProviderById } from "../../../packages/media-generation-core/src/capability-model-ref.js";
 import { normalizeMediaProviderId } from "../../../packages/media-understanding-common/src/provider-id.js";
 import { resolveAgentModelPrimaryValue } from "../../config/model-input.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureAmbientGatewayOperatorAuthority } from "../../gateway/operator-invocation-authority.js";
 import {
   resolveAutoMediaKeyProviders,
@@ -107,7 +107,7 @@ function isExecutionAliasCandidateForProvider(
 }
 
 function resolveImageModelConfigForTool(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
   preparedModelRuntime?: PreparedModelRuntimeSnapshot;
@@ -255,7 +255,7 @@ function resolveImageModelConfigForTool(params: {
 }
 
 export function createImageTool(options?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   authProfileStore?: AuthProfileStore;

@@ -13,13 +13,13 @@ import { readTranscriptPayload } from "../config/sessions/transcript-payload-rea
 import { isCanonicalSessionTranscriptEntry } from "../config/sessions/transcript-tree.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
   hasSessionUsageTables,
   type SessionUsageSourceFacts,
   type UsageTablesDatabase,
-} from "../state/o-agent-session-usage-schema.js";
-import { tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+} from "../state/aurotrone-agent-session-usage-schema.js";
+import { tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 import { engineGreatest, engineLeast } from "./database-engine/scalar.js";
 import {
   createSqliteQueryCache,

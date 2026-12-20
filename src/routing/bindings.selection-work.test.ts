@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { AgentBinding, AgentRouteBinding } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDefaultAgentBoundAccountId } from "./bindings.js";
 import { resolveFirstBoundAccountId } from "./bound-account-read.js";
 
@@ -44,7 +44,7 @@ it.each(["peerless", "default"] as const)(
       binding("other", {}, "other"),
       ...eligible,
     ];
-    const cfg: OConfig = { agents: { entries: { "bot-alpha": {} } }, bindings };
+    const cfg: AurotroneConfig = { agents: { entries: { "bot-alpha": {} } }, bindings };
 
     const result =
       selector === "peerless"
@@ -69,7 +69,7 @@ it.each([true, false])("prepares caller roles once only for matching scopes (%s)
         match("wrong-team", { guildId: "current", teamId: "other-team", roles: ["admin"] }),
         match("unscoped"),
       ];
-  const cfg: OConfig = { bindings };
+  const cfg: AurotroneConfig = { bindings };
   const expectedRoles = matching
     ? Array.from({ length: 1000 }, (_, index) => `role-${index}`)
     : ["admin"];
@@ -100,7 +100,7 @@ it.each([true, false])("prepares caller roles once only for matching scopes (%s)
 });
 
 it("retains early channel and default-owner guards without reading binding types", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { one: {}, two: {} } },
     bindings: [tracked(binding("work", {}, "one"))],
   };

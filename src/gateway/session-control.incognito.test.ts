@@ -17,10 +17,10 @@ import { withSessionActorStorage } from "../config/sessions/session-actor-storag
 import * as sessionMetadataWrites from "../config/sessions/session-metadata-write.async.js";
 import { prepareSessionSourceAuthority } from "../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
   createGatewaySchedulerClock,
@@ -65,7 +65,7 @@ vi.mock("../agents/embedded-agent-runner/run-loop.js", () => ({
 const dirs = useAutoCleanupTempDirTracker(afterAll);
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
-let cfg: OConfig = { agents: { entries: { main: {} } } };
+let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
 const result = (response: Awaited<ReturnType<typeof invoke>>, ...args: unknown[]) =>
   expect(response).toHaveBeenCalledWith(...args);
 const calls = (response: Awaited<ReturnType<typeof invoke>>, ...args: unknown[]) =>
@@ -89,7 +89,7 @@ beforeAll(async () => {
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
   location = {
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   const profile = ensureProfileForEmail("private-control@example.test");
   client = {
@@ -108,7 +108,7 @@ afterEach(() => {
 afterAll(async () => {
   await flushPendingSessionsChangedEvents();
   memorySessionActorOwners.closeDatabase(location);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   vi.unstubAllEnvs();
 });
 
@@ -230,7 +230,7 @@ it("returns the unchanged memory Goal on retry and serves suggestion mutations w
     expect(
       memorySessionActorOwners.read({
         agentId: "main",
-        path: resolveIncognitoOAgentSqlitePath({
+        path: resolveIncognitoAurotroneAgentSqlitePath({
           agentId: "main",
           env: { AUROTRONE_STATE_DIR: otherRoot },
         }),

@@ -63,7 +63,7 @@ export function resolveChangedDockerSeedLanes(changedPaths: string[]) {
         normalizedPath.startsWith(prefix),
       ) ||
       [
-        "o.mjs",
+        "aurotrone.mjs",
         "release-launcher-forward.mjs",
         "Dockerfile",
         "src/gateway/server-start.ts",

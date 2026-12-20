@@ -32,13 +32,13 @@ vi.mock("./config-preflight-snapshot.js", async (importOriginal) => ({
 vi.mock("../infra/sqlite-readonly-worker.js", () => ({
   withSqliteReadOnlyWorkerScope: (run: () => unknown) => run(),
 }));
-vi.mock("../state/o-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-readonly.js")>()),
+vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>()),
   isArtifactPreservingStateRead: () => mocks.preserving,
 }));
-vi.mock("../state/o-state-db.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db.js")>()),
-  initializeNativeOStateDatabase: vi.fn(),
+vi.mock("../state/aurotrone-state-db.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db.js")>()),
+  initializeNativeAurotroneStateDatabase: vi.fn(),
 }));
 vi.mock("./doctor-sqlite-maintenance-lock.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./doctor-sqlite-maintenance-lock.js")>()),
@@ -131,7 +131,7 @@ it.each(["maintenance", "permission", "cleanup", "contention"])(
             kind === "contention" ? "failed to acquire gateway state ownership" : reason,
             kind === "contention"
               ? new GatewayStateOwnerContentionError(
-                  path.join(stateDir, "state", "o.sqlite"),
+                  path.join(stateDir, "state", "aurotrone.sqlite"),
                 )
               : Object.assign(new Error(reason), { code: "EACCES" }),
           ),

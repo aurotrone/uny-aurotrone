@@ -6,7 +6,7 @@ fi
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PIN="$ROOT_DIR/scripts/lib/o-bun.json"
+PIN="$ROOT_DIR/scripts/lib/aurotrone-bun.json"
 DESTINATION="${1:-}"
 PLATFORM="${2:-}"
 [[ "$#" -ge 3 && -n "$DESTINATION" ]] || { echo "Usage: $0 <runtime> <darwin|linux> <arm64|x64> [...]" >&2; exit 2; }
@@ -16,10 +16,10 @@ case "$PLATFORM" in darwin|linux) ;; *) echo "ERROR: Unsupported Bun platform: $
 for arch in "$@"; do
   case "$arch" in arm64|x64) ;; *) echo "ERROR: Unsupported Bun architecture: $arch" >&2; exit 2 ;; esac
 done
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/o-bun.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-bun.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 TAG="$(node -p 'require(process.argv[1]).tag' "$PIN")"
-CACHE_DIR="${AUROTRONE_BUN_CACHE_ROOT:-$ROOT_DIR/.cache/o-bun}/$TAG"
+CACHE_DIR="${AUROTRONE_BUN_CACHE_ROOT:-$ROOT_DIR/.cache/aurotrone-bun}/$TAG"
 mkdir -p "$CACHE_DIR"
 download() {
   local TIMEFORMAT="bun-stage phase=download seconds=%3R"
@@ -27,14 +27,14 @@ download() {
   if [[ ! -f "$WORK/release.json" ]] &&
      { time curl --fail --location --proto '=https' --proto-redir '=https' --no-progress-meter --show-error \
        --connect-timeout 15 --max-time 300 \
-       --output "$WORK/$1" "https://github.com/o/bun/releases/download/$TAG/$1"; }; then
+       --output "$WORK/$1" "https://github.com/aurotrone/bun/releases/download/$TAG/$1"; }; then
     return
   fi
   if [[ ! -f "$WORK/release.json" ]]; then
     echo "WARN: Bun release download failed; trying the GitHub asset API" >&2
     time curl --fail --location --proto '=https' --proto-redir '=https' --no-progress-meter --show-error \
       --connect-timeout 15 --max-time 30 --retry 2 --retry-max-time 60 \
-      --output "$WORK/release.json" "https://api.github.com/repos/o/bun/releases/tags/$TAG"
+      --output "$WORK/release.json" "https://api.github.com/repos/aurotrone/bun/releases/tags/$TAG"
   fi
   local asset_id
   asset_id="$(node - "$WORK/release.json" "$TAG" "$1" <<'JS'
@@ -50,7 +50,7 @@ JS
   time curl --fail --location --proto '=https' --proto-redir '=https' --no-progress-meter --show-error \
     --connect-timeout 15 --max-time 300 --retry 7 --retry-max-time 300 \
     --header 'Accept: application/octet-stream' \
-    --output "$WORK/$1" "https://api.github.com/repos/o/bun/releases/assets/$asset_id"
+    --output "$WORK/$1" "https://api.github.com/repos/aurotrone/bun/releases/assets/$asset_id"
 }
 
 validate_release_metadata() {
@@ -71,7 +71,7 @@ function checksum(name) {
 const bytes = fs.readFileSync(`${work}/manifest.json`);
 assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), checksum('manifest.json'), 'Bun manifest sha256 mismatch');
 const manifest = JSON.parse(bytes);
-assert.equal(manifest.repository, 'o/bun', 'Bun release repository mismatch');
+assert.equal(manifest.repository, 'aurotrone/bun', 'Bun release repository mismatch');
 assert.equal(manifest.tag, pin.tag, 'Bun release tag mismatch');
 assert.equal(manifest.bun.commit, pin.commit, 'Bun release commit mismatch');
 assert.equal(manifest.bun.revision, pin.revision, 'Bun release revision mismatch');

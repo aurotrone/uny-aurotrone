@@ -12,7 +12,7 @@ import { createEmptyAgentDiscoveryStores } from "../src/agents/embedded-agent-ru
 import { prepareNativeCommandAuth } from "../src/agents/model-native-command-auth.js";
 import { makeProviderModelFixture } from "../src/agents/test-helpers/provider-model-fixture.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { publishOperatorRoleConfigChange } from "../src/gateway/operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "../src/gateway/operator-run-authority.js";
 import { createOperatorClient } from "../src/gateway/server-plugin-in-process-dispatch.test-support.js";
@@ -21,7 +21,7 @@ import { createAgentHarnessHostCapabilitiesForTest } from "../src/plugin-sdk/plu
 import { resetPluginRuntimeStateForTest } from "../src/plugins/runtime.js";
 import { setUserProfileRole } from "../src/state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../src/state/user-profiles.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 import { createWorkerProof } from "./codex-worker-authority.test-support.js";
 
 afterEach(() => resetPluginRuntimeStateForTest());
@@ -35,7 +35,7 @@ it.each([
 ] as const)(
   "worker native-command production effect chain: %s",
   async (scenario) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const worker = await createWorkerProof(state, { onTestFinished });
       const bindingStore = createCodexAppServerBindingStore(
         createCodexSqliteTestBindingStateStore({
@@ -54,7 +54,7 @@ it.each([
         computerUse: { enabled: false },
         appServer: { workerHostedCloud: true },
       };
-      let config: OConfig = {
+      let config: AurotroneConfig = {
         agents: { defaults: { model: "worker-proof/codex-test-model" } },
         tools: { exec: { security: "full", ask: "off" } },
         plugins: {

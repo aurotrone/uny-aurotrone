@@ -1,15 +1,15 @@
 import type { GatewayClient } from "../../src/gateway/client.js";
 import { disconnectGatewayClient } from "../../src/gateway/test-helpers.e2e.js";
 import { connectProofClient } from "./gateway-integration-fixtures.js";
-import { createOTestInstance, type OTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance, type AurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 
 export async function withBuiltGateway(
-  options: Parameters<typeof createOTestInstance>[0],
-  body: (client: GatewayClient, instance: OTestInstance) => Promise<void>,
+  options: Parameters<typeof createAurotroneTestInstance>[0],
+  body: (client: GatewayClient, instance: AurotroneTestInstance) => Promise<void>,
   clientOptions: Parameters<typeof connectProofClient>[1] = {},
 ) {
-  const instance = await createOTestInstance(options);
+  const instance = await createAurotroneTestInstance(options);
   let client: GatewayClient | undefined;
   await runQaGatewayFixture(
     async () => {

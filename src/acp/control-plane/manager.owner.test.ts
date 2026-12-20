@@ -5,9 +5,9 @@ import {
   loadSessionEntryReadOnly,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { AcpRuntimeError } from "../runtime/errors.js";
 import { buildAcpDatabaseSessionKey } from "../runtime/session-meta-keys.js";
@@ -41,8 +41,8 @@ async function withManagerTestDir(prefix: string, run: (dir: string) => Promise<
     try {
       await run(dir);
     } finally {
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 }
@@ -55,8 +55,8 @@ function ownerFixture(
   const cfg = {
     agents: { ownership: "explicit", entries },
     session: { scope, store: path.join(dir, "{agentId}", "sessions.json") },
-  } satisfies OConfig;
-  const databasePath = path.join(dir, "state", "o.sqlite");
+  } satisfies AurotroneConfig;
+  const databasePath = path.join(dir, "state", "aurotrone.sqlite");
   const runtime = {
     ownerAwareSessions: 1 as const,
     ensureSession: vi.fn(async (input: { sessionKey: string; agentId?: string }) => ({

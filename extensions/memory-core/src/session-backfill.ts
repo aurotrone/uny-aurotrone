@@ -1,5 +1,5 @@
 import path from "node:path";
-import { listSessionTranscriptCorpusEntriesForAgent } from "o/plugin-sdk/memory-core-host-engine-sessions";
+import { listSessionTranscriptCorpusEntriesForAgent } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import { findForgottenMemorySessionIds } from "./memory-entry-origins.js";
 import { withMemoryMutationAuthority } from "./memory-mutation-authority.js";
 import { withMemoryWorkspaceLock } from "./memory-workspace-lock.js";

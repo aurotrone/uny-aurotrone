@@ -1,13 +1,13 @@
 import Foundation
 
 /// Display classification shared by native session browsing and sidebar options.
-public enum OChatSessionListVisibility {
+public enum AurotroneChatSessionListVisibility {
     static func isCronSessionDisplayKey(_ key: String) -> Bool {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return key.range(of: #"^(?:cron:|agent::*[^:]+:+cron:+[^:])"#, options: .regularExpression) != nil
     }
 
-    static func isSystemCreatedSessionRow(_ session: OChatSessionEntry) -> Bool {
+    static func isSystemCreatedSessionRow(_ session: AurotroneChatSessionEntry) -> Bool {
         let named = [session.label, session.displayName, session.subject]
             .contains { ChatPayloadDecoding.trimmedNonEmptyString($0) != nil }
         // A named heartbeat remains conversational even with system provenance.
@@ -17,7 +17,7 @@ public enum OChatSessionListVisibility {
         return internalSource && session.createdActor?.type != "human" && !named
     }
 
-    public static func isAutomationSession(_ session: OChatSessionEntry) -> Bool {
+    public static func isAutomationSession(_ session: AurotroneChatSessionEntry) -> Bool {
         self.isCronSessionDisplayKey(session.key) || self.isSystemCreatedSessionRow(session)
     }
 }

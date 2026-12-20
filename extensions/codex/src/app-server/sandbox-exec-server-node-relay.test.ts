@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { useIsolatedStateGuard } from "o/plugin-sdk/test-env";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { sandboxExecServerRegistry } from "./sandbox-exec-server-registry.js";
 import {
@@ -16,8 +16,8 @@ import {
 } from "./sandbox-exec-server.test-helpers.js";
 
 const customLoggingPattern = vi.hoisted(() => ({ value: "" }));
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/logging-core")>();
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
   return {
     ...actual,
     redactToolPayloadText: (text: string) => {
@@ -196,7 +196,7 @@ describe("Codex paired-device exec-server relay", () => {
     const environment = await register();
 
     expect(environment).toEqual({
-      environmentId: expect.stringMatching(/^o-node-/),
+      environmentId: expect.stringMatching(/^aurotrone-node-/),
       cwd: "/remote/managed-workspace",
     });
     expect(environment?.environmentId.length).toBeLessThanOrEqual(64);
@@ -219,7 +219,7 @@ describe("Codex paired-device exec-server relay", () => {
     expect(openDuplex.mock.invocationCallOrder[0]).toBeLessThan(
       client.request.mock.invocationCallOrder[0] ?? Infinity,
     );
-    expect(execServerUrlFromClient(client)).toMatch(/^ws:\/\/127\.0\.0\.1:\d+\/o-/);
+    expect(execServerUrlFromClient(client)).toMatch(/^ws:\/\/127\.0\.0\.1:\d+\/aurotrone-/);
   });
 
   it.each([

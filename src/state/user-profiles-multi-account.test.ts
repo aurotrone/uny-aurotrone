@@ -2,12 +2,12 @@ import { existsSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { GIT_COAUTHOR_PREFERENCE_KEY } from "../../packages/gateway-protocol/src/index.js";
 import { GIT_COAUTHOR_ORGANIZATION_PREFERENCE_KEY as organizationKey } from "../../packages/gateway-protocol/src/schema/git-coauthor-identity.js";
-import * as stateReads from "./o-state-db-readonly.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync as closeAsync,
-  closeOStateDatabaseForTest as closeDatabase,
-  openOStateDatabase as openDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync as closeAsync,
+  closeAurotroneStateDatabaseForTest as closeDatabase,
+  openAurotroneStateDatabase as openDatabase,
+} from "./aurotrone-state-db.js";
 import { prepareUserProfileRolePolicyAuthority as roleAuthority } from "./user-channel-identity-operations.js";
 import { setCanonicalUserPreferences as setPreferences } from "./user-preferences.js";
 import { getUserPreferences, setUserPreferences } from "./user-preferences.test-support.js";
@@ -28,7 +28,7 @@ import { useProfileDatabase } from "./user-profiles-fixture.test-support.js";
 import { ensureUserProfilesSchema } from "./user-profiles-schema.js";
 import { ensureProfileForEmail, ensureProfileForTailscaleIdentity } from "./user-profiles.js";
 
-const { options, hydrate, github } = useProfileDatabase("o-multi-account-");
+const { options, hydrate, github } = useProfileDatabase("aurotrone-multi-account-");
 
 const createAccount = (accountId: number, login: string, email: string, initialName?: string) =>
   github(accountId, login, { email, initialName });
@@ -319,7 +319,7 @@ describe("multi-account people", () => {
         ...display,
         githubIdentity: { login: "person" },
       });
-      const reads = vi.spyOn(stateReads, "executeExistingOStateRead").mockClear();
+      const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockClear();
       expect(await resolveIdentity(account.binding, options)).toMatchObject({
         profileId: person.id,
       });
@@ -361,7 +361,7 @@ describe("multi-account people", () => {
         [unverified.id, null],
       ]),
     );
-    await stateReads.withOStateDatabaseReadSnapshot(async () => {
+    await stateReads.withAurotroneStateDatabaseReadSnapshot(async () => {
       consent(person.id, false);
       expect(await attribution(work.id)).toBeNull();
     }, options);

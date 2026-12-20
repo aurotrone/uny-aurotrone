@@ -1,8 +1,8 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "o/plugin-sdk/plugin-entry";
-import { resolveEffortThinkingProfile } from "o/plugin-sdk/provider-thinking-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
 
 const KIMI_K2_THINKING_PROFILE = {
   levels: [{ id: "off" }],

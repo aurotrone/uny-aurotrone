@@ -7,10 +7,10 @@ read_when:
 title: "Ansible"
 ---
 
-Deploy Aurotrone to production servers with **[o-ansible](https://github.com/aurotrone/aurotrone-ansible)**, an automated installer with a security-first architecture.
+Deploy Aurotrone to production servers with **[aurotrone-ansible](https://github.com/aurotrone/aurotrone-ansible)**, an automated installer with a security-first architecture.
 
 <Info>
-The [o-ansible](https://github.com/aurotrone/aurotrone-ansible) repo is the source of truth for Ansible deployment. This page is a quick overview.
+The [aurotrone-ansible](https://github.com/aurotrone/aurotrone-ansible) repo is the source of truth for Ansible deployment. This page is a quick overview.
 </Info>
 
 ## Prerequisites
@@ -33,7 +33,7 @@ The [o-ansible](https://github.com/aurotrone/aurotrone-ansible) repo is the sour
 ## Quick start
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/o/o-ansible/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/aurotrone/aurotrone-ansible/main/install.sh | bash
 ```
 
 ## What gets installed
@@ -44,7 +44,7 @@ curl -fsSL https://raw.githubusercontent.com/o/o-ansible/main/install.sh | bash
 4. Node.js from NodeSource (major version set by `nodejs_version`) and pnpm. Aurotrone accepts Node 24.16.0+ on 24.x or 26.1.0+; 24.24.0+/26.15.1+ is strongly recommended for security. Check `node --version` after the install.
 5. Aurotrone, installed host-based with pnpm as the `aurotrone` user, not containerized
 
-The playbook does not create `aurotrone.json` or a Gateway service. Onboarding does both: it installs the Gateway as the systemd **user** service `o-gateway.service` of the `aurotrone` user. The installer does not add systemd sandboxing directives (such as `NoNewPrivileges` or `PrivateTmp`) to that unit.
+The playbook does not create `aurotrone.json` or a Gateway service. Onboarding does both: it installs the Gateway as the systemd **user** service `aurotrone-gateway.service` of the `aurotrone` user. The installer does not add systemd sandboxing directives (such as `NoNewPrivileges` or `PrivateTmp`) to that unit.
 
 <Note>
 The gateway runs directly on the host, not in Docker. Agent sandboxing is
@@ -91,7 +91,7 @@ Run these as the `aurotrone` user (`sudo -i -u aurotrone`):
 ```bash
 # Check service status
 aurotrone gateway status
-systemctl --user status o-gateway.service
+systemctl --user status aurotrone-gateway.service
 
 # View live logs
 aurotrone logs --follow
@@ -114,7 +114,7 @@ Four-layer defense model:
 3. Docker isolation: `DOCKER-USER` iptables chain prevents external port exposure
 4. Unprivileged user: the Gateway runs as `aurotrone` with scoped sudo and without membership in the root-equivalent `docker` group
 
-The installer does not harden the Gateway's systemd unit. Inspect it as the `aurotrone` user with `systemctl --user show o-gateway.service -p NoNewPrivileges -p PrivateTmp -p ProtectSystem`.
+The installer does not harden the Gateway's systemd unit. Inspect it as the `aurotrone` user with `systemctl --user show aurotrone-gateway.service -p NoNewPrivileges -p PrivateTmp -p ProtectSystem`.
 
 Check which ports are publicly reachable:
 
@@ -137,7 +137,7 @@ Docker is installed for agent sandboxes (isolated tool execution), not for runni
   <Step title="Clone the repository">
     ```bash
     git clone https://github.com/aurotrone/aurotrone-ansible.git
-    cd o-ansible
+    cd aurotrone-ansible
     ```
   </Step>
   <Step title="Install Ansible collections">
@@ -165,7 +165,7 @@ The Ansible installer sets up Aurotrone for manual updates; see [Updating](/inst
 To re-run the playbook (for example, after configuration changes):
 
 ```bash
-cd o-ansible
+cd aurotrone-ansible
 ./run-playbook.sh
 ```
 
@@ -183,7 +183,7 @@ You can run this multiple times without duplicating its effects.
     ```bash
     # Check service state and logs
     aurotrone gateway status
-    systemctl --user status o-gateway.service
+    systemctl --user status aurotrone-gateway.service
     aurotrone logs
 
     # Verify permissions
@@ -202,7 +202,7 @@ You can run this multiple times without duplicating its effects.
     sudo systemctl status docker
 
     # Check sandbox image
-    sudo docker images | grep o-sandbox
+    sudo docker images | grep aurotrone-sandbox
     ```
 
     If the image is missing, build it from a source checkout that your administrator account owns, not from a checkout the `aurotrone` user can write to. See [Images and setup](/gateway/sandboxing/images-and-setup).
@@ -219,7 +219,7 @@ You can run this multiple times without duplicating its effects.
 
 ## Advanced configuration
 
-For detailed security architecture and troubleshooting, see the o-ansible repo:
+For detailed security architecture and troubleshooting, see the aurotrone-ansible repo:
 
 - [Security Architecture](https://github.com/aurotrone/aurotrone-ansible/blob/main/docs/security.md)
 - [Technical Details](https://github.com/aurotrone/aurotrone-ansible/blob/main/docs/architecture.md)
@@ -227,7 +227,7 @@ For detailed security architecture and troubleshooting, see the o-ansible repo:
 
 ## Related
 
-- [o-ansible](https://github.com/aurotrone/aurotrone-ansible): full deployment guide
+- [aurotrone-ansible](https://github.com/aurotrone/aurotrone-ansible): full deployment guide
 - [Docker](/install/docker): containerized gateway setup
 - [Sandboxing](/gateway/sandboxing): agent sandbox configuration
 - [Multi-agent sandbox and tools](/tools/multi-agent-sandbox-tools): per-agent isolation

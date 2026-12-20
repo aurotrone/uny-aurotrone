@@ -42,7 +42,7 @@ async function seedLocalPreferences(page: Page, setup: NewSessionPreference) {
   const url = new URL(suite.server.baseUrl);
   const gateway = `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`;
   await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), {
-    key: `o.new-session.preferences.v1:${gatewayOriginScope(gateway)}`,
+    key: `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gateway)}`,
     value: { agents: { main: savedSetup(setup) } },
   });
 }

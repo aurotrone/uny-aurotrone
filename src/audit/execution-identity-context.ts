@@ -9,16 +9,16 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { createOStateSchemaEnsurer } from "../state/o-state-feature-schema-ensure.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
 import { clearAuditIdentityKeyCacheForDatabase } from "./audit-identity.js";
 import { createAuditRetentionPruner } from "./audit-retention-cache.js";
 import { hasExecutionDecisionFactsForRunInDatabase } from "./execution-decision-facts.js";
@@ -44,10 +44,10 @@ import type {
 import type { OwnerLifecycleSchemaFacts } from "./execution-owner-lifecycle-receipts.js";
 
 type ExecutionIdentityDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "audit_events" | "execution_identity_contexts"
 >;
-type ExecutionIdentityRow = Selectable<OStateKyselyDatabase["execution_identity_contexts"]>;
+type ExecutionIdentityRow = Selectable<AurotroneStateKyselyDatabase["execution_identity_contexts"]>;
 
 const EXECUTION_IDENTITY_CONTEXT_MAX_BYTES = 16 * 1024;
 const EXECUTION_IDENTITY_CONTEXT_RETENTION_MS = 30 * 24 * 60 * 60_000;
@@ -55,14 +55,14 @@ const EXECUTION_IDENTITY_CONTEXT_MAX_ROWS = 100_000;
 const EXECUTION_IDENTITY_CONTEXT_PRUNE_BATCH_ROWS = 1_024;
 const EXECUTION_IDENTITY_HMAC_REF_RE = /^hmac-sha256:v1:[a-f0-9]{32}:[a-f0-9]{64}$/u;
 
-const ensureExecutionIdentityContextSchema = createOStateSchemaEnsurer({
+const ensureExecutionIdentityContextSchema = createAurotroneStateSchemaEnsurer({
   table: "execution_identity_contexts",
   indexes: ["execution_identity_contexts_run_created_idx"],
   endMarker: "  ON execution_identity_contexts (run_id, created_at, execution_id);\n",
   operationLabel: "audit.execution-identity.schema.ensure",
 });
 
-type ExecutionIdentityStoreOptions = OStateDatabaseOptions & {
+type ExecutionIdentityStoreOptions = AurotroneStateDatabaseOptions & {
   now?: number;
   limits?: {
     maxRows: number;
@@ -73,7 +73,7 @@ type ExecutionIdentityStoreOptions = OStateDatabaseOptions & {
 export type ExecutionIdentityInspectionSchemaFacts = OwnerLifecycleSchemaFacts &
   Readonly<{ executionIdentityContexts: boolean; auditEvents: boolean }>;
 
-type ExecutionIdentityReadOptions = OStateDatabaseOptions & {
+type ExecutionIdentityReadOptions = AurotroneStateDatabaseOptions & {
   now?: number;
 };
 
@@ -205,14 +205,14 @@ const executionIdentityContextRetentionPruner = createAuditRetentionPruner({
 
 export function pruneExpiredExecutionIdentityContextsInDatabase(params: {
   now?: number;
-  database: OStateDatabaseOptions & { database: OStateDatabase };
+  database: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase };
 }): number {
   const databaseOptions = params.database;
-  const database = openOStateDatabase(databaseOptions);
+  const database = openAurotroneStateDatabase(databaseOptions);
   if (!tableExists(database.db, "execution_identity_contexts")) {
     return 0;
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       executionIdentityContextRetentionPruner.invalidate(db);
       const deleted = deleteExpiredExecutionIdentityContexts(
@@ -233,7 +233,7 @@ function persistExecutionIdentityAdmissionEnvelope(
 ): ExecutionIdentityContextV1 {
   ensureExecutionIdentityContextSchema(options);
   const executionId = envelope.executionId;
-  const opened = openOStateDatabase(options);
+  const opened = openAurotroneStateDatabase(options);
   const plannedContext = buildExecutionIdentityContext(opened.db, envelope, {
     contextId: envelope.contextId,
     createdAt: envelope.createdAt,
@@ -246,7 +246,7 @@ function persistExecutionIdentityAdmissionEnvelope(
   executionIdentityContextRetentionPruner.prepare(opened.db);
   let transactionDatabase: EngineConnection | undefined;
   try {
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         transactionDatabase = db;
         const existing = readRowByExecutionId(db, executionId);
@@ -295,7 +295,7 @@ function verifyExecutionIdentityAdmissionRetry(
   token: ExecutionIdentityAdmissionToken,
   options: ExecutionIdentityReadOptions = {},
 ): ExecutionIdentityContextV1 {
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   if (!tableExists(db, "execution_identity_contexts")) {
     throw new Error("execution identity recovery evidence unavailable");
   }
@@ -317,7 +317,7 @@ function verifyExecutionIdentityAdmissionRetry(
 
 export function processExecutionIdentityAdmissionWorkInDatabase(
   input: unknown,
-  options: ExecutionIdentityStoreOptions & { database: OStateDatabase },
+  options: ExecutionIdentityStoreOptions & { database: AurotroneStateDatabase },
 ): ExecutionIdentityContextV1 {
   const work = parseExecutionIdentityAdmissionWork(input);
   return work.kind === "capture"
@@ -663,7 +663,7 @@ export function inspectExecutionIdentityRunInDatabase(
 
 export async function inspectExecutionIdentityRun(
   params: ExecutionIdentityInspectionParams,
-  options: Pick<OStateDatabaseOptions, "path" | "env"> & { now?: number } = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & { now?: number } = {},
 ): Promise<InternalAuditRunInspectResult> {
   const input: ExecutionIdentityInspectionQuery = { ...params, now: options.now ?? Date.now() };
   if ("executionId" in input) {
@@ -671,7 +671,7 @@ export async function inspectExecutionIdentityRun(
   } else {
     ensureBoundedExecutionIdentityRef(input.runId, "run id");
   }
-  const reply = await executeExistingOStateRead(options, {
+  const reply = await executeExistingAurotroneStateRead(options, {
     type: "audit.run.inspect",
     input,
   });

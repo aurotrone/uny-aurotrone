@@ -229,7 +229,7 @@ export async function captureSessionAccessibilityProof(
     return;
   }
   const proofPath = path.join(owner.artifactDir, "session-accessibility", name);
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   await page.screenshot({
     fullPage: true,
     path: `${proofPath}.png`,
@@ -295,7 +295,7 @@ export async function readOutboxPayloadAttachments(page: Page, key: string) {
           once: true,
         });
       });
-    const database = await result(indexedDB.open("o-control-ui"), "IDB open failed");
+    const database = await result(indexedDB.open("aurotrone-control-ui"), "IDB open failed");
     try {
       const payload = await result<StoredPayload | undefined>(
         database.transaction("outboxPayloads").objectStore("outboxPayloads").get(payloadKey),

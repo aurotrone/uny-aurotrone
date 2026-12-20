@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import type { GatewayClient } from "../src/gateway/client.js";
 import {
   connectTestGatewayClient,
@@ -23,14 +23,14 @@ type HistoryMessage = {
   role?: string;
   toolName?: string;
   content?: unknown;
-  __o?: { transcriptPosition?: { source?: string; rawSeq?: number } };
+  __aurotrone?: { transcriptPosition?: { source?: string; rawSeq?: number } };
 };
 
 function persistedHistory(messages: HistoryMessage[]) {
   return messages.map((message) => {
     const copy = structuredClone(message);
-    if (copy["__o"]?.transcriptPosition) {
-      delete copy["__o"].transcriptPosition.source;
+    if (copy["__aurotrone"]?.transcriptPosition) {
+      delete copy["__aurotrone"].transcriptPosition.source;
     }
     return copy;
   });
@@ -68,7 +68,7 @@ it.skipIf(!enabled)(
     try {
       instance.state.applyEnv();
       await createCodexHarnessWorkspace(instance.state.workspaceDir);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: {
           mode: "local",
           port: instance.port,

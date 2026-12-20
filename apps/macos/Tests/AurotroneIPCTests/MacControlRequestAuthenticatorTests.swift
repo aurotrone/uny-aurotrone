@@ -1,5 +1,5 @@
 import Foundation
-import OIPC
+import AurotroneIPC
 import Testing
 @testable import Aurotrone
 

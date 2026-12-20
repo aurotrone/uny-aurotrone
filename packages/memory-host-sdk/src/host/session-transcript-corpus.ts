@@ -12,7 +12,7 @@ import {
   readSessionTranscriptCorpusInWorker,
   resolveSessionTranscriptsDirForAgent,
   resolveStorePath,
-} from "./o-runtime-session.js";
+} from "./aurotrone-runtime-session.js";
 import type {
   SessionTranscriptCorpusEntry,
   SessionTranscriptCorpusOptions,

@@ -66,7 +66,7 @@ describe("incomplete-turn recovery policy", () => {
         { type: "thinking", thinking: "Prepare a spoken greeting.", thinkingSignature: "" },
         { type: "text", text: "" },
       ],
-      oDelivery: { tts: { tagged: true, text: "Have a lovely day." } },
+      aurotroneDelivery: { tts: { tagged: true, text: "Have a lovely day." } },
     });
 
     expect(

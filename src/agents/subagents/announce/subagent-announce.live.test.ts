@@ -12,7 +12,7 @@ import { extractPayloadText } from "../../../gateway/test-helpers.agent-results.
 import { isTruthyEnvValue } from "../../../infra/env.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
 import { normalizeInputProvenance } from "../../../sessions/input-provenance.js";
-import type { OTestState } from "../../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../../../test-utils/ports.js";
 import { isLiveTestEnabled } from "../../live-test-helpers.js";
 import { listSubagentRunsForRequester } from "../registry/subagent-registry.test-helpers.js";
@@ -59,7 +59,7 @@ async function readCompletionProvenance(sessionKey: string, agentId: string) {
 }
 
 describeLive("subagent announce live", () => {
-  let state: OTestState | undefined;
+  let state: AurotroneTestState | undefined;
   let server: GatewayServer | undefined;
   let client: GatewayClient | undefined;
 
@@ -286,7 +286,7 @@ describeLive("subagent announce live", () => {
       });
       await fs.writeFile(
         path.join(state.workspaceDir, "package.json"),
-        `${JSON.stringify({ name: "o-gemini-stress-live", private: true }, null, 2)}\n`,
+        `${JSON.stringify({ name: "aurotrone-gemini-stress-live", private: true }, null, 2)}\n`,
         "utf8",
       );
       await fs.writeFile(
@@ -338,7 +338,7 @@ describeLive("subagent announce live", () => {
                     `You are stress child ${childNumber}.`,
                     "Use available tools for a tiny multi-tool check.",
                     "First read package.json if the read tool is available.",
-                    "Then run a tiny shell command if the bash tool is available: printf o.",
+                    "Then run a tiny shell command if the bash tool is available: printf aurotrone.",
                     "If web_search or memory_search is available, use at most one small query.",
                     `After the tool work, reply exactly ${childToken}.`,
                   ].join(" "),

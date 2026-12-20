@@ -163,7 +163,7 @@ function installCopyTamper(tamper: DoctorCopyTamper) {
 
 function installResolutionCounters(counts: Int32Array) {
   const factory = (createRequire(import.meta.url)("jiti") as typeof import("jiti")).createJiti;
-  globalThis.oStandaloneLoadJitiFactory =
+  globalThis.aurotroneStandaloneLoadJitiFactory =
     () =>
     (...args) => {
       Atomics.add(counts, 0, 1);
@@ -182,7 +182,7 @@ if (workerData?.doctorDependencyLinkFailure) {
   const symlink = fs.symlinkSync;
   fs.symlinkSync = (destination, filename, type) => {
     if (
-      String(filename).includes("o-plugin-build-") &&
+      String(filename).includes("aurotrone-plugin-build-") &&
       path.basename(String(filename)).startsWith("broken-dependency")
     ) {
       throw Object.assign(new Error("fixture dependency link permission denied"), {

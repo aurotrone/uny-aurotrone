@@ -5,7 +5,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
 import * as configModule from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { SystemAgentChatEngine } from "./chat-engine.js";
@@ -21,7 +21,7 @@ vi.mock("./probes.js", async (importOriginal) => ({
 }));
 
 it("uses the verified inference owner for a delegated fleet overview", async () => {
-  await withTestDir({ prefix: "o-engine-overview-" }, async (stateDir) => {
+  await withTestDir({ prefix: "aurotrone-engine-overview-" }, async (stateDir) => {
     const configPath = path.join(stateDir, "aurotrone.json");
     await withEnvAsync(
       {
@@ -32,7 +32,7 @@ it("uses the verified inference owner for a delegated fleet overview", async () 
         AUROTRONE_PROFILE: undefined,
       },
       async () => {
-        const verifiedConfig: OConfig = {
+        const verifiedConfig: AurotroneConfig = {
           agents: { entries: { main: { model: "openai/gpt-5.6-luna" } } },
         };
         await fs.writeFile(configPath, JSON.stringify(verifiedConfig));
@@ -41,7 +41,7 @@ it("uses the verified inference owner for a delegated fleet overview", async () 
         const metadata = createSystemAgentPluginMetadataTestSnapshot(verifiedConfig);
         await metadata.run(async () => {
           const inference = await createSystemAgentVerifiedInferenceTestFixture(verifiedConfig);
-          const fleetConfig: OConfig = {
+          const fleetConfig: AurotroneConfig = {
             agents: {
               ownership: "explicit",
               entries: { main: { model: "openai/gpt-5.6-luna" }, work: {} },

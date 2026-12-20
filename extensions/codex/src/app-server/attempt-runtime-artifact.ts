@@ -1,5 +1,5 @@
-import type { AgentHarnessRuntimeArtifactBinding } from "o/plugin-sdk/agent-harness-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import type { AgentHarnessRuntimeArtifactBinding } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerStartOptions } from "./config.js";
 import { retireSharedCodexAppServerClientIfCurrent } from "./shared-client.js";

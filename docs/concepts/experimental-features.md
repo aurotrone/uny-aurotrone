@@ -28,7 +28,7 @@ available for user-installed browser code.
 | Codex harness           | `plugins.entries.codex.config.appServer.experimental.sandboxExecServer` | You want native Codex app-server 0.143.0 or newer to target an Aurotrone sandbox-backed exec-server instead of disabling Code Mode | [Codex approval and sandbox modes](/plugins/codex-harness/approval-and-sandbox#sandboxed-native-execution) |
 | Cloud workers           | `cloudWorkers.desktop`                                                  | You want to watch or control desktop-capable cloud worker environments from the Control UI                                        | [Cloud device desktop](/gateway/cloud-workers#desktop-interactive)                                         |
 | This computer’s desktop | `desktop.host.enabled`                                                  | You want to watch or control the Gateway host through its VNC or Screen Sharing server                                            | [Desktop](/gateway/configuration-reference#desktop)                                                        |
-| Aurotrone ID             | `gateway.oId.enabled`                                            | You want to open this assistant from your other devices through Aurotrone ID, without opening a port                                    | [Aurotrone ID remote access](#o-id-remote-access)                                                    |
+| Aurotrone ID             | `gateway.aurotroneId.enabled`                                            | You want to open this auro from your other devices through Aurotrone ID, without opening a port                                    | [Aurotrone ID remote access](#aurotrone-id-remote-access)                                                    |
 | Speech bubbles          | `gateway.controlUi.experimental.chatBubbles`                            | You want to try conversation bubbles and compact activity; Home defaults on while the lab is enabled                              | [Chat](/web/control-ui/chat)                                                                               |
 | Usage-ranked tool index | `agents.defaults.experimental.usageRankedToolIndex`                     | You want frequently and recently used tools to take priority in bounded prompt indexes                                            | [Usage-ranked tool index](#usage-ranked-tool-index)                                                        |
 
@@ -233,7 +233,7 @@ runtime or provider registration, and it never grants permission for actions.
 ### Core consumer contract
 
 Core implementations can import
-`isDecisionAssistanceEligible(config: OConfig, agentId: string): boolean`
+`isDecisionAssistanceEligible(config: AurotroneConfig, agentId: string): boolean`
 from `src/agents/decision-assistance.ts`. Supply prepared config and the trusted
 owning agent ID, not a model-provided ID. The helper returns exactly
 `decisionAssistance === true && resolveDecisionModelSetting(config, agentId) !== undefined`.
@@ -361,9 +361,9 @@ record; existing logging and trace-correlation controls apply.
 
 ## Aurotrone ID remote access
 
-Aurotrone ID remote access is off by default (`gateway.oId.enabled`).
+Aurotrone ID remote access is off by default (`gateway.aurotroneId.enabled`).
 While it is off the Gateway starts no tunnel child, opens no tunnel sockets and
-makes no calls to Aurotrone ID, Discovery or relays, and the `oId.*`
+makes no calls to Aurotrone ID, Discovery or relays, and the `aurotroneId.*`
 methods refuse every request. Turning it off also stops any Discovery request
 that was still being prepared. Turn it on in **Settings → Labs → Aurotrone ID
 remote access**, or in config:
@@ -371,15 +371,15 @@ remote access**, or in config:
 ```json5
 {
   gateway: {
-    oId: {
+    aurotroneId: {
       enabled: true,
       relayUrl: "https://relay.example.com/",
-      // Needed to turn on remote access for a assistant from the account menu
+      // Needed to turn on remote access for a auro from the account menu
       // (you sign in with Aurotrone ID first, which needs clientId):
       issuerUrl: "https://id.example.com/api/auth",
       clientId: "<public PKCE client id>",
       discoveryUrl: "https://discovery.example.com",
-      loaderDomain: "assistants.example.com",
+      loaderDomain: "auros.example.com",
     },
   },
 }
@@ -387,7 +387,7 @@ remote access**, or in config:
 
 No service URL has a production default yet; the Gateway reports
 `unconfigured` until a relay is set. The default v1 settings apply without a restart.
-[Aurotrone ID v2](/gateway/config-gateway#o-id-protocol) requires an explicit protocol choice and a Gateway restart.
+[Aurotrone ID v2](/gateway/config-gateway#aurotrone-id-protocol) requires an explicit protocol choice and a Gateway restart.
 
 ### Member roles
 
@@ -458,7 +458,7 @@ repair rewrites JSON and removes comments, just like activation; it preserves
 existing definitions, `default`, and `assignments`. Unreadable membership is
 reported rather than treated as an empty member list.
 
-On **Access**, choose an invite's role from the assistant's defined roles. **Operator**
+On **Access**, choose an invite's role from the auro's defined roles. **Operator**
 is selected when it is defined; otherwise the first role alphabetically is selected.
 Each option describes access to other people's sessions, sandbox requirements, and
 administrator access. Roles with `operator.admin` are marked **Administrator access**
@@ -512,21 +512,21 @@ to restart the Gateway to finish turning on member roles. See [Named operator ro
 Labs only switches the feature on or off. Everything else lives outside Labs:
 
 - **Account menu** (your avatar, bottom left of the sidebar): **Sign in with
-  Aurotrone ID**, **Turn on remote access**, **Signed-in devices**, **Copy assistant link**,
+  Aurotrone ID**, **Turn on remote access**, **Signed-in devices**, **Copy auro link**,
   **Unlink from Aurotrone ID** and **Sign out of Aurotrone ID**, depending on your
   connection and setup state.
 - **Remote access**, in the sidebar's Users section below Activity: the Control UI
-  Access page at `/access`. It is listed for the assistant's owners and members while
+  Access page at `/access`. It is listed for the auro's owners and members while
   Aurotrone ID is on, and the route does not exist while it is off. Plugin policy
   does not affect it.
 
-  Aurotrone 2026.12.1 shipped the page as the bundled `o-id-access` plugin. `aurotrone doctor --fix`, which also runs during `aurotrone update`, removes
+  Aurotrone 2026.12.1 shipped the page as the bundled `aurotrone-id-access` plugin. `aurotrone doctor --fix`, which also runs during `aurotrone update`, removes
   that plugin from `plugins.allow`, `plugins.deny`, and `plugins.entries`, and old
-  `/plugin?plugin=o-id-access&id=access` links open `/access`. See
+  `/plugin?plugin=aurotrone-id-access&id=access` links open `/access`. See
   [Retired Access plugin](/gateway/doctor/config-migrations#retired-access-plugin).
 
   The page shows who may reach this
-  assistant through Aurotrone ID; its **People** section lets you invite someone,
+  auro through Aurotrone ID; its **People** section lets you invite someone,
   approve or deny their request, change a member's role, and remove members. Use an approved owner
   browser to change access. Opening a named member or node join request in **Notifications**,
   or choosing **Review** in its prompt, shows that request without approving it.
@@ -552,28 +552,28 @@ Labs only switches the feature on or off. Everything else lives outside Labs:
   revokes the Gateway tokens issued to it, but the browser stays approved.
   Signing back in on the same browser reconnects with the access it was
   approved for, without a new device approval. Asking for more access than
-  that still needs approval. If the assistant can't confirm the sign-out (for
+  that still needs approval. If the auro can't confirm the sign-out (for
   example, it is offline), the browser still disconnects and shows that it is
   signed out. With a current Aurotrone ID loader it also goes on to end its
   account session; an older loader leaves the account session signed in. The
-  tokens issued to the browser may stay valid on the assistant until it can process
+  tokens issued to the browser may stay valid on the auro until it can process
   the sign-out.
 - **Settings → Devices** and `aurotrone devices list` mark browsers that connect
   through Aurotrone ID and link to **Access**. They can't be removed or have
   their tokens revoked as devices. To end someone's access, remove them on
   **Access**; to remove one of your own owner browsers, use **Signed-in devices** in
   the account menu. Nodes and other devices are managed as before.
-- There is no owner reset in this version: a assistant keeps the recovery kit it was
+- There is no owner reset in this version: a auro keeps the recovery kit it was
   linked with, so store the kit safely.
 - **Unlink from Aurotrone ID**, in the account menu on the computer that runs the
-  assistant (never over the tunnel), or `aurotrone id unlink`, takes the assistant off
+  auro (never over the tunnel), or `aurotrone id unlink`, takes the auro off
   Aurotrone ID for good. The confirmation shows how many people and devices lose
-  access, and warns that the address stops working at once and that the assistant's
+  access, and warns that the address stops working at once and that the auro's
   name can never be used again, by any account. Every member and device is
   removed; conversations and everything else on the computer stay. If Discovery
-  can't be reached, the assistant is unlinked on the computer anyway and the Gateway
+  can't be reached, the auro is unlinked on the computer anyway and the Gateway
   sends the unlink when Discovery answers ([CLI](/cli/id#unlink)).
-- To move a assistant to new connection keys (a lost or leaked key file, a new computer
+- To move a auro to new connection keys (a lost or leaked key file, a new computer
   without the key files, or routine rotation), run `aurotrone id rebind` on the
   computer that runs it, with its recovery kit. Devices, people, nodes and invites
   stay ([CLI](/cli/id)).
@@ -587,8 +587,8 @@ Control UI reaches the Gateway:
   code flow with PKCE, in a popup. The Gateway builds the authorization URL and
   redeems the code, because the issuer does not serve CORS; it keeps nothing but
   the short-lived pending sign-in. The popup returns to
-  `<Control UI origin>/o-id/callback`, so register that redirect for the
-  client (`http://127.0.0.1/o-id/callback` matches any loopback port).
+  `<Control UI origin>/aurotrone-id/callback`, so register that redirect for the
+  client (`http://127.0.0.1/aurotrone-id/callback` matches any loopback port).
 - **Through a personal sign-in** (Tailscale Serve, Cloudflare Access or another
   trusted proxy, an enterprise principal: any connection whose profile comes from
   a verified identity of its own): the issuer cannot redirect to that origin, so the
@@ -617,8 +617,8 @@ login or trusted-proxy identity, compared case-insensitively after trimming). Em
 aliases stored on your profile do not count. A connection whose sign-in is not an
 email address cannot link this way. When the account is already linked to your profile,
 the row shows it with **Unlink**. Otherwise an owner invites it as **Existing person on
-this assistant** and approves the request (see below).
-When the assistant's Aurotrone ID owner account is linked to your profile, owner devices
+this auro** and approves the request (see below).
+When the auro's Aurotrone ID owner account is linked to your profile, owner devices
 arrive as you (your name, sessions, personal instructions and My GitHub) instead of
 the shared owner. Their owner authority still
 comes from each device's certificate, and linking grants or removes nothing.
@@ -635,7 +635,7 @@ shows one device code as before.
   Sessions they already created are not rewritten. While signed in, **Turn on remote access**
   gets its link code from your account instead of asking you to paste one.
 
-### Join a v2 assistant
+### Join a v2 auro
 
 Open the invitation link in the browser you want to use. Sign in with the invited
 Aurotrone ID and compare both groups of four characters with the owner. The owner
@@ -643,11 +643,11 @@ reviews the account and role in **People → Remote access** before approving.
 An invitation or a successful sign-in alone does not give you access.
 
 Under **Your devices**, save an optional recovery kit or remove another browser.
-To add a browser, choose **Use another of my devices** or **Ask the assistant owner**.
+To add a browser, choose **Use another of my devices** or **Ask the auro owner**.
 Only the person you choose can approve the matching code. You can cancel a
 pending request. If cancellation isn't confirmed, check **Your devices** before
 starting again. You can also use your kit to restore your current access. It
-stops working if you replace or clear it, the owner removes you, or the assistant's
+stops working if you replace or clear it, the owner removes you, or the auro's
 remote access is reset.
 
 If the owner invites you again while you're still a member, approval adds the
@@ -663,7 +663,7 @@ Rejoining does not automatically restart work that depended on your old access.
 
 ### Invite someone who already has a profile
 
-On **Access → Invite someone**, optionally choose **Existing person on this assistant**.
+On **Access → Invite someone**, optionally choose **Existing person on this auro**.
 The picker lists personal profiles that have no Aurotrone ID linked yet, such as a
 teammate's Tailscale profile. It never offers the shared owner profile.
 
@@ -682,89 +682,89 @@ This option is hidden while the Aurotrone ID lab is off.
 ### How the tunnel reaches the Gateway
 
 - The Gateway supervises one **tunnel child** process. The child owns the iroh
-  endpoint key (`<state dir>/o-id/endpoint.key`, mode 0600, created on
+  endpoint key (`<state dir>/aurotrone-id/endpoint.key`, mode 0600, created on
   first start). It runs
   at a lower CPU priority, restarts with a 1 to 30 second backoff, is restarted
   gracefully above 512 MB RSS, and stops with SIGTERM then SIGKILL after 2
   seconds. If the iroh binding cannot load on this platform, the Gateway reports
   remote access unavailable and keeps running.
-- Once a assistant is linked, its server binding names the endpoint key and the
-  Gateway key (`<state dir>/o-id/gateway.key`), and neither is ever
+- Once a auro is linked, its server binding names the endpoint key and the
+  Gateway key (`<state dir>/aurotrone-id/gateway.key`), and neither is ever
   created again. If either file is missing or holds another key, for example
   after a restore that skipped the key files, remote access is off and status
   reports `keys_missing` or `key_mismatch`. Nothing is published or dialed with
   another key. The Gateway itself keeps running, so everything on this computer
   works as before. To bring remote access back, restore the original key files,
-  then restart the Gateway, or move the assistant to new keys with its recovery kit
+  then restart the Gateway, or move the auro to new keys with its recovery kit
   on this computer: `aurotrone id rebind` ([CLI](/cli/id)).
 - The child admits a device only if the Gateway's membership lists the
   device's endpoint key, and checks that before accepting any stream. Until a
-  assistant is linked, nobody is admitted.
+  auro is linked, nobody is admitted.
 - The child proxies each stream to a private Gateway ingress: a Unix socket
   only the Gateway's user can open, plus a per-boot proxy token it receives over
   the supervisor's IPC channel. It strips client forwarding and identity headers
   and passes the device key it authenticated in the QUIC handshake.
 - Requests that come through this ingress are always treated as relayed, never
   as direct loopback, even though they arrive on the local host. Root
-  ceremonies never run over the tunnel: linking a assistant needs direct loopback or
+  ceremonies never run over the tunnel: linking a auro needs direct loopback or
   an admin's personal sign-in, and moving to new keys needs direct loopback.
 
-<a id="make-a-assistant-reachable" />
+<a id="make-a-auro-reachable" />
 
 ### Turn on remote access
 
 With the lab on, sign in with Aurotrone ID from the account menu, then choose
 **Turn on remote access**. It works in Aurotrone on the computer that runs this
-assistant (direct loopback), or for an **admin** signed in through a personal sign-in
+auro (direct loopback), or for an **admin** signed in through a personal sign-in
 (Tailscale Serve, Cloudflare Access or another trusted proxy, an enterprise
-principal), so a remote assistant needs no SSH tunnel. It is refused for shared token
+principal), so a remote auro needs no SSH tunnel. It is refused for shared token
 or password connections over the network, members, people whose role is not an
 administrator, and anything over the Aurotrone ID tunnel. If setup asks for a
-**Link code**, get one from the **Add a assistant** page at
-`https://assistants.<loaderDomain>/link` and paste it into setup:
+**Link code**, get one from the **Add a auro** page at
+`https://auros.<loaderDomain>/link` and paste it into setup:
 
-1. The Gateway creates the assistant id and its signing key, and reports the tunnel's
+1. The Gateway creates the auro id and its signing key, and reports the tunnel's
    endpoint key.
 2. The browser creates a recovery kit (`OCK1-…`) and derives the owner root key
    from it. You must confirm that you saved the kit before you can continue.
 3. The browser creates an owner device key for this origin, and the owner root
-   signs that device's certificate and the server binding (assistant id, hostname
+   signs that device's certificate and the server binding (auro id, hostname
    `<name>-<account tag>.<loaderDomain>` as Discovery assigned it, endpoint key,
    Gateway key).
 4. The Gateway pins the owner root's fingerprint and admits the owner device.
    The kit secret and root key never leave the browser and are dropped as soon
    as the statements are signed.
-5. With a link code, the Gateway registers the assistant with
+5. With a link code, the Gateway registers the auro with
    Discovery and publishes its descriptor and membership snapshot. Without one,
-   the assistant is linked locally and can be published later.
+   the auro is linked locally and can be published later.
 
 Through a personal sign-in, setup also links the Aurotrone ID you signed in with to
 your profile under the same rule as **Link**. When it is not linked, remote access stays
 on and the note under the steps says how to link it. People and the invite form need an
 approved owner browser, so: open **Remote access** in an approved owner browser, choose
 **Invite someone**, enter this Aurotrone ID's email, pick your profile under **Existing
-person on this assistant**, set **Role** to the role you have now and choose **Create invite
+person on this auro**, set **Role** to the role you have now and choose **Create invite
 link**. Open that invite link and sign in
 with this Aurotrone ID. Then choose **Approve** on the request in People in the owner
 browser. **Link your profile** there signs in again when the Gateway no longer holds this
 browser's sign-in.
 The Gateway log records who ran each step and over which
-identity (`o-id: remote access …` with the route, auth method, profile and
+identity (`aurotrone-id: remote access …` with the route, auth method, profile and
 verified user), and emits a matching `security.event`.
 
 **Move to new keys** (`aurotrone id rebind`) stays on the computer that runs the
-assistant: it is a recovery path, including after remote access was misused, and it
+auro: it is a recovery path, including after remote access was misused, and it
 works with remote access off.
 
 ### Owner alerts
 
 Browser sign-in requests, join requests, recovery-kit uses and refused keys appear
 in **Notifications** for owners. Each alert is also sent once through Web Push
-to the assistant's owner devices and as chat app direct messages to the person linked
-to the assistant's owner account. Join and sign-in requests use **Approval requested**;
+to the auro's owner devices and as chat app direct messages to the person linked
+to the auro's owner account. Join and sign-in requests use **Approval requested**;
 recovery-kit uses and refused keys use **Account security**, which is on by
 default. Deciding stays on an owner device. See
-[Aurotrone ID owner alerts](/web/notifications#o-id-owner-alerts).
+[Aurotrone ID owner alerts](/web/notifications#aurotrone-id-owner-alerts).
 
 ### Membership
 

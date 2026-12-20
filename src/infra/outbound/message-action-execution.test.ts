@@ -1,9 +1,9 @@
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jsonResult } from "../../agents/tools/common.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
@@ -88,7 +88,7 @@ describe("runMessageAction plugin dispatch", () => {
     });
 
     it("routes execution context ids into plugin handleAction", async () => {
-      const stateDir = path.join("/tmp", "o-plugin-dispatch-media-roots");
+      const stateDir = path.join("/tmp", "aurotrone-plugin-dispatch-media-roots");
       const expectedWorkspaceRoot = path.resolve(stateDir, "workspace-alpha");
       const context = {
         requesterAccountId: "ops",
@@ -241,7 +241,7 @@ describe("runMessageAction plugin dispatch", () => {
         "poll",
         { target: "pollchat:123", ...pollFields, pollOption: [...pollFields.pollOption] },
         {
-          cfg: { channels: { pollchat: { botToken: "tok" } } } as OConfig,
+          cfg: { channels: { pollchat: { botToken: "tok" } } } as AurotroneConfig,
         },
       );
 
@@ -310,7 +310,7 @@ function runHostMediaAction(
       cfg: {
         tools: { allow: ["read"] },
         channels: { [channel]: { enabled: true }, ...policy },
-      } as OConfig,
+      } as AurotroneConfig,
       ...input,
     },
   );

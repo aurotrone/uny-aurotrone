@@ -27,7 +27,7 @@ function exec(command: string, args: string[], cwd = process.cwd(), env = proces
 }
 
 function makeFixture(version?: string) {
-  const root = tempDirs.make("o-native-tool-installer-");
+  const root = tempDirs.make("aurotrone-native-tool-installer-");
   const file = (name: string) => path.join(root, name);
   const binDir = file("bin");
   const installDir = file("install directory");

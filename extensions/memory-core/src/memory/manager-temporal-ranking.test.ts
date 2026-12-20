@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MemorySearchResult } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveSessionTranscriptsDirForAgent } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { deleteSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
+import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { describe, expect, it } from "vitest";
 import { createMemorySearchToolOrThrow } from "../tools.test-helpers.js";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
@@ -12,7 +12,7 @@ const managers = await import("./index.js");
 const DAY_MS = 24 * 60 * 60 * 1_000;
 
 function replaceFtsWithView() {
-  openOAgentDatabase({ agentId: "main" }).db.exec(`
+  openAurotroneAgentDatabase({ agentId: "main" }).db.exec(`
     DROP TABLE memory_index_chunks_fts;
     CREATE VIEW memory_index_chunks_fts AS
       SELECT text, id, path, source, model, start_line, end_line FROM memory_index_chunks;
@@ -115,7 +115,7 @@ describe("memory source temporal ranking", () => {
       }
       let manager = await fixture.getFreshManager(cfg);
       await manager.sync({ reason: "test", force: true });
-      const sourceRows = openOAgentDatabase({ agentId: "main" })
+      const sourceRows = openAurotroneAgentDatabase({ agentId: "main" })
         .db.prepare(
           "SELECT path, mtime FROM memory_index_sources WHERE source = 'sessions' ORDER BY path",
         )
@@ -139,7 +139,7 @@ describe("memory source temporal ranking", () => {
           error: expect.stringContaining("view"),
         });
         expect(
-          openOAgentDatabase({ agentId: "main" })
+          openAurotroneAgentDatabase({ agentId: "main" })
             .db.prepare("SELECT type FROM sqlite_schema WHERE name = ?")
             .get("memory_index_chunks_fts"),
         ).toEqual({ type: "view" });

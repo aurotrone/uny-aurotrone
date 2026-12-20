@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatSessionPeopleTests: XCTestCase {
@@ -19,8 +19,8 @@ final class ChatSessionPeopleTests: XCTestCase {
      "permissions":[{"identityId":"josh","level":"suggest","options":["read","suggest"]}]}
     """#
 
-    private func model(multiplePeople: Bool = true) async throws -> OChatViewModel {
-        let model = OChatViewModel(
+    private func model(multiplePeople: Bool = true) async throws -> AurotroneChatViewModel {
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:a",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         let presence = model.sessionPresence

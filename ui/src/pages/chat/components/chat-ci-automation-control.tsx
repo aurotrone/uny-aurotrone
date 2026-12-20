@@ -508,7 +508,7 @@ function ChatCiAutomationContent(props: Props, host: SolidBridgeElement<Props>) 
 }
 
 export const ChatCiAutomationControl = defineSolidBridge<Props>(
-  "o-chat-ci-automation",
+  "aurotrone-chat-ci-automation",
   ChatCiAutomationContent,
   {
     propertyChanged: (host, key) => inputHandlers.get(host)?.(key),

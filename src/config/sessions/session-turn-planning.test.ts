@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { appendExpectedSessionTranscriptTurn } from "./session-accessor.sqlite-transcript-turn.js";
 import { createSessionCompoundWorkerFixture } from "./session-compound-worker.test-support.js";
@@ -14,7 +14,7 @@ vi.mock("./session-history-eviction.js", () => ({ kickSessionHistoryDiskBudgetMa
 it.each(["before", "during"] as const)(
   "rejects a rebound %s the shouldAppend callback without persisting a message",
   async (reboundAt) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = createSessionCompoundWorkerFixture();
       const rebound = () =>
         replaceSessionEntrySync(f.scope, { sessionId: "successor", updatedAt: 2 });

@@ -11,7 +11,7 @@ import {
   refreshPreparedModelRuntimeSnapshots,
 } from "../../agents/prepared-model-runtime.js";
 import { registerPreparedModelRuntimePublicationListener } from "../../agents/prepared-model-runtime.publication-events.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { UnresolvedSecretInputError } from "../../config/types.secrets.js";
 import * as workerCpu from "../../infra/worker-cpu.js";
 import { waitForTestChatRun } from "../test-helpers.e2e.js";
@@ -140,7 +140,7 @@ it("model reads recover a failed shared-worker publication and retain the failed
             catalog: { order: "profile", async run(ctx) {
               const auth = ctx.resolveProviderAuth(provider);
               if (!auth.discoveryApiKey) return null;
-              const { getCachedLiveCatalogValue } = await import("o/plugin-sdk/provider-catalog-shared");
+              const { getCachedLiveCatalogValue } = await import("aurotrone/plugin-sdk/provider-catalog-shared");
               const { threadId } = require("node:worker_threads");
               const rows = await getCachedLiveCatalogValue({
                 keyParts: [${JSON.stringify(baseUrl)}, provider, auth.discoveryApiKey],
@@ -161,7 +161,7 @@ it("model reads recover a failed shared-worker publication and retain the failed
       };`,
     );
     const token = "catalog-recovery-gateway-token";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       models: {
         providers: { [provider]: { baseUrl, models: [], request: { allowPrivateNetwork: true } } },
       },

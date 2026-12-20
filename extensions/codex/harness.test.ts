@@ -1,24 +1,24 @@
 import { chmod, mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AgentHarnessSupportContext } from "o/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingScope } from "o/plugin-sdk/agent-harness-session-runtime";
+import type { AgentHarnessSupportContext } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
 import {
   getSessionEntry,
   patchSessionEntry,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   useSessionStoreTempDirs,
   withNativeSessionMutationForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 const runHostPreparedIsolatedCompletion = vi.hoisted(() => vi.fn());
 const runCodexIsolatedCompletion = vi.hoisted(() => vi.fn());
 const runCodexAppServerAttempt = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/simple-completion-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/simple-completion-runtime", () => ({
   runHostPreparedIsolatedCompletion,
 }));
 vi.mock("./src/app-server/isolated-completion.js", () => ({
@@ -50,7 +50,7 @@ import {
   type CodexAppServerThreadBinding,
 } from "./src/app-server/session-binding.test-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-codex-harness-reset-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-harness-reset-");
 beforeAll(() => setManagedCodexPluginRoot(import.meta.dirname));
 afterAll(() => setManagedCodexPluginRoot(undefined));
 const resetSession = {
@@ -456,8 +456,8 @@ describe("Codex agent harness reset()", () => {
   });
 
   it("withSessionContextReset removes bindings at the session commit boundary", async () => {
-    await withOTestState({ label: "codex-context-reset" }, async (fixture) => {
-      const storePath = path.join(fixture.stateDir, "o-agent.sqlite");
+    await withAurotroneTestState({ label: "codex-context-reset" }, async (fixture) => {
+      const storePath = path.join(fixture.stateDir, "aurotrone-agent.sqlite");
       const state = makeSqliteBindingStore(fixture.env);
       const bindingStore = createCodexAppServerBindingStore(state);
       await setBinding(bindingStore, resetIdentity);
@@ -492,7 +492,7 @@ describe("Codex agent harness reset()", () => {
   });
 
   it("withSessionDeletion rejects supervision before invoking the session transaction", async () => {
-    await withOTestState({ label: "codex-supervision-deletion" }, async (fixture) => {
+    await withAurotroneTestState({ label: "codex-supervision-deletion" }, async (fixture) => {
       const bindingStore = createCodexAppServerBindingStore(makeSqliteBindingStore(fixture.env));
       const identity = sessionBindingIdentity({
         ...resetSession,
@@ -531,9 +531,9 @@ describe("Codex agent harness reset()", () => {
 describe("Codex agent harness dispose()", () => {
   it("runs this build's shared-client disposer and ignores a bare-name one", async () => {
     const versionedSlot = Symbol.for(
-      `o.codexAppServerClientDisposer@${codexPluginPackage.version}`,
+      `aurotrone.codexAppServerClientDisposer@${codexPluginPackage.version}`,
     );
-    const bareSlot = Symbol.for("o.codexAppServerClientDisposer");
+    const bareSlot = Symbol.for("aurotrone.codexAppServerClientDisposer");
     const globalState = globalThis as Record<symbol, unknown>;
     const previous = { versioned: globalState[versionedSlot], bare: globalState[bareSlot] };
     const versioned = vi.fn(async () => {});

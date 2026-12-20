@@ -43,7 +43,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}new`);
         await page.locator(".agent-chat__composer-combobox > textarea").waitFor();
         await page.keyboard.press("ControlOrMeta+K");
-        const palette = page.locator("o-command-palette");
+        const palette = page.locator("aurotrone-command-palette");
         const input = palette.locator(".cmd-palette__input");
         await input.fill("Field Notes Plugin");
         await gateway.waitForRequest("plugins.list");
@@ -94,7 +94,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}new`);
         await page.locator(".agent-chat__composer-combobox > textarea").waitFor();
         await page.keyboard.press("ControlOrMeta+K");
-        const palette = page.locator("o-command-palette");
+        const palette = page.locator("aurotrone-command-palette");
         await palette.locator(".cmd-palette__input").fill("Field Notes Plugin");
         await gateway.waitForRequest("skills.status");
         await palette.getByText("No results match your search.", { exact: true }).waitFor();

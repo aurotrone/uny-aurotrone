@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-state.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { hasProfileDefaultOrigin } from "../../plugins/provider-manifest-defaults.js";
@@ -29,10 +29,10 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 beforeEach(() => {
   clearPluginMetadataLifecycleCaches();
-  const root = tempDirs.make("o-deepseek-profile-");
+  const root = tempDirs.make("aurotrone-deepseek-profile-");
   const pluginRoot = path.join(root, "bundled", "deepseek");
   fs.mkdirSync(pluginRoot, { recursive: true });
-  for (const file of ["o.plugin.json", "package.json"]) {
+  for (const file of ["aurotrone.plugin.json", "package.json"]) {
     fs.copyFileSync(path.join(repoRoot, "extensions/deepseek", file), path.join(pluginRoot, file));
   }
   for (const file of ["index.ts", "provider-discovery.ts"]) {
@@ -66,7 +66,7 @@ it("selects the authored DeepSeek profile through real cold bundled admission", 
     wireModelId: lookup.modelId,
     runtime: "aurotrone",
   });
-  expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("o/deepseek-v4-flash");
+  expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("aurotrone/deepseek-v4-flash");
   expect(
     resolveThinkingSelectionCore({
       cfg: {},
@@ -99,7 +99,7 @@ it("selects the authored DeepSeek profile through real cold bundled admission", 
 });
 
 it.each(["low", "high"] as const)("lets explicit %s own the cold catalog default", (level) => {
-  const cfg: OConfig = providerConfig("deepseek", {
+  const cfg: AurotroneConfig = providerConfig("deepseek", {
     api: "openai-completions",
     baseUrl: "https://api.deepseek.com",
     models: [

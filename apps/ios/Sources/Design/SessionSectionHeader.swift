@@ -12,12 +12,12 @@ struct SessionSectionHeader: View {
         } label: {
             HStack(spacing: 6) {
                 Text(verbatim: self.title)
-                    .font(OType.captionMedium)
+                    .font(AurotroneType.captionMedium)
                 Image(systemName: self.isCollapsed ? "chevron.right" : "chevron.down")
                     .font(.system(size: 9, weight: .semibold))
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(OSidebarPalette.muted)
+            .foregroundStyle(AurotroneSidebarPalette.muted)
             .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
             .padding(.horizontal, 10)
             .contentShape(Rectangle())

@@ -24,7 +24,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", () => ({
 // mock-isolation: registry planning tests own loaded values and must not execute plugin code.
 vi.mock("../plugins/loader.js", () => ({
   loadPluginRegistryHandle: hoisted.loadPluginRegistryHandle,
-  loadOPluginsAsync: async (...args: unknown[]) => hoisted.loadPluginRegistryHandle(...args),
+  loadAurotronePluginsAsync: async (...args: unknown[]) => hoisted.loadPluginRegistryHandle(...args),
 }));
 
 vi.mock("./harness/runtime-plugin-load-plan.js", () => ({
@@ -45,7 +45,7 @@ import {
   captureRuntimeConfig,
   projectConfigOntoRuntimeSourceSnapshot,
 } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getCurrentPluginMetadataSnapshot,
   setGatewayPluginMetadataSnapshot,
@@ -93,8 +93,8 @@ function createMetadataSnapshot(workspaceDir = "/tmp/gateway-workspace") {
 }
 
 const directWorkspaceDir = "/tmp/workspace";
-const disabledConfig = { plugins: { enabled: false } } satisfies OConfig;
-function keyConfig(apiKey: unknown): OConfig {
+const disabledConfig = { plugins: { enabled: false } } satisfies AurotroneConfig;
+function keyConfig(apiKey: unknown): AurotroneConfig {
   return { plugins: { entries: { fixture: { enabled: true, config: { apiKey } } } } };
 }
 function secretRef(id: string) {
@@ -107,7 +107,7 @@ function registryWith(...ids: string[]) {
 }
 
 function createGatewayRegistryFixture() {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { entries: { "gateway-owned": { config: { mode: "initial" } } } },
   };
   const workspaceDir = "/tmp/default-workspace";

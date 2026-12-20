@@ -19,7 +19,7 @@ vi.mock("../infra/node-sqlite.js", () => ({
 import {
   openTrackedStateDatabase,
   openTrackedStateDatabaseResult,
-} from "./o-state-db-handle.js";
+} from "./aurotrone-state-db-handle.js";
 
 beforeEach(() => {
   mocks.admit.mockReset();

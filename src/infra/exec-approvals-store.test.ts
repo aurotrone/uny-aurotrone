@@ -13,14 +13,14 @@ import {
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { publishAgentDeletionJournalStatus } from "../state/agent-deletion-journal-status.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import {
@@ -82,10 +82,10 @@ const tempDirs = createTempDirTracker();
 const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
 
 function row() {
-  const db = openOStateDatabase().db;
+  const db = openAurotroneStateDatabase().db;
   return executeSqliteQueryTakeFirstSync(
     db,
-    getNodeSqliteKysely<Pick<OStateKyselyDatabase, "exec_approvals_config">>(db)
+    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "exec_approvals_config">>(db)
       .selectFrom("exec_approvals_config")
       .selectAll()
       .where("config_key", "=", "current"),
@@ -99,7 +99,7 @@ function fixturePath(name: string) {
 }
 
 function makeStateDatabaseUnavailable(): void {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   fs.writeFileSync(fixturePath("state"), "not a directory");
 }
 
@@ -139,7 +139,7 @@ function policy(
 }
 
 async function withForeignDatabase<T>(run: (db: DatabaseSync) => T | Promise<T>) {
-  const db = new DatabaseSync(resolveOStateSqlitePath());
+  const db = new DatabaseSync(resolveAurotroneStateSqlitePath());
   try {
     return await run(db);
   } finally {
@@ -221,7 +221,7 @@ describe("exec approvals SQLite store", () => {
   it.each(readOnlyLoaders)(
     "does not create shared state for a $name read-only load",
     async ({ load }) => {
-      const statePath = resolveOStateSqlitePath();
+      const statePath = resolveAurotroneStateSqlitePath();
       expect(fs.existsSync(statePath)).toBe(false);
 
       expect(await load()).toMatchObject({ version: 1, agents: {} });
@@ -238,7 +238,7 @@ describe("exec approvals SQLite store", () => {
   it("rejects MCP grants for the legacy default agent and preserves the stored policy", () => {
     saveExecApprovals(policy({ security: "deny" }));
     const before = readExecApprovalsSnapshot();
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
 
     expect(() =>
       runSqliteImmediateTransactionSync(db, () =>
@@ -310,7 +310,7 @@ describe("exec approvals SQLite store", () => {
     const initialized = await ensureExecApprovalsSnapshot();
     const first = initialized.file;
     const policyRow = row();
-    const probe = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+    const probe = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
     for (let poll = 0; poll < 18; poll++) {
       await ensureExecApprovalsSnapshot();
     }
@@ -371,7 +371,7 @@ describe("exec approvals SQLite store", () => {
   it("aborts agent deletion before commit when policy storage disappears", async () => {
     const commit = vi.fn(async () => "committed");
     await withDeletion("removed", async (deletion) => {
-      openOStateDatabase().db.exec("DROP TABLE exec_approvals_config");
+      openAurotroneStateDatabase().db.exec("DROP TABLE exec_approvals_config");
       await expect(withAgentExecApprovalsRemoved("removed", commit, deletion)).rejects.toThrow();
       expect(commit).not.toHaveBeenCalled();
     });
@@ -443,7 +443,7 @@ describe("exec approvals SQLite store", () => {
             )
             .run();
           if (journal === "missing") {
-            publishAgentDeletionJournalStatus(openOStateDatabase().db, "removed", "absent");
+            publishAgentDeletionJournalStatus(openAurotroneStateDatabase().db, "removed", "absent");
           }
         });
         await expect(withAgentExecApprovalsRemoved("removed", commit, deletion)).rejects.toThrow(
@@ -477,7 +477,7 @@ describe("exec approvals SQLite store", () => {
   it("retires prepared cron uses before COMMIT and keeps the row when the host refuses that grant", async () => {
     saveExecApprovals(policy({ security: "deny" }, { removed: { security: "full" } }));
     await withDeletion("removed", async (deletion) => {
-      const use = await prepareCronExecHostPolicyUse(captureOStateWorkerContext(), {
+      const use = await prepareCronExecHostPolicyUse(captureAurotroneStateWorkerContext(), {
         agentId: "removed",
         security: "full",
         ask: "off",
@@ -721,7 +721,7 @@ describe("exec approvals SQLite store", () => {
   ])(
     "blocks runtime reads without canonical policy while the retired %s exists, then rechecks after removal",
     async (_, suffix) => {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const sourcePath = fixturePath("exec-approvals.json");
       const legacyPath = `${sourcePath}${suffix}`;
       fs.writeFileSync(legacyPath, serializeExecApprovals({ version: 1, agents: {} }));
@@ -749,7 +749,7 @@ describe("exec approvals SQLite store", () => {
     const selected = tempDirs.make("exec-approvals-selected-");
     fs.writeFileSync(path.join(selected, "exec-approvals.json"), '{"version":1}');
     await expect(
-      loadExecApprovalsReadOnlyAsync({ path: path.join(selected, "state", "o.sqlite") }),
+      loadExecApprovalsReadOnlyAsync({ path: path.join(selected, "state", "aurotrone.sqlite") }),
     ).rejects.toBeInstanceOf(ExecApprovalsMigrationRequiredError);
     expect(fs.existsSync(path.join(selected, "state"))).toBe(false);
     expect(loadExecApprovals().defaults?.security).toBe("deny");

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   listSignalAliasDirectoryEntries,
@@ -7,7 +7,7 @@ import {
 } from "./aliases.js";
 
 const group = "group:VWATOdKF2hc8zdOS76q9tb0+5BI522e03QLDAq/9yPg=";
-function signalConfig(aliases: Record<string, string>): OConfig {
+function signalConfig(aliases: Record<string, string>): AurotroneConfig {
   return { channels: { signal: { aliases } } };
 }
 

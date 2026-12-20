@@ -42,7 +42,7 @@ describe("queued transcript inputs", () => {
     expect(groups.map((group) => group.role)).toEqual(["assistant", "user"]);
     expect(groups[1]?.sender).toEqual(sender);
     const message = requireRecord(groups[1]?.messages[0]?.message);
-    expect(message).toMatchObject({ __o: { replyToId: "transcript-123" } });
+    expect(message).toMatchObject({ __aurotrone: { replyToId: "transcript-123" } });
     expect(message.content).toStrictEqual([
       { type: "text", text: "see attached" },
       {

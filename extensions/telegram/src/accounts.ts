@@ -3,15 +3,15 @@ import {
   normalizeAccountId,
   normalizeOptionalAccountId,
   resolveAccountWithDefaultFallback,
-  type OConfig,
-} from "o/plugin-sdk/account-core";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-core";
 import type {
   TelegramAccountConfig,
   TelegramActionConfig,
-} from "o/plugin-sdk/config-contracts";
-import { formatSetExplicitDefaultInstruction } from "o/plugin-sdk/routing";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/config-contracts";
+import { formatSetExplicitDefaultInstruction } from "aurotrone/plugin-sdk/routing";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   listTelegramAccountIds,
   mergeTelegramAccountConfig,
@@ -51,7 +51,7 @@ export type TelegramMediaRuntimeOptions = {
 
 let emittedMissingDefaultWarn = false;
 
-export function resolveDefaultTelegramAccountId(cfg: OConfig): string {
+export function resolveDefaultTelegramAccountId(cfg: AurotroneConfig): string {
   const selection = resolveDefaultTelegramAccountSelection(cfg);
   if (selection.shouldWarnMissingDefault && !emittedMissingDefaultWarn) {
     emittedMissingDefaultWarn = true;
@@ -64,7 +64,7 @@ export function resolveDefaultTelegramAccountId(cfg: OConfig): string {
 }
 
 export function createTelegramActionGate(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): (key: keyof TelegramActionConfig, defaultValue?: boolean) => boolean {
   const accountId = params.accountId ?? resolveDefaultTelegramAccountId(params.cfg);
@@ -75,7 +75,7 @@ export function createTelegramActionGate(params: {
 }
 
 export function resolveTelegramMediaRuntimeOptions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   token: string;
   transport?: TelegramTransport;
@@ -112,7 +112,7 @@ export function resolveTelegramPollActionGateState(
 }
 
 export function resolveTelegramAccountFallback<T extends { tokenSource: string }>(
-  params: { cfg: OConfig; accountId?: string | null },
+  params: { cfg: AurotroneConfig; accountId?: string | null },
   resolvePrimary: (accountId: string) => T,
 ): T {
   return resolveAccountWithDefaultFallback({
@@ -125,7 +125,7 @@ export function resolveTelegramAccountFallback<T extends { tokenSource: string }
 }
 
 export function resolveTelegramAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedTelegramAccount {
   const baseEnabled = params.cfg.channels?.telegram?.enabled !== false;
@@ -159,7 +159,7 @@ export function resolveTelegramAccount(params: {
   return resolveTelegramAccountFallback(params, resolve);
 }
 
-export function listEnabledTelegramAccounts(cfg: OConfig): ResolvedTelegramAccount[] {
+export function listEnabledTelegramAccounts(cfg: AurotroneConfig): ResolvedTelegramAccount[] {
   const baseEnabled = cfg.channels?.telegram?.enabled !== false;
   if (!baseEnabled) {
     return [];

@@ -6,9 +6,9 @@ import { resetGatewayWorkAdmission } from "../../../process/gateway-work-admissi
 import { getAsyncWorkSignal, trackAsyncWork } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  closeOStateDatabaseByPathAsync,
-} from "../../../state/o-state-db-cache.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../../../state/aurotrone-state-db-cache.js";
 import { waitForQueuedSubagentClaim } from "../registry/subagent-registry-queued-registration-wait.js";
 import { closeSwarmScheduler } from "./swarm-scheduler.js";
 import {
@@ -33,20 +33,20 @@ vi.mock("../registry/subagent-registry-publication.js", async (importOriginal) =
   };
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-let admission: ReturnType<typeof captureOStateDatabaseReadAdmission>;
+let admission: ReturnType<typeof captureAurotroneStateDatabaseReadAdmission>;
 let schedulerWork: ReturnType<typeof observeSwarmSchedulerWork>;
 
 beforeEach(() => {
   schedulerWork = observeSwarmSchedulerWork();
   resetGatewayWorkAdmission();
-  admission = captureOStateDatabaseReadAdmission(
-    path.join(tempDirs.make("o-swarm-claim-close-"), "state.sqlite"),
+  admission = captureAurotroneStateDatabaseReadAdmission(
+    path.join(tempDirs.make("aurotrone-swarm-claim-close-"), "state.sqlite"),
   );
 });
 afterEach(async () => {
   await schedulerWork.close();
   resetGatewayWorkAdmission();
-  await closeOStateDatabaseByPathAsync(admission.databasePath);
+  await closeAurotroneStateDatabaseByPathAsync(admission.databasePath);
   expect(wakes.size).toBe(0);
 });
 

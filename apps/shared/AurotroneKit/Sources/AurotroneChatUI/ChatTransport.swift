@@ -1,9 +1,9 @@
 import CoreGraphics
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
-enum OPersonalPinError: LocalizedError {
+enum AurotronePersonalPinError: LocalizedError {
     case unsupportedGateway, placementChanged
 
     var errorDescription: String? {
@@ -14,27 +14,27 @@ enum OPersonalPinError: LocalizedError {
     }
 }
 
-public enum OChatTransportEvent: Sendable {
+public enum AurotroneChatTransportEvent: Sendable {
     case health(ok: Bool)
     case tick
     case chatMetadataChanged(modelCatalogChanged: Bool = true, agentID: String? = nil)
     case personalPinsChanged
     case modelSelectionChanged
-    case sessionsChanged(OChatSessionsChangedEvent)
+    case sessionsChanged(AurotroneChatSessionsChangedEvent)
     case sessionObserver(SessionObserverDigest)
-    case chat(OChatEventPayload)
-    case sessionMessage(OSessionMessageEventPayload)
-    case sessionReaction(OChatReactionEvent)
-    case agent(OAgentEventPayload)
+    case chat(AurotroneChatEventPayload)
+    case sessionMessage(AurotroneSessionMessageEventPayload)
+    case sessionReaction(AurotroneChatReactionEvent)
+    case agent(AurotroneAgentEventPayload)
     case progressCardChanged(ProgressCardChangedEvent)
-    case sessionPullRequestsChanged(OSessionPullRequestsChangedEvent)
+    case sessionPullRequestsChanged(AurotroneSessionPullRequestsChangedEvent)
     case questionRequested(QuestionRecord)
-    case questionResolved(OQuestionResolvedEvent)
+    case questionResolved(AurotroneQuestionResolvedEvent)
     /// The Gateway's presence roster changed; the raw `presence` event payload.
     case presence(Data)
-    case sessionTyping(OSessionTypingEvent)
-    case sessionParticipantApproval(OSessionParticipantApproval)
-    case sessionSuggestion(OSessionSuggestionEvent)
+    case sessionTyping(AurotroneSessionTypingEvent)
+    case sessionParticipantApproval(AurotroneSessionParticipantApproval)
+    case sessionSuggestion(AurotroneSessionSuggestionEvent)
     case routeChanged
     case reconnected
     case seqGap
@@ -54,7 +54,7 @@ public enum OChatTransportEvent: Sendable {
     }
 }
 
-public struct OQuestionResolvedEvent: Codable, Sendable {
+public struct AurotroneQuestionResolvedEvent: Codable, Sendable {
     public let id: String
     public let status: QuestionStatus
     public let answers: QuestionAnswers?
@@ -67,7 +67,7 @@ public struct OQuestionResolvedEvent: Codable, Sendable {
     }
 }
 
-public struct OChatSessionsChangedEvent: Codable, Sendable, Equatable {
+public struct AurotroneChatSessionsChangedEvent: Codable, Sendable, Equatable {
     public let sessionKey: String?
     public let agentId: String?
     public let parentSessionKey: String?
@@ -75,12 +75,12 @@ public struct OChatSessionsChangedEvent: Codable, Sendable, Equatable {
     public let reason: String
     public let phase: String?
     public let runId: String?
-    public let session: OChatSessionEntry?
+    public let session: AurotroneChatSessionEntry?
     public let updatedAt: Double?
     public let lastReadAt: Double?
     public let color: String?
-    public let agentStatus: OChatSessionAgentStatus?
-    public let observerDigest: OChatSessionObserverDigest?
+    public let agentStatus: AurotroneChatSessionAgentStatus?
+    public let observerDigest: AurotroneChatSessionObserverDigest?
     public let status: String?
     public let lastRunError: String?
     public let hasActiveRun: Bool?
@@ -113,12 +113,12 @@ public struct OChatSessionsChangedEvent: Codable, Sendable, Equatable {
         reason: String = "",
         phase: String? = nil,
         runId: String? = nil,
-        session: OChatSessionEntry? = nil,
+        session: AurotroneChatSessionEntry? = nil,
         updatedAt: Double? = nil,
         lastReadAt: Double? = nil,
         color: String? = nil,
-        agentStatus: OChatSessionAgentStatus? = nil,
-        observerDigest: OChatSessionObserverDigest? = nil,
+        agentStatus: AurotroneChatSessionAgentStatus? = nil,
+        observerDigest: AurotroneChatSessionObserverDigest? = nil,
         status: String? = nil,
         lastRunError: String? = nil,
         hasActiveRun: Bool? = nil,
@@ -170,13 +170,13 @@ public struct OChatSessionsChangedEvent: Codable, Sendable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        var session = try container.decodeIfPresent(OChatSessionEntry.self, forKey: .session)
+        var session = try container.decodeIfPresent(AurotroneChatSessionEntry.self, forKey: .session)
         var sessionPayload = try container.decodeIfPresent(SessionPayload.self, forKey: .session)
         // The Gateway emits sidebar clearing receipts on the outer envelope. Carry their
         // presence into the row patch so projection and replay do not restore stale values.
         func overlay<T: Decodable>(
             _ key: CodingKeys,
-            _ path: WritableKeyPath<OChatSessionEntry, T?>) throws
+            _ path: WritableKeyPath<AurotroneChatSessionEntry, T?>) throws
         {
             guard container.contains(key) else { return }
             session?[keyPath: path] = try container.decodeIfPresent(T.self, forKey: key)
@@ -216,8 +216,8 @@ public struct OChatSessionsChangedEvent: Codable, Sendable, Equatable {
         self.lastReadAt = try decode(Double.self, forKey: .lastReadAt)
         self.color = try decode(String.self, forKey: .color)
         self.colorPresent = container.contains(.color) || nested?.contains(.color) == true
-        self.agentStatus = try decode(OChatSessionAgentStatus.self, forKey: .agentStatus)
-        self.observerDigest = try decode(OChatSessionObserverDigest.self, forKey: .observerDigest)
+        self.agentStatus = try decode(AurotroneChatSessionAgentStatus.self, forKey: .agentStatus)
+        self.observerDigest = try decode(AurotroneChatSessionObserverDigest.self, forKey: .observerDigest)
         self.status = try decode(String.self, forKey: .status)
         self.lastRunError = try decode(String.self, forKey: .lastRunError)
         self.hasActiveRun = try decode(Bool.self, forKey: .hasActiveRun)
@@ -306,27 +306,27 @@ public struct OChatSessionsChangedEvent: Codable, Sendable, Equatable {
 /// One immutable transport route used by an entire outbox flush. Route-aware
 /// transports bind both sends and confirmation reads to the same connection;
 /// a gateway switch then cancels the old work instead of retargeting it.
-public struct OChatTransportRouteLease: Sendable {
+public struct AurotroneChatTransportRouteLease: Sendable {
     public typealias SendTargetedMessage = @Sendable (
         _ sessionKey: String,
-        _ target: OChatSendTarget,
+        _ target: AurotroneChatSendTarget,
         _ message: String,
         _ thinking: String,
         _ idempotencyKey: String,
-        _ attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        _ attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     public typealias RequestHistoryWithReceipts = @Sendable (
         _ sessionKey: String,
         _ agentID: String?,
-        _ inputRunIDs: [String]) async throws -> OChatHistoryPayload
+        _ inputRunIDs: [String]) async throws -> AurotroneChatHistoryPayload
 
     public typealias PrepareVideo = @Sendable (
-        OChatOutboxAttachment,
+        AurotroneChatOutboxAttachment,
         Int,
-        OChatOutboxCommand) async throws -> String
+        AurotroneChatOutboxCommand) async throws -> String
     private let prepareVideo: PrepareVideo?
     private let inlineLimit: Int?
 
-    public func attachments(for command: OChatOutboxCommand) async throws -> [OChatAttachmentPayload] {
+    public func attachments(for command: AurotroneChatOutboxCommand) async throws -> [AurotroneChatAttachmentPayload] {
         // A queued command can outlive a Gateway downgrade or a move to a WebSocket-only route.
         if let inlineLimit {
             var remaining = inlineLimit
@@ -335,7 +335,7 @@ public struct OChatTransportRouteLease: Sendable {
                 remaining -= file.data.count
             }
         }
-        var result: [OChatAttachmentPayload] = []
+        var result: [AurotroneChatAttachmentPayload] = []
         for (index, attachment) in command.attachments.enumerated() {
             let uploadID: String? = if attachment.mimeType.hasPrefix("video/"), let prepareVideo {
                 try await prepareVideo(attachment, index, command)
@@ -379,16 +379,16 @@ public struct OChatTransportRouteLease: Sendable {
     public func sendMessage(
         sessionKey: String,
         agentID: String? = nil,
-        expectedSessionSettings: OChatSessionSettingsExpectation? = nil,
-        queueMode: OChatQueueMode? = nil,
+        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
+        queueMode: AurotroneChatQueueMode? = nil,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
-            target: OChatSendTarget(
+            target: AurotroneChatSendTarget(
                 agentID: agentID,
                 expectedSessionRoutingContract: self.sessionRoutingContract,
                 expectedSessionSettings: expectedSessionSettings,
@@ -401,11 +401,11 @@ public struct OChatTransportRouteLease: Sendable {
 
     public func sendMessage(
         sessionKey: String,
-        target: OChatSendTarget,
+        target: AurotroneChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try await self.sendTargetedMessageImpl(sessionKey, target, message, thinking, idempotencyKey, attachments)
     }
@@ -413,24 +413,24 @@ public struct OChatTransportRouteLease: Sendable {
     public func requestHistory(
         sessionKey: String,
         agentID: String? = nil,
-        inputRunIDs: [String] = []) async throws -> OChatHistoryPayload
+        inputRunIDs: [String] = []) async throws -> AurotroneChatHistoryPayload
     {
         try await self.requestTargetedHistoryImpl(sessionKey, agentID, inputRunIDs)
     }
 }
 
-public enum OChatTransportRouteLeaseResult: Sendable {
-    case available(OChatTransportRouteLease)
+public enum AurotroneChatTransportRouteLeaseResult: Sendable {
+    case available(AurotroneChatTransportRouteLease)
     case unavailable(reason: String?, allowsLiveSend: Bool = false)
 }
 
 /// One physical gateway connection captured before a settings mutation waits
 /// behind earlier mutations for the same session.
-public struct OChatSessionSettingsRouteLease: Sendable {
+public struct AurotroneChatSessionSettingsRouteLease: Sendable {
     public typealias PatchSessionSettings = @Sendable (
         _ sessionKey: String,
         _ agentID: String?,
-        _ patch: OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        _ patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
 
     public let patchSessionSettings: PatchSessionSettings
 
@@ -441,7 +441,7 @@ public struct OChatSessionSettingsRouteLease: Sendable {
 
 /// One physical gateway connection captured before a session mutation waits
 /// behind an earlier mutation for the same session.
-public struct OChatSessionMutationRouteLease: Sendable {
+public struct AurotroneChatSessionMutationRouteLease: Sendable {
     public typealias PatchSession = @Sendable (
         _ key: String,
         _ expectedSessionID: String?,
@@ -453,10 +453,10 @@ public struct OChatSessionMutationRouteLease: Sendable {
         _ archived: Bool?,
         _ unread: Bool?) async throws -> Void
     public typealias DeleteSession = @Sendable (_ key: String) async throws -> Void
-    public typealias DeleteTarget = @Sendable (_ target: OChatSessionTarget) async throws -> Void
+    public typealias DeleteTarget = @Sendable (_ target: AurotroneChatSessionTarget) async throws -> Void
 
     private typealias SnoozePatchTarget = @Sendable (
-        _ target: OChatSessionTarget,
+        _ target: AurotroneChatSessionTarget,
         _ expectedSessionID: String?,
         _ expectedMarkedUnreadAt: Double??,
         _ label: String??,
@@ -464,8 +464,8 @@ public struct OChatSessionMutationRouteLease: Sendable {
         _ color: String??,
         _ pinned: Bool?,
         _ archived: Bool?,
-        _ snoozedUntil: OChatSnoozePatch?,
-        _ unread: Bool?) async throws -> OChatSessionPatchReceipt?
+        _ snoozedUntil: AurotroneChatSnoozePatch?,
+        _ unread: Bool?) async throws -> AurotroneChatSessionPatchReceipt?
 
     private let patchSessionImpl: SnoozePatchTarget
     private let deleteSessionImpl: DeleteTarget?
@@ -478,7 +478,7 @@ public struct OChatSessionMutationRouteLease: Sendable {
             .patchSessionImpl =
             { target, expectedID, expectedUnreadAt, label, category, color, pinned, archived, snoozedUntil, unread in
                 guard target.agentID == nil, snoozedUntil == nil else {
-                    throw OChatTransportSendError.notDispatched
+                    throw AurotroneChatTransportSendError.notDispatched
                 }
                 try await patchSession(
                     target.sessionKey, expectedID, expectedUnreadAt, label, category, color, pinned, archived, unread)
@@ -486,7 +486,7 @@ public struct OChatSessionMutationRouteLease: Sendable {
             }
         if let deleteSession {
             self.deleteSessionImpl = { target in
-                guard target.agentID == nil else { throw OChatTransportSendError.notDispatched }
+                guard target.agentID == nil else { throw AurotroneChatTransportSendError.notDispatched }
                 try await deleteSession(target.sessionKey)
             }
         } else {
@@ -497,19 +497,19 @@ public struct OChatSessionMutationRouteLease: Sendable {
     /// The caller binds requests to its captured connection. Resolve targets at
     /// invocation time because transport copies can share mutable agent routing.
     public init(
-        sessionTarget: @escaping @Sendable (String) -> OChatSessionTarget,
+        sessionTarget: @escaping @Sendable (String) -> AurotroneChatSessionTarget,
         unreadAckContract: Bool?,
         allowPinWrites: Bool = true,
         receivesPatchReceipts: Bool = false,
-        request: @escaping @Sendable (OChatGatewayRequest) async throws -> Data)
+        request: @escaping @Sendable (AurotroneChatGatewayRequest) async throws -> Data)
     {
         self.patchSessionImpl = { requested, id, unreadAt, label, category, color, pinned, archived, snooze, unread in
-            guard pinned == nil || allowPinWrites else { throw OPersonalPinError.unsupportedGateway }
+            guard pinned == nil || allowPinWrites else { throw AurotronePersonalPinError.unsupportedGateway }
             guard unread != false || unreadAckContract != nil else {
-                throw OChatTransportSendError.notDispatched
+                throw AurotroneChatTransportSendError.notDispatched
             }
             let target = requested.agentID == nil ? sessionTarget(requested.sessionKey) : requested
-            let data = try await request(OChatGatewayRequests.patchSession(
+            let data = try await request(AurotroneChatGatewayRequests.patchSession(
                 sessionKey: target.sessionKey,
                 agentID: target.agentID,
                 expectedSessionID: id,
@@ -524,13 +524,13 @@ public struct OChatSessionMutationRouteLease: Sendable {
                     expectedMarkedUnreadAt: unreadAt,
                     supportsReadContract: unreadAckContract == true)))
             guard receivesPatchReceipts else { return nil }
-            var receipt = try JSONDecoder().decode(OChatSessionPatchReceipt.self, from: data)
-            receipt.agentID = OChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID
+            var receipt = try JSONDecoder().decode(AurotroneChatSessionPatchReceipt.self, from: data)
+            receipt.agentID = AurotroneChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID
             return receipt
         }
         self.deleteSessionImpl = { requested in
             let target = requested.agentID == nil ? sessionTarget(requested.sessionKey) : requested
-            _ = try await request(OChatGatewayRequests.deleteSession(
+            _ = try await request(AurotroneChatGatewayRequests.deleteSession(
                 sessionKey: target.sessionKey,
                 agentID: target.agentID))
         }
@@ -547,11 +547,11 @@ public struct OChatSessionMutationRouteLease: Sendable {
         color: String?? = nil,
         pinned: Bool? = nil,
         archived: Bool? = nil,
-        snoozedUntil: OChatSnoozePatch? = nil,
-        unread: Bool? = nil) async throws -> OChatSessionPatchReceipt?
+        snoozedUntil: AurotroneChatSnoozePatch? = nil,
+        unread: Bool? = nil) async throws -> AurotroneChatSessionPatchReceipt?
     {
         try await self.patchSessionImpl(
-            OChatSessionTarget(sessionKey: key, agentID: agentID),
+            AurotroneChatSessionTarget(sessionKey: key, agentID: agentID),
             expectedSessionID,
             expectedMarkedUnreadAt,
             label,
@@ -565,20 +565,20 @@ public struct OChatSessionMutationRouteLease: Sendable {
 
     public func deleteSession(key: String, agentID: String? = nil) async throws {
         guard let deleteSessionImpl else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
-        try await deleteSessionImpl(OChatSessionTarget(sessionKey: key, agentID: agentID))
+        try await deleteSessionImpl(AurotroneChatSessionTarget(sessionKey: key, agentID: agentID))
     }
 }
 
 /// One physical gateway connection captured while a group catalog is shown.
 /// Group replacement submits the complete catalog, so list and mutations must
 /// never retarget independently when the selected gateway changes.
-public struct OChatSessionGroupsRouteLease: Sendable {
-    public typealias ListGroups = @Sendable () async throws -> OChatSessionGroupsResponse?
-    public typealias PutGroups = @Sendable ([String]) async throws -> OChatSessionGroupsMutationResponse
-    public typealias RenameGroup = @Sendable (String, String) async throws -> OChatSessionGroupsMutationResponse
-    public typealias DeleteGroup = @Sendable (String) async throws -> OChatSessionGroupsMutationResponse
+public struct AurotroneChatSessionGroupsRouteLease: Sendable {
+    public typealias ListGroups = @Sendable () async throws -> AurotroneChatSessionGroupsResponse?
+    public typealias PutGroups = @Sendable ([String]) async throws -> AurotroneChatSessionGroupsMutationResponse
+    public typealias RenameGroup = @Sendable (String, String) async throws -> AurotroneChatSessionGroupsMutationResponse
+    public typealias DeleteGroup = @Sendable (String) async throws -> AurotroneChatSessionGroupsMutationResponse
 
     public let listGroups: ListGroups
     public let putGroups: PutGroups
@@ -600,15 +600,15 @@ public struct OChatSessionGroupsRouteLease: Sendable {
 
 /// One physical gateway connection captured while new-session options are
 /// shown. Agent capabilities and the resulting create request share the route.
-public struct OChatNewSessionRouteLease: Sendable {
-    public typealias LoadAgents = @Sendable (@escaping OChatAgentCatalogUpdate) async throws -> Void
+public struct AurotroneChatNewSessionRouteLease: Sendable {
+    public typealias LoadAgents = @Sendable (@escaping AurotroneChatAgentCatalogUpdate) async throws -> Void
     public typealias CreateSession = @Sendable (
         _ key: String,
         _ label: String?,
         _ agentID: String?,
         _ parentSessionKey: String?,
         _ worktree: Bool?,
-        _ worktreeBaseRef: String?) async throws -> OChatCreateSessionResponse
+        _ worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
 
     public let loadAgents: LoadAgents
     private let createSessionImpl: CreateSession
@@ -627,7 +627,7 @@ public struct OChatNewSessionRouteLease: Sendable {
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> OChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
     {
         try await self.createSessionImpl(
             key,
@@ -641,38 +641,38 @@ public struct OChatNewSessionRouteLease: Sendable {
 
 /// The transport rejected a send before it reached its request channel. This
 /// is the only failure class safe for automatic outbox retry.
-public enum OChatTransportSendError: Error, Sendable {
+public enum AurotroneChatTransportSendError: Error, Sendable {
     case notDispatched
 }
 
-struct OChatQueueModeUnsupportedError: LocalizedError, Sendable {
+struct AurotroneChatQueueModeUnsupportedError: LocalizedError, Sendable {
     var errorDescription: String? {
         String(localized: "This connection can’t send with Steer or Queue. Send normally or reconnect.")
     }
 }
 
-public enum OChatProgressCardError: LocalizedError, Sendable {
+public enum AurotroneChatProgressCardError: LocalizedError, Sendable {
     case ownerScopeUnavailable
 
     public var errorDescription: String? {
-        OChatTransportUpgradeMessage.progressCardAgentScope
+        AurotroneChatTransportUpgradeMessage.progressCardAgentScope
     }
 }
 
-public enum OChatTransportUpgradeMessage {
+public enum AurotroneChatTransportUpgradeMessage {
     public static let progressCardAgentScope =
         String(localized: "Update Aurotrone to see plans for this agent.")
     public static let routingContract = String(
         localized: "Update Aurotrone before sending queued messages.")
 }
 
-public enum OChatRunTerminalState: Sendable, Equatable {
+public enum AurotroneChatRunTerminalState: Sendable, Equatable {
     case completed
     case failed(message: String)
 }
 
-public enum OChatRunObservation: Sendable, Equatable {
-    case terminal(OChatRunTerminalState)
+public enum AurotroneChatRunObservation: Sendable, Equatable {
+    case terminal(AurotroneChatRunTerminalState)
     case checkAgain
     case unavailable
 
@@ -757,7 +757,7 @@ public enum OChatRunObservation: Sendable, Equatable {
     }
 }
 
-public struct OChatMetadataCapabilities: Codable, Sendable, Equatable {
+public struct AurotroneChatMetadataCapabilities: Codable, Sendable, Equatable {
     public let swarmEnabled: Bool
 
     public init(from decoder: Decoder) throws {
@@ -770,22 +770,22 @@ public struct OChatMetadataCapabilities: Codable, Sendable, Equatable {
     }
 }
 
-public struct OChatModelSelectionPolicy: Codable, Sendable, Equatable {
+public struct AurotroneChatModelSelectionPolicy: Codable, Sendable, Equatable {
     public let restricted: Bool
     public let defaultModel: String?
 }
 
-public struct OChatModelCatalogSnapshot: Sendable, Equatable {
-    public let choices: [OChatModelChoice]
+public struct AurotroneChatModelCatalogSnapshot: Sendable, Equatable {
+    public let choices: [AurotroneChatModelChoice]
     public let availabilityIsSessionScoped: Bool
     public let refreshFailed: Bool
-    public let modelSelectionPolicy: OChatModelSelectionPolicy?
+    public let modelSelectionPolicy: AurotroneChatModelSelectionPolicy?
 
     public init(
-        choices: [OChatModelChoice],
+        choices: [AurotroneChatModelChoice],
         availabilityIsSessionScoped: Bool,
         refreshFailed: Bool = false,
-        modelSelectionPolicy: OChatModelSelectionPolicy? = nil)
+        modelSelectionPolicy: AurotroneChatModelSelectionPolicy? = nil)
     {
         self.choices = choices
         self.availabilityIsSessionScoped = availabilityIsSessionScoped
@@ -794,7 +794,7 @@ public struct OChatModelCatalogSnapshot: Sendable, Equatable {
     }
 }
 
-public enum OChatMediaKind: String, Sendable {
+public enum AurotroneChatMediaKind: String, Sendable {
     case image
     case audio
     case video
@@ -828,7 +828,7 @@ public enum OChatMediaKind: String, Sendable {
     }
 }
 
-public struct OChatMediaData: Sendable {
+public struct AurotroneChatMediaData: Sendable {
     public let data: Data
     public let mimeType: String
     public let etag: String?
@@ -840,7 +840,7 @@ public struct OChatMediaData: Sendable {
     }
 }
 
-public struct OChatMediaStream: Sendable {
+public struct AurotroneChatMediaStream: Sendable {
     public let url: URL
     public let mimeType: String?
     public let sizeBytes: Int?
@@ -852,17 +852,17 @@ public struct OChatMediaStream: Sendable {
     }
 }
 
-public enum OChatLoadedMedia: Sendable {
-    case data(OChatMediaData)
-    case stream(OChatMediaStream)
+public enum AurotroneChatLoadedMedia: Sendable {
+    case data(AurotroneChatMediaData)
+    case stream(AurotroneChatMediaStream)
     case preparing
 }
 
 /// One physical Gateway route for Swarm capability discovery and child paging.
 /// All pages use the captured route so a reconnect cannot combine two servers.
-public struct OChatSwarmRouteLease: Sendable {
+public struct AurotroneChatSwarmRouteLease: Sendable {
     public typealias IsEnabled = @Sendable (_ sessionKey: String) async throws -> Bool
-    public typealias ListChildSessions = @Sendable (_ parentKey: String) async throws -> OChatChildSessionsResult
+    public typealias ListChildSessions = @Sendable (_ parentKey: String) async throws -> AurotroneChatChildSessionsResult
 
     public let isEnabled: IsEnabled
     public let listChildSessions: ListChildSessions
@@ -876,28 +876,28 @@ public struct OChatSwarmRouteLease: Sendable {
     }
 }
 
-public typealias OChatOpeningPage = @Sendable () async -> OChatHistoryPayload?
+public typealias AurotroneChatOpeningPage = @Sendable () async -> AurotroneChatHistoryPayload?
 
-public protocol OChatTransport: Sendable {
+public protocol AurotroneChatTransport: Sendable {
     /// A fixed agent fallback sharing the same Gateway connection and route guards.
-    func scoped(toAgentID agentID: String) -> (any OChatTransport)?
+    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)?
     func createSession(
         key: String,
         label: String?,
         parentSessionKey: String?,
-        worktree: Bool?) async throws -> OChatCreateSessionResponse
+        worktree: Bool?) async throws -> AurotroneChatCreateSessionResponse
     func createSession(
         key: String,
         label: String?,
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> OChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload
-    func requestHistory(sessionKey: String, cursor: String) async throws -> OChatHistoryPayload
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload
+    func requestHistory(sessionKey: String, cursor: String) async throws -> AurotroneChatHistoryPayload
     func requestHistory(sessionKey: String, cursor: String?, inputRunIDs: [String]) async throws
-        -> OChatHistoryPayload
+        -> AurotroneChatHistoryPayload
     /// Tri-state hello-catalog negotiation: true/false when the connected
     /// gateway's advertised method set answers, nil when no catalog is known
     /// (disconnected, pre-catalog gateway, or non-gateway transport).
@@ -908,32 +908,32 @@ public protocol OChatTransport: Sendable {
     func refreshProgressCard(
         sessionKey: String,
         agentID: String?,
-        idempotencyKey: String) async throws -> OChatProgressCardRefreshResult
-    func acquireReactionsRouteLease() async -> OChatReactionsRouteLease?
-    func acquireCollaborationRouteLease() async -> OChatCollaborationRouteLease?
+        idempotencyKey: String) async throws -> AurotroneChatProgressCardRefreshResult
+    func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease?
+    func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease?
     /// Tells the Gateway which chat this presentation shows, so other people see you in it.
     /// Nil when it no longer shows one. Presentations of one connection share a declaration.
-    func setViewedSession(_ target: OChatSessionTarget?, owner: UUID) async
-    func requestFullMessage(sessionKey: String, messageID: String) async throws -> OChatMessage?
-    func listModels(agentID: String?) async throws -> [OChatModelChoice]
-    func acquireModelSignInContext(agentID: String?) async -> OChatModelSignInContext?
+    func setViewedSession(_ target: AurotroneChatSessionTarget?, owner: UUID) async
+    func requestFullMessage(sessionKey: String, messageID: String) async throws -> AurotroneChatMessage?
+    func listModels(agentID: String?) async throws -> [AurotroneChatModelChoice]
+    func acquireModelSignInContext(agentID: String?) async -> AurotroneChatModelSignInContext?
     func loadModelCatalog(
         sessionKey: String,
-        agentID: String?) async throws -> OChatModelCatalogSnapshot
+        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
     var supportsComposerCapabilities: Bool { get }
     func loadComposerCapabilityCatalog(
         sessionKey: String,
         agentID: String?,
-        isLocalDraft: Bool) async -> OChatComposerCapabilityCatalog
+        isLocalDraft: Bool) async -> AurotroneChatComposerCapabilityCatalog
     func isSwarmEnabled(sessionKey: String) async throws -> Bool
     var supportsSlashCommandCatalog: Bool { get }
-    func listCommands(sessionKey: String) async throws -> [OChatCommandChoice]
+    func listCommands(sessionKey: String) async throws -> [AurotroneChatCommandChoice]
     func sendMessage(
         sessionKey: String,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     func sendMessage(
         sessionKey: String,
         agentID: String?,
@@ -941,42 +941,42 @@ public protocol OChatTransport: Sendable {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     func sendMessage(
         sessionKey: String,
-        target: OChatSendTarget,
+        target: AurotroneChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
 
     /// Captures the current route for a durable outbox flush. Implementations
     /// backed by a mutable gateway must override this with route-checked calls.
-    func acquireOutboxRouteLease() async -> OChatTransportRouteLeaseResult
+    func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult
     var outboxRequiresSessionRoutingContract: Bool { get }
 
     func abortRun(sessionKey: String, runId: String) async throws
     func listSessions(
         limit: Int?,
         search: String?,
-        archived: Bool) async throws -> OChatSessionsListResponse
+        archived: Bool) async throws -> AurotroneChatSessionsListResponse
     func listSessions(
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID: String?) async throws -> OChatSessionsListResponse
-    func listChildSessions(parentKey: String) async throws -> OChatChildSessionsResult
+        agentID: String?) async throws -> AurotroneChatSessionsListResponse
+    func listChildSessions(parentKey: String) async throws -> AurotroneChatChildSessionsResult
     /// Watches these sessions' PRs on this connection, replacing the set it watched before. Nil: this
     /// transport has no PR feed. Snapshots arrive as `.sessionPullRequestsChanged`.
     func watchSessionPullRequests(sessionKeys: [String]) async throws -> Bool?
-    func acquireSwarmRouteLease() async -> OChatSwarmRouteLease?
-    func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws
-    func acquireNewSessionRouteLease() async -> OChatNewSessionRouteLease?
-    func listSessionGroups() async throws -> OChatSessionGroupsResponse?
-    func putSessionGroups(names: [String]) async throws -> OChatSessionGroupsMutationResponse
-    func renameSessionGroup(name: String, to: String) async throws -> OChatSessionGroupsMutationResponse
-    func deleteSessionGroup(name: String) async throws -> OChatSessionGroupsMutationResponse
-    func acquireSessionGroupsRouteLease() async -> OChatSessionGroupsRouteLease?
+    func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease?
+    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws
+    func acquireNewSessionRouteLease() async -> AurotroneChatNewSessionRouteLease?
+    func listSessionGroups() async throws -> AurotroneChatSessionGroupsResponse?
+    func putSessionGroups(names: [String]) async throws -> AurotroneChatSessionGroupsMutationResponse
+    func renameSessionGroup(name: String, to: String) async throws -> AurotroneChatSessionGroupsMutationResponse
+    func deleteSessionGroup(name: String) async throws -> AurotroneChatSessionGroupsMutationResponse
+    func acquireSessionGroupsRouteLease() async -> AurotroneChatSessionGroupsRouteLease?
     // Keep optional patch fields aligned with the writer; protocol requirements cannot declare their defaults.
     // swiftlint:disable:next function_parameter_count
     func patchSession(
@@ -988,32 +988,32 @@ public protocol OChatTransport: Sendable {
         pinned: Bool?,
         archived: Bool?,
         unread: Bool?) async throws
-    func acquireSessionMutationRouteLease() async -> OChatSessionMutationRouteLease?
+    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease?
     func deleteSession(key: String) async throws
     func forkSession(parentKey: String) async throws -> String
     func forkSession(parentKey: String, fromLastCompleted: Bool) async throws -> String
     func forkSession(parentKey: String, fromLastCompleted: Bool, agentID: String?) async throws -> String
-    func rewindSession(sessionKey: String, entryId: String) async throws -> OChatRewindResponse
+    func rewindSession(sessionKey: String, entryId: String) async throws -> AurotroneChatRewindResponse
     func forkSessionAtMessage(
         sessionKey: String,
-        entryId: String) async throws -> OChatForkAtMessageResponse
+        entryId: String) async throws -> AurotroneChatForkAtMessageResponse
     func listSessionBranches(
         sessionKey: String,
-        agentID: String?) async throws -> OChatSessionBranchesResponse
+        agentID: String?) async throws -> AurotroneChatSessionBranchesResponse
     func switchSessionBranch(sessionKey: String, agentID: String?, leafEntryId: String) async throws
     func setSessionModel(sessionKey: String, model: String?) async throws
     func patchSessionModel(
         sessionKey: String,
         agentID: String?,
-        model: String?) async throws -> OChatModelPatchResult?
+        model: String?) async throws -> AurotroneChatModelPatchResult?
     func setSessionThinking(sessionKey: String, thinkingLevel: String) async throws
     func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
     /// Mutable gateway transports must capture the physical connection here;
     /// queued settings work must never resolve its route after waiting.
-    func acquireSessionSettingsRouteLease() async -> OChatSessionSettingsRouteLease?
+    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease?
 
     func requestHealth(timeoutMs: Int) async throws -> Bool
     func listQuestions() async throws -> [QuestionRecord]
@@ -1023,22 +1023,22 @@ public protocol OChatTransport: Sendable {
         answers: [String: [String]],
         secretStoreAllowedHosts: [String]?) async throws -> QuestionAnswers
     func cancelQuestion(id: String) async throws
-    func waitForRunCompletion(runId: String, timeoutMs: Int) async -> OChatRunObservation
-    func events() -> AsyncStream<OChatTransportEvent>
+    func waitForRunCompletion(runId: String, timeoutMs: Int) async -> AurotroneChatRunObservation
+    func events() -> AsyncStream<AurotroneChatTransportEvent>
     func resolveInlineWidgetResource(
         path: String,
-        replacing failedResource: OChatWidgetResource?) async -> OChatWidgetResource?
+        replacing failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
     func resolveInlineWidgetURL(path: String, replacing failedURL: URL?) async -> URL?
     func loadMediaArtifact(
         sessionKey: String,
         artifactId: String,
-        kind: OChatMediaKind,
-        playback: OChatPlaybackMode?) async throws -> OChatLoadedMedia?
+        kind: AurotroneChatMediaKind,
+        playback: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
 
     /// A bounded transcript preview. Never fall back to the original for this request.
-    func loadImageThumbnail(sessionKey: String, artifactId: String) async throws -> OChatMediaData?
+    func loadImageThumbnail(sessionKey: String, artifactId: String) async throws -> AurotroneChatMediaData?
 
-    func loadSourceContext() async -> OChatSourceContext?
+    func loadSourceContext() async -> AurotroneChatSourceContext?
     func loadEmbedScriptsPermission() async -> Bool
     func loadSourceFavicon(host: String) async -> CGImage?
     #if os(iOS)
@@ -1047,31 +1047,31 @@ public protocol OChatTransport: Sendable {
 
     func releaseActiveSessionSubscription() async
     func setActiveSessionKey(_ sessionKey: String) async throws
-    func subscribeWithOpeningPage(sessionKey: String) async throws -> OChatOpeningPage?
+    func subscribeWithOpeningPage(sessionKey: String) async throws -> AurotroneChatOpeningPage?
     func resetSession(sessionKey: String) async throws
     func compactSession(sessionKey: String) async throws
 }
 
-extension OChatTransport {
+extension AurotroneChatTransport {
     public func requestHistory(sessionKey: String, cursor: String?, inputRunIDs _: [String]) async throws
-        -> OChatHistoryPayload
+        -> AurotroneChatHistoryPayload
     {
         if let cursor { return try await self.requestHistory(sessionKey: sessionKey, cursor: cursor) }
         return try await self.requestHistory(sessionKey: sessionKey)
     }
 
-    public func requestHistory(sessionKey: String, cursor _: String) async throws -> OChatHistoryPayload {
+    public func requestHistory(sessionKey: String, cursor _: String) async throws -> AurotroneChatHistoryPayload {
         try await self.requestHistory(sessionKey: sessionKey)
     }
 
     private static func unsupportedOperation(_ description: String) -> NSError {
         NSError(
-            domain: "OChatTransport",
+            domain: "AurotroneChatTransport",
             code: 0,
             userInfo: [NSLocalizedDescriptionKey: description])
     }
 
-    public func loadSourceContext() async -> OChatSourceContext? {
+    public func loadSourceContext() async -> AurotroneChatSourceContext? {
         nil
     }
 
@@ -1089,7 +1089,7 @@ extension OChatTransport {
     }
     #endif
 
-    public func scoped(toAgentID _: String) -> (any OChatTransport)? {
+    public func scoped(toAgentID _: String) -> (any AurotroneChatTransport)? {
         nil
     }
 
@@ -1100,9 +1100,9 @@ extension OChatTransport {
     public func loadComposerCapabilityCatalog(
         sessionKey _: String,
         agentID _: String?,
-        isLocalDraft _: Bool) async -> OChatComposerCapabilityCatalog
+        isLocalDraft _: Bool) async -> AurotroneChatComposerCapabilityCatalog
     {
-        OChatComposerCapabilityCatalog()
+        AurotroneChatComposerCapabilityCatalog()
     }
 
     public func gatewayAdvertisesMethod(_: String) async -> Bool? {
@@ -1124,30 +1124,30 @@ extension OChatTransport {
     public func refreshProgressCard(
         sessionKey _: String,
         agentID _: String?,
-        idempotencyKey _: String) async throws -> OChatProgressCardRefreshResult
+        idempotencyKey _: String) async throws -> AurotroneChatProgressCardRefreshResult
     {
         throw CancellationError()
     }
 
-    public func acquireReactionsRouteLease() async -> OChatReactionsRouteLease? {
+    public func acquireReactionsRouteLease() async -> AurotroneChatReactionsRouteLease? {
         nil
     }
 
-    public func acquireCollaborationRouteLease() async -> OChatCollaborationRouteLease? {
+    public func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease? {
         nil
     }
 
-    public func setViewedSession(_: OChatSessionTarget?, owner _: UUID) async {}
+    public func setViewedSession(_: AurotroneChatSessionTarget?, owner _: UUID) async {}
 
-    public func loadImageThumbnail(sessionKey _: String, artifactId _: String) async throws -> OChatMediaData? {
+    public func loadImageThumbnail(sessionKey _: String, artifactId _: String) async throws -> AurotroneChatMediaData? {
         nil
     }
 
     public func loadMediaArtifact(
         sessionKey _: String,
         artifactId _: String,
-        kind _: OChatMediaKind,
-        playback _: OChatPlaybackMode?) async throws -> OChatLoadedMedia?
+        kind _: AurotroneChatMediaKind,
+        playback _: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
     {
         nil
     }
@@ -1156,8 +1156,8 @@ extension OChatTransport {
         false
     }
 
-    public func acquireSwarmRouteLease() async -> OChatSwarmRouteLease? {
-        OChatSwarmRouteLease(
+    public func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease? {
+        AurotroneChatSwarmRouteLease(
             isEnabled: self.isSwarmEnabled,
             listChildSessions: self.listChildSessions)
     }
@@ -1182,16 +1182,16 @@ extension OChatTransport {
         throw Self.unsupportedOperation("question.resolve cancellation not supported by this transport")
     }
 
-    public func requestFullMessage(sessionKey _: String, messageID _: String) async throws -> OChatMessage? {
+    public func requestFullMessage(sessionKey _: String, messageID _: String) async throws -> AurotroneChatMessage? {
         nil
     }
 
     public func resolveInlineWidgetResource(
         path: String,
-        replacing failedResource: OChatWidgetResource?) async -> OChatWidgetResource?
+        replacing failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
     {
         guard let url = await resolveInlineWidgetURL(path: path, replacing: failedResource?.url) else { return nil }
-        return OChatWidgetResource(url: url)
+        return AurotroneChatWidgetResource(url: url)
     }
 
     public func resolveInlineWidgetURL(path _: String, replacing _: URL?) async -> URL? {
@@ -1202,8 +1202,8 @@ extension OChatTransport {
         false
     }
 
-    public func acquireOutboxRouteLease() async -> OChatTransportRouteLeaseResult {
-        .available(OChatTransportRouteLease(
+    public func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult {
+        .available(AurotroneChatTransportRouteLease(
             sendTargetedMessage: { sessionKey, target, message, thinking, idempotencyKey, attachments in
                 try await self.sendMessage(
                     sessionKey: sessionKey,
@@ -1218,12 +1218,12 @@ extension OChatTransport {
             }))
     }
 
-    public func acquireSessionSettingsRouteLease() async -> OChatSessionSettingsRouteLease? {
-        OChatSessionSettingsRouteLease(patchSessionSettings: self.patchSessionSettings)
+    public func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
+        AurotroneChatSessionSettingsRouteLease(patchSessionSettings: self.patchSessionSettings)
     }
 
-    public func acquireSessionMutationRouteLease() async -> OChatSessionMutationRouteLease? {
-        OChatSessionMutationRouteLease(
+    public func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
+        AurotroneChatSessionMutationRouteLease(
             patchSession: { key, expectedSessionID, _, label, category, color, pinned, archived, unread in
                 try await self.patchSession(
                     key: key,
@@ -1238,16 +1238,16 @@ extension OChatTransport {
             deleteSession: self.deleteSession)
     }
 
-    public func acquireSessionGroupsRouteLease() async -> OChatSessionGroupsRouteLease? {
-        OChatSessionGroupsRouteLease(
+    public func acquireSessionGroupsRouteLease() async -> AurotroneChatSessionGroupsRouteLease? {
+        AurotroneChatSessionGroupsRouteLease(
             listGroups: self.listSessionGroups,
             putGroups: self.putSessionGroups,
             renameGroup: self.renameSessionGroup,
             deleteGroup: self.deleteSessionGroup)
     }
 
-    public func acquireNewSessionRouteLease() async -> OChatNewSessionRouteLease? {
-        OChatNewSessionRouteLease(
+    public func acquireNewSessionRouteLease() async -> AurotroneChatNewSessionRouteLease? {
+        AurotroneChatNewSessionRouteLease(
             loadAgents: self.loadAgents,
             createSession: self.createSession)
     }
@@ -1259,7 +1259,7 @@ extension OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
@@ -1271,13 +1271,13 @@ extension OChatTransport {
 
     public func sendMessage(
         sessionKey: String,
-        target: OChatSendTarget,
+        target: AurotroneChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
-        guard target.queueMode == nil else { throw OChatQueueModeUnsupportedError() }
+        guard target.queueMode == nil else { throw AurotroneChatQueueModeUnsupportedError() }
         return try await self.sendMessage(
             sessionKey: sessionKey,
             agentID: target.agentID,
@@ -1292,7 +1292,7 @@ extension OChatTransport {
         key _: String,
         label _: String?,
         parentSessionKey _: String?,
-        worktree _: Bool?) async throws -> OChatCreateSessionResponse
+        worktree _: Bool?) async throws -> AurotroneChatCreateSessionResponse
     {
         throw Self.unsupportedOperation("sessions.create not supported by this transport")
     }
@@ -1303,7 +1303,7 @@ extension OChatTransport {
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> OChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
     {
         // Fail closed: a transport on this default cannot honor agent/base-ref
         // selection; delegating would report success while creating the wrong session.
@@ -1317,7 +1317,7 @@ extension OChatTransport {
             worktree: worktree)
     }
 
-    public func subscribeWithOpeningPage(sessionKey: String) async throws -> OChatOpeningPage? {
+    public func subscribeWithOpeningPage(sessionKey: String) async throws -> AurotroneChatOpeningPage? {
         try await self.setActiveSessionKey(sessionKey)
         return nil
     }
@@ -1325,7 +1325,7 @@ extension OChatTransport {
     public func setActiveSessionKey(_: String) async throws {}
     public func releaseActiveSessionSubscription() async {}
 
-    public func waitForRunCompletion(runId _: String, timeoutMs _: Int) async -> OChatRunObservation {
+    public func waitForRunCompletion(runId _: String, timeoutMs _: Int) async -> AurotroneChatRunObservation {
         .unavailable
     }
 
@@ -1344,7 +1344,7 @@ extension OChatTransport {
     public func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         throw Self.unsupportedOperation("sessions.list not supported by this transport")
     }
@@ -1353,8 +1353,8 @@ extension OChatTransport {
         nil
     }
 
-    public func listChildSessions(parentKey _: String) async throws -> OChatChildSessionsResult {
-        OChatChildSessionsResult(rows: [], isComplete: true)
+    public func listChildSessions(parentKey _: String) async throws -> AurotroneChatChildSessionsResult {
+        AurotroneChatChildSessionsResult(rows: [], isComplete: true)
     }
 
     /// Existing custom transports retain their own roster scope until they adopt explicit agent routing.
@@ -1362,7 +1362,7 @@ extension OChatTransport {
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID _: String?) async throws -> OChatSessionsListResponse
+        agentID _: String?) async throws -> AurotroneChatSessionsListResponse
     {
         try await self.listSessions(limit: limit, search: search, archived: archived)
     }
@@ -1371,30 +1371,30 @@ extension OChatTransport {
     /// implement the canonical `listSessions(limit:search:archived:)`
     /// requirement; same-name methods on a conformer are shadowed by this
     /// sugar and never called through the protocol.
-    public func listSessions(limit: Int?, archived: Bool) async throws -> OChatSessionsListResponse {
+    public func listSessions(limit: Int?, archived: Bool) async throws -> AurotroneChatSessionsListResponse {
         try await self.listSessions(limit: limit, search: nil, archived: archived)
     }
 
-    public func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws {
+    public func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
         await onUpdate(nil)
     }
 
-    public func listSessionGroups() async throws -> OChatSessionGroupsResponse? {
+    public func listSessionGroups() async throws -> AurotroneChatSessionGroupsResponse? {
         nil
     }
 
-    public func putSessionGroups(names _: [String]) async throws -> OChatSessionGroupsMutationResponse {
+    public func putSessionGroups(names _: [String]) async throws -> AurotroneChatSessionGroupsMutationResponse {
         throw Self.unsupportedOperation("sessions.groups.put not supported by this transport")
     }
 
     public func renameSessionGroup(
         name _: String,
-        to _: String) async throws -> OChatSessionGroupsMutationResponse
+        to _: String) async throws -> AurotroneChatSessionGroupsMutationResponse
     {
         throw Self.unsupportedOperation("sessions.groups.rename not supported by this transport")
     }
 
-    public func deleteSessionGroup(name _: String) async throws -> OChatSessionGroupsMutationResponse {
+    public func deleteSessionGroup(name _: String) async throws -> AurotroneChatSessionGroupsMutationResponse {
         throw Self.unsupportedOperation("sessions.groups.delete not supported by this transport")
     }
 
@@ -1422,11 +1422,11 @@ extension OChatTransport {
         color: String?? = nil,
         pinned: Bool? = nil,
         archived: Bool? = nil,
-        snoozedUntil: OChatSnoozePatch?,
+        snoozedUntil: AurotroneChatSnoozePatch?,
         unread: Bool? = nil) async throws
     {
         guard let lease = await self.acquireSessionMutationRouteLease() else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         try await lease.patchSession(
             key: key,
@@ -1453,27 +1453,27 @@ extension OChatTransport {
     }
 
     public func forkSession(parentKey: String, fromLastCompleted: Bool, agentID: String?) async throws -> String {
-        guard agentID == nil else { throw OChatTransportSendError.notDispatched }
+        guard agentID == nil else { throw AurotroneChatTransportSendError.notDispatched }
         return try await self.forkSession(parentKey: parentKey, fromLastCompleted: fromLastCompleted)
     }
 
     public func rewindSession(
         sessionKey _: String,
-        entryId _: String) async throws -> OChatRewindResponse
+        entryId _: String) async throws -> AurotroneChatRewindResponse
     {
         throw Self.unsupportedOperation("sessions.rewind not supported by this transport")
     }
 
     public func forkSessionAtMessage(
         sessionKey _: String,
-        entryId _: String) async throws -> OChatForkAtMessageResponse
+        entryId _: String) async throws -> AurotroneChatForkAtMessageResponse
     {
         throw Self.unsupportedOperation("sessions.fork not supported by this transport")
     }
 
     public func listSessionBranches(
         sessionKey _: String,
-        agentID _: String?) async throws -> OChatSessionBranchesResponse
+        agentID _: String?) async throws -> AurotroneChatSessionBranchesResponse
     {
         throw Self.unsupportedOperation("sessions.branches.list not supported by this transport")
     }
@@ -1482,20 +1482,20 @@ extension OChatTransport {
         throw Self.unsupportedOperation("sessions.branches.switch not supported by this transport")
     }
 
-    public func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
+    public func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
         throw Self.unsupportedOperation("models.list not supported by this transport")
     }
 
-    public func acquireModelSignInContext(agentID _: String?) async -> OChatModelSignInContext? {
+    public func acquireModelSignInContext(agentID _: String?) async -> AurotroneChatModelSignInContext? {
         nil
     }
 
     public func loadModelCatalog(
         sessionKey _: String,
-        agentID: String?) async throws -> OChatModelCatalogSnapshot
+        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
     {
         let choices = try await self.listModels(agentID: agentID)
-        return OChatModelCatalogSnapshot(
+        return AurotroneChatModelCatalogSnapshot(
             choices: choices,
             availabilityIsSessionScoped: false)
     }
@@ -1504,7 +1504,7 @@ extension OChatTransport {
         false
     }
 
-    public func listCommands(sessionKey _: String) async throws -> [OChatCommandChoice] {
+    public func listCommands(sessionKey _: String) async throws -> [AurotroneChatCommandChoice] {
         []
     }
 
@@ -1515,7 +1515,7 @@ extension OChatTransport {
     public func patchSessionModel(
         sessionKey: String,
         agentID _: String?,
-        model: String?) async throws -> OChatModelPatchResult?
+        model: String?) async throws -> AurotroneChatModelPatchResult?
     {
         try await self.setSessionModel(sessionKey: sessionKey, model: model)
         return nil
@@ -1528,9 +1528,9 @@ extension OChatTransport {
     public func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
     {
-        var result: OChatModelPatchResult?
+        var result: AurotroneChatModelPatchResult?
         if let model = patch.model {
             result = try await self.patchSessionModel(
                 sessionKey: sessionKey,
@@ -1544,7 +1544,7 @@ extension OChatTransport {
             try await self.setSessionThinking(
                 sessionKey: sessionKey,
                 thinkingLevel: thinkingLevel)
-            result = OChatModelPatchResult(
+            result = AurotroneChatModelPatchResult(
                 key: result?.key ?? sessionKey,
                 modelProvider: result?.modelProvider,
                 model: result?.model,
@@ -1555,7 +1555,7 @@ extension OChatTransport {
     }
 }
 
-public enum OChatSessionRoutingContract {
+public enum AurotroneChatSessionRoutingContract {
     public static let changedErrorReason = "session-routing-changed"
 
     public struct Components: Equatable, Sendable {
@@ -1602,6 +1602,6 @@ public enum OChatSessionRoutingContract {
     }
 }
 
-enum OChatSessionSettingsContract {
+enum AurotroneChatSessionSettingsContract {
     static let changedErrorReason = "session-settings-changed"
 }

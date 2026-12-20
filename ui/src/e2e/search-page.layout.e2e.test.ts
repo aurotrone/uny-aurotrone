@@ -25,7 +25,7 @@ suite.define(() => {
           await installMockGateway(page, { methodResponses });
           await page.goto(new URL("settings/search", suite.server.baseUrl).href);
           const agent = page.getByRole("combobox", { name: "Agent", exact: true });
-          const model = page.locator("o-search-page .model-picker .picker-select__trigger");
+          const model = page.locator("aurotrone-search-page .model-picker .picker-select__trigger");
           await expect(agent).toBeVisible();
           await expect(model).toContainText("Agent default");
           await page.evaluate(() => document.fonts.ready.then(() => undefined));

@@ -12,10 +12,10 @@ import {
   withDaemonRuntimePinStore,
 } from "../daemon/runtime-pin-store.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withDatabaseEngineSelection } from "./database-engine/context.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
@@ -35,7 +35,7 @@ let env: NodeJS.ProcessEnv;
 beforeEach(() => {
   env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("daemon-pin-migration-") };
 });
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 const pin: DaemonRuntimePinRow = {
   state_key: `daemon-runtime-pin:${"a".repeat(64)}`,
@@ -43,7 +43,7 @@ const pin: DaemonRuntimePinRow = {
   updated_at_ms: 1234,
 };
 const sourceDb = <T>(run: (db: EngineConnection) => T) =>
-  runOStateWriteTransaction(({ db }) => run(db), { env });
+  runAurotroneStateWriteTransaction(({ db }) => run(db), { env });
 const sourceRows = () =>
   sourceDb((db) =>
     db
@@ -93,7 +93,7 @@ function expectCustody(
   expect(sourceRows()).toEqual(source);
   expect(targetRows()).toEqual(target);
   expect(receipt()).toEqual({
-    source_state: resolveOStateSqlitePath(env),
+    source_state: resolveAurotroneStateSqlitePath(env),
     phase,
     updated_at: expect.any(Number),
   });
@@ -105,7 +105,7 @@ async function captureMigration() {
   const warnings: string[] = [];
   const capture = createUpdateDoctorDatabaseWriteCapture(
     readUpdateDatabaseGenerations([
-      resolveOStateSqlitePath(env),
+      resolveAurotroneStateSqlitePath(env),
       resolveDaemonRuntimePinStorePath(env),
     ]),
     { env, signal: new AbortController().signal, warn: (message) => warnings.push(message) },
@@ -198,7 +198,7 @@ describe("daemon runtime pin owner migration", () => {
       expect((await migrateDaemonRuntimePins(env)).warnings).toEqual([]);
       const other = path.join(tempDirs.make("daemon-pin-foreign-"), "source.sqlite");
       if (kind !== "missing") {
-        fs.copyFileSync(resolveOStateSqlitePath(env), other);
+        fs.copyFileSync(resolveAurotroneStateSqlitePath(env), other);
       }
       const recorded = kind === "not-directory" ? path.join(other, "state.sqlite") : other;
       withDaemonRuntimePinStore(env, true, (db) =>
@@ -223,8 +223,8 @@ describe("daemon runtime pin owner migration", () => {
   it("does not write shared state after migration completes", async () => {
     seedSource([]);
     await expectNoChanges();
-    closeOStateDatabaseForTest();
-    using writer = new DatabaseSync(resolveOStateSqlitePath(env));
+    closeAurotroneStateDatabaseForTest();
+    using writer = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
     writer.exec("BEGIN IMMEDIATE");
     try {
       await expectNoChanges();
@@ -244,10 +244,10 @@ describe("daemon runtime pin owner migration", () => {
       }
       await expectNoChanges();
       expect(fs.existsSync(resolveDaemonRuntimePinStorePath(env))).toBe(true);
-      expect(fs.existsSync(resolveOStateSqlitePath(env))).toBe(false);
+      expect(fs.existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
       expect(targetRows()).toEqual([]);
       expect(receipt()).toEqual({
-        source_state: resolveOStateSqlitePath(env),
+        source_state: resolveAurotroneStateSqlitePath(env),
         phase: "complete",
         updated_at: expect.any(Number),
       });
@@ -298,13 +298,13 @@ describe("daemon runtime pin owner migration", () => {
       expectNoChanges,
     );
     expect(receipt()).toEqual(completed);
-    expect(fs.existsSync(resolveOStateSqlitePath(env))).toBe(false);
+    expect(fs.existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
   });
 
   it("completes pre-pin released schemas without changing shared state", () => {
-    const sourceState = resolveOStateSqlitePath(env);
+    const sourceState = resolveAurotroneStateSqlitePath(env);
     const original = gunzipSync(
-      fs.readFileSync("test/fixtures/sqlite/o-state-v2026.7.1-2.sqlite.gz"),
+      fs.readFileSync("test/fixtures/sqlite/aurotrone-state-v2026.7.1-2.sqlite.gz"),
     );
     fs.mkdirSync(path.dirname(sourceState), { recursive: true });
     fs.writeFileSync(sourceState, original);
@@ -401,7 +401,7 @@ describe("daemon runtime pin owner migration", () => {
       expect(interrupted.changes).toEqual([]);
       expect(interrupted.warnings.join("\n")).toContain("interrupted pin retirement");
       expectCustody([pin], [pin], "copied");
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect((await migrateDaemonRuntimePins(env)).warnings).toEqual([]);
       expectCustody([], [pin], "complete");
     },
@@ -411,11 +411,11 @@ describe("daemon runtime pin owner migration", () => {
     "resumes after SIGKILL between target commit and source retirement",
     async () => {
       seedSource([pin]);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const script = `
-        import { runOStateWriteTransaction } from ${JSON.stringify(new URL("../state/o-state-db.ts", import.meta.url).href)};
+        import { runAurotroneStateWriteTransaction } from ${JSON.stringify(new URL("../state/aurotrone-state-db.ts", import.meta.url).href)};
         import { migrateDaemonRuntimePins } from ${JSON.stringify(new URL("./state-migrations.daemon-runtime-pins.ts", import.meta.url).href)};
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           db.function("interrupt_pin_retirement", () => process.kill(process.pid, "SIGKILL"));
           db.exec(\`CREATE TEMP TRIGGER interrupt_pin_retirement
             BEFORE DELETE ON config_machine_state
@@ -451,7 +451,7 @@ describe("daemon runtime pin owner migration", () => {
       seedSource(hasRows ? [pin] : []);
       seedTarget(
         pin,
-        path.join(path.dirname(resolveOStateSqlitePath(env)), "other-source.sqlite"),
+        path.join(path.dirname(resolveAurotroneStateSqlitePath(env)), "other-source.sqlite"),
       );
       const originalReceipt = receipt();
       const result = await migrateDaemonRuntimePins(env);

@@ -50,7 +50,7 @@ vi.mock("../../packages/terminal-core/src/theme.js", async (importOriginal) => {
 
 import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async.js";
 import type { CaptureEventKind } from "../proxy-capture/types.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { registerProxyCli } from "./proxy-cli.js";
 import * as proxyCliRuntime from "./proxy-cli.runtime.js";
 
@@ -65,7 +65,7 @@ describe("proxy cli runtime", () => {
   ] as const;
   const savedEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
   const tempDirs = new Set<string>();
-  const tempDir = makeTempDir(tempDirs, "o-proxy-cli-runtime-");
+  const tempDir = makeTempDir(tempDirs, "aurotrone-proxy-cli-runtime-");
   const stdoutWrite = vi.fn<typeof process.stdout.write>(() => true);
 
   beforeEach(() => {
@@ -86,7 +86,7 @@ describe("proxy cli runtime", () => {
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.restoreAllMocks();
     process.exitCode = undefined;
     for (const key of envKeys) {

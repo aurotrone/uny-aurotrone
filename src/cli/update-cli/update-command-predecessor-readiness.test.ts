@@ -35,7 +35,7 @@ it.each([
   health.inspectPortUsage.mockImplementation(async (port) => ({
     port,
     status: "busy",
-    listeners: [{ pid: 8000, commandLine: "o-gateway" }],
+    listeners: [{ pid: 8000, commandLine: "aurotrone-gateway" }],
     hints: [],
   }));
   health.callGateway.mockImplementation(

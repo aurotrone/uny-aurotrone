@@ -5,7 +5,7 @@ import {
   tryResolveAmbientOwnerAgentId,
 } from "../../agents/agent-scope-config.js";
 import { listAgentIds, resolveDefaultAgentId } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { refuseAgentOutsideRole } from "./agent-id-shared.js";
 import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js";
@@ -15,7 +15,7 @@ export function resolveDoctorMemoryAgent(
   params: unknown,
   respond: RespondFn,
   client: GatewayClient | null,
-): { cfg: OConfig; agentId: string } | null {
+): { cfg: AurotroneConfig; agentId: string } | null {
   const cfg = context.getRuntimeConfig();
   const rawAgentId = asOptionalRecord(params)?.agentId;
   if (rawAgentId !== undefined && typeof rawAgentId !== "string") {

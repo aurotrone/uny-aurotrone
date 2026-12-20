@@ -223,7 +223,7 @@ export function registerGatewayCli(program: Command) {
             ["aurotrone gateway discover", "Find local and wide-area gateway beacons."],
             ["aurotrone gateway stability", "Show recent stability diagnostics."],
             ["aurotrone gateway call health", "Call a gateway RPC method directly."],
-          ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/gateway", "docs.o.ai/cli/gateway")}\n`,
+          ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/gateway", "docs.aurotrone.ai/cli/gateway")}\n`,
       ),
   );
 
@@ -272,7 +272,7 @@ export function registerGatewayCli(program: Command) {
       .action(
         gatewayAction(async (method, opts, command) => {
           const callOpts =
-            method === "o.setup.detect" &&
+            method === "aurotrone.setup.detect" &&
             command.getOptionValueSource("timeout") === "default"
               ? { ...opts, timeout: String(SETUP_INFERENCE_DETECT_RPC_TIMEOUT_MS) }
               : opts;
@@ -499,8 +499,8 @@ export function registerGatewayCli(program: Command) {
                 const { bundle, path } = result;
                 const processDetails = [
                   `pid=${bundle.process.pid}`,
-                  ...(bundle.process.oVersion
-                    ? [`aurotrone=${bundle.process.oVersion}`]
+                  ...(bundle.process.aurotroneVersion
+                    ? [`aurotrone=${bundle.process.aurotroneVersion}`]
                     : []),
                   ...(bundle.process.buildId ? [`build=${bundle.process.buildId}`] : []),
                   ...(bundle.process.commit ? [`commit=${bundle.process.commit}`] : []),

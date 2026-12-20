@@ -1,13 +1,13 @@
 import path from "node:path";
 import type {
-  OConfig,
+  AurotroneConfig,
   TelegramExecApprovalConfig,
-} from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   getTelegramExecApprovalApprovers,
@@ -19,7 +19,7 @@ import {
   shouldInjectTelegramExecApprovalButtons,
 } from "./exec-approvals.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-telegram-exec-approvals-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-telegram-exec-approvals-");
 
 type TelegramExecApprovalRequest = Parameters<
   typeof shouldHandleTelegramExecApprovalRequest
@@ -27,11 +27,11 @@ type TelegramExecApprovalRequest = Parameters<
 
 function buildConfig(
   execApprovals?: TelegramExecApprovalConfig,
-  channelOverrides?: NonNullable<OConfig["channels"]>["telegram"],
-): OConfig {
+  channelOverrides?: NonNullable<AurotroneConfig["channels"]>["telegram"],
+): AurotroneConfig {
   return {
     channels: { telegram: { botToken: "tok", ...channelOverrides, execApprovals } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 async function storeDelivery(storePath: string, accountId: string, updatedAt: number) {
@@ -49,7 +49,7 @@ async function storeDelivery(storePath: string, accountId: string, updatedAt: nu
   });
 }
 
-function buildMultiAccountTelegramConfig(store?: string, enabled = true): OConfig {
+function buildMultiAccountTelegramConfig(store?: string, enabled = true): AurotroneConfig {
   const execApprovals = { enabled: true, approvers: ["123"] };
   return {
     channels: {
@@ -76,7 +76,7 @@ function makeChannelApprovalRequest(
     expiresAtMs: 1000,
   };
 }
-async function eligibleAccounts(cfg: OConfig, request: TelegramExecApprovalRequest) {
+async function eligibleAccounts(cfg: AurotroneConfig, request: TelegramExecApprovalRequest) {
   const results = [];
   for (const accountId of ["default", "ops"]) {
     results.push(await shouldHandleTelegramExecApprovalRequest({ cfg, accountId, request }));
@@ -98,7 +98,7 @@ describe("telegram exec approvals", () => {
       commands: {
         ownerAllowFrom: ["telegram:12345", "tg:67890", "discord:ignored", "-100999"],
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(getTelegramExecApprovalApprovers({ cfg })).toEqual(["12345", "67890"]);
     expect(isTelegramExecApprovalClientEnabled({ cfg })).toBe(true);
@@ -166,7 +166,7 @@ describe("telegram exec approvals", () => {
     ]);
   });
 
-  type Target = NonNullable<NonNullable<OConfig["approvals"]>["exec"]>["targets"];
+  type Target = NonNullable<NonNullable<AurotroneConfig["approvals"]>["exec"]>["targets"];
   const makeTarget = (to = "12345", accountId?: string, channel = "telegram") => ({
     channel,
     to,
@@ -184,7 +184,7 @@ describe("telegram exec approvals", () => {
     ["unscoped target", true, makeTarget(), "any-account"],
     ["unspecified callback account", true, makeTarget("12345", "work")],
   ])("checks %s", (_name, expected, target, accountId, senderId = "12345", mode = "targets") => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { telegram: { botToken: "tok" } },
       approvals: { exec: { enabled: true, mode, targets: [target] } },
     };

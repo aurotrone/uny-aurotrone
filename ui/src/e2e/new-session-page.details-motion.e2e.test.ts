@@ -115,7 +115,7 @@ suite.define(() => {
     expect(await page.locator(".loading-skeleton").filter({ visible: true }).count()).toBe(0);
     preview.release();
     followup.release();
-    await page.locator("o-pending-session-create").waitFor();
+    await page.locator("aurotrone-pending-session-create").waitFor();
     await gateway.resolveDeferred("sessions.create");
     const pane = page.locator(".chat-pane-cache__pane--active");
     const details = pane.locator(".chat-details[data-desktop]");
@@ -208,7 +208,7 @@ suite.define(() => {
       await page.locator(".new-session-page__message").fill("Check the session layout");
       await page.locator(".new-session-page__message").press("Enter");
       await gateway.waitForRequest("sessions.create");
-      await page.locator("o-pending-session-create").waitFor();
+      await page.locator("aurotrone-pending-session-create").waitFor();
       if (captureUiProofEnabled) {
         await page.screenshot({
           path: path.join(suite.artifactDir, reducedMotion + "-before.png"),

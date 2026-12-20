@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -56,7 +56,7 @@ async function createFixture(runSchedulerOwned?: CronServiceDeps["runSchedulerOw
     state: { nextRunAtMs: now + 30_000 },
   };
   function commitJob(rollback = false) {
-    runOStateWriteTransaction((database) => {
+    runAurotroneStateWriteTransaction((database) => {
       saveCronStoreInDatabase(database, cronStoreKey(storePath), { version: 1, jobs: [job] });
       publishCronJobsStoreMutation(storePath, database.db);
       if (rollback) {
@@ -222,7 +222,7 @@ it("reconciles non-timed jobs provisioned while startup execution is pending", a
     await reconciliation();
   };
   runCommandJob.mockImplementationOnce(async () => {
-    runOStateWriteTransaction((database) => {
+    runAurotroneStateWriteTransaction((database) => {
       const storeKey = cronStoreKey(storePath);
       const current = loadCronStoreFromDatabase(database.db, storeKey).store;
       saveCronStoreInDatabase(database, storeKey, {

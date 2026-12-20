@@ -2,7 +2,7 @@ import {
   asBoolean,
   asNullableRecord,
   filterStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   TlonClubPolicySchema,
   TlonClubRulesSchema,
@@ -58,7 +58,7 @@ export type TlonSettingsStore = {
   pendingApprovals?: PendingApproval[];
 };
 
-const SETTINGS_DESK = "aurobot";
+const SETTINGS_DESK = "moltbot";
 const SETTINGS_BUCKET = "tlon";
 
 function parseJsonSetting(value: unknown): unknown {

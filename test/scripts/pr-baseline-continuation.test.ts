@@ -45,7 +45,7 @@ describePosix("fresh incoming review after a published correction's baseline ref
   };
 
   beforeAll(() => {
-    f = createBaselineFixture(dirs.make("o-baseline-continuation-"), 1);
+    f = createBaselineFixture(dirs.make("aurotrone-baseline-continuation-"), 1);
     incoming = f.publish();
     const baseline = f.advanceMain("new main");
     f.pass("prepare-baseline-refresh", f.manifest(baseline));

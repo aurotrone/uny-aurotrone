@@ -117,7 +117,7 @@ async function waitForAllProbeExits(params: {
     let allExited = true;
     for (const pid of observed) {
       const args = await describeProbePid(pid);
-      if (args?.includes("o-cron-mcp-cleanup-probe")) {
+      if (args?.includes("aurotrone-cron-mcp-cleanup-probe")) {
         allExited = false;
         break;
       }
@@ -198,7 +198,7 @@ async function runCronCleanupScenario(params: {
   );
   const initialArgs = await describeProbePid(pid);
   assert(
-    initialArgs === undefined || initialArgs.includes("o-cron-mcp-cleanup-probe"),
+    initialArgs === undefined || initialArgs.includes("aurotrone-cron-mcp-cleanup-probe"),
     `cron MCP probe pid did not look like the test server: pid=${pid} args=${initialArgs}`,
   );
 

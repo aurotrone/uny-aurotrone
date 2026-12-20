@@ -1,9 +1,9 @@
-import OKit
+import AurotroneKit
 
 /// In-flight run adoption shared by history replay and live transport events.
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     func applyInFlightRunSnapshot(
-        _ payload: OChatHistoryPayload,
+        _ payload: AurotroneChatHistoryPayload,
         for request: HistoryRequest)
     {
         guard request.runOwnershipGeneration == self.runOwnershipGeneration,

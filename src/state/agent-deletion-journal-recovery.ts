@@ -19,13 +19,13 @@ import {
 } from "./agent-deletion-journal-recovery.kernel.js";
 import { invalidateAgentDeletionDiscovery } from "./agent-deletion-journal-status.js";
 import type { HeldAgentDatabase } from "./agent-deletion-journal.types.js";
-import { createOAgentDatabasePathMatcher } from "./o-agent-db.paths.js";
+import { createAurotroneAgentDatabasePathMatcher } from "./aurotrone-agent-db.paths.js";
 import {
   assertAgentDeletionJournalAvailable,
   reconstructAgentDeletionJournalSchema,
-} from "./o-state-db-schema-additive.js";
-import type { DB } from "./o-state-db.generated.js";
-import { resolveOAgentDatabaseStoredPath } from "./o-state-db.paths.js";
+} from "./aurotrone-state-db-schema-additive.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
+import { resolveAurotroneAgentDatabaseStoredPath } from "./aurotrone-state-db.paths.js";
 
 type RecoveryTables = Pick<DB, "migration_sources">;
 
@@ -35,7 +35,7 @@ export function assertAgentDeletionRecoveryAllowsMutation(
   pathname: string,
 ): void {
   assertAgentDeletionJournalAvailable(database.db);
-  const samePath = createOAgentDatabasePathMatcher();
+  const samePath = createAurotroneAgentDatabasePathMatcher();
   const held = readAgentDeletionRecoveryHolds(database).find((entry) =>
     samePath(entry.path, pathname),
   );
@@ -67,7 +67,7 @@ export function reconstructAgentDeletionJournal(
       !previous?.held.some(
         (entry) =>
           entry.agentId === normalizeAgentId(target.agentId) &&
-          entry.path === resolveOAgentDatabaseStoredPath(database.path, target.path),
+          entry.path === resolveAurotroneAgentDatabaseStoredPath(database.path, target.path),
       ),
   );
   return recordAgentDeletionRecoveryHolds(database, held, { now, missingJournal });
@@ -94,7 +94,7 @@ export function recordAgentDeletionRecoveryHolds(
   const previous = readReport(database);
   const encode = (target: HeldAgentDatabase) => ({
     agentId: normalizeAgentId(target.agentId),
-    path: resolveOAgentDatabaseStoredPath(database.path, target.path),
+    path: resolveAurotroneAgentDatabaseStoredPath(database.path, target.path),
   });
   const key = (entry: HeldAgentDatabase) => JSON.stringify([entry.agentId, entry.path]);
   const entries = new Map<string, HeldAgentDatabase>();
@@ -155,7 +155,7 @@ export function resolveAgentDeletionRecoveryHolds(
   }
   const id = normalizeAgentId(agentId);
   const targets = new Set(
-    targetPaths.map((pathname) => resolveOAgentDatabaseStoredPath(database.path, pathname)),
+    targetPaths.map((pathname) => resolveAurotroneAgentDatabaseStoredPath(database.path, pathname)),
   );
   const held = report.held.filter((entry) => entry.agentId !== id || !targets.has(entry.path));
   const missingJournal = report.missingJournal?.filter(

@@ -168,7 +168,7 @@ describe("a launched subagent", () => {
     const content = [
       ...pair(
         "story",
-        "mcp__o__sessions_spawn",
+        "mcp__aurotrone__sessions_spawn",
         { label, task: "Write it." },
         accepted("agent:main:subagent:story"),
       ),
@@ -357,8 +357,8 @@ it("coalesces adjacent active and confirmed lifecycle calls without changing the
               "entry:" + String(blocks[0]!.id),
               createAssistantMessage(blocks, {
                 runId: "parent",
-                __oToolStreamLive: true,
-                __oToolStreamResultReceived: blocks.length > 1,
+                __aurotroneToolStreamLive: true,
+                __aurotroneToolStreamResultReceived: blocks.length > 1,
               }),
             ),
           ),
@@ -422,7 +422,7 @@ it.each([true, false])("explains a capacity rejection with runActive=%s", async 
     '{"status":"forbidden","error":"sessions_spawn has reached max active children for this session (5/5; agents.defaults.subagents.maxChildrenPerAgent)."}';
   const groups = single(
     pair("cap", "sessions_spawn", { label: "Worker 6" }, receipt),
-    runActive ? { __oToolStreamLive: true, __oToolStreamResultReceived: true } : {},
+    runActive ? { __aurotroneToolStreamLive: true, __aurotroneToolStreamResultReceived: true } : {},
   );
 
   expect(await render(groups, { runActive })).toEqual([
@@ -438,7 +438,7 @@ it("names a stop from the roster or its recorded launch, keeping its outcome", a
   const { render } = harness();
   const worker = child("roster-only", { label: "Cinder", activeRunIds: ["child-run"] });
   const message = (id: string, blocks: Block[]) =>
-    createAssistantMessage(blocks, { runId: "parent", __o: { id } });
+    createAssistantMessage(blocks, { runId: "parent", __aurotrone: { id } });
   const launchResult = { status: "accepted", childSessionKey: worker.key, runId: "child-run" };
   const prior = message(
     "launch-result",
@@ -468,7 +468,7 @@ it("names a stop from the roster or its recorded launch, keeping its outcome", a
   const stop = cancel({ ...JSON.parse(cancelled), sessionKey: worker.key });
   const at = <T extends object>(source: T, id: string, rawSeq: number) => ({
     ...source,
-    __o: { id, transcriptPosition: { source: "history", rawSeq } },
+    __aurotrone: { id, transcriptPosition: { source: "history", rawSeq } },
   });
   const positionedStop = at(stop, "stop-result", 35);
   for (const [current, history, expected, roster = []] of [

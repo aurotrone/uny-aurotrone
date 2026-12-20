@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Observation
-import OChatUI
+import AurotroneChatUI
 import OSLog
 
 private let webChatManagerLogger = Logger(subsystem: "ai.aurotrone", category: "WebChatManager")
@@ -126,7 +126,7 @@ final class WebChatManager {
     func show(sessionKey: String? = nil, agentID: String? = nil, draft: String? = nil) {
         self.primaryOpenTask?.cancel()
         self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-            root: OConfigFile.loadDict()))
+            root: AurotroneConfigFile.loadDict()))
         if sessionKey == nil, agentID == nil, draft == nil, self.showExistingWindow(for: .primary) { return }
         if let sessionKey {
             self.presentChat(sessionKey: sessionKey, agentID: agentID, draft: draft)
@@ -141,7 +141,7 @@ final class WebChatManager {
                 let resolved = try await Self.resolveMainSession(connection: connection)
                 try Task.checkCancellation()
                 self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-                    root: OConfigFile.loadDict()))
+                    root: AurotroneConfigFile.loadDict()))
                 guard generation == self.primaryGeneration else { throw CancellationError() }
                 if let lease = resolved.lease, !connection.serverLeaseMatchesCurrentState(lease) {
                     throw CancellationError()
@@ -206,7 +206,7 @@ final class WebChatManager {
             sessionKey: transport.sessionKey,
             transport: transport,
             windowTitle: "Aurotrone Swarm Fixture",
-            windowAutosaveName: "OSwarmFixture")
+            windowAutosaveName: "AurotroneSwarmFixture")
         self.install(
             controller,
             target: .primary,
@@ -224,7 +224,7 @@ final class WebChatManager {
     {
         if target == .primary {
             self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-                root: OConfigFile.loadDict()))
+                root: AurotroneConfigFile.loadDict()))
         }
         let generation = self.windowGeneration
         let primaryGeneration = self.primaryGeneration
@@ -296,7 +296,7 @@ final class WebChatManager {
         try self.requireCurrentWindowRequest(generation, target: target)
         if target == .primary {
             self.preparePrimaryGateway(gatewayID: GatewayDiscoveryPreferences.deviceAuthGatewayID(
-                root: OConfigFile.loadDict()))
+                root: AurotroneConfigFile.loadDict()))
             guard primaryGeneration == self.primaryGeneration else { throw CancellationError() }
         }
         if let lease = resolved.lease, !connection.serverLeaseMatchesCurrentState(lease) {
@@ -318,7 +318,7 @@ final class WebChatManager {
             gatewayID: chatStoreID,
             gatewayTarget: target,
             windowTitle: "\(name) — Aurotrone",
-            windowAutosaveName: "OChatWindow-\(autosaveID)")
+            windowAutosaveName: "AurotroneChatWindow-\(autosaveID)")
         self.install(controller, target: target, route: route, connection: connection)
     }
 
@@ -576,14 +576,14 @@ final class WebChatManager {
 
             do {
                 if visible {
-                    let subscribe = OChatGatewayRequests.subscribeSessions()
+                    let subscribe = AurotroneChatGatewayRequests.subscribeSessions()
                     _ = try await connection.request(
                         subscribe, ifCurrentServerLease: lease)
                 }
                 guard !Task.isCancelled,
                       self.sessionObserverOwners.isVisible(connection: connectionID) == visible
                 else { return }
-                let request = OChatGatewayRequests.setSessionObserverVisibility(visible)
+                let request = AurotroneChatGatewayRequests.setSessionObserverVisibility(visible)
                 _ = try await connection.request(
                     request, ifCurrentServerLease: lease)
                 guard !Task.isCancelled else { return }

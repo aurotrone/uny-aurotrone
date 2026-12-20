@@ -52,11 +52,11 @@ Install and authenticate the devtunnel CLI if needed ([getting started guide](ht
 
 ```bash
 # One-time setup (persistent URL across sessions):
-devtunnel create my-o-bot --allow-anonymous
-devtunnel port create my-o-bot -p 18789 --protocol auto
+devtunnel create my-aurotrone-bot --allow-anonymous
+devtunnel port create my-aurotrone-bot -p 18789 --protocol auto
 
 # Each dev session:
-devtunnel host my-o-bot
+devtunnel host my-aurotrone-bot
 # Your endpoint: https://<tunnel-id>.devtunnels.ms/api/messages
 ```
 
@@ -154,7 +154,7 @@ Group chats are blocked by default (`channels.msteams.groupPolicy: "allowlist"`)
 
    | Field              | Value                                                    |
    | ------------------ | -------------------------------------------------------- |
-   | **Bot handle**     | Your bot name, e.g., `o-msteams` (must be unique) |
+   | **Bot handle**     | Your bot name, e.g., `aurotrone-msteams` (must be unique) |
    | **Subscription**   | Select your Azure subscription                           |
    | **Resource group** | Create new or use existing                               |
    | **Pricing tier**   | **Free** for dev/testing                                 |
@@ -232,11 +232,11 @@ Teams cannot reach `localhost`. Use a persistent dev tunnel so the URL stays sta
 
 ```bash
 # One-time setup:
-devtunnel create my-o-bot --allow-anonymous
-devtunnel port create my-o-bot -p 18789 --protocol auto
+devtunnel create my-aurotrone-bot --allow-anonymous
+devtunnel port create my-aurotrone-bot -p 18789 --protocol auto
 
 # Each dev session:
-devtunnel host my-o-bot
+devtunnel host my-aurotrone-bot
 ```
 
 Alternatives: `ngrok http 18789` or `tailscale funnel 18789` (URLs may change each session). Use your configured Gateway port if it differs. When configuring a reverse proxy, expose only the required webhook path.

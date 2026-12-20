@@ -1,7 +1,7 @@
 import {
   createRealtimeVoiceOutputActivityTracker,
   type RealtimeVoicePlaybackItem,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import {
   DISCORD_AUDIO_CLOCK_BYTES,
   DISCORD_AUDIO_PLAYED_BYTES,

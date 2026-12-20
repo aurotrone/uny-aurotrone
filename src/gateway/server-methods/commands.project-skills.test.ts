@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import type { CommandsListResult } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { registerProjectRegistry } from "../../projects/project-registry.js";
 import { writeSkill } from "../../skills/test-support/e2e-test-helpers.js";
 import { registerNodeSkillWorkspace } from "../../skills/test-support/node-skill-workspace.js";
@@ -17,7 +17,7 @@ function putSkill(root: string, name: string, description = name) {
   return writeSkill({ dir: path.join(root, name), name, description });
 }
 
-function agentConfig(workspace: string, main: Record<string, unknown> = {}): OConfig {
+function agentConfig(workspace: string, main: Record<string, unknown> = {}): AurotroneConfig {
   return {
     plugins: { enabled: false },
     skills: { allowBundled: [] },
@@ -34,10 +34,10 @@ function withSkillState(run: (root: string) => Promise<void>) {
 }
 
 async function listCommands(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: Record<string, unknown>,
   scopes = CREATOR_SCOPES,
-  getRuntimeConfig: () => OConfig = () => cfg,
+  getRuntimeConfig: () => AurotroneConfig = () => cfg,
 ) {
   let result: { ok: boolean; payload?: unknown; error?: { code?: string } } | undefined;
   await commandsHandlers["commands.list"]!({
@@ -124,8 +124,8 @@ test("restricted creators preview project skills only from public repositories",
     await putSkill(path.join(workspace, "skills"), "agent-fixture");
     const projects: Record<string, string> = {};
     for (const [kind, name] of [
-      ["public", "o/project-skills-public"],
-      ["private", "o/project-skills-private"],
+      ["public", "aurotrone/project-skills-public"],
+      ["private", "aurotrone/project-skills-private"],
     ] as const) {
       const repo = await initializeRepository(root, kind, `https://github.com/${name}.git`);
       await putSkill(path.join(repo, "skills"), `${kind}-fixture`);
@@ -136,7 +136,7 @@ test("restricted creators preview project skills only from public repositories",
     });
     const fetchImpl = vi.fn<typeof fetch>(async (input) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      const visibility = url.endsWith("/repos/o/project-skills-public")
+      const visibility = url.endsWith("/repos/aurotrone/project-skills-public")
         ? "public"
         : "private";
       return new Response(JSON.stringify({ visibility }), {

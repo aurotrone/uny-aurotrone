@@ -76,11 +76,11 @@ describe("machine connection presentation", () => {
       .mockReturnValueOnce(current.promise);
     view.getByRole<HTMLButtonElement>("button", { name: "Connect" }).click();
     flush();
-    expect(view.container.querySelector("o-modal-dialog")).not.toBeNull();
+    expect(view.container.querySelector("aurotrone-modal-dialog")).not.toBeNull();
     await waitForSolid(() => expect(request).toHaveBeenCalledOnce());
     view.getByRole<HTMLButtonElement>("button", { name: "Close" }).click();
     flush();
-    expect(view.container.querySelector("o-modal-dialog")).toBeNull();
+    expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull();
 
     view.getByRole<HTMLButtonElement>("button", { name: "Connect" }).click();
     await waitForSolid(() => expect(request).toHaveBeenCalledTimes(2));
@@ -89,7 +89,7 @@ describe("machine connection presentation", () => {
     );
     const instruction = "Run this command on the device you want to connect.";
     const modal = () =>
-      view.container.querySelector<HTMLElement & { description: string }>("o-modal-dialog")!;
+      view.container.querySelector<HTMLElement & { description: string }>("aurotrone-modal-dialog")!;
     expect.soft(view.queryByText(instruction)).toBeNull();
     expect.soft(modal().description).toBeFalsy();
     current.resolve(code("current"));
@@ -154,7 +154,7 @@ describe("machine connection presentation", () => {
     await waitForSolid(() => expect(request).toHaveBeenCalledOnce());
     initial.resolve(code("first"));
     await waitForSolid(() => expect(view.getByText(code("first").command)).toBeDefined());
-    const dialog = view.container.querySelector("o-modal-dialog");
+    const dialog = view.container.querySelector("aurotrone-modal-dialog");
     const refresh = createDeferred<DevicePairJoinSetup>();
     request.mockReturnValueOnce(refresh.promise);
     view.getByRole<HTMLButtonElement>("button", { name: "Create new code" }).click();
@@ -164,7 +164,7 @@ describe("machine connection presentation", () => {
       ),
     );
     expect(view.getByText(code("first").command)).toBeDefined();
-    expect(view.container.querySelector("o-modal-dialog")).toBe(dialog);
+    expect(view.container.querySelector("aurotrone-modal-dialog")).toBe(dialog);
     refresh.reject(new Error("Connection unavailable"));
     await waitForSolid(() =>
       expect(view.getByRole("alert").textContent).toContain("Connection unavailable"),
@@ -176,7 +176,7 @@ describe("machine connection presentation", () => {
     await waitForSolid(() => expect(view.getByText(code("replacement").command)).toBeDefined());
     expect(view.queryByRole("alert")).toBeNull();
     expect(view.queryByText(code("first").command)).toBeNull();
-    expect(view.container.querySelector("o-modal-dialog")).toBe(dialog);
+    expect(view.container.querySelector("aurotrone-modal-dialog")).toBe(dialog);
   });
 
   it.each(["resolve", "reject"] as const)(
@@ -191,7 +191,7 @@ describe("machine connection presentation", () => {
       await waitForSolid(() => expect(originalRequest).toHaveBeenCalledOnce());
       view.getByRole<HTMLButtonElement>("button", { name: "Close" }).click();
       await waitForSolid(() =>
-        expect(view.container.querySelector("o-modal-dialog")).toBeNull(),
+        expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull(),
       );
 
       gateway.client = new GatewayBrowserClient({ url: "wss://replacement.example.test" });

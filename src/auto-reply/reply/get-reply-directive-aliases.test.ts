@@ -7,7 +7,7 @@ import {
 import type { ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
 import type { ModelAliasIndex } from "../../agents/model-selection.js";
 import { makeConfiguredModel } from "../../agents/test-helpers/provider-model-fixture.js";
-import type { ModelDefinitionConfig, OConfig } from "../../config/config.js";
+import type { ModelDefinitionConfig, AurotroneConfig } from "../../config/config.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import * as activeThinkingPolicy from "../../plugins/provider-thinking-active.js";
@@ -84,7 +84,7 @@ type DirectiveApplyParams = Parameters<
   typeof import("./get-reply-directives-apply.js").applyInlineDirectiveOverrides
 >[0];
 
-function configWithModelAlias(alias: string, agentId?: string): OConfig {
+function configWithModelAlias(alias: string, agentId?: string): AurotroneConfig {
   const models = { "anthropic/claude-opus-4-6": { alias } };
   return {
     commands: { text: true },
@@ -112,7 +112,7 @@ async function resolveModelDirective(params: {
   body: string;
   agentText?: string;
   authorized?: boolean;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   surface?: string;
   agentCfg?: Parameters<typeof resolveReplyDirectives>[0]["agentCfg"];
   opts?: Parameters<typeof resolveReplyDirectives>[0]["opts"];
@@ -187,7 +187,7 @@ describe("reply directive resolution", () => {
     vi.clearAllMocks();
     vi.stubEnv("AUROTRONE_TEST_FAST", "1");
     mocks.shouldHandle.mockImplementation(
-      (params: { cfg: OConfig }) => params.cfg.commands?.text !== false,
+      (params: { cfg: AurotroneConfig }) => params.cfg.commands?.text !== false,
     );
     mocks.listForWorkspace.mockReturnValue([]);
     mocks.apply.mockImplementation(async (params: DirectiveApplyParams) => ({
@@ -341,7 +341,7 @@ describe("reply directive resolution", () => {
 
     const { result, sessionEntry } = await resolveModelDirective({
       body,
-      cfg: { commands: { text: true } } as OConfig,
+      cfg: { commands: { text: true } } as AurotroneConfig,
       surface: "webchat",
     });
 
@@ -371,7 +371,7 @@ describe("reply directive resolution", () => {
     async ({ body, cleanedBody, selectsModel }) => {
       const { result } = await resolveModelDirective({
         body,
-        cfg: { commands: { text: true } } as OConfig,
+        cfg: { commands: { text: true } } as AurotroneConfig,
         surface: "webchat",
       });
 

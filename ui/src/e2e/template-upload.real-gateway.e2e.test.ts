@@ -7,7 +7,7 @@ import * as tar from "tar/raw";
 import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -18,7 +18,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 const suite = createControlUiE2eSuite({
   name: "Template upload with a real built Gateway",
   startServerBeforeBrowser: true,

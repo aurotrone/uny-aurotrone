@@ -1,8 +1,8 @@
 /* @vitest-environment jsdom */
 import { createRoot, flush } from "solid-js";
 import { expect, it, vi } from "vitest";
-import { AurotroneIdMenuEntries } from "../../components/o-id/account-menu.tsx";
-import type { OIdStatusResult } from "../../lib/o-id/types.ts";
+import { openAuroIdMenuEntries } from "../../components/aurotrone-id/account-menu.tsx";
+import type { AurotroneIdStatusResult } from "../../lib/aurotrone-id/types.ts";
 import { mountSolid } from "../../test-helpers/mount-solid.ts";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 import { button, hostFor, linked } from "./people-page.test-support.tsx";
@@ -16,7 +16,7 @@ vi.mock("../../components/solid/select-picker.tsx", async () => ({
 const link = { linked: true, auroId: "auro-1" };
 
 it("offers Signed-in devices on a v2 owner tunnel", () => {
-  const status: OIdStatusResult = {
+  const status: AurotroneIdStatusResult = {
     link,
     status: { state: "on" },
     channel: "tunnel",
@@ -28,9 +28,9 @@ it("offers Signed-in devices on a v2 owner tunnel", () => {
   };
   createRoot((dispose) => {
     try {
-      expect(AurotroneIdMenuEntries(status)).toContainEqual(
+      expect(openAuroIdMenuEntries(status)).toContainEqual(
         expect.objectContaining({
-          id: "o-id:devices",
+          id: "aurotrone-id:devices",
           label: "Signed-in devices",
         }),
       );
@@ -81,7 +81,7 @@ function setup(member = false) {
   };
   const mutate = vi.fn((_params: unknown) => ({ ok: true }));
   request.mockImplementation(async (method: string, params?: { action?: string }) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return {
         ...linked(),
         link,
@@ -91,7 +91,7 @@ function setup(member = false) {
           : { kind: "owner" },
       };
     }
-    if (method !== "oId.membership") {
+    if (method !== "aurotroneId.membership") {
       throw new Error("Unexpected request");
     }
     return params?.action === "list" ? structuredClone(inventory) : mutate(params);

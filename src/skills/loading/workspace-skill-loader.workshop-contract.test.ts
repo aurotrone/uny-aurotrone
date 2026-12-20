@@ -50,7 +50,7 @@ describe("Workshop discovery contract", () => {
           managedSkillsDir: path.join(home, "managed"),
         });
         expect
-          .soft(report.skills.filter((skill) => skill.source === "o-workshop"))
+          .soft(report.skills.filter((skill) => skill.source === "aurotrone-workshop"))
           .toHaveLength(305);
         for (const [name, directory] of [
           ["sample-001", root],

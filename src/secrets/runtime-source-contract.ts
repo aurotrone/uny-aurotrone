@@ -4,7 +4,7 @@ import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { compareCatalogInputs } from "../config/model-runtime-inputs.js";
 import { serializeConfigResolutionFacts } from "../config/resolution-facts.js";
 import { projectSetupConfigChanges } from "../config/source-value-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef, type SecretRef } from "../config/types.secrets.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { secretRefKey } from "./ref-contract.js";
@@ -16,7 +16,7 @@ type LocatedSecretRef = {
 
 export function hasSameSecretProviderDefinition(
   ref: SecretRef,
-  configs: OConfig[],
+  configs: AurotroneConfig[],
 ): boolean {
   const definition = configs[0]?.secrets?.providers?.[ref.provider];
   if (
@@ -29,7 +29,7 @@ export function hasSameSecretProviderDefinition(
   if (!definition || !("pluginIntegration" in definition)) {
     return true;
   }
-  const dependency = (config: OConfig) => ({
+  const dependency = (config: AurotroneConfig) => ({
     plugins: config.plugins,
     channels: config.channels,
   });
@@ -64,7 +64,7 @@ function listLocatedSecretRefs(
 
 export function collectSecretStoreRefKeysInSnapshot(
   snapshot: {
-    sourceConfig: OConfig;
+    sourceConfig: AurotroneConfig;
     authStores: ReadonlyArray<{ store: AuthProfileStore }>;
   },
   name: string,
@@ -77,8 +77,8 @@ export function collectSecretStoreRefKeysInSnapshot(
   );
 }
 
-export function hasSameSecretReloadContract(left: OConfig, right: OConfig): boolean {
-  const contract = (config: OConfig) => ({
+export function hasSameSecretReloadContract(left: AurotroneConfig, right: AurotroneConfig): boolean {
+  const contract = (config: AurotroneConfig) => ({
     refs: listLocatedSecretRefs(config, config.secrets?.defaults),
     defaults: config.secrets?.defaults,
     providers: config.secrets?.providers,
@@ -86,7 +86,7 @@ export function hasSameSecretReloadContract(left: OConfig, right: OConfig): bool
   return isDeepStrictEqual(contract(left), contract(right));
 }
 
-function credentialInputs({ agents, ui: _ui, meta, ...rest }: OConfig) {
+function credentialInputs({ agents, ui: _ui, meta, ...rest }: AurotroneConfig) {
   const { lastTouchedVersion: _version, ...runtimeMeta } = meta ?? {};
   const { defaults, entries, ...roster } = agents ?? {};
   return {
@@ -112,7 +112,7 @@ function credentialInputs({ agents, ui: _ui, meta, ...rest }: OConfig) {
   };
 }
 
-export function hasSameCredentialInputs(before: OConfig, after: OConfig): boolean {
+export function hasSameCredentialInputs(before: AurotroneConfig, after: AurotroneConfig): boolean {
   return (
     isDeepStrictEqual(credentialInputs(before), credentialInputs(after)) &&
     compareCatalogInputs(before, after).sameCatalogInputs
@@ -120,8 +120,8 @@ export function hasSameCredentialInputs(before: OConfig, after: OConfig): boolea
 }
 
 export function isCredentialNeutralConfigChange(
-  before: OConfig,
-  after: OConfig,
+  before: AurotroneConfig,
+  after: AurotroneConfig,
 ): boolean {
   return (
     (!isDeepStrictEqual(before.ui, after.ui) || !isDeepStrictEqual(before.agents, after.agents)) &&
@@ -134,9 +134,9 @@ export function isCredentialNeutralConfigChange(
 }
 
 export function projectCredentialNeutralChange(
-  runtime: OConfig,
-  before: OConfig,
-  after: OConfig,
+  runtime: AurotroneConfig,
+  before: AurotroneConfig,
+  after: AurotroneConfig,
 ): void {
   if (!isDeepStrictEqual(before.agents, after.agents)) {
     runtime.agents = projectSetupConfigChanges(
@@ -158,11 +158,11 @@ export function projectCredentialNeutralChange(
 }
 
 export function canReusePreparedCredentials(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: Record<string, string | undefined>;
   includeAuthStoreRefs?: boolean;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   refreshContext: {
     env: Record<string, string | undefined>;
     includeConfigRefs?: boolean;

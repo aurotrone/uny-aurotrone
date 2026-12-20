@@ -11,8 +11,8 @@ import type {
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { buildMatrixQaMessageContent } from "./client-message-content.js";
 import {
   MATRIX_QA_E2EE_SYNC_FILTER,
@@ -58,14 +58,14 @@ async function withMatrixQaE2eeTimeout<T>(
 
 export async function loadMatrixQaE2eeRuntime(): Promise<MatrixQaE2eeRuntime> {
   const { loadQaRunnerBundledPluginTestApi } =
-    await import("o/plugin-sdk/qa-runner-runtime");
+    await import("aurotrone/plugin-sdk/qa-runner-runtime");
   return loadQaRunnerBundledPluginTestApi<MatrixQaE2eeRuntime>("matrix");
 }
 
 async function createMatrixQaE2eeMatrixClient(params: MatrixQaE2eeClientParams) {
   const runtime = await loadMatrixQaE2eeRuntime();
   const { createPluginStateKeyedStoreV2 } =
-    await import("o/plugin-sdk/plugin-state-store-runtime");
+    await import("aurotrone/plugin-sdk/plugin-state-store-runtime");
   const storage = await prepareMatrixQaE2eeStorage({
     actorId: params.actorId,
     outputDir: params.outputDir,

@@ -1,10 +1,10 @@
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
 import { formatUiError } from "../format-error.ts";
 import { registerEnglishCatalog, t } from "../reactive/i18n.ts";
 
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
-export type OIdErrorContext =
+export type AurotroneIdErrorContext =
   | "setup"
   | "unlink"
   | "signIn"
@@ -16,7 +16,7 @@ export type OIdErrorContext =
   | "saveKit"
   | "signOut"
   | "open";
-export type OIdUiError = { message: string; detail: string };
+export type AurotroneIdUiError = { message: string; detail: string };
 
 const CODE_KEYS: Record<string, string> = {
   not_prepared: "errorNotPrepared",
@@ -84,10 +84,10 @@ function errorCode(error: unknown): string | undefined {
   return "code" in error && typeof error.code === "string" ? error.code : undefined;
 }
 
-export function AurotroneIdUiError(
+export function openAuroIdUiError(
   error: unknown,
-  context: OIdErrorContext = "setup",
-): OIdUiError {
+  context: AurotroneIdErrorContext = "setup",
+): AurotroneIdUiError {
   const code = errorCode(error);
   let key = code && Object.hasOwn(CODE_KEYS, code) ? CODE_KEYS[code] : undefined;
   if (code === "auro_changed" && context === "unlink") {
@@ -146,5 +146,5 @@ export function AurotroneIdUiError(
     context === "approvalRead"
       ? "errorIssuerUnavailable"
       : `error_${context === "unlink" ? "setup" : context}`;
-  return { message: t(`oId.${key}`), detail };
+  return { message: t(`aurotroneId.${key}`), detail };
 }

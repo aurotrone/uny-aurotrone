@@ -1,9 +1,9 @@
 import http from "node:http";
 import type { AddressInfo, Socket } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { diagnoseChromeCdp } from "./chrome.diagnostics.js";
@@ -240,7 +240,7 @@ describe("Chrome CDP diagnostic transport", () => {
 
   it("stops a profile while its readiness command is pending", async () => {
     const fixture = await startCdpFixture({ hold: "command" });
-    vi.spyOn(chrome, "stopOwnedOChrome").mockResolvedValue({ status: "not-running" });
+    vi.spyOn(chrome, "stopOwnedAurotroneChrome").mockResolvedValue({ status: "not-running" });
     const profile = fixtureProfile(fixture.url);
     let stopping: Promise<unknown> | undefined;
     try {

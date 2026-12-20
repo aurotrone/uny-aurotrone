@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { buildSlackQaConfig } from "../slack/slack-live.config.js";
 import { buildWhatsAppQaConfig } from "../whatsapp/whatsapp-live.config.js";
@@ -6,7 +6,7 @@ import { buildWhatsAppQaConfig } from "../whatsapp/whatsapp-live.config.js";
 const builders = [
   {
     channel: "Slack",
-    build: (base: OConfig, approvals?: { exec?: boolean; plugin?: boolean }) =>
+    build: (base: AurotroneConfig, approvals?: { exec?: boolean; plugin?: boolean }) =>
       buildSlackQaConfig(base, {
         channelId: "C123456789",
         driverBotUserId: "U999999999",
@@ -18,7 +18,7 @@ const builders = [
   },
   {
     channel: "WhatsApp",
-    build: (base: OConfig, approvals?: { exec?: boolean; plugin?: boolean }) =>
+    build: (base: AurotroneConfig, approvals?: { exec?: boolean; plugin?: boolean }) =>
       buildWhatsAppQaConfig(base, {
         allowFrom: ["+15550000001"],
         authDir: "/tmp/qa-auth",
@@ -35,7 +35,7 @@ describe.each(builders)("$channel approval forwarding config", ({ build }) => {
     { exec: true, plugin: false },
     { exec: false, plugin: true },
   ])("preserves approval settings with exec=$exec and plugin=$plugin", (overrides) => {
-    const base: OConfig = {
+    const base: AurotroneConfig = {
       approvals: {
         exec: { enabled: false, mode: "targets", agentFilter: ["qa"] },
         plugin: {

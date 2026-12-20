@@ -220,7 +220,7 @@ uses `suggest`.
   Provision a managed git worktree for a hidden or visible native sub-agent. The spawn returns before checkout finishes; the first turn waits for the workspace. [Repository setup](/concepts/managed-worktrees#run-repository-setup) is skipped. Without `cwd`, `projectId`, or `projectGitUrl`, the child inherits the same-agent parent's managed repository or registered project, otherwise the target agent workspace.
 </ParamField>
 <ParamField path="worktreeName" type="string">
-  Managed-worktree name matching `[a-z0-9][a-z0-9-]{0,63}`. Pass a slug, not a branch name; Aurotrone adds the `o/` branch prefix. Used with `worktree: true`.
+  Managed-worktree name matching `[a-z0-9][a-z0-9-]{0,63}`. Pass a slug, not a branch name; Aurotrone adds the `aurotrone/` branch prefix. Used with `worktree: true`.
 </ParamField>
 <ParamField path="worktreeBaseRef" type="string">
   Git base ref for the managed worktree. Defaults to the default branch from `origin`, or the primary checkout's `HEAD` when there is no `origin`. An unreachable `origin` never falls back to `HEAD`. Used with `worktree: true`.

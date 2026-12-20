@@ -25,7 +25,7 @@ it("selects an emoji above a modal and resets on reopen and remount", async () =
     { container: dialog },
   );
   flush();
-  const picker = view.container.querySelector<HTMLElement>("o-agent-emoji-picker")!;
+  const picker = view.container.querySelector<HTMLElement>("aurotrone-agent-emoji-picker")!;
   const trigger = picker.querySelector<HTMLButtonElement>(".agent-emoji-picker__trigger")!;
   const search = picker.querySelector<HTMLInputElement>(".emoji-search-panel__search")!;
   const popover = picker.querySelector<HTMLElement>(".agent-emoji-picker__popover")!;

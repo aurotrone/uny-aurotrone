@@ -1,5 +1,5 @@
-import "./o-tools.sessions.mocks.test-support.js";
-import "./test-helpers/fast-o-tools-sessions.js";
+import "./aurotrone-tools.sessions.mocks.test-support.js";
+import "./test-helpers/fast-aurotrone-tools-sessions.js";
 import path from "node:path";
 import type { Static } from "typebox";
 import { Value } from "typebox/value";
@@ -9,7 +9,7 @@ import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { configureExecutionDecisionWorkSink } from "../audit/execution-decision-work.js";
 import type { ExecutionDecisionWork } from "../audit/execution-decision-work.types.js";
 import { createExecutionIdentityAdmissionToken } from "../audit/execution-identity-admission.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -34,24 +34,24 @@ import {
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { resetAdjustedParamsByToolCallIdForTests } from "./agent-tools.before-tool-call.state.js";
 import { testing as embeddedRunsTesting } from "./embedded-agent-runner/runs.test-support.js";
-import { registerSessionsSendParticipantTests } from "./o-tools.sessions-participants.test-support.js";
-import { registerSessionsSendResumeTests } from "./o-tools.sessions-resume.test-support.js";
-import { registerSessionsSendRejectedSteeringTests } from "./o-tools.sessions-steering.rejection.cases.js";
+import { registerSessionsSendParticipantTests } from "./aurotrone-tools.sessions-participants.test-support.js";
+import { registerSessionsSendResumeTests } from "./aurotrone-tools.sessions-resume.test-support.js";
+import { registerSessionsSendRejectedSteeringTests } from "./aurotrone-tools.sessions-steering.rejection.cases.js";
 import {
   activeRun,
   createDurableSessionsSendTestRun,
   setSessionsSendTestActiveRun,
   registerSessionsSendActiveSteeringTests,
   createSessionsSendTestCaller,
-} from "./o-tools.sessions-steering.test-support.js";
+} from "./aurotrone-tools.sessions-steering.test-support.js";
 import {
   observeSessionSendContinuations,
   registerSessionsSendTimeoutTests,
-} from "./o-tools.sessions-timeout.test-support.js";
+} from "./aurotrone-tools.sessions-timeout.test-support.js";
 import {
   getSessionTool,
   createSessionsSendGatewayScope,
@@ -59,15 +59,15 @@ import {
   installMessagingTestRegistry,
   TEST_CONFIG,
   type GatewayCall,
-} from "./o-tools.sessions.test-support.js";
+} from "./aurotrone-tools.sessions.test-support.js";
 import { textAssistant } from "./test-helpers/sparse-transcript.test-support.js";
 import { compactToolOutputHint, toolSchemaDeclaration } from "./tool-schema-hints.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 import { createSessionsSendTool } from "./tools/sessions-send-tool.js";
 
-const { callGatewayMock } = await import("./o-tools.sessions.mocks.test-support.js");
+const { callGatewayMock } = await import("./aurotrone-tools.sessions.mocks.test-support.js");
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-scoped-session-send-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-scoped-session-send-");
 const continuations = observeSessionSendContinuations();
 const mainKey = "agent:main:main";
 
@@ -112,7 +112,7 @@ function cloneTestConfig() {
   return { ...TEST_CONFIG, session: { ...TEST_CONFIG.session } };
 }
 
-function sessionSender(agentSessionKey: string, agentChannel?: string, config?: OConfig) {
+function sessionSender(agentSessionKey: string, agentChannel?: string, config?: AurotroneConfig) {
   return getSessionTool("sessions_send", { agentSessionKey, agentChannel, config });
 }
 
@@ -577,7 +577,7 @@ describe("sessions tools", () => {
           session: { store: storePath, mainKey: "main", scope: "per-sender" },
           tools: { sessions: { visibility: "self" }, agentToAgent: { enabled: false } },
           agents: { defaults: { sandbox: { sessionToolsVisibility: "spawned" } } },
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       const token = createExecutionIdentityAdmissionToken("scoped-session-send", {
@@ -717,7 +717,7 @@ describe("sessions tools", () => {
     };
     await upsertSessionEntryCore(parentScope, { sessionId: "durable-parent", updatedAt: 1 });
     await upsertSessionEntryCore(runScope, { sessionId: "caller-active-session", updatedAt: 1 });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...cloneTestConfig(),
       session: { store: path.join(dir, "agents", "{agentId}", "sessions", "sessions.json") },
     };
@@ -765,7 +765,7 @@ describe("sessions tools", () => {
     expect(gatewayCalls("agent.wait")).toHaveLength(0);
     expect(gatewayCalls("chat.history")).toHaveLength(0);
     expect(gatewayCalls("agent")).toHaveLength(1);
-    await runOAgentWriteAdmission(
+    await runAurotroneAgentWriteAdmission(
       toDatabaseOptions(resolveSqliteScope(parentScope)),
       () => undefined,
     );
@@ -784,7 +784,7 @@ describe("sessions tools", () => {
     const requesterKey = mainKey;
     const runScopedTargetKey = "agent:leasing-ops:cron:monthly-utility:run:run-exact";
     const targetSessionId = "exact-cron-run-incarnation";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...cloneTestConfig(),
       session: { ...cloneTestConfig().session, store: storePath },
     };

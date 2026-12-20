@@ -2,15 +2,15 @@ import {
   inlineOpenAiCompatibleImageUrls,
   parseOpenAiCompatibleImageResponse,
   resolveInlineImageJsonResponseMaxBytes,
-} from "o/plugin-sdk/image-generation";
+} from "aurotrone/plugin-sdk/image-generation";
 import {
   assertOkOrThrowHttpError,
   readProviderJsonResponse,
   resolveProviderOperationTimeoutMs,
   type postJsonRequest,
   type ProviderOperationDeadline,
-} from "o/plugin-sdk/provider-http";
-import { asOptionalRecord, asSafeIntegerInRange } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { asOptionalRecord, asSafeIntegerInRange } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function resolveOpenAIImageUsage(payload: unknown) {
   const usage = asOptionalRecord(asOptionalRecord(payload)?.usage);

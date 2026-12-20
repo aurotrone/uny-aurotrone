@@ -24,7 +24,7 @@ import { mergeModelCost } from "../config/model-cost.js";
 import { resolveStateDir } from "../config/paths.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasKnownPricing,
   modelCatalogPricingFingerprint,
@@ -125,7 +125,7 @@ function getModelsJsonCostIndex(
   }
 }
 
-function resolveCostAgentDir(config?: OConfig, agentDir?: string): string | undefined {
+function resolveCostAgentDir(config?: AurotroneConfig, agentDir?: string): string | undefined {
   if (agentDir) {
     return agentDir;
   }
@@ -162,14 +162,14 @@ function serializeCostIndex(
 }
 
 export async function resolveModelCostConfigFingerprint(
-  config?: OConfig,
+  config?: AurotroneConfig,
   agentDir?: string,
 ): Promise<string> {
   return (await captureModelCostPricing(config, agentDir)).fingerprint();
 }
 
 function fingerprintModelCostPricing(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   modelsProviders: Record<string, ModelProviderConfig> | undefined,
   pricingContext: PricingContext | undefined,
 ): string {
@@ -191,7 +191,7 @@ function fingerprintModelCostPricing(
 export type CapturedModelCostPricing = Awaited<ReturnType<typeof captureModelCostPricing>>;
 
 export async function captureModelCostPricing(
-  config?: OConfig,
+  config?: AurotroneConfig,
   agentDir?: string,
   allowPluginNormalization = true,
 ) {
@@ -213,7 +213,7 @@ export async function captureModelCostPricing(
 type ModelCostLookup = {
   provider?: string;
   model?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   allowPluginNormalization?: boolean;
 };

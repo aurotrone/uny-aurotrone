@@ -10,7 +10,7 @@ impl Fixture {
     fn connected() -> Self {
         let client = GatewayClient::new();
         let directory =
-            std::env::temp_dir().join(format!("o-control-owner-{}", Uuid::new_v4()));
+            std::env::temp_dir().join(format!("aurotrone-control-owner-{}", Uuid::new_v4()));
         let mut store =
             GatewayDeviceIdentityStore::load_or_create(directory.join("identity.json")).unwrap();
         store

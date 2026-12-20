@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { isRetiredFetchInterceptionError } from "../cdp-fetch-interception.js";
 
 type PhysicalSender = (method: string, params?: Record<string, unknown>) => Promise<unknown>;
@@ -30,7 +30,7 @@ type OwnedStream = {
   closing?: Promise<unknown>;
 };
 
-const STREAM_PREFIX = "o-fetch-stream:";
+const STREAM_PREFIX = "aurotrone-fetch-stream:";
 const REQUEST_STAGES = new Map<string, readonly PauseKind[]>([
   ["Fetch.continueRequest", ["request", "response", "buffered"]],
   ["Fetch.continueResponse", ["response", "buffered"]],
@@ -113,7 +113,7 @@ export class RelayFetch {
             lease: {
               owner,
               emit,
-              prefix: `o-fetch:${this.instanceId}:${++this.nextLease}:`,
+              prefix: `aurotrone-fetch:${this.instanceId}:${++this.nextLease}:`,
               pauses: new Map(),
               operations: new Set(),
               control: Promise.resolve(),

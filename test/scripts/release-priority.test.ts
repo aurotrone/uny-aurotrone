@@ -53,7 +53,7 @@ function candidate(id = 100) {
 
 function priorityRecord(recordedAt: string, cancelled: Record<string, unknown>[] = []) {
   return JSON.stringify({
-    kind: "o.frv-release-priority",
+    kind: "aurotrone.frv-release-priority",
     parentRunId: "77",
     recordedAt,
     cancelled,
@@ -109,7 +109,7 @@ describe("pnpm frv prioritize --restore", () => {
         "3": [...deferredJobs, { name: "security-fast", conclusion: "success" }],
         "4": [
           { name: "preflight", conclusion: "success" },
-          { name: "o/ci-gate", conclusion: "failure" },
+          { name: "aurotrone/ci-gate", conclusion: "failure" },
         ],
         "9": deferredJobs,
         "13": deferredJobs,
@@ -141,7 +141,7 @@ describe("pnpm frv prioritize --restore", () => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const deferredJobs = [
   { name: "preflight", conclusion: "skipped" },
-  { name: "o/ci-gate", conclusion: "failure" },
+  { name: "aurotrone/ci-gate", conclusion: "failure" },
 ];
 
 async function restore(

@@ -9,13 +9,13 @@ import {
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { resolveSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
 import { startSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../config/types.o.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { readActivitySummaryBatchFromReplica } from "./session-activity-summary-replica.js";
 
 export async function readActivitySummarySource(
   params: SessionActivitySummaryBatchInput & {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     assertCurrent: () => void;
   },
 ) {
@@ -25,7 +25,7 @@ export async function readActivitySummarySource(
   const scope = {
     ...params.scope,
     agentId: resolved.agentId,
-    storePath: resolveOAgentSqlitePath(options),
+    storePath: resolveAurotroneAgentSqlitePath(options),
   };
   const admission = resolveSessionTranscriptReadFence(resolved);
   const resident =
@@ -37,12 +37,12 @@ export async function readActivitySummarySource(
     await import("../config/sessions/session-cold-storage-read.js");
   const { withSessionHistoryWorkerDatabase } =
     await import("../config/sessions/session-transcript-worker-runtime.js");
-  const { captureOStateWorkerContext } =
-    await import("../state/o-state-worker-context.js");
+  const { captureAurotroneStateWorkerContext } =
+    await import("../state/aurotrone-state-worker-context.js");
   const { prepareGatewaySessionStoreReadSourcesAsync } =
     await import("./session-utils-store-sources.js");
   const env = scope.env ?? process.env;
-  const state = captureOStateWorkerContext({ env });
+  const state = captureAurotroneStateWorkerContext({ env });
   const { request: sourceDiscovery } = await prepareGatewaySessionStoreReadSourcesAsync({
     cfg: params.cfg ?? {},
     currentSource: { agentId: options.agentId, path: scope.storePath },

@@ -36,7 +36,7 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, parentKey));
       const panel = page.locator(
-        'o-chat-pane.chat-pane-cache__pane--active [data-panel-slot="subagents"]',
+        'aurotrone-chat-pane.chat-pane-cache__pane--active [data-panel-slot="subagents"]',
       );
       await page.getByText("Ready for a batch.", { exact: true }).waitFor();
       const runningParent = { ...parent, hasActiveSubagentRun: true };
@@ -51,7 +51,7 @@ suite.define(() => {
               return;
             }
             document.removeEventListener("click", revealBatch, true);
-            (window as MockGatewayWindow).oControlUiE2eGateway?.emit("sessions.changed", {
+            (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.emit("sessions.changed", {
               sessionKey: childRow.key,
               reason: "run-start",
               ts: childRow.updatedAt,

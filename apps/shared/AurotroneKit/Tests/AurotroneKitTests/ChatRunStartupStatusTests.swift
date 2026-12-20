@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("ChatRunStartup")
 struct ChatRunStartupTests {
@@ -14,11 +14,11 @@ struct ChatRunStartupTests {
 
     @Test func `a status event decodes its phase and maps to the Control UI wording`() throws {
         let json = #"{"runId":"r","sessionKey":"main","state":"status","phase":"starting_model","seq":4}"#
-        let event = try JSONDecoder().decode(OChatEventPayload.self, from: Data(json.utf8))
+        let event = try JSONDecoder().decode(AurotroneChatEventPayload.self, from: Data(json.utf8))
         #expect(event.state == "status" && event.phase == "starting_model" && event.seq == 4)
         #expect(ChatRunStartup.state(phase: event.phase, retry: event.retry)
             == .status("Waiting for a response…", retrying: false))
-        let retry = OChatEventPayload.Retry(attempt: 2, maxAttempts: 5)
+        let retry = AurotroneChatEventPayload.Retry(attempt: 2, maxAttempts: 5)
         #expect(ChatRunStartup.state(phase: "starting_model", retry: retry) == .status("Retrying… 2/5", retrying: true))
         #expect(ChatRunStartup.state(phase: "something_new", retry: nil) == nil)
     }
@@ -54,14 +54,14 @@ struct ChatRunStartupTests {
 
 @MainActor
 struct ChatRunStartupTransportTests {
-    private func model() -> OChatViewModel {
-        let model = OChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
+    private func model() -> AurotroneChatViewModel {
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
         model.pendingRuns.insert("r")
         return model
     }
 
-    private func chat(_ json: String, model: OChatViewModel) throws {
-        let event = try JSONDecoder().decode(OChatEventPayload.self, from: Data(json.utf8))
+    private func chat(_ json: String, model: AurotroneChatViewModel) throws {
+        let event = try JSONDecoder().decode(AurotroneChatEventPayload.self, from: Data(json.utf8))
         model.handleTransportEvent(.chat(event))
     }
 
@@ -94,11 +94,11 @@ struct ChatRunStartupTransportTests {
             }
             """#,
             model: model)
-        let unrelated = try JSONDecoder().decode(OAgentEventPayload.self, from: Data(
+        let unrelated = try JSONDecoder().decode(AurotroneAgentEventPayload.self, from: Data(
             #"{"runId":"other","seq":11,"stream":"assistant","data":{"text":"Unrelated output"}}"#.utf8))
         model.handleTransportEvent(.agent(unrelated))
         #expect(model.runStartupStatus == "Waiting for a response…")
-        let usage = try JSONDecoder().decode(OAgentEventPayload.self, from: Data(
+        let usage = try JSONDecoder().decode(AurotroneAgentEventPayload.self, from: Data(
             #"{"runId":"r","seq":12,"stream":"usage","data":{}}"#.utf8))
         model.handleTransportEvent(.agent(usage))
         #expect(model.runStartupStatus == "Waiting for a response…")
@@ -190,7 +190,7 @@ struct ChatRunStartupTransportTests {
             """#,
             model: model)
         #expect(model.runStartupStatus == "Retrying… 2/3")
-        let output = try JSONDecoder().decode(OAgentEventPayload.self, from: Data(
+        let output = try JSONDecoder().decode(AurotroneAgentEventPayload.self, from: Data(
             #"{"runId":"r","seq":10,"stream":"assistant","data":{"text":"Recovered"}}"#.utf8))
         model.handleTransportEvent(.agent(output))
         #expect(model.runStartupStatus == nil)
@@ -268,14 +268,14 @@ struct ChatRunStartupTransportTests {
     }
     #endif
 
-    private func agent(_ json: String, model: OChatViewModel) throws {
+    private func agent(_ json: String, model: AurotroneChatViewModel) throws {
         try model.handleTransportEvent(.agent(JSONDecoder().decode(
-            OAgentEventPayload.self, from: Data(json.utf8))))
+            AurotroneAgentEventPayload.self, from: Data(json.utf8))))
     }
 
-    private func replay(_ json: String, text: String = "", model: OChatViewModel) throws {
-        let events = try JSONDecoder().decode([OAgentEventPayload].self, from: Data(json.utf8))
-        let payload = OChatHistoryPayload(
+    private func replay(_ json: String, text: String = "", model: AurotroneChatViewModel) throws {
+        let events = try JSONDecoder().decode([AurotroneAgentEventPayload].self, from: Data(json.utf8))
+        let payload = AurotroneChatHistoryPayload(
             sessionKey: "main",
             sessionId: nil,
             messages: [],
@@ -439,7 +439,7 @@ struct ChatRunStartupTransportTests {
     }
 
     @Test func `a run another client started is taken up at its first status`() throws {
-        let model = OChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
         defer { model.clearPendingRuns() }
         model.activeSessionRunIDs = ["r"]
         try self.chat(
@@ -457,7 +457,7 @@ struct ChatRunStartupTransportTests {
     }
 
     @Test func `a status for another session takes up nothing`() throws {
-        let model = OChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: ToolResultIngestionTransport())
         defer { model.clearPendingRuns() }
         try self.chat(
             #"{"runId":"r","sessionKey":"elsewhere","state":"status","phase":"starting_model","seq":3}"#,

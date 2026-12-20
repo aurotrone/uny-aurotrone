@@ -1,18 +1,18 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestRegistry,
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
-import { getSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+import { getSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TelegramTurnAdoptionLifecycle } from "./bot-handlers.types.js";
 import {
@@ -55,7 +55,7 @@ const downstreamTurns = vi.hoisted(() =>
 const inboundTurns = vi.hoisted(() => ({
   active: new Set<Promise<void>>(),
 }));
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-telegram-album-ingress-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-telegram-album-ingress-");
 const saveRemoteMedia = vi.hoisted(() =>
   vi.fn(async (params: { filePathHint?: string }) => ({
     id: path.basename(params.filePathHint ?? "photo"),
@@ -75,8 +75,8 @@ vi.mock("./fetch.js", () => ({
   shouldRetryTelegramTransportFallback: () => false,
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     runChannelInboundEvent: async (params: Parameters<typeof actual.runChannelInboundEvent>[0]) => {
@@ -106,23 +106,23 @@ vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/media-runtime")>();
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>();
   return {
     ...actual,
     saveRemoteMedia,
   };
 });
 
-vi.mock("o/plugin-sdk/agent-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-runtime")>()),
   resolveAgentDir: vi.fn(() => "/tmp/agent"),
   resolveDefaultModelForAgent: vi.fn(() => ({ provider: "openai", model: "gpt-test" })),
   resolveHumanDelayConfig: vi.fn(() => undefined),
 }));
 
 await import("./bot.js");
-await import("o/plugin-sdk/reply-runtime");
+await import("aurotrone/plugin-sdk/reply-runtime");
 await import("./telegram-ingress-drain-factory.js");
 const { getTelegramRuntime } = await import("./runtime.js");
 await import("./runtime.test-support.js");
@@ -499,7 +499,7 @@ describe("Telegram durable ingress coalescing", () => {
         });
       }
       if (nativeSkill) {
-        const skills = await import("o/plugin-sdk/skill-commands-runtime");
+        const skills = await import("aurotrone/plugin-sdk/skill-commands-runtime");
         const prepareSkills = vi
           .spyOn(skills, "prepareSkillCommandsForAgents")
           .mockResolvedValue(nativeSkillCommands);

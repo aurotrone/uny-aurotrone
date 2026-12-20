@@ -4,17 +4,17 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { SqliteBoardStore } from "../boards/sqlite-board-store.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { retireDoctorA2uiWidgets } from "./doctor-a2ui-widgets.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 import { sessionSqlFixture } from "./doctor-session-sqlite.sql.test-support.js";
 
 it("backs up legacy widgets, retires A2UI, and preserves other retired renderers as readable source", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:main:dashboard:migration";
     const work = { sessionKey: "agent:work:dashboard:migration", agentId: "work" };
     const source = '<script>alert("source")</script>\nDiagram source';
@@ -29,13 +29,13 @@ it("backs up legacy widgets, retires A2UI, and preserves other retired renderers
       nameIdentity: { kind: "generated", source: "show_widget", key: "b".repeat(64) },
       unrelatedMetadata: "kept verbatim",
     };
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => {},
     });
     try {
       await maintenance.run(async () => {
-        const database = openOAgentDatabase({ agentId: "main", env: state.env });
+        const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
         const databasePath = database.path;
         const directory = path.dirname(databasePath);
         const sql = sessionSqlFixture(database.db);
@@ -72,7 +72,7 @@ it("backs up legacy widgets, retires A2UI, and preserves other retired renderers
       (session_key, name, tab_id, content_kind, descriptor_json, sha256, revision, size_w, size_h, position, manifest, created_by, created_at, updated_at)
       VALUES (${sessionKey}, 'mcp-app', 'main', 'mcp-app', '{"serverId":"test","resourceUri":"ui://test"}', 'hash-mcp', 1, 1, 1, 2, ${JSON.stringify({ mcpAppInteractive: false, mcpAppInstanceId: "c".repeat(32) })}, 'user', 1, 1)`.run();
         const original = sql`SELECT * FROM board_widgets ORDER BY name`.all();
-        const registeredOnly = openOAgentDatabase({ agentId: "work", env: state.env });
+        const registeredOnly = openAurotroneAgentDatabase({ agentId: "work", env: state.env });
         const otherSql = sessionSqlFixture(registeredOnly.db);
         otherSql`INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at)
           VALUES (${work.sessionKey}, 'session-work', '{"sessionId":"session-work","updatedAt":1}', 1)`.run();
@@ -81,7 +81,7 @@ it("backs up legacy widgets, retires A2UI, and preserves other retired renderers
         otherSql`INSERT INTO board_widgets
           (session_key, name, tab_id, content_kind, descriptor_json, sha256, revision, size_w, size_h, position, manifest, created_by, created_at, updated_at)
           VALUES (${work.sessionKey}, 'malformed-source', 'main', 'plugin', 'unparseable <source>', 'hash', 1, 1, 1, 0, ${JSON.stringify({ contentOwner: "registered" })}, 'user', 1, 1)`.run();
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
 
         const result = await retireDoctorA2uiWidgets({ cfg: {}, env: state.env });
         expect(result.warnings).toEqual([

@@ -14,7 +14,7 @@ for (const [name, entry] of Object.entries(cliCleanupRetirementEntrypoints)) {
 it.each(["success", "failure"])(
   "drains executable resources after source replacement without changing %s",
   async (outcome) => {
-    const directory = directories.make("o-cli-cleanup-retirement-");
+    const directory = directories.make("aurotrone-cli-cleanup-retirement-");
     const nodeExecutable = resolveTestNodeExecPath();
     const result = await runCliProcessChild({
       nodeExecutable,
@@ -54,7 +54,7 @@ it.each(["success", "failure"])(
           const { withCliProcessScope, withCliCommandCleanup } = await import(entries.scope);
           // Importing cleanup here must not prime the scope's resolution after retirement.
           const { closeCliResources, waitForPendingCliDisposers } = await import(entries.cleanup);
-          const { registerOStateDatabaseAsyncResource } = await import(entries.database);
+          const { registerAurotroneStateDatabaseAsyncResource } = await import(entries.database);
           const { createRetainedNativeWorker, closeDefaultRetainedNativeWorkerSource } =
             await import(entries.workers);
           const supervisors = [];
@@ -68,7 +68,7 @@ it.each(["success", "failure"])(
           assert(supervisors.length > 0);
           assert(supervisors.every(worker => worker.threadId !== -1));
           const closed = { database: false, watchers: false };
-          const unregister = registerOStateDatabaseAsyncResource({
+          const unregister = registerAurotroneStateDatabaseAsyncResource({
             async close() { await worker.terminate(); closed.database = true; unregister(); },
           });
           const commandError = new Error("synthetic command failure");

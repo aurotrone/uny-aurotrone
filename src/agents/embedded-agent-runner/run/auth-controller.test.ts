@@ -2,7 +2,7 @@ import "../../auth-profiles/external-auth.test-support.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { beforeAll, beforeEach, expect, it, onTestFinished, vi, type Mock } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { isSecretValueRegisteredForRedaction } from "../../../logging/secret-redaction-registry.js";
@@ -13,7 +13,7 @@ import {
   resolveSecretSentinel,
 } from "../../../secrets/sentinel.js";
 import { createOAuthRefreshError } from "../../../shared/oauth-refresh-outcome.js";
-import { closeOStateDatabaseForTest } from "../../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import type { AuthProfileStore } from "../../auth-profiles.js";
@@ -312,7 +312,7 @@ it.each([false, true])(
 it.each([false, true])(
   "recovers mid-turn 401 auth errors for refreshable stored OAuth profiles (refresh fails: %s)",
   async (refreshFails) => {
-    const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-auth-controller-"));
+    const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-controller-"));
     onTestFinished(() => fs.rm(agentDir, { recursive: true, force: true }));
     harness.models.runtime.provider = "google";
     const profileId = "google:default";
@@ -372,7 +372,7 @@ it.each([false, true])(
 );
 
 it("does not force-refresh a stored OAuth profile without a refreshable grant", async () => {
-  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-auth-controller-"));
+  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-controller-"));
   onTestFinished(() => fs.rm(agentDir, { recursive: true, force: true }));
   harness.models.runtime.provider = "google";
   const profileId = "google:no-refresh";
@@ -626,7 +626,7 @@ it.each([
 ] satisfies [string, string[], string[], boolean, boolean][])(
   "records a failed OAuth refresh for the %s and prefers the healthy profile next",
   async (_label, profileCandidates, expectedOrder, advanceAfterInitialization, retryable) => {
-    const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-auth-controller-"));
+    const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-controller-"));
     onTestFinished(() => fs.rm(agentDir, { recursive: true, force: true }));
     const authStore: AuthProfileStore = {
       version: 1,
@@ -1150,7 +1150,7 @@ it.each([
     } finally {
       vi.restoreAllMocks();
       await cleanupSessionStateForTest({ stateDir });
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   });
   await fs.rm(stateDir, { recursive: true, force: true });

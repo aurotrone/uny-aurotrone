@@ -4,7 +4,7 @@ import type {
   SessionGitHubStatusResult,
 } from "../../packages/gateway-protocol/src/schema/session-github-publication.js";
 import { acquireWorktreeRunLease } from "../agents/worktrees/run-lease.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -20,7 +20,7 @@ import {
   readGitHubPublicationSessionLifecycleInWorker,
 } from "../state/github-publication-session-lifecycles.js";
 import { createGitHubPublicationWorkerScope } from "../state/github-publication-worker.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { createPersonalGitHubPublicationCoordinator } from "./github-personal-publication.js";
 import { writeBinding } from "./github-pr-workspace-integration.js";
 import {
@@ -127,12 +127,12 @@ export type GitHubPublicationCoordinator = ReturnType<typeof createGitHubPublica
 export function createGitHubPublicationCoordinator(params: {
   placements: WorkerSessionPlacementStore;
   environments?: Parameters<typeof createRepositoryGitHubPublicationCoordinator>[0]["environments"];
-  getCommittedRuntimeConfig: () => OConfig;
+  getCommittedRuntimeConfig: () => AurotroneConfig;
   assertCurrent?: () => void;
   signal?: AbortSignal;
 }) {
   const instanceId = params.placements.workspaceResultInstanceId();
-  const scope = createGitHubPublicationWorkerScope(captureOStateWorkerContext());
+  const scope = createGitHubPublicationWorkerScope(captureAurotroneStateWorkerContext());
   const assertCurrent = params.assertCurrent ?? scope.assertCurrent;
   const signal = params.signal ?? scope.signal;
 

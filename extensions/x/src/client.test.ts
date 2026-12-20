@@ -1,18 +1,18 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getXApi } from "./client.js";
 import type { XAccountConfig } from "./config-schema.js";
@@ -22,7 +22,7 @@ import { setXTestFetch } from "./test-support/fetch.js";
 const fixture = vi.hoisted(() => {
   return { fetch: vi.fn<(input: string, init?: RequestInit) => Promise<Response>>() };
 });
-let current: OConfig;
+let current: AurotroneConfig;
 let stateDir: string;
 let failTokenCommit: "before" | "after" | undefined;
 let failSpendWrite = false;
@@ -34,7 +34,7 @@ const tokenResponse = (attempt: number) =>
   Response.json({ access_token: "access", refresh_token: `rotated-${attempt}`, expires_in: 3600 });
 const tokens = () => refreshes.map(({ token }) => token);
 
-function config(overrides: Partial<XAccountConfig> = {}): OConfig {
+function config(overrides: Partial<XAccountConfig> = {}): AurotroneConfig {
   return {
     channels: {
       x: {
@@ -118,7 +118,7 @@ function requestBody(init?: RequestInit): string {
 }
 
 beforeEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   stateDir = mkdtempSync(path.join(os.tmpdir(), "x-oauth-owner-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -144,7 +144,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
   rmSync(stateDir, { recursive: true, force: true });
@@ -261,7 +261,7 @@ it.each(["lost-response", "http-429", "http-503", "nested-200", "invalid-rotatio
     const api = await getXApi("default", current);
     await expect(api.getMentions({ userId: "9" })).rejects.toThrow();
     await expect(api.getMentions({ userId: "9" })).rejects.toThrow();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     restartRuntime();
     await expect(

@@ -1,9 +1,9 @@
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "../../gateway/o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "../../gateway/aurotrone-id/tunnel-principal.js";
 import { GatewayDispatchUnavailableError } from "../../infra/restart-recovery-errors.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -31,14 +31,14 @@ export function memberSourceCase(name: (typeof memberSourceCases)[number]) {
     accountId: "guest-account",
     role: "guest",
     authority: { auroId: "auro", rootPub: "root", listedSeq: 1 },
-  } satisfies OIdTunnelPrincipal;
+  } satisfies AurotroneIdTunnelPrincipal;
   const role = {
     sessions: { others: "view" as const },
     agents: "*" as const,
     scopes: ["operator.sessions.write", "operator.cron"],
     sandbox: "required" as const,
   } satisfies GatewayOperatorRoleDefinition;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: {
       roles: {
         definitions: {
@@ -68,7 +68,7 @@ export function memberSourceCase(name: (typeof memberSourceCases)[number]) {
         : name === "changed listing"
           ? { ...principal, authority: { ...principal.authority, listedSeq: 2 } }
           : principal;
-  setOIdTunnelPrincipalLookup(
+  setAurotroneIdTunnelPrincipalLookup(
     name === "disabled membership lookup"
       ? undefined
       : () => {
@@ -92,7 +92,7 @@ export function memberSourceCase(name: (typeof memberSourceCases)[number]) {
       sourceRunId: "source-run",
       snapshot: {
         profileId: profile.id,
-        oIdPrincipal: principal,
+        aurotroneIdPrincipal: principal,
         scopes: role.scopes,
         assignedRole: "guest",
         githubLogin: null,

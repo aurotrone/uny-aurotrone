@@ -26,9 +26,9 @@ import { SecretSurfaceUnavailableError } from "../secrets/runtime-degraded-state
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
 import { MODELS_CONFIG_IMPLICIT_ENV_VARS } from "./models-config.e2e-harness.js";
 
@@ -99,7 +99,7 @@ function createTextModel(id: string, name: string) {
   return modelDefinition(id, { name, reasoning: false, contextWindow: 128000 });
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 let ambientHome: MockInstance<typeof os.homedir>;
 
 function discover(options: Omit<Parameters<typeof resolveImplicitProviders>[0], "agentDir"> = {}) {
@@ -114,7 +114,7 @@ function discover(options: Omit<Parameters<typeof resolveImplicitProviders>[0], 
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "provider-discovery-scope",
     env: Object.fromEntries(
       [...MODELS_CONFIG_IMPLICIT_ENV_VARS, "CODEX_API_KEY", "CODEX_HOME", "GOOGLE_CLOUD_API_KEY"]

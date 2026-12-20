@@ -2,8 +2,8 @@ import path from "node:path";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import { openSqliteWorkerStore } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { openSqliteWorkerStore } from "aurotrone/plugin-sdk/sqlite-runtime";
 import type { QaSuiteRuntimeEnv } from "./suite-runtime-types.js";
 
 export type QaExecutionIdentityStorageOperations = {
@@ -60,7 +60,7 @@ async function openQaInspectionStore(env: Pick<QaSuiteRuntimeEnv, "gateway">) {
     moduleUrl: resolveRuntimeWorkerUrl(
       createPluginRuntimeProcessEntrypoint("qaExecutionIdentityInspection", import.meta.url),
     ),
-    databasePath: path.join(stateDir, "state", "o.sqlite"),
+    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
     input: undefined,
   });
 }

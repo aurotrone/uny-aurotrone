@@ -120,7 +120,7 @@ const experimental = (values: Record<string, unknown>) => ({
 const hostDesktop = (value: Record<string, unknown>) => ({ desktop: { host: value } });
 const workerDesktop = (desktop: boolean) => ({ cloudWorkers: { desktop } });
 const hostEnabled = (enabled: boolean) => hostDesktop({ enabled });
-const oId = (value: Record<string, unknown>) => ({ gateway: { oId: value } });
+const aurotroneId = (value: Record<string, unknown>) => ({ gateway: { aurotroneId: value } });
 
 async function startSave(title = "Speech bubbles") {
   const mounted = await mountPage();
@@ -180,13 +180,13 @@ describe("LabsPage", () => {
       hostEnabled(true),
     ],
     ["Cloud device desktop", "workerDesktop", true, workerDesktop(false), workerDesktop(true)],
-    ["Aurotrone ID remote access", "oId", true, {}, oId({ enabled: true })],
+    ["Aurotrone ID remote access", "aurotroneId", true, {}, aurotroneId({ enabled: true })],
     [
       "Aurotrone ID remote access",
-      "oId",
+      "aurotroneId",
       false,
-      oId({ enabled: true, relayUrl: "https://relay.example.test/" }),
-      oId({ enabled: false }),
+      aurotroneId({ enabled: true, relayUrl: "https://relay.example.test/" }),
+      aurotroneId({ enabled: false }),
     ],
   ])(
     "patches %s (%s) to %s through the canonical config flow: %j",
@@ -201,7 +201,7 @@ describe("LabsPage", () => {
   );
 
   it("shows Aurotrone ID as a flag only, pointing to the account menu", async () => {
-    const { page } = await mountPage(oId({ enabled: true }));
+    const { page } = await mountPage(aurotroneId({ enabled: true }));
     const toggle = labToggle(page, "Aurotrone ID remote access");
     expect(toggle.checked).toBe(true);
     expect(page.textContent).toContain("from the account menu");

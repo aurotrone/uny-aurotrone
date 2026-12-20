@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveAgentWorkspaceDir } from "../../../agents/agent-scope.js";
 import type { CliDeps } from "../../../cli/deps.js";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 
 const runBootOnce = vi.fn();
 
@@ -24,7 +24,7 @@ const { clearInternalHooks, createInternalHookEvent, registerInternalHook, trigg
 
 function expectBootCall(
   index: number,
-  expected: { cfg: OConfig; deps: CliDeps; workspaceDir: string; agentId: string },
+  expected: { cfg: AurotroneConfig; deps: CliDeps; workspaceDir: string; agentId: string },
 ) {
   const params = runBootOnce.mock.calls[index]?.[0] as
     | { cfg?: unknown; deps?: unknown; workspaceDir?: unknown; agentId?: unknown }
@@ -57,7 +57,7 @@ describe("boot-md startup hook integration", () => {
           ops: { workspace: "/ws/ops" },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const deps = {} as CliDeps;
     runBootOnce.mockResolvedValue({ status: "ran" });
 

@@ -1,4 +1,4 @@
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const importCases = [

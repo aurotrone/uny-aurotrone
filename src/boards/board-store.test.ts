@@ -13,10 +13,10 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.ent
 import { deleteSessionEntryLifecycle } from "../config/sessions/session-accessor.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
-import { persistAgentSchemaMetadata } from "../state/o-agent-db-metadata-write.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/o-agent-db.test-support.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "../state/o-agent-schema-v21.test-support.js";
+import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "../state/aurotrone-agent-schema-v21.test-support.js";
 import { BoardValidationError } from "./board-layout.js";
 import {
   boardFixture,
@@ -68,7 +68,7 @@ function fixture() {
     html: (name: string, html: string) => putHtml(context.store, context.sessionKey, name, html),
     updateWidget,
     manifest: (name = "status") => {
-      const row = openOAgentDatabase(context.options)
+      const row = openAurotroneAgentDatabase(context.options)
         .db.prepare("SELECT manifest FROM board_widgets WHERE session_key = ? AND name = ?")
         .get(context.sessionKey, name) as { manifest: string };
       return JSON.parse(row.manifest);
@@ -394,7 +394,7 @@ it("reloads named query grants without promoting repository-only or malformed ma
   expect(widgets.find((widget) => widget.name === "legacy")?.declared).toEqual({
     tools: ["github.actions.runs:owner/repo"],
   });
-  openOAgentDatabase(board.options)
+  openAurotroneAgentDatabase(board.options)
     .db.prepare(
       "UPDATE board_widgets SET manifest = json_set(manifest, '$.queries[0].params.page', 2) WHERE name = ? AND session_key = ?",
     )
@@ -470,7 +470,7 @@ it("migrates board tables into an existing v14 database", async () => {
 
   expect((await migrateLegacyMediaPersistence({ env })).warnings).toEqual([]);
 
-  const reopened = openOAgentDatabase({ agentId: "main", env });
+  const reopened = openAurotroneAgentDatabase({ agentId: "main", env });
 
   const store = new SqliteBoardStore({
     resolveSession: () => ({ agentId: "main", sessionKey }),
@@ -492,7 +492,7 @@ it("migrates board tables into an existing v14 database", async () => {
 });
 
 it("does not create an unregistered agent database during widget byte lookup", async () => {
-  const stateDir = tempDirs.make("o-board-no-create-");
+  const stateDir = tempDirs.make("aurotrone-board-no-create-");
   const agentId = "attacker-selected";
   const sessionKey = "agent:attacker-selected:main";
   const target = { sessionKey };
@@ -540,12 +540,12 @@ it("fails closed when reading a persisted unsafe capability manifest", async () 
 });
 
 it("reads widget bytes only from the canonical per-agent database", async () => {
-  const stateDir = tempDirs.make("o-board-canonical-bytes-");
+  const stateDir = tempDirs.make("aurotrone-board-canonical-bytes-");
   const agentId = "worker-1";
   const { env, sessionKey, store } = boardFixture(stateDir, "agent:worker-1:board", agentId);
   await putHtml(store, sessionKey, "status", "canonical");
 
-  const relocated = openOAgentDatabase({
+  const relocated = openAurotroneAgentDatabase({
     agentId,
     env,
     path: path.join(stateDir, "000-relocated.sqlite"),

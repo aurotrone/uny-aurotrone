@@ -18,12 +18,12 @@ This page assumes Aurotrone already uses the native [Codex harness](/plugins/cod
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Codex app-server to own MCP installation, permissions, and tool calls    | This page                                                                                                                              |
 | The same agent contract to control a paired Mac, wherever the agent runs | The built-in [computer tool](/nodes/computer-use#windows-and-linux-experimental-direct-sdk), which also covers Windows and Linux nodes |
-| O.app to lend its macOS permissions to the `peekaboo` CLI         | [Peekaboo bridge](/platforms/mac/peekaboo)                                                                                             |
+| Aurotrone.app to lend its macOS permissions to the `peekaboo` CLI         | [Peekaboo bridge](/platforms/mac/peekaboo)                                                                                             |
 | The CUA driver as a normal Aurotrone MCP server                           | [Direct cua-driver MCP](#direct-cua-driver-mcp)                                                                                        |
 | An agent to use an iPhone's camera, screen, location, or talk commands   | [iOS app](/platforms/ios)                                                                                                              |
 
-<a id="o-app-and-peekaboo" />
-<a id="oapp-and-peekaboo" />
+<a id="aurotrone-app-and-peekaboo" />
+<a id="aurotroneapp-and-peekaboo" />
 <a id="ios-app" />
 
 These are separate. PeekabooBridge and the iOS app do not install, proxy, or call Codex Computer Use.

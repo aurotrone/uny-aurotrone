@@ -2,11 +2,11 @@ import {
   jsonResult,
   readStringParam,
   resolveReactionMessageId,
-} from "o/plugin-sdk/channel-actions";
+} from "aurotrone/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import { listNextcloudTalkAccountIds, resolveNextcloudTalkAccount } from "./accounts.js";
 import { sendReactionNextcloudTalk } from "./send.js";
 import type { CoreConfig } from "./types.js";

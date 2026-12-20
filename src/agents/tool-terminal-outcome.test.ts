@@ -390,7 +390,7 @@ describe("tool terminal outcome observer", () => {
   ])("scheduled NO_REPLY run $name", async ({ first, next, retry, warning }) => {
     const catalogRef = createToolSearchCatalogRef();
     const spawn = fakeTool("sessions_spawn", "Starts a session.");
-    vi.mocked(spawn.execute).mockRejectedValue(new ToolInputError("Unknown tool id: o."));
+    vi.mocked(spawn.execute).mockRejectedValue(new ToolInputError("Unknown tool id: aurotrone."));
     registerHeadlessToolSearchCatalog({ catalogRef, tools: [spawn] });
     const execute = vi.fn(async () => ({
       content: [{ type: "text" as const, text: "51" }],

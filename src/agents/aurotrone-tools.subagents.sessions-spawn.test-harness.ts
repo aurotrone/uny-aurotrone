@@ -20,7 +20,7 @@ type CreateSessionsSpawnTool =
   (typeof import("./tools/sessions-spawn-tool.js"))["createSessionsSpawnTool"];
 type SubagentSpawnTesting =
   (typeof import("./subagents/spawn/subagent-spawn.test-support.js"))["testing"];
-type CreateOToolsOpts = Parameters<CreateSessionsSpawnTool>[0];
+type CreateAurotroneToolsOpts = Parameters<CreateSessionsSpawnTool>[0];
 type GatewayRequest = { method?: string; params?: unknown; timeoutMs?: number };
 type AgentWaitCall = { runId?: string; timeoutMs?: number };
 type TestSessionEntry = {
@@ -145,7 +145,7 @@ let cachedCreateSessionsSpawnTool: CreateSessionsSpawnTool | null = null;
 let cachedSubagentSpawnTesting: SubagentSpawnTesting | null = null;
 const sessionStorePath = path.join(
   os.tmpdir(),
-  `o-sessions-spawn-test-store-${process.pid}-${process.env.VITEST_POOL_ID ?? "0"}.json`,
+  `aurotrone-sessions-spawn-test-store-${process.pid}-${process.env.VITEST_POOL_ID ?? "0"}.json`,
 );
 
 export function getCallGatewayMock(): Mock {
@@ -196,7 +196,7 @@ export function setSessionsSpawnAnnounceFlowOverride(next: RunSubagentAnnounceFl
   hoisted.state.runSubagentAnnounceFlowOverride = next;
 }
 
-export async function getSessionsSpawnTool(opts: CreateOToolsOpts) {
+export async function getSessionsSpawnTool(opts: CreateAurotroneToolsOpts) {
   if (!cachedSubagentSpawnTesting) {
     const { testing: subagentSpawnTesting } =
       await import("./subagents/spawn/subagent-spawn.test-support.js");

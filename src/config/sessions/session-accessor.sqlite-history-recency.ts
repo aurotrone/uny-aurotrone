@@ -1,12 +1,12 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import { parseSessionEntryJson } from "./session-accessor.sqlite-status.js";
 import { isRecentSessionMaintenanceEntry } from "./store-maintenance-activity.js";
 
 function* recentSessionHistoryIds(
   params: {
-    database: Pick<OAgentDatabase, "db">;
+    database: Pick<AurotroneAgentDatabase, "db">;
     preserveRecentMs?: number | null;
   },
   sessionId?: string,
@@ -15,7 +15,7 @@ function* recentSessionHistoryIds(
     return;
   }
   const db = getNodeSqliteKysely<
-    Pick<OAgentKyselyDatabase, "session_nodes" | "session_windows">
+    Pick<AurotroneAgentKyselyDatabase, "session_nodes" | "session_windows">
   >(params.database.db);
   const rows = executeSqliteQuerySync(
     params.database.db,
@@ -49,14 +49,14 @@ function* recentSessionHistoryIds(
 }
 
 export function collectRecentSessionHistoryIds(params: {
-  database: Pick<OAgentDatabase, "db">;
+  database: Pick<AurotroneAgentDatabase, "db">;
   preserveRecentMs?: number | null;
 }): Set<string> {
   return new Set(recentSessionHistoryIds(params));
 }
 
 export function isRecentHistoricalSessionId(params: {
-  database: Pick<OAgentDatabase, "db">;
+  database: Pick<AurotroneAgentDatabase, "db">;
   preserveRecentMs?: number | null;
   sessionId: string;
 }): boolean {

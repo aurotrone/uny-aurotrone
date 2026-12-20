@@ -1,9 +1,9 @@
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
   captureChannelReadAuthority,
   captureEffectAuthority,
-} from "o/plugin-sdk/fetch-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { runIMessageCliJsonCommand } from "./cli-output.js";
 import { IMessageRpcRequestError, type IMessageRpcClient } from "./client.js";
 

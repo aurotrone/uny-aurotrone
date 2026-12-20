@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { discoverAuthStorageFacts, discoverModelsAsync } from "./agent-model-discovery.js";
@@ -17,7 +17,7 @@ import {
   resolveLiveCredentialPrecedence,
 } from "./live-test-helpers.js";
 import { getApiKeyForModelCore, requireApiKey } from "./model-auth.js";
-import { ensureOModelsJson } from "./models-config.js";
+import { ensureAurotroneModelsJson } from "./models-config.js";
 import { transformTransportMessages } from "./transport-message-transform.js";
 
 const LIVE = isLiveTestEnabled();
@@ -220,7 +220,7 @@ function isKnownLiveBlocker(errorMessage: string): boolean {
 
 async function prepareLiveTarget(target: TargetModelRef) {
   const cfg = await readLiveTestConfig();
-  await ensureOModelsJson(cfg);
+  await ensureAurotroneModelsJson(cfg);
 
   const agentDir = resolveDefaultAgentDir(cfg);
   const { authStorage } = await discoverAuthStorageFacts(agentDir);

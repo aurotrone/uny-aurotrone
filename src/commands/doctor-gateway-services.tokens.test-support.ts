@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { makeDoctorIo, makeDoctorPrompts } from "./doctor-gateway-runtime.test-utils.js";
@@ -11,7 +11,7 @@ export function registerDoctorGatewayTokenRepairTests({
   runRepair,
   setupGatewayTokenRepairScenario,
 }: {
-  runRepair: (config: OConfig) => Promise<void>;
+  runRepair: (config: AurotroneConfig) => Promise<void>;
   setupGatewayTokenRepairScenario: () => void;
 }) {
   it("reports skipped token preservation without a TTY even with --yes", async () => {
@@ -58,7 +58,7 @@ export function registerDoctorGatewayTokenRepairTests({
     async (kind) => {
       await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: "env-token" }, async () => {
         setupGatewayTokenRepairScenario();
-        const cfg: OConfig = { gateway: {} };
+        const cfg: AurotroneConfig = { gateway: {} };
         const runtime = makeDoctorIo();
         const cause = new Error("token persistence failed");
         const failure =

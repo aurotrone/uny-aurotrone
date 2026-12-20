@@ -2,10 +2,10 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { runFfmpeg } from "o/plugin-sdk/media-runtime";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runFfmpeg } from "aurotrone/plugin-sdk/media-runtime";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { expect, it } from "vitest";
 import { WebSocketServer } from "ws";
 import plugin from "./index.js";
@@ -18,7 +18,7 @@ it("transcribes a trailing-index M4A beyond twenty minutes while another transcr
   const marker = Buffer.alloc(16_000 * 2, 23);
   marker.copy(pcm, 1260 * 16_000 * 2);
   await using workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
+    rootDir: resolvePreferredAurotroneTmpDir(),
     prefix: "flux-test-",
   });
   const m4a = workspace.path("long.m4a");

@@ -1,11 +1,11 @@
-import { resolveApprovalApprovers } from "o/plugin-sdk/approval-auth-runtime";
+import { resolveApprovalApprovers } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import {
   createChannelExecApprovalProfileAsync,
   isChannelExecApprovalTargetRecipient,
-} from "o/plugin-sdk/approval-client-runtime";
-import { resolveCommandOwnerEntries } from "o/plugin-sdk/channel-config-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeStringifiedOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/approval-client-runtime";
+import { resolveCommandOwnerEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeStringifiedOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveSlackAccount } from "./accounts.js";
 import { formatSlackTarget, parseSlackTarget } from "./target-parsing.js";
 
@@ -36,7 +36,7 @@ export function normalizeSlackApproverId(value: string | number): string | undef
 }
 
 export function getSlackExecApprovalApprovers(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): string[] {
   const resolved = resolveSlackAccount(params);

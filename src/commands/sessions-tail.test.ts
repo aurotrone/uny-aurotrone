@@ -10,7 +10,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import { restoreTimersAndEnvs } from "../test-utils/mock-cleanup.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { appendSqliteTrajectoryRuntimeEvents } from "../trajectory/runtime-store.test-support.js";
@@ -41,7 +41,7 @@ const sessionKey = "agent:main:telegram:direct:owner";
 function makeEvent(params: Partial<TrajectoryEvent> & { type: string }): TrajectoryEvent {
   return {
     ts: "2026-05-18T12:04:21.000Z",
-    traceSchema: "o-trajectory",
+    traceSchema: "aurotrone-trajectory",
     schemaVersion: 1,
     traceId: "trace-1",
     source: "runtime",
@@ -52,7 +52,7 @@ function makeEvent(params: Partial<TrajectoryEvent> & { type: string }): Traject
   };
 }
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-sessions-tail-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sessions-tail-");
 
 function toolResult(name: string, extra: Partial<TrajectoryEvent> = {}) {
   return makeEvent({ type: "tool.result", data: { name, success: true }, ...extra });
@@ -295,7 +295,7 @@ describe("sessionsTailCommand", () => {
     ["rejected", []],
     ["interrupted", []],
   ])("selects trajectory sessions with a %s Gateway source", async (mode, expected, notice) => {
-    storePath = path.join(tmpDir, "state", "agents", "main", "agent", "o-agent.sqlite");
+    storePath = path.join(tmpDir, "state", "agents", "main", "agent", "aurotrone-agent.sqlite");
     const work = new AsyncWorkScope();
     const entries = ["older", "concurrent", "latest", "queued"].map((label, index) => ({
       label,
@@ -445,7 +445,7 @@ describe("sessionsTailCommand", () => {
 
     const run = explicitTail({ tail: "0", follow: true });
     await vi.advanceTimersByTimeAsync(0);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     fs.writeFileSync(storePath, "not a SQLite database");
     try {
       await vi.advanceTimersByTimeAsync(1_000);

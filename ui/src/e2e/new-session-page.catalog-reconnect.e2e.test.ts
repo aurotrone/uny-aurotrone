@@ -250,7 +250,7 @@ suite.define(() => {
           repoFingerprint: "0123456789abcdef",
           repoRoot: WORKSPACE,
           path: worktreePath,
-          branch: "o/terminal-task",
+          branch: "aurotrone/terminal-task",
           baseRef: "origin/main",
           ownerKind: "manual",
           createdAt: 1,
@@ -303,7 +303,7 @@ suite.define(() => {
       methods.indexOf("sessions.catalog.startTerminal"),
     );
     await page.waitForURL(`${suite.server.baseUrl}terminal/terminal-cli-1`);
-    const panel = page.locator("o-terminal-page o-terminal-panel");
+    const panel = page.locator("aurotrone-terminal-page aurotrone-terminal-panel");
     await panel.locator(".tabstrip-tab.is-live").waitFor();
     await panel.locator(".tp-host canvas").waitFor({ state: "visible" });
     expect(await page.locator(".new-session-page__message").count()).toBe(0);
@@ -425,7 +425,7 @@ suite.define(() => {
       await gateway.resolveDeferred("sessions.catalog.startTerminal");
       await page.waitForURL(`${suite.server.baseUrl}terminal/native-cli`);
       await expect.poll(() => message.count()).toBe(0);
-      await page.locator("o-terminal-page .tabstrip-tab.is-live").waitFor();
+      await page.locator("aurotrone-terminal-page .tabstrip-tab.is-live").waitFor();
       expect(await gateway.getRequests("sessions.title.prepare")).toHaveLength(1);
       expect(await gateway.getRequests("sessions.create")).toHaveLength(0);
     },
@@ -547,7 +547,7 @@ suite.define(() => {
     await page.getByRole("heading", { name: "Main" }).waitFor();
     await expectValue(message, "");
     await gateway.waitForRequest("worktrees.branches");
-    const agentPicker = page.locator(".new-session-page__select--agent o-agent-select");
+    const agentPicker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
     await agentPicker.locator(".agent-select__trigger").click();
     await agentPicker
       .locator(".agent-select__option[data-agent-option]")

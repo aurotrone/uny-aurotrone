@@ -20,7 +20,7 @@ import { withSessionTurn } from "../../sessions/session-controller.admission.js"
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
 import { isCurrentSessionControllerOperation } from "../../sessions/session-controller.identity.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import { waitForSessionMaintenance } from "./coordinator.js";
 import { createSessionMaintenanceFollowup, scheduleSessionMaintenance } from "./run.js";
@@ -72,7 +72,7 @@ it("preserves prepared model facts and restrictive policy without foreground aut
 it.each([false, true])(
   "reads before maintenance and drains cleanup (wait for owner: %s)",
   (waitForOwner) =>
-    withOTestState({ label: "maintenance-queued-read" }, async ({ env }) => {
+    withAurotroneTestState({ label: "maintenance-queued-read" }, async ({ env }) => {
       const { scope, schedule } = await setup(env, "maintenance-queued-read");
       const events: string[] = [];
       const record = (event: string) => events.push(event);
@@ -111,7 +111,7 @@ it.each([false, true])(
 );
 
 it("admits maintenance on its Gateway successor after the foreground plugin scope closes", async () => {
-  await withOTestState({ label: "maintenance-plugin-handoff" }, async ({ env }) => {
+  await withAurotroneTestState({ label: "maintenance-plugin-handoff" }, async ({ env }) => {
     const { scope, request } = await setup(env, "maintenance-plugin-handoff");
     const snapshot = captureActivePluginRegistrySnapshot();
     const previous = createEmptyPluginRegistry();

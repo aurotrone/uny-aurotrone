@@ -8,7 +8,7 @@ metadata:
       revision: 3cd085a294242a9227c5aa3aba56c5bd783ce182
     - uri: https://github.com/aurotrone/aurotrone/blob/1e8419b910825621b4e041d4ecbf78eb74a0ff26/extensions/xai/realtime-transcription-provider-factory.ts#L67
       revision: 1e8419b910825621b4e041d4ecbf78eb74a0ff26
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [xai]
   runtimes: [embedded]

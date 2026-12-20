@@ -25,7 +25,7 @@ import type { PairedDeviceAccessReference } from "./person-device-token.js";
 import type { RemoteControlUiIngressContext } from "./server/client-identity-types.js";
 import { resolvePluginRoutePathContext } from "./server/plugins-http/path-context.js";
 
-const CONTROL_UI_PLUGIN_AUTH_COOKIE_PREFIX = `__o_plugin_tab_auth_${randomBytes(8).toString("hex")}`;
+const CONTROL_UI_PLUGIN_AUTH_COOKIE_PREFIX = `__aurotrone_plugin_tab_auth_${randomBytes(8).toString("hex")}`;
 const CONTROL_UI_PLUGIN_AUTH_COOKIE_SCOPE = "plugin-tab";
 const controlUiPluginAuthCookieSecret = randomBytes(32);
 const ingressCookieGenerations = new WeakMap<
@@ -210,7 +210,7 @@ export function setControlUiPluginAuthCookie(
   );
   if (
     params.request &&
-    readGatewayIngressTransport(params.request)?.kind === "o-id-tunnel"
+    readGatewayIngressTransport(params.request)?.kind === "aurotrone-id-tunnel"
   ) {
     return [...grants];
   }

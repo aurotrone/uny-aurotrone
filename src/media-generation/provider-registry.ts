@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as capabilityProviderRuntime from "../plugins/capability-provider-runtime.js";
 import {
   buildCapabilityProviderIndex,
@@ -18,7 +18,7 @@ export function createMediaProviderRegistry<TKey extends MediaProviderRegistryKe
 ) {
   const buildProviderIndex = (
     mode: "canonical" | "aliases",
-    cfg?: OConfig,
+    cfg?: AurotroneConfig,
     additionalProviderIds?: readonly string[],
   ) =>
     buildCapabilityProviderIndex(
@@ -31,10 +31,10 @@ export function createMediaProviderRegistry<TKey extends MediaProviderRegistryKe
     );
 
   return {
-    listProviders: (cfg?: OConfig, additionalProviderIds?: readonly string[]) => [
+    listProviders: (cfg?: AurotroneConfig, additionalProviderIds?: readonly string[]) => [
       ...buildProviderIndex("canonical", cfg, additionalProviderIds).values(),
     ],
-    getProvider: (providerId: string | undefined, cfg?: OConfig) => {
+    getProvider: (providerId: string | undefined, cfg?: AurotroneConfig) => {
       const normalized = normalizeCapabilityProviderId(providerId);
       if (!normalized) {
         return undefined;

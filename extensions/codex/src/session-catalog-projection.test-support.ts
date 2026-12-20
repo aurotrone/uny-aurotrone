@@ -1,4 +1,4 @@
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import type { CodexThreadListResponse } from "./app-server/protocol.js";
 import { projectCodexCatalogNativeThread } from "./session-catalog-native-projection.js";
 import { projectCodexCatalogPage } from "./session-catalog-projection.js";

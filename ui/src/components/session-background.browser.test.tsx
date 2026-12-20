@@ -50,7 +50,7 @@ it("samples the inherited palette when a Solid-mounted photo first joins the doc
   const nativeFetch = globalThis.fetch.bind(globalThis);
   vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), location.href);
-    return url.pathname === "/__o__/users/background/asset-a"
+    return url.pathname === "/__aurotrone__/users/background/asset-a"
       ? Promise.resolve(new Response(photoBlob, { headers: { "content-type": "image/jpeg" } }))
       : nativeFetch(input, init);
   });

@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import { closeQaRuntimeStores } from "o/plugin-sdk/qa-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
 import {
-  openOAgentDatabase,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  openAurotroneAgentDatabase,
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { qaGatewayCleanupRuntimeEntrypoint } from "./gateway-child-artifacts-runtime.test-support.js";
 import {
@@ -56,7 +56,7 @@ import { enableCompileCache, flushCompileCache } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-// o-temp-dir: allow verifies child scratch containment and cleanup
+// aurotrone-temp-dir: allow verifies child scratch containment and cleanup
 const scratch = fs.mkdtempSync(path.join(tmpdir(), "qa-child-"));
 const source = path.join(scratch, "fixture.mjs");
 fs.writeFileSync(source, "export const value = 42;\\n");
@@ -90,7 +90,7 @@ console.log(JSON.stringify({ scratch, cache }));
     async () => {
       const tempRoot = await dirs.makeTempDir("qa-cleanup-private-state-");
       const stateDir = path.join(tempRoot, "state");
-      const databasePath = path.join(stateDir, "state", "o.sqlite");
+      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       await fs.writeFile(databasePath, "child-owned state");
       await fs.chmod(stateDir, 0);
@@ -175,12 +175,12 @@ console.log(JSON.stringify({ scratch, cache }));
         profiles: { fake: { type: "api_key", provider: "openai", key: "qa-synthetic" } },
       });
       await readQaAuthProfiles(agentDir);
-      const agent = openOAgentDatabase({
+      const agent = openAurotroneAgentDatabase({
         agentId: "qa",
         env,
-        path: path.join(agentDir, "o-agent.sqlite"),
+        path: path.join(agentDir, "aurotrone-agent.sqlite"),
       });
-      const shared = openOStateDatabase({ env });
+      const shared = openAurotroneStateDatabase({ env });
       const failed = failedStore === "agent" ? agent : shared;
       const close = vi.spyOn(failed.db, "close").mockImplementationOnce(() => {
         throw new Error("close failed apiKey=synthetic-close-secret", {

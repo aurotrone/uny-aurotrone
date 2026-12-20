@@ -4,9 +4,9 @@ import {
   buildMultiAccountChannelSchema,
   DmPolicySchema,
   requireOpenAllowFrom,
-} from "o/plugin-sdk/channel-config-schema";
-import { requireChannelOpenAllowFrom } from "o/plugin-sdk/extension-shared";
-import { buildSecretInputSchema } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { requireChannelOpenAllowFrom } from "aurotrone/plugin-sdk/extension-shared";
+import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
 import { z } from "zod";
 
 const SecretInputSchema = buildSecretInputSchema();

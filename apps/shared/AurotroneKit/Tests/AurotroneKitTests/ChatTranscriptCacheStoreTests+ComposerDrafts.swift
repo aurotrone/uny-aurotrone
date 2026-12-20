@@ -1,17 +1,17 @@
 import Foundation
 import GRDB
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-private func draftAttachment(_ name: String, bytes: Int) -> OChatOutboxAttachment {
-    OChatOutboxAttachment(
+private func draftAttachment(_ name: String, bytes: Int) -> AurotroneChatOutboxAttachment {
+    AurotroneChatOutboxAttachment(
         type: "file",
         mimeType: "application/octet-stream",
         fileName: name,
         data: Data(repeating: 7, count: bytes))
 }
 
-private func storedDraftAttachmentCount(_ databases: OClientDatabases, gatewayID: String) async throws -> Int {
+private func storedDraftAttachmentCount(_ databases: AurotroneClientDatabases, gatewayID: String) async throws -> Int {
     try await databases.stateQueue.read { db in
         try Int.fetchOne(
             db,
@@ -150,7 +150,7 @@ extension ChatTranscriptCacheStoreTests {
 
     @Test func `a branch change leaves unconfirmed and parked messages out of the draft`() async throws {
         let key = "agent:main:main"
-        let unconfirmedError = OChatSQLiteTranscriptCache.outboxUnconfirmedError
+        let unconfirmedError = AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError
         // A live send that may have landed is stored failed without an unacknowledged-send mark.
         #expect(await store.enqueueCommand(outboxCommand(
             id: "ambiguous",
@@ -195,13 +195,13 @@ extension ChatTranscriptCacheStoreTests {
         #expect(await store.loadComposerDraft(key: "agent:main:other") == .empty)
     }
 
-    @Test(arguments: ["rejected", OChatSQLiteTranscriptCache.outboxUnconfirmedError])
+    @Test(arguments: ["rejected", AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError])
     func `restore takes only the pinned failure of a row that never left the device`(
         initialError: String) async throws
     {
         let key = "agent:main:main"
-        let expiredError = OChatSQLiteTranscriptCache.outboxExpiredError
-        let stale = Date().timeIntervalSince1970 - OChatSQLiteTranscriptCache.outboxCommandMaxAge - 60
+        let expiredError = AurotroneChatSQLiteTranscriptCache.outboxExpiredError
+        let stale = Date().timeIntervalSince1970 - AurotroneChatSQLiteTranscriptCache.outboxCommandMaxAge - 60
         #expect(await store.enqueueCommand(outboxCommand(id: "never-sent", text: "never sent", createdAt: stale)))
         #expect(await store.enqueueCommand(outboxCommand(id: "migrated", text: "migrated", createdAt: stale)))
         #expect(await store.enqueueCommand(outboxCommand(
@@ -235,7 +235,7 @@ extension ChatTranscriptCacheStoreTests {
                 attemptVersion: retried.attemptVersion,
                 retryCount: retried.retryCount,
                 lastError: retried.lastError)) == .missing)
-        let expired = OChatOutboxRetryExpectation(attemptVersion: 1, retryCount: 0, lastError: expiredError)
+        let expired = AurotroneChatOutboxRetryExpectation(attemptVersion: 1, retryCount: 0, lastError: expiredError)
         #expect(await store.cancelCommand(id: "migrated", moveToDraftKey: key, revision: 1, restoring: expired) ==
             .missing)
         #expect(await store.cancelCommand(

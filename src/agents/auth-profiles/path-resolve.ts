@@ -2,7 +2,7 @@ import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveStateDir } from "../../config/paths.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveSharedMainAuthAgentDir } from "./shared-main-dir.js";
 import type { SharedAuthStoreOwnership } from "./types.js";
 
@@ -21,7 +21,7 @@ export function captureAuthProfileOwnerScope(
 }
 
 const sharedAuthStoreOwnershipByDatabasePath = resolveGlobalSingleton(
-  Symbol.for("o.sharedAuthStoreOwnershipByDatabasePath"),
+  Symbol.for("aurotrone.sharedAuthStoreOwnershipByDatabasePath"),
   () => new Map<string, SharedAuthStoreOwnership>(),
 );
 
@@ -55,7 +55,7 @@ export function parseSharedAuthStoreOwnership(value: unknown): SharedAuthStoreOw
 export function getPreparedSharedAuthStoreOwnership(
   env: NodeJS.ProcessEnv,
 ): SharedAuthStoreOwnership | undefined {
-  return getSharedAuthStoreOwnershipAtPath(path.resolve(resolveOStateSqlitePath(env)));
+  return getSharedAuthStoreOwnershipAtPath(path.resolve(resolveAurotroneStateSqlitePath(env)));
 }
 
 export function getSharedAuthStoreOwnershipAtPath(
@@ -70,7 +70,7 @@ export function cacheSharedAuthStoreOwnershipAtPath(
 ): SharedAuthStoreOwnership {
   if (sharedAuthStoreOwnershipByDatabasePath.size >= SHARED_AUTH_STORE_OWNERSHIP_CACHE_LIMIT) {
     throw new Error(
-      "Shared auth store ownership cache exceeded its process root limit; restart O.",
+      "Shared auth store ownership cache exceeded its process root limit; restart Aurotrone.",
     );
   }
   const ownership = parseSharedAuthStoreOwnership(value);
@@ -81,7 +81,7 @@ export function cacheSharedAuthStoreOwnershipAtPath(
 export function resolveSharedAuthStoreOwnership(
   env: NodeJS.ProcessEnv = process.env,
 ): SharedAuthStoreOwnership {
-  const databasePath = path.resolve(resolveOStateSqlitePath(env));
+  const databasePath = path.resolve(resolveAurotroneStateSqlitePath(env));
   const cached = sharedAuthStoreOwnershipByDatabasePath.get(databasePath);
   if (cached) {
     return cached;
@@ -95,7 +95,7 @@ export function noteCommittedSharedAuthStoreOwnership(
   ownership: SharedAuthStoreOwnership,
   env: NodeJS.ProcessEnv = process.env,
 ): void {
-  const databasePath = path.resolve(resolveOStateSqlitePath(env));
+  const databasePath = path.resolve(resolveAurotroneStateSqlitePath(env));
   noteCommittedSharedAuthStoreOwnershipAtPath(ownership, databasePath);
 }
 
@@ -108,9 +108,9 @@ export function noteCommittedSharedAuthStoreOwnershipAtPath(
 
 export function resolveSharedAuthStorePath(env: NodeJS.ProcessEnv = process.env): string {
   if (resolveSharedAuthStoreOwnership(env).location === "state-db") {
-    return resolveOStateSqlitePath(env);
+    return resolveAurotroneStateSqlitePath(env);
   }
-  return path.join(resolveSharedMainAuthAgentDir(env), "o-agent.sqlite");
+  return path.join(resolveSharedMainAuthAgentDir(env), "aurotrone-agent.sqlite");
 }
 
 export function resolveOAuthRefreshLockPath(

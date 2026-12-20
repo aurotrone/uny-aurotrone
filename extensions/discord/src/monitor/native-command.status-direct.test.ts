@@ -1,7 +1,7 @@
 import { ChannelType } from "discord-api-types/v10";
-import * as channelInbound from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type * as SessionTranscriptRuntime from "o/plugin-sdk/session-transcript-runtime";
+import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import * as nativeCommandRoute from "./native-command-route.js";
@@ -21,9 +21,9 @@ const runtimeModuleMocks = vi.hoisted(() => ({
   recordDeliveredCommandExchange: vi.fn(async () => ({ ok: true })),
 }));
 
-vi.mock("o/plugin-sdk/reply-dispatch-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/reply-dispatch-runtime")>(
-    "o/plugin-sdk/reply-dispatch-runtime",
+vi.mock("aurotrone/plugin-sdk/reply-dispatch-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime")>(
+    "aurotrone/plugin-sdk/reply-dispatch-runtime",
   );
   return {
     ...actual,
@@ -31,18 +31,18 @@ vi.mock("o/plugin-sdk/reply-dispatch-runtime", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/command-status-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/command-status-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/command-status-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/command-status-runtime")>()),
   resolveDirectStatusReplyForSession: runtimeModuleMocks.resolveDirectStatusReplyForSession,
 }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SessionTranscriptRuntime>()),
   recordDeliveredCommandExchange: runtimeModuleMocks.recordDeliveredCommandExchange,
 }));
 
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMedia: runtimeModuleMocks.loadWebMedia,
 }));
 
@@ -53,7 +53,7 @@ const dispatchChannelInboundTurnForTest = forwardNativeCommand(
 
 let createDiscordNativeCommand: typeof import("./native-command.js").createDiscordNativeCommand;
 
-function createConfig(params?: { requireMention?: boolean }): OConfig {
+function createConfig(params?: { requireMention?: boolean }): AurotroneConfig {
   return {
     commands: { allowFrom: { discord: ["user:owner"] } },
     channels: {
@@ -72,10 +72,10 @@ function createConfig(params?: { requireMention?: boolean }): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-async function createStatusCommand(cfg: OConfig, pluginExecute?: ReturnType<typeof vi.fn>) {
+async function createStatusCommand(cfg: AurotroneConfig, pluginExecute?: ReturnType<typeof vi.fn>) {
   return createDiscordNativeCommand({
     command: {
       name: "status",
@@ -230,7 +230,7 @@ it("passes through the effective guild activation when requireMention is disable
   );
   const statusCall = runtimeModuleMocks.resolveDirectStatusReplyForSession.mock
     .calls[0]?.[0] as Parameters<
-    typeof import("o/plugin-sdk/command-status-runtime").resolveDirectStatusReplyForSession
+    typeof import("aurotrone/plugin-sdk/command-status-runtime").resolveDirectStatusReplyForSession
   >[0];
   expect(statusCall).toMatchObject({ channel: "discord", isGroup: true });
   expect(statusCall.defaultGroupActivation?.()).toBe("always");

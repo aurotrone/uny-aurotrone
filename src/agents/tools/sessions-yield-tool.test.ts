@@ -12,7 +12,7 @@ import {
   noteReplyOperationSourceReply,
   noteReplyOperationSteeredUserInput,
 } from "../../sessions/reply-operation-steered-input.js";
-import { createRequesterAcknowledgmentGate } from "../o-tools.requester-yield.js";
+import { createRequesterAcknowledgmentGate } from "../aurotrone-tools.requester-yield.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import { isToolResultError } from "../tool-result-error.js";
 import {

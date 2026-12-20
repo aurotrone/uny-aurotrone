@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
@@ -44,7 +44,7 @@ afterEach(async () => {
 });
 
 function makeTempDir() {
-  return makeTrackedTempDir("o-plugin-registry", tempDirs);
+  return makeTrackedTempDir("aurotrone-plugin-registry", tempDirs);
 }
 
 function hermeticEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
@@ -70,7 +70,7 @@ function createCandidate(
     "throw new Error('runtime entry should not load while reading plugin registry');\n",
     "utf8",
   );
-  writeJson(path.join(rootDir, "o.plugin.json"), {
+  writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
     id: pluginId,
     name: pluginId,
     configSchema: { type: "object" },
@@ -91,7 +91,7 @@ function createIndex(
   const index = makePluginMetadataIndex(pluginId);
   const plugin = Object.assign(expectDefined(index.plugins[0], "fixture plugin"), record);
   if (record.rootDir) {
-    plugin.manifestPath = path.join(record.rootDir, "o.plugin.json");
+    plugin.manifestPath = path.join(record.rootDir, "aurotrone.plugin.json");
     plugin.source = path.join(record.rootDir, "index.ts");
   }
   return Object.assign(index, {
@@ -133,7 +133,7 @@ function profileFixture(pluginId = "demo") {
   };
   const pluginRoot = addPlugin(pluginId);
   const env = hermeticEnv({ AUROTRONE_CONFIG_PATH: path.join(configDir, "aurotrone.json") });
-  const load = (config?: OConfig) =>
+  const load = (config?: AurotroneConfig) =>
     loadPluginRegistrySnapshotWithMetadata({ stateDir, env, config });
   return {
     env,
@@ -141,7 +141,7 @@ function profileFixture(pluginId = "demo") {
     pluginRoot,
     addPlugin,
     load,
-    persist: async (config?: OConfig) => {
+    persist: async (config?: AurotroneConfig) => {
       const result = load(config);
       await writePersistedInstalledPluginIndex(result.snapshot, { stateDir });
       clearPluginMetadataLifecycleCaches();
@@ -203,7 +203,7 @@ describe("plugin registry facade", () => {
     const lookUpTable = loadPluginLookUpTable({ config: {}, env, index });
     for (const indexed of [false, true]) {
       if (indexed) {
-        fs.unlinkSync(path.join(rootDir, "o.plugin.json"));
+        fs.unlinkSync(path.join(rootDir, "aurotrone.plugin.json"));
       }
       const source = indexed ? { lookUpTable } : { index };
       for (const [contribution, ids] of [
@@ -243,7 +243,7 @@ describe("plugin registry facade", () => {
       }),
     ).toEqual(["demo"]);
 
-    const policies: Array<[OConfig["plugins"], boolean]> = [
+    const policies: Array<[AurotroneConfig["plugins"], boolean]> = [
       [undefined, true],
       [{ enabled: false }, false],
       [{ deny: ["demo"] }, false],
@@ -341,7 +341,7 @@ describe("plugin registry facade", () => {
     (provided) => {
       const rootDir = makeTempDir();
       fs.writeFileSync(path.join(rootDir, "index.ts"), "", "utf8");
-      writeJson(path.join(rootDir, "o.plugin.json"), {
+      writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
         id: "openai",
         legacyPluginIds: ["openai-codex"],
         configSchema: { type: "object" },
@@ -356,7 +356,7 @@ describe("plugin registry facade", () => {
           }
         : {};
       if (provided) {
-        fs.unlinkSync(path.join(rootDir, "o.plugin.json"));
+        fs.unlinkSync(path.join(rootDir, "aurotrone.plugin.json"));
       }
       const normalizePluginId = createPluginRegistryIdNormalizer(index, options);
       expect(["OpenAI-Codex", "openai-chat", "unknown-plugin"].map(normalizePluginId)).toEqual([
@@ -382,7 +382,7 @@ describe("plugin registry facade", () => {
     const persisted = structuredClone(fixture.derive());
     expectDefined(persisted.plugins[0], "persisted plugin").syntheticAuthRefs = ["demo"];
     await fixture.persist(persisted);
-    const manifestPath = path.join(fixture.rootDir, "o.plugin.json");
+    const manifestPath = path.join(fixture.rootDir, "aurotrone.plugin.json");
     const future = new Date(Date.now() + 1_000);
     fs.utimesSync(manifestPath, future, future);
 
@@ -495,7 +495,7 @@ describe("plugin registry facade", () => {
     } satisfies PluginCandidate;
     const packageJson = JSON.stringify({ aurotrone: sourceCandidate.packageManifest });
     fs.writeFileSync(path.join(sourceRoot, "package.json"), packageJson);
-    for (const file of ["o.plugin.json", "index.ts"]) {
+    for (const file of ["aurotrone.plugin.json", "index.ts"]) {
       fs.copyFileSync(path.join(sourceRoot, file), path.join(builtRoot, file));
     }
     fs.writeFileSync(path.join(builtRoot, "package.json"), packageJson);
@@ -522,12 +522,12 @@ describe("plugin registry facade", () => {
 
   it("projects a config policy change over the persisted inventory without rescanning", async () => {
     const { env, extensionsDir, load, persist } = profileFixture();
-    const enabled: OConfig = { plugins: { slots: { memory: "none" } } };
+    const enabled: AurotroneConfig = { plugins: { slots: { memory: "none" } } };
     const installed = await persist(enabled);
     expect(installed.snapshot.plugins.map((plugin) => [plugin.pluginId, plugin.enabled])).toEqual([
       ["demo", true],
     ]);
-    const disabled: OConfig = {
+    const disabled: AurotroneConfig = {
       plugins: { slots: { memory: "none" }, entries: { demo: { enabled: false } } },
     };
     const readdir = vi.spyOn(fs, "readdirSync");
@@ -544,7 +544,7 @@ describe("plugin registry facade", () => {
 
   it("rediscovers when a policy enables a persisted plugin whose files are gone", async () => {
     const { pluginRoot, load, persist } = profileFixture();
-    const disabled: OConfig = {
+    const disabled: AurotroneConfig = {
       plugins: { slots: { memory: "none" }, entries: { demo: { enabled: false } } },
     };
     await persist(disabled);

@@ -161,7 +161,7 @@ it.each([
               model("second"),
             ],
           } satisfies ModelCatalogResult)
-        : method === "o.setup.welcome"
+        : method === "aurotrone.setup.welcome"
           ? {
               sessionKey: welcome === "declined" ? null : "agent:writer:dashboard:welcome",
               agentId: "writer",
@@ -240,11 +240,11 @@ it.each([
       await waitForSolid(() =>
         expect(context.navigate).toHaveBeenCalledWith("chat", {
           pathname: "/chat/writer/dashboard/welcome",
-          search: "?__oComposerFocus=1",
+          search: "?__aurotroneComposerFocus=1",
         }),
       );
-      expect(request.mock.calls.filter(([method]) => method === "o.setup.welcome")).toEqual([
-        ["o.setup.welcome", {}],
+      expect(request.mock.calls.filter(([method]) => method === "aurotrone.setup.welcome")).toEqual([
+        ["aurotrone.setup.welcome", {}],
       ]);
       expect(create).not.toHaveBeenCalled();
       expect(patch).toHaveBeenCalledExactlyOnceWith(
@@ -266,7 +266,7 @@ it.each([
       ),
     );
     const welcomeCalls = request.mock.calls.filter(
-      ([method]) => method === "o.setup.welcome",
+      ([method]) => method === "aurotrone.setup.welcome",
     );
     expect(welcomeCalls).toHaveLength(welcome === "declined" ? 1 : 0);
     const button = startChat()!;

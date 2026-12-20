@@ -106,7 +106,7 @@ vi.mock("../../utils/message-channel.js", () => ({
   normalizeMessageChannel: (value: string) => value.trim().toLowerCase(),
 }));
 
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import { normalizeLegacySessionEntryDelivery } from "../state-migrations.legacy-session-store.js";
@@ -149,7 +149,7 @@ async function buildDeliveryPlan(
   > & { sessionEntry?: SessionEntry & { deliveryContext?: DeliveryContext } },
 ) {
   return await resolveAgentDeliveryPlanWithSessionRoute({
-    cfg: {} as OConfig,
+    cfg: {} as AurotroneConfig,
     agentId: "agent",
     ...params,
     sessionEntry: params.sessionEntry
@@ -214,7 +214,7 @@ describe("agent delivery helpers", () => {
     });
 
     const resolved = await resolveAgentOutboundTarget({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       plan,
       targetMode: "implicit",
     });
@@ -239,7 +239,7 @@ describe("agent delivery helpers", () => {
 
     mocks.resolveOutboundTarget.mockClear();
     const resolved = await resolveAgentOutboundTarget({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       plan,
       targetMode: "explicit",
       validateExplicitTarget: false,
@@ -270,7 +270,7 @@ describe("agent delivery helpers", () => {
     });
 
     const result = await resolveAgentExplicitRecipientSession({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "ops",
       channel: "whatsapp",
       to: "120363040000000000@g.us",
@@ -313,7 +313,7 @@ describe("agent delivery helpers", () => {
     });
 
     const result = await resolveAgentExplicitRecipientSession({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "main",
       channel: "provider",
       to: "@ambiguous",
@@ -341,7 +341,7 @@ describe("agent delivery helpers", () => {
       name: "rejects aliases outside the configured main session key",
       cfg: { session: { mainKey: "work" } },
     },
-  ] satisfies Array<{ name: string; cfg: OConfig }>)("$name", async ({ cfg }) => {
+  ] satisfies Array<{ name: string; cfg: AurotroneConfig }>)("$name", async ({ cfg }) => {
     mocks.resolveOutboundChannelPlugin.mockReturnValue({
       config: { listAccountIds: () => [] },
       messaging: { resolveOutboundSessionRoute: vi.fn() },
@@ -386,7 +386,7 @@ describe("agent delivery helpers", () => {
     });
 
     const result = await resolveAgentExplicitRecipientSession({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "ops",
       channel: "synology-chat",
       to: "42",
@@ -428,7 +428,7 @@ describe("agent delivery helpers", () => {
     });
 
     const result = await resolveAgentExplicitRecipientSession({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "ops",
       channel: "synology-chat",
       to: "42",
@@ -448,7 +448,7 @@ describe("agent delivery helpers", () => {
     mocks.resolveOutboundSessionRoute.mockResolvedValueOnce(null);
 
     const result = await resolveAgentExplicitRecipientSession({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "ops",
       channel: "provider",
       to: "missing",
@@ -473,7 +473,7 @@ describe("agent delivery helpers", () => {
     });
 
     const plan = await resolveAgentDeliveryPlanWithSessionRoute({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "agent",
       sessionEntry: undefined,
       requestedChannel: "telegram",
@@ -517,7 +517,7 @@ describe("agent delivery helpers", () => {
     mocks.resolveOutboundSessionRoute.mockResolvedValueOnce(null);
 
     const plan = await resolveAgentDeliveryPlanWithSessionRoute({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "agent",
       currentSessionKey: "agent:main",
       sessionEntry: undefined,
@@ -553,7 +553,7 @@ describe("agent delivery helpers", () => {
     const targetResolutionError = new Error('reserved target "current"');
 
     const resolved = await resolveAgentOutboundTarget({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       plan: {
         baseDelivery: { mode: "explicit" },
         resolvedChannel: "workspace",
@@ -581,7 +581,7 @@ describe("agent delivery helpers", () => {
     mocks.resolveOutboundSessionRoute.mockRejectedValueOnce(new Error("route lookup failed"));
 
     const plan = await resolveAgentDeliveryPlanWithSessionRoute({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       agentId: "agent",
       sessionEntry: undefined,
       requestedChannel: "workspace",

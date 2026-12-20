@@ -8,7 +8,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   projectQaEvidenceScenarioOutcomes,
@@ -90,7 +90,7 @@ function initializeGitFixture(root: string, env = createNestedGitEnv()) {
 }
 
 it("runs the actual Gateway matrix CLI without a provider or import cycle", async ({ signal }) => {
-  const root = tempDirs.make("o-matrix-cli-");
+  const root = tempDirs.make("aurotrone-matrix-cli-");
   await Promise.all(
     ["node_modules", "packages", "home", "tmp"].map((directory) =>
       fs.mkdir(path.join(root, directory)),
@@ -163,7 +163,7 @@ it.each([
     write: writeRuntimePostBuildStamp,
   },
 ])("rejects a dirty-built frozen $stamp after its source returns clean", async (testCase) => {
-  const root = tempDirs.make("o-matrix-producer-provenance-");
+  const root = tempDirs.make("aurotrone-matrix-producer-provenance-");
   const input = path.join(root, testCase.input);
   await fs.mkdir(path.dirname(input), { recursive: true });
   await fs.writeFile(input, "export {};\n");
@@ -207,8 +207,8 @@ it.each([
 ] as const)(
   "retains frozen-runtime $executor Gateway workloads and independent evidence (interrupted=$interrupted)",
   async ({ interrupted, executor }) => {
-    const repoRoot = tempDirs.make("o-matrix-gateway-evidence-");
-    const runtimeDir = tempDirs.make("o-matrix-frozen-runtime-");
+    const repoRoot = tempDirs.make("aurotrone-matrix-gateway-evidence-");
+    const runtimeDir = tempDirs.make("aurotrone-matrix-frozen-runtime-");
     const { head: harnessSha } = initializeGitFixture(repoRoot);
     const runtimeSha = "a".repeat(40);
     const source = { gitSha: runtimeSha, sourceDirty: false, sourcePatchSha256: null };
@@ -553,7 +553,7 @@ it.each([
     ...(known === "before" ? [observed] : []),
     unavailable,
     {
-      customType: "o.nested-tool.v1",
+      customType: "aurotrone.nested-tool.v1",
       details: {
         parentToolCallId: "unavailable",
         toolName: "matrix_read",

@@ -1,12 +1,12 @@
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "o/plugin-sdk/media-generation-runtime";
-import { extensionForMime, getFileExtension } from "o/plugin-sdk/media-mime";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-entry";
+} from "aurotrone/plugin-sdk/media-generation-runtime";
+import { extensionForMime, getFileExtension } from "aurotrone/plugin-sdk/media-mime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -14,21 +14,21 @@ import {
   postJsonResponse,
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   normalizeVideoGenerationDuration,
   type GeneratedVideoAsset,
   type VideoGenerationRequest,
   type VideoGenerationResult,
   type VideoGenerationSourceAsset,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 
 const DEFAULT_RUNWAY_BASE_URL = "https://api.dev.runwayml.com";
 const DEFAULT_RUNWAY_MODEL = "gen4.5";
@@ -458,6 +458,14 @@ export default definePluginEntry({
             status: normalizeOptionalString(completed.status),
             endpoint,
             outputUrls,
+            ...(req.durationSeconds !== undefined &&
+            typeof requestBody.duration === "number" &&
+            requestBody.duration !== req.durationSeconds
+              ? {
+                  requestedDurationSeconds: req.durationSeconds,
+                  normalizedDurationSeconds: requestBody.duration,
+                }
+              : {}),
           },
         };
       },

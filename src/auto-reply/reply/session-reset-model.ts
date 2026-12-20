@@ -11,7 +11,7 @@ import {
   adoptPersistedSessionSnapshot,
   SESSION_MODEL_OVERRIDE_TRANSACTION_FIELDS,
 } from "../../config/sessions/session-snapshot-merge.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { applyModelOverrideWithAuthProfileCompatibility } from "../../sessions/auth-profile-preservation.js";
 import { ModelSelectionLockedError } from "../../sessions/model-overrides.js";
 import {
@@ -32,7 +32,7 @@ import {
 import { publishReplySessionEntry, type ReplySessionEntryHandle } from "./session-entry-handle.js";
 
 export async function applyResetModelOverride(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;

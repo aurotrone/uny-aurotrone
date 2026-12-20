@@ -1,10 +1,10 @@
 import {
   applyProviderConfigWithDefaultModelPreset,
   type ModelDefinitionConfig,
-  type OConfig,
+  type AurotroneConfig,
 } from "../../dist/plugin-sdk/provider-onboard.js";
 
-export type { OConfig };
+export type { AurotroneConfig };
 
 const DOCKER_OPENAI_MODEL_REF = "openai/gpt-5.6-luna";
 const DOCKER_OPENAI_BASE_URL =
@@ -26,9 +26,9 @@ const DOCKER_OPENAI_MODEL: ModelDefinitionConfig = {
 };
 
 export function applyDockerOpenAiProviderConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   apiKey: string,
-): OConfig {
+): AurotroneConfig {
   const seededConfig = applyProviderConfigWithDefaultModelPreset(config, {
     providerId: "openai",
     api: "openai-responses",

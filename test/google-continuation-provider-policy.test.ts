@@ -1,6 +1,6 @@
 import { hash } from "node:crypto";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { buildGoogleProvider } from "../extensions/google/api.js";
 import { modelRequestBodyState } from "../packages/ai/src/transports/model-request-body.js";

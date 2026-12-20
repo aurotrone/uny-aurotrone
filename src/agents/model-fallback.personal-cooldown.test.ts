@@ -6,7 +6,7 @@ import {
   updateUserModelAuthProfile,
 } from "../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as authRuntime from "./auth-profiles.runtime.js";
 import { ensureAuthProfileStore } from "./auth-profiles/store-runtime.js";
 import { FailoverError } from "./failover-error.js";
@@ -47,7 +47,7 @@ describe("personal account fallback cooldown summaries", () => {
   ])(
     "attributes only a provider reset when the only model is skipped ($next)",
     async ({ mixed }) => {
-      await withOTestState({ layout: "home", prefix: "skipped-quota-" }, async (state) => {
+      await withAurotroneTestState({ layout: "home", prefix: "skipped-quota-" }, async (state) => {
         const model = "gpt-5.5";
         const now = Date.now();
         const resetAt = now + 5 * 86_400_000;
@@ -109,7 +109,7 @@ describe("personal account fallback cooldown summaries", () => {
   ] as const)(
     "reports only route-eligible accounts on a %s failure (bound to B: %s, A resets in %i minutes)",
     async (stage, bound, minutesA) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "home", prefix: "skipped-accounts-" },
         async (state) => {
           const model = "claude-sonnet-4-6";
@@ -186,7 +186,7 @@ describe("personal account fallback cooldown summaries", () => {
   );
 
   it("refreshes selected cooldown with authored order", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "home", prefix: "fallback-personal-expiry-" },
       async (state) => {
         const person = ensureProfileForEmail("alice@example.test");
@@ -262,7 +262,7 @@ describe("fallback probe and deferred suspension guards", () => {
     run: ModelFallbackRunFn<T>,
     verify: (invoke: () => ReturnType<typeof runWithModelFallback>) => Promise<void>,
   ) => {
-    await withOTestState({ label }, async (state) => {
+    await withAurotroneTestState({ label }, async (state) => {
       const profileId = `openai:${label}`;
       await state.writeAuthProfiles({
         version: 1,
@@ -355,7 +355,7 @@ describe("fallback probe and deferred suspension guards", () => {
     },
   );
   it("keeps the recovery probe charged when a returned result reports missing tool output", async () => {
-    await withOTestState({ label: "probe-missing-tool-result" }, async (state) => {
+    await withAurotroneTestState({ label: "probe-missing-tool-result" }, async (state) => {
       await state.writeAuthProfiles({
         version: 1,
         profiles: { primary: { type: "api_key", provider: "openai", key: "fixture-key" } },
@@ -476,7 +476,7 @@ describe("fallback probe and deferred suspension guards", () => {
     },
   );
   it("restores deferred suspension when a later harness precheck fails", async () => {
-    await withOTestState({ label: "fallback-precheck" }, async (state) => {
+    await withAurotroneTestState({ label: "fallback-precheck" }, async (state) => {
       await state.writeAuthProfiles({
         version: 1,
         profiles: {

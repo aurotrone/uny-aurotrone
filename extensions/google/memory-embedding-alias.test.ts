@@ -1,8 +1,8 @@
-import { getEmbeddingProvider } from "o/plugin-sdk/embedding-providers";
+import { getEmbeddingProvider } from "aurotrone/plugin-sdk/embedding-providers";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, assert, expect, it } from "vitest";
 import { geminiMemoryEmbeddingProviderAdapter } from "./memory-embedding-adapter.js";
 

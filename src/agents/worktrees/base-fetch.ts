@@ -267,7 +267,7 @@ async function runSanitizedLsRemote(
   options: NonNullable<Parameters<typeof runGit>[2]>,
 ) {
   const entries = await readTransportConfigEntries(transportRoot, remote, options, true);
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-ls-remote-"));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ls-remote-"));
   try {
     // A bare skeleton gives Git a valid empty repository; ls-remote reads no local objects.
     await fs.mkdir(path.join(directory, "objects"));

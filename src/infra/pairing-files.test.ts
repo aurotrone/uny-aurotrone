@@ -4,10 +4,10 @@ import { pruneExpiredPending, resolvePairingPaths } from "./pairing-files.js";
 
 describe("pairing file helpers", () => {
   it("resolves pairing file paths from explicit base dirs", () => {
-    expect(resolvePairingPaths("/tmp/o-state", "devices")).toEqual({
-      dir: path.join("/tmp/o-state", "devices"),
-      pendingPath: path.join("/tmp/o-state", "devices", "pending.json"),
-      pairedPath: path.join("/tmp/o-state", "devices", "paired.json"),
+    expect(resolvePairingPaths("/tmp/aurotrone-state", "devices")).toEqual({
+      dir: path.join("/tmp/aurotrone-state", "devices"),
+      pendingPath: path.join("/tmp/aurotrone-state", "devices", "pending.json"),
+      pairedPath: path.join("/tmp/aurotrone-state", "devices", "paired.json"),
     });
   });
 

@@ -12,7 +12,7 @@ import {
   resolvePersistedSessionStoreOwner,
   resolvePersistedSessionStoreOwnerForKey,
 } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   classifySessionKeyShape,
   normalizeAgentId,
@@ -39,7 +39,7 @@ type RequestedSessionAgentAdmission =
   | ReturnType<typeof prepareAgentDatabaseReadAdmissions>;
 
 export function resolveChatSendSessionKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sessionKey: string,
   agentId: string,
 ): string {
@@ -73,7 +73,7 @@ export type SessionEventAgentScope = readonly [
 ];
 
 export function resolveSessionEventAgentScope(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   key: string,
   explicitAgentId?: string,
   publishQualifiedAgent = false,
@@ -122,7 +122,7 @@ export function resolvePrivateSessionEventBroadcastScope(
 }
 
 export function tryResolveSessionCompatibilityOwnerAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   key: string | undefined,
 ): string | undefined {
   const persistedStoreOwner = resolvePersistedSessionStoreOwnerForKey(cfg, key);
@@ -134,7 +134,7 @@ export function tryResolveSessionCompatibilityOwnerAgentId(
     : (tryResolveLegacyCompatibilityAgentId(cfg) ?? tryResolveSoleAgentId(cfg));
 }
 
-export function tryResolveRunLookupAgentId(cfg: OConfig): string | undefined {
+export function tryResolveRunLookupAgentId(cfg: AurotroneConfig): string | undefined {
   const owner = resolvePersistedSessionStoreOwner(cfg);
   return owner.kind === "configured" ? owner.agentId : tryResolveDefaultAgentId(cfg);
 }
@@ -154,7 +154,7 @@ export function resolveRequestedSessionAgentInput(
 }
 
 export function resolveRequestedSessionAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   key: string | undefined,
   explicitAgentId?: string,
   admission: RequestedSessionAgentAdmission = "write",
@@ -218,7 +218,7 @@ export function resolveRequestedSessionAgentId(
 }
 
 export function resolveSessionCreateAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   input: { key?: string; agentId?: string; parentSessionKey?: string },
 ): RequestedSessionAgentIdResolution {
   const parentAgentId =

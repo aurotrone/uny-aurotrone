@@ -4,7 +4,7 @@ import { buildNodeJoinCommands } from "./node-commands.ts";
 
 describe("browser node join commands", () => {
   it("keeps hostile shell characters in single arguments for both CLI forms", () => {
-    const joinLink = "o-node://join#i=synthetic.'$(printf injected);& space";
+    const joinLink = "aurotrone-node://join#i=synthetic.'$(printf injected);& space";
     const discoveryUrl = "https://discovery.example.test/'$(printf injected)";
     const version = "2026.11.5'; printf injected #";
     const commands = buildNodeJoinCommands({ joinLink, discoveryUrl, version })!;
@@ -18,7 +18,7 @@ describe("browser node join commands", () => {
         .split("\0")
         .slice(0, -1);
       expect(argv).toEqual([
-        ...(prefix === "npx" ? ["npx", "-y", `o@${version}`] : ["aurotrone"]),
+        ...(prefix === "npx" ? ["npx", "-y", `aurotrone@${version}`] : ["aurotrone"]),
         "node",
         "join",
         joinLink,

@@ -1,29 +1,29 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   formatToolAggregate,
   inferToolMetaFromArgs,
   resetAgentEventsForTest,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   onInternalDiagnosticEvent,
   resetDiagnosticEventsForTest,
   type DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodexAppServerEventProjector } from "./event-projector.js";
 import { createCodexTestHostCapabilities } from "./host-capability.test-support.js";
@@ -77,7 +77,7 @@ export function flushDiagnosticEvents() {
 }
 
 export async function createParams(): Promise<EmbeddedRunAttemptParams> {
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-projector-"));
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-projector-"));
   tempDirs.add(tempDir);
   const sessionFile = path.join(tempDir, "session.jsonl");
   await openFileBackedSessionManagerForTest(sessionFile, {
@@ -120,8 +120,8 @@ export function registerCodexEventProjectorTestLifecycle(): void {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     for (const tempDir of tempDirs) {
-      await closeOAgentDatabasesAsync(tempDir);
-      closeOAgentDatabasesForTest(tempDir);
+      await closeAurotroneAgentDatabasesAsync(tempDir);
+      closeAurotroneAgentDatabasesForTest(tempDir);
       await fs.rm(tempDir, { recursive: true, force: true });
     }
     tempDirs.clear();

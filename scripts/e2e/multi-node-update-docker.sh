@@ -22,7 +22,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-multi-node-update-e2e" AUROTRONE_MULTI_NODE_UPDATE_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-multi-node-update-e2e" AUROTRONE_MULTI_NODE_UPDATE_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_MULTI_NODE_UPDATE_E2E_SKIP_BUILD:-0}"
 DOCKER_RUN_TIMEOUT="${AUROTRONE_MULTI_NODE_DOCKER_TIMEOUT:-300s}"
 RUN_ID="${AUROTRONE_MULTI_NODE_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
@@ -55,7 +55,7 @@ docker_e2e_run_with_harness \
   "$IMAGE_NAME" \
   timeout --kill-after=30s "$DOCKER_RUN_TIMEOUT" bash -lc '
 set -euo pipefail
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 
 ARTIFACTS=/tmp/artifacts
 exec > >(tee "$ARTIFACTS/run.log") 2>&1
@@ -102,14 +102,14 @@ export npm_config_fund=false
 export npm_config_audit=false
 export PATH="$NPM_PREFIX_A/bin:$NODE_A_DIR:$PATH"
 
-o_e2e_install_package "$ARTIFACTS/install-a.log" "Aurotrone package under node-A prefix" "$NPM_PREFIX_A"
+aurotrone_e2e_install_package "$ARTIFACTS/install-a.log" "Aurotrone package under node-A prefix" "$NPM_PREFIX_A"
 echo "Checking aurotrone location..."
 
 AUROTRONE_A="$(command -v aurotrone)"
 echo "aurotrone binary: $AUROTRONE_A"
 echo "aurotrone version: $(aurotrone --version 2>/dev/null || echo unknown)"
 
-PACKAGE_ROOT_A="$NPM_PREFIX_A/lib/node_modules/o"
+PACKAGE_ROOT_A="$NPM_PREFIX_A/lib/node_modules/aurotrone"
 echo "Package root A: $PACKAGE_ROOT_A"
 ls -la "$PACKAGE_ROOT_A/package.json" 2>/dev/null || echo "WARNING: package.json not found at A"
 
@@ -117,7 +117,7 @@ echo ""
 echo "── Step 3: Install the systemd service (gateway) using node-A ──"
 
 # Reuse the service fixture that models manager-loaded definitions and restarts.
-GATEWAY_UNIT_PATH="/root/.config/systemd/user/o-gateway.service"
+GATEWAY_UNIT_PATH="/root/.config/systemd/user/aurotrone-gateway.service"
 GATEWAY_DAEMON_LOG="$ARTIFACTS/gateway-daemon.log"
 export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG="$ARTIFACTS/systemctl-shim.log"
 export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$GATEWAY_DAEMON_LOG"
@@ -201,7 +201,7 @@ UPDATE_EXIT=0
 UPDATE_LOG="$ARTIFACTS/update.$OUTPUT_MODE.log"
 if [ "$OUTPUT_MODE" = json ]; then
   aurotrone update --yes --json \
-    --tag /tmp/o-current.tgz \
+    --tag /tmp/aurotrone-current.tgz \
     >"$ARTIFACTS/update.json" 2>"$UPDATE_LOG" || UPDATE_EXIT=$?
   node --input-type=module - "$ARTIFACTS/update.json" "$PACKAGE_ROOT_A" <<"NODE"
 import assert from "node:assert/strict";
@@ -211,7 +211,7 @@ assert.equal(result.status, "ok");
 assert.equal(result.root, process.argv[3]);
 NODE
 else
-  TTY_PROFILE_DIR="$(mktemp -d /tmp/o-update-tty-profile.XXXXXX)"
+  TTY_PROFILE_DIR="$(mktemp -d /tmp/aurotrone-update-tty-profile.XXXXXX)"
   # Python is part of the bare image. Keep a real terminal open without sending
   # consent input; a stray prompt must time out and fail, never accept a default.
   SHELL=/bin/zsh ZDOTDIR="$TTY_PROFILE_DIR" python3 - >"$UPDATE_LOG" 2>&1 <<"PYTHON" || UPDATE_EXIT=$?
@@ -220,8 +220,8 @@ import pty
 
 wait_status = pty.spawn([
     "timeout", "--kill-after=10s", "120s", "bash", "-c",
-    "test -t 0 && test -t 1 && exec \"$@\"", "o-tty",
-    "aurotrone", "update", "--yes", "--tag", "/tmp/o-current.tgz",
+    "test -t 0 && test -t 1 && exec \"$@\"", "aurotrone-tty",
+    "aurotrone", "update", "--yes", "--tag", "/tmp/aurotrone-current.tgz",
 ], stdin_read=lambda _: b"")
 exit_code = os.waitstatus_to_exitcode(wait_status)
 raise SystemExit(exit_code if exit_code >= 0 else 128 - exit_code)
@@ -240,7 +240,7 @@ echo ""
 echo "Update exit code: $UPDATE_EXIT"
 if [ "$UPDATE_EXIT" -ne 0 ]; then
   UPDATE_FAILED=1
-  o_e2e_print_log "$UPDATE_LOG"
+  aurotrone_e2e_print_log "$UPDATE_LOG"
 fi
 
 # Keep inspecting after a non-zero update so the log shows whether the unit was
@@ -288,7 +288,7 @@ else
   echo "CHANGED: Node path changed from $BAKED_NODE_BEFORE to $BAKED_NODE_AFTER"
 fi
 
-if [ -f "$NPM_PREFIX_B/lib/node_modules/o/package.json" ]; then
+if [ -f "$NPM_PREFIX_B/lib/node_modules/aurotrone/package.json" ]; then
   echo "WARNING: Aurotrone was ALSO installed under node-B prefix (split install)"
 else
   echo "OK: Aurotrone is NOT under node-B prefix (expected: only under node-A)"
@@ -314,7 +314,7 @@ echo ""
 echo "── Step 9: Verify the gateway after $OUTPUT_MODE update ──"
 
 if [ -f "$GATEWAY_UNIT_PATH" ]; then
-  if ! systemctl --user is-active --quiet o-gateway.service; then
+  if ! systemctl --user is-active --quiet aurotrone-gateway.service; then
     echo "FAIL: update did not leave the managed gateway running"
     exit 1
   fi
@@ -349,7 +349,7 @@ NODE
   else
     echo "BUG: Gateway healthz probe failed with the post-update unit"
     GATEWAY_HEALTH_FAILED=1
-    o_e2e_print_log "$GATEWAY_DAEMON_LOG"
+    aurotrone_e2e_print_log "$GATEWAY_DAEMON_LOG"
   fi
 fi
 
@@ -360,14 +360,14 @@ echo "  Artifacts saved to /tmp/artifacts/"
 echo "========================================"
 
 if { [ "$BAKED_NODE_AFTER" = "$NODE_B" ] && [ "$BAKED_NODE_BEFORE" != "$NODE_B" ]; } ||
-  [ -f "$NPM_PREFIX_B/lib/node_modules/o/package.json" ] ||
+  [ -f "$NPM_PREFIX_B/lib/node_modules/aurotrone/package.json" ] ||
   [ "$ENTRYPOINT_FAILED" -ne 0 ] ||
   [ "$UPDATE_FAILED" -ne 0 ] ||
   [ "$GATEWAY_HEALTH_FAILED" -ne 0 ]; then
   exit 1
 fi
 done
-systemctl --user stop o-gateway.service
+systemctl --user stop aurotrone-gateway.service
 ' || CONTAINER_EXIT=$?
 
 echo ""

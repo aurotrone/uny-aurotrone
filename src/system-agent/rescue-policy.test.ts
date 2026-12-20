@@ -1,9 +1,9 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CommandContext } from "../auto-reply/reply/commands-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runSystemAgentRescueMessage } from "./rescue-message.js";
@@ -11,7 +11,7 @@ import { runSystemAgentRescueMessage } from "./rescue-message.js";
 describe("Aurotrone rescue eligibility", () => {
   it.each<{
     name: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     senderIsOwner: boolean;
     isGroup: boolean;
     reply: string;
@@ -48,7 +48,7 @@ describe("Aurotrone rescue eligibility", () => {
   ])(
     "denies $name through the rescue entry point",
     async ({ cfg, senderIsOwner, isGroup, reply }) => {
-      await withTestDir({ prefix: "o-rescue-policy-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-rescue-policy-" }, async (root) => {
         await withEnvAsync(
           {
             HOME: root,
@@ -61,7 +61,7 @@ describe("Aurotrone rescue eligibility", () => {
             XDG_STATE_HOME: path.join(root, "xdg-state"),
           },
           async () => {
-            const commandBody = "/o restart gateway";
+            const commandBody = "/aurotrone restart gateway";
             const command: CommandContext = {
               surface: "whatsapp",
               channel: "whatsapp",
@@ -83,7 +83,7 @@ describe("Aurotrone rescue eligibility", () => {
               ).resolves.toBe(reply);
             } finally {
               try {
-                await closeOStateDatabaseAsync();
+                await closeAurotroneStateDatabaseAsync();
               } finally {
                 resetPluginStateStoreForTests();
               }

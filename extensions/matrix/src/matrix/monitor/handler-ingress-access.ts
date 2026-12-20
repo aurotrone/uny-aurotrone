@@ -1,5 +1,5 @@
-import type { ChannelBotLoopProtectionFacts } from "o/plugin-sdk/channel-inbound";
-import { mergePairLoopGuardConfig } from "o/plugin-sdk/pair-loop-guard-runtime";
+import type { ChannelBotLoopProtectionFacts } from "aurotrone/plugin-sdk/channel-inbound";
+import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
 import { resolveMatrixThreadRootId } from "../relations.js";
 import { resolveMatrixMonitorAccessState } from "./access-state.js";
 import { resolveMatrixAllowBotsMode } from "./handler-helpers.js";

@@ -7,7 +7,7 @@ import { readBoundedResponseBytes } from "./lib/bounded-response.mjs";
 import { execPlainGh } from "./lib/plain-gh.mjs";
 import type { ApiContributor, Entry, MapConfig, User } from "./update-aurotributors.types.js";
 
-const REPO = "o/o";
+const REPO = "aurotrone/aurotrone";
 const PER_LINE = 10;
 const AVATAR_PROBE_SIZE = 40;
 const AVATAR_PROBE_MAX_BYTES = 256 * 1024;
@@ -499,7 +499,7 @@ async function probeDefaultGitHubAvatar(login: string): Promise<boolean> {
   try {
     return await withAvatarProbeTimeout(login, async ({ signal, timeoutPromise }) => {
       const response = await fetch(`https://github.com/${login}.png?size=${AVATAR_PROBE_SIZE}`, {
-        headers: { "user-agent": "o-aurotributors" },
+        headers: { "user-agent": "aurotrone-aurotributors" },
         signal,
       });
       if (!response.ok) {

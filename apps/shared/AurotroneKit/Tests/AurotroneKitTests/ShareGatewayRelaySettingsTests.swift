@@ -1,5 +1,5 @@
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct ShareGatewayRelaySettingsTests {
     private let config = ShareGatewayRelayConfig(

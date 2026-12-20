@@ -4,8 +4,8 @@ import { getRuntimeConfig } from "../../../config/config.js";
 import { ensureSessionEntrySync } from "../../../config/sessions/session-accessor.js";
 import type { SqliteWorkerCommand } from "../../../infra/sqlite-worker-contract.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import type { OStateWorkerOperations } from "../../../state/o-state-worker-contract.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import type { AurotroneStateWorkerOperations } from "../../../state/aurotrone-state-worker-contract.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { resolveSubagentRequesterAgentId } from "../../subagent-requester-owner.js";
 import {
   acknowledgeMockSubagentRegistryWrite,
@@ -126,9 +126,9 @@ function installPolicyWorkerStub(fallbackOwner?: FixtureOwner) {
     return;
   }
   workerStubInstalled = true;
-  const original = stateWorker.runOStateWorkerOperation;
+  const original = stateWorker.runAurotroneStateWorkerOperation;
   const spy = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementation(async (context, operation, options) => {
       const owner = fixtureScope.getStore() ?? fallbackOwner;
       if (!owner || owner.realWorker) {
@@ -140,7 +140,7 @@ function installPolicyWorkerStub(fallbackOwner?: FixtureOwner) {
         execute: vi
           .fn()
           .mockImplementation(
-            async (command: SqliteWorkerCommand<OStateWorkerOperations>) => {
+            async (command: SqliteWorkerCommand<AurotroneStateWorkerOperations>) => {
               if (command.type !== "subagents.persistChanges") {
                 return original(context, (scope) => scope.execute(command), options);
               }

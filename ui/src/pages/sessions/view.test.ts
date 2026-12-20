@@ -180,7 +180,7 @@ describe("sessions view", () => {
       createRow("agent:main:research", {
         label: "Research notes",
         category: "Research",
-        worktree: { id: "wt", branch: "research/nav-labels", repoRoot: "~/Code/o" },
+        worktree: { id: "wt", branch: "research/nav-labels", repoRoot: "~/Code/aurotrone" },
         status: "running",
         hasActiveRun: true,
         updatedAt: now,
@@ -709,8 +709,8 @@ describe("sessions view", () => {
     const group = expectDefined(query(".session-list__group"), "group");
     dropOn(group, ["text/plain"], { "text/plain": "not-a-session" });
     expect(onAssignCategory).not.toHaveBeenCalled();
-    dropOn(group, ["application/x-o-session-key"], {
-      "application/x-o-session-key": "agent:main:discord:channel:1",
+    dropOn(group, ["application/x-aurotrone-session-key"], {
+      "application/x-aurotrone-session-key": "agent:main:discord:channel:1",
     });
     expect(onAssignCategory).toHaveBeenCalledWith("agent:main:discord:channel:1", category);
   });
@@ -724,8 +724,8 @@ describe("sessions view", () => {
       onAssignCategory,
     });
     expect(attr(".session-row", "draggable")).toBe("true");
-    dropOn(query(".session-list__group"), ["application/x-o-session-key"], {
-      "application/x-o-session-key": "agent:main:main",
+    dropOn(query(".session-list__group"), ["application/x-aurotrone-session-key"], {
+      "application/x-aurotrone-session-key": "agent:main:main",
     });
     expect(onAssignCategory).not.toHaveBeenCalled();
   });

@@ -52,7 +52,7 @@ suite.define(() => {
         { locale: "en-US", serviceWorkers: "block", viewport: { width: 1440, height: 1000 } },
         async ({ page }) => {
           await page.clock.install();
-          await page.route("**/__o__/**", async (route) => {
+          await page.route("**/__aurotrone__/**", async (route) => {
             const asset = fixture.assets.get(new URL(route.request().url()).pathname);
             if (asset) {
               await route.fulfill({ status: 200, ...asset });
@@ -75,7 +75,7 @@ suite.define(() => {
             {
               settingsKey: controlUiBundledSettingsStorageKey(suite.server.baseUrl),
               ownerId: owner.actor.id,
-              ownerKey: `o.control.sidebarSessionOwnerFilter.v1:${controlUiBundledGatewayUrl(suite.server.baseUrl)}:team-person-001`,
+              ownerKey: `aurotrone.control.sidebarSessionOwnerFilter.v1:${controlUiBundledGatewayUrl(suite.server.baseUrl)}:team-person-001`,
               entries: fixture.sidebarEntries,
             },
           );
@@ -292,7 +292,7 @@ suite.define(() => {
             const rows = [
               ...element.querySelectorAll(".sidebar-session-content .sidebar-recent-session"),
             ].filter((row) => keys.includes(row.getAttribute("data-session-key")));
-            const host = element.closest("o-app-sidebar")!;
+            const host = element.closest("aurotrone-app-sidebar")!;
             const parent = host.parentNode!;
             const next = host.nextSibling;
             host.remove();

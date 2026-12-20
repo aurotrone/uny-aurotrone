@@ -3,14 +3,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { root } from "@aurotrone/fs-safe/root";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import type { Skill } from "../../skills/loading/skill-contract.js";
 import { ensureWritableSkillDirectories } from "../../skills/loading/skill-directory-modes.js";
 import type { SkillSnapshot } from "../../skills/types.js";
 import { cliBackendLog } from "./log.js";
 
 const CLAUDE_CLI_BACKEND_ID = "claude-cli";
-const AUROTRONE_CLAUDE_PLUGIN_NAME = "o-skills";
+const AUROTRONE_CLAUDE_PLUGIN_NAME = "aurotrone-skills";
 const NODE_SKILL_LOCATOR_PREFIX = "node://";
 const REMOTE_SKILL_FILE_NAME = "SKILL.md";
 
@@ -143,7 +143,7 @@ export async function prepareClaudeCliSkillsPlugin(params: {
   }
 
   const tempDir = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-claude-skills-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-claude-skills-"),
   );
   const cleanup = () => fs.rm(tempDir, { recursive: true, force: true });
   const pluginDir = path.join(tempDir, AUROTRONE_CLAUDE_PLUGIN_NAME);

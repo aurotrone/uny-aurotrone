@@ -27,8 +27,8 @@ import {
   selectStoredProjectRegistry,
 } from "../projects/project-registry.js";
 import { registerClonedProjectRegistry } from "../projects/project-registry.test-support.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   checkProjectCloneShapePending,
   collectProjectCloneShapeHealthFindings,
@@ -46,7 +46,7 @@ describe("doctor project clone shape", () => {
   it.each(["full", "partial", "shallow", "both", "missing", "private"])(
     "inspects only registry clones and reports %s clone repair",
     async (shape) => {
-      await withOTestState({ prefix: "o-doctor-clones-" }, async (state) => {
+      await withAurotroneTestState({ prefix: "aurotrone-doctor-clones-" }, async (state) => {
         const source = state.path("source");
         await git(state.root, "init", "-b", "main", source);
         await git(source, "config", "user.name", "Aurotrone Test");
@@ -152,7 +152,7 @@ describe("doctor project clone shape", () => {
         if (shape === "shallow") {
           await withProjectCheckoutLifecycle(
             clone,
-            { context: captureOStateWorkerContext() },
+            { context: captureAurotroneStateWorkerContext() },
             async () => {
               expect((await repair())[0]?.message).toContain("busy; skipped");
               expect(await git(clone, "rev-parse", "--is-shallow-repository")).toBe("true");

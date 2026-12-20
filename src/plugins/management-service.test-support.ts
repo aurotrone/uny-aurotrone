@@ -25,7 +25,7 @@ export function managementMetadata(params: {
       origin,
       rootDir,
       source: `${rootDir}/index.ts`,
-      manifestPath: `${rootDir}/o.plugin.json`,
+      manifestPath: `${rootDir}/aurotrone.plugin.json`,
       channels: [],
       providers: [],
       cliBackends: [],

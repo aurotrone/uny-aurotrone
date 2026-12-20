@@ -245,8 +245,8 @@ function authority(c) {
       expected,
       `Recovery ref changed: ${ref}`,
     );
-  direct(`refs/o/pr-workflow-bindings/${c.pr}`, c.binding);
-  direct(`refs/o/pr-merge-outcomes/${c.pr}`, c.outcome);
+  direct(`refs/aurotrone/pr-workflow-bindings/${c.pr}`, c.binding);
+  direct(`refs/aurotrone/pr-merge-outcomes/${c.pr}`, c.outcome);
   const outcome = JSON.parse(c.git(["show", `${c.outcome}:outcome.json`]));
   assert(
     outcome.version === 1 &&

@@ -253,7 +253,7 @@ export function registerChatSteeringCommitCases(
               message: expect.objectContaining({
                 role: "assistant",
                 stopReason: "error",
-                __o: expect.objectContaining({ runId: "native-backing-run" }),
+                __aurotrone: expect.objectContaining({ runId: "native-backing-run" }),
               }),
             }),
           );

@@ -1222,7 +1222,7 @@ function createArtifactTransfer(params, expected, digestOnly = false) {
   const headers = {
     accept: "application/vnd.github+json",
     authorization: `Bearer ${token}`,
-    "user-agent": "o-actions-artifact",
+    "user-agent": "aurotrone-actions-artifact",
     "x-github-api-version": ACTIONS_ARTIFACT_API_VERSION,
   };
   const apiRoot = `https://api.github.com/repos/${expected.repository}`;

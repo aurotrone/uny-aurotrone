@@ -188,7 +188,7 @@ suite.define(() => {
       sessionKey,
     );
 
-    const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+    const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
     const picker = pane.locator(".chat-controls__model-picker");
     await control(picker, "model-select").click();
     const toggle = picker.locator(".chat-controls__context-trigger");
@@ -373,7 +373,7 @@ suite.define(() => {
       sessionA,
     );
 
-    const activePane = main.locator('o-chat-pane[aria-hidden="false"]');
+    const activePane = main.locator('aurotrone-chat-pane[aria-hidden="false"]');
     const expectInheritedReasoning = async () => {
       const effort = control(activePane, "thinking-select");
       const slider = control(activePane, "thinking-slider");

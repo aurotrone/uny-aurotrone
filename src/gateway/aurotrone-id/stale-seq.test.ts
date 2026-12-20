@@ -4,7 +4,7 @@ import {
   formatEd25519PublicKey,
   generateEd25519Signer,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { handleStaleSeqRefusal, isStaleSeqRefusal } from "./stale-seq.js";
 
 const message = (deviceFp: string | null, kind = "root_statement"): MailboxMessage =>
@@ -17,7 +17,7 @@ const message = (deviceFp: string | null, kind = "root_statement"): MailboxMessa
       email: null,
       display_name: null,
       device_fp: deviceFp,
-      reported_by: "o-id",
+      reported_by: "aurotrone-id",
     },
     location_hint: null,
     payload:

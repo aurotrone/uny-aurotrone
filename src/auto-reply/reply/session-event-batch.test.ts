@@ -17,11 +17,11 @@ import { chatRef } from "../../sessions/chat-ref.js";
 import * as owedStore from "../../sessions/owed.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { readAgentDeletionJournalStatusInWorker } from "../../state/agent-deletion-journal.read.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { SessionEventOptions, SessionEventReceipt } from "./session-event-contract.js";
 
 const mocks = vi.hoisted(() => ({ enqueue: vi.fn() }));
@@ -33,12 +33,12 @@ vi.mock("./session-event-handoff.js", async (importOriginal) => ({
 
 const { enqueueBatchedSessionEventForHost } = await import("./session-event-batch.js");
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeAll(async () => {
   // Combining targets checks the same owner status that the Gateway loads at capture.
-  state = await createOTestState({ label: "session-event-batch" });
-  openOStateDatabase();
+  state = await createAurotroneTestState({ label: "session-event-batch" });
+  openAurotroneStateDatabase();
   await readAgentDeletionJournalStatusInWorker("main");
 });
 

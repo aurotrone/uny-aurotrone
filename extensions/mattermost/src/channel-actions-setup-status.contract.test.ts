@@ -1,13 +1,13 @@
 import {
   installChannelSetupContractSuite,
   installChannelStatusContractSuite,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { mattermostPlugin, mattermostSetupPlugin } from "../channel-plugin-api.js";
 import type { MattermostConfig } from "./types.js";
 
-const configuredAccount = (overrides: Partial<MattermostConfig> = {}): OConfig => ({
+const configuredAccount = (overrides: Partial<MattermostConfig> = {}): AurotroneConfig => ({
   channels: {
     mattermost: {
       enabled: true,

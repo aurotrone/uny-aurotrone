@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { OStateWorkerErrorPayload } from "../../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../../state/aurotrone-state-worker-error.js";
 import type { AuthProfileAuthorizationOperations } from "./authorization-enrollment.js";
 import { AUTH_STORE_VERSION } from "./constants.js";
 import { mergePersistedAuthProfileState } from "./persisted.js";
@@ -41,7 +41,7 @@ export type InlineAuthFailureOperations = AuthProfileAuthorizationOperations &
       input: InlineAuthFailureInput;
       output:
         | { ok: true; receipt: InlineAuthFailureReceipt }
-        | { ok: false; error: OStateWorkerErrorPayload };
+        | { ok: false; error: AurotroneStateWorkerErrorPayload };
     };
     "authProfiles.usage": { input: AuthProfileUsageInput; output: AuthProfileUsageResult };
   };

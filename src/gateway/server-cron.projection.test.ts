@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { assert, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   recordConvertedProactiveJobInDatabase,
   recordDefaultProactiveJobInDatabase,
@@ -10,16 +10,16 @@ import { resolveCronStoreKeyInDatabase } from "../cron/store/paths.js";
 import type { CronStoredJob } from "../cron/types.js";
 import { getLastHeartbeatEvent, resetHeartbeatEventsForTest } from "../infra/heartbeat-events.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   loadCronService,
   resetGatewayCronMocks,
   runCronSessionTurnMock,
 } from "./server-cron.test-support.js";
 
-function projectionConfig(agentId = "main"): OConfig {
+function projectionConfig(agentId = "main"): AurotroneConfig {
   return {
     agents: {
       defaults: { systemAgent: { agentId } },
@@ -50,10 +50,10 @@ function projectionJob(id: string, nowMs: number): CronStoredJob & { agentId: st
 type ProjectionService = ReturnType<typeof loadCronService>;
 function withProjection(
   label: string,
-  run: (service: ProjectionService, cfg: OConfig) => Promise<void>,
+  run: (service: ProjectionService, cfg: AurotroneConfig) => Promise<void>,
   options?: Parameters<typeof loadCronService>[1],
 ) {
-  return withOTestState({ label }, async () => {
+  return withAurotroneTestState({ label }, async () => {
     const cfg = projectionConfig();
     const service = loadCronService(cfg, options);
     assert(typeof service.cron.stopAndDrain === "function");
@@ -67,7 +67,7 @@ function withProjection(
   });
 }
 
-const summaryReads = (reads: MockInstance<typeof stateReads.executeExistingOStateRead>) =>
+const summaryReads = (reads: MockInstance<typeof stateReads.executeExistingAurotroneStateRead>) =>
   reads.mock.calls.filter(([, command]) => command.type === "automationProactive.jobs");
 
 function recordDefaults(
@@ -75,7 +75,7 @@ function recordDefaults(
   jobs: ReturnType<typeof projectionJob>[],
   atMs = 1,
 ) {
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     const storeKey = resolveCronStoreKeyInDatabase(db, service.storePath);
     for (const job of jobs) {
       recordDefaultProactiveJobInDatabase(db, storeKey, job.agentId, job.id, atMs);
@@ -103,12 +103,12 @@ describe("Gateway legacy heartbeat projection lifecycle", () => {
       const other = { ...projectionJob("health-other", primary.createdAtMs), agentId: "other" };
       await saveCronStore(service.storePath, { version: 1, jobs: [primary, other] });
       recordDefaults(service, [primary, other]);
-      const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       expect(await service.readHeartbeatSummary(cfg)).toMatchObject([{ id: primary.id }]);
       expect(await service.readHeartbeatSummary(cfg)).toMatchObject([{ id: primary.id }]);
       expect(summaryReads(reads)).toHaveLength(1);
 
-      const otherCfg: OConfig = { agents: projectionConfig("other").agents };
+      const otherCfg: AurotroneConfig = { agents: projectionConfig("other").agents };
       expect(await service.readHeartbeatSummary(otherCfg)).toMatchObject([{ id: other.id }]);
       expect(await service.readHeartbeatSummary(cfg)).toMatchObject([{ id: primary.id }]);
       expect(summaryReads(reads)).toHaveLength(3);
@@ -136,10 +136,10 @@ describe("Gateway legacy heartbeat projection lifecycle", () => {
       const job = projectionJob("health-overlap", Date.now());
       await saveCronStore(service.storePath, { version: 1, jobs: [job] });
       recordDefaults(service, [job]);
-      const execute = stateReads.executeExistingOStateRead;
+      const execute = stateReads.executeExistingAurotroneStateRead;
       let updated = false;
       const reads = vi
-        .spyOn(stateReads, "executeExistingOStateRead")
+        .spyOn(stateReads, "executeExistingAurotroneStateRead")
         .mockImplementation(async (...args) => {
           const result = await execute(...args);
           if (!updated && args[1].type === "automationProactive.jobs") {
@@ -215,7 +215,7 @@ describe("Gateway legacy heartbeat projection lifecycle", () => {
       assert(typeof service.cron.stopAndDrain === "function");
       const primary = projectionJob("projection-primary", Date.now());
       const converted = projectionJob("projection-converted", primary.createdAtMs);
-      const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       await saveCronJobsStore(service.storePath, { version: 1, jobs: [primary, converted] });
       recordDefaults(service, [primary], primary.createdAtMs);
       reads.mockClear();
@@ -238,7 +238,7 @@ describe("Gateway legacy heartbeat projection lifecycle", () => {
       expect(projectionReads()).toHaveLength(1);
 
       await service.cron.stopAndDrain();
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         const storeKey = resolveCronStoreKeyInDatabase(db, service.storePath);
         recordConvertedProactiveJobInDatabase(db, storeKey, "main", converted.id);
       });
@@ -259,10 +259,10 @@ describe("Gateway legacy heartbeat projection lifecycle", () => {
     await withProjection("cron-projection-failure", async (service, cfg) => {
       const warnings = createWarnLogCapture("cron-projection-failure");
       assert(service.readHeartbeatSummary);
-      const execute = stateReads.executeExistingOStateRead;
+      const execute = stateReads.executeExistingAurotroneStateRead;
       let rejected = false;
       const reads = vi
-        .spyOn(stateReads, "executeExistingOStateRead")
+        .spyOn(stateReads, "executeExistingAurotroneStateRead")
         .mockImplementation((...args) => {
           if (!rejected && args[1].type === "automationProactive.jobs") {
             rejected = true;

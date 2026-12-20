@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   appendSessionTranscriptMessageByIdentity,
   readVisibleSessionTranscriptMessageEntries,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
 import {
   HOST_KEY,
@@ -626,7 +626,7 @@ async function runSummary(
     expect(overloaded.replayMetadata).toEqual({ hadPotentialSideEffects: false, replaySafe: true });
     expect(fixture.requests).toHaveLength(1);
     expect(params.userTurnTranscriptRecorder?.getPersistedMessage?.()).toMatchObject({
-      __o: { mirrorIdentity: expect.stringMatching(/:prompt$/) },
+      __aurotrone: { mirrorIdentity: expect.stringMatching(/:prompt$/) },
     });
     fixture.setPhase("action");
     params.suppressNextUserMessagePersistence = true;
@@ -670,7 +670,7 @@ async function runSummary(
     );
     expect(params.userTurnTranscriptRecorder?.getPersistedMessage?.()).toMatchObject({
       ...(hidden ? { display: false } : {}),
-      __o: { mirrorIdentity: expect.any(String) },
+      __aurotrone: { mirrorIdentity: expect.any(String) },
     });
   }
   if (promptSuppressed) {
@@ -701,7 +701,7 @@ async function runSummary(
         message: {
           display: false,
           idempotencyKey: "announce:completed-action:user",
-          __o: { mirrorIdentity: expect.any(String), runId: params.runId },
+          __aurotrone: { mirrorIdentity: expect.any(String), runId: params.runId },
         },
       },
     ]);

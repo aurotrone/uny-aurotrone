@@ -2,20 +2,20 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { isProcessAlive as isProcessRunning } from "../../../../../test-support/process.test-support.js";
 import { killMatrixQaCliChild } from "./scenario-runtime-cli-process.js";
 import {
   formatMatrixQaCliCommand,
-  runMatrixQaOCli,
-  startMatrixQaOCli,
+  runMatrixQaAurotroneCli,
+  startMatrixQaAurotroneCli,
 } from "./scenario-runtime-cli.js";
 
 let receipts: FixtureReceiptChannel;
@@ -35,7 +35,7 @@ function killRemainingPids(pids: number[]) {
   }
 }
 async function withCliFixture(exercise: (root: string, pids: number[]) => Promise<void>) {
-  const root = await mkdtemp(path.join(resolvePreferredOTmpDir(), "matrix-qa-cli-"));
+  const root = await mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "matrix-qa-cli-"));
   const pids: number[] = [];
   try {
     await exercise(root, pids);
@@ -50,7 +50,7 @@ const cliParams = (cwd: string, timeoutMs = 500) => ({
   env: process.env,
   timeoutMs,
 });
-const waitForText = (session: ReturnType<typeof startMatrixQaOCli>, text: string) =>
+const waitForText = (session: ReturnType<typeof startMatrixQaAurotroneCli>, text: string) =>
   session.waitForOutput((output) => output.stdout.includes(text), text, 5_000);
 
 async function readPidFile(pathToCheck: string): Promise<number> {
@@ -69,9 +69,9 @@ async function waitForProcessExit(pid: number, signal: AbortSignal): Promise<voi
 }
 
 async function withReadyCliTimeout(
-  params: Parameters<typeof startMatrixQaOCli>[0],
-  ready: (session: ReturnType<typeof startMatrixQaOCli>) => Promise<void>,
-  exercise: (session: ReturnType<typeof startMatrixQaOCli>) => Promise<void>,
+  params: Parameters<typeof startMatrixQaAurotroneCli>[0],
+  ready: (session: ReturnType<typeof startMatrixQaAurotroneCli>) => Promise<void>,
+  exercise: (session: ReturnType<typeof startMatrixQaAurotroneCli>) => Promise<void>,
 ): Promise<void> {
   const schedule = globalThis.setTimeout;
   let expire: (() => void) | undefined;
@@ -85,9 +85,9 @@ async function withReadyCliTimeout(
       }
       return handle;
     });
-  let session: ReturnType<typeof startMatrixQaOCli> | undefined;
+  let session: ReturnType<typeof startMatrixQaAurotroneCli> | undefined;
   try {
-    session = startMatrixQaOCli(params);
+    session = startMatrixQaAurotroneCli(params);
     timer.mockRestore();
     await ready(session);
     expect(expire).toBeTypeOf("function");
@@ -160,7 +160,7 @@ describe("Matrix QA CLI runtime", () => {
         `  process.exitCode = ${exitCode};`,
         "});",
       ]);
-      const result = await runMatrixQaOCli({
+      const result = await runMatrixQaAurotroneCli({
         allowNonZero,
         args: ["matrix", "verify", "backup", "restore", "--recovery-key-stdin", "--json"],
         cwd: root,
@@ -183,7 +183,7 @@ describe("Matrix QA CLI runtime", () => {
         "  process.stdout.write(JSON.stringify({ input: input.trim(), ended: true }));",
         "});",
       ]);
-      const session = startMatrixQaOCli(cliParams(root, 5_000));
+      const session = startMatrixQaAurotroneCli(cliParams(root, 5_000));
       await session.writeStdin("yes\n");
       await session.waitForOutput(
         (output) => output.text.includes("prompt answered"),
@@ -324,7 +324,7 @@ describe("Matrix QA CLI runtime", () => {
     const cleanup = withCliFixture(async (root, pids) => {
       const childPidPath = path.join(root, "child.pid");
       const grandchildPidPath = path.join(root, "grandchild.pid");
-      let session: ReturnType<typeof startMatrixQaOCli> | undefined;
+      let session: ReturnType<typeof startMatrixQaAurotroneCli> | undefined;
       try {
         await writeCli(root, [
           "import { spawn } from 'node:child_process';",
@@ -339,7 +339,7 @@ describe("Matrix QA CLI runtime", () => {
           "setInterval(() => {}, 1000);",
         ]);
 
-        session = startMatrixQaOCli({
+        session = startMatrixQaAurotroneCli({
           allowNonZero: true,
           ...cliParams(root, 10_000),
         });

@@ -11,7 +11,7 @@ import {
   MEMORY_INDEX_META_TABLE,
   MEMORY_INDEX_SOURCES_TABLE,
   MEMORY_INDEX_VECTOR_TABLE,
-} from "o/plugin-sdk/memory-core-host-engine-schema";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
 import { advanceMemoryIndexRevision } from "../memory-index-revision.worker.js";
 import { admitMemoryVectorIndex } from "../memory/manager-search-knn.js";
 
@@ -277,7 +277,7 @@ function copyLegacyMemoryIndexRows(db: DatabaseSync, copyVectorRows: boolean): v
   registerMemoryEmbeddingMigrationFunctions(db);
   const legacyValue = (column: string) =>
     column === "embedding"
-      ? "o_memory_embedding_from_json(legacy.embedding)"
+      ? "aurotrone_memory_embedding_from_json(legacy.embedding)"
       : `legacy.${column}`;
   db.exec(
     LEGACY_MEMORY_INDEX_TABLES.map(
@@ -310,7 +310,7 @@ function copyLegacyMemoryIndexRows(db: DatabaseSync, copyVectorRows: boolean): v
       INSERT OR IGNORE INTO main.${MEMORY_EMBEDDING_CACHE_TABLE} (
         provider, model, provider_key, hash, embedding, dims, updated_at
       )
-      SELECT provider, model, provider_key, hash, o_memory_embedding_from_json(embedding), dims, updated_at
+      SELECT provider, model, provider_key, hash, aurotrone_memory_embedding_from_json(embedding), dims, updated_at
       FROM ${LEGACY_MEMORY_SIDECAR_SCHEMA}.embedding_cache;
     `);
     assertLegacyDerivedRowsCopied(
@@ -324,11 +324,11 @@ function copyLegacyMemoryIndexRows(db: DatabaseSync, copyVectorRows: boolean): v
            AND canonical.hash = legacy.hash
            AND canonical.dims IS legacy.dims
            AND (
-             canonical.embedding IS o_memory_embedding_from_json(legacy.embedding)
+             canonical.embedding IS aurotrone_memory_embedding_from_json(legacy.embedding)
              OR (
-               o_memory_embedding_blob_valid(canonical.embedding) = 1
+               aurotrone_memory_embedding_blob_valid(canonical.embedding) = 1
                AND length(canonical.embedding) = canonical.dims * 8
-               AND CASE WHEN o_memory_embedding_json_valid(legacy.embedding) = 1
+               AND CASE WHEN aurotrone_memory_embedding_json_valid(legacy.embedding) = 1
                    THEN json_array_length(legacy.embedding) = legacy.dims ELSE 0 END
              )
            )

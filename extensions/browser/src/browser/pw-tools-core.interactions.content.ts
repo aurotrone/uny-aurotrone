@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { detectMime } from "o/plugin-sdk/media-mime";
-import { getImageMetadata } from "o/plugin-sdk/media-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { detectMime } from "aurotrone/plugin-sdk/media-mime";
+import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import type { FileChooser, Locator, Page } from "playwright-core";
 import { resolveActWaitTimeoutMs } from "./act-policy.js";
 import type { CurrentDocumentPolicy } from "./cdp-page-session.js";

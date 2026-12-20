@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import * as sqliteSnapshotSource from "./sqlite-snapshot-source.js";
 import type { UpdateRepairTurnMessage } from "./update-repair-protocol.js";
 import { runDelegatedUpdateRepairTurn } from "./update-repair-turn-worker.js";
@@ -75,9 +75,9 @@ const continuationRefusal = "Requester continuation requires its admitted Gatewa
 function withRun(
   trigger: AuthorityCase[1],
   recorded: Requester,
-  operation: (state: OTestState, runId: string) => Promise<void>,
+  operation: (state: AurotroneTestState, runId: string) => Promise<void>,
 ) {
-  return withOTestState({ layout: "home" }, async (state) => {
+  return withAurotroneTestState({ layout: "home" }, async (state) => {
     await state.writeConfig({ commands: { ownerAllowFrom: ["owner", "other-owner"] } });
     const run = createUpdateRun({ trigger, origin: { requester: recorded } }, { env: state.env });
     recordUpdateRunPhase(run.runId, "repairing", undefined, { env: state.env });
@@ -131,7 +131,7 @@ it.each<AuthorityCase>([
 it("keeps in-turn liveness cheap and refuses revoked authority before tool effects", async () => {
   await withRun("chat", requester, async (state, runId) => {
     await state.writeConfig({ commands: { ownerAllowFrom: ["owner"] } });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const snapshots = vi.spyOn(sqliteSnapshotSource, "prepareSqliteReadOnlyLocationSync");
     runtime.runUpdateRepairTurn.mockImplementationOnce(async ({ isCurrent, isLive }) => {
       snapshots.mockClear();
@@ -182,7 +182,7 @@ it.each([-5_000, 5_000])(
 
 function runTurn(
   runId: string,
-  state: OTestState,
+  state: AurotroneTestState,
   admitted: UpdateRepairTurnMessage["requester"],
   onRoute = vi.fn(),
 ) {

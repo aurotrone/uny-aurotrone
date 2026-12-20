@@ -1,4 +1,4 @@
-import { createProviderHttpError, type SsrFPolicy } from "./o-runtime-network.js";
+import { createProviderHttpError, type SsrFPolicy } from "./aurotrone-runtime-network.js";
 import { withRemoteHttpResponse, type RemoteEmbeddingRequestAuth } from "./remote-http.js";
 import { readResponseJsonWithLimit } from "./response-snippet.js";
 

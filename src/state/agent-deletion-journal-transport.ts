@@ -4,7 +4,7 @@ import type {
   AgentDeletionJournalEntry,
   AgentDeletionJournalInput,
 } from "./agent-deletion-journal.types.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
 
 export type AgentDeletionInput = Omit<AgentDeletionJournalInput, "operationId" | "deleteFiles"> &
   Partial<Pick<AgentDeletionJournalInput, "deleteFiles">>;
@@ -21,7 +21,7 @@ type AgentDeletionJournalMutation =
 export type AgentDeletionJournalTransport = (
   mutation: AgentDeletionJournalMutation,
   authority: {
-    identity: OStateLeaseIdentity;
+    identity: AurotroneStateLeaseIdentity;
     sourceIdentity: DatabasePathIdentity;
     signal: AbortSignal;
     assertCurrent: () => void;

@@ -18,7 +18,7 @@ function createManifestRecord(
     channels: [],
     cliBackends: [],
     hooks: [],
-    manifestPath: `/tmp/${overrides.id}/o.plugin.json`,
+    manifestPath: `/tmp/${overrides.id}/aurotrone.plugin.json`,
     origin: "global",
     providers: [],
     rootDir: `/tmp/${overrides.id}`,
@@ -111,7 +111,7 @@ describe("gateway startup log", () => {
     async (version) => {
       await withTestDir({ prefix: "startup-cli-skew-" }, async (root) => {
         await fs.writeFile(
-          path.join(root, process.platform === "win32" ? "o.cmd" : "aurotrone"),
+          path.join(root, process.platform === "win32" ? "aurotrone.cmd" : "aurotrone"),
           "",
           { mode: 0o755 },
         );
@@ -152,16 +152,16 @@ describe("gateway startup log", () => {
           path.join(bootstrap, "package.json"),
           '{"name":"aurotrone","version":"2026.12.1"}',
         );
-        await fs.writeFile(path.join(bootstrap, "o.mjs"), "", { mode: 0o755 });
+        await fs.writeFile(path.join(bootstrap, "aurotrone.mjs"), "", { mode: 0o755 });
         await fs.writeFile(path.join(bootstrap, "release-launcher-forward.mjs"), "");
-        await fs.symlink("../lib/node_modules/o/o.mjs", path.join(bin, "aurotrone"));
+        await fs.symlink("../lib/node_modules/aurotrone/aurotrone.mjs", path.join(bin, "aurotrone"));
         await fs.writeFile(
           path.join(release, "package.json"),
           JSON.stringify({ name: "aurotrone", version: VERSION }),
         );
         await fs.writeFile(path.join(release, "dist", "index.js"), "");
-        await fs.symlink("releases/current/o", path.join(prefix, "aurotrone"));
-        const launcher = path.join(prefix, "o-launcher.mjs");
+        await fs.symlink("releases/current/aurotrone", path.join(prefix, "aurotrone"));
+        const launcher = path.join(prefix, "aurotrone-launcher.mjs");
         const marker = path.join(bootstrap, ".aurotrone-launcher");
         await fs.writeFile(launcher, "");
         const warnings = async () =>
@@ -175,7 +175,7 @@ describe("gateway startup log", () => {
           '{"name":"aurotrone","version":"2026.12.8"}',
         );
         expect(await warnings()).toEqual([expect.stringContaining("PATH CLI 2026.12.8 at ")]);
-        await fs.writeFile(marker, path.join(prefix, "missing", "o-launcher.mjs") + "\n");
+        await fs.writeFile(marker, path.join(prefix, "missing", "aurotrone-launcher.mjs") + "\n");
         expect(await warnings()).toEqual([expect.stringContaining("PATH CLI 2026.12.1 at ")]);
         await fs.rm(marker);
         expect(await warnings()).toEqual([expect.stringContaining("PATH CLI 2026.12.1 at ")]);
@@ -261,7 +261,7 @@ describe("gateway startup log", () => {
   it("does not warn when startup activation enables the configured channel owner", async () => {
     const manifestRecords = [
       createManifestRecord({
-        id: "o-modern-chat",
+        id: "aurotrone-modern-chat",
         channels: ["legacy-chat"],
         enabledByDefault: false,
       }),
@@ -270,7 +270,7 @@ describe("gateway startup log", () => {
       cfg: { channels: { "legacy-chat": { enabled: true, token: "configured" } } },
       manifestRecords,
       activationSourceConfig: {
-        plugins: { entries: { "o-modern-chat": { enabled: true } } },
+        plugins: { entries: { "aurotrone-modern-chat": { enabled: true } } },
       },
     });
 

@@ -1,4 +1,4 @@
-import { translateControlUiMessage, type ControlUiHost } from "o/plugin-sdk/control-ui";
+import { translateControlUiMessage, type ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
 import { createSignal } from "solid-js";
 import { loadMessages, messages } from "./i18n/locales.ts";
 

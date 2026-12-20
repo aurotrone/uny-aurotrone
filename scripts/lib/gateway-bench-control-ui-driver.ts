@@ -178,7 +178,7 @@ async function connectClient(options: ControlUiDriverSetup, index: number) {
     const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
     const scopes = ["operator.read", "operator.write", "operator.admin"];
     const identity = {
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       mode: "webchat",
       platform: "web",
       version: "benchmark",

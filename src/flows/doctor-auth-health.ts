@@ -127,7 +127,7 @@ export async function runAuthProfileMigration(ctx: DoctorHealthFlowContext): Pro
           "Gateway remote mode is configured without a remote Gateway URL; Doctor fell back to the local address.",
         fixHint:
           "Set gateway.remote.url to your remote Gateway address, or set gateway.mode=local if this host owns the Gateway. Run aurotrone gateway status after correcting the configuration.",
-        docsUrl: "https://docs.o.ai/gateway/remote",
+        docsUrl: "https://docs.aurotrone.ai/gateway/remote",
       },
     ];
     recordDoctorHealthWarnings(ctx, [], [ctx.gatewayDetails.remoteFallbackNote]);

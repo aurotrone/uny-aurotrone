@@ -4,7 +4,7 @@ import type { LegacyConfigRule } from "../../../config/legacy.shared.js";
 import type {
   ConfigFileSnapshot,
   LegacyConfigIssue,
-  OConfig,
+  AurotroneConfig,
 } from "../../../config/types.js";
 import { withPluginMetadataSnapshotScope } from "../../../plugins/current-plugin-metadata-snapshot.js";
 import {
@@ -38,7 +38,7 @@ export async function findDoctorLegacyConfigIssues(
   touchedPaths?: ReadonlyArray<ReadonlyArray<string>>,
 ): Promise<LegacyConfigIssue[]> {
   const contracts = await readPluginDoctorContracts({
-    config: raw as OConfig,
+    config: raw as AurotroneConfig,
     pluginIds: collectDoctorConfigRepairPluginIds(raw, touchedPaths),
     surface: "configRepair",
   });

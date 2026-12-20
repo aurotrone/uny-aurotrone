@@ -4,59 +4,59 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
-import { linkOIdUserProfile } from "../../state/user-profile-o-id.worker.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
-  type OIdTunnelPrincipal,
-  setOIdTunnelPrincipalLookup,
-  setOIdMemberAccountLookup,
-} from "../o-id/tunnel-principal.js";
+  type AurotroneIdTunnelPrincipal,
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdMemberAccountLookup,
+} from "../aurotrone-id/tunnel-principal.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { authorizeMessageActionSendAgent } from "./send-role-authorization.js";
 
 afterEach(() => {
-  setOIdTunnelPrincipalLookup(undefined);
-  setOIdMemberAccountLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdMemberAccountLookup(undefined);
   clearRuntimeConfigSnapshot();
 });
 
 it.each([undefined, "operator"])(
   "enforces the canonical profile agent ceiling with named-role default %s",
   async (defaultRole) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const profile = ensureProfileForEmail("send-member@example.test");
       setUserProfileRole(profile.id, "operator");
-      linkOIdUserProfile({ profileId: profile.id, accountId: "member", email: null }, {});
-      setOIdMemberAccountLookup((accountId) => accountId === "member");
+      linkAurotroneIdUserProfile({ profileId: profile.id, accountId: "member", email: null }, {});
+      setAurotroneIdMemberAccountLookup((accountId) => accountId === "member");
       const role: GatewayOperatorRoleDefinition = {
         scopes: ["operator.write"],
         agents: [],
         sessions: { others: "none" },
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
-          oId: { enabled: true },
+          aurotroneId: { enabled: true },
           roles: {
             default: defaultRole,
             definitions: { operator: role },
           },
         },
       };
-      const principal: OIdTunnelPrincipal = {
+      const principal: AurotroneIdTunnelPrincipal = {
         kind: "member",
         peerKey: "iroh:member",
         accountId: "member",
         role: "untrusted-membership-label",
       };
       setRuntimeConfigSnapshot(cfg);
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       const client = {
         connect: gatewayConnect(["operator.write"]),
         authenticatedUserProfile: gatewayProfile(profile.id),
-        internal: { oIdPrincipal: principal },
+        internal: { aurotroneIdPrincipal: principal },
       };
       for (const agentId of [undefined, "main"]) {
         expect(authorizeMessageActionSendAgent({ cfg, client, agentId })).toMatchObject({
@@ -72,10 +72,10 @@ it.each([undefined, "operator"])(
 it.each(["local", "owner", "member"] as const)(
   "keeps unrestricted %s sends independent of implicit agent selection",
   async (kind) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const profile = ensureProfileForEmail("send-unrestricted@example.test");
       setUserProfileRole(profile.id, "operator");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { first: {}, second: {} } },
         gateway: {
           roles: {
@@ -87,15 +87,15 @@ it.each(["local", "owner", "member"] as const)(
         },
       };
       setRuntimeConfigSnapshot(cfg);
-      const principal: OIdTunnelPrincipal =
+      const principal: AurotroneIdTunnelPrincipal =
         kind === "member"
           ? { kind, peerKey: "iroh:member", accountId: "member", role: "operator" }
           : { kind: "owner", peerKey: "iroh:owner" };
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       const client = {
         connect: gatewayConnect(["operator.write"]),
         authenticatedUserProfile: gatewayProfile(profile.id),
-        ...(kind === "local" ? {} : { internal: { oIdPrincipal: principal } }),
+        ...(kind === "local" ? {} : { internal: { aurotroneIdPrincipal: principal } }),
       };
       expect(authorizeMessageActionSendAgent({ cfg, client })).toBeUndefined();
     });

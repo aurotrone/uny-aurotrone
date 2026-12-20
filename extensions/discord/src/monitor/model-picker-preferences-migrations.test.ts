@@ -1,8 +1,8 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import * as temp from "o/plugin-sdk/temp-path";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import * as temp from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stateMigrations } from "../../doctor-contract-api.js";
 
@@ -18,7 +18,7 @@ let stateWorkspace: temp.TempWorkspace;
 let input: Parameters<PluginDoctorStateMigration["detectLegacyState"]>[0];
 
 beforeEach(async () => {
-  const rootDir = temp.resolvePreferredOTmpDir();
+  const rootDir = temp.resolvePreferredAurotroneTmpDir();
   stateWorkspace = await temp.tempWorkspace({ rootDir, prefix: "discord-state-" });
   const stateDir = stateWorkspace.dir;
   input = {

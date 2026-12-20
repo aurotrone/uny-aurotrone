@@ -1,11 +1,11 @@
 import { join } from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   parseFiniteNumber,
   resolveOptionalIntegerOption,
-} from "o/plugin-sdk/number-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { asOptionalRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { asOptionalRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { DEFAULT_CAPTURE_MAX_CHARS, DEFAULT_RECALL_MAX_CHARS } from "./memory-policy-data.js";
 
 type ProducedMemoryConfig = ReturnType<typeof memoryConfigSchema.parse>;
@@ -69,7 +69,7 @@ export function resolveMemoryDbPath(
 }
 
 export function resolveStorageOptions(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Record<string, string> | undefined {
   const pluginConfig = asOptionalRecord(config.plugins?.entries?.["memory-lancedb"]?.config);

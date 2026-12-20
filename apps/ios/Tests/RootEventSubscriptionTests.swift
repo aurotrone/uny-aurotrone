@@ -1,9 +1,9 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 struct RootEventSubscriptionTests {
@@ -23,7 +23,7 @@ struct RootEventSubscriptionTests {
         for (payload, shouldRefresh) in cases {
             let json = #"{"type":"event","event":"config.changed","payload":\#(payload)}"#
             let frame = try JSONDecoder().decode(EventFrame.self, from: Data(json.utf8))
-            let event = OChatGatewayPayloadCodec.event(from: frame)
+            let event = AurotroneChatGatewayPayloadCodec.event(from: frame)
             if shouldRefresh {
                 guard case .modelSelectionChanged = event else {
                     Issue.record("Expected model refresh for \(payload)")
@@ -47,8 +47,8 @@ struct RootEventSubscriptionTests {
         let expectedEvents = operatorEvents
             ? [
                 "config.changed", "users.prefs.changed", "voicewake.changed", "talk.mode",
-                "exec.approval.requested", "plugin.approval.requested", "o.approval.requested",
-                "exec.approval.resolved", "plugin.approval.resolved", "o.approval.resolved",
+                "exec.approval.requested", "plugin.approval.requested", "aurotrone.approval.requested",
+                "exec.approval.resolved", "plugin.approval.resolved", "aurotrone.approval.resolved",
             ]
             : ["sessions.changed", "session.observer", "seqGap"]
         for event in expectedEvents {

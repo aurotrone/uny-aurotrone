@@ -6,7 +6,7 @@ import {
   type AcpSessionEntryReadInput,
 } from "../acp/runtime/session-meta-read.js";
 import type { AcpSessionStoreEntry } from "../acp/runtime/session-meta-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export { getAcpSessionManager };
 export { ACPX_STALE_HANDLE, AcpRuntimeError, isAcpRuntimeError } from "../acp/runtime/errors.js";
@@ -46,7 +46,7 @@ export const readAcpSessionEntryAsync: (
 ) => Promise<AcpSessionStoreEntry | null> = readAcpSessionEntryFromStore;
 
 export function resolveAcpSessionAvailability(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   backendId: string;
   agentId: string;
 }): { available: true } | { available: false; message: string } {

@@ -99,7 +99,7 @@ suite.define(() => {
       });
 
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, selectedSessionKey));
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const ownerTitle = sidebar.locator("#sidebar-session-owner-title");
       await expect.poll(() => ownerTitle.getAttribute("aria-label")).toBe("Owners: All owners");
       const row = page.locator(`.sidebar-recent-session[data-session-key="${sessionKey}"]`);
@@ -109,7 +109,7 @@ suite.define(() => {
       await card.waitFor({ state: "visible" });
       const trigger = row.locator("a.sidebar-recent-session__link");
       const identity = card.locator("a.session-hovercard__attribution-name");
-      const participant = card.locator("o-viewer-facepile a.person-activity-avatar-link");
+      const participant = card.locator("aurotrone-viewer-facepile a.person-activity-avatar-link");
       const attribution = card.locator(
         ".session-hovercard__attribution-name, .session-hovercard__attribution-others",
       );
@@ -139,7 +139,7 @@ suite.define(() => {
 
       await waitForActivity(page, adaPath);
       await expect.poll(() => card.count()).toBe(0);
-      const activityPage = page.locator("o-activity-page");
+      const activityPage = page.locator("aurotrone-activity-page");
       const adaIdentity = activityPage.locator(`[data-activity-identity="${adaId}"]`);
       const adaSession = activityPage.locator(`[data-activity-session="${sessionKey}"]`);
       const missingPerson = activityPage.getByText("Person not found", { exact: true });

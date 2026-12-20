@@ -1,5 +1,5 @@
 import { settleCronDeliveryInDatabase } from "../../cron/store/run-receipt-delivery.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
 import { transitionOwnedDeliveryQueueEntryInDatabase } from "../delivery-queue-sqlite-claim.kernel.js";
 import {
   completeLoadedDeliveryQueueEntryInDatabase,
@@ -20,7 +20,7 @@ import type { QueuedDelivery } from "./delivery-queue-types.js";
 import { preparedOutboundPayloads } from "./prepared-batch.js";
 
 export function retireUnsentDeliveryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     id: string;
     producerClaimId: string;
@@ -87,7 +87,7 @@ export function retireUnsentDeliveryInDatabase(
 }
 
 export function ackDeliveryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   id: string,
   requestedStateDir?: string,
   options?: AckDeliveryOptions,
@@ -161,7 +161,7 @@ export function ackDeliveryInDatabase(
 }
 
 export function failPendingDeliveryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     id: string;
     entry: QueuedDelivery;

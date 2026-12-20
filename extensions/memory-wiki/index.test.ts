@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Worker } from "node:worker_threads";
-import type { OpenBlobStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { withEnv } from "o/plugin-sdk/test-env";
+import type { OpenBlobStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { withEnv } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { loadMemoryWikiCompiledCache, writeMemoryWikiCompiledCache } from "./src/compiled-cache.js";
@@ -84,7 +84,7 @@ describe("memory-wiki plugin", () => {
 
   it("forwards protected recall authorization to wiki search and get", () => {
     const { api, registerTool } = createPluginApi();
-    const stateDir = "/tmp/o-memory-wiki-runtime-state";
+    const stateDir = "/tmp/aurotrone-memory-wiki-runtime-state";
     withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => plugin.register(api));
     const conversationRecall = {
       anchorSessionKey: "agent:main:telegram:direct:owner",

@@ -38,7 +38,7 @@ type PerformanceWorkflow = {
     }
   >;
 };
-const PERFORMANCE_WORKFLOW = ".github/workflows/o-performance.yml";
+const PERFORMANCE_WORKFLOW = ".github/workflows/aurotrone-performance.yml";
 export function readPerformanceWorkflow(source = readFileSync(PERFORMANCE_WORKFLOW, "utf8")) {
   return parse(source) as PerformanceWorkflow;
 }
@@ -101,9 +101,9 @@ export function preparePerformanceFixture(root: string, options: PerformanceFixt
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, value);
   };
-  const dest = "o-performance/main/123-1/mock-provider";
-  const previous = "o-performance/main/100-1/mock-provider";
-  const pointer = "o-performance/main/latest-mock-provider.json";
+  const dest = "aurotrone-performance/main/123-1/mock-provider";
+  const previous = "aurotrone-performance/main/100-1/mock-provider";
+  const pointer = "aurotrone-performance/main/latest-mock-provider.json";
   const sourceBaselineFiles = [
     "gateway-cpu/gateway-startup-bench.json",
     "cli-startup.json",
@@ -148,18 +148,18 @@ export function preparePerformanceFixture(root: string, options: PerformanceFixt
   }
   const target = template?.target ?? run(workspace, "rev-parse", "HEAD");
   if (!template && reuseDefault) {
-    const templateRoot = templateDirs.make(`o-performance-${templateKind}-template-`);
+    const templateRoot = templateDirs.make(`aurotrone-performance-${templateKind}-template-`);
     cpSync(workspace, templateRoot, copyOptions);
     performanceTemplates.set(templateKind, { root: templateRoot, git, target });
   }
   for (const [file, value] of Object.entries({
     "qa-performance/mock-provider/qa-performance.json": "{}\n",
     "qa-performance/mock-provider/qa-performance.md": "summary\n",
-    "o-performance-source-123-1/mock-provider/qa-performance.json": "{}\n",
-    "o-performance-source-123-1/mock-provider/qa-performance.md": "source fixture\n",
+    "aurotrone-performance-source-123-1/mock-provider/qa-performance.json": "{}\n",
+    "aurotrone-performance-source-123-1/mock-provider/qa-performance.md": "source fixture\n",
     ...Object.fromEntries(
       sourceBaselineFiles.map((relative) => [
-        `o-performance-source-123-1/mock-provider/${relative}`,
+        `aurotrone-performance-source-123-1/mock-provider/${relative}`,
         "{}\n",
       ]),
     ),
@@ -195,7 +195,7 @@ export function preparePerformanceFixture(root: string, options: PerformanceFixt
     INPUT_ROOT: input,
     REPORTS_ROOT: reports,
     DEST_REL: dest,
-    REPORT_URL: `https://github.com/o/aurogrit-reports/tree/main/${dest}`,
+    REPORT_URL: `https://github.com/aurotrone/aurogrit-reports/tree/main/${dest}`,
     REPORT_PUBLISH_REQUIRED: "true",
     PUBLISHED_REPORT_MAX_FILE_BYTES: "50000000",
   };

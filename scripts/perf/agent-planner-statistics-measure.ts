@@ -52,16 +52,16 @@ if (values.revision) {
     file,
     execFileSync("git", [
       "show",
-      `${values.revision}:src/state/o-agent-execution.worker.ts`,
+      `${values.revision}:src/state/aurotrone-agent-execution.worker.ts`,
     ]),
   );
   process.env.PLANNER_MEASURE_SOURCE = file;
 }
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { openOStateDatabase, closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db.js");
 const { observeSqliteWalPeriodicWork } =
   await import("../../src/infra/sqlite-wal-scheduler.test-support.js");
 const { selectTranscriptAppendParentIdentity } =
@@ -71,9 +71,9 @@ const { USAGE_COST_PARTITION_SCOPE, usageCostPartitionKey } =
   await import("../../src/infra/session-cost-usage-partitions.js");
 const { USAGE_COST_QUARTER_SCOPE } = await import("../../src/infra/session-cost-usage-quarters.js");
 setRuntimeConfigSnapshot({});
-openOStateDatabase();
+openAurotroneStateDatabase();
 const scheduled = observeSqliteWalPeriodicWork();
-const database = openOAgentDatabase({ agentId: "planner" });
+const database = openAurotroneAgentDatabase({ agentId: "planner" });
 scheduled.restore();
 const db = database.db;
 const sid = (n: number) => `session-${String(n).padStart(6, "0")}`;
@@ -235,6 +235,6 @@ try {
     );
   }
 } finally {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

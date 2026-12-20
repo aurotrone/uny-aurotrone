@@ -16,7 +16,7 @@ export async function installExistingNativeDeviceSettings(page: Page): Promise<v
       configurable: true,
       value: {
         messageHandlers: {
-          oDeviceSettings: {
+          aurotroneDeviceSettings: {
             postMessage: () => Promise.resolve(snapshot),
           },
         },

@@ -10,7 +10,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import * as sessionReads from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   ReplyBackendMessageInjectionV2,
   ReplyBackendQueueMessageOptions,
@@ -22,7 +22,7 @@ import { testing } from "../../sessions/session-controller.test-support.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestReplyOperation } from "./reply-run-registry.test-helpers.js";
 import { prepareReplyToolAuthority } from "./reply-tool-authority.js";
 import { createQueueTestRun, toolAuthorityOverlay } from "./reply-tool-authority.test-support.js";
@@ -71,7 +71,7 @@ async function createPolicyOperation(
 ) {
   const { mainAlias } = options;
   const policyKey = `agent:main:${name}-policy`;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { sandbox: { mode: "all" } }, entries: { main: {} } },
     tools: { sandbox: { tools: { deny: ["exec"] } } },
   };
@@ -140,7 +140,7 @@ function attachPreparedNativeBackend(
 it.each(["worker", "compatibility"] as const)(
   "retains supplied %s source policy alongside an overlay through final native admission",
   async (kind) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const source = await createPolicyOperation("source");
       const target = await createPolicyOperation("target");
@@ -212,7 +212,7 @@ it.each([
 ] as const)(
   "retains file policy lineage in $admission admission after $change",
   async ({ change, admission }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const multipleStores = change.startsWith("other-store") || change === "missing-store";
       const store = state.statePath("configured/agents/{agentId}/sessions/sessions.json");

@@ -1,5 +1,5 @@
-import type { ChannelDirectoryAdapter } from "o/plugin-sdk/channel-contract";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import type { ChannelDirectoryAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { inspectMattermostAccount, listMattermostAccountIds } from "./accounts.js";
 import {
   createMattermostClient,

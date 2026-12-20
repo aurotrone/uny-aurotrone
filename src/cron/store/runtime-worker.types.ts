@@ -1,6 +1,6 @@
 import type { SessionEntryCurrentSource } from "../../config/sessions/session-entry-current.types.js";
 import type { CronConfig } from "../../config/types.cron.js";
-import type { LegacyOIdMemberRoleImport } from "../../gateway/o-id/member-source-role-import.js";
+import type { LegacyAurotroneIdMemberRoleImport } from "../../gateway/aurotrone-id/member-source-role-import.js";
 import type {
   OperatorApprovalConsumptionInput,
   OperatorApprovalRecord,
@@ -94,7 +94,7 @@ export type CronExternalStateChange =
   | { kind: "review"; review: NonNullable<CronJob["state"]["review"]> };
 
 export type CronRuntimeMutationInputs = {
-  "cron.importLegacyMemberSources": LegacyOIdMemberRoleImport;
+  "cron.importLegacyMemberSources": LegacyAurotroneIdMemberRoleImport;
   "cron.provisionDefaultProactive": {
     storeKey: string;
     agentId: string;
@@ -191,7 +191,7 @@ type CronScheduleOwnershipFacts = {
 
 export type CronRuntimeMutationContracts = {
   "cron.importLegacyMemberSources": {
-    input: LegacyOIdMemberRoleImport;
+    input: LegacyAurotroneIdMemberRoleImport;
     snapshot: Record<string, never>;
     outcome: { storeKeys: string[] };
   };

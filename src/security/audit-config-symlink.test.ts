@@ -7,7 +7,7 @@ import { AsyncTempCaseFactory } from "./test-temp-cases.js";
 const isWindows = process.platform === "win32";
 
 describe("security audit config symlink findings", () => {
-  const tempCases = new AsyncTempCaseFactory("o-security-audit-config-");
+  const tempCases = new AsyncTempCaseFactory("aurotrone-security-audit-config-");
 
   beforeAll(async () => {
     await tempCases.setup();

@@ -10,7 +10,7 @@ import {
 } from "../process/gateway-work-admission.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,

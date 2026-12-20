@@ -1,6 +1,6 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { ensureSqliteLibrarySelected } from "../infra/bun-sqlite-library.js";
 import { formatDatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics-format.js";
@@ -13,7 +13,7 @@ import type {
 type InspectionOptions = { env?: NodeJS.ProcessEnv };
 
 function collectDatabaseEngineHealthFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   observed: ObservedDatabaseEngines = {},
 ): HealthFinding[] {
   const families = describeDatabaseEngineSelection(cfg);
@@ -36,7 +36,7 @@ function collectDatabaseEngineHealthFindings(
 }
 
 function stateRootFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   inspection: DoctorDatabaseEngineInspection,
 ): HealthFinding[] {
   const selected = describeDatabaseEngineSelection(cfg).find(
@@ -66,14 +66,14 @@ function stateRootFindings(
   return findings;
 }
 
-async function inspect(cfg: OConfig, options: InspectionOptions) {
+async function inspect(cfg: AurotroneConfig, options: InspectionOptions) {
   const { inspectDoctorDatabaseEngines } = await import("./doctor-database-engine-inspection.js");
   const env = options.env ?? process.env;
   return inspectDoctorDatabaseEngines({ config: cfg, stateDir: resolveStateDir(env), env });
 }
 
 function collectInspectionFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   inspection: DoctorDatabaseEngineInspection,
 ) {
   const observed = { ...inspection.observed, state: undefined };
@@ -110,14 +110,14 @@ function collectInspectionFindings(
 }
 
 export async function collectDoctorDatabaseEngineHealthFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: InspectionOptions = {},
 ): Promise<HealthFinding[]> {
   return collectInspectionFindings(cfg, await inspect(cfg, options));
 }
 
 export async function noteDatabaseEngines(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: InspectionOptions = {},
 ): Promise<HealthFinding[]> {
   const inspection = await inspect(cfg, options);

@@ -17,10 +17,10 @@ import {
   type DatabasePathIdentity,
 } from "../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OStateDatabase, StateDatabaseHandle } from "./o-state-db-contract.js";
+import type { AurotroneStateDatabase, StateDatabaseHandle } from "./aurotrone-state-db-contract.js";
 
 const identities = resolveGlobalSingleton(
-  Symbol.for("o.stateNativeIdentities"),
+  Symbol.for("aurotrone.stateNativeIdentities"),
   () => new WeakMap<DatabaseSync, DatabasePathIdentity>(),
 );
 
@@ -101,7 +101,7 @@ export function closeTrackedStateDatabase(database: DatabaseSync): void {
 
 export function closeStateDatabaseHandle(
   database: StateDatabaseHandle,
-  options?: Parameters<OStateDatabase["walMaintenance"]["close"]>[0],
+  options?: Parameters<AurotroneStateDatabase["walMaintenance"]["close"]>[0],
 ): { errors: unknown[]; cleanupPending: boolean } {
   const errors: unknown[] = [];
   if (isPostgresSqlConnection(database.db)) {

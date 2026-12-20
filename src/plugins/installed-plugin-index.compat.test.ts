@@ -23,13 +23,13 @@ afterEach(clearPluginMetadataLifecycleCaches);
 const tempDirs = useStateDatabaseTempDirs();
 
 function createFixture() {
-  const stateDir = tempDirs.make("o-provider-compat-index-");
+  const stateDir = tempDirs.make("aurotrone-provider-compat-index-");
   const pluginDir = path.join(stateDir, PLUGIN_ID);
   fs.mkdirSync(pluginDir, { recursive: true });
   const write = (file: string, text: string) => fs.writeFileSync(path.join(pluginDir, file), text);
   write("index.ts", "throw new Error('metadata must not load runtime');\n");
   write(
-    "o.plugin.json",
+    "aurotrone.plugin.json",
     JSON.stringify({
       id: PLUGIN_ID,
       enabledByDefault: true,

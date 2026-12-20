@@ -1,7 +1,7 @@
 import os from "node:os";
 import type { ChatType } from "../channels/chat-type.js";
 import type { InternalSessionEntry, SessionDeliveryState } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareActiveNodeContext } from "../infra/active-node-context.js";
 import { getMachineDisplayName } from "../infra/machine-name.js";
 import { resolveRuntimeOsLabel } from "../infra/os-summary.js";
@@ -19,7 +19,7 @@ import type { SpawnRequesterConversationSource } from "./spawn-requester-origin.
 import { buildSystemPromptParams, resolveSystemPromptRepoRoot } from "./system-prompt-params.js";
 
 export async function resolveAgentRuntimePrompt(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   workspaceDir?: string;
   cwd?: string;

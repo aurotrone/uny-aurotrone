@@ -9,8 +9,8 @@ export const activityMediaMethods = [
   "sessions.activitySummary.ensure",
 ];
 const activityMediaKey = "agent:main:activity-media-pilot";
-export const activityMediaTrigger = "o-activity-session-media .chat-message-image-button";
-export const activityLightboxImage = "o-image-lightbox img.image";
+export const activityMediaTrigger = "aurotrone-activity-session-media .chat-message-image-button";
+export const activityLightboxImage = "aurotrone-image-lightbox img.image";
 const labels = ["Alpha", "Beta"];
 const pngs = [
   "iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAABXUlEQVR4nO3RUQnDAAAD0VMzFZVSFVM0FdVXEV1ICQfvOwSOz/nTMOoPFEX9gaKoP1AU9QeKov5AUdQfKIr6A0VRf6Ao6g8URf2Boqg/UBT1B4qi/kBR1B8oivoDRVF/oCjqDxRF/YGiqD9QFPUHiqL+QFHUHyiK+gNFUX+gKOoPFMV/547vpecMPM7A4ww8zsDjDDzOwOMMPM7A4ww8zsDjDDzOwOMMPM7A4ww8zsDjDDzOwOMMPM7A4ww8zsDjDDzOwOMMPM7A4ww8zsDjDDzOwOMMPM7A4ww8zsDjDDzOwOMMPM7A4ww8zsDjDDzOwOMMPM7A4ww8zsDjDDzOwOPeG1hvQ/2Boqg/UBT1B4qi/kBR1B8oivoDRVF/oCjqDxRF/YGiqD9QFPUHiqL+QFHUHyiK+gNFUX+gKOoPFEX9gaKoP1AU9QeKov5AUdQfKIr6A0VRf6Ao6g8UdQOwLTJv+4sYWQAAAABJRU5ErkJggg==",
@@ -67,7 +67,7 @@ export function activityMediaFixture(
 export async function waitForActivityMedia(page: Page, mode: ActivityMediaMode) {
   await page.waitForFunction(
     ({ key, mode: mediaMode }) => {
-      const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
       if (
         !gateway?.findRequests("artifacts.list", {
           sessionKey: key,
@@ -77,7 +77,7 @@ export async function waitForActivityMedia(page: Page, mode: ActivityMediaMode) 
       ) {
         return false;
       }
-      const host = document.querySelector("o-activity-session-media");
+      const host = document.querySelector("aurotrone-activity-session-media");
       if (!host) {
         return false;
       }
@@ -105,7 +105,7 @@ export async function waitForActivityMedia(page: Page, mode: ActivityMediaMode) 
 export async function waitForActivityLightbox(page: Page, title = "Activity pilot Alpha") {
   await page.waitForFunction(
     (expectedTitle) => {
-      const image = document.querySelector<HTMLImageElement>("o-image-lightbox img.image");
+      const image = document.querySelector<HTMLImageElement>("aurotrone-image-lightbox img.image");
       return image?.complete && image.naturalWidth === 160 && image.alt === expectedTitle;
     },
     title,
@@ -115,5 +115,5 @@ export async function waitForActivityLightbox(page: Page, title = "Activity pilo
 
 export async function closeActivityLightbox(page: Page) {
   await page.keyboard.press("Escape");
-  await page.locator("o-image-lightbox").waitFor({ state: "detached" });
+  await page.locator("aurotrone-image-lightbox").waitFor({ state: "detached" });
 }

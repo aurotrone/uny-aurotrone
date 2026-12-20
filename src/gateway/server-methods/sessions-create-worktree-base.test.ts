@@ -17,11 +17,11 @@ import * as cloneRuntime from "../../projects/project-clone-runtime.js";
 import { refreshProjectClone } from "../../projects/project-clone.js";
 import { registerProjectRegistry, removeProjectRegistry } from "../../projects/project-registry.js";
 import { registerClonedProjectRegistry } from "../../projects/project-registry.test-support.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import {
   controlUiClient,
   initializeRepository,
@@ -62,7 +62,7 @@ const sendRun = (
   options: Parameters<typeof directSessionReq>[2],
 ) => requestOk("chat.send", { agentId: "main", sessionKey, message, idempotencyKey }, options);
 const gitUrl = "https://github.com/aurotrone/aurotrone.git";
-const alternatePort = "https://github.com:8443/o/o.git";
+const alternatePort = "https://github.com:8443/aurotrone/aurotrone.git";
 const otherOrigin = "https://github.com/example/other.git";
 const skippedWarning =
   "Repository setup was skipped because Aurotrone could not verify the selected repository. Check the repository and its Git origin before requesting a new worktree.";
@@ -175,9 +175,9 @@ test.each([
 );
 
 test.each([
-  { id: "o-control-ui", mode: "webchat" },
-  { id: "o-linux", mode: "ui" },
-  { id: "o-browser-copilot", mode: "webchat" },
+  { id: "aurotrone-control-ui", mode: "webchat" },
+  { id: "aurotrone-linux", mode: "ui" },
+  { id: "aurotrone-browser-copilot", mode: "webchat" },
   { id: "test", mode: "test" },
 ] as const)("keeps $id worktree placement without requesting setup", async (info) => {
   const { workspace, storePath } = await workspaceFixture("placed-worktree");
@@ -256,7 +256,7 @@ test.each([
 );
 
 async function workspaceFixture(name: string, sandbox = false) {
-  const root = tempDirs.make(`o-session-${name}-`);
+  const root = tempDirs.make(`aurotrone-session-${name}-`);
   const workspace = await initializeRepository(root, "workspace");
   testState.agentConfig = { workspace, ...(sandbox ? { sandbox: { mode: "all" as const } } : {}) };
   return { root, workspace, ...(await createSessionStoreDir()) };
@@ -335,8 +335,8 @@ vi.mock("../../projects/project-clone.js", async (importOriginal) => {
 afterEach(async () => {
   projectCloneMocks.materialize.mockReset();
   dispatchInboundMessageMock.mockReset();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 
@@ -426,7 +426,7 @@ test.each(["fresh", "retry"] as const)(
   },
 );
 test("remote retry refresh does not mutate a registered project checkout", async () => {
-  const root = tempDirs.make("o-session-registered-project-refresh-");
+  const root = tempDirs.make("aurotrone-session-registered-project-refresh-");
   const { publisher, upstream, projectRoot } = await cloneFixture(root);
   const project = await registerProjectRegistry({ path: projectRoot, name: "Registered" });
 
@@ -560,7 +560,7 @@ test.each([
         } else if (project === "local launch") {
           const included = path.join(root, "destination.config");
           await git(repo, "config", "--file", included, "remote.origin.url", otherOrigin);
-          await git(repo, "config", "includeIf.onbranch:o/**.path", included);
+          await git(repo, "config", "includeIf.onbranch:aurotrone/**.path", included);
           expect((await git(repo, "remote")).stdout.trim()).toBe("");
           expect(
             (await git(args[3].worktreePath, "remote", "get-url", "origin")).stdout.trim(),
@@ -618,9 +618,9 @@ test.each([
 test.each([
   { origin: "https:github.com/aurotrone/aurotrone.git", transport: "ssh", allowed: false },
   { origin: "https:/github.com/aurotrone/aurotrone.git", transport: "ssh", allowed: false },
-  { origin: "https://github.com:443/O/O", transport: "https", allowed: true },
-  { origin: "git@github.com:O/O.git", transport: "ssh", allowed: true },
-  { origin: "ssh://git@github.com:22/o/o.git", transport: "ssh", allowed: true },
+  { origin: "https://github.com:443/Aurotrone/Aurotrone", transport: "https", allowed: true },
+  { origin: "git@github.com:Aurotrone/Aurotrone.git", transport: "ssh", allowed: true },
+  { origin: "ssh://git@github.com:22/aurotrone/aurotrone.git", transport: "ssh", allowed: true },
   { origin: gitUrl, transport: "https", allowed: false },
 ] as const)(
   "managed setup checks the Git transport and branch configuration for $origin",
@@ -642,7 +642,7 @@ test.each([
     if (branchRewrite) {
       const included = path.join(root, "branch.config");
       await git(repo, "config", "--file", included, `url.${otherOrigin}.insteadOf`, gitUrl);
-      await git(repo, "config", "includeIf.onbranch:o/**.path", included);
+      await git(repo, "config", "includeIf.onbranch:aurotrone/**.path", included);
     }
     const selected = await registerClonedProjectRegistry({
       path: repo,
@@ -740,7 +740,7 @@ test.each([
   { origin: "wrong", nested: false, allowed: false },
   { origin: "review", nested: true, allowed: false },
   { origin: "main", nested: false, allowed: false },
-  { origin: "o/**", nested: true, allowed: false },
+  { origin: "aurotrone/**", nested: true, allowed: false },
   { origin: "conflicting registrations", nested: false, allowed: false },
   { origin: "matching", nested: true, allowed: true },
   { origin: "linked only", nested: false, allowed: true },
@@ -771,7 +771,7 @@ test.each([
         });
       }
     }
-    if (origin === "review" || origin === "main" || origin === "o/**") {
+    if (origin === "review" || origin === "main" || origin === "aurotrone/**") {
       const include = path.join(workspace, "rewrite.config");
       await git(repo, "config", "--file", include, `url.${otherOrigin}.insteadOf`, gitUrl);
       await git(repo, "config", `includeIf.onbranch:${origin}.path`, include);
@@ -815,11 +815,11 @@ test.each([
         spawnedCwd: nested ? path.join(owned!.path, "app") : owned!.path,
         worktree: { repoRoot: repo, canonicalWorkspaceDir: cwd },
       });
-      if (origin === "review" || origin === "main" || origin === "o/**") {
+      if (origin === "review" || origin === "main" || origin === "aurotrone/**") {
         for (const [directory, branch] of [
           [repo, "main"],
           [linked, "review"],
-          [owned!.path, "o/**"],
+          [owned!.path, "aurotrone/**"],
         ] as const) {
           expect((await git(directory, "remote", "get-url", "origin")).stdout.trim()).toBe(
             origin === branch ? otherOrigin : gitUrl,
@@ -1095,7 +1095,7 @@ test.each(["local", "remote", "incognito"] as const)(
     const { workspace, storePath: durablePath } = await workspaceFixture("pinned-worktree-base");
     const incognito = source === "incognito";
     const storePath = incognito
-      ? resolveIncognitoOAgentSqlitePath({ agentId: "main" })
+      ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })
       : durablePath;
     await git(workspace, "branch", "base");
     const acceptedCommit = (await git(workspace, "rev-parse", "base")).stdout.trim();
@@ -1166,7 +1166,7 @@ test.each(["local", "remote", "incognito"] as const)(
 );
 
 test("sessions.create recovers a failed worktree in the same session with an explicit project", async () => {
-  const root = tempDirs.make("o-session-worktree-source-recovery-");
+  const root = tempDirs.make("aurotrone-session-worktree-source-recovery-");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(workspace);
   await execFileAsync("git", ["init", "-b", "main", workspace]);

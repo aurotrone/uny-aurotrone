@@ -305,7 +305,7 @@ public enum GatewayTLSStore {
         case unavailable
     }
 
-    private static let baseKeychainService = "ai.o.tls-pinning"
+    private static let baseKeychainService = "ai.aurotrone.tls-pinning"
     private static let keychainNamespace = Mutex(GatewayTLSKeychainNamespaceState())
     private static var keychainService: String {
         self.keychainNamespace.withLock { $0.service(base: self.baseKeychainService) }

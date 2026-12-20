@@ -4,7 +4,7 @@ import {
   resolveAgentModelTimeoutMsValue,
 } from "../../config/model-input.js";
 import type { AgentToolModelConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveProviderAuthScope } from "../../plugins/provider-auth-scope.js";
 import {
   ensureAuthProfileStoreWithoutExternalProfilesAsync,
@@ -39,10 +39,10 @@ type OpenAiImageMediaCandidateDecision =
   | { kind: "drop" };
 
 export function applyAgentDefaultModelConfig(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   key: "imageModel" | "image" | "video" | "music",
   modelConfig: ToolModelConfig,
-): OConfig | undefined {
+): AurotroneConfig | undefined {
   if (!cfg) {
     return undefined;
   }
@@ -66,13 +66,13 @@ export function hasToolModelConfig(model: ToolModelConfig | undefined): boolean 
   );
 }
 
-export function resolveDefaultModelRef(cfg?: OConfig): ModelRef | undefined {
+export function resolveDefaultModelRef(cfg?: AurotroneConfig): ModelRef | undefined {
   return cfg ? resolveConfiguredModelRef({ cfg, defaultProvider: DEFAULT_PROVIDER }) : undefined;
 }
 
 export function hasAuthForProvider(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
   runtimeLookup?: RuntimeProviderAuthLookup;
@@ -198,7 +198,7 @@ function overlayExternalCliAuthStoreForProvider(params: {
 
 function hasAuthProfileTypeInStore(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: AuthProfileStore;
   type: AuthProfileCredential["type"] | readonly AuthProfileCredential["type"][];
 }): boolean {
@@ -212,7 +212,7 @@ function hasAuthProfileTypeInStore(params: {
 
 function hasAuthProfileTypeForProvider(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   authStore?: AuthProfileStore;
   includeExternalCli?: boolean;
   type: AuthProfileCredential["type"] | readonly AuthProfileCredential["type"][];
@@ -233,7 +233,7 @@ function hasAuthProfileTypeForProvider(params: {
 
 function hasDirectProviderApiKeyAuthForTool(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
   modelApi?: string;
@@ -264,7 +264,7 @@ function hasDirectProviderApiKeyAuthForTool(params: {
 
 function resolveDirectProviderEntryAuthFromProfileReference(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   authStore?: AuthProfileStore;
 }): boolean | undefined {
   const resolveFromStore = (store: AuthProfileStore): boolean | undefined => {
@@ -301,7 +301,7 @@ function resolveDirectProviderEntryAuthFromProfileReference(params: {
 }
 
 export function resolveOpenAiImageMediaCandidate(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
   openAiModel: string;
@@ -371,7 +371,7 @@ export function coerceToolModelConfig(model?: AgentToolModelConfig): ToolModelCo
 
 export function buildToolModelConfigFromCandidates(params: {
   explicit: ToolModelConfig;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
   candidates: Array<string | null | undefined>;

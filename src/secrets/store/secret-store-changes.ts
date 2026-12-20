@@ -5,7 +5,7 @@ import { classifyHiddenGitHubStoreName } from "./secret-store-github-names.js";
 
 type SecretStoreChange = { databasePath: string; githubOAuth: boolean };
 const listeners = resolveGlobalSet<(change: SecretStoreChange) => void>(
-  Symbol.for("o.secretStoreChanges"),
+  Symbol.for("aurotrone.secretStoreChanges"),
   "close-and-restart",
 );
 

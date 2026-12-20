@@ -83,7 +83,7 @@ suite.define(() => {
       await waitForControlUiRoute(page, { routeId: "custodian", search: "?onboarding=1" });
 
       await page.evaluate(() =>
-        window.oControlUi!.navigate("new-session", {
+        window.aurotroneControlUi!.navigate("new-session", {
           pathname: "/new",
           search: "?onboarding=1",
           hash: "",
@@ -95,7 +95,7 @@ suite.define(() => {
       expect(await gateway.getRequests("migrations.memory.plan")).toHaveLength(0);
       expect(await page.getByText("Bring your agent memory with you").count()).toBe(0);
 
-      await page.evaluate(() => window.oControlUi!.navigate("memory-import"));
+      await page.evaluate(() => window.aurotroneControlUi!.navigate("memory-import"));
       await gateway.waitForRequest("migrations.memory.plan");
       const provider = page.locator('[data-provider-id="codex"]');
       await provider.getByText("/synthetic/codex", { exact: true }).waitFor();

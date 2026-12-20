@@ -15,7 +15,7 @@ import {
   type DiscoveryProjection,
   type GrantInventory,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { ClientTrust, DeliveryEvidence, DeliveryHead, SetupRequest } from "./client-trust.js";
 import { matchesInventory, type LiveGrantSource } from "./joint-binding.js";
 

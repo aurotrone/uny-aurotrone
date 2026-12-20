@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { expect, vi, type Mock } from "vitest";
 import { createZeroUsageFixture } from "../agents/test-helpers/usage-fixtures.js";
 import type { SubsystemLogger } from "../logging/subsystem.js";

@@ -1,19 +1,19 @@
 import Foundation
 import Security
 
-public struct OIDOwnerDeviceKeys: Sendable {
-    public let device: OIDNodeIdentity
-    public let peer: OIDNodeIdentity
-    public let node: OIDNodeIdentity?
+public struct AurotroneIDOwnerDeviceKeys: Sendable {
+    public let device: AurotroneIDNodeIdentity
+    public let peer: AurotroneIDNodeIdentity
+    public let node: AurotroneIDNodeIdentity?
 
-    public init(device: OIDNodeIdentity, peer: OIDNodeIdentity, node: OIDNodeIdentity?) {
+    public init(device: AurotroneIDNodeIdentity, peer: AurotroneIDNodeIdentity, node: AurotroneIDNodeIdentity?) {
         self.device = device
         self.peer = peer
         self.node = node
     }
 }
 
-public enum OIDOwnerEnrollmentError: Error, Sendable, Equatable {
+public enum AurotroneIDOwnerEnrollmentError: Error, Sendable, Equatable {
     case denied
     case expired
     case kitInvalid
@@ -21,27 +21,27 @@ public enum OIDOwnerEnrollmentError: Error, Sendable, Equatable {
     case handoffInvalid
 }
 
-public struct OIDOwnerEnrolled: Sendable, Equatable {
+public struct AurotroneIDOwnerEnrolled: Sendable, Equatable {
     public let hostname: String
     public let auroID: String
     public let rootFingerprint: String
     public var memberRole: String?
 }
 
-public struct OIDOwnerEnrollmentClient: Sendable {
+public struct AurotroneIDOwnerEnrollmentClient: Sendable {
     static let ownerCapabilities = ["approve_device", "bind", "invite", "manage_members"]
 
-    private let discovery: OIDDiscoveryAccount
-    private let deviceStore: any OIDNodeTrustStore
-    private let nodeStore: (any OIDNodeTrustStore)?
+    private let discovery: AurotroneIDDiscoveryAccount
+    private let deviceStore: any AurotroneIDNodeTrustStore
+    private let nodeStore: (any AurotroneIDNodeTrustStore)?
     private let now: @Sendable () -> Int64
     private let sleep: @Sendable (UInt64) async throws -> Void
 
     public init(
         discoveryOrigin: URL,
-        deviceStore: any OIDNodeTrustStore,
-        nodeStore: (any OIDNodeTrustStore)?,
-        http: any OIDNodeEnrollmentHTTP = OIDNodeEnrollmentURLSession(),
+        deviceStore: any AurotroneIDNodeTrustStore,
+        nodeStore: (any AurotroneIDNodeTrustStore)?,
+        http: any AurotroneIDNodeEnrollmentHTTP = AurotroneIDNodeEnrollmentURLSession(),
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
         sleep: @escaping @Sendable (UInt64) async throws -> Void = { try await Task.sleep(nanoseconds: $0) })
     {
@@ -53,17 +53,17 @@ public struct OIDOwnerEnrollmentClient: Sendable {
     }
 
     public func approveFromDevice(
-        session: OIDDiscoverySession,
-        auro: OIDDiscoveryAuro,
-        keys: OIDOwnerDeviceKeys,
+        session: AurotroneIDDiscoverySession,
+        auro: AurotroneIDDiscoveryAuro,
+        keys: AurotroneIDOwnerDeviceKeys,
         label: String,
-        node: OIDNodeEnrollmentDescription?,
+        node: AurotroneIDNodeEnrollmentDescription?,
         onCode: @escaping @Sendable (String) async -> Void,
-        confirmed: @escaping @Sendable () async -> Bool?) async throws -> OIDOwnerEnrolled
+        confirmed: @escaping @Sendable () async -> Bool?) async throws -> AurotroneIDOwnerEnrolled
     {
         try await self.discovery.bindDevice(session, device: keys.device, peer: keys.peer, label: label)
-        let requestID = OIDNodeIdentity.hex(Self.random(16))
-        let attempt = OIDSASNewDevice(
+        let requestID = AurotroneIDNodeIdentity.hex(Self.random(16))
+        let attempt = AurotroneIDSASNewDevice(
             start: Self.sasStart(requestID: requestID, auroID: auro.id, keys: keys, label: label, node: node),
             requestID: requestID)
         let recipient = Self.member(auro) ? "self" : "owners"
@@ -76,7 +76,7 @@ public struct OIDOwnerEnrollmentClient: Sendable {
             ]))
         let deadline = self.now() + 330
         var cursor: String?
-        var accepted: (sas: OIDSASNewDevice.Accepted, approver: String)?
+        var accepted: (sas: AurotroneIDSASNewDevice.Accepted, approver: String)?
         var sealed: (nonce: String, ciphertext: String)?
         while self.now() < deadline {
             if let current = accepted, let box = sealed {
@@ -84,10 +84,10 @@ public struct OIDOwnerEnrollmentClient: Sendable {
                 case nil: break
                 case false?:
                     try? await self.abort(attempt, to: current.approver, session: session, auro: auro, keys: keys)
-                    throw OIDOwnerEnrollmentError.denied
+                    throw AurotroneIDOwnerEnrollmentError.denied
                 case true?:
                     guard let handoff = current.sas.open(nonce: box.nonce, ciphertext: box.ciphertext) else {
-                        throw OIDOwnerEnrollmentError.handoffInvalid
+                        throw AurotroneIDOwnerEnrollmentError.handoffInvalid
                     }
                     let root = try Self.verifyHandoff(handoff, auro: auro, keys: keys)
                     return try await self.awaitAdmission(
@@ -95,18 +95,18 @@ public struct OIDOwnerEnrollmentClient: Sendable {
                 }
             } else if let current = accepted, await confirmed() == false {
                 try? await self.abort(attempt, to: current.approver, session: session, auro: auro, keys: keys)
-                throw OIDOwnerEnrollmentError.denied
+                throw AurotroneIDOwnerEnrollmentError.denied
             }
             let (messages, next) = try await self.discovery.receive(
                 session, device: keys.device, auroID: auro.id, after: cursor, wait: sealed == nil ? 10 : 1)
             cursor = next ?? cursor
             for mail in messages where mail.kind == "enrollment" && mail.requestID == attempt.requestID {
                 switch mail.step ?? "" {
-                case "abort": throw OIDOwnerEnrollmentError.denied
+                case "abort": throw AurotroneIDOwnerEnrollmentError.denied
                 case "accept" where accepted == nil:
                     guard let ephemeral = mail.data["eph_pub"], let approver = mail.data["device_pub"],
                           let current = try? attempt.accepted(ephemeralE: ephemeral, devicePubE: approver),
-                          let approverFingerprint = try? OIDStatement.fingerprint(approver)
+                          let approverFingerprint = try? AurotroneIDStatement.fingerprint(approver)
                     else { continue }
                     accepted = (current, approverFingerprint)
                     await onCode(current.code)
@@ -124,15 +124,15 @@ public struct OIDOwnerEnrollmentClient: Sendable {
                 }
             }
         }
-        throw OIDOwnerEnrollmentError.expired
+        throw AurotroneIDOwnerEnrollmentError.expired
     }
 
     private func abort(
-        _ attempt: OIDSASNewDevice,
+        _ attempt: AurotroneIDSASNewDevice,
         to approver: String,
-        session: OIDDiscoverySession,
-        auro: OIDDiscoveryAuro,
-        keys: OIDOwnerDeviceKeys) async throws
+        session: AurotroneIDDiscoverySession,
+        auro: AurotroneIDDiscoveryAuro,
+        keys: AurotroneIDOwnerDeviceKeys) async throws
     {
         try await self.discovery.send(
             session, device: keys.device, auroID: auro.id, to: approver, payload: .object([
@@ -145,25 +145,25 @@ public struct OIDOwnerEnrollmentClient: Sendable {
 
     public func approveWithRecoveryKit(
         _ kitText: String,
-        session: OIDDiscoverySession,
-        auro: OIDDiscoveryAuro,
-        keys: OIDOwnerDeviceKeys,
+        session: AurotroneIDDiscoverySession,
+        auro: AurotroneIDDiscoveryAuro,
+        keys: AurotroneIDOwnerDeviceKeys,
         label: String,
-        node: OIDNodeEnrollmentDescription?) async throws -> OIDOwnerEnrolled
+        node: AurotroneIDNodeEnrollmentDescription?) async throws -> AurotroneIDOwnerEnrolled
     {
-        let root: OIDNodeIdentity
-        do { root = try OIDRecoveryKit.root(kitText) } catch { throw OIDOwnerEnrollmentError.kitInvalid }
-        let rootFingerprint = try OIDStatement.fingerprint(root.signingKey)
+        let root: AurotroneIDNodeIdentity
+        do { root = try AurotroneIDRecoveryKit.root(kitText) } catch { throw AurotroneIDOwnerEnrollmentError.kitInvalid }
+        let rootFingerprint = try AurotroneIDStatement.fingerprint(root.signingKey)
         let deadline = self.now() + 120
         var seq: Int64
         do {
             seq = try await self.snapshotSequence(session: session, auro: auro, rootFingerprint: rootFingerprint)
-        } catch OIDNodeEnrollmentError.rootMismatch {
-            throw OIDOwnerEnrollmentError.wrongKit
+        } catch AurotroneIDNodeEnrollmentError.rootMismatch {
+            throw AurotroneIDOwnerEnrollmentError.wrongKit
         }
         try await self.discovery.bindDevice(session, device: keys.device, peer: keys.peer, label: label)
-        guard self.now() < deadline else { throw OIDOwnerEnrollmentError.expired }
-        let cert = try OIDStatement.sign(
+        guard self.now() < deadline else { throw AurotroneIDOwnerEnrollmentError.expired }
+        let cert = try AurotroneIDStatement.sign(
             "OwnerDeviceCert",
             body: .object([
                 "device_pub": .string(keys.device.signingKey),
@@ -176,7 +176,7 @@ public struct OIDOwnerEnrollmentClient: Sendable {
                 "root_epoch": .integer(1),
             ]),
             signer: root)
-        let ownFingerprint = try OIDStatement.fingerprint(keys.device.signingKey)
+        let ownFingerprint = try AurotroneIDStatement.fingerprint(keys.device.signingKey)
         try await self.sendRootChange(
             cert: cert,
             seq: seq + 1,
@@ -204,15 +204,15 @@ public struct OIDOwnerEnrollmentClient: Sendable {
             cursor = next ?? cursor
             for mail in messages where seen.insert(mail.id).inserted {
                 guard mail.kind == "notice", mail.event == "seq_conflict", mail.to == ownFingerprint,
-                      let text = mail.ref, OIDNodeEnrollmentLink.matches(text, "^(0|[1-9][0-9]{0,14})$"),
+                      let text = mail.ref, AurotroneIDNodeEnrollmentLink.matches(text, "^(0|[1-9][0-9]{0,14})$"),
                       let ref = Int64(text), ref >= signedSeq else { continue }
                 pendingRef = max(pendingRef ?? ref, ref)
             }
             guard let ref = pendingRef else { continue }
-            guard retries < 3 else { throw OIDOwnerEnrollmentError.expired }
+            guard retries < 3 else { throw AurotroneIDOwnerEnrollmentError.expired }
             seq = try await self.snapshotSequence(session: session, auro: auro, rootFingerprint: rootFingerprint)
             guard seq >= ref else { continue }
-            guard self.now() < deadline else { throw OIDOwnerEnrollmentError.expired }
+            guard self.now() < deadline else { throw AurotroneIDOwnerEnrollmentError.expired }
             try await self.sendRootChange(
                 cert: cert,
                 seq: seq + 1,
@@ -225,20 +225,20 @@ public struct OIDOwnerEnrollmentClient: Sendable {
             retries += 1
             pendingRef = nil
         }
-        throw OIDOwnerEnrollmentError.expired
+        throw AurotroneIDOwnerEnrollmentError.expired
     }
 
     private func sendRootChange(
-        cert: OIDCanonicalJSON,
+        cert: AurotroneIDCanonicalJSON,
         seq: Int64,
-        root: OIDNodeIdentity,
-        target: (session: OIDDiscoverySession, auro: OIDDiscoveryAuro),
-        keys: OIDOwnerDeviceKeys,
+        root: AurotroneIDNodeIdentity,
+        target: (session: AurotroneIDDiscoverySession, auro: AurotroneIDDiscoveryAuro),
+        keys: AurotroneIDOwnerDeviceKeys,
         label: String,
-        node: OIDNodeEnrollmentDescription?) async throws
+        node: AurotroneIDNodeEnrollmentDescription?) async throws
     {
         let (session, auro) = target
-        let change = try OIDStatement.sign(
+        let change = try AurotroneIDStatement.sign(
             "MembershipChange",
             body: Self.addOwnerDevice(
                 auroID: auro.id,
@@ -259,13 +259,13 @@ public struct OIDOwnerEnrollmentClient: Sendable {
     static func addOwnerDevice(
         auroID: String,
         seq: Int64,
-        cert: OIDCanonicalJSON,
-        nodeKey: OIDNodeIdentity?,
+        cert: AurotroneIDCanonicalJSON,
+        nodeKey: AurotroneIDNodeIdentity?,
         label: String,
-        node: OIDNodeEnrollmentDescription?,
-        issuedAt: Int64) -> OIDCanonicalJSON
+        node: AurotroneIDNodeEnrollmentDescription?,
+        issuedAt: Int64) -> AurotroneIDCanonicalJSON
     {
-        var target: [String: OIDCanonicalJSON] = ["op": .string("add_owner_device"), "cert": cert]
+        var target: [String: AurotroneIDCanonicalJSON] = ["op": .string("add_owner_device"), "cert": cert]
         if let nodeKey, let node {
             target["node"] = .object([
                 "peer_key": .string(nodeKey.peerKey),
@@ -284,11 +284,11 @@ public struct OIDOwnerEnrollmentClient: Sendable {
     static func sasStart(
         requestID: String,
         auroID: String,
-        keys: OIDOwnerDeviceKeys,
+        keys: AurotroneIDOwnerDeviceKeys,
         label: String,
-        node: OIDNodeEnrollmentDescription?) -> OIDCanonicalJSON
+        node: AurotroneIDNodeEnrollmentDescription?) -> AurotroneIDCanonicalJSON
     {
-        var fields: [String: OIDCanonicalJSON] = [
+        var fields: [String: AurotroneIDCanonicalJSON] = [
             "request_id": .string(requestID),
             "auro_id": .string(auroID),
             "device_pub": .string(keys.device.signingKey),
@@ -301,40 +301,40 @@ public struct OIDOwnerEnrollmentClient: Sendable {
         return .object(fields)
     }
 
-    static func member(_ auro: OIDDiscoveryAuro) -> Bool {
+    static func member(_ auro: AurotroneIDDiscoveryAuro) -> Bool {
         auro.relationship == "member"
     }
 
     static func verifyHandoff(
-        _ handoff: OIDCanonicalJSON,
-        auro: OIDDiscoveryAuro,
-        keys: OIDOwnerDeviceKeys) throws -> String
+        _ handoff: AurotroneIDCanonicalJSON,
+        auro: AurotroneIDDiscoveryAuro,
+        keys: AurotroneIDOwnerDeviceKeys) throws -> String
     {
         do {
             let fields = try handoff.fields(["root_pub", "binding", "cert"])
             let root = try fields["root_pub"]!.text()
-            let binding = try OIDNodeTrust.envelope(fields["binding"]!, type: "ServerBinding", signer: root)
+            let binding = try AurotroneIDNodeTrust.envelope(fields["binding"]!, type: "ServerBinding", signer: root)
                 .fields(["auro_id", "hostname", "k_srv", "k_gw", "binding_seq", "root_epoch", "issued_at"])
             guard try binding["auro_id"]!.text() == auro.id, try binding["hostname"]!.text() == auro.hostname
-            else { throw OIDOwnerEnrollmentError.handoffInvalid }
+            else { throw AurotroneIDOwnerEnrollmentError.handoffInvalid }
             if Self.member(auro) {
-                guard fields["cert"] == .null else { throw OIDOwnerEnrollmentError.handoffInvalid }
-                return try OIDStatement.fingerprint(root)
+                guard fields["cert"] == .null else { throw AurotroneIDOwnerEnrollmentError.handoffInvalid }
+                return try AurotroneIDStatement.fingerprint(root)
             }
             let cert = try fields["cert"]!.fields(["v", "type", "body", "signer", "alg", "sig"])["body"]!
                 .fields(["device_pub", "peer_keys", "label", "scope", "caps", "issued_at", "expires_at", "root_epoch"])
             guard try cert["device_pub"]!.text() == keys.device.signingKey,
                   try cert["peer_keys"]!.list() == [.string(keys.peer.peerKey)]
-            else { throw OIDOwnerEnrollmentError.handoffInvalid }
-            return try OIDStatement.fingerprint(root)
-        } catch is OIDNodeEnrollmentError {
-            throw OIDOwnerEnrollmentError.handoffInvalid
+            else { throw AurotroneIDOwnerEnrollmentError.handoffInvalid }
+            return try AurotroneIDStatement.fingerprint(root)
+        } catch is AurotroneIDNodeEnrollmentError {
+            throw AurotroneIDOwnerEnrollmentError.handoffInvalid
         }
     }
 
     private func snapshotSequence(
-        session: OIDDiscoverySession,
-        auro: OIDDiscoveryAuro,
+        session: AurotroneIDDiscoverySession,
+        auro: AurotroneIDDiscoveryAuro,
         rootFingerprint: String) async throws -> Int64
     {
         let response = try await self.discovery.descriptorAndSnapshot(session, auroID: auro.id)
@@ -345,7 +345,7 @@ public struct OIDOwnerEnrollmentClient: Sendable {
             discoveryOrigin: self.discovery.origin,
             response: response,
             now: self.now()))
-        return try await OIDNodeTrust.verifiedSnapshotSequence(
+        return try await AurotroneIDNodeTrust.verifiedSnapshotSequence(
             response: response,
             hostname: auro.hostname,
             auroID: auro.id,
@@ -356,11 +356,11 @@ public struct OIDOwnerEnrollmentClient: Sendable {
     }
 
     private func awaitAdmission(
-        session: OIDDiscoverySession,
-        auro: OIDDiscoveryAuro,
+        session: AurotroneIDDiscoverySession,
+        auro: AurotroneIDDiscoveryAuro,
         rootFingerprint: String,
-        keys: OIDOwnerDeviceKeys,
-        until deadline: Int64) async throws -> OIDOwnerEnrolled
+        keys: AurotroneIDOwnerDeviceKeys,
+        until deadline: Int64) async throws -> AurotroneIDOwnerEnrolled
     {
         while self.now() < deadline {
             if let enrolled = try await self.admitted(
@@ -373,14 +373,14 @@ public struct OIDOwnerEnrollmentClient: Sendable {
             }
             try await self.sleep(3_000_000_000)
         }
-        throw OIDOwnerEnrollmentError.expired
+        throw AurotroneIDOwnerEnrollmentError.expired
     }
 
     private func admitted(
-        session: OIDDiscoverySession,
-        auro: OIDDiscoveryAuro,
+        session: AurotroneIDDiscoverySession,
+        auro: AurotroneIDDiscoveryAuro,
         rootFingerprint: String,
-        keys: OIDOwnerDeviceKeys) async throws -> OIDOwnerEnrolled?
+        keys: AurotroneIDOwnerDeviceKeys) async throws -> AurotroneIDOwnerEnrolled?
     {
         let response = try await self.discovery.descriptorAndSnapshot(session, auroID: auro.id)
         try await self.deviceStore.prepareEnrollment(.init(
@@ -390,7 +390,7 @@ public struct OIDOwnerEnrollmentClient: Sendable {
             discoveryOrigin: self.discovery.origin,
             response: response,
             now: self.now()))
-        let device = try await OIDNodeTrust.assessDevice(
+        let device = try await AurotroneIDNodeTrust.assessDevice(
             response: response,
             hostname: auro.hostname,
             pin: (auro.id, rootFingerprint),
@@ -406,7 +406,7 @@ public struct OIDOwnerEnrollmentClient: Sendable {
         case let .failure(error): throw error
         case let .success(target):
             if let nodeStore, let node = keys.node {
-                let nodeTarget = try OIDNodeTrust.assessDevice(
+                let nodeTarget = try AurotroneIDNodeTrust.assessDevice(
                     response: response,
                     hostname: auro.hostname,
                     pin: (auro.id, rootFingerprint),
@@ -418,7 +418,7 @@ public struct OIDOwnerEnrollmentClient: Sendable {
                 try await nodeStore.commit(listed)
             }
             let role = try Self.member(auro)
-                ? OIDMemberJoinClient.role(of: keys.peer.peerKey, in: response) : nil
+                ? AurotroneIDMemberJoinClient.role(of: keys.peer.peerKey, in: response) : nil
             try await self.deviceStore.commit(target)
             return .init(
                 hostname: auro.hostname, auroID: auro.id, rootFingerprint: rootFingerprint, memberRole: role)

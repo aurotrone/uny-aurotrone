@@ -1,12 +1,12 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.ui.controlUiOriginRule
-import ai.o.app.ui.desktopUrl
-import ai.o.app.ui.sessionDashboardUrl
-import ai.o.app.ui.terminalUrl
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.ui.controlUiOriginRule
+import ai.aurotrone.app.ui.desktopUrl
+import ai.aurotrone.app.ui.sessionDashboardUrl
+import ai.aurotrone.app.ui.terminalUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -122,12 +122,12 @@ class GatewayControlPageContextPathTest {
   fun controlPageBasePreservesNormalizedGatewayContextPaths() {
     val cases =
       listOf(
-        GatewayEndpoint.manual("gateway.example", 443, true, "o-gw") to
-          "https://gateway.example:443/o-gw",
+        GatewayEndpoint.manual("gateway.example", 443, true, "aurotrone-gw") to
+          "https://gateway.example:443/aurotrone-gw",
         GatewayEndpoint.manual("gateway.example", 443, true, "/tenant%2Fgateway%20west") to
           "https://gateway.example:443/tenant%2Fgateway%20west",
-        GatewayEndpoint.manual("gateway.example", 443, true, "//o") to
-          "https://gateway.example:443//o",
+        GatewayEndpoint.manual("gateway.example", 443, true, "//aurotrone") to
+          "https://gateway.example:443//aurotrone",
         GatewayEndpoint.manual("gateway.example", 443, true, "/") to
           "https://gateway.example:443",
         GatewayEndpoint.manual("::1", 18789, false, "/gateway") to

@@ -1,6 +1,6 @@
 import { persistedNodeHostStats, type NodeHostStats } from "../shared/node-host-stats.js";
 import { resolveMissingRequestedScope } from "../shared/operator-scope-compat.js";
-import type { OStateDatabase } from "../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import type { NodePairingPendingSnapshot } from "./device-pairing-admission.types.js";
 import { devicePairingMutation } from "./device-pairing-dispatch.worker.js";
@@ -32,7 +32,7 @@ import type { PairedDevice } from "./device-pairing.types.js";
 import { resolveNodePairApprovalScopes } from "./node-pairing-authz.js";
 
 function mutatePairedDevices<T>(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   operate: (paired: Record<string, PairedDevice>) => { value: T; persist: boolean },
 ): T {
   const state = readDevicePairingStoreStateFromDatabase(database.db);

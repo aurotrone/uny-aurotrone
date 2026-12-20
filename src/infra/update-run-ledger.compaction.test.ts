@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as state from "../state/o-state-db.js";
+import * as state from "../state/aurotrone-state-db.js";
 import * as ledger from "./update-run-ledger.js";
 import { updateOwedStepRow } from "./update-run-owed-step.js";
 import { updateRunStepsFromResultStep } from "./update-run-step.js";
@@ -8,12 +8,12 @@ import { updateRunLedgerSchema } from "./update-run-write.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await state.closeOStateDatabaseAsync();
-  state.closeOStateDatabaseForTest();
+  await state.closeAurotroneStateDatabaseAsync();
+  state.closeAurotroneStateDatabaseForTest();
 });
 
 function isolatedOptions() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-update-compaction-") } };
+  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-compaction-") } };
 }
 function timedStep(step: string, status: "completed" | "failed" = "completed") {
   return { step, status, startedAtMs: 1_000, endedAtMs: 2_000 };
@@ -89,7 +89,7 @@ describe("update run ledger compaction", () => {
       write({ step: `warning:diagnostic-${index}`, status: "completed", detail });
     }
     ledger.finishUpdateRun(run.runId, { status: "succeeded" }, options);
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
     const persisted = ledger.getUpdateRun(run.runId, options)!;
     expect(persisted.steps).toContainEqual(
       expect.objectContaining({
@@ -176,7 +176,7 @@ describe("update run ledger compaction", () => {
     cleanup("recovery-artifact-cleanup");
     cleanup("diagnostic:recovery-artifact-cleanup");
     cleanup("warning:recovery-artifact-cleanup");
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
 
     const persisted = ledger.getUpdateRun(run.runId, options)!;
     expect(persisted.steps).toEqual(
@@ -198,7 +198,7 @@ describe("update run ledger compaction", () => {
     expect(persisted.steps.some((step) => step.step === "diagnostic:disposable")).toBe(false);
 
     cleanup("warning:recovery-artifact-cleanup:extra");
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
     const overflow = ledger.getUpdateRun(run.runId, options)!;
     expect(Buffer.byteLength(JSON.stringify(overflow.steps))).toBeLessThanOrEqual(16 * 1024);
     expect(overflow.steps).toEqual(
@@ -246,7 +246,7 @@ describe("update run ledger compaction", () => {
       finishedAtMs: 3_000,
       downtimeMs: 500,
     };
-    const database = state.openOStateDatabase(options);
+    const database = state.openAurotroneStateDatabase(options);
     database.db.exec(updateRunLedgerSchema);
     database.db
       .prepare(
@@ -261,7 +261,7 @@ describe("update run ledger compaction", () => {
           value !== null && typeof value === "object" ? JSON.stringify(value) : value,
         ),
       );
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
     expect(ledger.getUpdateRun(runId, options)).toEqual(oldRecord);
     expect(ledger.listUpdateRuns({}, options)).toEqual([oldRecord]);
     expect(Buffer.byteLength(JSON.stringify(steps))).toBeLessThanOrEqual(16 * 1024);
@@ -269,7 +269,7 @@ describe("update run ledger compaction", () => {
     for (const step of ["finalize:exit", "finalize:cleanup", "finalize:complete"]) {
       ledger.recordUpdateRunDiagnostic(runId, "d".repeat(1024), options, step);
     }
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
 
     const persisted = ledger.getUpdateRun(runId, options)!;
     const { steps: oldSteps, updatedAtMs, ...coreFacts } = oldRecord;

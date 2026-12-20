@@ -1,10 +1,10 @@
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   assertOkOrThrowProviderError,
   readProviderJsonResponse,
-} from "o/plugin-sdk/provider-http";
-import type { SearchConfigRecord } from "o/plugin-sdk/provider-web-search";
+} from "aurotrone/plugin-sdk/provider-http";
+import type { SearchConfigRecord } from "aurotrone/plugin-sdk/provider-web-search";
 import {
   externalContentStamp,
   nativeWebSearchCodecs,
@@ -25,19 +25,19 @@ import {
   withTrustedWebToolsEndpoint,
   wrapWebContent,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   assertHttpUrlTargetsPrivateNetwork,
   isBlockedHostnameOrIp,
   isPrivateIpAddress,
   resolvePinnedHostnameWithPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asNonArrayRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveBraveMode } from "../web-search-shared.js";
 
 const DEFAULT_BRAVE_BASE_URL = "https://api.search.brave.com";
@@ -253,7 +253,7 @@ export async function executeBraveSearch(
     return {
       error: "missing_brave_api_key",
       message: `web_search (brave) needs a Brave Search API key. Run \`${formatCliCommand("aurotrone configure --section web")}\` to store it, or set BRAVE_API_KEY in the Gateway environment. If you do not want to configure a search API key, use web_fetch for a specific URL or the browser tool for interactive pages.`,
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
 
@@ -299,7 +299,7 @@ export async function executeBraveSearch(
         error: "invalid_search_lang",
         message:
           "search_lang must be a Brave-supported language code like 'en', 'en-gb', 'zh-hans', or 'zh-hant'.",
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
       };
     }
     const normalizedUiLang = normalizeBraveUiLang(uiLangCandidate);
@@ -307,7 +307,7 @@ export async function executeBraveSearch(
       return {
         error: "invalid_ui_lang",
         message: "ui_lang must be a language-region locale like 'en-US'.",
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
       };
     }
     if (normalizedUiLang && braveMode === "llm-context") {
@@ -315,7 +315,7 @@ export async function executeBraveSearch(
         error: "unsupported_ui_lang",
         message:
           "ui_lang is not supported by Brave llm-context mode. Remove ui_lang or use Brave web mode for locale-based UI hints.",
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
       };
     }
 
@@ -343,7 +343,7 @@ export async function executeBraveSearch(
         return {
           error: "invalid_date_range",
           message: "date_after cannot be in the future for Brave llm-context mode.",
-          docs: "https://docs.o.ai/tools/web",
+          docs: "https://docs.aurotrone.ai/tools/web",
         };
       }
       if (dateBefore && !dateAfter) {
@@ -351,7 +351,7 @@ export async function executeBraveSearch(
           error: "unsupported_date_filter",
           message:
             "Brave llm-context mode requires date_after when date_before is set. Use a bounded date range or freshness.",
-          docs: "https://docs.o.ai/tools/web",
+          docs: "https://docs.aurotrone.ai/tools/web",
         };
       }
     }

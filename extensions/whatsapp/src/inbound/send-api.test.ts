@@ -5,9 +5,9 @@ import { generateWAMessageContent, type WAMessage } from "baileys";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import { listMessageReceiptPlatformIds } from "o/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { listMessageReceiptPlatformIds } from "aurotrone/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareWhatsAppOutboundMedia } from "../outbound-media-contract.js";
 import { markdownToWhatsApp } from "../targets-runtime.js";
@@ -34,13 +34,13 @@ const imageOps = vi.hoisted(() => ({
   resizeToJpeg: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-activity-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>()),
   recordChannelActivity,
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   ...imageOps,
 }));
 
@@ -332,7 +332,7 @@ describe("createWebSendApi", () => {
     let authDir: string;
 
     beforeEach(() => {
-      authDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-wa-lid-"));
+      authDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-wa-lid-"));
       fs.writeFileSync(
         path.join(authDir, "lid-mapping-15555550000.json"),
         JSON.stringify("987654"),

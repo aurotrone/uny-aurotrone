@@ -1,9 +1,9 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AppearanceThemeFamily
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.ui.design.auroColorsForTheme
+import ai.aurotrone.app.AppearanceThemeFamily
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.ui.design.auroColorsForTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

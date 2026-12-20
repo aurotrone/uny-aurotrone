@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 type TerminalRequester = {
   caseName: string;

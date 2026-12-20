@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { CronService, type CronEvent } from "../../../../src/cron/service.js";
 import { loadCronJobsStore } from "../../../../src/cron/store.js";
 import { racePromiseWithAbortSignal } from "../../../../src/infra/abort-signal.js";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import { GatewayScheduler } from "../../../../src/infra/gateway-scheduler.js";
-import { withOTestState } from "../../../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
 import { createQaScriptEvidenceWriter } from "./script-evidence.js";
 
 const DEFAULT_TIMEOUT_MS = 5_000;
@@ -86,8 +86,8 @@ export async function runHeartbeatActiveHoursRuntime(options: HeartbeatRuntimeOp
   const startedAt = Date.now();
   const phaseObservations: SchedulerObservation[] = [];
   try {
-    await withOTestState({ label: "automation-active-hours" }, async (state) => {
-      const config: OConfig = {
+    await withAurotroneTestState({ label: "automation-active-hours" }, async (state) => {
+      const config: AurotroneConfig = {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         plugins: { enabled: false },
       };

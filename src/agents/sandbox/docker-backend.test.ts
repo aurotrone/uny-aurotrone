@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { createAbortError } from "../../infra/abort-signal.js";
 import { installAgentGitShim } from "../../infra/agent-git-shim-install.js";
 import { resolveGatewayServiceCgroupDirectory } from "../../process/linux-exec-cgroup.js";
@@ -59,20 +59,20 @@ const {
 const containerId = "a".repeat(64);
 const scopeKey = `agent:coder:workspace:${"a".repeat(32)}`;
 const readOnlyResourceMounts = [
-  { hostPath: "/host/attachments", containerPath: "/o/attachments" },
+  { hostPath: "/host/attachments", containerPath: "/aurotrone/attachments" },
 ];
 const completed = { status: "completed", exitCode: 0, timedOut: false } as const;
 const localTarget: SandboxContainerEngineTarget = { key: "local", globalArgs: [] };
 
-function createConfig(backend?: "docker" | "podman", browserEnabled = true): OConfig {
+function createConfig(backend?: "docker" | "podman", browserEnabled = true): AurotroneConfig {
   const sandbox = {
     mode: "all",
     scope: "session",
     workspaceAccess: "none",
     backend,
-    docker: { image: "o-sandbox:trixie-slim" },
-    browser: { enabled: browserEnabled, image: "o-sandbox-browser:trixie-slim" },
-  } satisfies NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["sandbox"];
+    docker: { image: "aurotrone-sandbox:trixie-slim" },
+    browser: { enabled: browserEnabled, image: "aurotrone-sandbox-browser:trixie-slim" },
+  } satisfies NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["sandbox"];
   return { agents: { defaults: { sandbox }, entries: {} } };
 }
 
@@ -195,7 +195,7 @@ function runtimeEntry(backendId = "docker") {
     sessionKey: "agent:coder:main",
     createdAtMs: 1,
     lastUsedAtMs: 1,
-    image: "o-sandbox:trixie-slim",
+    image: "aurotrone-sandbox:trixie-slim",
     ...(backendId === "podman" ? { backendTarget: localTarget } : {}),
   };
 }
@@ -537,8 +537,8 @@ it.skipIf(process.platform === "win32").each([
     expect(fs.statSync(hostBin).mode & 0o777).toBe(0o755);
     const translate = (script: string) =>
       script
-        .replaceAll("/o/git-tools", hostBin)
-        .replaceAll("/tmp/o-agent-git", preparedBin);
+        .replaceAll("/aurotrone/git-tools", hostBin)
+        .replaceAll("/tmp/aurotrone-agent-git", preparedBin);
     const launcher = path.join(hostBin, "container/git");
     fs.writeFileSync(launcher, translate(fs.readFileSync(launcher, "utf8")));
     mocks.execContainerRaw.mockImplementationOnce(async (_engine, args) => {
@@ -553,7 +553,7 @@ it.skipIf(process.platform === "win32").each([
       backendParams({
         cfg,
         readOnlyResourceMounts: [
-          { hostPath: "/host/git-tools", containerPath: "/o/git-tools" },
+          { hostPath: "/host/git-tools", containerPath: "/aurotrone/git-tools" },
         ],
       }),
     );
@@ -611,14 +611,14 @@ it.skipIf(process.platform === "win32").each([
   async ({ engine, host }) => {
     mockProcessPlatform("linux");
     vi.mocked(resolveGatewayServiceCgroupDirectory).mockReturnValue(
-      "/sys/fs/cgroup/system.slice/o.service",
+      "/sys/fs/cgroup/system.slice/aurotrone.service",
     );
     vi.stubEnv("INVOCATION_ID", "gateway-invocation");
     vi.stubEnv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus");
     vi.stubEnv("AUROTRONE_TEST_USER_SCOPE", undefined);
     vi.stubEnv("LD_PRELOAD", "/synthetic/libjemalloc.so.2");
     vi.stubEnv("MALLOC_CONF", "background_thread:true");
-    const requestedPath = "$(touch /tmp/o-path-injection)";
+    const requestedPath = "$(touch /tmp/aurotrone-path-injection)";
     const root = tempDirs.make("github-sandbox-launch-");
     writeFakeSystemdScope(root);
     const profile = path.join(root, "profile");
@@ -731,7 +731,7 @@ process.stdout.write(JSON.stringify({
       assertStaged(delivered.staged, {
         CONFIGURED_VALUE: "configured-value",
         AUROTRONE_PREPEND_PATH: requestedPath,
-        GH_CONFIG_DIR: "/o/github",
+        GH_CONFIG_DIR: "/aurotrone/github",
         GH_HOST: host,
         GIT_AUTHOR_NAME: "Release Agent",
         GIT_AUTHOR_EMAIL: "release@example.test",
@@ -758,9 +758,9 @@ process.stdout.write(JSON.stringify({
 );
 
 it.each([
-  { backend: "docker", kind: "BrowserImage", image: "o-sandbox-browser:trixie-slim" },
-  { backend: "docker", kind: undefined, image: "o-sandbox:trixie-slim" },
-  { backend: "podman", kind: "Image", image: "localhost/o-sandbox:trixie-slim" },
+  { backend: "docker", kind: "BrowserImage", image: "aurotrone-sandbox-browser:trixie-slim" },
+  { backend: "docker", kind: undefined, image: "aurotrone-sandbox:trixie-slim" },
+  { backend: "podman", kind: "Image", image: "localhost/aurotrone-sandbox:trixie-slim" },
 ])("matches $backend $kind image identity", async ({ backend, kind, image }) => {
   mocks.execContainer.mockResolvedValueOnce(
     engineResult(backend === "podman" ? `${image}\tsha256:abc123\n` : `${image}\n`),

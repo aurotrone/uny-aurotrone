@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AgentHarnessAttemptParamsV2 as Attempt } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptParamsV2 as Attempt } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { loadCopilotWorkspaceInstructions } from "./workspace-bootstrap.js";
 

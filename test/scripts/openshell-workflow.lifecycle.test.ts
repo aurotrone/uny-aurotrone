@@ -7,7 +7,7 @@ import { parse } from "yaml";
 import { createCommandTest } from "../helpers/command-fixture.js";
 
 const test = createCommandTest();
-const workflowPath = ".github/workflows/o-live-and-e2e-checks-reusable.yml";
+const workflowPath = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
 const fixturePath = fileURLToPath(
   new URL("./fixtures/openshell-workflow-lifecycle.py", import.meta.url),
 );
@@ -42,7 +42,7 @@ test.skipIf(process.platform !== "linux").for([
       steps.find((step) => step.name === "Run ${{ matrix.label }}")?.run,
       "OpenShell workflow run step",
     );
-    const root = command.createTempDir("o-openshell-lifecycle-");
+    const root = command.createTempDir("aurotrone-openshell-lifecycle-");
     const script = join(root, "run.sh");
     writeFileSync(script, run.replaceAll("${{ matrix.command }}", "fixture-suite"));
     const result = await command.run(

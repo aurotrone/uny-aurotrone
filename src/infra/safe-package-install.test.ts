@@ -75,13 +75,13 @@ describe("safe npm install helpers", () => {
   it.each(["npm_config_allow_scripts", "NPM_CONFIG_ALLOW_SCRIPTS", "NpM_cOnFiG_aLlOw_ScRiPtS"])(
     "installs with real npm without lifecycle scripts when inheriting %s",
     async (key) => {
-      await withTempDir("o-npm-allow-scripts-", async (dir) => {
+      await withTempDir("aurotrone-npm-allow-scripts-", async (dir) => {
         const fixture = npmFixture(dir);
         const script = `node -e "require('node:fs').writeFileSync('lifecycle-ran', 'ran')"`;
         fixture.write(
           "package.json",
           JSON.stringify({
-            name: "o-install-fixture",
+            name: "aurotrone-install-fixture",
             version: "1.0.0",
             scripts: { preinstall: script, install: script, postinstall: script },
           }),
@@ -136,7 +136,7 @@ describe("safe npm install helpers", () => {
         npm_config_workspace: "extensions/telegram",
       },
       options: {
-        cacheDir: "/tmp/o-npm-cache",
+        cacheDir: "/tmp/aurotrone-npm-cache",
         ignoreWorkspaces: true,
         legacyPeerDeps: true,
         packageLock: false,
@@ -154,7 +154,7 @@ describe("safe npm install helpers", () => {
           "audit dry_run fund global package_lock progress save strict_peer_deps workspaces",
         ),
         ...npmValues("", "before min-release-age"),
-        npm_config_cache: "/tmp/o-npm-cache",
+        npm_config_cache: "/tmp/aurotrone-npm-cache",
         npm_config_fetch_retries: "5",
         npm_config_fetch_retry_maxtimeout: "120000",
         npm_config_fetch_retry_mintimeout: "10000",
@@ -197,7 +197,7 @@ describe("safe npm install helpers", () => {
   ] as const)(
     "preserves dependency-source policy: %s",
     async (_name, npmrc, expectedGit, expectedRemote, windows) => {
-      await withTempDir("o-windows-npm-source-policy-", async (dir) => {
+      await withTempDir("aurotrone-windows-npm-source-policy-", async (dir) => {
         const fixture = npmFixture(dir, npmrc);
         if (windows) {
           withWindowsNpmToolchain(dir, (nodeDir) =>
@@ -217,7 +217,7 @@ describe("safe npm install helpers", () => {
   it.each([false, true])(
     "preserves quoted dependency-source restrictions (redirected=%s)",
     async (redirected) => {
-      await withTempDir("o-npm-source-policy-", async (dir) => {
+      await withTempDir("aurotrone-npm-source-policy-", async (dir) => {
         const { env, write } = npmFixture(dir);
         if (redirected) {
           write(".npmrc", `userconfig=${env.NPM_CONFIG_USERCONFIG}\n`);
@@ -238,7 +238,7 @@ describe("safe npm install helpers", () => {
   );
 
   it("uses only effective section and prefix source policies", async () => {
-    await withTempDir("o-npm-source-policy-", async (dir) => {
+    await withTempDir("aurotrone-npm-source-policy-", async (dir) => {
       const { write, env } = npmFixture(dir);
       write(".npmrc", "[other]\nallow-git=none\n");
       write("parent-prefix/etc/npmrc", "allow-git=none\n");

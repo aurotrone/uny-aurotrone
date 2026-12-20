@@ -11,7 +11,7 @@ import {
 } from "../../agents/prepared-model-runtime.errors.js";
 import { resolveProviderDisplayName } from "../../agents/provider-display-name.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import type { ReplyPayload } from "../types.js";
 import { commandReply, defineAuthorizedTextCommand } from "./command-gates.js";
@@ -96,7 +96,7 @@ function parseModelsArgs(raw: string): ParsedModelsCommand {
 
 type ProviderLabelParams = {
   provider: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   sessionEntry?: ModelsCommandSessionEntry;
@@ -123,7 +123,7 @@ async function resolveProviderLabelAsync(params: ProviderLabelParams): Promise<s
 export function formatModelsAvailableHeader(params: {
   provider: string;
   total: number;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -159,7 +159,7 @@ function formatModelsHeader(
 }
 
 type ModelsCommandReplyParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   commandBodyNormalized: string;
   surface?: string;
   currentModel?: string;

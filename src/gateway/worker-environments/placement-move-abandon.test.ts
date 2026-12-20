@@ -8,11 +8,11 @@ import {
 } from "../../infra/node-commands.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { NODE_WORKSPACE_DRAIN_COMMAND } from "../../worker/node-workspace-protocol.js";
 import { environmentsHandlers } from "../server-methods/environments.js";
@@ -43,15 +43,15 @@ type ActivePlacement = Extract<ReturnType<WorkerSessionPlacementStore["get"]>, {
 
 describe("offline device placement abandonment", () => {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let placements: WorkerSessionPlacementStore;
   let stopServices: Array<() => Promise<void>>;
 
   beforeEach(() => {
     setRuntimeConfigSnapshot({});
     stopServices = [];
-    root = tempDirs.make("o-device-abandon-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("aurotrone-device-abandon-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     placements = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   });
 
@@ -61,8 +61,8 @@ describe("offline device placement abandonment", () => {
         await stop();
       }
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       await fs.rm(root, { recursive: true, force: true });
     }
   });

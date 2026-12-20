@@ -1,5 +1,5 @@
 import { prependSystemPromptAdditionAfterCacheBoundary } from "@aurotrone/ai/internal/shared";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { readActiveTranscriptEntryAnchorAsync } from "../../config/sessions/session-transcript-anchor-read.js";
 import { runWithSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import type { MemoryCitationsMode } from "../../config/types.memory.js";
@@ -146,7 +146,7 @@ export async function bootstrapHarnessContextEngine(
     runtimeContext?: ContextEngineRuntimeContext;
     transcriptReadFence?: UserTurnTranscriptAdmissionReceipt;
     runMaintenance?: typeof runHarnessContextEngineMaintenance;
-    config?: OConfig;
+    config?: AurotroneConfig;
     warn: (message: string) => void;
   },
 ): Promise<void> {
@@ -484,7 +484,7 @@ export async function finalizeHarnessContextEngineTurn(
     runtimeContext?: ContextEngineRuntimeContext;
     runMaintenance?: typeof runHarnessContextEngineMaintenance;
     sessionManager?: unknown;
-    config?: OConfig;
+    config?: AurotroneConfig;
     warn: (message: string) => void;
     modelContextWindow?: number;
     abortSignal?: AbortSignal;
@@ -652,7 +652,7 @@ export async function runHarnessContextEngineMaintenance(
     executionMode?: "foreground" | "background";
     onDeferredMaintenance?: (promise: Promise<void>) => void;
     withSessionManagerRewriteLock?: <T>(operation: () => Promise<T> | T) => Promise<T>;
-    config?: OConfig;
+    config?: AurotroneConfig;
   },
 ) {
   const runtimeSettings = buildHarnessContextEngineRuntimeSettings(params);

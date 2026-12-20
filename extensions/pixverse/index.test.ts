@@ -1,5 +1,5 @@
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import * as testRuntime from "o/plugin-sdk/plugin-test-runtime";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import * as testRuntime from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import { createNoBrowserAuth } from "../test-support/no-browser-auth.test-support.js";
 import { createRuntimeSpies } from "../test-support/runtime-spies.js";

@@ -62,7 +62,7 @@ function expectResult(
 }
 
 function wrapperFixture() {
-  const root = realpathSync(tempDirs.make("o-pr-anchor-"));
+  const root = realpathSync(tempDirs.make("aurotrone-pr-anchor-"));
   const canonical = join(root, "canonical");
   const env = {
     PATH: process.env.PATH,
@@ -166,24 +166,24 @@ it("keeps the PR wrapper inventory closed over runtime imports", () => {
 });
 
 it("acquires wrapper leases and manages templates without the application command runtime", async () => {
-  const root = tempDirs.make("o-pr-lease-bootstrap-");
+  const root = tempDirs.make("aurotrone-pr-lease-bootstrap-");
   copyPrWrapperSources(root);
   linkPrWrapperDependencies(root);
   await prepareCopiedSourceModules(root, [
     "src/agents/worktrees/allocation.ts",
     "src/agents/worktrees/template-registry-async.ts",
-    "src/state/o-state-lease.ts",
-    "src/state/o-state-db.ts",
-    "src/state/o-state.worker.ts",
-    "src/state/o-state-read.worker.ts",
-    "src/state/o-state-lease-worker.ts",
-    "src/state/o-state-lease-heartbeat.worker.ts",
+    "src/state/aurotrone-state-lease.ts",
+    "src/state/aurotrone-state-db.ts",
+    "src/state/aurotrone-state.worker.ts",
+    "src/state/aurotrone-state-read.worker.ts",
+    "src/state/aurotrone-state-lease-worker.ts",
+    "src/state/aurotrone-state-lease-heartbeat.worker.ts",
     "src/infra/gateway-state-owner-heartbeat.worker.ts",
     "src/infra/sqlite-store.worker.ts",
     "src/infra/sqlite-readonly-location.worker.ts",
     "src/infra/worker-native-lifecycle.worker.ts",
   ]);
-  expect(existsSync(join(root, "src/state/o-state-worker-runtime.ts"))).toBe(false);
+  expect(existsSync(join(root, "src/state/aurotrone-state-worker-runtime.ts"))).toBe(false);
   const result = run(
     process.execPath,
     [
@@ -195,8 +195,8 @@ it("acquires wrapper leases and manages templates without the application comman
         import {
           readTemplateAsync, reserveTemplateAsync,
         } from "./src/agents/worktrees/template-registry-async.js";
-        import { withOStateLease } from "./src/state/o-state-lease.js";
-        import { closeOStateDatabaseAsync } from "./src/state/o-state-db.js";
+        import { withAurotroneStateLease } from "./src/state/aurotrone-state-lease.js";
+        import { closeAurotroneStateDatabaseAsync } from "./src/state/aurotrone-state-db.js";
         const options = {
           scope: "core:wrapper-bootstrap",
           key: "lease",
@@ -204,7 +204,7 @@ it("acquires wrapper leases and manages templates without the application comman
           leaseMs: 60_000,
           waitMs: 0,
         };
-        await withOStateLease(options, async (lease) => lease.assertOwned());
+        await withAurotroneStateLease(options, async (lease) => lease.assertOwned());
         await withWorktreeAllocationLease({ env: process.env }, async ({ commitGuard: guard }) => {
           const template = {
             cacheKey: "wrapper-template", id: "generation-1",
@@ -216,7 +216,7 @@ it("acquires wrapper leases and manages templates without the application comman
           await reserveTemplateAsync(process.env, template, guard);
           assert.deepEqual(await readTemplateAsync(process.env, template.cacheKey), template);
         });
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         console.log("LEASE_BOOTSTRAP_OK");
       `,
     ],
@@ -237,7 +237,7 @@ it("acquires wrapper leases and manages templates without the application comman
 });
 
 it("resolves wrapper package exports and workspace aliases from the extracted dependency context", () => {
-  const root = tempDirs.make("o-pr-package-closure-");
+  const root = tempDirs.make("aurotrone-pr-package-closure-");
   copyPrWrapperSources(root);
   const files = filesUnder(root).map((file) => relative(root, file));
   const pinned = run(process.execPath, [
@@ -258,7 +258,7 @@ it.each([
   { source: 'export type { Missing } from "./missing.mts";', loadsModule: false },
   { source: 'export { type Missing } from "./missing.mts";', loadsModule: true },
 ])("matches plain Node's dependency requirement for $source", ({ source, loadsModule }) => {
-  const root = tempDirs.make("o-eager-import-closure-");
+  const root = tempDirs.make("aurotrone-eager-import-closure-");
   const entry = join(root, "entry.mts");
   writeFileSync(entry, `${source}\nconsole.log("entry executed");\n`);
   const result = run(resolveTestNodeExecPath(), [entry], {
@@ -296,7 +296,7 @@ itPosix("refuses an env-only legacy handoff before running its materializer", ()
   expect(result.stderr).toContain("Legacy PR anchor cannot acquire versioned lifetime holds");
   expect(existsSync(marker)).toBe(false);
   expect(existsSync(join(anchor, "node_modules"))).toBe(false);
-  expect(git(canonical, "for-each-ref", "refs/o")).toBe("");
+  expect(git(canonical, "for-each-ref", "refs/aurotrone")).toBe("");
 });
 
 itPosix.each(["empty", "legacy", "outdated"])(
@@ -363,7 +363,7 @@ itPosix.each(["empty", "legacy", "outdated"])(
           "The current trusted wrapper can materialize this anchor’s frozen dependencies",
         );
         expect(existsSync(join(anchor, "node_modules"))).toBe(false);
-        expect(git(canonical, "for-each-ref", "refs/o")).toBe("");
+        expect(git(canonical, "for-each-ref", "refs/aurotrone")).toBe("");
         return;
       }
       expectResult(result, { status: 0 });
@@ -451,7 +451,7 @@ itPosix.each([
     );
     expectResult(admitted, { status: 0 });
     const binding = admitted.stdout.trim();
-    const bindingRef = "refs/o/pr-workflow-bindings/123";
+    const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
     expect(git(canonical, "rev-parse", bindingRef)).toBe(binding);
     expect(JSON.parse(git(canonical, "show", `${binding}:binding.json`)).source).toBe(selected);
     git(canonical, "worktree", "add", "-b", "caller", linked);
@@ -492,7 +492,7 @@ itPosix.each([
 );
 
 it("retains declaration-only inventories without executing their imports", () => {
-  const root = tempDirs.make("o-declaration-inventory-");
+  const root = tempDirs.make("aurotrone-declaration-inventory-");
   const files = ["entry.d.ts", "entry.d.mts", "entry.d.cts"];
   writeFixture(
     root,
@@ -502,7 +502,7 @@ it("retains declaration-only inventories without executing their imports", () =>
 });
 
 it("traverses runtime sources in mixed inventories and still rejects missing runtime imports", () => {
-  const root = tempDirs.make("o-mixed-inventory-");
+  const root = tempDirs.make("aurotrone-mixed-inventory-");
   writeFixture(root, {
     "tsconfig.json": { compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext" } },
     "entry.mts": 'import "./dependency.mjs";',
@@ -523,7 +523,7 @@ it("traverses runtime sources in mixed inventories and still rejects missing run
 });
 
 it("reuses overlapping runtime edges only within the same native snapshot", () => {
-  const root = tempDirs.make("o-runtime-graph-reuse-");
+  const root = tempDirs.make("aurotrone-runtime-graph-reuse-");
   writeFixture(root, {
     "tsconfig.json": { compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext" } },
     "entry.mts": 'import "./shared.mjs";',
@@ -565,7 +565,7 @@ it("reuses overlapping runtime edges only within the same native snapshot", () =
 });
 
 it("preserves declaration resolution for source-import graphs", () => {
-  const root = tempDirs.make("o-source-declarations-");
+  const root = tempDirs.make("aurotrone-source-declarations-");
   writeFixture(root, {
     "tsconfig.json": { compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext" } },
     "entry.mts": 'import type { Value } from "./types.mjs";',
@@ -581,7 +581,7 @@ it("preserves declaration resolution for source-import graphs", () => {
 });
 
 it("captures lazy platform modules and their runtime dependencies without loading them", () => {
-  const directory = tempDirs.make("o-runtime-import-closure-");
+  const directory = tempDirs.make("aurotrone-runtime-import-closure-");
   writeFixture(directory, {
     "entry.mts": 'export const load = () => import("./platform.mts");',
     "platform.mts": 'import "./native.js"; throw new Error("must not load");',
@@ -599,7 +599,7 @@ it("captures lazy platform modules and their runtime dependencies without loadin
 });
 
 it("resolves runtime aliases and import/require conditions without following declarations", () => {
-  const root = tempDirs.make("o-runtime-resolution-");
+  const root = tempDirs.make("aurotrone-runtime-resolution-");
   writeFixture(root, {
     "tsconfig.json": {
       compilerOptions: {
@@ -727,13 +727,13 @@ const deferredOwnerCases: Array<[string, string[], string[], boolean?]> = [
   ],
   [
     "shared-state read worker startup",
-    ["src/state/o-state-read.worker.ts"],
+    ["src/state/aurotrone-state-read.worker.ts"],
     ["src/infra/state-migrations.cron-run-logs.ts", "src/cron/run-history-detail.ts"],
   ],
   [
     "state and session readiness",
-    ["src/state/o-state-read-handlers.ts", "src/config/sessions/startup-migration.ts"],
-    ["src/state/o-agent-db.ts"],
+    ["src/state/aurotrone-state-read-handlers.ts", "src/config/sessions/startup-migration.ts"],
+    ["src/state/aurotrone-agent-db.ts"],
   ],
   [
     "Git operation workers",
@@ -749,7 +749,7 @@ const deferredOwnerCases: Array<[string, string[], string[], boolean?]> = [
   [
     "persisted model catalog reader",
     ["src/agents/plugin-model-catalog-read.worker.ts"],
-    ["src/state/o-agent-db-readonly.ts", "src/state/o-agent-db-borrower.ts"],
+    ["src/state/aurotrone-agent-db-readonly.ts", "src/state/aurotrone-agent-db-borrower.ts"],
   ],
   [
     "canonical validation worker",
@@ -765,8 +765,8 @@ const deferredOwnerCases: Array<[string, string[], string[], boolean?]> = [
   ],
   [
     "agent database read-only access",
-    ["src/state/o-agent-db-readonly.ts"],
-    ["src/state/o-agent-db-schema.ts", "src/state/o-agent-db-schema-helpers.ts"],
+    ["src/state/aurotrone-agent-db-readonly.ts"],
+    ["src/state/aurotrone-agent-db-schema.ts", "src/state/aurotrone-agent-db-schema-helpers.ts"],
   ],
   [
     "cold archive preparation",
@@ -774,7 +774,7 @@ const deferredOwnerCases: Array<[string, string[], string[], boolean?]> = [
       "src/config/sessions/session-cold-storage-selection.ts",
       "src/config/sessions/session-cold-storage-prepare.ts",
     ],
-    ["src/state/o-agent-db.ts", "src/config/sessions/session-turn.kernel.ts"],
+    ["src/state/aurotrone-agent-db.ts", "src/config/sessions/session-turn.kernel.ts"],
   ],
   [
     "transcript worker cold-error transport",

@@ -22,7 +22,7 @@ import { localWorkspaceProjectionFixture } from "../../gateway/worker-environmen
 import * as nativeSqlite from "../../infra/node-sqlite.js";
 import type { SqliteWorkerAdmissionRequest } from "../../infra/sqlite-worker-operation-admission.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { WorktreeRemovalContentionError } from "../worktrees/errors.js";
 import * as registryRead from "../worktrees/registry-read.js";
 import {
@@ -36,7 +36,7 @@ import type { ManagedWorktreeRecord } from "../worktrees/types.js";
 import { readBrowserRegistry, updateBrowserRegistry } from "./registry.js";
 import { useSandboxRegistryState } from "./registry.test-support.js";
 
-const state = useSandboxRegistryState("o-browser-registry-authority-");
+const state = useSandboxRegistryState("aurotrone-browser-registry-authority-");
 
 async function managedWorkspace(row = localWorkspaceProjectionFixture(randomUUID(), state.root)) {
   const sessionKey = row.session_key;
@@ -46,7 +46,7 @@ async function managedWorkspace(row = localWorkspaceProjectionFixture(randomUUID
     repoFingerprint: "synthetic-repo",
     repoRoot: path.join(state.root, "repo"),
     path: path.join(state.root, "checkout"),
-    branch: "o/guarded",
+    branch: "aurotrone/guarded",
     baseRef: "main",
     ownerKind: "session",
     ownerId: sessionKey,
@@ -200,7 +200,7 @@ it("preserves missing-worktree and owner-mismatch checks in resolveSessionWorktr
   const missingId = randomUUID();
   const missingBinding = {
     id: missingId,
-    branch: "o/missing",
+    branch: "aurotrone/missing",
     repoRoot: worktree.repoRoot,
   };
   const read = registryRead.readRegistryWorktree;
@@ -260,7 +260,7 @@ it.each(["unrelated publication", "unrelated removal", "selected identity", "sel
   async (change) => {
     const { row, worktree } = await managedWorkspace();
     row.projection_path = await localWorkspaceProjectionPath({ worktree, env: process.env });
-    row.baseline_ref = "refs/o/baseline/read-guard";
+    row.baseline_ref = "refs/aurotrone/baseline/read-guard";
     await fs.mkdir(row.projection_path, { recursive: true });
     await withLocalWorkspaceStore({ worktreeId: worktree.id }, (store) => store.create(row));
     const unrelatedId = randomUUID();
@@ -548,6 +548,6 @@ it("retains local-workspace authority through browser transaction and commit gra
   expect(() => released!.assertCurrent()).toThrow(/Local sandbox workspace (changed|was released)/);
   using closed = await resolveLocalWorkspaceOwner(ownerParams);
   expect(sql.queries).toEqual([]);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   expect(() => closed!.assertCurrent()).toThrow(/Local sandbox workspace (changed|was released)/);
 });

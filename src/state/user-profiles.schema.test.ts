@@ -4,20 +4,20 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 import {
   linkUserChannelIdentity,
   authorizeUserChannelIdentityInDatabase,
@@ -42,19 +42,19 @@ import { ensureProfileForEmail } from "./user-profiles.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   });
 });
 
 function stateOptions() {
-  const directory = tempDirs.make("o-user-profile-schema-");
-  return { path: join(directory, "o.sqlite") };
+  const directory = tempDirs.make("aurotrone-user-profile-schema-");
+  return { path: join(directory, "aurotrone.sqlite") };
 }
 
 function createLegacyProfileDatabase(options: ReturnType<typeof stateOptions>) {
-  const database = openOStateDatabase(options).db;
+  const database = openAurotroneStateDatabase(options).db;
   database.exec(`
     CREATE TABLE user_profiles (
       id TEXT NOT NULL PRIMARY KEY,
@@ -91,7 +91,7 @@ function readUserProfileEmailBindingIds(
   options: ReturnType<typeof stateOptions>,
 ): string[] {
   ensureUserProfilesSchema(options);
-  return readUserProfileEmailBindings(openOStateDatabase(options).db, profileId)
+  return readUserProfileEmailBindings(openAurotroneStateDatabase(options).db, profileId)
     .map(({ bindingId }) => {
       if (bindingId === null) {
         throw new Error("Test alias binding was not initialized");
@@ -103,7 +103,7 @@ function readUserProfileEmailBindingIds(
 
 it("creates identity tables once before adding indexes and preserves subsequent profile writes", () => {
   const options = stateOptions();
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const exec = vi.spyOn(db, "exec");
   try {
     const profile = ensureProfileForEmail("new@example.test", options);
@@ -137,7 +137,7 @@ describe("user profile email binding schema", () => {
       const database = createLegacyEmailDatabase(options);
       let rolledBackBindings: string[] | undefined;
       const rollBackBindings = () =>
-        runOStateWriteTransaction(() => {
+        runAurotroneStateWriteTransaction(() => {
           rolledBackBindings = readUserProfileEmailBindingIds("legacy-one", options);
           expect(rolledBackBindings).toEqual([expect.any(String)]);
           throw new Error("roll back alias bindings");
@@ -145,7 +145,7 @@ describe("user profile email binding schema", () => {
       if (scope === "outer") {
         expect(rollBackBindings).toThrow("roll back alias bindings");
       } else {
-        runOStateWriteTransaction(() => {
+        runAurotroneStateWriteTransaction(() => {
           expect(rollBackBindings).toThrow("roll back alias bindings");
           expect(tableHasColumn(database, "user_profile_emails", "binding_id")).toBe(false);
         }, options);
@@ -154,7 +154,7 @@ describe("user profile email binding schema", () => {
       const bindings = readUserProfileEmailBindingIds("legacy-one", options);
       expect(bindings).toEqual([expect.any(String)]);
       expect(bindings).not.toEqual(rolledBackBindings);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(readUserProfileEmailBindingIds("legacy-one", options)).toEqual(bindings);
     },
   );
@@ -200,7 +200,7 @@ describe("user profile role schema", () => {
         .prepare("INSERT INTO user_profiles (id, created_at, updated_at) VALUES (?, ?, ?)")
         .run("older-profile", 1, 1);
       release();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       release = (await prepareUserProfileCatalog(options)).release;
 
       expect(readResidentUserProfileIdentity(profile.id, options)?.role).toBe("maintainer");
@@ -229,7 +229,7 @@ describe("user profile role schema", () => {
         expect(readUserProfileSnapshotSync(options).profiles[0]).not.toHaveProperty("role");
       };
       const rollBackRole = () =>
-        runOStateWriteTransaction(() => {
+        runAurotroneStateWriteTransaction(() => {
           expect(setUserProfileRole(profile.id, "maintainer", options)).toMatchObject({
             id: profile.id,
             role: "maintainer",
@@ -239,7 +239,7 @@ describe("user profile role schema", () => {
       if (scope === "outer") {
         expect(rollBackRole).toThrow("roll back role migration");
       } else {
-        runOStateWriteTransaction(() => {
+        runAurotroneStateWriteTransaction(() => {
           expect(rollBackRole).toThrow("roll back role migration");
           assertRestored();
         }, options);
@@ -256,16 +256,16 @@ describe("user profile role schema", () => {
 it("upgrades deferred channel links without granting legacy recovery custody", async () => {
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: tempDirs.make("o-user-profile-upgrade-"),
+    AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-user-profile-upgrade-"),
   };
-  const options = { env, path: resolveOStateSqlitePath(env) };
+  const options = { env, path: resolveAurotroneStateSqlitePath(env) };
   const profile = ensureProfileForEmail("upgrade@example.test", options);
   const identity = { channelId: "discord", accountId: "team", senderId: "100" };
   linkUserChannelIdentity(profile.id, identity, options);
   const runId = "ed099411-cfbd-4304-a6b7-d3e504a48505";
   createUpdateRun({ runId, trigger: "cli", before: { version: "2026.9.2" } }, options);
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   renameSync(options.path, `${options.path}.seed`);
   copyFileSync(`${options.path}.seed`, options.path);
   const legacy = new DatabaseSync(options.path);
@@ -280,8 +280,8 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
   `);
   const before = legacy.prepare("SELECT * FROM user_profile_identities").all();
   legacy.close();
-  await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-  let db = openOStateDatabase(options).db;
+  await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+  let db = openAurotroneStateDatabase(options).db;
   expect(db.prepare("SELECT * FROM user_profile_identities").all()).toEqual(
     before.map((row) =>
       Object.assign(row, {
@@ -299,7 +299,7 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
     },
   });
   const owners = [identity.senderId];
-  runOStateWriteTransaction(({ db: writer }) => {
+  runAurotroneStateWriteTransaction(({ db: writer }) => {
     publishUserChannelPolicyInDatabase(
       writer,
       policy,
@@ -307,7 +307,7 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
     );
   }, options);
   const mint = () =>
-    runOStateWriteTransaction(({ db: writer }) => {
+    runAurotroneStateWriteTransaction(({ db: writer }) => {
       return authorizeUserChannelIdentityInDatabase(writer, {
         identity,
         profileId: profile.id,
@@ -321,8 +321,8 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
   db.prepare(
     "UPDATE update_runs SET status = 'succeeded', phase = 'finished', finished_at_ms = ? WHERE run_id = ?",
   ).run(Date.now() - 300_001, runId);
-  closeOStateDatabaseForTest();
-  db = openOStateDatabase(options).db;
+  closeAurotroneStateDatabaseForTest();
+  db = openAurotroneStateDatabase(options).db;
   expect(db.prepare("PRAGMA user_version").get()).toEqual({
     user_version: AUROTRONE_STATE_SCHEMA_VERSION,
   });
@@ -330,7 +330,7 @@ it("upgrades deferred channel links without granting legacy recovery custody", a
   expect(reference).toEqual({ version: 1, id: expect.any(String) });
   const configured = await prepareConfiguredCommandOwnerAuthority(owners, options);
   expect(configured?.recoveryReference).toEqual({ version: 2, id: expect.any(String) });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect(mint()).toEqual(reference);
   expect(
     (await prepareConfiguredCommandOwnerAuthority(owners, options))?.recoveryReference,

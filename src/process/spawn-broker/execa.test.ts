@@ -325,7 +325,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("broker command transpor
   });
 
   it("retains execa file output and Error results with reject:false", async () => {
-    const directory = tempDirs.make("o-broker-execa-");
+    const directory = tempDirs.make("aurotrone-broker-execa-");
     const file = path.join(directory, "stdout");
     const result = await start(
       "process.stdout.write('file bytes');process.stderr.write('failure');process.exitCode=9",
@@ -344,7 +344,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("broker command transpor
   it("preserves launch errors and cancellation during broker admission", async () => {
     for (const buffer of [false, true]) {
       const options = { buffer, stdin: "ignore", reject: false } as const;
-      const missing = await launch(["o-broker-nonexistent-command"], options);
+      const missing = await launch(["aurotrone-broker-nonexistent-command"], options);
       expect(missing).toBeInstanceOf(Error);
       expect(missing).toMatchObject({ failed: true, code: "ENOENT" });
     }
@@ -381,7 +381,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("broker command transpor
     const scorePath = `/proc/${host.pid}/oom_score_adj`;
     const original = await readFile(scorePath, "utf8");
     const prepared = prepareOomScoreAdjustedSpawn(
-      missing ? "/o-nonexistent-oom-command" : "/bin/cat",
+      missing ? "/aurotrone-nonexistent-oom-command" : "/bin/cat",
       missing ? [] : ["/proc/self/oom_score_adj"],
       { env: { ...process.env, AUROTRONE_CHILD_OOM_SCORE_ADJ: enabled ? "1" : "0" } },
     );
@@ -426,7 +426,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("broker command transpor
   });
 
   it("preserves runExec launch error metadata across asynchronous readiness", async () => {
-    const command = "/o-nonexistent-spawn-broker-command";
+    const command = "/aurotrone-nonexistent-spawn-broker-command";
     const run = () => runExec(command, [], { logOutput: false }).catch((error: unknown) => error);
     const local = await run();
     const remote = await runWithSpawnBroker(host, run);

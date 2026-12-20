@@ -2,10 +2,10 @@ import {
   parseModelRef,
   resolveAgentEffectiveModelPrimary,
   resolveDefaultModelForAgent,
-} from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   ACTIVE_MEMORY_CLOSE_TAG,
   ACTIVE_MEMORY_OPEN_TAG,
@@ -219,7 +219,7 @@ export function extractRecentTurns(messages: unknown[]): ActiveRecallRecentTurn[
 }
 
 export function getModelRef(
-  runtimeConfig: OConfig,
+  runtimeConfig: AurotroneConfig,
   agentId: string,
   config: ResolvedActiveRecallPluginConfig,
   ctx?: {

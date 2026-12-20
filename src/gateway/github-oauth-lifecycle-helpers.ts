@@ -22,16 +22,16 @@ import {
   resolveConfiguredGitHubToolIdentity,
   resolveManagedGitHubProfileDir,
 } from "../agents/github-tool-identity.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import type { GatewaySchedulerScope } from "../infra/gateway-scheduler.js";
 import { runOutsidePluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { subscribeSecretStoreChanges } from "../secrets/store/secret-store-changes.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 export const REFRESH_SKEW_MS = 10 * 60_000;
 export const MAINTENANCE_INTERVAL_MS = 60_000;
@@ -60,25 +60,25 @@ export function createGitHubOAuthInventoryReader(onChange: () => void) {
     onChange();
   };
   const unsubscribe = subscribeSecretStoreChanges((change) => {
-    if (change.githubOAuth && change.databasePath === resolveOStateSqlitePath()) {
+    if (change.githubOAuth && change.databasePath === resolveAurotroneStateSqlitePath()) {
       invalidate();
     }
   });
-  const unregisterResource = registerOStateDatabaseAsyncResource({
+  const unregisterResource = registerAurotroneStateDatabaseAsyncResource({
     async close() {
       snapshot = undefined;
       invalidate();
     },
   });
-  const unsubscribeLifecycle = registerOStateDatabaseLifecycleListener((event) => {
-    if (event.kind !== "opened" && event.path === resolveOStateSqlitePath()) {
+  const unsubscribeLifecycle = registerAurotroneStateDatabaseLifecycleListener((event) => {
+    if (event.kind !== "opened" && event.path === resolveAurotroneStateSqlitePath()) {
       snapshot = undefined;
       invalidate();
     }
   });
   return {
     async read() {
-      const path = resolveOStateSqlitePath();
+      const path = resolveAurotroneStateSqlitePath();
       if (snapshot && !dirty && databasePath === path) {
         return snapshot;
       }
@@ -111,7 +111,7 @@ export type ConfiguredOAuthIdentity = {
 };
 
 export function captureGitHubOAuthAuthorizationIdentity(
-  config: OConfig,
+  config: AurotroneConfig,
   location: { scope: GitHubIdentityScope; agentId: string },
 ) {
   const selected = resolveConfiguredGitHubToolIdentity({ config, ...location });
@@ -122,7 +122,7 @@ export function captureGitHubOAuthAuthorizationIdentity(
 }
 
 export function identityStillSelected(
-  config: OConfig,
+  config: AurotroneConfig,
   location: { scope: GitHubIdentityScope; agentId: string },
   expected: GitHubToolIdentityConfig | null,
 ): boolean {
@@ -131,7 +131,7 @@ export function identityStillSelected(
 }
 
 export function authorizationStillOwned(
-  config: OConfig,
+  config: AurotroneConfig,
   record: GitHubDeviceAuthorizationRecord,
 ): boolean {
   return (
@@ -143,7 +143,7 @@ export function authorizationStillOwned(
 }
 
 export async function authorizationStillOwnedAsync(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   record: GitHubDeviceAuthorizationRecord,
 ): Promise<boolean> {
   if (
@@ -156,7 +156,7 @@ export async function authorizationStillOwnedAsync(
   return identityStillSelected(getConfig(), record, record.expectedIdentity);
 }
 
-export function configuredOAuthIdentities(config: OConfig): ConfiguredOAuthIdentity[] {
+export function configuredOAuthIdentities(config: AurotroneConfig): ConfiguredOAuthIdentity[] {
   return withAgentRosterFactsBatch(config, () => {
     const identities: ConfiguredOAuthIdentity[] = [];
     const system = config.tools?.github;
@@ -178,7 +178,7 @@ export function configuredOAuthIdentities(config: OConfig): ConfiguredOAuthIdent
 }
 
 export async function maintainNativeGitHubConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   nextMaintenanceAtMs: number,
 ): Promise<number> {
   if (
@@ -220,10 +220,10 @@ export function nextGitHubOAuthMaintenanceAtMs(
 }
 
 export async function assertInitialOAuthRecordCurrent(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   expected: GitHubOAuthRecord,
-  runtimeConfig: OConfig,
-  runtimeConfigValue: OConfig,
+  runtimeConfig: AurotroneConfig,
+  runtimeConfigValue: AurotroneConfig,
 ): Promise<void> {
   const current = await inspectGitHubOAuthRecord(expected.profileId);
   if (
@@ -237,7 +237,7 @@ export async function assertInitialOAuthRecordCurrent(
 }
 
 export async function pendingInitialOAuthIdentitySelected(
-  config: OConfig,
+  config: AurotroneConfig,
   record: GitHubOAuthRecord,
 ): Promise<boolean> {
   const identity = resolveConfiguredGitHubToolIdentity({ config, ...record });
@@ -270,7 +270,7 @@ export async function settleGitHubOAuthRefreshRecord(
   }
 }
 export function assertGitHubOAuthIdentitySelected(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   record: GitHubOAuthRecord,
 ): void {
   const identity = resolveConfiguredGitHubToolIdentity({ config: getConfig(), ...record });
@@ -279,7 +279,7 @@ export function assertGitHubOAuthIdentitySelected(
   }
 }
 export async function applyPendingGitHubOAuthRefresh(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   record: GitHubOAuthRecord & { pendingRefresh: true },
   accessToken: string,
 ): Promise<void> {

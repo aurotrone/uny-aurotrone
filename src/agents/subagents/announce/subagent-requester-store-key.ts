@@ -1,10 +1,10 @@
 import { resolveAgentMainSessionKey } from "../../../config/sessions/main-session.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { normalizeMainKey } from "../../../routing/session-key.js";
 import { resolveSessionAgentId } from "../../agent-scope.js";
 
 export function resolveRequesterStoreKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requesterSessionKey: string,
   explicitAgentId?: string,
 ): string {

@@ -41,8 +41,8 @@ async function createStore(file: string, engine: "sqlite" | "postgres", schema: 
   await fs.mkdir(path.dirname(file), { recursive: true });
   using db = openNodeSqliteDatabase(file);
   if (engine === "postgres") {
-    db.exec(`CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);
-      INSERT INTO o_engine_anchor VALUES ('e3b4e990-c0f1-4ec7-a5d1-4e1c6824f80f','postgres','${schema}')`);
+    db.exec(`CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);
+      INSERT INTO aurotrone_engine_anchor VALUES ('e3b4e990-c0f1-4ec7-a5d1-4e1c6824f80f','postgres','${schema}')`);
   } else {
     db.exec("CREATE TABLE evidence (value TEXT); INSERT INTO evidence VALUES ('retained')");
   }
@@ -118,7 +118,7 @@ it.each(["sqlite", "postgres"] as const)(
   "reads a legacy registry before deciding whether its retained %s agent prevents downgrade",
   async (engine) => {
     const { context } = await store("sqlite");
-    const registry = path.join(context.env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+    const registry = path.join(context.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
     const retained = path.join(directories.make("retained-agent-engine-"), "agent.sqlite");
     await fs.mkdir(path.dirname(registry), { recursive: true });
     await createStore(retained, engine, "retained_agent");
@@ -145,7 +145,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     const historical = path.join(context.env.AUROTRONE_STATE_DIR, "backups", "old-repair");
     const marker = path.join(historical, ".aurotrone-private-update-capture");
     await fs.mkdir(historical, { recursive: true });
-    await fs.writeFile(marker, "o-private-update-capture-v1\n");
+    await fs.writeFile(marker, "aurotrone-private-update-capture-v1\n");
     await fs.chmod(historical, 0o000);
     try {
       await expect(fs.lstat(marker)).rejects.toMatchObject({ code: "EACCES" });

@@ -3,7 +3,7 @@ import {
   resolveNonNegativeIntegerOption,
 } from "@aurotrone/normalization-core/number-coercion";
 import type { ChannelAccountSnapshot, ChannelId } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeOptionalAccountId } from "../routing/account-id.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
@@ -49,7 +49,7 @@ function resolveAccountHealthMonitorOverride(
 }
 
 export function resolveChannelHealthMonitorEnabled(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channelId: ChannelId,
   accountId: string,
 ): boolean {

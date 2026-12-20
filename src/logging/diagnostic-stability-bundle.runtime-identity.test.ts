@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 it("records the loaded build after the installation changes before failure", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-stability-build-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-stability-build-"));
   const metadataPath = path.join(root, "build-info.json");
   const readBuild = () => JSON.parse(fs.readFileSync(metadataPath, "utf8")) as { commit: string };
   const loadedCommit = vi.fn(() => readBuild().commit.slice(0, 7));
@@ -72,7 +72,7 @@ it("records the loaded build after the installation changes before failure", asy
       throw new Error("Expected readable stability bundle");
     }
     expect(readback.bundle.process).toMatchObject({
-      oVersion: "2026.4.22-beta.1+fixture",
+      aurotroneVersion: "2026.4.22-beta.1+fixture",
       buildId: "build-a",
       commit: "aaaaaaa",
     });

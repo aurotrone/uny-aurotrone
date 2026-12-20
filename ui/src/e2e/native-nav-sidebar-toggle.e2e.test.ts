@@ -51,12 +51,12 @@ async function expectBelow(lower: Locator, upper: Locator, inclusive: boolean) {
     .toBe(true);
 }
 type NavWindow = Window & {
-  oNavMessages?: Array<{ type?: string; width?: number; collapsed?: boolean }>;
+  aurotroneNavMessages?: Array<{ type?: string; width?: number; collapsed?: boolean }>;
 };
 const navState = (page: Page, collapsed?: boolean) =>
   page.evaluate(
     (desired) =>
-      (window as NavWindow).oNavMessages?.find(
+      (window as NavWindow).aurotroneNavMessages?.find(
         (message) =>
           message?.type === "nav-state" && (desired === undefined || message.collapsed === desired),
       ),
@@ -118,7 +118,7 @@ suite.define(() => {
     expect(
       await page.evaluate(
         (patterns) => ({
-          titlebarRegistered: customElements.get("o-macos-titlebar-controls") !== undefined,
+          titlebarRegistered: customElements.get("aurotrone-macos-titlebar-controls") !== undefined,
           requested: patterns.map((pattern) =>
             performance
               .getEntriesByType("resource")
@@ -134,7 +134,7 @@ suite.define(() => {
     const sidebarPanel = page.locator(".sidebar-shell");
     await visible(sidebarPanel);
     await page
-      .locator("o-app-sidebar")
+      .locator("aurotrone-app-sidebar")
       .getByRole("button", { name: "Collapse sidebar", exact: true })
       .click();
     await visible(sidebarPanel, false);
@@ -239,7 +239,7 @@ suite.define(() => {
               : shell.classList.contains("shell--nav-collapsed")
                 ? document.querySelector<HTMLElement>('[data-navigation-view="sessions"]')!
                 : document.querySelector<HTMLElement>(
-                    'o-app-sidebar [aria-label="Collapse sidebar"]',
+                    'aurotrone-app-sidebar [aria-label="Collapse sidebar"]',
                   )!;
             toggle.click();
           }
@@ -372,12 +372,12 @@ suite.define(() => {
     const page = await openPage({ hasTouch: true, nativeNav: false });
     const toggle = page.locator('[data-navigation-view="online"]');
     const sidebarPanel = page.locator(".sidebar-shell");
-    const openTooltip = page.locator("o-tooltip[open]");
+    const openTooltip = page.locator("aurotrone-tooltip[open]");
     await visible(sidebarPanel);
     await toggle.click();
     await waitForControlUiRoute(page, { routeId: "activity" });
     const collapse = page
-      .locator("o-app-sidebar")
+      .locator("aurotrone-app-sidebar")
       .getByRole("button", { name: "Collapse sidebar", exact: true });
 
     await collapse.evaluate((element) => {
@@ -794,7 +794,7 @@ suite.define(() => {
       await page
         .locator('[data-value="hide-catalog"]')
         .evaluate((element) => (element as HTMLElement).click());
-      const host = drawer.locator("o-toast-host");
+      const host = drawer.locator("aurotrone-toast-host");
       const toast = host.locator(".app-toast");
       await toast.waitFor();
       await expect.poll(() => toast.textContent()).toContain("Codex hidden");
@@ -821,7 +821,7 @@ suite.define(() => {
         await count(drawer, 0);
       }
       expect(page.viewportSize()).toEqual(finalViewport);
-      const retainedHost = page.locator(".shell > o-toast-host");
+      const retainedHost = page.locator(".shell > aurotrone-toast-host");
       await attr(retainedHost, "data-toast-placement", "shell");
       const retainedToast = retainedHost.locator(".app-toast");
       await expect.poll(() => retainedToast.textContent()).toContain("Codex hidden");

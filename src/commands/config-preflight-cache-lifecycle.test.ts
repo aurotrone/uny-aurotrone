@@ -4,14 +4,14 @@ import { afterEach, expect, it } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 const withHome = useDoctorConfigPreflightHome();
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 it.each(["doctor", "startup", "rejected-startup"] as const)(
   "releases external Doctor source captures after %s finishes",
@@ -23,7 +23,7 @@ it.each(["doctor", "startup", "rejected-startup"] as const)(
         const marker = path.join(home, "loaded-captures");
         await fs.mkdir(pluginDir);
         await fs.writeFile(path.join(pluginDir, "index.cjs"), "exports.register = () => {};\n");
-        await writeFixtureJson(path.join(pluginDir, "o.plugin.json"), {
+        await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
           id: pluginId,
           doctorContract: { configRepair: true },
           configSchema: { type: "object", additionalProperties: false },

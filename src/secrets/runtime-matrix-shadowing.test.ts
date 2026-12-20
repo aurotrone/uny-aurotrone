@@ -46,7 +46,7 @@ it.each([
     config: asConfig({ channels: { matrix } }),
     env,
     allowUnavailableSecretOwners: field === "accessToken",
-    agentDirs: ["/tmp/o-agent-main"],
+    agentDirs: ["/tmp/aurotrone-agent-main"],
     loadAuthStore: () => loadAuthStoreWithProfiles({}),
   });
   const path = `channels.matrix.${field}`;

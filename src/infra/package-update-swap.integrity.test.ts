@@ -112,8 +112,8 @@ describe("retained npm package integrity", () => {
     "preserves distinct launcher targets and permissions through rollback (mode %i)",
     async (mode) => {
       const { params, packageRoot, launcher } = await createPackageSwapFixture(base);
-      const oldTarget = "../lib/node_modules/o/old-launcher.mjs";
-      const candidateTarget = "../lib/node_modules/o/new-launcher.mjs";
+      const oldTarget = "../lib/node_modules/aurotrone/old-launcher.mjs";
+      const candidateTarget = "../lib/node_modules/aurotrone/new-launcher.mjs";
       const stagedLauncher = path.join(params.stage.layout.binDir, "aurotrone");
       for (const [root, shim, filename, contents, linkMode] of [
         [packageRoot, launcher, "old-launcher.mjs", "old launcher\n", mode],
@@ -128,7 +128,7 @@ describe("retained npm package integrity", () => {
         await fs.writeFile(path.join(root, filename), contents);
         await fs.chmod(path.join(root, filename), 0o751);
         await fs.unlink(shim);
-        await fs.symlink(`../lib/node_modules/o/${filename}`, shim);
+        await fs.symlink(`../lib/node_modules/aurotrone/${filename}`, shim);
         if (process.platform === "darwin") {
           await fs.lchmod(shim, linkMode);
         }
@@ -484,7 +484,7 @@ describe("retained npm package integrity", () => {
         await fs.writeFile(path.join(backup, "unexpected.js"), "extra");
       } else {
         const shimBackup = (await fs.readdir(globalRoot)).find((name) =>
-          name.startsWith(".o.shim-backup-"),
+          name.startsWith(".aurotrone.shim-backup-"),
         )!;
         await fs.writeFile(path.join(globalRoot, shimBackup, "aurotrone"), "altered launcher\n");
       }

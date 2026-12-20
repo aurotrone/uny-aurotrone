@@ -45,7 +45,7 @@ function fakeRepeatedToken(chars: readonly string[], length = 40): string {
 }
 
 describe("diagnostic support redaction", () => {
-  const tempDir = path.join(os.tmpdir(), "o-support-redaction-test");
+  const tempDir = path.join(os.tmpdir(), "aurotrone-support-redaction-test");
   const npmLayoutRefusal =
     "The npm global install layout cannot stage a candidate. Reinstall with npm into its default global layout, then retry the update.";
 
@@ -220,7 +220,7 @@ describe("diagnostic support redaction", () => {
     ["sentinel transaction refused", " on private-host.example"],
     ["sentinel transaction unavailable", " for token=synthetic-private-token"],
     ["pipe closed", " for private-host.example token=synthetic-private-token"],
-    ["SQLite file generation changed while reading", ": /private/example/o.sqlite"],
+    ["SQLite file generation changed while reading", ": /private/example/aurotrone.sqlite"],
     ["SQLite file generation did not stabilize", " during confirmation: /private/example/a.sqlite"],
     [
       "SQLite source did not stabilize; (reason=wal-copy-unstable, attempts=10)",
@@ -446,9 +446,9 @@ describe("diagnostic support redaction", () => {
       ["event $AUROTRONE_STATE_DIR1", "event <redacted-matrix-event>"],
       ["event $PREFIX_AUROTRONE_STATE_DIR", "event <redacted-matrix-event>"],
       ["notify @support_bot now", "notify <redacted-handle> now"],
-      ["notify @o now", "notify <redacted-handle> now"],
+      ["notify @aurotrone now", "notify <redacted-handle> now"],
       ["package @private_team/codex", "package <redacted-handle>/codex"],
-      ["package @o_private/codex", "package <redacted-handle>/codex"],
+      ["package @aurotrone_private/codex", "package <redacted-handle>/codex"],
       ["phone 15555551212", "phone <redacted-id>"],
       [
         `config password = ${["support", "password", "1234567890"].join("-")}`,
@@ -601,7 +601,7 @@ it("preserves exact typed lease guidance without widening maintenance prose", ()
   expect(redactPublicSupportDiagnosticLine(guidance, context)).toBe(guidance);
   for (const input of [
     guidance + " /private/state.db token=fixture-only-token alice@example.invalid",
-    "Doctor could not enter maintenance. OAgentDatabaseLeaseActiveError: private message",
+    "Doctor could not enter maintenance. AurotroneAgentDatabaseLeaseActiveError: private message",
   ]) {
     for (const prefix of ["", "DoctorMaintenanceRefusalError: "]) {
       expect(redactPublicSupportDiagnosticLine(`${prefix}${input}`, context)).toBe(

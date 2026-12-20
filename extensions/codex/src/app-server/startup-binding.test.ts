@@ -45,7 +45,7 @@ let rolloutDir: string;
 let rolloutPath: string;
 
 beforeEach(async () => {
-  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-startup-binding-"));
+  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-startup-binding-"));
   sessionFile = path.join(tempDir, "session.jsonl");
   workspaceDir = path.join(tempDir, "workspace");
   agentDir = path.join(tempDir, "agent");

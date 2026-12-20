@@ -12,9 +12,9 @@ import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js"
 import { createDeferredCore } from "../shared/deferred.js";
 import { beginAgentDeletionJournal as beginJournal } from "../test-utils/agent-deletion-journal.js";
 import {
-  withOTestState as withState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState as withState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   captureAgentDatabasePreparationJournal as captureJournal,
   createAgentDatabaseInspectionRefusal as inspectionRefusal,
@@ -34,19 +34,19 @@ import {
 } from "./agent-deletion-journal.js";
 import { readAgentDeletionJournalStatusInWorker as readJournalStatus } from "./agent-deletion-journal.read.js";
 import { journalInput as deletion, withoutHostSql } from "./agent-deletion-journal.test-support.js";
-import * as stateReads from "./o-state-db-readonly.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseByPathAsync as closeStateDb,
-  openOStateDatabase as openStateDb,
-  runOStateWriteTransaction as writeState,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath as stateSqlitePath } from "./o-state-db.paths.js";
-import * as readWorker from "./o-state-read-worker.js";
+  closeAurotroneStateDatabaseByPathAsync as closeStateDb,
+  openAurotroneStateDatabase as openStateDb,
+  runAurotroneStateWriteTransaction as writeState,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
+import * as readWorker from "./aurotrone-state-read-worker.js";
 
-function pending(state: OTestState, agentId = "worker") {
+function pending(state: AurotroneTestState, agentId = "worker") {
   return inspectionRefusal({
     agentId,
-    paths: [path.join(state.agentDir(agentId), "o-agent.sqlite")],
+    paths: [path.join(state.agentDir(agentId), "aurotrone-agent.sqlite")],
     reason: "inspection pending",
     pending: true,
   });
@@ -173,10 +173,10 @@ it("rejects stale journal absence when deletion arrives during native read clean
     const cleanupEntered = createDeferredCore();
     const releaseCleanup = createDeferredCore();
     let closed = false;
-    const captureSource = readWorker.captureOStateReadSource;
+    const captureSource = readWorker.captureAurotroneStateReadSource;
     let selected = false;
     const transport = vi
-      .spyOn(readWorker, "captureOStateReadSource")
+      .spyOn(readWorker, "captureAurotroneStateReadSource")
       .mockImplementation(() => {
         const source = captureSource();
         return {
@@ -235,7 +235,7 @@ it("rejects stale journal absence when deletion arrives during native read clean
 
 afterEach(() => vi.restoreAllMocks());
 
-function agentFixture(state: OTestState, agentId = "doomed") {
+function agentFixture(state: AurotroneTestState, agentId = "doomed") {
   const options = { env: state.env };
   const database = openStateDb(options);
   const paths = {
@@ -299,7 +299,7 @@ it("refuses the next turn after worker deletion and reopens it after rollback", 
 it("denies cold authority and publishes completion and recreation only on commit", async () => {
   await withState({ label: "deletion-status-commit" }, async (state) => {
     const fixture = agentFixture(state);
-    using reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const cfg = { agents: { entries: { main: {}, doomed: {} } } };
     const roster = async () => (await listGatewayAgentsBasic(cfg)).agents.map(({ id }) => id);
     const input = {

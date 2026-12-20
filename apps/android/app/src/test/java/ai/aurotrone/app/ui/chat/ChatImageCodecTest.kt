@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.CHAT_COMPOSER_MAX_IMAGE_DECODED_BYTES
-import ai.o.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
-import ai.o.app.ui.image.imageSampleSize
+import ai.aurotrone.app.chat.CHAT_COMPOSER_MAX_IMAGE_DECODED_BYTES
+import ai.aurotrone.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
+import ai.aurotrone.app.ui.image.imageSampleSize
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.pm.ProviderInfo
@@ -254,7 +254,7 @@ class ChatImageCodecTest {
     failQuery: Boolean = false,
   ): PendingAttachment {
     val image = createTaggedImage(ExifInterface.ORIENTATION_NORMAL)
-    val authority = "ai.o.app.image-proof"
+    val authority = "ai.aurotrone.app.image-proof"
     val provider = TestImageContentProvider(image, displayName, failQuery)
     provider.attachInfo(RuntimeEnvironment.getApplication(), ProviderInfo().apply { this.authority = authority })
     ShadowContentResolver.registerProviderInternal(authority, provider)

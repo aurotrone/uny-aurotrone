@@ -1,8 +1,8 @@
 import {
   mapAllowlistResolutionInputs,
   type BasicAllowlistResolutionEntry,
-} from "o/plugin-sdk/allow-from";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/allow-from";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { MSTeamsConfig } from "../runtime-api.js";
 import { findGraphUsersByExactIdentity } from "./graph-users.js";
 import {
@@ -31,7 +31,7 @@ type StableMSTeamsTeamIdMode = "bot-framework" | "graph";
 
 const MSTEAMS_GROUP_CONVERSATION_ID = /^19:.+@thread\.(?:tacv2|skype|v2)$/i;
 
-const MSTEAMS_UNMATCHABLE_THREAD_ID = "19:o-unresolved-allowlist@thread.unresolved";
+const MSTEAMS_UNMATCHABLE_THREAD_ID = "19:aurotrone-unresolved-allowlist@thread.unresolved";
 
 export function keepConfiguredMSTeamsAllowlistActive(
   configured: readonly string[] | undefined,

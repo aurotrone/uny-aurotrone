@@ -1,29 +1,29 @@
 import assert from "node:assert/strict";
-import type { OPluginApi, ProviderCatalogContext } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotronePluginApi, ProviderCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-onboard";
-import { createNonExitingRuntime } from "o/plugin-sdk/runtime-env";
-import { createProviderUsageFetch, makeResponse } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { createNonExitingRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { createProviderUsageFetch, makeResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const providerAuthRuntimeMocks = vi.hoisted(() => ({
   resolveApiKeyForProvider: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => providerAuthRuntimeMocks);
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => providerAuthRuntimeMocks);
 
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildLiveXaiProvider } from "./provider-catalog.js";
 import setupPlugin from "./setup-api.js";
 import { captureXaiRequest } from "./test-helpers.js";
 
-type XaiAutoEnableProbe = Parameters<OPluginApi["registerAutoEnableProbe"]>[0];
+type XaiAutoEnableProbe = Parameters<AurotronePluginApi["registerAutoEnableProbe"]>[0];
 
 function registerXaiAutoEnableProbe(): XaiAutoEnableProbe {
   const registerAutoEnableProbe = vi.fn<(probe: XaiAutoEnableProbe) => void>();
@@ -36,7 +36,7 @@ function registerXaiAutoEnableProbe(): XaiAutoEnableProbe {
 type XaiBilledToolName = "code_execution" | "x_search";
 
 function billedToolFactory(name: XaiBilledToolName) {
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
   plugin.register(createTestPluginApi({ registerTool }));
   const factory = registerTool.mock.calls.find(([, opts]) => opts?.name === name)?.[0];
   assert(typeof factory === "function", `Expected ${name} to register a tool factory`);
@@ -94,7 +94,7 @@ function xaiToolContext(
 
 function catalogContext(
   auth: ReturnType<ProviderCatalogContext["resolveProviderAuth"]>,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ) {
   return {
     config,
@@ -171,7 +171,7 @@ describe("xai provider plugin", () => {
     assert(method?.runNonInteractive, "expected the non-interactive xAI API-key method");
     const fallbacks = ["xai/grok-4.3", "xai/grok-build-0.1"];
     const pinned = { alias: "Pinned", params: { temperature: 0.7 } };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {
           model: { ...(primary ? { primary } : {}), fallbacks: [...fallbacks] },
@@ -661,7 +661,7 @@ describe("xai provider plugin", () => {
           output: [
             { type: "message", content: [{ type: "output_text", text: "subscription result" }] },
           ],
-          citations: ["https://x.com/o/status/1"],
+          citations: ["https://x.com/aurotrone/status/1"],
         }),
       );
       const tool = billedToolFactory("x_search")(subscriptionContext("xai-oauth-token"));

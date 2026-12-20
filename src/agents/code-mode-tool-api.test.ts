@@ -136,7 +136,7 @@ it("keeps unmapped output branches in the compact fallback", async () => {
     source: "aurotrone",
     parameters: Type.Object({ action: Type.String() }),
     outputSchema: Type.Union(branches, {
-      "x-o-input-discriminator": {
+      "x-aurotrone-input-discriminator": {
         version: 1,
         inputProperty: "action",
         mapping: Object.fromEntries(branches.slice(0, -1).map((_, i) => [String(i), i])),

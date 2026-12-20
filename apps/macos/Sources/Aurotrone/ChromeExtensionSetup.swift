@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import OSLog
 
 @MainActor
@@ -132,7 +132,7 @@ final class ChromeExtensionSetup {
         // app maintains an explicitly requested setup; named profiles remain manual.
         guard !plan.isElevationHost, !profile.isActive, self.observer == nil else { return }
         self.notificationCenter = center
-        self.observer = center.addObserver(forName: .oCLIInstalled, object: nil, queue: .main) { [weak self] _ in
+        self.observer = center.addObserver(forName: .aurotroneCLIInstalled, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.observer != nil else { return }
                 self.requestAutomaticSetup()
@@ -224,8 +224,8 @@ final class ChromeExtensionSetup {
         let privateRuntimePath = launch.environment["PATH"].map { $0 + ":" } ?? ""
         environment["PATH"] = privateRuntimePath + CommandResolver.preferredPaths().joined(separator: ":")
         // Match the node worker profile/config, not the dashboard's remote Gateway or SSH target.
-        environment["AUROTRONE_STATE_DIR"] = OPaths.stateDirURL.path
-        environment["AUROTRONE_CONFIG_PATH"] = OPaths.configURL.path
+        environment["AUROTRONE_STATE_DIR"] = AurotronePaths.stateDirURL.path
+        environment["AUROTRONE_CONFIG_PATH"] = AurotronePaths.configURL.path
         environment["AUROTRONE_NO_RESPAWN"] = "1"
         let output = await ShellExecutor.runDetailed(
             command: launch.command, cwd: launch.currentDirectoryURL?.path, env: environment, timeout: 60)

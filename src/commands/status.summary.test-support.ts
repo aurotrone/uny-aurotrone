@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { SESSION_TOTAL_TOKENS_VERSION } from "../config/sessions/types.js";
-import * as stateDatabaseCache from "../state/o-state-db-cache.js";
+import * as stateDatabaseCache from "../state/aurotrone-state-db-cache.js";
 import { createSqliteWalHealth } from "./sqlite-wal-health.test-support.js";
 
 type GetStatusSummary = typeof import("../status/summary.js").getStatusSummary;
@@ -11,7 +11,7 @@ export function registerStatusSummaryWalCases(getSummary: GetStatusSummary): voi
   it("preserves WAL facts without sensitive storage details", async () => {
     const error = "SYNTHETIC_PRIVATE_STORAGE_DETAIL";
     const sqliteWal = createSqliteWalHealth({ state: "error", error });
-    using observation = vi.spyOn(stateDatabaseCache, "readOStateWalHealth");
+    using observation = vi.spyOn(stateDatabaseCache, "readAurotroneStateWalHealth");
     observation.mockReturnValueOnce(sqliteWal);
     const summary = await getSummary({ includeSensitive: false });
     expect(summary.sqliteWal).toEqual({ ...sqliteWal, error: undefined });

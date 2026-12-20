@@ -1,6 +1,6 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isPlainObject } from "../utils.js";
 import { cloneHookIsolationValue } from "./hook-isolation.js";
 import type {
@@ -188,7 +188,7 @@ export async function runTrustedToolPolicies(
   event: PluginHookBeforeToolCallEvent,
   ctx: PluginHookToolContext,
   options?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     deriveEvent?: (
       params: Record<string, unknown>,
     ) =>
@@ -212,9 +212,9 @@ export async function runTrustedToolPolicies(
   let hasAdjustedParams = false;
   let approval: PluginHookBeforeToolCallResult["requireApproval"];
   const sessionExtensionStateCache = new Map<string, Record<string, PluginJsonValue> | undefined>();
-  let resolvedSessionConfig: OConfig | undefined = options?.config;
+  let resolvedSessionConfig: AurotroneConfig | undefined = options?.config;
   let didResolveSessionConfig = Boolean(options?.config);
-  const resolveSessionConfig = (): OConfig | undefined => {
+  const resolveSessionConfig = (): AurotroneConfig | undefined => {
     if (!didResolveSessionConfig) {
       didResolveSessionConfig = true;
       try {

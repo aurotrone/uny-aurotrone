@@ -10,8 +10,8 @@ import { requireGit } from "../../agents/worktrees/git.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { sha256File } from "../../infra/directory-durability.js";
 import { stagedInputDirectory, STAGED_INPUT_GITIGNORE } from "../../media/staged-inputs.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { decodeLocalWorkspaceTree, localWorkspaceDigestBytes } from "./local-workspace-cas.js";
 import { readLocalWorkspaceTree } from "./local-workspace-cas.kernel.js";
 import {
@@ -552,9 +552,9 @@ export async function proveOversizedWorkspaceRecovery(
     expect((await fs.stat(moved.path)).size).toBe(MAX_WORKSPACE_INVENTORY_TOTAL_BYTES + 1);
     await expectMissing(projection, "growing.bin");
   }
-  const { openOStateDatabase } = await import("../../state/o-state-db.js");
+  const { openAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.js");
   const { createWorkerSessionPlacementStore } = await import("./placement-store.js");
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const placements = createWorkerSessionPlacementStore({ database });
   const claim = await placements.claimTurn({
     agentId: owner.agentId,
@@ -758,9 +758,9 @@ export async function proveAcceptedInventoryRecovery(
   });
   expect(await git(canonical, "ls-files")).not.toContain("media/");
   const original = await withLocalWorkspaceProjection(owner, (state) => state.baselineDocument());
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   {
-    using db = new DatabaseSync(resolveOStateSqlitePath());
+    using db = new DatabaseSync(resolveAurotroneStateSqlitePath());
     const records = decodeLocalWorkspaceTree(readLocalWorkspaceTree(db, saved.tree_root_digest!));
     const child = records.get("media/review")!.children!;
     const missing = records.get(child)!.treeRef;

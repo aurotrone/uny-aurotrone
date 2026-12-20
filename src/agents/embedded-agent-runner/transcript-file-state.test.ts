@@ -61,7 +61,7 @@ async function writeTranscriptFixture(
   entries: (string | Record<string, unknown>)[],
   header: { version?: number; timestamp?: string } = {},
 ): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-transcript-state-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-transcript-state-"));
   roots.push(root);
   const sessionFile = path.join(root, "session.jsonl");
   await fs.writeFile(

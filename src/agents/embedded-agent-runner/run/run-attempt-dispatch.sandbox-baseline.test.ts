@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { registerSandboxBackend } from "../../sandbox/backend.js";
 import * as workspaceSandbox from "../../workspace-sandbox.js";
@@ -11,7 +11,7 @@ import { createDispatchSandboxBackend as backend } from "./run-attempt-dispatch.
 it.each(["settled", "failed", "revoked", "unsandboxed"] as const)(
   "settles attribution before a writable sandbox setup (%s)",
   async (outcome) => {
-    await withOTestState({ label: "baseline-sandbox" }, async (state) => {
+    await withAurotroneTestState({ label: "baseline-sandbox" }, async (state) => {
       const config = {
         agents: {
           defaults: {

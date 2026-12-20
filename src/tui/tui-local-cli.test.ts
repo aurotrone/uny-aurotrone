@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createRunExit } from "../agents/bash-tools.exec-runtime.test-support.js";
-import { resolveCurrentOCliInvocation } from "../infra/o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "../infra/aurotrone-cli-invocation.js";
 import {
   getProcessSupervisor,
   type ManagedRun,
@@ -11,8 +11,8 @@ import type { RunExit, SpawnInput } from "../process/supervisor/types.js";
 import { createTuiLocalCliRunner } from "./tui-local-cli.js";
 
 vi.mock("../process/supervisor/index.js", () => ({ getProcessSupervisor: vi.fn() }));
-vi.mock("../infra/o-cli-invocation.js", () => ({
-  resolveCurrentOCliInvocation: vi.fn(),
+vi.mock("../infra/aurotrone-cli-invocation.js", () => ({
+  resolveCurrentAurotroneCliInvocation: vi.fn(),
 }));
 
 const exit: RunExit = createRunExit();
@@ -68,10 +68,10 @@ function harness(
 }
 
 beforeEach(() => {
-  vi.mocked(resolveCurrentOCliInvocation).mockReset();
-  vi.mocked(resolveCurrentOCliInvocation).mockImplementation((args) => ({
+  vi.mocked(resolveCurrentAurotroneCliInvocation).mockReset();
+  vi.mocked(resolveCurrentAurotroneCliInvocation).mockImplementation((args) => ({
     command: "/host/node",
-    args: ["/host/o.mjs", ...args],
+    args: ["/host/aurotrone.mjs", ...args],
     cwd: "/host/package",
     env: { TSX_TSCONFIG_PATH: "/host/tsconfig.json" },
   }));
@@ -95,7 +95,7 @@ describe("TUI local CLI subprocess owner", () => {
       expect(h.spawn).toHaveBeenCalledWith(
         expect.objectContaining({
           mode: "child",
-          argv: ["/host/node", "/host/o.mjs", "browser", "extension", "setup"],
+          argv: ["/host/node", "/host/aurotrone.mjs", "browser", "extension", "setup"],
           cwd: "/host/package",
           captureOutput: false,
           stdinMode: "pipe-closed",

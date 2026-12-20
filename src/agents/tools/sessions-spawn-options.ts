@@ -1,7 +1,7 @@
 import type { CyberAccessProgram } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import type { TelegramPostingRestriction } from "../../channels/telegram-posting-restrictions.types.js";
 import type { ReplyToMode } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SpawnedToolContext } from "../spawned-context.js";
 import type {
   countActiveRunsForSession,
@@ -29,7 +29,7 @@ export type SessionsSpawnToolOptions = {
   currentMessageId?: string | number;
   replyToMode?: ReplyToMode;
   sandboxed?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   requesterAgentIdOverride?: string;
   requesterRunId?: string;
   swarmCollector?: boolean;

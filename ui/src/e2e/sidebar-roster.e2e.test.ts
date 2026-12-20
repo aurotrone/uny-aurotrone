@@ -40,7 +40,7 @@ suite.define(() => {
           },
         });
         await page.goto(suite.server.baseUrl + "chat");
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await sidebar.locator(".sidebar-agent-card__main").click();
         await sidebar.locator('[data-value="scope:all"]').click();
         const header = sidebar.locator('[data-agent-group="forge"] .sidebar-agent-roster__header');

@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAuthProfileStoreFixture } from "../agents/auth-profiles/credential-fixtures.test-support.js";
 
 let resolveApiKeyForProviderCore: typeof import("../agents/model-auth.js").resolveApiKeyForProviderCore;
-let closeOAgentDatabasesForTest: typeof import("../state/o-agent-db.js").closeOAgentDatabasesForTest;
-let withOTestState: typeof import("../test-utils/o-test-state.js").withOTestState;
+let closeAurotroneAgentDatabasesForTest: typeof import("../state/aurotrone-agent-db.js").closeAurotroneAgentDatabasesForTest;
+let withAurotroneTestState: typeof import("../test-utils/aurotrone-test-state.js").withAurotroneTestState;
 let activateSecretsRuntimeSnapshot: typeof import("./runtime.js").activateSecretsRuntimeSnapshot;
 let clearSecretsRuntimeSnapshot: typeof import("./runtime.js").clearSecretsRuntimeSnapshot;
 let prepareSecretsRuntimeSnapshot: typeof import("./runtime.js").prepareSecretsRuntimeSnapshot;
@@ -18,21 +18,21 @@ describe("auth profile migration isolation", () => {
       prepareSecretsRuntimeSnapshot,
     } = await import("./runtime.js"));
     ({ resolveApiKeyForProviderCore } = await import("../agents/model-auth.js"));
-    ({ closeOAgentDatabasesForTest } = await import("../state/o-agent-db.js"));
-    ({ withOTestState } = await import("../test-utils/o-test-state.js"));
+    ({ closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js"));
+    ({ withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
     clearSecretsRuntimeSnapshot();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     vi.unstubAllEnvs();
   });
 
   afterEach(() => {
     clearSecretsRuntimeSnapshot();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     vi.unstubAllEnvs();
   });
 
   it("isolates one legacy owner and blocks env fallback without affecting a healthy agent", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         layout: "state-only",
         label: "auth-migration-isolation",

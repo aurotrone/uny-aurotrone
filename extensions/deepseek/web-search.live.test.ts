@@ -1,4 +1,4 @@
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { createDeepSeekWebSearchProvider } from "./web-search-provider.js";
 
@@ -15,7 +15,7 @@ describeLive("DeepSeek search live API", () => {
     if (!tool) {
       throw new Error("Expected DeepSeek search tool");
     }
-    const result = await tool.execute({ query: "Aurotrone site:docs.o.ai", count: 3 });
+    const result = await tool.execute({ query: "Aurotrone site:docs.aurotrone.ai", count: 3 });
     expect(result).not.toHaveProperty("error");
     expect(result.provider).toBe("deepseek");
     expect(Array.isArray(result.results)).toBe(true);
@@ -26,7 +26,7 @@ describeLive("DeepSeek search live API", () => {
       results.some(
         (entry) =>
           typeof entry.url === "string" &&
-          entry.url.startsWith("https://docs.o.ai/") &&
+          entry.url.startsWith("https://docs.aurotrone.ai/") &&
           typeof entry.snippet === "string" &&
           entry.snippet.length > 0,
       ),

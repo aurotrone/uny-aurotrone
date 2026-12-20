@@ -43,7 +43,7 @@ describe("migration config patches", () => {
     const config: MigrationProviderContext["config"] = {};
     const ctx = {
       config,
-      stateDir: "/tmp/o-migration-test",
+      stateDir: "/tmp/aurotrone-migration-test",
       logger: {},
       runtime: {
         config: {

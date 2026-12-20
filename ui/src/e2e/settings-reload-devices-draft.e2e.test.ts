@@ -54,7 +54,7 @@ suite.define(() =>
           code: "INVALID_REQUEST",
           message: "config changed since last load; re-run config.get and retry",
         });
-        const indicator = page.locator("o-settings-save-indicator");
+        const indicator = page.locator("aurotrone-settings-save-indicator");
         const reload = indicator.getByRole("button", { name: "Reload", exact: true });
         const startReload = async () => {
           const after = await gateway.deferNext("config.get");

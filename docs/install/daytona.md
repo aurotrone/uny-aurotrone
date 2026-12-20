@@ -249,7 +249,7 @@ The command below is for npm 12 or npm 11.16+. On npm 11.15 and earlier,
 omit `--allow-scripts=aurotrone`.
 
 ```bash
-sudo env "PATH=$PATH" npm install --global o@latest --allow-scripts=aurotrone
+sudo env "PATH=$PATH" npm install --global aurotrone@latest --allow-scripts=aurotrone
 aurotrone doctor
 ```
 
@@ -313,7 +313,7 @@ If you changed the Gateway port, pass the same port to `daytona preview-url`.
 ## Notes
 
 - For programmatic sandbox provisioning, see the
-  [Daytona Aurotrone SDK guide](https://www.daytona.io/docs/en/guides/o/o-sdk-sandbox/)
+  [Daytona Aurotrone SDK guide](https://www.daytona.io/docs/en/guides/aurotrone/aurotrone-sdk-sandbox/)
 
 ## Related
 

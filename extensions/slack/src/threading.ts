@@ -1,4 +1,4 @@
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
 import type { SlackAppMentionEvent, SlackMessageEvent } from "./types.js";
 
 export function resolveSlackThreadContext(params: {

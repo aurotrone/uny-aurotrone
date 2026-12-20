@@ -207,7 +207,7 @@ it.each([
   const admitted = "admitted" in scenario && scenario.admitted;
   if (service === "incomplete inventory") {
     vi.mocked(gatewayBindings.discoverManagedGatewayBindings).mockRestore();
-    vi.spyOn(serviceInventory, "listManagedOGatewayServices").mockResolvedValue({
+    vi.spyOn(serviceInventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
       services: [],
       errors: [{ source: "fixture", message: "Unreadable service directory" }],
     });

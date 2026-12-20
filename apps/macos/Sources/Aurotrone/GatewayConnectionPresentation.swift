@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 struct GatewayCompatibilityIssue: Equatable {
     let problem: GatewayConnectionProblem
@@ -29,7 +29,7 @@ struct GatewayCompatibilityIssue: Equatable {
 
     var message: String {
         let action = self.problem.actionCommand.map { "Run \($0) on the Gateway host, then reconnect." }
-            ?? "Update app from https://docs.o.ai/platforms/macos, then reconnect."
+            ?? "Update app from https://docs.aurotrone.ai/platforms/macos, then reconnect."
         return "\(self.problem.title). \(self.versions) \(self.problem.message) \(action)"
     }
 }

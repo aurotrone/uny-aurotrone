@@ -1,23 +1,23 @@
 import path from "node:path";
 import { deserialize } from "node:v8";
 import { MessagePort, Worker } from "node:worker_threads";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   getSessionEntryAsync,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  borrowOAgentDatabase,
-  readOAgentDatabaseIdentity,
-  runOAgentWriteAdmission,
-  withOAgentDatabaseWrite,
-} from "o/plugin-sdk/sqlite-runtime";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
+  borrowAurotroneAgentDatabase,
+  readAurotroneAgentDatabaseIdentity,
+  runAurotroneAgentWriteAdmission,
+  withAurotroneAgentDatabaseWrite,
+} from "aurotrone/plugin-sdk/sqlite-runtime";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
 import type { MemoryIndexMeta } from "./manager-reindex-state.js";
@@ -31,7 +31,7 @@ const metadata: MemoryIndexMeta = {
 };
 
 async function withPublishedIndex(run: (database: MemoryIndexDatabase) => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const database = await MemoryIndexDatabase.openPublished({
       agentId: "main",
       writeOptions: { agentId: "main", path: path.join(state.stateDir, "agent.sqlite") },
@@ -151,7 +151,7 @@ it("retains session entry facts across memory publication and refreshes after a 
     expect((await getSessionEntryAsync(target))?.label).toBe("Before");
     expect(entryReads()).toEqual([]);
 
-    await withOAgentDatabaseWrite({ agentId: "main", path: target.storePath }, ({ db }) => {
+    await withAurotroneAgentDatabaseWrite({ agentId: "main", path: target.storePath }, ({ db }) => {
       db.prepare(
         "UPDATE session_nodes SET entry_json = ?, updated_at = 2, label = 'After' WHERE session_key = ?",
       ).run(
@@ -216,9 +216,9 @@ it("retains published memory facts across session and embedding-cache writes", a
 });
 
 it("keeps no-op and refused publication preparation SQL-free without opening a worker", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const borrowed = borrowOAgentDatabase({ agentId: "main" });
-    const source = readOAgentDatabaseIdentity(borrowed);
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const borrowed = borrowAurotroneAgentDatabase({ agentId: "main" });
+    const source = readAurotroneAgentDatabaseIdentity(borrowed);
     const database = new MemoryIndexDatabase(
       requireNativeSqliteDatabase(borrowed.db),
       borrowed.release,
@@ -264,7 +264,7 @@ it("reads committed index state while another operation holds the writer FIFO", 
     const release = createDeferred<void>();
     const abort = () => release.resolve();
     signal.addEventListener("abort", abort, { once: true });
-    const holding = runOAgentWriteAdmission(database.writeOptions!, async () => {
+    const holding = runAurotroneAgentWriteAdmission(database.writeOptions!, async () => {
       entered.resolve();
       await release.promise;
     });
@@ -297,8 +297,8 @@ it.each(["read", "retirement"] as const)(
   async (first) => {
     const entered = createDeferred<void>();
     const resume = createDeferred<void>();
-    const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
-    using opening = vi.spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2");
+    const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+    using opening = vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2");
     opening.mockImplementation(async (...args) => {
       const worker = await open(...args);
       if (first === "read") {
@@ -387,7 +387,7 @@ it("refreshes facts once after another in-process writer commits", async () => {
   await withPublishedIndex(async (database) => {
     await database.refreshFacts();
     const initialRevision = database.facts.revision;
-    await withOAgentDatabaseWrite(database.writeOptions!, ({ db }) => {
+    await withAurotroneAgentDatabaseWrite(database.writeOptions!, ({ db }) => {
       db.prepare("INSERT INTO memory_index_meta (key, value) VALUES (?, ?)").run(
         "memory_index_meta_v1",
         JSON.stringify(metadata),
@@ -421,7 +421,7 @@ it("refreshes facts once after another in-process writer commits", async () => {
 it("refreshes invalidated source and vector facts after an in-process write", async () => {
   await withPublishedIndex(async (database) => {
     await replaceSource(database, "test-model");
-    await withOAgentDatabaseWrite(database.writeOptions!, ({ db }) => {
+    await withAurotroneAgentDatabaseWrite(database.writeOptions!, ({ db }) => {
       db.prepare("UPDATE memory_index_sources SET hash = '' WHERE source = ?").run("memory");
       db.prepare(
         "INSERT INTO memory_index_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -437,7 +437,7 @@ it("refreshes invalidated source and vector facts after an in-process write", as
     } finally {
       sql.restore();
     }
-    await withOAgentDatabaseWrite(database.writeOptions!, ({ db }) => {
+    await withAurotroneAgentDatabaseWrite(database.writeOptions!, ({ db }) => {
       db.prepare("UPDATE memory_index_sources SET hash = ? WHERE source = ?").run(
         "restored",
         "memory",

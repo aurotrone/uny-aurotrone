@@ -33,7 +33,7 @@ afterEach(() => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function makeFixtureRoot() {
-  const root = await fs.realpath(tempDirs.make("o-installed-apps-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-installed-apps-"));
   const applications = path.join(root, "Applications");
   const userApplications = path.join(root, "UserApplications");
   const systemApplications = path.join(root, "SystemApplications");

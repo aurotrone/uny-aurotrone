@@ -19,12 +19,12 @@ Status: official downloadable plugin.
 ## Install
 
 ```bash
-aurotrone plugins install @tencent-connect/o-qqbot
+aurotrone plugins install @tencent-connect/aurotrone-qqbot
 ```
 
 If the bot was installed as `@aurotrone/qqbot` under plugin id `qqbot`,
 `aurotrone plugins update qqbot` and `aurotrone update` rewrite it to
-`@tencent-connect/o-qqbot` under plugin id `o-qqbot`. Channel
+`@tencent-connect/aurotrone-qqbot` under plugin id `aurotrone-qqbot`. Channel
 config stays under `channels.qqbot`.
 
 ## Setup

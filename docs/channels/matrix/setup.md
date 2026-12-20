@@ -132,7 +132,7 @@ The wizard converts a friendly name into a normalized account ID (`Ops Bot` -> `
 
 ### Cached credentials
 
-Matrix caches account credentials in the shared `state/o.sqlite` plugin state. When cached credentials exist, Aurotrone treats Matrix as configured even without an `accessToken` in the config file - this covers setup, `aurotrone doctor`, and channel-status checks. Upgrades import the retired `~/.aurotrone/credentials/matrix/credentials*.json` files through `aurotrone doctor --fix`, verify the SQLite rows, then archive the files.
+Matrix caches account credentials in the shared `state/aurotrone.sqlite` plugin state. When cached credentials exist, Aurotrone treats Matrix as configured even without an `accessToken` in the config file - this covers setup, `aurotrone doctor`, and channel-status checks. Upgrades import the retired `~/.aurotrone/credentials/matrix/credentials*.json` files through `aurotrone doctor --fix`, verify the SQLite rows, then archive the files.
 
 Removing an account with `aurotrone channels remove --channel matrix --account <id> --delete` clears its cached login so re-adding it signs in again. Other accounts and the removed account's encrypted room state are preserved.
 

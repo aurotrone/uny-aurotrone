@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const catalogTransport = vi.hoisted(() => {
@@ -10,8 +10,8 @@ const catalogTransport = vi.hoisted(() => {
   };
 });
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: async (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) => {
@@ -30,8 +30,8 @@ const getTokenProviderMock = vi.hoisted(() => vi.fn());
 vi.mock("@aws/bedrock-token-generator", () => ({ getTokenProvider: getTokenProviderMock }));
 
 const discoveryDebugSpy = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/core")>();
+vi.mock("aurotrone/plugin-sdk/core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/core")>();
   return {
     ...actual,
     createSubsystemLogger: (subsystem: string) => {

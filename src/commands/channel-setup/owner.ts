@@ -3,9 +3,9 @@ import {
   resolveConfiguredAgentId,
 } from "../../agents/agent-scope-config.js";
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
-export function resolveChannelSetupOwner(cfg: OConfig, requestedAgentId?: string) {
+export function resolveChannelSetupOwner(cfg: AurotroneConfig, requestedAgentId?: string) {
   const requested = requestedAgentId?.trim();
   if (requestedAgentId !== undefined && !requested) {
     throw new Error("--agent must not be blank");

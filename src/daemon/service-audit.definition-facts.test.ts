@@ -77,7 +77,7 @@ const staleServiceEnvironment = {
 
 const drift = (kind: string, key: string, fields = {}) =>
   expect.objectContaining({ kind, key, ...fields });
-const programArguments = ["/usr/bin/node", "/opt/o/index.js", "gateway"];
+const programArguments = ["/usr/bin/node", "/opt/aurotrone/index.js", "gateway"];
 const plistValue = (xml: string, key: string, tag: string, value: string | number | undefined) =>
   xml.replace(
     new RegExp(`<key>${key}</key>\\s*<${tag}>[^<]*</${tag}>`, "u"),
@@ -91,7 +91,7 @@ function launchdFixture() {
     env,
     sourcePath: resolveLaunchAgentPlistPath(env),
     plist: {
-      label: "ai.o.gateway",
+      label: "ai.aurotrone.gateway",
       comment: "Aurotrone Gateway",
       stdoutPath,
       stderrPath: stdoutPath,
@@ -105,7 +105,7 @@ async function systemdFixture(
   environment: Record<string, string> = {},
 ) {
   const home = dirs.make("definition-facts-systemd-");
-  const sourcePath = path.join(home, ".config/systemd/user/o-gateway.service");
+  const sourcePath = path.join(home, ".config/systemd/user/aurotrone-gateway.service");
   const command = {
     programArguments,
     environment: {
@@ -314,8 +314,8 @@ it.each([
       programArguments: wrapped
         ? [
             "/bin/sh",
-            resolveLaunchAgentEnvWrapperPath(env, "ai.o.gateway"),
-            resolveLaunchAgentEnvFilePath(env, "ai.o.gateway"),
+            resolveLaunchAgentEnvWrapperPath(env, "ai.aurotrone.gateway"),
+            resolveLaunchAgentEnvFilePath(env, "ai.aurotrone.gateway"),
             ...command.programArguments,
           ]
         : command.programArguments,
@@ -524,7 +524,7 @@ it("allows the installer to replace a macOS Node runtime and retire the legacy C
   };
   const replacementEnvironment = { ...environment, PATH: "/new/node/bin:/usr/bin:/bin" };
   const command = {
-    programArguments: ["/old/node/bin/node", "/opt/o/index.js", "gateway"],
+    programArguments: ["/old/node/bin/node", "/opt/aurotrone/index.js", "gateway"],
     environment: { ...environment, NODE_EXTRA_CA_CERTS: "/etc/ssl/cert.pem" },
     sourcePath,
   };
@@ -537,7 +537,7 @@ it("allows the installer to replace a macOS Node runtime and retire the legacy C
     platform: "darwin",
     expectedServicePath: replacementEnvironment.PATH,
     expectedCommand: {
-      programArguments: ["/new/node/bin/node", "/opt/o/index.js", "gateway"],
+      programArguments: ["/new/node/bin/node", "/opt/aurotrone/index.js", "gateway"],
       environment: { ...replacementEnvironment, NODE_USE_SYSTEM_CA: "1" },
     },
   });
@@ -570,11 +570,11 @@ it.each([
     const findings: ServiceDefinitionDrift[] = [];
     auditGatewayInstallPreservation(
       {
-        programArguments: [executable ?? "/old/bin/node", "/opt/o/index.js", "gateway"],
+        programArguments: [executable ?? "/old/bin/node", "/opt/aurotrone/index.js", "gateway"],
         environment: { PATH: currentPath },
       },
       {
-        programArguments: ["/new/bin/node", "/opt/o/index.js", "gateway"],
+        programArguments: ["/new/bin/node", "/opt/aurotrone/index.js", "gateway"],
         environment: { PATH: nextPath },
       },
       "darwin",
@@ -667,7 +667,7 @@ it.each(["legacy-wrapper", "malformed-args", "wrapper", "metadata"])(
           kind === "malformed-args"
             ? [
                 "/bin/sh",
-                resolveLaunchAgentEnvWrapperPath(env, "ai.o.gateway"),
+                resolveLaunchAgentEnvWrapperPath(env, "ai.aurotrone.gateway"),
                 command.programArguments[0]!,
                 ...command.programArguments,
               ]
@@ -676,7 +676,7 @@ it.each(["legacy-wrapper", "malformed-args", "wrapper", "metadata"])(
       }),
     );
     if (kind !== "metadata") {
-      const wrapperPath = resolveLaunchAgentEnvWrapperPath(env, "ai.o.gateway");
+      const wrapperPath = resolveLaunchAgentEnvWrapperPath(env, "ai.aurotrone.gateway");
       await fs.mkdir(path.dirname(wrapperPath), { recursive: true });
       await fs.writeFile(
         wrapperPath,

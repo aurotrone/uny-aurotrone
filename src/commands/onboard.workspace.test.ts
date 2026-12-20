@@ -22,7 +22,7 @@ vi.mock("../wizard/setup.migration-snapshot.js", () => ({
 it.each([{}, { classic: true }, { nonInteractive: true, acceptRisk: true }])(
   "rejects an impossible --workspace before reset or setup with %j",
   async (options) => {
-    const root = tempDirs.make("o-onboard-workspace-");
+    const root = tempDirs.make("aurotrone-onboard-workspace-");
     const blocker = path.join(root, "regular-file");
     fs.writeFileSync(blocker, "keep");
     const runtime = createTestRuntime();

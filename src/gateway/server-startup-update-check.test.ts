@@ -8,9 +8,9 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDeferredGatewayUpdateCheck } from "./server-startup-update-check.js";
 
 const mocks = vi.hoisted(() => ({
@@ -45,7 +45,7 @@ const initialized: Initialization = {
   installReceipt: null,
 };
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let defaultUpdateCheck: UpdateCheck;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
 const owners = new Set<ReturnType<typeof createDeferredGatewayUpdateCheck>>();
@@ -53,7 +53,7 @@ const owners = new Set<ReturnType<typeof createDeferredGatewayUpdateCheck>>();
 beforeEach(async () => {
   resetGatewayWorkAdmission();
   scheduler = createTestGatewayScheduler();
-  state = await createOTestState({ label: "gateway-update-check" });
+  state = await createAurotroneTestState({ label: "gateway-update-check" });
   await import("../infra/update-startup-scheduler.js");
   defaultUpdateCheck = {
     initialize: vi.fn(async () => initialized),
@@ -76,7 +76,7 @@ afterEach(async () => {
   } finally {
     owners.clear();
     resetGatewayWorkAdmission();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await state.cleanup();
     vi.restoreAllMocks();
   }
@@ -315,7 +315,7 @@ it("adopts scheduled catalogs in the live registry after agent admission", async
       reason: "pending inspection",
       inspections: [
         {
-          target: { agentId: "main", path: state.statePath("o-agent.sqlite") },
+          target: { agentId: "main", path: state.statePath("aurotrone-agent.sqlite") },
           result: Promise.resolve({ incompatible: [], indeterminate: [] }),
         },
       ],

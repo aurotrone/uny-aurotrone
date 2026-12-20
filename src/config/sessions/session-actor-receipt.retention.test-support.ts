@@ -22,7 +22,7 @@ function checkpoint(index: number) {
   const prefix = `${marker}${index} `.padEnd(length, "x");
   return {
     type: "custom",
-    customType: "o.system-prompt",
+    customType: "aurotrone.system-prompt",
     id: `checkpoint-${index}`,
     parentId: index === 0 ? null : `checkpoint-${index - 1}`,
     timestamp: "2026-12-10T00:00:00.000Z",

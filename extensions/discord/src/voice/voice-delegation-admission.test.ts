@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import { onTestFinished } from "vitest";
 import { createDiscordLivePolicyReader } from "../monitor/live-policy.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
@@ -49,7 +49,7 @@ defineDiscordVoiceTests(
             guilds: { g1: { channels: { "1001": { roles: ["role:voice-role"] } } } },
           },
         );
-        let cfg: OConfig = {
+        let cfg: AurotroneConfig = {
           channels: { discord: discordConfig },
           plugins: { enabled: false },
         };

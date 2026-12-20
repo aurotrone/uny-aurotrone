@@ -8,46 +8,46 @@ import { stageSessionPendingInput } from "../../config/sessions/session-accessor
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { readSessionQueuedInputPage } from "../../config/sessions/session-pending-input-history.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { makeCronJob } from "../../cron/delivery.test-helpers.js";
 import { CronService } from "../../cron/service.js";
 import { resolveCronOperatorExecutionRevision } from "../../cron/service/jobs-tool-policy.js";
 import { loadCronJobsStore, saveCronJobsStore } from "../../cron/store.js";
 import type { CronStoredJob } from "../../cron/types.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import { prepareUserProfileRoleAuthority } from "../../state/user-channel-identity-operations.js";
-import { ensureCanonicalUserProfileForOIdIdentity } from "../../state/user-profile-writes.js";
+import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
 import { runCronCommandUnderSource } from "../cron-command-source.js";
 import type { OperatorRunRecoverySnapshot } from "../operator-run-recovery-source.codec.js";
 import { restoreGatewayQueuedOperatorRecovery } from "../operator-run-recovery.js";
 import { createContext } from "../server-plugin-in-process-dispatch.test-support.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { writeStoredAuro } from "./auro-store.js";
 import { fullAuro } from "./auro-store.test-support.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
 } from "./tunnel-principal.js";
 
 afterEach(() => {
-  setOIdTunnelPrincipalLookup(undefined);
-  setOIdMemberAccountLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdMemberAccountLookup(undefined);
 });
 
 it("imports null-assigned saved member work and admits it under current policy", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
-    const profile = await ensureCanonicalUserProfileForOIdIdentity({ accountId: "legacy" });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId: "legacy" });
     const policy: GatewayOperatorRoleDefinition = {
       agents: ["main"],
       scopes: ["operator.write"],
       sessions: { others: "none" as const },
     };
-    const config: OConfig = {
-      gateway: { oId: { enabled: true }, roles: { definitions: { operator: policy } } },
+    const config: AurotroneConfig = {
+      gateway: { aurotroneId: { enabled: true }, roles: { definitions: { operator: policy } } },
     };
     setRuntimeConfigSnapshot(config);
     const principal = {
@@ -56,16 +56,16 @@ it("imports null-assigned saved member work and admits it under current policy",
       role: "operator",
       peerKey: `iroh:${"ac".repeat(32)}`,
       authority: { auroId: "legacy-auro", rootPub: "legacy-root", listedSeq: 1 },
-    } satisfies OIdTunnelPrincipal;
-    setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
-    setOIdTunnelPrincipalLookup(() => principal);
+    } satisfies AurotroneIdTunnelPrincipal;
+    setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+    setAurotroneIdTunnelPrincipalLookup(() => principal);
     const snapshot: OperatorRunRecoverySnapshot = {
       profileId: profile.id,
       assignedRole: null,
       githubLogin: null,
       scopes: ["operator.write"],
       rolePolicy: policy,
-      oIdPrincipal: principal,
+      aurotroneIdPrincipal: principal,
       grant: null,
       aliasBindingIds: [],
       authPolicy: {
@@ -175,9 +175,9 @@ it("imports null-assigned saved member work and admits it under current policy",
       record.member_approved_at = { legacy: 1 };
       delete record.member_profile_roles;
       await writeStoredAuro(record);
-      const membership = createOIdAuthority();
+      const membership = createAurotroneIdAuthority();
       await membership.load();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect((await prepareUserProfileRoleAuthority(profile.id))?.role).toBe("operator");
       expect(await readSessionEntryReadOnlyInWorker(hiddenTarget)).toEqual(hiddenEntry);
       const migrated = { ...snapshot, assignedRole: "operator" };

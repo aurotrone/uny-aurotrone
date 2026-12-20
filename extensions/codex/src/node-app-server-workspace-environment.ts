@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import type { IncomingMessage } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OPluginNodeHostCommandIo } from "o/plugin-sdk/node-host";
-import type { OPluginNodeHostCommand } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
+import type { AurotronePluginNodeHostCommand } from "aurotrone/plugin-sdk/plugin-entry";
 import { WebSocketServer, WebSocket } from "ws";
 import { runCodexNodeExecServer } from "./node-exec-server.runtime.js";
-type CommandContext = NonNullable<Parameters<OPluginNodeHostCommand["handle"]>[2]>;
+type CommandContext = NonNullable<Parameters<AurotronePluginNodeHostCommand["handle"]>[2]>;
 type WorkspaceLease = Awaited<
   ReturnType<NonNullable<CommandContext["acquireManagedWorkspaceAsync"]>>
 >;
@@ -40,7 +40,7 @@ export async function createCodexNodeWorkspaceEnvironment(params: {
   if (!address || typeof address === "string") {
     throw new Error("Worker execution environment did not bind loopback");
   }
-  const id = `o-workspace-${randomUUID()}`;
+  const id = `aurotrone-workspace-${randomUUID()}`;
   let running: Promise<string> | undefined;
   let socket: WebSocket | undefined;
   signal.addEventListener("abort", () => socket?.terminate(), { once: true });
@@ -56,7 +56,7 @@ export async function createCodexNodeWorkspaceEnvironment(params: {
     socket = connected;
     const ready = createDeferred<void>();
     let receive: ((message: Uint8Array) => void | Promise<void>) | undefined;
-    const io: OPluginNodeHostCommandIo = {
+    const io: AurotronePluginNodeHostCommandIo = {
       signal,
       emitChunk: async () => {},
       onInput: () => {},

@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -22,7 +22,7 @@ import { createMockPluginRegistry } from "../../plugins/hooks.test-fixtures.js";
 import type { UserTurnInput } from "../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createSqliteTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   createOperationalRunInstanceRef,
@@ -36,7 +36,7 @@ import { prepareParticipationTestRun } from "../participation-ceiling.test-suppo
 import { makeEmbeddedRunnerAttempt } from "../test-helpers/embedded-agent-runner-e2e-fixtures.js";
 import { attachToolAllowlistIntersection } from "../tool-policy.js";
 import { registerAgentWorkspaceAccess } from "../workspace-access.js";
-import * as builtinO from "./builtin-o.js";
+import * as builtinAurotrone from "./builtin-aurotrone.js";
 import { runAgentHarnessBeforeMessageWriteHook } from "./hook-helpers.js";
 import { createAgentHarnessHostCapabilities } from "./host-capability.js";
 import * as harnessLifecycle from "./lifecycle.js";
@@ -47,7 +47,7 @@ import type { AgentHarness } from "./types.js";
 
 const trajectoryTempDirs = createTempDirTracker();
 let admission: PreparedAgentRunAdmission;
-let createAttemptParams: (config?: OConfig) => ReturnType<typeof createHarnessAttemptParams>;
+let createAttemptParams: (config?: AurotroneConfig) => ReturnType<typeof createHarnessAttemptParams>;
 beforeEach(async () => {
   clearAgentHarnesses();
   resetAgentRunRegistryForTest();
@@ -71,7 +71,7 @@ afterEach(async () => {
   admission.close();
   clearAgentHarnesses();
   resetAgentRunRegistryForTest();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await closeStateDatabaseForTest();
   vi.unstubAllEnvs();
   trajectoryTempDirs.cleanup();
@@ -79,7 +79,7 @@ afterEach(async () => {
 });
 async function prepareRememberedOwnerConsent() {
   const storePath = path.join(trajectoryTempDirs.make("harness-native-consent-"), "sessions.json");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     session: { store: storePath },
     agents: { entries: { main: { nativeRuntimeConsent: ["codex"] } } },
     tools: { fs: { workspaceOnly: true } },
@@ -237,13 +237,13 @@ describe("registered harness input attachment preparation", () => {
     if (scenario.bootstrap) {
       registerInternalHook("agent:bootstrap", handler);
     }
-    const harness = builtinO.createOAgentHarness();
+    const harness = builtinAurotrone.createAurotroneAgentHarness();
     const runAttempt = vi.fn<AgentHarness["runAttempt"]>(async () =>
       makeEmbeddedRunnerAttempt({ agentHarnessId: "aurotrone" }),
     );
     harness.runAttempt = runAttempt;
     const factory = vi
-      .spyOn(builtinO, "createOAgentHarness")
+      .spyOn(builtinAurotrone, "createAurotroneAgentHarness")
       .mockReturnValue(harness);
     const awaitBaseline = vi.fn(() => {
       entered.resolve();
@@ -340,14 +340,14 @@ describe("registered harness input attachment preparation", () => {
     async (registered) => {
       const enteredGate = createEnteredGate();
       const { beforeWrite, recorder } = createAttributionRecorder(registered);
-      const harness = builtinO.createOAgentHarness();
+      const harness = builtinAurotrone.createAurotroneAgentHarness();
       const runAttempt = vi.fn<AgentHarness["runAttempt"]>(async () => {
         await recorder.persistApproved();
         return makeEmbeddedRunnerAttempt({ agentHarnessId: "aurotrone" });
       });
       harness.runAttempt = runAttempt;
       const factory = vi
-        .spyOn(builtinO, "createOAgentHarness")
+        .spyOn(builtinAurotrone, "createAurotroneAgentHarness")
         .mockReturnValue(harness);
       const capture = vi.fn(enteredGate.wait);
       const pending = runAgentHarnessAttempt({
@@ -586,7 +586,7 @@ describe("registered harness input attachment preparation", () => {
     const mediaRef = sigils ? filePath : "media://inbound/inventory.csv";
     const media = [{ path: mediaRef, contentType: "text/csv", ...(sigils ? { fileName } : {}) }];
     const prompt = "Compute from the saved media://inbound/inventory.csv attachment.";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: {
         profile: "coding",
         ...(mode === "workspace-only" ? { fs: { workspaceOnly: true } } : {}),

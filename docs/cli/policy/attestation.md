@@ -35,7 +35,7 @@ Example JSON output:
       {
         "id": "telegram",
         "provider": "telegram",
-        "source": "oc://o.config/channels/telegram",
+        "source": "oc://aurotrone.config/channels/telegram",
         "enabled": false
       }
     ],
@@ -43,14 +43,14 @@ Example JSON output:
       {
         "id": "docs",
         "transport": "stdio",
-        "source": "oc://o.config/mcp/servers/docs",
+        "source": "oc://aurotrone.config/mcp/servers/docs",
         "command": "npx"
       }
     ],
     "modelProviders": [
       {
         "id": "openai",
-        "source": "oc://o.config/models/providers/openai"
+        "source": "oc://aurotrone.config/models/providers/openai"
       }
     ],
     "modelRefs": [
@@ -58,13 +58,13 @@ Example JSON output:
         "ref": "openai/gpt-6-astra",
         "provider": "openai",
         "model": "gpt-6-astra",
-        "source": "oc://o.config/agents/defaults/model"
+        "source": "oc://aurotrone.config/agents/defaults/model"
       }
     ],
     "network": [
       {
         "id": "browser-private-network",
-        "source": "oc://o.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
+        "source": "oc://aurotrone.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
         "value": false
       }
     ],
@@ -72,7 +72,7 @@ Example JSON output:
       {
         "id": "gateway-bind",
         "kind": "bind",
-        "source": "oc://o.config/gateway/bind",
+        "source": "oc://aurotrone.config/gateway/bind",
         "value": "loopback",
         "nonLoopback": false,
         "explicit": true
@@ -82,18 +82,18 @@ Example JSON output:
       {
         "id": "agents-defaults-workspace-access",
         "kind": "workspaceAccess",
-        "source": "oc://o.config/agents/defaults/sandbox/workspaceAccess",
+        "source": "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
         "scope": "defaults",
         "value": "ro",
         "sandboxMode": "all",
-        "sandboxModeSource": "oc://o.config/agents/defaults/sandbox/mode",
+        "sandboxModeSource": "oc://aurotrone.config/agents/defaults/sandbox/mode",
         "sandboxEnabled": true,
         "explicit": true
       },
       {
         "id": "agents-defaults-tool-exec",
         "kind": "toolDeny",
-        "source": "oc://o.config/tools/deny",
+        "source": "oc://aurotrone.config/tools/deny",
         "scope": "defaults",
         "tool": "exec",
         "denied": true,
@@ -104,13 +104,13 @@ Example JSON output:
       {
         "id": "vault",
         "kind": "provider",
-        "source": "oc://o.config/secrets/providers/vault",
+        "source": "oc://aurotrone.config/secrets/providers/vault",
         "providerSource": "env"
       },
       {
-        "id": "oc://o.config/models/providers/openai/apiKey",
+        "id": "oc://aurotrone.config/models/providers/openai/apiKey",
         "kind": "input",
-        "source": "oc://o.config/models/providers/openai/apiKey",
+        "source": "oc://aurotrone.config/models/providers/openai/apiKey",
         "provenance": "secretRef",
         "refSource": "env",
         "refProvider": "vault"
@@ -119,7 +119,7 @@ Example JSON output:
     "authProfiles": [
       {
         "id": "github",
-        "source": "oc://o.config/auth/profiles/github",
+        "source": "oc://aurotrone.config/auth/profiles/github",
         "validMetadata": true,
         "provider": "github",
         "mode": "token"

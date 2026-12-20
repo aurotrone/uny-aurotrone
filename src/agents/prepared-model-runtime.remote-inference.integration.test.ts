@@ -5,7 +5,7 @@ import { runPublishModelCatalog } from "../../scripts/publish-model-catalog.mts"
 import { loadBundledProviderPlugin } from "../../test/helpers/media-generation/bundled-provider-builders.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareModelPricingContext, resolveModelPricing } from "../model-catalog/pricing.js";
 import {
   captureRemoteModelCatalogStartupSnapshot,
@@ -15,7 +15,7 @@ import { setRemoteModelCatalogOverlaySourcesForTest } from "../model-catalog/rem
 import { refreshRemoteModelCatalog } from "../model-catalog/remote-refresh.js";
 import { readRemoteModelCatalogAsync } from "../model-catalog/remote-store.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { registerSingleProviderPlugin } from "../test-utils/plugin-registration.js";
 import { collectForRetentionCheck } from "../test-utils/retention.js";
@@ -164,7 +164,7 @@ it("carries published task facts through HTTP, SQLite and prepared role selectio
     baseUrl: "https://worker-catalog.invalid/v1",
   };
   const nativeBaseUrl = "https://native-worker-catalog.invalid/v1";
-  const manifestFile = path.join(fixture.root, "plugin/o.plugin.json");
+  const manifestFile = path.join(fixture.root, "plugin/aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
   manifest.modelCatalog.providers = {
     [PROVIDER_ID]: {
@@ -185,7 +185,7 @@ it("carries published task facts through HTTP, SQLite and prepared role selectio
     },
   };
   const publisherRoot = path.join(fixture.root, "publisher");
-  writeJsonFile(path.join(publisherRoot, "extensions/fixture/o.plugin.json"), {
+  writeJsonFile(path.join(publisherRoot, "extensions/fixture/aurotrone.plugin.json"), {
     providers: ["anthropic", "openai", PROVIDER_ID],
     modelCatalog: {
       providers: {
@@ -228,7 +228,7 @@ it("carries published task facts through HTTP, SQLite and prepared role selectio
       response.end(bytes);
     },
     async (baseUrl) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...fixture.config,
         agents: {
           defaults: {
@@ -302,7 +302,7 @@ it("carries published task facts through HTTP, SQLite and prepared role selectio
           });
           expect(resolveModelPricing(pricing, `${PROVIDER_ID}/unknown`)).toBeUndefined();
         });
-        const stored = await readRemoteModelCatalogAsync(captureOStateWorkerContext());
+        const stored = await readRemoteModelCatalogAsync(captureAurotroneStateWorkerContext());
         const persisted = JSON.parse(stored!.bundle_json);
         expect(persisted.schemaVersion).toBe(3);
         expect(
@@ -315,7 +315,7 @@ it("carries published task facts through HTTP, SQLite and prepared role selectio
 
 it("releases remote catalog predecessors while the current publication and its callbacks remain live", async () => {
   const fixture = await createCatalogFixture(makeTempDir, 0);
-  const manifestPath = path.join(fixture.root, "plugin/o.plugin.json");
+  const manifestPath = path.join(fixture.root, "plugin/aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   manifest.modelCatalog.providers = {
     [PROVIDER_ID]: { ...retentionRoute, models: [{ id: "sqlite-model" }] },
@@ -323,7 +323,7 @@ it("releases remote catalog predecessors while the current publication and its c
   manifest.modelCatalog.discovery = { [PROVIDER_ID]: "static" };
   fs.writeFileSync(manifestPath, JSON.stringify(manifest), "utf8");
   await withEnvAsync(fixture.env, async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...fixture.config,
       models: { catalogRefresh: { url: sourceUrl } },
     };
@@ -410,7 +410,7 @@ it("relists an unchanged provider when a running Gateway adopts a hosted catalog
     res.end(JSON.stringify({ data: [{ id: "local", context_length: 524_288 }] }));
   });
   await withEnvAsync(fixture.env, async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...fixture.config,
       models: {
         catalogRefresh: { url: sourceUrl },
@@ -496,7 +496,7 @@ it("admits a refreshed custom chat size without replacing a configured window", 
   await withEnvAsync(fixture.env, async () => {
     const model = modelDefinition("local", { contextWindow: 128_000 });
     const unsupported = ["ambiguous", "embedding", "formatted", "negative"];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...fixture.config,
       models: {
         providers: {
@@ -674,7 +674,7 @@ it("keeps HF policy suffixes on the wire while using the router's base size", as
   await withEnvAsync(fixture.env, async () => {
     const admitted: ReturnType<typeof prepareCandidateModelProfile>[] = [];
     for (const parameterCount of [4_000_000_000, 70_000_000_000, undefined]) {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: {
           allow: [provider],
           entries: { huggingface: { enabled: true, config: { discovery: { enabled: false } } } },

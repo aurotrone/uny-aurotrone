@@ -1,7 +1,7 @@
 import CoreGraphics
 import Darwin
 import Foundation
-import OKit
+import AurotroneKit
 import PeekabooAutomationKit
 import PeekabooFoundation
 import Testing
@@ -15,15 +15,15 @@ struct ComputerWindowObservationTests {
         let ref = service.issueWindowRef(
             app: ServiceApplicationInfo(
                 processIdentifier: getpid(),
-                bundleIdentifier: "ai.o.mac",
+                bundleIdentifier: "ai.aurotrone.mac",
                 name: "Aurotrone",
                 windowCount: 1),
             window: ServiceWindowInfo(windowID: 77, title: "Chat", bounds: .zero))
 
-        for action in [OComputerAction.getWindowState, .bringToFront, .getAccessibilityTree] {
+        for action in [AurotroneComputerAction.getWindowState, .bringToFront, .getAccessibilityTree] {
             do {
                 _ = try await service.perform(
-                    OComputerActParams(action: action, windowRef: ref),
+                    AurotroneComputerActParams(action: action, windowRef: ref),
                     lifecycleGeneration: 0,
                     checkExecutionAllowed: {})
                 Issue.record("Expected same-process refusal for \(action)")
@@ -37,7 +37,7 @@ struct ComputerWindowObservationTests {
         let service = ComputerWindowActionExecutor()
         do {
             _ = try await service.perform(
-                OComputerActParams(action: .getWindowState, windowRef: "window-1", includeScreenshot: false),
+                AurotroneComputerActParams(action: .getWindowState, windowRef: "window-1", includeScreenshot: false),
                 lifecycleGeneration: 0,
                 checkExecutionAllowed: {})
             Issue.record("Expected unsupported screenshot omission")
@@ -62,7 +62,7 @@ struct ComputerWindowObservationTests {
         let windowRef = executor.issueWindowRef(app: fixture.app, window: fixture.window)
 
         let result = try await executor.perform(
-            OComputerActParams(action: .getWindowState, windowRef: windowRef),
+            AurotroneComputerActParams(action: .getWindowState, windowRef: windowRef),
             lifecycleGeneration: 1,
             checkExecutionAllowed: {})
 
@@ -156,7 +156,7 @@ struct ComputerWindowObservationTests {
 
     private static func makeDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-window-observation-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-window-observation-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory
     }

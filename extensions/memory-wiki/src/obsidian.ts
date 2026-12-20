@@ -1,6 +1,6 @@
 import path from "node:path";
-import { executableFileExists } from "o/plugin-sdk/path-existence-runtime";
-import { runExec } from "o/plugin-sdk/process-runtime";
+import { executableFileExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 
 const OBSIDIAN_CLI_TIMEOUT_MS = 10_000;

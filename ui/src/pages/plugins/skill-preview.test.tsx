@@ -70,7 +70,7 @@ it("retries an RPC failure against the original catalog release", async () => {
   await waitForSolid(() =>
     expect(view.container.querySelector('[role="alert"]')?.textContent).toBe("Read failed"),
   );
-  view.container.querySelector<HTMLButtonElement>("o-modal-actions button")!.click();
+  view.container.querySelector<HTMLButtonElement>("aurotrone-modal-actions button")!.click();
   await waitForSolid(() =>
     expect(view.container.querySelector("article")?.textContent).toContain("First skill."),
   );

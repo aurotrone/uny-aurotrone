@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as outputFiles from "./output-files.js";
 import { observeOutputWriteSettlement } from "./output-files.test-support.js";
@@ -19,7 +19,7 @@ const evaluate = vi.fn(async () => {});
 type DownloadOptions = Partial<Parameters<typeof downloadCurrentDocumentViaPlaywright>[0]>;
 let rootDir: string, events: EventEmitter, currentUrl: string, closed: boolean;
 beforeEach(async () => {
-  rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-current-download-test-"));
+  rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-current-download-test-"));
   events = new EventEmitter();
   currentUrl = expectedUrl;
   closed = false;

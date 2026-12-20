@@ -31,7 +31,7 @@ it(
   "agent --local runs exec in the follow-up run that a subagent completion starts after sessions_yield",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("o-local-followup-exec-");
+    const root = tempDirs.make("aurotrone-local-followup-exec-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",

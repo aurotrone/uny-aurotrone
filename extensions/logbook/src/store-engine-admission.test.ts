@@ -1,4 +1,4 @@
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, expect, it, vi } from "vitest";
 import { LogbookStore } from "./store.js";
 
@@ -10,7 +10,7 @@ const engine = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Reject unadmitted transport writes without launching a worker.
-vi.mock("o/plugin-sdk/database-engine-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/database-engine-runtime", () => ({
   getDatabaseEngineInput: () => engine.input,
   openEngineWorkerStore: async () => ({ execute: engine.execute, close: engine.close }),
   runEngineStoreOperation: engine.run,

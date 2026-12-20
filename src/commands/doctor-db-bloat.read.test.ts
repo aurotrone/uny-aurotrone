@@ -9,14 +9,14 @@ import * as snapshots from "../infra/sqlite-snapshot-source.js";
 import { BLOAT_MIN_FILE_BYTES } from "./doctor-db-bloat.constants.js";
 import { readSqliteDatabaseBloat } from "./doctor-db-bloat.read.js";
 
-vi.mock("../state/o-agent-db-registry-listing.js", () => ({
+vi.mock("../state/aurotrone-agent-db-registry-listing.js", () => ({
   readRegisteredAgentDatabases: () => [],
 }));
-vi.mock("../state/o-state-db-readonly.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/o-state-db-readonly.js")>();
+vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>();
   return {
     ...actual,
-    withOStateDatabaseReadSnapshot: async (operation: () => Promise<unknown>) => operation(),
+    withAurotroneStateDatabaseReadSnapshot: async (operation: () => Promise<unknown>) => operation(),
   };
 });
 

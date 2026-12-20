@@ -5,7 +5,7 @@ import type { SessionPermissionMode } from "../../../packages/gateway-protocol/s
 import { appendSessionTranscriptReport } from "../../config/sessions/session-accessor.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context-store.js";
 import { captureOwnedTranscriptSenderAssertion } from "../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readAgentSelfHeldRefusal } from "../../gateway/agent-turn/agent-admission-refusal.js";
 import type { McpCurrentConversationOrigin } from "../../gateway/mcp-grant-store.js";
 import { runWithInProcessGatewaySessionMutation } from "../../gateway/server-plugin-in-process-dispatch.js";
@@ -165,7 +165,7 @@ function resolveCronRunScopedFallbackSessionKey(sessionKey: string): string | un
 }
 
 type SessionsSendDeliveryParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   callGateway: AgentToolGatewayRequestCaller;
   runId: string;
   sendParams: Record<string, unknown> & {
@@ -567,7 +567,7 @@ function deliveryFailure(params: SessionsSendDeliveryParams, error: unknown) {
 }
 
 export function resolveConfiguredAgentMainSessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   mainKey: string;
 }): string | undefined {
@@ -579,7 +579,7 @@ export function resolveConfiguredAgentMainSessionKey(params: {
 }
 
 export function isConfiguredAgentMainSessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   mainKey: string;
 }): boolean {

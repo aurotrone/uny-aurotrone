@@ -11,7 +11,7 @@ import type { requestOnboardingWelcome } from "../commands/onboard-welcome.js";
 import { hasResolvedRosterBeforeMigrations } from "../config/agent-roster-provenance.js";
 import { ConfigMutationConflictError } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { preserveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { resolveGatewayProbeAuthSafeWithSecretInputs } from "../gateway/probe-auth.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -84,13 +84,13 @@ async function runSetupWizardOnce(
   const snapshot = initialAuthority.snapshot;
   let assertConfigCurrent = initialAuthority.assertCurrent;
   let currentSetupSnapshot = snapshot;
-  let baseConfig: OConfig = snapshot.valid
+  let baseConfig: AurotroneConfig = snapshot.valid
     ? (snapshot.runtimeConfig ?? snapshot.config)
     : {};
   let setupConfigMergeBase = structuredClone(baseConfig);
   baseConfig = await requireRiskAcknowledgement({ opts, prompter, config: baseConfig });
   const commitSetupConfigFile = async (
-    config: OConfig,
+    config: AurotroneConfig,
     optsLocal: WizardConfigWriteOptions = {},
   ) => {
     const committed = await writeWizardConfigFile(config, {
@@ -111,7 +111,7 @@ async function runSetupWizardOnce(
         [
           ...snapshot.issues.map((iss) => terminalText`- ${iss.path}: ${iss.message}`),
           "",
-          "Docs: https://docs.o.ai/gateway/configuration",
+          "Docs: https://docs.aurotrone.ai/gateway/configuration",
         ].join("\n"),
         "Config issues",
       );
@@ -364,7 +364,7 @@ async function runSetupWizardOnce(
   const remoteUrlChanged =
     opts.remoteUrl !== undefined &&
     gatewayCredentialScope(optionRemoteUrl ?? "") !== gatewayCredentialScope(storedRemoteUrl ?? "");
-  const remoteSeedConfig: OConfig =
+  const remoteSeedConfig: AurotroneConfig =
     opts.remoteUrl === undefined &&
     opts.remoteToken === undefined &&
     opts.remotePassword === undefined
@@ -476,14 +476,14 @@ async function runSetupWizardOnce(
 
   if (hasAuthoredRoster) {
     const { agentId, agentDir } = resolveOnboardingSetupTarget(baseConfig);
-    const { preflightODatabaseSchemas } =
-      await import("../state/o-database-preflight.js");
-    const schemas = await preflightODatabaseSchemas(
+    const { preflightAurotroneDatabaseSchemas } =
+      await import("../state/aurotrone-database-preflight.js");
+    const schemas = await preflightAurotroneDatabaseSchemas(
       {
         env: process.env,
         agentAdmissionConfig: baseConfig,
         configuredAgentDatabaseTargets: [
-          { agentId, path: path.join(agentDir, "o-agent.sqlite") },
+          { agentId, path: path.join(agentDir, "aurotrone-agent.sqlite") },
         ],
         configuredAgentDatabaseCandidatePaths: [],
         preserveSourceArtifacts: true,
@@ -546,7 +546,7 @@ async function runSetupWizardOnce(
     opts.nonInteractive,
     { skipUi: opts.skipUi },
   );
-  let nextConfig: OConfig = applyLocalSetupWorkspaceConfig(
+  let nextConfig: AurotroneConfig = applyLocalSetupWorkspaceConfig(
     baseConfig,
     requestedWorkspaceDir,
     { allowWorkspaceChange: allowWorkspaceChange || !hasAuthoredRoster },

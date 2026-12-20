@@ -7,8 +7,8 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { makeStallingStream } from "../infra/http-body.test-support.js";
 import { WorkerTaskError } from "../infra/worker-task-pool.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { repairMergedGatewayOwnerProfile } from "../state/user-profiles-owner-migration.js";
 import { UserProfileNotFoundError } from "../state/user-profiles-schema.js";
@@ -119,7 +119,7 @@ async function realProfiles(prefix: string) {
   const { createProfileAvatarReader: createReader } = await vi.importActual<
     typeof import("../state/user-profiles-avatar.js")
   >("../state/user-profiles-avatar.js");
-  const options = { path: join(tempDirs.make(prefix), "o.sqlite") };
+  const options = { path: join(tempDirs.make(prefix), "aurotrone.sqlite") };
   return { profiles, writes, createReader, options };
 }
 
@@ -188,7 +188,7 @@ describe("profile avatar HTTP endpoint", () => {
     expectHeader(
       res,
       "Access-Control-Allow-Headers",
-      "Authorization, X-O-Gateway-Authorization",
+      "Authorization, X-Aurotrone-Gateway-Authorization",
     );
     expect(res.writeHead).toHaveBeenCalledWith(204);
   });
@@ -283,10 +283,10 @@ describe("profile avatar HTTP endpoint", () => {
   });
 
   it("does not inherit the host photo through a merged owner before Doctor repair", async () => {
-    const { profiles, options, createReader } = await realProfiles("o-owner-avatar-");
+    const { profiles, options, createReader } = await realProfiles("aurotrone-owner-avatar-");
     const owner = profiles.ensureGatewayOwnerProfile("Local Owner", options);
     const person = profiles.ensureProfileForEmail("person@example.test", options);
-    openOStateDatabase(options)
+    openAurotroneStateDatabase(options)
       .db.prepare("UPDATE user_profiles SET merged_into = ? WHERE id = ?")
       .run(person.id, owner.id);
     await prepareCatalog(options);
@@ -323,7 +323,7 @@ describe("profile avatar HTTP endpoint", () => {
       instrumentReader(createReader(id, options), materialize),
     );
     const sql = observeMainThreadSql();
-    const read = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     try {
       for (const [method, headers, code] of [
         ["HEAD", {}, 200],
@@ -427,7 +427,7 @@ describe("profile avatar HTTP endpoint", () => {
   it.each([
     ["POST", "/api/users/profile-1/avatar", "", 405],
     ["GET", "/control/api/users/profile-1/avatar/extra", "/control", 404],
-    ["GET", "/__o__/workspace-icon/one", "/control", undefined],
+    ["GET", "/__aurotrone__/workspace-icon/one", "/control", undefined],
   ] as const)("dispatches %s %s before avatar lookup", async (method, pathname, basePath, code) => {
     const res = response();
     const handled = await handle(res, pathname, { method, basePath });

@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { AcpRuntimeEvent } from "@aurotrone/acp-core/runtime/types";
-import type { OPluginApi } from "o/plugin-sdk/core";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import acpxPlugin from "../../../../extensions/acpx/index.js";
 import {
@@ -34,7 +34,7 @@ import {
   loadSessionEntry,
   replaceSessionEntrySync,
 } from "../../../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import { snapshotGatewayStartupEnv } from "../../../../src/gateway/test-helpers.env.js";
 import {
@@ -127,14 +127,14 @@ function heldElicitation(question: string, onEntered = () => {}) {
 it("allows the owner and rejects foreign or replaced backing runs before termination", async ({
   signal,
 }) => {
-  const root = tempDirs.make("o-native-cancellation-authz-");
+  const root = tempDirs.make("aurotrone-native-cancellation-authz-");
   const stateDir = path.join(root, "state");
   const acpxStateDir = path.join(root, "acpx-state");
   const acpxTracePath = path.join(root, "acpx-process-trace.jsonl");
-  const configPath = path.join(root, "o.json");
+  const configPath = path.join(root, "aurotrone.json");
   await fs.mkdir(stateDir, { recursive: true });
 
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: {
       mode: "local",
       bind: "loopback",
@@ -198,7 +198,7 @@ it("allows the owner and rejects foreign or replaced backing runs before termina
       if (!gatewayContextResolver) {
         throw new Error("Gateway startup did not provide its registration owner");
       }
-      const acpxServices: Parameters<OPluginApi["registerService"]>[0][] = [];
+      const acpxServices: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
       const acpxRuntime = createPluginRuntimeMock({
         state: {
           openKeyedStoreV2: (options) =>

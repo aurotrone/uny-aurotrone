@@ -43,7 +43,7 @@ it(
         type: "commonjs",
         aurotrone: { extensions: ["./index.cjs"] },
       });
-      writeJson("o.plugin.json", {
+      writeJson("aurotrone.plugin.json", {
         id,
         providers: [id],
         configSchema: { type: "object", properties: {} },

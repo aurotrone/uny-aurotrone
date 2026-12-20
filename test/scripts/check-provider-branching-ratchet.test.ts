@@ -28,7 +28,7 @@ it.each([
 });
 
 it("passes at the allowlisted count and fails when a file adds a branch", () => {
-  const root = tempDirs.make("o-provider-branching-");
+  const root = tempDirs.make("aurotrone-provider-branching-");
   const { write } = fixtureFiles(root);
   const sourcePath = "src/agents/example.ts";
   const lean = 'export const lean = (provider: string) => provider === "ollama";\n';

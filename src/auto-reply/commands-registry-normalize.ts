@@ -2,7 +2,7 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { getChatCommands } from "./commands-registry.data.js";
 import type { ChatCommandDefinition, CommandNormalizeOptions } from "./commands-registry.types.js";
 
@@ -161,7 +161,7 @@ export function matchesNormalizedTextAlias(
   );
 }
 
-export function maybeResolveTextAlias(raw: string, _cfg?: OConfig) {
+export function maybeResolveTextAlias(raw: string, _cfg?: AurotroneConfig) {
   const trimmed = normalizeCommandBody(raw).trim();
   if (!trimmed.startsWith("/")) {
     return null;
@@ -183,7 +183,7 @@ export function maybeResolveTextAlias(raw: string, _cfg?: OConfig) {
 
 export function resolveTextCommand(
   raw: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): {
   command: ChatCommandDefinition;
   args?: string;

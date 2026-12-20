@@ -1,9 +1,9 @@
 #if os(macOS)
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 
 struct ChatSidebarOwnership {
-    typealias Actor = OChatSessionEntry.CreatedActor
+    typealias Actor = AurotroneChatSessionEntry.CreatedActor
     let facet: [Actor]?
     let owners: [Actor]
     let selfID: String?
@@ -13,7 +13,7 @@ struct ChatSidebarOwnership {
         self.facet.map { $0.count >= 2 } ?? true
     }
 
-    init(facet: [Actor]?, selfOwner: Actor?, rows: [OChatSessionEntry]) {
+    init(facet: [Actor]?, selfOwner: Actor?, rows: [AurotroneChatSessionEntry]) {
         self.facet = facet
         self.selfID = selfOwner?.id
         // ui/src/components/app-sidebar-session-ownership.ts:59: complete facets plus authenticated self, never row owners.
@@ -60,7 +60,7 @@ struct ChatSidebarOwnership {
         let actor: Actor
         let label: String
         let viewing: Bool?
-        let participants: [OChatSessionEntry.Participant]
+        let participants: [AurotroneChatSessionEntry.Participant]
         let participantCount: Int
         var renderedProfileIDs: Set<String> {
             let identities = [self.actor.identity] +
@@ -74,7 +74,7 @@ struct ChatSidebarOwnership {
     }
 
     func attribution(
-        for row: OChatSessionEntry,
+        for row: AurotroneChatSessionEntry,
         options: ChatSessionSidebarModel.ViewOptions,
         isChild: Bool,
         decorated: Bool,
@@ -159,10 +159,10 @@ struct ChatSessionSidebarFilters: View {
                 }
             }
             Picker("Status", selection: self.$options.status) {
-                Text("Active").tag(OChatSidebarStatus.active)
-                Text("Snoozed").tag(OChatSidebarStatus.snoozed)
-                Text("Archived").tag(OChatSidebarStatus.archived)
-                Text("All").tag(OChatSidebarStatus.all)
+                Text("Active").tag(AurotroneChatSidebarStatus.active)
+                Text("Snoozed").tag(AurotroneChatSidebarStatus.snoozed)
+                Text("Archived").tag(AurotroneChatSidebarStatus.archived)
+                Text("All").tag(AurotroneChatSidebarStatus.all)
             }.pickerStyle(.segmented).focused(self.$statusFocused)
             Toggle("Show automation sessions", isOn: self.$options.showAutomation)
             Toggle("Show system sessions", isOn: self.$options.showSystem)
@@ -189,7 +189,7 @@ struct ChatSessionSidebarFilters: View {
             }
             Toggle("Show message preview", isOn: self.$options.showMessagePreview)
         }
-        .font(OChatTypography.body(size: 12, weight: .regular, relativeTo: .body))
+        .font(AurotroneChatTypography.body(size: 12, weight: .regular, relativeTo: .body))
         .padding(16).frame(width: 330)
         .accessibilityIdentifier("chat-sidebar-filters")
     }

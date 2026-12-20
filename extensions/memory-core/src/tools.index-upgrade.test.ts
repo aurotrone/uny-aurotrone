@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MEMORY_CHUNKING_VERSION } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { requireNativeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MEMORY_CHUNKING_VERSION } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { requireNativeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemoryIndexDatabase } from "./memory/manager-database-context.js";
 import { readMemoryDatabaseRevision } from "./memory/manager-db-kernel.js";
@@ -67,7 +67,7 @@ describe("memory_search index versions", () => {
     const manager = await publishIndex(cfg);
     await manager.close();
     await closeAllMemorySearchManagers();
-    const db = requireNativeSqliteDatabase(openOAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
     setVersions(db, storedVersions);
     return {
       cfg,

@@ -5,9 +5,9 @@ import {
 } from "../../infra/kysely-sync.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { publishSessionSharingMemberChange } from "./session-accessor.sqlite-entry-cache.js";
 import { readSessionEntryInstanceId } from "./session-accessor.sqlite-entry-identity.js";
@@ -30,7 +30,7 @@ import type {
 export type { SessionSharingExpectedEntry } from "./session-sharing-authority.types.js";
 
 function assertAuthorizedSessionInstance(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   expectedSessionId: string | undefined,
   expectedEntry?: SessionSharingExpectedEntry,
@@ -67,7 +67,7 @@ function assertAuthorizedSessionInstance(
 }
 
 function publishCommittedSessionMembership(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   agentId: string,
   sessionKey: string,
   sessionId: string,
@@ -94,7 +94,7 @@ export function addSessionMember(
   params: SessionMemberAdd,
 ): { member: SessionMember; inserted: boolean } {
   const resolved = resolveSqliteScope(scope);
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => addSessionMemberInTransaction(database, resolved, params),
     toDatabaseOptions(resolved),
     { operationLabel: "session.sharing.add-member" },
@@ -102,7 +102,7 @@ export function addSessionMember(
 }
 
 export function addSessionMemberInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: Pick<ResolvedSqliteScope, "agentId" | "sessionKey">,
   params: SessionMemberAdd,
 ): { member: SessionMember; inserted: boolean } {
@@ -180,7 +180,7 @@ export function setSessionMemberAccess(
   }
   const resolved = resolveSqliteScope(scope);
   const { agentId, sessionKey } = resolved;
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => {
       const sessionId = assertAuthorizedSessionInstance(
         database,
@@ -263,7 +263,7 @@ export function removeSessionMember(
   }
   const resolved = resolveSqliteScope(scope);
   const { agentId, sessionKey } = resolved;
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => {
       const sessionId = assertAuthorizedSessionInstance(
         database,

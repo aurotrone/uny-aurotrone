@@ -19,7 +19,7 @@ vi.mock("../shared/pid-alive.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../shared/pid-alive.js")>()),
   isPidDefinitelyDead: () => false,
 }));
-import { inspectOtherOProcesses } from "./o-process-census.js";
+import { inspectOtherAurotroneProcesses } from "./aurotrone-process-census.js";
 
 const self = process.pid;
 const launcher = self + 1;
@@ -41,8 +41,8 @@ afterEach(() => vi.restoreAllMocks());
 it.each([
   ...[
     "aurotrone update repair --run-id=update-run-123",
-    String.raw`node --title "" "C:\app\o.mjs" update repair --run-id=update-run-123`,
-    String.raw`"C:\Program Files\node.exe" --title "C:\Team Notes\\" "C:\app\o.mjs" update repair --run-id=update-run-123`,
+    String.raw`node --title "" "C:\app\aurotrone.mjs" update repair --run-id=update-run-123`,
+    String.raw`"C:\Program Files\node.exe" --title "C:\Team Notes\\" "C:\app\aurotrone.mjs" update repair --run-id=update-run-123`,
   ].map((commandLine) => ({ parentStart: 100, commandLine })),
   { parentStart: 200, commandLine: "aurotrone update repair --run-id=update-run-123" },
 ])(
@@ -67,7 +67,7 @@ it.each([
       processRow(peer + 9, ""),
     ]);
     expect(
-      inspectOtherOProcesses({
+      inspectOtherAurotroneProcesses({
         ...references,
         artifactPaths: ["c:\\temp\\retained runtime"],
       }),
@@ -108,7 +108,7 @@ const differentAccount = { sid: "S-1-5-21-200" };
 const exited = { familyExited: true };
 const reused = { parents: reusedParent };
 const runtimeHolder = { ...identity(peer + 10), cwd: "/tmp/retained runtime/tree" };
-const otherO = { ...identity(0), commandLine: "o-gateway" };
+const otherAurotrone = { ...identity(0), commandLine: "aurotrone-gateway" };
 const readable = { ...identity(launcher), commandLine: "node worker.js", cwd: "C:\\app" };
 const deniedParent = { parents: [{ pid: peer + 10, ...denied }] };
 const reusedDriver = { parents: [{ pid: launcher, ...identity(0, "400") }] };
@@ -123,7 +123,7 @@ it.each<HandoffCase>([
   ["later-born process, reused parent", opaqueWorker, "unverified", reused],
   ["unreadable after family exit", identity(peer + 10), undefined, exited],
   ["runtime holder, reused parent", runtimeHolder, "matching", reused],
-  ["Aurotrone after family exit", otherO, "matching", exited],
+  ["Aurotrone after family exit", otherAurotrone, "matching", exited],
   ["unrelated, different account", identity(peer + 10, "100"), undefined, differentAccount],
   ["descendant born in the same millisecond", identity(launcher, "200"), "matching"],
   ["unreadable descendant", identity(launcher), "matching"],
@@ -153,7 +153,7 @@ it.each<HandoffCase>([
       { pid: peer, ...facts },
       ...(parents ?? []),
     ]);
-    const observed = inspectOtherOProcesses({
+    const observed = inspectOtherAurotroneProcesses({
       ...references,
       windowsUserSid: legacy ? undefined : "S-1-5-21-100",
       drivers: [{ pid: launcher, startIdentity: "200" }],
@@ -176,15 +176,15 @@ const opaque = (pid: number, facts: Omit<ProcessRow, "pid"> = {}) => ({
   ...facts,
 });
 it("classifies retained-runtime custody from the native Windows census", () => {
-  const retained = (prefix = "o-update-runtime-") => {
+  const retained = (prefix = "aurotrone-update-runtime-") => {
     const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
     fs.writeFileSync(path.join(directory, "package.json"), '{"name":"aurotrone"}');
-    fs.writeFileSync(path.join(directory, "o.mjs"), "");
+    fs.writeFileSync(path.join(directory, "aurotrone.mjs"), "");
     return directory;
   };
   const runtime = retained();
   const other = retained();
-  const installed = retained("o-installed-");
+  const installed = retained("aurotrone-installed-");
   fs.mkdirSync(path.join(installed, "dist/process/supervisor"), { recursive: true });
   for (const entry of [
     "dist/index.js",
@@ -195,8 +195,8 @@ it("classifies retained-runtime custody from the native Windows census", () => {
   try {
     windows.mockReturnValue([
       { ...processRow(self, "aurotrone doctor --fix"), parentPid: launcher, startIdentity: "400" },
-      processRow(peer, `node "${runtime}/o.mjs" update`, runtime),
-      processRow(peer + 1, `node "${other}/o.mjs" update`, other),
+      processRow(peer, `node "${runtime}/aurotrone.mjs" update`, runtime),
+      processRow(peer + 1, `node "${other}/aurotrone.mjs" update`, other),
       opaque(peer + 2, { foreignOwner: true, executable: "C:\\Program Files\\nodejs\\node.exe" }),
       { pid: peer + 3, accessDenied: true },
       opaque(peer + 4, { executable: "C:\\Windows\\System32\\svchost.exe" }),
@@ -210,7 +210,7 @@ it("classifies retained-runtime custody from the native Windows census", () => {
         installed,
       ),
     ]);
-    expect(inspectOtherOProcesses(runtime)).toEqual({
+    expect(inspectOtherAurotroneProcesses(runtime)).toEqual({
       pids: [peer, peer + 5, peer + 6, peer + 7],
       warnings: [peer + 5, peer + 7].map((pid) =>
         expect.stringContaining(`PID ${pid}: process command line is unavailable`),

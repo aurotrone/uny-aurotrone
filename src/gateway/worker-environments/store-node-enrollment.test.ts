@@ -12,11 +12,11 @@ import {
 import { decodePairingSetupCode } from "../../pairing/setup-code.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createWorkerNodeEnrollmentManager } from "./node-enrollment.js";
 import {
@@ -30,9 +30,9 @@ const delivery = vi.hoisted(() => ({
   afterResult: undefined as ((command: string) => Promise<void>) | undefined,
 }));
 // mock-isolation: Intercept worker result delivery; the shared helper preserves real exports.
-vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../state/o-state-worker-store.js")>();
+    await importOriginal<typeof import("../../state/aurotrone-state-worker-store.js")>();
   const { interceptWorkerExecution } = await import("./store.test-support.js");
   return interceptWorkerExecution(actual, (scope) => async (command, executeOptions) => {
     const result = await scope.execute(command, executeOptions);
@@ -46,15 +46,15 @@ const deviceId = "cloud-device-1";
 
 describe("worker environment node enrollment store", () => {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let store: WorkerEnvironmentStore;
   let managers: ReturnType<typeof createWorkerNodeEnrollmentManager>[];
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-worker-node-"));
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-node-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     managers = [];
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     store = await createWorkerEnvironmentStore({ database, now: () => 1_000 });
     await store.createIntent({
       environmentId,
@@ -71,8 +71,8 @@ describe("worker environment node enrollment store", () => {
     for (const manager of managers) {
       manager.stop();
     }
-    await closeOStateDatabaseByPathAsync(database.path);
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseByPathAsync(database.path);
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -93,7 +93,7 @@ describe("worker environment node enrollment store", () => {
         tarballPath: path.join(root, "node-runtime.tgz"),
         tarballSha256: "a".repeat(64),
         tarballBytes: 1,
-        oVersion: "2026.8.1",
+        aurotroneVersion: "2026.8.1",
         buildId: "gateway-source-build",
         enabledPluginIds: [],
       }),

@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 import WebKit
 
 enum DashboardBrowserResponseAction: Equatable {

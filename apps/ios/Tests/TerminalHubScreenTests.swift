@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 import WebKit
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 struct TerminalHubScreenTests {
@@ -37,12 +37,12 @@ struct TerminalHubScreenTests {
 
     @Test func `terminal URL flips scheme and preserves the Control UI base path`() throws {
         let config = try Self.makeConfig(
-            url: #require(URL(string: "wss://gateway.example.com:8443/o/")),
+            url: #require(URL(string: "wss://gateway.example.com:8443/aurotrone/")),
             token: "secret-token")
 
         let url = ControlUIHubPage.terminal.url(config: config)
 
-        #expect(url?.absoluteString == "https://gateway.example.com:8443/o/focus/terminal")
+        #expect(url?.absoluteString == "https://gateway.example.com:8443/aurotrone/focus/terminal")
         // Credentials must never ride in the page URL; they travel via the
         // document-start auth user script instead.
         #expect(url?.absoluteString.contains("secret-token") == false)
@@ -157,7 +157,7 @@ struct TerminalHubScreenTests {
         #expect(script?.contains("configured-token") == true)
         #expect(script?.contains("scoped-terminal-token") == false)
         #expect(script?.contains("privateKey") == false)
-        #expect(script?.contains("o-device-identity-v1") == false)
+        #expect(script?.contains("aurotrone-device-identity-v1") == false)
         #expect(script?.contains(identity.privateKey) == false)
     }
 
@@ -250,12 +250,12 @@ struct TerminalHubScreenTests {
             webView.url == pageURL && !webView.isLoading
         }
         #expect(try await webView.evaluateJavaScript(
-            "localStorage.getItem('o-device-identity-v1') === null && localStorage.length === 0") as? Bool ==
+            "localStorage.getItem('aurotrone-device-identity-v1') === null && localStorage.length === 0") as? Bool ==
             true)
         let challenge = """
         let reply;
         try {
-          reply = await window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+          reply = await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
             id: 'fixture', nonce: 'fixture-nonce', signedAt: 1700000000000
           });
         } catch { return 'denied'; }
@@ -438,7 +438,7 @@ struct TerminalHubScreenTests {
         let coordinator = AuthenticatedControlUIWebViewCoordinator(
             url: controlURL, tls: nil, usesNativeEmbed: true)
         for path in ["plugins/manage-plugins", "tools/skills", "tools/skill-workshop"] {
-            let docsURL = try #require(URL(string: "https://docs.o.ai/\(path)"))
+            let docsURL = try #require(URL(string: "https://docs.aurotrone.ai/\(path)"))
             for target: Bool? in [nil, true] {
                 #expect(coordinator.externalNavigationURL(
                     to: docsURL, sourceURL: controlURL, sourceIsMainFrame: true,
@@ -450,7 +450,7 @@ struct TerminalHubScreenTests {
 
     @Test func `external links cannot bypass frame scheme or document scope restrictions`() throws {
         let controlURL = try #require(URL(string: "https://gateway.example.com/control"))
-        let docsURL = try #require(URL(string: "https://docs.o.ai/tools/skills"))
+        let docsURL = try #require(URL(string: "https://docs.aurotrone.ai/tools/skills"))
         let coordinator = AuthenticatedControlUIWebViewCoordinator(
             url: controlURL, tls: nil, usesNativeEmbed: true)
         let rejected: [(URL?, URL?, Bool, Bool?, WKNavigationType)] = [
@@ -464,7 +464,7 @@ struct TerminalHubScreenTests {
             (URL(string: "javascript:alert(1)"), controlURL, true, nil, .linkActivated),
             (URL(string: "file:///private/example"), controlURL, true, nil, .linkActivated),
             (URL(string: "aurotrone://connect"), controlURL, true, nil, .linkActivated),
-            (URL(string: "https://user:password@docs.o.ai/"), controlURL, true, nil, .linkActivated),
+            (URL(string: "https://user:password@docs.aurotrone.ai/"), controlURL, true, nil, .linkActivated),
         ]
         for (destination, source, sourceMain, targetMain, type) in rejected {
             #expect(coordinator.externalNavigationURL(

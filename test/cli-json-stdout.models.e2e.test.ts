@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import { extractSqliteTableSchema } from "../src/infra/sqlite-schema-sql.js";
 import { readRemoteModelCatalog } from "../src/model-catalog/remote-store.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../src/state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../src/state/aurotrone-state-schema.js";
 import { createNodeEvalArgs } from "../src/test-utils/node-process.js";
 import {
   withCliHome,
@@ -21,12 +21,12 @@ import { runNodeScript } from "./helpers/run-node-script.js";
 
 it("preserves saved credentials when an explicit model agent is rejected", async () => {
   await withCliHome(async (home) => {
-    const stateDir = path.join(home, ".o");
-    const configPath = path.join(home, "o.json");
+    const stateDir = path.join(home, ".aurotrone");
+    const configPath = path.join(home, "aurotrone.json");
     const workspace = path.join(home, "workspace");
     const profileId = "openai:manual";
     const fakeKey = `sk-${"synthetic".repeat(4)}`;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       agents: {
@@ -82,7 +82,7 @@ it("preserves saved credentials when an explicit model agent is rejected", async
       import { createHash } from "node:crypto";
       import fs from "node:fs";
       import path from "node:path";
-      import { ensureAuthProfileStoreAsync } from "o/plugin-sdk/provider-auth";
+      import { ensureAuthProfileStoreAsync } from "aurotrone/plugin-sdk/provider-auth";
       const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
       const agentDir = path.join(process.env.AUROTRONE_STATE_DIR, "agents", "main", "agent");
       const store = await ensureAuthProfileStoreAsync(agentDir, {
@@ -159,7 +159,7 @@ it("preserves saved credentials when an explicit model agent is rejected", async
 });
 
 async function seedPendingStateMigration(stateDir: string) {
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   try {
@@ -175,7 +175,7 @@ it.each([
   { group: "image-fallbacks", payload: { fallbacks: ["fixture/image-backup"] } },
 ])("lists $group with an unresolved provider credential", async ({ group, payload }) => {
   await withCliHome(async (home) => {
-    const configPath = path.join(home, "o.json");
+    const configPath = path.join(home, "aurotrone.json");
     await writeJson(configPath, {
       gateway: { mode: "local" },
       plugins: { enabled: false },
@@ -259,8 +259,8 @@ it.each(["--plain", "--json"])(
 it("preserves model catalog refresh success payloads and persisted rows", async () => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "isolated-state");
-    const configPath = path.join(tempHome, "o.json");
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const configPath = path.join(tempHome, "aurotrone.json");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     const generatedAt = Date.now() + 60_000;
     const bundle = {
       schemaVersion: 1,

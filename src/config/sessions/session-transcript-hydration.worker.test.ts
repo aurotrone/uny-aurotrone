@@ -5,7 +5,7 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { assertNoActiveSqliteReaders } from "../../infra/sqlite-reader-lifecycle.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
-import * as readonlyStore from "../../state/o-agent-db-readonly.js";
+import * as readonlyStore from "../../state/aurotrone-agent-db-readonly.js";
 import type { PreparedSessionTranscriptHydration } from "./session-history-read.types.js";
 import { createSessionTranscriptHydrationDecoder } from "./session-transcript-hydration-decoder.js";
 import { readSessionTranscriptHydrationRequest } from "./session-transcript-hydration-read.worker.js";
@@ -50,7 +50,7 @@ function fixture(
   const reader = openNodeSqliteDatabase(pathname, { readOnly: true });
   admitSqliteSchema(reader);
   const transactionsAtClose: boolean[] = [];
-  vi.spyOn(readonlyStore, "openOAgentDatabaseReadOnly").mockReturnValue({
+  vi.spyOn(readonlyStore, "openAurotroneAgentDatabaseReadOnly").mockReturnValue({
     found: true,
     database: {
       agentId: "main",

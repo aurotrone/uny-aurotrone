@@ -1,7 +1,7 @@
 import { formatCliCommand } from "../cli/command-format.js";
 import type { PreManagedServiceStop } from "../cli/update-cli/update-command-service-maintenance.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasGatewayServiceStopUnsafeError } from "../daemon/service-inspection-error.js";
 import { isErrno } from "../infra/errno.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
@@ -21,11 +21,11 @@ import {
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-} from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { UpdateSchemaRefusalError } from "../state/o-update-schema-refusal.js";
+} from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
 
 export async function readOfflineAppOwnedDoctorInspection(
   error: unknown,
@@ -80,9 +80,9 @@ export async function readDoctorGatewayOwnerLease(
   env: NodeJS.ProcessEnv,
   signal: AbortSignal,
 ): Promise<GatewayOwnerLeaseIdentity | undefined> {
-  const options = { env: { ...env }, path: resolveOStateSqlitePath(env) };
+  const options = { env: { ...env }, path: resolveAurotroneStateSqlitePath(env) };
   const reply = await withArtifactPreservingStateReads(() =>
-    executeExistingOStateRead(
+    executeExistingAurotroneStateRead(
       options,
       { type: "gatewayOwnerLease.read", schemaMaintenance: true },
       { current: true, signal },
@@ -168,12 +168,12 @@ export async function reportDoctorReadOnlyFilesystemError(
     typeof failure.path === "string" ? quote(failure.path) : "an unreported target path";
   const outputRuntime = runtime ?? (await import("../runtime.js")).defaultRuntime;
   outputRuntime.error(
-    `Doctor encountered a read-only filesystem (EROFS): ${quote(operation)} at ${target}.\nProvide a writable mount covering the affected path; changing ownership or file modes alone cannot fix a read-only mount. Docker writable-storage layout: https://docs.o.ai/install/docker#read-only-container-root`,
+    `Doctor encountered a read-only filesystem (EROFS): ${quote(operation)} at ${target}.\nProvide a writable mount covering the affected path; changing ownership or file modes alone cannot fix a read-only mount. Docker writable-storage layout: https://docs.aurotrone.ai/install/docker#read-only-container-root`,
   );
 }
 
 export async function assertDoctorMaintenanceReady(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   log: (message: string) => void,
   databaseTargets?: readonly { path: string; realPath?: string }[],
@@ -183,10 +183,10 @@ export async function assertDoctorMaintenanceReady(
   const { assertSessionStoreMigrationComplete } =
     await import("../config/sessions/startup-migration.js");
   assertSessionStoreMigrationComplete({ cfg, env, operation: "doctor" });
-  const { assertODatabasesReady } = await import("../state/o-database-preflight.js");
+  const { assertAurotroneDatabasesReady } = await import("../state/aurotrone-database-preflight.js");
   const { resolveConfiguredAgentDatabaseTargets } = await import("../config/sessions/targets.js");
   try {
-    await assertODatabasesReady({
+    await assertAurotroneDatabasesReady({
       env,
       config: cfg,
       operation: "doctor",

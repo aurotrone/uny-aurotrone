@@ -4,7 +4,7 @@ import Observation
 import UniformTypeIdentifiers
 
 /// Gateway-rendered audio for one transcript message.
-public struct OChatSpeechClip: Equatable, Sendable {
+public struct AurotroneChatSpeechClip: Equatable, Sendable {
     public let data: Data
     public let outputFormat: String?
     public let mimeType: String?
@@ -66,13 +66,13 @@ public struct OChatSpeechClip: Equatable, Sendable {
 
 /// Renders message text to a playable clip; host apps back this with the
 /// gateway `tts.speak` method. Any failure falls back to on-device speech.
-public typealias OChatSpeechSynthesis =
-    @Sendable (_ text: String) async throws -> OChatSpeechClip
+public typealias AurotroneChatSpeechSynthesis =
+    @Sendable (_ text: String) async throws -> AurotroneChatSpeechClip
 
 @MainActor
 protocol ChatSpeechClipPlaying: AnyObject {
     /// Resolves when playback ends; false when stopped early or undecodable.
-    func play(clip: OChatSpeechClip) async -> Bool
+    func play(clip: AurotroneChatSpeechClip) async -> Bool
     func stop()
 }
 
@@ -87,7 +87,7 @@ protocol ChatSpeechLocalSpeaking: AnyObject {
 /// gateway audio first, on-device synthesis as the fallback voice.
 @MainActor
 @Observable
-public final class OChatSpeechController: ChatMediaPlaybackOwner {
+public final class AurotroneChatSpeechController: ChatMediaPlaybackOwner {
     public enum Phase: Equatable {
         case idle
         case preparing(UUID)
@@ -96,7 +96,7 @@ public final class OChatSpeechController: ChatMediaPlaybackOwner {
 
     public private(set) var phase: Phase = .idle
 
-    private let synthesize: OChatSpeechSynthesis
+    private let synthesize: AurotroneChatSpeechSynthesis
     private let makeClipPlayer: @MainActor () -> any ChatSpeechClipPlaying
     private let makeLocalSpeech: @MainActor () -> any ChatSpeechLocalSpeaking
     @ObservationIgnored private var clipPlayer: (any ChatSpeechClipPlaying)?
@@ -105,7 +105,7 @@ public final class OChatSpeechController: ChatMediaPlaybackOwner {
     @ObservationIgnored private var playbackTask: Task<Void, Never>?
     @ObservationIgnored private var ownsAudioSession = false
 
-    public convenience init(synthesize: @escaping OChatSpeechSynthesis) {
+    public convenience init(synthesize: @escaping AurotroneChatSpeechSynthesis) {
         self.init(
             synthesize: synthesize,
             makeClipPlayer: { ChatSpeechClipPlayer() },
@@ -114,7 +114,7 @@ public final class OChatSpeechController: ChatMediaPlaybackOwner {
     }
 
     init(
-        synthesize: @escaping OChatSpeechSynthesis,
+        synthesize: @escaping AurotroneChatSpeechSynthesis,
         makeClipPlayer: @escaping @MainActor () -> any ChatSpeechClipPlaying,
         makeLocalSpeech: @escaping @MainActor () -> any ChatSpeechLocalSpeaking,
         playbackCoordinator: ChatMediaPlaybackCoordinator = .shared)
@@ -140,7 +140,7 @@ public final class OChatSpeechController: ChatMediaPlaybackOwner {
         self.activeMessageID == messageID
     }
 
-    // periphery:ignore - Shipped two-argument API, including method references; keep until a breaking OKit window.
+    // periphery:ignore - Shipped two-argument API, including method references; keep until a breaking AurotroneKit window.
     /// Starts speaking the message, or stops if it is already active.
     public func toggle(messageID: UUID, text: String) {
         self.toggle(messageID: messageID, text: text, playbackAllowed: { true })
@@ -262,7 +262,7 @@ final class ChatSpeechClipPlayer: NSObject, ChatSpeechClipPlaying {
     private var player: AVAudioPlayer?
     private var continuation: CheckedContinuation<Bool, Never>?
 
-    func play(clip: OChatSpeechClip) async -> Bool {
+    func play(clip: AurotroneChatSpeechClip) async -> Bool {
         self.stop()
         guard !clip.isHeaderlessAudio else { return false }
         return await withCheckedContinuation { continuation in

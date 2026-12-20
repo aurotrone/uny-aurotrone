@@ -20,7 +20,7 @@ def stage_onboarding_runtime(runtime):
     package = runtime / "package"
     if package.exists():
         shutil.rmtree(package)
-    entry = "package/node_modules/o/o.mjs"
+    entry = "package/node_modules/aurotrone/aurotrone.mjs"
     content = (Path(__file__).parent / "fixtures/onboarding-cli.mjs").read_bytes()
     destination = runtime / entry
     destination.parent.mkdir(parents=True)

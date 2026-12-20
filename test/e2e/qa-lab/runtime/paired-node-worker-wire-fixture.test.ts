@@ -127,7 +127,7 @@ it("gates inventory on current hello, propagates failures, and retires removed n
       },
     ],
   });
-  const root = tempDirs.make("o-paired-node-readiness-");
+  const root = tempDirs.make("aurotrone-paired-node-readiness-");
   const host = await createPairedNodeWorkerHost({
     gateway: {
       wsUrl: "ws://fixture.invalid",
@@ -278,7 +278,7 @@ it("settles plugin requests during shutdown and dispatches recovery on the repla
       runtimeEnv: { AUROTRONE_STATE_DIR: "gateway-fixture-state" },
     },
     operator,
-    root: tempDirs.make("o-paired-node-dispatch-"),
+    root: tempDirs.make("aurotrone-paired-node-dispatch-"),
     pluginRuntime: {
       manifest: { caps: ["fixture"], commands: [command] },
       workerHostingEnabled: false,

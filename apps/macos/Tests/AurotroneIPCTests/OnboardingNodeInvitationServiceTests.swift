@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -8,10 +8,10 @@ struct OnboardingNodeInvitationServiceTests {
     @Test
     func `production invitation availability follows native packaging`() async {
         let service = OnboardingNodeInvitationService()
-        let model = OnboardingOIDModel(service: service)
-        #expect((model.unavailableReason == nil) == OIDNodeNativeEndpoint.isPackaged)
+        let model = OnboardingAurotroneIDModel(service: service)
+        #expect((model.unavailableReason == nil) == AurotroneIDNodeNativeEndpoint.isPackaged)
         let start = model.begin(.joinNode)
-        #expect((start != nil) == OIDNodeNativeEndpoint.isPackaged)
+        #expect((start != nil) == AurotroneIDNodeNativeEndpoint.isPackaged)
         await start?.value
         #expect(model.step == .nodeInvitation)
         model.cancel()
@@ -32,7 +32,7 @@ struct OnboardingNodeInvitationServiceTests {
             },
             install: { _ in Issue.record("Unavailable enrollment must not install a node") },
             isConnected: { _ in false })
-        let model = OnboardingOIDModel(service: service)
+        let model = OnboardingAurotroneIDModel(service: service)
         #expect(model.begin(.joinNode) == nil)
         #expect(model.step == .nodeInvitation)
         #expect(model.perform(.pasteNodeInvitation(discoveryOrigin: "https://discovery.example")) == nil)
@@ -40,8 +40,8 @@ struct OnboardingNodeInvitationServiceTests {
         #expect(model.error == nil)
     }
 
-    private struct PendingV2: OIDNodeEnrollmentHTTP {
-        func send(_ request: URLRequest) throws -> OIDNodeEnrollmentHTTPResponse {
+    private struct PendingV2: AurotroneIDNodeEnrollmentHTTP {
+        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             #expect(request.value(forHTTPHeaderField: "authorization") == nil)
             if request.httpMethod == "POST" {
                 #expect(request.url?.path == "/v2/auros/test/join-requests")
@@ -62,13 +62,13 @@ struct OnboardingNodeInvitationServiceTests {
         async throws
     {
         let key = String(repeating: "A", count: 43)
-        let link = "o-node://auro.example.test/join#v=2&auroId=test&generation=g1&bindingDigest=\(key)" +
+        let link = "aurotrone-node://auro.example.test/join#v=2&auroId=test&generation=g1&bindingDigest=\(key)" +
             "&inviteId=be6d608a-6460-4a87-83f6-7b40a3dbc31e&secret=\(key)"
         let service = OnboardingNodeInvitationService(
             databaseURL: URL(fileURLWithPath: "/unused.sqlite"),
             readInvitation: { link },
             describeNode: {
-                try OIDNodeEnrollmentDescription(
+                try AurotroneIDNodeEnrollmentDescription(
                     displayName: "Fixture Mac", platform: "macos", commands: ["system.run"], caps: ["system"])
             },
             http: PendingV2(),
@@ -84,7 +84,7 @@ struct OnboardingNodeInvitationServiceTests {
         #expect(code.count == 9)
         #expect(try await service.perform(.checkApproval) == compare)
         service.cancel()
-        await #expect(throws: OIDNodeEnrollmentError.notAdmitted) { try await service.perform(.checkApproval) }
+        await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) { try await service.perform(.checkApproval) }
     }
 
     private struct Fixture: Decodable {
@@ -100,7 +100,7 @@ struct OnboardingNodeInvitationServiceTests {
         let fixtureURL = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("shared/OKit/Tests/OKitTests/Fixtures/OIDNodeEnrollment.json")
+            .appendingPathComponent("shared/AurotroneKit/Tests/AurotroneKitTests/Fixtures/AurotroneIDNodeEnrollment.json")
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: fixtureURL))
         let carried = fixture.node_invite.link + "&d=https%3A%2F%2Fcarried.example"
         var pasted = carried
@@ -108,21 +108,21 @@ struct OnboardingNodeInvitationServiceTests {
             databaseURL: URL(fileURLWithPath: "/unused-node-enrollment.sqlite"),
             readInvitation: { pasted },
             describeNode: {
-                try OIDNodeEnrollmentDescription(
+                try AurotroneIDNodeEnrollmentDescription(
                     displayName: "Build node", platform: "macos", commands: [], caps: [])
             },
             install: { _ in Issue.record("Reviewing an invitation must not install a node") },
             isConnected: { _ in false })
-        let hostname = try OIDNodeEnrollmentLink(carried).hostname
-        let expected = OnboardingOIDStep.addMac(auro: hostname, device: "Build node", capabilities: "")
+        let hostname = try AurotroneIDNodeEnrollmentLink(carried).hostname
+        let expected = OnboardingAurotroneIDStep.addMac(auro: hostname, device: "Build node", capabilities: "")
         #expect(try await service.perform(.pasteNodeInvitation(discoveryOrigin: "")) == expected)
         #expect(try await service
             .perform(.pasteNodeInvitation(discoveryOrigin: "https://override.example")) == expected)
-        await #expect(throws: OIDNodeEnrollmentError.invalidLink) {
+        await #expect(throws: AurotroneIDNodeEnrollmentError.invalidLink) {
             try await service.perform(.pasteNodeInvitation(discoveryOrigin: "http://override.example"))
         }
         pasted = fixture.node_invite.link
-        await #expect(throws: OIDNodeEnrollmentError.discoveryOriginRequired) {
+        await #expect(throws: AurotroneIDNodeEnrollmentError.discoveryOriginRequired) {
             try await service.perform(.pasteNodeInvitation(discoveryOrigin: ""))
         }
         service.cancel()
@@ -135,7 +135,7 @@ struct OnboardingNodeInvitationServiceTests {
         let fixtureURL = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("shared/OKit/Tests/OKitTests/Fixtures/OIDNodeEnrollment.json")
+            .appendingPathComponent("shared/AurotroneKit/Tests/AurotroneKitTests/Fixtures/AurotroneIDNodeEnrollment.json")
         let bytes = try Data(contentsOf: fixtureURL)
         let fixture = try JSONDecoder().decode(Fixture.self, from: bytes)
         let json = try #require(try JSONSerialization.jsonObject(with: bytes) as? [String: Any])
@@ -151,13 +151,13 @@ struct OnboardingNodeInvitationServiceTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let database = root.appendingPathComponent("node.sqlite")
         let http = DescriptorGate(response: response)
-        var installed: [MacNodeOIDTarget] = []
+        var installed: [MacNodeAurotroneIDTarget] = []
         var connected = false
         let service = OnboardingNodeInvitationService(
             databaseURL: database,
             readInvitation: { fixture.node_invite.link },
             describeNode: {
-                try OIDNodeEnrollmentDescription(
+                try AurotroneIDNodeEnrollmentDescription(
                     displayName: "Build node", platform: "linux", commands: ["system.run"], caps: ["system"])
             },
             identityStore: { _ in FixtureIdentity(seed: seed) },
@@ -165,13 +165,13 @@ struct OnboardingNodeInvitationServiceTests {
             now: { fixture.now },
             install: { installed.append($0) },
             isConnected: { _ in connected })
-        let model = OnboardingOIDModel(service: service)
+        let model = OnboardingAurotroneIDModel(service: service)
         #expect(model.accountUnavailableReason != nil)
         await model.begin(.joinNode)?.value
         #expect(model.step == .nodeInvitation)
         await model.perform(.pasteNodeInvitation(discoveryOrigin: "https://discovery.example"))?.value
         await model.perform(.requestNode)?.value
-        let hostname = try OIDNodeEnrollmentLink(fixture.node_invite.link).hostname
+        let hostname = try AurotroneIDNodeEnrollmentLink(fixture.node_invite.link).hostname
         try #require(model.step == .compareCode(auro: hostname, device: "Build node", code: "168017", approvalURL: nil))
         await http.waitForDescriptor()
         #expect(installed.isEmpty)
@@ -194,7 +194,7 @@ struct OnboardingNodeInvitationServiceTests {
             #expect(model.step == .nodeConnection(auro: hostname, connected: true))
             model.cancel()
         }
-        let store = OIDNodeNativeTrustStore(
+        let store = AurotroneIDNodeNativeTrustStore(
             databaseURL: database, enrollmentID: installed.first?.enrollmentID ?? UUID(), assertCurrent: {})
         let saved = try await store.savedEnrollment(hostname: hostname)
         #expect((saved != nil) == !cancel)
@@ -205,16 +205,16 @@ struct OnboardingNodeInvitationServiceTests {
     }
 }
 
-private struct FixtureIdentity: OIDNodeIdentityStore {
+private struct FixtureIdentity: AurotroneIDNodeIdentityStore {
     let seed: Data
     func loadOrCreateSeed() async throws -> Data {
         self.seed
     }
 }
 
-private actor DescriptorGate: OIDNodeEnrollmentHTTP {
+private actor DescriptorGate: AurotroneIDNodeEnrollmentHTTP {
     let response: Data
-    private var pending: CheckedContinuation<OIDNodeEnrollmentHTTPResponse, Never>?
+    private var pending: CheckedContinuation<AurotroneIDNodeEnrollmentHTTPResponse, Never>?
     private var started: CheckedContinuation<Void, Never>?
     private(set) var requestCount = 0
     private(set) var usedBearer = false
@@ -223,7 +223,7 @@ private actor DescriptorGate: OIDNodeEnrollmentHTTP {
         self.response = response
     }
 
-    func send(_ request: URLRequest) async throws -> OIDNodeEnrollmentHTTPResponse {
+    func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
         self.requestCount += 1
         self.usedBearer = self.usedBearer || request.value(forHTTPHeaderField: "Authorization") != nil
         if request.httpMethod == "POST" { return .init(status: 202, body: Data("{}".utf8)) }

@@ -73,7 +73,7 @@ describe("getEnvApiKey", () => {
   });
 
   it("does not cache missing Google Vertex ADC credentials", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "o-vertex-adc-"));
+    const dir = await mkdtemp(join(tmpdir(), "aurotrone-vertex-adc-"));
     tempDirs.push(dir);
     const credentialsPath = join(dir, "application_default_credentials.json");
     await withEnvAsync(

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { access } from "node:fs/promises";
-import { root } from "o/plugin-sdk/file-access-runtime";
+import { root } from "aurotrone/plugin-sdk/file-access-runtime";
 import packageManifest from "../package.json" with { type: "json" };
 
 export type BeamNativeRelease = {

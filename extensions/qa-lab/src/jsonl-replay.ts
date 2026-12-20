@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { extractQaContentText } from "./runtime-transcript.js";
 
 export const JSONL_REPLAY_NOT_RUN =

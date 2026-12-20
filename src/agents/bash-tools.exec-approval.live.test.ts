@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
@@ -22,7 +22,7 @@ describe.skipIf(!live || process.platform === "win32")("exec approval with a liv
     if (!apiKey) {
       throw new Error("ANTHROPIC_API_KEY is required");
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: root, model: "anthropic/claude-sonnet-4-6" } },
       models: {
         providers: {
@@ -115,7 +115,7 @@ describe.skipIf(!live || process.platform === "win32")("exec approval with a liv
         } finally {
           await scope.drain();
           resetProcessRegistryForTests();
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
         }
       },
     );

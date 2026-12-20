@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-type SsrfRuntime = typeof import("o/plugin-sdk/ssrf-runtime");
+type SsrfRuntime = typeof import("aurotrone/plugin-sdk/ssrf-runtime");
 type GuardParams = Parameters<SsrfRuntime["fetchWithSsrFGuard"]>[0];
 
 export function createMattermostFetchFixture(prepareRequest?: () => Promise<void> | undefined) {

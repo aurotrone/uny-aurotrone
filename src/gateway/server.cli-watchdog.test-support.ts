@@ -4,7 +4,7 @@ import { expect, vi } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resolveRuntimeCliBackends } from "../plugins/cli-backends.runtime.js";
 import { setTestEnvValue } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createClaudeCliGatewayConfig,
   createClaudeCliGatewayEnv,
@@ -143,7 +143,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 });`;
 
 export async function createWatchdogFixture() {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "cli-freeze",
     env: createClaudeCliGatewayEnv(),
   });

@@ -8,7 +8,7 @@ import { readJson, writeExecutable } from "./upgrade-survivor-shard.test-support
 const PUBLISHED_RUNNER_PATH = path.resolve("scripts/e2e/lib/upgrade-survivor/run.sh");
 const SCRIPT_PATH = path.resolve("scripts/e2e/lib/upgrade-survivor/config-parking.mjs");
 const SURVIVOR_SCRIPT_PATH = path.resolve("scripts/e2e/upgrade-survivor-docker.sh");
-const E2E_INSTANCE_SCRIPT_PATH = path.resolve("scripts/lib/o-e2e-instance.sh");
+const E2E_INSTANCE_SCRIPT_PATH = path.resolve("scripts/lib/aurotrone-e2e-instance.sh");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const noops = (...names: string[]) => names.map((name) => `${name}() { :; }`).join("\n");
 
@@ -46,7 +46,7 @@ function runPublished(root: string, script: string, env: NodeJS.ProcessEnv) {
       PATH: `${path.join(root, "bin")}${path.delimiter}${process.env.PATH}`,
       AUROTRONE_STATE_DIR: path.join(root, "state"),
       PROBE_EVENTS: path.join(root, "events"),
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "o@2026.8.1",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.8.1",
       AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: path.join(root, "runtime"),
       AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: path.join(root, "artifacts", "summary.json"),
       ...env,
@@ -63,9 +63,9 @@ describe("upgrade survivor config parking", () => {
   ])(
     "isolates published auth setup and restores the migration specimen (install=$installStatus, stop=$stopStatus, active=$activeStatus)",
     ({ installStatus, stopStatus, activeStatus }) => {
-      const { root, read, executable } = makeFixture("o-published-auth-parking-");
+      const { root, read, executable } = makeFixture("aurotrone-published-auth-parking-");
       const stateDir = path.join(root, "state");
-      const configPath = path.join(stateDir, "o.json");
+      const configPath = path.join(stateDir, "aurotrone.json");
       const capturePath = path.join(root, "service-config.json");
       mkdirSync(stateDir);
       const auth = {
@@ -112,7 +112,7 @@ process.exit(child.status ?? 1);
 `,
       );
       const script = `${noops("install_update_restart_systemctl_shim", "check_gateway_status", "assert_prepublish_fixture_idle", "assert_baseline_state")}
-o_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
+aurotrone_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
 run_update_restart_probe_gateway() {
   cp "$AUROTRONE_CONFIG_PATH" "$PROBE_CAPTURE"
   touch "$PROBE_INSTALLED" "$PROBE_LIVE"
@@ -152,10 +152,10 @@ exit "$probe_status"
           reload: { mode: "off" },
         },
       });
-      const snapshot = path.join(root, "runtime", "baseline-authored-o.json");
+      const snapshot = path.join(root, "runtime", "baseline-authored-aurotrone.json");
       const events = read("events");
       if (stopped) {
-        expect(events).toContain("--user stop o-gateway.service\n");
+        expect(events).toContain("--user stop aurotrone-gateway.service\n");
         expect(events).toContain("restore-offline\n");
         expect(events).not.toContain("restore-live");
         expect(readFileSync(configPath, "utf8")).toBe(authoredConfig);
@@ -178,20 +178,20 @@ exit "$probe_status"
   ] as const)(
     "requires prepared service readiness before the final updater (start=%s, ready=%s, active=%s, mutation=%s, scenario=%s)",
     (startStatus, readyStatus, activeStatus, mutation, scenario) => {
-      const { root, read, executable } = makeFixture("o-repaired-service-start-");
+      const { root, read, executable } = makeFixture("aurotrone-repaired-service-start-");
       executable(
         "systemctl",
         `#!/usr/bin/env bash
-[ "$*" != '--user is-active --quiet o-gateway.service' ] || exit "$PROBE_ACTIVE_STATUS"
+[ "$*" != '--user is-active --quiet aurotrone-gateway.service' ] || exit "$PROBE_ACTIVE_STATUS"
 printf '%s\\n' "$*" >>"$PROBE_EVENTS"
 # Stopping an inactive unit succeeds; PROBE_ACTIVE_STATUS models the state after stop.
-[ "$*" != '--user stop o-gateway.service' ] || exit 0
-[ "$*" = '--user start o-gateway.service' ] || exit 97
+[ "$*" != '--user stop aurotrone-gateway.service' ] || exit 0
+[ "$*" = '--user start aurotrone-gateway.service' ] || exit 97
 printf 'synthetic start diagnostic\\n' >&2
 [ "$PROBE_START_STATUS" -eq 0 ] || exit "$PROBE_START_STATUS"
 printf '42\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE"
 case "$PROBE_MUTATION" in
-  unit) printf 'changed' >>"$HOME/.config/systemd/user/o-gateway.service" ;;
+  unit) printf 'changed' >>"$HOME/.config/systemd/user/aurotrone-gateway.service" ;;
   env) printf 'changed' >>"$AUROTRONE_STATE_DIR/gateway.systemd.env" ;;
 esac
 `,
@@ -208,13 +208,13 @@ export const { redactSensitiveText } = await tsImport(${JSON.stringify(path.reso
         root,
         `update_repair_required=0
 mkdir -p "$HOME/.config/systemd/user" "$AUROTRONE_STATE_DIR"
-printf 'original unit\\n' >"$HOME/.config/systemd/user/o-gateway.service"
+printf 'original unit\\n' >"$HOME/.config/systemd/user/aurotrone-gateway.service"
 printf 'original env\\n' >"$AUROTRONE_STATE_DIR/gateway.systemd.env"
 printf 'original dotenv\\n' >"$AUROTRONE_STATE_DIR/.env"
 printf 'baseline timeline\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG"
 : >"$PROBE_EVENTS"
-o_e2e_probe_tcp() { return 1; }
-o_e2e_wait_gateway_ready() {
+aurotrone_e2e_probe_tcp() { return 1; }
+aurotrone_e2e_wait_gateway_ready() {
   printf 'readiness\\n' >>"$PROBE_EVENTS"
   return "$PROBE_READY_STATUS"
 }
@@ -248,7 +248,7 @@ assert_survival() {
 probe_status=0
 repair_fixture_plugin_consent || probe_status=$?
 if [ "$SCENARIO" = sqlite-volume ] && [ "$probe_status" -eq 0 ]; then
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   [ "$#" -eq 5 ] && [ "$2" = aurotrone ] && [ "$3" = doctor ] && [ "$4" = --fix ] && [ "$5" = --non-interactive ] || return 95
   printf 'volume-doctor\\n' >>"$PROBE_EVENTS"
 }
@@ -273,15 +273,15 @@ exit "$probe_status"
           : activeStatus || 1;
       expect(result.status, result.stdout + result.stderr).toBe(expected);
       expect(read("events").trimEnd().split("\n").filter(Boolean)).toEqual([
-        "--user stop o-gateway.service",
+        "--user stop aurotrone-gateway.service",
         ...(activeStatus !== 3
           ? []
           : startStatus || mutation !== "none"
-            ? ["--user start o-gateway.service"]
+            ? ["--user start aurotrone-gateway.service"]
             : readyStatus
-              ? ["--user start o-gateway.service", "readiness"]
+              ? ["--user start aurotrone-gateway.service", "readiness"]
               : [
-                  "--user start o-gateway.service",
+                  "--user start aurotrone-gateway.service",
                   "readiness",
                   "authenticated",
                   "update",
@@ -324,7 +324,7 @@ exit "$probe_status"
   );
 
   it("propagates guarded restart survival failure", () => {
-    const root = tempDirs.make("o-survivor-guarded-assertion-");
+    const root = tempDirs.make("aurotrone-survivor-guarded-assertion-");
     const result = runPublished(
       root,
       `SCENARIO=base
@@ -343,7 +343,7 @@ repair_fixture_plugin_consent || probe_status=$?
 exit "$probe_status"
 `,
       {
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "o@2026.9.2",
+        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.9.2",
         PROBE_SIDE_EFFECT: path.join(root, "continued"),
       },
     );
@@ -354,7 +354,7 @@ exit "$probe_status"
   it.each([false, true])(
     "preserves phase failure without disabling normal errexit (conditional=%s)",
     (conditional) => {
-      const root = tempDirs.make("o-survivor-phase-failure-");
+      const root = tempDirs.make("aurotrone-survivor-phase-failure-");
       const result = runPublished(
         root,
         `handler() {
@@ -381,9 +381,9 @@ ${conditional ? 'probe_status=0; phase preparation handler || probe_status=$?; e
   ])(
     "parks companion inspection and restores authored bytes (install=$installStatus, inspect=$inspectStatus)",
     ({ installStatus, inspectStatus }) => {
-      const { root, bin: binDir, executable } = makeFixture("o-companion-install-failure-");
-      const configPath = path.join(root, "o.json");
-      const invocationPath = path.join(root, "o-invocations");
+      const { root, bin: binDir, executable } = makeFixture("aurotrone-companion-install-failure-");
+      const configPath = path.join(root, "aurotrone.json");
+      const invocationPath = path.join(root, "aurotrone-invocations");
       const runnerPath = path.join(root, "run-companion-install.sh");
       const authoredConfig =
         '{"channels":{"discord":{"dm":{"policy":"allowlist","allowFrom":["123"]}}}}\n';
@@ -391,12 +391,12 @@ ${conditional ? 'probe_status=0; phase preparation handler || probe_status=$?; e
       const functionSource = shellFunction(
         SURVIVOR_SCRIPT_PATH,
         "install_companion_plugins",
-        "\no_e2e_eval_test_state_from_b64",
+        "\naurotrone_e2e_eval_test_state_from_b64",
       );
       const fixtureCommandSource = shellFunction(
         E2E_INSTANCE_SCRIPT_PATH,
-        "o_e2e_fixture_plugin_command",
-        "o_e2e_enable_o_cli_timeout",
+        "aurotrone_e2e_fixture_plugin_command",
+        "aurotrone_e2e_enable_aurotrone_cli_timeout",
       );
       executable(
         "aurotrone",

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { trimToUndefined } from "./credentials.js";
 import {
   resolveCanonicalConfiguredSecretInputWithFallback,
@@ -9,7 +9,7 @@ type GatewayAuthTokenResolutionSource = "explicit" | "config" | "secretRef" | "e
 type GatewayAuthTokenEnvFallback = "never" | "no-secret-ref";
 
 export async function resolveGatewayAuthToken(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   explicitToken?: string;
   envFallback?: GatewayAuthTokenEnvFallback;

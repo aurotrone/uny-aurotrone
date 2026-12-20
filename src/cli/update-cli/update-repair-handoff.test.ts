@@ -10,7 +10,7 @@ import { writeJsonFile } from "../../../test/helpers/temp-repo.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { mockInertSealedHelper } from "../../infra/package-update-activation-lifetime.test-support.js";
 import { assertNoPendingPackageActivation } from "../../infra/package-update-activation.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import {
   createManagedHandoffLeaseDatabase,
   leaseQueries,
@@ -29,7 +29,7 @@ import * as childTree from "../../process/child-process-tree.js";
 import { defaultRuntime } from "../../runtime.js";
 import * as pidAlive from "../../shared/pid-alive.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withCliProcessScope } from "../runtime-cleanup-scope.js";
 import { registerUpdateCli } from "../update-cli.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
@@ -48,7 +48,7 @@ vi.mock("@aurotrone/proc-safe/inspect", async (original) => ({
   ...(await original<typeof import("@aurotrone/proc-safe/inspect")>()),
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let fixture: ReturnType<typeof createManagedHandoffRecoveryFixture>;
 
 function repair(flags = ["--yes", "--json", "--timeout", "15"]) {
@@ -161,7 +161,7 @@ it.skipIf(process.platform === "win32").each(["dead", "live"] as const)(
     const rows = fixture.rows();
     const currentDirectory = state.path("current-handoff");
     fs.mkdirSync(currentDirectory, { mode: 0o700 });
-    vi.mocked(temporaryRoot.resolvePreferredOTmpDir).mockReturnValue(currentDirectory);
+    vi.mocked(temporaryRoot.resolvePreferredAurotroneTmpDir).mockReturnValue(currentDirectory);
     vi.spyOn(
       legacyHandoffStore,
       "resolveLegacyGatewayManagedUpdateLeaseDatabasePath",
@@ -232,7 +232,7 @@ it.each([
                   ? { kind: "foreground", boot: fixture.store.bootIdentity() }
                   : {
                       kind: "native",
-                      unit: "o-gateway.service",
+                      unit: "aurotrone-gateway.service",
                       scope: "triage.scope",
                       placement: { kind: "attached", invocation: "a".repeat(32) },
                     },

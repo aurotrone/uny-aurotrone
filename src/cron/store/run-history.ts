@@ -1,18 +1,18 @@
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { listActiveCronJobIds } from "../active-jobs.js";
 import { runCronRuntimeMutation } from "../service/runtime-mutation.js";
 import type { CronRunHistoryWrite } from "./run-history.types.js";
 
 export type CronRunHistorySource = {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   storeKey: string;
   defaultAgentId?: string;
 };
 
 export async function maintainCronRunHistory(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   assertCurrent: () => void,
 ): Promise<{ nextSweepAtMs: number | null }> {
   let nextSweepAtMs: number | null = null;
@@ -36,8 +36,8 @@ export async function recordCronRun(
   input: CronRunHistoryWrite,
   source?: CronRunHistorySource,
 ): Promise<void> {
-  const context = source?.context ?? captureOStateWorkerContext();
-  await runOStateWorkerOperation(context, (scope) =>
+  const context = source?.context ?? captureAurotroneStateWorkerContext();
+  await runAurotroneStateWorkerOperation(context, (scope) =>
     scope.execute({ type: "cron.recordRun", input }),
   );
 }

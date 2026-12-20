@@ -1,13 +1,13 @@
 import { CommanderError } from "commander";
 import { describe, expect, it, vi } from "vitest";
-import { OCommand } from "./o-command.js";
+import { AurotroneCommand } from "./aurotrone-command.js";
 import { registerCommandGroups } from "./register-command-groups.js";
 
 describe("lazy command help", () => {
   it.each(["--help", "-h"])("loads nested leaf options without executing for %s", async (flag) => {
     const action = vi.fn();
     let stdout = "";
-    const program = new OCommand().name("aurotrone").exitOverride();
+    const program = new AurotroneCommand().name("aurotrone").exitOverride();
     program.configureOutput({
       writeOut: (text) => {
         stdout += text;

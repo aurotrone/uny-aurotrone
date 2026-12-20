@@ -1,6 +1,6 @@
 import path from "node:path";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   withCanonicalAuthProfileCredentialObserver,
   type CanonicalAuthProfileCredentialObservation,
@@ -75,7 +75,7 @@ export async function capturePluginModelCatalogAuth(
   env: NodeJS.ProcessEnv,
 ): Promise<PluginModelCatalogAuthSnapshot> {
   const capturedEnv = cloneEnvWithPlatformSemantics(env);
-  const state = captureOStateWorkerContext({ env: capturedEnv });
+  const state = captureAurotroneStateWorkerContext({ env: capturedEnv });
   const sharedDir = resolveSharedMainAuthAgentDir(capturedEnv);
   const localPath = resolveAuthProfileDatabasePath(agentDir);
   const sharedOwnership = await resolveSharedAuthStoreOwnershipAsync(state);

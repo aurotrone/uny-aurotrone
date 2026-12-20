@@ -7,9 +7,9 @@ import type { Model } from "../llm/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 
 const harness: AgentHarness = {
   id: "aurotrone",
@@ -30,7 +30,7 @@ const model = makeProviderModelFixture<"openai-responses">({
 afterEach(() => vi.restoreAllMocks());
 
 function prepareAuth(
-  state: OTestState,
+  state: AurotroneTestState,
   stores: ReturnType<typeof modelRuntime.createEmptyAgentDiscoveryStores>,
   runParams: Partial<Parameters<typeof prepareEmbeddedRunAuthPlan>[0]["runParams"]>,
   selectedModel: FixtureModel = model,
@@ -71,8 +71,8 @@ function prepareAuth(
   );
 }
 
-function withAuthState(callback: (state: OTestState) => Promise<void>, ambientKey?: string) {
-  return withOTestState(
+function withAuthState(callback: (state: AurotroneTestState) => Promise<void>, ambientKey?: string) {
+  return withAurotroneTestState(
     { label: "scheduled-auth", env: { OPENAI_API_KEY: ambientKey } },
     async (state) => {
       await state.writeAuthProfiles({ version: 1, profiles: {} });

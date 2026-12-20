@@ -8,7 +8,7 @@ export const proofRegions = {
   transcript: ".chat-thread-viewport, .chat-thread",
   details: ".chat-details",
   composer: ".agent-chat__input, .agent-chat__disabled-banner--replacement",
-  dashboard: "o-board-view",
+  dashboard: "aurotrone-board-view",
 };
 
 export function summarizeDetailsGeometry(
@@ -204,7 +204,7 @@ export function installWarmReloadBrowserProbe(
         configurable: true,
         value(this: IDBObjectStore, ...args: unknown[]) {
           const request = Reflect.apply(original, this, args) as IDBRequest;
-          if (!data.stopped && this.transaction.db.name === "o-chat-snapshots") {
+          if (!data.stopped && this.transaction.db.name === "aurotrone-chat-snapshots") {
             const entry: (typeof data.indexedDb)[number] = {
               store: this.name,
               operation,
@@ -242,7 +242,7 @@ export function installWarmReloadBrowserProbe(
       if (
         route === "dashboard" &&
         document
-          .querySelector("o-board-view")
+          .querySelector("aurotrone-board-view")
           ?.closest("[data-region]")
           ?.getAttribute("data-region") === "main"
       ) {
@@ -278,16 +278,16 @@ export function installWarmReloadBrowserProbe(
     }
     if (
       typeof identifier === "string" &&
-      identifier.startsWith("o-transcript") &&
+      identifier.startsWith("aurotrone-transcript") &&
       element instanceof Element &&
       element.closest(".chat-virtual-row")
     ) {
       data.firstPaintedRowsMs ??= renderTime;
     }
-    if (identifier === "o-details") {
+    if (identifier === "aurotrone-details") {
       data.firstDetailsPaintMs ??= renderTime;
     }
-    if (identifier === "o-transcript-bottom") {
+    if (identifier === "aurotrone-transcript-bottom") {
       data.bottomParagraphPaintMs ??= renderTime;
     }
   });
@@ -333,7 +333,7 @@ export function installWarmReloadBrowserProbe(
   let stopPlugins: (() => void) | undefined;
   const receiveContext = (event: Event) => {
     const provider = event as Event & { context?: unknown; contextTarget?: HTMLElement };
-    if (provider.context !== "o.application" || !provider.contextTarget) {
+    if (provider.context !== "aurotrone.application" || !provider.contextTarget) {
       return;
     }
     const consumer = document.createElement("span");
@@ -341,7 +341,7 @@ export function installWarmReloadBrowserProbe(
     try {
       consumer.dispatchEvent(
         Object.assign(new Event("context-request", { bubbles: true, composed: true }), {
-          context: "o.application",
+          context: "aurotrone.application",
           contextTarget: consumer,
           subscribe: false,
           callback: (context: ApplicationContext) => {
@@ -433,8 +433,8 @@ export function installWarmReloadBrowserProbe(
           : [];
       for (const scope of scopes) {
         const identifier = (context ?? scope).matches(".chat-details-session")
-          ? "o-details"
-          : "o-transcript";
+          ? "aurotrone-details"
+          : "aurotrone-transcript";
         const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
         let text: Node | null;
         while ((text = walker.nextNode())) {
@@ -450,9 +450,9 @@ export function installWarmReloadBrowserProbe(
       : undefined;
     if (
       bottom?.textContent?.startsWith("Synthetic paragraph 18.") &&
-      bottom.getAttribute("elementtiming") !== "o-transcript-bottom"
+      bottom.getAttribute("elementtiming") !== "aurotrone-transcript-bottom"
     ) {
-      bottom.setAttribute("elementtiming", "o-transcript-bottom");
+      bottom.setAttribute("elementtiming", "aurotrone-transcript-bottom");
     }
   });
   textObserver.observe(document, {
@@ -757,21 +757,21 @@ export function installWarmReloadBrowserProbe(
       }
     }
     const sidebarRowElements = [
-      ...document.querySelectorAll("o-app-sidebar [data-session-key]"),
+      ...document.querySelectorAll("aurotrone-app-sidebar [data-session-key]"),
     ];
     const sidebarRows = sidebarRowElements.length;
-    const board = Boolean(document.querySelector("o-board-view iframe"));
+    const board = Boolean(document.querySelector("aurotrone-board-view iframe"));
     const sidebar = document.querySelector("aside.sidebar");
     data.sidebarFrames.push({
       atMs: performance.now(),
-      host: Boolean(document.querySelector("o-app-sidebar")),
+      host: Boolean(document.querySelector("aurotrone-app-sidebar")),
       frame: Boolean(sidebar),
       state: sidebar?.getAttribute("data-snapshot-state") ?? null,
       saved: sidebar?.getAttribute("data-snapshot-saved") ?? null,
       rows: new Set(sidebarRowElements.map((row) => row.getAttribute("data-session-key"))).size,
-      sections: document.querySelectorAll("o-app-sidebar [data-session-section]").length,
+      sections: document.querySelectorAll("aurotrone-app-sidebar [data-session-section]").length,
     });
-    if (document.querySelector("o-app-shell")) {
+    if (document.querySelector("aurotrone-app-shell")) {
       data.firstAppDomMs ??= performance.now();
     }
     const visibleTranscriptRows = rowElements.filter((row) => {

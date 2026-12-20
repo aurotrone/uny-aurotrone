@@ -225,7 +225,7 @@ export function registerControlUiPairingSuite(): void {
         "metadata-upgrade",
       ] as const) {
         const { identityPath, identity } = await createOperatorIdentityFixture(
-          `o-control-ui-retry-${reason}-`,
+          `aurotrone-control-ui-retry-${reason}-`,
         );
         if (reason !== "not-paired") {
           const seeded = await requestDevicePairing({
@@ -273,7 +273,7 @@ export function registerControlUiPairingSuite(): void {
         }
       }
       const { identityPath } = await createOperatorIdentityFixture(
-        "o-control-ui-node-retry-",
+        "aurotrone-control-ui-node-retry-",
       );
       const response = await connectBrowser(identityPath, "node", []);
       expect(response.ok).toBe(false);
@@ -385,7 +385,7 @@ export function registerControlUiPairingSuite(): void {
     const { getPairedDevice, listDevicePairing } = await import("../infra/device-pairing.js");
     const { server, port, prevToken } = await startControlUiServer("secret");
     const { identity, identityPath } = await seedApprovedOperatorReadPairing({
-      identityPrefix: "o-device-token-scope-",
+      identityPrefix: "aurotrone-device-token-scope-",
       clientId: CONTROL_UI_CLIENT.id,
       clientMode: CONTROL_UI_CLIENT.mode,
       displayName: "loopback-control-ui-upgrade",
@@ -448,7 +448,7 @@ export function registerControlUiPairingSuite(): void {
         afterWrite: { mode: "auto" },
       });
       const { identity, identityPath } = await seedApprovedOperatorReadPairing({
-        identityPrefix: "o-control-ui-metadata-",
+        identityPrefix: "aurotrone-control-ui-metadata-",
         clientId: CONTROL_UI_CLIENT.id,
         clientMode: CONTROL_UI_CLIENT.mode,
         displayName: "control-ui-metadata-upgrade",
@@ -502,7 +502,7 @@ export function registerControlUiPairingSuite(): void {
   test("silently repairs malformed persisted access lists on local re-approval", async () => {
     const { getPairedDevice } = await import("../infra/device-pairing.js");
     const { identity, identityPath } = await seedApprovedOperatorReadPairing({
-      identityPrefix: "o-device-malformed-access-",
+      identityPrefix: "aurotrone-device-malformed-access-",
       clientId: TEST_OPERATOR_CLIENT.id,
       clientMode: TEST_OPERATOR_CLIENT.mode,
       displayName: "malformed-access-upgrade",
@@ -539,7 +539,7 @@ export function registerControlUiPairingSuite(): void {
 
   test("does not expose approved access when a paired device id reconnects with a different key", async () => {
     const { identity, identityPath } = await seedApprovedOperatorReadPairing({
-      identityPrefix: "o-device-key-mismatch-",
+      identityPrefix: "aurotrone-device-key-mismatch-",
       clientId: TEST_OPERATOR_CLIENT.id,
       clientMode: TEST_OPERATOR_CLIENT.mode,
       displayName: "remote-key-mismatch",
@@ -594,7 +594,7 @@ export function registerControlUiPairingSuite(): void {
   test("auto-approves local-direct node pairing, then silently grants operator scopes", async () => {
     const { getPairedDevice, listDevicePairing } = await import("../infra/device-pairing.js");
     const { identityPath, identity, client } =
-      await createOperatorIdentityFixture("o-device-scope-");
+      await createOperatorIdentityFixture("aurotrone-device-scope-");
     await withControlUiServer(async ({ port }) => {
       const connectWithNonce = async (role: "operator" | "node", scopes: string[]) => {
         const socket = await openWs(port, { host: "gateway.example" });
@@ -645,7 +645,7 @@ export function registerControlUiPairingSuite(): void {
   test("silently widens local scope upgrades even when paired metadata is legacy-shaped", async () => {
     const { getPairedDevice, listDevicePairing } = await import("../infra/device-pairing.js");
     const { identity, identityPath } = await seedApprovedOperatorReadPairing({
-      identityPrefix: "o-device-legacy-",
+      identityPrefix: "aurotrone-device-legacy-",
       clientId: TEST_OPERATOR_CLIENT.id,
       clientMode: TEST_OPERATOR_CLIENT.mode,
       displayName: "legacy-upgrade-test",
@@ -716,7 +716,7 @@ export function registerControlUiPairingSuite(): void {
     const wsDockerCli = await openWs(port, { host: "172.17.0.2:18789" });
     try {
       const { identity, identityPath } =
-        await createOperatorIdentityFixture("o-cli-docker-");
+        await createOperatorIdentityFixture("aurotrone-cli-docker-");
       const nonce = await readConnectChallengeNonce(wsDockerCli);
       const dockerCli = await connectReq(wsDockerCli, {
         token: "secret",

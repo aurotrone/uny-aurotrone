@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { normalizeChatType } from "../../channels/chat-type.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { parseSessionDeliveryRoute } from "../../routing/session-key.js";
 import type { SilentReplyConversationType } from "../../shared/silent-reply-policy.js";
 
@@ -19,7 +19,7 @@ export type OutboundSessionContext = {
 };
 
 export function buildOutboundSessionContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string | null;
   policySessionKey?: string | null;
   conversationType?: string | null;

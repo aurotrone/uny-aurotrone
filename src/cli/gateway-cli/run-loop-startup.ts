@@ -1,5 +1,5 @@
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { markGatewayRestartTrace } from "../../gateway/restart-trace.js";
 import type { GatewayServerOptions, GatewayStartupOperation } from "../../gateway/server-public.js";
 import type { startGatewayServer } from "../../gateway/server.js";
@@ -92,7 +92,7 @@ export type GatewayRunLoopParams = {
   resolveRestartPort?: () => Promise<number>;
   lifecycleLockDeadlineMs?: number;
   healthHost?: string;
-  healthConfig?: OConfig;
+  healthConfig?: AurotroneConfig;
   beginBoot?: (
     startedAtMs: number,
     previousOwner?: { pid: number; heartbeatAt?: number },

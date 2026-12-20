@@ -1,4 +1,4 @@
-import { fetchWithTimeoutGuarded } from "o/plugin-sdk/provider-http";
+import { fetchWithTimeoutGuarded } from "aurotrone/plugin-sdk/provider-http";
 
 type GuardedFetchResult = Awaited<ReturnType<typeof fetchWithTimeoutGuarded>>;
 type FetchGuardOptions = NonNullable<Parameters<typeof fetchWithTimeoutGuarded>[4]>;

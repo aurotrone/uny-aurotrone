@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import { createQaPollingErrorState } from "../../qa-transport.js";
 import { releaseQaCredentialLease } from "../shared/credential-lease-cleanup.js";
 import {
@@ -134,11 +134,11 @@ export async function createDiscordQaTransportAdapter(
         }
         await activeE2eSession.driver.send({
           text: input.text,
-          mention: input.text.includes("@o"),
+          mention: input.text.includes("@aurotrone"),
         });
         assertActive();
       } else {
-        const text = input.text.replaceAll("@o", `<@${runtimeEnv.sutApplicationId}>`);
+        const text = input.text.replaceAll("@aurotrone", `<@${runtimeEnv.sutApplicationId}>`);
         const sent = await sendChannelMessage(
           runtimeEnv.driverBotToken,
           runtimeEnv.channelId,
@@ -155,7 +155,7 @@ export async function createDiscordQaTransportAdapter(
     },
     resetTransport: () => undefined,
     createGatewayConfig: () =>
-      buildDiscordQaConfig({} as OConfig, {
+      buildDiscordQaConfig({} as AurotroneConfig, {
         guildId: runtimeEnv.guildId,
         channelId: runtimeEnv.channelId,
         driverBotId: driverIdentity.id,

@@ -38,7 +38,7 @@ export function prepareSourceInventoryAdmission(
   const responses: Record<string, string> = {};
   verifyQualificationAdmission({
     descriptor: proof.descriptor,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     candidateSha: targetSha,
     qualificationSha: targetSha,
     workflowRef: toolingRef,

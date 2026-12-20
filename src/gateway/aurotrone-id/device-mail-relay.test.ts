@@ -3,11 +3,11 @@ import {
   deviceMailRoute,
   signDiscoveryRequest,
   type DeviceMailRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { handleOIdDeviceMail } from "../server-methods/o-id-device-mail.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { handleAurotroneIdDeviceMail } from "../server-methods/aurotrone-id-device-mail.js";
 import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
 import { relayDeviceMail } from "./device-mail-relay.js";
-import { linkedAuro, nowSeconds, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, nowSeconds, serviceFor } from "./aurotrone-id.test-support.js";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -47,8 +47,8 @@ describe("owner-device mailbox relay", () => {
         body,
         redirect: "error",
         headers: expect.objectContaining({
-          "o-signature": signature,
-          "o-owner-certificate": JSON.stringify(auro.cert),
+          "aurotrone-signature": signature,
+          "aurotrone-owner-certificate": JSON.stringify(auro.cert),
         }),
       }),
     );
@@ -96,12 +96,12 @@ describe("owner-device mailbox relay", () => {
     try {
       for (const [internal, allowed] of [
         [{ isLocalClient: true }, true],
-        [{ isLocalClient: true, oIdPeerKey: auro.w1 }, true],
-        [{ isLocalClient: true, oIdPeerKey: `iroh:${"00".repeat(32)}` }, false],
+        [{ isLocalClient: true, aurotroneIdPeerKey: auro.w1 }, true],
+        [{ isLocalClient: true, aurotroneIdPeerKey: `iroh:${"00".repeat(32)}` }, false],
         [{ isLocalClient: false }, false],
       ] as const) {
         const respond = vi.fn();
-        await handleOIdDeviceMail(
+        await handleAurotroneIdDeviceMail(
           {
             params: { operation: "context" },
             client: { internal },
@@ -129,18 +129,18 @@ describe("owner-device mailbox relay", () => {
       params: { operation: "context" },
       client: { internal: { isLocalClient: true } },
       context: {
-        oIdService: service,
+        aurotroneIdService: service,
         getRuntimeConfig: () => ({
-          gateway: { oId: { discoveryUrl: "https://discovery.test" } },
+          gateway: { aurotroneId: { discoveryUrl: "https://discovery.test" } },
         }),
       },
       respond,
     } as unknown as GatewayRequestHandlerOptions;
     try {
-      await handleOIdDeviceMail(options, service);
+      await handleAurotroneIdDeviceMail(options, service);
       expect(respond.mock.lastCall?.[0]).toBe(false);
       active = true;
-      await handleOIdDeviceMail(options, service);
+      await handleAurotroneIdDeviceMail(options, service);
       expect(respond.mock.lastCall?.[1]).toMatchObject({
         binding: auro.authority.current()?.binding,
       });
@@ -161,7 +161,7 @@ describe("owner-device mailbox relay", () => {
         active = false;
         return Response.json({ private: "mail" });
       });
-      await handleOIdDeviceMail(options, service);
+      await handleAurotroneIdDeviceMail(options, service);
       expect(respond.mock.lastCall?.[0]).toBe(false);
       expect(respond.mock.lastCall?.[1]).toBeUndefined();
       active = true;
@@ -175,7 +175,7 @@ describe("owner-device mailbox relay", () => {
         revoked = true;
         return Response.json({ private: "mail" });
       });
-      await handleOIdDeviceMail(options, service);
+      await handleAurotroneIdDeviceMail(options, service);
       expect(respond.mock.lastCall?.[0]).toBe(false);
     } finally {
       await service.stop();

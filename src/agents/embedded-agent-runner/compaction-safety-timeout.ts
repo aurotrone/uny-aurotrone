@@ -1,5 +1,5 @@
 import { finiteSecondsToTimerSafeMilliseconds } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { compactionWatchdogs } from "../../context-engine/compaction-watchdog.js";
 import type { CompactResult, ContextEngine } from "../../context-engine/types.js";
 import { createAbortError, racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
@@ -9,7 +9,7 @@ import { trackAsyncWork } from "../../shared/async-work-scope.js";
 const EMBEDDED_COMPACTION_TIMEOUT_MS = 180_000;
 const COMPACTION_CEILING_WINDOWS = 10;
 
-export function resolveCompactionTimeoutMs(cfg?: OConfig): number {
+export function resolveCompactionTimeoutMs(cfg?: AurotroneConfig): number {
   return (
     finiteSecondsToTimerSafeMilliseconds(cfg?.agents?.defaults?.compaction?.timeoutSeconds, {
       floorSeconds: true,

@@ -106,7 +106,7 @@ describe("qa test file scenario runner", () => {
           await fs.mkdir(attemptScenarioDir, { recursive: true });
           if (evidence === "empty") {
             await writeFixtureJson(attemptEvidencePath, {
-              kind: "o.qa.evidence-summary",
+              kind: "aurotrone.qa.evidence-summary",
               schemaVersion: 2,
               generatedAt: new Date().toISOString(),
               evidenceMode: "full",

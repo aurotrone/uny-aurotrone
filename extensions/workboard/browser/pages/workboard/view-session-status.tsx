@@ -139,7 +139,7 @@ export function SessionStatus(props: {
   createEffect(identity, dismiss);
   onSettled(() => () => dismiss());
   return (
-    <o-workboard-session-status
+    <aurotrone-workboard-session-status
       ref={(element) => {
         host = element;
       }}
@@ -181,6 +181,6 @@ export function SessionStatus(props: {
           </div>
         </>
       ) : null}
-    </o-workboard-session-status>
+    </aurotrone-workboard-session-status>
   );
 }

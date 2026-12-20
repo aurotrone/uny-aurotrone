@@ -1,4 +1,4 @@
-import type { AuthorityEvent } from "../../../packages/o-id-protocol/src/index.js";
+import type { AuthorityEvent } from "../../../packages/aurotrone-id-protocol/src/index.js";
 
 export type AuthorityRefusal = {
   ok: false;

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/provider-onboard";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import { applyOpenAIConfig, applyOpenAIProviderConfig, OPENAI_DEFAULT_MODEL } from "./api.js";
 
@@ -45,7 +45,7 @@ describe("openai default models", () => {
   it("preserves an explicit primary and its fallbacks", () => {
     const next = applyOpenAIConfig({
       agents: { defaults: { model: { primary: "anthropic/claude-opus-4-6", fallbacks: [] } } },
-    } as OConfig);
+    } as AurotroneConfig);
     expect(next.agents?.defaults?.model).toEqual({
       primary: "anthropic/claude-opus-4-6",
       fallbacks: [],
@@ -59,7 +59,7 @@ describe("openai default models", () => {
   it("fills a missing object-form primary while preserving fallbacks", () => {
     const next = applyOpenAIConfig({
       agents: { defaults: { model: { fallbacks: ["anthropic/claude-opus-4-6"] } } },
-    } as OConfig);
+    } as AurotroneConfig);
 
     expect(next.agents?.defaults?.model).toEqual({
       primary: OPENAI_DEFAULT_MODEL,

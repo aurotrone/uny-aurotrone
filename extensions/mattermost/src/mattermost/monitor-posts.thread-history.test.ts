@@ -6,14 +6,14 @@ import path from "node:path";
 import {
   buildChannelInboundEventContext,
   runPreparedInboundReply,
-} from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { deleteSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { setMattermostRuntime } from "../runtime.js";
@@ -23,7 +23,7 @@ import { createMattermostPostHandler } from "./monitor-posts.js";
 import { createMattermostThreadBackfill } from "./monitor-thread-backfill.js";
 import type { MattermostMonitorContext } from "./monitor-types.js";
 import { createChannelHistoryWindow } from "./runtime-api.js";
-import type { HistoryEntry, OConfig } from "./runtime-api.js";
+import type { HistoryEntry, AurotroneConfig } from "./runtime-api.js";
 
 const dispatch = vi.hoisted(() => vi.fn());
 vi.mock("./monitor-turn.js", () => ({ dispatchMattermostInboundTurn: dispatch }));
@@ -113,15 +113,15 @@ afterEach(async () => {
   await new Promise<void>((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
   await fs.rm(directory, { recursive: true, force: true });
 });
 
 async function setup(kind: "channel" | "direct" = "channel") {
   const credentials = { baseUrl, botToken: "disposable-token" };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: path.join(directory, "sessions.json") },
     channels: {
       mattermost: {

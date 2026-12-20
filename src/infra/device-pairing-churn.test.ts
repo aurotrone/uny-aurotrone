@@ -8,7 +8,7 @@ import { getPairedDevice, listDevicePairing, requestDevicePairing } from "./devi
 const DEVICE_ID = "device-cli";
 const PUBLIC_KEY = "public-key-cli";
 const broadScopes = ["operator.admin", "operator.pairing", "operator.read", "operator.write"];
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-device-pairing-churn-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-device-pairing-churn-" });
 let baseDir: string;
 
 function requestOperator(scopes: string[]) {

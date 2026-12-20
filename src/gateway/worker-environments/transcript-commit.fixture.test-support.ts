@@ -7,10 +7,10 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { waitForSessionTranscriptIndexReconcilesInStateDir } from "../../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../../config/types.o.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createWorkerTranscriptCommitStore } from "./transcript-commit-ledger.js";
 import { createWorkerTranscriptCommitter } from "./transcript-commit.js";
 import {
@@ -39,15 +39,15 @@ export function requireSuccess(
 }
 
 export async function createTranscriptCommitFixture() {
-  const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-worker-turn-"));
+  const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-turn-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
   let stateDatabasePath: string | undefined;
   const close = async () => {
     try {
       await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-      await closeOAgentDatabasesAsync(root);
+      await closeAurotroneAgentDatabasesAsync(root);
       if (stateDatabasePath) {
-        await closeOStateDatabaseByPathAsync(stateDatabasePath);
+        await closeAurotroneStateDatabaseByPathAsync(stateDatabasePath);
       }
       await fs.rm(root, { recursive: true, force: true });
     } finally {
@@ -56,7 +56,7 @@ export async function createTranscriptCommitFixture() {
   };
   try {
     const storePath = path.join(root, "agents", "main", "sessions", "sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       session: {
         mainKey: "main",
@@ -78,7 +78,7 @@ export async function createTranscriptCommitFixture() {
       sessionTarget: { ...sessionTarget, expectedLifecycleRevision: ORIGINAL_REVISION },
       assertCurrent: () => undefined,
     };
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     stateDatabasePath = database.path;
     const ledgerStore = createWorkerTranscriptCommitStore({ database });
     const committer = createWorkerTranscriptCommitter({ store: ledgerStore });

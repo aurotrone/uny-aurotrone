@@ -9,7 +9,7 @@ describe("security audit config include permissions", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("flags group/world-readable config include files", async () => {
-    const tmp = tempDirs.make("o-include-perms-");
+    const tmp = tempDirs.make("aurotrone-include-perms-");
     const stateDir = path.join(tmp, "state");
     fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
 
@@ -41,7 +41,7 @@ describe("security audit config include permissions", () => {
   it.runIf(process.platform !== "win32")(
     "audits include files under explicitly allowed roots",
     async () => {
-      const tmp = tempDirs.make("o-include-perms-allowed-");
+      const tmp = tempDirs.make("aurotrone-include-perms-allowed-");
       const configDir = path.join(tmp, "config");
       const sharedDir = path.join(tmp, "shared");
       const sharedIncludePath = path.join(sharedDir, "shared.json5");

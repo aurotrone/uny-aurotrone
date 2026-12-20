@@ -2,10 +2,10 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   claimMSTeamsDelegatedTokenRefresh,
@@ -45,7 +45,7 @@ vi.mock("node:dns/promises", async (importOriginal) => {
 });
 let stateDir: string;
 beforeEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   stateDir = mkdtempSync(path.join(os.tmpdir(), "teams-refresh-boundary-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -54,7 +54,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   vi.unstubAllGlobals();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
   rmSync(stateDir, { recursive: true, force: true });
@@ -132,7 +132,7 @@ describe("Teams actual delegated HTTP parser and SQLite owner", () => {
       response.access_token,
     ]);
     expect(network).toHaveBeenCalledOnce();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     expect(await loadMSTeamsDelegatedTokens(params.accountId)).toMatchObject({
       accessToken: response.access_token,
@@ -189,7 +189,7 @@ describe("Teams actual delegated HTTP parser and SQLite owner", () => {
       if (mode !== "crash") {
         await expect(resolveDelegatedAccessToken(params)).resolves.toBeUndefined();
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetPluginStateStoreForTests();
       await expect(resolveDelegatedAccessToken(params)).resolves.toBe(response.access_token);
       expect(network).toHaveBeenCalledTimes(mode === "crash" ? 1 : 2);

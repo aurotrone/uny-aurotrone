@@ -1,5 +1,5 @@
 import AppKit
-import OWebKitTestSupport
+import AurotroneWebKitTestSupport
 import Testing
 import WebKit
 
@@ -61,7 +61,7 @@ struct WebKitScreenTimeTestGuardTests {
         _ = try await webView.takeSnapshot(configuration: nil)
 
         #expect(
-            OWebKitTestSupportDidSuppressScreenTime(webView),
+            AurotroneWebKitTestSupportDidSuppressScreenTime(webView),
             "WebKit's _installScreenTimeWebpageControllerIfNeeded hook is missing or was not called")
     }
 }

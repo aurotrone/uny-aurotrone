@@ -3,10 +3,10 @@ import {
   createBoundaryAwareStreamFnForModel,
   resolveWrappedOutputReservation,
 } from "@aurotrone/ai/transports";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Context, Model, SimpleStreamOptions } from "o/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Context, Model, SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   testing as extraParamsTesting,
@@ -206,9 +206,9 @@ describe("applyExtraParamsToAgent", () => {
       undefined,
       "high",
       "cass",
-      "/tmp/o-workspace",
+      "/tmp/aurotrone-workspace",
       model,
-      "/tmp/o-agent",
+      "/tmp/aurotrone-agent",
       undefined,
       {
         resolveOutputTokens: () => 2_048,
@@ -230,8 +230,8 @@ describe("applyExtraParamsToAgent", () => {
     );
 
     expect(await applied.resolveOutputTokens?.(model, {})).toBeUndefined();
-    expect(capturedContext?.agentDir).toBe("/tmp/o-agent");
-    expect(capturedContext?.workspaceDir).toBe("/tmp/o-workspace");
+    expect(capturedContext?.agentDir).toBe("/tmp/aurotrone-agent");
+    expect(capturedContext?.workspaceDir).toBe("/tmp/aurotrone-workspace");
     expect(capturedContext?.nativeWebSearchAllowedByToolPolicy).toBe(false);
     expect("nativeWebSearchPolicyContext" in (capturedContext ?? {})).toBe(false);
   });

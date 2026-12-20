@@ -389,9 +389,9 @@ describe("serialized cold-load probes", () => {
         ${createColdLoadProbeInitScript({ ownerProbes, latencyMs: 0, frameGapMs: 0, events: [] })}
         const nativeUntouched = NativeWeakMap.prototype.set === nativeSet;
         const map = new WeakMap([[{}, "iterable"]]);
-        const sidebar = document.createElement("o-app-sidebar");
-        const page = document.createElement("o-chat-page");
-        const pane = document.createElement("o-chat-pane");
+        const sidebar = document.createElement("aurotrone-app-sidebar");
+        const page = document.createElement("aurotrone-chat-page");
+        const pane = document.createElement("aurotrone-chat-pane");
         document.body.append(sidebar, page, pane);
         const owner = {
           hostElement: sidebar, isConnected: true,
@@ -414,9 +414,9 @@ describe("serialized cold-load probes", () => {
           owner.sessionData.requestSessionDataUpdate() === owner.sessionData &&
           paneOwner.render() === paneOwner;
         owner.prepareRender(); owner.commitRender();
-        globalThis.oRenderLifecycleTestHook?.(paneOwner, "invalidate");
+        globalThis.aurotroneRenderLifecycleTestHook?.(paneOwner, "invalidate");
         paneOwner.render();
-        globalThis.oRenderLifecycleTestHook?.(pane, "commit");
+        globalThis.aurotroneRenderLifecycleTestHook?.(pane, "commit");
         globalThis.probeDone = new Promise(resolve => {
           requestAnimationFrame(() => {
             const live = __coldLoad.readLive();
@@ -448,7 +448,7 @@ describe("serialized cold-load probes", () => {
         storedOwner: true,
         ownerProbes,
         sidebarMethods: ownerProbes ? ["invalidate", "prepareRender", "commitRender"] : [],
-        chatPasses: ownerProbes ? ["o-chat-pane", "o-chat-pane"] : [],
+        chatPasses: ownerProbes ? ["aurotrone-chat-pane", "aurotrone-chat-pane"] : [],
         chatRequests: ownerProbes ? 1 : 0,
         unmeasured: ownerProbes
           ? ["page snapshot computations", "fine-grained Solid bindings"]

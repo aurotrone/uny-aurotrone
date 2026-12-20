@@ -18,20 +18,20 @@ import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "../../state/agent-database-admission-error.js";
 import { captureAgentDatabaseAdmission } from "../../state/agent-database-admission.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  isIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/o-agent-execution-contract.js";
+  isIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
 import {
-  captureOAgentDatabaseExecutionAsync,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
+  captureAurotroneAgentDatabaseExecutionAsync,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
 import {
-  captureODatabaseMaintenanceResource,
-  getODatabaseMaintenanceScope,
-} from "../../state/o-state-db-async-lifecycle.js";
+  captureAurotroneDatabaseMaintenanceResource,
+  getAurotroneDatabaseMaintenanceScope,
+} from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import { readPreparedSessionEntryPublicationSource } from "./session-accessor.sqlite-entry-cache-publication-state.js";
@@ -96,7 +96,7 @@ const MAX_AUTOMATIC_CAP_ENTRIES = 64;
 export function kickSessionEntryMaintenanceAfterWrite(
   params: SessionEntryMaintenanceRequest,
 ): void {
-  const databasePath = resolveOAgentSqlitePath(toDatabaseOptions(params.scope));
+  const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(params.scope));
   const key = params.source
     ? `file:${params.source.physicalIdentity}:${params.source.birthtime ?? ""}`
     : databasePath;
@@ -152,12 +152,12 @@ export function kickSessionEntryMaintenanceAfterWrite(
     canonicalPath: params.source.nativeLocation,
     birthtime: params.source.birthtime,
   };
-  if (!identity && !isIncognitoOAgentSqlitePath(databasePath, options)) {
+  if (!identity && !isIncognitoAurotroneAgentSqlitePath(databasePath, options)) {
     return;
   }
   const storePaths = new Set<string>();
   const resourcePaths = new Set<string>();
-  const maintenanceScope = getODatabaseMaintenanceScope();
+  const maintenanceScope = getAurotroneDatabaseMaintenanceScope();
   const unregister: Array<() => void> = [];
   const created: SessionEntryMaintenanceOwner = {
     ...params,
@@ -184,8 +184,8 @@ export function kickSessionEntryMaintenanceAfterWrite(
         ]
       : undefined,
     captureExecution: async () =>
-      isMainThread && supportsOAgentDatabaseExecution(options) && identity
-        ? captureOAgentDatabaseExecutionAsync(options, {
+      isMainThread && supportsAurotroneAgentDatabaseExecution(options) && identity
+        ? captureAurotroneAgentDatabaseExecutionAsync(options, {
             expectedIdentity: {
               kind: "file",
               physicalIdentity: identity.key.slice(5),
@@ -198,7 +198,7 @@ export function kickSessionEntryMaintenanceAfterWrite(
     assertCurrent: () => {
       assertAdmitted();
       created.execution?.assertCurrent();
-      if (identity && (!isMainThread || !supportsOAgentDatabaseExecution(options))) {
+      if (identity && (!isMainThread || !supportsAurotroneAgentDatabaseExecution(options))) {
         assertExistingDatabaseIdentity(databasePath, identity.key, identity.birthtime);
       }
     },
@@ -211,7 +211,7 @@ export function kickSessionEntryMaintenanceAfterWrite(
     if (resourcePaths.has(resourcePath)) {
       return;
     }
-    const unregisterResource = registerOAgentDatabaseAsyncResource({
+    const unregisterResource = registerAurotroneAgentDatabaseAsyncResource({
       agentId: options.agentId,
       path: resourcePath,
       revoke: () => retireMaintenanceOwner(databasePath, created),
@@ -222,7 +222,7 @@ export function kickSessionEntryMaintenanceAfterWrite(
     });
     unregister.push(unregisterResource);
     if (maintenanceScope) {
-      created.maintenanceResource ??= captureODatabaseMaintenanceResource(
+      created.maintenanceResource ??= captureAurotroneDatabaseMaintenanceResource(
         unregisterResource,
         maintenanceScope,
       );

@@ -4,8 +4,8 @@ import { UPDATE_RUN_PHASES } from "../../packages/gateway-protocol/src/update-ru
 import { resolveStateDir } from "../config/paths.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { escapeRegExp } from "../shared/regexp.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import type { UpdateRuns } from "../state/o-state-db.generated.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import type { UpdateRuns } from "../state/aurotrone-state-db.generated.js";
 import { parseDoctorRetirementWideningLine } from "./doctor-progress.js";
 import { resolveRequiredHomeDir } from "./home-dir.js";
 import { normalizeUpdateFailureFacts } from "./update-failure-facts.js";
@@ -81,7 +81,7 @@ const RETAINED_STEP_NAMES = [
   PLUGIN_COHORT_KEPT_WARNING_STEP,
   PLUGIN_COHORT_REPLACED_INSTALLATION_STEP,
 ];
-export type UpdateRunLedgerOptions = OStateDatabaseOptions & {
+export type UpdateRunLedgerOptions = AurotroneStateDatabaseOptions & {
   busyTimeoutMs?: number;
   attributeUpdateWrite?: true;
   redactPaths?: readonly string[];

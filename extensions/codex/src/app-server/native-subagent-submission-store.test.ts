@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { AsyncResource } from "node:async_hooks";
 import { request } from "node:http";
 import path from "node:path";
-import type { AgentHarnessCompletionCustody } from "o/plugin-sdk/agent-harness-completion";
-import { nativeHookRelayTesting } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { registerNativeHookRelayForBundledRuntime } from "o/plugin-sdk/native-hook-relay-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
-import { patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
+import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
+import { nativeHookRelayTesting } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { registerNativeHookRelayForBundledRuntime } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createNativeSubagentSessionAuthority } from "./native-subagent-assignment-store.js";
 import {
@@ -48,8 +48,8 @@ import { createCodexSqliteTestBindingStateStore } from "./session-binding.sqlite
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -110,7 +110,7 @@ function openState(root: string) {
 }
 
 async function reopenStore(root: string) {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   const state = openState(root);
   return { state, store: createLazyCodexAppServerBindingStore(state) };

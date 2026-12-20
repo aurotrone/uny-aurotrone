@@ -5,12 +5,12 @@ import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { loadPluginManifest } from "./manifest.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "o-manifest-prompts");
+const makePluginDir = usePluginTempDir(afterEach, "aurotrone-manifest-prompts");
 
 function fixture(recommendedPrompts?: unknown) {
   const rootDir = makePluginDir();
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({ id: "community-planner", configSchema: {}, recommendedPrompts }),
   );
   const source = path.join(rootDir, "index.js");

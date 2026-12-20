@@ -6,8 +6,8 @@ import {
 import type { DoctorHealthFlowContext } from "../flows/doctor-health-contribution-types.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { loadAndMaybeMigrateDoctorConfig } from "./doctor-config-flow.js";
 import {
   createDoctorPrompter,
@@ -16,9 +16,9 @@ import {
 } from "./doctor-prompter.js";
 
 export async function withDoctorConfigMaintenance<T>(run: () => Promise<T>): Promise<T> {
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const owner = acquireGatewayStateOwner({ databasePath: database.path });
-  const maintenance = createODatabaseMaintenanceScope({
+  const maintenance = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: owner.assertCurrent,
     assertDatabaseAccess: owner.assertDatabaseAccess,

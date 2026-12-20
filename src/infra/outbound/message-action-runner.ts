@@ -3,7 +3,7 @@ import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import { resolveAgentWorkspaceDir, resolveSessionAgentId } from "../../agents/agent-scope.js";
 import type { AgentToolResult } from "../../agents/runtime/index.js";
 import {

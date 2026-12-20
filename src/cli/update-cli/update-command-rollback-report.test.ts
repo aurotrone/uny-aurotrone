@@ -40,7 +40,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runId = "b89e301f-2df4-4dd8-a7ea-4f4b4e10b6f3";
 
 function setup() {
-  const stateDir = tempDirs.make("o-rollback-report-");
+  const stateDir = tempDirs.make("aurotrone-rollback-report-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const failure = new UpdateCommandFailure({
     runId,

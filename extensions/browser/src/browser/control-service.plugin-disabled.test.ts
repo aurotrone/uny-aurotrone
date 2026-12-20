@@ -16,10 +16,10 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/runtime-config-snapshot")
-  >("o/plugin-sdk/runtime-config-snapshot");
+    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
+  >("aurotrone/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     readRuntimeConfig: mocks.loadConfig,

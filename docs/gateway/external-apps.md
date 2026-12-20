@@ -27,7 +27,7 @@ for results, cancel work, or inspect Gateway resources.
 
 <Note>
   This page is for code outside the Aurotrone process. Plugin code that runs
-  inside Aurotrone should use documented `o/plugin-sdk/*` subpaths instead.
+  inside Aurotrone should use documented `aurotrone/plugin-sdk/*` subpaths instead.
 </Note>
 
 ## What is available today
@@ -47,7 +47,7 @@ for results, cancel work, or inspect Gateway resources.
 2. Connect over the [Gateway protocol](/gateway/protocol).
 3. Call documented RPC methods from [Gateway protocol RPC methods](/gateway/protocol/rpc-methods).
 4. Pin the Aurotrone version you test against.
-5. Recheck the RPC reference when upgrading O.
+5. Recheck the RPC reference when upgrading Aurotrone.
 
 For agent runs, start with the `agent` RPC and pair it with `agent.wait` for a
 terminal result. For durable conversation state, use the `sessions.*` methods.
@@ -342,7 +342,7 @@ filesystem consistently; unregistered work cannot be proven idle by this first
 contract.
 
 <Tip>
-  For host wake scheduling, keep the O-facing part in an in-process
+  For host wake scheduling, keep the Aurotrone-facing part in an in-process
   plugin and send full snapshots to the external host adapter. Applying the same
   snapshot again must have no additional effect.
   The hosting controller should not import the Plugin SDK or reconstruct cron
@@ -369,8 +369,8 @@ Use the Plugin SDK when code runs inside Aurotrone:
 - agent harness plugins
 - trusted runtime helpers
 
-External apps should not import `o/plugin-sdk/*`; those subpaths are for
-plugins loaded by O.
+External apps should not import `aurotrone/plugin-sdk/*`; those subpaths are for
+plugins loaded by Aurotrone.
 
 ## Related
 

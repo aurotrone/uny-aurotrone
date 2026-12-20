@@ -520,7 +520,7 @@ it("exposes a bound destination only through a provenance-checked caller-authori
     continuation: binding,
   };
   const dispatch =
-    vi.fn<typeof import("o/plugin-sdk/gateway-method-runtime").dispatchGatewayMethod>();
+    vi.fn<typeof import("aurotrone/plugin-sdk/gateway-method-runtime").dispatchGatewayMethod>();
   dispatch.mockResolvedValueOnce({
     ok: true,
     payload: { sessionKey: binding.sessionKey, sessionId: "original" },
@@ -675,8 +675,8 @@ it.each([false, true])(
           method: "PUT",
           headers: {
             "content-type": withDocument
-              ? "application/vnd.o.beam.attachments+json"
-              : "application/vnd.o.beam.screenshot+json",
+              ? "application/vnd.aurotrone.beam.attachments+json"
+              : "application/vnd.aurotrone.beam.screenshot+json",
             "idempotency-key": key,
             ...(revision ? { "if-match": revision } : { "if-none-match": "*" }),
           },
@@ -697,7 +697,7 @@ it.each([false, true])(
           const response = await fetch(target, {
             method: "PUT",
             headers: {
-              "content-type": "application/vnd.o.beam.attachments+json",
+              "content-type": "application/vnd.aurotrone.beam.attachments+json",
               "if-none-match": "*",
               "idempotency-key": "12345678-1234-4123-abcd-000000000011",
             },

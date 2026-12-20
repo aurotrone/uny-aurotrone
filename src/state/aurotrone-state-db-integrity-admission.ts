@@ -4,11 +4,11 @@ import { revokeSqliteDatabaseAdmissions } from "../infra/sqlite-database-admissi
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { registerSqliteSchemaMutationListener } from "../infra/sqlite-schema-facts.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OStateIntegrityAdmission } from "./o-state-db-async-lifecycle.js";
-import { readTrackedStateDatabaseIdentity } from "./o-state-db-handle.js";
+import type { AurotroneStateIntegrityAdmission } from "./aurotrone-state-db-async-lifecycle.js";
+import { readTrackedStateDatabaseIdentity } from "./aurotrone-state-db-handle.js";
 
 const bindings = resolveGlobalSingleton(
-  Symbol.for("o.stateIntegrityBindings"),
+  Symbol.for("aurotrone.stateIntegrityBindings"),
   () =>
     new WeakMap<
       DatabaseSync,
@@ -16,7 +16,7 @@ const bindings = resolveGlobalSingleton(
     >(),
 );
 
-export type OStateIntegrityPolicy = "verify" | "require-proof";
+export type AurotroneStateIntegrityPolicy = "verify" | "require-proof";
 
 function invalidate(revision: BigInt64Array): void {
   let previous = Atomics.load(revision, 0);
@@ -29,7 +29,7 @@ function invalidate(revision: BigInt64Array): void {
   }
 }
 
-export function invalidateOStateRuntimeIntegrity(database: DatabaseSync): void {
+export function invalidateAurotroneStateRuntimeIntegrity(database: DatabaseSync): void {
   revokeSqliteDatabaseAdmissions(database);
   const bound = bindings.get(database);
   if (bound) {
@@ -38,7 +38,7 @@ export function invalidateOStateRuntimeIntegrity(database: DatabaseSync): void {
   }
 }
 
-function bind(database: DatabaseSync, admission: OStateIntegrityAdmission): void {
+function bind(database: DatabaseSync, admission: AurotroneStateIntegrityAdmission): void {
   if (bindings.get(database)?.revision === admission.revision) {
     return;
   }
@@ -63,11 +63,11 @@ function bind(database: DatabaseSync, admission: OStateIntegrityAdmission): void
   });
 }
 
-export function assertOStateRuntimeIntegrity(
+export function assertAurotroneStateRuntimeIntegrity(
   database: DatabaseSync,
   schema: { schemaVersion: number; userVersion: number },
-  admission?: OStateIntegrityAdmission,
-  policy: OStateIntegrityPolicy = "verify",
+  admission?: AurotroneStateIntegrityAdmission,
+  policy: AurotroneStateIntegrityPolicy = "verify",
 ): (() => void) | undefined {
   const identity = admission && readTrackedStateDatabaseIdentity(database);
   if (

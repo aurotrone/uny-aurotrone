@@ -11,7 +11,7 @@ type AuroHubVerdictTarget = {
   version: string;
 };
 
-type OSkillSecurityVerdictItem = Omit<
+type AurotroneSkillSecurityVerdictItem = Omit<
   AuroHubSkillSecurityVerdictItem,
   "decision" | "error" | "security"
 > & {
@@ -29,8 +29,8 @@ type OSkillSecurityVerdictItem = Omit<
 function projectAuroHubVerdictItem(
   item: AuroHubSkillSecurityVerdictItem,
   target: AuroHubVerdictTarget,
-): OSkillSecurityVerdictItem {
-  const projected: OSkillSecurityVerdictItem = {
+): AurotroneSkillSecurityVerdictItem {
+  const projected: AurotroneSkillSecurityVerdictItem = {
     registry: target.registry,
     ok: item.ok,
     decision: item.decision,
@@ -60,7 +60,7 @@ function projectAuroHubVerdictItem(
     }
   }
   if (item.error) {
-    const error: OSkillSecurityVerdictItem["error"] = {};
+    const error: AurotroneSkillSecurityVerdictItem["error"] = {};
     if (typeof item.error.code === "string") {
       error.code = item.error.code;
     }
@@ -108,12 +108,12 @@ export function collectAuroHubVerdictTargets(
   return [...targets.values()];
 }
 
-export async function fetchOSkillSecurityVerdicts(
+export async function fetchAurotroneSkillSecurityVerdicts(
   targets: AuroHubVerdictTarget[],
-): Promise<OSkillSecurityVerdictItem[]> {
+): Promise<AurotroneSkillSecurityVerdictItem[]> {
   const byRegistry = groupRecords(targets, (target) => target.registry);
 
-  const items: OSkillSecurityVerdictItem[] = [];
+  const items: AurotroneSkillSecurityVerdictItem[] = [];
   for (const [registry, registryTargets] of byRegistry) {
     const verdicts = await fetchExactAuroHubSkillSecurityVerdicts({
       baseUrl: registry,

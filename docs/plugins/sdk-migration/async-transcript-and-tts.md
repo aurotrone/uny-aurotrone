@@ -9,11 +9,11 @@ read_when:
 ## Historical transcript keys
 
 Use `resolveTranscriptSessionKeyBySessionIdAsync` from
-`o/plugin-sdk/session-store-runtime` to find the session key that owns an
+`aurotrone/plugin-sdk/session-store-runtime` to find the session key that owns an
 exact transcript identity:
 
 ```ts
-import { resolveTranscriptSessionKeyBySessionIdAsync } from "o/plugin-sdk/session-store-runtime";
+import { resolveTranscriptSessionKeyBySessionIdAsync } from "aurotrone/plugin-sdk/session-store-runtime";
 
 const sessionKey = await resolveTranscriptSessionKeyBySessionIdAsync({
   agentId,
@@ -51,7 +51,7 @@ const hint = await prepareHint(config, agentId, {
 The result is `string | undefined`; disabled TTS produces no hint. Explicit
 configuration and `AUROTRONE_TTS_PREFS` keep their precedence.
 
-The `o/plugin-sdk/tts-runtime` subpath is private to bundled plugins.
+The `aurotrone/plugin-sdk/tts-runtime` subpath is private to bundled plugins.
 Bundled code that needs several TTS helpers in one turn can prepare once and
 pass the result to each call. Its synchronous overloads with required
 `preparedTtsPreferences` remain supported:
@@ -62,7 +62,7 @@ import {
   prepareTtsPreferences,
   resolveTtsConfig,
   resolveTtsPrefsPath,
-} from "o/plugin-sdk/tts-runtime";
+} from "aurotrone/plugin-sdk/tts-runtime";
 
 const preparedTtsPreferences = await prepareTtsPreferences();
 const prefsPath = resolveTtsPrefsPath(resolveTtsConfig(config, agentId), preparedTtsPreferences);

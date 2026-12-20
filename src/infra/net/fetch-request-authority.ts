@@ -5,7 +5,7 @@ import { runInDetachedAsyncContext } from "../../shared/detached-async-context.j
 type RequestAuthority = { assertCurrent: () => void; beforeRequest?: () => void };
 
 const requestAuthority = new AsyncContext<RequestAuthority>(
-  Symbol.for("o.guardedFetchRequestAuthority"),
+  Symbol.for("aurotrone.guardedFetchRequestAuthority"),
 );
 
 export function hasGuardedFetchBeforeRequest(): boolean {

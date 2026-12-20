@@ -1,6 +1,6 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.InvokeResult
+import ai.aurotrone.app.gateway.InvokeResult
 import android.content.Context
 
 class CallLogHandler(

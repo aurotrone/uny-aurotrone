@@ -194,7 +194,7 @@ describe("ports helpers", () => {
   });
 
   it.each([
-    { details: "o-gateway", aurotrone: false },
+    { details: "aurotrone-gateway", aurotrone: false },
     { details: "node dist/index.js", aurotrone: false },
     { details: "node src/index.ts", aurotrone: false },
   ])(

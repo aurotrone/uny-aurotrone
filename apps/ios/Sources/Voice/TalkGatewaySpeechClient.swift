@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 struct TalkGatewaySpeechAudio: Equatable {
     enum PlaybackMode: Equatable {
@@ -115,7 +115,7 @@ protocol TalkBufferedAudioPlaying {
     func setLevelHandler(_ handler: (@MainActor (Double?) -> Void)?)
 }
 
-/// Playback lives in OKit's TalkBufferedAudioPlayer, shared with the
+/// Playback lives in AurotroneKit's TalkBufferedAudioPlayer, shared with the
 /// macOS talk runtime; this file keeps only the iOS test seam conformance.
 extension TalkBufferedAudioPlayer: TalkBufferedAudioPlaying {}
 

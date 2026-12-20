@@ -11,7 +11,7 @@ import { racePromiseWithAbortSignal } from "../../../infra/abort-signal.js";
 import { getRpcSourceIdentity } from "../../../sessions/session-controller.rpc-sources.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { prepareClientVoiceSessionClose } from "../../../talk/client-voice-session-lifecycle.js";
 import { resolveOpenClientVoiceSessionId } from "../../../talk/client-voice-session-read.js";
 import * as voiceSessionReads from "../../../talk/client-voice-session-read.js";
@@ -155,7 +155,7 @@ describe("native Talk through the public OpenAI plugin registration", () => {
         const { result, socket } = await connectNativeSession(fixture);
         const voiceSessionId = requireString(result, "voiceSessionId");
         const target = { voiceSessionId, sessionKey: SESSION_KEY, connId: CONNECTION_ID };
-        const originalStorePath = resolveOAgentSqlitePath({ agentId: AGENT_ID });
+        const originalStorePath = resolveAurotroneAgentSqlitePath({ agentId: AGENT_ID });
         const entered = createDeferredCore();
         const release = createDeferredCore();
         const providerClosed = createDeferredCore();
@@ -190,7 +190,7 @@ describe("native Talk through the public OpenAI plugin registration", () => {
           if (transition === "source environment drift") {
             const invalidState = path.join(process.env.AUROTRONE_STATE_DIR!, "invalid-close-source");
             await fs.mkdir(
-              resolveOAgentSqlitePath({
+              resolveAurotroneAgentSqlitePath({
                 agentId: AGENT_ID,
                 env: { ...process.env, AUROTRONE_STATE_DIR: invalidState },
               }),
@@ -556,7 +556,7 @@ describe("native Talk through the public OpenAI plugin registration", () => {
           invoke("talk.client.toolCall", {
             voiceSessionId: undefined,
             callId,
-            name: "o_agent_consult",
+            name: "aurotrone_agent_consult",
             args: { question: "Report status" },
           }),
         ),

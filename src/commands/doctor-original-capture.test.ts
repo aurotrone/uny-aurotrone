@@ -11,7 +11,7 @@ import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import * as preparation from "../plugins/doctor-contract-preparation.js";
 import { restoreTimersAndMocks } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { preserveDoctorOriginalState } from "./doctor-original-capture.js";
 
 afterEach(restoreTimersAndMocks);
@@ -33,7 +33,7 @@ const captureDefaults = () => ({
 });
 
 it("removes its failed unsealed capture after the backup work settles", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const originalConfig = fs.readFileSync(state.configPath);
     vi.spyOn(preparation, "preparePluginDoctorMigrationBackupResources").mockResolvedValue({
       resources: [],
@@ -62,7 +62,7 @@ it("removes its failed unsealed capture after the backup work settles", async ()
 });
 
 it("retains an original capture that completes after the former ten-minute deadline", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let elapsed = 0;
     vi.spyOn(performance, "now").mockImplementation(() => elapsed);
@@ -88,7 +88,7 @@ it("retains an original capture that completes after the former ten-minute deadl
 it.each(["admission", "worker"] as const)(
   "bounds %s capture work and reports recovery advice",
   async (work) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       let elapsed = 0;
       vi.spyOn(performance, "now").mockImplementation(() => elapsed);
@@ -115,7 +115,7 @@ it.each(["admission", "worker"] as const)(
 it.each(["ancestry-unverified", "missing-capture"] as const)(
   "preserves the original capture refusal classification for %s",
   async (failure) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const driver = readUpdateRunDriver();
       expect(driver).toBeDefined();
       const run = createUpdateRun({ trigger: "cli", origin: { driver } });
@@ -158,7 +158,7 @@ it.each(["ancestry-unverified", "missing-capture"] as const)(
 );
 
 it("keeps failed unsealed update evidence without warning or taking another capture", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const driver = readUpdateRunDriver();
     expect(driver).toBeDefined();
     const run = createUpdateRun({ trigger: "cli", origin: { driver } });

@@ -30,17 +30,17 @@ it("replays a historical import regression through full and selected executions"
     const importFresh = "src/plugin-sdk/test-helpers/import-fresh.ts";
     let sources: string[];
     const aliases = new Map<string, string>([
-      ["o/plugin-sdk/test-fixtures", path.join(root, importFresh)],
+      ["aurotrone/plugin-sdk/test-fixtures", path.join(root, importFresh)],
     ]);
     {
       using graph = createRuntimeImportGraph(
         sourceRoot,
-        ["src/logging/logger.ts", "src/infra/tmp-o-dir.ts", importFresh, reporter],
+        ["src/logging/logger.ts", "src/infra/tmp-aurotrone-dir.ts", importFresh, reporter],
         { includeDynamicImports: true },
       );
       sources = graph.collect([
         "src/logging/logger.ts",
-        "src/infra/tmp-o-dir.ts",
+        "src/infra/tmp-aurotrone-dir.ts",
         importFresh,
         reporter,
       ]);

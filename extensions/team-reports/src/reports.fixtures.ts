@@ -1,7 +1,7 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import type { GithubCounts } from "./types.js";
 
-export type Complete = OPluginApi["runtime"]["llm"]["complete"];
+export type Complete = AurotronePluginApi["runtime"]["llm"]["complete"];
 
 export function githubCounts(total = 0): GithubCounts {
   return {

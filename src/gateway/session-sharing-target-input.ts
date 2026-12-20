@@ -5,7 +5,7 @@ import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/
 import type { ErrorShape } from "../../packages/gateway-protocol/src/index.js";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { DEFAULT_AGENT_ID } from "../routing/session-key.js";
 import {
   getRpcSourceForGateway,
@@ -37,7 +37,7 @@ import { resolveUnifiedTalkSessionTarget } from "./talk/session-registry.js";
 export type { SessionMutationTarget } from "./session-mutation-authorization-error.js";
 
 function resolveChatSendAuthorizationTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   target: SessionMutationTarget,
 ): Result<SessionMutationTarget, ErrorShape> {
   const agent = resolveRequestedSessionAgentId(cfg, target.sessionKey, target.agentId);
@@ -52,7 +52,7 @@ function resolveChatSendAuthorizationTarget(
 
 export function resolveSessionMutationGuardTarget<T extends SessionMutationTarget>(
   method: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   targetRef: SessionMutationTarget,
   targets: readonly T[],
 ) {
@@ -77,7 +77,7 @@ export function resolveSessionMutationGuardTarget<T extends SessionMutationTarge
 }
 
 export function resolveChatSendAuthorizationParams(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: unknown,
 ): Result<unknown, ErrorShape> {
   const record = asOptionalRecord(params);

@@ -15,7 +15,7 @@ const timeout = (value?: string) =>
   );
 
 function makeTempRoot(entry?: string): string {
-  const root = tempRoots.make("o-cli-startup-build-");
+  const root = tempRoots.make("aurotrone-cli-startup-build-");
   if (entry) {
     mkdirSync(path.join(root, "dist"));
     writeFileSync(path.join(root, "dist", entry), "export {};\n");

@@ -1,4 +1,4 @@
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { loadTelegramDispatchHttpFixture } from "../extensions/telegram/test-api.js";
 import { adoptMediaGenerationProgressDraft } from "../src/agents/media-generation-activity.js";

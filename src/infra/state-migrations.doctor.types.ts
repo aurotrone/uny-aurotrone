@@ -1,5 +1,5 @@
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PreparedLegacySessionSurfaces } from "../plugins/legacy-session-surfaces.types.js";
 import type { PreparedAgentDatabaseMigrationDiscovery } from "./state-migrations.media-persistence-targets.js";
 import type {
@@ -9,13 +9,13 @@ import type {
 } from "./state-migrations.types.js";
 
 export type AutoMigrateLegacyStateParams = {
-  cfg: OConfigWithLegacyRoster;
-  sourceConfigBeforeMigrations?: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
+  sourceConfigBeforeMigrations?: AurotroneConfigWithLegacyRoster;
   invocationPurpose?: LegacyStateMigrationInvocationPurpose;
   integrityCheck?: "quick" | "full";
   inspectedSessionEntryPaths?: readonly string[];
   agentDatabaseMigrationDiscovery?: PreparedAgentDatabaseMigrationDiscovery;
-  pluginDoctorConfig?: OConfig;
+  pluginDoctorConfig?: AurotroneConfig;
   configIncludedPaths?: readonly string[];
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
@@ -25,5 +25,5 @@ export type AutoMigrateLegacyStateParams = {
   skipCorruptAgentStores?: boolean;
   legacySessionSurfaces?: PreparedLegacySessionSurfaces;
   onStepReceipt?: (receipt: LegacyStateMigrationStepReceipt) => void;
-  beforeWorkspaceStateMigration?: (config: OConfig) => Promise<void>;
+  beforeWorkspaceStateMigration?: (config: AurotroneConfig) => Promise<void>;
 };

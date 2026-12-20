@@ -22,14 +22,14 @@ import {
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { CapturedSessionEntryReadSource } from "../config/sessions/session-entry-read-source.types.js";
 import type { SessionEntrySnapshotField } from "../config/sessions/session-entry-snapshot-values.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createStaleWhileRevalidateCache } from "../infra/stale-while-revalidate-cache.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { prepareOAgentDatabaseRegistrySnapshotRead } from "../state/o-agent-db-registry-listing.js";
-import { registerOAgentDatabaseReadCandidateResource } from "../state/o-agent-db-resources.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
+import { registerAurotroneAgentDatabaseReadCandidateResource } from "../state/aurotrone-agent-db-resources.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   getSessionRepositoryWorkspaceStore,
   type PreparedRepositoryWorkspace,
@@ -149,7 +149,7 @@ export async function prepareGitHubPublicationSession(
   sessionKey: string,
   options: {
     agentId?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     assertCurrent?: () => void;
     target?: AgentRunSessionTarget;
     fields?: readonly (keyof NonNullable<PublicationSessionRead["entry"]>)[];
@@ -205,7 +205,7 @@ export async function prepareGitHubPublicationSession(
     const { path: sourcePath, agentId: sourceAgentId } = source;
     const databaseIdentity = `file:${source.databaseIdentity}`;
     if (isArtifactPreservingStateRead()) {
-      assertSourcePublication = prepareOAgentDatabaseRegistrySnapshotRead({}, (mutation) =>
+      assertSourcePublication = prepareAurotroneAgentDatabaseRegistrySnapshotRead({}, (mutation) =>
         mutation.sources.every(
           (registered) =>
             (registered.path !== sourcePath &&
@@ -217,7 +217,7 @@ export async function prepareGitHubPublicationSession(
               registered.schemaVersion === AUROTRONE_AGENT_SCHEMA_VERSION),
         ),
       ).assertCurrent;
-      releaseSource = registerOAgentDatabaseReadCandidateResource({
+      releaseSource = registerAurotroneAgentDatabaseReadCandidateResource({
         path: sourcePath,
         revoke: retire,
         close: async () => retire(),
@@ -308,7 +308,7 @@ export async function readGitHubPublicationWorktreeOwner(
     allowExistingPullRequest?: boolean;
   },
 ) {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const session = await prepareGitHubPublicationSession(params.sessionKey, {
     agentId: params.agentId,
     assertCurrent: () => context.admission.assertCurrent(),
@@ -360,7 +360,7 @@ export async function prepareGitHubPublicationWorkspaceOwner(
     allowExistingPullRequest?: boolean;
   } = {},
 ) {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const assertCurrent = () => {
     context.admission.assertCurrent();
     options.assertCurrent?.();
@@ -538,7 +538,7 @@ export async function qualifyGitHubPublicationSource(
     return requirePublicationSessionOwner(session, readSession(), true);
   };
   try {
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const initial = checkSession();
     context.admission.assertCurrent();
     if (initial.entry.archivedAt !== undefined) {

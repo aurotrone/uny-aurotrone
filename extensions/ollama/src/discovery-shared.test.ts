@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import {

@@ -194,8 +194,8 @@ fixture.describe("Control UI cursor policy", () => {
         if (native) {
           await page.evaluate(() =>
             document.documentElement.classList.add(
-              "o-native-macos",
-              "o-native-web-chrome",
+              "aurotrone-native-macos",
+              "aurotrone-native-web-chrome",
             ),
           );
         }

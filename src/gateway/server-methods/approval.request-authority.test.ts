@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveExecApprovalRequestAllowedDecisions,
   type ExecApprovalRequestPayload,
@@ -15,10 +15,10 @@ import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "../../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
 import type { ExecApprovalManagerOptions } from "../exec-approval-manager.types.js";
@@ -34,9 +34,9 @@ import {
 import { createExecApprovalHandlers } from "./exec-approval.js";
 import { createPluginApprovalHandlers } from "./plugin-approval.js";
 
-let sharedState: Awaited<ReturnType<typeof createOTestState>> | undefined;
+let sharedState: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
 beforeAll(async () => {
-  sharedState = await createOTestState({ label: "approval-request-custody" });
+  sharedState = await createAurotroneTestState({ label: "approval-request-custody" });
 });
 beforeEach(() => sharedState?.applyEnv());
 afterEach(() => {
@@ -52,7 +52,7 @@ async function createFixture(
   onLifecycle?: ExecApprovalManagerOptions<ExecApprovalRequestPayload>["onLifecycle"],
 ) {
   const databaseOptions = { env: state.env };
-  openOStateDatabase(databaseOptions);
+  openAurotroneStateDatabase(databaseOptions);
   const runtimeEpoch = id.startsWith("request-custody-")
     ? "request-custody-test"
     : id.startsWith("worker-refusal-")
@@ -104,7 +104,7 @@ async function createFixture(
 function configure(
   invocation: ReturnType<typeof createApprovalInvocation>,
   client: ReturnType<typeof createClient>,
-  initialConfig: OConfig = {},
+  initialConfig: AurotroneConfig = {},
 ) {
   let currentConfig = initialConfig;
   setRuntimeConfigSnapshot(initialConfig);
@@ -113,14 +113,14 @@ function configure(
     verifiedIdentity: "reviewer@example.test",
   });
   invocation.context.getRuntimeConfig = () => currentConfig;
-  return (config: OConfig) => {
+  return (config: AurotroneConfig) => {
     currentConfig = config;
     setRuntimeConfigSnapshot(config);
     publishOperatorRoleConfigChange(invocation.context);
   };
 }
 
-const unrelatedAgentConfig: OConfig = {
+const unrelatedAgentConfig: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -243,13 +243,13 @@ it.each([
     },
     native ? { sessionMutationCommitGuard: nativeGuard } : {},
   );
-  const initialConfig: OConfig = {};
+  const initialConfig: AurotroneConfig = {};
   const publishConfig = configure(invocation, client, initialConfig);
   const changeConfig = (change: string) => {
-    const identity = (email: string): OConfig => ({
+    const identity = (email: string): AurotroneConfig => ({
       gateway: { auth: { identityScopes: { [email]: ["operator.approvals"] } } },
     });
-    const configs: Record<string, OConfig> = {
+    const configs: Record<string, AurotroneConfig> = {
       "config-unrelated": { ...initialConfig, messages: { ackReaction: "ok" } },
       "config-unrelated-agent": unrelatedAgentConfig,
       "transport-unrelated-agent": unrelatedAgentConfig,

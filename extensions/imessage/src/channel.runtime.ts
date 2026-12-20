@@ -1,10 +1,10 @@
-import { resolveChannelMediaMaxBytes } from "o/plugin-sdk/account-helpers";
-import type { ChannelGatewayContextV2 } from "o/plugin-sdk/channel-contract";
+import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
+import type { ChannelGatewayContextV2 } from "aurotrone/plugin-sdk/channel-contract";
 import {
   createAccountStatusSink,
   resolveOutboundSendDep,
-} from "o/plugin-sdk/channel-outbound";
-import { waitForAbortSignal } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
 import {
   listEnabledIMessageAccounts,
   resolveIMessageAccount,

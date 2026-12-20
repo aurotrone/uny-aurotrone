@@ -1,14 +1,14 @@
 import { statSync } from "node:fs";
 import path from "node:path";
-import { createAccountListHelpers } from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import {
   normalizeAccountId,
   resolveAccountEntry,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { IMessageAccountConfig } from "./account-types.js";
 import {
   expandIMessageUserPath,
@@ -68,7 +68,7 @@ function mergeIMessageStreamingConfig(
   };
 }
 
-function mergeIMessageAccountConfig(cfg: OConfig, accountId: string): IMessageAccountConfig {
+function mergeIMessageAccountConfig(cfg: AurotroneConfig, accountId: string): IMessageAccountConfig {
   const accountConfig = resolveAccountEntry(cfg.channels?.imessage?.accounts, accountId);
   const merged = resolveMergedIMessageAccountConfig(cfg, accountId);
   const streaming = mergeIMessageStreamingConfig(
@@ -79,7 +79,7 @@ function mergeIMessageAccountConfig(cfg: OConfig, accountId: string): IMessageAc
 }
 
 export function resolveIMessageAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedIMessageAccount {
   const accountId = normalizeAccountId(
@@ -142,7 +142,7 @@ function resolveIMessageAccountSourceSignature(account: ResolvedIMessageAccount)
   return JSON.stringify([cliPath, localDbPath ? path.resolve(localDbPath) : "", ""]);
 }
 
-function groupIMessageAccountsBySource(cfg: OConfig) {
+function groupIMessageAccountsBySource(cfg: AurotroneConfig) {
   const groups = new Map<string, ResolvedIMessageAccount[]>();
   for (const accountId of listIMessageAccountIds(cfg)) {
     const account = resolveIMessageAccount({ cfg, accountId });
@@ -171,7 +171,7 @@ function resolveIMessageDatabaseFileIdentity(dbPath: string): string | undefined
 }
 
 export function resolveIMessageDuplicateSourceOwner(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedIMessageAccount;
 }): string | undefined {
   if (!params.account.enabled || !params.account.configured) {
@@ -184,14 +184,14 @@ export function resolveIMessageDuplicateSourceOwner(params: {
   return owner && owner.accountId !== params.account.accountId ? owner.accountId : undefined;
 }
 
-export function listEnabledIMessageAccounts(cfg: OConfig): ResolvedIMessageAccount[] {
+export function listEnabledIMessageAccounts(cfg: AurotroneConfig): ResolvedIMessageAccount[] {
   return listIMessageAccountIds(cfg)
     .map((accountId) => resolveIMessageAccount({ cfg, accountId }))
     .filter((account) => account.enabled);
 }
 
 export function hasExclusiveIMessageLocalDatabase(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedIMessageAccount;
   cliPath: string;
   dbPath?: string;
@@ -241,7 +241,7 @@ export function hasExclusiveIMessageLocalDatabase(params: {
 }
 
 export function collectIMessageDuplicateAccountSourceWarnings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): string[] {
   const groups = groupIMessageAccountsBySource(params.cfg);
   const warnings: string[] = [];

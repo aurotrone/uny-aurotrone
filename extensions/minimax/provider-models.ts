@@ -1,4 +1,4 @@
-import { matchesExactOrPrefix } from "o/plugin-sdk/provider-model-shared";
+import { matchesExactOrPrefix } from "aurotrone/plugin-sdk/provider-model-shared";
 import { MINIMAX_M31_MODEL_ID, MINIMAX_M31_PREVIEW_MODEL_ID } from "./thinking.js";
 
 export const MINIMAX_DEFAULT_MODEL_ID = "MiniMax-M3";

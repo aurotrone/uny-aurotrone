@@ -91,7 +91,7 @@ Only the canonical helper performs lightweight `admit-qualification` on `aurotro
 
 ```bash
 PUBLISHER_SHA="<recorded-full-trusted-main-ancestor-sha>"
-PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"latest","publishAurotroneNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
+PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"latest","publishOpenauroNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
 pnpm ci:full-release \
   --sha <code-sha> \
   --target-ref release/YYYY.M.PATCH \

@@ -8,7 +8,7 @@ const ToastView = lazy(() => import("./toast-view.tsx"), { export: "ToastView" }
 
 if (typeof customElements !== "undefined") {
   defineSolidBridge<ToastProperties, ToastMethods>(
-    "o-toast-host",
+    "aurotrone-toast-host",
     (props, host) => {
       const owner = toastOwnerFor(host);
       return (
@@ -94,6 +94,6 @@ if (typeof customElements !== "undefined") {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-toast-host": SolidBridgeElement<ToastProperties, ToastMethods>;
+    "aurotrone-toast-host": SolidBridgeElement<ToastProperties, ToastMethods>;
   }
 }

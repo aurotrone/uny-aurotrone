@@ -1,7 +1,7 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 extension ChatSessionSidebarQueryTests {
     #if os(macOS)
@@ -10,14 +10,14 @@ extension ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:main",
             transport: transport,
             activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { vm.detachTransport() }
         vm.enableSidebarData()
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(self.row("target").utf8))
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(self.row("target").utf8))
         let batch = ChatSessionSidebarBatch()
         batch.running = true
         var calls = 0
@@ -47,7 +47,7 @@ extension ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:target",
             transport: transport,
             activeAgentId: "main",
@@ -56,7 +56,7 @@ extension ChatSessionSidebarQueryTests {
         vm.enableSidebarData()
         vm.healthOK = true
         let owner = try #require(vm.sidebarData)
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(self.row("target").utf8))
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(self.row("target").utf8))
         owner.receive([row], read: owner.beginRead(), replacingAgent: "main")
         let batch = ChatSessionSidebarBatch()
         var completion: CheckedContinuation<Void, Never>?
@@ -101,7 +101,7 @@ extension ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:main",
             transport: transport,
             activeAgentId: "main",
@@ -110,7 +110,7 @@ extension ChatSessionSidebarQueryTests {
         vm.enableSidebarData()
         vm.healthOK = true
         let owner = try #require(vm.sidebarData)
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(self.row("target").utf8))
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(self.row("target").utf8))
         owner.receive([row], read: owner.beginRead(), replacingAgent: "main")
         let batch = ChatSessionSidebarBatch()
         var completion: CheckedContinuation<Void, Never>?
@@ -156,7 +156,7 @@ extension ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:main",
             transport: transport,
             activeAgentId: "main",
@@ -165,7 +165,7 @@ extension ChatSessionSidebarQueryTests {
         vm.enableSidebarData()
         vm.updateSidebarQuery(agentScope: .all)
         let owner = try #require(vm.sidebarData)
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(#"""
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
         {"key":"agent:research:target","agentId":"research","sessionId":"target","updatedAt":10}
         """#.utf8))
         owner.receive([row], read: owner.beginRead())
@@ -199,14 +199,14 @@ extension ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:main",
             transport: transport,
             activeAgentId: "main",
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { vm.detachTransport() }
-        let first = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(self.row("first").utf8))
-        let second = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(self.row("second").utf8))
+        let first = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(self.row("first").utf8))
+        let second = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(self.row("second").utf8))
         let batch = ChatSessionSidebarBatch()
         var restored: [String] = []
         var completion: CheckedContinuation<Void, Never>?
@@ -248,7 +248,7 @@ extension ChatSessionSidebarQueryTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
         await transport.replyAutomatically(with: self.modelReply())
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: key,
             transport: transport,
             activeAgentId: agentID,
@@ -292,7 +292,7 @@ extension ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "global",
             transport: transport,
             activeAgentId: "ops",
@@ -305,7 +305,7 @@ extension ChatSessionSidebarQueryTests {
         let pending = await transport.next("sessions.patch")
         #expect(pending.request.params["agentId"]?.value as? String == "ops")
         let owner = try #require(vm.sidebarData)
-        let research = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(#"""
+        let research = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
         {"key":"global","agentId":"research","sessionId":"research","model":"current","modelProvider":"fixture"}
         """#.utf8))
         owner.receive([research], read: owner.beginRead(), replacingAgent: "research")
@@ -324,7 +324,7 @@ extension ChatSessionSidebarQueryTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
         await transport.replyAutomatically(with: self.modelReply())
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "global",
             transport: transport,
             activeAgentId: "ops",
@@ -346,7 +346,7 @@ extension ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:first",
             transport: transport,
             activeAgentId: "main",
@@ -355,7 +355,7 @@ extension ChatSessionSidebarQueryTests {
         vm.enableSidebarData()
         let owner = try #require(vm.sidebarData)
         let first = self.page([self.row("first")], paging: #""hasMore":true,"nextOffset":200"#)
-        let initial = try JSONDecoder().decode(OChatSessionsListResponse.self, from: first)
+        let initial = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: first)
         owner.receive(initial.sessions, read: owner.beginRead(), replacingAgent: "main")
         _ = await self.load(owner, transport, first)
         let next = self.page([#"""
@@ -364,7 +364,7 @@ extension ChatSessionSidebarQueryTests {
         """#])
         _ = await self.load(owner, transport, next, append: true)
         #expect(vm.sessions.map(\.sessionId) == ["first"])
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(JSONDecoder().decode(HelloOk.self, from: Data(#"""
         {"type":"hello-ok","protocol":4,"server":{"connId":"alice"},"features":{},
          "snapshot":{"presence":[{"connectionId":"alice","ts":1,

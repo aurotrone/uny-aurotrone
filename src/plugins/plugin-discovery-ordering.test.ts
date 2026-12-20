@@ -2,21 +2,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { discoverConfiguredPluginLoadPaths, discoverOPlugins } from "./discovery.js";
-import { loadOPlugins } from "./loader.js";
-import { listOPluginManifestMetadata } from "./manifest-metadata-scan.js";
+import { discoverConfiguredPluginLoadPaths, discoverAurotronePlugins } from "./discovery.js";
+import { loadAurotronePlugins } from "./loader.js";
+import { listAurotronePluginManifestMetadata } from "./manifest-metadata-scan.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import { writeArtifacts as writeTree } from "./public-surface.test-support.js";
 import { resetPluginRuntimeStateForTest } from "./runtime.js";
 
 const temp = createTempDirTracker();
-const createTemporaryRoot = () => temp.make("o-plugin-ordering-");
+const createTemporaryRoot = () => temp.make("aurotrone-plugin-ordering-");
 const isolatedEnv = (stateDir: string) => ({
   AUROTRONE_STATE_DIR: stateDir,
   AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
 });
 const discover = (env: NodeJS.ProcessEnv, extraPaths?: string[]) =>
-  discoverOPlugins({ env, extraPaths, installRecords: {} });
+  discoverAurotronePlugins({ env, extraPaths, installRecords: {} });
 
 function createPlugin(pluginRoot: string, id: string, bundledDist?: boolean) {
   writeTree(pluginRoot, {
@@ -24,7 +24,7 @@ function createPlugin(pluginRoot: string, id: string, bundledDist?: boolean) {
       name: `@qa/${id}`,
       aurotrone: { extensions: ["./index.cjs"], build: { bundledDist } },
     },
-    "o.plugin.json": { id, configSchema: { type: "object" } },
+    "aurotrone.plugin.json": { id, configSchema: { type: "object" } },
     "index.cjs":
       `module.exports = { id: "${id}", register(api) { ` +
       `api.on("gateway_start", () => {}); ` +
@@ -66,7 +66,7 @@ it("keeps plugin, equal-priority hook, and service order independent of director
   createPlugins(extensionRoot);
   reverseDirectoryEntries(extensionRoot);
 
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     activate: false,
     cache: false,
     config: { plugins: { allow: ["alpha", "zeta"], slots: { memory: "none" } } },
@@ -130,7 +130,7 @@ it("orders manifest-only plugin metadata consistently across filesystem enumerat
   createPlugins(extensionRoot);
   reverseDirectoryEntries(extensionRoot);
 
-  const records = listOPluginManifestMetadata({
+  const records = listAurotronePluginManifestMetadata({
     AUROTRONE_HOME: home,
     AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "no-bundled-plugins"),
   });

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerRuntimeOptions } from "./config-contracts.js";
 

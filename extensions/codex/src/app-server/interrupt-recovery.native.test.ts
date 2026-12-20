@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
 import { createIsolatedCodexAppServerClient } from "./shared-client.js";

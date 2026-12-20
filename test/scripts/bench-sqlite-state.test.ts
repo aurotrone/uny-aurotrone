@@ -30,7 +30,7 @@ describe("scripts/bench-sqlite-state", () => {
   });
 
   it("reports production-shaped SQLite scenarios in the existing smoke benchmark", () => {
-    const outputDir = tempDirs.make("o-sqlite-bench-test-");
+    const outputDir = tempDirs.make("aurotrone-sqlite-bench-test-");
     const outputPath = path.join(outputDir, "report.json");
     const result = runBench(["--profile", "smoke", "--output", outputPath]);
 

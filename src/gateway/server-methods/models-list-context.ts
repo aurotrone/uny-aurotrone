@@ -4,7 +4,7 @@ import type { createModelCatalogDecisions } from "../../agents/model-catalog-dec
 import type { ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
 import type { createOpenAIModelRoutesResolver } from "../../agents/openai-model-routes.js";
 import type { ResolvedPublishedModelCatalogOwner } from "../../agents/prepared-model-catalog.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CurrentReadAuthority } from "../../shared/current-read-authority.js";
 import type { ChatMetadataReadParams } from "./chat-metadata-contract.js";
 import type { GatewayRequestContext } from "./shared-types.js";
@@ -40,7 +40,7 @@ export type BuildModelsListResultParams = {
   includeManualSelection?: boolean;
   preloadedCatalog?: {
     agentId: string;
-    config: OConfig;
+    config: AurotroneConfig;
     snapshot: ModelCatalogSnapshot;
   };
   catalogProjector?: ReturnType<typeof createModelCatalogDecisions>;

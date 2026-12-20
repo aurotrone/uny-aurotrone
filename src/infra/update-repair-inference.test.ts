@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
 import { makeModel } from "../agents/embedded-agent-runner/model.test-harness.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { SystemAgentConfiguredRoute } from "../system-agent/inference-route.js";
 import { selectUpdateRepairInference } from "./update-repair-inference.js";
@@ -27,7 +27,7 @@ vi.mock("../system-agent/setup-inference-turn.js", () => ({ runSetupInferenceTur
 // mock-isolation: Project fixture routes without reading live agent state or credentials.
 vi.mock("../system-agent/inference-route.js", () => ({
   resolveSystemAgentConfiguredRouteFromConfig: async (
-    config: OConfig,
+    config: AurotroneConfig,
     agentId: string,
   ): Promise<SystemAgentConfiguredRoute | null> => {
     const configured = resolveAgentEntry(config, agentId)?.model ?? config.agents?.defaults?.model;
@@ -53,7 +53,7 @@ vi.mock("../system-agent/inference-route.js", () => ({
 }));
 
 const runtime: RuntimeEnv = { log() {}, error() {}, exit() {} };
-function ownerConfig(primary: string, fallbacks: string[]): OConfig {
+function ownerConfig(primary: string, fallbacks: string[]): AurotroneConfig {
   return {
     agents: {
       defaults: { systemAgent: { agentId: "owner" } },
@@ -142,7 +142,7 @@ it.each([1, 3])(
 );
 
 it("skips unauthenticated, CLI, manifest non-tool and custom non-tool routes before probing", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...ownerConfig("zeta/no-auth", [
       "local-cli/model",
       "zeta/text-only",

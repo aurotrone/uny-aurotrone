@@ -27,12 +27,12 @@ vi.mock("../server-methods/personal-profile-authorization.js", async (importOrig
     }),
   ),
 }));
-vi.mock("../../state/user-profile-o-id.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/user-profile-o-id.js")>()),
-  linkCanonicalOIdUserProfile: store.link,
-  readOIdLinkedProfile: store.linkedProfile,
-  unlinkCanonicalOIdUserProfile: store.unlink,
-  readOIdLinksOfProfile: store.linksOf,
+vi.mock("../../state/user-profile-aurotrone-id.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/user-profile-aurotrone-id.js")>()),
+  linkCanonicalAurotroneIdUserProfile: store.link,
+  readAurotroneIdLinkedProfile: store.linkedProfile,
+  unlinkCanonicalAurotroneIdUserProfile: store.unlink,
+  readAurotroneIdLinksOfProfile: store.linksOf,
 }));
 
 function idToken(claims: Record<string, unknown>) {
@@ -50,7 +50,7 @@ const personal = {
 const live = new Set<{ connId: string }>([personal]);
 let issuerFetch: ReturnType<typeof vi.fn>;
 
-let handlers: typeof import("../server-methods/o-id.js").oIdHandlers;
+let handlers: typeof import("../server-methods/aurotrone-id.js").aurotroneIdHandlers;
 
 beforeAll(async () => {
   vi.stubGlobal(
@@ -85,18 +85,18 @@ beforeAll(async () => {
       });
     })),
   );
-  ({ oIdHandlers: handlers } = await import("../server-methods/o-id.js"));
+  ({ aurotroneIdHandlers: handlers } = await import("../server-methods/aurotrone-id.js"));
 });
 
 afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-const config = { gateway: { oId: { ...AUROTRONE_ID } } };
+const config = { gateway: { aurotroneId: { ...AUROTRONE_ID } } };
 
 async function call(client: unknown, params: Record<string, unknown>) {
   let reply: { ok: boolean; payload?: unknown; code?: string } | undefined;
-  await handlers["oId.account"]!({
+  await handlers["aurotroneId.account"]!({
     params,
     client,
     respond: (ok: boolean, payload?: unknown, error?: { details?: { code?: string } }) => {
@@ -111,7 +111,7 @@ async function call(client: unknown, params: Record<string, unknown>) {
   return reply!;
 }
 
-describe("oId.account linking", () => {
+describe("aurotroneId.account linking", () => {
   it("confirms an already approved link after device sign-in", async () => {
     const started = await call(personal, { action: "device_begin" });
     const state = (started.payload as { state: string }).state;
@@ -150,7 +150,7 @@ describe("oId.account linking", () => {
     const tunnel = {
       ...personal,
       connId: "conn-tunnel",
-      internal: { ...personal.internal, oIdPeerKey: "tunnel-peer" },
+      internal: { ...personal.internal, aurotroneIdPeerKey: "tunnel-peer" },
     };
     live.add(tunnel);
     store.linksOf.mockClear();
@@ -254,9 +254,9 @@ describe("oId.account linking", () => {
     expect((await call(personal, { action: "link_held", idToken: held })).code).toBe(
       "not_personal_connection",
     );
-    config.gateway.oId.enabled = false;
+    config.gateway.aurotroneId.enabled = false;
     expect((await call(personal, { action: "link_held", idToken: held })).ok).toBe(false);
-    config.gateway.oId.enabled = true;
+    config.gateway.aurotroneId.enabled = true;
     expect(store.link).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });

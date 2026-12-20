@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { captureAgentLifecycleBinding } from "../../agents/agent-lifecycle-binding.js";
 import { CONFIG_AUDIT_STORE_LABEL } from "../../config/io.audit.js";
 import type { ConfigSnapshotReadOptions } from "../../config/io.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.js";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV } from "../../daemon/constants.js";
 import type { GatewayServerOptions } from "../../gateway/server-public.js";
 import { createNewerSqliteSchemaVersionError } from "../../infra/sqlite-user-version.js";
@@ -20,15 +20,15 @@ import {
   databaseFixture,
   execSql,
 } from "../../state/database-preflight-fixtures.test-support.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../../state/o-agent-schema-v25.test-support.js";
-import { ODatabaseSchemaPreflightError } from "../../state/o-database-preflight.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "../../state/o-state-db-schema-migration-required.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../../state/aurotrone-agent-schema-v25.test-support.js";
+import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "../../state/aurotrone-state-db-schema-migration-required.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   captureEnv,
@@ -93,7 +93,7 @@ const mocks = vi.hoisted(() => ({
   refreshManagedProxy: vi.fn(async () => {}),
   loadShellEnvFallback: vi.fn((_opts?: unknown) => {}),
   clearShellEnvAppliedKeys: vi.fn((_keys: readonly string[]) => undefined),
-  resolveShellEnvExpectedKeys: vi.fn((_env?: NodeJS.ProcessEnv, _config?: OConfig) => [
+  resolveShellEnvExpectedKeys: vi.fn((_env?: NodeJS.ProcessEnv, _config?: AurotroneConfig) => [
     "AUROTRONE_GATEWAY_TOKEN",
   ]),
   shouldDeferShellEnvFallback: vi.fn((_env?: NodeJS.ProcessEnv) => false),
@@ -129,8 +129,8 @@ const readConfigFileSnapshotWithPluginMetadata = vi.hoisted(() =>
 const writeDiagnosticStabilityBundleForFailureSync = vi.hoisted(() =>
   vi.fn((_reason: string, _error: unknown) => ({
     status: "written" as const,
-    message: "wrote stability bundle: /tmp/o-stability.json",
-    path: "/tmp/o-stability.json",
+    message: "wrote stability bundle: /tmp/aurotrone-stability.json",
+    path: "/tmp/aurotrone-stability.json",
   })),
 );
 function bootDecision(tripped = false, recovered = false) {
@@ -187,7 +187,7 @@ const serviceEnvSnapshot = captureEnv([
 
 // mock-isolation: Use the synthetic config snapshot without reading operator config.
 vi.mock("../../config/config.js", () => ({
-  getConfigPath: () => "/tmp/o-test-missing-config.json",
+  getConfigPath: () => "/tmp/aurotrone-test-missing-config.json",
   readBestEffortConfig: () => readBestEffortConfig(),
   readConfigFileSnapshot: async () => configState.snapshot,
   readConfigFileSnapshotWithPluginMetadata,
@@ -203,10 +203,10 @@ vi.mock("../../config/io.factory.js", () => ({
 
 vi.mock("../../config/paths.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/paths.js")>()),
-  CONFIG_PATH: "/tmp/o-test-missing-config.json",
+  CONFIG_PATH: "/tmp/aurotrone-test-missing-config.json",
   normalizeStateDirEnv: mocks.normalizeStateDirEnv,
   pinRuntimePaths: mocks.pinRuntimePaths,
-  resolveConfigPath: () => "/tmp/o-test-missing-config.json",
+  resolveConfigPath: () => "/tmp/aurotrone-test-missing-config.json",
   resolveStateDir: (env?: NodeJS.ProcessEnv) => env?.AUROTRONE_STATE_DIR ?? "/tmp",
 }));
 
@@ -603,9 +603,9 @@ describe("gateway run option collisions", () => {
   });
 
   it("leaves legacy config environment inactive and requires fresh selection after repair", async () => {
-    const selectedStateDir = "/tmp/o-stable-upgrade-state";
+    const selectedStateDir = "/tmp/aurotrone-stable-upgrade-state";
     await withEnvAsync({ AUROTRONE_STATE_DIR: undefined }, async () => {
-      const stableConfig: OConfig = {
+      const stableConfig: AurotroneConfig = {
         meta: { lastTouchedVersion: "2026.7.1-2" },
         env: { vars: { AUROTRONE_STATE_DIR: selectedStateDir } },
         gateway: { mode: "local" },
@@ -647,7 +647,7 @@ describe("gateway run option collisions", () => {
   });
 
   it("rejects an invalid final config after a prepared config selected runtime paths", async () => {
-    const selectedStateDir = "/tmp/o-prepared-selected-state";
+    const selectedStateDir = "/tmp/aurotrone-prepared-selected-state";
     await withEnvAsync({ AUROTRONE_STATE_DIR: undefined }, async () => {
       const selectedConfig = localConfig({ AUROTRONE_STATE_DIR: selectedStateDir });
       configState.snapshot = configSnapshot(selectedConfig, { parsed: selectedConfig });
@@ -889,10 +889,10 @@ describe("gateway run option collisions", () => {
       async () => {
         configState.snapshot = runtimeSnapshot(localConfig(), {
           sourceConfig: localConfig({
-            AUROTRONE_CONFIG_PATH: "/tmp/o-reset/aurotrone.json",
+            AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-reset/aurotrone.json",
             AUROTRONE_GATEWAY_TOKEN: "old-token",
-            AUROTRONE_HOME: "/tmp/o-reset-home",
-            AUROTRONE_STATE_DIR: "/tmp/o-reset",
+            AUROTRONE_HOME: "/tmp/aurotrone-reset-home",
+            AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset",
           }),
         });
         ensureDevGatewayConfig.mockImplementationOnce(async () => {
@@ -901,14 +901,14 @@ describe("gateway run option collisions", () => {
           expect(process.env.AUROTRONE_PROFILE).toBe("dev");
           expect(process.env.AUROTRONE_STATE_DIR).toBeUndefined();
           expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
-          expect(process.env.AUROTRONE_WORKSPACE_DIR).toBe("/tmp/o-reset-workspace");
+          expect(process.env.AUROTRONE_WORKSPACE_DIR).toBe("/tmp/aurotrone-reset-workspace");
           configState.snapshot = runtimeSnapshot(localConfig());
         });
         loadGlobalRuntimeDotEnvFiles.mockImplementation(() => {
           process.env.AUROTRONE_GATEWAY_TOKEN ??= "trusted-token";
           process.env.AUROTRONE_PROFILE ??= "dev";
           if (process.env.AUROTRONE_WORKSPACE_DIR === undefined) {
-            setTestEnvValue("AUROTRONE_WORKSPACE_DIR", "/tmp/o-reset-workspace");
+            setTestEnvValue("AUROTRONE_WORKSPACE_DIR", "/tmp/aurotrone-reset-workspace");
           }
         });
 
@@ -924,14 +924,14 @@ describe("gateway run option collisions", () => {
   });
 
   it("refuses dev reset if trusted dotenv retargets after pre-bootstrap", async () => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: "/tmp/o-reset-original" }, async () => {
+    await withEnvAsync({ AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset-original" }, async () => {
       configState.snapshot = configSnapshot(
         { gateway: { mode: "local" } },
-        { path: "/tmp/o-reset-original/aurotrone.json" },
+        { path: "/tmp/aurotrone-reset-original/aurotrone.json" },
       );
       await prepareGatewayReset();
       loadGlobalRuntimeDotEnvFiles.mockImplementation(() => {
-        setTestEnvValue("AUROTRONE_STATE_DIR", "/tmp/o-reset-retargeted");
+        setTestEnvValue("AUROTRONE_STATE_DIR", "/tmp/aurotrone-reset-retargeted");
         return {
           dotenvPresentKeys: ["AUROTRONE_STATE_DIR"],
           gatewayEnvAppliedKeys: [],
@@ -942,7 +942,7 @@ describe("gateway run option collisions", () => {
       await expectExit(1, "--dev", "--reset");
 
       expect(ensureDevGatewayConfig).not.toHaveBeenCalled();
-      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/o-reset-original");
+      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-reset-original");
       expect(runtimeErrors.join("\n")).toContain(
         "selected config or state target changed during startup",
       );
@@ -950,15 +950,15 @@ describe("gateway run option collisions", () => {
   });
 
   it("blocks trusted dotenv selector drift after startup mutations", async () => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: "/tmp/o-reset-value" }, async () => {
+    await withEnvAsync({ AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset-value" }, async () => {
       loadGlobalRuntimeDotEnvFiles.mockImplementation(() => {
-        setTestEnvValue("AUROTRONE_STATE_DIR", "/tmp/o-reset-retargeted");
+        setTestEnvValue("AUROTRONE_STATE_DIR", "/tmp/aurotrone-reset-retargeted");
       });
       const { reloadTrustedGatewayRunEnvironment } = await import("./pre-bootstrap.js");
       await expect(reloadTrustedGatewayRunEnvironment({ runtime: defaultRuntime })).rejects.toThrow(
         "__exit__:1",
       );
-      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/o-reset-value");
+      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-reset-value");
       expect(runtimeErrors.join("\n")).toContain(
         "trusted dotenv reload after startup mutations changed config or state selection",
       );
@@ -970,22 +970,22 @@ describe("gateway run option collisions", () => {
     async (selected) => {
       await withEnvAsync({ AUROTRONE_STATE_DIR: undefined }, async () => {
         if (selected) {
-          const guardedConfig = localConfig({ AUROTRONE_STATE_DIR: "/tmp/o-guarded-state" });
+          const guardedConfig = localConfig({ AUROTRONE_STATE_DIR: "/tmp/aurotrone-guarded-state" });
           configState.snapshot = configSnapshot(guardedConfig, { hash: "guarded" });
           await selectAndPrepareConfig();
-          expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/o-guarded-state");
+          expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-guarded-state");
         }
         const finalConfig = localConfig({
           AUROTRONE_STATE_DIR: selected
-            ? "/tmp/o-final-state"
-            : "/tmp/o-late-selection",
+            ? "/tmp/aurotrone-final-state"
+            : "/tmp/aurotrone-late-selection",
         });
         configState.snapshot = selected
           ? configSnapshot(finalConfig, { hash: "final" })
           : runtimeSnapshot(localConfig(), { sourceConfig: finalConfig });
         await expect(runGatewayCli(["gateway", "run"])).rejects.toThrow("__exit__:1");
         expect(process.env.AUROTRONE_STATE_DIR).toBe(
-          selected ? "/tmp/o-guarded-state" : undefined,
+          selected ? "/tmp/aurotrone-guarded-state" : undefined,
         );
         expect(startGatewayServer).not.toHaveBeenCalled();
         expect(runtimeErrors.join("\n")).toContain(
@@ -1050,7 +1050,7 @@ describe("gateway run option collisions", () => {
       expect(refusal).toBeInstanceOf(Error);
       const message = (refusal as Error).message;
       expect(message).toBe(
-        `Legacy session store requires migration: ${storePath}. Run "aurotrone doctor --fix" against the same state/config before starting O.`,
+        `Legacy session store requires migration: ${storePath}. Run "aurotrone doctor --fix" against the same state/config before starting Aurotrone.`,
       );
       const failure = refusal;
       runGatewayLoop.mockImplementationOnce(async (params: GatewayLoopParams) => {
@@ -1090,9 +1090,9 @@ describe("gateway run option collisions", () => {
       }
     });
     startGatewayServer.mockRejectedValueOnce(
-      new OStateDatabaseSchemaMigrationRequiredError(
+      new AurotroneStateDatabaseSchemaMigrationRequiredError(
         "audit-events-v2",
-        "/tmp/o.sqlite",
+        "/tmp/aurotrone.sqlite",
       ),
     );
     parkCurrentLaunchAgentForMaintenance.mockResolvedValueOnce(true);
@@ -1117,8 +1117,8 @@ describe("gateway run option collisions", () => {
   it.each(["bootstrap", "server"] as const)(
     "parks an older agent schema refused during %s after worker transport",
     async (phase) => {
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-old-agent-schema-"));
-      const pathname = path.join(root, "o-agent.sqlite");
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-old-agent-schema-"));
+      const pathname = path.join(root, "aurotrone-agent.sqlite");
       try {
         {
           using database = new DatabaseSync(pathname);
@@ -1131,7 +1131,7 @@ describe("gateway run option collisions", () => {
         const original = await fs.readFile(pathname);
         let refusal: unknown;
         try {
-          const opened = openOAgentDatabaseReadOnly({
+          const opened = openAurotroneAgentDatabaseReadOnly({
             agentId: "main",
             path: pathname,
             env: { AUROTRONE_STATE_DIR: root },
@@ -1146,11 +1146,11 @@ describe("gateway run option collisions", () => {
         expect(String(refusal)).toContain("uses schema version 25");
         const wrapped = new Error("agent startup failed", { cause: refusal });
         const received = new Error("worker failed");
-        retainOStateWorkerErrorPayload(
+        retainAurotroneStateWorkerErrorPayload(
           received,
-          structuredClone(encodeOStateWorkerError(wrapped, { includeOrdinary: true })),
+          structuredClone(encodeAurotroneStateWorkerError(wrapped, { includeOrdinary: true })),
         );
-        const failure = hydrateOStateWorkerError(received, { includeOrdinary: true });
+        const failure = hydrateAurotroneStateWorkerError(received, { includeOrdinary: true });
         if (phase === "bootstrap") {
           beforeRun.mockRejectedValueOnce(failure);
         } else {
@@ -1187,7 +1187,7 @@ describe("gateway run option collisions", () => {
     );
     const error =
       kind === "state"
-        ? new ODatabaseSchemaPreflightError([
+        ? new AurotroneDatabaseSchemaPreflightError([
             {
               kind,
               path: "/tmp/newer.sqlite",
@@ -1216,7 +1216,7 @@ describe("gateway run option collisions", () => {
 
     expect(parkCurrentLaunchAgentForMaintenance).toHaveBeenCalledOnce();
     expect(offerInvalidConfigRecovery).not.toHaveBeenCalled();
-    if (error instanceof ODatabaseSchemaPreflightError) {
+    if (error instanceof AurotroneDatabaseSchemaPreflightError) {
       expect(runtimeErrors).toEqual([
         `Gateway failed to start: ${error.message} Parked the managed LaunchAgent.`,
       ]);
@@ -1251,7 +1251,7 @@ describe("gateway run option collisions", () => {
 
   it.each(gatewayRunReadFailures())("preserves $label", async (fixture) => {
     if (fixture.stage === "runtime") {
-      const config: OConfig = { gateway: { mode: "local", auth: { mode: "none" } } };
+      const config: AurotroneConfig = { gateway: { mode: "local", auth: { mode: "none" } } };
       configState.snapshot = runtimeSnapshot(config);
       runGatewayLoop.mockImplementationOnce(async ({ start }: GatewayLoopParams) => {
         await start();
@@ -1321,7 +1321,7 @@ describe("gateway run option collisions", () => {
 
   it("reads gateway password from --password-file", async () => {
     await withTempSecretFiles(
-      "o-gateway-run-",
+      "aurotrone-gateway-run-",
       { password: "pw_from_file\n" },
       async ({ passwordFile }) => {
         await runUnconfigured("--auth", "password", "--password-file", passwordFile ?? "");
@@ -1346,7 +1346,7 @@ describe("gateway run option collisions", () => {
 
   it("rejects using both --password and --password-file", async () => {
     await withTempSecretFiles(
-      "o-gateway-run-",
+      "aurotrone-gateway-run-",
       { password: "pw_from_file\n" },
       async ({ passwordFile }) => {
         await expectExit(1, "--password", "pw_inline", "--password-file", passwordFile ?? "");

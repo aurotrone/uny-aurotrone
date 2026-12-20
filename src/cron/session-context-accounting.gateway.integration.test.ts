@@ -18,7 +18,7 @@ import type { GatewaySessionRow, SessionsListResult } from "../gateway/session-u
 import { disconnectGatewayClient, startGatewayWithClient } from "../gateway/test-helpers.e2e.js";
 import { createAuthorityGatewayTestEnv } from "../gateway/test-helpers.env.js";
 import { buildMockOpenAiResponsesProvider } from "../gateway/test-openai-responses-model.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import type { CronRunLogEntry } from "./run-log-types.js";
 import type { CronJob } from "./types.js";
@@ -29,7 +29,7 @@ it(
   "publishes completed and growing scheduled context through sessions.list",
   { timeout: 120_000 },
   async ({ signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "scheduled-context-accounting",
         env: { ...createAuthorityGatewayTestEnv(), AUROTRONE_SKIP_CRON: undefined },

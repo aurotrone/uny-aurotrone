@@ -5,8 +5,8 @@ import {
   resolveAgentModelPrimaryValue,
   withAgentModelAliases,
   type ModelProviderConfig,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 import {
   buildXaiCatalogModels,
   isLegacyXaiBuiltinModel,
@@ -27,7 +27,7 @@ const xaiPresetAppliers = createModelCatalogPresetAppliers({
   }),
 });
 
-function pruneRetiredXaiBuiltinModels(cfg: OConfig): OConfig {
+function pruneRetiredXaiBuiltinModels(cfg: AurotroneConfig): AurotroneConfig {
   const provider = cfg.models?.providers?.xai;
   if (!provider?.models) {
     return cfg;
@@ -51,18 +51,18 @@ function pruneRetiredXaiBuiltinModels(cfg: OConfig): OConfig {
   };
 }
 
-export function applyXaiProviderConfig(cfg: OConfig): OConfig {
+export function applyXaiProviderConfig(cfg: AurotroneConfig): AurotroneConfig {
   return xaiPresetAppliers.applyProviderConfig(pruneRetiredXaiBuiltinModels(cfg));
 }
 
-export function applyXaiConfig(cfg: OConfig): OConfig {
+export function applyXaiConfig(cfg: AurotroneConfig): AurotroneConfig {
   return xaiPresetAppliers.applyConfig(pruneRetiredXaiBuiltinModels(cfg));
 }
 
 export function applyXaiOAuthConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   provider: ModelProviderConfig,
-): OConfig {
+): AurotroneConfig {
   const next = applyOnboardAuthAgentModelsAndProviders(cfg, {
     agentModels: withAgentModelAliases(cfg.agents?.defaults?.models, [
       { modelRef: XAI_DEFAULT_MODEL_REF, alias: "Grok" },

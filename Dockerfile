@@ -284,10 +284,10 @@ ARG AUROTRONE_BUNDLED_PLUGIN_DIR
 # OCI base-image metadata for downstream image consumers.
 # If you change these annotations, also update:
 # - docs/install/docker/compose-operations.md ("Base image metadata" section)
-# - https://docs.aurotrone.eu.cc/install/docker
+# - https://docs.aurotrone.ai/install/docker
 LABEL org.opencontainers.image.source="https://github.com/aurotrone/aurotrone" \
-  org.opencontainers.image.url="https://aurotrone.eu.cc" \
-  org.opencontainers.image.documentation="https://docs.aurotrone.eu.cc/install/docker" \
+  org.opencontainers.image.url="https://aurotrone.ai" \
+  org.opencontainers.image.documentation="https://docs.aurotrone.ai/install/docker" \
   org.opencontainers.image.licenses="MIT" \
   org.opencontainers.image.title="Aurotrone" \
   org.opencontainers.image.description="Aurotrone gateway and CLI runtime container image"

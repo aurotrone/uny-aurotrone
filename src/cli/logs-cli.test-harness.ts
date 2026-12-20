@@ -83,7 +83,7 @@ vi.mock("./logs-cli.runtime.js", () => ({
   ) => execFileUtf8Tail(...args),
   resolveGatewaySystemdServiceName: (
     ..._args: Parameters<typeof import("../daemon/constants.js").resolveGatewaySystemdServiceName>
-  ) => "o-gateway",
+  ) => "aurotrone-gateway",
 }));
 
 // mock-isolation: Retry tests use zero backoff instead of waiting on wall-clock delays.

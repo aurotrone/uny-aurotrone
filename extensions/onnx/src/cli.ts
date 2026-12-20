@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { downloadModel, verifyModel } from "./artifacts.js";
 import { findModel, MODELS } from "./catalog.js";
 import type { WorkerConfig } from "./config.js";
 import { createOnnxProvider } from "./decisions.js";
 import { InferenceWorkerClient } from "./worker-client.js";
 
-type CliContext = Parameters<Parameters<OPluginApi["registerCli"]>[0]>[0];
+type CliContext = Parameters<Parameters<AurotronePluginApi["registerCli"]>[0]>[0];
 
 export function registerOnnxCli(
   { program }: CliContext,

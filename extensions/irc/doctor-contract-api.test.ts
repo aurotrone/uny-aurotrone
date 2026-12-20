@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 
-function ircConfig(entry: Record<string, unknown>): OConfig {
+function ircConfig(entry: Record<string, unknown>): AurotroneConfig {
   return { channels: { irc: entry } } as never;
 }
 
@@ -49,8 +49,8 @@ describe("irc doctor compatibility contract", () => {
   it("flags and strips the retired key at root and account scope", () => {
     const cfg = ircConfig({
       host: "irc.libera.chat",
-      mentionPatterns: ["\\bo\\b"],
-      accounts: { work: { nick: "o-ops", mentionPatterns: ["\\bops\\b"] } },
+      mentionPatterns: ["\\baurotrone\\b"],
+      accounts: { work: { nick: "aurotrone-ops", mentionPatterns: ["\\bops\\b"] } },
     });
 
     const rootRule = findRule("", "mentionPatterns");
@@ -63,7 +63,7 @@ describe("irc doctor compatibility contract", () => {
     const result = normalizeCompatibilityConfig({ cfg });
     expect(result.config.channels?.irc).toEqual({
       host: "irc.libera.chat",
-      accounts: { work: { nick: "o-ops" } },
+      accounts: { work: { nick: "aurotrone-ops" } },
     });
     expect(result.changes.some((change) => change.includes("mentionPatterns"))).toBe(true);
   });

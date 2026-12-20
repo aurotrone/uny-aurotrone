@@ -1,8 +1,8 @@
 import fs, { type FileHandle } from "node:fs/promises";
 import path from "node:path";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   createDirtyDirectoryWatch,
   type DirtyDirectoryWatch,

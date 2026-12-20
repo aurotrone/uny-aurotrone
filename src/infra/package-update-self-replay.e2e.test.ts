@@ -182,7 +182,7 @@ it.each(["success", "doctor failure", "unchanged", "legacy", "late recovery refu
         ["pack", "--ignore-scripts", "--json", "--pack-destination", base],
         directory,
       );
-      return path.join(base, `o-${version}.tgz`);
+      return path.join(base, `aurotrone-${version}.tgz`);
     }
     const old = await pack(source, "2026.9.3");
     const candidate = await pack(candidateSource, "2026.9.4");

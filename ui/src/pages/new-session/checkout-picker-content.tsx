@@ -137,7 +137,7 @@ function WorktreeFields(props: {
   const branchName = () => props.params.place.worktreeName.trim();
   const branchNote = () =>
     branchName()
-      ? t("newSession.worktreeBranchNote", { branch: `o/${branchName()}` })
+      ? t("newSession.worktreeBranchNote", { branch: `aurotrone/${branchName()}` })
       : undefined;
   const nameDisabled = () => props.params.submitting || props.params.pendingPlacement;
   const nameInvalid = () =>
@@ -263,7 +263,7 @@ function WorktreeFields(props: {
         <>
           <div class="new-session-page__menu-field">
             <label for={nameInputId}>{t("newSession.worktreeName")}</label>
-            <o-tooltip prop:content={branchNote() ?? ""} prop:describe={false}>
+            <aurotrone-tooltip prop:content={branchNote() ?? ""} prop:describe={false}>
               <input
                 id={nameInputId}
                 type="text"
@@ -282,7 +282,7 @@ function WorktreeFields(props: {
                 onInput={(event) => props.params.place.setWorktreeName(event.currentTarget.value)}
                 ref={[(node) => (nameInput = node), nativeListener("keydown", handleFieldKeydown)]}
               />
-            </o-tooltip>
+            </aurotrone-tooltip>
           </div>
           <span id={branchNoteId} hidden>
             {branchNote()}

@@ -1,4 +1,4 @@
-import { GPT5_BEHAVIOR_CONTRACT as CODEX_GPT5_BEHAVIOR_CONTRACT } from "o/plugin-sdk/provider-model-shared";
+import { GPT5_BEHAVIOR_CONTRACT as CODEX_GPT5_BEHAVIOR_CONTRACT } from "aurotrone/plugin-sdk/provider-model-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createAppServerOptions,
@@ -30,9 +30,9 @@ const sourceDelivery = application(
   expect.stringContaining("Reply normally in your final assistant message"),
 );
 const deliveryValue = (turn: Awaited<ReturnType<typeof buildTurnStartParams>>) =>
-  turn.additionalContext?.o_source_delivery?.value;
+  turn.additionalContext?.aurotrone_source_delivery?.value;
 const temporalValue = (turn: Awaited<ReturnType<typeof buildTurnStartParams>>) =>
-  turn.additionalContext?.o_temporal_context?.value;
+  turn.additionalContext?.aurotrone_temporal_context?.value;
 
 afterEach(() => {
   resetThreadLifecycleTestFixtures();
@@ -103,7 +103,7 @@ it("refreshes and clears presence without rewriting native turn input", async ()
   for (const text of contexts) {
     currentPresence = text;
     const turn = await buildTurnStartParams(params, options);
-    expect(turn.additionalContext?.o_active_computer).toEqual(application(text));
+    expect(turn.additionalContext?.aurotrone_active_computer).toEqual(application(text));
     expect(turn.input).toEqual(textInput(params.prompt));
   }
 });
@@ -122,9 +122,9 @@ it("uses the configured user timezone on every turn without changing cron input"
   const firstTurn = await buildTurnStartParams(params, options);
   expect(firstTurn.input).toEqual(textInput("run exactly"));
   expect(firstTurn.additionalContext).toEqual({
-    o_active_computer: activeComputer,
-    o_source_delivery: sourceDelivery,
-    o_temporal_context: application(
+    aurotrone_active_computer: activeComputer,
+    aurotrone_source_delivery: sourceDelivery,
+    aurotrone_temporal_context: application(
       "## Temporal Context\nCurrent date: 2026-09-01\nTime zone: America/Los_Angeles\nFor the exact current time, use `session_status`.",
     ),
   });
@@ -204,10 +204,10 @@ it("carries explicit current policy without changing native turn input", async (
   expect(values[0]).not.toContain("A send ends this turn only");
   for (const turn of turns) {
     expect(turn.input).toEqual(textInput(params.prompt));
-    expect(turn.additionalContext?.o_temporal_context).toBeDefined();
-    expect(turn.additionalContext?.o_source_delivery?.kind).toBe("application");
+    expect(turn.additionalContext?.aurotrone_temporal_context).toBeDefined();
+    expect(turn.additionalContext?.aurotrone_source_delivery?.kind).toBe("application");
     expect(
-      Buffer.byteLength(turn.additionalContext!.o_source_delivery!.value, "utf8"),
+      Buffer.byteLength(turn.additionalContext!.aurotrone_source_delivery!.value, "utf8"),
     ).toBeLessThan(1_000);
     expect(turn).not.toHaveProperty("collaborationMode");
   }
@@ -339,7 +339,7 @@ describe("Codex app-server turn params", () => {
         serviceTier: "flex",
         personality: "none",
         baseInstructions: expect.stringContaining(
-          "You are a personal assistant running inside O.",
+          "You are a personal assistant running inside Aurotrone.",
         ),
         developerInstructions: resumeParams.developerInstructions,
       });

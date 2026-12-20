@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   AgentHarnessPreflightError,
   type AgentHarnessAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resumeThread } from "../command-handler-bindings.js";
 import { createCodexCommandHost } from "../command-host.test-support.js";
@@ -201,9 +201,9 @@ function createThreadLifecycleAppServerOptions(): LifecycleInput["appServer"] {
 function createNetworkProxyThreadLifecycleAppServerOptions() {
   const configPatch = {
     "features.network_proxy.enabled": true,
-    default_permissions: "o-network",
+    default_permissions: "aurotrone-network",
     permissions: {
-      "o-network": {
+      "aurotrone-network": {
         filesystem: {
           ":minimal": "read",
           ":project_roots": {
@@ -223,7 +223,7 @@ function createNetworkProxyThreadLifecycleAppServerOptions() {
   return {
     ...createThreadLifecycleAppServerOptions(),
     networkProxy: {
-      profileName: "o-network",
+      profileName: "aurotrone-network",
       configFingerprint: "test-network-proxy",
       configPatch,
     },
@@ -3193,7 +3193,7 @@ describe("Codex app-server thread lifecycle bindings", () => {
     );
     const binding = await readCodexAppServerBinding(sessionFile);
     expect(binding?.threadId).toBe("thread-network-proxy");
-    expect(binding?.networkProxyProfileName).toBe("o-network");
+    expect(binding?.networkProxyProfileName).toBe("aurotrone-network");
     expect(binding?.networkProxyConfigFingerprint).toBe(appServer.networkProxy.configFingerprint);
   });
 

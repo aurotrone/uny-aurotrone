@@ -10,13 +10,13 @@ import { readSessionArchiveText } from "../../../test/helpers/session-archive.js
 import { recordAcpParentStreamEventsForTest as recordAcpParentStreamEvents } from "../../agents/subagents/spawn/acp-parent-stream-store.sqlite.test-support.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { listUsageCountedTranscriptStats } from "../../infra/session-cost-usage-collection.test-support.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { trajectoryLogPath } from "../../trajectory/runtime-log.js";
 import {
   appendSqliteTrajectoryRuntimeEvents,
@@ -64,13 +64,13 @@ describe("SQLite transcript archive worker", () => {
   let tempDir: string;
   let storePath: string;
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-sqlite-archive-worker-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sqlite-archive-worker-"));
     storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
   });
   afterEach(async () => {
     await waitForSessionTranscriptIndexReconcilesInStateDir(tempDir);
-    await closeOAgentDatabasesAsync(tempDir);
-    closeOAgentDatabasesForTest(tempDir);
+    await closeAurotroneAgentDatabasesAsync(tempDir);
+    closeAurotroneAgentDatabasesForTest(tempDir);
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
@@ -92,7 +92,7 @@ describe("SQLite transcript archive worker", () => {
   function database() {
     const target = resolveSqliteTargetFromSessionStorePath(storePath);
     assert.ok(target.path, "expected SQLite database path");
-    return openOAgentDatabase({ agentId: target.agentId ?? "main", path: target.path });
+    return openAurotroneAgentDatabase({ agentId: target.agentId ?? "main", path: target.path });
   }
   function databaseQueries() {
     const db = database();
@@ -102,8 +102,8 @@ describe("SQLite transcript archive worker", () => {
       query,
       rows: <Row>(statement: Compilable<Row>) => executeSqliteQuerySync(db.db, statement).rows,
       archives: query.selectFrom("session_transcript_archives").selectAll(),
-      write: (run: Parameters<typeof runOAgentWriteTransaction>[0]) =>
-        runOAgentWriteTransaction(run, { agentId: db.agentId, path: db.path }),
+      write: (run: Parameters<typeof runAurotroneAgentWriteTransaction>[0]) =>
+        runAurotroneAgentWriteTransaction(run, { agentId: db.agentId, path: db.path }),
     };
   }
   async function acp(target: ReturnType<typeof scope>, text: string, runId: string) {

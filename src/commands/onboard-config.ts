@@ -4,7 +4,7 @@ import { listAgentEntries, resolveAgentConfig } from "../agents/agent-scope-conf
 import { resolveEffectiveToolPolicy } from "../agents/agent-tools.policy.js";
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ToolProfileId } from "../config/types.tools.js";
 import { resolveUserPath } from "../utils.js";
 
@@ -62,7 +62,7 @@ function hasExistingAgentState(env: NodeJS.ProcessEnv): boolean {
 }
 
 export function resolveOnboardingWorkspaceConflict(
-  baseConfig: OConfig,
+  baseConfig: AurotroneConfig,
   requestedWorkspaceDir: string,
   env: NodeJS.ProcessEnv = process.env,
 ): OnboardingWorkspaceConflict | undefined {
@@ -87,14 +87,14 @@ export function resolveOnboardingWorkspaceConflict(
 }
 
 export function applyLocalSetupWorkspaceConfig(
-  baseConfig: OConfig,
+  baseConfig: AurotroneConfig,
   workspaceDir: string,
   options: {
     allowWorkspaceChange?: boolean;
     preserveWorkspace?: boolean;
     env?: NodeJS.ProcessEnv;
   } = {},
-): OConfig {
+): AurotroneConfig {
   const shouldUpdateWorkspace =
     !options.preserveWorkspace &&
     (options.allowWorkspaceChange ||
@@ -125,7 +125,7 @@ export function applyLocalSetupWorkspaceConfig(
 }
 
 export function describeSetupToolProfile(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): string | undefined {
   const policy = resolveEffectiveToolPolicy({ config, agentId });
@@ -156,7 +156,7 @@ export function describeSetupToolProfile(
   return parts.join(" ");
 }
 
-export function applySkipBootstrapConfig(cfg: OConfig): OConfig {
+export function applySkipBootstrapConfig(cfg: AurotroneConfig): AurotroneConfig {
   return {
     ...cfg,
     agents: {

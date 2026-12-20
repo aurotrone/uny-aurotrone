@@ -1,6 +1,6 @@
 import Foundation
 
-public enum OCameraCommand: String, Codable, Sendable {
+public enum AurotroneCameraCommand: String, Codable, Sendable {
     case list = "camera.list"
     case snap = "camera.snap"
     case clip = "camera.clip"
@@ -8,13 +8,13 @@ public enum OCameraCommand: String, Codable, Sendable {
     case ptzControl = "camera.ptz.control"
 }
 
-public enum OCameraPTZOperation: String, Codable, Sendable {
+public enum AurotroneCameraPTZOperation: String, Codable, Sendable {
     case set
     case move
     case home
 }
 
-public struct OCameraPTZAxisValues: Codable, Sendable, Equatable {
+public struct AurotroneCameraPTZAxisValues: Codable, Sendable, Equatable {
     public var panDegrees: Double?
     public var tiltDegrees: Double?
     public var zoomPercent: Double?
@@ -30,7 +30,7 @@ public struct OCameraPTZAxisValues: Codable, Sendable, Equatable {
     }
 }
 
-public struct OCameraPTZStatusParams: Codable, Sendable, Equatable {
+public struct AurotroneCameraPTZStatusParams: Codable, Sendable, Equatable {
     public var deviceId: String
 
     public init(deviceId: String) {
@@ -38,17 +38,17 @@ public struct OCameraPTZStatusParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct OCameraPTZControlParams: Codable, Sendable, Equatable {
+public struct AurotroneCameraPTZControlParams: Codable, Sendable, Equatable {
     public var deviceId: String
-    public var operation: OCameraPTZOperation
-    public var target: OCameraPTZAxisValues?
-    public var delta: OCameraPTZAxisValues?
+    public var operation: AurotroneCameraPTZOperation
+    public var target: AurotroneCameraPTZAxisValues?
+    public var delta: AurotroneCameraPTZAxisValues?
 
     public init(
         deviceId: String,
-        operation: OCameraPTZOperation,
-        target: OCameraPTZAxisValues? = nil,
-        delta: OCameraPTZAxisValues? = nil)
+        operation: AurotroneCameraPTZOperation,
+        target: AurotroneCameraPTZAxisValues? = nil,
+        delta: AurotroneCameraPTZAxisValues? = nil)
     {
         self.deviceId = deviceId
         self.operation = operation
@@ -57,33 +57,33 @@ public struct OCameraPTZControlParams: Codable, Sendable, Equatable {
     }
 }
 
-public enum OCameraFacing: String, Codable, Sendable {
+public enum AurotroneCameraFacing: String, Codable, Sendable {
     case back
     case front
 }
 
-public enum OCameraImageFormat: String, Codable, Sendable {
+public enum AurotroneCameraImageFormat: String, Codable, Sendable {
     case jpg
     case jpeg
 }
 
-public enum OCameraVideoFormat: String, Codable, Sendable {
+public enum AurotroneCameraVideoFormat: String, Codable, Sendable {
     case mp4
 }
 
-public struct OCameraSnapParams: Codable, Sendable, Equatable {
-    public var facing: OCameraFacing?
+public struct AurotroneCameraSnapParams: Codable, Sendable, Equatable {
+    public var facing: AurotroneCameraFacing?
     public var maxWidth: Int?
     public var quality: Double?
-    public var format: OCameraImageFormat?
+    public var format: AurotroneCameraImageFormat?
     public var deviceId: String?
     public var delayMs: Int?
 
     public init(
-        facing: OCameraFacing? = nil,
+        facing: AurotroneCameraFacing? = nil,
         maxWidth: Int? = nil,
         quality: Double? = nil,
-        format: OCameraImageFormat? = nil,
+        format: AurotroneCameraImageFormat? = nil,
         deviceId: String? = nil,
         delayMs: Int? = nil)
     {
@@ -96,18 +96,18 @@ public struct OCameraSnapParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct OCameraClipParams: Codable, Sendable, Equatable {
-    public var facing: OCameraFacing?
+public struct AurotroneCameraClipParams: Codable, Sendable, Equatable {
+    public var facing: AurotroneCameraFacing?
     public var durationMs: Int?
     public var includeAudio: Bool?
-    public var format: OCameraVideoFormat?
+    public var format: AurotroneCameraVideoFormat?
     public var deviceId: String?
 
     public init(
-        facing: OCameraFacing? = nil,
+        facing: AurotroneCameraFacing? = nil,
         durationMs: Int? = nil,
         includeAudio: Bool? = nil,
-        format: OCameraVideoFormat? = nil,
+        format: AurotroneCameraVideoFormat? = nil,
         deviceId: String? = nil)
     {
         self.facing = facing

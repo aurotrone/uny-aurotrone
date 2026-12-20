@@ -8,7 +8,7 @@ import type { AgentEventPayload } from "../../src/infra/agent-events.js";
 import { redactSensitiveText } from "../../src/logging/redact.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../../src/secrets/provider-env-vars.js";
 import { extractFirstTextBlock } from "../../src/shared/chat-message-content.js";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 
 export async function readCodexHarnessSessionId(params: {
   client: GatewayClient;
@@ -29,7 +29,7 @@ export function createCodexHarnessLiveInstance(
   token: string,
   authMode: "codex-auth" | "api-key" = "codex-auth",
 ) {
-  return createOTestInstance({
+  return createAurotroneTestInstance({
     name: "live-codex-harness",
     state: { layout: "state-only" },
     gatewayToken: token,

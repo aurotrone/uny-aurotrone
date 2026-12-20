@@ -81,7 +81,7 @@ export function projectTranscriptRecovery(
           )
         : undefined;
       if (message && source) {
-        const { oResponsesInputReplay: _replay, ...display } = message;
+        const { aurotroneResponsesInputReplay: _replay, ...display } = message;
         props.displayFacts?.forRow(messageId)?.write({
           recoveredMessage: {
             source: extractTextCached(source) ?? "",
@@ -97,7 +97,7 @@ export function projectTranscriptRecovery(
       ...(props.messages.some(
         (message) =>
           resolveSourceMessageId(message) === messageId &&
-          asNullableRecord(asNullableRecord(message)?.["__o"])?.reason === "oversized",
+          asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.reason === "oversized",
       )
         ? { maxChars: CHAT_MESSAGE_MAX_CHARS }
         : {}),

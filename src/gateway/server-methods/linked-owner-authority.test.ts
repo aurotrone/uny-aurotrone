@@ -1,20 +1,20 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { saveSkillLibrary } from "../../skills/library/service.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setCanonicalUserProfileRole } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   cleanupSessionStateForTest,
   useSessionStoreTempDirs,
 } from "../../test-utils/session-state-cleanup.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "../o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "../aurotrone-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
@@ -23,8 +23,8 @@ import type { GatewayWsClient } from "../server/ws-types.js";
 import { prepareSkillLibrarySessionCreation } from "../skill-library-session.js";
 
 const temps = useSessionStoreTempDirs(afterAll, "linked-owner-library-");
-const OWNER: OIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"3c".repeat(32)}` };
-const cfg: OConfig = {
+const OWNER: AurotroneIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"3c".repeat(32)}` };
+const cfg: AurotroneConfig = {
   gateway: {
     roles: {
       default: "talker",
@@ -37,11 +37,11 @@ const cfg: OConfig = {
 let stateDir: string | undefined;
 
 beforeEach(() => {
-  setOIdTunnelPrincipalLookup((peerKey) => (peerKey === OWNER.peerKey ? OWNER : undefined));
+  setAurotroneIdTunnelPrincipalLookup((peerKey) => (peerKey === OWNER.peerKey ? OWNER : undefined));
 });
 
 afterEach(async () => {
-  setOIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
   if (stateDir) {
     await cleanupSessionStateForTest({ stateDir });
     stateDir = undefined;
@@ -68,14 +68,14 @@ it("seeds a linked owner's new session with the person's library skills", async 
       expectedRevision: null,
     },
   );
-  const socket = (principal?: OIdTunnelPrincipal) =>
+  const socket = (principal?: AurotroneIdTunnelPrincipal) =>
     ({
       connId: "c1",
       connect: { role: "operator", scopes: ["operator.admin"] },
       authenticatedUserProfile: { profileId: person.id },
-      internal: principal ? { oIdPrincipal: principal } : {},
+      internal: principal ? { aurotroneIdPrincipal: principal } : {},
     }) as unknown as Parameters<typeof prepareSkillLibrarySessionCreation>[0];
-  const seeded = async (principal?: OIdTunnelPrincipal) =>
+  const seeded = async (principal?: AurotroneIdTunnelPrincipal) =>
     (await prepareSkillLibrarySessionCreation(socket(principal), cfg, { via: "create" } as never))
       .skillLibrarySelections ?? [];
   expect((await seeded(OWNER)).map((pin) => pin.skillId)).toEqual([saved.entry.skillId]);
@@ -83,9 +83,9 @@ it("seeds a linked owner's new session with the person's library skills", async 
 });
 
 it("keeps a linked owner's accepted work when the person's stored role changes", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const person = ensureProfileForEmail("linked-owner-run@example.test");
-    const runConfig: OConfig = {
+    const runConfig: AurotroneConfig = {
       gateway: {
         roles: {
           default: "admin",
@@ -100,7 +100,7 @@ it("keeps a linked owner's accepted work when the person's stored role changes",
       getRuntimeConfig: () => runConfig,
       getCommittedRuntimeConfig: () => runConfig,
     });
-    const capture = async (principal?: OIdTunnelPrincipal) =>
+    const capture = async (principal?: AurotroneIdTunnelPrincipal) =>
       expectDefined(
         await prepareGatewayOperatorRunAuthority({
           client: {
@@ -110,7 +110,7 @@ it("keeps a linked owner's accepted work when the person's stored role changes",
               minProtocol: 1,
               maxProtocol: 1,
               client: {
-                id: "o-control-ui",
+                id: "aurotrone-control-ui",
                 version: "dev",
                 platform: "test",
                 mode: "webchat",
@@ -124,7 +124,7 @@ it("keeps a linked owner's accepted work when the person's stored role changes",
               operatorRoleActor: principal
                 ? { kind: "system" }
                 : { kind: "operator", profileId: person.id },
-              ...(principal ? { oIdPrincipal: principal } : {}),
+              ...(principal ? { aurotroneIdPrincipal: principal } : {}),
             },
           } as unknown as GatewayWsClient,
           context,

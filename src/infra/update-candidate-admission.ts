@@ -10,7 +10,7 @@ import {
   redactSupportString,
 } from "../logging/diagnostic-support-redaction.js";
 import { tryReadJson } from "./json-files.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 import {
   isUpdateAdmissionAuthorityEnvKey,
   parseUpdateAdmissionContext,
@@ -49,7 +49,7 @@ async function readUpdateAdmissionProtocol(candidateRoot: string): Promise<1 | u
   });
   return isRecord(manifest) &&
     isRecord(manifest.aurotrone) &&
-    manifest.o.updateAdmissionProtocol === UPDATE_ADMISSION_PROTOCOL
+    manifest.aurotrone.updateAdmissionProtocol === UPDATE_ADMISSION_PROTOCOL
     ? UPDATE_ADMISSION_PROTOCOL
     : undefined;
 }
@@ -101,7 +101,7 @@ export async function runUpdateCandidateAdmission(params: {
       return fallback("missing-entrypoint");
     }
     return await withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: "o-update-admission-" },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-update-admission-" },
       async ({ dir }): Promise<UpdateCandidateAdmissionResult> => {
         const contextPath = path.join(dir, "context.json");
         const locator = (value: string) =>

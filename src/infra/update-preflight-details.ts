@@ -1,7 +1,7 @@
 export const UPDATE_CANDIDATE_STARTUP_FAILURES = [
-  [/\bInvalid config at |\bO config is invalid\b/u, "Invalid configuration field"],
+  [/\bInvalid config at |\bAurotrone config is invalid\b/u, "Invalid configuration field"],
   [
-    /\bO state database schema migration required\b|\bgateway requires (?:state migration|offline media migration|state database schema migration|cron run history migration)\b|\bO agent database .+; run aurotrone doctor --fix to migrate persisted media before using it\./u,
+    /\bAurotrone state database schema migration required\b|\bgateway requires (?:state migration|offline media migration|state database schema migration|cron run history migration)\b|\bAurotrone agent database .+; run aurotrone doctor --fix to migrate persisted media before using it\./u,
     "schema migration required",
   ],
   [
@@ -59,7 +59,7 @@ export const UPDATE_PREFLIGHT_DETAILS = {
   "handoff-preparation-failed":
     "The update handoff could not be prepared. Run aurotrone triage or retry aurotrone update from an external terminal to diagnose the recorded failure.",
   "npm-EACCES":
-    "Check the npm global prefix and run the update as its owning account: https://docs.o.ai/cli/update.",
+    "Check the npm global prefix and run the update as its owning account: https://docs.aurotrone.ai/cli/update.",
   "npm-ENOSPC": "Free disk space on the npm prefix and cache volumes, then retry the update.",
   "npm-ETARGET":
     "Run npm cache verify, check the configured npm registry/mirror, and run npm view <spec> version before retrying the update.",
@@ -106,7 +106,7 @@ export const UPDATE_PREFLIGHT_DETAILS = {
   "task-ownership-unverified":
     "Scheduled Task ownership could not be verified. Inspect the task's autostart state through its service owner, then retry aurotrone update.",
   "backup-sqlite-probe-timeout":
-    "Checking backup files for SQLite headers timed out (ETIMEDOUT) before the update. Preserve a verified backup and follow the manual package-manager update: https://docs.o.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun",
+    "Checking backup files for SQLite headers timed out (ETIMEDOUT) before the update. Preserve a verified backup and follow the manual package-manager update: https://docs.aurotrone.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun",
   "backup-sqlite-probe-failed":
     "Backup files could not be checked for SQLite headers before the update. Check read access to the state directory and close programs using it, then retry.",
   "plugin-migration-obligations-changed":

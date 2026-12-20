@@ -107,10 +107,10 @@ describe("native manager identity", () => {
 
   it("names both installations when the admitted Gateway command moves to another install", () =>
     withServiceHome(async (home) => {
-      const otherRoot = path.join(home, "other-o");
+      const otherRoot = path.join(home, "other-aurotrone");
       await fs.mkdir(otherRoot);
       await fs.writeFile(path.join(otherRoot, "package.json"), '{"name":"aurotrone"}');
-      await fs.writeFile(path.join(otherRoot, "o.mjs"), "");
+      await fs.writeFile(path.join(otherRoot, "aurotrone.mjs"), "");
       const service = mockService(home, () => 2001);
       const before = await inspect();
       expect(before.serviceUpdateVerdict?.kind).toBe("owned");
@@ -120,7 +120,7 @@ describe("native manager identity", () => {
       for (const message of [
         `Update install root: ${process.cwd()}`,
         `Gateway install root: ${otherRoot}`,
-        `Update binary: ${path.join(process.cwd(), "o.mjs")}`,
+        `Update binary: ${path.join(process.cwd(), "aurotrone.mjs")}`,
         "Different installations: align PATH",
         "aurotrone gateway status --deep",
       ]) {
@@ -185,7 +185,7 @@ it.each([
     vi.spyOn(process, "geteuid").mockReturnValue(uid);
     vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
     const root = await fs.realpath(process.cwd());
-    const unitName = update ? "o-production@worker.service" : "o.service";
+    const unitName = update ? "aurotrone-production@worker.service" : "aurotrone.service";
     const restartCommand = `sudo systemctl restart ${unitName}`;
     const service = createMockGatewayService();
     mocks.service.mockReturnValue(service);
@@ -324,7 +324,7 @@ describe("service fingerprint", () => {
         const env = {
           HOME: home,
           AUROTRONE_SYSTEMD_UNIT: unit,
-          AUROTRONE_LAUNCHD_LABEL: "ai.o.discovered",
+          AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.discovered",
         };
         const service = mockMaintenanceService(home);
         vi.spyOn(gatewayBindings, "discoverManagedGatewayBindings").mockResolvedValue([{ env }]);
@@ -342,7 +342,7 @@ describe("service fingerprint", () => {
           },
           runtime: { status: "running", pid: fixtureGatewayPid, systemd: { unit } },
         };
-        const target = "gui/501/ai.o.loaded";
+        const target = "gui/501/ai.aurotrone.loaded";
         const sourcePath = path.join(home, "retained.plist");
         if (launchd) {
           vi.spyOn(gatewayBindings, "readManagedGatewayBindingState").mockResolvedValue({
@@ -391,7 +391,7 @@ describe("service fingerprint", () => {
         const summary = renderUpdateRunSummary(run);
         expect(failure.reason).toBe("runtime-artifact-publication");
         expect(summary).toContain(
-          launchd ? 'Gateway "ai.o.loaded" still uses' : 'Gateway "rescue" still uses',
+          launchd ? 'Gateway "ai.aurotrone.loaded" still uses' : 'Gateway "rescue" still uses',
         );
         expect(summary).toMatch(/Stop that Gateway.*retry the update.*start it/);
         for (const diagnostic of [
@@ -429,7 +429,7 @@ describe("service fingerprint", () => {
       mockProcessPlatform(platform);
       const windows = platform === "win32";
       const startup = "C:\\Startup\\Gateway.vbs";
-      const unit = "o-gateway-selected.service";
+      const unit = "aurotrone-gateway-selected.service";
       const observedUnit = scenario === "other native unit" ? "custom-sibling.service" : unit;
       const selectedEnv: Record<string, string> = { HOME: home, AUROTRONE_PROFILE: "selected" };
       if (!windows) {
@@ -618,7 +618,7 @@ describe("service fingerprint", () => {
     withServiceHome(async (home) => {
       mockProcessPlatform("darwin");
       const directory = path.join(home, "Library", "LaunchAgents");
-      const pathname = path.join(directory, "ai.o.sibling.plist");
+      const pathname = path.join(directory, "ai.aurotrone.sibling.plist");
       await fs.mkdir(directory, { recursive: true });
       await fs.writeFile(pathname, "<plist><dict/></plist>");
       const collect = serviceFiles.collectServiceFiles;

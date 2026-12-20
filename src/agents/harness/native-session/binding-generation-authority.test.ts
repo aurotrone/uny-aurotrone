@@ -7,7 +7,7 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import { withPluginRuntimePluginScope } from "../../../plugins/runtime/gateway-request-scope.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
-import { createOTestState } from "../../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   prepareNativeSessionGenerationAuthority,
   reclaimNativeSessionGenerationWithAuthority,
@@ -76,7 +76,7 @@ describe("native session binding generation authority", () => {
   const superseded = "Session generation is no longer current";
 
   beforeEach(async ({ onTestFinished }) => {
-    const fixture = await createOTestState({
+    const fixture = await createAurotroneTestState({
       prefix: "native-generation-",
       layout: "state-only",
       applyEnv: false,

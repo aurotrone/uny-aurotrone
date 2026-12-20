@@ -1,7 +1,7 @@
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   OutboundDeliveryError,
   PlatformMessageNotDispatchedError,
@@ -41,7 +41,7 @@ vi.mock("../../channels/plugins/index.js", () => ({
 }));
 
 function createVisibleChatAcpCoordinator(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   dispatcher: ReplyDispatcher = createDispatcher(),
   routed = true,
   abortSignal?: AbortSignal,
@@ -261,7 +261,7 @@ describe("ACP routed delivery custody", () => {
       const coordinator = await createVisibleChatAcpCoordinator(createAcpTestConfig(), dispatcher);
       const payload = markReplyPayloadAsTtsSupplement({
         text: "hello",
-        mediaUrl: "/tmp/o-media/acp-tts.ogg",
+        mediaUrl: "/tmp/aurotrone-media/acp-tts.ogg",
         audioAsVoice: true,
       });
 

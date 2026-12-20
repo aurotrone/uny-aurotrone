@@ -38,13 +38,13 @@ export function readEngineAnchor(
 ) {
   try {
     return projection === "schema"
-      ? [db.prepare("SELECT schema FROM o_engine_anchor LIMIT 1").get()]
-      : db.prepare("SELECT store_id, engine, schema FROM o_engine_anchor").all();
+      ? [db.prepare("SELECT schema FROM aurotrone_engine_anchor LIMIT 1").get()]
+      : db.prepare("SELECT store_id, engine, schema FROM aurotrone_engine_anchor").all();
   } catch (error) {
     if (
       requireTable ||
       !(error instanceof Error) ||
-      error.message !== "no such table: o_engine_anchor"
+      error.message !== "no such table: aurotrone_engine_anchor"
     ) {
       throw error;
     }
@@ -125,7 +125,7 @@ export function openEngineStore(ref: {
     }
     if (!inspection.hasEngineAnchor) {
       anchor.exec(
-        "CREATE TABLE IF NOT EXISTS o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
       );
     }
     const rows = readEngineAnchor(anchor, "identity", true) ?? [];
@@ -149,7 +149,7 @@ export function openEngineStore(ref: {
     const namespace = postgresStoreNamespace(ref.input!.schemaPrefix, schema.id, storeId);
     anchor
       .prepare(
-        "INSERT INTO o_engine_anchor (store_id, engine, schema) VALUES (?, 'postgres', ?)",
+        "INSERT INTO aurotrone_engine_anchor (store_id, engine, schema) VALUES (?, 'postgres', ?)",
       )
       .run(storeId, namespace);
     ref.onFreshAnchor?.(anchor);
@@ -211,7 +211,7 @@ export function openEngineStore(ref: {
           let meta;
           try {
             meta = db
-              .prepare("SELECT version, store_id FROM o_schema_meta WHERE store = ?")
+              .prepare("SELECT version, store_id FROM aurotrone_schema_meta WHERE store = ?")
               .get(schema.id);
           } catch (cause) {
             throw new Error(

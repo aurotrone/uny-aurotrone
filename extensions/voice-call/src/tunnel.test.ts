@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Replace the SDK spawn boundary without loading its process owners and workers.
-vi.mock("o/plugin-sdk/process-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({
   spawnOomScoreAdjusted: mocks.spawn,
 }));
 

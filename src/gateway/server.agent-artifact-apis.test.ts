@@ -11,11 +11,11 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import {
   attachManagedOutgoingMediaToMessage,
@@ -156,9 +156,9 @@ describe("Gateway agent and artifact APIs", () => {
   it("composes agent, environment, and artifact RPCs over one real Gateway", async () => {
     const envSnapshot = captureEnv([...ENV_KEYS]);
     cleanup.push(async () => {
-      closeOAgentDatabasesForTest();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      closeAurotroneAgentDatabasesForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       envSnapshot.restore();
     });
 
@@ -412,7 +412,7 @@ describe("Gateway agent and artifact APIs", () => {
         role: "assistant",
         content: managedBlocks,
         timestamp: Date.now(),
-        __o: {
+        __aurotrone: {
           id: messageId,
           seq: 1,
         },
@@ -508,7 +508,7 @@ describe("Gateway agent and artifact APIs", () => {
         role: "user",
         content: "Please review this screenshot.",
         timestamp: appendAt + 1,
-        __o: {
+        __aurotrone: {
           media: [
             {
               url: "media://inbound/upload---0b6f3d7e.png",
@@ -539,7 +539,7 @@ describe("Gateway agent and artifact APIs", () => {
         messages: Array<{
           role: string;
           content: unknown;
-          __o?: { id?: string; seq?: number };
+          __aurotrone?: { id?: string; seq?: number };
         }>;
         sessionId: string;
         truncated?: boolean;
@@ -547,13 +547,13 @@ describe("Gateway agent and artifact APIs", () => {
     }>("artifacts.list", { sessionKey });
     expect(attachments.truncated).toBeUndefined();
     expect(attachments.sessionId).toBe(sessionId);
-    expect(attachments.messages.map((message) => message["__o"]?.seq)).toEqual([1, 3, 4]);
+    expect(attachments.messages.map((message) => message["__aurotrone"]?.seq)).toEqual([1, 3, 4]);
     const [managed, upload, directive] = attachments.messages;
     expect(managed?.content).toHaveLength(2);
     expect(upload).toMatchObject({
       role: "user",
       content: [],
-      __o: { media: [expect.objectContaining({ fileName: "upload.png" })] },
+      __aurotrone: { media: [expect.objectContaining({ fileName: "upload.png" })] },
     });
     expect(directive?.content).toEqual([
       { type: "text", text: `MEDIA:${path.join(mainWorkspace, "report.pdf")}` },

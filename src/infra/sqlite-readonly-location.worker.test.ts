@@ -87,7 +87,7 @@ async function expectWorkerFailure(
     Object.setPrototypeOf(
       {
         ...process,
-        argv: [process.execPath, "worker", "--o-sqlite-readonly-child", mode, "/db"],
+        argv: [process.execPath, "worker", "--aurotrone-sqlite-readonly-child", mode, "/db"],
         stdin: new PassThrough(),
         stdout: new PassThrough(),
       },

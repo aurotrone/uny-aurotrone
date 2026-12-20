@@ -6,9 +6,9 @@ import {
   randomBytes,
   signStatement,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { DiscoveryRequestError } from "./discovery-client.js";
-import { linkedAuro, nowSeconds } from "./o-id.test-support.js";
+import { linkedAuro, nowSeconds } from "./aurotrone-id.test-support.js";
 import { isRetryableDiscoveryError, publishAuro } from "./publisher.js";
 
 async function setup(publishedBindingSeq: number, pending = false) {

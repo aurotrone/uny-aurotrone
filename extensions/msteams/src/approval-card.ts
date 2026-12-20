@@ -1,17 +1,17 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
 import type {
   ApprovalMetadataView,
   ChannelApprovalKind,
   ExpiredApprovalView,
   PendingApprovalView,
   ResolvedApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   formatApprovalDecisionLabel,
   formatChannelApprovalResolvedLabel,
   type ExecApprovalDecision,
-} from "o/plugin-sdk/approval-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { msTeamsApprovalControls } from "./approval-card-actions.js";
 
 export type MSTeamsApprovalActionToken = {
@@ -103,7 +103,7 @@ export function buildMSTeamsPendingApprovalCard(params: {
     return {
       type: "Action.Submit",
       title: label,
-      data: { oAction: "approval", token },
+      data: { aurotroneAction: "approval", token },
     };
   });
   const remainingSeconds = Math.max(0, Math.ceil((view.expiresAtMs - nowMs) / 1000));

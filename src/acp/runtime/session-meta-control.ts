@@ -1,9 +1,9 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateReadContext } from "../../state/o-state-worker-context.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "../../state/aurotrone-state-worker-context.js";
 import { resolveAcpSessionControlOwner } from "./session-control-owner.js";
 import type {
   AcpSessionRuntimeLocator,
@@ -27,7 +27,7 @@ type AcpSessionControlReadResult = {
 };
 
 type AcpSessionControlReadParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   assertCurrent?: () => void;
@@ -35,9 +35,9 @@ type AcpSessionControlReadParams = {
 
 type PreparedAcpSessionControlRead = {
   initialRead: AcpSessionControlReadResult;
-  readCurrent(cfg: OConfig): Promise<AcpSessionControlReadResult>;
-  assertCurrent(cfg: OConfig): void;
-  assertAcpCurrent?(cfg: OConfig, runtimeLocator?: AcpSessionRuntimeLocator): void;
+  readCurrent(cfg: AurotroneConfig): Promise<AcpSessionControlReadResult>;
+  assertCurrent(cfg: AurotroneConfig): void;
+  assertAcpCurrent?(cfg: AurotroneConfig, runtimeLocator?: AcpSessionRuntimeLocator): void;
   release(): void;
 };
 
@@ -52,8 +52,8 @@ export function prepareAcpSessionControlRead(
 async function prepareAcpSessionControlReadOwned(params: AcpSessionControlReadParams) {
   const captured = await captureAcpSessionReadContext(params);
   const target = resolveSessionStorePathForAcp({ ...params, ...captured });
-  const databasePath = resolveOStateSqlitePath(captured.env);
-  const shared = captureOStateReadContext(databasePath);
+  const databasePath = resolveAurotroneStateSqlitePath(captured.env);
+  const shared = captureAurotroneStateReadContext(databasePath);
   const { prepareSessionMutationFacts, SessionMutationFactsUnavailableError } =
     await import("../../gateway/session-sharing-preparation.js");
   captured.assertCurrent();
@@ -73,7 +73,7 @@ async function prepareAcpSessionControlReadOwned(params: AcpSessionControlReadPa
     active = false;
     facts.release();
   };
-  const assertCurrent = (cfg: OConfig) => {
+  const assertCurrent = (cfg: AurotroneConfig) => {
     if (!active) {
       throw new SessionMutationFactsUnavailableError();
     }
@@ -115,7 +115,7 @@ async function prepareAcpSessionControlReadOwned(params: AcpSessionControlReadPa
     }
     return current;
   };
-  const readCurrent = async (cfg: OConfig): Promise<AcpSessionControlReadResult> => {
+  const readCurrent = async (cfg: AurotroneConfig): Promise<AcpSessionControlReadResult> => {
     assertCurrent(cfg);
     const read = await withAcpSessionEntryRead(
       {
@@ -192,7 +192,7 @@ async function prepareAcpSessionControlReadOwned(params: AcpSessionControlReadPa
     return {
       initialRead,
       readCurrent,
-      assertCurrent: (cfg: OConfig) => {
+      assertCurrent: (cfg: AurotroneConfig) => {
         assertCurrent(cfg);
       },
       release,

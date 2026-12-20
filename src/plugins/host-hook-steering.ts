@@ -5,7 +5,7 @@ import {
 } from "../config/sessions/paths.js";
 import { readSessionSubmittedInput } from "../config/sessions/session-accessor.pending-inputs.js";
 import { resolveSessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.transcript-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureSessionTarget } from "../sessions/session-controller.lifecycle.js";
 import { getSessionControllerOperation } from "../sessions/session-controller.state.js";
 import { steerSessionControllerOperation } from "../sessions/session-controller.steer.js";
@@ -17,7 +17,7 @@ import { normalizePersistedSteerTargetRunId } from "../sessions/user-turn-transc
 import type { PluginActiveRunSteerParams, PluginActiveRunSteerResult } from "./plugin-api.types.js";
 
 export async function steerPluginActiveRun(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   pluginId: string;
   pluginName?: string;
   input: PluginActiveRunSteerParams;
@@ -58,7 +58,7 @@ export async function steerPluginActiveRun(params: {
     );
     params.assertCurrent();
     if (submitted) {
-      const runId = normalizePersistedSteerTargetRunId(submitted["__o"]?.steerTargetRunId);
+      const runId = normalizePersistedSteerTargetRunId(submitted["__aurotrone"]?.steerTargetRunId);
       return runId ? { steered: true, runId } : { steered: false, reason: "duplicate" };
     }
   }
@@ -69,8 +69,8 @@ export async function steerPluginActiveRun(params: {
     display: false,
     senderIsOwner: false,
   });
-  message["__o"] = {
-    ...message["__o"],
+  message["__aurotrone"] = {
+    ...message["__aurotrone"],
     pluginSteering: {
       pluginId: params.pluginId,
       ...(params.pluginName ? { pluginName: params.pluginName } : {}),

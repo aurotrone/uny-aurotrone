@@ -21,7 +21,7 @@ function readDisplayMentionsOutsideCode(
 
 function readChannelMentionSource(value: unknown) {
   const message = asOptionalRecord(value);
-  const metadata = asOptionalRecord(message?.["__o"]);
+  const metadata = asOptionalRecord(message?.["__aurotrone"]);
   const origin = decodeRequesterOrigin(metadata?.requesterOrigin);
   const transport = asOptionalRecord(metadata?.transport);
   const channelId = transport?.channel;

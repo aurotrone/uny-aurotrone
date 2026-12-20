@@ -1,7 +1,7 @@
 import "../../test/dom.setup.ts";
 import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { replaceCard, setWorkboardCards } from "../../lib/workboard/card-state.ts";

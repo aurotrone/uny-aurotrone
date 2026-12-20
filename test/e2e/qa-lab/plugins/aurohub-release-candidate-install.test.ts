@@ -90,7 +90,7 @@ for (const [
   expectedModelName,
 ] of modelCases) {
   it(`writes blocked evidence with ${name}`, async () => {
-    const artifactBase = tempDirs.make("o-aurohub-release-evidence-");
+    const artifactBase = tempDirs.make("aurotrone-aurohub-release-evidence-");
     const missingTarballEnv = "AUROTRONE_TEST_MISSING_RELEASE_CANDIDATE_TARBALL";
     vi.stubEnv(missingTarballEnv, "");
     vi.stubEnv("OPENAI_API_KEY", "");

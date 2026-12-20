@@ -8,10 +8,10 @@ import {
   applyProviderConnectionConfig,
   createAliasOnlyPresetAppliers,
   OPENCODE_ZEN_DEFAULT_MODEL,
-  type OConfig,
+  type AurotroneConfig,
 } from "./provider-onboard.js";
 
-function withDefaults(defaults: NonNullable<OConfig["agents"]>["defaults"]): OConfig {
+function withDefaults(defaults: NonNullable<AurotroneConfig["agents"]>["defaults"]): AurotroneConfig {
   return { agents: { defaults } };
 }
 

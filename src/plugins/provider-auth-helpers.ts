@@ -11,7 +11,7 @@ import {
 } from "../agents/auth-profiles/profiles.js";
 import { resolveSharedMainAuthAgentDir } from "../agents/auth-profiles/shared-main-dir.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   coerceSecretRef,
   DEFAULT_SECRET_PROVIDER_ALIAS,
@@ -27,12 +27,12 @@ import { resolveDefaultProviderEnvVar } from "./provider-auth-ref.js";
 import type { SecretInputMode } from "./provider-auth-types.js";
 import { warnPluginSdkDeprecation } from "./sdk-deprecation.js";
 
-const resolveAuthAgentDir = (agentDir?: string, config?: OConfig) =>
+const resolveAuthAgentDir = (agentDir?: string, config?: AurotroneConfig) =>
   agentDir ?? resolveDefaultAgentDir(config ?? {});
 
 export type ApiKeyStorageOptions = {
   secretInputMode?: SecretInputMode;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 export type WriteOAuthCredentialsOptions = {
@@ -45,7 +45,7 @@ function buildEnvSecretRef(id: string): SecretRef {
   return { source: "env", provider: DEFAULT_SECRET_PROVIDER_ALIAS, id };
 }
 
-function resolveProviderDefaultEnvSecretRef(provider: string, config?: OConfig): SecretRef {
+function resolveProviderDefaultEnvSecretRef(provider: string, config?: AurotroneConfig): SecretRef {
   const envVar = resolveDefaultProviderEnvVar(provider, config);
   if (!envVar) {
     throw new Error(
@@ -149,7 +149,7 @@ export async function upsertApiKeyProfileAsync(
 }
 
 export function applyAuthProfileConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     profileId: string;
     provider: string;
@@ -162,7 +162,7 @@ export function applyAuthProfileConfig(
      */
     preferProfileFirst?: boolean;
   },
-): OConfig {
+): AurotroneConfig {
   return {
     ...cfg,
     auth: {
@@ -180,7 +180,7 @@ export function applyAuthProfileConfig(
   };
 }
 
-export function configReferencesAuthProfile(cfg: OConfig, profileId: string): boolean {
+export function configReferencesAuthProfile(cfg: AurotroneConfig, profileId: string): boolean {
   return (
     Boolean(cfg.auth?.profiles?.[profileId]) ||
     Object.values(cfg.auth?.order ?? {}).some((order) => order.includes(profileId)) ||
@@ -188,7 +188,7 @@ export function configReferencesAuthProfile(cfg: OConfig, profileId: string): bo
   );
 }
 
-export function removeAuthProfileConfig(cfg: OConfig, profileId: string): OConfig {
+export function removeAuthProfileConfig(cfg: AurotroneConfig, profileId: string): AurotroneConfig {
   if (!configReferencesAuthProfile(cfg, profileId)) {
     return cfg;
   }

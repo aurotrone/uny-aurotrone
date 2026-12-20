@@ -1,7 +1,7 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { resolveProviderConfigSecretInput } from "../agents/model-auth-provider-config.js";
 import { findConfiguredProviderModel } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createRedactingStreamWriter } from "../logging/redacting-stream.js";
 import { captureSecretRedactionRegistrySnapshot } from "../logging/secret-redaction-registry.js";
 import {
@@ -23,7 +23,7 @@ export type ConfiguredModelEgress = {
 };
 
 export type ConfiguredModelEgressOptions = {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string;
   model: string;
   signal?: AbortSignal;

@@ -1,10 +1,10 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { TelegramNetworkConfig } from "o/plugin-sdk/config-contracts";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { formatDurationPrecise, sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatDurationPrecise, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import { createTelegramBot } from "./bot.js";
 import type { TelegramTransport } from "./fetch.js";

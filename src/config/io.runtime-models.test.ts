@@ -5,15 +5,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resetModelsJsonReadyCacheForTest } from "../agents/models-config-state.test-support.js";
 import { CUSTOM_PROXY_MODELS_CONFIG } from "../agents/models-config.e2e-harness.js";
-import { ensureOModelsJson } from "../agents/models-config.js";
+import { ensureAurotroneModelsJson } from "../agents/models-config.js";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
   makeProvenancePlan,
   seedLegacyTemplateInstall,
@@ -23,8 +23,8 @@ import { resolveTemplateToolPolicyConsent } from "../templates/tool-policy-runti
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
     resetModelsJsonReadyCacheForTest();
     vi.unstubAllEnvs();
@@ -60,7 +60,7 @@ async function fixture() {
     agents: { entries: { [id]: agent } },
   };
   await fs.writeFile(path.join(state, "aurotrone.json"), JSON.stringify(config));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   const agentDir = path.join(state, "agents", "worker", "agent");
   return { config, agentDir, state };
@@ -73,7 +73,7 @@ it("loads cold config and Template consent without host provenance SQL", async (
   const { agentDir } = await fixture();
   const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
   const contents = await withPluginCache(createPluginCache(), async () => {
-    await ensureOModelsJson(undefined, agentDir);
+    await ensureAurotroneModelsJson(undefined, agentDir);
     return readModels(agentDir);
   });
   expect(contents).toEqual({
@@ -100,7 +100,7 @@ it("keeps source secret markers when the same runtime is republished before cont
     return { ...config, models: { providers: { "custom-proxy": { ...provider, apiKey } } } };
   };
   setRuntimeConfigSnapshot(config, sourceFor("MODEL_ORIGINAL_KEY"));
-  const pending = ensureOModelsJson(undefined, agentDir);
+  const pending = ensureAurotroneModelsJson(undefined, agentDir);
   setRuntimeConfigSnapshot(config, sourceFor("MODEL_REPLACEMENT_KEY"));
   await pending;
   expect((await readModels(agentDir)).providers["custom-proxy"].apiKey).toBe("MODEL_ORIGINAL_KEY");
@@ -109,7 +109,7 @@ it("keeps source secret markers when the same runtime is republished before cont
 it("retains the pinned model directory after an environment change", async () => {
   const { config, agentDir, state } = await fixture();
   setRuntimeConfigSnapshot(config);
-  const pending = ensureOModelsJson();
+  const pending = ensureAurotroneModelsJson();
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(state, "replacement-state"));
   await pending;
   expect(await readModels(agentDir)).toEqual({ providers: config.models?.providers });

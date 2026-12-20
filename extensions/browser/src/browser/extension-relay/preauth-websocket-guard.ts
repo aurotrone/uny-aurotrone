@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import { Duplex } from "node:stream";
-import type { RawData, WebSocket, WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import type { RawData, WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 
 export const MAX_WEBSOCKET_AUTH_MESSAGE_BYTES = 16 * 1024;
 const MAX_WEBSOCKET_PREAUTH_WIRE_BYTES = MAX_WEBSOCKET_AUTH_MESSAGE_BYTES + 1024;

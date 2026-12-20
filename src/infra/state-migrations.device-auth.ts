@@ -3,7 +3,7 @@ import path from "node:path";
 import { root } from "@aurotrone/fs-safe";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeDeviceAuthRole, normalizeDeviceAuthScopes } from "../shared/device-auth.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { importClientCredentialLegacy } from "./client-credential-legacy.js";
 import { resolveLegacyClientCredentialSources } from "./client-credential-paths.js";
 import {
@@ -261,7 +261,7 @@ async function migrateLegacyDeviceAuthSource(params: {
         counts = await runClientCredentialTransactionAsync(owner, () => {
           const db = owner.database;
           if (!readClientCredentialReceipt(db)) {
-            if (readClientCredentialFileIdentity(resolveOStateSqlitePath(env))) {
+            if (readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env))) {
               throw new Error(
                 "Prepare the shared credential migration before importing legacy tokens.",
               );

@@ -77,13 +77,13 @@ test("reuses verified Access identity across a document reload and WebSocket hel
         return response.text();
       };
       try {
-        expect(await document()).toContain("o-test-control-ui");
+        expect(await document()).toContain("aurotrone-test-control-ui");
         expect(transport).toHaveBeenCalledTimes(2);
-        expect(await document()).toContain("o-test-control-ui");
+        expect(await document()).toContain("aurotrone-test-control-ui");
         expect(transport).toHaveBeenCalledTimes(2);
         expect(
-          await document(`/__o__/session-entry?path=${encodeURIComponent(deepLink)}`),
-        ).toContain("o-test-control-ui");
+          await document(`/__aurotrone__/session-entry?path=${encodeURIComponent(deepLink)}`),
+        ).toContain("aurotrone-test-control-ui");
         expect(transport).toHaveBeenCalledTimes(2);
         const socket = await openWs(port, headers);
         try {

@@ -44,7 +44,7 @@ class BrowserScreencastClient {
   constructor(private readonly options: BrowserScreencastOptions) {
     const url = resolveGatewayWebSocketUrl(options.wsPath, options.gatewayUrl);
     this.socket =
-      (hasEmbedderTransport() ? window["__oTransport"]?.createWebSocket(url) : undefined) ??
+      (hasEmbedderTransport() ? window["__aurotroneTransport"]?.createWebSocket(url) : undefined) ??
       new WebSocket(url);
     this.socket.binaryType = "arraybuffer";
     const listenerOptions = { signal: this.events.signal };

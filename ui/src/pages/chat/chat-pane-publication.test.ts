@@ -37,7 +37,7 @@ describe("chat pane publication", () => {
     key: "agent:main:main",
     kind: "direct",
     updatedAt: 1,
-    worktree: { id: "garden-workspace", branch: "o/garden", repoRoot: "/synthetic/garden" },
+    worktree: { id: "garden-workspace", branch: "aurotrone/garden", repoRoot: "/synthetic/garden" },
   } as GatewaySessionRow;
 
   it.each(["removed-snapshot", "removed-fresh", "unavailable"] as const)(

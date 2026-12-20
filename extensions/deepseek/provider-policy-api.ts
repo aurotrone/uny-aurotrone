@@ -1,5 +1,5 @@
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-types";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-types";
 import { DEEPSEEK_MODEL_CATALOG } from "./models.js";
 
 const PREVIOUS_BUNDLED_COSTS: Record<string, ModelDefinitionConfig["cost"][]> = {

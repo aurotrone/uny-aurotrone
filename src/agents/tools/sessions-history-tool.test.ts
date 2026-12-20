@@ -150,7 +150,7 @@ function childHistoryFixture(name: string, replace = false) {
 
 beforeAll(() => {
   previousConfigPath = process.env.AUROTRONE_CONFIG_PATH;
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-sessions-history-redact-"));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sessions-history-redact-"));
   useLoggingConfig("redaction-off.json", { redactSensitive: "off" });
 });
 
@@ -309,7 +309,7 @@ it.each([{}, { queuedCount: 0 }, { queuedCount: 2 }])(
 );
 
 it("returns cancellation metadata without the stopped request on an anchored pending page", async () => {
-  const anchor = { role: "assistant", content: "Current reply", __o: { id: "anchor" } };
+  const anchor = { role: "assistant", content: "Current reply", __aurotrone: { id: "anchor" } };
   const cancelled = { id: "stopped", state: "cancelled", acceptedAt: 1, endCause: "user-stop" };
   const queued = { id: "next", state: "queued", acceptedAt: 2 };
   const interrupted = { id: "saved", state: "interrupted", acceptedAt: 3 };
@@ -323,12 +323,12 @@ it("returns cancellation metadata without the stopped request on an anchored pen
           message: {
             role: "user",
             content: [{ type: "text", text: "Draw a withdrawn sketch in /fixture/withdrawn.png" }],
-            __o: { media: [{ kind: "image", url: "media://inbound/withdrawn-sketch" }] },
+            __aurotrone: { media: [{ kind: "image", url: "media://inbound/withdrawn-sketch" }] },
           },
         },
         {
           ...queued,
-          message: { role: "user", content: "Draw the next sketch", __o: { media } },
+          message: { role: "user", content: "Draw the next sketch", __aurotrone: { media } },
         },
         { ...interrupted, message: { role: "user", content: "Inspect the saved sketch" } },
       ],
@@ -474,7 +474,7 @@ it("keeps the anchored message when the history byte cap trims neighbors", async
   const messages = Array.from({ length: 30 }, (_, index) => ({
     role: index % 2 === 0 ? "user" : "assistant",
     content: `message-${index + 1} ${"x".repeat(4_000)}`,
-    __o: { id: `message-${index + 1}`, seq: index + 1 },
+    __aurotrone: { id: `message-${index + 1}`, seq: index + 1 },
   }));
   const { tool } = historyFixture((request) => {
     const limit = (request.params as { limit?: number }).limit ?? messages.length;
@@ -503,21 +503,21 @@ it("paginates history with default filtering and explicit tool inclusion", async
     {
       role: "assistant",
       content: [visibleBlock],
-      __o: { seq: 7 },
+      __aurotrone: { seq: 7 },
     },
-    { role: "custom", customType: "notice", content: "visible notice", __o: { seq: 8 } },
+    { role: "custom", customType: "notice", content: "visible notice", __aurotrone: { seq: 8 } },
     {
       role: "assistant",
       content: "latest <tool_result>embedded tool text</tool_result>",
-      __o: { seq: 9 },
+      __aurotrone: { seq: 9 },
     },
   ];
   const messages = [
-    { role: "tool", content: "hidden", __o: { seq: 4 } },
-    { role: "toolResult", content: "also hidden", __o: { seq: 5 } },
+    { role: "tool", content: "hidden", __aurotrone: { seq: 4 } },
+    { role: "toolResult", content: "also hidden", __aurotrone: { seq: 5 } },
     {
       role: "custom",
-      customType: "o.nested-tool.v1",
+      customType: "aurotrone.nested-tool.v1",
       display: true,
       content: [
         { type: "toolCall", id: "nested-call", name: "read", arguments: {} },
@@ -528,7 +528,7 @@ it("paginates history with default filtering and explicit tool inclusion", async
           content: [{ type: "text", text: "nested output" }],
         },
       ],
-      __o: { seq: 6 },
+      __aurotrone: { seq: 6 },
     },
     {
       ...visibleMessages[0],
@@ -576,7 +576,7 @@ it("preserves the anchor and user text while stripping structured tool blocks", 
   const anchor = {
     role: "assistant",
     content: [{ type: "toolCall", id: "call", name: "read", arguments: {} }],
-    __o: { id: "tool-only" },
+    __aurotrone: { id: "tool-only" },
   };
   const text = { type: "text", text: "v".repeat(6000) };
   const result = { type: "tool_result", tool_use_id: "call", content: "hidden" };
@@ -617,7 +617,7 @@ it("omits Claude CLI tool blocks and signature-only thinking only for conversati
       reasoning,
       answer,
     ],
-    __o: { id: "claude-answer", importedFrom: "claude-cli" },
+    __aurotrone: { id: "claude-answer", importedFrom: "claude-cli" },
   };
   const { tool } = historyFixture({ messages: [imported] });
 
@@ -642,15 +642,15 @@ it.each([
     offset: 0,
     nextOffset: 2,
     messages: [
-      { role: "assistant", content: "projected sibling", __o: { seq: 8 } },
-      { role: "assistant", content: "latest", __o: { seq: 9 } },
+      { role: "assistant", content: "projected sibling", __aurotrone: { seq: 8 } },
+      { role: "assistant", content: "latest", __aurotrone: { seq: 9 } },
     ],
   },
   {
     name: "advancing past an already-returned row",
     offset: 4,
     nextOffset: 5,
-    messages: [{ role: "assistant", content: "visible", __o: { seq: 7 } }],
+    messages: [{ role: "assistant", content: "visible", __aurotrone: { seq: 7 } }],
   },
 ])("preserves the Gateway replay cursor: $name", async ({ messages, offset, nextOffset }) => {
   const pagination = { offset, nextOffset, hasMore: true, totalMessages: 10 };
@@ -784,7 +784,7 @@ it("replays locally omitted expanded rows without skipping source positions", as
   const messages = [1, 2, 3].map((seq) => ({
     role: "user",
     content: "x".repeat(40000),
-    __o: { id: "expanded-" + seq, seq },
+    __aurotrone: { id: "expanded-" + seq, seq },
   }));
   const { tool } = historyFixture((request) => {
     if (request.method !== "chat.history") {
@@ -814,7 +814,7 @@ it("replays locally omitted expanded rows without skipping source positions", as
 it("keeps indivisible oversized expanded text explicitly incomplete", async () => {
   const { tool } = historyFixture({
     messages: [
-      { role: "user", content: "🦊".repeat(30000), __o: { id: "large-visible", seq: 1 } },
+      { role: "user", content: "🦊".repeat(30000), __aurotrone: { id: "large-visible", seq: 1 } },
     ],
     offset: 0,
     totalMessages: 1,
@@ -869,7 +869,7 @@ it.each([false, true])(
       role: "toolResult",
       content: "done",
       details: { diff: "x".repeat(9_000) },
-      __o: { id: "edit" },
+      __aurotrone: { id: "edit" },
     };
     const first = sanitizeChatHistoryMessage(source).message;
     const projected = sanitizeChatHistoryMessage(first, clipText ? 2 : undefined).message;
@@ -880,7 +880,7 @@ it.each([false, true])(
       {
         role: "toolResult",
         content: clipText ? "do" : "done",
-        __o: { id: "edit", ...(clipText ? { truncated: true, reason: "display-cap" } : {}) },
+        __aurotrone: { id: "edit", ...(clipText ? { truncated: true, reason: "display-cap" } : {}) },
       },
     ]);
   },
@@ -896,7 +896,7 @@ it("counts only retained clipping in conversation-only mixed rows", async () => 
         { type: "tool_result", tool_use_id: "call", content: "x".repeat(70000) },
         { type: "text", text: clipProse ? "v".repeat(70000) : "Complete reply" },
       ],
-      __o: { id: "mixed" },
+      __aurotrone: { id: "mixed" },
     };
     const { tool } = historyFixture((request) => {
       if (request.method !== "chat.history") {
@@ -933,7 +933,7 @@ it("counts only retained clipping in conversation-only mixed rows", async () => 
 it.each(["display-cap", "oversized"])("retains upstream %s incompleteness", async (reason) => {
   const meta = { id: "upstream-clipped", truncated: true, reason };
   const { tool } = historyFixture({
-    messages: [{ role: "assistant", content: "x".repeat(64000), __o: meta }],
+    messages: [{ role: "assistant", content: "x".repeat(64000), __aurotrone: meta }],
   });
   const details = await readHistory(tool, {
     maxChars: 64000,
@@ -946,7 +946,7 @@ it("marks a locally split source-row group incomplete rather than silently skipp
   const messages = [1, 2, 3].map((id) => ({
     role: "assistant",
     content: "x".repeat(40000),
-    __o: { id: "sibling-" + id, seq: 1 },
+    __aurotrone: { id: "sibling-" + id, seq: 1 },
   }));
   const { tool } = historyFixture({ messages, offset: 0, totalMessages: 1, hasMore: false });
   const details = await readHistory(tool, { offset: 0, maxChars: 64000 });
@@ -1030,7 +1030,7 @@ it("does not shrink reasoning and tool previews when visible text is shortened",
 it("preserves nested tool-result content at the upstream preview bound", async () => {
   const source = {
     role: "custom",
-    customType: "o.nested-tool.v1",
+    customType: "aurotrone.nested-tool.v1",
     content: [{ type: "toolResult", content: [{ type: "text", text: "n".repeat(20000) }] }],
   };
   const { tool } = await projectedHistoryFixture(source);

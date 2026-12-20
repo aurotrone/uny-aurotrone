@@ -260,7 +260,7 @@ async function regionBoxes(page: Page) {
 async function inspectWarmCache(page: Page, sessionKey: string, removeTarget = false) {
   return await page.evaluate(
     async ({ key, removeTarget: shouldRemoveTarget }) => {
-      const name = "o-chat-snapshots";
+      const name = "aurotrone-chat-snapshots";
       if (!(await indexedDB.databases()).some((database) => database.name === name)) {
         return { targetSnapshots: 0, snapshots: 0, sidebarSnapshots: 0 };
       }
@@ -371,7 +371,7 @@ async function inspectWarmCache(page: Page, sessionKey: string, removeTarget = f
             state: document.querySelector("aside.sidebar")?.getAttribute("data-snapshot-state"),
             saved: document.querySelector("aside.sidebar")?.getAttribute("data-snapshot-saved"),
             rows: new Set(
-              [...document.querySelectorAll("o-app-sidebar [data-session-key]")].map((row) =>
+              [...document.querySelectorAll("aurotrone-app-sidebar [data-session-key]")].map((row) =>
                 row.getAttribute("data-session-key"),
               ),
             ).size,
@@ -1168,7 +1168,7 @@ async function main(signal: AbortSignal) {
             const coldReset = await page.evaluate(
               ({ devicePrefix, tokenPrefix }) => {
                 const localKeys = Object.keys(localStorage).filter(
-                  (key) => key !== "o-device-identity-v1" && !key.startsWith(devicePrefix),
+                  (key) => key !== "aurotrone-device-identity-v1" && !key.startsWith(devicePrefix),
                 );
                 const sessionKeys = Object.keys(sessionStorage).filter(
                   (key) => !key.startsWith(tokenPrefix),
@@ -1197,12 +1197,12 @@ async function main(signal: AbortSignal) {
                 const gatewayUrl = `ws://${location.host}`;
                 if (anchorFixture) {
                   localStorage.setItem(
-                    `o.control.settings.v1:${gatewayUrl}`,
+                    `aurotrone.control.settings.v1:${gatewayUrl}`,
                     JSON.stringify({ fontChat: "lora" }),
                   );
                 }
                 if (endAnchor) {
-                  const key = `o.control.settings.v1:${gatewayUrl}`;
+                  const key = `aurotrone.control.settings.v1:${gatewayUrl}`;
                   const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
                   settings.sidebarSessionLayouts = {
                     [targetKey]: {
@@ -1235,11 +1235,11 @@ async function main(signal: AbortSignal) {
                   JSON.stringify(groups.slice(0, 5).map((group) => `category:${group}`)),
                 );
                 localStorage.setItem(
-                  `o.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${encodeURIComponent(viewerId)}`,
+                  `aurotrone.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${encodeURIComponent(viewerId)}`,
                   "involving-me",
                 );
                 localStorage.setItem(
-                  `o.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${encodeURIComponent(viewerId)}`,
+                  `aurotrone.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${encodeURIComponent(viewerId)}`,
                   "always",
                 );
               },

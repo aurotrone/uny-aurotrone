@@ -7,7 +7,7 @@ import {
   randomBytes,
   type BindingRequest,
   type GrantInventory,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import type { RecoveryAuthority } from "./client-recovery.js";
 import type { ClientTrust } from "./client-trust.js";

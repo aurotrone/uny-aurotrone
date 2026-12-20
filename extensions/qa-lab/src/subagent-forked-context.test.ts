@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { extractToolPayload as extractQaToolPayload } from "o/plugin-sdk/tool-payload";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
 import { describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { buildAssistantText } from "./providers/mock-openai/mock-openai-assistant-text.js";

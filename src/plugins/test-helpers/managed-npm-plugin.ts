@@ -55,7 +55,7 @@ export function writeManagedNpmPlugin(params: {
     "utf8",
   );
   fs.writeFileSync(
-    path.join(packageDir, "o.plugin.json"),
+    path.join(packageDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: params.pluginId,
       ...(params.name ? { name: params.name } : {}),

@@ -133,7 +133,7 @@ class OnboardingResourcesTests(unittest.TestCase):
     def test_stages_the_compiled_runtime_without_a_parallel_installer(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            binary = root / "source/o-desktop"
+            binary = root / "source/aurotrone-desktop"
             runtime = binary.parent / "desktop-runtime"
             (runtime / "bin").mkdir(parents=True)
             binary.write_bytes(b"synthetic native binary")
@@ -169,7 +169,7 @@ class OnboardingResourcesTests(unittest.TestCase):
                 }))
                 stage_onboarding_runtime(runtime)
                 manifest = json.loads((runtime / "manifest.json").read_text())
-                entry = "package/node_modules/o/o.mjs"
+                entry = "package/node_modules/aurotrone/aurotrone.mjs"
                 content = (Path(__file__).parent / "fixtures/onboarding-cli.mjs").read_bytes()
                 self.assertEqual(manifest, {"revision": "pinned", "files": {
                     "bin/bun": "runtime-hash", entry: hashlib.sha256(content).hexdigest(),
@@ -192,7 +192,7 @@ class OnboardingResourcesTests(unittest.TestCase):
     def test_missing_runtime_resources_fail_before_launch(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            binary = root / "o-desktop"
+            binary = root / "aurotrone-desktop"
             binary.write_bytes(b"synthetic native binary")
             with patch.dict(os.environ, {"HOME": str(root / "home")}):
                 fixture = GatewayOnboardingFixture.__new__(GatewayOnboardingFixture)
@@ -205,7 +205,7 @@ class OnboardingCliTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name).resolve()
-        self.launcher = self.home / ".aurotrone/bin/o"
+        self.launcher = self.home / ".aurotrone/bin/aurotrone"
         self.launcher.parent.mkdir(parents=True)
         self.launcher.write_text("#!/bin/sh\nexit 0\n")
         self.launcher.chmod(0o755)
@@ -273,8 +273,8 @@ class OnboardingCliTests(unittest.TestCase):
         for args in (
             ("setup", "--terminal-path"),
             ("setup", "--terminal-path", self.launcher, "--json"),
-            ("setup", "--terminal-path", self.home / "foreign/o"),
-            ("setup", "--terminal-path", self.launcher.parent / "../bin/o"),
+            ("setup", "--terminal-path", self.home / "foreign/aurotrone"),
+            ("setup", "--terminal-path", self.launcher.parent / "../bin/aurotrone"),
             ("setup", "--unknown-terminal-flag", self.launcher),
         ):
             with self.subTest(args=args):

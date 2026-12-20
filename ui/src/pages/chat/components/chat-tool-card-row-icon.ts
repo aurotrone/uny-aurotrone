@@ -142,7 +142,7 @@ const operationIcons = new Map<string, IconName>([
   ["zalouser", "messageCircle"],
   ["zoom_meetings", "users"],
   ["facetime_end_call", "audioLines"],
-  ["o_end_call", "audioLines"],
+  ["aurotrone_end_call", "audioLines"],
   ["x_search", "search"],
   ["theme", "pipette"],
   ["portal", "panelsTopLeft"],

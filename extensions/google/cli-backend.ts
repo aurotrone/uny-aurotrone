@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { CliBackendPlugin } from "o/plugin-sdk/cli-backend";
+import type { CliBackendPlugin } from "aurotrone/plugin-sdk/cli-backend";
 const GEMINI_MODEL_ALIASES: Record<string, string> = {
   pro: "gemini-3.1-pro-preview",
   flash: "gemini-3.1-flash-preview",
@@ -83,7 +83,7 @@ function resolveGeminiCliExecutionArgs(
     }
   }
 
-  const allowedServer = ctx.toolAvailability.Aurotrone.length > 0 ? "aurotrone" : crypto.randomUUID();
+  const allowedServer = ctx.toolAvailability.openAuro.length > 0 ? "aurotrone" : crypto.randomUUID();
   // Trust from argv applies after settings load, so workspace settings stay unloaded.
   const trustArgs = args.includes("--skip-trust") ? [] : ["--skip-trust"];
   return [...args, ...trustArgs, GEMINI_ALLOWED_MCP_SERVERS_ARG, allowedServer, ...positionalArgs];

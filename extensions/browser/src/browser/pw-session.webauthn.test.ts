@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import vm from "node:vm";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type { Browser, BrowserContext, CDPSession, Frame, Page } from "playwright-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-support/browser-security.mock.js";
@@ -10,8 +10,8 @@ import { setupPwSessionConnectionTest } from "./pw-session.connection.test-suppo
 
 const { passkeyWarn } = vi.hoisted(() => ({ passkeyWarn: vi.fn<(message: string) => void>() }));
 
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/logging-core")>();
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (subsystem: string) => {
@@ -33,7 +33,7 @@ const headlessCommandLine =
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=18899 " +
   "--headless=new --disable-gpu --user-agent=Mozilla/5.0 (Macintosh) Chrome/155.0.0.0 Safari/537.36";
 const headedCommandLine =
-  "/usr/bin/google-chrome --remote-debugging-port=18899 --user-data-dir=/tmp/o-profile";
+  "/usr/bin/google-chrome --remote-debugging-port=18899 --user-data-dir=/tmp/aurotrone-profile";
 
 type ChromiumOptions = {
   commandLine?: string;

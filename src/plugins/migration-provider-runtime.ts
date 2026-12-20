@@ -1,5 +1,5 @@
 import { runWithLocalStateOwner, type OwnerRequest } from "../cli/local-state-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { MissingPublicSurfaceError } from "../plugin-sdk/facade-loader.js";
 import { getLoadedRuntimePluginRegistry } from "./active-runtime-registry.js";
 import { withBundledPluginEnablementCompat } from "./bundled-compat.js";
@@ -89,7 +89,7 @@ type MigrationProviderPluginResolution = {
 };
 
 function resolveMigrationProviderPluginResolution(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providerId?: string;
 }): MigrationProviderPluginResolution {
   const resolution = resolveManifestContractRuntimePluginResolution({
@@ -175,7 +175,7 @@ function mergeMigrationProviders(
 
 export async function withPluginMigrationProviders<T>(
   params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     providerId?: string;
     onCleanupError?: (error: unknown) => void | Promise<void>;
     onForeignOwner?: (request: OwnerRequest) => Promise<T>;

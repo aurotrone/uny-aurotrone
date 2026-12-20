@@ -6,25 +6,25 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { ownedWorkerBytes } from "../../infra/worker-transfer-bytes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { hasAgentDatabaseMaintenanceAuthority } from "../../state/o-agent-db-lease.js";
-import { retainOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { captureOAgentDatabaseValidationTransfer } from "../../state/o-agent-db-validation-cache.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { hasAgentDatabaseMaintenanceAuthority } from "../../state/aurotrone-agent-db-lease.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { captureAurotroneAgentDatabaseValidationTransfer } from "../../state/aurotrone-agent-db-validation-cache.js";
 import {
-  deferOAgentPostCommitPublication,
-  getOAgentDatabaseIfOpen,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
+  deferAurotroneAgentPostCommitPublication,
+  getAurotroneAgentDatabaseIfOpen,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
-  OAgentDatabaseExecution,
-} from "../../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  AurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import {
-  getODatabaseMaintenanceScope,
-  isODatabaseMaintenanceWorkerAccess,
-} from "../../state/o-state-db-async-lifecycle.js";
+  getAurotroneDatabaseMaintenanceScope,
+  isAurotroneDatabaseMaintenanceWorkerAccess,
+} from "../../state/aurotrone-state-db-async-lifecycle.js";
 import type {
   DeleteSessionEntryLifecycleParams,
   SqliteSessionReclamationDiagnostics,
@@ -71,8 +71,8 @@ import type { SessionMaintenancePreservationPlan } from "./store-maintenance-pre
 function hasNativeReclamationOwner(): boolean {
   return (
     !isMainThread ||
-    (!isODatabaseMaintenanceWorkerAccess() &&
-      (getODatabaseMaintenanceScope()?.ownsSchemaMaintenance === true ||
+    (!isAurotroneDatabaseMaintenanceWorkerAccess() &&
+      (getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance === true ||
         hasAgentDatabaseMaintenanceAuthority()))
   );
 }
@@ -129,7 +129,7 @@ export async function runSessionDeletionPlanning(
 }
 
 type SqliteSessionReclamationParams = {
-  retainedExecution?: OAgentDatabaseExecution;
+  retainedExecution?: AurotroneAgentDatabaseExecution;
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
   diagnostics?: SqliteSessionReclamationDiagnostics;
   assertCommitAllowed?: (operation?: RetainedWorkerTransactionAdmission) => void;
@@ -138,7 +138,7 @@ type SqliteSessionReclamationParams = {
     plans?: readonly SessionMaintenancePreservationPlan[],
     operation?: RetainedWorkerTransactionAdmission,
   ) => void;
-  onInProcessCommit?: (database: OAgentDatabase) => void;
+  onInProcessCommit?: (database: AurotroneAgentDatabase) => void;
   onMaintenanceMcpCommit?: (release: SessionMaintenanceMcpRelease) => void;
   onWorkerResult?: (
     result: SqliteSessionReclamationResult,
@@ -217,11 +217,11 @@ export async function runSqliteSessionReclamation(
                 }
                 const publish = prepareReclamationPublication(
                   params.plan,
-                  readOAgentDatabaseIdentity(database).identity,
+                  readAurotroneAgentDatabaseIdentity(database).identity,
                   result,
                 );
                 if (publish) {
-                  deferOAgentPostCommitPublication(database, publish);
+                  deferAurotroneAgentPostCommitPublication(database, publish);
                 }
                 params.onInProcessCommit?.(database);
               },
@@ -256,7 +256,7 @@ export async function runSqliteSessionReclamation(
         claim: SqliteReclamationClaim,
         fileIdentity: AgentDatabaseExecutionFileIdentity,
         validationOwner?: SqliteMutationWorkerValidationOwner,
-        retainedExecution?: OAgentDatabaseExecution,
+        retainedExecution?: AurotroneAgentDatabaseExecution,
       ) => {
         const nativeLocation = fileIdentity.nativeLocation;
         const plan = {
@@ -317,9 +317,9 @@ export async function runSqliteSessionReclamation(
               params.plan.databaseOptions,
               async () => {
                 assertRequestCurrent();
-                const database = getOAgentDatabaseIfOpen(params.plan.databaseOptions);
+                const database = getAurotroneAgentDatabaseIfOpen(params.plan.databaseOptions);
                 return database && !database.db.isTransaction
-                  ? retainOAgentDatabaseReadOnly(params.plan.databaseOptions)
+                  ? retainAurotroneAgentDatabaseReadOnly(params.plan.databaseOptions)
                   : undefined;
               },
               "session.reclamation.retain",
@@ -330,7 +330,7 @@ export async function runSqliteSessionReclamation(
       if (retained?.found) {
         const { database, claim } = retained;
         try {
-          const identity = readOAgentDatabaseIdentity(database);
+          const identity = readAurotroneAgentDatabaseIdentity(database);
           return await runWorker(
             claim,
             {
@@ -351,7 +351,7 @@ export async function runSqliteSessionReclamation(
       const plan = params.plan;
       const execution =
         params.retainedExecution ??
-        captureOAgentDatabaseExecution(
+        captureAurotroneAgentDatabaseExecution(
           plan.databaseOptions,
           maintenanceIdentity?.key.startsWith("file:")
             ? {
@@ -427,7 +427,7 @@ export async function runSqliteSessionReclamation(
               canonicalPath: expectedSource.canonicalPath,
             };
             const receiveValidation =
-              captureOAgentDatabaseValidationTransfer(validationSource);
+              captureAurotroneAgentDatabaseValidationTransfer(validationSource);
             const prepared = await worker.prepare({
               plan,
               diagnostics: params.diagnostics,

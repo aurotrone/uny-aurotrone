@@ -10,7 +10,7 @@ import { getLoadedChannelPluginForRead } from "../channels/plugins/registry-load
 import { normalizeAnyChannelId } from "../channels/registry-normalize.js";
 import type { CliDeps } from "../cli/deps.types.js";
 import { createOutboundSendDeps } from "../cli/outbound-send-deps.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { TtsAutoMode } from "../config/types.tts.js";
 import { captureDeliveryQueueStateContext } from "../infra/delivery-queue-sqlite.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -58,7 +58,7 @@ type CronAnnounceResult =
 
 export async function sendCronAnnouncePayloadStrict(params: {
   deps: CliDeps;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   jobId: string;
   target: CronAnnounceTarget;

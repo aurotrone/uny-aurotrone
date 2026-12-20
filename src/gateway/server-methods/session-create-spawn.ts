@@ -13,7 +13,7 @@ import {
   acquireTranscriptLease,
   type TranscriptLease,
 } from "../../config/sessions/transcript-lease.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import type { ChatRef } from "../../sessions/chat-ref.js";
@@ -175,7 +175,7 @@ export function prepareSessionCreateOpening(params: {
 }
 
 export async function reportCreatedVisibleSpawn(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   creation: TrustedSessionCreation,
   session: CreatedGatewaySession,
   publicRead: boolean,

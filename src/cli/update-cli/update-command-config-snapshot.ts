@@ -18,7 +18,7 @@ import {
 } from "../../config/io.write-safety.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
 import { resolveConfigPath } from "../../config/paths.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   BackupConfigCaptureError,
   readBackupConfigCaptureFile,
@@ -126,7 +126,7 @@ export async function isUpdateConfigRollbackUnchanged(params: {
   cohortPaths: ReadonlySet<string>;
   cohortSettled: boolean;
   legacySnapshot: Pick<ConfigFileSnapshot, "path" | "parsed" | "includedPaths"> | undefined;
-  baseline: OConfig;
+  baseline: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   assertCurrent: () => void;
 }): Promise<boolean> {

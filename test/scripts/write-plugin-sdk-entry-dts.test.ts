@@ -133,7 +133,7 @@ describe("write-plugin-sdk-entry-dts", { timeout: WRITER_TEST_TIMEOUT_MS }, () =
       command.lifetime.run(async () => {
         const { root, write } = createFixture(command);
         for (const id of ["plain", badPlugin]) {
-          write(`extensions/${id}/o.plugin.json`, JSON.stringify({ id }));
+          write(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
           write(
             `extensions/${id}/package.json`,
             JSON.stringify({

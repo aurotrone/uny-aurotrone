@@ -398,11 +398,11 @@ suite.define(() => {
           uiHints: {
             messages: {
               label: "Messages",
-              docsUrl: "https://docs.o.ai/concepts/messages",
+              docsUrl: "https://docs.aurotrone.ai/concepts/messages",
             },
             "messages.queueLimit": { advanced: false },
             "messages.responsePrefix": { advanced: true },
-            tts: { label: "Voice", docsUrl: "https://docs.o.ai/tts" },
+            tts: { label: "Voice", docsUrl: "https://docs.aurotrone.ai/tts" },
           },
           version: "communications-layout",
           generatedAt: new Date(0).toISOString(),

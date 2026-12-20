@@ -67,9 +67,9 @@ For npm installs without a source checkout, see [Sandboxing § Images and setup]
     Fetch a fresh dashboard link and approve the browser device:
 
     ```bash
-    docker compose run --rm o-cli dashboard --no-open
-    docker compose run --rm o-cli devices list
-    docker compose run --rm o-cli devices approve <requestId>
+    docker compose run --rm aurotrone-cli dashboard --no-open
+    docker compose run --rm aurotrone-cli devices list
+    docker compose run --rm aurotrone-cli devices approve <requestId>
     ```
 
     More detail: [Dashboard](/web/dashboard), [Devices](/cli/devices).
@@ -80,8 +80,8 @@ For npm installs without a source checkout, see [Sandboxing § Images and setup]
     Reset gateway mode and bind:
 
     ```bash
-    docker compose run --rm o-cli config set --batch-json '[{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"}]'
-    docker compose run --rm o-cli devices list --url ws://127.0.0.1:18789
+    docker compose run --rm aurotrone-cli config set --batch-json '[{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"}]'
+    docker compose run --rm aurotrone-cli devices list --url ws://127.0.0.1:18789
     ```
 
   </Accordion>

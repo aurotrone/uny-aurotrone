@@ -13,7 +13,7 @@ import {
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
 import { isRestartEnabled } from "../config/commands.flags.js";
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronJobsStorePathFromConfigAsync } from "../cron/store/paths.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resetDirectoryCache } from "../infra/outbound/target-resolver.js";
@@ -58,7 +58,7 @@ const MCP_RUNTIME_RELOAD_DISPOSE_TIMEOUT_MS = 5_000;
 export function createGatewayReloadHandlers(
   params: GatewayReloadHandlerParams & {
     hasAcceptedRestart?: () => boolean;
-    onRecoveryRestartRequired?: (plan: GatewayReloadPlan, sourceConfig: OConfig) => void;
+    onRecoveryRestartRequired?: (plan: GatewayReloadPlan, sourceConfig: AurotroneConfig) => void;
   },
 ) {
   const reloadSignal = beginGatewayReloadLifecycle();
@@ -86,7 +86,7 @@ export function createGatewayReloadHandlers(
 
   const applyHotReload = async (
     plan: GatewayReloadPlan,
-    preparedConfig: OConfig,
+    preparedConfig: AurotroneConfig,
     publication?: GatewayHotReloadPublication,
   ): Promise<GatewayHotReloadApplication> => {
     let nextConfig = preparedConfig;
@@ -98,7 +98,7 @@ export function createGatewayReloadHandlers(
     const candidateEnv = publication?.runtimeEnv ?? process.env;
     const modelRuntime = modelRuntimeReload.prepare(plan, getRuntimeConfig(), nextConfig);
     const refreshModelRuntimeSnapshots = (
-      config: OConfig,
+      config: AurotroneConfig,
       isPublicationCurrent?: () => boolean,
     ) =>
       withPluginRuntimeRegistryScope(params.getPluginRegistry(), () =>

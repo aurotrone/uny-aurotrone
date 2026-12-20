@@ -14,7 +14,7 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import type { SqliteTranscriptStorageRow } from "./session-accessor.sqlite-read.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -57,7 +57,7 @@ export function projectTranscriptRetainedDataSql(
 }
 
 export function stageRetainedTranscriptData(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   expectedRows: readonly SqliteTranscriptStorageRow[],
   next: readonly TranscriptEvent[],
@@ -117,7 +117,7 @@ export function stageRetainedTranscriptData(
 }
 
 export function copyRetainedTranscriptPayload(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   sourceSeq: number,
   destinationSeq: number,

@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import { configFor, modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectRuntimeToolSchemaFindings } from "./doctor-tool-schema-runtime.js";
 
 it("bounds metadata copies while inspecting a fleet's per-agent schemas", async () => {
-  await withOTestState({ env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, async (state) => {
-    await state.writeJson("extensions/fleet-tool/o.plugin.json", {
+  await withAurotroneTestState({ env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, async (state) => {
+    await state.writeJson("extensions/fleet-tool/aurotrone.plugin.json", {
       id: "fleet-tool",
       contracts: { tools: ["fleet-tool"] },
       configSchema: { type: "object", additionalProperties: false },

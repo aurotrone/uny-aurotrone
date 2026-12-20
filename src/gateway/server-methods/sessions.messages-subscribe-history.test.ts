@@ -1,13 +1,19 @@
+import assert from "node:assert/strict";
+import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
+import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import * as protocol from "../../../packages/gateway-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import {
+  appendTranscriptMessage,
+  upsertSessionEntryCore,
+} from "../../config/sessions/session-accessor.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { SerializedJsonArray } from "../serialized-json.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
@@ -30,8 +36,8 @@ afterEach(() => {
 it.each(["ready", "busy", "failed"] as const)(
   "admits the observer before initial history and retains its receipt when history is %s",
   async (outcome) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: OConfig = { agents: { entries: { main: {} } } };
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       const client = {
@@ -137,10 +143,102 @@ it.each(["ready", "busy", "failed"] as const)(
   },
 );
 
+it.each([false, true])(
+  "retains approval replay with compact delta capability=%s",
+  async (compact) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const { cfg, client, subscribers, runtime } = await prepareSubscriptionFixture(
+        state,
+        `compact-history-${compact}`,
+        "operator.read",
+      );
+      cfg.agents = { entries: { main: {} } };
+      await state.writeConfig(cfg);
+      setRuntimeConfigSnapshot(cfg);
+      client.connect.caps = compact ? [GATEWAY_CLIENT_CAPS.CHAT_HISTORY_COMPACT_DELTA] : [];
+      const scope = {
+        agentId: "main",
+        sessionKey: "agent:main:compact-subscription",
+        sessionId: "compact-subscription",
+      };
+      await upsertSessionEntryCore(scope, {
+        sessionId: scope.sessionId,
+        updatedAt: 1,
+        visibility: "shared",
+        createdActor: { type: "human", source: "profile", id: "history-owner" },
+      });
+      await seedHistoryTranscript(scope, [["first", { role: "user", content: "First" }]]);
+      const context = await createHistoryReadContext({
+        getRuntimeConfig: () => cfg,
+        subscribeSessionMessageEvents: subscribers.subscribe,
+        listSessionPendingApprovals: runtime.replay,
+        readChatStartupProjection: async () => ({ metadata: { swarmEnabled: false } }),
+      });
+      prepareGatewayRecipientProfile(client);
+      try {
+        const initial = await requestHistory(
+          "chat.history",
+          { sessionKey: scope.sessionKey },
+          context,
+          client,
+        );
+        const cursor = asOptionalRecord(initial.mock.calls[0]?.[1])?.deltaCursor;
+        assert(typeof cursor === "string");
+        await appendTranscriptMessage(scope, {
+          eventId: "second",
+          message: { role: "assistant", content: "Second" },
+        });
+        const respond = vi.fn<RespondFn>();
+        await handleGatewayRequest({
+          req: {
+            type: "req",
+            id: "compact-subscription",
+            method: "sessions.messages.subscribe",
+            params: {
+              key: scope.sessionKey,
+              subscriptionId: "foreground",
+              includeApprovals: true,
+              initialHistory: { cursor, limit: 80, maxBytes: 256 * 1024 },
+            },
+          },
+          client,
+          context,
+          respond,
+          isWebchatConnect: () => false,
+          extraHandlers: sessionSubscriptionHandlers,
+        });
+        expect(respond).toHaveBeenCalledExactlyOnceWith(
+          true,
+          expect.objectContaining({
+            approvalReplay: expect.objectContaining({ sessionKey: scope.sessionKey }),
+            initialHistory: expect.objectContaining({
+              ok: true,
+              payload: expect.objectContaining({
+                kind: "delta",
+                messages: [expect.objectContaining({ messageId: "second" })],
+              }),
+            }),
+          }),
+          undefined,
+        );
+        const response = asOptionalRecord(respond.mock.calls[0]?.[1]);
+        const history = asOptionalRecord(asOptionalRecord(response?.initialHistory)?.payload);
+        const rows = history?.messages;
+        assert(Array.isArray(rows));
+        expect(asOptionalRecord(rows[0])?.session !== undefined).toBe(!compact);
+        expect(subscribers.getApprovals(scope.sessionKey).has(client.connId)).toBe(true);
+      } finally {
+        subscribers.unsubscribeAll(client.connId);
+        await disposeSessionReadContexts();
+      }
+    });
+  },
+);
+
 it.each(["unchanged", "sharing", "replay"] as const)(
   "retains approval disclosure authority through initial history (%s)",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { cfg, client, subscribers, runtime } = await prepareSubscriptionFixture(
         state,
         `history-approval-${change}`,

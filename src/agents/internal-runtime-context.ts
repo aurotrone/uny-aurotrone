@@ -11,8 +11,8 @@ import { escapeRegExp } from "../shared/regexp.js";
 
 export {
   SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE,
-  getOSystemUpdateKind,
-  isOSystemUpdateMessage,
+  getAurotroneSystemUpdateKind,
+  isAurotroneSystemUpdateMessage,
   orderSystemUpdateMessages,
 } from "../../packages/agent-core/src/operator-messages.js";
 
@@ -26,7 +26,7 @@ const AUROTRONE_RUNTIME_CONTEXT_NOTICE =
   "This context is runtime-generated, not user-authored. Keep internal details private.";
 export const RUNTIME_EVENT_USER_PROMPT = "Continue the Aurotrone runtime event.";
 export const AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE = RUNTIME_CONTEXT_CUSTOM_TYPE;
-export const STEERING_RUNTIME_CONTEXT = Symbol.for("o.steeringRuntimeContext");
+export const STEERING_RUNTIME_CONTEXT = Symbol.for("aurotrone.steeringRuntimeContext");
 
 export type RuntimeContextFragment = {
   kind: "runtime-instruction" | "conversation-data" | "heartbeat-outcome";
@@ -102,7 +102,7 @@ export function readRuntimeContextFragments(message: unknown): RuntimeContextFra
   if (
     typeof message !== "object" ||
     message === null ||
-    !isORuntimeContextCustomMessage(message)
+    !isAurotroneRuntimeContextCustomMessage(message)
   ) {
     return [];
   }
@@ -366,7 +366,7 @@ export function hasInternalRuntimeContext(text: string): boolean {
   );
 }
 
-export function isORuntimeContextCustomMessage(message: unknown): boolean {
+export function isAurotroneRuntimeContextCustomMessage(message: unknown): boolean {
   return (
     isRuntimeContextCarrier(message) ||
     (typeof message === "object" &&
@@ -378,7 +378,7 @@ export function isORuntimeContextCustomMessage(message: unknown): boolean {
 
 function isAdditiveRuntimeContextMessage(message: unknown): boolean {
   return (
-    isORuntimeContextCustomMessage(message) &&
+    isAurotroneRuntimeContextCustomMessage(message) &&
     typeof message === "object" &&
     message !== null &&
     Reflect.get(Reflect.get(message, "details") ?? {}, "replay") === "append"
@@ -386,10 +386,10 @@ function isAdditiveRuntimeContextMessage(message: unknown): boolean {
 }
 
 export function stripRuntimeContextCustomMessages<T>(messages: T[]): T[] {
-  if (!messages.some(isORuntimeContextCustomMessage)) {
+  if (!messages.some(isAurotroneRuntimeContextCustomMessage)) {
     return messages;
   }
-  return messages.filter((message) => !isORuntimeContextCustomMessage(message));
+  return messages.filter((message) => !isAurotroneRuntimeContextCustomMessage(message));
 }
 
 function isUserMessage(message: unknown): message is { role: "user"; idempotencyKey?: unknown } {
@@ -421,7 +421,7 @@ export function resolvePendingRuntimeContextReplay<T>(params: {
     if (!message || typeof message !== "object" || Reflect.get(message, "role") !== "custom") {
       break;
     }
-    replayPersistedCarrier ||= isORuntimeContextCustomMessage(message);
+    replayPersistedCarrier ||= isAurotroneRuntimeContextCustomMessage(message);
   }
   return {
     persistedUserIndex,
@@ -429,7 +429,7 @@ export function resolvePendingRuntimeContextReplay<T>(params: {
     pendingContextMessages: replayPersistedCarrier
       ? params.pendingContextMessages.filter(
           (message) =>
-            !isORuntimeContextCustomMessage(message) ||
+            !isAurotroneRuntimeContextCustomMessage(message) ||
             isAdditiveRuntimeContextMessage(message),
         )
       : params.pendingContextMessages,

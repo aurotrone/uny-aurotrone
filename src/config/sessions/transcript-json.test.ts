@@ -43,7 +43,7 @@ it.each(["exec", "wait"])("shares admitted %s payloads across envelope copies", 
   expect(persisted).not.toBe(message);
   expect(Object.isFrozen(persisted)).toBe(false);
   expect(Object.isFrozen(persisted.content[0])).toBe(true);
-  expect(message).not.toHaveProperty("__o");
+  expect(message).not.toHaveProperty("__aurotrone");
 });
 
 it("shares admitted payloads across media canonicalization and normalization", () => {
@@ -93,7 +93,7 @@ it("does not admit arbitrary frozen payloads when copying an envelope", () => {
   expect(persisted.content).toEqual(content);
   expect(persisted.content).not.toBe(content);
   expect(persisted.content[0]).not.toBe(content[0]);
-  expect(message).not.toHaveProperty("__o");
+  expect(message).not.toHaveProperty("__aurotrone");
 });
 
 it("releases discarded tool-output backing strings while sharing persisted payloads", async ({

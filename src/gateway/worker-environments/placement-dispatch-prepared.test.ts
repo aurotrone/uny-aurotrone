@@ -10,7 +10,7 @@ import {
   setRuntimeConfigSnapshot,
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   areDiagnosticsEnabledForProcess,
   setDiagnosticsEnabledForProcess,
@@ -97,7 +97,7 @@ describe("prepared worker dispatch", () => {
         emptyWorkspace: true,
         repository: { ...repository, baseCommit: "a".repeat(40) },
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: {
           github: {
             kind: "app-installation",
@@ -601,7 +601,7 @@ describe("prepared worker dispatch", () => {
         nativeIdentity.prepareRepositoryGitHubIdentity,
       );
       const profileId = "ghp_77777777777777777777777777777777";
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...support.testState.config,
         tools: { github: { profileId } },
       };

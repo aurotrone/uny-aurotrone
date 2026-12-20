@@ -3,9 +3,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { localWorkspaceDigestBytes } from "./local-workspace-cas.js";
 import {
   createLocalWorkspaceManifestTree,
@@ -18,7 +18,7 @@ import { serializeWorkerWorkspaceManifest } from "./workspace-manifest.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -81,7 +81,7 @@ it.each(["legacy", "v31"] as const)(
         baseline_ref: baselineRef,
       }),
     );
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     for (const record of records.values()) {
       db.prepare(
         "INSERT INTO local_workspace_manifest_nodes (worktree_id, path, node_json) VALUES (?, ?, ?)",
@@ -153,12 +153,12 @@ it("converts a v31 projection online without changing its root and recovers its 
       ...localWorkspaceProjectionFixture(worktreeId, root),
       source_paths_json: '["entry.txt"]',
       baseline_ref: previousRoot,
-      pending_ref: "refs/o/results/legacy-checkpoint",
+      pending_ref: "refs/aurotrone/results/legacy-checkpoint",
       pending_target: "canonical",
       checkpoint_json: savedCheckpoint,
     }),
   );
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   for (const record of legacyRows) {
     database.db
       .prepare(
@@ -182,7 +182,7 @@ it("converts a v31 projection online without changing its root and recovers its 
       .prepare("SELECT count(*) AS count FROM local_workspace_manifest_nodes WHERE worktree_id = ?")
       .get(worktreeId)!.count,
   ).toBe(0);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await withLocalWorkspaceStore({ worktreeId, env }, async (store) => {
     const selected = store.get()!;
     const restored = JSON.parse(selected.checkpoint_json!) as typeof checkpoint;

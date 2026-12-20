@@ -21,8 +21,8 @@ final class CommandSessionsPartialRosterUITests: XCTestCase {
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--o-reset-onboarding", "--o-initial-destination", "chat",
-            "--o-ui-test-readiness", "--o-appearance", "light",
+            "--aurotrone-reset-onboarding", "--aurotrone-initial-destination", "chat",
+            "--aurotrone-ui-test-readiness", "--aurotrone-appearance", "light",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
@@ -30,7 +30,7 @@ final class CommandSessionsPartialRosterUITests: XCTestCase {
         XCTAssertTrue(app.buttons["RootTabs.Sidebar.Show"].wait(for: \.isHittable, toEqual: true, timeout: 60))
         app.terminate()
         try await self.setPartial(true, fixture: fixture)
-        app.launchArguments.removeAll { $0 == "--o-reset-onboarding" }
+        app.launchArguments.removeAll { $0 == "--aurotrone-reset-onboarding" }
         let destination = try XCTUnwrap(app.launchArguments.firstIndex(of: "chat"))
         app.launchArguments[destination] = "sessions"
         app.launch()

@@ -59,7 +59,7 @@ afterEach(() => {
   vi.mocked(runManagedCommand).mockReset();
 });
 
-function createWatchChildFixture(outputDir = tempDirs.make("o-gateway-watch-")) {
+function createWatchChildFixture(outputDir = tempDirs.make("aurotrone-gateway-watch-")) {
   const exitState: { code: number | null; signal: NodeJS.Signals | null } = {
     code: null,
     signal: null,
@@ -197,7 +197,7 @@ function expectExit(
 it.each([false, true])(
   "collects snapshot paths and stats once with missing runtime=%s",
   (missingRuntime) => {
-    const root = tempDirs.make("o-watch-snapshot-");
+    const root = tempDirs.make("aurotrone-watch-snapshot-");
     fs.mkdirSync(path.join(root, "dist/nested/deep"), { recursive: true });
     fs.writeFileSync(path.join(root, "dist/root.txt"), "hello");
     fs.writeFileSync(path.join(root, "dist/nested/a.bin"), Buffer.alloc(3));
@@ -245,7 +245,7 @@ it.each([false, true])(
 it.skipIf(process.platform === "win32").each([false, true])(
   "preserves snapshot symlinks with root symlink=%s",
   (rootSymlink) => {
-    const root = tempDirs.make("o-watch-symlinks-");
+    const root = tempDirs.make("aurotrone-watch-symlinks-");
     const source = path.join(root, rootSymlink ? "target" : "dist");
     fs.mkdirSync(path.join(source, "sub"), { recursive: true });
     fs.writeFileSync(path.join(source, "file.txt"), "hi");
@@ -279,7 +279,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
 );
 
 it.skipIf(process.platform === "win32")("keeps paths when a root symlink target disappears", () => {
-  const root = tempDirs.make("o-watch-vanished-");
+  const root = tempDirs.make("aurotrone-watch-vanished-");
   const target = path.join(root, "target");
   const dist = path.join(root, "dist");
   fs.mkdirSync(target);
@@ -303,7 +303,7 @@ it.skipIf(process.platform === "win32")("keeps paths when a root symlink target 
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "writes the path inventory before reporting a metadata failure",
   () => {
-    const root = tempDirs.make("o-watch-metadata-failure-");
+    const root = tempDirs.make("aurotrone-watch-metadata-failure-");
     const nested = path.join(root, "dist/nested");
     fs.mkdirSync(nested, { recursive: true });
     fs.writeFileSync(path.join(nested, "hidden.txt"), "data");
@@ -322,7 +322,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
 );
 
 it.each(["ENOENT", "ENOTDIR"])("reports %s after directory metadata was collected", (code) => {
-  const root = tempDirs.make("o-watch-removed-directory-");
+  const root = tempDirs.make("aurotrone-watch-removed-directory-");
   const nested = path.join(root, "dist/nested");
   fs.mkdirSync(nested, { recursive: true });
   fs.writeFileSync(path.join(nested, "file.txt"), "data");
@@ -352,7 +352,7 @@ it.each(["ENOENT", "ENOTDIR"])("reports %s after directory metadata was collecte
 });
 
 it("counts a directory that replaces a listed file", () => {
-  const root = tempDirs.make("o-watch-replaced-entry-");
+  const root = tempDirs.make("aurotrone-watch-replaced-entry-");
   const replacement = path.join(root, "dist/replacement");
   fs.mkdirSync(path.dirname(replacement), { recursive: true });
   fs.writeFileSync(replacement, "file");
@@ -384,7 +384,7 @@ it("counts a directory that replaces a listed file", () => {
 });
 
 it("skips a listed directory that becomes a file before metadata collection", () => {
-  const root = tempDirs.make("o-watch-replaced-directory-");
+  const root = tempDirs.make("aurotrone-watch-replaced-directory-");
   const replacement = path.join(root, "dist/replacement");
   fs.mkdirSync(replacement, { recursive: true });
   fs.writeFileSync(path.join(replacement, "old.txt"), "old");
@@ -417,7 +417,7 @@ it("skips a listed directory that becomes a file before metadata collection", ()
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "writes paths before an unreadable statistics-only directory fails",
   () => {
-    const root = tempDirs.make("o-watch-unreadable-replacement-");
+    const root = tempDirs.make("aurotrone-watch-unreadable-replacement-");
     const replacement = path.join(root, "dist/replacement");
     fs.mkdirSync(path.dirname(replacement), { recursive: true });
     fs.writeFileSync(replacement, "file");
@@ -515,7 +515,7 @@ it("keeps build-regression detection after diagnostic logs truncate", () => {
 });
 
 it("uses bash for timed watch commands when available", () => {
-  const command = buildTimedWatchCommand("watch.pid", "watch.time", "/tmp/o-watch", 19042, {
+  const command = buildTimedWatchCommand("watch.pid", "watch.time", "/tmp/aurotrone-watch", 19042, {
     existsSync: (candidate: string) =>
       candidate === "/usr/bin/bash" || candidate === "/usr/bin/time",
   });
@@ -662,7 +662,7 @@ it.each([
 });
 
 it("refreshes runtime postbuild stamps after build stamps", () => {
-  const rootDir = tempDirs.make("o-gateway-watch-stamps-");
+  const rootDir = tempDirs.make("aurotrone-gateway-watch-stamps-");
   fs.mkdirSync(path.join(rootDir, ".git"), { recursive: true });
   writeBuildAndRuntimePostBuildStamps({ cwd: rootDir });
 
@@ -674,7 +674,7 @@ it("refreshes runtime postbuild stamps after build stamps", () => {
 });
 
 it("retains restored stamp provenance", () => {
-  const rootDir = tempDirs.make("o-watch-restored-stamps-");
+  const rootDir = tempDirs.make("aurotrone-watch-restored-stamps-");
   fs.mkdirSync(path.join(rootDir, "dist"));
   const contents = JSON.stringify({ head: "producer-head", inputsClean: false });
   for (const name of [BUILD_STAMP_FILE, RUNTIME_POSTBUILD_STAMP_FILE]) {
@@ -694,7 +694,7 @@ it.skipIf(process.platform === "win32")(
   "rejects unconfirmed cleanup and retains HOME after a valid idle measurement",
   { timeout: 2_000 },
   async () => {
-    const outputDir = tempDirs.make("o-gateway-watch-unjoined-");
+    const outputDir = tempDirs.make("aurotrone-gateway-watch-unjoined-");
     const owner = createVitestResourceOwner(outputDir);
     for (const variable of ["TMPDIR", "TMP", "TEMP"]) {
       vi.stubEnv(variable, outputDir);
@@ -754,7 +754,7 @@ it(
   "joins readiness after managed failure and a producer failure without child exit",
   { timeout: 2_000 },
   async () => {
-    const outputDir = tempDirs.make("o-gateway-watch-managed-failure-");
+    const outputDir = tempDirs.make("aurotrone-gateway-watch-managed-failure-");
     for (const variable of ["TMPDIR", "TMP", "TEMP"]) {
       vi.stubEnv(variable, outputDir);
     }
@@ -831,7 +831,7 @@ it(
 );
 
 it("removes the isolated watch home after spawn failures", async () => {
-  const outputDir = tempDirs.make("o-gateway-watch-output-");
+  const outputDir = tempDirs.make("aurotrone-gateway-watch-output-");
   const child = new WatchChildProcess();
   const { sleep, expectSettled } = observedSleep();
   const waitForGatewayReady = vi.fn(async () => false);
@@ -864,7 +864,7 @@ it("removes the isolated watch home after spawn failures", async () => {
 });
 
 it("releases default readiness timers so an early-exit observer finishes naturally", () => {
-  const outputDir = tempDirs.make("o-gateway-watch-readiness-exit-");
+  const outputDir = tempDirs.make("aurotrone-gateway-watch-readiness-exit-");
   const ownerUrl = resolveRuntimeWorkerUrl(toolingMtsEntrypoints.gatewayWatch);
   const nodeExecutable = resolveTestNodeExecPath();
   const result = spawnSync(

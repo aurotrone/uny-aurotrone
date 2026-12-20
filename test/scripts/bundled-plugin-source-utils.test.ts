@@ -31,11 +31,11 @@ describe("scripts/lib/bundled-plugin-source-utils.mts", () => {
   });
 
   it("ignores tracked plugin manifests deleted by the current change", async () => {
-    const repoRoot = tempDirs.make("o-bundled-plugin-sources-");
+    const repoRoot = tempDirs.make("aurotrone-bundled-plugin-sources-");
     const pluginDir = path.join(repoRoot, "extensions", "retired");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({ id: "retired", configSchema: {} }),
     );
     await fs.writeFile(path.join(pluginDir, "package.json"), JSON.stringify({ name: "retired" }));
@@ -47,12 +47,12 @@ describe("scripts/lib/bundled-plugin-source-utils.mts", () => {
   });
 
   it("discovers unpacked plugins beneath an ancestor checkout", async () => {
-    const parent = tempDirs.make("o-bundled-plugin-parent-");
+    const parent = tempDirs.make("aurotrone-bundled-plugin-parent-");
     expect(spawnSync("git", ["init", "-q"], { cwd: parent }).status).toBe(0);
     const repoRoot = path.join(parent, "staged");
     const pluginDir = path.join(repoRoot, "extensions", "demo");
     await fs.mkdir(pluginDir, { recursive: true });
-    await fs.writeFile(path.join(pluginDir, "o.plugin.json"), '{"id":"demo"}');
+    await fs.writeFile(path.join(pluginDir, "aurotrone.plugin.json"), '{"id":"demo"}');
     await fs.writeFile(path.join(pluginDir, "package.json"), '{"name":"demo"}');
 
     expect(collectBundledPluginSources({ repoRoot, requirePackageJson: true })).toMatchObject([

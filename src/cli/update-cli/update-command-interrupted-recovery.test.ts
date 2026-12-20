@@ -5,15 +5,15 @@ import { afterEach, expect, it } from "vitest";
 import { acquireGatewayLock } from "../../infra/gateway-lock.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withCliCommandCleanup, withCliProcessScope } from "../runtime-cleanup-scope.js";
 import { runMutableUpdateRecovery } from "./update-command-mutable-signals.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   for (const root of roots.splice(0)) {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -23,8 +23,8 @@ it("lets rollback acquire state ownership after a signal cancels the CLI's comma
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "update-interrupted-recovery-"));
   roots.push(root);
   const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  openOStateDatabase({ env });
-  closeOStateDatabaseForTest();
+  openAurotroneStateDatabase({ env });
+  closeAurotroneStateDatabaseForTest();
   const acquire = () =>
     acquireGatewayLock({ env, role: "sqlite-maintenance", allowInTests: true, timeoutMs: 0 });
   await withCliProcessScope(() =>

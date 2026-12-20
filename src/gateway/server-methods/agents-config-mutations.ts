@@ -13,7 +13,7 @@ import type { ConfigWriteOptions } from "../../config/io.js";
 import { copyRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
 import { resolveSessionTranscriptsDirForAgent } from "../../config/sessions.js";
 import type { AgentConfig } from "../../config/types.agents.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 type AgentDeleteMutationResult = {
   workspaceDir: string;
@@ -59,12 +59,12 @@ export function validateAgentModelSelectionUpdate(
   return undefined;
 }
 
-export function isConfiguredAgent(cfg: OConfig, agentId: string): boolean {
+export function isConfiguredAgent(cfg: AurotroneConfig, agentId: string): boolean {
   return findAgentEntryIndex(listAgentEntries(cfg), agentId) >= 0;
 }
 
 export function isImplicitAgentModelUpdate(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: AgentConfigUpdate,
 ): boolean {
   return (
@@ -163,7 +163,7 @@ export async function deleteAgentConfigEntry(params: {
   allowMissing?: boolean;
   writeOptions?: ConfigWriteOptions;
 }): Promise<{
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   result: AgentDeleteMutationResult | undefined;
 }> {
   const committed = await mutateConfigFileWithRetry<AgentDeleteMutationResult | undefined>({

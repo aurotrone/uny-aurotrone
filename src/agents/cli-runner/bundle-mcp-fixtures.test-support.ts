@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { onTestFinished } from "vitest";
 import type { McpServerConfig } from "../../config/types.mcp.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareCliBundleMcpConfig } from "./bundle-mcp.js";
 import {
   cliBundleMcpHarness,
@@ -44,7 +44,7 @@ export async function prepareMcp(
     enabled: true,
     backend,
     workspaceDir: gemini
-      ? "/tmp/o-bundle-mcp-gemini"
+      ? "/tmp/aurotrone-bundle-mcp-gemini"
       : cliBundleMcpHarness.bundleProbeWorkspaceDir,
     ...params,
   });
@@ -60,11 +60,11 @@ export async function readMcpConfig(prepared: Prepared, gemini = false): Promise
 
 export async function policyConfig(
   options: {
-    tools?: OConfig["tools"];
-    agents?: OConfig["agents"];
+    tools?: AurotroneConfig["tools"];
+    agents?: AurotroneConfig["agents"];
     server?: McpServerConfig;
   } = {},
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const { server, ...config } = options;
   return userMcpConfig(
     {
@@ -80,8 +80,8 @@ export async function policyConfig(
 
 export const userMcpConfig = (
   servers: Record<string, McpServerConfig>,
-  extra: OConfig = {},
-): OConfig => ({ plugins: { enabled: false }, ...extra, mcp: { servers } });
+  extra: AurotroneConfig = {},
+): AurotroneConfig => ({ plugins: { enabled: false }, ...extra, mcp: { servers } });
 
 export function loopbackConfig(options: McpServerConfig = {}) {
   return {

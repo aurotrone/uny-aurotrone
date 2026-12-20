@@ -5,27 +5,27 @@ import {
   listAgentEntries,
 } from "../commands/agents.config.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getStateDatabaseSchemaLease,
   hasActiveGatewayStateOwner,
 } from "../infra/gateway-state-owner.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import type { HeldAgentDatabase } from "../state/agent-deletion-journal.types.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import type { createOAgentDatabasePathMatcher } from "../state/o-agent-db.paths.js";
-import { createAgentSchemaInspectionWorker } from "../state/o-agent-schema-inspection-worker.js";
-import type { ODatabaseSchemaPreflight } from "../state/o-database-preflight.types.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import type { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
+import { createAgentSchemaInspectionWorker } from "../state/aurotrone-agent-schema-inspection-worker.js";
+import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.types.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { DuplicateAgentError } from "./agent-create-error.js";
 import { normalizeAgentDirRegistryPath } from "./agent-dir-registry.js";
 import { resolveAgentDir } from "./agent-scope.js";
 
 export function selectedRecoveryPaths(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   held: readonly HeldAgentDatabase[],
-  samePath: ReturnType<typeof createOAgentDatabasePathMatcher>,
+  samePath: ReturnType<typeof createAurotroneAgentDatabasePathMatcher>,
   explicitAgentDir?: string,
 ): string[] {
   if (!held.some((entry) => entry.agentId === agentId)) {
@@ -68,7 +68,7 @@ export async function migrateRetainedAgentStores(params: {
       `Agent ${params.agentId} has retained databases. Run aurotrone agents add ${params.agentId} to restore the preserved store explicitly.`,
     );
   }
-  const migrations: NonNullable<ODatabaseSchemaPreflight["pendingMigrations"]> = [];
+  const migrations: NonNullable<AurotroneDatabaseSchemaPreflight["pendingMigrations"]> = [];
   await using inspector = createAgentSchemaInspectionWorker();
   for (const pathname of targets) {
     params.assertCurrent();
@@ -107,7 +107,7 @@ export async function migrateRetainedAgentStores(params: {
   if (migrations.length === 0) {
     return;
   }
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   if (hasActiveGatewayStateOwner(statePath)) {
     throw new DuplicateAgentError(
       `Agent "${params.agentId}" needs a database schema migration before restoration. Stop the Gateway, then run aurotrone agents add ${params.agentId} again; its held data is unchanged.`,
@@ -117,21 +117,21 @@ export async function migrateRetainedAgentStores(params: {
     { completeDoctorMigrationBackups },
     { prepareDoctorDatabaseMigrations },
     { withStateDatabaseSchemaMaintenanceAsync },
-    { migrateOAgentDatabaseForMaintenance },
+    { migrateAurotroneAgentDatabaseForMaintenance },
     { withAgentDatabaseMaintenanceLease },
-    { createODatabaseMaintenanceScope },
+    { createAurotroneDatabaseMaintenanceScope },
   ] = await Promise.all([
     import("../commands/doctor-migration-backup-artifacts.js"),
     import("../commands/doctor-schema-migrations.js"),
     import("../infra/state-database-maintenance.js"),
-    import("../state/o-agent-db-maintenance.js"),
-    import("../state/o-agent-db-maintenance-lease.js"),
-    import("../state/o-state-db-async-lifecycle.js"),
+    import("../state/aurotrone-agent-db-maintenance.js"),
+    import("../state/aurotrone-agent-db-maintenance-lease.js"),
+    import("../state/aurotrone-state-db-async-lifecycle.js"),
   ]);
   await withStateDatabaseSchemaMaintenanceAsync({ databasePath: statePath }, async () => {
     params.assertCurrent();
     const lease = getStateDatabaseSchemaLease(statePath)!;
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => lease.assertCurrent(),
       assertDatabaseAccess: lease.assertDatabaseAccess,
@@ -155,7 +155,7 @@ export async function migrateRetainedAgentStores(params: {
         await maintenance.run(() =>
           withAgentDatabaseMaintenanceLease({ env, processBound: true }, async (owner) => {
             for (const migration of migrations) {
-              await migrateOAgentDatabaseForMaintenance(
+              await migrateAurotroneAgentDatabaseForMaintenance(
                 { agentId: params.agentId, pathname: migration.path, env },
                 owner,
               );

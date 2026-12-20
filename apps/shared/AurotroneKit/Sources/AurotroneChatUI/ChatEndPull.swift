@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Destination opened by pulling the transcript past its end. The app provides the title and the
 /// action; the chat draws the ring and runs the action on a release past the threshold.
-public struct OChatEndPull: Equatable {
+public struct AurotroneChatEndPull: Equatable {
     public let title: String
     public let action: @MainActor () -> Void
 
@@ -14,7 +14,7 @@ public struct OChatEndPull: Equatable {
 
     /// The host builds a fresh closure on every update. Only what the ring shows counts, so
     /// rebuilding the host does not invalidate the transcript.
-    public static func == (lhs: OChatEndPull, rhs: OChatEndPull) -> Bool {
+    public static func == (lhs: AurotroneChatEndPull, rhs: AurotroneChatEndPull) -> Bool {
         lhs.title == rhs.title
     }
 }
@@ -113,8 +113,8 @@ struct ChatEndPullTracking: ViewModifier {
     /// True while typing or loading; disabled chat interactions turn the pull off as well.
     let isPaused: Bool
     @State private var tracker = ChatEndPullTracker()
-    @Environment(\.AurotroneChatEndPull) private var endPull
-    @Environment(\.AurotroneChatInteractionsDisabled) private var interactionsDisabled
+    @Environment(\.openAuroChatEndPull) private var endPull
+    @Environment(\.openAuroChatInteractionsDisabled) private var interactionsDisabled
 
     private var isEnabled: Bool {
         !self.isPaused && !self.interactionsDisabled
@@ -162,7 +162,7 @@ struct ChatEndPullTracking: ViewModifier {
 /// mark the threshold. With Reduce Motion the ring keeps a fixed size; the fill and the haptic stay.
 struct ChatEndPullIndicator: View {
     let tracker: ChatEndPullTracker
-    @Environment(\.AurotroneChatEndPull) private var endPull
+    @Environment(\.openAuroChatEndPull) private var endPull
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
@@ -206,7 +206,7 @@ struct ChatEndPullIndicator: View {
                     .scaleEffect(self.reduceMotion ? 1 : (reached ? 1.04 : 0.92 + 0.08 * progress))
                     .animation(.spring(response: 0.3, dampingFraction: 0.85), value: reached)
                     Text(endPull.title)
-                        .font(OChatTypography.caption2)
+                        .font(AurotroneChatTypography.caption2)
                         .foregroundStyle(self.labelInk)
                         .lineLimit(1)
                         // The ring keeps its size, so the largest text sizes would dwarf it.

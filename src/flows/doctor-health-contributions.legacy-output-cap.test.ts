@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createDoctorHealthFlowContext,
   resolveDoctorHealthContributions,
@@ -23,7 +23,7 @@ function legacyOutputCapContribution() {
   return contribution;
 }
 
-function customProvider(maxTokens: number): OConfig {
+function customProvider(maxTokens: number): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -33,7 +33,7 @@ function customProvider(maxTokens: number): OConfig {
         },
       },
     },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 it("prints saved legacy output caps as a doctor note without failing health", async () => {

@@ -9,7 +9,7 @@ import { applyFinalEffectiveToolPolicy } from "../agents/embedded-agent-runner/e
 import { applyEmbeddedToolGrant } from "../agents/embedded-agent-runner/run/attempt-tool-grant.js";
 import { normalizeToolPolicyName } from "../agents/tool-policy.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logWarn } from "../logger.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import { type ToolGrant, toolGrantNames } from "../shared/tool-grant.js";
@@ -23,7 +23,7 @@ type AcquireCronScriptMcpToolsParams = {
   sessionId: string;
   sessionKey: string;
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir: string;
   agentDir: string;
   toolsAllow?: ToolGrant;

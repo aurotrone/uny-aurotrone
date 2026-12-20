@@ -25,7 +25,7 @@ import {
 } from "./systemd-service-files.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-const env = { HOME: "/home/caller", AUROTRONE_SYSTEMD_UNIT: "o-gateway" };
+const env = { HOME: "/home/caller", AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway" };
 let target: SystemdServiceReadTarget;
 let ownerReads: number;
 const defaults = {
@@ -42,8 +42,8 @@ const defaults = {
   canStart: true,
   refuseManualStart: false,
   emptyCommand: false,
-  executable: "/usr/bin/o",
-  programArguments: ["/usr/bin/o", "gateway"],
+  executable: "/usr/bin/aurotrone",
+  programArguments: ["/usr/bin/aurotrone", "gateway"],
   dropInPaths: [] as string[],
 };
 let state = { ...defaults };
@@ -68,11 +68,11 @@ const account = (username: string, uid: number) => ({
 });
 
 beforeEach(async () => {
-  const home = dirs.make("o-system-scope-");
+  const home = dirs.make("aurotrone-system-scope-");
   target = {
     scope: "system",
-    unitName: "o.service",
-    unitPath: path.join(home, "o.service"),
+    unitName: "aurotrone.service",
+    unitPath: path.join(home, "aurotrone.service"),
   };
   await fs.writeFile(target.unitPath, "[Service]\nExecStart=/local/stale gateway\n");
   findScope.mockReset().mockResolvedValue(target);
@@ -95,7 +95,7 @@ beforeEach(async () => {
       if (!state.loaded) {
         return nativeExit("", `Call failed: Unit ${target.unitName} not loaded.`, 1);
       }
-      return reply("o", ["/org/freedesktop/systemd1/unit/o_2eservice"]);
+      return reply("o", ["/org/freedesktop/systemd1/unit/aurotrone_2eservice"]);
     }
     const properties: Record<string, unknown> = {
       FragmentPath: property("s", target.unitPath),
@@ -144,7 +144,7 @@ describe("system-scope effective command", () => {
   it("reads a same-account wrapper ExecStart without interpreting its script", async () => {
     const dropIn = path.join(path.dirname(target.unitPath), "10-wrapper.conf");
     const wrapper = path.join(path.dirname(target.unitPath), "start.sh");
-    await fs.writeFile(wrapper, "#!/bin/bash\nexec /usr/bin/o gateway run\n");
+    await fs.writeFile(wrapper, "#!/bin/bash\nexec /usr/bin/aurotrone gateway run\n");
     await fs.writeFile(dropIn, `[Service]\nExecStart=\nExecStart=/bin/bash ${wrapper}\n`);
     state.dropInPaths = [dropIn];
     state.executable = "/bin/bash";
@@ -217,7 +217,7 @@ describe("system-scope effective command", () => {
         });
       } else {
         await expect(command).resolves.toMatchObject({
-          programArguments: ["/usr/bin/o", "gateway"],
+          programArguments: ["/usr/bin/aurotrone", "gateway"],
         });
       }
       expectNoLoad();
@@ -300,7 +300,7 @@ describe("system-scope effective command", () => {
       await expect(readSystemdServiceCommandLocation(env, target)).resolves.toEqual({
         kind: "command",
         command: {
-          programArguments: ["/usr/bin/o", "gateway"],
+          programArguments: ["/usr/bin/aurotrone", "gateway"],
           workingDirectory: "/home/gateway",
           sourcePath: target.unitPath,
         },
@@ -346,7 +346,7 @@ describe("system-scope effective command", () => {
         ...(discover ? {} : { systemdReadTarget: target }),
       });
       expect(command).toMatchObject({
-        programArguments: ["/usr/bin/o", "gateway"],
+        programArguments: ["/usr/bin/aurotrone", "gateway"],
         sourcePath: target.unitPath,
         environment: { HOME: "/home/gateway", AUROTRONE_SERVICE_KIND: "gateway" },
       });

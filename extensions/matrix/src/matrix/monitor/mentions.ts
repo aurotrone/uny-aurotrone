@@ -1,6 +1,6 @@
-import { decodeHtmlEntities } from "o/plugin-sdk/html-entity-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { decodeHtmlEntities } from "aurotrone/plugin-sdk/html-entity-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { RoomMessageEventContent } from "./types.js";
 

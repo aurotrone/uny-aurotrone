@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveSecretInputString } from "../config/types.secrets.js";
 import { canResolveEnvSecretRefInReadOnlyPath } from "./secret-ref-readonly.internal.js";
 
@@ -12,7 +12,7 @@ export type ReadOnlyEnvSecretRefResolution =
 export function resolveReadOnlyEnvSecretRef(params: {
   value: unknown;
   path: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   expectedEnvId: string;
   normalizeValue: (value: unknown) => string | undefined;
 }): ReadOnlyEnvSecretRefResolution {

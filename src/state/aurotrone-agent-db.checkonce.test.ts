@@ -12,28 +12,28 @@ import {
   runSqliteImmediateTransactionSync,
 } from "../infra/sqlite-transaction.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { persistAgentSchemaMetadata as persistMetadata } from "./o-agent-db-metadata-write.js";
-import { readExistingAgentSchemaMeta as readMetadata } from "./o-agent-db-metadata.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { persistAgentSchemaMetadata as persistMetadata } from "./aurotrone-agent-db-metadata-write.js";
+import { readExistingAgentSchemaMeta as readMetadata } from "./aurotrone-agent-db-metadata.js";
 import {
-  openOAgentDatabaseReadOnly as openReader,
-  withFreshOAgentDatabaseReadOnly,
-} from "./o-agent-db-readonly-open.js";
-import { readRegisteredAgentDatabases } from "./o-agent-db-registry-listing.js";
+  openAurotroneAgentDatabaseReadOnly as openReader,
+  withFreshAurotroneAgentDatabaseReadOnly,
+} from "./aurotrone-agent-db-readonly-open.js";
+import { readRegisteredAgentDatabases } from "./aurotrone-agent-db-registry-listing.js";
 import {
-  listORegisteredAgentDatabases as registeredAgents,
-  registerOAgentDatabase,
-} from "./o-agent-db-registry.js";
-import { ensureOAgentDatabaseSchema as ensureAgentSchema } from "./o-agent-db-schema.js";
+  listAurotroneRegisteredAgentDatabases as registeredAgents,
+  registerAurotroneAgentDatabase,
+} from "./aurotrone-agent-db-registry.js";
+import { ensureAurotroneAgentDatabaseSchema as ensureAgentSchema } from "./aurotrone-agent-db-schema.js";
 import {
-  closeOAgentDatabaseByPathAsync as closeAgent,
-  openOAgentDatabase as openAgent,
-} from "./o-agent-db.js";
-import { readODatabaseQuarantineFailure as quarantineFailure } from "./o-quarantine-store.js";
-import { resolveQuarantineStorePath } from "./o-state-db.paths.js";
+  closeAurotroneAgentDatabaseByPathAsync as closeAgent,
+  openAurotroneAgentDatabase as openAgent,
+} from "./aurotrone-agent-db.js";
+import { readAurotroneDatabaseQuarantineFailure as quarantineFailure } from "./aurotrone-quarantine-store.js";
+import { resolveQuarantineStorePath } from "./aurotrone-state-db.paths.js";
 
 const metadataSchema = `CREATE TABLE schema_meta (
   meta_key TEXT PRIMARY KEY, role TEXT, schema_version INTEGER,
@@ -41,8 +41,8 @@ const metadataSchema = `CREATE TABLE schema_meta (
 )`;
 const agentOwner = { agentId: "main", role: "agent" };
 
-const it = baseIt.extend<{ state: OTestState }>({
-  state: async ({ task: _task }, use) => withOTestState({ scenario: "minimal" }, use),
+const it = baseIt.extend<{ state: AurotroneTestState }>({
+  state: async ({ task: _task }, use) => withAurotroneTestState({ scenario: "minimal" }, use),
 });
 
 function validationStatements(queries: string[]): string[] {
@@ -208,10 +208,10 @@ it.for(["compatible", "raised"] as const)(
     renameSync(replacement, first.path);
     using observation = observeReads();
     if (floor === "raised") {
-      expect(() => openReader(options)).toThrow(/O 2026\.10\.8;.*doctor --fix/isu);
+      expect(() => openReader(options)).toThrow(/Aurotrone 2026\.10\.8;.*doctor --fix/isu);
     } else {
       expect(
-        withFreshOAgentDatabaseReadOnly(
+        withFreshAurotroneAgentDatabaseReadOnly(
           ({ db }) => readMetadata(db)?.schemaVersion,
           options,
         ),
@@ -271,7 +271,7 @@ it.for(["compatible", "raised"] as const)(
         );
       writer.exec("COMMIT");
     }
-    registerOAgentDatabase({
+    registerAurotroneAgentDatabase({
       ...options,
       path: first.path,
       schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION + 1,

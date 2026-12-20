@@ -1,6 +1,6 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.SecurePrefs
+import ai.aurotrone.app.SecurePrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

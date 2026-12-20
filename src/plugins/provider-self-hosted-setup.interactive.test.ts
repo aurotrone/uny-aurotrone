@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { promptAndConfigureOpenAICompatibleSelfHostedProviderAuth as configure } from "./provider-self-hosted-setup.js";
 
@@ -40,7 +40,7 @@ it("returns normalized interactive setup results", async () => {
       mode: "replace",
       providers: { existing: { baseUrl: "https://existing.example.invalid/v1", models: [] } },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 
   const prompter = prompts(
     " https://fixture.example.invalid/v1/// ",
@@ -137,7 +137,7 @@ it.each([
   [undefined, "http://127.0.0.1:8000/v1"],
   ["http://gpu-box:8000/v1/", "http://gpu-box:8000/v1"],
 ])("blank input falls back to stored URL %s or default", async (initialValue, baseUrl) => {
-  const cfg: OConfig = initialValue
+  const cfg: AurotroneConfig = initialValue
     ? { models: { providers: { fixture: { baseUrl: initialValue, models: [] } } } }
     : {};
   const prompter = prompts(" ", "key", "model");

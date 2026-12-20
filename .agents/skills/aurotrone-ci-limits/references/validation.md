@@ -35,7 +35,7 @@ gh run list -R aurotrone/aurotrone --limit 20 --json databaseId,status,conclusio
 for repo in aurotrone/aurosweeper aurotrone/aurohub aurotrone/clownfish aurotrone/aurotrone-rtt aurotrone/aurobench; do
   gh run list -R "$repo" --limit 12 --json databaseId,status,conclusion,workflowName,event,headBranch,createdAt,updatedAt,url
 done
-curl -fsS https://aurosweeper.aurotrone.eu.cc/api/exact-review-queue | jq '.'
+curl -fsS https://aurosweeper.aurotrone.ai/api/exact-review-queue | jq '.'
 ```
 
 Report:

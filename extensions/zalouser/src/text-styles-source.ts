@@ -1,4 +1,4 @@
-import { markdownToIR } from "o/plugin-sdk/text-chunking";
+import { markdownToIR } from "aurotrone/plugin-sdk/text-chunking";
 import { isEscaped, protectLiteral, protectLocalInlineSyntax } from "./text-styles-inline.js";
 import type { MarkdownIRWithMetadata, TokenRegistry } from "./text-styles-shared.js";
 import {

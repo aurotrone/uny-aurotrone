@@ -1,5 +1,5 @@
 import type { ConversationRecallContext } from "../agents/conversation-recall.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MemoryProviderHandle } from "./memory-provider-runtime-types.js";
 
 export type MemoryAudience =
@@ -33,7 +33,7 @@ export type MemoryBackendAccess = {
 };
 
 export type MemoryProviderOpenParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   context: MemoryCallerContext;
   purpose?: "default" | "status" | "cli";

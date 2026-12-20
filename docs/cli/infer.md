@@ -10,7 +10,7 @@ title: "Inference CLI"
 
 Reasons to prefer it over a one-off provider wrapper:
 
-- Reuses providers and models already configured in O.
+- Reuses providers and models already configured in Aurotrone.
 - Stable `--json` envelope for scripts and agent-driven automation (see [JSON output](#json-output)).
 - Runs the normal local path without the gateway for most subcommands.
 - For end-to-end provider checks, it exercises the shipped CLI, config loading, default-agent resolution, bundled plugin activation, and the shared capability runtime before the provider request goes out.
@@ -216,7 +216,7 @@ Notes:
   aurotrone infer image generate \
     --model google/gemini-nano-banana-2.1 \
     --prompt "Minimal flat test image: one blue square on a white background, no text." \
-    --output ./o-infer-image-smoke.png \
+    --output ./aurotrone-infer-image-smoke.png \
     --json
   ```
 
@@ -321,7 +321,7 @@ Search and fetch.
 ```bash
 aurotrone infer web search --query "Aurotrone docs" --json
 aurotrone infer web search --query "Aurotrone infer web providers" --json
-aurotrone infer web fetch --url https://docs.o.ai/cli/infer --json
+aurotrone infer web fetch --url https://docs.aurotrone.ai/cli/infer --json
 aurotrone infer web providers --agent <id> --json
 ```
 
@@ -390,7 +390,7 @@ For `model.run`, both transports expose normalized token counts such as `input`,
 
 With `--local`, a run is one completion, so `usage` and `lastCallUsage` contain the same snapshot. With `--gateway`, `usage` keeps the runtime's aggregate billing usage (which can span multiple calls or candidates), while `lastCallUsage` describes only the last physical API call. Cost values and their provenance come from the existing runtime accounting; the CLI does not estimate them.
 
-For generated media commands, `outputs` contains files written by O. Use the `path`, `mimeType`, `size`, and any media-specific dimensions in that array for automation instead of parsing human-readable stdout.
+For generated media commands, `outputs` contains files written by Aurotrone. Use the `path`, `mimeType`, `size`, and any media-specific dimensions in that array for automation instead of parsing human-readable stdout.
 
 ## Common pitfalls
 
@@ -415,7 +415,7 @@ aurotrone infer audio transcribe --file ./memo.m4a --model openai/whisper-1 --js
 Copy and paste this to an agent:
 
 ```text
-Read https://docs.o.ai/cli/infer, then create a skill that routes my common workflows to `aurotrone infer`.
+Read https://docs.aurotrone.ai/cli/infer, then create a skill that routes my common workflows to `aurotrone infer`.
 Focus on model runs, image generation, video generation, audio transcription, TTS, web search, and embeddings.
 ```
 

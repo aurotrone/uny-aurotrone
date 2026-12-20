@@ -2,8 +2,8 @@ import type {
   DecisionBatch,
   DecisionProviderV1,
   ProviderDecisionOutcome,
-} from "o/plugin-sdk/decisions";
-import { executeDecisionHttp } from "o/plugin-sdk/decisions-http-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { executeDecisionHttp } from "aurotrone/plugin-sdk/decisions-http-runtime";
 import {
   supportsSubQDecisionBatch,
   encodeSubQDecisionRequest,

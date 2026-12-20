@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { listModels } from "./models-list.test-support.js";
 
 describe("models.list provider presentation", () => {
   it("names a bundled provider from its manifest and leaves an unnamed operator provider to the client", async () => {
-    await withOTestState({ prefix: "models-presentation-", scenario: "empty" }, async () => {
+    await withAurotroneTestState({ prefix: "models-presentation-", scenario: "empty" }, async () => {
       const respond = await listModels({
         view: "all",
         loadGatewayModelCatalog: vi.fn(async () => [
@@ -32,7 +32,7 @@ describe("models.list provider presentation", () => {
   });
 
   it("publishes authored mixed-case provider presentation without changing identity or leaking sources", async () => {
-    await withOTestState({ prefix: "models-presentation-", scenario: "empty" }, async () => {
+    await withAurotroneTestState({ prefix: "models-presentation-", scenario: "empty" }, async () => {
       const loadGatewayModelCatalog = vi.fn(async () => [
         { id: "local-model", name: "Local model", provider: "workstation" },
       ]);
@@ -123,7 +123,7 @@ describe("models.list provider presentation", () => {
   });
 
   it("names a plugin provider with its declared label unless the user named it", async () => {
-    await withOTestState({ prefix: "models-presentation-", scenario: "empty" }, async () => {
+    await withAurotroneTestState({ prefix: "models-presentation-", scenario: "empty" }, async () => {
       const pluginRegistry = createEmptyPluginRegistry();
       pluginRegistry.providers.push({
         pluginId: "acme",

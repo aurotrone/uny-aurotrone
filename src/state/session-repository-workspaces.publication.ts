@@ -1,8 +1,8 @@
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
-import type { OStateDatabaseReadAdmission } from "./o-state-db-async-lifecycle.js";
-import { registerOStatePathCacheInvalidation } from "./o-state-db-cache.js";
+import type { AurotroneStateDatabaseReadAdmission } from "./aurotrone-state-db-async-lifecycle.js";
+import { registerAurotroneStatePathCacheInvalidation } from "./aurotrone-state-db-cache.js";
 import { repositoryWorkspacePublication } from "./session-repository-workspaces.receipts.js";
 import type {
   RepositoryWorkspaceMutationResult,
@@ -17,7 +17,7 @@ type Row = {
 };
 type Store = { path: string; identity: string; rows: Map<string, Row> };
 const stores = resolveGlobalMap<string, Store>(
-  Symbol.for("o.repositoryWorkspacePublications"),
+  Symbol.for("aurotrone.repositoryWorkspacePublications"),
   "close-and-restart",
 );
 
@@ -58,9 +58,9 @@ repositoryWorkspacePublication.subscribeFacts((change) => {
   }
 });
 
-registerOStatePathCacheInvalidation(stores);
+registerAurotroneStatePathCacheInvalidation(stores);
 
-function owner(admission: OStateDatabaseReadAdmission): Store {
+function owner(admission: AurotroneStateDatabaseReadAdmission): Store {
   admission.assertCurrent();
   let store = stores.get(admission.coordinationKey);
   if (!store) {
@@ -88,7 +88,7 @@ function copy(workspace: SessionRepositoryWorkspaceRecord | undefined) {
 }
 
 export function stageRepositoryWorkspacePublication(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   result: RepositoryWorkspaceMutationResult,
 ) {
   const store = owner(admission);
@@ -126,7 +126,7 @@ export type PreparedRepositoryWorkspace = {
 };
 
 export async function prepareRepositoryWorkspaceRead(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   workspaceId: string,
   read: () => Promise<SessionRepositoryWorkspaceRecord | undefined>,
 ): Promise<PreparedRepositoryWorkspace> {

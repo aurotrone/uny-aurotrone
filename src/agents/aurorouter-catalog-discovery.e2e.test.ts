@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import { runtimeProcessEntrypoints } from "../infra/runtime-process-entrypoints.js";
@@ -9,9 +9,9 @@ import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
 import { captureTemplateInstallSchemaVersionFacts } from "../templates/provenance-runtime-read.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import {
   createApiKeyCredential,
@@ -30,7 +30,7 @@ import type {
 import { prepareWorkspaceBuildGroup } from "./prepared-model-runtime.facts.js";
 
 describe("AuroRouter cold prepared catalog", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let server: Awaited<ReturnType<typeof reserveTestPortListener<Server>>> | undefined;
   let pool: WorkerTaskPool<PreparedModelCatalogWorkerTask, PreparedModelWorkerResult> | undefined;
 
@@ -52,7 +52,7 @@ describe("AuroRouter cold prepared catalog", () => {
     catalogProviders: unknown[];
   }) {
     const { sibling, refreshedAuth } = params;
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "aurorouter-catalog",
       env: {
         AUROROUTER_API_KEY: refreshedAuth ? undefined : "catalog-test-key",
@@ -73,8 +73,8 @@ describe("AuroRouter cold prepared catalog", () => {
         }),
     });
     const baseUrl = `http://127.0.0.1:${server.claim.port}/private`;
-    const agentId = "private-o";
-    const config: OConfig = {
+    const agentId = "private-aurotrone";
+    const config: AurotroneConfig = {
       plugins: {
         slots: { memory: "none" },
         allow: sibling ? ["aurorouter", "openai"] : ["aurorouter"],

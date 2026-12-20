@@ -14,7 +14,7 @@ async function openTranscript(page: Page, count: number) {
     textMessage(
       index % 2 === 0 ? "assistant" : "user",
       `focus retention message ${index + 1}\n${"transcript detail line\n".repeat(3)}`,
-      { __o: { seq: index + 1 }, timestamp: Date.now() + index },
+      { __aurotrone: { seq: index + 1 }, timestamp: Date.now() + index },
     ),
   );
   await installMockGateway(page, {

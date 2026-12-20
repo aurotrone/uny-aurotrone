@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findCrabboxBinary, resolveCrabboxBinary } from "./crabbox-binary.js";
-import { resolveORoot } from "./crabbox-worker-profile.js";
+import { resolveAurotroneRoot } from "./crabbox-worker-profile.js";
 
 const AUROTRONE_ROOT = path.resolve(path.sep, "workspace", "aurotrone");
 const SIBLING_BINARY = path.resolve(AUROTRONE_ROOT, "../crabbox/bin/crabbox");
@@ -10,7 +10,7 @@ const pathBinary = path.join(toolsDir, "crabbox");
 
 function discover(executables: string[], options: Parameters<typeof resolveCrabboxBinary>[0] = {}) {
   return {
-    oRoot: AUROTRONE_ROOT,
+    aurotroneRoot: AUROTRONE_ROOT,
     pathEnv: toolsDir,
     isExecutable: (candidate: string) => executables.includes(candidate),
     ...options,
@@ -25,7 +25,7 @@ describe("Crabbox binary resolution", () => {
     expect(resolveCrabboxBinary(discover([], { explicit: explicitBinary }))).toBe(explicitBinary);
     expect(resolveCrabboxBinary(discover([SIBLING_BINARY, pathBinary]))).toBe(SIBLING_BINARY);
     expect(
-      resolveCrabboxBinary(discover([SIBLING_BINARY, pathBinary], { oRoot: undefined })),
+      resolveCrabboxBinary(discover([SIBLING_BINARY, pathBinary], { aurotroneRoot: undefined })),
     ).toBe(pathBinary);
     expect(
       resolveCrabboxBinary(
@@ -46,7 +46,7 @@ describe("Crabbox binary resolution", () => {
     );
     const discovery = discover(executables, { platform: "win32" });
     expect(resolveCrabboxBinary(discovery)).toBe(`${SIBLING_BINARY}.exe`);
-    expect(resolveCrabboxBinary({ ...discovery, oRoot: undefined })).toBe(
+    expect(resolveCrabboxBinary({ ...discovery, aurotroneRoot: undefined })).toBe(
       `${pathBinary}.exe`,
     );
   });
@@ -75,10 +75,10 @@ describe("Crabbox binary resolution", () => {
   });
 
   it("derives the package root from source and bundled plugin roots", () => {
-    expect(resolveORoot(path.join(AUROTRONE_ROOT, "extensions", "crabbox"))).toBe(
+    expect(resolveAurotroneRoot(path.join(AUROTRONE_ROOT, "extensions", "crabbox"))).toBe(
       AUROTRONE_ROOT,
     );
-    expect(resolveORoot(path.join(AUROTRONE_ROOT, "dist", "extensions", "crabbox"))).toBe(
+    expect(resolveAurotroneRoot(path.join(AUROTRONE_ROOT, "dist", "extensions", "crabbox"))).toBe(
       AUROTRONE_ROOT,
     );
   });

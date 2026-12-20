@@ -10,12 +10,12 @@ import {
   updateConfigMachineStateInDatabase,
   writeConfigMachineStateInDatabase,
 } from "../state/config-machine-state-write.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/o-state-db-doctor-schema.js";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { runSqliteReadSnapshotSync } from "./sqlite-transaction.js";
@@ -81,13 +81,13 @@ export function inspectRecoveryRows(db: EngineConnection): UpdateRecoveryInspect
   );
 }
 export function inspectUpdateRecoveries(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UpdateRecoveryInspection[] {
   return withUpdateRunRead(({ db }) => inspectRecoveryRows(db), options) ?? [];
 }
 
 type RecoveryPairRow = { state_key: string; value_json: string; updated_at_ms: number };
-const cohortStorageSchema = getOStateFeatureSchemaSql("config_machine_state");
+const cohortStorageSchema = getAurotroneStateFeatureSchemaSql("config_machine_state");
 
 function readPluginCohortPairRows(db: EngineConnection, runId: string): RecoveryPairRow[] {
   if (!tableExists(db, "config_machine_state")) {
@@ -147,7 +147,7 @@ export function readPluginCohortRecoveryPairRows(
 
 export function loadPluginCohortRecovery(
   runId: string,
-  options: OStateDatabaseOptions & { allowNativeRead?: true } = {},
+  options: AurotroneStateDatabaseOptions & { allowNativeRead?: true } = {},
 ): PluginCohortRecoveryPair | undefined {
   return withUpdateRunRead(
     ({ db }) => readPluginCohortRecoveryInDatabase(db, runId),
@@ -168,11 +168,11 @@ export function readPluginCohortRecoveryInDatabase(
 
 export async function loadPluginCohortRecoveryAsync(
   runId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<PluginCohortRecoveryPair | undefined> {
-  const { executeExistingOStateRead } =
-    await import("../state/o-state-db-readonly.js");
-  const result = await executeExistingOStateRead(
+  const { executeExistingAurotroneStateRead } =
+    await import("../state/aurotrone-state-db-readonly.js");
+  const result = await executeExistingAurotroneStateRead(
     options,
     { type: "updateRuns.pluginCohortRecovery", runId },
     { current: true },
@@ -201,11 +201,11 @@ function inspectPluginCohortRecoveryRows(db: EngineConnection): PluginCohortReco
 
 function withPluginCohortRecoveryWrite<T>(
   fence: UpdateRecoveryFence,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
   operation: (db: EngineConnection) => T,
 ): T {
   fence.assertCurrent();
-  return runExistingOStateWriteTransaction(
+  return runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       fence.assertCurrent();
       const result = operation(db);
@@ -221,7 +221,7 @@ export function beginPluginCohortRecovery(
   reservation: UpdateRecoveryRecord,
   cohort: PluginCohortRecovery,
   fence: UpdateRecoveryFence,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): PluginCohortRecoveryPair {
   const pair = {
     reservation: decodeUpdateRecovery(JSON.stringify(reservation), reservation.runId),
@@ -264,7 +264,7 @@ export function writePluginCohortRecovery(
   previousPair: PluginCohortRecoveryPair,
   nextCohort: PluginCohortRecovery,
   fence: UpdateRecoveryFence,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): PluginCohortRecoveryPair {
   const cohort = decodePluginCohortRecovery(
     encodePluginCohortRecovery({ ...nextCohort, revision: previousPair.cohort.revision + 1 }),
@@ -284,7 +284,7 @@ export function writePluginCohortRecovery(
 export function deletePluginCohortRecovery(
   expectedPair: PluginCohortRecoveryPair,
   fence: UpdateRecoveryFence,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): void {
   withPluginCohortRecoveryWrite(fence, options, (db) => {
     if (!assertCurrentPluginCohortPair(db, expectedPair)) {

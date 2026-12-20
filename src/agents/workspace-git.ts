@@ -35,7 +35,7 @@ type WorkspaceCheckout = {
   watches: ReturnType<typeof observeOwnedDirectory>[];
 };
 const workspaceCheckouts = resolveGlobalMap<string, WorkspaceCheckout>(
-  Symbol.for("o.workspaceCheckouts"),
+  Symbol.for("aurotrone.workspaceCheckouts"),
   (entries) => {
     for (const entry of entries.values()) {
       entry.watches.forEach((watch) => watch.close());

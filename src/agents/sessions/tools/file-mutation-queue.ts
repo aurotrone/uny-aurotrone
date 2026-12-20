@@ -5,7 +5,7 @@ import { resolveIdentityPathViaExistingAncestor } from "../../../infra/path-exis
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { enqueueKeyedTask } from "../../../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalMap, resolveGlobalSingleton } from "../../../shared/global-singleton.js";
-import { assertNotOIdKey } from "../../o-id-key-path.js";
+import { assertNotAurotroneIdKey } from "../../aurotrone-id-key-path.js";
 import { ToolInputError } from "../../tool-input-error.js";
 
 type FileMutationTail = Promise<void> & { runningSince: () => number | undefined };
@@ -13,11 +13,11 @@ const log = createSubsystemLogger("agents/file-queue");
 const FILE_QUEUE_WAIT_MS = 3 * 60_000;
 
 const fileMutationTails = resolveGlobalMap<string, FileMutationTail>(
-  Symbol.for("o.fileMutationTails"),
+  Symbol.for("aurotrone.fileMutationTails"),
   "close-only",
 );
 const keyAdmissions = resolveGlobalSingleton(
-  Symbol.for("o.fileMutationKeyAdmissions"),
+  Symbol.for("aurotrone.fileMutationKeyAdmissions"),
   () => ({ fallbackScope: {}, tails: new WeakMap<object, Promise<void>>() }),
 );
 
@@ -26,12 +26,12 @@ export async function resolveFileMutationQueueKey(
   resolveQueueKey?: (absolutePath: string, signal?: AbortSignal) => string | Promise<string>,
   signal?: AbortSignal,
 ): Promise<string> {
-  assertNotOIdKey(filePath);
+  assertNotAurotroneIdKey(filePath);
   if (resolveQueueKey) {
     return await resolveQueueKey(filePath, signal);
   }
   const identity = await resolveIdentityPathViaExistingAncestor(filePath);
-  assertNotOIdKey(identity);
+  assertNotAurotroneIdKey(identity);
   return identity;
 }
 

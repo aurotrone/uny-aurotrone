@@ -1,8 +1,8 @@
 import {
   assertSecretOwnerAvailable,
   isSecretOwnerAvailable,
-} from "o/plugin-sdk/channel-secret-owner-runtime";
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-secret-owner-runtime";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   buildRealtimeVoiceSessionInstructions,
   canonicalizeRealtimeVoiceProviderId,
@@ -14,14 +14,14 @@ import {
   resolveRealtimeVoiceSessionPolicy,
   type RealtimeVoiceTranscriptEntry,
   type ResolvedRealtimeVoiceProvider,
-} from "o/plugin-sdk/realtime-voice";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { discordRealtimeVoiceSecretOwnerId } from "../secret-config-contract.js";
 
 export async function prepareDiscordRealtimeProvider(params: {
   accountId: string;
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   realtimeConfig: NonNullable<DiscordAccountConfig["voice"]>["realtime"];
   isAgentProxy: boolean;
   voiceOverride?: string;
@@ -82,7 +82,7 @@ export async function prepareDiscordRealtimeProvider(params: {
 export function resolveDiscordRealtimeSpeakerConfig(params: {
   accountId: string;
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   realtimeConfig: NonNullable<DiscordAccountConfig["voice"]>["realtime"];
   isAgentProxy: boolean;
   preparedProvider: ResolvedRealtimeVoiceProvider;

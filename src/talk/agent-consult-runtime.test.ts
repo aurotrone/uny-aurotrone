@@ -18,9 +18,9 @@ import {
 import { MODEL_SELECTION_LOCKED_MESSAGE } from "../sessions/model-overrides.js";
 import { runSessionMutation } from "../sessions/session-controller.lifecycle.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import {
   consultRealtimeVoiceAgent,
@@ -46,14 +46,14 @@ vi.mock("../auto-reply/reply/session-fork.js", async (importOriginal) => {
   };
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 async function setupConsultTestState() {
   const actual = await vi.importActual<typeof import("../auto-reply/reply/session-fork.js")>(
     "../auto-reply/reply/session-fork.js",
   );
   forkSessionEntryFromParent.mockImplementation(actual.forkSessionEntryFromParent);
-  state = await createOTestState({ label: "talk-consult", layout: "state-only" });
+  state = await createAurotroneTestState({ label: "talk-consult", layout: "state-only" });
 }
 
 async function teardownConsultTestState() {

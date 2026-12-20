@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { createTestPluginApi, type TestPluginApiInput } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi, type TestPluginApiInput } from "aurotrone/plugin-sdk/plugin-test-api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./src/runtime.js", () => ({
@@ -23,7 +23,7 @@ import { createCopilotClientPool } from "./src/runtime.js";
 
 function loadManifest(): Record<string, unknown> {
   return JSON.parse(
-    fs.readFileSync(new URL("./o.plugin.json", import.meta.url), "utf8"),
+    fs.readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf8"),
   ) as Record<string, unknown>;
 }
 

@@ -55,7 +55,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
 
   </Accordion>
   <Accordion title="Bitwarden Secrets Manager (`bws`)">
-    Use a resolver wrapper to map SecretRef ids to Bitwarden Secrets Manager item keys. The repository includes [`scripts/secrets/o-bws-resolver.mjs`](https://github.com/aurotrone/aurotrone/blob/main/scripts/secrets/o-bws-resolver.mjs); install or copy it to an absolute trusted path on the host that runs the Gateway.
+    Use a resolver wrapper to map SecretRef ids to Bitwarden Secrets Manager item keys. The repository includes [`scripts/secrets/aurotrone-bws-resolver.mjs`](https://github.com/aurotrone/aurotrone/blob/main/scripts/secrets/aurotrone-bws-resolver.mjs); install or copy it to an absolute trusted path on the host that runs the Gateway.
 
     Requirements:
 
@@ -70,7 +70,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
         providers: {
           bws: {
             source: "exec",
-            command: "/usr/local/bin/o-bws-resolver.mjs",
+            command: "/usr/local/bin/aurotrone-bws-resolver.mjs",
             passEnv: ["BWS_ACCESS_TOKEN", "BWS_SERVER_URL", "PATH", "BWS_BIN"],
             jsonOnly: true,
           },
@@ -84,7 +84,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
             apiKey: {
               source: "exec",
               provider: "bws",
-              id: "o/providers/openai/apiKey",
+              id: "aurotrone/providers/openai/apiKey",
             },
           },
         },
@@ -92,7 +92,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
     }
     ```
 
-    The resolver batches requested ids, runs `bws secret list`, and returns values for matching secret `key` fields. Use keys that satisfy the exec SecretRef id contract, such as `o/providers/openai/apiKey`; env-var-style keys with underscores are rejected before the resolver runs. If more than one visible Bitwarden secret shares the requested key, the resolver fails that id as ambiguous instead of guessing. After updating config, verify the resolver path:
+    The resolver batches requested ids, runs `bws secret list`, and returns values for matching secret `key` fields. Use keys that satisfy the exec SecretRef id contract, such as `aurotrone/providers/openai/apiKey`; env-var-style keys with underscores are rejected before the resolver runs. If more than one visible Bitwarden secret shares the requested key, the resolver fails that id as ambiguous instead of guessing. After updating config, verify the resolver path:
 
     ```bash
     aurotrone secrets audit --allow-exec
@@ -108,7 +108,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
             source: "exec",
             command: "/absolute/non-symlink/path/to/vault",
             trustedDirs: ["/absolute/non-symlink/path/to"],
-            args: ["kv", "get", "-field=OPENAI_API_KEY", "secret/o"],
+            args: ["kv", "get", "-field=OPENAI_API_KEY", "secret/aurotrone"],
             passEnv: ["VAULT_ADDR", "VAULT_TOKEN"],
             jsonOnly: false,
           },
@@ -127,7 +127,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
     ```
   </Accordion>
   <Accordion title="password-store (`pass`)">
-    Use a small resolver wrapper to map SecretRef ids directly to `pass` entries. Save this as an executable at an absolute path that passes your exec-provider path checks, for example `/usr/local/bin/o-pass-resolver`. The `#!/usr/bin/env node` shebang resolves `node` from the resolver process `PATH`, so include `PATH` in `passEnv`. If `pass` is not on that `PATH`, set `PASS_BIN` in the parent environment and include it in `passEnv` too:
+    Use a small resolver wrapper to map SecretRef ids directly to `pass` entries. Save this as an executable at an absolute path that passes your exec-provider path checks, for example `/usr/local/bin/aurotrone-pass-resolver`. The `#!/usr/bin/env node` shebang resolves `node` from the resolver process `PATH`, so include `PATH` in `passEnv`. If `pass` is not on that `PATH`, set `PASS_BIN` in the parent environment and include it in `passEnv` too:
 
     ```js
     #!/usr/bin/env node
@@ -176,7 +176,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
         providers: {
           pass_store: {
             source: "exec",
-            command: "/usr/local/bin/o-pass-resolver",
+            command: "/usr/local/bin/aurotrone-pass-resolver",
             passEnv: ["PATH", "HOME", "GNUPGHOME", "GPG_TTY", "PASSWORD_STORE_DIR", "PASS_BIN"],
             jsonOnly: true,
           },
@@ -190,7 +190,7 @@ For a dedicated 1Password guide covering service accounts, the bundled agent ski
             apiKey: {
               source: "exec",
               provider: "pass_store",
-              id: "o/providers/openai/apiKey",
+              id: "aurotrone/providers/openai/apiKey",
             },
           },
         },

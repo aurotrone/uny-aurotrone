@@ -22,7 +22,7 @@ const questionMessage = {
   role: "assistant",
   content: `${title}\n\n1. Engineers\n2. Everyone`,
   timestamp: 1_789_000_000_000,
-  oAsyncDelivery: {
+  aurotroneAsyncDelivery: {
     itemId: "audience-question",
     questions: [{ title, options: ["Engineers", "Everyone"] }],
   },
@@ -34,7 +34,7 @@ suite.define(() => {
       const prompt = {
         ...questionMessage,
         runId: "draft-run",
-        __o: { id: "draft-question", seq: 1 },
+        __aurotrone: { id: "draft-question", seq: 1 },
       };
       const history = [prompt];
       const gateway = await installMockGateway(page, { historyMessages: history });
@@ -48,18 +48,18 @@ suite.define(() => {
         content: "Draft ready.",
         runId: "draft-run",
         phase: "final_answer",
-        __o: { id: "draft-final", seq: 2, runTerminal: true },
+        __aurotrone: { id: "draft-final", seq: 2, runTerminal: true },
       };
       const laterFinal = {
         role: "assistant",
         content: "Other work finished.",
         runId: "later-run",
         phase: "final_answer",
-        __o: { id: "later-final", seq: 3, runTerminal: true },
+        __aurotrone: { id: "later-final", seq: 3, runTerminal: true },
       };
       await gateway.setHistoryMessages([...history, ownFinal, laterFinal]);
       for (const message of [ownFinal, laterFinal]) {
-        const { __o: identity } = message;
+        const { __aurotrone: identity } = message;
         await gateway.emitGatewayEvent("session.message", {
           sessionKey: "agent:main:main",
           messageId: identity.id,
@@ -149,18 +149,18 @@ suite.define(() => {
         ...(!active ? { ...openAiAuthor, phase: "commentary" } : {}),
         ...questionMessage,
         runId: "working-run",
-        __o: { id: "audience-prompt", seq: 2 },
+        __aurotrone: { id: "audience-prompt", seq: 2 },
         content: `${questionMessage.content}\n\n${followUpTitle}`,
-        oAsyncDelivery: {
-          ...questionMessage.oAsyncDelivery,
-          questions: [...questionMessage.oAsyncDelivery.questions, { title: followUpTitle }],
+        aurotroneAsyncDelivery: {
+          ...questionMessage.aurotroneAsyncDelivery,
+          questions: [...questionMessage.aurotroneAsyncDelivery.questions, { title: followUpTitle }],
         },
       };
       const replyMessage = {
         role: "user",
         content: "A separate discussion for later.",
         timestamp: questionMessage.timestamp - 1_000,
-        __o: {
+        __aurotrone: {
           id: "composer-reply-target",
           seq: 1,
           idempotencyKey: "working-run:user",
@@ -176,7 +176,7 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         await page.locator(".chat-thread").getByText(title, { exact: true }).waitFor();
 
-        const card = page.locator(".agent-chat__question-dock o-chat-question-panel");
+        const card = page.locator(".agent-chat__question-dock aurotrone-chat-question-panel");
         await expect.poll(() => card.count()).toBe(1);
         await card.getByRole("radio", { name: /Engineers/ }).waitFor();
         expect(
@@ -243,7 +243,7 @@ suite.define(() => {
             phase: "final_answer",
             stopReason: "stop",
             timestamp: questionMessage.timestamp + 1_000,
-            __o: { id: "draft-complete", seq: 3 },
+            __aurotrone: { id: "draft-complete", seq: 3 },
           };
           await gateway.setMethodResponse("chat.history", {
             messages: [replyMessage, multipleQuestions, finalMessage],
@@ -322,14 +322,14 @@ suite.define(() => {
       role: "assistant",
       content: "Ready to prepare the summary.",
       timestamp: questionMessage.timestamp - 1_000,
-      __o: { id: "summary-ready", seq: 1 },
+      __aurotrone: { id: "summary-ready", seq: 1 },
     };
     const secondTitle = "How detailed should the summary be?";
     const secondQuestion = {
       ...questionMessage,
       content: secondTitle,
       timestamp: questionMessage.timestamp + 1_000,
-      oAsyncDelivery: {
+      aurotroneAsyncDelivery: {
         itemId: "detail-question",
         questions: [{ title: secondTitle, options: ["Concise", "Detailed"] }],
       },
@@ -343,18 +343,18 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat`);
       const composer = page.locator(".agent-chat__composer-combobox textarea");
       await composer.fill("Continue researching while I decide.");
-      const card = page.locator(".agent-chat__question-dock o-chat-question-panel");
+      const card = page.locator(".agent-chat__question-dock aurotrone-chat-question-panel");
       const messages: unknown[] = [initial];
       const arrive = async (question: typeof questionMessage, seq: number) => {
         const message = {
           ...question,
-          __o: { id: question.oAsyncDelivery.itemId, seq },
+          __aurotrone: { id: question.aurotroneAsyncDelivery.itemId, seq },
         };
         messages.push(message);
         await gateway.setHistoryMessages(messages);
         await gateway.emitGatewayEvent("session.message", {
           sessionKey: "agent:main:main",
-          messageId: message["__o"].id,
+          messageId: message["__aurotrone"].id,
           messageSeq: seq,
           message,
         });
@@ -435,10 +435,10 @@ suite.define(() => {
   it("retries a rejected answer through the original outbox and confirms its canonical receipt", async () => {
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       const gateway = await installMockGateway(page, {
-        historyMessages: [{ ...questionMessage, __o: { id: "delivery-question", seq: 1 } }],
+        historyMessages: [{ ...questionMessage, __aurotrone: { id: "delivery-question", seq: 1 } }],
       });
       await page.goto(`${suite.server.baseUrl}chat`);
-      const card = page.locator(".agent-chat__question-dock o-chat-question-panel");
+      const card = page.locator(".agent-chat__question-dock aurotrone-chat-question-panel");
       const summary = page
         .locator(".chat-thread .chat-question-summary")
         .filter({ hasText: title });
@@ -499,7 +499,7 @@ suite.define(() => {
           role: "user",
           content: requireRecord(retried.params).message,
           idempotencyKey: `${runId}:user`,
-          __o: { id: `mock-user:${runId}`, seq: 2, replyToId: "delivery-question" },
+          __aurotrone: { id: `mock-user:${runId}`, seq: 2, replyToId: "delivery-question" },
         },
       });
       await expectBrowser(summary).toContainText("Answer sent");
@@ -522,21 +522,21 @@ suite.define(() => {
               ? {
                   ...questionMessage,
                   content: `${questionMessage.content}\n\n${followUpTitle}`,
-                  oAsyncDelivery: {
-                    ...questionMessage.oAsyncDelivery,
+                  aurotroneAsyncDelivery: {
+                    ...questionMessage.aurotroneAsyncDelivery,
                     questions: [
-                      ...questionMessage.oAsyncDelivery.questions,
+                      ...questionMessage.aurotroneAsyncDelivery.questions,
                       { title: followUpTitle },
                     ],
                   },
                 }
-              : { ...questionMessage, oAsyncDelivery: undefined },
+              : { ...questionMessage, aurotroneAsyncDelivery: undefined },
           ],
         });
         await page.goto(`${suite.server.baseUrl}chat`);
         const transcript = page.locator(".chat-text");
         if (fallback === "offline") {
-          const card = page.locator(".agent-chat__question-dock o-chat-question-panel");
+          const card = page.locator(".agent-chat__question-dock aurotrone-chat-question-panel");
           await card.getByRole("radio", { name: /Engineers/ }).waitFor();
           await gateway.setOnline(false);
           await card.waitFor({ state: "detached" });
@@ -550,15 +550,15 @@ suite.define(() => {
           await gateway.setHistoryMessages([
             {
               ...questionMessage,
-              oAsyncDelivery: {
-                ...questionMessage.oAsyncDelivery,
+              aurotroneAsyncDelivery: {
+                ...questionMessage.aurotroneAsyncDelivery,
                 questions: [{ title, options: ["One", "Two", "Three", "Four", "Five"] }],
               },
             },
           ]);
           await page.reload();
           await transcript.getByText(title).waitFor();
-          expect(await page.locator("o-chat-question-panel").count()).toBe(0);
+          expect(await page.locator("aurotrone-chat-question-panel").count()).toBe(0);
         }
         expect(await transcript.textContent()).toContain("Engineers");
       });

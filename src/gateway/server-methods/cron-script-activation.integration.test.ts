@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { admitScheduledOccurrence } from "../../cron/execution-context-admission.js";
 import { CronService } from "../../cron/service.js";
 import { createNoopLogger } from "../../cron/service.test-harness.js";
@@ -14,7 +14,7 @@ import { createCronScriptRuntime } from "../../cron/trigger-script.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
 import { dispatchGatewayRequestInProcess } from "../server-in-process-dispatch.js";
@@ -25,10 +25,10 @@ import type { GatewayClient } from "./types.js";
 afterEach(clearRuntimeConfigSnapshot);
 
 it("runs a script copy only with the cloner’s authority across another operator’s switch changes", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const editor = "cloner@example.test";
     const activator = "enabler@example.test";
-    let config: OConfig = {
+    let config: AurotroneConfig = {
       agents: { defaults: { workspace: path.join(stateDir, "workspace") } },
       gateway: {
         auth: {

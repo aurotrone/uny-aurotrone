@@ -1,6 +1,6 @@
 import CoreLocation
 import EventKit
-import OKit
+import AurotroneKit
 import XCTest
 @testable import Aurotrone
 

@@ -1,11 +1,11 @@
-import type { ChannelStructuredComponents } from "o/plugin-sdk/channel-contract";
+import type { ChannelStructuredComponents } from "aurotrone/plugin-sdk/channel-contract";
 import {
   createChannelInteractiveDispatcher,
   type PluginConversationBinding,
   type PluginConversationBindingRequestParams,
   type PluginConversationBindingRequestResult,
   type PluginInteractiveRegistration,
-} from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/plugin-runtime";
 
 export type DiscordInteractiveHandlerContext = {
   channel: "discord";

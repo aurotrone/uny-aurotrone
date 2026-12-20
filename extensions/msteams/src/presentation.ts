@@ -4,8 +4,8 @@ import {
   resolveMessagePresentationButtonAction,
   type MessagePresentation,
   type MessagePresentationChartBlock,
-} from "o/plugin-sdk/interactive-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ChannelOutboundAdapter } from "../runtime-api.js";
 
 export const MSTEAMS_PRESENTATION_CAPABILITIES = {

@@ -1,4 +1,4 @@
-import type { RealtimeVoiceBridgeEvent } from "o/plugin-sdk/realtime-voice";
+import type { RealtimeVoiceBridgeEvent } from "aurotrone/plugin-sdk/realtime-voice";
 
 const DISCORD_REALTIME_INTERRUPTION_MESSAGES = new Map([
   ["client:response.cancel", "interrupt requested"],

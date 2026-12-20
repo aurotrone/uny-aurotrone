@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { afterEach, describe, expect, it } from "vitest";
-import bunPin from "../../scripts/lib/o-bun.json" with { type: "json" };
+import bunPin from "../../scripts/lib/aurotrone-bun.json" with { type: "json" };
 import {
   buildTestLiveEnv,
   buildTestLiveVitestArgs,
@@ -38,7 +38,7 @@ describe("scripts/test-live", () => {
     "runs the cache package lane with runtime=$runtime CI=$ci cached=$cached and exit $exitCode",
     ({ runtime, ci, cached, exitCode }, { signal }) =>
       fixtureLifetime.run(async () => {
-        const root = fixtureLifetime.createTempDir("o-cache-runtime-");
+        const root = fixtureLifetime.createTempDir("aurotrone-cache-runtime-");
         const home = join(root, "home");
         const tmp = join(root, "tmp");
         for (const dir of [home, tmp]) {
@@ -48,7 +48,7 @@ describe("scripts/test-live", () => {
         const preload = join(root, "cache-preload.mjs");
         const cacheHome = join(root, "cache");
         const target = `${process.platform}-${process.arch}`;
-        const cachedBun = join(cacheHome, "o/bun", bunPin.tag, target, "bin/bun");
+        const cachedBun = join(cacheHome, "aurotrone/bun", bunPin.tag, target, "bin/bun");
         mkdirSync(join(cachedBun, ".."), { recursive: true });
         writeFakeBun(cachedBun);
         const stockRevision = "1.4.3+c6da4a4d3";
@@ -67,7 +67,7 @@ describe("scripts/test-live", () => {
 import path from "node:path";
 const readFileSync = fs.readFileSync;
 fs.readFileSync = (file, ...args) =>
-  file === ${JSON.stringify(join(process.cwd(), "scripts/lib/o-bun.json"))}
+  file === ${JSON.stringify(join(process.cwd(), "scripts/lib/aurotrone-bun.json"))}
     ? ${JSON.stringify(fixturePin)} : readFileSync(file, ...args);
 const bootstrap = path.basename(process.argv[1] ?? "") === "vitest-worker-bootstrap.mts";
 if (bootstrap || ["check-live-cache.ts", "vitest.mjs"].includes(path.basename(process.argv[1] ?? ""))) {
@@ -229,7 +229,7 @@ function withLiveFixture(
   }) => Promise<void>,
 ) {
   return fixtureLifetime.run(async () => {
-    const root = fixtureLifetime.createTempDir("o-test-live-");
+    const root = fixtureLifetime.createTempDir("aurotrone-test-live-");
     const fakeBunPath = join(root, "bun");
     writeFakeBun(fakeBunPath);
     const args = watchdog

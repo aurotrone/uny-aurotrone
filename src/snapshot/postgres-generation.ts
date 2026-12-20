@@ -56,7 +56,7 @@ export async function inspectPostgresGeneration(
   }>(
     `SELECT m.store, m.version::text AS version, m.store_id,
      n.nspowner=(SELECT oid FROM pg_roles WHERE rolname=current_user) AS owned
-     FROM ${quote(anchor.namespace)}.o_schema_meta m
+     FROM ${quote(anchor.namespace)}.aurotrone_schema_meta m
      CROSS JOIN pg_namespace n WHERE n.nspname=$1`,
     [anchor.namespace],
   );
@@ -125,7 +125,7 @@ export async function inspectPostgresGeneration(
     };
     if (whole) {
       await stream(
-        "o_generation_rows",
+        "aurotrone_generation_rows",
         `SELECT row_to_json(t)::text AS row FROM ${table} t ORDER BY row_to_json(t)::text COLLATE "C"`,
       );
       tables[name] = { rows, sha256: hash.digest("hex") };
@@ -165,7 +165,7 @@ export async function inspectPostgresGeneration(
       }
       await hashRuns();
       const read = await stream(
-        "o_generation_run",
+        "aurotrone_generation_run",
         `SELECT row_to_json(t)::text AS row FROM ${table} t
          WHERE left(row_to_json(t)::text, ${GENERATION_ROW_PREFIX}) COLLATE "C" = $1
          ORDER BY row_to_json(t)::text COLLATE "C"`,
@@ -176,13 +176,13 @@ export async function inspectPostgresGeneration(
       }
     };
     await client.query(
-      `DECLARE o_generation_rows NO SCROLL CURSOR FOR SELECT t.tableoid::int8::text || ':' || t.ctid::text AS key,
+      `DECLARE aurotrone_generation_rows NO SCROLL CURSOR FOR SELECT t.tableoid::int8::text || ':' || t.ctid::text AS key,
        t.ctid::text AS tid, left(row_to_json(t)::text, ${GENERATION_ROW_PREFIX}) COLLATE "C" AS prefix FROM ${table} t ORDER BY prefix`,
     );
     try {
       for (;;) {
         const batch = await client.query<{ key: string; tid: string; prefix: string }>(
-          "FETCH FORWARD 128 FROM o_generation_rows",
+          "FETCH FORWARD 128 FROM aurotrone_generation_rows",
         );
         for (const record of batch.rows) {
           if (run?.prefix !== record.prefix) {
@@ -208,7 +208,7 @@ export async function inspectPostgresGeneration(
       }
       await hashRuns();
     } finally {
-      await client.query("CLOSE o_generation_rows");
+      await client.query("CLOSE aurotrone_generation_rows");
     }
     tables[name] = { rows, sha256: hash.digest("hex") };
   }

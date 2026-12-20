@@ -8,7 +8,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as currentPluginMetadata from "../plugins/current-plugin-metadata-state.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -40,7 +40,7 @@ const snapshot: ModelCatalogSnapshot = {
   routeVariants: [],
 };
 
-function ownerConfig(agentId = "main", extra: OConfig = {}): OConfig {
+function ownerConfig(agentId = "main", extra: AurotroneConfig = {}): AurotroneConfig {
   return {
     ...extra,
     agents: { ...extra.agents, entries: { [agentId]: { agentDir, workspace: workspaceDir } } },
@@ -48,7 +48,7 @@ function ownerConfig(agentId = "main", extra: OConfig = {}): OConfig {
 }
 
 function ownerSnapshot(
-  config: OConfig = ownerConfig(),
+  config: AurotroneConfig = ownerConfig(),
   agentId?: string,
 ): PublishedModelCatalogOwnerCandidate {
   return {

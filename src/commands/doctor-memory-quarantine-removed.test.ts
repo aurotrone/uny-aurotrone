@@ -36,7 +36,7 @@ async function doctorOutput(): Promise<string> {
 }
 
 it("reports historical quarantine records and that the quarantine was removed, leaving old rows", () =>
-  withStateDirEnv("o-doctor-memory-quarantine-", async () => {
+  withStateDirEnv("aurotrone-doctor-memory-quarantine-", async () => {
     expect(await doctorOutput()).toBe("");
 
     await oldTrustRows().register("workspace-a:MEMORY.md", {

@@ -46,7 +46,7 @@ describe("native hook relay CLI", () => {
 
     await expect(
       runNativeHookRelayCliFromArgvForTest(
-        "node o.mjs hooks relay --provider=codex --relay-id relay-1 --state-db /tmp/profile/state/o.sqlite --generation generation-1 --event pre_tool_use --pre-tool-use-unavailable noop --timeout 1234".split(
+        "node aurotrone.mjs hooks relay --provider=codex --relay-id relay-1 --state-db /tmp/profile/state/aurotrone.sqlite --generation generation-1 --event pre_tool_use --pre-tool-use-unavailable noop --timeout 1234".split(
           " ",
         ),
         { stdin: Readable.from(["{}"]), invokeBridge: invokeBridge as never },
@@ -57,7 +57,7 @@ describe("native hook relay CLI", () => {
       expect.objectContaining({
         provider: "codex",
         relayId: "relay-1",
-        stateDbPath: "/tmp/profile/state/o.sqlite",
+        stateDbPath: "/tmp/profile/state/aurotrone.sqlite",
         generation: "generation-1",
         event: "pre_tool_use",
         timeoutMs: expect.any(Number),
@@ -99,7 +99,7 @@ describe("native hook relay CLI", () => {
         relayId: "relay-1",
         generation: "generation-1",
         event: "pre_tool_use",
-        rawPayload: { ...rawPayload, o_inexact_number_paths: "[]" },
+        rawPayload: { ...rawPayload, aurotrone_inexact_number_paths: "[]" },
       },
       timeoutMs: expect.any(Number),
       signal: expect.any(AbortSignal),
@@ -129,7 +129,7 @@ describe("native hook relay CLI", () => {
     expect(callGateway.mock.calls[0]![0]).toMatchObject({
       params: {
         rawPayload: {
-          o_inexact_number_sources: JSON.stringify([[["ids", "1"], "9007199254740993"]]),
+          aurotrone_inexact_number_sources: JSON.stringify([[["ids", "1"], "9007199254740993"]]),
         },
       },
     });

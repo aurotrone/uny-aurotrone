@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { QaBusStateSnapshot } from "o/plugin-sdk/qa-channel-protocol";
+import type { QaBusStateSnapshot } from "aurotrone/plugin-sdk/qa-channel-protocol";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   createBootstrap,

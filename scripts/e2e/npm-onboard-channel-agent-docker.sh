@@ -13,19 +13,19 @@ source "$ROOT_DIR/scripts/e2e/lib/prepublish-plugin-registry.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 
 TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
-ONBOARD_ASSERTIONS="$(o_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
+ONBOARD_ASSERTIONS="$(aurotrone_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
   scripts/e2e/lib/npm-onboard-channel-agent/assertions.mjs \
   "$ROOT_DIR/scripts/e2e/lib/npm-onboard-channel-agent/assertions.mjs")"
-ONBOARD_IDENTITY_ASSERTIONS="$(o_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
+ONBOARD_IDENTITY_ASSERTIONS="$(aurotrone_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
   scripts/e2e/lib/npm-onboard-channel-agent/execution-identity.mjs \
   "$ROOT_DIR/scripts/e2e/lib/npm-onboard-channel-agent/execution-identity.mjs")"
 
 
-ONBOARD_MOCK_OPENAI_CONFIG="$(o_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
+ONBOARD_MOCK_OPENAI_CONFIG="$(aurotrone_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
   scripts/e2e/lib/fixtures/mock-openai-config.mjs \
   "$ROOT_DIR/scripts/e2e/lib/fixtures/mock-openai-config.mjs")"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-npm-onboard-channel-agent-e2e" AUROTRONE_NPM_ONBOARD_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-npm-onboard-channel-agent-e2e" AUROTRONE_NPM_ONBOARD_E2E_IMAGE)"
 DOCKER_TARGET="${AUROTRONE_NPM_ONBOARD_DOCKER_TARGET:-bare}"
 HOST_BUILD="${AUROTRONE_NPM_ONBOARD_HOST_BUILD:-1}"
 PACKAGE_TGZ="${AUROTRONE_CURRENT_PACKAGE_TGZ:-}"
@@ -82,22 +82,22 @@ if docker_e2e_run_with_harness \
   -i "$IMAGE_NAME" bash -s >"$run_log" 2>&1 <<'EOF'; then
 set -Eeuo pipefail
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 export AUROTRONE_TEST_STATE_HOME
 identity_assertions=scripts/e2e/lib/npm-onboard-channel-agent/execution-identity.mjs
 node "$identity_assertions" clean-home
 export NPM_CONFIG_PREFIX="$HOME/.npm-global"
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
-export OPENAI_API_KEY="sk-o-npm-onboard-e2e"
+export OPENAI_API_KEY="sk-aurotrone-npm-onboard-e2e"
 export AUROTRONE_GATEWAY_TOKEN="npm-onboard-channel-agent-token"
 
 CHANNEL="${AUROTRONE_NPM_ONBOARD_CHANNEL:?missing AUROTRONE_NPM_ONBOARD_CHANNEL}"
 PORT="18789"
 MOCK_PORT="0"
 SUCCESS_MARKER="AUROTRONE_AGENT_E2E_OK_ASSISTANT"
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/o-npm-onboard-channel-agent.XXXXXX")"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-npm-onboard-channel-agent.XXXXXX")"
 MOCK_REQUEST_LOG="$scenario_tmp/mock-openai-requests.jsonl"
 export SUCCESS_MARKER MOCK_REQUEST_LOG
 mock_pid=""
@@ -106,20 +106,20 @@ gateway_pid=""
 
 case "$CHANNEL" in
   telegram)
-    CHANNEL_TOKEN="123456:o-npm-onboard-token"
+    CHANNEL_TOKEN="123456:aurotrone-npm-onboard-token"
     DEP_SENTINEL="grammy"
     CHANNEL_ADD_ARGS=(--token "$CHANNEL_TOKEN")
     CHANNEL_CONFIG_TOKENS=("$CHANNEL_TOKEN")
     ;;
   discord)
-    CHANNEL_TOKEN="o-npm-onboard-discord-token"
+    CHANNEL_TOKEN="aurotrone-npm-onboard-discord-token"
     DEP_SENTINEL="discord-api-types"
     CHANNEL_ADD_ARGS=(--token "$CHANNEL_TOKEN")
     CHANNEL_CONFIG_TOKENS=("$CHANNEL_TOKEN")
     ;;
   slack)
-    SLACK_BOT_TOKEN="xoxb-o-npm-onboard-slack-token"
-    SLACK_APP_TOKEN="xapp-o-npm-onboard-slack-token"
+    SLACK_BOT_TOKEN="xoxb-aurotrone-npm-onboard-slack-token"
+    SLACK_APP_TOKEN="xapp-aurotrone-npm-onboard-slack-token"
     DEP_SENTINEL="@slack/bolt"
     CHANNEL_ADD_ARGS=(--bot-token "$SLACK_BOT_TOKEN" --app-token "$SLACK_APP_TOKEN")
     CHANNEL_CONFIG_TOKENS=("$SLACK_BOT_TOKEN" "$SLACK_APP_TOKEN")
@@ -131,9 +131,9 @@ case "$CHANNEL" in
 esac
 
 cleanup() {
-  o_e2e_stop_process "${gateway_pid:-}"
-  o_e2e_stop_process "${mock_pid:-}"
-  o_e2e_stop_process "${plugin_registry_pid:-}"
+  aurotrone_e2e_stop_process "${gateway_pid:-}"
+  aurotrone_e2e_stop_process "${mock_pid:-}"
+  aurotrone_e2e_stop_process "${plugin_registry_pid:-}"
   rm -rf "$scenario_tmp"
 }
 trap cleanup EXIT
@@ -141,27 +141,27 @@ trap cleanup EXIT
 dump_debug_logs() {
   local status="$1"
   echo "npm onboard/channel/agent scenario failed with exit code $status" >&2
-  o_e2e_dump_logs \
-    /tmp/o-install.log \
-    /tmp/o-codex-plugin-install.log \
-    /tmp/o-channel-plugin-install.log \
-    /tmp/o-onboard.json \
-    /tmp/o-channels-status.json \
-    /tmp/o-channels-status.err \
-    /tmp/o-status.txt \
-    /tmp/o-status.err \
-    /tmp/o-doctor.log \
-    /tmp/o-agent.combined \
-    /tmp/o-agent.err \
-    /tmp/o-agent.json \
-    /tmp/o-mock-openai.log \
+  aurotrone_e2e_dump_logs \
+    /tmp/aurotrone-install.log \
+    /tmp/aurotrone-codex-plugin-install.log \
+    /tmp/aurotrone-channel-plugin-install.log \
+    /tmp/aurotrone-onboard.json \
+    /tmp/aurotrone-channels-status.json \
+    /tmp/aurotrone-channels-status.err \
+    /tmp/aurotrone-status.txt \
+    /tmp/aurotrone-status.err \
+    /tmp/aurotrone-doctor.log \
+    /tmp/aurotrone-agent.combined \
+    /tmp/aurotrone-agent.err \
+    /tmp/aurotrone-agent.json \
+    /tmp/aurotrone-mock-openai.log \
     "$scenario_tmp/gateway-before.log" \
     "$scenario_tmp/gateway-after.log" \
     "$MOCK_REQUEST_LOG" \
     "$AUROTRONE_HOME/.aurotrone/aurotrone.json" \
     "$AUROTRONE_HOME/.aurotrone/agents/main/agent/auth-profiles.json"
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
 required_plugins='["@aurotrone/codex"]'
 if [ "${AUROTRONE_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE:-0}" = "1" ] && [ "$CHANNEL" != "telegram" ]; then
@@ -172,15 +172,15 @@ if [ "${AUROTRONE_NPM_ONBOARD_USE_SOURCE_PLUGIN_PACKAGE:-0}" = "1" ] && [ "$CHAN
   required_plugins="[\"@aurotrone/codex\",\"@aurotrone/$CHANNEL\"]"
 fi
 if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
-  o_prepublish_plugin_registry_start_mounted \
-    /tmp/o-npm-onboard-plugin-registry plugin_registry_pid "$required_plugins"
+  aurotrone_prepublish_plugin_registry_start_mounted \
+    /tmp/aurotrone-npm-onboard-plugin-registry plugin_registry_pid "$required_plugins"
 fi
 
-o_e2e_install_package /tmp/o-install.log
+aurotrone_e2e_install_package /tmp/aurotrone-install.log
 
 command -v aurotrone >/dev/null
-o_e2e_enable_o_cli_timeout
-package_root="$(o_e2e_package_root)"
+aurotrone_e2e_enable_aurotrone_cli_timeout
+package_root="$(aurotrone_e2e_package_root)"
 if [ -d "$package_root/dist/extensions/$CHANNEL" ]; then
   CHANNEL_PACKAGE_MODE="bundled"
 else
@@ -200,12 +200,12 @@ if [ -n "$fixture_consent" ]; then
   fi
   # Published packages use the official catalog's source selection;
   # mounted candidates use only the exact companion verified above.
-  o_e2e_fixture_plugin_command aurotrone -- plugins install "${codex_install_args[@]}" \
-    >/tmp/o-codex-plugin-install.log 2>&1
+  aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "${codex_install_args[@]}" \
+    >/tmp/aurotrone-codex-plugin-install.log 2>&1
 fi
 
-mock_pid="$(o_e2e_start_mock_openai "$MOCK_PORT" /tmp/o-mock-openai.log)"
-MOCK_PORT="$(o_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "" "$mock_pid" /tmp/o-mock-openai.log)"
+mock_pid="$(aurotrone_e2e_start_mock_openai "$MOCK_PORT" /tmp/aurotrone-mock-openai.log)"
+MOCK_PORT="$(aurotrone_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "" "$mock_pid" /tmp/aurotrone-mock-openai.log)"
 
 echo "Running non-interactive onboarding..."
 onboard_args=(onboard --non-interactive --accept-risk \
@@ -224,11 +224,11 @@ if [ -n "${AUROTRONE_QA_ONBOARD_FINGERPRINT:-}" ]; then
   record_onboard_memory
   exit 0
 fi
-aurotrone "${onboard_args[@]}" >/tmp/o-onboard.json
+aurotrone "${onboard_args[@]}" >/tmp/aurotrone-onboard.json
 
 node scripts/e2e/lib/npm-onboard-channel-agent/assertions.mjs assert-onboard-state "$HOME"
 
-o_e2e_assert_dep_absent "$DEP_SENTINEL" "$HOME/.aurotrone"
+aurotrone_e2e_assert_dep_absent "$DEP_SENTINEL" "$HOME/.aurotrone"
 
 if [ "$CHANNEL_PACKAGE_MODE" = "external" ] && [ -n "$fixture_consent" ]; then
   channel_install_args=("$CHANNEL")
@@ -237,25 +237,25 @@ if [ "$CHANNEL_PACKAGE_MODE" = "external" ] && [ -n "$fixture_consent" ]; then
     # installer; a local archive would not establish official plugin provenance.
     channel_install_args=("npm:@aurotrone/$CHANNEL@$candidate_version" --pin)
   fi
-  o_e2e_fixture_plugin_command aurotrone -- plugins install "${channel_install_args[@]}" \
-    >/tmp/o-channel-plugin-install.log 2>&1
+  aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "${channel_install_args[@]}" \
+    >/tmp/aurotrone-channel-plugin-install.log 2>&1
 fi
 
 echo "Configuring $CHANNEL..."
-o_e2e_run_logged channel-add "$AUROTRONE_E2E_CLI_BIN" channels add --channel "$CHANNEL" "${CHANNEL_ADD_ARGS[@]}"
+aurotrone_e2e_run_logged channel-add "$AUROTRONE_E2E_CLI_BIN" channels add --channel "$CHANNEL" "${CHANNEL_ADD_ARGS[@]}"
 node scripts/e2e/lib/npm-onboard-channel-agent/assertions.mjs assert-channel-config "$CHANNEL" "${CHANNEL_CONFIG_TOKENS[@]}"
 
 echo "Checking status surfaces for $CHANNEL..."
-aurotrone channels status --json >/tmp/o-channels-status.json 2>/tmp/o-channels-status.err
-aurotrone status >/tmp/o-status.txt 2>/tmp/o-status.err
-node scripts/e2e/lib/npm-onboard-channel-agent/assertions.mjs assert-status-surfaces "$CHANNEL" /tmp/o-channels-status.json /tmp/o-status.txt
+aurotrone channels status --json >/tmp/aurotrone-channels-status.json 2>/tmp/aurotrone-channels-status.err
+aurotrone status >/tmp/aurotrone-status.txt 2>/tmp/aurotrone-status.err
+node scripts/e2e/lib/npm-onboard-channel-agent/assertions.mjs assert-status-surfaces "$CHANNEL" /tmp/aurotrone-channels-status.json /tmp/aurotrone-status.txt
 
 echo "Running doctor after channel activation..."
-aurotrone doctor --repair --non-interactive >/tmp/o-doctor.log 2>&1
+aurotrone doctor --repair --non-interactive >/tmp/aurotrone-doctor.log 2>&1
 if [ "$CHANNEL_PACKAGE_MODE" = "external" ]; then
-  o_e2e_assert_dep_present "$DEP_SENTINEL" "$HOME/.aurotrone"
+  aurotrone_e2e_assert_dep_present "$DEP_SENTINEL" "$HOME/.aurotrone"
 else
-  o_e2e_assert_dep_absent "$DEP_SENTINEL" "$HOME/.aurotrone"
+  aurotrone_e2e_assert_dep_absent "$DEP_SENTINEL" "$HOME/.aurotrone"
 fi
 
 node scripts/e2e/lib/npm-onboard-channel-agent/assertions.mjs configure-mock-model "$MOCK_PORT"
@@ -270,7 +270,7 @@ if aurotrone agent --local \
   --session-id npm-onboard-channel-agent \
   --message "Return the success marker from the test server." \
   --thinking off \
-  --json >/tmp/o-agent.combined 2>&1; then
+  --json >/tmp/aurotrone-agent.combined 2>&1; then
   agent_status=0
 else
   agent_status=$?
@@ -285,16 +285,16 @@ run_id="$(node "$identity_assertions" run-id)"
 
 # The local CLI flushes its audit writer before exiting. Inspect once after that
 # boundary; polling a read-only inspector would hide lost admission writes.
-entry="$(o_e2e_package_entrypoint "$package_root")"
+entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
 export AUROTRONE_SKIP_CHANNELS=1 AUROTRONE_SKIP_GMAIL_WATCHER=1 AUROTRONE_SKIP_CANVAS_HOST=1
-gateway_pid="$(o_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-before.log")"
-o_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-before.log" 300 "$PORT"
+gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-before.log")"
+aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-before.log" 300 "$PORT"
 aurotrone audit --run "$run_id" --explain --json >"$scenario_tmp/identity-before.json"
 execution_id="$(node "$identity_assertions" verify "$scenario_tmp/identity-before.json")"
-o_e2e_stop_process "$gateway_pid"
+aurotrone_e2e_stop_process "$gateway_pid"
 gateway_pid=""
-gateway_pid="$(o_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-after.log")"
-o_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-after.log" 300 "$PORT"
+gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-after.log")"
+aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-after.log" 300 "$PORT"
 aurotrone audit --execution "$execution_id" --explain --json >"$scenario_tmp/identity-after.json"
 node "$identity_assertions" verify "$scenario_tmp/identity-after.json" "$scenario_tmp/identity-before.json" >/dev/null
 echo "Installed CLI execution identity survived Gateway restart with private fixture data omitted."

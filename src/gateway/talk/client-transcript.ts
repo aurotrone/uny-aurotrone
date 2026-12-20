@@ -1,5 +1,5 @@
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { appendClientVoiceTranscript } from "../../talk/client-voice-session.js";
 import { isDashboardSessionTitleCandidate } from "../dashboard-session-title.js";
 import { scheduleChatDashboardSessionTitle } from "../server-methods/chat-send-background.js";
@@ -8,7 +8,7 @@ import { formatForLog } from "../ws-log.js";
 
 export async function appendTalkClientTranscript(
   params: Parameters<typeof appendClientVoiceTranscript>[0] & {
-    config: OConfig;
+    config: AurotroneConfig;
     sessionTarget: { sessionKey: string; storePath: string };
   },
   context: GatewayRequestContext,

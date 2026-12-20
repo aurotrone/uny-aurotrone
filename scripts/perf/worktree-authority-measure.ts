@@ -32,11 +32,11 @@ async function capture(stateDir: string, workspace: string, output: string, seed
   });
   if (seed) {
     mkdirSync(env.AUROTRONE_STATE_DIR!);
-    copyFileSync(seed, path.join(env.AUROTRONE_STATE_DIR!, "o.sqlite"));
+    copyFileSync(seed, path.join(env.AUROTRONE_STATE_DIR!, "aurotrone.sqlite"));
   }
   setRuntimeConfigSnapshot({});
   let frames: Frame[] | undefined;
-  const key = Symbol.for("o.benchmark.worktreeAuthority");
+  const key = Symbol.for("aurotrone.benchmark.worktreeAuthority");
   let activeClass: RequestClass | undefined;
   Reflect.set(globalThis, key, (wire: Frame, label: string) => {
     if (label === activeClass) {
@@ -56,19 +56,19 @@ async function capture(stateDir: string, workspace: string, output: string, seed
         ...result,
         source: result.source.replace(
           anchor,
-          `$& globalThis[Symbol.for("o.benchmark.worktreeAuthority")]?.(wire, admission.requestClass);`,
+          `$& globalThis[Symbol.for("aurotrone.benchmark.worktreeAuthority")]?.(wire, admission.requestClass);`,
         ),
       };
     },
   });
   const { insertRegistryWorktree: insert, updateRegistryWorktree: update } =
     await import("../../src/agents/worktrees/registry.js");
-  const { openOStateDatabase, closeOStateDatabaseAsync } =
-    await import("../../src/state/o-state-db.js");
+  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+    await import("../../src/state/aurotrone-state-db.js");
   const { admitWorktreeRunLeaseRowAsync, releaseWorktreeRunLeaseRowAsync } =
     await import("../../src/agents/worktrees/run-lease-store.js");
-  const { captureOStateWorkerContext } =
-    await import("../../src/state/o-state-worker-context.js");
+  const { captureAurotroneStateWorkerContext } =
+    await import("../../src/state/aurotrone-state-worker-context.js");
   const repoRoot = path.join(workspace, "repository");
   const now = 1_800_000_000_000;
   const idFor = (index: number) => `synthetic-worktree-${index}`;
@@ -96,7 +96,7 @@ async function capture(stateDir: string, workspace: string, output: string, seed
       { provisionedPaths: pathsFor(index) },
     );
   };
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const samples: Sample[] = [];
   const requests = () =>
     getWorkerMessageMetrics().find(
@@ -117,7 +117,7 @@ async function capture(stateDir: string, workspace: string, output: string, seed
     activeClass = undefined;
   }
   try {
-    openOStateDatabase({ env });
+    openAurotroneStateDatabase({ env });
     for (let index = 0; index < 600; index++) {
       await insertAt(index);
     }
@@ -198,7 +198,7 @@ async function capture(stateDir: string, workspace: string, output: string, seed
   } finally {
     hook.deregister();
     Reflect.deleteProperty(globalThis, key);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }
 

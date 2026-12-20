@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { bindUserTurnInputActor } from "../../config/sessions/session-input-actor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayContextResolver } from "../../gateway/server-methods/types.js";
 import { prepareSessionSystemTurnAuthority } from "../../gateway/session-sharing-authorization-async.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
@@ -167,7 +167,7 @@ export async function prepareReplySystemPrincipalAuthority(params: {
 
 export async function prepareReplyCommandOwnerAuthority(params: {
   run: FollowupRun["run"];
-  config: OConfig;
+  config: AurotroneConfig;
   operation: ReplyOperation;
   hasOperatorAuthority: boolean;
   assertCurrent: () => void;

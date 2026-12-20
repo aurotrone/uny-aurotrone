@@ -1,6 +1,6 @@
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { defaultRuntime } from "o/plugin-sdk/runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime";
 import { isMemoryMachineOutput } from "./cli-output-mode.js";
 import type { MemoryConfig } from "./config.js";
 import type { Embeddings } from "./embeddings.js";
@@ -106,7 +106,7 @@ function parseMemoryCliFilter(rawValue: unknown): MemoryQueryFilter | undefined 
 }
 
 export function registerMemoryCli(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   db: MemoryDB,
   embeddings: Embeddings,
   resolveCliAgentId: (rawAgentId: unknown) => string,
@@ -126,7 +126,7 @@ export function registerMemoryCli(
         .command("optimize")
         .description("Compact the local shared table offline, preserving rows and version history")
         .action(async () => {
-          const { runWithLocalStateOwner } = await import("o/plugin-sdk/cli-state-owner");
+          const { runWithLocalStateOwner } = await import("aurotrone/plugin-sdk/cli-state-owner");
           await runWithLocalStateOwner({
             method: "memory-lancedb.optimize",
             params: {},

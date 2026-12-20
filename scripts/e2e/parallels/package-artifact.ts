@@ -48,14 +48,14 @@ function resolveNpmPackTarballFilename(value: unknown): string {
   return filename;
 }
 
-export function resolveORegistryVersion(specOrAlias: string): string {
+export function resolveAurotroneRegistryVersion(specOrAlias: string): string {
   const rawValue = specOrAlias.trim();
-  const value = rawValue.startsWith("o@") ? rawValue.slice("o@".length) : rawValue;
+  const value = rawValue.startsWith("aurotrone@") ? rawValue.slice("aurotrone@".length) : rawValue;
   if (!value) {
     return "";
   }
   if (value === "latest" || value === "beta" || /^\d/.test(value)) {
-    return npmViewVersion(`o@${value}`);
+    return npmViewVersion(`aurotrone@${value}`);
   }
   const betaMatch = /^beta(\d+)$/u.exec(value);
   if (betaMatch) {
@@ -123,7 +123,7 @@ async function ensureCurrentBuildUnlocked(input: { requireControlUi?: boolean })
   }
 }
 
-export async function packO(input: {
+export async function packAurotrone(input: {
   destination: string;
   packageSpec?: string;
   requireControlUi?: boolean;
@@ -148,14 +148,14 @@ export async function packO(input: {
     return { path: tgzPath, version };
   }
 
-  return await withPackageLock(path.join(tmpdir(), "o-parallels-build.lock"), async () => {
+  return await withPackageLock(path.join(tmpdir(), "aurotrone-parallels-build.lock"), async () => {
     await ensureCurrentBuildUnlocked({
       requireControlUi: input.requireControlUi,
     });
     const shortHead = run("git", ["rev-parse", "--short", "HEAD"]).stdout.trim();
-    const tgzPath = path.join(input.destination, `o-main-${shortHead}.tgz`);
+    const tgzPath = path.join(input.destination, `aurotrone-main-${shortHead}.tgz`);
     const packedPath = run("node", [
-      "scripts/package-o-for-docker.mjs",
+      "scripts/package-aurotrone-for-docker.mjs",
       "--allow-unreleased-changelog",
       "--skip-build",
       "--source-dir",

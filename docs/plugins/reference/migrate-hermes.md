@@ -1,5 +1,5 @@
 ---
-summary: "Imports Hermes configuration, memories, skills, and supported credentials into O."
+summary: "Imports Hermes configuration, memories, skills, and supported credentials into Aurotrone."
 read_when:
   - You are installing, configuring, or auditing the migrate-hermes plugin
 title: "Migrate Hermes plugin reference"
@@ -7,10 +7,10 @@ title: "Migrate Hermes plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
-Imports Hermes configuration, memories, skills, and supported credentials into O.
+Imports Hermes configuration, memories, skills, and supported credentials into Aurotrone.
 
 ## Distribution
 

@@ -28,7 +28,7 @@ beforeEach(() => {
 it("applies the exact ephemeral auth map after earlier session migration owners", async () => {
   const authProfileIdMap = new Map([["openai-codex:default", "openai:chatgpt-default"]]);
   const retiredModelRefConfig = { agents: { defaults: { model: "openai/retired-model" } } };
-  const env = { AUROTRONE_STATE_DIR: "/tmp/o-doctor-session-owner" };
+  const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-doctor-session-owner" };
   const ctx = createDoctorHealthFlowContext({
     env,
     prompter: createDoctorPrompterFixture(true),

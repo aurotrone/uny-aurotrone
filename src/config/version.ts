@@ -1,11 +1,11 @@
 import { parse as parseSemver, type SemVer } from "semver";
 import {
-  compareOSemver,
-  isOCorrectionSemver,
+  compareAurotroneSemver,
+  isAurotroneCorrectionSemver,
   normalizeLegacyDotBetaVersion,
 } from "../infra/semver.js";
 
-function parseOVersion(raw: string | null | undefined): SemVer | null {
+function parseAurotroneVersion(raw: string | null | undefined): SemVer | null {
   if (!raw) {
     return null;
   }
@@ -13,38 +13,38 @@ function parseOVersion(raw: string | null | undefined): SemVer | null {
   return parseSemver(normalized);
 }
 
-export function normalizeOVersionBase(raw: string | null | undefined): string | null {
-  const parsed = parseOVersion(raw);
+export function normalizeAurotroneVersionBase(raw: string | null | undefined): string | null {
+  const parsed = parseAurotroneVersion(raw);
   if (!parsed) {
     return null;
   }
   return `${parsed.major}.${parsed.minor}.${parsed.patch}`;
 }
 
-export function compareOVersions(
+export function compareAurotroneVersions(
   a: string | null | undefined,
   b: string | null | undefined,
 ): number | null {
-  const parsedA = parseOVersion(a);
-  const parsedB = parseOVersion(b);
+  const parsedA = parseAurotroneVersion(a);
+  const parsedB = parseAurotroneVersion(b);
   if (!parsedA || !parsedB) {
     return null;
   }
-  return compareOSemver(parsedA, parsedB);
+  return compareAurotroneSemver(parsedA, parsedB);
 }
 
 export function shouldWarnOnTouchedVersion(
   current: string | null | undefined,
   touched: string | null | undefined,
 ): boolean {
-  const parsedCurrent = parseOVersion(current);
-  const parsedTouched = parseOVersion(touched);
+  const parsedCurrent = parseAurotroneVersion(current);
+  const parsedTouched = parseAurotroneVersion(touched);
   if (parsedCurrent && parsedTouched && parsedCurrent.compareMain(parsedTouched) === 0) {
-    if (parsedTouched.prerelease.length === 0 || isOCorrectionSemver(parsedTouched)) {
+    if (parsedTouched.prerelease.length === 0 || isAurotroneCorrectionSemver(parsedTouched)) {
       return false;
     }
   }
   return parsedCurrent !== null && parsedTouched !== null
-    ? compareOSemver(parsedCurrent, parsedTouched) < 0
+    ? compareAurotroneSemver(parsedCurrent, parsedTouched) < 0
     : false;
 }

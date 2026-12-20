@@ -5,7 +5,7 @@ export function createUtilsVitestConfig(env?: Record<string, string | undefined>
     dir: "src",
     env,
     intersectIncludeFile: true,
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
     name: "utils",
     passWithNoTests: true,
   });

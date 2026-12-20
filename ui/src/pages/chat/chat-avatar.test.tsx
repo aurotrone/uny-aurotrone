@@ -99,7 +99,7 @@ function channelPortrait(
 ): NonNullable<ChatAvatarProps["channelAvatar"]> {
   return {
     key: "agent:main:main",
-    channelAvatarUrl: `${basePath}/__o__/channel-avatar/agent%3Amain%3Amain?v=${revision}`,
+    channelAvatarUrl: `${basePath}/__aurotrone__/channel-avatar/agent%3Amain%3Amain?v=${revision}`,
     origin: {
       provider: "telegram",
       accountId: "sample-bot",
@@ -204,7 +204,7 @@ it("binds footer portraits to the account and sender under a base path", () => {
       channelAvatar={channelPortrait(basePath)}
     />
   ));
-  expect(Boolean(container.querySelector("o-channel-avatar"))).toBe(true);
+  expect(Boolean(container.querySelector("aurotrone-channel-avatar"))).toBe(true);
   expect(container.querySelector("[role=img]")?.getAttribute("aria-label")).toBe("Riley Adams");
   expect(sender.identity).toEqual(identity);
 });
@@ -214,7 +214,7 @@ it("renders a source-bound native portrait without borrowing the viewer's profil
   const identity = { ...sender.identity };
   const avatar = renderNativeAvatar(sender);
   const image = avatar?.querySelector<HTMLElement & { routeUrl: string }>(
-    "o-channel-avatar",
+    "aurotrone-channel-avatar",
   );
   expect(image?.routeUrl).toContain("provider=telegram&account=sample-bot&sender=1000000001");
   expect(avatar?.getAttribute("aria-label")).toBe("Riley Adams");
@@ -223,7 +223,7 @@ it("renders a source-bound native portrait without borrowing the viewer's profil
 
 it("keeps sender initials when a channel portrait belongs to another account", () => {
   const avatar = renderNativeAvatar(nativeSender("another-bot"));
-  expect(avatar?.querySelector("o-channel-avatar")).toBeNull();
+  expect(avatar?.querySelector("aurotrone-channel-avatar")).toBeNull();
   expect(avatar?.querySelector("img")).toBeNull();
   expect(avatar?.textContent?.trim()).toBe("RA");
 });
@@ -264,7 +264,7 @@ it("paints known assistant and forwarded avatars before reconnect without readin
   vi.stubGlobal("localStorage", localStorage);
   setAvatarGatewayOrigin(origin, [], "", "warm-transcript-avatars");
   localStorage.setItem(
-    "o.identityAvatars.v1:" + JSON.stringify([origin, "", "warm-transcript-avatars"]),
+    "aurotrone.identityAvatars.v1:" + JSON.stringify([origin, "", "warm-transcript-avatars"]),
     JSON.stringify(sources),
   );
   const fetchAvatar = vi.spyOn(globalThis, "fetch");

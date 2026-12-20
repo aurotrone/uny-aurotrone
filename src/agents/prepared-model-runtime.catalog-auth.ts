@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import type { ProviderCatalogOutcome } from "../plugins/provider-catalog-outcome.js";
@@ -36,7 +36,7 @@ const NATIVE_LOGIN_RECHECK_MS = 60_000;
 const log = createSubsystemLogger("agents/prepared-model-runtime");
 
 const SERVICE_TIER_OBSERVATION_TTL_MS = 60_000;
-function readDirectBinding(config: OConfig, provider: string) {
+function readDirectBinding(config: AurotroneConfig, provider: string) {
   const { providerConfig, ref } = resolveProviderConfigSecretInput(
     config,
     provider,
@@ -68,7 +68,7 @@ function matchesServiceTierRoute(
 export function createPreparedAccountCatalogAccess(
   isCurrent: () => boolean,
   retirementSignal?: AbortSignal,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   onChanged?: () => void,
 ): PreparedAccountCatalogAccess {
   const ownerIsCurrent = () => !retirementSignal?.aborted && isCurrent();

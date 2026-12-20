@@ -17,7 +17,7 @@ import {
 import { normalizeProviderConfigForConfigDefaults } from "../config/provider-policy.js";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { mapArrayIfChanged } from "../shared/map-array-if-changed.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
@@ -47,7 +47,7 @@ export async function pickAuthMethod(params: {
   requestedMethod?: string;
   prompter: WizardPrompter;
   tokenOnly?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Promise<ProviderAuthMethod | null> {
   const { provider } = params;
   const requested = normalizeOptionalLowercaseString(params.requestedMethod);
@@ -276,7 +276,7 @@ function normalizeProviderCatalogModelsForWrite(
   return nextModels === models ? providerConfig : { ...providerConfig, models: nextModels };
 }
 
-function normalizeModelProviderConfigsForWrite(cfg: OConfig): OConfig {
+function normalizeModelProviderConfigsForWrite(cfg: AurotroneConfig): AurotroneConfig {
   const providers = cfg.models?.providers;
   if (!providers) {
     return cfg;
@@ -333,7 +333,7 @@ function normalizeAgentModelFields<
   return next;
 }
 
-function normalizeConfigModelRefsForWrite(cfg: OConfig): OConfig {
+function normalizeConfigModelRefsForWrite(cfg: AurotroneConfig): AurotroneConfig {
   const providerNormalized = normalizeModelProviderConfigsForWrite(cfg);
   const defaults = providerNormalized.agents?.defaults;
   const agentsList = listAgentEntries(providerNormalized);
@@ -358,10 +358,10 @@ function normalizeConfigModelRefsForWrite(cfg: OConfig): OConfig {
 }
 
 export function applyProviderAuthConfigPatchWithNormalization(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   patch: unknown,
   options?: { replaceDefaultModels?: boolean },
-): OConfig {
+): AurotroneConfig {
   const merged = normalizeConfigModelRefsForWrite(
     mergeConfigPatch(normalizeProviderAuthRows(cfg), normalizeProviderAuthRows(patch, cfg)),
   );
@@ -382,7 +382,7 @@ export function applyProviderAuthConfigPatchWithNormalization(
       defaults: {
         ...merged.agents?.defaults,
         models: mergeConfigPatch({}, patchModels, false) as NonNullable<
-          NonNullable<OConfig["agents"]>["defaults"]
+          NonNullable<AurotroneConfig["agents"]>["defaults"]
         >["models"],
       },
     },
@@ -390,9 +390,9 @@ export function applyProviderAuthConfigPatchWithNormalization(
 }
 
 export function restoreAgentsDefaultsModel(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   model: AgentModelConfig | undefined,
-): OConfig {
+): AurotroneConfig {
   const defaults = { ...cfg.agents?.defaults };
   if (model === undefined) {
     delete defaults.model;
@@ -403,10 +403,10 @@ export function restoreAgentsDefaultsModel(
 }
 
 export function restorePriorAgentsDefaultsModelUnlessOptIn(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   priorAgentsDefaultsModel?: AgentModelConfig;
   setDefault?: boolean;
-}): OConfig {
+}): AurotroneConfig {
   if (params.setDefault) {
     return params.cfg;
   }

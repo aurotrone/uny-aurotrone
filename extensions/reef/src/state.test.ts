@@ -1,18 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReviewRequest } from "../protocol/index.js";
 import { MemoryReplayStore } from "../protocol/memory-stores.test-support.js";
@@ -167,7 +167,7 @@ describe("Reef SQLite state", () => {
   );
 
   it("does not create a database for missing identity reads or store admission", async () => {
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
 
     await expect(loadKeys(runtime)).rejects.toMatchObject({ code: "ENOENT" });
     expect(fs.existsSync(databasePath)).toBe(false);
@@ -191,7 +191,7 @@ describe("Reef SQLite state", () => {
     await clearReefSetupSession(runtime);
     expect(await loadReefSetupSession(runtime)).toBeUndefined();
     assertNoHostSql(sql);
-    expect(fs.existsSync(path.join(stateDir, "state", "o.sqlite"))).toBe(true);
+    expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(true);
     expect(fs.existsSync(path.join(stateDir, "data", "reef"))).toBe(false);
   });
 
@@ -337,7 +337,7 @@ describe("Reef SQLite state", () => {
     const pendingReview = { ...review, id: "pending", approvalDigest: "d".repeat(64) };
     await reviews.request(pendingReview);
     const { reviews: restored } = await openStores(reopen(), keys);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const sql = observeHostDataSql().calls;
     await expect(

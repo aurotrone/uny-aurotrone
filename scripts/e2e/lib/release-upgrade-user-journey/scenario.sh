@@ -4,11 +4,11 @@ trap "" PIPE
 export TERM=xterm-256color
 export NO_COLOR=1
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/external-package-transition.sh
 
 source scripts/e2e/lib/release-scenarios/setup.sh
-export OPENAI_API_KEY="sk-o-release-upgrade-user-journey"
+export OPENAI_API_KEY="sk-aurotrone-release-upgrade-user-journey"
 CLICKCLACK_TEST_TOKEN="clickclack-release-upgrade-token"
 unset CLICKCLACK_BOT_TOKEN
 
@@ -16,13 +16,13 @@ PORT="18789"
 MOCK_PORT="44210"
 CLICKCLACK_PORT="44211"
 SUCCESS_MARKER="AUROTRONE_E2E_OK_RELEASE_UPGRADE"
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/o-release-upgrade-user-journey.XXXXXX")"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-release-upgrade-user-journey.XXXXXX")"
 LOG_DIR="$scenario_tmp/logs"
 if [ -n "${AUROTRONE_RELEASE_UPGRADE_ARTIFACT_DIR:-}" ]; then
   LOG_DIR="$AUROTRONE_RELEASE_UPGRADE_ARTIFACT_DIR"
 fi
 mkdir -p "$LOG_DIR"
-o_release_scenario_logs \
+aurotrone_release_scenario_logs \
   BASELINE_INSTALL_LOG "$LOG_DIR/baseline-install.log" \
   CANDIDATE_INSTALL_LOG "$LOG_DIR/candidate-install.log" \
   DOCTOR_LOG "$LOG_DIR/doctor.log" \
@@ -51,7 +51,7 @@ if [ -n "${AUROTRONE_RELEASE_UPGRADE_BASELINE_SPEC:-}" ]; then
   BASELINE_SPEC="$AUROTRONE_RELEASE_UPGRADE_BASELINE_SPEC"
 else
   BASELINE_SPEC="$(
-    o_e2e_run_script_entrypoint \
+    aurotrone_e2e_run_script_entrypoint \
       scripts/lib/release-upgrade-baseline \
       --candidate-version "$candidate_version"
   )"
@@ -61,9 +61,9 @@ mock_pid=""
 clickclack_pid=""
 gateway_pid=""
 cleanup() {
-  o_e2e_terminate_gateways "${gateway_pid:-}"
-  o_e2e_stop_process "${clickclack_pid:-}"
-  o_e2e_stop_process "${mock_pid:-}"
+  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
+  aurotrone_e2e_stop_process "${clickclack_pid:-}"
+  aurotrone_e2e_stop_process "${mock_pid:-}"
   rm -rf "$scenario_tmp"
 }
 trap cleanup EXIT
@@ -71,7 +71,7 @@ trap cleanup EXIT
 dump_debug_logs() {
   local status="$1"
   echo "release upgrade user journey failed with exit code $status" >&2
-  o_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}" \
+  aurotrone_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}" \
     "$LOG_DIR/baseline-setup-onboard.json" \
     "$LOG_DIR/baseline-setup-plugin.json" \
     "$LOG_DIR/baseline-setup-model.json" \
@@ -80,7 +80,7 @@ dump_debug_logs() {
     "$LOG_DIR/transition/backup.err" \
     "$LOG_DIR/transition/doctor.log"
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
 record_baseline_setup() {
   node - "$LOG_DIR/baseline-setup-$1.json" <<'NODE'
@@ -101,22 +101,22 @@ NODE
 }
 
 echo "Installing published baseline $BASELINE_SPEC..."
-if ! o_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g "$BASELINE_SPEC" --no-fund --no-audit >"$BASELINE_INSTALL_LOG" 2>&1; then
+if ! aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g "$BASELINE_SPEC" --no-fund --no-audit >"$BASELINE_INSTALL_LOG" 2>&1; then
   cat "$BASELINE_INSTALL_LOG" >&2 || true
   exit 1
 fi
 command -v aurotrone >/dev/null
-baseline_root="$(o_e2e_package_root)"
-baseline_entry="$(o_e2e_package_entrypoint "$baseline_root")"
+baseline_root="$(aurotrone_e2e_package_root)"
+baseline_entry="$(aurotrone_e2e_package_entrypoint "$baseline_root")"
 baseline_version="$(node -p 'require(process.argv[1]).version' "$baseline_root/package.json")"
-o_e2e_enable_o_cli_timeout
+aurotrone_e2e_enable_aurotrone_cli_timeout
 
-mock_pid="$(o_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
-o_e2e_wait_mock_openai "$MOCK_PORT"
+mock_pid="$(aurotrone_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
+aurotrone_e2e_wait_mock_openai "$MOCK_PORT"
 
 start_clickclack_fixture "$CLICKCLACK_TEST_TOKEN"
 
-o_release_onboard "$PORT" o_e2e_run_command node "$baseline_entry" >"$ONBOARD_LOG" 2>&1
+aurotrone_release_onboard "$PORT" aurotrone_e2e_run_command node "$baseline_entry" >"$ONBOARD_LOG" 2>&1
 record_baseline_setup onboard
 
 plugin_dir="$(mktemp -d "$scenario_tmp/plugin.XXXXXX")"
@@ -128,7 +128,7 @@ node scripts/e2e/lib/release-scenarios/write-cli-plugin.mjs \
   "Release Upgrade Plugin" \
   release-upgrade \
   "release-upgrade-plugin:pong"
-o_e2e_fixture_plugin_command aurotrone -- plugins install "$plugin_dir" --force >"$PLUGIN_INSTALL_LOG" 2>&1
+aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$plugin_dir" --force >"$PLUGIN_INSTALL_LOG" 2>&1
 aurotrone release-upgrade ping >"$PLUGIN_CLI_BEFORE_LOG" 2>&1
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains "$PLUGIN_CLI_BEFORE_LOG" "release-upgrade-plugin:pong"
 record_baseline_setup plugin
@@ -148,13 +148,13 @@ if [ "$baseline_version" = "2026.9.2" ]; then
 fi
 start_gateway "$LOG_DIR/baseline-gateway.log"
 stopped_pid="$gateway_pid"
-o_e2e_terminate_gateways "$gateway_pid"
+aurotrone_e2e_terminate_gateways "$gateway_pid"
 gateway_pid=""
-o_e2e_external_package_transition \
+aurotrone_e2e_external_package_transition \
   "$baseline_version" "$candidate_version" "$LOG_DIR/transition" "$stopped_pid"
-package_root="$(o_e2e_package_root)"
-entry="$(o_e2e_package_entrypoint "$package_root")"
-o_e2e_enable_o_cli_timeout
+package_root="$(aurotrone_e2e_package_root)"
+entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
+aurotrone_e2e_enable_aurotrone_cli_timeout
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-package-version "$package_root" "$candidate_version" candidate
 
 
@@ -173,7 +173,7 @@ node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains "$PLU
 
 clickclack_plugin_dir="$(mktemp -d "$scenario_tmp/clickclack-plugin.XXXXXX")"
 node scripts/e2e/lib/release-user-journey/write-clickclack-plugin.mjs "$clickclack_plugin_dir"
-o_e2e_fixture_plugin_command aurotrone -- plugins install "$clickclack_plugin_dir" --force >"$CLICKCLACK_PLUGIN_INSTALL_LOG" 2>&1
+aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$clickclack_plugin_dir" --force >"$CLICKCLACK_PLUGIN_INSTALL_LOG" 2>&1
 export CLICKCLACK_BOT_TOKEN="$CLICKCLACK_TEST_TOKEN"
 node scripts/e2e/lib/release-user-journey/assertions.mjs configure-clickclack "http://127.0.0.1:$CLICKCLACK_PORT"
 

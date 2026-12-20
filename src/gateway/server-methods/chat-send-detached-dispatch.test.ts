@@ -13,7 +13,7 @@ import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-ident
 import { createOwnedTestInstance, throwing } from "../../plugins/plugin-instance.test-support.js";
 import { PluginInvocationScope } from "../../plugins/plugin-invocation-scope.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createGatewayRequestContext } from "../server-request-context.js";
 import { makeContextParams } from "../server-request-context.test-support.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
@@ -22,7 +22,7 @@ import { handleChatSend } from "./chat-send-handler.js";
 import type { GatewayClient, RespondFn } from "./types.js";
 
 it("settles detached dispatch after its parent plugin scope closes and cleanup throws", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await loadOrCreateProcessDeviceIdentityAsync();
     const sessionKey = "agent:main:detached-failure";
     const sessionId = "detached-session";

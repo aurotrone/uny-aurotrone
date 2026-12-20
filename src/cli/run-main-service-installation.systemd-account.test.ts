@@ -32,7 +32,7 @@ vi.mock("./gateway-run-argv.js", async (original) => ({
 
 import { nativeExit } from "../daemon/systemd-exec.test-support.js";
 import { withGatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
-import { assertGatewayServiceSchemaMigrationAllowed } from "../state/o-state-service-installation.js";
+import { assertGatewayServiceSchemaMigrationAllowed } from "../state/aurotrone-state-service-installation.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { inspectCliGatewayServiceInstallation } from "./run-main-service-installation.js";
 
@@ -56,8 +56,8 @@ beforeEach(async () => {
   await Promise.all(
     [callerHome, serviceHome, packageRoot, unitDirectory].map((dir) => fs.mkdir(dir)),
   );
-  const entrypoint = path.join(packageRoot, "o.mjs");
-  const unitPath = path.join(unitDirectory, "o-gateway.service");
+  const entrypoint = path.join(packageRoot, "aurotrone.mjs");
+  const unitPath = path.join(unitDirectory, "aurotrone-gateway.service");
   await Promise.all([
     fs.writeFile(
       path.join(packageRoot, "package.json"),
@@ -98,7 +98,7 @@ beforeEach(async () => {
       return reply("s", ["enabled"]);
     }
     if (args.includes("GetUnit") || args.includes("LoadUnit")) {
-      return reply("o", ["/org/freedesktop/systemd1/unit/o_2dgateway_2eservice"]);
+      return reply("o", ["/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice"]);
     }
     if (args.includes("get-property") && args.includes("org.freedesktop.systemd1.Manager")) {
       return reply("as", managerEnvironment);
@@ -213,8 +213,8 @@ describe.skipIf(process.platform === "win32")("foreign system Gateway migration 
       await fs.symlink(stateDir, path.join(serviceHome, ".aurotrone"));
     }
     if (scenario === "hard link to shared database") {
-      const callerDatabase = path.join(stateDir, "state", "o.sqlite");
-      const serviceDatabase = path.join(serviceHome, ".aurotrone", "state", "o.sqlite");
+      const callerDatabase = path.join(stateDir, "state", "aurotrone.sqlite");
+      const serviceDatabase = path.join(serviceHome, ".aurotrone", "state", "aurotrone.sqlite");
       await fs.mkdir(path.dirname(callerDatabase), { recursive: true });
       await fs.mkdir(path.dirname(serviceDatabase), { recursive: true });
       await fs.writeFile(callerDatabase, "");
@@ -256,7 +256,7 @@ describe.skipIf(process.platform === "win32")("foreign system Gateway migration 
     withGatewayServiceInstallation({ installation }, () => {
       const migrate = () =>
         assertGatewayServiceSchemaMigrationAllowed(
-          path.join(stateDir, "state", "o.sqlite"),
+          path.join(stateDir, "state", "aurotrone.sqlite"),
           1,
           2,
         );

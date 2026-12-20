@@ -7,7 +7,7 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { preparePriorWorkspaceRewriteInTransaction } from "./session-accessor.sqlite-prior-workspace.js";
 import { selectActiveTranscriptIdentityRows } from "./session-accessor.sqlite-projection-read.js";
@@ -71,7 +71,7 @@ type SqliteTranscriptSuffixMutationPlan = {
 };
 
 function readTranscriptSuffixStorageRows(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   startSeq: number,
   expectedRows: number,
@@ -98,7 +98,7 @@ function readTranscriptSuffixStorageRows(
 }
 
 function prepareIncrementalTranscriptSuffixMutation(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   expectedEvents: readonly TranscriptEvent[],
   nextEvents: readonly TranscriptEvent[],
@@ -332,7 +332,7 @@ function prepareIncrementalTranscriptSuffixMutation(
 }
 
 function prepareSqliteTranscriptSuffixMutation(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   expectedEvents: readonly TranscriptEvent[],
   nextEvents: readonly TranscriptEvent[],
@@ -358,7 +358,7 @@ function prepareSqliteTranscriptSuffixMutation(
 }
 
 export function replaceSqliteTranscriptSuffixInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   input: {
     expectedEvents: readonly TranscriptEvent[];

@@ -1,7 +1,7 @@
 import type { RequestListener } from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { listMattermostDirectoryGroups } from "./directory.js";
 
@@ -34,7 +34,7 @@ it.each([true, false])(
           baseUrl,
           network: { dangerouslyAllowPrivateNetwork: allowPrivateNetwork },
         });
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           channels: {
             mattermost: {
               accounts: {

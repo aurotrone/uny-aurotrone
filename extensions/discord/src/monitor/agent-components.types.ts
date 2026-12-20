@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { BaseComponentInteraction, ModalInteraction } from "../internal/discord.js";
 import type { DiscordGuildEntryResolved } from "./allow-list.js";
 import type { formatDiscordUserTag } from "./format.js";
@@ -25,10 +25,10 @@ export type DiscordChannelContext = {
 export type AgentComponentContext = {
   isPolicyCurrent?: () => boolean;
   readPolicy?: DiscordLivePolicyReader;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   discordConfig?: DiscordAccountConfig;
-  runtime?: import("o/plugin-sdk/runtime-env").RuntimeEnv;
+  runtime?: import("aurotrone/plugin-sdk/runtime-env").RuntimeEnv;
   channelRuntime: Pick<PluginRuntime["channel"], "inbound"> &
     Partial<Pick<PluginRuntime["channel"], "reply">>;
   token?: string;

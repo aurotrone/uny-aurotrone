@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   MAIN_SESSION_KEY,
   expectPatchError,
@@ -10,7 +10,7 @@ import {
 const cfg = {
   agents: { defaults: { model: { primary: "openai/gpt-5.6-sol" } } },
   plugins: { entries: { codex: { enabled: false } } },
-} as OConfig;
+} as AurotroneConfig;
 const patch = { key: MAIN_SESSION_KEY, model: "openai/gpt-5.6-luna" };
 const loadGatewayModelCatalog = async () =>
   ["gpt-5.6-sol", "gpt-5.6-luna"].map((id) => ({ provider: "openai", id, name: id }));
@@ -30,7 +30,7 @@ test("rejects an explicit Codex pin that has no enabled owner", async () => {
         models: { "openai/gpt-5.6-luna": { agentRuntime: { id: "codex" } } },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
   expectPatchError(
     await runPatch({ cfg: pinned, patch, loadGatewayModelCatalog }),
     'requires agent harness "codex"',

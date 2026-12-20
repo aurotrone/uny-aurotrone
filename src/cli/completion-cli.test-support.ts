@@ -77,7 +77,7 @@ COMP_WORDS=(${words.map(quoteCliArg).join(" ")})
 COMP_CWORD=${input.cword ?? words.length - 1}
 COMP_LINE=${quoteCliArg(input.line ?? words.join(" "))}
 COMP_POINT=${input.point ?? "${#COMP_LINE}"}
-_o_completion aurotrone ${quoteCliArg(input.word ?? words.at(-1) ?? "")}
+_aurotrone_completion aurotrone ${quoteCliArg(input.word ?? words.at(-1) ?? "")}
 printf '%s\\n' "\${COMPREPLY[@]}"
 `,
   });

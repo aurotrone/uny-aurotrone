@@ -1,7 +1,7 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearRealtimeTalkSnapshot
-import ai.o.wear.shared.WearRealtimeTalkStatus
+import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.aurotrone.wear.shared.WearRealtimeTalkStatus
 import android.graphics.Bitmap
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -490,10 +490,10 @@ class WearVoiceLayoutTest {
     controller = activity
     activity.get().setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale.value)) {
-        OWearTheme(themeMode = WearThemeMode.Dark) {
+        AurotroneWearTheme(themeMode = WearThemeMode.Dark) {
           val value = scenario.value
           AppScaffold(timeText = { TimeText(timeSource = timeSource) }) {
-            OWearScreens(
+            AurotroneWearScreens(
               snapshot =
                 WearConversationSnapshot(
                   gatewayState = WearGatewayState.CONNECTED,

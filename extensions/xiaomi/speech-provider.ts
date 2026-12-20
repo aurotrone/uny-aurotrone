@@ -1,18 +1,18 @@
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderOverrides,
   SpeechProviderPlugin,
-} from "o/plugin-sdk/speech-core";
+} from "aurotrone/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asOptionalRecord,
   normalizeOptionalString as trimToUndefined,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { XIAOMI_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 import { XIAOMI_VOICEDESIGN_DEFAULTS } from "./model-profiles/voicedesign.generated.js";
 import responseFormats from "./speech-formats.json" with { type: "json" };
@@ -137,11 +137,11 @@ export function buildXiaomiSpeechProvider(): SpeechProviderPlugin {
       const voice = overrides.voice ?? config.voice;
       const style = overrides.style ?? config.style;
       const requestTimeoutMs = resolveTimerTimeoutMs(req.timeoutMs, 1);
-      const { canonicalizeBase64 } = await import("o/plugin-sdk/blob-runtime");
+      const { canonicalizeBase64 } = await import("aurotrone/plugin-sdk/blob-runtime");
       const { assertOkOrThrowProviderError, readProviderJsonResponse } =
-        await import("o/plugin-sdk/provider-http");
+        await import("aurotrone/plugin-sdk/provider-http");
       const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-        await import("o/plugin-sdk/ssrf-runtime");
+        await import("aurotrone/plugin-sdk/ssrf-runtime");
       const voiceDesign = model === XIAOMI_TTS_VOICE_DESIGN_MODEL;
       const resolvedStyle =
         trimToUndefined(style) ??
@@ -190,7 +190,7 @@ export function buildXiaomiSpeechProvider(): SpeechProviderPlugin {
         await release();
       }
       if (req.target === "voice-note") {
-        const { transcodeAudioBufferToOpus } = await import("o/plugin-sdk/media-runtime");
+        const { transcodeAudioBufferToOpus } = await import("aurotrone/plugin-sdk/media-runtime");
         const opusBuffer = await transcodeAudioBufferToOpus({
           audioBuffer,
           inputExtension: outputFormat,

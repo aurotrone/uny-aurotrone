@@ -1,8 +1,8 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBundledBrowserPluginFixture } from "../../test/helpers/browser-bundled-plugin-fixture.js";
-import type { OConfig } from "../config/config.js";
-import { clearPluginLoaderCache, loadOPlugins } from "./loader.test-fixtures.js";
+import type { AurotroneConfig } from "../config/config.js";
+import { clearPluginLoaderCache, loadAurotronePlugins } from "./loader.test-fixtures.js";
 import { resetPluginRuntimeStateForTest } from "./runtime.js";
 
 function resetPluginState() {
@@ -27,12 +27,12 @@ describe("registerPluginCliCommands browser plugin integration", () => {
   });
 
   it("registers the browser command from the bundled browser plugin", () => {
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config: {
         plugins: {
           allow: ["browser"],
         },
-      } as OConfig,
+      } as AurotroneConfig,
       cache: false,
       env: {
         ...process.env,
@@ -46,7 +46,7 @@ describe("registerPluginCliCommands browser plugin integration", () => {
   });
 
   it("omits the browser command when the bundled browser plugin is disabled", () => {
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config: {
         plugins: {
           allow: ["browser"],
@@ -56,7 +56,7 @@ describe("registerPluginCliCommands browser plugin integration", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       cache: false,
       env: {
         ...process.env,

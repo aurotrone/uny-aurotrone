@@ -116,8 +116,8 @@ read_when:
 
     Current Aurotrone protects most accidental clobbers:
 
-    - O-owned config writes validate the full post-change config before writing.
-    - Invalid or destructive O-owned writes are rejected and saved as `aurotrone.json.rejected.*`.
+    - Aurotrone-owned config writes validate the full post-change config before writing.
+    - Invalid or destructive Aurotrone-owned writes are rejected and saved as `aurotrone.json.rejected.*`.
     - Startup can migrate legacy keys using fixed rules in eligible single-file configs when the whole result validates, keeping the previous config in the `.bak` ring. Other invalid edits stop startup; hot reload skips invalid edits without rewriting `aurotrone.json`.
     - `aurotrone doctor --fix` owns repairs beyond that startup migration, can restore last-known-good, and saves the rejected file as `aurotrone.json.clobbered.*`.
 

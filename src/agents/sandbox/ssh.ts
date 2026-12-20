@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { parseSshTarget } from "../../infra/ssh-tunnel.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { resolveUserPath } from "../../utils.js";
 import type { SandboxBackendCommandResult } from "./backend-handle.types.js";
 import {
@@ -77,7 +77,7 @@ export async function createSshSandboxSessionFromSettings(
 
   return await createSshSandboxSession(
     settings.command.trim() || "ssh",
-    "o-sandbox",
+    "aurotrone-sandbox",
     async (configDir) => {
       const materializedIdentity = settings.identityData
         ? await writeSecretMaterial(configDir, "identity", settings.identityData)
@@ -97,7 +97,7 @@ export async function createSshSandboxSessionFromSettings(
       assertSshConfigLineValue(certificateFile, "certificateFile");
       assertSshConfigLineValue(knownHostsFile, "knownHostsFile");
       const lines = [
-        "Host o-sandbox",
+        "Host aurotrone-sandbox",
         `  HostName ${parsed.host}`,
         `  Port ${parsed.port}`,
         "  BatchMode yes",
@@ -184,7 +184,7 @@ async function createSshSandboxSession(
   buildConfigText: (configDir: string) => string | Promise<string>,
 ): Promise<SshSandboxSession> {
   const configDir = await fs.mkdtemp(
-    path.join(path.resolve(resolvePreferredOTmpDir()), "o-sandbox-ssh-"),
+    path.join(path.resolve(resolvePreferredAurotroneTmpDir()), "aurotrone-sandbox-ssh-"),
   );
   const configPath = path.join(configDir, "config");
   try {

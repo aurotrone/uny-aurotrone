@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { FeatureInput } from "o/plugin-sdk/feature-contract";
+import type { FeatureInput } from "aurotrone/plugin-sdk/feature-contract";
 import { Check } from "typebox/value";
 import { expect, it } from "vitest";
 import type { FullOutputContract } from "./contract.js";

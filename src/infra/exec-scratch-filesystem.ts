@@ -2,7 +2,7 @@ import path from "node:path";
 import { FsSafeError } from "@aurotrone/fs-safe/errors";
 import { root as openRoot } from "@aurotrone/fs-safe/root";
 import { hasErrnoCode } from "./errno.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 
 export async function prepareExecScratchDirectory(
   workspaceDir: string,
@@ -19,7 +19,7 @@ export async function prepareExecScratchDirectory(
     if (!hasErrnoCode(cause, "EACCES") && !hasErrnoCode(cause, "EROFS")) {
       throw error;
     }
-    return resolvePreferredOTmpDir(fallback);
+    return resolvePreferredAurotroneTmpDir(fallback);
   }
   return path.join(root.rootReal, ".aurotrone", "tmp");
 }

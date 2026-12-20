@@ -4,8 +4,8 @@ import { teamsMeetingPageScripts } from "./teams-meetings-page-scripts.js";
 export const URL =
   "https://teams.microsoft.com/l/meetup-join/19%3ameeting_test%40thread.v2/0?context=%7b%7d";
 export const CONSUMER_URL = "https://teams.live.com/meet/9326458712345?p=abc";
-export const MEETING_STATE_KEY = "__oTeamsMeeting";
-export const AUDIO_OUTPUTS = "__oTeamsAudioOutputs";
+export const MEETING_STATE_KEY = "__aurotroneTeamsMeeting";
+export const AUDIO_OUTPUTS = "__aurotroneTeamsAudioOutputs";
 export const MEETING_IDENTITY = "teams-work:19:meeting_test@thread.v2";
 export const meetingOwner = (overrides: Record<string, unknown> = {}) => ({
   identity: MEETING_IDENTITY,
@@ -163,8 +163,8 @@ function priorWindow(params: StatusScriptParams): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries({
       [MEETING_STATE_KEY]: params.priorMeeting,
-      __oTeamsAudioOutputs: params.priorAudioOutputs,
-      __oTeamsCaptions: params.priorCaptions,
+      __aurotroneTeamsAudioOutputs: params.priorAudioOutputs,
+      __aurotroneTeamsCaptions: params.priorCaptions,
     }).filter(([, value]) => Boolean(value)),
   );
 }
@@ -320,7 +320,7 @@ type StatusScriptPage = Awaited<ReturnType<typeof runStatusScript>>;
 export function continueStatusScript(previous: StatusScriptPage, params: StatusScriptParams = {}) {
   return runStatusScript({
     ...params,
-    priorAudioOutputs: previous.window["__oTeamsAudioOutputs"] as unknown[],
+    priorAudioOutputs: previous.window["__aurotroneTeamsAudioOutputs"] as unknown[],
     priorMeeting: previous.window[MEETING_STATE_KEY] as Record<string, unknown>,
   });
 }
@@ -332,7 +332,7 @@ export function runCaptionRows(
 ) {
   return runCaptionStatusScript({
     captionRows,
-    priorCaptions: previous?.window["__oTeamsCaptions"],
+    priorCaptions: previous?.window["__aurotroneTeamsCaptions"],
     ...params,
   });
 }

@@ -1,4 +1,4 @@
-import { classifyOArgv } from "../infra/gateway-process-argv.js";
+import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
 import { inspectPortUsage } from "../infra/ports-inspect.js";
 import type { PortUsageStatus } from "../infra/ports-types.js";
 import { parseWindowsNativeCommandLine } from "../process/windows-command-line.js";
@@ -19,7 +19,7 @@ export async function describeUnverifiedPortListeners(
     const pid = typeof listener.pid === "number" ? listener.pid : null;
     const argv = listener.commandLine ? parseWindowsNativeCommandLine(listener.commandLine) : null;
     const identity = argv
-      ? classifyOArgv(argv, { command: "gateway" }).kind === "aurotrone"
+      ? classifyAurotroneArgv(argv, { command: "gateway" }).kind === "aurotrone"
         ? "aurotrone gateway"
         : "not an aurotrone gateway"
       : "argv unavailable";

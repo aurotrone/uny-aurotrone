@@ -9,7 +9,7 @@ export type RouteElementEvent = CustomEvent<RouteElementRegistration>;
 export function registerRouteElement(element: HTMLElement, key?: string): (() => void) | undefined {
   let unregister: (() => void) | undefined;
   element.dispatchEvent(
-    new CustomEvent<RouteElementRegistration>("o-route-element", {
+    new CustomEvent<RouteElementRegistration>("aurotrone-route-element", {
       bubbles: true,
       detail: { element, key, registered: (remove) => (unregister = remove) },
     }),

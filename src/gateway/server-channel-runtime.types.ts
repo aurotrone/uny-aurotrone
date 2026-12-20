@@ -1,7 +1,7 @@
 import type { ChannelGatewayContextV2 } from "../channels/plugins/types.adapters.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import type { ChannelId, ChannelAccountSnapshot } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRuntimeCapabilityLease } from "../plugins/capability-lease.js";
 import type { PluginServiceSchedulerV1 } from "../plugins/service-scheduler.types.js";
 
@@ -38,7 +38,7 @@ export type ChannelRuntimeSnapshotOptions = {
   inspectAccounts?: boolean;
   onAccountInventory?: (
     plugin: ChannelPlugin,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     accountIds: ReadonlySet<string>,
     defaultAccountId: string,
   ) => void;

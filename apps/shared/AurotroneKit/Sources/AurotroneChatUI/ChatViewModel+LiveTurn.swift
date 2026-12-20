@@ -1,10 +1,10 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 /// What the open chat's turn is doing now, in the words the chat already shows. The iOS Live
 /// Activity reads it, so the island and the Lock Screen never invent a step the chat would not name.
-public struct OChatLiveTurn: Equatable, Sendable {
+public struct AurotroneChatLiveTurn: Equatable, Sendable {
     /// One tool step of the live run: the chat's own title ("Running pnpm test") and the
     /// generic headline that names no file or command ("Running commands").
     public struct Step: Equatable, Sendable {
@@ -91,34 +91,34 @@ public struct OChatLiveTurn: Equatable, Sendable {
     }
 }
 
-extension OChatViewModel {
-    private var liveQuestion: OQuestionCardModel? {
+extension AurotroneChatViewModel {
+    private var liveQuestion: AurotroneQuestionCardModel? {
         self.visibleQuestionCards.first { [.pending, .submitting].contains($0.status()) }
     }
 
     /// Reading this registers observation on every input, so `withObservationTracking` around it
     /// fires when the turn changes.
-    public var liveTurn: OChatLiveTurn {
+    public var liveTurn: AurotroneChatLiveTurn {
         let run = self.liveUsageRunID
         let items = self.toolActivities
             .filter { run == nil || $0.runID == run }
             .map(ChatToolActivityItem.init(live:))
             .filter(\.isVisible)
         let steps = items.map { item in
-            OChatLiveTurn.Step(
+            AurotroneChatLiveTurn.Step(
                 title: item.stepTitle(),
                 genericTitle: ChatCompletedWorkSummary.headline([item]),
                 isPending: item.isPending)
         }
-        let plan = (self.progressCard?.steps ?? []).compactMap { step -> OChatLiveTurn.PlanStep? in
+        let plan = (self.progressCard?.steps ?? []).compactMap { step -> AurotroneChatLiveTurn.PlanStep? in
             let text = step.step.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return nil }
-            let status: OChatLiveTurn.PlanStep.Status = switch step.status {
+            let status: AurotroneChatLiveTurn.PlanStep.Status = switch step.status {
             case .completed: .completed
             case .inProgress: .inProgress
             case .pending: .pending
             }
-            return OChatLiveTurn.PlanStep(text: text, status: status)
+            return AurotroneChatLiveTurn.PlanStep(text: text, status: status)
         }
         let card = self.liveQuestion
         let question = card.flatMap { card in
@@ -130,7 +130,7 @@ extension OChatViewModel {
             let reply = messages.last { $0.role == "assistant" }
             self.cachedLiveReply = (reply?.id, reply.flatMap(Self.liveTurnReplyText))
         }
-        return OChatLiveTurn(
+        return AurotroneChatLiveTurn(
             sessionKey: self.sessionKey,
             sessionTitle: self.currentSessionEntry().map(ChatSessionSidebarModel.displayName(for:)),
             isActive: self.hasBlockingRunActivity,
@@ -147,7 +147,7 @@ extension OChatViewModel {
     }
 
     /// The visible answer, without reasoning or markup, flattened to one paragraph.
-    static func liveTurnReplyText(_ message: OChatMessage) -> String? {
+    static func liveTurnReplyText(_ message: AurotroneChatMessage) -> String? {
         let raw = message.content
             .filter { $0.type == nil || $0.type == "text" }
             .compactMap(\.text)
@@ -166,7 +166,7 @@ extension OChatViewModel {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The choices a single tap can answer: one question, one choice, exactly two options, nothing
     /// to type. Anything else is answered in the chat.
     static func liveTurnOptions(_ record: QuestionRecord) -> [String] {

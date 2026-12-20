@@ -112,7 +112,7 @@ it("AgentsListResultSchema: rejects unknown admission refusal codes", () => {
         status: "degraded",
         admissionRefusal: {
           agentId: "worker",
-          paths: ["/state/agents/worker/agent/o-agent.sqlite"],
+          paths: ["/state/agents/worker/agent/aurotrone-agent.sqlite"],
           code: "unknown",
           reason: "The agent database is unavailable.",
           repairHint: "Inspect the reported database before retrying.",
@@ -248,7 +248,7 @@ it("publishes only resolved provider presentation metadata", () => {
   const model = { id: "local-model", name: "Local model", provider: "workstation" };
   for (const providerIcon of [
     { source: "builtin", name: "server" },
-    { source: "asset", url: "/__o__/provider-icon/workstation?v=example" },
+    { source: "asset", url: "/__aurotrone__/provider-icon/workstation?v=example" },
   ]) {
     const presentation = { providerName: "Workstation", providerIcon };
     accepts(S.ModelsListResultSchema, {

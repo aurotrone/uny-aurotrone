@@ -1,10 +1,10 @@
-import { resolveExpiresAtMsFromEpochSeconds } from "o/plugin-sdk/number-runtime";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
-import type { SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+import { resolveExpiresAtMsFromEpochSeconds } from "aurotrone/plugin-sdk/number-runtime";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 
 const OPENAI_REALTIME_API_BASE_URL = "https://api.openai.com/v1";

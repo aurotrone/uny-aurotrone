@@ -50,6 +50,6 @@ function shadowed(fs: typeof local) {
   const recursive = false;
   fs.readdirSync("root", { recursive });
 }
-// oxlint-disable-next-line o-boundaries/no-recursive-readdir -- Deliberate fixture of the narrow exception mechanism.
+// oxlint-disable-next-line aurotrone-boundaries/no-recursive-readdir -- Deliberate fixture of the narrow exception mechanism.
 fs.readdirSync("root", { recursive: true });
 void [dynamic, shadowed];

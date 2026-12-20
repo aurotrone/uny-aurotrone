@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { loadSessionEntry, upsertSessionEntryCore } from "./session-accessor.js";
@@ -20,7 +20,7 @@ type SuggestionOverrides = Omit<SuggestionInput, "authorId" | "text"> &
   Partial<Pick<SuggestionInput, "authorId" | "text">>;
 
 afterAll(clearRuntimeConfigSnapshot);
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-suggestions-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-suggestions-");
 
 async function createSession() {
   const env = { ...process.env, AUROTRONE_STATE_DIR: sessionDirs.make() };
@@ -79,7 +79,7 @@ describe("session suggestion store", () => {
       (
         await listSessionSuggestions({
           sessionKey: "main",
-          storePath: openOAgentDatabase(scope).path,
+          storePath: openAurotroneAgentDatabase(scope).path,
           env: scope.env,
         })
       ).map((item) => item.id),
@@ -95,7 +95,7 @@ describe("session suggestion store", () => {
   it("does not recreate a missing canonical suggestions table", async () => {
     setRuntimeConfigSnapshot({ session: { maintenance: { mode: "warn" } } });
     const { scope, list } = await createSession();
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     database.db.exec("DROP TABLE session_suggestions;");
 
     await expect(list()).rejects.toThrow(
@@ -141,7 +141,7 @@ describe("session suggestion store", () => {
 
   it("skips suggestion identity checks only when the expected instance is omitted", async () => {
     const { scope } = await createSession();
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     database.db
       .prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?")
       .run("{", scope.sessionKey);

@@ -5,7 +5,7 @@ import { openRootFile, type RootFileOpenResult } from "../../infra/boundary-file
 import { FsSafeError } from "../../infra/fs-safe.js";
 import { resolveIdentityPathViaExistingAncestor } from "../../infra/path-existence.js";
 import { isPathInside } from "../../infra/path-guards.js";
-import { assertNotOIdKey } from "../o-id-key-path.js";
+import { assertNotAurotroneIdKey } from "../aurotrone-id-key-path.js";
 import type { SandboxFsMount } from "./fs-bridge.types.js";
 import { resolveSandboxFsMount, type SandboxResolvedFsPath } from "./fs-paths.js";
 import {
@@ -234,7 +234,7 @@ export class SandboxFsPathGuard {
         `Sandbox path escapes allowed mounts; cannot ${action}: ${resolved.containerPath}`,
       );
     }
-    assertNotOIdKey(resolved.canonicalHostPath);
+    assertNotAurotroneIdKey(resolved.canonicalHostPath);
     return {
       target: {
         ...target,
@@ -279,7 +279,7 @@ export class SandboxFsPathGuard {
       signal: options.signal,
     });
     const canonicalMount = this.resolveRequiredMount(canonicalContainerPath, options.action);
-    assertNotOIdKey(
+    assertNotAurotroneIdKey(
       path.resolve(
         canonicalMount.canonicalHostRoot,
         path.posix.relative(canonicalMount.containerRoot, canonicalContainerPath),

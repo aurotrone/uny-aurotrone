@@ -18,7 +18,7 @@ import {
   type PersistedPluginModelCatalog,
   type PluginModelCatalogMigrationIssue,
 } from "../agents/plugin-model-catalog.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { privateFileStore } from "../infra/private-file-store.js";
@@ -45,7 +45,7 @@ function catalogMigrationFinding(issue: PluginModelCatalogMigrationIssue): Healt
     category: historical ? "historical" : "fix-now",
     message: shortenHomePath(issue.message),
     fixHint,
-    docsUrl: "https://docs.o.ai/cli/doctor/running#auth-migration-recovery",
+    docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
   };
 }
 
@@ -86,7 +86,7 @@ function hasOnlyGeneratedProviderKeys(block: Record<string, unknown>): boolean {
 }
 
 function resolveMigrationAgentDirs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   agentDirs?: readonly string[];
 }): string[] {
@@ -167,7 +167,7 @@ function describeRootProviderCopies(agentDir: string, review: RootProviderCopyRe
 }
 
 export async function maybeMigrateLegacyPluginModelCatalogs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   agentDirs?: readonly string[];
   prompter: DoctorPrompter;
@@ -323,7 +323,7 @@ export async function maybeMigrateLegacyPluginModelCatalogs(params: {
           message: `${detected} generated provider catalog repair${detected === 1 ? "" : "s"} remain pending.`,
           fixHint:
             "Run aurotrone doctor --fix to verify legacy catalog imports and repair model transport metadata. Keep the original catalogs and recovery copies until verification completes.",
-          docsUrl: "https://docs.o.ai/cli/doctor/running#auth-migration-recovery",
+          docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
         },
       ]);
     }
@@ -356,7 +356,7 @@ export async function maybeMigrateLegacyPluginModelCatalogs(params: {
           message: `Generated provider catalog migration could not complete: ${error instanceof Error ? error.message : String(error)}`,
           fixHint:
             "Keep the retained catalog sources and recovery copy. Resolve the reported changed source or database error, then rerun aurotrone doctor --fix. Avoid running an older catalog writer during migration.",
-          docsUrl: "https://docs.o.ai/cli/doctor/running#auth-migration-recovery",
+          docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
         },
       ]);
       throw error;

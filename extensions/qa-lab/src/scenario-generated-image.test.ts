@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { extractGatewayMessageText } from "./gateway-log-sentinel.js";
@@ -132,7 +132,7 @@ async function runImageScenario(
                     {
                       role: "assistant",
                       content: [{ type: "text", text: caption }],
-                      __o: {
+                      __aurotrone: {
                         runId:
                           options.fault === "wrong completion run"
                             ? "initial-run"

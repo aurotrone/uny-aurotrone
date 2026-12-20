@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createNativeSessionBindingScope } from "o/plugin-sdk/agent-harness-session-runtime";
-import { expectCollected } from "o/plugin-sdk/test-env";
+import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { expectCollected } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   CodexInferenceAuthorizationError,
@@ -141,9 +141,9 @@ async function prepare(
     expect(prepared.config).toEqual({ openai_base_url: prepared.route.baseUrl });
   } else {
     expect(prepared.config).toEqual({
-      model_provider: "o_token_sharing",
+      model_provider: "aurotrone_token_sharing",
       model_providers: {
-        o_token_sharing: {
+        aurotrone_token_sharing: {
           name: "Aurotrone subscription sharing",
           base_url: prepared.route.baseUrl,
           wire_api: "responses",
@@ -153,7 +153,7 @@ async function prepare(
       },
     });
     const check = routeCheck(h.client, prepared.route);
-    expect(check(prepared.config, "o_token_sharing")).not.toThrow();
+    expect(check(prepared.config, "aurotrone_token_sharing")).not.toThrow();
     expect(check(prepared.config, "openai")).toThrow();
   }
   return prepared.route;
@@ -195,7 +195,7 @@ it.each(["apiKey", "chatgpt"])(
       return { h, ...required(await prepareThread(h.client, snapshot(), { cacheKey })) };
     };
     const plain = await prepared();
-    const keyed = await prepared("o-cron-job");
+    const keyed = await prepared("aurotrone-cron-job");
     const handle = keyed.route.baseUrl;
     const url = keyed.config.openai_base_url as string;
     const tokenEnd = (value: string) => value.indexOf("/", value.indexOf("/", 7) + 1);

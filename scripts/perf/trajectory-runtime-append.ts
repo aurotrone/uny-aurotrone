@@ -62,11 +62,11 @@ Object.assign(process.env, {
 const { replaceSessionEntry } = await import("../../src/config/sessions/session-accessor.js");
 const { sessionChanges } = await import("../../src/sessions/session-row-changes.js");
 const {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  closeOAgentDatabasesAsync,
-} = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  closeAurotroneAgentDatabasesAsync,
+} = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { appendSqliteTrajectoryRuntimeEventsWithWriter: append } =
   await import("../../src/trajectory/runtime-store.sqlite.js");
 const {
@@ -86,13 +86,13 @@ const target = {
 await replaceSessionEntry(target, { sessionId, updatedAt: 1 });
 const options = {
   agentId: "main",
-  path: path.join(root, "agents/main/agent/o-agent.sqlite"),
+  path: path.join(root, "agents/main/agent/aurotrone-agent.sqlite"),
 };
-const database = openOAgentDatabase(options);
+const database = openAurotroneAgentDatabase(options);
 assert(database.db instanceof DatabaseSync);
 const native = database.db;
 const event = {
-  traceSchema: "o-trajectory",
+  traceSchema: "aurotrone-trajectory",
   schemaVersion: 1,
   traceId: sessionId,
   source: "runtime",
@@ -149,7 +149,7 @@ function summarize(samples: number[]) {
 }
 
 try {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     ({ db }) => {
       const node = db.prepare(
         "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at) VALUES(?,?,?,1)",
@@ -220,7 +220,7 @@ try {
       },
       database,
       (operationLabel, write) =>
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (current) => {
             const started = performance.now();
             const result = write(current);
@@ -407,6 +407,6 @@ try {
     await inspector.post("HeapProfiler.stopSampling");
   }
   inspector.disconnect();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

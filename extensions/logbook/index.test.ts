@@ -1,8 +1,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { OPluginNodeInvokePolicy } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotronePluginNodeInvokePolicy } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { dayKeyFor } from "./src/day.js";
@@ -13,7 +13,7 @@ import {
   workerModuleUrl,
 } from "./src/test-fixtures.test-support.js";
 
-type PolicyContext = Parameters<OPluginNodeInvokePolicy["handle"]>[0];
+type PolicyContext = Parameters<AurotronePluginNodeInvokePolicy["handle"]>[0];
 
 function registerLogbook(runtimeSource = fileURLToPath(new URL("./index.ts", import.meta.url))) {
   const captured = createCapturedPluginRegistration({ id: "logbook" });

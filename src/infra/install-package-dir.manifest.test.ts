@@ -17,7 +17,7 @@ vi.mock("../process/exec.js", async () => {
   return { ...actual, runCommandWithTimeout: vi.fn(actual.runCommandWithTimeout) };
 });
 
-const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "o-install-manifest-" });
+const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-install-manifest-" });
 afterEach(async () => {
   vi.restoreAllMocks();
   await fixtureRootTracker.cleanup();
@@ -81,7 +81,7 @@ it.each(["install", "commit", "rollback"] as const)(
       timeoutMs: 1_000,
       copyErrorPrefix: "failed to copy plugin",
       hasDeps: true,
-      omitOHostDependency: true,
+      omitAurotroneHostDependency: true,
       depsLogMessage: "Installing deps…",
       afterInstall: async (stagedDir: string) => {
         await expectManifest(stagedDir);

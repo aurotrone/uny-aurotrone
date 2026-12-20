@@ -8,7 +8,7 @@ import {
 import type { FollowupCompletionOwner } from "./session-followup-completion.types.js";
 
 const owners = resolveGlobalSingleton(
-  Symbol.for("o.sessions.followupCohorts"),
+  Symbol.for("aurotrone.sessions.followupCohorts"),
   () => new WeakMap<object, FollowupCompletionOwner>(),
 );
 export function getFollowupCohortOwner(entry: SubagentRunRecord) {

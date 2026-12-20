@@ -117,7 +117,7 @@ describe("async local identity boundary", () => {
     const key = await loadChatKey({ env });
     expect(key).toEqual(
       Buffer.from(
-        hkdfSync("sha256", raw, "o.device-identity", "o.chat.request.v1", 32),
+        hkdfSync("sha256", raw, "aurotrone.device-identity", "aurotrone.chat.request.v1", 32),
       ),
     );
     expect(key).not.toEqual(raw);

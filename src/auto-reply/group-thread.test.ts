@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { prepareAgentRunTerminalReply } from "../agents/agent-run-terminal-reply.js";
 import * as outcome from "../channels/turn/agent-run-terminal-outcome.js";
-import type { OConfig as Config } from "../config/types.o.js";
+import type { AurotroneConfig as Config } from "../config/types.aurotrone.js";
 import * as payloads from "../infra/outbound/payloads.js";
 import * as bindings from "../infra/outbound/session-binding-service.js";
 import type { PluginHookReplyPayloadSendingEvent } from "../plugins/hook-types.js";

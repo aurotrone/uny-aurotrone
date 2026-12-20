@@ -21,10 +21,10 @@ import { CURRENT_SESSION_VERSION } from "../../config/sessions/version.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { exactToolGrant } from "../../shared/tool-grant.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { prepareCronRunAdmission } from "../run-admission.js";
 import { CronSessionLifecycleClaimError } from "../run-authority.js";
@@ -201,7 +201,7 @@ describe("createPersistCronSessionEntry", () => {
       const storePath =
         storage === "file"
           ? path.join(dir, "sessions.json")
-          : resolveIncognitoOAgentSqlitePath({
+          : resolveIncognitoAurotroneAgentSqlitePath({
               agentId: target.agentId,
               env: { AUROTRONE_STATE_DIR: dir },
             });
@@ -336,7 +336,7 @@ describe("createPersistCronSessionEntry", () => {
     if (!target.path) {
       throw new Error("expected SQLite database path");
     }
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: target.agentId ?? "main",
       path: target.path,
     });
@@ -350,7 +350,7 @@ describe("createPersistCronSessionEntry", () => {
       expect(events[1]?.type).toBe("reset");
       expect(events).toHaveLength(2);
     } finally {
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
     }
     expect(cronSession.store[agentSessionKey]?.sessionId).toBe("cron-next-window");
     expect(cronSession.resetBoundaryPending).toBeUndefined();
@@ -881,4 +881,4 @@ describe("createPersistCronSessionEntry", () => {
   });
 });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cron-session-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cron-session-");

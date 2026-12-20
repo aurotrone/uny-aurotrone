@@ -35,7 +35,7 @@ function interruptionScript(eventsPath: string, options: InterruptionOptions) {
     const verdict = { kind: "owned", root, fingerprint: "fixture", refreshDefinition: false };
     const stopped = { stopped: true, inspected: true, runtimeInspected: true, running: false,
       offline: true, serviceEnv: env, serviceUpdateVerdict: verdict };
-    const command = { programArguments: [process.execPath, root + "/o.mjs", "gateway"] };
+    const command = { programArguments: [process.execPath, root + "/aurotrone.mjs", "gateway"] };
     const fixture = globalThis.doctorFixture = {
       record, env, root, verdict,
       async stop(params) {
@@ -61,8 +61,8 @@ function interruptionScript(eventsPath: string, options: InterruptionOptions) {
       ["/commands/doctor-maintenance-stale-service.js", 'export const inspectStaleDoctorGateway = async () => undefined;'],
       ["/infra/gateway-lock-legacy.js", 'export const assertLegacyGatewayStoppedForMaintenance = async () => {};'],
       ["/infra/gateway-lock.js", 'export const acquireGatewayLock = async () => { let active = true; return { assertCurrent(assertPolicy) { if (!active) throw new Error("Fixture Gateway ownership released"); assertPolicy?.(); if (!active) throw new Error("Fixture Gateway ownership released"); }, run(operation) { if (!active) throw new Error("Fixture Gateway ownership released"); return operation(); }, async release() { active = false; } }; };'],
-      ["/state/o-state-db-async-lifecycle.js", 'export const createODatabaseMaintenanceScope = () => { let closed = false; return { run: run => run(), close: async () => { if (!closed) { globalThis.doctorFixture.record("stores-closed"); closed = true; } } }; };'],
-      ["/state/o-state-maintenance-context.js", 'export const admitOMaintenanceLiveAuthorityReads = () => {};'],
+      ["/state/aurotrone-state-db-async-lifecycle.js", 'export const createAurotroneDatabaseMaintenanceScope = () => { let closed = false; return { run: run => run(), close: async () => { if (!closed) { globalThis.doctorFixture.record("stores-closed"); closed = true; } } }; };'],
+      ["/state/aurotrone-state-maintenance-context.js", 'export const admitAurotroneMaintenanceLiveAuthorityReads = () => {};'],
       ["/cli/update-cli/update-command-service-maintenance.js", 'export const maybeStopManagedServiceBeforeMutableUpdate = params => globalThis.doctorFixture.stop(params); export const revalidateManagedGatewayServiceAfterUpdate = async () => globalThis.doctorFixture.verdict;'],
       ["/commands/doctor-gateway-services.js", 'export const maybeRepairGatewayServiceConfig = cfg => globalThis.doctorFixture.repair(cfg);'],
       ["/daemon/service.js", 'export const resolveGatewayService = () => globalThis.doctorFixture.service; export const readGatewayServiceState = async () => globalThis.doctorFixture.state;'],
@@ -129,7 +129,7 @@ function interruptionScript(eventsPath: string, options: InterruptionOptions) {
           if (${Boolean(archiveSignal)}) {
             const { DatabaseSync } = await import("node:sqlite");
             const { createHash } = await import("node:crypto");
-            const { AUROTRONE_AGENT_SCHEMA_SQL } = await import(${JSON.stringify(new URL("../../state/o-agent-schema.js", registrar).href)});
+            const { AUROTRONE_AGENT_SCHEMA_SQL } = await import(${JSON.stringify(new URL("../../state/aurotrone-agent-schema.js", registrar).href)});
             const { migrateCanonicalTranscriptArchives } = await import(${JSON.stringify(new URL("../../infra/state-migrations.transcript-directives-archives.js", registrar).href)});
             const database = new DatabaseSync(":memory:");
             const bytes = Buffer.from("{}\\n");

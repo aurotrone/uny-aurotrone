@@ -1,5 +1,5 @@
 import { onTestFinished } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createDecisionRegistry } from "./contract.test-support.js";
@@ -30,7 +30,7 @@ export const answer = {
     usage: { inputTokens: 25, outputTokens: 4 },
   },
 } satisfies ProviderDecisionOutcome;
-export const config: OConfig = {
+export const config: AurotroneConfig = {
   agents: { defaults: { decisionModel: "fixture/fixture-v1" } },
 };
 export const options = (): DecisionEvaluateOptions => ({

@@ -1,13 +1,13 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { ProviderAuthMethod, ProviderPlugin } from "o/plugin-sdk/plugin-entry";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
-import { LiveModelCatalogHttpError } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
-import { applyAgentDefaultModelPrimary } from "o/plugin-sdk/provider-onboard";
-import { isTransientNetworkError } from "o/plugin-sdk/retry-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { WizardCancelledError, type WizardPrompter } from "o/plugin-sdk/setup";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { ProviderAuthMethod, ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import { LiveModelCatalogHttpError } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+import { applyAgentDefaultModelPrimary } from "aurotrone/plugin-sdk/provider-onboard";
+import { isTransientNetworkError } from "aurotrone/plugin-sdk/retry-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { WizardCancelledError, type WizardPrompter } from "aurotrone/plugin-sdk/setup";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   isHostedOllamaCloud,
   OLLAMA_CLOUD_DEFAULT_MODELS,
@@ -131,11 +131,11 @@ export async function checkOllamaCloudAuth(
 }
 
 function applyOllamaProviderConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   baseUrl: string,
   modelNames: string[],
   discoveredModelsByName?: Map<string, OllamaModelWithContext>,
-): OConfig {
+): AurotroneConfig {
   // A different server can reuse the same tag for a different model.
   const existing = cfg.models?.providers?.ollama;
   const current =
@@ -193,7 +193,7 @@ async function promptForOllamaBaseUrl(
 }
 
 export async function promptAndConfigureOllama(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   prompter: WizardPrompter;
   signal?: AbortSignal;
@@ -456,11 +456,11 @@ export async function validateOllamaNonInteractive(
 }
 
 export async function configureOllamaNonInteractive(params: {
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   opts: OllamaSetupOptions;
   runtime: RuntimeEnv;
   agentDir?: string;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const baseUrl = resolveOllamaApiBase(
     normalizeOllamaSetupBaseUrl(params.opts.customBaseUrl ?? "") ||
       resolveOllamaSetupDefaultBaseUrl(),

@@ -1,18 +1,18 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { defaultRuntime } from "../runtime.js";
 import { recordAgentDatabaseAdmissions } from "../state/agent-database-admission.js";
 import { recordAgentProvenance } from "../state/agent-provenance.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { agentsListCommand } from "./agents.commands.list.js";
 
-let config: OConfig;
+let config: AurotroneConfig;
 vi.mock("./config-validation.js", () => ({ requireValidConfig: async () => config }));
 
 const runtime = {
@@ -20,10 +20,10 @@ const runtime = {
   writeJson: vi.fn<(value: unknown) => void>(),
 };
 
-let state: Parameters<Parameters<typeof withOTestState>[1]>[0];
+let state: Parameters<Parameters<typeof withAurotroneTestState>[1]>[0];
 let sql: ReturnType<typeof observeMainThreadSql> | undefined;
 it.aroundEach(async (runTest) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", label: "provenance-cli" },
     async (fixture) => {
       state = fixture;
@@ -33,13 +33,13 @@ it.aroundEach(async (runTest) => {
       vi.spyOn(defaultRuntime, "writeJson").mockImplementation(runtime.writeJson);
       try {
         await runTest();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         sql?.expectIdle();
       } finally {
         sql?.restore();
         vi.restoreAllMocks();
         sql = undefined;
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     },
   );
@@ -58,7 +58,7 @@ it("keeps an empty JSON roster free of provenance storage", async () => {
   configureRoster([]);
   await agentsListCommand({ json: true });
   expect(runtime.writeJson.mock.calls[0]?.[0]).toEqual([]);
-  expect(existsSync(resolveOStateSqlitePath(state.env))).toBe(false);
+  expect(existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
 });
 
 it("serves JSON from worker provenance through reopen", async () => {
@@ -67,7 +67,7 @@ it("serves JSON from worker provenance through reopen", async () => {
   await recordAgentProvenance("Main", { createdVia: "operator" }, at(10));
   await recordAgentProvenance("Child", { createdVia: "agent", creatorAgentId: "Main" }, at(20));
   await recordAgentProvenance("retired", { createdVia: "template" }, at(30));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   requireNodeSqlite();
   sql = observeMainThreadSql({ includeClose: true });
   sql.calibrate();
@@ -87,7 +87,7 @@ it("enriches growing rosters in configured order", async () => {
   for (const [index, id] of ids.entries()) {
     await recordAgentProvenance(id, { createdVia: "operator" }, { env: state.env, nowMs: index });
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await agentsListCommand({ json: true });
   expect(runtime.writeJson.mock.calls[0]?.[0]).toMatchObject(
     ids.map((id, createdAt) => ({ id, createdVia: "operator", createdAt })),

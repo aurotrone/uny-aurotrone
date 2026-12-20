@@ -62,7 +62,7 @@ const OXLINT_BOUNDARY_FREE_TS_CONFIGS = new Set([
   "test/tsconfig/tsconfig.test.root.e2e.json",
   "tsconfig.ui.json",
 ]);
-const AUROTRONE_FOCUSED_CONFIG_FLAG = "--o-focused-config";
+const AUROTRONE_FOCUSED_CONFIG_FLAG = "--aurotrone-focused-config";
 const LIMIT_RULES = new Set(["max-statements", "max-depth", "complexity"]);
 
 type OxlintDiagnostic = {

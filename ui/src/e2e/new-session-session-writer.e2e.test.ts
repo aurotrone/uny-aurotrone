@@ -36,7 +36,7 @@ suite.define(() => {
         } else {
           await page.goto(suite.server.baseUrl + "new");
           await page.keyboard.press("ControlOrMeta+K");
-          const palette = page.locator("o-command-palette");
+          const palette = page.locator("aurotrone-command-palette");
           const input = palette.locator(".cmd-palette__input");
           await input.waitFor({ state: "visible" });
           await input.press("Tab");

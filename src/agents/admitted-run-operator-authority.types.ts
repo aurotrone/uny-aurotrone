@@ -6,7 +6,7 @@ import type { UserChannelIdentity } from "../state/user-profiles.types.js";
 import type { PreparedOperatorModelPolicy } from "./operator-model-policy.types.js";
 
 export type AdmittedRunOperatorRoleFacts = Readonly<{
-  oIdAccountIds?: readonly string[];
+  aurotroneIdAccountIds?: readonly string[];
   assignedRole: string | null;
   githubLogin?: string | null;
   policy?: GatewayOperatorRoleDefinition;
@@ -24,7 +24,7 @@ export type AdmittedRunOperatorAuthority = Readonly<{
   profileId: string;
   canonicalIdentity: Readonly<{ profileId: string }> | null;
   clientId?: import("../../packages/gateway-protocol/src/client-info.js").GatewayClientId;
-  oIdPrincipal?: import("../gateway/o-id/tunnel-principal.js").OIdTunnelPrincipal;
+  aurotroneIdPrincipal?: import("../gateway/aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
   device?: Readonly<{ deviceId: string; key: string }>;
   deviceScopeCeiling?: readonly string[];
   authPolicy?: GatewayAuthPolicyFacts;

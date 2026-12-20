@@ -9,12 +9,12 @@ import {
 } from "../../acp/persistent-bindings.types.js";
 import { resolveConfiguredBindingRecord } from "../../channels/plugins/configured-binding-registry.js";
 import { listAcpBindings } from "../../config/bindings.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getSessionBindingService } from "../../infra/outbound/session-binding-service.js";
 import { DEFAULT_ACCOUNT_ID, isAcpSessionKey } from "../../routing/session-key.js";
 
 function resolveRawConfiguredAcpSessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId: string;
   conversationId: string;
@@ -60,7 +60,7 @@ function resolveRawConfiguredAcpSessionKey(params: {
 }
 
 export async function resolveEffectiveResetTargetSessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
   conversationId?: string | null;

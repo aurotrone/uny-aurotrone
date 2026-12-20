@@ -2,7 +2,7 @@ export {
   isGoogleGemini3FlashModel,
   isGoogleGemini3ProModel,
   isGoogleGemini3ThinkingLevelModel,
-} from "o/plugin-sdk/provider-thinking-runtime";
+} from "aurotrone/plugin-sdk/provider-thinking-runtime";
 export {
   createGoogleThinkingPayloadWrapper,
   createGoogleThinkingStreamWrapper,
@@ -13,4 +13,4 @@ export {
   stripInvalidGoogleThinkingBudget,
   type GoogleThinkingInputLevel,
   type GoogleThinkingLevel,
-} from "o/plugin-sdk/provider-stream-shared";
+} from "aurotrone/plugin-sdk/provider-stream-shared";

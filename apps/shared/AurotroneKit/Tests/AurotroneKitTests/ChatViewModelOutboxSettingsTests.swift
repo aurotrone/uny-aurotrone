@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private actor SettingsPatchCounter {
     private var count = 0
@@ -19,9 +19,9 @@ struct ChatViewModelOutboxSettingsTests {
     @Test func `background replay uses its command owned session settings`() async throws {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
-        let expectation = OChatSessionSettingsExpectation(
+        let expectation = AurotroneChatSessionSettingsExpectation(
             permissionMode: .guarded,
-            toolOverrides: OChatSessionToolOverrides(webSearch: false))
+            toolOverrides: AurotroneChatSessionToolOverrides(webSearch: false))
         #expect(await store.enqueueCommand(outboxTestCommand(
             id: "background-settings",
             text: "use captured authority",
@@ -55,7 +55,7 @@ struct ChatViewModelOutboxSettingsTests {
             text: "review before replay",
             createdAt: Date().timeIntervalSince1970,
             expectedSessionSettings: gatewayRejectsSettings
-                ? OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil)
+                ? AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil)
                 : nil)))
         let outbox = ScriptedOutbox(base: store)
         let transport = OutboxTestTransport(
@@ -78,10 +78,10 @@ struct ChatViewModelOutboxSettingsTests {
             #expect(await transport.state.sentMessages.isEmpty)
             let failed = try #require(await store.loadCommands().first)
             #expect(failed.lastError == (gatewayRejectsSettings
-                    ? OChatSQLiteTranscriptCache.outboxSettingsChangedError
-                    : OChatSQLiteTranscriptCache.outboxSettingsReviewRequiredError))
+                    ? AurotroneChatSQLiteTranscriptCache.outboxSettingsChangedError
+                    : AurotroneChatSQLiteTranscriptCache.outboxSettingsReviewRequiredError))
             if !gatewayRejectsSettings {
-                #expect(OChatSQLiteTranscriptCache.outboxDisplayError(failed.lastError) ==
+                #expect(AurotroneChatSQLiteTranscriptCache.outboxDisplayError(failed.lastError) ==
                     "Session settings were not captured. Review and retry this message.")
             }
             await transport.state.update { $0.sendSettingsChanged = false }
@@ -103,13 +103,13 @@ struct ChatViewModelOutboxSettingsTests {
         await transport.state.waitForState { $0.sentMessages.count >= 1 }
         #expect(await transport.state.sentMessages == ["review before replay"])
         #expect(await transport.state.sentSessionSettings == [
-            OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
         ])
     }
 
-    @Test(arguments: [OChatOutboxUpdateResult.updated, .unavailable, .confirmed, .superseded])
+    @Test(arguments: [AurotroneChatOutboxUpdateResult.updated, .unavailable, .confirmed, .superseded])
     func `pre CAS parking honors the terminal write result`(
-        terminalResult: OChatOutboxUpdateResult) async throws
+        terminalResult: AurotroneChatOutboxUpdateResult) async throws
     {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
@@ -117,7 +117,7 @@ struct ChatViewModelOutboxSettingsTests {
             id: "pre-cas-settings",
             text: "wait for gateway upgrade",
             createdAt: Date().timeIntervalSince1970,
-            expectedSessionSettings: OChatSessionSettingsExpectation(
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                 permissionMode: .guarded,
                 toolOverrides: nil))
         #expect(await store.enqueueCommand(command))
@@ -150,7 +150,7 @@ struct ChatViewModelOutboxSettingsTests {
         #expect(await transport.state.sentMessages.isEmpty)
         if terminalResult == .updated {
             #expect(await store.loadCommands().first?.lastError ==
-                OChatSQLiteTranscriptCache.outboxSettingsGatewayUpgradeRequiredError)
+                AurotroneChatSQLiteTranscriptCache.outboxSettingsGatewayUpgradeRequiredError)
         } else {
             #expect(await MainActor.run {
                 vm.messages.allSatisfy { vm.outboxState(for: $0.id)?.isFailed != true }
@@ -161,7 +161,7 @@ struct ChatViewModelOutboxSettingsTests {
     @Test func `failed restrictive patch cannot release a later automatic flush`() async throws {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
-        let fullAccess = OChatSessionSettingsExpectation(permissionMode: .full, toolOverrides: nil)
+        let fullAccess = AurotroneChatSessionSettingsExpectation(permissionMode: .full, toolOverrides: nil)
         #expect(await store.enqueueCommand(outboxTestCommand(
             id: "failed-restriction",
             text: "do not auto release",
@@ -169,7 +169,7 @@ struct ChatViewModelOutboxSettingsTests {
             expectedSessionSettings: fullAccess)))
         let patchRelease = DeleteGate()
         let patchStarted = DeleteGate()
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             sessionSettingsCASAvailable: true)
@@ -221,14 +221,14 @@ struct ChatViewModelOutboxSettingsTests {
             reopened.load()
             reopened.readySessionMetadataGeneration = reopened.sessionMetadataGeneration
             reopened.reconciledOutboxBranchScopes.insert(
-                OChatOutboxScope(sessionKey: "main", agentID: "main"))
+                AurotroneChatOutboxScope(sessionKey: "main", agentID: "main"))
             reopened.applyTransportHealth(true)
             reopened.flushOutboxIfNeeded()
         }
         try await Task.sleep(for: .milliseconds(50))
         #expect(await transport.state.sentMessages.isEmpty)
         #expect(await store.loadCommands().first?.lastError ==
-            OChatSQLiteTranscriptCache.outboxSettingsChangedError)
+            AurotroneChatSQLiteTranscriptCache.outboxSettingsChangedError)
     }
 
     @Test func `bulk settings failure immediately publishes failed bubble state`() async throws {
@@ -238,7 +238,7 @@ struct ChatViewModelOutboxSettingsTests {
             id: "visible-settings-failure",
             text: "show the failure",
             createdAt: Date().timeIntervalSince1970,
-            expectedSessionSettings: OChatSessionSettingsExpectation(
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                 permissionMode: .guarded,
                 toolOverrides: nil))))
         let transport = OutboxTestTransport(healthy: false)
@@ -251,7 +251,7 @@ struct ChatViewModelOutboxSettingsTests {
         #expect(await MainActor.run { vm.messages.contains { vm.outboxState(for: $0.id) == .queued } })
 
         #expect(await store.parkQueuedCommands(
-            in: OChatOutboxScope(sessionKey: "main", agentID: "main"),
+            in: AurotroneChatOutboxScope(sessionKey: "main", agentID: "main"),
             lastError: "Restriction was not saved."))
         await waitForObservedState {
             vm.messages.contains { vm.outboxState(for: $0.id)?.isFailed == true }
@@ -271,7 +271,7 @@ struct ChatViewModelOutboxSettingsTests {
             await parkingRelease.wait()
         })
         let patchCalls = SettingsPatchCounter()
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             sessionSettingsCASAvailable: true)
@@ -311,13 +311,13 @@ struct ChatViewModelOutboxSettingsTests {
             id: "parking-unavailable",
             text: "keep queued safely",
             createdAt: Date().timeIntervalSince1970,
-            expectedSessionSettings: OChatSessionSettingsExpectation(
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                 permissionMode: .full,
                 toolOverrides: nil))))
         let scripted = ScriptedOutbox(base: store)
         await scripted.setParkingAvailable(false)
         let patchCalls = SettingsPatchCounter()
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             sessionSettingsCASAvailable: true)
@@ -361,7 +361,7 @@ struct ChatViewModelOutboxSettingsTests {
             await failureParkingStarted.open()
             await failureParkingRelease.wait()
         })
-        let catalog = OChatComposerCapabilityCatalog(
+        let catalog = AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             permissionMutationAvailable: true,
             sessionSettingsCASAvailable: true)

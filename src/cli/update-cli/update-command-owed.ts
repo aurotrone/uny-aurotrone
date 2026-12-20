@@ -1,7 +1,7 @@
 import { checkShellCompletionStatus } from "../../commands/doctor-completion.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { formatErrorMessage } from "../../infra/errors.js";
-import { resolveOPackageRoot } from "../../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
 import {
   readOwedUpdateSteps,
   recordUpdateRunOwedStep,
@@ -171,7 +171,7 @@ export async function settleOwedServiceDefinition(runId: string): Promise<void> 
   try {
     const runs = await listUpdateRunsAsync({ limit: UPDATE_OWED_STEP_HISTORY });
     const owed = selectUpdateOwedSteps(runs).find((step) => step.id === "service-definition");
-    const root = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+    const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
     if (
       owed &&
       root &&

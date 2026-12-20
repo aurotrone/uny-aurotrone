@@ -1,4 +1,4 @@
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach } from "vitest";
 import type { WizardPrompter } from "../runtime-api.js";
 import type { CoreConfig, MatrixConfig } from "./types.js";

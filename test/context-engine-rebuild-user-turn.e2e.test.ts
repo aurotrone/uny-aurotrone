@@ -40,7 +40,7 @@ it(
   "sends the user message after a model switch retires a prompt update",
   { timeout: 240_000 },
   async () => {
-    const fixture = await createFixture("o-engine-rebuild-", TOKEN);
+    const fixture = await createFixture("aurotrone-engine-rebuild-", TOKEN);
     const requests: Array<{ wire: WireRequest; model: unknown }> = [];
     let ordinal = 0;
     const server = createServer((request, response) => {
@@ -83,7 +83,7 @@ it(
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: ENGINE_ID,
           activation: { onStartup: true },

@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHotSqliteRollbackJournal } from "../../test/helpers/sqlite-hot-journal.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as oRoot from "./o-root.js";
+import * as aurotroneRoot from "./aurotrone-root.js";
 import {
   fileIdentity as identity,
   readText,
@@ -132,9 +132,9 @@ beforeEach(() => {
   fs.symlinkSync(`releases/${sha}`, currentPointer());
   ownImmutableFixture(parent, true);
   descriptor = immutableDescriptor(root, sha, "1".repeat(64), {
-    unit: "o-fixture.service",
+    unit: "aurotrone-fixture.service",
     scope: "system",
-    account: "o-fixture",
+    account: "aurotrone-fixture",
     stateDir: path.join(parent, "state"),
     configPath: path.join(parent, "state", "aurotrone.json"),
     profile: null,
@@ -611,7 +611,7 @@ describe("immutable retained recovery runtime", () => {
     );
     vi.spyOn(immutableGeneration, "sealImmutableGeneration").mockResolvedValue(undefined);
     vi.spyOn(immutableGeneration, "verifyImmutableGeneration");
-    vi.spyOn(oRoot, "resolveOPackageRoot");
+    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRoot");
     current = true;
     source = descriptor.current.path;
     control = resolvePackageActivationControl(resolvePackageActivationAnchor(root));
@@ -624,14 +624,14 @@ describe("immutable retained recovery runtime", () => {
     fs.symlinkSync(path.join(dependencies, "fixture"), path.join(dependencies, "absolute"));
     fs.symlinkSync("fixture", path.join(dependencies, "relative"));
     writeSource(
-      "o.mjs",
+      "aurotrone.mjs",
       `
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 console.log(JSON.stringify({ args: process.argv.slice(2), dependency: createRequire(import.meta.url)('./node_modules/absolute/index.cjs'), worker: fs.readFileSync(new URL('./dist/worker.js', import.meta.url), 'utf8') }));
 `,
     );
-    vi.mocked(oRoot.resolveOPackageRoot).mockResolvedValue(source);
+    vi.mocked(aurotroneRoot.resolveAurotronePackageRoot).mockResolvedValue(source);
     vi.mocked(immutableGeneration.verifyImmutableGeneration).mockImplementation(
       async (directory, expectedSha) => {
         expect(expectedSha).toBe(sha);
@@ -677,7 +677,7 @@ console.log(JSON.stringify({ args: process.argv.slice(2), dependency: createRequ
   });
 
   it("rejects a foreign checkout before publication", async () => {
-    vi.mocked(oRoot.resolveOPackageRoot).mockResolvedValue(path.dirname(source));
+    vi.mocked(aurotroneRoot.resolveAurotronePackageRoot).mockResolvedValue(path.dirname(source));
     await expect(prepareRecovery()).rejects.toThrow("sealed current or prepared generation");
     expect(fs.readdirSync(control)).toEqual([]);
   });

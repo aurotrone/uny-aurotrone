@@ -1,4 +1,4 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,7 +21,7 @@ class VoiceWakePreferencesTest {
 
   @Test
   fun matcherRequiresWordBoundariesAndCommand() {
-    assertNull(VoiceWakePhraseMatcher.match("reo show status", listOf("aurotrone")))
+    assertNull(VoiceWakePhraseMatcher.match("reaurotrone show status", listOf("aurotrone")))
     assertNull(VoiceWakePhraseMatcher.match("aurotrone", listOf("aurotrone")))
     assertNull(VoiceWakePhraseMatcher.match("tell aurotrone show status", listOf("aurotrone")))
     assertEquals(
@@ -54,7 +54,7 @@ class VoiceWakePreferencesTest {
   fun matcherNormalizesSpokenPunctuationAndWhitespace() {
     assertEquals(
       VoiceWakeMatch(trigger = "Hey Aurotrone", command = "show status"),
-      VoiceWakePhraseMatcher.match("Hey Aurotrone show status", listOf("hey,\no")),
+      VoiceWakePhraseMatcher.match("Hey Aurotrone show status", listOf("hey,\naurotrone")),
     )
   }
 }

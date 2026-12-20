@@ -1,9 +1,9 @@
 import { watch, type FSWatcher } from "node:fs";
 import path from "node:path";
 import type {
-  OPluginServiceV2,
-  OPluginServiceContextV2,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginServiceV2,
+  AurotronePluginServiceContextV2,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { defineCodexBuildState } from "../build-state.js";
 import { resolveMacOSDesktopCodexAppPathCandidates } from "./desktop-app-paths.js";
 import { readMacOSDesktopGenerationFingerprint } from "./desktop-generation-fingerprint.js";
@@ -18,11 +18,11 @@ type DesktopGenerationState = {
   owner?: GenerationOwner;
   lastGeneration?: CodexDesktopGeneration;
   watcher?: FSWatcher;
-  context?: OPluginServiceContextV2;
+  context?: AurotronePluginServiceContextV2;
 };
 
 const state = defineCodexBuildState(
-  "o.codexDesktopGenerationState",
+  "aurotrone.codexDesktopGenerationState",
   (): DesktopGenerationState => ({}),
 );
 
@@ -34,7 +34,7 @@ export function waitForCodexDesktopGeneration(): Promise<CodexDesktopGeneration 
 
 export function createCodexDesktopGenerationService(params: {
   onGenerationChange: (generation: CodexDesktopGeneration) => void;
-}): OPluginServiceV2 {
+}): AurotronePluginServiceV2 {
   const platform = process.platform;
   return {
     apiVersion: 2,

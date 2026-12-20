@@ -75,7 +75,7 @@ async function mountPickers(content: () => JSX.Element, style = "", direction = 
   host.style.cssText = style;
   host.dir = direction;
   mountSolid(content, { container: host });
-  const pickers = [...host.querySelectorAll<SelectPicker>("o-select-picker")];
+  const pickers = [...host.querySelectorAll<SelectPicker>("aurotrone-select-picker")];
   await Promise.all(pickers.map((picker) => picker.updateComplete));
   return { host, pickers, picker: pickers[0]! };
 }
@@ -522,7 +522,7 @@ describe.runIf("__vitest_browser__" in globalThis)("searchable model menu layout
     };
     const { onChange: utilityChange } = await mountModel(
       [
-        option("__o_automatic_utility__", "Auto"),
+        option("__aurotrone_automatic_utility__", "Auto"),
         option("", "Disabled"),
         ...numberedModels(6),
         unavailable,
@@ -539,7 +539,7 @@ describe.runIf("__vitest_browser__" in globalThis)("searchable model menu layout
     await expect.element(utility).toHaveAccessibleName("Utility Model: retired/not-offered");
     await role("combobox", "Search").fill("Auto");
     await userEvent.keyboard("{Enter}");
-    expect(utilityChange).toHaveBeenCalledExactlyOnceWith("__o_automatic_utility__");
+    expect(utilityChange).toHaveBeenCalledExactlyOnceWith("__aurotrone_automatic_utility__");
   });
 
   it.each([390, 1280])(

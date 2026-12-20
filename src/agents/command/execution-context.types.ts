@@ -5,7 +5,7 @@ import type {
 import type { InboundEventKind } from "../../channels/inbound-event/kind.js";
 import type { PrepareAssistantTranscriptMessage } from "../../config/sessions/transcript-assistant-delivery.js";
 import type { ReplyToMode } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ImageContent } from "../../llm/types.js";
 import type { MediaFact } from "../../media/media-facts.js";
 import type { PromptImageOrderEntry } from "../../media/prompt-image-order.js";
@@ -101,7 +101,7 @@ type AgentRunInputContext = Pick<
 > & {
   bootstrapWorkspaceDir?: string;
   agentDir?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   prompt: string;
   transcriptPrompt?: string;
   currentInboundEventKind?: InboundEventKind;

@@ -1,4 +1,4 @@
-import { readNonEmptyStringPreservingWhitespace as normalizeTurnId } from "o/plugin-sdk/string-coerce-runtime";
+import { readNonEmptyStringPreservingWhitespace as normalizeTurnId } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import type { CodexThread } from "./app-server/protocol.js";
 import { codexUpstreamBaseline } from "./session-upstream-marker.js";

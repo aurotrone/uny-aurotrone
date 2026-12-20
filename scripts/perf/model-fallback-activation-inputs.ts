@@ -12,7 +12,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../src/config/runtime-snapshot.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { resolveBundledCompatActivationInputs } from "../../src/plugins/activation-context.js";
 import { prepareRuntimePluginsConfig } from "../../src/plugins/config-state.js";
 import { withPluginMetadataSnapshotScope } from "../../src/plugins/current-plugin-metadata-snapshot.js";
@@ -59,7 +59,7 @@ const preparedFixture =
 if (values.flow === "registry-runner") {
   assert.equal(preparedFixture?.generation.pluginRegistry?.providers.length, 3);
 }
-const config: OConfig = (preparedFixture
+const config: AurotroneConfig = (preparedFixture
   ? values.config === "published" && values.flow === "registry-runner"
     ? structuredClone(preparedFixture.config)
     : preparedFixture.config

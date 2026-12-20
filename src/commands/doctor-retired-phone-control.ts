@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isMissingPathError } from "../infra/errors.js";
 import { decodeUtf8Input } from "../infra/utf8-input.js";
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import { archiveLegacyStateSource } from "../plugins/doctor-state-migration-fs.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 const PHONE_CONTROL_PLUGIN_ID = "phone-control";
 const ARM_STATE_NAMESPACE = "armed";
@@ -123,7 +123,7 @@ function openRetiredArmStateStore(env: NodeJS.ProcessEnv) {
 
 async function readRetiredArmStates(env: NodeJS.ProcessEnv) {
   const legacyPath = resolveLegacyArmStatePath(env);
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const [legacyInspection, databaseInspection] = await Promise.all([
     inspectStatePath(legacyPath, "retired Phone Control lease state"),
     inspectStatePath(databasePath, "Aurotrone state database"),
@@ -201,9 +201,9 @@ function isExactSeededDenyList(values: readonly string[]): boolean {
 }
 
 function withCommandLists(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: { allow?: string[]; deny?: string[] },
-): OConfig {
+): AurotroneConfig {
   const commands = { ...cfg.gateway?.nodes?.commands };
   for (const key of ["allow", "deny"] as const) {
     if (params[key]?.length) {
@@ -227,7 +227,7 @@ function withCommandLists(
 }
 
 export async function prepareRetiredPhoneControlCleanup(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }) {
   const env = params.env ?? process.env;
@@ -320,7 +320,7 @@ export async function finalizeRetiredPhoneControlCleanup(params: {
   }
 
   const databaseInspection = await inspectStatePath(
-    resolveOStateSqlitePath(env),
+    resolveAurotroneStateSqlitePath(env),
     "Aurotrone state database",
   );
   if (databaseInspection.status === "unsafe") {

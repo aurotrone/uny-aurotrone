@@ -35,7 +35,7 @@ it.each([
     await fs.appendFile(fixture.launcher, "\n// operator customization\n");
   }
   if (kind === "other-release") {
-    root = path.join(fixture.prefix, "releases/previous/o");
+    root = path.join(fixture.prefix, "releases/previous/aurotrone");
   }
   if (kind === "other-state") {
     env.AUROTRONE_STATE_DIR = dirs.make("unrelated-state-");

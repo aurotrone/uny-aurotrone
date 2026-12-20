@@ -1,5 +1,5 @@
 import { readRuntimeConfig as getRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getCurrentPluginMetadataSnapshot,
   isCurrentPluginMetadataSnapshotRuntimeGeneration,
@@ -9,7 +9,7 @@ import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "./agent-scope.j
 import type { PluginModelCatalogMetadataSnapshot } from "./plugin-model-catalog.js";
 
 export function resolveModelWorkspaceDir(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   explicitWorkspaceDir: string | undefined,
   agentId?: string,
 ): string | undefined {
@@ -21,7 +21,7 @@ export function resolveModelWorkspaceDir(
 
 export function resolveModelPluginMetadataSnapshot(params: {
   allowWorkspaceScopedCurrent?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   pluginMetadataSnapshot?: PluginModelCatalogMetadataSnapshot;
   workspaceDir?: string;
 }): PluginModelCatalogMetadataSnapshot | undefined {

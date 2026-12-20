@@ -1,12 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 import { signalPlugin } from "./channel.js";
 import * as client from "./client-adapter.js";
 
 describe("Signal account media limits", () => {
   it.each(["work", undefined])("enforces the resolved account cap for %s", async (accountId) => {
-    const state = await createOTestState({ prefix: "signal-account-media-" });
+    const state = await createAurotroneTestState({ prefix: "signal-account-media-" });
     const delivered: Buffer[] = [];
     const request = vi
       .spyOn(client, "signalRpcRequest")

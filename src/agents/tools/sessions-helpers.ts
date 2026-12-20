@@ -6,7 +6,7 @@ import {
 } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { getRuntimeConfig } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionActivityFields } from "../../gateway/session-utils-core.js";
 import type { GatewaySessionRow } from "../../gateway/session-utils.types.js";
 import {
@@ -143,7 +143,7 @@ export function resolveSessionToolContext(opts?: {
   sessionReadScopeKey?: string;
   requesterAgentIdOverride?: string;
   sandboxed?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }) {
   const cfg = opts?.config ?? getRuntimeConfig();
   return {

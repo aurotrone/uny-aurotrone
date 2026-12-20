@@ -18,8 +18,8 @@ import { requireMockCallArg } from "./lifecycle.test-helpers.js";
 
 const buildGatewayInstallPlanMock = vi.hoisted(() =>
   vi.fn(async () => ({
-    programArguments: ["/usr/bin/o", "gateway", "run"],
-    workingDirectory: "/tmp/o",
+    programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
+    workingDirectory: "/tmp/aurotrone",
     environment: { TELEGRAM_DEFAULT_BOTTOKEN: "planned-file-token" },
     environmentValueSources: { TELEGRAM_DEFAULT_BOTTOKEN: "file" },
   })),
@@ -27,7 +27,7 @@ const buildGatewayInstallPlanMock = vi.hoisted(() =>
 const resolveGatewayInstallTokenMock = vi.hoisted(() => vi.fn());
 const readConfigFileSnapshotForWriteMock = vi.hoisted(() => vi.fn());
 const readBestEffortConfigMock = vi.hoisted(() => vi.fn());
-const resolveOWrapperPathMock = vi.hoisted(() => vi.fn());
+const resolveAurotroneWrapperPathMock = vi.hoisted(() => vi.fn());
 const formatGatewayServiceStartRepairIssuesMock = vi.hoisted(() => vi.fn());
 const defaultRuntimeLogMock = vi.hoisted(() => vi.fn());
 const assertGatewayServiceMutationAllowedMock = vi.hoisted(() => vi.fn());
@@ -49,7 +49,7 @@ vi.mock("../../config/io.js", () => ({
 
 vi.mock("../../daemon/program-args.js", () => ({
   AUROTRONE_WRAPPER_ENV_KEY: "AUROTRONE_WRAPPER",
-  resolveOWrapperPath: resolveOWrapperPathMock,
+  resolveAurotroneWrapperPath: resolveAurotroneWrapperPathMock,
 }));
 
 vi.mock("../../daemon/runtime-paths.js", () => ({
@@ -71,7 +71,7 @@ vi.mock("../../runtime.js", () => ({
 
 const { repairLoadedGatewayServiceForStart } = await import("./start-repair.js");
 
-const homeEnv = { HOME: "/home/o" };
+const homeEnv = { HOME: "/home/aurotrone" };
 type ServiceCommand = NonNullable<GatewayServiceState["command"]>;
 
 function repairFixture(command: Partial<ServiceCommand> = {}, loaded = true) {
@@ -85,7 +85,7 @@ function repairFixture(command: Partial<ServiceCommand> = {}, loaded = true) {
     running: false,
     env: {},
     command: {
-      programArguments: ["fixture/bin/o", "gateway", "run"],
+      programArguments: ["fixture/bin/aurotrone", "gateway", "run"],
       environment: homeEnv,
       ...command,
     },
@@ -127,7 +127,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
       writeOptions: { expectedConfigPath: "/tmp/aurotrone.json" },
     });
     readBestEffortConfigMock.mockReset().mockResolvedValue({});
-    resolveOWrapperPathMock.mockReset().mockResolvedValue("/usr/bin/o");
+    resolveAurotroneWrapperPathMock.mockReset().mockResolvedValue("/usr/bin/aurotrone");
     formatGatewayServiceStartRepairIssuesMock.mockReset().mockReturnValue("stale service port");
     assertGatewayServiceMutationAllowedMock.mockReset();
     resolveBunRuntimeInfoMock.mockReset().mockResolvedValue({ status: "supported" });
@@ -164,11 +164,11 @@ describe("repairLoadedGatewayServiceForStart", () => {
       expect(result.lifecycle.config).toBe(config);
       expect(result.lifecycle).toMatchObject({
         command: {
-          programArguments: ["/usr/bin/o", "gateway", "run"],
-          workingDirectory: "/tmp/o",
+          programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
+          workingDirectory: "/tmp/aurotrone",
           environment: { TELEGRAM_DEFAULT_BOTTOKEN: "planned-file-token" },
         },
-        env: { HOME: "/home/o" },
+        env: { HOME: "/home/aurotrone" },
       });
     },
   );
@@ -177,7 +177,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
     const failure = new Error("Runtime pin migration pending; run aurotrone doctor.");
     pinMigrationMock.mockRejectedValueOnce(failure);
     const { service, params } = repairFixture({
-      programArguments: ["fixture/bin/node", "/fixture/o.mjs", "gateway"],
+      programArguments: ["fixture/bin/node", "/fixture/aurotrone.mjs", "gateway"],
     });
     await expect(repairLoadedGatewayServiceForStart(params)).rejects.toBe(failure);
     expect(pinSnapshotMock).not.toHaveBeenCalled();
@@ -201,7 +201,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
     "explains $reason without exposing raw details or doing config/token work",
     async ({ guidance, ...capability }) => {
       const { service, state, params } = repairFixture({
-        programArguments: ["fixture/bin/o", "gateway"],
+        programArguments: ["fixture/bin/aurotrone", "gateway"],
       });
       state.env = homeEnv;
       const guarded = {
@@ -233,16 +233,16 @@ describe("repairLoadedGatewayServiceForStart", () => {
     });
     const existingEnvironment = {
       ...homeEnv,
-      AUROTRONE_WRAPPER: "/usr/bin/o",
+      AUROTRONE_WRAPPER: "/usr/bin/aurotrone",
       TELEGRAM_DEFAULT_BOTTOKEN: "existing-env-file-token",
     };
     const existingEnvironmentValueSources = { TELEGRAM_DEFAULT_BOTTOKEN: "file" as const };
-    const programArguments = ["fixture/bin/node", "/usr/local/bin/o", "gateway"];
+    const programArguments = ["fixture/bin/node", "/usr/local/bin/aurotrone", "gateway"];
     const { service, state, params } = repairFixture({
       programArguments,
       environment: {
         ...existingEnvironment,
-        AUROTRONE_WRAPPER: "/srv/operator/o",
+        AUROTRONE_WRAPPER: "/srv/operator/aurotrone",
         OPERATOR_DROPIN_ONLY: "operator-owned",
         NODE_OPTIONS: "--max-old-space-size=512",
         TELEGRAM_DEFAULT_BOTTOKEN: "operator-drop-in-token",
@@ -273,7 +273,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
     });
     expect(plan.env).not.toHaveProperty("OPERATOR_DROPIN_ONLY");
     expect(plan.pinnedRuntimePath).toBe("/inactive/bun");
-    expect(resolveOWrapperPathMock).toHaveBeenCalledWith("/usr/bin/o");
+    expect(resolveAurotroneWrapperPathMock).toHaveBeenCalledWith("/usr/bin/aurotrone");
     expect(resolveBunRuntimeInfoMock).not.toHaveBeenCalled();
     expect(service.install).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -332,21 +332,21 @@ describe("repairLoadedGatewayServiceForStart", () => {
         Object.defineProperty(process, "platform", { value: platform });
         try {
           const managedDefinition = {
-            programArguments: ["fixture/bin/o", "gateway", "run"],
-            workingDirectory: "/srv/o",
+            programArguments: ["fixture/bin/aurotrone", "gateway", "run"],
+            workingDirectory: "/srv/aurotrone",
             environment: homeEnv,
           };
           const { service, params } = repairFixture({
             ...managedDefinition,
             environment,
-            sourcePath: "/home/o/.config/systemd/user/o-work.service",
+            sourcePath: "/home/aurotrone/.config/systemd/user/aurotrone-work.service",
             managedDefinition,
             managedOverrides: overrides,
           });
           await expect(repairLoadedGatewayServiceForStart(params)).rejects.toThrow(
             platform === "win32"
               ? /Scheduled Task.*registered action and working directory/
-              : /systemd drop-in.*systemctl --user cat o-work\.service/,
+              : /systemd drop-in.*systemctl --user cat aurotrone-work\.service/,
           );
           expect(readConfigFileSnapshotForWriteMock).not.toHaveBeenCalled();
           expectNoPlanning(service);
@@ -369,7 +369,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
       writeOptions: { expectedConfigPath: configPath },
     });
     const { service, params } = repairFixture({
-      programArguments: ["fixture/bin/o", "gateway", "--port", "18789"],
+      programArguments: ["fixture/bin/aurotrone", "gateway", "--port", "18789"],
       environment: { ...homeEnv, AUROTRONE_GATEWAY_PORT: "18789" },
     });
     await expect(repairLoadedGatewayServiceForStart(params)).rejects.toThrow(
@@ -387,7 +387,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
   it("refuses repair when a legacy service does not identify its installed state directory", async () => {
     vi.stubEnv("HOME", "/home/ambient-user");
     const { service, params } = repairFixture({
-      programArguments: ["fixture/bin/o", "gateway", "--port", "18789"],
+      programArguments: ["fixture/bin/aurotrone", "gateway", "--port", "18789"],
       environment: { AUROTRONE_GATEWAY_PORT: "18789" },
     });
     await expect(repairLoadedGatewayServiceForStart(params)).rejects.toThrow(

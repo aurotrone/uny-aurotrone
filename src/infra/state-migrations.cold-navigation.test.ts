@@ -6,12 +6,12 @@ import { DatabaseSync } from "node:sqlite";
 import { zstdCompressSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 import * as navigation from "../config/sessions/session-cold-storage-navigation.js";
-import * as maintenanceLease from "../state/o-agent-db-maintenance-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { ensureOAgentSchema } from "../state/o-agent-db-schema.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import * as maintenanceLease from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { ensureAurotroneAgentSchema } from "../state/aurotrone-agent-db-schema.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { seedAgentV38Schema } from "../state/schema-migration.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withSqliteReadOnlyWorkerScope } from "./sqlite-readonly-worker.js";
 import { migrateSessionColdNavigation } from "./state-migrations.cold-navigation.js";
 import { mediaRowsNeedMigration } from "./state-migrations.media-persistence-database.js";
@@ -91,9 +91,9 @@ function seedArchive(database: DatabaseSync, sessionId: string, withoutIndex = f
 }
 
 it("stops between complete archives after ten minutes and resumes the pending archives", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    openOStateDatabase({ env: state.env });
-    const pathname = path.join(state.agentDir(), "o-agent.sqlite");
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    openAurotroneStateDatabase({ env: state.env });
+    const pathname = path.join(state.agentDir(), "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     {
       using database = new DatabaseSync(pathname);
@@ -104,7 +104,7 @@ it("stops between complete archives after ten minutes and resumes the pending ar
         seedArchive(database, id);
       }
       await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
-        ensureOAgentSchema(database, "main", pathname);
+        ensureAurotroneAgentSchema(database, "main", pathname);
       });
     }
     let elapsed = 0;
@@ -151,9 +151,9 @@ it("stops between complete archives after ten minutes and resumes the pending ar
 });
 
 it("resumes a backed-up pre-change archive migration after interruption without restoring payloads", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    openOStateDatabase({ env: state.env });
-    const pathname = path.join(state.agentDir(), "o-agent.sqlite");
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    openAurotroneStateDatabase({ env: state.env });
+    const pathname = path.join(state.agentDir(), "aurotrone-agent.sqlite");
     let archivedEvent: string;
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     {
@@ -166,7 +166,7 @@ it("resumes a backed-up pre-change archive migration after interruption without 
       seedArchive(database, "archive-a");
       archivedEvent = seedArchive(database, "archive-b", true);
       await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
-        ensureOAgentSchema(database, "main", pathname);
+        ensureAurotroneAgentSchema(database, "main", pathname);
       });
     }
     const inspect = () => {
@@ -251,7 +251,7 @@ it("resumes a backed-up pre-change archive migration after interruption without 
     });
     const backups = fs
       .readdirSync(path.dirname(pathname))
-      .filter((name) => name.startsWith("o-cold-navigation-recovery-"));
+      .filter((name) => name.startsWith("aurotrone-cold-navigation-recovery-"));
     expect(backups).toHaveLength(2);
     {
       using database = new DatabaseSync(pathname);
@@ -270,9 +270,9 @@ it("resumes a backed-up pre-change archive migration after interruption without 
 });
 
 it("leases an admitted database only while it has a cold archive to backfill", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    openOStateDatabase({ env: state.env });
-    const pathname = path.join(state.agentDir(), "o-agent.sqlite");
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    openAurotroneStateDatabase({ env: state.env });
+    const pathname = path.join(state.agentDir(), "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     {
       using database = new DatabaseSync(pathname);
@@ -281,7 +281,7 @@ it("leases an admitted database only while it has a cold archive to backfill", a
         VALUES ('agent:main:retained', 'archive-a', '{"sessionId":"archive-a","updatedAt":1}', 1);`);
       seedArchive(database, "archive-a");
       await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
-        ensureOAgentSchema(database, "main", pathname);
+        ensureAurotroneAgentSchema(database, "main", pathname);
       });
     }
     const target = {

@@ -1,7 +1,7 @@
 import { startGatewayClientWhenEventLoopReady } from "../../packages/gateway-client/src/readiness.js";
 import { readConnectErrorDetailCode } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import type { EventFrame } from "../../packages/gateway-protocol/src/schema/frames.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayClient, GatewayReconnectPausedInfo } from "../gateway/client.js";
 import { isApprovalMethod } from "../gateway/method-scopes.js";
 import { createOperatorApprovalsGatewayClient } from "../gateway/operator-approvals-client.js";
@@ -31,7 +31,7 @@ export type ExecApprovalChannelRuntimeAdapter<
 > = {
   label: string;
   clientDisplayName: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   gatewayUrl?: string;
   eventKinds?: readonly ChannelApprovalKind[];
   isConfigured: () => boolean;
@@ -78,7 +78,7 @@ export type ExecApprovalChannelRuntime<
 type ApprovalRequestEvent = ApprovalRequestInput;
 type ApprovalReplayMethod = Extract<
   GatewayNativeApprovalMethod,
-  "exec.approval.list" | "plugin.approval.list" | "o.approval.list"
+  "exec.approval.list" | "plugin.approval.list" | "aurotrone.approval.list"
 >;
 
 type ApprovalReplayClient = {

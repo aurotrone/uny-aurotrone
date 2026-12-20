@@ -1,4 +1,4 @@
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
 import { describe, expect, it } from "vitest";
 import { buildOpenAISetupProvider } from "./setup-api.js";
 

@@ -1,5 +1,5 @@
 import type { webhook } from "@line/bot-sdk";
-import { firstDefined } from "o/plugin-sdk/allow-from";
+import { firstDefined } from "aurotrone/plugin-sdk/allow-from";
 import {
   buildMentionRegexes,
   isChannelPartialDeliveryError,
@@ -7,40 +7,40 @@ import {
   matchesMentionPatterns,
   implicitMentionKindWhen,
   type ChannelInboundMediaInput,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   resolveChannelImplicitMentions,
   type ChannelIngressContextBinding,
   type ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { reportChannelRoomJoin } from "o/plugin-sdk/channel-join-intro-runtime";
-import { createChannelPairingChallengeIssuer } from "o/plugin-sdk/channel-pairing";
-import { resolveChannelGroupsConfigPath } from "o/plugin-sdk/channel-policy";
-import { hasControlCommand } from "o/plugin-sdk/command-auth-native";
-import type { GroupPolicy, OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
+import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
+import { resolveChannelGroupsConfigPath } from "aurotrone/plugin-sdk/channel-policy";
+import { hasControlCommand } from "aurotrone/plugin-sdk/command-auth-native";
+import type { GroupPolicy, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   readChannelAllowFromStore,
   resolvePairingIdLabel,
   upsertChannelPairingRequest,
-} from "o/plugin-sdk/conversation-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   DEFAULT_GROUP_HISTORY_LIMIT,
   createChannelHistoryWindow,
-} from "o/plugin-sdk/reply-history";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { danger, logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/reply-history";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { lineIngressIdentity } from "./bot-access.js";
 import {
   buildLineMessageContext,
@@ -91,14 +91,14 @@ function isDownloadableLineMessageType(
 }
 
 interface LineHandlerContext {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedLineAccount;
   runtime: RuntimeEnv;
   mediaMaxBytes: number;
   processMessage: (
     ctx: LineInboundContext,
     control: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       pendingGroupHistory?: GetReplyOptions["pendingGroupHistory"];
       turnAdoptionLifecycle?: LineWebhookTurnAdoptionLifecycle;
     },

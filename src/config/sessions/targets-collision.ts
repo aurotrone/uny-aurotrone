@@ -1,7 +1,7 @@
 import path from "node:path";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
-import { createOAgentDatabasePathMatcher } from "../../state/o-agent-db.paths.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../../state/aurotrone-agent-db.paths.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "./session-sqlite-target-paths.js";
 import {
   readSessionStoreRegistryRows,
@@ -63,7 +63,7 @@ export function dedupeSessionStoreTargetsBySqliteTarget(
       unsuffixedOwnerAgentId?: string;
     }>
   >();
-  const isSameDatabasePath = createOAgentDatabasePathMatcher();
+  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
   const physicalGroupKey = isSameDatabasePath.createIndex();
   const logicalGroupKey = isSameDatabasePath.createIndex();
   const resolveGroupKey = (

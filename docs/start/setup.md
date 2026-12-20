@@ -67,12 +67,12 @@ pnpm aurotrone setup --baseline
 After `pnpm build`, you can run the packaged CLI directly:
 
 ```bash
-node o.mjs gateway --port 18789 --verbose
+node aurotrone.mjs gateway --port 18789 --verbose
 ```
 
 ## Stable workflow (macOS app first)
 
-1. Install + launch **O.app** (menu bar).
+1. Install + launch **Aurotrone.app** (menu bar).
 2. Complete the onboarding/permissions checklist (TCC prompts).
 3. Check that Gateway is **Local** and running (the app manages it).
 4. Link surfaces (example: WhatsApp):
@@ -115,9 +115,9 @@ pnpm gateway:watch
 What `gateway:watch` does:
 
 - It starts or restarts the Gateway watch process in a named tmux session,
-  `o-gateway-watch-main`, and auto-attaches from interactive terminals.
+  `aurotrone-gateway-watch-main`, and auto-attaches from interactive terminals.
 - Non-interactive shells stay detached and print
-  `tmux attach -t o-gateway-watch-main`. Run
+  `tmux attach -t aurotrone-gateway-watch-main`. Run
   `AUROTRONE_GATEWAY_WATCH_ATTACH=0 pnpm gateway:watch` to keep an interactive
   run detached, or `pnpm gateway:watch:raw` for foreground watch mode.
 - It stops the active profile's installed Gateway service before it takes over
@@ -131,7 +131,7 @@ What `gateway:watch` does:
   `aurotrone doctor --fix --non-interactive` once and retries. Set
   `AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR=0` to disable that dev-only repair pass.
 
-The source runner (`pnpm aurotrone ...`) needs a writable checkout when it prepares build artifacts. To query an installed release, use its installed `aurotrone` command or run `node o.mjs ...` from the root of that built release.
+The source runner (`pnpm aurotrone ...`) needs a writable checkout when it prepares build artifacts. To query an installed release, use its installed `aurotrone` command or run `node aurotrone.mjs ...` from the root of that built release.
 
 `pnpm aurotrone ...` reuses the existing `dist` when its recorded build-input bytes still match, even if Git marks those inputs dirty, so a second source command in the same checkout does not replace the build a running source Gateway executes. Changed inputs still rebuild, and a foreground Gateway from that checkout then exits on installation replacement.
 
@@ -139,7 +139,7 @@ TypeScript rebuilds triggered by `pnpm aurotrone ...` or `pnpm gateway:watch` pr
 
 ### 2) Point the macOS app at your running Gateway
 
-In **O.app**:
+In **Aurotrone.app**:
 
 - Connection Mode: **Local**
   The app will attach to the running gateway on the configured port.
@@ -168,8 +168,8 @@ aurotrone health
   rather than editing `node_modules`.
 - **Where state lives:**
   - Channel/provider state: `~/.aurotrone/credentials/`
-  - Model auth profiles: SQLite auth stores (shared: `~/.aurotrone/state/o.sqlite`; agent-local: `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`)
-  - Sessions and transcripts: `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+  - Model auth profiles: SQLite auth stores (shared: `~/.aurotrone/state/aurotrone.sqlite`; agent-local: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`)
+  - Sessions and transcripts: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
   - Legacy/archive session artifacts: `~/.aurotrone/agents/<agentId>/sessions/`
   - Logs: `logs/` under the selected state directory (see [log locations](/gateway/logging#where-logs-live))
 
@@ -181,7 +181,7 @@ Use this when debugging auth or deciding what to back up:
 - **Telegram bot token**: config/env or `channels.telegram.tokenFile` (regular file only; symlinks rejected)
 - **Discord bot token**: config/env or SecretRef (env/file/exec/store providers)
 - **Slack tokens**: config/env (`channels.slack.*`)
-- **Pairing allowlists**: shared database (by default, `~/.aurotrone/state/o.sqlite`), scoped by channel and account; see [Pairing state](/channels/pairing#where-the-state-lives) and [PostgreSQL operator guide](/gateway/postgresql)
+- **Pairing allowlists**: shared database (by default, `~/.aurotrone/state/aurotrone.sqlite`), scoped by channel and account; see [Pairing state](/channels/pairing#where-the-state-lives) and [PostgreSQL operator guide](/gateway/postgresql)
 - **Model auth profiles**: shared and agent-local SQLite auth stores; see [Auth credential semantics](/auth-credential-semantics#agent-copy-portability) for inheritance and legacy shared-store relocation
 - **File-backed secrets payload (optional)**: `~/.aurotrone/secrets.json`
 - **Legacy OAuth import**: `~/.aurotrone/credentials/oauth.json`
@@ -210,5 +210,5 @@ user service (no lingering needed). See [Gateway runbook](/gateway) for the syst
 - [Gateway runbook](/gateway) (flags, supervision, ports)
 - [Gateway configuration](/gateway/configuration) (config schema + examples)
 - [Discord](/channels/discord) and [Telegram](/channels/telegram) (reply tags + replyToMode settings)
-- [Aurotrone assistant setup](/start/o)
+- [Aurotrone assistant setup](/start/aurotrone)
 - [macOS app](/platforms/macos) (gateway lifecycle)

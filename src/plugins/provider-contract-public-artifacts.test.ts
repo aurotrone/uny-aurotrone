@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 it("distinguishes missing provider artifacts from artifact initialization failures", async () => {
-  const bundledPluginsDir = tempDirs.make("o-provider-contract-artifact-");
+  const bundledPluginsDir = tempDirs.make("aurotrone-provider-contract-artifact-");
   const pluginId = "fixture-provider-contract-failure";
   const pluginDir = path.join(bundledPluginsDir, pluginId);
   const message = "Unable to resolve bundled plugin public surface synthetic dependency failure";

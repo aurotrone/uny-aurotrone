@@ -1,5 +1,5 @@
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatCodeBlockPreviewTests {
     @Test func `long code preview keeps the first lines and the full copy source`() throws {
@@ -47,7 +47,7 @@ struct ChatCodeBlockPreviewTests {
                 context: context,
                 variant: .standard,
                 typography: typography,
-                textColor: OChatTheme.assistantText).listView(list).codeBlockView(code)
+                textColor: AurotroneChatTheme.assistantText).listView(list).codeBlockView(code)
         }
         #expect(code.preview?.hiddenLines == 23)
         #expect(view(.assistant, .response).isAnswer)
@@ -57,11 +57,11 @@ struct ChatCodeBlockPreviewTests {
     }
 
     @Test func `document code retains its original reading metrics`() {
-        let document = OChatTypography.Reading.codeBlock(isAnswer: false)
-        let answer = OChatTypography.Reading.codeBlock(isAnswer: true)
+        let document = AurotroneChatTypography.Reading.codeBlock(isAnswer: false)
+        let answer = AurotroneChatTypography.Reading.codeBlock(isAnswer: true)
         #expect(document.scale == 0.8)
         #expect(document.lineSpacing == 0.18)
-        #expect(answer.scale * OChatTypography.transcriptBodySize == 14)
+        #expect(answer.scale * AurotroneChatTypography.transcriptBodySize == 14)
         #expect(answer.lineSpacing == 0.11)
     }
 

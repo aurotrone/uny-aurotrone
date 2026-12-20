@@ -337,7 +337,7 @@ export async function prepareUpdateFailureReport(
   const bodyWithoutMarker = [
     "# Aurotrone update failure report",
     "",
-    "This report was explicitly reviewed and confirmed in O.",
+    "This report was explicitly reviewed and confirmed in Aurotrone.",
     "",
     `- Aurotrone version: ${version}`,
     `- Platform: ${platform}`,

@@ -96,20 +96,20 @@ if (values.prepare) {
     NO_COLOR: "1",
   };
   const sourcePath = path.join(stateDir, "exec-approvals.json");
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   if (values.seed) {
-    const state = await import("../../src/state/o-state-db.js");
+    const state = await import("../../src/state/aurotrone-state-db.js");
     const { writeExecApprovalsConfigRow } =
       await import("../../src/infra/exec-approvals-sqlite.js");
     try {
-      state.runOStateWriteTransaction(({ db }) =>
+      state.runAurotroneStateWriteTransaction(({ db }) =>
         writeExecApprovalsConfigRow({
           db,
           file: { version: 1, defaults: { security: "deny", ask: "off" }, agents: {} },
         }),
       );
     } finally {
-      await state.closeOStateDatabaseAsync();
+      await state.closeAurotroneStateDatabaseAsync();
     }
     const legacy = JSON.stringify({
       version: 1,

@@ -221,7 +221,7 @@ describe("codex websocket idle watchdog through the embedded runner chain", () =
   it("A: fresh socket that never sends is aborted at the idle timeout", async () => {
     const { streamFn, idleTimeoutMs, firstEventTimeoutMs, strategy, onIdleTimeout, runAbort } =
       startWatchdog("A");
-    expect(strategy).toBe("o-native-codex-responses");
+    expect(strategy).toBe("aurotrone-native-codex-responses");
     expect([idleTimeoutMs, firstEventTimeoutMs]).toEqual([120_000, 120_000]);
     const consumed = consumeLikeAgentCore(streamFn, runAbort.signal);
     await vi.advanceTimersByTimeAsync(10);

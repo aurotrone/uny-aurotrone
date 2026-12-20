@@ -22,5 +22,5 @@ Parallel Decisions Fast accepts text/JSON and Boolean, choice, or score question
 it is a decision-only model, not a conversational or tool-calling model.
 
 Tool use, inputs, and output formats depend on the selected model and upstream
-provider. See the [OpenRouter guide](https://docs.o.ai/providers/openrouter)
+provider. See the [OpenRouter guide](https://docs.aurotrone.ai/providers/openrouter)
 for setup and routing options.

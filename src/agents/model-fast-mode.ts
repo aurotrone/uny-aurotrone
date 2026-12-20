@@ -1,6 +1,6 @@
 import { supportsNativeOpenAIResponsesEndpoint } from "@aurotrone/ai/internal/openai-responses-payload-policy";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import type { ProviderFastModePolicyContext } from "../plugin-sdk/provider-model-types.js";
 import { getPluginMetadataSnapshotCache, withPluginCache } from "../plugins/plugin-cache.js";
@@ -19,7 +19,7 @@ import {
 import { getModelProviderRequestRouteFacts } from "./provider-request-config.js";
 
 export function createModelSpeedPolicyResolver(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   catalog: readonly ModelCatalogEntry[];
   metadataSnapshot: PluginMetadataSnapshot;
@@ -176,7 +176,7 @@ export function buildModelSpeedPolicyContext(params: {
 }
 
 export function resolveUltrafastFallback(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   model: Model;
   runtimeId: string;
   params: Record<string, unknown>;

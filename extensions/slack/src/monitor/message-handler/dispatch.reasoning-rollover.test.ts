@@ -135,7 +135,7 @@ it("rolls the quiet card's reasoning rows into continuations without tool rows",
   expect(stopSlackStreamMock).toHaveBeenCalledTimes(3);
   expectCardsOnceWithinBudget(messages, 50);
   for (const message of messages) {
-    expect(chunksOf(message[0]?.params ?? {})[1]).toMatchObject({ id: "o_summary" });
+    expect(chunksOf(message[0]?.params ?? {})[1]).toMatchObject({ id: "aurotrone_summary" });
     expect(taskRowsOf(message, /^tool_\d+$/u)).toEqual([]);
   }
   expect(planTitlesOf(messages[0] ?? []).at(-1)).toBe("Thinking, continued below");

@@ -6,7 +6,7 @@ import { resolveSandboxSession } from "../agents/sandbox/session-selection.js";
 import { resolveSandboxWorkspaceLayoutPaths } from "../agents/sandbox/shared.js";
 import { readSessionTranscriptAnchorsAsync } from "../config/sessions/session-transcript-anchor-read.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   SessionFileWorkspaceChangedError,
   sessionMutationForbiddenError,
@@ -23,13 +23,13 @@ export type SessionFileSandboxWorkspace = {
 };
 
 export async function prepareSessionFileWorkspace(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   sessionKey: string,
   entry: Partial<InternalSessionEntry>,
   message?: { entryId: string; storePath: string },
 ) {
-  const policy = (config: OConfig, current: Partial<InternalSessionEntry>) => ({
+  const policy = (config: AurotroneConfig, current: Partial<InternalSessionEntry>) => ({
     roots: resolveSessionWorkspaceRoots(config, agentId, current),
     runtime: resolveSandboxRuntimeStatus({
       cfg: config,
@@ -176,7 +176,7 @@ export async function prepareSessionFileWorkspace(
       { cfg, agentId, sessionKey, entry: selectedEntry },
       { root: roots.root, sandboxed: selected.runtime.sandboxed },
     ),
-    assertCurrent(config: OConfig, current: Partial<InternalSessionEntry>) {
+    assertCurrent(config: AurotroneConfig, current: Partial<InternalSessionEntry>) {
       if (
         !isDeepStrictEqual(expectedCurrent, selection(policy(config, current))) ||
         !isDeepStrictEqual(entry.priorWorkspace, current.priorWorkspace) ||

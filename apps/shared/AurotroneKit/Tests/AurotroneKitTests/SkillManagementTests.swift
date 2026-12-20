@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct SkillManagementTests {
     @Test func `missing requirements preserve alternatives and platforms`() throws {

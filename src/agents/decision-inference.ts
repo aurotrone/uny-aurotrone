@@ -3,7 +3,7 @@ import {
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import { requiredWorkerHelperError } from "../config/required-worker-profile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { supportsDecisionInput } from "../decisions/capabilities.js";
 import type {
   DecisionEvaluateOptionsV2,
@@ -62,7 +62,7 @@ export async function executePreparedDecision(params: {
   registration: PluginProviderRegistration;
   batch: DecisionBatchV2;
   modelId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   options: DecisionEvaluateOptionsV2;
   signal: AbortSignal;
   deadlineMonotonicMs: number;

@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import type { SessionMcpRuntime } from "../agents/agent-bundle-mcp-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { defaultRuntime } from "../runtime.js";
 import { createLazyRuntimeMethod } from "../shared/lazy-runtime.js";
@@ -71,7 +71,7 @@ async function readMcpProbeResult(runtime: SessionMcpRuntime) {
 
 export async function probeMcpServers(
   sessionId: string,
-  config: OConfig,
+  config: AurotroneConfig,
   servers: Record<string, Record<string, unknown>>,
 ) {
   const { recoverMcpDockerServers } = await import("../agents/mcp-docker-recovery.js");
@@ -127,7 +127,7 @@ export function formatMcpProbeIssues(lines: readonly string[]): string {
 const DEFAULT_MCP_PROBE_INITIALIZE_TIMEOUT_MS = 5_000;
 
 export async function probeMcpServersOrFail(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   servers: Record<string, Record<string, unknown>>;
   path: string;
 }): Promise<void> {
@@ -139,7 +139,7 @@ export async function probeMcpServersOrFail(params: {
         : { ...server, connectionTimeoutMs: DEFAULT_MCP_PROBE_INITIALIZE_TIMEOUT_MS },
     ]),
   );
-  const result = await probeMcpServers("o-cli-mcp-probe", params.config, probeServers);
+  const result = await probeMcpServers("aurotrone-cli-mcp-probe", params.config, probeServers);
   const probeIssues = resolveMcpProbeIssue({ result, servers: params.servers, path: params.path });
   if (probeIssues.length > 0) {
     defaultRuntime.error(formatMcpProbeIssues([...probeIssues, "Configuration was not saved."]));

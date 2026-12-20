@@ -65,11 +65,11 @@ struct OnboardingFirstRunTests {
 
     @Test func `joined auro is only the remote primary the Aurotrone ID route serves`() {
         let serves: (URL) -> Bool = { $0.host == "auro.example" }
-        #expect(MacOIDJoinCompletion.primaryIsJoinedAuro(
+        #expect(MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
             mode: .remote, remoteUrl: "wss://auro.example", serves: serves))
-        #expect(!MacOIDJoinCompletion.primaryIsJoinedAuro(
+        #expect(!MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
             mode: .remote, remoteUrl: "wss://other.example", serves: serves))
-        #expect(!MacOIDJoinCompletion.primaryIsJoinedAuro(
+        #expect(!MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
             mode: .local, remoteUrl: "wss://auro.example", serves: serves))
     }
 
@@ -95,7 +95,7 @@ struct OnboardingFirstRunTests {
     @Test func `joining a auro commits the primary before completing setup and opening the dashboard`() async throws {
         var events: [String] = []
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
-            do { try MacOIDJoinCompletion.finish(
+            do { try MacAurotroneIDJoinCompletion.finish(
                 auro: "auro.example",
                 markOnboardingComplete: { events.append("complete") },
                 closeOnboarding: { events.append("close") },
@@ -125,11 +125,11 @@ struct OnboardingFirstRunTests {
             state._testEnableGatewayConfigSync()
             var effects: [String] = []
             #expect(throws: PrimaryGatewayControlError.persistenceFailed) {
-                try MacOIDJoinCompletion.finish(
+                try MacAurotroneIDJoinCompletion.finish(
                     auro: "auro.example",
                     markOnboardingComplete: { effects.append("complete") },
                     closeOnboarding: { effects.append("close") },
-                    selectPrimary: { try MacOIDJoinCompletion.selectPrimary($0, state: state) },
+                    selectPrimary: { try MacAurotroneIDJoinCompletion.selectPrimary($0, state: state) },
                     refreshEndpoint: { effects.append("refresh") },
                     openDashboard: { effects.append("dashboard") })
             }
@@ -138,7 +138,7 @@ struct OnboardingFirstRunTests {
             #expect(effects.isEmpty)
             #expect(state.remoteToken == "existing-token")
             #expect(state.remoteUrl == "wss://previous.example")
-            let remote = (OConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"] as? [String: Any]
+            let remote = (AurotroneConfigFile.loadDict()["gateway"] as? [String: Any])?["remote"] as? [String: Any]
             #expect(remote?["token"] as? String == "existing-token")
             #expect(remote?["password"] as? String == "existing-password")
         }

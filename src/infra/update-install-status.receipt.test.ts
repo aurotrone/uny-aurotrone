@@ -10,9 +10,9 @@ const mocks = vi.hoisted(() => ({
   root: vi.fn<() => Promise<string>>(),
   receipt: vi.fn<() => Promise<VerifiedGitUpdateReceipt | null>>(),
 }));
-vi.mock("./o-root.js", async (original) => ({
-  ...(await original<typeof import("./o-root.js")>()),
-  resolveOPackageRoot: mocks.root,
+vi.mock("./aurotrone-root.js", async (original) => ({
+  ...(await original<typeof import("./aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: mocks.root,
 }));
 // mock-isolation: Exercise Git discovery independently of the receipt database worker.
 vi.mock("./restart-sentinel.js", () => ({ readVerifiedGitUpdateReceipt: mocks.receipt }));
@@ -29,11 +29,11 @@ async function git(root: string, ...args: string[]) {
 it.each(["host", "package"] as const)(
   "skips Git receipt storage for a %s install",
   async (kind) => {
-    const root = dirs.make("o-non-git-update-");
+    const root = dirs.make("aurotrone-non-git-update-");
     await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
     if (kind === "host") {
       await fs.writeFile(
-        path.join(root, "o-install-owner.json"),
+        path.join(root, "aurotrone-install-owner.json"),
         JSON.stringify({
           schemaVersion: 1,
           owner: "container-image",
@@ -52,14 +52,14 @@ it.each(["host", "package"] as const)(
 );
 
 it("preserves valid legacy sources without letting unusable receipts veto discovery", async () => {
-  const base = await fs.realpath(dirs.make("o-receipt-independent-"));
+  const base = await fs.realpath(dirs.make("aurotrone-receipt-independent-"));
   const source = path.join(base, "source");
   const root = path.join(base, "install");
   const custom = path.join(base, "custom");
   await fs.mkdir(source);
   await git(source, "init", "--initial-branch=main");
   await git(source, "config", "user.name", "Aurotrone Test");
-  await git(source, "config", "user.email", "test@o.invalid");
+  await git(source, "config", "user.email", "test@aurotrone.invalid");
   await git(source, "config", "commit.gpgsign", "false");
   const commit = async (message: string) => {
     await git(source, "commit", "--allow-empty", "-m", message);

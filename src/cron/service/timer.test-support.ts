@@ -5,8 +5,8 @@ import {
   beginGatewayRootWorkAdmissionWhenOpen,
   GatewayDrainingError,
 } from "../../process/gateway-work-admission.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { createOStateWorkerLease } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { createAurotroneStateWorkerLease } from "../../state/aurotrone-state-worker-store.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { noteCronJobsStoreCommit } from "../store.js";
 import { cronStoreKey } from "../store/key.js";
@@ -64,8 +64,8 @@ async function runScheduler(state: CronServiceState, startup?: StartupOptions): 
   }
   const channelName = `cron-test.${randomUUID()}`;
   const storeKey = cronStoreKey(state.deps.storePath);
-  const lease = createOStateWorkerLease(
-    captureOStateWorkerContext(),
+  const lease = createAurotroneStateWorkerLease(
+    captureAurotroneStateWorkerContext(),
     async (scope) => {
       await scope.execute({ type: "cron.schedulerStop", input: { storeKey, channelName } });
     },

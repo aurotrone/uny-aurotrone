@@ -3,7 +3,7 @@ import type { SessionSourceAssertion } from "../config/sessions/session-source-a
 import type { CommandOwnerReference } from "../state/user-channel-authorization-reference.js";
 import type { UserChannelIdentity } from "../state/user-profiles.types.js";
 
-const COMMAND_OWNER_AUTHORITY = Symbol("o.commandOwnerAuthority");
+const COMMAND_OWNER_AUTHORITY = Symbol("aurotrone.commandOwnerAuthority");
 type CommandOwnerAuthority = Readonly<{
   isCurrent: () => boolean;
   channelPrincipal?: Readonly<UserChannelIdentity>;

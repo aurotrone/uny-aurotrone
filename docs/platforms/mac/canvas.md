@@ -55,7 +55,7 @@ The paired-node command surface contains three commands:
 
 ```bash
 aurotrone nodes canvas present --node <id>
-aurotrone nodes canvas navigate --node <id> "/__o__/canvas/documents/<document-id>/index.html"
+aurotrone nodes canvas navigate --node <id> "/__aurotrone__/canvas/documents/<document-id>/index.html"
 aurotrone nodes canvas hide --node <id>
 ```
 
@@ -65,7 +65,7 @@ aurotrone nodes canvas hide --node <id>
   URL.
 - `canvas.hide` hides the panel without changing its current document.
 
-Hosted paths under `/__o__/canvas/` are resolved through the node
+Hosted paths under `/__aurotrone__/canvas/` are resolved through the node
 session's current scoped `pluginSurfaceUrls.canvas` URL. The app refreshes that
 short-lived capability before navigation. Callers should pass the document
 path, not construct or copy a capability URL.
@@ -73,7 +73,7 @@ path, not construct or copy a capability URL.
 The app-local scheme remains available for app-owned content:
 
 ```text
-o-canvas://<session>/<path>
+aurotrone-canvas://<session>/<path>
 ```
 
 Files addressed by that scheme must remain inside the session's Canvas root in

@@ -1,7 +1,7 @@
 import Foundation
 
-extension OChatDisplayOptions {
-    func isMessageVisible(_ message: OChatMessage, activeRunIDs: Set<String>) -> Bool {
+extension AurotroneChatDisplayOptions {
+    func isMessageVisible(_ message: AurotroneChatMessage, activeRunIDs: Set<String>) -> Bool {
         #if os(iOS)
         if ChatRunFailure.Attempt(message) != nil { return false }
         if message.createdAutomations != nil { return true }
@@ -46,14 +46,14 @@ public enum ChatMessageVisibleText {
         return normalizedRole == "assistant" && kind == "output_text"
     }
 
-    static func copyText(in message: OChatMessage) -> String {
+    static func copyText(in message: AurotroneChatMessage) -> String {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return role == "assistant" ? self.visibleText(in: message) : self.displayText(
             in: message,
             includeThinking: false)
     }
 
-    public static func visibleText(in message: OChatMessage) -> String {
+    public static func visibleText(in message: AurotroneChatMessage) -> String {
         let text = self.displayText(in: message, includeThinking: false)
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard role != "user" else { return text }
@@ -62,13 +62,13 @@ public enum ChatMessageVisibleText {
             .joined(separator: "\n\n")
     }
 
-    static func hasVisibleText(in message: OChatMessage) -> Bool {
+    static func hasVisibleText(in message: AurotroneChatMessage) -> Bool {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return self.hasVisibleText(in: message, includeThinking: false, isUser: role == "user")
     }
 
     fileprivate static func hasVisibleText(
-        in message: OChatMessage,
+        in message: AurotroneChatMessage,
         includeThinking: Bool,
         isUser: Bool) -> Bool
     {
@@ -91,7 +91,7 @@ public enum ChatMessageVisibleText {
             includeThinking: includeThinking)
     }
 
-    static func displayText(in message: OChatMessage, includeThinking: Bool) -> String {
+    static func displayText(in message: AurotroneChatMessage, includeThinking: Bool) -> String {
         #if os(macOS)
         // Shared content stays unchanged for mobile and channel clients.
         if let summary = message.desktopFailureSummary { return summary }
@@ -114,7 +114,7 @@ public enum ChatMessageVisibleText {
             }
             return "<think>\n\(thinking)\n</think>"
         }
-        return ChatInternalContext.strip(OChatMessage.displayText(
+        return ChatInternalContext.strip(AurotroneChatMessage.displayText(
             contentText: parts.joined(separator: "\n"),
             role: message.role,
             stopReason: message.presentationOwnsFooter ? message.stopReason : nil,

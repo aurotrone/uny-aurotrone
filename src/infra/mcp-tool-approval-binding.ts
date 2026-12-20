@@ -15,7 +15,7 @@ type McpToolApprovalBinding = {
 };
 
 const bindings = resolveGlobalSingleton(
-  Symbol.for("o.mcpToolApprovalBindings"),
+  Symbol.for("aurotrone.mcpToolApprovalBindings"),
   () => new WeakMap<AgentRunDelegatedAuthority, Set<McpToolApprovalBinding>>(),
 );
 

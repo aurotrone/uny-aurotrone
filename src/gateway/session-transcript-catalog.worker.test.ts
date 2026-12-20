@@ -6,12 +6,12 @@ import { appendTranscriptMessage } from "../config/sessions/session-accessor.sql
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import * as historyWorker from "../config/sessions/session-history-worker-runtime.js";
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as catalog from "./session-transcript-catalog.js";
 
 it("reads catalog titles and cursor pages in workers and observes later transcript writes", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const target = {
       agentId: "main",
@@ -37,7 +37,7 @@ it("reads catalog titles and cursor pages in workers and observes later transcri
       },
     ]);
     await waitForSessionTranscriptProjection(target);
-    const { db } = openOAgentDatabase({ agentId: target.agentId, path: target.storePath });
+    const { db } = openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
     const prototype: StatementSync = Object.getPrototypeOf(db.prepare("SELECT 1"));
     const reads: string[] = [];
     const observers = (["all", "get", "iterate", "run"] as const).map((method) => {

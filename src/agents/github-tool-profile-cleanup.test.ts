@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const oauthMocks = vi.hoisted(() => ({ list: vi.fn() }));
 const directoryReadState = vi.hoisted(() => ({
@@ -58,12 +58,12 @@ const agentRootFor = (agentId: string) =>
   resolveManagedGitHubProfileRoot({ agentId, scope: "agent", env });
 const createSystemProfiles = (ids: string[]) =>
   Promise.all(ids.map((id) => createProfile(systemRoot, id)));
-const cleanup = (config: OConfig = {}) =>
+const cleanup = (config: AurotroneConfig = {}) =>
   cleanupRetiredManagedGitHubProfiles({ config, env });
 beforeEach(async () => {
   oauthMocks.list.mockReset().mockReturnValue([]);
   directoryReadState.unreadablePath = undefined;
-  stateDir = await fs.realpath(tempDirs.make("o-github-cleanup-"));
+  stateDir = await fs.realpath(tempDirs.make("aurotrone-github-cleanup-"));
   env = { AUROTRONE_STATE_DIR: stateDir };
   systemRoot = resolveManagedGitHubProfileRoot({ agentId: "system", scope: "system", env });
 });
@@ -136,7 +136,7 @@ it("removes only unreferenced generations inside exact system and agent roots", 
   await createSystemProfiles([systemCurrent]);
   await Promise.all([agentCurrent, makeProfileId("4")].map((id) => createProfile(agentRoot, id)));
   await createProfile(path.join(systemRoot, ".github-profile.staging-leftover"), "profile");
-  const outside = tempDirs.make("o-github-cleanup-nested-link-");
+  const outside = tempDirs.make("aurotrone-github-cleanup-nested-link-");
   await linkDirectory(outside, path.join(retired, "prior-export"));
 
   const reviewer = {
@@ -155,7 +155,7 @@ it("removes only unreferenced generations inside exact system and agent roots", 
 });
 
 it.each(["root", "ancestor"])("preserves profiles behind a symlinked %s", async (alias) => {
-  const outside = tempDirs.make("o-github-cleanup-root-target-");
+  const outside = tempDirs.make("aurotrone-github-cleanup-root-target-");
   const credentials = path.join(outside, "credentials");
   const profileRoot = path.join(credentials, "github", "system");
   const profile = await createProfile(profileRoot, makeProfileId("5"));
@@ -180,7 +180,7 @@ it.each(["unexpected", "symlink", "safe"])("admits the whole orphan root (%s)", 
     await fs.writeFile(path.join(agentRoot, "zzz-unexpected"), "preserve\n");
   } else if (kind === "symlink") {
     await linkDirectory(
-      tempDirs.make("o-github-cleanup-orphan-link-"),
+      tempDirs.make("aurotrone-github-cleanup-orphan-link-"),
       path.join(agentRoot, "ghp_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"),
     );
   } else {
@@ -242,7 +242,7 @@ it.each(["system", "agent"] as const)(
 );
 
 it("refuses symlink generations without touching their targets", async () => {
-  const outside = await fs.realpath(tempDirs.make("o-github-cleanup-outside-"));
+  const outside = await fs.realpath(tempDirs.make("aurotrone-github-cleanup-outside-"));
   const agentRegistry = path.join(stateDir, "credentials", "github", "agents");
   await fs.mkdir(systemRoot, { recursive: true });
   await fs.mkdir(agentRegistry, { recursive: true });

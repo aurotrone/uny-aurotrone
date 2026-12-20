@@ -52,7 +52,7 @@ describe("Model setup refresh continuity", () => {
     input.focus();
     const pending = createDeferred<SystemAgentSetupDetectResult>();
     request.mockImplementation(async (method) => {
-      if (method === "o.setup.detect") {
+      if (method === "aurotrone.setup.detect") {
         return pending.promise;
       }
       throw new Error("Unexpected request: " + method);
@@ -64,7 +64,7 @@ describe("Model setup refresh continuity", () => {
     expectDraft();
     expect(scan.disabled).toBe(true);
     scan.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(callsFor(request, "o.setup.detect")).toHaveLength(1);
+    expect(callsFor(request, "aurotrone.setup.detect")).toHaveLength(1);
     pending.reject(new Error("Rescan failed. Try again."));
     await waitForFast(() => expect(scan.disabled).toBe(false));
     expectDraft();

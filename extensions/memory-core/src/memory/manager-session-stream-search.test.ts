@@ -1,4 +1,4 @@
-import { sessionPathForSessionIdentity } from "o/plugin-sdk/memory-core-host-engine-sessions";
+import { sessionPathForSessionIdentity } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import { expect, it } from "vitest";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
 

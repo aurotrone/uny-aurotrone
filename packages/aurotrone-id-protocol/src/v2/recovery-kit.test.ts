@@ -80,7 +80,7 @@ describe("v2 client recovery kits", () => {
     for (const text of [
       v1,
       v1.replace("OCK1", "OCM1"),
-      JSON.stringify({ kind: "o-member-recovery-kit", code: v1.replace("OCK1", "OCM1") }),
+      JSON.stringify({ kind: "aurotrone-member-recovery-kit", code: v1.replace("OCK1", "OCM1") }),
       ownerKit.replace('"v":2', '"v":1'),
       memberKit.replace("member", "owner"),
       ownerKit.replace("AAECA", "BAECA"),

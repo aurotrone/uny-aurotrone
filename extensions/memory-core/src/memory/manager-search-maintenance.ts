@@ -1,5 +1,5 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { readMemorySearchManagerStatus } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { readMemorySearchManagerStatus } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { MemoryIndexRevisionConflictError } from "./manager-db-kernel.js";
 import { isMemoryEmbeddingOperationError } from "./manager-embedding-errors.js";
 import type { MemoryReindexRetryState } from "./manager-sync-base.js";

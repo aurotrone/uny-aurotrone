@@ -54,7 +54,7 @@ import { createChannelSetup } from "./wizard-setup.ts";
 registerRouteSubtitlesEnglish();
 
 const CHANNEL_PAIRING_POLL_INTERVAL_MS = 30_000;
-const CHANNELS_DOCS_URL = "https://docs.o.ai/channels";
+const CHANNELS_DOCS_URL = "https://docs.aurotrone.ai/channels";
 
 export function ChannelsPage() {
   const context = useApplication();
@@ -746,7 +746,7 @@ export function ChannelsPage() {
   });
   const presentedProps = createMemo(viewProps);
   return (
-    <o-channels-page>
+    <aurotrone-channels-page>
       <SettingsPageHeader
         title={t("tabs.channels")}
         subtitle={<LearnMoreLink url={CHANNELS_DOCS_URL} />}
@@ -754,7 +754,7 @@ export function ChannelsPage() {
       <SettingsWorkspace>
         <ChannelsView {...presentedProps()} mutationBusy={presentation().busy} />
       </SettingsWorkspace>
-    </o-channels-page>
+    </aurotrone-channels-page>
   );
 }
 

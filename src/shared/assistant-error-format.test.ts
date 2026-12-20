@@ -28,7 +28,7 @@ it("recognizes a canonical policy notice with the legacy tool-effects suffix", (
 
 it("does not treat dns inside a generated path as a network failure", () => {
   const raw =
-    "git checkout has no commits: /tmp/o-session-worktree-source-recovery-0Dns0Y/workspace. Create an initial commit, then retry.";
+    "git checkout has no commits: /tmp/aurotrone-session-worktree-source-recovery-0Dns0Y/workspace. Create an initial commit, then retry.";
   expect(transportError(raw)).toBeUndefined();
 });
 

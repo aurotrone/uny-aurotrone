@@ -1,6 +1,6 @@
-import { toStringifiedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+import { toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isTerminalTurnStatus, readCodexNotificationItem } from "./attempt-notifications.js";
 import type { CodexAppServerClient } from "./client.js";
 import { CodexUsageProjection } from "./event-projector-usage.js";

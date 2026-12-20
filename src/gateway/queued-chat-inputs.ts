@@ -168,11 +168,11 @@ export async function continueSessionQueuedInputs(
         });
         return undefined;
       }
-      if (message["__o"]?.activeSteer) {
+      if (message["__aurotrone"]?.activeSteer) {
         await failQueuedInput(target, row, assertCurrent, "restart-unrecoverable");
         return undefined;
       }
-      const sender = readTranscriptSenderIdentity(message["__o"]?.senderIdentity);
+      const sender = readTranscriptSenderIdentity(message["__aurotrone"]?.senderIdentity);
       if (readMessageClientSources(message).some(isBrowserCopilotClient)) {
         throw new Error("Browser-bound queued input requires a fresh browser send");
       }
@@ -242,23 +242,23 @@ export async function continueSessionQueuedInputs(
                 sessionKey: target.sessionKey,
                 sessionId: target.sessionId,
                 idempotencyKey: row.run_id,
-                deliver: message["__o"]?.chatSendDelivery?.deliver,
-                originatingChannel: message["__o"]?.chatSendDelivery?.originatingChannel,
-                originatingTo: message["__o"]?.chatSendDelivery?.originatingTo,
-                originatingAccountId: message["__o"]?.chatSendDelivery?.originatingAccountId,
-                originatingThreadId: message["__o"]?.chatSendDelivery?.originatingThreadId,
-                thinking: message["__o"]?.chatSendRuntime?.thinking,
-                fastMode: message["__o"]?.chatSendRuntime?.fastMode,
-                fastAutoOnSeconds: message["__o"]?.chatSendRuntime?.fastAutoOnSeconds,
-                timeoutMs: message["__o"]?.chatSendRuntime?.timeoutMs,
-                replyToId: normalizeOptionalString(message["__o"]?.replyToId),
+                deliver: message["__aurotrone"]?.chatSendDelivery?.deliver,
+                originatingChannel: message["__aurotrone"]?.chatSendDelivery?.originatingChannel,
+                originatingTo: message["__aurotrone"]?.chatSendDelivery?.originatingTo,
+                originatingAccountId: message["__aurotrone"]?.chatSendDelivery?.originatingAccountId,
+                originatingThreadId: message["__aurotrone"]?.chatSendDelivery?.originatingThreadId,
+                thinking: message["__aurotrone"]?.chatSendRuntime?.thinking,
+                fastMode: message["__aurotrone"]?.chatSendRuntime?.fastMode,
+                fastAutoOnSeconds: message["__aurotrone"]?.chatSendRuntime?.fastAutoOnSeconds,
+                timeoutMs: message["__aurotrone"]?.chatSendRuntime?.timeoutMs,
+                replyToId: normalizeOptionalString(message["__aurotrone"]?.replyToId),
                 message:
                   extractTextFromChatContent(message.content, { joinWith: "\n" }) ||
                   MEDIA_ONLY_USER_TEXT,
-                ...(message["__o"]?.suppressCommandInterpretation === true
+                ...(message["__aurotrone"]?.suppressCommandInterpretation === true
                   ? { suppressCommandInterpretation: true }
                   : {}),
-                ...(message["__o"]?.widgetPrompt === true ? { widgetPrompt: true } : {}),
+                ...(message["__aurotrone"]?.widgetPrompt === true ? { widgetPrompt: true } : {}),
                 queueMode: "followup",
               },
               {

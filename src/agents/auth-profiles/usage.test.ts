@@ -1,6 +1,6 @@
 import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setLoggerOverride } from "../../logging/logger.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
@@ -530,7 +530,7 @@ describe("markAuthProfileFailure — WHAM-aware Codex cooldowns", () => {
         throw failure;
       });
       mockLockedUpdatesForStore(store);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models: {
           providers: { openai: { apiKey: "configured-platform-key", baseUrl: "", models: [] } },
         },

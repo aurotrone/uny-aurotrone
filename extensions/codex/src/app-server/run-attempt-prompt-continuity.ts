@@ -1,6 +1,6 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import { isSilentReplyText } from "o/plugin-sdk/reply-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { isSilentReplyText } from "aurotrone/plugin-sdk/reply-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isCodexDurableCustomMessage } from "./context-engine-projection.js";
 import { readMirrorIdentity } from "./upstream-prompt-provenance.js";
 
@@ -62,7 +62,7 @@ function compactSilentExecSuccess(
     reply.content.length !== 1 ||
     reply.content[0]?.type !== "text" ||
     !isSilentReplyText(reply.content[0].text) ||
-    "oDisplayContent" in reply
+    "aurotroneDisplayContent" in reply
   ) {
     return undefined;
   }
@@ -71,8 +71,8 @@ function compactSilentExecSuccess(
   if (
     provenance?.kind !== "internal_system" ||
     provenance.sourceTool !== "exec" ||
-    asOptionalRecord(Reflect.get(notice, "__o"))?.media ||
-    asOptionalRecord(Reflect.get(reply, "__o"))?.media ||
+    asOptionalRecord(Reflect.get(notice, "__aurotrone"))?.media ||
+    asOptionalRecord(Reflect.get(reply, "__aurotrone"))?.media ||
     !promptId?.endsWith(":prompt") ||
     readMirrorIdentity(reply) !== `${promptId.slice(0, -":prompt".length)}:assistant` ||
     /\nExec (?:completed|failed) \(/u.test(notice.content)

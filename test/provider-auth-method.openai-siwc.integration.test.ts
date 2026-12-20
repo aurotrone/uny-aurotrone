@@ -10,9 +10,9 @@ const loopback = vi.hoisted<{ port: number; boundPorts: number[] }>(() => ({
   port: 0,
   boundPorts: [],
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>();
   return {
     ...actual,
     startProviderOAuthLoopbackCallbackServer: async (

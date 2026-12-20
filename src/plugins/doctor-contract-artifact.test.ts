@@ -10,8 +10,8 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { runtimeProcessEntrypoints } from "../infra/runtime-process-entrypoints.js";
 import { createRuntimeProcessEntrypoints } from "../infra/runtime-process-manifest.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { parseInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -43,7 +43,7 @@ function publishFixtureProcessEntrypoints(ownerUrl: string) {
 
 describe("Doctor artifact hash and loading agreement", () => {
   it("keeps the selected bytes consistent across source and built hosts", async () => {
-    const root = fs.realpathSync(tempDirs.make("o-doctor-artifacts-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-doctor-artifacts-"));
     const bundled = await build({
       stdin: {
         contents: [
@@ -106,7 +106,7 @@ describe("Doctor artifact hash and loading agreement", () => {
       fs.mkdirSync(path.join(root, mode));
       fs.writeFileSync(path.join(root, mode, "owner.mjs"), output.contents);
       publishFixtureProcessEntrypoints(pathToFileURL(path.join(root, mode, "owner.mjs")).href);
-      for (const schema of ["o-agent-schema.sql", "o-state-schema.sql"]) {
+      for (const schema of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
         fs.copyFileSync(path.resolve("src/state", schema), path.join(root, mode, schema));
       }
     }
@@ -236,7 +236,7 @@ describe("Doctor artifact hash and loading agreement", () => {
         'throw new Error("runtime must remain unloaded");\n',
       );
       fs.writeFileSync(
-        path.join(pluginRoot, "o.plugin.json"),
+        path.join(pluginRoot, "aurotrone.plugin.json"),
         JSON.stringify({
           id: "demo",
           configSchema: { type: "object" },
@@ -398,7 +398,7 @@ describe("Doctor artifact hash and loading agreement", () => {
     try {
       await writePersistedInstalledPluginIndex(selectedIndex, { env });
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
     const restarted = spawnNodeEvalSync(
       `

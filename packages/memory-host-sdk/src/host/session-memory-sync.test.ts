@@ -10,7 +10,7 @@ import { resolveSessionColdArchivePath } from "../../../../src/config/sessions/s
 import { readSessionColdTranscript } from "../../../../src/config/sessions/session-cold-storage-state.js";
 import { runSessionColdStorageMaintenance } from "../../../../src/config/sessions/session-cold-storage.js";
 import { waitForSessionTranscriptIndexReconcile } from "../../../../src/config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
@@ -20,12 +20,12 @@ import type {
   MemoryPluginRuntime,
   RegisteredMemorySearchManager as MemoryManager,
 } from "../../../../src/plugins/registry-contribution-types.js";
-import { runOAgentWriteTransaction } from "../../../../src/state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../../../src/state/o-agent-db.paths.js";
+import { runAurotroneAgentWriteTransaction } from "../../../../src/state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../../src/state/aurotrone-agent-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../../src/test-utils/aurotrone-test-state.js";
 import { buildSessionEntry } from "./session-files.js";
 
 const { configureMemoryCoreState, getMemorySearchManager } = await vi.importActual<
@@ -37,8 +37,8 @@ const { configureMemoryCoreState, getMemorySearchManager } = await vi.importActu
 >("../../../../extensions/memory-core/runtime-api.js");
 
 describe("memory synchronization of canonical SQLite transcripts", () => {
-  let state: OTestState;
-  let cfg: OConfig;
+  let state: AurotroneTestState;
+  let cfg: AurotroneConfig;
   let observer: DatabaseSync;
   let initial: Awaited<ReturnType<typeof acquireManager>>;
   const managers = new Set<MemoryManager>();
@@ -52,7 +52,7 @@ describe("memory synchronization of canonical SQLite transcripts", () => {
     agentId: "main",
     sessionId,
     sessionKey,
-    storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
   });
   const events = (color: string) => [
     {
@@ -94,7 +94,7 @@ describe("memory synchronization of canonical SQLite transcripts", () => {
   }
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       prefix: "memory-transcript-sync-",
       layout: "state-only",
     });
@@ -155,7 +155,7 @@ describe("memory synchronization of canonical SQLite transcripts", () => {
           sessionKind: "interactive",
         });
         assert(entry, "Expected the previously indexed session export");
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           ({ db }) => {
             db.prepare(
               "UPDATE memory_index_sources SET hash = ? WHERE path = ? AND source = 'sessions'",

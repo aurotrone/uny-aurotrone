@@ -13,7 +13,7 @@ vi.mock("node:diagnostics_channel", async (importOriginal) => {
   return {
     ...actual,
     channel: (name: string | symbol) =>
-      name === "o.memory.critical" ? pressure : actual.channel(name),
+      name === "aurotrone.memory.critical" ? pressure : actual.channel(name),
   };
 });
 
@@ -140,7 +140,7 @@ afterEach(async () => {
 
 it("retires a storming warm worker, bounds retirement admission, and replaces it on demand", async () => {
   const clock = vi.spyOn(performance, "now").mockReturnValue((stormTime += 60_000));
-  const storm = channel("o.code-mode.gc-storm");
+  const storm = channel("aurotrone.code-mode.gc-storm");
   const retired = await warmPool();
   const workerId = assignedWorkerId();
   const count = fixture.pools.length;
@@ -170,7 +170,7 @@ it.each(["complete", "expire"] as const)(
     const held = holdRun(pool);
     const active = run();
     await held.started;
-    channel("o.code-mode.gc-storm").publish(workerId);
+    channel("aurotrone.code-mode.gc-storm").publish(workerId);
     expect(pool.close).not.toHaveBeenCalled();
     held.complete(parkedResult());
     const result = await active;
@@ -221,7 +221,7 @@ it("shares catalog bytes across cells while sending current execution limits", a
   assert(revised.kind === "exec", "expected execution payload");
   expect(revised.initialization).not.toBe(first.initialization);
   expect(JSON.parse(new TextDecoder().decode(revised.initialization))).toMatchObject({
-    __oCatalog: [{ description: "new revision" }],
+    __aurotroneCatalog: [{ description: "new revision" }],
   });
   expect(revised.config.maxPendingToolCalls).toBe(3);
 });
@@ -362,7 +362,7 @@ it.each(["idle deadline", "newer completion"] as const)(
         expect(await caller.run("reused-turn", run)).toMatchObject({ status: "completed" });
         expect(fixture.pools).toHaveLength(count);
       }
-      channel("o.memory.critical").publish({});
+      channel("aurotrone.memory.critical").publish({});
       expect(reused.isClosed).toBe(true);
       expect(retiredContexts).toEqual([undefined, undefined]);
     } finally {
@@ -401,7 +401,7 @@ it("retires every idle pool on critical memory pressure and admits fresh demand"
   const idle = fixture.pools.slice(start);
   expect(idle).toHaveLength(2);
   expect(idle.every((pool) => !pool.isClosed)).toBe(true);
-  const pressure = channel("o.memory.critical");
+  const pressure = channel("aurotrone.memory.critical");
   pressure.publish({});
   expect(idle.every((pool) => pool.isClosed)).toBe(true);
   expect(pressure.hasSubscribers).toBe(false);

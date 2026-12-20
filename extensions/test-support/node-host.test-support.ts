@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-type NodeHostRuntime = typeof import("o/plugin-sdk/node-host");
+type NodeHostRuntime = typeof import("aurotrone/plugin-sdk/node-host");
 
 export function createNodeHostMocks(options: { userShellFallback?: boolean } = {}) {
   const fixture = {

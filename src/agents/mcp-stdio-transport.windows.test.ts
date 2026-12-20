@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 import { resolveStdioMcpServerLaunchConfig } from "./mcp-stdio.js";
 
-describe.runIf(process.platform === "win32")("OStdioClientTransport on Windows", () => {
+describe.runIf(process.platform === "win32")("AurotroneStdioClientTransport on Windows", () => {
   it("applies configured environment overrides regardless of key case", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-mcp-env-case-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mcp-env-case-"));
     const inheritedTemp = path.join(root, "inherited");
     const configuredTemp = path.join(root, "configured");
     const capturePath = path.join(root, "captured.txt");
@@ -15,7 +15,7 @@ describe.runIf(process.platform === "win32")("OStdioClientTransport on Windows",
     await fs.mkdir(configuredTemp);
     const previousTemp = process.env.TEMP;
     process.env.TEMP = inheritedTemp;
-    let transport: OStdioClientTransport | undefined;
+    let transport: AurotroneStdioClientTransport | undefined;
 
     try {
       const resolved = resolveStdioMcpServerLaunchConfig({
@@ -34,7 +34,7 @@ describe.runIf(process.platform === "win32")("OStdioClientTransport on Windows",
         return;
       }
 
-      transport = new OStdioClientTransport(resolved.config);
+      transport = new AurotroneStdioClientTransport(resolved.config);
       const closed = new Promise<void>((resolve, reject) => {
         // oxlint-disable-next-line unicorn/prefer-add-event-listener -- MCP Transport uses callback properties, not EventTarget.
         transport!.onclose = resolve;

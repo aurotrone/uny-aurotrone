@@ -19,12 +19,12 @@ import {
 } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -48,7 +48,7 @@ import {
 import { loadUpdateRecovery } from "./update-run-recovery.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 const fence = { assertCurrent() {} };
 
 function setup() {
@@ -95,14 +95,14 @@ function setup() {
     settledPublications: 0,
   };
   const rows = () =>
-    readPluginCohortRecoveryPairRows(openOStateDatabase(options).db, cohort);
+    readPluginCohortRecoveryPairRows(openAurotroneStateDatabase(options).db, cohort);
   return { options, reservation, cohort, rows };
 }
 
 it("preserves a released updater's SQLite capture before Doctor starts", async () => {
   const f = setup();
-  await closeOStateDatabaseAsync();
-  const pathname = resolveOStateSqlitePath(f.options.env);
+  await closeAurotroneStateDatabaseAsync();
+  const pathname = resolveAurotroneStateSqlitePath(f.options.env);
   const before = readUpdateDatabaseGenerationPair([pathname]).physical;
   await withPluginCohortConfigCapture(
     {
@@ -122,7 +122,7 @@ it("reopens the paired intent and settles only its own rows", async () => {
   writeConfigMachineState("unrelated", { keep: true }, f.options);
   const pair = beginPluginCohortRecovery(f.reservation, f.cohort, fence, f.options);
   const originalReservation = f.rows().find((row) => row.state_key.startsWith("update.recovery."));
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect(loadPluginCohortRecovery(f.cohort.runId, f.options)).toEqual(pair);
   expect(loadUpdateRecovery(f.cohort.runId, f.options)).toEqual(f.reservation);
   const next = writePluginCohortRecovery(
@@ -181,7 +181,7 @@ it("refuses partial, mismatched and full-state pairs without changing retained e
   const f = setup();
   const pair = beginPluginCohortRecovery(f.reservation, f.cohort, fence, f.options);
   expect(() =>
-    readPluginCohortRecoveryPairRows(openOStateDatabase(f.options).db, {
+    readPluginCohortRecoveryPairRows(openAurotroneStateDatabase(f.options).db, {
       ...f.cohort,
       transactionId: randomUUID(),
     }),
@@ -242,7 +242,7 @@ it.each([false, true])(
     const unrelated = { ...original, pluginId: "unrelated" };
     const created = { ...original, pluginId: "candidate-only" };
     const row = (pluginId: string) =>
-      openOStateDatabase(f.options)
+      openAurotroneStateDatabase(f.options)
         .db.prepare(
           "SELECT id, started_at, finished_at, status, report_json FROM migration_runs WHERE id = ?",
         )
@@ -279,7 +279,7 @@ it.each([false, true])(
           resolvedPluginIds: [original.pluginId],
         });
       });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const recovered = loadPluginCohortRecovery(pair.cohort.runId, f.options)!;
       const publications = recovered.cohort.publications.filter(
         (publication) => publication.kind === "plugin-migrations",
@@ -302,7 +302,7 @@ it.each([false, true])(
       });
       const laterUnrelated = row(unrelated.pluginId);
       if (baselineRestored) {
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           db.prepare(
             "UPDATE migration_runs SET started_at = ?, finished_at = ?, status = ?, report_json = ? WHERE id = ?",
           ).run(
@@ -343,7 +343,7 @@ it.each([false, true])(
       expect(row(original.pluginId)).toEqual(laterOriginal);
       expect(row(unrelated.pluginId)).toEqual(laterUnrelated);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   },
 );
@@ -358,7 +358,7 @@ it.each(["present", "originally absent", "originally present"] as const)(
       command: "aurotrone doctor --fix",
       requiresStateMigration: true as const,
     };
-    const database = resolveOStateSqlitePath(f.options.env);
+    const database = resolveAurotroneStateSqlitePath(f.options.env);
     const inspect = () => {
       using db = new DatabaseSync(database, { readOnly: true });
       return {
@@ -402,7 +402,7 @@ it.each(["present", "originally absent", "originally present"] as const)(
       f.options,
     )!.cohort.publications.filter((publication) => publication.kind === "plugin-migrations");
     expect(publications).toHaveLength(2);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     {
       using db = new DatabaseSync(database);
       db.exec(
@@ -478,7 +478,7 @@ it.each([
           });
         },
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const pair = loadPluginCohortRecovery(f.cohort.runId, f.options)!;
       expect(pair.cohort.publications).toHaveLength(1);
       const publication = pair.cohort.publications[0];
@@ -529,7 +529,7 @@ it.each([
           fence,
           f.options,
         );
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const reopenedPublication = loadPluginCohortRecovery(f.cohort.runId, f.options)!.cohort
           .publications[0];
         if (!reopenedPublication || reopenedPublication.kind !== "config") {
@@ -601,7 +601,7 @@ it.each([
       expect(retainedPublication.file.pathSnapshot).toEqual(historicalPathSnapshot);
     } finally {
       setRuntimeConfigSnapshotRefreshHandler(null);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   },
 );
@@ -633,7 +633,7 @@ it("refuses a malformed included file instead of keeping it as a later edit", as
       });
     },
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const publication = loadPluginCohortRecovery(f.cohort.runId, f.options)!.cohort.publications[0];
   if (!publication || publication.kind !== "config" || !publication.file.include) {
     throw new Error("Expected an included config publication");

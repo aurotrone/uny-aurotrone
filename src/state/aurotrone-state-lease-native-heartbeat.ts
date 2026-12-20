@@ -1,15 +1,15 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isSqliteLockError, sqlitePrimaryResultCode } from "../infra/sqlite-error-diagnostics.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
 import {
   LEASE_CONTENTION_RETRY_MS,
   LEASE_CONTENTION_RETRY_TIMEOUT_MS,
-} from "./o-state-lease-heartbeat-shared.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
 
 const leaseLog = createSubsystemLogger("state/lease");
 
-export function startOStateLeaseNativeHeartbeat(params: {
+export function startAurotroneStateLeaseNativeHeartbeat(params: {
   heartbeatMs: number;
   renewalTimer: { dueAt?: number; lateByMs: number };
   signal: AbortSignal;
@@ -34,7 +34,7 @@ export function startOStateLeaseNativeHeartbeat(params: {
       runRenewal(() => params.renew());
     } catch (error) {
       if (
-        (error instanceof OStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_LOST") ||
+        (error instanceof AurotroneStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_LOST") ||
         Date.now() >= params.expiresAt()
       ) {
         params.lose(error);

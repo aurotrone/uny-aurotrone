@@ -54,7 +54,7 @@ vi.mock("../lib/sessions/session-placement-recovery-migration.runtime.ts", () =>
 });
 
 const DEFAULT_GATEWAY_URL = "ws://127.0.0.1:18789";
-const LEGACY_DEVICE_AUTH_STORAGE_KEY = "o.device.auth.v1";
+const LEGACY_DEVICE_AUTH_STORAGE_KEY = "aurotrone.device.auth.v1";
 const DEFAULT_DEVICE_AUTH_STORAGE_KEY = `${LEGACY_DEVICE_AUTH_STORAGE_KEY}:${DEFAULT_GATEWAY_URL}`;
 const STORED_CRED = "stored-device-token";
 type DeviceIdentity = { deviceId: string; privateKey: string; publicKey: string };
@@ -106,7 +106,7 @@ function storeDeviceAuthToken(params: { deviceId?: string; token: string; scopes
 
 function storeDeviceIdentity(deviceId: string) {
   localStorage.setItem(
-    "o-device-identity-v1",
+    "aurotrone-device-identity-v1",
     JSON.stringify({
       version: 1,
       deviceId,
@@ -448,7 +448,7 @@ describe("GatewayBrowserClient", () => {
 
   it("uses native client metadata and its existing operator scope grant", async () => {
     const client = createClient({
-      clientName: "o-ios",
+      clientName: "aurotrone-ios",
       clientBuildId: "build-a",
       mode: "ui",
       platform: "iOS 27.0.0",
@@ -460,7 +460,7 @@ describe("GatewayBrowserClient", () => {
     const { connectFrame } = await startConnect(client);
 
     expect(connectFrame.params?.client).toMatchObject({
-      id: "o-ios",
+      id: "aurotrone-ios",
       buildId: "build-a",
       mode: "ui",
       platform: "iOS 27.0.0",

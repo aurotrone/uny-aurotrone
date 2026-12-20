@@ -1,15 +1,15 @@
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import { withTrustedEnvProxyGuardedFetchMode } from "o/plugin-sdk/fetch-runtime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
-import { fetchLiveProviderModelRows } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { getCachedLiveCatalogValue } from "o/plugin-sdk/provider-catalog-shared";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { fetchLiveProviderModelRows } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { getCachedLiveCatalogValue } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   resolveDefaultModelMaxTokens,
   type ModelDefinitionConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { asPositiveSafeInteger, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { asPositiveSafeInteger, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { DEEPINFRA_BASE_URL, type DeepInfraSurfaceModel } from "./media-models.js";
 import { parseDeepInfraPricingCatalog } from "./pricing-api.js";
 import {

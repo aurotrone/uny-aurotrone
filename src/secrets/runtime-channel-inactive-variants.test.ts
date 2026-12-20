@@ -22,7 +22,7 @@ function prepare(channel: string, config: Record<string, unknown>, env = {}) {
   return prepareSecretsRuntimeSnapshot({
     config: asConfig({ channels: { [channel]: config } }),
     env,
-    agentDirs: ["/tmp/o-agent-main"],
+    agentDirs: ["/tmp/aurotrone-agent-main"],
     loadAuthStore: () => loadAuthStoreWithProfiles({}),
   });
 }

@@ -1,15 +1,15 @@
 import AppKit
 import Foundation
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 import WebKit
 
 extension Notification.Name {
-    static let oDeviceSettingsChanged = Notification.Name("o.deviceSettings.changed")
+    static let aurotroneDeviceSettingsChanged = Notification.Name("aurotrone.deviceSettings.changed")
 }
 
 extension DashboardWindowController {
-    static let deviceSettingsMessageHandlerName = "oDeviceSettings"
+    static let deviceSettingsMessageHandlerName = "aurotroneDeviceSettings"
 
     func receiveDeviceSettingsMessage(
         _ message: WKScriptMessage,
@@ -43,7 +43,7 @@ extension DashboardWindowController {
 
     func applyDeviceSettingsRequest(_ request: DeviceSettingsRequest) async throws -> Task<Void, Error>? {
         // Publish even a failed transition: recovery may have changed the hosting state.
-        defer { NotificationCenter.default.post(name: .oDeviceSettingsChanged, object: nil) }
+        defer { NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil) }
         switch request {
         case .status:
             await self.publishDeviceSettings()
@@ -103,8 +103,8 @@ extension DashboardWindowController {
         case .canvas where !AppStateStore.shared.canvasEnabled: (.canvasEnabled, .boolean(true))
         case .cameraEnabled where !AppDefaults.standard.bool(forKey: cameraEnabledKey): (.cameraEnabled, .boolean(true))
         case .location where AppDefaults.standard.string(forKey: locationModeKey) == nil ||
-            AppDefaults.standard.string(forKey: locationModeKey) == OLocationMode.off.rawValue:
-            (.locationMode, .string(OLocationMode.whileUsing.rawValue))
+            AppDefaults.standard.string(forKey: locationModeKey) == AurotroneLocationMode.off.rawValue:
+            (.locationMode, .string(AurotroneLocationMode.whileUsing.rawValue))
         default: nil
         }
         guard let (key, value) = setting else { return true }
@@ -114,7 +114,7 @@ extension DashboardWindowController {
         case .computerControl: isComputerControlEnabled()
         case .canvas: AppStateStore.shared.canvasEnabled
         case .cameraEnabled: AppDefaults.standard.bool(forKey: cameraEnabledKey)
-        case .location: AppDefaults.standard.string(forKey: locationModeKey) != OLocationMode.off.rawValue
+        case .location: AppDefaults.standard.string(forKey: locationModeKey) != AurotroneLocationMode.off.rawValue
         default: true
         }
     }
@@ -125,7 +125,7 @@ extension DashboardWindowController {
     {
         let state = AppStateStore.shared
         let locationMode = AppDefaults.standard.string(forKey: locationModeKey)
-            .flatMap(OLocationMode.init(rawValue:)) ?? .off
+            .flatMap(AurotroneLocationMode.init(rawValue:)) ?? .off
         return DeviceSettingsConsent.required(
             for: key,
             value: value,
@@ -222,7 +222,7 @@ extension DashboardWindowController {
             defaults.set(enabled, forKey: cameraEnabledKey)
         case .desktopSharingEnabled:
             defaults.set(enabled, forKey: desktopSharingEnabledKey)
-            NotificationCenter.default.post(name: .oConfigDidChange, object: nil)
+            NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
         case .computerControlEnabled:
             defaults.set(enabled, forKey: computerControlEnabledKey)
             state.applyComputerControlHostState()
@@ -279,7 +279,7 @@ extension DashboardWindowController {
 
     private func openDeviceSettingsPanel(_ panel: DeviceSettingsPanel) async {
         let publish: () -> Void = {
-            NotificationCenter.default.post(name: .oDeviceSettingsChanged, object: nil)
+            NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil)
         }
         switch panel {
         case .quickChatShortcut:

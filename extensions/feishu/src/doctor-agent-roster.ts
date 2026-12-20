@@ -1,5 +1,5 @@
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function collectFeishuDoctorAgentIds(cfg: unknown): string[] {
   const agents = isRecord(cfg) && isRecord(cfg.agents) ? cfg.agents : undefined;

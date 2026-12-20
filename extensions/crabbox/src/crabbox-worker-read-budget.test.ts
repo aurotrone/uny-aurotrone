@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { WorkerProfile } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { WorkerProfile } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import { commandResult } from "./crabbox-worker-provider.test-support.js";
 import { CRABBOX_LIFECYCLE_TIMEOUT_MS } from "./crabbox-worker-timeouts.js";

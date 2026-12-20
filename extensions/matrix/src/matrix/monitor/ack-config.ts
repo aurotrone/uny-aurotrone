@@ -1,12 +1,12 @@
-import { resolveAckReaction } from "o/plugin-sdk/channel-feedback";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveAckReaction } from "aurotrone/plugin-sdk/channel-feedback";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { CoreConfig } from "../../types.js";
 import { resolveMatrixAccountConfig } from "../account-config.js";
 
 type MatrixAckReactionScope = "group-mentions" | "group-all" | "direct" | "all" | "none" | "off";
 
 export function resolveMatrixAckReactionConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   accountId?: string | null;
 }): { ackReaction: string; ackReactionScope: MatrixAckReactionScope } {

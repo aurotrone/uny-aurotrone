@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import { buildAllowedModelSet } from "../agents/model-selection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { withEnv } from "../test-utils/env.js";
 import {
@@ -11,11 +11,11 @@ import {
 } from "./setup-model-selection.js";
 
 type Selection = Parameters<typeof applySystemAgentModelSelection>[0];
-type Agents = NonNullable<OConfig["agents"]>;
-function select(config: OConfig, options: Partial<Omit<Selection, "config">> = {}) {
+type Agents = NonNullable<AurotroneConfig["agents"]>;
+function select(config: AurotroneConfig, options: Partial<Omit<Selection, "config">> = {}) {
   return applySystemAgentModelSelection({ config, model: "openai/gpt-5.5", ...options });
 }
-function agentConfig(defaults: Agents["defaults"], entries: Agents["entries"]): OConfig {
+function agentConfig(defaults: Agents["defaults"], entries: Agents["entries"]): AurotroneConfig {
   return { agents: { defaults, entries } };
 }
 type Credential = Extract<AuthProfileCredential, { type: "api_key" | "token" }>;
@@ -24,12 +24,12 @@ const model = "openai/gpt-5.5";
 
 describe("projectSetupInferenceConfig", () => {
   it("retains confirmed embedding selections without adopting unrelated provider setup changes", () => {
-    const base: OConfig = {
+    const base: AurotroneConfig = {
       gateway: { port: 18789 },
       agents: { entries: { main: { workspace: "/original" } } },
     };
     const search = { provider: "local", local: { modelPath: "hf:example/embeddings.gguf" } };
-    const prepared: OConfig = {
+    const prepared: AurotroneConfig = {
       gateway: { port: 19999 },
       memory: { search },
       agents: {
@@ -64,8 +64,8 @@ describe("projectSetupInferenceConfig", () => {
     models: [],
   });
   const providers = (
-    entries: NonNullable<OConfig["models"]>["providers"],
-  ): OConfig => ({ models: { providers: entries } });
+    entries: NonNullable<AurotroneConfig["models"]>["providers"],
+  ): AurotroneConfig => ({ models: { providers: entries } });
 
   it.each<CredentialCase>([
     ["core no-auth marker", apiKeyCredential("custom-local", "custom-studio"), "custom-local"],
@@ -136,7 +136,7 @@ describe("applySystemAgentModelSelection", () => {
   });
 
   it("keeps provider-added first-run model metadata unrestricted", async () => {
-    const previousConfig: OConfig = { gateway: { mode: "local" } };
+    const previousConfig: AurotroneConfig = { gateway: { mode: "local" } };
     const cfg = await applySystemAgentModelSelection({
       config: {
         ...previousConfig,
@@ -157,7 +157,7 @@ describe("applySystemAgentModelSelection", () => {
   });
 
   it("adds a utility without changing other bindings", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {
           systemAgent: { agentId: "main" },
@@ -241,7 +241,7 @@ describe("applySystemAgentModelSelection", () => {
   );
 
   it("keeps a newly approved model allowed when migrating a first-run legacy model map", async () => {
-    const previousConfig: OConfig = {
+    const previousConfig: AurotroneConfig = {
       agents: { defaults: { models: { "fixture/old": {} } } },
     };
     const cfg = await select(

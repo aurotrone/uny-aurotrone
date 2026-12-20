@@ -14,7 +14,7 @@ import {
   settleRequesterCompletionBatch,
 } from "./subagent-completion-admission.test-helpers.js";
 
-const db = useCompletionDatabase("o-completion-failure-notice-");
+const db = useCompletionDatabase("aurotrone-completion-failure-notice-");
 
 async function fixture() {
   const scope = {

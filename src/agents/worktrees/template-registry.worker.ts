@@ -10,10 +10,10 @@ import {
   readStateLeaseProcessOwnerStatus,
   type StateLeaseProcessOwner,
 } from "../../infra/state-lease-process-owner.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
-import { createOStateSchemaEnsurer } from "../../state/o-state-feature-schema-ensure.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { createAurotroneStateSchemaEnsurer } from "../../state/aurotrone-state-feature-schema-ensure.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -41,7 +41,7 @@ function assertTemplateFilesystem(input: TemplateFilesystemAuthority | undefined
 type TemplateDatabase = Pick<DB, "worktree_templates" | "state_leases">;
 const TEMPLATE_READER_SCOPE = "core:managed-worktrees:template-readers";
 const kyselyFor = (db: EngineConnection) => getNodeSqliteKysely<TemplateDatabase>(db);
-const ensureTemplateSchema = createOStateSchemaEnsurer({
+const ensureTemplateSchema = createAurotroneStateSchemaEnsurer({
   table: "worktree_templates",
   operationLabel: "agents.worktrees.templates.schema.ensure",
 });
@@ -100,7 +100,7 @@ function worktreeTemplateMutation<Input, Output>(
           return result;
         },
         (operation, busyTimeoutMs) =>
-          runOStateWriteTransaction(operation, options, { operationLabel, busyTimeoutMs }),
+          runAurotroneStateWriteTransaction(operation, options, { operationLabel, busyTimeoutMs }),
       );
     } finally {
       owner.assertPhysicalSourceCurrent = previous;

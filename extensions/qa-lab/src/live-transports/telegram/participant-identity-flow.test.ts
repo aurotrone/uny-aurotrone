@@ -110,7 +110,7 @@ function runIdentityFlow(fault?: Fault) {
       ]);
       const forum = inbound.conversation.kind === "group";
       expect(inbound.threadId).toBe(forum ? String(forumTopicId) : undefined);
-      expect(inbound.text.startsWith("@o ")).toBe(forum);
+      expect(inbound.text.startsWith("@aurotrone ")).toBe(forum);
       expect(inbound.text).toContain(`Reply exactly: ${input.textIncludes}`);
       admittedRuns.push(`run-${turns.length}`);
       nativeReplies.push({

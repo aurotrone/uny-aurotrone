@@ -1,4 +1,4 @@
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
 import {
   projectChannelCommandText,
   classifyChannelInboundEvent,
@@ -6,16 +6,16 @@ import {
   resolveUnmentionedGroupInboundPolicy,
   toHistoryMediaEntries,
   toInboundMediaFactsWithMetadata,
-} from "o/plugin-sdk/channel-inbound";
-import { isRecentOutboundMessageIdentity } from "o/plugin-sdk/channel-outbound";
-import { hasControlCommand } from "o/plugin-sdk/command-detection";
-import { isAbortRequestText } from "o/plugin-sdk/command-primitives-runtime";
-import { normalizeCommandBody } from "o/plugin-sdk/command-surface";
-import { mimeTypeFromFilePath } from "o/plugin-sdk/media-mime";
-import { parseDateStringTimestampMs } from "o/plugin-sdk/number-runtime";
-import { createChannelHistoryWindow } from "o/plugin-sdk/reply-history";
-import { getChildLogger, logVerbose } from "o/plugin-sdk/runtime-env";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { isRecentOutboundMessageIdentity } from "aurotrone/plugin-sdk/channel-outbound";
+import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
+import { isAbortRequestText } from "aurotrone/plugin-sdk/command-primitives-runtime";
+import { normalizeCommandBody } from "aurotrone/plugin-sdk/command-surface";
+import { mimeTypeFromFilePath } from "aurotrone/plugin-sdk/media-mime";
+import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
+import { getChildLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { MessageType } from "../internal/discord.js";
 import { resolveDiscordMentionPolicy } from "./allow-list.js";
 import { discordRouteMentionRegexes, resolveDiscordMessageAddress } from "./message-address.js";

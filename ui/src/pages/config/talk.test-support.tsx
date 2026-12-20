@@ -59,7 +59,7 @@ export function nativeVoice(snapshot: NonNullable<NativeDeviceSettingsCapability
 
 export function realtimeModelPicker(page: HTMLElement): SelectPicker | null {
   return (
-    [...page.querySelectorAll<SelectPicker>("o-select-picker")].find(
+    [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
       (picker) => picker.params.label === t("talkPage.model.title"),
     ) ?? null
   );
@@ -67,7 +67,7 @@ export function realtimeModelPicker(page: HTMLElement): SelectPicker | null {
 
 export function realtimeProviderPicker(page: HTMLElement): SelectPicker | null {
   return (
-    [...page.querySelectorAll<SelectPicker>("o-select-picker")].find(
+    [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
       (picker) =>
         picker.params.label === t("talkPage.provider.title") &&
         picker.closest("section")?.querySelector("h2")?.textContent ===

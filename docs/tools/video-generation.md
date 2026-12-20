@@ -70,7 +70,7 @@ While a job is in flight, another `video_generate` call in the same chat returns
 current task status instead of starting a second generation. Outside session-backed agent
 runs, the tool generates inline and returns the media path in the same turn.
 
-Videos are saved in O-managed media storage. The default cap is 16MB;
+Videos are saved in Aurotrone-managed media storage. The default cap is 16MB;
 `agents.defaults.mediaMaxMb` raises it. If a file is too large to save but the provider also
 returned a hosted URL, Aurotrone delivers that URL.
 
@@ -87,7 +87,7 @@ Status names the selected provider first, then the one that produced the video.
 
 ## Supported providers
 
-<!-- o-plugin-inventory:video-start -->
+<!-- aurotrone-plugin-inventory:video-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -115,7 +115,7 @@ Run `aurotrone infer video providers` to see providers on this host.
 | `xai`            | [xai](/plugins/reference/xai)               | Included in Aurotrone                                            |
 | `zai`            | [zai](/plugins/reference/zai)               | [Install separately](/plugins/reference/zai#distribution)       |
 
-<!-- o-plugin-inventory:video-end -->
+<!-- aurotrone-plugin-inventory:video-end -->
 
 Some providers accept other API key env vars. See the [provider pages](#related).
 

@@ -5,8 +5,8 @@ import {
   type CompactionPreparationEntryFact,
 } from "../../../packages/agent-core/src/harness/compaction/compaction-preparation.js";
 import type { SessionHeader } from "../../agents/sessions/session-manager-types.js";
-import { assertOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { assertAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import { readSessionTranscriptCompactionPlanInTransaction } from "./session-accessor.sqlite-active-context-read.js";
 import { toDatabaseOptions } from "./session-accessor.sqlite-scope-helpers.js";
 import { assertSessionTranscriptHot } from "./session-cold-storage-state.js";
@@ -35,10 +35,10 @@ export async function readPreparedSessionCompaction(
   return await control.runNativeSection(() => {
     control.throwIfCancelled();
     const reads = { extractedRows: 0, extractedBytes: 0, selectedRows: 0, selectedBytes: 0 };
-    const result = withOAgentDatabaseReadOnly(
+    const result = withAurotroneAgentDatabaseReadOnly(
       (database) => {
         if (request.expectedIdentity) {
-          assertOAgentDatabaseIdentity(database, request.expectedIdentity);
+          assertAurotroneAgentDatabaseIdentity(database, request.expectedIdentity);
         }
         assertSessionTranscriptHot(database.db, request.resolvedScope.sessionId);
         const facts = new Map<number, PreflightEntryFact>();

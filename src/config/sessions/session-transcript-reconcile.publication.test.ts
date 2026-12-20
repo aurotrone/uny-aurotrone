@@ -4,12 +4,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { isAgentDatabaseClosing } from "../../state/o-agent-db-resources.js";
+import { isAgentDatabaseClosing } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { readTranscriptEventRows } from "./session-accessor.sqlite-read.js";
@@ -37,7 +37,7 @@ async function fixture() {
   });
   await fixtures.seedTranscript(scope, "message-0", "projection message 0");
   await waitForSessionTranscriptIndexReconcilesInStateDir(stateDir);
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   fixtures.markRebuild(database.db);
   return { options: { ...options, path: database.path }, scope, database };
 }
@@ -113,7 +113,7 @@ it("publishes a cold compressed multi-chunk branch without host data SQL", async
   } finally {
     observed.restore();
   }
-  const reopened = openOAgentDatabase(options);
+  const reopened = openAurotroneAgentDatabase(options);
   const { db } = reopened;
   expect(readTranscriptEventRows(reopened, scope.sessionId)).toEqual(canonical);
   expect(physicalRows(db)).toEqual(physicalBefore);
@@ -244,14 +244,14 @@ it("delivers a committed finalization before close permits a physical successor"
       { message_id: "message-0", text: "projection message 0" },
     ]);
     expect(notifications).toEqual([]);
-    closing = closeOAgentDatabaseByPathAsync(database.path).then((closed) => {
+    closing = closeAurotroneAgentDatabaseByPathAsync(database.path).then((closed) => {
       expect(closed).toBe(true);
       events.push("closed");
       return closed;
     });
     replacing = closing.then(async () => {
       renameSync(database.path, `${database.path}.retired`);
-      const successor = openOAgentDatabase(options);
+      const successor = openAurotroneAgentDatabase(options);
       expect(statSync(successor.path, { bigint: true }).ino).not.toBe(originalFile.ino);
       events.push("replaced");
       await fixtures.seedTranscript(
@@ -288,9 +288,9 @@ it("delivers a committed finalization before close permits a physical successor"
 it("refuses a retired scheduled owner and permits an explicit fresh repair", async () => {
   const { options } = await fixture();
   startSessionTranscriptIndexReconcile(options);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await waitForSessionTranscriptIndexReconcile(options);
-  const { db } = openOAgentDatabase(options);
+  const { db } = openAurotroneAgentDatabase(options);
   expect(fixtures.rebuildState(db)).toEqual({ needs_rebuild: 1 });
   await fixtures.expectReconciled(reconcileSessionTranscriptIndexes(options));
   expect(fixtures.rebuildState(db)).toEqual({ needs_rebuild: 0 });
@@ -302,11 +302,11 @@ it("keeps a successor request separate from a retired scheduled owner", async ()
   startSessionTranscriptIndexReconcile(options);
   try {
     await paused;
-    const closing = closeOAgentDatabasesAsync();
+    const closing = closeAurotroneAgentDatabasesAsync();
     observer.onTask = undefined;
     release();
     await closing;
-    const successor = openOAgentDatabase(options);
+    const successor = openAurotroneAgentDatabase(options);
     fixtures.markRebuild(successor.db, scope.sessionId);
     startSessionTranscriptIndexReconcile(options);
     release();

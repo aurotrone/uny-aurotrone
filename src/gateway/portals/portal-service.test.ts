@@ -484,7 +484,7 @@ describe("private portal ingress", () => {
     expect(JSON.parse(response.body)).toEqual({ path: "/a/b?x=1", proto: "https" });
     expect(response.cookie.join(";")).toContain("HttpOnly");
     expect(response.cookie.join(";")).toContain("Secure");
-    const authCookie = response.cookie.find((cookie) => cookie.startsWith("o_portal_"));
+    const authCookie = response.cookie.find((cookie) => cookie.startsWith("aurotrone_portal_"));
     expect(authCookie).toContain("SameSite=None; Partitioned");
     const appCookie = response.cookie.find((cookie) => cookie.includes("_session="));
     expect(appCookie).toContain("SameSite=None; Secure; Partitioned");

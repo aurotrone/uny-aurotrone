@@ -2,7 +2,7 @@ import path from "node:path";
 import { StatementSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import { getSqliteDatabaseSchemaRevision } from "./sqlite-database-admission.js";
 import {
   getAdmittedSqliteSchemaFacts as facts,
@@ -54,7 +54,7 @@ it.each([
 ] as const)(
   "keeps TEMP %s admission local without hiding subsequent main DDL: %s",
   (kind, mainDdl) => {
-    const filename = path.join(tempDirs.make("o-schema-temp-object-"), "state.sqlite");
+    const filename = path.join(tempDirs.make("aurotrone-schema-temp-object-"), "state.sqlite");
     const [writer, localMutation] = watch(undefined, filename);
     const sibling = openDatabase("", true, filename);
     const before = facts(sibling)?.admissionId;
@@ -99,7 +99,7 @@ it.each([
   'DROP TABLE IF EXISTS "TeMp"."original"',
   "DROP /* cleanup */ TABLE `temp`.[original]; -- done",
 ])("expires local TEMP facts while preserving MAIN admission: %s", (sql) => {
-  const filename = path.join(tempDirs.make("o-schema-temp-"), "state.sqlite");
+  const filename = path.join(tempDirs.make("aurotrone-schema-temp-"), "state.sqlite");
   const [database, schemaMutation] = watch("CREATE TABLE original(id)", filename);
   const sibling = openDatabase("", true, filename);
   database.exec("CREATE TEMP TABLE original(id)");

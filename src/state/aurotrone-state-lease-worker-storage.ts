@@ -4,46 +4,46 @@ import {
   runSqliteWorkerStoreOperation,
   type SqliteWorkerStore,
 } from "../infra/sqlite-worker-store.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import type {
-  OStateLeaseLifecycleOperations,
-  OStateLeasePreparedCommand,
-} from "./o-state-lease-context.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
-import { leaseHeartbeatState } from "./o-state-lease-heartbeat-shared.js";
-import { startOStateLeaseTimer } from "./o-state-lease-heartbeat.js";
+  AurotroneStateLeaseLifecycleOperations,
+  AurotroneStateLeasePreparedCommand,
+} from "./aurotrone-state-lease-context.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
+import { leaseHeartbeatState } from "./aurotrone-state-lease-heartbeat-shared.js";
+import { startAurotroneStateLeaseTimer } from "./aurotrone-state-lease-heartbeat.js";
 import {
   resolveLeaseDatabasePath,
-  type OStateLeaseDatabase,
-  type OStateLeaseNativeSource,
-} from "./o-state-lease-storage.js";
+  type AurotroneStateLeaseDatabase,
+  type AurotroneStateLeaseNativeSource,
+} from "./aurotrone-state-lease-storage.js";
 import type {
-  createOStateLeaseWorkerOwner,
+  createAurotroneStateLeaseWorkerOwner,
   WorkerLeaseScope,
-} from "./o-state-lease-worker-owner.js";
+} from "./aurotrone-state-lease-worker-owner.js";
 import type {
-  OStateLeaseAcquisition,
-  OStateLeaseIdentity,
-} from "./o-state-lease.types.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  AurotroneStateLeaseAcquisition,
+  AurotroneStateLeaseIdentity,
+} from "./aurotrone-state-lease.types.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
-export function loadOStateLeaseWorkerStore() {
-  return import("./o-state-worker-store.js");
+export function loadAurotroneStateLeaseWorkerStore() {
+  return import("./aurotrone-state-worker-store.js");
 }
 
 export async function acquireLease(
-  database: OStateLeaseDatabase,
+  database: AurotroneStateLeaseDatabase,
   input: {
-    identity: OStateLeaseIdentity;
+    identity: AurotroneStateLeaseIdentity;
     leaseMs: number;
     operationLabel: string;
     processBound?: boolean;
-    prepareCommand?: OStateLeasePreparedCommand;
+    prepareCommand?: AurotroneStateLeasePreparedCommand;
   },
   assertCurrent: () => void,
   signal?: AbortSignal,
-  captureSource?: (source: OStateLeaseNativeSource) => void,
+  captureSource?: (source: AurotroneStateLeaseNativeSource) => void,
 ) {
   if (database.options?.readOnly) {
     throw new Error("State lease acquisition requires writable storage");
@@ -52,8 +52,8 @@ export async function acquireLease(
     throw new Error("Existing-state writes require their own tracked writable connection.");
   }
   const opened =
-    database.schemaPolicy === "existing" ? undefined : openOStateDatabase(database.options);
-  const context = captureOStateWorkerContext({
+    database.schemaPolicy === "existing" ? undefined : openAurotroneStateDatabase(database.options);
+  const context = captureAurotroneStateWorkerContext({
     ...database.options,
     path: opened?.path ?? resolveLeaseDatabasePath(database),
   });
@@ -62,14 +62,14 @@ export async function acquireLease(
     context.admission.assertCurrent();
     assertCurrent();
     if (opened?.db.isTransaction) {
-      throw new OStateLeaseError("State lease acquisition requires no active transaction", {
+      throw new AurotroneStateLeaseError("State lease acquisition requires no active transaction", {
         code: "AUROTRONE_STATE_LEASE_INVALID_INPUT",
       });
     }
   };
-  const { runOStateWorkerOperation } = await loadOStateLeaseWorkerStore();
+  const { runAurotroneStateWorkerOperation } = await loadAurotroneStateLeaseWorkerStore();
   assertAdmission();
-  const result = await runOStateWorkerOperation(
+  const result = await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute(
@@ -98,27 +98,27 @@ export async function acquireLease(
   return result;
 }
 
-type LeaseWorkerOwner = ReturnType<typeof createOStateLeaseWorkerOwner>;
+type LeaseWorkerOwner = ReturnType<typeof createAurotroneStateLeaseWorkerOwner>;
 type LeaseWorkerOperation<T> = (
-  scope: Pick<SqliteWorkerStore<OStateLeaseLifecycleOperations>, "execute">,
-  identity: OStateLeaseIdentity,
+  scope: Pick<SqliteWorkerStore<AurotroneStateLeaseLifecycleOperations>, "execute">,
+  identity: AurotroneStateLeaseIdentity,
 ) => Promise<T>;
 
-export async function prepareOStateLeaseStorageRuntime(): Promise<void> {
+export async function prepareAurotroneStateLeaseStorageRuntime(): Promise<void> {
   await Promise.all([
-    loadOStateLeaseWorkerStore(),
+    loadAurotroneStateLeaseWorkerStore(),
     import("../infra/sqlite-worker-identity.js"),
   ]);
 }
 
 function admittedWorkerOperation<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   operation: LeaseWorkerOperation<T>,
   signal?: AbortSignal,
 ) {
   return async (admission: WorkerLeaseScope): Promise<T> => {
-    const { runOStateWorkerOperation } = await loadOStateLeaseWorkerStore();
-    return runOStateWorkerOperation(
+    const { runAurotroneStateWorkerOperation } = await loadAurotroneStateLeaseWorkerStore();
+    return runAurotroneStateWorkerOperation(
       context,
       (scope) => operation(scope, admission.identity),
       {
@@ -130,10 +130,10 @@ function admittedWorkerOperation<T>(
   };
 }
 
-export function createOStateLeaseWorkerStorage(
-  context: OStateWorkerContext,
+export function createAurotroneStateLeaseWorkerStorage(
+  context: AurotroneStateWorkerContext,
   processBound = false,
-  prepareCommand?: OStateLeasePreparedCommand,
+  prepareCommand?: AurotroneStateLeasePreparedCommand,
 ) {
   const storage = {
     path: context.admission.databasePath,
@@ -142,12 +142,12 @@ export function createOStateLeaseWorkerStorage(
       context.admission.assertCurrent();
     },
     async withRetainedStartup<T>(
-      operation: (startupContext: OStateWorkerContext) => Promise<T>,
+      operation: (startupContext: AurotroneStateWorkerContext) => Promise<T>,
       assertCurrent: () => void,
     ): Promise<T> {
       assertCurrent();
-      const { runOStateWorkerOperation } = await loadOStateLeaseWorkerStore();
-      return runOStateWorkerOperation(context, () => operation(context), { assertCurrent });
+      const { runAurotroneStateWorkerOperation } = await loadAurotroneStateLeaseWorkerStore();
+      return runAurotroneStateWorkerOperation(context, () => operation(context), { assertCurrent });
     },
     acquire(
       owner: LeaseWorkerOwner,
@@ -155,7 +155,7 @@ export function createOStateLeaseWorkerStorage(
       operationLabel: string,
       signal?: AbortSignal,
       observeExpiry = false,
-    ): Promise<OStateLeaseAcquisition> {
+    ): Promise<AurotroneStateLeaseAcquisition> {
       return owner.runLifecycle(
         "acquire",
         admittedWorkerOperation(
@@ -217,13 +217,13 @@ export function createOStateLeaseWorkerStorage(
         signal: AbortSignal;
         onLost(error: unknown): void;
       },
-    ): ReturnType<typeof startOStateLeaseTimer> & {
+    ): ReturnType<typeof startAurotroneStateLeaseTimer> & {
       verify(): Promise<number>;
       renew(): Promise<number>;
     } {
       const renew = () =>
         storage.renew(owner, params.leaseMs, params.operationLabel, params.signal);
-      const timer = startOStateLeaseTimer({
+      const timer = startAurotroneStateLeaseTimer({
         identity: params.identity,
         observation: params.observation,
         leaseMs: params.leaseMs,
@@ -237,7 +237,7 @@ export function createOStateLeaseWorkerStorage(
             return;
           }
           if (
-            (error instanceof OStateLeaseError &&
+            (error instanceof AurotroneStateLeaseError &&
               error.code === "AUROTRONE_STATE_LEASE_LOST") ||
             Number(Atomics.load(params.observation, leaseHeartbeatState.expiresAt)) <= Date.now()
           ) {
@@ -254,7 +254,7 @@ export function createOStateLeaseWorkerStorage(
     },
     release(owner: LeaseWorkerOwner, operationLabel: string): Promise<void> {
       return owner.runLifecycle("release", async (admission) => {
-        const { openOStateWorkerCleanupStore } = await loadOStateLeaseWorkerStore();
+        const { openAurotroneStateWorkerCleanupStore } = await loadAurotroneStateLeaseWorkerStore();
         const expectedIdentity = context.admission.identity;
         admission.assertCurrent();
         const cleanupContext = {
@@ -262,7 +262,7 @@ export function createOStateLeaseWorkerStorage(
           existingSchemaPath: context.existingSchemaPath,
           stateIntegrity: context.stateIntegrity,
         };
-        const store = await openOStateWorkerCleanupStore(
+        const store = await openAurotroneStateWorkerCleanupStore(
           storage.path,
           cleanupContext,
           admission.assertCurrent,

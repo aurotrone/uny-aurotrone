@@ -7,7 +7,7 @@ read_when:
   - You need Gateway RPC bound to the same person and grant as a remote UI
 ---
 
-`o/plugin-sdk/gateway-ingress` exports principal-bound Control UI transport,
+`aurotrone/plugin-sdk/gateway-ingress` exports principal-bound Control UI transport,
 Gateway RPC, and `GatewayControlUiIngressError`. The host supplies the
 optional `controlUiIngress` factory on a plugin's service context, only for
 bundled plugins and verified official installations admitted by the plugin
@@ -26,7 +26,7 @@ The factory capability version is separate from the Gateway wire protocol.
 import type {
   GatewayControlUiIngressFactoryV2,
   GatewayIngressPrincipal,
-} from "o/plugin-sdk/gateway-ingress";
+} from "aurotrone/plugin-sdk/gateway-ingress";
 
 async function openRemoteUi(
   factory: GatewayControlUiIngressFactoryV2 | undefined,
@@ -214,7 +214,7 @@ checks, but never issues a reusable device token in ingress `hello`, at any
 ceiling. Reconnects use the same signed key and the current grant. An existing
 device ID with a different public key is refused, never auto-approved.
 
-Ingress-served documents carry `data-o-remote-ingress="true"`. The embedded
+Ingress-served documents carry `data-aurotrone-remote-ingress="true"`. The embedded
 UI stays connected to the Gateway serving the document, requests the handle's
 effective scope ceiling, and ignores stored device tokens and shared, bootstrap,
 and native credentials. It never stores an ingress device token or warm-admits

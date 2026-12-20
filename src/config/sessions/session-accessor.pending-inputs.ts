@@ -18,7 +18,7 @@ import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contrac
 import { cancelSelfSnoozeForUserInput } from "../../sessions/session-self-snooze.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { rethrowIncognitoSessionError } from "../../state/incognito-session-error.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import {
   preparePendingInputRequest,
   resolveCommittedPendingInputRequestHash,
@@ -120,7 +120,7 @@ function ownerReceipt(
   queuedReplay?: true,
 ): SessionPendingInputReceipt {
   const message = parseSessionPendingInputMessage(owner.messageJson);
-  owner.requesterOrigin ??= decodeRequesterOrigin(message["__o"]?.requesterOrigin);
+  owner.requesterOrigin ??= decodeRequesterOrigin(message["__aurotrone"]?.requesterOrigin);
   const receipt: SessionPendingInputReceipt = {
     get state() {
       return !queuedReplay && (owner.consumed || owner.sources?.every((source) => source.consumed))
@@ -194,9 +194,9 @@ export function bindSessionPendingInputSources(
   );
   const collectedMessage = { ...message };
   if (clients.length) {
-    collectedMessage["__o"] = {
-      ...message["__o"],
-      transport: { ...asOptionalRecord(message["__o"]?.transport), clients },
+    collectedMessage["__aurotrone"] = {
+      ...message["__aurotrone"],
+      transport: { ...asOptionalRecord(message["__aurotrone"]?.transport), clients },
     };
   }
   const messageJson = JSON.stringify(sanitizeTranscriptMessageForStorage(collectedMessage));
@@ -292,7 +292,7 @@ export function stageSessionPendingInput(
       return inputActor ? accept() : store.withAdmission(accept, admission !== undefined);
     };
     return admission
-      ? runOAgentWriteAdmission(toDatabaseOptions(admission), stage)
+      ? runAurotroneAgentWriteAdmission(toDatabaseOptions(admission), stage)
       : stage();
   });
 }

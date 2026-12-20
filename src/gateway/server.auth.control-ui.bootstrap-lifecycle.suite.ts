@@ -27,10 +27,10 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
       await import("../shared/device-bootstrap-profile.js");
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-node-retry-",
+      "aurotrone-bootstrap-node-retry-",
     );
     const client = {
-      id: "o-ios",
+      id: "aurotrone-ios",
       displayName: "Test iPhone",
       version: "2026.3.30",
       platform: "iOS 26.3.1",
@@ -151,10 +151,10 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
     const { listDevicePairing, rejectDevicePairing } = await import("../infra/device-pairing.js");
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-node-reject-",
+      "aurotrone-bootstrap-node-reject-",
     );
     const client = {
-      id: "o-android",
+      id: "aurotrone-android",
       version: "2026.3.30",
       platform: "Android 16",
       mode: "node",
@@ -231,11 +231,11 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, client } = await createOperatorIdentityFixture(
-      "o-bootstrap-reconcile-fail-",
+      "aurotrone-bootstrap-reconcile-fail-",
     );
     const nodeClient = {
       ...client,
-      id: "o-android",
+      id: "aurotrone-android",
       mode: "node",
     };
 
@@ -310,10 +310,10 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-role-upgrade-",
+      "aurotrone-bootstrap-role-upgrade-",
     );
     const client = {
-      id: "o-ios",
+      id: "aurotrone-ios",
       version: "2026.3.30",
       platform: "iOS 26.3.1",
       mode: "node",

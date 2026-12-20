@@ -2,7 +2,7 @@ import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCanvasDocument } from "../canvas/documents.js";
 import { saveMediaBuffer } from "../media/store.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
 import { collectPublicSessionAttachments } from "./control-ui-public-session-attachments.js";
 import { serveControlUiPublicSessionMedia } from "./control-ui-public-session-media.js";
@@ -45,7 +45,7 @@ const gates: ReturnType<typeof createControlUiPublicSessionRequestGate>[] = [];
 function message(data = png.toString("base64")) {
   return {
     role: "user",
-    __o: { id: "entry-1" },
+    __aurotrone: { id: "entry-1" },
     content: [{ type: "image", data, mimeType: "image/png", fileName: "diagram.png" }],
   };
 }
@@ -86,7 +86,7 @@ async function request(
 }
 
 function storedMedia(media: unknown[]) {
-  return { role: "user", __o: { id: "entry-1", media } };
+  return { role: "user", __aurotrone: { id: "entry-1", media } };
 }
 
 beforeEach(() => {
@@ -104,7 +104,7 @@ afterEach(() => {
 
 describe("public session media", () => {
   it("serves saved script-only widgets with an opaque sandbox and conditional responses", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const html = "<!doctype html><p>Shared chart</p><script>document.title = 'Chart'</script>";
       const document = await createCanvasDocument({ html, cspSandbox: "scripts" });
       const gate = createControlUiPublicSessionRequestGate();
@@ -145,7 +145,7 @@ describe("public session media", () => {
   });
 
   it("requires a publication receipt and script-only document even for an existing widget", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const document = await createCanvasDocument({ html: "<p>Private chart</p>" });
       resolveWidgetToken.mockResolvedValue({ locator, docId: document.id });
       const query = "widget=v1.widget";
@@ -164,7 +164,7 @@ describe("public session media", () => {
   });
 
   it("uses only the document bound to a widget token and rejects attempts to select another", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const a = await createCanvasDocument({ html: "<p>A</p>", cspSandbox: "scripts" });
       const b = await createCanvasDocument({ html: "<p>B</p>", cspSandbox: "scripts" });
       resolveWidgetToken.mockResolvedValue({ locator, docId: a.id });
@@ -179,7 +179,7 @@ describe("public session media", () => {
   });
 
   it("rechecks publication after reading a widget before sending its response", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const document = await createCanvasDocument({
         html: "<p>Revoked</p>",
         cspSandbox: "scripts",
@@ -224,7 +224,7 @@ describe("public session media", () => {
   });
 
   it("reads user attachments through the managed inbound media owner", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const save = (directory: string, name: string) =>
         saveMediaBuffer(png, "image/png", directory, MAX_IMAGE_BYTES, name);
       const saved = await save("inbound", "upload.png");
@@ -250,7 +250,7 @@ describe("public session media", () => {
       { ...message(), display: false },
       { ...message(), role: "custom" },
       { ...message(), content: [{ type: "text", text: "private tool result" }] },
-      { ...message(), __o: { id: "different-entry" } },
+      { ...message(), __aurotrone: { id: "different-entry" } },
     ]) {
       readMessage.mockResolvedValue(value);
       const response = await request();
@@ -283,7 +283,7 @@ describe("public session media", () => {
       collectPublicSessionAttachments({
         role: "toolResult",
         content: [{ type: "attachment", attachment: { kind: "document", name: "private.log" } }],
-        __o: { media: [{ kind: "document", fileName: "private.pdf" }] },
+        __aurotrone: { media: [{ kind: "document", fileName: "private.pdf" }] },
       }),
     ).toEqual([]);
   });
@@ -296,7 +296,7 @@ describe("public session media", () => {
           null,
           { type: "attachment", attachment: { kind: "document", label: "generated.pdf" } },
         ],
-        __o: {
+        __aurotrone: {
           id: "entry-2",
           media: [
             null,

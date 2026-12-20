@@ -95,7 +95,7 @@ describe("publication upload visibility", () => {
       expect(calls).toEqual(
         Array.from(
           { length: scenario === "missing" ? 5 : scenario === "forbidden" ? 1 : 2 },
-          () => ["api", "repos/o/o/actions/artifacts/456"],
+          () => ["api", "repos/aurotrone/aurotrone/actions/artifacts/456"],
         ),
       );
       const delays = existsSync(delaysPath)

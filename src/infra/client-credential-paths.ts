@@ -2,9 +2,9 @@ import path from "node:path";
 import { resolveStateDir } from "../config/state-dir.js";
 import {
   resolveDatabasePath,
-  resolveOStateDirForDatabasePath,
-  resolveOStateSqlitePath,
-} from "../state/o-state-db.paths.js";
+  resolveAurotroneStateDirForDatabasePath,
+  resolveAurotroneStateSqlitePath,
+} from "../state/aurotrone-state-db.paths.js";
 
 export function resolveClientCredentialStorePath(env: NodeJS.ProcessEnv): string {
   return path.join(resolveStateDir(env), "client", "credentials.sqlite");
@@ -42,7 +42,7 @@ export function resolveStateClientCredentialEnvironment(options: {
   const pathname = resolveDatabasePath({ path: options.path });
   const env = {
     ...options.env,
-    AUROTRONE_STATE_DIR: resolveOStateDirForDatabasePath(pathname),
+    AUROTRONE_STATE_DIR: resolveAurotroneStateDirForDatabasePath(pathname),
   };
-  return pathname === resolveOStateSqlitePath(env) ? env : undefined;
+  return pathname === resolveAurotroneStateSqlitePath(env) ? env : undefined;
 }

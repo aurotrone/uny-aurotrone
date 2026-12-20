@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveBundledCompatActivationInputs } from "./activation-context.js";
 import { resolveEffectivePluginActivationState } from "./config-state.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
@@ -7,7 +7,7 @@ import type { PluginManifestContractListKey, PluginManifestRecord } from "./mani
 import { createPluginIdScopeSet } from "./plugin-scope.js";
 
 export function resolveEnabledBundledManifestContractPlugins(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   onlyPluginIds?: readonly string[];

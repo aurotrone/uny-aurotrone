@@ -1,4 +1,4 @@
-import { mergePairLoopGuardConfig } from "o/plugin-sdk/pair-loop-guard-runtime";
+import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
 import type { ClickClackGroupConfig } from "./types.js";
 
 export function resolveClickClackGroupPolicy(params: {

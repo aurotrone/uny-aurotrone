@@ -6,7 +6,7 @@ read_when:
 title: "Zalo personal plugin"
 ---
 
-The zalouser plugin adds unofficial Zalo Personal support to O. It uses
+The zalouser plugin adds unofficial Zalo Personal support to Aurotrone. It uses
 native `zca-js` to automate a normal Zalo user account. No external
 `zca`/`openzca` CLI binary is required.
 

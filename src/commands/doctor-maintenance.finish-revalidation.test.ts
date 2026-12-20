@@ -42,13 +42,13 @@ import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import {
   snapshotSourceFamily,
   writeUnreadableNewerStateSchema,
-} from "../state/o-database-preflight.test-support.js";
-import { createDanglingSkillWorkshopReviewIndex } from "../state/o-state-db-corruption.test-support.js";
+} from "../state/aurotrone-database-preflight.test-support.js";
+import { createDanglingSkillWorkshopReviewIndex } from "../state/aurotrone-state-db-corruption.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { doctorMaintenanceTestEnv } from "./doctor-maintenance.admission.test-support.js";
@@ -98,7 +98,7 @@ vi.mock("../cli/daemon-cli/restart-health.js", async (importOriginal) => ({
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 useDoctorMaintenanceRuntimeDirectory(() => {
-  mocks.nativeRuntimeDir = tempDirs.make("o-doctor-finish-runtime-");
+  mocks.nativeRuntimeDir = tempDirs.make("aurotrone-doctor-finish-runtime-");
   return mocks.nativeRuntimeDir;
 });
 let gatewayPort: TestPortClaim;
@@ -135,7 +135,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   try {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   } finally {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -180,7 +180,7 @@ async function runDoctorFinishForStoppedUnit(
     | "consumed"
     | "released-during-inspection" = "owned",
 ) {
-  const home = tempDirs.make("o-doctor-finish-");
+  const home = tempDirs.make("aurotrone-doctor-finish-");
   return await withEnvAsync(
     {
       ...doctorMaintenanceTestEnv,
@@ -194,8 +194,8 @@ async function runDoctorFinishForStoppedUnit(
         scenario === "gateway-lifecycle-contended" ||
         scenario === "legacy-gateway-lifecycle-contended";
       if (boundedInspection) {
-        openOStateDatabase();
-        closeOStateDatabaseForTest();
+        openAurotroneStateDatabase();
+        closeAurotroneStateDatabaseForTest();
       }
       let runId: string | undefined;
       if (continuation) {
@@ -231,8 +231,8 @@ async function runDoctorFinishForStoppedUnit(
         if (lateRun) {
           finishUpdateRun(lateRun.runId, { status: "skipped" });
         }
-        const pathname = openOStateDatabase().path;
-        closeOStateDatabaseForTest();
+        const pathname = openAurotroneStateDatabase().path;
+        closeAurotroneStateDatabaseForTest();
         if (scenario === "gateway-lifecycle-contended") {
           using db = new DatabaseSync(pathname);
           const startedAt = getFileLockProcessStartTime(process.pid);
@@ -256,7 +256,7 @@ async function runDoctorFinishForStoppedUnit(
               },
               port: gatewayPort.port,
               mode: "supervised",
-              supervisor: { kind: "systemd", name: "o-gateway.service" },
+              supervisor: { kind: "systemd", name: "aurotrone-gateway.service" },
             }),
             now,
             now,
@@ -316,7 +316,7 @@ async function runDoctorFinishForStoppedUnit(
       const command = {
         programArguments: [
           process.execPath,
-          path.join(process.cwd(), "o.mjs"),
+          path.join(process.cwd(), "aurotrone.mjs"),
           "gateway",
           "--port",
           String(gatewayPort.port),
@@ -450,7 +450,7 @@ async function runDoctorFinishForStoppedUnit(
         vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
       }
       const { runtime, logs } = createCapturingTestRuntime();
-      const databasePath = path.join(home, ".aurotrone", "state", "o.sqlite");
+      const databasePath = path.join(home, ".aurotrone", "state", "aurotrone.sqlite");
       let competingMaintenance: ReturnType<typeof acquireGatewayStateOwnerFile> | undefined;
       let refusedMaintenance = false;
       if (scenario === "restoration-maintenance") {
@@ -639,11 +639,11 @@ it.each([
 it.each(process.platform === "win32" ? ["0600"] : ["0600", "0444"])(
   "refuses offline Doctor repair of a newer schema without recommending repair or changing files (mode %s)",
   async (mode) => {
-    const stateDir = tempDirs.make("o-doctor-newer-schema-");
+    const stateDir = tempDirs.make("aurotrone-doctor-newer-schema-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-    const databasePath = openOStateDatabase().path;
-    await closeOStateDatabaseAsync();
+    const databasePath = openAurotroneStateDatabase().path;
+    await closeAurotroneStateDatabaseAsync();
     writeUnreadableNewerStateSchema(databasePath);
     fs.chmodSync(databasePath, Number.parseInt(mode, 8));
     const beforeMode = fs.statSync(databasePath).mode;

@@ -3,7 +3,7 @@ import type { Server } from "node:http";
 import { assert, expect } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import {
   createGatewaySchedulerClock,
@@ -18,21 +18,21 @@ import type {
   GatewayControlUiIngressV2,
 } from "../plugins/gateway-ingress.types.js";
 import { createLazyPluginRuntime } from "../plugins/loader-module-runtime.js";
-import type { OPluginDefinition } from "../plugins/plugin-definition.types.js";
-import type { OPluginServiceContextV2, OPluginServiceV2 } from "../plugins/types.js";
+import type { AurotronePluginDefinition } from "../plugins/plugin-definition.types.js";
+import type { AurotronePluginServiceContextV2, AurotronePluginServiceV2 } from "../plugins/types.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import {
   createPluginGatewayMethodDescriptor,
   type GatewayMethodDescriptor,
 } from "./methods/descriptor.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import { createIdRelayMember } from "./remote-control-ui-id-member.test-support.js";
 import {
@@ -82,7 +82,7 @@ export async function createIngressPerson(
 }
 
 const { default: mcpRelayPlugin } = await loadBundledPluginFacade<{
-  default: Required<Pick<OPluginDefinition, "register">>;
+  default: Required<Pick<AurotronePluginDefinition, "register">>;
 }>({ pluginId: "mcp-relay", artifactBasename: "index.js" });
 
 type RelayFrame = {
@@ -152,12 +152,12 @@ export class McpRelayTestSocket extends EventEmitter {
 
 export async function expectMcpRelayPrincipalAuthority(params: {
   factory: GatewayControlUiIngressFactoryV2;
-  state: OTestState;
+  state: AurotroneTestState;
   context: GatewayRequestContext;
-  config: OConfig;
+  config: AurotroneConfig;
   sharedToken: string;
   ownerSessionKey: string;
-  configure: (config: OConfig, auth: ResolvedGatewayAuth) => Promise<void>;
+  configure: (config: AurotroneConfig, auth: ResolvedGatewayAuth) => Promise<void>;
   openOptions: GatewayControlUiIngressOpenOptionsV2;
   clients: GatewayClientRegistry;
   openRemote: (handle: GatewayControlUiIngressV2) => Promise<Peer>;
@@ -180,7 +180,7 @@ export async function expectMcpRelayPrincipalAuthority(params: {
     const auth: ResolvedGatewayAuth = profileId
       ? { mode: "trusted-proxy", trustedProxy: TRUSTED_PROXY, allowTailscale: false }
       : { mode: "token", token: params.sharedToken, allowTailscale: false };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...params.config,
       gateway: {
         ...params.config.gateway,
@@ -243,7 +243,7 @@ export async function expectMcpRelayPrincipalAuthority(params: {
         ).openKeyedStoreV2;
         const methods: GatewayMethodDescriptor[] = [];
         const errors: string[] = [];
-        let service: OPluginServiceV2 | undefined;
+        let service: AurotronePluginServiceV2 | undefined;
         const api = createTestPluginApi({
           config,
           runtime,
@@ -265,7 +265,7 @@ export async function expectMcpRelayPrincipalAuthority(params: {
         });
         mcpRelayPlugin.register(api);
         assert(service, "MCP relay did not register its service");
-        const context: OPluginServiceContextV2 = {
+        const context: AurotronePluginServiceContextV2 = {
           config,
           stateDir: params.state.stateDir,
           logger: api.logger,
@@ -305,7 +305,7 @@ export async function expectMcpRelayPrincipalAuthority(params: {
           receive("challenge", {
             protocol: 1,
             nonce: Buffer.alloc(32, 7).toString("base64url"),
-            relay: "mcp.o.ai",
+            relay: "mcp.aurotrone.ai",
           });
           await next({ type: "hello", protocol: 1 });
           receive("ready", {
@@ -439,7 +439,7 @@ export async function expectMcpRelayPrincipalAuthority(params: {
             }
           }
           await serving;
-          expect(Buffer.concat(chunks).toString()).toContain('data-o-remote-ingress="true"');
+          expect(Buffer.concat(chunks).toString()).toContain('data-aurotrone-remote-ingress="true"');
           const openSocket = (sid: string) =>
             receive("ui.ws.open", {
               sid,

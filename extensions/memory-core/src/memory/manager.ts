@@ -1,23 +1,23 @@
-import type { AcquireConfiguredProviderLocalService } from "o/plugin-sdk/embedding-providers";
-import { formatErrorMessage, toErrorObject } from "o/plugin-sdk/error-runtime";
+import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
+import { formatErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createSubsystemLogger,
   resolveAgentWorkspaceDir,
   resolveMemorySearchConfig,
   resolveUserPath,
-  type OConfig,
+  type AurotroneConfig,
   type ResolvedMemorySearchConfig,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import {
   warnPluginSdkDeprecation,
   type MemoryProviderStatus,
   type MemorySearchManager,
   type MemorySyncParams,
   type MemoryWorkspaceFiles,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import type { openOAgentSqliteWorkerStoreV2 } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import type { openAurotroneAgentSqliteWorkerStoreV2 } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { getMemoryManagerLifecycle, markMemoryIndexingLive } from "./lifecycle.js";
 import { runMemoryStatus } from "./manager-cpu-worker-runtime.js";
 import { captureMemoryDatabaseWriteOptions } from "./manager-database-admission.js";
@@ -73,7 +73,7 @@ export class MemoryIndexManager extends MemorySearchOrchestration implements Mem
     return this.backgroundRunner(run);
   };
   protected override readonly memoryFiles?: MemoryWorkspaceFiles;
-  protected readonly cfg: OConfig;
+  protected readonly cfg: AurotroneConfig;
   protected readonly agentId: string;
   protected readonly workspaceDir: string;
   protected readonly settings: ResolvedMemorySearchConfig;
@@ -96,7 +96,7 @@ export class MemoryIndexManager extends MemorySearchOrchestration implements Mem
 
   static async get(params: {
     memoryFiles?: MemoryWorkspaceFiles;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     purpose?: MemoryIndexManagerPurpose;
     inspectSources?: boolean;
@@ -228,7 +228,7 @@ export class MemoryIndexManager extends MemorySearchOrchestration implements Mem
     memoryFiles?: MemoryWorkspaceFiles;
     managerRegistry: MemoryManagerRegistry<MemoryIndexManager>;
     cacheKey: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     workspaceDir: string;
     settings: ResolvedMemorySearchConfig;
@@ -238,7 +238,7 @@ export class MemoryIndexManager extends MemorySearchOrchestration implements Mem
     acquireLocalService?: AcquireConfiguredProviderLocalService;
     runInBackgroundContext?: MemoryCoreRuntimeHost["runInBackgroundContext"];
     maintenanceSource?: MemoryIndexManager;
-    databaseOptions: Parameters<typeof openOAgentSqliteWorkerStoreV2>[0] & { path: string };
+    databaseOptions: Parameters<typeof openAurotroneAgentSqliteWorkerStoreV2>[0] & { path: string };
     publishedDatabase: MemoryIndexDatabase;
   }) {
     super(

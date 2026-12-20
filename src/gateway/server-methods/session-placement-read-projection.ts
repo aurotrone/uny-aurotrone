@@ -4,7 +4,7 @@ import type { GatewayStoredSessionTarget } from "../../config/sessions/combined-
 import { selectBySessionId } from "../../config/sessions/session-entry-view.js";
 import type { SessionRowDatabaseFacts } from "../../config/sessions/session-row-facts.types.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   getRpcSourceForGateway,
   hasRpcSource,
@@ -30,7 +30,7 @@ import { canRedispatchFailedWorkerPlacement } from "../worker-environments/sessi
 import type { GatewayContextResolver } from "./types.js";
 
 export function readSessionRowFacts(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: Pick<GatewayStoredSessionTarget, "agentId" | "storeTarget"> & { key: string };
   entry: SessionEntry;
   preparedRuntimeOwnership?: AgentHarnessSessionRuntimeOwnership | null;
@@ -122,7 +122,7 @@ export function readSessionRowFacts(params: {
   };
   let placementFacts = readPlacementFacts();
   let activitySummaryWatermark = params.databaseFacts.activitySummaryWatermark;
-  const readActivitySummary = (cfg: OConfig) => {
+  const readActivitySummary = (cfg: AurotroneConfig) => {
     const summary = projectSessionActivitySummary({
       key,
       agentId,
@@ -170,7 +170,7 @@ export function readSessionRowFacts(params: {
       );
     },
     refreshActivitySummary(
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       databaseFacts?: Pick<SessionRowDatabaseFacts, "activitySummaryWatermark">,
     ) {
       if (databaseFacts) {

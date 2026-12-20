@@ -22,15 +22,15 @@ import {
 } from "../plugins/plugin-command-runtime.js";
 import { readModelPromptProjection } from "../sessions/user-turn-transcript.message.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
 const PLUGIN_ID = "recall-commands";
 const PLUGIN_SOURCE = `module.exports = { id: "${PLUGIN_ID}", register(api) {
   const handler = async (ctx) => {
-    globalThis.oRecallRuns = (globalThis.oRecallRuns ?? 0) + 1;
-    await globalThis.oRecallGate?.promise;
+    globalThis.aurotroneRecallRuns = (globalThis.aurotroneRecallRuns ?? 0) + 1;
+    await globalThis.aurotroneRecallGate?.promise;
     const subagents = ctx.runtimeContext?.subagents !== undefined;
     return { continueAgent: { prompt: "RECALL_PROMPT " + (ctx.args ?? "") + " subagents=" + subagents } };
   };
@@ -46,8 +46,8 @@ const PLUGIN_SOURCE = `module.exports = { id: "${PLUGIN_ID}", register(api) {
 } };`;
 
 declare global {
-  var oRecallRuns: number | undefined;
-  var oRecallGate: { promise: Promise<void> } | undefined;
+  var aurotroneRecallRuns: number | undefined;
+  var aurotroneRecallGate: { promise: Promise<void> } | undefined;
 }
 
 function userRows(sessionKey: string) {
@@ -80,10 +80,10 @@ it(
   "continues plugin commands into the agent turn, keeps committed input, and re-authorizes native continuations",
   { timeout: 150_000 },
   async () => {
-    const pluginDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-recall-plugin-"));
+    const pluginDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-recall-plugin-"));
     const pluginFile = path.join(pluginDir, "index.cjs");
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },
@@ -101,7 +101,7 @@ it(
     );
     await fs.writeFile(pluginFile, PLUGIN_SOURCE);
     try {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           label: "plugin-command-continuation",
           env: {
@@ -298,8 +298,8 @@ it(
                   channelTurn({ body: message, sessionKey: nativeSession, authorized: true }),
               });
 
-              expect(globalThis.oRecallRuns).toBe(3);
-              const runsBefore = globalThis.oRecallRuns;
+              expect(globalThis.aurotroneRecallRuns).toBe(3);
+              const runsBefore = globalThis.aurotroneRecallRuns;
               const requestsBefore = fixture.requests.length;
               const unauthorized = await native({
                 body: "/recall delta",
@@ -313,13 +313,13 @@ it(
               expect(unauthorized.delivered).toEqual([
                 expect.objectContaining({ text: "⚠️ This command requires authorization." }),
               ]);
-              expect(globalThis.oRecallRuns).toBe(runsBefore);
+              expect(globalThis.aurotroneRecallRuns).toBe(runsBefore);
               expect(fixture.requests).toHaveLength(requestsBefore);
 
               const gate = createDeferredCore();
-              globalThis.oRecallGate = gate;
+              globalThis.aurotroneRecallGate = gate;
               const released = (async () => {
-                await expect.poll(() => globalThis.oRecallRuns).toBe((runsBefore ?? 0) + 1);
+                await expect.poll(() => globalThis.aurotroneRecallRuns).toBe((runsBefore ?? 0) + 1);
                 gate.resolve();
               })();
               const revoked = await native({
@@ -328,7 +328,7 @@ it(
                 executeAuthorized: true,
                 turnAuthorized: false,
               }).finally(() => {
-                globalThis.oRecallGate = undefined;
+                globalThis.aurotroneRecallGate = undefined;
               });
               await released;
               expect(revoked.executed.continueAgent).toEqual({
@@ -347,8 +347,8 @@ it(
         },
       );
     } finally {
-      globalThis.oRecallRuns = undefined;
-      globalThis.oRecallGate = undefined;
+      globalThis.aurotroneRecallRuns = undefined;
+      globalThis.aurotroneRecallGate = undefined;
       await fs.rm(pluginDir, { recursive: true, force: true });
     }
   },

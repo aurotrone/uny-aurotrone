@@ -400,7 +400,7 @@ function createServerMcpRuntime(
         const ClientType = nativeContext ? Client : SessionMcpClient;
         const client = new ClientType(
           {
-            name: "o-bundle-mcp",
+            name: "aurotrone-bundle-mcp",
             version: "0.0.0",
           },
           {

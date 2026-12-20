@@ -8,7 +8,7 @@ import {
   normalizeStaticProviderModelIdWithPolicies,
 } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveManifestModelIdNormalizationPolicies } from "../plugins/manifest-model-id-normalization.js";
 import { modelKey, stripRedundantProviderPrefix } from "../shared/model-key.js";
 import { resolveConfiguredSelfPrefixedModelId } from "./configured-provider-model.js";
@@ -21,7 +21,7 @@ import { normalizeProviderModelIdWithRuntime } from "./provider-model-normalizat
 
 const OPENROUTER_AUTO_COMPAT_ALIAS = "openrouter:auto";
 type ConfiguredModelRefNormalizeOptions = ModelRefNormalizeOptions & {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   allowShortenedConfiguredRef?: boolean;
 };
 

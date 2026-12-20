@@ -22,7 +22,7 @@ it.each(["button", "dismiss"] as const)("closes continuation from %s", (action) 
       mounted.container.querySelector<HTMLButtonElement>(".exec-approval-actions button")!.click();
     } else {
       mounted.container
-        .querySelector("o-modal-dialog")!
+        .querySelector("aurotrone-modal-dialog")!
         .dispatchEvent(new CustomEvent("modal-cancel"));
     }
     expect(onClose).toHaveBeenCalledOnce();

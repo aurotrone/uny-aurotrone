@@ -14,16 +14,16 @@ import {
   upsertPluginStateEntry,
 } from "../plugin-state/plugin-state-store.kernel.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -36,16 +36,16 @@ function fixture(
     overflowPolicy?: "reject-new" | "evict-oldest";
   } = {},
 ) {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("o-plugin-comparison-") };
+  const env = { AUROTRONE_STATE_DIR: dirs.make("aurotrone-plugin-comparison-") };
   const params = { namespace, maxEntries: 4, env, ...options };
   return {
     env,
     store: createPluginStateKeyedStore<{ count: number }>("comparison-proof", params),
     legacy: createPluginStateSyncKeyedStore<{ count: number }>("comparison-proof", params),
-    native: () => openOStateDatabase({ env }),
+    native: () => openAurotroneStateDatabase({ env }),
     seed(key: string, valueJson: string, createdAt: number, expiresAt: number | null) {
       upsertPluginStateEntry(
-        openOStateDatabase({ env }).db,
+        openAurotroneStateDatabase({ env }).db,
         bindPluginStateEntry({
           pluginId: "comparison-proof",
           namespace,
@@ -226,7 +226,7 @@ describe("plugin state data-only comparison", () => {
     await expect(
       f.store.compareAndApply("other", observed.comparison, keep()),
     ).rejects.toMatchObject({ code: "PLUGIN_STATE_INVALID_INPUT" });
-    f.env.AUROTRONE_STATE_DIR = dirs.make("o-plugin-retarget-");
+    f.env.AUROTRONE_STATE_DIR = dirs.make("aurotrone-plugin-retarget-");
     await f.store.register("counter", { count: 1 });
     await expect(
       f.store.compareAndApply("counter", observed.comparison, keep()),
@@ -251,7 +251,7 @@ describe("plugin state data-only comparison", () => {
     const f = fixture("keep-ownership");
     await f.store.register("counter", { count: 1 });
     const observed = await f.store.observe("counter");
-    claimOStateOwnership("comparison-owner", {
+    claimAurotroneStateOwnership("comparison-owner", {
       env: { ...f.env, AUROTRONE_SUPERVISOR_MODE: "external" },
     });
     for (const operation of ["update", "delete"] as const) {

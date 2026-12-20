@@ -1,7 +1,7 @@
 import {
   sameScheduleLineage,
   type ScheduleLineage,
-} from "../../gateway/o-id/schedule-lineage.js";
+} from "../../gateway/aurotrone-id/schedule-lineage.js";
 import {
   decodeGatewayOperatorRecoverySource,
   type OperatorRunRecoverySnapshot,
@@ -9,9 +9,9 @@ import {
 import type { CronStoredJob } from "../types.js";
 import { isJobEnabled } from "./jobs-scheduling.js";
 
-export type OIdScheduleLineage = ScheduleLineage;
+export type AurotroneIdScheduleLineage = ScheduleLineage;
 export type ScheduledWorkImpact = (
-  lineage: OIdScheduleLineage,
+  lineage: AurotroneIdScheduleLineage,
 ) => { enabled: number; disabled: number } | null;
 
 function cronStreamRequester(job: CronStoredJob) {
@@ -27,7 +27,7 @@ export function requiresCronRecreation(job: CronStoredJob) {
 }
 
 export function suspendedCronProfile(job: CronStoredJob) {
-  if (!job.AurotroneIdSuspension) {
+  if (!job.openAuroIdSuspension) {
     return undefined;
   }
   const stream = cronStreamRequester(job);
@@ -42,13 +42,13 @@ export function suspendedCronProfile(job: CronStoredJob) {
   return profile;
 }
 
-export function matchesOIdJob(job: CronStoredJob, lineage: OIdScheduleLineage) {
+export function matchesAurotroneIdJob(job: CronStoredJob, lineage: AurotroneIdScheduleLineage) {
   function matches(snapshot: OperatorRunRecoverySnapshot) {
-    const authority = snapshot.oIdPrincipal?.authority;
+    const authority = snapshot.aurotroneIdPrincipal?.authority;
     if (authority) {
       return sameScheduleLineage(authority, lineage);
     }
-    return snapshot.authPolicy?.browserOrigin?.oIdTunnel ? null : false;
+    return snapshot.authPolicy?.browserOrigin?.aurotroneIdTunnel ? null : false;
   }
   function matchesExecution() {
     if (job.operatorSource === undefined) {
@@ -75,29 +75,29 @@ export function matchesOIdJob(job: CronStoredJob, lineage: OIdScheduleLineage) {
   return execution || stream ? true : execution === null || stream === null ? null : false;
 }
 
-export function blockedByOIdReset(
+export function blockedByAurotroneIdReset(
   state: import("./state.js").CronServiceState,
   current: CronStoredJob,
   queued?: CronStoredJob,
 ) {
-  if (current.AurotroneIdSuspension || queued?.AurotroneIdSuspension) {
+  if (current.openAuroIdSuspension || queued?.openAuroIdSuspension) {
     return true;
   }
-  const lineage = state.deps.retiringOIdLineage?.();
+  const lineage = state.deps.retiringAurotroneIdLineage?.();
   return (
     lineage !== undefined &&
-    (matchesOIdJob(current, lineage) !== false ||
-      (queued !== undefined && matchesOIdJob(queued, lineage) !== false))
+    (matchesAurotroneIdJob(current, lineage) !== false ||
+      (queued !== undefined && matchesAurotroneIdJob(queued, lineage) !== false))
   );
 }
 
-export function countOIdJobs(
+export function countAurotroneIdJobs(
   jobs: readonly CronStoredJob[],
-  lineage: OIdScheduleLineage,
+  lineage: AurotroneIdScheduleLineage,
 ) {
   const counts = { enabled: 0, disabled: 0 };
   for (const job of jobs) {
-    const affected = matchesOIdJob(job, lineage);
+    const affected = matchesAurotroneIdJob(job, lineage);
     if (affected === null) {
       return null;
     }

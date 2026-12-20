@@ -1,23 +1,23 @@
 import path from "node:path";
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   ImageGenerationRequest,
   ImageGenerationProvider,
   ImageGenerationResult,
-} from "o/plugin-sdk/image-generation";
-import { extensionForMime } from "o/plugin-sdk/media-mime";
-import { splitTrailingAuthProfile } from "o/plugin-sdk/model-ref-parse";
-import { resolveIntegerOption } from "o/plugin-sdk/number-runtime";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
-import type { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { splitTrailingAuthProfile } from "aurotrone/plugin-sdk/model-ref-parse";
+import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
+import type { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
-} from "o/plugin-sdk/provider-onboard";
-import { hasConfiguredSecretInput } from "o/plugin-sdk/secret-input";
-import { isPrivateNetworkOptInEnabled } from "o/plugin-sdk/ssrf-policy";
-import { filterStringRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-onboard";
+import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { isPrivateNetworkOptInEnabled } from "aurotrone/plugin-sdk/ssrf-policy";
+import { filterStringRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   canonicalizeCodexResponsesBaseUrl,
   isOpenAICodexBaseUrl,
@@ -178,12 +178,12 @@ function hasCodexResponseTransportProfileConfigured(
   });
 }
 
-function hasExplicitOpenAIImageApiKeyConfig(cfg: OConfig | undefined): boolean {
+function hasExplicitOpenAIImageApiKeyConfig(cfg: AurotroneConfig | undefined): boolean {
   const providerConfig = cfg?.models?.providers?.openai;
   return providerConfig?.apiKey !== undefined || providerConfig?.auth === "api-key";
 }
 
-function hasDirectOpenAIImageRoute(cfg: OConfig | undefined): boolean {
+function hasDirectOpenAIImageRoute(cfg: AurotroneConfig | undefined): boolean {
   return (
     isPublicOpenAIImageBaseUrl(resolveConfiguredOpenAIImageBaseUrl(cfg)) ||
     hasExplicitOpenAIImageApiKeyConfig(cfg) ||
@@ -192,7 +192,7 @@ function hasDirectOpenAIImageRoute(cfg: OConfig | undefined): boolean {
 }
 
 function hasOpenAIImageProfileRoute(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   authStore: AuthProfileStore | undefined,
   modelAuth: OpenAIImageModelAuth,
 ): boolean {
@@ -203,7 +203,7 @@ function hasOpenAIImageProfileRoute(
   );
 }
 
-function hasExplicitDirectOpenAIImageConfig(cfg: OConfig | undefined): boolean {
+function hasExplicitDirectOpenAIImageConfig(cfg: AurotroneConfig | undefined): boolean {
   const providerConfig = cfg?.models?.providers?.openai;
   if (!providerConfig) {
     return false;
@@ -217,7 +217,7 @@ function hasExplicitDirectOpenAIImageConfig(cfg: OConfig | undefined): boolean {
   );
 }
 
-function hasChatGPTImageRouteConfig(cfg: OConfig | undefined): boolean {
+function hasChatGPTImageRouteConfig(cfg: AurotroneConfig | undefined): boolean {
   const providerConfig = cfg?.models?.providers?.openai;
   return (
     isOpenAICodexBaseUrl(resolveConfiguredOpenAIImageBaseUrl(cfg)) ||
@@ -225,7 +225,7 @@ function hasChatGPTImageRouteConfig(cfg: OConfig | undefined): boolean {
   );
 }
 
-function forceOpenAIImageApiKeyAuth(cfg: OConfig | undefined): OConfig | undefined {
+function forceOpenAIImageApiKeyAuth(cfg: AurotroneConfig | undefined): AurotroneConfig | undefined {
   if (!hasExplicitOpenAIImageApiKeyConfig(cfg)) {
     return cfg;
   }
@@ -267,7 +267,7 @@ function inferImageUploadFileName(params: {
 }
 
 async function resolveOptionalImageAuth(req: ImageGenerationRequest, apiKeyOnly = false) {
-  const { resolveApiKeyForProvider } = await import("o/plugin-sdk/provider-auth-runtime");
+  const { resolveApiKeyForProvider } = await import("aurotrone/plugin-sdk/provider-auth-runtime");
   try {
     return await resolveApiKeyForProvider({
       provider: "openai",
@@ -298,7 +298,7 @@ async function resolveCodexImageRetryModels({
   agent,
 }: ImageGenerationRequest): Promise<string[]> {
   const { buildModelAliasIndex, resolveModelRefFromString } =
-    await import("o/plugin-sdk/agent-runtime");
+    await import("aurotrone/plugin-sdk/agent-runtime");
   const selection = { cfg, agentId: agent?.id, defaultProvider: "openai" };
   const aliasIndex = buildModelAliasIndex(selection);
   const agentModel = agent ?? cfg.agents?.defaults?.model;
@@ -352,7 +352,7 @@ async function generateOpenAICodexImage(params: {
 }): Promise<ImageGenerationResult> {
   const { req, apiKey } = params;
   const timeoutMs = resolveOpenAIImageTimeoutMs(req.timeoutMs);
-  const { createSubsystemLogger: createLogger } = await import("o/plugin-sdk/logging-core");
+  const { createSubsystemLogger: createLogger } = await import("aurotrone/plugin-sdk/logging-core");
   const model = resolveOpenAIImageRequestModel(req, {
     allowTransparentDefaultReroute: true,
   });
@@ -376,9 +376,9 @@ async function generateOpenAICodexImage(params: {
     { resolveClosestSize },
     { readCodexImageGenerationResponse },
   ] = await Promise.all([
-    import("o/plugin-sdk/provider-http"),
-    import("o/plugin-sdk/image-generation"),
-    import("o/plugin-sdk/media-generation-runtime"),
+    import("aurotrone/plugin-sdk/provider-http"),
+    import("aurotrone/plugin-sdk/image-generation"),
+    import("aurotrone/plugin-sdk/media-generation-runtime"),
     import("./image-generation-codex-response.js"),
   ]);
   const inputImages = req.inputImages ?? [];
@@ -604,9 +604,9 @@ export function buildOpenAIImageGenerationRuntime(
         { readOpenAIImageGenerationResponse },
         { resolveClosestSize, resolveGeneratedImageDownloadMaxBytes },
       ] = await Promise.all([
-        import("o/plugin-sdk/provider-http"),
+        import("aurotrone/plugin-sdk/provider-http"),
         import("./image-generation-response.js"),
-        import("o/plugin-sdk/media-generation-runtime"),
+        import("aurotrone/plugin-sdk/media-generation-runtime"),
       ]);
       const isAzure = isAzureOpenAIBaseUrl(rawBaseUrl);
       const openAIProviderConfig = req.cfg?.models?.providers?.openai;

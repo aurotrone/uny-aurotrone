@@ -8,7 +8,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import {
   writePlugin,
@@ -27,7 +27,7 @@ import { getPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js"
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getSessionMcpRequestSignal } from "./agent-bundle-mcp-request-context.js";
 import { makeModel } from "./embedded-agent-runner/model.test-harness.js";
 import { createContextEngineLogicalTurnLease } from "./harness/context-engine-logical-turn.js";
@@ -102,7 +102,7 @@ vi.mock("./prepared-model-runtime.js", async (importOriginal) => {
 it.each(["BTW parent close", "BTW parent close during acquisition"])(
   "retains an acquired SQLite source through %s and replacement",
   async (mode) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "published-runtime-resources", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const pluginId = "published-runtime-provider";
@@ -191,7 +191,7 @@ module.exports = {
 };
 `,
         );
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             entries: { main: {} },
             defaults: {
@@ -341,7 +341,7 @@ async function withStaleResourceFixture(
     useEngine: (lease: PreparedModelRuntimeLease) => Promise<void>;
   }) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "stale-runtime-resources",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
@@ -372,7 +372,7 @@ async function withStaleResourceFixture(
         );
         return rootDir;
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: {}, sibling: {} },
           defaults: {
@@ -516,7 +516,7 @@ it("preserves an unaffected agent's retained resources until that scope becomes 
 });
 
 it("borrows global startup instances across workspaces without borrowing shadowed sources", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "prepared-startup-shadow", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const id = "global-startup-provider";
@@ -525,7 +525,7 @@ it("borrows global startup instances across workspaces without borrowing shadowe
         dir: state.path("global-plugin"),
         registration: 'api.registerProvider({ id: "selected", label: "Selected", auth: [] });',
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { model: "selected/model" } },
         plugins: {
           allow: [id],

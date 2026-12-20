@@ -8,7 +8,7 @@ import {
   resolveAgentIdFromSessionKey,
   toAgentStoreSessionKey,
 } from "../../routing/session-key.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { collectCanonicalSessionLookupKeys } from "./main-session-key.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -94,7 +94,7 @@ export { resolveSessionEntryCandidateTargetForRuntime } from "./session-entry-ca
 
 function resolveLogicalSessionStoreCandidates(params: {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): SessionStoreTarget[] {
   const storeConfig = params.cfg.session?.store;

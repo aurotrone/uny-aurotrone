@@ -13,7 +13,7 @@ export const preparation = {
     enabledPluginIds: [],
     workerBundleHash: "e".repeat(64),
     workerArchiveSha256: "f".repeat(64),
-    oVersion: "synthetic",
+    aurotroneVersion: "synthetic",
     protocolFeatures: [],
   },
 };
@@ -43,7 +43,7 @@ export function checkedFrozenText(text: string, description: string, sha256: str
 export function agentV19Schema(): string {
   const sql = fs
     .readFileSync(
-      new URL("../../test/fixtures/sqlite/o-agent-schema-v21.sql", import.meta.url),
+      new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v21.sql", import.meta.url),
       "utf8",
     )
     .replace(/^-- Legacy ACP provenance is private import evidence.*\n/mu, "")
@@ -69,7 +69,7 @@ export function agentV19Schema(): string {
 
 export function stateV24Schema(): string {
   let sql = fs.readFileSync(
-    new URL("../../test/fixtures/sqlite/o-state-schema-v35.sql", import.meta.url),
+    new URL("../../test/fixtures/sqlite/aurotrone-state-schema-v35.sql", import.meta.url),
     "utf8",
   );
   sql = omitFrozenSqlSection(
@@ -189,7 +189,7 @@ export function stateV21Schema() {
   const whitespace =
     "char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)";
   const originalPlacement = fs.readFileSync(
-    new URL("./o-state-teamauro-placement.test-fixture.sql", import.meta.url),
+    new URL("./aurotrone-state-teamauro-placement.test-fixture.sql", import.meta.url),
     "utf8",
   );
   return stateV22Schema()
@@ -288,9 +288,9 @@ function restoreArchivedFacts(manifest: HistoricalCorpusManifest, release: strin
       description:
         "UPDATE t SET c = CAST(c AS BLOB) WHERE typeof(c)='text' on every column of every non-STRICT, non-virtual, non-FTS-shadow table, after all writers closed (issue #110186)",
       databases: {
-        "agents/main/agent/o-agent.sqlite": convertedText(5, 5),
-        "agents/ops/agent/o-agent.sqlite": convertedText(5, 5),
-        "state/o.sqlite": convertedText(129, 97),
+        "agents/main/agent/aurotrone-agent.sqlite": convertedText(5, 5),
+        "agents/ops/agent/aurotrone-agent.sqlite": convertedText(5, 5),
+        "state/aurotrone.sqlite": convertedText(129, 97),
       },
     };
     return;

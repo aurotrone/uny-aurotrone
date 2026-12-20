@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
-import { readSessionTranscriptRawDelta } from "o/plugin-sdk/session-transcript-runtime";
+import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listSessionEntriesCore,
@@ -15,15 +15,15 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
 const TEST_TIMEOUT_MS = 180_000;
 const SESSION_KEY = "agent:main:main";
 const GATEWAY_TOKEN_OPTION = "token";
 
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 const modelServers: OpenAiResponsesModelServer[] = [];
 
 afterEach(async () => {
@@ -38,7 +38,7 @@ describe("embedded transcript cursor settlement", () => {
     async () => {
       const modelServer = await startMockModelServer();
       modelServers.push(modelServer);
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "embedded-transcript-cursor",
         config: createOpenAiResponsesModelConfig({
           baseUrl: modelServer.baseUrl,
@@ -123,7 +123,7 @@ describe("embedded transcript cursor settlement", () => {
 
 async function runAgentTurn(
   client: Awaited<ReturnType<typeof connectGatewayClient>>,
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   message: string,
 ): Promise<{ runId?: string; status?: string }> {
   const requestedRunId = randomUUID();

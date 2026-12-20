@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HelloOk } from "../../packages/gateway-protocol/src/schema/frames.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { sessionsCleanupCommand } from "../commands/sessions-cleanup.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { DeviceIdentity } from "../infra/device-identity.js";
 import type { DeviceAuthEntry } from "../shared/device-auth.js";
@@ -321,15 +321,15 @@ function setGatewayNetworkDefaults(port = 18789) {
   resolveGatewayPort.mockReturnValue(port);
 }
 
-function setGatewayConfig(gateway: NonNullable<OConfig["gateway"]>) {
+function setGatewayConfig(gateway: NonNullable<AurotroneConfig["gateway"]>) {
   getRuntimeConfig.mockReturnValue({ gateway });
 }
 
-function setEnvSecretGatewayConfig(gateway: NonNullable<OConfig["gateway"]>) {
+function setEnvSecretGatewayConfig(gateway: NonNullable<AurotroneConfig["gateway"]>) {
   const config = {
     gateway,
     secrets: { providers: { default: { source: "env" } } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   getRuntimeConfig.mockReturnValue(config);
 }
 
@@ -535,7 +535,7 @@ describe("callGateway url resolution", () => {
   it("allows Tailscale Serve backend calls without explicit allowTailscale", async () => {
     setGatewayConfig({
       mode: "remote",
-      remote: { url: "wss://o.example.test" },
+      remote: { url: "wss://aurotrone.example.test" },
       auth: { mode: "token" },
       tailscale: { mode: "serve" },
     });
@@ -543,7 +543,7 @@ describe("callGateway url resolution", () => {
 
     await callGateway({ method: "sessions.list" });
 
-    expect(lastClientOptions?.url).toBe("wss://o.example.test");
+    expect(lastClientOptions?.url).toBe("wss://aurotrone.example.test");
     expect(lastClientOptions?.token).toBeUndefined();
     expect(lastClientOptions?.password).toBeUndefined();
   });
@@ -785,7 +785,7 @@ describe("buildGatewayConnectionDetails", () => {
   it.each(["local TLS", "bound remote"] as const)(
     "resolves probe details for %s",
     async (target) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway:
           target === "bound remote"
             ? { mode: "remote", remote: { url: "wss://selected-gateway.example/ws" } }
@@ -830,7 +830,7 @@ describe("buildGatewayConnectionDetails", () => {
           token: "remote-token",
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     resolveGatewayPort.mockReturnValue(19191);
     process.env.AUROTRONE_GATEWAY_URL = "wss://env-gateway.example/ws";
 
@@ -861,7 +861,7 @@ describe("buildGatewayConnectionDetails", () => {
   });
 
   it("loads dispatch config without a runtime snapshot", async () => {
-    const tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-gateway-call-"));
+    const tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-gateway-call-"));
     const configPath = path.join(tempStateDir, "aurotrone.json");
     fs.writeFileSync(
       configPath,
@@ -887,7 +887,7 @@ describe("buildGatewayConnectionDetails", () => {
 
   it.each([
     ["ws://10.0.0.8:18789", false],
-    ["ws://o-gateway.ai:18789", true],
+    ["ws://aurotrone-gateway.ai:18789", true],
   ] as const)("allows trusted remote URL %s (opt-in=%s)", (url, optIn) => {
     if (optIn) {
       process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS = "1";
@@ -1491,7 +1491,7 @@ describe("callGateway url override auth requirements", () => {
   });
 });
 
-type GatewayConfig = NonNullable<OConfig["gateway"]>;
+type GatewayConfig = NonNullable<AurotroneConfig["gateway"]>;
 const secretRef = (id: string) => ({ source: "env", provider: "default", id }) as const;
 const localAuth = (
   auth: GatewayConfig["auth"],

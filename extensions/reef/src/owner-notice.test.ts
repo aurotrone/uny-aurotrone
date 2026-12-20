@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReefPeerIdentity } from "./friend-types.js";
 import {

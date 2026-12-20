@@ -5,7 +5,7 @@ import type { PluginConfigUiHint } from "../plugins/manifest-types.js";
 import { buildConfigSchemaCore } from "./schema.js";
 
 const manifest = JSON.parse(
-  fs.readFileSync(path.resolve("extensions/skill-workshop/o.plugin.json"), "utf8"),
+  fs.readFileSync(path.resolve("extensions/skill-workshop/aurotrone.plugin.json"), "utf8"),
 ) as {
   id: string;
   configSchema: Record<string, unknown>;

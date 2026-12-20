@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import {
   sanitizeEmbeddingCacheHeaders,
   type MemoryEmbeddingProviderAdapter,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
-import { fetchConfiguredLocalOriginWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime-internal";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+import { fetchConfiguredLocalOriginWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime-internal";
 import { OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 import {
   DEFAULT_OLLAMA_EMBEDDING_MODEL,

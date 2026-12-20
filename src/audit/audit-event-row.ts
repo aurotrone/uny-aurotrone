@@ -1,6 +1,6 @@
 import type { Selectable } from "kysely";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   AUDIT_EVENT_SCHEMA_VERSION,
   AUDIT_INBOUND_MESSAGE_COMPLETED_REASONS,
@@ -13,7 +13,7 @@ import {
   type ToolActionAuditEventRecord,
 } from "./audit-event-types.js";
 
-export type AuditEventRow = Selectable<OStateKyselyDatabase["audit_events"]>;
+export type AuditEventRow = Selectable<AurotroneStateKyselyDatabase["audit_events"]>;
 
 const RUN_ACTIONS = ["agent.run.started", "agent.run.finished"] as const;
 const TOOL_ACTIONS = ["tool.action.started", "tool.action.finished"] as const;

@@ -1,6 +1,6 @@
 import { createServer, type RequestListener, type Server } from "node:http";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { withFetchPreconnect, type FetchMock } from "o/plugin-sdk/test-env";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { withFetchPreconnect, type FetchMock } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback as listenLoopbackServer } from "../../test-support/hanging-loopback-server.js";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";

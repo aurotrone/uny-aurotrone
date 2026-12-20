@@ -22,7 +22,7 @@ const mounts = new Set<MountedRouterOutlet>();
 export function mountRouterOutlet(inputs: Inputs): MountedRouterOutlet {
   const [props, setProps] = createSignal(inputs as RouterOutletProps);
   const view = mountSolid(() => <RouterOutlet {...props()} />);
-  const host = view.container.querySelector<ControlUiReadinessOutlet>("o-router-outlet");
+  const host = view.container.querySelector<ControlUiReadinessOutlet>("aurotrone-router-outlet");
   if (!host) {
     throw new Error("Solid did not mount the router outlet");
   }

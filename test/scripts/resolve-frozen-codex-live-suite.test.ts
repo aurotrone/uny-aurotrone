@@ -8,7 +8,7 @@ const cohort = ["gpt-5.6-sol", "gpt-5.6-luna", "gpt-5.5"];
 type Target = { models?: string[]; harness?: boolean; suite?: string; allow?: boolean };
 
 async function runResolver(command: CommandFixture, target: Target) {
-  const root = command.createTempDir("o-frozen-codex-");
+  const root = command.createTempDir("aurotrone-frozen-codex-");
   const write = (file: string, source: string) => {
     const destination = join(root, file);
     mkdirSync(dirname(destination), { recursive: true });

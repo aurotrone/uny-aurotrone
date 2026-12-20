@@ -3,7 +3,7 @@ import { prepareProvisionalModelProfile } from "../../agents/model-profile-selec
 import { scopePreparedModelRuntimeLease } from "../../agents/prepared-model-runtime-generation-scope.js";
 import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginRetentionOwner } from "../../plugins/plugin-retention-diagnostics.js";
 import { resolveProviderModelProfilePolicy } from "../../plugins/provider-model-profiles.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
@@ -100,7 +100,7 @@ async function runPreparedReplyWithOwner(
 
 async function executePreparedReplyContext(
   context: Extract<Awaited<ReturnType<typeof prepareReplyRunContext>>, { kind: "ready" }>,
-  readAdmissionConfig: () => OConfig,
+  readAdmissionConfig: () => AurotroneConfig,
 ) {
   const { params, thinkingRuntime } = context;
   const thinkingModel = params.preparedThinkingCatalog

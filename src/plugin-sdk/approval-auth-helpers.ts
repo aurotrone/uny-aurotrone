@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "../../packages/normalization-core/src/string-coerce.js";
 import type { ChannelApprovalKind } from "../infra/approval-types.js";
 import { resolveApprovalApprovers } from "./approval-approvers.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 
 type ApproverInput = string | number;
 type ApprovalApproverInputs = {
@@ -11,7 +11,7 @@ type ApprovalApproverInputs = {
   defaultTo?: string | null;
 };
 type ApprovalContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 };
 type ApprovalActorContext = ApprovalContext & {
@@ -27,7 +27,7 @@ type ApprovalAuthorizationResult = {
   reason?: string;
 };
 const IMPLICIT_SAME_CHAT_APPROVAL_AUTHORIZATION = Symbol(
-  "o.implicitSameChatApprovalAuthorization",
+  "aurotrone.implicitSameChatApprovalAuthorization",
 );
 
 export function markImplicitSameChatApprovalAuthorization(
@@ -73,7 +73,7 @@ function authorizeResolvedApprover(
 
 export function createResolvedApproverActionAuthAdapter(params: {
   channelLabel: string;
-  resolveApprovers: (params: { cfg: OConfig; accountId?: string | null }) => string[];
+  resolveApprovers: (params: { cfg: AurotroneConfig; accountId?: string | null }) => string[];
   normalizeSenderId?: (value: string) => string | undefined;
 }) {
   const normalizeSenderId = params.normalizeSenderId ?? normalizeOptionalString;
@@ -85,7 +85,7 @@ export function createResolvedApproverActionAuthAdapter(params: {
       senderId,
       approvalKind,
     }: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       accountId?: string | null;
       senderId?: string | null;
       action: "approve";
@@ -143,7 +143,7 @@ export function createChannelApprovalAuth(params: {
     isAuthorizedSender,
     approvalAuth: {
       authorizeActorAction(input: {
-        cfg: OConfig;
+        cfg: AurotroneConfig;
         accountId?: string | null;
         senderId?: string | null;
         action: "approve";

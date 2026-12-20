@@ -144,8 +144,8 @@ export abstract class ChatPaneCatalog extends ChatPaneSharing {
             senderLabel: item.sender?.label ?? t("sessionsView.user"),
             ...(item.sender
               ? {
-                  __o: {
-                    ...asOptionalRecord(message["__o"]),
+                  __aurotrone: {
+                    ...asOptionalRecord(message["__aurotrone"]),
                     senderIdentity: item.sender.identity,
                     senderId: item.sender.identity.id,
                     senderName: item.sender.label,

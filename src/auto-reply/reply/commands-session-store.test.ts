@@ -5,7 +5,7 @@ import type { SessionEntry } from "../../config/sessions/types.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { persistAbortTargetEntry, persistCommandSession } from "./commands-session-store.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-command-session-store-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-command-session-store-");
 
 function makeEntry(overrides: Partial<SessionEntry>): SessionEntry {
   return { sessionId: "command-session", updatedAt: 1, ...overrides };

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveDateTimestampMs } from "o/plugin-sdk/number-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { MatrixConfig } from "../../types.js";
 import { recordCurrentStorageMetaDeviceId, resolveMatrixStoragePaths } from "../client/storage.js";

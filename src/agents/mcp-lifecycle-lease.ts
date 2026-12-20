@@ -1,22 +1,22 @@
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import {
-  withOStateLeaseAsync,
-  type OStateAsyncLeaseContext,
-} from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateAsyncLeaseContext,
+} from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 
 const MCP_LIFECYCLE_LEASE_SCOPE = "core:auro-mcp-lifecycle";
 const MCP_LIFECYCLE_LEASE_MS = 5 * 60_000;
 const MCP_LIFECYCLE_WAIT_MS = 10 * 60_000;
 
-type McpLifecycleLeaseOptions = Pick<OStateDatabaseOptions, "env" | "path">;
+type McpLifecycleLeaseOptions = Pick<AurotroneStateDatabaseOptions, "env" | "path">;
 
 export async function withMcpLifecycleLease<T>(
   name: string,
   options: McpLifecycleLeaseOptions,
-  run: (lease: OStateAsyncLeaseContext) => Promise<T>,
+  run: (lease: AurotroneStateAsyncLeaseContext) => Promise<T>,
 ): Promise<T> {
-  return await withOStateLeaseAsync(
+  return await withAurotroneStateLeaseAsync(
     {
       scope: MCP_LIFECYCLE_LEASE_SCOPE,
       key: name.trim(),
@@ -25,7 +25,7 @@ export async function withMcpLifecycleLease<T>(
       leaseLabel: "Template MCP lifecycle lease",
       operationLabel: "templates.mcp.lifecycle.lease",
     },
-    captureOStateWorkerContext(options),
+    captureAurotroneStateWorkerContext(options),
     run,
   );
 }

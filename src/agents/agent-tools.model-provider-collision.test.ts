@@ -4,15 +4,15 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { createCodeModeCatalogProjection } from "./code-mode-catalog.js";
 import {
   createToolSearchCatalogRef,
   registerHeadlessToolSearchCatalog,
 } from "./tool-search-catalog.js";
 
-vi.mock("./o-plugin-tools.js", () => ({
-  resolveOPluginToolsForOptions: () => [{ name: "browser" }],
+vi.mock("./aurotrone-plugin-tools.js", () => ({
+  resolveAurotronePluginToolsForOptions: () => [{ name: "browser" }],
 }));
 
 const baseTools = ["read", "web_search", "exec"];
@@ -28,17 +28,17 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function selectedTools(options: NonNullable<Parameters<typeof createOCodingTools>[0]>) {
+function selectedTools(options: NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>) {
   setRuntimeConfigSnapshot(options?.config ?? {});
-  const actualTools = createOCodingTools({
+  const actualTools = createAurotroneCodingTools({
     ...options,
-    cwd: "/tmp/o-agent-tools-policy-test",
-    workspaceDir: "/tmp/o-agent-tools-policy-test",
+    cwd: "/tmp/aurotrone-agent-tools-policy-test",
+    workspaceDir: "/tmp/aurotrone-agent-tools-policy-test",
     toolConstructionPlan: {
       includeBaseCodingTools: true,
       includeShellTools: true,
       includeChannelTools: false,
-      includeOTools: true,
+      includeAurotroneTools: true,
       includePluginTools: true,
     },
   });

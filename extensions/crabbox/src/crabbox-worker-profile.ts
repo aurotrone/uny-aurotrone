@@ -5,13 +5,13 @@ import {
   type WorkerMachineOption,
   type WorkerProfile,
   type WorkerRetentionPolicy,
-} from "o/plugin-sdk/plugin-entry";
-import { isSecretRef, isValidSecretRef } from "o/plugin-sdk/secret-input";
-import type { SecretRef } from "o/plugin-sdk/secret-ref-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { isSecretRef, isValidSecretRef } from "aurotrone/plugin-sdk/secret-input";
+import type { SecretRef } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString as nonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   parseCrabboxMachineType,
   resolveCrabboxMachineType,
@@ -547,7 +547,7 @@ export function buildCrabboxAllocationArgs(
   return args;
 }
 
-export function resolveORoot(pluginRoot: string | undefined): string {
+export function resolveAurotroneRoot(pluginRoot: string | undefined): string {
   if (!pluginRoot) {
     return process.cwd();
   }
@@ -563,7 +563,7 @@ export function resolveORoot(pluginRoot: string | undefined): string {
 }
 
 export function operationSlug(operationId: string): string {
-  return `o-${createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
+  return `aurotrone-${createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
 }
 
 const LEASE_ID_PATTERN = /^(?:cbx_|tbx_)[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u;

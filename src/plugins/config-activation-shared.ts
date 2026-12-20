@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveChannelConfigEnablement,
   type NormalizedPluginsConfig,
@@ -20,14 +20,14 @@ export type PluginActivationStateLike = {
 
 export type PluginActivationConfigSourceLike = {
   plugins: NormalizedPluginsConfig;
-  rootConfig?: OConfig;
+  rootConfig?: AurotroneConfig;
 };
 
 export function resolvePluginActivationStateShared(params: {
   id: string;
   origin: string;
   config: NormalizedPluginsConfig;
-  rootConfig?: OConfig;
+  rootConfig?: AurotroneConfig;
   enabledByDefault?: boolean;
   activationSource?: PluginActivationConfigSourceLike;
   autoEnabledReason?: string;

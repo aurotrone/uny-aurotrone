@@ -1,9 +1,9 @@
 import fs from "node:fs";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  readOStateLease,
-  releaseOStateLeaseInTransaction,
-} from "../state/o-state-lease-store.js";
+  readAurotroneStateLease,
+  releaseAurotroneStateLeaseInTransaction,
+} from "../state/aurotrone-state-lease-store.js";
 import { gatewayOwnerKey, decodeGatewayOwnerLease } from "./gateway-owner-lease.read.js";
 import type { StateDatabaseSchemaLease } from "./gateway-state-owner.js";
 import { openNodeSqliteDatabase, resolveExistingSqliteFileUri } from "./node-sqlite.js";
@@ -11,7 +11,7 @@ import { throwSqliteLifecycleErrors } from "./sqlite-lifecycle-errors.js";
 import { prepareSqliteReadOnlyLocation } from "./sqlite-snapshot-source.js";
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
 
-export type RecoveryLease = NonNullable<ReturnType<typeof readOStateLease>>;
+export type RecoveryLease = NonNullable<ReturnType<typeof readAurotroneStateLease>>;
 
 export async function inspectGatewayRecoveryLease(
   databasePath: string,
@@ -29,7 +29,7 @@ export async function inspectGatewayRecoveryLease(
     const db = openNodeSqliteDatabase(snapshot.location, { readOnly: true });
     try {
       result = tableExists(db, "state_leases")
-        ? (readOStateLease(db, gatewayOwnerKey) ?? null)
+        ? (readAurotroneStateLease(db, gatewayOwnerKey) ?? null)
         : null;
     } finally {
       db.close();
@@ -75,14 +75,14 @@ export function removeGatewayRecoveryLease(
       () => {
         custody.assertDatabaseAccess(databasePath);
         const actual = tableExists(db, "state_leases")
-          ? (readOStateLease(db, gatewayOwnerKey) ?? null)
+          ? (readAurotroneStateLease(db, gatewayOwnerKey) ?? null)
           : null;
         if (JSON.stringify(actual) !== JSON.stringify(expected)) {
           throw new Error("Gateway owner lease changed; inspect the lock again.");
         }
         assertGatewayRecoveryLeaseNotLive(actual);
         if (actual) {
-          releaseOStateLeaseInTransaction(db, { ...gatewayOwnerKey, owner: actual.owner });
+          releaseAurotroneStateLeaseInTransaction(db, { ...gatewayOwnerKey, owner: actual.owner });
         }
       },
       { databaseLabel: databasePath, operationLabel: "gateway.lock-recovery" },

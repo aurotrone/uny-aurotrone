@@ -43,7 +43,7 @@ const preparedSectionsBySchema = new WeakMap<
   JsonSchema,
   {
     hints: ConfigUiHints;
-    oIdEnabled: boolean;
+    aurotroneIdEnabled: boolean;
     sections: Map<
       string,
       { schema: JsonSchema; tiers: ReturnType<typeof splitConfigSchemaByTier> }
@@ -68,7 +68,7 @@ function visibleSectionSchema(routeId: string, sectionSchema: JsonSchema): JsonS
 
 export function findSettingsSearchBlocks(params: {
   query: string;
-  oIdEnabled?: boolean;
+  aurotroneIdEnabled?: boolean;
   schema: unknown;
   value: Record<string, unknown> | null;
   uiHints: ConfigUiHints;
@@ -131,13 +131,13 @@ export function findSettingsSearchBlocks(params: {
     return matches;
   }
   let prepared = preparedSectionsBySchema.get(schema);
-  const oIdEnabled = params.oIdEnabled === true;
+  const aurotroneIdEnabled = params.aurotroneIdEnabled === true;
   if (
     !prepared ||
     prepared.hints !== params.uiHints ||
-    prepared.oIdEnabled !== oIdEnabled
+    prepared.aurotroneIdEnabled !== aurotroneIdEnabled
   ) {
-    prepared = { hints: params.uiHints, oIdEnabled, sections: new Map() };
+    prepared = { hints: params.uiHints, aurotroneIdEnabled, sections: new Map() };
     preparedSectionsBySchema.set(schema, prepared);
   }
   const value = params.value ?? {};
@@ -159,7 +159,7 @@ export function findSettingsSearchBlocks(params: {
           ? setupVisibleSchema(rawSectionSchema)
           : visibleSectionSchema(routeId, rawSectionSchema),
         key,
-        oIdEnabled,
+        aurotroneIdEnabled,
       );
       section = {
         schema: sectionSchema,

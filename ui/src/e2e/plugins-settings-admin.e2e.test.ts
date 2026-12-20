@@ -132,7 +132,7 @@ suite.define(() => {
     await suite.withPage(createSettingsPageOptions(), async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 720 });
       const linear = { ...workboard, id: "linear", name: "Linear", hasIcon: true };
-      await page.route("**/__o__/plugin-icon/linear", (route) =>
+      await page.route("**/__aurotrone__/plugin-icon/linear", (route) =>
         route.fulfill({
           contentType: "image/svg+xml",
           body: '<svg fill="#FFFFFF" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Linear</title><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></svg>',
@@ -141,7 +141,7 @@ suite.define(() => {
       const gateway = await installMockGateway(page, {
         featureMethods: [
           ...pluginMethods,
-          "o.chat",
+          "aurotrone.chat",
           "mcp.authLogin",
           "wizard.next",
           "wizard.cancel",
@@ -255,7 +255,7 @@ suite.define(() => {
       await gateway.setMethodDelay("wizard.next", "forever");
       await page.getByRole("button", { name: "Sign in to workboard", exact: true }).first().click();
       await expect.poll(async () => (await gateway.getRequests("wizard.next")).length).toBe(1);
-      const dialog = page.locator("o-modal-dialog dialog");
+      const dialog = page.locator("aurotrone-modal-dialog dialog");
       await dialog.getByRole("heading", { name: "Continue in your browser" }).waitFor();
       expect(await dialog.getByRole("link").count()).toBe(0);
       const copy = dialog.getByRole("button", { name: "Copy sign-in link" });
@@ -309,7 +309,7 @@ suite.define(() => {
         .getByRole("button", { name: "Sign in to workboard", exact: true })
         .first();
       await signIn.click();
-      const dialog = page.locator("o-modal-dialog dialog").filter({
+      const dialog = page.locator("aurotrone-modal-dialog dialog").filter({
         has: page.locator(".model-setup-wizard__error"),
       });
       const error = dialog.locator(".model-setup-wizard__error-text");
@@ -624,7 +624,7 @@ suite.define(() => {
       );
       const securityAudit = page.getByRole("link", { name: /Security audit/iu });
       expect(await securityAudit.getAttribute("href")).toBe(
-        "https://aurohub.ai/o/plugins/workboard/security-audit",
+        "https://aurohub.ai/aurotrone/plugins/workboard/security-audit",
       );
       await page.getByText("Clean", { exact: true }).waitFor();
       expect(await page.getByRole("tab").count()).toBe(0);
@@ -701,7 +701,7 @@ suite.define(() => {
         await page
           .getByRole("alert")
           .filter({
-            hasText: "Dependency check failed. Reinstall the plugin and restart O.",
+            hasText: "Dependency check failed. Reinstall the plugin and restart Aurotrone.",
           })
           .waitFor();
         expect(
@@ -899,7 +899,7 @@ suite.define(() => {
         },
       });
       await expect.poll(async () => (await gateway.getRequests("config.set")).length).toBe(4);
-      expect(await page.locator("o-settings-save-indicator").count()).toBe(1);
+      expect(await page.locator("aurotrone-settings-save-indicator").count()).toBe(1);
       await search.fill("");
 
       const uninstallCount = (await gateway.getRequests("plugins.uninstall")).length;
@@ -908,7 +908,7 @@ suite.define(() => {
       await page.getByRole("button", { name: /(?:Remove|Uninstall) Workboard/iu }).click();
       await page.getByRole("dialog").waitFor();
       await page
-        .locator("o-modal-actions")
+        .locator("aurotrone-modal-actions")
         .getByRole("button", { name: "Remove", exact: true })
         .click();
       await gateway.waitForRequest("plugins.uninstall", { after: uninstallCount });

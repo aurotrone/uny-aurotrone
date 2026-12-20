@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { AVATAR_MAX_BYTES } from "../shared/avatar-policy.js";
 import { resolveAgentAvatar, resolvePublicAgentAvatarSource } from "./identity-avatar.js";
 
@@ -13,11 +13,11 @@ async function writeFile(filePath: string, contents: string | Uint8Array = "avat
 
 let root: string;
 let workspace: string;
-function avatarConfig(avatar?: string): OConfig {
+function avatarConfig(avatar?: string): AurotroneConfig {
   return { agents: { entries: { main: { workspace, identity: { avatar } } } } };
 }
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "o-avatar-"));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-avatar-"));
   workspace = path.join(root, "work");
   await fs.mkdir(workspace);
 });

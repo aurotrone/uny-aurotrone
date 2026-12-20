@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   callGateway,
@@ -64,7 +64,7 @@ function execRef(id: string) {
   return { source: "exec" as const, provider: "default", id };
 }
 
-function mockExecGateway(gateway: NonNullable<OConfig["gateway"]>): void {
+function mockExecGateway(gateway: NonNullable<AurotroneConfig["gateway"]>): void {
   mockDoctorConfigSnapshot({
     config: {
       gateway,
@@ -124,7 +124,7 @@ describe("doctor command", () => {
   it("reports a missing state directory without initializing it", async () => {
     mockDoctorConfigSnapshot();
 
-    const missingDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-missing-state-"));
+    const missingDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-missing-state-"));
     fs.rmSync(missingDir, { recursive: true, force: true });
     await withEnvAsync({ AUROTRONE_STATE_DIR: missingDir }, async () => {
       await runDoctorNonInteractive();
@@ -144,7 +144,7 @@ describe("doctor command", () => {
     browserReadiness.mockClear();
     const config = { browser: { defaultProfile: "user" } };
     mockDoctorConfigSnapshot({ config });
-    const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-doctor-browser-"));
+    const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-browser-"));
     const configPath = path.join(configDir, "aurotrone.json");
     fs.writeFileSync(configPath, JSON.stringify(config));
 
@@ -257,7 +257,7 @@ describe("doctor command", () => {
     expect(transformConfigFile).not.toHaveBeenCalled();
   });
 
-  it.each<[string, NonNullable<OConfig["gateway"]>, NodeJS.ProcessEnv, boolean]>([
+  it.each<[string, NonNullable<AurotroneConfig["gateway"]>, NodeJS.ProcessEnv, boolean]>([
     [
       "skips token-mode exec token probes even when env password is set",
       { mode: "local", auth: { mode: "token", token: execRef("gateway/token") } },

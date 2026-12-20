@@ -1,9 +1,9 @@
 import path from "node:path";
 import type { App } from "@slack/bolt";
-import type { ChannelRuntimeSurface } from "o/plugin-sdk/channel-contract";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll } from "vitest";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import { installSlackTestRuntime } from "../../test-runtime.test-support.js";
@@ -13,7 +13,7 @@ import { createMonitorTestContext } from "../monitor-context.test-support.js";
 export function createInboundSlackTestContext(params: {
   accountId?: string;
   app?: App;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   appClient?: App["client"];
   defaultRequireMention?: boolean;
   replyToMode?: "off" | "all" | "first" | "batched";

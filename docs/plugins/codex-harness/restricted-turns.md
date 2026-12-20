@@ -65,7 +65,7 @@ own name is yours and is not affected.
 Plugin-owned names must also be present in the current plugin manifest metadata.
 For example, denying Memory Core `intent` blocks that tool without disabling
 hosted apps such as GitHub. The same applies to the audited LanceDB and Memory
-Wiki tools above; they operate on O-owned memory stores, not Codex native
+Wiki tools above; they operate on Aurotrone-owned memory stores, not Codex native
 memory. Plugin ownership alone does not make a denial safe: unknown names and
 unaudited plugin tools still use the restricted surface.
 

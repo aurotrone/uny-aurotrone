@@ -34,7 +34,7 @@ import {
 import { createReplyDispatcher, dispatchInboundMessage } from "../../plugin-sdk/reply-runtime.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { waitForSessionParticipantRecording } from "../../sessions/session-participant-recording.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { hasExecutableCommand } from "../command-detection.js";
 import { handleAcpSpawnAction } from "./commands-acp/lifecycle.js";
 import { buildCommandTestParams } from "./commands.test-harness.js";
@@ -46,7 +46,7 @@ const channelAccount = { channel: "discord", accountId: "default" };
 it.each(["spawned", "legacy", "configured", "removed", "reassigned", "reopened"] as const)(
   "dispatches %s ACP sessions without confusing the configured owner and harness storage",
   (kind) =>
-    withOTestState(
+    withAurotroneTestState(
       { label: "acp-spawn-owner", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const backendId = "synthetic-owner";

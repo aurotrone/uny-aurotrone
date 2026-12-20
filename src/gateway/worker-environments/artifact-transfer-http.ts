@@ -66,7 +66,7 @@ export async function handleArtifactTransferHttpRequest(
     : "";
   if (
     (params.req.method !== "GET" &&
-      !(params.req.method === "POST" && params.req.headers["x-o-artifact"] === "files")) ||
+      !(params.req.method === "POST" && params.req.headers["x-aurotrone-artifact"] === "files")) ||
     !SHA256_PATTERN.test(artifactKey) ||
     parsed.search ||
     parsed.hash
@@ -180,7 +180,7 @@ export function createArtifactTransferHttpCallback(
             sendOpaqueNotFound(res);
             return;
           }
-          const representation = req.headers["x-o-artifact"];
+          const representation = req.headers["x-aurotrone-artifact"];
           if (representation === "manifest" || representation === "files") {
             progress.representation = representation;
             let selection: Buffer | undefined;
@@ -199,7 +199,7 @@ export function createArtifactTransferHttpCallback(
               file,
               selection,
               signal,
-              req.headers["x-o-artifact-compression"] === "zstd" ? "zstd" : "gzip",
+              req.headers["x-aurotrone-artifact-compression"] === "zstd" ? "zstd" : "gzip",
             );
             dispose = prepared.dispose;
             await file.handle.close();
@@ -239,7 +239,7 @@ export function createArtifactTransferHttpCallback(
             ...(range === undefined
               ? {}
               : { "content-range": `bytes ${start}-${file.bytes - 1}/${file.bytes}` }),
-            "x-o-content-sha256": file.sha256,
+            "x-aurotrone-content-sha256": file.sha256,
           });
           const stream = file.handle.createReadStream({
             start,

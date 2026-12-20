@@ -165,7 +165,7 @@ suite.define(() => {
           if (width < 900) {
             await navigationDrawerToggle(page).click();
           }
-          const sidebar = page.locator("o-app-sidebar");
+          const sidebar = page.locator("aurotrone-app-sidebar");
           for (const { entry, label } of [
             { entry: "route:systems", label: "Systems" },
             { entry: "plugin:workboard/workboard", label: "Workboard" },
@@ -407,7 +407,7 @@ suite.define(() => {
     try {
       await visitChat("initial");
 
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const pinnedItems = sidebar.locator(
         '.sidebar-rail__pin[data-sidebar-entry^="route:"] .nav-item',
       );
@@ -753,7 +753,7 @@ suite.define(() => {
           const recoveryScope = "e2e-recovery-scope";
           const sessionKey = "agent:main:main";
           sessionStorage.setItem(
-            `o.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
+            `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
             JSON.stringify({
               version: 4,
               gatewayOwner,
@@ -779,7 +779,7 @@ suite.define(() => {
         }, controlUiBundledGatewayUrl(suite.server.baseUrl));
 
         await page.goto(`${suite.server.baseUrl}chat`);
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await sidebar.locator('[data-navigation-view="sessions"]').click();
         const home = sidebar.locator(".sidebar-footer-bar__home");
         await expect.poll(() => home.isVisible()).toBe(true);
@@ -889,9 +889,9 @@ suite.define(() => {
           },
         });
 
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const sidebarUpdate = sidebar.locator(
-          'o-sidebar-update-card[data-attention-kind="updateAvailable"]',
+          'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
         );
         const automationDot = sidebar.locator(".sidebar-rail .sidebar-automations__failed");
         await expect.poll(() => sidebar.locator(".sidebar-issues-button__count").count()).toBe(1);

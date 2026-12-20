@@ -6,12 +6,12 @@ import * as databaseIdentity from "../../infra/sqlite-worker-identity.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as nativeEntries from "./session-accessor.sqlite-entry-read.js";
 import { patchSessionEntryCore, replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import {
@@ -33,9 +33,9 @@ const original = {
   updatedAt: 1,
 };
 const settings = { permissionMode: "full" as const, toolOverrides: { webSearch: true } };
-it.aroundEach((run) => withOTestState({ scenario: "minimal" }, () => run()));
+it.aroundEach((run) => withAurotroneTestState({ scenario: "minimal" }, () => run()));
 async function fixture(initialSettings?: typeof settings) {
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const scope = {
     agentId: "main",
     storePath: database.path,
@@ -60,7 +60,7 @@ it.each([false, true])(
     const scopes = (["main", "main", "other"] as const).map((agentId, index) => {
       const scope = {
         agentId,
-        storePath: openOAgentDatabase({ agentId }).path,
+        storePath: openAurotroneAgentDatabase({ agentId }).path,
         sessionKey: `agent:${agentId}:batch-${index}`,
       };
       const entry = { ...original, sessionId: `e1234567-1234-1234-1234-123456789ab${index}` };
@@ -180,7 +180,7 @@ it("checks retained delivery and source authority without polling and refuses da
   ]).toEqual([0, 0, 0]);
   vi.restoreAllMocks();
   syncBuiltinESMExports();
-  await closeOAgentDatabaseByPathAsync(database.path, "main");
+  await closeAurotroneAgentDatabaseByPathAsync(database.path, "main");
   expect(generation.assertCurrent).toThrow(generationError());
   expect(generation.assertNativeTransactionCurrent).toThrow(generationError());
   expect(delivery.assertCurrent).toThrow(generationError());
@@ -299,14 +299,14 @@ it.each(["runtime", "automation"] as const)(
     sessionChanges.emit({ all: true, scope: "profiles" });
     sessionChanges.emit({ all: true, scope: "sessions" });
     expect(generation.assertCurrent).not.toThrow();
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       () => {
         sessionChanges.emit({ ...target, scope }, database.db);
       },
       { agentId: target.agentId, path: target.storePath },
     );
     expect(generation.assertCurrent).not.toThrow();
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       () => {
         sessionChanges.emit({ all: true, scope }, database.db);
       },
@@ -353,7 +353,7 @@ it("retains unchanged generation authority inside a native transaction and after
   const { scope, generation } = await fixture();
   const rollback = new Error("Synthetic transaction rollback");
   expect(() =>
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) => {
         db.prepare("UPDATE session_nodes SET updated_at = updated_at WHERE session_key = ?").run(
           scope.sessionKey,
@@ -410,7 +410,7 @@ it.skipIf(process.platform === "win32").each(["before preparation", "during prep
     const { database, scope, generation } = await fixture();
     const foreignPath = `${database.path}.foreign.sqlite`;
     const originalPath = `${database.path}.original`;
-    const foreign = openOAgentDatabase({ agentId: "main", path: foreignPath });
+    const foreign = openAurotroneAgentDatabase({ agentId: "main", path: foreignPath });
     replaceSessionEntrySync(
       { ...scope, storePath: foreignPath },
       { ...original, label: "foreign owner" },

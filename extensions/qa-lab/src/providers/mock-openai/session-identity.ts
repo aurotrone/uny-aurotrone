@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { QaMockProviderDispatchRequest, ResponsesInputItem } from "./mock-openai-contracts.js";
 import { extractAllRequestTexts, parseToolOutputJson } from "./mock-openai-input.js";
 import { unwrapScenarioCatalogOutput } from "./mock-openai-tool-routing.js";

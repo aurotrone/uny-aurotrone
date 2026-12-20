@@ -9,14 +9,14 @@ import { acquireGatewayTestClient } from "../../../../test/helpers/gateway-clien
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import { runQaGatewayTestFixture } from "../../../../test/helpers/qa-gateway-test-lifetime.js";
 import { isSilentReplyText } from "../../../auto-reply/tokens.js";
-import { clearRuntimeConfigSnapshot, type OConfig } from "../../../config/config.js";
+import { clearRuntimeConfigSnapshot, type AurotroneConfig } from "../../../config/config.js";
 import { loadSessionEntry } from "../../../config/sessions/session-accessor.js";
 import type { GatewayClient } from "../../../gateway/client.js";
 import { startGatewayServer, type GatewayServer } from "../../../gateway/server.js";
 import { readSessionMessagesAsync } from "../../../gateway/session-transcript-readers.js";
 import { redactSecrets } from "../../../logging/redact.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
-import { createOTestState } from "../../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../../../test-utils/ports.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../../utils/message-channel.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
@@ -135,8 +135,8 @@ export function finalReplies(messages: Record<string, unknown>[], marker: string
     if (
       message.role !== "assistant" ||
       message.phase === "commentary" ||
-      message.oMessageToolMirror ||
-      message.oDeliveryMirror ||
+      message.aurotroneMessageToolMirror ||
+      message.aurotroneDeliveryMirror ||
       message.provider === "aurotrone" ||
       (Array.isArray(message.content) &&
         message.content.some((part) => asOptionalRecord(part)?.type === "toolCall"))
@@ -229,7 +229,7 @@ export function gateTask(url: string): string {
 type LiveSubagentContext = {
   until: ReturnType<typeof createFixtureWait>;
   gateway: GatewayClient;
-  state: Awaited<ReturnType<typeof createOTestState>>;
+  state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   gates: Awaited<ReturnType<typeof createExternalGates>>;
   start: (
     sessionKey: string,
@@ -289,7 +289,7 @@ export async function runWithLiveSubagentGateway(
     async ({ signal, verifyCleanup }) => {
       const port = await getFreePort();
       const token = `yield-stress-${randomUUID()}`;
-      const state = await createOTestState({
+      const state = await createAurotroneTestState({
         verifyCleanup,
         label: "openai-yield-resume-live",
         layout: "split",
@@ -313,7 +313,7 @@ export async function runWithLiveSubagentGateway(
       const until = createFixtureWait(signal);
       const gates = await createExternalGates();
       gateServer = gates;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           mode: "local",
           port,

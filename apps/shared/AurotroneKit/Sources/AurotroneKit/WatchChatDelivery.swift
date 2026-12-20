@@ -1,6 +1,6 @@
 import Foundation
 
-public struct OWatchChatDeliveryContext: Codable, Sendable, Hashable {
+public struct AurotroneWatchChatDeliveryContext: Codable, Sendable, Hashable {
     public let version: Int
     public let gatewayStableID: String
     public let routeGeneration: String
@@ -48,16 +48,16 @@ public struct OWatchChatDeliveryContext: Codable, Sendable, Hashable {
     }
 }
 
-public enum OWatchChatDeliveryKind: String, Codable, Sendable {
+public enum AurotroneWatchChatDeliveryKind: String, Codable, Sendable {
     case chat
     case quickReply
 }
 
-public enum OWatchChatDeliveryBody: Codable, Sendable, Equatable {
+public enum AurotroneWatchChatDeliveryBody: Codable, Sendable, Equatable {
     case chat(text: String)
     case quickReply(promptId: String, actionId: String, actionLabel: String?, note: String?)
 
-    public var kind: OWatchChatDeliveryKind {
+    public var kind: AurotroneWatchChatDeliveryKind {
         switch self {
         case .chat: .chat
         case .quickReply: .quickReply
@@ -78,18 +78,18 @@ public enum OWatchChatDeliveryBody: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchChatDeliveryCommand: Codable, Sendable, Equatable {
-    public let type: OWatchPayloadType
-    public let context: OWatchChatDeliveryContext
+public struct AurotroneWatchChatDeliveryCommand: Codable, Sendable, Equatable {
+    public let type: AurotroneWatchPayloadType
+    public let context: AurotroneWatchChatDeliveryContext
     public let commandId: String
     public let submittedAtMs: Int64
-    public let body: OWatchChatDeliveryBody
+    public let body: AurotroneWatchChatDeliveryBody
 
     public init(
-        context: OWatchChatDeliveryContext,
+        context: AurotroneWatchChatDeliveryContext,
         commandId: String,
         submittedAtMs: Int64,
-        body: OWatchChatDeliveryBody)
+        body: AurotroneWatchChatDeliveryBody)
     {
         self.type = .chatDeliveryCommand
         self.context = context
@@ -98,12 +98,12 @@ public struct OWatchChatDeliveryCommand: Codable, Sendable, Equatable {
         self.body = body
     }
 
-    public var kind: OWatchChatDeliveryKind {
+    public var kind: AurotroneWatchChatDeliveryKind {
         self.body.kind
     }
 
     public var expiresAtMs: Int64 {
-        let sum = self.submittedAtMs.addingReportingOverflow(OWatchChatDeliveryCodec.lifetimeMs)
+        let sum = self.submittedAtMs.addingReportingOverflow(AurotroneWatchChatDeliveryCodec.lifetimeMs)
         return sum.overflow ? Int64.max : sum.partialValue
     }
 
@@ -131,7 +131,7 @@ public struct OWatchChatDeliveryCommand: Codable, Sendable, Equatable {
     }
 }
 
-public enum OWatchChatDeliveryOutcome: Codable, Sendable, Equatable {
+public enum AurotroneWatchChatDeliveryOutcome: Codable, Sendable, Equatable {
     case reply(text: String)
     case forwarded
     case failed(code: String, message: String)
@@ -151,11 +151,11 @@ public enum OWatchChatDeliveryOutcome: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchChatDeliveryTerminal: Codable, Sendable, Equatable {
+public struct AurotroneWatchChatDeliveryTerminal: Codable, Sendable, Equatable {
     private static let sideAnswerPrefix = "side:"
 
     public let receiptId: String
-    public let outcome: OWatchChatDeliveryOutcome
+    public let outcome: AurotroneWatchChatDeliveryOutcome
     public let runId: String?
     public let completedAtMs: Int64
 
@@ -170,7 +170,7 @@ public struct OWatchChatDeliveryTerminal: Codable, Sendable, Equatable {
 
     public init(
         receiptId: String,
-        outcome: OWatchChatDeliveryOutcome,
+        outcome: AurotroneWatchChatDeliveryOutcome,
         runId: String? = nil,
         completedAtMs: Int64)
     {
@@ -187,10 +187,10 @@ public struct OWatchChatDeliveryTerminal: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchChatDeliveryReceipt: Codable, Sendable, Equatable {
+public struct AurotroneWatchChatDeliveryReceipt: Codable, Sendable, Equatable {
     public enum State: Codable, Sendable, Equatable {
         case admitted(atMs: Int64)
-        case terminal(OWatchChatDeliveryTerminal)
+        case terminal(AurotroneWatchChatDeliveryTerminal)
         case rejected(code: String, message: String)
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
@@ -204,24 +204,24 @@ public struct OWatchChatDeliveryReceipt: Codable, Sendable, Equatable {
         }
     }
 
-    public let type: OWatchPayloadType
-    public let context: OWatchChatDeliveryContext
+    public let type: AurotroneWatchPayloadType
+    public let context: AurotroneWatchChatDeliveryContext
     public let commandId: String
     public let state: State
 
-    public init(context: OWatchChatDeliveryContext, commandId: String, state: State) {
+    public init(context: AurotroneWatchChatDeliveryContext, commandId: String, state: State) {
         self.type = .chatDeliveryReceipt
         self.context = context
         self.commandId = commandId
         self.state = state
     }
 
-    public var terminal: OWatchChatDeliveryTerminal? {
+    public var terminal: AurotroneWatchChatDeliveryTerminal? {
         guard case let .terminal(value) = self.state else { return nil }
         return value
     }
 
-    public var outcome: OWatchChatDeliveryOutcome? {
+    public var outcome: AurotroneWatchChatDeliveryOutcome? {
         switch self.state {
         case .admitted: nil
         case let .terminal(terminal): terminal.outcome
@@ -239,13 +239,13 @@ public struct OWatchChatDeliveryReceipt: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchChatDeliveryReceiptAck: Codable, Sendable, Equatable {
-    public let type: OWatchPayloadType
-    public let context: OWatchChatDeliveryContext
+public struct AurotroneWatchChatDeliveryReceiptAck: Codable, Sendable, Equatable {
+    public let type: AurotroneWatchPayloadType
+    public let context: AurotroneWatchChatDeliveryContext
     public let commandId: String
     public let receiptId: String
 
-    public init(context: OWatchChatDeliveryContext, commandId: String, receiptId: String) {
+    public init(context: AurotroneWatchChatDeliveryContext, commandId: String, receiptId: String) {
         self.type = .chatDeliveryReceiptAck
         self.context = context
         self.commandId = commandId
@@ -259,7 +259,7 @@ public struct OWatchChatDeliveryReceiptAck: Codable, Sendable, Equatable {
     }
 }
 
-public struct OWatchChatDeliveryError: Error, LocalizedError, Sendable, Equatable {
+public struct AurotroneWatchChatDeliveryError: Error, LocalizedError, Sendable, Equatable {
     public let code: String
     public let message: String
 
@@ -273,7 +273,7 @@ public struct OWatchChatDeliveryError: Error, LocalizedError, Sendable, Equatabl
     }
 }
 
-public enum OWatchChatDeliveryCodec {
+public enum AurotroneWatchChatDeliveryCodec {
     public static let lifetimeMs: Int64 = 48 * 60 * 60 * 1000
     public static let maxFutureSkewMs: Int64 = 5 * 60 * 1000
     public static let maxEnvelopeBytes = 48 * 1024
@@ -300,31 +300,31 @@ public enum OWatchChatDeliveryCodec {
         return data
     }
 
-    public static func decodeContext(_ payload: [String: Any]) throws -> OWatchChatDeliveryContext {
-        let context: OWatchChatDeliveryContext = try self.decode(payload)
+    public static func decodeContext(_ payload: [String: Any]) throws -> AurotroneWatchChatDeliveryContext {
+        let context: AurotroneWatchChatDeliveryContext = try self.decode(payload)
         try self.validateContext(context)
         return context
     }
 
-    public static func decodeCommandStructure(_ payload: [String: Any]) throws -> OWatchChatDeliveryCommand {
-        let command: OWatchChatDeliveryCommand = try self.decode(payload)
+    public static func decodeCommandStructure(_ payload: [String: Any]) throws -> AurotroneWatchChatDeliveryCommand {
+        let command: AurotroneWatchChatDeliveryCommand = try self.decode(payload)
         try self.validateCommandStructure(command)
         return command
     }
 
-    public static func decodeReceipt(_ payload: [String: Any]) throws -> OWatchChatDeliveryReceipt {
-        let receipt: OWatchChatDeliveryReceipt = try self.decode(payload)
+    public static func decodeReceipt(_ payload: [String: Any]) throws -> AurotroneWatchChatDeliveryReceipt {
+        let receipt: AurotroneWatchChatDeliveryReceipt = try self.decode(payload)
         try self.validateReceipt(receipt)
         return receipt
     }
 
-    public static func decodeReceiptAck(_ payload: [String: Any]) throws -> OWatchChatDeliveryReceiptAck {
-        let ack: OWatchChatDeliveryReceiptAck = try self.decode(payload)
+    public static func decodeReceiptAck(_ payload: [String: Any]) throws -> AurotroneWatchChatDeliveryReceiptAck {
+        let ack: AurotroneWatchChatDeliveryReceiptAck = try self.decode(payload)
         try self.validateReceiptAck(ack)
         return ack
     }
 
-    public static func validateReceiptAck(_ ack: OWatchChatDeliveryReceiptAck) throws {
+    public static func validateReceiptAck(_ ack: AurotroneWatchChatDeliveryReceiptAck) throws {
         guard ack.type == .chatDeliveryReceiptAck else { throw self.invalidPayload() }
         try self.validateContext(ack.context)
         try self.identifier(ack.commandId)
@@ -332,9 +332,9 @@ public enum OWatchChatDeliveryCodec {
         _ = try self.encode(ack)
     }
 
-    public static func validateContext(_ context: OWatchChatDeliveryContext) throws {
+    public static func validateContext(_ context: AurotroneWatchChatDeliveryContext) throws {
         guard context.version == 1 else {
-            throw OWatchChatDeliveryError(
+            throw AurotroneWatchChatDeliveryError(
                 code: "upgrade_required",
                 message: String(localized: "Update Aurotrone on iPhone and Watch."))
         }
@@ -346,31 +346,31 @@ public enum OWatchChatDeliveryCodec {
         try self.identifier(context.sessionRoutingContract, limit: 2048)
     }
 
-    public static func validateCommand(_ command: OWatchChatDeliveryCommand, nowMs: Int64) throws {
+    public static func validateCommand(_ command: AurotroneWatchChatDeliveryCommand, nowMs: Int64) throws {
         try self.validateCommandStructure(command)
         guard nowMs >= 0,
               nowMs <= Int64.max - self.maxFutureSkewMs,
               command.submittedAtMs <= nowMs + self.maxFutureSkewMs
         else {
-            throw OWatchChatDeliveryError(
+            throw AurotroneWatchChatDeliveryError(
                 code: "clock_error",
                 message: String(localized: "Check the date and time on iPhone and Watch."))
         }
         guard nowMs < command.expiresAtMs else {
-            throw OWatchChatDeliveryError(
+            throw AurotroneWatchChatDeliveryError(
                 code: "expired",
                 message: String(localized: "This Watch message expired. Check Chat on iPhone."))
         }
     }
 
-    public static func validateCommandStructure(_ command: OWatchChatDeliveryCommand) throws {
+    public static func validateCommandStructure(_ command: AurotroneWatchChatDeliveryCommand) throws {
         guard command.type == .chatDeliveryCommand else { throw self.invalidPayload() }
         try self.validateContext(command.context)
         try self.identifier(command.commandId)
         guard command.submittedAtMs >= 0,
               command.submittedAtMs <= Int64.max - self.lifetimeMs
         else {
-            throw OWatchChatDeliveryError(
+            throw AurotroneWatchChatDeliveryError(
                 code: "clock_error", message: String(localized: "Invalid Watch message submission time."))
         }
         if case let .quickReply(promptId, actionId, actionLabel, note) = command.body {
@@ -383,7 +383,7 @@ public enum OWatchChatDeliveryCodec {
         _ = try self.encode(command)
     }
 
-    public static func validateReceipt(_ receipt: OWatchChatDeliveryReceipt) throws {
+    public static func validateReceipt(_ receipt: AurotroneWatchChatDeliveryReceipt) throws {
         guard receipt.type == .chatDeliveryReceipt else { throw self.invalidPayload() }
         try self.validateContext(receipt.context)
         try self.identifier(receipt.commandId)
@@ -445,7 +445,7 @@ public enum OWatchChatDeliveryCodec {
             let canonical = try JSONSerialization.jsonObject(with: self.canonicalData(value))
             guard self.sameFields(payload, canonical) else { throw self.invalidPayload() }
             return value
-        } catch let error as OWatchChatDeliveryError {
+        } catch let error as AurotroneWatchChatDeliveryError {
             throw error
         } catch {
             throw self.invalidPayload()
@@ -491,13 +491,13 @@ public enum OWatchChatDeliveryCodec {
         }
     }
 
-    private static func invalidPayload() -> OWatchChatDeliveryError {
-        OWatchChatDeliveryError(
+    private static func invalidPayload() -> AurotroneWatchChatDeliveryError {
+        AurotroneWatchChatDeliveryError(
             code: "invalid_payload", message: String(localized: "Invalid Watch chat delivery message."))
     }
 
-    private static func tooLarge() -> OWatchChatDeliveryError {
-        OWatchChatDeliveryError(
+    private static func tooLarge() -> AurotroneWatchChatDeliveryError {
+        AurotroneWatchChatDeliveryError(
             code: "too_large",
             message: String(localized: "This Watch message is too large. Shorten it and try again."))
     }

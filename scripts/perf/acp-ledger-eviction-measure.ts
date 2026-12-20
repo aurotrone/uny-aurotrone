@@ -6,10 +6,10 @@ import { Readable, Writable } from "node:stream";
 import { parseArgs } from "node:util";
 import { client, methods, ndJsonStream, PROTOCOL_VERSION } from "@agentclientprotocol/sdk";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../src/state/aurotrone-state-db.js";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import {
@@ -92,13 +92,13 @@ try {
     phase(`fixture-${sample}`);
     const bridgeRoot = path.join(out, `bridge-${sample}`);
     mkdirSync(path.join(bridgeRoot, "state", "state"), { recursive: true });
-    const options = { path: path.join(bridgeRoot, "state", "state", "o.sqlite") };
-    const db = openOStateDatabase(options).db;
+    const options = { path: path.join(bridgeRoot, "state", "state", "aurotrone.sqlite") };
+    const db = openAurotroneStateDatabase(options).db;
     const updateJson = JSON.stringify({
       sessionUpdate: "agent_message_chunk",
       content: { type: "text", text: "x".repeat(64 * 1024) },
     });
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       const session = db.prepare(
         "INSERT INTO acp_replay_sessions (session_id, session_key, cwd, complete, created_at, updated_at, next_seq, estimated_bytes) VALUES (?, ?, '', 1, 100, 100, 131, ?)",
       );
@@ -113,7 +113,7 @@ try {
         }
       }
     }, options);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     phase(`bridge-start-${sample}`);
     const { child: bridge } = launch(
       [
@@ -159,7 +159,7 @@ try {
     await connection.closed;
     const stopped = await stopChild(bridge, { teardownGraceMs: 30_000 });
     assert.equal(stopped.exitCode, 0, "ACP shutdown failed");
-    const retained = openOStateDatabase(options).db;
+    const retained = openAurotroneStateDatabase(options).db;
     assert.equal(
       retained.prepare("SELECT COUNT(*) AS n FROM acp_replay_sessions WHERE session_id = 'a'").get()
         ?.n,
@@ -175,12 +175,12 @@ try {
       },
       { lo: 65, hi: 130, n: 66 },
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   writeFileSync(path.join(out, "result.json"), JSON.stringify({ ok: true, phases }, null, 2));
 } finally {
   phase("shutdown");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   for (const child of children.toReversed()) {
     if (child.exitCode === null && child.signalCode === null) {
       await stopChild(child, { teardownGraceMs: 30_000 });

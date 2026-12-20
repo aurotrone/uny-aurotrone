@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   buildChannelAccountBindings,
   listBoundAccountIds,
@@ -9,7 +9,7 @@ import { resolveFirstBoundAccountId } from "./bound-account-read.js";
 
 describe("route binding account helpers", () => {
   it.each([undefined, "", "  "])("includes implicit account %j in diagnostics", (accountId) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       bindings: [{ agentId: "main", match: { channel: "telegram", accountId } }],
     };
@@ -22,7 +22,7 @@ describe("route binding account helpers", () => {
   it.each([false, true])(
     "keeps implicit bindings out of outbound account selection (explicit sole: %s)",
     (explicitOwnership) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { ...(explicitOwnership ? { ownership: "explicit" } : {}), entries: { main: {} } },
         channels: { telegram: { defaultAccount: "work" } },
         bindings: [{ agentId: "main", match: { channel: "telegram" } }],
@@ -44,7 +44,7 @@ describe("route binding account helpers", () => {
   );
 
   it("preserves account order and agent scope while deduplicating implicit defaults", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {}, support: {} } },
       bindings: [
         { agentId: "main", match: { channel: "telegram", accountId: "work" } },
@@ -71,7 +71,7 @@ describe("route binding account helpers", () => {
   it.each([undefined, "explicit"] as const)(
     "uses the designated binding owner only with explicit ownership (%s)",
     (ownership) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership,
           defaults: { systemAgent: { agentId: "research" } },

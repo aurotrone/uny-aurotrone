@@ -57,7 +57,7 @@ it.each([
   const output = tempDirs.make("diagnostic-preload-ipc-");
   await writeFile(
     path.join(output, "team-shape-summary.json"),
-    JSON.stringify({ format: "o-team-shape-v1" }),
+    JSON.stringify({ format: "aurotrone-team-shape-v1" }),
   );
   const preload = new URL(preloadUrl(name));
   if (name === "owned-directory-load-counts-preload.mjs") {
@@ -80,7 +80,7 @@ it("handles census start/stop before releasing the host's last resource", async 
     process.stdin.resume();
     process.on("message", (message) => {
       if (message.action === "start") {
-        const census = globalThis[Symbol.for("o.frame-census")];
+        const census = globalThis[Symbol.for("aurotrone.frame-census")];
         census.end(census.begin("synthetic-event"));
       }
       process.send({ handled: message.action });
@@ -106,8 +106,8 @@ it("handles census start/stop before releasing the host's last resource", async 
 it.each([
   {
     name: "plugin-preparation-boot-preload.mjs",
-    command: { channel: "o.plugin-preparation-boot", action: "sample" },
-    expected: { channel: "o.plugin-preparation-boot" },
+    command: { channel: "aurotrone.plugin-preparation-boot", action: "sample" },
+    expected: { channel: "aurotrone.plugin-preparation-boot" },
   },
   {
     name: "approval-replay-burst-probe.mjs",

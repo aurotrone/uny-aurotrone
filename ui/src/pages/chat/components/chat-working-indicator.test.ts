@@ -75,7 +75,7 @@ it.each<Options>([
   if (options.workingPhrases) {
     expect(bubble?.querySelectorAll("span")).toHaveLength(3);
     expect(bubble?.querySelector("svg")).toBeNull();
-    expect(find("o-working-phrase")).toHaveProperty("phrases", options.workingPhrases);
+    expect(find("aurotrone-working-phrase")).toHaveProperty("phrases", options.workingPhrases);
   }
 });
 

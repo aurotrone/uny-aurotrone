@@ -536,7 +536,7 @@ export function GitHubIdentity(props: IdentityProps & { onOpenConnections: () =>
   const view = () => props.identity.read();
   const identity = () => view().status?.effective ?? null;
   return (
-    <o-github-identity style={{ display: "contents" }}>
+    <aurotrone-github-identity style={{ display: "contents" }}>
       <SettingsSection
         title={t("githubConnections.agentTitle")}
         description={t("githubConnections.agentDescription")}
@@ -589,7 +589,7 @@ export function GitHubIdentity(props: IdentityProps & { onOpenConnections: () =>
         </SettingsDetailsRow>
         <GitHubConnectionError error={view().error} completion={view().completion} />
       </SettingsSection>
-    </o-github-identity>
+    </aurotrone-github-identity>
   );
 }
 

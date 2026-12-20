@@ -49,7 +49,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}settings/agents/main/overview`);
       const name = page.getByRole("textbox", { name: "Display name", exact: true });
       await name.waitFor();
-      const status = page.locator(".settings-save-status o-settings-save-indicator");
+      const status = page.locator(".settings-save-status aurotrone-settings-save-indicator");
       const before = await name.boundingBox();
 
       await gateway.deferNext("agents.update");

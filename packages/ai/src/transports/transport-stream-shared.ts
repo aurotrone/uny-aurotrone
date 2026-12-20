@@ -384,7 +384,7 @@ type ProviderAcceptanceObserver = (acceptance: ProviderAcceptance) => void;
 type ProviderAcceptanceOptions = Pick<StreamOptions, "onResponse" | "signal">;
 type ProviderStreamCancel = (reason: Error) => void | Promise<void>;
 
-const providerAcceptanceObserver: unique symbol = Symbol("o.providerAcceptanceObserver");
+const providerAcceptanceObserver: unique symbol = Symbol("aurotrone.providerAcceptanceObserver");
 
 function readProviderAcceptanceObserver(options: unknown): ProviderAcceptanceObserver | undefined {
   if (options === null || typeof options !== "object") {

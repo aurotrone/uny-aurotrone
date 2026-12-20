@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildInboundMediaNoteProjection } from "../../../../src/auto-reply/media-note.js";
 import { resolveCurrentTurnImages } from "../../../../src/auto-reply/reply/current-turn-images.js";
 import type { MsgContext } from "../../../../src/auto-reply/templating.js";
-import type { OConfig } from "../../../../src/config/types.js";
+import type { AurotroneConfig } from "../../../../src/config/types.js";
 import type { ModelProviderConfig } from "../../../../src/config/types.models.js";
 import { applyMediaUnderstanding } from "../../../../src/media-understanding/apply.js";
 import type { MediaUnderstandingProvider } from "../../../../src/media-understanding/provider-types.js";
@@ -72,13 +72,13 @@ describe("core vision routing product proof", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   async function routeImage(native: boolean) {
-    const workspaceDir = tempDirs.make("o-vision-");
+    const workspaceDir = tempDirs.make("aurotrone-vision-");
     const imagePath = path.join(workspaceDir, "image.png");
     const imageBytes = createSolidPngBuffer(2, 2, { r: 24, g: 96, b: 208 });
     await fs.writeFile(imagePath, imageBytes);
     const ctx = createImageContext(imagePath, workspaceDir);
     const providerCalls: string[] = [];
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       models: {
         providers: {
           [native ? ACTIVE_PROVIDER : PRIMARY_PROVIDER]: configuredProvider(

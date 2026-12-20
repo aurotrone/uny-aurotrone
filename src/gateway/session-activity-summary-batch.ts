@@ -12,7 +12,7 @@ import {
   isAssistantTextContentBlockType,
   readAssistantTextBlocksForPhase,
 } from "../shared/chat-message-content.js";
-import { isTranscriptOnlyOAssistantMessage } from "../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
 import { sanitizeAssistantPhasedContentBlocks } from "./chat-display-projection.commentary.js";
 import {
   createChatHistoryRecoveryProjection,
@@ -113,8 +113,8 @@ export function selectActivitySummaryBatch(params: {
   const projectRow = (row: Row) => {
     const { event, seq } = row;
     const message = activityMessage(row);
-    if (seq <= lastSeq && isTranscriptOnlyOAssistantMessage(message)) {
-      const mirror = asOptionalRecord(message?.oDeliveryMirror);
+    if (seq <= lastSeq && isTranscriptOnlyAurotroneAssistantMessage(message)) {
+      const mirror = asOptionalRecord(message?.aurotroneDeliveryMirror);
       const id = mirror?.sourceAssistantMessageId ?? asOptionalRecord(event)?.parentId;
       const source = typeof id === "string" ? params.messageById(id) : undefined;
       if (source && source.seq < seq) {
@@ -177,7 +177,7 @@ export function selectActivitySummaryBatch(params: {
       entry = { role: message.role, progress: [] };
       entries.set(seq, entry);
     }
-    if (message.oStreamFallback) {
+    if (message.aurotroneStreamFallback) {
       entry.progress.push(text);
     } else {
       entry.answer = text;

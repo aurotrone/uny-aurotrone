@@ -1,15 +1,15 @@
 import { hasUnjoinedWork } from "../../../scripts/lib/managed-child-process.mts";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createChannelIngressQueue } from "./ingress-queue.js";
 
-type ChannelIngressTestDatabase = Pick<OStateKyselyDatabase, "channel_ingress_events">;
+type ChannelIngressTestDatabase = Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">;
 type QueueOptions = Parameters<typeof createChannelIngressQueue>[0];
 
 export function createTestIngressQueue<TPayload, TMetadata = unknown, TCompletedMetadata = unknown>(
@@ -27,7 +27,7 @@ export function createTestIngressQueue<TPayload, TMetadata = unknown, TCompleted
 export function useRetainedIngressState(
   registerCleanup: (cleanup: () => Promise<void>) => unknown,
 ) {
-  let retainedState: OTestState | undefined;
+  let retainedState: AurotroneTestState | undefined;
   let retainedFailure: { error: unknown } | undefined;
   const cleanup = async (...causes: unknown[]) => {
     try {
@@ -56,9 +56,9 @@ export function useRetainedIngressState(
     if (retainedFailure) {
       throw retainedFailure.error;
     }
-    const state = (retainedState ??= await createOTestState({
+    const state = (retainedState ??= await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-ingress-queue-retained-",
+      prefix: "aurotrone-ingress-queue-retained-",
       applyEnv: false,
     }));
     const failures = new Set<unknown>();
@@ -83,7 +83,7 @@ export function useRetainedIngressState(
       if (outcome.status === "rejected") {
         throw outcome.reason;
       }
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) =>
           executeSqliteQuerySync(
             db,

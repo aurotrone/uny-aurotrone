@@ -128,7 +128,7 @@ describe("SessionDiffPanel", () => {
   it("keeps Unicode jump selection, disclosure, and highlighting across modes", async () => {
     setNativeGatewayTestState(null);
     stubResizeObserver();
-    localStorage.removeItem("o.control.sessionDiff.v1");
+    localStorage.removeItem("aurotrone.control.sessionDiff.v1");
     const { panel, update } = mountPanel();
     update({ mobile: false });
     const before = "const count = 2;";
@@ -172,7 +172,7 @@ describe("SessionDiffPanel", () => {
     await waitForSolid(() => expect(panel.querySelector(".chat-diff__change--add")).toBeNull());
     expect(panel.querySelector(".chat-diff__row--del .chat-diff__text")?.textContent).toBe(before);
     expect(panel.querySelector(".chat-diff__row--add .chat-diff__text")?.textContent).toBe(after);
-    expect(JSON.parse(localStorage.getItem("o.control.sessionDiff.v1")!).wordDiffs).toBe(
+    expect(JSON.parse(localStorage.getItem("aurotrone.control.sessionDiff.v1")!).wordDiffs).toBe(
       false,
     );
     click('button[aria-label="Wrap lines"]');
@@ -191,13 +191,13 @@ describe("SessionDiffPanel", () => {
     );
     expect(panel.querySelector(".session-diff--desktop")).toBeNull();
     await chooseViewOption("toggle-split");
-    expect(JSON.parse(localStorage.getItem("o.control.sessionDiff.v1")!)).toEqual({
+    expect(JSON.parse(localStorage.getItem("aurotrone.control.sessionDiff.v1")!)).toEqual({
       split: true,
       wrap: true,
       mode: "split",
       wordDiffs: false,
     });
-    localStorage.removeItem("o.control.sessionDiff.v1");
+    localStorage.removeItem("aurotrone.control.sessionDiff.v1");
   });
 
   it("reverses desktop context and carries expanded lines into native presentation only once", async () => {
@@ -310,16 +310,16 @@ describe("SessionDiffPanel", () => {
     expect(panel.querySelector(".session-diff__toolbar-button")).toBeNull();
     panel.querySelector<HTMLButtonElement>(".session-diff__file-menu")?.click();
     flush();
-    expect(panel.querySelector("o-session-diff-menu")?.textContent).not.toContain(
+    expect(panel.querySelector("aurotrone-session-diff-menu")?.textContent).not.toContain(
       "Open in editor",
     );
   });
 
   it.each([true])("highlights source in split=%s without changing its text", async (split) => {
     setNativeGatewayTestState(null);
-    localStorage.setItem("o.control.sessionDiff.v1", JSON.stringify({ split }));
+    localStorage.setItem("aurotrone.control.sessionDiff.v1", JSON.stringify({ split }));
     const { panel, update } = mountPanel();
-    localStorage.removeItem("o.control.sessionDiff.v1");
+    localStorage.removeItem("aurotrone.control.sessionDiff.v1");
     const patch = [
       "--- a/example.ts",
       "+++ b/example.ts",
@@ -386,7 +386,7 @@ describe("SessionDiffPanel", () => {
       panel.querySelector<HTMLButtonElement>(triggerSelector)?.click();
       flush();
 
-      const menu = panel.querySelector("o-session-diff-menu");
+      const menu = panel.querySelector("aurotrone-session-diff-menu");
       expect(menu).not.toBeNull();
       const nativeMenu = menu?.querySelector<HTMLElement>(".session-diff-menu__surface");
       await waitForSolid(() => expect(nativeMenu?.matches(":popover-open")).toBe(true));
@@ -408,7 +408,7 @@ describe("SessionDiffPanel", () => {
       const status = button?.parentElement?.querySelector<HTMLElement>('[role="status"]');
       expect(status?.textContent).toBe(feedback);
       expect(status?.hidden).toBe(false);
-      expect(panel.querySelector("o-session-diff-menu")).toBe(menu);
+      expect(panel.querySelector("aurotrone-session-diff-menu")).toBe(menu);
       expect(nativeMenu?.matches(":popover-open")).toBe(true);
     },
   );
@@ -434,7 +434,7 @@ describe("SessionDiffPanel", () => {
     panel.querySelector<HTMLButtonElement>(".session-diff__file-menu")?.click();
     flush();
 
-    const menu = panel.querySelector("o-session-diff-menu");
+    const menu = panel.querySelector("aurotrone-session-diff-menu");
     expect(menu?.textContent?.includes("Open in editor")).toBe(testCase.offered);
     expect(menu?.textContent?.includes("Cursor")).toBe(testCase.offered);
   });
@@ -477,7 +477,7 @@ describe("SessionDiffPanel", () => {
     expect(collapse).toBeInstanceOf(HTMLButtonElement);
     collapse!.click();
     await waitForSolid(() => expect(panel.querySelector(".session-diff__file-body")).toBeNull());
-    expect(panel.querySelector("o-session-diff-menu")).toBeNull();
+    expect(panel.querySelector("aurotrone-session-diff-menu")).toBeNull();
     expect(document.activeElement).toBe(viewTrigger);
   });
 
@@ -491,14 +491,14 @@ describe("SessionDiffPanel", () => {
     );
     panel.querySelector<HTMLButtonElement>(".session-diff__file-menu")?.click();
     flush();
-    expect(panel.querySelector("o-session-diff-menu")?.textContent).toContain(
+    expect(panel.querySelector("aurotrone-session-diff-menu")?.textContent).toContain(
       "Open in editor",
     );
 
     setNativeGatewayTestState("remote");
     flush();
 
-    expect(panel.querySelector("o-session-diff-menu")).toBeNull();
+    expect(panel.querySelector("aurotrone-session-diff-menu")).toBeNull();
   });
 
   it("commits only the latest loader result after a rapid loader change", async () => {
@@ -654,7 +654,7 @@ describe("manual code folding", () => {
     await waitForSolid(() =>
       expect(panel.querySelector(".session-diff")?.getAttribute("aria-busy")).toBe("true"),
     );
-    expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
     expect(panel.querySelector(".session-diff__file-toggle")).toBe(originalToggle);
     expect(panel.querySelector(".session-diff__file .chat-diffstat__add")?.textContent).toBe(
       "+100001",
@@ -674,7 +674,7 @@ describe("manual code folding", () => {
 
   it("removes folded rows, retains layout state, and resets only when source changes", async () => {
     localStorage.setItem(
-      "o.control.sessionDiff.v1",
+      "aurotrone.control.sessionDiff.v1",
       JSON.stringify({ split: true, wrap: false }),
     );
     const patch = `@@ -1,5 +1,5 @@

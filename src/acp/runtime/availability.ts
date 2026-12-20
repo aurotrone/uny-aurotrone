@@ -1,9 +1,9 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isAcpEnabledByPolicy } from "../policy.js";
 import { getAcpRuntimeBackend, isAcpRuntimeBackendHealthy } from "./registry.js";
 
 export function isAcpRuntimeSpawnAvailable(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sandboxed?: boolean;
 }): boolean {
   if (params.sandboxed === true) {

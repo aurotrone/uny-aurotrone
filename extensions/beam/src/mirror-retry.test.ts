@@ -1,4 +1,4 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   beamTestAuthority,

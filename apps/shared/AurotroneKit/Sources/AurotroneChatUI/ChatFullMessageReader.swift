@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct ChatFullMessageReaderRequest: Identifiable, Sendable {
-    let target: OChatSessionTarget
+    let target: AurotroneChatSessionTarget
     let messageID: String
-    private let transport: any OChatTransport
+    private let transport: any AurotroneChatTransport
 
     @MainActor
-    init(viewModel: OChatViewModel, messageID: String) {
+    init(viewModel: AurotroneChatViewModel, messageID: String) {
         self.target = viewModel.currentSessionTarget
         self.messageID = messageID
         let transport = viewModel.transport
@@ -21,7 +21,7 @@ struct ChatFullMessageReaderRequest: Identifiable, Sendable {
         "\(self.target.agentID ?? "")\u{0}\(self.target.sessionKey)\u{0}\(self.messageID)"
     }
 
-    func load() async throws -> OChatMessage? {
+    func load() async throws -> AurotroneChatMessage? {
         try await self.transport.requestFullMessage(sessionKey: self.target.sessionKey, messageID: self.messageID)
     }
 }
@@ -35,7 +35,7 @@ struct ChatFullMessageReader: View {
     }
 
     let request: ChatFullMessageReaderRequest
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let markdownVariant: ChatMarkdownVariant
 
     @Environment(\.dismiss) private var dismiss
@@ -51,7 +51,7 @@ struct ChatFullMessageReader: View {
                     VStack(spacing: 10) {
                         ProgressView()
                         Text("Loading full message…")
-                            .font(OChatTypography.body)
+                            .font(AurotroneChatTypography.body)
                             .foregroundStyle(.secondary)
                     }
                 case let .loaded(markdown):
@@ -60,7 +60,7 @@ struct ChatFullMessageReader: View {
                             text: markdown,
                             context: .assistant,
                             variant: self.markdownVariant,
-                            textColor: OChatTheme.assistantText)
+                            textColor: AurotroneChatTheme.assistantText)
                             .chatMarkdownFileLinks()
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -77,7 +77,7 @@ struct ChatFullMessageReader: View {
             .navigationTitle("Full Message")
             .toolbar {
                 #if os(iOS)
-                OSheetCloseItem { self.dismiss() }
+                AurotroneSheetCloseItem { self.dismiss() }
                 #else
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Close") { self.dismiss() }
@@ -86,7 +86,7 @@ struct ChatFullMessageReader: View {
             }
         }
         #if os(iOS)
-        .AurotroneSheetHeaderEdge()
+        .openAuroSheetHeaderEdge()
         #elseif os(macOS)
             .frame(minWidth: 560, minHeight: 420)
         #endif
@@ -131,11 +131,11 @@ struct ChatFullMessageReader: View {
 #if os(iOS)
 @MainActor
 struct ChatInlineMessageReader<Content: View>: View {
-    let preview: OChatMessage
+    let preview: AurotroneChatMessage
     let request: ChatFullMessageReaderRequest
-    @ViewBuilder let content: (OChatMessage) -> Content
+    @ViewBuilder let content: (AurotroneChatMessage) -> Content
 
-    @State private var expanded: OChatMessage?
+    @State private var expanded: AurotroneChatMessage?
     @State private var failed = false
     @State private var attempt = 0
 
@@ -146,7 +146,7 @@ struct ChatInlineMessageReader<Content: View>: View {
                 Button(String(localized: "Show more")) {
                     self.attempt += 1
                 }
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
             }
         }
         .task(id: self.attempt) {

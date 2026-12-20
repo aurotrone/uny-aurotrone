@@ -1,17 +1,17 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
-import * as configMutation from "o/plugin-sdk/config-mutation";
-import * as cronStore from "o/plugin-sdk/cron-store-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
+import * as configMutation from "aurotrone/plugin-sdk/config-mutation";
+import * as cronStore from "aurotrone/plugin-sdk/cron-store-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   resetGlobalHookRunner,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { sendTextMediaPayload } from "o/plugin-sdk/reply-payload";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { sendTextMediaPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOrCreateAccountThrottler } from "./account-throttler.js";
 import { apiThrottler } from "./bot.runtime.js";
@@ -495,7 +495,7 @@ describe("Telegram physical send acceptance over HTTP", () => {
   ])(
     "settles registered Telegram delivery and pin (required: $required, revoked: $revoke, legacy: $legacy)",
     async ({ required, revoke, legacy }) => {
-      await withOTestState({ prefix: "telegram-registered-pin-" }, async () => {
+      await withAurotroneTestState({ prefix: "telegram-registered-pin-" }, async () => {
         resetTelegramClientOptionsCacheForTests();
         setActivePluginRegistry(
           createTestRegistry([{ pluginId: "telegram", source: "test", plugin: telegramPlugin }]),

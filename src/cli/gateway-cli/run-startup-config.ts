@@ -4,14 +4,14 @@ import type {
   ReadConfigFileSnapshotWithPluginMetadataResult,
 } from "../../config/config.js";
 import { createConfigReadError, isConfigReadFailure } from "../../config/io.invalid-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { createGatewayCliStartupTrace } from "./startup-trace.js";
 
 export async function readGatewayStartupConfig(
   startupTrace: ReturnType<typeof createGatewayCliStartupTrace>,
   readOptions: Pick<ConfigSnapshotReadOptions, "lowerPrecedenceEnv"> = {},
 ): Promise<{
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   snapshot: ConfigFileSnapshot;
   startupConfigSnapshotRead: ReadConfigFileSnapshotWithPluginMetadataResult;
 }> {

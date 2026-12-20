@@ -116,7 +116,7 @@ export const SCRIBES: readonly ScribeDefinition[] = [
     skill: "knowledge-meeting-ingest",
     icon: "calendarClock",
     tone: "green",
-    plugin: { id: "granola", name: "Granola", catalogPath: "o/granola" },
+    plugin: { id: "granola", name: "Granola", catalogPath: "aurotrone/granola" },
     modes: ["ongoing", "once"],
   },
   {
@@ -151,7 +151,7 @@ export const SCRIBES: readonly ScribeDefinition[] = [
     skill: "knowledge-source-ingest",
     icon: "fileText",
     tone: "teal",
-    plugin: { id: "notion", name: "Notion", catalogPath: "o/notion" },
+    plugin: { id: "notion", name: "Notion", catalogPath: "aurotrone/notion" },
     modes: ["ongoing", "once"],
   },
   {
@@ -163,7 +163,7 @@ export const SCRIBES: readonly ScribeDefinition[] = [
     plugin: {
       id: "slack",
       name: "Slack",
-      catalogPath: "o/slack",
+      catalogPath: "aurotrone/slack",
       channel: { id: "slack", accountPath: "settings/channels" },
     },
     modes: ["ongoing", "once"],

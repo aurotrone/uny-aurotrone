@@ -3,7 +3,7 @@ import CoreLocation
 import CoreMotion
 import EventKit
 import Foundation
-import OKit
+import AurotroneKit
 import ReplayKit
 import UIKit
 
@@ -145,7 +145,7 @@ extension GatewayConnectionController {
             caps: caps,
             commands: Self.commands(for: caps),
             permissions: permissions,
-            clientId: "o-ios",
+            clientId: "aurotrone-ios",
             clientMode: "node",
             clientDisplayName: displayName,
             allowStoredDeviceAuth: allowStoredDeviceAuth,
@@ -167,36 +167,36 @@ extension GatewayConnectionController {
     }
 
     private func currentCaps() -> [String] {
-        var caps = [OCapability.screen.rawValue]
+        var caps = [AurotroneCapability.screen.rawValue]
 
         // Default-on: if the key doesn't exist yet, treat it as enabled.
         let cameraEnabled =
             UserDefaults.standard.object(forKey: "camera.enabled") == nil
                 ? true
                 : UserDefaults.standard.bool(forKey: "camera.enabled")
-        if cameraEnabled { caps.append(OCapability.camera.rawValue) }
+        if cameraEnabled { caps.append(AurotroneCapability.camera.rawValue) }
 
         let voiceWakeEnabled = UserDefaults.standard.bool(forKey: VoiceWakePreferences.enabledKey)
-        if voiceWakeEnabled { caps.append(OCapability.voiceWake.rawValue) }
+        if voiceWakeEnabled { caps.append(AurotroneCapability.voiceWake.rawValue) }
 
         let locationModeRaw = UserDefaults.standard.string(forKey: "location.enabledMode") ?? "off"
-        let locationMode = OLocationMode(rawValue: locationModeRaw) ?? .off
-        if locationMode != .off { caps.append(OCapability.location.rawValue) }
+        let locationMode = AurotroneLocationMode(rawValue: locationModeRaw) ?? .off
+        if locationMode != .off { caps.append(AurotroneCapability.location.rawValue) }
 
-        caps.append(OCapability.device.rawValue)
-        caps.append(OCapability.talk.rawValue)
+        caps.append(AurotroneCapability.device.rawValue)
+        caps.append(AurotroneCapability.talk.rawValue)
         if WatchMessagingService.isSupportedOnDevice() {
-            caps.append(OCapability.watch.rawValue)
+            caps.append(AurotroneCapability.watch.rawValue)
         }
-        caps.append(OCapability.photos.rawValue)
-        caps.append(OCapability.contacts.rawValue)
-        caps.append(OCapability.calendar.rawValue)
-        caps.append(OCapability.reminders.rawValue)
+        caps.append(AurotroneCapability.photos.rawValue)
+        caps.append(AurotroneCapability.contacts.rawValue)
+        caps.append(AurotroneCapability.calendar.rawValue)
+        caps.append(AurotroneCapability.reminders.rawValue)
         if Self.motionAvailable() {
-            caps.append(OCapability.motion.rawValue)
+            caps.append(AurotroneCapability.motion.rawValue)
         }
         if HealthAuthorization.isEnabled {
-            caps.append(OCapability.health.rawValue)
+            caps.append(AurotroneCapability.health.rawValue)
         }
 
         return caps
@@ -204,39 +204,39 @@ extension GatewayConnectionController {
 
     private static func commands(for caps: [String]) -> [String] {
         [
-            OScreenCommand.record.rawValue,
-            OSystemCommand.notify.rawValue,
-            OChatCommand.push.rawValue,
-            OTalkCommand.pttStart.rawValue,
-            OTalkCommand.pttStop.rawValue,
-            OTalkCommand.pttCancel.rawValue,
-            OTalkCommand.pttOnce.rawValue,
+            AurotroneScreenCommand.record.rawValue,
+            AurotroneSystemCommand.notify.rawValue,
+            AurotroneChatCommand.push.rawValue,
+            AurotroneTalkCommand.pttStart.rawValue,
+            AurotroneTalkCommand.pttStop.rawValue,
+            AurotroneTalkCommand.pttCancel.rawValue,
+            AurotroneTalkCommand.pttOnce.rawValue,
         ] + caps.flatMap { capability -> [String] in
             switch capability {
-            case OCapability.camera.rawValue:
+            case AurotroneCapability.camera.rawValue:
                 [
-                    OCameraCommand.list.rawValue,
-                    OCameraCommand.snap.rawValue,
-                    OCameraCommand.clip.rawValue,
+                    AurotroneCameraCommand.list.rawValue,
+                    AurotroneCameraCommand.snap.rawValue,
+                    AurotroneCameraCommand.clip.rawValue,
                 ]
-            case OCapability.location.rawValue:
-                [OLocationCommand.get.rawValue]
-            case OCapability.device.rawValue:
-                [ODeviceCommand.status.rawValue, ODeviceCommand.info.rawValue]
-            case OCapability.watch.rawValue:
-                [OWatchCommand.status.rawValue, OWatchCommand.notify.rawValue]
-            case OCapability.photos.rawValue:
-                [OPhotosCommand.latest.rawValue]
-            case OCapability.contacts.rawValue:
-                [OContactsCommand.search.rawValue, OContactsCommand.add.rawValue]
-            case OCapability.calendar.rawValue:
-                [OCalendarCommand.events.rawValue, OCalendarCommand.add.rawValue]
-            case OCapability.reminders.rawValue:
-                [ORemindersCommand.list.rawValue, ORemindersCommand.add.rawValue]
-            case OCapability.motion.rawValue:
-                [OMotionCommand.activity.rawValue, OMotionCommand.pedometer.rawValue]
-            case OCapability.health.rawValue:
-                [OHealthCommand.summary.rawValue]
+            case AurotroneCapability.location.rawValue:
+                [AurotroneLocationCommand.get.rawValue]
+            case AurotroneCapability.device.rawValue:
+                [AurotroneDeviceCommand.status.rawValue, AurotroneDeviceCommand.info.rawValue]
+            case AurotroneCapability.watch.rawValue:
+                [AurotroneWatchCommand.status.rawValue, AurotroneWatchCommand.notify.rawValue]
+            case AurotroneCapability.photos.rawValue:
+                [AurotronePhotosCommand.latest.rawValue]
+            case AurotroneCapability.contacts.rawValue:
+                [AurotroneContactsCommand.search.rawValue, AurotroneContactsCommand.add.rawValue]
+            case AurotroneCapability.calendar.rawValue:
+                [AurotroneCalendarCommand.events.rawValue, AurotroneCalendarCommand.add.rawValue]
+            case AurotroneCapability.reminders.rawValue:
+                [AurotroneRemindersCommand.list.rawValue, AurotroneRemindersCommand.add.rawValue]
+            case AurotroneCapability.motion.rawValue:
+                [AurotroneMotionCommand.activity.rawValue, AurotroneMotionCommand.pedometer.rawValue]
+            case AurotroneCapability.health.rawValue:
+                [AurotroneHealthCommand.summary.rawValue]
             default:
                 []
             }

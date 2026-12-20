@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { shouldSkipIncompatiblePackagePluginApi } from "../plugins/discovery-availability.js";
 import { PLUGIN_INSTALL_ERROR_CODE } from "../plugins/install-types.js";
 import type { PluginDiagnostic } from "../plugins/manifest-types.js";
-import { validateOPackageInstallCompatibility } from "../plugins/package-compat.js";
+import { validateAurotronePackageInstallCompatibility } from "../plugins/package-compat.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -30,13 +30,13 @@ it("release-aligns the actual Nextcloud manifest before plugin-first publication
   fs.writeFileSync(packagePath, JSON.stringify(original));
   expect(syncPluginVersions(root).updated).toContain("@aurotrone/nextcloud-talk");
   const aligned = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-  expect(aligned.o.install.minHostVersion).toBe(original.o.install.minHostVersion);
-  expect(aligned.o.compat.pluginApi).toBe(`>=${releaseVersion}`);
-  expect(aligned.o.build.oVersion).toBe(releaseVersion);
+  expect(aligned.aurotrone.install.minHostVersion).toBe(original.aurotrone.install.minHostVersion);
+  expect(aligned.aurotrone.compat.pluginApi).toBe(`>=${releaseVersion}`);
+  expect(aligned.aurotrone.build.aurotroneVersion).toBe(releaseVersion);
 
   for (const hostVersion of [oldHostVersion, releaseVersion]) {
     const compatible = hostVersion === releaseVersion;
-    const result = validateOPackageInstallCompatibility({
+    const result = validateAurotronePackageInstallCompatibility({
       currentHostVersion: hostVersion,
       pluginId: "nextcloud-talk",
       packageMetadata: aligned.aurotrone,

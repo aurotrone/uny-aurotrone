@@ -22,8 +22,8 @@ vi.mock("./runtime-auth.js", () => ({
   resolveCopilotRuntimeAuth: authenticate,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardFetch,
 }));
 
@@ -32,7 +32,7 @@ import { githubCopilotMemoryEmbeddingProviderAdapter as adapter } from "./embedd
 afterAll(() => {
   vi.doUnmock("./auth.js");
   vi.doUnmock("./runtime-auth.js");
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 
@@ -228,8 +228,8 @@ function withRedactionDisabledConfig(): () => void {
 
 describe("adapter real transport", () => {
   beforeEach(async () => {
-    const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-      "o/plugin-sdk/ssrf-runtime",
+    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+      "aurotrone/plugin-sdk/ssrf-runtime",
     );
     guardFetch.mockImplementation(actual.fetchWithSsrFGuard);
     resolveToken.mockResolvedValue({

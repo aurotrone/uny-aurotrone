@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prepareSteeringDelivery } from "../../auto-reply/reply/steering-delivery-preparation.js";
 import { prepareSessionMutationFacts } from "../../gateway/session-sharing-preparation.js";
 import { chatRef } from "../../sessions/chat-ref.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 import { withSessionActorStorage } from "./session-actor-storage-acquisition.js";
 import type { SessionActorStorageCommand } from "./session-actor-storage-contract.js";
@@ -27,7 +27,7 @@ const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 const location = {
   agentId: "main",
-  path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 };
 
 beforeEach(() => {

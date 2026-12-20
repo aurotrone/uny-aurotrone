@@ -10,8 +10,8 @@ import {
   createSqliteWorkerOperationAdmission,
   observeSqliteWorkerCommittedFacts,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
 import { resolveLegacyAuthProfileSourceCandidates } from "./legacy-source-files.js";
 import { resolveSharedAuthStoreOwnershipAsync } from "./path-resolve.async.js";
@@ -48,13 +48,13 @@ export async function prepareFreshSharedAuthStoreWriteAsync(params: {
     params.assertCurrent?.();
     return sharedWrite;
   }
-  const context = captureOStateWorkerContext({ env: params.env });
+  const context = captureAurotroneStateWorkerContext({ env: params.env });
   if (!sharedWrite) {
     await resolveSharedAuthStoreOwnershipAsync(context);
     params.assertCurrent?.();
     return false;
   }
-  const sourcePath = path.join(resolveSharedMainAuthAgentDir(params.env), "o-agent.sqlite");
+  const sourcePath = path.join(resolveSharedMainAuthAgentDir(params.env), "aurotrone-agent.sqlite");
   let sourceIdentity: DatabasePathIdentity | undefined;
   try {
     sourceIdentity = await inspectDatabasePathIdentity(sourcePath);
@@ -99,7 +99,7 @@ export async function prepareFreshSharedAuthStoreWriteAsync(params: {
   };
   try {
     let acknowledged: AuthProfileBootstrapResult | undefined;
-    const result = await runOStateWorkerOperation(
+    const result = await runAurotroneStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({

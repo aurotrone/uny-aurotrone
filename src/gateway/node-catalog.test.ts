@@ -25,7 +25,7 @@ function pairedDevice(overrides: Partial<PairedDevice>): PairedDevice {
     publicKey: "public-key",
     displayName: "Mac",
     platform: "macos",
-    clientId: "o-macos",
+    clientId: "aurotrone-macos",
     clientMode: "node",
     role: "node",
     roles: ["node"],
@@ -214,7 +214,7 @@ it("uses the newest durable last-seen source for offline nodes", async () => {
 
 it("uses pending request metadata as the final fallback for pending-only nodes", async () => {
   const metadata = {
-    clientId: "o-linux",
+    clientId: "aurotrone-linux",
     clientMode: "node",
     displayName: "Pending Node",
     platform: "linux",

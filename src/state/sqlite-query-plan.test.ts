@@ -12,26 +12,26 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { observeQueries, explainQueryPlan } from "../test-utils/sqlite-query-plan.test-support.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 import {
   migrateSessionWatchCursorProvenance,
   needsSessionWatchCursorProvenanceMigration,
-} from "./o-state-db-session-watch-migration.js";
+} from "./aurotrone-state-db-session-watch-migration.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 
 const planTempDirs = useAutoCleanupTempDirTracker(afterAll);
 
 function databaseOptions() {
-  return { env: { AUROTRONE_STATE_DIR: planTempDirs.make("o-sqlite-plan-") } };
+  return { env: { AUROTRONE_STATE_DIR: planTempDirs.make("aurotrone-sqlite-plan-") } };
 }
-const stateDatabase = () => openOStateDatabase(databaseOptions());
+const stateDatabase = () => openAurotroneStateDatabase(databaseOptions());
 const agentDatabase = () =>
-  openOAgentDatabase({ ...databaseOptions(), agentId: "worker-1" });
+  openAurotroneAgentDatabase({ ...databaseOptions(), agentId: "worker-1" });
 
 function planAssertions(db: EngineConnection) {
   return (
@@ -51,8 +51,8 @@ function planAssertions(db: EngineConnection) {
 }
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("sqlite hot query plans", () => {

@@ -79,7 +79,7 @@ try {
   podman([
     "commit",
     "--change",
-    `LABEL org.o.mantis.candidate-sha=${candidate}`,
+    `LABEL org.aurotrone.mantis.candidate-sha=${candidate}`,
     "--change",
     "WORKDIR /candidate",
     name,

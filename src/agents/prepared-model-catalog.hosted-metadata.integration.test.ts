@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setRemoteModelCatalogOverlaySourcesForTest } from "../model-catalog/remote-overlay.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -48,14 +48,14 @@ function storedHostedCatalog() {
 
 async function readStandaloneRows(discovery: "runtime" | "static") {
   const fixture = await createCatalogFixture(makeTempDir, 0);
-  const manifestPath = path.join(fixture.root, "plugin/o.plugin.json");
+  const manifestPath = path.join(fixture.root, "plugin/aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   manifest.modelCatalog.providers = {
     [PROVIDER_ID]: { ...route, models: [{ id: "sqlite-model" }] },
   };
   manifest.modelCatalog.discovery = { [PROVIDER_ID]: discovery };
   fs.writeFileSync(manifestPath, JSON.stringify(manifest), "utf8");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...fixture.config,
     models: { catalogRefresh: { url: sourceUrl } },
   };

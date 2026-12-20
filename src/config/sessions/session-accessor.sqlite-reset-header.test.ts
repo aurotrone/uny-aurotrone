@@ -9,7 +9,7 @@ import { readTranscriptEventRows } from "./session-accessor.sqlite-read.js";
 import { sessionTests } from "./session-entry-fixture.test-support.js";
 import { CURRENT_SESSION_VERSION } from "./version.js";
 
-const test = sessionTests({ prefix: "o-reset-header-", layout: "state-only" });
+const test = sessionTests({ prefix: "aurotrone-reset-header-", layout: "state-only" });
 
 async function reset(storePath: string, writer: "single" | "batched", sessionKey: string) {
   const entry = { sessionId: "next-custom", updatedAt: 20 };

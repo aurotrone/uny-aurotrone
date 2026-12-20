@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 import WebKit
 @testable import Aurotrone
@@ -470,7 +470,7 @@ struct DashboardBrowserSessionTests {
     }
 
     @Test func `named app registries isolate persisted cookies for the same Gateway`() async throws {
-        let service = "o.browser-isolation-test.\(UUID().uuidString)"
+        let service = "aurotrone.browser-isolation-test.\(UUID().uuidString)"
         let identifiers = ["work", "personal"].map { name in
             DashboardBrowserSessionStore.identifier(
                 profileID: "same-gateway",
@@ -573,7 +573,7 @@ struct DashboardBrowserSessionTests {
     }
 }
 
-/// These tests compile the shared o.gateway-cookie-origin identifier in WKContentRuleListStore.default().
+/// These tests compile the shared aurotrone.gateway-cookie-origin identifier in WKContentRuleListStore.default().
 @Suite(.serialized)
 @MainActor
 struct DashboardEmbedCookieTests {

@@ -36,18 +36,18 @@ import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-
 import { redactRegisteredSecretValues } from "../logging/secret-redaction-registry.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { AurotroneStateDatabaseCache } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { createSqliteWorkerBackend } from "../state/o-state.worker.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { createSqliteWorkerBackend } from "../state/aurotrone-state.worker.js";
 import { connectUserModelAccount } from "../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { clearNodeSqliteKyselyCacheForDatabase } from "./kysely-sync-cache-state.js";
 import * as sqliteWorker from "./sqlite-readonly-worker.js";
 import { createReadBarrier } from "./sqlite-readonly.test-support.js";
@@ -64,8 +64,8 @@ vi.mock("./owned-directory-observation.js", () => ({
 const PROVIDER = "auth-runtime-fixture";
 const PROFILE_ID = `${PROVIDER}:default`;
 const MODEL_ID = "fixture-model";
-const inState = (run: (state: OTestState) => Promise<void>) => () =>
-  withOTestState({ label: "model-auth" }, run);
+const inState = (run: (state: AurotroneTestState) => Promise<void>) => () =>
+  withAurotroneTestState({ label: "model-auth" }, run);
 const keyProfile = (key: string) => ({ type: "api_key" as const, provider: PROVIDER, key });
 const tokenProfile = (token: string) => ({ type: "token" as const, provider: PROVIDER, token });
 
@@ -83,7 +83,7 @@ const runtimeReadOptions = {
 };
 const readStore = (agentDir: string) =>
   loadAuthProfileStoreForRuntimeAsync(agentDir, runtimeReadOptions);
-const persistShared = (state: OTestState, store: AuthProfileStore) =>
+const persistShared = (state: AurotroneTestState, store: AuthProfileStore) =>
   persistAuthProfileBatch({
     stateDir: state.stateDir,
     profiles: [{ profileId: PROFILE_ID, credential: store.profiles[PROFILE_ID]! }],
@@ -120,7 +120,7 @@ function personalAccountFixture() {
   return { authProfileId, credential };
 }
 
-function modelResolver(state: OTestState, options?: { automatic: boolean }) {
+function modelResolver(state: AurotroneTestState, options?: { automatic: boolean }) {
   const stores = createEmptyAgentDiscoveryStores();
   const metadataSnapshot = createPluginMetadataSnapshotFixture({
     plugins: [{ id: PROVIDER, providers: [PROVIDER] }],
@@ -181,8 +181,8 @@ it(
   "drains an admitted personal read before closing its maintenance owner and rejects reuse",
   inState(async () => {
     const { authProfileId, credential } = personalAccountFixture();
-    const scope = createODatabaseMaintenanceScope();
-    const context = scope.run(() => captureOStateWorkerContext());
+    const scope = createAurotroneDatabaseMaintenanceScope();
+    const context = scope.run(() => captureAurotroneStateWorkerContext());
     const loading = scope.run(() =>
       sqliteRead.readUserModelAuthProfileAsync(authProfileId, context),
     );
@@ -204,10 +204,10 @@ it(
   "evicts a shared handle after row corruption",
   inState(async (state) => {
     await persistShared(state, fixtureStore("fixture-original"));
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const databasePath = context.admission.databasePath;
     const inContext = <T>(run: () => T) => runWithSqliteWorkerStateContext(context, run);
-    const database = openOStateDatabase({ path: databasePath });
+    const database = openAurotroneStateDatabase({ path: databasePath });
     const db = requireNativeSqliteDatabase(database.db);
     const backend = inContext(() => createSqliteWorkerBackend(undefined, { databasePath }));
     clearNodeSqliteKyselyCacheForDatabase(db);
@@ -252,7 +252,7 @@ it(
       expect(rows).toMatchObject({
         [databasePath]: { store: { status: "unreadable" }, cacheable: false },
       });
-      expect(AurotroneStateDatabaseCache.getCachedOStateDatabase(database.path)).not.toBe(
+      expect(openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(database.path)).not.toBe(
         database,
       );
     } finally {
@@ -267,7 +267,7 @@ it.each([false, true])(
   async (shared) => {
     let sharedMemory: number | undefined;
     try {
-      await withOTestState({ label: "model-auth-wal-publication" }, async (state) => {
+      await withAurotroneTestState({ label: "model-auth-wal-publication" }, async (state) => {
         const store = fixtureStore("fixture-original");
         if (shared) {
           await persistShared(state, store);
@@ -332,7 +332,7 @@ it.each([
 ] as const)(
   "handles concurrent $change changes (cached=$cached, published=$published)",
   async ({ change, cached, published }) =>
-    withOTestState({ label: "model-auth-concurrent-usage" }, async (state) => {
+    withAurotroneTestState({ label: "model-auth-concurrent-usage" }, async (state) => {
       const store = fixtureStore("fixture-original");
       const fallbackProfileId = `${PROVIDER}:fallback`;
       store.profiles[fallbackProfileId] = tokenProfile("fixture-fallback");
@@ -453,7 +453,7 @@ it(
 it.each(["snapshot", "native owner"] as const)(
   "reuses unchanged credentials and observes %s rotation receipts",
   async (publication) =>
-    withOTestState({ label: "model-auth-rotation" }, async (state) => {
+    withAurotroneTestState({ label: "model-auth-rotation" }, async (state) => {
       await state.writeAuthProfiles(fixtureStore("fixture-original"));
       using read = vi.spyOn(sqliteWorker, "runSqliteReadOnlyWorker");
       const databasePath = resolveAuthProfileDatabasePath(state.agentDir());

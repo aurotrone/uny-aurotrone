@@ -80,7 +80,7 @@ export function handlePreambleProgress(
     reconcileChatRunStartup(host, { state: "activity", runId: payload.runId, seq: payload.seq });
   }
   const itemId =
-    reportedItemId ?? JSON.stringify(["o-ui-preamble", payload.runId, payload.seq]);
+    reportedItemId ?? JSON.stringify(["aurotrone-ui-preamble", payload.runId, payload.seq]);
   const parts = host.chatStreamSegments;
   const index = parts.findIndex(
     (segment) => segment.itemId === itemId && segment.runId === payload.runId,

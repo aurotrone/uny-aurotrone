@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { reserveSqliteWorkerInputPreparation } from "../infra/sqlite-worker-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import {
   createPluginBlobStoreForTests,
   resetPluginBlobStoreForTests,
@@ -11,7 +11,7 @@ describe("plugin-blob-store.admission", () => {
   const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       try {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         resetPluginBlobStoreForTests();
       } finally {
         cleanup();

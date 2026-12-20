@@ -8,7 +8,7 @@ import {
 } from "@aurotrone/session-url-contract/public-share";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -52,10 +52,10 @@ vi.mock("./control-ui-public-session-token.js", () => ({
   mintPublicSessionWidgetToken: widgetToken,
 }));
 
-const TEST_CONFIG: OConfig = {
+const TEST_CONFIG: AurotroneConfig = {
   gateway: { publicOrigin: "https://gateway.example.test" },
 };
-const PROXY_CONFIG: OConfig = {
+const PROXY_CONFIG: AurotroneConfig = {
   gateway: { ...TEST_CONFIG.gateway, trustedProxies: ["10.0.0.1"] },
 };
 const LOCATOR = {
@@ -76,7 +76,7 @@ const PUBLIC_SESSION = {
 
 const servers = new Set<Server>();
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-function createPublicGateway(basePath = "", config: OConfig = TEST_CONFIG): Server {
+function createPublicGateway(basePath = "", config: AurotroneConfig = TEST_CONFIG): Server {
   const context = createGatewayRequestContext(makeContextParams());
   context.resolveGatewayContext = () => context;
   const projection = createSessionRowProjectionFixture({ cfg: config, store: {} });
@@ -220,7 +220,7 @@ describe("anonymous public session HTTP boundary", () => {
         `href="${basePath}/fonts/instrument-sans.css"`,
       );
       expect(html).not.toContain("<video");
-      expect(html).not.toMatch(/agent:demo|séssion\.123|new WebSocket|o-app/);
+      expect(html).not.toMatch(/agent:demo|séssion\.123|new WebSocket|aurotrone-app/);
       expect(responseHeader(response, "Cache-Control")).toBe("no-store");
       expect(responseHeader(response, "Referrer-Policy")).toBe("no-referrer");
       const csp = responseHeader(response, "Content-Security-Policy");
@@ -235,7 +235,7 @@ describe("anonymous public session HTTP boundary", () => {
       expect(reader).not.toHaveBeenCalled();
 
       const privateApi = await send(server, {
-        path: `${basePath}/__o__/assistant-media?source=missing.png`,
+        path: `${basePath}/__aurotrone__/assistant-media?source=missing.png`,
       });
       expect(privateApi.res.statusCode).toBe(401);
       reader.mockResolvedValueOnce({

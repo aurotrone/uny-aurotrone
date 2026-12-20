@@ -29,7 +29,7 @@ export function showSecretRevealDialog(options: {
         setDismissRefused(true);
       };
       return (
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           prop:initialFocus={() => acknowledgeButton}
           label={options.title}
           description={options.message}
@@ -64,7 +64,7 @@ export function showSecretRevealDialog(options: {
                 <p class="secret-reveal__note">{options.note}</p>
               </Show>
             </div>
-            <o-modal-actions class="oc-dialog__footer">
+            <aurotrone-modal-actions class="oc-dialog__footer">
               <button
                 ref={(element) => {
                   acknowledgeButton = element;
@@ -76,9 +76,9 @@ export function showSecretRevealDialog(options: {
               >
                 {options.acknowledgeLabel}
               </button>
-            </o-modal-actions>
+            </aurotrone-modal-actions>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     });
   });

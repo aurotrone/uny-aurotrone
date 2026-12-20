@@ -74,17 +74,17 @@ export function makeBrowserServerState(params?: {
 }
 
 export function mockLaunchedChrome(
-  launchOChrome: { mockResolvedValue: (value: RunningChrome) => unknown },
+  launchAurotroneChrome: { mockResolvedValue: (value: RunningChrome) => unknown },
   pid: number,
 ) {
   const proc = new EventEmitter() as unknown as ChildProcessWithoutNullStreams;
   const running: RunningChrome = {
     pid,
     exe: { kind: "chromium", path: "/usr/bin/chromium" },
-    userDataDir: "/tmp/o-test",
+    userDataDir: "/tmp/aurotrone-test",
     cdpPort: 18800,
     proc,
   };
-  launchOChrome.mockResolvedValue(running);
+  launchAurotroneChrome.mockResolvedValue(running);
   return running;
 }

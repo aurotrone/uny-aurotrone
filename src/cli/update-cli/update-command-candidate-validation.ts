@@ -2,7 +2,7 @@ import os from "node:os";
 import path from "node:path";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveStateDir } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { tryReadJson } from "../../infra/json-files.js";
 import { checkUpdateCandidate } from "../../infra/update-candidate-check.js";
 import { assertUpdateDatabaseEngineContexts } from "../../infra/update-database-engine-admission.js";
@@ -11,9 +11,9 @@ import { reportUpdateStepCompletion } from "../../infra/update-runner-command.js
 import type { UpdateRunResult, UpdateStepProgress } from "../../infra/update-runner-types.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  parsePackageOSchemaVersions,
-  type OSchemaVersions,
-} from "../../state/o-schema-versions.js";
+  parsePackageAurotroneSchemaVersions,
+  type AurotroneSchemaVersions,
+} from "../../state/aurotrone-schema-versions.js";
 import { isCandidateAdmissionContextCovered } from "./schema-preflight.js";
 import { UpdatePreMutationError, type UpdateCommandOptions } from "./shared.js";
 import { assertUpdatePostgresOwnerReleasable } from "./update-command-database-backup.js";
@@ -57,7 +57,7 @@ export async function preflightUpdateCandidatePlugins(
 export async function validateUpdateCandidateWithProgress(
   params: {
     root: string;
-    config: OConfig;
+    config: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     assertCurrent: () => void;
     ownerService?: Pick<PreManagedServiceStop, "running" | "serviceUpdateVerdict">;
@@ -149,9 +149,9 @@ export async function assertUpdateCandidateExecutor(params: {
 export async function admitUpdateCandidateDatabaseMetadata(
   root: string,
   installKind: "package" | "git",
-  contexts: readonly { config: OConfig; env: NodeJS.ProcessEnv }[],
-  previousVersions?: OSchemaVersions,
-): Promise<OSchemaVersions | undefined> {
+  contexts: readonly { config: AurotroneConfig; env: NodeJS.ProcessEnv }[],
+  previousVersions?: AurotroneSchemaVersions,
+): Promise<AurotroneSchemaVersions | undefined> {
   if (installKind === "git") {
     return previousVersions;
   }
@@ -162,7 +162,7 @@ export async function admitUpdateCandidateDatabaseMetadata(
     declaration?.databaseEngines,
     declaration?.postgresFamilies,
   );
-  return parsePackageOSchemaVersions(manifest) ?? previousVersions;
+  return parsePackageAurotroneSchemaVersions(manifest) ?? previousVersions;
 }
 
 export function createUpdateDatabaseFamilyAdmission(
@@ -181,7 +181,7 @@ export function createUpdateDatabaseFamilyAdmission(
     | "executionGuards"
   >,
 ) {
-  type Context = { config: OConfig; env: NodeJS.ProcessEnv };
+  type Context = { config: AurotroneConfig; env: NodeJS.ProcessEnv };
   let pending: readonly Context[] = [];
   let admitted = true;
   return {

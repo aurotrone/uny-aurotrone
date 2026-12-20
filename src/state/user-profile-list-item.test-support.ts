@@ -1,8 +1,8 @@
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
-import { tableHasColumn } from "./o-state-db-schema-helpers.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
+import { tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
 import { selectUserProfileGitHubIdentities } from "./user-profile-github-identity.js";
 import {
   userProfileDisplaySelection,
@@ -14,7 +14,7 @@ import { ensureUserProfilesSchema, UserProfileNotFoundError } from "./user-profi
 
 export function getUserProfileListItem(
   profileId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
   const { profiles } = readUserProfileSnapshotSync(options);
   const profile = profiles.find((candidate) => candidate.id === profileId);
@@ -24,9 +24,9 @@ export function getUserProfileListItem(
   return profiles.find((candidate) => candidate.id === profile.mergedInto) ?? profile;
 }
 
-export function readUserProfileSnapshotSync(options: OStateDatabaseOptions = {}) {
+export function readUserProfileSnapshotSync(options: AurotroneStateDatabaseOptions = {}) {
   ensureUserProfilesSchema(options);
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   return runSqliteDeferredTransactionSync(
     database.db,
     () => {

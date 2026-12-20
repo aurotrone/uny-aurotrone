@@ -1,8 +1,8 @@
-import type { SessionCatalogProvider } from "o/plugin-sdk/session-catalog";
+import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
 import {
   isRecord,
   normalizeBoundedOptionalString as readBoundedString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const BEAM_HOST_ID = "gateway";
 export const BEAM_SESSION_SHARE_ROUTE = {

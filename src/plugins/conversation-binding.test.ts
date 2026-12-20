@@ -18,14 +18,14 @@ import {
   unregisterSessionBindingAdapter,
 } from "../infra/outbound/session-binding-service.js";
 import { drainGlobalSingletonLifecycleState as drainLifecycle } from "../shared/global-singleton.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
   buildPluginBindingApprovalCustomId,
@@ -47,10 +47,10 @@ import { bindPluginSessionConversation as bindSession } from "./session-conversa
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "./test-helpers/fs-fixtures.js";
 
 const tempDirs: string[] = [];
-const tempRoot = makeTrackedTempDir("o-plugin-binding", tempDirs);
+const tempRoot = makeTrackedTempDir("aurotrone-plugin-binding", tempDirs);
 const previousStateDir = process.env.AUROTRONE_STATE_DIR;
 
-type PluginBindingApprovalsDatabase = Pick<OStateKyselyDatabase, "plugin_binding_approvals">;
+type PluginBindingApprovalsDatabase = Pick<AurotroneStateKyselyDatabase, "plugin_binding_approvals">;
 
 const sessionBindingState = (() => {
   const records = new Map<string, SessionBindingRecord>();
@@ -137,7 +137,7 @@ function createAdapter(channel: string, accountId: string): SessionBindingAdapte
 
 afterAll(async () => {
   await closeState();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   if (previousStateDir == null) {
     delete process.env.AUROTRONE_STATE_DIR;
   } else {
@@ -208,14 +208,14 @@ function bindingRecord(
 }
 
 function clearPluginBindingApprovalRows(): void {
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     const approvalsDb = getNodeSqliteKysely<PluginBindingApprovalsDatabase>(db);
     executeSqliteQuerySync(db, approvalsDb.deleteFrom("plugin_binding_approvals"));
   });
 }
 
 function readPluginBindingApprovalRows() {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const approvalsDb = getNodeSqliteKysely<PluginBindingApprovalsDatabase>(db);
   return executeSqliteQuerySync(
     db,
@@ -231,7 +231,7 @@ describe("plugin conversation binding approvals", () => {
   beforeEach(async () => {
     await drainLifecycle();
     await closeState();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     process.env.AUROTRONE_STATE_DIR = tempRoot;
     clearPluginBindingApprovalRows();
     sessionBindingState.reset();
@@ -352,7 +352,7 @@ describe("plugin conversation binding approvals", () => {
     const pendingRequest = await pendingDiscord("channel:persist-fail-1");
 
     const writeSpy = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockRejectedValueOnce(new Error("approval operation unavailable"));
 
     await expect(approveBindingRequest(pendingRequest.approvalId, "allow-always")).rejects.toThrow(
@@ -450,9 +450,9 @@ describe("plugin conversation binding approvals", () => {
   function holdWorkerOperation() {
     const entered = createDeferred();
     const release = createDeferred();
-    const original = stateWorker.runOStateWorkerOperation;
+    const original = stateWorker.runAurotroneStateWorkerOperation;
     const spy = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementationOnce(async (context, operation) => {
         const value = await original(context, operation);
         entered.resolve();

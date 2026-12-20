@@ -51,7 +51,7 @@ export function projectAssistantCommentaryFallbacks(
   ) {
     return { fallbacks: [], message };
   }
-  const transcriptMeta = readRecord(entry["__o"]);
+  const transcriptMeta = readRecord(entry["__aurotrone"]);
   const commentaryBlocks = new Set<unknown>(readAssistantTextBlocksForPhase(entry, "commentary"));
   const transcriptId =
     typeof transcriptMeta?.id === "string"
@@ -146,13 +146,13 @@ export function projectAssistantCommentaryFallbacks(
           role: "assistant",
           content,
           ...(typeof entry.timestamp === "number" ? { timestamp: entry.timestamp } : {}),
-          oStreamFallback: {
+          aurotroneStreamFallback: {
             replacementText: projected.text,
             source: "segment",
             itemId,
             ...(endLine > startLine ? { startLine, endLine } : {}),
           },
-          ...(projectedMeta ? { __o: projectedMeta } : {}),
+          ...(projectedMeta ? { __aurotrone: projectedMeta } : {}),
         },
       ];
     },

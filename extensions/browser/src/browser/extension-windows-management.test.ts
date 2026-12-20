@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   managementRequestSchema,
@@ -20,13 +20,13 @@ import {
 } from "./extension-windows-management.js";
 import { windowsFixture } from "./extension-windows.test-support.js";
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return { ...actual, runCommandBuffered: vi.fn(actual.runCommandBuffered) };
 });
 const { runCommandBuffered: runProcess } = await vi.importActual<
-  typeof import("o/plugin-sdk/process-runtime")
->("o/plugin-sdk/process-runtime");
+  typeof import("aurotrone/plugin-sdk/process-runtime")
+>("aurotrone/plugin-sdk/process-runtime");
 const { request, response: owned } = windowsFixture();
 const missing = { ...owned, registration: "missing", mode: null, installation: null };
 const framed = (value: unknown, suffix = "\n") => Buffer.from(JSON.stringify(value) + suffix);
@@ -80,7 +80,7 @@ describe("accepted Windows management ABI", () => {
   });
 });
 async function makeDirectory() {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-manage-"));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-manage-"));
   onTestFinished(() => fs.rm(directory, { recursive: true, force: true }));
   return directory;
 }

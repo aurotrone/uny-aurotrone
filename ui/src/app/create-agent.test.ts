@@ -36,7 +36,7 @@ async function fixture(
     onboardingError?: string;
   } = {},
 ) {
-  const toast = document.createElement("o-toast-host");
+  const toast = document.createElement("aurotrone-toast-host");
   document.body.append(toast);
   await toast.updateComplete;
   onTestFinished(() => toast.remove());

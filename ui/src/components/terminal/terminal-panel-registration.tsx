@@ -37,7 +37,7 @@ function ownerFor(host: Host) {
 }
 const styles = `${dockStyles}\n${tabStyles}\n${terminalStyles}`;
 export const TerminalPanelHost = defineSolidBridge<TerminalInputs, TerminalPanelMethods>(
-  "o-terminal-panel",
+  "aurotrone-terminal-panel",
   (_props, host) => {
     const content = terminalPanel(ownerFor(host));
     return (

@@ -1,9 +1,9 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.SecurePrefs
-import ai.o.app.chat.ChatComposerOwner
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.chat.ChatComposerOwner
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -126,7 +126,7 @@ class ChatAttachmentImportTest {
     }
 
   private fun registerDocument(fixture: ReadCase): DocumentInput {
-    val authority = "ai.o.app.document-import-" + fixture.name
+    val authority = "ai.aurotrone.app.document-import-" + fixture.name
     val uri = Uri.parse("content://$authority/document.pdf")
     val provider = SizedDocumentProvider(fixture.declaredSize, fixture.queryFailure)
     provider.attachInfo(RuntimeEnvironment.getApplication(), ProviderInfo().apply { this.authority = authority })

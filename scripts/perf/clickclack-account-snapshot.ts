@@ -5,7 +5,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { clickClackPlugin } from "../../extensions/clickclack/api.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { createChannelManager } from "../../src/gateway/server-channels.js";
 import { GatewayScheduler } from "../../src/infra/gateway-scheduler.js";
 import { createEmptyPluginRegistry } from "../../src/plugins/registry-empty.js";
@@ -18,7 +18,7 @@ fs.mkdirSync(parent, { recursive: true });
 const root = fs.mkdtempSync(path.join(parent, "synthetic-"));
 const tokenFile = path.join(root, "credential");
 fs.writeFileSync(tokenFile, "synthetic-placeholder", { mode: 0o600 });
-const config: OConfig = {
+const config: AurotroneConfig = {
   channels: {
     clickclack: {
       baseUrl: "https://clickclack.example.test",

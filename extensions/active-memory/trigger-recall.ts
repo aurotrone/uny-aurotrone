@@ -1,18 +1,18 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   isAutomaticMemoryEntryEligible,
   stripMemoryAnnotationCarriers,
   type MemorySearchResult,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   getActiveMemoryProvider,
   getActiveMemorySearchManager,
   type MemoryCallerContext,
   type MemorySearchHit,
-} from "o/plugin-sdk/memory-host-search";
-import { normalizePluginsConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/memory-host-search";
+import { normalizePluginsConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { buildPromptPrefix } from "./prompt.js";
 import { buildMemoryAudienceCacheIdentity } from "./recall-state.js";
 
@@ -126,7 +126,7 @@ export type TriggerRecallSource =
   | { kind: "legacy" };
 
 type TriggerLookupParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   source: TriggerRecallSource;
   query: string;
@@ -141,7 +141,7 @@ type TriggerLookupParams = {
 type TriggerRecallRunEntry = {
   activeProjectKeys: string[];
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   promise: Promise<MemorySearchHit[]>;
   query: string;
 };
@@ -301,6 +301,7 @@ async function loadLegacyTriggerRecallCandidates(params: TriggerLookupParams) {
         sources: ["memory"],
         signal: params.signal,
         lexicalOnly: true,
+        purpose: "trigger-recall",
         activeProjectKeys: [...activeProjectKeys],
       })
       .catch(() => []),

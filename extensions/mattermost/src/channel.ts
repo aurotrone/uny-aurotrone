@@ -1,48 +1,48 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import {
   jsonResult,
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
   withNormalizedTimestamp,
-} from "o/plugin-sdk/channel-actions";
+} from "aurotrone/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
   ChannelOutboundContext,
-} from "o/plugin-sdk/channel-contract";
-import { createChatChannelPlugin, type ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { identityEntryAuthenticationClassifier } from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { identityEntryAuthenticationClassifier } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   createAccountStatusSink,
   createChannelMessageAdapterFromOutbound,
-} from "o/plugin-sdk/channel-outbound";
-import { createLoggedPairingApprovalNotifier } from "o/plugin-sdk/channel-pairing";
-import { createRestrictSendersChannelSecurity } from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createLoggedPairingApprovalNotifier } from "aurotrone/plugin-sdk/channel-pairing";
+import { createRestrictSendersChannelSecurity } from "aurotrone/plugin-sdk/channel-policy";
 import {
   attachChannelToResult,
   createAttachedChannelResultAdapter,
   type ChannelOutboundAdapter,
-} from "o/plugin-sdk/channel-send-result";
-import { createChannelDirectoryAdapter } from "o/plugin-sdk/directory-runtime";
-import { buildPassiveProbedChannelStatusSummary } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/channel-send-result";
+import { createChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
+import { buildPassiveProbedChannelStatusSummary } from "aurotrone/plugin-sdk/extension-shared";
 import {
   type MessagePresentation,
   resolveMessagePresentationButtonAction,
-} from "o/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { chunkMarkdownTextWithMode } from "o/plugin-sdk/reply-chunking";
-import { resolvePayloadMediaUrls, sendTextMediaPayload } from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { chunkMarkdownTextWithMode } from "aurotrone/plugin-sdk/reply-chunking";
+import { resolvePayloadMediaUrls, sendTextMediaPayload } from "aurotrone/plugin-sdk/reply-payload";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { mattermostApprovalAuth } from "./approval-auth.js";
 import { normalizeMattermostAllowEntry as normalizeAllowEntry } from "./channel-config-shared.js";
 import {

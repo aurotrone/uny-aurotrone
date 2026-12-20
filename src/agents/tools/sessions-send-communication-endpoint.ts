@@ -4,7 +4,7 @@ import {
 } from "../../config/sessions/session-actor-storage-binding.js";
 import { listSessionTranscriptInstancesInWorker } from "../../config/sessions/session-history.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveScheduledPrincipal } from "../../cron/execution-context.js";
 import type { CronServiceContract } from "../../cron/service-contract.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../../gateway/session-utils-store-worker.js";
@@ -22,7 +22,7 @@ export async function readSessionCommunicationLineage(
   read: (endpoint: CommunicationEndpoint) => Promise<CommunicationEndpoint>,
   assertCurrent: () => void,
   options: {
-    config: OConfig;
+    config: AurotroneConfig;
     includeScheduled: boolean;
     cron?: Pick<CronServiceContract, "readJob">;
   },
@@ -174,7 +174,7 @@ async function matchesSessionCommunicationParent(
 }
 
 export async function readSessionCommunicationEndpoint(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   endpoint: Pick<CommunicationEndpoint, "agentId" | "sessionKey" | "storePath">;
   assertCurrent: () => void;
 }): Promise<CommunicationEndpoint> {

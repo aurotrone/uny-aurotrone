@@ -96,7 +96,7 @@ async function createHostedChildFixture({
   mergedParentCreator?: boolean;
   channelParent?: boolean;
 } = {}) {
-  const storePath = path.join(temporaryDirs.make("o-child-custody-"), "sessions.json");
+  const storePath = path.join(temporaryDirs.make("aurotrone-child-custody-"), "sessions.json");
   testState.sessionStorePath = storePath;
   const childKeys = [childKey];
   const existingOwnerId = "existing-child-owner";

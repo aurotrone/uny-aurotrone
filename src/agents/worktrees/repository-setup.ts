@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { createCommandError } from "../../process/command-error.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
@@ -157,7 +157,7 @@ export async function materializeRepositoryWorktree(
   destination: Awaited<ReturnType<typeof prepareWorktreeDestination>>,
   worktreeId: string,
   reserveCheckout: () => Promise<void>,
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
 ): Promise<MaterializedRepositoryWorktree & { recipe?: ManagedTemplateRequest }> {
   const { root, worktreePath, branch } = destination;
   params.signal?.throwIfAborted();

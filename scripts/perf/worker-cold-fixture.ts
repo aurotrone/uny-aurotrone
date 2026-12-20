@@ -3,8 +3,8 @@ import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { Worker } from "node:worker_threads";
-import type { OConfig } from "../../src/config/types.o.js";
-import type { DB } from "../../src/state/o-agent-db.generated.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 
 const { values } = parseArgs({
@@ -17,7 +17,7 @@ const { values } = parseArgs({
 assert(values["state-dir"], "--state-dir must identify an existing offline team-shape fixture");
 const root = realpathSync(values["state-dir"]);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "o-team-shape-v1");
+assert.equal(fixture.format, "aurotrone-team-shape-v1");
 assert(fixture.sessionCount > 0, "the fixture must contain synthetic sessions");
 const count = Number(values.count);
 assert(
@@ -26,7 +26,7 @@ assert(
 );
 const configPath = path.join(root, "aurotrone.json");
 const originalConfig = readFileSync(configPath, "utf8");
-const config: OConfig = JSON.parse(originalConfig);
+const config: AurotroneConfig = JSON.parse(originalConfig);
 assert.deepEqual(Object.keys(config.agents?.entries ?? {}), ["main"]);
 assert.equal(config.session?.store, undefined, "use the fixture's canonical agent database");
 const previousEnv = process.env;
@@ -65,9 +65,9 @@ try {
     codec,
     compiler,
   ] = await Promise.all([
-    import("../../src/state/o-agent-db.js"),
-    import("../../src/state/o-state-db.js"),
-    import("../../src/state/o-agent-db-readonly.js"),
+    import("../../src/state/aurotrone-agent-db.js"),
+    import("../../src/state/aurotrone-state-db.js"),
+    import("../../src/state/aurotrone-agent-db-readonly.js"),
     import("../../src/infra/kysely-sync.js"),
     import("../../src/config/sessions/session-cold-storage.js"),
     import("../../src/commands/doctor-sqlite-maintenance-lock.js"),
@@ -78,9 +78,9 @@ try {
     import("esbuild"),
   ]);
   const databaseOptions = { agentId: "main", env: process.env };
-  const databasePath = agentDb.resolveOAgentSqlitePath(databaseOptions);
+  const databasePath = agentDb.resolveAurotroneAgentSqlitePath(databaseOptions);
   const readCold = () => {
-    const result = readOnly.withOAgentDatabaseReadOnly(({ db: native }) => {
+    const result = readOnly.withAurotroneAgentDatabaseReadOnly(({ db: native }) => {
       const rows = sql.executeSqliteQuerySync(
         native,
         sql
@@ -153,7 +153,7 @@ try {
         assert(sessions.every((row) => row.sessionId === row.currentSessionId));
         assert(sessions.every((row) => row.eventCount > 0 && row.storage === "file"));
         return {
-          format: "o-worker-cold-fixture-v1",
+          format: "aurotrone-worker-cold-fixture-v1",
           ...result,
           requestedCount: count,
           sessionKeys: sessions.slice(0, count).map((row) => row.sessionKey),
@@ -161,9 +161,9 @@ try {
         };
       } finally {
         try {
-          await agentDb.closeOAgentDatabasesAsync(root);
+          await agentDb.closeAurotroneAgentDatabasesAsync(root);
         } finally {
-          await stateDb.closeOStateDatabaseAsync();
+          await stateDb.closeAurotroneStateDatabaseAsync();
         }
       }
     },

@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 const REVIEW_JOB_PATH = "plugins.entries.knowledge.config.maintenance.reviewJobId";
 
@@ -11,8 +11,8 @@ export const legacyConfigRules = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const entry = cfg.plugins?.entries?.knowledge;

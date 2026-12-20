@@ -1,6 +1,6 @@
 # @aurotrone/zoom-meetings
 
-Official Zoom browser meeting participant plugin for O.
+Official Zoom browser meeting participant plugin for Aurotrone.
 
 This plugin registers the `zoom_meetings` tool so agents can join Zoom meetings
 as a Chrome browser guest.
@@ -18,7 +18,7 @@ Restart the Gateway after installing or updating the plugin.
 Follow the Zoom meetings guide for Chrome profiles, paired nodes, audio routing,
 and guest join setup:
 
-- https://docs.o.ai/plugins/zoom-meetings
+- https://docs.aurotrone.ai/plugins/zoom-meetings
 
 ## Package
 

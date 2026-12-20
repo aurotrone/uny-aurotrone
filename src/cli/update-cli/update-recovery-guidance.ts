@@ -133,7 +133,7 @@ export function resolveUpdateResultNextAction(params: {
       step.failureFacts?.some((fact) => fact.code === "host-owned-plugin-link"),
     );
     const retentionGuidance = hostLinkFailure
-      ? `A dependency link reaches O-owned files that cannot be safely retained. Keep source files and backups; inspect the link in the local error and follow https://docs.o.ai/cli/update#runtime-retention-failures. Do not skip runtime retention. After repairing the link, retry the update.`
+      ? `A dependency link reaches Aurotrone-owned files that cannot be safely retained. Keep source files and backups; inspect the link in the local error and follow https://docs.aurotrone.ai/cli/update#runtime-retention-failures. Do not skip runtime retention. After repairing the link, retry the update.`
       : undefined;
     const reason =
       result.recovery?.serviceRestartSafe === false ? result.recovery.reason : undefined;
@@ -206,7 +206,7 @@ export function resolveUpdateResultNextAction(params: {
   }
   const command = (value: string) => formatCliCommand(value, env);
   if (result.reason === "not-git-install") {
-    return `This Aurotrone install isn't a git checkout, and the package manager couldn't be detected. Update via your package manager, then run \`${command("aurotrone doctor")}\` and \`${command("aurotrone gateway restart")}\`. Examples: \`npm i -g o@latest\` or \`pnpm add -g o@latest\`.`;
+    return `This Aurotrone install isn't a git checkout, and the package manager couldn't be detected. Update via your package manager, then run \`${command("aurotrone doctor")}\` and \`${command("aurotrone gateway restart")}\`. Examples: \`npm i -g aurotrone@latest\` or \`pnpm add -g aurotrone@latest\`.`;
   }
   if (result.status === "ok") {
     if (result.reason === "manual-gateway-start") {

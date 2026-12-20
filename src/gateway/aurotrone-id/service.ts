@@ -4,24 +4,24 @@ import type {
   Channel,
   Ed25519PublicKey,
   IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import type { ScheduledWorkImpact } from "../../cron/service/o-id-impact.js";
-import type { OIdNodePairingProvenance } from "../../infra/device-pairing.types.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import type { ScheduledWorkImpact } from "../../cron/service/aurotrone-id-impact.js";
+import type { AurotroneIdNodePairingProvenance } from "../../infra/device-pairing.types.js";
 import { notifyListeners, registerListener } from "../../shared/listeners.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
-import type { LinkCommit, LinkPreparation, OIdAuthority } from "./authority.js";
+import type { LinkCommit, LinkPreparation, AurotroneIdAuthority } from "./authority.js";
 import type { AuroNameRequest } from "./auro-name-check.js";
-import type { OIdAccount, StoredAuro } from "./auro-store.js";
-import { createOIdConnectionAccess } from "./connection-identity.js";
+import type { AurotroneIdAccount, StoredAuro } from "./auro-store.js";
+import { createAurotroneIdConnectionAccess } from "./connection-identity.js";
 import { setDeviceTokenBindingOwner } from "./device-token-binding.js";
 import { createEndpointKeyPin } from "./endpoint-key-pin.js";
 import type { TunnelApiHandler } from "./ingress-listener.js";
 import type { InviteRegistration } from "./invite-profile.js";
 import { linkSummaryOf } from "./link-summary.js";
 import type { createLiveAuthority, LiveAuthorityInputs } from "./live-authority.js";
-import type { OIdPeerActivity } from "./member-activity.js";
+import type { AurotroneIdPeerActivity } from "./member-activity.js";
 import { publishMemberProfileRoleChanges } from "./member-role-change.js";
 import { createMemberRolePresetActivation } from "./member-role-presets.js";
 import { createOwnerAttentionAlerts, type OwnerAttention } from "./owner-attention.js";
@@ -35,51 +35,51 @@ import { signOutTunnelPeer } from "./remote-signout.js";
 import { createServiceGatewayKey } from "./service-gateway-key.js";
 import { createServiceRebindOwner } from "./service-rebind-owner.js";
 import { appliedConfigKey, resolveSettings, sameSettings } from "./service-settings.js";
-import { AurotroneIdTunnelStatus, type OIdStatus } from "./service-status.js";
+import { openAuroIdTunnelStatus, type AurotroneIdStatus } from "./service-status.js";
 import { createTokenBindingPublisher } from "./service-token-bindings.js";
 import { createTunnelPrincipalPublisher } from "./service-tunnel-principals.js";
 import { createServiceUnlink } from "./service-unlink.js";
 import type { DeviceTokenRef } from "./token-binding-operations.js";
 import {
-  isOIdTunnelPrincipalAdmitted,
-  notifyOIdTunnelPrincipalsChanged,
+  isAurotroneIdTunnelPrincipalAdmitted,
+  notifyAurotroneIdTunnelPrincipalsChanged,
 } from "./tunnel-principal.js";
 import type { TunnelRuntime } from "./tunnel-runtime.js";
 
-export type OIdConnectionCloseCause = "removed" | "signed-out";
+export type AurotroneIdConnectionCloseCause = "removed" | "signed-out";
 
-export type OIdEffects = {
+export type AurotroneIdEffects = {
   captureConnections: (peerKeys: readonly string[]) => string[];
   cancelRuns?: (connectionIds: readonly string[]) => Promise<number>;
   cancelProfileWork?: (profileId: string) => Promise<void>;
   closeConnections: (
     connectionIds: readonly string[],
-    cause?: OIdConnectionCloseCause,
+    cause?: AurotroneIdConnectionCloseCause,
   ) => void;
   revokeDeviceTokens: <T extends { deviceId: string; role: string }>(
     tokens: readonly T[],
   ) => Promise<T[]>;
   removeNodePairings?: (peerKeys: readonly string[]) => Promise<void>;
   reconcileNodePairings?: (
-    isCurrent: (source: OIdNodePairingProvenance) => boolean,
+    isCurrent: (source: AurotroneIdNodePairingProvenance) => boolean,
   ) => Promise<void>;
-  describeActivity?: (peerKeys: readonly string[]) => Record<string, OIdPeerActivity>;
+  describeActivity?: (peerKeys: readonly string[]) => Record<string, AurotroneIdPeerActivity>;
 };
 
-export type OIdRemovalSummary = {
+export type AurotroneIdRemovalSummary = {
   devices: number;
   connectionsClosed: number;
   runsCancelled: number;
 };
 
-type OIdLogger = {
+type AurotroneIdLogger = {
   info: (message: string) => void;
   warn: (message: string) => void;
 };
 
 const refusal = (code: string, detail: string): AuthorityRefusal => ({ ok: false, code, detail });
 
-function unconfiguredProductionStatus(config: GatewayOIdConfig | undefined) {
+function unconfiguredProductionStatus(config: GatewayAurotroneIdConfig | undefined) {
   const missing = (["issuerUrl", "discoveryUrl", "loaderDomain", "relayUrl"] as const).filter(
     (key) => !(key === "relayUrl" ? (config?.relayUrls?.[0] ?? config?.relayUrl) : config?.[key]),
   );
@@ -91,15 +91,15 @@ function authorityFailureStatus(error: unknown) {
   return { state: "failed" as const, reason };
 }
 
-export function createOIdService(params: {
-  getConfig: () => GatewayOIdConfig | undefined;
+export function createAurotroneIdService(params: {
+  getConfig: () => GatewayAurotroneIdConfig | undefined;
   getStateDir: () => string;
   getGatewayServer: () => HttpServer | undefined;
-  log: OIdLogger;
+  log: AurotroneIdLogger;
   memberRolePresets?: ReturnType<typeof createMemberRolePresetActivation>;
   scheduledWorkImpact?: ScheduledWorkImpact;
   resetScheduler?: () => import("./client-trust.js").ResetScheduler | undefined;
-  createAuthority?: () => Promise<OIdAuthority>;
+  createAuthority?: () => Promise<AurotroneIdAuthority>;
   v2?: LiveAuthorityInputs;
   onOwnerAttention?: (item: OwnerAttention, isCurrent: () => boolean) => void | Promise<boolean>;
 }) {
@@ -113,27 +113,27 @@ export function createOIdService(params: {
   if (v2 && params.createAuthority) {
     throw new Error("Conflicting Aurotrone ID authority providers");
   }
-  let status: OIdStatus = { state: "off" };
+  let status: AurotroneIdStatus = { state: "off" };
   const memberRolePresets =
     params.memberRolePresets ?? createMemberRolePresetActivation(params.log);
   let appliedKey: string | undefined;
   let runtime: TunnelRuntime | undefined;
   let stopRegistrationChanges: (() => void) | undefined;
-  let authority: OIdAuthority | undefined;
+  let authority: AurotroneIdAuthority | undefined;
   let live: Awaited<ReturnType<typeof createLiveAuthority>>["api"] | undefined;
   let admittedBrowser: ReturnType<NonNullable<typeof live>["browserMembership"]> = null;
-  let browserEffects: OIdEffects | undefined;
-  let loadingAuthority: Promise<OIdAuthority> | undefined;
+  let browserEffects: AurotroneIdEffects | undefined;
+  let loadingAuthority: Promise<AurotroneIdAuthority> | undefined;
   let lastPublish: PublishOutcome | undefined;
   const endpointKeyPin = createEndpointKeyPin();
   const rebindPublication = createRebindPublication();
-  let loadEffects: (() => Promise<OIdEffects>) | undefined;
-  let effectsPromise: Promise<OIdEffects> | undefined;
+  let loadEffects: (() => Promise<AurotroneIdEffects>) | undefined;
+  let effectsPromise: Promise<AurotroneIdEffects> | undefined;
   let mailbox: { stop(): void } | undefined;
   let lifecycle = new AbortController();
   let closed = false;
   let homeRelayUrl: string | undefined;
-  const enabled = () => !closed && isOIdEnabled(params.getConfig());
+  const enabled = () => !closed && isAurotroneIdEnabled(params.getConfig());
   let stopAuthorityChanges: (() => void) | undefined;
   const peopleListeners = new Set<() => void>();
   const ownerAttention = createOwnerAttentionAlerts({
@@ -148,7 +148,7 @@ export function createOIdService(params: {
     warn: params.log.warn,
   });
   const peopleChanged = () => {
-    notifyOIdTunnelPrincipalsChanged();
+    notifyAurotroneIdTunnelPrincipalsChanged();
     notifyListeners(peopleListeners, undefined);
     ownerAttention.observe();
   };
@@ -161,7 +161,7 @@ export function createOIdService(params: {
   const ownerExpiry = createOwnerExpiryTimer({
     onExpired: () =>
       expireOwners().catch((error: unknown) =>
-        params.log.warn(`o-id: owner expiry failed: ${String(error)}`),
+        params.log.warn(`aurotrone-id: owner expiry failed: ${String(error)}`),
       ),
   });
 
@@ -186,7 +186,7 @@ export function createOIdService(params: {
 
   const getEffects = () => (effectsPromise ??= loadEffects?.());
 
-  const createdAuthority = async (): Promise<OIdAuthority> => {
+  const createdAuthority = async (): Promise<AurotroneIdAuthority> => {
     if (authority) {
       return authority;
     }
@@ -252,7 +252,7 @@ export function createOIdService(params: {
               ])
                 .then((results) => {
                   if (results.some((result) => result.status === "rejected")) {
-                    params.log.warn("o-id: relayed enrollment failed");
+                    params.log.warn("aurotrone-id: relayed enrollment failed");
                   }
                 })
                 .finally(() => {
@@ -269,13 +269,13 @@ export function createOIdService(params: {
             };
             return owner.authority;
           })
-        : import("./authority.js").then(({ createOIdAuthority }) =>
-            createOIdAuthority(undefined, enabled, onReduced, scheduler),
+        : import("./authority.js").then(({ createAurotroneIdAuthority }) =>
+            createAurotroneIdAuthority(undefined, enabled, onReduced, scheduler),
           ));
     return (authority ??= await loadingAuthority);
   };
 
-  const getAuthority = async (): Promise<OIdAuthority> => {
+  const getAuthority = async (): Promise<AurotroneIdAuthority> => {
     const current = await createdAuthority();
     if (closed) {
       return current;
@@ -328,18 +328,18 @@ export function createOIdService(params: {
               if (ids.length) {
                 await sink?.cancelRuns?.(ids);
               }
-            })().catch(() => params.log.warn("o-id: access removal cleanup unconfirmed"));
+            })().catch(() => params.log.warn("aurotrone-id: access removal cleanup unconfirmed"));
           }
         }
         refreshBrowserChannels();
         if (trust?.delivery && revision !== trust.revision && runtime && enabled()) {
           void publicationRetry
             .request()
-            .catch(() => params.log.warn("o-id: publication pending"));
+            .catch(() => params.log.warn("aurotrone-id: publication pending"));
         }
         if (trust && revision !== trust.revision) {
           void armOwnerExpiry(current).catch(() =>
-            params.log.warn("o-id: expiry scheduling failed"),
+            params.log.warn("aurotrone-id: expiry scheduling failed"),
           );
         }
         revision = trust?.revision;
@@ -359,7 +359,7 @@ export function createOIdService(params: {
 
   const gatewayKey = createServiceGatewayKey({ getStateDir: params.getStateDir, getAuthority });
 
-  const armOwnerExpiry = (owner: OIdAuthority) =>
+  const armOwnerExpiry = (owner: AurotroneIdAuthority) =>
     armLocalExpiry(owner, () => stopAuthorityChanges, params.getConfig, ownerExpiry);
 
   function withdrawBrowserChannels() {
@@ -373,7 +373,7 @@ export function createOIdService(params: {
       try {
         browserEffects.closeConnections(browserEffects.captureConnections(previous.admitted));
       } catch {
-        params.log.warn("o-id: Gateway connection closure unconfirmed");
+        params.log.warn("aurotrone-id: Gateway connection closure unconfirmed");
       }
     }
   }
@@ -431,7 +431,7 @@ export function createOIdService(params: {
 
   const applyResult = async <T extends AuthorityAccepted | AuthorityRefusal>(
     result: T,
-  ): Promise<T | (T & { removal: OIdRemovalSummary })> => {
+  ): Promise<T | (T & { removal: AurotroneIdRemovalSummary })> => {
     if (!result.ok) {
       return result;
     }
@@ -457,17 +457,17 @@ export function createOIdService(params: {
       nodes.length
         ? getEffects()?.then((effects) => effects.removeNodePairings?.(nodes))
         : undefined,
-      params.resetScheduler?.()?.stopOIdRuns?.(lineage),
+      params.resetScheduler?.()?.stopAurotroneIdRuns?.(lineage),
     ]);
     if (results.some((result) => result.status === "rejected")) {
-      params.log.warn("o-id: stopping work after unlink was not confirmed");
+      params.log.warn("aurotrone-id: stopping work after unlink was not confirmed");
     }
   };
 
   const reconcile = async () => {
     const config = params.getConfig();
-    await memberRolePresets.reconcile(!closed && isOIdEnabled(config));
-    if (closed || !config || !isOIdEnabled(config)) {
+    await memberRolePresets.reconcile(!closed && isAurotroneIdEnabled(config));
+    if (closed || !config || !isAurotroneIdEnabled(config)) {
       stopLocalAuthority();
       await stopRuntime();
       status = { state: "off" };
@@ -485,7 +485,7 @@ export function createOIdService(params: {
         throw error;
       }
       status = authorityFailureStatus(error);
-      params.log.warn(`o-id: could not start remote access: ${status.reason}`);
+      params.log.warn(`aurotrone-id: could not start remote access: ${status.reason}`);
       return null;
     });
     if (!owner) {
@@ -505,7 +505,7 @@ export function createOIdService(params: {
           ? "Could not finish unlinking this auro. Check local storage; the Gateway will retry automatically."
           : "Could not verify local storage after unlinking this auro. Check storage and restart the Gateway.";
         status = { state: "failed", reason };
-        params.log.warn(`o-id: ${reason}`);
+        params.log.warn(`aurotrone-id: ${reason}`);
       }
       await stopping;
       return;
@@ -548,7 +548,7 @@ export function createOIdService(params: {
         status = { state: "keys_refused", key: "gateway", reason: keyRefusal };
         ownerAttention.observeStatus(status);
         params.log.warn(
-          `o-id: Gateway key refused (${keyRefusal}); remote access is off, the Gateway keeps running. Restore the original key file, then restart the Gateway`,
+          `aurotrone-id: Gateway key refused (${keyRefusal}); remote access is off, the Gateway keeps running. Restore the original key file, then restart the Gateway`,
         );
         return;
       }
@@ -593,10 +593,10 @@ export function createOIdService(params: {
             void publicationRetry
               .request()
               .catch((error: unknown) =>
-                params.log.warn(`o-id: relay publication failed: ${String(error)}`),
+                params.log.warn(`aurotrone-id: relay publication failed: ${String(error)}`),
               );
           }
-          status = AurotroneIdTunnelStatus(tunnel);
+          status = openAuroIdTunnelStatus(tunnel);
           ownerAttention.observeStatus(status);
         },
         ...(browser
@@ -610,7 +610,7 @@ export function createOIdService(params: {
         return;
       }
       refreshBrowserChannels();
-      status = AurotroneIdTunnelStatus(runtime.supervisor.status());
+      status = openAuroIdTunnelStatus(runtime.supervisor.status());
       ownerAttention.observeStatus(status);
       appliedKey = appliedConfigKey(config);
       if (!browser) {
@@ -621,18 +621,18 @@ export function createOIdService(params: {
       void publicationRetry
         .start()
         .catch((error: unknown) =>
-          params.log.warn(`o-id: publication failed: ${String(error)}`),
+          params.log.warn(`aurotrone-id: publication failed: ${String(error)}`),
         );
     } catch (error) {
       status = { state: "failed", reason: error instanceof Error ? error.message : String(error) };
-      params.log.warn(`o-id: could not start remote access: ${status.reason}`);
+      params.log.warn(`aurotrone-id: could not start remote access: ${status.reason}`);
     }
   };
 
   const publish = async (enrollmentCode?: string): Promise<PublishOutcome | undefined> => {
     const signal = lifecycle.signal;
     const config = params.getConfig();
-    if (!isOIdEnabled(config)) {
+    if (!isAurotroneIdEnabled(config)) {
       return undefined;
     }
     const owner = await getAuthority();
@@ -666,7 +666,7 @@ export function createOIdService(params: {
     }
     const { signer } = key;
     const code = rebindPublication.code(enrollmentCode);
-    if (signal.aborted || !isOIdEnabled(params.getConfig())) {
+    if (signal.aborted || !isAurotroneIdEnabled(params.getConfig())) {
       return undefined;
     }
     const client = createDiscoveryClient({ baseUrl: config.discoveryUrl, signer, signal });
@@ -702,7 +702,7 @@ export function createOIdService(params: {
       });
       await startMailbox();
     } else if (outcome.state === "failed") {
-      params.log.warn(`o-id: Discovery publication failed (${outcome.code})`);
+      params.log.warn(`aurotrone-id: Discovery publication failed (${outcome.code})`);
       if (outcome.ownerAccountId) {
         await settled({
           owner_account_id: outcome.ownerAccountId,
@@ -736,7 +736,7 @@ export function createOIdService(params: {
 
   const applyEvents = async (
     events: AuthorityEvent[],
-  ): Promise<OIdRemovalSummary | undefined> => {
+  ): Promise<AurotroneIdRemovalSummary | undefined> => {
     const effects = await getEffects();
     const removed = [
       ...new Set(
@@ -747,7 +747,7 @@ export function createOIdService(params: {
     ];
     const connections = removed.length > 0 ? (effects?.captureConnections(removed) ?? []) : [];
     await pushMembership();
-    let summary: OIdRemovalSummary | undefined;
+    let summary: AurotroneIdRemovalSummary | undefined;
     if (removed.length > 0) {
       const runsCancelled = events.some((event) => event.type === "cancel_runs")
         ? ((await effects?.cancelRuns?.(connections)) ?? 0)
@@ -769,13 +769,13 @@ export function createOIdService(params: {
       await effects?.removeNodePairings?.(removedNodes);
     }
     void notifyOwners(events).catch((error: unknown) =>
-      params.log.warn(`o-id: owner notices failed: ${String(error)}`),
+      params.log.warn(`aurotrone-id: owner notices failed: ${String(error)}`),
     );
     if (events.some((event) => event.type === "publish_snapshot")) {
       void publicationRetry
         .request()
         .catch((error: unknown) =>
-          params.log.warn(`o-id: publication failed: ${String(error)}`),
+          params.log.warn(`aurotrone-id: publication failed: ${String(error)}`),
         );
     }
     return summary;
@@ -795,7 +795,7 @@ export function createOIdService(params: {
     });
   };
 
-  let localOnly: OIdAuthority | undefined;
+  let localOnly: AurotroneIdAuthority | undefined;
   const startupAuthority = async () => {
     if (v2 !== "production") {
       return createdAuthority();
@@ -803,8 +803,8 @@ export function createOIdService(params: {
     try {
       return await createdAuthority();
     } catch {
-      const { createOIdAuthority } = await import("./authority.js");
-      return (localOnly ??= createOIdAuthority(
+      const { createAurotroneIdAuthority } = await import("./authority.js");
+      return (localOnly ??= createAurotroneIdAuthority(
         undefined,
         () => false,
         undefined,
@@ -920,7 +920,7 @@ export function createOIdService(params: {
         void publicationRetry
           .resume()
           .catch((error: unknown) =>
-            params.log.warn(`o-id: publication failed: ${String(error)}`),
+            params.log.warn(`aurotrone-id: publication failed: ${String(error)}`),
           ),
       log: params.log,
     });
@@ -930,7 +930,7 @@ export function createOIdService(params: {
     const { handleTunnelApiRequest } = await import("./tunnel-api.js");
     const owner = await getAuthority();
     await handleTunnelApiRequest(req, res, peerKey, {
-      isAdmitted: async (key) => isOIdTunnelPrincipalAdmitted(await owner.resolvePeer(key)),
+      isAdmitted: async (key) => isAurotroneIdTunnelPrincipalAdmitted(await owner.resolvePeer(key)),
       membership: async (key) => (await owner.memberView(key)) ?? (await owner.ownerView(key)),
       prepareOwnerCheck: (key) => owner.prepareOwnerPeerCheck(key),
       submit: async (statement) => applyResult(await owner.submit(statement, "tunnel")),
@@ -983,7 +983,7 @@ export function createOIdService(params: {
     const { readOwnerLinkStatus } = await import("./owner-link-view.js");
     return readOwnerLinkStatus({
       includeRoleReadiness: options?.includeRoleReadiness,
-      enabled: isOIdEnabled(params.getConfig()),
+      enabled: isAurotroneIdEnabled(params.getConfig()),
       getAuthority,
       getEffects,
       lastPublish,
@@ -991,8 +991,8 @@ export function createOIdService(params: {
     });
   };
 
-  const connectionAccess = createOIdConnectionAccess({
-    enabled: () => isOIdEnabled(params.getConfig()),
+  const connectionAccess = createAurotroneIdConnectionAccess({
+    enabled: () => isAurotroneIdEnabled(params.getConfig()),
     getAuthority,
   });
 
@@ -1028,21 +1028,21 @@ export function createOIdService(params: {
     },
     onPeopleChanged: (listener: () => void) => registerListener(peopleListeners, listener),
     ...connectionAccess,
-    async recordVerifiedAccount(account: OIdAccount): Promise<void> {
+    async recordVerifiedAccount(account: AurotroneIdAccount): Promise<void> {
       await (await getAuthority()).recordVerifiedAccount(account);
     },
-    bindEffects(load: () => Promise<OIdEffects>): void {
+    bindEffects(load: () => Promise<AurotroneIdEffects>): void {
       loadEffects = load;
       if (v2) {
         void getEffects()
           ?.then((effects) => {
             browserEffects = effects;
           })
-          .catch(() => params.log.warn("o-id: connection effects unavailable"));
+          .catch(() => params.log.warn("aurotrone-id: connection effects unavailable"));
         return;
       }
       void reconcileNodePairings().catch((error: unknown) =>
-        params.log.warn(`o-id: could not reconcile node pairings: ${String(error)}`),
+        params.log.warn(`aurotrone-id: could not reconcile node pairings: ${String(error)}`),
       );
     },
     serveTunnelApi: handleTunnelApi,
@@ -1067,7 +1067,7 @@ export function createOIdService(params: {
     },
 
     async linkSummary(channel?: Channel) {
-      if (!isOIdEnabled(params.getConfig())) {
+      if (!isAurotroneIdEnabled(params.getConfig())) {
         return { linked: false as const };
       }
       const record = await (await getAuthority()).load();
@@ -1144,7 +1144,7 @@ export function createOIdService(params: {
       const publication = await publicationRetry
         .publishDirect(() => publish(enrollmentCode))
         .catch((error: unknown) => {
-          params.log.warn(`o-id: publication failed: ${String(error)}`);
+          params.log.warn(`aurotrone-id: publication failed: ${String(error)}`);
           return undefined;
         });
       await publicationRetry.adopt(publication);
@@ -1193,7 +1193,7 @@ export function createOIdService(params: {
     async submitStatement(
       channel: Channel | undefined,
       input: unknown,
-    ): Promise<(AuthorityAccepted & { removal?: OIdRemovalSummary }) | AuthorityRefusal> {
+    ): Promise<(AuthorityAccepted & { removal?: AurotroneIdRemovalSummary }) | AuthorityRefusal> {
       if (!channel) {
         return refusal("not_direct", "membership changes come from an owner device on this auro");
       }
@@ -1252,12 +1252,12 @@ export function createOIdService(params: {
   };
 }
 
-export type OIdService = ReturnType<typeof createOIdService>;
+export type AurotroneIdService = ReturnType<typeof createAurotroneIdService>;
 
 function registrationStandby(
   lease: RegistrationLeaseState,
   hostname: string | undefined,
-): OIdStatus | null {
+): AurotroneIdStatus | null {
   const where = hostname ? { hostname } : {};
   switch (lease.state) {
     case "held":

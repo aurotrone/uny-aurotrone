@@ -79,7 +79,7 @@ function cappedHistoryReply() {
     messages: [
       {
         ...textAssistant("Report head\n...(truncated)..."),
-        __o: { id: "msg-1", truncated: true, reason: "display-cap" },
+        __aurotrone: { id: "msg-1", truncated: true, reason: "display-cap" },
       },
     ],
   };
@@ -133,7 +133,7 @@ describe("readLatestAssistantReply", () => {
         {
           role: "assistant",
           content: [{ type: "text", text: "already delivered through message tool" }],
-          oMessageToolMirror: {
+          aurotroneMessageToolMirror: {
             toolName: "message",
             toolCallId: "call-message-send",
           },

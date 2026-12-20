@@ -9,8 +9,8 @@ import {
   type LegacySessionStoreTarget,
 } from "../config/sessions/legacy-store-inspection.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { sha256Hex } from "./crypto-digest.js";
 import type { DeferredPluginMigration } from "./deferred-plugin-migrations.js";
 import {
@@ -71,7 +71,7 @@ export function deferredPluginSessionStoreIds(params: {
 }
 
 export function preserveDeferredPluginSessionSource(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   target: LegacySessionStoreTarget;
   pending: readonly DeferredPluginMigration[];
@@ -413,7 +413,7 @@ export function recordDeferredPluginSessionImport(
   const index = params.sources.find(
     (source) => source.path === path.resolve(params.target.storePath),
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       assertVerifiedSessionSources(params, report);
       if (report.databaseIdentity !== databaseIdentity(params.sqlitePath)) {

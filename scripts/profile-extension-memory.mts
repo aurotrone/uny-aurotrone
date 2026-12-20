@@ -73,7 +73,7 @@ let parentSignalShutdown: Promise<void> | undefined;
 function defaultJsonReportPath(): string {
   return path.join(
     os.tmpdir(),
-    `o-extension-memory-${process.pid}-${Date.now()}-${randomUUID()}.json`,
+    `aurotrone-extension-memory-${process.pid}-${Date.now()}-${randomUUID()}.json`,
   );
 }
 
@@ -575,7 +575,7 @@ async function main(): Promise<void> {
 
   const entryFiles = selectedEntries.map((entry) => entry.file);
   const identityBefore = captureImportIdentity(repoRoot, entryFiles);
-  const tmpHome = mkdtempSync(path.join(os.tmpdir(), "o-extension-memory-"));
+  const tmpHome = mkdtempSync(path.join(os.tmpdir(), "aurotrone-extension-memory-"));
   const hookPath = path.join(tmpHome, "measure-rss.mjs");
   const jsonPath = options.jsonPath ?? defaultJsonReportPath();
 

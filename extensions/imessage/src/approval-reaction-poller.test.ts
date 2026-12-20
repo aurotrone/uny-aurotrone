@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { IMessageRpcClient } from "./client.js";
 import { resolvedApproval } from "./test-support/approval.js";
@@ -20,7 +20,7 @@ const resolverMocks = vi.hoisted(() => ({ resolve: vi.fn() }));
 type TargetParams = Parameters<typeof targets.registerIMessageApprovalReactionTarget>[0];
 
 // mock-isolation: exercise approval handling without a live gateway.
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: resolverMocks.resolve,
 }));
 

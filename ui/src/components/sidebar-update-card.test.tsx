@@ -75,7 +75,7 @@ function succeededRun(patch: Parameters<typeof createUpdateRunFixture>[0] = {}) 
 function installNativeBridge(postMessage = vi.fn()) {
   Object.defineProperty(window, "webkit", {
     configurable: true,
-    value: { messageHandlers: { oUpdate: { postMessage } } },
+    value: { messageHandlers: { aurotroneUpdate: { postMessage } } },
   });
   return postMessage;
 }
@@ -168,14 +168,14 @@ describe("SidebarUpdateCard", () => {
       expect(action.disabled).toBe(true);
       opening.resolve(true);
       await vi.waitFor(() =>
-        expect(document.querySelector("o-modal-dialog")).not.toBeNull(),
+        expect(document.querySelector("aurotrone-modal-dialog")).not.toBeNull(),
       );
-      const modal = document.querySelector("o-modal-dialog")!;
+      const modal = document.querySelector("aurotrone-modal-dialog")!;
       expect(modal.textContent).toContain("cccccccc");
       expect(modal.textContent).toContain("9 commits");
       expect(modal.textContent).not.toContain("bbbbbbbb");
     } finally {
-      document.querySelector("o-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
+      document.querySelector("aurotrone-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
       restoreDialog();
     }
   });
@@ -251,7 +251,7 @@ describe("SidebarUpdateCard", () => {
         expect(element.props().prepareRetry).not.toHaveBeenCalled();
       } else {
         await vi.waitFor(() => expect(element.props().prepareRetry).toHaveBeenCalledOnce());
-        expect(document.querySelector("o-modal-dialog")).not.toBeNull();
+        expect(document.querySelector("aurotrone-modal-dialog")).not.toBeNull();
         expect(element.props().onUpdate).not.toHaveBeenCalled();
         if (!native) {
           await element.update({ updateAvailable: freshGitUpdate });
@@ -273,7 +273,7 @@ describe("SidebarUpdateCard", () => {
             expect(postMessage).not.toHaveBeenCalled();
           }
         } else {
-          const failedModal = document.querySelector("o-modal-dialog");
+          const failedModal = document.querySelector("aurotrone-modal-dialog");
           expect(failedModal).not.toBeNull();
           expect(failedModal?.textContent).toContain(
             "Couldn’t refresh update status. Check your connection and try again.",
@@ -297,7 +297,7 @@ describe("SidebarUpdateCard", () => {
     } finally {
       check.resolve(false);
       await vi.dynamicImportSettled();
-      document.querySelector("o-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
+      document.querySelector("aurotrone-modal-dialog")?.dispatchEvent(new Event("modal-cancel"));
       restoreDialog();
     }
   });
@@ -402,7 +402,7 @@ describe("SidebarUpdateCard", () => {
     retryCheck.resolve(false);
     await vi.waitFor(() => expect(action.disabled).toBe(false));
     expect(element.text()).toContain(checkFailure);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(element.props().onUpdate).not.toHaveBeenCalled();
     await element.update({
       updateAvailable: null,
@@ -628,7 +628,7 @@ describe("SidebarUpdateCard", () => {
             : undefined,
       });
       await element.find<HTMLElement & { updateComplete: Promise<boolean> }>(
-        "o-relative-time",
+        "aurotrone-relative-time",
       )?.updateComplete;
 
       const title = element.find("summary .sidebar-issues-panel__entity");
@@ -655,7 +655,7 @@ describe("SidebarUpdateCard", () => {
         finishedAtMs: now - 5 * 60_000,
       }),
     });
-    await element.find<HTMLElement & { updateComplete: Promise<boolean> }>("o-relative-time")
+    await element.find<HTMLElement & { updateComplete: Promise<boolean> }>("aurotrone-relative-time")
       ?.updateComplete;
     expect(element.find("summary time")?.textContent?.trim()).toBe("5m ago");
 
@@ -677,7 +677,7 @@ describe("SidebarUpdateCard", () => {
     const element = await mount(stableUpdate, { canUpdate: false, onUpdate });
 
     const action = element.action();
-    const tooltip = action?.closest("o-tooltip") as
+    const tooltip = action?.closest("aurotrone-tooltip") as
       | (HTMLElement & { content?: string; updateComplete: Promise<boolean> })
       | null;
     await tooltip?.updateComplete;

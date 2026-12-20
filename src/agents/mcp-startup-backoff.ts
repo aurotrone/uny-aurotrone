@@ -32,7 +32,7 @@ type StartupCapture = {
   initializeRetry: (deadline: number) => void;
 };
 const startupCapture = resolveGlobalSingleton(
-  Symbol.for("o.mcpStartupCapture"),
+  Symbol.for("aurotrone.mcpStartupCapture"),
   () => new AsyncLocalStorage<StartupCapture>(),
 );
 
@@ -48,7 +48,7 @@ export function recordMcpStartupAuthorizationRequired(
 }
 
 const startups = resolveGlobalSingleton(
-  Symbol.for("o.mcpStartupBackoff"),
+  Symbol.for("aurotrone.mcpStartupBackoff"),
   () => new Map<string, StartupState>(),
 );
 

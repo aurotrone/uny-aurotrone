@@ -9,8 +9,8 @@ import type {
   PluginManifestOnboardingScope,
 } from "./manifest-types.js";
 import type {
-  OPackageManifest,
-  OPackageBuild,
+  AurotronePackageManifest,
+  AurotronePackageBuild,
   PluginPackageChannel,
   PluginPackageInstall,
 } from "./package-manifest.types.js";
@@ -78,10 +78,10 @@ type OfficialExternalCatalogChannel = PluginPackageChannel & {
 };
 
 export type OfficialExternalPluginCatalogManifest = {
-  build?: Pick<OPackageBuild, "bundledDist">;
+  build?: Pick<AurotronePackageBuild, "bundledDist">;
   legacyPluginIds?: readonly string[];
   legacyNpmPackageNames?: readonly string[];
-  setupFeatures?: OPackageManifest["setupFeatures"];
+  setupFeatures?: AurotronePackageManifest["setupFeatures"];
   setup?: { nativeSessionCatalog?: PluginManifestNativeSessionCatalogSetup };
   plugin?: {
     id?: string;

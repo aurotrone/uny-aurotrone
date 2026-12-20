@@ -308,8 +308,8 @@ describe("guarded request release", () => {
             expect(completedClone.url).toBe(completed.response.url);
             expect(completedClone.redirected).toBe(completed.response.redirected);
             expect(completedClone.type).toBe(completed.response.type);
-            expect(() => completed.response.headers.set("x-o-test", "1")).toThrow();
-            expect(() => completedClone.headers.set("x-o-test", "1")).toThrow();
+            expect(() => completed.response.headers.set("x-aurotrone-test", "1")).toThrow();
+            expect(() => completedClone.headers.set("x-aurotrone-test", "1")).toThrow();
             const [completedBody, completedCloneBody] = await Promise.all([
               readResponseWithLimit(completed.response, 32),
               readResponseWithLimit(completedClone, 32),

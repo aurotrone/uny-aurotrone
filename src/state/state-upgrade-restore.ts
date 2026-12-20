@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readBackupEngineImage } from "../infra/database-engine/physical-store-inspection.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { parseOReleaseVersion } from "../infra/semver.js";
+import { parseAurotroneReleaseVersion } from "../infra/semver.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
 import { copySqliteFile } from "../infra/sqlite-file-copy.js";
 import { truncateSqliteWal } from "../infra/sqlite-wal-checkpoint.js";
@@ -34,7 +34,7 @@ const RECOVERY_IMAGE =
   /^(.+)\.pre-((\d{4}\.\d+\.\d+(?:-(?:alpha|beta)\.\d+|-\d+)?)(?:-release)?(?:-[0-9a-f]{12})?(?:-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d(?:\.\d{3})?Z)?(?:\.convergence)?(?:\.tmp-\d+)?)(-wal|-shm|-journal|\.seal)?$/u;
 function parseRecoveryImage(name: string) {
   const match = RECOVERY_IMAGE.exec(name);
-  return match && parseOReleaseVersion(match[3]!) ? match : undefined;
+  return match && parseAurotroneReleaseVersion(match[3]!) ? match : undefined;
 }
 const log = createSubsystemLogger("state/upgrade");
 
@@ -196,7 +196,7 @@ export async function publishStateUpgradeRestore(
   restore: StateUpgradeRestore | undefined,
   plan: {
     targets: readonly { path: string; engine: DatabaseTarget["engine"] | "file" }[];
-    config: OConfig;
+    config: AurotroneConfig;
   },
 ): Promise<(() => void) | undefined> {
   if (!restore) {
@@ -329,7 +329,7 @@ export async function pruneGenerations(
   pinnedVersions: () => readonly string[],
   ownedFiles: ReadonlySet<string>,
   options: {
-    config: OConfig;
+    config: AurotroneConfig;
     activeAnchors: string[];
     warn: (message: string) => void;
     defer?: (cleanup: StateUpgradeRecoveryCleanup) => boolean;

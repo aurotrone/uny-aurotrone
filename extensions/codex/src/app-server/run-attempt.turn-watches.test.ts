@@ -1,9 +1,9 @@
 import path from "node:path";
-import { resolveActiveEmbeddedRunSessionId } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as mediaStore from "o/plugin-sdk/media-store";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import { resolveActiveEmbeddedRunSessionId } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as mediaStore from "aurotrone/plugin-sdk/media-store";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import {

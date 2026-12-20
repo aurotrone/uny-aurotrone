@@ -4,13 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   hasSqliteWorkerOutcomeUnknown,
   SqliteWorkerError,
 } from "../../infra/sqlite-worker-contract.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
   connectUserModelAccount,
   readSelectedUserModelAccount,
@@ -158,7 +158,7 @@ afterEach(async () => {
   for (const stateDir of tempDirs) {
     await cleanupSessionStateForTest({ stateDir });
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
 
@@ -168,7 +168,7 @@ describe("createOAuthManager", () => {
     await withOAuthAgentDirs("oauth-manager-personal-", async ({ mainAgentDir, agentDir }) => {
       const cfg = {
         models: { providers: { [provider]: { auth: "oauth", baseUrl: "", models: [] } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const credential = expired({ provider, accountId: "acct-personal" });
       const { authProfileId: profileId } = connect(credential);
       const refreshed = rotated({ provider, accountId: "acct-personal" });

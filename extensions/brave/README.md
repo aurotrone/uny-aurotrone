@@ -1,6 +1,6 @@
 # @aurotrone/brave-plugin
 
-Official Brave Search provider plugin for O.
+Official Brave Search provider plugin for Aurotrone.
 
 This plugin registers Brave as a `web_search` provider. It supports normal Brave web search and Brave LLM Context API mode.
 
@@ -27,7 +27,7 @@ Provider-specific options live under `plugins.entries.brave.config.webSearch.*`.
 
 Full setup, config examples, search modes, and tool parameters:
 
-- https://docs.o.ai/tools/brave-search
+- https://docs.aurotrone.ai/tools/brave-search
 
 ## Package
 

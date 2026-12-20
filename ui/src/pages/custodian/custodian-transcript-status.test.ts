@@ -9,7 +9,7 @@ import { waitForFast } from "../../test-helpers/wait-for.ts";
 import { createContext, mountPage, pageHooks } from "./custodian-page.test-harness.ts";
 
 type Page = Awaited<ReturnType<typeof mountPage>>["page"];
-const initialCalls = ["o.chat.history", "o.chat"];
+const initialCalls = ["aurotrone.chat.history", "aurotrone.chat"];
 const chatReply = (
   reply = "Ready",
   patch: Partial<SystemAgentChatResult> = {},
@@ -21,7 +21,7 @@ function historyRequest(
   let calls = 0;
   const request = vi.fn(
     async (method: string, params?: { message?: string }, options?: { timeoutMs?: number }) =>
-      method === "o.chat.history" ? read(++calls, options) : chat(params),
+      method === "aurotrone.chat.history" ? read(++calls, options) : chat(params),
   );
   return { request, historyCalls: () => calls };
 }
@@ -32,7 +32,7 @@ function reopen(set: ReturnType<typeof createContext>["setGatewaySnapshot"]) {
   set({ suspensionPhase: "accepting" });
 }
 async function mountTranscript(request: Parameters<typeof createContext>[0]) {
-  const harness = createContext(request, ["o.chat", "o.chat.history"]);
+  const harness = createContext(request, ["aurotrone.chat", "aurotrone.chat.history"]);
   return { ...harness, ...(await mountPage(harness.context)) };
 }
 const expectNoStatus = (page: Page) =>
@@ -77,7 +77,7 @@ it.each([false, true])(
     await waitForFast(() => expect(page.textContent).toContain("Recovered history."));
     expect(request.mock.calls.map(([method]) => method)).toEqual([
       ...initialCalls,
-      "o.chat.history",
+      "aurotrone.chat.history",
     ]);
   },
 );

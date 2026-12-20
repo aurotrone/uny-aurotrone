@@ -1,4 +1,4 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { getSlackRuntime } from "../runtime.js";
 import { SLACK_PRESENCE_GREETING_COOLDOWN_MS } from "./presence-monitor.js";
 

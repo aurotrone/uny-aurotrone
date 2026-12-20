@@ -19,7 +19,7 @@ import {
 import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { Type, type Static } from "typebox";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import type { GuardedFetchResult } from "../../infra/net/fetch-guard.js";
 import {
@@ -176,12 +176,12 @@ const WebFetchOutputSchema = Type.Object(
   { additionalProperties: false },
 );
 
-type WebFetchConfig = NonNullable<NonNullable<OConfig["tools"]>["web"]>["fetch"];
+type WebFetchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["fetch"];
 const loadMediaFetch = createLazyPromise(() => import("../../media/fetch.js"));
 const loadWebFetchRuntime = createLazyPromise(() => import("../../web-fetch/runtime.js"));
 const loadWebGuardedFetch = createLazyPromise(() => import("./web-guarded-fetch.js"));
 
-function resolveFetchConfig(cfg?: OConfig): WebFetchConfig {
+function resolveFetchConfig(cfg?: AurotroneConfig): WebFetchConfig {
   return resolveWebProviderConfig(cfg, "fetch") as NonNullable<WebFetchConfig> | undefined;
 }
 
@@ -373,7 +373,7 @@ async function buildWebFetchPayload(params: {
     let spillPath: string;
     try {
       spillPath = await writePrivateTempFile(
-        "o-web-fetch",
+        "aurotrone-web-fetch",
         wrapWebContent(content, "web_fetch"),
         spillOutput,
       );
@@ -469,7 +469,7 @@ async function buildWebFetchPayload(params: {
 }
 
 export function createWebFetchTool(options?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sandboxed?: boolean;
   sandboxRoot?: string;
   sandboxFsBridge?: SandboxFsBridge;
@@ -735,7 +735,7 @@ export function createWebFetchTool(options?: {
               }
               throw new Error(
                 "Web fetch can't read this document without a service that extracts its text. " +
-                  "Learn more: https://docs.o.ai/tools/web-fetch#firecrawl-fallback",
+                  "Learn more: https://docs.aurotrone.ai/tools/web-fetch#firecrawl-fallback",
               );
             }
 

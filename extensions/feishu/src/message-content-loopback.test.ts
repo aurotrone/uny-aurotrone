@@ -1,5 +1,5 @@
 import { text as readText } from "node:stream/consumers";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { resolveFeishuMediaList } from "./bot-content.js";
@@ -19,8 +19,8 @@ const mergeId = "om_loopback_merge_forward";
 const senderId = "ou_loopback_merge_child_sender";
 const textBody = (text: string) => ({ content: JSON.stringify({ text }) });
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return { ...actual, logVerbose: mockLogVerbose };
 });
 

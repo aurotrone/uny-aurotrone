@@ -1,12 +1,12 @@
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { getRuntimeConfig, setRuntimeConfigSnapshot } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as pluginRuntime from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as workerContext from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import * as workerContext from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { SqliteWorkerCommand } from "./sqlite-worker-contract.js";
 import type { TelemetryWorkerOperations } from "./telemetry-store.worker.js";
 import type { TelemetryState } from "./telemetry-worker-contract.js";
@@ -18,12 +18,12 @@ import {
 
 const { execute, contexts } = vi.hoisted(() => ({
   execute: vi.fn<(command: SqliteWorkerCommand<TelemetryWorkerOperations>) => Promise<unknown>>(),
-  contexts: [] as OStateWorkerContext[],
+  contexts: [] as AurotroneStateWorkerContext[],
 }));
 
-vi.mock("../state/o-state-worker-store.js", () => ({
-  runOStateWorkerOperation: (
-    context: OStateWorkerContext,
+vi.mock("../state/aurotrone-state-worker-store.js", () => ({
+  runAurotroneStateWorkerOperation: (
+    context: AurotroneStateWorkerContext,
     operation: (scope: { execute: typeof execute }) => Promise<unknown>,
   ) => {
     contexts.push(context);
@@ -32,10 +32,10 @@ vi.mock("../state/o-state-worker-store.js", () => ({
 }));
 
 let sequence = 0;
-let testState: Awaited<ReturnType<typeof createOTestState>>;
+let testState: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let fetchImpl: ReturnType<typeof vi.fn<typeof fetch>>;
-let config: OConfig;
-function check(readConfig: () => OConfig = () => config, nowMs?: number) {
+let config: AurotroneConfig;
+function check(readConfig: () => AurotroneConfig = () => config, nowMs?: number) {
   vi.spyOn(Date, "now").mockReturnValue(nowMs ?? Date.now());
   return checkTelemetryUpdate(readConfig);
 }
@@ -55,7 +55,7 @@ function pauseOperation<T>(type: SqliteWorkerCommand<TelemetryWorkerOperations>[
 beforeEach(async () => {
   vi.spyOn(pluginRuntime, "getActivePluginRegistry").mockReturnValue(createEmptyPluginRegistry());
   config = { telemetry: { enabled: true } };
-  testState = await createOTestState({ layout: "state-only", prefix: "telemetry-async-" });
+  testState = await createAurotroneTestState({ layout: "state-only", prefix: "telemetry-async-" });
   contexts.length = 0;
   fetchImpl = vi.fn<typeof fetch>(async () => Response.json({ version: "2026.8.24" }));
   vi.spyOn(globalThis, "fetch").mockImplementation(fetchImpl);
@@ -88,7 +88,7 @@ afterEach(async () => {
 });
 
 it("keeps reads and accepted updates when storage admission is closed", async () => {
-  vi.spyOn(workerContext, "captureOStateWorkerContext").mockImplementation(() => {
+  vi.spyOn(workerContext, "captureAurotroneStateWorkerContext").mockImplementation(() => {
     throw new Error("Storage admission is closed");
   });
   const payload = await buildTelemetryPayload(config, { surface: "gateway" });
@@ -123,12 +123,12 @@ it.each(["do-not-track", "opt-out", "update-disabled", "CI"] as const)(
       Response.json(
         { version: "2026.8.24" },
         {
-          headers: { "O-Installation-Count": "1;20688" },
+          headers: { "Aurotrone-Installation-Count": "1;20688" },
         },
       ),
     );
     if (change === "CI") {
-      vi.stubEnv("AUROTRONE_TELEMETRY_ENDPOINT", "https://telemetry.o.ai/api/latest-version");
+      vi.stubEnv("AUROTRONE_TELEMETRY_ENDPOINT", "https://telemetry.aurotrone.ai/api/latest-version");
     }
     const checking = check();
     try {
@@ -156,7 +156,7 @@ it.each(["do-not-track", "opt-out", "update-disabled", "CI"] as const)(
     expect(await checking).toEqual({ version: "2026.8.24" });
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(
-      new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).has("O-Installation-Count"),
+      new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).has("Aurotrone-Installation-Count"),
     ).toBe(false);
   },
 );
@@ -223,7 +223,7 @@ it("joins an accepted write and skips the count request when shutdown begins", a
   fetchImpl.mockResolvedValueOnce(
     Response.json(
       { version: "2026.8.24" },
-      { headers: { "O-Installation-Count": "1;20688" } },
+      { headers: { "Aurotrone-Installation-Count": "1;20688" } },
     ),
   );
   let settled = false;

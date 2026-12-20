@@ -6,10 +6,10 @@ import {
 } from "../../config/runtime-snapshot.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
   readPreparedPoolPresenceDemandInDatabase as readStored,
   writePreparedPoolPresenceDemandInDatabase as writeStored,
@@ -33,9 +33,9 @@ function demand(): PreparedPoolPresenceDemand {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-let database: OStateDatabase;
+let database: AurotroneStateDatabase;
 let root: string;
-const open = () => openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+const open = () => openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
 const insert = (key: string, value: unknown) =>
   database.db
     .prepare(
@@ -52,7 +52,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.restoreAllMocks();
   clearRuntimeConfigSnapshot();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 
@@ -80,7 +80,7 @@ it.each(["github.com", "ghe.example.test"])(
     expect(readStored(database.db)).toEqual(selected);
     expect(await readDemand()).toEqual(selected);
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     database = open();
     expect(readStored(database.db)).toEqual(selected);
 

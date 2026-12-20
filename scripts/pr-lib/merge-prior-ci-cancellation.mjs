@@ -395,17 +395,17 @@ function verifyMatrixCancellation(context, cancellation, members) {
   // Historical runs retain the cancellation policy from their tested workflow.
   const historicalAttemptAware =
     failFast ===
-    "${{ github.event_name == 'pull_request' && (github.run_attempt != 1 || github.repository != 'o/o') }}";
+    "${{ github.event_name == 'pull_request' && (github.run_attempt != 1 || github.repository != 'aurotrone/aurotrone') }}";
   const scopedFailFast =
     (historicalAttemptAware ||
       failFast ===
-        "${{ github.event_name == 'pull_request' && github.repository != 'o/o' }}") &&
+        "${{ github.event_name == 'pull_request' && github.repository != 'aurotrone/aurotrone' }}") &&
     positiveInteger(run.run_attempt) &&
     typeof repository === "string" &&
     /^[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/u.test(repository) &&
     // Actions compares strings without case; github.repository is the workflow owner, not the fork.
     ((historicalAttemptAware && run.run_attempt > 1) ||
-      repository.toLowerCase() !== "o/o");
+      repository.toLowerCase() !== "aurotrone/aurotrone");
   requireEvidence(
     owner?.name === "${{ matrix.check_name || 'checks-node-core-test-nondist-shard' }}" &&
       Array.isArray(owner.needs) &&

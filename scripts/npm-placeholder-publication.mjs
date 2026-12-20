@@ -23,11 +23,11 @@ import {
 } from "./lib/npm-publish-plan.mjs";
 
 const MANIFEST_FILENAME = "npm-placeholder-manifest.json";
-const MANIFEST_SCHEMA = "o.npm-placeholder-publication/v1";
+const MANIFEST_SCHEMA = "aurotrone.npm-placeholder-publication/v1";
 const PACKAGE_VERSION = "0.0.0";
 const PUBLISH_TAG = "placeholder";
 const WORKFLOW_PATH = ".github/workflows/npm-placeholder-bootstrap.yml";
-const PACKAGE_NAME_RE = /^@o\/[a-z0-9][a-z0-9._-]*$/u;
+const PACKAGE_NAME_RE = /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u;
 const SHA_RE = /^[0-9a-f]{40}$/u;
 const SHA256_RE = /^[0-9a-f]{64}$/u;
 const MAX_ARTIFACT_BYTES = 32 * 1024 * 1024;
@@ -644,7 +644,7 @@ export async function publishPlaceholders(params) {
   );
   const npmToken = assertTrimmedString(params.npmToken, "NPM token");
   const publishHome = mkdtempSync(
-    join(resolve(params.tempRoot ?? tmpdir()), "o-npm-placeholder-"),
+    join(resolve(params.tempRoot ?? tmpdir()), "aurotrone-npm-placeholder-"),
   );
   try {
     const npmrc = join(publishHome, "npmrc");

@@ -139,14 +139,14 @@ No writes are committed for an invalid plan: target resolution and path validati
 
 ```bash
 # Validate plan without writes
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --dry-run
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run
 
 # Then apply for real
-aurotrone secrets apply --from /tmp/o-secrets-plan.json
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json
 
 # For exec-containing plans, opt in explicitly in both modes
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --allow-exec
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run --allow-exec
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --allow-exec
 ```
 
 If apply fails with an invalid target path message, regenerate the plan with `aurotrone secrets configure` or fix the target path to a supported shape above.

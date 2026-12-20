@@ -1,29 +1,29 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { Context, Model, StreamFunction } from "o/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { Context, Model, StreamFunction } from "aurotrone/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
-import { createProviderUsageFetch, makeResponse } from "o/plugin-sdk/test-env";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { createProviderUsageFetch, makeResponse } from "aurotrone/plugin-sdk/test-env";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../test-support/message-fixtures.test-support.js";
 import { createDeepSeekV4ThinkingWrapper } from "./api.js";
 import deepseekPlugin from "./index.js";
 import { DEEPSEEK_MODEL_CATALOG } from "./models.js";
 import { applyDeepSeekConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildDeepSeekProvider } from "./provider-catalog.js";
 import discovery from "./provider-discovery.js";
 
 const { catalogFetch } = vi.hoisted(() => ({ catalogFetch: vi.fn<LiveModelCatalogFetchGuard>() }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: catalogFetch,
 }));
 

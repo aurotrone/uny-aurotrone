@@ -1,8 +1,8 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestWizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
-import { jsonResponse, withServer } from "o/plugin-sdk/test-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { jsonResponse, withServer } from "aurotrone/plugin-sdk/test-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   enrichOllamaModelsWithContext,
@@ -179,8 +179,8 @@ function mockPull(body: BodyInit, update: () => void = vi.fn()) {
   };
 }
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return { ...actual, fetchWithSsrFGuard: fetchWithSsrFGuardMock };
 });
 

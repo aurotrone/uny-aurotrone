@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PassThrough, Readable } from "node:stream";
-import { createWorkspaceMemoryFileClient } from "o/plugin-sdk/agent-workspace-runtime";
+import { createWorkspaceMemoryFileClient } from "aurotrone/plugin-sdk/agent-workspace-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { commitMemoryContent } from "./memory-file-write.js";
 import { serveMemoryFiles } from "./remote/memory-files-worker.js";

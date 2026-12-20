@@ -88,7 +88,7 @@ it("waits for the active hydrated composer after an editable static fallback", a
   const proof = await runProbe(`
       const pane = document.createElement('div');
       pane.className = 'chat-pane-cache__pane--active';
-      pane.innerHTML = '<div class="loading-skeleton__composer"><textarea id="o-boot-composer">Draft</textarea></div><textarea aria-label="Other editor"></textarea>';
+      pane.innerHTML = '<div class="loading-skeleton__composer"><textarea id="aurotrone-boot-composer">Draft</textarea></div><textarea aria-label="Other editor"></textarea>';
       const inactivePane = document.createElement('div');
       inactivePane.innerHTML = '<div class="agent-chat__composer-combobox"><textarea></textarea></div>';
       document.body.append(pane, inactivePane);
@@ -157,11 +157,11 @@ it("records separate transcript and Details paints after their text is revealed"
         await new Promise(requestAnimationFrame);
         const shownAt = performance.now();
         document.querySelector('.chat-pane-cache__pane--active').style.opacity = '1';
-        await paint('o-transcript');
-        const detailsBeforeReveal = paints.has('o-details');
+        await paint('aurotrone-transcript');
+        const detailsBeforeReveal = paints.has('aurotrone-details');
         const detailsShownAt = performance.now();
         document.querySelector('.chat-details-session').style.opacity = '1';
-        const detailsPaint = await paint('o-details');
+        const detailsPaint = await paint('aurotrone-details');
         painted.disconnect();
         return { shownAt, detailsBeforeReveal, detailsShownAt, detailsPaint, ...window.__warmReload.read() };
       })();
@@ -267,7 +267,7 @@ it("keeps missing, hidden, saved and live transcript witness paints distinct", a
       window.paintProof = (async () => {
         // Matching text in another row is not provenance.
         const unrelated = add('other-row', 'Saved witness text.');
-        await paint('o-transcript');
+        await paint('aurotrone-transcript');
         const missing = window.__warmReload.witnesses();
         unrelated.dataset.virtualRowKey = 'saved-row';
         await frames();
@@ -278,7 +278,7 @@ it("keeps missing, hidden, saved and live transcript witness paints distinct", a
         const hiddenSaved = window.__warmReload.witnesses();
         const savedShownAt = performance.now();
         saved.style.opacity = '1';
-        await paint('o-transcript-saved');
+        await paint('aurotrone-transcript-saved');
         const savedPaint = window.__warmReload.witnesses();
         saved.remove();
         const live = add('live-row', 'Fresh witness text.', true);
@@ -286,7 +286,7 @@ it("keeps missing, hidden, saved and live transcript witness paints distinct", a
         const hiddenLive = window.__warmReload.witnesses();
         const liveShownAt = performance.now();
         live.style.opacity = '1';
-        await paint('o-transcript-live');
+        await paint('aurotrone-transcript-live');
         return { missing, alreadyPainted, hiddenSaved, savedShownAt, savedPaint, hiddenLive, liveShownAt, final: window.__warmReload.read() };
       })();
     `;
@@ -306,13 +306,13 @@ it("keeps missing, hidden, saved and live transcript witness paints distinct", a
     expect(proof.final.transcriptWitnesses.attached).toEqual({ saved: false, live: true });
     expect(proof.final.transcriptWitnesses.paints).toContainEqual({
       source: "saved",
-      identifier: "o-transcript-saved",
+      identifier: "aurotrone-transcript-saved",
       rowKey: "saved-row",
       renderTime: proof.savedPaint.saved.paintMs,
     });
     expect(proof.final.transcriptWitnesses.paints).toContainEqual({
       source: "live",
-      identifier: "o-transcript-live",
+      identifier: "aurotrone-transcript-live",
       rowKey: "live-row",
       renderTime: proof.final.transcriptWitnesses.live.paintMs,
     });

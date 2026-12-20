@@ -3,39 +3,39 @@ import { createMemo, createSignal, createUniqueId, For, onSettled, Show } from "
 import {
   displayFingerprint,
   fingerprint,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import {
   approverOf,
   devicesApprovedBy,
   signOwnerDeviceRevocation,
   thisOwnerDevice,
-} from "../../lib/o-id/owner-devices.ts";
+} from "../../lib/aurotrone-id/owner-devices.ts";
 import type {
-  OIdStatusResult,
-  OIdOwnerDevice,
-  OIdPeopleLink,
-} from "../../lib/o-id/types.ts";
-import { AurotroneIdUiError, type OIdUiError } from "../../lib/o-id/ui-error.ts";
+  AurotroneIdStatusResult,
+  AurotroneIdOwnerDevice,
+  AurotroneIdPeopleLink,
+} from "../../lib/aurotrone-id/types.ts";
+import { openAuroIdUiError, type AurotroneIdUiError } from "../../lib/aurotrone-id/ui-error.ts";
 import { getLocale, registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { showToast } from "../../lib/toast.ts";
 import { withPromiseModalHost } from "../promise-modal-host.ts";
 import { IconButton } from "../solid/icon-button.tsx";
 import { Icon } from "../solid/icon.tsx";
-import { OIdErrorMessage } from "./error-message.tsx";
+import { AurotroneIdErrorMessage } from "./error-message.tsx";
 import { showOwnerApprovalDialog } from "./owner-approval-dialog.tsx";
 import { createOwnerDialogMotion } from "./owner-dialog-motion.ts";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
-type Link = OIdPeopleLink;
+type Link = AurotroneIdPeopleLink;
 
 async function readLink(client: GatewayBrowserClient): Promise<Link> {
-  return (await client.request<{ link: Link }>("oId.people", {})).link;
+  return (await client.request<{ link: Link }>("aurotroneId.people", {})).link;
 }
 
 async function ownerFingerprint(link: Link): Promise<string | null> {
@@ -48,10 +48,10 @@ async function ownerFingerprint(link: Link): Promise<string | null> {
 }
 
 function DeviceRow(props: {
-  device: OIdOwnerDevice;
+  device: AurotroneIdOwnerDevice;
   isThisBrowser: boolean;
   approver: ReturnType<typeof approverOf>;
-  approved: OIdOwnerDevice[];
+  approved: AurotroneIdOwnerDevice[];
   canRevoke: boolean;
   busy: boolean;
   confirming: boolean;
@@ -65,17 +65,17 @@ function DeviceRow(props: {
   const explanation = createMemo(() => {
     const message =
       props.approved.length > 0
-        ? t("oId.revokeCascade", {
+        ? t("aurotroneId.revokeCascade", {
             device: props.device.label,
             devices: props.approved.map((device) => device.label).join(", "),
           })
-        : t("oId.revokeOne", { device: props.device.label });
+        : t("aurotroneId.revokeOne", { device: props.device.label });
     const sentences = [
       ...new Intl.Segmenter(getLocale(), { granularity: "sentence" }).segment(message),
     ];
     const recoveryStart = sentences.at(-1)?.index ?? 0;
     const node = props.device.nodePeerKey
-      ? [t("oId.revokeNode", { device: props.device.label })]
+      ? [t("aurotroneId.revokeNode", { device: props.device.label })]
       : [];
     return recoveryStart
       ? [message.slice(0, recoveryStart), ...node, message.slice(recoveryStart)]
@@ -89,33 +89,33 @@ function DeviceRow(props: {
       }}
       role="listitem"
       class={[
-        "row o-id-devices__row",
-        { "o-id-devices__row--confirming": props.confirming },
+        "row aurotrone-id-devices__row",
+        { "aurotrone-id-devices__row--confirming": props.confirming },
       ]}
     >
-      <div class="stack o-id-devices__text">
-        <strong class="o-id-devices__label">
-          <span class="o-id-devices__name" title={props.device.label}>
+      <div class="stack aurotrone-id-devices__text">
+        <strong class="aurotrone-id-devices__label">
+          <span class="aurotrone-id-devices__name" title={props.device.label}>
             {props.device.label}
           </span>
         </strong>
-        <div class="muted o-id-devices__hint">
+        <div class="muted aurotrone-id-devices__hint">
           {props.device.peerKeys.length > 0
-            ? t("oId.deviceRemote")
-            : t("oId.deviceLocal")}
+            ? t("aurotroneId.deviceRemote")
+            : t("aurotroneId.deviceLocal")}
           {" · "}
           {props.approver.kind === "kit"
-            ? t("oId.approvedByKit")
+            ? t("aurotroneId.approvedByKit")
             : props.approver.kind === "device"
-              ? t("oId.approvedByDevice", { device: props.approver.label })
-              : t("oId.approvedByRemoved")}
+              ? t("aurotroneId.approvedByDevice", { device: props.approver.label })
+              : t("aurotroneId.approvedByRemoved")}
         </div>
       </div>
       <Show when={props.device.nodePeerKey}>
-        <span class="chip">{t("oId.runsTools")}</span>
+        <span class="chip">{t("aurotroneId.runsTools")}</span>
       </Show>
       <Show when={props.isThisBrowser}>
-        <span class="chip">{t("oId.thisBrowser")}</span>
+        <span class="chip">{t("aurotroneId.thisBrowser")}</span>
       </Show>
       <Show when={props.canRevoke && !props.isThisBrowser}>
         <Show
@@ -123,19 +123,19 @@ function DeviceRow(props: {
           fallback={
             <button
               type="button"
-              class="o-id-devices__revoke"
+              class="aurotrone-id-devices__revoke"
               disabled={props.busy}
               onClick={() => props.onConfirm(true)}
             >
-              {t("oId.revoke")}
+              {t("aurotroneId.revoke")}
             </button>
           }
         >
-          <div class="o-id-devices__confirmation o-id-owner-enter">
+          <div class="aurotrone-id-devices__confirmation aurotrone-id-owner-enter">
             <div role="note">
               <For each={explanation()}>{(sentence) => <p>{sentence}</p>}</For>
             </div>
-            <o-modal-actions>
+            <aurotrone-modal-actions>
               <button
                 type="button"
                 class="btn btn--sm"
@@ -146,13 +146,13 @@ function DeviceRow(props: {
               </button>
               <button
                 type="button"
-                class="btn btn--sm danger o-id-devices__confirm-revoke"
+                class="btn btn--sm danger aurotrone-id-devices__confirm-revoke"
                 disabled={props.busy}
                 onClick={() => props.onRevoke()}
               >
-                {t("oId.revokeConfirm", { device: props.device.label })}
+                {t("aurotroneId.revokeConfirm", { device: props.device.label })}
               </button>
-            </o-modal-actions>
+            </aurotrone-modal-actions>
           </div>
         </Show>
       </Show>
@@ -161,7 +161,7 @@ function DeviceRow(props: {
 }
 
 export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient }): Promise<void> {
-  const lifetime = { signal: AurotroneIdFeatureSignal(), value: undefined };
+  const lifetime = { signal: openAuroIdFeatureSignal(), value: undefined };
   return withPromiseModalHost<void>(lifetime, (modal) => {
     modal.render(() => {
       const [link, setLink] = createSignal<Link | null>(null);
@@ -173,7 +173,7 @@ export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient })
       const [confirming, setConfirming] = createSignal<string | null>(null);
       const [securityOpen, setSecurityOpen] = createSignal(false);
       const securityId = createUniqueId();
-      const [error, setError] = createSignal<OIdUiError | null>(null);
+      const [error, setError] = createSignal<AurotroneIdUiError | null>(null);
       const motion = createOwnerDialogMotion();
       const rowElements = new Map<string, HTMLDivElement>();
       let revocationPending = false;
@@ -181,7 +181,7 @@ export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient })
         try {
           const [next, status] = await Promise.all([
             readLink(params.client),
-            params.client.request<OIdStatusResult>("oId.status", {}),
+            params.client.request<AurotroneIdStatusResult>("aurotroneId.status", {}),
           ]);
           setLocalOperator(status.channel === "local_operator" && next.linked);
           setRemoteOwner(status.channel === "tunnel" && status.owner === true && next.linked);
@@ -198,10 +198,10 @@ export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient })
             setConfirming(null);
           }
         } catch (failure) {
-          setError(AurotroneIdUiError(failure, "devices"));
+          setError(openAuroIdUiError(failure, "devices"));
         }
       };
-      const revoke = async (device: OIdOwnerDevice) => {
+      const revoke = async (device: AurotroneIdOwnerDevice) => {
         const current = link();
         if (!current || revocationPending) {
           return;
@@ -211,10 +211,10 @@ export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient })
         setError(null);
         try {
           const statement = await signOwnerDeviceRevocation(current, device);
-          await params.client.request("oId.authority", { action: "submit", statement });
+          await params.client.request("aurotroneId.authority", { action: "submit", statement });
         } catch (failure) {
           if (!modal.settled) {
-            showToast({ severity: "error", message: AurotroneIdUiError(failure, "remove").message });
+            showToast({ severity: "error", message: openAuroIdUiError(failure, "remove").message });
           }
         } finally {
           await refresh();
@@ -232,39 +232,39 @@ export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient })
         );
       });
       return (
-        <o-modal-dialog
-          class="o-id-owner-dialog o-id-owner-dialog--devices"
-          label={t("oId.yourDevices")}
-          description={t("oId.yourDevicesBody")}
+        <aurotrone-modal-dialog
+          class="aurotrone-id-owner-dialog aurotrone-id-owner-dialog--devices"
+          label={t("aurotroneId.yourDevices")}
+          description={t("aurotroneId.yourDevicesBody")}
           onModal-cancel={() => modal.finish(undefined)}
         >
-          <div ref={motion.card} class="exec-approval-card o-id-devices">
-            <h2 class="exec-approval-title o-id-devices__title">
-              {t("oId.yourDevices")}
+          <div ref={motion.card} class="exec-approval-card aurotrone-id-devices">
+            <h2 class="exec-approval-title aurotrone-id-devices__title">
+              {t("aurotroneId.yourDevices")}
             </h2>
             <IconButton
-              class="o-id-devices__close"
+              class="aurotrone-id-devices__close"
               icon="x"
               label={t("common.close")}
               tooltip={false}
               onClick={() => modal.finish(undefined)}
             />
-            <p class="o-id-devices__description">{t("oId.yourDevicesBody")}</p>
+            <p class="aurotrone-id-devices__description">{t("aurotroneId.yourDevicesBody")}</p>
             <Show when={error()}>
               {(message) => (
-                <div class="o-id-devices__error o-id-owner-enter" role="alert">
-                  <OIdErrorMessage error={message()} />
+                <div class="aurotrone-id-devices__error aurotrone-id-owner-enter" role="alert">
+                  <AurotroneIdErrorMessage error={message()} />
                 </div>
               )}
             </Show>
             <div
               class={[
-                "list o-id-devices__list",
-                { "o-id-owner-enter": devices().length > 0 },
+                "list aurotrone-id-devices__list",
+                { "aurotrone-id-owner-enter": devices().length > 0 },
               ]}
               role="list"
               tabindex={0}
-              aria-label={t("oId.yourDevices")}
+              aria-label={t("aurotroneId.yourDevices")}
             >
               <For each={devices()} keyed={(device) => device.devicePub}>
                 {(device) => (
@@ -297,43 +297,43 @@ export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient })
             <div
               ref={motion.section}
               id={securityId}
-              class={["o-id-devices__kit", { "o-id-owner-enter": securityOpen() }]}
+              class={["aurotrone-id-devices__kit", { "aurotrone-id-owner-enter": securityOpen() }]}
               hidden={!securityOpen()}
             >
               <Show when={ownerFp()}>
                 {(fp) => (
                   <>
                     <dl>
-                      <dt>{t("oId.kitOwnerFingerprint")}</dt>
+                      <dt>{t("aurotroneId.kitOwnerFingerprint")}</dt>
                       <dd>{fp()}</dd>
                     </dl>
-                    <p>{t("oId.recoveryKitLine")}</p>
+                    <p>{t("aurotroneId.recoveryKitLine")}</p>
                   </>
                 )}
               </Show>
             </div>
-            <div class="o-id-devices__footer o-id-owner-enter">
+            <div class="aurotrone-id-devices__footer aurotrone-id-owner-enter">
               <Show when={ownerFp()}>
                 <button
                   type="button"
-                  class="o-id-devices__security"
+                  class="aurotrone-id-devices__security"
                   aria-expanded={securityOpen() ? "true" : "false"}
                   aria-controls={securityId}
                   onClick={() => setSecurityOpen((open) => !open)}
                 >
-                  {t("oId.securityDetails")}
+                  {t("aurotroneId.securityDetails")}
                   <Icon name="chevronDown" />
                 </button>
               </Show>
               <Show when={remoteOwner()}>
-                <o-modal-actions>
+                <aurotrone-modal-actions>
                   <a class="btn primary" href="/_loader/?stay=1&view=approve">
-                    {t("oId.approveNewDevice")}
+                    {t("aurotroneId.approveNewDevice")}
                   </a>
-                </o-modal-actions>
+                </aurotrone-modal-actions>
               </Show>
               <Show when={localOperator() && ownPub()}>
-                <o-modal-actions>
+                <aurotrone-modal-actions>
                   <button
                     type="button"
                     class="btn primary"
@@ -345,13 +345,13 @@ export function showOwnerDevicesDialog(params: { client: GatewayBrowserClient })
                       });
                     }}
                   >
-                    {t("oId.approveNewDevice")}
+                    {t("aurotroneId.approveNewDevice")}
                   </button>
-                </o-modal-actions>
+                </aurotrone-modal-actions>
               </Show>
             </div>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     });
   });

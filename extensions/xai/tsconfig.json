@@ -2,7 +2,7 @@
   "extends": "../tsconfig.package-boundary.base.json",
   "compilerOptions": {
     "paths": {
-      "o/plugin-sdk/*": [
+      "aurotrone/plugin-sdk/*": [
         "../../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"
       ],
       "@aurotrone/qa-channel/api.js": [

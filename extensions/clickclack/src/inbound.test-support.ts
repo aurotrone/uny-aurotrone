@@ -1,7 +1,7 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import type { PluginStateSyncKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { buildAgentSessionKey, resolveAgentRoute } from "o/plugin-sdk/routing";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { PluginStateSyncKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { buildAgentSessionKey, resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
 import { vi } from "vitest";
 import { resolveClickClackAccount } from "./accounts.js";
 import type { ClickClackDiscussionBinding } from "./discussions/binding-store.js";
@@ -113,7 +113,7 @@ export const createInboundAuthor = (overrides: Partial<ClickClackUser> = {}): Cl
   id: "usr_owner",
   kind: "human",
   display_name: "Peter",
-  handle: "aarav",
+  handle: "aurotrone",
   avatar_url: "",
   created_at: "2026-05-09T12:00:00.000Z",
   ...overrides,

@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getReplyPayloadMetadata,

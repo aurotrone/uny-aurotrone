@@ -14,7 +14,7 @@ import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-mo
 import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../config/config.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
@@ -108,7 +108,7 @@ describe("plugin background completion transport", () => {
     });
     try {
       const origin = await listenLoopback(server);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: { workspace: root, model: `${fixture.providerId}/fallback-model` },
           entries: {

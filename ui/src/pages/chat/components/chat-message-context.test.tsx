@@ -26,7 +26,7 @@ describe("attached message context", () => {
           : {
               role: "user",
               content: text + "\n\n" + formatChatWorkContext(snapshot),
-              ...(source === "history" ? { __o: { workContext: { snapshot, text } } } : {}),
+              ...(source === "history" ? { __aurotrone: { workContext: { snapshot, text } } } : {}),
             };
       const { container } = mountSolid(() => <MessageWorkContext message={message} />);
       if (source === "pasted") {

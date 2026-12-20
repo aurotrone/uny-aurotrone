@@ -55,8 +55,8 @@ try {
   await client.connect();
   await connected;
   const received = server.onData.asPromise(5_000);
-  await client.send(Buffer.from("o-codecs"));
-  assert.equal((await received)[0].toString(), "o-codecs");
+  await client.send(Buffer.from("aurotrone-codecs"));
+  assert.equal((await received)[0].toString(), "aurotrone-codecs");
   console.log("DTLS handshake and encrypted application data passed");
 } finally {
   client.close();

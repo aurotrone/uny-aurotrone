@@ -4,15 +4,15 @@ import {
   findCommandByNativeName,
   listChatCommands,
   type CommandArgs,
-} from "o/plugin-sdk/command-auth-native";
+} from "aurotrone/plugin-sdk/command-auth-native";
 import {
   getModelsRuntimeChoices,
   MODEL_PICKER_CHANGED_MESSAGE,
-} from "o/plugin-sdk/models-provider-runtime";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { recordDeliveredCommandExchange } from "o/plugin-sdk/session-transcript-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/models-provider-runtime";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { recordDeliveredCommandExchange } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type {
   BaseMessageInteractiveComponent,
   BaseComponentInteraction,

@@ -1,7 +1,7 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 private func relayCreationResult(sessionID: String) -> TalkSessionCreateResult {
     TalkSessionCreateResult(

@@ -18,7 +18,7 @@ type RepositoryPackProducer = NonNullable<
   Parameters<typeof createWorkerProjectPreparation>[0]["prepareRepositoryGitPack"]
 >;
 
-export const URL = "https://github.com/o/private-preparation-fixture.git";
+export const URL = "https://github.com/aurotrone/private-preparation-fixture.git";
 export const TOKEN = "synthetic-fixture-token+/";
 export const AUTHORIZATION = `Basic ${Buffer.from(`x-access-token:${TOKEN}`).toString("base64")}`;
 const executeGitCommand = gitExec.executeGitCommand;

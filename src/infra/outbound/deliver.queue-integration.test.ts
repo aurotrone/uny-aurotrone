@@ -17,7 +17,7 @@ import type {
   ChannelMessageSendTextContext,
 } from "../../channels/message/types.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { sendCronAnnouncePayloadStrict } from "../../cron/delivery.js";
 import { makeJob } from "../../cron/isolated-agent.test-harness.js";
 import { buildDirectCronDeliveryIdempotencyKey } from "../../cron/isolated-agent/delivery-dispatch-policy.js";
@@ -143,7 +143,7 @@ describe("durable outbound queue delivery", () => {
 
     await drainMatrixReconnect({ deliver, stateDir: tmpDir });
     await recoverPendingDeliveries({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       deliver,
       log: createRecoveryLog(),
       stateDir: tmpDir,

@@ -205,13 +205,13 @@ process.stdout.write(last.version);
 ' "$1"
 }
 
-SMOKE_IMAGE="${AUROTRONE_INSTALL_SMOKE_IMAGE:-o-install-smoke:local}"
-NONROOT_IMAGE="${AUROTRONE_INSTALL_NONROOT_IMAGE:-o-install-nonroot:local}"
+SMOKE_IMAGE="${AUROTRONE_INSTALL_SMOKE_IMAGE:-aurotrone-install-smoke:local}"
+NONROOT_IMAGE="${AUROTRONE_INSTALL_NONROOT_IMAGE:-aurotrone-install-nonroot:local}"
 SMOKE_PLATFORM="$(docker_build_resolve_platform "${AUROTRONE_INSTALL_SMOKE_PLATFORM:-}")"
 NONROOT_PLATFORM="${AUROTRONE_INSTALL_NONROOT_PLATFORM:-$SMOKE_PLATFORM}"
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://o.bot/install.sh}"
-CLI_INSTALL_URL="${AUROTRONE_INSTALL_CLI_URL:-https://o.bot/install-cli.sh}"
-PACKAGE_NAME="${AUROTRONE_INSTALL_PACKAGE:-o}"
+INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
+CLI_INSTALL_URL="${AUROTRONE_INSTALL_CLI_URL:-https://aurotrone.bot/install-cli.sh}"
+PACKAGE_NAME="${AUROTRONE_INSTALL_PACKAGE:-aurotrone}"
 INSTALL_SMOKE_GROUP="${AUROTRONE_INSTALL_SMOKE_GROUP:-all}"
 RUN_UPDATE_GROUP=0
 RUN_NONROOT_GROUP=0
@@ -239,7 +239,7 @@ SKIP_NONROOT_IMAGE_BUILD="${AUROTRONE_INSTALL_NONROOT_SKIP_IMAGE_BUILD:-0}"
 SKIP_UPDATE="${AUROTRONE_INSTALL_SMOKE_SKIP_UPDATE:-0}"
 SKIP_NPM_GLOBAL="${AUROTRONE_INSTALL_SMOKE_SKIP_NPM_GLOBAL:-0}"
 SKIP_FRESHNESS="${AUROTRONE_INSTALL_SMOKE_SKIP_FRESHNESS:-0}"
-FRESHNESS_INSTALL_URL="${AUROTRONE_INSTALL_SMOKE_FRESHNESS_INSTALL_URL:-file:///tmp/o-install.sh}"
+FRESHNESS_INSTALL_URL="${AUROTRONE_INSTALL_SMOKE_FRESHNESS_INSTALL_URL:-file:///tmp/aurotrone-install.sh}"
 
 FRESHNESS_MIN_RELEASE_AGE="${AUROTRONE_INSTALL_FRESHNESS_MIN_RELEASE_AGE:-10000}"
 FRESHNESS_NPM_VERSION="${AUROTRONE_INSTALL_FRESHNESS_NPM_VERSION:-11.19.0}"
@@ -303,8 +303,8 @@ if [[ -n "$FROZEN_PAYLOAD_DIR" ]]; then
 fi
 
 INSTALL_SCRIPT_DOCKER_ARGS=(
-  -v "$INSTALL_SCRIPT_PATH:/tmp/o-install.sh:ro"
-  -v "$CLI_INSTALL_SCRIPT_PATH:/tmp/o-install-cli.sh:ro"
+  -v "$INSTALL_SCRIPT_PATH:/tmp/aurotrone-install.sh:ro"
+  -v "$CLI_INSTALL_SCRIPT_PATH:/tmp/aurotrone-install-cli.sh:ro"
 )
 if [[ -n "$FROZEN_PAYLOAD_DIR" ]]; then
   INSTALL_SCRIPT_DOCKER_ARGS+=(
@@ -435,13 +435,13 @@ prepare_update_tarball() {
       package_args+=(--allow-unreleased-changelog)
     fi
     package_tgz="$(
-      node "$HARNESS_ROOT/scripts/package-o-for-docker.mjs" "${package_args[@]}"
+      node "$HARNESS_ROOT/scripts/package-aurotrone-for-docker.mjs" "${package_args[@]}"
     )"
     UPDATE_TGZ_FILE="$(basename "$package_tgz")"
   fi
   if [[ -z "$FROZEN_PAYLOAD_DIR" ]]; then
     if [[ -z "$UPDATE_PACKAGE_SPEC" ]]; then
-      node "$HARNESS_ROOT/scripts/check-o-package-tarball.mjs" \
+      node "$HARNESS_ROOT/scripts/check-aurotrone-package-tarball.mjs" \
         --require-bundled-workspace-deps \
         "${UPDATE_DIR}/${UPDATE_TGZ_FILE}"
     else

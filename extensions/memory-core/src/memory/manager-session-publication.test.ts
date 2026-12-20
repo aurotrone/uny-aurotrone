@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it } from "vitest";
 import { forgetMemoryEntries } from "../memory-forget.js";
 import {

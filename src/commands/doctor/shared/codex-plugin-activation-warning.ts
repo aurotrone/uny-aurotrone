@@ -1,7 +1,7 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isNativeSessionCatalogOptOutOnly } from "../../../plugins/native-session-catalog-config.js";
 
-export function collectCodexPluginActivationWarnings(config: OConfig): string[] {
+export function collectCodexPluginActivationWarnings(config: AurotroneConfig): string[] {
   const entry = config.plugins?.entries?.codex;
   const allow = config.plugins?.allow;
   if (

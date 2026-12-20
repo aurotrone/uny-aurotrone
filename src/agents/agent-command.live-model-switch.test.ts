@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expectDefined, toStringifiedError } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -2787,7 +2787,7 @@ describe("agentCommand – LiveSessionModelSwitchError retry", () => {
       expect(attempt.userTurnTranscriptRecorder?.message).toMatchObject({
         role: "user",
         content: "",
-        __o: {
+        __aurotrone: {
           media: [
             expect.objectContaining({
               path: "/media/inbound/image-1.png",

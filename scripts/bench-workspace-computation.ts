@@ -30,8 +30,8 @@ import { startGatewayBenchDiagnostics } from "./lib/gateway-bench-diagnostics.ts
 import { writeGatewayGcTraceMarker, readGatewayGcTrace } from "./lib/gateway-bench-profile.ts";
 
 const exec = promisify(execFile);
-const diagnostics = channel("o.worker.task");
-const gitDiagnostics = channel("o.git.operation");
+const diagnostics = channel("aurotrone.worker.task");
+const gitDiagnostics = channel("aurotrone.git.operation");
 const scenarios = [
   "inventory",
   "manifest",
@@ -1337,7 +1337,7 @@ The HTTP probe measures the owner process, not a full Gateway RPC workload.`);
   const temporary =
     options.prepareRoot ??
     options.reuseRoot ??
-    (await fs.mkdtemp(path.join(os.tmpdir(), "o-workspace-benchmark-")));
+    (await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-workspace-benchmark-")));
   const results: Array<{
     scenario: Scenario;
     size: number;

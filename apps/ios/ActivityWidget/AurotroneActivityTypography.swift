@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Live Activity type. The widget and the Settings preview share it, so the preview matches the island.
-enum OActivityType {
+enum AurotroneActivityType {
     /// The session title or the agent's name above the line.
     static var caption: Font {
         body(size: 13, relativeTo: .caption).weight(.semibold)

@@ -1,1 +1,1 @@
-export type * from "../../.artifacts/kysely/o-state-db.generated.js";
+export type * from "../../.artifacts/kysely/aurotrone-state-db.generated.js";

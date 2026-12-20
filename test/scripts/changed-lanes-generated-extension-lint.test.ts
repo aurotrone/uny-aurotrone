@@ -28,7 +28,7 @@ describe("generated extension asset lint planning", () => {
 
   it("keeps fallback extension lint for a manifest beside a generated browser asset", () => {
     const generatedAsset = "extensions/discord/assets/embedded-app-sdk.mjs";
-    const manifest = "extensions/discord/o.plugin.json";
+    const manifest = "extensions/discord/aurotrone.plugin.json";
     const result = detectChangedLanes([generatedAsset, manifest]);
     const plan = createChangedCheckPlan(result, { env: { PATH: "/usr/bin" } });
 

@@ -72,10 +72,10 @@ export async function renderTemplate(sessionData: SessionData) {
     (currentHtml, [name, value]) =>
       currentHtml.replace(
         new RegExp(
-          `(<(?:script|style)\\b(?=[^>]*\\bdata-o-export-placeholder="${name}")[^>]*>)(</(?:script|style)>)`,
+          `(<(?:script|style)\\b(?=[^>]*\\bdata-aurotrone-export-placeholder="${name}")[^>]*>)(</(?:script|style)>)`,
         ),
         (_match: string, openTag: string, closeTag: string) =>
-          `${openTag.replace(/\sdata-o-export-placeholder="[^"]*"/, "")}${value}${closeTag}`,
+          `${openTag.replace(/\sdata-aurotrone-export-placeholder="[^"]*"/, "")}${value}${closeTag}`,
       ),
     templateHtml,
   );

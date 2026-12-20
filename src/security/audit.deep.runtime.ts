@@ -2,7 +2,7 @@ import path from "node:path";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
 import { MANIFEST_KEY } from "../compat/legacy-names.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { readRegularFile, statRegularFile } from "../infra/fs-safe.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
 import { loadSkillRootRecords } from "../skills/loading/skill-root-loader.js";
@@ -174,7 +174,7 @@ export async function collectPluginsCodeSafetyFindings(params: {
         title: `Plugin "${pluginName}" has a malformed package.json`,
         detail:
           `Could not parse plugin manifest: ${String(manifestErr)}.\n` +
-          "The extension entrypoint list is unavailable. Deep scan will cover the plugin directory but may miss entries declared via `o.extensions`.",
+          "The extension entrypoint list is unavailable. Deep scan will cover the plugin directory but may miss entries declared via `aurotrone.extensions`.",
         remediation:
           "Inspect the plugin package.json for syntax errors. If the plugin is untrusted, remove it from your Aurotrone extensions state directory.",
       });
@@ -207,7 +207,7 @@ export async function collectPluginsCodeSafetyFindings(params: {
         title: `Plugin "${pluginName}" has extension entry path traversal`,
         detail: `Found extension entries that escape the plugin directory:\n${escapedEntries.map((entry) => `  - ${entry}`).join("\n")}`,
         remediation:
-          "Update the plugin manifest so all o.extensions entries stay inside the plugin directory.",
+          "Update the plugin manifest so all aurotrone.extensions entries stay inside the plugin directory.",
       });
     }
 
@@ -236,7 +236,7 @@ export async function collectPluginsCodeSafetyFindings(params: {
 }
 
 export async function collectInstalledSkillsCodeSafetyFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   workspaceDir?: string;
 }): Promise<SecurityAuditFinding[]> {
@@ -299,7 +299,7 @@ export async function collectInstalledSkillsCodeSafetyFindings(params: {
       entries.push(
         ...loadSkillRootRecords({
           dir: path.join(resolveAgentDir(params.cfg, agentId, env), name),
-          source: "o-workshop",
+          source: "aurotrone-workshop",
           pluginId,
           config: params.cfg,
           mode: "audit",
@@ -311,7 +311,7 @@ export async function collectInstalledSkillsCodeSafetyFindings(params: {
     }
   }
   for (const entry of entries) {
-    if (resolveSkillSource(entry.skill) === "o-bundled") {
+    if (resolveSkillSource(entry.skill) === "aurotrone-bundled") {
       continue;
     }
 

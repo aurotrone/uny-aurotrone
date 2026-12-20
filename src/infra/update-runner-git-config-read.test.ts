@@ -10,7 +10,7 @@ import {
 const directories = useAutoCleanupTempDirTracker(afterEach);
 
 it("records an unset upstream config key as a completed read, not a failing check", async () => {
-  const directory = await fs.realpath(directories.make("o-git-config-read-"));
+  const directory = await fs.realpath(directories.make("aurotrone-git-config-read-"));
   const fixture = await createGitUpdateFixture(directory);
   await fixture.advanceRemote();
   await git(fixture.root, "checkout", "-b", "feature");

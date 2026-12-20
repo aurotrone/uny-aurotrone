@@ -8,7 +8,7 @@ import {
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { beginLocalOnboarding } from "../state/local-onboarding-state.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as guided from "./onboard-guided.js";
 import * as helpers from "./onboard-helpers.js";
 import * as interactive from "./onboard-interactive-runner.js";
@@ -33,7 +33,7 @@ function mockCleanup(configPath: string) {
   });
 }
 it.each(["config+creds+sessions", "config"] as const)("selects SQLite: %s", async (scope) => {
-  await withOTestState({ env: { RESET_TEST_DSN: undefined } }, async (state) => {
+  await withAurotroneTestState({ env: { RESET_TEST_DSN: undefined } }, async (state) => {
     await state.writeConfig({
       database: {
         engine: "sqlite",
@@ -62,7 +62,7 @@ it.each([
   ["postgres", "config+creds+sessions"],
   ["postgres", "full"],
 ] as const)("refuses %s source state before %s reset", async (source, scope) => {
-  await withOTestState({}, async (state) => {
+  await withAurotroneTestState({}, async (state) => {
     if (source === "malformed") {
       await fs.writeFile(state.configPath, '{ database: { engine: "postgres",');
     } else {
@@ -70,12 +70,12 @@ it.each([
         database: { engine: "postgres", postgres },
         plugins: { enabled: false },
       });
-      const database = state.statePath("state", "o.sqlite");
+      const database = state.statePath("state", "aurotrone.sqlite");
       await fs.mkdir(path.dirname(database), { recursive: true });
       using anchor = openNodeSqliteDatabase(database);
       anchor.exec(
-        "CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
-          "INSERT INTO o_engine_anchor VALUES ('synthetic-store', 'postgres', 'retained_reset_state');",
+        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
+          "INSERT INTO aurotrone_engine_anchor VALUES ('synthetic-store', 'postgres', 'retained_reset_state');",
       );
     }
     const before = await fs.readFile(state.configPath, "utf8");

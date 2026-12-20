@@ -5,7 +5,7 @@ import { resolveStateDir } from "../config/paths.js";
 import { isMigrationArchiveArtifactName } from "../config/sessions/artifacts.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isPathInside } from "../infra/path-guards.js";
 import {
   isPendingMigrationArtifactClaim,
@@ -29,10 +29,10 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-  getActiveOStateDatabaseReadSnapshotAsync,
-  withCurrentOStateReadScope,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+  withCurrentAurotroneStateReadScope,
+} from "../state/aurotrone-state-db-readonly.js";
 import { readTrial, resolvePrefix } from "../update/store.js";
 import { classifyDoctorMigrationBackupPath } from "./doctor-migration-backup-names.js";
 import type { RecoveryInventoryScan } from "./recovery-inventory-scan.js";
@@ -90,7 +90,7 @@ export function isRecoveryDestinationReplaced(
 }
 
 export function collectRecoveryInventory(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   scan?: RecoveryInventoryScan;
   readHistory?: boolean;
@@ -592,7 +592,7 @@ export function summarizeRecoveryCleanup(
 }
 
 function readUpdateCleanupInventory(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   scan?: RecoveryInventoryScan;
   readHistory?: boolean;
@@ -657,19 +657,19 @@ export async function collectUpdateCleanupInventoryAsync(
   const committedTrialAt = committed && Number.isFinite(trial.createdAt) ? trial.createdAt : 0;
   const read = () =>
     withArtifactPreservingStateReads(() =>
-      withOStateDatabaseReadSnapshot(
+      withAurotroneStateDatabaseReadSnapshot(
         async () => {
-          await getActiveOStateDatabaseReadSnapshotAsync({ env: params.env });
+          await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env: params.env });
           return readUpdateCleanupInventory({ ...params, committedTrialAt });
         },
         { env: params.env },
       ),
     );
-  return params.current ? withCurrentOStateReadScope({ env: params.env }, read) : read();
+  return params.current ? withCurrentAurotroneStateReadScope({ env: params.env }, read) : read();
 }
 
 export async function inspectSessionSqliteRecovery(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<RecoveryCleanupReport> {
   return (await collectUpdateCleanupInventoryAsync({ ...params, current: true })).report;

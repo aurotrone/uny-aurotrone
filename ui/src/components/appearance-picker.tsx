@@ -23,7 +23,7 @@ export type AppearancePicker = SolidBridgeElement<PickerProperties>;
 export type AppearanceGlyph = SolidBridgeElement<GlyphProperties>;
 
 export const AppearancePicker = defineSolidBridge<PickerProperties>(
-  "o-appearance-picker",
+  "aurotrone-appearance-picker",
   (properties) => {
     const [mode, setMode] = createSignal<"grid" | "custom">("grid");
     const [customIcon, setCustomIcon] = createSignal("");
@@ -76,7 +76,7 @@ export const AppearancePicker = defineSolidBridge<PickerProperties>(
 );
 
 export const AppearanceGlyph = defineSolidBridge<GlyphProperties>(
-  "o-appearance-glyph",
+  "aurotrone-appearance-glyph",
   (properties) => {
     const icon = () => properties.props.icon?.trim();
     return (
@@ -101,7 +101,7 @@ export const AppearanceGlyph = defineSolidBridge<GlyphProperties>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-appearance-picker": AppearancePicker;
-    "o-appearance-glyph": AppearanceGlyph;
+    "aurotrone-appearance-picker": AppearancePicker;
+    "aurotrone-appearance-glyph": AppearanceGlyph;
   }
 }

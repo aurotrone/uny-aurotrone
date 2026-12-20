@@ -20,7 +20,7 @@ const SURFACE_PATTERNS = [
   ["testFixture", /^test-fixtures\//u],
   [
     "rootTooling",
-    /^\.agents\/skills\/(?:o-pr-maintainer\/scripts\/github-activity\.sh|o-changelog-update\/scripts\/verify-release-notes\.mjs)$/u,
+    /^\.agents\/skills\/(?:aurotrone-pr-maintainer\/scripts\/github-activity\.sh|aurotrone-changelog-update\/scripts\/verify-release-notes\.mjs)$/u,
   ],
   [
     "rootTooling",

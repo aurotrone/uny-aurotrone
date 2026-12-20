@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import { PassThrough } from "node:stream";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { transcribeAudioFile } from "o/plugin-sdk/media-understanding-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { transcribeAudioFile } from "aurotrone/plugin-sdk/media-understanding-runtime";
 import { vi } from "vitest";
 import { loadDiscordVoiceTestHarness } from "../extensions/discord/test-api.js";
 import type { MediaUnderstandingModelConfig } from "../src/config/types.tools.js";

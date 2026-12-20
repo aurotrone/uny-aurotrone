@@ -1,5 +1,5 @@
 export const PROJECT_MOVE_HANDOFF_NAME = "Conversation move";
-export const SESSIONS_YIELD_MARKER = "o.sessions_yield";
+export const SESSIONS_YIELD_MARKER = "aurotrone.sessions_yield";
 
 export function buildSessionToolHandoffNotice(name: string): string {
   return `${name} handed off; resume with its result in this same conversation.`;

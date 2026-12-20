@@ -1,4 +1,4 @@
-import type { PluginStateOperationHandler } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateOperationHandler } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { BEAM_MAX_GUEST_RECEIPTS, BEAM_RETENTION_MS, type BeamHandoff } from "./src/types.js";
 
 export const BEAM_SEND_RETENTION_SECONDS = BEAM_RETENTION_MS / 1_000;

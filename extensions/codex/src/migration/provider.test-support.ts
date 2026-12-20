@@ -3,17 +3,17 @@ import path from "node:path";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   loadAuthProfileStoreForSecretsRuntime,
-} from "o/plugin-sdk/agent-runtime";
-import type { MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "../app-server/app-inventory-cache.js";
 import type { CodexAppServerCloseResult } from "../app-server/transport.js";
@@ -166,8 +166,8 @@ function loadTargetAuthStore(fixture: { stateDir: string }, agentId = "main") {
 
 async function createCodexTestRoot(): Promise<string> {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-migrate-codex-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-migrate-codex-",
   });
   tempWorkspaces.push(workspace);
   return workspace.dir;
@@ -282,9 +282,9 @@ afterEach(async () => {
   sourceAppServerClientScope.mockReset();
   defaultCodexAppInventoryCache.clear();
   for (const workspace of tempWorkspaces) {
-    await closeOAgentDatabasesAsync(workspace.dir);
+    await closeAurotroneAgentDatabasesAsync(workspace.dir);
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await Promise.all(tempWorkspaces.splice(0).map((workspace) => workspace.cleanup()));
 });
 

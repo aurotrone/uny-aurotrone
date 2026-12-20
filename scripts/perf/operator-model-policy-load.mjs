@@ -38,7 +38,7 @@ const { values } = parseArgs({
 assert(values["state-dir"]);
 const root = path.resolve(values["state-dir"]);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "o-team-shape-v1");
+assert.equal(fixture.format, "aurotrone-team-shape-v1");
 const port = Number(values.port),
   seconds = Number(values.seconds),
   count = Number(values.clients);
@@ -149,8 +149,8 @@ const env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
     AUROTRONE_STATE_DIR: root,
     AUROTRONE_SKIP_CHANNELS: "1",
     AUROTRONE_PROFILE: `model-policy-load-${port}`,
-    AUROTRONE_SYSTEMD_UNIT: `o-model-policy-load-${port}`,
-    AUROTRONE_LAUNCHD_LABEL: `ai.o.model-policy-load-${port}`,
+    AUROTRONE_SYSTEMD_UNIT: `aurotrone-model-policy-load-${port}`,
+    AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.model-policy-load-${port}`,
     OPENAI_API_KEY: "synthetic-loopback-only",
     TMPDIR: path.join(root, "tmp"),
   },
@@ -248,7 +248,7 @@ async function connect() {
     minProtocol: PROTOCOL_VERSION,
     maxProtocol: PROTOCOL_VERSION,
     client: {
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       displayName: "Synthetic model-policy load",
       version: "1",
       platform: process.platform,

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerAgentWorkspaceAccess } from "../../agents/workspace-access.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { callGatewayHandler } from "../../gateway/server-methods/skills.test-helpers.js";
 import { resolveBrewExecutable } from "../../infra/brew.js";
 import { isContainerEnvironment } from "../../infra/container-environment.js";
@@ -133,7 +133,7 @@ function installHook(handler: Parameters<typeof addTestHook>[0]["handler"]) {
   initializeGlobalHookRunner(registry);
 }
 
-const workspaceSuite = createFixtureSuite("o-skills-install-");
+const workspaceSuite = createFixtureSuite("aurotrone-skills-install-");
 
 beforeAll(async () => {
   await workspaceSuite.setup();
@@ -169,7 +169,7 @@ beforeEach(async () => {
       throw new Error("Unexpected non-string mkdir fixture path");
     }
     const destination = path.resolve(target);
-    if (destination === "/var/lib/o/tools/node/npm") {
+    if (destination === "/var/lib/aurotrone/tools/node/npm") {
       expect(process.getuid?.()).toBe(0);
       expect(options).toEqual({ recursive: true, mode: 0o700 });
       return undefined;
@@ -214,13 +214,13 @@ describe("installSkill before_install hooks", () => {
   });
 
   it.each([
-    { source: "extra", label: "o-extra", trusted: false },
-    { source: "local", label: "o-managed", trusted: false },
-    { source: "untracked", label: "o-managed", trusted: false },
-    { source: "aurohub", label: "o-managed", trusted: true },
-    { source: "skills.sh", label: "o-managed", trusted: false },
-    { source: "custom registry", label: "o-managed", trusted: false },
-    { source: "bundled", label: "o-bundled", trusted: true },
+    { source: "extra", label: "aurotrone-extra", trusted: false },
+    { source: "local", label: "aurotrone-managed", trusted: false },
+    { source: "untracked", label: "aurotrone-managed", trusted: false },
+    { source: "aurohub", label: "aurotrone-managed", trusted: true },
+    { source: "skills.sh", label: "aurotrone-managed", trusted: false },
+    { source: "custom registry", label: "aurotrone-managed", trusted: false },
+    { source: "bundled", label: "aurotrone-bundled", trusted: true },
   ] as const)(
     "handles dependency installs from $source skills",
     async ({ source, label, trusted }) => {
@@ -333,7 +333,7 @@ describe("installSkill before_install hooks", () => {
           sourcePlan: resolveWorkspaceSkillSourcePlan(hostDir, { workspaceOnly: true }),
         }),
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       agents: {
         ownership: "explicit",
@@ -498,7 +498,7 @@ describe("installSkill before_install hooks", () => {
       kind: "brew",
       formula: "vendor/tap/tool",
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { ops: { workspace: workspaceDir } } },
     };
     vi.mocked(hasBinary).mockReturnValue(false);
@@ -533,7 +533,7 @@ describe("installSkill before_install hooks", () => {
   it("installs the advertised Workshop recipe for each agent sharing a workspace", async () => {
     const { skillsHandlers } = await import("../../gateway/server-methods/skills.js");
     vi.mocked(loadWorkspaceSkills).mockImplementation(originalLoadWorkspaceSkills);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -569,7 +569,7 @@ describe("installSkill before_install hooks", () => {
         skills: expect.arrayContaining([
           expect.objectContaining({
             name: skillName,
-            source: "o-workshop",
+            source: "aurotrone-workshop",
             install: expect.arrayContaining([expect.objectContaining({ id: "deps" })]),
           }),
         ]),
@@ -655,8 +655,8 @@ describe("installSkill before_install hooks", () => {
   it("uses a fixed system state root for root npm installs", async () => {
     await writeInstallableSkill(workspaceDir, "root-prefix-skill");
     const uidDescriptor = Object.getOwnPropertyDescriptor(process, "getuid");
-    const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue("/workspace/o");
-    const prefix = "/var/lib/o/tools/node/npm";
+    const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue("/workspace/aurotrone");
+    const prefix = "/var/lib/aurotrone/tools/node/npm";
     const mkdirSpy = vi.mocked(fs.mkdir).mockClear();
     try {
       Object.defineProperty(process, "getuid", { configurable: true, value: () => 0 });

@@ -1,7 +1,7 @@
-import type { ChatCommandDefinition, CommandArgs } from "o/plugin-sdk/command-auth-native";
-import type { PluginCommandCatalogDecision } from "o/plugin-sdk/plugin-command-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-dispatch-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+import type { ChatCommandDefinition, CommandArgs } from "aurotrone/plugin-sdk/command-auth-native";
+import type { PluginCommandCatalogDecision } from "aurotrone/plugin-sdk/plugin-command-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 import type { BaseComponentInteraction, CommandInteraction } from "../internal/discord.js";
 import type { DiscordCommandArgContext } from "./native-command-ui.types.js";
 

@@ -3,13 +3,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   prepareTemplateInstallSchemaVersions,
   readCachedTemplateInstallSchemaVersions,
@@ -23,8 +23,8 @@ const snapshot = async (options: Parameters<typeof prepareTemplateInstallSchemaV
   return readCachedTemplateInstallSchemaVersions(options);
 };
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -32,14 +32,14 @@ describe("Template runtime provenance cache", () => {
   it.each(["absent", "existing"])(
     "reads empty %s state without WAL/SHM sidecars",
     async (state) => {
-      const root = tempDirs.make("o-template-runtime-provenance-empty-");
+      const root = tempDirs.make("aurotrone-template-runtime-provenance-empty-");
       const options = { env: { AUROTRONE_STATE_DIR: root } };
       if (state === "existing") {
-        openOStateDatabase(options);
-        closeOStateDatabaseForTest();
+        openAurotroneStateDatabase(options);
+        closeAurotroneStateDatabaseForTest();
       }
       expect(await snapshot(options)).toMatchObject(emptyOwnership);
-      const stateFile = join(root, "state", "o.sqlite");
+      const stateFile = join(root, "state", "aurotrone.sqlite");
       expect(["-wal", "-shm"].map((suffix) => existsSync(stateFile + suffix))).toEqual([
         false,
         false,
@@ -48,21 +48,21 @@ describe("Template runtime provenance cache", () => {
   );
 
   it("reloads legacy ownership after closure and fails closed when the database disappears", async () => {
-    const root = tempDirs.make("o-template-runtime-provenance-");
+    const root = tempDirs.make("aurotrone-template-runtime-provenance-");
     const options = { env: { AUROTRONE_STATE_DIR: root } };
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
 
     expect(await snapshot(options)).toMatchObject(emptyOwnership);
 
     const { plan } = await makeProvenancePlan(root, { schemaVersion: 1, agent: { id: "worker" } });
     const { schemaVersion, agentConfigDigest } = seedLegacyTemplateInstall(plan, options);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await snapshot(options)).toMatchObject({
       kind: "ready",
       schemaVersions: new Map([["worker", { kind: "ok", schemaVersion, agentConfigDigest }]]),
     });
 
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         executeSqliteQuerySync(
           db,
@@ -72,15 +72,15 @@ describe("Template runtime provenance cache", () => {
         ),
       options,
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await snapshot(options)).toEqual(emptyOwnership);
 
     seedLegacyTemplateInstall(plan, options);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     (await prepareTemplateInstallSchemaVersions(options)).publish();
 
-    openOStateDatabase(options);
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase(options);
+    await closeAurotroneStateDatabaseAsync();
     rmSync(database.path);
     expect(await snapshot(options)).toMatchObject({
       kind: "state-error",

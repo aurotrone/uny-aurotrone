@@ -570,7 +570,7 @@ describePosix("prior-CI forward main admission", () => {
     expect(f.record()).toMatchObject({ phase: "intent", route: "admin" });
     expect(f.state().mutations).toBe(1);
     expect(f.recover()).toBe(false);
-    const outcome = f.git(["rev-parse", "refs/o/pr-merge-outcomes/123"]);
+    const outcome = f.git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/123"]);
     const main = f.commit(f.tree("before\n", "advanced\n"), [f.base]);
     configureMerge(f, { observations: [{}, { main }] });
 
@@ -579,6 +579,6 @@ describePosix("prior-CI forward main admission", () => {
     expect(result.status, result.output).not.toBe(0);
     expect(result.output).toContain("PR or main changed during observation");
     expect(f.state().mutations).toBe(1);
-    expect(f.git(["rev-parse", "refs/o/pr-merge-outcomes/123"])).toBe(outcome);
+    expect(f.git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/123"])).toBe(outcome);
   });
 });

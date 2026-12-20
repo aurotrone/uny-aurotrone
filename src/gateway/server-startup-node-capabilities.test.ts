@@ -61,7 +61,7 @@ it("reconnects affected nodes when plugins attach after their handshake", async 
       connect: {
         ...gatewayConnect(
           undefined,
-          { id: "o-macos", platform: "darwin", mode: "node" },
+          { id: "aurotrone-macos", platform: "darwin", mode: "node" },
           PROTOCOL_VERSION,
           role,
         ),

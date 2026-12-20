@@ -3,7 +3,7 @@
 `bench-control-ui-history-depth.ts` measures how the cost of loading one older
 history page grows with the history already loaded. It starts an isolated real
 Gateway the way `ui/src/e2e/chat-loading-performance.real-gateway.e2e.test.ts`
-does (`createOTestInstance`, `sessions.create`, `appendTranscriptMessages`),
+does (`createAurotroneTestInstance`, `sessions.create`, `appendTranscriptMessages`),
 serves an already-built Control UI bundle through that Gateway, enters the
 session through the `aurotrone dashboard --json` handoff, and pages backward with
 real wheel input until the history is exhausted.

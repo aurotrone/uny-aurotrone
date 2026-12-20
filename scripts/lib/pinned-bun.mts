@@ -31,7 +31,7 @@ const defaults: PinnedBunDeps = {
   stage(destination, platform, arch) {
     execFileSync(
       "/bin/bash",
-      [path.join(repoRoot, "scripts/stage-o-bun.sh"), destination, platform, arch],
+      [path.join(repoRoot, "scripts/stage-aurotrone-bun.sh"), destination, platform, arch],
       { stdio: "pipe" },
     );
   },
@@ -39,7 +39,7 @@ const defaults: PinnedBunDeps = {
 
 function readPin(deps: PinnedBunDeps): BunPin {
   return JSON.parse(
-    deps.fs.readFileSync(path.join(deps.repoRoot, "scripts/lib/o-bun.json"), "utf8"),
+    deps.fs.readFileSync(path.join(deps.repoRoot, "scripts/lib/aurotrone-bun.json"), "utf8"),
   );
 }
 
@@ -82,7 +82,7 @@ export function resolvePinnedBun(
     }
     const directory = path.resolve(
       env.XDG_CACHE_HOME || path.join(deps.homedir(), ".cache"),
-      "o/bun",
+      "aurotrone/bun",
       pin.tag,
       target,
     );

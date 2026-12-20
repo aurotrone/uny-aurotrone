@@ -16,14 +16,14 @@ import {
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OStateWorkerLeaseContext } from "./o-state-lease-context.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+import type { AurotroneStateWorkerLeaseContext } from "./aurotrone-state-lease-context.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
-export type OStateLeaseWorkerPurpose = "write" | "acquire" | "verify" | "renew" | "release";
+export type AurotroneStateLeaseWorkerPurpose = "write" | "acquire" | "verify" | "renew" | "release";
 
-export type OStateLeaseWorkerAuthority = {
+export type AurotroneStateLeaseWorkerAuthority = {
   signal?: AbortSignal;
   assertCurrent(this: void): void;
   beforeTransaction?(this: void): void;
@@ -31,15 +31,15 @@ export type OStateLeaseWorkerAuthority = {
 };
 
 export type WorkerLeaseScope = {
-  identity: OStateLeaseIdentity;
+  identity: AurotroneStateLeaseIdentity;
   assertCurrent(this: void): void;
   createAdmission: ReturnType<typeof createLeaseAdmissionFactory>;
 };
 type WorkerLeasesScope = Omit<WorkerLeaseScope, "identity"> & {
-  identities: readonly OStateLeaseIdentity[];
+  identities: readonly AurotroneStateLeaseIdentity[];
 };
 type RetainedLeaseScope = {
-  identity: OStateLeaseIdentity;
+  identity: AurotroneStateLeaseIdentity;
   databasePath: string;
   sourceIdentity?: DatabasePathIdentity;
   assertCurrent(this: void): void;
@@ -52,29 +52,29 @@ type RetainedLeaseScope = {
   finish(): void;
 };
 type WorkerLeaseOwner = {
-  identity: OStateLeaseIdentity;
+  identity: AurotroneStateLeaseIdentity;
   sourceIdentity?: DatabasePathIdentity;
-  sourceContext?: OStateWorkerContext;
+  sourceContext?: AurotroneStateWorkerContext;
   assertSourceCurrent(): void;
   retain(
     databasePath: string,
-    purpose: OStateLeaseWorkerPurpose,
-    authority?: OStateLeaseWorkerAuthority,
+    purpose: AurotroneStateLeaseWorkerPurpose,
+    authority?: AurotroneStateLeaseWorkerAuthority,
   ): RetainedLeaseScope;
   run<T>(
     databasePath: string,
     operation: (scope: WorkerLeaseScope) => Promise<T>,
-    purpose: OStateLeaseWorkerPurpose,
-    authority?: OStateLeaseWorkerAuthority,
+    purpose: AurotroneStateLeaseWorkerPurpose,
+    authority?: AurotroneStateLeaseWorkerAuthority,
   ): Promise<T>;
 };
 const owners = resolveGlobalSingleton(
-  Symbol.for("o.stateLeaseWorkerOwners"),
-  () => new WeakMap<OStateWorkerLeaseContext, WorkerLeaseOwner>(),
+  Symbol.for("aurotrone.stateLeaseWorkerOwners"),
+  () => new WeakMap<AurotroneStateWorkerLeaseContext, WorkerLeaseOwner>(),
 );
 
 function ownershipRefused(): never {
-  throw new OStateLeaseError("State lease worker ownership was refused", {
+  throw new AurotroneStateLeaseError("State lease worker ownership was refused", {
     code: "AUROTRONE_STATE_LEASE_LOST",
   });
 }
@@ -87,7 +87,7 @@ function assertSynchronousAuthority(assertion: (() => void) | undefined): void {
   }
 }
 
-function captureLeaseWorkerSource(context: OStateWorkerContext) {
+function captureLeaseWorkerSource(context: AurotroneStateWorkerContext) {
   const { admission, maintenanceScope } = context;
   const assertAdmission = admission.assertCurrent;
   const assertMaintenance = maintenanceScope?.assertAdmission;
@@ -99,7 +99,7 @@ function captureLeaseWorkerSource(context: OStateWorkerContext) {
 
 function createLeaseAdmissionFactory(
   scopes: readonly RetainedLeaseScope[],
-  purpose: OStateLeaseWorkerPurpose,
+  purpose: AurotroneStateLeaseWorkerPurpose,
   assertCurrent: () => void,
   beforeCommit?: () => void,
   options: {
@@ -220,14 +220,14 @@ function runRetainedLeaseScopes<T>(
   return result;
 }
 
-export function createOStateLeaseWorkerOwner(params: {
-  lease?: OStateWorkerLeaseContext;
-  identity: OStateLeaseIdentity;
+export function createAurotroneStateLeaseWorkerOwner(params: {
+  lease?: AurotroneStateWorkerLeaseContext;
+  identity: AurotroneStateLeaseIdentity;
   databasePath: string;
-  sourceContext?: OStateWorkerContext;
+  sourceContext?: AurotroneStateWorkerContext;
   sourceIdentity?: DatabasePathIdentity;
   expiryObservation?: SharedArrayBuffer;
-  assertCurrent(purpose: OStateLeaseWorkerPurpose): void;
+  assertCurrent(purpose: AurotroneStateLeaseWorkerPurpose): void;
 }) {
   const assertSourceCurrent = params.sourceContext
     ? captureLeaseWorkerSource(params.sourceContext)
@@ -243,12 +243,12 @@ export function createOStateLeaseWorkerOwner(params: {
       new SqliteWorkerError("State lease worker transaction outcome is unknown", "outcome-unknown"),
       { cause },
     );
-  const assertCurrent = (purpose: OStateLeaseWorkerPurpose) => {
+  const assertCurrent = (purpose: AurotroneStateLeaseWorkerPurpose) => {
     if (uncertain) {
       throw uncertain.error;
     }
     if (closed) {
-      throw new OStateLeaseError("State lease worker admission is closed", {
+      throw new AurotroneStateLeaseError("State lease worker admission is closed", {
         code: "AUROTRONE_STATE_LEASE_LOST",
       });
     }
@@ -372,7 +372,7 @@ export function createOStateLeaseWorkerOwner(params: {
         throw new Error("State lease worker operation differs from its live owner");
       }
     },
-    bind(lease: OStateWorkerLeaseContext) {
+    bind(lease: AurotroneStateWorkerLeaseContext) {
       if (closed || boundLease) {
         throw new Error("State lease worker owner is already bound or closed");
       }
@@ -407,15 +407,15 @@ export function createOStateLeaseWorkerOwner(params: {
   };
 }
 
-export function withOStateLeaseWorkerAdmission<T>(
-  lease: OStateWorkerLeaseContext,
+export function withAurotroneStateLeaseWorkerAdmission<T>(
+  lease: AurotroneStateWorkerLeaseContext,
   databasePath: string,
   operation: (scope: WorkerLeaseScope) => Promise<T>,
-  authority?: OStateLeaseWorkerAuthority,
+  authority?: AurotroneStateLeaseWorkerAuthority,
 ): Promise<T> {
   const owner = owners.get(lease);
   if (!owner) {
-    throw new OStateLeaseError(
+    throw new AurotroneStateLeaseError(
       "State lease worker operation requires its original live lease context",
       { code: "AUROTRONE_STATE_LEASE_LOST" },
     );
@@ -423,11 +423,11 @@ export function withOStateLeaseWorkerAdmission<T>(
   return owner.run(databasePath, operation, "write", authority);
 }
 
-export function withOStateLeaseRemoteAdmission<T>(
-  lease: OStateWorkerLeaseContext,
+export function withAurotroneStateLeaseRemoteAdmission<T>(
+  lease: AurotroneStateWorkerLeaseContext,
   databasePath: string,
   operation: (scope: {
-    identity: OStateLeaseIdentity;
+    identity: AurotroneStateLeaseIdentity;
     sourceIdentity: DatabasePathIdentity;
     signal: AbortSignal;
     assertCurrent: () => void;
@@ -476,11 +476,11 @@ export function withOStateLeaseRemoteAdmission<T>(
   });
 }
 
-export function withOStateLeasesWorkerAdmission<T>(
-  leases: readonly OStateWorkerLeaseContext[],
-  context: OStateWorkerContext,
+export function withAurotroneStateLeasesWorkerAdmission<T>(
+  leases: readonly AurotroneStateWorkerLeaseContext[],
+  context: AurotroneStateWorkerContext,
   operation: (scope: WorkerLeasesScope) => Promise<T>,
-  authority?: OStateLeaseWorkerAuthority,
+  authority?: AurotroneStateLeaseWorkerAuthority,
 ): Promise<T> {
   if (leases.length === 0) {
     throw new Error("State lease worker operation requires at least one live lease");

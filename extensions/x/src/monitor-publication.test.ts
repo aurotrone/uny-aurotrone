@@ -1,7 +1,7 @@
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openXAllowlist } from "./allowlist.js";
 import { completedMonitor } from "./test-support/completed-monitor.js";

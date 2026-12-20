@@ -166,7 +166,7 @@ describe("planner measurement dispatch", () => {
         `\${{ steps.selection.outputs.workload == '${pin.selection}' }}`,
       );
       expect(workloadCheckouts[index]?.with).toEqual({
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         ref: pin.sha,
         path: "workload",
         "fetch-depth": 1,

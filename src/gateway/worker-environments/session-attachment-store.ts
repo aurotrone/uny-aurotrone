@@ -5,8 +5,8 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
 import type {
   WorkerEnvironmentIntentInput,
   WorkerEnvironmentRecord,
@@ -34,7 +34,7 @@ type AttachmentDatabase = Pick<StateDatabase, "worker_environments"> & {
 };
 const query = (db: EngineConnection) => getNodeSqliteKysely<AttachmentDatabase>(db);
 
-export const WORKER_ENVIRONMENT_SESSION_ATTACHMENTS_SCHEMA_SQL = getOStateFeatureSchemaSql(
+export const WORKER_ENVIRONMENT_SESSION_ATTACHMENTS_SCHEMA_SQL = getAurotroneStateFeatureSchemaSql(
   "worker_environment_session_attachments",
 );
 

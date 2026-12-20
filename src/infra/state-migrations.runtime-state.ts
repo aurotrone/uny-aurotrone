@@ -2,15 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { asNullableRecord, asRecord } from "@aurotrone/normalization-core/record-coerce";
 import { publishConfigHealthChanged } from "../config/io.health-state.kernel.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { safeStatSync } from "./path-guards.js";
 import { archiveLegacyImportSource } from "./state-migrations.storage.js";
 import type { LegacyStateDetection } from "./state-migrations.types.js";
 import { decodeUtf8Input } from "./utf8-input.js";
 
-type LegacyConfigHealthImportDatabase = Pick<OStateKyselyDatabase, "config_health_entries">;
+type LegacyConfigHealthImportDatabase = Pick<AurotroneStateKyselyDatabase, "config_health_entries">;
 
 type LegacyConfigHealthEntry = {
   configPath: string;
@@ -122,7 +122,7 @@ export function migrateLegacyConfigHealth(params: {
   }
   let changes: string[];
   try {
-    changes = runOStateWriteTransaction(
+    changes = runAurotroneStateWriteTransaction(
       ({ db }) => {
         const stateDb = getNodeSqliteKysely<LegacyConfigHealthImportDatabase>(db);
         const existing = executeSqliteQuerySync(

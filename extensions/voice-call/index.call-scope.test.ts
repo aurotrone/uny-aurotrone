@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { VoiceCallRuntime } from "./runtime-entry.js";
 import { createManagerHarness } from "./src/manager.test-harness.js";
@@ -73,7 +73,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
   delete (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.voice-call.runtimeCoordinator")
+    Symbol.for("aurotrone.voice-call.runtimeCoordinator")
   ];
 });
 

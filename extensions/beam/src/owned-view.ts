@@ -1,12 +1,12 @@
-import { getGatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
+import { getGatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
 import type {
   SessionCatalogListProviderParams,
   SessionCatalogReadProviderParams,
   SessionsCatalogListResult,
   SessionsCatalogReadResult,
-} from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { BeamTranscriptCursorError, createBeamSessionCatalog } from "./session-catalog.js";
 import type { BeamStore } from "./store.js";
 import { BeamSourceOwnershipError } from "./store.js";

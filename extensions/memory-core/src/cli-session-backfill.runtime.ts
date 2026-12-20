@@ -1,12 +1,12 @@
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/memory-core-host-engine-foundation";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import {
   defaultRuntime,
   shortenHomePath,
   theme,
-} from "o/plugin-sdk/memory-core-host-runtime-cli";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { resolveMemoryAgent } from "./cli-runtime-common.js";
 import {
   assertSessionBackfillRollbackOptions,

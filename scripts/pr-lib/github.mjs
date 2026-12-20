@@ -115,7 +115,7 @@ function* execPrGhSteps(args, options = {}) {
       // child finishes, including an explicitly empty payload.
       const input =
         options.input ?? (captured.stdio[0] === "inherit" ? readFileSync(0) : Buffer.alloc(0));
-      inputDirectory = mkdtempSync(join(resolve(tmpdir()), "o-pr-gh-input-"));
+      inputDirectory = mkdtempSync(join(resolve(tmpdir()), "aurotrone-pr-gh-input-"));
       const inputPath = join(inputDirectory, "payload");
       writeFileSync(inputPath, input, { flag: "wx", mode: 0o600 });
       commandArgs = args.map((arg, index) =>
@@ -132,7 +132,7 @@ function* execPrGhSteps(args, options = {}) {
       // gh resolves Git through PATH even for local repository selection. This
       // call-owned adapter also covers advisory commands without a supervisor.
       if (process.platform !== "win32") {
-        gitPath = mkdtempSync(join(tmpdir(), "o-pr-gh-git-"));
+        gitPath = mkdtempSync(join(tmpdir(), "aurotrone-pr-gh-git-"));
       }
       captured.env = bindGitInvocation(gitPath, selectedGit, inherited, options.cwd).env;
     }

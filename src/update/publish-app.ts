@@ -7,7 +7,7 @@ import { resolveGatewayService } from "../daemon/service.js";
 import { appLauncherNeedsRepair } from "../infra/git-release-paths.js";
 import { readInstallOwner } from "../infra/install-owner.js";
 import { compareSemverStrings } from "../infra/npm-registry-spec.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { readPackageVersion } from "../infra/package-json.js";
 import { readPackageReleaseSlotSync } from "../infra/package-release-slot-path.js";
 import { readBuiltGatewayBuildId } from "../infra/update-git-runtime.js";
@@ -22,7 +22,7 @@ export async function publishAppRelease(
   env: NodeJS.ProcessEnv = process.env,
   serviceRuntime?: string,
 ) {
-  const root = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+  const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
   const owner = (await readInstallOwner(root))?.owner;
   const buildId = root ? await readBuiltGatewayBuildId(root) : null;
   const prefix = store.resolvePrefix(env);

@@ -2,9 +2,9 @@ import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import { LogbookStore } from "./store.js";
@@ -19,8 +19,8 @@ it("serves timeline and status through their bounded store operations", async ()
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-07-03T12:00:00"));
   const stateDir = realpathSync(mkdtempSync(path.join(tmpdir(), "logbook-card-reads-")));
-  const services: Parameters<OPluginApi["registerService"]>[0][] = [];
-  const methods = new Map<string, Parameters<OPluginApi["registerGatewayMethod"]>[1]>();
+  const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
+  const methods = new Map<string, Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>();
   const context = {
     scheduler: createTestPluginServiceScheduler(),
     stateDir,
@@ -50,13 +50,13 @@ it("serves timeline and status through their bounded store operations", async ()
     runtime: {},
     session: { controls: { registerControlUiDescriptor() {} } },
     registerNodeInvokePolicy() {},
-    registerService: (service: Parameters<OPluginApi["registerService"]>[0]) =>
+    registerService: (service: Parameters<AurotronePluginApi["registerService"]>[0]) =>
       services.push(service),
     registerGatewayMethod: (
       method: string,
-      handler: Parameters<OPluginApi["registerGatewayMethod"]>[1],
+      handler: Parameters<AurotronePluginApi["registerGatewayMethod"]>[1],
     ) => methods.set(method, handler),
-  } as unknown as OPluginApi);
+  } as unknown as AurotronePluginApi);
   const service = services[0]!;
   if (service?.apiVersion !== 2) {
     throw new Error("Expected service API version 2");

@@ -26,8 +26,8 @@ Overrides are disabled unless both variables are set:
 ```bash
 export AUROTRONE_ALLOW_PLUGIN_INSTALL_OVERRIDES=1
 export AUROTRONE_PLUGIN_INSTALL_OVERRIDES='{
-  "codex": "npm-pack:/tmp/o-codex-2026.5.8.tgz",
-  "o-web-search": "npm:@aurotrone/web-search@2026.5.8"
+  "codex": "npm-pack:/tmp/aurotrone-codex-2026.5.8.tgz",
+  "aurotrone-web-search": "npm:@aurotrone/web-search@2026.5.8"
 }'
 ```
 
@@ -48,11 +48,11 @@ setup-time plugin installer.
 - Overrides still enforce the expected plugin id: a tarball mapped to `codex`
   must install a plugin whose manifest id is `codex`.
 - Overrides do not inherit official trusted-source status. Even when the
-  catalog entry normally represents an O-owned package, an override is
+  catalog entry normally represents an Aurotrone-owned package, an override is
   treated as operator-supplied test input.
 - Workspace `.env` files cannot enable install overrides; both env vars are on
   the blocked workspace dotenv list. Set them in the trusted shell, CI job, or
-  remote test command that launches O.
+  remote test command that launches Aurotrone.
 
 ## Package E2E
 
@@ -64,7 +64,7 @@ npm pack extensions/codex --pack-destination /tmp
 
 AUROTRONE_STATE_DIR="$(mktemp -d)" \
 AUROTRONE_ALLOW_PLUGIN_INSTALL_OVERRIDES=1 \
-AUROTRONE_PLUGIN_INSTALL_OVERRIDES='{"codex":"npm-pack:/tmp/o-codex-2026.5.8.tgz"}' \
+AUROTRONE_PLUGIN_INSTALL_OVERRIDES='{"codex":"npm-pack:/tmp/aurotrone-codex-2026.5.8.tgz"}' \
 pnpm aurotrone onboard --mode local
 ```
 

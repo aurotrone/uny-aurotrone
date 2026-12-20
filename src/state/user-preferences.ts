@@ -7,13 +7,13 @@ import {
 } from "../../packages/gateway-protocol/src/schema/ui-navigation-preferences.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
 import {
-  captureOStateReadWorkerContext,
-  captureOStateWorkerContext,
-} from "./o-state-worker-context.js";
-import { runOStateWorkerOperation } from "./o-state-worker-store.js";
+  captureAurotroneStateReadWorkerContext,
+  captureAurotroneStateWorkerContext,
+} from "./aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
 import {
   afterUserPreferenceOperationSettled,
   beginUserPreferenceMutation,
@@ -35,11 +35,11 @@ import { prepareUserPreferenceUpdate } from "./user-preferences.validation.js";
 import { fenceUserProfileMutationAuthority } from "./user-profile-events.js";
 
 async function readPreferenceValues(
-  context: ReturnType<typeof captureOStateReadWorkerContext>,
+  context: ReturnType<typeof captureAurotroneStateReadWorkerContext>,
   profileIds: readonly string[],
   key: string,
 ) {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userPreferences.values", profileIds, key },
     { context, current: true },
@@ -50,13 +50,13 @@ async function readPreferenceValues(
 export async function getUserPreferenceValues(
   profileIds: readonly string[],
   key: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<{ values: Map<string, unknown>; isCurrent: () => boolean }> {
   if (profileIds.length === 0) {
     return { values: new Map(), isCurrent: () => true };
   }
   const ids = [...new Set(profileIds)];
-  const context = captureOStateReadWorkerContext(options);
+  const context = captureAurotroneStateReadWorkerContext(options);
   const isCurrent = await captureUserPreferenceRead(context.admission);
   return { values: await readPreferenceValues(context, ids, key), isCurrent };
 }
@@ -64,9 +64,9 @@ export async function getUserPreferenceValues(
 export function readProfileSidebarOrder(
   profileId: string,
   aliases: ReadonlySet<string>,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
-  const context = captureOStateReadWorkerContext(options);
+  const context = captureAurotroneStateReadWorkerContext(options);
   return readPublishedSidebarOrder(context.admission, profileId, aliases, async () => {
     const values = await readPreferenceValues(
       context,
@@ -81,10 +81,10 @@ export function readProfileSidebarOrder(
 export async function getCanonicalUserPreferences(
   profileId: string,
   keys?: readonly string[],
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<CanonicalUserPreferences | undefined> {
-  const context = captureOStateReadWorkerContext(options);
-  const reply = await executeExistingOStateRead(
+  const context = captureAurotroneStateReadWorkerContext(options);
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userPreferences.read", profileId, keys: keys?.slice() },
     { context, current: true },
@@ -95,7 +95,7 @@ export async function getCanonicalUserPreferences(
 export async function setCanonicalUserPreferences(
   profileId: string,
   entries: Record<string, unknown>,
-  options: Pick<OStateDatabaseOptions, "path" | "env"> & {
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
     assertCurrent?: () => void;
     expectedEntries?: Record<string, unknown>;
     cronFailure?: PreparedUserPreferenceUpdate["cronFailure"];
@@ -109,7 +109,7 @@ export async function setCanonicalUserPreferences(
   if (!prepared.ok) {
     return prepared;
   }
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const finishMutation = beginUserPreferenceMutation(context.admission, {
     profileId,
     keys: Object.keys(entries),
@@ -120,7 +120,7 @@ export async function setCanonicalUserPreferences(
     if (updatesPersonalSessionPins(prepared.value)) {
       await waitForUserPreferenceReadPermits(context.admission);
     }
-    return await runOStateWorkerOperation(
+    return await runAurotroneStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({

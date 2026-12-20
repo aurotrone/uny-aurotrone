@@ -1,4 +1,4 @@
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { resolveThinkingProfile } from "../auto-reply/thinking.js";
 import { projectRuntimeThinkingEntry } from "./model-thinking-compat.js";
 

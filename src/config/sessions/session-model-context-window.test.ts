@@ -69,7 +69,7 @@ it("reserves pending recovery payload bytes before selecting the visible model s
       content: [{ type: "text", text: "accepted" }],
     }),
     excludeFromContext: true,
-    oModelPlacement: "pending",
+    aurotroneModelPlacement: "pending",
   };
   const pending = request(0, pendingMessage).entry;
   const entries = [pending, assistant(1, "older").entry, user(2, "latest").entry];

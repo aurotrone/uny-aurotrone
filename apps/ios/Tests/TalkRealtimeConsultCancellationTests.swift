@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 @preconcurrency import WebRTC
 import XCTest
 @testable import Aurotrone
@@ -77,7 +77,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
                         "timestamp": Date().timeIntervalSince1970 * 1000,
                         "stopReason": "stop",
                         "idempotencyKey": "owned-run",
-                        "__o": ["runId": owned ? "owned-run" : "foreign-run"],
+                        "__aurotrone": ["runId": owned ? "owned-run" : "foreign-run"],
                     ]],
                 ]
             default:
@@ -202,7 +202,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
                 forLabel: "synthetic-consult",
                 configuration: RTCDataChannelConfiguration()))
             let event = #"{"type":"response.function_call_arguments.done","call_id":"call-1","#
-                + #""name":"o_agent_consult","arguments":"{\"question\":\"Keep running\"}"}"#
+                + #""name":"aurotrone_agent_consult","arguments":"{\"question\":\"Keep running\"}"}"#
             talk.dataChannel(channel, didReceiveMessageWith: RTCDataBuffer(data: Data(event.utf8), isBinary: false))
 
             let sent = await XCTWaiter.fulfillment(of: [held], timeout: 5)
@@ -505,7 +505,7 @@ final class TalkRealtimeConsultCancellationTests: XCTestCase {
                 forLabel: "synthetic-consult",
                 configuration: RTCDataChannelConfiguration()))
             let event = #"{"type":"response.function_call_arguments.done","call_id":"call-1","#
-                + #""name":"o_agent_consult","arguments":"{\"question\":\"Synthetic consult\"}"}"#
+                + #""name":"aurotrone_agent_consult","arguments":"{\"question\":\"Synthetic consult\"}"}"#
             talk.dataChannel(channel, didReceiveMessageWith: RTCDataBuffer(data: Data(event.utf8), isBinary: false))
             try await body(talk)
         } catch {

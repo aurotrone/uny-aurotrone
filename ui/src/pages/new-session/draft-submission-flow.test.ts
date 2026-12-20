@@ -26,7 +26,7 @@ import {
 afterEach(resetSubmissionMocks);
 
 const REMOTE_PROJECT = {
-  identity: "o/o",
+  identity: "aurotrone/aurotrone",
   cloneUrl: "https://github.com/aurotrone/aurotrone.git",
 };
 const placementAccess = {
@@ -377,7 +377,7 @@ describe("DraftSubmissionFlow", () => {
           mimeType: "text/plain",
         },
       });
-      expect(retained?.message?.["__o"]).toMatchObject({
+      expect(retained?.message?.["__aurotrone"]).toMatchObject({
         humanMentions: [{ profileId: "profile-alex", start: 0, end: 5, access: "suggest" }],
       });
       expect(getChatAttachmentDataUrl(attachment)).toBeNull();
@@ -434,7 +434,7 @@ describe("DraftSubmissionFlow", () => {
     flow.synchronizeSubmission();
     expect(flow.pendingMessage).toBeNull();
     expect(
-      context.chatSubmissions.readCreateMessage(originalParams!.key!)?.["__o"].humanMentions,
+      context.chatSubmissions.readCreateMessage(originalParams!.key!)?.["__aurotrone"].humanMentions,
     ).toEqual([{ profileId: "profile-original", start: 0, end: 5 }]);
     await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(2));
     expect(create.mock.calls[1]?.[0]).toEqual(originalParams);

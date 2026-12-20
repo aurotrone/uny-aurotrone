@@ -534,7 +534,7 @@ export async function prepareUpdate(params: {
         ) {
           return await fail(
             "release-updates-unsupported",
-            `This version predates release updates. To install it manually, run: npm i -g ${JSON.stringify(`o@${target.version}`)}. No new version was activated.`,
+            `This version predates release updates. To install it manually, run: npm i -g ${JSON.stringify(`aurotrone@${target.version}`)}. No new version was activated.`,
           );
         }
       }

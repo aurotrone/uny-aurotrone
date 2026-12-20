@@ -1,4 +1,4 @@
-import type { Context } from "o/plugin-sdk/llm";
+import type { Context } from "aurotrone/plugin-sdk/llm";
 import { beforeEach, expect, it, vi } from "vitest";
 import { makeProviderModel } from "../../packages/ai/src/providers/provider-model.test-support.js";
 import type { AppleFmNative, AppleFmResult } from "./native.js";

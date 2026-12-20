@@ -26,7 +26,7 @@ class OpenAIEmbeddingCallCounter {
 }
 
 describeLive("memory plugin live tests", () => {
-  const { getDbPath } = installTmpDirHarness({ prefix: "o-memory-live-" });
+  const { getDbPath } = installTmpDirHarness({ prefix: "aurotrone-memory-live-" });
 
   test("memory tools work end-to-end", async () => {
     const { default: memoryPlugin } = await import("./index.js");

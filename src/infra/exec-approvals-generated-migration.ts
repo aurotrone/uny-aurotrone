@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { ExecApprovalsFile } from "./exec-approvals-core.js";
 import { ExecApprovalsMigrationRequiredError } from "./exec-approvals-migration-gate.js";
 import {
@@ -53,7 +53,7 @@ export function countStoredObsoleteGeneratedExecApprovals(): number {
 }
 
 export function repairObsoleteGeneratedExecApprovals(): number {
-  const statePath = resolveOStateSqlitePath();
+  const statePath = resolveAurotroneStateSqlitePath();
   try {
     if (
       !(existsSync(statePath) && readOnlyOpenWouldCreateSqliteSidecars(statePath)) &&

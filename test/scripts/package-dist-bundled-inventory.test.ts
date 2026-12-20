@@ -14,7 +14,7 @@ async function write(file: string, text: string) {
 }
 
 it("lists each bundled package's own files through pnpm links, without nested node_modules", async () => {
-  const root = tempDirs.make("o-bundled-inventory-");
+  const root = tempDirs.make("aurotrone-bundled-inventory-");
   const store = path.join(root, "store", "dep");
   await write(path.join(root, "package.json"), JSON.stringify({ bundleDependencies: ["dep"] }));
   await write(path.join(root, "dist", "index.js"), "export {};\n");

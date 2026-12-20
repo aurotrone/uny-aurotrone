@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import {
@@ -65,7 +65,7 @@ it.for([
     lateInput = "none",
     recovery = "none",
   } = scenario;
-  await withStateDirEnv("o-code-mode-final-", async ({ tempRoot }) => {
+  await withStateDirEnv("aurotrone-code-mode-final-", async ({ tempRoot }) => {
     const config = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(config);
     const id = scenarioName.replaceAll(" ", "-");

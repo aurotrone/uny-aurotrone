@@ -727,7 +727,7 @@ export function createStandaloneNativeAdapter({
   const bootstrap = `import { createRequire as __standaloneNativeCreateRequire } from "node:module";
 (() => {
   const table = ${JSON.stringify(TABLE_MARKER)};
-  globalThis.__oStandaloneNativePath = (relative) => path.join(root, relative);
+  globalThis.__aurotroneStandaloneNativePath = (relative) => path.join(root, relative);
   const original = (filename) => {
     const absolute = filename.startsWith("file:") ? fileURLToPath(filename) : filename;
     const key = path.relative(root, absolute).split(path.sep).join("/");
@@ -738,8 +738,8 @@ export function createStandaloneNativeAdapter({
     }
     return absolute;
   };
-  globalThis.__oStandaloneOriginalPath = original;
-  globalThis.__oStandaloneNativeResolve = (parent, specifier) => {
+  globalThis.__aurotroneStandaloneOriginalPath = original;
+  globalThis.__aurotroneStandaloneNativeResolve = (parent, specifier) => {
     if (typeof specifier !== "string" || specifier.startsWith("node:") || specifier.startsWith("bun:")) return undefined;
     const from = original(parent);
     const parentKey = path.relative(root, from);
@@ -763,7 +763,7 @@ export function createStandaloneNativeAdapter({
     return table.files[key] ? path.join(root, table.files[key])
       : table.embedded(key) ? path.join(root, key) : undefined;
   };
-  globalThis.__oStandaloneNativeResolvePaths = (parent, specifier) => {
+  globalThis.__aurotroneStandaloneNativeResolvePaths = (parent, specifier) => {
     if (typeof specifier !== "string" || specifier.startsWith(".") || path.isAbsolute(specifier)) return undefined;
     const from = original(parent);
     const key = path.relative(root, from).split(path.sep).join("/");
@@ -781,13 +781,13 @@ export function createStandaloneNativeAdapter({
   const requireFrom = (parent) => {
     let require = requires.get(parent);
     if (!require) {
-      require = globalThis.__oStandaloneCreateRequire(__standaloneNativeCreateRequire, parent);
+      require = globalThis.__aurotroneStandaloneCreateRequire(__standaloneNativeCreateRequire, parent);
       requires.set(parent, require);
     }
     return require;
   };
-  globalThis.__oStandaloneNativeRequire = (parent, specifier) => requireFrom(parent)(specifier);
-  globalThis.__oStandaloneNativeRequire.resolve = (parent, ...args) => requireFrom(parent).resolve(...args);
+  globalThis.__aurotroneStandaloneNativeRequire = (parent, specifier) => requireFrom(parent)(specifier);
+  globalThis.__aurotroneStandaloneNativeRequire.resolve = (parent, ...args) => requireFrom(parent).resolve(...args);
 })();\n`;
 
   return {
@@ -868,12 +868,12 @@ export function createStandaloneNativeAdapter({
         }
       };
       const destination = `${owner.destination}/${slash(path.relative(owner.directory, filename))}`;
-      const physical = `(globalThis.__oStandaloneRootUrl + ${JSON.stringify(destination)})`;
+      const physical = `(globalThis.__aurotroneStandaloneRootUrl + ${JSON.stringify(destination)})`;
       const rootUrl = pathToFileURL(runtimeRoot + path.sep).href;
       const edits = [...moduleResolutions].map(([node, target]) => [
         node.start,
         node.end,
-        `new URL(${JSON.stringify(pathToFileURL(target).href.slice(rootUrl.length))}, globalThis.__oStandaloneRootUrl)`,
+        `new URL(${JSON.stringify(pathToFileURL(target).href.slice(rootUrl.length))}, globalThis.__aurotroneStandaloneRootUrl)`,
       ]);
       function visit(node, parent, key) {
         if (!node || typeof node !== "object") {
@@ -899,7 +899,7 @@ export function createStandaloneNativeAdapter({
             edits.push([
               node.start,
               node.end,
-              `globalThis.__oStandaloneNativePath(${JSON.stringify(suffix)})`,
+              `globalThis.__aurotroneStandaloneNativePath(${JSON.stringify(suffix)})`,
             ]);
             return;
           }
@@ -916,7 +916,7 @@ export function createStandaloneNativeAdapter({
           edits.push([
             node.start,
             node.end,
-            `${parent?.type === "Property" && parent.shorthand ? `${node.name}: ` : ""}globalThis.__oStandaloneNativePath(${JSON.stringify(suffix)})`,
+            `${parent?.type === "Property" && parent.shorthand ? `${node.name}: ` : ""}globalThis.__aurotroneStandaloneNativePath(${JSON.stringify(suffix)})`,
           ]);
           return;
         }
@@ -935,7 +935,7 @@ export function createStandaloneNativeAdapter({
           edits.push([
             node.callee.start,
             node.callee.end,
-            `globalThis.__oStandaloneNativeRequire${requireResolve ? ".resolve" : ""}.bind(null, ${physical})`,
+            `globalThis.__aurotroneStandaloneNativeRequire${requireResolve ? ".resolve" : ""}.bind(null, ${physical})`,
           ]);
         }
         for (const [childKey, value] of Object.entries(node)) {

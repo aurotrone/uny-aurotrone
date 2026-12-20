@@ -32,9 +32,9 @@ import {
 } from "../sessions/session-controller.rpc-sources.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayServerActiveWorkInspectors } from "./server-active-work.js";
 import { registerRpcSourceForTest } from "./server-methods/rpc-source-fixtures.test-support.js";
 import * as activeRuns from "./server-methods/session-active-runs.js";
@@ -53,14 +53,14 @@ afterEach(() => {
 });
 
 it("bounds live projection over idle history through admission, progress, drain, and disposal", async (test) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = sessionReads.requestContext({ agents: { entries: { main: {} } } });
     const session = (sessionId: string) => ({
       agentId: "main",
       sessionId,
       sessionKey: `agent:main:${sessionId}`,
     });
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const names = ["chat", "reply", ...Array.from({ length: 512 }, (_, i) => `idle-${i}`)];
     const sessionKeys = names.map((name) => `agent:main:${name}`);
     await applySessionEntryCanonicalReplacements({
@@ -352,7 +352,7 @@ it("bounds live projection over idle history through admission, progress, drain,
 });
 
 it("publishes the same live-session counts across roster visibility and progress changes", async (test) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = sessionReads.requestContext({ agents: { entries: { main: {}, ops: {} } } });
     const rows = [
       { agentId: "main", sessionKey: "agent:main:chat", sessionId: "chat" },
@@ -377,7 +377,7 @@ it("publishes the same live-session counts across roster visibility and progress
       sessionId: "private",
     };
     await replaceSessionEntry(
-      { ...incognito, storePath: resolveIncognitoOAgentSqlitePath(incognito) },
+      { ...incognito, storePath: resolveIncognitoAurotroneAgentSqlitePath(incognito) },
       { sessionId: incognito.sessionId, updatedAt: Date.now(), incognito: true },
     );
     await sessionReads.initializeSessionReadContext(context);

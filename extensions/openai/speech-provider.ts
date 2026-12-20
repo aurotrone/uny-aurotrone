@@ -1,19 +1,19 @@
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
-import type { SpeechProviderPlugin, SpeechSynthesisRequest } from "o/plugin-sdk/speech-core";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { SpeechProviderPlugin, SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   buildOpenAiSpeechRequestBody,
   OPENAI_TTS_MODELS,
   OPENAI_TTS_VOICES,
   parseSpeechDirectiveNumberOverride,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asFiniteNumber,
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OPENAI_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 import {
   resolveOpenAIProviderConfigRecord,
@@ -193,7 +193,7 @@ async function requestOpenAISpeech(
         ? "opus"
         : OPENAI_SPEECH_DEFAULTS.outputFormat);
   const { resolveGeneratedMediaMaxBytes } =
-    await import("o/plugin-sdk/media-generation-runtime");
+    await import("aurotrone/plugin-sdk/media-generation-runtime");
   const { text, timeoutMs } = req;
   const maxBytes = resolveGeneratedMediaMaxBytes(req.cfg, "audio");
   const nextInstructions = config.instructions?.trim();
@@ -205,10 +205,10 @@ async function requestOpenAISpeech(
         ? nextInstructions
         : undefined;
   const { assertOkOrThrowProviderError, resolveProviderRequestHeaders } =
-    await import("o/plugin-sdk/provider-http");
-  const proxyCaptureSdk = await import("o/plugin-sdk/proxy-capture");
+    await import("aurotrone/plugin-sdk/provider-http");
+  const proxyCaptureSdk = await import("aurotrone/plugin-sdk/proxy-capture");
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("o/plugin-sdk/ssrf-runtime");
+    await import("aurotrone/plugin-sdk/ssrf-runtime");
 
   const requestHeaders = resolveOpenAIRealtimeRequestHeaders(
     { resolveProviderRequestHeaders },
@@ -277,7 +277,7 @@ async function requestOpenAISpeech(
 }
 
 async function synthesizeOpenAISpeech(req: SpeechSynthesisRequest, mode: "buffered" | "telephony") {
-  const { readProviderBinaryResponse } = await import("o/plugin-sdk/provider-http");
+  const { readProviderBinaryResponse } = await import("aurotrone/plugin-sdk/provider-http");
   const { response, release, responseFormat, maxBytes } = await requestOpenAISpeech(req, mode);
   try {
     const audioBuffer = await readProviderBinaryResponse(
@@ -299,10 +299,10 @@ async function synthesizeOpenAISpeech(req: SpeechSynthesisRequest, mode: "buffer
 async function streamOpenAISpeech(req: SpeechSynthesisRequest) {
   const [{ createBoundedProviderBinaryStream }, { assertProviderBinaryResponseContent }] =
     await Promise.all([
-      import("o/plugin-sdk/provider-binary-stream"),
-      import("o/plugin-sdk/provider-http"),
+      import("aurotrone/plugin-sdk/provider-binary-stream"),
+      import("aurotrone/plugin-sdk/provider-http"),
     ]);
-  const { isVoiceMessageCompatibleAudio } = await import("o/plugin-sdk/media-runtime");
+  const { isVoiceMessageCompatibleAudio } = await import("aurotrone/plugin-sdk/media-runtime");
   const { response, release, responseFormat, maxBytes } = await requestOpenAISpeech(req, "stream");
   try {
     assertProviderBinaryResponseContent(response, "OpenAI TTS API error", "audio");
@@ -411,7 +411,7 @@ export function buildOpenAISpeechProvider(): SpeechProviderPlugin {
     synthesize: async (req) => {
       const { audioBuffer, responseFormat } = await synthesizeOpenAISpeech(req, "buffered");
       const fileExtension = `.${responseFormat}`;
-      const { isVoiceMessageCompatibleAudio } = await import("o/plugin-sdk/media-runtime");
+      const { isVoiceMessageCompatibleAudio } = await import("aurotrone/plugin-sdk/media-runtime");
       return {
         audioBuffer,
         outputFormat: responseFormat,

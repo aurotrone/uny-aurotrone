@@ -9,11 +9,11 @@ import {
   type SessionPlacementSandboxParams,
 } from "../agents/session-placement-admission.js";
 import * as config from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as selection from "./inference-route.js";
 import { runSystemAgentWorkerConversation } from "./worker-conversation.js";
 
-const cfg: OConfig = { cloudWorkers: { requiredProfile: "native" } };
+const cfg: AurotroneConfig = { cloudWorkers: { requiredProfile: "native" } };
 const target = {
   sessionId: "worker-session",
   sessionKey: "agent:aurotrone:incognito-worker-session",
@@ -127,7 +127,7 @@ it("uses the pinned Gateway account for Gateway inference", async () => {
 });
 
 it("uses the configured setup owner when the Gateway has several agents", async () => {
-  const configWithOwner: OConfig = {
+  const configWithOwner: AurotroneConfig = {
     ...cfg,
     agents: {
       defaults: { systemAgent: { agentId: "setup" } },

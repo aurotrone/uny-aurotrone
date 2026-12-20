@@ -2,23 +2,23 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import { buildReplyMediaContextParams } from "./agent-runner-media-context.js";
 import { createReplyMediaContext } from "./reply-media-paths.js";
 import { createMockFollowupRun } from "./test-helpers.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   await state?.cleanup();
 });
 
 async function normalizeMainSessionReplyMedia(runtimePolicySessionKey?: string) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         sandbox: {

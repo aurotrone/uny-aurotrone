@@ -5,7 +5,7 @@ import type { CliSessionBinding, SessionEntry } from "../../config/sessions.js";
 import type { SessionTranscriptRuntimeTarget } from "../../config/sessions/session-accessor.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import type { SessionSystemPromptReport } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import type { CronScheduledToolCallerOrigin } from "../../cron/scheduled-tool-policy.js";
 import type { ImageContent } from "../../llm/types.js";
@@ -36,7 +36,7 @@ import type { PreparedQuestionAnswerAuthority } from "../harness/host-private-ca
 import type { AgentHarnessIsolatedCompletionParamsV2 } from "../harness/types.js";
 import type { IsolatedCompletionPurpose } from "../isolated-completion-purpose.js";
 import type { MemoryScribeWork } from "../knowledge-memory-scribe.js";
-import type { OSharedToolsOptions } from "../o-tools.types.js";
+import type { AurotroneSharedToolsOptions } from "../aurotrone-tools.types.js";
 import type { prepareCliBundleMcpConfig } from "./bundle-mcp.js";
 import type { CliSessionBindingFacts } from "./session-binding.types.js";
 
@@ -127,7 +127,7 @@ export type RunCliAgentParams = Pick<
   cliToolAvailability?: {
     native: string[];
     discovery?: readonly string[];
-    Aurotrone: string[];
+    openAuro: string[];
   };
   assertCurrent?: SessionSourceAssertion;
   mapOperatorAuthorizationError?: (error: unknown) => Error;
@@ -165,7 +165,7 @@ type CliPreparedBackend = Awaited<ReturnType<typeof prepareCliBundleMcpConfig>> 
     activate: (
       captureKey: string,
       assertCurrent: () => void,
-      getCurrentUserMessages?: OSharedToolsOptions["getCurrentUserMessages"],
+      getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"],
     ) => void;
     deactivate: (captureKey: string) => void;
     captureNativeTools?: (tools: unknown) => void;
@@ -218,7 +218,7 @@ export type PreparedCliRunContext = {
   reusableCliSession: CliReusableSession;
   requiredClaudeLiveSessionGeneration?: string;
   hadSessionFile: boolean;
-  contextEngineConfig: OConfig;
+  contextEngineConfig: AurotroneConfig;
   contextEngine?: ContextEngine;
   deferContextEngineDisposalUntil?: (promise: Promise<void>) => void;
   contextEngineTurnPrompt?: string;
@@ -240,7 +240,7 @@ export type PreparedCliRunContext = {
     "args" | "skillCommands"
   >;
   nodeSkillWorkshop?: import("../tools/common.js").AnyAgentTool;
-  AurotroneHistoryPrompt?: string;
+  openAuroHistoryPrompt?: string;
   historyImages?: ImageContent[];
   resumeContext?: string;
   freshForkImageContext?: string;

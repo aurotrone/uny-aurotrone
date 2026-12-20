@@ -18,7 +18,7 @@ export function listPluginSessionSchedulerJobs(
   pluginId?: string,
 ): PluginSessionSchedulerJobHandle[] {
   const state = resolveGlobalSingleton<PluginHostRuntimeState>(
-    Symbol.for("o.pluginHostRuntimeState"),
+    Symbol.for("aurotrone.pluginHostRuntimeState"),
     () => ({ schedulerJobsByPlugin: new Map() }),
   );
   const records: PluginSessionSchedulerJobHandle[] = [];

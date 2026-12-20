@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { MemorySearchDeadlineControl } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { MemorySearchDeadlineControl } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
 
 export const EMBEDDING_TIMEOUTS_MS = {
   query: { remote: 60_000, local: 5 * 60_000 },

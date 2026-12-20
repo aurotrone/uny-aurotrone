@@ -152,7 +152,7 @@ export async function writeGitFixtureManifest(
 async function createGitFixtureCheckout(directory: string, manifest: Record<string, unknown> = {}) {
   isolateGitIdentity();
   const seed = await getOrCreatePromise(gitFixtureSeeds, JSON.stringify(manifest), async () => {
-    const seedDirectory = await fs.realpath(gitFixtureDirectories.make("o-git-seed-"));
+    const seedDirectory = await fs.realpath(gitFixtureDirectories.make("aurotrone-git-seed-"));
     return { directory: seedDirectory, ...(await createGitFixtureSeed(seedDirectory, manifest)) };
   });
   copyTreeCloseOnExec(seed.directory, directory);
@@ -174,11 +174,11 @@ async function createGitFixtureSeed(directory: string, manifest: Record<string, 
   await fs.mkdir(remote);
   await runFixtureGit(remote, "init", "--initial-branch=main");
   await runFixtureGit(remote, "config", "user.name", "Aurotrone Test");
-  await runFixtureGit(remote, "config", "user.email", "o@example.com");
+  await runFixtureGit(remote, "config", "user.email", "aurotrone@example.com");
   await writeGitFixtureManifest(remote, manifest);
   await fs.mkdir(path.join(remote, "packages", "runtime"), { recursive: true });
   await writeFixtureFiles(remote, {
-    "o.mjs": "export {};\n",
+    "aurotrone.mjs": "export {};\n",
     "packages/runtime/index.js": "module.exports = require('./node_modules/nested.cjs');",
     ".gitignore": "node_modules/\ndist/\ndist-runtime/\n.artifacts\n.pnpm\ncache/\n",
   });
@@ -187,7 +187,7 @@ async function createGitFixtureSeed(directory: string, manifest: Record<string, 
   const beforeSha = await runFixtureGit(remote, "rev-parse", "HEAD");
   await runFixtureGit(directory, "clone", "--quiet", remote, root);
   await runFixtureGit(root, "config", "user.name", "Aurotrone Test");
-  await runFixtureGit(root, "config", "user.email", "o@example.com");
+  await runFixtureGit(root, "config", "user.email", "aurotrone@example.com");
   return { root, remote, beforeSha };
 }
 

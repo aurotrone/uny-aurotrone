@@ -173,7 +173,7 @@ function seed(baselineRoot, candidateTarball) {
   assert(!fixture.databaseRelative.startsWith("..") && !path.isAbsolute(fixture.databaseRelative));
   fixture.manifest = report.migrationRun.manifestPath;
   const manifest = readJson(fixture.manifest);
-  assert(manifest.completedAt && manifest.AurotroneVersion === baseline.version);
+  assert(manifest.completedAt && manifest.openAuroVersion === baseline.version);
   const owner = manifest.targets.find(
     (item) => item.storePath === index && item.sqlitePath === target.sqlitePath,
   );
@@ -243,7 +243,7 @@ function assertArchived(fixture) {
     ({ file, value }) =>
       file !== fixture.manifest &&
       value.completedAt &&
-      value.AurotroneVersion === fixture.candidate.version &&
+      value.openAuroVersion === fixture.candidate.version &&
       value.targets.some(
         (target) =>
           target.agentId === "main" &&

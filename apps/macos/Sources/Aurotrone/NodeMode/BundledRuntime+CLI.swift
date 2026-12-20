@@ -3,8 +3,8 @@ import Foundation
 import OSLog
 
 extension BundledRuntime {
-    private static let shimSignature = "# O.app managed CLI (bundled runtime)"
-    private static let macCLITargetAttribute = "ai.o.mac-cli-target"
+    private static let shimSignature = "# Aurotrone.app managed CLI (bundled runtime)"
+    private static let macCLITargetAttribute = "ai.aurotrone.mac-cli-target"
     private static let cliLogger = Logger(subsystem: "ai.aurotrone", category: "bundled-runtime.cli")
 
     func installCLI(
@@ -28,7 +28,7 @@ extension BundledRuntime {
                 && existing.map { Self.isManagedShim($0.text, stateDirectory: state) } == true)
             {
                 try fileManager.createDirectory(at: bin, withIntermediateDirectories: true)
-                let terminal = homeDirectory.appendingPathComponent(".aurotrone/bin/o")
+                let terminal = homeDirectory.appendingPathComponent(".aurotrone/bin/aurotrone")
                 let mayClaim: Bool = if command.path != terminal.path || existing != nil {
                     true
                 } else {
@@ -97,11 +97,11 @@ extension BundledRuntime {
         // The Bun shim uses portable seeded state; this link depends on a persistent app location.
         guard allowsPersistentIntegration else { return }
         let fileManager = FileManager.default
-        let source = bundle.bundleURL.appendingPathComponent("Contents/MacOS/o-mac")
+        let source = bundle.bundleURL.appendingPathComponent("Contents/MacOS/aurotrone-mac")
         guard fileManager.isExecutableFile(atPath: source.path) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: source.path])
         }
-        let command = profile.stateDirectoryURL(homeDirectory: homeDirectory).appendingPathComponent("bin/o-mac")
+        let command = profile.stateDirectoryURL(homeDirectory: homeDirectory).appendingPathComponent("bin/aurotrone-mac")
         let existing = try? fileManager.destinationOfSymbolicLink(atPath: command.path)
         if let existing {
             // Matching an unmarked link is not ownership; leave it unadopted.
@@ -146,12 +146,12 @@ extension BundledRuntime {
         let current = Self(root: profile.stateDirectoryURL(homeDirectory: homeDirectory)
             .appendingPathComponent("runtime/current"))
         let profileLine = "export AUROTRONE_PROFILE=\"${AUROTRONE_PROFILE:-\(profile.name ?? "default")}\"\n"
-        let cli = current.packageRoot.appendingPathComponent("o.mjs")
+        let cli = current.packageRoot.appendingPathComponent("aurotrone.mjs")
         let launcher = profile.stateDirectoryURL(homeDirectory: homeDirectory)
-            .appendingPathComponent("git-install/o-launcher.mjs")
-        let selected = launcher.deletingLastPathComponent().appendingPathComponent("o/o.mjs")
+            .appendingPathComponent("git-install/aurotrone-launcher.mjs")
+        let selected = launcher.deletingLastPathComponent().appendingPathComponent("aurotrone/aurotrone.mjs")
         let legacy = launcher.deletingLastPathComponent()
-            .appendingPathComponent("lib/node_modules/o/o.mjs")
+            .appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs")
         return """
         #!/bin/sh
         \(Self.shimSignature)
@@ -232,7 +232,7 @@ extension BundledRuntime {
               lines[3].isEmpty
         else { return nil }
         let prefix = "exec \"\(stateDirectory.path)/tools/node/bin/node\" \""
-        let suffix = "/lib/node_modules/o/dist/entry.js\" \"$@\""
+        let suffix = "/lib/node_modules/aurotrone/dist/entry.js\" \"$@\""
         guard lines[2].hasPrefix(prefix), lines[2].hasSuffix(suffix) else { return nil }
         let packagePrefix = String(lines[2].dropFirst(prefix.count).dropLast(suffix.count))
         // install-cli.sh owns node and versioned node-* trees; a custom script stays operator-owned.
@@ -244,7 +244,7 @@ extension BundledRuntime {
         }
         return [
             stateDirectory.appendingPathComponent("tools/node/bin/node").path,
-            packagePrefix + "/lib/node_modules/o/dist/entry.js",
+            packagePrefix + "/lib/node_modules/aurotrone/dist/entry.js",
         ]
     }
 

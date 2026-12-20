@@ -1,9 +1,9 @@
-import { toImageDataUrl } from "o/plugin-sdk/image-generation";
+import { toImageDataUrl } from "aurotrone/plugin-sdk/image-generation";
 import {
   readGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "o/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
 import {
   assertOkOrThrowHttpError,
   createProviderOperationDeadline,
@@ -12,15 +12,15 @@ import {
   readProviderJsonObjectResponse,
   resolveProviderOperationTimeoutMs,
   waitProviderOperationPollInterval,
-} from "o/plugin-sdk/provider-http";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   normalizeVideoGenerationDuration,
   type GeneratedVideoAsset,
   type VideoGenerationProvider,
   type VideoGenerationRequest,
   type VideoGenerationSourceAsset,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 import { resolveOpenRouterGenerationRequestContext } from "./generation-request-context.js";
 import { fetchOpenRouterVideoGet, resolveOpenRouterVideoUrl } from "./video-http.js";
 import { resolveOpenRouterVideoModelCapabilities } from "./video-model-catalog.js";
@@ -35,7 +35,7 @@ const MAX_POLL_ATTEMPTS = 120;
 const SUPPORTED_ASPECT_RATIOS = ["16:9", "9:16"] as const;
 const OPENROUTER_VIDEO_MALFORMED_RESPONSE = "OpenRouter video generation response malformed";
 const SUPPORTED_DURATION_SECONDS = [4, 6, 8] as const;
-const SUPPORTED_DURATIONS_HINT = Symbol.for("o.videoGeneration.supportedDurations");
+const SUPPORTED_DURATIONS_HINT = Symbol.for("aurotrone.videoGeneration.supportedDurations");
 const SUPPORTED_RESOLUTIONS = ["720P", "1080P"] as const;
 
 type OpenRouterImagePart = {

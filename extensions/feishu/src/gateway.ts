@@ -1,5 +1,5 @@
-import { createAccountStatusSink } from "o/plugin-sdk/channel-outbound";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
+import { createAccountStatusSink } from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
 import type { ChannelPlugin, PluginRuntime } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import type { ResolvedFeishuAccount } from "./types.js";

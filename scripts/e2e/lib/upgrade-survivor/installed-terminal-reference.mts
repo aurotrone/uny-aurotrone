@@ -134,7 +134,7 @@ async function preparePackage(tarball: string, output: string) {
           "-C",
           directory,
           "package/package.json",
-          "package/o.mjs",
+          "package/aurotrone.mjs",
           "package/dist",
         ],
         timeoutMs: Math.min(remaining - 90_000, 60_000),

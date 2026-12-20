@@ -32,7 +32,7 @@ type ChildMessage = Exclude<
 >;
 
 export class BrokerChild extends EventEmitter implements ChildProcess {
-  private readonly callbackContext = new AsyncResource("OSpawnBrokerChild");
+  private readonly callbackContext = new AsyncResource("AurotroneSpawnBrokerChild");
   pid: number | undefined;
   stdin: ChildProcess["stdin"] = null;
   stdout: ChildProcess["stdout"] = null;

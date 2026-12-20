@@ -66,7 +66,7 @@ it.each([
   },
   { entry: "crabbox-setup", args: ["scripts/crabbox-setup.mjs"] },
 ])("bootstraps $entry without a local install", ({ entry, args }) => {
-  const root = tempDirs.make("o-timing-tooling-");
+  const root = tempDirs.make("aurotrone-timing-tooling-");
   const fixture = createToolingDependencyFixture(root, true);
   copyFileSync(`scripts/${entry}.mjs`, join(fixture.checkout, `scripts/${entry}.mjs`));
   copyFileSync(
@@ -91,7 +91,7 @@ it.skipIf(process.platform === "win32").each([
 ])(
   "replaces a stale $selection donor from $origin without changing the old install",
   ({ selection, origin }) => {
-    const root = tempDirs.make("o-tooling-refresh-");
+    const root = tempDirs.make("aurotrone-tooling-refresh-");
     const fixture = createToolingDependencyFixture(root);
     isolateGitConfig(fixture, root);
     copyFileSync(
@@ -137,16 +137,16 @@ it.skipIf(process.platform === "win32").each([
     }
     const resetSelection = () => {
       if (selection === "configured") {
-        git("config", "o.pr.toolingRoot", fixture.tooling);
+        git("config", "aurotrone.pr.toolingRoot", fixture.tooling);
       }
     };
     const launch = () => {
       const result = expectRun(fixture, 0, "qualified bootstrap OK\n");
       if (selection === "configured") {
-        return git("config", "--get", "o.pr.toolingRoot");
+        return git("config", "--get", "aurotrone.pr.toolingRoot");
       }
       expect(
-        spawnSync("git", ["-C", fixture.checkout, "config", "--get", "o.pr.toolingRoot"], {
+        spawnSync("git", ["-C", fixture.checkout, "config", "--get", "aurotrone.pr.toolingRoot"], {
           env: fixture.env,
         }).status,
       ).toBe(1);
@@ -306,7 +306,7 @@ it.each([
   { source: "builder@mirror.example:team/repo.git", donor: "other@mirror.example:team/repo.git" },
   { source: "builder@mirror.example:Team/Repo.git", donor: "builder@mirror.example:team/repo.git" },
 ])("rejects a foreign SSH donor $donor for $source before execution", ({ source, donor }) => {
-  const root = tempDirs.make("o-tooling-foreign-ssh-");
+  const root = tempDirs.make("aurotrone-tooling-foreign-ssh-");
   const fixture = createToolingDependencyFixture(root);
   isolateGitConfig(fixture, root);
   for (const { directory, origin } of [
@@ -371,7 +371,7 @@ console.log(value, privateValue, local, process.env.TOOLING_FIXTURE_PRELOADED);
 }
 
 it("qualifies a donor independently of inherited hook Git context", () => {
-  const root = tempDirs.make("o-tooling-hook-context-");
+  const root = tempDirs.make("aurotrone-tooling-hook-context-");
   const fixture = createToolingDependencyFixture(root);
   execFileSync("git", ["-C", fixture.checkout, "config", "core.sparseCheckout", "true"]);
   writeFileSync(
@@ -412,7 +412,7 @@ await import("./crabbox-wrapper.mjs");
 });
 
 it("bootstraps qualified subpaths beside a stale ancestor without linking them", () => {
-  const root = tempDirs.make("o-tooling-bootstrap-");
+  const root = tempDirs.make("aurotrone-tooling-bootstrap-");
   const fixture = createToolingDependencyFixture(root, true);
   fixture.writePackage("fixture-pkg", 'export default "stale";', "0.0.0-stale", root, {
     "./advanced": 'export const legacyCopy = "stale";',
@@ -438,7 +438,7 @@ it.each([
   { name: "tsx", invalid: "owner" },
   { name: "fixture-pkg", invalid: "owner" },
 ])("rejects $name with an invalid $invalid before executing it", ({ name, invalid }) => {
-  const root = tempDirs.make("o-tooling-workspace-");
+  const root = tempDirs.make("aurotrone-tooling-workspace-");
   const fixture = createToolingDependencyFixture(root, true);
   if (invalid === "version") {
     fixture.writePackage(name, 'console.log("STALE PACKAGE EXECUTED");', "0.0.0-stale");
@@ -472,7 +472,7 @@ it.each(
 )(
   "resolves workspace-owned dependencies with $scenario via $mode and preserves checkout source",
   ({ scenario, mode }) => {
-    const root = tempDirs.make("o-tooling-package-");
+    const root = tempDirs.make("aurotrone-tooling-package-");
     const fixture = createWorkspaceFixture(root, mode);
     if (scenario === "local only") {
       const manifestPath = join(fixture.checkout, "package.json");
@@ -510,7 +510,7 @@ it.each(
 )(
   "rejects workspace dependency $scenario via $mode before package execution",
   ({ scenario, mode }) => {
-    const root = tempDirs.make("o-tooling-package-rejection-");
+    const root = tempDirs.make("aurotrone-tooling-package-rejection-");
     const fixture = createWorkspaceFixture(root, mode);
     const marker = 'console.log("INVALID PACKAGE EXECUTED");';
     writeFileSync(
@@ -557,7 +557,7 @@ it.each(
 );
 
 it("uses require export conditions from the qualified donor", () => {
-  const root = tempDirs.make("o-tooling-require-conditions-");
+  const root = tempDirs.make("aurotrone-tooling-require-conditions-");
   const fixture = createToolingDependencyFixture(root);
   const installed = fixture.writePackage("fixture-pkg", staleSource);
   writeFileSync(join(installed, "require.cjs"), 'module.exports = "require-condition";');

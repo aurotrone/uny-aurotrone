@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.runtime.getValue

@@ -58,7 +58,7 @@ suite.define(() => {
             },
           });
           await page.goto(`${suite.server.baseUrl}settings/agents/mill/overview`);
-          const editor = page.locator("o-agents-page");
+          const editor = page.locator("aurotrone-agents-page");
           await editor.locator(".agent-overview").waitFor();
           const fallbacks = await openAgentFallbackChain(editor);
           const values = () =>

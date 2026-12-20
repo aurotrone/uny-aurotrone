@@ -8,7 +8,7 @@ import {
   mockMutableSession,
   mockParentedAcpSessionEntries,
   readySessionMeta,
-  type OConfig,
+  type AurotroneConfig,
   type SessionAcpMeta,
 } from "./manager.test-helpers.js";
 
@@ -40,7 +40,7 @@ export function createAcceptedFixture({
   sessionKey?: string;
   parented?: boolean;
   meta?: Partial<SessionAcpMeta>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 } = {}) {
   const metadata = { currentMeta: readySessionMeta(meta) };
   const { runtimeState, ...fixture } = managerFixture(sessionKey, metadata.currentMeta, cfg);

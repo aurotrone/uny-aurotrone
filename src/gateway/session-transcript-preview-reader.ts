@@ -9,8 +9,8 @@ import {
   SessionTranscriptStorageUnavailableError,
 } from "../config/sessions/session-transcript-projection-error.js";
 import type { SessionPreviewWorkerInput } from "../config/sessions/session-transcript-worker.types.js";
-import type { OAgentReadOnlyDatabase } from "../state/o-agent-db-readonly-open.js";
-import { withScopedOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-scope.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../state/aurotrone-agent-db-readonly-open.js";
+import { withScopedAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-scope.js";
 import { buildSessionPreviewItems } from "./session-display-projection.js";
 import type { SessionPreviewItem } from "./session-utils.types.js";
 
@@ -67,9 +67,9 @@ function readSessionDisplayPreviewItems(
 
 export function readSessionPreviewItemsReadOnly(
   { database: databaseTarget, target, env, maxItems, maxChars }: SessionPreviewWorkerInput,
-  retainedDatabase?: OAgentReadOnlyDatabase,
+  retainedDatabase?: AurotroneAgentReadOnlyDatabase,
 ): SessionPreviewItem[] {
-  const read = (database: OAgentReadOnlyDatabase) =>
+  const read = (database: AurotroneAgentReadOnlyDatabase) =>
     readWithCanonicalSessionAdmission(database, () => {
       if (target.entryValidationKey !== undefined) {
         readSessionEntryRow(database, target.entryValidationKey);
@@ -98,7 +98,7 @@ export function readSessionPreviewItemsReadOnly(
   if (retainedDatabase) {
     return read(retainedDatabase);
   }
-  const result = withScopedOAgentDatabaseReadOnly(read, {
+  const result = withScopedAurotroneAgentDatabaseReadOnly(read, {
     ...databaseTarget,
     ...(env ? { env } : {}),
   });

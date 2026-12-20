@@ -3,13 +3,13 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectServiceRuntimeIntent } from "../cli/daemon-cli/status.runtime-intent.js";
 import { createConfigMachineStateStep } from "../infra/state-migrations.config-machine-state-step.js";
-import * as temporaryState from "../infra/tmp-o-dir.js";
+import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   readDaemonRuntimePin,
   readDaemonRuntimePinMigrationPending,
@@ -29,13 +29,13 @@ describe("runtime pin migration before service resume", () => {
   ])(
     "preserves stored intent through $entry (malformed=$malformed)",
     async ({ entry, malformed }) => {
-      await withOTestState({ label: "runtime-pin-resume" }, async (state) => {
+      await withAurotroneTestState({ label: "runtime-pin-resume" }, async (state) => {
         withDaemonRuntimePinStore(state.env, true, () => undefined);
-        openOStateDatabase({ env: state.env });
+        openAurotroneStateDatabase({ env: state.env });
         vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-        vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(state.stateDir);
-        const env = { ...state.env, AUROTRONE_LAUNCHD_LABEL: "dev.o.migration-fixture" };
-        const command = { programArguments: ["/fixture/node", "/fixture/o.mjs", "gateway"] };
+        vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(state.stateDir);
+        const env = { ...state.env, AUROTRONE_LAUNCHD_LABEL: "dev.aurotrone.migration-fixture" };
+        const command = { programArguments: ["/fixture/node", "/fixture/aurotrone.mjs", "gateway"] };
         const pin = { runtime: "node", path: "/fixture/node" };
         const stateKey = `daemon-runtime-pin:${digest(["gateway", "darwin", env.AUROTRONE_LAUNCHD_LABEL, state.configPath])}`;
         const valueJson = malformed
@@ -45,7 +45,7 @@ describe("runtime pin migration before service resume", () => {
               pin,
               definition: digest([command.programArguments, null]),
             });
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)").run(
               stateKey,
@@ -111,7 +111,7 @@ describe("runtime pin migration before service resume", () => {
         expect((await status()).runtimeIntent.status).toBe(malformed ? "unknown" : "known");
         const copied = entry === "resume";
         expect(
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) =>
               db
                 .prepare("SELECT state_key FROM config_machine_state WHERE state_key = ?")
@@ -124,7 +124,7 @@ describe("runtime pin migration before service resume", () => {
             db.prepare("SELECT source_state, phase FROM daemon_runtime_pin_migration").get(),
           ),
         ).toEqual({
-          source_state: resolveOStateSqlitePath(env),
+          source_state: resolveAurotroneStateSqlitePath(env),
           phase: copied ? "copied" : "complete",
         });
       });
@@ -132,7 +132,7 @@ describe("runtime pin migration before service resume", () => {
   );
 
   it("treats another state root's complete receipt as pending", async () => {
-    await withOTestState({ label: "runtime-pin-receipt-root" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-receipt-root" }, async (state) => {
       withDaemonRuntimePinStore(state.env, true, (db) => {
         db.prepare("INSERT INTO daemon_runtime_pin_migration VALUES (1, ?, 'complete', 1)").run(
           path.join(state.root, "other.sqlite"),
@@ -143,9 +143,9 @@ describe("runtime pin migration before service resume", () => {
   });
 
   it("does not admit the service callback when migration conflicts", async () => {
-    await withOTestState({ label: "runtime-pin-conflict" }, async (state) => {
-      vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(state.stateDir);
-      runOStateWriteTransaction(
+    await withAurotroneTestState({ label: "runtime-pin-conflict" }, async (state) => {
+      vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(state.stateDir);
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           db.prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)").run(
             "daemon-runtime-pin:conflict",

@@ -5,10 +5,10 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { hydrateSessionStoreSkillPromptRefs } from "../config/sessions/skill-prompt-blobs.js";
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { expandHomePrefix, resolveOsHomeDir } from "../infra/home-dir.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { decodeXml } from "../shared/xml.js";
 import { resolveBundledSkillsDir } from "../skills/loading/bundled-dir.js";
 import { resolveConfigDir, shortenHomePath } from "../utils.js";
@@ -41,7 +41,7 @@ function resolveSessionSnapshotBundledSkillsDir(): string | undefined {
   if (resolved) {
     return resolved;
   }
-  const packageRoot = resolveOPackageRootSync({
+  const packageRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
@@ -124,13 +124,13 @@ function isWindowsAbsolutePath(value: string): boolean {
 }
 function isBundledRuntimeSkillsPath(beforeSkillRoot: readonly string[]): boolean {
   const lower = beforeSkillRoot.map((segment) => segment.toLowerCase());
-  const oIndex = lower.lastIndexOf("aurotrone");
+  const aurotroneIndex = lower.lastIndexOf("aurotrone");
   return (
     lower.some(
       (segment) =>
-        segment === "dist-runtime" || segment === "node_modules" || segment.startsWith("o@"),
+        segment === "dist-runtime" || segment === "node_modules" || segment.startsWith("aurotrone@"),
     ) ||
-    (oIndex > 0 && ["tmp", "temp"].includes(lower[oIndex - 1]!))
+    (aurotroneIndex > 0 && ["tmp", "temp"].includes(lower[aurotroneIndex - 1]!))
   );
 }
 function extractBundledSkillRelativeSegments(cachedPath: string): string[] | undefined {
@@ -240,7 +240,7 @@ function loadSessionStoreForSnapshotScan(storePath: string): Record<string, Sess
 }
 
 type SessionSnapshotScanOptions = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 };
 

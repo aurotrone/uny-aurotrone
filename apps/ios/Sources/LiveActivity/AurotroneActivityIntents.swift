@@ -4,9 +4,9 @@ import Foundation
 /// Answers the activity's buttons in the app's process. The widget only declares the intents; the
 /// app installs the handler at launch, so the extension never touches the Gateway.
 @MainActor
-enum OActivityIntentRouter {
+enum AurotroneActivityIntentRouter {
     enum Command: Equatable {
-        case approval(id: String, decision: OActivityDecision)
+        case approval(id: String, decision: AurotroneActivityDecision)
         case toggleMute
         case endCall
         case stopWork(sessionKey: String)
@@ -21,7 +21,7 @@ enum OActivityIntentRouter {
 }
 
 /// Allow once or Deny from the island or the Lock Screen. Works only after the iPhone is unlocked.
-struct OActivityApprovalIntent: LiveActivityIntent {
+struct AurotroneActivityApprovalIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Respond to approval"
     static let isDiscoverable = false
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
@@ -34,45 +34,45 @@ struct OActivityApprovalIntent: LiveActivityIntent {
 
     init() {}
 
-    init(approvalID: String, decision: OActivityDecision) {
+    init(approvalID: String, decision: AurotroneActivityDecision) {
         self.approvalID = approvalID
         self.decision = decision.rawValue
     }
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        if let decision = OActivityDecision(rawValue: self.decision) {
-            await OActivityIntentRouter.perform(.approval(id: self.approvalID, decision: decision))
+        if let decision = AurotroneActivityDecision(rawValue: self.decision) {
+            await AurotroneActivityIntentRouter.perform(.approval(id: self.approvalID, decision: decision))
         }
         return .result()
     }
 }
 
-struct OActivityMuteIntent: LiveActivityIntent {
+struct AurotroneActivityMuteIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Mute or unmute"
     static let isDiscoverable = false
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        await OActivityIntentRouter.perform(.toggleMute)
+        await AurotroneActivityIntentRouter.perform(.toggleMute)
         return .result()
     }
 }
 
-struct OActivityEndCallIntent: LiveActivityIntent {
+struct AurotroneActivityEndCallIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "End call"
     static let isDiscoverable = false
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        await OActivityIntentRouter.perform(.endCall)
+        await AurotroneActivityIntentRouter.perform(.endCall)
         return .result()
     }
 }
 
 /// One of the question's two choices, sent as if tapped on the card in the chat. Works only after
 /// the iPhone is unlocked.
-struct OActivityAnswerIntent: LiveActivityIntent {
+struct AurotroneActivityAnswerIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Answer question"
     static let isDiscoverable = false
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
@@ -92,14 +92,14 @@ struct OActivityAnswerIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        await OActivityIntentRouter.perform(
+        await AurotroneActivityIntentRouter.perform(
             .answerQuestion(id: self.questionID, optionNumber: self.optionNumber))
         return .result()
     }
 }
 
 /// Stops the work the call started. The call stays on.
-struct OActivityStopWorkIntent: LiveActivityIntent {
+struct AurotroneActivityStopWorkIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Stop"
     static let isDiscoverable = false
 
@@ -116,18 +116,18 @@ struct OActivityStopWorkIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        await OActivityIntentRouter.perform(.stopWork(sessionKey: self.sessionKey))
+        await AurotroneActivityIntentRouter.perform(.stopWork(sessionKey: self.sessionKey))
         return .result()
     }
 }
 
 /// The URL a tap on the activity opens: the session it shows.
-enum OActivityLink {
+enum AurotroneActivityLink {
     static let host = "live-activity"
 
     static func url(sessionKey: String) -> URL? {
         var components = URLComponents()
-        components.scheme = Bundle.main.object(forInfoDictionaryKey: "OURLScheme") as? String ?? "aurotrone"
+        components.scheme = Bundle.main.object(forInfoDictionaryKey: "AurotroneURLScheme") as? String ?? "aurotrone"
         components.host = self.host
         components.queryItems = [URLQueryItem(name: "session", value: sessionKey)]
         return components.url

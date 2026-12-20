@@ -349,7 +349,7 @@ impl QuickChatState {
             vec![serde_json::json!({
                 "role": "assistant",
                 "content": [],
-                "oAbort": {"aborted": true, "runId": run_id},
+                "aurotroneAbort": {"aborted": true, "runId": run_id},
             })]
         };
         if result.side_question || !result.completed_run() {
@@ -610,7 +610,7 @@ struct RecoveryPosition<'a> {
 }
 
 fn recovery_position(message: &Value) -> Result<RecoveryPosition<'_>, String> {
-    let metadata = &message["__o"];
+    let metadata = &message["__aurotrone"];
     let position = &metadata["transcriptPosition"];
     let id = metadata["id"].as_str().filter(|id| !id.is_empty());
     let source = position["source"]
@@ -714,7 +714,7 @@ fn reject_incomplete_history_message(message: &Value) -> Result<(), String> {
         text == "[chat.history omitted: message too large]"
             || text.starts_with("[chat.history unavailable:")
     };
-    if message["__o"]["truncated"].as_bool() == Some(true)
+    if message["__aurotrone"]["truncated"].as_bool() == Some(true)
         || message["content"].as_str().is_some_and(placeholder)
         || message["text"].as_str().is_some_and(placeholder)
         || message["content"].as_array().is_some_and(|blocks| {
@@ -761,7 +761,7 @@ fn is_completed_history_reply(message: &Value) -> bool {
     let transcript_only = (message["provider"] == "aurotrone"
         && message["model"] == "delivery-mirror")
         || matches!(
-            message["oDeliveryMirror"]["kind"].as_str(),
+            message["aurotroneDeliveryMirror"]["kind"].as_str(),
             Some(
                 "channel-final"
                     | "channel-final-suppressed"
@@ -770,7 +770,7 @@ fn is_completed_history_reply(message: &Value) -> bool {
             )
         );
     let stop_reason = message["stopReason"].as_str();
-    let terminal = match message.get("oAbort") {
+    let terminal = match message.get("aurotroneAbort") {
         Some(abort) => {
             message["provider"] == "aurotrone"
                 && message["model"] == "gateway-injected"
@@ -782,9 +782,9 @@ fn is_completed_history_reply(message: &Value) -> bool {
     };
     terminal
         && !transcript_only
-        && (message["__o"].get("mirrorOrigin").is_none()
-            || message["__o"]["runTerminal"] == true)
-        && message.get("oStreamFallback").is_none()
+        && (message["__aurotrone"].get("mirrorOrigin").is_none()
+            || message["__aurotrone"]["runTerminal"] == true)
+        && message.get("aurotroneStreamFallback").is_none()
         && !message["content"].as_array().is_some_and(|blocks| {
             blocks.iter().any(|block| {
                 matches!(
@@ -796,7 +796,7 @@ fn is_completed_history_reply(message: &Value) -> bool {
 }
 
 fn history_reply_keys(message: &Value) -> [Option<&Value>; 3] {
-    let metadata = &message["__o"];
+    let metadata = &message["__aurotrone"];
     [
         metadata.get("runId"),
         metadata.get("idempotencyKey"),
@@ -830,8 +830,8 @@ fn is_assistant_history_output(message: &Value) -> bool {
 fn is_history_failure_notice(message: &Value) -> bool {
     message["role"] == "custom"
         && message["customType"] == "run-failed-before-reply"
-        && message["oRunError"]["runId"].is_string()
-        && message["oRunError"]["summary"]
+        && message["aurotroneRunError"]["runId"].is_string()
+        && message["aurotroneRunError"]["summary"]
             .as_str()
             .is_some_and(|summary| !summary.trim().is_empty())
 }
@@ -845,7 +845,7 @@ fn allows_terminal_receipt_check(message: &Value, key: &str) -> bool {
     // A run ID identifies the source turn. An idempotency key identifies a write.
     // Only the two copies of the write key have to agree.
     let [run, metadata_key, message_key] = history_reply_keys(message);
-    let mirror = &message["oDeliveryMirror"];
+    let mirror = &message["aurotroneDeliveryMirror"];
     let source = mirror.get("sourceMessageId");
     if metadata_key.zip(message_key).is_some_and(|(a, b)| a != b)
         || [
@@ -855,8 +855,8 @@ fn allows_terminal_receipt_check(message: &Value, key: &str) -> bool {
             source,
             mirror.get("runId"),
             mirror.get("sourceTurnId"),
-            message["oAbort"].get("runId"),
-            message["oAutomation"].get("runId"),
+            message["aurotroneAbort"].get("runId"),
+            message["aurotroneAutomation"].get("runId"),
         ]
         .into_iter()
         .flatten()
@@ -875,21 +875,21 @@ fn allows_terminal_receipt_check(message: &Value, key: &str) -> bool {
         return true;
     }
 
-    let meta = &message["__o"];
+    let meta = &message["__aurotrone"];
     let display_capped = meta["truncated"] == true && meta["reason"] == "display-cap";
     if message["provider"] != "aurotrone" || !(intact || display_capped) {
         return false;
     }
     if message["model"] == "gateway-injected" {
         return is_completed_history_reply(message)
-            || message["oAbort"].get("runId").is_some();
+            || message["aurotroneAbort"].get("runId").is_some();
     }
     let Some(operation) = operation else {
         return false;
     };
-    let transcript = message["api"] == "o-transcript";
+    let transcript = message["api"] == "aurotrone-transcript";
     let delivery = message["model"] == "delivery-mirror";
-    if !(transcript || delivery) || message.get("oAbort").is_some() {
+    if !(transcript || delivery) || message.get("aurotroneAbort").is_some() {
         return false;
     }
     // A command reply encodes its input's command ID. A handoff failure's random
@@ -909,7 +909,7 @@ fn allows_terminal_receipt_check(message: &Value, key: &str) -> bool {
     let sourced = source.is_some()
         || mirror.get("sourceTurnId").is_some()
         || mirror.get("runId").is_some()
-        || message["oAutomation"].get("runId").is_some();
+        || message["aurotroneAutomation"].get("runId").is_some();
     command || notice || sourced
 }
 
@@ -936,7 +936,7 @@ fn reply_recovery_candidate(
             && recovery_identity_matches(
                 &[
                     message.get("idempotencyKey"),
-                    message["__o"].get("idempotencyKey"),
+                    message["__aurotrone"].get("idempotencyKey"),
                 ],
                 &user_key,
             )?
@@ -963,14 +963,14 @@ fn reply_recovery_candidate(
         let same_write = recovery_identity_matches(&keys[1..], &assistant_key)?;
         if failed {
             if !recovery_identity_matches(
-                &[message["oRunError"].get("runId"), keys[0]],
+                &[message["aurotroneRunError"].get("runId"), keys[0]],
                 key,
             )? {
                 continue;
             }
-        } else if same_write || message.get("oAbort").is_some() {
+        } else if same_write || message.get("aurotroneAbort").is_some() {
             // The saved partial names the stopped run and has a separate transcript write key.
-            let abort = &message["oAbort"];
+            let abort = &message["aurotroneAbort"];
             let same_run = recovery_identity_matches(&[abort.get("runId"), keys[0]], key)?;
             if !same_run && !same_write && !recovery_identity_matches(&keys, key)? {
                 continue;
@@ -978,7 +978,7 @@ fn reply_recovery_candidate(
             if abort["runId"] != key || !same_write || !is_completed_history_reply(message) {
                 return Err("Gateway history could not confirm the stopped reply.".into());
             }
-        } else if message["__o"].get("mirrorOrigin").is_some() {
+        } else if message["__aurotrone"].get("mirrorOrigin").is_some() {
             // Mirrored rows have their own write key; only the run ID identifies the turn.
             let [run, metadata_key, write_key] = keys;
             if run.and_then(Value::as_str) != Some(key) {
@@ -1004,7 +1004,7 @@ fn reply_recovery_candidate(
         // A projected commentary item and the final row can share the transcript ID.
         let identity = (
             position.id,
-            message["oStreamFallback"]["itemId"].as_str(),
+            message["aurotroneStreamFallback"]["itemId"].as_str(),
         );
         if let Some(previous) = identities.insert(identity, message) {
             if previous != message {
@@ -1034,7 +1034,7 @@ fn reply_recovery_candidate(
             .skip_while(|(position, _)| position.raw_seq <= anchor.raw_seq)
             .filter(|(_, message)| is_assistant_history_output(message))
             .all(|(_, message)| {
-                let mirror = &message["oDeliveryMirror"];
+                let mirror = &message["aurotroneDeliveryMirror"];
                 let references_turn = [
                     "sourceAssistantMessageId",
                     "sourceMessageId",
@@ -1627,12 +1627,25 @@ pub async fn quickchat_ready(
 }
 
 #[tauri::command]
-pub async fn quickchat_show_dashboard(webview: Webview, app: AppHandle) -> Result<(), String> {
+pub async fn quickchat_show_dashboard(
+    webview: Webview,
+    app: AppHandle,
+    state: State<'_, QuickChatState>,
+    run_id: Option<String>,
+) -> Result<(), String> {
     require_quickchat_webview(&webview)?;
+    let keep_reply = cfg!(target_os = "linux")
+        && run_id.is_some()
+        && state
+            .acknowledged_reply
+            .lock()
+            .map_err(|_| "Quick Chat reply is unavailable.")?
+            .as_ref()
+            .is_some_and(|run| run.side_question && run.run_id() == run_id.as_deref());
     let handle = app.clone();
     let (reply, result) = tokio::sync::oneshot::channel();
     app.run_on_main_thread(move || {
-        let _ = reply.send(crate::gateway_windows::show_primary(&handle));
+        let _ = reply.send(crate::gateway_windows::show_primary(&handle, !keep_reply));
     })
     .map_err(|error| error.to_string())?;
     result
@@ -1924,7 +1937,7 @@ mod tests {
             };
             if status == "ok" {
                 let expected = if is_error {
-                    json!({"role": "assistant", "content": [], "oRunError": {"summary": "323"}})
+                    json!({"role": "assistant", "content": [], "aurotroneRunError": {"summary": "323"}})
                 } else {
                     json!({"role": "assistant", "content": [{"type": "text", "text": "323"}]})
                 };
@@ -1935,7 +1948,7 @@ mod tests {
                     vec![json!({
                         "role": "assistant",
                         "content": [],
-                        "oAbort": {"aborted": true, "runId": run},
+                        "aurotroneAbort": {"aborted": true, "runId": run},
                     })]
                 );
             } else {
@@ -1975,7 +1988,7 @@ mod tests {
                 _ = fixture.request("chat.history") => panic!("Side answers cannot be recovered from history"),
             };
             let expected = if is_error {
-                json!({"role": "assistant", "content": [], "oRunError": {"summary": "Original side result"}})
+                json!({"role": "assistant", "content": [], "aurotroneRunError": {"summary": "Original side result"}})
             } else {
                 json!({"role": "assistant", "content": [{"type": "text", "text": "Original side result"}]})
             };
@@ -2032,7 +2045,7 @@ mod tests {
             .unwrap();
         let recovered = retry.await.unwrap().unwrap().recovered_messages.unwrap();
         assert_eq!(
-            recovered[0]["oAbort"],
+            recovered[0]["aurotroneAbort"],
             json!({"aborted": true, "runId": run})
         );
         assert!(state.retry_identity.lock().unwrap().is_none());
@@ -2088,7 +2101,7 @@ mod tests {
             if history == "tool" {
                 messages.push(history_record(
                     json!({
-                        "role": "assistant", "stopReason": "toolUse", "__o": {"runId": key},
+                        "role": "assistant", "stopReason": "toolUse", "__aurotrone": {"runId": key},
                         "content": [{"type": "text", "text": ""}, {"type": "toolCall", "name": "read", "id": "call"}],
                     }),
                     2,
@@ -2103,12 +2116,12 @@ mod tests {
                     "stopReason": "stop", "content": [{"type": "text", "text": "Separate post"}],
                 });
                 messages.push(history_record(post.clone(), 2));
-                post["__o"] = json!({"truncated": true, "reason": "display-cap"});
+                post["__aurotrone"] = json!({"truncated": true, "reason": "display-cap"});
                 messages.push(history_record(post, 3));
                 messages.push(history_reply("other-run", 4, "Another run's reply"));
                 messages.push(history_record(json!({
-                    "role":"assistant","provider":"aurotrone","api":"o-transcript","model":"delivery-mirror",
-                    "idempotencyKey":"independent-notice","oDeliveryMirror":{"kind":"plugin-notice","pluginId":"fixture","type":"update","data":{}},
+                    "role":"assistant","provider":"aurotrone","api":"aurotrone-transcript","model":"delivery-mirror",
+                    "idempotencyKey":"independent-notice","aurotroneDeliveryMirror":{"kind":"plugin-notice","pluginId":"fixture","type":"update","data":{}},
                     "stopReason":"stop","content":"A background notice",
                 }), 5));
                 messages.push(history_record(
@@ -2143,13 +2156,13 @@ mod tests {
                         "content":"Independent channel reply", "idempotencyKey":delivery_key,
                     });
                     if model == "command" {
-                        row["api"] = json!("o-transcript");
+                        row["api"] = json!("aurotrone-transcript");
                     } else {
-                        row["oDeliveryMirror"] =
+                        row["aurotroneDeliveryMirror"] =
                             json!({"kind":"channel-final","sourceMessageId":delivery_key});
                     }
                     if let Some(run) = source_run {
-                        row["__o"] = json!({"runId":run});
+                        row["__aurotrone"] = json!({"runId":run});
                     }
                     messages.push(history_record(row, seq));
                 }
@@ -2259,7 +2272,7 @@ mod tests {
                     let messages = messages.unwrap();
                     assert_eq!(messages.len(), 1);
                     assert_eq!(
-                        messages[0]["oAbort"],
+                        messages[0]["aurotroneAbort"],
                         json!({"aborted":true,"runId":run})
                     );
                     assert_eq!(messages[0]["content"], json!([]));
@@ -2280,7 +2293,7 @@ mod tests {
         ack.send(Ok(json!({"runId":key, "status":"ok"}))).unwrap();
         let handoff = history_record(
             json!({
-                "role":"assistant", "api":"o-transcript", "provider":"aurotrone", "model":"delivery-mirror",
+                "role":"assistant", "api":"aurotrone-transcript", "provider":"aurotrone", "model":"delivery-mirror",
                 "stopReason":"stop", "idempotencyKey":"tool-handoff:6bc210e0-f2cc-40dd-90f9-5ba97bd60350:undelivered",
                 "content":[{"type":"text","text":"The tool could not continue this conversation automatically."}],
             }),
@@ -2407,11 +2420,11 @@ mod tests {
     }
 
     fn history_record(mut message: Value, seq: u64) -> Value {
-        if message["__o"]["id"].is_null() {
-            message["__o"]["id"] = json!(format!("row-{seq}"));
+        if message["__aurotrone"]["id"].is_null() {
+            message["__aurotrone"]["id"] = json!(format!("row-{seq}"));
         }
-        message["__o"]["seq"] = json!(seq);
-        message["__o"]["transcriptPosition"] =
+        message["__aurotrone"]["seq"] = json!(seq);
+        message["__aurotrone"]["transcriptPosition"] =
             json!({"source": "transcript-generation-1", "rawSeq": seq * 2});
         message
     }
@@ -2420,7 +2433,7 @@ mod tests {
         history_record(
             json!({
                 "role": "user", "content": "hello", "idempotencyKey": format!("{key}:user"),
-                "__o": {"idempotencyKey": format!("{key}:user")},
+                "__aurotrone": {"idempotencyKey": format!("{key}:user")},
             }),
             seq,
         )
@@ -2430,7 +2443,7 @@ mod tests {
         history_record(
             json!({
                 "role": "assistant", "content": text, "stopReason": "stop",
-                "__o": {"runId": key},
+                "__aurotrone": {"runId": key},
             }),
             seq,
         )
@@ -2473,7 +2486,7 @@ mod tests {
                 json!([history_record(
                     json!({
                         "role": "assistant", "content": "partial",
-                        "__o": {"runId": key, "truncated": true, "reason": "display-cap"},
+                        "__aurotrone": {"runId": key, "truncated": true, "reason": "display-cap"},
                     }),
                     999
                 )]),
@@ -2523,7 +2536,7 @@ mod tests {
             json!({
                 "role": "assistant", "content": [{"type": "text", "text": "Final answer"}],
                 "stopReason": "stop",
-                "__o": {"id": "row-final", "idempotencyKey": key},
+                "__aurotrone": {"id": "row-final", "idempotencyKey": key},
             }),
             984,
         );
@@ -2545,8 +2558,8 @@ mod tests {
                 history_anchor(&key, 981),
                 history_record(
                     json!({
-                        "role": "assistant", "content": "Commentary", "__o": {"runId": key},
-                        "oStreamFallback": {"source": "segment", "itemId": "commentary-1"},
+                        "role": "assistant", "content": "Commentary", "__aurotrone": {"runId": key},
+                        "aurotroneStreamFallback": {"source": "segment", "itemId": "commentary-1"},
                     }),
                     983
                 ),
@@ -2631,7 +2644,7 @@ mod tests {
                     Some(reply)
                 } else {
                     let mut truncated = history_reply(&key, 3, "partial");
-                    truncated["__o"]["truncated"] = json!(true);
+                    truncated["__aurotrone"]["truncated"] = json!(true);
                     reply
                         .send(Ok(history_page(
                             json!([truncated]),
@@ -2811,8 +2824,8 @@ mod tests {
             if with_commentary {
                 let commentary = history_record(
                     json!({
-                        "role": "assistant", "__o": {"runId": key},
-                        "oStreamFallback": {"source": "segment", "itemId": "commentary"},
+                        "role": "assistant", "__aurotrone": {"runId": key},
+                        "aurotroneStreamFallback": {"source": "segment", "itemId": "commentary"},
                         "content": [{"type": "text", "text": "I checked the fixture note."}],
                     }),
                     2,
@@ -2822,7 +2835,7 @@ mod tests {
             }
             let blank_final = history_record(
                 json!({
-                    "role": "assistant", "__o": {"runId": key}, "stopReason": "stop",
+                    "role": "assistant", "__aurotrone": {"runId": key}, "stopReason": "stop",
                     "content": [{"type": "thinking", "thinking": "Reasoning"}, {"type": "text", "text": ""}],
                 }),
                 3,
@@ -2832,7 +2845,7 @@ mod tests {
             history.push(history_record(
                 json!({
                     "role": "assistant", "content": "[chat.history omitted: message too large]",
-                    "__o": {"truncated": true, "reason": "oversized"},
+                    "__aurotrone": {"truncated": true, "reason": "oversized"},
                 }),
                 4,
             ));
@@ -2859,8 +2872,8 @@ mod tests {
                     json!({
                         "role": "custom", "customType": "run-failed-before-reply",
                         "content": "The request failed.",
-                        "__o": {"runId": run},
-                        "oRunError": {"runId": run, "summary": "The request failed."},
+                        "__aurotrone": {"runId": run},
+                        "aurotroneRunError": {"runId": run, "summary": "The request failed."},
                     }),
                     seq,
                 )
@@ -2871,7 +2884,7 @@ mod tests {
                 let partial = history_record(
                     json!({
                         "role": "assistant", "content": "Partial reply",
-                        "__o": {"runId": "run"},
+                        "__aurotrone": {"runId": "run"},
                     }),
                     3,
                 );
@@ -2893,14 +2906,14 @@ mod tests {
             history_anchor(key, 1),
             history_record(
                 json!({
-                    "role": "user", "content": "Continue", "__o": {"steerTargetRunId": key},
+                    "role": "user", "content": "Continue", "__aurotrone": {"steerTargetRunId": key},
                 }),
                 2,
             ),
             history_record(
                 json!({
                     "role": "assistant", "content": [{"type": "text", "text": "[chat.history omitted: message too large]"}],
-                    "__o": {"truncated": true, "reason": "oversized"},
+                    "__aurotrone": {"truncated": true, "reason": "oversized"},
                 }),
                 3,
             ),
@@ -2914,7 +2927,7 @@ mod tests {
             history_record(
                 json!({
                     "role": "assistant", "content": text, "stopReason": "stop", "idempotencyKey": item,
-                    "__o": { "mirrorOrigin": "codex-app-server", "runId": "run", "idempotencyKey": item },
+                    "__aurotrone": { "mirrorOrigin": "codex-app-server", "runId": "run", "idempotencyKey": item },
                 }),
                 seq,
             )
@@ -2925,7 +2938,7 @@ mod tests {
         ];
         assert!(reply_recovery_candidate(&rows, "run").unwrap().is_none());
         let mut answer = row(3, "Answer", "thread:turn:answer");
-        answer["__o"]["runTerminal"] = json!(true);
+        answer["__aurotrone"]["runTerminal"] = json!(true);
         rows.push(answer);
         assert!(matches!(reply_recovery_candidate(&rows, "run").unwrap(),
             Some(HistoryRecovery::Complete(output)) if output == rows[1..]));
@@ -2935,8 +2948,8 @@ mod tests {
     fn history_identity_rejects_conflicts_and_preserves_distinct_commentary() {
         let key = "exact-run";
         for identity in [
-            json!({"__o": {"runId": key}}),
-            json!({"__o": {"idempotencyKey": key}}),
+            json!({"__aurotrone": {"runId": key}}),
+            json!({"__aurotrone": {"idempotencyKey": key}}),
             json!({"idempotencyKey": key}),
         ] {
             let mut message = identity;
@@ -2950,24 +2963,24 @@ mod tests {
             ));
         }
         for identity in [
-            json!({"__o": {"runId": key, "idempotencyKey": "different"}}),
-            json!({"__o": {"runId": key}, "idempotencyKey": "different"}),
-            json!({"__o": {"runId": format!("{key}:user")}}),
-            json!({"__o": {"id": key}}),
+            json!({"__aurotrone": {"runId": key, "idempotencyKey": "different"}}),
+            json!({"__aurotrone": {"runId": key}, "idempotencyKey": "different"}),
+            json!({"__aurotrone": {"runId": format!("{key}:user")}}),
+            json!({"__aurotrone": {"id": key}}),
             json!({"idempotencyKey": format!(" {key} ")}),
             json!({"idempotencyKey": "opaque-message-key"}),
-            json!({"provider":"aurotrone", "model":"delivery-mirror", "api":"o-transcript","idempotencyKey":"tool-write","oDeliveryMirror":{"kind":"message-tool-source-reply","toolCallId":"unattributed-call"}}),
-            json!({"provider":"aurotrone", "model":"delivery-mirror", "idempotencyKey":"outside-write","oDeliveryMirror":{"kind":"model-fallback","runId":key}}),
-            json!({"provider":"aurotrone", "model":"command", "api":"o-transcript", "idempotencyKey":format!(r#"command-reply:["webchat","","main","{key}"]:single"#)}),
-            json!({"provider":"aurotrone", "model":"delivery-mirror","oDeliveryMirror":{"kind":"channel-final","sourceMessageId":"peer"},"__o":{"runId":"other-run","idempotencyKey":"delivery-a"},"idempotencyKey":"delivery-b"}),
+            json!({"provider":"aurotrone", "model":"delivery-mirror", "api":"aurotrone-transcript","idempotencyKey":"tool-write","aurotroneDeliveryMirror":{"kind":"message-tool-source-reply","toolCallId":"unattributed-call"}}),
+            json!({"provider":"aurotrone", "model":"delivery-mirror", "idempotencyKey":"outside-write","aurotroneDeliveryMirror":{"kind":"model-fallback","runId":key}}),
+            json!({"provider":"aurotrone", "model":"command", "api":"aurotrone-transcript", "idempotencyKey":format!(r#"command-reply:["webchat","","main","{key}"]:single"#)}),
+            json!({"provider":"aurotrone", "model":"delivery-mirror","aurotroneDeliveryMirror":{"kind":"channel-final","sourceMessageId":"peer"},"__aurotrone":{"runId":"other-run","idempotencyKey":"delivery-a"},"idempotencyKey":"delivery-b"}),
             json!({"senderLabel": "Forwarded agent message"}),
-            json!({"provider":"aurotrone","model":"delivery-mirror","oDeliveryMirror":{"kind":"channel-final","sourceMessageId":key},"idempotencyKey":format!("channel-final:{key}:single")}),
-            json!({"provider":"aurotrone","model":"delivery-mirror","oDeliveryMirror":{"kind":"channel-final","sourceMessageId":"peer"},"idempotencyKey":format!("channel-final:{key}:single")}),
+            json!({"provider":"aurotrone","model":"delivery-mirror","aurotroneDeliveryMirror":{"kind":"channel-final","sourceMessageId":key},"idempotencyKey":format!("channel-final:{key}:single")}),
+            json!({"provider":"aurotrone","model":"delivery-mirror","aurotroneDeliveryMirror":{"kind":"channel-final","sourceMessageId":"peer"},"idempotencyKey":format!("channel-final:{key}:single")}),
             json!({"provenance":{"kind":"internal_system","sourceTool":"cron"}}),
-            json!({"__o": {"runId": "other-run"}, "idempotencyKey": key}),
+            json!({"__aurotrone": {"runId": "other-run"}, "idempotencyKey": key}),
             json!({"provider": "aurotrone", "model": "gateway-injected", "idempotencyKey": format!("{key}:assistant-media")}),
-            json!({"provider": "aurotrone", "model": "gateway-injected", "__o": {"truncated": true}}),
-            json!({"__o": {"truncated": true, "reason": "display-cap"}}),
+            json!({"provider": "aurotrone", "model": "gateway-injected", "__aurotrone": {"truncated": true}}),
+            json!({"__aurotrone": {"truncated": true, "reason": "display-cap"}}),
         ] {
             let mut message = identity;
             message["role"] = json!("assistant");
@@ -2989,12 +3002,12 @@ mod tests {
             let mut message = history_record(
                 json!({
                     "role": "assistant", "content": "equal text",
-                    "__o": {"id": id, "runId": key},
+                    "__aurotrone": {"id": id, "runId": key},
                 }),
                 seq,
             );
             if let Some(item) = item {
-                message["oStreamFallback"] = json!({"itemId": item, "source": "segment"});
+                message["aurotroneStreamFallback"] = json!({"itemId": item, "source": "segment"});
             } else {
                 message["stopReason"] = json!("stop");
             }
@@ -3012,7 +3025,7 @@ mod tests {
         for reason in ["display-cap", "oversized"] {
             assert!(reply_recovery_candidate(&[history_anchor(key, 1), history_reply(key, 2, "Earlier complete snapshot"), history_record(json!({
                 "role": "assistant", "content": "[chat.history omitted: message too large]",
-                "__o": {"idempotencyKey": key, "truncated": true, "reason": reason},
+                "__aurotrone": {"idempotencyKey": key, "truncated": true, "reason": reason},
             }), 3)], key).unwrap_err().contains("truncated"));
         }
     }
@@ -3039,16 +3052,16 @@ mod tests {
                     "role": "assistant", "content": [{"type": "text", "text": "Saved answer"}],
                     "api": "openai-responses", "provider": "aurotrone", "model": "gateway-injected",
                     "stopReason": "stop", "idempotencyKey": key,
-                    "__o": {"idempotencyKey": key},
+                    "__aurotrone": {"idempotencyKey": key},
                 }),
                 997,
             );
-            assert!(final_message["__o"].get("runId").is_none());
+            assert!(final_message["__aurotrone"].get("runId").is_none());
         }
         let commentary = history_record(
             json!({
-                "role": "assistant", "content": "Commentary", "__o": {"runId": key},
-                "oStreamFallback": {"source": "segment", "itemId": "commentary-a"},
+                "role": "assistant", "content": "Commentary", "__aurotrone": {"runId": key},
+                "aurotroneStreamFallback": {"source": "segment", "itemId": "commentary-a"},
             }),
             996,
         );
@@ -3061,11 +3074,11 @@ mod tests {
             "length" => messages[2]["stopReason"] = json!("length"),
             "missing-anchor" => {
                 messages[0]["idempotencyKey"] = json!("unrelated:user");
-                messages[0]["__o"]["idempotencyKey"] = json!("unrelated:user");
+                messages[0]["__aurotrone"]["idempotencyKey"] = json!("unrelated:user");
             }
             "late-media" => {
                 messages[0]["idempotencyKey"] = json!(format!("{key}:user:late-media"));
-                messages[0]["__o"]["idempotencyKey"] =
+                messages[0]["__aurotrone"]["idempotencyKey"] =
                     json!(format!("{key}:user:late-media"));
             }
             "user-run-id" => {
@@ -3073,24 +3086,24 @@ mod tests {
                     .as_object_mut()
                     .unwrap()
                     .remove("idempotencyKey");
-                messages[0]["__o"]
+                messages[0]["__aurotrone"]
                     .as_object_mut()
                     .unwrap()
                     .remove("idempotencyKey");
-                messages[0]["__o"]["runId"] = json!(key);
+                messages[0]["__aurotrone"]["runId"] = json!(key);
             }
             "anchor-conflict" => messages[0]["idempotencyKey"] = json!("different:user"),
             "assistant-conflict" => messages[1]["idempotencyKey"] = json!("different"),
             "commentary-only" => {
                 messages[2].as_object_mut().unwrap().remove("stopReason");
-                messages[2]["oStreamFallback"] =
+                messages[2]["aurotroneStreamFallback"] =
                     json!({"source": "segment", "itemId": "last"});
             }
             "transcript-only" => {
                 messages[2]["provider"] = json!("aurotrone");
                 messages[2]["model"] = json!("delivery-mirror");
             }
-            "wrong-final" => messages[2]["__o"]["runId"] = json!("other"),
+            "wrong-final" => messages[2]["__aurotrone"]["runId"] = json!("other"),
             "before-anchor" => {
                 messages = vec![
                     history_reply(&key, 990, "Before this user turn"),
@@ -3099,36 +3112,36 @@ mod tests {
             }
             "anchor-display-clipped" => {
                 messages[0]["content"] = json!("Long prompt\n...(truncated)...");
-                messages[0]["__o"]["truncated"] = json!(true);
-                messages[0]["__o"]["reason"] = json!("display-cap");
+                messages[0]["__aurotrone"]["truncated"] = json!(true);
+                messages[0]["__aurotrone"]["reason"] = json!("display-cap");
             }
-            "reply-truncated" => messages[2]["__o"]["truncated"] = json!(true),
+            "reply-truncated" => messages[2]["__aurotrone"]["truncated"] = json!(true),
             "placeholder" => {
                 messages[2]["content"] = json!("[chat.history omitted: message too large]");
             }
             "missing-position" => {
-                messages[0]["__o"]
+                messages[0]["__aurotrone"]
                     .as_object_mut()
                     .unwrap()
                     .remove("transcriptPosition");
             }
             "injected-aborted" => messages[2]["stopReason"] = json!("aborted"),
-            "injected-abort-marker" => messages[2]["oAbort"] = json!({"aborted": true}),
+            "injected-abort-marker" => messages[2]["aurotroneAbort"] = json!({"aborted": true}),
             "stopped" | "stopped-conflict" => {
                 let write = json!(format!("{key}:assistant"));
                 messages[2]["idempotencyKey"] = write.clone();
-                messages[2]["__o"]["idempotencyKey"] = write;
-                messages[2]["oAbort"] =
+                messages[2]["__aurotrone"]["idempotencyKey"] = write;
+                messages[2]["aurotroneAbort"] =
                     json!({"aborted": true, "origin": "rpc", "runId": key});
                 let run = if case == "stopped" {
                     key.as_str()
                 } else {
                     "other"
                 };
-                messages[2]["__o"]["runId"] = json!(run);
+                messages[2]["__aurotrone"]["runId"] = json!(run);
             }
             "injected-commentary" => {
-                messages[2]["oStreamFallback"] =
+                messages[2]["aurotroneStreamFallback"] =
                     json!({"source": "segment", "itemId": "injected-commentary"});
             }
             "injected-tool" => {
@@ -3138,10 +3151,10 @@ mod tests {
             }
             "injected-wrong-key" => {
                 messages[2]["idempotencyKey"] = json!("other-run");
-                messages[2]["__o"]["idempotencyKey"] = json!("other-run");
+                messages[2]["__aurotrone"]["idempotencyKey"] = json!("other-run");
             }
             "injected-provenance" => {
-                messages[2]["oDeliveryMirror"] = json!({"kind": "channel-final"});
+                messages[2]["aurotroneDeliveryMirror"] = json!({"kind": "channel-final"});
             }
             _ => {}
         }
@@ -3179,7 +3192,7 @@ mod tests {
             match case {
                 "source-drift" => {
                     for message in older["messages"].as_array_mut().unwrap() {
-                        message["__o"]["transcriptPosition"]["source"] =
+                        message["__aurotrone"]["transcriptPosition"]["source"] =
                             json!("transcript-generation-2");
                     }
                 }
@@ -3319,7 +3332,7 @@ mod tests {
             let (_, reply) = fixture.request("chat.history").await;
             let message = history_record(
                 json!({
-                    "role": "assistant", "content": "partial answer", "__o": {"runId": key},
+                    "role": "assistant", "content": "partial answer", "__aurotrone": {"runId": key},
                 }),
                 1000,
             );
@@ -3327,7 +3340,7 @@ mod tests {
                 "bytes" => history_page(
                     json!([{
                         "role": "assistant", "content": "x".repeat(RECOVERY_MAX_BYTES + 1),
-                        "__o": {"runId": key},
+                        "__aurotrone": {"runId": key},
                     }]),
                     "physical",
                     false,
@@ -3383,7 +3396,7 @@ mod tests {
             .expect("clock before Unix epoch")
             .as_nanos();
         std::env::temp_dir().join(format!(
-            "o-quickchat-{label}-{}-{unique}",
+            "aurotrone-quickchat-{label}-{}-{unique}",
             std::process::id()
         ))
     }

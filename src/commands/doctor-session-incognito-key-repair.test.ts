@@ -5,16 +5,16 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { listSessionEntriesCore as listEntries } from "../config/sessions/session-accessor.js";
 import { loadExactSessionEntryReadOnly as loadEntry } from "../config/sessions/session-accessor.sqlite-exact-read.js";
 import { deriveSessionPredicateColumns } from "../config/sessions/session-predicate-columns.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeOAgentDatabasesAsync as closeAgentDatabases,
-  closeOAgentDatabasesForTest as closeAgentHandles,
-  openOAgentDatabase as openAgentDatabase,
-  resolveOAgentSqlitePath as resolveAgentPath,
-} from "../state/o-agent-db.js";
-import { openOStateDatabase as openStateDatabase } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync as closeAgentDatabases,
+  closeAurotroneAgentDatabasesForTest as closeAgentHandles,
+  openAurotroneAgentDatabase as openAgentDatabase,
+  resolveAurotroneAgentSqlitePath as resolveAgentPath,
+} from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase as openStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { repairReservedIncognitoSessionKeys as repairKeys } from "./doctor-session-incognito-key-repair.js";
 import { sessionSqlFixture } from "./doctor-session-sqlite.sql.test-support.js";
@@ -39,7 +39,7 @@ afterEach(async () => {
 
 describe("doctor reserved incognito session key repair", () => {
   it("renames durable collisions and every key-bearing linkage idempotently", async () => {
-    const { stateDir, env } = createState("o-doctor-incognito-key-");
+    const { stateDir, env } = createState("aurotrone-doctor-incognito-key-");
     const database = openAgentDatabase({ agentId: "main", env });
     const sql = sessionSqlFixture(database.db);
     const secondaryDatabase = openAgentDatabase({ agentId: "work", env });
@@ -169,12 +169,12 @@ describe("doctor reserved incognito session key repair", () => {
     ]);
     expect(await repairKeys({ apply: true, cfg: {}, env })).toEqual({ found: 0, repaired: 0 });
     expect(
-      stateSql`SELECT scope FROM state_leases WHERE owner = 'o-doctor'`.get(),
+      stateSql`SELECT scope FROM state_leases WHERE owner = 'aurotrone-doctor'`.get(),
     ).toBeUndefined();
   });
 
   it("settles readers before returning a repair of a previously closed database", async () => {
-    const { stateDir, env } = createState("o-doctor-incognito-closed-");
+    const { stateDir, env } = createState("aurotrone-doctor-incognito-closed-");
     const database = openAgentDatabase({ agentId: "main", env });
     const sql = sessionSqlFixture(database.db);
     const oldKey = "agent:main:dashboard:incognito-closed";
@@ -194,11 +194,11 @@ describe("doctor reserved incognito session key repair", () => {
   it.each([false, true])(
     "resumes an interrupted repair from its journal (shared owner: %s)",
     async (shared) => {
-      const { stateDir, env } = createState("o-doctor-incognito-resume-");
+      const { stateDir, env } = createState("aurotrone-doctor-incognito-resume-");
       const sqlitePath = shared
         ? path.join(stateDir, "shared.sqlite")
         : resolveAgentPath({ agentId: "main", env });
-      const cfg: OConfig = shared
+      const cfg: AurotroneConfig = shared
         ? { agents: { entries: { beta: {} } }, session: { store: sqlitePath } }
         : {};
       const database = openAgentDatabase({
@@ -216,7 +216,7 @@ describe("doctor reserved incognito session key repair", () => {
       sql`INSERT INTO session_windows (session_id, session_key, session_scope, created_at, updated_at) VALUES ('session-old', ${oldKey}, 'conversation', 1, 1)`.run();
       sql`INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES (${newCollisionKey}, 'session-new', ${JSON.stringify({ sessionId: "session-new" })}, 1)`.run();
       sql`INSERT INTO session_windows (session_id, session_key, session_scope, created_at, updated_at) VALUES ('session-new', ${newCollisionKey}, 'conversation', 1, 1)`.run();
-      stateSql`INSERT INTO state_leases (scope, lease_key, owner, payload_json, created_at, updated_at) VALUES ('doctor-session-key-migration', 'reserved-incognito-v1', 'o-doctor', ${JSON.stringify(
+      stateSql`INSERT INTO state_leases (scope, lease_key, owner, payload_json, created_at, updated_at) VALUES ('doctor-session-key-migration', 'reserved-incognito-v1', 'aurotrone-doctor', ${JSON.stringify(
         {
           version: 1,
           renames: [{ from: oldKey, to: resumedKey }],
@@ -232,13 +232,13 @@ describe("doctor reserved incognito session key repair", () => {
           .map((row) => (row as { session_key: string }).session_key),
       ).toEqual([resumedKey, "agent:main:dashboard:legacy-incognito-new"].toSorted());
       expect(
-        stateSql`SELECT scope FROM state_leases WHERE owner = 'o-doctor'`.get(),
+        stateSql`SELECT scope FROM state_leases WHERE owner = 'aurotrone-doctor'`.get(),
       ).toBeUndefined();
     },
   );
 
   it("rewrites dense incognito references in bounded batches without changing payloads", async () => {
-    const { env } = createState("o-doctor-incognito-density-");
+    const { env } = createState("aurotrone-doctor-incognito-density-");
     const database = openAgentDatabase({ agentId: "main", env });
     const sql = sessionSqlFixture(database.db);
     const oldKey = "agent:main:dashboard:incognito-density";

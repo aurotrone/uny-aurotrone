@@ -25,8 +25,8 @@ it("does not warn when the managed service is unloaded", async () => {
 });
 
 it.each<{ platform: NodeJS.Platform; command: string }>([
-  { platform: "darwin", command: "Or: launchctl bootout gui/$UID/ai.o.work" },
-  { platform: "linux", command: "Or: systemctl --user stop o-gateway-work.service" },
+  { platform: "darwin", command: "Or: launchctl bootout gui/$UID/ai.aurotrone.work" },
+  { platform: "linux", command: "Or: systemctl --user stop aurotrone-gateway-work.service" },
   { platform: "win32", command: 'Or: schtasks /End /TN "Aurotrone Gateway (work)"' },
 ])("prints profile-aware $platform stop guidance", async ({ platform, command }) => {
   mockProcessPlatform(platform);

@@ -1,29 +1,29 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("Chat reply attribution")
 struct ChatReplyAttributionTests {
-    private func message(_ json: String) throws -> OChatMessage {
-        try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+    private func message(_ json: String) throws -> AurotroneChatMessage {
+        try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
     }
 
     private func person(_ id: String, _ name: String, _ text: String, messageID: String? = nil, extra: String = "")
-        throws -> OChatMessage
+        throws -> AurotroneChatMessage
     {
         let idField = messageID.map { #","id":"\#($0)""# } ?? ""
         return try self.message("""
-        {"role":"user","content":"\(text)","__o":{"senderIdentity":{"type":"profile","id":"\(id)"},\
+        {"role":"user","content":"\(text)","__aurotrone":{"senderIdentity":{"type":"profile","id":"\(id)"},\
         "senderName":"\(name)"\(idField)\(extra)}}
         """)
     }
 
-    private func agent(_ text: String, extra: String = "") throws -> OChatMessage {
+    private func agent(_ text: String, extra: String = "") throws -> AurotroneChatMessage {
         try self.message(#"{"role":"assistant","content":"\#(text)"\#(extra)}"#)
     }
 
-    private func lines(_ messages: [OChatMessage]) -> [UUID: ChatReplyLine] {
+    private func lines(_ messages: [AurotroneChatMessage]) -> [UUID: ChatReplyLine] {
         ChatReplyAttribution.lines(in: messages.map(ChatTranscriptRow.message))
     }
 
@@ -62,7 +62,7 @@ struct ChatReplyAttributionTests {
     func `an agent identity is not a person`() throws {
         let victor = try self.person("victor", "Victor", "Ship it")
         let forwarded = try self.message("""
-        {"role":"user","content":"Nightly digest","__o":{"senderIdentity":{"type":"agent","id":"cron"},\
+        {"role":"user","content":"Nightly digest","__aurotrone":{"senderIdentity":{"type":"agent","id":"cron"},\
         "senderName":"Cron"}}
         """)
         let answer = try self.agent("Noted.")
@@ -131,8 +131,8 @@ struct ChatReplyAttributionTests {
             "victor", "Victor", "Done",
             extra: #","id":"m-2","replyToId":"m-1","replyToPreview":{"text":"Earlier","senderLabel":"josh"}"#)
         let restored = try JSONDecoder().decode(
-            OChatMessage.self,
-            from: JSONEncoder().encode(#require(OChatSQLiteTranscriptCache.cacheableMessages([reply]).first)))
+            AurotroneChatMessage.self,
+            from: JSONEncoder().encode(#require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([reply]).first)))
         #expect(restored.sourceMetadata?.replyToId == "m-1")
         #expect(restored.sourceMetadata?.replyToPreview?.senderLabel == "josh")
     }

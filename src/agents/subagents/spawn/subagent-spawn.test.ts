@@ -1,5 +1,5 @@
 import os from "node:os";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import {
@@ -12,9 +12,9 @@ import {
   prepareSessionSourceAuthority,
   type PreparedSessionSourceAuthority,
 } from "../../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { DispatchGatewayMethodInProcessOptions } from "../../../gateway/server-plugin-in-process-dispatch.types.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { resolveUserPath } from "../../../utils.js";
 import { resolveSandboxRuntimeStatus } from "../../sandbox/runtime-status.js";
 import { installAcceptedSubagentGatewayMock } from "../../test-helpers/subagent-gateway.js";
@@ -197,7 +197,7 @@ describe("spawnSubagentDirect seam flow", () => {
       sandboxRequired: false,
     });
     hoisted.resolveAgentConfigMock.mockImplementation(
-      (cfg: OConfig, agentId: string) => cfg.agents?.entries?.[agentId],
+      (cfg: AurotroneConfig, agentId: string) => cfg.agents?.entries?.[agentId],
     );
     configOverride = createConfigOverride();
     installAcceptedSubagentGatewayMock(hoisted.callGatewayMock);
@@ -679,7 +679,7 @@ describe("spawnSubagentDirect seam flow", () => {
   it("shares pending child capacity between native and visible spawn paths", async ({ signal }) => {
     configureMain({ subagents: { maxChildrenPerAgent: 1 } });
     await expectSharedPendingSpawnCapacity({
-      config: configOverride as OConfig,
+      config: configOverride as AurotroneConfig,
       spawn,
       callGatewayMock: hoisted.callGatewayMock,
       countActiveRuns: hoisted.countActiveRunsForSessionMock,
@@ -738,7 +738,7 @@ describe("spawnSubagentDirect seam flow", () => {
   ] as const)(
     "inherits native child $source provenance without host session SQL ($required) with sandbox=$sandbox",
     async ({ required, source, sandbox }) => {
-      await withOTestState({ prefix: "o-spawn-required-parent-" }, async (state) => {
+      await withAurotroneTestState({ prefix: "aurotrone-spawn-required-parent-" }, async (state) => {
         const storePath = state.statePath("agents", "main", "sessions", "sessions.json");
         const parentSessionKey = "agent:main:main";
         const actor = { type: "human", source, id: "profile-native-creator" } as const;

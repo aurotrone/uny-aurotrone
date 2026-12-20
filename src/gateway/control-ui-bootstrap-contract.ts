@@ -6,11 +6,11 @@ export const CONTROL_UI_BOOTSTRAP_CONFIG_PATH = "/control-ui-config.json";
 export function matchesControlUiBootstrapConfigPath(pathname: string, basePath: string): boolean {
   return (
     pathname === `${basePath}${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}` ||
-    (basePath === "" && pathname === `/__o__${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}`)
+    (basePath === "" && pathname === `/__aurotrone__${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}`)
   );
 }
 
-export const CONTROL_UI_BOOTSTRAP_CONFIG_ATTRIBUTE = "data-o-bootstrap-config";
+export const CONTROL_UI_BOOTSTRAP_CONFIG_ATTRIBUTE = "data-aurotrone-bootstrap-config";
 
 export const CONTROL_UI_BOOTSTRAP_PROFILE_FRAGMENT_PARAM = "bootstrapProfile";
 export const CONTROL_UI_OWNER_BOOTSTRAP_PROFILE_HINT = "owner";
@@ -27,13 +27,13 @@ export const CONTROL_UI_OPERATOR_SCOPES = [
   "operator.pairing",
 ] as const;
 
-export const CONTROL_UI_BASE_PATH_ATTRIBUTE = "data-o-control-ui-base-path";
+export const CONTROL_UI_BASE_PATH_ATTRIBUTE = "data-aurotrone-control-ui-base-path";
 
-export const CONTROL_UI_TERMINAL_ENABLED_ATTRIBUTE = "data-o-terminal-enabled";
+export const CONTROL_UI_TERMINAL_ENABLED_ATTRIBUTE = "data-aurotrone-terminal-enabled";
 
-export const CONTROL_UI_ID_LABS_ATTRIBUTE = "data-o-id-enabled";
+export const CONTROL_UI_ID_LABS_ATTRIBUTE = "data-aurotrone-id-enabled";
 
-export const CONTROL_UI_ENVIRONMENT_ATTRIBUTE = "data-o-environment";
+export const CONTROL_UI_ENVIRONMENT_ATTRIBUTE = "data-aurotrone-environment";
 export const CONTROL_UI_ENVIRONMENT_COLORS = [
   "teal",
   "amber",
@@ -79,7 +79,7 @@ export type ControlUiBootstrapConfig = {
   automaticallyFetchFavicons?: boolean;
   chatBubblesEnabled?: boolean;
   audioRecordingsEnabled?: boolean;
-  oIdEnabled?: boolean;
+  aurotroneIdEnabled?: boolean;
   composerPredictionsEnabled?: boolean;
   seamColor?: string;
   environment?: ControlUiEnvironment;

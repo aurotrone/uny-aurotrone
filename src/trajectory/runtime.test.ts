@@ -25,13 +25,13 @@ import {
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  inspectOAgentDatabaseOwner,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  inspectAurotroneAgentDatabaseOwner,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { createLargeTrajectoryUsage } from "./export.test-helpers.js";
@@ -53,9 +53,9 @@ const tempDirs = createTempDirTracker();
 afterEach(async () => {
   vi.restoreAllMocks();
   vi.useRealTimers();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -113,7 +113,7 @@ function oversizedMessages() {
 
 async function createMarkerRecorder(maxRuntimeFileBytes?: number) {
   const storePath = path.join(
-    tempDirs.make("o-trajectory-runtime-"),
+    tempDirs.make("aurotrone-trajectory-runtime-"),
     "agents/main/sessions/sessions.json",
   );
   const target = {
@@ -248,7 +248,7 @@ describe("trajectory runtime", () => {
       usage: { input: 1, output: 2, total: 3 },
     });
     expect(runtimeRecorder.describeFlushState()).toContain("pendingRows=2");
-    const database = openOAgentDatabase(
+    const database = openAurotroneAgentDatabase(
       toDatabaseOptions(resolveSqliteReadScope({ sessionKey, storePath })),
     );
     const statements = trackSqliteStatementExecutions(
@@ -280,7 +280,7 @@ describe("trajectory runtime", () => {
   it.each(["committed", "uncommitted"])(
     "prepares a %s canonical target without caller-thread SQL",
     async (state) => {
-      const tempDir = tempDirs.make("o-trajectory-runtime-");
+      const tempDir = tempDirs.make("aurotrone-trajectory-runtime-");
       const storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
       const sessionKey = "agent:main:main";
       await replaceSessionEntry(
@@ -314,7 +314,7 @@ describe("trajectory runtime", () => {
   it.each(["caller-env", "cwd"] as const)(
     "keeps queued logical-agent trajectory writes on their captured shared store (%s)",
     async (change) => {
-      const callerRoot = tempDirs.make("o-trajectory-caller-root-");
+      const callerRoot = tempDirs.make("aurotrone-trajectory-caller-root-");
       const originalState = path.join(callerRoot, "state");
       const cwd = vi.spyOn(process, "cwd").mockReturnValue(callerRoot);
       try {
@@ -323,8 +323,8 @@ describe("trajectory runtime", () => {
           AUROTRONE_STATE_DIR: change === "cwd" ? "state" : originalState,
         };
         const capturedEnv = { ...env, AUROTRONE_STATE_DIR: originalState };
-        const otherState = tempDirs.make("o-trajectory-other-state-");
-        const storePath = path.join(tempDirs.make("o-shared-trajectory-"), "shared.sqlite");
+        const otherState = tempDirs.make("aurotrone-trajectory-other-state-");
+        const storePath = path.join(tempDirs.make("aurotrone-shared-trajectory-"), "shared.sqlite");
         await replaceSessionEntry(
           { agentId: "main", env: capturedEnv, sessionKey: "agent:main:unrelated", storePath },
           { sessionId: "unrelated", updatedAt: 1 },
@@ -347,11 +347,11 @@ describe("trajectory runtime", () => {
         );
         recorder.recordEvent("session.started");
         recorder.recordEvent("session.ended", { status: "success" });
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
         const entered = createDeferredCore();
         const release = createDeferredCore();
-        const reservation = runOAgentWorkerWrite(
+        const reservation = runAurotroneAgentWorkerWrite(
           { agentId: "main", env: capturedEnv, path: storePath },
           async () => {
             entered.resolve();
@@ -391,7 +391,7 @@ describe("trajectory runtime", () => {
             }),
           }),
         ]);
-        expect(inspectOAgentDatabaseOwner(storePath)).toMatchObject({
+        expect(inspectAurotroneAgentDatabaseOwner(storePath)).toMatchObject({
           status: "owned",
           agentId: "main",
         });
@@ -412,7 +412,7 @@ describe("trajectory runtime", () => {
   it.each(["marker", "requested key", "target agent", "stored session"] as const)(
     "rejects a conflicting %s",
     async (conflict) => {
-      const storePath = path.join(tempDirs.make("o-trajectory-runtime-"), "sessions.json");
+      const storePath = path.join(tempDirs.make("aurotrone-trajectory-runtime-"), "sessions.json");
       const target = {
         agentId: "main",
         sessionId: "session-1",

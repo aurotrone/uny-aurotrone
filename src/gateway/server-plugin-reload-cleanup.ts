@@ -1,5 +1,5 @@
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { createSubsystemLogger } from "../logging/subsystem.js";
@@ -230,7 +230,7 @@ export function createPluginReloadCleanup({
   const runLifecycleHooks = async (
     registry: PluginRegistry,
     start: boolean,
-    config: OConfig,
+    config: AurotroneConfig,
     pluginIds: ReadonlySet<string> = changedPluginIds,
   ) => {
     const hooks = createHookRunner(
@@ -263,7 +263,7 @@ export function createPluginReloadCleanup({
     );
   };
   const prepareRegistrationFailureCleanup =
-    (config: OConfig) =>
+    (config: AurotroneConfig) =>
     (registry: PluginRegistry, record: PluginRegistry["plugins"][number]) => {
       const stopHooks = registry.typedHooks.filter(
         (hook) => hook.pluginId === record.id && hook.hookName === "gateway_stop",
@@ -277,7 +277,7 @@ export function createPluginReloadCleanup({
     };
   const retireUnpublished = async (
     registry: PluginRegistry,
-    config: OConfig,
+    config: AurotroneConfig,
     services: PluginServicesHandle | undefined,
   ) => {
     const errors: unknown[] = [];

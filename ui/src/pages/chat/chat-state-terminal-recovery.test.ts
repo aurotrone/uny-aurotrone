@@ -34,7 +34,7 @@ describe("terminal reply recovery", () => {
     return {
       role: "user",
       content: [{ type: "text", text }],
-      __o: { id: "prompt-1", idempotencyKey: `${runId}:user`, seq },
+      __aurotrone: { id: "prompt-1", idempotencyKey: `${runId}:user`, seq },
     };
   }
 
@@ -54,12 +54,12 @@ describe("terminal reply recovery", () => {
   }
 
   const assistant = (text: string) => ({ role: "assistant", content: [{ type: "text", text }] });
-  const retired = (text: string) => ({ ...assistant(text), oDisplayContent: [] });
+  const retired = (text: string) => ({ ...assistant(text), aurotroneDisplayContent: [] });
   const reply = (runId: string, content: unknown) => ({
     role: "assistant",
     content,
     stopReason: "stop",
-    __o: { id: "reply-1", runId, seq: 2 },
+    __aurotrone: { id: "reply-1", runId, seq: 2 },
   });
   const transcript = (...turns: [role: string, text: string][]) =>
     turns.map(([role, text]) => ({ role, text }));
@@ -131,7 +131,7 @@ describe("terminal reply recovery", () => {
         assistant("Done").content,
       );
       const content = [
-        { type: "text", text: "Status", oStatusNotice: true },
+        { type: "text", text: "Status", aurotroneStatusNotice: true },
         { type: "thinking", thinking: "Pending" },
       ];
       const message = persisted ? reply(runId, content) : { role: "assistant", content };

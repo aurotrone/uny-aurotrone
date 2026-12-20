@@ -53,7 +53,7 @@ it("measures growth across a transcript notice between two replies", () => {
 
 it("measures only retained steps and places the latest boundary at the last user turn", () => {
   const prompt = { role: "user", content: "Again." };
-  const compact = { role: "custom", customType: "o.context-compaction" };
+  const compact = { role: "custom", customType: "aurotrone.context-compaction" };
   const before = [call(10, ["old"]), call(20, []), prompt, compact];
   const after = [call(30, ["kept"]), call(80, []), prompt, prompt, call(90, ["new"]), call(98, [])];
   for (const [messages, latestStart, tokens] of [

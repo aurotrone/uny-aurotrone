@@ -83,7 +83,7 @@ export const updateRunHandler: GatewayRequestHandler = async (request) => {
       const message =
         reason === "owner_required"
           ? `Only the Aurotrone owner can start an update from chat. ${formatCommandOwnerHint({ cfg: config, channel: requester.channel, accountId: requester.accountId, id: requester.senderId })}`
-          : "Updates from chat are disabled (commands.restart=false). Use the Aurotrone app or ask the Gateway operator to update O.";
+          : "Updates from chat are disabled (commands.restart=false). Use the Aurotrone app or ask the Gateway operator to update Aurotrone.";
       respond(true, {
         runId: null,
         ok: false,

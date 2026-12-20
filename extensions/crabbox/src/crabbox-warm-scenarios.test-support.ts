@@ -1,8 +1,8 @@
 import {
   resetPluginStateStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect } from "vitest";
 import { crabboxState, openWarmImageStore } from "./crabbox-state.test-support.js";
 import type {
@@ -21,7 +21,7 @@ export const commandArgs = (calls: CommandCall[], action: string) =>
 
 export async function closeWarmState(provider: { dispose(): Promise<void> }) {
   await provider.dispose();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 

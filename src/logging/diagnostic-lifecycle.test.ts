@@ -139,7 +139,7 @@ it.each(["stop", "abort"] as const)(
   "protects startup memory before diagnostics and stays quiet after %s",
   async (finish) => {
     const { clock, scheduler, events } = heartbeatFixture(true, 0);
-    const pressure = channel("o.memory.critical");
+    const pressure = channel("aurotrone.memory.critical");
     const critical = vi.fn();
     const readMemoryUsage = process.memoryUsage;
     const criticalRss = totalmem();
@@ -188,7 +188,7 @@ it.each(["stop", "abort"] as const)(
 
 it("keeps pressure sampling silent while reconciling diagnostic options", async () => {
   const { clock, scheduler, events } = heartbeatFixture(true);
-  const pressure = channel("o.memory.critical");
+  const pressure = channel("aurotrone.memory.critical");
   const critical = vi.fn();
   const workerSamples = vi.spyOn(workerCpu, "sampleTrackedWorkerMemory");
   const workerMessageSamples = vi.spyOn(workerMessages, "getWorkerMessageMetrics");

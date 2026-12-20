@@ -16,7 +16,7 @@ metadata:
       revision: 689e78df6a5d4ccc94dae4fc23d21109b0852cba
     - uri: https://github.com/aurotrone/aurotrone/blob/689e78df6a5d4ccc94dae4fc23d21109b0852cba/extensions/openai/realtime-voice-provider-factory.ts#L390
       revision: 689e78df6a5d4ccc94dae4fc23d21109b0852cba
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [openai]
   runtimes: [embedded]

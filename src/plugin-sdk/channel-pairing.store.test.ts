@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
 import { afterEach, expect, it, vi } from "vitest";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
@@ -32,7 +32,7 @@ afterEach(async () => {
 });
 
 function createPairingFixture() {
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-scoped-pairing-"));
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-scoped-pairing-"));
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   setLoggerOverride({
     level: "warn",

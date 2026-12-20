@@ -7,7 +7,7 @@ import { publishSqliteDatabaseAdmission } from "../../infra/sqlite-database-admi
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
 import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js";
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
 import { readSessionEntryCache } from "./session-accessor.sqlite-entry-cache.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
 import { hasSqliteSessionOwnerColumns } from "./session-accessor.sqlite-owner-projection.js";
@@ -164,7 +164,7 @@ export type SessionProbeOperations = {
 };
 
 function measureMainKeyLookupTraffic(path: string) {
-  const opened = openOAgentDatabaseReadOnly({ agentId: "main", path });
+  const opened = openAurotroneAgentDatabaseReadOnly({ agentId: "main", path });
   if (!opened.found) {
     throw new Error("Main-key traffic database is missing");
   }
@@ -215,7 +215,7 @@ export function createSqliteWorkerBackend(
   _input: unknown,
   context: { databasePath: string },
 ): SqliteWorkerBackend<SessionProbeOperations> {
-  const opened = openOAgentDatabaseReadOnly({ agentId: "main", path: context.databasePath });
+  const opened = openAurotroneAgentDatabaseReadOnly({ agentId: "main", path: context.databasePath });
   if (!opened.found) {
     throw new Error("Session probe database is missing");
   }

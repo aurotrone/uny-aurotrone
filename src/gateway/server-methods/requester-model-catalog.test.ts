@@ -7,7 +7,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import * as ownership from "../../agents/harness/session-runtime-ownership.js";
-import { resolveOPluginToolsForOptions } from "../../agents/o-plugin-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "../../agents/aurotrone-plugin-tools.js";
 import { prepareOperatorModelPolicy } from "../../agents/operator-model-policy.js";
 import * as preparedCatalog from "../../agents/prepared-model-catalog.js";
 import { copyPreparedModelRuntimeAuthBindings } from "../../agents/prepared-model-runtime-auth.js";
@@ -20,7 +20,7 @@ import {
   resolveSqliteScope,
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../../plugins/installed-plugin-index-policy.js";
 import { runPluginRegisterSyncInRegistry } from "../../plugins/loader-module-runtime.js";
@@ -39,11 +39,11 @@ import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gate
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { setPluginRuntimeLoadContext } from "../../plugins/runtime/load-context.js";
 import { resolvePluginRuntimeLoadContext } from "../../plugins/runtime/load-context.resolve.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
 import { activePlacement } from "../worker-environments/placement-suite.test-support.js";
@@ -70,7 +70,7 @@ async function fixture(
   run: (f: Awaited<ReturnType<typeof setup>>) => Promise<void>,
   missingAuth = false,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       layout: "state-only",
       prepareProfileCatalog: true,
@@ -86,7 +86,7 @@ async function fixture(
   );
 }
 
-function modelOwner(config: OConfig, key: string | undefined) {
+function modelOwner(config: AurotroneConfig, key: string | undefined) {
   return createChatMetadataOwner(
     config,
     ids[0]!,
@@ -180,7 +180,7 @@ async function setup(missingAuth: boolean) {
       setUserProfileRole(person.id, i ? "sol" : "luna");
       const sessionKey = "agent:main:" + person.id;
       const scope = { agentId: "main", sessionKey };
-      openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+      openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
       const save = async (sessionId = sessionKey) => {
         const patch = {
           sessionId,
@@ -495,7 +495,7 @@ it("uses requester catalogs through the real command and agent tool assembly cal
         JSON.stringify("unavailable"),
       );
       for (const admitted of [true, false]) {
-        const tools = resolveOPluginToolsForOptions({
+        const tools = resolveAurotronePluginToolsForOptions({
           resolvedConfig: config,
           options: {
             config,

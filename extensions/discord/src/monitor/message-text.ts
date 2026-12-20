@@ -4,9 +4,9 @@ import {
   joinChannelCommandSources,
   replaceChannelCommandSource,
   type ChannelCommandSource,
-} from "o/plugin-sdk/channel-inbound";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { findCodeRegions, isInsideCode } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { findCodeRegions, isInsideCode } from "aurotrone/plugin-sdk/text-chunking";
 import type { Message } from "../internal/discord.js";
 import {
   formatDiscordSnapshotAuthor,

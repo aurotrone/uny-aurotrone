@@ -1,5 +1,5 @@
-import type { QaBusMessage } from "o/plugin-sdk/qa-channel-protocol";
-import { extractToolPayload as extractQaToolPayload } from "o/plugin-sdk/tool-payload";
+import type { QaBusMessage } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
 import type { QaTransportState } from "./qa-transport.js";
 import type { QaScenarioDefinition } from "./scenario.js";
 import { waitForOutboundMessage } from "./suite-runtime-transport.js";

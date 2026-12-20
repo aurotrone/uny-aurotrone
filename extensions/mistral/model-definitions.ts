@@ -1,6 +1,6 @@
-import { readManifestProviderDefaultModelRef } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { readManifestProviderDefaultModelRef } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildMistralProvider } from "./provider-catalog.js";
 
 const MISTRAL_MANIFEST_CATALOG = manifest.modelCatalog.providers.mistral;

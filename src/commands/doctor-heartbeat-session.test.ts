@@ -1,13 +1,13 @@
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveLegacyHeartbeatSessionKey } from "./doctor-heartbeat-session.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createFixture() {
-  const root = tempDirs.make("o-doctor-heartbeat-session-");
+  const root = tempDirs.make("aurotrone-doctor-heartbeat-session-");
   const env = {
     HOME: path.join(root, "home"),
     AUROTRONE_HOME: path.join(root, "home", ".aurotrone"),
@@ -19,7 +19,7 @@ function createFixture() {
     XDG_STATE_HOME: path.join(root, "xdg", "state"),
     XDG_RUNTIME_DIR: path.join(root, "xdg", "runtime"),
   };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { ops: {} } },
     session: {
       mainKey: "work",

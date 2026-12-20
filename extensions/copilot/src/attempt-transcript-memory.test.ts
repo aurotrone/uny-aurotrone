@@ -1,6 +1,6 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { resetGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { resetGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createFixture,
@@ -52,11 +52,11 @@ describe("Copilot caller-owned transcript", () => {
     await journal.barrier("recall answer");
     const rows = transcriptMessages(manager.getEntries()).map(({ message }) => message);
     expect(rows.map((row) => row.role)).toEqual(["user", "assistant", "toolResult", "assistant"]);
-    expect(rows.filter((row) => Reflect.get(row, "__o")?.turnTainted === true)).toEqual([
+    expect(rows.filter((row) => Reflect.get(row, "__aurotrone")?.turnTainted === true)).toEqual([
       rows[2],
       rows[3],
     ]);
-    expect(rows[2]).not.toHaveProperty("__o.resultContentSource");
+    expect(rows[2]).not.toHaveProperty("__aurotrone.resultContentSource");
     bridge.detach();
   });
   it.each([false, true])(

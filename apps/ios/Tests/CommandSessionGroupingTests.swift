@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -11,7 +11,7 @@ struct CommandSessionGroupingTests {
         var invokedFallback = false
         await model.mutate(
             appModel: appModel,
-            request: OChatGatewayRequests.sessionGroupsDelete(name: "Projects"),
+            request: AurotroneChatGatewayRequests.sessionGroupsDelete(name: "Projects"),
             fallback: { _ in invokedFallback = true })
         #expect(!invokedFallback)
         #expect(model.failure != nil)
@@ -29,9 +29,9 @@ struct CommandSessionGroupingTests {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
             let sessions = [self.entry("uncataloged", category: "B", activity: 1)]
-            var requests: [OChatGatewayRequest] = []
+            var requests: [AurotroneChatGatewayRequest] = []
             var reads = 0
-            let connection = OSessionMenuConnection(
+            let connection = AurotroneSessionMenuConnection(
                 methods: ["sessions.groups.list", "sessions.groups.put"],
                 scopes: ["operator.write"],
                 isCurrent: { true },
@@ -50,9 +50,9 @@ struct CommandSessionGroupingTests {
             let offset = name == "B" ? -1 : 1
             await model.mutate(
                 appModel: appModel,
-                request: OChatGatewayRequests.sessionGroupsPut(names: ["B", "A"]),
+                request: AurotroneChatGatewayRequests.sessionGroupsPut(names: ["B", "A"]),
                 sessions: sessions,
-                catalogNames: { OChatSessionGroupCatalog.moving(name, by: offset, in: $0) },
+                catalogNames: { AurotroneChatSessionGroupCatalog.moving(name, by: offset, in: $0) },
                 fallback: { _ in Issue.record("Catalog mutation must not use the local fallback") })
             #expect(model.failure == nil)
             #expect(requests.map(\.method) == ["sessions.groups.list", "sessions.groups.list", "sessions.groups.put"])
@@ -191,9 +191,9 @@ struct CommandSessionGroupingTests {
         _ key: String,
         category: String? = nil,
         pinned: Bool = false,
-        activity: Double) -> OChatSessionEntry
+        activity: Double) -> AurotroneChatSessionEntry
     {
-        OChatSessionEntry(
+        AurotroneChatSessionEntry(
             key: key,
             kind: nil,
             displayName: nil,
@@ -279,8 +279,8 @@ struct SessionGroupMigrationTests {
         try await withUserDefaults([SessionGroupStore.defaultsKey: ["Research"]]) {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
-            var requests: [OChatGatewayRequest] = []
-            let connection = OSessionMenuConnection(
+            var requests: [AurotroneChatGatewayRequest] = []
+            let connection = AurotroneSessionMenuConnection(
                 methods: scenario == "legacy" ? [] : ["sessions.groups.list", "sessions.groups.put"],
                 scopes: scenario == "read-only" ? ["operator.read"] : ["operator.write"],
                 isCurrent: { true },
@@ -336,7 +336,7 @@ struct SessionGroupMigrationTests {
             let appModel = NodeAppModel()
             var current = true
             var methods: [String] = []
-            let connection = OSessionMenuConnection(
+            let connection = AurotroneSessionMenuConnection(
                 methods: ["sessions.groups.list", "sessions.groups.put"],
                 scopes: ["operator.write"],
                 isCurrent: { current },
@@ -369,7 +369,7 @@ struct SessionGroupMigrationTests {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
             let owner = appModel.chatViewModelOwnerID
-            let connection = OSessionMenuConnection(
+            let connection = AurotroneSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -383,7 +383,7 @@ struct SessionGroupMigrationTests {
             #expect(model.names(for: []) == ["Catalog Only"], "A dropped link must keep the catalog")
             #expect(model.usesCatalog)
 
-            let legacy = OSessionMenuConnection(
+            let legacy = AurotroneSessionMenuConnection(
                 methods: [],
                 scopes: ["operator.write"],
                 isCurrent: { true },
@@ -418,7 +418,7 @@ struct SessionGroupMigrationTests {
             let model = SessionGroupModel()
             #expect(model.collapsed == ["Kept", "group:Nested", "Gone"])
             let appModel = NodeAppModel()
-            let connection = OSessionMenuConnection(
+            let connection = AurotroneSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -443,7 +443,7 @@ struct SessionGroupMigrationTests {
         ]) {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
-            let connection = OSessionMenuConnection(
+            let connection = AurotroneSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -456,7 +456,7 @@ struct SessionGroupMigrationTests {
             #expect(SessionGroupStore.loadCollapsed() == ["Kept"])
 
             model.collapsed.insert("Gone")
-            let failed = OSessionMenuConnection(
+            let failed = AurotroneSessionMenuConnection(
                 methods: ["sessions.groups.list"],
                 scopes: ["operator.read"],
                 isCurrent: { true },
@@ -476,7 +476,7 @@ struct SessionGroupMigrationTests {
         await withUserDefaults([SessionGroupStore.defaultsKey: nil]) {
             let model = SessionGroupModel()
             let appModel = NodeAppModel()
-            let connection = OSessionMenuConnection(
+            let connection = AurotroneSessionMenuConnection(
                 methods: ["sessions.groups.list", "sessions.groups.rename"],
                 scopes: ["operator.write"],
                 isCurrent: { true },

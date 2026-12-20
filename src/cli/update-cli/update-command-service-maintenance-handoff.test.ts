@@ -58,7 +58,7 @@ function handoffService(home: string, overrides: Partial<GatewayService> = {}, p
     readRuntime: async () => ({
       status: "running",
       pid,
-      systemd: { managerUid: 2001, controlGroup: "/system.slice/o-gateway.service" },
+      systemd: { managerUid: 2001, controlGroup: "/system.slice/aurotrone-gateway.service" },
     }),
     ...overrides,
   });
@@ -177,7 +177,7 @@ it
               if (scenario.membership === "unknown") {
                 throw new Error("Fixture procfs inspection denied");
               }
-              return `0::/system.slice/o-gateway.service/${file === `/proc/${gatewayPid}/cgroup` ? "worker.service" : "caller"}`;
+              return `0::/system.slice/aurotrone-gateway.service/${file === `/proc/${gatewayPid}/cgroup` ? "worker.service" : "caller"}`;
             }
             return readFile(file, options);
           });
@@ -303,7 +303,7 @@ it.runIf(nativeHost).each(["inspect", "prepare"] as const)(
           systemd: {
             managerUid: 2001,
             tasksCurrent: 1,
-            controlGroup: "/system.slice/o-gateway.service",
+            controlGroup: "/system.slice/aurotrone-gateway.service",
           },
         }),
       });

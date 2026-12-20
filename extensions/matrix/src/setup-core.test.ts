@@ -1,4 +1,4 @@
-import type { ChannelSetupWizardAdapter } from "o/plugin-sdk/setup";
+import type { ChannelSetupWizardAdapter } from "aurotrone/plugin-sdk/setup";
 import { describe, expect, it, vi } from "vitest";
 import type { MatrixSetupInput } from "./setup-config.js";
 import { createMatrixSetupWizardProxy, matrixSetupAdapter } from "./setup-core.js";

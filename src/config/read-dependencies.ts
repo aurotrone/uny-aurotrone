@@ -1,7 +1,7 @@
 import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveChannelConfigActivationFacts } from "./channel-config-activation.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 type Reader = "metadata" | "sessions";
 type Dependency = Reader | "both" | "unknown";
@@ -17,7 +17,7 @@ const otherReaders = {
   ui: true,
   commands: true,
   skills: true,
-} as const satisfies Partial<Record<keyof OConfig, true>>;
+} as const satisfies Partial<Record<keyof AurotroneConfig, true>>;
 
 const dependencies: Record<string, Dependency> = {
   meta: "metadata",
@@ -59,7 +59,7 @@ const dependencies: Record<string, Dependency> = {
   surfaces: "unknown",
   proxy: "unknown",
   audit: "unknown",
-} satisfies Record<Exclude<keyof OConfig, keyof typeof otherReaders>, Dependency>;
+} satisfies Record<Exclude<keyof AurotroneConfig, keyof typeof otherReaders>, Dependency>;
 
 export function configPathAffectsReader(path: string, reader: Reader): boolean {
   if (!configPathAffectsConversation(path)) {
@@ -85,7 +85,7 @@ export function isConversationConfigChange(event: { event: string; payload?: unk
   );
 }
 
-export function projectConfigReadDependencies(config: OConfig, reader: Reader) {
+export function projectConfigReadDependencies(config: AurotroneConfig, reader: Reader) {
   const values = Object.fromEntries(
     Object.entries(config).filter(([root]) => configPathAffectsReader(root, reader)),
   );

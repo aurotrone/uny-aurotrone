@@ -1,9 +1,9 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.ui.chat.ChatTimelineItem
-import ai.o.app.ui.chat.buildTimeline
-import ai.o.app.ui.chat.prepareChatHistory
-import ai.o.app.ui.chat.splitChatAttachmentMessage
+import ai.aurotrone.app.ui.chat.ChatTimelineItem
+import ai.aurotrone.app.ui.chat.buildTimeline
+import ai.aurotrone.app.ui.chat.prepareChatHistory
+import ai.aurotrone.app.ui.chat.splitChatAttachmentMessage
 import androidx.room3.Room
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -181,7 +181,7 @@ class RoomChatTranscriptCacheTest {
       val controller =
         createChatController(transcriptCache = store, cacheScope = { ChatCacheScope("gateway-a", 1) }) { method, _ ->
           when (method) {
-            "chat.history" -> """{"sessionId":"session-1","sessionInfo":{"key":"main"},"messages":[{"role":"assistant","content":"older","usage":{"output":123}},{"role":"assistant","provider":"openai","model":"gpt-5.2","content":[{"type":"toolCall","id":"read-1","name":"read","arguments":{}}],"__o":{"id":"entry-2"}}]}"""
+            "chat.history" -> """{"sessionId":"session-1","sessionInfo":{"key":"main"},"messages":[{"role":"assistant","content":"older","usage":{"output":123}},{"role":"assistant","provider":"openai","model":"gpt-5.2","content":[{"type":"toolCall","id":"read-1","name":"read","arguments":{}}],"__aurotrone":{"id":"entry-2"}}]}"""
             "sessions.list" -> error("list unavailable")
             else -> emptyChatGatewayResponse(method)
           }
@@ -268,7 +268,7 @@ class RoomChatTranscriptCacheTest {
         createChatController(transcriptCache = store, cacheScope = { ChatCacheScope("gateway-a", 1) }) { method, _ ->
           when (method) {
             "chat.history" -> {
-              """{"sessionId":"session-1","messages":[{"role":"system","content":[],"__o":{"kind":"compaction"}}],"sessionInfo":{"key":"main","totalTokens":24700,"totalTokensFresh":true,"contextTokens":272000}}"""
+              """{"sessionId":"session-1","messages":[{"role":"system","content":[],"__aurotrone":{"kind":"compaction"}}],"sessionInfo":{"key":"main","totalTokens":24700,"totalTokensFresh":true,"contextTokens":272000}}"""
             }
 
             "sessions.list" -> {
@@ -642,8 +642,8 @@ class RoomChatTranscriptCacheTest {
         listOf(
           """["legacy one","legacy two"]""",
           """[{"type":"text","text":"structured legacy"}]""",
-          """{"content":[],"provenance":{"kind":"internal_system","sourceTool":"restart-sentinel"},"__o":{"kind":"compaction","id":"checkpoint-1","tokensBefore":42500.0,"tokensAfter":2000.0}}""",
-          """{"content":[],"provenance":{"kind":"internal_system"},"__o":{"kind":"compaction"}}""",
+          """{"content":[],"provenance":{"kind":"internal_system","sourceTool":"restart-sentinel"},"__aurotrone":{"kind":"compaction","id":"checkpoint-1","tokensBefore":42500.0,"tokensAfter":2000.0}}""",
+          """{"content":[],"provenance":{"kind":"internal_system"},"__aurotrone":{"kind":"compaction"}}""",
         )
       database.dao().insertMessages(
         encoded.mapIndexed { index, payload ->

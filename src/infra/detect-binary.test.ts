@@ -25,7 +25,7 @@ describe("detectBinary", () => {
   it.skipIf(process.platform === "win32")(
     "matches which for executable, non-executable, directory, and missing fixtures without spawning",
     async () => {
-      const root = tempDirs.make("o-binary-path-");
+      const root = tempDirs.make("aurotrone-binary-path-");
       fs.writeFileSync(path.join(root, "lane-n1-executable"), "", { mode: 0o755 });
       fs.writeFileSync(path.join(root, "lane-n1-not-executable"), "", { mode: 0o644 });
       fs.mkdirSync(path.join(root, "lane-n1-directory"));
@@ -53,11 +53,11 @@ describe("detectBinary", () => {
     },
   );
 
-  it.each(["aurotrone", "o.cmd", "o.custom"])(
+  it.each(["aurotrone", "aurotrone.cmd", "aurotrone.custom"])(
     "finds Windows PATH executable %s without spawning where.exe",
     async (name) => {
-      const root = tempDirs.make("o-binary-win-path-");
-      const file = path.join(root, name === "aurotrone" ? "o.cmd" : name);
+      const root = tempDirs.make("aurotrone-binary-win-path-");
+      const file = path.join(root, name === "aurotrone" ? "aurotrone.cmd" : name);
       fs.writeFileSync(file, "");
       vi.stubEnv("PATH", root);
       vi.stubEnv("PATHEXT", ".EXE;.CMD");
@@ -71,7 +71,7 @@ describe("detectBinary", () => {
   it.skipIf(process.platform === "win32")(
     "observes PATH installs and removals without stale discovery results",
     async () => {
-      const root = tempDirs.make("o-binary-refresh-");
+      const root = tempDirs.make("aurotrone-binary-refresh-");
       const file = path.join(root, "lane-n1-installed");
       vi.stubEnv("PATH", root);
       await expect(detectBinary("lane-n1-installed")).resolves.toBe(false);
@@ -87,7 +87,7 @@ describe("detectBinary", () => {
 describe("detectBinary explicit paths", () => {
   it("rejects a searchable directory without probing PATH", async () => {
     const { tmpdir } = await import("node:os");
-    const root = fs.mkdtempSync(path.join(tmpdir(), "o-binary-dir-"));
+    const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-binary-dir-"));
     try {
       await expect(detectBinary(root)).resolves.toBe(false);
       expect(runCommandWithTimeoutMock).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe("detectBinary explicit paths", () => {
     "observes execution-bit changes without a stale path cache",
     async () => {
       const { tmpdir } = await import("node:os");
-      const root = fs.mkdtempSync(path.join(tmpdir(), "o-binary-mode-"));
+      const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-binary-mode-"));
       const file = path.join(root, "tool");
       try {
         fs.writeFileSync(file, "#!/bin/sh\nexit 0\n", { mode: 0o644 });
@@ -120,7 +120,7 @@ describe("detectBinary explicit paths", () => {
     "accepts a file symlink but rejects directory and dangling symlinks",
     async () => {
       const { tmpdir } = await import("node:os");
-      const root = fs.mkdtempSync(path.join(tmpdir(), "o-binary-links-"));
+      const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-binary-links-"));
       try {
         const executable = path.join(root, "tool");
         const fileLink = path.join(root, "tool-link");
@@ -151,7 +151,7 @@ describe.skipIf(process.platform === "win32")("detectBinary POSIX path traversal
   it.each(["actual", "decoy"])(
     "matches which when a PATH symlink/.. targets an %s executable",
     async (location) => {
-      const root = tempDirs.make("o-detect-path-traversal-");
+      const root = tempDirs.make("aurotrone-detect-path-traversal-");
       const configured = path.join(root, "configured");
       const actual = path.join(root, "actual");
       fs.mkdirSync(configured);
@@ -184,7 +184,7 @@ describe.skipIf(process.platform === "win32")("detectBinary POSIX path traversal
     "does not erase an invalid executable suffix: %s",
     async (suffix) => {
       const { tmpdir } = await import("node:os");
-      const root = fs.mkdtempSync(path.join(tmpdir(), "o-binary-suffix-"));
+      const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-binary-suffix-"));
       try {
         const file = path.join(root, "tool");
         const link = path.join(root, "tool-link");
@@ -205,7 +205,7 @@ describe.skipIf(process.platform === "win32")("detectBinary POSIX path traversal
     "follows the filesystem parent of a symlink in a %s path",
     async (form) => {
       const { tmpdir } = await import("node:os");
-      const root = fs.mkdtempSync(path.join(tmpdir(), "o-binary-parent-"));
+      const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-binary-parent-"));
       try {
         const configured = path.join(root, "configured");
         const actual = path.join(root, "actual");
@@ -231,7 +231,7 @@ describe.skipIf(process.platform === "win32")("detectBinary POSIX path traversal
     "does not accept a lexical decoy when the filesystem target is %s",
     async (state) => {
       const { tmpdir } = await import("node:os");
-      const root = fs.mkdtempSync(path.join(tmpdir(), "o-binary-decoy-"));
+      const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-binary-decoy-"));
       try {
         const configured = path.join(root, "configured");
         const actual = path.join(root, "actual");

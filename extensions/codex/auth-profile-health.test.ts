@@ -3,23 +3,23 @@ import path from "node:path";
 import {
   loadAuthProfileStoreWithoutExternalProfiles,
   type AuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
-import type { HealthCheck, OConfig } from "o/plugin-sdk/health";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import type { HealthCheck, AurotroneConfig } from "aurotrone/plugin-sdk/health";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { registerCodexManagedAppServerDoctorChecks } from "./api.js";
 import plugin from "./index.js";
 
 const CHECK_ID = "codex/native-profile-recovery";
 const IMPORT_COMMAND = "aurotrone models auth login --provider openai --method oauth";
-const config: OConfig = {
+const config: AurotroneConfig = {
   auth: { profiles: { "openai:default": { provider: "openai", mode: "oauth" } } },
   agents: { entries: { main: {}, worker: {} } },
 };
@@ -43,7 +43,7 @@ function recoveryCheck() {
 const healthCheck = recoveryCheck();
 
 async function doctorState() {
-  const state = await createOTestState({ applyEnv: false });
+  const state = await createAurotroneTestState({ applyEnv: false });
   onTestFinished(() => state.cleanup());
   const detect = (cfg = config) =>
     healthCheck.detect({ mode: "fix", cfg, env: state.env, runtime });
@@ -99,7 +99,7 @@ it("reports missing agent-local profiles without importing native credentials, t
 
 it("reports an unreadable store separately from the retired native overlay", async () => {
   const { state, detect } = await doctorState();
-  await state.writeText("agents/worker/agent/o-agent.sqlite", "not sqlite");
+  await state.writeText("agents/worker/agent/aurotrone-agent.sqlite", "not sqlite");
   const findings = await detect();
   expect(findings).toEqual([
     warning("unreadable", "aurotrone doctor --fix"),

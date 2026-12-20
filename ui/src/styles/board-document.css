@@ -1,4 +1,4 @@
-o-board-document {
+aurotrone-board-document {
   position: fixed;
   inset: 0;
   display: block;
@@ -17,7 +17,7 @@ o-board-document {
   background: var(--bg);
 }
 
-o-board-document > .board-document {
+aurotrone-board-document > .board-document {
   flex-direction: column;
 }
 

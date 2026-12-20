@@ -3,7 +3,7 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
   FORCED_WORKER_ABANDONMENT_ERROR,
   type WorkerSessionPlacementRecord,

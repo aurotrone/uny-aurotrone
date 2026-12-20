@@ -1,27 +1,27 @@
 import { ChannelType, MessageType } from "discord-api-types/v10";
-import { createReplyToFanout, resolveOutboundSendDep } from "o/plugin-sdk/channel-outbound";
+import { createReplyToFanout, resolveOutboundSendDep } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   attachChannelToResult,
   type ChannelOutboundAdapter,
   createAttachedChannelResultAdapter,
-} from "o/plugin-sdk/channel-send-result";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
+} from "aurotrone/plugin-sdk/channel-send-result";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
 import {
   getReplyPayloadTtsSupplement,
   resolvePayloadMediaUrls,
   sendPayloadMediaSequenceOrFallback,
   sendTextMediaPayload,
-} from "o/plugin-sdk/reply-payload";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalStringifiedId,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { createDiscordActionGate } from "./accounts.js";
 import { formatDiscordApprovalDisplayValue } from "./approval-message-safety.js";
 import { isDiscordThreadChannelType } from "./channel-type.js";

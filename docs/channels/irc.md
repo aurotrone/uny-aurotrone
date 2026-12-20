@@ -27,7 +27,7 @@ aurotrone plugins install @aurotrone/irc
       host: "irc.example.com",
       port: 6697,
       tls: true,
-      nick: "o-bot",
+      nick: "aurotrone-bot",
       channels: ["#aurotrone"],
     },
   },

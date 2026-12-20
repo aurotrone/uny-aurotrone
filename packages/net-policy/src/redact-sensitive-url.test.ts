@@ -20,7 +20,7 @@ const proxyUrl = (value: string) => `https://outer.example/proxy/${value}`;
 const queryUrl = (value: string) => `https://outer.example/?next=${value}`;
 const exampleUrl = (value: string) => `https://example.com/${value}`;
 const botToken = "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcd";
-const mmsKey = `__o_mms_token_${"a".repeat(24)}`;
+const mmsKey = `__aurotrone_mms_token_${"a".repeat(24)}`;
 const credentials = "https://USER:PASS@inner.example/";
 const encodedScheme = "%68%74%74%70%73%3A%2F%2F";
 

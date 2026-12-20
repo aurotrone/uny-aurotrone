@@ -38,7 +38,7 @@ const {
   renderAssistantMessage,
   renderGroupedMessage,
 } = harness;
-const audio = (root: Element = harness.view) => root.querySelector("o-chat-audio-player");
+const audio = (root: Element = harness.view) => root.querySelector("aurotrone-chat-audio-player");
 const downloadHref = (root: Element) => attachmentDownload(root)?.getAttribute("href");
 
 describe("grouped chat attachments", () => {
@@ -73,7 +73,7 @@ describe("grouped chat attachments", () => {
   it("omits the reply strip when reply-to-current has no source", () => {
     renderAssistantMessage(
       createAssistantMessage("Reply", {
-        oDelivery: { replyToCurrent: true },
+        aurotroneDelivery: { replyToCurrent: true },
       }),
     );
     expectAbsent(".chat-reply-attribution");
@@ -186,7 +186,7 @@ describe("grouped chat attachments", () => {
     await waitForSolid(() =>
       expect(elementText(".chat-assistant-attachment-card--blocked")).toContain("Unavailable"),
     );
-    expectAbsent("o-chat-audio-player");
+    expectAbsent("aurotrone-chat-audio-player");
   });
 
   it("keeps server-rejected outside-allowed-folders media blocked", async () => {
@@ -204,7 +204,7 @@ describe("grouped chat attachments", () => {
     renderReactiveAssistant(
       () => createAssistantMessage(`Unavailable recording\nMEDIA:${source}`),
       {
-        resourceBasePath: "/o",
+        resourceBasePath: "/aurotrone",
         assistantAttachmentAuthToken: "session-token",
       },
     );
@@ -223,7 +223,7 @@ describe("grouped chat attachments", () => {
 
   it("stops checking when local assistant attachment metadata fetch stalls", async () => {
     vi.useFakeTimers();
-    const source = `/tmp/o/${crypto.randomUUID()}-stalled.txt`;
+    const source = `/tmp/aurotrone/${crypto.randomUUID()}-stalled.txt`;
     const fetchMock = stubFetch((_url: string, init?: RequestInit) => {
       const signal = expectDefined(init?.signal, "attachment request signal");
       return rejectWhenAborted<Response>(signal, () =>
@@ -231,7 +231,7 @@ describe("grouped chat attachments", () => {
       );
     });
     renderReactiveAssistant(() => createAssistantMessage(`Local document\nMEDIA:${source}`), {
-      resourceBasePath: "/o",
+      resourceBasePath: "/aurotrone",
     });
 
     const card = requireElement(".chat-assistant-attachment-card--compact", HTMLElement);
@@ -244,7 +244,7 @@ describe("grouped chat attachments", () => {
       download.tabIndex,
     ]).toEqual([null, "true", 0]);
 
-    const expectedMetaUrl = `/o/__o__/assistant-media?source=${encodeURIComponent(source)}&meta=1`;
+    const expectedMetaUrl = `/aurotrone/__aurotrone__/assistant-media?source=${encodeURIComponent(source)}&meta=1`;
     await vi.advanceTimersByTimeAsync(0);
     const [, fetchInit] = requireFetchCallForUrl(fetchMock, expectedMetaUrl);
     await advanceAttachments(30_001);
@@ -280,7 +280,7 @@ describe("grouped chat attachments", () => {
     expect(sidebarContent).not.toHaveProperty("src");
     expect(sidebarContent).toHaveProperty("sourceIdentity", source);
 
-    const panel = document.createElement("o-chat-detail-panel") as HTMLElement & {
+    const panel = document.createElement("aurotrone-chat-detail-panel") as HTMLElement & {
       content: unknown;
       attachmentRuntime: unknown;
       updateComplete: Promise<unknown>;
@@ -329,8 +329,8 @@ describe("grouped chat images", () => {
   }
 
   it("renders transcript image variants with their message identity and structured image blocks", async () => {
-    const firstSource = `/tmp/o/${crypto.randomUUID()}-first.png`;
-    const secondSource = `/tmp/o/${crypto.randomUUID()}-second.jpg`;
+    const firstSource = `/tmp/aurotrone/${crypto.randomUUID()}-first.png`;
+    const secondSource = `/tmp/aurotrone/${crypto.randomUUID()}-second.jpg`;
     const requested: (string | null)[][] = [];
     stubFetch(async (url: string, init?: RequestInit) => {
       const mediaUrl = new URL(url, "http://control.test");
@@ -342,10 +342,10 @@ describe("grouped chat images", () => {
 
     const renderUserMedia = (id: string, media: { path: string; contentType: string }[]) => {
       const rerender = () =>
-        renderGroupedMessage(createUserMessage("", { __o: { id, media } }), "user", {
+        renderGroupedMessage(createUserMessage("", { __aurotrone: { id, media } }), "user", {
           showToolCalls: false,
           sessionKey: "agent:main:transcript-images",
-          resourceBasePath: "/o",
+          resourceBasePath: "/aurotrone",
           assistantAttachmentAuthToken: "test-auth-token",
           mediaOwner: rerender,
         });
@@ -395,7 +395,7 @@ describe("grouped chat images", () => {
     renderAssistantMessage(
       createAssistantMessage([
         {
-          type: "o_pairing_qr",
+          type: "aurotrone_pairing_qr",
           image_url: "data:image/png;base64,cXJwbmc=",
           alt: "Aurotrone pairing QR code",
           expiresAtMs: Date.now() + 1_000,
@@ -429,7 +429,7 @@ describe("grouped chat images", () => {
 
     renderGroupedMessage(
       createUserMessage("", {
-        __o: { media: [{ path: source, contentType: "image/png" }] },
+        __aurotrone: { media: [{ path: source, contentType: "image/png" }] },
       }),
       "user",
       {
@@ -498,7 +498,7 @@ describe("grouped chat images", () => {
       expectSameOriginGet(init);
       const headers = new Headers(init?.headers);
       expect(headers.get("Authorization")).toBe("Bearer test-auth-token");
-      expect(headers.get("x-o-requester-session-key")).toBe("agent:main:main");
+      expect(headers.get("x-aurotrone-requester-session-key")).toBe("agent:main:main");
       if (deferEvictedRefetch && url === `/rosita${thumbnail(imageUrls[1]!)}`) {
         return new Promise<typeof response>((resolve) => {
           resolveEvictedRefetch = resolve;

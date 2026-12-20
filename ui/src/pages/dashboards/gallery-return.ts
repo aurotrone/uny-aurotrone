@@ -22,7 +22,7 @@ type GalleryReturn = {
   entry?: { anchor: DashboardReturnEntry; dashboardHistoryKey: string };
 };
 
-const historyKey = "oDashboardReturn";
+const historyKey = "aurotroneDashboardReturn";
 const maxSavedReturns = 32;
 const returns = new WeakMap<ApplicationContext, Map<string, GalleryReturn>>();
 let sequence = 0;

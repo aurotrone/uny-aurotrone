@@ -10,11 +10,11 @@ sidebarTitle: "The Lobster"
 
 When you open a new session in the [Control UI](/web/control-ui), a small lobster may visit the composer, look around, and make itself at home for a few minutes. Other critters sometimes pass through too.
 
-This is normal. This is O.
+This is normal. This is Aurotrone.
 
 ## What you are looking at
 
-Each new composer opening gets its own cast: color, size, assistant proportions, accessories, and personality stay stable while you type or change controls. Their bodies keep their natural proportions; some are small, some are large, and some have assistants that are frankly too big for them. Some nap constantly. Some never sit still. One of them waves a lot.
+Each new composer opening gets its own cast: color, size, auro proportions, accessories, and personality stay stable while you type or change controls. Their bodies keep their natural proportions; some are small, some are large, and some have auros that are frankly too big for them. Some nap constantly. Some never sit still. One of them waves a lot.
 
 Hover over a visitor and it will tell you its name.
 
@@ -91,4 +91,4 @@ Everything on this page happens locally in your browser: the randomness, the sch
 
 - [Control UI](/web/control-ui) - the dashboard the lobster wanders into
 - [Settings](/web/control-ui/settings#appearance-themes) - the Control UI Appearance panel that holds the visits and sounds toggles
-- [Aurotrone lore](/start/getting-started) - why there is a lobster at all
+- [Aurotrone lore](/start/lore) - why there is a lobster at all

@@ -6,13 +6,13 @@ import type {
 } from "@modelcontextprotocol/sdk/types.js";
 import type { SessionMcpStoreSource } from "../config/sessions/session-mcp-store-admission.js";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.types.js";
 import type { McpToolCatalog, McpToolCatalogDiagnostic } from "./agent-bundle-mcp-catalog.types.js";
 import type { AnyAgentTool } from "./tools/common.js";
 
 export type SessionMcpConfigReload = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   reloadPlugins?: boolean;
 };
@@ -124,7 +124,7 @@ export type SessionMcpRuntimeManager = {
     agentId?: string;
     workspaceDir: string;
     agentDir?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
     requesterSenderId?: string | null;
     assertRequesterCurrent?: () => void;

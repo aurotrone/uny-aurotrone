@@ -2,7 +2,7 @@ import {
   createProviderHttpError,
   formatProviderHttpErrorMessage,
   readProviderJsonResponse,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   DEFAULT_SEARCH_COUNT,
@@ -21,11 +21,11 @@ import {
   wrapWebContent,
   writeCachedSearchPayload,
   type SearchConfigRecord,
-} from "o/plugin-sdk/provider-web-search";
+} from "aurotrone/plugin-sdk/provider-web-search";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const MINIMAX_SEARCH_ENDPOINT_GLOBAL = "https://api.minimax.io/v1/coding_plan/search";
 const MINIMAX_SEARCH_ENDPOINT_CN = "https://api.minimaxi.com/v1/coding_plan/search";
@@ -78,7 +78,7 @@ function missingMiniMaxKeyPayload() {
   return {
     error: "missing_minimax_api_key",
     message: `web_search (minimax) needs a MiniMax Token Plan key or OAuth token. Run \`${formatCliCommand("aurotrone configure --section web")}\` to store it, or set MINIMAX_CODE_PLAN_KEY, MINIMAX_CODING_API_KEY, MINIMAX_OAUTH_TOKEN, or MINIMAX_API_KEY in the Gateway environment.`,
-    docs: "https://docs.o.ai/tools/web",
+    docs: "https://docs.aurotrone.ai/tools/web",
   };
 }
 

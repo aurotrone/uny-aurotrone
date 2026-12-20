@@ -1,11 +1,11 @@
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import {
-  openOAgentSqliteWorkerStoreV2,
-  captureOAgentDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-  type OAgentDatabaseExecution,
+  openAurotroneAgentSqliteWorkerStoreV2,
+  captureAurotroneAgentDatabaseExecution,
+  supportsAurotroneAgentDatabaseExecution,
+  type AurotroneAgentDatabaseExecution,
   type SqliteWorkerStore,
-} from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import { memoryCpuProcessEntrypoints } from "./manager-cpu-entrypoints.js";
 import type { MemoryDatabaseAdmission } from "./manager-database-admission.js";
 import { MemoryIndexRevisionConflictError } from "./manager-db-kernel.js";
@@ -33,11 +33,11 @@ type PublicationRunner = <T>(
 ) => Promise<T | undefined>;
 
 export async function initializePublishedMemory(
-  options: Parameters<typeof openOAgentSqliteWorkerStoreV2>[0],
+  options: Parameters<typeof openAurotroneAgentSqliteWorkerStoreV2>[0],
   schema: MemoryPublicationOperations["schema.admit"]["input"] | undefined,
   assertCurrent: () => void,
 ) {
-  const worker = await openOAgentSqliteWorkerStoreV2<MemoryPublicationOperations>(
+  const worker = await openAurotroneAgentSqliteWorkerStoreV2<MemoryPublicationOperations>(
     options,
     { version: 2, assertCurrent },
     {
@@ -61,16 +61,16 @@ export async function initializePublishedMemory(
 }
 
 export async function withPublishedMemoryExecution(
-  options: Parameters<typeof openOAgentSqliteWorkerStoreV2>[0] | undefined,
+  options: Parameters<typeof openAurotroneAgentSqliteWorkerStoreV2>[0] | undefined,
   source: MemoryDatabaseAdmission["identity"],
   run: () => Promise<void>,
 ): Promise<void> {
-  let execution: OAgentDatabaseExecution | undefined;
-  if (options && supportsOAgentDatabaseExecution(options)) {
+  let execution: AurotroneAgentDatabaseExecution | undefined;
+  if (options && supportsAurotroneAgentDatabaseExecution(options)) {
     if (!source) {
       throw new Error("Memory publication requires its live file owner");
     }
-    execution = captureOAgentDatabaseExecution(options, {
+    execution = captureAurotroneAgentDatabaseExecution(options, {
       expectedIdentity: {
         kind: "file",
         physicalIdentity: source.identity,

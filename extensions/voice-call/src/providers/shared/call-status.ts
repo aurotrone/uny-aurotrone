@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { EndReason } from "../../types.js";
 
 const TERMINAL_PROVIDER_STATUS_TO_END_REASON = new Map<string, EndReason>([

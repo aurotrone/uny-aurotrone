@@ -20,7 +20,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("keeps best-effort vacuum admission quiet while still reclaiming on the next pass", () => {
-  const pathname = path.join(dirs.make("o-wal-reclamation-diagnostics-"), "agent.sqlite");
+  const pathname = path.join(dirs.make("aurotrone-wal-reclamation-diagnostics-"), "agent.sqlite");
   const writer = new DatabaseSync(pathname);
   configureSqlitePreSchemaPragmas(writer);
   const maintenance = configureSqliteWalMaintenance(writer, {

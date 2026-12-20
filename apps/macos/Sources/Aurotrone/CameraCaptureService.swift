@@ -1,7 +1,7 @@
 import AVFoundation
 import CoreGraphics
 import Foundation
-import OKit
+import AurotroneKit
 import OSLog
 
 actor CameraCaptureService {
@@ -43,7 +43,7 @@ actor CameraCaptureService {
     }
 
     func snap(
-        facing: OCameraFacing,
+        facing: AurotroneCameraFacing,
         maxWidth: Int?,
         quality: Double?,
         deviceId: String?,
@@ -113,7 +113,7 @@ actor CameraCaptureService {
     }
 
     func clip(
-        facing: OCameraFacing,
+        facing: AurotroneCameraFacing,
         durationMs: Int?,
         includeAudio: Bool,
         deviceId: String?) async throws -> (path: String, durationMs: Int, hasAudio: Bool)
@@ -127,11 +127,11 @@ actor CameraCaptureService {
         }
 
         let tmpMovURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-camera-\(UUID().uuidString).mov")
+            .appendingPathComponent("aurotrone-camera-\(UUID().uuidString).mov")
         defer { try? FileManager().removeItem(at: tmpMovURL) }
 
         let outputURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-camera-\(UUID().uuidString).mp4")
+            .appendingPathComponent("aurotrone-camera-\(UUID().uuidString).mp4")
         let logger = self.logger
         let recordedURL = try await CameraCapturePipelineSupport.withWarmMovieSession(
             options: CameraMovieSessionOptions(

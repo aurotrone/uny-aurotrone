@@ -121,7 +121,7 @@ function isPackageActivationHelperBuild(record: PackageActivationRecord): boolea
 }
 
 const REINSTALL_NEXT_STEP =
-  "reinstall aurotrone with your package manager (https://docs.o.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), then run aurotrone update, which retires the superseded operation";
+  "reinstall aurotrone with your package manager (https://docs.aurotrone.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), then run aurotrone update, which retires the superseded operation";
 
 export function inspectResumablePackagePublication(
   journal: Pick<PackageActivationJournal, "inspectRemount">,

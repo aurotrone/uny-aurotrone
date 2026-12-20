@@ -22,7 +22,7 @@ import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
 import { applyMergePatch, createMergePatch, mergePatchConflicts } from "../config/merge-patch.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { stripPendingPluginInstallRecords } from "../plugins/install-record-commit.js";
 import { createPluginCache } from "../plugins/plugin-cache.js";
@@ -384,9 +384,9 @@ async function verifyAndActivateCandidate(
     stripPendingPluginInstallRecords(prepared),
     patchOptions,
   );
-  const selectModel: (config: OConfig, previousConfig: OConfig) => OConfig =
+  const selectModel: (config: AurotroneConfig, previousConfig: AurotroneConfig) => AurotroneConfig =
     params.kind === "existing-model"
-      ? (config: OConfig) => config
+      ? (config: AurotroneConfig) => config
       : await createSystemAgentModelSelectionUpdater({
           model: staged.modelRef,
           ...(staged.modelTarget ? { modelTarget: staged.modelTarget } : {}),
@@ -395,11 +395,11 @@ async function verifyAndActivateCandidate(
           runtimeInDefaults: !params.agentId && !hasResolvedRosterBeforeMigrations(snapshot),
           ...(staged.authProfileId ? { authProfileId: staged.authProfileId } : {}),
         });
-  const buildCandidate = (base: OConfig) => {
+  const buildCandidate = (base: AurotroneConfig) => {
     let patched = base;
     if (!isRecord(providerPatch) || Object.keys(providerPatch).length > 0) {
       // SAFETY: The patch is derived from typed configs and preserves their config shape.
-      patched = applyMergePatch(base, providerPatch, patchOptions) as OConfig;
+      patched = applyMergePatch(base, providerPatch, patchOptions) as AurotroneConfig;
     }
     const selected = params.selectModel === false ? patched : selectModel(patched, base);
     return staged.pendingPluginInstalls
@@ -408,7 +408,7 @@ async function verifyAndActivateCandidate(
   };
   const candidate = buildCandidate(cfg);
   const sourceCandidate = buildCandidate(source);
-  const candidateRouteConfig = (config: OConfig) =>
+  const candidateRouteConfig = (config: AurotroneConfig) =>
     params.selectModel === false ? selectModel(config, config) : config;
   const { generation, metadata } = await prepareSetupVerificationGeneration(
     ctx,
@@ -422,7 +422,7 @@ async function verifyAndActivateCandidate(
     pluginMetadataPlugins: metadata.plugins,
   };
   const requestedAgentId = params.agentId ? routeAgentId : undefined;
-  const project = async (config: OConfig, sourceConfig: OConfig) => {
+  const project = async (config: AurotroneConfig, sourceConfig: AurotroneConfig) => {
     const projection = await projectInferenceRoute(
       materializeRuntimeConfig(config, { manifestRegistry: { plugins: [...metadata.plugins] } }),
       requestedAgentId,
@@ -438,9 +438,9 @@ async function verifyAndActivateCandidate(
       models: { ...projection.models, providers: Object.fromEntries(providers) },
     };
   };
-  const projectRoute = (config: OConfig, sourceConfig: OConfig) =>
+  const projectRoute = (config: AurotroneConfig, sourceConfig: AurotroneConfig) =>
     project(candidateRouteConfig(config), candidateRouteConfig(sourceConfig));
-  const resolveRoute = (config: OConfig, currentSnapshot = snapshot) =>
+  const resolveRoute = (config: AurotroneConfig, currentSnapshot = snapshot) =>
     resolveSystemAgentConfiguredRouteFromConfig(
       candidateRouteConfig(config),
       requestedAgentId,
@@ -661,7 +661,7 @@ async function verifyAndActivateCandidate(
       write: async (_candidate, { writeOptions, captureUndo }) => {
         const { transformConfigWithPendingPluginInstalls: transform } =
           await import("../plugins/install-record-commit.js");
-        const captureFileUndo = (base: ConfigFileSnapshot, written: OConfig) =>
+        const captureFileUndo = (base: ConfigFileSnapshot, written: AurotroneConfig) =>
           captureUndo(
             captureSetupInferenceFileUndo(
               {
@@ -715,7 +715,7 @@ async function verifyAndActivateCandidate(
     const after = await readSnapshot().catch(() => null);
     try {
       await appendSystemAgentAuditEntry({
-        operation: "o.setup",
+        operation: "aurotrone.setup",
         summary: "Verified an AI access candidate through Aurotrone setup",
         configPath: after?.path ?? snapshot.path,
         configHashBefore: hashConfigRaw(snapshot.raw),

@@ -1,11 +1,11 @@
 import type { SessionCreatedActor } from "../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { decideChannelOwnerPrincipal } from "../gateway/operator-admission.js";
 import { readCanonicalUserChannelIdentityProfileId } from "../state/user-channel-identity-operations.js";
 import type { CronStoredJob } from "./types.js";
 
 export async function resolveCronCreatorActor(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   job: Pick<CronStoredJob, "toolsAllowProvenance">,
   actor: SessionCreatedActor | undefined,
 ): Promise<SessionCreatedActor | undefined> {

@@ -2,7 +2,7 @@ import { resolveNonNegativeIntegerOption } from "@aurotrone/normalization-core/n
 import type { CyberAccessProgram } from "../../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import { formatThinkingLevels } from "../../../auto-reply/thinking.js";
 import type { InternalSessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { FastMode } from "../../../shared/fast-mode.js";
 import type { ResolvedAgentConfig } from "../../agent-scope-config.js";
 import { splitTrailingAuthProfile } from "../../model-ref-profile.js";
@@ -33,7 +33,7 @@ export function splitModelRef(ref?: string) {
 }
 
 export function resolveConfiguredSubagentRunTimeoutSeconds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runTimeoutSeconds?: number;
 }) {
   return resolveNonNegativeIntegerOption(
@@ -43,7 +43,7 @@ export function resolveConfiguredSubagentRunTimeoutSeconds(params: {
 }
 
 export async function resolveSubagentModelAndThinkingPlan(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   targetAgentId: string;
   requesterAgentConfig?: ResolvedAgentConfig;
   targetAgentConfig?: ResolvedAgentConfig;

@@ -1,15 +1,15 @@
-import { resolveConfiguredAcpBindingRecord } from "o/plugin-sdk/acp-binding-resolve-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveConfiguredAcpBindingRecord } from "aurotrone/plugin-sdk/acp-binding-resolve-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { whatsappPlugin } from "./channel.js";
 
-function createCfg(peerId: string, peerKind: "direct" | "group"): OConfig {
+function createCfg(peerId: string, peerKind: "direct" | "group"): AurotroneConfig {
   const runtime = {
     type: "acp",
     acp: { agent: "codex", backend: "acpx", cwd: "/workspace/sandboxed-agent", mode: "oneshot" },
@@ -27,7 +27,7 @@ function createCfg(peerId: string, peerKind: "direct" | "group"): OConfig {
         },
       },
     ],
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 describe("WhatsApp configured ACP bindings", () => {

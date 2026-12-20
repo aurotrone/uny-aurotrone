@@ -112,7 +112,7 @@ async function inspect() {
   return result();
 }
 async function capture(runId = firstId) {
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const manifest = {
     schemaVersion: 2,
     kind: "update-recovery",
@@ -360,7 +360,7 @@ it.each([
   "durable-binding",
 ])("refuses %s without hiding normal status", async (fault) => {
   const c = await capture(
-    fault === "canary-manifest" ? "o-update-canary-aB12cD" : undefined,
+    fault === "canary-manifest" ? "aurotrone-update-canary-aB12cD" : undefined,
   );
   const malformed = fault.startsWith("malformed-") || fault === "canary-manifest";
   if (malformed) {
@@ -542,7 +542,7 @@ it("reports one failed set as unresolved and multiple failed sets as ambiguous",
   expect(unresolved.nextAction).toContain(c.manifestPath);
   expect(unresolved.nextAction).toMatch(/preserve current state/i);
   expect(unresolved.nextAction).toContain(
-    "https://docs.o.ai/cli/update/repair-and-recovery#original-state-captures",
+    "https://docs.aurotrone.ai/cli/update/repair-and-recovery#original-state-captures",
   );
   expect(unresolved.message).toMatch(/retained original.*manual inspection/i);
   for (const guidance of [unresolved.nextAction, unresolved.message]) {
@@ -658,7 +658,7 @@ it("validates forward resolution against retained generations without writing", 
       artifact: {
         rootIdentity: "1:2",
         module: "doctor.js",
-        entry: "o.mjs",
+        entry: "aurotrone.mjs",
         inventorySha256: "b".repeat(64),
         executableIdentity: "1:3",
         executableSha256: "c".repeat(64),

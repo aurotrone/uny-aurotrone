@@ -12,18 +12,18 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { SECRET_STORE_VALUE_MAX_BYTES } from "../secrets/store/secret-store-validation-error.js";
 import {
-  executeExistingOStateRead,
-  withExistingOStateDatabaseReadOnly,
-} from "./o-state-db-readonly.js";
-import { ensureSecretStoreSchema } from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+  executeExistingAurotroneStateRead,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "./aurotrone-state-db-readonly.js";
+import { ensureSecretStoreSchema } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
-import { captureOStateReadWorkerContext } from "./o-state-worker-context.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 import { personalCredentialPublication } from "./user-model-account-authority.js";
 import { isUserModelAuthProfileId, parseUserModelAuthProfileId } from "./user-model-account-id.js";
 import {
@@ -248,10 +248,10 @@ function accountSummary(authProfileId: string, value: string, links: UserModelLi
 
 export function listUserModelAccounts(
   params: { profileId: string; cursor?: string },
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): { accounts: UserModelAccount[]; nextCursor?: string } {
   return (
-    withExistingOStateDatabaseReadOnly(({ db }) => {
+    withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
       const owner = requireOwner(db, params.profileId);
       if (!tableExists(db, "secret_store_entries")) {
         return { accounts: [] };
@@ -289,9 +289,9 @@ export function listUserModelAccounts(
 
 export function readUserModelAccountSummary(
   params: { profileId: string; authProfileId: string },
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UserModelAccount | undefined {
-  return withExistingOStateDatabaseReadOnly(
+  return withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) => readUserModelAccountSummaryInDatabase(db, params),
     options,
   );
@@ -342,9 +342,9 @@ export function readUserModelAccountSelectionInDatabase(
 
 export function readUserModelAuthProfile(
   authProfileId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UserModelAuthProfile | undefined {
-  return withExistingOStateDatabaseReadOnly(
+  return withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) =>
       readPersonalCatalogProfilesInDatabase(db, { profileId: authProfileId }).profiles[
         authProfileId
@@ -376,13 +376,13 @@ export function readPersonalCatalogProfilesInDatabase(
 export function updateUserModelAuthProfile(
   authProfileId: string,
   update: (profile: UserModelAuthProfile) => boolean,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   admit?: (
     operation: { stage: "transaction" } | { stage: "commit"; profile: UserModelAuthProfile },
   ) => void,
 ): boolean {
   admit?.({ stage: "transaction" });
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const owner = credentialOwner(db, authProfileId);
       const record = owner ? readProfile(db, owner, authProfileId) : undefined;
@@ -444,12 +444,12 @@ export function connectUserModelAccount(
     assertCurrent: (stage: "transaction" | "commit") => void;
     replacement?: { id: string; credential: AuthProfileCredential };
   },
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): { authProfileId: string; links: UserProfileAuthLink[] } {
   const credential = credentialSchema.parse(params.credential);
   const replacement = params.replacement;
   params.assertCurrent("transaction");
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const owner = requireOwner(db, params.ownerProfileId);
       if (owner !== params.ownerProfileId) {
@@ -476,9 +476,9 @@ export function connectUserModelAccount(
 export function readSelectedUserModelAccount(
   profileId: string,
   provider: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): { id: string; credential: AuthProfileCredential } | undefined {
-  return withExistingOStateDatabaseReadOnly(({ db }) => {
+  return withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
     const owner = requireOwner(db, profileId);
     const id = readLinks(db, owner).links[provider]?.authProfileId;
     const profile =
@@ -491,10 +491,10 @@ export function readSelectedUserModelAccount(
 
 export function listUserProfileAuthLinks(
   profileId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UserProfileAuthLink[] {
   return (
-    withExistingOStateDatabaseReadOnly(
+    withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) => listUserProfileAuthLinksInDatabase(db, profileId),
       options,
     ) ?? []
@@ -516,18 +516,18 @@ const userProfileAuthLinks = new Map<
 
 export async function listUserProfileAuthLinksAsync(
   profileId: string,
-  options: Pick<OStateDatabaseOptions, "path" | "env"> & {
-    context?: OStateWorkerContext;
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
+    context?: AurotroneStateWorkerContext;
   } = {},
 ): Promise<UserProfileAuthLink[]> {
-  const context = options.context ?? captureOStateReadWorkerContext(options);
+  const context = options.context ?? captureAurotroneStateReadWorkerContext(options);
   const key = JSON.stringify([context.admission.databasePath, profileId]);
   const cached = userProfileAuthLinks.get(key);
   if (cached?.isCurrent()) {
     return cached.links.map((link) => Object.assign({}, link));
   }
   const isCurrent = captureUserProfileModelAccountLinksAuthority(context.admission, profileId);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.links", profileId },
     { context, current: true, preferIndependentWarmRead: true },
@@ -541,12 +541,12 @@ export async function listUserProfileAuthLinksAsync(
 
 export function renameUserProfileAuthLinks(
   profileIdMap: ReadonlyMap<string, string>,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): number {
   if (profileIdMap.size === 0) {
     return 0;
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       if (!tableExists(db, "secret_store_entries")) {
         return 0;
@@ -613,10 +613,10 @@ export function setUserProfileAuthLink(
     authProfileId: string;
     assertCurrent?: (stage: "transaction" | "commit") => void;
   },
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UserProfileAuthLink[] {
   params.assertCurrent?.("transaction");
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const owner = requireOwner(db, params.profileId);
       const record = readLinks(db, owner);
@@ -642,10 +642,10 @@ export function setUserProfileAuthLink(
 
 export function clearUserProfileAuthLink(
   params: Omit<Parameters<typeof setUserProfileAuthLink>[0], "authProfileId">,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UserProfileAuthLink[] {
   params.assertCurrent?.("transaction");
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const owner = requireOwner(db, params.profileId);
       const record = readLinks(db, owner);

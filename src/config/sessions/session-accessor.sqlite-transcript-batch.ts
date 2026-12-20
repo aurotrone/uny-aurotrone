@@ -4,7 +4,7 @@ import {
   withSqliteDatabaseWriteScope,
   withoutSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { preserveSessionEntryCacheAcrossWrite } from "./session-accessor.sqlite-entry-cache.js";
 import type { ResolvedTranscriptScope } from "./session-accessor.sqlite-scope.js";
@@ -36,7 +36,7 @@ import {
 } from "./transcript-payload.js";
 
 export function createTranscriptAppendBatch(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   events: Iterable<TranscriptEvent, unknown, boolean>,
   options: Omit<TranscriptAppendOptions, "onProjectionReconcileNeeded">,
@@ -195,7 +195,7 @@ export function createTranscriptAppendBatch(
 }
 
 export function insertTranscriptRowsWithoutProjectionInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   rows: readonly TranscriptInsertRow[],
   reservedMessageIdempotencyKeys: ReadonlySet<string> = new Set(),

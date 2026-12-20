@@ -115,7 +115,7 @@ it.each([
   [plugin, plugin],
 ] as const)("normalizes approval metadata without command text: %j", (metadata, expected) => {
   expectNormalized(
-    { "com.o.approval": { ...approval, ...metadata } },
+    { "com.aurotrone.approval": { ...approval, ...metadata } },
     { approval: { ...approval, ...expected } },
   );
 });

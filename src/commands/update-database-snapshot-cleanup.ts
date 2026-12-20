@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveRequiredHomeDir, resolveUserPath } from "../infra/home-dir.js";
 import { hasSymbolicLinkInDirectoryPath } from "../infra/session-sqlite-migration-manifest.js";
@@ -128,7 +128,7 @@ export function collectUpdateDatabaseSnapshots(params: {
 
 export async function discardDatabaseSnapshotServerCaptures(
   directory: string,
-  config: OConfig,
+  config: AurotroneConfig,
 ): Promise<void> {
   const exports: string[] = [];
   const visit = (current: string) => {

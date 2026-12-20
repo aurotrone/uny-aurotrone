@@ -503,8 +503,8 @@ one-shot CLI and Doctor processes may use the synchronous PostgreSQL bridge.
 Connections share four I/O services per process; inherited worker endpoints
 connect directly to those services. A bridge deadline resets the entire assigned
 service with an unknown outcome, rather than only the caller's connection. See
-[PostgreSQL topology](https://docs.aurotrone.eu.cc/gateway/postgresql#when-to-use-postgresql) and
-[timeout and recovery behavior](https://docs.aurotrone.eu.cc/gateway/postgresql#updates-and-schema-migrations).
+[PostgreSQL topology](https://docs.aurotrone.ai/gateway/postgresql#when-to-use-postgresql) and
+[timeout and recovery behavior](https://docs.aurotrone.ai/gateway/postgresql#updates-and-schema-migrations).
 An unset role still refuses main-thread access. Interactive onboarding and
 `setup` (including `crestodian`) keep the CLI role through their prompts and
 local setup console. Any Gateway they start runs in a separate process with
@@ -517,7 +517,7 @@ Each `openEngineStore` caller supplies `inspectSqlite()` with explicit
 whether an engine switch is safe. See
 [`admission-scope.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/database-engine/admission-scope.ts),
 [`open.ts`](https://github.com/aurotrone/aurotrone/blob/main/src/infra/database-engine/open.ts),
-and [PostgreSQL operator guide](https://docs.aurotrone.eu.cc/gateway/postgresql#backup-and-restore).
+and [PostgreSQL operator guide](https://docs.aurotrone.ai/gateway/postgresql#backup-and-restore).
 
 The [generated inventory](worker-access-inventory.md)
 classifies static call sites, not observed query counts:
@@ -560,7 +560,7 @@ while explicitly process-lived physical facts remain in descriptor custody.
 Reopen identifies the file and installs those facts into a new active generation.
 Replacement files also require new admission; migration and repair owners publish
 replacement facts after committed DDL. Doctor and explicit verification retain
-their checks. See [integrity admission](https://docs.aurotrone.eu.cc/reference/database-schemas/integrity-and-recovery).
+their checks. See [integrity admission](https://docs.aurotrone.ai/reference/database-schemas/integrity-and-recovery).
 
 Reopening an agent's host compatibility handle reuses its retained worker's
 preparation. Closing that handle alone does not request another worker schema
@@ -848,7 +848,7 @@ original age across turns; after five minutes it can start in the next idle gap
 without another quiet period. Running turns still take priority, and a pass yields
 between bounded source batches. Search reads the last indexed state; it does not
 flush pending transcript indexing. The active turn already has its conversation
-context. See [built-in memory freshness](https://docs.aurotrone.eu.cc/concepts/memory-builtin) for timing,
+context. See [built-in memory freshness](https://docs.aurotrone.ai/concepts/memory-builtin) for timing,
 shutdown, and restart catch-up, and
 [`manager-session-sync-ops.ts`](https://github.com/aurotrone/aurotrone/blob/main/extensions/memory-core/src/memory/manager-session-sync-ops.ts)
 for scheduling ownership.
@@ -923,7 +923,7 @@ Those operations require exclusive offline or startup maintenance custody.
 Startup and Doctor reuse a valid canonical receipt without querying pending rows again.
 Physical integrity admission remains valid independently of session readiness.
 The schema 25 migration seeds every existing node before admission; see
-[session writer validation](https://docs.aurotrone.eu.cc/reference/database-schemas/agent-schema-history#canonical-writer-validation).
+[session writer validation](https://docs.aurotrone.ai/reference/database-schemas/agent-schema-history#canonical-writer-validation).
 
 Inbound session metadata and last-route changes use closed entry operations. The
 Gateway prepares plugin-owned group and origin facts once; the writer merges
@@ -1341,7 +1341,7 @@ after its stable-release migration period.
 
 Bundled accepted-input completion writes use the async pending-input owner. The
 deprecated synchronous recorder still commits before returning through
-December 31, 2026. [Migrate completion callbacks](https://docs.aurotrone.eu.cc/plugins/sdk-migration/sqlite-async#sessionmanager-extension-persistence-and-replay)
+December 31, 2026. [Migrate completion callbacks](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#sessionmanager-extension-persistence-and-replay)
 before the first January 2027 stable release. Public receipt reads, catalog pages
 and titles, terminal fallback-model reads, and durable
 post-lifecycle counts use the existing read workers. Catalog pages retain raw
@@ -1956,7 +1956,7 @@ Bundled run-start callbacks use `onPreparedAgentRunStart` and its required
 transcript facts, prepared asynchronously by the runtime. The released
 `onAgentRunStart` callback remains supported through December 31, 2026.
 Missing facts can trigger a synchronous watermark read. See the
-[release notice requirements](https://docs.aurotrone.eu.cc/plugins/sdk-migration/removal-timeline).
+[release notice requirements](https://docs.aurotrone.ai/plugins/sdk-migration/removal-timeline).
 CLI history retains its final cross-account disclosure guard.
 
 The session S–Z inventory still includes shared native kernels. They must not be
@@ -2033,7 +2033,7 @@ Released raw SQLite callbacks retain their named native compatibility adapters.
 The deprecated approval callback `sessionMutationCommitGuard` warns on use and
 runs at worker precommit. It can reject the write but cannot inspect tentative
 worker rows through a host connection. Its signature stays until an announced
-ordinary stable release. Use [host-bound approval requests](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#use-worker-owned-approval-requests).
+ordinary stable release. Use [host-bound approval requests](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#use-worker-owned-approval-requests).
 
 Test-labeled SQLite/state barrels are limited to
 isolated fixtures, read-only QA trajectory inspection, and offline recovery
@@ -2335,7 +2335,7 @@ SDK publication methods retain their signatures but warn and fail with an explic
 V2 or async replacement; bundled callers use those replacements. Internal native
 store adapters have been removed. SQL kernels are worker-only modules; native
 coordinators only await operations and apply committed facts. See the
-[SDK migration guide](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#await-github-publication-operations)
+[SDK migration guide](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-github-publication-operations)
 for method pairs. Personal OAuth `cancelAuthorization` and `disconnect` keep their
 separate compatibility contract.
 
@@ -2796,7 +2796,7 @@ before dispatch. This compatibility selection is never a recovery fallback.
 
 Through December 31, 2026, synchronous keyed stores commit before returning.
 The V1 `update` and `deleteIf` callbacks and deprecated
-[conversation binding methods](https://docs.aurotrone.eu.cc/plugins/sdk-migration/sqlite-async#conversation-and-native-session-bindings)
+[conversation binding methods](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#conversation-and-native-session-bindings)
 share this deadline. V1 data-only operations remain supported. Each deprecated
 method warns once per plugin and capability family. Exact final-authority reads
 remain at ClickClack/peer delivery,
@@ -3393,7 +3393,7 @@ Deprecated placement signatures remain until a separately announced stable
 release removes them. In the built-in Gateway, `get` and `getMany` require
 committed in-process receipts. Cold reads throw.
 Synchronous inventories and mutations always throw with the name of the
-[awaited replacement](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#await-placement-preparation).
+[awaited replacement](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-placement-preparation).
 Bundled reset and deletion await retirement. Legacy reads and writes share one
 warning per plugin and capability family. Native source and final
 workspace-effect predicates also retain their current checks where synchronous
@@ -3661,7 +3661,7 @@ existing shared-state worker transaction. The synchronous transaction facade
 shares row reads, enforces declared write namespaces, and applies existing
 quotas and TTLs. Module loading happens before the transaction under the plugin
 instance's captured source generation. No independent writer or schema is added.
-See [plugin-state operations](https://docs.aurotrone.eu.cc/plugins/sdk-runtime/state-and-system#synchronous-keyed-store-migration).
+See [plugin-state operations](https://docs.aurotrone.ai/plugins/sdk-runtime/state-and-system#synchronous-keyed-store-migration).
 
 Online state belongs to the Gateway. This operation path uses admitted schema
 facts and in-process mutation receipts rather than foreign-commit probes.
@@ -3690,7 +3690,7 @@ composition before dispatch.
 Reef's config, account-description, security-policy, and directory adapters use
 the asynchronous worker APIs. Bundled plugins release with the host and require
 its current capabilities; Reef has no older-host native-store or transport
-fallback. See the [channel authority contract](https://docs.aurotrone.eu.cc/plugins/sdk-channel-plugins)
+fallback. See the [channel authority contract](https://docs.aurotrone.ai/plugins/sdk-channel-plugins)
 for the host's checks before dispatch. Schemas, stored formats, retention,
 permissions, and update behavior are unchanged.
 
@@ -5070,7 +5070,7 @@ physical store; there is no run-wide approvals snapshot. Source and run authorit
 are rechecked after preparation, and unavailable approval state still blocks execution.
 Bundled tool factories await preparation. Released synchronous harness factories
 retain their return types through December 31, 2026. Switch to the
-[async factories](https://docs.aurotrone.eu.cc/plugins/sdk-migration/sqlite-async#reply-observer-and-harness-preparation)
+[async factories](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#reply-observer-and-harness-preparation)
 before the first January 2027 stable release.
 Schemas, stored bytes, permissions, retention, and update behavior are unchanged.
 
@@ -5505,7 +5505,7 @@ The synchronous `modelAccountConnectService.listLinks`, `link`, `unlink`, `list`
 Plugin SDK keep their native storage kernels through December 31, 2026.
 These synchronous SQL sites remain T1 debt. Core and bundled callers
 use the corresponding `Async` methods. The
-[SDK migration guide](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#await-personal-model-account-operations)
+[SDK migration guide](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-personal-model-account-operations)
 records the unchanged synchronous signatures and timing, per-plugin warnings,
 and removal gate.
 
@@ -5828,7 +5828,7 @@ await preparation at their formatting boundary and carry the timestamp through
 synchronous history formatting. Missing stores remain absent; later session creation
 retains its own worker admission. Each message reads current activity from its
 captured physical source, and timestamp facts never grant channel or turn authority.
-Synchronous [timestamp and envelope helpers](https://docs.aurotrone.eu.cc/plugins/sdk-migration/sqlite-async#session-reads-and-inbound-envelopes)
+Synchronous [timestamp and envelope helpers](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#session-reads-and-inbound-envelopes)
 keep their signatures and callback timing through December 31, 2026.
 Schemas, stored bytes, retention, and update behavior are unchanged.
 
@@ -5974,7 +5974,7 @@ capturing one physical store and revoking ambient reads before yielding. The rel
 synchronous upsert/delete SDK methods and native initializer's `link` method remain
 deprecated compatibility paths through December 31, 2026. Schemas, stored
 data, retention, and update behavior are unchanged. See
-[await session upstream links](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#await-session-upstream-links).
+[await session upstream links](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-session-upstream-links).
 
 Gateway branch listing, fork, rewind, and branch switch prepare upstream links through
 the existing shared-state reader. Local history mutations check current link absence
@@ -6157,7 +6157,7 @@ model-runtime close joins accepted refreshes before database retirement.
 
 Synchronous keyed stores retain the `v2026.9.8` commit-before-return contract
 through December 31, 2026. Before the first January 2027 stable release, switch
-to [keyed state V2](https://docs.aurotrone.eu.cc/plugins/sdk-migration/sqlite-async#keyed-state) and replace
+to [keyed state V2](https://docs.aurotrone.ai/plugins/sdk-migration/sqlite-async#keyed-state) and replace
 `update` and `deleteIf` callbacks with `observe` and `compareAndApply`.
 The deprecated OpenRouter synchronous capability getter retains its cold persisted read;
 bundled model resolution uses the awaited loader and memory-only getter. Context
@@ -6832,7 +6832,7 @@ stable release. `validateRecipients` still validates synchronously. `list` and
 `dismiss` return `UNAVAILABLE`, and `invalidate` throws. `recordCommittedInput`
 defers work only inside a managed transaction on the Inbox database connection.
 After the source message commits, use the
-[awaited Mention Inbox methods](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#await-mention-inbox-operations)
+[awaited Mention Inbox methods](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-mention-inbox-operations)
 to confirm completion. Schemas, stored bytes, retention, permissions, and update
 behavior are unchanged.
 
@@ -7218,7 +7218,7 @@ the deprecation period; each warns once per method per process. Incognito report
 use the memory actor; synchronous persistence methods refuse access and name
 the awaited replacement. Schemas, stored bytes,
 retention, and update behavior are unchanged. See the
-[SDK migration](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
+[SDK migration](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
 
 Channel identity administration, profile display and avatar edits, role assignments, email linking, and
 HTTP/WebSocket sign-in acquisition use that writer and the existing read worker.
@@ -7676,7 +7676,7 @@ the redacted user message is unchanged.
 Durable Gateway deletion and context resets run an unbound `commit`
 callback only after the worker confirms the change. They never invoke
 the unbound `rollback` callback. For reversible state or post-commit
-cleanup, use a [binding lifecycle or commit finalizer](https://docs.aurotrone.eu.cc/plugins/sdk-migration/compatibility-policy#harness-deletion-companions).
+cleanup, use a [binding lifecycle or commit finalizer](https://docs.aurotrone.ai/plugins/sdk-migration/compatibility-policy#harness-deletion-companions).
 The unbound signatures remain available through December 31, 2026.
 Offline maintenance, incognito deletion and incognito resets can still roll
 back. Initialization rollback keeps its transaction behavior.

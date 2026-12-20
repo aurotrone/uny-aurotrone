@@ -6,7 +6,7 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { PluginApprovalRequestPayload } from "../infra/plugin-approvals.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { createDeferredCore as deferred } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { ApprovalObserverClosedError } from "./exec-approval-lifecycle.js";
 import { ExecApprovalManager } from "./exec-approval-manager.js";
 import * as approvalFixtures from "./exec-approval-manager.test-support.js";
@@ -256,7 +256,7 @@ it("joins a late outer handler before releasing its database after an assertion 
     expect(fs.existsSync(database.path)).toBe(false);
   });
   const fixture = createTestApprovalFixture(testContext);
-  const database = openOStateDatabase(fixture.databaseOptions);
+  const database = openAurotroneStateDatabase(fixture.databaseOptions);
   const unwinding = holdPoint();
   const failure = new Error("inspection failed");
   let pending: Promise<void> | undefined;

@@ -17,7 +17,7 @@ import {
   writePersistedAuthProfileStoreRaw,
 } from "../../agents/auth-profiles/sqlite.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   detectSharedAuthStoreMigration,
   migrateSharedAuthStore,
@@ -28,9 +28,9 @@ import {
 } from "../../state/user-model-accounts.js";
 import { ensureGatewayOwnerProfile } from "../../state/user-profiles.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   collectOpenAICodexAuthProfileStoreIdMap,
   maybeMigrateAuthProfileJsonStoresToSqlite,
@@ -43,22 +43,22 @@ import { repairAuthProfileMigration } from "./auth-profile-repair.js";
 import { runDoctorRepairSequence } from "./repair-sequencing.js";
 import { maybeRepairCodexSessionRoutes } from "./shared/codex-route-session-repair.js";
 
-function bindFixture(fixture: OTestState) {
+function bindFixture(fixture: AurotroneTestState) {
   return {
     ...fixture,
     shared: () => readPersistedSharedAuthProfileStoreRaw(fixture.env),
-    collect: (cfg: OConfig) =>
+    collect: (cfg: AurotroneConfig) =>
       collectOpenAICodexAuthProfileStoreIdMap({ cfg, env: fixture.env }),
-    repair: (cfg: OConfig, profileIdMap = new Map<string, string>()) =>
+    repair: (cfg: AurotroneConfig, profileIdMap = new Map<string, string>()) =>
       maybeRepairLegacyAuthProfileStores({ cfg, env: fixture.env, profileIdMap }),
-    import: (cfg: OConfig, openAICodexAuthProfileIdMap: ReadonlyMap<string, string>) =>
+    import: (cfg: AurotroneConfig, openAICodexAuthProfileIdMap: ReadonlyMap<string, string>) =>
       maybeMigrateAuthProfileJsonStoresToSqlite({
         cfg,
         env: fixture.env,
         prompter: { confirmAutoFix: async () => true },
         openAICodexAuthProfileIdMap,
       }),
-    config: (auth?: OConfig["auth"]) =>
+    config: (auth?: AurotroneConfig["auth"]) =>
       authConfig(auth, { entries: { main: {}, worker: { agentDir: fixture.agentDir("worker") } } }),
     migrateShared: async () =>
       migrateSharedAuthStore({
@@ -74,12 +74,12 @@ function bindFixture(fixture: OTestState) {
         env: fixture.env,
       });
     },
-    run: (cfg: OConfig) => runDoctor(cfg, fixture.env),
+    run: (cfg: AurotroneConfig) => runDoctor(cfg, fixture.env),
   };
 }
 
 function withFixture(run: (fixture: ReturnType<typeof bindFixture>) => Promise<void>) {
-  return withOTestState({ label: "auth-alias", layout: "home" }, (fixture) =>
+  return withAurotroneTestState({ label: "auth-alias", layout: "home" }, (fixture) =>
     run(bindFixture(fixture)),
   );
 }
@@ -105,13 +105,13 @@ function authSelections(accounts: Record<string, string>) {
 const authSelection = (provider: string, id: string) => authSelections({ [provider]: id });
 
 function authConfig(
-  auth?: OConfig["auth"],
-  agents?: OConfig["agents"],
-): OConfig {
+  auth?: AurotroneConfig["auth"],
+  agents?: AurotroneConfig["agents"],
+): AurotroneConfig {
   return { plugins: { enabled: false }, ...(auth ? { auth } : {}), ...(agents ? { agents } : {}) };
 }
 
-function runDoctor(cfg: OConfig, env: NodeJS.ProcessEnv) {
+function runDoctor(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
   return runDoctorRepairSequence({
     state: { cfg, candidate: structuredClone(cfg), pendingChanges: false, fixHints: [] },
     doctorFixCommand: "aurotrone doctor --fix",
@@ -137,7 +137,7 @@ describe("Doctor auth alias preservation", () => {
         invalid === "uninspectable sibling owner" ||
         invalid === "opaque state-only owner";
       const agentDir = fixture.agentDir("worker");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: { enabled: false },
         ...(separateOwner ? { agents: { entries: { main: {}, worker: { agentDir } } } } : {}),
         auth: { profiles: { [legacyId]: { provider: "claude-cli", mode: "api_key" } } },
@@ -516,7 +516,7 @@ it("repairs credential fields while deferring an occupied JSON alias destination
       expect.objectContaining({
         category: "fix-now",
         fixHint: expect.stringContaining("preserve both"),
-        docsUrl: "https://docs.o.ai/cli/doctor/running#auth-migration-recovery",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
       }),
     );
   });
@@ -607,7 +607,7 @@ it.each(["main", "worker"])(
       await fixture.writeJson("agents/main/agent/auth.json", {
         "claude-cli": apiKey("claude-cli", "original-shared-account"),
       });
-      const run = (config: OConfig) => fixture.run(config);
+      const run = (config: AurotroneConfig) => fixture.run(config);
       await run(cfg);
       await fixture.migrateShared();
       const local = keyStore("anthropic:default", "anthropic", "different-local-account");
@@ -618,7 +618,7 @@ it.each(["main", "worker"])(
           "codex:ready": apiKey("codex", "independent-account"),
         }),
       );
-      const next: OConfig = {
+      const next: AurotroneConfig = {
         ...cfg,
         auth: authSelections({ "claude-cli": "claude-cli:default", codex: "codex:ready" }),
       };

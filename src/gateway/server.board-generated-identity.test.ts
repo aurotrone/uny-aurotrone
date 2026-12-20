@@ -6,10 +6,10 @@ import type {
 } from "../../packages/gateway-protocol/src/index.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.entry.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { READ_SCOPE, WRITE_SCOPE } from "./method-scopes.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
@@ -42,7 +42,7 @@ function putGeneratedWidget(
 }
 
 it("preserves concurrent generated identities across restart", { timeout: 120_000 }, async () => {
-  const database = openOAgentDatabase({ agentId: "main", env: { ...process.env } });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env: { ...process.env } });
   replaceSessionEntrySync(
     { agentId: "main", sessionKey: SESSION_KEY, storePath: database.path },
     { sessionId: "generated-identity-restart", updatedAt: Date.now() },
@@ -95,8 +95,8 @@ it("preserves concurrent generated identities across restart", { timeout: 120_00
     clients = [];
     await server.close();
     server = undefined;
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
 
     const restarted = await start();
     server = restarted.server;
@@ -119,7 +119,7 @@ it("preserves concurrent generated identities across restart", { timeout: 120_00
       await disconnectGatewayClient(client).catch(() => undefined);
     }
     await server?.close().catch(() => undefined);
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
   }
 });

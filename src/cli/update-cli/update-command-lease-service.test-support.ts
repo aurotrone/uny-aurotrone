@@ -17,7 +17,7 @@ import { ABANDONED_UPDATE_RUN_MS } from "../../infra/update-run-timeouts.js";
 import { runExec } from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as restartHealth from "../daemon-cli/restart-health.js";
 import type { GatewayRestartResult } from "../daemon-cli/restart-health.types.js";
 import { registerUpdateCli } from "../update-cli.js";
@@ -38,7 +38,7 @@ export function seedInterruptedPostCoreRun(): UpdateRunRecord {
 }
 
 async function mockRepairManagedService(
-  state: OTestState,
+  state: AurotroneTestState,
   entrypoint: string,
   restartFails: boolean,
 ) {
@@ -120,7 +120,7 @@ async function mockRepairManagedService(
 }
 
 export function registerLeaseServiceRestorationTests(params: {
-  context: () => { state: OTestState; entrypoint: string };
+  context: () => { state: AurotroneTestState; entrypoint: string };
   writeScenario: (scenario: Omit<LeaseScenario, "lane">) => Promise<void>;
   expectSuccess: () => void;
   expectRecoveredRun: (run: UpdateRunRecord | undefined) => void;
@@ -183,7 +183,7 @@ export function registerLeaseServiceRestorationTests(params: {
 }
 
 export function registerLegacyResumeWarningTests(params: {
-  context: () => { state: OTestState; entrypoint: string };
+  context: () => { state: AurotroneTestState; entrypoint: string };
   writeScenario: (scenario: Omit<LeaseScenario, "lane">) => Promise<void>;
   invoke: () => Promise<void>;
   plugins: Mock<typeof import("./update-command-plugins.js").updatePluginsAfterCoreUpdate>;

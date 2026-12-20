@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { coerceConfig, resolveConfigForRead } from "../config/io.read-helpers.js";
 import {
   getAuthoredConfigSecretRef,
@@ -59,7 +59,7 @@ function resolveWeb(
   plugin: string,
   credential: "webSearch" | "webFetch",
   envKey: string,
-  web: NonNullable<NonNullable<OConfig["tools"]>["web"]>,
+  web: NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>,
   options: Partial<ResolveOptions> = {},
   enabled?: boolean,
 ) {
@@ -76,7 +76,7 @@ function resolveWeb(
   });
 }
 
-function expectWebKey(result: { resolvedConfig: OConfig }, keyPath: string, value: string) {
+function expectWebKey(result: { resolvedConfig: AurotroneConfig }, keyPath: string, value: string) {
   expect(readPath(result.resolvedConfig, keyPath.split("."))).toBe(value);
 }
 
@@ -105,10 +105,10 @@ function expectGatewayUnavailableLocalFallbackDiagnostics(
 }
 
 async function createExecProviderConfig(refId: string): Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   markerPath: string;
 }> {
-  const root = tempRoots.make("o-command-secret-exec-");
+  const root = tempRoots.make("aurotrone-command-secret-exec-");
   const markerPath = path.join(root, "executed");
   const resolverScript = [
     "const fs = require('node:fs');",
@@ -138,7 +138,7 @@ async function createExecProviderConfig(refId: string): Promise<{
           },
         },
       },
-    } as OConfig,
+    } as AurotroneConfig,
   };
 }
 
@@ -261,7 +261,7 @@ it("skips gateway resolution when all configured target refs are inactive", asyn
   const search = { enabled: false, remote: { apiKey: secretRef("AGENT_MEMORY_API_KEY") } };
   const config = {
     agents: { entries: { main: { memory: { search } } } },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 
   const result = await resolveCommandSecretRefsViaGateway({
     config,
@@ -328,7 +328,7 @@ it("uses the explicit agent owner during channels resolve secret preflight", asy
     channels: {
       telegram: { botToken: secretRef("TELEGRAM_BOT_TOKEN") },
     },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
   const { collectConfigAssignments } = await vi.importActual<
     typeof import("../secrets/runtime-config-collectors.js")
   >("../secrets/runtime-config-collectors.js");
@@ -380,7 +380,7 @@ it("retries old gateways without allowed paths and still filters scoped results"
           },
         },
       },
-    } as OConfig,
+    } as AurotroneConfig,
     commandName: "message",
     targetIds: new Set(["channels.discord.accounts.*.token"]),
     allowedPaths: new Set(["channels.discord.accounts.ops.token"]),
@@ -505,7 +505,7 @@ it("skips gateway resolution when gateway credentials would execute exec SecretR
           default: execConfig.secrets!.providers!.default,
         },
       },
-    } as OConfig,
+    } as AurotroneConfig,
     commandName: "doctor preview",
     mode: "read_only_status",
     allowLocalExecSecretRefs: false,
@@ -575,7 +575,7 @@ it("honors forced active paths for non-web local fallback targets", async () => 
           },
         },
       },
-    } as unknown as OConfig,
+    } as unknown as AurotroneConfig,
     commandName: "infer web search",
     targetIds: new Set(["models.providers.*.apiKey"]),
     allowedPaths: new Set(["models.providers.google.apiKey"]),
@@ -743,7 +743,7 @@ it.each([undefined, true] as const)(
             },
           },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
       commandName: "status",
       mode: "read_only_status",
       targetIds: new Set(["talk.providers.*.apiKey", "models.providers.*.apiKey"]),

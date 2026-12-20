@@ -15,7 +15,7 @@ import type {
 } from "../../packages/media-understanding-common/src/types.js";
 import { finalizeInboundContext } from "../auto-reply/reply/inbound-context.js";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { logVerbose, shouldLogVerbose } from "../globals.js";
 import { normalizeMediaFacts } from "../media/media-facts.js";
 import { resolveAttachmentKind } from "./attachments.normalize.js";
@@ -47,7 +47,7 @@ const SELF_SERVE_CONTEXT_FIELDS = ["Body", "BodyForAgent", "agentText"] as const
 
 export async function applyMediaUnderstanding(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;

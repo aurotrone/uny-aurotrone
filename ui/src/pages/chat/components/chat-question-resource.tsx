@@ -234,7 +234,7 @@ export function ChatQuestionResource(props: ResourceProps) {
 
   const dispatchSelection = (values: string[]) => props.onSelection?.(values);
   return (
-    <o-chat-question-resource
+    <aurotrone-chat-question-resource
       ref={(element) => {
         host = element;
       }}
@@ -354,14 +354,14 @@ export function ChatQuestionResource(props: ResourceProps) {
           </Show>
         </div>
       )}
-    </o-chat-question-resource>
+    </aurotrone-chat-question-resource>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-question-resource": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-question-resource": HTMLAttributes<HTMLElement>;
     }
   }
 }

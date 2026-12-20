@@ -1,4 +1,4 @@
-export { normalizeE164, resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+export { normalizeE164, resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 export { whatsappPlugin } from "./src/channel.js";
 export { whatsappSetupPlugin } from "./src/channel.setup.js";
 export {

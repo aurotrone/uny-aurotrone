@@ -1,5 +1,5 @@
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
-import type { PluginHookToolContext } from "o/plugin-sdk/types";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { PluginHookToolContext } from "aurotrone/plugin-sdk/types";
 
 type CodexHookRequester = NonNullable<PluginHookToolContext["requester"]>;
 

@@ -15,9 +15,9 @@ afterEach(() => files.clear());
 
 const root = new URL("../../", import.meta.url);
 const table = "src/plugins/provider-manifest-defaults.generated.ts";
-const manifest = "extensions/deepseek/o.plugin.json";
+const manifest = "extensions/deepseek/aurotrone.plugin.json";
 const active = {
-  profileId: "o/deepseek-v4-flash",
+  profileId: "aurotrone/deepseek-v4-flash",
   pluginId: "deepseek",
   providerCatalogEntry: "./provider-discovery.ts",
   provider: "deepseek",
@@ -43,7 +43,7 @@ function publish(bindings: (typeof active)[], level?: string) {
 }
 
 it.each([
-  { change: "removed", bindings: [{ ...prior, profileId: "o/removed" }] },
+  { change: "removed", bindings: [{ ...prior, profileId: "aurotrone/removed" }] },
   { change: "retargeted", bindings: [prior] },
   { change: "partially retired", bindings: [active, prior] },
 ])(
@@ -70,15 +70,15 @@ it.each([undefined, "low"])(
 );
 
 it("allows another profile to take over the same manifest row", async () => {
-  const bytes = publish([{ ...active, profileId: "o/previous" }]);
+  const bytes = publish([{ ...active, profileId: "aurotrone/previous" }]);
   const outputs = await generateModelProfileModules();
   expect(outputs.get(manifest)).toBe(bytes);
   expect(outputs.get(table)).toContain(active.profileId);
-  expect(outputs.get(table)).not.toContain("o/previous");
+  expect(outputs.get(table)).not.toContain("aurotrone/previous");
 });
 
 it("finds the retired owner by plugin ID even when its directory and provider differ", async () => {
-  const owner = new URL("extensions/kimi-coding/o.plugin.json", root);
+  const owner = new URL("extensions/kimi-coding/aurotrone.plugin.json", root);
   const plugin = JSON.parse(readFileSync(owner, "utf8"));
   plugin.modelCatalog.providers.alternate = {
     models: [{ id: prior.model, compat: { defaultThinkingLevel: "high" } }],

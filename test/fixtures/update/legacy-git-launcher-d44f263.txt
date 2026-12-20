@@ -94,7 +94,7 @@ function retirePlans(stateDir, generation) {
 }
 
 function switchLink(target) {
-  const temporary = path.join(path.dirname(slot), ".o.release-link-" + process.pid + "-" + Date.now());
+  const temporary = path.join(path.dirname(slot), ".aurotrone.release-link-" + process.pid + "-" + Date.now());
   fs.symlinkSync(target, temporary);
   fs.renameSync(temporary, slot);
 }

@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resolveSqliteInspectionSignal } from "../infra/sqlite-readonly-worker-context.js";
 import * as sqliteInspection from "../infra/sqlite-readonly-worker.js";
-import { preflightAgentDatabasesBounded } from "./o-database-preflight-agent-scheduler.js";
-import type { ODatabaseSchemaPreflight } from "./o-database-preflight.types.js";
+import { preflightAgentDatabasesBounded } from "./aurotrone-database-preflight-agent-scheduler.js";
+import type { AurotroneDatabaseSchemaPreflight } from "./aurotrone-database-preflight.types.js";
 
 vi.mock("node:os", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:os")>()),
@@ -19,9 +19,9 @@ function fixture<T>(targets: readonly T[], timed = false) {
   const started: T[] = [];
   const gateway = new AbortController();
   let settled = false;
-  const result: ODatabaseSchemaPreflight = { incompatible: [], indeterminate: [] };
+  const result: AurotroneDatabaseSchemaPreflight = { incompatible: [], indeterminate: [] };
   const defer = vi.fn(
-    (_inspections: { target: T; result: Promise<ODatabaseSchemaPreflight> }[]) => [],
+    (_inspections: { target: T; result: Promise<AurotroneDatabaseSchemaPreflight> }[]) => [],
   );
   const releaseAll = () => pending.forEach((release) => release.resolve());
   return {

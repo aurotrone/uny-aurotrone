@@ -8,7 +8,7 @@ import {
   patchSessionEntryCore,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { coreGatewayHandlers } from "../../gateway/server-methods/core-handlers.js";
 import { prepareGatewayRequestHandler } from "../../gateway/server-methods/lazy-core-handlers.js";
 import {
@@ -25,10 +25,10 @@ import {
   withPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayContextResolver,
 } from "../../plugins/runtime/gateway-request-scope.js";
-import { registerOAgentDatabase } from "../../state/o-agent-db-registry.js";
+import { registerAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   bindEmbeddedSessionRowProjection,
   createEmbeddedCallGateway,
@@ -55,7 +55,7 @@ const enrichment = (enabled = true) => ({
   includeDerivedTitles: enabled,
   includeLastMessage: enabled,
 });
-function list(config: OConfig, args = {}, options: ListOptions = {}, signal?: AbortSignal) {
+function list(config: AurotroneConfig, args = {}, options: ListOptions = {}, signal?: AbortSignal) {
   return createSessionsListTool({ config, ...options }).execute("inventory", args, signal);
 }
 function append(
@@ -112,19 +112,19 @@ afterEach(() => vi.restoreAllMocks());
 
 async function withInventory(
   run: (fixture: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     viewerId: string;
     ownerId: string;
     context: ReturnType<typeof requestContext>;
     asReader: <T>(operation: () => Promise<T>) => Promise<T>;
-    setConfig: (config: OConfig) => void;
+    setConfig: (config: AurotroneConfig) => void;
     statePath: (name: string) => string;
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const owner = ensureProfileForEmail("inventory-owner@example.test");
     const viewer = ensureProfileForEmail("inventory-reader@example.test");
-    let cfg: OConfig = {
+    let cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         roles: {
@@ -387,10 +387,10 @@ test("does not authorize a buffered global transcript with another physical stor
       [newPath, "new-global", 100],
     ] as const) {
       seed({ agentId: "main", sessionKey: "global", storePath }, ownerId, sessionId, updatedAt);
-      registerOAgentDatabase({ agentId: "main", path: storePath });
+      registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
     }
     append(original, bufferedText);
-    const originalConfig: OConfig = { ...cfg, session: { scope: "global", store: oldPath } };
+    const originalConfig: AurotroneConfig = { ...cfg, session: { scope: "global", store: oldPath } };
     setConfig(originalConfig);
     let changed = false;
     const callGateway = interceptGateway(async (request, response) => {

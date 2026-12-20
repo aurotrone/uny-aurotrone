@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { createMcpOAuthClientProvider } from "./mcp-oauth-provider.js";
 import {
@@ -16,7 +16,7 @@ import {
 import { withMcpOAuthTestLease } from "./mcp-oauth.test-support.js";
 
 it("persists SDK callbacks and pending state across close without parent SQL or waits", async () => {
-  await withOTestState({ label: "mcp-oauth-worker-writes" }, async () => {
+  await withAurotroneTestState({ label: "mcp-oauth-worker-writes" }, async () => {
     requireNodeSqlite();
     const identity = operatorMcpOAuthIdentity("worker-writes", "https://mcp.example.test/rpc");
     const tokens = {
@@ -37,7 +37,7 @@ it("persists SDK callbacks and pending state across close without parent SQL or 
       sql.restore();
       wait.mockRestore();
     });
-    cleanup.defer(closeOStateDatabaseAsync);
+    cleanup.defer(closeAurotroneStateDatabaseAsync);
     await withMcpOAuthTestLease(identity.storeKey, async (lease, context) => {
       const provider = await createMcpOAuthClientProvider({
         identity,
@@ -73,7 +73,7 @@ it("persists SDK callbacks and pending state across close without parent SQL or 
       expect(await provider.codeVerifier()).toBe("fixture-verifier");
       await provider.saveTokens(tokens);
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await withMcpOAuthTestLease(identity.storeKey, async (lease, context) => {
       const provider = await createMcpOAuthClientProvider({
         identity,
@@ -89,14 +89,14 @@ it("persists SDK callbacks and pending state across close without parent SQL or 
         credentialState: "cleared",
       });
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     sql.expectIdle();
     expect(wait).not.toHaveBeenCalled();
   });
 });
 
 it("preserves transaction and commit authority when publishing credential writes", async () => {
-  await withOTestState({ label: "mcp-oauth-write-authority" }, async () => {
+  await withAurotroneTestState({ label: "mcp-oauth-write-authority" }, async () => {
     const identity = operatorMcpOAuthIdentity("write-authority", "https://mcp.example.test/rpc");
     await withMcpOAuthTestLease(identity.storeKey, async (lease, context) => {
       const options = { storeKey: identity.storeKey, lease, context };

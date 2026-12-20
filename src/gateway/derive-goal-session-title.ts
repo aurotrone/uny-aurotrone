@@ -14,7 +14,7 @@ const HOST_ENVELOPE_PREFIXES = [
   "<apps_instructions>",
   "<plugins_instructions>",
   "<recommended_plugins>",
-  "<external_o_",
+  "<external_aurotrone_",
   "aurotrone runtime context",
 ] as const;
 

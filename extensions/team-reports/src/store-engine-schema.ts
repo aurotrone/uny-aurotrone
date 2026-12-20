@@ -2,7 +2,7 @@ import {
   postgresIndexOrderingMigration,
   withLegacyPostgresIndexOrdering,
   type StoreSchema,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import { TEAM_REPORTS_POSTGRES_SCHEMA_SQL } from "./store-postgres-schema.js";
 import { TEAM_REPORTS_SCHEMA_SQL, TEAM_REPORTS_SCHEMA_VERSION } from "./store-schema.js";
 

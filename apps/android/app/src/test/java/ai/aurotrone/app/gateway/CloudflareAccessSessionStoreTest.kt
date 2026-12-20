@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred

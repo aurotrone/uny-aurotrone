@@ -14,14 +14,14 @@ import {
   readSessionTranscriptMessageEvents,
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import { getAgentEventLifecycleGeneration } from "../../../infra/agent-events.js";
 import type { RealtimeVoiceProviderPlugin } from "../../../plugins/types.js";
 import { requestRpcSourceCancellation } from "../../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../../sessions/session-lifecycle-admission.test-support.js";
 import { drainGlobalSingletonLifecycleState } from "../../../shared/global-singleton.js";
-import { captureOStateDatabaseReadAdmission } from "../../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+import { captureAurotroneStateDatabaseReadAdmission } from "../../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
 import type { RealtimeVoiceBridgeCreateRequest } from "../../../talk/provider-contexts.js";
 import { resolveRealtimeVoiceProviderCapabilitiesAsync } from "../../../talk/provider-resolver.js";
@@ -81,7 +81,7 @@ const RELAY_UNAVAILABLE_ERROR = "Realtime provider is unavailable. Try again lat
 const RELAY_GENERIC_ERROR = "Realtime provider error.";
 const WORKING_RESULT = {
   status: "working",
-  tool: "o_agent_consult",
+  tool: "aurotrone_agent_consult",
   message:
     "Tell the person briefly that you are checking, then wait for the final Aurotrone result before answering with the actual result.",
 };
@@ -282,7 +282,7 @@ function consultCall(
   callId: string,
   question: string,
 ) {
-  toolCall(request, itemId, callId, "o_agent_consult", { question });
+  toolCall(request, itemId, callId, "aurotrone_agent_consult", { question });
 }
 
 function eventPayloads(
@@ -332,7 +332,7 @@ function captureControlProvider(
   captured.provider.capabilities = capabilities;
   Object.defineProperty(
     captured.provider,
-    Symbol.for("o.internal.realtime-voice-provider.v1"),
+    Symbol.for("aurotrone.internal.realtime-voice-provider.v1"),
     {
       value: {
         isBrowserSessionConfigured: () => true,
@@ -697,16 +697,16 @@ describe("talk realtime gateway relay", () => {
   ])(
     "appends relay transcripts from %s to %s",
     async (sessionKey, canonicalKey, mainKey, scope) => {
-      const outerStateAdmission = captureOStateDatabaseReadAdmission(
-        resolveOStateSqlitePath(),
+      const outerStateAdmission = captureAurotroneStateDatabaseReadAdmission(
+        resolveAurotroneStateSqlitePath(),
       );
       const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
       const tempDir = await fs.realpath(
-        await fs.mkdtemp(path.join(os.tmpdir(), "o-relay-voice-")),
+        await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-relay-voice-")),
       );
       setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
       const storePath = path.join(tempDir, "configured", "sessions.sqlite");
-      const cfg: OConfig = { session: { store: storePath, mainKey, scope } };
+      const cfg: AurotroneConfig = { session: { store: storePath, mainKey, scope } };
       try {
         await replaceSessionEntry(
           { agentId: "main", sessionKey: canonicalKey, storePath },
@@ -852,7 +852,7 @@ describe("talk realtime gateway relay", () => {
   it("logs relay transcript append failures", async () => {
     const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
     const tempDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-relay-voice-failure-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-relay-voice-failure-")),
     );
     setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
     const warn = vi.fn();
@@ -1420,7 +1420,7 @@ describe("talk realtime gateway relay", () => {
     expect(event("toolCall")).toMatchObject({
       itemId: "item-1",
       callId: "call-1",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "hello" },
     });
     void transmitAudio(session, Buffer.from("audio-in").toString("base64"), 123);
@@ -1488,7 +1488,7 @@ describe("talk realtime gateway relay", () => {
         label: "OpenAI Realtime",
         ...(opaque
           ? {
-              [Symbol.for("o.internal.realtime-voice-provider.v1")]: {
+              [Symbol.for("aurotrone.internal.realtime-voice-provider.v1")]: {
                 isBrowserSessionConfigured: () => true,
                 projectPublicProjection: ({ config }: { config: Record<string, unknown> }) => {
                   const { model: _model, ...publicConfig } = config;
@@ -1575,7 +1575,7 @@ describe("talk realtime gateway relay", () => {
     const callId = String(forcedToolCall.callId);
     void submitResult(session, callId, { status: "working" }, { willContinue: true });
     expect(sendUserMessage).toHaveBeenLastCalledWith(
-      "Briefly tell the person that you are checking with O. Do not answer the request yet. Wait for the Aurotrone result before giving the actual answer.",
+      "Briefly tell the person that you are checking with Aurotrone. Do not answer the request yet. Wait for the Aurotrone result before giving the actual answer.",
     );
 
     consultCall(bridgeRequest, "native-item", "native-call", "Can you check this?");

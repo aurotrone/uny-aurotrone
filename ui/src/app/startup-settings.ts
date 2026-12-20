@@ -181,7 +181,7 @@ export function resolveApplicationStartupSettings(
 
   const url = new URL(
     `${location.pathname}${location.search}${location.hash}`,
-    "http://o.local",
+    "http://aurotrone.local",
   );
   const params = new URLSearchParams(url.search);
   const hashParams = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : url.hash);

@@ -24,7 +24,7 @@ function createFacade(id: string) {
   const root = fs.realpathSync(fixtureLifetime.createTempDir(".cold-facade-", bundledRoot));
   writeFacadeFiles(path.join(root, "fixture"), {
     "package.json": { type: "module" },
-    "o.plugin.json": { id, enabledByDefault: true },
+    "aurotrone.plugin.json": { id, enabledByDefault: true },
     "api.ts": 'export const marker: string = "cold";\n',
   });
   return root;
@@ -50,7 +50,7 @@ it("awaits cold activation before loading a tiny allowed source facade", async (
 
 it("uses the live snapshot during cold synchronous activation", async ({ signal }) => {
   const fixtureRoot = createFacade("cold-native-owner");
-  const isolatedRoot = fixtureLifetime.createTempDir("o-cold-native-facade-");
+  const isolatedRoot = fixtureLifetime.createTempDir("aurotrone-cold-native-facade-");
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     SystemRoot: process.env.SystemRoot,

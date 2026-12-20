@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, latest, Show } from "solid-js";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { roleText } from "./access-text.ts";
 import {
@@ -11,7 +11,7 @@ import {
 import type { PeopleMotion } from "./people-motion.ts";
 import type { MemberDevice, OwnerDevice } from "./types.ts";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
 
 type MemberDevicesProps = {
   devices: MemberDevice[];
@@ -42,7 +42,7 @@ function DeviceRow(props: MemberDevicesProps & { device: MemberDevice }) {
       <div class="ocid-access__device-info">
         <div class="ocid-access__title">{props.device.label}</div>
         <Show when={props.toolDeviceKeys?.has(props.device.peerKey)}>
-          <span class="chip">{t("oId.runsTools")}</span>
+          <span class="chip">{t("aurotroneId.runsTools")}</span>
         </Show>
         <p class="ocid-access__hint">
           {props.device.current
@@ -89,7 +89,7 @@ function DeviceRow(props: MemberDevicesProps & { device: MemberDevice }) {
                 (d) => props.toolDeviceKeys?.has(d.peerKey) && removed().has(d.peerKey),
               )}
             >
-              {(device) => <p>{t("oId.revokeNode", { device: device.label })}</p>}
+              {(device) => <p>{t("aurotroneId.revokeNode", { device: device.label })}</p>}
             </For>
             <p class="ocid-access__hint">
               Removed devices disconnect now, and their running tasks stop. Completed work and

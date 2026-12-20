@@ -30,13 +30,13 @@ function diagnose() {
 }
 
 it("closes admission before handing runtime recovery to the supervisor", async () => {
-  process.env.AUROTRONE_SYSTEMD_UNIT = "o-fixture.service";
+  process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-fixture.service";
   vi.mocked(readGatewayServiceState).mockResolvedValue({
     installed: true,
     loadState: { status: "loaded" },
     running: true,
     env: {},
-    command: { programArguments: [serviceNodeExecPath, "/fixture/o.mjs", "gateway", "run"] },
+    command: { programArguments: [serviceNodeExecPath, "/fixture/aurotrone.mjs", "gateway", "run"] },
   });
   f.restartGatewayProcessWithFreshPid.mockReturnValue({ mode: "supervised" });
   await f.withRunningGateway(async ({ captureSignal, close, start, exited, loopPromise }) => {
@@ -115,13 +115,13 @@ it.each(["disabled", "failed"] as const)(
 );
 
 it("keeps the process hard-exit watchdog armed while native-worker close is unsettled", async () => {
-  process.env.AUROTRONE_SYSTEMD_UNIT = "o-fixture.service";
+  process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-fixture.service";
   vi.mocked(readGatewayServiceState).mockResolvedValue({
     installed: true,
     loadState: { status: "loaded" },
     running: true,
     env: {},
-    command: { programArguments: [serviceNodeExecPath, "/fixture/o.mjs", "gateway", "run"] },
+    command: { programArguments: [serviceNodeExecPath, "/fixture/aurotrone.mjs", "gateway", "run"] },
   });
   f.restartGatewayProcessWithFreshPid.mockReturnValue({ mode: "supervised" });
   const closing = createLifecycleGate();
@@ -162,7 +162,7 @@ it("keeps the process hard-exit watchdog armed while native-worker close is unse
 });
 
 it("records accepted native recovery before arming a forced-exit watchdog", async () => {
-  process.env.AUROTRONE_SYSTEMD_UNIT = "o-fixture.service";
+  process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-fixture.service";
   const recording = createLifecycleGate();
   const closing = createLifecycleGate();
   const completeBoot = vi.fn(() => recording.wait());

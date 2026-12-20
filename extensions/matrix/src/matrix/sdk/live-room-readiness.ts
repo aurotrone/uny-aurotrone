@@ -1,6 +1,6 @@
 import type { EventEmitter } from "node:events";
 import type { MatrixClient } from "matrix-js-sdk/lib/matrix.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { awaitMatrixStartupWithAbort } from "../startup-abort.js";
 import type { MatrixSyncState } from "../sync-state.js";
 import { noop } from "./logger.js";

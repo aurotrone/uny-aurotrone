@@ -2,16 +2,16 @@ import CryptoKit
 import Foundation
 import Synchronization
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
-struct OIDV2EnrollmentTests {
-    private typealias JSON = OIDCanonicalJSON
-    private typealias Context = OIDClientRecoveryContext
-    private typealias Failure = OIDNodeEnrollmentError
-    private static let scope = OIDNodeIdentity.base64URL(Data(repeating: 6, count: 32))
+struct AurotroneIDV2EnrollmentTests {
+    private typealias JSON = AurotroneIDCanonicalJSON
+    private typealias Context = AurotroneIDClientRecoveryContext
+    private typealias Failure = AurotroneIDNodeEnrollmentError
+    private static let scope = AurotroneIDNodeIdentity.base64URL(Data(repeating: 6, count: 32))
 
     private static func digest(_ bytes: Data) -> String {
-        OIDNodeIdentity.base64URL(Data(SHA256.hash(data: bytes)))
+        AurotroneIDNodeIdentity.base64URL(Data(SHA256.hash(data: bytes)))
     }
 
     private static func kit(_ context: Context) -> String {
@@ -20,15 +20,15 @@ struct OIDV2EnrollmentTests {
         fields["role"] = .string(context.role.rawValue)
         fields["rootPin"] = .string(context.rootPin)
         fields["kind"] = .string("client-recovery")
-        fields["secret"] = .string(OIDNodeIdentity.base64URL(Data(0..<32)))
+        fields["secret"] = .string(AurotroneIDNodeIdentity.base64URL(Data(0..<32)))
         fields["checksum"] = .string(Self.digest(JSON.object(fields).encoded))
         return JSON.object(fields).canonical
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    private static func target(member: Bool = false) throws -> (OIDV2Enrollment, String) {
-        let target = try OIDV2RouteTests.Target { context in
-            let recovery = try OIDV2Device.recoveryKey(kit: Self.kit(context), context: context)
+    private static func target(member: Bool = false) throws -> (AurotroneIDV2Enrollment, String) {
+        let target = try AurotroneIDV2RouteTests.Target { context in
+            let recovery = try AurotroneIDV2Device.recoveryKey(kit: Self.kit(context), context: context)
             let snapshot = JSON.object([
                 "v": .integer(2), "kind": .string("grant-snapshot"), "auroId": .string("test"),
                 "generation": .string("g1"), "rootPin": .string(context.rootPin), "nodes": .array([]),
@@ -37,7 +37,7 @@ struct OIDV2EnrollmentTests {
                     "grantId": .string("new"), "scopeDigest": .string(Self.scope), "recoveryKey": .string(recovery),
                 ])]),
             ])
-            return Self.digest(Data("o/grant-snapshot/v2\0".utf8) + snapshot.encoded)
+            return Self.digest(Data("aurotrone/grant-snapshot/v2\0".utf8) + snapshot.encoded)
         }
         let text = try target.sign()
         let route = try target.verify(text)
@@ -45,31 +45,31 @@ struct OIDV2EnrollmentTests {
             throw Failure.malformed
         }
         if member { item["memberRole"] = .string("viewer") }
-        let auro = try OIDV2Auro(.object(item), accountID: member ? "member" : "owner")
+        let auro = try AurotroneIDV2Auro(.object(item), accountID: member ? "member" : "owner")
         let kit = Self.kit(auro.context)
         let relay = try #require(URL(string: "https://relay.example.test"))
-        return try (OIDV2Enrollment(auro: auro, relayURL: relay), kit)
+        return try (AurotroneIDV2Enrollment(auro: auro, relayURL: relay), kit)
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    private struct RouteRead: OIDNodeEnrollmentHTTP {
+    private struct RouteRead: AurotroneIDNodeEnrollmentHTTP {
         let status: Int
         let body: Data
 
-        func send(_ request: URLRequest) throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             #expect(request.url?.absoluteString == "https://discovery.example.test/v2/auros/test/route")
             #expect(request.httpMethod == "GET")
             #expect(request.httpBody == nil)
             #expect(request.value(forHTTPHeaderField: "authorization") == nil)
-            #expect(request.value(forHTTPHeaderField: "x-o-registration-holder") == nil)
+            #expect(request.value(forHTTPHeaderField: "x-aurotrone-registration-holder") == nil)
             return .init(status: self.status, body: self.body)
         }
     }
 
-    private struct AccountRead: OIDNodeEnrollmentHTTP {
+    private struct AccountRead: AurotroneIDNodeEnrollmentHTTP {
         let items: [JSON]?
 
-        func send(_ request: URLRequest) throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             #expect(request.url?.path == "/v2/account/auros")
             #expect(request.httpMethod == "GET")
             #expect(request.value(forHTTPHeaderField: "authorization") == "Bearer ds_owner")
@@ -80,7 +80,7 @@ struct OIDV2EnrollmentTests {
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `a signed in owner can select a auro after a signed route change`() async throws {
-        let target = try OIDV2RouteTests.Target()
+        let target = try AurotroneIDV2RouteTests.Target()
         let original = try target.verify(target.sign())
         let server = "iroh:" + String(repeating: "cd", count: 32)
         let text = try target.sign([
@@ -89,21 +89,21 @@ struct OIDV2EnrollmentTests {
         let route = try target.verify(text, previous: original)
         let item = Self.listing(.object(target.binding), route: route)
         let origin = try #require(URL(string: "https://discovery.example.test"))
-        let discovery = OIDDiscoveryAccount(origin: origin, http: AccountRead(items: [item]))
-        let session = OIDDiscoverySession(token: "ds_owner", accountID: "owner", email: nil, expiresAt: 300)
+        let discovery = AurotroneIDDiscoveryAccount(origin: origin, http: AccountRead(items: [item]))
+        let session = AurotroneIDDiscoverySession(token: "ds_owner", accountID: "owner", email: nil, expiresAt: 300)
         let auros = try await discovery.accessibleAuros(session)
         let auro = try #require(auros.first)
         #expect(auro.hostname == "auro.example.test")
         #expect(auro.route.checkpoint == route.checkpoint)
-        let keys = try OIDV2Keys()
-        let saved = OIDV2Channel(
+        let keys = try AurotroneIDV2Keys()
+        let saved = AurotroneIDV2Channel(
             device: keys.device,
             context: target.context,
             route: original,
             grantID: "owner-grant",
             scopeDigest: Self.scope,
             clientKey: keys.peer.peerKey)
-        let resolver = OIDV2DialRoute(saved)
+        let resolver = AurotroneIDV2DialRoute(saved)
         let dial = try await resolver.resolve(session: session, discovery: discovery) { updated in
             #expect(updated.route.checkpoint == route.checkpoint)
         }
@@ -116,16 +116,16 @@ struct OIDV2EnrollmentTests {
             Issue.record("An expired session must not change the saved route")
         }
         #expect(expired.route.serverKey == server)
-        let offline = OIDDiscoveryAccount(origin: origin, http: AccountRead(items: nil))
+        let offline = AurotroneIDDiscoveryAccount(origin: origin, http: AccountRead(items: nil))
         let retained = try await resolver.resolve(session: session, discovery: offline) { _ in
             Issue.record("An offline lookup must not change the saved route")
         }
         #expect(retained.route.checkpoint == route.checkpoint)
-        #expect(throws: Failure.self) { try OIDV2Auro(item, accountID: "someone-else") }
+        #expect(throws: Failure.self) { try AurotroneIDV2Auro(item, accountID: "someone-else") }
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    private static func listing(_ binding: JSON, route: OIDV2Route) -> JSON {
+    private static func listing(_ binding: JSON, route: AurotroneIDV2Route) -> JSON {
         .object([
             "current": .object([
                 "binding": binding, "bindingDigest": .string(route.bindingDigest),
@@ -139,18 +139,18 @@ struct OIDV2EnrollmentTests {
     @Test func `only a verified replacement generation confirms an owner reset`() async throws {
         let (enrollment, kit) = try Self.target()
         let evidence = try await self.enroll(Relay(enrollment, mode: .accept), kit: kit).encoded
-        let credential = try OIDV2Credential.restore(
+        let credential = try AurotroneIDV2Credential.restore(
             evidence: evidence,
             secret: enrollment.keys.secret,
             hostname: enrollment.target.hostname,
             auroID: enrollment.target.auroID)
-        let resolver = OIDV2DialRoute(credential.channel)
+        let resolver = AurotroneIDV2DialRoute(credential.channel)
         let origin = try #require(URL(string: "https://discovery.example.test"))
-        let session = OIDDiscoverySession(token: "ds_owner", accountID: "owner", email: nil, expiresAt: .max)
-        func resolve(_ items: [JSON]) async throws -> OIDV2Channel {
+        let session = AurotroneIDDiscoverySession(token: "ds_owner", accountID: "owner", email: nil, expiresAt: .max)
+        func resolve(_ items: [JSON]) async throws -> AurotroneIDV2Channel {
             try await resolver.resolve(
                 session: session,
-                discovery: OIDDiscoveryAccount(origin: origin, http: AccountRead(items: items)))
+                discovery: AurotroneIDDiscoveryAccount(origin: origin, http: AccountRead(items: items)))
             { _ in
                 Issue.record("A replacement binding is never installed as a route update")
             }
@@ -158,10 +158,10 @@ struct OIDV2EnrollmentTests {
         let malformed = try await resolve([.null])
         #expect(malformed.clientKey == credential.channel.clientKey)
         await #expect(throws: Failure.notAdmitted) { try await resolve([]) }
-        let other = try OIDV2RouteTests.Target()
+        let other = try AurotroneIDV2RouteTests.Target()
         let changed = try Self.listing(.object(other.binding), route: other.verify(other.sign()))
         await #expect(throws: Failure.notAdmitted) { try await resolve([changed]) }
-        let reset = try OIDV2RouteTests.Target(generation: "g2")
+        let reset = try AurotroneIDV2RouteTests.Target(generation: "g2")
         let replacement = try Self.listing(.object(reset.binding), route: reset.verify(reset.sign()))
         await #expect(throws: Failure.ownerReset) { try await resolve([replacement]) }
     }
@@ -171,26 +171,26 @@ struct OIDV2EnrollmentTests {
         let (enrollment, kit) = try Self.target()
         let evidence = try await self.enroll(Relay(enrollment, mode: .accept), kit: kit).encoded
         let target = enrollment.target
-        let credential = try OIDV2Credential.restore(
+        let credential = try AurotroneIDV2Credential.restore(
             evidence: evidence, secret: enrollment.keys.secret, hostname: target.hostname, auroID: target.auroID)
-        let resolver = OIDV2DialRoute(credential.channel)
-        let signer = try OIDV2RouteTests.Target()
+        let resolver = AurotroneIDV2DialRoute(credential.channel)
+        let signer = try AurotroneIDV2RouteTests.Target()
         let server = "iroh:" + String(repeating: "cd", count: 32)
         let text = try signer.sign([
             "bindingDigest": .string(target.route.bindingDigest), "revision": .integer(2),
             "predecessorDigest": .string(Self.digest(Data([1]))), "serverKey": .string(server),
         ])
-        let route = try OIDV2Route(
+        let route = try AurotroneIDV2Route(
             binding: target.binding,
             bindingDigest: target.route.bindingDigest,
             context: target.context,
             hostname: target.hostname,
             text: text,
-            predecessor: OIDV2Route.predecessor(text: text, bindingDigest: target.route.bindingDigest))
+            predecessor: AurotroneIDV2Route.predecessor(text: text, bindingDigest: target.route.bindingDigest))
         let origin = try #require(URL(string: "https://discovery.example.test"))
-        let session = OIDDiscoverySession(token: "ds_owner", accountID: "owner", email: nil, expiresAt: .max)
+        let session = AurotroneIDDiscoverySession(token: "ds_owner", accountID: "owner", email: nil, expiresAt: .max)
         let listing = Self.listing(target.binding, route: route)
-        let discovery = OIDDiscoveryAccount(origin: origin, http: AccountRead(items: [listing]))
+        let discovery = AurotroneIDDiscoveryAccount(origin: origin, http: AccountRead(items: [listing]))
         await #expect(throws: Failure.unavailable) {
             try await resolver.resolve(session: session, discovery: discovery) { _ in throw Failure.unavailable }
         }
@@ -206,13 +206,13 @@ struct OIDV2EnrollmentTests {
         #expect(dial.route.serverKey == server)
         let saved = written.withLock { $0 }
         let persisted = try #require(saved)
-        let restored = try OIDV2Credential.restore(
+        let restored = try AurotroneIDV2Credential.restore(
             evidence: persisted, secret: enrollment.keys.secret, hostname: target.hostname, auroID: target.auroID)
-        let restarted = OIDV2DialRoute(restored.channel)
+        let restarted = AurotroneIDV2DialRoute(restored.channel)
         let stale = Self.listing(target.binding, route: target.route)
         let responses: [[JSON]?] = [nil, [listing], [stale]]
         for items in responses {
-            let lookup = OIDDiscoveryAccount(origin: origin, http: AccountRead(items: items))
+            let lookup = AurotroneIDDiscoveryAccount(origin: origin, http: AccountRead(items: items))
             let retained = try await restarted.resolve(session: session, discovery: lookup) { _ in
                 Issue.record("An offline, unchanged or stale lookup must not rewrite the saved route")
             }
@@ -225,23 +225,23 @@ struct OIDV2EnrollmentTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `route reads require the exact route envelope and a successful GET`() async throws {
         let origin = try #require(URL(string: "https://discovery.example.test"))
-        let rejected = OIDDiscoveryAccount(origin: origin, http: RouteRead(status: 404, body: Data()))
+        let rejected = AurotroneIDDiscoveryAccount(origin: origin, http: RouteRead(status: 404, body: Data()))
         await #expect(throws: Failure.discoveryRejected(404)) { try await rejected.signedRoute(auroID: "test") }
         await #expect(throws: Failure.malformed) { try await rejected.signedRoute(auroID: "../test") }
         let head = JSON.object(["route": .string("unverified"), "checkpoint": .null])
-        let wrong = OIDDiscoveryAccount(origin: origin, http: RouteRead(status: 200, body: head.encoded))
+        let wrong = AurotroneIDDiscoveryAccount(origin: origin, http: RouteRead(status: 200, body: head.encoded))
         await #expect(throws: Failure.malformed) { try await wrong.signedRoute(auroID: "test") }
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    private actor Relay: OIDNodeEnrollmentHTTP {
+    private actor Relay: AurotroneIDNodeEnrollmentHTTP {
         enum Mode {
             case accept, wrongPeer, wrongMethod, unsigned, badSignature, changedRequest, badRoute, wrongStatus
             case lostResult, successor, approval
         }
 
         let mode: Mode
-        let enrollment: OIDV2Enrollment
+        let enrollment: AurotroneIDV2Enrollment
         var staged: JSON?
         var stagedID: UUID?
         var replacement: UUID?
@@ -254,7 +254,7 @@ struct OIDV2EnrollmentTests {
         nonisolated let proofSent = Mutex(false)
 
         init(
-            _ enrollment: OIDV2Enrollment,
+            _ enrollment: AurotroneIDV2Enrollment,
             mode: Mode,
             askOwner: Bool = false,
             operationID: String = "operation",
@@ -274,9 +274,9 @@ struct OIDV2EnrollmentTests {
             body["kind"] = .string("client-recovery-request")
             body["profile"] = .string("Ed25519+ML-DSA-87")
             body["v"] = .integer(2)
-            let bytes = Data("o/client-recovery/request/v2\0".utf8) + JSON.object(body).encoded
+            let bytes = Data("aurotrone/client-recovery/request/v2\0".utf8) + JSON.object(body).encoded
             let digest = Data(SHA256.hash(data: bytes))
-            #expect(try code == OIDV2Enrollment.comparisonCode(digest))
+            #expect(try code == AurotroneIDV2Enrollment.comparisonCode(digest))
             self.confirmed = matches
             return matches
         }
@@ -293,7 +293,7 @@ struct OIDV2EnrollmentTests {
             self.staged = record
         }
 
-        func send(_ request: URLRequest) throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             self.calls += 1
             let path = "/v2/auros/test/enroll-requests"
             let bearer = request.value(forHTTPHeaderField: "authorization")
@@ -324,30 +324,30 @@ struct OIDV2EnrollmentTests {
                 fields["rootPin"] = .string(target.context.rootPin)
                 fields["role"] = .string(target.context.role.rawValue)
                 fields["bindingDigest"] = .string(target.route.bindingDigest)
-                let kit = OIDV2EnrollmentTests.kit(target.context)
+                let kit = AurotroneIDV2EnrollmentTests.kit(target.context)
                 if target.memberRole != nil, self.mode == .approval {
                     fields["recoveryKey"] = .string("")
                 } else {
-                    let key = try OIDV2Device.recoveryKey(kit: kit, context: target.context)
+                    let key = try AurotroneIDV2Device.recoveryKey(kit: kit, context: target.context)
                     fields["recoveryKey"] = .string(key)
                 }
                 fields["method"] = .string(self.mode == .wrongMethod ? "approval" : method)
                 fields["peerKey"] = .string(self.mode == .wrongPeer ? target.route.serverKey : peer)
                 fields["grantId"] = .string("new")
-                fields["scopeDigest"] = .string(target.memberScope ?? OIDV2EnrollmentTests.scope)
+                fields["scopeDigest"] = .string(target.memberScope ?? AurotroneIDV2EnrollmentTests.scope)
                 fields["keys"] = self.enrollment.keys.device.keys
                 fields["predecessorRevision"] = .integer(1)
-                fields["predecessorDigest"] = .string(OIDV2EnrollmentTests.digest(Data([1])))
+                fields["predecessorDigest"] = .string(AurotroneIDV2EnrollmentTests.digest(Data([1])))
                 fields["operationId"] = .string(self.operationID)
-                fields["challenge"] = .string(OIDV2EnrollmentTests.digest(Data([2])))
+                fields["challenge"] = .string(AurotroneIDV2EnrollmentTests.digest(Data([2])))
                 fields["expiresAtMs"] = .integer(111_000)
                 self.challenge = .object(fields)
                 var state: [String: JSON] = ["request": .object(fields), "proofAccepted": .bool(false)]
                 if self.mode != .unsigned {
-                    let signing = try OIDV2RouteTests.Target()
+                    let signing = try AurotroneIDV2RouteTests.Target()
                     let key = self.mode == .badSignature ? signing.owner : signing.gateway
-                    let bytes = Data("o/enrollment-challenge/v2\0".utf8) + JSON.object(fields).encoded
-                    state["gatewaySignature"] = try .string(OIDNodeIdentity.base64URL(key.signature(for: bytes)))
+                    let bytes = Data("aurotrone/enrollment-challenge/v2\0".utf8) + JSON.object(fields).encoded
+                    state["gatewaySignature"] = try .string(AurotroneIDNodeIdentity.base64URL(key.signature(for: bytes)))
                 }
                 return .init(status: 200, body: JSON.object(state).encoded)
             case 3:
@@ -367,7 +367,7 @@ struct OIDV2EnrollmentTests {
                 if self.mode == .badRoute { result["route"] = .string("{}") }
                 if self.mode == .successor {
                     let current = self.enrollment.target.route
-                    let signing = try OIDV2RouteTests.Target()
+                    let signing = try AurotroneIDV2RouteTests.Target()
                     result["route"] = try .string(signing.sign([
                         "bindingDigest": .string(current.bindingDigest), "revision": .integer(1),
                         "predecessorDigest": .string(current.routeDigest),
@@ -417,7 +417,7 @@ struct OIDV2EnrollmentTests {
         let result = try await self.enroll(relay, kit: kit)
         #expect(await relay.calls == 4)
         #expect(await relay.staged == result)
-        let restored = try OIDV2Credential.restore(
+        let restored = try AurotroneIDV2Credential.restore(
             evidence: result.encoded,
             secret: enrollment.keys.secret,
             hostname: enrollment.target.hostname,
@@ -426,7 +426,7 @@ struct OIDV2EnrollmentTests {
         #expect(restored.channel.device.keys == enrollment.keys.device.keys)
         #expect(restored.serverKey == enrollment.target.route.serverKey)
         #expect(throws: Failure.invalidIdentity) {
-            try OIDV2Credential.restore(
+            try AurotroneIDV2Credential.restore(
                 evidence: result.encoded,
                 secret: SymmetricKey(size: .init(bitCount: 768)),
                 hostname: enrollment.target.hostname,
@@ -443,7 +443,7 @@ struct OIDV2EnrollmentTests {
         let record = try #require(staged)
         guard case let .object(fields) = record else { throw Failure.malformed }
         #expect(fields["operationId"] == .string("operation"))
-        let restored = try OIDV2Credential.restore(
+        let restored = try AurotroneIDV2Credential.restore(
             evidence: record.encoded,
             secret: enrollment.keys.secret,
             hostname: enrollment.target.hostname,
@@ -461,7 +461,7 @@ struct OIDV2EnrollmentTests {
         let staged = await relay.staged
         let original = try #require(staged)
         #expect(await relay.replacement != nil)
-        let restored = try OIDV2Credential.restore(
+        let restored = try AurotroneIDV2Credential.restore(
             evidence: original.encoded,
             secret: enrollment.keys.secret,
             hostname: enrollment.target.hostname,
@@ -475,9 +475,9 @@ struct OIDV2EnrollmentTests {
         let (enrollment, kit) = try Self.target()
         let relay = Relay(enrollment, mode: .accept)
         var evidence = try await self.enroll(relay, kit: kit).encoded
-        let signing = try OIDV2RouteTests.Target()
-        func restore(_ data: Data) throws -> OIDV2Credential {
-            try OIDV2Credential.restore(
+        let signing = try AurotroneIDV2RouteTests.Target()
+        func restore(_ data: Data) throws -> AurotroneIDV2Credential {
+            try AurotroneIDV2Credential.restore(
                 evidence: data,
                 secret: enrollment.keys.secret,
                 hostname: enrollment.target.hostname,
@@ -492,7 +492,7 @@ struct OIDV2EnrollmentTests {
             ])
             let origin = try #require(URL(string: "https://discovery.example.test"))
             let http = RouteRead(status: 200, body: JSON.object(["route": .string(next)]).encoded)
-            let discovery = OIDDiscoveryAccount(origin: origin, http: http)
+            let discovery = AurotroneIDDiscoveryAccount(origin: origin, http: http)
             let fetched = try await discovery.signedRoute(auroID: enrollment.target.auroID)
             evidence = try credential.updatingRoute(.signed(fetched), evidence: evidence)
             credential = try restore(evidence)
@@ -507,10 +507,10 @@ struct OIDV2EnrollmentTests {
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `v1 pin and kit or another account never start a v2 ceremony`() async throws {
-        #expect(throws: Failure.self) { try OIDV2Auro(.object(["v": .integer(1)]), accountID: "owner") }
+        #expect(throws: Failure.self) { try AurotroneIDV2Auro(.object(["v": .integer(1)]), accountID: "owner") }
         let (enrollment, kit) = try Self.target()
         let relay = Relay(enrollment, mode: .accept)
-        await #expect(throws: OIDOwnerEnrollmentError.kitInvalid) {
+        await #expect(throws: AurotroneIDOwnerEnrollmentError.kitInvalid) {
             try await self.enroll(relay, kit: "OCK1-old")
         }
         await #expect(throws: Failure.notAdmitted) { try await self.enroll(relay, kit: kit, account: "other") }
@@ -536,16 +536,16 @@ struct OIDV2EnrollmentTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `comparison codes match the shared approval vectors`() throws {
         let skipped = Data([0xFF, 0xC0, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E, 0x6F]) + Data(count: 24)
-        #expect(try OIDV2Enrollment.comparisonCode(Data(0..<32)) == "222J-62T6")
-        #expect(try OIDV2Enrollment.comparisonCode(skipped) == "23PC-UXBQ")
-        #expect(try OIDV2Enrollment.comparisonCode(Data(repeating: 0xFA, count: 32)) == "DYHQ-ZSVD")
+        #expect(try AurotroneIDV2Enrollment.comparisonCode(Data(0..<32)) == "222J-62T6")
+        #expect(try AurotroneIDV2Enrollment.comparisonCode(skipped) == "23PC-UXBQ")
+        #expect(try AurotroneIDV2Enrollment.comparisonCode(Data(repeating: 0xFA, count: 32)) == "DYHQ-ZSVD")
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `comparison codes reject wrong lengths and never pad an incomplete group`() {
         let sevenGroups = Data(repeating: 0xFF, count: 27) + Data([0xF0, 0, 0, 0, 0])
         for digest in [Data(count: 31), Data(count: 33), sevenGroups] {
-            #expect(throws: Failure.malformed) { try OIDV2Enrollment.comparisonCode(digest) }
+            #expect(throws: Failure.malformed) { try AurotroneIDV2Enrollment.comparisonCode(digest) }
         }
     }
 
@@ -553,7 +553,7 @@ struct OIDV2EnrollmentTests {
     @Test func `approval posts only device proof after explicit code agreement`() async throws {
         let (enrollment, _) = try Self.target()
         let declined = Relay(enrollment, mode: .approval)
-        await #expect(throws: OIDV2Enrollment.Withdrawn.self) {
+        await #expect(throws: AurotroneIDV2Enrollment.Withdrawn.self) {
             try await self.enroll(declined, kit: nil, matches: false)
         }
         #expect(await declined.calls == 3)
@@ -603,7 +603,7 @@ struct OIDV2EnrollmentTests {
     @Test func `the applicant can withdraw before the gateway challenges the device`() async throws {
         let (member, _) = try Self.target(member: true)
         let relay = Relay(member, mode: .approval, askOwner: true)
-        await #expect(throws: OIDV2Enrollment.Withdrawn.self) {
+        await #expect(throws: AurotroneIDV2Enrollment.Withdrawn.self) {
             try await self.enroll(relay, kit: nil, account: "member", askOwner: true, withdrawBeforeCode: true)
         }
         #expect(await relay.calls == 2)
@@ -618,7 +618,7 @@ struct OIDV2EnrollmentTests {
         do {
             _ = try await self.enroll(relay, kit: nil, account: "member", askOwner: true, withdrawAfterProof: true)
             Issue.record("A withdrawn or claimed request must not report admission")
-        } catch let error as OIDV2Enrollment.Withdrawn {
+        } catch let error as AurotroneIDV2Enrollment.Withdrawn {
             #expect(status == 204)
             let staged = await relay.stagedID
             #expect(staged != nil)

@@ -1,17 +1,17 @@
 import { createHash } from "node:crypto";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/diagnostic-runtime";
-import { materializeErrorStack } from "o/plugin-sdk/error-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { parseRetryAfterHeaderSeconds } from "o/plugin-sdk/retry-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { parseRetryAfterHeaderSeconds } from "aurotrone/plugin-sdk/retry-runtime";
 import {
   asFiniteNumber,
   isRecord,
   parseStrictNonNegativeInteger,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
-export { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+export { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_GITHUB_API_BASE_URL = "https://api.github.com";
 export const GITHUB_API_ORIGIN = DEFAULT_GITHUB_API_BASE_URL;
@@ -227,7 +227,7 @@ function activeGitHubCooldown(
 function githubApiHeaders(token?: string): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "O-Control-UI",
+    "User-Agent": "Aurotrone-Control-UI",
     "X-GitHub-Api-Version": GITHUB_API_VERSION,
   };
   if (token) {

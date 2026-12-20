@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";
 import { maybeSendAckReaction } from "./ack-reaction.js";
@@ -17,7 +17,7 @@ vi.mock("./group-activation.js", () => ({
   resolveGroupActivationFor: hoisted.resolveGroupActivationFor,
 }));
 
-function createConfig(reactionLevel: "off" | "ack" | "minimal" | "extensive"): OConfig {
+function createConfig(reactionLevel: "off" | "ack" | "minimal" | "extensive"): AurotroneConfig {
   return {
     messages: { ackReaction: "👀", ackReactionScope: "all" },
     channels: { whatsapp: { reactionLevel } },
@@ -38,7 +38,7 @@ function createGroupMessage() {
   });
 }
 
-const groupReactionCall = (cfg: OConfig, emoji: string) =>
+const groupReactionCall = (cfg: AurotroneConfig, emoji: string) =>
   [
     groupJid,
     "msg-1",
@@ -72,7 +72,7 @@ describe("maybeSendAckReaction", () => {
   ] as const)(
     "resolves configured emoji %j and identity %j to %j",
     async (configured, identity, expected) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         messages: { ackReaction: configured, ackReactionScope: "all" },
         agents: { entries: { agent: { identity } } },
       };

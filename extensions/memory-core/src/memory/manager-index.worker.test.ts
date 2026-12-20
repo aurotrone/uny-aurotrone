@@ -6,9 +6,9 @@ const { serve, unavailable } = vi.hoisted(() => ({
   unavailable: new Error("Session storage is unavailable"),
 }));
 // mock-isolation: Capture the worker handler without opening a real worker message port.
-vi.mock("o/plugin-sdk/worker-task-server", () => ({ serveWorkerTasks: serve }));
+vi.mock("aurotrone/plugin-sdk/worker-task-server", () => ({ serveWorkerTasks: serve }));
 // mock-isolation: Throw on storage import so this test detects eager session-storage loading.
-vi.mock("o/plugin-sdk/memory-core-host-transcript-stats", () => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-transcript-stats", () => {
   throw unavailable;
 });
 

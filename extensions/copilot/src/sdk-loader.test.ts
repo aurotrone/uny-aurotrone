@@ -52,8 +52,8 @@ describe("sdk-loader", () => {
       expect(identity.entryPath).toBe(realpathSync(path.join(fallbackPath, "index.cjs")));
       expect(sdk.CopilotClient).toBeDefined();
       const { createOwnerBackedContractTool, createContractToolTerminalObserver, textToolResult } =
-        await import("o/plugin-sdk/agent-runtime-test-contracts");
-      const { convertOToolToSdkToolForTest, runSdkTool } =
+        await import("aurotrone/plugin-sdk/agent-runtime-test-contracts");
+      const { convertAurotroneToolToSdkToolForTest, runSdkTool } =
         await import("./tool-bridge.test-support.js");
       const source = createOwnerBackedContractTool({
         pluginId: "fixture",
@@ -62,7 +62,7 @@ describe("sdk-loader", () => {
       });
       const observeToolTerminal = vi.fn(createContractToolTerminalObserver("fallback"));
       const onToolCompleted = vi.fn();
-      const tool = await convertOToolToSdkToolForTest(source, {
+      const tool = await convertAurotroneToolToSdkToolForTest(source, {
         observeToolTerminal,
         onToolCompleted,
       });

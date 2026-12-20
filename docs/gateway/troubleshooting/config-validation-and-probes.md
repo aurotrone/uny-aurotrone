@@ -36,10 +36,10 @@ Look for:
 
 <AccordionGroup>
   <Accordion title="What happened">
-    - The config did not validate during startup, hot reload, or an O-owned write.
+    - The config did not validate during startup, hot reload, or an Aurotrone-owned write.
     - Gateway startup leaves legacy keys unchanged and refuses config that needs their repair, with an `aurotrone doctor --fix` hint.
     - Hot reload skips invalid external edits and keeps the current runtime config active.
-    - O-owned writes reject invalid/destructive payloads before commit and save `.rejected.*`.
+    - Aurotrone-owned writes reject invalid/destructive payloads before commit and save `.rejected.*`.
     - `aurotrone doctor --fix` owns legacy-key repair. It can also remove non-JSON prefixes or restore the last-known-good copy while preserving the rejected payload as `.clobbered.*`.
     - When many repairs happen for one config path, Aurotrone rotates older `.clobbered.*` files so the newest repaired payload is still available.
     - If Aurotrone cannot save the `.clobbered.*` copy, recovery is deferred with a warning and the active file stays unchanged. Retry recovery once the snapshot lock or storage problem is resolved.
@@ -56,11 +56,11 @@ Look for:
   </Accordion>
   <Accordion title="Common signatures">
     - `.clobbered.*` exists → doctor preserved a broken external edit while repairing the active config.
-    - `.rejected.*` exists → an O-owned config write failed schema or clobber checks before commit.
+    - `.rejected.*` exists → an Aurotrone-owned config write failed schema or clobber checks before commit.
     - `Config write rejected:` → the write tried to drop required shape, shrink the file sharply, or persist invalid config.
     - `config reload skipped (invalid config):` → a direct edit failed validation and was ignored by the running Gateway.
     - `Invalid config at ...` → startup failed before Gateway services booted.
-    - `missing-meta-vs-last-good`, `gateway-mode-missing-vs-last-good`, or `size-drop-vs-last-good:*` → an O-owned write was rejected because it lost fields or size compared with the last-known-good backup.
+    - `missing-meta-vs-last-good`, `gateway-mode-missing-vs-last-good`, or `size-drop-vs-last-good:*` → an Aurotrone-owned write was rejected because it lost fields or size compared with the last-known-good backup.
     - `Config last-known-good promotion skipped` → the candidate contained redacted secret placeholders such as `***`.
 
   </Accordion>

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
 import { retainPersistedCredential } from "./credential-authority.test-support.js";
 import {
   candidate,
@@ -59,7 +59,7 @@ describe("OAuth refresh peer settlement", () => {
     const peerPath = resolveAuthProfileDatabasePath(peerAgentDir);
     const backupPath = path.join(fx.root, "peer-before-refresh.sqlite");
     closeAuthProfileReadPool({ kind: "database", databasePath: peerPath });
-    await closeOAgentDatabaseByPathAsync(peerPath);
+    await closeAurotroneAgentDatabaseByPathAsync(peerPath);
     await fs.copyFile(peerPath, backupPath);
     const originalIdentity = readDatabasePathIdentitySync(peerPath);
     saveAuthProfileStore(original, fx.mainDir);
@@ -68,7 +68,7 @@ describe("OAuth refresh peer settlement", () => {
       const fenced = read(peerAgentDir);
       expect(fenced?.type === "oauth" && isPendingOAuthRefreshFence(fenced)).toBe(true);
       closeAuthProfileReadPool({ kind: "database", databasePath: peerPath });
-      await closeOAgentDatabaseByPathAsync(peerPath);
+      await closeAurotroneAgentDatabaseByPathAsync(peerPath);
       await fs.rename(backupPath, peerPath);
       expect(readDatabasePathIdentitySync(peerPath).key).not.toBe(originalIdentity.key);
       return replacement;
@@ -104,7 +104,7 @@ describe("OAuth refresh peer settlement", () => {
 
   it("retains a peer claim when its committed fence reply is lost", async () => {
     const [workerPublications, { SqliteWorkerError }] = await Promise.all([
-      import("../../state/o-agent-worker-store.js"),
+      import("../../state/aurotrone-agent-worker-store.js"),
       import("../../infra/sqlite-worker-contract.js"),
     ]);
     const peerAgentDir = await fx.agentDirectory("peer-lost-reply");
@@ -112,9 +112,9 @@ describe("OAuth refresh peer settlement", () => {
     saveAuthProfileStore(store, peerAgentDir);
     const original = requireOAuth(read(peerAgentDir));
     const fence = createOAuthRefreshFence({ profileId, credential: original });
-    const publish = workerPublications.executeOAgentWorkerPublication;
+    const publish = workerPublications.executeAurotroneAgentWorkerPublication;
     using lostReply = vi
-      .spyOn(workerPublications, "executeOAgentWorkerPublication")
+      .spyOn(workerPublications, "executeAurotroneAgentWorkerPublication")
       .mockImplementationOnce(async (...args) => {
         await publish(...args);
         throw new SqliteWorkerError("Synthetic lost peer acknowledgment", "outcome-unknown");

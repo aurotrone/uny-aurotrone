@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
 import radiusPlugin from "./index.js";
@@ -14,15 +14,15 @@ const { fetchGuard, streamFetch, resolveAuth } = vi.hoisted(() => ({
   streamFetch: vi.fn(),
   resolveAuth: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: resolveAuth,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchGuard,
 }));
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-transport-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-transport-runtime")>()),
   buildGuardedModelFetch: () => streamFetch,
 }));
 

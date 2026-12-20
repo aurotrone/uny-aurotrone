@@ -22,7 +22,7 @@ struct AppHostedGatewayAuthTests {
             ["gateway": ["mode": "local", "auth": ["$include": "./auth.json"]]],
             ["env": ["vars": ["AUROTRONE_GATEWAY_PASSWORD": "test-password"]]],
             ["env": ["AUROTRONE_GATEWAY_TOKEN": "test-token"]],
-            ["env": ["vars": ["o_gateway_token": "test-token"]]],
+            ["env": ["vars": ["aurotrone_gateway_token": "test-token"]]],
             ["env": "invalid"],
             ["env": ["vars": ["AUROTRONE_GATEWAY_TOKEN": ""], "AUROTRONE_GATEWAY_TOKEN": "test-token"]],
             ["env": ["vars": ["$include": "./gateway-env.json"]]],
@@ -70,7 +70,7 @@ struct AppHostedGatewayAuthTests {
             .unreadable,
             .contents("AUROTRONE_GATEWAY_TOKEN=test-token"),
             .contents("  export AUROTRONE_GATEWAY_PASSWORD = ''"),
-            .contents("export\to_gateway_token=\"quoted\""),
+            .contents("export\taurotrone_gateway_token=\"quoted\""),
             .contents("AUROTRONE_GATEWAY_TOKEN="),
             .contents("AUROTRONE_LOAD_SHELL_ENV=yes"),
             .contents("AUROTRONE_HOME=/another-home"),
@@ -92,7 +92,7 @@ struct AppHostedGatewayAuthTests {
             try #require(AppHostedGatewayAuth.trustedDotEnvURLs(environment: environment)).map(\.path)
         }
         #expect(try paths(["HOME": "/test-home"]) == [
-            "/test-home/.aurotrone/.env", "/test-home/.config/o/gateway.env",
+            "/test-home/.aurotrone/.env", "/test-home/.config/aurotrone/gateway.env",
         ])
         #expect(try paths([
             "HOME": "/test-home",
@@ -100,14 +100,14 @@ struct AppHostedGatewayAuthTests {
             "AUROTRONE_CONFIG_PATH": "/ignored/aurotrone.json",
         ]) == ["/profile/.env"])
         #expect(try paths(["HOME": "/test-home", "AUROTRONE_CONFIG_PATH": "/config/aurotrone.json"]) == [
-            "/test-home/.aurotrone/.env", "/config/.env", "/test-home/.config/o/gateway.env",
+            "/test-home/.aurotrone/.env", "/config/.env", "/test-home/.config/aurotrone/gateway.env",
         ])
         #expect(try paths([
             "HOME": "/test-home",
             "AUROTRONE_HOME": "~/alternate",
             "AUROTRONE_STATE_DIR": "~/.aurotrone",
         ]) == [
-            "/test-home/alternate/.aurotrone/.env", "/test-home/alternate/.config/o/gateway.env",
+            "/test-home/alternate/.aurotrone/.env", "/test-home/alternate/.config/aurotrone/gateway.env",
         ])
         #expect(AppHostedGatewayAuth.trustedDotEnvURLs(environment: [:]) == nil)
         #expect(AppHostedGatewayAuth.trustedDotEnvURLs(environment: [
@@ -137,7 +137,7 @@ struct AppHostedGatewayAuthTests {
                     : #"{"gateway":{"mode":"local"}}"#).utf8)
             try original.write(to: config)
             let dotenv = fixture.source == .gateway
-                ? directory.appendingPathComponent(".config/o/gateway.env")
+                ? directory.appendingPathComponent(".config/aurotrone/gateway.env")
                 : state.appendingPathComponent(".env")
             try FileManager.default.createDirectory(
                 at: dotenv.deletingLastPathComponent(),
@@ -155,10 +155,10 @@ struct AppHostedGatewayAuthTests {
                 "AUROTRONE_STATE_DIR": state.path,
                 "AUROTRONE_CONFIG_PATH": config.path,
             ]) {
-                try OConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+                try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
                 if fixture.persists {
                     #expect(GatewayEndpointStore.resolveGatewayCredential(
-                        .token, isRemote: false, root: OConfigFile.loadDict(), env: [:])?.count == 48)
+                        .token, isRemote: false, root: AurotroneConfigFile.loadDict(), env: [:])?.count == 48)
                 } else {
                     #expect(try Data(contentsOf: config) == original)
                 }
@@ -178,8 +178,8 @@ struct AppHostedGatewayAuthTests {
             "AUROTRONE_CONFIG_PATH": config.path,
             "AUROTRONE_STATE_DIR": directory.path,
         ]) {
-            try OConfigFile.ensureAppHostedGatewayAuth(environment: environment)
-            let root = OConfigFile.loadDict()
+            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            let root = AurotroneConfigFile.loadDict()
             let gateway = try #require(root["gateway"] as? [String: Any])
             let auth = try #require(gateway["auth"] as? [String: Any])
             let token = try #require(auth["token"] as? String)
@@ -192,7 +192,7 @@ struct AppHostedGatewayAuthTests {
             #expect(GatewayEndpointStore.resolveGatewayCredential(
                 .token, isRemote: false, root: root, env: [:]) == token)
             let saved = try Data(contentsOf: config)
-            try OConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(try Data(contentsOf: config) == saved)
         }
     }
@@ -207,19 +207,19 @@ struct AppHostedGatewayAuthTests {
             "AUROTRONE_CONFIG_PATH": config.path,
             "AUROTRONE_STATE_DIR": directory.path,
         ]) {
-            #expect(OConfigFile.loadDictIfReadable()?.isEmpty == true)
-            try OConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            #expect(AurotroneConfigFile.loadDictIfReadable()?.isEmpty == true)
+            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(GatewayEndpointStore.resolveGatewayCredential(
-                .token, isRemote: false, root: OConfigFile.loadDict(), env: [:])?.count == 48)
+                .token, isRemote: false, root: AurotroneConfigFile.loadDict(), env: [:])?.count == 48)
             let invalid = Data("invalid JSON".utf8)
             try invalid.write(to: config)
-            #expect(OConfigFile.loadDictIfReadable() == nil)
-            try OConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            #expect(AurotroneConfigFile.loadDictIfReadable() == nil)
+            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(try Data(contentsOf: config) == invalid)
             try FileManager.default.removeItem(at: config)
             try FileManager.default.createDirectory(at: config, withIntermediateDirectories: false)
-            #expect(OConfigFile.loadDictIfReadable() == nil)
-            try OConfigFile.ensureAppHostedGatewayAuth(environment: environment)
+            #expect(AurotroneConfigFile.loadDictIfReadable() == nil)
+            try AurotroneConfigFile.ensureAppHostedGatewayAuth(environment: environment)
             #expect(try config.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true)
         }
     }

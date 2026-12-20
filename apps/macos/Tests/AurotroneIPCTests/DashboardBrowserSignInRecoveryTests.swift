@@ -1,7 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 import WebKit
 @testable import Aurotrone
@@ -81,7 +81,7 @@ struct DashboardBrowserSignInRecoveryTests {
             }
             let target = request.components(separatedBy: " ").dropFirst().first ?? ""
             let entry = URLComponents(string: target)
-            let recovered = entry?.path == "/control/__o__/session-entry" &&
+            let recovered = entry?.path == "/control/__aurotrone__/session-entry" &&
                 entry?.queryItems == [.init(name: "path", value: "/control/chat/fixture?dashboard=expanded")] &&
                 cookie.contains("sign-in-fixture=retained")
             if recovered { receivedIdentityCookie = true }

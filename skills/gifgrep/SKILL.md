@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/gifgrep",
+              "formula": "aurotrone/tap/gifgrep",
               "bins": ["gifgrep"],
               "label": "Install gifgrep (brew)",
             },

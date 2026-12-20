@@ -1,9 +1,9 @@
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
 import {
-  captureOStateReadWorkerContext,
-  captureOStateWorkerContext,
-} from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+  captureAurotroneStateReadWorkerContext,
+  captureAurotroneStateWorkerContext,
+} from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { observeSecretStoreMutation } from "./secret-store-changes.js";
 import {
   assertHiddenGitHubSecretRecordName,
@@ -19,9 +19,9 @@ export async function writeHiddenGitHubSecretRecord(params: {
 }): Promise<void> {
   assertHiddenGitHubSecretRecordName(params.name);
   assertSecretStoreValueLength(params.value, "secret");
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   await observeSecretStoreMutation(
-    runOStateWorkerOperation(context, (scope) =>
+    runAurotroneStateWorkerOperation(context, (scope) =>
       scope.execute({
         type: "githubSecrets.write",
         input: {
@@ -42,8 +42,8 @@ export async function readHiddenGitHubSecretRecord(params: {
   name: string;
 }): Promise<string | undefined> {
   assertHiddenGitHubSecretRecordName(params.name);
-  const context = captureOStateReadWorkerContext();
-  const value = await runOStateWorkerOperation(
+  const context = captureAurotroneStateReadWorkerContext();
+  const value = await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -64,9 +64,9 @@ export async function listHiddenGitHubSecretRecords(params: {
   if (params.prefix !== undefined) {
     hiddenGitHubStoreKindFromPrefix(params.prefix);
   }
-  const context = captureOStateReadWorkerContext();
+  const context = captureAurotroneStateReadWorkerContext();
   const rows =
-    (await runOStateWorkerOperation(
+    (await runAurotroneStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({
@@ -83,9 +83,9 @@ export async function listHiddenGitHubSecretRecords(params: {
 
 export async function deleteHiddenGitHubSecretRecord(params: { name: string }): Promise<void> {
   assertHiddenGitHubSecretRecordName(params.name);
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   await observeSecretStoreMutation(
-    runOStateWorkerOperation(context, (scope) =>
+    runAurotroneStateWorkerOperation(context, (scope) =>
       scope.execute({
         type: "githubSecrets.delete",
         input: { name: params.name },

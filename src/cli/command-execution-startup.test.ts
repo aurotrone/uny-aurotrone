@@ -97,7 +97,7 @@ describe("command-execution-startup", () => {
   });
 
   it("prepares fresh snapshots asynchronously without runtime activation ownership", async () => {
-    const root = tempDirs.make("o-cli-snapshot-preparation-");
+    const root = tempDirs.make("aurotrone-cli-snapshot-preparation-");
     const configPath = path.join(root, "aurotrone.json");
     const env = {
       HOME: root,
@@ -115,7 +115,7 @@ describe("command-execution-startup", () => {
         import("../config/io.plugin-metadata.js"),
         import("../config/runtime-snapshot.js"),
         import("../plugins/plugin-metadata-lifecycle.js"),
-        import("../state/o-state-db.js"),
+        import("../state/aurotrone-state-db.js"),
       ]);
     const context = createConfigIoContext({
       configPath,
@@ -163,7 +163,7 @@ describe("command-execution-startup", () => {
       prepare.mockRestore();
       vi.unstubAllEnvs();
       lifecycle.clearPluginMetadataLifecycleCaches();
-      state.closeOStateDatabaseForTest();
+      state.closeAurotroneStateDatabaseForTest();
     }
   });
 });

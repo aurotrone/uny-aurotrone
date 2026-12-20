@@ -24,7 +24,7 @@ export function oversizedTranscriptStandIn(identity: {
     message: {
       role: bounded(identity.role) ?? "assistant",
       content: [{ type: "text", text: TRANSCRIPT_OVERSIZED_MESSAGE_PLACEHOLDER }],
-      __o: { truncated: true, reason: "oversized" },
+      __aurotrone: { truncated: true, reason: "oversized" },
     },
   };
 }

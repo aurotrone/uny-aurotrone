@@ -57,7 +57,7 @@ import {
   samePluginToolSource,
 } from "./tool-inspection-state.js";
 import { setPluginToolMeta } from "./tool-metadata.js";
-import type { OPluginToolContext } from "./types.js";
+import type { AurotronePluginToolContext } from "./types.js";
 
 function normalizeDenylist(list?: string[]) {
   return compileGlobPatterns({
@@ -88,11 +88,11 @@ type PreparedPluginToolRuntime = {
 };
 
 function resolvePluginToolLoadState(params: {
-  context: OPluginToolContext;
+  context: AurotronePluginToolContext;
   toolAllowlist?: string[];
   toolDenylist?: string[];
   allowGatewaySubagentBinding?: boolean;
-  hasAuthForProvider?: OPluginToolContext["hasAuthForProvider"];
+  hasAuthForProvider?: AurotronePluginToolContext["hasAuthForProvider"];
   env?: NodeJS.ProcessEnv;
   preparedRuntime?: PreparedPluginToolRuntime;
 }) {
@@ -187,7 +187,7 @@ function resolvePluginToolLoadState(params: {
 }
 
 type PluginToolResolutionParams = {
-  context: OPluginToolContext;
+  context: AurotronePluginToolContext;
   assertInvocationCurrent?: () => void;
   bindExecutionCapabilities?: Parameters<
     typeof createPluginToolFactoryContext
@@ -197,7 +197,7 @@ type PluginToolResolutionParams = {
   toolDenylist?: string[];
   suppressNameConflicts?: boolean;
   allowGatewaySubagentBinding?: boolean;
-  hasAuthForProvider?: OPluginToolContext["hasAuthForProvider"];
+  hasAuthForProvider?: AurotronePluginToolContext["hasAuthForProvider"];
   env?: NodeJS.ProcessEnv;
   runtimeRegistry?: PluginRegistry;
   preparedRuntime?: PreparedPluginToolRuntime;

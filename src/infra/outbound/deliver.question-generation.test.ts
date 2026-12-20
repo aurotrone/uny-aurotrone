@@ -7,13 +7,13 @@ import {
 import {
   createQuestionReactionTargetStore,
   questionGatewayRuntime as runtime,
-} from "o/plugin-sdk/question-gateway-runtime";
+} from "aurotrone/plugin-sdk/question-gateway-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.public.js";
 import { QuestionManager } from "../../gateway/question-manager.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { getDeliveryQueueEntryStatus } from "../delivery-queue-sqlite.test-support.js";
 import {
@@ -340,7 +340,7 @@ describe("outbound custody reply loss", () => {
       });
       const committedArtifact = committedPaths[0]!;
       expect(send).toHaveBeenCalledTimes(phase === "pre-send fallback" ? 0 : 1);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect(
         getDeliveryQueueEntryStatus(OUTBOUND_DELIVERY_QUEUE_NAME, id, stateDir),
       ).toBeUndefined();
@@ -387,7 +387,7 @@ describe("outbound custody reply loss", () => {
     const committedClaim = await loseReply(reply, outcome);
     expect(committedClaim).toEqual(expect.any(String));
     expect(sendMatrix).not.toHaveBeenCalled();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const retained = readQueuedEntry(stateDir, id);
     expect(retained).toEqual({
       ...before,

@@ -54,14 +54,14 @@ describe("i18n", () => {
   ])("loads startup locale for browser %s and saved %s", async (language, saved, locale, dir) => {
     const documentElement = stubDocumentLocaleMetadata();
     vi.stubGlobal("navigator", { language });
-    localStorage.removeItem("o.i18n.locale");
+    localStorage.removeItem("aurotrone.i18n.locale");
     if (saved) {
-      localStorage.setItem("o.i18n.locale", saved);
+      localStorage.setItem("aurotrone.i18n.locale", saved);
     }
     const fresh = await importFreshTranslate();
     expect(fresh.i18n.getLocale()).toBe(locale);
     expect(documentElement).toEqual({ lang: locale, dir });
-    expect(localStorage.getItem("o.i18n.locale")).toBe(saved);
+    expect(localStorage.getItem("aurotrone.i18n.locale")).toBe(saved);
     expect(await loadLazyLocaleTranslation(fresh.i18n.getLocale())).toMatchObject({
       common: { loading: fresh.t("common.loading") },
     });
@@ -70,10 +70,10 @@ describe("i18n", () => {
   it("clears an explicit locale when returning to the system language", async () => {
     vi.stubGlobal("navigator", { language: "de-DE" } as Navigator);
     await translate.i18n.setLocale("fr");
-    expect(localStorage.getItem("o.i18n.locale")).toBe("fr");
+    expect(localStorage.getItem("aurotrone.i18n.locale")).toBe("fr");
     await translate.i18n.useSystemLocale();
     expect(translate.i18n.getLocale()).toBe("de");
-    expect(localStorage.getItem("o.i18n.locale")).toBeNull();
+    expect(localStorage.getItem("aurotrone.i18n.locale")).toBeNull();
   });
 
   it("syncs document locale metadata when the locale changes", async () => {

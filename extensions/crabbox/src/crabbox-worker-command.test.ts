@@ -3,8 +3,8 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import timers from "node:timers/promises";
 import { inspect as inspectValue } from "node:util";
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import * as processRunner from "./crabbox-process.js";
@@ -244,7 +244,7 @@ it.each<[name: string, result: Partial<SpawnResult>, transient: boolean]>([
   ["retry diagnostic alone", { stderr: "coordinator read retry 1/4 reason=timeout" }, false],
   ["script stdout", { stdout: "installing packages" }, false],
   ["script stderr", { stderr: `${leaseTimeout}\napt failed` }, false],
-  ["bootstrap phase", { stdout: "CRABBOX_PHASE:o-bootstrap-start" }, false],
+  ["bootstrap phase", { stdout: "CRABBOX_PHASE:aurotrone-bootstrap-start" }, false],
   ["authentication", { stderr: `${leaseTimeout}\nauthentication failed` }, false],
   ["other endpoint", { stderr: leaseTimeout.replace("/leases/", "/runs/") }, false],
   ["process timeout", { termination: "timeout", code: null }, false],

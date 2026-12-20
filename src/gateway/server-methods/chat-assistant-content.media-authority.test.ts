@@ -10,7 +10,7 @@ import * as mediaFetch from "../../media/fetch.js";
 import { getImageMetadata } from "../../media/media-services.js";
 import * as network from "../../media/store-network.test-support.js";
 import * as mediaStore from "../../media/store.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildAssistantReplyContent } from "./chat-assistant-content.js";
 
 const lifetime = createFixtureLifetime();
@@ -19,7 +19,7 @@ afterEach(() => lifetime.cleanup());
 
 it("interrupts a pending remote reply attachment when its run is aborted", async ({ signal }) =>
   run(() =>
-    withOTestState({ label: "reply-media-abort", verifyCleanup }, async (state) => {
+    withAurotroneTestState({ label: "reply-media-abort", verifyCleanup }, async (state) => {
       const cleanupState = state.cleanup;
       state.cleanup = () => verifyCleanup(cleanupState);
       const firstWrite = gates.createDeferred();
@@ -83,7 +83,7 @@ it("interrupts a pending remote reply attachment when its run is aborted", async
   ));
 
 it("retains the resized image after replacing an owned staging file", () =>
-  withOTestState({ label: "reply-media-resize" }, async (state) => {
+  withAurotroneTestState({ label: "reply-media-resize" }, async (state) => {
     const source = state.workspaceDir + "/wide.png";
     const image = createSolidPngBuffer(5000, 32, { r: 80, g: 120, b: 160 });
     await fs.writeFile(source, image);

@@ -1,10 +1,10 @@
 import Foundation
 import Observation
-import OProtocol
+import AurotroneProtocol
 
 /// The macOS window owns one roster. Views retain query membership, never mutable row copies.
 @MainActor @Observable
-public final class OChatSessionSidebarData {
+public final class AurotroneChatSessionSidebarData {
     struct Read {
         let scope: Int
         let revision: Int
@@ -12,28 +12,28 @@ public final class OChatSessionSidebarData {
 
     enum Field: String, CaseIterable { case label, pinned, archived, snoozed, unread, category, color }
     private struct Pending {
-        let target: OChatSessionEntry
+        let target: AurotroneChatSessionEntry
         let fields: [Field]
-        let update: (inout OChatSessionEntry) -> Void
+        let update: (inout AurotroneChatSessionEntry) -> Void
     }
 
-    @ObservationIgnored private var entries: [String: OChatSessionEntry] = [:]
+    @ObservationIgnored private var entries: [String: AurotroneChatSessionEntry] = [:]
     @ObservationIgnored private var rosters: [String: [String]] = [:]
     private var rosterRevisions: [String: Int] = [:]
     private var revisions: [String: Int] = [:]
     private var fieldDates: [String: [Field: Double]] = [:]
-    private var receipts: [String: [Field: (ack: OChatSessionPatchReceipt, cutoff: Int, order: Int)]] = [:]
+    private var receipts: [String: [Field: (ack: AurotroneChatSessionPatchReceipt, cutoff: Int, order: Int)]] = [:]
     @ObservationIgnored private var pending: [Int: Pending] = [:]
     @ObservationIgnored private var latest: [String: Int] = [:]
     private var revision = 0
     private(set) var scopeRevision = 0
     var onChange: (() -> Void)?
     var queryState: ChatSidebarQueryState?
-    @ObservationIgnored let refreshCoordinator = OChatSessionRefreshCoordinator()
+    @ObservationIgnored let refreshCoordinator = AurotroneChatSessionRefreshCoordinator()
 
     enum Projection: Hashable { case conversation(String), members([String]), swarm, sidebar, sidebarTree }
     private(set) var projectionRevision = 0
-    @ObservationIgnored private var projections: [Projection: [OChatSessionEntry]] = [:]
+    @ObservationIgnored private var projections: [Projection: [AurotroneChatSessionEntry]] = [:]
     @ObservationIgnored var onProjectionComputed: ((Projection) -> Void)?
 
     public init() {}
@@ -45,22 +45,22 @@ public final class OChatSessionSidebarData {
         self.projections[.sidebarTree] = nil
     }
 
-    static func identity(_ row: OChatSessionEntry) -> String {
-        "\(OChatSessionKey.agentID(from: row.key) ?? row.agentId ?? "")\u{0}\(row.key)"
+    static func identity(_ row: AurotroneChatSessionEntry) -> String {
+        "\(AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId ?? "")\u{0}\(row.key)"
     }
 
-    func row(key: String, agentID: String?) -> OChatSessionEntry? {
-        let id = "\(OChatSessionKey.agentID(from: key) ?? agentID ?? "")\u{0}\(key)"
+    func row(key: String, agentID: String?) -> AurotroneChatSessionEntry? {
+        let id = "\(AurotroneChatSessionKey.agentID(from: key) ?? agentID ?? "")\u{0}\(key)"
         return self.project([id]).first
     }
 
-    func project(_ ids: [String]) -> [OChatSessionEntry] {
+    func project(_ ids: [String]) -> [AurotroneChatSessionEntry] {
         self.cachedProjection(.members(ids)) {
             ids.compactMap { self.entries[$0].map(self.project) }
         }
     }
 
-    private func project(_ entry: OChatSessionEntry) -> OChatSessionEntry {
+    private func project(_ entry: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry {
         var row = entry
         for (id, intent) in self.pending.sorted(by: { $0.key < $1.key }) where
             Self.identity(intent.target) == Self.identity(row) && intent.target.sessionId == row.sessionId
@@ -74,16 +74,16 @@ public final class OChatSessionSidebarData {
         return row
     }
 
-    func conversationRows(agentID: String?) -> [OChatSessionEntry] {
+    func conversationRows(agentID: String?) -> [AurotroneChatSessionEntry] {
         self.cachedProjection(.conversation(agentID ?? "")) {
-            OChatSessionListOrganizer.organize(
+            AurotroneChatSessionListOrganizer.organize(
                 self.project(self.rosters[agentID ?? ""] ?? []).filter { !$0.isArchived },
                 preservingPersonalPinOrder: true)
         }
     }
 
     func cachedProjection(
-        _ key: Projection, build: () -> [OChatSessionEntry]) -> [OChatSessionEntry]
+        _ key: Projection, build: () -> [AurotroneChatSessionEntry]) -> [AurotroneChatSessionEntry]
     {
         // Cache hits must still subscribe to the owner boundary, including empty rosters.
         _ = self.projectionRevision
@@ -108,7 +108,7 @@ public final class OChatSessionSidebarData {
     /// All list ingress uses request order, local-write order, then same-incarnation observer order.
     @discardableResult
     func receive(
-        _ rows: [OChatSessionEntry],
+        _ rows: [AurotroneChatSessionEntry],
         read: Read,
         replacingAgent agentID: String? = nil,
         enriched: Bool = false) -> [String]
@@ -157,7 +157,7 @@ public final class OChatSessionSidebarData {
         return ids
     }
 
-    func replaceConversationRows(_ rows: [OChatSessionEntry], agentID: String?) {
+    func replaceConversationRows(_ rows: [AurotroneChatSessionEntry], agentID: String?) {
         let read = self.beginRead()
         let ids = rows.filter {
             ChatSessionSidebarModel.isSessionInActiveAgentScope(
@@ -200,7 +200,7 @@ public final class OChatSessionSidebarData {
         self.didChange()
     }
 
-    func settleSettingsWrite(target: OChatSessionEntry?, scope: Int?) {
+    func settleSettingsWrite(target: AurotroneChatSessionEntry?, scope: Int?) {
         guard scope == self.scopeRevision, let target,
               let current = self.entries[Self.identity(target)], current.sessionId == target.sessionId else { return }
         // A same-value ACK still supersedes reads issued while the settings intent was pending.
@@ -209,9 +209,9 @@ public final class OChatSessionSidebarData {
     }
 
     func beginMutation(
-        target: OChatSessionEntry,
+        target: AurotroneChatSessionEntry,
         field: Field,
-        update: @escaping (inout OChatSessionEntry) -> Void) -> Int?
+        update: @escaping (inout AurotroneChatSessionEntry) -> Void) -> Int?
     {
         guard let current = self.entries[Self.identity(target)],
               current.sessionId == target.sessionId else { return nil }
@@ -231,7 +231,7 @@ public final class OChatSessionSidebarData {
         return self.revision
     }
 
-    func beginBatchMutation(target: OChatSessionEntry, action: ChatSessionBatchAction) -> Int? {
+    func beginBatchMutation(target: AurotroneChatSessionEntry, action: ChatSessionBatchAction) -> Int? {
         guard action != .delete else { return nil }
         return self.beginMutation(target: target, field: action == .archive ? .archived : .pinned) {
             if action == .archive {
@@ -246,7 +246,7 @@ public final class OChatSessionSidebarData {
         }
     }
 
-    func finishMutation(_ token: Int?, receipt: OChatSessionPatchReceipt?) {
+    func finishMutation(_ token: Int?, receipt: AurotroneChatSessionPatchReceipt?) {
         guard let token, let intent = self.pending.removeValue(forKey: token) else { return }
         if let receipt {
             self.confirmFields(receipt, target: intent.target, fields: intent.fields, order: token)
@@ -256,8 +256,8 @@ public final class OChatSessionSidebarData {
     }
 
     func confirmFields(
-        _ receipt: OChatSessionPatchReceipt,
-        target: OChatSessionEntry,
+        _ receipt: AurotroneChatSessionPatchReceipt,
+        target: AurotroneChatSessionEntry,
         fields: [Field],
         order: Int? = nil)
     {
@@ -289,7 +289,7 @@ public final class OChatSessionSidebarData {
         }.sorted { ($0.1, $0.0) < ($1.1, $1.0) }.map(\.0)
     }
 
-    func remove(_ target: OChatSessionEntry) {
+    func remove(_ target: AurotroneChatSessionEntry) {
         let id = Self.identity(target)
         guard self.entries[id]?.sessionId == target.sessionId else { return }
         self.revision += 1
@@ -321,8 +321,8 @@ public final class OChatSessionSidebarData {
     }
 
     private func recordFieldChanges(
-        _ row: OChatSessionEntry,
-        previous: OChatSessionEntry?,
+        _ row: AurotroneChatSessionEntry,
+        previous: AurotroneChatSessionEntry?,
         at date: Double)
     {
         let id = Self.identity(row)
@@ -333,15 +333,15 @@ public final class OChatSessionSidebarData {
         }
     }
 
-    static func same(_ field: Field, _ lhs: OChatSessionEntry, _ rhs: OChatSessionEntry) -> Bool {
-        var left = OChatSessionEntry(key: "")
+    static func same(_ field: Field, _ lhs: AurotroneChatSessionEntry, _ rhs: AurotroneChatSessionEntry) -> Bool {
+        var left = AurotroneChatSessionEntry(key: "")
         var right = left
         self.copy(field, from: lhs, to: &left)
         self.copy(field, from: rhs, to: &right)
         return left == right
     }
 
-    static func copy(_ field: Field, from source: OChatSessionEntry, to row: inout OChatSessionEntry) {
+    static func copy(_ field: Field, from source: AurotroneChatSessionEntry, to row: inout AurotroneChatSessionEntry) {
         switch field {
         case .label:
             row.label = source.label

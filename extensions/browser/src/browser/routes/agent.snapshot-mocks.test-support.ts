@@ -11,8 +11,8 @@ vi.mock("../screenshot.js", () => ({
   })),
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   ensureMediaDir: vi.fn(async () => {}),
   saveMediaBuffer: vi.fn(async () => ({ path: "/tmp/fake.png" })),
 }));

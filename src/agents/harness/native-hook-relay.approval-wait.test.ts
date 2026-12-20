@@ -50,7 +50,7 @@ function invokePermissionRequest(
     tool_input: Record<string, unknown>;
     cwd?: string;
     tool_use_id?: string;
-    o_inexact_number_sources?: string;
+    aurotrone_inexact_number_sources?: string;
   },
 ) {
   return invokeNativeHookRelay({
@@ -190,7 +190,7 @@ describe("native hook relay approval wait handling", () => {
         tool_name: "mcp__ops__run",
         tool_use_id: `native-mcp-${host}`,
         tool_input: { host, command: "systemctl restart app", recordId: 2 ** 53 },
-        o_inexact_number_sources: JSON.stringify([[["recordId"], "9007199254740993"]]),
+        aurotrone_inexact_number_sources: JSON.stringify([[["recordId"], "9007199254740993"]]),
       });
       cards.push(mockCallGatewayTool.mock.calls.at(-1)![2] as (typeof cards)[number]);
     }
@@ -209,7 +209,7 @@ describe("native hook relay approval wait handling", () => {
   });
 
   it("denies when a script operand changes during the permission approval", async () => {
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "o-native-hook-drift-"));
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-native-hook-drift-"));
     const script = path.join(cwd, "script.sh");
     try {
       await fs.writeFile(script, "#!/bin/sh\necho approved\n");
@@ -244,7 +244,7 @@ describe("native hook relay approval wait handling", () => {
     }
   });
   it("does not reuse allow-always after bound script bytes change", async () => {
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "o-native-hook-always-"));
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-native-hook-always-"));
     const script = path.join(cwd, "script.sh");
     try {
       await fs.writeFile(script, "#!/bin/sh\necho approved\n");

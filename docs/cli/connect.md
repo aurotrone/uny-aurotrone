@@ -15,11 +15,11 @@ credential, saves the connection target, and runs the same runtime as
 
 ## Aurotrone ID invitations
 
-An `o-node://` link from the Gateway owner's browser uses the same flow as
-[`aurotrone node join`](/cli/node#join-with-o-id):
+An `aurotrone-node://` link from the Gateway owner's browser uses the same flow as
+[`aurotrone node join`](/cli/node#join-with-aurotrone-id):
 
 ```bash
-aurotrone connect "o-node://join#<invitation>" --display-name "Build Node"
+aurotrone connect "aurotrone-node://join#<invitation>" --display-name "Build Node"
 ```
 
 The node needs no account sign-in or Gateway token. It generates a private node
@@ -29,13 +29,13 @@ capabilities, then explicitly click **Approve**. If the codes differ, deny the
 request. Merely opening the approval dialog does not approve the node.
 
 For v2, use the full invitation, including the hostname and fragment. The node uses
-`--discovery-url`, its configured Discovery URL, or the assistant's loader configuration.
+`--discovery-url`, its configured Discovery URL, or the auro's loader configuration.
 A v2 node needs a fresh invitation after key loss or a full remote-access reset.
 
 A v1 link carries the Gateway's Discovery origin when the Gateway has one
 configured. `--discovery-url` overrides the link's origin, which overrides the
 saved Discovery origin; when none of these exists, this flag is required because
-there is no default origin. Never substitute the assistant hostname or relay URL. The origin must
+there is no default origin. Never substitute the auro hostname or relay URL. The origin must
 use HTTPS (HTTP only for localhost testbeds), without credentials, path, query,
 or fragment. The selected origin is saved with the verified target.
 
@@ -45,7 +45,7 @@ are forwarded to enrollment. `--ephemeral` and `--session-host` are not supporte
 for these invitations and produce an error instead of being ignored.
 
 Treat the full quoted link as a secret. The locally generated private key is
-stored at `$AUROTRONE_STATE_DIR/node-o-id/endpoint.key` with mode `0600`,
+stored at `$AUROTRONE_STATE_DIR/node-aurotrone-id/endpoint.key` with mode `0600`,
 separately from the saved public target. Later connections use that key and the
 saved target, not the single-use invitation; resume with `aurotrone node run` or
 the installed service.
@@ -65,7 +65,7 @@ The command prints the URL and a pasteable command that installs a background
 node service and enables it to run agent sessions:
 
 ```bash
-npx -y o@<gateway-version> connect https://gateway.example/j/<shortcode> --service --session-host
+npx -y aurotrone@<gateway-version> connect https://gateway.example/j/<shortcode> --service --session-host
 ```
 
 Only use session hosting on a machine you trust as shared Gateway infrastructure.
@@ -110,7 +110,7 @@ IDs. For a [Session Share](/plugins/session-share) node:
 
 ```bash
 aurotrone connect <join-url> \
-  --commands o.sessions.list.v1,o.sessions.read.v1
+  --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1
 ```
 
 The flag is repeatable. The allowlist is durable node state and also applies
@@ -207,13 +207,13 @@ output shows the package version, chosen runtime, service command, and a node
 update command:
 
 ```bash
-npx -y o@latest node install --force
+npx -y aurotrone@latest node install --force
 ```
 
 Run it on the node machine with the same profile and state-directory settings.
 It promotes the selected release into the same prefix and rewrites the service,
-without redeeming another join URL. Use `o@beta` or an exact version in
-place of `o@latest` when needed. Reinstalling the same version also repairs
+without redeeming another join URL. Use `aurotrone@beta` or an exact version in
+place of `aurotrone@latest` when needed. Reinstalling the same version also repairs
 missing package files. This targets the node even when a separate Gateway is
 installed on the machine.
 
@@ -246,7 +246,7 @@ hosting and exact capacity from this durable consent when it starts.
 
 `aurotrone connect <target>` accepts:
 
-- an `o-node://` Aurotrone ID node invitation;
+- an `aurotrone-node://` Aurotrone ID node invitation;
 - an `https://<gateway>/j/<shortcode>` join URL;
 - an `oc-pair://<setup-code>` URL;
 - a bare base64url setup code.
@@ -279,7 +279,7 @@ A join code and a paired device have separate lifecycles:
 - Burning or expiring a join code prevents another enrollment with that code.
 - It does not disconnect or remove a node that already redeemed it.
 - To revoke a normal enrolled machine, remove its paired device with
-  [`aurotrone devices remove <deviceId>`](/cli/devices#o-devices-remove-%3Cdeviceid%3E).
+  [`aurotrone devices remove <deviceId>`](/cli/devices#aurotrone-devices-remove-%3Cdeviceid%3E).
 - Environment-managed `--ephemeral` nodes are removed automatically when their owning cloud environment is destroyed.
 
 ## Troubleshooting

@@ -1,4 +1,4 @@
-import type { MemoryEntryProvenance } from "o/plugin-sdk/memory-core-host-runtime-files";
+import type { MemoryEntryProvenance } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
 export type ShortTermRecallEntry = {
   key: string;
   path: string;

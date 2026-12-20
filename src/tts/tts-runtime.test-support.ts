@@ -2,14 +2,14 @@ import crypto from "node:crypto";
 import { mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig, TtsConfig } from "o/plugin-sdk/config-contracts";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import type { AurotroneConfig, TtsConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import type {
   SpeechListVoicesRequest,
   SpeechProviderPlugin,
   SpeechProviderPrepareSynthesisContext,
   SpeechSynthesisRequest,
-} from "o/plugin-sdk/speech-core";
+} from "aurotrone/plugin-sdk/speech-core";
 import { expect, vi } from "vitest";
 import { createRequireRecord } from "../../test/helpers/record.js";
 import type { TtsAudioPersistence } from "./tts-synthesis.js";
@@ -32,9 +32,9 @@ const {
     }),
   ),
   prepareSynthesisMock: vi.fn(async (_ctx: SpeechProviderPrepareSynthesisContext) => undefined),
-  listSpeechProvidersMock: vi.fn<(cfg?: OConfig) => SpeechProviderPlugin[]>(),
+  listSpeechProvidersMock: vi.fn<(cfg?: AurotroneConfig) => SpeechProviderPlugin[]>(),
   getSpeechProviderMock:
-    vi.fn<(providerId: string, cfg?: OConfig) => SpeechProviderPlugin | null | undefined>(),
+    vi.fn<(providerId: string, cfg?: AurotroneConfig) => SpeechProviderPlugin | null | undefined>(),
   transcodeAudioBufferMock: vi.fn<
     typeof import("../media/audio-transcode.js").transcodeAudioBuffer
   >(async () => ({ ok: false, reason: "platform-unsupported" })),
@@ -77,9 +77,9 @@ vi.mock("../plugins/capability-provider-runtime.js", async () => {
       cfg,
     }: Parameters<typeof actual.resolvePluginCapabilityProvider>[0]) =>
       getSpeechProviderMock(providerId, cfg) ?? undefined,
-    resolvePluginCapabilityProviders: ({ cfg }: { cfg?: OConfig }) =>
+    resolvePluginCapabilityProviders: ({ cfg }: { cfg?: AurotroneConfig }) =>
       listSpeechProvidersMock(cfg),
-    preparePluginCapabilityProviderResolution: ({ cfg }: { cfg?: OConfig }) => ({
+    preparePluginCapabilityProviderResolution: ({ cfg }: { cfg?: AurotroneConfig }) => ({
       load: undefined,
       resolve: () => listSpeechProvidersMock(cfg),
     }),
@@ -118,7 +118,7 @@ export const { synthesizeTalkSpeech, textToSpeechCore } = await import("./tts-sy
 export {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 
 export function createMockSpeechProvider(
   id = "mock",
@@ -158,7 +158,7 @@ async function persistTestTtsAudio({
   audioBuffer,
   fileExtension,
 }: Parameters<TtsAudioPersistence>[0]): Promise<string> {
-  const dir = path.join(PREFS_TMP_DIR, `o-speech-core-media-${crypto.randomUUID()}`);
+  const dir = path.join(PREFS_TMP_DIR, `aurotrone-speech-core-media-${crypto.randomUUID()}`);
   mkdirSync(dir, { recursive: true });
   const audioPath = path.join(dir, `voice---${crypto.randomUUID()}${fileExtension}`);
   writeFileSync(audioPath, audioBuffer);
@@ -191,7 +191,7 @@ export function prefsPathFor(prefsName: string): string {
   return path.join(PREFS_TMP_DIR, `${prefsName}.json`);
 }
 
-export function createTtsConfig(prefsName: string, overrides: TtsConfig = {}): OConfig {
+export function createTtsConfig(prefsName: string, overrides: TtsConfig = {}): AurotroneConfig {
   setTtsMachinePrefsPathResolver(() => prefsPathFor(prefsName));
   return { tts: { enabled: true, provider: "mock", ...overrides } };
 }
@@ -240,4 +240,4 @@ export async function expectTtsPayloadResult(params: {
 }
 
 export { prepareSynthesisMock, synthesizeMock, transcodeAudioBufferMock };
-export type { OConfig, SpeechListVoicesRequest, SpeechSynthesisRequest, TtsConfig };
+export type { AurotroneConfig, SpeechListVoicesRequest, SpeechSynthesisRequest, TtsConfig };

@@ -160,7 +160,7 @@ export function handleChatGatewayEvent(
     injectedMessageId && incomingFinalMessage
       ? {
           ...incomingFinalMessage,
-          __o: { ...asRecord(incomingFinalMessage["__o"]), id: injectedMessageId },
+          __aurotrone: { ...asRecord(incomingFinalMessage["__aurotrone"]), id: injectedMessageId },
         }
       : incomingFinalMessage;
   const hasPrivateDisplay = hasPrivateChatDisplay(normalizedFinalMessage);

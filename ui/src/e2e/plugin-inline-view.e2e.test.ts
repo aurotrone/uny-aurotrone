@@ -313,7 +313,7 @@ suite.define(() => {
                 ...document.querySelectorAll<HTMLElement>("[data-plugin-inline-view]"),
               ];
               const target = roots.find((root) => root.dataset.pluginInlineView === "history-29");
-              const pane = target?.closest("o-chat-pane");
+              const pane = target?.closest("aurotrone-chat-pane");
               const ancestors = [];
               for (
                 let node: HTMLElement | null = target ?? null;
@@ -357,7 +357,7 @@ suite.define(() => {
                     };
                   }),
                   targetPresent: Boolean(target),
-                  targetMounted: Boolean(target?.querySelector("o-plugin-view")),
+                  targetMounted: Boolean(target?.querySelector("aurotrone-plugin-view")),
                   paneActive: pane?.active ?? null,
                   panePresented: pane?.presented ?? null,
                   paneVisuallyPresented: pane?.visuallyPresented ?? null,

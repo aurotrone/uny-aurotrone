@@ -17,7 +17,7 @@ struct CloudWorkerHostConfiguration: Sendable {
     let enrollmentMode: EnrollmentMode
 
     var cliURL: URL {
-        self.runtimeDirectory.appendingPathComponent("node_modules/o/o.mjs")
+        self.runtimeDirectory.appendingPathComponent("node_modules/aurotrone/aurotrone.mjs")
     }
 
     var nodeArguments: [String] {
@@ -102,14 +102,14 @@ struct CloudWorkerHostError: LocalizedError {
 enum CloudWorkerHost {
     static let argument = "--cloud-worker-host"
     static let inspectArgument = "--cloud-worker-inspect-process"
-    static let bundleIdentifier = "ai.o.cloud-worker"
+    static let bundleIdentifier = "ai.aurotrone.cloud-worker"
 
     static func runIfRequested(arguments: [String], bundle: Bundle) -> Int32? {
         let isCloudHost = bundle.bundleIdentifier == self.bundleIdentifier
         guard isCloudHost || arguments.dropFirst()
             .contains(where: { $0 == self.argument || $0 == self.inspectArgument })
         else { return nil }
-        guard isCloudHost, bundle.object(forInfoDictionaryKey: "OCloudWorkerHostVersion") as? Int == 1 else {
+        guard isCloudHost, bundle.object(forInfoDictionaryKey: "AurotroneCloudWorkerHostVersion") as? Int == 1 else {
             fputs("Cloud workers require the separately signed Aurotrone Cloud Worker app\n", stderr)
             return 2
         }
@@ -214,7 +214,7 @@ enum CloudWorkerHost {
               let requirement,
               SecCodeCheckValidity(code, SecCSFlags(), requirement) == errSecSuccess,
               let securedInfo = (information as NSDictionary)[kSecCodeInfoPList] as? NSDictionary,
-              securedInfo["OCloudWorkerHostVersion"] as? Int == 1
+              securedInfo["AurotroneCloudWorkerHostVersion"] as? Int == 1
         else {
             throw CloudWorkerHostError("the cloud host requires its dedicated, intact Developer ID signature")
         }
@@ -396,7 +396,7 @@ final class CloudWorkerHostSession {
                 _ = self?.refreshDesktop()
             }
             self.observer = self.notifications.addObserver(
-                forName: .oCuaDriverAvailabilityChanged, object: nil, queue: .main)
+                forName: .aurotroneCuaDriverAvailabilityChanged, object: nil, queue: .main)
             { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.node.isRunning, self.driver.workerEndpoint == nil else { return }

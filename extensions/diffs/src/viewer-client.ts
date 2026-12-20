@@ -42,8 +42,8 @@ function parsePayload(element: HTMLScriptElement): DiffViewerPayload {
 function getCards(): Array<{ host: HTMLElement; payload: DiffViewerPayload }> {
   const cards: Array<{ host: HTMLElement; payload: DiffViewerPayload }> = [];
   for (const card of document.querySelectorAll<HTMLElement>(".oc-diff-card")) {
-    const host = card.querySelector<HTMLElement>("[data-o-diff-host]");
-    const payloadNode = card.querySelector<HTMLScriptElement>("[data-o-diff-payload]");
+    const host = card.querySelector<HTMLElement>("[data-aurotrone-diff-host]");
+    const payloadNode = card.querySelector<HTMLScriptElement>("[data-aurotrone-diff-payload]");
     if (!host || !payloadNode) {
       continue;
     }
@@ -305,14 +305,14 @@ export async function hydrateViewer(): Promise<void> {
 async function main(): Promise<void> {
   try {
     await hydrateViewer();
-    document.documentElement.dataset.oDiffsReady = "true";
+    document.documentElement.dataset.aurotroneDiffsReady = "true";
   } catch (error) {
-    document.documentElement.dataset.oDiffsError = "true";
+    document.documentElement.dataset.aurotroneDiffsError = "true";
     console.error("Failed to hydrate diff viewer", error);
   }
 }
 
-const disableAutoStartKey = Symbol.for("o.diffs.disableAutoStart");
+const disableAutoStartKey = Symbol.for("aurotrone.diffs.disableAutoStart");
 
 const autoStartDisabled = Boolean(
   (globalThis as typeof globalThis & Record<symbol, unknown>)[disableAutoStartKey],

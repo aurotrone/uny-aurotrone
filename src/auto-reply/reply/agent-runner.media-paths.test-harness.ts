@@ -304,7 +304,7 @@ async function makeRunReplyAgentParams(
 }
 
 export function resetAgentRunnerMediaTestState() {
-  testWorkspaceDir = tempDirs.make("o-agent-media-workspace-");
+  testWorkspaceDir = tempDirs.make("aurotrone-agent-media-workspace-");
   runEmbeddedAgentMock.mockReset();
   runWithModelFallbackMock.mockReset();
   abortEmbeddedAgentRunMock.mockReset();

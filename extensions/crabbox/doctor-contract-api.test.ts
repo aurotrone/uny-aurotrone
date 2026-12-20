@@ -1,7 +1,7 @@
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/runtime-doctor-migrations";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import { crabboxState } from "./src/crabbox-state.test-support.js";
@@ -37,7 +37,7 @@ let params: Parameters<typeof migration.migrateLegacyState>[0];
 
 beforeEach(async () => {
   await reopen();
-  const stateDir = tempDirs.make("o-crabbox-migration-");
+  const stateDir = tempDirs.make("aurotrone-crabbox-migration-");
   params = {
     config: {},
     env: { AUROTRONE_STATE_DIR: stateDir },
@@ -59,7 +59,7 @@ const legacyImages = () =>
   });
 
 async function reopen() {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 

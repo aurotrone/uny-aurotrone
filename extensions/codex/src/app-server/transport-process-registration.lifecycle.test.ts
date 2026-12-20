@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { setImmediate } from "node:timers/promises";
-import { expectCollected } from "o/plugin-sdk/test-env";
+import { expectCollected } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { terminateCodexAppServerOrphan } from "./transport-process-containment.js";
 import {
@@ -24,7 +24,7 @@ const state = vi.hoisted(() => ({
   spawn: vi.fn<() => ChildProcessWithoutNullStreams>(),
   brokerStart: undefined as number | undefined,
 }));
-vi.mock("o/plugin-sdk/plugin-state-store-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/plugin-state-store-runtime", () => ({
   createPluginStateKeyedStore: () => state,
 }));
 // mock-isolation: explicit child events exercise durable registration settlement.

@@ -1,14 +1,14 @@
 import { once } from "node:events";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { invokeNativeHookRelay } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { invokeNativeHookRelay } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
-import { patchSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
@@ -209,7 +209,7 @@ async function fixture(options: { failSettlement?: boolean } = {}) {
         await writeNativeCatalogFixture(rolloutPath, threadId, nativeTools);
         expect(input.threadId).toBe(threadId);
         expect(input.environments).toEqual([
-          { environmentId: expect.stringMatching(/^o-sandbox-/), cwd: "/workspace" },
+          { environmentId: expect.stringMatching(/^aurotrone-sandbox-/), cwd: "/workspace" },
         ]);
         const turnId = `qualification-turn-${turns.length + 1}`;
         turns.push(turnId);
@@ -683,7 +683,7 @@ describe("native background process source authority", () => {
         toolCallId: staff.terminal.itemId,
         isError: false,
         content: [{ type: "text", text: expect.stringContaining("still running") }],
-        __o: expect.objectContaining({
+        __aurotrone: expect.objectContaining({
           toolOutput: expect.objectContaining({ outcome: "unknown" }),
         }),
       }),

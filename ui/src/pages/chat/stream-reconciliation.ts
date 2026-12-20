@@ -73,7 +73,7 @@ export function appendTerminalAssistantMessage(messages: unknown[], message: unk
   let tail = terminalText;
   for (let index = interval.start; index < interval.end; index++) {
     const existing = messages[index];
-    const fallback = asNullableRecord(asNullableRecord(existing)?.oStreamFallback);
+    const fallback = asNullableRecord(asNullableRecord(existing)?.aurotroneStreamFallback);
     if (fallback && !normalizeOptionalString(fallback.itemId)) {
       if (fallback.source === "current") {
         soleCurrent = soleCurrent === undefined ? retained.length : null;
@@ -353,7 +353,7 @@ export function materializeVisibleStreamState(
       role: "assistant",
       content: [{ type: "text", text: part.text }],
       timestamp: part.timestamp,
-      oStreamFallback: {
+      aurotroneStreamFallback: {
         replacementText: part.replacementText,
         source: part.source,
         ...(part.itemId ? { itemId: part.itemId } : {}),

@@ -7,7 +7,7 @@ import { detectPackageManager } from "./detect-package-manager.js";
 
 const PNPM_PACKAGE_MANAGER = "pnpm@12.0.0";
 
-async function writePublishedORoot(
+async function writePublishedAurotroneRoot(
   root: string,
   options: { shrinkwrap: boolean },
 ): Promise<void> {
@@ -61,7 +61,7 @@ describe("detectPackageManager", () => {
     ],
     ["returns null when no package manager markers exist", { "package.json": "{not-json}" }, null],
   ] as const)("%s", async (_name, files, expected) => {
-    await withTestDir({ prefix: "o-detect-pm-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-detect-pm-" }, async (root) => {
       for (const [file, content] of Object.entries(files)) {
         const target = path.join(root, file);
         await fs.mkdir(path.dirname(target), { recursive: true });
@@ -83,7 +83,7 @@ describe("detectPackageManager", () => {
   )(
     "detects $manager ownership for $packageFormat packages in $layout layouts",
     async ({ manager, layout, shrinkwrap }) => {
-      await withTestDir({ prefix: `o-detect-pm-${manager}-` }, async (base) => {
+      await withTestDir({ prefix: `aurotrone-detect-pm-${manager}-` }, async (base) => {
         const bunInstall = path.join(base, "custom-bun-home");
         const nodeModulesRoot =
           manager === "bun"
@@ -91,9 +91,9 @@ describe("detectPackageManager", () => {
             : path.join(base, `${manager}-global`, "node_modules");
         const packageRoot =
           layout === "virtual"
-            ? path.join(nodeModulesRoot, ".pnpm", "o@2026.5.27", "node_modules", "aurotrone")
+            ? path.join(nodeModulesRoot, ".pnpm", "aurotrone@2026.5.27", "node_modules", "aurotrone")
             : path.join(nodeModulesRoot, "aurotrone");
-        await writePublishedORoot(packageRoot, { shrinkwrap });
+        await writePublishedAurotroneRoot(packageRoot, { shrinkwrap });
         if (manager === "pnpm") {
           await fs.writeFile(
             path.join(nodeModulesRoot, ".modules.yaml"),
@@ -124,13 +124,13 @@ describe("detectPackageManager", () => {
   ] as const)(
     "detects lockless Bun ownership with $name",
     async ({ installEnv, customGlobalDir }) => {
-      await withTestDir({ prefix: "o-detect-pm-bun-owner-" }, async (base) => {
+      await withTestDir({ prefix: "aurotrone-detect-pm-bun-owner-" }, async (base) => {
         const bunInstall = path.join(base, "owning-bun");
         const globalProject = customGlobalDir
           ? path.join(base, "custom-global-project")
           : path.join(bunInstall, "install", "global");
         const packageRoot = path.join(globalProject, "node_modules", "aurotrone");
-        await writePublishedORoot(packageRoot, { shrinkwrap: false });
+        await writePublishedAurotroneRoot(packageRoot, { shrinkwrap: false });
 
         await withEnvAsync(
           {
@@ -146,9 +146,9 @@ describe("detectPackageManager", () => {
   );
 
   it("keeps pnpm ownership through markerless global v11 virtual-store symlinks", async () => {
-    await withTestDir({ prefix: "o-detect-pm-pnpm-global-store-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-detect-pm-pnpm-global-store-" }, async (base) => {
       const globalRoot = path.join(base, "pnpm-home", "global", "v11");
-      const installRoot = path.join(globalRoot, "install-o");
+      const installRoot = path.join(globalRoot, "install-aurotrone");
       const linkedPackageRoot = path.join(installRoot, "node_modules", "aurotrone");
       const storePackageRoot = path.join(
         base,
@@ -163,7 +163,7 @@ describe("detectPackageManager", () => {
         "node_modules",
         "aurotrone",
       );
-      await writePublishedORoot(storePackageRoot, { shrinkwrap: false });
+      await writePublishedAurotroneRoot(storePackageRoot, { shrinkwrap: false });
       await fs.mkdir(path.dirname(linkedPackageRoot), { recursive: true });
       await fs.writeFile(
         path.join(installRoot, "package.json"),
@@ -173,7 +173,7 @@ describe("detectPackageManager", () => {
       await fs.writeFile(path.join(installRoot, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
       const symlinkType = process.platform === "win32" ? "junction" : "dir";
       await fs.symlink(storePackageRoot, linkedPackageRoot, symlinkType);
-      await fs.symlink(installRoot, path.join(globalRoot, "hash-o"), symlinkType);
+      await fs.symlink(installRoot, path.join(globalRoot, "hash-aurotrone"), symlinkType);
 
       await expect(detectPackageManager(linkedPackageRoot)).resolves.toBe("pnpm");
       await expect(detectPackageManager(await fs.realpath(linkedPackageRoot))).resolves.toBe(

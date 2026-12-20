@@ -428,7 +428,7 @@ function Confirmation(props: { view: MemoryImportViewProps; backfill?: boolean }
   };
   return (
     <Show when={props.backfill ? props.view.backfillRollbackPending : provider()}>
-      <o-modal-dialog label={title()} description={description()} onModal-cancel={cancel}>
+      <aurotrone-modal-dialog label={title()} description={description()} onModal-cancel={cancel}>
         <div class="oc-dialog memory-import__confirm">
           <DialogHeader
             title={title()}
@@ -447,7 +447,7 @@ function Confirmation(props: { view: MemoryImportViewProps; backfill?: boolean }
               )}
             </div>
           </div>
-          <o-modal-actions class="oc-dialog__footer">
+          <aurotrone-modal-actions class="oc-dialog__footer">
             <button class="btn" disabled={busy()} onClick={cancel}>
               {t("common.cancel")}
             </button>
@@ -465,9 +465,9 @@ function Confirmation(props: { view: MemoryImportViewProps; backfill?: boolean }
             >
               {t(props.backfill ? "memoryImport.backfill.rollback" : "memoryImport.confirmImport")}
             </button>
-          </o-modal-actions>
+          </aurotrone-modal-actions>
         </div>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     </Show>
   );
 }
@@ -512,7 +512,7 @@ function IntroSection(props: { view: MemoryImportViewProps }) {
         <SettingsRow
           title={t("memoryImport.agent")}
           control={
-            <o-agent-select
+            <aurotrone-agent-select
               class="agent-select--settings agent-select--workspace-target"
               name="memory-import-agent"
               prop:options={agentOptions()}

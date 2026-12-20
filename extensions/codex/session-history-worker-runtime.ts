@@ -4,12 +4,12 @@ import {
   readCodexSessionContextProjection,
   SessionTranscriptReadFenceError,
   type CodexSessionContextReader,
-} from "o/plugin-sdk/codex-session-transcript-runtime";
+} from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
   WorkerTaskPool,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { codexHistoryWorkerEntrypoint } from "./session-history-worker-entrypoint.js";
 import type {
   CodexHistoryWorkerInput,

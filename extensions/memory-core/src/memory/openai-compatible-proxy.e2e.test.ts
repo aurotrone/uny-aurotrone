@@ -3,11 +3,11 @@ import { execFile } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { promisify } from "node:util";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it } from "vitest";
 
 it("routes the deep memory probe through the environment proxy", async () => {
-  await withOTestState({ applyEnv: false }, async (state) => {
+  await withAurotroneTestState({ applyEnv: false }, async (state) => {
     await using proxy = createServer((request, response) => {
       request.resume();
       response.writeHead(200, { "content-type": "application/json" });
@@ -34,7 +34,7 @@ it("routes the deep memory probe through the environment proxy", async () => {
 
     const result = await promisify(execFile)(
       process.execPath,
-      ["o.mjs", "memory", "status", "--deep", "--agent", "main"],
+      ["aurotrone.mjs", "memory", "status", "--deep", "--agent", "main"],
       {
         encoding: "utf8",
         env: {

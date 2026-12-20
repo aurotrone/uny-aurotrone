@@ -3,8 +3,8 @@ import { pathToFileURL } from "node:url";
 import {
   deriveInboundMessageHookContext,
   toPluginMessageReceivedEvent,
-} from "o/plugin-sdk/hook-runtime";
-import type { PluginHookMediaFact } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import type { PluginHookMediaFact } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import type { CodexUserInput } from "./app-server/protocol.js";
 import { buildCodexConversationTurnInput } from "./conversation-turn-input.js";
@@ -36,7 +36,7 @@ const png = (file: string): PluginHookMediaFact => ({ path: file, contentType: "
 
 it("preserves sparse media order and staged paths instead of original iMessage paths", () => {
   const inlineImage = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
-  const stagedPath = "/tmp/o-proof/.aurotrone/media/remote-cache/imessage/photo.jpg";
+  const stagedPath = "/tmp/aurotrone-proof/.aurotrone/media/remote-cache/imessage/photo.jpg";
   expectImages(
     [
       { url: "https://example.test/first.webp" },

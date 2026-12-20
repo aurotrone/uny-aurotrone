@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   resolveMacOSDesktopCodexAppPathCandidates,
   type MacOSDesktopCodexAppPathCandidate,

@@ -2,7 +2,7 @@ import { isCiDocumentationPath } from "../ci-changed-scope.mjs";
 import { isTestFileTarget } from "./changed-path-facts.mjs";
 
 const QA_SMOKE_SURFACE_RE =
-  /^(?:extensions\/(?:matrix|qa-lab|telegram)|qa)\/|^scripts\/(?:build-all\.mts|package-o-for-docker\.mts)$|^scripts\/lib\/(?:ci-changed-node-test-plan|ci-qa-smoke-scope)\.mts$|^\.github\/(?:workflows\/ci\.yml$|actions\/)/u;
+  /^(?:extensions\/(?:matrix|qa-lab|telegram)|qa)\/|^scripts\/(?:build-all\.mts|package-aurotrone-for-docker\.mts)$|^scripts\/lib\/(?:ci-changed-node-test-plan|ci-qa-smoke-scope)\.mts$|^\.github\/(?:workflows\/ci\.yml$|actions\/)/u;
 
 // Changes to admission must exercise the actual cross-job smoke path, not only its unit fixtures.
 const QA_RUNTIME_FILES = new Set([

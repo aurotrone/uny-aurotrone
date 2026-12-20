@@ -13,7 +13,7 @@ import {
 afterEach(resetDiscussionPanelTestState);
 
 function emptyStateText(panel: HTMLElement): string {
-  const empty = panel.querySelector("o-panel-empty-state");
+  const empty = panel.querySelector("aurotrone-panel-empty-state");
   expect(empty).not.toBeNull();
   return empty!.textContent ?? "";
 }
@@ -21,18 +21,18 @@ const frame = (panel: HTMLElement) => panel.querySelector<HTMLIFrameElement>("if
 const expectFrame = (panel: HTMLElement, url: string) =>
   vi.waitFor(() => expect(frame(panel)?.getAttribute("src")).toBe(expectedEmbedUrl(url)));
 const skeleton = (panel: HTMLElement) =>
-  panel.querySelector('o-panel-loading-skeleton[data-panel-skeleton="discussion"]');
+  panel.querySelector('aurotrone-panel-loading-skeleton[data-panel-skeleton="discussion"]');
 const openInfo = (embedUrl: string) => ({ state: "open" as const, embedUrl });
 
 describe("session discussion panel", () => {
   it("does not render a skeleton without a loadable discussion", async () => {
-    const panel = document.createElement("o-session-discussion") as HTMLElement & {
+    const panel = document.createElement("aurotrone-session-discussion") as HTMLElement & {
       updateComplete: Promise<unknown>;
     };
     document.body.append(panel);
     onTestFinished(() => panel.remove());
     await panel.updateComplete;
-    expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
   });
 
   it("opens once write access is granted after the discussion resolved", async () => {

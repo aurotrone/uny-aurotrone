@@ -4,7 +4,7 @@ import {
   errorShape,
   validateTtsSpeakParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
   assertSecretOwnerAvailable,
   SecretSurfaceUnavailableError,
@@ -34,7 +34,7 @@ import { inferSpeechMimeType } from "./speech-mime.js";
 import type { GatewayRequestHandler, GatewayRequestHandlers } from "./types.js";
 import { assertValidParams } from "./validation.js";
 
-async function resolveTtsGatewayStatusFacts(cfg: OConfig) {
+async function resolveTtsGatewayStatusFacts(cfg: AurotroneConfig) {
   const settings = await resolveTtsSettingsSnapshotAsync({
     cfg,
     preparedTtsPreferences: await prepareTtsPreferences(),

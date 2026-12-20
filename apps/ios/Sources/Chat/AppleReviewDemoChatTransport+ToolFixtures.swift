@@ -1,15 +1,15 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 
 extension LocalFixtureChatStore {
     static var commandStretchModel: String? {
         let args = ProcessInfo.processInfo.arguments
-        return args.firstIndex(of: "--o-command-stretch").flatMap { args.dropFirst($0 + 1).first }
+        return args.firstIndex(of: "--aurotrone-command-stretch").flatMap { args.dropFirst($0 + 1).first }
     }
 
     func commandStretchHistory(sessionKey: String) throws
-    -> (messages: [AnyCodable], snapshot: OChatInFlightRun?)? {
+    -> (messages: [AnyCodable], snapshot: AurotroneChatInFlightRun?)? {
         guard let model = Self.commandStretchModel,
               let shape = CommandStretchFixture(rawValue: model) else { return nil }
         let messages = try shape.history(finished: self.activeRunID == nil)
@@ -18,7 +18,7 @@ extension LocalFixtureChatStore {
             self.toolRunReplayStarted = true
             Task {
                 let args = ProcessInfo.processInfo.arguments
-                let seconds = args.firstIndex(of: "--o-command-stretch-seconds").flatMap {
+                let seconds = args.firstIndex(of: "--aurotrone-command-stretch-seconds").flatMap {
                     args.dropFirst($0 + 1).first.flatMap(Int.init)
                 } ?? 30
                 try? await Task.sleep(for: .seconds(seconds))
@@ -39,7 +39,7 @@ extension LocalFixtureChatStore {
 enum CommandStretchFixture: String, CaseIterable {
     case claude = "claude-cli", openAI = "openai-single", resumed = "openai"
 
-    func liveEvent() throws -> OAgentEventPayload {
+    func liveEvent() throws -> AurotroneAgentEventPayload {
         let id: String
         var data: [String: Any] = [
             "phase": "start",
@@ -62,7 +62,7 @@ enum CommandStretchFixture: String, CaseIterable {
             "data": data,
         ]
         return try JSONDecoder().decode(
-            OAgentEventPayload.self,
+            AurotroneAgentEventPayload.self,
             from: JSONSerialization.data(withJSONObject: wire))
     }
 
@@ -101,7 +101,7 @@ enum CommandStretchFixture: String, CaseIterable {
             "Summarize changes",
         ]
         for (index, command) in commands.enumerated() {
-            let id = "toolu_sample_\(index)", name = "mcp__o__exec"
+            let id = "toolu_sample_\(index)", name = "mcp__aurotrone__exec"
             var content: [[String: Any]] = [[
                 "type": "toolcall",
                 "id": id,
@@ -124,7 +124,7 @@ enum CommandStretchFixture: String, CaseIterable {
                 "api": "anthropic-messages",
                 "stopReason": "toolUse",
                 "timestamp": clock + 1000 * (index + 1),
-                "__o": self.imported("sample-message-\(index)"),
+                "__aurotrone": self.imported("sample-message-\(index)"),
                 "content": content,
             ])
         }
@@ -140,7 +140,7 @@ enum CommandStretchFixture: String, CaseIterable {
             "role": "user",
             "timestamp": clock,
             "content": "Check the sample project.",
-            "__o": ["id": "sample-input", "runId": inputRun],
+            "__aurotrone": ["id": "sample-input", "runId": inputRun],
         ]]
         if self == .claude {
             rows += self.importedCalls(clock: clock, finished: finished)
@@ -173,7 +173,7 @@ enum CommandStretchFixture: String, CaseIterable {
                     "model": "gpt-4o",
                     "stopReason": "toolUse",
                     "timestamp": time,
-                    "__o": meta,
+                    "__aurotrone": meta,
                     "content": [[
                         "type": "toolCall",
                         "id": outer,
@@ -188,11 +188,11 @@ enum CommandStretchFixture: String, CaseIterable {
                     let failed = command == "cat sample.conf"
                     rows.append([
                         "role": "custom",
-                        "customType": "o.nested-tool.v1",
+                        "customType": "aurotrone.nested-tool.v1",
                         "display": true,
                         "excludeFromContext": true,
                         "timestamp": time + 500 * (index + 1),
-                        "__o": ["id": "sample-child-\(batch)-\(index)", "runId": owner],
+                        "__aurotrone": ["id": "sample-child-\(batch)-\(index)", "runId": owner],
                         "content": [
                             [
                                 "type": "toolCall",
@@ -221,7 +221,7 @@ enum CommandStretchFixture: String, CaseIterable {
                         "toolCallId": outer,
                         "timestamp": time + 2000,
                         "isError": false,
-                        "__o": ["id": "sample-outer-result-\(batch)", "runId": owner],
+                        "__aurotrone": ["id": "sample-outer-result-\(batch)", "runId": owner],
                         "content": [["type": "text", "text": "Command returned"]],
                     ])
                 }
@@ -233,7 +233,7 @@ enum CommandStretchFixture: String, CaseIterable {
                 "stopReason": "stop",
                 "timestamp": clock + 22000,
                 "content": "The sample config is missing.",
-                "__o": self == .claude ? self.imported("sample-answer") : [
+                "__aurotrone": self == .claude ? self.imported("sample-answer") : [
                     "id": "sample-answer",
                     "runId": run,
                 ],
@@ -249,8 +249,8 @@ enum CommandStretchFixture: String, CaseIterable {
 
 /// Fixture turns of tool activity for the screenshot transport, recorded the way the Gateway records them.
 enum ToolActivityFixtures {
-    static func stepLabels() throws -> [OChatHistoryActivity] {
-        try JSONDecoder().decode([OChatHistoryActivity].self, from: Data("""
+    static func stepLabels() throws -> [AurotroneChatHistoryActivity] {
+        try JSONDecoder().decode([AurotroneChatHistoryActivity].self, from: Data("""
         [{"messageId":"fixture-step-call","items":[
           {"itemId":"tool:fixture-exec","toolCallId":"fixture-exec","kind":"tool","phase":"end",
            "title":"Exec — outcome unknown","name":"exec"},
@@ -263,24 +263,24 @@ enum ToolActivityFixtures {
     }
 
     static func nestedTools(successPending: Bool) throws
-    -> (messages: [AnyCodable], activity: [OChatHistoryActivity]) {
+    -> (messages: [AnyCodable], activity: [AurotroneChatHistoryActivity]) {
         // Keep the existing step transcript/latest reply intact. These earlier raw carriers
         // cross the real history JSON decoder; the public message initializer cannot mark them.
         var nested = try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
         [
-          {"role":"custom","customType":"o.nested-tool.v1","display":true,"excludeFromContext":true,
-           "__o":{"id":"fixture-nested-pending-row","runId":"fixture-nested-run"},"timestamp":1,
+          {"role":"custom","customType":"aurotrone.nested-tool.v1","display":true,"excludeFromContext":true,
+           "__aurotrone":{"id":"fixture-nested-pending-row","runId":"fixture-nested-run"},"timestamp":1,
            "content":[{"type":"toolCall","id":"fixture-nested-pending","name":"knowledge_status",
              "arguments":{"query":"Original pending control"},
              "runId":"fixture-nested-run","parentToolCallId":"fixture-parent"}]},
-          {"role":"custom","customType":"o.nested-tool.v1","display":true,"excludeFromContext":true,
-           "__o":{"id":"fixture-nested-failed-row","runId":"fixture-nested-run"},"timestamp":2,
+          {"role":"custom","customType":"aurotrone.nested-tool.v1","display":true,"excludeFromContext":true,
+           "__aurotrone":{"id":"fixture-nested-failed-row","runId":"fixture-nested-run"},"timestamp":2,
            "content":[{"type":"toolCall","id":"fixture-nested-failed","name":"read",
              "arguments":{"path":"synthetic.txt"},"parentToolCallId":"fixture-parent"},
              {"type":"toolResult","role":"toolResult","toolCallId":"fixture-nested-failed","toolName":"read",
               "isError":true,"content":[{"type":"text","text":"Recorded nested output"}]}]},
-          {"role":"custom","customType":"o.nested-tool.v1","display":true,"excludeFromContext":true,
-           "__o":{"id":"fixture-nested-success-row","runId":"fixture-nested-run"},"timestamp":3,
+          {"role":"custom","customType":"aurotrone.nested-tool.v1","display":true,"excludeFromContext":true,
+           "__aurotrone":{"id":"fixture-nested-success-row","runId":"fixture-nested-run"},"timestamp":3,
            "content":[{"type":"toolCall","id":"fixture-nested-success","name":"knowledge_status",
              "arguments":{},"runId":"fixture-nested-run","parentToolCallId":"fixture-parent"},
              {"type":"toolResult","role":"toolResult","toolCallId":"fixture-nested-success",
@@ -291,7 +291,7 @@ enum ToolActivityFixtures {
         """#.utf8))
         if successPending,
            let index = nested.firstIndex(where: {
-               $0.dictionaryValue?["__o"]?.dictionaryValue?["id"]?.stringValue ==
+               $0.dictionaryValue?["__aurotrone"]?.dictionaryValue?["id"]?.stringValue ==
                    "fixture-nested-success-row"
            }),
            var carrier = nested[index].dictionaryValue,
@@ -303,7 +303,7 @@ enum ToolActivityFixtures {
             nested[index] = AnyCodable(carrier)
         }
         let activity = try JSONDecoder().decode(
-            [OChatHistoryActivity].self, from: Data("""
+            [AurotroneChatHistoryActivity].self, from: Data("""
             [{"messageId":"fixture-nested-success-row","items":\(successPending ? """
             [{"itemId":"tool:fixture-nested-success","toolCallId":"fixture-nested-success","kind":"tool",
               "phase":"start","status":"running","title":"Knowledge status","name":"knowledge_status"}]
@@ -320,7 +320,7 @@ enum ToolActivityFixtures {
         try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
         [
           {"role":"user","content":[{"type":"text","text":"Prepare the release notes."}]},
-          {"role":"assistant","stopReason":"stop","__o":{"id":"outcomes"},"content":[
+          {"role":"assistant","stopReason":"stop","__aurotrone":{"id":"outcomes"},"content":[
             {"type":"text","text":"I checked the release files."},
             {"type":"toolCall","name":"edit","id":"change","arguments":{"path":"Theme.swift",
              "oldText":"a\nb\nc\nd","newText":"e\nf\ng\nh\ni\nj\nk\nl\nm\nn\no\np"}},
@@ -335,8 +335,8 @@ enum ToolActivityFixtures {
         """#.utf8))
     }
 
-    static func outcomeStatuses() throws -> [OChatHistoryActivity] {
-        try JSONDecoder().decode([OChatHistoryActivity].self, from: Data(#"""
+    static func outcomeStatuses() throws -> [AurotroneChatHistoryActivity] {
+        try JSONDecoder().decode([AurotroneChatHistoryActivity].self, from: Data(#"""
         [{"messageId":"outcomes","items":[
             {"itemId":"change","toolCallId":"change","kind":"tool","title":"Check",
              "name":"edit","phase":"end","status":"completed"},
@@ -353,13 +353,13 @@ enum ToolActivityFixtures {
     static func commandGroup() throws -> [AnyCodable] {
         try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
         [
-          {"role":"user","timestamp":1795640000000,"__o":{"id":"prompt","runId":"checks"},
+          {"role":"user","timestamp":1795640000000,"__aurotrone":{"id":"prompt","runId":"checks"},
            "content":[{"type":"text","text":"Check local readiness before the release."}]},
           {"role":"assistant","provider":"openai","model":"gpt-5.4","phase":"commentary",
-           "__o":{"id":"start","runId":"checks"},"content":[
+           "__aurotrone":{"id":"start","runId":"checks"},"content":[
              {"type":"text","text":"I’ll probe the three local services first."}]},
           {"role":"assistant","provider":"openai","model":"gpt-5.4","stopReason":"toolUse",
-           "__o":{"id":"probes","runId":"checks"},"content":[
+           "__aurotrone":{"id":"probes","runId":"checks"},"content":[
              {"type":"toolCall","name":"exec","id":"first","arguments":{"command":"curl -I localhost:3000"}},
              {"type":"tool_result","name":"exec","id":"first","text":"OK"},
              {"type":"toolCall","name":"exec","id":"second","arguments":{"command":"curl -I localhost:3001"}},
@@ -367,15 +367,15 @@ enum ToolActivityFixtures {
               "exitCode":1,"text":"Service unavailable"},
              {"type":"toolCall","name":"exec","id":"third","arguments":{"command":"curl -I localhost:3002"}}]},
           {"role":"assistant","provider":"openai","model":"gpt-5.4","phase":"commentary",
-           "__o":{"id":"retry-note","runId":"checks"},"content":[
+           "__aurotrone":{"id":"retry-note","runId":"checks"},"content":[
              {"type":"text","text":"I’ll retry the check with a longer timeout."}]},
           {"role":"assistant","provider":"openai","model":"gpt-5.4","stopReason":"toolUse",
-           "__o":{"id":"retry-call","runId":"checks"},"content":[
+           "__aurotrone":{"id":"retry-call","runId":"checks"},"content":[
              {"type":"toolCall","name":"exec","id":"retry",
               "arguments":{"command":"curl --head --silent --connect-timeout 10 localhost:3001/health"}},
              {"type":"tool_result","name":"exec","id":"retry","isError":true,"exitCode":1,"text":"Still unavailable"}]},
           {"role":"assistant","provider":"openai","model":"gpt-5.4","phase":"final_answer","stopReason":"stop",
-           "__o":{"id":"answer","runId":"checks","recordTimestampMs":1795640014000},
+           "__aurotrone":{"id":"answer","runId":"checks","recordTimestampMs":1795640014000},
            "content":[{"type":"text","text":"One service is ready. Two still need attention."}]}
         ]
         """#.utf8))
@@ -416,7 +416,7 @@ enum ToolActivityFixtures {
             rows.append(json.replacingOccurrences(of: "@T", with: String(clock)))
         }
         func user(_ id: String, _ run: String, _ text: String) {
-            row(#"{"role":"user","timestamp":@T,"__o":{"id":"\#(id)","runId":"\#(run)"},"#
+            row(#"{"role":"user","timestamp":@T,"__aurotrone":{"id":"\#(id)","runId":"\#(run)"},"#
                 + #""content":[{"type":"text","text":"\#(text)"}]}"#)
         }
         func say(_ run: String, _ model: String, _ text: String, phase: String?, stop: String) {
@@ -425,7 +425,7 @@ enum ToolActivityFixtures {
                 : #""provider":"anthropic","model":"\#(model)""#
             let phaseField = phase.map { #""phase":"\#($0)","# } ?? ""
             row(#"{"role":"assistant",\#(author),\#(phaseField)"stopReason":"\#(stop)","timestamp":@T,"#
-                + #""__o":{"id":"\#(run)-\#(clock)","runId":"\#(run)"},"#
+                + #""__aurotrone":{"id":"\#(run)-\#(clock)","runId":"\#(run)"},"#
                 + #""content":[{"type":"text","text":"\#(text)"}]}"#)
         }
         func tool(_ run: String, _ model: String, _ name: String, _ args: String, _ result: String, exit: Int? = nil) {
@@ -434,15 +434,15 @@ enum ToolActivityFixtures {
                 : #""provider":"anthropic","model":"\#(model)""#
             let id = "\(run)-call-\(clock)"
             row(#"{"role":"assistant",\#(author),"stopReason":"toolUse","timestamp":@T,"#
-                + #""__o":{"id":"\#(id)","runId":"\#(run)"},"content":[{"type":"toolCall","#
+                + #""__aurotrone":{"id":"\#(id)","runId":"\#(run)"},"content":[{"type":"toolCall","#
                 + #""id":"\#(id)","name":"\#(name)","arguments":\#(args)}]}"#)
             let outcome = exit.map { #""isError":true,"details":{"exitCode":\#($0)}"# } ?? #""isError":false"#
-            row(#"{"role":"toolResult","timestamp":@T,"__o":{"id":"\#(id)-result","runId":"\#(run)"},"#
+            row(#"{"role":"toolResult","timestamp":@T,"__aurotrone":{"id":"\#(id)-result","runId":"\#(run)"},"#
                 + #""toolCallId":"\#(id)","toolName":"\#(name)",\#(outcome),"#
                 + #""content":[{"type":"text","text":"\#(result)"}]}"#)
         }
         let claude = "claude-opus-5-5"
-        if ProcessInfo.processInfo.arguments.contains("--o-counted-activity-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-counted-activity-fixture") {
             let run = "release"
             user("prompt", run, "Resize the previews and fix the lint error.")
             say(run, claude, "I’ll check the preview sizes first.", phase: nil, stop: "toolUse")
@@ -480,9 +480,9 @@ enum ToolActivityFixtures {
 
     static func sentMessageHistory() throws -> [AnyCodable]? {
         if ProcessInfo.processInfo.arguments
-            .contains("--o-sent-messages-fixture") { return try self.sentMessages() }
+            .contains("--aurotrone-sent-messages-fixture") { return try self.sentMessages() }
         if ProcessInfo.processInfo.arguments
-            .contains("--o-cli-live-turn-fixture") { return try self.cliLiveTurn() }
+            .contains("--aurotrone-cli-live-turn-fixture") { return try self.cliLiveTurn() }
         return nil
     }
 
@@ -507,18 +507,18 @@ enum ToolActivityFixtures {
 
     /// A Claude CLI turn still running (Victor's iPhone, Nov 26): imported rows carry no run ID, empty
     /// thinking sits between calls, and a subagent launch follows two commands. The input belongs to the
-    /// run that `--o-goal-running-fixture` keeps active.
+    /// run that `--aurotrone-goal-running-fixture` keeps active.
     private static func cliLiveTurn() throws -> [AnyCodable] {
         func imported(_ id: String, _ blocks: String) -> String {
-            #"{"role":"assistant","stopReason":"toolUse","provider":"claude-cli","__o":{"id":"\#(id)","#
+            #"{"role":"assistant","stopReason":"toolUse","provider":"claude-cli","__aurotrone":{"id":"\#(id)","#
                 + #""importedFrom":"claude-cli","cliSessionId":"fixture-cli"},"content":[\#(blocks)]}"#
         }
         func call(_ id: String, _ tool: String, _ arguments: String, _ result: String) -> String {
             imported(
                 id,
-                #"{"type":"toolcall","id":"\#(id)","name":"mcp__o__\#(tool)","#
+                #"{"type":"toolcall","id":"\#(id)","name":"mcp__aurotrone__\#(tool)","#
                     + #""arguments":\#(arguments)},{"type":"tool_result","tool_use_id":"\#(id)","#
-                    + #""name":"mcp__o__\#(tool)","is_error":false,"#
+                    + #""name":"mcp__aurotrone__\#(tool)","is_error":false,"#
                     + #""content":[{"type":"text","text":\#(result)}]}"#)
         }
         let thinking = #"{"type":"thinking","thinking":"","signature":"fixture"}"#
@@ -559,23 +559,23 @@ enum ToolActivityFixtures {
     /// history holds the envelope call, a nested row with the inner call and its result, and the
     /// envelope's own result. Five sends to two chats and two launches fail around one success.
     static func toolFailures() throws -> [AnyCodable] {
-        var rows = [#"{"role":"user","timestamp":1795640000000,"__o":{"id":"tf-user","runId":"tf-run"},"#
+        var rows = [#"{"role":"user","timestamp":1795640000000,"__aurotrone":{"id":"tf-user","runId":"tf-run"},"#
             + #""content":[{"type":"text","text":"Hand the fixes to their chats."}]}"#]
         func dispatched(_ index: Int, _ tool: String, _ args: String, failed: Bool, result: String) {
             let id = "tf-call-\(index)"
             let nested = "tool_call:\(id):\(tool):\(index)"
             rows.append(#"{"role":"assistant","stopReason":"toolUse","timestamp":\#(1_795_640_010_000 + index * 3000),"#
-                + #""__o":{"id":"\#(id)-call","runId":"tf-run"},"content":[{"type":"toolCall","id":"\#(id)","#
+                + #""__aurotrone":{"id":"\#(id)-call","runId":"tf-run"},"content":[{"type":"toolCall","id":"\#(id)","#
                 + #""name":"dispatch_action","arguments":{"id":"\#(tool)","args":\#(args)}}]}"#)
-            rows.append(#"{"role":"custom","customType":"o.nested-tool.v1","display":true,"#
+            rows.append(#"{"role":"custom","customType":"aurotrone.nested-tool.v1","display":true,"#
                 + #""excludeFromContext":true,"timestamp":\#(1_795_640_011_000 + index * 3000),"#
-                + #""__o":{"id":"\#(id)-nested","runId":"tf-run"},"content":["#
+                + #""__aurotrone":{"id":"\#(id)-nested","runId":"tf-run"},"content":["#
                 + #"{"type":"toolCall","id":"\#(nested)","name":"\#(tool)","arguments":\#(args),"#
                 + #""parentToolCallId":"\#(id)"},{"type":"toolResult","toolCallId":"\#(nested)","#
                 + #""toolName":"\#(tool)","parentToolCallId":"\#(id)","isError":\#(failed),"#
                 + #""content":[{"type":"text","text":"\#(result)"}]}]}"#)
             rows.append(#"{"role":"toolResult","timestamp":\#(1_795_640_012_000 + index * 3000),"#
-                + #""__o":{"id":"\#(id)-result","runId":"tf-run"},"toolCallId":"\#(id)","#
+                + #""__aurotrone":{"id":"\#(id)-result","runId":"tf-run"},"toolCallId":"\#(id)","#
                 + #""toolName":"dispatch_action","isError":\#(failed),"#
                 + #""content":[{"type":"text","text":"\#(result)"}]}"#)
         }

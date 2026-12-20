@@ -51,7 +51,7 @@ suite.define(() => {
                 __AUROTRONE_NATIVE_NOTIFICATIONS__: { permission: "notDetermined" },
                 webkit: {
                   messageHandlers: {
-                    oNotifications: {
+                    aurotroneNotifications: {
                       postMessage(message: { type: string }) {
                         messages.push({
                           type: message.type,
@@ -235,7 +235,7 @@ suite.define(() => {
         await page.addInitScript(() => {
           Object.assign(window, {
             __AUROTRONE_NATIVE_NOTIFICATIONS__: { permission: "granted", test: null },
-            webkit: { messageHandlers: { oNotifications: { postMessage() {} } } },
+            webkit: { messageHandlers: { aurotroneNotifications: { postMessage() {} } } },
           });
         });
         await installMockGateway(page, { awaitInitialRoster: false });

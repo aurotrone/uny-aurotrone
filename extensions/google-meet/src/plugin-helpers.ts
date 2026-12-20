@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import { readPositiveIntegerParam } from "o/plugin-sdk/channel-actions";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/channel-actions";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   buildGoogleMeetCalendarDayWindow,
   findGoogleMeetCalendarEvent,

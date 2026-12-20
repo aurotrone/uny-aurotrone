@@ -11,7 +11,7 @@ import { normalizeThinkingCatalogProviders } from "../../agents/thinking-runtime
 import { normalizeThinkLevel } from "../../auto-reply/thinking.js";
 import { resolveAgentModelPrimaryValue } from "../../config/model-input.js";
 import type { AgentConfig } from "../../config/types.agents.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveCronAgentConfig } from "./run-config.js";
 import {
   DEFAULT_PROVIDER,
@@ -44,7 +44,7 @@ type CronModelSelectionOwner = Pick<
 
 type ResolveCronModelSelectionParams = {
   payloadKind?: "agentTurn" | "systemEvent";
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   owner?: CronModelSelectionOwner;
   agentConfigOverride?: Pick<AgentConfig, "model" | "subagents" | "runtime">;
   sessionEntry: CronSessionModelOverrides;
@@ -64,7 +64,7 @@ type ResolveCronModelSelectionResult =
       useSubagentFallbacks: boolean;
       inheritDefaultFallbacksForAgentStringModel: boolean;
       configuredProfileId?: string;
-      cfgWithAgentDefaults: OConfig;
+      cfgWithAgentDefaults: AurotroneConfig;
       owner: CronModelSelectionOwner;
     }
   | {
@@ -73,7 +73,7 @@ type ResolveCronModelSelectionResult =
     };
 
 function formatCronPayloadModelRejection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   modelOverride: string;
   error: string;
@@ -92,7 +92,7 @@ function formatCronPayloadModelRejection(params: {
 }
 
 export async function resolveCronModelSelectionOwner(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   requiredAgentId?: string;
   agentDir?: string;
@@ -161,7 +161,7 @@ async function resolveCronThinkingCatalog(params: {
 }
 
 export async function resolveCronThinkingSelection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   owner: CronModelSelectionOwner;
   provider: string;
   model: string;

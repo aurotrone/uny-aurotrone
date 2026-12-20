@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { withEnvAsync, withTempDir } from "o/plugin-sdk/test-env";
+import { withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { loadGitHubDetail } from "./detail.js";
 import { previewFetch, requestUrl } from "./preview.test-support.js";

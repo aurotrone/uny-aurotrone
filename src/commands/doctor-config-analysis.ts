@@ -14,8 +14,8 @@ import { INCLUDE_KEY } from "../config/includes.js";
 import { logConfigWarningsOnce } from "../config/io.warnings.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
 import { getAuthoredConfigSecretRef, hasUnresolvedConfigPath } from "../config/resolution-facts.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
-import { OSchema } from "../config/zod-schema.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import { AurotroneSchema } from "../config/zod-schema.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveCliModelEntry } from "../media-understanding/resolve.js";
@@ -27,7 +27,7 @@ import { createDoctorModelRefResolver } from "./doctor/shared/model-reference-re
 
 const configLog = createSubsystemLogger("config");
 
-function noteMediaCliModelWarnings(cfg: OConfig): void {
+function noteMediaCliModelWarnings(cfg: AurotroneConfig): void {
   const models = cfg.tools?.media?.models;
   if (!Array.isArray(models)) {
     return;
@@ -77,7 +77,7 @@ export function noteDoctorConfigPreflightIssues(
 }
 
 function collectInvalidHookTransformsDirWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   configPath: string,
 ): string[] {
   const transformsDir = cfg.hooks?.transformsDir?.trim();
@@ -97,7 +97,7 @@ function collectInvalidHookTransformsDirWarnings(
   ];
 }
 
-function collectUnsupportedInternalHookEntryWarnings(cfg: OConfig): string[] {
+function collectUnsupportedInternalHookEntryWarnings(cfg: AurotroneConfig): string[] {
   return Object.entries(cfg.hooks?.internal?.entries ?? {}).flatMap(([hookKey, entry]) => {
     if (!isRecord(entry)) {
       return [];
@@ -113,7 +113,7 @@ function collectUnsupportedInternalHookEntryWarnings(cfg: OConfig): string[] {
   });
 }
 
-export function noteDoctorHookConfigWarnings(cfg: OConfig, configPath: string): void {
+export function noteDoctorHookConfigWarnings(cfg: AurotroneConfig, configPath: string): void {
   if (
     cfg.hooks?.enabled === true &&
     (hasUnresolvedConfigPath(cfg, "hooks.token") || getAuthoredConfigSecretRef(cfg, "hooks.token"))
@@ -139,7 +139,7 @@ export function noteDoctorHookConfigWarnings(cfg: OConfig, configPath: string): 
   }
 }
 
-function noteMissingDefaultAgentOwner(cfg: OConfig): void {
+function noteMissingDefaultAgentOwner(cfg: AurotroneConfig): void {
   if (
     cfg.agents?.ownership === "explicit" &&
     listAgentEntries(cfg).length > 1 &&
@@ -183,13 +183,13 @@ function resolveConfigPathTarget(root: unknown, pathLocal: Array<string | number
 }
 
 export function stripUnknownConfigKeys(
-  config: OConfig,
+  config: AurotroneConfig,
   preservedPaths: readonly (readonly string[])[] = [],
 ): {
-  config: OConfig;
+  config: AurotroneConfig;
   removed: string[];
 } {
-  const parsed = OSchema.safeParse(config);
+  const parsed = AurotroneSchema.safeParse(config);
   if (parsed.success) {
     return { config, removed: [] };
   }
@@ -231,8 +231,8 @@ export function stripUnknownConfigKeys(
 }
 
 export async function noteConfigAdvisories(
-  cfg: OConfig,
-  runWithCurrentPluginMetadata: <T>(config: OConfig, run: () => T) => T,
+  cfg: AurotroneConfig,
+  runWithCurrentPluginMetadata: <T>(config: AurotroneConfig, run: () => T) => T,
 ): Promise<void> {
   const configuredOpencodePluginIds = [
     cfg.models?.providers?.opencode || cfg.models?.providers?.["opencode-zen"]
@@ -260,8 +260,8 @@ export async function noteConfigAdvisories(
 }
 
 function noteDeprecatedConfiguredModels(
-  cfg: OConfig,
-  runWithCurrentPluginMetadata: <T>(config: OConfig, run: () => T) => T,
+  cfg: AurotroneConfig,
+  runWithCurrentPluginMetadata: <T>(config: AurotroneConfig, run: () => T) => T,
 ): void {
   const resolve = createDoctorModelRefResolver(cfg);
   const pathsByRef = new Map<string, string[]>();
@@ -302,7 +302,7 @@ function noteDeprecatedConfiguredModels(
 }
 
 function noteOpencodeProviderOverrides(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: { opencodePluginActive?: boolean; opencodeGoPluginActive?: boolean } = {},
 ): void {
   const providers = cfg.models?.providers;
@@ -421,7 +421,7 @@ function noteIncludeConfinementWarning(snapshot: {
   );
 }
 
-function noteSandboxOriginProxyWarning(cfg: OConfig): void {
+function noteSandboxOriginProxyWarning(cfg: AurotroneConfig): void {
   if (cfg.gateway?.auth?.mode !== "trusted-proxy" || cfg.mcp?.apps?.sandboxOrigin) {
     return;
   }
@@ -435,7 +435,7 @@ function noteSandboxOriginProxyWarning(cfg: OConfig): void {
   );
 }
 
-function noteMcpOriginWarning(cfg: OConfig): void {
+function noteMcpOriginWarning(cfg: AurotroneConfig): void {
   const hasPerRequesterOAuth = Object.values(cfg.mcp?.servers ?? {}).some(
     (server) => server.oauth?.identity === "per-requester",
   );

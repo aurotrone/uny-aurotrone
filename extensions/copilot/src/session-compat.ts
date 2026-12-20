@@ -1,8 +1,8 @@
 import {
   getModelProviderRequestTransport,
   type AgentHarnessCompactParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { AttemptParamsLike, ModelRefInputObject } from "./attempt-types.js";
 import { createCopilotByokAuth, resolveCopilotAuth, tokenFingerprint } from "./auth-bridge.js";
 import { resolveCopilotSessionModel } from "./model-selection.js";

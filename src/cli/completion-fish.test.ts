@@ -28,7 +28,7 @@ describe("Fish completion scripts", () => {
     const program = new Command().name("aurotrone");
     program.command("plugins").description("Manage Bob's plugins");
     expect(getCompletionScript("fish", program)).toContain(
-      `complete -c aurotrone -n "__o_command_path_matches" -a "plugins" -d 'Manage Bob'\\''s plugins'\n`,
+      `complete -c aurotrone -n "__aurotrone_command_path_matches" -a "plugins" -d 'Manage Bob'\\''s plugins'\n`,
     );
   });
 
@@ -74,7 +74,7 @@ complete --do-complete 'aurotrone --proof-option a'
     expect(line).toContain(` -l color -f -a "'always' 'never'" `);
     expect(line).not.toContain(" -r ");
     expect(line).toContain(
-      `complete -c aurotrone -n "__o_command_path_matches; and contains -- (commandline -opc)[-1] --color" -f -a "'always' 'never'" -d 'Color output'`,
+      `complete -c aurotrone -n "__aurotrone_command_path_matches; and contains -- (commandline -opc)[-1] --color" -f -a "'always' 'never'" -d 'Color output'`,
     );
   });
 

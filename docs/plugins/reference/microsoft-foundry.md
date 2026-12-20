@@ -1,5 +1,5 @@
 ---
-summary: "Adds Microsoft Foundry model provider support to O."
+summary: "Adds Microsoft Foundry model provider support to Aurotrone."
 read_when:
   - You are installing, configuring, or auditing the microsoft-foundry plugin
 title: "Microsoft Foundry plugin reference"
@@ -7,10 +7,10 @@ title: "Microsoft Foundry plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
-Adds Microsoft Foundry model provider support to O.
+Adds Microsoft Foundry model provider support to Aurotrone.
 
 ## Distribution
 
@@ -22,7 +22,7 @@ Adds Microsoft Foundry model provider support to O.
 - Providers: `microsoft-foundry`
 - Contracts: `imageGenerationProviders`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 - Image-generation provider: `microsoft-foundry`
 
@@ -116,4 +116,4 @@ MAI image constraints:
 - `supports MAI image deployments only`: the selected image model points at a
   non-MAI deployment. Use a deployed MAI image model for `image_generate`.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->

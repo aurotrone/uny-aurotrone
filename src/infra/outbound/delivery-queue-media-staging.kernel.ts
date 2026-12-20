@@ -1,7 +1,7 @@
 import { safeParseJsonRecord } from "@aurotrone/normalization-core";
 import { asNullableRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import { oldestDeliveryQueueMediaStageAdmission } from "../delivery-queue-cache.js";
 import { deliveryQueueEntriesQuery } from "../delivery-queue-sqlite-bound.js";
 import { upsertDeliveryQueueEntryInDatabase } from "../delivery-queue-sqlite.kernel.js";
@@ -51,7 +51,7 @@ function entryMediaSources(entry: Record<string, unknown>): string[] {
 }
 
 export function createDeliveryQueueMediaRetentionInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   artifacts: readonly string[],
   entryKind: "outbound-media-stage" | "outbound-media-recovery-lease",
   prepared = { id: generateSecureUuid(), enqueuedAt: Date.now() },
@@ -82,7 +82,7 @@ export function createDeliveryQueueMediaRetentionInDatabase(
 }
 
 export function loadDeliveryQueueMediaRetentionSnapshotInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     expireBeforeMs: number;
   },
@@ -182,7 +182,7 @@ export function loadDeliveryQueueMediaRetentionSnapshotInDatabase(
       return { mediaSources, stagedArtifacts };
     },
     {
-      databaseLabel: "o-state",
+      databaseLabel: "aurotrone-state",
       operationLabel: "expire delivery queue staging entries",
     },
   );

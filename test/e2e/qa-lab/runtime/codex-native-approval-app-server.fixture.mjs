@@ -83,9 +83,9 @@ input.on("line", (line) => {
       sendResult(
         message.id,
         createFakeInitializeResponse({
-          name: "o-qa-codex-native-approval",
+          name: "aurotrone-qa-codex-native-approval",
           version: appServerVersion,
-          userAgent: `o/${appServerVersion} (test)`,
+          userAgent: `aurotrone/${appServerVersion} (test)`,
         }),
       );
       return;

@@ -54,7 +54,7 @@ export async function backupDoctorSqliteRepair(
     });
     const directory = await createPrivateSqliteTempDirectory(
       path.dirname(pathname),
-      `o-${repair}-recovery-`,
+      `aurotrone-${repair}-recovery-`,
     );
     try {
       const backupPath = path.join(directory, "database.sqlite");
@@ -101,7 +101,7 @@ export function backupDoctorSqliteRepairSync(
     }
     const directory = createPrivateSqliteTempDirectorySync(
       path.dirname(pathname),
-      `o-${repair}-recovery-`,
+      `aurotrone-${repair}-recovery-`,
     );
     const backupPath = path.join(directory, "database.sqlite");
     try {

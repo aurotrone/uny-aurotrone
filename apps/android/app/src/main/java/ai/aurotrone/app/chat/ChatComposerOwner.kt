@@ -1,7 +1,7 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.resolveAgentIdFromMainSessionKey
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.resolveAgentIdFromMainSessionKey
 
 /** Identifies the gateway chat that owns transient composer state and async results. */
 internal data class ChatComposerOwner(

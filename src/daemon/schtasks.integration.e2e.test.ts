@@ -14,8 +14,8 @@ import { resolveDoctorUpdateAdmission } from "../commands/doctor-maintenance-adm
 import { readGatewayOwnerLease } from "../infra/gateway-owner-lease.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resolveGatewayWindowsTaskName } from "./constants.js";
 import { execSchtasks } from "./schtasks-exec.js";
@@ -256,8 +256,8 @@ async function cleanupNativeTask(params: {
     cleanupErrors.push(new Error("Scheduled Task cleanup left related processes alive"));
   }
   try {
-    const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: params.stateDir });
-    const cachedStateHandleClosed = await closeOStateDatabaseByPathAsync(databasePath);
+    const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: params.stateDir });
+    const cachedStateHandleClosed = await closeAurotroneStateDatabaseByPathAsync(databasePath);
     console.log(`[windows-schtasks-cleanup] ${JSON.stringify({ cachedStateHandleClosed })}`);
   } catch (error) {
     cleanupErrors.push(error);
@@ -289,7 +289,7 @@ async function createIntegrationRoot(
   id: string,
 ): Promise<string> {
   if (!configuredRoot) {
-    return fs.mkdtemp(path.join(os.tmpdir(), `o-schtasks-int-${id}-`));
+    return fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-schtasks-int-${id}-`));
   }
   const rootDir = path.resolve(configuredRoot);
   try {
@@ -307,7 +307,7 @@ async function createIntegrationRoot(
 
 describe("schtasks Windows integration fixture isolation", () => {
   it("refuses to reuse or delete an existing configured root", async () => {
-    const existingRoot = path.join(os.tmpdir(), `o-schtasks-existing-${randomUUID()}`);
+    const existingRoot = path.join(os.tmpdir(), `aurotrone-schtasks-existing-${randomUUID()}`);
     await fs.mkdir(existingRoot);
     try {
       await expect(createIntegrationRoot(existingRoot, "existing")).rejects.toThrow(

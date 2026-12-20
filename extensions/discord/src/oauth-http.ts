@@ -1,5 +1,5 @@
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { getDiscordEndpointRuntime, type DiscordEndpointRuntime } from "./endpoint-runtime.js";
 const DISCORD_HOST = "discord.com";
 const DISCORD_OAUTH_REQUEST_TIMEOUT_MS = 15_000;

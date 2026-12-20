@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { getAcpSessionManager } from "../acp/control-plane/manager.js";
 import { registerAcpRuntimeBackend, unregisterAcpRuntimeBackend } from "../acp/runtime/registry.js";
 import { createTestAdmittedRunContext } from "../agents/admitted-run-context.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 
 const backendId = "restart-proof";
@@ -29,7 +29,7 @@ function createPromptRecordingRuntime() {
   return { runtime, prompts };
 }
 
-async function runPrompt(cfg: OConfig, sessionKey: string, text: string) {
+async function runPrompt(cfg: AurotroneConfig, sessionKey: string, text: string) {
   const events: AcpRuntimeEvent[] = [];
   const requestId = randomUUID();
   await getAcpSessionManager().runTurn({
@@ -50,7 +50,7 @@ async function runPrompt(cfg: OConfig, sessionKey: string, text: string) {
 it("submits ACP prompts after the Gateway closes and restarts in the same process", async () => {
   const fixture = await createGatewayMetadataCloseFixture("acp-in-process-restart");
   const { runtime, prompts } = createPromptRecordingRuntime();
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...fixture.config,
     acp: { enabled: true, backend: backendId, dispatch: { enabled: true } },
   };

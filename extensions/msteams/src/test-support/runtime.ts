@@ -3,11 +3,11 @@ import path from "node:path";
 import type {
   OpenKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import type { PluginRuntime } from "../../runtime-api.js";
 
 export const msteamsRuntimeStub = {

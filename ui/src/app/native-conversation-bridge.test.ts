@@ -48,8 +48,8 @@ function fixture(features: string[] = []) {
   const navigateAndWait = vi.fn(async () => {});
   const elements: HTMLElement[] = [];
   const mountPane = () => {
-    const page = document.createElement("o-chat-page");
-    const pane = document.createElement("o-chat-pane");
+    const page = document.createElement("aurotrone-chat-page");
+    const pane = document.createElement("aurotrone-chat-pane");
     pane.active = true;
     page.append(pane);
     document.body.append(page);
@@ -95,7 +95,7 @@ function fixture(features: string[] = []) {
       return reply(message);
     },
   };
-  vi.stubGlobal("webkit", { messageHandlers: { oConversation: handler } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneConversation: handler } });
   const bridge = createNativeConversationBridge(context)!;
   cleanups.push(() => bridge.dispose());
   const documentId = (
@@ -247,7 +247,7 @@ describe("native conversation contract", () => {
       const unavailable = [result(false, "request-1", "unavailable")];
       const early = owner === "superseded" || owner === "detached" ? unavailable : [];
       f.expectResults(shown, ...early);
-      const menu = document.createElement("o-chat-header-session-menu");
+      const menu = document.createElement("aurotrone-chat-header-session-menu");
       const rendered = createDeferred<boolean>();
       const openMenu = vi.fn(() => true);
       Object.defineProperty(menu, "updateComplete", { value: rendered.promise });
@@ -272,7 +272,7 @@ describe("native conversation contract", () => {
       expect(createNativeConversationBridge(f.context)).toBeNull();
     }
     vi.stubGlobal("__AUROTRONE_NATIVE_CONVERSATION__", { contract: 1 });
-    vi.stubGlobal("webkit", { messageHandlers: { oConversation: { postMessage: false } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneConversation: { postMessage: false } } });
     expect(createNativeConversationBridge(f.context)).toBeNull();
   });
 

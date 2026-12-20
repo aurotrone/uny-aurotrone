@@ -8,9 +8,9 @@ import type { SessionRowDatabaseFacts } from "../config/sessions/session-row-fac
 import { addSessionMember } from "../config/sessions/session-sharing-store.native.js";
 import type { InternalSessionEntry, SessionAcpMeta } from "../config/sessions/types.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as databaseFactsRead from "./session-row-database-facts.js";
 import { withReadySessionRows } from "./session-row-prepared-read.js";
 import { ready, type Row } from "./session-row-projection-record.js";
@@ -39,7 +39,7 @@ export async function withAcceptedSuffix(
     legacyAcp?: true;
   } = {},
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {
       agents: { entries: { main: {} }, defaults: { utilityModel: "unit-test/small" } },
     };
@@ -90,7 +90,7 @@ export async function withAcceptedSuffix(
         { ...scope, storePath: replacementPath },
         { ...suffixEntry, updatedAt: 2, label: "replacement store" },
       );
-      await closeOAgentDatabaseByPathAsync(replacementPath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(replacementPath, "main");
     }
     using _ = rowFixture.holdForeground();
     using projection = await rowFixture.createTestProjection({ cfg, modelCatalog: [] });

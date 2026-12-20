@@ -10,7 +10,7 @@ import {
 import { captureCronSchedulerWakeForTest } from "./service/scheduler-actor.test-support.js";
 
 const { logger: noopLogger, makeStorePath } = setupCronServiceSuite({
-  prefix: "o-cron-16156-",
+  prefix: "aurotrone-cron-16156-",
   fakeTimers: false,
 });
 

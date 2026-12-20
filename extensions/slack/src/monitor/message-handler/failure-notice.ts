@@ -1,6 +1,6 @@
-import { isReplyPayloadNonTerminalToolErrorWarning } from "o/plugin-sdk/reply-payload";
-import type { GetReplyOptions, MsgContext, ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { isReplyPayloadNonTerminalToolErrorWarning } from "aurotrone/plugin-sdk/reply-payload";
+import type { GetReplyOptions, MsgContext, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   clearSlackThreadFailureNotice,
   hasSlackThreadFailureNotice,

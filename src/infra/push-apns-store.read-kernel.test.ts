@@ -23,16 +23,16 @@ const queries = vi.hoisted(() => {
 
 vi.mock("node:sqlite", () => ({ DatabaseSync: function MockDatabase() {} }));
 // mock-isolation: Kernel reads must never open or write host state.
-vi.mock("../state/o-state-db.js", () =>
-  queries.forbid("openOStateDatabase", "runOStateWriteTransaction"),
+vi.mock("../state/aurotrone-state-db.js", () =>
+  queries.forbid("openAurotroneStateDatabase", "runAurotroneStateWriteTransaction"),
 );
 // mock-isolation: Kernel reads must not capture host state ownership.
-vi.mock("../state/o-state-worker-context.js", () =>
-  queries.forbid("captureOStateWorkerContext"),
+vi.mock("../state/aurotrone-state-worker-context.js", () =>
+  queries.forbid("captureAurotroneStateWorkerContext"),
 );
 // mock-isolation: Query compilation must not dispatch a real state worker.
-vi.mock("../state/o-state-worker-store.js", () =>
-  queries.forbid("executeOStateWorker"),
+vi.mock("../state/aurotrone-state-worker-store.js", () =>
+  queries.forbid("executeAurotroneStateWorker"),
 );
 vi.mock("./kysely-sync.js", async () => {
   const { Kysely, SqliteDialect } = await import("kysely");
@@ -58,8 +58,8 @@ function registrationRow(nodeId: string, relay = false): RegistrationRow {
     relay_handle: relay ? "synthetic-relay" : null,
     send_grant: relay ? "synthetic-send-grant" : null,
     installation_id: relay ? "synthetic-installation" : null,
-    relay_origin: relay ? "https://ios-push-relay.o.ai" : null,
-    topic: "ai.o.ios",
+    relay_origin: relay ? "https://ios-push-relay.aurotrone.ai" : null,
+    topic: "ai.aurotrone.ios",
     environment: relay ? "production" : "sandbox",
     distribution: relay ? "official" : null,
     token_debug_suffix: relay ? "abcd1234" : null,
@@ -89,7 +89,7 @@ it("looks up IDs in bounded chunks and decodes both transports", () => {
     nodeId: "node-0",
     transport: "direct",
     token,
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "sandbox",
     updatedAtMs: 7,
   });
@@ -99,8 +99,8 @@ it("looks up IDs in bounded chunks and decodes both transports", () => {
     relayHandle: "synthetic-relay",
     sendGrant: "synthetic-send-grant",
     installationId: "synthetic-installation",
-    relayOrigin: "https://ios-push-relay.o.ai",
-    topic: "ai.o.ios",
+    relayOrigin: "https://ios-push-relay.aurotrone.ai",
+    topic: "ai.aurotrone.ios",
     environment: "production",
     distribution: "official",
     tokenDebugSuffix: "abcd1234",

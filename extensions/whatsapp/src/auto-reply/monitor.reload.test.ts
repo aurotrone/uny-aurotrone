@@ -1,20 +1,20 @@
 import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withPluginRuntimeRegistryScope } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { withPluginRuntimeRegistryScope } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginRegistryOwner,
   createPluginRuntimeMock,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfig,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withTempHome } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { whatsappPlugin } from "../channel.js";
 import { createAcceptedWhatsAppSendResult } from "../inbound/send-result.test-helper.js";
@@ -53,7 +53,7 @@ afterEach(() => {
 async function checkReload(root: string, accountId: string, changeChannel: boolean) {
   const named = accountId === "work";
   const authDir = path.join(root, "auth");
-  const authoredConfig: OConfig = {
+  const authoredConfig: AurotroneConfig = {
     agents: { defaults: { workspace: path.join(root, "workspace") } },
     session: { dmScope: "per-channel-peer" },
     channels: {
@@ -104,7 +104,7 @@ async function checkReload(root: string, accountId: string, changeChannel: boole
   };
   const finalText = named ? `${replyText} ${"x".repeat(150)}` : replyText;
   const resolver = vi.fn<ReplyResolver>(async () => {
-    const nextCfg: OConfig = {
+    const nextCfg: AurotroneConfig = {
       ...cfg,
       logging: { level: "debug" },
       channels: changeChannel

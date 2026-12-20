@@ -13,7 +13,7 @@ import type { GatewayRestartWaitOutcome } from "../cli/daemon-cli/restart-health
 import { resolveGatewayPort } from "../config/paths.js";
 import { resolveGatewayService } from "../daemon/service.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import { readPackageVersion } from "./package-json.js";
 import { readBuiltGatewayBuildId } from "./update-git-runtime.js";
 import type { InstalledUpdateCandidate } from "./update-run-interruption-store.js";
@@ -45,7 +45,7 @@ export async function observeInterruptedUpdateGateway(
   try {
     const env = input.env ?? process.env;
     const root = await deadline.read("setup:package-root", () =>
-      resolveOPackageRoot({ argv1: process.argv[1], moduleUrl: import.meta.url }),
+      resolveAurotronePackageRoot({ argv1: process.argv[1], moduleUrl: import.meta.url }),
     );
     if (!root) {
       return result("unverified");

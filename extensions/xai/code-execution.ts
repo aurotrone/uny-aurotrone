@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   jsonResult,
   readStringParam,
   requireResponsesSearchTextAndCitations,
-} from "o/plugin-sdk/provider-web-search";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   buildMissingCodeExecutionApiKeyPayload,
   createCodeExecutionToolDefinition,
@@ -26,8 +26,8 @@ import {
 } from "./src/tool-config-shared.js";
 
 export function createCodeExecutionTool(options?: {
-  config?: OConfig;
-  runtimeConfig?: OConfig | null;
+  config?: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig | null;
   auth?: XaiToolAuthContext;
 }) {
   const runtimeConfig = options?.runtimeConfig ?? getRuntimeConfigSnapshot();

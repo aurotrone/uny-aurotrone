@@ -31,7 +31,7 @@ export abstract class ChatPaneReplyNavigation extends ChatPaneSession {
       this.replyMessages.clear();
       for (const message of messages ?? []) {
         const target = normalizeMessage(message).replyTarget;
-        const meta = asOptionalRecord(asOptionalRecord(message)?.["__o"]);
+        const meta = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
         const result = asOptionalRecord(meta?.replyToMessage);
         if (target?.kind !== "id" || !result) {
           continue;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayStartupPluginPlanFromRegistry } from "./gateway-startup-plugin-plan.js";
 import { createInstalledPluginIndexFixture } from "./gateway-startup.test-helpers.js";
 import { createPluginManifestRecordFixture } from "./plugin-metadata.test-support.js";
@@ -27,7 +27,7 @@ it.each([
       diagnostics: [],
     };
     const index = createInstalledPluginIndexFixture(manifestRegistry);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       channels: {},
       plugins: {
         slots: { memory: "memory-fusion" },

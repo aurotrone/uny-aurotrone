@@ -1,5 +1,5 @@
-import { AUROTRONE_VERSION as PACKAGE_VERSION } from "o/plugin-sdk/agent-harness-registration";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { AUROTRONE_VERSION as PACKAGE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const ORIGINATOR = "aurotrone";
 const UNUSABLE_PACKAGE_VERSION = "0.0.0";

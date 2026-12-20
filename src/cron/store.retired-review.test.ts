@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { runDoctorConfigPreflight } from "../commands/doctor-config-preflight.js";
 import { prepareCronOwnerWriteRefusal } from "../config/io.cron-owner-refusal.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { saveCronJobsStore } from "./store.js";
 import { createReloadCronJob } from "./store.test-support.js";
 import { withCronStore, writeCronJobScratch } from "./store.worker.test-support.js";
@@ -39,7 +39,7 @@ it.each([
           nowMs: 1,
         });
       }
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       const version = db.prepare("PRAGMA user_version").get();
       db.prepare(
         "UPDATE cron_jobs SET payload_kind = ?, job_json = ?, declaration_key = ? WHERE job_id = ?",
@@ -74,7 +74,7 @@ it("allows writable-update Doctor to persist config repair while the retired row
         agents: { list: [{ id: "main", default: true }] },
       });
       await state.save({ version: 1, jobs: [job("retired")] });
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       db.prepare("UPDATE cron_jobs SET payload_kind = ?, job_json = ? WHERE job_id = ?").run(
         "skillCollectionReview",
         JSON.stringify(legacyReview),

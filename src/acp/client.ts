@@ -20,11 +20,11 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import {
   isStandaloneRuntimeExecutable,
-  resolveOCliInvocation,
+  resolveAurotroneCliInvocation,
 } from "../../cli-invocation.mjs";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import { resolveOCliEntryPath } from "../infra/o-cli-invocation.js";
-import { ensureOCliOnPath } from "../infra/path-env.js";
+import { resolveAurotroneCliEntryPath } from "../infra/aurotrone-cli-invocation.js";
+import { ensureAurotroneCliOnPath } from "../infra/path-env.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../infra/runtime-process-url.js";
 import {
   materializeWindowsSpawnProgram,
@@ -98,7 +98,7 @@ function resolveSelfEntryPath(): string | null {
     }
   } catch {}
 
-  const argv1 = resolveOCliEntryPath(process.argv[1]);
+  const argv1 = resolveAurotroneCliEntryPath(process.argv[1]);
   if (argv1) {
     return path.isAbsolute(argv1) ? argv1 : path.resolve(process.cwd(), argv1);
   }
@@ -191,7 +191,7 @@ async function createAcpClient(opts: AcpClientOptions = {}) {
   const verbose = Boolean(opts.verbose);
   const log = verbose ? (msg: string) => console.error(`[acp-client] ${msg}`) : () => {};
 
-  ensureOCliOnPath();
+  ensureAurotroneCliOnPath();
   const serverArgs = ["acp", ...(opts.serverArgs ?? [])];
   if (opts.serverVerbose && !serverArgs.includes("--verbose") && !serverArgs.includes("-v")) {
     serverArgs.push("--verbose");
@@ -201,7 +201,7 @@ async function createAcpClient(opts: AcpClientOptions = {}) {
   const entryPath = standalone ? undefined : resolveSelfEntryPath();
   const defaultInvocation =
     standalone || entryPath
-      ? resolveOCliInvocation({ entryPath, args: serverArgs, execArgv: [] })
+      ? resolveAurotroneCliInvocation({ entryPath, args: serverArgs, execArgv: [] })
       : { command: "aurotrone", args: serverArgs };
   const defaultServerCommand = defaultInvocation.command;
   const defaultServerArgs = defaultInvocation.args;
@@ -345,7 +345,7 @@ async function createAcpClient(opts: AcpClientOptions = {}) {
         fs: { readTextFile: true, writeTextFile: true },
         terminal: true,
       },
-      clientInfo: { name: "o-acp-client", version: "1.0.0" },
+      clientInfo: { name: "aurotrone-acp-client", version: "1.0.0" },
     });
     if (startupSignalCode !== undefined) {
       permissions.signal.throwIfAborted();

@@ -13,9 +13,9 @@ const supported = major > 1 || (major === 1 && minor >= 4);
 it.runIf(supported).each(["conservative", "admitted"])(
   "reuses Bun read workers and joins native cleanup (%s)",
   async (policy) => {
-    const root = tempDirs.make("o-bun-state-read-");
+    const root = tempDirs.make("aurotrone-bun-state-read-");
     const { stdout } = await promisify(execFile)(bun, [
-      fileURLToPath(new URL("./o-state-read-worker.bun.test-support.ts", import.meta.url)),
+      fileURLToPath(new URL("./aurotrone-state-read-worker.bun.test-support.ts", import.meta.url)),
       root,
       policy,
     ]);

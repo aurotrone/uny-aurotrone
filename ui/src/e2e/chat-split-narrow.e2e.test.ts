@@ -92,9 +92,9 @@ suite.define(() => {
           )
           .toEqual([0, 0]);
         for (const cell of [cells.first(), cells.nth(1)]) {
-          expect(await cell.locator("o-chat-pane").getAttribute("inert")).not.toBeNull();
+          expect(await cell.locator("aurotrone-chat-pane").getAttribute("inert")).not.toBeNull();
         }
-        const activePane = cells.last().locator("o-chat-pane:not([inert])");
+        const activePane = cells.last().locator("aurotrone-chat-pane:not([inert])");
         expect(await activePane.evaluate((pane) => Reflect.get(pane, "sessionKey"))).toBe(
           "agent:main:session-c",
         );

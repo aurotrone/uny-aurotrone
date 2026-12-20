@@ -3,7 +3,7 @@ import path from "node:path";
 import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import { applyMergePatch } from "../../config/merge-patch.js";
 import type { SessionToolOverrides } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { tryReadJson } from "../../infra/json-files.js";
@@ -11,7 +11,7 @@ import {
   AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV,
   AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV,
   AUROTRONE_TOOLS_MCP_TOOLS_ENV,
-} from "../../mcp/o-tools-serve-config.js";
+} from "../../mcp/aurotrone-tools-serve-config.js";
 import { extractMcpServerMap } from "../../plugins/bundle-mcp.js";
 import type { BundleMcpConfig, BundleMcpServerConfig } from "../../plugins/bundle-mcp.types.js";
 import type { CliBackendConfig, CliBackendPlugin } from "../../plugins/cli-backend.types.js";
@@ -46,7 +46,7 @@ import {
 } from "./bundle-mcp-gemini.js";
 import {
   injectBundleMcpBackendArgs,
-  withOMcpCaptureHeader,
+  withAurotroneMcpCaptureHeader,
   writeTemporaryBundleMcpJson,
 } from "./bundle-mcp-runtime.js";
 
@@ -68,7 +68,7 @@ type PreparedCliBundleMcpConfig = {
 };
 
 export function resolveCliNativeWebSearchEnabled(
-  params: { config?: OConfig; toolOverrides?: SessionToolOverrides },
+  params: { config?: AurotroneConfig; toolOverrides?: SessionToolOverrides },
   backend: Pick<CliBackendPlugin, "bundleMcp" | "bundleMcpMode">,
 ): boolean {
   if (params.toolOverrides?.webSearch === false) {
@@ -95,12 +95,12 @@ function sortJsonValue(value: unknown): unknown {
   );
 }
 
-function normalizeOLoopbackUrl(value: string): string {
+function normalizeAurotroneLoopbackUrl(value: string): string {
   const match = /^(http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])):\d+(\/mcp)$/.exec(value.trim());
   if (!match) {
     return value;
   }
-  return `${match[1]}:<o-loopback>${match[2]}`;
+  return `${match[1]}:<aurotrone-loopback>${match[2]}`;
 }
 
 function mapMcpServers(
@@ -135,8 +135,8 @@ function canonicalizeSystemAgentTurnStateForResume(
     ...server,
     env: {
       ...server.env,
-      [AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV]: "<o-turn-state>",
-      [AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV]: "<o-turn-state>",
+      [AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_APPROVAL_ARMED_ENV]: "<aurotrone-turn-state>",
+      [AUROTRONE_TOOLS_MCP_SYSTEM_AGENT_PROPOSAL_ENV]: "<aurotrone-turn-state>",
     },
   };
 }
@@ -150,7 +150,7 @@ function canonicalizeBundleMcpConfigForResume(config: BundleMcpConfig): BundleMc
     const { url, alwaysLoad } = canonicalServer;
     return {
       ...canonicalServer,
-      ...(typeof url === "string" ? { url: normalizeOLoopbackUrl(url) } : {}),
+      ...(typeof url === "string" ? { url: normalizeAurotroneLoopbackUrl(url) } : {}),
       ...(alwaysLoad === undefined ? {} : { alwaysLoad: true }),
     };
   });
@@ -214,7 +214,7 @@ function selectBundleMcpServers(
   return filterMcpServers(config, (name) => Object.hasOwn(selected.mcpServers, name));
 }
 
-function resolveOMcpEnvTemplates(value: unknown, env?: Record<string, string>): unknown {
+function resolveAurotroneMcpEnvTemplates(value: unknown, env?: Record<string, string>): unknown {
   if (!env) {
     return value;
   }
@@ -283,13 +283,13 @@ async function prepareModeSpecificBundleMcpConfig(params: {
   }
 
   const render = async (launchEnv: typeof params.env): Promise<PreparedCliBundleMcpConfig> => {
-    const runtimeConfig = resolveOMcpEnvTemplates(cliConfig, launchEnv) as BundleMcpConfig;
+    const runtimeConfig = resolveAurotroneMcpEnvTemplates(cliConfig, launchEnv) as BundleMcpConfig;
     const claudeConfig = mapMcpServers(runtimeConfig, (server) => {
       const { toolFilter: _toolFilter, ...nativeServer } = server;
       return nativeServer;
     });
     const temporary = await writeTemporaryBundleMcpJson(
-      "o-cli-mcp-",
+      "aurotrone-cli-mcp-",
       claudeConfig,
       "mcp.json",
       false,
@@ -304,7 +304,7 @@ async function prepareModeSpecificBundleMcpConfig(params: {
       prepareCaptureAttempt: async (captureKey, env) => {
         await fs.writeFile(
           temporary.filePath,
-          `${JSON.stringify(withOMcpCaptureHeader(claudeConfig, captureKey), null, 2)}\n`,
+          `${JSON.stringify(withAurotroneMcpCaptureHeader(claudeConfig, captureKey), null, 2)}\n`,
           "utf-8",
         );
         return { env: { ...env, AUROTRONE_MCP_CLI_CAPTURE_KEY: captureKey } };
@@ -346,7 +346,7 @@ export async function prepareCliBundleMcpConfig(params: {
   mode?: CliBundleMcpMode;
   backend: CliBackendConfig;
   workspaceDir: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   toolOverrides?: SessionToolOverrides;
   agentDir?: string;
   additionalConfig?: BundleMcpConfig;
@@ -457,7 +457,7 @@ export async function prepareCliBundleMcpConfig(params: {
   );
   if (params.nativeMcpPolicy && Object.keys(policyConfig.mcpServers).length > 0) {
     const nativePolicyConfig = selectBundleMcpServers(mergedConfig, policyConfig);
-    const runtimeConfig: OConfig = {
+    const runtimeConfig: AurotroneConfig = {
       ...params.config,
       mcp: { ...params.config?.mcp, servers: nativePolicyConfig.mcpServers },
     };

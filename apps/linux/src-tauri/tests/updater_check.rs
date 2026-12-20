@@ -31,7 +31,7 @@ fn main() {
             let body = serde_json::json!({
                 "version": version,
                 "notes": "Synthetic correction release",
-                "url": "https://example.invalid/O.app.tar.gz",
+                "url": "https://example.invalid/Aurotrone.app.tar.gz",
                 "signature": "fixture",
             })
             .to_string();

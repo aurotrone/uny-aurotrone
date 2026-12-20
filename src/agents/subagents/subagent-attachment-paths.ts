@@ -3,7 +3,7 @@ import path from "node:path";
 import { resolveStateDir } from "../../config/paths.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 
-export const SANDBOX_SUBAGENT_ATTACHMENTS_MOUNT = "/o/attachments";
+export const SANDBOX_SUBAGENT_ATTACHMENTS_MOUNT = "/aurotrone/attachments";
 
 export function resolveSubagentSessionAttachmentRootDir(params: {
   agentId: string;

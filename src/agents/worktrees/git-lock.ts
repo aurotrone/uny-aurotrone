@@ -80,7 +80,7 @@ export async function assertManagedWorktreeRemovalComplete(
 ): Promise<void> {
   const pending = await runGit(
     record.repoRoot,
-    ["show-ref", "--verify", "--quiet", `refs/o/removals/${record.id}`],
+    ["show-ref", "--verify", "--quiet", `refs/aurotrone/removals/${record.id}`],
     options,
   );
   options?.signal?.throwIfAborted();

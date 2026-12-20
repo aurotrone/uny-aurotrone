@@ -1,5 +1,5 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { readBooleanParam } from "o/plugin-sdk/boolean-param";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
 import {
   jsonResult,
   readReactionParams,
@@ -8,20 +8,20 @@ import {
   readStringParam,
   resolvePollMaxSelections,
   resolveReactionMessageId,
-} from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import { normalizeOutboundLocation } from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import { normalizeOutboundLocation } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   buildOutboundSessionContext,
   sendDurableMessageBatch,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeMessagePresentation,
   renderMessagePresentationFallbackText,
-} from "o/plugin-sdk/interactive-runtime";
-import type { MessagePresentation } from "o/plugin-sdk/interactive-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
+import type { MessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { createTelegramActionGate, resolveTelegramPollActionGateState } from "./accounts.js";
 import { TELEGRAM_MESSAGE_ACTION_MAP } from "./action-names.js";
 import {
@@ -108,7 +108,7 @@ function normalizeTelegramActionName(action: string): TelegramActionName {
 
 export async function handleTelegramAction(
   params: Record<string, unknown>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: {
     mediaAccess?: ChannelMessageActionContext["mediaAccess"];
     mediaLocalRoots?: readonly string[];

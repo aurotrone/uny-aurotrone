@@ -1,5 +1,5 @@
 import { ChannelType, MessageType } from "discord-api-types/v10";
-import { resetGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
+import { resetGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DiscordError } from "./internal/rest-errors.js";
 import { RequestClient } from "./internal/rest.js";

@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
 import { APPLE_FM_LOCAL_AUTH_MARKER, APPLE_FM_PROVIDER_ID } from "./defaults.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const loadSetup = createLazyRuntimeModule(() => import("./setup.js"));
 const loadStream = createLazyRuntimeModule(() => import("./stream.js"));
@@ -40,7 +40,7 @@ export default defineSingleProviderPluginEntry({
       },
     });
     const nativeStream =
-      ({ config }: { config?: OConfig }): StreamFn =>
+      ({ config }: { config?: AurotroneConfig }): StreamFn =>
       async (...args) =>
         (await loadStream()).createAppleFmStream(
           await loadNative(),

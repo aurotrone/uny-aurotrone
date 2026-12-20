@@ -53,7 +53,7 @@ export function resolveBrowserNavigationPolicy(
       assertLocalLoopbackCurrent();
       if (!ownsLocalProcess()) {
         throw new Error(
-          "Automatic loopback preview requires the current O-owned local browser process",
+          "Automatic loopback preview requires the current Aurotrone-owned local browser process",
         );
       }
     },

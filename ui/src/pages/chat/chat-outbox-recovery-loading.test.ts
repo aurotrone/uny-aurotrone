@@ -159,7 +159,7 @@ it("keeps recovery discovery, errors and receipt retirement live while its rows 
     const expired = createHost(`recovery-expired-${reason}`);
     seedRecovery(expired.host, "Retain this receipt", true);
     expired.host.chatMessages = [
-      { role: "user", __o: { id: "delivered", idempotencyKey: "pending-delivery" } },
+      { role: "user", __aurotrone: { id: "delivered", idempotencyKey: "pending-delivery" } },
     ];
     const expiredView = mountRecovery(expired.host);
     views.push(expiredView);
@@ -200,7 +200,7 @@ it("keeps recovery discovery, errors and receipt retirement live while its rows 
   );
   expect(readChatOutboxRecovery(delivered.host).entries).toHaveLength(1);
   delivered.host.chatMessages = [
-    { role: "user", __o: { id: "delivered", idempotencyKey: "pending-delivery" } },
+    { role: "user", __aurotrone: { id: "delivered", idempotencyKey: "pending-delivery" } },
   ];
   chatRunPresentation(delivered.host).publish();
   await waitForSolid(() => expect(readChatOutboxRecovery(delivered.host).entries).toEqual([]));

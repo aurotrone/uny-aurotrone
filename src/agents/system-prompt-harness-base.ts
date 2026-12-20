@@ -1,9 +1,9 @@
 import { isRestartEnabled } from "../config/commands.flags.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { describeSystemAgentConfigConflict } from "../system-agent/setup-config-snapshot.js";
 import { buildPromisedWorkPromptSection } from "./promised-work-prompt.js";
 import type { ProviderSystemPromptContribution } from "./system-prompt-contribution.js";
-import { buildOControlSection } from "./system-prompt-control.js";
+import { buildAurotroneControlSection } from "./system-prompt-control.js";
 import { buildDocumentationSection } from "./system-prompt-documentation.js";
 import {
   buildCareSection,
@@ -18,10 +18,10 @@ import {
 import type { PromptMode } from "./system-prompt.types.js";
 import { listToolPromptGuidance } from "./tool-prompt-guidance.js";
 
-const HARNESS_IDENTITY = "You are a personal assistant running inside O.";
+const HARNESS_IDENTITY = "You are a personal assistant running inside Aurotrone.";
 
 export function buildAgentHarnessBasePrompt(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   toolNames: Iterable<string>;
   promptMode?: PromptMode;
   promptContribution?: ProviderSystemPromptContribution;
@@ -66,9 +66,9 @@ export function buildAgentHarnessBasePrompt(params: {
     buildCareSection({
       controlToolsAvailable: availableTools.has("aurotrone") || availableTools.has("gateway"),
     }),
-    buildOControlSection({
+    buildAurotroneControlSection({
       setupIssue: params.config ? describeSystemAgentConfigConflict(params.config) : undefined,
-      hasO: availableTools.has("aurotrone"),
+      hasAurotrone: availableTools.has("aurotrone"),
       hasGateway: availableTools.has("gateway"),
       hasExec: availableTools.has("exec"),
       restartCommandsEnabled: params.config ? isRestartEnabled(params.config) : true,

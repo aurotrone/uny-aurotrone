@@ -13,7 +13,7 @@ function resolveTeamsSdkVersion(): string {
   }
 }
 
-function resolveOVersion(): string {
+function resolveAurotroneVersion(): string {
   try {
     return getMSTeamsRuntime().version;
   } catch {
@@ -25,12 +25,12 @@ export function buildUserAgent(): string {
   if (cachedUserAgent) {
     return cachedUserAgent;
   }
-  cachedUserAgent = `teams.ts[apps]/${resolveTeamsSdkVersion()} O/${resolveOVersion()}`;
+  cachedUserAgent = `teams.ts[apps]/${resolveTeamsSdkVersion()} Aurotrone/${resolveAurotroneVersion()}`;
   return cachedUserAgent;
 }
 
-export function buildOUserAgentFragment(): string {
-  return `O/${resolveOVersion()}`;
+export function buildAurotroneUserAgentFragment(): string {
+  return `Aurotrone/${resolveAurotroneVersion()}`;
 }
 
 export function ensureUserAgentHeader(headers?: HeadersInit): Headers {

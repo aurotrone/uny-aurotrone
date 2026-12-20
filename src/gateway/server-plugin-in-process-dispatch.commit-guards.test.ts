@@ -7,7 +7,7 @@ import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlit
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getOperatorApprovalDetailed, insertOperatorApproval } from "./operator-approval-store.js";
 import { createApprovalRequestAuthority } from "./server-methods/approval-request-authority.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
@@ -35,7 +35,7 @@ async function withoutHostMutation<T>(pattern: RegExp, run: () => Promise<T>): P
 it.each(["runtime", "legacy"] as const)(
   "routes %s approval expiry through its worker with the request guard",
   (entrypoint) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       await insertOperatorApproval({
         approval: {
           id: "expiry",
@@ -81,7 +81,7 @@ it.each(["runtime", "legacy"] as const)(
 it.each(["direct", "tool"] as const)(
   "keeps opaque and prepared commit guards authoritative with worker writes on %s dispatch",
   (entrypoint) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const scope = { agentId: "main", sessionKey: "agent:main:commit-guard-routing" };
       await upsertSessionEntryCore(scope, { sessionId: "guard-routing-session", updatedAt: 1 });

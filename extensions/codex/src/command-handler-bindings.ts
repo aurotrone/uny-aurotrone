@@ -2,11 +2,11 @@ import crypto from "node:crypto";
 import {
   isModelSelectionLocked,
   MODEL_SELECTION_LOCKED_MESSAGE,
-} from "o/plugin-sdk/model-session-runtime";
-import type { PluginCommandResult } from "o/plugin-sdk/plugin-entry";
-import { composeSessionEntryCommitGuards } from "o/plugin-sdk/session-binding-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/model-session-runtime";
+import type { PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
+import { composeSessionEntryCommitGuards } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { closeCodexStartupClientBestEffort } from "./app-server/attempt-client-cleanup.js";
 import { normalizeCodexAppServerBindingModelProvider } from "./app-server/auth-profile.js";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";

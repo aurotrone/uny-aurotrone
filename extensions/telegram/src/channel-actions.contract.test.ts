@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { telegramPlugin } from "../api.js";
 
 const telegramConfig = (
-  telegram: NonNullable<NonNullable<OConfig["channels"]>["telegram"]>,
-): OConfig => ({ channels: { telegram } });
+  telegram: NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>,
+): AurotroneConfig => ({ channels: { telegram } });
 type PreparedSend = Parameters<
   NonNullable<NonNullable<typeof telegramPlugin.actions>["prepareSendPayload"]>
 >[0];
@@ -24,11 +24,11 @@ const effectId = "5104841245755180586";
 const presented = { text: "Chart", presentation };
 const nonPrivateTargets = ["-1001", "-1001:topic:42", "@somechannel"];
 const { actions: pluginActions, agentPrompt } = telegramPlugin;
-function describeActions(cfg: OConfig, accountId?: string) {
+function describeActions(cfg: AurotroneConfig, accountId?: string) {
   return pluginActions?.describeMessageTool?.({ cfg, accountId });
 }
 function expectActions(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string | undefined,
   included: string[],
   excluded: string[],

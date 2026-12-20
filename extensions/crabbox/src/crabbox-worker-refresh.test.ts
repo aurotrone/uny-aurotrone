@@ -1,4 +1,4 @@
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import { createWarmProvider, PROFILE } from "./crabbox-worker-warm-image.test-support.js";
 

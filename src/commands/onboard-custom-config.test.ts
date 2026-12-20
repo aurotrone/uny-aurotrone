@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTEXT_WINDOW_HARD_MIN_TOKENS } from "../agents/context-window-guard.js";
 import * as providerModelNormalizationRuntime from "../agents/provider-model-normalization.runtime.js";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import * as currentPluginMetadataSnapshot from "../plugins/current-plugin-metadata-snapshot.js";
 import * as manifestContractEligibility from "../plugins/manifest-contract-eligibility.js";
@@ -22,7 +22,7 @@ const EXPECTED_CUSTOM_PROVIDER_DEFAULT_CONTEXT_WINDOW_TOKENS = 128_000;
 describe("resolveCustomProviderId", () => {
   it("keeps the saved adapter on an implicit Foundry rerun", () => {
     const baseUrl = "https://fixture.services.ai.azure.com/openai/v1";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           local: { baseUrl: "https://other.example/v1", models: [] },
@@ -39,7 +39,7 @@ describe("resolveCustomProviderId", () => {
   });
   it("removes managed headers when selecting no-auth on a Foundry rerun", () => {
     const baseUrl = "https://fixture.services.ai.azure.com/openai/v1";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           local: { baseUrl: "https://other.example/v1", models: [] },
@@ -142,7 +142,7 @@ const manifestPlugins = [
   },
 ] satisfies Array<Pick<PluginManifestRecord, "modelIdNormalization">>;
 
-function buildCustomProviderConfig(contextWindow: number): OConfig {
+function buildCustomProviderConfig(contextWindow: number): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -253,7 +253,7 @@ it("validates authored and inherited aliases without discovering plugin metadata
       },
       entries: { ops: { models: { "openai/ops": { alias: "Operations" } } } },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 
   try {
     for (const [raw, provider, model, expected] of [
@@ -658,7 +658,7 @@ describe("applyCustomApiConfig", () => {
   it("retains unrelated headers when refreshing a suffixed Azure provider's managed key header", () => {
     const baseUrl = `${azureResource}/openai/v1`;
     const apiKey = { source: "env", provider: "default", id: "UNUSED_FIXTURE_KEY" } as const;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           local: { baseUrl: "https://other.example/v1", models: [] },
@@ -725,7 +725,7 @@ describe("applyCustomApiConfig", () => {
   ])("reuses a custom provider at %s when setup receives %s", (storedUrl, baseUrl) => {
     const providerId = "custom-127-0-0-1-18751";
     const retainedModel = createTestModelDefinition("retained-model");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           [providerId]: {
@@ -811,7 +811,7 @@ describe("applyCustomApiConfig", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       baseUrl: "https://my-resource.openai.azure.com",
       modelId: "o3-mini",
       compatibility: "openai",
@@ -833,7 +833,7 @@ describe("applyCustomApiConfig", () => {
     const providerId = "azure-fixture";
     const modelRef = `${providerId}/o3-mini`;
     const params = { temperature: 0.2, ...(thinking === undefined ? {} : { thinking }) };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           [providerId]: {
@@ -875,7 +875,7 @@ describe("applyCustomApiConfig", () => {
       };
       const sharedModels = { "other/shared": { params: { thinking: "low" } } };
       const otherAgent = { models: { "other/model": { params: { thinking: false } } } };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models: {
           providers: {
             [providerId]: {

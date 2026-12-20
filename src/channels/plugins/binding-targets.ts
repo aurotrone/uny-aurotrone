@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type {
   ConfiguredBindingResolution,
@@ -7,7 +7,7 @@ import type {
 
 export async function ensureConfiguredBindingTargetReady(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   bindingResolution: ConfiguredBindingResolution | null;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!params.bindingResolution) {
@@ -34,7 +34,7 @@ export async function ensureConfiguredBindingTargetReady(params: {
 }
 
 export async function resetConfiguredBindingTargetInPlace(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   reason: "new" | "reset";
   commandSource?: string;

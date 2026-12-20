@@ -1,36 +1,36 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 import Testing
 import UIKit
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-struct OBrandTests {
+struct AurotroneBrandTests {
     @Test @MainActor func `neutral app and chat colors keep their appearance values`() {
         let tokens: [(String, [UIColor], (CGFloat, CGFloat, CGFloat), (CGFloat, CGFloat, CGFloat))] = [
-            ("canvas", [OBrand.uiVoid, OChatTheme.canvasUIColor], (247, 246, 245), (27, 27, 26)),
-            ("raised", [OBrand.uiObsidian], (251, 250, 250), (43, 43, 41)),
+            ("canvas", [AurotroneBrand.uiVoid, AurotroneChatTheme.canvasUIColor], (247, 246, 245), (27, 27, 26)),
+            ("raised", [AurotroneBrand.uiObsidian], (251, 250, 250), (43, 43, 41)),
             ("border", [
-                UIColor(OBrand.border),
-                UIColor(OChatTheme.composerBorder),
-                UIColor(OChatTheme.divider),
+                UIColor(AurotroneBrand.border),
+                UIColor(AurotroneChatTheme.composerBorder),
+                UIColor(AurotroneChatTheme.divider),
             ], (233, 232, 231), (50, 50, 49)),
             (
                 "text",
-                [UIColor(OBrand.text), UIColor(OChatTheme.assistantText)],
+                [UIColor(AurotroneBrand.text), UIColor(AurotroneChatTheme.assistantText)],
                 (53, 53, 49),
                 (221, 221, 215)),
             (
                 "secondary",
-                [OBrand.uiTextSecondary, UIColor(OChatTheme.muted)],
+                [AurotroneBrand.uiTextSecondary, UIColor(AurotroneChatTheme.muted)],
                 (94, 94, 88),
                 (160, 159, 152)),
             (
                 "tertiary",
-                [UIColor(OBrand.textTertiary), UIColor(OChatTheme.placeholder)],
+                [UIColor(AurotroneBrand.textTertiary), UIColor(AurotroneChatTheme.placeholder)],
                 (139, 138, 132),
                 (133, 132, 126)),
-            ("app muted", [UIColor(OBrand.surfaceMuted)], (239, 238, 237), (35, 35, 34)),
+            ("app muted", [UIColor(AurotroneBrand.surfaceMuted)], (239, 238, 237), (35, 35, 34)),
         ]
         // Resolve the same retained colors after each appearance transition.
         for style in [UIUserInterfaceStyle.light, .dark, .light] {
@@ -51,13 +51,13 @@ struct OBrandTests {
     @Test(arguments: [UIUserInterfaceStyle.light, .dark])
     func `brand red is the same for tint and fill in either appearance`(style: UIUserInterfaceStyle) {
         let traits = UITraitCollection(userInterfaceStyle: style)
-        for accent in [OBrand.uiAccent, OBrand.uiAccentFill] {
+        for accent in [AurotroneBrand.uiAccent, AurotroneBrand.uiAccentFill] {
             let rgb = Self.rgbComponents(accent, traits: traits)
             #expect((rgb.red * 255).rounded() == 205)
             #expect((rgb.green * 255).rounded() == 53)
             #expect((rgb.blue * 255).rounded() == 53)
             #expect(Self.contrastRatio(accent, .white, traits: traits) >= 4.5)
-            #expect(Self.contrastRatio(accent, OBrand.uiVoid, traits: traits) >= 3)
+            #expect(Self.contrastRatio(accent, AurotroneBrand.uiVoid, traits: traits) >= 3)
             if style == .light {
                 for background in [UIColor.systemBackground, UIColor.secondarySystemBackground] {
                     #expect(Self.contrastRatio(accent, background, traits: traits) >= 4.5)
@@ -69,11 +69,11 @@ struct OBrandTests {
     @Test(arguments: [UIUserInterfaceStyle.light, .dark])
     func `default tint is neutral ink`(style: UIUserInterfaceStyle) {
         let traits = UITraitCollection(userInterfaceStyle: style)
-        for tint in [OBrand.uiDefaultTint, UIColor(OBrand.defaultTint)] {
+        for tint in [AurotroneBrand.uiDefaultTint, UIColor(AurotroneBrand.defaultTint)] {
             let rgb = Self.rgbComponents(tint, traits: traits)
             // Achromatic: a control that names no color must never read as red.
             #expect(max(rgb.red, rgb.green, rgb.blue) - min(rgb.red, rgb.green, rgb.blue) < 0.02)
-            for background in [OBrand.uiVoid, OBrand.uiObsidian] {
+            for background in [AurotroneBrand.uiVoid, AurotroneBrand.uiObsidian] {
                 #expect(Self.contrastRatio(tint, background, traits: traits) >= 7)
             }
         }
@@ -82,13 +82,13 @@ struct OBrandTests {
     @Test(arguments: [UIUserInterfaceStyle.light, .dark])
     func `switch track when on is saturated red and meets contrast`(style: UIUserInterfaceStyle) {
         let traits = UITraitCollection(userInterfaceStyle: style)
-        let track = OIOSBrand.switchOn
+        let track = AurotroneIOSBrand.switchOn
         let rgb = Self.rgbComponents(track, traits: traits)
         #expect(rgb.red > max(rgb.green, rgb.blue))
         #expect((rgb.red - min(rgb.green, rgb.blue)) / rgb.red >= 0.65)
         if style == .light {
             #expect(Self.contrastRatio(track, .white, traits: traits)
-                > Self.contrastRatio(OBrand.uiAccent, .white, traits: traits))
+                > Self.contrastRatio(AurotroneBrand.uiAccent, .white, traits: traits))
         }
         #expect(Self.contrastRatio(track, .white, traits: traits) >= 3)
         #expect(Self.contrastRatio(track, .secondarySystemGroupedBackground, traits: traits) >= 3)
@@ -96,10 +96,10 @@ struct OBrandTests {
 
     @Test func `semantic foreground colors meet text contrast in both appearances`() {
         let statusColors = [
-            ("ok", OBrand.uiOK),
-            ("warn", OBrand.uiWarn),
-            ("danger", OBrand.uiDanger),
-            ("info", OBrand.uiInfo),
+            ("ok", AurotroneBrand.uiOK),
+            ("warn", AurotroneBrand.uiWarn),
+            ("danger", AurotroneBrand.uiDanger),
+            ("info", AurotroneBrand.uiInfo),
         ]
         let backgrounds = [UIColor.systemBackground, UIColor.secondarySystemBackground]
 

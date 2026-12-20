@@ -16,15 +16,15 @@ run_plugins_marketplace_scenario() {
     "Marketplace Direct"
   node scripts/e2e/lib/fixture.mjs marketplace "$marketplace_root"
 
-  run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/marketplace-list.json" plugins marketplace list claude-fixtures --json
+  run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/marketplace-list.json" plugins marketplace list claude-fixtures --json
 
   node scripts/e2e/lib/plugins/assertions.mjs marketplace-list
 
   run_plugins_fixture_logged install-marketplace-shortcut plugins install marketplace-shortcut@claude-fixtures --force
   run_plugins_fixture_logged install-marketplace-direct plugins install marketplace-direct --marketplace claude-fixtures --force
-  run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace.json" plugins list --json
-  run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-shortcut-inspect.json" plugins inspect marketplace-shortcut --runtime --json
-  run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-direct-inspect.json" plugins inspect marketplace-direct --runtime --json
+  run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace.json" plugins list --json
+  run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-shortcut-inspect.json" plugins inspect marketplace-shortcut --runtime --json
+  run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-direct-inspect.json" plugins inspect marketplace-direct --runtime --json
 
   node scripts/e2e/lib/plugins/assertions.mjs marketplace-installed
 
@@ -36,10 +36,10 @@ run_plugins_marketplace_scenario() {
     "0.0.2" \
     "demo.marketplace.shortcut.v2" \
     "Marketplace Shortcut"
-  run_plugins_o_logged update-marketplace-shortcut-dry-run plugins update marketplace-shortcut --dry-run
+  run_plugins_aurotrone_logged update-marketplace-shortcut-dry-run plugins update marketplace-shortcut --dry-run
   run_plugins_fixture_logged update-marketplace-shortcut plugins update marketplace-shortcut
-  run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-updated.json" plugins list --json
-  run_plugins_o_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-updated-inspect.json" plugins inspect marketplace-shortcut --runtime --json
+  run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-updated.json" plugins list --json
+  run_plugins_aurotrone_capture "$AUROTRONE_PLUGINS_TMP_DIR/plugins-marketplace-updated-inspect.json" plugins inspect marketplace-shortcut --runtime --json
 
   node scripts/e2e/lib/plugins/assertions.mjs marketplace-updated
 }

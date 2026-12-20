@@ -81,14 +81,14 @@ function mockMountCommand(output: string): void {
 
 describe("sqlite WAL maintenance", () => {
   it("uses rollback journaling for databases on NFS-backed volumes", () => {
-    const tempDir = tempDirs.make("o-sqlite-nfs-");
+    const tempDir = tempDirs.make("aurotrone-sqlite-nfs-");
     const db = createMockDb();
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     const statfs = vi.spyOn(fs, "statfsSync").mockReturnValue(statfsFixture(0x6969));
 
     const maintenance = configureSqliteWalMaintenance(db, {
       checkpointIntervalMs: 0,
-      databasePath: path.join(tempDir, "missing", "o.sqlite"),
+      databasePath: path.join(tempDir, "missing", "aurotrone.sqlite"),
     });
 
     expect(statfs).toHaveBeenCalledWith(fs.realpathSync(tempDir));
@@ -105,22 +105,22 @@ describe("sqlite WAL maintenance", () => {
     ["SMB2", 0xfe534d42],
     ["9p (V9FS)", 0x01021997],
   ])("uses rollback journaling for databases on Linux %s volumes", (_label, fsType) => {
-    const tempDir = tempDirs.make("o-sqlite-network-");
+    const tempDir = tempDirs.make("aurotrone-sqlite-network-");
     const db = createMockDb();
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     vi.spyOn(fs, "statfsSync").mockReturnValue(statfsFixture(fsType));
 
     configureSqliteWalMaintenance(db, {
       checkpointIntervalMs: 0,
-      databasePath: path.join(tempDir, "o.sqlite"),
+      databasePath: path.join(tempDir, "aurotrone.sqlite"),
     });
 
     expect(db["prepare"]).toHaveBeenCalledWith("PRAGMA journal_mode = DELETE;");
   });
 
   it.each([
-    String.raw`\\server\share\o.sqlite`,
-    String.raw`\\?\UNC\server\share\o.sqlite`,
+    String.raw`\\server\share\aurotrone.sqlite`,
+    String.raw`\\?\UNC\server\share\aurotrone.sqlite`,
   ])("uses rollback journaling for databases on Windows UNC paths: %s", (databasePath) => {
     const db = createMockDb();
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -133,12 +133,12 @@ describe("sqlite WAL maintenance", () => {
 
   it.each([
     [
-      String.raw`Z:\state\o.sqlite`,
-      String.raw`\\server\share\state\o.sqlite`,
+      String.raw`Z:\state\aurotrone.sqlite`,
+      String.raw`\\server\share\state\aurotrone.sqlite`,
       "DELETE",
     ],
-    [String.raw`\\?\C:\state\o.sqlite`, String.raw`\\?\C:\state\o.sqlite`, "WAL"],
-    [String.raw`Z:\restricted\o.sqlite`, undefined, "DELETE"],
+    [String.raw`\\?\C:\state\aurotrone.sqlite`, String.raw`\\?\C:\state\aurotrone.sqlite`, "WAL"],
+    [String.raw`Z:\restricted\aurotrone.sqlite`, undefined, "DELETE"],
   ] as const)(
     "selects Windows journaling for %s resolved to %s",
     (databasePath, resolved, journal) => {
@@ -160,7 +160,7 @@ describe("sqlite WAL maintenance", () => {
   );
 
   it("refuses network-backed databases when SQLite keeps WAL active", () => {
-    const tempDir = tempDirs.make("o-sqlite-nfs-");
+    const tempDir = tempDirs.make("aurotrone-sqlite-nfs-");
     const db = createMockDb();
     vi.mocked(db["prepare"]).mockReturnValue({
       get: vi.fn(() => ({ journal_mode: "wal" })),
@@ -170,7 +170,7 @@ describe("sqlite WAL maintenance", () => {
     expect(() =>
       configure(db, {
         databaseLabel: "test-db",
-        databasePath: path.join(tempDir, "o.sqlite"),
+        databasePath: path.join(tempDir, "aurotrone.sqlite"),
       }),
     ).toThrow(/test-db .*journal_mode=wal/);
   });
@@ -220,7 +220,7 @@ describe("sqlite WAL maintenance", () => {
 
   it("uses rollback journaling for cross-VM mounts", () => {
     const fsType = "fuse.virtiofs";
-    const tempDir = tempDirs.make("o-sqlite-virtiofs-");
+    const tempDir = tempDirs.make("aurotrone-sqlite-virtiofs-");
     const db = createMockDb();
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     vi.spyOn(fs, "statfsSync").mockReturnValue(statfsFixture(0));
@@ -228,7 +228,7 @@ describe("sqlite WAL maintenance", () => {
       `42 12 0:41 / ${tempDir} rw,relatime - ${fsType} host0 rw\n`,
     );
 
-    configure(db, { databasePath: path.join(tempDir, "o.sqlite") });
+    configure(db, { databasePath: path.join(tempDir, "aurotrone.sqlite") });
 
     expect(db["prepare"]).toHaveBeenCalledWith("PRAGMA journal_mode = DELETE;");
     expect(db["exec"]).not.toHaveBeenCalled();
@@ -240,7 +240,7 @@ describe("sqlite WAL maintenance", () => {
       if (process.platform === "win32") {
         return;
       }
-      const tempDir = tempDirs.make("o-sqlite-sshfs-link-");
+      const tempDir = tempDirs.make("aurotrone-sqlite-sshfs-link-");
       const mountDir = path.join(tempDir, "mount");
       const linkedDir = path.join(tempDir, "linked");
       fs.mkdirSync(mountDir);
@@ -252,7 +252,7 @@ describe("sqlite WAL maintenance", () => {
       );
 
       expect(() =>
-        configure(createMockDb(), { databasePath: path.join(linkedDir, "o.sqlite") }),
+        configure(createMockDb(), { databasePath: path.join(linkedDir, "aurotrone.sqlite") }),
       ).toThrow(/SSHFS.*refusing to open/);
     },
   );
@@ -267,7 +267,7 @@ describe("sqlite WAL maintenance", () => {
   ] as const)(
     "classifies %s mount output for %s source %s",
     (platform, fsType, source, journal) => {
-      const tempDir = tempDirs.make("o-sqlite-mount-");
+      const tempDir = tempDirs.make("aurotrone-sqlite-mount-");
       const db = createMockDb();
       vi.spyOn(process, "platform", "get").mockReturnValue(platform);
       mockMountCommand(
@@ -275,7 +275,7 @@ describe("sqlite WAL maintenance", () => {
           ? `${source} on ${tempDir} type ${fsType} (rw,relatime)\n`
           : `${source} on ${tempDir} (${fsType}, nodev, nosuid)\n`,
       );
-      const run = () => configure(db, { databasePath: path.join(tempDir, "o.sqlite") });
+      const run = () => configure(db, { databasePath: path.join(tempDir, "aurotrone.sqlite") });
       if (journal === "refuse") {
         expect(run).toThrow(/refusing to open/);
         expect(db["exec"]).not.toHaveBeenCalled();
@@ -464,7 +464,7 @@ describe("sqlite WAL maintenance", () => {
     "hard-stops without closing a $kind -$sidecar handle (stopping: $stopping)",
     async ({ kind, sidecar, stopping }) => {
       const clock = sqliteSchedulerClock();
-      const tempDir = tempDirs.make("o-sqlite-wal-split-brain-");
+      const tempDir = tempDirs.make("aurotrone-sqlite-wal-split-brain-");
       const databasePath = path.join(tempDir, "state.sqlite");
       fs.writeFileSync(databasePath, "fixture");
       const db = createMockDb();
@@ -576,7 +576,7 @@ describe("sqlite WAL maintenance", () => {
   it.runIf(process.platform === "linux").each(["main", "worker", "agent", "shared"] as const)(
     "preserves the replacement WAL family across fatal containment and reopen from a %s owner",
     async (thread) => {
-      const tempDir = tempDirs.make("o-sqlite-wal-replacement-");
+      const tempDir = tempDirs.make("aurotrone-sqlite-wal-replacement-");
       const databasePath = path.join(tempDir, "state.sqlite");
       const staleCloseMarker = path.join(tempDir, "stale-close-marker");
       const { DatabaseSync } = requireNodeSqlite();
@@ -697,9 +697,9 @@ describe("sqlite WAL maintenance", () => {
           databasePath,
           databaseLabel:
             thread === "agent"
-              ? "o-agent:main"
+              ? "aurotrone-agent:main"
               : thread === "shared"
-                ? "o-state"
+                ? "aurotrone-state"
                 : "replacement-family-test",
           pid: stale.child.pid,
           descriptorDevice: expect.stringMatching(/^\d+$/u),
@@ -845,7 +845,7 @@ describe("sqlite WAL maintenance", () => {
   ])(
     "warns on the first blocked checkpoint only above the size-derived limit: $databaseMiB/$walMiB MiB + $excess",
     ({ databaseMiB, walMiB, excess, warning }) => {
-      const databasePath = path.join(tempDirs.make("o-wal-health-size-"), "state.sqlite");
+      const databasePath = path.join(tempDirs.make("aurotrone-wal-health-size-"), "state.sqlite");
       fs.writeFileSync(databasePath, "");
       fs.writeFileSync(`${databasePath}-wal`, "");
       fs.truncateSync(databasePath, databaseMiB * 1024 * 1024);
@@ -1051,7 +1051,7 @@ describe("SQLite connection pragma acquisition", () => {
 it.runIf(process.platform !== "win32").each(["apfs", "unknown", "failed", "aliased"])(
   "preserves a WAL peer through a mount timeout only with canonical APFS evidence: %s",
   (classification) => {
-    const root = fs.realpathSync(tempDirs.make("o-wal-mount-timeout-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-wal-mount-timeout-"));
     const directory = path.join(root, "database");
     fs.mkdirSync(directory);
     const alias = path.join(root, "alias");

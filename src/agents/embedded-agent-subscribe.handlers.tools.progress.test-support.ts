@@ -1,4 +1,4 @@
-import type { AgentEvent } from "o/plugin-sdk/agent-core";
+import type { AgentEvent } from "aurotrone/plugin-sdk/agent-core";
 import { describe, expect, it, vi } from "vitest";
 import { onAgentEvent as registerAgentEventListener } from "../infra/agent-events.js";
 import { initializeGlobalHookRunner } from "../plugins/hook-runner-global.js";

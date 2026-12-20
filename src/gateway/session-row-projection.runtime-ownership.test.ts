@@ -9,7 +9,7 @@ import { notifyPreparedModelRuntimePublication } from "../agents/prepared-model-
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { beginPluginStatePublication } from "../plugin-state/plugin-state-publication.js";
 import { createPluginStateKeyedStoreV2 } from "../plugin-state/plugin-state-store.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -20,7 +20,7 @@ import {
 } from "../plugins/runtime.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { restoreTimersAndMocks } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   requestContext,
   sessionReadHandlers,
@@ -90,7 +90,7 @@ function seedNative(key: string, sessionId: string, extra: Partial<SessionEntry>
 }
 
 function catalogFor(
-  config: OConfig,
+  config: AurotroneConfig,
   native: ReturnType<typeof nativeHarness>,
   id: string,
   name = id,
@@ -114,12 +114,12 @@ function expectListed(respond: ReturnType<typeof vi.fn>, sessions: Record<string
 }
 
 it("samples current session work after invalidation and stops reporting on disposal", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const agentId = "main";
     const sessionKey = "agent:main:sample";
     replaceSessionEntrySync({ agentId, sessionKey }, { sessionId: "sample", updatedAt: 1 });
-    const diagnostics = channel("o.session.projection");
-    const sample = channel("o.session.projection.sample");
+    const diagnostics = channel("aurotrone.session.projection");
+    const sample = channel("aurotrone.session.projection.sample");
     const events: unknown[] = [];
     const record = (event: unknown) => events.push(event);
     diagnostics.subscribe(record);
@@ -144,7 +144,7 @@ it("samples current session work after invalidation and stops reporting on dispo
 });
 
 it("rereads native model ownership after its harness plugin config changes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const key = "agent:main:harness:row-native:config";
     const bindings = createPluginStateKeyedStoreV2<string>(
       "row-native",
@@ -153,7 +153,7 @@ it("rereads native model ownership after its harness plugin config changes", asy
     );
     await bindings.register(key, "present");
     seedNative(key, "native-config");
-    const config = (model: string): OConfig => ({
+    const config = (model: string): AurotroneConfig => ({
       agents: { entries: { main: {} }, defaults: { model: "example/fallback" } },
       plugins: { entries: { "row-native": { enabled: true, config: { model } } } },
     });
@@ -186,7 +186,7 @@ it("rereads native model ownership after its harness plugin config changes", asy
 });
 
 it("keeps archived native sessions searchable after catalog replacement", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = {
       agents: { entries: { main: {} }, defaults: { model: "example/fallback" } },
     };
@@ -244,7 +244,7 @@ it("keeps archived native sessions searchable after catalog replacement", async 
 it.for(["change", "failure"] as const)(
   "keeps native ownership changes local to one listed row: %s",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = defaultConfig;
       const key = "agent:main:harness:row-native:changing";
       seedNative(key, "changing", { updatedAt: 2 });
@@ -282,7 +282,7 @@ it.for(["change", "failure"] as const)(
       });
       changing = true;
       reads = 0;
-      const diagnostics = channel("o.session.projection");
+      const diagnostics = channel("aurotrone.session.projection");
       const events: unknown[] = [];
       const record = (event: unknown) => events.push(event);
       diagnostics.subscribe(record);
@@ -329,7 +329,7 @@ it.for(["change", "failure"] as const)(
 );
 
 it("prepares native model ownership in workers and invalidates only its committed binding", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const key = "agent:main:harness:row-native:session";
     const bindings = createPluginStateKeyedStoreV2<string>(
       "row-native",

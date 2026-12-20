@@ -719,7 +719,7 @@ describe.skipIf(process.platform === "win32")(
           const fence = await executor.enter(f.packageRoot);
           return runGlobalPackageUpdateSteps({
             installTarget: f.params.installTarget,
-            installSpec: "o@2.0.0",
+            installSpec: "aurotrone@2.0.0",
             packageName: "aurotrone",
             packageRoot: f.packageRoot,
             runCommand: createRootRunner(f.globalRoot),

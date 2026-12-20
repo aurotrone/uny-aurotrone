@@ -14,9 +14,9 @@ import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { captureTemplateInstallSchemaVersionFacts } from "../../templates/provenance-runtime-read.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../auth-profiles/runtime-snapshots.js";
@@ -142,8 +142,8 @@ export function usePreparedCatalogWorkerFixtures(
         catalogSettlements.clear();
         clearRuntimeAuthProfileStoreSnapshots();
         closeAuthProfileReadPool();
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
         await closeStateDatabaseForTest();
         cleanup();
       }
@@ -153,7 +153,7 @@ export function usePreparedCatalogWorkerFixtures(
     createCatalogPool: (env: NodeJS.ProcessEnv, preload?: URL) => {
       let workerUrl = resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.preparedModelCatalog);
       if (preload) {
-        const entry = path.join(tempDirs.make("o-catalog-preload-"), "worker.mts");
+        const entry = path.join(tempDirs.make("aurotrone-catalog-preload-"), "worker.mts");
         fs.writeFileSync(
           entry,
           `await import(${JSON.stringify(preload.href)});
@@ -169,7 +169,7 @@ await import(${JSON.stringify(workerUrl.href)});`,
         restartOnError: false,
         workerOptions: {
           resourceLimits: { maxOldGenerationSizeMb: 512 },
-          workerData: { sourceCaptureDirectory: tempDirs.make("o-catalog-heap-captures-") },
+          workerData: { sourceCaptureDirectory: tempDirs.make("aurotrone-catalog-heap-captures-") },
           env,
         },
       });
@@ -244,7 +244,7 @@ async function catalogFixtureEventBeforeSettlement(
 
 export function observeSyntheticAuth(root: string) {
   const pending = { entered: createDeferredCore(), aborted: createDeferredCore() };
-  const events = channel(`o.fixture.synthetic-auth:${root}`);
+  const events = channel(`aurotrone.fixture.synthetic-auth:${root}`);
   const observe = (event: unknown) => {
     if (event === "entered" || event === "aborted") {
       pending[event].resolve();
@@ -284,13 +284,13 @@ module.exports = {
         ? `
     if (require("node:worker_threads").threadId !== ${threadId}) throw Error("native auth probe entered worker");
     fs.appendFileSync(${JSON.stringify(path.join(params.root, "synthetic-auth-owner.txt"))}, "parent\\n");
-    require("node:diagnostics_channel").channel(${JSON.stringify(`o.fixture.synthetic-auth:${params.root}`)}).publish("entered");
+    require("node:diagnostics_channel").channel(${JSON.stringify(`aurotrone.fixture.synthetic-auth:${params.root}`)}).publish("entered");
     if (fs.existsSync(${JSON.stringify(path.join(params.root, "synthetic-auth-hold"))})) {
       if (!signal) throw Error("held auth probe has no cancellation owner");
       await new Promise((resolve, reject) => {
         const abort = () => {
           fs.appendFileSync(${JSON.stringify(path.join(params.root, "synthetic-auth-cancel.txt"))}, "abort\\n");
-          require("node:diagnostics_channel").channel(${JSON.stringify(`o.fixture.synthetic-auth:${params.root}`)}).publish("aborted");
+          require("node:diagnostics_channel").channel(${JSON.stringify(`aurotrone.fixture.synthetic-auth:${params.root}`)}).publish("aborted");
           const cleanup = setInterval(() => {
             if (fs.existsSync(${JSON.stringify(path.join(params.root, "synthetic-auth-hold"))})) return;
             clearInterval(cleanup);

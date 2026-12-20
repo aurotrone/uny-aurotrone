@@ -76,8 +76,8 @@ it.each([
     await expect(listPersistedBundledPluginLocationBridges({})).resolves.toEqual([
       {
         bundledPluginId: "qqbot",
-        pluginId: "o-qqbot",
-        npmSpec: "@tencent-connect/o-qqbot@2.0.3",
+        pluginId: "aurotrone-qqbot",
+        npmSpec: "@tencent-connect/aurotrone-qqbot@2.0.3",
         expectedIntegrity:
           "sha512-yngu/2cPeZjJfIfHWCXWB2/6KlDHrb9vpOUjKLdQxePLSp6wCn3CFOALcBIVq/9o6jlYz9WTU9idW6nfX1xpFA==",
         channelIds: expected,

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { SessionCatalogTerminalPlan } from "o/plugin-sdk/session-catalog";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { SessionCatalogTerminalPlan } from "aurotrone/plugin-sdk/session-catalog";
 import { CLAUDE_LOCAL_SESSION_HOST_ID } from "./session-catalog-adoption.js";
 import { resolveClaudeTerminalExecutable } from "./session-catalog-executable.js";
 import {
@@ -80,14 +80,14 @@ export async function startClaudeCatalogTerminal(params: {
 }
 
 export async function openClaudeCatalogTerminal(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   hostId: string;
   threadId: string;
   listClaudeSessions: () => Promise<
     Array<{ threadId: string; source?: string; filePath: string; cwd?: string }>
   >;
   resolveNodeClaudeRecord: (params: {
-    runtime: OPluginApi["runtime"];
+    runtime: AurotronePluginApi["runtime"];
     nodeId: string;
     threadId: string;
   }) => Promise<{ source?: string; cwd?: string }>;

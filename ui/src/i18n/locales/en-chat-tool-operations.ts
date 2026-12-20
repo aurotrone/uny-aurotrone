@@ -859,7 +859,7 @@ const enChatToolOperations = {
         facetime_end_call: {
           default: endLabels("FaceTime call"),
         },
-        o_end_call: {
+        aurotrone_end_call: {
           default: endLabels("voice call"),
         },
         web_search: {

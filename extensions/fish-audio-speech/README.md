@@ -18,5 +18,5 @@ direction (`"drama-3-preview"` is still accepted). The default remains
 `s2.1-pro`. Natural-language directions such as `[calm, reassuring]` and paired
 tags such as `<whisper>...</whisper>` are passed through in the spoken text.
 
-See [Fish Audio](https://docs.o.ai/providers/fish-audio) for setup,
+See [Fish Audio](https://docs.aurotrone.ai/providers/fish-audio) for setup,
 models, voice selection, expressive tags, and local macOS MLX usage.

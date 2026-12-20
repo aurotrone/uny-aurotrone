@@ -142,7 +142,7 @@ function expectUnresolved(queueId: string, error: string, retryable = false) {
 }
 
 beforeEach(() => {
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-matrix-plan-"));
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-matrix-plan-"));
   installMatrixTestRuntime({ stateDir });
   client.getTransactionScopeId.mockReset().mockResolvedValue("scope-1");
   client.getMessageWireEventType.mockReset().mockResolvedValue("m.room.message");

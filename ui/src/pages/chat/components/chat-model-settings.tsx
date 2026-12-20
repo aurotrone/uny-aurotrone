@@ -109,7 +109,7 @@ function ChatModelRuntimeControl(props: {
       >
         <For each={runtimes()}>
           {(runtime) => (
-            <o-tooltip
+            <aurotrone-tooltip
               prop:content={
                 blocked(runtime)
                   ? t("chat.modelControls.runtimeUnavailable")
@@ -134,7 +134,7 @@ function ChatModelRuntimeControl(props: {
               >
                 {presentation(runtime)?.label}
               </button>
-            </o-tooltip>
+            </aurotrone-tooltip>
           )}
         </For>
       </div>

@@ -5,7 +5,7 @@ import {
 } from "../../../packages/agent-core/src/operator-messages.js";
 import {
   escapeInternalRuntimeContextDelimiters,
-  getOSystemUpdateKind,
+  getAurotroneSystemUpdateKind,
   readRuntimeContextFragments,
 } from "../internal-runtime-context.js";
 import type { AgentMessage } from "../runtime/index.js";
@@ -24,7 +24,7 @@ export function retirePromptUpdates(messages: AgentMessage[], restart: boolean):
   }
   let changed = false;
   const retained = messages.flatMap((message) => {
-    if (getOSystemUpdateKind(message) === "prompt-update") {
+    if (getAurotroneSystemUpdateKind(message) === "prompt-update") {
       changed = true;
       return [];
     }
@@ -40,7 +40,7 @@ export function sentPromptUpdates(history: readonly unknown[]): string[] {
   return history.flatMap((item) => {
     const entry = asOptionalRecord(item);
     const message = entry?.type === "custom_message" ? { ...entry, role: "custom" } : item;
-    if (getOSystemUpdateKind(message) === "prompt-update") {
+    if (getAurotroneSystemUpdateKind(message) === "prompt-update") {
       const content = asOptionalRecord(message)?.content;
       return typeof content === "string" ? [content] : [];
     }

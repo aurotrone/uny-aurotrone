@@ -1,21 +1,21 @@
 import { createHash } from "node:crypto";
 import { realpathSync, statSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
 import {
   asDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
   resolveExpiresAtMsFromDurationSeconds,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   readOAuthRefreshErrorReason,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   readGoogleAdcCredentials,
   resolveGoogleApplicationCredentialsPath,
@@ -50,7 +50,7 @@ const GOOGLE_VERTEX_ADC_TOKEN_REFRESH_TIMEOUT_MS = 30_000;
 const GOOGLE_VERTEX_TOKEN_EXPIRY_BUFFER_MS = 60_000;
 const GOOGLE_VERTEX_DEFAULT_TOKEN_LIFETIME_SECONDS = 3600;
 const GOOGLE_OAUTH_TOKEN_RESPONSE_MAX_BYTES = 1024 * 1024;
-const VERTEX_ADC_TEST_API_KEY = Symbol.for("o.google.vertexAdcTestApi");
+const VERTEX_ADC_TEST_API_KEY = Symbol.for("aurotrone.google.vertexAdcTestApi");
 
 let cachedGoogleVertexAuthorizedUserToken: GoogleVertexAuthorizedUserToken | undefined;
 type GoogleAuthClient = Promise<{ getAccessToken: () => Promise<string | null | undefined> }>;

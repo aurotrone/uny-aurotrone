@@ -1,10 +1,10 @@
 import { Routes, type RESTGetAPIGuildEmojisResult } from "discord-api-types/v10";
-import { buildOutboundMediaLoadOptions } from "o/plugin-sdk/media-runtime";
+import { buildOutboundMediaLoadOptions } from "aurotrone/plugin-sdk/media-runtime";
 import {
   normalizeOptionalLowercaseString,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { loadWebMediaRaw } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { loadWebMediaRaw } from "aurotrone/plugin-sdk/web-media";
 import { listGuildEmojis } from "./internal/api.guild.js";
 import { normalizeEmojiName, resolveDiscordRest } from "./send.shared.js";
 import type {

@@ -72,7 +72,7 @@ describe.each([
   let rootState: ControlUiRootState;
 
   beforeAll(async () => {
-    const root = tempDirs.make("o-ui-conditional-");
+    const root = tempDirs.make("aurotrone-ui-conditional-");
     const write = async (filename: string, body: string | Buffer, date?: Date) => {
       const target = path.join(root, filename);
       await fs.mkdir(path.dirname(target), { recursive: true });
@@ -100,7 +100,7 @@ describe.each([
     await write("sw.js.br", brotliCompressSync(assetBody));
     await write(
       "index.html",
-      `<html data-o-control-ui-build-id="source-build"><head><script>const fragment = 'href="unfinished';</script><script src="./assets/app-fixture.js"></script><link href="./assets/app.css"><link rel="icon" href="./favicon.svg"><link rel="icon" href="${basePath}/favicon-32.png"></head></html>`,
+      `<html data-aurotrone-control-ui-build-id="source-build"><head><script>const fragment = 'href="unfinished';</script><script src="./assets/app-fixture.js"></script><link href="./assets/app.css"><link rel="icon" href="./favicon.svg"><link rel="icon" href="${basePath}/favicon-32.png"></head></html>`,
     );
     rootState = {
       kind,
@@ -259,7 +259,7 @@ describe.each([
           const version = buildId === `build-c-${secondHash}` ? secondHash : firstHash;
           const document = await requestAsset(baseUrl, "GET");
           expect(document.body.toString()).toContain(
-            `data-o-control-ui-build-id="${buildId}"`,
+            `data-aurotrone-control-ui-build-id="${buildId}"`,
           );
           expect(document.body.toString()).toContain(`href="/favicon.svg?v=${version}"`);
           for (const currentVersion of [version, buildId]) {
@@ -476,7 +476,7 @@ describe.each([
         expect(html).toContain(`src="${basePath}/assets/app-fixture.js"`);
         expect(html).toContain(`href="${basePath}/assets/app.css"`);
         expect(html).not.toContain("source-build");
-        expect(html.includes('data-o-control-ui-build-id="fixture-build"')).toBe(
+        expect(html.includes('data-aurotrone-control-ui-build-id="fixture-build"')).toBe(
           kind === "bundled",
         );
         const version = kind === "bundled" ? "?v=fixture-build" : "";

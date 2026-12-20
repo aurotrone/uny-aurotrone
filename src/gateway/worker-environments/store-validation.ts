@@ -59,7 +59,7 @@ function normalizeOpenSshHostKey(value: unknown): string {
 }
 export function normalizeBootstrapReceipt(value: {
   bundleHash: unknown;
-  oVersion: unknown;
+  aurotroneVersion: unknown;
   protocolFeatures: unknown;
   installKind?: unknown;
 }): WorkerEnvironmentBootstrapReceipt {
@@ -88,8 +88,8 @@ export function normalizeBootstrapReceipt(value: {
   }
   return {
     bundleHash,
-    oVersion: requireWorkerEnvironmentString(
-      value.oVersion,
+    aurotroneVersion: requireWorkerEnvironmentString(
+      value.aurotroneVersion,
       "bootstrap Aurotrone version",
     ),
     protocolFeatures: normalizeSortedUniqueTrimmedStringList(value.protocolFeatures),

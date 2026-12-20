@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import { setImmediate as waitForPostFetchCleanup } from "node:timers/promises";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMattermostClient,

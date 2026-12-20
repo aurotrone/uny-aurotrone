@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import { createSandboxBackend, registerSandboxBackend } from "./backend.js";
 import type { CreateReservedSandboxBackendParamsV1 } from "./backend.types.js";
 import { resolveSandboxConfigForAgent } from "./config.js";
@@ -42,6 +42,6 @@ try {
   assert.match(String(error), /removed or is being removed/u);
   process.send("removal recorded");
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   process.disconnect?.();
 }

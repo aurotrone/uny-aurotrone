@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import { auditDocsConfigExamples } from "./docs-config-examples.js";
 import { resolveRepoBundledPluginEnv } from "./repo-bundled-plugin-env.js";
@@ -18,7 +18,7 @@ const pluginFence = (key: string, value: string) =>
 type SkipStat = "skippedFragment" | "skippedNonObject" | "skippedOptOut" | "skippedParseFailure";
 
 function auditMarkdown(markdown: string): ReturnType<typeof auditDocsConfigExamples> {
-  const repoRoot = tempDirs.make("o-docs-config-");
+  const repoRoot = tempDirs.make("aurotrone-docs-config-");
   const docsRoot = path.join(repoRoot, "docs");
   fs.mkdirSync(docsRoot);
   fs.writeFileSync(path.join(docsRoot, "fixture.md"), markdown);
@@ -66,8 +66,8 @@ describe("docs config examples", () => {
   });
 
   it("uses source plugin schemas without reading operator state or the cwd plugin tree", () => {
-    const poisonedRoot = tempDirs.make("o-docs-config-poison-");
-    const databasePath = resolveOStateSqlitePath({
+    const poisonedRoot = tempDirs.make("aurotrone-docs-config-poison-");
+    const databasePath = resolveAurotroneStateSqlitePath({
       ...process.env,
       AUROTRONE_STATE_DIR: poisonedRoot,
     });
@@ -83,7 +83,7 @@ describe("docs config examples", () => {
     fs.mkdirSync(pluginDir, { recursive: true });
     fs.writeFileSync(path.join(pluginDir, "index.js"), "export default {};\n");
     fs.writeFileSync(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "openai",
         configSchema: { type: "object", properties: {}, additionalProperties: false },

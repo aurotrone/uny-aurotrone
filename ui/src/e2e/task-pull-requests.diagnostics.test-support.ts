@@ -53,9 +53,9 @@ export function recordTaskPrDiagnostics(sessionKeys: string[]) {
     record(facts);
   };
   const channels = [
-    "o.gateway.session-pr",
-    "o.gateway.rpc",
-    "o.git.operation",
+    "aurotrone.gateway.session-pr",
+    "aurotrone.gateway.rpc",
+    "aurotrone.git.operation",
   ].map(channel);
   channels.forEach((source) => source.subscribe(recordGateway));
   return {

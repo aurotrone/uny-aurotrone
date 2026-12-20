@@ -1,10 +1,10 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export function createVisitorAccessPluginConfig(
   accountId: string,
   appId: string,
   apiToken: string,
-): NonNullable<OConfig["plugins"]> {
+): NonNullable<AurotroneConfig["plugins"]> {
   return {
     allow: ["visitor-access"],
     slots: { memory: "none" },

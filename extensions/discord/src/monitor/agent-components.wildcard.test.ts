@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { describe, expect, it } from "vitest";
 import { buildDiscordComponentCustomId, buildDiscordModalCustomId } from "../components.js";
 import { createDiscordComponentControls, createDiscordComponentModal } from "./agent-components.js";

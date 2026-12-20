@@ -2,14 +2,14 @@ import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { closeQaRuntimeStores } from "o/plugin-sdk/qa-runtime";
+import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { appendSqliteTrajectoryRuntimeEvents } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { appendSqliteTrajectoryRuntimeEvents } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { vi } from "vitest";
 import { createQaBusState } from "../src/bus-state.js";
 import { createQaChannelTransport } from "../src/qa-channel-transport.js";
@@ -25,7 +25,7 @@ let fixtureIndex = 0;
 const tempRoots: string[] = [];
 
 async function makeEnv(overrides: Partial<QaSuiteRuntimeEnv> = {}): Promise<QaSuiteRuntimeEnv> {
-  // o-temp-dir: allow suite-owned session stores drain once before removal
+  // aurotrone-temp-dir: allow suite-owned session stores drain once before removal
   suiteRoot ??= await fs.mkdtemp(
     path.join(realpathSync.native(os.tmpdir()), "runtime-tool-fixture-"),
   );
@@ -151,9 +151,9 @@ function runtimeToolFixtureConfig(
   return {
     toolName,
     toolCoverage: {
-      bucket: "o-dynamic-integration",
-      expectedLayer: "o-dynamic",
-      capabilityLayer: "o-dynamic-direct",
+      bucket: "aurotrone-dynamic-integration",
+      expectedLayer: "aurotrone-dynamic",
+      capabilityLayer: "aurotrone-dynamic-direct",
     },
     ...overrides,
   };
@@ -343,7 +343,7 @@ export function writeToolSearchDiscoveryEvidence(
   const storePath = resolveStorePath(undefined, { agentId: "qa", env: sessionEnv });
   if (options?.catalog) {
     const common = {
-      traceSchema: "o-trajectory" as const,
+      traceSchema: "aurotrone-trajectory" as const,
       schemaVersion: 1 as const,
       traceId: sessionId,
       source: "runtime" as const,
@@ -378,7 +378,7 @@ export function writeToolSearchDiscoveryEvidence(
   }
   appendSqliteTrajectoryRuntimeEvents({ agentId: "qa", env: sessionEnv, sessionId, storePath }, [
     {
-      traceSchema: "o-trajectory",
+      traceSchema: "aurotrone-trajectory",
       schemaVersion: 1,
       traceId: sessionId,
       source: "runtime",

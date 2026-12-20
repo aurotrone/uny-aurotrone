@@ -1,10 +1,10 @@
 import {
   createChannelApprovalAuth,
   resolveApprovalApprovers,
-} from "o/plugin-sdk/approval-auth-runtime";
-import type { PluginApprovalRequest } from "o/plugin-sdk/approval-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeStringEntriesLower } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/approval-auth-runtime";
+import type { PluginApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { resolveSlackAccount, resolveSlackAccountAllowFrom } from "./accounts.js";
 import { resolvePluginApprovalSlackApprovers } from "./approval-plugin-policy.js";
 import { normalizeSlackApproverTarget } from "./exec-approvals.js";

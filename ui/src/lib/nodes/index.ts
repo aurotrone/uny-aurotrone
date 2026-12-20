@@ -31,7 +31,7 @@ type DeviceIdentity = {
   privateKey: string;
 };
 
-const DEVICE_IDENTITY_STORAGE_KEY = "o-device-identity-v1";
+const DEVICE_IDENTITY_STORAGE_KEY = "aurotrone-device-identity-v1";
 
 function deviceAuthStorageKey(gatewayUrl: string): string {
   return `${DEVICE_AUTH_STORAGE_KEY_PREFIX}${gatewayCredentialScope(gatewayUrl)}`;

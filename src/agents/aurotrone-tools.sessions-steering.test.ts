@@ -11,14 +11,14 @@ import {
   assertOwnedTranscriptWriteCommit,
   withOwnedSessionTranscriptWrites,
 } from "../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 
 const { config, callGatewayMock } = vi.hoisted(() => ({
   config: {
     session: { mainKey: "main", scope: "per-sender" },
     tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },
-  } satisfies OConfig,
+  } satisfies AurotroneConfig,
   callGatewayMock: vi.fn(),
 }));
 // mock-isolation: Steering stays in this receiver; unexpected RPCs must hit the spy, never a live Gateway.
@@ -29,11 +29,11 @@ vi.mock("../config/config.js", () => ({
   resolveGatewayPort: () => 18789,
 }));
 
-import "./test-helpers/fast-o-tools-sessions.js";
+import "./test-helpers/fast-aurotrone-tools-sessions.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { waitForSessionParticipantRecording } from "../sessions/session-participant-recording.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import { createSessionConversationTestRegistry } from "../test-utils/session-conversation-registry.js";
 import { steerActiveSessionWithOptionalDeliveryWait } from "./embedded-agent-runner/run/attempt-queue-message.js";
 import type { EmbeddedAgentQueueMessageOptions } from "./embedded-agent-runner/runs.js";
@@ -42,7 +42,7 @@ import {
   activeRun,
   createSessionsSendTestCaller,
   setSessionsSendTestActiveRun,
-} from "./o-tools.sessions-steering.test-support.js";
+} from "./aurotrone-tools.sessions-steering.test-support.js";
 import { guardSessionManager } from "./session-tool-result-guard-wrapper.js";
 import {
   createAssistant,
@@ -59,13 +59,13 @@ import { createSessionsSendTool } from "./tools/sessions-send-tool.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const dir of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(dir);
+      await closeAurotroneAgentDatabasesAsync(dir);
     }
     cleanup();
   }),
 );
 const requesterKey = "agent:re-portal:main";
-function sendTool(testConfig: OConfig, callerKey = requesterKey) {
+function sendTool(testConfig: AurotroneConfig, callerKey = requesterKey) {
   return createSessionsSendTool({
     agentSessionKey: callerKey,
     agentChannel: "telegram",
@@ -81,7 +81,7 @@ function userEntries(scope: Parameters<typeof SessionManager.open>[0], dir: stri
     );
 }
 async function steeringFixture(sessionKey: string, alternateStore = false, updatedAt = Date.now()) {
-  const dir = tempDirs.make("o-steering-");
+  const dir = tempDirs.make("aurotrone-steering-");
   const store = alternateStore
     ? path.join(dir, "agents", "{agentId}", "sessions", "sessions.json")
     : path.join(dir, "sessions.json");

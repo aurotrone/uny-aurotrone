@@ -1,4 +1,4 @@
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { describe, expect, it } from "vitest";
 import { zoomMeetingsPlugin } from "../index.js";
 

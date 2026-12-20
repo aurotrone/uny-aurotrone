@@ -10,23 +10,23 @@ import {
 import type { CronRunHistoryWrite } from "../cron/store/run-history.types.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { expectSchemaVersion } from "./o-state-schema-version-assert.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { expectSchemaVersion } from "./aurotrone-state-schema-version-assert.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   });
 });
@@ -74,7 +74,7 @@ function taskIndexNames(db: EngineConnection) {
 function legacyTaskDatabase(previousVersion: 22 | 23, refusePublication = false) {
   const stateDir = directories.make(`task-index-v${previousVersion}-`);
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   const options = { env, path: pathname };
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
@@ -135,12 +135,12 @@ it.each([
     const { options, retained } = legacyTaskDatabase(previousVersion);
     await withStateMigrationBackupForTest(options, () => {
       if (owner === "doctor") {
-        expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+        expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
       } else {
-        openOStateDatabase(options);
+        openAurotroneStateDatabase(options);
       }
     });
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     expectSchemaVersion(db);
     expect(retainedTaskState(db)).toEqual(retained);
     expect(taskIndexNames(db)).toEqual(
@@ -171,7 +171,7 @@ it.each([
       detail: { kind: "cron-run", storeKey, runId: "new-run", status: "ok" },
     };
     const writeRun = (endedAt: number, summary: string) => {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db: writeDb }) => recordCronRunInDatabase(writeDb, { ...input, endedAt, summary }),
         options,
       );
@@ -183,8 +183,8 @@ it.each([
     const updated = writeRun(220, "updated result");
     expect(updated.map(({ id }) => id)).toEqual(first.map(({ id }) => id));
     const schemaVersion = db.prepare("PRAGMA schema_version").get();
-    await closeOStateDatabaseAsync();
-    const reopened = openOStateDatabase(options).db;
+    await closeAurotroneStateDatabaseAsync();
+    const reopened = openAurotroneStateDatabase(options).db;
     expect(reopened.prepare("PRAGMA schema_version").get()).toEqual(schemaVersion);
     expect(readCronRunRecordsInDatabase(reopened, input.jobId, input.runId)).toEqual(updated);
   },
@@ -193,9 +193,9 @@ it.each([
 it("rolls back task index replacement when schema publication fails", async () => {
   const { options, pathname, retained } = legacyTaskDatabase(23, true);
   await withStateMigrationBackupForTest(options, () => {
-    expect(() => openOStateDatabase(options)).toThrow("fixture publication refusal");
+    expect(() => openAurotroneStateDatabase(options)).toThrow("fixture publication refusal");
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using db = new DatabaseSync(pathname, { readOnly: true });
   expectSchemaVersion(db, 23);
   expect(retainedTaskState(db)).toEqual(retained);

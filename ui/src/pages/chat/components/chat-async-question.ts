@@ -41,12 +41,12 @@ registerChatSessionEnglish();
 
 function terminalOutcome(message: unknown): "successful" | "settled" | null {
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__o"]);
+  const metadata = asNullableRecord(record?.["__aurotrone"]);
   const phase = resolveAssistantMessagePhase(message);
   const stopReason = typeof record?.stopReason === "string" ? record.stopReason.toLowerCase() : "";
   if (
     record?.role !== "assistant" ||
-    record.oAsyncDelivery ||
+    record.aurotroneAsyncDelivery ||
     isKeyedAssistantStreamFallbackMessage(message) ||
     asNullableRecord(record.provenance)?.kind === "inter_session" ||
     stopReason === "tooluse"
@@ -55,7 +55,7 @@ function terminalOutcome(message: unknown): "successful" | "settled" | null {
   }
   const failed =
     readLiveTerminalDisposition(message) !== null ||
-    asNullableRecord(record.oAbort)?.aborted === true ||
+    asNullableRecord(record.aurotroneAbort)?.aborted === true ||
     ["aborted", "cancelled", "canceled", "timeout", "timed_out", "error"].includes(stopReason);
   if (
     metadata?.runTerminal === true ||
@@ -119,7 +119,7 @@ function readQuestionHistory(messages: readonly unknown[]) {
     ) {
       const text = extractTextCached(message);
       if (text) {
-        const rawReplyToId = asNullableRecord(record?.["__o"])?.replyToId;
+        const rawReplyToId = asNullableRecord(record?.["__aurotrone"])?.replyToId;
         const replyToId = typeof rawReplyToId === "string" ? rawReplyToId.trim() : "";
         const matches = [...questions.values()]
           .filter(

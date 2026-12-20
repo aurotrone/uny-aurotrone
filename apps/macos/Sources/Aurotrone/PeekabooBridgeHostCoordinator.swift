@@ -99,7 +99,7 @@ final class PeekabooBridgeHostCoordinator {
         }
         self.aliasManager = LegacyPeekabooSocketAliasManager(
             targetSocketPath: socketPath,
-            aliasSocketPaths: ["aurotrone", "aurodis", "aurobot"].map { Self.makeSocketPath(for: $0, in: base) })
+            aliasSocketPaths: ["aurotrone", "aurodis", "moltbot"].map { Self.makeSocketPath(for: $0, in: base) })
     }
 
     init(runtimeFactory: @escaping RuntimeFactory, aliasManager: LegacyPeekabooSocketAliasManager) {

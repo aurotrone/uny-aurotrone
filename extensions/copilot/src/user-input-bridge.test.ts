@@ -3,8 +3,8 @@ import {
   claimPendingAgentQuestionAnswer,
   type AgentHarnessQuestionGatewayCall,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { createCopilotTestHostCapabilities } from "./host-capability.test-support.js";
 import { createCopilotUserInputBridge } from "./user-input-bridge.js";

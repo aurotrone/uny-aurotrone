@@ -13,7 +13,7 @@ export type CatalogSessionKey = {
   sourceHomeId?: string;
 };
 
-export const CATALOG_SESSION_CONTINUED_EVENT = "o-session-catalog-continued";
+export const CATALOG_SESSION_CONTINUED_EVENT = "aurotrone-session-catalog-continued";
 
 export type CatalogSessionContinuedDetail = CatalogSessionKey & {
   agentId: string;

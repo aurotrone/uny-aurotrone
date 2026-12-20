@@ -2,7 +2,7 @@ import path from "node:path";
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import { enableNodeSqliteKyselyStatementCache } from "./kysely-sync-cache-state.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { hasPendingSqliteNativeExecution } from "./sqlite-native-observer.js";

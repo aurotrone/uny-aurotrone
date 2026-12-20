@@ -79,7 +79,7 @@ function writeTree(root: string, files: Record<string, string | Buffer>) {
 function createFixture() {
   const lookupPath = process.env.PATH ?? "";
   const realGit = resolveGitOutsideFixtures();
-  const root = tempDirs.make("o-security-fast-");
+  const root = tempDirs.make("aurotrone-security-fast-");
   const repo = join(root, "repo");
   const bin = join(root, "bin");
   const runnerTemp = join(root, "runner");
@@ -176,7 +176,7 @@ process.exit(result.status ?? 1);
 
 it("rejects a previous fixture Git, including a symlink alias", () => {
   const fixture = createFixture();
-  const alias = tempDirs.make("o-security-fast-alias-");
+  const alias = tempDirs.make("aurotrone-security-fast-alias-");
   symlinkSync(join(fixture.bin, "git"), join(alias, "git"));
   for (const bin of [fixture.bin, alias]) {
     expect(() => resolveGitOutsideFixtures({ ...process.env, PATH: bin })).toThrow(
@@ -224,8 +224,8 @@ it.each(["same revision", "different revision", "manual target", "missing HEAD",
       [scannerPath]: fixture.realScanner,
       "scripts/ci-production-audit.mjs": "// trusted audit\n",
       "scripts/ci-collect-checks.sh": "#!/bin/sh\nexit 0\n",
-      "scripts/stage-o-bun.sh": "#!/bin/sh\nexit 0\n",
-      "scripts/lib/o-bun.json": '{"tag":"synthetic-pin"}\n',
+      "scripts/stage-aurotrone-bun.sh": "#!/bin/sh\nexit 0\n",
+      "scripts/lib/aurotrone-bun.json": '{"tag":"synthetic-pin"}\n',
     };
     fixture.write(files);
     fixture.git("add", ...Object.keys(files));
@@ -244,7 +244,7 @@ it.each(["same revision", "different revision", "manual target", "missing HEAD",
       eventName:
         scenario === "manual target" ? ("workflow_dispatch" as const) : ("pull_request" as const),
       targetRef: scenario === "manual target" ? "selected-target" : "",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
     };
     const result = fixture.run("Prepare Git owner", {
@@ -315,7 +315,7 @@ it.each([false, true])(
       expect(
         evaluateWorkflowCondition(expectDefined(securityStep(name).if, "scanner condition"), {
           eventName: "pull_request",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
           failed: true,
           steps: {
@@ -349,7 +349,7 @@ it.each(["pull_request", "push", "schedule", "workflow_dispatch"] as const)(
           eventName,
           dispatchId,
           steps: { node_setup: { outputs: {}, outcome: "success" } },
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
         }),
         `${eventName}: ${dispatchId}`,
@@ -361,7 +361,7 @@ it.each(["pull_request", "push", "schedule", "workflow_dispatch"] as const)(
 it.each([0, 1, 2, 130])(
   "warns without blocking CI or pre-commit for audit exit %s, retaining the strict daily audit",
   (auditExit) => {
-    const repo = tempDirs.make("o-audit-ci-");
+    const repo = tempDirs.make("aurotrone-audit-ci-");
     const auditSource = readFileSync("scripts/ci-production-audit.mjs");
     writeTree(repo, {
       "scripts/pre-commit/pnpm-audit-prod.mjs": `console.log("audit report"); process.exit(${auditExit});\n`,
@@ -402,7 +402,7 @@ it.each([0, 1, 2, 130])(
     const summary = join(repo, "summary.md");
     const strict = runStep(strictStep, repo, { GITHUB_STEP_SUMMARY: summary });
     expect(strict.status).toBe(auditExit);
-    expect(readFileSync(summary, "utf8")).toContain("Triage owner: @aarav");
+    expect(readFileSync(summary, "utf8")).toContain("Triage owner: @aurotrone");
   },
 );
 

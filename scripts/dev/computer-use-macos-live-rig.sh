@@ -218,7 +218,7 @@ prepare() {
 
   local app_path
   app_path="$(cd "$(dirname "$app_input")" && pwd)/$(basename "$app_input")"
-  local app_executable="$app_path/Contents/MacOS/O"
+  local app_executable="$app_path/Contents/MacOS/Aurotrone"
   [[ -x "$app_executable" ]] || fail "signed app executable not found: $app_executable"
   codesign --verify --deep --strict "$app_path" >/dev/null 2>&1 ||
     fail "app is not a valid signed bundle: $app_path"
@@ -229,7 +229,7 @@ prepare() {
     fail "runtime sources are staged but uncommitted; commit and rebuild first"
 
   local app_state="$HOME/.aurotrone-$profile"
-  local defaults_domain="ai.o.mac.profile.$profile"
+  local defaults_domain="ai.aurotrone.mac.profile.$profile"
   [[ ! -e "$app_state" && ! -L "$app_state" ]] ||
     fail "$app_state already exists; choose a fresh proof profile"
   if defaults read "$defaults_domain" >/dev/null 2>&1; then
@@ -248,14 +248,14 @@ prepare() {
   cp "$staged_app_config" "$app_config"
   chmod 600 "$app_config" "$gateway_config"
 
-  defaults write "$defaults_domain" o.macNodeIdentityProfile -string node
-  defaults write "$defaults_domain" o.connectionMode -string remote
-  defaults write "$defaults_domain" o.pauseEnabled -bool false
-  defaults write "$defaults_domain" o.computerControlEnabled -bool true
-  defaults write "$defaults_domain" o.computerControlProvider -string "$provider"
-  defaults write "$defaults_domain" o.gatewayProjectRootPath -string "$repo_root"
-  defaults write "$defaults_domain" o.onboardingSeen -bool true
-  defaults write "$defaults_domain" o.onboardingVersion -int 8
+  defaults write "$defaults_domain" aurotrone.macNodeIdentityProfile -string node
+  defaults write "$defaults_domain" aurotrone.connectionMode -string remote
+  defaults write "$defaults_domain" aurotrone.pauseEnabled -bool false
+  defaults write "$defaults_domain" aurotrone.computerControlEnabled -bool true
+  defaults write "$defaults_domain" aurotrone.computerControlProvider -string "$provider"
+  defaults write "$defaults_domain" aurotrone.gatewayProjectRootPath -string "$repo_root"
+  defaults write "$defaults_domain" aurotrone.onboardingSeen -bool true
+  defaults write "$defaults_domain" aurotrone.onboardingVersion -int 8
 
   node - "$repo_root" "$profile" "$port" "$app_path" "$app_state" "$gateway_config" "$scratch/agent-state" >"$scratch/rig.json" <<'NODE'
 const [root, profile, port, app, appState, gatewayConfig, agentState] = process.argv.slice(2);
@@ -332,10 +332,10 @@ run_app() {
   [[ "$AUROTRONE_CU_RIG_PLATFORM" == "macos" ]] || fail "app is available only for macOS rigs"
   local provider="${2:-peekaboo}"
   validate_provider "$provider"
-  defaults write "ai.o.mac.profile.$AUROTRONE_CU_RIG_PROFILE" \
-    o.computerControlProvider -string "$provider"
+  defaults write "ai.aurotrone.mac.profile.$AUROTRONE_CU_RIG_PROFILE" \
+    aurotrone.computerControlProvider -string "$provider"
   exec env AUROTRONE_PROFILE="$AUROTRONE_CU_RIG_PROFILE" \
-    "$AUROTRONE_CU_RIG_APP/Contents/MacOS/O"
+    "$AUROTRONE_CU_RIG_APP/Contents/MacOS/Aurotrone"
 }
 
 run_node() {

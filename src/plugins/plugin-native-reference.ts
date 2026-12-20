@@ -9,7 +9,7 @@ import {
   pluginNativeNamespaceMemberPath,
   pluginNativeNamespaceMemberRelativePath,
 } from "./plugin-native-namespace.js";
-import { AurotroneHostRootsMatch } from "./plugin-peer-link.js";
+import { openAuroHostRootsMatch } from "./plugin-peer-link.js";
 import type {
   PluginNativeArtifactFact,
   PluginNativeNamespaceFact,
@@ -22,7 +22,7 @@ import {
 } from "./plugin-source-file.js";
 
 export type NativeReferenceProgress = { pluginId: string; completed: number };
-export const nativeReferenceProgress = channel("o.plugin-native-reference");
+export const nativeReferenceProgress = channel("aurotrone.plugin-native-reference");
 let verifiedMembers = 0;
 
 export function linkPluginNativeReference(
@@ -145,7 +145,7 @@ export function createPluginNativeReferenceValidator(boundary: string, pluginId:
       }
       if (expectedHost) {
         const resolvedHost = resolveNativeHost(target);
-        if (!resolvedHost || !AurotroneHostRootsMatch(resolvedHost, expectedHost)) {
+        if (!resolvedHost || !openAuroHostRootsMatch(resolvedHost, expectedHost)) {
           throw new Error("The native companion directory resolves a different Aurotrone host");
         }
       }

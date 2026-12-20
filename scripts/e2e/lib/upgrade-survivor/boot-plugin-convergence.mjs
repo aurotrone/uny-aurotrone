@@ -38,10 +38,10 @@ function fixture() {
       name: packageName,
       version,
       type: "module",
-      files: ["index.mjs", "o.plugin.json"],
+      files: ["index.mjs", "aurotrone.plugin.json"],
       aurotrone: { extensions: ["./index.mjs"] },
     });
-    writeJson(path.join(directory, "o.plugin.json"), {
+    writeJson(path.join(directory, "aurotrone.plugin.json"), {
       id,
       name: "Survivor boot plugin",
       activation: { onStartup: true },

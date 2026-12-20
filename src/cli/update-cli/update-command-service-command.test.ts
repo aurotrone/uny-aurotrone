@@ -9,7 +9,7 @@ import type { UpdateServiceDefinitionRecovery } from "./update-command-service-c
 it.each(["installed", "load-failed", "start-refused", "invalid-receipt", "compensation-failed"])(
   "retains installer warnings and rollback evidence after child settlement: %s",
   async (outcome) => {
-    await withTestDir({ prefix: "o-definition-response-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-definition-response-" }, async (root) => {
       await fs.mkdir(path.join(root, "dist"));
       const backup = {
         id: "00000000-0000-4000-8000-000000000001",
@@ -23,7 +23,7 @@ it.each(["installed", "load-failed", "start-refused", "invalid-receipt", "compen
       const error = compensationFailed
         ? "UPDATE_NATIVE_AUTHORITY: Service definition recovery is unverified: Error: SERVICE_DEFINITION_UNKNOWN: Scheduled Task changed"
         : preserved
-          ? "SERVICE_DEFINITION_UNKNOWN: Service is masked. Run `systemctl --user unmask o-gateway.service`."
+          ? "SERVICE_DEFINITION_UNKNOWN: Service is masked. Run `systemctl --user unmask aurotrone-gateway.service`."
           : "load failed";
       const response = JSON.stringify({
         action: "install",
@@ -69,7 +69,7 @@ it.each(["installed", "load-failed", "start-refused", "invalid-receipt", "compen
 );
 
 it.each(["restarted", "scheduled"])("retains restart facts (%s)", async (result) => {
-  await withTestDir({ prefix: "o-definition-restart-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-definition-restart-" }, async (root) => {
     await fs.mkdir(path.join(root, "dist"));
     const received = path.join(root, "received-arguments");
     const activation = path.join(root, "activation-attempted");

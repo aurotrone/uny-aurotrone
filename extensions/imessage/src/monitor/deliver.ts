@@ -1,21 +1,21 @@
-import { createChannelDeliveryAccumulator } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import { chunkMarkdownTextWithMode, resolveChunkMode } from "o/plugin-sdk/reply-chunking";
+import { createChannelDeliveryAccumulator } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import { chunkMarkdownTextWithMode, resolveChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
 import {
   deliverTextOrMediaReply,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { convertMarkdownTables } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
 import { sendMessageIMessage } from "../send.js";
 import type { SentMessageCache } from "./echo-cache.js";
 import { sanitizeOutboundText } from "./sanitize-outbound.js";
 
 export async function deliverIMessageReply(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   payload: ReplyPayload;
   target: string;
   accountId?: string;

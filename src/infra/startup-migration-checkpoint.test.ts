@@ -3,27 +3,27 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { seedNativeVersionZeroState } from "../state/native-version-zero.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
-import { withStateMigrationBackupForTest } from "../state/o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
 import { runClientCredentialOperation } from "./client-credential-store.js";
 import { generateStoredDeviceIdentity } from "./device-identity-material.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
-import { OStateOwnershipError } from "./sqlite-lifecycle-errors.js";
+import { AurotroneStateOwnershipError } from "./sqlite-lifecycle-errors.js";
 import {
   acquireStartupMigrationLeaseWithWait,
   STARTUP_MIGRATION_LEASE_TTL_MS,
 } from "./startup-migration-checkpoint.js";
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -33,8 +33,8 @@ const { DatabaseSync } = requireNodeSqlite();
 let env: NodeJS.ProcessEnv;
 let databasePath: string;
 beforeEach(() => {
-  env = { AUROTRONE_STATE_DIR: startupMigrationTempDirs.make("o-startup-migration-") };
-  databasePath = resolveOStateSqlitePath(env);
+  env = { AUROTRONE_STATE_DIR: startupMigrationTempDirs.make("aurotrone-startup-migration-") };
+  databasePath = resolveAurotroneStateSqlitePath(env);
 });
 async function acquireLease(
   options: Parameters<typeof acquireStartupMigrationLeaseWithWait>[0] = {},
@@ -73,7 +73,7 @@ async function assertReclaimed(stale: Lease, timeoutMs = 0) {
 }
 
 function overwriteStartupMigrationLeaseOwner(changes: { host?: string; startedAt?: number }): void {
-  withOStateStartupMigrationCheckpointDatabase(
+  withAurotroneStateStartupMigrationCheckpointDatabase(
     (db) => {
       for (const [key, value] of Object.entries(changes)) {
         db.prepare("UPDATE state_leases SET payload_json = json_set(payload_json, ?, ?)").run(
@@ -113,7 +113,7 @@ describe("startup migration lease", () => {
           .run(identity.deviceId, identity.publicKeyPem, identity.privateKeyPem);
       });
 
-      await withStateMigrationBackupForTest({ env }, () => openOStateDatabase({ env }));
+      await withStateMigrationBackupForTest({ env }, () => openAurotroneStateDatabase({ env }));
       using _ = await acquireLease({ owner: "native-bootstrap" });
       expect({
         version: readRow("PRAGMA user_version"),
@@ -147,9 +147,9 @@ describe("startup migration lease", () => {
   it.each([false, true])(
     "fences a published ownership claim before the final lease write (cached handle: %s)",
     async (admittedOwner) => {
-      const database = runOStateWriteTransaction(({ db }) => db, { env });
+      const database = runAurotroneStateWriteTransaction(({ db }) => db, { env });
       if (!admittedOwner) {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
       const execTarget = admittedOwner ? database : DatabaseSync.prototype;
       const originalExec = execTarget.exec;
@@ -160,7 +160,7 @@ describe("startup migration lease", () => {
       ) {
         if ((sql === "BEGIN" || sql === "BEGIN IMMEDIATE") && !claimed) {
           claimed = true;
-          claimOStateOwnership("race-manager", {
+          claimAurotroneStateOwnership("race-manager", {
             env: { ...env, AUROTRONE_SUPERVISOR_MODE: "external" },
           });
         }
@@ -169,7 +169,7 @@ describe("startup migration lease", () => {
 
       const acquisition = acquireLease({ owner: "unmarked", now: () => 1 });
       expect(claimed).toBe(true);
-      await expect(acquisition).rejects.toThrow(OStateOwnershipError);
+      await expect(acquisition).rejects.toThrow(AurotroneStateOwnershipError);
       exec.mockRestore();
 
       expect({
@@ -263,7 +263,7 @@ describe("startup migration lease", () => {
     "renews startup migration leases while the owner is still running (admitted owner: %s)",
     async (admittedOwner) => {
       if (admittedOwner) {
-        runOStateWriteTransaction(() => undefined, { env });
+        runAurotroneStateWriteTransaction(() => undefined, { env });
       }
       const lease = await acquireLease({ now: () => 1000, owner: "first" });
 
@@ -287,7 +287,7 @@ describe("startup migration lease", () => {
       owner: "second",
     });
 
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         expect(() => first.assertOwnedInTransaction(db)).toThrow(
           "startup migration lease was lost",

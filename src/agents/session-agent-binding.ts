@@ -3,12 +3,12 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeMainKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { resolveSessionAgentId } from "./agent-scope.js";
 
 export function resolveBoundAgentIdForSession(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   agentId?: string;
 }): string | undefined {

@@ -1,7 +1,7 @@
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { getLoadedChannelPlugin } from "../channels/plugins/index.js";
 import { resolveReadOnlyChannelCommandDefaults } from "../channels/plugins/read-only-command-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   pluginCommandSupportsChannel,
   projectPluginCommandNativeMetadata,
@@ -9,13 +9,13 @@ import {
 import { listRegisteredPluginCommands } from "./plugin-command-registry.js";
 import type { PluginCommandRegistration } from "./registry-types.js";
 import { requireActivePluginRegistry } from "./runtime.js";
-import type { OPluginCommandDefinition } from "./types.js";
+import type { AurotronePluginCommandDefinition } from "./types.js";
 
 type PluginCommandSpecOptions = {
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   workspaceDir?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 type PluginCommandEntrySpec = NonNullable<ReturnType<typeof serializePluginCommandEntrySpec>>;
@@ -83,7 +83,7 @@ export function listProviderPluginCommandSpecs(provider?: string): PluginCommand
     .map((cmd) => serializePluginCommandSpec(cmd, provider));
 }
 
-function serializePluginCommandSpec(cmd: OPluginCommandDefinition, provider?: string) {
+function serializePluginCommandSpec(cmd: AurotronePluginCommandDefinition, provider?: string) {
   const metadata = projectPluginCommandNativeMetadata(cmd, provider);
   return {
     name: metadata.name,
@@ -96,7 +96,7 @@ function serializePluginCommandSpec(cmd: OPluginCommandDefinition, provider?: st
 }
 
 function serializePluginCommandEntrySpec(
-  cmd: OPluginCommandDefinition,
+  cmd: AurotronePluginCommandDefinition,
   provider: string | undefined,
   nativeCommandsEnabled: boolean,
 ) {

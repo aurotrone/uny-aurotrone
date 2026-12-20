@@ -34,7 +34,7 @@ import {
   updateGitRelease,
   runCommandWithTimeout,
 } from "./update-cli-modules.test-support.js";
-import { writeOPackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
 import * as channelConfig from "./update-cli/update-command-config.js";
 import * as legacyTarget from "./update-cli/update-command-target.js";
 
@@ -54,15 +54,15 @@ describe("update-cli", () => {
   it.each([
     {
       name: "explicit git package spec",
-      tag: "github:o/o#main",
+      tag: "github:aurotrone/aurotrone#main",
       packageSpec: undefined,
-      expectedSpec: "github:o/o#main",
+      expectedSpec: "github:aurotrone/aurotrone#main",
     },
     {
       name: "AUROTRONE_UPDATE_PACKAGE_SPEC override",
       tag: "latest",
-      packageSpec: "http://10.211.55.2:8138/o-next.tgz",
-      expectedSpec: "http://10.211.55.2:8138/o-next.tgz",
+      packageSpec: "http://10.211.55.2:8138/aurotrone-next.tgz",
+      expectedSpec: "http://10.211.55.2:8138/aurotrone-next.tgz",
     },
   ] as const)(
     "forwards $name to the release update owner",
@@ -155,7 +155,7 @@ describe("update-cli", () => {
   });
 
   it("refuses --tag main without replacing the last real update with a failed preview", async () => {
-    mockPackageInstallStatus(createCaseDir("o-update-main-refusal"));
+    mockPackageInstallStatus(createCaseDir("aurotrone-update-main-refusal"));
     const previous = createUpdateRun({ trigger: "cli" });
     finishUpdateRun(previous.runId, { status: "succeeded" });
 
@@ -197,14 +197,14 @@ describe("update-cli", () => {
   });
 
   it("retains the exact package and launchers for explicit rollback after managed Doctor fails", async () => {
-    const tempDir = tempDirs.make("o-update-managed-backup-");
+    const tempDir = tempDirs.make("aurotrone-update-managed-backup-");
     const { nodeModules, pkgRoot, entryPath } = await setupInstalledPackageAtNodeModules(
       path.join(tempDir, "lib", "node_modules"),
     );
     const candidateVersion = "2026.5.14";
     const packageEntry = path.join(pkgRoot, "dist", "index.js");
     const launcherDir = path.join(tempDir, "bin");
-    const launcherNames = ["aurotrone", "o.cmd", "o.ps1"];
+    const launcherNames = ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"];
     await fs.writeFile(packageEntry, "old package entry\n", "utf8");
     await fs.mkdir(launcherDir, { recursive: true });
     await Promise.all(
@@ -238,7 +238,7 @@ describe("update-cli", () => {
       if (argv[0] === "npm" && argv[1] === "i" && argv.includes("--prefix")) {
         const stagePrefix = requireValue(argv[argv.indexOf("--prefix") + 1], "staged prefix");
         const stageRoot = path.join(stagePrefix, "lib", "node_modules", "aurotrone");
-        await writeOPackageFixture(stageRoot, candidateVersion, {
+        await writeAurotronePackageFixture(stageRoot, candidateVersion, {
           entrySource: "candidate package entry\n",
           inventory: true,
         });
@@ -341,10 +341,10 @@ describe("update-cli", () => {
     expect(
       (await fs.readdir(nodeModules)).filter((entry) =>
         [
-          ".o.update-stage-",
-          ".o.package-backup-",
+          ".aurotrone.update-stage-",
+          ".aurotrone.package-backup-",
           ".aurotrone-package-backup-",
-          ".o.shim-backup-",
+          ".aurotrone.shim-backup-",
           ".aurotrone-shim-backup-",
         ].some((prefix) => entry.startsWith(prefix)),
       ),

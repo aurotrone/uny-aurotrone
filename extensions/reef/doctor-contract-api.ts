@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   archiveLegacyStateSource,
   decodeUtf8Input,
   Utf8InputError,
   type PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import {
   parseReefRelayUrl,
@@ -89,7 +89,7 @@ type ConfiguredReefIdentityBinding =
   | { status: "invalid" }
   | { status: "valid"; binding: ReefIdentityBinding };
 
-function configuredReefIdentityBinding(cfg: OConfig): ConfiguredReefIdentityBinding {
+function configuredReefIdentityBinding(cfg: AurotroneConfig): ConfiguredReefIdentityBinding {
   const reef = cfg.channels?.reef;
   if (!isRecord(reef) || !Object.hasOwn(reef, "handle") || reef.handle === undefined) {
     return { status: "absent" };
@@ -110,7 +110,7 @@ function configuredReefIdentityBinding(cfg: OConfig): ConfiguredReefIdentityBind
   };
 }
 
-function inspectLegacyReefFriends(cfg: OConfig) {
+function inspectLegacyReefFriends(cfg: AurotroneConfig) {
   const reef = cfg.channels?.reef;
   if (!isRecord(reef) || !Object.hasOwn(reef, "friends")) {
     return null;

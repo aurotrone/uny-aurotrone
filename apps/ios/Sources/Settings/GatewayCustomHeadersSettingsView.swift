@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// Per-gateway custom header editor for gateways behind authenticating reverse proxies
@@ -24,8 +24,8 @@ struct GatewayCustomHeadersSettingsView: View {
             if self.saveFailed {
                 Section {
                     Text("Couldn’t save custom headers. Check for a conflicting proxy login, then try again.")
-                        .font(OType.footnote)
-                        .foregroundStyle(OBrand.danger)
+                        .font(AurotroneType.footnote)
+                        .foregroundStyle(AurotroneBrand.danger)
                 }
             }
             if !self.entries.isEmpty {
@@ -33,14 +33,14 @@ struct GatewayCustomHeadersSettingsView: View {
                     ForEach(self.$entries) { $entry in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(GatewayCustomHeaderNames.displayName(for: entry.name))
-                                .font(OType.subheadSemiBold)
+                                .font(AurotroneType.subheadSemiBold)
                             self.headerValueField("Value", text: $entry.value)
                         }
                     }
                     .onDelete { self.entries.remove(atOffsets: $0) }
                 } header: {
                     Text("Headers")
-                        .font(OType.captionSemiBold)
+                        .font(AurotroneType.captionSemiBold)
                 } footer: {
                     // Keep the extraction key contiguous for the native localization inventory.
                     // swiftlint:disable line_length
@@ -48,7 +48,7 @@ struct GatewayCustomHeadersSettingsView: View {
                         String(
                             localized:
                             "Sent over trusted TLS connections to this Gateway, including Share extension delivery. Reconnect Aurotrone after changes to update Share access."))
-                        .font(OType.caption)
+                        .font(AurotroneType.caption)
                     // swiftlint:enable line_length
                 }
             }
@@ -57,9 +57,9 @@ struct GatewayCustomHeadersSettingsView: View {
                 SettingsInputRow("Header name") {
                     TextField(
                         text: self.$newName,
-                        prompt: Text("e.g. CF-Access-Client-Id").font(OType.body))
+                        prompt: Text("e.g. CF-Access-Client-Id").font(AurotroneType.body))
                     {
-                        Text("Header name").font(OType.body)
+                        Text("Header name").font(AurotroneType.body)
                     }
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -70,7 +70,7 @@ struct GatewayCustomHeadersSettingsView: View {
                 } label: {
                     Label {
                         Text("Add Header")
-                            .font(OType.subheadSemiBold)
+                            .font(AurotroneType.subheadSemiBold)
                     } icon: {
                         Image(systemName: "plus")
                     }
@@ -78,16 +78,16 @@ struct GatewayCustomHeadersSettingsView: View {
                 .disabled(!self.canAddEntry)
             } header: {
                 Text("Add Header")
-                    .font(OType.captionSemiBold)
+                    .font(AurotroneType.captionSemiBold)
             } footer: {
                 Text(self.addFooterText)
-                    .font(OType.caption)
+                    .font(AurotroneType.caption)
             }
         }
         .navigationTitle("Custom Headers")
         .toolbar {
             EditButton()
-                .font(OType.subheadSemiBold)
+                .font(AurotroneType.subheadSemiBold)
         }
         .onAppear(perform: self.loadOnce)
         .onChange(of: self.entries) { _, _ in
@@ -162,8 +162,8 @@ struct GatewayCustomHeadersSettingsView: View {
 
     private func headerValueField(_ title: LocalizedStringKey, text: Binding<String>) -> some View {
         SettingsInputRow(title) {
-            SecureField(text: text, prompt: Text(verbatim: "—").font(OType.body)) {
-                Text(title).font(OType.body)
+            SecureField(text: text, prompt: Text(verbatim: "—").font(AurotroneType.body)) {
+                Text(title).font(AurotroneType.body)
             }
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()

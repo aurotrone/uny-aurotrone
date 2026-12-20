@@ -9,7 +9,7 @@ import {
 import { stripRuntimeOnlySessionSkillsFields } from "../config/sessions/store-entry-shape.js";
 import { resolveAllAgentSessionStoreCandidateTargetsSync } from "../config/sessions/targets.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
@@ -31,13 +31,13 @@ import {
   createLegacyStateMigrationStepReceipt,
   DoctorStateMigrationRefusalError,
 } from "../infra/state-migrations.messages.js";
-import { AgentDatabaseMaintenanceRequiredError } from "../state/o-agent-db-maintenance-authority.js";
-import { OAgentDatabaseMediaMigrationRequiredError } from "../state/o-agent-db-migration-required.js";
+import { AgentDatabaseMaintenanceRequiredError } from "../state/aurotrone-agent-db-maintenance-authority.js";
+import { AurotroneAgentDatabaseMediaMigrationRequiredError } from "../state/aurotrone-agent-db-migration-required.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  isOAgentDatabaseOpen,
-} from "../state/o-agent-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  isAurotroneAgentDatabaseOpen,
+} from "../state/aurotrone-agent-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 import type { DoctorSqliteMaintenanceAuthority } from "./doctor-sqlite-maintenance-lock.js";
@@ -77,7 +77,7 @@ export function repairCanonicalSessionResolvedSkills(params: CanonicalSessionRep
 }
 
 type SessionEntryRepairParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   targets?: readonly ExistingAgentDatabaseTarget[];
   registeredDatabases?: readonly { agentId: string; path: string }[];
@@ -186,7 +186,7 @@ async function prepareSessionEntryRepairs(params: PreparedSessionEntryRepairPara
               (error instanceof StartupMaintenanceRequiredError &&
                 error.kind === "state-migrations") ||
               error instanceof AgentDatabaseMaintenanceRequiredError ||
-              error instanceof OAgentDatabaseMediaMigrationRequiredError)))
+              error instanceof AurotroneAgentDatabaseMediaMigrationRequiredError)))
       ) {
         const owner = params.deferToMediaPreparation
           ? "media database preparation"
@@ -220,7 +220,7 @@ async function prepareSessionEntryRepairs(params: PreparedSessionEntryRepairPara
     async apply(assertCurrent?: (target: ExistingAgentDatabaseTarget) => void): Promise<number> {
       let repaired = 0;
       for (const { target, scope, sessionKeys, identity } of pending) {
-        const wasOpen = isOAgentDatabaseOpen(target.sqlitePath);
+        const wasOpen = isAurotroneAgentDatabaseOpen(target.sqlitePath);
         try {
           repaired += rewriteDoctorSessionEntries({
             scope,
@@ -238,7 +238,7 @@ async function prepareSessionEntryRepairs(params: PreparedSessionEntryRepairPara
           });
         } finally {
           if (!wasOpen) {
-            await closeOAgentDatabaseByPathAsync(target.sqlitePath);
+            await closeAurotroneAgentDatabaseByPathAsync(target.sqlitePath);
           }
         }
       }
@@ -269,7 +269,7 @@ function needsLegacySessionEntryRepair(entry: Record<string, unknown>): boolean 
 
 export async function repairLegacySessionEntryStates(params: {
   apply: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   authority?: DoctorSqliteMaintenanceAuthority;
   targets?: readonly ExistingAgentDatabaseTarget[];
@@ -384,7 +384,7 @@ export async function repairLegacySessionEntryStates(params: {
       );
       return report;
     };
-    const maintenance = getODatabaseMaintenanceScope();
+    const maintenance = getAurotroneDatabaseMaintenanceScope();
     const authority =
       params.authority ??
       (maintenance?.ownsSchemaMaintenance

@@ -4,7 +4,7 @@ import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 
 const sqliteTranscriptArchiveWorkerQueue = resolveGlobalSingleton(
-  Symbol.for("o.sqliteTranscriptArchiveWorkerQueue"),
+  Symbol.for("aurotrone.sqliteTranscriptArchiveWorkerQueue"),
   () => ({ queue: new KeyedAsyncQueue(), pending: 0 }),
 );
 const SQLITE_TRANSCRIPT_ARCHIVE_WORKER_QUEUE_KEY = "lifecycle-archive";

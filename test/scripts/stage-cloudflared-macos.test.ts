@@ -16,7 +16,7 @@ it
   .each(["arm64", "x86_64", "wrong-architecture", "wrong-checksum"])(
   "verifies cached and downloaded payloads before staging: %s",
   async (scenario) => {
-    const root = tempDirs.make("o-cloudflared-stage-");
+    const root = tempDirs.make("aurotrone-cloudflared-stage-");
     const write = (relative: string, content: string | Buffer, mode = 0o644) => {
       const absolute = path.join(root, relative);
       mkdirSync(path.dirname(absolute), { recursive: true });

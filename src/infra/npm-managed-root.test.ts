@@ -8,7 +8,7 @@ import { npmCommandArgs } from "../test-utils/npm-command.js";
 import {
   listMissingRequiredPlatformPackages,
   readManagedNpmRootInstalledDependency,
-  readOManagedNpmRootOverrides,
+  readAurotroneManagedNpmRootOverrides,
   syncManagedNpmRootPeerDependencies,
   upsertManagedNpmRootDependency,
 } from "./npm-managed-root.js";
@@ -18,7 +18,7 @@ import {
   useManagedNpmRootFixture,
   writeFixtureJson,
 } from "./npm-managed-root.test-support.js";
-import * as oRoot from "./o-root.js";
+import * as aurotroneRoot from "./aurotrone-root.js";
 
 const makeTempRoot = useManagedNpmRootFixture();
 afterEach(() => vi.restoreAllMocks());
@@ -300,8 +300,8 @@ describe("managed npm root", () => {
       ].join("\n"),
     );
 
-    vi.spyOn(oRoot, "resolveOPackageRootSync").mockReturnValue(packageRoot);
-    await expect(readOManagedNpmRootOverrides()).resolves.toEqual({
+    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootSync").mockReturnValue(packageRoot);
+    await expect(readAurotroneManagedNpmRootOverrides()).resolves.toEqual({
       "range-target@>1": "2.0.0",
       "managed-runtime": "3.1024.0",
       nested: {
@@ -352,7 +352,7 @@ describe("managed npm root", () => {
           version: "1.0.0",
         },
         "node_modules/new-peer": { peer: true, version: "2.1.0" },
-        "node_modules/o": { peer: true, version: "2026.5.12" },
+        "node_modules/aurotrone": { peer: true, version: "2026.5.12" },
         "node_modules/plugin": {
           peerDependencies: {
             "existing-root": "^1.0.0",
@@ -531,7 +531,7 @@ describe("managed npm root", () => {
     }).mockResolvedValueOnce({
       ...successfulSpawn,
       code: 1,
-      stderr: "npm ERR! notarget No matching version found for o@2026.5.99-beta.1",
+      stderr: "npm ERR! notarget No matching version found for aurotrone@2026.5.99-beta.1",
     });
 
     await expect(

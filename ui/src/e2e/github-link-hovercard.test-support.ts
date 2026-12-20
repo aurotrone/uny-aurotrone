@@ -4,9 +4,9 @@ import type { ControlUiLinkReaderPreview } from "../../../src/shared/control-ui-
 
 export const pullPreviewResponse = {
   url: "https://github.com/aurotrone/aurotrone/pull/99816",
-  subtitle: "o/o #99816",
-  author: "aarav",
-  authorUrl: "https://github.com/aarav",
+  subtitle: "aurotrone/aurotrone #99816",
+  author: "aurotrone",
+  authorUrl: "https://github.com/aurotrone",
   coAuthors: ["ada", "mira", "lin"].map((name) => ({
     name,
     imageUrl:

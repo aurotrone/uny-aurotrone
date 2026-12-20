@@ -79,7 +79,7 @@ import {
   validateQualificationBaselines,
 } from "./lib/release-upgrade-baseline.mjs";
 import { classifyReleaseTrain, parseReleaseVersion } from "./lib/release-version.mjs";
-import { validateActiveExtendedStableLine } from "./o-npm-extended-stable-release.mjs";
+import { validateActiveExtendedStableLine } from "./aurotrone-npm-extended-stable-release.mjs";
 import { validatePackageSourceRef } from "./package-source-preflight.mjs";
 import {
   validateCandidateActorPermissionWithGithub,
@@ -94,14 +94,14 @@ import { MACOS_INFO_PLIST } from "./release-version.ts";
 
 export { dispatchInputsDigest } from "./lib/full-release-dispatch-request.mts";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const WORKFLOW = "full-release-validation.yml";
 const TRUSTED_WORKFLOW_PATH = `.github/workflows/${WORKFLOW}`;
 const RELEASE_ISOLATION_TOOLING_CONTRACT = "2";
 const RELEASE_ISOLATION_TOOLING_CONTRACT_ENV = "RELEASE_ISOLATION_TOOLING_CONTRACT";
 const RELEASE_EVIDENCE_VERIFIER_PATHS = [
   "scripts/release-ci-summary.mjs",
-  ".agents/skills/release-o-ci/scripts/release-ci-summary.mjs",
+  ".agents/skills/release-aurotrone-ci/scripts/release-ci-summary.mjs",
 ];
 const GH_READ_TIMEOUT_MS = 60_000;
 export const FULL_RELEASE_WAIT_TIMEOUT_MINUTES = 720;
@@ -112,8 +112,8 @@ const FULL_RELEASE_WITNESS_QUEUE_WAIT_MS = 3 * 60 * 60_000;
 const ACTIVE_RUN_STATUSES = new Set(["requested", "queued", "pending", "waiting", "in_progress"]);
 const RELEASE_DECISION_FILE = "full-release-decision.json";
 const GH_NO_CACHE_HEADER = "Cache-Control: max-age=0";
-const ADMISSION_WORKFLOW = "o-release-prepare.yml";
-const WITNESS_KIND = "o.full-release-dispatch-inputs/v1";
+const ADMISSION_WORKFLOW = "aurotrone-release-prepare.yml";
+const WITNESS_KIND = "aurotrone.full-release-dispatch-inputs/v1";
 const WITNESS_FILE = "dispatch-inputs.json";
 const MAX_WITNESS_ARCHIVE_BYTES = 256 * 1024;
 const MAX_LOCAL_COMMAND_OUTPUT_BYTES = 256 * 1024 * 1024;
@@ -790,7 +790,7 @@ function resolveTargetSha(requestedSha: string, targetRef: string) {
 }
 
 function preflightTargetShaFetch(targetSha: string) {
-  const directory = mkdtempSync(join(tmpdir(), "o-release-fetch-"));
+  const directory = mkdtempSync(join(tmpdir(), "aurotrone-release-fetch-"));
   try {
     run("git", ["-C", directory, "init", "-q"]);
     const result = runStatus(
@@ -910,9 +910,9 @@ function validatePublishCandidateChangelog(
     `v${targetVersion}`;
   try {
     let currentLatest: string | undefined;
-    if (selection?.publishAurotroneNpm && selection.npmDistTag === "latest") {
+    if (selection?.publishOpenauroNpm && selection.npmDistTag === "latest") {
       const latest: unknown = JSON.parse(
-        run("npm", ["view", "o@latest", "version", "--json", "--silent", "--prefer-online"]),
+        run("npm", ["view", "aurotrone@latest", "version", "--json", "--silent", "--prefer-online"]),
       );
       const latestVersion = resolveNpmJsonString(latest);
       requireDispatch(
@@ -1980,7 +1980,7 @@ function readReleaseDecisionArtifact(
     options,
   ) => runGhStatus(args, options),
 ) {
-  const downloadDir = mkdtempSync(join(tmpdir(), "o-release-decision-"));
+  const downloadDir = mkdtempSync(join(tmpdir(), "aurotrone-release-decision-"));
   try {
     const result = runStatusImpl(
       "gh",
@@ -2350,7 +2350,7 @@ function previewEvidenceReuse({
   verifierRef: string;
   quiet?: boolean;
 }): string | undefined {
-  const root = mkdtempSync(join(tmpdir(), "o-release-reuse-preview-"));
+  const root = mkdtempSync(join(tmpdir(), "aurotrone-release-reuse-preview-"));
   try {
     const { laneInputs, ...intent } = dispatchEnvelopeFromInputs(selection.inputs);
     const inputs: Record<string, string> = {
@@ -2464,7 +2464,7 @@ function verifyReleaseEvidence(
   trustedWorkflowRef: string,
   buildOnly = false,
 ) {
-  const verifierWorktree = mkdtempSync(join(tmpdir(), "o-release-verifier-"));
+  const verifierWorktree = mkdtempSync(join(tmpdir(), "aurotrone-release-verifier-"));
   try {
     run("git", ["worktree", "add", "--detach", verifierWorktree, workflowSha], {
       stdio: ["ignore", "ignore", "inherit"],
@@ -2704,7 +2704,7 @@ async function main() {
           });
     requireDispatch(
       selectedBaselines.upgradeSurvivorBaselines.every((spec: string) =>
-        publishedVersions.includes(spec.slice("o@".length)),
+        publishedVersions.includes(spec.slice("aurotrone@".length)),
       ),
       "Selected qualification baselines must be published stable predecessors",
     );
@@ -3022,7 +3022,7 @@ async function executeFrozenDispatch(options: {
             Buffer.byteLength(JSON.stringify(selection.wireInputs)) <= 65_535,
           "Dispatch payload exceeds its byte limit",
         );
-        payloadDirectory = mkdtempSync(join(tmpdir(), "o-release-dispatch-payload-"));
+        payloadDirectory = mkdtempSync(join(tmpdir(), "aurotrone-release-dispatch-payload-"));
         payloadPath = join(payloadDirectory, "dispatch.json");
         writeFileSync(payloadPath, payload, { flag: "wx", mode: 0o600 });
       }

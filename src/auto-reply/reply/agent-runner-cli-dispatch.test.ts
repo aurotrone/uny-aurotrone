@@ -394,7 +394,7 @@ describe("clearCliSessionInStore", () => {
     "clears active and stored entries only for a %s owner",
     async (owner) => {
       const activeEntry = {
-        sessionId: "o-active",
+        sessionId: "aurotrone-active",
         updatedAt: 1,
         cliSessionBindings: { "claude-cli": { sessionId: "stale-session" } },
         cliSessionIds: { "claude-cli": "stale-session" },
@@ -449,7 +449,7 @@ describe("clearCliSessionInStore", () => {
 
   it("does not clear a replacement binding adopted by another turn", async () => {
     const entry = {
-      sessionId: "o-active",
+      sessionId: "aurotrone-active",
       updatedAt: 1,
       cliSessionBindings: { "claude-cli": { sessionId: "replacement-session" } },
       cliSessionIds: { "claude-cli": "replacement-session" },

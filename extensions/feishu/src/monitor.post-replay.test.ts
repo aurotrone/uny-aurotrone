@@ -5,11 +5,11 @@ import { EventDispatcher } from "@larksuiteoapi/node-sdk";
 import {
   createChannelIngressQueueForTests,
   observeChannelIngressQueueWrite,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { resolveFeishuAccount } from "./accounts.js";
 import { feishuDedupeState } from "./dedup-state.js";
@@ -24,7 +24,7 @@ import {
 } from "./test-support/lifecycle-test-support.js";
 
 it("suppresses rich-post transport twins and retained legacy records without blocking a different post", async () => {
-  await withOTestState({ label: "feishu-post-replay" }, async (state) => {
+  await withAurotroneTestState({ label: "feishu-post-replay" }, async (state) => {
     resetFeishuLifecycleTestMocks();
     const mocks = getFeishuLifecycleTestMocks();
     const cfg = createFeishuLifecycleConfig({
@@ -71,7 +71,7 @@ it("suppresses rich-post transport twins and retained legacy records without blo
     });
     const legacy = { messageId: "om-legacy", namespace: "test" };
     expect(await finalizeFeishuMessageProcessing(legacy)).toBe(true);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     feishuDedupeState.reset();
     expect(await hasProcessedFeishuMessage("om-legacy", "test")).toBe(true);
     const monitor = monitorSingleAccount({
@@ -141,7 +141,7 @@ it("suppresses rich-post transport twins and retained legacy records without blo
     } finally {
       controller.abort();
       await monitor;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       feishuDedupeState.reset();
       vi.restoreAllMocks();
     }

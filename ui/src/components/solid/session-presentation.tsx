@@ -44,7 +44,7 @@ function SessionAttentionIcon(props: { attention: SidebarSessionAttention; size:
   return (
     <Show when={props.attention.kind !== "none"}>
       {}
-      <o-tooltip
+      <aurotrone-tooltip
         prop:content={parts().preview ? "" : parts().status}
         prop:placement="right"
         open-on-click
@@ -82,7 +82,7 @@ function SessionAttentionIcon(props: { attention: SidebarSessionAttention; size:
             </Show>
           </span>
         </Show>
-      </o-tooltip>
+      </aurotrone-tooltip>
     </Show>
   );
 }
@@ -161,9 +161,9 @@ export function SessionGlyph(props: {
   );
   return (
     <Show when={props.running && props.runningLabel} fallback={glyph()}>
-      <o-tooltip prop:content={props.runningLabel} prop:describe={false}>
+      <aurotrone-tooltip prop:content={props.runningLabel} prop:describe={false}>
         {glyph()}
-      </o-tooltip>
+      </aurotrone-tooltip>
     </Show>
   );
 }
@@ -235,11 +235,11 @@ export function SidebarSessionSubtitle(props: ReturnType<typeof resolveSidebarSe
   return (
     <Show when={props.subtitle}>
       <Show when={props.toolName}>
-        <o-tooltip prop:content={label()} prop:describe={false}>
+        <aurotrone-tooltip prop:content={label()} prop:describe={false}>
           <span class="sidebar-session-tool" role="img" aria-label={label()}>
             <Icon name={resolveToolDisplayIcon(props.toolName ?? "")} />
           </span>
-        </o-tooltip>
+        </aurotrone-tooltip>
       </Show>
       <span
         class={[

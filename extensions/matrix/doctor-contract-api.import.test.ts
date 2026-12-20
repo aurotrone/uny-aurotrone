@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreV2ForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   accountStorageRoot,
@@ -31,7 +31,7 @@ const failImport = vi.hoisted(() => (name: string): never => {
 vi.mock("matrix-js-sdk/lib/matrix.js", () => failImport("Matrix SDK"));
 vi.mock("fake-indexeddb", () => failImport("IndexedDB"));
 // mock-isolation: These migration cases must fail if schema repair is loaded.
-vi.mock("o/plugin-sdk/doctor-repair-runtime", () => failImport("Schema repair"));
+vi.mock("aurotrone/plugin-sdk/doctor-repair-runtime", () => failImport("Schema repair"));
 // mock-isolation: These migration cases must not initialize the Matrix client storage runtime.
 vi.mock("./src/matrix/client/storage.js", () => failImport("Client storage"));
 // mock-isolation: These migration cases must not resolve account topology.
@@ -175,7 +175,7 @@ it.each([true, false])(
       );
       expect(() => getMatrixRuntime()).toThrow("Matrix runtime not initialized");
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   },
 );

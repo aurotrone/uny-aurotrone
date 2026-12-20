@@ -1,5 +1,5 @@
 import type { AgentPromptSurfaceKind } from "../plugins/types.js";
-import { buildOToolFallbackText } from "./prompt-surface.js";
+import { buildAurotroneToolFallbackText } from "./prompt-surface.js";
 import { AUTOMATIONS_TOOL_NAME } from "./tools/automations-tool-name.js";
 
 type SystemPromptToolListParams = {
@@ -107,7 +107,7 @@ export function buildSystemPromptToolingSection(params: {
           "Tools allowed by policy. Call each by its exact name.",
           toolLines.length > 0
             ? toolLines.join("\n")
-            : buildOToolFallbackText({
+            : buildAurotroneToolFallbackText({
                 surface: promptSurface,
               }),
           ...(toolSchemaDirectoryPrompt
@@ -129,7 +129,7 @@ export function buildSystemPromptToolingSection(params: {
       : []),
     ...(params.webSearchUnconfigured && !availableTools.has("web_search")
       ? [
-          "`web_search` is unavailable until web search is configured: `aurotrone configure --section web` or Settings → Ask O.",
+          "`web_search` is unavailable until web search is configured: `aurotrone configure --section web` or Settings → Ask Aurotrone.",
         ]
       : []),
   ];

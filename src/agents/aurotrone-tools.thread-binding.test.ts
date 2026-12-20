@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import { resolveRuntimeChannelPromptContext } from "./runtime-capabilities.js";
 
 describe("registered sessions_spawn binding discovery", () => {
@@ -25,7 +25,7 @@ describe("registered sessions_spawn binding discovery", () => {
       ]),
     );
     const config = { session: { threadBindings: { enabled: true, spawnSessions: true } } };
-    const tool = createOTools({
+    const tool = createAurotroneTools({
       agentChannel: "binding-chat",
       config,
       disableMessageTool: true,

@@ -4,18 +4,18 @@ trap "" PIPE
 export TERM=xterm-256color
 export NO_COLOR=1
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 
 source scripts/e2e/lib/release-scenarios/setup.sh
-export OPENAI_API_KEY="sk-o-release-media-memory"
+export OPENAI_API_KEY="sk-aurotrone-release-media-memory"
 export AUROTRONE_QA_ALLOW_LOCAL_IMAGE_PROVIDER=1
 
 PORT="18789"
 MOCK_PORT="44200"
 SUCCESS_MARKER="AUROTRONE_E2E_OK_MEDIA_MEMORY"
 MEMORY_MARKER="release-media-memory-saffron-$(date +%s)"
-media_root="$(mktemp -d /tmp/o-release-media-memory.XXXXXX)"
-o_release_scenario_logs \
+media_root="$(mktemp -d /tmp/aurotrone-release-media-memory.XXXXXX)"
+aurotrone_release_scenario_logs \
   INSTALL_LOG "$media_root/install.log" \
   ONBOARD_LOG "$media_root/onboard.log" \
   ENV_LOG "$media_root/env.log" \
@@ -41,8 +41,8 @@ export SUCCESS_MARKER MOCK_REQUEST_LOG
 mock_pid=""
 gateway_pid=""
 cleanup() {
-  o_e2e_terminate_gateways "${gateway_pid:-}"
-  o_e2e_stop_process "${mock_pid:-}"
+  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
+  aurotrone_e2e_stop_process "${mock_pid:-}"
   if [ -n "${media_root:-}" ]; then
     rm -rf "$media_root"
   fi
@@ -52,14 +52,14 @@ trap cleanup EXIT
 dump_debug_logs() {
   local status="$1"
   echo "release media memory failed with exit code $status" >&2
-  o_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}"
+  aurotrone_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}"
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
-o_e2e_install_package "$INSTALL_LOG"
+aurotrone_e2e_install_package "$INSTALL_LOG"
 command -v aurotrone >/dev/null
-package_root="$(o_e2e_package_root)"
-entry="$(o_e2e_package_entrypoint "$package_root")"
+package_root="$(aurotrone_e2e_package_root)"
+entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
 {
   printf 'aurotrone=%s\n' "$(command -v aurotrone)"
   printf 'package_root=%s\n' "$package_root"
@@ -69,16 +69,16 @@ entry="$(o_e2e_package_entrypoint "$package_root")"
   printf 'AUROTRONE_STATE_DIR=%s\n' "$AUROTRONE_STATE_DIR"
   printf 'AUROTRONE_CONFIG_PATH=%s\n' "$AUROTRONE_CONFIG_PATH"
 } >"$ENV_LOG"
-o_e2e_enable_o_cli_timeout
+aurotrone_e2e_enable_aurotrone_cli_timeout
 (
   cd "$package_root/dist/extensions/memory-core"
   find . -type f | sed 's#^\./##' | sort
 ) >"$PACKAGE_FILES_LOG"
 
-mock_pid="$(o_e2e_start_mock_openai "$MOCK_PORT" "$MOCK_OPENAI_LOG")"
-o_e2e_wait_mock_openai "$MOCK_PORT"
+mock_pid="$(aurotrone_e2e_start_mock_openai "$MOCK_PORT" "$MOCK_OPENAI_LOG")"
+aurotrone_e2e_wait_mock_openai "$MOCK_PORT"
 
-o_release_onboard "$PORT" aurotrone >"$ONBOARD_LOG" 2>&1
+aurotrone_release_onboard "$PORT" aurotrone >"$ONBOARD_LOG" 2>&1
 cp "$AUROTRONE_CONFIG_PATH" "$CONFIG_JSON"
 aurotrone plugins list --json >"$PLUGINS_JSON" 2>"$PLUGINS_STDERR_LOG"
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains "$PLUGINS_JSON" memory-core

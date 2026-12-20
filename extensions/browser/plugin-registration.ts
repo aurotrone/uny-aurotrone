@@ -1,21 +1,21 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createLazyRuntimeSurface } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeSurface } from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
   AnyAgentTool,
-  OPluginApi,
-  OPluginGatewayEvents,
-  OPluginNodeHostCommand,
-  OPluginSecurityAuditCollector,
-  OPluginService,
-  OPluginToolContext,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginApi,
+  AurotronePluginGatewayEvents,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginSecurityAuditCollector,
+  AurotronePluginService,
+  AurotronePluginToolContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   getPluginRuntimeGatewayRequestScope,
   startLazyPluginServiceModule,
   type LazyPluginServiceHandle,
-} from "o/plugin-sdk/plugin-runtime";
-import { normalizeAgentId, parseAgentSessionKey } from "o/plugin-sdk/routing";
-import { createSubsystemLogger, isTruthyEnvValue } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/plugin-runtime";
+import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { createSubsystemLogger, isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
 import { registerBrowserCliMetadata } from "./cli-metadata.js";
 import {
   BROWSER_REQUEST_GATEWAY_METHOD,
@@ -78,7 +78,7 @@ type BrowserToolOptions = NonNullable<
 
 function createLazyBrowserTool(
   opts?: BrowserToolOptions,
-  config?: OPluginToolContext["runtimeConfig"],
+  config?: AurotronePluginToolContext["runtimeConfig"],
 ): AnyAgentTool {
   const { binding, capabilities, metadata } = createBrowserToolDefinition(opts, () => config);
   return {
@@ -95,7 +95,7 @@ function createLazyBrowserTool(
   };
 }
 
-function createBrowserToolOptions(ctx: OPluginToolContext): BrowserToolOptions {
+function createBrowserToolOptions(ctx: AurotronePluginToolContext): BrowserToolOptions {
   const mediaChannel = ctx.deliveryContext?.channel ?? ctx.messageChannel;
   const mediaChatType = deriveChatTypeFromSessionKey(ctx.sessionKey);
   return {
@@ -154,7 +154,7 @@ export const browserPluginReload = {
   ],
 };
 
-function createBrowserProxyNodeHostCommand(command: string): OPluginNodeHostCommand {
+function createBrowserProxyNodeHostCommand(command: string): AurotronePluginNodeHostCommand {
   return {
     command,
     cap: "browser",
@@ -183,12 +183,12 @@ function createBrowserProxyNodeHostCommand(command: string): OPluginNodeHostComm
   };
 }
 
-export const browserPluginNodeHostCommands: OPluginNodeHostCommand[] = [
+export const browserPluginNodeHostCommands: AurotronePluginNodeHostCommand[] = [
   createBrowserProxyNodeHostCommand(BROWSER_PROXY_COMMAND),
   createBrowserProxyNodeHostCommand(BROWSER_PROXY_UPLOAD_COMMAND),
 ];
 
-export const browserSecurityAuditCollectors: OPluginSecurityAuditCollector[] = [
+export const browserSecurityAuditCollectors: AurotronePluginSecurityAuditCollector[] = [
   async (ctx) => {
     const { collectBrowserSecurityAuditFindings } = await loadBrowserRegistrationRuntimeModule();
     return collectBrowserSecurityAuditFindings(ctx);
@@ -196,7 +196,7 @@ export const browserSecurityAuditCollectors: OPluginSecurityAuditCollector[] = [
 ];
 
 function bindBrowserDashboardEvents(
-  events: OPluginGatewayEvents,
+  events: AurotronePluginGatewayEvents,
   onWarn: (message: string) => void,
 ): () => Promise<void> {
   const runtime = getBrowserStateRuntime();
@@ -300,7 +300,7 @@ function bindBrowserDashboardEvents(
 
 function createLazyBrowserPluginService(
   runtime: ReturnType<typeof initializeBrowserSessionTabStore>,
-): OPluginService {
+): AurotronePluginService {
   let handle: LazyPluginServiceHandle | null = null;
   let stopDashboardEvents: (() => Promise<void>) | undefined;
   let stopTabCleanup: (() => Promise<void>) | undefined;
@@ -379,7 +379,7 @@ function createLazyBrowserPluginService(
   };
 }
 
-export function registerBrowserPlugin(api: OPluginApi) {
+export function registerBrowserPlugin(api: AurotronePluginApi) {
   const runtime = initializeBrowserSessionTabStore(api.runtime);
   api.session.controls.registerControlUiDescriptor({
     id: "dashboard",
@@ -439,7 +439,7 @@ export function registerBrowserPlugin(api: OPluginApi) {
   );
   api.lifecycle.onDispose?.(releaseImportStateStore);
   api.registerTool(
-    (ctx: OPluginToolContext) => {
+    (ctx: AurotronePluginToolContext) => {
       const config = ctx.getRuntimeConfig?.() ?? ctx.runtimeConfig ?? ctx.config;
       return createLazyBrowserTool(
         { ...createBrowserToolOptions(ctx), decisions: api.runtime.decisions },

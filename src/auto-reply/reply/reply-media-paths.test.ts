@@ -264,8 +264,8 @@ it("drops managed outbound media symlinks escaping the shared media root without
   if (process.platform === "win32") {
     return;
   }
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-reply-media-state-"));
-  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-reply-media-outside-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-reply-media-state-"));
+  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-reply-media-outside-"));
   const outsideFile = path.join(outsideDir, "secret.png");
   const symlinkPath = path.join(stateDir, "media", "outbound", "linked-secret.png");
   try {

@@ -10,15 +10,15 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const WORKFLOW_CASES = (
   [
     ["ios", "apps/ios/Sources/Test.swift"],
-    ["macos", "apps/macos/Sources/O/Test.swift"],
-    ["shared-okit", "apps/shared/OKit/Sources/OKit/Test.swift"],
+    ["macos", "apps/macos/Sources/Aurotrone/Test.swift"],
+    ["shared-aurotronekit", "apps/shared/AurotroneKit/Sources/AurotroneKit/Test.swift"],
   ] as const
 ).map(([name, scopedPath]) =>
   Object.assign(
     { name, scopedPath },
     compileScopeWorkflow(
       ".github/workflows/macos-periphery.yml",
-      name === "ios" ? "ios-scan" : name === "shared-okit" ? "shared-scan" : "should-scan",
+      name === "ios" ? "ios-scan" : name === "shared-aurotronekit" ? "shared-scan" : "should-scan",
     ),
   ),
 );
@@ -143,7 +143,7 @@ async function runScope(
 }
 
 function makeRepo() {
-  const root = tempDirs.make("o-periphery-");
+  const root = tempDirs.make("aurotrone-periphery-");
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
   const write = (relativePath: string, contents: string) => {
@@ -157,7 +157,7 @@ function makeRepo() {
   };
   git("init", "--initial-branch=main");
   git("config", "user.name", "Aurotrone Test");
-  git("config", "user.email", "o-test@example.com");
+  git("config", "user.email", "aurotrone-test@example.com");
   write(manifest, readFileSync(manifest, "utf8"));
   return { root, git, write, commit };
 }
@@ -243,7 +243,7 @@ it("keeps app, shared-only and iOS-only admission independent in the canonical g
     const shared = fixture === sharedWorkflow;
     const ios = fixture.name === "ios";
     await expect(
-      runScope(fixture, { files: ["apps/shared/OKit/Sources/Shared.swift"] }),
+      runScope(fixture, { files: ["apps/shared/AurotroneKit/Sources/Shared.swift"] }),
     ).resolves.toBe(String(shared || ios));
     await expect(
       runScope(fixture, { eventName: "workflow_dispatch", sharedOnly: true }),
@@ -271,7 +271,7 @@ it("reads only the merge manifest even when a protocol input moves", async () =>
   git("merge", "--no-ff", "pr", "-m", "synthetic merge");
   git("config", "uploadpack.allowFilter", "true");
 
-  const repoRoot = tempDirs.make("o-periphery-checkout-");
+  const repoRoot = tempDirs.make("aurotrone-periphery-checkout-");
   const inputs = sharedWorkflow.workflow.jobs.scope.steps.find(
     (step) => step.name === "Checkout",
   )!.with!;
@@ -307,13 +307,13 @@ it("ignores scoped files added only by base-branch drift", async () => {
   repo.commit("pull request");
 
   repo.git("switch", "main");
-  repo.write("apps/shared/OKit/Sources/OKit/Main.swift", "struct Main {}\n");
+  repo.write("apps/shared/AurotroneKit/Sources/AurotroneKit/Main.swift", "struct Main {}\n");
   repo.commit("advance main");
   repo.git("merge", "--no-ff", "pr", "-m", "synthetic merge");
 
   const oldDiff = spawnSync(
     "git",
-    ["diff", "--quiet", eventBase, "HEAD", "--", "apps/shared/OKit/"],
+    ["diff", "--quiet", eventBase, "HEAD", "--", "apps/shared/AurotroneKit/"],
     { cwd: repoRoot },
   );
   expect(oldDiff.status).toBe(1);
@@ -356,7 +356,7 @@ it("builds one iOS index for overlapping app and shared scope and retains two sc
   expect(scans[0]!.run).toContain("--strict");
   expect(scans[0]!.run).not.toContain("--report-include");
   expect(scans[1]!.run).not.toContain("--strict");
-  expect(scans[1]!.run).toContain("--report-include '../shared/OKit/Sources/**'");
+  expect(scans[1]!.run).toContain("--report-include '../shared/AurotroneKit/Sources/**'");
   expect(scans[1]!.run).toContain(
     "--retain-files '**/GenerateGatewayProtocol/GatewayModels.swift'",
   );

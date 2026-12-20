@@ -10,4 +10,4 @@ aurotrone plugins install @aurotrone/mattermost
 
 ## Docs
 
-See `docs/channels/mattermost.md` in the Aurotrone repository, or the published docs at `https://docs.o.ai/channels/mattermost`.
+See `docs/channels/mattermost.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/channels/mattermost`.

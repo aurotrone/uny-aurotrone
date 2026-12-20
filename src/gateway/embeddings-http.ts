@@ -10,7 +10,7 @@ import { resolveAgentDir } from "../agents/agent-scope.js";
 import { resolveMemorySearchConfig } from "../agents/memory-search.js";
 import { createConfiguredProviderLocalServiceAcquirer } from "../agents/provider-local-service.js";
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
 import { getMemoryEmbeddingProvider } from "../plugins/memory-embedding-provider-runtime.js";
@@ -31,7 +31,7 @@ import {
   authorizeOpenAiCompatibleHttpModelOverride,
   getHeader,
   isAgentSelectionRequiredError,
-  isOAgentModelId,
+  isAurotroneAgentModelId,
   isUnknownGatewayAgentError,
   resolveAgentIdForRequest,
 } from "./http-utils.js";
@@ -103,14 +103,14 @@ function validateInputTexts(texts: string[]): string | undefined {
   return undefined;
 }
 
-function isLocalEmbeddingProvider(cfg: OConfig, provider: string): boolean {
+function isLocalEmbeddingProvider(cfg: AurotroneConfig, provider: string): boolean {
   return getMemoryEmbeddingProvider(provider, cfg)?.transport === "local";
 }
 
 function resolveEmbeddingsTarget(params: {
   requestModel: string;
   configuredProvider: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): { provider: string; model: string } | { errorMessage: string } {
   const configuredProvider = params.configuredProvider;
   const raw = params.requestModel.trim();
@@ -171,8 +171,8 @@ export async function handleOpenAiEmbeddingsHttpRequest(
   }
 
   const cfg = getRuntimeConfig();
-  if (!isOAgentModelId(requestModel)) {
-    sendInvalidRequest(res, "Invalid `model`. Use `aurotrone` or `o/<agentId>`.");
+  if (!isAurotroneAgentModelId(requestModel)) {
+    sendInvalidRequest(res, "Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.");
     return true;
   }
 
@@ -209,7 +209,7 @@ export async function handleOpenAiEmbeddingsHttpRequest(
   const memorySearch = resolveMemorySearchConfig(cfg, agentId);
   const configuredProvider = memorySearch?.provider ?? "openai";
   const overrideModel =
-    normalizeOptionalString(getHeader(req, "x-o-model")) ||
+    normalizeOptionalString(getHeader(req, "x-aurotrone-model")) ||
     normalizeOptionalString(memorySearch?.model) ||
     "";
   const target = resolveEmbeddingsTarget({

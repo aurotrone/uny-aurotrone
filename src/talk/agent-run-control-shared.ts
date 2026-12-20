@@ -16,7 +16,7 @@ export type RealtimeVoiceAgentControlProviderResult = {
   message: string;
 };
 
-export const REALTIME_VOICE_AGENT_CONTROL_TOOL_NAME = "o_agent_control";
+export const REALTIME_VOICE_AGENT_CONTROL_TOOL_NAME = "aurotrone_agent_control";
 
 export const AGENT_INPUT_UNCONFIRMED_MESSAGE =
   "Aurotrone could not confirm that input. It was not sent again; check the conversation before retrying.";

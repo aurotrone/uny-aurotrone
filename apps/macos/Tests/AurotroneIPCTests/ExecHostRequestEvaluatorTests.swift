@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -579,7 +579,7 @@ struct ExecHostRequestEvaluatorTests {
                 allowlist: []))
     }
 
-    private static let portablePolicySnapshot = OSystemRunApprovalPolicySnapshot(
+    private static let portablePolicySnapshot = AurotroneSystemRunApprovalPolicySnapshot(
         security: .full,
         ask: .off,
         askFallback: .deny,

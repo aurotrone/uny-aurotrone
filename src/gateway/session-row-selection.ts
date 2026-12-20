@@ -4,7 +4,7 @@ import { isConfiguredGatewaySessionEntry } from "../config/sessions/combined-sto
 import { canonicalSessionKeyMigrationRequiredError } from "../config/sessions/session-canonical-key.js";
 import { sessionCreatorProfileId } from "../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { recordSessionRowPartitionRevision } from "../infra/gateway-work-metrics.js";
 import {
   projectSessionOwner,
@@ -69,7 +69,7 @@ function rawSessionPeople(entry: SessionEntry): Set<string> {
 }
 
 export function isSelectionRowInScope(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   scope: SelectionScope,
   row: SelectionTarget,
 ) {
@@ -88,7 +88,7 @@ function duplicateSelectionKey(key: string) {
 }
 
 export function selectUniqueSessionRow(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   scope: SelectionScope,
   rows: readonly SelectionTarget[],
 ) {
@@ -149,7 +149,7 @@ export function sessionRowSelectionScopes(projection: SessionRowSelectionSource)
 }
 
 export function createSessionRowSelection(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   scope: SelectionScope,
   activeOnly: boolean,
   getContext: () => SessionListRowContext,

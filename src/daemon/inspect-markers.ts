@@ -9,7 +9,7 @@ import {
 } from "../infra/cli-root-options.js";
 import { isEnvAssignmentToken, resolveCarrierCommandArgv } from "../infra/command-carriers.js";
 import { hasErrnoCode } from "../infra/errno.js";
-import { classifyOArgv } from "../infra/gateway-process-argv.js";
+import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
 import { readPackageName } from "../infra/package-json.js";
 import { realpathOrResolve } from "../infra/path-existence.js";
 import {
@@ -83,7 +83,7 @@ function classifyGatewayCommand(programArguments: string[]): "run" | "maintenanc
     return "run";
   }
   const { args, entryIndex } = command;
-  const identity = classifyOArgv(args, { command: "gateway" });
+  const identity = classifyAurotroneArgv(args, { command: "gateway" });
   return identity.kind === "aurotrone" && identity.entryIndex === entryIndex ? "maintenance" : "run";
 }
 
@@ -209,14 +209,14 @@ export async function detectGatewayLauncherMarker(
   return rawEntry.includes("aurotrone") || entry.includes("aurotrone") ? "unverified" : null;
 }
 
-export function isOGatewayTaskName(name: string): boolean {
+export function isAurotroneGatewayTaskName(name: string): boolean {
   const stripped = normalizeLowercaseStringOrEmpty(name).replace(/^\\+/, "");
   const defaultName = normalizeLowercaseStringOrEmpty(resolveGatewayWindowsTaskName());
   return stripped === defaultName || /^aurotrone gateway \(.+\)$/.test(stripped);
 }
 
 const WINDOWS_GATEWAY_RECOVERY_ALIAS =
-  /^o-gateway-recovery(?:-[a-z0-9](?:[a-z0-9-]{0,13}[a-z0-9])?)?\.exe$/i;
+  /^aurotrone-gateway-recovery(?:-[a-z0-9](?:[a-z0-9-]{0,13}[a-z0-9])?)?\.exe$/i;
 
 function isWindowsGatewayRecoveryExecutable(command: string): boolean {
   const executable = command.trim().replace(/^"+|"+$/g, "");
@@ -284,8 +284,8 @@ export async function classifyWindowsRecoveryTask(
 
 export function detectWindowsServiceExecutionMarker(args: string[], cwd?: string): Marker | null {
   if (
-    classifyOArgv(args, { command: "gateway", cwd }).kind === "aurotrone" ||
-    classifyOArgv(args, { command: "node", cwd }).kind === "aurotrone"
+    classifyAurotroneArgv(args, { command: "gateway", cwd }).kind === "aurotrone" ||
+    classifyAurotroneArgv(args, { command: "node", cwd }).kind === "aurotrone"
   ) {
     return "aurotrone";
   }

@@ -21,11 +21,11 @@ type ChannelReadScope = {
   discardResource: (key: string) => Promise<boolean>;
 };
 
-const completionKey = Symbol.for("o.channelReadAuthority.completion");
+const completionKey = Symbol.for("aurotrone.channelReadAuthority.completion");
 type ScopedReadAuthority = (() => void) & { [completionKey]?: ChannelReadScope };
 
 const authorityScope = resolveGlobalSingleton(
-  Symbol.for("o.channelReadAuthority"),
+  Symbol.for("aurotrone.channelReadAuthority"),
   () => new AsyncLocalStorage<ScopedReadAuthority>(),
 );
 

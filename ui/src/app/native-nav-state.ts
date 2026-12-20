@@ -1,9 +1,9 @@
 import { webKitHostWindow, type WebKitHostMessages } from "./native-webkit-bridge.ts";
 
-export type NativeNavState = Omit<WebKitHostMessages["oNav"], "type">;
+export type NativeNavState = Omit<WebKitHostMessages["aurotroneNav"], "type">;
 
 export function postNativeNavState(state: NativeNavState): void {
-  webKitHostWindow()?.webkit?.messageHandlers?.oNav?.postMessage({
+  webKitHostWindow()?.webkit?.messageHandlers?.aurotroneNav?.postMessage({
     type: "nav-state",
     ...state,
   });

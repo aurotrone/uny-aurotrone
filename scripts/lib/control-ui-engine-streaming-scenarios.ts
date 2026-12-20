@@ -77,7 +77,7 @@ function streamOnsetScenario(messages = 2_000, preparation = false): EngineScena
           const thread = pane.querySelector<HTMLElement>(".chat-thread")!;
           const retained = Array.from(thread.querySelectorAll(".chat-virtual-row"));
           // SAFETY: The benchmark installs the typed mock before this production page loads.
-          const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+          const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
           return new Promise<Record<string, number | boolean>>((resolve, reject) => {
             let committedAt: number | undefined;
             const timeout = setTimeout(() => {
@@ -187,7 +187,7 @@ function streamScenario(options: {
     sessionKey: key,
     runId: `engine-streaming-run-${i}`,
   }));
-  const panes = streams.length === 2 ? "o-chat-pane.chat-split-view__pane" : activePane;
+  const panes = streams.length === 2 ? "aurotrone-chat-pane.chat-split-view__pane" : activePane;
   return {
     id: options.id,
     route: controlUiSessionPath(sessionKey),

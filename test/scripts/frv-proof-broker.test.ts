@@ -10,7 +10,7 @@ import {
 
 const workflowSha = "a".repeat(40);
 const landedSha = "b".repeat(40);
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const foreignSha = "c".repeat(40);
 const fixturePath = ".github/workflows/frv-proof-fixture.yml";
 const fixtureEndpoint = "/actions/workflows/frv-proof-fixture.yml";
@@ -48,7 +48,7 @@ function brokerEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     GITHUB_RUN_ID: "12345",
     GITHUB_SHA: workflowSha,
     GITHUB_TRIGGERING_ACTOR: "maintainer",
-    GITHUB_WORKFLOW_REF: "o/o/.github/workflows/frv-proof-broker.yml@refs/heads/main",
+    GITHUB_WORKFLOW_REF: "aurotrone/aurotrone/.github/workflows/frv-proof-broker.yml@refs/heads/main",
     GITHUB_WORKFLOW_SHA: workflowSha,
     ...overrides,
   };
@@ -182,7 +182,7 @@ it("accepts only the exact two operator inputs", () => {
 
 it.each([
   { name: "repository", env: { GITHUB_REPOSITORY: "attacker/fork" } },
-  { name: "workflow", env: { GITHUB_WORKFLOW_REF: "o/o/other.yml@main" } },
+  { name: "workflow", env: { GITHUB_WORKFLOW_REF: "aurotrone/aurotrone/other.yml@main" } },
   { name: "ref", env: { GITHUB_REF: "refs/pull/128141/merge" } },
   { name: "workflow SHA", env: { GITHUB_WORKFLOW_SHA: "c".repeat(40) } },
   { name: "actor", env: { GITHUB_TRIGGERING_ACTOR: "different-user" } },

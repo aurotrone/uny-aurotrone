@@ -87,7 +87,7 @@ describe("AppSidebar session ownership", () => {
       expect(harness.list).toHaveBeenCalledWith(expect.objectContaining({ involvingMe: true }));
       const soloRow = () => sidebar.querySelector(`[data-session-key="${solo.key}"]`)!;
       const sharedRow = () => sidebar.querySelector(`[data-session-key="${shared.key}"]`)!;
-      expect(soloRow().querySelector("o-session-owner-chip")).toBeNull();
+      expect(soloRow().querySelector("aurotrone-session-owner-chip")).toBeNull();
       expect(soloRow().querySelector('[aria-label="Active run"]')).not.toBeNull();
       expect(sharedRow().querySelector(".session-owner-stack")).not.toBeNull();
       expect(
@@ -95,7 +95,7 @@ describe("AppSidebar session ownership", () => {
       ).not.toBeNull();
 
       await selectSessionMenuValue(sidebar, "owner:profile-ada");
-      expect(soloRow().querySelector("o-session-owner-chip")).toBeNull();
+      expect(soloRow().querySelector("aurotrone-session-owner-chip")).toBeNull();
       expect(sharedRow().querySelector(".session-owner-stack")).not.toBeNull();
 
       harness.publishList({
@@ -114,7 +114,7 @@ describe("AppSidebar session ownership", () => {
       expect(sharedRow().querySelector(".session-owner-stack__overflow")?.textContent).toBe("+5");
 
       await selectSessionMenuValue(sidebar, "owner:");
-      expect(soloRow().querySelector("o-session-owner-chip")).not.toBeNull();
+      expect(soloRow().querySelector("aurotrone-session-owner-chip")).not.toBeNull();
     },
   );
 
@@ -231,7 +231,7 @@ describe("AppSidebar session ownership", () => {
       await sidebar.updateComplete;
 
       expect(
-        sidebar.querySelector(".sidebar-recent-session o-session-owner-chip"),
+        sidebar.querySelector(".sidebar-recent-session aurotrone-session-owner-chip"),
       ).toBeNull();
 
       harness.publishList({
@@ -247,7 +247,7 @@ describe("AppSidebar session ownership", () => {
       });
       await sidebar.updateComplete;
       expect(
-        sidebar.querySelector('[data-session-key="agent:main:a"] o-session-owner-chip'),
+        sidebar.querySelector('[data-session-key="agent:main:a"] aurotrone-session-owner-chip'),
       ).not.toBeNull();
     },
   );
@@ -398,7 +398,7 @@ describe("AppSidebar session ownership", () => {
       ownerSections()[0]?.querySelector(".sidebar-recent-sessions__label-text")?.textContent,
     ).toBe("Zoe");
     expect(
-      ownerSections()[0]?.querySelector("o-viewer-avatar")?.getAttribute("aria-hidden"),
+      ownerSections()[0]?.querySelector("aurotrone-viewer-avatar")?.getAttribute("aria-hidden"),
     ).toBe("true");
     expect(
       ownerSections()[0]
@@ -477,12 +477,12 @@ describe("AppSidebar session ownership", () => {
     await sidebar.updateComplete;
 
     expect(
-      sidebar.querySelector('o-session-owner-chip span[title="Archived by Bob"]'),
+      sidebar.querySelector('aurotrone-session-owner-chip span[title="Archived by Bob"]'),
     ).not.toBeNull();
     expect(sidebar.querySelector('span[title="Created by Ada"]')).toBeNull();
     const archivedFacepile = sidebar.querySelector(
-      '[data-session-key="agent:main:archived"] o-viewer-facepile',
-    ) as HTMLElementTagNameMap["o-viewer-facepile"] | null;
+      '[data-session-key="agent:main:archived"] aurotrone-viewer-facepile',
+    ) as HTMLElementTagNameMap["aurotrone-viewer-facepile"] | null;
     expect(archivedFacepile?.excludeIdentities).toEqual([archived.archivedBy.identity]);
 
     setEffectiveOwner(collaborator, { type: "human", id: "profile-ada", label: "Ada" });
@@ -490,10 +490,10 @@ describe("AppSidebar session ownership", () => {
     harness.publishList({ result, agentId: "main" });
     await sidebar.updateComplete;
 
-    expect(sidebar.querySelector("o-session-owner-chip")).toBeNull();
+    expect(sidebar.querySelector("aurotrone-session-owner-chip")).toBeNull();
     const soloFacepile = sidebar.querySelector(
-      '[data-session-key="agent:main:archived"] o-viewer-facepile',
-    ) as HTMLElementTagNameMap["o-viewer-facepile"] | null;
+      '[data-session-key="agent:main:archived"] aurotrone-viewer-facepile',
+    ) as HTMLElementTagNameMap["aurotrone-viewer-facepile"] | null;
     expect(soloFacepile?.excludeIdentities).toEqual([]);
   });
 });

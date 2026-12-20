@@ -4,14 +4,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { listManagedNpmRootPackageNames } from "./install-managed-npm-state.js";
 import {
-  auditOPeerDependenciesInManagedNpmRoot as auditPeers,
-  relinkOPeerDependenciesInManagedNpmRoot as repairPeers,
+  auditAurotronePeerDependenciesInManagedNpmRoot as auditPeers,
+  relinkAurotronePeerDependenciesInManagedNpmRoot as repairPeers,
 } from "./plugin-peer-link.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
-const makeRoot = () => tempDirs.make("o-npm-traversal");
+const makeRoot = () => tempDirs.make("aurotrone-npm-traversal");
 
 function writePackage(dir: string) {
   fs.mkdirSync(dir, { recursive: true });
@@ -104,7 +104,7 @@ for (const [owner, read, empty] of [
       fs.mkdirSync(scope, { recursive: true });
       const readdir = fs.promises.readdir;
       vi.spyOn(fs.promises, "readdir").mockImplementationOnce(async (dir, options) => {
-        // oxlint-disable-next-line o-boundaries/no-recursive-readdir -- Transparent fault-injection spy; the production caller owns these nonrecursive options.
+        // oxlint-disable-next-line aurotrone-boundaries/no-recursive-readdir -- Transparent fault-injection spy; the production caller owns these nonrecursive options.
         const entries = await readdir(dir, options);
         fs.rmdirSync(scope);
         if (kind === "file") {

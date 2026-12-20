@@ -45,7 +45,7 @@ describe("Chat Completions historical tools", () => {
       arguments: { action: "move", projectId: "garden" },
       [NATIVE_HISTORICAL_TOOL_CALL]: true,
     };
-    const result = '{"status":"moved","projectId":"garden","branch":"o/garden"}';
+    const result = '{"status":"moved","projectId":"garden","branch":"aurotrone/garden"}';
     const request = buildOpenAICompletionsRequest(
       model,
       {

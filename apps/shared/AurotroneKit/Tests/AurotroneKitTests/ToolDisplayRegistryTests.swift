@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 
 struct ToolDisplayRegistryTests {
@@ -53,7 +53,7 @@ struct ToolDisplayRegistryTests {
     }
 
     @Test func `command purpose titles are bounded display text and preserve command identity`() {
-        for name in ["exec", "bash", "shell", "run_command", "run_terminal_cmd", "mcp__o__exec"] {
+        for name in ["exec", "bash", "shell", "run_command", "run_terminal_cmd", "mcp__aurotrone__exec"] {
             let summary = ToolDisplayRegistry.resolve(
                 name: name, args: AnyCodable(["title": "  Check\n local\treadiness  ", "command": "printf ready"]))
             #expect(summary.title == "Check local readiness")
@@ -100,7 +100,7 @@ struct ToolDisplayRegistryTests {
 
     @Test func `tools bridged over MCP present the tool and keep invalid names raw`() {
         let bridged = ToolDisplayRegistry.resolve(
-            name: "mcp__o__exec",
+            name: "mcp__aurotrone__exec",
             args: AnyCodable(["command": "printf ready"]))
         #expect(bridged.name == "exec")
         #expect(bridged.title == ToolDisplayRegistry.resolve(name: "exec", args: nil).title)

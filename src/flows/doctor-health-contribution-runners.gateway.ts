@@ -2,7 +2,7 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import type { DoctorMaintenancePending } from "../commands/doctor-maintenance-pending.js";
 import { shouldManageGatewayService } from "../commands/doctor-service-repair-policy.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON } from "../infra/gateway-supervision.js";
 import { runWriteConfigHealth } from "./doctor-health-contribution-runners.config.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contribution-types.js";
@@ -26,8 +26,8 @@ export async function runClaudeCliHealth(ctx: DoctorHealthFlowContext): Promise<
 
 export async function writeDoctorGatewayConfig(
   ctx: DoctorHealthFlowContext,
-  nextConfig: OConfig,
-): Promise<OConfig> {
+  nextConfig: AurotroneConfig,
+): Promise<AurotroneConfig> {
   const previous = ctx.cfg;
   ctx.cfg = nextConfig;
   try {

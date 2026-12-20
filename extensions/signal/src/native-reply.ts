@@ -1,7 +1,7 @@
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { createReplyReferencePlanner } from "o/plugin-sdk/reply-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { createReplyReferencePlanner } from "aurotrone/plugin-sdk/reply-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { SignalNativeReplyContext } from "./monitor/event-handler.types.js";
 
 function resolveSignalNativeReplyId(params: {

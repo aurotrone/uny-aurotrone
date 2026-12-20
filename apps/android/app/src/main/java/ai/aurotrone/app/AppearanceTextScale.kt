@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 /** Device-local text-size stops shared with the Web appearance picker. */
 enum class AppearanceTextScale(

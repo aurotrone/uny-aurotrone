@@ -244,7 +244,7 @@ describe("SessionRowSchema", () => {
       archivedBy: { type: "human", id: "profile-bob", label: "Bob" },
       archiveReason: "manual",
       icon: "🦞",
-      channelAvatarUrl: "/__o__/channel-avatar/agent%3Amain%3Amain",
+      channelAvatarUrl: "/__aurotrone__/channel-avatar/agent%3Amain%3Amain",
       visibility: "suggest",
       sharingRole: "owner",
       permissionMode: "workspace",

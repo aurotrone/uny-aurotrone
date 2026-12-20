@@ -5,7 +5,7 @@ import type {
   SessionGitHubPublishParams,
 } from "../../packages/gateway-protocol/src/schema/session-github-publication.js";
 import type { PreparedGitHubPublicationIdentity } from "../agents/github-tool-identity.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
 import {
   decodeGitHubPublicationRequester,
@@ -75,7 +75,7 @@ import type {
 export function createRepositoryGitHubPublicationCoordinator(params: {
   placements: WorkerSessionPlacementStore;
   environments?: RepositoryDiskPublicationSource["environments"];
-  getCommittedRuntimeConfig: () => OConfig;
+  getCommittedRuntimeConfig: () => AurotroneConfig;
   assertCurrent: () => void;
   signal: AbortSignal;
 }) {

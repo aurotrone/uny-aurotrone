@@ -86,7 +86,7 @@ Gateway will load that workspace's hooks.
 ### Handler implementation
 
 A handler exports a function returning `void` or `Promise<void>`. The loader uses
-the default export unless `metadata.o.export` names another export.
+the default export unless `metadata.aurotrone.export` names another export.
 Returned values do not block, cancel, or rewrite the operation.
 
 Every event has these fields:

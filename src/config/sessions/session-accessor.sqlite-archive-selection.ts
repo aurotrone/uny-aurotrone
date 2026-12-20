@@ -38,7 +38,7 @@ export async function withTranscriptSelectionScratch<T>(
   using _ = { [Symbol.dispose]: retainCurrentWorkerNativeSection() };
   const directory = createPrivateSqliteTempDirectorySync(
     os.tmpdir(),
-    "o-archive-selection-",
+    "aurotrone-archive-selection-",
   );
   const filename = path.join(directory, "navigation.sqlite");
   let database: DatabaseSync | undefined;

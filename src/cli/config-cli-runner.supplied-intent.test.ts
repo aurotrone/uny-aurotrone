@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { restoreEnvVarRefsFromResolved } from "../config/env-preserve.js";
 import type { ConfigReplaceResult } from "../config/mutate.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ConfigSetOperation } from "./config-cli-input.js";
 import { runConfigOperations } from "./config-cli-runner.js";
 
@@ -142,7 +142,7 @@ async function apply(
   }
   return {
     paths: prepared.explicitSetPaths as string[][],
-    config: replaced.sourceConfig as OConfig,
+    config: replaced.sourceConfig as AurotroneConfig,
     policyPaths: replaced.writeOptions?.explicitSetPaths as string[][],
   };
 }

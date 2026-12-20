@@ -7,7 +7,7 @@ import type {
   MigrationPlan,
   MigrationProviderPlugin,
 } from "../plugins/types.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const provider = vi.hoisted(() => ({
@@ -33,7 +33,7 @@ import { runNonInteractiveSetup } from "./onboard-non-interactive.js";
 afterEach(() => [provider.plan, provider.apply].forEach((mock) => mock.mockReset()));
 
 it("stages, promotes, and acknowledges an explicit import", async () => {
-  await withOTestState({ prefix: "o-noninteractive-migration-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "aurotrone-noninteractive-migration-" }, async (state) => {
     const { stateDir, configPath } = state;
     const source = path.join(stateDir, "hermes-home");
     const workspace = path.join(stateDir, "workspace");

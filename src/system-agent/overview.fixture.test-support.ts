@@ -15,7 +15,7 @@ export function createSystemAgentOverviewFixture(
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "test", reachable: false },
     references: {
-      docsUrl: "https://docs.o.ai",
+      docsUrl: "https://docs.aurotrone.ai",
       sourceUrl: "https://github.com/aurotrone/aurotrone",
     },
     ...overrides,

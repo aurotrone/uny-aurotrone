@@ -71,7 +71,7 @@ responsibility.
 
 ### Model providers
 
-When another configured model can be tried, a refused connection, missing host, or unreachable network gets up to two same-model retries before Aurotrone tries the next permitted backup. Short jittered waits allow brief outages to recover without spending the full window on a stopped endpoint. This applies only before any model output or tool work, with default retry settings and O-owned transport. It does not rotate accounts or put the primary account on cooldown: the next turn can try the primary again. A configured backup is not a guarantee that it will answer.
+When another configured model can be tried, a refused connection, missing host, or unreachable network gets up to two same-model retries before Aurotrone tries the next permitted backup. Short jittered waits allow brief outages to recover without spending the full window on a stopped endpoint. This applies only before any model output or tool work, with default retry settings and Aurotrone-owned transport. It does not rotate accounts or put the primary account on cooldown: the next turn can try the primary again. A configured backup is not a guarantee that it will answer.
 
 Timeouts, connection resets, HTTP responses such as 5xx, partial or completed work, explicit retry counts or schedules, explicit request timeouts, and native-owned retries keep their existing recovery. With no backup, or on the final candidate, connection failures also keep the existing recovery budget.
 

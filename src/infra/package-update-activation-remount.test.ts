@@ -188,7 +188,7 @@ test.each([
 ] as const)("settles only verified remounted preparation: %s", async (scenario) => {
   const f = await remounted("different-files", "previous");
   if (scenario === "candidate") {
-    fs.appendFileSync(path.join(f.anchor, "candidate/o.mjs"), "damaged unused candidate");
+    fs.appendFileSync(path.join(f.anchor, "candidate/aurotrone.mjs"), "damaged unused candidate");
   } else if (scenario === "content") {
     fs.appendFileSync(path.join(f.packageRoot, "package.json"), " ");
   } else if (scenario === "launcher") {
@@ -460,19 +460,19 @@ test.each([
   );
   if (scenario === "rewritten-original-launcher") {
     const before = fs.lstatSync(f.launcher, { bigint: true });
-    fs.writeFileSync(f.launcher, bytes(f.anchor, "launchers/o"));
+    fs.writeFileSync(f.launcher, bytes(f.anchor, "launchers/aurotrone"));
     expect(fs.lstatSync(f.launcher, { bigint: true }).ino).toBe(before.ino);
   }
   if (scenario === "content") {
-    fs.appendFileSync(path.join(f.packageRoot, "o.mjs"), "changed");
+    fs.appendFileSync(path.join(f.packageRoot, "aurotrone.mjs"), "changed");
   }
   if (scenario === "metadata") {
-    const target = path.join(f.packageRoot, "o.mjs");
+    const target = path.join(f.packageRoot, "aurotrone.mjs");
     fs.chmodSync(target, (fs.statSync(target).mode & 0o777) ^ 0o100);
   }
   if (scenario === "after-verification") {
     afterLauncherSync(f.launcher, () => {
-      fs.appendFileSync(path.join(f.packageRoot, "o.mjs"), "changed after verification");
+      fs.appendFileSync(path.join(f.packageRoot, "aurotrone.mjs"), "changed after verification");
     });
   }
   if (scenario === "launcher") {

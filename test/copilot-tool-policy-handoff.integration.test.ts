@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import {
   createCopilotToolPolicyHarnessFixtureForTest,
@@ -22,7 +22,7 @@ afterEach(async () => {
   clearAgentHarnesses();
   await Promise.all(createdFixtures.splice(0).map((fixture) => fixture.dispose()));
 });
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-copilot-policy-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-copilot-policy-");
 
 async function runCopilotHarnessTurn(params: {
   policy: Pick<EmbeddedRunAttemptParams, "disableTools" | "toolsAllow">;
@@ -74,7 +74,7 @@ async function runCopilotHarnessTurn(params: {
         agentId: "copilot-policy-proof",
         sessionId: params.sessionId,
         sessionKey,
-        storePath: path.join(params.workspaceDir, "o-agent.sqlite"),
+        storePath: path.join(params.workspaceDir, "aurotrone-agent.sqlite"),
       },
       thinkLevel: "low",
       timeoutMs: 5_000,
@@ -104,7 +104,7 @@ describe("Copilot tool policy handoff", () => {
       {
         agentId: "copilot-policy-proof",
         sessionKey,
-        storePath: path.join(workspaceDir, "o-agent.sqlite"),
+        storePath: path.join(workspaceDir, "aurotrone-agent.sqlite"),
       },
       { sessionId, updatedAt: 1 },
     );

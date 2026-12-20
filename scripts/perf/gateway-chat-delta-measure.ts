@@ -155,7 +155,7 @@ for (const clientCount of clientList.split(",").map(Number)) {
       connect: {
         minProtocol: 3,
         maxProtocol: 3,
-        client: { id: "o-control-ui", version: "synthetic", platform: "node", mode: "ui" },
+        client: { id: "aurotrone-control-ui", version: "synthetic", platform: "node", mode: "ui" },
         role: "operator",
         scopes: ["operator.admin"],
         caps: [

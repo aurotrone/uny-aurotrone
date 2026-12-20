@@ -318,7 +318,7 @@ jobs:
           ITEM_KIND: ${{ github.event_name == 'pull_request_target' && 'pull_request' || 'issue' }}
           SOURCE_EVENT: ${{ github.event_name }}
           SOURCE_ACTION: ${{ github.event.action }}
-          TARGET_DISPATCH_URL: https://aurosweeper.aurotrone.eu.cc/github/target-dispatch
+          TARGET_DISPATCH_URL: https://aurosweeper.aurotrone.ai/github/target-dispatch
         run: |
           if [ -z "$GH_TOKEN" ]; then
             echo "::notice::Skipping AuroSweeper dispatch because no AuroSweeper app token is configured. Not falling back to a maintainer token."

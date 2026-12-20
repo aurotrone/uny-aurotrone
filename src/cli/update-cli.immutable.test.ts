@@ -4,7 +4,7 @@ import * as immutable from "../infra/update-immutable-install.js";
 import * as retainedRuntime from "../infra/update-retained-runtime.js";
 import * as recoveryAdmission from "../infra/update-run-recovery-admission.js";
 import { defaultRuntime, ExitError } from "../runtime.js";
-import * as stateOwnership from "../state/o-state-ownership-preflight.js";
+import * as stateOwnership from "../state/aurotrone-state-ownership-preflight.js";
 import * as shared from "./update-cli/shared.js";
 import { updateFinalizeCommand } from "./update-cli/update-command-finalize.js";
 import { updateCommand } from "./update-cli/update-command.js";
@@ -171,7 +171,7 @@ it.each([
 ] as const)("refuses immutable %s before admitting writable state", async (_name, command) => {
   vi.spyOn(recoveryAdmission, "assertUpdateRecoveryAdmission").mockResolvedValue(undefined);
   const admitState = vi
-    .spyOn(stateOwnership, "assertOStateWriteAllowedAtPath")
+    .spyOn(stateOwnership, "assertAurotroneStateWriteAllowedAtPath")
     .mockRejectedValue(new Error("unexpected mutable state admission"));
 
   await expect(command({ json: true })).rejects.toBeInstanceOf(ExitError);

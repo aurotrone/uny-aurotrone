@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -15,7 +15,7 @@ import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 const runtimeId = "fixture-cli";
 const pluginId = "runtime-owner";
-const config: OConfig = {
+const config: AurotroneConfig = {
   gateway: { mode: "local" },
   agents: { defaults: { models: { "example/starter": { agentRuntime: { id: runtimeId } } } } },
 };
@@ -43,7 +43,7 @@ async function withRuntimeOwner(run: (configPath: string) => Promise<void>) {
       aurotrone: { extensions: ["./index.cjs"] },
     });
     await fs.writeFile(path.join(root, "index.cjs"), "module.exports = {};\n");
-    await writeFixtureJson(path.join(root, "o.plugin.json"), {
+    await writeFixtureJson(path.join(root, "aurotrone.plugin.json"), {
       id: pluginId,
       enabledByDefault: true,
       doctorContract: {},

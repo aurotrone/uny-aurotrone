@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { inputCancellation } from "../../sessions/session-controller.contracts.js";
 import * as controllerState from "../../sessions/session-controller.state.js";
 import { testing } from "../../sessions/session-controller.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { runActiveReplySteer } from "./agent-runner-steer-adoption.js";
 import { createSteerParams } from "./agent-runner-steer-adoption.test-support.js";
 import { clearSessionQueues } from "./queue/cleanup.js";
@@ -41,7 +41,7 @@ function createAttempt(exceptional: boolean | "cancelled") {
 }
 
 it("records accepted follow-up admission when exceptional pre-handoff cleanup retains queued input", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     for (const exceptional of [false, true]) {
       const { key, run, operation, target, state, followup, steer } = createAttempt(exceptional);
       const failure = new Error("synthetic readiness failure before native handoff");
@@ -73,7 +73,7 @@ it("records accepted follow-up admission when exceptional pre-handoff cleanup re
 });
 
 it("does not record follow-up admission when cancellation retires the input during backend readiness", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { key, run, operation, target, state, followup, steer } = createAttempt("cancelled");
     const cancellation = new Error("request cancelled during backend readiness");
     const actualReadiness = controllerState.waitForReplyOperationBackend;

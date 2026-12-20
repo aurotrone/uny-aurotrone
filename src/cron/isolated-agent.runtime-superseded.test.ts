@@ -11,12 +11,12 @@ import {
   runFallbackModelAttempt,
   runInitialModelFallbackAttempt,
 } from "../agents/test-helpers/model-fallback-runner.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPluginRuntimeExecutionFrame } from "../plugins/runtime/execution-frame.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   makeIsolatedAgentJobFixture,
   makeIsolatedAgentParamsFixture,
@@ -29,11 +29,11 @@ const { resolveAgentDir } = await import("./isolated-agent/run.runtime.js");
 
 describe("isolated cron runtime readmission", () => {
   setupRunCronIsolatedAgentTurnSuite();
-  let state: OTestState;
-  let cfg: OConfig;
+  let state: AurotroneTestState;
+  let cfg: AurotroneConfig;
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "cron-runtime-readmission",
       prepareProfileCatalog: true,
     });

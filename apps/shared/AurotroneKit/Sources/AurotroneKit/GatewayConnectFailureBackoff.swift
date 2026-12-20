@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 struct GatewayConnectFailureBackoff {
     private var milliseconds: Double = 500

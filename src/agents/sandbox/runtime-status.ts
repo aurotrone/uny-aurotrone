@@ -41,7 +41,7 @@ import {
   resolveSessionEntryCandidates,
 } from "../../config/sessions/store-entry.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { shellEscapeBackslash as shellEscapeSingleArg } from "../../shared/shell-quote.js";
 import { readAgentConfigEntry } from "../agent-scope-config.js";
 import { resolveSessionAgentId } from "../agent-scope.js";
@@ -76,7 +76,7 @@ type SandboxRuntimeIsolation =
 export type SandboxExecutionGrant = Extract<SandboxRuntimeIsolation, { sandboxRequired: true }>;
 
 export type SandboxRuntimeStatusParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey?: string;
   agentId?: string;
   classificationSessionKey?: string;
@@ -120,7 +120,7 @@ function sandboxGrantOf(status: SandboxRuntimeIsolation): SandboxExecutionGrant 
 }
 
 export function resolveSessionSandboxGrant(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
   entry: SandboxSessionEntry | undefined;
@@ -136,7 +136,7 @@ export function resolveSessionSandboxGrant(params: {
 }
 
 export function isOwnedSessionSandboxed(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   preparedSessionEntry: SandboxSessionEntry;
@@ -454,7 +454,7 @@ export type PersistedSandboxSession = { sessionKey: string; entry: SandboxSessio
 
 export async function resolveSandboxRuntimeStatusesForPersistedSessions(
   requests: readonly {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     sessionKeys: readonly string[];
     env: NodeJS.ProcessEnv;
@@ -522,7 +522,7 @@ function resolveSandboxClassification(params: SandboxRuntimeStatusParams) {
 }
 
 function resolveOwnedSandboxClassification(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   classificationSessionKey: string;
@@ -677,7 +677,7 @@ function redactSessionKey(value: string): string {
 }
 
 export function formatSandboxToolPolicyBlockedMessage(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey?: string;
   agentId?: string;
   toolName: string;

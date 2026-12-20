@@ -1,5 +1,5 @@
-import { captureChannelReadAuthority } from "o/plugin-sdk/fetch-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { captureChannelReadAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type { CoreConfig } from "../types.js";
 import type { SharedMatrixClientLease } from "./client/shared.js";
 import type { MatrixClient } from "./sdk.js";

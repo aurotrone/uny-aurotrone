@@ -18,7 +18,7 @@ import {
 } from "../config/sessions/main-session.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { applySessionEntryLifecycleMutation } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openRootFile, readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -112,7 +112,7 @@ async function loadBootFile(
 }
 
 export async function runBootOnce(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deps: CliDeps;
   workspaceDir: string;
   agentId?: string;

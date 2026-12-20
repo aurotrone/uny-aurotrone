@@ -1,12 +1,12 @@
 import { existsSync } from "node:fs";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { resolveLegacyCronDefaultStoreKey } from "../state/o-state-db-cron-identity-migration.js";
+import { resolveLegacyCronDefaultStoreKey } from "../state/aurotrone-state-db-cron-identity-migration.js";
 import {
-  openOStateDatabaseForDoctor,
-  prepareOStateDatabaseSchema,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+  openAurotroneStateDatabaseForDoctor,
+  prepareAurotroneStateDatabaseSchema,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { SCHEMA_RECOVERY } from "./schema-migration-diagnostics.js";
 import type {
   LegacyStateMigrationEndpoint,
@@ -30,7 +30,7 @@ export function createStateSchemaMigrationStep(params: {
   );
   const database: LegacyStateMigrationEndpoint = {
     kind: "sqlite",
-    path: resolveOStateSqlitePath(stateEnv),
+    path: resolveAurotroneStateSqlitePath(stateEnv),
   };
   return {
     id: "state-schema",
@@ -40,7 +40,7 @@ export function createStateSchemaMigrationStep(params: {
     requiredness: params.requiredness,
     reversibility: "checkpoint-required",
     run: async () => {
-      const result = await prepareOStateDatabaseSchema(
+      const result = await prepareAurotroneStateDatabaseSchema(
         { env: stateEnv, legacyCronDefaultStoreKey, integrityCheck: params.integrityCheck },
         params.mode,
       );
@@ -50,13 +50,13 @@ export function createStateSchemaMigrationStep(params: {
       if (result.warnings.length > 0) {
         return { ...result, notices: [SCHEMA_RECOVERY] };
       }
-      const maintenance = getODatabaseMaintenanceScope();
+      const maintenance = getAurotroneDatabaseMaintenanceScope();
       if (
         maintenance?.ownsSchemaMaintenance &&
         hasUpdateDoctorMigrationCapture() &&
         existsSync(database.path)
       ) {
-        await openOStateDatabaseForDoctor({ env: stateEnv });
+        await openAurotroneStateDatabaseForDoctor({ env: stateEnv });
         maintenance.assertAdmission();
       }
       return result;

@@ -2,7 +2,7 @@ import {
   getHealthCheck,
   registerHealthCheck as registerPluginHealthCheck,
   type HealthCheck,
-} from "o/plugin-sdk/health";
+} from "aurotrone/plugin-sdk/health";
 import { createPolicyDoctorChecks } from "./checks.js";
 
 let policyDoctorChecks: readonly HealthCheck[] | undefined;

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type RawData, WebSocketServer } from "ws";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
@@ -399,7 +399,7 @@ describe("Gateway node control plane", () => {
     async () => {
       const identity = loadOrCreateDeviceIdentity({
         path: path.join(
-          tempDirs.make("o-node-host-negotiation-"),
+          tempDirs.make("aurotrone-node-host-negotiation-"),
           "client",
           "credentials.sqlite",
         ),
@@ -620,7 +620,7 @@ describe("Gateway node control plane", () => {
         if (!fixtureSurfaceUrl) {
           throw new Error("v4 hello omitted the fixture plugin surface URL");
         }
-        expect(new URL(fixtureSurfaceUrl).pathname).toMatch(/^\/__o__\/cap\//);
+        expect(new URL(fixtureSurfaceUrl).pathname).toMatch(/^\/__aurotrone__\/cap\//);
         const fixtureSurfaceResponse = await fetch(`${fixtureSurfaceUrl}${FIXTURE_ROUTE}`, {
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
@@ -1056,12 +1056,12 @@ async function createFixturePlugin(): Promise<{
   pluginDir: string;
   cleanup: () => Promise<void>;
 }> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-node-rolling-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-node-rolling-"));
   const pluginDir = path.join(root, FIXTURE_PLUGIN_ID);
   try {
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       `${JSON.stringify(
         {
           id: FIXTURE_PLUGIN_ID,

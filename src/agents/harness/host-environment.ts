@@ -1,6 +1,6 @@
 import path from "node:path";
 import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
   installationTargetEnv,
   type InstallationTarget,
@@ -34,7 +34,7 @@ export function normalizeNativeOperationCwd(
 }
 
 export function prepareAgentHarnessEnvironment(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   sandboxAgentId?: string;

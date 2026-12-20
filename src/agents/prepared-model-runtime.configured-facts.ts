@@ -1,10 +1,10 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildInlineProviderModels } from "./embedded-agent-runner/model.inline-provider.js";
 import { buildConfiguredModelCatalog } from "./model-selection-shared.js";
 import type { PreparedModelRuntimePluginGeneration } from "./prepared-model-runtime.types.js";
 
 export function prepareConfiguredModelFacts(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginMetadataSnapshot: PreparedModelRuntimePluginGeneration["pluginMetadataSnapshot"],
 ): Pick<PreparedModelRuntimePluginGeneration, "inlineProviderModels" | "configuredCatalogEntries"> {
   return {

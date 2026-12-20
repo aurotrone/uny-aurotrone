@@ -4,7 +4,7 @@ import { model as catalogModel } from "../agents/model-catalog-fixtures.test-sup
 import type { SessionEntry } from "../config/sessions.js";
 import { SESSION_TOTAL_TOKENS_VERSION } from "../config/sessions/types.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 vi.mock("../version.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../version.js")>();
@@ -45,7 +45,7 @@ const providerConfig = (
   provider: string,
   baseUrl: string,
   models: ModelDefinitionConfig[],
-): OConfig => ({ models: { providers: { [provider]: { baseUrl, models } } } });
+): AurotroneConfig => ({ models: { providers: { [provider]: { baseUrl, models } } } });
 function statusTable(parts: ReturnType<typeof buildStatusMessageParts>) {
   const table = parts.presentation.blocks.find((block) => block.type === "table");
   if (!table) {
@@ -335,7 +335,7 @@ describe("buildStatusMessage context window", () => {
       sessionEntry: session(11, entry),
     });
   }
-  const lunarConfig = (contextTokens: number): OConfig => ({
+  const lunarConfig = (contextTokens: number): AurotroneConfig => ({
     agents: { defaults: { model: "openai/gpt-5.6-luna" } },
     ...providerConfig("openai", "https://api.openai.com/v1", [
       {

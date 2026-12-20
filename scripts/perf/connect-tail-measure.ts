@@ -14,7 +14,7 @@ import { parseArgs } from "node:util";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import type { OperatorScope } from "../../src/gateway/operator-scopes.ts";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
@@ -95,7 +95,7 @@ const fixture: unknown = JSON.parse(
   readFileSync(path.join(stateDir, "team-shape-summary.json"), "utf8"),
 );
 assert(
-  isRecord(fixture) && fixture.format === "o-team-shape-v1",
+  isRecord(fixture) && fixture.format === "aurotrone-team-shape-v1",
   "synthetic fixture required",
 );
 if (values["seed-devices"]) {
@@ -105,7 +105,7 @@ if (values["seed-devices"]) {
     role === "node" ? [] : ["operator.admin", "operator.read", "operator.write"];
   process.env.AUROTRONE_STATE_DIR = stateDir;
   const store = await import("../../src/infra/device-pairing-store.ts");
-  const database = await import("../../src/state/o-state-db.ts");
+  const database = await import("../../src/state/aurotrone-state-db.ts");
   store.persistDevicePairingStoreState(
     {
       pendingById: {},
@@ -145,7 +145,7 @@ if (values["seed-devices"]) {
     stateDir,
     "both",
   );
-  await database.closeOStateDatabaseAsync();
+  await database.closeAurotroneStateDatabaseAsync();
 }
 const buildId = readBuildIdFromBuildInfoForModuleUrl(pathToFileURL(entry).href);
 assert(buildId, "compiled build identity required");
@@ -185,7 +185,7 @@ const assertions = new Map(
   ]),
 );
 const scopes: OperatorScope[] = ["operator.admin", "operator.read", "operator.write"];
-const cfg: OConfig = JSON.parse(readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
+const cfg: AurotroneConfig = JSON.parse(readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
 const agentIds = ["main", "reviewer", "researcher", "planner"];
 cfg.agents = {
   ...cfg.agents,
@@ -403,7 +403,7 @@ function normalize(value: unknown, location = ""): unknown {
     return "<per-run>";
   }
   if (location === "pluginSurfaceUrls.canvas" && typeof value === "string") {
-    return value.replace(/(\/__o__\/cap\/)[A-Za-z0-9_-]{24}$/u, "$1<per-run>");
+    return value.replace(/(\/__aurotrone__\/cap\/)[A-Za-z0-9_-]{24}$/u, "$1<per-run>");
   }
   if (Array.isArray(value)) {
     return value.map((item) => normalize(item, `${location}.*`));
@@ -465,7 +465,7 @@ async function connect(identityEmail: string, deviceIndex?: number) {
   const role = device ? values["device-role"]! : "operator";
   const requestedScopes = role === "node" ? [] : proxy ? ["operator.read"] : scopes;
   const clientInfo = {
-    id: role === "node" ? "node-host" : proxy ? "o-control-ui" : "cli",
+    id: role === "node" ? "node-host" : proxy ? "aurotrone-control-ui" : "cli",
     mode: role === "node" ? "node" : proxy ? "webchat" : "cli",
     version: "1.0.0",
     platform: "linux",

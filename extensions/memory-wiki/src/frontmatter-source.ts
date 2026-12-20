@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import YAML, { type Document, type Scalar, type ScalarTag } from "yaml";
 
 export const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;

@@ -1,11 +1,11 @@
 import Foundation
 
-public enum OContactsCommand: String, Codable, Sendable {
+public enum AurotroneContactsCommand: String, Codable, Sendable {
     case search = "contacts.search"
     case add = "contacts.add"
 }
 
-public struct OContactsSearchParams: Codable, Sendable, Equatable {
+public struct AurotroneContactsSearchParams: Codable, Sendable, Equatable {
     public var query: String?
     public var limit: Int?
 
@@ -15,7 +15,7 @@ public struct OContactsSearchParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct OContactsAddParams: Codable, Sendable, Equatable {
+public struct AurotroneContactsAddParams: Codable, Sendable, Equatable {
     public var givenName: String?
     public var familyName: String?
     public var organizationName: String?
@@ -40,7 +40,7 @@ public struct OContactsAddParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct OContactPayload: Codable, Sendable, Equatable {
+public struct AurotroneContactPayload: Codable, Sendable, Equatable {
     public var identifier: String
     public var displayName: String
     public var givenName: String
@@ -68,18 +68,18 @@ public struct OContactPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct OContactsSearchPayload: Codable, Sendable, Equatable {
-    public var contacts: [OContactPayload]
+public struct AurotroneContactsSearchPayload: Codable, Sendable, Equatable {
+    public var contacts: [AurotroneContactPayload]
 
-    public init(contacts: [OContactPayload]) {
+    public init(contacts: [AurotroneContactPayload]) {
         self.contacts = contacts
     }
 }
 
-public struct OContactsAddPayload: Codable, Sendable, Equatable {
-    public var contact: OContactPayload
+public struct AurotroneContactsAddPayload: Codable, Sendable, Equatable {
+    public var contact: AurotroneContactPayload
 
-    public init(contact: OContactPayload) {
+    public init(contact: AurotroneContactPayload) {
         self.contact = contact
     }
 }

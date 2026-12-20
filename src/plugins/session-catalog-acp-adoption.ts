@@ -3,18 +3,18 @@ import type {
   SessionCatalogSession,
   SessionsCatalogReadResult,
 } from "../../packages/gateway-protocol/src/schema/sessions-catalog.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { importSessionCatalogHistory } from "./session-catalog-history-import.js";
 import {
   listAdoptedSessionCatalogSessions,
   sessionCatalogAdoptedSessionKey,
   type SessionCatalogEntrySnapshot,
 } from "./session-catalog.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 export function createAcpSessionCatalogAdoption(options: {
-  api: OPluginApi;
-  config: () => OConfig;
+  api: AurotronePluginApi;
+  config: () => AurotroneConfig;
   catalogId: string;
   hostId: string;
   keyPrefix: string;

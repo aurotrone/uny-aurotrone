@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import type { WebClient } from "@slack/web-api";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { WebMediaResult } from "o/plugin-sdk/web-media";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { WebMediaResult } from "aurotrone/plugin-sdk/web-media";
 import { afterEach, expect, it, vi } from "vitest";
 
 const { loadMedia, guardedFetch } = vi.hoisted(() => ({
   loadMedia: vi.fn<() => Promise<WebMediaResult>>(),
-  guardedFetch: vi.fn<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+  guardedFetch: vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
 }));
 
 // mock-isolation: Synthetic media bytes avoid filesystem/network I/O during upload custody checks.
-vi.mock("o/plugin-sdk/outbound-media", () => ({ loadOutboundMediaFromUrl: loadMedia }));
+vi.mock("aurotrone/plugin-sdk/outbound-media", () => ({ loadOutboundMediaFromUrl: loadMedia }));
 // mock-isolation: Controlled HTTP settlement exercises upload authority without real requests.
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
 
 const { uploadSlackFile } = await import("./client-delivery.js");
 

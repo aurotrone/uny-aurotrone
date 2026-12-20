@@ -12,8 +12,8 @@ vi.mock("../../infra/file-lock.js", () => ({
 vi.mock("../../infra/update-managed-service-handoff-lease.js", () => ({
   createManagedHandoffLeaseStore: () => ({ assertSourceUnborrowed() {} }),
 }));
-vi.mock("../../infra/tmp-o-dir.js", () => ({
-  resolvePreferredOTmpDir: () => "/inert-native-placement",
+vi.mock("../../infra/tmp-aurotrone-dir.js", () => ({
+  resolvePreferredAurotroneTmpDir: () => "/inert-native-placement",
 }));
 vi.mock("../../process/exec.js", () => ({
   runCommandWithTimeout: () => {

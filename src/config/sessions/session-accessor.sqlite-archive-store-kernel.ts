@@ -8,13 +8,13 @@ import {
   withSqliteDatabaseWriteScope,
   withoutSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   ensureSessionTranscriptArchiveSchema,
   SESSION_TRANSCRIPT_ARCHIVES_TABLE,
-} from "../../state/o-agent-session-transcript-archive-schema.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+} from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { resolveRegisteredSqliteTranscriptArchiveName } from "./session-accessor.sqlite-archive-artifact.js";
 import type {
   MaterializedSessionStateDeletePlan,
@@ -22,12 +22,12 @@ import type {
   TranscriptArchivePublishResult,
 } from "./session-accessor.sqlite-archive-types.js";
 
-type TranscriptArchiveDatabase = Pick<OAgentKyselyDatabase, "session_transcript_archives">;
+type TranscriptArchiveDatabase = Pick<AurotroneAgentKyselyDatabase, "session_transcript_archives">;
 
 const PENDING_ARCHIVE_PUBLISH_BATCH_SIZE = 4;
 
 export function readSessionTranscriptArchiveResetInventory(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
 ) {
   if (!tableExists(database.db, SESSION_TRANSCRIPT_ARCHIVES_TABLE)) {
     return [];
@@ -43,7 +43,7 @@ export function readSessionTranscriptArchiveResetInventory(
 }
 
 export function deleteAllSessionTranscriptArchivesInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
 ): void {
   if (!tableExists(database.db, SESSION_TRANSCRIPT_ARCHIVES_TABLE)) {
     return;
@@ -76,7 +76,7 @@ export function uniqueTranscriptArchives<T extends { generation: string; session
 }
 
 export function hasPendingSessionTranscriptArchives(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
 ): boolean {
   return (
     tableExists(database.db, SESSION_TRANSCRIPT_ARCHIVES_TABLE) &&
@@ -92,7 +92,7 @@ export function hasPendingSessionTranscriptArchives(
 }
 
 export function prepareSessionTranscriptArchivePublishPlans(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   params: {
     archiveDirectory: string;
     requested: readonly Pick<TranscriptArchivePublishPlan, "sessionId" | "generation">[];
@@ -169,7 +169,7 @@ export function prepareSessionTranscriptArchivePublishPlans(
 }
 
 export function recordSessionTranscriptArchivePublishResults(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   results: readonly TranscriptArchivePublishResult[],
   nowMs: number,
 ): void {
@@ -194,7 +194,7 @@ export function recordSessionTranscriptArchivePublishResults(
 }
 
 export function persistSessionTranscriptArchive(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   plan: MaterializedSessionStateDeletePlan,
 ): void {
   const archive = plan.archive;

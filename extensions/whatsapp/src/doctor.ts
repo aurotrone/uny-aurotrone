@@ -2,16 +2,16 @@ import { realpath } from "node:fs/promises";
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorConfigMutation,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readRegularFile } from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readRegularFile } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   asObjectRecord,
   collectChannelAccountScopes,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { listWhatsAppAccountIds, resolveWhatsAppAuthDir } from "./accounts.js";
 
-type AckScope = NonNullable<NonNullable<OConfig["messages"]>["ackReactionScope"]>;
+type AckScope = NonNullable<NonNullable<AurotroneConfig["messages"]>["ackReactionScope"]>;
 
 type LegacyAckSource = {
   path: string;
@@ -52,7 +52,7 @@ function resolveDefaultAgentEmoji(cfg: unknown): string | undefined {
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const changes: string[] = [];
   const sources: LegacyAckSource[] = [];

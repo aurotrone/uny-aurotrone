@@ -5,10 +5,10 @@ import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import * as snapshotSource from "../../infra/sqlite-snapshot-source.js";
 import type { loadInstalledPluginIndexInstallRecords } from "../../plugins/installed-plugin-index-record-reader.js";
 import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
 import type { gatherDaemonStatus } from "./status.gather.js";
 
 type Status = Awaited<ReturnType<typeof gatherDaemonStatus>>;
@@ -31,7 +31,7 @@ export function registerStatusInstallRecordReadTests(opts: {
     const actual = await vi.importActual<{
       loadInstalledPluginIndexInstallRecords: InstalledRecordReader;
     }>("../../plugins/installed-plugin-index-record-reader.js");
-    onTestFinished(() => closeOStateDatabaseAsync());
+    onTestFinished(() => closeAurotroneStateDatabaseAsync());
     using copy = vi
       .spyOn(snapshotSource, "prepareSqliteReadOnlyLocationAwaited")
       .mockRejectedValue(Object.assign(new Error("snapshot disk full"), { code: "ENOSPC" }));
@@ -42,7 +42,7 @@ export function registerStatusInstallRecordReadTests(opts: {
       server: { version: "2026.5.4", connId: "c1" },
     });
     await opts.withStateConfig(async () => {
-      const databasePath = resolveOStateSqlitePath();
+      const databasePath = resolveAurotroneStateSqlitePath();
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       const database = new (requireNodeSqlite().DatabaseSync)(databasePath);
       try {

@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -72,7 +72,7 @@ struct DashboardGatewaySetupCoordinatorTests {
 
             await coordinator.handle(link)
 
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveGatewayUrl(root: root) == link.websocketURL)
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == "fixture-token")
             #expect(openedSettings == 1)
@@ -119,7 +119,7 @@ struct DashboardGatewaySetupCoordinatorTests {
         let configPath = TestIsolation.tempConfigPath()
         defer { try? FileManager.default.removeItem(atPath: configPath) }
         await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(OConfigFile.saveDict([
+            #expect(AurotroneConfigFile.saveDict([
                 "gateway": ["mode": "remote", "remote": [
                     "transport": "direct", "url": "wss://previous.example:443", "token": "previous-token",
                 ]],
@@ -132,15 +132,15 @@ struct DashboardGatewaySetupCoordinatorTests {
                 adapter: DashboardPrimaryGatewayAdapter(state: state),
                 confirm: { _, _ in
                     if fileEdit {
-                        var root = OConfigFile.loadDict()
+                        var root = AurotroneConfigFile.loadDict()
                         var gateway = root["gateway"] as? [String: Any] ?? [:]
                         var remote = gateway["remote"] as? [String: Any] ?? [:]
                         remote["url"] = "wss://newer.example:443"
                         remote["token"] = "newer-token"
                         gateway["remote"] = remote
                         root["gateway"] = gateway
-                        #expect(OConfigFile.saveDict(root))
-                        #expect(GatewayRemoteConfig.resolveUrlString(root: OConfigFile.loadDict()) ==
+                        #expect(AurotroneConfigFile.saveDict(root))
+                        #expect(GatewayRemoteConfig.resolveUrlString(root: AurotroneConfigFile.loadDict()) ==
                             "wss://newer.example:443")
                     } else {
                         state.remoteUrl = "wss://newer.example:443"
@@ -163,7 +163,7 @@ struct DashboardGatewaySetupCoordinatorTests {
             #expect(errors.count == 1)
             #expect(!errors.contains { $0.contains("fixture-token") })
             #expect(openedSettings == 0)
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveUrlString(root: root) == "wss://newer.example:443")
         }
     }

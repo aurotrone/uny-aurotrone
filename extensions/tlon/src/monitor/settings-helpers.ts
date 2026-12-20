@@ -1,4 +1,4 @@
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { TlonSettingsStore } from "../settings.js";
 import { normalizeShip } from "../targets.js";
 import type { TlonResolvedAccount } from "../types.js";

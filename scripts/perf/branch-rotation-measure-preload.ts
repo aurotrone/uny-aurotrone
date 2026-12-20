@@ -3,7 +3,7 @@ import { isMainThread } from "node:worker_threads";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
 import { getTrackedWorkerLifecycleSnapshot } from "../../src/infra/worker-cpu.ts";
 
-const memoryPressure = channel("o.memory.critical");
+const memoryPressure = channel("aurotrone.memory.critical");
 
 if (isMainThread) {
   if (!process.send) {

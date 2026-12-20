@@ -6,17 +6,17 @@ import {
   openEngineStore,
   withEngineStoreAdmission,
   type EngineConnection,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   encodeMemoryEmbedding,
   isPostgresSqlConnection,
   requireNodeSqlite,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   runSqliteImmediateTransactionSync,
   type SynchronousSqliteCallback,
-} from "o/plugin-sdk/sqlite-worker-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearMemoryEmbeddingCacheIdentities,
@@ -26,7 +26,7 @@ import {
   upsertMemoryEmbeddingCache,
 } from "./manager-embedding-cache.js";
 
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const identity = { provider: "local", model: "fixture", providerKey: "fixture" };
 const canonicalAgentSql = fs.readFileSync(

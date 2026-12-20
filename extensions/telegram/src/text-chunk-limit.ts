@@ -1,13 +1,13 @@
-import type { OutboundDeliveryFormattingOptions } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveTextChunkLimit } from "o/plugin-sdk/reply-chunking";
+import type { OutboundDeliveryFormattingOptions } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
 import { TELEGRAM_RICH_TEXT_LIMIT } from "./rich-message.js";
 import { resolveTelegramRichMessages } from "./rich-messages-config.js";
 
 export const TELEGRAM_TEXT_CHUNK_LIMIT = 4000;
 
 export function resolveTelegramTextChunkLimit(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   formatting?: OutboundDeliveryFormattingOptions;
 }): number {

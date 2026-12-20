@@ -4,7 +4,7 @@ import path from "node:path";
 import { resolveGitHubHost } from "../agents/github-host-runtime.js";
 import { githubRepositoryUrl } from "../agents/github-host.js";
 import type { PreparedGitHubPublicationIdentity } from "../agents/github-tool-identity.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import { gitNullConfigPath } from "../infra/git-exec.js";
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
@@ -74,9 +74,9 @@ async function materializeRepositoryCheckpoint(params: {
     GIT_CONFIG_SYSTEM: gitNullConfigPath(),
     GIT_TERMINAL_PROMPT: "0",
     GIT_AUTHOR_NAME: "Aurotrone",
-    GIT_AUTHOR_EMAIL: "o@users.noreply.github.com",
+    GIT_AUTHOR_EMAIL: "aurotrone@users.noreply.github.com",
     GIT_COMMITTER_NAME: "Aurotrone",
-    GIT_COMMITTER_EMAIL: "o@users.noreply.github.com",
+    GIT_COMMITTER_EMAIL: "aurotrone@users.noreply.github.com",
   };
   const git = async (args: string[], options: { input?: Buffer | string; index?: string } = {}) => {
     const result = await runPublicationCommand([...GITHUB_CREDENTIAL_ARGS, ...args], {
@@ -122,7 +122,7 @@ async function materializeRepositoryCheckpoint(params: {
       }
     }
   }
-  const index = path.join(dir, ".git", "o-publication-index");
+  const index = path.join(dir, ".git", "aurotrone-publication-index");
   await git(["read-tree", snapshot.baseTree], { index });
   await git(["update-index", "-z", "--index-info"], {
     index,
@@ -189,7 +189,7 @@ export function createRepositoryGitHubPublicationExecution(params: {
   instanceId: string;
   disk?: RepositoryDiskPublicationSource;
   active: Map<string, string>;
-  getCommittedRuntimeConfig: () => OConfig;
+  getCommittedRuntimeConfig: () => AurotroneConfig;
   assertCurrent: () => void;
   prepareSource: (
     requester: Pick<GitHubPublicationRequesterV2, "prepareSource">,
@@ -324,7 +324,7 @@ export function createRepositoryGitHubPublicationExecution(params: {
             );
           }
           const host = identity.host ?? resolveGitHubHost();
-          const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-publication-"));
+          const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-publication-"));
           try {
             const actor = action ? undefined : getRequester().snapshot.actor;
             const published = await publishGitHubWorktree({

@@ -156,7 +156,7 @@ function Region(props: RegionProps, host: RegionElement) {
       surface.closest(".sidebar-region") !== props.elements?.shell ||
       !surface.matches('[data-region="side"], [data-region-header="side"]') ||
       surface.closest('[hidden], [inert], [aria-hidden="true"]') ||
-      document.AurotroneModalLayers?.size ||
+      document.openAuroModalLayers?.size ||
       [...registryFor(document).members.keys()].some(
         ({ surface: modal }) =>
           modal instanceof HTMLDialogElement && modal.open && modal.isConnected,
@@ -611,7 +611,7 @@ function Region(props: RegionProps, host: RegionElement) {
 }
 
 export const ChatSidebarRegion = defineSolidBridge<RegionProps, RegionMethods>(
-  "o-chat-sidebar-region",
+  "aurotrone-chat-sidebar-region",
   Region,
   {
     properties: {
@@ -663,6 +663,6 @@ export const ChatSidebarRegion = defineSolidBridge<RegionProps, RegionMethods>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-sidebar-region": RegionElement;
+    "aurotrone-chat-sidebar-region": RegionElement;
   }
 }

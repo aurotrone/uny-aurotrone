@@ -1,7 +1,7 @@
-import type { OPluginConfigSchema } from "o/plugin-sdk/plugin-entry";
-import manifest from "../o.plugin.json" with { type: "json" };
+import type { AurotronePluginConfigSchema } from "aurotrone/plugin-sdk/plugin-entry";
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 
-const DEFAULT_RELAY_URL = "https://mcp.o.ai";
+const DEFAULT_RELAY_URL = "https://mcp.aurotrone.ai";
 
 export type McpRelayConfig = {
   relayUrl: string;
@@ -41,7 +41,7 @@ export function parseMcpRelayConfig(raw: unknown): McpRelayConfig {
   return { relayUrl: url.origin, ...(agentId === undefined ? {} : { agentId }) };
 }
 
-export const mcpRelayConfigSchema: OPluginConfigSchema = {
+export const mcpRelayConfigSchema: AurotronePluginConfigSchema = {
   jsonSchema: manifest.configSchema,
   safeParse(value) {
     try {

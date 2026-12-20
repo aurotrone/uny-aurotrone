@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   dispatch: vi.fn<
     (this: { options: AgentOptions; uri?: string }, options: unknown, handler: unknown) => boolean
   >(() => true),
-  capture: vi.fn<typeof import("o/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
+  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
 }));
 const runtimeDeps = vi.hoisted(() => {
   function trackedDispatcher<T extends AgentOptions>(record: (options: T) => void) {
@@ -47,8 +47,8 @@ const runtimeDeps = vi.hoisted(() => {
   function Pool() {}
   return { Agent, EnvHttpProxyAgent, ProxyAgent, Pool, fetch: mocks.fetch };
 });
-vi.mock("o/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/proxy-capture")>()),
+vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
   captureHttpExchangeAsync: mocks.capture,
 }));
 vi.mock("undici", async (importOriginal) => ({
@@ -133,7 +133,7 @@ it("falls back to global fetch when proxy URL is invalid", () => {
 });
 
 it("uses managed env proxy CA trust without leaking it to NO_PROXY requests", async () => {
-  tempDir = mkdtempSync(path.join(os.tmpdir(), "o-discord-rest-proxy-ca-"));
+  tempDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-discord-rest-proxy-ca-"));
   const caFile = path.join(tempDir, "proxy-ca.pem");
   writeFileSync(caFile, "discord-rest-managed-proxy-ca", "utf8");
   vi.stubEnv("HTTPS_PROXY", "https://proxy.example:8443");

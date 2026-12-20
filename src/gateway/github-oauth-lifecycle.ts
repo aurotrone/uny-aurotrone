@@ -42,7 +42,7 @@ import {
   resolveManagedGitHubProfileDir,
 } from "../agents/github-tool-identity.js";
 import { registerRuntimeConfigWriteListener } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { GatewayScheduler, GatewaySchedulerScope } from "../infra/gateway-scheduler.js";
@@ -100,8 +100,8 @@ export async function requestCurrentPersonalGitHubRefresh(owner: string): Promis
 }
 
 export function createGitHubOAuthLifecycle(params: {
-  getConfig: () => OConfig;
-  getPersistedConfig?: () => Promise<OConfig>;
+  getConfig: () => AurotroneConfig;
+  getPersistedConfig?: () => Promise<AurotroneConfig>;
   warn: (message: string) => void;
   scheduler: GatewayScheduler;
 }) {
@@ -174,7 +174,7 @@ export function createGitHubOAuthLifecycle(params: {
     let nextConfig = current;
     let initialRecord: GitHubOAuthRecord | undefined;
     const completeAuthorization = async (
-      config: OConfig,
+      config: AurotroneConfig,
     ): Promise<ToolsGitHubAuthorizePollResult> => {
       await queueDeviceCleanup(record.requestId);
       if (record.expectedIdentity?.kind === "oauth") {
@@ -458,7 +458,7 @@ export function createGitHubOAuthLifecycle(params: {
         if (committingRequests.has(record.pendingInitial.requestId)) {
           continue;
         }
-        let persistedConfig: OConfig;
+        let persistedConfig: AurotroneConfig;
         try {
           const runtimeConfig = params.getConfig();
           const runtimeConfigValue = structuredClone(runtimeConfig);

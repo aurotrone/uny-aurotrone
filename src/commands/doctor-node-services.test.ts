@@ -18,15 +18,15 @@ import {
   runGatewayServicesHealth,
 } from "../flows/doctor-health-contribution-runners.gateway.js";
 import * as exec from "../process/exec.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import * as foreignJobs from "./doctor-foreign-launchd-jobs.js";
 import { createDoctorPrompter } from "./doctor-prompter.js";
 import * as repairPolicy from "./doctor-service-repair-policy.js";
 
-vi.mock(import("../infra/tmp-o-dir.js"), async (original) => ({
+vi.mock(import("../infra/tmp-aurotrone-dir.js"), async (original) => ({
   ...(await original()),
-  resolvePreferredOTmpDir: () => process.env.HOME!,
+  resolvePreferredAurotroneTmpDir: () => process.env.HOME!,
 }));
 
 const native = { loaded: true, failBootstrap: false, exec: vi.fn() };
@@ -52,7 +52,7 @@ async function writeDefinition(entry = "index.js", customPolicy = false) {
   const env = { ...process.env, ...resolveNodeServiceIdentityEnvironment() };
   const { stdoutPath } = resolveGatewaySupervisorLogPaths(env);
   original = buildLaunchAgentPlist({
-    label: "ai.o.node",
+    label: "ai.aurotrone.node",
     comment: "Aurotrone Node Host",
     programArguments: [
       process.execPath,
@@ -84,7 +84,7 @@ beforeEach(async () => {
   vi.spyOn(launchdCurrent, "isCurrentProcessInsideLaunchdService").mockResolvedValue(false);
   vi.spyOn(launchdSystem, "inspectSystemLaunchDaemonOwnership").mockResolvedValue({
     status: "absent",
-    serviceTarget: "system/ai.o.node",
+    serviceTarget: "system/ai.aurotrone.node",
   });
   vi.spyOn(launchdSystem, "assertNoSystemLaunchDaemonOwnership").mockResolvedValue(undefined);
   vi.spyOn(futureConfig, "assertFutureConfigActionAllowed").mockResolvedValue(undefined);
@@ -110,11 +110,11 @@ beforeEach(async () => {
     });
   }
   packageRoot = path.join(home, "aurotrone");
-  plist = path.join(home, "Library", "LaunchAgents", "ai.o.node.plist");
+  plist = path.join(home, "Library", "LaunchAgents", "ai.aurotrone.node.plist");
   await fs.mkdir(path.dirname(plist), { recursive: true });
   await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
   await fs.writeFile(path.join(packageRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
-  await fs.writeFile(path.join(packageRoot, "o.mjs"), "// fixture launcher\n");
+  await fs.writeFile(path.join(packageRoot, "aurotrone.mjs"), "// fixture launcher\n");
   native.loaded = true;
   native.failBootstrap = false;
   native.exec.mockReset().mockImplementation(async (args: string[]) => {
@@ -125,7 +125,7 @@ beforeEach(async () => {
         : { ...result, code: 113, stderr: "Could not find service" };
     }
     if (args[0] === "print-disabled") {
-      return { ...result, stdout: '"ai.o.node" => false' };
+      return { ...result, stdout: '"ai.aurotrone.node" => false' };
     }
     if (args[0] === "bootout" || args[0] === "unload") {
       native.loaded = false;
@@ -144,7 +144,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   await fs.rm(home, { recursive: true, force: true });
@@ -185,7 +185,7 @@ it.each([
   expect(after?.programArguments).toEqual([
     process.execPath,
     "--no-warnings",
-    path.join(packageRoot, "o.mjs"),
+    path.join(packageRoot, "aurotrone.mjs"),
     ...nodeOptions,
   ]);
   expect(after?.workingDirectory).toBe(before?.workingDirectory);
@@ -205,7 +205,7 @@ it("repairs a stopped node during updater maintenance without starting it", asyn
   expect((await resolveNodeService().readCommand(process.env))?.programArguments).toEqual([
     process.execPath,
     "--no-warnings",
-    path.join(packageRoot, "o.mjs"),
+    path.join(packageRoot, "aurotrone.mjs"),
     ...nodeOptions,
   ]);
   expect(await checkGatewayServicesRepairPending(update)).toBe("none");

@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeChatType } from "../channels/chat-type.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isDiagnosticsEnabled } from "../infra/diagnostic-events.js";
 import {
   measureDiagnosticsTimelineSpan,
@@ -101,7 +101,7 @@ function prepareInboundReplyHooks(
 
 const replyPayloadSendingDispatchers = new WeakSet<ReplyDispatcher>();
 const foregroundReplyLeases = createKeyedFifoLeaseRegistry(
-  Symbol.for("o.foregroundReplyFences"),
+  Symbol.for("aurotrone.foregroundReplyFences"),
 );
 
 function resolveForegroundReplyOrderKey(finalized: FinalizedMsgContext): string | undefined {
@@ -132,7 +132,7 @@ function resolveForegroundReplyOrderKey(finalized: FinalizedMsgContext): string 
 
 function reserveForegroundReplyLease(
   finalized: FinalizedMsgContext,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): KeyedFifoLease | undefined {
   if (
     isActiveRunSafeCommandTurn({
@@ -186,7 +186,7 @@ export { settleReplyDispatcher } from "./dispatch-dispatcher.js";
 
 export async function dispatchInboundMessage(params: {
   ctx: MsgContext | FinalizedMsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   dispatcher: ReplyDispatcher;
   toolsAllow?: string[];
   replyOptions?: InternalDispatchReplyOptions;

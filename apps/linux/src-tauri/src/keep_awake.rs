@@ -77,7 +77,7 @@ impl KeepAwake {
                     released.and_then(|()| {
                         inhibitor = None;
                         write(false).map_err(|error| Error::Preference(format!(
-                            "Idle sleep is allowed now, but the preference could not be saved. It may turn on again after restarting O. {error}"
+                            "Idle sleep is allowed now, but the preference could not be saved. It may turn on again after restarting Aurotrone. {error}"
                         )))?;
                         enabled = false;
                         Ok(())

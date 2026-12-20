@@ -1,19 +1,19 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 /// Prefer the displayed turn. A live or yielded child without a published run ID is stopped by session.
-public struct OChildStopTarget: Equatable, Sendable {
+public struct AurotroneChildStopTarget: Equatable, Sendable {
     public let key: String
     public let agentID: String?
     public let sessionID: String?
     public let runID: String?
     private let scopedWriterOwnsRow: Bool
 
-    public init?(_ row: OChatSessionEntry) {
+    public init?(_ row: AurotroneChatSessionEntry) {
         guard !ChatActivityChild.state(of: row).isFinished else { return nil }
         let ids = row.activeRunIds ?? []
-        let agentID = row.agentId ?? OChatSessionKey.agentID(from: row.key)
+        let agentID = row.agentId ?? AurotroneChatSessionKey.agentID(from: row.key)
         if ids.isEmpty {
             // sessions.list can omit IDs even on a live child. Only offer the session operation for
             // a positively identified obligation, not merely because an unknown row is in Running.
@@ -37,24 +37,24 @@ public struct OChildStopTarget: Equatable, Sendable {
     }
 
     public static let method = "sessions.abort"
-    public var request: OChatGatewayRequest {
+    public var request: AurotroneChatGatewayRequest {
         var params = ["key": AnyCodable(self.key)]
         if let runID { params["runId"] = AnyCodable(runID) }
         if let agentID { params["agentId"] = AnyCodable(agentID) }
-        return OChatGatewayRequest(method: Self.method, params: params, timeoutMs: 15000)
+        return AurotroneChatGatewayRequest(method: Self.method, params: params, timeoutMs: 15000)
     }
 }
 
 /// Acquire the operation on the connection that advertised it. A changed route cannot receive the old tap.
-public protocol OChildStopTransport: OChatTransport {
-    func prepareChildStop(_ target: OChildStopTarget) async -> OChildStopAction?
+public protocol AurotroneChildStopTransport: AurotroneChatTransport {
+    func prepareChildStop(_ target: AurotroneChildStopTarget) async -> AurotroneChildStopAction?
 }
 
-public struct OChildStopAction: Sendable {
-    public let target: OChildStopTarget
+public struct AurotroneChildStopAction: Sendable {
+    public let target: AurotroneChildStopTarget
     public let send: @Sendable () async throws -> Data
 
-    public init(target: OChildStopTarget, send: @escaping @Sendable () async throws -> Data) {
+    public init(target: AurotroneChildStopTarget, send: @escaping @Sendable () async throws -> Data) {
         self.target = target
         self.send = send
     }
@@ -76,13 +76,13 @@ public struct OChildStopAction: Sendable {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// Re-read the operator's roster on success, no-active-run, or a lost reply. It owns the terminal state.
-    func stopActivityChild(_ action: OChildStopAction, current: OChatSessionEntry) async throws
-        -> OChildStopAction.Receipt
+    func stopActivityChild(_ action: AurotroneChildStopAction, current: AurotroneChatSessionEntry) async throws
+        -> AurotroneChildStopAction.Receipt
     {
-        guard OChildStopTarget(current) == action.target, self.healthOK else {
-            throw OChatTransportSendError.notDispatched
+        guard AurotroneChildStopTarget(current) == action.target, self.healthOK else {
+            throw AurotroneChatTransportSendError.notDispatched
         }
         let parent = self.currentSessionSnapshot()
         do {

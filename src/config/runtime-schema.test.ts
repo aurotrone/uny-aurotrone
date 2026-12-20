@@ -10,10 +10,10 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 import type { PluginEntryConfig } from "./types.plugins.js";
 
-const mockLoadConfig = vi.hoisted(() => vi.fn<() => OConfig>());
+const mockLoadConfig = vi.hoisted(() => vi.fn<() => AurotroneConfig>());
 const mockReadConfigFileSnapshot = vi.hoisted(() =>
   vi.fn<(options?: { observe?: boolean }) => Promise<ConfigFileSnapshot>>(),
 );
@@ -25,7 +25,7 @@ let loadGatewayConfigRedactionHints: typeof import("./runtime-schema.js").loadGa
 let loadGatewayRuntimeConfigSchema: typeof import("./runtime-schema.js").loadGatewayRuntimeConfigSchema;
 let invalidateGatewayRuntimeConfigSchema: typeof import("./runtime-schema.js").invalidateGatewayRuntimeConfigSchema;
 
-function explicitMainRoster(): OConfig {
+function explicitMainRoster(): AurotroneConfig {
   return { agents: { entries: { main: {} } } };
 }
 
@@ -65,7 +65,7 @@ vi.mock("../plugins/current-plugin-metadata-snapshot.js", async (importOriginal)
     mockGetCurrentPluginMetadataSnapshot(...args),
 }));
 
-function makeSnapshot(params: { valid: boolean; config?: OConfig }): ConfigFileSnapshot {
+function makeSnapshot(params: { valid: boolean; config?: AurotroneConfig }): ConfigFileSnapshot {
   return {
     path: "/tmp/aurotrone.json",
     exists: true,
@@ -222,7 +222,7 @@ describe("readBestEffortRuntimeConfigSchema", () => {
         config: { ...explicitMainRoster(), gateway: { mode: "local" } },
       }),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...explicitMainRoster(),
       plugins: { entries: { "prepared-only": { enabled: true } } },
     };

@@ -142,12 +142,12 @@ const securityStatuses=()=>{
   const config=s.priorCi.security;
   const common={creator:{id:41898282,login:"github-actions[bot]",type:"Bot"},
     target_url:s.repo.url+"/actions/runs/901",created_at:"2026-09-20T00:00:20Z",updated_at:"2026-09-20T00:00:20Z"};
-  const combined={...common,id:801,context:"o/ci-gate",state:config.combinedState,
+  const combined={...common,id:801,context:"aurotrone/ci-gate",state:config.combinedState,
     description:"PR #123: "+(config.combinedState==="success"?"CI and applicable security review requirements passed":config.combinedState==="pending"?"Waiting for CI; review updates automatically":"CI must complete successfully; review updates automatically"),
     created_at:"2026-09-20T00:00:30Z",updated_at:"2026-09-20T00:00:30Z"};
   const statuses=[combined,
-    {...common,id:802,context:"o/dependency-review",state:"success",description:"PR #123: "+(config.dependencyApproval?"Dependency review requirements satisfied.":"No dependency changes require review.")},
-    {...common,id:803,context:"o/security-sensitive-review",state:config.fault==="failed-guard"?"failure":"success",description:"PR #123: "+(config.approval?"Sensitive changes have maintainer authority":"No sensitive product changes")}];
+    {...common,id:802,context:"aurotrone/dependency-review",state:"success",description:"PR #123: "+(config.dependencyApproval?"Dependency review requirements satisfied.":"No dependency changes require review.")},
+    {...common,id:803,context:"aurotrone/security-sensitive-review",state:config.fault==="failed-guard"?"failure":"success",description:"PR #123: "+(config.approval?"Sensitive changes have maintainer authority":"No sensitive product changes")}];
   if(config.fault==="missing-guard") statuses.pop();
   if(config.fault==="missing-status") statuses.shift();
   if(config.fault==="foreign-publisher") combined.creator={id:999,login:"another-bot",type:"Bot"};
@@ -157,7 +157,7 @@ const securityStatuses=()=>{
 };
 const securityResponse=()=>{
   if(!s.priorCi.security.enabled||args[0]!=="api") return false;
-  const endpoint=args.find(arg=>arg.startsWith("repos/fixture/repo/")||arg.startsWith("orgs/fixture/teams/o-secops/memberships/"));
+  const endpoint=args.find(arg=>arg.startsWith("repos/fixture/repo/")||arg.startsWith("orgs/fixture/teams/aurotrone-secops/memberships/"));
   if(!endpoint) return false;
   const config=s.priorCi.security;
   const source=config.sourceSha||main();
@@ -167,12 +167,12 @@ const securityResponse=()=>{
     actor:{id:41898282,login:"github-actions[bot]",type:"Bot"},
     path:config.fault==="foreign-workflow"?".github/workflows/unrelated.yml":".github/workflows/security-review.yml"};
   const reply=(value)=>out(args.includes("--include")?"HTTP/2.0 200 OK\n\n"+JSON.stringify(value):args.includes("--slurp")?[value]:value);
-  if(endpoint.startsWith("orgs/fixture/teams/o-secops/memberships/")) {
+  if(endpoint.startsWith("orgs/fixture/teams/aurotrone-secops/memberships/")) {
     reply({state:config.membership});
   } else if(endpoint.includes("/statuses?")) {
     config.statusReads++;
     const statuses=securityStatuses();
-    const earlier={...statuses.find(status=>status.context==="o/security-sensitive-review"),id:701,context:"o/security-sensitive-review",state:"failure",created_at:"2026-09-19T00:00:00Z",updated_at:"2026-09-19T00:00:00Z"};
+    const earlier={...statuses.find(status=>status.context==="aurotrone/security-sensitive-review"),id:701,context:"aurotrone/security-sensitive-review",state:"failure",created_at:"2026-09-19T00:00:00Z",updated_at:"2026-09-19T00:00:00Z"};
     reply(config.fault==="missing-guard"?statuses:[...statuses,earlier]);
   } else if(endpoint.includes("/status?")) {
     const statuses=[...securityStatuses().map(({creator,...status})=>status),...nativeChecks().filter(check=>check.kind==="status").map((check,index)=>({id:900+index,context:check.name,state:check.state}))];
@@ -235,8 +235,8 @@ export function createPriorCiCandidateFactory(
     state.priorCi.evidencePath = path;
     state.repoAuthority.owner = { login: "fixture", type: "Organization" };
     state.restPolicy = "rules";
-    state.requiredCheckName = "o/ci-gate";
-    state.restContexts = ["o/ci-gate", "Security Review"];
+    state.requiredCheckName = "aurotrone/ci-gate";
+    state.restContexts = ["aurotrone/ci-gate", "Security Review"];
     state.gates = "pending";
     state.pr.mergeStateStatus = "BEHIND";
     f.save(state);
@@ -279,7 +279,7 @@ export function createPriorCiCandidateFactory(
     state.priorCi.jobs = (
       [
         ["owner-tests", "failure"],
-        ["o/ci-gate", "failure"],
+        ["aurotrone/ci-gate", "failure"],
         ["pr-fail-fast", "success"],
         ["cancelled-sibling", "cancelled"],
         ["security-fast", "success"],

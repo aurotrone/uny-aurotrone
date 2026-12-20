@@ -8,7 +8,7 @@ import { resolveMentionPatternPolicy } from "../../channels/mention-pattern-poli
 import type { ChannelId } from "../../channels/plugins/channel-id.types.js";
 import { getLoadedChannelPluginById } from "../../channels/plugins/registry-loaded.js";
 import { normalizeAnyChannelId } from "../../channels/registry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { compileConfigRegexes, type ConfigRegexRejectReason } from "../../security/config-regex.js";
 import { escapeRegExp } from "../../utils.js";
@@ -253,7 +253,7 @@ function compileMentionPatternsCached(params: {
   return [...compiled.regexes];
 }
 
-function resolveMentionPatterns(cfg: OConfig | undefined, agentId?: string) {
+function resolveMentionPatterns(cfg: AurotroneConfig | undefined, agentId?: string) {
   if (!cfg) {
     return { patterns: [], unicode: false };
   }
@@ -268,7 +268,7 @@ function resolveMentionPatterns(cfg: OConfig | undefined, agentId?: string) {
 }
 
 export function buildMentionRegexes(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   agentId?: string,
   options?: BuildMentionRegexesOptions,
 ): RegExp[] {
@@ -334,7 +334,7 @@ export function stripStructuralPrefixes(text: string): string {
 export function stripMentions(
   text: string,
   ctx: MsgContext,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   agentId?: string,
 ): string {
   let result = text;

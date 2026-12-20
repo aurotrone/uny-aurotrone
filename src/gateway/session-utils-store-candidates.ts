@@ -12,10 +12,10 @@ import {
 } from "../config/sessions/targets-configured-agents.js";
 import { createExistingAgentSessionStoreTargetResolver } from "../config/sessions/targets-discovery.native.js";
 import type { ExistingAgentSessionStoreTargetResolver } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { createOAgentDatabasePathMatcher } from "../state/o-agent-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
 import type { GatewaySessionStoreSourceRequest } from "./session-utils-store.types.js";
 
 type GatewaySessionStoreDiscovery = {
@@ -24,7 +24,7 @@ type GatewaySessionStoreDiscovery = {
 };
 
 export function resolveGatewaySessionStoreCandidates(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   cache?: GatewaySessionStoreDiscoveryCache,
   excludeConfiguredFallback = false,
@@ -58,7 +58,7 @@ export function resolveGatewaySessionStoreCandidates(
 export type GatewaySessionStoreDiscoveryCache = Map<string, GatewaySessionStoreDiscovery>;
 
 export function resolveGatewaySessionStoreLookupCandidates(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   targetDiscoveryCache?: GatewaySessionStoreDiscoveryCache;
   env?: NodeJS.ProcessEnv;
@@ -110,7 +110,7 @@ export function resolveGatewaySessionStoreLookupCandidates(params: {
 
 export function sessionStoreRoutingConfig(
   routing: GatewaySessionStoreSourceRequest["routing"],
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -131,7 +131,7 @@ export function resolveGatewaySessionStoreReadSources(params: GatewaySessionStor
       ...listConfiguredSessionStoreAgentIds(cfg),
       ...registered.map((entry) => entry.agentId),
     ]);
-    const isSameDatabasePath = createOAgentDatabasePathMatcher();
+    const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
     const resolveExistingTargets = createExistingAgentSessionStoreTargetResolver(cfg, {
       env: params.env,
       registeredDatabases: registered,

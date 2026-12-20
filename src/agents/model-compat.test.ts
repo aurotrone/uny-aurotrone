@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const resolveProviderRuntimePlugin = vi.hoisted(() => vi.fn());

@@ -33,7 +33,7 @@ async function openSessionMenu(page: Page) {
     .filter({ visible: true })
     .first()
     .click();
-  const menu = pane.locator("o-chat-header-session-menu");
+  const menu = pane.locator("aurotrone-chat-header-session-menu");
   await menu.locator(".oc-menu:visible").first().waitFor();
   return menu;
 }
@@ -182,7 +182,7 @@ export function createChatPanelScenarios(): readonly EngineScenario[] {
       },
       run: async (page) => {
         const originalComposer = await page.locator(composer).elementHandle();
-        const menu = page.locator(`${activePane} o-chat-header-session-menu`);
+        const menu = page.locator(`${activePane} aurotrone-chat-header-session-menu`);
         await menu.getByRole("menuitem", { name: "Open split view", exact: true }).click();
         await page.waitForFunction(() => {
           const cells = document.querySelectorAll(".chat-split-view__cell");

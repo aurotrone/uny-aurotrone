@@ -9,7 +9,7 @@ import {
 } from "./service.test-helpers.js";
 
 // mock-isolation: isolate request authority when scraping event loop metrics.
-vi.mock("o/plugin-sdk/gateway-request-authority", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-request-authority", () => ({
   getGatewayRequestAuthorityV1: () => ({ scopes: ["operator.read"] }),
 }));
 
@@ -35,7 +35,7 @@ it("renders current main-isolate owner gauges and retires closed worker kinds", 
   };
   metrics.record(memorySample(held));
   expectMetrics(metrics.render())(
-    'o_worker_pool_admitted_tasks{kind="sessionTranscript"} 2\no_worker_pool_admitted_input_bytes{kind="sessionTranscript"} 4096\no_session_actor_replica_entries 4\no_session_actor_replica_estimated_bytes 2048\no_sqlite_cached_statements 5',
+    'aurotrone_worker_pool_admitted_tasks{kind="sessionTranscript"} 2\naurotrone_worker_pool_admitted_input_bytes{kind="sessionTranscript"} 4096\naurotrone_session_actor_replica_entries 4\naurotrone_session_actor_replica_estimated_bytes 2048\naurotrone_sqlite_cached_statements 5',
   );
   metrics.record(
     memorySample({
@@ -46,15 +46,15 @@ it("renders current main-isolate owner gauges and retires closed worker kinds", 
     }),
   );
   const after = metrics.render();
-  expect(after).not.toContain("o_worker_pool_admitted_");
+  expect(after).not.toContain("aurotrone_worker_pool_admitted_");
   expectMetrics(after)(
-    "o_session_actor_replica_entries 0\no_session_actor_replica_estimated_bytes 0\no_sqlite_cached_statements 0",
+    "aurotrone_session_actor_replica_entries 0\naurotrone_session_actor_replica_estimated_bytes 0\naurotrone_sqlite_cached_statements 0",
   );
 });
 
 it("keeps the latest major-GC heap and observation time through scavenges", () => {
   using metrics = createMetricsHarness();
-  expect(metrics.render()).not.toContain("o_heap_used_after_major_gc");
+  expect(metrics.render()).not.toContain("aurotrone_heap_used_after_major_gc");
   for (const thread of ["main", "sqlite-store.worker.js"]) {
     const sample = {
       type: "diagnostic.gc" as const,
@@ -71,8 +71,8 @@ it("keeps the latest major-GC heap and observation time through scavenges", () =
       heapUsedAfterMajorGcBytes: 9999,
       heapUsedAfterMajorGcTimestampSeconds: 1700000010,
     });
-    expectMetrics(metrics.render())(`o_heap_used_after_major_gc_bytes{thread="${thread}"} 512
-o_heap_used_after_major_gc_timestamp_seconds{thread="${thread}"} 1700000000`);
+    expectMetrics(metrics.render())(`aurotrone_heap_used_after_major_gc_bytes{thread="${thread}"} 512
+aurotrone_heap_used_after_major_gc_timestamp_seconds{thread="${thread}"} 1700000000`);
   }
 });
 
@@ -96,12 +96,12 @@ it("exports worst-isolate headroom and retires missing baselines", () => {
     }),
   );
   const rendered = metrics.render();
-  expectMetrics(rendered)(`o_heap_size_limit_bytes{thread="sqlite-store.worker.js"} 1000
-o_heap_used_ratio{thread="sqlite-store.worker.js"} 0.9
-o_heap_old_generation_after_gc_bytes{thread="sqlite-store.worker.js"} 800
-o_heap_old_generation_after_gc_ratio{thread="sqlite-store.worker.js"} 0.8
-o_heap_used_ratio{thread="main"} 0.3
-o_heap_old_generation_after_gc_ratio{thread="other"} 0`);
+  expectMetrics(rendered)(`aurotrone_heap_size_limit_bytes{thread="sqlite-store.worker.js"} 1000
+aurotrone_heap_used_ratio{thread="sqlite-store.worker.js"} 0.9
+aurotrone_heap_old_generation_after_gc_bytes{thread="sqlite-store.worker.js"} 800
+aurotrone_heap_old_generation_after_gc_ratio{thread="sqlite-store.worker.js"} 0.8
+aurotrone_heap_used_ratio{thread="main"} 0.3
+aurotrone_heap_old_generation_after_gc_ratio{thread="other"} 0`);
   expect(rendered).not.toMatch(/threadId|thread="101"/);
   metrics.record(
     memorySample({
@@ -111,16 +111,16 @@ o_heap_old_generation_after_gc_ratio{thread="other"} 0`);
     }),
   );
   const next = metrics.render();
-  expectExcludes(next, "o_heap_old_generation_after_gc", 'thread="sqlite-store.worker.js"');
-  expectMetrics(next)('o_heap_used_ratio{thread="other"} 0.1');
+  expectExcludes(next, "aurotrone_heap_old_generation_after_gc", 'thread="sqlite-store.worker.js"');
+  expectMetrics(next)('aurotrone_heap_used_ratio{thread="other"} 0.1');
   metrics.record(memorySample({ ...memory, heapSizeLimitBytes: undefined }));
-  expect(metrics.render()).not.toContain("o_heap_used_ratio");
+  expect(metrics.render()).not.toContain("aurotrone_heap_used_ratio");
 });
 
 it("counts attributed main-thread stalls by task and reports bounded-buffer losses", () => {
   using metrics = createMetricsHarness();
   metrics.record({ type: "gateway.main_thread.stall", stalls: [], dropped: 0 });
-  expect(metrics.render()).not.toContain("o_gateway_main_thread_stall");
+  expect(metrics.render()).not.toContain("aurotrone_gateway_main_thread_stall");
   const batch = {
     type: "gateway.main_thread.stall" as const,
     stalls: [
@@ -132,23 +132,23 @@ it("counts attributed main-thread stalls by task and reports bounded-buffer loss
     dropped: 3,
   };
   metrics.record(batch, untrusted);
-  expect(metrics.render()).not.toContain("o_gateway_main_thread_stall");
+  expect(metrics.render()).not.toContain("aurotrone_gateway_main_thread_stall");
   metrics.record(batch, Object.freeze({ trusted: false, internal: true }));
   const rendered = metrics.render();
   expectMetrics(
     rendered,
-  )(`o_gateway_main_thread_stall_seconds_bucket{le="0.25",task="rpc.sessions.list"} 1
-o_gateway_main_thread_stall_seconds_bucket{le="1",task="rpc.sessions.list"} 2`);
+  )(`aurotrone_gateway_main_thread_stall_seconds_bucket{le="0.25",task="rpc.sessions.list"} 1
+aurotrone_gateway_main_thread_stall_seconds_bucket{le="1",task="rpc.sessions.list"} 2`);
   expectMetrics(
     rendered,
-  )(`o_gateway_main_thread_stall_seconds_count{task="rpc.sessions.list"} 2
-o_gateway_main_thread_stall_seconds_sum{task="rpc.sessions.list"} 1
-o_gateway_main_thread_stall_seconds_count{task="timer.cron"} 1
-o_gateway_main_thread_stall_seconds_count{task="unknown"} 1`);
+  )(`aurotrone_gateway_main_thread_stall_seconds_count{task="rpc.sessions.list"} 2
+aurotrone_gateway_main_thread_stall_seconds_sum{task="rpc.sessions.list"} 1
+aurotrone_gateway_main_thread_stall_seconds_count{task="timer.cron"} 1
+aurotrone_gateway_main_thread_stall_seconds_count{task="unknown"} 1`);
   expect(rendered).not.toContain("/private/session/path");
-  expectMetrics(rendered)(`o_gateway_main_thread_stalls_dropped_total 3`);
+  expectMetrics(rendered)(`aurotrone_gateway_main_thread_stalls_dropped_total 3`);
   metrics.record({ type: "gateway.main_thread.stall", stalls: [], dropped: 2 });
-  expectMetrics(metrics.render())(`o_gateway_main_thread_stalls_dropped_total 5`);
+  expectMetrics(metrics.render())(`aurotrone_gateway_main_thread_stalls_dropped_total 5`);
 });
 
 it("separates Code Mode isolate GC and replaces live memory gauges at each sample", () => {
@@ -195,17 +195,17 @@ it("separates Code Mode isolate GC and replaces live memory gauges at each sampl
     }),
   );
   const before = metrics.render();
-  expectMetrics(before)(`o_process_anonymous_memory_bytes{kind="rss"} 700
-o_process_anonymous_memory_bytes{kind="swap"} 0
-o_gc_duration_seconds_count{kind="mark_sweep_compact",reason="forced",slot="1",thread="code-mode-node.worker.js"} 2
-o_gc_duration_seconds_count{kind="mark_sweep_compact",reason="forced",slot="2",thread="code-mode-node.worker.js"} 1
-o_code_mode_worker_heap_bytes{kind="used",slot="1"} 900
-o_code_mode_worker_heap_bytes{kind="limit",slot="1"} 1024
-o_worker_heap_used_bytes{script="code-mode-node.worker.js"} 1010
-o_worker_external_bytes{script="code-mode-node.worker.js"} 400
-o_worker_array_buffers_bytes{script="code-mode-node.worker.js"} 120`);
-  expectMetrics(before)(`o_code_mode_worker_memory_bytes{kind="external",slot="1"} 300
-o_code_mode_worker_memory_bytes{kind="array_buffers",slot="2"} 20`);
+  expectMetrics(before)(`aurotrone_process_anonymous_memory_bytes{kind="rss"} 700
+aurotrone_process_anonymous_memory_bytes{kind="swap"} 0
+aurotrone_gc_duration_seconds_count{kind="mark_sweep_compact",reason="forced",slot="1",thread="code-mode-node.worker.js"} 2
+aurotrone_gc_duration_seconds_count{kind="mark_sweep_compact",reason="forced",slot="2",thread="code-mode-node.worker.js"} 1
+aurotrone_code_mode_worker_heap_bytes{kind="used",slot="1"} 900
+aurotrone_code_mode_worker_heap_bytes{kind="limit",slot="1"} 1024
+aurotrone_worker_heap_used_bytes{script="code-mode-node.worker.js"} 1010
+aurotrone_worker_external_bytes{script="code-mode-node.worker.js"} 400
+aurotrone_worker_array_buffers_bytes{script="code-mode-node.worker.js"} 120`);
+  expectMetrics(before)(`aurotrone_code_mode_worker_memory_bytes{kind="external",slot="1"} 300
+aurotrone_code_mode_worker_memory_bytes{kind="array_buffers",slot="2"} 20`);
   metrics.record(
     memorySample({
       workerHeaps: [
@@ -222,31 +222,31 @@ o_code_mode_worker_memory_bytes{kind="array_buffers",slot="2"} 20`);
     }),
   );
   const after = metrics.render();
-  expect(after).not.toContain("o_process_anonymous_memory_bytes");
-  expectMetrics(after)(`o_code_mode_worker_heap_bytes{kind="used",slot="1"} 50`);
-  expect(after).not.toContain('o_code_mode_worker_heap_bytes{kind="limit"');
-  expect(after).not.toContain('o_code_mode_worker_heap_bytes{kind="used",slot="2"}');
-  expectMetrics(after)(`o_worker_external_bytes{script="code-mode-node.worker.js"} 0
-o_worker_array_buffers_bytes{script="code-mode-node.worker.js"} 0
-o_worker_external_bytes{script="sqlite-store.worker.js"} 25`);
+  expect(after).not.toContain("aurotrone_process_anonymous_memory_bytes");
+  expectMetrics(after)(`aurotrone_code_mode_worker_heap_bytes{kind="used",slot="1"} 50`);
+  expect(after).not.toContain('aurotrone_code_mode_worker_heap_bytes{kind="limit"');
+  expect(after).not.toContain('aurotrone_code_mode_worker_heap_bytes{kind="used",slot="2"}');
+  expectMetrics(after)(`aurotrone_worker_external_bytes{script="code-mode-node.worker.js"} 0
+aurotrone_worker_array_buffers_bytes{script="code-mode-node.worker.js"} 0
+aurotrone_worker_external_bytes{script="sqlite-store.worker.js"} 25`);
   expect(after).not.toContain(
-    'o_worker_array_buffers_bytes{script="sqlite-store.worker.js"}',
+    'aurotrone_worker_array_buffers_bytes{script="sqlite-store.worker.js"}',
   );
-  expectMetrics(after)(`o_code_mode_worker_memory_bytes{kind="external",slot="1"} 0
-o_code_mode_worker_memory_bytes{kind="array_buffers",slot="1"} 0`);
+  expectMetrics(after)(`aurotrone_code_mode_worker_memory_bytes{kind="external",slot="1"} 0
+aurotrone_code_mode_worker_memory_bytes{kind="array_buffers",slot="1"} 0`);
   expectExcludes(
     after,
-    'o_code_mode_worker_memory_bytes{kind="external",slot="2"}',
-    'o_code_mode_worker_memory_bytes{kind="array_buffers",slot="2"}',
+    'aurotrone_code_mode_worker_memory_bytes{kind="external",slot="2"}',
+    'aurotrone_code_mode_worker_memory_bytes{kind="array_buffers",slot="2"}',
   );
   expectMetrics(after)(
-    `o_gc_duration_seconds_count{kind="mark_sweep_compact",reason="forced",slot="1",thread="code-mode-node.worker.js"} 2`,
+    `aurotrone_gc_duration_seconds_count{kind="mark_sweep_compact",reason="forced",slot="1",thread="code-mode-node.worker.js"} 2`,
   );
   metrics.record(memorySample({}));
-  expect(metrics.render()).not.toContain("o_code_mode_worker_heap_bytes");
-  expect(metrics.render()).not.toContain("o_code_mode_worker_memory_bytes");
-  expect(metrics.render()).not.toContain("o_worker_external_bytes");
-  expect(metrics.render()).not.toContain("o_worker_array_buffers_bytes");
+  expect(metrics.render()).not.toContain("aurotrone_code_mode_worker_heap_bytes");
+  expect(metrics.render()).not.toContain("aurotrone_code_mode_worker_memory_bytes");
+  expect(metrics.render()).not.toContain("aurotrone_worker_external_bytes");
+  expect(metrics.render()).not.toContain("aurotrone_worker_array_buffers_bytes");
 });
 
 it("retains cumulative worker work, messages, selections and GC across retirement", () => {
@@ -334,9 +334,9 @@ it("retains cumulative worker work, messages, selections and GC across retiremen
       metrics.record(sample, untrusted);
       expectExcludes(
         metrics.render(),
-        "o_worker_messages_total",
-        "o_session_row_selections_total",
-        "o_sqlite_reader_read_bytes_total",
+        "aurotrone_worker_messages_total",
+        "aurotrone_session_row_selections_total",
+        "aurotrone_sqlite_reader_read_bytes_total",
       );
     }
     metrics.record(sample);
@@ -347,40 +347,40 @@ it("retains cumulative worker work, messages, selections and GC across retiremen
     const labels = 'script="provider-prompt-state.worker.js",worker_class="compute"';
     const rendered = metrics.render();
     const sqliteLabels = 'script="sqlite-store.worker.js",worker_class="writer"';
-    expect(rendered).not.toContain(`o_worker_tasks_completed_total{${sqliteLabels}}`);
-    expectMetrics(rendered)(`o_worker_heap_used_high_water_bytes{${sqliteLabels}} 6000
-o_worker_gc_collections_total{kind="mark_sweep_compact",${sqliteLabels}} 2
-o_worker_gc_duration_seconds_total{kind="mark_sweep_compact",${sqliteLabels}} 0.04
-o_worker_gc_reclaimed_bytes_total{kind="mark_sweep_compact",${sqliteLabels}} 8000`);
+    expect(rendered).not.toContain(`aurotrone_worker_tasks_completed_total{${sqliteLabels}}`);
+    expectMetrics(rendered)(`aurotrone_worker_heap_used_high_water_bytes{${sqliteLabels}} 6000
+aurotrone_worker_gc_collections_total{kind="mark_sweep_compact",${sqliteLabels}} 2
+aurotrone_worker_gc_duration_seconds_total{kind="mark_sweep_compact",${sqliteLabels}} 0.04
+aurotrone_worker_gc_reclaimed_bytes_total{kind="mark_sweep_compact",${sqliteLabels}} 8000`);
     expectMetrics(
       rendered,
-    )(`o_worker_tasks_completed_total{${labels}} ${current.tasksCompleted}
-o_worker_heap_used_high_water_bytes{${labels}} ${current.heapUsedHighWaterBytes}
-o_worker_gc_collections_total{kind="scavenge",${labels}} ${current.gc[0]!.count}
-o_worker_gc_reclaimed_bytes_total{kind="scavenge",${labels}} ${current.gc[0]!.reclaimedBytes}
-o_worker_gc_duration_seconds_total{kind="scavenge",${labels}} ${current.gc[0]!.durationMs / 1000}`);
+    )(`aurotrone_worker_tasks_completed_total{${labels}} ${current.tasksCompleted}
+aurotrone_worker_heap_used_high_water_bytes{${labels}} ${current.heapUsedHighWaterBytes}
+aurotrone_worker_gc_collections_total{kind="scavenge",${labels}} ${current.gc[0]!.count}
+aurotrone_worker_gc_reclaimed_bytes_total{kind="scavenge",${labels}} ${current.gc[0]!.reclaimedBytes}
+aurotrone_worker_gc_duration_seconds_total{kind="scavenge",${labels}} ${current.gc[0]!.durationMs / 1000}`);
   }
-  expectMetrics(metrics.render())(`o_worker_count 0
-o_worker_messages_total{direction="from_worker",kind="sqlite_reply"} 4
-o_worker_message_payload_bytes_total{direction="from_worker",kind="sqlite_reply",request_class="audit.writer.process"} 1000
-o_worker_message_payload_bytes_total{direction="from_worker",kind="sqlite_reply",request_class="other"} 234
-o_worker_message_unmeasured_total{direction="from_worker",kind="sqlite_reply"} 2
-o_worker_message_payload_bytes_total{direction="from_worker",kind="authority",request_class="session.actor.completeTurn"} 500
-o_worker_message_payload_bytes_total{direction="from_worker",kind="authority",request_class="other"} 67
-o_worker_message_payload_bytes_total{direction="to_worker",kind="authority",request_class="other"} 0
-o_worker_messages_total{direction="from_worker",kind="authority"} 3
-o_worker_message_unmeasured_total{direction="from_worker",kind="authority"} 1
-o_worker_authority_component_sampled_bytes_total{component="receipt_other",request_class="session.actor.appendTranscriptEvent"} 123
-o_worker_authority_component_samples_total{component="receipt_other",request_class="session.actor.appendTranscriptEvent",result="measured"} 2
-o_worker_authority_component_samples_total{component="receipt_other",request_class="session.actor.appendTranscriptEvent",result="unmeasured"} 1
-o_session_row_selections_total{kind="parent",task="control-ui-pr"} 4
-o_session_row_selection_rows_total{kind="parent",task="control-ui-pr"} 12
-o_session_row_selection_resets_total 2
-o_session_row_partition_cache_total{outcome="hit",task="sessions.list"} 63
-o_session_row_partition_cache_total{outcome="miss",task="sessions.list"} 1
-o_session_row_partition_revisions_total{reason="metadata"} 3
-o_sqlite_reader_operations_total{reader_operation="sessions.usage.refresh"} 4
-o_sqlite_reader_read_bytes_total{reader_operation="sessions.usage.refresh"} 8192`);
+  expectMetrics(metrics.render())(`aurotrone_worker_count 0
+aurotrone_worker_messages_total{direction="from_worker",kind="sqlite_reply"} 4
+aurotrone_worker_message_payload_bytes_total{direction="from_worker",kind="sqlite_reply",request_class="audit.writer.process"} 1000
+aurotrone_worker_message_payload_bytes_total{direction="from_worker",kind="sqlite_reply",request_class="other"} 234
+aurotrone_worker_message_unmeasured_total{direction="from_worker",kind="sqlite_reply"} 2
+aurotrone_worker_message_payload_bytes_total{direction="from_worker",kind="authority",request_class="session.actor.completeTurn"} 500
+aurotrone_worker_message_payload_bytes_total{direction="from_worker",kind="authority",request_class="other"} 67
+aurotrone_worker_message_payload_bytes_total{direction="to_worker",kind="authority",request_class="other"} 0
+aurotrone_worker_messages_total{direction="from_worker",kind="authority"} 3
+aurotrone_worker_message_unmeasured_total{direction="from_worker",kind="authority"} 1
+aurotrone_worker_authority_component_sampled_bytes_total{component="receipt_other",request_class="session.actor.appendTranscriptEvent"} 123
+aurotrone_worker_authority_component_samples_total{component="receipt_other",request_class="session.actor.appendTranscriptEvent",result="measured"} 2
+aurotrone_worker_authority_component_samples_total{component="receipt_other",request_class="session.actor.appendTranscriptEvent",result="unmeasured"} 1
+aurotrone_session_row_selections_total{kind="parent",task="control-ui-pr"} 4
+aurotrone_session_row_selection_rows_total{kind="parent",task="control-ui-pr"} 12
+aurotrone_session_row_selection_resets_total 2
+aurotrone_session_row_partition_cache_total{outcome="hit",task="sessions.list"} 63
+aurotrone_session_row_partition_cache_total{outcome="miss",task="sessions.list"} 1
+aurotrone_session_row_partition_revisions_total{reason="metadata"} 3
+aurotrone_sqlite_reader_operations_total{reader_operation="sessions.usage.refresh"} 4
+aurotrone_sqlite_reader_read_bytes_total{reader_operation="sessions.usage.refresh"} 8192`);
 });
 
 it("exports native memory, missing workers, lifecycle totals and attributed spawns", () => {
@@ -424,21 +424,21 @@ it("exports native memory, missing workers, lifecycle totals and attributed spaw
     }),
   );
   const rendered = metrics.render();
-  expectMetrics(rendered)(`o_memory_bytes{kind="rss"} 1000
-o_heap_space_bytes{space="old_space",stat="used"} 101
-o_heap_space_bytes{space="old_space",stat="available"} 0`);
-  expectMetrics(rendered)(`o_worker_count 4
-o_worker_heap_sampled_count 2
-o_worker_count{script="sqlite-store.worker.js"} 3
-o_worker_heap_sampled_count{script="sqlite-store.worker.js"} 2
-o_worker_count{script="other"} 1
-o_worker_heap_sampled_count{script="other"} 0
-o_worker_heap_used_bytes{script="sqlite-store.worker.js"} 250
-o_worker_heap_space_used_bytes{script="sqlite-store.worker.js",space="old_space"} 180
-o_worker_heap_space_used_bytes{script="sqlite-store.worker.js",space="future_v8_space"} 0`);
-  expect(rendered).not.toContain('o_worker_heap_used_bytes{script="other"}');
-  expectMetrics(rendered)(`o_memory_bytes{kind="worker_heap_used"} 250
-o_memory_bytes{kind="worker_heap_total"} 400`);
+  expectMetrics(rendered)(`aurotrone_memory_bytes{kind="rss"} 1000
+aurotrone_heap_space_bytes{space="old_space",stat="used"} 101
+aurotrone_heap_space_bytes{space="old_space",stat="available"} 0`);
+  expectMetrics(rendered)(`aurotrone_worker_count 4
+aurotrone_worker_heap_sampled_count 2
+aurotrone_worker_count{script="sqlite-store.worker.js"} 3
+aurotrone_worker_heap_sampled_count{script="sqlite-store.worker.js"} 2
+aurotrone_worker_count{script="other"} 1
+aurotrone_worker_heap_sampled_count{script="other"} 0
+aurotrone_worker_heap_used_bytes{script="sqlite-store.worker.js"} 250
+aurotrone_worker_heap_space_used_bytes{script="sqlite-store.worker.js",space="old_space"} 180
+aurotrone_worker_heap_space_used_bytes{script="sqlite-store.worker.js",space="future_v8_space"} 0`);
+  expect(rendered).not.toContain('aurotrone_worker_heap_used_bytes{script="other"}');
+  expectMetrics(rendered)(`aurotrone_memory_bytes{kind="worker_heap_used"} 250
+aurotrone_memory_bytes{kind="worker_heap_total"} 400`);
   metrics.record(
     memorySample({
       rssBytes: 1200,
@@ -449,13 +449,13 @@ o_memory_bytes{kind="worker_heap_total"} 400`);
     }),
   );
   const unavailable = metrics.render();
-  expectMetrics(unavailable)(`o_memory_bytes{kind="rss"} 1200
-o_worker_count 1
-o_worker_heap_sampled_count 0`);
+  expectMetrics(unavailable)(`aurotrone_memory_bytes{kind="rss"} 1200
+aurotrone_worker_count 1
+aurotrone_worker_heap_sampled_count 0`);
   expectExcludes(
     unavailable,
-    'o_memory_bytes{kind="worker_heap_used"}',
-    'o_memory_bytes{kind="worker_heap_total"}',
+    'aurotrone_memory_bytes{kind="worker_heap_used"}',
+    'aurotrone_memory_bytes{kind="worker_heap_total"}',
   );
   metrics.record(
     memorySample({
@@ -470,18 +470,18 @@ o_worker_heap_sampled_count 0`);
   const retired = metrics.render();
   expectExcludes(
     retired,
-    "o_heap_space_bytes",
-    "o_worker_heap_space_used_bytes",
-    "o_worker_heap_used_bytes",
-    "o_worker_count{",
-    "o_worker_heap_sampled_count{",
+    "aurotrone_heap_space_bytes",
+    "aurotrone_worker_heap_space_used_bytes",
+    "aurotrone_worker_heap_used_bytes",
+    "aurotrone_worker_count{",
+    "aurotrone_worker_heap_sampled_count{",
   );
-  expectMetrics(retired)(`o_memory_bytes{kind="worker_heap_used"} 0
-o_memory_bytes{kind="worker_heap_total"} 0
-o_worker_count 0
-o_worker_heap_sampled_count 0
-o_worker_started_total{script="sqlite-store.worker.js"} 5
-o_worker_retired_total{reason="idle_timeout",script="sqlite-store.worker.js"} 2`);
+  expectMetrics(retired)(`aurotrone_memory_bytes{kind="worker_heap_used"} 0
+aurotrone_memory_bytes{kind="worker_heap_total"} 0
+aurotrone_worker_count 0
+aurotrone_worker_heap_sampled_count 0
+aurotrone_worker_started_total{script="sqlite-store.worker.js"} 5
+aurotrone_worker_retired_total{reason="idle_timeout",script="sqlite-store.worker.js"} 2`);
   for (const [family, operation, count] of [
     ["node", undefined, 2],
     ["node", undefined, 3],
@@ -498,9 +498,9 @@ o_worker_retired_total{reason="idle_timeout",script="sqlite-store.worker.js"} 2`
   }
   expectMetrics(
     metrics.render(),
-  )(`o_child_process_spawn_total{family="node",operation="none",thread="unknown",transport="unknown"} 5
-o_child_process_spawn_total{family="node",operation="sqlite.scoped-read.broker",thread="unknown",transport="unknown"} 1
-o_child_process_spawn_total{family="git",operation="repository.identities",thread="unknown",transport="unknown"} 4`);
+  )(`aurotrone_child_process_spawn_total{family="node",operation="none",thread="unknown",transport="unknown"} 5
+aurotrone_child_process_spawn_total{family="node",operation="sqlite.scoped-read.broker",thread="unknown",transport="unknown"} 1
+aurotrone_child_process_spawn_total{family="git",operation="repository.identities",thread="unknown",transport="unknown"} 4`);
   for (const transport of ["native.descriptor", "native.no-broker", "broker"] as const) {
     metrics.record({
       type: "diagnostic.child_process.spawn",
@@ -512,7 +512,7 @@ o_child_process_spawn_total{family="git",operation="repository.identities",threa
       intervalMs: 60_000,
     });
     expectMetrics(metrics.render())(
-      `o_child_process_spawn_total{family="git",operation="workspace.inventory",thread="main",transport="${transport}"} 2`,
+      `aurotrone_child_process_spawn_total{family="git",operation="workspace.inventory",thread="main",transport="${transport}"} 2`,
     );
   }
 });
@@ -537,12 +537,12 @@ it("accumulates trusted and internal runtime windows without recounting scrapes"
   recordWindow(99000, 99000, untrusted);
   metrics.record({ type: "gateway.event_loop.sample", intervalMs: 1000, delayMaxMs: 0 });
   const rendered = metrics.render();
-  expectMetrics(rendered)(`o_gateway_event_loop_delay_max_seconds_count 3
-o_gateway_event_loop_delay_max_seconds_sum 1.27
-o_gateway_event_loop_delay_max_seconds_bucket{le="0.005"} 1
-o_gateway_event_loop_observed_seconds_total 11
-o_gc_duration_seconds_count{kind="scavenge",reason="other",thread="main"} 2
-o_gc_duration_seconds_sum{kind="scavenge",reason="other",thread="main"} 1.27`);
+  expectMetrics(rendered)(`aurotrone_gateway_event_loop_delay_max_seconds_count 3
+aurotrone_gateway_event_loop_delay_max_seconds_sum 1.27
+aurotrone_gateway_event_loop_delay_max_seconds_bucket{le="0.005"} 1
+aurotrone_gateway_event_loop_observed_seconds_total 11
+aurotrone_gc_duration_seconds_count{kind="scavenge",reason="other",thread="main"} 2
+aurotrone_gc_duration_seconds_sum{kind="scavenge",reason="other",thread="main"} 1.27`);
   expect(metrics.render()).toBe(rendered);
 });
 
@@ -565,7 +565,7 @@ it.each([undefined, "2026.9.1-fixture-build"])(
     };
     const readIdentity = vi.fn(() => identity);
     const metrics = createMetricsHarness(readIdentity);
-    const info = `o_gateway_build_info{${buildId ? `build_id="${buildId}",` : ""}process_instance_id="${identity.processInstanceId}"} 1`;
+    const info = `aurotrone_gateway_build_info{${buildId ? `build_id="${buildId}",` : ""}process_instance_id="${identity.processInstanceId}"} 1`;
     const initial = metrics.render();
     expect(initial).toContain(info);
     identity.processInstanceId = "a-different-value-after-service-start";
@@ -574,13 +574,13 @@ it.each([undefined, "2026.9.1-fixture-build"])(
       metrics.record({ type: "gateway.rpc", method: `method.${index}`, phase: "received" });
     }
     expect(metrics.render()).toContain(info);
-    expect(metrics.render()).toMatch(/o_prometheus_series_dropped_total [1-9][0-9]*\n/);
+    expect(metrics.render()).toMatch(/aurotrone_prometheus_series_dropped_total [1-9][0-9]*\n/);
     metrics.stop();
     expect(metrics.render()).toBe("");
     identity.processInstanceId = "a6aa1fc7-1f10-4b56-8ae8-4ff8c4dc02ea";
     metrics.start();
     expect(metrics.render()).toContain(info);
-    expect(metrics.render()).not.toContain("o_prometheus_series_dropped_total");
+    expect(metrics.render()).not.toContain("aurotrone_prometheus_series_dropped_total");
     expect(readIdentity).toHaveBeenCalledTimes(2);
     metrics.stop();
   },
@@ -621,12 +621,12 @@ it("exports completed SQLite request phases without inventing missing or invalid
     durationMs: undefined,
     timing: undefined,
   });
-  expectMetrics(metrics.render())('o_worker_queue_depth{kind="sqlite_writer"} 2');
+  expectMetrics(metrics.render())('aurotrone_worker_queue_depth{kind="sqlite_writer"} 2');
   metrics.record(event, untrusted);
   metrics.record(event, { trusted: false, internal: true });
   metrics.record({ ...event, phase: "queued", durationMs: undefined });
   metrics.record({ ...event, phase: "started", durationMs: undefined });
-  expect(metrics.render()).not.toContain("o_worker_request_phase_seconds");
+  expect(metrics.render()).not.toContain("aurotrone_worker_request_phase_seconds");
   metrics.record(event);
   metrics.record({
     ...event,
@@ -642,7 +642,7 @@ it("exports completed SQLite request phases without inventing missing or invalid
   });
   metrics.record({ ...event, durationMs: undefined, timing: undefined });
   const rendered = metrics.render();
-  expectMetrics(rendered)('o_worker_queue_depth{kind="sqlite_writer"} 0');
+  expectMetrics(rendered)('aurotrone_worker_queue_depth{kind="sqlite_writer"} 0');
   for (const [phase, seconds, count] of [
     ["dispatch", 1, 2],
     ["delivery", 2, 1],
@@ -656,16 +656,16 @@ it("exports completed SQLite request phases without inventing missing or invalid
     ["reply", 7, 1],
   ] as const) {
     const labels = `{kind="sqlite_writer",phase="${phase}",request_class="transcripts"}`;
-    expect(rendered).toContain(`o_worker_request_phase_seconds_sum${labels} ${seconds}\n`);
-    expect(rendered).toContain(`o_worker_request_phase_seconds_count${labels} ${count}\n`);
+    expect(rendered).toContain(`aurotrone_worker_request_phase_seconds_sum${labels} ${seconds}\n`);
+    expect(rendered).toContain(`aurotrone_worker_request_phase_seconds_count${labels} ${count}\n`);
   }
   expectMetrics(
     rendered,
-  )(`o_worker_request_seconds_sum{kind="sqlite_writer",request_class="transcripts"} 28
-o_worker_request_seconds_count{kind="sqlite_writer",request_class="transcripts"} 1`);
+  )(`aurotrone_worker_request_seconds_sum{kind="sqlite_writer",request_class="transcripts"} 28
+aurotrone_worker_request_seconds_count{kind="sqlite_writer",request_class="transcripts"} 1`);
   expect(
     rendered
       .split("\n")
-      .filter((line) => /^o_worker_request(?:_phase)?_seconds_bucket/.test(line)),
+      .filter((line) => /^aurotrone_worker_request(?:_phase)?_seconds_bucket/.test(line)),
   ).toEqual(Array.from({ length: 11 }, () => expect.stringContaining('le="+Inf"')));
 });

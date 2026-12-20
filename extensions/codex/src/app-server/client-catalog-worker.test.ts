@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { Worker } from "node:worker_threads";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { WorkerTaskPool } from "o/plugin-sdk/process-runtime";
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import { beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   projectCodexCatalogNativeResponse,

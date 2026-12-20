@@ -1,4 +1,4 @@
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export const CLAUDE_CLI_BACKEND_ID = "claude-cli";
 export const CLAUDE_CLI_COMMAND = "claude";
@@ -85,4 +85,4 @@ export const CLAUDE_CLI_SESSION_ID_FIELDS = [
   "conversationId",
 ] as const;
 
-export const AUROTRONE_MCP_TOOL_PREFIX = "mcp__o__";
+export const AUROTRONE_MCP_TOOL_PREFIX = "mcp__aurotrone__";

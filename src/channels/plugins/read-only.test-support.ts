@@ -54,7 +54,7 @@ export function writeExternalSetupChannelPlugin(
   const writeJson = (name: string, value: unknown) =>
     fs.writeFileSync(path.join(pluginDir, name), JSON.stringify(value, null, 2), "utf-8");
   writeJson("package.json", {
-    name: options.bundled ? `@aurotrone/${pluginId}` : `@example/o-${pluginId}`,
+    name: options.bundled ? `@aurotrone/${pluginId}` : `@example/aurotrone-${pluginId}`,
     version: "1.0.0",
     ...(options.bundled ? { type: "commonjs" } : {}),
     aurotrone: {
@@ -75,7 +75,7 @@ export function writeExternalSetupChannelPlugin(
       `exports.hasAuth = () => require("node:fs").existsSync(${JSON.stringify(persistedAuthPath)});\n`,
     );
   }
-  writeJson("o.plugin.json", {
+  writeJson("aurotrone.plugin.json", {
     id: pluginId,
     configSchema: EMPTY_PLUGIN_SCHEMA,
     channels: manifestChannelIds,

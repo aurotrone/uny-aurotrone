@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   loadOwner: vi.fn(),
@@ -26,7 +26,7 @@ vi.mock("./isolated-agent/run-model-selection.runtime.js", () => ({
     typeof raw === "string" ? raw.trim() || undefined : undefined,
   publishedModelCatalogOwnerMatchesAgent: (owner: { agentId: string }, agentId: string) =>
     owner.agentId === agentId.trim().toLowerCase(),
-  resolveAgentConfig: (cfg: OConfig, agentId: string) => cfg.agents?.entries?.[agentId],
+  resolveAgentConfig: (cfg: AurotroneConfig, agentId: string) => cfg.agents?.entries?.[agentId],
 }));
 
 import { resolveCronModelSelection } from "./isolated-agent/model-selection.js";
@@ -54,7 +54,7 @@ const expectSelection = async (
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.loadOwner.mockImplementation(
-    async (params: { config: OConfig; agentId?: string }) => ({
+    async (params: { config: AurotroneConfig; agentId?: string }) => ({
       agentId: params.agentId ?? "main",
       agentDir: "/tmp/agent",
       workspaceDir: "/tmp/workspace",
@@ -156,8 +156,8 @@ describe("cron model selection", () => {
 describe("resolveCronAgentConfig", () => {
   it("keeps the active runtime snapshot after agent-default derivation", () => {
     const discordConfig = (
-      token: NonNullable<NonNullable<OConfig["channels"]>["discord"]>["token"],
-    ): OConfig => ({ channels: { discord: { token } } });
+      token: NonNullable<NonNullable<AurotroneConfig["channels"]>["discord"]>["token"],
+    ): AurotroneConfig => ({ channels: { discord: { token } } });
     const sourceCfg = discordConfig({
       provider: "default",
       source: "env",

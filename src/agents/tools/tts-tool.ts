@@ -1,6 +1,6 @@
 import { Type } from "typebox";
 import { getRuntimeConfig } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { runWithGatewayDetachedWorkContinuation } from "../../process/gateway-work-admission.js";
 import { runWithAsyncWorkResources } from "../../shared/async-work-resources.js";
@@ -53,7 +53,7 @@ function runSpeechForTurn(params: Parameters<typeof textToSpeech>[0]) {
 }
 
 export function createTtsTool(opts?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentChannel?: string;
   agentId?: string;
   agentAccountId?: string;

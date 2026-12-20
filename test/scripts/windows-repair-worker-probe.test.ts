@@ -272,7 +272,7 @@ it.each(["alias", "self", "absolute"])(
       kind === "alias"
         ? '"#dep"'
         : kind === "self"
-          ? '"o/dep"'
+          ? '"aurotrone/dep"'
           : 'fileURLToPath(new URL("./target/index.cjs", import.meta.url))';
     const pkg = await fixture(
       {

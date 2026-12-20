@@ -12,9 +12,9 @@ import {
   readUserProfileSnapshot,
 } from "../../state/user-profile-list.js";
 import * as profileWrites from "../../state/user-profile-writes.js";
-import { readStoredAuro, writeStoredAuro } from "../o-id/auro-store.js";
-import { linkedAuro, serviceFor, TEST_K_SRV } from "../o-id/o-id.test-support.js";
-import { setOIdTunnelPrincipalLookup } from "../o-id/tunnel-principal.js";
+import { readStoredAuro, writeStoredAuro } from "../aurotrone-id/auro-store.js";
+import { linkedAuro, serviceFor, TEST_K_SRV } from "../aurotrone-id/aurotrone-id.test-support.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
 import { startExactAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import {
@@ -28,7 +28,7 @@ const it = stateTest("users-member-role-persistence");
 
 async function memberFixture() {
   const auro = await linkedAuro({ read: readStoredAuro, write: writeStoredAuro });
-  const member = await profileWrites.ensureCanonicalUserProfileForOIdIdentity({
+  const member = await profileWrites.ensureCanonicalUserProfileForAurotroneIdIdentity({
     accountId: "acct-member",
     email: "member@example.test",
   });
@@ -56,7 +56,7 @@ async function memberFixture() {
       },
     },
   }));
-  context.oIdService = service;
+  context.aurotroneIdService = service;
   context.disconnectClientsForUserProfile = vi.fn();
   return { authority: auro.authority, member, other, service, context };
 }
@@ -168,7 +168,7 @@ it("uses member administrator authority without changing named-role callers", as
     accountId: "acct-member",
     role: "admin",
   };
-  setOIdTunnelPrincipalLookup(() => principal);
+  setAurotroneIdTunnelPrincipalLookup(() => principal);
   const namedAdmin = await profileWrites.ensureCanonicalUserProfileForEmail("admin@example.test");
   await profileWrites.setCanonicalUserProfileRole(namedAdmin.id, "admin");
   const catalog = await prepareUserProfileCatalog();
@@ -184,7 +184,7 @@ it("uses member administrator authority without changing named-role callers", as
       await profileWrites.setCanonicalUserProfileRole(member.id, membership);
       const client = createOperatorClient({ profileId, scopes: ["operator.admin"] });
       if (membership) {
-        client.internal = { oIdPrincipal: principal };
+        client.internal = { aurotroneIdPrincipal: principal };
       }
       const { request, respond } = startExactAuthorizationRequest(
         "users.setRole",
@@ -197,7 +197,7 @@ it("uses member administrator authority without changing named-role callers", as
     }
   } finally {
     catalog.release();
-    setOIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
     clearRuntimeConfigSnapshot();
     await service.stop();
   }

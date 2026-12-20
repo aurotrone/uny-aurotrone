@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { MAX_DATE_TIMESTAMP_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { WebhookContext, WebhookVerificationResult } from "./types.js";
 import {
@@ -173,10 +173,10 @@ describe("verifyPlivoWebhook", () => {
   it.each([
     {
       name: "pins the configured public path",
-      origin: "https://voice.o.ai/admin",
-      headers: { host: "voice.o.ai" },
-      url: "https://voice.o.ai/admin?flow=answer&callId=abc",
-      options: { publicUrl: "https://voice.o.ai/voice/webhook?provider=plivo" },
+      origin: "https://voice.aurotrone.ai/admin",
+      headers: { host: "voice.aurotrone.ai" },
+      url: "https://voice.aurotrone.ai/admin?flow=answer&callId=abc",
+      options: { publicUrl: "https://voice.aurotrone.ai/voice/webhook?provider=plivo" },
       remoteAddress: undefined,
       expected: { ok: false, reason: "Invalid Plivo V3 signature" },
     },

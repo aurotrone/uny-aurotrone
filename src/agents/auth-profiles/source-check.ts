@@ -3,7 +3,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
 import type { SessionEntryCohortReader } from "../../config/sessions/session-entry-read-runtime.types.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { evaluateStoredCredentialEligibility } from "./credential-state.js";
 import {
   hasLegacyAuthProfileCredentialSource,
@@ -93,7 +93,7 @@ export async function hasAnyAuthProfileStoreSourceAsync(
   if (localDir && hasRuntimeAuthProfileStoreSource(localDir, env)) {
     return true;
   }
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const assertRootCurrent = () => {
     context.maintenanceScope?.assertAdmission();
     context.admission.assertCurrent();

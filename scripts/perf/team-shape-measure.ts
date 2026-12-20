@@ -283,7 +283,7 @@ async function measure() {
   const hostLoadBefore = loadavg();
   {
     fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-    if (!isRecord(fixture) || fixture.format !== "o-team-shape-v1") {
+    if (!isRecord(fixture) || fixture.format !== "aurotrone-team-shape-v1") {
       throw new Error(
         "--state-dir must contain a generated team-shape fixture; never use live state",
       );
@@ -361,10 +361,10 @@ import { channel } from 'node:diagnostics_channel';
 if (isMainThread) {
   let rows = [];
   const seen = new Set();
-  const sample = channel('o.session.projection.sample');
+  const sample = channel('aurotrone.session.projection.sample');
   const work = { reads: 0, repeatedReads: 0, ownershipReads: 0 };
   let projection;
-  channel('o.session.projection').subscribe(event => {
+  channel('aurotrone.session.projection').subscribe(event => {
     if (event.reads) {
       for (const generation of event.reads) {
         work.reads++;
@@ -379,7 +379,7 @@ if (isMainThread) {
       Object.assign(work, event);
     }
   });
-  channel('o.session.list').subscribe(event => {
+  channel('aurotrone.session.list').subscribe(event => {
     if (event.operation !== 'sessions.list' || rows.length >= ${clientCount * 2}) return;
     const row = { phaseDurationsMs: event.phaseDurationsMs };
     for (const key of ['handlerElapsedMs', 'prepareThreadCpuMs', 'rowThreadCpuMs',
@@ -402,7 +402,7 @@ if (isMainThread) {
 }`
         : `import { isMainThread } from 'node:worker_threads';
 import { channel } from 'node:diagnostics_channel';
-const sessionLists = channel('o.session.list');
+const sessionLists = channel('aurotrone.session.list');
 if (isMainThread) {
   const { onTrustedInternalDiagnosticEvent, setDiagnosticsEnabledForProcess, waitForDiagnosticEventsDrained } =
     await import(${JSON.stringify(new URL("../../src/infra/diagnostic-events.ts", import.meta.url).href)});
@@ -421,7 +421,7 @@ if (isMainThread) {
     }
   }, { includeTrusted: ['gateway.rpc'] });
   process.on('message', async message => {
-    if (message?.channel !== 'o-gateway-bench-profile' || message.kind !== 'cpu') return;
+    if (message?.channel !== 'aurotrone-gateway-bench-profile' || message.kind !== 'cpu') return;
     if (message.action === 'start') { rows = []; rowWork = []; }
     if (message.action === 'stop') {
       process.channel?.ref();
@@ -467,7 +467,7 @@ if (isMainThread) {
             AUROTRONE_PROFILE: profile,
             TMPDIR: path.join(root, "tmp"),
             AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SYSTEMD_UNIT: `o-gateway-${profile}`,
+            AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-${profile}`,
             AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.${profile}`,
           },
         }),

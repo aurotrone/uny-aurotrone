@@ -68,7 +68,7 @@ export function resolveThinkingProbeRoute(rootDir: string, provider: string): Th
     };
     try {
       manifest = JSON.parse(
-        readFileSync(path.join(extensionsDir, plugin, "o.plugin.json"), "utf8"),
+        readFileSync(path.join(extensionsDir, plugin, "aurotrone.plugin.json"), "utf8"),
       );
     } catch {
       continue;

@@ -28,8 +28,8 @@ fixture.describe("onboarding handoff", () => {
           const main = document.createElement("main");
           main.className = "content content--custodian";
           main.tabIndex = -1;
-          const outlet = document.createElement("o-router-outlet");
-          const onboarding = document.createElement("o-custodian-page");
+          const outlet = document.createElement("aurotrone-router-outlet");
+          const onboarding = document.createElement("aurotrone-custodian-page");
           onboarding.textContent = "Set up your agent";
           outlet.append(onboarding);
           main.append(outlet);

@@ -1,5 +1,5 @@
 import AppKit
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct AboutSettings: View {
@@ -24,19 +24,19 @@ struct AboutSettings: View {
             }
 
             HStack(spacing: 20) {
-                Link(destination: URL(string: "https://community.o.ai/")!) {
+                Link(destination: URL(string: "https://community.aurotrone.ai/")!) {
                     Label("Support", systemImage: "questionmark.circle")
                 }
-                Link(destination: URL(string: "https://o.ai")!) {
+                Link(destination: URL(string: "https://aurotrone.ai")!) {
                     Label("Website", systemImage: "globe")
                 }
-                Link(destination: URL(string: "https://docs.o.ai")!) {
+                Link(destination: URL(string: "https://docs.aurotrone.ai")!) {
                     Label("Docs", systemImage: "book")
                 }
                 Link(destination: URL(string: "https://github.com/aurotrone/aurotrone")!) {
                     Label("GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                 }
-                Link(destination: URL(string: "https://o.ai/discord?from=o-app-macos-about")!) {
+                Link(destination: URL(string: "https://aurotrone.ai/discord?from=aurotrone-app-macos-about")!) {
                     Label("Discord", systemImage: "bubble.left.and.bubble.right")
                 }
             }

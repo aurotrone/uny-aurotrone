@@ -70,7 +70,7 @@ export const NEW_SESSION_MODEL_CATALOG = [
   thinkingDefault: "medium",
 }));
 
-export const WORKSPACE = "/home/peter/o";
+export const WORKSPACE = "/home/peter/aurotrone";
 
 function workspaceAgents(id: string, name: string) {
   return {
@@ -91,11 +91,11 @@ export const LOCAL_GIT_WORKSPACE_RESPONSES = {
     repositoryStatus: "git",
   },
 };
-export const PICKED = "/home/peter/o/packages";
+export const PICKED = "/home/peter/aurotrone/packages";
 export const SOURCE_REPO = "/tmp/source-repo";
 export const TARGET_REPO = "/tmp/target-repo";
 export const REFRESHED_RESEARCH_WORKSPACE = "/home/peter/research-next";
-export const MOVED_WORKSPACE = "/home/peter/o-next";
+export const MOVED_WORKSPACE = "/home/peter/aurotrone-next";
 
 export const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
 

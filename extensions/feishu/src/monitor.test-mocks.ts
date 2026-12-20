@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 
 export const createFeishuTestIngressQueue: PluginRuntime["state"]["openChannelIngressQueue"] = (
   options,

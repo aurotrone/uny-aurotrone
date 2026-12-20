@@ -2,10 +2,10 @@ import { beforeEach, expect, it } from "vitest";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { WorkerResourceReceipt } from "../../plugins/capability-provider.types.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createWorkerEnvironmentStore, type WorkerEnvironmentStore } from "./store.js";
 import { workerReadyPatch } from "./store.test-support.js";
@@ -18,7 +18,7 @@ const receipt: WorkerResourceReceipt = {
 };
 const environmentId = "resource-owner";
 const provisionOperationId = "provision-original";
-let database: OStateDatabase;
+let database: AurotroneStateDatabase;
 let store: WorkerEnvironmentStore;
 let nowMs: number;
 let root: string;
@@ -32,7 +32,7 @@ const record = (value = receipt, operation = provisionOperationId, assertCurrent
 
 beforeEach(async () => {
   root = directories.make("worker-resource-receipt-");
-  database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+  database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
   nowMs = 1_000;
   store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
   await store.createIntent({
@@ -46,8 +46,8 @@ beforeEach(async () => {
 });
 
 async function reopen() {
-  await closeOStateDatabaseAsync();
-  database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+  await closeAurotroneStateDatabaseAsync();
+  database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
   store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
 }
 
@@ -162,20 +162,20 @@ it.each([
       patch: workerReadyPatch(receipt.leaseId, "node"),
     });
     const pathname = database.path;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const encoded = JSON.stringify(corrupt);
     using offline = openNodeSqliteDatabase(pathname);
     offline
       .prepare("UPDATE worker_environments SET resource_receipt_json = ? WHERE environment_id = ?")
       .run(encoded, environmentId);
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     store = await createWorkerEnvironmentStore({ database });
     expect(store.listForDisplay()).toMatchObject({
       environments: [],
       unreadable: [{ kind: "unreadable", environmentId }],
     });
     expect(() => store.get(environmentId)).toThrow(/resource-owner.*repair/);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(
       offline
         .prepare("SELECT resource_receipt_json FROM worker_environments WHERE environment_id = ?")

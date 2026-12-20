@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
 
 mode="${1:?missing provider mode}"
@@ -24,20 +24,20 @@ case "$mode" in
   *) echo "Unknown MCP code-mode provider mode: $mode" >&2; exit 2 ;;
 esac
 
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
-entry="$(o_e2e_resolve_entrypoint)"
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+entry="$(aurotrone_e2e_resolve_entrypoint)"
 gateway_pid=""
 mock_pid=""
 plugin_registry_pid=""
 cleanup() {
-  o_e2e_stop_process "$gateway_pid"
-  o_e2e_stop_process "$mock_pid"
-  o_e2e_stop_process "$plugin_registry_pid"
+  aurotrone_e2e_stop_process "$gateway_pid"
+  aurotrone_e2e_stop_process "$mock_pid"
+  aurotrone_e2e_stop_process "$plugin_registry_pid"
 }
 trap cleanup EXIT
 dump_debug_logs() {
   echo "MCP code-mode $mode scenario failed with exit code $1" >&2
-  o_e2e_dump_logs \
+  aurotrone_e2e_dump_logs \
     "$log_prefix-gateway.log" \
     "$log_prefix-seed.log" \
     "$log_prefix-plugin-install.log" \
@@ -45,31 +45,31 @@ dump_debug_logs() {
     /tmp/mcp-code-mode-mock-openai.log \
     "$log_prefix-client.log"
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
 if [ "$mode" = mock ]; then
 
   export MOCK_REQUEST_LOG="$log_prefix-requests.jsonl"
   (umask 077; : >"$MOCK_REQUEST_LOG")
-  mock_pid="$(o_e2e_start_mock_openai "$mock_port" /tmp/mcp-code-mode-mock-openai.log)"
-  o_e2e_wait_mock_openai "$mock_port"
+  mock_pid="$(aurotrone_e2e_start_mock_openai "$mock_port" /tmp/mcp-code-mode-mock-openai.log)"
+  aurotrone_e2e_wait_mock_openai "$mock_port"
 fi
 tsx scripts/e2e/mcp-code-mode-gateway-seed.ts >"$log_prefix-seed.log"
 
 
 
-o_prepublish_plugin_registry_start_mounted \
+aurotrone_prepublish_plugin_registry_start_mounted \
   "$log_prefix-plugin-registry" plugin_registry_pid '["@aurotrone/codex"]'
 codex_install_args=(codex)
 if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
   codex_install_args=("npm:@aurotrone/codex@${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}" --pin)
 fi
-o_e2e_fixture_plugin_command o_e2e_run_command node "$entry" -- \
+aurotrone_e2e_fixture_plugin_command aurotrone_e2e_run_command node "$entry" -- \
   plugins install "${codex_install_args[@]}" >"$log_prefix-plugin-install.log" 2>&1
 
-gateway_pid="$(o_e2e_start_gateway "$entry" "$port" "$log_prefix-gateway.log")"
-o_e2e_wait_gateway_ready "$gateway_pid" "$log_prefix-gateway.log" 480 "$port"
+gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$port" "$log_prefix-gateway.log")"
+aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$log_prefix-gateway.log" 480 "$port"
 
 (umask 077; : >"$log_prefix-client.log")
 tsx scripts/e2e/mcp-code-mode-gateway-client.ts >"$log_prefix-client.log" 2>&1
-o_e2e_print_log "$log_prefix-client.log"
+aurotrone_e2e_print_log "$log_prefix-client.log"

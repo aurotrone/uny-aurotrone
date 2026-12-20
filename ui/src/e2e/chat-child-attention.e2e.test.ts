@@ -68,7 +68,7 @@ suite.define(() => {
           ],
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const message = pane.getByText(
           "The delegated reviews need attention. You can continue here.",
           { exact: true },
@@ -76,7 +76,7 @@ suite.define(() => {
         await message.waitFor();
         await gateway.waitForRequest("sessions.list", { match: { spawnedBy: parent.key } });
         await openChatSidePanelType(pane, "Subagents");
-        const panel = pane.locator("o-chat-subagents-panel");
+        const panel = pane.locator("aurotrone-chat-subagents-panel");
         await panel.getByText(children[0]!.label!, { exact: true }).waitFor();
         const composer = pane.locator(".agent-chat__input");
         if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {

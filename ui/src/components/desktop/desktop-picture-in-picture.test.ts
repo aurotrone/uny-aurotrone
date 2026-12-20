@@ -115,7 +115,7 @@ afterEach(() => {
 });
 
 it("accepts a native close before the Solid panel mounts", () => {
-  const panel = document.createElement("o-desktop-panel");
+  const panel = document.createElement("aurotrone-desktop-panel");
   expect(() => toggle(panel, false)).not.toThrow();
 });
 

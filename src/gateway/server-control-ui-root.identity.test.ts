@@ -11,9 +11,9 @@ const fixture = vi.hoisted(() => ({
   buildId: "2026.9.1-runtime-b",
   build: vi.fn(),
 }));
-vi.mock("../infra/o-root.js", () => ({
-  resolveOPackageRoot: async () => fixture.root,
-  resolveOPackageRootSync: () => fixture.root,
+vi.mock("../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRoot: async () => fixture.root,
+  resolveAurotronePackageRootSync: () => fixture.root,
 }));
 vi.mock("../infra/control-ui-assets.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/control-ui-assets.js")>()),
@@ -35,7 +35,7 @@ import { makeMockHttpResponse } from "./test-http-response.js";
 const buildResult = { code: 0, termination: "exit" };
 const assetId = (buildId: string) => `${buildId}-${"a".repeat(64)}`;
 const at = (...parts: string[]) => path.join(fixture.root, ...parts);
-const macRoot = () => at("O.app", "Contents", "Resources", "control-ui");
+const macRoot = () => at("Aurotrone.app", "Contents", "Resources", "control-ui");
 
 async function requestIndex(root: ControlUiRootState) {
   const response = makeMockHttpResponse();
@@ -52,7 +52,7 @@ async function writeUi(root: string, buildId: string) {
   await fs.writeFile(path.join(root, "assets/startup.js"), "export {};");
   await fs.writeFile(
     path.join(root, "index.html"),
-    `<html data-o-control-ui-build-id="${assetId(buildId)}"><script src="./assets/startup.js"></script></html>`,
+    `<html data-aurotrone-control-ui-build-id="${assetId(buildId)}"><script src="./assets/startup.js"></script></html>`,
   );
 }
 
@@ -70,7 +70,7 @@ function createLifecycle(override?: string) {
 beforeEach(async () => {
   fixture.buildId = "2026.9.1-runtime-b";
   fixture.root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-ui-identity-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ui-identity-")),
   );
   fixture.selectedRoot = at("dist", "control-ui");
   vi.stubEnv("AUROTRONE_STATE_DIR", at("state"));

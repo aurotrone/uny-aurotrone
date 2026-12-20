@@ -26,9 +26,9 @@ struct ManagedNodeGatewayMigrationTests {
         var candidate: ManagedNodeGatewayMigration.Candidate {
             let command = [
                 "/fixture/tools/\(self.packageDirectory)/bin/node",
-                "/fixture/tools/\(self.packageDirectory)/lib/node_modules/o/dist/entry.js",
+                "/fixture/tools/\(self.packageDirectory)/lib/node_modules/aurotrone/dist/entry.js",
             ]
-            let environment = ["CHANNEL_FIXTURE": "synthetic", "AUROTRONE_LAUNCHD_LABEL": "ai.o.gateway"]
+            let environment = ["CHANNEL_FIXTURE": "synthetic", "AUROTRONE_LAUNCHD_LABEL": "ai.aurotrone.gateway"]
             return .init(
                 cli: .init(prefix: command, sqliteLibrary: nil, environment: environment),
                 snapshot: self.serviceExists ? .init(
@@ -108,8 +108,8 @@ struct ManagedNodeGatewayMigrationTests {
         let nodeRoot = state.appendingPathComponent("tools/node-resume-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: nodeRoot) }
         let node = nodeRoot.appendingPathComponent("bin/node")
-        let package = nodeRoot.appendingPathComponent("lib/node_modules/o")
-        let entry = package.appendingPathComponent("o.mjs")
+        let package = nodeRoot.appendingPathComponent("lib/node_modules/aurotrone")
+        let entry = package.appendingPathComponent("aurotrone.mjs")
         let sentinel = home.appendingPathComponent("installed-command")
         let config = home.appendingPathComponent("existing-config.json")
         let configBytes = Data("""
@@ -206,7 +206,7 @@ struct ManagedNodeGatewayMigrationTests {
                             try PropertyListSerialization.data(
                                 fromPropertyList: ["ProgramArguments": [
                                     "/operator/node",
-                                    "/operator/o.mjs",
+                                    "/operator/aurotrone.mjs",
                                     "gateway",
                                 ]],
                                 format: .xml, options: 0).write(to: plist)
@@ -447,8 +447,8 @@ struct ManagedNodeGatewayMigrationTests {
         let oldRoot = state.appendingPathComponent("tools/node-before-\(id)")
         let newRoot = state.appendingPathComponent("tools/node-after-\(id)")
         let alias = state.appendingPathComponent("tools/node")
-        let oldEntry = oldRoot.appendingPathComponent("lib/node_modules/o/o.mjs")
-        let newEntry = newRoot.appendingPathComponent("lib/node_modules/o/dist/entry.js")
+        let oldEntry = oldRoot.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs")
+        let newEntry = newRoot.appendingPathComponent("lib/node_modules/aurotrone/dist/entry.js")
         let config = home.appendingPathComponent("aurotrone.json")
         try Data(#"{"gateway":{"mode":"local"}}"#.utf8).write(to: config)
         try await TestIsolation.withIsolatedState(
@@ -467,7 +467,7 @@ struct ManagedNodeGatewayMigrationTests {
                 }
                 for (root, entry) in [(oldRoot, oldEntry), (newRoot, newEntry)] {
                     let node = root.appendingPathComponent("bin/node")
-                    let package = root.appendingPathComponent("lib/node_modules/o")
+                    let package = root.appendingPathComponent("lib/node_modules/aurotrone")
                     try FileManager.default.createDirectory(
                         at: node.deletingLastPathComponent(), withIntermediateDirectories: true)
                     try FileManager.default.createDirectory(
@@ -780,7 +780,7 @@ struct ManagedNodeGatewayMigrationTests {
         for other in try [
             GatewayLaunchAgentManager.InstalledServiceCLI(
                 prefix: ["/operator/node", #require(retained.prefix.last)], sqliteLibrary: nil),
-            .init(prefix: [#require(retained.prefix.first), "/operator/o.mjs"], sqliteLibrary: nil),
+            .init(prefix: [#require(retained.prefix.first), "/operator/aurotrone.mjs"], sqliteLibrary: nil),
             .init(prefix: retained.prefix, sqliteLibrary: nil, hadRuntimePin: true),
         ] {
             #expect(!candidate.matchesRetainedCLI(other))
@@ -816,7 +816,7 @@ struct ManagedNodeGatewayMigrationTests {
                 }
                 if invalidOwnership {
                     let state = AppProfile.current.stateDirectoryURL(homeDirectory: home)
-                    let manifest = state.appendingPathComponent("tools/node/lib/node_modules/o/package.json")
+                    let manifest = state.appendingPathComponent("tools/node/lib/node_modules/aurotrone/package.json")
                     try FileManager.default.createDirectory(
                         at: manifest.deletingLastPathComponent(), withIntermediateDirectories: true)
                     try Data("invalid fixture JSON".utf8).write(to: manifest)
@@ -895,14 +895,14 @@ struct ManagedNodeGatewayMigrationTests {
         defer { try? FileManager.default.removeItem(at: home) }
         let state = AppProfile.current.stateDirectoryURL(homeDirectory: home)
         let node = state.appendingPathComponent("tools/node/bin/node")
-        let package = state.appendingPathComponent("tools/node/lib/node_modules/o")
-        let wrapper = state.appendingPathComponent("bin/o")
+        let package = state.appendingPathComponent("tools/node/lib/node_modules/aurotrone")
+        let wrapper = state.appendingPathComponent("bin/aurotrone")
         for directory in [node.deletingLastPathComponent(), package, wrapper.deletingLastPathComponent()] {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         }
         try Data().write(to: node)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: node.path)
-        try Data().write(to: package.appendingPathComponent("o.mjs"))
+        try Data().write(to: package.appendingPathComponent("aurotrone.mjs"))
         try Data(#"{"name":"aurotrone","version":"2026.9.6"}"#.utf8)
             .write(to: package.appendingPathComponent("package.json"))
         let config = state.appendingPathComponent("aurotrone.json")
@@ -933,8 +933,8 @@ struct ManagedNodeGatewayMigrationTests {
                 checkCurrent: {
                     await Task.yield()
                     let text = operatorReplacesWrapper
-                        ? "#!/bin/sh\nexec /operator/o \"$@\"\n"
-                        : "#!/bin/sh\n# O.app managed CLI (bundled runtime)\n"
+                        ? "#!/bin/sh\nexec /operator/aurotrone \"$@\"\n"
+                        : "#!/bin/sh\n# Aurotrone.app managed CLI (bundled runtime)\n"
                     try Data(text.utf8).write(to: wrapper)
                 })
             let dispatched = GatewayLaunchAgentManager.testingResolvedDaemonCommandsSnapshot()
@@ -1008,7 +1008,7 @@ struct ManagedNodeGatewayMigrationTests {
         let encoded = try #require(String(bytes: data, encoding: .utf8))
         #expect(!encoded.contains("CHANNEL_FIXTURE"))
         let external = try JSONSerialization.data(withJSONObject: [
-            "prefix": ["/operator/node", "/operator/o.mjs"],
+            "prefix": ["/operator/node", "/operator/aurotrone.mjs"],
         ])
         #expect(throws: GatewayHostingError.self) {
             try GatewayLaunchAgentManager.retainedServiceIntent(
@@ -1241,7 +1241,7 @@ extension AppStateIsolationTests {
         let nodeRoot = state.appendingPathComponent("tools/node-probe-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: nodeRoot) }
         let node = nodeRoot.appendingPathComponent("bin/node")
-        let entry = nodeRoot.appendingPathComponent("lib/node_modules/o/dist/entry.js")
+        let entry = nodeRoot.appendingPathComponent("lib/node_modules/aurotrone/dist/entry.js")
         try FileManager.default.createDirectory(at: node.deletingLastPathComponent(), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(
             at: entry.deletingLastPathComponent(),
@@ -1475,7 +1475,7 @@ extension AppStateIsolationTests {
             case "service-index": package.appendingPathComponent("dist/index.js").path
             case "different-package":
                 package.deletingLastPathComponent()
-                    .appendingPathComponent("other-o/dist/index.js").path
+                    .appendingPathComponent("other-aurotrone/dist/index.js").path
             default: retainedEntry
             }
             try fixture.writeService(entrypoint: entrypoint)
@@ -1592,7 +1592,7 @@ extension AppStateIsolationTests {
                 },
                 restorationInstaller: { installerResolutions += 1
                     if ownershipChange == "missing-installer" {
-                        throw ManagedNodeGatewayMigration.Failure(message: "Reinstall O.app.")
+                        throw ManagedNodeGatewayMigration.Failure(message: "Reinstall Aurotrone.app.")
                     }
                     return installer
                 },
@@ -1609,7 +1609,7 @@ extension AppStateIsolationTests {
                 #expect(error.localizedDescription.contains("retained selection probe failed"))
                 if ownershipChange == "missing-installer" {
                     #expect(error.localizedDescription
-                        .contains("Node restoration also failed: Reinstall O.app."))
+                        .contains("Node restoration also failed: Reinstall Aurotrone.app."))
                 }
             }
             let installs = GatewayLaunchAgentManager.testingDaemonCommandCallsSnapshot()

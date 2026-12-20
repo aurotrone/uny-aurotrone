@@ -13,16 +13,16 @@ import {
   type IrohEndpointKey,
   type SendNodeMailRequest,
   type StatementSigner,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { readResponseWithLimit } from "../infra/http-body.js";
 import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
 import {
-  parseNodeHostOIdTarget,
+  parseNodeHostAurotroneIdTarget,
   parseNodeRelayUrl,
   type NodeV1Target,
-} from "./o-id-target.js";
+} from "./aurotrone-id-target.js";
 
-export class OIdNodeRemovedError extends Error {
+export class AurotroneIdNodeRemovedError extends Error {
   constructor() {
     super("Aurotrone ID node access was removed or is not admitted; re-join this node");
   }
@@ -61,7 +61,7 @@ export async function nodeDiscoveryCall(params: {
   const host = new URL(params.origin).hostname;
   const { response, release } = await fetchWithSsrFGuard({
     url: new URL(requestPath, params.origin).href,
-    auditContext: "node-o-id",
+    auditContext: "node-aurotrone-id",
     signal: params.signal,
     timeoutMs: 15_000,
     maxRedirects: 0,
@@ -146,7 +146,7 @@ export async function assessNodeDescriptor(
       policy: "enforce",
     },
   );
-  const target = parseNodeHostOIdTarget({
+  const target = parseNodeHostAurotroneIdTarget({
     hostname: context.hostname,
     pin: checked.pin,
     evidence,
@@ -169,7 +169,7 @@ export async function assessNodeDescriptor(
   if (!snapshot.ok || !snapshot.statement.body.node_peer_keys.includes(context.peerKey)) {
     return {
       target,
-      error: new OIdNodeRemovedError(),
+      error: new AurotroneIdNodeRemovedError(),
     };
   }
   return routingError ? { target, error: routingError } : { target };

@@ -3,15 +3,15 @@ import type {
   ImageGenerationSourceImage,
   OpenAiCompatibleImageProviderRequestBody,
   OpenAiCompatibleImageProviderRequestParams,
-} from "o/plugin-sdk/image-generation";
+} from "aurotrone/plugin-sdk/image-generation";
 import {
   createOpenAiCompatibleImageGenerationProvider,
   resolveImageSourceUrl,
-} from "o/plugin-sdk/image-generation";
+} from "aurotrone/plugin-sdk/image-generation";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   XAI_IMAGE_DEFAULT_TIMEOUT_MS,
   XAI_SUPPORTED_IMAGE_ASPECT_RATIOS,

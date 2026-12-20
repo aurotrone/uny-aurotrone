@@ -5,11 +5,11 @@ import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/pro
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
 import { upsertSessionEntryCore } from "./session-accessor.entry.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
@@ -22,13 +22,13 @@ const observed = vi.hoisted(() => ({
   readMetadata: vi.fn<SessionHistoryWorkerDatabase["readColdMetadata"]>(),
   assertOwner: vi.fn(),
   release: vi.fn(),
-  options: vi.fn<(options: OAgentDatabaseOptions) => void>(),
+  options: vi.fn<(options: AurotroneAgentDatabaseOptions) => void>(),
 }));
 
 // mock-isolation: control queued metadata admission without native worker resources.
 vi.mock("./session-transcript-worker-runtime.js", () => ({
   withSessionHistoryWorkerDatabase: async (
-    options: OAgentDatabaseOptions,
+    options: AurotroneAgentDatabaseOptions,
     run: (owner: ColdReader) => Promise<void>,
   ) => {
     observed.options(options);
@@ -65,7 +65,7 @@ function scope() {
     sessionId: archive.session_id,
     env: { AUROTRONE_STATE_DIR: tempDirs.make("cold-preflight-") },
   };
-  const databasePath = resolveOAgentSqlitePath(target);
+  const databasePath = resolveAurotroneAgentSqlitePath(target);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.writeFileSync(databasePath, "original source");
   return target;
@@ -78,12 +78,12 @@ function preparedRestore(
   ) => Promise<Omit<SessionColdArchive, "archive_blob"> | undefined>,
   signal?: AbortSignal,
 ) {
-  const readIdentity = readDatabasePathIdentitySync(resolveOAgentSqlitePath(target));
+  const readIdentity = readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target));
   return restore(
     target,
     undefined,
     {
-      target: { ...target, path: resolveOAgentSqlitePath(target) },
+      target: { ...target, path: resolveAurotroneAgentSqlitePath(target) },
       readMetadata: async (phase) => ({
         kind: "cold-metadata",
         archive: await readMetadata(phase),
@@ -98,7 +98,7 @@ function preparedRestore(
 it("retains the captured source through queued worker metadata", async () => {
   const target = scope();
   const originalStateDir = target.env.AUROTRONE_STATE_DIR;
-  const originalPath = resolveOAgentSqlitePath(target);
+  const originalPath = resolveAurotroneAgentSqlitePath(target);
   const initial = createDeferredCore<Metadata>();
   const entered = createDeferredCore();
   observed.readMetadata.mockImplementationOnce(() => {
@@ -115,7 +115,7 @@ it("retains the captured source through queued worker metadata", async () => {
       kind: "cold-metadata",
       archive,
       source: {
-        readIdentity: readDatabasePathIdentitySync(resolveOAgentSqlitePath(target)),
+        readIdentity: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target)),
       },
     });
     await expect(pending).resolves.toBeUndefined();
@@ -139,7 +139,7 @@ it.each([
   const assertCurrent = vi.fn();
   const revoke = () => {
     if (authority === "file") {
-      const databasePath = resolveOAgentSqlitePath(target);
+      const databasePath = resolveAurotroneAgentSqlitePath(target);
       fs.renameSync(databasePath, `${databasePath}.old`);
       fs.writeFileSync(databasePath, "replacement source");
     } else {
@@ -153,7 +153,7 @@ it.each([
       kind: "cold-metadata",
       archive,
       source: {
-        readIdentity: readDatabasePathIdentitySync(resolveOAgentSqlitePath(target)),
+        readIdentity: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target)),
       },
     });
   }
@@ -164,7 +164,7 @@ it.each([
         kind: "cold-metadata",
         archive,
         source: {
-          readIdentity: readDatabasePathIdentitySync(resolveOAgentSqlitePath(target)),
+          readIdentity: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(target)),
         },
       };
     });
@@ -191,7 +191,7 @@ it("skips cold storage for an unbound memory session without recreating a closed
   };
   const namespace = {
     agentId: target.agentId,
-    path: resolveIncognitoOAgentSqlitePath(target),
+    path: resolveIncognitoAurotroneAgentSqlitePath(target),
   };
   try {
     await expect(

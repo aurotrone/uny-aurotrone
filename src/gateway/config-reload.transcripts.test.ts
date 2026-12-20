@@ -6,16 +6,16 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
 import { createConfigIO } from "../config/io.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createTranscriptsAutoStartService } from "../transcripts/auto-start.js";
 import type {
   TranscriptSourceProvider,
@@ -32,8 +32,8 @@ type ReloadOptions = Parameters<typeof startGatewayConfigReloader>[0];
 afterEach(async () => {
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -71,7 +71,7 @@ it.for([false, true])(
       provider,
       source: import.meta.url,
     });
-    const initial: OConfig = {
+    const initial: AurotroneConfig = {
       gateway: { mode: "local", reload: { mode: "hybrid" } },
       transcripts: {
         enabled: true,
@@ -97,7 +97,7 @@ it.for([false, true])(
     const store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
     });
-    const library = (config: OConfig) => readTranscriptLibraryStatus(store, config);
+    const library = (config: AurotroneConfig) => readTranscriptLibraryStatus(store, config);
     const owner = await acquireGatewayLock({ allowInTests: true });
     if (!owner) {
       throw new Error("Expected Gateway state ownership");
@@ -105,11 +105,11 @@ it.for([false, true])(
     await using gatewayOwnership = {
       assertCurrent: owner.assertCurrent,
       async [Symbol.asyncDispose]() {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         await owner.release();
       },
     };
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     const initialOwner = captureGatewayStateOwner(databasePath);
     expect(initialOwner?.role).toBe("gateway");
     await withPluginRuntimeRegistryScope(registry, async () => {
@@ -122,7 +122,7 @@ it.for([false, true])(
       expect(snapshot.valid).toBe(true);
       let current = snapshot.config;
       setRuntimeConfigSnapshot(current, current);
-      const createService = (config: OConfig) =>
+      const createService = (config: AurotroneConfig) =>
         createTranscriptsAutoStartService({ stateDir, config, agentId: "notes", logger });
       let service = createService(current);
       let startupSettled = Promise.resolve();

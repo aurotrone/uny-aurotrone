@@ -14,7 +14,7 @@ import {
 } from "./postgres-search-schema.js";
 import type { SearchSchema } from "./search.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
@@ -118,7 +118,7 @@ describe.skipIf(!connection)("PostgreSQL search admission failures", () => {
             expect(
               db
                 .prepare(
-                  "SELECT id FROM notes WHERE o_search @@ plainto_tsquery('o_simple_unaccent', 'keyword')",
+                  "SELECT id FROM notes WHERE aurotrone_search @@ plainto_tsquery('aurotrone_simple_unaccent', 'keyword')",
                 )
                 .get()?.id,
             ).toBe("one");

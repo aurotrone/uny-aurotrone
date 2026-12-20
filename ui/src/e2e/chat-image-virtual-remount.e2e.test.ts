@@ -46,7 +46,7 @@ suite.define(() => {
       const source = "media://inbound/virtual-remount.png";
       const requests = { metadata: 0, image: 0 };
       let revoked = false;
-      await page.route("**/__o__/assistant-media?**", async (route) => {
+      await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
         const url = new URL(route.request().url());
         expect(url.searchParams.get("source")).toBe(source);
         const meta = url.searchParams.get("meta") === "1";

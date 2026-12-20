@@ -31,8 +31,8 @@ async function expectOwner(params: OwnerIdentityRequests, owner: boolean, header
 export async function expectDeclaredHttpOwnerIdentity(params: OwnerIdentityRequests) {
   for (const owner of [false, true]) {
     await expectOwner(params, owner, {
-      "x-o-scopes": owner ? "operator.admin, operator.write" : "operator.write",
-      "x-o-sender-is-owner": "true",
+      "x-aurotrone-scopes": owner ? "operator.admin, operator.write" : "operator.write",
+      "x-aurotrone-sender-is-owner": "true",
     });
   }
 }
@@ -40,13 +40,13 @@ export async function expectDeclaredHttpOwnerIdentity(params: OwnerIdentityReque
 export async function expectSharedSecretHttpOwnerIdentity(params: OwnerIdentityRequests) {
   await expectOwner(params, true, {
     authorization: "Bearer secret",
-    "x-o-scopes": "operator.approvals",
-    "x-o-sender-is-owner": "false",
+    "x-aurotrone-scopes": "operator.approvals",
+    "x-aurotrone-sender-is-owner": "false",
   });
   agentCommandMock.mockClear();
   const unauthorized = await params.post(undefined, {
     authorization: "Bearer wrong",
-    "x-o-sender-is-owner": "true",
+    "x-aurotrone-sender-is-owner": "true",
   });
   expect(unauthorized.status).toBe(401);
   await params.consume(unauthorized, false);
@@ -114,7 +114,7 @@ export async function expectHttpForeignSessionAuthority(params: {
                 "x-forwarded-proto": "https",
                 "x-forwarded-user": "guest@example.test",
               }),
-          "x-o-session-key": sessionKey,
+          "x-aurotrone-session-key": sessionKey,
         });
 
         expect(response.status).toBe(sharedSecretOwner ? 200 : 403);

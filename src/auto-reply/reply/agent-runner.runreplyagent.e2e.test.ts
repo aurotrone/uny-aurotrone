@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { sanitizeAgentRunTerminalReply } from "../../agents/agent-run-terminal-reply.js";
@@ -33,7 +33,7 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import { readTranscriptEventMessage } from "../../config/sessions/session-accessor.sqlite-read.js";
-import type { OConfig, TypingMode } from "../../config/types.js";
+import type { AurotroneConfig, TypingMode } from "../../config/types.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
 import { diagnosticLogger } from "../../logging/diagnostic-runtime.js";
 import {
@@ -1194,14 +1194,14 @@ describe("runReplyAgent active steering", () => {
       .filter((message) => message?.role === "user" && message.content === followupRun.prompt);
     expect(projectedUserRows).toHaveLength(1);
     expect(projectedUserRows[0]).toMatchObject({
-      __o: {
+      __aurotrone: {
         senderId: "user-42",
         senderName: "Ada",
         steerTargetRunId: "active-run",
       },
     });
     expect(recorder.getPersistedMessage?.()).toMatchObject({
-      __o: { steerTargetRunId: "active-run" },
+      __aurotrone: { steerTargetRunId: "active-run" },
     });
     active.complete();
   });
@@ -1571,7 +1571,7 @@ describe("runReplyAgent MCP App channel action", () => {
               label: "Weather app",
               action: {
                 type: "web-app",
-                url: "https://node.tailnet.ts.net/__o__/mcp-app#opaque-ticket",
+                url: "https://node.tailnet.ts.net/__aurotrone__/mcp-app#opaque-ticket",
               },
             },
           ],
@@ -1945,11 +1945,11 @@ describe("runReplyAgent pending final delivery capture", () => {
         entries: { ops: {}, worker: {} },
         defaults: { compaction: { memoryFlush: {} } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const sessionEntry = makeSessionEntry();
     const sessionStore = { main: sessionEntry };
     const storePath = join(
-      tempDirs.make("o-custom-default-agent-"),
+      tempDirs.make("aurotrone-custom-default-agent-"),
       "agents",
       "ops",
       "sessions",
@@ -2720,7 +2720,7 @@ describe("runReplyAgent typing", () => {
     },
   );
   it("announces model fallback transitions across verbose levels", async () => {
-    const storeRoot = await mkdtemp(join(tmpdir(), "o-fallback-pin-"));
+    const storeRoot = await mkdtemp(join(tmpdir(), "aurotrone-fallback-pin-"));
     const storePath = join(storeRoot, "sessions.json");
     const cases = [
       { name: "verbose on", verbose: "on" as const },
@@ -2815,7 +2815,7 @@ describe("runReplyAgent typing", () => {
   });
 
   it("does not report an exhausted fallback candidate as a successful winner", async () => {
-    const root = await mkdtemp(join(tmpdir(), "o-exhausted-trace-"));
+    const root = await mkdtemp(join(tmpdir(), "aurotrone-exhausted-trace-"));
     const storePath = join(root, "sessions.json");
     const sessionFile = join(root, "session.jsonl");
     const runId = "run-exhausted-trace";
@@ -4257,7 +4257,7 @@ describe("runReplyAgent typing", () => {
       },
     });
     const sessionStore = { main: sessionEntry };
-    const dir = await mkdtemp(join(tmpdir(), "o-agent-runner-cli-alias-"));
+    const dir = await mkdtemp(join(tmpdir(), "aurotrone-agent-runner-cli-alias-"));
     const storePath = join(dir, "sessions.json");
     await replaceSessionEntry({ storePath, sessionKey: "main" }, sessionEntry);
 

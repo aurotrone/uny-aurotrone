@@ -7,8 +7,8 @@ title: "Diffs Language Pack plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Adds syntax highlighting for languages outside the default diffs viewer set.
 
@@ -21,7 +21,7 @@ Adds syntax highlighting for languages outside the default diffs viewer set.
 
 This plugin declares no channels, providers, commands, or contracts.
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Added languages
 
@@ -58,4 +58,4 @@ Examples include:
 
 See [Shiki languages](https://shiki.style/languages) for Shiki's upstream language and alias catalog.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->

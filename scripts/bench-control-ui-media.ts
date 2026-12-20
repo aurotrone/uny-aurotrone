@@ -90,13 +90,13 @@ const thumbnails = new Map(
   ),
 );
 function mediaKind(url: URL) {
-  if (url.pathname.includes("/__o__/assistant-media")) {
+  if (url.pathname.includes("/__aurotrone__/assistant-media")) {
     return url.searchParams.get("meta") === "1" ? "metadata" : "image";
   }
   if (/\/api\/users\/[^/]+\/avatar/u.test(url.pathname)) {
     return "avatar";
   }
-  return url.pathname.includes("/__o__/link-favicon") ? "favicon" : undefined;
+  return url.pathname.includes("/__aurotrone__/link-favicon") ? "favicon" : undefined;
 }
 async function metrics(cdp: CDPSession | undefined) {
   if (!cdp) {
@@ -281,7 +281,7 @@ try {
           const messages = Array.from({ length: 96 }, (_, index) => ({
             role: index % 2 ? "assistant" : "user",
             timestamp: 1_800_000_000_000 + index,
-            __o: {
+            __aurotrone: {
               id: `media-${index}`,
               seq: index + 1,
               ...(values.dimensions === "canonical"
@@ -546,7 +546,7 @@ try {
           }
           await cdp?.send("HeapProfiler.collectGarbage");
           const beforeDisconnect = await metrics(cdp);
-          await page.locator("o-app").evaluate((element) => element.remove());
+          await page.locator("aurotrone-app").evaluate((element) => element.remove());
           await page.locator(".chat-thread").waitFor({ state: "detached" });
           await frames(page);
           await cdp?.send("HeapProfiler.collectGarbage");
@@ -601,7 +601,7 @@ try {
             afterDispose,
             unreferencedFaviconBlobs: disposed.blobs.filter(
               (blob) =>
-                blob.live && !blob.attached && blob.source.includes("/__o__/link-favicon/"),
+                blob.live && !blob.attached && blob.source.includes("/__aurotrone__/link-favicon/"),
             ),
             milliseconds:
               before && loaded && beforeScroll && afterScroll

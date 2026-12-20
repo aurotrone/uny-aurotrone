@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ChannelAccountKeyPolicy } from "../../routing/account-lookup.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import type { ChannelSetupInput } from "./setup-input.js";
@@ -6,37 +6,37 @@ import type { ChannelSetupInput } from "./setup-input.js";
 export type ChannelSetupAdapter<Input extends { name?: string } = ChannelSetupInput> = {
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   configPromotion?: "preserve-root";
-  resolveAccountId?: (params: { cfg: OConfig; accountId?: string; input?: Input }) => string;
+  resolveAccountId?: (params: { cfg: AurotroneConfig; accountId?: string; input?: Input }) => string;
   prepareAccountConfigInput?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: Input;
     runtime: RuntimeEnv;
   }) => Promise<Input> | Input;
   resolveBindingAccountId?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     accountId?: string;
   }) => string | undefined;
   applyAccountName?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     name?: string;
-  }) => OConfig;
+  }) => AurotroneConfig;
   applyAccountConfig: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: Input;
-  }) => OConfig;
+  }) => AurotroneConfig;
   afterAccountConfigWritten?: (params: {
-    previousCfg: OConfig;
-    cfg: OConfig;
+    previousCfg: AurotroneConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: Input;
     runtime: RuntimeEnv;
   }) => Promise<void> | void;
   validateInput?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: Input;
   }) => string | null;

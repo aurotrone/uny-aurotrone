@@ -1,10 +1,10 @@
-import type { Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { captureProviderRequestPayload } from "../test-support/provider-request-payload.test-support.js";
 import { buildCerebrasCatalogModels } from "./api.js";
@@ -13,8 +13,8 @@ import { applyCerebrasConfig, CEREBRAS_DEFAULT_MODEL_REF } from "./onboard.js";
 
 const fetchWithSsrFGuard = vi.hoisted(() => vi.fn<LiveModelCatalogFetchGuard>());
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard,
 }));
 

@@ -12,7 +12,7 @@ import {
 import { createDeferred } from "../../test/helpers/promise.js";
 import { waitForGatewayDiagnosticReadiness } from "../cli/daemon-cli/diagnostic-readiness.js";
 import * as restartHealth from "../cli/daemon-cli/restart-health.constants.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { expectText } from "../test-utils/text-assertions.js";
 import {
   GATEWAY_HEALTH_CREDENTIALS_REQUIRED_MESSAGE,
@@ -63,9 +63,9 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({
 import { checkGatewayHealth, probeGatewayMemoryStatus } from "./doctor-gateway-health.js";
 
 describe("checkGatewayHealth", () => {
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   const sharedRuntime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
-  const check = (config: OConfig = cfg) =>
+  const check = (config: AurotroneConfig = cfg) =>
     checkGatewayHealth({ runtime: sharedRuntime, cfg: config });
   const noteContains = (message: string, title: string) =>
     expect(note).toHaveBeenCalledWith(expect.stringContaining(message), title);
@@ -157,7 +157,7 @@ describe("checkGatewayHealth", () => {
     vi.stubEnv("AUROTRONE_HOME", "/tmp/doctor-cli-home");
     callGateway.mockRejectedValueOnce(new Error("ECONNREFUSED"));
     readServiceCommand.mockResolvedValueOnce({
-      programArguments: ["/usr/bin/o", "gateway", "run"],
+      programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
       environment: { AUROTRONE_STATE_DIR: "/tmp/doctor-service-state" },
     });
 
@@ -202,7 +202,7 @@ describe("checkGatewayHealth", () => {
       config: { gateway: { mode: "remote", remote: { url: TEST_GATEWAY_URL } } },
       url: TEST_GATEWAY_URL,
     },
-  ] satisfies Array<{ name: string; config: OConfig; url: string }>)(
+  ] satisfies Array<{ name: string; config: AurotroneConfig; url: string }>)(
     "does not use a local service to diagnose $name",
     async ({ config, url }) => {
       buildGatewayConnectionDetails.mockReturnValue({ url });
@@ -501,7 +501,7 @@ describe("checkGatewayHealth", () => {
 });
 
 describe("probeGatewayMemoryStatus", () => {
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   const runtimeFacts = {
     engine: "llama.cpp",
     state: "ready",

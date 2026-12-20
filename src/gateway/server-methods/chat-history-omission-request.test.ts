@@ -17,7 +17,7 @@ installConnectedControlUiServerSuite((started) => {
 });
 
 describe("chat.history request truncation diagnostic", () => {
-  const tempDirs = useSessionStoreTempDirs(afterAll, "o-chat-history-omit-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-chat-history-omit-");
   test("a real request reports older history omitted by the production budget", async () => {
     const sessionId = "sess-omission-proof";
     const sessionKey = "agent:main:main";

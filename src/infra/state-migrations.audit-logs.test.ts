@@ -6,7 +6,7 @@ import path from "node:path";
 import { expect, it as baseIt, vi } from "vitest";
 import { CONFIG_AUDIT_MAX_ENTRIES, CONFIG_AUDIT_SCOPE } from "../config/io.audit.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { SYSTEM_AGENT_AUDIT_SCOPE } from "../system-agent/audit.js";
 import * as fsSafe from "./fs-safe.js";
 import { createSqliteAuditRecordStore } from "./sqlite-audit-record-store.js";
@@ -542,7 +542,7 @@ it.runIf(process.platform !== "win32")(
   "rejects audit sources beneath symlinked state parents",
   async ({ audit }) => {
     const externalAuditDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "o-audit-migration-external-"),
+      path.join(os.tmpdir(), "aurotrone-audit-migration-external-"),
     );
     try {
       const externalSource = path.join(externalAuditDir, "system-agent.jsonl");
@@ -726,7 +726,7 @@ it("keeps identical appends and refuses ambiguous whitespace", async ({ audit })
   expect(audit.systemSummaries()).toEqual(Array(3).fill("Repeated operation"));
   const sanitizedRows = (await readText(sanitized)).trim().split("\n");
   expect(sanitizedRows).toHaveLength(3);
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       database.db
         .prepare("DELETE FROM diagnostic_events WHERE scope = ?")

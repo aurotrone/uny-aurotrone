@@ -2,14 +2,14 @@ import {
   parseComputerActParamsJSON,
   registerComputerUseProvider,
   type ComputerActParams,
-} from "o/plugin-sdk/computer-use";
-import { normalizePluginsConfig } from "o/plugin-sdk/plugin-config-runtime";
+} from "aurotrone/plugin-sdk/computer-use";
+import { normalizePluginsConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import {
   buildPluginConfigSchema,
   definePluginEntry,
-  type OPluginNodeInvokePolicyContext,
-} from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotronePluginNodeInvokePolicyContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { registerCuaDriverDoctorChecks } from "./api.js";
 import { createCuaComputerProvider } from "./src/commands.js";
@@ -19,7 +19,7 @@ const COMPUTER_ACT_COMMAND = "computer.act";
 
 const HIGH_RISK_FAMILIES = new Map<
   ComputerActParams["action"],
-  NonNullable<OPluginNodeInvokePolicyContext["risk"]>["family"]
+  NonNullable<AurotronePluginNodeInvokePolicyContext["risk"]>["family"]
 >([
   ["kill_app", "process_termination"],
   ["browser_navigate", "browser_navigation"],

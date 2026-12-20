@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as entrypoints from "../../daemon/gateway-entrypoint.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { captureManagedUpdateLeaseDatabaseIdentity } from "../../infra/update-managed-service-handoff-database.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { UpdatePreMutationError } from "../../infra/update-pre-mutation-error.js";
@@ -50,7 +50,7 @@ async function nativeFixture(nestedControl = false) {
   if (nestedControl) {
     await fs.mkdir(control);
   }
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   return { scratch, receiverRoot, control, effect: path.join(scratch, "effect") };
 }
 

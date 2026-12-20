@@ -1,4 +1,4 @@
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import type { SqliteLifecycleTargetSnapshot } from "./session-accessor.sqlite-entry-equality.js";
 import type { SessionActorVersion } from "./session-actor-state.types.js";
@@ -11,7 +11,7 @@ import type { SessionEntryWritePostimages } from "./session-entry-write-postimag
 import type { SessionParticipantRecord } from "./session-membership-facts.types.js";
 
 type PrepareEntryPatch = (
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
 ) =>
   | {
@@ -27,8 +27,8 @@ type PrepareEntryPatch = (
     }
   | undefined;
 
-const owners = new WeakMap<OAgentDatabase["db"], PrepareEntryPatch>();
-type ParticipantDatabase = Pick<OAgentDatabase, "db">;
+const owners = new WeakMap<AurotroneAgentDatabase["db"], PrepareEntryPatch>();
+type ParticipantDatabase = Pick<AurotroneAgentDatabase, "db">;
 type ParticipantOwner = {
   read: (
     database: ParticipantDatabase,
@@ -45,7 +45,7 @@ type ParticipantOwner = {
       }
     | undefined;
 };
-const participantOwners = new WeakMap<OAgentDatabase["db"], ParticipantOwner>();
+const participantOwners = new WeakMap<AurotroneAgentDatabase["db"], ParticipantOwner>();
 
 export function registerSessionActorParticipantOwner(
   database: ParticipantDatabase,
@@ -75,12 +75,12 @@ export function prepareSessionActorParticipantUpdate(
 }
 
 export function registerSessionActorEntryPatchOwner(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   prepare: PrepareEntryPatch,
 ): void {
   owners.set(database.db, prepare);
 }
 
-export function prepareSessionActorEntryPatch(database: OAgentDatabase, sessionKey: string) {
+export function prepareSessionActorEntryPatch(database: AurotroneAgentDatabase, sessionKey: string) {
   return owners.get(database.db)?.(database, sessionKey);
 }

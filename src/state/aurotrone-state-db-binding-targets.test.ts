@@ -11,25 +11,25 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import { VERSION } from "../version.js";
 import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  reconcileOStateSchemaPublication,
-  repairOStateDatabaseSchema,
-  prepareOStateDatabaseSchema,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  reconcileAurotroneStateSchemaPublication,
+  repairAurotroneStateDatabaseSchema,
+  prepareAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const fixture = createFixtureLifetime();
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     await fixture.cleanup();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -63,10 +63,10 @@ function readMigrationSnapshot(database: EngineConnection) {
 }
 
 function createVersion14Bindings() {
-  const stateDir = tempDirs.make("o-binding-targets-v14-");
+  const stateDir = tempDirs.make("aurotrone-binding-targets-v14-");
   const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
-  const databasePath = openOStateDatabase(options).path;
-  closeOStateDatabaseForTest();
+  const databasePath = openAurotroneStateDatabase(options).path;
+  closeAurotroneStateDatabaseForTest();
 
   using legacy = openNodeSqliteDatabase(databasePath);
   restorePreTemplateStateIdentifiersForTest(legacy);
@@ -166,8 +166,8 @@ describe("conversation binding target migration", () => {
   }) =>
     fixture.run(async () => {
       signal.throwIfAborted();
-      const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-deferred-reader-") } };
-      const initial = openOStateDatabase(options);
+      const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-deferred-reader-") } };
+      const initial = openAurotroneStateDatabase(options);
       const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, options);
       initial.db
         .prepare(`INSERT INTO config_machine_state (state_key, value_json, updated_at_ms)
@@ -179,25 +179,25 @@ describe("conversation binding target migration", () => {
         .prepare(`UPDATE update_runs SET status = 'succeeded', phase = 'finished',
           finished_at_ms = ? WHERE run_id = ?`)
         .run(Date.now() - 60_000, run.runId);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       {
         await using _ = await holdGatewayLifecycle(initial.path, signal);
-        expect(await prepareOStateDatabaseSchema(options)).toEqual({
+        expect(await prepareAurotroneStateDatabaseSchema(options)).toEqual({
           changes: [],
           warnings: [],
         });
-        const reader = openOStateDatabase(options);
+        const reader = openAurotroneStateDatabase(options);
         expectReadOnlyAdmission(reader.db);
         reader.db
           .prepare("UPDATE update_runs SET finished_at_ms = ? WHERE run_id = ?")
           .run(Date.now() - 5 * 60_000, run.runId);
-        expect(() => reconcileOStateSchemaPublication(options)).not.toThrow();
-        expect(openOStateDatabase(options).db).toBe(reader.db);
+        expect(() => reconcileAurotroneStateSchemaPublication(options)).not.toThrow();
+        expect(openAurotroneStateDatabase(options).db).toBe(reader.db);
         expectVersion(reader.db, 15);
-        closeOStateDatabaseForTest();
-        expectReadOnlyAdmission(openOStateDatabase(options).db);
+        closeAurotroneStateDatabaseForTest();
+        expectReadOnlyAdmission(openAurotroneStateDatabase(options).db);
       }
-      expectVersion(openOStateDatabase(options).db);
+      expectVersion(openAurotroneStateDatabase(options).db);
     }));
 
   it("refuses runtime and doctor schema mutation while another Gateway owns the state", ({
@@ -208,8 +208,8 @@ describe("conversation binding target migration", () => {
       const { options, databasePath } = createVersion14Bindings();
       await using _ = await holdGatewayLifecycle(databasePath, signal);
       for (const migrate of [
-        () => openOStateDatabase(options),
-        () => repairOStateDatabaseSchema(options),
+        () => openAurotroneStateDatabase(options),
+        () => repairAurotroneStateDatabaseSchema(options),
       ]) {
         expect(migrate).toThrow(
           expect.objectContaining({
@@ -230,12 +230,12 @@ describe("conversation binding target migration", () => {
         const { options, databasePath, before } = createVersion14Bindings();
         await withStateMigrationBackupForTest(options, () => {
           if (migrationPath === "doctor repair") {
-            expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+            expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
           } else {
-            openOStateDatabase(options);
+            openAurotroneStateDatabase(options);
           }
         });
-        const migrated = openOStateDatabase(options);
+        const migrated = openAurotroneStateDatabase(options);
         const after = readMigrationSnapshot(migrated.db);
         expect(after.rows).toEqual(
           before.rows.map(
@@ -272,14 +272,14 @@ describe("conversation binding target migration", () => {
         });
         expect(migrated.db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
 
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         {
           await using _ = await holdGatewayLifecycle(databasePath, signal);
           using cachedCleanup = new DisposableStack();
-          cachedCleanup.defer(closeOStateDatabaseForTest);
-          expect(readMigrationSnapshot(openOStateDatabase(options).db)).toEqual(after);
+          cachedCleanup.defer(closeAurotroneStateDatabaseForTest);
+          expect(readMigrationSnapshot(openAurotroneStateDatabase(options).db)).toEqual(after);
         }
-        expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+        expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
         using repaired = openNodeSqliteDatabase(databasePath, { readOnly: true });
         expect(readBindings(repaired)).toEqual(after.rows);
         expect(readMigrationSnapshot(repaired).schema).toEqual(after.schema);
@@ -312,9 +312,9 @@ describe("conversation binding target migration", () => {
       const reason = failure === "dependent trigger" ? /target_session_id/ : /expected global/;
       await withStateMigrationBackupForTest(options, () => {
         if (migrationPath === "runtime open") {
-          expect(() => openOStateDatabase(options)).toThrow(reason);
+          expect(() => openAurotroneStateDatabase(options)).toThrow(reason);
         } else {
-          expect(repairOStateDatabaseSchema(options)).toEqual({
+          expect(repairAurotroneStateDatabaseSchema(options)).toEqual({
             changes: [],
             warnings: [expect.stringMatching(reason)],
           });

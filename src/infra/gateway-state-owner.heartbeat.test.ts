@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { RESPAWN_SIGNAL_FORCE_KILL_GRACE_MS } from "../../gateway-shutdown-budget.mjs";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { findOpenFixtureFiles } from "../state/o-state-ownership.test-support.js";
+import { findOpenFixtureFiles } from "../state/aurotrone-state-ownership.test-support.js";
 import {
   GATEWAY_OWNER_HEARTBEAT_STALE_MS,
   readGatewayLockProcessNamespace,
@@ -140,7 +140,7 @@ function observeHeartbeatWorkers(
 
 it.each([false, true])("keeps custody across worker clock origins (legacy=%s)", async (legacy) => {
   const { workers, ready } = observeHeartbeatWorkers("clock origin", legacy);
-  const { gateway } = await acquireGateway("o-owner-clock-origin-");
+  const { gateway } = await acquireGateway("aurotrone-owner-clock-origin-");
   try {
     await Promise.all(ready);
     expect(() => gateway.assertCurrent()).not.toThrow();
@@ -152,7 +152,7 @@ it.each([false, true])("keeps custody across worker clock origins (legacy=%s)", 
 });
 
 it("keeps the selected heartbeat generation alive through native retirement", async () => {
-  const root = tempDirs.make("o-owner-generation-");
+  const root = tempDirs.make("aurotrone-owner-generation-");
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
   const lockPath = path.join(root, "root.lock");
   fs.writeFileSync(lockPath, "root-owner");
@@ -251,7 +251,7 @@ async function startRuntime(
 it.each(["reparented", "unchanged ppid"])(
   "settles maintenance with a lost launcher (%s) before forced termination",
   async (kind) => {
-    const rootPath = path.join(tempDirs.make("o-owner-orphan-"), "root.lock");
+    const rootPath = path.join(tempDirs.make("aurotrone-owner-orphan-"), "root.lock");
     const raw = JSON.stringify({
       pid: process.pid,
       parentPid: kind === "reparented" ? process.ppid + 1 : process.ppid,
@@ -276,7 +276,7 @@ it.each(["reparented", "unchanged ppid"])(
 it.each(["resume", "replace", "stop"] as const)(
   "keeps the main thread responsive during expired timer renewal: %s",
   async (ending) => {
-    const { rootPath } = lockFixture("o-owner-async-renewal-");
+    const { rootPath } = lockFixture("aurotrone-owner-async-renewal-");
     const held = new Set([{ lockPath: rootPath, verifyStillHeld: () => true }]);
     const { workers, ready, beats } = observeHeartbeatWorkers();
     const lost = vi.fn();
@@ -349,7 +349,7 @@ it.each(["resume", "replace", "stop"] as const)(
 it.each([65_000, -5_000])(
   "renews unchanged worker custody after a heartbeat age of %s ms",
   async (age) => {
-    const rootPath = path.join(tempDirs.make("o-owner-gap-"), "root.lock");
+    const rootPath = path.join(tempDirs.make("aurotrone-owner-gap-"), "root.lock");
     fs.writeFileSync(rootPath, "root-owner");
     vi.useFakeTimers();
     const runtime = await startRuntime(
@@ -370,7 +370,7 @@ it.each([65_000, -5_000] as const)(
   "refuses expired custody after %s without synchronous filesystem recovery",
   async (age) => {
     const { workers, ready, beats } = observeHeartbeatWorkers();
-    const { gateway } = await acquireGateway("o-owner-parent-gap-");
+    const { gateway } = await acquireGateway("aurotrone-owner-parent-gap-");
     try {
       await Promise.all(ready);
       Atomics.store(beats[0]!, 0, BigInt(Date.now() - age));
@@ -406,7 +406,7 @@ it.each([
     vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
     vi.spyOn(process.hrtime, "bigint").mockReturnValue(500_000_000_000n);
     vi.spyOn(process, "uptime").mockReturnValue(120);
-    const rootPath = path.join(tempDirs.make("o-owner-legacy-clock-"), "root.lock");
+    const rootPath = path.join(tempDirs.make("aurotrone-owner-legacy-clock-"), "root.lock");
     const raw = JSON.stringify({
       pid: process.pid,
       configPath: "synthetic-config",
@@ -432,7 +432,7 @@ it.each([
 );
 
 it("bounds persistent EIO renewal failures without losing healthy custody", async () => {
-  const { rootPath, locks } = lockFixture("o-owner-heartbeat-io-");
+  const { rootPath, locks } = lockFixture("aurotrone-owner-heartbeat-io-");
   vi.spyOn(fs, "futimesSync").mockImplementation(() => {
     throw Object.assign(new Error("synthetic EIO renewing owner"), { code: "EIO" });
   });
@@ -456,7 +456,7 @@ it("bounds persistent EIO renewal failures without losing healthy custody", asyn
 });
 
 it("keeps the failure deadline ahead of mtime expiry after a slow successful touch", async () => {
-  const { rootPath, locks } = lockFixture("o-owner-heartbeat-slow-");
+  const { rootPath, locks } = lockFixture("aurotrone-owner-heartbeat-slow-");
   const touch = fs.futimesSync;
   let first = true;
   vi.spyOn(fs, "futimesSync").mockImplementation((lockPath, atime, mtime) => {
@@ -482,7 +482,7 @@ it("keeps the failure deadline ahead of mtime expiry after a slow successful tou
 });
 
 it("renews physical custody when the wall clock moves behind the last heartbeat", async () => {
-  const { rootPath, locks } = lockFixture("o-owner-heartbeat-clock-");
+  const { rootPath, locks } = lockFixture("aurotrone-owner-heartbeat-clock-");
   await using runtime = await startRuntime(locks);
   vi.setSystemTime(Date.now() - 120_000);
   vi.advanceTimersByTime(15_000);
@@ -494,7 +494,7 @@ it("renews physical custody when the wall clock moves behind the last heartbeat"
 
 it("bounds shared custody by the oldest mtime after clock rollback between locks", async () => {
   const { rootPath, projectionPath, locks } = lockFixture(
-    "o-owner-heartbeat-between-locks-",
+    "aurotrone-owner-heartbeat-between-locks-",
     true,
   );
   const rootInode = fs.statSync(rootPath).ino;
@@ -522,7 +522,7 @@ it("bounds shared custody by the oldest mtime after clock rollback between locks
 
 it("never publishes renewed custody after a partial failure across clock rollback", async () => {
   const { rootPath, projectionPath, locks } = lockFixture(
-    "o-owner-heartbeat-captured-clock-",
+    "aurotrone-owner-heartbeat-captured-clock-",
     true,
   );
   await using runtime = await startRuntime(locks);
@@ -546,8 +546,8 @@ it("never publishes renewed custody after a partial failure across clock rollbac
 });
 
 it("fences state admission with a visible reason when renewal still fails after the deadline", async () => {
-  const root = tempDirs.make("o-owner-heartbeat-lost-");
-  const databasePath = path.join(root, "state", "o.sqlite");
+  const root = tempDirs.make("aurotrone-owner-heartbeat-lost-");
+  const databasePath = path.join(root, "state", "aurotrone.sqlite");
   const { workers, ready, beats } = observeHeartbeatWorkers("EIO");
   const gateway = await acquireGatewayLock({
     allowInTests: true,
@@ -589,8 +589,8 @@ it("fences state admission with a visible reason when renewal still fails after 
 
 it("renews retained custody during synchronous work and never touches a successor", async () => {
   const { workers, ready } = observeHeartbeatWorkers();
-  const { root, gateway } = await acquireGateway("o-owner-worker-");
-  const retained = acquireStateDatabaseSchemaLease(path.join(root, "state", "o.sqlite"));
+  const { root, gateway } = await acquireGateway("aurotrone-owner-worker-");
+  const retained = acquireStateDatabaseSchemaLease(path.join(root, "state", "aurotrone.sqlite"));
   try {
     await Promise.all(ready);
     const files = [gateway.lockPath, gateway.stateLockPath].map((lockPath) => ({
@@ -653,11 +653,11 @@ it("renews retained custody during synchronous work and never touches a successo
 it("never renews a successor after suspension between verification and the timestamp syscall", async () => {
   const pause = new Int32Array(new SharedArrayBuffer(4));
   const { workers, ready } = observeHeartbeatWorkers(pause.buffer);
-  const { root, gateway } = await acquireGateway("o-owner-paused-");
+  const { root, gateway } = await acquireGateway("aurotrone-owner-paused-");
   try {
     expect(await Promise.all(ready)).toEqual([["paused"]]);
     const worker = workers[0]!;
-    const owner = captureGatewayStateOwner(path.join(root, "state", "o.sqlite"))!;
+    const owner = captureGatewayStateOwner(path.join(root, "state", "aurotrone.sqlite"))!;
     const exited = once(worker, "exit");
     const held = fs.statSync(gateway.lockPath, { bigint: true });
     fs.renameSync(gateway.lockPath, `${gateway.lockPath}.retired`);
@@ -685,9 +685,9 @@ it.each(["root", "projection"] as const)(
   "publishes physical %s loss from the heartbeat worker without host lock polling",
   async (kind) => {
     const { workers, ready } = observeHeartbeatWorkers();
-    const { root, gateway } = await acquireGateway("o-owner-physical-loss-");
+    const { root, gateway } = await acquireGateway("aurotrone-owner-physical-loss-");
     try {
-      const owner = captureGatewayStateOwner(path.join(root, "state", "o.sqlite"))!;
+      const owner = captureGatewayStateOwner(path.join(root, "state", "aurotrone.sqlite"))!;
       await Promise.all(ready);
       const open = vi.spyOn(fs, "openSync");
       const stat = vi.spyOn(fs, "lstatSync");
@@ -713,7 +713,7 @@ it.each(["root", "projection"] as const)(
 
 it("keeps renewing the root when a projection disappears during its heartbeat", async () => {
   const { rootPath, projectionPath, locks } = lockFixture(
-    "o-owner-heartbeat-release-",
+    "aurotrone-owner-heartbeat-release-",
     true,
   );
   const touch = fs.futimesSync;
@@ -739,7 +739,7 @@ it("keeps renewing the root when a projection disappears during its heartbeat", 
 });
 
 it("checks the retained lock path once per verification and refuses a successor", async () => {
-  const { locks, rootPath } = lockFixture("o-owner-verify-work-");
+  const { locks, rootPath } = lockFixture("aurotrone-owner-verify-work-");
   await using runtime = await startRuntime(locks);
   expect(runtime.readEvents()).toEqual([null]);
   const contents = vi.spyOn(fs, "readSync");
@@ -773,7 +773,7 @@ it.each([
 ] as const)(
   "rechecks the owner after a timestamp change during lookup (%s)",
   async (value, valid) => {
-    const { locks, rootPath } = lockFixture("o-owner-verify-edit-");
+    const { locks, rootPath } = lockFixture("aurotrone-owner-verify-edit-");
     await using runtime = await startRuntime(locks);
     expect(runtime.readEvents()).toEqual([null]);
     const inspect = fs.lstatSync;
@@ -793,7 +793,7 @@ it.each([
 );
 
 it("reports queued root loss before worker exit rejects pending verification", async () => {
-  const { rootPath } = lockFixture("o-owner-exit-loss-");
+  const { rootPath } = lockFixture("aurotrone-owner-exit-loss-");
   const worker = Object.assign(new EventEmitter(), {
     ref: vi.fn(),
     unref: vi.fn(),
@@ -836,7 +836,7 @@ it("reports queued root loss before worker exit rejects pending verification", a
 });
 
 it("stops a cold heartbeat before it can renew a lock", async () => {
-  const { rootPath } = lockFixture("o-owner-close-startup-");
+  const { rootPath } = lockFixture("aurotrone-owner-close-startup-");
   const stamp = new Date("2026-01-01T00:00:00Z");
   fs.utimesSync(rootPath, stamp, stamp);
   const startup = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
@@ -877,7 +877,7 @@ it("stops a cold heartbeat before it can renew a lock", async () => {
 it.skipIf(process.platform !== "darwin" && process.platform !== "linux")(
   "closes deleted heartbeat locks before stop completes",
   async () => {
-    const { root, locks } = lockFixture("o-owner-close-", true);
+    const { root, locks } = lockFixture("aurotrone-owner-close-", true);
     const heartbeat = startGatewayStateOwnerHeartbeat(
       new Set(Object.keys(locks).map((lockPath) => ({ lockPath, verifyStillHeld: () => true }))),
       (error) => {
@@ -899,7 +899,7 @@ it.skipIf(process.platform !== "darwin" && process.platform !== "linux")(
 );
 
 it("bounds an unresponsive heartbeat close and warns before forced termination", async () => {
-  const { rootPath } = lockFixture("o-owner-close-timeout-");
+  const { rootPath } = lockFixture("aurotrone-owner-close-timeout-");
   const { ready } = observeHeartbeatWorkers("withhold close acknowledgment");
   const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

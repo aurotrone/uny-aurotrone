@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { disposeSshSandboxSession, shellEscape } from "o/plugin-sdk/sandbox";
-import type { TempWorkspace } from "o/plugin-sdk/temp-path";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
+import { disposeSshSandboxSession, shellEscape } from "aurotrone/plugin-sdk/sandbox";
+import type { TempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createOpenShellSshSession, runOpenShellCli } from "./cli.js";
 import { resolveOpenShellPluginConfig } from "./config.js";
@@ -167,9 +167,9 @@ describe("openshell backend manager", () => {
     const repeated = await createBackend("agent:main");
     const other = await createBackend("agent:other");
     const workspaceScoped = await createBackend(`agent:main:workspace:${"a".repeat(32)}`);
-    const legacyRuntimeId = "o-agent-main-25bffc4d";
+    const legacyRuntimeId = "aurotrone-agent-main-25bffc4d";
     const adoptedLegacy = await createBackend("agent:main", [legacyRuntimeId]);
-    const punctuationLegacyRuntimeId = "o-agent-foo-bar-baz-ab401a99";
+    const punctuationLegacyRuntimeId = "aurotrone-agent-foo-bar-baz-ab401a99";
     const adoptedPunctuationLegacy = await createBackend("agent:foo_bar.baz", [
       punctuationLegacyRuntimeId,
     ]);
@@ -191,7 +191,7 @@ describe("openshell backend manager", () => {
 
   it("does not recreate an unreachable registered legacy sandbox name", async () => {
     const scopeKey = "agent:main'$(touch /tmp/pwn)";
-    const legacyRuntimeId = "o-agent-main-touch-tmp-pwn-87608e6a";
+    const legacyRuntimeId = "aurotrone-agent-main-touch-tmp-pwn-87608e6a";
     cliMocks.runOpenShellCli.mockResolvedValue({
       code: 1,
       stdout: "",
@@ -254,7 +254,7 @@ describe("openshell backend manager", () => {
   ])(
     "checks a registered legacy sandbox lifecycle from get: %s",
     async (_name, stdout, message) => {
-      const legacyRuntimeId = "o-agent-main-25bffc4d";
+      const legacyRuntimeId = "aurotrone-agent-main-25bffc4d";
       cliMocks.runOpenShellCli.mockResolvedValueOnce({ code: 0, stdout, stderr: "" });
       sandboxMocks.runSshSandboxCommand.mockResolvedValue({
         code: 0,
@@ -385,7 +385,7 @@ describe("openshell backend manager", () => {
     });
 
     const result = await manager.describeRuntime({
-      entry: createOpenShellRuntimeEntryFixture("o-session-1234", "custom-source"),
+      entry: createOpenShellRuntimeEntryFixture("aurotrone-session-1234", "custom-source"),
       config: {
         plugins: {
           entries: {
@@ -412,10 +412,10 @@ describe("openshell backend manager", () => {
     });
     expect(cliMocks.runOpenShellCli).toHaveBeenCalledWith({
       context: {
-        sandboxName: "o-session-1234",
+        sandboxName: "aurotrone-session-1234",
         config: expectedConfig,
       },
-      args: ["sandbox", "get", "o-session-1234", "--output", "json"],
+      args: ["sandbox", "get", "aurotrone-session-1234", "--output", "json"],
     });
   });
 
@@ -431,7 +431,7 @@ describe("openshell backend manager", () => {
 
     await expect(
       manager.describeRuntime({
-        entry: createOpenShellRuntimeEntryFixture("o-session-1234"),
+        entry: createOpenShellRuntimeEntryFixture("aurotrone-session-1234"),
         config: {},
       }),
     ).resolves.toMatchObject({ running: false });
@@ -452,7 +452,7 @@ describe("openshell backend manager", () => {
     });
 
     await manager.removeRuntime({
-      entry: createOpenShellRuntimeEntryFixture("o-session-5678"),
+      entry: createOpenShellRuntimeEntryFixture("aurotrone-session-5678"),
       config: {},
     });
 
@@ -462,14 +462,14 @@ describe("openshell backend manager", () => {
     });
     expect(cliMocks.runOpenShellCli).toHaveBeenCalledWith({
       context: {
-        sandboxName: "o-session-5678",
+        sandboxName: "aurotrone-session-5678",
         config: expectedConfig,
       },
-      args: ["sandbox", "delete", "o-session-5678"],
+      args: ["sandbox", "delete", "aurotrone-session-5678"],
     });
 
     await manager.removeRuntime({
-      entry: createOpenShellRuntimeEntryFixture("o-session-5678"),
+      entry: createOpenShellRuntimeEntryFixture("aurotrone-session-5678"),
       config: {
         plugins: {
           entries: {
@@ -488,14 +488,14 @@ describe("openshell backend manager", () => {
 
     expect(cliMocks.runOpenShellCli).toHaveBeenLastCalledWith({
       context: {
-        sandboxName: "o-session-5678",
+        sandboxName: "aurotrone-session-5678",
         config: resolveOpenShellPluginConfig({
           command: "/opt/openshell/bin/openshell",
           gateway: "research",
           workspace: "team-1",
         }),
       },
-      args: ["sandbox", "delete", "o-session-5678"],
+      args: ["sandbox", "delete", "aurotrone-session-5678"],
     });
   });
 
@@ -515,7 +515,7 @@ describe("openshell backend manager", () => {
 
     await expect(
       manager.removeRuntime({
-        entry: createOpenShellRuntimeEntryFixture("o-session-5678"),
+        entry: createOpenShellRuntimeEntryFixture("aurotrone-session-5678"),
         config: {},
       }),
     ).rejects.toThrow(expected);
@@ -562,8 +562,8 @@ describe("openshell backend manager", () => {
         host: "openshell-test",
       };
       cliMocks.createOpenShellSshSession.mockResolvedValue(session);
-      const actual = await vi.importActual<typeof import("o/plugin-sdk/sandbox")>(
-        "o/plugin-sdk/sandbox",
+      const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/sandbox")>(
+        "aurotrone/plugin-sdk/sandbox",
       );
       let disposalCallsAtPrepare = 0;
       sandboxMocks.prepareSshSandboxExec.mockImplementationOnce(async (params) => {
@@ -619,7 +619,7 @@ describe("openshell backend manager", () => {
       code: 0,
     });
     const backend = await createOpenShellBackendFixture({
-      workspaceDir: "/tmp/o-synthetic-workspace",
+      workspaceDir: "/tmp/aurotrone-synthetic-workspace",
       mode: "remote",
     });
 
@@ -676,7 +676,7 @@ describe("openshell backend manager", () => {
       new Error("synthetic staging failure"),
     );
     const backend = await createOpenShellBackendFixture({
-      workspaceDir: "/tmp/o-synthetic-workspace",
+      workspaceDir: "/tmp/aurotrone-synthetic-workspace",
       mode: "remote",
     });
 
@@ -935,7 +935,7 @@ describe("openshell fs bridges", () => {
             "upload",
             "--no-git-ignore",
             backend.runtimeId,
-            expect.stringMatching(/\/o-openshell-upload-[^/]+\/owner\.txt$/),
+            expect.stringMatching(/\/aurotrone-openshell-upload-[^/]+\/owner\.txt$/),
             "/sandbox/owner.txt",
           ],
         }),

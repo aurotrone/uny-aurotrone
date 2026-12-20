@@ -15,7 +15,7 @@ import { handleCanvasDocumentHttpRequest } from "./serve.runtime.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let stateDir: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("o-canvas-documents-");
+  stateDir = tempDirs.make("aurotrone-canvas-documents-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -23,13 +23,13 @@ afterEach(() => vi.unstubAllEnvs());
 const documentPath = (id: string, file = "") =>
   path.join(resolveCanvasDocumentsDir(stateDir), id, file);
 const hostedPath = (suffix: string) =>
-  resolveCanvasHttpPathToLocalPath(`/__o__/canvas/documents/${suffix}`);
+  resolveCanvasHttpPathToLocalPath(`/__aurotrone__/canvas/documents/${suffix}`);
 
 describe("canvas documents", () => {
   it.skipIf(process.platform === "win32").each(["document", "manifest.json", "index.html"])(
     "rejects a symlinked %s when reading widget HTML",
     async (target) => {
-      const outsideDir = tempDirs.make("o-canvas-outside-");
+      const outsideDir = tempDirs.make("aurotrone-canvas-outside-");
       const document = await createCanvasDocument({ html: "<p>outside</p>" });
       const documentDir = documentPath(document.id);
       const original = target === "document" ? documentDir : path.join(documentDir, target);
@@ -109,7 +109,7 @@ describe("core canvas document host", () => {
     const html = "<html><body>widget</body></html>";
     const document = await createCanvasDocument({ html, title: "Preview", cspSandbox: "scripts" });
     expect(document.title).toBe("Preview");
-    expect(document.entryUrl).toBe(`/__o__/canvas/documents/${document.id}/index.html`);
+    expect(document.entryUrl).toBe(`/__aurotrone__/canvas/documents/${document.id}/index.html`);
     await expect(readHtml(document.id)).resolves.toEqual({ html, cspSandbox: "scripts" });
     const response = await capture(document.entryUrl);
     expect(response).toMatchObject({ handled: true, statusCode: 200, text: html });
@@ -126,7 +126,7 @@ describe("core canvas document host", () => {
     expect(csp).toContain("https://cdn.jsdelivr.net");
     expect(csp).toContain("font-src data:");
     expect(csp).toContain("connect-src 'none'");
-    const documentUrl = (file: string) => `/__o__/canvas/documents/${document.id}/${file}`;
+    const documentUrl = (file: string) => `/__aurotrone__/canvas/documents/${document.id}/${file}`;
     const file = (name: string) => documentPath(document.id, name);
     await writeFile(file("style.css"), "body { color: red; }", "utf8");
 
@@ -157,7 +157,7 @@ describe("core canvas document host", () => {
     ["GET", "../widget-1/index.html", { handled: false }],
     ["GET", "missing/index.html", { statusCode: 404, text: "not found" }],
   ] as const)("rejects %s %s", async (method, suffix, expected) => {
-    expect(await capture(`/__o__/canvas/documents/${suffix}`, method)).toMatchObject(
+    expect(await capture(`/__aurotrone__/canvas/documents/${suffix}`, method)).toMatchObject(
       expected,
     );
   });

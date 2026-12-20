@@ -5,21 +5,21 @@ import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoin
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  getOAgentDatabaseIfOpen,
-  withOAgentDatabaseRuntime,
-  runOAgentWriteTransaction,
-  resolveOAgentSqlitePath,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  getAurotroneAgentDatabaseIfOpen,
+  withAurotroneAgentDatabaseRuntime,
+  runAurotroneAgentWriteTransaction,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  captureOAgentDatabaseExecutionAsync,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
+  captureAurotroneAgentDatabaseExecutionAsync,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
 import {
-  openOAgentSqliteWorkerStore,
-  type OAgentSqliteWorkerStore,
-} from "../../state/o-agent-worker-store.js";
+  openAurotroneAgentSqliteWorkerStore,
+  type AurotroneAgentSqliteWorkerStore,
+} from "../../state/aurotrone-agent-worker-store.js";
 import {
   getSessionKysely,
   runExclusiveSqliteSessionWrite,
@@ -50,7 +50,7 @@ import {
 import type { EncodedTranscriptFtsChunk } from "./session-transcript-reconcile.worker.js";
 
 const PROJECTION_WRITE_CHUNK_ROWS = 512;
-export type ReconcileDatabaseOptions = OAgentDatabaseOptions & {
+export type ReconcileDatabaseOptions = AurotroneAgentDatabaseOptions & {
   env: NodeJS.ProcessEnv;
   path: string;
   assertCurrent?: () => void;
@@ -64,7 +64,7 @@ type ProjectionRows = Parameters<
   typeof appendPreparedSessionTranscriptProjectionChunkInTransaction
 >[1];
 export async function readTranscriptIndexBacklog(
-  client: OAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>,
+  client: AurotroneAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>,
   assertCurrent: () => void,
   signal: AbortSignal,
 ): Promise<ProjectionStatus> {
@@ -91,7 +91,7 @@ export async function readTranscriptIndexBacklog(
 export async function runProjectionWrite<T>(
   databaseOptions: ReconcileDatabaseOptions,
   operationLabel: Extract<SqliteSessionWriteOperation, `sessions.transcript-index.${string}`>,
-  operation: (database: OAgentDatabase) => T,
+  operation: (database: AurotroneAgentDatabase) => T,
   signal?: AbortSignal,
 ): Promise<T> {
   return await runExclusiveSqliteSessionWrite(
@@ -99,10 +99,10 @@ export async function runProjectionWrite<T>(
     async () => {
       const write = () => {
         databaseOptions.assertCurrent?.();
-        return runOAgentWriteTransaction(operation, databaseOptions, { operationLabel });
+        return runAurotroneAgentWriteTransaction(operation, databaseOptions, { operationLabel });
       };
-      return !getOAgentDatabaseIfOpen(databaseOptions)
-        ? withOAgentDatabaseRuntime(databaseOptions, write, databaseOptions.assertCurrent)
+      return !getAurotroneAgentDatabaseIfOpen(databaseOptions)
+        ? withAurotroneAgentDatabaseRuntime(databaseOptions, write, databaseOptions.assertCurrent)
         : write();
     },
     operationLabel,
@@ -238,7 +238,7 @@ export async function finalizePreparedProjection(
 }
 
 export async function readSessionTranscriptIndexStatus(
-  params: OAgentDatabaseOptions,
+  params: AurotroneAgentDatabaseOptions,
   assertCurrent?: () => void,
   signal?: AbortSignal,
   onTraversalLimit?: () => void,
@@ -256,21 +256,21 @@ export async function readSessionTranscriptIndexStatus(
   const options: ReconcileDatabaseOptions = {
     ...params,
     env: { ...(params.env ?? process.env) },
-    path: resolveOAgentSqlitePath(params),
+    path: resolveAurotroneAgentSqlitePath(params),
     assertCurrent,
   };
   if (isSessionTranscriptIndexReady(options.path)) {
     return false;
   }
-  const execution = supportsOAgentDatabaseExecution(options)
-    ? await captureOAgentDatabaseExecutionAsync(options)
+  const execution = supportsAurotroneAgentDatabaseExecution(options)
+    ? await captureAurotroneAgentDatabaseExecutionAsync(options)
     : undefined;
-  let client: OAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations> | undefined;
+  let client: AurotroneAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations> | undefined;
   try {
     signal?.throwIfAborted();
     assertCurrent?.();
     if (execution) {
-      client = await openOAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>(
+      client = await openAurotroneAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>(
         options,
         { execution },
         {

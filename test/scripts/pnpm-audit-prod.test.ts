@@ -50,7 +50,7 @@ function captureOutput(chunks: string[]) {
   };
 }
 async function auditFixture(packageNames: string[]) {
-  const root = await createTempDirAsync("o-audit-");
+  const root = await createTempDirAsync("aurotrone-audit-");
   await writeFile(
     path.join(root, "pnpm-lock.yaml"),
     [

@@ -9,9 +9,9 @@ process.env.AUROTRONE_HOME = root;
 process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { closeOAgentDatabasesAsync, openOAgentDatabase } =
-  await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneAgentDatabasesAsync, openAurotroneAgentDatabase } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const {
   appendTranscriptMessage,
   loadSessionEntry,
@@ -25,7 +25,7 @@ const { persistGatewaySessionLifecycleEvent } =
 const { readVisibleSessionActivityAt } =
   await import("../../src/gateway/session-row-transcript-backfill.js");
 setRuntimeConfigSnapshot({});
-const storePath = openOAgentDatabase({ agentId: "main" }).path;
+const storePath = openAurotroneAgentDatabase({ agentId: "main" }).path;
 
 async function measure(writers: number, prefix: string) {
   const timestamp = Date.now();
@@ -52,7 +52,7 @@ async function measure(writers: number, prefix: string) {
             content: "Finished",
             timestamp,
             stopReason: "stop",
-            __o: { runId },
+            __aurotrone: { runId },
           },
         },
       ],
@@ -139,7 +139,7 @@ try {
     console.log(JSON.stringify(await measure(writers, "sample-" + writers)));
   }
 } finally {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

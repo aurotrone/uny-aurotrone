@@ -1,5 +1,5 @@
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { setupMaintenance } from "./browser-maintenance.test-support.js";
 import { durableOwnership } from "./src/browser/session-tab-registry.sqlite.test-helpers.js";
@@ -14,7 +14,7 @@ const runtime = vi.hoisted(() => ({
   getControlState: vi.fn(() => null),
 }));
 
-vi.mock("o/plugin-sdk/browser-config", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/browser-config", async (importOriginal) => {
   runtime.coldImports.push("browser-config");
   return await importOriginal();
 });
@@ -45,7 +45,7 @@ vi.mock("./src/browser-control-state.js", async () => {
 });
 
 it("loads browser close runtimes only for owned tabs", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { store } = await setupMaintenance(state, "http://127.0.0.1:9222");
     const { closeTrackedBrowserTabsForSessions } = await import("./browser-maintenance.js");
     const { trackSessionBrowserTab, untrackSessionBrowserTab } =

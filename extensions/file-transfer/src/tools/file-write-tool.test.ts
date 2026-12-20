@@ -3,21 +3,21 @@ import {
   callGatewayTool,
   listNodes,
   resolveNodeIdFromList,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { readMediaBuffer } from "o/plugin-sdk/media-store";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readMediaBuffer } from "aurotrone/plugin-sdk/media-store";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { humanSize } from "../shared/params.js";
 import { FILE_TRANSFER_SUBDIR, FILE_WRITE_HARD_MAX_BYTES } from "./descriptors.js";
 import { createFileWriteTool } from "./file-write-tool.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => ({
   callGatewayTool: vi.fn(),
   listNodes: vi.fn(),
   resolveNodeIdFromList: vi.fn(),
 }));
 
 // mock-isolation: File-write fixtures must not read the operator's media store.
-vi.mock("o/plugin-sdk/media-store", () => ({ readMediaBuffer: vi.fn() }));
+vi.mock("aurotrone/plugin-sdk/media-store", () => ({ readMediaBuffer: vi.fn() }));
 // mock-isolation: Record audit calls without opening the durable audit database.
 vi.mock("../shared/audit.js", () => ({ appendFileTransferAudit: vi.fn() }));
 

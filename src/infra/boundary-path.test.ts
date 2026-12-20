@@ -9,7 +9,7 @@ afterEach(() => vi.restoreAllMocks());
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("keeps missing paths lexical and falls back on non-missing errors", async () => {
-  const base = dirs.make("o-boundary-path-");
+  const base = dirs.make("aurotrone-boundary-path-");
   const alias = path.join(base, "alias");
   await fs.symlink(path.join(base, "target"), alias);
   const missing = path.join(alias, "missing");

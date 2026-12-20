@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
-} from "o/plugin-sdk/windows-spawn";
+} from "aurotrone/plugin-sdk/windows-spawn";
 import type { CodexPluginConfig } from "./config-contracts.js";
 import { readCodexPluginConfig } from "./config-parsing.js";
 import { resolveCodexAppServerRuntimeOptions } from "./config-runtime.js";
@@ -19,7 +19,7 @@ const OPENAI_LOGIN_MODES: Readonly<Record<string, "oauth" | "token">> = {
 };
 
 export async function probeCodexNativeAuth(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   pluginConfig?: CodexPluginConfig;
   pluginRoot?: string;
   env?: NodeJS.ProcessEnv;

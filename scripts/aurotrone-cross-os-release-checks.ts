@@ -99,7 +99,7 @@ async function main(argv: string[]) {
   const previousVersion = args["previous-version"]?.trim() || "";
   const baselineSpec =
     args["baseline-spec"]?.trim() ||
-    (previousVersion ? `o@${previousVersion}` : "o@latest");
+    (previousVersion ? `aurotrone@${previousVersion}` : "aurotrone@latest");
   const providedBaselineTgz = args["baseline-tgz"]?.trim()
     ? resolve(args["baseline-tgz"].trim())
     : "";

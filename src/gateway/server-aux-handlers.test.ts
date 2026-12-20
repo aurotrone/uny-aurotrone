@@ -21,7 +21,7 @@ import {
   setRuntimeAuthProfileStoreSnapshot,
 } from "../agents/auth-profiles/runtime-snapshots.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   setActiveCredentialDegradedOwner,
   type DegradedSecretOwner,
@@ -32,7 +32,7 @@ import {
   getActiveSecretsRuntimeSnapshot,
   type PreparedSecretsRuntimeSnapshot,
 } from "../secrets/runtime.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as reloadPlans from "./config-reload-plan.js";
 import type { GatewayReloadPlan } from "./config-reload.js";
 import { createGatewayAuxHandlers } from "./server-aux-handlers.js";
@@ -52,7 +52,7 @@ import {
 } from "./server-startup-config.test-support.js";
 
 const auxiliaries: ReturnType<typeof createGatewayAuxHandlers>[] = [];
-let fixture: Awaited<ReturnType<typeof createOTestState>> | undefined;
+let fixture: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
 
 function publishSharedGatewayGeneration(
   state: SharedGatewaySessionGenerationState,
@@ -66,8 +66,8 @@ function publishSharedGatewayGeneration(
   });
 }
 
-function asConfig(value: unknown): OConfig {
-  return value as OConfig;
+function asConfig(value: unknown): AurotroneConfig {
+  return value as AurotroneConfig;
 }
 
 function createReloadPlan(overrides?: Partial<GatewayReloadPlan>): GatewayReloadPlan {
@@ -78,7 +78,7 @@ function createReloadPlan(overrides?: Partial<GatewayReloadPlan>): GatewayReload
   });
 }
 
-function createSnapshot(config: OConfig): PreparedSecretsRuntimeSnapshot {
+function createSnapshot(config: AurotroneConfig): PreparedSecretsRuntimeSnapshot {
   return createSourceSnapshot(config, { sourceConfig: {} });
 }
 
@@ -91,11 +91,11 @@ function slackConfig(signingSecret: string, webhookSecret?: string) {
   });
 }
 
-function activateSnapshot(config: OConfig) {
+function activateSnapshot(config: AurotroneConfig) {
   activateSecretsRuntimeSnapshot(createSnapshot(config));
 }
 
-function mockResolvedSecrets(config: OConfig) {
+function mockResolvedSecrets(config: AurotroneConfig) {
   return vi.fn().mockResolvedValue(createSnapshot(config));
 }
 
@@ -247,7 +247,7 @@ beforeEach(async () => {
   if (fixture) {
     throw new Error("Previous auxiliary owner cleanup did not finish");
   }
-  fixture = await createOTestState({ label: "gateway-aux-secrets-reload" });
+  fixture = await createAurotroneTestState({ label: "gateway-aux-secrets-reload" });
   vi.spyOn(modelRuntimeReload, "refreshModelRuntimeAfterHotReload").mockResolvedValue(undefined);
   await resetPreparedModelRuntimeSnapshotsForTest();
   delete process.env.AUROTRONE_SKIP_CHANNELS;
@@ -390,7 +390,7 @@ describe("gateway aux handlers", () => {
     const initialConfig = slackConfig("initial-secret");
     const canonicalConfig = slackConfig("canonical-secret");
     activateSecretsRuntimeSnapshot(createSourceSnapshot(initialConfig));
-    const prepareRuntimeSecretsSnapshot = vi.fn(async ({ config }: { config: OConfig }) => {
+    const prepareRuntimeSecretsSnapshot = vi.fn(async ({ config }: { config: AurotroneConfig }) => {
       if (prepareRuntimeSecretsSnapshot.mock.calls.length === 1) {
         activateSecretsRuntimeSnapshot(createSourceSnapshot(canonicalConfig));
       }
@@ -409,7 +409,7 @@ describe("gateway aux handlers", () => {
   });
 
   it("rolls back only exact stopped accounts when a later account restart fails", async () => {
-    const authAgentDir = "/tmp/o-secrets-reload-concurrent-oauth";
+    const authAgentDir = "/tmp/aurotrone-secrets-reload-concurrent-oauth";
     const buildReloadPlan = () =>
       createReloadPlan({
         restartChannelAccounts: new Map([

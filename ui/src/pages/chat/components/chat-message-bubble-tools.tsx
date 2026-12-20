@@ -125,16 +125,16 @@ export function BubbleToolCards(props: ContentProps) {
           }
           fallback={<InlineToolCards cards={props.state().toolCards} options={options} />}
         >
-          <o-chat-tool-content style={{ display: "contents" }}>
+          <aurotrone-chat-tool-content style={{ display: "contents" }}>
             <ExpandedToolCardContent
               card={props.state().singleToolCard!}
               options={props.state().toolRenderOptions}
             />
-          </o-chat-tool-content>
+          </aurotrone-chat-tool-content>
         </Show>
       </Show>
       <Show when={props.state().isStandaloneToolMessage && props.state().failedToolCard}>
-        <o-chat-tool-outcome style={{ display: "contents" }}>
+        <aurotrone-chat-tool-outcome style={{ display: "contents" }}>
           <div class="chat-tool-card__outcome">
             {props.state().failedToolCard!.exitCode !== undefined &&
             props.state().failedToolCard!.exitCode !== 0
@@ -143,7 +143,7 @@ export function BubbleToolCards(props: ContentProps) {
                 })
               : t("chat.toolCards.failed")}
           </div>
-        </o-chat-tool-outcome>
+        </aurotrone-chat-tool-outcome>
       </Show>
     </>
   );
@@ -209,9 +209,9 @@ function ToolMessageFallback(props: ToolMessageProps) {
       </Show>
       <For each={props.state().toolCards} keyed={(card) => card.callId ?? card}>
         {(card) => (
-          <o-chat-tool-reviews style={{ display: "contents" }}>
+          <aurotrone-chat-tool-reviews style={{ display: "contents" }}>
             <ToolApprovalReviews card={card()} />
-          </o-chat-tool-reviews>
+          </aurotrone-chat-tool-reviews>
         )}
       </For>
     </div>

@@ -323,7 +323,7 @@ try {
   };
   let expectedAfterRestart: HostStats | undefined;
   let finishCapturedAt: number | undefined;
-  const db = new DatabaseSync(path.join(fixture, "state", "state", "o.sqlite"), {
+  const db = new DatabaseSync(path.join(fixture, "state", "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {
@@ -529,7 +529,7 @@ try {
     });
     assert.equal(reloaded.status, 200, "restarted Gateway unavailable");
     client = await connectOperator(reloadPort);
-    const reloadedDb = new DatabaseSync(path.join(fixture, "state", "state", "o.sqlite"), {
+    const reloadedDb = new DatabaseSync(path.join(fixture, "state", "state", "aurotrone.sqlite"), {
       readOnly: true,
     });
     try {

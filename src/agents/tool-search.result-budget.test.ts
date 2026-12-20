@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, expect, it } from "vitest";
 import { boundToolResult } from "./embedded-agent-runner/tool-result-bound.js";
 import type { AgentToolResult } from "./runtime/index.js";
@@ -139,7 +139,7 @@ it("delivers a page that fits a direct call through dispatch_action uncut", asyn
 });
 
 it("reuses the target's own spill file for a dispatched result", async () => {
-  const producerFile = `${os.tmpdir()}/o-dispatch-spill-${process.pid}-${Date.now()}.log`;
+  const producerFile = `${os.tmpdir()}/aurotrone-dispatch-spill-${process.pid}-${Date.now()}.log`;
   const full = lines.join("\n").repeat(2);
   await fs.writeFile(producerFile, full);
   spills.push(producerFile);

@@ -8,7 +8,7 @@ metadata:
       revision: 93ed1ed07dcef725a2b5197204098efe704c8aa9
     - uri: https://github.com/aurotrone/aurotrone/blob/089f6d87ec763f6b450a23f743a031d20169165f/extensions/deepgram/realtime-transcription-provider-factory.ts
       revision: 089f6d87ec763f6b450a23f743a031d20169165f
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [deepgram]
   runtimes: [embedded]

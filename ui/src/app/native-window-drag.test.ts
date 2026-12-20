@@ -13,10 +13,10 @@ import {
 it("drags blank native titlebar descendants but leaves controls and page content alone", () => {
   const postMessage = installBridge();
   vi.stubGlobal("__AUROTRONE_NATIVE_WEB_CHROME__", true);
-  document.documentElement.classList.add("o-native-macos");
+  document.documentElement.classList.add("aurotrone-native-macos");
   try {
     const shell = document.body.appendChild(document.createElement("div"));
-    shell.style.setProperty("--o-native-titlebar-height", "40px");
+    shell.style.setProperty("--aurotrone-native-titlebar-height", "40px");
     shell.addEventListener("mousedown", beginNativeWindowDragFromTitlebar);
     const blank = shell.appendChild(document.createElement("span"));
     const button = shell.appendChild(document.createElement("button"));
@@ -25,7 +25,7 @@ it("drags blank native titlebar descendants but leaves controls and page content
     expect(mouseDown(blank, { clientY: 60 }).defaultPrevented).toBe(false);
     expect(postMessage).toHaveBeenCalledTimes(1);
   } finally {
-    document.documentElement.classList.remove("o-native-macos");
+    document.documentElement.classList.remove("aurotrone-native-macos");
   }
 });
 
@@ -36,7 +36,7 @@ afterEach(() => {
 
 function installBridge() {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oWindowDrag: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneWindowDrag: { postMessage } } });
   return postMessage;
 }
 

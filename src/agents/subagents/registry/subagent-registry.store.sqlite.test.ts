@@ -4,15 +4,15 @@ import path from "node:path";
 import { DatabaseSync, constants, type SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../infra/kysely-sync.js";
-import { planOStateDatabaseDoctorRepair } from "../../../state/o-state-db-doctor-repair-plan.js";
-import type { DB as OStateKyselyDatabase } from "../../../state/o-state-db.generated.js";
+import { planAurotroneStateDatabaseDoctorRepair } from "../../../state/aurotrone-state-db-doctor-repair-plan.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-  runOStateWriteTransaction,
-} from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction,
+} from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { requireNativeSqliteDatabase } from "../../../test-utils/native-sqlite.js";
 import {
   observeQueries,
@@ -41,7 +41,7 @@ import {
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 import { resolveSubagentDisplayStatus } from "./subagent-session-metrics.js";
 
-type SubagentRegistryDatabase = Pick<OStateKyselyDatabase, "subagent_runs">;
+type SubagentRegistryDatabase = Pick<AurotroneStateKyselyDatabase, "subagent_runs">;
 
 function saveRuns(...runs: SubagentRunRecord[]) {
   saveSubagentRegistryToSqlite(new Map(runs.map((run) => [run.runId, run])));
@@ -56,17 +56,17 @@ function observeRunReads<T>(read: () => T) {
 }
 
 function readCompact(keys?: string[]) {
-  return loadSubagentSessionListRunsFromSqlite(keys, openOStateDatabase());
+  return loadSubagentSessionListRunsFromSqlite(keys, openAurotroneStateDatabase());
 }
 
 function readPayload(runId: string) {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare("SELECT payload_json FROM subagent_runs WHERE run_id = ?")
     .get(runId);
 }
 
 function writePayload(runId: string, payload: string) {
-  openOStateDatabase()
+  openAurotroneStateDatabase()
     .db.prepare("UPDATE subagent_runs SET payload_json = ? WHERE run_id = ?")
     .run(payload, runId);
 }
@@ -77,20 +77,20 @@ type ReleasedRetireShape = {
 };
 
 function reopen() {
-  closeOStateDatabaseForTest();
-  return openOStateDatabase();
+  closeAurotroneStateDatabaseForTest();
+  return openAurotroneStateDatabase();
 }
 
 describe("subagent registry sqlite store", () => {
   let tempStateDir: string | null = null;
 
   beforeEach(async () => {
-    tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-subagent-sqlite-"));
+    tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-subagent-sqlite-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", tempStateDir);
   });
 
   afterEach(async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     if (tempStateDir) {
       await fs.rm(tempStateDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
@@ -111,7 +111,7 @@ describe("subagent registry sqlite store", () => {
       delivery: { status: "pending" },
     });
     saveRuns(pending, settled);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const resident = await readAllSubagentRunsInWorker(context, "resident");
     expect([...resident.keys()]).toEqual([settled.runId, pending.runId]);
     expect(resident.get(settled.runId)?.task).toBe(settled.task.slice(0, 160));
@@ -137,20 +137,20 @@ describe("subagent registry sqlite store", () => {
     saveRuns(...runs, ...extras);
     const ids = [...runs, ...extras].map((run) => run.runId);
     const readFacts = () =>
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare(
           "SELECT run_id, payload_json FROM session_state_events WHERE kind = 'child_delivery_removed' ORDER BY run_id",
         )
         .all();
     expect(() =>
-      runOStateWriteTransaction((database) => {
+      runAurotroneStateWriteTransaction((database) => {
         writeSubagentRunValuesInDatabase(database, [], ids);
         throw new Error("rollback removal");
       }),
     ).toThrow("rollback removal");
     expect(readFacts()).toEqual([]);
     expect(loadSubagentRegistryFromSqlite().size).toBe(36);
-    runOStateWriteTransaction((database) =>
+    runAurotroneStateWriteTransaction((database) =>
       writeSubagentRunValuesInDatabase(database, [], ids),
     );
     reopen();
@@ -173,8 +173,8 @@ describe("subagent registry sqlite store", () => {
   it("reads unbound old-schema rows and rolls back first-use parent-store columns with registration", async () => {
     const legacy = createRun();
     saveRuns(legacy);
-    const original = openOStateDatabase();
-    closeOStateDatabaseForTest();
+    const original = openAurotroneStateDatabase();
+    closeAurotroneStateDatabaseForTest();
     await fs.rename(original.path, `${original.path}.template`);
     await fs.copyFile(`${original.path}.template`, original.path, fs.constants.COPYFILE_EXCL);
     const old = new DatabaseSync(original.path);
@@ -195,7 +195,7 @@ describe("subagent registry sqlite store", () => {
     const legacyPath = `${original.path}.legacy`;
     await fs.copyFile(original.path, legacyPath);
     await fs.rename(legacyPath, original.path);
-    const current = openOStateDatabase();
+    const current = openAurotroneStateDatabase();
     const version = current.db.prepare("PRAGMA user_version").get();
     const schema = current.db.prepare("PRAGMA schema_version").get();
     expect(loadSubagentRegistryFromSqlite().get(legacy.runId)?.requesterStorePath).toBeUndefined();
@@ -208,7 +208,7 @@ describe("subagent registry sqlite store", () => {
       controllerStorePath: path.join(tempStateDir!, "controller.sqlite"),
     });
     expect(() =>
-      runOStateWriteTransaction((database) => {
+      runAurotroneStateWriteTransaction((database) => {
         writeSubagentRunValuesInDatabase(database, [bindSubagentRunRecord(bound)], []);
         throw new Error("registration rolled back");
       }),
@@ -252,7 +252,7 @@ describe("subagent registry sqlite store", () => {
   it("keeps full identity selection and records in one snapshot across an external move", async () => {
     const run = createRun({ model: "original-model" });
     saveRuns(run);
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const { path: databasePath } = database;
     const db = requireNativeSqliteDatabase(database.db);
     const read = (keys: readonly string[]) =>
@@ -399,7 +399,7 @@ describe("subagent registry sqlite store", () => {
       },
     });
     saveRuns(run);
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     database.db
       .prepare(
         "UPDATE subagent_runs SET run_id = ?, child_session_key = ?, requester_session_key = ? WHERE run_id = ?",
@@ -474,19 +474,19 @@ describe("subagent registry sqlite store", () => {
     });
     saveRuns(run);
     const before = readPayload(run.runId);
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'")
       .run("2026.7.0");
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
     expect(readPayload(run.runId)).toEqual(before);
-    closeOStateDatabaseForTest();
-    expect(repairOStateDatabaseSchema().warnings).toEqual([]);
+    closeAurotroneStateDatabaseForTest();
+    expect(repairAurotroneStateDatabaseSchema().warnings).toEqual([]);
 
     expectCanonical(loadSubagentRegistryFromSqlite().get(run.runId));
     const stored = readPayload(run.runId) as { payload_json: string };
     expectCanonical(JSON.parse(stored.payload_json));
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expectCanonical(loadSubagentRegistryFromSqlite().get(run.runId));
   });
 
@@ -588,7 +588,7 @@ describe("subagent registry sqlite store", () => {
   it("retains yielded pause reason in cold compact parent reads", () => {
     const run = createRun({ pauseReason: "sessions_yield", completionTarget: "parent" });
     saveRuns(run);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
     const compact = readCompact().get(run.runId);
     expect(compact?.pauseReason).toBe("sessions_yield");
@@ -680,7 +680,7 @@ describe("subagent registry sqlite store", () => {
       edge("run-leaf", "agent:main:live-mid", "agent:main:persisted-leaf", 600),
       edge("run-other", "agent:main:other-root", "agent:main:other-child", 50),
     );
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
 
     const tree = loadSubagentRunsForSessionsInDatabase(database, [" agent:main:root ", " "], []);
     expect(tree.sessionKeys).toEqual(
@@ -754,7 +754,7 @@ describe("subagent registry sqlite store", () => {
         }),
       ),
     );
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const { result, observed } = observeRunReads(() =>
       loadSubagentRunsForSessionsInDatabase(database, ["agent:main:leaf-root"], []),
     );
@@ -801,7 +801,7 @@ describe("subagent registry sqlite store", () => {
     });
     saveRuns(activeRun, completedRun, legacyNullRun);
 
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const flags = database.db
       .prepare("SELECT run_id, maintenance_protected FROM subagent_runs ORDER BY run_id ASC")
       .all() as Array<{ run_id: string; maintenance_protected: number | null }>;
@@ -856,8 +856,8 @@ describe("subagent registry sqlite store", () => {
   it("admits pre-upgrade v42 databases across doctor repair and installs maintenance_protected on first write", async () => {
     const legacyRun = createRun({ runId: "pre-upgrade-run", createdAt: 100 });
     saveRuns(legacyRun);
-    const dbPath = openOStateDatabase().path;
-    closeOStateDatabaseForTest();
+    const dbPath = openAurotroneStateDatabase().path;
+    closeAurotroneStateDatabaseForTest();
 
     await fs.rename(dbPath, `${dbPath}.template`);
     await fs.copyFile(`${dbPath}.template`, dbPath, fs.constants.COPYFILE_EXCL);
@@ -888,13 +888,13 @@ describe("subagent registry sqlite store", () => {
     await fs.copyFile(dbPath, legacyPath);
     await fs.rename(legacyPath, dbPath);
 
-    const firstRepair = repairOStateDatabaseSchema();
+    const firstRepair = repairAurotroneStateDatabaseSchema();
     expect(firstRepair.warnings).toEqual([]);
-    const secondRepair = repairOStateDatabaseSchema();
+    const secondRepair = repairAurotroneStateDatabaseSchema();
     expect(secondRepair).toEqual({ changes: [], warnings: [] });
 
-    const upgraded = openOStateDatabase();
-    const doctorPlan = await planOStateDatabaseDoctorRepair({
+    const upgraded = openAurotroneStateDatabase();
+    const doctorPlan = await planAurotroneStateDatabaseDoctorRepair({
       env: { AUROTRONE_STATE_DIR: tempStateDir! },
     });
     expect(doctorPlan.decision).toBe("none");
@@ -935,7 +935,7 @@ describe("subagent registry sqlite store", () => {
     ]);
 
     upgraded.db.exec("DROP INDEX idx_subagent_runs_maintenance_protected;");
-    const driftedPlan = await planOStateDatabaseDoctorRepair({
+    const driftedPlan = await planAurotroneStateDatabaseDoctorRepair({
       env: { AUROTRONE_STATE_DIR: tempStateDir! },
     });
     expect(driftedPlan.decision).toBe("work");

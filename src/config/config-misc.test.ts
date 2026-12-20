@@ -4,9 +4,9 @@ import { withEnvAsync } from "../test-utils/env.js";
 import { parseConfigPath } from "./config-paths.js";
 import { readConfigFileSnapshot } from "./config.js";
 import { findLegacyConfigIssues } from "./legacy.js";
-import { buildWebSearchProviderConfig, withTempHome, writeOConfig } from "./test-helpers.js";
+import { buildWebSearchProviderConfig, withTempHome, writeAurotroneConfig } from "./test-helpers.js";
 import { validateConfigObject, validateConfigObjectRaw } from "./validation.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 function issuePaths(issues: Array<{ path: string }>): string[] {
   return issues.map((issue) => issue.path);
@@ -24,7 +24,7 @@ function invalid(result: ReturnType<typeof validateConfigObjectRaw>) {
   return result.issues;
 }
 
-const accepts = (config: unknown) => OSchema.safeParse(config).success;
+const accepts = (config: unknown) => AurotroneSchema.safeParse(config).success;
 function validated(config: unknown, raw = false) {
   const result = (raw ? validateConfigObjectRaw : validateConfigObject)(config);
   assert(result.ok);
@@ -39,7 +39,7 @@ async function withSnapshot(
   check: (snapshot: Awaited<ReturnType<typeof readConfigFileSnapshot>>) => void,
 ) {
   await withTempHome(async (home) => {
-    await writeOConfig(home, config);
+    await writeAurotroneConfig(home, config);
     check(await readConfigFileSnapshot());
   });
 }
@@ -433,7 +433,7 @@ describe("config strict validation", () => {
       (snap) => {
         expect(snap.valid).toBe(false);
         expect(issuePaths(snap.issues)).toContain("agents.defaults.sandbox");
-        expect(issuePaths(snap.issues)).toContain("agents.entries.o.sandbox");
+        expect(issuePaths(snap.issues)).toContain("agents.entries.aurotrone.sandbox");
         expect(issuePaths(snap.legacyIssues)).not.toContain("agents.defaults.sandbox");
         expect(snap.sourceConfigBeforeMigrations?.agents?.defaults?.sandbox).toEqual({
           perSession: true,

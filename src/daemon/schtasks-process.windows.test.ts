@@ -18,7 +18,7 @@ it.skipIf(process.platform !== "win32")(
     const lifetime = createFixtureLifetime();
     context.onTestFinished(() => lifetime.cleanup());
     return lifetime.run(async () => {
-      const directory = lifetime.createTempDir("o-cim-réseau-网卡-🚀-%%-^!-");
+      const directory = lifetime.createTempDir("aurotrone-cim-réseau-网卡-🚀-%%-^!-");
       const script = path.join(directory, "gateway-é.mjs");
       await fs.writeFile(
         script,

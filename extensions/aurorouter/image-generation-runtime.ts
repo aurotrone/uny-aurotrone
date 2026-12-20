@@ -4,12 +4,12 @@ import {
   resolveInlineImageJsonResponseMaxBytes,
   sniffImageMimeType,
   type ImageGenerationRequest,
-} from "o/plugin-sdk/image-generation";
-import { resolveGeneratedImageDownloadMaxBytes } from "o/plugin-sdk/media-generation-runtime";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { postJsonRequest, readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { mergeSsrFPolicies } from "o/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { resolveGeneratedImageDownloadMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { postJsonRequest, readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { mergeSsrFPolicies } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   assertAuroRouterImageResponseOk,
   assertAuroRouterImageLimits,

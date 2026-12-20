@@ -511,7 +511,7 @@ describe("plugin forked turns through the real Gateway", () => {
             assistant("Hi"),
             {
               ...assistant("Hi"),
-              api: "o-transcript",
+              api: "aurotrone-transcript",
               provider: "aurotrone",
               model: "delivery-mirror",
               timestamp: 3,
@@ -528,7 +528,7 @@ describe("plugin forked turns through the real Gateway", () => {
               role: "user",
               content: "Start",
               timestamp: 1,
-              __o: {
+              __aurotrone: {
                 senderIsOwner: false,
                 requesterOrigin: { sessionKey: "agent:main:telegram:direct:x", senderId: "42" },
               },
@@ -538,7 +538,7 @@ describe("plugin forked turns through the real Gateway", () => {
               role: "user",
               content: "Also check this",
               timestamp: 3,
-              __o: {
+              __aurotrone: {
                 steerTargetRunId: "run-1",
                 requesterOrigin: { sessionKey: "agent:main:telegram:direct:x", senderId: "7" },
               },

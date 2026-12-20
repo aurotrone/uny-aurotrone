@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CodexAppServerClient } from "./app-server/client.js";
 import { resolveCodexAppServerRuntimeOptions } from "./app-server/config.js";
@@ -88,7 +88,7 @@ describeLive("native Codex thread coexistence", () => {
   });
 
   it("shares thread storage across independent app-server processes", async () => {
-    await withTempDir("o-codex-coexistence-", async (root) => {
+    await withTempDir("aurotrone-codex-coexistence-", async (root) => {
       try {
         const codexHome = path.join(root, "codex-home");
         const agentDir = path.join(root, "agent");

@@ -1,11 +1,11 @@
-import { AUROTRONE_VERSION } from "o/plugin-sdk/agent-harness-registration";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import { AUROTRONE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   normalizeStringEntries,
   normalizeUniqueStringEntries,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   remapModelRefForForcedRuntime,
   splitQaModelRef,
@@ -69,7 +69,7 @@ export function buildQaGatewayConfig(params: {
   thinkingDefault?: QaThinkingLevel;
   forcedRuntime?: RuntimeId;
   runtimeSelection?: QaRuntimeSelection;
-}): OConfig {
+}): AurotroneConfig {
   const providerBaseUrl = params.providerBaseUrl ?? "http://127.0.0.1:44080/v1";
   const mockSessionObserverUrl =
     params.mockSessionObserverUrl ?? resolveQaSessionObserverUrl(providerBaseUrl);
@@ -127,7 +127,7 @@ export function buildQaGatewayConfig(params: {
       pluginId === "acpx"
         ? {
             enabled: true,
-            config: { pluginToolsMcpBridge: true, AurotroneToolsMcpBridge: true },
+            config: { pluginToolsMcpBridge: true, openAuroToolsMcpBridge: true },
           }
         : params.forcedRuntime === "codex" && pluginId === "codex"
           ? {
@@ -222,7 +222,7 @@ export function buildQaGatewayConfig(params: {
       ? {}
       : { meta: { lastTouchedVersion: AUROTRONE_VERSION } }),
     logging: {
-      file: `${params.workspaceDir}/logs/o-YYYY-MM-DD.log`,
+      file: `${params.workspaceDir}/logs/aurotrone-YYYY-MM-DD.log`,
     },
     memory: {
       search: {
@@ -334,5 +334,5 @@ export function buildQaGatewayConfig(params: {
     },
     ...(params.transportConfig?.channels ? { channels: params.transportConfig.channels } : {}),
     ...(params.transportConfig?.messages ? { messages: params.transportConfig.messages } : {}),
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }

@@ -43,14 +43,14 @@ Check the [application result](/plugins/manage-plugins#apply-changes-and-inspect
       <Step title="Install and verify imsg">
 
 ```bash
-brew install aarav/tap/imsg
+brew install aurotrone/tap/imsg
 brew update && brew upgrade imsg
 imsg rpc --help
 imsg launch
 aurotrone channels status --probe
 ```
 
-        When the local setup wizard detects a missing default `imsg` command, it can prompt to install `aarav/tap/imsg` through Homebrew. If it detects a Homebrew-managed `imsg`, it can prompt to reinstall or update it. Custom `cliPath` wrappers are not modified.
+        When the local setup wizard detects a missing default `imsg` command, it can prompt to install `aurotrone/tap/imsg` through Homebrew. If it detects a Homebrew-managed `imsg`, it can prompt to reinstall or update it. Custom `cliPath` wrappers are not modified.
 
       </Step>
 
@@ -96,7 +96,7 @@ aurotrone pairing approve imessage <CODE>
     Install and update `imsg` on that remote Mac, not on the Gateway host:
 
 ```bash
-ssh messages-mac 'brew install aarav/tap/imsg && brew update && brew upgrade imsg'
+ssh messages-mac 'brew install aurotrone/tap/imsg && brew update && brew upgrade imsg'
 ```
 
 ```bash
@@ -111,7 +111,7 @@ exec ssh -T messages-mac imsg "$@"
   channels: {
     imessage: {
       enabled: true,
-      cliPath: "/home/o/.aurotrone/scripts/imsg-ssh",
+      cliPath: "/home/aurotrone/.aurotrone/scripts/imsg-ssh",
       remoteHost: "user@messages-mac", // Mac that runs Messages.app and imsg
       // This path is interpreted on the Messages Mac, not on the Gateway host.
       dbPath: "/Users/user/Library/Messages/chat.db",
@@ -150,7 +150,7 @@ A wrapper that buffers stdin until a large block fills will produce symptoms tha
 ## Requirements and permissions (macOS)
 
 - Messages must be signed in on the Mac running `imsg`.
-- Full Disk Access is required for the process context running O/`imsg` (Messages DB access).
+- Full Disk Access is required for the process context running Aurotrone/`imsg` (Messages DB access).
 - Automation permission is required to send messages through Messages.app.
 - For advanced actions (react / edit / unsend / threaded reply / effects / polls / group ops), System Integrity Protection must be disabled — see [Enabling the imsg private API](/channels/imessage/private-api#enabling-the-imsg-private-api). Basic text and media send/receive work without it.
 

@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { REEF_ENVELOPE_MAX_AGE_SECONDS, type Verdict } from "../protocol/index.js";
 import { MemoryReplayStore } from "../protocol/memory-stores.test-support.js";

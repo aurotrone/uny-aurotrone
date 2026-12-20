@@ -25,7 +25,7 @@ export function repositoryRow(requestId: string): RepositoryGitHubPublicationRow
     environment_id: null,
     owner_epoch: null,
     placement_generation: null,
-    checkpoint_ref: "refs/o/worker-results/fixture",
+    checkpoint_ref: "refs/aurotrone/worker-results/fixture",
     checkpoint_digest: `sha256:${"a".repeat(64)}`,
     pushed_head_commit: null,
   };

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { afterAll, expect, it } from "vitest";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginCandidateInstallOwner } from "./candidate-install-owner.js";
 import { getPluginCliCommandDescriptors } from "./cli-root-descriptors.js";
 import { createPluginActivationSource } from "./config-state.js";
@@ -12,7 +12,7 @@ import {
   preparePluginLoadRecord,
 } from "./loader-shared.js";
 import type { PluginLoadOptions } from "./loader-types.js";
-import { loadOPluginCliRegistry, loadOPlugins } from "./loader.js";
+import { loadAurotronePluginCliRegistry, loadAurotronePlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA as emptyObjectSchema,
@@ -30,11 +30,11 @@ function validatePluginConfig(
 }
 
 function withCredential(
-  config: OConfig,
+  config: AurotroneConfig,
   id: string,
   credential: unknown,
   enabled = true,
-): OConfig {
+): AurotroneConfig {
   return {
     ...config,
     plugins: { ...config.plugins, entries: { [id]: { enabled, config: { credential } } } },
@@ -57,7 +57,7 @@ const credentialSchema = {
     id: { type: "string" },
   },
 };
-const cliDescriptors = (registry: ReturnType<typeof loadOPlugins>) =>
+const cliDescriptors = (registry: ReturnType<typeof loadAurotronePlugins>) =>
   registry.cliRegistrars.flatMap((registrar) => registrar.descriptors);
 
 const manifestRecord = createPluginManifestRecordFixture({
@@ -66,13 +66,13 @@ const manifestRecord = createPluginManifestRecordFixture({
   rootDir: "/plugins/example",
 });
 
-function createRecordWithBuildVersion(oVersion: unknown) {
+function createRecordWithBuildVersion(aurotroneVersion: unknown) {
   const candidate = {
     idHint: "example",
     source: manifestRecord.source,
     rootDir: manifestRecord.rootDir,
     origin: manifestRecord.origin,
-    packageManifest: { build: { oVersion } } as unknown as NonNullable<
+    packageManifest: { build: { aurotroneVersion } } as unknown as NonNullable<
       PluginCandidate["packageManifest"]
     >,
   } satisfies PluginCandidate;
@@ -97,10 +97,10 @@ function createRecordWithBuildVersion(oVersion: unknown) {
 
 it("preparePluginLoadRecord ignores malformed package build version metadata", () => {
   expect(createRecordWithBuildVersion(" 2026.7.2 ")).toHaveProperty(
-    "builtWithOVersion",
+    "builtWithAurotroneVersion",
     "2026.7.2",
   );
-  expect(createRecordWithBuildVersion(42)).toHaveProperty("builtWithOVersion", undefined);
+  expect(createRecordWithBuildVersion(42)).toHaveProperty("builtWithAurotroneVersion", undefined);
 });
 it("createPluginCandidatesFromManifestRegistry preserves child identity and ownership", () => {
   const childRecord = recordPluginManifestInstallOwner(
@@ -115,7 +115,7 @@ it("createPluginCandidatesFromManifestRegistry preserves child identity and owne
   expect(candidate).toMatchObject({ idHint: "example/child", effectivePluginId: "example/child" });
   expect(resolvePluginCandidateInstallOwner(candidate!)).toBe("example");
   expect(
-    Reflect.set(candidate!, Symbol.for("o.pluginCandidateInstallOwner"), "replacement"),
+    Reflect.set(candidate!, Symbol.for("aurotrone.pluginCandidateInstallOwner"), "replacement"),
   ).toBe(false);
   expect(resolvePluginCandidateInstallOwner({ ...candidate })).toBe("example");
   expect(() => recordPluginManifestInstallOwner(childRecord, "replacement")).toThrow(TypeError);
@@ -160,7 +160,7 @@ it.each(
 )(
   "$surface validates the exact source for declared secretInputs ($scenario)",
   ({ surface, scenario }) =>
-    withOTestState(
+    withAurotroneTestState(
       { label: "plugin-source-validation", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const configId = scenario === "mixed-case" ? "Source-Fixture" : fixtureId;
@@ -190,7 +190,7 @@ module.exports = { id: ${JSON.stringify(fixtureId)}, register(api) {
   api.registerCli(() => {}, { descriptors: [{ ...${JSON.stringify(descriptor)}, description: api.pluginConfig.description }] });
 } };`,
         );
-        await state.writeJson("fixture/o.plugin.json", {
+        await state.writeJson("fixture/aurotrone.plugin.json", {
           id: fixtureId,
           configSchema,
           cliCommands: [descriptor],
@@ -225,9 +225,9 @@ module.exports = { id: ${JSON.stringify(fixtureId)}, register(api) {
               logger: { info() {}, warn() {}, error: (message: string) => messages.push(message) },
             };
             const load = (overrides: PluginLoadOptions = {}) =>
-              loadOPlugins({ ...options, ...overrides });
+              loadAurotronePlugins({ ...options, ...overrides });
             const registry =
-              surface === "runtime" ? load() : await loadOPluginCliRegistry(options);
+              surface === "runtime" ? load() : await loadAurotronePluginCliRegistry(options);
             expect(registry.plugins.find((plugin) => plugin.id === fixtureId)?.status).toBe(
               accepted ? "loaded" : "error",
             );

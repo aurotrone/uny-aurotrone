@@ -9,7 +9,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { restoreMocksAndGlobals } from "../../test-utils/mock-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { toRequestUrl } from "../../test-utils/provider-usage-fetch.js";
 import { boardStore } from "../board-store.js";
 import { BOARD_VIEW_TICKET_TTL_MS, createBoardViewTicket } from "../board-view-ticket.js";
@@ -63,7 +63,7 @@ async function withReader(
   exercise: (fixture: Awaited<ReturnType<typeof prepareReader>>) => Promise<void>,
   legacy = false,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       scenario: "minimal",
       prepareProfileCatalog: true,

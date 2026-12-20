@@ -21,16 +21,16 @@ export function resolveSandboxDependencyStore(docker: SandboxDockerConfig): Sand
   const storeDir =
     docker.env?.PNPM_CONFIG_STORE_DIR ??
     docker.env?.npm_config_store_dir ??
-    "/tmp/o-deps/data/pnpm/store";
+    "/tmp/aurotrone-deps/data/pnpm/store";
   return {
     ...docker,
-    tmpfs: [...docker.tmpfs, "/tmp/o-deps:mode=1777"],
+    tmpfs: [...docker.tmpfs, "/tmp/aurotrone-deps:mode=1777"],
     env: {
-      XDG_CACHE_HOME: "/tmp/o-deps/cache",
-      npm_config_cache: "/tmp/o-deps/cache/npm",
-      BUN_INSTALL_CACHE_DIR: "/tmp/o-deps/cache/bun",
-      PIP_CACHE_DIR: "/tmp/o-deps/cache/pip",
-      UV_CACHE_DIR: "/tmp/o-deps/cache/uv",
+      XDG_CACHE_HOME: "/tmp/aurotrone-deps/cache",
+      npm_config_cache: "/tmp/aurotrone-deps/cache/npm",
+      BUN_INSTALL_CACHE_DIR: "/tmp/aurotrone-deps/cache/bun",
+      PIP_CACHE_DIR: "/tmp/aurotrone-deps/cache/pip",
+      UV_CACHE_DIR: "/tmp/aurotrone-deps/cache/uv",
       ...docker.env,
       npm_config_store_dir: storeDir,
       PNPM_CONFIG_STORE_DIR: storeDir,

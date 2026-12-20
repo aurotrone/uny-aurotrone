@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { linePlugin } from "./channel.js";
 
 const userId = `U${"a".repeat(32)}`;
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     line: {
       channelAccessToken: "heartbeat-default-fixture",

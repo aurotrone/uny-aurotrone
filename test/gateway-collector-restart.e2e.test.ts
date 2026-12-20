@@ -21,7 +21,7 @@ import {
   writeRestartToolCall,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -129,7 +129,7 @@ it.skipIf(process.platform === "win32")(
     const base = restartResumeConfig(
       buildMockOpenAiResponsesProvider(`http://127.0.0.1:${reservation.claim.port}/v1`),
     );
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "collector-restart",
       signal,
       config: {
@@ -139,7 +139,7 @@ it.skipIf(process.platform === "win32")(
       env: { ...restartEnv, AUROTRONE_NO_RESPAWN: "1" },
     });
     const readRun = (runId: string) => {
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "o.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
       try {

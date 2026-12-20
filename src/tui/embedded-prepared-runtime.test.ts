@@ -8,17 +8,17 @@ import { setImmediate } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { acquireAgentRunPreparedModelRuntime } from "../agents/prepared-model-runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { EmbeddedPreparedModelRuntimeHost } from "./embedded-prepared-runtime.js";
 
 const mocks = getPreparedModelRuntimeMocks();
-let state: OTestState;
+let state: AurotroneTestState;
 
 describe("EmbeddedPreparedModelRuntimeHost", () => {
   beforeEach(async () => {
-    state = await createOTestState({ label: "prepared-model-runtime" });
+    state = await createAurotroneTestState({ label: "prepared-model-runtime" });
     await resetPreparedModelRuntimeHarness(state);
   });
 
@@ -65,13 +65,13 @@ describe("EmbeddedPreparedModelRuntimeHost", () => {
       runtimePluginSelections: [{ provider: "openai", modelId: "gpt-5.5", agentId: "default" }],
     };
     const first = await acquireAgentRunPreparedModelRuntime(input);
-    expect(mocks.ensureOModelsJson).toHaveBeenCalledTimes(1);
+    expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(1);
     await first[Symbol.asyncDispose]();
     const second = await acquireAgentRunPreparedModelRuntime(input);
     await second[Symbol.asyncDispose]();
 
     expect(second.snapshot.catalogOwner).toBe(first.snapshot.catalogOwner);
-    expect(mocks.ensureOModelsJson).toHaveBeenCalledTimes(1);
+    expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(1);
   });
 });
 

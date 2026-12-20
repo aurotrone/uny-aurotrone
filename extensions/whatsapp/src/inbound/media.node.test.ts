@@ -22,7 +22,7 @@ vi.mock("baileys", () => ({
 }));
 
 // mock-isolation: Exercise inbound media streams without writing to the real media store.
-vi.mock("o/plugin-sdk/media-store", () => ({ saveMediaStream }));
+vi.mock("aurotrone/plugin-sdk/media-store", () => ({ saveMediaStream }));
 
 const mockSock = {
   updateMediaMessage: vi.fn(),

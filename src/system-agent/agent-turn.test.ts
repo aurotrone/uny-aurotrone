@@ -9,7 +9,7 @@ import * as embeddedAgent from "../agents/embedded-agent.js";
 import * as configModule from "../config/config.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
 import type { CliSessionBinding } from "../config/sessions.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   cleanupSystemAgentSession,
   createSystemAgentSession,
@@ -82,28 +82,28 @@ function turnParams(
   return { input, surface: "gateway", approvalArmed: false, session, ...overrides };
 }
 
-const defaultConfig = (model = "openai/gpt-5.5"): OConfig => ({
+const defaultConfig = (model = "openai/gpt-5.5"): AurotroneConfig => ({
   agents: { defaults: { model } },
 });
-type Agents = NonNullable<OConfig["agents"]>;
+type Agents = NonNullable<AurotroneConfig["agents"]>;
 type Agent = NonNullable<Agents["entries"]>[string];
 function ownerConfig(
   agentDir: string,
   model: Agent["model"],
   defaults: Agents["defaults"] = {},
   extra: Partial<Agent> = {},
-): OConfig {
+): AurotroneConfig {
   return { agents: { defaults, entries: { ops: { agentDir, model, ...extra } } } };
 }
 
-function configSnapshot(config: OConfig) {
+function configSnapshot(config: AurotroneConfig) {
   return {
     ...createSnapshot({ sourceConfig: config, hash: "hash" }),
     raw: JSON.stringify(config),
   };
 }
 
-async function createVerifiedSession(config: OConfig = defaultConfig()) {
+async function createVerifiedSession(config: AurotroneConfig = defaultConfig()) {
   const fixture = await pluginMetadataSnapshot!.run(
     () => createSystemAgentVerifiedInferenceTestFixture(config),
     config,
@@ -151,7 +151,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   restoreCliBackendFixture = installSystemAgentClaudeCliBackendTestFixture();
-  stateDir = tempDirs.make("o-turn-");
+  stateDir = tempDirs.make("aurotrone-turn-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
 });
 
@@ -183,13 +183,13 @@ describe("runSystemAgentTurn", () => {
       auth: {
         profiles: { "openai:p2": { provider: "openai", mode: "api_key" } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const binding = await pluginMetadataSnapshot!.run(
       () => createSystemAgentSelectedProfileTestBinding(verifiedConfig, "openai:p2", "aurotrone"),
       verifiedConfig,
     );
     const session = createSystemAgentSession(binding);
-    let currentConfig: OConfig = verifiedConfig;
+    let currentConfig: AurotroneConfig = verifiedConfig;
     const runEmbeddedAgent = mocks.runEmbeddedAgent;
     vi.spyOn(configModule, "readConfigFileSnapshot").mockImplementation(async () =>
       configSnapshot(currentConfig),
@@ -231,7 +231,7 @@ describe("runSystemAgentTurn", () => {
               ? { utilityModel: "openai/gpt-5.5" }
               : { model: { primary: "openai/gpt-5.5" } },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const fixture = await createVerifiedSession(config);
       const first = createSystemAgentSession(fixture.binding);
       const second = createSystemAgentSession(fixture.binding);
@@ -356,7 +356,7 @@ describe("runSystemAgentTurn", () => {
           runtimePolicySessionKey: "agent:aurotrone:main",
           ...cliIsolation,
         });
-        expect(call).toHaveProperty("cliToolAvailability", { native: [], Aurotrone: ["aurotrone"] });
+        expect(call).toHaveProperty("cliToolAvailability", { native: [], openAuro: ["aurotrone"] });
         expect(call.toolsAllow).toBeUndefined();
       }
     },
@@ -408,7 +408,7 @@ describe("runSystemAgentTurn", () => {
         authEpochVersion: 1,
         authEpoch: "auth-epoch",
         cwdHash: "cwd-hash",
-        mcpResumeHash: "o-mcp-resume",
+        mcpResumeHash: "aurotrone-mcp-resume",
       };
       const runCliAgent = mockCliRunner(binding);
       const { session } = await createVerifiedSession(config);
@@ -462,7 +462,7 @@ describe("runSystemAgentTurn", () => {
     async (drift) => {
       const agentDir = path.join(stateDir, "ops-agent");
       const cliModel = "claude-cli/claude-opus-4-8@claude-cli:ops";
-      const config: OConfig =
+      const config: AurotroneConfig =
         drift === "embedded-route" ? ownerConfig(agentDir, cliModel) : defaultConfig(cliModel);
       if (drift === "executable-policy") {
         config.tools = { exec: { mode: "full" } };
@@ -518,7 +518,7 @@ describe("runSystemAgentTurn", () => {
     const runEmbeddedAgent = vi.fn();
     const readConfigFileSnapshot = vi.fn(async () => configSnapshot(defaultConfig()));
     const unverifiedSession = {
-      sessionId: "o-unverified",
+      sessionId: "aurotrone-unverified",
       proposalRef: {},
     } as unknown as SystemAgentSession;
 

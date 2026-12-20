@@ -9,16 +9,16 @@ import { readPersistedSharedAuthProfileStoreRaw } from "../agents/auth-profiles/
 import { runSecretsCommand } from "../cli/secrets-cli-output.js";
 import { createCliTtyMock, getMockCallOutput } from "../cli/test-runtime-capture.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runSecretsConfigureInteractive } from "./configure.js";
 
 it.each(["plaintext", "references", "missing"])(
   "keeps configure JSON output parseable without changing shared credentials (%s)",
   (kind) =>
-    withOTestState({ layout: "home" }, async (state) => {
+    withAurotroneTestState({ layout: "home" }, async (state) => {
       await state.writeConfig({});
       const keyRef = { source: "env" as const, provider: "default", id: "OPENAI_API_KEY" };
       const sharedStore = createAuthProfileStoreFixture({
@@ -37,13 +37,13 @@ it.each(["plaintext", "references", "missing"])(
       });
       noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, state.env);
       if (kind !== "missing") {
-        const { db } = openOStateDatabase({ env: state.env });
+        const { db } = openAurotroneStateDatabase({ env: state.env });
         try {
           db.prepare(
             "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, 1)",
           ).run("authProfiles.store", JSON.stringify(sharedStore));
         } finally {
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
         }
       }
       const configBefore = await fs.readFile(state.configPath, "utf8");

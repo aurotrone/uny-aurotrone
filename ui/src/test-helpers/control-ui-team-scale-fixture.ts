@@ -244,7 +244,7 @@ export function createControlUiTeamScaleFixture(input: FixtureOptions = {}) {
   }
   const plugins = Array.from({ length: counts.plugins }, (_, index) => {
     const pluginId = `team-scale-${index + 1}`;
-    const root = `/__o__/plugins/control-ui/${pluginId}/fixture-v1/`;
+    const root = `/__aurotrone__/plugins/control-ui/${pluginId}/fixture-v1/`;
     assets.set(`${root}index.js`, {
       contentType: "text/javascript",
       body: `export default {id:${JSON.stringify(pluginId)},activate(host){host.ui.registerPage({id:"overview",label:"Fixture plugin ${index + 1}",mount(container){container.textContent="Synthetic plugin ${index + 1}"}});host.ui.registerNavigation({id:"overview",label:"Fixture plugin ${index + 1}",page:{id:"overview"},icon:"chart"});}};`,
@@ -262,7 +262,7 @@ export function createControlUiTeamScaleFixture(input: FixtureOptions = {}) {
       uiCapabilities: ["page", "navigation"],
     };
   });
-  const boardPath = `/__o__/board/${encodeURIComponent(selectedSessionKey)}/team-overview/index.html`;
+  const boardPath = `/__aurotrone__/board/${encodeURIComponent(selectedSessionKey)}/team-overview/index.html`;
   const dashboardHtml = (html: string) =>
     options.dashboardPaintMarker ? dashboardPaintMarkerHtml(html) : html;
   if (!options.dashboardMcpApp) {
@@ -276,7 +276,7 @@ export function createControlUiTeamScaleFixture(input: FixtureOptions = {}) {
     });
   }
   const sandbox = { sandboxUrl: options.sandboxUrl, sandboxPort: options.sandboxPort };
-  const dashboardAssetPath = "/__o__/fixture-dashboard";
+  const dashboardAssetPath = "/__aurotrone__/fixture-dashboard";
   const dashboardAssetOrigin = options.sandboxPort
     ? `http://127.0.0.1:${options.sandboxPort}`
     : new URL(baseUrl).origin;
@@ -537,7 +537,7 @@ export function createControlUiTeamScaleFixture(input: FixtureOptions = {}) {
         role: "user",
         content: [{ type: "text", text: `Synthetic live checkpoint ${index + 1}` }],
         timestamp: ts,
-        __o: { id: `team-scale-live-message-${index}` },
+        __aurotrone: { id: `team-scale-live-message-${index}` },
       };
       history = { message };
       payload = {

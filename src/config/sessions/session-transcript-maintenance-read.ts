@@ -13,7 +13,7 @@ import { iterateSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { NESTED_TOOL_ACTIVITY_CUSTOM_TYPE } from "../../sessions/nested-tool-activity.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { readSessionEntryIdentity } from "./session-accessor.sqlite-entry-read.js";
 import { readTranscriptIdentityByEventId } from "./session-accessor.sqlite-read.js";
@@ -41,7 +41,7 @@ import {
 import { transcriptEventJsonSql } from "./transcript-payload.js";
 
 export function readSessionTranscriptMaintenance(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   target: SessionTranscriptRuntimeTarget,
   request: SessionTranscriptMaintenanceRead,
 ): SessionTranscriptMaintenanceFacts {

@@ -59,7 +59,7 @@ const paths: string[] = [];
 for (let index = 0; index < 8; index += 1) {
   const directory = path.join(stateDir, "agents", `agent-${index}`, "agent");
   fs.mkdirSync(directory, { recursive: true });
-  const pathname = path.join(directory, "o-agent.sqlite");
+  const pathname = path.join(directory, "aurotrone-agent.sqlite");
   paths.push(pathname);
   if (!fs.existsSync(pathname)) {
     using database = new DatabaseSync(pathname);
@@ -193,8 +193,8 @@ async function measureLedgerWrites() {
   const worker: typeof import("../../src/infra/update-run-write.async.js") = await load(
     "src/infra/update-run-write.async.ts",
   );
-  const state: typeof import("../../src/state/o-state-db.js") = await load(
-    "src/state/o-state-db.ts",
+  const state: typeof import("../../src/state/aurotrone-state-db.js") = await load(
+    "src/state/aurotrone-state-db.ts",
   );
   const generationReader: typeof import("../../src/infra/update-database-generations.js") =
     await load("src/infra/update-database-generations.ts");
@@ -208,8 +208,8 @@ async function measureLedgerWrites() {
         env.AUROTRONE_STATE_DIR = path.join(fixtureRoot, `${owner}-${captured}`);
         process.env.AUROTRONE_STATE_DIR = env.AUROTRONE_STATE_DIR;
         const { runId } = ledger.createUpdateRun({ trigger: "cli" }, { env });
-        await state.closeOStateDatabaseAsync();
-        const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+        await state.closeAurotroneStateDatabaseAsync();
+        const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
         const sourceGenerations = generationReader.readUpdateDatabaseGenerations([pathname]);
         const backup: UpdateDatabaseBackup = {
           directory: fixtureRoot,
@@ -256,7 +256,7 @@ async function measureLedgerWrites() {
           );
         }
         phase("verification");
-        await state.closeOStateDatabaseAsync();
+        await state.closeAurotroneStateDatabaseAsync();
         assert.ok(
           ledger
             .getUpdateRun(runId, { env })
@@ -264,12 +264,12 @@ async function measureLedgerWrites() {
               (step) => step.step === "pre-plugin doctor" && step.endedAtMs === samples + 1,
             ),
         );
-        await state.closeOStateDatabaseAsync();
+        await state.closeAurotroneStateDatabaseAsync();
       }
     }
   } finally {
     phase("cleanup");
-    await state.closeOStateDatabaseAsync();
+    await state.closeAurotroneStateDatabaseAsync();
     fs.rmSync(fixtureRoot, { recursive: true, force: true });
   }
 }
@@ -319,7 +319,7 @@ async function measureBackupCapture() {
     );
     const payload = path.join(fixtureRoot, "payload.sqlite");
     configureFsSafeNative({ mode });
-    for (const file of [path.join(captureStateDir, "state/o.sqlite"), payload]) {
+    for (const file of [path.join(captureStateDir, "state/aurotrone.sqlite"), payload]) {
       using db = new DatabaseSync(file);
       db.exec("PRAGMA user_version=17; CREATE TABLE payload(value BLOB);");
       db.prepare("INSERT INTO payload VALUES (zeroblob(?))").run(

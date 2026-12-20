@@ -16,7 +16,7 @@ export const trajectoryCompressionOptions = {
 };
 export const MIN_COMPRESS_BYTES = 1024;
 const BROTLI_CODEC = "br";
-const DECODE_FUNCTION = "o_trajectory_payload_decode";
+const DECODE_FUNCTION = "aurotrone_trajectory_payload_decode";
 const registeredDecoders = new WeakSet<DatabaseSync>();
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 

@@ -2,10 +2,10 @@ import { addAbortListener } from "node:events";
 import {
   AgentHarnessPreflightError,
   embeddedAgentLog,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
-import { racePromiseWithAbortSignal, raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { racePromiseWithAbortSignal, raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import {
   CODEX_APP_SERVER_INTERRUPT_TIMEOUT_MS,
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
@@ -496,7 +496,7 @@ export async function tryReuseCodexLiveThread(
                 modelProvider: options.admittedNativeThread.modelProvider ?? undefined,
               }
             : undefined,
-          preparedOBaseInstructions: creationPolicy?.baseInstructions,
+          preparedAurotroneBaseInstructions: creationPolicy?.baseInstructions,
           preparedInstructionSources: reuseInstructionSources(creationPolicy?.instructionSources),
           lifecycle: { action: "resumed" },
         },
@@ -663,7 +663,7 @@ export async function tryReuseCodexLiveThread(
             config: resumeParams.config,
           }) ||
         ephemeralPolicy.baseInstructions !==
-          options.resolveOBaseInstructions(promptBinding) ||
+          options.resolveAurotroneBaseInstructions(promptBinding) ||
         getCodexInferenceThread(params.client, binding.threadId) !== params.inferenceRoute ||
         [...(params.inferenceProviderRoutes?.keys() ?? [])].some(
           (provider) =>
@@ -836,7 +836,7 @@ export async function tryReuseCodexLiveThread(
         liveThreadConfigFingerprint,
         liveThreadEphemeralPolicy,
         liveThreadOwnership: retainedThread,
-        preparedOBaseInstructions: options.resolveOBaseInstructions(promptBinding),
+        preparedAurotroneBaseInstructions: options.resolveAurotroneBaseInstructions(promptBinding),
         ...(!incognito && retainedThread.serviceTier && resumeParams.serviceTier === undefined
           ? { clearInheritedServiceTier: true }
           : {}),

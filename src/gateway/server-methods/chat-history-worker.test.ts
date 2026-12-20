@@ -10,8 +10,8 @@ import { appendTranscriptMessage } from "../../config/sessions/session-accessor.
 import * as projectionReads from "../../config/sessions/session-accessor.sqlite-projection-read.js";
 import { searchSessionTranscripts } from "../../config/sessions/session-transcript-search.js";
 import { historyLane } from "../../config/sessions/session-transcript-worker-resources.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { SerializedJsonArray, serializeGatewayFrame } from "../serialized-json.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import {
@@ -27,7 +27,7 @@ import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 
 type Scope = Awaited<ReturnType<typeof seedHistorySession>>;
 function withHistory(id: string, run: (scope: Scope) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, async () => {
+  return withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await run(await seedHistorySession(id));
   });
@@ -89,7 +89,7 @@ it("returns commentary line ranges only to a history reader that advertised them
             await rpc(method, params, { client, acceptsSerializedJson: true }),
           );
           return JSON.parse(serializeGatewayFrame({ type: "res", payload }).toString()).payload
-            .messages[0].oStreamFallback;
+            .messages[0].aurotroneStreamFallback;
         }),
       );
       expect(segments).toEqual([fallback, { ...fallback, startLine: 0, endLine: 2 }]);
@@ -104,7 +104,7 @@ it("serves committed history while transcript searches wait on a stuck writer", 
     const committed = await request();
     expect(committed).toMatchObject([{ content: "Committed needle" }]);
     const writerGate = createEnteredGate();
-    const writer = runOAgentWorkerWrite({ agentId: "main" }, writerGate.wait);
+    const writer = runAurotroneAgentWorkerWrite({ agentId: "main" }, writerGate.wait);
     const searches: ReturnType<typeof searchSessionTranscripts>[] = [];
     let history: ReturnType<typeof request> | undefined;
     try {
@@ -210,7 +210,7 @@ it("keeps transferred visibility proportional to the bounded delta, including cl
       message: {
         role: "assistant",
         content: "reply",
-        __o: { runId: `${index}:${"🤖".repeat(400)}` },
+        __aurotrone: { runId: `${index}:${"🤖".repeat(400)}` },
       },
     },
   }));

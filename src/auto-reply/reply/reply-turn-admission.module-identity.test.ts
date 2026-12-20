@@ -25,8 +25,8 @@ it("keeps admitted session ownership when transformed plugins import the native 
     export { admitReplyTurn } from ${source("src/auto-reply/reply/reply-turn-admission.ts")};
     export { waitForSessionRunIdle } from ${source("src/sessions/session-controller.wait.ts")};
     export { replaceSessionEntrySync } from ${source("src/config/sessions/session-accessor.sqlite-entry.ts")};
-    export { closeOAgentDatabasesAsync } from ${source("src/state/o-agent-db.ts")};
-    export { closeOStateDatabaseAsync } from ${source("src/state/o-state-db.ts")};
+    export { closeAurotroneAgentDatabasesAsync } from ${source("src/state/aurotrone-agent-db.ts")};
+    export { closeAurotroneStateDatabaseAsync } from ${source("src/state/aurotrone-state-db.ts")};
     export { flushLogger } from ${source("src/logging/logger.ts")};
     export { drainGlobalSingletonLifecycleState } from ${source("src/shared/global-singleton.ts")};
   `;
@@ -41,7 +41,7 @@ it("keeps admitted session ownership when transformed plugins import the native 
        export { getCachedPluginModuleLoader } from ${source("src/plugins/plugin-module-loader-cache.ts")};`,
     );
     writeFixture("admission-runtime.ts", ownerExports);
-    writeFixture("plugin.ts", 'export * from "o/plugin-sdk/admission-fixture";\n');
+    writeFixture("plugin.ts", 'export * from "aurotrone/plugin-sdk/admission-fixture";\n');
     await build({
       plugins: [
         {
@@ -61,7 +61,7 @@ it("keeps admitted session ownership when transformed plugins import the native 
                 path.join(repo, "src/config/sessions/session-transcript-worker-runtime.ts") ||
               filename === path.join(repo, "src/infra/temp-artifact-cleanup.ts") ||
               filename === path.join(repo, "src/logging/logger-file-worker.ts") ||
-              filename === path.join(repo, "src/state/o-state-db-cache.ts")
+              filename === path.join(repo, "src/state/aurotrone-state-db-cache.ts")
             ) {
               return resolved;
             }
@@ -90,7 +90,7 @@ it("keeps admitted session ownership when transformed plugins import the native 
       tsconfig: path.join(repo, "tsconfig.json"),
       logLevel: "silent",
     });
-    for (const schema of ["o-agent-schema.sql", "o-state-schema.sql"]) {
+    for (const schema of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
       fs.copyFileSync(path.join(repo, "src/state", schema), path.join(dist, schema));
     }
     const result = spawnNodeEvalSync(
@@ -121,7 +121,7 @@ it("keeps admitted session ownership when transformed plugins import the native 
           const modulePath = path.join(root, "plugin.ts");
           transformed = host.getCachedPluginModuleLoader({
             modulePath, rootDir: root, importerUrl: import.meta.url, tryNative: false,
-            aliasMap: { "o/plugin-sdk/admission-fixture": path.join(root, "dist/admission-runtime.js") },
+            aliasMap: { "aurotrone/plugin-sdk/admission-fixture": path.join(root, "dist/admission-runtime.js") },
           })(modulePath);
           assert.equal(transformed.waitForSessionRunIdle, host.waitForSessionRunIdle, "plugin transformation retains the native wait owner");
             const name = "transformed-same-store";
@@ -168,8 +168,8 @@ it("keeps admitted session ownership when transformed plugins import the native 
               }
             }
         } finally {
-          for (const runtime of [transformed, host]) await runtime?.closeOAgentDatabasesAsync();
-          for (const runtime of [transformed, host]) await runtime?.closeOStateDatabaseAsync();
+          for (const runtime of [transformed, host]) await runtime?.closeAurotroneAgentDatabasesAsync();
+          for (const runtime of [transformed, host]) await runtime?.closeAurotroneStateDatabaseAsync();
           await host?.flushLogger();
           await host?.drainGlobalSingletonLifecycleState();
           hooks.deregister();

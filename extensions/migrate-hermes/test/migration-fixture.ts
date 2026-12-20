@@ -1,8 +1,8 @@
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach } from "vitest";
 import { makeContext, makeHermesPaths, writeFile } from "./provider-helpers.js";
 
@@ -36,8 +36,8 @@ export function useHermesFixture(cleanup?: (root: string) => void | Promise<void
   let paths: ReturnType<typeof makeHermesPaths>;
   beforeEach(async () => {
     workspace = await tempWorkspace({
-      rootDir: resolvePreferredOTmpDir(),
-      prefix: "o-migrate-hermes-",
+      rootDir: resolvePreferredAurotroneTmpDir(),
+      prefix: "aurotrone-migrate-hermes-",
     });
     paths = makeHermesPaths(workspace.dir);
   });

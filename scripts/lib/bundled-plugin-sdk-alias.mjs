@@ -102,7 +102,7 @@ function buildRuntimePluginSdkPackageExports(publicDistFileNames) {
   );
 }
 
-export function ensureOExtensionAlias(params) {
+export function ensureAurotroneExtensionAlias(params) {
   const pluginSdkDir = path.join(params.repoRoot, "dist", "plugin-sdk");
   if (!fs.existsSync(pluginSdkDir)) {
     return;

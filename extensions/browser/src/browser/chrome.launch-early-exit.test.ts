@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import type * as TimerPromises from "node:timers/promises";
-import type * as SecurityRuntime from "o/plugin-sdk/security-runtime";
+import type * as SecurityRuntime from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as CdpHelpers from "./cdp.helpers.js";
 import type * as ChromeDiagnostics from "./chrome.diagnostics.js";
@@ -18,8 +18,8 @@ const { spawnMock, readVersionMock, diagnoseMock, logInfo, logError } = vi.hoist
   logError: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/logging-core")>()),
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>()),
   createSubsystemLogger: () => ({
     child: () => ({ info: logInfo, error: logError, warn: vi.fn(), debug: vi.fn() }),
   }),
@@ -50,7 +50,7 @@ vi.mock("node:timers/promises", async (importOriginal) => ({
     return promise;
   },
 }));
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SecurityRuntime>()),
   ensurePortAvailable: vi.fn().mockResolvedValue(undefined),
 }));
@@ -83,7 +83,7 @@ vi.mock("./chrome.profile-lifecycle-lock.js", async (importOriginal) => ({
 }));
 
 import { prepareProfileFilesystem } from "../../profile-filesystem.js";
-import { launchOChrome, ManagedChromeCleanupError } from "./chrome.js";
+import { launchAurotroneChrome, ManagedChromeCleanupError } from "./chrome.js";
 
 function makeProc() {
   const proc = Object.assign(new EventEmitter(), {
@@ -119,7 +119,7 @@ const profile: ResolvedBrowserProfile = {
 const readyVersion = { webSocketDebuggerUrl: "ws://127.0.0.1:51114/devtools/browser/fixture" };
 
 const launchFailure = (signal?: AbortSignal) =>
-  launchOChrome(resolved, profile, { signal }).catch((error: unknown) => error);
+  launchAurotroneChrome(resolved, profile, { signal }).catch((error: unknown) => error);
 
 async function settleLaunch(signal?: AbortSignal) {
   const outcome = launchFailure(signal);

@@ -6,7 +6,7 @@ import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { bindUserTurnTranscriptAnnotation } from "../../sessions/user-turn-transcript-annotation.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
   loadSessionEntry,
   loadTranscriptEvents,
@@ -26,7 +26,7 @@ afterEach(async () => {
     receipt.finish("interrupted", "failed");
     await receipt.settled?.();
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
 });
 
 async function commitMirroredInput() {
@@ -82,7 +82,7 @@ async function commitMirroredInput() {
   );
   const transcript = await loadTranscriptEvents(scope);
   recorder.finishPendingInput?.("interrupted", "failed");
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   rotateAgentEventLifecycleGeneration();
   const replay = async (message: PersistedUserTurnMessage = original) => {
     const receipt = await stageSessionPendingInput(scope, {
@@ -127,19 +127,19 @@ it("replays a committed native prompt without duplicating the mirrored input", a
 it("still rejects changed completion content and requester facts against a native prompt", async () => {
   const { scope, original, transcript, replay } = await commitMirroredInput();
   const requesterOrigin = expectDefined(
-    original["__o"]?.requesterOrigin,
+    original["__aurotrone"]?.requesterOrigin,
     "requester origin",
   );
   const changed: PersistedUserTurnMessage[] = [
     { ...original, content: "Different result" },
     {
       ...original,
-      __o: {
-        ...original["__o"],
+      __aurotrone: {
+        ...original["__aurotrone"],
         requesterOrigin: { ...requesterOrigin, operatorProfileId: "other" },
       },
     },
-    { ...original, __o: { ...original["__o"], unexpected: "extra metadata" } },
+    { ...original, __aurotrone: { ...original["__aurotrone"], unexpected: "extra metadata" } },
   ];
   for (const message of changed) {
     await expect(replay(message)).rejects.toThrow(/conflicts|does not match/);

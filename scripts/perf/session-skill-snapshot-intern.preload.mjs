@@ -18,14 +18,14 @@ if (isMainThread) {
   const summary = JSON.parse(
     readFileSync(path.join(stateDirectory, "team-shape-summary.json"), "utf8"),
   );
-  assert.equal(summary.format, "o-team-shape-v1");
+  assert.equal(summary.format, "aurotrone-team-shape-v1");
   assert(summary.sessionCount >= 10000, "Fixture must contain at least 10,000 synthetic sessions");
   const config = JSON.parse(readFileSync(path.join(stateDirectory, "aurotrone.json"), "utf8"));
   assert.equal(config.gateway.bind, "loopback");
   assert(config.gateway.port >= 40000 && config.gateway.port <= 65535, "Isolated port required");
   const output = path.join(stateDirectory, "buf318-skills-residency.jsonl");
   const seeded = path.join(stateDirectory, "buf318-skills-seeded.json");
-  const poolKey = Symbol.for("o.sessionActorReplicas");
+  const poolKey = Symbol.for("aurotrone.sessionActorReplicas");
 
   function seed() {
     assert(
@@ -33,7 +33,7 @@ if (isMainThread) {
       "Seeding must precede Gateway runtime initialization",
     );
     const filename = realpathSync(
-      path.join(stateDirectory, "agents", "main", "agent", "o-agent.sqlite"),
+      path.join(stateDirectory, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     );
     const databaseRelative = path.relative(stateDirectory, filename);
     assert(

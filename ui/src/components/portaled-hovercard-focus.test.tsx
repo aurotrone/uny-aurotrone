@@ -72,8 +72,8 @@ it("registers session participant inspection and native facepile links through t
     />
   ));
 
-  const tooltip = container.querySelector<HTMLElementTagNameMap["o-tooltip"]>(
-    "o-tooltip.session-hovercard__participants-tooltip",
+  const tooltip = container.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>(
+    "aurotrone-tooltip.session-hovercard__participants-tooltip",
   )!;
   await settleTooltip(tooltip);
   const name = container.querySelector(".session-hovercard__attribution-name")!;
@@ -82,7 +82,7 @@ it("registers session participant inspection and native facepile links through t
   )!;
   const miraDetail = tooltip.querySelector<HTMLAnchorElement>('a[href="/activity/mira"]')!;
   const rileyDetail = tooltip.querySelector<HTMLAnchorElement>('a[href="/activity/riley"]')!;
-  const facepile = container.querySelector("o-viewer-facepile")!;
+  const facepile = container.querySelector("aurotrone-viewer-facepile")!;
   const miraAvatar = facepile.querySelector<HTMLAnchorElement>('a[href="/activity/mira"]')!;
   const rileyAvatar = facepile.querySelector<HTMLAnchorElement>('a[href="/activity/riley"]')!;
   expect(tooltip.hasAttribute("open")).toBe(false);

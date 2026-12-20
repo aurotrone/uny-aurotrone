@@ -6,9 +6,9 @@ import * as selectionRead from "../../skills/library/selection-read.js";
 import * as librarySelection from "../../skills/library/selection.js";
 import { saveSkillLibrary } from "../../skills/library/service.js";
 import type { SkillSnapshot } from "../../skills/types.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createBaseOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
 import type { AnyAgentTool } from "../tools/common.js";
 import { createAdmittedHostCapabilityTestFixture } from "./host-capability.test-support.js";
@@ -20,10 +20,10 @@ const toolOptions = {
   runtimeToolAllowlist: ["read"],
   toolConstructionPlan: createBaseOnlyToolConstructionPlan(),
 };
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let fixture: Awaited<ReturnType<typeof createFixture>>;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   fixture = await createFixture();
 });
 afterEach(async () => {
@@ -60,7 +60,7 @@ async function createFixture() {
     resolvedSkills: [],
     librarySelections: [pin],
   };
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const controller = new AbortController();
   const host = await createAdmittedHostCapabilityTestFixture({
     runId: path.basename(state.root),

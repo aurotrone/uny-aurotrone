@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sessionClassificationForRow } from "./session-classification.js";
 
 function entry(overrides: Partial<SessionEntry> = {}): SessionEntry {
@@ -16,7 +16,7 @@ function classification(params: {
   const cfg = {
     agents: { entries: { main: {} } },
     ...(params.isMain ? {} : { session: { mainKey: "not-main" } }),
-  } as OConfig;
+  } as AurotroneConfig;
   return sessionClassificationForRow(cfg, params.key, params.agentId ?? "main", params.entry);
 }
 
@@ -80,7 +80,7 @@ describe("sessionClassificationForRow", () => {
     ).toMatchObject({ classification: "direct", accountId: "main", peerKind: "direct" });
     expect(
       sessionClassificationForRow(
-        { session: { scope: "global" } } as OConfig,
+        { session: { scope: "global" } } as AurotroneConfig,
         "GLOBAL",
         "main",
         entry(),

@@ -6,7 +6,7 @@ import { SolidSmoke } from "./solid-smoke.tsx";
 it("mounts, updates Solid components, then disposes", () => {
   const view = render(() => <SolidSmoke />);
   try {
-    const card = view.container.querySelector("o-option-card");
+    const card = view.container.querySelector("aurotrone-option-card");
     if (!card) {
       throw new Error("Solid did not mount the option card");
     }

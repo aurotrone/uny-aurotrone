@@ -31,7 +31,7 @@ GOOGLE_PLAY_JSON_KEY=/absolute/path/to/google-play-service-account.json
 Optional app targeting:
 
 ```bash
-GOOGLE_PLAY_PACKAGE_NAME=ai.o.app
+GOOGLE_PLAY_PACKAGE_NAME=ai.aurotrone.app
 ```
 
 Android release signing uses the same private `apps-signing` repository and `MATCH_PASSWORD` secret as iOS, but with Android-specific encrypted assets. Pull the shared upload key before release validation:
@@ -143,7 +143,7 @@ The workflow uses the locked Fastlane bundle and the existing signing assets.
 Both operations commit phone and Wear bundles and generated notes in one Play
 edit to `internal` and `wear:internal`; `release` also uploads listing metadata
 and screenshots. They then record the release commit at
-`refs/o/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>`.
+`refs/aurotrone/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>`.
 Before the first new-format upload, it records the immutable
 `android/cutover-v2/<legacyMaxCode>` marker under the same mobile-release ref prefix.
 The marker distinguishes legacy codes and does not prove an upload succeeded.

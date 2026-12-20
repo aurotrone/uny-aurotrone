@@ -4,7 +4,7 @@ import type {
   ChannelOutboundAdapter,
   ChannelPlugin,
 } from "../src/channels/plugins/types.public.js";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import type { OutboundSendDeps } from "../src/infra/outbound/deliver.js";
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
 import type { PluginRegistry } from "../src/plugins/registry.js";
@@ -12,14 +12,14 @@ import { installSharedTestSetup } from "./setup.shared.js";
 
 await installSharedTestSetup();
 
-const WORKER_RUNTIME_STATE = Symbol.for("o.testSetupRuntimeState");
-const WORKER_CLEANUP_HELPERS = Symbol.for("o.testSetupCleanupHelpers");
+const WORKER_RUNTIME_STATE = Symbol.for("aurotrone.testSetupRuntimeState");
+const WORKER_CLEANUP_HELPERS = Symbol.for("aurotrone.testSetupCleanupHelpers");
 type WorkerRuntimeState = {
   defaultPluginRegistry: PluginRegistry | null;
   materializedDefaultPluginRegistry: PluginRegistry | null;
 };
 type WorkerCleanupHelpers = {
-  drainOAgentWriteQueuesForTest: typeof import("../src/state/o-agent-write-admission.test-support.js").drainOAgentWriteQueuesForTest;
+  drainAurotroneAgentWriteQueuesForTest: typeof import("../src/state/aurotrone-agent-write-admission.test-support.js").drainAurotroneAgentWriteQueuesForTest;
   clearSessionStoreCacheForTest: typeof import("../src/config/sessions/store-writer-state.js").clearSessionStoreCacheForTest;
   drainFileLockStateForTest: typeof import("../src/plugin-sdk/file-lock.js").drainFileLockStateForTest;
   drainSessionStoreWriterQueuesForTest: typeof import("../src/config/sessions/store-writer-state.test-support.js").drainSessionStoreWriterQueuesForTest;
@@ -77,8 +77,8 @@ function loadWorkerCleanupHelpers(): Promise<WorkerCleanupHelpers> {
       vi.importActual<typeof import("../src/config/sessions/store-writer-state.test-support.js")>(
         "../src/config/sessions/store-writer-state.test-support.js",
       ),
-      vi.importActual<typeof import("../src/state/o-agent-write-admission.test-support.js")>(
-        "../src/state/o-agent-write-admission.test-support.js",
+      vi.importActual<typeof import("../src/state/aurotrone-agent-write-admission.test-support.js")>(
+        "../src/state/aurotrone-agent-write-admission.test-support.js",
       ),
       vi.importActual<typeof import("../src/plugin-sdk/file-lock.js")>(
         "../src/plugin-sdk/file-lock.js",
@@ -88,8 +88,8 @@ function loadWorkerCleanupHelpers(): Promise<WorkerCleanupHelpers> {
       ),
     ]);
     return {
-      drainOAgentWriteQueuesForTest:
-        agentWriteAdmission.drainOAgentWriteQueuesForTest,
+      drainAurotroneAgentWriteQueuesForTest:
+        agentWriteAdmission.drainAurotroneAgentWriteQueuesForTest,
       clearSessionStoreCacheForTest: sessionStoreWriterState.clearSessionStoreCacheForTest,
       drainFileLockStateForTest: fileLock.drainFileLockStateForTest,
       drainSessionStoreWriterQueuesForTest:
@@ -134,7 +134,7 @@ function createTestRegistryForSetup(
 }
 
 function resolveSlackStubReplyToMode(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   chatType?: string | null;
 }): "off" | "first" | "all" {
   const entry = (
@@ -202,7 +202,7 @@ const createStubPlugin = (params: {
   deliveryMode?: ChannelOutboundAdapter["deliveryMode"];
   preferSessionLookupForAnnounceTarget?: boolean;
   resolveReplyToMode?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     chatType?: string | null;
   }) => "off" | "first" | "all";
@@ -224,7 +224,7 @@ const createStubPlugin = (params: {
       }
     : undefined,
   config: {
-    listAccountIds: (cfg: OConfig) => {
+    listAccountIds: (cfg: AurotroneConfig) => {
       const channels = cfg.channels as Record<string, unknown> | undefined;
       const entry = channels?.[params.id];
       if (!entry || typeof entry !== "object") {
@@ -234,7 +234,7 @@ const createStubPlugin = (params: {
       const ids = accounts ? Object.keys(accounts).filter(Boolean) : [];
       return ids.length > 0 ? ids : ["default"];
     },
-    resolveAccount: (cfg: OConfig, accountId?: string | null) => {
+    resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => {
       const channels = cfg.channels as Record<string, unknown> | undefined;
       const entry = channels?.[params.id];
       if (!entry || typeof entry !== "object") {
@@ -244,7 +244,7 @@ const createStubPlugin = (params: {
       const match = accountId ? accounts?.[accountId] : undefined;
       return (match && typeof match === "object") || typeof match === "string" ? match : entry;
     },
-    isConfigured: async (_account, cfg: OConfig) => {
+    isConfigured: async (_account, cfg: AurotroneConfig) => {
       const channels = cfg.channels as Record<string, unknown> | undefined;
       return Boolean(channels?.[params.id]);
     },
@@ -375,7 +375,7 @@ beforeAll(async () => {
 
 afterEach(async () => {
   const {
-    drainOAgentWriteQueuesForTest,
+    drainAurotroneAgentWriteQueuesForTest,
     clearSessionStoreCacheForTest,
     drainFileLockStateForTest,
     drainSessionStoreWriterQueuesForTest,
@@ -385,7 +385,7 @@ afterEach(async () => {
     resetPreparedModelRuntimeSnapshotsForTest,
     resetStickySessionFallbacksForTest,
   } = await loadWorkerCleanupHelpers();
-  await drainOAgentWriteQueuesForTest();
+  await drainAurotroneAgentWriteQueuesForTest();
   await drainSessionStoreWriterQueuesForTest();
   clearSessionStoreCacheForTest();
   await drainFileLockStateForTest();
@@ -405,10 +405,10 @@ afterAll(async () => {
   const {
     clearSessionStoreCacheForTest,
     drainFileLockStateForTest,
-    drainOAgentWriteQueuesForTest,
+    drainAurotroneAgentWriteQueuesForTest,
     drainSessionStoreWriterQueuesForTest,
   } = await loadWorkerCleanupHelpers();
-  await drainOAgentWriteQueuesForTest();
+  await drainAurotroneAgentWriteQueuesForTest();
   await drainSessionStoreWriterQueuesForTest();
   clearSessionStoreCacheForTest();
   await drainFileLockStateForTest();

@@ -6,9 +6,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createMissingConfigRecoveryManifest } from "../commands/update-recovery-manifest.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { retireExpiredStandaloneDoctorCaptures } from "./doctor-capture-retention.js";
 import { resolveUpdateCaptureRoot } from "./update-capture-paths.js";
 import { retainedCheckpointBinding } from "./update-retained-checkpoint.test-support.js";
@@ -19,7 +19,7 @@ import {
 import { createUpdateRun } from "./update-run-ledger.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 const now = Date.now();
 
 function retire(f: ReturnType<typeof fixture>, keepRunId = "", assertCurrent = vi.fn()) {
@@ -82,7 +82,7 @@ it("protects an old capture referenced by active recovery and keeps all captures
   expect(retired.retired.toSorted()).toEqual(superseded.toSorted());
   expect([old, newest].map(fs.existsSync)).toEqual([true, true]);
   const unreadableCandidate = f.seal(10);
-  openOStateDatabase(options)
+  openAurotroneStateDatabase(options)
     .db.prepare("UPDATE config_machine_state SET value_json = ? WHERE state_key = ?")
     .run("unreadable", `update.recovery.${runId}`);
   const result = await retire(f);

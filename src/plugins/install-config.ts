@@ -3,7 +3,7 @@ import path from "node:path";
 import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { PluginsInstallParams } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
-import type { ConfigValidationIssue, OConfig } from "../config/types.o.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "../config/types.aurotrone.js";
 import { tryReadJsonSync } from "../infra/json-files.js";
 import { parseRegistryNpmSpec } from "../infra/npm-registry-spec.js";
 import { resolveUserPath } from "../utils.js";
@@ -104,11 +104,11 @@ function isAllowedPluginRecoveryIssue(
 }
 
 function removeOwnedMissingPluginLoadPaths(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   issues: readonly ConfigValidationIssue[],
   ownedLoadPaths: ReadonlySet<string>,
   env: NodeJS.ProcessEnv,
-): OConfig {
+): AurotroneConfig {
   const missingPaths = new Set<string>();
   for (const issue of issues) {
     const missingPath = extractMissingPluginLoadPath(issue);
@@ -143,7 +143,7 @@ function removeOwnedMissingPluginLoadPaths(
 }
 
 async function resolveRequestedPluginInstallPaths(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   issues: readonly ConfigValidationIssue[],
   request: PluginInstallRequestContext,
   env: NodeJS.ProcessEnv,
@@ -183,7 +183,7 @@ async function resolveRequestedPluginInstallPaths(
 async function recoverPluginInstallConfig(
   request: PluginInstallRequestContext,
   snapshot: Awaited<ReturnType<typeof readConfigFileSnapshotForWrite>>["snapshot"],
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   if (resolvePluginInstallInvalidConfigPolicy(request) !== "allow-plugin-recovery") {
     throw new PluginInstallConfigError(
       "Config invalid; run `aurotrone doctor --fix` before installing plugins.",

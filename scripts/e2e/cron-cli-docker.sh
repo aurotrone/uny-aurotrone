@@ -8,10 +8,10 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-cron-cli-e2e" AUROTRONE_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-cron-cli-e2e" AUROTRONE_IMAGE)"
 TOKEN="cron-cli-e2e-$(date +%s)-$$"
-CONTAINER_NAME="o-cron-cli-e2e-$$"
-CLIENT_LOG="$(mktemp -t o-cron-cli-log.XXXXXX)"
+CONTAINER_NAME="aurotrone-cron-cli-e2e-$$"
+CLIENT_LOG="$(mktemp -t aurotrone-cron-cli-log.XXXXXX)"
 
 trap 'docker_e2e_cleanup_container_run "$CONTAINER_NAME" "$CLIENT_LOG"' EXIT
 
@@ -36,20 +36,20 @@ docker_e2e_run_with_harness \
   bash -s >"$CLIENT_LOG" 2>&1 <<'INNER'
 set -euo pipefail
 
-source scripts/lib/o-e2e-instance.sh
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 
-entry="$(o_e2e_resolve_entrypoint)"
+entry="$(aurotrone_e2e_resolve_entrypoint)"
 gateway_pid=
 
 cleanup_inner() {
-  o_e2e_stop_process "${gateway_pid:-}"
+  aurotrone_e2e_stop_process "${gateway_pid:-}"
 }
 
 dump_logs_on_error() {
   status=$?
   if [ "$status" -ne 0 ]; then
-    o_e2e_dump_logs \
+    aurotrone_e2e_dump_logs \
       /tmp/cron-cli-gateway.log \
       /tmp/cron-cli-status.json \
       /tmp/cron-cli-add.json \
@@ -294,21 +294,21 @@ node --input-type=module -e '
   await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
 '
 
-gateway_pid="$(o_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
-o_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
+gateway_pid="$(aurotrone_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
+aurotrone_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
 
 run_operator_authority_matrix create
-o_e2e_stop_process "$gateway_pid"
+aurotrone_e2e_stop_process "$gateway_pid"
 gateway_pid=
-gateway_pid="$(o_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
-o_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
+gateway_pid="$(aurotrone_e2e_start_gateway "$entry" 18789 /tmp/cron-cli-gateway.log)"
+aurotrone_e2e_wait_gateway_ready "$gateway_pid" /tmp/cron-cli-gateway.log 300 18789
 run_operator_authority_matrix verify
 
 cron_cli status --json > /tmp/cron-cli-status.json
 cron_add_args=(
   "cli cron smoke"
   --cron "*/5 * * * *"
-  --command "printf o-cli-cron-ok"
+  --command "printf aurotrone-cli-cron-ok"
   --no-deliver
   --timeout-seconds 15
   --json
@@ -474,7 +474,7 @@ node --input-type=module -e '
   const fs = await import("node:fs/promises");
   const value = JSON.parse(await fs.readFile("/tmp/cron-cli-runs.json", "utf8"));
   const matching = Array.isArray(value.entries)
-    ? value.entries.find((entry) => entry.status === "ok" && entry.summary === "o-cli-cron-ok")
+    ? value.entries.find((entry) => entry.status === "ok" && entry.summary === "aurotrone-cli-cron-ok")
     : undefined;
   if (!matching) {
     throw new Error("cron runs missing successful command summary");

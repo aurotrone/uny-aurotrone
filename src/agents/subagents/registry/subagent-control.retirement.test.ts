@@ -20,7 +20,7 @@ import {
   captureSessionTarget,
 } from "../../../sessions/session-controller.lifecycle.js";
 import { createReplyOperation } from "../../../sessions/session-controller.operation.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
 import { createEmbeddedRunHandle } from "../../embedded-agent-runner/runs.test-support.js";
 import {
   createSubagentRunRecord,
@@ -415,7 +415,7 @@ it.each([
 
 it("does not create a missing child database while binding cancellation", async () => {
   const childSessionKey = "agent:missing:subagent:unprepared";
-  const databasePath = path.join(fixture.stateDir, "agents/missing/agent/o-agent.sqlite");
+  const databasePath = path.join(fixture.stateDir, "agents/missing/agent/aurotrone-agent.sqlite");
   await register({
     runId: "unprepared",
     childSessionKey,
@@ -485,7 +485,7 @@ function historicalCancellation() {
 
 async function persistRetiredOwner(input: ReturnType<typeof records>) {
   await prepareSubagentRequesterFixture(input.subagent, { stateDir: fixture.stateDir });
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   seedSubagentCompletionDelivery({ ...input, databaseOptions: { database } });
 }
 

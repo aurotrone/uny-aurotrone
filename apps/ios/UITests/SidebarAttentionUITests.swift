@@ -140,7 +140,7 @@ final class SidebarAttentionUITests: XCTestCase {
         app.terminate()
         try await self.changeFixture(fixture, path: "reset")
         app.launchArguments = [
-            "--o-sidebar-visibility", "visible", "--o-chat-session", "agent:main:main",
+            "--aurotrone-sidebar-visibility", "visible", "--aurotrone-chat-session", "agent:main:main",
             "-AppleLanguages", "(en)",
         ]
         app.launch()
@@ -170,8 +170,8 @@ final class SidebarAttentionUITests: XCTestCase {
         try await self.changeFixture(fixture, path: "reset")
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-reset-onboarding", "--o-initial-tab", "chat",
-            "--o-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
+            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

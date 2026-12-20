@@ -17,7 +17,7 @@ import {
   createOAuthVerifiedBinding,
   expectDefined,
   SystemAgentInferenceUnavailableError,
-  type OConfig,
+  type AurotroneConfig,
 } from "./chat-engine.test-support.js";
 import * as hostedSetup from "./hosted-setup.runtime.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
@@ -108,7 +108,7 @@ describe("SystemAgentChatEngine operations", () => {
     const importMemory = vi.fn(async () => ({
       status: "workspace-missing" as const,
       providers: [] as [],
-      workspace: "/tmp/o-no-workspace",
+      workspace: "/tmp/aurotrone-no-workspace",
     }));
     vi.spyOn(hostedSetup, "runHostedChannelSetup").mockImplementationOnce(startWizard);
     vi.spyOn(hostedSetup, "runHostedSkillsSetup").mockImplementationOnce(startWizard);
@@ -207,7 +207,7 @@ describe("SystemAgentChatEngine operations", () => {
       const config = {
         agents: { defaults: { model: "anthropic/claude-opus-4-8@anthropic:oauth" } },
         auth: { profiles: { "anthropic:oauth": { provider: "anthropic", mode: "oauth" } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       let credential = {
         type: "oauth" as const,
         provider: "anthropic",
@@ -596,7 +596,7 @@ describe("SystemAgentChatEngine handoff", () => {
     expect(reply.action).toBe("open-tui");
     expect(reply.handoff).toEqual({ kind: "open-tui" });
     expect(reply.text).toBe(
-      "Opening a chat with your agent. You can return through Settings → Ask O.",
+      "Opening a chat with your agent. You can return through Settings → Ask Aurotrone.",
     );
   });
 });

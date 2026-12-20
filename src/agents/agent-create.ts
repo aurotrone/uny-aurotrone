@@ -18,7 +18,7 @@ import { migrateLegacyMainSessionKeys } from "../config/sessions/legacy-main-ses
 import { resolveSessionTranscriptsDirForAgent } from "../config/sessions/paths.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
 import type { OptionalBootstrapFileName } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { FsSafeError } from "../infra/fs-safe.js";
 import { normalizeAgentId, normalizeAgentIdStrict } from "../routing/session-key.js";
 import { runWithAgentCreationClaim } from "../state/agent-creation-claim.js";
@@ -29,8 +29,8 @@ import {
 import type { HeldAgentDatabase } from "../state/agent-deletion-journal.types.js";
 import { resolveAgentDeletionRecoveryHoldsInWorker } from "../state/agent-deletion-recovery.js";
 import { recordAgentProvenance, type AgentCreatedVia } from "../state/agent-provenance.js";
-import { createOAgentDatabasePathMatcher } from "../state/o-agent-db.paths.js";
-import { prepareOAgentDatabaseExecution } from "../state/o-agent-execution.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
+import { prepareAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import { resolveUserPath } from "../utils.js";
 import { DuplicateAgentError } from "./agent-create-error.js";
@@ -89,9 +89,9 @@ type CreateError = {
 };
 
 type CreateAgentResult =
-  | (CreateAgentSuccess & { config: OConfig; configPath: string })
+  | (CreateAgentSuccess & { config: AurotroneConfig; configPath: string })
   | CreateError;
-type AgentEntryConfig = NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string];
+type AgentEntryConfig = NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
 type CreateAgentEntry = AgentEntryConfig & { id: string };
 type ConfigCommitReceipt = {
   commit: () => void | Promise<void>;
@@ -106,7 +106,7 @@ type CreateAgentParams = {
   bootstrapMain?: boolean;
   bootstrapFirstAgent?: boolean;
   expectedConfigHash?: string | null;
-  stagedConfig?: { config: OConfig; writeSnapshot: ReadConfigFileSnapshotForWriteResult };
+  stagedConfig?: { config: AurotroneConfig; writeSnapshot: ReadConfigFileSnapshotForWriteResult };
   workspace?: string;
   model?: string;
   emoji?: unknown;
@@ -120,9 +120,9 @@ type CreateAgentParams = {
   assertBeforePublish?: () => void;
   restorePaths?: readonly string[];
   assertIdentityInputAllowed?: () => void;
-  prepareConfigCommit?: (config: OConfig) => Promise<ConfigCommitReceipt | void>;
+  prepareConfigCommit?: (config: AurotroneConfig) => Promise<ConfigCommitReceipt | void>;
   deferInitialization?: true;
-  onCommitted?: (result: CreateAgentSuccess & { config: OConfig }) => void;
+  onCommitted?: (result: CreateAgentSuccess & { config: AurotroneConfig }) => void;
   proactiveCadenceMs?: number;
   provenance?: { createdVia: AgentCreatedVia; creatorAgentId?: string };
 };
@@ -191,7 +191,7 @@ function describeLegacySessionOutcome(outcome: LegacyMainSessionMigrationOutcome
 }
 
 async function evaluateMainCreationGate(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): Promise<CreateError | undefined> {
   const roster = listAgentEntries(config).map((entry) => normalizeAgentId(entry.id));
@@ -298,7 +298,7 @@ export async function createAgent(params: CreateAgentParams): Promise<CreateAgen
   let creating = false;
   let identityPublished = false;
   let held: HeldAgentDatabase[] = [];
-  const recoveryPathMatcher = createOAgentDatabasePathMatcher();
+  const recoveryPathMatcher = createAurotroneAgentDatabasePathMatcher();
   const recoveryHoldPredicate = () => ({ agentId, held, applies: creating || !automaticBootstrap });
   const assertRecoveryPathCurrent = () => {
     if (!recoveryPathMatcher.isCurrent()) {
@@ -610,7 +610,7 @@ export async function createAgent(params: CreateAgentParams): Promise<CreateAgen
           await withCreationClaim(async () => {
             configCommitReceipt = (await params.prepareConfigCommit?.(nextConfig)) ?? undefined;
             beforePersistentApply();
-            await prepareOAgentDatabaseExecution(
+            await prepareAurotroneAgentDatabaseExecution(
               { agentId, path: resolveAuthProfileDatabasePath(agentDir) },
               assertHost,
             );

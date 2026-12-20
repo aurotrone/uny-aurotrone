@@ -8,7 +8,7 @@ final class LaunchAgentManager {
     private nonisolated static let logger = Logger(subsystem: "ai.aurotrone", category: "app.login-agent")
     private nonisolated static var defaultPlistURL: URL {
         FileManager().homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/LaunchAgents/ai.o.mac.plist")
+            .appendingPathComponent("Library/LaunchAgents/ai.aurotrone.mac.plist")
     }
 
     private let plistURL: URL
@@ -197,11 +197,11 @@ final class LaunchAgentManager {
     {
         var environment = ["PATH": preferredPaths.joined(separator: ":")]
         for key in ["AUROTRONE_CONFIG_PATH", "AUROTRONE_STATE_DIR"] {
-            environment[key] = OEnv.path(key)
+            environment[key] = AurotroneEnv.path(key)
         }
         let plist: [String: Any] = [
-            "Label": "ai.o.mac",
-            "ProgramArguments": ["\(bundlePath)/Contents/MacOS/O"],
+            "Label": "ai.aurotrone.mac",
+            "ProgramArguments": ["\(bundlePath)/Contents/MacOS/Aurotrone"],
             "WorkingDirectory": FileManager().homeDirectoryForCurrentUser.path,
             "RunAtLoad": true,
             "EnvironmentVariables": environment,

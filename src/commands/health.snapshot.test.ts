@@ -186,7 +186,7 @@ function createIMessageHealthPlugin(): HealthTestPlugin {
       probeAccount: async () => ({
         ok: false,
         error:
-          "imsg cannot access /Users/alice/Library/Messages/chat.db. Grant Full Disk Access to the Gateway/launcher process and restart Gateway. privateApi=/tmp/o/private.sock",
+          "imsg cannot access /Users/alice/Library/Messages/chat.db. Grant Full Disk Access to the Gateway/launcher process and restart Gateway. privateApi=/tmp/aurotrone/private.sock",
         privateApi: {
           rpcCommand: "imsg rpc --json",
           diagnostics: "sensitive transport details",
@@ -214,7 +214,7 @@ describe("collectGatewayHealthSnapshot", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     sessionStorePath = path.join(
-      tempDirs.make("o-health-snapshot-sessions-"),
+      tempDirs.make("aurotrone-health-snapshot-sessions-"),
       "sessions.json",
     );
     setActiveDegradedPlugins([]);

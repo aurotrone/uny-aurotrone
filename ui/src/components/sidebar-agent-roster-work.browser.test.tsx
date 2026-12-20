@@ -157,7 +157,7 @@ it("keeps one pinned row and the session body across roster and chip mode change
   await waitForSolid(() => expect(sidebar.querySelector("[data-agent-group]")).not.toBeNull());
   const body = sidebar.querySelector(".sidebar-shell__body");
   expect(body).not.toBeNull();
-  const initialRoster = sidebar.querySelector("o-sidebar-agent-roster");
+  const initialRoster = sidebar.querySelector("aurotrone-sidebar-agent-roster");
   sidebar.sidebarEntries = ["session:agent:main:pinned"];
   const expectRows = () => {
     expect(sidebar.querySelectorAll('[data-session-section="pinned"]')).toHaveLength(1);
@@ -170,7 +170,7 @@ it("keeps one pinned row and the session body across roster and chip mode change
     await settleRoster(sidebar);
     await waitForSolid(expectRows);
     expect(sidebar.querySelector(".sidebar-shell__body")).toBe(body);
-    expect(Boolean(sidebar.querySelector("o-sidebar-agent-roster"))).toBe(mode === "roster");
+    expect(Boolean(sidebar.querySelector("aurotrone-sidebar-agent-roster"))).toBe(mode === "roster");
   }
   expect(initialRoster?.isConnected).toBe(false);
 });

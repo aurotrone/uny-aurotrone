@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { resolveManifestContractOwnerPluginId } from "../plugins/plugin-registry.js";
 import {
@@ -38,9 +38,9 @@ function hasProviderOverrides(overrides: CommandSecretProviderOverrides | undefi
 }
 
 function applyProviderOverridesToConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: CommandSecretProviderOverrides | undefined,
-): OConfig {
+): AurotroneConfig {
   if (!hasProviderOverrides(overrides)) {
     return config;
   }
@@ -62,7 +62,7 @@ function pluginIdFromRuntimeWebPath(path: string): string | undefined {
 }
 
 function isProviderOverridePath(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   path: string;
   providerOverrides: CommandSecretProviderOverrides | undefined;
 }): boolean {
@@ -91,8 +91,8 @@ function isProviderOverridePath(params: {
 }
 
 function restoreInactiveWebCommandSecretTargets(params: {
-  sourceConfig: OConfig;
-  resolvedConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  resolvedConfig: AurotroneConfig;
   targetIds: ReadonlySet<string>;
   inactiveRefPaths: string[];
   isInactivePath: (path: string) => boolean;
@@ -117,8 +117,8 @@ function restoreInactiveWebCommandSecretTargets(params: {
 }
 
 async function resolveForcedActiveCommandSecretTargets(params: {
-  sourceConfig: OConfig;
-  resolvedConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  resolvedConfig: AurotroneConfig;
   targetIds: ReadonlySet<string>;
   allowedPaths?: ReadonlySet<string>;
   forcedActivePaths?: ReadonlySet<string>;

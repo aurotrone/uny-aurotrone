@@ -1,11 +1,11 @@
 import type {
-  OConfig,
+  AurotroneConfig,
   TelegramInlineButtonsScope,
-} from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { inspectTelegramAccount } from "./account-inspect.js";
 import { listTelegramAccountIds } from "./accounts.js";
 
@@ -41,7 +41,7 @@ export function resolveTelegramInlineButtonsScopeFromCapabilities(
 }
 
 export function resolveTelegramInlineButtonsScope(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): TelegramInlineButtonsScope {
   const account = inspectTelegramAccount({ cfg: params.cfg, accountId: params.accountId });
@@ -49,7 +49,7 @@ export function resolveTelegramInlineButtonsScope(params: {
 }
 
 export function isTelegramInlineButtonsEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): boolean {
   const accountIds = params.accountId ? [params.accountId] : listTelegramAccountIds(params.cfg);

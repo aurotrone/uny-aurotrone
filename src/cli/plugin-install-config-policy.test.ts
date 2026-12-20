@@ -88,10 +88,10 @@ it.each([
   ["file:", true],
 ] as const)("uses local recovery metadata through %s", (prefix, allowed) => {
   catalog();
-  const dir = tempDirs.make("o-local-recovery-");
+  const dir = tempDirs.make("aurotrone-local-recovery-");
   for (const [name, value] of Object.entries({
     "package.json": { aurotrone: { install: { allowInvalidConfigRecovery: allowed } } },
-    "o.plugin.json": { id: "local-demo", configSchema: { type: "object" } },
+    "aurotrone.plugin.json": { id: "local-demo", configSchema: { type: "object" } },
   })) {
     fs.writeFileSync(path.join(dir, name), JSON.stringify(value));
   }
@@ -128,7 +128,7 @@ it.skipIf(process.platform === "win32")(
       JSON.stringify({ aurotrone: { install: { allowInvalidConfigRecovery: true } } }),
     );
     fs.writeFileSync(
-      path.join(dir, "o.plugin.json"),
+      path.join(dir, "aurotrone.plugin.json"),
       JSON.stringify({ id: "local-demo", configSchema: { type: "object" } }),
     );
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(root);

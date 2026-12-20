@@ -4,7 +4,7 @@ import { sql } from "kysely";
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-number.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionStateDeletePlan } from "./session-accessor.sqlite-archive-types.js";
 import { planSessionStateDeleteIfUnreferenced } from "./session-accessor.sqlite-delete-snapshot.js";
 import { prepareExactSessionEntryRowReads } from "./session-accessor.sqlite-entry-read.js";
@@ -48,7 +48,7 @@ import { shouldRunModelRunPrune, shouldRunSessionEntryMaintenance } from "./stor
 import type { SessionEntry } from "./types.js";
 
 export function readSessionTranscriptJsonlBytesInDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionIds: readonly string[],
 ): Map<string, number> {
   const rows = executeSqliteQuerySync(
@@ -68,7 +68,7 @@ export function readSessionTranscriptJsonlBytesInDatabase(
   return new Map(rows.map((row) => [row.session_id, sqliteNumber(row.jsonl_bytes)]));
 }
 
-export function refreshSessionPlannerStatisticsInDatabase(database: OAgentDatabase): void {
+export function refreshSessionPlannerStatisticsInDatabase(database: AurotroneAgentDatabase): void {
   if (isPostgresSqlConnection(database.db)) {
     return;
   }
@@ -103,7 +103,7 @@ export function emptySessionEntryMaintenancePlan(): SessionEntryMaintenancePlan 
 }
 
 export function applySessionEntryMaintenanceInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   params: Omit<SessionEntryMaintenanceInput, "preservation">,
   readPreservation: () => SessionMaintenancePreservationSnapshot,
   onArchived?: (sessionKey: string, previous: SessionEntry, current: SessionEntry) => void,
@@ -121,13 +121,13 @@ export function applySessionEntryMaintenanceInDatabase(
 }
 
 type SessionEntryMaintenanceApply = (
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   onArchived?: Parameters<typeof applySessionEntryMaintenanceInDatabase>[3],
   postimages?: SessionEntryWritePostimages,
 ) => SessionEntryMaintenancePlan;
 
 export function prepareSessionEntryMaintenanceInDatabase(
-  reader: Pick<OAgentDatabase, "db">,
+  reader: Pick<AurotroneAgentDatabase, "db">,
   params: Omit<SessionEntryMaintenanceInput, "preservation">,
   readPreservation: () => SessionMaintenancePreservationSnapshot,
   refreshCandidates?: (sessionKeys: readonly string[]) => SessionMaintenancePreservationSnapshot,
@@ -275,7 +275,7 @@ export function prepareSessionEntryMaintenanceInDatabase(
     };
   }
   invalidateSessionEntryMaintenanceAgeFact(reader.db);
-  const readInputs = (database: Pick<OAgentDatabase, "db">) => {
+  const readInputs = (database: Pick<AurotroneAgentDatabase, "db">) => {
     const db = getSessionKysely(database.db);
     const rows = executeSqliteQuerySync(
       database.db,

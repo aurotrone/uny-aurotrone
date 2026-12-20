@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import * as configFlow from "../commands/doctor-config-flow.js";
 import { loadGatewayStartupConfigSnapshot } from "../gateway/server-startup-config-helpers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   runInitialConfigWriteHealth,
   runWriteConfigHealth,
@@ -24,7 +24,7 @@ useDoctorHealthFixture();
 it.each([false, true])(
   "repairs state while leaving config edits external (invalid=%s)",
   async (invalid) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         scenario: "minimal",
         env: { AUROTRONE_CONFIG_READONLY: "1", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
@@ -44,7 +44,7 @@ it.each([false, true])(
         fs.chmodSync(state.configPath, 0o444);
         fs.mkdirSync(state.workspaceDir, { recursive: true });
         fs.writeFileSync(
-          path.join(state.workspaceDir, "o-workspace-state.json"),
+          path.join(state.workspaceDir, "aurotrone-workspace-state.json"),
           JSON.stringify({ version: 1, setupCompletedAt: "2026-07-15T00:00:00.000Z" }),
         );
         const configSpy = vi

@@ -3,13 +3,13 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
-import { FsSafeError, root as fsRoot } from "o/plugin-sdk/security-runtime";
+import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asNullableRecord,
   normalizeOptionalString,
   normalizeSingleOrTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { walkMemoryWikiDirectory } from "./bounded-walk.js";
 import { compileMemoryWikiVault } from "./compile.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";

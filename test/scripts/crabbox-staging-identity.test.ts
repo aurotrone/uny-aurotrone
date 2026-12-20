@@ -72,7 +72,7 @@ const posixIt = it.skipIf(process.platform === "win32");
 let repository: string;
 let root: string;
 beforeAll(() => {
-  root = temporary.make("o-staging-identity-");
+  root = temporary.make("aurotrone-staging-identity-");
   repository = join(root, "repository");
   mkdirSync(repository);
   const initialized = spawnSync("git", ["init", "--quiet", "--template=", repository], {
@@ -103,7 +103,7 @@ afterEach(() => {
 });
 
 function stage(legacy = false) {
-  const syncRoot = temporary.make("o-staging-identity-copy-");
+  const syncRoot = temporary.make("aurotrone-staging-identity-copy-");
   const owner = createMirrorStaging(syncRoot, repository)!;
   expect(owner).toBeDefined();
   mkdirSync(join(owner.staging.payload, "source"));
@@ -140,7 +140,7 @@ async function command(syncRoot: string, args: string[]) {
 }
 
 posixIt("persists a newly available UUID during ordinary capsule preparation", async () => {
-  const syncRoot = temporary.make("o-staging-identity-capsule-");
+  const syncRoot = temporary.make("aurotrone-staging-identity-capsule-");
   injected.volume = undefined;
   const owner = createStaging(syncRoot, repository);
   mkdirSync(join(owner.payload, "source"));
@@ -270,7 +270,7 @@ posixIt.each(["recorded", "receipt-only", "empty-slot"])(
       reason: "fixture interrupted disposal",
     });
     injected.beforeRemove = undefined;
-    const disposalPath = join(f.syncRoot, "o-crabbox-sync-disposal-" + f.receipt.id);
+    const disposalPath = join(f.syncRoot, "aurotrone-crabbox-sync-disposal-" + f.receipt.id);
     const disposal = JSON.parse(readFileSync(disposalPath, "utf8"));
     const legacyReceipt = disposal.receipt;
     delete legacyReceipt.identityRecordedAtNs;

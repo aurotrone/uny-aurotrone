@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import {
   discoverAuthStorageFacts,
@@ -37,8 +37,8 @@ function writeModelsJson(agentDir: string, modelId: string): void {
 
 describe("discoverModels", () => {
   it("uses a directory-independent source label for lifecycle-captured catalogs", async () => {
-    const firstAgentDir = tempDirs.make("o-agent-models-first-");
-    const secondAgentDir = tempDirs.make("o-agent-models-second-");
+    const firstAgentDir = tempDirs.make("aurotrone-agent-models-first-");
+    const secondAgentDir = tempDirs.make("aurotrone-agent-models-second-");
     const createRegistry = async (agentDir: string) =>
       discoverModelsFromCapturedSources(
         (await discoverAuthStorageFacts(agentDir, { skipCredentials: true })).authStorage,
@@ -59,7 +59,7 @@ describe("discoverModels", () => {
   });
 
   it("clears cached find results when the agent model registry refreshes", async () => {
-    const agentDir = tempDirs.make("o-agent-models-");
+    const agentDir = tempDirs.make("aurotrone-agent-models-");
     writeModelsJson(agentDir, "old-model");
     const { authStorage } = await discoverAuthStorageFacts(agentDir, { skipCredentials: true });
     const registry = await discoverModelsAsync(authStorage, agentDir, { normalizeModels: false });
@@ -77,7 +77,7 @@ describe("discoverModels", () => {
   });
 
   it("preserves authored OpenAI Completions while normalizing models.json entries", async () => {
-    const agentDir = tempDirs.make("o-agent-models-");
+    const agentDir = tempDirs.make("aurotrone-agent-models-");
     const provider = {
       baseUrl: "https://api.openai.com/v1",
       api: "openai-completions" as const,
@@ -87,7 +87,7 @@ describe("discoverModels", () => {
       path.join(agentDir, "models.json"),
       JSON.stringify({ providers: { openai: { ...provider, apiKey: "sk-test" } } }),
     );
-    const config = { models: { providers: { openai: provider } } } as unknown as OConfig;
+    const config = { models: { providers: { openai: provider } } } as unknown as AurotroneConfig;
     const { authStorage } = await discoverAuthStorageFacts(agentDir, { skipCredentials: true });
     const registry = await discoverModelsAsync(authStorage, agentDir, { config });
 

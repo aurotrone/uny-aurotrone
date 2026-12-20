@@ -74,7 +74,7 @@ it("updates a mounted inline invocation without rendering the pane or disturbing
       {
         ...nativeHistoryMessage(201, "Run the evidence commands."),
         timestamp: startedAt - 1,
-        __o: { id: "current-user", seq: 201, runId },
+        __aurotrone: { id: "current-user", seq: 201, runId },
       },
     ],
     sessionId: row.sessionId,

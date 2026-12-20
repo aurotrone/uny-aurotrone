@@ -691,7 +691,7 @@
   .chat-pr-menu--drill.oc-menu {
     border-radius: max(
       var(--menu-radius),
-      calc(var(--radius-xl) * var(--o-corner-radius-scale))
+      calc(var(--radius-xl) * var(--aurotrone-corner-radius-scale))
     );
     corner-shape: superellipse(1.5);
   }

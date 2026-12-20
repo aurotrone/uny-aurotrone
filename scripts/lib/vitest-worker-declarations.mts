@@ -128,8 +128,8 @@ export const vitestWorkerDeclarationEntries = {
     "extensions/memory-core/src/memory-forget-fault-entrypoint.test-support.ts",
   "extensions/memory-core/memory-forget-planning-observer-entrypoint.test-support":
     "extensions/memory-core/src/memory-forget-planning-observer-entrypoint.test-support.ts",
-  "state/o-agent-worker-store.runtime.test-support":
-    "src/state/o-agent-worker-store.runtime.test-support.ts",
+  "state/aurotrone-agent-worker-store.runtime.test-support":
+    "src/state/aurotrone-agent-worker-store.runtime.test-support.ts",
   "cli/update-cli/update-command-legacy-finalize-entrypoint.test-support":
     "src/cli/update-cli/update-command-legacy-finalize-entrypoint.test-support.ts",
   "cli/update-cli/update-command-migrated-fixture-entrypoint.test-support":
@@ -194,11 +194,11 @@ export const vitestWorkerDeclarationEntries = {
     "src/skills/library/persistence-runtime.test-support.ts",
   "snapshot/git-backup-command-runtime.test-support":
     "src/snapshot/git-backup-command-runtime.test-support.ts",
-  "state/o-state-lease-runtime.test-support":
-    "src/state/o-state-lease-runtime.test-support.ts",
+  "state/aurotrone-state-lease-runtime.test-support":
+    "src/state/aurotrone-state-lease-runtime.test-support.ts",
   "transcripts/library-timezone-runtime.test-support":
     "src/transcripts/library-timezone-runtime.test-support.ts",
-  "state/o-agent-db-module-identity-runtime.test-support":
-    "src/state/o-agent-db-module-identity-runtime.test-support.ts",
+  "state/aurotrone-agent-db-module-identity-runtime.test-support":
+    "src/state/aurotrone-agent-db-module-identity-runtime.test-support.ts",
   "tui/tui-pty-runtime-test-support": "src/tui/tui-pty-runtime-test-support.ts",
 };

@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isDiagnosticsEnabled,
   setDiagnosticsEnabledForProcess,
@@ -43,7 +43,7 @@ export function createGatewayDiagnosticsConfigurator(params: {
       }
     },
   });
-  return (config: OConfig) => {
+  return (config: AurotroneConfig) => {
     if (params.isClosing()) {
       return;
     }

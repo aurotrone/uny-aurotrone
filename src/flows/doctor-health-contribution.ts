@@ -268,7 +268,7 @@ export function showDoctorHealthSummary(
       ctx.runtime.log(`  Next step: ${finding.fixHint}`);
     }
     ctx.runtime.log(
-      `  Docs: ${finding.docsUrl ?? "https://docs.o.ai/cli/doctor/running#understanding-findings"}`,
+      `  Docs: ${finding.docsUrl ?? "https://docs.aurotrone.ai/cli/doctor/running#understanding-findings"}`,
     );
   }
 }

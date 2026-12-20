@@ -54,7 +54,7 @@ export function validateQualificationBaselinePolicy(request, policy) {
     !extended &&
     policy.oldestSupportedBaseline !== null &&
     compareReleaseVersions(policy.oldestSupportedBaseline, policy.candidateVersion) < 0 &&
-    !baselines.upgradeSurvivorBaselines.includes("o@" + policy.oldestSupportedBaseline)
+    !baselines.upgradeSurvivorBaselines.includes("aurotrone@" + policy.oldestSupportedBaseline)
   ) {
     throw new Error("Frozen baselines omit the candidate-owned oldest-supported baseline");
   }

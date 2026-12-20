@@ -6,7 +6,7 @@ import { getChannelPlugin } from "../channels/plugins/index.js";
 import { resolveThreadBindingSpawnPolicy } from "../channels/thread-bindings-policy.js";
 import { resolveChannelCapabilities } from "../config/channel-capabilities.js";
 import type { SessionDeliveryState } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../utils/message-channel-constants.js";
 import { normalizeMessageChannel } from "../utils/message-channel-normalize.js";
 import {
@@ -42,7 +42,7 @@ function mergeRuntimeCapabilities(
 }
 
 export function collectRuntimeChannelCapabilities(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
   requester?: SpawnRequesterConversationSource;

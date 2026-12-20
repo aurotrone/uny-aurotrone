@@ -12,7 +12,7 @@ import { useContextEngineAttemptHarness } from "./attempt-context-engine.test-su
 const { hoisted, runAttempt } = useContextEngineAttemptHarness("agent:main:inventory-retired");
 
 async function attemptFailure(buildTools: () => Promise<unknown>) {
-  hoisted.createOCodingToolsMock.mockImplementation(buildTools as never);
+  hoisted.createAurotroneCodingToolsMock.mockImplementation(buildTools as never);
   return await runAttempt({ attemptOverrides: { disableTools: false, trigger: "user" } }).then(
     () => undefined,
     (error: unknown) => error,

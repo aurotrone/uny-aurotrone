@@ -28,10 +28,10 @@ function createAliasedPlugin() {
   const alias = path.join(parent, "alias");
   fs.mkdirSync(root, { recursive: true });
   fs.symlinkSync(projects, alias, process.platform === "win32" ? "junction" : "dir");
-  const manifestPath = path.join(root, "o.plugin.json");
+  const manifestPath = path.join(root, "aurotrone.plugin.json");
   const contents = JSON.stringify({ id: "demo", configSchema: { type: "object" } });
   writeArtifacts(root, {
-    "o.plugin.json": contents,
+    "aurotrone.plugin.json": contents,
     "package.json": { name: "@fixture/demo", aurotrone: { extensions: ["./index.js"] } },
     "index.js": 'throw new Error("metadata executed runtime");',
   });
@@ -94,7 +94,7 @@ it("repairs persisted empty hashes through the supported registry refresh", asyn
   };
   const broken = freshCache(() => loadInstalledPluginIndex({ ...params, installRecords: {} }));
   for (const plugin of broken.plugins) {
-    plugin.manifestPath = path.join(fixture.roots.alias, "o.plugin.json");
+    plugin.manifestPath = path.join(fixture.roots.alias, "aurotrone.plugin.json");
     plugin.manifestHash = "";
     delete plugin.manifestFile;
   }

@@ -4,9 +4,9 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
 import {
   decodeLocalWorkspaceSourcePathSet,
   decodeLocalWorkspaceTree,
@@ -46,7 +46,7 @@ export function prepareLocalWorkspaceContentInDatabase(
 ): number {
   if (!tableExists(db, packs)) {
     // sqlite-allow-raw -- Canonical first-use schema admission for the existing workspace feature.
-    db.exec(getOStateFeatureSchemaSql("local_workspace_projections"));
+    db.exec(getAurotroneStateFeatureSchemaSql("local_workspace_projections"));
   }
   const epoch = currentLocalWorkspaceSweepEpoch(db);
   if (preparation.packs?.length) {

@@ -1,11 +1,11 @@
-import type { AnyAgentTool } from "o/plugin-sdk/agent-harness";
-import { wrapToolWithBeforeToolCallHook } from "o/plugin-sdk/agent-harness-runtime";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
+import { wrapToolWithBeforeToolCallHook } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   installCodexToolResultMiddleware,
-  installOOwnedToolHooks,
-  resetOOwnedToolHooks,
+  installAurotroneOwnedToolHooks,
+  resetAurotroneOwnedToolHooks,
   textToolResult,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { toCodexDynamicToolProtocolResponse } from "./dynamic-tool-execution.js";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
@@ -17,10 +17,10 @@ const frame = { threadId: "thread-1", turnId: "turn-1", callId, namespace: null 
 
 function toolFixture(
   result: ReturnType<typeof textToolResult> | Error,
-  hookOptions: Parameters<typeof installOOwnedToolHooks>[0] = {},
+  hookOptions: Parameters<typeof installAurotroneOwnedToolHooks>[0] = {},
   { name = "exec", providedContext = hookContext, wrapped = false } = {},
 ) {
-  const hooks = installOOwnedToolHooks(hookOptions);
+  const hooks = installAurotroneOwnedToolHooks(hookOptions);
   const execute = vi.fn(async () => {
     if (result instanceof Error) {
       throw result;
@@ -59,7 +59,7 @@ function expectExecuteCall(execute: unknown, params: Record<string, unknown>) {
   expect(execute).toHaveBeenNthCalledWith(1, callId, params, expect.any(AbortSignal), undefined);
 }
 
-afterEach(resetOOwnedToolHooks);
+afterEach(resetAurotroneOwnedToolHooks);
 
 it("wraps dynamic tools with hooks and runs result middleware before the after hook", async () => {
   const mergedParams = { command: "status", mode: "safe" };

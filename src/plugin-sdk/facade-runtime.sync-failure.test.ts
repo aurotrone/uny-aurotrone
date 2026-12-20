@@ -15,7 +15,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("does not replay failed activation initialization", () => {
   const code = "MODULE_NOT_FOUND";
-  const root = tempDirs.make("o-facade-initialization-");
+  const root = tempDirs.make("aurotrone-facade-initialization-");
   const sidecar = path.join(root, "activation.cjs");
   const marker = path.join(root, "evaluations.txt");
   const message = "activation dependency failed during evaluation";

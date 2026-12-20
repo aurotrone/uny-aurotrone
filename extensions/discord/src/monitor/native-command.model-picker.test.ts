@@ -1,15 +1,15 @@
 import path from "node:path";
 import { ChannelType } from "discord-api-types/v10";
-import * as commandRegistryModule from "o/plugin-sdk/command-auth-native";
-import type { ChatCommandDefinition } from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ModelsRuntimeChoice } from "o/plugin-sdk/models-provider-runtime";
-import * as runtimeConfigSnapshotModule from "o/plugin-sdk/runtime-config-snapshot";
-import * as sessionStoreRuntime from "o/plugin-sdk/session-store-runtime";
-import type * as SessionTranscriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import * as commandTextModule from "o/plugin-sdk/text-utility-runtime";
+import * as commandRegistryModule from "aurotrone/plugin-sdk/command-auth-native";
+import type { ChatCommandDefinition } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ModelsRuntimeChoice } from "aurotrone/plugin-sdk/models-provider-runtime";
+import * as runtimeConfigSnapshotModule from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as sessionStoreRuntime from "aurotrone/plugin-sdk/session-store-runtime";
+import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import * as commandTextModule from "aurotrone/plugin-sdk/text-utility-runtime";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { parseCustomId } from "../internal/components.base.js";
 import { serializePayload, type MessagePayload } from "../internal/discord.js";
@@ -33,13 +33,13 @@ import { nativeCommandContext } from "./native-command.dispatch.test-support.js"
 import { createMockCommandInteraction } from "./native-command.test-helpers.js";
 import { createNoopThreadBindingManager, type ThreadBindingManager } from "./thread-bindings.js";
 
-vi.mock("o/plugin-sdk/runtime-env", { spy: true });
+vi.mock("aurotrone/plugin-sdk/runtime-env", { spy: true });
 
 const hostSdk = vi.hoisted(() => ({
   recordDeliveredCommandExchange: vi.fn(async () => ({ ok: true })),
 }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SessionTranscriptRuntime>()),
   recordDeliveredCommandExchange: hostSdk.recordDeliveredCommandExchange,
 }));
@@ -64,11 +64,11 @@ let tempDir: string;
 let context: ModelPickerContext;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeOAgentDatabasesAsync(sessionRoot);
+    await closeAurotroneAgentDatabasesAsync(sessionRoot);
     cleanup();
   });
 });
-const sessionRoot = tempDirs.make("o-discord-model-picker-");
+const sessionRoot = tempDirs.make("aurotrone-discord-model-picker-");
 
 function createModelsProviderData(
   entries: Record<string, string[]> = {
@@ -83,7 +83,7 @@ function createModelPickerContext(): ModelPickerContext {
   const cfg = {
     session: { store: path.join(tempDir, "sessions.json") },
     channels: { discord: { dmPolicy: "open", dm: { enabled: true } } },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 
   return {
     ...nativeCommandContext(cfg),
@@ -226,7 +226,7 @@ function mockPickerData(data = createModelsProviderData()) {
   return vi.spyOn(modelPickerModule, "loadDiscordModelPickerData").mockResolvedValue(data);
 }
 
-function mockRuntimeConfig(cfg: OConfig | null) {
+function mockRuntimeConfig(cfg: AurotroneConfig | null) {
   vi.spyOn(runtimeConfigSnapshotModule, "getRuntimeConfigSnapshot").mockReturnValue(cfg);
   vi.spyOn(runtimeConfigSnapshotModule, "getRuntimeConfigSourceSnapshot").mockReturnValue(cfg);
 }
@@ -398,7 +398,7 @@ it("defers owner picker interactions before loading model data", async () => {
 });
 
 it("uses the hot-reloaded runtime config when old components reset to default", async () => {
-  (context.cfg as { agents?: OConfig["agents"] }).agents = {
+  (context.cfg as { agents?: AurotroneConfig["agents"] }).agents = {
     defaults: { model: { primary: "openai/gpt-5.5" }, models: { "openai/gpt-5.5": {} } },
   };
   const runtimeCfg = {
@@ -409,7 +409,7 @@ it("uses the hot-reloaded runtime config when old components reset to default", 
         models: { "openai/gpt-5.5": {}, "openai/gpt-4.1": {} },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
   mockRuntimeConfig(runtimeCfg);
 
   const staleData = createModelsProviderData({ openai: ["gpt-5.5"] });

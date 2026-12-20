@@ -1,17 +1,17 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   createAssistantMessageEventStream,
   streamSimple,
   type Model,
   type SimpleStreamOptions,
   type Usage,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import {
   capturePluginRegistration,
   registerSingleProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import plugin from "./index.js";
 

@@ -45,7 +45,7 @@ export function lastUserMessageIndex(messages: unknown[], beforeIndex = messages
 }
 
 export function steerTargetRunId(message: unknown): string | undefined {
-  const metadata = asNullableRecord(asNullableRecord(message)?.["__o"]);
+  const metadata = asNullableRecord(asNullableRecord(message)?.["__aurotrone"]);
   return normalizeOptionalString(metadata?.steerTargetRunId);
 }
 

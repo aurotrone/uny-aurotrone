@@ -5,7 +5,7 @@ import {
   collectNestedErrorCandidates,
   extractErrorCode,
 } from "@aurotrone/normalization-core/error-coercion";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { classifyGatewayStorageFailure } from "../infra/sqlite-error-diagnostics.js";
@@ -14,12 +14,12 @@ import type { PreparedAgentDatabaseMigrationDiscovery } from "../infra/state-mig
 import { DoctorUnreadableStateDatabaseError } from "../infra/state-repair-message.js";
 import { isUpdateRehearsalReadOnlyPath } from "../infra/update-rehearsal-paths.js";
 import { shellEscape } from "../shared/shell-quote.js";
-import type { ODatabaseSchemaPreflight } from "../state/o-database-preflight.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { BackupSqliteSnapshotFact } from "./backup-resource-inventory.js";
 import { resolveRelativeSessionStoreMigrationTargets } from "./doctor-relative-session-store-paths.js";
 
-export type DoctorDatabasePreflight = ODatabaseSchemaPreflight & {
+export type DoctorDatabasePreflight = AurotroneDatabaseSchemaPreflight & {
   verifiedSnapshots?: readonly BackupSqliteSnapshotFact[];
   agentDatabaseMigrationDiscovery?: PreparedAgentDatabaseMigrationDiscovery;
   agentDatabaseRecoveryConfigValid?: boolean;
@@ -40,7 +40,7 @@ export function diagnoseDoctorStateStorageFailure(error: unknown): Error | undef
   ) {
     return undefined;
   }
-  const databasePath = resolveOStateSqlitePath();
+  const databasePath = resolveAurotroneStateSqlitePath();
   let target = databasePath;
   try {
     for (target of resolveSqliteDatabaseFilePaths(databasePath)) {
@@ -75,7 +75,7 @@ export function diagnoseDoctorStateStorageFailure(error: unknown): Error | undef
 export async function prepareDoctorDatabasePreflight(
   options: {
     scope?: "state";
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     verifyCurrentSchemaShape?: boolean;
     preserveSourceArtifacts?: true;
     skipCorruptAgentStores?: true;
@@ -86,7 +86,7 @@ export async function prepareDoctorDatabasePreflight(
     await readConfigSnapshotForEngineSelection();
   }
   const { scope, preserveSourceArtifacts } = options;
-  const databasePreflight = await import("../state/o-database-preflight.js");
+  const databasePreflight = await import("../state/aurotrone-database-preflight.js");
   const [
     { createConfigIO },
     targets,
@@ -96,7 +96,7 @@ export async function prepareDoctorDatabasePreflight(
     import("../config/io.js"),
     import("../config/sessions/targets.js"),
     import("../agents/agent-scope-config.js"),
-    import("../state/o-state-db-doctor-schema.js"),
+    import("../state/aurotrone-state-db-doctor-schema.js"),
   ]);
   const snapshot =
     scope === "state" || options.cfg
@@ -109,7 +109,7 @@ export async function prepareDoctorDatabasePreflight(
   const cfg =
     scope === "state" ? undefined : (options.cfg ?? snapshot?.sourceConfig ?? snapshot?.config);
   let agentDatabaseMigrationDiscovery: PreparedAgentDatabaseMigrationDiscovery | undefined;
-  const databaseSchemas = await databasePreflight.preflightODatabaseSchemas({
+  const databaseSchemas = await databasePreflight.preflightAurotroneDatabaseSchemas({
     env: process.env,
     scope,
     openStateSchemaReadAdmission: openDoctorStateSchemaReadAdmission,
@@ -121,7 +121,7 @@ export async function prepareDoctorDatabasePreflight(
           configuredAgentDatabaseTargets: (registered) => [
             ...listAgentIds(cfg).map((agentId) => ({
               agentId,
-              path: path.join(resolveAgentDir(cfg, agentId), "o-agent.sqlite"),
+              path: path.join(resolveAgentDir(cfg, agentId), "aurotrone-agent.sqlite"),
             })),
             ...resolveRelativeSessionStoreMigrationTargets(cfg, process.env, registered).filter(
               (target) => !isUpdateRehearsalReadOnlyPath(target.path, process.env),
@@ -137,7 +137,7 @@ export async function prepareDoctorDatabasePreflight(
       : {}),
   });
   if (databaseSchemas.incompatible.length > 0) {
-    throw new databasePreflight.ODatabaseSchemaPreflightError(databaseSchemas.incompatible, {
+    throw new databasePreflight.AurotroneDatabaseSchemaPreflightError(databaseSchemas.incompatible, {
       operation: "doctor",
     });
   }
@@ -148,7 +148,7 @@ export async function prepareDoctorDatabasePreflight(
     throw new DoctorUnreadableStateDatabaseError(
       unreadableStateDatabase.path,
       unreadableStateDatabase.reason,
-      { cause: databasePreflight.getODatabaseReadinessFailure(unreadableStateDatabase) },
+      { cause: databasePreflight.getAurotroneDatabaseReadinessFailure(unreadableStateDatabase) },
     );
   }
   return {

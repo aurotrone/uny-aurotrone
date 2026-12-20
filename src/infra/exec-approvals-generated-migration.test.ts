@@ -1,7 +1,7 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { listSqliteSidecars } from "../test-utils/store-snapshot.test-support.js";
 import { applyAllowAlwaysDecision } from "./exec-approvals-allow-always.js";
@@ -59,9 +59,9 @@ it("reapproval replaces obsolete grants for the same executable", () => {
 });
 
 it("removes inactive generated grants without changing manual or cwd-bound rules", async () => {
-  await withTestDir({ prefix: "o-exec-approval-migration-" }, async (home) => {
+  await withTestDir({ prefix: "aurotrone-exec-approval-migration-" }, async (home) => {
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     try {
       const file = mainFile([
@@ -86,7 +86,7 @@ it("removes inactive generated grants without changing manual or cwd-bound rules
         expect.objectContaining({ pattern: "=node-command:marker", source: "allow-always" }),
       ]);
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       execApprovalsStoreTesting.reset();
       vi.unstubAllEnvs();
     }
@@ -94,14 +94,14 @@ it("removes inactive generated grants without changing manual or cwd-bound rules
 });
 
 it("reads before writing: a store without obsolete grants is not opened for writing", async () => {
-  await withTestDir({ prefix: "o-exec-approval-clean-" }, async (home) => {
+  await withTestDir({ prefix: "aurotrone-exec-approval-clean-" }, async (home) => {
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     try {
       saveExecApprovals(mainFile([generated("/usr/bin/git", current)]));
-      closeOStateDatabaseForTest();
-      const holder = new DatabaseSync(path.join(home, ".aurotrone", "state", "o.sqlite"));
+      closeAurotroneStateDatabaseForTest();
+      const holder = new DatabaseSync(path.join(home, ".aurotrone", "state", "aurotrone.sqlite"));
       holder.exec("BEGIN IMMEDIATE");
       try {
         expect(countStoredObsoleteGeneratedExecApprovals()).toBe(0);
@@ -111,7 +111,7 @@ it("reads before writing: a store without obsolete grants is not opened for writ
         holder.close();
       }
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       execApprovalsStoreTesting.reset();
       vi.unstubAllEnvs();
     }
@@ -119,25 +119,25 @@ it("reads before writing: a store without obsolete grants is not opened for writ
 });
 
 it("goes straight to the write transaction for a store no connection holds, leaving no sidecars", async () => {
-  await withTestDir({ prefix: "o-exec-approval-unheld-" }, async (home) => {
+  await withTestDir({ prefix: "aurotrone-exec-approval-unheld-" }, async (home) => {
     const stateDir = path.join(home, ".aurotrone");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     try {
       saveExecApprovals(mainFile([generated("/usr/bin/git", current)]));
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(listSqliteSidecars(stateDir)).toEqual([]);
 
       expect(repairObsoleteGeneratedExecApprovals()).toBe(0);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
 
       expect(listSqliteSidecars(stateDir)).toEqual([]);
       expect(loadExecApprovalsReadOnly().agents?.main?.allowlist).toEqual([
         expect.objectContaining(generated("/usr/bin/git", current)),
       ]);
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       execApprovalsStoreTesting.reset();
       vi.unstubAllEnvs();
     }

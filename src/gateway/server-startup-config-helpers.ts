@@ -25,7 +25,7 @@ import {
 } from "../config/resolution-facts.js";
 import { applyConfigOverrides } from "../config/runtime-overrides.js";
 import type { GatewayAuthConfig, GatewayTailscaleConfig } from "../config/types.gateway.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import {
@@ -155,7 +155,7 @@ export async function loadGatewayStartupConfigSnapshot(params: {
   };
 }
 
-export function hasActiveGatewayAuthSecretRef(config: OConfig): boolean {
+export function hasActiveGatewayAuthSecretRef(config: AurotroneConfig): boolean {
   const states = evaluateGatewayAuthSurfaceStates({
     config,
     defaults: config.secrets?.defaults,
@@ -167,7 +167,7 @@ export function hasActiveGatewayAuthSecretRef(config: OConfig): boolean {
   });
 }
 
-export function assertRuntimeGatewayAuthNotKnownWeak(config: OConfig): void {
+export function assertRuntimeGatewayAuthNotKnownWeak(config: AurotroneConfig): void {
   assertGatewayAuthNotKnownWeak(
     resolveGatewayAuthForConfig({
       config,
@@ -181,7 +181,7 @@ export function assertRuntimeGatewayAuthNotKnownWeak(config: OConfig): void {
 
 export function logGatewayAuthSurfaceDiagnostics(
   prepared: {
-    sourceConfig: OConfig;
+    sourceConfig: AurotroneConfig;
     warnings: Array<{ code: string; path: string; message: string }>;
   },
   logSecrets: GatewayStartupLog,
@@ -210,9 +210,9 @@ export function logGatewayAuthSurfaceDiagnostics(
 }
 
 export function applyGatewayAuthOverridesForStartupPreflight(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: { auth?: GatewayAuthConfig; tailscale?: GatewayTailscaleConfig },
-): OConfig {
+): AurotroneConfig {
   if (!overrides.auth && !overrides.tailscale) {
     return config;
   }
@@ -276,7 +276,7 @@ export async function prepareGatewayStartupConfig(params: {
     },
     { omitErrorMessage: true },
   );
-  const activateStartupSecrets = async (config: OConfig) => {
+  const activateStartupSecrets = async (config: AurotroneConfig) => {
     if (
       preflightPrepared &&
       isDeepStrictEqual(

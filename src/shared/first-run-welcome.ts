@@ -54,7 +54,7 @@ const welcomeCopy = {
   "pt-BR": {
     title: "Boas-vindas ao Aurotrone",
     intro:
-      "Oi, sou {name}, seu agente do O. Posso ajudar diretamente ou criar outros agentes para você.",
+      "Oi, sou {name}, seu agente do Aurotrone. Posso ajudar diretamente ou criar outros agentes para você.",
     fallback:
       "Você pode conectar aplicativos como Notion, Granola e Dropbox pelo AuroHub. É só me dizer de qual aplicativo você precisa e pedir que eu instale o plugin.",
     question: "Em que posso ajudar?",
@@ -66,7 +66,7 @@ const welcomeCopy = {
   de: {
     title: "Willkommen bei Aurotrone",
     intro:
-      "Hallo, ich bin {name}, dein O-Agent. Ich kann dir direkt helfen oder weitere Agenten für dich erstellen.",
+      "Hallo, ich bin {name}, dein Aurotrone-Agent. Ich kann dir direkt helfen oder weitere Agenten für dich erstellen.",
     fallback:
       "Über AuroHub kannst du Apps wie Notion, Granola und Dropbox verbinden. Sag mir einfach, welches Plugin du brauchst, dann installiere ich es für dich.",
     question: "Wobei kann ich dir helfen?",
@@ -78,7 +78,7 @@ const welcomeCopy = {
   es: {
     title: "Te damos la bienvenida a Aurotrone",
     intro:
-      "Hola, soy {name}, tu agente de O. Puedo ayudarte directamente o crear otros agentes para ti.",
+      "Hola, soy {name}, tu agente de Aurotrone. Puedo ayudarte directamente o crear otros agentes para ti.",
     fallback:
       "Puedes conectar aplicaciones como Notion, Granola y Dropbox a través de AuroHub. Solo tienes que pedirme que instale el plugin que necesites.",
     question: "¿En qué te gustaría que te ayudara?",
@@ -113,7 +113,7 @@ const welcomeCopy = {
   fr: {
     title: "Bienvenue sur Aurotrone",
     intro:
-      "Bonjour, je m’appelle {name}, votre agent O. Je peux vous aider directement ou créer d’autres agents pour vous.",
+      "Bonjour, je m’appelle {name}, votre agent Aurotrone. Je peux vous aider directement ou créer d’autres agents pour vous.",
     fallback:
       "Vous pouvez connecter des applications comme Notion, Granola et Dropbox via AuroHub. Il suffit de me demander d’installer le plugin dont vous avez besoin.",
     question: "Comment puis-je vous aider ?",
@@ -135,7 +135,7 @@ const welcomeCopy = {
   },
   ar: {
     title: "مرحبًا بك في Aurotrone",
-    intro: "مرحبًا، أنا {name}، وكيلك في O. يمكنني مساعدتك مباشرةً أو إنشاء وكلاء آخرين لك.",
+    intro: "مرحبًا، أنا {name}، وكيلك في Aurotrone. يمكنني مساعدتك مباشرةً أو إنشاء وكلاء آخرين لك.",
     fallback:
       "يمكنك ربط تطبيقات مثل Notion وGranola وDropbox عبر AuroHub. ما عليك سوى أن تطلب مني تثبيت الإضافة التي تحتاج إليها.",
     question: "ما الذي تود أن أساعدك فيه؟",
@@ -146,7 +146,7 @@ const welcomeCopy = {
   it: {
     title: "Ti diamo il benvenuto su Aurotrone",
     intro:
-      "Ciao, sono {name}, il tuo agente O. Posso aiutarti direttamente o creare altri agenti per te.",
+      "Ciao, sono {name}, il tuo agente Aurotrone. Posso aiutarti direttamente o creare altri agenti per te.",
     fallback:
       "Puoi collegare app come Notion, Granola e Dropbox tramite AuroHub. Chiedimi pure di installare il plugin che ti serve.",
     question: "In cosa posso aiutarti?",
@@ -170,7 +170,7 @@ const welcomeCopy = {
   uk: {
     title: "Вітаю в Aurotrone",
     intro:
-      "Привіт, я {name}, твій агент в O. Можу допомогти тобі безпосередньо або створити для тебе інших агентів.",
+      "Привіт, я {name}, твій агент в Aurotrone. Можу допомогти тобі безпосередньо або створити для тебе інших агентів.",
     fallback:
       "Через AuroHub можна підключити такі програми, як Notion, Granola та Dropbox. Просто попроси мене встановити потрібний плагін.",
     question: "Із чим тобі допомогти?",
@@ -194,7 +194,7 @@ const welcomeCopy = {
   pl: {
     title: "Witaj w Aurotrone",
     intro:
-      "Cześć, mam na imię {name}. Jestem twoim agentem O. Mogę ci pomóc bezpośrednio lub utworzyć dla ciebie innych agentów.",
+      "Cześć, mam na imię {name}. Jestem twoim agentem Aurotrone. Mogę ci pomóc bezpośrednio lub utworzyć dla ciebie innych agentów.",
     fallback:
       "Przez AuroHub możesz połączyć aplikacje takie jak Notion, Granola i Dropbox. Po prostu poproś mnie o zainstalowanie potrzebnej wtyczki.",
     question: "W czym mogę ci pomóc?",
@@ -228,7 +228,7 @@ const welcomeCopy = {
   nl: {
     title: "Welkom bij Aurotrone",
     intro:
-      "Hoi, ik ben {name}, je O-agent. Ik kan je direct helpen of andere agents voor je maken.",
+      "Hoi, ik ben {name}, je Aurotrone-agent. Ik kan je direct helpen of andere agents voor je maken.",
     fallback:
       "Via AuroHub kun je apps zoals Notion, Granola en Dropbox koppelen. Vraag me gewoon om de plugin te installeren die je nodig hebt.",
     question: "Waar wil je hulp bij?",
@@ -251,7 +251,7 @@ const welcomeCopy = {
   ru: {
     title: "Добро пожаловать в Aurotrone",
     intro:
-      "Здравствуйте, я {name}, ваш агент в O. Я могу помочь вам напрямую или создать для вас других агентов.",
+      "Здравствуйте, я {name}, ваш агент в Aurotrone. Я могу помочь вам напрямую или создать для вас других агентов.",
     fallback:
       "Через AuroHub можно подключить такие приложения, как Notion, Granola и Dropbox. Просто попросите меня установить нужный плагин.",
     question: "С чем вам помочь?",
@@ -263,7 +263,7 @@ const welcomeCopy = {
   sv: {
     title: "Välkommen till Aurotrone",
     intro:
-      "Hej, jag heter {name} och är din O-agent. Jag kan hjälpa dig direkt eller skapa andra agenter åt dig.",
+      "Hej, jag heter {name} och är din Aurotrone-agent. Jag kan hjälpa dig direkt eller skapa andra agenter åt dig.",
     fallback:
       "Via AuroHub kan du ansluta appar som Notion, Granola och Dropbox. Be mig bara installera det insticksprogram du behöver.",
     question: "Vad vill du ha hjälp med?",
@@ -275,7 +275,7 @@ const welcomeCopy = {
   ca: {
     title: "Et donem la benvinguda a Aurotrone",
     intro:
-      "Hola, soc {name}, el teu agent d’O. Puc ajudar-te directament o crear altres agents per a tu.",
+      "Hola, soc {name}, el teu agent d’Aurotrone. Puc ajudar-te directament o crear altres agents per a tu.",
     fallback:
       "Pots connectar aplicacions com Notion, Granola i Dropbox a través de AuroHub. Només cal que em demanis que instal·li el connector que necessitis.",
     question: "En què t’agradaria que t’ajudés?",

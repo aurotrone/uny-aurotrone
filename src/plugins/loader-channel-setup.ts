@@ -1,11 +1,11 @@
 import { mergeChannelPluginSection } from "../channels/plugins/merge-plugin-section.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { isChannelConfigured } from "../config/channel-configured.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ChannelPluginLoadIntent } from "./loader-types.js";
 import { unwrapDefaultModuleExport } from "./module-export.js";
 import type { PluginRuntime } from "./runtime/types.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 type BundledRuntimeChannelRegistration = {
   id?: string;
@@ -91,7 +91,7 @@ export function loadBundledRuntimeChannelPlugin(params: {
 export function resolveSetupChannelRegistration(moduleExport: unknown): {
   plugin?: ChannelPlugin;
   setChannelRuntime?: (runtime: PluginRuntime) => void;
-  registerSetupRuntime?: (api: OPluginApi) => void;
+  registerSetupRuntime?: (api: AurotronePluginApi) => void;
   usesBundledSetupContract?: boolean;
   loadError?: unknown;
 } {
@@ -132,7 +132,7 @@ export function resolveSetupChannelRegistration(moduleExport: unknown): {
           ...(typeof setupEntryRecord.registerSetupRuntime === "function"
             ? {
                 registerSetupRuntime: setupEntryRecord.registerSetupRuntime as (
-                  api: OPluginApi,
+                  api: AurotronePluginApi,
                 ) => void,
               }
             : {}),
@@ -158,7 +158,7 @@ export function resolveSetupChannelRegistration(moduleExport: unknown): {
 export function shouldLoadChannelPluginInSetupRuntime(params: {
   manifestChannels: string[];
   setupSource?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   channelPluginLoadIntent: ChannelPluginLoadIntent;
 }): boolean {

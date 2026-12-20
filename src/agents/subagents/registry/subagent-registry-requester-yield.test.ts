@@ -2,11 +2,11 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { captureOperatorToolGatewayContinuationContext } from "../../../gateway/server-plugin-in-process-dispatch.js";
 import { getAgentEventLifecycleGeneration } from "../../../infra/agent-events.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../../plugins/runtime/gateway-request-scope.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { mergeAcceptedSessionSpawnsForRun } from "../../accepted-session-spawn.js";
 import { createOperationalRunInstanceRef } from "../../operational-run-instance.js";
 import {
@@ -122,9 +122,9 @@ function markYielded(
   });
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(() => state.cleanup());
 
@@ -362,8 +362,8 @@ describe("adoptSubagentRunForRequesterTurnInRuns", () => {
       const before = structuredClone(child);
       const params = adoption(child);
       let current = true;
-      const execute = stateWorker.runOStateWorkerOperation;
-      vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+      const execute = stateWorker.runAurotroneStateWorkerOperation;
+      vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
         async (...args) => {
           await Promise.resolve();
           if (failure === "revoked caller") {
@@ -871,7 +871,7 @@ describe("settleRequesterTurnAfterSessionSpawns", () => {
         calls.push("persist");
       };
       const schedule = vi.fn(() => calls.push("schedule"));
-      const write = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+      const write = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
       expect(await settleRuns(entries, { runs, beforeWrite, schedule })).toBe(true);
       expect(write).toHaveBeenCalledOnce();
       const batchRunIds = entries.map((entry) => entry.runId).toSorted();
@@ -917,7 +917,7 @@ describe("settleRequesterTurnAfterSessionSpawns", () => {
       const original = structuredClone(entry);
       const failure = new Error("sqlite unavailable");
       if (reject) {
-        vi.spyOn(stateWorker, "runOStateWorkerOperation").mockRejectedValueOnce(failure);
+        vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockRejectedValueOnce(failure);
       }
       const settling = settleRuns([entry], {
         requesterYielded: false,

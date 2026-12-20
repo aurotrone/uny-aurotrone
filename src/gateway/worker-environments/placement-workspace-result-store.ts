@@ -1,6 +1,6 @@
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type { WorkerSessionPlacementProjection } from "./placement-read-projection.types.js";
 import { required, type WorkerSessionTurnClaim } from "./placement-record.js";
 import {
@@ -13,7 +13,7 @@ export function createPlacementWorkspaceResultReader(
   runtime: { path: string; instanceId: string },
   read: (ids: readonly string[]) => Promise<WorkerSessionPlacementProjection>,
 ) {
-  const context = captureOStateWorkerContext({ path: runtime.path });
+  const context = captureAurotroneStateWorkerContext({ path: runtime.path });
   const current = (claim: WorkerSessionTurnClaim) => {
     context.admission.assertCurrent();
     return readPlacementWorkspaceResultAuthority(context.admission.identity, claim);
@@ -65,7 +65,7 @@ export function createPlacementWorkspaceResultReader(
     },
     async listPendingWorkspaceResultsAsync(sessionId?: string) {
       context.admission.assertCurrent();
-      const reply = await executeExistingOStateRead(
+      const reply = await executeExistingAurotroneStateRead(
         { path: context.admission.databasePath },
         { type: "workers.placementPendingResults", sessionId },
         { current: true },

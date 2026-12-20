@@ -1,4 +1,4 @@
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import { normalizeMatrixApproverId } from "./approval-ids.js";
 import { getMatrixApprovalApprovers } from "./exec-approvals.js";
 import type { CoreConfig } from "./types.js";

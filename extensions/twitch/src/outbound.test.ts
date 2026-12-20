@@ -1,4 +1,4 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveTwitchAccountContext } from "./config.js";
 import { twitchOutbound } from "./outbound.js";

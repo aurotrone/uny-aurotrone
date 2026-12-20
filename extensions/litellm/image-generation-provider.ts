@@ -1,11 +1,11 @@
 import { isIP } from "node:net";
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
 import {
   createOpenAiCompatibleImageGenerationProvider,
   imageSourceUploadFileName,
   type ImageGenerationProvider,
-} from "o/plugin-sdk/image-generation";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { LITELLM_BASE_URL } from "./onboard.js";
 
 const DEFAULT_SIZE = "1024x1024";

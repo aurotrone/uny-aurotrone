@@ -10,7 +10,7 @@ Session pruning trims **old tool results** from the model's context. It reduces 
 
 <Info>
 Your full history is preserved. Client-side pruning keeps a stable projected view
-in memory and records it in the hidden `o.cache-ttl` transcript marker so
+in memory and records it in the hidden `aurotrone.cache-ttl` transcript marker so
 the same view can be restored after a Gateway restart. Original tool-result
 entries are not rewritten.
 </Info>

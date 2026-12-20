@@ -1,9 +1,9 @@
-import type { MemoryReference, MemoryCitation } from "o/plugin-sdk/memory-host-search";
+import type { MemoryReference, MemoryCitation } from "aurotrone/plugin-sdk/memory-host-search";
 import {
   normalizeLowercaseStringOrEmpty,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { assessClaimFreshness, isClaimContestedStatus } from "./claim-health.js";
 import type {
   MemoryWikiCompiledCacheSnapshot,

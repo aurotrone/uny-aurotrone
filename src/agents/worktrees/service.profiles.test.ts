@@ -40,7 +40,7 @@ describe("repository source profile creation", () => {
   const create = (name: string, profiles: string[], baseRef = "HEAD") =>
     service.create({ repoRoot: repo, name, baseRef, profiles });
   async function expectUnregistered(name: string) {
-    expect(await git(repo, "branch", "--list", `o/${name}`)).toBe("");
+    expect(await git(repo, "branch", "--list", `aurotrone/${name}`)).toBe("");
     expect(await service.listRegistryRecords()).toEqual([]);
   }
   async function profileTarget(destination: string) {
@@ -62,7 +62,7 @@ describe("repository source profile creation", () => {
   }
 
   beforeEach(async () => {
-    const root = roots.make("o-source-profiles-");
+    const root = roots.make("aurotrone-source-profiles-");
     repo = await initializeRepository(root);
     await write("alpha/source.txt", "alpha\n");
     await write("beta/source.txt", "beta\n");
@@ -166,7 +166,7 @@ describe("repository source profile creation", () => {
   });
 
   it("rejects an existing low-level profile target before registration", async () => {
-    const destination = path.join(roots.make("o-profile-target-"), "target");
+    const destination = path.join(roots.make("aurotrone-profile-target-"), "target");
     await fs.mkdir(destination);
     await fs.writeFile(path.join(destination, "sentinel"), "preserve\n");
     const input = await profileTarget(destination);
@@ -177,7 +177,7 @@ describe("repository source profile creation", () => {
   });
 
   it("preserves unexpected content appearing after registration instead of shrinking or rolling it back", async () => {
-    const destination = path.join(roots.make("o-profile-race-"), "target");
+    const destination = path.join(roots.make("aurotrone-profile-race-"), "target");
     const input = await profileTarget(destination);
     let sparseCalls = 0;
     vi.spyOn(commandExec, "runCommandWithTimeout").mockImplementation(async (argv, options) => {

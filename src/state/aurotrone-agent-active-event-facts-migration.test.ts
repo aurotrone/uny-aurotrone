@@ -1,16 +1,16 @@
 import { constants, DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { AGENT_ACTIVE_EVENT_FACTS_SQL } from "./o-agent-active-event-facts-schema.js";
-import { migrateAgentColdNavigationInTransaction } from "./o-agent-cold-navigation-schema.js";
-import { AGENT_CREATION_OPERATIONS_SQL } from "./o-agent-creation-operations-schema.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { AGENT_ACTIVE_EVENT_FACTS_SQL } from "./aurotrone-agent-active-event-facts-schema.js";
+import { migrateAgentColdNavigationInTransaction } from "./aurotrone-agent-cold-navigation-schema.js";
+import { AGENT_CREATION_OPERATIONS_SQL } from "./aurotrone-agent-creation-operations-schema.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
 import {
-  ensureOAgentDatabaseSchema,
-  ensureOAgentSchema,
-} from "./o-agent-db-schema.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
+  ensureAurotroneAgentDatabaseSchema,
+  ensureAurotroneAgentSchema,
+} from "./aurotrone-agent-db-schema.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
 import { resolveSchemaMigrationIntegrityCheck } from "./schema-migration-backup-scope.js";
 import {
   agentWitness,
@@ -49,7 +49,7 @@ it.each(["commit", "rollback"])(
       const before = agentWitness(database);
       await migrate(outcome);
       expectVersion(database, outcome === "commit" ? 41 : 40);
-      expect(assertOMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
+      expect(assertAurotroneMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
         warnings: [],
       });
       if (outcome === "rollback") {
@@ -61,11 +61,11 @@ it.each(["commit", "rollback"])(
         wr: 1,
       });
       expect(rows(database, `SELECT * FROM ${table}`)).toEqual([]);
-      expect(() => ensureOAgentSchema(database, "main", database.location()!, 40)).toThrow(
+      expect(() => ensureAurotroneAgentSchema(database, "main", database.location()!, 40)).toThrow(
         /expected at most 40/u,
       );
       database.exec(`INSERT INTO ${table} VALUES ('retained',1,79,'{}')`);
-      expect(() => assertOMigrationWitnessPreserved(before, agentWitness(database))).toThrow(
+      expect(() => assertAurotroneMigrationWitnessPreserved(before, agentWitness(database))).toThrow(
         /content/u,
       );
       database.exec("DELETE FROM session_transcript_active_events WHERE session_id='retained'");
@@ -95,7 +95,7 @@ it("restores the verified scoped predecessor without reverting unrelated later w
 });
 
 it("admits the empty-table upgrade to v42 without scanning existing payload or active rows", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const pathname = state.statePath("active-facts-no-scan.sqlite");
     using database = new DatabaseSync(pathname);
     seed(database);
@@ -119,7 +119,7 @@ it("admits the empty-table upgrade to v42 without scanning existing payload or a
     });
     try {
       await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
-        ensureOAgentSchema(database, "main", pathname, 42);
+        ensureAurotroneAgentSchema(database, "main", pathname, 42);
       });
     } finally {
       database.setAuthorizer(null);
@@ -135,14 +135,14 @@ it("admits the empty-table upgrade to v42 without scanning existing payload or a
 });
 
 it("refuses a foreign-key violation in the new companion at migration finalization", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const pathname = state.statePath("active-facts-invalid.sqlite");
     using database = new DatabaseSync(pathname);
     seed(database);
     database.exec(`PRAGMA foreign_keys=OFF; ${AGENT_ACTIVE_EVENT_FACTS_SQL}
       INSERT INTO ${table} VALUES ('missing',1,1,'{}');`);
     await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
-      expect(() => ensureOAgentSchema(database, "main", pathname, 41)).toThrow(
+      expect(() => ensureAurotroneAgentSchema(database, "main", pathname, 41)).toThrow(
         /foreign key validation/u,
       );
     });
@@ -153,7 +153,7 @@ it("refuses a foreign-key violation in the new companion at migration finalizati
 it.each(["earlier-crossing", "full"] as const)(
   "retains global foreign-key validation for %s",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const pathname = state.statePath(`active-facts-${mode}.sqlite`);
       using database = new DatabaseSync(pathname);
       seed(database);
@@ -166,13 +166,13 @@ it.each(["earlier-crossing", "full"] as const)(
       await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => {
         expect(() =>
           mode === "full"
-            ? ensureOAgentDatabaseSchema(database, {
+            ? ensureAurotroneAgentDatabaseSchema(database, {
                 agentId: "main",
                 path: pathname,
                 env: state.env,
                 integrityCheck: "full",
               })
-            : ensureOAgentSchema(database, "main", pathname, 41),
+            : ensureAurotroneAgentSchema(database, "main", pathname, 41),
         ).toThrow(/foreign.?key/iu);
       });
       expectVersion(database, mode === "full" ? 40 : 39);

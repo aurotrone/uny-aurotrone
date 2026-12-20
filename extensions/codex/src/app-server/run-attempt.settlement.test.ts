@@ -1,12 +1,12 @@
 import path from "node:path";
-import { resolveActiveEmbeddedRunSessionId } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { onInternalSessionTranscriptUpdate } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { resolveActiveEmbeddedRunSessionId } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { onInternalSessionTranscriptUpdate } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import {
   readSessionTranscriptEvents,
   withSessionTranscriptWriteLock,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import {
@@ -165,7 +165,7 @@ describe("Codex app-server terminal settlement", () => {
         expect.objectContaining({
           isError: false,
           details: { processId: "process-1", status: "running" },
-          __o: expect.objectContaining({
+          __aurotrone: expect.objectContaining({
             toolOutput: expect.objectContaining({ outcome: "unknown" }),
           }),
         }),
@@ -304,7 +304,7 @@ describe("Codex app-server terminal settlement", () => {
       onWrite: (line, send) => {
         const { id, method } = JSON.parse(line) as { id: number; method: string };
         if (method === "initialize") {
-          send({ id, result: { userAgent: `o/${CODEX_APP_SERVER_VERSION} (macOS; test)` } });
+          send({ id, result: { userAgent: `aurotrone/${CODEX_APP_SERVER_VERSION} (macOS; test)` } });
         } else if (method === "configRequirements/read") {
           send({ id, result: { requirements: null } });
         } else if (method === "thread/start") {
@@ -540,7 +540,7 @@ describe("Codex app-server terminal settlement", () => {
       params.onAgentEvent = onAgentEvent;
       params.prepareAssistantTranscriptMessage = (message) => ({
         ...message,
-        __o: undefined,
+        __aurotrone: undefined,
       });
       params.timeoutMs = 60 * 60_000;
       const promptPersisted = createDeferred<void>();
@@ -677,8 +677,8 @@ describe("Codex app-server terminal settlement", () => {
             isJsonObject(event) &&
             isJsonObject(event.message) &&
             event.message.role === "assistant" &&
-            isJsonObject(event.message["__o"]) &&
-            event.message["__o"].mirrorIdentity === "turn-1:assistant",
+            isJsonObject(event.message["__aurotrone"]) &&
+            event.message["__aurotrone"].mirrorIdentity === "turn-1:assistant",
         );
         if (assistantCommitted) {
           expect(assistantRows).toEqual([
@@ -693,11 +693,11 @@ describe("Codex app-server terminal settlement", () => {
           ]);
           if (termination === "timeout") {
             expect(assistantRows[0]).toHaveProperty(
-              "message.__o.settlementWarning.timeoutMs",
+              "message.__aurotrone.settlementWarning.timeoutMs",
               TURN_TERMINAL_SETTLEMENT_TIMEOUT_MS,
             );
             if (queuedNetworkResult) {
-              expect(assistantRows[0]).toHaveProperty("message.__o.turnTainted", true);
+              expect(assistantRows[0]).toHaveProperty("message.__aurotrone.turnTainted", true);
             }
           }
           if (boundary === "publication") {

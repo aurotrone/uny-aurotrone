@@ -6,21 +6,21 @@ import {
   resolveInboundSessionEnvelopeContextAsync,
   toInboundMediaFactsWithMetadata,
   type ChannelBotLoopProtectionFacts,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelImplicitMentions } from "o/plugin-sdk/channel-ingress-runtime";
-import { resolveBotThreadMentionPolicy } from "o/plugin-sdk/channel-mention-gating";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelImplicitMentions } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
 import {
   resolveChannelGroups,
   resolveChannelGroupsConfigPath,
-} from "o/plugin-sdk/channel-policy";
-import { resolvePromptHistoryLimit } from "o/plugin-sdk/number-runtime";
-import { mergePairLoopGuardConfig } from "o/plugin-sdk/pair-loop-guard-runtime";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/channel-policy";
+import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
+import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
 import {
   normalizeOptionalString,
   normalizeTrimmedStringList,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { MattermostPostSchema } from "./client.js";
 import { createMattermostGroupHistory } from "./group-history.js";
 import { normalizeMattermostAllowEntry } from "./ingress-identity.js";

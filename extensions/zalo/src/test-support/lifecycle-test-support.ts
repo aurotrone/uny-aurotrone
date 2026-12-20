@@ -1,8 +1,8 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, vi } from "vitest";
 import type { monitorZaloProvider } from "../monitor.js";
 import type { ResolvedZaloAccount } from "../types.js";
@@ -40,7 +40,7 @@ export function createLifecycleMonitorSetup(params: LifecycleMonitorSetupParams)
     tokenSource: "config",
     config: accountConfig,
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     channels: {
       zalo: {
         enabled: true,

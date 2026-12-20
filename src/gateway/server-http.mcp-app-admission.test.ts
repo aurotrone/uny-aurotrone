@@ -13,7 +13,7 @@ vi.mock("./mcp-app-standalone.js", () => ({ handleMcpAppStandaloneHttpRequest })
 
 import { AUTH_NONE, sendRequest, withGatewayServer } from "./server-http.test-harness.js";
 
-const MCP_APP_PATH = "/__o__/mcp-app";
+const MCP_APP_PATH = "/__aurotrone__/mcp-app";
 
 function withMcpAppServer(run: Parameters<typeof withGatewayServer>[0]["run"]) {
   return withGatewayServer({

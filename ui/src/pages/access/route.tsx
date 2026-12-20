@@ -7,10 +7,10 @@ import { accessParamsFromSearch, type AccessParams } from "./access-location.ts"
 export const page = definePage({
   ...routePageSpec("access"),
   loaderDeps: (context: ApplicationContext, location) =>
-    `${context.config.current.oIdEnabled === true}:${location.search}`,
+    `${context.config.current.aurotroneIdEnabled === true}:${location.search}`,
   loader: async (context: ApplicationContext, { location, signal }) => {
     await context.config.refresh({ ifNeeded: true, signal });
-    return context.config.current.oIdEnabled === true
+    return context.config.current.aurotroneIdEnabled === true
       ? accessParamsFromSearch(location.search)
       : notFound();
   },

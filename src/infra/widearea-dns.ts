@@ -85,7 +85,7 @@ function txtQuote(value: string): string {
 }
 
 function extractContentHash(zoneText: string): string | null {
-  const match = zoneText.match(/^\s*;\s*o-content-hash:\s*(\S+)\s*$/m);
+  const match = zoneText.match(/^\s*;\s*aurotrone-content-hash:\s*(\S+)\s*$/m);
   return match?.[1] ?? null;
 }
 
@@ -108,7 +108,7 @@ export function renderWideAreaGatewayZoneText(
 ): string {
   const hostname = os.hostname().split(".")[0] ?? "aurotrone";
   const hostLabel = dnsLabel(hostname, "aurotrone");
-  const instanceLabel = dnsLabel(`${hostname}-gateway`, "o-gw");
+  const instanceLabel = dnsLabel(`${hostname}-gateway`, "aurotrone-gw");
   const domain = normalizeWideAreaDomain(opts.domain) ?? "local.";
 
   const txt = [
@@ -149,9 +149,9 @@ export function renderWideAreaGatewayZoneText(
     records.push(`${hostLabel} IN AAAA ${opts.tailnetIPv6}`);
   }
 
-  records.push(`_o-gw._tcp IN PTR ${instanceLabel}._o-gw._tcp`);
-  records.push(`${instanceLabel}._o-gw._tcp IN SRV 0 0 ${opts.gatewayPort} ${hostLabel}`);
-  records.push(`${instanceLabel}._o-gw._tcp IN TXT ${txt.map(txtQuote).join(" ")}`);
+  records.push(`_aurotrone-gw._tcp IN PTR ${instanceLabel}._aurotrone-gw._tcp`);
+  records.push(`${instanceLabel}._aurotrone-gw._tcp IN SRV 0 0 ${opts.gatewayPort} ${hostLabel}`);
+  records.push(`${instanceLabel}._aurotrone-gw._tcp IN TXT ${txt.map(txtQuote).join(" ")}`);
 
   const contentBody = `${records.join("\n")}\n`;
   const hashBody = `${records
@@ -161,7 +161,7 @@ export function renderWideAreaGatewayZoneText(
     .join("\n")}\n`;
   const contentHash = fnv1aUtf16(hashBody).toString(16).padStart(8, "0");
 
-  return `; o-content-hash: ${contentHash}\n${contentBody}`;
+  return `; aurotrone-content-hash: ${contentHash}\n${contentBody}`;
 }
 
 export async function writeWideAreaGatewayZone(

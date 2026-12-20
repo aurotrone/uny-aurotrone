@@ -2,15 +2,15 @@ import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   DecisionProviderV2,
-} from "o/plugin-sdk/decisions";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import googlePlugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   fetchWithProviderHttpGuard: async (request: { url: string; init: RequestInit }) => ({
     response: await mocks.fetch(request.url, request.init),
     release: async () => {},

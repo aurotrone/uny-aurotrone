@@ -6,15 +6,15 @@ import { createSqliteSchemaEnsurer } from "../../../infra/sqlite-schema-ensure.j
 import { getAdmittedSqliteSchemaFacts } from "../../../infra/sqlite-schema-facts.js";
 import { parseAgentSessionKey } from "../../../routing/session-key.js";
 import { recordSessionStateEventsInDatabase } from "../../../sessions/session-state-events.kernel.js";
-import type { OStateDatabase } from "../../../state/o-state-db-contract.js";
-import { ensureColumn, readTableColumns } from "../../../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../../../state/o-state-db.generated.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../../state/o-state-schema.js";
+import type { AurotroneStateDatabase } from "../../../state/aurotrone-state-db-contract.js";
+import { ensureColumn, readTableColumns } from "../../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../../state/aurotrone-state-db.generated.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../../state/aurotrone-state-schema.js";
 import { rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import type { SubagentRunSqliteWriteRow } from "./subagent-registry.store.row.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 
-type SubagentRegistryDatabase = Pick<OStateKyselyDatabase, "subagent_runs">;
+type SubagentRegistryDatabase = Pick<AurotroneStateKyselyDatabase, "subagent_runs">;
 const MAX_SUBAGENT_UPSERT_ROWS = 128;
 const MAX_SUBAGENT_DELETE_ROWS = 16;
 const SUBAGENT_MAINTENANCE_INDEX_NAME = "idx_subagent_runs_maintenance_protected";
@@ -60,7 +60,7 @@ export function hasMaintenanceProtectedColumn(db: EngineConnection): boolean {
 }
 
 export function writeSubagentRunValuesInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   values: readonly SubagentRunSqliteWriteRow[],
   deleteRunIds: readonly string[],
   removal?: { reason: string; terminalRows?: ReadonlyMap<string, SubagentRunRecord> },

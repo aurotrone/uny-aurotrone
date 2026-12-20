@@ -28,7 +28,7 @@ import {
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import * as exec from "../../process/exec.js";
 import * as pidAlive from "../../shared/pid-alive.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -58,7 +58,7 @@ it
     withServiceHome(async (home) => {
       const root = await fs.realpath(process.cwd());
       const runId = randomUUID();
-      const label = "ai.o.native-stop-test";
+      const label = "ai.aurotrone.native-stop-test";
       const child = spawn(
         process.execPath,
         ["-e", "process.stdout.write('ready\\n'); process.stdin.resume()"],
@@ -117,7 +117,7 @@ it
         );
         const startedAt = pidAlive.getFileLockProcessStartTime(gatewayPid);
         expect(startedAt).not.toBeNull();
-        const db = openOStateDatabase({ env: effectiveEnv }).db;
+        const db = openAurotroneStateDatabase({ env: effectiveEnv }).db;
         const now = Date.now();
         db.prepare(`INSERT INTO state_leases
       (scope, lease_key, owner, expires_at, heartbeat_at, payload_json, created_at, updated_at)

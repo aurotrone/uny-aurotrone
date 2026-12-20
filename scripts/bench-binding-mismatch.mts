@@ -74,7 +74,7 @@ const origin = "https://binding-measure.example.invalid";
 const identityName = "binding-measure";
 const scopes = ["operator.read", "operator.write", "operator.admin"];
 const identity = {
-  id: "o-control-ui",
+  id: "aurotrone-control-ui",
   version: "1.0.0",
   platform: process.platform,
   mode: "ui",
@@ -170,7 +170,7 @@ const env = createGatewayBenchEnv(fixture, configPath, {
   },
 });
 assert.ok(env.AUROTRONE_STATE_DIR, "Synthetic state directory was not configured");
-const proofDatabasePath = path.join(env.AUROTRONE_STATE_DIR, "state/o.sqlite");
+const proofDatabasePath = path.join(env.AUROTRONE_STATE_DIR, "state/aurotrone.sqlite");
 const entry = path.join(repo, "dist/entry.js");
 const stopPreload = pathToFileURL(path.join(repo, "scripts/lib/gateway-bench-stop-preload.mjs"));
 stopPreload.searchParams.set("parentPid", String(process.pid));

@@ -29,7 +29,7 @@ suite.define(() => {
       };
       const imageUrl = `/api/chat/media/outgoing/${encodeURIComponent(sessionKey)}/11111111-1111-4111-8111-111111111111/full`;
       const bytes = await readFile(
-        path.join(process.cwd(), "docs/assets/o-banner-dark.png"),
+        path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
       );
       const pendingArtifact = {
         ...artifact,

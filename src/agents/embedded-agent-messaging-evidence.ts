@@ -8,8 +8,8 @@ import {
 import type { MessagingToolSend } from "./embedded-agent-messaging.types.js";
 import type { AgentToolResult } from "./runtime/index.js";
 
-const appliedMutation = Symbol.for("o.messageAction.appliedMutation");
-const receiptTeamId = Symbol.for("o.messageAction.teamId");
+const appliedMutation = Symbol.for("aurotrone.messageAction.appliedMutation");
+const receiptTeamId = Symbol.for("aurotrone.messageAction.teamId");
 export function readMessageReceiptTeamId(part?: MessageReceiptPart): string | undefined {
   return part && receiptTeamId in part && typeof part[receiptTeamId] === "string"
     ? part[receiptTeamId].toUpperCase()

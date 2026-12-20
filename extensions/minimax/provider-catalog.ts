@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { MINIMAX_API_BASE_URL, buildMinimaxApiModelDefinition } from "./model-definitions.js";
 import { MINIMAX_TEXT_MODEL_ORDER } from "./provider-models.js";
 

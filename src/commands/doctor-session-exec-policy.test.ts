@@ -6,21 +6,21 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExecAsk, ExecSecurity } from "../infra/exec-approvals-core.js";
 import { maxAsk, minSecurity } from "../infra/exec-approvals-policy.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 
 const note = vi.hoisted(() => vi.fn());
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note }));
 
 import { noteSessionTranscriptHealth } from "./doctor-session-transcripts.js";
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 
 afterEach(async () => {
   note.mockClear();
@@ -28,13 +28,13 @@ afterEach(async () => {
   state = undefined;
 });
 
-const execConfig = (mode: ExecSecurity): OConfig => ({ tools: { exec: { mode } } });
+const execConfig = (mode: ExecSecurity): AurotroneConfig => ({ tools: { exec: { mode } } });
 const denyConfig = execConfig("deny");
 const fullConfig = execConfig("full");
 const allowlistConfig = execConfig("allowlist");
 
-async function setup(cfg: OConfig = {}) {
-  state = await createOTestState({ prefix: "o-doctor-exec-policy-" });
+async function setup(cfg: AurotroneConfig = {}) {
+  state = await createAurotroneTestState({ prefix: "aurotrone-doctor-exec-policy-" });
   const config = { ...cfg, plugins: { enabled: false } };
   setRuntimeConfigSnapshot(config);
   return { config, env: state.env };
@@ -43,13 +43,13 @@ async function setup(cfg: OConfig = {}) {
 describe("doctor legacy session exec policy", () => {
   type PolicyCase = [
     name: string,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     security: ExecSecurity,
     ask: ExecAsk,
     expected: SessionEntry["permissionMode"],
     scope?: Pick<SessionEntry, "execHost" | "sandbox">,
   ];
-  const agentConfig = (exec: { mode?: ExecSecurity; ask?: ExecAsk }): OConfig => ({
+  const agentConfig = (exec: { mode?: ExecSecurity; ask?: ExecAsk }): AurotroneConfig => ({
     ...fullConfig,
     agents: { entries: { worker: { tools: { exec } } } },
   });
@@ -88,7 +88,7 @@ describe("doctor legacy session exec policy", () => {
         ...(ask === "always" ? { execSecurity: security } : { execAsk: "off" }),
       });
       await noteSessionTranscriptHealth({ cfg: config, env, shouldRepair: true });
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       const migrated = listSessionEntriesCore(scope)[0]?.entry;
       expect(migrated?.permissionMode).toBe(expected);
       expect(migrated).not.toHaveProperty("execSecurity");
@@ -163,7 +163,7 @@ describe("doctor legacy session exec policy", () => {
     note.mockClear();
 
     await run(true);
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     const repaired = read();
     const lines = note.mock.calls.flatMap(([message]) => String(message).split("\n"));
     for (const testCase of cases) {

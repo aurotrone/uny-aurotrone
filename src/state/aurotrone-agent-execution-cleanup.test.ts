@@ -12,21 +12,21 @@ import {
   type SqliteWorkerStateContext,
 } from "../infra/sqlite-worker-state-context.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as validation from "./o-agent-db-validation-cache.js";
+import * as validation from "./aurotrone-agent-db-validation-cache.js";
 import {
   cleanupRetiredAgentDatabaseLease,
   closeAgentDatabaseNativeGeneration,
   readAgentDatabaseClosedReceipt,
-} from "./o-agent-execution-cleanup.js";
-import type { AgentDatabaseNativeStore } from "./o-agent-execution-contract.js";
-import * as schema from "./o-state-db-schema-policy.js";
-import type { OStateWorkerCleanupOperations } from "./o-state-worker-contract.js";
+} from "./aurotrone-agent-execution-cleanup.js";
+import type { AgentDatabaseNativeStore } from "./aurotrone-agent-execution-contract.js";
+import * as schema from "./aurotrone-state-db-schema-policy.js";
+import type { AurotroneStateWorkerCleanupOperations } from "./aurotrone-state-worker-contract.js";
 
 type CleanupStore = SqliteWorkerStore<
-  Pick<OStateWorkerCleanupOperations, "agentDatabases.releaseExitedLease">
+  Pick<AurotroneStateWorkerCleanupOperations, "agentDatabases.releaseExitedLease">
 >;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const sharedStatePath = "/synthetic/state/o.sqlite";
+const sharedStatePath = "/synthetic/state/aurotrone.sqlite";
 const target = { agentId: "main", path: "/synthetic/reader-recovery/main.sqlite" };
 function cleanup() {
   return cleanupRetiredAgentDatabaseLease({
@@ -77,9 +77,9 @@ vi.mock("../infra/sqlite-worker-identity.js", async (importOriginal) => ({
     canonicalPath,
   }),
 }));
-vi.mock("./o-state-worker-store.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-worker-store.js")>()),
-  openOStateWorkerCleanupStore: async (
+vi.mock("./aurotrone-state-worker-store.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-worker-store.js")>()),
+  openAurotroneStateWorkerCleanupStore: async (
     databasePath: string,
     context: SqliteWorkerStateContext,
   ): Promise<CleanupStore> => {
@@ -103,7 +103,7 @@ vi.mock("../infra/sqlite-worker-store.js", () => ({
 }));
 
 function inspectRepairPolicy(phase: string, databasePath: string) {
-  expect(() => schema.assertOStateSchemaRepairAllowed(databasePath)).toThrow(
+  expect(() => schema.assertAurotroneStateSchemaRepairAllowed(databasePath)).toThrow(
     "schema repair is owned by the existing installation",
   );
   edge.repairs.push(phase);
@@ -112,17 +112,17 @@ function inspectRepairPolicy(phase: string, databasePath: string) {
 afterEach(() => {
   expect(edge.forbidden).not.toHaveBeenCalled();
   edge.prepare.mockReset();
-  validation.clearOAgentDatabaseValidationCache("/synthetic/reader-recovery");
+  validation.clearAurotroneAgentDatabaseValidationCache("/synthetic/reader-recovery");
   edge.repairs.length = 0;
   vi.clearAllMocks();
 });
 
 it("retains installed-schema repair ownership through retired agent lease cleanup", async () => {
-  expect(schema.getExistingOStateSchemaPath()).toBeUndefined();
+  expect(schema.getExistingAurotroneStateSchemaPath()).toBeUndefined();
   await cleanup();
   expect(edge.repairs).toEqual(["open", "cleanup"]);
   expect(edge.close).toHaveBeenCalledOnce();
-  expect(schema.getExistingOStateSchemaPath()).toBeUndefined();
+  expect(schema.getExistingAurotroneStateSchemaPath()).toBeUndefined();
 });
 
 it("revokes retired reader validation when shared cleanup admission fails", async () => {
@@ -139,9 +139,9 @@ it("revokes retired reader validation when shared cleanup admission fails", asyn
     canonicalReady,
   };
   expect(
-    validation.captureOAgentDatabaseValidationTransfer(target)(receipt.identity, receipt),
+    validation.captureAurotroneAgentDatabaseValidationTransfer(target)(receipt.identity, receipt),
   ).toBe(true);
-  expect(validation.getOAgentDatabaseValidationForTransfer(target)?.receiptId).toBe(
+  expect(validation.getAurotroneAgentDatabaseValidationForTransfer(target)?.receiptId).toBe(
     receipt.receiptId,
   );
 
@@ -149,7 +149,7 @@ it("revokes retired reader validation when shared cleanup admission fails", asyn
   edge.prepare.mockRejectedValueOnce(failure);
   await expect(cleanup()).rejects.toBe(failure);
 
-  expect(validation.getOAgentDatabaseValidationForTransfer(target)).toBeUndefined();
+  expect(validation.getAurotroneAgentDatabaseValidationForTransfer(target)).toBeUndefined();
   expect(Atomics.load(new Int32Array(valid), 0)).toBe(0);
   expect(edge.close).not.toHaveBeenCalled();
 });

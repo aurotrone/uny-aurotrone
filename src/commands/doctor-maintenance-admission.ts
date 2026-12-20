@@ -6,7 +6,7 @@ import { inspectUpdateRepairDriverAdmission } from "../infra/update-repair-drive
 import { recordUpdateRunRepairContinuation } from "../infra/update-run-ledger.js";
 import { createUpdateRunAdmissionReader } from "../infra/update-run-reader.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/o-state-db-doctor-schema.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
 import type { DoctorMaintenanceParams } from "./doctor-maintenance-types.js";
 
 export function resolveDoctorUpdateAdmission(

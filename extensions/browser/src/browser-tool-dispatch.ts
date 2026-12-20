@@ -1,19 +1,19 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   jsonResult,
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { DecisionRuntimeV2 } from "o/plugin-sdk/decisions";
-import { formatErrorMessage } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asNullableRecord,
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import type { BrowserProxyRequest } from "./browser-node-proxy.js";
 import type { createBrowserToolSessionTabs } from "./browser-tool-session-tabs.js";
 import { judgeBrowserPage } from "./browser-tool.judge.js";
@@ -168,7 +168,7 @@ function readTargetUrlParam(params: Record<string, unknown>) {
 }
 
 export async function executeBrowserTabAction(context: {
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
   action: string;
   actRequest?: Parameters<typeof browserAct>[1];
   params: Record<string, unknown>;

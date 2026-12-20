@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { prepareFilesystemRestrictedLaunch } from "@aurotrone/proc-safe/filesystem-launch";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { removeTemporaryArtifacts } from "../infra/temp-artifact-cleanup.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import {
   nodeWorkerManagedWorkspacePath,
   type NodeWorkerWorkspaceLaunchReference,
@@ -32,7 +32,7 @@ export async function prepareNodeWorkerFilesystem(params: {
   }
   const workspace = fs.realpathSync.native(params.workspaceDir);
   const hostHome = fs.realpathSync.native(capturedHome);
-  const packageRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!packageRoot) {
     throw new Error("Cannot locate the node runtime for filesystem isolation");
   }
@@ -136,7 +136,7 @@ export async function prepareNodeWorkerFilesystem(params: {
       : protectRuntimePath(root),
   );
   protectRuntimePath(capturedHome);
-  const temporaryParent = protectRuntimePath(resolvePreferredOTmpDir({ purpose: "worker" }));
+  const temporaryParent = protectRuntimePath(resolvePreferredAurotroneTmpDir({ purpose: "worker" }));
   const assertWritableRoot = (
     kind: "workspace" | "model HOME" | "scratch" | "command output",
     directory: string,

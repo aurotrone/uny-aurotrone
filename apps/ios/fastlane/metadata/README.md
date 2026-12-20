@@ -32,7 +32,7 @@ The `ios metadata` lane uses App Store Connect API key auth from `apps/ios/fastl
 - Keychain-backed (recommended on macOS):
   - `APP_STORE_CONNECT_KEY_ID`
   - `APP_STORE_CONNECT_ISSUER_ID`
-  - `APP_STORE_CONNECT_KEYCHAIN_SERVICE` (default: `o-app-store-connect-key`)
+  - `APP_STORE_CONNECT_KEYCHAIN_SERVICE` (default: `aurotrone-app-store-connect-key`)
   - `APP_STORE_CONNECT_KEYCHAIN_ACCOUNT` (default: current user)
 - File/path fallback:
   - `APP_STORE_CONNECT_KEY_ID`
@@ -48,7 +48,7 @@ Or set `APP_STORE_CONNECT_API_KEY_PATH`.
 - Do not check in `release_notes.txt` under locale metadata directories; the metadata lane strips copied release-note files.
 - `apps/ios/APP-REVIEW-NOTES-APPLE.md` is rendered to `apps/ios/build/app-review/APP-REVIEW-NOTES.pdf` and uploaded as the App Review attachment when metadata is uploaded.
 - The release flow stages saved notes and selects the processed build after uploading the IPA. App Review submission remains manual.
-- `privacy_url.txt` is set to `https://o.ai/privacy`.
+- `privacy_url.txt` is set to `https://aurotrone.ai/privacy`.
 - If app lookup fails in `deliver`, set one of:
   - `APP_STORE_CONNECT_APP_IDENTIFIER` (bundle ID)
   - `APP_STORE_CONNECT_APP_ID` (numeric App Store Connect app ID, e.g. from `/apps/<id>/...` URL)

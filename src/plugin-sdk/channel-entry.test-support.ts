@@ -1,18 +1,18 @@
 import { expect, vi } from "vitest";
 import type { ChannelConfigSchema } from "../channels/plugins/types.config.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
-import type { OPluginApi, PluginRegistrationMode } from "../plugins/types.js";
+import type { AurotronePluginApi, PluginRegistrationMode } from "../plugins/types.js";
 
-export function createChannelEntryApi(registrationMode: PluginRegistrationMode): OPluginApi {
+export function createChannelEntryApi(registrationMode: PluginRegistrationMode): AurotronePluginApi {
   return {
     registrationMode,
     runtime: { registrationMode } as unknown as PluginRuntime,
     registerChannel: vi.fn(),
     registerTool: vi.fn(),
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
 }
 
-export function registerChannelEntryTestTool(api: OPluginApi) {
+export function registerChannelEntryTestTool(api: AurotronePluginApi) {
   api.registerTool(
     {
       name: "channel_tool",

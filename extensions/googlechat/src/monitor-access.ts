@@ -1,22 +1,22 @@
 import {
   channelIngressRoutes,
   type ChannelIngressContextBinding,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
 import {
   GROUP_POLICY_BLOCKED_LABEL,
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeStringEntries,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import { sendGoogleChatMessage } from "./api.js";
 import { buildGoogleChatGroupPolicyScope } from "./group-policy.js";
@@ -67,7 +67,7 @@ function warnDeprecatedUsersEmailEntries(logVerbose: (message: string) => void, 
 
 export async function applyGoogleChatInboundAccessPolicy(params: {
   account: ResolvedGoogleChatAccount;
-  config: OConfig;
+  config: AurotroneConfig;
   core: GoogleChatCoreRuntime;
   space: GoogleChatSpace;
   message: GoogleChatMessage;

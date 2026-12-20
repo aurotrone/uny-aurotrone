@@ -6,7 +6,7 @@ import type { ChannelSetupDmPolicy } from "../channels/plugins/setup-wizard-type
 import type { ChannelSetupAdapter } from "../channels/plugins/types.adapters.js";
 import type { ChannelId } from "../channels/plugins/types.core.js";
 import type { DmPolicy } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
 
 type DmPolicyAccountConfig = {
@@ -20,7 +20,7 @@ type ResolvedDmPolicyAccount<TConfig extends DmPolicyAccountConfig> = {
 };
 
 type DmPolicyContext<TConfig extends DmPolicyAccountConfig> = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requestedAccountId?: string;
   account: ResolvedDmPolicyAccount<TConfig>;
 };
@@ -37,7 +37,7 @@ type CreateChannelDmPolicyParams<TConfig extends DmPolicyAccountConfig> = {
   allowFromKey?: string;
   policyPath?: string;
   allowFromPath?: string;
-  resolveAccount: (cfg: OConfig, accountId?: string) => ResolvedDmPolicyAccount<TConfig>;
+  resolveAccount: (cfg: AurotroneConfig, accountId?: string) => ResolvedDmPolicyAccount<TConfig>;
   resolveConfigKeys?: (context: DmPolicyContext<TConfig>) => {
     policyKey: string;
     allowFromKey: string;
@@ -46,7 +46,7 @@ type CreateChannelDmPolicyParams<TConfig extends DmPolicyAccountConfig> = {
   buildPatch?: (context: DmPolicyPatchContext<TConfig>) => Record<string, unknown>;
   applyPatch?: (
     context: DmPolicyContext<TConfig> & { patch: Record<string, unknown> },
-  ) => OConfig;
+  ) => AurotroneConfig;
   setupSurface?: ChannelSetupAdapter | (() => ChannelSetupAdapter);
   promptAllowFrom: NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]>;
 };
@@ -59,7 +59,7 @@ export function createChannelDmPolicy<TConfig extends DmPolicyAccountConfig>(
   const policyPath = params.policyPath ?? "dmPolicy";
   const allowFromPath = params.allowFromPath ?? "allowFrom";
   const rootPath = `channels.${params.channel}`;
-  const resolveContext = (cfg: OConfig, requestedAccountId?: string) => ({
+  const resolveContext = (cfg: AurotroneConfig, requestedAccountId?: string) => ({
     cfg,
     requestedAccountId,
     account: params.resolveAccount(cfg, requestedAccountId),

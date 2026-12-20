@@ -4,10 +4,10 @@ import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { backfillSessionRowTranscriptFields } from "../../gateway/session-row-transcript-backfill.js";
 import { prepareSessionCostUsageRefreshLock } from "../../infra/session-cost-usage-cache.sqlite.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntry } from "./session-accessor.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { applySessionEntryOperation } from "./session-accessor.sqlite-entry.js";
@@ -30,11 +30,11 @@ import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 it.each(["durable", "warm durable", "direct active", "runtime"] as const)(
   "preserves %s capacity rows through prepared maintenance",
   async (protection) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const options = { agentId: "main", env: state.env };
       const keys = ["agent:main:capacity-protected-0", "agent:main:capacity-protected-1"] as const;
       const write = (indexes: Array<0 | 1>) =>
-        runOAgentWriteTransaction((database) => {
+        runAurotroneAgentWriteTransaction((database) => {
           for (const index of indexes) {
             const key = keys[index];
             writeSessionEntry(database, key, {
@@ -93,7 +93,7 @@ it.each(["durable", "warm durable", "direct active", "runtime"] as const)(
 it.for(["transcript backfill", "usage rollup", "new entry", "protection removal"] as const)(
   "settles automatic no-op maintenance across %s according to its entry effects",
   async (overlap, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey = "agent:main:maintenance-owner";
       const { request, scope, storePath, updatedAt } = createSessionMaintenanceKickStore({
         storePath: state.statePath("overlap-maintenance.sqlite"),
@@ -118,7 +118,7 @@ it.for(["transcript backfill", "usage rollup", "new entry", "protection removal"
       let overlaps = 0;
       let usage: Awaited<ReturnType<typeof prepareSessionCostUsageRefreshLock>> | undefined;
       try {
-        runOAgentWriteTransaction((database) => {
+        runAurotroneAgentWriteTransaction((database) => {
           for (const key of [sessionKey, lockedKey]) {
             writeSessionEntry(database, key, {
               sessionId: key,
@@ -249,7 +249,7 @@ it.for(["transcript backfill", "usage rollup", "new entry", "protection removal"
         ).toEqual(preserved.map(() => undefined));
       } finally {
         await usage?.release();
-        await closeOAgentDatabaseByPathAsync(storePath);
+        await closeAurotroneAgentDatabaseByPathAsync(storePath);
         vi.restoreAllMocks();
       }
     });

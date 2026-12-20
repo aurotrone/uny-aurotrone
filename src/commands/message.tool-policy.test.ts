@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import { registerSlackTextPlugin } from "../infra/outbound/message-action-runner.test-support.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
@@ -15,9 +15,9 @@ import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const readProvenance = vi.hoisted(() => vi.fn<() => Promise<TemplateInstallSchemaVersionRow[]>>());
 // mock-isolation: Supply only persisted consent rows; config, policy, and message dispatch are real.
-vi.mock("../state/o-state-worker-store.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-worker-store.js")>()),
-  runOStateWorkerOperation: readProvenance,
+vi.mock("../state/aurotrone-state-worker-store.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-worker-store.js")>()),
+  runAurotroneStateWorkerOperation: readProvenance,
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtime = createThrowingTestRuntime();
@@ -46,7 +46,7 @@ afterEach(() => {
 });
 
 function pinConfig(tools: AgentToolsConfig) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: { systemAgent: { agentId: "main" } },
       entries: {

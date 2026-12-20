@@ -20,7 +20,7 @@ it.each([
   { output: "2.1.299", allowed: false },
   { output: "unknown", allowed: false },
 ])("checks the launched runtime reporting $output", async ({ output, allowed }) => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "o-claude-version-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-claude-version-"));
   roots.push(root);
   const script = path.join(root, "cli.cjs");
   await writeFile(
@@ -41,7 +41,7 @@ it.each([
 });
 
 it("checks a configured Node entrypoint instead of the interpreter", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "o-claude-entrypoint-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-claude-entrypoint-"));
   roots.push(root);
   const script = path.join(root, "cli.cjs");
   await writeFile(
@@ -60,7 +60,7 @@ it("checks a configured Node entrypoint instead of the interpreter", async () =>
 });
 
 it("preserves the configured Node prefix during the probe", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "o-claude-node-options-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-claude-node-options-"));
   roots.push(root);
   const preload = path.join(root, "preload.cjs");
   const script = path.join(root, "cli.cjs");

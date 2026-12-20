@@ -59,7 +59,7 @@ function result(text: string) {
     ok: true,
     message: {
       role: "assistant",
-      __o: { id: "result-b" },
+      __aurotrone: { id: "result-b" },
       content: [
         { type: "toolResult", id: "a", name: "exec", text: "wrong sibling" },
         {
@@ -67,7 +67,7 @@ function result(text: string) {
           id: "b",
           name: "exec",
           text,
-          __o: { toolOutput },
+          __aurotrone: { toolOutput },
         },
       ],
     },

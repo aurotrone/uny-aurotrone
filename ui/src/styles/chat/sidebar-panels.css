@@ -13,7 +13,7 @@
   white-space: nowrap;
 }
 
-o-session-discussion {
+aurotrone-session-discussion {
   display: flex;
   flex: 1 1 0;
   height: 100%;
@@ -176,7 +176,7 @@ o-session-discussion {
   overflow: hidden;
 }
 
-o-chat-html-preview {
+aurotrone-chat-html-preview {
   display: contents;
 }
 
@@ -1070,7 +1070,7 @@ button.sidebar-image-view__image {
   padding: 5px;
 }
 
-o-chat-files-panel,
+aurotrone-chat-files-panel,
 .chat-files-panel__content,
 .chat-files-panel__page:not([hidden]) {
   display: flex;
@@ -1273,13 +1273,13 @@ o-chat-files-panel,
   overflow: auto;
 }
 
-.sidebar-content:has(> o-session-diff .session-diff--desktop) {
+.sidebar-content:has(> aurotrone-session-diff .session-diff--desktop) {
   display: flex;
   overflow: hidden;
   padding: 0;
 }
 
-o-session-diff:has(> .session-diff--desktop) {
+aurotrone-session-diff:has(> .session-diff--desktop) {
   display: flex;
   flex: 1;
   min-width: 0;

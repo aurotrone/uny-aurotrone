@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import pin from "../../scripts/lib/o-bun.json" with { type: "json" };
+import pin from "../../scripts/lib/aurotrone-bun.json" with { type: "json" };
 import { pinnedBunEnv, requirePinnedBun, resolvePinnedBun } from "../../scripts/lib/pinned-bun.mts";
 import {
   resolveNativeBunTestCommand,
@@ -31,7 +31,7 @@ function fixture() {
     revision: "test-revision",
     artifacts: { "linux-x64": { executableSha256: digest } },
   };
-  fs.writeFileSync(path.join(repoRoot, "scripts/lib/o-bun.json"), JSON.stringify(manifest));
+  fs.writeFileSync(path.join(repoRoot, "scripts/lib/aurotrone-bun.json"), JSON.stringify(manifest));
   const fsImpl = { ...fs };
   const stage = vi.fn((destination: string) => {
     fs.mkdirSync(path.join(destination, "bin"));
@@ -39,7 +39,7 @@ function fixture() {
   });
   const deps = { fs: fsImpl, repoRoot, stage, platform: "linux", arch: "x64" };
   const env = { XDG_CACHE_HOME: directory };
-  const command = path.join(directory, "o/bun/test-pin/linux-x64/bin/bun");
+  const command = path.join(directory, "aurotrone/bun/test-pin/linux-x64/bin/bun");
   const stamp = path.join(path.dirname(path.dirname(command)), "verified.json");
   const resolve = (extraEnv: NodeJS.ProcessEnv = {}, extraDeps: Partial<typeof deps> = {}) =>
     resolvePinnedBun({ ...env, ...extraEnv }, { ...deps, ...extraDeps });
@@ -133,7 +133,7 @@ it.each([
 it("uses the home cache when XDG_CACHE_HOME is unset", () => {
   const { deps, directory } = fixture();
   expect(resolvePinnedBun({}, { ...deps, homedir: () => directory })).toEqual({
-    command: path.join(directory, ".cache/o/bun/test-pin/linux-x64/bin/bun"),
+    command: path.join(directory, ".cache/aurotrone/bun/test-pin/linux-x64/bin/bun"),
   });
 });
 const ciEnv = {

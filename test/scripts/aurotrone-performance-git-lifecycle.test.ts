@@ -1,6 +1,6 @@
 import { beforeAll, expect, it, vi } from "vitest";
 import { runCiGitStep } from "./ci-git-owner.test-support.js";
-import type { PerformanceFixtureOptions } from "./o-performance-workflow.test-support.js";
+import type { PerformanceFixtureOptions } from "./aurotrone-performance-workflow.test-support.js";
 
 beforeAll(() => {
   vi.setConfig({ maxConcurrency: 2 });
@@ -26,7 +26,7 @@ function performanceRun(
   const [job, step] = steps[mode];
   return runCiGitStep({
     signal,
-    workflow: { file: ".github/workflows/o-performance.yml", job, step },
+    workflow: { file: ".github/workflows/aurotrone-performance.yml", job, step },
     fetchResults: [],
     performance: { mode },
     ...options,
@@ -58,7 +58,7 @@ posixIt.for(Object.keys(steps) as PerformanceFixtureOptions["mode"][])(
     expect(report.readyAttempts.length).toBeGreaterThan(0);
     if (mode === "baseline") {
       expect(report.githubEnv).toContain(
-        `SOURCE_PERF_BASELINE_DIR=${report.runnerTemp}/o-source-baseline/`,
+        `SOURCE_PERF_BASELINE_DIR=${report.runnerTemp}/aurotrone-source-baseline/`,
       );
     }
     if (mode === "prepare") {

@@ -2,10 +2,10 @@ import type { Selectable } from "kysely";
 import { getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 
-export const TEMPLATE_MCP_REF_SCHEMA_VERSION = "o.templateMcpServerRef.v1" as const;
+export const TEMPLATE_MCP_REF_SCHEMA_VERSION = "aurotrone.templateMcpServerRef.v1" as const;
 
 export type PersistedTemplateMcpServerRef = {
   schemaVersion: typeof TEMPLATE_MCP_REF_SCHEMA_VERSION;

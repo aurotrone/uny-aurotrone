@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { chunkTextForOutbound, type OConfig } from "../runtime-api.js";
+import { chunkTextForOutbound, type AurotroneConfig } from "../runtime-api.js";
 
 const mocks = vi.hoisted(() => ({
   sendMessageMatrix: vi.fn(),
@@ -64,7 +64,7 @@ function senderResult(
 }
 
 describe("matrixOutbound cfg threading", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: { matrix: { accessToken: "resolved-token" } },
   };
   const context = { cfg, to, accountId: "default" };
@@ -101,7 +101,7 @@ describe("matrixOutbound cfg threading", () => {
     const sent = senderResult("first\nlast", ["$first", "media", "$reply"], ["$last", "text"]);
     mocks.sendMessageMatrix.mockResolvedValueOnce(sent);
     const result = await matrixOutbound.sendMedia!({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       to: "room:!room:example",
       text: "first\nlast",
       mediaUrl: "file:///tmp/photo.png",
@@ -174,7 +174,7 @@ describe("matrixOutbound cfg threading", () => {
     expect(rendered?.text).toBe("---");
     expect(
       (rendered!.channelData!.matrix as { extraContent?: Record<string, unknown> }).extraContent?.[
-        "com.o.presentation"
+        "com.aurotrone.presentation"
       ],
     ).toEqual({
       ...presentation,
@@ -220,7 +220,7 @@ describe("matrixOutbound cfg threading", () => {
     async (empty) => {
       const text = empty ? "" : "Select model";
       const presentation = empty ? presentationContent : { ...presentationContent, title: text };
-      const extraContent = { "com.o.presentation": presentation };
+      const extraContent = { "com.aurotrone.presentation": presentation };
       const spoofed = empty
         ? {}
         : {
@@ -320,7 +320,7 @@ describe("matrixOutbound cfg threading", () => {
         text: "caption",
         mediaUrls: ["", "file:///tmp/a.png", "file:///tmp/b.png"],
         channelData: channelData({
-          "com.o.presentation": { version: 1, type: "message.presentation" },
+          "com.aurotrone.presentation": { version: 1, type: "message.presentation" },
         }),
       },
       {
@@ -333,7 +333,7 @@ describe("matrixOutbound cfg threading", () => {
     expectSend(mocks.sendMessageMatrix, "caption", {
       mediaUrl: "file:///tmp/a.png",
       threadId: "$thread",
-      extraContent: { "com.o.presentation": { version: 1, type: "message.presentation" } },
+      extraContent: { "com.aurotrone.presentation": { version: 1, type: "message.presentation" } },
     });
     expectSend(
       mocks.sendMessageMatrix,

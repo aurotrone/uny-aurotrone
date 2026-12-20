@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import timers from "node:timers/promises";
 
 const SUPPRESS_EMBEDS = 1 << 2;
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const releases = [
   { platform: "iOS", path: ".github/workflows/ios-store-release.yml" },
   { platform: "Android", path: ".github/workflows/android-store-release.yml" },

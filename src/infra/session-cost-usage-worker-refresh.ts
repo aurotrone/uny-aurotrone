@@ -21,7 +21,7 @@ import {
   MAX_COMPRESSED_EVENT_BYTES,
   readTranscriptPayload,
 } from "../config/sessions/transcript-payload-read.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import { sha256Base64Url } from "./crypto-digest.js";
 import { iterateSqliteQuerySync } from "./kysely-sync.js";
 import { boundedUsagePayload, UsageMemoryLimitError } from "./session-cost-usage-expressions.js";
@@ -142,7 +142,7 @@ export function createUsageCostTranscriptReader(params: {
       bytes += size;
     };
     const resultSeq = await readStore(marker.agentId, marker.storePath, () => {
-      const result = withOAgentDatabaseReadOnly(
+      const result = withAurotroneAgentDatabaseReadOnly(
         (opened) => {
           if (readFacts(marker)?.cold) {
             const lastSeq = runSqliteReadSnapshotSync(opened.db, () => {

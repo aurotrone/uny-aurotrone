@@ -1,4 +1,4 @@
-import { createResolverContext } from "o/plugin-sdk/secret-ref-runtime";
+import { createResolverContext } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it } from "vitest";
 import {
   collectRuntimeConfigAssignments as collect,

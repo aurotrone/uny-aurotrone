@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatSessionEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

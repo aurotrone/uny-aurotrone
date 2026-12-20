@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { assertMemorySearchContract } from "o/plugin-sdk/plugin-test-contracts";
+import { assertMemorySearchContract } from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { expect, it } from "vitest";
 import { memoryFixture } from "./memory-provider.test-support.js";
 import type { Recall } from "./model.js";
@@ -375,7 +375,7 @@ it("knowledge_recall sets and clears service approval with exact replay", async 
       summary: "Prefer concise proof reports.",
       triggers: ["proof report"],
       importance: 8,
-      projects: ["github.com/o/knowledge"],
+      projects: ["github.com/aurotrone/knowledge"],
     },
   };
   const receipt = await f.service.recall(input, f.tool);

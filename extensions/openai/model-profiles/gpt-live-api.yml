@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/a950faef812a8138b75c5ca112b327297740c11f/extensions/openai/realtime-quicksilver.ts#L70-L83
       revision: a950faef812a8138b75c5ca112b327297740c11f
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [openai]
   runtimes: [embedded]

@@ -322,7 +322,7 @@ it("measures immutable object acquisition beside a live guest", async () => {
     await inspector.post("HeapProfiler.startSampling", { samplingInterval: 32768, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
   }
   const filesystem = await fs.statfs(f.projection);
-  const agentDatabaseBytes = (await fs.stat(path.join(process.env.AUROTRONE_STATE_DIR!, "agents/main/agent/o-agent.sqlite"))).size;
+  const agentDatabaseBytes = (await fs.stat(path.join(process.env.AUROTRONE_STATE_DIR!, "agents/main/agent/aurotrone-agent.sqlite"))).size;
   const cgroupCpuBefore = await cgroupCpu();
   const workerMessagesBefore = workerMessages.getWorkerMessageMetrics();
   const allocatedBefore = Reflect.get(getHeapStatistics(), "total_allocated_bytes");
@@ -601,7 +601,7 @@ try {
         AUROTRONE_PUBLICATION_PAUSE_RETRY_ENTRIES: values["retry-entries"],
         AUROTRONE_PUBLICATION_PAUSE_NATIVE_IMAGE: values["native-image"],
         AUROTRONE_PUBLICATION_PAUSE_NATIVE_ENGINE: values["native-engine"],
-        AUROTRONE_PUBLICATION_PAUSE_NATIVE_NAME: "o-pause-proof-" + process.pid,
+        AUROTRONE_PUBLICATION_PAUSE_NATIVE_NAME: "aurotrone-pause-proof-" + process.pid,
         AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(output, "vitest-fs-cache"),
       },
     },

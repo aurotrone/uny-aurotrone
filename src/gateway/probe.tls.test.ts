@@ -6,7 +6,7 @@ import { WebSocketServer } from "../../packages/gateway-client/src/websocket.tes
 import * as httpFixtures from "../../test/helpers/gateway-integration-fixtures.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { waitForGatewayReachable } from "../commands/onboard-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
 import { createSuiteTempRootTracker, withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -23,10 +23,10 @@ import { probeGateway } from "./probe.js";
 const fingerprint = new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256;
 const correctPin = fingerprint.replaceAll(":", "").toLowerCase();
 const wrongPin = "00".repeat(32);
-const tempDirs = createSuiteTempRootTracker({ prefix: "o-probe-tls-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-probe-tls-" });
 const edgeAuthValue = "synthetic-probe-edge-auth";
 
-function remoteConfig(url: string, tlsFingerprint?: string, token?: string): OConfig {
+function remoteConfig(url: string, tlsFingerprint?: string, token?: string): AurotroneConfig {
   return {
     gateway: {
       mode: "remote",
@@ -111,7 +111,7 @@ it.each([
   { name: "matching pin", savedPin: correctPin, explicitPin: undefined, outcome: "connected" },
   { name: "CA validation", savedPin: undefined, explicitPin: undefined, outcome: "untrusted" },
 ])("validates $name before upgrade", async ({ savedPin, explicitPin, outcome }) => {
-  await withTestDir({ prefix: "o-probe-tls-" }, async (stateDir) => {
+  await withTestDir({ prefix: "aurotrone-probe-tls-" }, async (stateDir) => {
     await using gateway = await startTlsProbeGateway();
     const expectTransport = gateway.observeTransport();
     const env = { AUROTRONE_STATE_DIR: stateDir };

@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { POLICY_CLI_DESCRIPTOR } from "./src/cli-output-mode.js";
 
 export default definePluginEntry({

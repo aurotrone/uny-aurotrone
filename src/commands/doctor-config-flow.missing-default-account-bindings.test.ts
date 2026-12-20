@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { TelegramConfig } from "../config/types.telegram.js";
 import {
   collectMissingDefaultAccountBindingWarnings,
@@ -7,7 +7,7 @@ import {
 } from "./doctor/shared/default-account-warnings.js";
 
 const accounts = { alerts: { botToken: "a" }, work: { botToken: "w" } };
-function config(accountId?: string): OConfig {
+function config(accountId?: string): AurotroneConfig {
   return {
     channels: { telegram: { accounts } },
     bindings: [{ agentId: "ops", match: { channel: "telegram", accountId } }],

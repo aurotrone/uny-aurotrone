@@ -1,4 +1,4 @@
-import { SsrFBlockedError } from "o/plugin-sdk/security-runtime";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-support/browser-security.mock.js";
 import { BrowserTabNotFoundError } from "./errors.js";
@@ -100,7 +100,7 @@ describe("pw-tools-core.snapshot navigate guard", () => {
     const download = {
       url: "https://example.com/export.csv",
       suggestedFilename: "export.csv",
-      path: "/tmp/o/downloads/export.csv",
+      path: "/tmp/aurotrone/downloads/export.csv",
     };
     const downloadCapture = {
       armed: true,
@@ -164,7 +164,7 @@ describe("pw-tools-core.snapshot navigate guard", () => {
     const download = {
       url: "http://127.0.0.1:18080/export.csv",
       suggestedFilename: "export.csv",
-      path: "/tmp/o/downloads/export.csv",
+      path: "/tmp/aurotrone/downloads/export.csv",
     };
     const downloadCapture = {
       armed: true,

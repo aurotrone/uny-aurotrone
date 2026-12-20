@@ -3,7 +3,7 @@ import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
 } from "../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { NODE_WORKER_PRIVATE_COMMANDS } from "../infra/node-commands.js";
 import { createPluginRecord } from "../plugins/loader-records.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
@@ -66,10 +66,10 @@ describe("gateway/node-command-policy", () => {
       approvedCommands: [NODE_DESKTOP_STREAM_COMMAND],
     };
     expect(
-      resolveNodeCommandAllowlist({} as OConfig, node).has(NODE_DESKTOP_STREAM_COMMAND),
+      resolveNodeCommandAllowlist({} as AurotroneConfig, node).has(NODE_DESKTOP_STREAM_COMMAND),
     ).toBe(true);
     expect(
-      resolveNodePairingCommandAllowlist({} as OConfig, {
+      resolveNodePairingCommandAllowlist({} as AurotroneConfig, {
         platform: node.platform,
         deviceFamily: node.deviceFamily,
         commands: node.commands,
@@ -107,7 +107,7 @@ describe("gateway/node-command-policy", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       node,
     );
     expect(denied.has(NODE_DESKTOP_STREAM_COMMAND)).toBe(false);
@@ -124,7 +124,7 @@ describe("gateway/node-command-policy", () => {
   it("keeps private worker supervisor commands outside public policy", () => {
     const cfg = {
       gateway: { nodes: { commands: { allow: [...NODE_WORKER_PRIVATE_COMMANDS] } } },
-    } as OConfig;
+    } as AurotroneConfig;
     const node = {
       platform: "linux",
       deviceFamily: "Linux",
@@ -146,12 +146,12 @@ describe("gateway/node-command-policy", () => {
       deviceFamily: "Mac",
       commands: ["camera.ptz.status", "camera.ptz.control"],
     };
-    const defaultAllowlist = resolveNodeCommandAllowlist({} as OConfig, macNode);
+    const defaultAllowlist = resolveNodeCommandAllowlist({} as AurotroneConfig, macNode);
     expect(defaultAllowlist.has("camera.ptz.status")).toBe(true);
     expect(defaultAllowlist.has("camera.ptz.control")).toBe(false);
 
     for (const platform of ["ios", "android", "windows", "linux", "unknown"]) {
-      const allowlist = resolveNodeCommandAllowlist({} as OConfig, { platform });
+      const allowlist = resolveNodeCommandAllowlist({} as AurotroneConfig, { platform });
       expect(allowlist.has("camera.ptz.status")).toBe(false);
       expect(allowlist.has("camera.ptz.control")).toBe(false);
     }
@@ -159,7 +159,7 @@ describe("gateway/node-command-policy", () => {
     const explicitAllow = resolveNodeCommandAllowlist(
       {
         gateway: { nodes: { commands: { allow: ["camera.ptz.control"] } } },
-      } as OConfig,
+      } as AurotroneConfig,
       macNode,
     );
     expect(explicitAllow.has("camera.ptz.control")).toBe(true);
@@ -174,7 +174,7 @@ describe("gateway/node-command-policy", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       macNode,
     );
     expect(denied.has("camera.ptz.control")).toBe(false);
@@ -256,7 +256,7 @@ describe("gateway/node-command-policy", () => {
     });
     expect(normalized).toMatchObject({ platform: "macos", deviceFamily: "Mac" });
     expect(
-      resolveNodeCommandAllowlist({} as OConfig, {
+      resolveNodeCommandAllowlist({} as AurotroneConfig, {
         ...normalized,
         approvedCommands: ["system.run"],
       }).has("system.run"),
@@ -423,7 +423,7 @@ describe("gateway/node-command-policy", () => {
   });
 
   it("does not allow connected node plugin tools without a registry default or config allowlist", () => {
-    const allowlist = resolveNodeCommandAllowlist({} as OConfig, {
+    const allowlist = resolveNodeCommandAllowlist({} as AurotroneConfig, {
       platform: "macos",
       deviceFamily: "Mac",
       commands: ["remote.echo"],
@@ -440,7 +440,7 @@ describe("gateway/node-command-policy", () => {
   });
 
   it("keeps defaults for first-party native platform labels with matching families", () => {
-    const cfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
 
     const iosAllowlist = resolveNodeCommandAllowlist(cfg, {
       platform: "iOS 18.4.0",
@@ -485,7 +485,7 @@ describe("gateway/node-command-policy", () => {
   });
 
   it("requires matching watchOS platform and device-family metadata", () => {
-    const cfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
     const mismatch = resolveNodeCommandAllowlist(cfg, {
       platform: "watchOS 11.5.0",
       deviceFamily: "iPhone",
@@ -498,7 +498,7 @@ describe("gateway/node-command-policy", () => {
   });
 
   it("keeps approved host commands on live desktop node sessions", () => {
-    const allowlist = resolveNodeCommandAllowlist({} as OConfig, {
+    const allowlist = resolveNodeCommandAllowlist({} as AurotroneConfig, {
       nodeId: "node-1",
       connId: "conn-1",
       platform: "linux",
@@ -517,19 +517,19 @@ describe("gateway/node-command-policy", () => {
       deviceFamily: "Mac",
       commands: ["device.apps"],
     };
-    expect(resolveNodeCommandAllowlist({} as OConfig, macNode).has("device.apps")).toBe(
+    expect(resolveNodeCommandAllowlist({} as AurotroneConfig, macNode).has("device.apps")).toBe(
       true,
     );
     expect(
       resolveNodeCommandAllowlist(
-        { wizard: { appRecommendations: false } } as OConfig,
+        { wizard: { appRecommendations: false } } as AurotroneConfig,
         macNode,
       ).has("device.apps"),
     ).toBe(false);
   });
 
   it("does not treat unconnected declared host commands as approved", () => {
-    const allowlist = resolveNodeCommandAllowlist({} as OConfig, {
+    const allowlist = resolveNodeCommandAllowlist({} as AurotroneConfig, {
       platform: "linux",
       deviceFamily: "Linux",
       commands: ["browser.proxy", "system.run"],
@@ -540,7 +540,7 @@ describe("gateway/node-command-policy", () => {
   });
 
   it("does not grandfather approved non-default commands after config removal", () => {
-    const staleApproval = resolveNodeCommandAllowlist({} as OConfig, {
+    const staleApproval = resolveNodeCommandAllowlist({} as AurotroneConfig, {
       platform: "macos",
       deviceFamily: "Mac",
       approvedCommands: ["screen.record"],
@@ -554,7 +554,7 @@ describe("gateway/node-command-policy", () => {
             commands: { allow: ["screen.record"] },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       {
         platform: "macos",
         deviceFamily: "Mac",
@@ -570,7 +570,7 @@ describe("gateway/node-command-policy", () => {
       ["windows", "Windows"],
       ["linux", "Linux"],
     ]) {
-      const pairing = resolveNodePairingCommandAllowlist({} as OConfig, {
+      const pairing = resolveNodePairingCommandAllowlist({} as AurotroneConfig, {
         platform,
         deviceFamily,
         commands: ["computer.act", "screen.snapshot"],
@@ -583,7 +583,7 @@ describe("gateway/node-command-policy", () => {
       ["ios", "iPhone"],
       ["android", "Android"],
     ]) {
-      const pairing = resolveNodePairingCommandAllowlist({} as OConfig, {
+      const pairing = resolveNodePairingCommandAllowlist({} as AurotroneConfig, {
         platform,
         deviceFamily,
         commands: ["computer.act"],
@@ -591,7 +591,7 @@ describe("gateway/node-command-policy", () => {
       expect(pairing.has("computer.act")).toBe(false);
     }
 
-    const windowsPairing = resolveNodePairingCommandAllowlist({} as OConfig, {
+    const windowsPairing = resolveNodePairingCommandAllowlist({} as AurotroneConfig, {
       platform: "windows",
       deviceFamily: "Windows",
       commands: ["screen.record"],
@@ -640,7 +640,7 @@ describe("gateway/node-command-policy", () => {
       commands: ["computer.act", "cua.driver.reset"],
       approvedCommands: ["computer.act", "cua.driver.reset"],
     };
-    const allowlist = resolveNodeCommandAllowlist({} as OConfig, node);
+    const allowlist = resolveNodeCommandAllowlist({} as AurotroneConfig, node);
     expect(allowlist.has("computer.act")).toBe(true);
     expect(allowlist.has("cua.driver.reset")).toBe(false);
     expect(
@@ -656,7 +656,7 @@ describe("gateway/node-command-policy", () => {
         gateway: {
           nodes: { commands: { allow: ["cua.driver.reset"] } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       node,
     );
     expect(opted.has("cua.driver.reset")).toBe(true);
@@ -684,7 +684,7 @@ describe("gateway/node-command-policy", () => {
       gateway: {
         nodes: { denyCommands: ["mobile.ui.observe", "mobile.ui.act"] },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const androidPairing = resolveNodePairingCommandAllowlist(freshSetup, {
       platform: "android",
       deviceFamily: "Android",
@@ -693,7 +693,7 @@ describe("gateway/node-command-policy", () => {
     expect(androidPairing.has("mobile.ui.observe")).toBe(true);
     expect(androidPairing.has("mobile.ui.act")).toBe(true);
 
-    const iosPairing = resolveNodePairingCommandAllowlist({} as OConfig, {
+    const iosPairing = resolveNodePairingCommandAllowlist({} as AurotroneConfig, {
       platform: "ios",
       deviceFamily: "iPhone",
       commands: ["mobile.ui.observe", "mobile.ui.act"],
@@ -708,13 +708,13 @@ describe("gateway/node-command-policy", () => {
       deviceFamily: "iPhone",
       commands: ["health.summary"],
     };
-    expect(resolveNodeCommandAllowlist({} as OConfig, node).has("health.summary")).toBe(
+    expect(resolveNodeCommandAllowlist({} as AurotroneConfig, node).has("health.summary")).toBe(
       false,
     );
 
     const enabled = {
       gateway: { nodes: { commands: { allow: ["health.summary"] } } },
-    } as OConfig;
+    } as AurotroneConfig;
     expect(resolveNodePairingCommandAllowlist(enabled, node).has("health.summary")).toBe(true);
     expect(resolveNodeCommandAllowlist(enabled, node).has("health.summary")).toBe(true);
 
@@ -724,7 +724,7 @@ describe("gateway/node-command-policy", () => {
           commands: { allow: ["health.summary"], deny: ["health.summary"] },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     expect(resolveNodeCommandAllowlist(denied, node).has("health.summary")).toBe(false);
   });
 

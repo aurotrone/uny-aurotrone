@@ -3,18 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { removePreparedWorkerOwnershipColumns } from "./o-state-schema-v17.test-support.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { removePreparedWorkerOwnershipColumns } from "./aurotrone-state-schema-v17.test-support.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const now = Date.parse("2026-09-07T12:00:00Z");
@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.setSystemTime(now);
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.useRealTimers();
   vi.unstubAllEnvs();
 });
@@ -43,12 +43,12 @@ function seedRun(db: EngineConnection, version: string, id: string) {
 }
 
 function createV15Database(version: string | null = "2026.9.2") {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-schema-publication-") } };
-  const databasePath = openOStateDatabase(options).path;
+  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-schema-publication-") } };
+  const databasePath = openAurotroneStateDatabase(options).path;
   if (version !== null) {
     createUpdateRun({ runId, trigger: "cli", before: { version } }, options);
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const db = new DatabaseSync(databasePath);
   try {
     restorePreTemplateStateIdentifiersForTest(db);
@@ -78,9 +78,9 @@ function finishRun(db: EngineConnection, finishedAtMs: number, id = runId) {
   `).run(finishedAtMs, now, id);
 }
 
-function reopen(options: Parameters<typeof openOStateDatabase>[0]) {
-  closeOStateDatabaseForTest();
-  return openOStateDatabase(options).db;
+function reopen(options: Parameters<typeof openAurotroneStateDatabase>[0]) {
+  closeAurotroneStateDatabaseForTest();
+  return openAurotroneStateDatabase(options).db;
 }
 
 describe("shared state schema publication", () => {
@@ -92,13 +92,13 @@ describe("shared state schema publication", () => {
         expect(
           (
             await withStateMigrationBackupForTest(options, () =>
-              repairOStateDatabaseSchema(options),
+              repairAurotroneStateDatabaseSchema(options),
             )
           ).warnings,
         ).toEqual([]);
       }
-      await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-      const db = openOStateDatabase(options).db;
+      await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+      const db = openAurotroneStateDatabase(options).db;
       expectVersion(db, 15);
       expect(db.prepare("PRAGMA table_info(worker_environments)").all()).toEqual(
         expect.arrayContaining([expect.objectContaining({ name: "preparation_consumed_at_ms" })]),
@@ -115,16 +115,16 @@ describe("shared state schema publication", () => {
 
   it("skips content on repeated deferred opens and repair", async () => {
     const { options } = createV15Database();
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
     vi.setSystemTime(now + 60_000);
     expectVersion(reopen(options), 15);
-    closeOStateDatabaseForTest();
-    const repair = repairOStateDatabaseSchema(options);
+    closeAurotroneStateDatabaseForTest();
+    const repair = repairAurotroneStateDatabaseSchema(options);
     expect(repair.warnings).toEqual([]);
     expect(repair.changes).not.toContain(
       "Recorded prepared worker ownership and one-use lifecycle (v17)",
     );
-    expectVersion(openOStateDatabase(options).db, 15);
+    expectVersion(openAurotroneStateDatabase(options).db, 15);
   });
 
   it.each([
@@ -134,36 +134,36 @@ describe("shared state schema publication", () => {
     "publishes only at the deadline anchored to the $description",
     async ({ terminal, duration }) => {
       const { options } = createV15Database();
-      await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-      const db = openOStateDatabase(options).db;
+      await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+      const db = openAurotroneStateDatabase(options).db;
       if (terminal) {
         finishRun(db, now);
       }
       vi.setSystemTime(now + duration - 1);
       expectVersion(reopen(options), 15);
       vi.setSystemTime(now + duration);
-      expectVersion(openOStateDatabase(options).db, AUROTRONE_STATE_SCHEMA_VERSION);
+      expectVersion(openAurotroneStateDatabase(options).db, AUROTRONE_STATE_SCHEMA_VERSION);
     },
   );
 
   it("uses finished_at_ms even when a terminal record was enriched more recently", async () => {
     const { options } = createV15Database();
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    finishRun(openOStateDatabase(options).db, now - graceMs);
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    finishRun(openAurotroneStateDatabase(options).db, now - graceMs);
     expectVersion(reopen(options), AUROTRONE_STATE_SCHEMA_VERSION);
   });
 
   it("publishes deferred content when its legacy ledger row is absent", async () => {
     const { options } = createV15Database();
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    openOStateDatabase(options).db.exec("DELETE FROM update_runs");
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    openAurotroneStateDatabase(options).db.exec("DELETE FROM update_runs");
     expectVersion(reopen(options), AUROTRONE_STATE_SCHEMA_VERSION);
   });
 
   it("requires every legacy row to clear its own deadline, including a new running update", async () => {
     const { options } = createV15Database();
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    let db = openOStateDatabase(options).db;
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    let db = openAurotroneStateDatabase(options).db;
     finishRun(db, now - graceMs);
     seedRun(db, "2026.9.2-1", secondRunId);
     expectVersion((db = reopen(options)), 15);
@@ -178,8 +178,8 @@ describe("shared state schema publication", () => {
     "publishes immediately for driver %s without creating a deferred marker",
     async (version) => {
       const { options } = createV15Database(version);
-      await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-      const db = openOStateDatabase(options).db;
+      await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+      const db = openAurotroneStateDatabase(options).db;
       expectVersion(db, AUROTRONE_STATE_SCHEMA_VERSION);
       expect(
         db
@@ -200,7 +200,7 @@ describe("shared state schema publication", () => {
       before.close();
     }
     await expect(
-      withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+      withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
     ).rejects.toThrow(
       expect.objectContaining({
         name: "UpdateSchemaRefusalError",

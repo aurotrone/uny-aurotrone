@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import type { SessionsListParams } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 const { values } = parseArgs({
@@ -43,7 +43,7 @@ registerHooks({
       : loaded;
   },
 });
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { ownership: "explicit", entries: { main: {} } },
   plugins: { enabled: false },
   gateway: {
@@ -85,8 +85,8 @@ const [
   import("../../src/config/runtime-snapshot.ts"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts"),
   import("../../src/config/sessions/session-accessor.ts"),
-  import("../../src/state/o-agent-db.ts"),
-  import("../../src/state/o-state-db.ts"),
+  import("../../src/state/aurotrone-agent-db.ts"),
+  import("../../src/state/aurotrone-state-db.ts"),
   import("../../src/state/user-profiles.ts"),
   import("../../src/state/user-profile-list.ts"),
   import("../../src/gateway/expected-profile.ts"),
@@ -110,7 +110,7 @@ const clients = profiles.map((profile, i): GatewayClient => {
       minProtocol: 1,
       maxProtocol: 1,
       client: {
-        id: "o-control-ui",
+        id: "aurotrone-control-ui",
         version: "synthetic",
         platform: "node",
         mode: "webchat",
@@ -137,7 +137,7 @@ const entries: SessionEntry[] = Array.from({ length: 500 }, (_, i) => ({
   visibility: "shared",
   createdActor: { type: "human", source: "profile", id: profiles[i % 20]!.id },
 }));
-agentDb.runOAgentWriteTransaction(
+agentDb.runAurotroneAgentWriteTransaction(
   (db) => entries.forEach((entry, i) => writeSessionEntry(db, keyFor(i), entry)),
   { agentId: "main" },
 );
@@ -290,6 +290,6 @@ try {
 } finally {
   projection?.dispose();
   inspector.disconnect();
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
 }

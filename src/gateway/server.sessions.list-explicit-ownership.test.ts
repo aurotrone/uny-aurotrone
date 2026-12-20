@@ -10,7 +10,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createTestNodeSocket } from "./node-registry.test-helpers.js";
@@ -233,10 +233,10 @@ test.for(["delete", "draft", "join", "leave"] as const)(
     await withSessionState(`physical-sharing-${change}-${alias}`, async (stateDir) => {
       const storePath = path.join(stateDir, "shared.sqlite");
       const physicalPath = alias
-        ? path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite")
+        ? path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite")
         : storePath;
       configureExplicitOwner(storePath, { main: {}, ops: {} });
-      openOAgentDatabase({ agentId: "main", path: physicalPath });
+      openAurotroneAgentDatabase({ agentId: "main", path: physicalPath });
       if (alias) {
         await fs.symlink(physicalPath, storePath);
       }

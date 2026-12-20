@@ -45,7 +45,7 @@ function writeFixture(root: string, name: string, content: string): void {
 }
 function copyGeneratedPublisherFixture(root: string, workspaceName: string) {
   if (!generatedPublisherTemplate) {
-    const templateRoot = publisherTemplateDirs.make("o-generated-pr-template-");
+    const templateRoot = publisherTemplateDirs.make("aurotrone-generated-pr-template-");
     const origin = path.join(templateRoot, "origin.git");
     const worktree = path.join(templateRoot, "worktree");
     mkdirSync(worktree);
@@ -316,8 +316,8 @@ export function prepareGeneratedPublisherFixture(
       PUBLISH_MODE: options.mode ?? "publish",
       CONTENTS_TOKEN: "contents-token",
       GH_TOKEN: "test-token",
-      GITHUB_REPOSITORY: "o/o",
-      PUBLISH_REPOSITORY: options.repository ?? "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      PUBLISH_REPOSITORY: options.repository ?? "aurotrone/aurotrone",
       GITHUB_REPOSITORY_OWNER: "aurotrone",
       GITHUB_STEP_SUMMARY: summary,
       GITHUB_OUTPUT: output,
@@ -382,7 +382,7 @@ export function runGeneratedPublisherScenario(
   options: GeneratedPublisherOptions = {},
 ) {
   const tempDirs = createTempDirTracker();
-  const root = tempDirs.make("o-generated-pr-");
+  const root = tempDirs.make("aurotrone-generated-pr-");
   try {
     const fixture = prepareGeneratedPublisherFixture(root, baseChangePath, options);
     return runPreparedGeneratedPublisher(fixture, options.expectFailure ?? false);
@@ -438,7 +438,7 @@ export function runPreparedGeneratedPublisher(
 
 export function runGeneratedPublisherReconcileThenPublish() {
   const tempDirs = createTempDirTracker();
-  const root = tempDirs.make("o-generated-pr-sequence-");
+  const root = tempDirs.make("aurotrone-generated-pr-sequence-");
   try {
     const fixture = prepareGeneratedPublisherFixture(root, null, {
       autoMerge: true,

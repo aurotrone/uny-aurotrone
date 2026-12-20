@@ -39,8 +39,8 @@ afterEach(restoreMocksAndEnvs);
 
 describe("Git ref mutation ownership", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-  const snapshotRef = "refs/o/snapshots/held";
-  const queuedRef = "refs/o/snapshots/queued";
+  const snapshotRef = "refs/aurotrone/snapshots/held";
+  const queuedRef = "refs/aurotrone/snapshots/queued";
   const transports = [
     ["text", runGit],
     ["bytes", runGitBytes],
@@ -48,7 +48,7 @@ describe("Git ref mutation ownership", () => {
   ] as const;
 
   async function repository() {
-    const root = tempDirs.make("o-git-ref-");
+    const root = tempDirs.make("aurotrone-git-ref-");
     await git(root, "init", "--quiet", "-b", "main");
     await commit(root, "seed");
     await git(root, "update-ref", snapshotRef, "HEAD");
@@ -193,7 +193,7 @@ describe("Git ref mutation ownership", () => {
     const root = await repository();
     const other = await repository();
     const linked = path.join(root, "linked");
-    const alias = path.join(tempDirs.make("o-git-alias-"), "repo");
+    const alias = path.join(tempDirs.make("aurotrone-git-alias-"), "repo");
     await git(root, "worktree", "add", "--detach", linked, "HEAD");
     await git(root, "branch", "retired", "HEAD");
     await fs.symlink(root, alias, process.platform === "win32" ? "junction" : "dir");
@@ -502,7 +502,7 @@ describe("Git checkout discovery", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("reports a real Git failure with execution metadata through the worktree wrapper", async () => {
-    const root = tempDirs.make("o-git-error-");
+    const root = tempDirs.make("aurotrone-git-error-");
     const result = await runGit(path.join(root, "missing"), ["status"]);
 
     expectTypeOf(result).toMatchTypeOf<SpawnResult>();
@@ -516,7 +516,7 @@ describe("Git checkout discovery", () => {
   });
 
   it("returns the nearest checkout root for nested paths", async () => {
-    const root = tempDirs.make("o-git-root-");
+    const root = tempDirs.make("aurotrone-git-root-");
     const nested = path.join(root, "packages", "nested");
     expect(await findGitCheckoutRoot(root)).toBeNull();
     expect(await insideGitCheckout(root)).toBe(false);
@@ -532,7 +532,7 @@ describe("Git checkout discovery", () => {
   });
 
   it("distinguishes contained metadata from linked checkout pointers", async () => {
-    const root = tempDirs.make("o-git-metadata-");
+    const root = tempDirs.make("aurotrone-git-metadata-");
     await fs.mkdir(path.join(root, ".git"));
     await expect(hasSelfContainedGitMetadata(root)).resolves.toBe(true);
 
@@ -545,7 +545,7 @@ describe("Git checkout discovery", () => {
     "parses native %s worktree paths, locks, symbolic heads, and detached tips",
     async (refStorage, context) => {
       const separate = process.platform !== "win32";
-      const root = tempDirs.make("o-git-worktree-list-");
+      const root = tempDirs.make("aurotrone-git-worktree-list-");
       const repo = path.join(root, "repo");
       const commonDir = separate ? path.join(root, " metadata ") : path.join(repo, ".git");
       const linked = path.join(root, "linked");

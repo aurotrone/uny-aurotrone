@@ -1,6 +1,6 @@
 import type { Message, MessageEntity } from "grammy/types";
-import { projectChannelCommandText } from "o/plugin-sdk/channel-inbound";
-import { markdownToIR } from "o/plugin-sdk/text-chunking";
+import { projectChannelCommandText } from "aurotrone/plugin-sdk/channel-inbound";
+import { markdownToIR } from "aurotrone/plugin-sdk/text-chunking";
 import { expect, it } from "vitest";
 import { getTelegramTextParts, joinTelegramTextParts } from "./body-helpers.js";
 import {

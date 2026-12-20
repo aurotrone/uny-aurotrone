@@ -10,18 +10,18 @@ import {
   runBuiltRuntime,
 } from "../../commands/doctor-config-preflight.process.test-support.js";
 import { runStartupConfigPreflight } from "../../commands/startup-config-preflight.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveBundledPluginPublicModulePath } from "../../test-utils/bundled-plugin-public-surface.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadOrCreateDeviceIdentity } from "../device-identity.js";
 import {
   beginGatewayBootLifecycle,
@@ -42,14 +42,14 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 async function withHistoricalPostgresState(
-  config: Pick<OConfig, "channels" | "meta">,
+  config: Pick<AurotroneConfig, "channels" | "meta">,
   run: (fixture: {
-    state: OTestState;
-    source: OConfig;
+    state: AurotroneTestState;
+    source: AurotroneConfig;
     completion: () => Promise<unknown>;
   }) => Promise<void>,
 ) {
@@ -62,7 +62,7 @@ async function withHistoricalPostgresState(
     { connection: connection!, schemaPrefix: prefix },
     async (client) => {
       try {
-        await withOTestState(
+        await withAurotroneTestState(
           {
             label: "postgres-historical-preflight",
             env: {
@@ -80,7 +80,7 @@ async function withHistoricalPostgresState(
               await fs.mkdir(teams, { recursive: true });
               await fs.writeFile(path.join(teams, "package.json"), '{"type":"module"}');
               await fs.writeFile(
-                path.join(teams, "o.plugin.json"),
+                path.join(teams, "aurotrone.plugin.json"),
                 JSON.stringify({
                   id: "msteams",
                   channels: ["msteams"],
@@ -95,7 +95,7 @@ async function withHistoricalPostgresState(
               }
               state.envVars.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledRoot;
               state.applyEnv();
-              const source: OConfig = {
+              const source: AurotroneConfig = {
                 database: {
                   engine: "postgres",
                   postgres: {
@@ -126,12 +126,12 @@ async function withHistoricalPostgresState(
                 1_800_000_000_001,
               );
               await closeStateDatabaseForTest();
-              const anchorPath = resolveOStateSqlitePath(state.env);
+              const anchorPath = resolveAurotroneStateSqlitePath(state.env);
               const readAnchor = () => {
                 using anchor = openNodeSqliteDatabase(anchorPath, { readOnly: true });
                 return {
                   identity: anchor
-                    .prepare("SELECT store_id, engine, schema FROM o_engine_anchor")
+                    .prepare("SELECT store_id, engine, schema FROM aurotrone_engine_anchor")
                     .get(),
                   version: anchor.prepare("PRAGMA user_version").get(),
                 };
@@ -143,7 +143,7 @@ async function withHistoricalPostgresState(
               const namespace = quoteSqliteIdentifier(String(identity?.schema));
               const metadata = () =>
                 client
-                  .query(`SELECT store, store_id, version FROM ${namespace}.o_schema_meta`)
+                  .query(`SELECT store, store_id, version FROM ${namespace}.aurotrone_schema_meta`)
                   .then((r) => r.rows);
               const before = await metadata();
               expect(before).toEqual([
@@ -198,13 +198,13 @@ it.skipIf(!connection)(
         const packageJson = JSON.parse(
           await fs.readFile("extensions/msteams/package.json", "utf8"),
         );
-        packageJson.o.extensions = ["./index.js"];
-        packageJson.o.setupEntry = "./setup-entry.js";
-        packageJson.o.build.runtimeFormat = "esm";
+        packageJson.aurotrone.extensions = ["./index.js"];
+        packageJson.aurotrone.setupEntry = "./setup-entry.js";
+        packageJson.aurotrone.build.runtimeFormat = "esm";
         await fs.writeFile(path.join(teams, "package.json"), JSON.stringify(packageJson));
         await fs.copyFile(
-          "extensions/msteams/o.plugin.json",
-          path.join(teams, "o.plugin.json"),
+          "extensions/msteams/aurotrone.plugin.json",
+          path.join(teams, "aurotrone.plugin.json"),
         );
         for (const entry of await fs.readdir(path.join(distRoot, "extensions", "msteams"))) {
           await fs.copyFile(
@@ -297,7 +297,7 @@ it.skipIf(!connection)(
       { connection: connection!, schemaPrefix: prefix },
       async (client) => {
         try {
-          await withOTestState({ label: "postgres-config-preflight" }, async (state) => {
+          await withAurotroneTestState({ label: "postgres-config-preflight" }, async (state) => {
             const database = {
               engine: "postgres" as const,
               postgres: { connection: connection!, schemaPrefix: prefix },
@@ -306,7 +306,7 @@ it.skipIf(!connection)(
               effectiveEngines: resolveDatabaseFamilyEngines({ database }),
               postgres: database.postgres,
             });
-            withEngineStoreAdmission(() => openOStateDatabase({ env: state.env }));
+            withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: state.env }));
             await closeStateDatabaseForTest();
             await state.writeConfig({
               database,
@@ -344,14 +344,14 @@ it.skipIf(!connection).each(["owned", "expired", "revoked"] as const)(
     const postgres = { connection: connection!, schemaPrefix: prefix };
     await withPostgresConnection(postgres, async (client) => {
       try {
-        await withOTestState({ label: "postgres-config-recovery" }, async (state) => {
+        await withAurotroneTestState({ label: "postgres-config-recovery" }, async (state) => {
           const database = { families: { state: { engine: "postgres" as const } }, postgres };
           installDatabaseEngineSelection({
             effectiveEngines: resolveDatabaseFamilyEngines({ database }),
             postgres,
           });
           loadOrCreateDeviceIdentity({ env: state.env });
-          withEngineStoreAdmission(() => openOStateDatabase({ env: state.env }));
+          withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: state.env }));
           await closeStateDatabaseForTest();
           const original = {
             database,
@@ -371,7 +371,7 @@ it.skipIf(!connection).each(["owned", "expired", "revoked"] as const)(
               async (params) => {
                 const lease = await acquire(params);
                 withEngineStoreAdmission(() =>
-                  runOStateWriteTransaction(
+                  runAurotroneStateWriteTransaction(
                     ({ db }) => {
                       db.prepare(
                         ownership === "expired"
@@ -398,7 +398,7 @@ it.skipIf(!connection).each(["owned", "expired", "revoked"] as const)(
             ).toEqual([]);
           }
           const handle = withEngineStoreAdmission(() =>
-            openOStateDatabase({ env: state.env }),
+            openAurotroneStateDatabase({ env: state.env }),
           );
           expect(() => handle.db.prepare("SELECT 1").get()).toThrow("must run in a worker");
         });

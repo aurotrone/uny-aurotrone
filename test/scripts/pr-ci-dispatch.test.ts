@@ -40,7 +40,7 @@ type RunOptions = {
 };
 
 function createFiles() {
-  const tempDir = tempDirs.make("o-pr-ci-dispatch-");
+  const tempDir = tempDirs.make("aurotrone-pr-ci-dispatch-");
   const binDir = join(tempDir, "bin");
   const pathGh = join(binDir, "gh");
   const realGh = join(tempDir, "real-gh");
@@ -54,7 +54,7 @@ set -euo pipefail
 printf '%s\\t%s\\n' "$(basename "$0")" "$*" >> "$AUROTRONE_TEST_GH_CALLS"
 case "$1 $2" in
   "auth token") printf 'forwarded-test-token\\n' ;;
-  "api repos/o/o/pulls/12345")
+  "api repos/aurotrone/aurotrone/pulls/12345")
     if [ -e "$AUROTRONE_TEST_GH_DISPATCHED" ] && [ "\${AUROTRONE_TEST_GH_MODE:-}" = "head-change" ]; then
       printf '%s\\n' "$AUROTRONE_TEST_CHANGED_HEAD_SHA"
     else
@@ -120,7 +120,7 @@ function runDispatch(fakeGh: ReturnType<typeof createFiles>, options: RunOptions
     details_url: runUrl,
     head_sha: headSha,
     id: 88,
-    name: "o/crabbox-gate",
+    name: "aurotrone/crabbox-gate",
     output: { summary: summary(options.proofBase) },
     status: "completed",
   };
@@ -256,7 +256,7 @@ describePosix("scripts/pr ci-dispatch", () => {
     const result = withEnv({ AUROTRONE_PR_LOCK_NOTIFY_FD: "3" }, () => fakeGh.ok());
     expect(result.stdout).toContain(`observed_run_url=${runUrl}`);
     const calls = fakeGh.callsText();
-    expect(calls).toContain("gh\tapi repos/o/o/pulls/12345 --jq .head.sha");
+    expect(calls).toContain("gh\tapi repos/aurotrone/aurotrone/pulls/12345 --jq .head.sha");
     expect(calls).not.toContain("pr view");
     expect(calls.split("\n").filter((line) => line.includes("\tworkflow run "))).toEqual([
       `real-gh\tworkflow run ci.yml --ref contributor/fix-hosted-gates -f target_ref=${headSha} -f release_gate=true -f pull_request_number=12345 -f runner_backend=hybrid -f ci_shape=default`,
@@ -288,9 +288,9 @@ describePosix("scripts/pr ci-dispatch", () => {
     expect(calls).toContain(
       `real-gh\tworkflow run pr-crabbox-gate-publisher.yml --ref main -f pr_number=12345 -f head_sha=${headSha} -f base_sha=${baseSha}`,
     );
-    expect(calls).toContain(`gh\tapi --method GET repos/o/o/actions/runs/99`);
+    expect(calls).toContain(`gh\tapi --method GET repos/aurotrone/aurotrone/actions/runs/99`);
     expect(calls).toContain(
-      `gh\tapi --paginate --slurp repos/o/o/commits/${headSha}/check-runs?filter=latest&per_page=100`,
+      `gh\tapi --paginate --slurp repos/aurotrone/aurotrone/commits/${headSha}/check-runs?filter=latest&per_page=100`,
     );
   });
 

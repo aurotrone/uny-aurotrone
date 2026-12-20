@@ -65,7 +65,7 @@ describe.skipIf(process.platform === "win32")("recovery survivor package provena
     | "missing-metadata-integrity";
 
   async function packageEvidence({
-    requested = "o@2026.7.1-2",
+    requested = "aurotrone@2026.7.1-2",
     installedVersion = "2026.7.1-2",
     packShape = "array",
     viewShape = "object",
@@ -89,7 +89,7 @@ describe.skipIf(process.platform === "win32")("recovery survivor package provena
     const metadata = {
       version: fault === "metadata-version" ? "2026.1.1" : installedVersion,
       dist: {
-        tarball: `https://registry.npmjs.org/o/-/o-${installedVersion}.tgz`,
+        tarball: `https://registry.npmjs.org/aurotrone/-/aurotrone-${installedVersion}.tgz`,
         ...(fault === "missing-metadata-integrity" ? {} : { integrity }),
       },
     };
@@ -108,7 +108,7 @@ describe.skipIf(process.platform === "win32")("recovery survivor package provena
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args) + "\\n");
-if (args[1] !== ${JSON.stringify(`o@${installedVersion}`)}) {
+if (args[1] !== ${JSON.stringify(`aurotrone@${installedVersion}`)}) {
   throw new Error("package evidence must use the installed exact baseline");
 }
 const responses = {
@@ -140,19 +140,19 @@ console.log(JSON.stringify(responses[args[0]]));
 
   it.each([
     {
-      requested: "o@2026.8.2",
+      requested: "aurotrone@2026.8.2",
       installedVersion: "2026.8.2",
       packShape: "name-keyed",
       viewShape: "array",
     },
-    { requested: "o@latest", installedVersion: "2026.8.2", packShape: "array" },
+    { requested: "aurotrone@latest", installedVersion: "2026.8.2", packShape: "array" },
   ] as const)(
     "verifies $requested against installed $installedVersion ($packShape)",
     async (entry) => {
       const fixture = await packageEvidence(entry);
       expect(fixture.result.error).toBeUndefined();
       expectStatus(fixture.result);
-      const exactSpec = `o@${entry.installedVersion}`;
+      const exactSpec = `aurotrone@${entry.installedVersion}`;
       expect(fixture.calls).toEqual([
         ["view", exactSpec, "version", "dist", "--json"],
         ["pack", exactSpec, "--ignore-scripts", "--dry-run", "--json"],
@@ -201,8 +201,8 @@ describe("recovery survivor evidence", () => {
       const moves = archived.map(({ move }, index) =>
         Object.assign(move, { kind: index === 0 ? "transcript" : "legacy-store" }),
       );
-      const database = path.join(state, "agents/main/agent/o-agent.sqlite");
-      const unusedDatabase = path.join(state, "agents/ops/agent/o-agent.sqlite");
+      const database = path.join(state, "agents/main/agent/aurotrone-agent.sqlite");
+      const unusedDatabase = path.join(state, "agents/ops/agent/aurotrone-agent.sqlite");
       const databaseBytes = "synthetic database bytes for the size observation";
       if (!missingDatabase) {
         fs.mkdirSync(path.dirname(database), { recursive: true });
@@ -292,7 +292,7 @@ describe("recovery survivor evidence", () => {
     const wal = `${database}-wal`;
     const shm = `${database}-shm`;
     const unrelatedShm = path.join(root, "unrelated.sqlite-shm");
-    const sharedShm = path.join(root, "state", "o.sqlite-shm");
+    const sharedShm = path.join(root, "state", "aurotrone.sqlite-shm");
     fs.mkdirSync(path.dirname(sharedShm));
     for (const file of [database, wal, shm, unrelatedShm, sharedShm]) {
       fs.writeFileSync(file, "original bytes");
@@ -394,7 +394,7 @@ describe("recovery survivor evidence", () => {
       role: "assistant",
       content: [{ type: "text", text: id }],
     }));
-    const messages = expected.map(({ id, ...message }) => ({ ...message, __o: { id } }));
+    const messages = expected.map(({ id, ...message }) => ({ ...message, __aurotrone: { id } }));
     const history = (entries: unknown[] = messages, sessionId = "session") =>
       assertRecoveryHistory({ sessionId, messages: entries }, "session", expected);
     expect(() => history()).not.toThrow();

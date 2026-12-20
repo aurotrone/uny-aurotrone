@@ -6,9 +6,9 @@ const hoisted = vi.hoisted(() => ({
   editMarkup: vi.fn(),
   register: vi.fn<(delivery: { finalize: (line: string) => void | Promise<void> }) => void>(),
 }));
-vi.mock("o/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("o/plugin-sdk/question-gateway-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/question-gateway-runtime")>();
   return {
     ...original,
     questionGatewayRuntime: {

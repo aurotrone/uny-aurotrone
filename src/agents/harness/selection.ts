@@ -50,7 +50,7 @@ import {
 import { resolveRunCensusTrigger } from "../run-census-trigger.js";
 import type { SystemAgentToolOptions } from "../tools/system-agent-tool.js";
 import { copyCoreTtsAttemptResultProvenance } from "../tools/tts-tool-result-provenance.js";
-import { createOAgentHarness, isBuiltInOAgentHarness } from "./builtin-o.js";
+import { createAurotroneAgentHarness, isBuiltInAurotroneAgentHarness } from "./builtin-aurotrone.js";
 import {
   resolveContextEngineCompletionRuntimeContext,
   runWithContextEngineAssemblyAttempt,
@@ -145,7 +145,7 @@ export function selectAgentHarnessForPreparedModelProviders(
   }
   return (
     decisions.find((decision) => decision.selectedHarnessId === "aurotrone")?.harness ??
-    createOAgentHarness()
+    createAurotroneAgentHarness()
   );
 }
 
@@ -155,7 +155,7 @@ function selectAgentHarnessDecision(
   const selection = resolveAgentHarnessSelectionDecision(params);
   return {
     ...selection,
-    harness: selection.builtIn ? createOAgentHarness() : selection.harness,
+    harness: selection.builtIn ? createAurotroneAgentHarness() : selection.harness,
   };
 }
 
@@ -173,7 +173,7 @@ export async function runAgentHarnessSettledTurnFinalization(
   if (internalParams.systemAgentTool && !isSystemAgentOnlyAllowlist(internalParams.toolsAllow)) {
     throw new Error('Aurotrone host authority requires toolsAllow: ["aurotrone"]');
   }
-  const builtIn = isBuiltInOAgentHarness(harness);
+  const builtIn = isBuiltInAurotroneAgentHarness(harness);
   const operatorAuthority = assertHarnessModelPolicySupport(harness, params);
   const modelExecution = builtIn
     ? undefined
@@ -251,7 +251,7 @@ export async function runAgentHarnessAttempt(
     nativeSessionRuntime?.auth === "native"
       ? {
           ...buildAgentHarnessSelectionDecision({
-            harness: isBuiltInOAgentHarness(nativeSessionRuntime.harness)
+            harness: isBuiltInAurotroneAgentHarness(nativeSessionRuntime.harness)
               ? undefined
               : nativeSessionRuntime.harness,
             policy: { runtime: nativeSessionRuntime.harness.id, runtimeSource: "model" },
@@ -469,7 +469,7 @@ export async function runAgentHarnessAttempt(
     const run = (execute: typeof runPreparedAttempt) =>
       runAgentHarnessOperation(harness, params, () =>
         runWithAgentRingZeroTools(ringZeroTools, async () => {
-          const hostOAuthority =
+          const hostAurotroneAuthority =
             isHostScopedAgentToolActive("aurotrone") &&
             isSystemAgentOnlyAllowlist(pluginAttempt.params.toolsAllow);
           let nativePermissions = await assertAgentHarnessExecutionEnvironment(harness, params);
@@ -528,7 +528,7 @@ export async function runAgentHarnessAttempt(
                 },
               );
           const effectiveAttemptParams =
-            hostOAuthority && preparedParams.pluginHarnessToolPolicyRestricted
+            hostAurotroneAuthority && preparedParams.pluginHarnessToolPolicyRestricted
               ? { ...preparedParams, pluginHarnessToolPolicyRestricted: false }
               : preparedParams;
           const preparedToolPolicies = toolPolicies;
@@ -650,7 +650,7 @@ function assertHarnessModelPolicySupport(
 ) {
   const authority = readRunOperatorAuthority(params);
   assertParticipationRuntime(authority?.participationCeiling, harness.id);
-  const error = !isBuiltInOAgentHarness(harness)
+  const error = !isBuiltInAurotroneAgentHarness(harness)
     ? resolveAgentHarnessOperatorPolicyError(harness, authority)
     : undefined;
   if (error) {
@@ -664,7 +664,7 @@ async function runAgentHarnessOperation<T>(
   params: NativeAwareEmbeddedRunAttemptParams,
   execute: () => Promise<T>,
 ): Promise<T> {
-  const builtIn = isBuiltInOAgentHarness(harness);
+  const builtIn = isBuiltInAurotroneAgentHarness(harness);
   if (!builtIn) {
     await prepareActiveNodeContext(readRunOperatorAuthority(params)?.profileId);
   }
@@ -690,7 +690,7 @@ async function runAgentHarnessOperation<T>(
 
 function withoutPluginHarnessPrivateState(
   params: EmbeddedRunAttemptInternalParams<NativeAwareEmbeddedRunAttemptParams> & {
-    __oSourceReplyDeliveryRuntime?: unknown;
+    __aurotroneSourceReplyDeliveryRuntime?: unknown;
   },
 ) {
   const {
@@ -712,7 +712,7 @@ function withoutPluginHarnessPrivateState(
     inputAttachmentMedia: _inputAttachmentMedia,
     supportsTurnScopedToolRestrictions: _supportsTurnScopedToolRestrictions,
     prepareContinuationRetryCount: _prepareContinuationRetryCount,
-    __oSourceReplyDeliveryRuntime: _sourceReplyDeliveryRuntime,
+    __aurotroneSourceReplyDeliveryRuntime: _sourceReplyDeliveryRuntime,
     ...pluginParams
   } = params;
   return pluginParams;

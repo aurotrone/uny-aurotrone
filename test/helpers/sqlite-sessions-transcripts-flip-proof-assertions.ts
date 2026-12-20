@@ -119,12 +119,12 @@ export function assertSqliteFlipProofCore(report: SqliteFlipProofReport): void {
     before.selected.history.messages.length,
   );
   const displaySource = asRecord(
-    asRecord(asRecord(historyPrefix[0])?.["__o"])?.transcriptPosition,
+    asRecord(asRecord(historyPrefix[0])?.["__aurotrone"])?.transcriptPosition,
   )?.source;
   assert(typeof displaySource === "string" && displaySource.length > 0);
   const expectedHistory = structuredClone(before.selected.history.messages);
   for (const message of expectedHistory) {
-    const position = asRecord(asRecord(asRecord(message)?.["__o"])?.transcriptPosition);
+    const position = asRecord(asRecord(asRecord(message)?.["__aurotrone"])?.transcriptPosition);
     assert(position && typeof position.source === "string");
     position.source = displaySource;
   }
@@ -139,7 +139,7 @@ export function assertSqliteFlipProofCore(report: SqliteFlipProofReport): void {
   );
   expect(
     afterAppend.selected.history.messages.map(
-      (message) => asRecord(asRecord(message)?.["__o"])?.id,
+      (message) => asRecord(asRecord(message)?.["__aurotrone"])?.id,
     ),
   ).toEqual(messageIds);
   const idempotenceCheckpoint = report.checkpoints.find(

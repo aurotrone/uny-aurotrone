@@ -3,16 +3,16 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { doctorCommand } from "../commands/doctor.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { agentV19Schema } from "../state/o-historical-imports.test-support.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { createDanglingSkillWorkshopReviewIndex } from "../state/o-state-db-corruption.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { agentV19Schema } from "../state/aurotrone-historical-imports.test-support.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { createDanglingSkillWorkshopReviewIndex } from "../state/aurotrone-state-db-corruption.test-support.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createDoctorConfig, createDoctorRuntime, mocks } from "./doctor-health.test-support.js";
 
 vi.doUnmock("../commands/doctor-config-flow.js");
@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function writeConfig(state: OTestState, session?: { store: string }) {
+function writeConfig(state: AurotroneTestState, session?: { store: string }) {
   return state.writeConfig({
     ...createDoctorConfig(state),
     plugins: { enabled: false },
@@ -50,15 +50,15 @@ function expectDatabase(file: string, queries: Record<string, unknown>) {
 
 const repairOptions = { repair: true, nonInteractive: true };
 const orphan = { task_id: "orphan-preserved", requester_origin_json: "preserve orphan payload" };
-async function seedState(state: OTestState) {
+async function seedState(state: AurotroneTestState) {
   await writeConfig(state);
-  return openOStateDatabase({ env: state.env });
+  return openAurotroneStateDatabase({ env: state.env });
 }
 
 it("preserves known damaged state before backing up and migrating an older agent", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const database = await seedState(state);
-    const agentPath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+    const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     executeSql(
       agentPath,
@@ -69,7 +69,7 @@ it("preserves known damaged state before backing up and migrating an older agent
         VALUES ('primary', 'agent', 19, 'main', '2026.9.4', 1, 1);
     `,
     );
-    registerOAgentDatabase({
+    registerAurotroneAgentDatabase({
       agentId: "main",
       path: agentPath,
       env: state.env,
@@ -82,7 +82,7 @@ it("preserves known damaged state before backing up and migrating an older agent
         VALUES ('orphan-preserved', 'preserve orphan payload');
       PRAGMA foreign_keys = ON;
     `);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     createDanglingSkillWorkshopReviewIndex(database.path);
     const runtime = createDoctorRuntime();
     await doctorCommand(runtime, repairOptions);
@@ -98,7 +98,7 @@ it("preserves known damaged state before backing up and migrating an older agent
     const directory = path.dirname(database.path);
     const dirs = fs
       .readdirSync(directory)
-      .filter((name) => name.startsWith("o-task-delivery-recovery-"));
+      .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-"));
     expect(dirs).toHaveLength(1);
     const recoveryPath = path.join(directory, dirs[0]!);
     const recovered = fs.readFileSync(path.join(recoveryPath, "orphan-rows.jsonl"), "utf8");
@@ -129,7 +129,7 @@ it("preserves known damaged state before backing up and migrating an older agent
 });
 
 it("refuses a newer custom agent schema before changing the malformed source", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const database = await seedState(state);
     const customPath = state.path("custom", "sessions.sqlite");
     fs.mkdirSync(path.dirname(customPath));
@@ -142,7 +142,7 @@ it("refuses a newer custom agent schema before changing the malformed source", a
         `,
     );
     await writeConfig(state, { store: customPath });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     createDanglingSkillWorkshopReviewIndex(database.path);
     const before = fs.readFileSync(database.path);
     const configBefore = fs.readFileSync(state.configPath);

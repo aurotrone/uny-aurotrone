@@ -29,7 +29,7 @@ read_nonnegative_int_env() {
   printf "%s\n" "$((10#$value))"
 }
 
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://o.bot/install.sh}"
+INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
 SMOKE_MODE="${AUROTRONE_INSTALL_SMOKE_MODE:-install}"
 SMOKE_PREVIOUS_VERSION="${AUROTRONE_INSTALL_SMOKE_PREVIOUS:-}"
 SKIP_PREVIOUS="${AUROTRONE_INSTALL_SMOKE_SKIP_PREVIOUS:-0}"
@@ -154,7 +154,7 @@ is_self_swapped_package_process_exit() {
   local stderr="$1"
   [[ "$stderr" == *"[aurotrone] Failed to start CLI:"* ]] &&
     [[ "$stderr" == *"ERR_MODULE_NOT_FOUND"* ]] &&
-    [[ "$stderr" == *"/node_modules/o/dist/"* ]]
+    [[ "$stderr" == *"/node_modules/aurotrone/dist/"* ]]
 }
 
 npm_install_global() {
@@ -284,7 +284,7 @@ for (const marker of ["/run/systemd/system", "/run/systemd/private", `/run/user/
   }
 }
 const initArgs = fs.readFileSync("/proc/1/cmdline", "utf8").split("\0");
-if (process.ppid !== 1 || !initArgs.includes("/usr/local/bin/o-install-smoke")) {
+if (process.ppid !== 1 || !initArgs.includes("/usr/local/bin/aurotrone-install-smoke")) {
   fail("the smoke runner must own the PID namespace");
 }
 for (const pid of fs.readdirSync("/proc").filter((entry) => /^\d+$/.test(entry))) {
@@ -320,7 +320,7 @@ for (const root of [path.join(os.homedir(), ".config/systemd"), path.join(os.hom
   for (const entry of entries) {
     if (!/\.(service|socket|timer)$/.test(entry.name)) continue;
     const file = path.join(entry.parentPath, entry.name);
-    if (/o/i.test(entry.name) || /o/i.test(fs.readFileSync(file, "utf8"))) fail(`service definition exists at ${file}`);
+    if (/aurotrone/i.test(entry.name) || /aurotrone/i.test(fs.readFileSync(file, "utf8"))) fail(`service definition exists at ${file}`);
   }
 }
 console.log("==> Verified idle container: no Gateway process or service definition");
@@ -406,7 +406,7 @@ assert.equal(fs.realpathSync(command), fs.realpathSync(path.join(root, bin)));
 NODE
   fresh_output="$("$cmd_path" --version 2>&1)" || return 1
   [[ "$fresh_output" != *"config was written by version"* ]] || return 1
-  fresh_version="$(extract_o_semver "$fresh_output")" || return 1
+  fresh_version="$(extract_aurotrone_semver "$fresh_output")" || return 1
   [[ "$fresh_version" == "$UPDATE_EXPECT_VERSION" ]]
 }
 
@@ -513,7 +513,7 @@ run_update_candidate() {
   prepared_run_file="$(mktemp)"
   package_root="$(quiet_npm root -g)/$PACKAGE_NAME"
   if [[ -f "$package_root/.aurotrone-launcher" ]]; then
-    package_root="$HOME/.aurotrone/git-install/o"
+    package_root="$HOME/.aurotrone/git-install/aurotrone"
   fi
   build_info="$package_root/dist/build-info.json"
   installed_build_before="$(node -p 'require(process.argv[1]).buildId' "$build_info" 2>/dev/null || true)"

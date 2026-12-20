@@ -116,12 +116,12 @@ struct BoundedProcessInputTests {
             func openDescriptors() -> Int {
                 (0..<1024).filter { fcntl(Int32($0), F_GETFD) != -1 }.count
             }
-            _ = try? await BoundedProcess.run(path: "/o-test/missing-executable", arguments: [], timeout: 1)
+            _ = try? await BoundedProcess.run(path: "/aurotrone-test/missing-executable", arguments: [], timeout: 1)
             let before = openDescriptors()
             for _ in 0..<10 {
                 do {
                     _ = try await BoundedProcess.run(
-                        path: "/o-test/missing-executable",
+                        path: "/aurotrone-test/missing-executable",
                         arguments: [],
                         input: Data("input".utf8),
                         timeout: 1)

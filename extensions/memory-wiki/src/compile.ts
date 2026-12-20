@@ -2,18 +2,18 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { retryTransientMemoryRead } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { retryTransientMemoryRead } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "o/plugin-sdk/memory-host-markdown";
-import { canAccess } from "o/plugin-sdk/path-existence-runtime";
-import { root as fsRoot } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/memory-host-markdown";
+import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listMemoryWikiPagePaths } from "./bounded-walk.js";
 import {
   assessClaimFreshness,

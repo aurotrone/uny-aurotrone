@@ -1,4 +1,4 @@
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import { refreshCodexAppServerAuthTokens } from "./auth-bridge.js";
 import { fingerprintTokenAuthProfileCacheKey } from "./auth-cache-key.js";
@@ -57,7 +57,7 @@ const CODEX_APP_SERVER_LIVE_THREAD_MAX_IDLE = 64;
 const CODEX_EXTERNAL_AUTH_REFRESH_TIMEOUT_MS = 9_000;
 
 const { configuredClients, physicalThreadReleases, claimedThreadReleaseTokens } =
-  defineCodexBuildState("o.codexAppServerClientRuntime", () => ({
+  defineCodexBuildState("aurotrone.codexAppServerClientRuntime", () => ({
     configuredClients: new WeakMap<CodexAppServerClient, ClientRuntime>(),
     physicalThreadReleases: new WeakMap<ThreadRelease, ThreadRelease>(),
     claimedThreadReleaseTokens: new WeakMap<ThreadRelease, ThreadOwnerToken>(),
@@ -154,7 +154,7 @@ export function ensureCodexAppServerClientRuntime(
       throw new Error("ChatGPT token refresh is unavailable for prepared Codex API-key auth.");
     }
     if (!runtime.context.agentDir) {
-      throw new Error("ChatGPT token refresh requires an O-owned auth profile.");
+      throw new Error("ChatGPT token refresh requires an Aurotrone-owned auth profile.");
     }
     const previousAccountId =
       isJsonObject(request.params) && typeof request.params.previousAccountId === "string"
@@ -174,7 +174,7 @@ export function ensureCodexAppServerClientRuntime(
           config: runtime.context.config,
         }),
         CODEX_EXTERNAL_AUTH_REFRESH_TIMEOUT_MS,
-        "Codex app-server ChatGPT token refresh timed out before its external-auth deadline. Retry the request; if it persists, sign in again with O.",
+        "Codex app-server ChatGPT token refresh timed out before its external-auth deadline. Retry the request; if it persists, sign in again with Aurotrone.",
       );
       if (runtime.closed) {
         throw new Error("Codex app-server client closed during ChatGPT token refresh.");

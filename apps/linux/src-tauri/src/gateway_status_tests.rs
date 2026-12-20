@@ -1,6 +1,6 @@
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 use super::ensure_ready;
-use crate::cli::OCli;
+use crate::cli::AurotroneCli;
 use serde_json::{json, Value};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
@@ -77,7 +77,7 @@ fn cli_service_status_lifecycle_contract() {
     // A fresh process owns CLI discovery and HOME; parallel Rust tests never
     // observe a temporary override or share this test's service-call recorder.
     if let Some(root) = std::env::var_os(CHILD) {
-        let cli = OCli::discover().expect("discover isolated fixture CLI");
+        let cli = AurotroneCli::discover().expect("discover isolated fixture CLI");
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         let result = match super::status(&cli) {
             Ok(snapshot) => json!({
@@ -235,7 +235,7 @@ fn cli_service_status_lifecycle_contract() {
     let mut failures = Vec::new();
     for (name, initial_status, expected) in cases {
         let directory = TestDirectory(
-            std::env::temp_dir().join(format!("o-status-contract-{}", uuid::Uuid::new_v4())),
+            std::env::temp_dir().join(format!("aurotrone-status-contract-{}", uuid::Uuid::new_v4())),
         );
         let root = &directory.0;
         fs::create_dir(root).unwrap();

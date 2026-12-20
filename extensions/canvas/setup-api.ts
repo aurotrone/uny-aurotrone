@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { migrateCanvasHostConfig } from "./src/config-migration.js";
 
 export default definePluginEntry({

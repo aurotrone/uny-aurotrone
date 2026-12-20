@@ -19,7 +19,7 @@ import { listSessionMembersInDatabase } from "../config/sessions/session-sharing
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveRequiredHomeDir } from "../infra/home-dir.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
@@ -33,14 +33,14 @@ import {
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import {
-  listORegisteredAgentDatabases,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
-import { isSameOAgentDatabasePath } from "../state/o-agent-db.paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  listAurotroneRegisteredAgentDatabases,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
+import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import { backupDoctorSqliteDatabases } from "./doctor-migration-backup.js";
 import { resolveRelativeSessionStoreMigrationTargets } from "./doctor-relative-session-store-paths.js";
@@ -61,7 +61,7 @@ function refuse(message: string): never {
 }
 
 function discoverStoreMoves(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   priorRegistry: readonly { agentId: string; path: string }[],
 ): StoreMove[] {
@@ -73,7 +73,7 @@ function discoverStoreMoves(
     ...new Map(
       [
         ...priorRegistry,
-        ...listORegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true }),
+        ...listAurotroneRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true }),
       ].map((row) => [`${row.agentId}\n${row.path}`, row]),
     ).values(),
   ];
@@ -136,7 +136,7 @@ function discoverStoreMoves(
       if (!sourceExists && !fs.existsSync(candidate.storePath)) {
         continue;
       }
-      if (isSameOAgentDatabasePath(source.path, canonical.path)) {
+      if (isSameAurotroneAgentDatabasePath(source.path, canonical.path)) {
         continue;
       }
       const identity = sourceExists ? readDatabasePathIdentitySync(source.path) : undefined;
@@ -159,7 +159,7 @@ function discoverStoreMoves(
               (row) =>
                 row.agentId === owner &&
                 !isUpdateRehearsalReadOnlyPath(row.path, env) &&
-                isSameOAgentDatabasePath(row.path, source.path),
+                isSameAurotroneAgentDatabasePath(row.path, source.path),
             )
             .map((row) => row.path),
           legacyStorePath: candidate.storePath,
@@ -171,7 +171,7 @@ function discoverStoreMoves(
 }
 
 function readStoreSnapshot(store: PhysicalStore, env: NodeJS.ProcessEnv, retiring = false) {
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => {
       const claims = executeSqliteQuerySync(
         database.db,
@@ -227,7 +227,7 @@ function sourceFingerprint(
 }
 
 export function checkRelativeSessionStoresPending(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   registeredDatabases?: readonly { agentId: string; path: string }[];
 }): DoctorMaintenancePending {
@@ -237,7 +237,7 @@ export function checkRelativeSessionStoresPending(params: {
 }
 
 export async function repairRelativeSessionStores(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   registeredDatabases?: readonly { agentId: string; path: string }[];
   integrityCheck?: "quick" | "full";
@@ -256,7 +256,7 @@ export async function repairRelativeSessionStores(params: {
   if (moves.length === 0) {
     return { changes, warnings };
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     refuse("repair requires Doctor maintenance ownership");
   }
@@ -272,7 +272,7 @@ export async function repairRelativeSessionStores(params: {
         const paths = [
           source.path,
           destination.path,
-          resolveOStateSqlitePath(params.env),
+          resolveAurotroneStateSqlitePath(params.env),
         ].filter((pathname) => fs.existsSync(pathname));
         const backup = await backupDoctorSqliteDatabases({
           env: params.env,
@@ -383,7 +383,7 @@ export async function repairRelativeSessionStores(params: {
       }
       authority.assertCurrent();
       for (const pathname of new Set([source.path, ...aliases])) {
-        unregisterOAgentDatabase({
+        unregisterAurotroneAgentDatabase({
           agentId: source.databaseAgentId,
           path: pathname,
           env: params.env,

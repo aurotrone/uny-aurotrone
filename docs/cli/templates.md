@@ -1,7 +1,7 @@
 ---
 summary: "Author, inspect, and add Template bundles as ordinary agents"
 read_when:
-  - You are authoring or validating a AUROTRONE.md manifest
+  - You are authoring or validating a AURO.md manifest
   - You want to add a new agent from a Template
   - You need to understand what remains after deleting that agent
 title: "Templates"
@@ -29,13 +29,13 @@ set it to `true` or remove it to turn them on again. Authoring and inspecting lo
 packages work regardless of this setting.
 
 `templates add` accepts a AuroHub Template reference (`@publisher/slug`, using the
-publisher's AuroHub handle), a canonical local package directory, or `AUROTRONE.md`
+publisher's AuroHub handle), a canonical local package directory, or `AURO.md`
 with YAML frontmatter. Other source-reading commands are local-only. Packages must
-declare `package.json.o.template` as a safe package-relative path whose
-filename is `AUROTRONE.md`, such as `AUROTRONE.md` or `nested/AUROTRONE.md`. Local
-[project commands](/cli/templates#author-locally) require `AUROTRONE.md` at the package root. The obsolete
-`o.assistant` selector and JSON Template manifests are rejected.
-`AUROTRONE.md` and `package.json` must be valid UTF-8; if inspection reports an
+declare `package.json.aurotrone.template` as a safe package-relative path whose
+filename is `AURO.md`, such as `AURO.md` or `nested/AURO.md`. Local
+[project commands](/cli/templates#author-locally) require `AURO.md` at the package root. The obsolete
+`aurotrone.auro` selector and JSON Template manifests are rejected.
+`AURO.md` and `package.json` must be valid UTF-8; if inspection reports an
 encoding error, re-encode the file as UTF-8 and retry.
 
 ## Add an unpublished local project to a running Gateway
@@ -195,12 +195,12 @@ aurotrone templates dev ./incident-triage
 aurotrone templates build ./incident-triage --out ./incident-triage-1.0.0.tgz
 ```
 
-A package contains `package.json`, `AUROTRONE.md`, and any files selected by its
-manifest. `validate`, `dev` and `build` require a project whose `AUROTRONE.md` sits
-beside `package.json`, with `o.template` set to `"AUROTRONE.md"`; move a nested
-`AUROTRONE.md` to the package root before validating or building. `inspect` and `add`
-also read a package whose selector names a nested `AUROTRONE.md`. `create` writes
-only `package.json` and `AUROTRONE.md` and refuses to merge into a nonempty directory.
+A package contains `package.json`, `AURO.md`, and any files selected by its
+manifest. `validate`, `dev` and `build` require a project whose `AURO.md` sits
+beside `package.json`, with `aurotrone.template` set to `"AURO.md"`; move a nested
+`AURO.md` to the package root before validating or building. `inspect` and `add`
+also read a package whose selector names a nested `AURO.md`. `create` writes
+only `package.json` and `AURO.md` and refuses to merge into a nonempty directory.
 Validation rejects package scripts and lifecycle hooks. `dev` builds the package
 and checks Add requirements locally without installing, contacting AuroHub,
 starting an agent turn, or changing Aurotrone state; requirements that need online
@@ -218,11 +218,11 @@ A minimal `package.json` identifies the package and its manifest:
   "name": "@acme/incident-triage-template",
   "version": "1.0.0",
   "type": "module",
-  "aurotrone": { "template": "AUROTRONE.md" }
+  "aurotrone": { "template": "AURO.md" }
 }
 ```
 
-`AUROTRONE.md` starts with YAML frontmatter. Its Markdown body becomes the new
+`AURO.md` starts with YAML frontmatter. Its Markdown body becomes the new
 agent's `SOUL.md`:
 
 ```md
@@ -250,11 +250,11 @@ a concise handoff with evidence.
 catalog discovery; the receiving registry decides which category names it
 accepts. Categories do not change the agent's runtime behavior.
 
-`AUROTRONE.md` is the sole configuration entry point. Put native agent settings
+`AURO.md` is the sole configuration entry point. Put native agent settings
 under `agent`, and dependencies in `skills` and `plugins`. Each entry selects
 either a bundled package-relative folder with `path`, or an exact AuroHub release
 with `ref` and `version`; do not combine those forms.
-The retired `packages`, `profiles`, and `metadata.o.config` declarations
+The retired `packages`, `profiles`, and `metadata.aurotrone.config` declarations
 are rejected; move supported settings into `agent` and keep `schemaVersion: 1`.
 
 A package may add named bootstrap files and other workspace files from
@@ -302,7 +302,7 @@ When you publish a draft, Aurotrone moves workspace and bundled skill scripts
 to `template-scripts/` in the package. The rest of each path is where the
 script belongs in the new workspace. For example, `template-scripts/scripts/brief.py`
 becomes `scripts/brief.py` only after the recipient turns it on. Keep these
-files outside the folders and workspace files declared in `AUROTRONE.md`. Older
+files outside the folders and workspace files declared in `AURO.md`. Older
 clients can add the agent and ignore the optional scripts.
 
 **Add** leaves the scripts out. In **Settings → Agents**, choose the new
@@ -347,7 +347,7 @@ variable, HTTP header, or MCP OAuth authorization is missing; schedules, prompts
 and imported scratch are kept. After setup, enable the jobs in the agent's
 automation controls; Add does not enable them later.
 
-A package may declare `agent.heartbeat` in `AUROTRONE.md` or include
+A package may declare `agent.heartbeat` in `AURO.md` or include
 `HEARTBEAT.md`. Add converts those inputs into ordinary interval automations
 and private job scratch instead of installing heartbeat configuration. Legacy
 `tasks:` entries become separate automations, and the remaining checklist stays
@@ -424,7 +424,7 @@ prompts. An unset or empty list keeps the defaults.
 
 Prompts use the shared metadata limits: at most three nonempty strings, each at
 most 128 Unicode code points after whitespace normalization. Declare them in
-`AUROTRONE.md`, not in `profiles/o.yml`.
+`AURO.md`, not in `profiles/aurotrone.yml`.
 
 Aurotrone 2026.11.4 and older reject `recommendedPrompts`; omit it to support
 those versions.
@@ -496,9 +496,9 @@ agent's pending chat immediately, and the Gateway creates the agent:
    new agent gets the next unused ID; an existing agent is never changed.
 2. It fetches the exact Template release shown in the catalog.
 3. It writes the Template's workspace files and its `BOOTSTRAP.md`.
-4. It copies the Template's `AUROTRONE.md` unchanged to the workspace root, as an
+4. It copies the Template's `AURO.md` unchanged to the workspace root, as an
    ordinary file the agent can read. A workspace-file declaration that targets
-   root `AUROTRONE.md` fails creation and removes the new agent.
+   root `AURO.md` fails creation and removes the new agent.
 5. It installs the declared skills, from AuroHub or bundled in the package.
 6. It installs plugins bundled in the package.
 7. It adds the declared MCP servers.
@@ -506,7 +506,7 @@ agent's pending chat immediately, and the Gateway creates the agent:
    Explicit Template denies and operator policy ceilings still apply.
 
 After creation, the Gateway starts one hidden setup turn in that chat, with the
-agent's ordinary tools. The agent reads declarations from the persisted `AUROTRONE.md`
+agent's ordinary tools. The agent reads declarations from the persisted `AURO.md`
 and responds in this order:
 
 1. A brief greeting in its own voice.
@@ -597,7 +597,7 @@ There is no Template ownership record or reverse-install operation.
 
 ## Agents from the earlier lifecycle
 
-Agents created by the earlier `assistants add` or `assistants migrate` commands still carry
+Agents created by the earlier `auros add` or `auros migrate` commands still carry
 a Template consent record. Aurotrone refuses to run such an agent after its
 configuration changes, for example after
 `aurotrone config set agents.entries.<id>.tools.exec '{"mode":"full"}'`, and the
@@ -625,7 +625,7 @@ is running.
 | `templates validate [path]`          | Validate project inputs and package contents.     |
 | `templates dev [path]`               | Build and preview locally without mutation.       |
 | `templates build [path] --out <tgz>` | Build a deterministic package artifact.           |
-| `templates inspect <source>`         | Inspect a canonical package or `AUROTRONE.md`.         |
+| `templates inspect <source>`         | Inspect a canonical package or `AURO.md`.         |
 | `templates add <source>`             | Create a new agent and install its requirements.  |
 | `templates release <agent-id>`       | Make an earlier Template-managed agent ordinary.  |
 

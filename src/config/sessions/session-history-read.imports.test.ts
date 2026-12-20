@@ -38,7 +38,7 @@ it.each([
       ),
       ...paths(
         "src/state/",
-        "o-agent-db o-agent-db-lifecycle o-agent-db-readonly o-state-db",
+        "aurotrone-agent-db aurotrone-agent-db-lifecycle aurotrone-agent-db-readonly aurotrone-state-db",
       ),
       ...gateway("current-user-profile-display session-transcript-message session-utils.fs"),
     ],
@@ -119,8 +119,8 @@ vi.mock("./session-transcript-worker-scopes.js", () => ({
   closeIdleHistoryDatabaseScopes: () => {},
 }));
 // mock-isolation: Missing-store admission isolates startup imports from actual database handles.
-vi.mock("../../state/o-agent-db-readonly.js", () => ({
-  withOAgentDatabaseReadOnly: prewarm.open,
+vi.mock("../../state/aurotrone-agent-db-readonly.js", () => ({
+  withAurotroneAgentDatabaseReadOnly: prewarm.open,
 }));
 
 it("dispatches private entry and runtime-target reads without the broad entry worker", async () => {
@@ -131,7 +131,7 @@ it("dispatches private entry and runtime-target reads without the broad entry wo
     return importOriginal();
   });
   await import("./session-transcript.worker.js");
-  const database = { agentId: "main", path: "/synthetic/missing/o-agent.sqlite" };
+  const database = { agentId: "main", path: "/synthetic/missing/aurotrone-agent.sqlite" };
   const scope = {
     agentId: "main",
     databaseAgentId: "main",
@@ -173,7 +173,7 @@ it("prepares presentation only for an explicit prewarm request", async () => {
     prewarm.read({
       kind: "prewarm",
       env: {},
-      database: { agentId: "main", path: "/synthetic/missing/o-agent.sqlite" },
+      database: { agentId: "main", path: "/synthetic/missing/aurotrone-agent.sqlite" },
     }),
   ).resolves.toMatchObject({
     ok: true,

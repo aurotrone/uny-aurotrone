@@ -13,7 +13,7 @@ import { resolveAuthProfileDatabasePath } from "../agents/auth-profiles/sqlite.j
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { resolveLegacyInheritedAuthAgentDir } from "../agents/legacy-inherited-auth-dir.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { resolveUserPath } from "../utils.js";
 import { hasCredentialBearingObjectValue, hasSecretRefCandidate } from "./runtime-secret-scan.js";
@@ -52,7 +52,7 @@ export function mergeSecretsRuntimeEnv(
 }
 
 export function collectCandidateAgentDirs(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
 ): string[] {
   const dirs = new Set<string>();
@@ -65,7 +65,7 @@ export function collectCandidateAgentDirs(
 }
 
 export function resolveRefreshAgentDirs(
-  config: OConfig,
+  config: AurotroneConfig,
   context: SecretsRuntimeRefreshContext,
 ): string[] {
   const configDerived = collectCandidateAgentDirs(config, context.env);
@@ -105,7 +105,7 @@ function hasActiveRuntimeWebFetchProviderSurface(
   return hasCredentialBearingObjectValue(fetch, defaults);
 }
 
-export function hasRuntimeWebToolConfigSurface(config: OConfig): boolean {
+export function hasRuntimeWebToolConfigSurface(config: AurotroneConfig): boolean {
   const web = config.tools?.web;
   const defaults = config.secrets?.defaults;
   const fetchExplicitlyDisabled =
@@ -135,7 +135,7 @@ export function hasRuntimeWebToolConfigSurface(config: OConfig): boolean {
 }
 
 export function canUseSecretsRuntimeFastPath(params: {
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   authStores: Array<{ agentDir: string; store: AuthProfileStore }>;
 }): boolean {
   if (hasRuntimeWebToolConfigSurface(params.sourceConfig)) {
@@ -149,7 +149,7 @@ export function canUseSecretsRuntimeFastPath(params: {
 }
 
 export function prepareSecretsRuntimeFastPathSnapshot(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
 }): {

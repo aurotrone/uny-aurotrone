@@ -45,7 +45,7 @@ export function parseRatchetArgs(argv: string[]) {
 }
 
 function readGitText(root: string, args: string[]) {
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "o-ratchet-git-"));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-ratchet-git-"));
   const output = path.join(temporary, "stdout");
   let descriptor: number | undefined;
   try {

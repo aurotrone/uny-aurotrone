@@ -33,7 +33,7 @@ import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureCanonicalEnterpriseGitHubProfile } from "../../state/user-profile-writes.js";
 import { syncGitHubIdentity } from "../../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as chatAttachments from "../chat-attachments.js";
 import { queuedChatInputAdmission } from "../queued-chat-input-admission.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -182,7 +182,7 @@ describe("prepareChatSendUserTurn", () => {
   });
 
   it("includes only the live guest requester’s verified GitHub identity in turn context", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const email = "guest-private@example.test";
       const profile = ensureProfileForEmail(email);
       syncGitHubIdentity({
@@ -249,7 +249,7 @@ describe("prepareChatSendUserTurn", () => {
     }));
 
   it("preserves the verified Enterprise host without exposing its commit address", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const principal = "github:code.example.test:101";
       const profile = await ensureCanonicalEnterpriseGitHubProfile(
         principal,
@@ -289,7 +289,7 @@ describe("prepareChatSendUserTurn", () => {
     }));
 
   it("binds a queued human input to its exact current principal admission", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = {};
       setRuntimeConfigSnapshot(cfg);
       const profile = ensureGatewayOwnerProfile("Queued Ada");
@@ -354,7 +354,7 @@ describe("prepareChatSendUserTurn", () => {
   it.each(["profile", "synthetic", "profileless", "profileless-ui", "system"] as const)(
     "records only accepted authenticated external input after retargeting: %s",
     async (kind) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         setRuntimeConfigSnapshot({});
         const profile = ensureProfileForEmail("accepted@example.test", { env: state.env });
         const creator = ensureProfileForEmail("session-creator@example.test", { env: state.env });
@@ -399,7 +399,7 @@ describe("prepareChatSendUserTurn", () => {
         const target = {
           agentId: "main",
           sessionKey: scope.sessionKey,
-          storePath: state.statePath("agents", "main", "agent", "o-agent.sqlite"),
+          storePath: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
         };
         prepared.ctx.SenderId = profile.id;
         prepared.ctx.SenderName = profile.id;
@@ -435,7 +435,7 @@ describe("prepareChatSendUserTurn", () => {
   it.each([false, true])(
     "preserves sandbox policy for attributed chat (system actor: %s)",
     async (systemActor) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const profile = systemActor
           ? ensureGatewayOwnerProfile("Gateway Owner")
@@ -819,7 +819,7 @@ describe("prepareChatSendUserTurn", () => {
       expect(input.media).toEqual(expectedMedia);
       expect(input.media?.[0]).not.toHaveProperty("hydrationSuppressed");
       const persisted = buildPersistedUserTurnMessage({ ...input, text });
-      expect(persisted).toHaveProperty("__o.media", expectedMedia);
+      expect(persisted).toHaveProperty("__aurotrone.media", expectedMedia);
 
       const hydrated = await hydratePromptMediaMessages([persisted], {
         workspaceDir: path.dirname(imagePath),

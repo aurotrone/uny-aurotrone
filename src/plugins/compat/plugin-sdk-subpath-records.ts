@@ -11,7 +11,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     subpath: "channel-streaming",
     status: "removed",
     owner: "channel",
-    replacement: "`o/plugin-sdk/channel-outbound`",
+    replacement: "`aurotrone/plugin-sdk/channel-outbound`",
   },
   {
     code: "plugin-sdk-config-runtime-subpath",
@@ -20,14 +20,14 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     removeAfter: "2026-09-30",
     owner: "config",
     replacement:
-      "`api.pluginConfig`, `o/plugin-sdk/config-mutation`, `o/plugin-sdk/runtime-config-snapshot`, and `o/plugin-sdk/config-contracts`",
+      "`api.pluginConfig`, `aurotrone/plugin-sdk/config-mutation`, `aurotrone/plugin-sdk/runtime-config-snapshot`, and `aurotrone/plugin-sdk/config-contracts`",
   },
   {
     code: "plugin-sdk-inbound-reply-dispatch-subpath",
     subpath: "inbound-reply-dispatch",
     owner: "channel",
     removalGate: "stable-deprecation-period",
-    replacement: "`o/plugin-sdk/channel-inbound` and `o/plugin-sdk/channel-outbound`",
+    replacement: "`aurotrone/plugin-sdk/channel-inbound` and `aurotrone/plugin-sdk/channel-outbound`",
   },
   {
     code: "plugin-sdk-channel-reply-pipeline-subpath",
@@ -35,7 +35,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     status: "removed",
     removeAfter: "2026-09-30",
     owner: "channel",
-    replacement: "`o/plugin-sdk/channel-outbound`",
+    replacement: "`aurotrone/plugin-sdk/channel-outbound`",
   },
   {
     code: "plugin-sdk-infra-runtime-subpath",
@@ -44,7 +44,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     removeAfter: "2026-09-30",
     owner: "sdk",
     replacement:
-      "focused typed subpaths including `o/plugin-sdk/system-event-runtime`, `o/plugin-sdk/error-runtime`, `o/plugin-sdk/approval-runtime`, and `o/plugin-sdk/ssrf-runtime`; use injected runtime APIs for host operations without a public subpath",
+      "focused typed subpaths including `aurotrone/plugin-sdk/system-event-runtime`, `aurotrone/plugin-sdk/error-runtime`, `aurotrone/plugin-sdk/approval-runtime`, and `aurotrone/plugin-sdk/ssrf-runtime`; use injected runtime APIs for host operations without a public subpath",
   },
   {
     code: "plugin-sdk-text-runtime-subpath",
@@ -52,7 +52,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     status: "removed",
     owner: "sdk",
     replacement:
-      "`o/plugin-sdk/logging-core`, `o/plugin-sdk/text-chunking`, `o/plugin-sdk/text-utility-runtime`, and `o/plugin-sdk/string-coerce-runtime`",
+      "`aurotrone/plugin-sdk/logging-core`, `aurotrone/plugin-sdk/text-chunking`, `aurotrone/plugin-sdk/text-utility-runtime`, and `aurotrone/plugin-sdk/string-coerce-runtime`",
   },
   {
     code: "plugin-sdk-channel-secret-runtime-subpath",
@@ -60,28 +60,28 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     status: "removed",
     owner: "channel",
     replacement:
-      "`o/plugin-sdk/channel-secret-basic-runtime` and `o/plugin-sdk/channel-secret-tts-runtime`",
+      "`aurotrone/plugin-sdk/channel-secret-basic-runtime` and `aurotrone/plugin-sdk/channel-secret-tts-runtime`",
   },
   {
     code: "plugin-sdk-agent-config-primitives-subpath",
     subpath: "agent-config-primitives",
     status: "removed",
     owner: "config",
-    replacement: "`o/plugin-sdk/channel-config-schema`",
+    replacement: "`aurotrone/plugin-sdk/channel-config-schema`",
   },
   {
     code: "plugin-sdk-matrix-subpath",
     subpath: "matrix",
     status: "removed",
     owner: "channel",
-    replacement: "`o/plugin-sdk/run-command`",
+    replacement: "`aurotrone/plugin-sdk/run-command`",
   },
   {
     code: "plugin-sdk-channel-logging-subpath",
     subpath: "channel-logging",
     status: "removed",
     owner: "channel",
-    replacement: "`o/plugin-sdk/channel-inbound` and `o/plugin-sdk/channel-outbound`",
+    replacement: "`aurotrone/plugin-sdk/channel-inbound` and `aurotrone/plugin-sdk/channel-outbound`",
   },
   {
     code: "plugin-sdk-channel-lifecycle-subpath",
@@ -89,7 +89,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     status: "removed",
     removeAfter: "2026-09-30",
     owner: "channel",
-    replacement: "`o/plugin-sdk/channel-outbound`",
+    replacement: "`aurotrone/plugin-sdk/channel-outbound`",
   },
   {
     code: "plugin-sdk-channel-message-subpath",
@@ -97,7 +97,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     status: "removed",
     removeAfter: "2026-09-30",
     owner: "channel",
-    replacement: "`o/plugin-sdk/channel-outbound` and `o/plugin-sdk/channel-inbound`",
+    replacement: "`aurotrone/plugin-sdk/channel-outbound` and `aurotrone/plugin-sdk/channel-inbound`",
   },
   {
     code: "plugin-sdk-command-auth-subpath",
@@ -106,7 +106,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     removeAfter: "2026-10-01",
     owner: "sdk",
     replacement:
-      "`o/plugin-sdk/channel-ingress-runtime` for sender authorization; matching named exports from `o/plugin-sdk/command-auth-native`, `o/plugin-sdk/command-status`, `o/plugin-sdk/models-provider-runtime`, and `o/plugin-sdk/channel-inbound`; adapt legacy authorization types to the ingress contract",
+      "`aurotrone/plugin-sdk/channel-ingress-runtime` for sender authorization; matching named exports from `aurotrone/plugin-sdk/command-auth-native`, `aurotrone/plugin-sdk/command-status`, `aurotrone/plugin-sdk/models-provider-runtime`, and `aurotrone/plugin-sdk/channel-inbound`; adapt legacy authorization types to the ingress contract",
   },
   {
     code: "plugin-sdk-discord-subpath",
@@ -115,7 +115,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     removeAfter: "2026-10-01",
     owner: "channel",
     replacement:
-      "matching named exports from `o/plugin-sdk/channel-contract`, `o/plugin-sdk/channel-core`, `o/plugin-sdk/channel-plugin-common`, `o/plugin-sdk/channel-status`, or `o/plugin-sdk/config-contracts`; external plugins use generic channel contracts and the injected runtime for channel-owned behavior",
+      "matching named exports from `aurotrone/plugin-sdk/channel-contract`, `aurotrone/plugin-sdk/channel-core`, `aurotrone/plugin-sdk/channel-plugin-common`, `aurotrone/plugin-sdk/channel-status`, or `aurotrone/plugin-sdk/config-contracts`; external plugins use generic channel contracts and the injected runtime for channel-owned behavior",
   },
   {
     code: "plugin-sdk-telegram-account-subpath",
@@ -131,7 +131,7 @@ const PLUGIN_SDK_SUBPATH_SEEDS = [
     subpath: "group-access",
     status: "removed",
     owner: "channel",
-    replacement: "`o/plugin-sdk/channel-ingress-runtime`",
+    replacement: "`aurotrone/plugin-sdk/channel-ingress-runtime`",
   },
   {
     code: "plugin-sdk-zod-subpath",
@@ -148,7 +148,7 @@ function buildPluginSdkSubpathRecord(seed: (typeof PLUGIN_SDK_SUBPATH_SEEDS)[num
     owner: seed.owner,
     replacement: seed.replacement,
     docsPath: "/plugins/sdk-migration",
-    surfaces: [`o/plugin-sdk/${seed.subpath}`],
+    surfaces: [`aurotrone/plugin-sdk/${seed.subpath}`],
   };
   if ("status" in seed && seed.status === "removed") {
     return {
@@ -181,7 +181,7 @@ const BUNDLED_ONLY_PUBLIC_PLUGIN_SDK_SUBPATH_SEEDS = [
     status: "removal-pending",
     removeAfter: "2026-09-30",
     replacement:
-      "`api.registerMediaUnderstandingProvider(...)` with provider-owned request helpers and types from `o/plugin-sdk/plugin-entry`; retain the public subpath through the 2026-09-30 window while official plugin consumers migrate",
+      "`api.registerMediaUnderstandingProvider(...)` with provider-owned request helpers and types from `aurotrone/plugin-sdk/plugin-entry`; retain the public subpath through the 2026-09-30 window while official plugin consumers migrate",
     docsPath: "/plugins/architecture",
   },
   {
@@ -189,7 +189,7 @@ const BUNDLED_ONLY_PUBLIC_PLUGIN_SDK_SUBPATH_SEEDS = [
     status: "removal-pending",
     removeAfter: "2026-09-30",
     replacement:
-      "host-prepared memory prompts via `o/plugin-sdk/core` and memory capability registration through the injected plugin API; retain the facade through the 2026-09-30 window and until a focused public-artifact read seam exists",
+      "host-prepared memory prompts via `aurotrone/plugin-sdk/core` and memory capability registration through the injected plugin API; retain the facade through the 2026-09-30 window and until a focused public-artifact read seam exists",
     docsPath: "/plugins/architecture-internals#context-engine-plugins",
   },
   {
@@ -219,7 +219,7 @@ function buildPublicSdkSubpathRecord({
     deprecated: "2026-07-15",
     warningStarts: "2026-07-15",
     ...compat,
-    surfaces: [`o/plugin-sdk/${subpath}`],
+    surfaces: [`aurotrone/plugin-sdk/${subpath}`],
     diagnostics: ["registry-backed public SDK demotion window; no external runtime import warning"],
   } satisfies PluginCompatRecord;
 }

@@ -5,7 +5,7 @@ export function message(id: string, role: string, content: unknown, seq: number,
     role,
     content,
     timestamp: seq * 1_000,
-    __o: { id, seq, ...(runId ? { runId } : {}) },
+    __aurotrone: { id, seq, ...(runId ? { runId } : {}) },
   };
 }
 

@@ -29,6 +29,31 @@ describe("realtime Talk conversation", () => {
       isStreaming: false,
     });
   });
+  it("replaces keyed rolling snapshots and keeps keyed deltas additive", () => {
+    const snapshot = { itemId: "answer", order: 1, textMode: "snapshot" as const };
+    update("assistant", "The", false, snapshot);
+    update("assistant", "The car", false, snapshot);
+    update("assistant", "The card says Mango", false, snapshot);
+    update("user", "Read ", false, { itemId: "question", order: 2, textMode: "verbatim" });
+    update("user", "it", false, { itemId: "question", order: 2, textMode: "verbatim" });
+    expect(state.entries.map(({ text }) => text)).toEqual(["The card says Mango", "Read it"]);
+    update("assistant", "The card says Mango sixty-four.", true, snapshot);
+    expect(state.entries[0]).toMatchObject({
+      text: "The card says Mango sixty-four.",
+      isStreaming: false,
+    });
+  });
+
+  it("removes a withdrawn keyed interim while keeping finalized speech", () => {
+    const snapshot = { itemId: "u", textMode: "snapshot" as const };
+    update("user", "first guess", false, snapshot);
+    update("user", "", true, snapshot);
+    expect(state.entries).toEqual([]);
+    update("user", "committed", true, snapshot);
+    update("user", "", true, snapshot);
+    expect(state.entries).toMatchObject([{ text: "committed", isStreaming: false }]);
+  });
+
   it("keeps each caption at the history position where it started", () => {
     update("user", "Hello", false, { afterMessageId: "m-1" });
     update("assistant", "Hi", false, { itemId: "a", afterMessageId: "m-1" });
@@ -102,12 +127,12 @@ describe("realtime Talk conversation", () => {
   });
 
   it("keeps per-character assistant deltas verbatim across punctuation boundaries", () => {
-    for (const [index, char] of "Version 1.2 is on docs.o.ai today.".split("").entries()) {
+    for (const [index, char] of "Version 1.2 is on docs.aurotrone.ai today.".split("").entries()) {
       update("assistant", char, false, { nowMs: index + 1 });
     }
 
     expect(state.entries).toMatchObject([
-      { role: "assistant", text: "Version 1.2 is on docs.o.ai today.", isStreaming: true },
+      { role: "assistant", text: "Version 1.2 is on docs.aurotrone.ai today.", isStreaming: true },
     ]);
   });
 

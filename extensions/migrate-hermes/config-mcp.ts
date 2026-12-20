@@ -1,14 +1,14 @@
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import { createMigrationManualItem } from "o/plugin-sdk/migration";
-import { asPositiveFiniteNumber as readPositiveNumber } from "o/plugin-sdk/number-runtime";
-import type { MigrationItem } from "o/plugin-sdk/plugin-entry";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { createMigrationManualItem } from "aurotrone/plugin-sdk/migration";
+import { asPositiveFiniteNumber as readPositiveNumber } from "aurotrone/plugin-sdk/number-runtime";
+import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asBoolean,
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMcpEnvReferences } from "./config-env.js";
 import { sanitizeName } from "./helpers.js";
 
@@ -241,7 +241,7 @@ export function planHermesMcpServer(params: {
   if (auth === "oauth" || oauth) {
     add(
       "oauth-login",
-      `Hermes MCP server "${name}" requires OAuth login in O.`,
+      `Hermes MCP server "${name}" requires OAuth login in Aurotrone.`,
       `Run "aurotrone mcp login ${name}" after migration.`,
     );
   }

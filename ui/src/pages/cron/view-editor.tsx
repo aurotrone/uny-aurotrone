@@ -277,7 +277,7 @@ function AgentRow(props: CronProps & { disabled: boolean }) {
         label={t("cron.form.agentId")}
         controlId=""
         control={
-          <o-agent-select
+          <aurotrone-agent-select
             prop:options={choice().options}
             prop:value={choice().value}
             prop:accessibleLabel={t("cron.form.agentId")}

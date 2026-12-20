@@ -1,6 +1,6 @@
 import "./web-search-runtime.test-support.js";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginWebSearchProviderEntry, WebSearchProviderPlugin } from "../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { holdPushStorage as holdAsyncBoundary } from "./push.test-support.js";
@@ -27,7 +27,7 @@ vi.mock("../../plugins/plugin-registry-contributions.js", () => ({
 vi.mock("../../plugins/web-search-providers.runtime.js", () => ({
   resolvePluginWebSearchProviders: () => mocks.providers,
 }));
-vi.mock("o/plugin-sdk/lazy-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/lazy-runtime", () => ({
   createLazyRuntimeModule: (importer: () => Promise<unknown>) => async () => {
     await mocks.beforeImport();
     return await importer();
@@ -35,7 +35,7 @@ vi.mock("o/plugin-sdk/lazy-runtime", () => ({
 }));
 import { webSearchHandlers } from "./web-search.js";
 
-let config: OConfig;
+let config: AurotroneConfig;
 
 beforeAll(async () => {
   const { createParallelWebSearchProvider } = await loadBundledPluginFacade<{

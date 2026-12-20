@@ -5,7 +5,7 @@ import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promis
 import { managedWorktrees, ManagedWorktreeService } from "../agents/worktrees/service.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOStateLease } from "../state/o-state-lease.js";
+import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
 import {
   directSessionReq,
   loadSeededTranscriptEvents,
@@ -64,7 +64,7 @@ test.for([false, true])(
     });
     const entered = createDeferredCore();
     const release = createDeferredCore();
-    const allocation = withOStateLease(
+    const allocation = withAurotroneStateLease(
       {
         scope: "core:managed-worktrees:create",
         key: "capacity",

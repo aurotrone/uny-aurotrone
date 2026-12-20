@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import { resolveTelegramAccountConfig } from "./account-config.js";
 
 export function migrateTelegramGroupConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   oldChatId: string;
   newChatId: string;

@@ -23,7 +23,7 @@ import {
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { GatewayDispatchUnavailableError } from "../infra/restart-recovery-errors.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { setDisplayName, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
@@ -166,7 +166,7 @@ it("restores participation and literal commands from durable restart custody", a
   const retained = await retireOriginalInputs(fixture);
   const rows = (await readSessionQueuedInputPage(retained.target)).rows;
   expect(rows).toHaveLength(1);
-  expect(JSON.parse(rows[0]!.message_json)["__o"]?.participationCeiling).toBeUndefined();
+  expect(JSON.parse(rows[0]!.message_json)["__aurotrone"]?.participationCeiling).toBeUndefined();
   const source = decodeQueuedOperatorRecoverySource(JSON.parse(rows[0]!.origin_source_json!));
   expect(source).toMatchObject({
     kind: "gateway",
@@ -404,14 +404,14 @@ it.each(["allowed", "worker opening", "different sender", "revoked device"] as c
     if (change === "revoked device") {
       persistDevices(resolveStateDir(), [], "both");
     }
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: fixture.scope.agentId,
       path: retained.target.storePath,
     });
     if (change === "worker opening") {
       const [row] = (await readSessionQueuedInputPage(retained.target)).rows;
       expect(JSON.parse(row!.message_json)).toMatchObject({
-        __o: { senderIdentity: { type: "profile", id: created.profile.id } },
+        __aurotrone: { senderIdentity: { type: "profile", id: created.profile.id } },
         provenance: { kind: "external_user" },
       });
       expect(row!.origin_source_json).toBeNull();

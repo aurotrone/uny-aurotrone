@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { STATE_SCHEMA_MIGRATION_DESCRIPTIONS } from "./o-state-db-contract.js";
-import { STATE_SCHEMA_MIGRATION_READ_TABLES } from "./o-state-db-schema-repair.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { STATE_SCHEMA_MIGRATION_DESCRIPTIONS } from "./aurotrone-state-db-contract.js";
+import { STATE_SCHEMA_MIGRATION_READ_TABLES } from "./aurotrone-state-db-schema-repair.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 it("declares a read-contract table set for every shared-state migration", () => {
   expect(Object.keys(STATE_SCHEMA_MIGRATION_READ_TABLES).toSorted()).toEqual(

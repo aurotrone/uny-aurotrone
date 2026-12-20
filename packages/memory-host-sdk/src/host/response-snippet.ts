@@ -1,5 +1,5 @@
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { readResponseTextPrefix, readResponseWithLimit } from "./o-runtime-network.js";
+import { readResponseTextPrefix, readResponseWithLimit } from "./aurotrone-runtime-network.js";
 
 const DEFAULT_ERROR_BODY_MAX_BYTES = 8 * 1024;
 const DEFAULT_ERROR_BODY_MAX_CHARS = 1_000;

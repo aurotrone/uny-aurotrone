@@ -22,14 +22,14 @@ import { mergeProcessEnv } from "../infra/process-env.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
 import { runExec, runUtf8CommandWithTimeout } from "../process/exec.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { parseMcpDockerCommand } from "./mcp-docker-command.js";
 
 const log = createSubsystemLogger("mcp/docker");
 
-const STATE = "o.mcp.state";
-const GATEWAY = "o.mcp.gateway";
-const LAUNCH = "o.mcp.launch";
+const STATE = "aurotrone.mcp.state";
+const GATEWAY = "aurotrone.mcp.gateway";
+const LAUNCH = "aurotrone.mcp.launch";
 const containerIdPattern = /^[a-f0-9]{64}$/u;
 const ownerSchema = z.object({
   instance: z.string().min(1),
@@ -56,7 +56,7 @@ const containerSchema = z.object({
 type Container = z.infer<typeof containerSchema>;
 
 function custodyContext() {
-  const owner = captureGatewayStateOwner(resolveOStateSqlitePath());
+  const owner = captureGatewayStateOwner(resolveAurotroneStateSqlitePath());
   if (!owner?.ownerId) {
     throw new Error("Docker MCP custody requires exclusive Aurotrone state ownership");
   }
@@ -380,7 +380,7 @@ export async function prepareMcpDockerLaunch(
   cwd?: string,
 ) {
   const current = custodyContext();
-  const retained = tryBorrowGatewayStateOwner(resolveOStateSqlitePath());
+  const retained = tryBorrowGatewayStateOwner(resolveAurotroneStateSqlitePath());
   if (!retained) {
     throw new Error("Docker MCP custody could not retain state ownership");
   }
@@ -402,7 +402,7 @@ export async function prepareMcpDockerLaunch(
       }),
       [LAUNCH]: launch,
     };
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-mcp-docker-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mcp-docker-"));
     const cidfile = path.join(directory, "container.cid");
     let id: string | undefined;
     let closing: Promise<void> | undefined;
@@ -418,7 +418,7 @@ export async function prepareMcpDockerLaunch(
         ...Object.entries(labels).flatMap(([key, value]) => ["--label", `${key}=${value}`]),
         "--cidfile",
         cidfile,
-        ...(parsed.hasName ? [] : ["--name", `o-mcp-${launch}`]),
+        ...(parsed.hasName ? [] : ["--name", `aurotrone-mcp-${launch}`]),
         ...parsed.args.slice(1),
       ],
       force() {

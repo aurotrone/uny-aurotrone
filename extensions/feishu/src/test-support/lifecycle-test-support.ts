@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { EventDispatcher } from "@larksuiteoapi/node-sdk";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createInboundDebouncer, createReplyDispatcher } from "o/plugin-sdk/reply-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createInboundDebouncer, createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect, vi } from "vitest";
 import type { AurotroneConfig, PluginRuntime, RuntimeEnv } from "../../runtime-api.js";
 import { resolveFeishuAccount } from "../accounts.js";
@@ -26,7 +26,7 @@ export async function stopFeishuLifecycleMonitors(): Promise<void> {
     monitor.controller.abort();
   }
   const results = await Promise.allSettled(monitors.map((monitor) => monitor.completion));
-  results.push(...(await Promise.allSettled([closeOStateDatabaseAsync()])));
+  results.push(...(await Promise.allSettled([closeAurotroneStateDatabaseAsync()])));
   const errors = results.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
   if (errors.length === 1) {
     throw errors[0];

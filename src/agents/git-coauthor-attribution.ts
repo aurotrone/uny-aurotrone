@@ -11,7 +11,7 @@ import {
 } from "../config/sessions/session-entry-provenance.js";
 import { readSessionEntriesFromStoreInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import {
   prepareUserProfileGitHubAttribution,
@@ -38,7 +38,7 @@ type GitCoauthorContributor = {
 
 type GitCoauthorAttributionParams = {
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   excludeAccountId?: number;
   requesterProfileId?: string;
   host?: string;

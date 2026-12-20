@@ -2,7 +2,7 @@ import { isAudioFileName } from "@aurotrone/media-core/mime";
 import {
   hasOutboundReplyContent,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import { normalizeVerboseLevel, type VerboseLevel } from "../thinking.js";
 import type { ReplyPayload } from "../types.js";
 import type { TypingSignaler } from "./typing-mode.js";

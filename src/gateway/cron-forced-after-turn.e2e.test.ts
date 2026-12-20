@@ -4,7 +4,7 @@ import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { AUTOMATIONS_TOOL_NAME } from "../agents/tools/automations-tool-name.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
@@ -13,7 +13,7 @@ it(
   "runs an authorized force request after its tool turn ends",
   { timeout: 120_000 },
   async ({ signal }) => {
-    await withOTestState(kernelGatewayTestStateOptions("cron-after-turn"), async () => {
+    await withAurotroneTestState(kernelGatewayTestStateOptions("cron-after-turn"), async () => {
       let sessionKey = "";
       let jobId = "";
       let calls = 0;

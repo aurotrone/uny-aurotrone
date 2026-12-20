@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { callGatewayTool, listNodes } from "o/plugin-sdk/agent-harness-runtime";
-import { jsonResult, readStringParam } from "o/plugin-sdk/channel-actions";
+import { callGatewayTool, listNodes } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { jsonResult, readStringParam } from "aurotrone/plugin-sdk/channel-actions";
 import {
   addTimerTimeoutGraceMs,
   clampPositiveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import { readFiniteNumberParam, readPositiveIntegerParam } from "o/plugin-sdk/param-readers";
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { readFiniteNumberParam, readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
 import { CANVAS_PRESENT_COMMAND, resolveCanvasNodeFromList } from "./node-eligibility.js";
 import { canvasToolDefinition } from "./tool-schema.js";
 

@@ -1,9 +1,9 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 @MainActor
-public struct OSessionMenuConnection {
+public struct AurotroneSessionMenuConnection {
     #if os(macOS)
     let pinProfile = ChatSidebarPinProfile()
     #endif
@@ -19,21 +19,21 @@ public struct OSessionMenuConnection {
     }
 
     public let local: Bool
-    public var groupDefaultsBrowser: OGroupDefaultsBrowser?
+    public var groupDefaultsBrowser: AurotroneGroupDefaultsBrowser?
     public let selfProfileID: String?
     public let isCurrent: () -> Bool
-    private let sendRequest: (OChatGatewayRequest) async throws -> Data
-    public let link: (OChatSessionEntry, Bool) -> URL?
-    public let openWindow: (OChatSessionEntry) -> Void
+    private let sendRequest: (AurotroneChatGatewayRequest) async throws -> Data
+    public let link: (AurotroneChatSessionEntry, Bool) -> URL?
+    public let openWindow: (AurotroneChatSessionEntry) -> Void
 
     public init(
         hello: HelloOk,
         local: Bool,
         selfProfileID: String? = nil,
         isCurrent: @escaping () -> Bool,
-        request: @escaping (OChatGatewayRequest) async throws -> Data,
-        link: @escaping (OChatSessionEntry, Bool) -> URL?,
-        openWindow: @escaping (OChatSessionEntry) -> Void)
+        request: @escaping (AurotroneChatGatewayRequest) async throws -> Data,
+        link: @escaping (AurotroneChatSessionEntry, Bool) -> URL?,
+        openWindow: @escaping (AurotroneChatSessionEntry) -> Void)
     {
         self.hello = hello
         self.methods = Set((hello.features["methods"]?.value as? [AnyCodable] ?? []).compactMap { $0.value as? String })
@@ -50,7 +50,7 @@ public struct OSessionMenuConnection {
         methods: Set<String>,
         scopes: Set<String>,
         isCurrent: @escaping () -> Bool,
-        request: @escaping (OChatGatewayRequest) async throws -> Data)
+        request: @escaping (AurotroneChatGatewayRequest) async throws -> Data)
     {
         self.hello = HelloOk(
             type: "hello-ok",
@@ -84,7 +84,7 @@ public struct OSessionMenuConnection {
 
     public func read<T: Decodable>(
         _ method: String,
-        _ params: [String: OProtocol.AnyCodable] = [:]) async throws -> T
+        _ params: [String: AurotroneProtocol.AnyCodable] = [:]) async throws -> T
     {
         try await JSONDecoder().decode(
             T.self,
@@ -92,11 +92,11 @@ public struct OSessionMenuConnection {
     }
 
     @discardableResult
-    public func request(_ request: OChatGatewayRequest) async throws -> Data {
+    public func request(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         guard self.isCurrent(), !Task.isCancelled else {
             #if os(macOS)
             // Mac Restore and Undo distinguish a request that was never sent from an unconfirmed one.
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
             #else
             throw CancellationError()
             #endif

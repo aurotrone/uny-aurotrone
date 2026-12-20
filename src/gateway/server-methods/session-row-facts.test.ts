@@ -13,13 +13,13 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { withSessionHistoryWorkerDatabase } from "../../config/sessions/session-transcript-worker-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import * as agentDatabaseReadOnly from "../../state/o-agent-db-readonly.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
-import * as stateDatabase from "../../state/o-state-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import * as agentDatabaseReadOnly from "../../state/aurotrone-agent-db-readonly.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import * as stateDatabase from "../../state/aurotrone-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { observeMainThreadReads } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as activitySummary from "../session-activity-summary-state.js";
 import { beginSessionPermissionChange } from "../session-permission-change.js";
 import { retainSessionListForegroundWork } from "../session-projection-work.js";
@@ -57,7 +57,7 @@ const sessionIdentity = (sessionId: string) => ({
 });
 
 it("prepares current placement facts off the host thread and retries failed refreshes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = createProjectionConfig();
     setRuntimeConfigSnapshot(cfg);
     const identity = sessionIdentity("placement-read");
@@ -74,7 +74,7 @@ it("prepares current placement facts off the host thread and retries failed refr
     const currentPlacement = () =>
       projection.snapshot({ agentId: identity.agentId, key: identity.sessionKey }).row?.placement;
     const refresh = async () => {
-      const reads = vi.spyOn(stateDatabase, "openOStateDatabase");
+      const reads = vi.spyOn(stateDatabase, "openAurotroneStateDatabase");
       const statements = observeSqliteReadSql(StatementSync.prototype);
       try {
         sessionChanges.emit(change);
@@ -137,11 +137,11 @@ it("prepares current placement facts off the host thread and retries failed refr
 });
 
 it("refreshes selected placement/environment facts by revision and reuses them without SQLite", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const identity = sessionIdentity("row-facts");
     replaceSessionEntrySync(identity, { sessionId: identity.sessionId, updatedAt: 1 });
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const placements = createWorkerSessionPlacementStore({ database });
     const environmentStore = await createWorkerEnvironmentStore({ database });
     const environmentIdentity = {
@@ -231,7 +231,7 @@ it("refreshes selected placement/environment facts by revision and reuses them w
         agentId: identity.agentId,
         storeTarget: {
           agentId: "main",
-          storePath: openOAgentDatabase({ agentId: "main" }).path,
+          storePath: openAurotroneAgentDatabase({ agentId: "main" }).path,
         },
       },
       entry: loadSessionEntryReadOnly(identity)!,
@@ -311,7 +311,7 @@ it("refreshes selected placement/environment facts by revision and reuses them w
       expect(facts.present().permissionModePending).toBe(false);
       reads.expectIdle();
 
-      const rowReads = vi.spyOn(agentDatabaseReadOnly, "withOAgentDatabaseReadOnly");
+      const rowReads = vi.spyOn(agentDatabaseReadOnly, "withAurotroneAgentDatabaseReadOnly");
       const summaryReads = vi.spyOn(activitySummary, "projectSessionActivitySummary");
       machine = { cpu: 8, memoryGb: 32 };
       seedAttachedPlacementEnvironment(database, {
@@ -430,11 +430,11 @@ it.each([
 ])(
   "presents a provisioning row while its environment write is committing: $case",
   async ({ seedEnvironment }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const identity = sessionIdentity("row-pending-environment");
       replaceSessionEntrySync(identity, { sessionId: identity.sessionId, updatedAt: 1 });
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const placements = createWorkerSessionPlacementStore({ database });
       const environmentStore = await createWorkerEnvironmentStore({ database });
       if (seedEnvironment) {
@@ -484,7 +484,7 @@ it.each([
           agentId: identity.agentId,
           storeTarget: {
             agentId: "main",
-            storePath: openOAgentDatabase({ agentId: "main" }).path,
+            storePath: openAurotroneAgentDatabase({ agentId: "main" }).path,
           },
         },
         entry: loadSessionEntryReadOnly(identity)!,
@@ -493,7 +493,7 @@ it.each([
         databaseFacts: { hasBoard: false },
       });
       const projection = workerEnvironmentProjections.acquire(() =>
-        requireOStateDatabaseIdentity(database),
+        requireAurotroneStateDatabaseIdentity(database),
       );
       const commit = {};
       projection.fence(
@@ -526,7 +526,7 @@ it.each([
 );
 
 it("prepares board membership and recap freshness from the physical target and reuses them without SQLite", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = {
       agents: {
         defaults: { utilityModel: "test/utility" },
@@ -534,8 +534,8 @@ it("prepares board membership and recap freshness from the physical target and r
       },
     };
     setRuntimeConfigSnapshot(cfg);
-    const storePath = openOAgentDatabase({ agentId: "main" }).path;
-    const otherPath = openOAgentDatabase({ agentId: "other" }).path;
+    const storePath = openAurotroneAgentDatabase({ agentId: "main" }).path;
+    const otherPath = openAurotroneAgentDatabase({ agentId: "other" }).path;
     const scope = { agentId: "main", sessionKey: "global", sessionId: "row-recap", storePath };
     replaceSessionEntrySync(scope, {
       sessionId: scope.sessionId,

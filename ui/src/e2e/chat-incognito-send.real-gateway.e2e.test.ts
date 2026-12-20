@@ -2,7 +2,7 @@ import { text as readText } from "node:stream/consumers";
 import { expect, it } from "vitest";
 import { isIncognitoSessionKey } from "../../../packages/session-url-contract/src/session-key.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { observeBackgroundWorkRpc } from "./background-work.real-gateway.test-support.ts";
@@ -14,7 +14,7 @@ import {
   createControlUiE2eSuite,
 } from "./control-ui-e2e-suite.test-support.ts";
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let modelTurns = 0;
 const thirdStarted = Promise.withResolvers<void>();
 const finishThird = Promise.withResolvers<void>();

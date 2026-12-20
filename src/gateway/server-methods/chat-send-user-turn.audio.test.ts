@@ -186,7 +186,7 @@ describe("prepareChatSendUserTurn audio", () => {
       const [reloaded] = await readTranscriptMessages(target);
       expect(sanitizeChatHistoryMessage(reloaded).message).toMatchObject({
         role: "user",
-        __o: {
+        __aurotrone: {
           media: [
             { url: "media://inbound/first.wav" },
             { url: "media://inbound/second.mp3", audioCaption: canary },

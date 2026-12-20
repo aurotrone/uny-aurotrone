@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { writeToolCall } from "../../../src/gateway/gateway-provider-fixture.test-support.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
@@ -61,7 +61,7 @@ export async function openWaitClockSession({
   client,
 }: {
   page: Page;
-  instance: OTestInstance;
+  instance: AurotroneTestInstance;
   baseUrl: string;
   client: Awaited<ReturnType<typeof connectChatGateway>>;
 }) {
@@ -73,7 +73,7 @@ export async function openWaitClockSession({
   await pairControlUiPage(page, (args) => runGatewayCli(instance, args));
   await page.goto(controlUiSessionUrl(baseUrl, waitClockFixture.key));
   await waitForControlUiGatewayReady(page);
-  const parent = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+  const parent = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
   const composer = parent.getByRole("textbox", { name: "Chat composer", exact: true });
   await composer.waitFor();
   return { parent, composer };

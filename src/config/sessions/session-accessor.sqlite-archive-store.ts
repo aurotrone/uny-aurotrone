@@ -2,12 +2,12 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
-import { retainOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { withSqliteTranscriptArchiveSession } from "./session-accessor.sqlite-archive-session.js";
 import { readPendingSqliteTranscriptArchivesInWorker } from "./session-accessor.sqlite-archive.js";
 import type { SessionLifecycleArchivedTranscript } from "./session-accessor.sqlite-contract.js";
@@ -38,7 +38,7 @@ export async function publishSessionStateArchives(
 ): Promise<SessionLifecycleArchivedTranscript[]> {
   assertSourceCurrent?.();
   const databaseOptions = resolveSessionReclamationDatabaseOptions(toDatabaseOptions(scope));
-  const forceInProcess = !supportsOAgentDatabaseExecution(databaseOptions);
+  const forceInProcess = !supportsAurotroneAgentDatabaseExecution(databaseOptions);
   return withSqliteMutationWorkerLifetime(databaseOptions, (lifetime) => {
     const { signal } = lifetime;
     const assertCurrent = () => {
@@ -77,8 +77,8 @@ export async function publishSessionStateArchives(
         scope,
         async () => {
           assertCurrent();
-          openOAgentDatabase(databaseOptions);
-          const source = retainOAgentDatabaseReadOnly(databaseOptions);
+          openAurotroneAgentDatabase(databaseOptions);
+          const source = retainAurotroneAgentDatabaseReadOnly(databaseOptions);
           if (!source.found) {
             throw new Error("SQLite archive publication lost its prepared database");
           }
@@ -93,13 +93,13 @@ export async function publishSessionStateArchives(
       const assertOwnerCurrent = () => {
         assertCurrent();
         claim.assertCurrent();
-        if (!isOAgentDatabasePathCurrent(database)) {
+        if (!isAurotroneAgentDatabasePathCurrent(database)) {
           throw new Error("SQLite archive publication database was replaced");
         }
       };
       let result: SessionLifecycleArchivedTranscript[];
       try {
-        const retainedIdentity = readOAgentDatabaseIdentity(database);
+        const retainedIdentity = readAurotroneAgentDatabaseIdentity(database);
         const preparedDatabasePath = path.resolve(
           forceInProcess ? database.path : retainedIdentity.filename,
         );

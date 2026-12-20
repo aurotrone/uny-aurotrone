@@ -1,13 +1,13 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
 import type { ResolvedXAccount } from "./accounts.js";
 import { resolveXGuestSettings } from "./guest-policy.js";
 import { openXGuestUsage } from "./guest-usage.js";
 
 export function resolveXGuestContainmentError(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): string | undefined {
   const agent = resolveAgentConfig(cfg, agentId);
@@ -31,7 +31,7 @@ export function resolveXGuestContainmentError(
 }
 
 function resolveXGuestReadinessError(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   routedAgentId?: string,
 ): string | undefined {
@@ -70,7 +70,7 @@ export async function getXGuestStatus(
     state: Pick<PluginRuntime["state"], "openKeyedStore" | "resolveStateDir">;
   },
   account: ResolvedXAccount,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   routedAgentId?: string,
 ) {
   const { enabled, maxMentionsPerAuthorPerDay } = resolveXGuestSettings(account);

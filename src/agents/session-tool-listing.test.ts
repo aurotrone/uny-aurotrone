@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { COMPUTER_USE_V2_ACTION_NAMES } from "../plugins/computer-use-schemas.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { listSessionForkTools } from "./embedded-agent-runner/session-fork-request.js";
 import {
   clearEmbeddedSessionPromptStates,
@@ -21,14 +21,14 @@ import { resolveToolSearchConfig } from "./tool-search-config.js";
 import { applyAgentToolSurfaceCatalog } from "./tool-surface-plan.js";
 import type { AnyAgentTool } from "./tools/common.js";
 
-vi.mock("./o-plugin-tools.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-plugin-tools.js")>()),
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-plugin-tools.js")>()),
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 
-type ToolOptions = NonNullable<Parameters<typeof createOCodingTools>[0]>;
+type ToolOptions = NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>;
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: {} } },
   tools: {
     profile: "coding",
@@ -43,7 +43,7 @@ const session: ToolOptions = {
   agentId: "main",
   sessionKey: "agent:main:telegram:direct:owner",
   sessionId,
-  workspaceDir: "/tmp/o-session-tool-listing",
+  workspaceDir: "/tmp/aurotrone-session-tool-listing",
   messageProvider: "telegram",
   messageTo: "telegram:owner",
   modelProvider: "openai",
@@ -92,7 +92,7 @@ const turns: Record<string, ToolOptions> = {
   },
 };
 
-const groupConfig: OConfig = {
+const groupConfig: AurotroneConfig = {
   ...config,
   tools: { ...config.tools, toolsBySender: { "id:guest": { deny: ["exec", "write"] } } },
 };
@@ -139,7 +139,7 @@ function send(
   if (pinned) {
     catalogRef.sessionPinnedToolNames = new Set(pinned.map((tool) => tool.name));
   }
-  const built = createOCodingTools({
+  const built = createAurotroneCodingTools({
     ...options,
     toolSearchCatalogRef: catalogRef,
     ...(live.node ? { pairedNodeComputerUse: node } : {}),

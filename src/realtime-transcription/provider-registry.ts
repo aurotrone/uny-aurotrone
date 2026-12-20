@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createMediaProviderRegistry } from "../media-generation/provider-registry.js";
 import { normalizeCapabilityProviderId } from "../plugins/provider-registry-shared.js";
 import type { RealtimeTranscriptionProviderId } from "./provider-types.js";
@@ -12,7 +12,7 @@ export const {
 
 export function canonicalizeRealtimeTranscriptionProviderId(
   providerId: string | undefined,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): RealtimeTranscriptionProviderId | undefined {
   const normalized = normalizeCapabilityProviderId(providerId);
   return normalized

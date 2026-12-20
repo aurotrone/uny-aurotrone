@@ -15,7 +15,7 @@ import { createPluginRequesterModels } from "./requester-models.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "./runtime.js";
 import { createRuntimeBase } from "./runtime/runtime-base.js";
 import { createPluginToolFactoryContext } from "./tool-factory-context.js";
-import type { OPluginToolContext } from "./tool-types.js";
+import type { AurotronePluginToolContext } from "./tool-types.js";
 
 const result = { revision: "fixture-revision", state: "prepared" as const, models: [] };
 const requester = () => ({
@@ -116,11 +116,11 @@ it("exposes the tool reader only through v2 and fences retained readers by invoc
     },
   };
   const legacy = createPluginToolFactoryContext({ ...params, entry });
-  expect((legacy as OPluginToolContext<2>).runtimeContext?.models).toBeUndefined();
+  expect((legacy as AurotronePluginToolContext<2>).runtimeContext?.models).toBeUndefined();
   const context = createPluginToolFactoryContext({
     ...params,
     entry: { ...entry, contextVersion: 2 },
-  }) as OPluginToolContext<2>;
+  }) as AurotronePluginToolContext<2>;
   const models = context.runtimeContext?.models;
   expect(models).toBeDefined();
   current = false;

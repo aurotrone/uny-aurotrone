@@ -65,7 +65,7 @@ it.each([
       activate() {
         throw new Error("not used by renderer");
       },
-      refreshOId: vi.fn(),
+      refreshAurotroneId: vi.fn(),
       dismiss: vi.fn(),
       subscribe: () => () => {},
       dispose() {},
@@ -79,7 +79,7 @@ it.each([
   expect(link.textContent).toBe("Review");
   expect(link.getAttribute("aria-label")).toBe("Review in chat");
   expect(link.getAttribute("href")).toBe("/team/chat/writer/review");
-  const tooltip = container.querySelector<HTMLElement & { content: string }>("o-tooltip");
+  const tooltip = container.querySelector<HTMLElement & { content: string }>("aurotrone-tooltip");
   expect(container.querySelector(".sidebar-issues-panel__entity")?.textContent).toBe(title);
   expect(container.querySelector(".sidebar-issues-panel__state")?.textContent).toBe(conversation);
   expect(tooltip?.content).toBe(
@@ -93,7 +93,7 @@ it.each([
   link.click();
   expect(navigate).toHaveBeenCalledExactlyOnceWith("chat", {
     pathname: "/team/chat/writer/review",
-    search: "?__oComposerFocus=1",
+    search: "?__aurotroneComposerFocus=1",
   });
   expect(request).not.toHaveBeenCalled();
   expect(context.sidebarAttention.dismiss).toHaveBeenCalledExactlyOnceWith(entry.dismissal);

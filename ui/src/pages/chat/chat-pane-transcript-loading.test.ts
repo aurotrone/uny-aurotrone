@@ -79,7 +79,7 @@ it("reports each transcript loading edge from the load owner", async () => {
   const state = pane.initialize(context);
   Object.assign(state, { client, connected: true, sessionKey: "agent:main:signal" });
   const changed = vi.fn();
-  pane.addEventListener("o-chat-transcript-loading-changed", changed);
+  pane.addEventListener("aurotrone-chat-transcript-loading-changed", changed);
 
   for (const [index, response] of responses.entries()) {
     const loading = loadChatHistory(state);

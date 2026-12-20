@@ -125,7 +125,7 @@ try {
   const retained: SkillSnapshot[] = [];
   const timings: number[] = [];
   let workerRoundTrips = 0;
-  const tasks = channel("o.worker.task");
+  const tasks = channel("aurotrone.worker.task");
   const countTask = () => {
     workerRoundTrips++;
   };

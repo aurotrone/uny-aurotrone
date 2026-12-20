@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   resolveIMessageGroupRequireMention,
@@ -16,7 +16,7 @@ describe("imessage group policy", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveIMessageGroupRequireMention({ cfg, groupId: "exact" })).toBe(false);
     expect(resolveIMessageGroupRequireMention({ cfg, groupId: "other" })).toBe(true);
@@ -38,7 +38,7 @@ describe("imessage group policy", () => {
           accounts: { work: { groups: { exact: { requireMention: true } } } },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const fallbackCfg = {
       channels: {
         imessage: {
@@ -46,7 +46,7 @@ describe("imessage group policy", () => {
           accounts: { work: { groups: {} } },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       resolveIMessageGroupRequireMention({
@@ -76,7 +76,7 @@ describe("imessage group policy", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveIMessageGroupToolPolicy({ cfg, groupId: "exact", senderId: "alice" })).toEqual({
       allow: ["message.send"],

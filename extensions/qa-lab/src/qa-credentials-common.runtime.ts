@@ -1,5 +1,5 @@
-import { isLoopbackHost } from "o/plugin-sdk/gateway-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 
 export const QA_CREDENTIALS_DEFAULT_ENDPOINT_PREFIX = "/qa-credentials/v1";
 const QA_CREDENTIALS_ALLOW_INSECURE_HTTP_ENV_KEY = "AUROTRONE_QA_ALLOW_INSECURE_HTTP";

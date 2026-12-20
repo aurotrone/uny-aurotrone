@@ -3,7 +3,7 @@ import { prepareTelegramConversationFork } from "./conversation-fork.js";
 
 const mocks = vi.hoisted(() => ({ bind: vi.fn(), create: vi.fn(), capabilities: vi.fn() }));
 // mock-isolation: Exercise topic placement with a fake binding owner, without opening Gateway storage.
-vi.mock("o/plugin-sdk/session-binding-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-binding-runtime", () => ({
   getSessionBindingService: () => ({ bind: mocks.bind, getCapabilities: mocks.capabilities }),
 }));
 // mock-isolation: Observe native topic creation without loading a live Telegram transport.

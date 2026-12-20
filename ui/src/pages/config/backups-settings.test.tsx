@@ -89,11 +89,11 @@ it("renders backup outcomes and namespace-owned schedules, probing storage only 
       everyMs: 86_400_000,
       nextRunAtMs: now + 3_600_000,
     })),
-    locations: [{ ...offsite, displayTarget: "/Volumes/Archive/o" }],
+    locations: [{ ...offsite, displayTarget: "/Volumes/Archive/aurotrone" }],
   }));
   await waitText(page, "Disk disconnected.");
   const rows = [...page.querySelectorAll(".settings-row")].map((row) => row.textContent ?? "");
-  expect(rows[0]).toMatch(/Last success: .*ago · 2 KB · Next run:.*\/Volumes\/Archive\/o/);
+  expect(rows[0]).toMatch(/Last success: .*ago · 2 KB · Next run:.*\/Volumes\/Archive\/aurotrone/);
   expect(rows[0]).toContain("Failed");
   expect(rows[1]).toContain("4 KB");
   expect(rows[1]).not.toContain("Next run:");

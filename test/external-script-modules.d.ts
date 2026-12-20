@@ -4,7 +4,7 @@ declare module "*security/opengrep/check-rule-metadata.mjs" {
   ): string[];
 }
 
-declare module "*o-changelog-update/scripts/verify-release-notes.mjs" {
+declare module "*aurotrone-changelog-update/scripts/verify-release-notes.mjs" {
   type ContributionRecord = {
     externalReferences?: string[];
     references: number[];

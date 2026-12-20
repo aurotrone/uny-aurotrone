@@ -1,11 +1,11 @@
-import { resolveCommandOwnerEntries } from "o/plugin-sdk/channel-config-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expandAllowFromWithAccessGroups } from "o/plugin-sdk/security-runtime";
+import { resolveCommandOwnerEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expandAllowFromWithAccessGroups } from "aurotrone/plugin-sdk/security-runtime";
 import { mergeTelegramAccountConfig } from "../accounts.js";
 import { isNumericTelegramSenderUserId, normalizeTelegramAllowFromEntry } from "../allow-from.js";
 
 export async function isTelegramMiniAppOwner(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   userId: string;
 }): Promise<boolean> {

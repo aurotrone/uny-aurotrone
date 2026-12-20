@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 #if !os(macOS) && canImport(UIKit)
 import PhotosUI
 
-private struct OVideoTransfer: Sendable, Transferable {
+private struct AurotroneVideoTransfer: Sendable, Transferable {
     let url: URL
 
     static var transferRepresentation: some TransferRepresentation {
@@ -15,15 +15,15 @@ private struct OVideoTransfer: Sendable, Transferable {
         } importing: { received in
             let fileExtension = received.file.pathExtension
             let destination = FileManager.default.temporaryDirectory
-                .appendingPathComponent("o-picker-video-\(UUID().uuidString)")
+                .appendingPathComponent("aurotrone-picker-video-\(UUID().uuidString)")
                 .appendingPathExtension(fileExtension.isEmpty ? "mov" : fileExtension)
             try FileManager.default.copyItem(at: received.file, to: destination)
-            return OVideoTransfer(url: destination)
+            return AurotroneVideoTransfer(url: destination)
         }
     }
 }
 
-private struct OPickerTransferUnavailable: LocalizedError {
+private struct AurotronePickerTransferUnavailable: LocalizedError {
     var errorDescription: String? {
         String(localized: "Couldn’t load this attachment. Try again.")
     }
@@ -31,19 +31,19 @@ private struct OPickerTransferUnavailable: LocalizedError {
 
 /// One Photos pick and its tile. Loading it again is the tile's retry.
 @MainActor
-struct OPhotosPick {
+struct AurotronePhotosPick {
     let item: PhotosPickerItem
     let type: UTType
     let baseName: String
     let preparation: UUID?
 
-    func load(owner: OChatAttachmentCaptureOwner) async {
+    func load(owner: AurotroneChatAttachmentCaptureOwner) async {
         do {
             if self.type.conforms(to: .movie) {
-                guard let transfer = try await item.loadTransferable(type: OVideoTransfer.self)
-                else { throw OPickerTransferUnavailable() }
+                guard let transfer = try await item.loadTransferable(type: AurotroneVideoTransfer.self)
+                else { throw AurotronePickerTransferUnavailable() }
                 defer { try? FileManager.default.removeItem(at: transfer.url) }
-                let metadata = OChatPickerAttachmentMetadata.resolve(
+                let metadata = AurotroneChatPickerAttachmentMetadata.resolve(
                     contentType: self.type,
                     transferredFileURL: transfer.url)
                 await owner.viewModel.addVideoAttachment(
@@ -54,8 +54,8 @@ struct OPhotosPick {
                     preparation: self.preparation)
             } else {
                 guard let data = try await item.loadTransferable(type: Data.self)
-                else { throw OPickerTransferUnavailable() }
-                let metadata = OChatPickerAttachmentMetadata.resolve(contentType: self.type)
+                else { throw AurotronePickerTransferUnavailable() }
+                let metadata = AurotroneChatPickerAttachmentMetadata.resolve(contentType: self.type)
                 await owner.viewModel.addImageAttachment(
                     data: data,
                     fileName: "\(self.baseName).\(metadata.fileExtension)",

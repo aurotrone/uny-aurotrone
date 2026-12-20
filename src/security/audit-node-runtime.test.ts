@@ -26,7 +26,7 @@ it.each([
         versions: { value: { ...process.versions, node: version, bun } },
       }),
     );
-    const rootDir = tempDirs.make("o-audit-node-runtime-");
+    const rootDir = tempDirs.make("aurotrone-audit-node-runtime-");
     const probeGatewayFn = vi.fn();
     const report = await runSecurityAuditCore({
       config: {

@@ -88,11 +88,11 @@ Aurotrone sessions on a cloud worker or paired device run their tools in the pla
 
 For a loopback Gateway behind public HTTPS ingress, set `gateway.publicOrigin` to the proxy's bare origin. Cloud node enrollment explicitly asks the shared pairing resolver to prefer public ingress: `plugins.entries.device-pair.config.publicUrl` wins, then `gateway.publicOrigin`, then the existing remote/Tailscale/bind discovery. This preserves cloud enrollment behavior and avoids directing a fresh worker to a private LAN or tailnet address when a public origin is configured. Callers targeting the local Gateway omit the remote URL. HTTP(S) URLs become matching `ws:`/`wss:` pairing endpoints.
 
-[Node join codes](/cli/devices#o-devices-join-code) use `gateway.publicOrigin` as a final fallback after discovery. [Mobile QR pairing](/cli/qr#gateway-url-resolution) prefers a non-loopback sign-in origin when the Gateway requires a verified operator.
+[Node join codes](/cli/devices#aurotrone-devices-join-code) use `gateway.publicOrigin` as a final fallback after discovery. [Mobile QR pairing](/cli/qr#gateway-url-resolution) prefers a non-loopback sign-in origin when the Gateway requires a verified operator.
 
 Cloud dispatch refuses loopback, link-local, or unspecified Gateway addresses before allocating a machine. If either public URL is behind a reverse proxy, including cloudflared, nginx, or externally managed Tailscale Serve, `gateway.trustedProxies` must include the proxy's source address (typically loopback for a same-host proxy). Otherwise, forwarded client headers cause node enrollment to fail with `proxy_attribution_required`.
 
-The proxy must also forward `/__o__/worker-bootstrap/artifacts/<sha256>` to the Gateway, alongside its public node and worker routes. A new cloud node downloads its runtime over this authenticated HTTP route before it can connect over WebSocket. Preserve the `Authorization` header; do not expose these archives through an unauthenticated static-file route.
+The proxy must also forward `/__aurotrone__/worker-bootstrap/artifacts/<sha256>` to the Gateway, alongside its public node and worker routes. A new cloud node downloads its runtime over this authenticated HTTP route before it can connect over WebSocket. Preserve the `Authorization` header; do not expose these archives through an unauthenticated static-file route.
 
 Node and SSH workspace access and reconciliation outlive worker RPC credential expiry, so an idle session can still stop, move, or suspend safely. Both retain the existing revocation and owner-epoch checks; node transfers also retain their own ten-minute expiry and session-ownership checks.
 
@@ -152,7 +152,7 @@ the page that now holds the content.
 - <a id="cloud-child-sessions" />[Cloud child sessions](/gateway/cloud-workers/dispatching-a-session#cloud-child-sessions)
 - <a id="runtime-support" />[Runtime support](/gateway/cloud-workers/dispatching-a-session#runtime-support)
 - <a id="codex-on-a-paired-device" />[Codex on a paired device](/gateway/cloud-workers/placement-and-machine-selection#codex-on-a-paired-device)
-- <a id="codex-or-o-on-a-cloud-profile" />[Codex or Aurotrone on a cloud profile](/gateway/cloud-workers/placement-and-machine-selection#codex-or-o-on-a-cloud-profile)
+- <a id="codex-or-aurotrone-on-a-cloud-profile" />[Codex or Aurotrone on a cloud profile](/gateway/cloud-workers/placement-and-machine-selection#codex-or-aurotrone-on-a-cloud-profile)
 - <a id="choose-a-machine-class-per-session" />[Choose a machine class per session](/gateway/cloud-workers/placement-and-machine-selection#choose-a-machine-class-per-session)
 - <a id="choose-an-operating-system-and-machine-class-per-session" />[Choose an operating system and machine class per session](/gateway/cloud-workers/placement-and-machine-selection#choose-an-operating-system-and-machine-class-per-session)
 - <a id="what-survives-a-dead-machine" />[What survives a dead machine](/gateway/cloud-workers/session-lifecycle#what-survives-a-dead-machine)

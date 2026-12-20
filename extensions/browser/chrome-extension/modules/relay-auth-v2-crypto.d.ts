@@ -1,4 +1,4 @@
-export const RELAY_AUTH_LABEL: "o.browser-relay.auth";
+export const RELAY_AUTH_LABEL: "aurotrone.browser-relay.auth";
 export const RELAY_AUTH_VERSION: 2;
 export function requireRelayCrypto(cryptoApi: Crypto): Crypto;
 export function relayBytesFromBase64Url(

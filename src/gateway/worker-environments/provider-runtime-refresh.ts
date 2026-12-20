@@ -219,7 +219,7 @@ export function createWorkerRuntimeRefresher(options: WorkerRuntimeRefreshOption
           ...lease,
           deviceId,
           nodeBootstrapSha256: preparation.artifacts.nodeBootstrapSha256,
-          oVersion: preparation.artifacts.oVersion,
+          aurotroneVersion: preparation.artifacts.aurotroneVersion,
           platform: preparation.target.platform,
           assertCurrent,
         });

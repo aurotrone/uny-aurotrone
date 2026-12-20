@@ -1,11 +1,11 @@
 import path from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import * as factories from "../agents/o-tools.js";
+import * as factories from "../agents/aurotrone-tools.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { resolveSkillDispatchTools } from "../skills/runtime/tool-dispatch.js";
 import { createTestRegistry } from "../test-utils/channel-plugins.js";
@@ -23,7 +23,7 @@ afterEach(() => {
 it.each(["http", "loopback", "skill"] as const)(
   "does not turn route omission into a child or cron denial on %s",
   async (surface) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       session: { store: path.join(dirs.make(), "sessions.json") },
       tools: {
@@ -35,8 +35,8 @@ it.each(["http", "loopback", "skill"] as const)(
     };
     setRuntimeConfigSnapshot(cfg);
     setActivePluginRegistry(createTestRegistry());
-    const createTools = factories.createOToolsAsync;
-    const spy = vi.spyOn(factories, "createOToolsAsync").mockImplementation(createTools);
+    const createTools = factories.createAurotroneToolsAsync;
+    const spy = vi.spyOn(factories, "createAurotroneToolsAsync").mockImplementation(createTools);
     const sessionKey = "agent:main:route-less-permission";
     const tools =
       surface === "skill"

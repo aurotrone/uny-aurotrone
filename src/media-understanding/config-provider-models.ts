@@ -1,8 +1,8 @@
 import { normalizeMediaProviderId } from "../../packages/media-understanding-common/src/provider-id.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { MediaUnderstandingProvider } from "./provider-types.js";
 
-export function listImageCapableConfiguredProviders(cfg?: OConfig): string[] {
+export function listImageCapableConfiguredProviders(cfg?: AurotroneConfig): string[] {
   return Object.entries(cfg?.models?.providers ?? {})
     .filter(
       ([id, provider]) =>
@@ -13,7 +13,7 @@ export function listImageCapableConfiguredProviders(cfg?: OConfig): string[] {
 
 export function resolveConfiguredMediaProviderCapabilities(
   provider: MediaUnderstandingProvider,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ) {
   if (
     provider.inheritConfiguredImageCapability &&

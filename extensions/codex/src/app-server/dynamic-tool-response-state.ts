@@ -1,8 +1,8 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import type {
   captureToolAuthoredSourceReply,
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type {
   CodexDynamicToolCallResponse,
   CodexDynamicToolDiagnosticTerminalReason,

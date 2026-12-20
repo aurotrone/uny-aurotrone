@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, afterEach, assert, beforeAll, expect, it, vi } from "vitest";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
@@ -53,13 +53,13 @@ const historicalRecord = {
   ts: "2026-05-02T00:03:48.471Z",
   suspicious: [],
   argv: [
-    ..."/usr/bin/node /usr/local/bin/o.mjs config set channels.slack.botToken".split(" "),
+    ..."/usr/bin/node /usr/local/bin/aurotrone.mjs config set channels.slack.botToken".split(" "),
     "xoxb-real-bot-token-1234567890abcdef0123456789abcdef",
   ],
   execArgv: ["--disable-warning=ExperimentalWarning"],
 };
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-config-audit-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-config-audit-" });
 
 beforeAll(() => suiteRootTracker.setup());
 
@@ -84,7 +84,7 @@ it("sanitizes external records without adding write-process fields", () => {
 afterAll(() => suiteRootTracker.cleanup());
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 

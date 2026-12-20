@@ -334,7 +334,7 @@ export function planLobsterBottle(seed: number): LobsterBottlePlan | null {
   return { atMs, spotPct, fortuneIndex };
 }
 
-const MOVING_DAY_KEY = "o.control.lobsterpet.gatewayVersion.v1";
+const MOVING_DAY_KEY = "aurotrone.control.lobsterpet.gatewayVersion.v1";
 
 export function detectLobsterMovingDay(version: string): boolean {
   try {

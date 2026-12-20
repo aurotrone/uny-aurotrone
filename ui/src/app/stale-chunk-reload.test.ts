@@ -20,7 +20,7 @@ import {
   scheduleStaleChunkReload,
 } from "./stale-chunk-reload.ts";
 
-const GUARD_KEY = "o.controlUi.staleChunkReloadBuildId";
+const GUARD_KEY = "aurotrone.controlUi.staleChunkReloadBuildId";
 const PROBE_TIMEOUT_MS = 10_000;
 
 function guard(buildId: string, at = Date.now()) {
@@ -68,7 +68,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   document.body.replaceChildren();
-  document.documentElement.style.removeProperty("--o-css-ok");
+  document.documentElement.style.removeProperty("--aurotrone-css-ok");
   document.documentElement.removeAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE);
 });
 
@@ -796,7 +796,7 @@ describe("retryStaleChunkReloadWhenReachable single-shot", () => {
         `${location.origin}${resourceBase}/index.html`,
         expect.objectContaining({
           cache: "no-store",
-          headers: { "X-O-Reachability-Probe": "1" },
+          headers: { "X-Aurotrone-Reachability-Probe": "1" },
         }),
       );
       expect(replace).toHaveBeenCalledOnce();
@@ -880,7 +880,7 @@ describe("installMissingStylesheetRecovery", () => {
   it("does nothing when the stylesheet sentinel is present and removes listeners", () => {
     stubDocumentNavigation();
     setReadyState("complete");
-    document.documentElement.style.setProperty("--o-css-ok", "1");
+    document.documentElement.style.setProperty("--aurotrone-css-ok", "1");
     const fetchMock = stubDocumentFetch();
     const uninstall = installMissingStylesheetRecovery();
     try {

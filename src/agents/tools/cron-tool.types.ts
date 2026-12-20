@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CronRuntimeAuthority } from "../../cron/runtime-authority.js";
 import type { CronCreatorAuthorityGrant } from "../../gateway/cron-creator-authority-grant.types.js";
 import type { DeliveryContext } from "../../utils/delivery-context.shared.js";
@@ -47,7 +47,7 @@ export type CronToolOptions = {
   agentSessionKey?: string;
   agentId?: string;
   agentAccountId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   execSession?: ExecSessionDefaults;
   execOverrides?: ExecPolicyOverrides;
   sandboxed?: boolean;

@@ -3,7 +3,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { AgentDefaultsConfig, AgentModelEntryConfig } from "./types.agent-defaults.js";
 import type { AgentRuntimePolicyConfig, AgentToolModelConfig } from "./types.agents-shared.js";
 import type { AgentConfig, AgentEntryConfig, AgentsConfig } from "./types.agents.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 type RetiredAgentEntryFields = {
   default?: boolean;
@@ -26,7 +26,7 @@ type RetiredAgentDefaultsFields = {
 export type LegacyAgentListEntry = AgentConfig & RetiredAgentEntryFields;
 type LegacyAgentEntryConfig = AgentEntryConfig & RetiredAgentEntryFields;
 
-export type OConfigWithLegacyRoster = Omit<OConfig, "agents"> & {
+export type AurotroneConfigWithLegacyRoster = Omit<AurotroneConfig, "agents"> & {
   agents?: Omit<AgentsConfig, "entries" | "defaults"> & {
     defaults?: AgentDefaultsConfig & RetiredAgentDefaultsFields;
     entries?: Record<string, LegacyAgentEntryConfig>;

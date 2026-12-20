@@ -5,7 +5,7 @@ read_when:
   - Debugging why aurotrone is interfering with your own Chrome
   - Implementing browser settings + lifecycle in the macOS app
   - You are looking for the Browser page that matches your task
-title: "Browser (O-managed)"
+title: "Browser (Aurotrone-managed)"
 ---
 
 Aurotrone can run a **dedicated Chrome/Brave/Edge/Chromium profile** that the agent controls. It runs through a small local control service inside the Gateway (loopback only) and is isolated from your personal browser.
@@ -59,7 +59,7 @@ still resolves. Each entry points at the page that now holds the content.
 - <a id="plugin-control" />[Plugin control](/tools/browser/setup#plugin-control)
 - <a id="agent-guidance" />[Agent guidance](/tools/browser/setup#agent-guidance)
 - <a id="missing-browser-command-or-tool" />[Missing browser command or tool](/tools/browser/setup#missing-browser-command-or-tool)
-- <a id="profiles%3A-o%2C-user%2C-chrome" /><a id="profiles-o-user-chrome" />[Profiles: `aurotrone`, `user`, `chrome`](/tools/browser/profiles)
+- <a id="profiles%3A-aurotrone%2C-user%2C-chrome" /><a id="profiles-aurotrone-user-chrome" />[Profiles: `aurotrone`, `user`, `chrome`](/tools/browser/profiles)
 - <a id="browser-panel-in-the-control-ui" />[Browser panel in the Control UI](/tools/browser/profiles#browser-panel-in-the-control-ui)
 - <a id="browser-handoff" />[Browser handoff (Take control)](/tools/browser/profiles#browser-handoff)
 - <a id="configuration" />[Configuration](/tools/browser/configuration#configuration)

@@ -20,8 +20,8 @@ npm.cmd install -g $tgz --no-fund --no-audit --loglevel=error
 $ErrorActionPreference = 'Stop'
 if ($LASTEXITCODE -ne 0) { throw "npm install failed with exit code $LASTEXITCODE" }
 $npmPrefix = (& npm.cmd prefix -g | Select-Object -Last 1)
-if ($LASTEXITCODE -ne 0 -or -not $npmPrefix -or -not (Test-Path -LiteralPath (Join-Path $npmPrefix 'o.cmd') -PathType Leaf)) {
-  throw 'npm global prefix does not contain the installed o.cmd'
+if ($LASTEXITCODE -ne 0 -or -not $npmPrefix -or -not (Test-Path -LiteralPath (Join-Path $npmPrefix 'aurotrone.cmd') -PathType Leaf)) {
+  throw 'npm global prefix does not contain the installed aurotrone.cmd'
 }
 # Packed fixtures need the same persistent CLI handoff as the site installer.
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -30,13 +30,13 @@ if (-not (@($userPath -split ';') | Where-Object { $_ -ieq $npmPrefix })) {
   [Environment]::SetEnvironmentVariable('Path', $newUserPath, 'User')
 }
 $env:PATH = "$npmPrefix;$env:PATH"
-Invoke-O --version
+Invoke-Aurotrone --version
 if ($LASTEXITCODE -ne 0) { throw "aurotrone --version failed with exit code $LASTEXITCODE" }`;
 }
 
 export const windowsFreshShellVersionScript = `& powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${encodePowerShell(String.raw`$ErrorActionPreference = 'Stop'
 $env:PATH = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-& o.cmd --version
+& aurotrone.cmd --version
 if ($LASTEXITCODE -ne 0) { throw "fresh-shell aurotrone --version failed with exit code $LASTEXITCODE" }`)}
 if ($LASTEXITCODE -ne 0) { throw "fresh-shell CLI failed with exit code $LASTEXITCODE" }`;
 
@@ -73,7 +73,7 @@ export function windowsAgentTurnConfigPatchScript(modelId: string): string {
   });
   return `$agentTurnConfigPatchPath = $env:AUROTRONE_CONFIG_PATH
 if (-not $agentTurnConfigPatchPath) { $agentTurnConfigPatchPath = Join-Path $env:USERPROFILE '.aurotrone\\aurotrone.json' }
-$agentTurnVersionText = Invoke-O --version 2>$null | Out-String
+$agentTurnVersionText = Invoke-Aurotrone --version 2>$null | Out-String
 $agentTurnRuntimePolicySupported = $false
 if ($agentTurnVersionText -match 'Aurotrone\\s+(\\d{4})\\.(\\d{1,2})\\.(\\d{1,2})') {
   $agentTurnYear = [int]$Matches[1]
@@ -86,7 +86,7 @@ ${payloadJson}
 '@
 $env:AUROTRONE_PARALLELS_AGENT_CONFIG_PATH = $agentTurnConfigPatchPath
 $env:AUROTRONE_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED = if ($agentTurnRuntimePolicySupported) { '1' } else { '0' }
-$agentTurnConfigPatchScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) 'o-agent-turn-config-patch.cjs'
+$agentTurnConfigPatchScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) 'aurotrone-agent-turn-config-patch.cjs'
 @'
 const fs = require("node:fs");
 const path = require("node:path");
@@ -109,7 +109,7 @@ cfg.plugins = cfg.plugins && typeof cfg.plugins === "object" && !Array.isArray(c
 cfg.plugins.entries = { [payload.pluginId]: { enabled: true } };
 cfg.plugins.allow = [payload.pluginId];
 const stateDir = path.dirname(configPath);
-fs.rmSync(path.join(stateDir, "npm", "node_modules", "@o", "codex"), { recursive: true, force: true });
+fs.rmSync(path.join(stateDir, "npm", "node_modules", "@aurotrone", "codex"), { recursive: true, force: true });
 for (const op of payload.operations || []) {
   const segments = String(op.path || "").match(/(?:[^.[\\]]+)|(?:\\["((?:\\\\.|[^"\\\\])*)"\\])/g) || [];
   let cursor = cfg;
@@ -158,18 +158,18 @@ Remove-Item Env:AUROTRONE_PARALLELS_AGENT_RUNTIME_POLICY_SUPPORTED -Force -Error
 if ($agentTurnConfigPatchExit -ne 0) { throw "agent turn config patch failed" }`;
 }
 
-export const windowsOResolver = String.raw`$portableNode = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\nodejs' } else { $null }
+export const windowsAurotroneResolver = String.raw`$portableNode = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\nodejs' } else { $null }
 if ($portableNode -and (Test-Path (Join-Path $portableNode 'node.exe'))) {
   $env:PATH = "$portableNode;$env:PATH"
 }
-function Resolve-OCommand {
-  if ($script:OResolvedCommand) { return $script:OResolvedCommand }
+function Resolve-AurotroneCommand {
+  if ($script:AurotroneResolvedCommand) { return $script:AurotroneResolvedCommand }
   $shimCandidates = @()
   if ($env:APPDATA) {
-    $shimCandidates += Join-Path $env:APPDATA 'npm\o.cmd'
-    $shimCandidates += Join-Path $env:APPDATA 'npm\o.ps1'
+    $shimCandidates += Join-Path $env:APPDATA 'npm\aurotrone.cmd'
+    $shimCandidates += Join-Path $env:APPDATA 'npm\aurotrone.ps1'
   }
-  foreach ($name in @('o.cmd', 'o.ps1', 'aurotrone')) {
+  foreach ($name in @('aurotrone.cmd', 'aurotrone.ps1', 'aurotrone')) {
     $command = Get-Command $name -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($command -and $command.Source) { $shimCandidates += $command.Source }
   }
@@ -178,42 +178,42 @@ function Resolve-OCommand {
     $npmPrefix = (& npm.cmd prefix -g 2>$null | Select-Object -First 1)
   } catch {}
   if ($npmPrefix) {
-    $shimCandidates += Join-Path $npmPrefix 'o.cmd'
-    $shimCandidates += Join-Path $npmPrefix 'o.ps1'
+    $shimCandidates += Join-Path $npmPrefix 'aurotrone.cmd'
+    $shimCandidates += Join-Path $npmPrefix 'aurotrone.ps1'
   }
   foreach ($candidate in $shimCandidates) {
     if ($candidate -and (Test-Path $candidate)) {
-      $script:OResolvedCommand = @{ Kind = 'shim'; Path = $candidate }
-      return $script:OResolvedCommand
+      $script:AurotroneResolvedCommand = @{ Kind = 'shim'; Path = $candidate }
+      return $script:AurotroneResolvedCommand
     }
   }
   $entryCandidates = @()
   if ($env:APPDATA) {
-    $entryCandidates += Join-Path $env:APPDATA 'npm\node_modules\aurotrone\o.mjs'
+    $entryCandidates += Join-Path $env:APPDATA 'npm\node_modules\aurotrone\aurotrone.mjs'
   }
   if ($npmPrefix) {
-    $entryCandidates += Join-Path $npmPrefix 'node_modules\aurotrone\o.mjs'
+    $entryCandidates += Join-Path $npmPrefix 'node_modules\aurotrone\aurotrone.mjs'
   }
   foreach ($candidate in $entryCandidates) {
     if ($candidate -and (Test-Path $candidate)) {
-      $script:OResolvedCommand = @{ Kind = 'node'; Path = $candidate }
-      return $script:OResolvedCommand
+      $script:AurotroneResolvedCommand = @{ Kind = 'node'; Path = $candidate }
+      return $script:AurotroneResolvedCommand
     }
   }
   throw 'aurotrone command not found in PATH, APPDATA npm, or npm global prefix'
 }
-function Invoke-O {
-  param([Parameter(ValueFromRemainingArguments = $true)][string[]] $OArgs)
-  $command = Resolve-OCommand
+function Invoke-Aurotrone {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]] $AurotroneArgs)
+  $command = Resolve-AurotroneCommand
   $previousErrorActionPreference = $ErrorActionPreference
   $previousNativeErrorActionPreference = $PSNativeCommandUseErrorActionPreference
   $ErrorActionPreference = 'Continue'
   $PSNativeCommandUseErrorActionPreference = $false
   try {
     if ($command.Kind -eq 'node') {
-      & node.exe $command.Path @OArgs
+      & node.exe $command.Path @AurotroneArgs
     } else {
-      & $command.Path @OArgs
+      & $command.Path @AurotroneArgs
     }
   } finally {
     $ErrorActionPreference = $previousErrorActionPreference

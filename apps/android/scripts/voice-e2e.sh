@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 ANDROID_DIR="$ROOT_DIR/apps/android"
-APP_NAMESPACE="ai.o.app"
+APP_NAMESPACE="ai.aurotrone.app"
 PACKAGE_NAME="$APP_NAMESPACE.debug"
 MAIN_ACTIVITY="$PACKAGE_NAME/$APP_NAMESPACE.MainActivity"
 RECEIVER="$PACKAGE_NAME/$APP_NAMESPACE.VoiceE2eReceiver"
@@ -98,7 +98,7 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetool
 export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
 export PATH="/opt/homebrew/opt/openjdk@17/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 
-ARTIFACT_DIR="/tmp/o-android-voice-e2e-$(date +%Y%m%d-%H%M%S)"
+ARTIFACT_DIR="/tmp/aurotrone-android-voice-e2e-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$ARTIFACT_DIR"
 
 cleanup_gateway() {

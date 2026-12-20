@@ -1,7 +1,7 @@
 import { AbortController as TelegramAbortController } from "abort-controller";
 import type { ReactionType, ReactionTypeEmoji } from "grammy/types";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { buildTypingThreadParams } from "./bot/helpers.js";
 import { isRecoverableTelegramNetworkError } from "./network-errors.js";
 import {

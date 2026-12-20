@@ -1,8 +1,8 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 extension MacGatewayChatTransport {
-    func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
         // The window's first catalog load can precede its event subscription connecting.
         let serverLease = try await self.connection.acquireServerLease()
         try await self.requireCurrentOutboxGateway()
@@ -11,9 +11,9 @@ extension MacGatewayChatTransport {
 
     private func loadAgents(
         ifCurrentServerLease serverLease: GatewayConnection.ServerLease,
-        onUpdate: OChatAgentCatalogUpdate) async throws
+        onUpdate: AurotroneChatAgentCatalogUpdate) async throws
     {
-        try await OChatAgentsListResponse.load(
+        try await AurotroneChatAgentsListResponse.load(
             request: self.leasedRequest(serverLease),
             isCurrent: { await self.connection.isCurrentServerLease(serverLease) },
             onUpdate: onUpdate)
@@ -25,10 +25,10 @@ extension MacGatewayChatTransport {
         agentID: String?,
         parentSessionKey: String?,
         worktree: Bool?,
-        worktreeBaseRef: String?) async throws -> OChatCreateSessionResponse
+        worktreeBaseRef: String?) async throws -> AurotroneChatCreateSessionResponse
     {
         guard let lease = await self.acquireNewSessionRouteLease() else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         return try await lease.createSession(
             key: key,
@@ -39,19 +39,19 @@ extension MacGatewayChatTransport {
             worktreeBaseRef: worktreeBaseRef)
     }
 
-    func acquireNewSessionRouteLease() async -> OChatNewSessionRouteLease? {
+    func acquireNewSessionRouteLease() async -> AurotroneChatNewSessionRouteLease? {
         guard let serverLease = await self.connection.captureServerLease() else { return nil }
         guard await self.currentOutboxGatewayMatchesConnection() else { return nil }
         let request = self.leasedRequest(serverLease)
-        return OChatNewSessionRouteLease(
+        return AurotroneChatNewSessionRouteLease(
             loadAgents: { onUpdate in
                 try await self.loadAgents(ifCurrentServerLease: serverLease, onUpdate: onUpdate)
             },
             createSession: { key, label, explicitAgentID, parentSessionKey, worktree, worktreeBaseRef in
                 let agentID = explicitAgentID
-                    ?? OChatSessionKey.agentID(from: key)
-                    ?? parentSessionKey.flatMap { OChatSessionKey.agentID(from: $0) }
-                let createRequest = OChatGatewayRequests.createSession(
+                    ?? AurotroneChatSessionKey.agentID(from: key)
+                    ?? parentSessionKey.flatMap { AurotroneChatSessionKey.agentID(from: $0) }
+                let createRequest = AurotroneChatGatewayRequests.createSession(
                     key: key,
                     agentID: agentID,
                     label: label,
@@ -59,41 +59,41 @@ extension MacGatewayChatTransport {
                     worktree: worktree,
                     worktreeBaseRef: worktreeBaseRef)
                 let data = try await request(createRequest)
-                return try JSONDecoder().decode(OChatCreateSessionResponse.self, from: data)
+                return try JSONDecoder().decode(AurotroneChatCreateSessionResponse.self, from: data)
             })
     }
 
-    func acquireSessionGroupsRouteLease() async -> OChatSessionGroupsRouteLease? {
+    func acquireSessionGroupsRouteLease() async -> AurotroneChatSessionGroupsRouteLease? {
         guard let serverLease = await self.connection.captureServerLease() else { return nil }
         guard await self.currentOutboxGatewayMatchesConnection() else { return nil }
         let request = self.leasedRequest(serverLease)
-        return OChatSessionGroupsRouteLease(
+        return AurotroneChatSessionGroupsRouteLease(
             listGroups: {
-                let data = try await request(OChatGatewayRequests.sessionGroupsList())
-                return try JSONDecoder().decode(OChatSessionGroupsResponse.self, from: data)
+                let data = try await request(AurotroneChatGatewayRequests.sessionGroupsList())
+                return try JSONDecoder().decode(AurotroneChatSessionGroupsResponse.self, from: data)
             },
             putGroups: { names in
-                let data = try await request(OChatGatewayRequests.sessionGroupsPut(names: names))
-                return try JSONDecoder().decode(OChatSessionGroupsMutationResponse.self, from: data)
+                let data = try await request(AurotroneChatGatewayRequests.sessionGroupsPut(names: names))
+                return try JSONDecoder().decode(AurotroneChatSessionGroupsMutationResponse.self, from: data)
             },
             renameGroup: { name, to in
-                let data = try await request(OChatGatewayRequests.sessionGroupsRename(name: name, to: to))
-                return try JSONDecoder().decode(OChatSessionGroupsMutationResponse.self, from: data)
+                let data = try await request(AurotroneChatGatewayRequests.sessionGroupsRename(name: name, to: to))
+                return try JSONDecoder().decode(AurotroneChatSessionGroupsMutationResponse.self, from: data)
             },
             deleteGroup: { name in
-                let data = try await request(OChatGatewayRequests.sessionGroupsDelete(name: name))
-                return try JSONDecoder().decode(OChatSessionGroupsMutationResponse.self, from: data)
+                let data = try await request(AurotroneChatGatewayRequests.sessionGroupsDelete(name: name))
+                return try JSONDecoder().decode(AurotroneChatSessionGroupsMutationResponse.self, from: data)
             })
     }
 
-    func acquireSessionMutationRouteLease() async -> OChatSessionMutationRouteLease? {
+    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
         guard let serverLease = await self.connection.captureServerLease() else { return nil }
         guard await self.currentOutboxGatewayMatchesConnection() else { return nil }
         let unreadAckContract = await self.connection.supportsServerCapability(
             .sessionUnreadAckContract,
             ifCurrentServerLease: serverLease)
         let transport = self
-        return await OChatSessionMutationRouteLease(
+        return await AurotroneChatSessionMutationRouteLease(
             sessionTarget: { transport.sessionTarget(for: $0) },
             unreadAckContract: unreadAckContract,
             allowPinWrites: self.connection.supportsServerCapability(
@@ -103,9 +103,9 @@ extension MacGatewayChatTransport {
             request: self.leasedRequest(serverLease))
     }
 
-    func requestChatSessionAction(_ request: OChatGatewayRequest) async throws -> Data {
+    func requestChatSessionAction(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         guard let serverLease = await self.connection.captureServerLease() else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         try await self.requireCurrentOutboxGateway()
         return try await self.connection.request(
@@ -115,7 +115,7 @@ extension MacGatewayChatTransport {
 
     private func leasedRequest(
         _ serverLease: GatewayConnection.ServerLease)
-        -> @Sendable (OChatGatewayRequest) async throws -> Data
+        -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data
     {
         { request in
             try await self.connection.request(request, ifCurrentServerLease: serverLease)

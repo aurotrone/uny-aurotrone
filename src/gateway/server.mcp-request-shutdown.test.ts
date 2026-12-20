@@ -16,7 +16,7 @@ import type { SessionMcpRuntime } from "../agents/agent-bundle-mcp-types.js";
 import { fetchMcpAppView, getMcpAppViewLease } from "../agents/mcp-ui-resource.js";
 import { writeConfigFile } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { McpServerConfig } from "../config/types.mcp.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
@@ -34,7 +34,7 @@ const testLifetime = createFixtureLifetime();
 afterEach(() => testLifetime.cleanup());
 
 type GatewayHarness = Awaited<ReturnType<typeof createGatewaySuiteHarness>>;
-const mcpConfig = (servers: Record<string, McpServerConfig>): OConfig => ({
+const mcpConfig = (servers: Record<string, McpServerConfig>): AurotroneConfig => ({
   mcp: { apps: { enabled: true }, servers },
 });
 async function prepareView(runtime: SessionMcpRuntime, serverName: string, toolName: string) {
@@ -257,7 +257,7 @@ async function connectPairedOperator(
 }
 
 async function callStandaloneTool(port: number, ticket: string, label: string): Promise<Response> {
-  return await fetch(`http://127.0.0.1:${port}/__o__/mcp-app/view`, {
+  return await fetch(`http://127.0.0.1:${port}/__aurotrone__/mcp-app/view`, {
     method: "POST",
     headers: {
       Authorization: `MCP-App ${ticket}`,
@@ -299,7 +299,7 @@ describe("MCP App standalone ticket authority", () => {
           `const markerPath = ${JSON.stringify(markerPath)};`,
         );
 
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           ...mcpConfig({
             authority: { ...server, codex: { defaultToolsApprovalMode: "approve" } },
           }),

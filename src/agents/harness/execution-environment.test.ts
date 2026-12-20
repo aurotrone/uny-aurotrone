@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   assertAgentHarnessExecutionEnvironment,
   resolveAgentHarnessSessionExecutionRestriction,
@@ -229,9 +229,9 @@ it.each([
   ["an explicit Full Access chat", { permissionMode: "full", sandboxMode: "off" }, false, true],
   ["an owner chat with explicit workspace mode", { permissionMode: "workspace" }, true, "refused"],
 ] as const)("applies remembered agent consent to %s", async (_name, entry, owner, expected) => {
-  await withOTestState({ label: "remembered-native-consent" }, async (state) => {
+  await withAurotroneTestState({ label: "remembered-native-consent" }, async (state) => {
     const sessionKey = "agent:main:telegram:group:-100:topic:1";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { nativeRuntimeConsent: ["fixture"] } } },
     };
     setRuntimeConfigSnapshot(config);

@@ -7,10 +7,10 @@ import {
   runSqliteImmediateTransactionSync,
 } from "../infra/sqlite-transaction.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { ensureOAgentBoardSchemaInTransaction } from "../state/o-agent-board-schema.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../state/o-agent-db.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { ensureAurotroneAgentBoardSchemaInTransaction } from "../state/aurotrone-agent-board-schema.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import { applyBoardOps, BoardValidationError, normalizeOwnedBoardLayout } from "./board-layout.js";
 import {
   createBoardWidgetPutResult,
@@ -38,10 +38,10 @@ import {
 import { getBoardReadQueries } from "./sqlite-board-read-queries.js";
 
 type BoardDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   "board_tabs" | "board_widgets" | "session_nodes"
 >;
-type BoardDatabaseHandle = Pick<OAgentDatabase, "db" | "path">;
+type BoardDatabaseHandle = Pick<AurotroneAgentDatabase, "db" | "path">;
 export type BoardSessionIdentity = Pick<SessionEntry, "sessionId" | "lifecycleRevision">;
 
 type StoredBoard = {
@@ -63,7 +63,7 @@ export function ensureBoardSchema(database: BoardDatabaseHandle): void {
   }
   runSqliteImmediateTransactionSync(
     database.db,
-    () => ensureOAgentBoardSchemaInTransaction(database.db),
+    () => ensureAurotroneAgentBoardSchemaInTransaction(database.db),
     {
       databaseLabel: database.path,
       operationLabel: "board.ensure-schema",

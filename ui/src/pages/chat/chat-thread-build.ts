@@ -297,7 +297,7 @@ export function buildChatItems(
     const record = asRecord(msg);
     if (record?.role === "user") {
       // Late media and input steered into the running request stay within its turn.
-      if (asRecord(record["__o"])?.lateMedia !== true && !persistedSteerTargetRunId(msg)) {
+      if (asRecord(record["__aurotrone"])?.lateMedia !== true && !persistedSteerTargetRunId(msg)) {
         settleHandoff();
         turnStart = items.length;
       }
@@ -350,7 +350,7 @@ export function buildChatItems(
       continue;
     }
     const raw = asRecord(msg) ?? {};
-    const marker = asRecord(raw["__o"]);
+    const marker = asRecord(raw["__aurotrone"]);
     if (facts && msg === facts.probe) {
       facts.modelBefore = projectSubmittedModel.state();
       facts.fallbackBefore = lastModelTransition;
@@ -596,7 +596,7 @@ export function buildChatItems(
       projection,
       runId: normalizeOptionalString(item.message.runId),
       callId: normalizeOptionalString(item.message.toolCallId),
-      afterSend: normalizeOptionalString(item.message.oToolStreamAfterSendId),
+      afterSend: normalizeOptionalString(item.message.aurotroneToolStreamAfterSendId),
     };
   });
   const widgetTails: ChatProjection[] = [];

@@ -1,11 +1,11 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withChannelReadAuthority } from "../../shared/channel-read-authority.js";
 import type { EmbeddedRunAttemptBase } from "../embedded-agent-runner/run/types.js";
 import type { AgentHarnessHostCapabilities } from "./host-capability-types.js";
 
 export function bindHarnessReplyMedia(params: {
   attempt: Partial<EmbeddedRunAttemptBase>;
-  config?: OConfig;
+  config?: AurotroneConfig;
   assertActive: () => void;
   signal: AbortSignal;
 }): AgentHarnessHostCapabilities["prepareReplyMedia"] {

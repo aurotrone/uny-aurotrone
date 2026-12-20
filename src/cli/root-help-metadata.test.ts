@@ -60,7 +60,7 @@ describe("precomputed help metadata output", () => {
   });
 
   it("uses the physical reader snapshot across root and nested help", async () => {
-    const parentDir = tempDirs.make("o-help-metadata-");
+    const parentDir = tempDirs.make("aurotrone-help-metadata-");
     const moduleDir = path.join(parentDir, "chunks");
     fs.mkdirSync(moduleDir);
     const metadataPath = path.join(parentDir, "cli-startup-metadata.json");

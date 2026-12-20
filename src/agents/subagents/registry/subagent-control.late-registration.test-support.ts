@@ -1,7 +1,7 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import { replaceSessionEntrySync } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { rotateAgentEventLifecycleGeneration } from "../../../infra/agent-events.js";
 import {
   beginSessionEffect,
@@ -9,7 +9,7 @@ import {
   SESSION_CONTROLLER_DRAIN_TIMEOUT_MS,
 } from "../../../sessions/session-controller.lifecycle.js";
 import { createReplyOperation } from "../../../sessions/session-controller.operation.js";
-import { runOStateWorkerOperation } from "../../../state/o-state-worker-store.js";
+import { runAurotroneStateWorkerOperation } from "../../../state/aurotrone-state-worker-store.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { holdQueuedSwarmRun, releaseSwarmRun } from "../swarm/swarm-scheduler.js";
 import * as killSession from "./subagent-control-session.js";
@@ -25,7 +25,7 @@ import {
 } from "./subagent-registry.test-helpers.js";
 
 type StoreControlDeps = {
-  cfgWithSessionStore: (storePath: string) => OConfig;
+  cfgWithSessionStore: (storePath: string) => AurotroneConfig;
   setSubagentControlDepsForTest: (
     overrides: Partial<typeof import("./subagent-control.runtime.js")>,
   ) => void;
@@ -352,7 +352,7 @@ export function registerQueuedReservationFailureTests({
     let writes = 0;
     let rejectedWrite: number | undefined;
     resetRegistryLeafMocks();
-    vi.mocked(runOStateWorkerOperation).mockImplementation((context, operation, options) =>
+    vi.mocked(runAurotroneStateWorkerOperation).mockImplementation((context, operation, options) =>
       runSubagentStateWorkerOperation(
         context,
         (scope) =>

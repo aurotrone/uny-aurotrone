@@ -22,7 +22,7 @@ function runFixture(
     env?: NodeJS.ProcessEnv;
   } = {},
 ) {
-  const root = tempDirs.make("o-simslim-");
+  const root = tempDirs.make("aurotrone-simslim-");
   const bin = path.join(root, "bin");
   const installDir = path.join(root, "private tools");
   mkdirSync(bin);

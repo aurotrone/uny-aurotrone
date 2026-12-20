@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 
 const GATEWAY_STARTUP_SUBSYSTEMS = [
@@ -41,7 +41,7 @@ function skipped(
 }
 
 export function createGatewayStartupOutcomeRecorder(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   gatewayStartHooks: boolean;
   internalHooksConfigured: boolean;
 }): GatewayStartupOutcomeRecorder {

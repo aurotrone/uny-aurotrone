@@ -7,8 +7,8 @@ title: "Anthropic Vertex plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Aurotrone Anthropic Vertex provider plugin for Claude models on Google Vertex AI.
 
@@ -21,7 +21,7 @@ Aurotrone Anthropic Vertex provider plugin for Claude models on Google Vertex AI
 
 - Providers: `anthropic-vertex`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Claude Fable 5
 
@@ -43,4 +43,4 @@ cost `$0.20/$2.50` globally or `$0.22/$2.75` in either multi-region endpoint,
 per million tokens. These USD rates apply at both 200K input tokens or less
 and above 200K input tokens.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->

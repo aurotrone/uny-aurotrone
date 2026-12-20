@@ -1,5 +1,5 @@
-import { logError } from "o/plugin-sdk/logging-core";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { logError } from "aurotrone/plugin-sdk/logging-core";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   parseDiscordComponentCustomId,
   parseDiscordModalCustomId,

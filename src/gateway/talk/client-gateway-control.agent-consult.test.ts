@@ -17,14 +17,14 @@ import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/ses
 import type { ReplyToolAuthorityOverlay } from "../../sessions/session-controller.contracts.js";
 import { getCurrentSessionControllerOwner } from "../../sessions/session-controller.lifecycle.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db-lifecycle.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { captureClientVoiceSessionSource } from "../../talk/client-voice-session-source.js";
 import { readVoiceSessionRecord } from "../../talk/client-voice-session-store.js";
 import { createOrResumeClientVoiceSession } from "../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../talk/client-voice-session.test-support.js";
 import { setTestEnvValue } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 
 const { coreParams, deferred, mocks } = await vi.hoisted(
@@ -242,7 +242,7 @@ describe("Talk client agent consult admission", () => {
   it.each(["runOwnedArgs", "runPrompt"] as const)(
     "steers and claims the registered owner through %s",
     async (entrypoint) =>
-      withOTestState({ scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const scope = {
           agentId: "researcher",
           sessionKey: "agent:researcher:talk",
@@ -635,7 +635,7 @@ describe("Talk client agent consult admission", () => {
   it.each(["state-switch", "file-replaced"] as const)(
     "keeps browser consult on its published physical source (%s)",
     async (change) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const target = {
           agentId: "researcher",
           sessionKey: "main",
@@ -643,7 +643,7 @@ describe("Talk client agent consult admission", () => {
           origin: "client" as const,
         };
         const originalEnv = { ...process.env };
-        const sourcePath = resolveOAgentSqlitePath(target);
+        const sourcePath = resolveAurotroneAgentSqlitePath(target);
         const otherState = path.join(path.dirname(sourcePath), "other-state");
         await createOrResumeClientVoiceSession(target);
         const source = captureClientVoiceSessionSource(target.agentId);
@@ -678,7 +678,7 @@ describe("Talk client agent consult admission", () => {
         try {
           expect(mocks.consultRealtimeVoiceAgent).not.toHaveBeenCalled();
           if (change === "file-replaced") {
-            await closeOAgentDatabasesAsync(state.stateDir);
+            await closeAurotroneAgentDatabasesAsync(state.stateDir);
             renameSync(sourcePath, `${sourcePath}.original`);
             copyFileSync(`${sourcePath}.original`, sourcePath);
           }

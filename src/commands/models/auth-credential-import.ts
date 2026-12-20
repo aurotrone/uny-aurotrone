@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "../../agents/model-ref-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginMigrationProviders } from "../../plugins/migration-provider-runtime.js";
 import type { ProviderAuthMethod } from "../../plugins/types.js";
 import type { RuntimeEnv } from "../../runtime.js";
@@ -16,7 +16,7 @@ type ImportedProviderCredential = {
 export async function tryImportProviderCredential(params: {
   method: ProviderAuthMethod;
   providerId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   runtime: RuntimeEnv;
   signal?: AbortSignal;

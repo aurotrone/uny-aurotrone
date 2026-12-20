@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { hasStagedMediaFacts } from "../../media/media-facts.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import type { SkillSnapshot } from "../../skills/types.js";
@@ -12,7 +12,7 @@ const stageSandboxMediaRuntimeLoader = createLazyImportLoader(
 
 export async function stageRemoteInboundMediaIfNeeded(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   workspaceDir: string;

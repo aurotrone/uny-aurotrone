@@ -22,7 +22,7 @@ and configuration are sufficient; no separate plugin install is required.
 
 ## Getting started
 
-OpenCode Go is already included with O. Continue with
+OpenCode Go is already included with Aurotrone. Continue with
 interactive onboarding or pass the shared OpenCode API key directly.
 
 <Tabs>
@@ -85,7 +85,7 @@ Aurotrone shows every model ID Go's model list advertises and enriches it with
 metadata from `https://models.opencode.ai/api.json`, so new models appear without
 an Aurotrone update. IDs the metadata does not describe yet use Go's
 OpenAI-compatible route with default limits. Aurotrone also identifies itself with
-its `o/<version>` User-Agent on model-list requests. The upstream catalog is downloaded and
+its `aurotrone/<version>` User-Agent on model-list requests. The upstream catalog is downloaded and
 cached only when OpenCode Zen or Go is configured or explicitly selected with
 OpenCode credentials; it is never fetched at startup or while using unrelated
 providers.
@@ -118,7 +118,7 @@ the normal sign-in and credential-cooldown behavior.
 
 Retention and training policies vary by model. Review the current
 [OpenCode Go privacy table](https://opencode.ai/docs/go/#privacy) before using a
-model, because provider policy can change independently of O.
+model, because provider policy can change independently of Aurotrone.
 
 ## Advanced configuration
 

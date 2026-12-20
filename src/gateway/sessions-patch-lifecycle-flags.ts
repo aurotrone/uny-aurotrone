@@ -2,7 +2,7 @@ import type { ErrorShape, SessionsPatchParams } from "../../packages/gateway-pro
 import { SessionsPatchMutationSchema } from "../../packages/gateway-protocol/src/schema/sessions-patch.js";
 import { isPinnableSessionEntry } from "../config/sessions/session-pin-policy.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isIncognitoSessionKey,
   isSubagentSessionKey,
@@ -18,7 +18,7 @@ import {
 } from "./server-methods/sessions-shared.js";
 import { invalidSessionRequest as invalid } from "./session-request-error.js";
 
-export function isPersistentSidebarSession(cfg: OConfig, key: string, entry: SessionEntry) {
+export function isPersistentSidebarSession(cfg: AurotroneConfig, key: string, entry: SessionEntry) {
   return (
     Boolean(entry.sessionId) &&
     entry.archivedAt === undefined &&
@@ -53,7 +53,7 @@ export function preservesSessionRecency(patch: SessionsPatchParams): boolean {
 }
 
 export function resolveSessionSnoozeError(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   storeKey: string,
   entry: SessionEntry,
   until: number,
@@ -73,7 +73,7 @@ export function resolveSessionSnoozeError(
 }
 
 export function applySessionPatchLifecycleFlags(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   patch: SessionsPatchParams;
   next: SessionEntry;
   existingEntry?: SessionEntry;

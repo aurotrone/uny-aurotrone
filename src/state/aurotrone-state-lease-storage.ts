@@ -9,50 +9,50 @@ import { isSqliteLockError } from "../infra/sqlite-error-diagnostics.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import type { SqliteTransactionOptions } from "../infra/sqlite-transaction.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
-import { retainOStateDatabaseForIdle } from "./o-state-db-cache.js";
+import { retainAurotroneStateDatabaseForIdle } from "./aurotrone-state-db-cache.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  type OStateDatabase,
-} from "./o-state-db-contract.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
-import { runExistingOStateWriteTransaction } from "./o-state-db-existing-write.js";
-import { withOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
+  type AurotroneStateDatabase,
+} from "./aurotrone-state-db-contract.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
+import { runExistingAurotroneStateWriteTransaction } from "./aurotrone-state-db-existing-write.js";
+import { withAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  runWithOStateBusyTimeout,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  runWithAurotroneStateBusyTimeout,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 import {
-  createOStateLeaseLostError,
-  toOStateLeaseVerificationError,
-} from "./o-state-lease-error.js";
+  createAurotroneStateLeaseLostError,
+  toAurotroneStateLeaseVerificationError,
+} from "./aurotrone-state-lease-error.js";
 import {
   LEASE_CONTENTION_RETRY_MS,
   LEASE_CONTENTION_RETRY_TIMEOUT_MS,
-} from "./o-state-lease-heartbeat-shared.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
 import {
-  readOStateLeaseExpiry,
-  readOStateLeaseLoss,
-  releaseOStateLeaseInTransaction,
-  renewOStateLeaseInTransaction,
+  readAurotroneStateLeaseExpiry,
+  readAurotroneStateLeaseLoss,
+  releaseAurotroneStateLeaseInTransaction,
+  renewAurotroneStateLeaseInTransaction,
   stateLeaseWriteScope,
-} from "./o-state-lease-store.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
-import { getODatabaseMaintenanceScope } from "./o-state-maintenance-context.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+} from "./aurotrone-state-lease-store.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-maintenance-context.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
-export type OStateLeaseNativeSource = {
-  context: OStateWorkerContext;
+export type AurotroneStateLeaseNativeSource = {
+  context: AurotroneStateWorkerContext;
   identity: DatabasePathIdentity;
-  database?: OStateDatabase;
+  database?: AurotroneStateDatabase;
 };
 
-export type OStateLeaseDatabase = {
+export type AurotroneStateLeaseDatabase = {
   scope: "shared";
-  options?: OStateDatabaseOptions;
+  options?: AurotroneStateDatabaseOptions;
   schemaPolicy?: "existing";
 };
 const leaseSchema = ["schema_meta", "state_leases"]
@@ -64,28 +64,28 @@ const leaseSchema = ["schema_meta", "state_leases"]
   )
   .join("\n");
 
-export function prepareLeaseDatabase(database: OStateLeaseDatabase): void {
+export function prepareLeaseDatabase(database: AurotroneStateLeaseDatabase): void {
   if (database.schemaPolicy !== "existing") {
-    runWithOStateBusyTimeout(() => undefined, database.options ?? {}, 0);
+    runWithAurotroneStateBusyTimeout(() => undefined, database.options ?? {}, 0);
   }
 }
 
-export function resolveLeaseDatabasePath(database: OStateLeaseDatabase): string {
+export function resolveLeaseDatabasePath(database: AurotroneStateLeaseDatabase): string {
   return database.schemaPolicy === "existing"
     ? resolveDatabasePath(database.options)
-    : openOStateDatabase(database.options).path;
+    : openAurotroneStateDatabase(database.options).path;
 }
 function readLeaseDatabase<T>(
-  database: OStateLeaseDatabase,
+  database: AurotroneStateLeaseDatabase,
   operation: (db: EngineConnection) => T,
 ): T {
   return database.schemaPolicy === "existing"
-    ? withOStateDatabaseReadOnly(({ db }) => operation(db), database.options)
-    : operation(openOStateDatabase(database.options).db);
+    ? withAurotroneStateDatabaseReadOnly(({ db }) => operation(db), database.options)
+    : operation(openAurotroneStateDatabase(database.options).db);
 }
 
 export function withLeaseWriteTransaction<T>(
-  database: OStateLeaseDatabase,
+  database: AurotroneStateLeaseDatabase,
   operationLabel: string,
   operation: (db: EngineConnection) => T,
   busyTimeoutMs = 0,
@@ -97,15 +97,15 @@ export function withLeaseWriteTransaction<T>(
     beginLockFailureReporting: busyTimeoutMs === 0 ? "suppress" : undefined,
   } satisfies SqliteTransactionOptions;
   if (database.schemaPolicy === "existing") {
-    return runExistingOStateWriteTransaction(
+    return runExistingAurotroneStateWriteTransaction(
       ({ db }) => operation(db),
       database.options ?? {},
       { ...transactionOptions, schemaSql: leaseSchema },
     );
   }
   return withEngineStoreAdmission(() => {
-    const stateDatabase = database.options?.database ?? openOStateDatabase(database.options);
-    return runOStateWriteTransaction(
+    const stateDatabase = database.options?.database ?? openAurotroneStateDatabase(database.options);
+    return runAurotroneStateWriteTransaction(
       ({ db }) => operation(db),
       { ...database.options, database: stateDatabase },
       {
@@ -124,24 +124,24 @@ export const STATE_LEASE_WRITE_BACKOFF = {
   jitter: 0.25,
 } as const;
 
-export type OStateLeaseOwnerIdentity = OStateLeaseIdentity &
-  Parameters<typeof createOStateLeaseLostError>[0] & { leaseLabel: string };
+export type AurotroneStateLeaseOwnerIdentity = AurotroneStateLeaseIdentity &
+  Parameters<typeof createAurotroneStateLeaseLostError>[0] & { leaseLabel: string };
 
-export function createOStateLeaseLostErrorFromDatabase(
-  identity: OStateLeaseOwnerIdentity,
-  database: OStateLeaseDatabase,
+export function createAurotroneStateLeaseLostErrorFromDatabase(
+  identity: AurotroneStateLeaseOwnerIdentity,
+  database: AurotroneStateLeaseDatabase,
   cause?: unknown,
 ) {
   let loss;
   try {
-    loss = readLeaseDatabase(database, (db) => readOStateLeaseLoss(db, identity));
+    loss = readLeaseDatabase(database, (db) => readAurotroneStateLeaseLoss(db, identity));
   } catch {}
-  return createOStateLeaseLostError(identity, cause, loss);
+  return createAurotroneStateLeaseLostError(identity, cause, loss);
 }
 
-export function renewOStateLease(
-  params: OStateLeaseOwnerIdentity & {
-    database: OStateLeaseDatabase;
+export function renewAurotroneStateLease(
+  params: AurotroneStateLeaseOwnerIdentity & {
+    database: AurotroneStateLeaseDatabase;
     operationLabel: string;
     leaseMs: number;
   },
@@ -150,12 +150,12 @@ export function renewOStateLease(
     params.database,
     params.operationLabel === "state.lease" ? "state.lease.renew" : params.operationLabel,
     (db) => {
-      const expiresAt = renewOStateLeaseInTransaction(db, params, params.leaseMs);
+      const expiresAt = renewAurotroneStateLeaseInTransaction(db, params, params.leaseMs);
       if (expiresAt === undefined) {
-        throw createOStateLeaseLostError(
+        throw createAurotroneStateLeaseLostError(
           params,
           undefined,
-          readOStateLeaseLoss(db, params),
+          readAurotroneStateLeaseLoss(db, params),
         );
       }
       return expiresAt;
@@ -163,70 +163,70 @@ export function renewOStateLease(
   );
 }
 
-export function renewOStateLeaseForHandoff(
-  params: Parameters<typeof renewOStateLease>[0],
+export function renewAurotroneStateLeaseForHandoff(
+  params: Parameters<typeof renewAurotroneStateLease>[0],
 ): number {
   try {
-    return renewOStateLease(params);
+    return renewAurotroneStateLease(params);
   } catch (error) {
     if (!isSqliteLockError(error)) {
       throw error;
     }
-    return verifyOStateLeaseOwnership(params);
+    return verifyAurotroneStateLeaseOwnership(params);
   }
 }
 
-function assertOStateLeaseOwnedInDatabase(
+function assertAurotroneStateLeaseOwnedInDatabase(
   database: EngineConnection,
-  params: OStateLeaseOwnerIdentity,
+  params: AurotroneStateLeaseOwnerIdentity,
 ): number {
-  const expiresAt = readOStateLeaseExpiry(database, params);
+  const expiresAt = readAurotroneStateLeaseExpiry(database, params);
   if (expiresAt === undefined) {
-    throw createOStateLeaseLostError(
+    throw createAurotroneStateLeaseLostError(
       params,
       undefined,
-      readOStateLeaseLoss(database, params),
+      readAurotroneStateLeaseLoss(database, params),
     );
   }
   return expiresAt;
 }
 
-export function verifyOStateLeaseOwnership(
-  params: OStateLeaseOwnerIdentity & {
-    database?: OStateLeaseDatabase;
+export function verifyAurotroneStateLeaseOwnership(
+  params: AurotroneStateLeaseOwnerIdentity & {
+    database?: AurotroneStateLeaseDatabase;
     transaction?: EngineConnection;
   },
 ): number {
   try {
     if (params.transaction) {
-      return assertOStateLeaseOwnedInDatabase(params.transaction, params);
+      return assertAurotroneStateLeaseOwnedInDatabase(params.transaction, params);
     }
     const database = params.database;
     if (!database) {
       throw new Error("state lease ownership check requires a database");
     }
     const read = () =>
-      readLeaseDatabase(database, (db) => assertOStateLeaseOwnedInDatabase(db, params));
-    const maintenance = getODatabaseMaintenanceScope();
+      readLeaseDatabase(database, (db) => assertAurotroneStateLeaseOwnedInDatabase(db, params));
+    const maintenance = getAurotroneDatabaseMaintenanceScope();
     if (isStatePostgres() && maintenance?.ownsSchemaMaintenance) {
       maintenance.assertAdmission();
     }
     return withEngineStoreAdmission(read);
   } catch (error) {
-    throw toOStateLeaseVerificationError(params, error);
+    throw toAurotroneStateLeaseVerificationError(params, error);
   }
 }
 
-export async function prepareOStateLeaseVerification(
-  native: OStateLeaseNativeSource | undefined,
-  identity: OStateLeaseOwnerIdentity,
+export async function prepareAurotroneStateLeaseVerification(
+  native: AurotroneStateLeaseNativeSource | undefined,
+  identity: AurotroneStateLeaseOwnerIdentity,
 ) {
   const opened = native?.database;
   if (!native || !opened || native.context.maintenanceScope || isPostgresSqlConnection(opened.db)) {
     return undefined;
   }
   const database = opened.db;
-  const releaseIdle = retainOStateDatabaseForIdle(opened);
+  const releaseIdle = retainAurotroneStateDatabaseForIdle(opened);
   let retained = false;
   try {
     const source = native.context;
@@ -256,7 +256,7 @@ export async function prepareOStateLeaseVerification(
           return;
         }
         epoch = undefined;
-        const verifiedExpiry = verifyOStateLeaseOwnership({
+        const verifiedExpiry = verifyAurotroneStateLeaseOwnership({
           ...identity,
           transaction: database,
         });
@@ -280,23 +280,23 @@ export async function prepareOStateLeaseVerification(
   }
 }
 
-export function releaseOStateLease(
-  params: OStateLeaseOwnerIdentity & {
-    database: OStateLeaseDatabase;
+export function releaseAurotroneStateLease(
+  params: AurotroneStateLeaseOwnerIdentity & {
+    database: AurotroneStateLeaseDatabase;
     operationLabel: string;
   },
 ): void {
   withLeaseWriteTransaction(
     params.database,
     params.operationLabel === "state.lease" ? "state.lease.release" : params.operationLabel,
-    (db) => releaseOStateLeaseInTransaction(db, params),
+    (db) => releaseAurotroneStateLeaseInTransaction(db, params),
     0,
     true,
   );
 }
 
-export async function releaseOStateLeaseBestEffort(
-  params: Parameters<typeof releaseOStateLease>[0],
+export async function releaseAurotroneStateLeaseBestEffort(
+  params: Parameters<typeof releaseAurotroneStateLease>[0],
   execute?: () => Promise<void>,
 ): Promise<void> {
   const startedAt = performance.now();
@@ -306,7 +306,7 @@ export async function releaseOStateLeaseBestEffort(
       if (execute) {
         await execute();
       } else {
-        releaseOStateLease(params);
+        releaseAurotroneStateLease(params);
       }
       return;
     } catch (error) {

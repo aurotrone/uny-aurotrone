@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { runtimeProcessDeployEntryFileName } from "../infra/runtime-process-manifest.ts";
 
-export const WORKER_BUNDLE_MANIFEST_VERSION = "o-worker-bundle-v1";
+export const WORKER_BUNDLE_MANIFEST_VERSION = "aurotrone-worker-bundle-v1";
 export const WORKER_BUNDLE_ARTIFACT_MODE = 0o700;
 export const WORKER_BUNDLE_ENTRY_PATH = runtimeProcessDeployEntryFileName("worker");
 const WORKER_BUNDLE_GITHUB_EXEC_LAUNCHER_PATH = "github-exec-launcher.mjs";
@@ -23,7 +23,7 @@ export const WORKER_BUNDLE_ARTIFACT_PATHS = [
   "code-mode-quickjs.worker.mjs",
   "file-log.worker.mjs",
   "fs-safe-copy.worker.mjs",
-  "o-state-read.worker.mjs",
+  "aurotrone-state-read.worker.mjs",
   "worker-native-lifecycle.worker.mjs",
   WORKER_BUNDLE_FILE_TOOL_PLANNING_PATH,
   WORKER_BUNDLE_FILE_TOOL_READ_PATH,

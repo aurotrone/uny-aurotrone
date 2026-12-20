@@ -1,8 +1,8 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createTestWizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
-import type { ProviderAuthContext } from "o/plugin-sdk/provider-auth";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createTestWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/provider-auth";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { runMuseLogin as login } from "./muse-login.js";
 

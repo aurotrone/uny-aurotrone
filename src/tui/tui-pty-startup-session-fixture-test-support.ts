@@ -56,7 +56,7 @@ export const TUI_PTY_STARTUP_SESSION_FIXTURE = {
         const returnStateKey = process.env.AUROTRONE_TUI_PTY_RETURN_STATE_KEY;
         if (returnStateKey) {
           const database = new DatabaseSync(
-            join(process.env.AUROTRONE_STATE_DIR!, "state", "o.sqlite"),
+            join(process.env.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"),
             { readOnly: true },
           );
           try {

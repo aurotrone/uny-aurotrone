@@ -1,4 +1,4 @@
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { canonicalBytes, sha256Hex } from "./canonical.js";
 
 export type GuardDirection = "outbound" | "inbound";

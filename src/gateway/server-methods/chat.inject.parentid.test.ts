@@ -9,8 +9,8 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { onSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-o-assistant.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   attachManagedOutgoingMediaToMessage,
   createManagedOutgoingMediaBlocks,
@@ -19,7 +19,7 @@ import { listManagedImageRecordEntries } from "../managed-image-record-store.js"
 import { appendInjectedAssistantMessageToTranscript } from "./chat-transcript-inject.js";
 
 it("joins committed media before publication and preserves source text", (test) =>
-  withOTestState({ label: "chat-inject", scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ label: "chat-inject", scenario: "minimal" }, async (state) => {
     const fixture = {
       dir: state.stateDir,
       agentId: "main",
@@ -84,7 +84,7 @@ it("joins committed media before publication and preserves source text", (test) 
       expect(last).toMatchObject({
         message: {
           content,
-          oDisplayContent: [...content, ...blocks],
+          aurotroneDisplayContent: [...content, ...blocks],
           stopReason: "aborted",
         },
       });
@@ -98,7 +98,7 @@ it("joins committed media before publication and preserves source text", (test) 
   }));
 
 it("ends a stopped partial's model content with the interruption tag, never empty", () =>
-  withOTestState({ label: "chat-inject-stopped", scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ label: "chat-inject-stopped", scenario: "minimal" }, async (state) => {
     const fixture = {
       agentId: "main",
       sessionKey: "main",
@@ -139,7 +139,7 @@ it("ends a stopped partial's model content with the interruption tag, never empt
         }),
       ).toMatchObject({ ok: true });
       expect((await loadTranscriptEvents(fixture)).at(-1)).toMatchObject({
-        message: { content: modelContent, oDisplayContent: content },
+        message: { content: modelContent, aurotroneDisplayContent: content },
       });
     }
   }));

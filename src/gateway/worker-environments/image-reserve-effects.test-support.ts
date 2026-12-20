@@ -19,7 +19,7 @@ export async function imageReserveEffectsFixture() {
       appId: 101,
       installationId: 202,
       accountId: 303,
-      repositories: [{ id: 404, fullName: "o/private-preparation-fixture" }],
+      repositories: [{ id: 404, fullName: "aurotrone/private-preparation-fixture" }],
       permissions,
       privateKey: keys.privateKey.export({ type: "pkcs8", format: "pem" }),
       keyVersion: "fixture-v1",
@@ -84,7 +84,7 @@ export async function imageReserveEffectsFixture() {
     } else if (endpoint === "/installation/repositories?per_page=100") {
       value = {
         total_count: 1,
-        repositories: [{ id: 404, full_name: "o/private-preparation-fixture" }],
+        repositories: [{ id: 404, full_name: "aurotrone/private-preparation-fixture" }],
       };
     } else {
       throw new Error("Unexpected fixture API endpoint: " + endpoint);

@@ -7,13 +7,13 @@ import { afterAll, beforeAll, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
 import { installGatewayDatabaseEngine } from "../../gateway/server-database-engine.js";
-import { closeOAgentDatabases } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import type { DatabaseEngineId } from "./types.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 export const mixedAgentConnection = typeof configured === "string" ? configured : undefined;
 export const mixedAgentPairs = [
   { stateEngine: "sqlite", agentEngine: "sqlite" },
@@ -28,7 +28,7 @@ export function useMixedAgentPair(stateEngine: DatabaseEngineId, agentEngine: Da
   const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
       try {
-        withEngineStoreAdmission(() => closeOAgentDatabases(root));
+        withEngineStoreAdmission(() => closeAurotroneAgentDatabases(root));
         await cleanupSessionStateForTest({ stateDir: root });
         if (mixedAgentConnection) {
           const client = new Client({ connectionString: mixedAgentConnection });

@@ -2,22 +2,22 @@ import CryptoKit
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
-struct OnboardingOIDSignInTests {
-    private static let configuration = MacOIDConfiguration(
+struct OnboardingAurotroneIDSignInTests {
+    private static let configuration = MacAurotroneIDConfiguration(
         issuer: URL(string: "https://id.example.test/api/auth")!,
         clientID: "fixture-client",
         discoveryOrigin: URL(string: "https://discovery.example.test")!)
 
     @Test func `build config selects the issuer and an empty client id disables sign in`() {
-        let defaults = MacOIDConfiguration.current(info: [:])
-        #expect(defaults?.issuer.absoluteString == MacOIDConfiguration.stagingIssuer)
-        #expect(defaults?.clientID == MacOIDConfiguration.stagingClientID)
-        #expect(MacOIDConfiguration.current(info: ["OIDClientID": ""]) == nil)
-        #expect(MacOIDConfiguration.current(info: ["OIDIssuer": "http://id.example.test"]) == nil)
-        let service = OnboardingOIDSignInService(
+        let defaults = MacAurotroneIDConfiguration.current(info: [:])
+        #expect(defaults?.issuer.absoluteString == MacAurotroneIDConfiguration.stagingIssuer)
+        #expect(defaults?.clientID == MacAurotroneIDConfiguration.stagingClientID)
+        #expect(MacAurotroneIDConfiguration.current(info: ["AurotroneIDClientID": ""]) == nil)
+        #expect(MacAurotroneIDConfiguration.current(info: ["AurotroneIDIssuer": "http://id.example.test"]) == nil)
+        let service = OnboardingAurotroneIDSignInService(
             configuration: nil,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
@@ -27,25 +27,25 @@ struct OnboardingOIDSignInTests {
 
     @Test func `account lookup refuses an approval file in place of the Discovery array`() async throws {
         let http = Discovery(invalidLookup: true)
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
             environment: Self.environment(http: http))
-        await #expect(throws: OIDNodeEnrollmentError.malformed) { try await service.perform(.signIn) }
+        await #expect(throws: AurotroneIDNodeEnrollmentError.malformed) { try await service.perform(.signIn) }
         #expect(await http.bearers == ["fixture-id-token", "ds_fixture"])
         #expect(await http.mailboxPosts == 0)
     }
 
     @Test func `an abandoned request explains the conflict instead of offering immediate resubmission`() throws {
-        let conflict = OIDNodeEnrollmentError.discoveryRejected(409)
-        let step = try OnboardingOIDSignInService.requestProblem(conflict, hostname: "studio.example.test")
+        let conflict = AurotroneIDNodeEnrollmentError.discoveryRejected(409)
+        let step = try OnboardingAurotroneIDSignInService.requestProblem(conflict, hostname: "studio.example.test")
         #expect(step == .outstandingV2(auro: "studio.example.test"))
     }
 
     @Test func `reopening v2 enrollment checks admission instead of resubmitting`() async throws {
         let environment = Self.environment(http: Discovery())
-        let pending = MacOIDDevice(
+        let pending = MacAurotroneIDDevice(
             hostname: "studio.example.test",
             auroID: "studio",
             discoveryOrigin: Self.configuration.discoveryOrigin,
@@ -58,7 +58,7 @@ struct OnboardingOIDSignInTests {
             environment.store.clearPendingRecovery(pending.deviceEnrollmentID)
             environment.store.save(nil)
         }
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
@@ -66,7 +66,7 @@ struct OnboardingOIDSignInTests {
         #expect(try await service.start(.connect) == .pendingV2(auro: pending.hostname))
         #expect(environment.store.load() == nil)
         #expect(environment.store.pendingRecovery() == pending)
-        #expect(throws: OIDNodeEnrollmentError.notAdmitted) { try environment.store.stageRecovery(pending) }
+        #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) { try environment.store.stageRecovery(pending) }
     }
 
     @Test(arguments: [true, false])
@@ -74,7 +74,7 @@ struct OnboardingOIDSignInTests {
         let http = Discovery()
         var environment = Self.environment(http: http)
         let store = environment.store
-        let pending = MacOIDDevice(
+        let pending = MacAurotroneIDDevice(
             hostname: "studio.example.test",
             auroID: Discovery.studio,
             discoveryOrigin: Self.configuration.discoveryOrigin,
@@ -89,7 +89,7 @@ struct OnboardingOIDSignInTests {
             #expect(account == "acct_fixture")
             #expect(store.pendingRecovery() == device)
             checked.append(device.deviceEnrollmentID)
-            if device == pending || !admitted { throw OIDNodeTransportError.wrongRoute }
+            if device == pending || !admitted { throw AurotroneIDNodeTransportError.wrongRoute }
         }
         environment.updateRecovery = { device, _, route in
             #expect(device == pending)
@@ -101,7 +101,7 @@ struct OnboardingOIDSignInTests {
             #expect(device.deviceEnrollmentID == successor)
             store.save(device)
         }
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: store.databaseURL,
             nodeInvitations: Self.nodeInvitations(),
@@ -112,10 +112,10 @@ struct OnboardingOIDSignInTests {
             #expect(store.load()?.deviceEnrollmentID == successor)
             #expect(store.load()?.ownerAccountID == "acct_fixture")
         } else {
-            await #expect(throws: OIDNodeTransportError.wrongRoute) { try await service.perform(.resumeV2) }
+            await #expect(throws: AurotroneIDNodeTransportError.wrongRoute) { try await service.perform(.resumeV2) }
             #expect(store.load() == nil)
             #expect(store.pendingRecovery()?.deviceEnrollmentID == successor)
-            #expect(throws: OIDNodeEnrollmentError.notAdmitted) {
+            #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
                 try store.stageRecovery(pending, replacing: pending.deviceEnrollmentID)
             }
             store.save(store.pendingRecovery())
@@ -127,24 +127,24 @@ struct OnboardingOIDSignInTests {
 
     @Test(arguments: [true, false])
     func `remote owner offers sign in again only without a current Discovery session`(active: Bool) {
-        let device = MacOIDDevice(
+        let device = MacAurotroneIDDevice(
             hostname: "studio.example.test",
             auroID: Discovery.studio,
             discoveryOrigin: Self.configuration.discoveryOrigin,
             deviceEnrollmentID: UUID(),
             nodeEnrollmentID: nil,
             approvedWith: .recoveryV2)
-        let session = OIDDiscoverySession(token: "fixture", accountID: "owner", email: nil, expiresAt: .max)
-        let presentation = OIDSettingsModel.enrolledPresentation(
+        let session = AurotroneIDDiscoverySession(token: "fixture", accountID: "owner", email: nil, expiresAt: .max)
+        let presentation = AurotroneIDSettingsModel.enrolledPresentation(
             device, device: "Mac",
-            needsSignIn: MacOIDDeviceStore.signInEnded(saved: active ? session : nil, device: device, now: 0))
+            needsSignIn: MacAurotroneIDDeviceStore.signInEnded(saved: active ? session : nil, device: device, now: 0))
         #expect(presentation == .remoteOwner(auro: device.hostname, needsSignIn: !active))
     }
 
     @Test func `only a v1 owner running tools skips sign in again`() {
         let store = Self.environment(http: Discovery()).store
-        let device = { (approvedWith: MacOIDDevice.Approval) in
-            MacOIDDevice(
+        let device = { (approvedWith: MacAurotroneIDDevice.Approval) in
+            MacAurotroneIDDevice(
                 hostname: "studio.example.test", auroID: Discovery.studio,
                 discoveryOrigin: Self.configuration.discoveryOrigin, deviceEnrollmentID: UUID(),
                 nodeEnrollmentID: UUID(), approvedWith: approvedWith)
@@ -155,7 +155,7 @@ struct OnboardingOIDSignInTests {
 
     @Test func `saved v2 auro never supplies a v1 node target or device key`() async throws {
         let store = Self.environment(http: Discovery()).store
-        let device = MacOIDDevice(
+        let device = MacAurotroneIDDevice(
             hostname: "studio.example.test",
             auroID: "studio",
             discoveryOrigin: Self.configuration.discoveryOrigin,
@@ -178,11 +178,11 @@ struct OnboardingOIDSignInTests {
         member.memberRole = "viewer"
         #expect(!member.sameOperator(as: device))
         #expect(store.nodeTarget(member) == nil)
-        let presentation = OIDSettingsModel.enrolledPresentation(
+        let presentation = AurotroneIDSettingsModel.enrolledPresentation(
             member, device: "Mac", needsSignIn: store.needsSignIn(member))
         #expect(presentation == .member(
             auro: device.hostname, device: "Mac", approvedWith: "Viewer", needsSignIn: true))
-        await #expect(throws: OIDNodeEnrollmentError.unsupportedVersion) { try await store.deviceKey(device) }
+        await #expect(throws: AurotroneIDNodeEnrollmentError.unsupportedVersion) { try await store.deviceKey(device) }
     }
 
     @Test func `owner tools never accept a standalone or other owner device invitation`() throws {
@@ -194,9 +194,9 @@ struct OnboardingOIDSignInTests {
           {"inviteId":"member-role","kind":"node","parentPeerKey":"mine","role":"viewer"},
           {"inviteId":"third","kind":"node","parentPeerKey":"mine"}]}
         """#.utf8)
-        let listing = try JSONDecoder().decode(MacOIDOwnerTools.Listing.self, from: data)
+        let listing = try JSONDecoder().decode(MacAurotroneIDOwnerTools.Listing.self, from: data)
         for id in ["first", "second", "member-role", "unknown"] {
-            #expect(throws: OIDNodeEnrollmentError.notAdmitted) {
+            #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
                 try listing.accessory(inviteID: id, parent: "mine")
             }
         }
@@ -206,32 +206,32 @@ struct OnboardingOIDSignInTests {
     @Test func `callback must carry this attempt's state and issuer`() throws {
         let issuer = Self.configuration.issuer
         let good =
-            try #require(URL(string: "ai.o.mac:/oauth/callback?code=abc&state=s1&iss=\(issuer.absoluteString)"))
-        #expect(try MacOIDSignIn.code(from: good, state: "s1", issuer: issuer) == "abc")
-        #expect(throws: MacOIDSignInError.stateMismatch) {
-            try MacOIDSignIn.code(from: good, state: "s2", issuer: issuer)
+            try #require(URL(string: "ai.aurotrone.mac:/oauth/callback?code=abc&state=s1&iss=\(issuer.absoluteString)"))
+        #expect(try MacAurotroneIDSignIn.code(from: good, state: "s1", issuer: issuer) == "abc")
+        #expect(throws: MacAurotroneIDSignInError.stateMismatch) {
+            try MacAurotroneIDSignIn.code(from: good, state: "s2", issuer: issuer)
         }
         let foreign =
-            try #require(URL(string: "ai.o.mac:/oauth/callback?code=abc&state=s1&iss=https://evil.test"))
-        #expect(throws: MacOIDSignInError.issuerMismatch) {
-            try MacOIDSignIn.code(from: foreign, state: "s1", issuer: issuer)
+            try #require(URL(string: "ai.aurotrone.mac:/oauth/callback?code=abc&state=s1&iss=https://evil.test"))
+        #expect(throws: MacAurotroneIDSignInError.issuerMismatch) {
+            try MacAurotroneIDSignIn.code(from: foreign, state: "s1", issuer: issuer)
         }
-        let refused = try #require(URL(string: "ai.o.mac:/oauth/callback?error=access_denied&state=s1"))
-        #expect(throws: MacOIDSignInError.refused) {
-            try MacOIDSignIn.code(from: refused, state: "s1", issuer: issuer)
+        let refused = try #require(URL(string: "ai.aurotrone.mac:/oauth/callback?error=access_denied&state=s1"))
+        #expect(throws: MacAurotroneIDSignInError.refused) {
+            try MacAurotroneIDSignIn.code(from: refused, state: "s1", issuer: issuer)
         }
-        let path = try #require(URL(string: "ai.o.mac:/other?code=abc&state=s1"))
-        #expect(throws: MacOIDSignInError.malformed) {
-            try MacOIDSignIn.code(from: path, state: "s1", issuer: issuer)
+        let path = try #require(URL(string: "ai.aurotrone.mac:/other?code=abc&state=s1"))
+        #expect(throws: MacAurotroneIDSignInError.malformed) {
+            try MacAurotroneIDSignIn.code(from: path, state: "s1", issuer: issuer)
         }
-        let claims = MacOIDSignIn.base64URL(Data(#"{"nonce":"n1"}"#.utf8))
-        #expect(MacOIDSignIn.nonce(of: "e30.\(claims).sig") == "n1")
-        #expect(MacOIDSignIn.nonce(of: "not-a-jwt") == nil)
+        let claims = MacAurotroneIDSignIn.base64URL(Data(#"{"nonce":"n1"}"#.utf8))
+        #expect(MacAurotroneIDSignIn.nonce(of: "e30.\(claims).sig") == "n1")
+        #expect(MacAurotroneIDSignIn.nonce(of: "not-a-jwt") == nil)
     }
 
     @Test func `sign in lists auros and routes each relationship`() async throws {
         let http = Discovery()
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
@@ -256,7 +256,7 @@ struct OnboardingOIDSignInTests {
 
     @Test func `sign in lists v1 auros when Discovery mounts no v2 routes`() async throws {
         let http = Discovery(v2Status: 404)
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration, databaseURL: Self.database(), nodeInvitations: Self.nodeInvitations(),
             environment: Self.environment(http: http))
         let auros = try await service.perform(.signIn)
@@ -277,7 +277,7 @@ struct OnboardingOIDSignInTests {
     {
         let environment = Self.environment(http: Discovery(v2Status: status))
         if holdsV2 {
-            environment.store.save(MacOIDDevice(
+            environment.store.save(MacAurotroneIDDevice(
                 hostname: "studio-k7x2q.crabd.me",
                 auroID: Discovery.studio,
                 discoveryOrigin: Self.configuration.discoveryOrigin,
@@ -286,10 +286,10 @@ struct OnboardingOIDSignInTests {
                 approvedWith: .recoveryV2))
         }
         defer { environment.store.save(nil) }
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration, databaseURL: Self.database(), nodeInvitations: Self.nodeInvitations(),
             environment: environment)
-        await #expect(throws: OIDNodeEnrollmentError.discoveryRejected(status)) {
+        await #expect(throws: AurotroneIDNodeEnrollmentError.discoveryRejected(status)) {
             try await service.perform(.signIn)
         }
     }
@@ -297,21 +297,21 @@ struct OnboardingOIDSignInTests {
     @Test func `an account without auros and a cancelled sign in`() async throws {
         let http = Discovery(empty: true)
         var environment = Self.environment(http: http)
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
             environment: environment)
         #expect(try await service.perform(.signIn) == .problem(.notInvited(account: "owner@example.test")))
-        environment.signIn = { _ in throw MacOIDSignInError.cancelled }
-        let cancelled = OnboardingOIDSignInService(
+        environment.signIn = { _ in throw MacAurotroneIDSignInError.cancelled }
+        let cancelled = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
             environment: environment)
         #expect(try await cancelled.perform(.signIn) == .signIn)
-        environment.signIn = { _ in throw MacOIDSignInError.stateMismatch }
-        let failed = OnboardingOIDSignInService(
+        environment.signIn = { _ in throw MacAurotroneIDSignInError.stateMismatch }
+        let failed = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
@@ -320,7 +320,7 @@ struct OnboardingOIDSignInTests {
     }
 
     @Test func `only a fresh login asks the issuer to ignore its browser session`() throws {
-        let signIn = MacOIDSignIn(configuration: Self.configuration)
+        let signIn = MacAurotroneIDSignIn(configuration: Self.configuration)
         let endpoint = Self.configuration.issuer.appendingPathComponent("oauth2/authorize")
         for fresh in [false, true] {
             let url = try signIn.authorizationURL(
@@ -336,7 +336,7 @@ struct OnboardingOIDSignInTests {
             #expect(query["nonce"] == "fixture-nonce")
             #expect(query["code_challenge_method"] == "S256")
             #expect(query["scope"] == "openid profile email offline_access")
-            #expect(query["redirect_uri"] == MacOIDConfiguration.redirectURI)
+            #expect(query["redirect_uri"] == MacAurotroneIDConfiguration.redirectURI)
         }
     }
 
@@ -347,15 +347,15 @@ struct OnboardingOIDSignInTests {
         var environment = Self.environment(http: http)
         environment.signIn = { fresh in
             attempts.append(fresh)
-            if fresh { throw MacOIDSignInError.cancelled }
+            if fresh { throw MacAurotroneIDSignInError.cancelled }
             return .init(idToken: "fixture-id-token")
         }
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
             environment: environment)
-        let model = OnboardingOIDModel(service: service, onJoined: { _ in })
+        let model = OnboardingAurotroneIDModel(service: service, onJoined: { _ in })
         await model.begin(.connect)?.value
         await model.perform(.signIn)?.value
         if empty {
@@ -387,7 +387,7 @@ struct OnboardingOIDSignInTests {
         var installed = false
         var environment = Self.environment(http: http)
         environment.install = { _, _ in installed = true }
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
@@ -404,7 +404,7 @@ struct OnboardingOIDSignInTests {
     @Test func `the model waits for approval on its own and finishes the join`() async {
         let service = ApprovalService()
         var joined: [String] = []
-        let model = OnboardingOIDModel(service: service, onJoined: { joined.append($0) })
+        let model = OnboardingAurotroneIDModel(service: service, onJoined: { joined.append($0) })
         await model.begin(.connect)?.value
         await model.perform(.approveFromDevice)?.value
         #expect(model.step.isAwaitingApproval)
@@ -423,7 +423,7 @@ struct OnboardingOIDSignInTests {
     @Test func `switching to the recovery kit cancels the approval wait`() async {
         let service = ApprovalService()
         var joined: [String] = []
-        let model = OnboardingOIDModel(service: service, onJoined: { joined.append($0) })
+        let model = OnboardingAurotroneIDModel(service: service, onJoined: { joined.append($0) })
         await model.begin(.connect)?.value
         await model.perform(.approveFromDevice)?.value
         for _ in 0..<50 where !service.waiting {
@@ -442,7 +442,7 @@ struct OnboardingOIDSignInTests {
     @Test func `failed join completion retries without enrolling again`() async {
         let service = ApprovalService()
         var attempts = 0
-        let model = OnboardingOIDModel(service: service, onJoined: { _ in
+        let model = OnboardingAurotroneIDModel(service: service, onJoined: { _ in
             attempts += 1
             if attempts == 1 { throw PrimaryGatewayControlError.persistenceFailed }
         })
@@ -459,8 +459,8 @@ struct OnboardingOIDSignInTests {
         let suite = "ocid-migration-retry-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let store = MacOIDDeviceStore(defaults: defaults, databaseURL: Self.database())
-        let device = MacOIDDevice(
+        let store = MacAurotroneIDDeviceStore(defaults: defaults, databaseURL: Self.database())
+        let device = MacAurotroneIDDevice(
             hostname: "studio.example.test",
             auroID: Discovery.studio,
             discoveryOrigin: Self.configuration.discoveryOrigin,
@@ -469,7 +469,7 @@ struct OnboardingOIDSignInTests {
             approvedWith: .device)
         store.save(device)
         var joined: [String] = []
-        let model = OIDSettingsModel(store: store, completeJoin: { joined.append($0) })
+        let model = AurotroneIDSettingsModel(store: store, completeJoin: { joined.append($0) })
         await model.retryPrimarySelection()?.value
         #expect(joined == [device.hostname])
         #expect(store.load() == device)
@@ -488,7 +488,7 @@ struct OnboardingOIDSignInTests {
         environment.trustStore = { _, _ in trust }
         var installed = false
         environment.install = { _, _ in installed = true }
-        let service = OnboardingOIDSignInService(
+        let service = OnboardingAurotroneIDSignInService(
             configuration: Self.configuration,
             databaseURL: Self.database(),
             nodeInvitations: Self.nodeInvitations(),
@@ -507,7 +507,7 @@ struct OnboardingOIDSignInTests {
         #expect(await trust.commits == 2)
     }
 
-    private actor CommittedTrust: OIDNodeTrustStore {
+    private actor CommittedTrust: AurotroneIDNodeTrustStore {
         let committed: AsyncStream<Void>.Continuation
         let release: AsyncStream<Void>
         private(set) var commits = 0
@@ -517,16 +517,16 @@ struct OnboardingOIDSignInTests {
             self.release = release
         }
 
-        func load(hostname _: String) -> OIDNodeTrustState? {
+        func load(hostname _: String) -> AurotroneIDNodeTrustState? {
             nil
         }
 
-        func observe(hostname _: String, state _: OIDNodeTrustState) {}
-        func prepareEnrollment(_ request: OIDEnrollmentTrustRequest) throws {
+        func observe(hostname _: String, state _: AurotroneIDNodeTrustState) {}
+        func prepareEnrollment(_ request: AurotroneIDEnrollmentTrustRequest) throws {
             _ = try request.replacement(for: nil)
         }
 
-        func commit(_: OIDNodeTrustTarget) async {
+        func commit(_: AurotroneIDNodeTrustTarget) async {
             self.commits += 1
             if self.commits == 2 {
                 self.committed.yield(())
@@ -572,19 +572,19 @@ struct OnboardingOIDSignInTests {
             isConnected: { _ in false })
     }
 
-    private static func environment(http: Discovery) -> OnboardingOIDSignInEnvironment {
-        OnboardingOIDSignInEnvironment(
+    private static func environment(http: Discovery) -> OnboardingAurotroneIDSignInEnvironment {
+        OnboardingAurotroneIDSignInEnvironment(
             signIn: { _ in .init(idToken: "fixture-id-token", refreshToken: "fixture-refresh") },
             discovery: { _ in http },
             describeNode: {
-                try OIDNodeEnrollmentDescription(
+                try AurotroneIDNodeEnrollmentDescription(
                     displayName: "Fixture Mac", platform: "macos", commands: ["system.run"], caps: [])
             },
             deviceName: { "Fixture Mac" },
             keyStore: { _, _ in MemoryKey() },
             readKitFile: { nil },
             readInviteLink: { nil },
-            store: MacOIDDeviceStore(
+            store: MacAurotroneIDDeviceStore(
                 defaults: UserDefaults(suiteName: "ocid-sign-in-\(UUID().uuidString)") ?? .standard,
                 databaseURL: self.database()),
             savedSession: { nil },
@@ -593,7 +593,7 @@ struct OnboardingOIDSignInTests {
             install: { _, _ in Issue.record("nothing in these tests is admitted") })
     }
 
-    private struct MemoryKey: OIDNodeIdentityStore {
+    private struct MemoryKey: AurotroneIDNodeIdentityStore {
         var seed = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
         func loadOrCreateSeed() async throws -> Data {
             self.seed
@@ -601,7 +601,7 @@ struct OnboardingOIDSignInTests {
     }
 
     /// Discovery's account endpoints with fixture auros; mail and descriptors are never reached.
-    private actor Discovery: OIDNodeEnrollmentHTTP {
+    private actor Discovery: AurotroneIDNodeEnrollmentHTTP {
         static let studio = "0123456789abcdef0123456789abcdef"
         static let lab = "1123456789abcdef0123456789abcdef"
         static let team = "2123456789abcdef0123456789abcdef"
@@ -627,13 +627,13 @@ struct OnboardingOIDSignInTests {
             self.auros = (try? JSONSerialization.data(withJSONObject: ["auros": auros])) ?? Data()
         }
 
-        func send(_ request: URLRequest) throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             let bearer = request.value(forHTTPHeaderField: "authorization")?.replacingOccurrences(
                 of: "Bearer ",
                 with: "")
             if let bearer, self.bearers.last != bearer { self.bearers.append(bearer) }
             let json = { (value: Any) in
-                OIDNodeEnrollmentHTTPResponse(
+                AurotroneIDNodeEnrollmentHTTPResponse(
                     status: 200, body: (try? JSONSerialization.data(withJSONObject: value)) ?? Data())
             }
             switch (request.httpMethod ?? "GET", request.url?.path ?? "") {
@@ -663,14 +663,14 @@ struct OnboardingOIDSignInTests {
             }
         }
 
-        private func trustResponse(descriptor: Bool) throws -> OIDNodeEnrollmentHTTPResponse {
-            let root = try OIDRecoveryKit.root(OnboardingOIDSignInTests.kitText())
-            let gateway = try OIDNodeIdentity(seed: Data(repeating: 4, count: 32))
-            let device = try OIDNodeIdentity(seed: Data(repeating: 1, count: 32))
-            let peer = try OIDNodeIdentity(seed: Data(repeating: 2, count: 32))
-            let node = try OIDNodeIdentity(seed: Data(repeating: 3, count: 32))
+        private func trustResponse(descriptor: Bool) throws -> AurotroneIDNodeEnrollmentHTTPResponse {
+            let root = try AurotroneIDRecoveryKit.root(OnboardingAurotroneIDSignInTests.kitText())
+            let gateway = try AurotroneIDNodeIdentity(seed: Data(repeating: 4, count: 32))
+            let device = try AurotroneIDNodeIdentity(seed: Data(repeating: 1, count: 32))
+            let peer = try AurotroneIDNodeIdentity(seed: Data(repeating: 2, count: 32))
+            let node = try AurotroneIDNodeIdentity(seed: Data(repeating: 3, count: 32))
             let now = Int64(Date().timeIntervalSince1970)
-            let binding = try OIDStatement.sign(
+            let binding = try AurotroneIDStatement.sign(
                 "ServerBinding",
                 body: .object([
                     "auro_id": .string(Self.studio),
@@ -681,7 +681,7 @@ struct OnboardingOIDSignInTests {
                     "issued_at": .integer(now),
                 ]),
                 signer: root)
-            let value: OIDCanonicalJSON
+            let value: AurotroneIDCanonicalJSON
             if descriptor {
                 value = .object(["descriptor": .object([
                     "v": .integer(1), "auro_id": .string(Self.studio), "transport": .string("iroh"),
@@ -689,7 +689,7 @@ struct OnboardingOIDSignInTests {
                     "binding": binding, "published_at": .integer(now),
                 ])])
             } else {
-                let snapshot = try OIDStatement.sign(
+                let snapshot = try AurotroneIDStatement.sign(
                     "MembershipSnapshot",
                     body: .object([
                         "auro_id": .string(Self.studio),
@@ -718,10 +718,10 @@ struct OnboardingOIDSignInTests {
 
     /// Plays the service side of the approval wait: the code first, then the decision on demand.
     @MainActor
-    private final class ApprovalService: OnboardingOIDService {
+    private final class ApprovalService: OnboardingAurotroneIDService {
         let unavailableReason: String? = nil
         var enrollments = 0
-        private var decision: CheckedContinuation<OnboardingOIDStep, Error>?
+        private var decision: CheckedContinuation<OnboardingAurotroneIDStep, Error>?
         var waiting: Bool {
             self.decision != nil
         }
@@ -732,11 +732,11 @@ struct OnboardingOIDSignInTests {
             self.decision = nil
         }
 
-        func start(_: OnboardingOIDIntent) async throws -> OnboardingOIDStep {
+        func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
             .signIn
         }
 
-        func perform(_ action: OnboardingOIDAction) async throws -> OnboardingOIDStep {
+        func perform(_ action: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
             switch action {
             case .submitRecoveryKit:
                 self.enrollments += 1

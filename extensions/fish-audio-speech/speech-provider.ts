@@ -1,16 +1,16 @@
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderPlugin,
   SpeechSynthesisRequest,
   SpeechSynthesisTarget,
   SpeechVoiceOption,
-} from "o/plugin-sdk/speech";
+} from "aurotrone/plugin-sdk/speech";
 import {
   MAX_AUDIO_BYTES,
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asBoolean,
   asFiniteNumberInRange,
@@ -19,7 +19,7 @@ import {
   normalizeOptionalString as trimToUndefined,
   normalizeTrimmedStringList,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { FISH_AUDIO_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 const FISH_AUDIO_BASE_URL = "https://api.fish.audio";
@@ -66,7 +66,7 @@ async function requestFishAudioTts(params: FishAudioTtsRequest): Promise<{
   release: () => Promise<void>;
 }> {
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("o/plugin-sdk/ssrf-runtime");
+    await import("aurotrone/plugin-sdk/ssrf-runtime");
   return await fetchWithSsrFGuard({
     url: `${params.baseUrl}/v1/tts`,
     init: {
@@ -97,7 +97,7 @@ async function requestFishAudioTts(params: FishAudioTtsRequest): Promise<{
 
 async function fishAudioTts(params: FishAudioTtsRequest): Promise<Buffer> {
   const { assertOkOrThrowProviderError, readProviderBinaryResponse } =
-    await import("o/plugin-sdk/provider-http");
+    await import("aurotrone/plugin-sdk/provider-http");
   const { response, release } = await requestFishAudioTts(params);
   try {
     await assertOkOrThrowProviderError(response, "Fish Audio TTS API error", {
@@ -298,7 +298,7 @@ async function resolveSynthesisRequest(
   }
   const output = resolveFormat(req.target);
   const { resolveGeneratedMediaMaxBytes } =
-    await import("o/plugin-sdk/media-generation-runtime");
+    await import("aurotrone/plugin-sdk/media-generation-runtime");
   return {
     text: req.text,
     apiKey,
@@ -388,9 +388,9 @@ export function buildFishAudioSpeechProvider(): SpeechProviderPlugin {
           url.searchParams.set("sort_by", "score");
         }
         const { assertOkOrThrowProviderError, readProviderJsonResponse } =
-          await import("o/plugin-sdk/provider-http");
+          await import("aurotrone/plugin-sdk/provider-http");
         const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-          await import("o/plugin-sdk/ssrf-runtime");
+          await import("aurotrone/plugin-sdk/ssrf-runtime");
         const requestHeaders = { Authorization: `Bearer ${apiKey}` };
         const { response, release } = await fetchWithSsrFGuard({
           url: url.toString(),
@@ -463,9 +463,9 @@ export function buildFishAudioSpeechProvider(): SpeechProviderPlugin {
         maxBytes: Math.min(params.maxBytes, MAX_AUDIO_BYTES),
       };
       const { createBoundedProviderBinaryStream } =
-        await import("o/plugin-sdk/provider-binary-stream");
+        await import("aurotrone/plugin-sdk/provider-binary-stream");
       const { assertOkOrThrowProviderError, assertProviderBinaryResponseContent } =
-        await import("o/plugin-sdk/provider-http");
+        await import("aurotrone/plugin-sdk/provider-http");
       const { response, release } = await requestFishAudioTts(streamParams);
       try {
         await assertOkOrThrowProviderError(response, "Fish Audio TTS API error", {

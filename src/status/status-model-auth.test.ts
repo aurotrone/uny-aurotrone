@@ -7,7 +7,7 @@ import { createModelRuntimeChoiceOwnerFixture } from "../agents/model-runtime-ch
 import * as openaiRoutes from "../agents/openai-model-routes.js";
 import { bindPreparedModelRuntimeAuth } from "../agents/prepared-model-runtime-auth.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
@@ -41,12 +41,12 @@ it("reports an expired selected sign-in with a recovery command", async () => {
   expect(text).not.toContain("private@example.test");
 });
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   plugins: { entries: { codex: { enabled: true } } },
   agents: { defaults: { models: { "openai/gpt-5.4": { agentRuntime: { id: "codex" } } } } },
 };
 const platformEndpoint = "https://api.openai.com/v1";
-function credentialConfig(apiKey: string, auth?: "api-key"): OConfig {
+function credentialConfig(apiKey: string, auth?: "api-key"): AurotroneConfig {
   const openai = { baseUrl: platformEndpoint, models: [], apiKey, ...(auth ? { auth } : {}) };
   return { models: { providers: { openai } } };
 }
@@ -77,7 +77,7 @@ function statusAuth(options: {
   authLabelOverride?: string;
   current?: () => boolean;
   sessionEntry?: SessionEntry;
-  config?: OConfig;
+  config?: AurotroneConfig;
   nativeDiscovery?: { accountType: string; authMode?: string };
   profiles?: AuthProfileStore["profiles"];
   model?: { provider: string; id: string };

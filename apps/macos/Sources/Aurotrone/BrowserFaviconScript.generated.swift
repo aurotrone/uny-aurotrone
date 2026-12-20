@@ -4,7 +4,7 @@
 
 enum BrowserFaviconScript {
     static let source = #"""
-    async function oReadBrowserFavicon(maxBytes, timeoutMs, colorScheme) {
+    async function aurotroneReadBrowserFavicon(maxBytes, timeoutMs, colorScheme) {
       let timeout;
       try {
         const controller = new AbortController();
@@ -13,7 +13,7 @@ enum BrowserFaviconScript {
         // page's listeners, which update a script-chosen icon. A query made after the change
         // already matches, so keep one query per document from its first read (when its load
         // finishes) and wait until that query has reported the requested scheme.
-        const scheme = (globalThis.oFaviconColorScheme ??= (() => {
+        const scheme = (globalThis.aurotroneFaviconColorScheme ??= (() => {
           const query = matchMedia("(prefers-color-scheme: dark)");
           const state = { query, reported: query.matches ? "dark" : "light" };
           query.addEventListener("change", () => { state.reported = query.matches ? "dark" : "light"; });

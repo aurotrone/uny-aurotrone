@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import OMacCLI
+@testable import AurotroneMacCLI
 
 @Suite(.serialized)
 struct ConfigureRemoteCommandTests {
@@ -24,29 +24,29 @@ struct ConfigureRemoteCommandTests {
             #expect(context.arguments == [command])
             #expect(context.profile.name == "research")
             #expect(context.configURL.path == "/synthetic-home/.aurotrone-research/aurotrone.json")
-            #expect(context.defaultsSuites == ["ai.o.mac.profile.research"])
+            #expect(context.defaultsSuites == ["ai.aurotrone.mac.profile.research"])
         }
     }
 
     @Test func `offline profile paths and suites preserve override precedence`() throws {
         let home = URL(fileURLWithPath: "/synthetic-home", isDirectory: true)
         let cases: [(arguments: [String], environment: [String: String], path: String, suites: [String])] = [
-            ([], [:], ".aurotrone/aurotrone.json", ["ai.o.mac", "ai.o.mac.debug"]),
+            ([], [:], ".aurotrone/aurotrone.json", ["ai.aurotrone.mac", "ai.aurotrone.mac.debug"]),
             (
                 [],
                 ["AUROTRONE_PROFILE": "research"],
                 ".aurotrone-research/aurotrone.json",
-                ["ai.o.mac.profile.research"]),
+                ["ai.aurotrone.mac.profile.research"]),
             (
                 ["--profile", "default"],
                 ["AUROTRONE_PROFILE": "research"],
                 ".aurotrone/aurotrone.json",
-                ["ai.o.mac", "ai.o.mac.debug"]),
+                ["ai.aurotrone.mac", "ai.aurotrone.mac.debug"]),
             (
                 ["--profile", "research"],
                 ["AUROTRONE_STATE_DIR": "/synthetic-home/state"],
                 "state/aurotrone.json",
-                ["ai.o.mac.profile.research"]),
+                ["ai.aurotrone.mac.profile.research"]),
             (
                 ["--profile", "research"],
                 [
@@ -54,7 +54,7 @@ struct ConfigureRemoteCommandTests {
                     "AUROTRONE_STATE_DIR": "/synthetic-home/state",
                 ],
                 "explicit.json",
-                ["ai.o.mac.profile.research"]),
+                ["ai.aurotrone.mac.profile.research"]),
         ]
         for testCase in cases {
             let context = try MacCLIContext(
@@ -118,7 +118,7 @@ struct ConfigureRemoteCommandTests {
 
     @MainActor private static func checkSecretSource(kind: String, source: String) async throws {
         let directory = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-secret-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-configure-secret-\(UUID().uuidString)", isDirectory: true)
         try FileManager().createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager().removeItem(at: directory) }
         let configURL = directory.appendingPathComponent("aurotrone.json")
@@ -192,7 +192,7 @@ struct ConfigureRemoteCommandTests {
         localGatewayPort: Int?) async throws
     {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-remote-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-configure-remote-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         if let localGatewayPort {
@@ -224,7 +224,7 @@ struct ConfigureRemoteCommandTests {
                     password: nil,
                     identity: nil,
                     projectRoot: nil,
-                    cliPath: "/opt/homebrew/bin/o"),
+                    cliPath: "/opt/homebrew/bin/aurotrone"),
                 configURL: configURL, defaultsSuites: defaultSuites)
 
             #expect(output.status == "ok")
@@ -246,17 +246,17 @@ struct ConfigureRemoteCommandTests {
             #expect(remote["token"] as? String == "test-token") // pragma: allowlist secret
 
             for (_, defaults) in defaultsBySuite {
-                #expect(defaults.string(forKey: "o.connectionMode") == "remote")
-                #expect(defaults.string(forKey: "o.remoteTarget") == "alice@gateway.example")
-                #expect(defaults.bool(forKey: "o.onboardingSeen") == true)
-                #expect(defaults.string(forKey: "o.remoteCliPath") == "/opt/homebrew/bin/o")
+                #expect(defaults.string(forKey: "aurotrone.connectionMode") == "remote")
+                #expect(defaults.string(forKey: "aurotrone.remoteTarget") == "alice@gateway.example")
+                #expect(defaults.bool(forKey: "aurotrone.onboardingSeen") == true)
+                #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == "/opt/homebrew/bin/aurotrone")
             }
         }
     }
 
     @Test @MainActor func `configure remote clears host defaults only when target changes`() async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-retarget-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-configure-retarget-\(UUID().uuidString).json")
         let suite = "ConfigureRemoteCommandTests.retarget.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer {
@@ -270,39 +270,39 @@ struct ConfigureRemoteCommandTests {
                     sshTarget: "alice@first.example",
                     identity: "/tmp/first-identity",
                     projectRoot: "/srv/first",
-                    cliPath: "/opt/first/o"),
+                    cliPath: "/opt/first/aurotrone"),
                 configURL: configURL, defaultsSuites: [suite])
             try configureRemote(.init(sshTarget: "alice@first.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "o.remoteIdentity") == "/tmp/first-identity")
-            #expect(defaults.string(forKey: "o.remoteProjectRoot") == "/srv/first")
-            #expect(defaults.string(forKey: "o.remoteCliPath") == "/opt/first/o")
+            #expect(defaults.string(forKey: "aurotrone.remoteIdentity") == "/tmp/first-identity")
+            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == "/srv/first")
+            #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == "/opt/first/aurotrone")
 
             try configureRemote(
-                .init(sshTarget: "alice@second.example", cliPath: "/opt/second/o"),
+                .init(sshTarget: "alice@second.example", cliPath: "/opt/second/aurotrone"),
                 configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "o.remoteIdentity") == nil)
-            #expect(defaults.string(forKey: "o.remoteProjectRoot") == nil)
-            #expect(defaults.string(forKey: "o.remoteCliPath") == "/opt/second/o")
+            #expect(defaults.string(forKey: "aurotrone.remoteIdentity") == nil)
+            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == nil)
+            #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == "/opt/second/aurotrone")
 
             try configureRemote(.init(directUrl: "wss://third.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "o.remoteTarget") == nil)
-            #expect(defaults.string(forKey: "o.remoteIdentity") == nil)
-            #expect(defaults.string(forKey: "o.remoteProjectRoot") == nil)
-            #expect(defaults.string(forKey: "o.remoteCliPath") == nil)
+            #expect(defaults.string(forKey: "aurotrone.remoteTarget") == nil)
+            #expect(defaults.string(forKey: "aurotrone.remoteIdentity") == nil)
+            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == nil)
+            #expect(defaults.string(forKey: "aurotrone.remoteCliPath") == nil)
 
             try configureRemote(
                 .init(directUrl: "wss://third.example", projectRoot: "/srv/third"), configURL: configURL,
                 defaultsSuites: [suite])
             try configureRemote(.init(directUrl: "wss://third.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "o.remoteProjectRoot") == "/srv/third")
+            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == "/srv/third")
             try configureRemote(.init(directUrl: "wss://fourth.example"), configURL: configURL, defaultsSuites: [suite])
-            #expect(defaults.string(forKey: "o.remoteProjectRoot") == nil)
+            #expect(defaults.string(forKey: "aurotrone.remoteProjectRoot") == nil)
         }
     }
 
     @Test @MainActor func `configure remote preserves existing optional credentials when flags omitted`() async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-remote-preserve-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-configure-remote-preserve-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         let initial: [String: Any] = [
@@ -334,7 +334,7 @@ struct ConfigureRemoteCommandTests {
 
     @Test @MainActor func `configure remote defaults SSH host key policy to strict`() async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-remote-strict-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-configure-remote-strict-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         let initial: [String: Any] = [
@@ -404,7 +404,7 @@ struct ConfigureRemoteCommandTests {
     @Test(arguments: ["192.168.0.202", "127.0.0.2", "[::ffff:127.0.0.1]"])
     @MainActor func `configure remote can write direct private url`(host: String) async throws {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-direct-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-configure-direct-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         let initial: [String: Any] = [
@@ -447,7 +447,7 @@ struct ConfigureRemoteCommandTests {
 
     @Test @MainActor func `configure remote writes state dir config when config path is unset`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-configure-state-\(UUID().uuidString)", isDirectory: true)
         let configURL = stateDir.appendingPathComponent("aurotrone.json")
         defer { try? FileManager().removeItem(at: stateDir) }
 
@@ -476,7 +476,7 @@ struct ConfigureRemoteCommandTests {
 
     @Test @MainActor func `configure remote rejects plaintext public prefix bypass`() async {
         let configURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-configure-direct-reject-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-configure-direct-reject-\(UUID().uuidString).json")
         defer { try? FileManager().removeItem(at: configURL) }
 
         _ = await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configURL.path]) {
@@ -500,7 +500,7 @@ struct ConfigureRemoteCommandTests {
 struct GatewayConfigTests {
     @Test func `config reader rejects overflowing numeric ports and preserves representable values`() throws {
         let configURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-cli-numeric-ports-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-cli-numeric-ports-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: configURL) }
         let cases: [(raw: String, expected: Int?)] = [
             ("1e100", nil),
@@ -526,7 +526,7 @@ struct GatewayConfigTests {
 
     @Test @MainActor func `config path wins when both config and state dir are set`() async throws {
         let rootDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-cli-config-precedence-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-cli-config-precedence-\(UUID().uuidString)", isDirectory: true)
         let explicitConfigURL = rootDir.appendingPathComponent("explicit.json")
         let stateConfigURL = rootDir.appendingPathComponent("state/aurotrone.json")
         defer { try? FileManager().removeItem(at: rootDir) }
@@ -559,7 +559,7 @@ struct GatewayConfigTests {
 
         try await TestIsolation.withEnvValues([
             "AUROTRONE_CONFIG_PATH": "  ~/\(relativePath)\n",
-            "AUROTRONE_STATE_DIR": "/tmp/o-unused-state-dir",
+            "AUROTRONE_STATE_DIR": "/tmp/aurotrone-unused-state-dir",
         ]) {
             let expectedURL = FileManager().homeDirectoryForCurrentUser.appendingPathComponent(relativePath)
             let configURL = try MacCLIContext(arguments: []).configURL

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { runPluginDoctorStateMigrationPlans } from "../infra/state-migrations.plugin-doctor.js";
 import type {
   PluginDoctorStateMigration,
@@ -12,13 +12,13 @@ import type {
 } from "../plugins/doctor-contract-module.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { assertDatabasePortPluginMigrationsComplete } from "./doctor-database-port-migrations.js";
 import { doctorDatabasePort } from "./doctor-database-port.js";
 
@@ -41,7 +41,7 @@ afterEach(() => {
   controls.entries = [];
 });
 
-function portGate(state: OTestState, config: OConfig) {
+function portGate(state: AurotroneTestState, config: AurotroneConfig) {
   return (
     options: Partial<Parameters<typeof assertDatabasePortPluginMigrationsComplete>[0]> = {},
   ) =>
@@ -54,7 +54,7 @@ function portGate(state: OTestState, config: OConfig) {
     });
 }
 
-const sqlitePortConfig = (): OConfig => ({
+const sqlitePortConfig = (): AurotroneConfig => ({
   database: { engine: "sqlite", postgres: { connection: "postgres://unused.invalid/test" } },
   plugins: { enabled: false },
 });
@@ -73,7 +73,7 @@ describe("database port legacy import preflight", () => {
   ])(
     "preserves pending $pluginId SQLite input until its real Doctor migration completes",
     async ({ pluginId, id }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { stateMigrations } = (await import(
           /* @vite-ignore */ new URL(
             `../../extensions/${pluginId}/doctor-contract-api.ts`,
@@ -87,7 +87,7 @@ describe("database port legacy import preflight", () => {
         await state.writeConfig(config);
         let source: string;
         if (pluginId === "codex") {
-          const { db } = openOStateDatabase({ env: state.env });
+          const { db } = openAurotroneStateDatabase({ env: state.env });
           db.prepare(`INSERT INTO task_runs (
           task_id, runtime, task_kind, source_id, requester_session_key, owner_key,
           scope_kind, agent_id, requester_agent_id, run_id, task, status,
@@ -105,11 +105,11 @@ describe("database port legacy import preflight", () => {
               },
             }),
           );
-          await closeOStateDatabaseAsync();
-          source = state.statePath("state", "o.sqlite");
+          await closeAurotroneStateDatabaseAsync();
+          source = state.statePath("state", "aurotrone.sqlite");
         } else {
           source = state.statePath(
-            "matrix/accounts/default/matrix.example.org__bot/0123456789abcdef/state/o.sqlite",
+            "matrix/accounts/default/matrix.example.org__bot/0123456789abcdef/state/aurotrone.sqlite",
           );
           await fs.mkdir(path.dirname(source), { recursive: true });
           const roomId = "!room:example.org",
@@ -152,13 +152,13 @@ describe("database port legacy import preflight", () => {
         expect(repaired.warnings).toEqual([]);
         expect(repaired.changes.length).toBeGreaterThan(0);
         await expect(gate()).resolves.toBeUndefined();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       });
     },
   );
 
   it("refuses before port preparation and permits retry after the source migration completes", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = sqlitePortConfig();
       await state.writeConfig(config);
       const source = state.path("legacy.sqlite");
@@ -210,7 +210,7 @@ describe("database port legacy import preflight", () => {
   });
 
   it("detects only families whose effective engine moves from SQLite to PostgreSQL", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const detected: string[] = [];
       controls.entries = (["state", "agent", "workboard", "logbook", "team-reports"] as const).map(
         (family) =>
@@ -247,7 +247,7 @@ describe("database port legacy import preflight", () => {
   });
 
   it("fails closed without exposing detector errors", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       controls.entries = [
         migrationEntry("source-owner", {
           id: "unreadable-import",

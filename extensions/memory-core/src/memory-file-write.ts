@@ -2,19 +2,19 @@ import { isUtf8 } from "node:buffer";
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   resolvePathPrefixSync,
   sameFileIdentity,
   writeFileWindowFully,
-} from "o/plugin-sdk/file-access-runtime";
-import type { MemoryWorkspaceFiles } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { sha256Hex as hashMemoryContent } from "o/plugin-sdk/node-crypto-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import type { MemoryWorkspaceFiles } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { sha256Hex as hashMemoryContent } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   readRegularFile,
   replaceFileAtomic,
   statRegularFile,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import { captureMemoryMutationAuthority } from "./memory-mutation-authority.js";
 import { getMemoryWorkspaceMaintenance } from "./memory-workspace-files.js";
 import { resolveWorkspaceCreationMode } from "./workspace-file-mode.js";
@@ -24,7 +24,7 @@ type MemoryFileCommit = Parameters<
 >[0];
 
 export function extractPromotionKeys(content: string): string[] {
-  return [...content.matchAll(/<!--\s*o-memory-promotion:([^\n]*?)\s*-->/giu)]
+  return [...content.matchAll(/<!--\s*aurotrone-memory-promotion:([^\n]*?)\s*-->/giu)]
     .map((match) => match[1]?.trim())
     .filter((key): key is string => Boolean(key));
 }

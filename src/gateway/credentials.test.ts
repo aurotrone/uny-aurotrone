@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveConfigForRead } from "../config/io.read-helpers.js";
 import { setConfigResolutionFacts } from "../config/resolution-facts.js";
 import { resolveGatewayCredentialsWithSecretInputs } from "./credentials-secret-inputs.js";
@@ -9,7 +9,7 @@ import {
 } from "./credentials.js";
 
 type ResolveFromConfigInput = Parameters<typeof resolveGatewayCredentialsFromConfig>[0];
-type GatewayConfig = NonNullable<OConfig["gateway"]>;
+type GatewayConfig = NonNullable<AurotroneConfig["gateway"]>;
 type ResolveFromConfigOverrides = Partial<Omit<ResolveFromConfigInput, "cfg">>;
 
 const DEFAULT_GATEWAY_AUTH = { token: "config-token", password: "config-password" }; // pragma: allowlist secret
@@ -24,7 +24,7 @@ function envSecretRef(id: string) {
   return { source: "env", provider: "default", id } as const;
 }
 
-function gatewayConfig(gateway: GatewayConfig, secretProvider = false): OConfig {
+function gatewayConfig(gateway: GatewayConfig, secretProvider = false): AurotroneConfig {
   return {
     gateway,
     ...(secretProvider && { secrets: { providers: { default: { source: "env" as const } } } }),
@@ -36,7 +36,7 @@ function authoredConfig(authored: string, env: NodeJS.ProcessEnv, mode?: "local"
     { gateway: { ...(mode && { mode }), auth: { mode: "token", token: authored } } },
     env,
   );
-  const config = read.resolvedConfigRaw as OConfig;
+  const config = read.resolvedConfigRaw as AurotroneConfig;
   setConfigResolutionFacts(config, read.resolutionFacts);
   return config;
 }

@@ -13,16 +13,16 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import { AUTH_TOKEN, createTestGatewayServer } from "./server-http.test-harness.js";
@@ -46,14 +46,14 @@ const endpointCases = [
   { name: "responses", path: "/v1/responses", key: "responses" },
 ] as const;
 
-let state: OTestState;
+let state: AurotroneTestState;
 let profileId: string;
 let proxyListener: Awaited<ReturnType<typeof reserveTestPortListener>>;
 let ownerListener: Awaited<ReturnType<typeof reserveTestPortListener>>;
 let releaseProfileCatalog: (() => void) | undefined;
 
 beforeAll(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "http-session-sandbox",
     scenario: "minimal",
     prepareProfileCatalog: true,
@@ -63,7 +63,7 @@ beforeAll(async () => {
     scopes: ["operator.read", "operator.write"],
     sessions: { others: "write" as const },
   };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: {
@@ -148,7 +148,7 @@ async function post(params: {
   owner?: boolean;
 }) {
   const body = JSON.stringify({
-    model: `o/${params.agentId ?? "main"}`,
+    model: `aurotrone/${params.agentId ?? "main"}`,
     ...(params.previousResponseId ? { previous_response_id: params.previousResponseId } : {}),
     ...(params.endpoint.key === "chat"
       ? { messages: [{ role: "user", content: "Report execution isolation" }] }
@@ -159,8 +159,8 @@ async function post(params: {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-o-scopes": "operator.write",
-      "x-o-session-key": params.sessionKey,
+      "x-aurotrone-scopes": "operator.write",
+      "x-aurotrone-session-key": params.sessionKey,
       ...(params.owner
         ? { authorization: "Bearer test-token" }
         : {
@@ -270,7 +270,7 @@ it("keeps a retired main conversation distinct from the active agent's alias", a
     { agentId: "main", sessionKey },
     { sessionId: "retired-main", updatedAt: Date.now() },
   );
-  const betaOnly: OConfig = {
+  const betaOnly: AurotroneConfig = {
     ...cfg,
     agents: {
       entries: { beta: { workspace: state.statePath("beta-workspace") } },

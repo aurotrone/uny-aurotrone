@@ -1,6 +1,6 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeString
 import android.Manifest
 import android.content.Context
 import android.content.Intent

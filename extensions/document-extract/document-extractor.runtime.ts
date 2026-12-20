@@ -1,12 +1,12 @@
-import type { PdfDocument, PdfEngine, PdfPage, RenderOptions } from "@aurotrone/pdf";
+import type { PdfDocument, PdfEngine, PdfPage, RenderOptions } from "auropdf";
 import type {
   DocumentExtractedImage,
   DocumentExtractionRequest,
   DocumentExtractionResult,
-} from "o/plugin-sdk/document-extractor";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/string-coerce-runtime";
-import type { WorkerTaskControl } from "o/plugin-sdk/worker-task-server";
+} from "aurotrone/plugin-sdk/document-extractor";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { WorkerTaskControl } from "aurotrone/plugin-sdk/worker-task-server";
 
 const MAX_EXTRACTED_TEXT_CHARS = 200_000;
 const MAX_RENDER_DIMENSION = 10_000;
@@ -15,11 +15,11 @@ let pdfEnginePromise: Promise<PdfEngine> | null = null;
 
 async function loadPdfEngine(): Promise<PdfEngine> {
   if (!pdfEnginePromise) {
-    pdfEnginePromise = import("@aurotrone/pdf")
+    pdfEnginePromise = import("auropdf")
       .then(({ createEngine }) => createEngine())
       .catch((err: unknown) => {
         pdfEnginePromise = null;
-        throw new Error("Dependency @aurotrone/pdf is required for PDF extraction", {
+        throw new Error("Dependency auropdf is required for PDF extraction", {
           cause: err,
         });
       });
@@ -137,7 +137,7 @@ export async function extractPdfContent(
     }
 
     try {
-      const { encodePng, PdfError } = await import("@aurotrone/pdf");
+      const { encodePng, PdfError } = await import("auropdf");
       if (!Number.isFinite(request.maxPixels)) {
         throw new PdfError("budget", "maxPixels must be a finite positive number");
       }

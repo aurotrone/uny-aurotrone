@@ -7,10 +7,10 @@ import type { SessionTranscriptAuthority } from "../../config/sessions/session-t
 import { getWorkerMessageMetrics } from "../../infra/worker-message-metrics.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { assistantText, withSessionState } from "./session-manager-fixtures.test-support.js";
 import { sessionManagerAppendInitialMetadata } from "./session-manager-metadata.js";
 import { withSelectedTranscriptReader } from "./session-manager-reader.test-support.js";
@@ -78,10 +78,10 @@ it("publishes durable metadata without host SQLite and preserves it after its wo
   await withSessionState("metadata-worker-owner", async ({ scope, state }) => {
     const target = { ...scope, env: state.env };
     const options = { agentId: target.agentId, path: target.storePath, env: state.env };
-    const native = openOAgentDatabase(options);
+    const native = openAurotroneAgentDatabase(options);
     const statement = Object.getPrototypeOf(native.db.prepare("SELECT 1")) as StatementSync;
     const databasePrototype = Object.getPrototypeOf(native.db);
-    await closeOAgentDatabaseByPathAsync(target.storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
 
     const publications: SessionTranscriptAuthority[] = [];
     const unsubscribe = sessionChanges.subscribeFacts((change) => {
@@ -124,7 +124,7 @@ it("publishes durable metadata without host SQLite and preserves it after its wo
         ...metadata.data,
       });
       expect(publications.at(-1)?.leafEventId).toBe(custom);
-      expect(getOAgentDatabaseIfOpen(options)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
       expect(hostSql.flatMap((probe) => probe.mock.calls)).toEqual([]);
       restoreSql();
 
@@ -142,7 +142,7 @@ it("publishes durable metadata without host SQLite and preserves it after its wo
         ...recovery.data,
       });
       expect(publications.at(-1)?.leafEventId).toBe(recovered);
-      await closeOAgentDatabaseByPathAsync(target.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
       expect((await open()).getEntries()).toMatchObject([
         ...expected,
         { id: recovered, type: "custom", ...recovery },

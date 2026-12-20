@@ -69,7 +69,7 @@ async function spawnDirectTerminalPty(
 }
 
 async function createTerminalNpmShim(command: string) {
-  const binDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-terminal-pty-shim-"));
+  const binDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-terminal-pty-shim-"));
   tempDirs.push(binDir);
   const { entrypoint } = await createWindowsNpmShim({
     binDir,
@@ -434,12 +434,12 @@ describe("terminal PTY invocation", () => {
     "uses PATH node.exe instead of a packaged non-Node host for an npm shim",
     async () => {
       const { entrypoint, shimPath } = await createTerminalNpmShim("codex");
-      const nodeDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-terminal-pty-node-"));
+      const nodeDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-terminal-pty-node-"));
       tempDirs.push(nodeDir);
       const nodePath = path.join(nodeDir, "node.exe");
       fs.copyFileSync(resolveTestNodeExecPath(), nodePath);
       vi.spyOn(process, "execPath", "get").mockReturnValue(
-        "C:\\Program Files\\Aurotrone\\o.exe",
+        "C:\\Program Files\\Aurotrone\\aurotrone.exe",
       );
       mocks.spawn.mockReturnValueOnce(fakePty());
 
@@ -462,7 +462,7 @@ describe("terminal PTY invocation", () => {
     async () => {
       const { shimPath } = await createTerminalNpmShim("codex");
       vi.spyOn(process, "execPath", "get").mockReturnValue(
-        "C:\\Program Files\\Aurotrone\\o.exe",
+        "C:\\Program Files\\Aurotrone\\aurotrone.exe",
       );
 
       await expect(
@@ -481,7 +481,7 @@ describe("terminal PTY invocation", () => {
   it.runIf(process.platform === "win32")(
     "keeps unknown batch wrappers on the guarded cmd path",
     async () => {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-terminal-pty-custom-"));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-terminal-pty-custom-"));
       tempDirs.push(tempDir);
       const wrapperPath = path.join(tempDir, "custom.cmd");
       fs.writeFileSync(wrapperPath, "@ECHO off\r\necho custom\r\n", "utf8");
@@ -502,7 +502,7 @@ describe("terminal PTY invocation", () => {
   it.runIf(process.platform === "win32")(
     "passes a bare-only native host directly to the PTY spawn owner",
     async () => {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-terminal-pty-bare-"));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-terminal-pty-bare-"));
       tempDirs.push(tempDir);
       const barePath = path.join(tempDir, "bare-host");
       fs.copyFileSync(process.execPath, barePath);

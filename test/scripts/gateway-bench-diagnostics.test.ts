@@ -4,8 +4,8 @@ import { expect, it } from "vitest";
 import { startGatewayBenchDiagnostics } from "../../scripts/lib/gateway-bench-diagnostics.js";
 
 it("aggregates captured work with bounded memory and drops content-bearing fields", () => {
-  const source = channel("o.session.write");
-  const lists = channel("o.session.list");
+  const source = channel("aurotrone.session.write");
+  const lists = channel("aurotrone.session.list");
   const finish = startGatewayBenchDiagnostics();
   let result;
   try {
@@ -94,7 +94,7 @@ it("aggregates captured work with bounded memory and drops content-bearing field
 });
 
 it("reports latency tails, preserves zero, and bounds outliers without changing raw aggregates", () => {
-  const source = channel("o.worker.task");
+  const source = channel("aurotrone.worker.task");
   const finish = startGatewayBenchDiagnostics();
   let result;
   try {
@@ -131,7 +131,7 @@ it("reports latency tails, preserves zero, and bounds outliers without changing 
 });
 
 it("separates transcript hydration and model reads within shared database reservations", () => {
-  const source = channel("o.agent-database.reservation");
+  const source = channel("aurotrone.agent-database.reservation");
   const finish = startGatewayBenchDiagnostics();
   try {
     for (const caller of ["history.hydration", "history.hydration", "history.model-context"]) {
@@ -151,7 +151,7 @@ it("separates transcript hydration and model reads within shared database reserv
 });
 
 it("retains sparse projection counts separately for each published event", () => {
-  const source = channel("o.benchmark.session-projection");
+  const source = channel("aurotrone.benchmark.session-projection");
   const finish = startGatewayBenchDiagnostics();
   try {
     source.publish({ operation: "session.message", publications: 1 });

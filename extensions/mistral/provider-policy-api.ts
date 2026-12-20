@@ -1,16 +1,16 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   ModelApi,
   ProviderModelRouteResolution,
   ProviderResolveModelRoutesContext,
-} from "o/plugin-sdk/provider-model-types";
-import { resolveEffortThinkingProfile } from "o/plugin-sdk/provider-thinking-runtime";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-types";
+import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { MISTRAL_API_REASONING_DEFAULT_THINKING_LEVELS } from "./model-profiles/api-reasoning.generated.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export const MISTRAL_SMALL_LATEST_ID = "mistral-small-latest";
 export const MISTRAL_SMALL_4_ID = "mistral-small-2603";

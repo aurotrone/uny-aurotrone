@@ -314,7 +314,7 @@ it("rejects configless default-discovery reuse for snapshots created with load p
 it.each(["supplied", "ambient"] as const)(
   "rejects configless default-discovery reuse when %s bundled-directory trust changes",
   (trustSource) => {
-    const overrideRoot = fs.realpathSync(tempDirs.make("o-metadata-bundled-trust-"));
+    const overrideRoot = fs.realpathSync(tempDirs.make("aurotrone-metadata-bundled-trust-"));
     const env: NodeJS.ProcessEnv = {
       VITEST: "true",
       AUROTRONE_BUNDLED_PLUGINS_DIR: overrideRoot,
@@ -443,7 +443,7 @@ it("publishes prepared model policies without enumerating declarations", () => {
 });
 
 it("clears the current snapshot when the persisted installed index changes", async () => {
-  const tempDir = tempDirs.make("o-plugin-metadata-");
+  const tempDir = tempDirs.make("aurotrone-plugin-metadata-");
   setCurrentPluginMetadataSnapshot(createSnapshot());
 
   await writePersistedInstalledPluginIndex(createSnapshot().index, { stateDir: tempDir });

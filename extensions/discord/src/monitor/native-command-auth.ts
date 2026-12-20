@@ -2,13 +2,13 @@ import {
   resolveCommandAuthorization,
   resolveCommandAuthorizationAsync,
   resolveCommandAuthorizedFromAuthorizers,
-} from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveOpenProviderRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveOpenProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDiscordAccountAllowFrom, resolveDiscordAccountDmPolicy } from "../accounts.js";
 import { resolveDiscordCommandOwnerAllowFrom } from "../command-owners.js";
 import type { AutocompleteInteraction, Guild } from "../internal/discord.js";
@@ -49,7 +49,7 @@ export function resolveDiscordNativePolicyReader(
 }
 
 export function resolveDiscordNativeCommandAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   commandAuthorized: boolean;
   sender: { id: string; name?: string; tag?: string };
@@ -86,7 +86,7 @@ export function resolveDiscordNativeCommandAccess(params: {
 }
 
 function resolveDiscordNativeCommandAllowlistAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sender: { id: string; name?: string; tag?: string };
   guildId?: string | null;
 }) {
@@ -126,7 +126,7 @@ function resolveDiscordNativeCommandAllowlistAccess(params: {
 }
 
 export function resolveDiscordNativeCommandAccessContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   discordConfig: DiscordConfig;
   sender: { id: string; name?: string; tag?: string };
@@ -267,7 +267,7 @@ export function resolveDiscordNativeGroupDmAccess(params: {
 export async function resolveDiscordNativeAutocompleteAuthorized(params: {
   isPolicyCurrent?: () => boolean;
   interaction: AutocompleteInteraction;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordConfig;
   accountId: string;
   skipCommandOwnerAllowFrom?: boolean;

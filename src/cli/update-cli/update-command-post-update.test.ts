@@ -5,7 +5,7 @@ import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import { createRetainedUpdateRecovery } from "../../infra/update-retained-recovery.test-support.js";
 import {
   createUpdateRun,
@@ -15,7 +15,7 @@ import {
 } from "../../infra/update-run-ledger.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { registerMaintenanceCommands } from "../program/register.maintenance.js";
 import { registerCurrentCoreServiceReceiptTests } from "./update-command-current-core-service-receipt.test-support.js";
 import {
@@ -157,7 +157,7 @@ function expectReportedFailure(reason: string) {
 }
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   ttyMock.restore();
@@ -168,7 +168,7 @@ describe("successful update finalization ordering", () => {
     vi.clearAllMocks();
     const control = tempDirs.make("post-update-native-control-");
     await fs.chmod(control, 0o700);
-    vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     mocks.readServiceState.mockReset();
     mocks.restartService.mockReset().mockResolvedValue("ok");
     mocks.stopService.mockReset();
@@ -376,9 +376,9 @@ describe("successful update finalization ordering", () => {
   });
 
   it("restarts when completion cache refresh reports failure", async () => {
-    const root = tempDirs.make("o-completion-failure-");
+    const root = tempDirs.make("aurotrone-completion-failure-");
     await fs.writeFile(
-      path.join(root, "o.mjs"),
+      path.join(root, "aurotrone.mjs"),
       'process.stderr.write("injected completion cache failure"); process.exit(1);',
     );
 
@@ -400,7 +400,7 @@ describe("successful update finalization ordering", () => {
       shell: "zsh",
       profileInstalled: true,
       cacheExists: true,
-      cachePath: "/tmp/o-completion.zsh",
+      cachePath: "/tmp/aurotrone-completion.zsh",
       usesSlowPattern: true,
     });
     mocks.ensureCompletionCache.mockResolvedValueOnce(false);
@@ -412,7 +412,7 @@ describe("successful update finalization ordering", () => {
     const output = vi.mocked(defaultRuntime.log).mock.calls.flat().map(String).join("\n");
     expect(output).toContain("completion cache generation failed");
     expect(output).toContain("Resolve the reported error before retrying");
-    expect(output).not.toContain("source /tmp/o-completion.zsh");
+    expect(output).not.toContain("source /tmp/aurotrone-completion.zsh");
     expect(output).toContain("aurotrone completion --write-state --install");
     expect(mocks.restartService).toHaveBeenCalledOnce();
     expectBefore(mocks.restartService, mocks.ensureCompletionCache);
@@ -471,7 +471,7 @@ describe("successful update finalization ordering", () => {
       verified: true,
     },
   ])("$name", async ({ denied, verified }) => {
-    const home = tempDirs.make("o-finalize-wrapper-");
+    const home = tempDirs.make("aurotrone-finalize-wrapper-");
     const previousRoot = path.join(home, "old-root");
     const wrapper = path.join(home, ".local", "bin", "aurotrone");
     await fs.mkdir(path.dirname(wrapper), { recursive: true });
@@ -547,7 +547,7 @@ describe("successful update finalization ordering", () => {
     let identity: ReturnType<typeof createManagedServiceIdentityFixture>;
     beforeEach(() => {
       identity = createManagedServiceIdentityFixture(
-        tempDirs.make("o-post-update-service-home-"),
+        tempDirs.make("aurotrone-post-update-service-home-"),
       );
     });
     afterEach(() => {
@@ -664,7 +664,7 @@ describe("successful update finalization ordering", () => {
           restartFailed
             ? {
                 packageTransaction: {
-                  backupRoot: "/tmp/previous-o",
+                  backupRoot: "/tmp/previous-aurotrone",
                   rollback: vi.fn(),
                   complete,
                 },
@@ -804,7 +804,7 @@ describe("successful update finalization ordering", () => {
           serviceEnv,
           serviceUpdateVerdict: {
             kind: "owned",
-            root: "/tmp/o-update",
+            root: "/tmp/aurotrone-update",
             refreshDefinition: false,
             fingerprint: "sealed",
           },
@@ -841,7 +841,7 @@ describe("successful update finalization ordering", () => {
     });
 
     it("leaves native service management blocked when HOME is relocated", async () => {
-      const home = tempDirs.make("o-post-update-relocated-home-");
+      const home = tempDirs.make("aurotrone-post-update-relocated-home-");
       process.env.HOME = home;
       process.env.USERPROFILE = home;
 

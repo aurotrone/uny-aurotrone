@@ -2,10 +2,10 @@ import {
   buildChannelInboundEventContext,
   type BuildChannelInboundEventContextParams,
   type ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { isControlCommandMessage } from "o/plugin-sdk/command-detection";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
 import { feishuGroupNameCache } from "./bot-group-name-state.js";
@@ -20,7 +20,7 @@ import {
 import { feishuDedupeState } from "./dedup-state.js";
 import { setFeishuRuntime } from "./runtime.js";
 
-export { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+export { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 
 const mocks = vi.hoisted(() => {
   const makeReplyDispatcher = () => replyDispatcher();
@@ -38,7 +38,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock(import("o/plugin-sdk/session-store-runtime"), async (importOriginal) => ({
+vi.mock(import("aurotrone/plugin-sdk/session-store-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   resolveStorePath: mocks.mockResolveStorePath,
 }));
@@ -173,7 +173,7 @@ export function setupFeishuBroadcastTestHarness() {
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.restoreAllMocks();
     feishuDedupeState.reset();
   });

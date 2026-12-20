@@ -1,29 +1,29 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   RealtimeTranscriptionProviderConfig,
   RealtimeTranscriptionProviderPlugin,
   RealtimeTranscriptionSession,
-} from "o/plugin-sdk/realtime-transcription";
+} from "aurotrone/plugin-sdk/realtime-transcription";
 import {
   createTalkSessionController,
   recordTalkObservabilityEvent,
   type TalkEventInput,
   type TalkSessionController,
-} from "o/plugin-sdk/realtime-voice";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocket, WebSocketServer, type RawData } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocket, WebSocketServer, type RawData } from "aurotrone/plugin-sdk/websocket-runtime";
 import { canonicalizeVoiceCallMediaBase64 } from "./media-base64.js";
 import { decodeTwilioMediaMessage, type TwilioMediaMessage } from "./media-message.js";
 
 export interface MediaStreamConfig {
   transcriptionProvider: RealtimeTranscriptionProviderPlugin;
   providerConfig: RealtimeTranscriptionProviderConfig;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   preStartTimeoutMs: number;
   maxPendingConnections: number;
   maxPendingConnectionsPerIp: number;

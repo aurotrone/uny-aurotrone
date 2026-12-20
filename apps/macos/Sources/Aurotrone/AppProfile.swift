@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import OIPC
+import AurotroneIPC
 
 struct AppProfile: Equatable, Sendable {
     struct ValidationError: LocalizedError, Equatable, Sendable {
@@ -40,7 +40,7 @@ struct AppProfile: Equatable, Sendable {
     var gatewayLaunchAgentLabel: String {
         // Keep this byte-for-byte aligned with src/daemon/constants.ts
         // resolveGatewayLaunchAgentLabel; the CLI owns the managed service.
-        self.name.map { "ai.aurotrone.\($0)" } ?? "ai.o.gateway"
+        self.name.map { "ai.aurotrone.\($0)" } ?? "ai.aurotrone.gateway"
     }
 
     var defaultsSuiteName: String? {
@@ -69,13 +69,13 @@ struct AppProfile: Equatable, Sendable {
     }
 
     var instanceLockName: String {
-        self.name.map { "ai.o.mac.profile.\($0)" } ?? "ai.o.mac"
+        self.name.map { "ai.aurotrone.mac.profile.\($0)" } ?? "ai.aurotrone.mac"
     }
 
     func instanceLockURL(systemTemporaryDirectory: URL = URL(fileURLWithPath: "/tmp", isDirectory: true)) -> URL {
         // Service/defaults/Keychain identity follows only the profile; state overrides must not split this lock.
         systemTemporaryDirectory
-            .appendingPathComponent("o-\(geteuid())-app-instances", isDirectory: true)
+            .appendingPathComponent("aurotrone-\(geteuid())-app-instances", isDirectory: true)
             .appendingPathComponent("\(self.instanceLockName).lock", isDirectory: false)
     }
 

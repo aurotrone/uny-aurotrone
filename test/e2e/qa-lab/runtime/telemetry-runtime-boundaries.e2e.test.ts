@@ -17,7 +17,7 @@ it.each([false, true])(
     const repoRoot = process.cwd();
     const artifactRoot = path.join(repoRoot, ".artifacts", "qa-e2e");
     await fs.mkdir(artifactRoot, { recursive: true });
-    const outputDir = tempDirs.make("o-telemetry-runtime-", artifactRoot);
+    const outputDir = tempDirs.make("aurotrone-telemetry-runtime-", artifactRoot);
     const runtime = await runQaSuite({
       alternateModel: "mock-openai/gpt-5.6-luna",
       concurrency: 1,

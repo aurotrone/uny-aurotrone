@@ -7,7 +7,7 @@ import type {
   QueuedOperatorRecoverySource,
 } from "../operator-run-recovery-source.codec.js";
 
-export type LegacyOIdMemberRoleImport = {
+export type LegacyAurotroneIdMemberRoleImport = {
   profileId: string;
   accountId: string;
   role: string;
@@ -16,9 +16,9 @@ export type LegacyOIdMemberRoleImport = {
 
 export function importLegacyMemberSnapshot(
   snapshot: OperatorRunRecoverySnapshot,
-  input: LegacyOIdMemberRoleImport,
+  input: LegacyAurotroneIdMemberRoleImport,
 ): OperatorRunRecoverySnapshot {
-  const principal = snapshot.oIdPrincipal;
+  const principal = snapshot.aurotroneIdPrincipal;
   if (
     snapshot.profileId !== input.profileId ||
     snapshot.assignedRole !== null ||
@@ -35,7 +35,7 @@ export function importLegacyMemberSnapshot(
 
 export function importLegacyMemberQueuedSource(
   source: QueuedOperatorRecoverySource,
-  input: LegacyOIdMemberRoleImport,
+  input: LegacyAurotroneIdMemberRoleImport,
 ): QueuedOperatorRecoverySource {
   if (source.kind !== "gateway") {
     return source;

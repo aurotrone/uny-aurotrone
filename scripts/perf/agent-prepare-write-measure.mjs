@@ -10,7 +10,7 @@ import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
   options: {
-    source: { type: "string", default: "src/state/o-agent-execution.worker.ts" },
+    source: { type: "string", default: "src/state/aurotrone-agent-execution.worker.ts" },
     mode: { type: "string", default: "timing" },
     iterations: { type: "string" },
     workload: { type: "string", default: "mix" },
@@ -30,7 +30,7 @@ fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/agent-prepare-write-"));
 process.env.AUROTRONE_STATE_DIR = root;
 const env = { AUROTRONE_STATE_DIR: root };
-const ownerUrl = pathToFileURL(path.resolve("src/state/o-agent-execution.worker.ts")).href;
+const ownerUrl = pathToFileURL(path.resolve("src/state/aurotrone-agent-execution.worker.ts")).href;
 const wrapper = path.join(root, "backend.mjs");
 fs.writeFileSync(
   wrapper,
@@ -77,22 +77,22 @@ const { setDiagnosticsEnabledForProcess } = await import("../../src/infra/diagno
 const { onWorkerRequestMetrics } = await import("../../src/infra/worker-request-diagnostics.ts");
 const { getWorkerMessageMetrics } = await import("../../src/infra/worker-message-metrics.ts");
 const { createAgentDatabaseNativeGeneration } =
-  await import("../../src/state/o-agent-execution-native.ts");
+  await import("../../src/state/aurotrone-agent-execution-native.ts");
 const { AgentDatabaseExecutionLifetime } =
-  await import("../../src/state/o-agent-execution-authority.ts");
-const { captureOStateWorkerContext } =
-  await import("../../src/state/o-state-worker-context.ts");
+  await import("../../src/state/aurotrone-agent-execution-authority.ts");
+const { captureAurotroneStateWorkerContext } =
+  await import("../../src/state/aurotrone-state-worker-context.ts");
 const {
-  openOAgentDatabase,
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await import("../../src/state/o-agent-db.ts");
-const { openOStateDatabase, closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db.ts");
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await import("../../src/state/aurotrone-agent-db.ts");
+const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
-const statePath = path.join(root, "state", "o.sqlite");
+const statePath = path.join(root, "state", "aurotrone.sqlite");
 fs.mkdirSync(path.dirname(statePath), { recursive: true });
 const owner = acquireGatewayStateOwner({
   databasePath: statePath,
@@ -143,14 +143,14 @@ const summarize = (samples) => {
   };
 };
 try {
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   const paths = new Map();
   for (const agentId of ["cold", "sibling"]) {
     const options = { agentId, env };
-    const database = openOAgentDatabase(options);
+    const database = openAurotroneAgentDatabase(options);
     paths.set(agentId, database.path);
     if (agentId === "cold") {
-      runOAgentWriteTransaction((current) => {
+      runAurotroneAgentWriteTransaction((current) => {
         for (let i = 0; i < sessions; i++) {
           writeSessionEntry(current, `agent:cold:subagent:seed-${i}`, {
             sessionId: `seed-${i}`,
@@ -159,19 +159,19 @@ try {
         }
       }, options);
     }
-    closeOAgentDatabaseByPath(database.path);
+    closeAurotroneAgentDatabaseByPath(database.path);
   }
   if (values.workload === "owner") {
-    const { getOAgentDatabaseValidation } =
-      await import("../../src/state/o-agent-db-validation-cache.ts");
-    const { refreshOAgentDatabaseSchema } =
-      await import("../../src/state/o-agent-db-schema-refresh.ts");
-    const database = openOAgentDatabase({ agentId: "cold", env });
+    const { getAurotroneAgentDatabaseValidation } =
+      await import("../../src/state/aurotrone-agent-db-validation-cache.ts");
+    const { refreshAurotroneAgentDatabaseSchema } =
+      await import("../../src/state/aurotrone-agent-db-schema-refresh.ts");
+    const database = openAurotroneAgentDatabase({ agentId: "cold", env });
     const prepare = () => {
-      const validation = getOAgentDatabaseValidation(database);
+      const validation = getAurotroneAgentDatabaseValidation(database);
       assert(validation);
       if (values.baseline) {
-        refreshOAgentDatabaseSchema(database, noop);
+        refreshAurotroneAgentDatabaseSchema(database, noop);
       }
       return validation;
     };
@@ -219,9 +219,9 @@ try {
         coverage: "owner computation only; excludes saved host admission roundtrip",
       }),
     );
-    closeOAgentDatabaseByPath(database.path);
+    closeAurotroneAgentDatabaseByPath(database.path);
   } else {
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const processOwner = await captureGatewayStateOwnerAsync(context.admission);
     const generation = (agentId) => {
       const pathname = paths.get(agentId);
@@ -334,7 +334,7 @@ try {
     sibling = undefined;
     const committed = {};
     for (const agentId of ["cold", "sibling"]) {
-      const database = openOAgentDatabase({ agentId, env });
+      const database = openAurotroneAgentDatabase({ agentId, env });
       const rows = database.db
         .prepare("SELECT session_key, current_session_id FROM session_nodes ORDER BY session_key")
         .all();
@@ -344,7 +344,7 @@ try {
         rows: rows.length,
         sha256: createHash("sha256").update(JSON.stringify(rows)).digest("hex"),
       };
-      closeOAgentDatabaseByPath(database.path);
+      closeAurotroneAgentDatabaseByPath(database.path);
     }
     console.log(
       JSON.stringify({
@@ -395,8 +395,8 @@ try {
   unsubscribe?.();
   inspector.disconnect();
   await sibling?.close();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   owner.release();
   Object.assign(entry, originalEntry);
   process.removeListener("worker", observeWorker);

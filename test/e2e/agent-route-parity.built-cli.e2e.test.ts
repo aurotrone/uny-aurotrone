@@ -14,7 +14,7 @@ import {
   isCompletionCheckRequest,
   writeOpenAiResponsesText,
 } from "../helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
 
 it(
   "runs a Gateway turn in a project workspace after a one-shot --local turn",
@@ -42,7 +42,7 @@ it(
       toolProfile: "minimal",
     });
     delete config.agents!.defaults!.skipBootstrap;
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "agent-route-parity",
       config,
       entrypoint: ["dist/index.js"],
@@ -120,7 +120,7 @@ it(
       toolProfile: "minimal",
     });
     config.agents!.defaults!.timeoutSeconds = 2;
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "agent-route-deadline",
       config,
       entrypoint: ["dist/index.js"],
@@ -141,7 +141,7 @@ it(
       expect(local.stdout).not.toContain("ROUTE_DEADLINE_LATE_REPLY");
 
       await instance.startGateway();
-      const clientConfigPath = instance.state.statePath("client-o.json");
+      const clientConfigPath = instance.state.statePath("client-aurotrone.json");
       const { gateway: gatewayConfig } = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await fs.writeFile(clientConfigPath, JSON.stringify({ gateway: gatewayConfig }));
       const gateway = await runCliProcessChild({
@@ -213,7 +213,7 @@ async function runYieldedTurnOnBothRoutes(resumed: "answer" | "error") {
     toolProfile: "full",
   });
   config.tools = { ...config.tools, allow: ["sessions_spawn", "sessions_yield"] };
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: `agent-route-yield-${resumed}`,
     config,
     entrypoint: ["dist/index.js"],

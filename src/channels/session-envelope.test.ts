@@ -5,7 +5,7 @@ import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js"
 import { resolveInboundSessionEnvelopeContext } from "./session-envelope.js";
 
 describe("resolveInboundSessionEnvelopeContext", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-envelope-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-envelope-");
 
   it("reads the previous timestamp from SQLite without a sessions.json file", async () => {
     const storePath = path.join(sessionDirs.make(), "sessions.json");

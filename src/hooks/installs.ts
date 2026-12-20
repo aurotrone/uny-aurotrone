@@ -2,8 +2,8 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import type { HookInstallRecord } from "../config/types.hooks.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 
 export type HookInstallUpdate = HookInstallRecord & { hookId: string };
 
@@ -15,7 +15,7 @@ export type HookInstallWriteReceipt = {
 };
 
 export function readHookInstalls(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Record<string, HookInstallRecord> {
   return (
     readConfigMachineState<Record<string, HookInstallRecord>>("hooks.internal.installs", options) ??
@@ -24,9 +24,9 @@ export function readHookInstalls(
 }
 
 export async function readHookInstallsAsync(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<Record<string, HookInstallRecord>> {
-  const result = await executeExistingOStateRead(options, {
+  const result = await executeExistingAurotroneStateRead(options, {
     type: "hooks.internal.installs",
   });
   if (!result) {
@@ -38,7 +38,7 @@ export async function readHookInstallsAsync(
 
 export function recordHookInstall(
   update: HookInstallUpdate,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): HookInstallWriteReceipt {
   const { hookId, ...record } = update;
   let receipt: HookInstallWriteReceipt | undefined;
@@ -66,7 +66,7 @@ export function recordHookInstall(
 
 export function restoreHookInstallIfCurrent(
   receipt: HookInstallWriteReceipt,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   let restored = false;
   updateConfigMachineState<Record<string, HookInstallRecord>>(

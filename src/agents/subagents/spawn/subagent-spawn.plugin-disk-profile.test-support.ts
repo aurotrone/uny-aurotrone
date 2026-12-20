@@ -12,7 +12,7 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../../config/sessions/session-accessor.js";
-import { clearPluginRegistryLoadCache, loadOPlugins } from "../../../plugins/loader.js";
+import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "../../../plugins/loader.js";
 import type { PluginRegistry } from "../../../plugins/registry-types.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -28,7 +28,7 @@ import {
   resolvePreparedRunAdmission,
 } from "../../admitted-run-context.js";
 import { resolveAgentWorkspaceDir } from "../../agent-scope.js";
-import { createOCodingToolsInternalAsync } from "../../agent-tools.js";
+import { createAurotroneCodingToolsInternalAsync } from "../../agent-tools.js";
 import { ToolSearchRuntime } from "../../tool-search-runtime.js";
 import {
   clearToolSearchCatalog,
@@ -58,7 +58,7 @@ async function writeDiskPlugin(workspace: string) {
   await fs.mkdir(root);
   await fs.writeFile(path.join(root, "reviewer.md"), instructions);
   await fs.writeFile(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -125,7 +125,7 @@ export function registerDiskProfileCase(options: NativePluginSpawnTestOptions) {
         JSON.stringify(cfg),
       );
       setRuntimeConfigSnapshot(cfg);
-      registry = loadOPlugins({ config: cfg, activate: false, cache: false });
+      registry = loadAurotronePlugins({ config: cfg, activate: false, cache: false });
       setActivePluginRegistry(registry);
       await fs.writeFile(
         path.join(plugin.root, "reviewer.md"),
@@ -164,7 +164,7 @@ export function registerDiskProfileCase(options: NativePluginSpawnTestOptions) {
           loadSessionEntry({ storePath: bound.storePath, sessionKey: childKey }),
           "child",
         );
-        const tools = await createOCodingToolsInternalAsync({
+        const tools = await createAurotroneCodingToolsInternalAsync({
           config: cfg,
           agentId: "main",
           sessionKey: childKey,

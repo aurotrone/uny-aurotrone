@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { readGatewayResources } from "../lib/gateway-bench-profile.ts";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -38,7 +38,7 @@ const output = path.resolve(values.output);
 const fixture: unknown = JSON.parse(
   readFileSync(path.join(state, "team-shape-summary.json"), "utf8"),
 );
-if (!isRecord(fixture) || fixture.format !== "o-team-shape-v1") {
+if (!isRecord(fixture) || fixture.format !== "aurotrone-team-shape-v1") {
   throw new Error("Expected team-shape fixture; never use live state");
 }
 const port = integer(values.port, "--port", 40000);
@@ -51,7 +51,7 @@ if (port > 65535 || Number(fixture.sessionCount) < clientsCount * 10) {
 mkdirSync(output);
 const config = JSON.parse(
   readFileSync(path.join(state, "aurotrone.json"), "utf8"),
-) as OConfig;
+) as AurotroneConfig;
 config.gateway = {
   ...config.gateway,
   controlUi: { enabled: false, allowedOrigins: ["https://branch-measure.example"] },
@@ -84,7 +84,7 @@ const env = createGatewayBenchEnv(path.join(state, "home"), configPath, {
   caseEnv: {
     AUROTRONE_STATE_DIR: state,
     AUROTRONE_PROFILE: `team-shape-${port}`,
-    AUROTRONE_SYSTEMD_UNIT: `o-gateway-team-shape-${port}`,
+    AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-team-shape-${port}`,
     TMPDIR: path.join(state, "tmp"),
     AUROTRONE_SKIP_CHANNELS: "1",
   },
@@ -345,7 +345,7 @@ try {
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
       client: {
-        id: "o-control-ui",
+        id: "aurotrone-control-ui",
         displayName: "Synthetic branch measurement",
         version: "1.0.0",
         platform: process.platform,

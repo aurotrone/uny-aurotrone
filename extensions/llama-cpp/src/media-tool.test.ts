@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ImageDescriptionRequest } from "o/plugin-sdk/media-understanding";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { encodePngRgba } from "o/plugin-sdk/test-media-generation";
-import { loadWebMedia as loadRealMedia } from "o/plugin-sdk/web-media";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ImageDescriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { encodePngRgba } from "aurotrone/plugin-sdk/test-media-generation";
+import { loadWebMedia as loadRealMedia } from "aurotrone/plugin-sdk/web-media";
 import { afterEach, expect, it, vi } from "vitest";
 import llamaCppPlugin from "../index.js";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import {
   LLAMA_CPP_MEDIA_MAX_BYTES,
   LLAMA_CPP_MEDIA_MAX_TOKENS,
@@ -32,9 +32,9 @@ const IMAGE = encodePngRgba(Buffer.from([255, 0, 0, 255]), 1, 1);
 
 afterEach(() => vi.unstubAllEnvs());
 
-type Provider = NonNullable<NonNullable<OConfig["models"]>["providers"]>[string];
+type Provider = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
 
-function configured(overrides: OConfig = {}) {
+function configured(overrides: AurotroneConfig = {}) {
   const provider: Provider = {
     baseUrl: "http://127.0.0.1:19432/v1",
     localService: { command: "/runtime/llama-server" },
@@ -49,12 +49,12 @@ function configured(overrides: OConfig = {}) {
       maxTokens: 4096,
     })),
   };
-  const cfg: OConfig = { ...overrides, models: { providers: { "llama-cpp": provider } } };
+  const cfg: AurotroneConfig = { ...overrides, models: { providers: { "llama-cpp": provider } } };
   return { cfg, provider };
 }
 
 function capture(
-  { realMedia = false, ...ctx }: OPluginToolContext & { realMedia?: boolean } = {},
+  { realMedia = false, ...ctx }: AurotronePluginToolContext & { realMedia?: boolean } = {},
   cfg = configured().cfg,
 ) {
   const loadWebMedia = vi.fn(async () => ({

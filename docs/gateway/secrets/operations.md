@@ -188,10 +188,10 @@ If you save a plan instead of applying during `configure`, apply that saved plan
     Apply a saved plan:
 
     ```bash
-    aurotrone secrets apply --from /tmp/o-secrets-plan.json
-    aurotrone secrets apply --from /tmp/o-secrets-plan.json --allow-exec
-    aurotrone secrets apply --from /tmp/o-secrets-plan.json --dry-run
-    aurotrone secrets apply --from /tmp/o-secrets-plan.json --dry-run --allow-exec
+    aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json
+    aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --allow-exec
+    aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run
+    aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run --allow-exec
     ```
 
     Exec note: dry-run skips exec checks unless `--allow-exec` is set; write mode rejects plans containing exec SecretRefs/providers unless `--allow-exec` is set.

@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   onInternalDiagnosticEvent,
   onTrustedInternalDiagnosticEvent,
@@ -42,7 +42,7 @@ describe("registered catalog list phase diagnostics", () => {
   let clock: number;
   let cpuMicros: number;
   let dirty: boolean;
-  let config: OConfig;
+  let config: AurotroneConfig;
   let projection: ReturnType<typeof createSessionRowProjectionFixture>;
   let phases: Phase[];
   let trustedFlags: boolean[];

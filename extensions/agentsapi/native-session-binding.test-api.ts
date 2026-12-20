@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import * as providerAuth from "o/plugin-sdk/provider-auth-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { vi } from "vitest";
 import { AgentsApiClient } from "./agentsapi-client.js";
 import { createAgentsApiHarness } from "./agentsapi-harness.js";

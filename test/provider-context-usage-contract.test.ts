@@ -44,11 +44,11 @@ vi.mock("@google/genai", async (importOriginal) => ({
     models = { generateContentStream: upstream.google };
   },
 }));
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: () => upstream.fetch,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   fetchWithSsrFGuard: upstream.guardedFetch,
 }));

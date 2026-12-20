@@ -16,21 +16,21 @@ import {
 import * as hydration from "../config/sessions/session-transcript-hydration.js";
 import { SessionTranscriptStorageUnavailableError } from "../config/sessions/session-transcript-projection-error.js";
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
-import { recordOAgentDatabaseOpenFailure } from "../state/o-agent-db-lifecycle.js";
-import { clearOAgentDatabaseOpenFailure } from "../state/o-agent-db.js";
+import { recordAurotroneAgentDatabaseOpenFailure } from "../state/aurotrone-agent-db-lifecycle.js";
+import { clearAurotroneAgentDatabaseOpenFailure } from "../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { readSessionPreviewItemsFromTranscriptAsync } from "./session-transcript-preview.js";
 import { readTalkRealtimeInitialItems } from "./talk/session-history.js";
 
-function previewScope(state: OTestState, sessionId = "preview") {
+function previewScope(state: AurotroneTestState, sessionId = "preview") {
   return {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
   };
 }
 
@@ -106,7 +106,7 @@ function readTalk(scope: ReturnType<typeof previewScope>, assertCurrent: () => v
 }
 
 it("keeps missing preview storage absent and propagates terminal read refusal", async () => {
-  await withOTestState({ label: "preview-reader-refusal" }, async (state) => {
+  await withAurotroneTestState({ label: "preview-reader-refusal" }, async (state) => {
     const scope = previewScope(state);
     await expect(readPreview(scope, 3, 100)).rejects.toBeInstanceOf(
       SessionTranscriptStorageUnavailableError,
@@ -114,17 +114,17 @@ it("keeps missing preview storage absent and propagates terminal read refusal", 
     expect(fs.existsSync(scope.storePath)).toBe(false);
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const refusal = new Error("Synthetic terminal database refusal");
-    recordOAgentDatabaseOpenFailure(scope.storePath, refusal);
+    recordAurotroneAgentDatabaseOpenFailure(scope.storePath, refusal);
     try {
       await expect(readPreview(scope, 3, 100)).rejects.toThrow(refusal);
     } finally {
-      clearOAgentDatabaseOpenFailure(scope.storePath);
+      clearAurotroneAgentDatabaseOpenFailure(scope.storePath);
     }
   });
 });
 
 it("keeps widened model previews bound to their prepared storage environment", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const env = { AUROTRONE_STATE_DIR: state.stateDir };
     const scope = { ...previewScope(state, "preview-captured-environment"), env };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -143,9 +143,9 @@ it("keeps widened model previews bound to their prepared storage environment", a
 });
 
 it("restores cold Talk history through its existing owner before bounded hydration", async () => {
-  await withOTestState({ label: "preview-cold-history" }, async (state) => {
+  await withAurotroneTestState({ label: "preview-cold-history" }, async (state) => {
     const fixture = await createSessionColdStorageFixture(
-      path.join(state.agentDir("main"), "o-agent.sqlite"),
+      path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     );
     const texts = ["Archived question", "Archived followup"];
     await persistHistory(fixture.scope, texts);
@@ -172,7 +172,7 @@ it("restores cold Talk history through its existing owner before bounded hydrati
 });
 
 it("rejects Talk history when its live authority is revoked during real hydration", async () => {
-  await withOTestState({ label: "preview-authority" }, async (state) => {
+  await withAurotroneTestState({ label: "preview-authority" }, async (state) => {
     const scope = previewScope(state);
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     await persistHistory(scope, ["retained history"]);

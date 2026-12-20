@@ -1,10 +1,10 @@
 import type { IncomingHttpHeaders } from "node:http";
-import { asBoolean, isRecord, readStringValue } from "o/plugin-sdk/string-coerce-runtime";
+import { asBoolean, isRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { JsonObject } from "./protocol-json.js";
 
 const MAX_NATIVE_METADATA_BYTES = 1024 * 1024;
 const MAX_METADATA_FIELD_BYTES = 256;
-export const CODEX_INFERENCE_GENERATION_KEY = "o_inference_generation";
+export const CODEX_INFERENCE_GENERATION_KEY = "aurotrone_inference_generation";
 
 export type CodexInferenceMetadata = Readonly<{
   sessionId?: string;

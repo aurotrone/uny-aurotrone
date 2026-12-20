@@ -1,15 +1,15 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   getSessionEntryAsync,
   loadTranscriptEvents,
-} from "o/plugin-sdk/session-store-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signalApprovalNativeRuntime } from "./approval-handler.runtime.js";
 import { signalPlugin } from "./channel.js";
@@ -25,10 +25,10 @@ const manualText =
 const reactionHint = "React with:\n\n👍 Allow Once\n👎 Deny";
 const reactionText = manualText.replace("Reply with:", `${reactionHint}\n\nReply with:`);
 const dmSessionKey = "agent:main:main";
-type SignalConfig = NonNullable<NonNullable<OConfig["channels"]>["signal"]>;
+type SignalConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["signal"]>;
 
 function prepare(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   target: string,
   accountId?: string,
   bound = true,
@@ -42,7 +42,7 @@ function prepare(
 }
 
 function deliver(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prepared: Awaited<ReturnType<typeof prepare>>,
   text = "approval",
   sessionKey = "agent:main:cron:nightly",
@@ -63,9 +63,9 @@ function deliver(
 }
 
 describe("Signal approval native runtime", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let storePath: string;
-  const withStore = (cfg: OConfig): OConfig => ({
+  const withStore = (cfg: AurotroneConfig): AurotroneConfig => ({
     ...cfg,
     session: { store: storePath },
   });
@@ -83,7 +83,7 @@ describe("Signal approval native runtime", () => {
   };
 
   beforeEach(async () => {
-    state = await createOTestState({ layout: "state-only", prefix: "signal-approvals-" });
+    state = await createAurotroneTestState({ layout: "state-only", prefix: "signal-approvals-" });
     storePath = path.join(state.stateDir, "agents", "main", "sessions", "sessions.json");
     setActivePluginRegistry(
       createTestRegistry([{ pluginId: "signal", source: "test", plugin: signalPlugin }]),

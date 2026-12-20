@@ -669,7 +669,7 @@ export function assertLegacyOperatorApprovals(stage) {
   if (stage === "baseline" && baseline.approvalsJsonEra) {
     policy = readJson(legacyPath);
   } else {
-    const dbPath = path.join(stateDir, "state", "o.sqlite");
+    const dbPath = path.join(stateDir, "state", "aurotrone.sqlite");
     assert(fs.existsSync(dbPath), "legacy operator approvals database missing");
     readDatabase(dbPath, (db) => {
       const row = db
@@ -851,23 +851,23 @@ function assertLegacyOperatorCronTranscript(stage, index, entry, marker) {
     "Cron transcript selected another run's scheduled prompt",
   );
   assert.equal(previous.senderSession?.sessionKey, entry.sessionKey);
-  assert.equal(previous["__o"]?.turnBoundary, true);
+  assert.equal(previous["__aurotrone"]?.turnBoundary, true);
   assert(text(latest).includes(marker), "Cron transcript selected another run's reply");
   assert(
     text(previous).includes(`Reply with exactly ${marker}.`),
     "Cron transcript selected another run's prompt",
   );
   for (const message of [latest, previous]) {
-    assert(message["__o"]?.id?.trim(), "Cron transcript omitted retained message identity");
-    assert(Number.isSafeInteger(message["__o"].seq));
+    assert(message["__aurotrone"]?.id?.trim(), "Cron transcript omitted retained message identity");
+    assert(Number.isSafeInteger(message["__aurotrone"].seq));
   }
   assert.notEqual(
-    previous["__o"].id,
-    latest["__o"].id,
+    previous["__aurotrone"].id,
+    latest["__aurotrone"].id,
     "Cron transcript repeated a page",
   );
   assert(
-    previous["__o"].seq < latest["__o"].seq,
+    previous["__aurotrone"].seq < latest["__aurotrone"].seq,
     "Cron transcript page did not move earlier",
   );
   return { sessionId: entry.sessionId, sessionKey: entry.sessionKey, recent, earlier };
@@ -875,7 +875,7 @@ function assertLegacyOperatorCronTranscript(stage, index, entry, marker) {
 
 function readLegacyOperatorDefaultCronJob(jobId) {
   let row;
-  readDatabase(path.join(requiredEnv("AUROTRONE_STATE_DIR"), "state/o.sqlite"), (db) => {
+  readDatabase(path.join(requiredEnv("AUROTRONE_STATE_DIR"), "state/aurotrone.sqlite"), (db) => {
     row = db
       .prepare(
         "SELECT agent_id, job_json, grant_definition_revision FROM cron_jobs WHERE job_id = ?",

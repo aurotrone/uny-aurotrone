@@ -379,7 +379,7 @@ export function showSessionGroupDefaultsDialog(options: Options): Promise<void> 
         );
       }
       return (
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           label={t("sessionsView.groupDefaultsTitle", { group: options.group })}
           onModal-cancel={(event: Event) => {
             if (submitting) {
@@ -404,12 +404,12 @@ export function showSessionGroupDefaultsDialog(options: Options): Promise<void> 
                   <div class="exec-approval-error" role="alert">
                     {formatUiError(error())}
                   </div>
-                  <o-modal-actions class="exec-approval-actions">
+                  <aurotrone-modal-actions class="exec-approval-actions">
                     <RepositoryActions status="unavailable" onRetry={reset} />
                     <button type="button" class="btn" disabled={saving()} onClick={() => finish()}>
                       {t("common.cancel")}
                     </button>
-                  </o-modal-actions>
+                  </aurotrone-modal-actions>
                 </>
               )}
             >
@@ -481,18 +481,18 @@ export function showSessionGroupDefaultsDialog(options: Options): Promise<void> 
                     {outcome()}
                   </Errored>
                 </Show>
-                <o-modal-actions class="exec-approval-actions">
+                <aurotrone-modal-actions class="exec-approval-actions">
                   <button type="button" class="btn" disabled={saving()} onClick={() => finish()}>
                     {t("common.cancel")}
                   </button>
                   <Loading fallback={<RepositoryActions status="checking" />}>
                     <RepositoryActions status={repository()} />
                   </Loading>
-                </o-modal-actions>
+                </aurotrone-modal-actions>
               </Reveal>
             </Errored>
           </form>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     }
     render(() => <Dialog />);

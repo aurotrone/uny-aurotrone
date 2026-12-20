@@ -29,9 +29,9 @@ registerEnglishCatalog(registerDevicesEnglish);
 registerEnglishCatalog(registerDevicePairSecureAccessEnglish);
 
 const MOBILE_PAIRING_DOCS_URL =
-  "https://docs.o.ai/channels/pairing#pair-from-the-control-ui-recommended";
-const NODE_PAIRING_DOCS_URL = "https://docs.o.ai/gateway/pairing#one-paste-node-pairing";
-const TAILSCALE_DOCS_URL = "https://docs.o.ai/gateway/tailscale";
+  "https://docs.aurotrone.ai/channels/pairing#pair-from-the-control-ui-recommended";
+const NODE_PAIRING_DOCS_URL = "https://docs.aurotrone.ai/gateway/pairing#one-paste-node-pairing";
+const TAILSCALE_DOCS_URL = "https://docs.aurotrone.ai/gateway/tailscale";
 const TAILSCALE_SERVE_COMMAND = "aurotrone config set gateway.tailscale.mode serve";
 const LAN_BIND_COMMAND = "aurotrone config set gateway.bind lan";
 const LOOPBACK_BIND_COMMAND = "aurotrone config set gateway.bind loopback";
@@ -230,7 +230,7 @@ export function DevicePairSetup(props: DevicePairSetupProps) {
   const copyLabel = () => t("devices.pairing.copySetupCode");
   return (
     <Show when={props.open}>
-      <o-modal-dialog
+      <aurotrone-modal-dialog
         label={t("devices.pairing.title")}
         description={description()}
         onModal-cancel={() => props.onClose()}
@@ -509,7 +509,7 @@ export function DevicePairSetup(props: DevicePairSetupProps) {
               )}
             </Show>
           </div>
-          <o-modal-actions
+          <aurotrone-modal-actions
             hidden={ssh()}
             class="oc-dialog__footer device-pair-setup__footer device-pair-setup__actions"
           >
@@ -614,9 +614,9 @@ export function DevicePairSetup(props: DevicePairSetupProps) {
                 </For>
               )}
             </Show>
-          </o-modal-actions>
+          </aurotrone-modal-actions>
         </section>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     </Show>
   );
 }

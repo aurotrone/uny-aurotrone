@@ -1,5 +1,5 @@
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../packages/gateway-protocol/src/capability-consent-error-details.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import { readInstalledPackageVersion } from "../infra/package-update-utils.js";
@@ -65,13 +65,13 @@ type PluginChannelSyncSummary = {
 };
 
 export type PluginChannelSyncResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   changed: boolean;
   summary: PluginChannelSyncSummary;
 };
 
 export async function syncPluginsForUpdateChannel(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   channel: UpdateChannel;
   coreVersion?: string;
   timeoutMs?: number;

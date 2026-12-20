@@ -1,23 +1,23 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { imageResultFromFile } from "o/plugin-sdk/channel-actions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { imageResultFromFile } from "aurotrone/plugin-sdk/channel-actions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
-} from "o/plugin-sdk/param-readers";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/param-readers";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   formatErrorMessage,
   truncateSanitizedExternalContent,
   wrapExternalContent,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import {
   asRecord,
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS } from "o/plugin-sdk/text-utility-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { resolveRuntimeImageSanitization } from "./browser-tool.runtime.js";
 import type { BrowserClientTarget } from "./browser/client-request.js";
 import { browserSnapshot } from "./browser/client.js";
@@ -180,7 +180,7 @@ function isAriaRefsUnsupportedError(err: unknown): boolean {
 }
 
 export async function executeSnapshotAction(params: {
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
   input: Record<string, unknown>;
   target: BrowserClientTarget;
   profile?: string;
@@ -383,7 +383,7 @@ export async function executeSnapshotAction(params: {
 }
 
 export async function appendNavigatedPageState(params: {
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
   result: AgentToolResult<unknown>;
   targetId?: string;
   target: BrowserClientTarget;

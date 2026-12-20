@@ -27,7 +27,7 @@ const SCRIPT = resolve("scripts/full-release-candidate-contract.mjs");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const CANONICAL_REQUEST_JSON =
-  '{"allowFrozenTargetScenarioOmissions":false,"allowUnreleasedChangelog":false,"contractVersions":{"package":1,"prepublishPluginRegistry":1,"sharedImage":1},"packagePublished":false,"releaseProfile":"stable","releaseSoak":true,"repository":"o/o","schema":"o.full-release-candidate-request/v3","sharedImagePolicy":"no-push-artifact","targetSha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","toolingSha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","upgradeBaseline":"o@latest","upgradeSurvivorBaselines":["o@latest"],"upgradeSurvivorScenarios":["acpx-o-tools-bridge","base","bootstrap-persona","channel-post-core-restore","configured-plugin-installs","cron-scheduled-authority","custom-plugin-siblings","feishu-channel","legacy-operator-state","meeting-transcripts-sqlite","package-publication-recovery","package-stranded-first-hop","package-verification-recovery","plugin-deps-cleanup","stale-source-plugin-shadow","tilde-log-path","versioned-runtime-deps"]}\n';
+  '{"allowFrozenTargetScenarioOmissions":false,"allowUnreleasedChangelog":false,"contractVersions":{"package":1,"prepublishPluginRegistry":1,"sharedImage":1},"packagePublished":false,"releaseProfile":"stable","releaseSoak":true,"repository":"aurotrone/aurotrone","schema":"aurotrone.full-release-candidate-request/v3","sharedImagePolicy":"no-push-artifact","targetSha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","toolingSha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","upgradeBaseline":"aurotrone@latest","upgradeSurvivorBaselines":["aurotrone@latest"],"upgradeSurvivorScenarios":["acpx-aurotrone-tools-bridge","base","bootstrap-persona","channel-post-core-restore","configured-plugin-installs","cron-scheduled-authority","custom-plugin-siblings","feishu-channel","legacy-operator-state","meeting-transcripts-sqlite","package-publication-recovery","package-stranded-first-hop","package-verification-recovery","plugin-deps-cleanup","stale-source-plugin-shadow","tilde-log-path","versioned-runtime-deps"]}\n';
 const CANONICAL_REQUEST_SHA256 = "bfba3b9d365762629f86c676486a21c65d8de2dc8e0e56238051685e5ddf6b82";
 
 function manifest(overrides: Record<string, unknown> = {}) {
@@ -107,11 +107,11 @@ describe("full release candidate contract", () => {
     );
 
     expect(request).toEqual(reordered);
-    expect(request.upgradeBaseline).toBe("o@latest");
+    expect(request.upgradeBaseline).toBe("aurotrone@latest");
     expect(request.upgradeSurvivorBaselines).toEqual([
-      "o@2026.4.23",
-      "o@beta",
-      "o@latest",
+      "aurotrone@2026.4.23",
+      "aurotrone@beta",
+      "aurotrone@latest",
     ]);
     expect(canonicalTestSha256(request)).toBe(canonicalTestSha256(reordered));
   });
@@ -166,7 +166,7 @@ describe("full release candidate contract", () => {
           ([key]) => key !== "upgradeBaseline" && (version !== 1 || key !== "packagePublished"),
         ),
       ),
-      schema: `o.full-release-candidate-request/v${version}`,
+      schema: `aurotrone.full-release-candidate-request/v${version}`,
     };
     const binding = retainedBinding(request);
 
@@ -188,7 +188,7 @@ describe("full release candidate contract", () => {
     rejects({ packagePublished: "true" }, "packagePublished must be boolean");
     rejects({ upgradeSurvivorBaselines: ["latest"] }, "not normalized");
     rejects(
-      { upgradeSurvivorBaselines: ["o@latest", "o@beta"] },
+      { upgradeSurvivorBaselines: ["aurotrone@latest", "aurotrone@beta"] },
       "ascending ASCII order",
     );
     rejects({ upgradeSurvivorScenarios: ["feishu-channel", "base"] }, "not normalized");
@@ -269,7 +269,7 @@ describe("full release candidate contract", () => {
     const value = manifest();
     const rejects = (fields: Record<string, unknown>, error: string) =>
       expect(runManifestContract({ ...value, ...fields }).stderr).toContain(error);
-    rejects({ schema: "o.full-release-candidate/v1" }, "manifest schema is invalid");
+    rejects({ schema: "aurotrone.full-release-candidate/v1" }, "manifest schema is invalid");
     rejects({ requestSha256: "9".repeat(64) }, "does not match the request");
     rejects(
       { sharedImage: { ...value.sharedImage, packageSha256: "8".repeat(64) } },

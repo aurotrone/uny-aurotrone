@@ -3,7 +3,7 @@ import {
   holdsRetainedCronRun,
   retainedCronRunBaseKey,
 } from "../../config/sessions/cron-run-retention.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { tryResolveCronJobEffectiveAgentId } from "../../cron/agent-id.js";
 import type { CronRunLogEntry } from "../../cron/run-log-types.js";
 import { resolveCronSessionTargetSessionKey } from "../../cron/session-target.js";
@@ -22,7 +22,7 @@ type CronSessionVisibility = (
   run?: Pick<CronRunLogEntry, "sessionId" | "jobId">,
 ) => boolean;
 
-function resolveCronEntryFilter(client: GatewayClient | null, cfg: OConfig) {
+function resolveCronEntryFilter(client: GatewayClient | null, cfg: AurotroneConfig) {
   const identity = client?.internal?.agentRuntimeIdentity;
   if (
     (identity && getCronManagementAuthority(identity)) ||

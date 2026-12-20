@@ -1,6 +1,6 @@
 import type { AgentSession } from "openai/resources/beta/agents/agents";
 import type { Turn } from "openai/resources/beta/agents/sessions/turns";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 
 export function createModel(
   overrides: Partial<AgentHarnessAttemptParamsV2["model"]> = {},

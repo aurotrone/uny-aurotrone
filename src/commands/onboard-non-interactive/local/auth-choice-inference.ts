@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveProviderOnboardAuthFlags } from "../../../plugins/provider-auth-choices.js";
 import type { AuthChoice, OnboardOptions } from "../../onboard-types.js";
 
@@ -21,7 +21,7 @@ function hasStringValue(value: unknown): boolean {
 export function inferAuthChoiceFromFlags(
   opts: OnboardOptions,
   params?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     env?: NodeJS.ProcessEnv;
   },

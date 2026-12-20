@@ -140,9 +140,9 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                   captureSignal,
                 });
                 const { runtime, exited, requestStop } = stop;
-                const temporary = await import("../../infra/tmp-o-dir.js");
+                const temporary = await import("../../infra/tmp-aurotrone-dir.js");
                 const temporarySpy = vi
-                  .spyOn(temporary, "resolvePreferredOTmpDir")
+                  .spyOn(temporary, "resolvePreferredAurotroneTmpDir")
                   .mockReturnValue(control);
                 const leaseWorker = installPrivateUpdateHandoffWorker(control);
                 const handoff = await vi.importActual<
@@ -189,8 +189,8 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                   await import("../../infra/gateway-owner-lease.js");
                 const { resolvePathViaExistingAncestorSync } =
                   await import("../../infra/boundary-path.js");
-                const { resolveOStateSqlitePath } =
-                  await import("../../state/o-state-db.paths.js");
+                const { resolveAurotroneStateSqlitePath } =
+                  await import("../../state/aurotrone-state-db.paths.js");
                 const ledger = await import("../../infra/update-run-ledger.js");
                 const { createManagedHandoffLeaseStore } =
                   await import("../../infra/update-managed-service-handoff-lease.js");
@@ -262,7 +262,7 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                       startedAt: ownerStartedAt,
                       port: address.port,
                       stateDatabasePath: resolvePathViaExistingAncestorSync(
-                        resolveOStateSqlitePath(process.env),
+                        resolveAurotroneStateSqlitePath(process.env),
                       ),
                       configPath: resolvePathViaExistingAncestorSync(configPath),
                     },
@@ -496,9 +496,9 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                     await settle(closeServer);
                     await settle(() => gatewayLock.current?.release());
                     await settle(async () => {
-                      const { closeOStateDatabaseForTest } =
-                        await import("../../state/o-state-db.js");
-                      closeOStateDatabaseForTest();
+                      const { closeAurotroneStateDatabaseForTest } =
+                        await import("../../state/aurotrone-state-db.js");
+                      closeAurotroneStateDatabaseForTest();
                     });
                     helper.restore();
                     preparing?.restore();

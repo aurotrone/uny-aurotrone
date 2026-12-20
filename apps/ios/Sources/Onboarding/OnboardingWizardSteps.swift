@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 import UIKit
 
@@ -21,7 +21,7 @@ struct OnboardingActivationCanvas<Content: View>: View {
                     .padding(.bottom, 40)
             }
             .scrollIndicators(.hidden)
-            .background(OBrand.activationCanvasGradient.ignoresSafeArea())
+            .background(AurotroneBrand.activationCanvasGradient.ignoresSafeArea())
         }
     }
 }
@@ -31,38 +31,38 @@ struct OnboardingActivationCanvas<Content: View>: View {
 struct OnboardingHeroHeader: View {
     let title: LocalizedStringKey
     let subtitle: LocalizedStringKey?
-    var mood: OMascotMood = .idle
+    var mood: AurotroneMascotMood = .idle
     var showsConnectedBadge = false
 
     var body: some View {
         VStack(spacing: 18) {
             ZStack(alignment: .bottomTrailing) {
-                OActivationGlyph(size: 78, mood: self.mood, interactive: true)
+                AurotroneActivationGlyph(size: 78, mood: self.mood, interactive: true)
 
                 if self.showsConnectedBadge {
                     Image(systemName: "checkmark")
-                        .font(OType.headlineBold)
+                        .font(AurotroneType.headlineBold)
                         .foregroundStyle(.white)
                         .frame(width: 30, height: 30)
                         .background {
                             Circle()
-                                .fill(OBrand.ok)
+                                .fill(AurotroneBrand.ok)
                         }
                         .overlay {
                             Circle()
-                                .stroke(OBrand.activationCanvas, lineWidth: 3)
+                                .stroke(AurotroneBrand.activationCanvas, lineWidth: 3)
                         }
                 }
             }
 
             VStack(spacing: 8) {
                 Text(self.title)
-                    .font(OType.title1)
+                    .font(AurotroneType.title1)
                     .multilineTextAlignment(.center)
 
                 if let subtitle {
                     Text(subtitle)
-                        .font(OType.body)
+                        .font(AurotroneType.body)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -79,7 +79,7 @@ private struct OnboardingWelcomePrompt: View {
 
     var body: some View {
         Text(self.text)
-            .font(OType.body)
+            .font(AurotroneType.body)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -93,9 +93,9 @@ private enum OnboardingIntroPanelStyle {
     static let panelPadding: CGFloat = 16
     static let panelCornerRadius: CGFloat = 22
 
-    static let panelFill = OBrand.activationNeutralSurface
-    static let iconFill = OBrand.activationNeutralInsetSurface
-    static let stroke = OBrand.activationNeutralStroke
+    static let panelFill = AurotroneBrand.activationNeutralSurface
+    static let iconFill = AurotroneBrand.activationNeutralInsetSurface
+    static let stroke = AurotroneBrand.activationNeutralStroke
 }
 
 struct OnboardingIntroPanel<Content: View>: View {
@@ -127,7 +127,7 @@ private struct OnboardingIntroIcon: View {
 
     var body: some View {
         Image(systemName: self.symbol)
-            .font(OType.subheadSemiBold)
+            .font(AurotroneType.subheadSemiBold)
             .foregroundStyle(self.tint)
             .frame(
                 width: OnboardingIntroPanelStyle.iconSize,
@@ -151,10 +151,10 @@ private struct OnboardingSafetyRow: View {
         HStack(spacing: OnboardingIntroPanelStyle.contentSpacing) {
             OnboardingIntroIcon(
                 symbol: self.symbol,
-                tint: OBrand.activationPrimaryAction)
+                tint: AurotroneBrand.activationPrimaryAction)
 
             Text(self.title)
-                .font(OType.subheadSemiBold)
+                .font(AurotroneType.subheadSemiBold)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -168,11 +168,11 @@ private struct OnboardingSecurityNotice: View {
             HStack(alignment: .top, spacing: OnboardingIntroPanelStyle.contentSpacing) {
                 OnboardingIntroIcon(
                     symbol: "exclamationmark.triangle.fill",
-                    tint: OBrand.warn)
+                    tint: AurotroneBrand.warn)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Security notice")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                         .foregroundStyle(.primary)
                     Text(verbatim: [
                         String(localized: "The connected Aurotrone agent can use device capabilities you enable."),
@@ -181,7 +181,7 @@ private struct OnboardingSecurityNotice: View {
                         """),
                         String(localized: "Continue only if you trust the gateway and agent you connect to."),
                     ].joined(separator: " "))
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -198,14 +198,14 @@ private struct OnboardingCommandChip: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(self.command)
-                .font(OType.mono)
+                .font(AurotroneType.mono)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
             Button {
                 self.copyCommand()
             } label: {
                 Image(systemName: self.didCopy ? "checkmark" : "doc.on.doc")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
                     .foregroundStyle(self.didCopy ? Color.primary : Color.secondary.opacity(0.56))
                     .frame(width: 38, height: 38)
                     .contentTransition(.symbolEffect(.replace))
@@ -222,11 +222,11 @@ private struct OnboardingCommandChip: View {
         .frame(height: 54)
         .background {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(OBrand.activationNeutralSurface)
+                .fill(AurotroneBrand.activationNeutralSurface)
         }
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(OBrand.activationNeutralStroke, lineWidth: 0.5)
+                .stroke(AurotroneBrand.activationNeutralStroke, lineWidth: 0.5)
         }
     }
 
@@ -285,9 +285,9 @@ struct OnboardingIntroStep: View {
                         self.onContinue()
                     } label: {
                         Text("Continue")
-                            .font(OType.subheadSemiBold)
+                            .font(AurotroneType.subheadSemiBold)
                     }
-                    .buttonStyle(OPrimaryActionButtonStyle())
+                    .buttonStyle(AurotronePrimaryActionButtonStyle())
                 }
             }
         }
@@ -323,16 +323,16 @@ struct OnboardingWelcomeStep: View {
                                 HStack(spacing: 8) {
                                     ProgressView()
                                         .progressViewStyle(.circular)
-                                        .tint(OBrand.prominentForeground)
+                                        .tint(AurotroneBrand.prominentForeground)
                                     Text("Connecting…")
-                                        .font(OType.subheadSemiBold)
+                                        .font(AurotroneType.subheadSemiBold)
                                 }
                             } else {
                                 Text("Scan QR")
-                                    .font(OType.subheadSemiBold)
+                                    .font(AurotroneType.subheadSemiBold)
                             }
                         }
-                        .buttonStyle(OPrimaryActionButtonStyle())
+                        .buttonStyle(AurotronePrimaryActionButtonStyle())
                         .disabled(self.isConnecting)
                     }
 
@@ -341,16 +341,16 @@ struct OnboardingWelcomeStep: View {
 
                         Button(action: self.onManualSetup) {
                             Text("Connect Manually")
-                                .font(OType.subheadSemiBold)
+                                .font(AurotroneType.subheadSemiBold)
                         }
-                        .buttonStyle(OSecondaryActionButtonStyle(height: 54))
+                        .buttonStyle(AurotroneSecondaryActionButtonStyle(height: 54))
                         .disabled(self.isConnecting)
                     }
 
                     if let onShowNewUserGuide {
                         Button(action: onShowNewUserGuide) {
                             Text("New to Aurotrone? Start here")
-                                .font(OType.subheadSemiBold)
+                                .font(AurotroneType.subheadSemiBold)
                                 .foregroundStyle(.primary)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
@@ -361,7 +361,7 @@ struct OnboardingWelcomeStep: View {
 
                 if !statusText.isEmpty {
                     Text(verbatim: statusText)
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .multilineTextAlignment(.center)
@@ -393,13 +393,13 @@ struct OnboardingSuccessStep: View {
                     .padding(.bottom, 8)
 
                 Text(verbatim: self.gatewayName)
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
 
                 if let gatewayAddress, !gatewayAddress.isEmpty {
                     Text(verbatim: gatewayAddress)
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.top, 4)
@@ -411,9 +411,9 @@ struct OnboardingSuccessStep: View {
                     self.onGetStarted()
                 } label: {
                     Label("Go to Chat", systemImage: "bubble.left.and.bubble.right.fill")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
-                .buttonStyle(OPrimaryActionButtonStyle())
+                .buttonStyle(AurotronePrimaryActionButtonStyle())
             }
         }
     }
@@ -426,14 +426,14 @@ struct OnboardingModeIcon: View {
     var body: some View {
         Image(systemName: self.symbol)
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(self.selected ? OBrand.activationPrimaryActionText : .secondary)
+            .foregroundStyle(self.selected ? AurotroneBrand.activationPrimaryActionText : .secondary)
             .frame(width: 34, height: 34)
             .background {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(self.selected ? OBrand.activationPrimaryGradient : OBrand
+                    .fill(self.selected ? AurotroneBrand.activationPrimaryGradient : AurotroneBrand
                         .activationNeutralGradient)
                     .shadow(
-                        color: self.selected ? OBrand.activationGlow.opacity(0.18) : .clear,
+                        color: self.selected ? AurotroneBrand.activationGlow.opacity(0.18) : .clear,
                         radius: 5,
                         x: 0,
                         y: 2)
@@ -441,7 +441,7 @@ struct OnboardingModeIcon: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(
-                        self.selected ? Color.white.opacity(0.30) : OBrand.activationNeutralStroke,
+                        self.selected ? Color.white.opacity(0.30) : AurotroneBrand.activationNeutralStroke,
                         lineWidth: 0.5)
             }
     }
@@ -461,9 +461,9 @@ struct OnboardingModeRow: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(self.title)
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                     Text(self.subtitle)
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -471,7 +471,7 @@ struct OnboardingModeRow: View {
                     .font(self.selected ? .title3.weight(.semibold) : .title3.weight(.regular))
                     .foregroundStyle(
                         self.selected
-                            ? OBrand.activationPrimaryAction
+                            ? AurotroneBrand.activationPrimaryAction
                             : Color(uiColor: .quaternaryLabel).opacity(0.55))
             }
             .padding(.vertical, 6)

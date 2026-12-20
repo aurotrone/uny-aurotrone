@@ -6,7 +6,7 @@ import * as transcriptAnchor from "../../config/sessions/session-transcript-anch
 import { runWithoutOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context-store.js";
 import { withSessionTranscriptWriteAssertion } from "../../config/sessions/transcript-write-context.js";
 import { recordRunSkillUsage } from "../../skills/runtime/run-usage.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   completedTurnMessageAnchor,
   captureCompletedTurnMessageAnchor,
@@ -71,7 +71,7 @@ beforeEach(() => {
 });
 
 it("hands hooks an append receipt without rereading it and refuses a revoked writer", async () => {
-  await withOTestState({ label: "agent-end-append-receipt" }, async (state) => {
+  await withAurotroneTestState({ label: "agent-end-append-receipt" }, async (state) => {
     const target = {
       agentId: "main",
       sessionId: "receipt",

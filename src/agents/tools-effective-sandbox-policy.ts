@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   readSessionWorkerPlacementAsync,
   type SessionWorkerPlacementContext,
@@ -9,7 +9,7 @@ import { resolvePreparedSandboxRuntimeStatus } from "./sandbox/runtime-status.js
 import type { SandboxToolPolicy } from "./sandbox/types.js";
 
 export async function resolveSessionToolPreviewSandboxPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   sessionEntry:

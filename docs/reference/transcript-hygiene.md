@@ -127,7 +127,7 @@ submission fails before the runtime-only turn starts. Existing stored markers ar
 not rewritten.
 
 Compaction and saved CLI session notes exclude the reserved
-`o.runtime-context` custom message type, including older entries without
+`aurotrone.runtime-context` custom message type, including older entries without
 carrier metadata and entries that opt out of provider replay. Provider carrier
 metadata controls replay authority; it does not make private context eligible
 for summaries or saved notes. Existing transcripts receive this filtering when
@@ -281,7 +281,7 @@ unknown content blocks also remain unchanged. Stored transcripts are not
 rewritten.
 
 An assistant turn with no visible text or tool calls but recorded speech
-(`oDelivery.tts.text`) replays that speech as its text, so later turns
+(`aurotroneDelivery.tts.text`) replays that speech as its text, so later turns
 still see the answer. Stored transcripts are not rewritten.
 
 Implementation: `normalizeAssistantReplayContent` in

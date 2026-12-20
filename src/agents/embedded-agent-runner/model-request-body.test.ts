@@ -326,7 +326,7 @@ it("encodes the final large provider body off-thread and shares its exact bytes 
   };
   const options = {
     apiKey: "synthetic-fixture-key",
-    oCodeModeToolSurface: true,
+    aurotroneCodeModeToolSurface: true,
     onPayload: () => replacement,
   };
   const completed = createDeferred<DiagnosticEventPayload>();

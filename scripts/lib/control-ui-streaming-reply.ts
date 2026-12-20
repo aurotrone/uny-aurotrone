@@ -31,7 +31,7 @@ function installStreamingReplyProbe() {
   let streams: Stream[] = [];
   const initialScrollHeights = new Map<string, number>();
   const paneFor = (sessionKey: string) =>
-    Array.from(document.querySelectorAll<HTMLElement>("o-chat-pane")).find(
+    Array.from(document.querySelectorAll<HTMLElement>("aurotrone-chat-pane")).find(
       (pane) => Reflect.get(pane, "sessionKey") === sessionKey && pane.getClientRects().length,
     );
   const toolId = (stream: Stream) => `streaming-benchmark-${stream.runId}`;
@@ -107,7 +107,7 @@ function installStreamingReplyProbe() {
       const render = Reflect.get(owner, "render");
       if (
         host instanceof HTMLElement &&
-        host.localName === "o-chat-pane" &&
+        host.localName === "aurotrone-chat-pane" &&
         typeof render === "function"
       ) {
         paneProbeAttached = true;
@@ -395,7 +395,7 @@ function installStreamingReplyProbe() {
   Reflect.set(window, "__streamingReply", {
     prepare(input: { streams: Stream[]; growingTool: boolean }) {
       if (input.growingTool) {
-        const gateway = Reflect.get(window, "oControlUiE2eGateway");
+        const gateway = Reflect.get(window, "aurotroneControlUiE2eGateway");
         for (const stream of input.streams) {
           gateway.emit("session.tool", {
             ...stream,
@@ -464,7 +464,7 @@ function installStreamingReplyProbe() {
         }
       }
       requestAnimationFrame(frame);
-      const gateway = Reflect.get(window, "oControlUiE2eGateway");
+      const gateway = Reflect.get(window, "aurotroneControlUiE2eGateway");
       let mixedSequence = 0;
       const emitActivity = (
         owner: Stream,
@@ -532,7 +532,7 @@ function installStreamingReplyProbe() {
                       },
                     ],
                     timestamp: 1_800_000_400_000 + mixedSequence,
-                    __o: { id: messageId, seq: 401, runId: stream.runId },
+                    __aurotrone: { id: messageId, seq: 401, runId: stream.runId },
                   },
                 });
               }

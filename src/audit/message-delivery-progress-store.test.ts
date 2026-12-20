@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { progressInput } from "./audit-event-retention.test-support.js";
 import { recordAuditEventInDatabase } from "./audit-event-store.js";
 import type { OutboundMessageProgressInput } from "./audit-event-types.js";
@@ -24,7 +24,7 @@ const OUTBOUND_PROGRESS_PRUNE_BATCH_ROWS_CONTRACT = 1_024;
 
 function createStore() {
   const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("message-progress-") } };
-  const open = () => openOStateDatabase(options);
+  const open = () => openAurotroneStateDatabase(options);
   const writeOptions = () => ({ ...options, database: open() });
   return {
     open,
@@ -76,7 +76,7 @@ function seedProgress(db: EngineConnection, count: number, occurredAt: number, p
   `).run(count, occurredAt, Number(paired), Number(paired));
 }
 
-afterEach(closeOStateDatabaseForTest);
+afterEach(closeAurotroneStateDatabaseForTest);
 
 describe("outbound message progress companion", () => {
   it("stays absent through startup, reads, and terminal-only writes at the current schema", () => {

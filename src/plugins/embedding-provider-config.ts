@@ -2,7 +2,7 @@ import {
   findNormalizedProviderValue,
   normalizeProviderId,
 } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export const OPENAI_COMPATIBLE_EMBEDDING_PROVIDER_ID = "openai-compatible";
 export const OPENAI_COMPATIBLE_MODEL_APIS: ReadonlySet<string> = new Set([
@@ -12,7 +12,7 @@ export const OPENAI_COMPATIBLE_MODEL_APIS: ReadonlySet<string> = new Set([
 
 export function resolveConfiguredGenericEmbeddingProviderId(
   providerId: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): string | undefined {
   const providers = cfg?.models?.providers;
   const providerConfig =

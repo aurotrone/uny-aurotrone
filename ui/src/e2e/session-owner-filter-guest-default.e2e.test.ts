@@ -33,7 +33,7 @@ suite.define(() => {
         hasMore: false,
         nextOffset: null,
       });
-      const storageKey = `o.control.sidebarSessionOwnerFilter.v1:${controlUiBundledGatewayUrl(suite.server.baseUrl)}:${encodeURIComponent(sam.id)}`;
+      const storageKey = `aurotrone.control.sidebarSessionOwnerFilter.v1:${controlUiBundledGatewayUrl(suite.server.baseUrl)}:${encodeURIComponent(sam.id)}`;
       await page.addInitScript(
         ({ key, value }) => {
           if (localStorage.getItem(key) === null) {
@@ -81,7 +81,7 @@ suite.define(() => {
         (await personalRequests())[0],
         "Expected a personal sidebar request",
       );
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       expect(firstSidebarRequest.params).toMatchObject({ ownerId: josh.id });
       expect(firstSidebarRequest.params).not.toHaveProperty("involvingMe");
       const owner = page.locator("#sidebar-session-owner-title");
@@ -108,7 +108,7 @@ suite.define(() => {
       await expectBrowser(sidebar.locator("[data-sidebar-session-error]")).toHaveCount(0);
       const [savedStorageKey, ...otherKeys] = await page.evaluate(() =>
         Object.keys(localStorage).filter((key) =>
-          key.startsWith("o.control.sidebarSessionOwnerFilter.v1:"),
+          key.startsWith("aurotrone.control.sidebarSessionOwnerFilter.v1:"),
         ),
       );
       expect(otherKeys).toEqual([]);

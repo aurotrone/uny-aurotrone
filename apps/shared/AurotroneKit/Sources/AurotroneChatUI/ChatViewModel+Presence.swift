@@ -1,13 +1,13 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 
 /// Who has this Gateway open and which chats they show, read on the chat's own connection, and
 /// the chat this presentation last told the Gateway it shows.
 @MainActor
 @Observable
 final class ChatSessionPresence {
-    let people = OChatSidebarPeople()
+    let people = AurotroneChatSidebarPeople()
     /// The connection the roster was read on.
     var routeID: UUID?
     /// More than one person can sign in to the Gateway on that connection.
@@ -24,14 +24,14 @@ final class ChatSessionPresence {
     /// Your own turn waiting for approval, and suggestions waiting for the owner.
     let participation = ChatSessionParticipationState()
     /// People matching the composer's "@" query, and who has been picked for this message.
-    var mentionCandidates: [OChatMentionCandidate] = []
+    var mentionCandidates: [AurotroneChatMentionCandidate] = []
     @ObservationIgnored var mentionTask: Task<Void, Never>?
     @ObservationIgnored var mentionPicks: [ChatMentionPick] = []
     /// Who has access to the chat, as the owner's `session.members.listEvidence` reports it.
     var members: ChatSessionMembers?
     @ObservationIgnored var membersTask: Task<Void, Never>?
     /// Nil until the first declaration; then the chat last declared, nil once it stopped.
-    @ObservationIgnored var declared: OChatSessionTarget??
+    @ObservationIgnored var declared: AurotroneChatSessionTarget??
 
     func reset(keepingDeclaration: Bool) {
         self.task?.cancel()
@@ -49,7 +49,7 @@ final class ChatSessionPresence {
 }
 
 /// A person other than you who has this chat open right now.
-public struct OChatSessionViewer: Identifiable, Equatable, Sendable {
+public struct AurotroneChatSessionViewer: Identifiable, Equatable, Sendable {
     public let id: String
     public let profileID: String?
     public let name: String
@@ -58,10 +58,10 @@ public struct OChatSessionViewer: Identifiable, Equatable, Sendable {
 
 /// Presence in a shared chat (ui/src/lib/session-viewer-presence.ts): the chat says it is open while
 /// you can see it, and reads who else has it open from the Gateway's presence roster.
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// People other than you with this chat open, in roster order. Empty on a Gateway only one person
     /// signs in to, and until the current connection's roster is read.
-    public var sessionViewers: [OChatSessionViewer] {
+    public var sessionViewers: [AurotroneChatSessionViewer] {
         guard self.gatewayHasMultiplePeople else { return [] }
         let roster = self.sessionPresence.people
         let agentID = self.currentSessionSnapshot().deliveryAgentID
@@ -70,7 +70,7 @@ extension OChatViewModel {
                 self.matchesCurrentSessionKey(incoming: $0, agentId: agentID, current: self.sessionKey)
             }
         }.map {
-            OChatSessionViewer(id: $0.id, profileID: $0.profileID, name: $0.label, avatarURL: $0.user.avatarUrl)
+            AurotroneChatSessionViewer(id: $0.id, profileID: $0.profileID, name: $0.label, avatarURL: $0.user.avatarUrl)
         }
     }
 
@@ -86,7 +86,7 @@ extension OChatViewModel {
 
     private var usesGatewayPresence: Bool {
         !self.usesWebConversation && !self.isTransportDetached &&
-            OChatSessionKey.catalogSource(self.sessionKey) == nil
+            AurotroneChatSessionKey.catalogSource(self.sessionKey) == nil
     }
 
     var transcriptViewerProfileID: String? {
@@ -118,7 +118,7 @@ extension OChatViewModel {
             presence.viewerProfileID = lease.userID
             presence.people.receive(connectionID: connectionID)
             await presence.people.resynchronizePresence {
-                try await lease.data(OChatGatewayRequest(
+                try await lease.data(AurotroneChatGatewayRequest(
                     method: "system-presence",
                     params: [:],
                     timeoutMs: 10000))
@@ -142,7 +142,7 @@ extension OChatViewModel {
         self.declareViewedSession(nil)
     }
 
-    private func declareViewedSession(_ target: OChatSessionTarget?) {
+    private func declareViewedSession(_ target: AurotroneChatSessionTarget?) {
         let presence = self.sessionPresence
         // Nothing was declared yet: there is nothing to take back.
         if presence.declared == nil, target == nil { return }

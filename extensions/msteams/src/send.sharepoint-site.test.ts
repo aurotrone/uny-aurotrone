@@ -8,16 +8,16 @@ vi.mock("./send-context.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./send-context.js")>()),
   resolveMSTeamsSendContext: state.context,
 }));
-vi.mock("o/plugin-sdk/outbound-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/outbound-media")>()),
+vi.mock("aurotrone/plugin-sdk/outbound-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/outbound-media")>()),
   loadOutboundMediaFromUrl: async () => ({
     buffer: Buffer.from("report"),
     contentType: "text/plain",
     fileName: "report.txt",
   }),
 }));
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMedia: async () => ({
     buffer: Buffer.from("report"),
     contentType: "text/plain",

@@ -15,17 +15,17 @@ export const WorkerWorkspaceGitHistorySchema = workerProtocolObject({
 });
 export type WorkerWorkspaceGitHistory = z.infer<typeof WorkerWorkspaceGitHistorySchema>;
 
-export const WORKER_RESULT_REF_PREFIX = "refs/o/worker-results";
-export const WORKER_RESULT_CANDIDATE_REF_PREFIX = "refs/o/worker-result-candidates";
-export const WORKER_RESULT_CLEANUP_REF_PREFIX = "refs/o/worker-result-cleanup";
+export const WORKER_RESULT_REF_PREFIX = "refs/aurotrone/worker-results";
+export const WORKER_RESULT_CANDIDATE_REF_PREFIX = "refs/aurotrone/worker-result-candidates";
+export const WORKER_RESULT_CLEANUP_REF_PREFIX = "refs/aurotrone/worker-result-cleanup";
 export const STAGED_RESULT_MESSAGE = "Aurotrone worker workspace result";
 
 export class WorkspaceStageCurrentPathError extends Error {
   readonly code = "WORKSPACE_STAGE_CURRENT_PATH_UNSAFE";
 }
 
-const BASE_REFRESH_REF_PREFIX = "refs/o/workspace-base-refresh";
-const BASE_REFRESH_REF = /^refs\/o\/workspace-base-refresh\/[a-f0-9]{64}$/u;
+const BASE_REFRESH_REF_PREFIX = "refs/aurotrone/workspace-base-refresh";
+const BASE_REFRESH_REF = /^refs\/aurotrone\/workspace-base-refresh\/[a-f0-9]{64}$/u;
 
 export function localWorkspaceBaseRefreshRef(identity: string): string {
   const ref = `${BASE_REFRESH_REF_PREFIX}/${identity}`;

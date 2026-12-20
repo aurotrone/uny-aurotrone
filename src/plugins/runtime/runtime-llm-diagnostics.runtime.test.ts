@@ -8,7 +8,7 @@ import {
 } from "../../agents/models-config-state.js";
 import { makeProviderModelFixture } from "../../agents/test-helpers/provider-model-fixture.js";
 import { createRuntimeLlmUsageFixture } from "../../agents/test-helpers/usage-fixtures.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   onTrustedInternalDiagnosticEvent,
   resetDiagnosticEventsForTest,
@@ -38,14 +38,14 @@ const cfg = {
       model: "openai/gpt-5.5",
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 const preparedModel = {
   async [Symbol.asyncDispose]() {},
   selection: {
     provider: "openai",
     modelId: "gpt-5.5",
-    agentDir: "/tmp/o-agent",
+    agentDir: "/tmp/aurotrone-agent",
   },
   model: makeProviderModelFixture<"openai-completions">({
     provider: "openai",
@@ -159,8 +159,8 @@ describe("runtime.llm.complete diagnostics", () => {
   });
 
   it("uses prices published by model preparation before finalizing usage", async () => {
-    const agentDir = path.join(tmpdir(), `o-plugin-completion-pricing-${process.pid}`);
-    const scopedConfig: OConfig = {
+    const agentDir = path.join(tmpdir(), `aurotrone-plugin-completion-pricing-${process.pid}`);
+    const scopedConfig: AurotroneConfig = {
       ...cfg,
       agents: { ...cfg.agents, entries: { main: { agentDir } } },
     };
@@ -223,7 +223,7 @@ describe("runtime.llm.complete diagnostics", () => {
         stopReason: "stop",
         usage: { input: 1_000, output: 500, cost },
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...cfg,
         ...(free
           ? {

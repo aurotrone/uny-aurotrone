@@ -1,5 +1,5 @@
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
-import { isLoopbackHost } from "o/plugin-sdk/gateway-runtime";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
 import type { ResolvedMattermostAccount } from "./accounts.js";
 import {
   fetchMattermostUserTeams,
@@ -8,7 +8,7 @@ import {
 } from "./client.js";
 import {
   prepareSkillCommandsForAgents,
-  type OConfig,
+  type AurotroneConfig,
   type RuntimeEnv,
 } from "./runtime-api.js";
 import {
@@ -25,7 +25,7 @@ import { activateSlashCommands } from "./slash-state.js";
 
 export async function registerMattermostMonitorSlashCommands(params: {
   client: MattermostClient;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   account: ResolvedMattermostAccount;
   baseUrl: string;

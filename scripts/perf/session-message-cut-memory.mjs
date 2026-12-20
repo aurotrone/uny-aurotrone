@@ -49,17 +49,17 @@ if (isMainThread) {
       },
     });
   }
-  const agent = await import("../../src/state/o-agent-db.js");
+  const agent = await import("../../src/state/aurotrone-agent-db.js");
   const { mutateSqliteSessionAtMessageInTransaction } =
     await import("../../src/config/sessions/session-accessor.sqlite-message-cut.js");
   const { readSessionEntryRow } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
   assert(!baseline || overridden);
   const options = { agentId: "main", path: path.join(root, "agent.sqlite"), env: process.env };
-  const database = agent.openOAgentDatabase(options);
+  const database = agent.openAurotroneAgentDatabase(options);
   const key = `agent:main:${workerData.key}`;
   const entry = readSessionEntryRow(database, key).entry;
   const rowsBefore = Number(
@@ -110,7 +110,7 @@ if (isMainThread) {
   let outcome;
   active = true;
   try {
-    agent.runOAgentWriteTransaction(() => {
+    agent.runAurotroneAgentWriteTransaction(() => {
       outcome = mutateSqliteSessionAtMessageInTransaction(
         database,
         { ...options, sessionKey: key },
@@ -185,7 +185,7 @@ if (isMainThread) {
     },
     [],
   );
-  await agent.closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

@@ -6,8 +6,8 @@ import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import {
   assertCanonicalOperatorApprovalKinds,
   repairOperatorApprovalSchema,
-} from "./o-state-db-operator-approval-migration.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-db-operator-approval-migration.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import { LEGACY_TWO_KIND_CREATE_SQL } from "./operator-approval-schema.test-support.js";
 
 function canonicalOperatorApprovalCreateSql(): string {

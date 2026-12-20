@@ -1,8 +1,8 @@
 import {
   getChannelStreamingConfigObject,
   resolveChannelStreamingNativeTransport,
-} from "o/plugin-sdk/channel-streaming-config";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-streaming-config";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function resolveSlackStreamingMode(
   params: { streamMode?: unknown; streaming?: unknown } = {},

@@ -1,6 +1,6 @@
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { captureCronJobConfigRevision } from "../config-revision.js";
 import { serializeCronLoadError } from "./load-error.js";
 import type { CronStoreWorkerOperations } from "./load-worker.types.js";
@@ -8,7 +8,7 @@ import { loadCronStoreFromDatabase } from "./load.kernel.js";
 import { requireCronStoreSelection, resolveCronStoreSelectionInDatabase } from "./paths.js";
 
 function resolveDefaultCronStoreKey(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   defaultStorePath?: string,
 ): string {
   return requireCronStoreSelection(
@@ -22,7 +22,7 @@ function resolveDefaultCronStoreKey(
 }
 
 export function loadMutableCronStoreInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   selectedStoreKey: string | undefined,
   defaultStorePath?: string,
   includeConfigRevisions?: boolean,
@@ -32,7 +32,7 @@ export function loadMutableCronStoreInWorker(
   try {
     const loaded = loadCronStoreFromDatabase(database.db, storeKey, {
       write: (operation, operationLabel) =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => operation(db),
           { database, env: getSqliteWorkerStateContext().environment },
           { operationLabel },

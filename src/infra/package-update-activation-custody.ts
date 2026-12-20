@@ -219,7 +219,7 @@ export function archivePackageActivationCustody(
       record.intent.replacementIdentity === descriptor.previous.identity &&
       record.publications.length === 0 &&
       path.dirname(stage) === path.dirname(anchor) &&
-      path.basename(stage).startsWith(".o.update-stage-") &&
+      path.basename(stage).startsWith(".aurotrone.update-stage-") &&
       descriptor.originalStageRoot ===
         path.join(stage, "lib/node_modules", path.basename(descriptor.authority.installKey)) &&
       fs.lstatSync(stage, { throwIfNoEntry: false })

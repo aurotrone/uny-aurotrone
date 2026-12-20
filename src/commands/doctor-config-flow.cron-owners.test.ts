@@ -20,18 +20,18 @@ import { mintCronStandingGrantLocked } from "../gateway/operator-approval-standi
 import * as sqliteSnapshot from "../infra/sqlite-snapshot.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { pruneAgentConfig } from "./agents.config.js";
 import {
   prepareDoctorContext,
@@ -39,11 +39,11 @@ import {
 } from "./doctor-config-flow.test-support.js";
 import { maybeRepairLegacyCronStore } from "./doctor/cron/index.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let storePath: string;
 const stops: Array<() => Promise<void>> = [];
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "doctor-cron-owner",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });
@@ -62,7 +62,7 @@ afterEach(async () => {
 });
 
 function sql(parts: TemplateStringsArray, ...values: SQLInputValue[]) {
-  const statement = openOStateDatabase().db.prepare(parts.join("?"));
+  const statement = openAurotroneStateDatabase().db.prepare(parts.join("?"));
   return {
     run: () => statement.run(...values),
     get: () => statement.get(...values),
@@ -71,7 +71,7 @@ function sql(parts: TemplateStringsArray, ...values: SQLInputValue[]) {
 }
 
 function storeKey(store = storePath) {
-  return resolveCronStoreKeyInDatabase(openOStateDatabase().db, store);
+  return resolveCronStoreKeyInDatabase(openAurotroneStateDatabase().db, store);
 }
 
 function sourceConfig(options: { store?: string; legacy?: boolean; markerless?: boolean } = {}) {
@@ -106,7 +106,7 @@ const saveJobs = (store: string, ...jobs: Partial<CronJob>[]) =>
   saveCronJobsStore(store, { version: 1, jobs: jobs.map(makeCronJob) });
 
 function rows() {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   return loadCronRows(db, resolveCronStoreKeyInDatabase(db, storePath));
 }
 
@@ -129,7 +129,7 @@ function backupRows(backupPath: string, verify = false) {
 }
 
 async function backups() {
-  const databasePath = openOStateDatabase().path;
+  const databasePath = openAurotroneStateDatabase().path;
   return (await fs.readdir(path.dirname(databasePath)))
     .filter(
       (name) =>
@@ -381,7 +381,7 @@ it.each([
   const oldWriterRecreation = entry === "health write";
   const retainedGrantGeneration = 40;
   if (oldWriterRecreation) {
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     sql`INSERT INTO operator_approvals (
              cursor_id, approval_id, resolution_ref, kind, status, presentation_json,
              reviewer_device_ids_json, audience_session_keys_json, runtime_epoch,
@@ -393,7 +393,7 @@ it.each([
       loadedCronStoreFromRows(rows()).store.jobs.find((job) => job.id === "historical"),
       "historical cron job",
     );
-    runOStateWriteTransaction((database) =>
+    runAurotroneStateWriteTransaction((database) =>
       mintCronStandingGrantLocked(database, {
         approvalId: "historical-approval",
         agentId: "ops",

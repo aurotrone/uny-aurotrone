@@ -417,7 +417,7 @@ it("shares broadcast compression by audience and window and packs small outputs"
       connect: {
         minProtocol: 3,
         maxProtocol: 3,
-        client: { id: "o-control-ui", version: "test", platform: "web", mode: "ui" },
+        client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "ui" },
         role: "operator",
         scopes: ["operator.admin"],
       },

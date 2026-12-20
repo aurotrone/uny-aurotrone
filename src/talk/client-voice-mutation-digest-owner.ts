@@ -4,7 +4,7 @@ import { resolveSessionStorePathForScope } from "../config/sessions/session-stor
 import { captureSessionStoreCandidateIdentities } from "../config/sessions/session-store-read-candidates.js";
 import { prepareSessionStoreCandidatesInWorker } from "../config/sessions/session-transcript-worker-resources.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildOutboundSessionContext } from "../infra/outbound/session-context.js";
 import { resolveSessionDeliveryTarget } from "../infra/outbound/targets-session.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../infra/sqlite-worker-contract.js";
@@ -335,7 +335,7 @@ export class ClientVoiceMutationDigestOwner<TContext> {
 }
 
 type MutationDigestContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   source: ClientVoiceSessionSource;
   delivery?: MutationDigestDelivery;
   conversation?: MutationDigestConversation;

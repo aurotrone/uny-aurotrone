@@ -12,7 +12,7 @@ export type RuntimeWorkerGeneration = {
 
 type GenerationScope = { generation?: RuntimeWorkerGeneration };
 const scope = resolveGlobalSingleton(
-  Symbol.for("o.runtimeWorkerGeneration"),
+  Symbol.for("aurotrone.runtimeWorkerGeneration"),
   () => new AsyncLocalStorage<GenerationScope>(),
 );
 export function captureRuntimeWorkerGenerationContext() {

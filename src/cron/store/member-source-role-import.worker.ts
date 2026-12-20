@@ -9,12 +9,12 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { resolveCronJobGrantDefinitionRevision } from "./job-config-codec.js";
 import { importLegacyCronMemberSources } from "./member-source-role-import.js";
@@ -22,11 +22,11 @@ import { rowToCronJob } from "./row-codec.js";
 import type { CronRuntimeWorkerOperations } from "./runtime-worker.types.js";
 
 export function importLegacyCronMemberSourcesInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.importLegacyMemberSources"]["input"],
 ): CronRuntimeWorkerOperations["cron.importLegacyMemberSources"]["output"] {
   requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const captured = operatorStandingGrantPublication.capture(db, () => importSources(db, input));
       const receipt = {

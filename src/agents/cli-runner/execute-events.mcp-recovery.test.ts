@@ -41,7 +41,7 @@ it("keeps a managed Claude MCP call alive through its enforced response timeout"
   });
   handlers.emitParsedToolUseStart({
     toolCallId: "open-call",
-    name: "mcp__o__remote_tool",
+    name: "mcp__aurotrone__remote_tool",
     kind: "mcp_tool_use",
     args: {},
   });

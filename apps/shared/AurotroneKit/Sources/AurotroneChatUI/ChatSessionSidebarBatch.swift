@@ -1,7 +1,7 @@
 #if os(macOS)
 import Foundation
 import Observation
-import OProtocol
+import AurotroneProtocol
 
 struct ChatSidebarSelection {
     var keys: Set<String> = []
@@ -10,7 +10,7 @@ struct ChatSidebarSelection {
     static func visibleRoots(
         in sections: [ChatSessionSidebarModel.Section],
         searching: Bool,
-        isCollapsed: (String) -> Bool) -> [OChatSessionEntry]
+        isCollapsed: (String) -> Bool) -> [AurotroneChatSessionEntry]
     {
         // ui/src/components/app-sidebar-session-projection.ts:278 excludes collapsed sections from action capture.
         sections.filter { !$0.id.hasPrefix("group:") || !isCollapsed($0.title ?? "") || searching }
@@ -39,7 +39,7 @@ final class ChatSidebarPinProfile {
     }
 
     func read(
-        _ connection: OSessionMenuConnection,
+        _ connection: AurotroneSessionMenuConnection,
         forDisplay: Bool = false) async throws -> [AnyCodable]
     {
         self.readRevision += 1
@@ -107,7 +107,7 @@ final class ChatSessionSidebarBatch {
     var restoreNotices: Set<ChatSidebarRestoreNotice> = []
     var pendingArchives: [String: UUID] = [:]
     var running = false
-    var pendingDelete: [OChatSessionEntry] = []
+    var pendingDelete: [AurotroneChatSessionEntry] = []
     private(set) var sidebarEntries: [String] = []
     private var writingPins = false
     var busy: Bool {
@@ -133,7 +133,7 @@ final class ChatSessionSidebarBatch {
         }
     }
 
-    func refreshPins(_ connection: OSessionMenuConnection) async throws {
+    func refreshPins(_ connection: AurotroneSessionMenuConnection) async throws {
         try Task.checkCancellation()
         guard !self.writingPins else { return }
         let scope = self.scope
@@ -172,13 +172,13 @@ final class ChatSessionSidebarBatch {
         let slots = entries.indices.filter { pinKey(entries[$0]) != nil }
         var sessions = slots.map { entries[$0] }
         guard let source = sessions.firstIndex(where: { pinKey($0) == key }) else {
-            throw OPersonalPinError.placementChanged
+            throw AurotronePersonalPinError.placementChanged
         }
         guard key != target else { return entries }
         let entry = sessions.remove(at: source)
         let destination = target.flatMap { target in sessions.firstIndex(where: { pinKey($0) == target }) }
         // Only a drop on the section itself means “at the end.” Do not reinterpret a stale row target.
-        guard target == nil || destination != nil else { throw OPersonalPinError.placementChanged }
+        guard target == nil || destination != nil else { throw AurotronePersonalPinError.placementChanged }
         sessions.insert(entry, at: destination.map { $0 + (after ? 1 : 0) } ?? sessions.count)
         var result = entries
         for (slot, value) in zip(slots, sessions) {
@@ -191,9 +191,9 @@ final class ChatSessionSidebarBatch {
         key: String,
         target: String?,
         after: Bool,
-        connection: OSessionMenuConnection) async throws
+        connection: AurotroneSessionMenuConnection) async throws
     {
-        guard connection.supportsPersonalPins else { throw OPersonalPinError.unsupportedGateway }
+        guard connection.supportsPersonalPins else { throw AurotronePersonalPinError.unsupportedGateway }
         guard !self.writingPins,
               connection.allows("users.prefs.set") else { throw CancellationError() }
         let scope = self.scope
@@ -243,8 +243,8 @@ final class ChatSessionSidebarBatch {
 
     static func allows(
         _ action: Action,
-        rows: [OChatSessionEntry],
-        connection: OSessionMenuConnection,
+        rows: [AurotroneChatSessionEntry],
+        connection: AurotroneSessionMenuConnection,
         method: String = "sessions.patchMany") -> Bool
     {
         if case .newGroup = action {
@@ -269,9 +269,9 @@ final class ChatSessionSidebarBatch {
 
     func run(
         _ action: Action,
-        rows: [OChatSessionEntry],
+        rows: [AurotroneChatSessionEntry],
         mainKey: String,
-        connection: OSessionMenuConnection) async -> [OChatSessionEntry]
+        connection: AurotroneSessionMenuConnection) async -> [AurotroneChatSessionEntry]
     {
         guard connection.isCurrent(), !Task.isCancelled else { return [] }
         self.errors = [:]
@@ -306,10 +306,10 @@ final class ChatSessionSidebarBatch {
                 return []
             }
             let result = await ChatSessionBatchMutationRunner
-                .run(keys: rows.map(OChatSessionSidebarData.identity)) { @MainActor identity in
-                    guard let row = rows.first(where: { OChatSessionSidebarData.identity($0) == identity })
+                .run(keys: rows.map(AurotroneChatSessionSidebarData.identity)) { @MainActor identity in
+                    guard let row = rows.first(where: { AurotroneChatSessionSidebarData.identity($0) == identity })
                     else { return }
-                    let data = try await connection.request(OChatGatewayRequests.sidebarBatchDelete(row))
+                    let data = try await connection.request(AurotroneChatGatewayRequests.sidebarBatchDelete(row))
                     let result = try JSONDecoder().decode(SessionsDeleteResult.self, from: data)
                     guard result.deleted else {
                         throw NSError(domain: "SidebarBatch", code: 1, userInfo: [NSLocalizedDescriptionKey:
@@ -324,7 +324,7 @@ final class ChatSessionSidebarBatch {
                 }
             guard connection.isCurrent() else { return [] }
             self.errors.merge(result.errorsByKey) { _, latest in latest }
-            return rows.filter { result.succeededKeys.contains(OChatSessionSidebarData.identity($0)) }
+            return rows.filter { result.succeededKeys.contains(AurotroneChatSessionSidebarData.identity($0)) }
         }
         // ui/src/components/session-organizer-operations.runtime.ts:202 ties archive outcomes to the connection.
         let pending = action == .archived(true) ? rows.compactMap { row in
@@ -349,8 +349,8 @@ final class ChatSessionSidebarBatch {
 
     private func createGroup(
         named name: String,
-        rows: [OChatSessionEntry],
-        connection: OSessionMenuConnection) async -> Bool
+        rows: [AurotroneChatSessionEntry],
+        connection: AurotroneSessionMenuConnection) async -> Bool
     {
         // ui/src/components/session-organizer-operations.runtime.ts:472: capture identities before
         // catalog creation; paging must not invalidate rows that the Gateway can still guard.
@@ -359,10 +359,10 @@ final class ChatSessionSidebarBatch {
             return false
         }
         do {
-            let current: OChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
+            let current: AurotroneChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
             if !current.groups.contains(where: { $0.name == name }) {
                 // ui/src/components/session-organizer-catalog.ts:32 leaves sectionOrder untouched.
-                let _: OChatSessionGroupsMutationResponse = try await connection.read("sessions.groups.put", [
+                let _: AurotroneChatSessionGroupsMutationResponse = try await connection.read("sessions.groups.put", [
                     "names": .init(current.groups.map(\.name) + [name]),
                 ])
             }
@@ -375,17 +375,17 @@ final class ChatSessionSidebarBatch {
     }
 
     func patch(
-        _ rows: [OChatSessionEntry],
+        _ rows: [AurotroneChatSessionEntry],
         action: Action,
-        connection: OSessionMenuConnection,
-        archived: (OChatSessionEntry, String) -> Void = { _, _ in }) async -> [OChatSessionEntry]
+        connection: AurotroneSessionMenuConnection,
+        archived: (AurotroneChatSessionEntry, String) -> Void = { _, _ in }) async -> [AurotroneChatSessionEntry]
     {
         struct Response: Decodable { let outcomes: [Outcome] }
-        var successful: [OChatSessionEntry] = []
+        var successful: [AurotroneChatSessionEntry] = []
         var errors: [String: String] = [:]
         // ui/src/components/session-organizer-batch-mutations.ts:129 and sessions-patch.ts:9:
         // sequential chunks retain earlier successes when a later request fails.
-        func requestsUndo(_ row: OChatSessionEntry) -> Bool {
+        func requestsUndo(_ row: AurotroneChatSessionEntry) -> Bool {
             action == .archived(true) && connection.requestsArchiveUndo(for: row)
         }
         var remaining = rows[...]
@@ -397,7 +397,7 @@ final class ChatSessionSidebarBatch {
             var fields = action.patch
             if requestUndo { fields["requestArchiveUndo"] = .init(true) }
             do {
-                let data = try await connection.request(OChatGatewayRequests.sidebarBatchPatch(
+                let data = try await connection.request(AurotroneChatGatewayRequests.sidebarBatchPatch(
                     Array(chunk),
                     patch: fields))
                 let response = try JSONDecoder().decode(Response.self, from: data)
@@ -405,10 +405,10 @@ final class ChatSessionSidebarBatch {
                       zip(chunk, response.outcomes).allSatisfy({ row, outcome in
                           guard row.key == outcome.key else { return false }
                           guard requestUndo else { return true }
-                          let expected = OChatSessionKey.agentID(from: row.key) ?? row.agentId
+                          let expected = AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId
                           return outcome
                               .agentId == expected ||
-                              (outcome.agentId == nil && OChatSessionKey.agentID(from: row.key) != nil)
+                              (outcome.agentId == nil && AurotroneChatSessionKey.agentID(from: row.key) != nil)
                       })
                 else {
                     throw CocoaError(.coderReadCorrupt)
@@ -420,14 +420,14 @@ final class ChatSessionSidebarBatch {
                             archived(row, token)
                         }
                     } else {
-                        errors[OChatSessionSidebarData.identity(row)] = outcome.error?
+                        errors[AurotroneChatSessionSidebarData.identity(row)] = outcome.error?
                             .message ?? String(localized: "The thread operation failed.")
                     }
                 }
             } catch {
                 guard connection.isCurrent(), !Task.isCancelled else { return [] }
                 for row in remaining {
-                    errors[OChatSessionSidebarData.identity(row)] = error.localizedDescription
+                    errors[AurotroneChatSessionSidebarData.identity(row)] = error.localizedDescription
                 }
                 break
             }
@@ -438,9 +438,9 @@ final class ChatSessionSidebarBatch {
         return successful
     }
 
-    private func fail(_ rows: [OChatSessionEntry], _ message: String) {
+    private func fail(_ rows: [AurotroneChatSessionEntry], _ message: String) {
         for row in rows {
-            self.errors[OChatSessionSidebarData.identity(row)] = message
+            self.errors[AurotroneChatSessionSidebarData.identity(row)] = message
         }
     }
 
@@ -452,15 +452,15 @@ final class ChatSessionSidebarBatch {
     }
 
     static func drop(
-        _ row: OChatSessionEntry,
+        _ row: AurotroneChatSessionEntry,
         section: String,
-        target: OChatSessionEntry? = nil,
+        target: AurotroneChatSessionEntry? = nil,
         now: Date = .now) -> Drop?
     {
         if section == "pinned" {
             // ui/src/components/session-organizer.ts handleSidebarZoneDrop consumes self-drops before bubbling.
-            if let target, OChatSessionSidebarData.identity(row) ==
-                OChatSessionSidebarData.identity(target)
+            if let target, AurotroneChatSessionSidebarData.identity(row) ==
+                AurotroneChatSessionSidebarData.identity(target)
             {
                 return .selfDrop
             }
@@ -469,8 +469,8 @@ final class ChatSessionSidebarBatch {
                 return .mutation(nil)
             }
             guard let target else { return .mutation(["pinned": .init(true)]) }
-            func canonical(_ row: OChatSessionEntry) -> String {
-                OChatSessionTarget.resolve(
+            func canonical(_ row: AurotroneChatSessionEntry) -> String {
+                AurotroneChatSessionTarget.resolve(
                     row.key, selectedAgentID: row.agentId, policy: .scopeBareKeysToSelectedAgent).sessionKey
             }
             return .insert(key: canonical(row), target: canonical(target))
@@ -524,9 +524,9 @@ final class ChatSessionSidebarBatch {
         _ source: String,
         to target: String,
         after: Bool,
-        connection: OSessionMenuConnection) async throws -> OChatSessionGroupsResponse
+        connection: AurotroneSessionMenuConnection) async throws -> AurotroneChatSessionGroupsResponse
     {
-        let current: OChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
+        let current: AurotroneChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
         var order = Self.orderedSections(current.sectionOrder ?? [], groups: current.groups.map(\.name))
         let source = Self.sectionToken(source)
         let target = Self.sectionToken(target)

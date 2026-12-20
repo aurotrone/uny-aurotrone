@@ -1,5 +1,5 @@
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
 import UIKit
 @testable import Aurotrone

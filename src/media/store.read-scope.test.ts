@@ -14,9 +14,9 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import * as workerMutationAuthority from "../infra/worker-mutation-authority.js";
 import { withChannelReadAuthority } from "../shared/channel-read-authority.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { saveRemoteMedia } from "./fetch.js";
 import { mediaNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import { saveMediaBuffer, saveMediaSource, saveMediaStream } from "./store.js";
@@ -55,7 +55,7 @@ function revocableRead(message = "Session media authority changed") {
     run: <T>(operation: () => Promise<T>) => withChannelReadAuthority(assertCurrent, operation),
   };
 }
-async function mediaFixture(state: OTestState, subdir: string, prepare: boolean) {
+async function mediaFixture(state: AurotroneTestState, subdir: string, prepare: boolean) {
   const dir = state.statePath("media", subdir);
   if (prepare) {
     await fs.mkdir(dir, { recursive: true });
@@ -84,9 +84,9 @@ function observeOpen(
 }
 
 describe("read-owned media publication", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   aroundEach((runTest) =>
-    withOTestState({ layout: "state-only" }, async (current) => {
+    withAurotroneTestState({ layout: "state-only" }, async (current) => {
       state = current;
       await runTest();
     }),

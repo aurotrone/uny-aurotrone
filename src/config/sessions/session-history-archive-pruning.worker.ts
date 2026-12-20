@@ -5,17 +5,17 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { readSqliteFreePageCount } from "../../infra/sqlite-wal-reclamation.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { readReferencedSessionIds } from "./session-accessor.sqlite-references.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import type {
@@ -27,7 +27,7 @@ import type {
 } from "./session-history-archive-pruning.types.js";
 
 export function readSessionArchivePruningInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   limit = 1,
   offset = 0,
   createdBefore?: number,
@@ -71,9 +71,9 @@ export function readSessionArchivePruningInWorker(
 ): SessionArchivePruningSnapshot {
   const identity = `file:${request.expectedIdentity.physicalIdentity}`;
   assertExistingDatabaseIdentity(request.database.path, identity);
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => {
-      const current = readOAgentDatabaseIdentity(database);
+      const current = readAurotroneAgentDatabaseIdentity(database);
       if (
         current.identity !== request.expectedIdentity.physicalIdentity ||
         current.filename !== request.expectedIdentity.nativeLocation
@@ -98,12 +98,12 @@ export function readSessionArchivePruningInWorker(
 }
 
 export function pruneSessionArchivesByRetentionInDatabase(
-  database: OAgentDatabase,
-  options: OAgentDatabaseOptions,
+  database: AurotroneAgentDatabase,
+  options: AurotroneAgentDatabaseOptions,
   input: SessionArchiveRetentionDelete,
   admit: (stage: "transaction" | "commit") => void,
 ): number {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (transactionDb) => {
       if (transactionDb.db !== database.db) {
         throw new Error("SQLite archive pruning lost its database owner");
@@ -192,12 +192,12 @@ function removeLegacyArchiveFile(
 }
 
 export function removeLegacySessionArchiveInDatabase(
-  database: OAgentDatabase,
-  options: OAgentDatabaseOptions,
+  database: AurotroneAgentDatabase,
+  options: AurotroneAgentDatabaseOptions,
   filePath: string,
   admit: (stage: "transaction" | "commit") => void,
 ): SessionLegacyArchiveRemovalResult {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (transactionDb) => {
       if (transactionDb.db !== database.db) {
         throw new Error("SQLite archive pruning lost its database owner");
@@ -226,12 +226,12 @@ export function removeLegacySessionArchiveInDatabase(
 }
 
 export function deletePublishedSessionArchiveInDatabase(
-  database: OAgentDatabase,
-  options: OAgentDatabaseOptions,
+  database: AurotroneAgentDatabase,
+  options: AurotroneAgentDatabaseOptions,
   row: PublishedSessionTranscriptArchive,
   admit: (stage: "transaction" | "commit") => void,
 ): void {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (transactionDb) => {
       if (transactionDb.db !== database.db) {
         throw new Error("SQLite archive pruning lost its database owner");

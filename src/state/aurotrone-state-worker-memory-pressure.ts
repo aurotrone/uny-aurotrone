@@ -1,6 +1,6 @@
 import { channel } from "node:diagnostics_channel";
 
-const memoryPressure = channel("o.memory.critical");
+const memoryPressure = channel("aurotrone.memory.critical");
 
 export function createStateWorkerMemoryPressureSubscription(
   hasCustody: () => boolean,

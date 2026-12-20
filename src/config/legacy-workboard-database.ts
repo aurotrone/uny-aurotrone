@@ -8,13 +8,13 @@ import { resolveConfigEnvVars } from "./env-substitution.js";
 import { applyMergePatch } from "./merge-patch.js";
 import { resolveStateDir } from "./state-dir.js";
 import type { ConfigFileSnapshot } from "./types.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const log = createSubsystemLogger("config");
 
 export function projectLegacyWorkboardWrite(
   snapshot: Pick<ConfigFileSnapshot, "authoredConfig" | "sourceConfig" | "parsed">,
-  next: OConfig,
+  next: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): unknown {
   const authored = snapshot.authoredConfig ?? snapshot.sourceConfig;
@@ -26,9 +26,9 @@ export function projectLegacyWorkboardWrite(
 }
 
 export function normalizeLegacyWorkboardDatabaseConfig(
-  raw: OConfig,
+  raw: AurotroneConfig,
   env: NodeJS.ProcessEnv,
-): OConfig;
+): AurotroneConfig;
 export function normalizeLegacyWorkboardDatabaseConfig(
   raw: unknown,
   env: NodeJS.ProcessEnv,
@@ -48,7 +48,7 @@ export function normalizeLegacyWorkboardDatabaseConfig(
     return raw;
   }
   const stateDir = resolveStateDir(env);
-  const statePath = path.join(stateDir, "state/o.sqlite");
+  const statePath = path.join(stateDir, "state/aurotrone.sqlite");
   const workboardPath = path.join(stateDir, "plugins/workboard/workboard.sqlite");
   if (!fs.existsSync(statePath) || !fs.existsSync(workboardPath)) {
     return raw;

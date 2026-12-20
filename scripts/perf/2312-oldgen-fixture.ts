@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { parseSkillFrontmatter } from "../../src/skills/loading/frontmatter.js";
 
 export async function seedOldGenerationFixture(stateDir: string, env: NodeJS.ProcessEnv) {
   const configPath = path.join(stateDir, "aurotrone.json");
-  const config: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+  const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
   const entries = Object.entries(config.agents?.entries ?? {});
   const now = JSON.parse(readFileSync(path.join(stateDir, "team-shape-summary.json"), "utf8")).now;
   const shared = path.join(stateDir, "synthetic-skills");
@@ -53,7 +53,7 @@ export async function seedOldGenerationFixture(stateDir: string, env: NodeJS.Pro
   const databaseBytes: number[] = [];
   try {
     process.env = { ...env };
-    const owner = await import("../../src/state/o-agent-db.js");
+    const owner = await import("../../src/state/aurotrone-agent-db.js");
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
     for (const [agentId, agent] of entries) {
@@ -67,8 +67,8 @@ export async function seedOldGenerationFixture(stateDir: string, env: NodeJS.Pro
         `Synthetic quasar catalog guide for ${agentId}`,
       );
       if (agentId !== "main") {
-        const database = owner.openOAgentDatabase({ agentId, env });
-        owner.runOAgentWriteTransaction(
+        const database = owner.openAurotroneAgentDatabase({ agentId, env });
+        owner.runAurotroneAgentWriteTransaction(
           (db) => {
             for (let index = 0; index < 8; index++) {
               writeSessionEntry(db, `agent:${agentId}:synthetic-${index}`, {
@@ -85,7 +85,7 @@ export async function seedOldGenerationFixture(stateDir: string, env: NodeJS.Pro
         );
         database.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
         databaseBytes.push(statSync(database.path).size);
-        await owner.closeOAgentDatabasesAsync();
+        await owner.closeAurotroneAgentDatabasesAsync();
       }
     }
   } finally {

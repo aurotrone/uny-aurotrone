@@ -8,7 +8,7 @@ import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getPluginRegistryState } from "../plugins/runtime-state.js";
 import type { SessionCatalogProvider, SessionUpstreamProbe } from "../plugins/session-catalog.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import { isSessionRunActive } from "./session-controller.queries.js";
 import {
   recordSessionHumanDirectMessage,
@@ -24,7 +24,7 @@ const SESSION_UPSTREAM_MISSING_THRESHOLD = 3;
 
 const log = createSubsystemLogger("sessions/upstream-monitor");
 
-type SessionUpstreamMonitorOptions = OStateDatabaseOptions & {
+type SessionUpstreamMonitorOptions = AurotroneStateDatabaseOptions & {
   providers?: readonly SessionCatalogProvider[];
   now?: () => number;
   signal?: AbortSignal;
@@ -354,6 +354,6 @@ export function startSessionUpstreamMonitor(
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.sessionUpstreamMonitorTestApi")
+    Symbol.for("aurotrone.sessionUpstreamMonitorTestApi")
   ] = { runSessionUpstreamMonitorTick };
 }

@@ -14,7 +14,7 @@ import {
   SEALED_NPM_PREFLIGHT_SCHEMA,
   validatePreparedCorePackages,
 } from "../npm-prepared-bundle.mjs";
-import { validateNpmPreflightDistTag } from "../o-npm-extended-stable-release.mjs";
+import { validateNpmPreflightDistTag } from "../aurotrone-npm-extended-stable-release.mjs";
 import { validatePluginSdkApiReleaseEvidence } from "../plugin-sdk-api-release-evidence.mjs";
 import { createReleaseEvidenceClient } from "../release-ci-summary.mjs";
 import {
@@ -107,7 +107,7 @@ function verifyPreflightCorePackages(
     const packagePath = `${policy.path}/package.json`;
     const pkg = sourcePaths.has(packagePath) ? readPackage(packagePath) : undefined;
     const release =
-      isRecord(pkg?.aurotrone) && isRecord(pkg.o.release) ? pkg.o.release : undefined;
+      isRecord(pkg?.aurotrone) && isRecord(pkg.aurotrone.release) ? pkg.aurotrone.release : undefined;
     const required = policy.dependency
       ? Boolean(dependencies[policy.dependency])
       : release?.publishToNpm === true;

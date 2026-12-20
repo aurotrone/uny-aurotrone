@@ -87,7 +87,7 @@ async function startBasePathProxy(upstreamBaseUrl: string) {
         body = Buffer.from(
           body
             .toString("utf8")
-            .replace("<html", `<html data-o-control-ui-base-path="${basePath}"`),
+            .replace("<html", `<html data-aurotrone-control-ui-base-path="${basePath}"`),
         );
       }
       response.end(body);
@@ -127,8 +127,8 @@ suite.define(() => {
         url.searchParams.set("gatewayUrl", target);
         await page.goto(url.href);
 
-        const confirmation = page.locator("o-gateway-url-confirmation");
-        await waitForConfirmModal(page, confirmation.locator("o-modal-dialog"));
+        const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+        await waitForConfirmModal(page, confirmation.locator("aurotrone-modal-dialog"));
         const note = confirmation.locator(".gateway-switch__note");
         await expectBrowser(note).toBeVisible();
         await expectBrowser(note).toContainText(host, { useInnerText: true });
@@ -166,8 +166,8 @@ suite.define(() => {
         const response = await page.goto(url.href, { waitUntil: "domcontentloaded" });
         expect(response?.status()).toBe(200);
 
-        const confirmation = page.locator("o-gateway-url-confirmation");
-        await waitForConfirmModal(page, confirmation.locator("o-modal-dialog"));
+        const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+        await waitForConfirmModal(page, confirmation.locator("aurotrone-modal-dialog"));
         await confirmation.getByText(explicitGatewayUrl, { exact: true }).waitFor();
         expect(await confirmation.getByText(explicitGatewayUrl, { exact: true }).count()).toBe(1);
         await confirmation
@@ -175,13 +175,13 @@ suite.define(() => {
           .click();
 
         await gateway.waitForRequest("connect");
-        await page.locator("o-app-shell").waitFor();
-        await page.locator("o-chat-page").waitFor();
+        await page.locator("aurotrone-app-shell").waitFor();
+        await page.locator("aurotrone-chat-page").waitFor();
 
         expect(new URL(page.url()).pathname).toBe(`${basePath}/chat/main`);
         expect(new URL(page.url()).hash).toBe("");
         expect((await gateway.getSocketUrls()).at(-1)).toBe(explicitGatewayUrl);
-        expect(await page.locator("html").getAttribute("data-o-control-ui-base-path")).toBe(
+        expect(await page.locator("html").getAttribute("data-aurotrone-control-ui-base-path")).toBe(
           basePath,
         );
 

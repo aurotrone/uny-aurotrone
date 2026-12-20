@@ -206,7 +206,7 @@ suite.define(() => {
         const refreshReads = (await gateway.getRequests("config.get")).length;
         await gateway.deferNext("config.get");
         await gateway.resolveDeferred("config.set");
-        const indicator = page.locator("o-settings-save-indicator");
+        const indicator = page.locator("aurotrone-settings-save-indicator");
         await expect(indicator).toContainText("Saved");
         await gateway.waitForRequest("config.get", { after: refreshReads });
         await gateway.resolveDeferred("config.get");

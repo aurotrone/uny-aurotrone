@@ -1,9 +1,9 @@
 import { assert, describe, expect, it } from "vitest";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { validateConfigObject } from "./validation.js";
 
 const dockerEnv = { env: { SYNTHETIC_VALUE: "synthetic-first\nsynthetic-second" } };
-const validateAgents = (agents: OConfig["agents"]) => validateConfigObject({ agents });
+const validateAgents = (agents: AurotroneConfig["agents"]) => validateConfigObject({ agents });
 
 describe("sandbox container environment validation", () => {
   it.each([

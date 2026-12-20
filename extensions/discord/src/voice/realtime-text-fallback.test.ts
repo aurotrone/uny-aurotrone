@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { vi } from "vitest";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
@@ -34,7 +34,7 @@ defineDiscordVoiceTests((h) => {
         Promise.resolve(
           bridgeParams.onToolCall!(
             {
-              name: "o_agent_consult",
+              name: "aurotrone_agent_consult",
               callId,
               itemId: callId,
               args: { question: "Check the ticket." },

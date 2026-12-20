@@ -9,8 +9,8 @@ import {
   runSqliteReadOperationSync,
 } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import {
   readQualifiedSessionEntryRow,
   readSessionKeyBySessionIdInDatabase,
@@ -359,7 +359,7 @@ export function applySessionTurn<T>(
                 authority:
                   input.custody?.preparedAuthority &&
                   input.custody.databasePath ===
-                    (readOAgentDatabaseIdentity(database).canonicalPath || database.path)
+                    (readAurotroneAgentDatabaseIdentity(database).canonicalPath || database.path)
                     ? readSessionPendingInputAuthorityFacts(
                         database,
                         input.custody.sessionKey,

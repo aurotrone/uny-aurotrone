@@ -3,12 +3,12 @@ import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record
 import { resolveConfigEnvVars } from "../config/env-substitution.js";
 import { resolveConfigIncludes, resolveConfigIncludesForTopLevelKey } from "../config/includes.js";
 import { resolveConfigPath, resolveIncludeRoots } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { parseJsonWithJson5Fallback } from "../utils/parse-json-compat.js";
 import { APPLIED_LOGGING_CONFIG_UNOWNED, loggingState } from "./state.js";
 
-type LoggingConfig = NonNullable<OConfig["logging"]>;
+type LoggingConfig = NonNullable<AurotroneConfig["logging"]>;
 
 let cachedLoggingConfig:
   | {

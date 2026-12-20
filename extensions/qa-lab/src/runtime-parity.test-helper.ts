@@ -1,7 +1,7 @@
 import path from "node:path";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { appendSqliteTrajectoryRuntimeEvents } from "o/plugin-sdk/sqlite-runtime-testing";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { appendSqliteTrajectoryRuntimeEvents } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
 export function createRuntimeParityTranscriptHarness() {
@@ -19,7 +19,7 @@ export function createRuntimeParityTranscriptHarness() {
     }>;
     updatedAt?: number;
   }) {
-    const tempRoot = params.tempRoot ?? (await tempDirs.makeTempDir("o-qa-runtime-parity-"));
+    const tempRoot = params.tempRoot ?? (await tempDirs.makeTempDir("aurotrone-qa-runtime-parity-"));
     const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(tempRoot, "state") };
     const storePath = resolveStorePath(undefined, { agentId: "qa", env });
     await upsertSessionEntry({
@@ -50,7 +50,7 @@ export function createRuntimeParityTranscriptHarness() {
       appendSqliteTrajectoryRuntimeEvents(
         { agentId: "qa", env, sessionId: params.sessionId, storePath },
         params.trajectoryEvents.map((event, index) => ({
-          traceSchema: "o-trajectory",
+          traceSchema: "aurotrone-trajectory",
           schemaVersion: 1,
           traceId: params.sessionId,
           source: "runtime",

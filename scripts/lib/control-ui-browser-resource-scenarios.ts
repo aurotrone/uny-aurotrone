@@ -13,7 +13,7 @@ import type { ControlUiResourceCounts } from "./control-ui-resource-counts.ts";
 
 const sessionKeys = ["agent:main:interaction-a", "agent:main:interaction-b"] as const;
 const activePane = ".chat-pane-cache__pane--active";
-const cardSelector = "o-browser-dashboard-widget";
+const cardSelector = "aurotrone-browser-dashboard-widget";
 const cardCount = 100;
 const screenshot =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=";
@@ -146,7 +146,7 @@ async function installSyntheticNativeBrowser(page: Page) {
       window.dispatchEvent(new CustomEvent("aurotrone:native-browser-state", { detail: state }));
     }
     Reflect.set(window, "__AUROTRONE_NATIVE_BROWSER__", state);
-    Reflect.set(window, "__oSyntheticNativeBrowser", {
+    Reflect.set(window, "__aurotroneSyntheticNativeBrowser", {
       snapshot: () =>
         structuredClone({
           state,
@@ -162,7 +162,7 @@ async function installSyntheticNativeBrowser(page: Page) {
       configurable: true,
       value: {
         messageHandlers: {
-          oBrowser: {
+          aurotroneBrowser: {
             async postMessage(message: NativeBrowserMessage) {
               if (message.type === "present") {
                 presentCalls++;
@@ -203,7 +203,7 @@ async function installSyntheticNativeBrowser(page: Page) {
 
 async function setupBrowserResources(page: Page) {
   await installSyntheticNativeBrowser(page);
-  await page.route("**/__o__/assistant-media?*", async (route) => {
+  await page.route("**/__aurotrone__/assistant-media?*", async (route) => {
     const path = new URL(route.request().url()).searchParams.get("source");
     if (path?.startsWith(mediaPrefix) && /^\d+\.png$/.test(path.slice(mediaPrefix.length))) {
       await route.fulfill({ contentType: "image/png", body: Buffer.from(screenshot, "base64") });
@@ -219,23 +219,23 @@ async function browserSnapshot(page: Page): Promise<InteractionEvidence> {
       // SAFETY: setup installs this transport before the app mounts; resource instrumentation is optional.
       const fixture = Reflect.get(
         window,
-        "__oSyntheticNativeBrowser",
+        "__aurotroneSyntheticNativeBrowser",
       ) as NativeFixtureControls;
-      const resourceReader = Reflect.get(window, "oResourceCounts") as
+      const resourceReader = Reflect.get(window, "aurotroneResourceCounts") as
         | (() => ControlUiResourceCounts)
         | undefined;
       const resource = resourceReader?.();
       const native = fixture.snapshot();
       const cards = [...document.querySelectorAll(selector)];
-      const panels = [...document.querySelectorAll("o-browser-panel")];
+      const panels = [...document.querySelectorAll("aurotrone-browser-panel")];
       const activeCards = cards.filter((card) => {
-        const cell = card.closest("o-board-widget-cell");
+        const cell = card.closest("aurotrone-board-widget-cell");
         return cell && !cell.hasAttribute("hidden") && !cell.hasAttribute("inert");
       });
       const mismatchedTargets = cards.filter((card) => {
         const name = card.closest("[data-widget-name]")?.getAttribute("data-widget-name");
         const index = Number(name?.replace("browser-resource-", ""));
-        const panel = card.querySelector("o-browser-panel");
+        const panel = card.querySelector("aurotrone-browser-panel");
         return (
           !Number.isInteger(index) ||
           index < 0 ||
@@ -441,7 +441,7 @@ export function createBrowserResourceScenarios(
         await page.evaluate(() => {
           const fixture = Reflect.get(
             window,
-            "__oSyntheticNativeBrowser",
+            "__aurotroneSyntheticNativeBrowser",
           ) as NativeFixtureControls;
           fixture.publish();
         });
@@ -500,7 +500,7 @@ export function createBrowserResourceScenarios(
         await page.waitForFunction(() => {
           const fixture = Reflect.get(
             window,
-            "__oSyntheticNativeBrowser",
+            "__aurotroneSyntheticNativeBrowser",
           ) as NativeFixtureControls;
           const state = fixture.snapshot().state;
           return (
@@ -514,14 +514,14 @@ export function createBrowserResourceScenarios(
           );
         });
         const scope = await page
-          .locator(`${activePane} o-browser-panel[data-native-browser-scope]`)
+          .locator(`${activePane} aurotrone-browser-panel[data-native-browser-scope]`)
           .getAttribute("data-native-browser-scope");
         await deps.switchSession(page, 1);
         await assertNativeGeometry(page);
         await deps.switchSession(page, 0);
         await assertNativeGeometry(page);
         const retainedScope = await page
-          .locator(`${activePane} o-browser-panel[data-native-browser-scope]`)
+          .locator(`${activePane} aurotrone-browser-panel[data-native-browser-scope]`)
           .getAttribute("data-native-browser-scope");
         if (!scope || scope !== retainedScope) {
           throw new Error("Session return replaced the retained native presentation scope");
@@ -529,7 +529,7 @@ export function createBrowserResourceScenarios(
         await page.evaluate(() => {
           const fixture = Reflect.get(
             window,
-            "__oSyntheticNativeBrowser",
+            "__aurotroneSyntheticNativeBrowser",
           ) as NativeFixtureControls;
           fixture.publish();
         });
@@ -580,10 +580,10 @@ async function assertNativeGeometry(page: Page) {
   await page.waitForFunction((paneSelector) => {
     const fixture = Reflect.get(
       window,
-      "__oSyntheticNativeBrowser",
+      "__aurotroneSyntheticNativeBrowser",
     ) as NativeFixtureControls;
     const active = document.querySelector(
-      `${paneSelector} o-browser-panel[data-native-browser-scope]`,
+      `${paneSelector} aurotrone-browser-panel[data-native-browser-scope]`,
     );
     const stage = active?.querySelector(".bp-stage--native");
     if (!active || !stage) {

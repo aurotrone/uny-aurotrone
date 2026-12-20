@@ -2,7 +2,7 @@ import type { AdmittedRunOperatorAuthority } from "../../agents/admitted-run-con
 import type { SessionAdmissionDatabaseClaim } from "../../config/sessions/session-accessor.sqlite-entry-admission.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { TypingMode } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayContextResolver } from "../../gateway/server-methods/types.js";
 import type {
   ReplyOperation,
@@ -10,7 +10,7 @@ import type {
   SessionControllerMailboxClaim,
 } from "../../sessions/session-controller.contracts.js";
 import type { SessionEffectRef } from "../../sessions/session-controller.lifecycle.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
 import type { ReplyPayload } from "../types.js";
 import type { InternalGetReplyOptions } from "./get-reply.types.js";
 import type { InternalFollowupRun } from "./queue/types.js";
@@ -84,7 +84,7 @@ export type AdmittedFollowupTurn = {
   readonly runId: string;
   queued: InternalFollowupRun;
   operation: ReplyOperation;
-  config: OConfig;
+  config: AurotroneConfig;
   session: FollowupSessionOwner;
   sessionStore?: Record<string, SessionEntry>;
   sendPolicy: "allow" | "deny";
@@ -104,7 +104,7 @@ export type PrepareReplyAgentTurnParams<TConfigured> = {
   rotationEvidence?: ReturnType<typeof createReplyTurnRotationEvidence>;
   claimSource?: () => Promise<SessionControllerMailboxClaim | undefined>;
   onOperationOwned?: (operation: ReplyOperation) => boolean | void;
-  configure?: (config: OConfig) => Promise<TConfigured> | TConfigured;
+  configure?: (config: AurotroneConfig) => Promise<TConfigured> | TConfigured;
   signalRunStart?: (turn?: AdmittedFollowupTurn) => Promise<void>;
 };
 

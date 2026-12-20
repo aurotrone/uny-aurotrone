@@ -1,4 +1,4 @@
-import { escapeHtml } from "o/plugin-sdk/text-utility-runtime";
+import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { GITHUB_ITEM_KINDS } from "../github-item-kinds.js";
 import type { GithubCounts, PersonReport } from "../types.js";
 

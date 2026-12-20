@@ -1,13 +1,13 @@
 import { EventEmitter } from "node:events";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { projectChannelCommandText } from "o/plugin-sdk/channel-inbound";
+import { projectChannelCommandText } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { API, Message } from "./zca-client.js";
 
@@ -63,7 +63,7 @@ function groupApi(groupId: string, name: string) {
 }
 
 async function withStoredSession<T>(profile: string, api: API, run: () => Promise<T>): Promise<T> {
-  const stateDir = tempDirs.make("o-zalouser-message-");
+  const stateDir = tempDirs.make("aurotrone-zalouser-message-");
   await saveStoredZaloCredentials(
     profile,
     {

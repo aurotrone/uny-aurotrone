@@ -9,7 +9,7 @@ read_when:
 
 An **agent runtime** owns one prepared model loop: it receives the prompt,
 drives model output, handles native tool calls, and returns the finished turn
-to O.
+to Aurotrone.
 
 Runtimes are easy to confuse with providers because both show up near model
 configuration. They are different layers:
@@ -19,7 +19,7 @@ configuration. They are different layers:
 | Provider      | `anthropic`, `github-copilot`, `openai`              | How Aurotrone authenticates, discovers models, and names model refs. |
 | Model         | `claude-opus-4-6`, `gpt-6-astra`                     | The model selected for the agent turn.                              |
 | Agent runtime | `claude-cli`, `codex`, `copilot`, `muse`, `aurotrone` | The low-level loop or backend that executes the prepared turn.      |
-| Channel       | Discord, Slack, Telegram, WhatsApp                   | Where messages enter and leave O.                            |
+| Channel       | Discord, Slack, Telegram, WhatsApp                   | Where messages enter and leave Aurotrone.                            |
 
 A **harness** is the implementation that provides an agent runtime (code
 term). For example, the bundled Codex harness implements the `codex` runtime.
@@ -290,8 +290,8 @@ it supports:
 | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Who owns the model loop?               | Determines where retries, tool continuation, and final answer decisions happen.                   |
 | Who owns primary thread history?       | Determines whether Aurotrone can edit history or only mirror it.                                   |
-| Do Aurotrone dynamic tools work?        | Messaging, sessions, cron, and O-owned tools rely on this.                                 |
-| Do dynamic tool hooks work?            | Plugins expect `before_tool_call`, `after_tool_call`, and middleware around O-owned tools. |
+| Do Aurotrone dynamic tools work?        | Messaging, sessions, cron, and Aurotrone-owned tools rely on this.                                 |
+| Do dynamic tool hooks work?            | Plugins expect `before_tool_call`, `after_tool_call`, and middleware around Aurotrone-owned tools. |
 | Do native tool hooks work?             | Shell, patch, and runtime-owned tools need native hook support for policy and observation.        |
 | Does the context engine lifecycle run? | Memory and context plugins depend on assemble, ingest, after-turn, and compaction lifecycle.      |
 | What compaction data is exposed?       | Some plugins only need notifications; others need kept/dropped metadata.                          |

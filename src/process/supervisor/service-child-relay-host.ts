@@ -90,7 +90,7 @@ export async function createServiceChildRelayAdapter(
     throw new Error(
       "The job did not start because this build cannot track every process it launches. " +
         "Install and start the full Aurotrone Gateway on Linux, then retry the job there. " +
-        "Learn more at https://docs.o.ai/platforms/linux#cli-and-ssh-alternative",
+        "Learn more at https://docs.aurotrone.ai/platforms/linux#cli-and-ssh-alternative",
     );
   }
   assertServiceChildSpawn(params);

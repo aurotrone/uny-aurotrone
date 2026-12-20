@@ -96,7 +96,7 @@ export async function measureCodeModeMaintenance(options: Options) {
     : await mkdtemp(path.resolve(".local/maintenance-store-"));
   const manifestPath = path.join(root, "maintenance-fixture.json");
   const manifest = {
-    format: "o-transcript-maintenance-v3",
+    format: "aurotrone-transcript-maintenance-v3",
     history: options.history,
     payload: options.payload,
     events: options.events,
@@ -197,7 +197,7 @@ export async function measureCodeModeMaintenance(options: Options) {
       checkpoint?: SessionTranscriptMaintenanceCheckpoint,
     ): SessionTranscriptMaintenanceRead =>
       options.variant === "baseline"
-        ? { operation: "custom-branch", customType: "o.code-mode-store", leafEntryId }
+        ? { operation: "custom-branch", customType: "aurotrone.code-mode-store", leafEntryId }
         : { operation: "code-mode-store", leafEntryId, checkpoint };
     await call({ kind: "read", request: request(leaf) });
     const {
@@ -368,7 +368,7 @@ async function runWorker() {
   setRuntimeConfigSnapshot({
     logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "run.log") },
   });
-  const agent = await import("../../src/state/o-agent-db.js");
+  const agent = await import("../../src/state/aurotrone-agent-db.js");
   const { runWithSqliteWorkerStateContext } =
     await import("../../src/infra/sqlite-worker-state-context.js");
   const { replaceSessionEntryInDatabase } =
@@ -381,7 +381,7 @@ async function runWorker() {
   const { requireNodeSqlite } = await import("../../src/infra/node-sqlite.js");
   await runWithSqliteWorkerStateContext({ environment: env }, async () => {
     const location = { agentId: "main", env, path: path.join(root, fixtureDatabaseName) };
-    const database = agent.openOAgentDatabase(location);
+    const database = agent.openAurotroneAgentDatabase(location);
     const target = {
       ...location,
       storePath: database.path,
@@ -415,7 +415,7 @@ async function runWorker() {
       timestamp,
       cwd: "/synthetic",
     });
-    const storeType = "o.code-mode-store";
+    const storeType = "aurotrone.code-mode-store";
     const storeEvent = (
       step: number,
       id: string,
@@ -475,7 +475,7 @@ async function runWorker() {
     const expectedStore = matchingEntries.at(-1);
     assert(expectedStore);
     const entries = [header(target.sessionId), ...customEntries];
-    agent.runOAgentWriteTransaction(() => {
+    agent.runAurotroneAgentWriteTransaction(() => {
       replaceSessionEntryInDatabase(database, target.sessionKey, {
         sessionId: target.sessionId,
         updatedAt: 1,
@@ -523,7 +523,7 @@ async function runWorker() {
           data: { payload: randomBody(32768) },
         })),
       ];
-      agent.runOAgentWriteTransaction(() => {
+      agent.runAurotroneAgentWriteTransaction(() => {
         replaceSessionEntryInDatabase(database, scope.sessionKey, { sessionId, updatedAt: 1 });
         replaceSqliteTranscriptEventsInTransaction(database, scope, background, {
           rebuildProjectionSynchronously: true,
@@ -563,14 +563,14 @@ async function runWorker() {
       const [command] = (await once(parentPort!, "message")) as [Command];
       try {
         if (command.kind === "close") {
-          await agent.closeOAgentDatabasesAsync(root);
-          const { closeOStateDatabaseAsync } =
-            await import("../../src/state/o-state-db.js");
-          await closeOStateDatabaseAsync();
+          await agent.closeAurotroneAgentDatabasesAsync(root);
+          const { closeAurotroneStateDatabaseAsync } =
+            await import("../../src/state/aurotrone-state-db.js");
+          await closeAurotroneStateDatabaseAsync();
           done = true;
         } else if (command.kind === "append") {
           const appended = storeEvent(options.events, "appended-store", "cron-turn");
-          agent.runOAgentWriteTransaction(
+          agent.runAurotroneAgentWriteTransaction(
             () =>
               appendTranscriptEventsInTransaction(
                 database,
@@ -637,7 +637,7 @@ async function runWorker() {
           const startReplayBodyRead = (statement: StatementSync) => {
             const sql = statement.sourceSQL;
             const readsReplayBody =
-              sql.includes("o_transcript_payload_decode") &&
+              sql.includes("aurotrone_transcript_payload_decode") &&
               /\bfrom "transcript_events" where "session_id" = \? and (?:"seq" = \?|"seq" >= \? and "seq" <= \? order by "seq" asc)$/u.test(
                 sql,
               );

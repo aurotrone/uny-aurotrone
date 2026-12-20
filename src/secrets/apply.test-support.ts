@@ -28,7 +28,7 @@ export type ApplyFixture = Awaited<ReturnType<typeof createApplyFixture>>;
 const PLAINTEXT_KEY = "sk-openai-plaintext"; // pragma: allowlist secret
 
 export async function writeJsonFile(filePath: string, value: unknown): Promise<void> {
-  if (path.basename(filePath) === "o-agent.sqlite") {
+  if (path.basename(filePath) === "aurotrone-agent.sqlite") {
     authStore.saveAuthProfileStore(value as AuthProfileStore, path.dirname(filePath), {
       filterExternalAuthProfiles: false,
       syncExternalCli: false,

@@ -6,11 +6,11 @@ import {
 } from "../../agents/simple-completion.test-support.js";
 import { createSessionEntryWithTranscript } from "../../config/sessions/session-accessor.js";
 import type { TranscriptEntryAnchor } from "../../config/sessions/transcript-entry-anchor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Message } from "../../llm/types.js";
 
 type WorkshopReviewCandidateFixture = {
-  config: OConfig;
+  config: AurotroneConfig;
   ctx: { runId: string; workspaceDir: string; modelProviderId: string; modelId: string };
   source: TranscriptEntryAnchor;
   turnAborted?: boolean;

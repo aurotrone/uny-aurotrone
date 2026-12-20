@@ -9,7 +9,7 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
 import { requestContext } from "./server-methods/sessions-read-cache.test-support.js";
 import * as databaseFactsRead from "./session-row-database-facts.js";
@@ -200,7 +200,7 @@ it.for([
   ["splits 160 descriptions at byte capacity", 160, 4 * 1024, 160, 128 * 1024, 1],
   ["rejects overflow then admits after drain", 130, 12 * 1024, 128, undefined, 1],
 ] as const)("%s", async ([, count, idLength, accepted, maxPendingBytes, copies], { signal }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     await using fixture = await heldPlacementReads(count, {
       sessionId: (index) => ` placement-${index}-${"x".repeat(idLength)} `,
       maxPendingBytes,
@@ -282,7 +282,7 @@ it.for([
 it("reuses settled exact placement facts while archived row preparation is completing", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     await using fixture = await heldPlacementReads(1);
     const row = fixture.rows[0]!;
     const prepared = createDeferredCore();
@@ -322,7 +322,7 @@ it("reuses settled exact placement facts while archived row preparation is compl
 it.each(["stores", "config"] as const)(
   "keeps an exact placement read usable across an unrelated %s publication",
   async (scope) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await using fixture = await heldPlacementReads(2);
       const row = fixture.rows[0]!;
       const unrelated = fixture.rows[1]!;
@@ -351,7 +351,7 @@ it.each(["stores", "config"] as const)(
 it.each(["first-local-turn", " first-local-turn "])(
   "keeps a local turn placement across a store refresh during describe for %j",
   async (sessionId) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const key = "agent:main:first-local-turn";
       const placements = createWorkerSessionPlacementStore();
       await using cleanup = new AsyncDisposableStack();
@@ -390,7 +390,7 @@ it.each(["first-local-turn", " first-local-turn "])(
 );
 
 it("keeps exact category reads independent of bulk placement preparation", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const placements = createWorkerSessionPlacementStore();
     const exactRow = await placeRow(placements, "independent-placement-exact", {
       label: "Fresh exact description",
@@ -469,7 +469,7 @@ it("keeps exact category reads independent of bulk placement preparation", async
 });
 
 it("consumes an incognito repository description without SQLite or resident private rows", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const repository = await getSessionRepositoryWorkspaceStore().create({
       agentId: query.agentId,
       sessionKey: query.key,
@@ -532,7 +532,7 @@ it("consumes an incognito repository description without SQLite or resident priv
 });
 
 it("keeps missing private reads absent and refuses unprepared keys and asynchronous consumers", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     using projection = await createTestProjection({ cfg });
     let retained: SessionRowReadView | undefined;
     await projection.withPreparedExactRows(
@@ -560,7 +560,7 @@ it("keeps missing private reads absent and refuses unprepared keys and asynchron
 });
 
 it("prepares only the private response's child selections before consumption", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     await seedPrivate(query.key, "private-parent");
     const childKey = "agent:main:dashboard:incognito-child-visibility";
     await seedPrivate(childKey, "private-child", { parentSessionKey: query.key });

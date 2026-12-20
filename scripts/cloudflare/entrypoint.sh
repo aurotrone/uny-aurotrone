@@ -194,4 +194,4 @@ fi
 
 log "starting Litestream replication with Aurotrone gateway child"
 exec litestream replicate -config "$CONFIG" \
-  -exec "node o.mjs gateway --allow-unconfigured --bind lan --port 8080 --auth token"
+  -exec "node aurotrone.mjs gateway --allow-unconfigured --bind lan --port 8080 --auth token"

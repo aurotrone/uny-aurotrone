@@ -1,8 +1,8 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct WatchChatDeliveryReceiptView: View {
-    let receipt: OWatchChatDeliveryReceipt
+    let receipt: AurotroneWatchChatDeliveryReceipt
 
     var body: some View {
         if let outcome = self.receipt.outcome {

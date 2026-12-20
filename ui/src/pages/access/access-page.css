@@ -774,7 +774,7 @@
   display: grid;
   gap: var(--space-3);
   overflow-y: auto;
-  max-height: var(--o-modal-height-limit, 85vh);
+  max-height: var(--aurotrone-modal-height-limit, 85vh);
 }
 
 .ocid-node-dialog__command {

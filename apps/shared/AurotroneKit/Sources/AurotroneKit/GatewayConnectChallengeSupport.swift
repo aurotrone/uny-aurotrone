@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 struct GatewayConnectChallenge: Sendable, Equatable {
     let nonce: String
@@ -20,7 +20,7 @@ struct GatewayConnectChallenge: Sendable, Equatable {
         self.issuedAtMs = issuedAtMs
     }
 
-    init?(payload: [String: OProtocol.AnyCodable]?) {
+    init?(payload: [String: AurotroneProtocol.AnyCodable]?) {
         guard let nonce = payload?["nonce"]?.value as? String else { return nil }
         let trimmed = nonce.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }

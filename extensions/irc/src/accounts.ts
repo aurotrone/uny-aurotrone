@@ -1,12 +1,12 @@
-import { resolveAccountWithDefaultFallback } from "o/plugin-sdk/account-core";
-import { createAccountListHelpers } from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { parseOptionalDelimitedEntries } from "o/plugin-sdk/channel-core";
-import { parseTcpPort } from "o/plugin-sdk/number-runtime";
-import { isTruthyEnvValue } from "o/plugin-sdk/runtime-env";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
-import { resolveSecretInputString } from "o/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveAccountWithDefaultFallback } from "aurotrone/plugin-sdk/account-core";
+import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { parseOptionalDelimitedEntries } from "aurotrone/plugin-sdk/channel-core";
+import { parseTcpPort } from "aurotrone/plugin-sdk/number-runtime";
+import { isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
+import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CoreConfig, IrcAccountConfig, IrcNickServConfig } from "./types.js";
 
 type CredentialUnavailableDiagnostic = Extract<

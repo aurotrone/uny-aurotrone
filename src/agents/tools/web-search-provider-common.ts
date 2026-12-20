@@ -1,6 +1,6 @@
 import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeResolvedSecretInputString } from "../../config/types.secrets.js";
 import { readProviderEnvValue } from "../../secrets/provider-credential-values.js";
 import { createLazyPromise } from "../../shared/lazy-promise.js";
@@ -45,7 +45,7 @@ type PostWebToolsJsonParams = {
 };
 
 export type SearchConfigRecord = NonNullable<
-  NonNullable<OConfig["tools"]>["web"]
+  NonNullable<AurotroneConfig["tools"]>["web"]
 >["search"] &
   Record<string, unknown>;
 
@@ -272,7 +272,7 @@ export function parseIsoDateRange(params: {
       message: string;
       docs: string;
     } {
-  const docs = params.docs ?? "https://docs.o.ai/tools/web";
+  const docs = params.docs ?? "https://docs.aurotrone.ai/tools/web";
   const dateAfter = params.rawDateAfter ? normalizeToIsoDate(params.rawDateAfter) : undefined;
   if (params.rawDateAfter && !dateAfter) {
     return {
@@ -362,7 +362,7 @@ export function parseWebSearchTimeFilters<Provider extends WebSearchFreshnessPro
       message: string;
       docs: string;
     } {
-  const docs = params.docs ?? "https://docs.o.ai/tools/web";
+  const docs = params.docs ?? "https://docs.aurotrone.ai/tools/web";
   const freshness = params.rawFreshness
     ? normalizeFreshness(params.rawFreshness, params.freshnessProvider)
     : undefined;
@@ -422,7 +422,7 @@ export function writeCachedSearchPayload(
 export function buildUnsupportedSearchFilterResponse(
   params: Record<string, unknown>,
   provider: string,
-  docs = "https://docs.o.ai/tools/web",
+  docs = "https://docs.aurotrone.ai/tools/web",
 ):
   | {
       error: string;

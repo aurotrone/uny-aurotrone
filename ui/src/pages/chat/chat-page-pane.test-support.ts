@@ -3,7 +3,7 @@ import { onCleanup } from "solid-js";
 import { registerChatPane } from "./chat-pane-elements.ts";
 
 export function mockChatPagePane(props: Record<string, unknown>): HTMLElement {
-  const host = document.createElement("o-chat-pane");
+  const host = document.createElement("aurotrone-chat-pane");
   onCleanup(registerChatPane(host));
   const bindings = Object.fromEntries(
     Object.keys(props).map((key) => [

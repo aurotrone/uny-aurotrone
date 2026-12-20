@@ -1,12 +1,12 @@
 html.aurotrone-native-desktop {
-  --o-native-titlebar-height: 52px;
-  --o-native-window-controls-width: 138px;
-  --o-native-controls-inset: 12px;
+  --aurotrone-native-titlebar-height: 52px;
+  --aurotrone-native-window-controls-width: 138px;
+  --aurotrone-native-controls-inset: 12px;
 }
 
 html.aurotrone-native-desktop[data-native-platform="macos"] {
-  --o-native-window-controls-width: 0px;
-  --o-native-controls-inset: 92px;
+  --aurotrone-native-window-controls-width: 0px;
+  --aurotrone-native-controls-inset: 92px;
 }
 
 .aurotrone-window-controls {
@@ -15,7 +15,7 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
   right: 0;
   z-index: 1000;
   display: flex;
-  height: var(--o-native-titlebar-height);
+  height: var(--aurotrone-native-titlebar-height);
   color: var(--text, #f6f7fb);
 }
 
@@ -71,14 +71,14 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
 .aurotrone-window-drag-edge {
   position: fixed;
   /* Leave the native resize border above this passive drag strip. */
-  inset: 6px var(--o-native-window-controls-width) auto var(--o-native-controls-inset);
+  inset: 6px var(--aurotrone-native-window-controls-width) auto var(--aurotrone-native-controls-inset);
   z-index: 60;
   height: 6px;
   user-select: none;
 }
 
 html.aurotrone-native-desktop.aurotrone-window-fullscreen {
-  --o-native-window-controls-width: 0px;
+  --aurotrone-native-window-controls-width: 0px;
 }
 
 .aurotrone-window-fullscreen .aurotrone-window-controls,

@@ -31,7 +31,7 @@ describe("Slack QA transport boundary", () => {
       expect(source, file).not.toContain("@aurotrone/slack/api.js");
       if (source.includes("@aurotrone/slack/test-api.js")) {
         expect(source, file).toMatch(
-          /type \w+ = typeof import\("@o\/slack\/test-api\.js"\);/u,
+          /type \w+ = typeof import\("@aurotrone\/slack\/test-api\.js"\);/u,
         );
       }
     }

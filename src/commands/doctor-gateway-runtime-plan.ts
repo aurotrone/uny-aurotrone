@@ -1,5 +1,5 @@
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { DurableServiceCliError } from "../daemon/durable-service-entrypoint.js";
 import { AUROTRONE_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
 import { isNodeRuntime } from "../daemon/runtime-binary.js";
@@ -13,7 +13,7 @@ import { buildGatewayInstallPlan } from "./daemon-install-helpers.js";
 import type { GatewayDaemonRuntime } from "./daemon-runtime.js";
 
 export async function buildExpectedGatewayServicePlan(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   command: GatewayServiceCommandConfig;
   serviceInstallEnv: NodeJS.ProcessEnv;
   port: number;

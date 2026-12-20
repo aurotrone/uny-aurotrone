@@ -1,5 +1,5 @@
 import type { SlackShortcutMiddlewareArgs } from "@slack/bolt";
-import type { resolvePluginConversationBindingApproval } from "o/plugin-sdk/conversation-runtime";
+import type { resolvePluginConversationBindingApproval } from "aurotrone/plugin-sdk/conversation-runtime";
 import { vi } from "vitest";
 import { encodeSlackApprovalAction, type SlackApprovalAction } from "../../approval-actions.js";
 import { installSlackTestRuntime } from "../../test-runtime.test-support.js";

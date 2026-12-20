@@ -1,6 +1,6 @@
-export { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+export { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 export type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderAuthContext,
   ProviderAuthResult,
-} from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/core";

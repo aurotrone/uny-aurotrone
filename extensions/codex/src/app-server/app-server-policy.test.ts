@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { resolveCodexAppServerForModelProvider } from "./app-server-policy.js";
 import { assertCodexModelBackedReviewerEffectiveConfig } from "./config-reviewer.js";
@@ -181,7 +181,7 @@ describe("Codex app-server policy", () => {
   ] as const)(
     "checks effective home %s before trusting model-backed review",
     async (filename, args) => {
-      await withTempDir("o-codex-review-home-", async (root) => {
+      await withTempDir("aurotrone-codex-review-home-", async (root) => {
         const ambientHome = path.join(root, "ambient");
         const effectiveHome = path.join(root, "effective");
         await fs.mkdir(effectiveHome);

@@ -14,7 +14,7 @@ import type { ChatEvent, EventFrame } from "../packages/gateway-protocol/src/ind
 import { buildAcpDatabaseSessionKey } from "../src/acp/runtime/session-meta-keys.js";
 import type { GatewayClient } from "../src/gateway/client.js";
 import { connectTestGatewayClient } from "../src/gateway/gateway-cli-backend.live-helpers.js";
-import { createOTestState } from "../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 import { getFreePortBlockWithPermissionFallback } from "../src/test-utils/ports.js";
 import { sleep } from "../src/utils/sleep.js";
 
@@ -158,7 +158,7 @@ function readAcpMetadataRow(
   stateDir: string,
   sessionKey: string,
 ): Record<string, unknown> | undefined {
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   try {
     const database = new DatabaseSync(databasePath, { readOnly: true });
     try {
@@ -198,7 +198,7 @@ function readAgentSessionRows(stateDir: string, sessionKey: string): Record<stri
     "agents",
     PROOF_ACP_AGENT,
     "agent",
-    "o-agent.sqlite",
+    "aurotrone-agent.sqlite",
   );
   try {
     const database = new DatabaseSync(databasePath, { readOnly: true });
@@ -562,7 +562,7 @@ async function runScenario(params: {
     fallbackBase: 43_000,
   });
   const gatewayToken = `acp-reset-proof-${randomUUID()}`;
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: `acp-reset-${params.scenario}`,
     layout: "home",
     applyEnv: false,
@@ -1026,7 +1026,7 @@ async function runScenario(params: {
 }
 
 async function createBuiltGatewayRuntime(repoRoot: string): Promise<string> {
-  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-acp-reset-proof-runtime-"));
+  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-acp-reset-proof-runtime-"));
   try {
     await fs.copyFile(path.join(repoRoot, "package.json"), path.join(runtimeRoot, "package.json"));
     await fs.cp(path.join(repoRoot, "dist"), path.join(runtimeRoot, "dist"), { recursive: true });

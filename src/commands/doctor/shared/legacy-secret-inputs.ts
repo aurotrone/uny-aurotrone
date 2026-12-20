@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   coerceSecretRef,
   hasLegacySecretRefExtraFields,
@@ -8,11 +8,11 @@ import {
 import { setPathExistingStrict } from "../../../secrets/path-utils.js";
 import { discoverConfigSecretTargets } from "../../../secrets/target-registry.js";
 
-export function migrateLegacySecretInputs(config: OConfig): {
-  config: OConfig;
+export function migrateLegacySecretInputs(config: AurotroneConfig): {
+  config: AurotroneConfig;
   changes: string[];
 } {
-  let next: OConfig | undefined;
+  let next: AurotroneConfig | undefined;
   const changes: string[] = [];
   for (const target of discoverConfigSecretTargets(config)) {
     const original = target.value;

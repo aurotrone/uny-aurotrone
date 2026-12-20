@@ -76,7 +76,7 @@ it.skipIf(!supportsSpawnBrokerCommandTransport())(
         await applyWorkspacePatch({ root, patch: snapshot.patch });
         await expectWorkspaceFiles(root, newFiles);
         await expect(fs.stat(path.join(root, "removed"))).rejects.toMatchObject({ code: "ENOENT" });
-        const stagedResultRef = "refs/o/worker-results/spawn-proof";
+        const stagedResultRef = "refs/aurotrone/worker-results/spawn-proof";
         launches.mockClear();
         const spawns: DiagnosticEventPayload[] = [];
         setDiagnosticsEnabledForProcess(false);

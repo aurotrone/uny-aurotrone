@@ -11,9 +11,9 @@ import {
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js";
-import { ensureContextEngineTurnOutboxSchema } from "../../state/o-agent-context-engine-turn-outbox-schema.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { DB as OAgentDatabaseSchema } from "../../state/o-agent-db.generated.js";
+import { ensureContextEngineTurnOutboxSchema } from "../../state/aurotrone-agent-context-engine-turn-outbox-schema.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB as AurotroneAgentDatabaseSchema } from "../../state/aurotrone-agent-db.generated.js";
 import {
   isRetryableContextEngineTurnReadFailure,
   type AcceptedContextEngineTurnOutboxPayload,
@@ -26,11 +26,11 @@ import {
 } from "./context-engine-turn-outbox.js";
 
 type ContextEngineTurnOutboxDatabase = Pick<
-  OAgentDatabaseSchema,
+  AurotroneAgentDatabaseSchema,
   "context_engine_turn_outbox"
 >;
 
-type ContextEngineTurnOutboxConnection = Pick<OAgentDatabase, "db">;
+type ContextEngineTurnOutboxConnection = Pick<AurotroneAgentDatabase, "db">;
 
 type OutboxKernelParams<Type extends keyof ContextEngineTurnOutboxWorkerOperations> =
   ContextEngineTurnOutboxWorkerOperations[Type]["input"] & {

@@ -7,7 +7,7 @@ import {
   resolveMergedModelProviderEntry,
 } from "../config/model-provider-config.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderModelRouteSource } from "../plugin-sdk/provider-model-types.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { createProviderModelRoutesResolver } from "../plugins/provider-model-routes.js";
@@ -85,7 +85,7 @@ function selectRuntimeEntry(
 }
 
 export function createModelCatalogView(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   catalog: ModelCatalogEntry[];
   routeVariants?: readonly ModelCatalogEntry[];
   pluginRegistry?: Pick<PluginRegistry, "agentHarnesses"> | null;
@@ -185,7 +185,7 @@ export function createModelCatalogView(params: {
 }
 
 export function createModelCatalogSnapshotView(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   snapshot: ModelCatalogSnapshot,
   pluginRegistry?: Pick<PluginRegistry, "agentHarnesses">,
 ) {
@@ -204,7 +204,7 @@ export function listModelCatalogObservedRoutes(
 }
 
 export function prepareModelCatalogView(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir?: string;
   workspaceDir: string;
@@ -212,7 +212,7 @@ export function prepareModelCatalogView(params: {
   metadataSnapshot: PluginMetadataSnapshot;
   pluginRegistry?: PluginRegistry;
   isCurrent?: () => boolean;
-  observationConfig?: OConfig;
+  observationConfig?: AurotroneConfig;
   preferredProfileId?: string;
   pinnedProfileId?: string;
   profileProvider?: string;
@@ -456,7 +456,7 @@ export function prepareModelCatalogView(params: {
       };
     },
     providerInventory(
-      sourceConfig: OConfig,
+      sourceConfig: AurotroneConfig,
       canonicalEntries: readonly ModelCatalogEntry[],
     ) {
       const keyOf = createModelCatalogIdentityKeyResolver();
@@ -500,7 +500,7 @@ export function prepareModelCatalogView(params: {
 
 type PickerModelCatalogViewRequest = {
   kind: "picker";
-  config: OConfig;
+  config: AurotroneConfig;
   preferredProvider?: string;
   preferLiveProviderCatalog?: boolean;
   providerScoped?: boolean;
@@ -513,7 +513,7 @@ type PickerModelCatalogViewRequest = {
 
 type StatusModelCatalogViewRequest = {
   kind: "status";
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   agentDir: string;
   workspaceDir?: string;

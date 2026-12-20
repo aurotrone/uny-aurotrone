@@ -73,7 +73,7 @@ describePosix("native merge outcome with real Git and supervised lock recovery",
   ])("checks current evidence for same-head recovery: $fault", ({ fault, gates, message }) => {
     const f = configuredFixture(fixture, {
       mode: "unapplied",
-      requiredCheckName: "o/ci-gate",
+      requiredCheckName: "aurotrone/ci-gate",
     });
     pendingGates(f);
     const { previous, previousRecord, captures } = retainIntent(f, 1, true);

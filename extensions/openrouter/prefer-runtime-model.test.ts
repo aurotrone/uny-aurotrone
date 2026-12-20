@@ -1,6 +1,6 @@
-import type { ProviderDefaultThinkingPolicyContext } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import type * as ProviderStreamFamily from "o/plugin-sdk/provider-stream-family";
+import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type * as ProviderStreamFamily from "aurotrone/plugin-sdk/provider-stream-family";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import openrouterPlugin from "./index.js";
 
@@ -9,7 +9,7 @@ type Capabilities = {
   thinkingLevelMap?: { off: null };
 };
 const loadedCapabilities = vi.hoisted(() => new Map<string, Capabilities>());
-vi.mock("o/plugin-sdk/provider-stream-family", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-stream-family", async (importOriginal) => ({
   ...(await importOriginal<typeof ProviderStreamFamily>()),
   getLoadedOpenRouterModelCapabilities: (modelId: string) => loadedCapabilities.get(modelId),
 }));

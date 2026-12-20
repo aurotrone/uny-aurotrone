@@ -1,7 +1,7 @@
 import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { AssistantMessage } from "../llm/types.js";
 
-export const ASSISTANT_DISPLAY_CONTENT_FIELD = "oDisplayContent";
+export const ASSISTANT_DISPLAY_CONTENT_FIELD = "aurotroneDisplayContent";
 
 type AssistantModelContentBlock = AssistantMessage["content"][number];
 

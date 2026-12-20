@@ -3,9 +3,9 @@ import type { DirectoryEntry } from "../infra/directory-entries.js";
 import { ToolInputError } from "./tool-input-error.js";
 
 const gatewayKey =
-  /(?:^|\/)o-id\/(?:gateway-v2(?:\.next)?\.key|(?:gateway|endpoint)\.key(?:\.next)?)$/i;
+  /(?:^|\/)aurotrone-id\/(?:gateway-v2(?:\.next)?\.key|(?:gateway|endpoint)\.key(?:\.next)?)$/i;
 const nodeKey =
-  /(?:^|\/)node-o-id\/(?:endpoint\.key|v2\/[^/]+\/(?:endpoint|ed25519|ml-dsa-87)\.key)$/i;
+  /(?:^|\/)node-aurotrone-id\/(?:endpoint\.key|v2\/[^/]+\/(?:endpoint|ed25519|ml-dsa-87)\.key)$/i;
 
 function isIdentityKey(filePath: string): boolean {
   if (!/\.key/i.test(filePath)) {
@@ -15,12 +15,12 @@ function isIdentityKey(filePath: string): boolean {
   return gatewayKey.test(normalized) || nodeKey.test(normalized);
 }
 
-export function assertNotOIdKey(filePath: string): void {
+export function assertNotAurotroneIdKey(filePath: string): void {
   if (isIdentityKey(filePath)) {
     throw new ToolInputError("File tools cannot access an Aurotrone ID identity key.");
   }
 }
 
-export function omitOIdKeys(directory: string, entries: DirectoryEntry[]): DirectoryEntry[] {
+export function omitAurotroneIdKeys(directory: string, entries: DirectoryEntry[]): DirectoryEntry[] {
   return entries.filter(({ name }) => !isIdentityKey(`${directory}/${name}`));
 }

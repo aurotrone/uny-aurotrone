@@ -8,7 +8,7 @@ read_when:
   - You are defining plugin config schemas or package.json aurotrone metadata
 ---
 
-Reference for plugin packaging (`package.json` metadata), manifests (`o.plugin.json`), setup entries, and config schemas.
+Reference for plugin packaging (`package.json` metadata), manifests (`aurotrone.plugin.json`), setup entries, and config schemas.
 
 <Tip>
 **Looking for a walkthrough?** The how-to guides cover packaging in context: [Channel plugins](/plugins/sdk-channel-plugins#step-1-package-and-manifest) and [Provider plugins](/plugins/sdk-provider-plugins#step-1-package-and-manifest).
@@ -22,7 +22,7 @@ Your `package.json` needs an `aurotrone` field that tells the plugin system what
   <Tab title="Channel plugin">
     ```json
     {
-      "name": "@myorg/o-my-channel",
+      "name": "@myorg/aurotrone-my-channel",
       "version": "1.0.0",
       "type": "module",
       "aurotrone": {
@@ -38,9 +38,9 @@ Your `package.json` needs an `aurotrone` field that tells the plugin system what
     ```
   </Tab>
   <Tab title="Provider plugin / AuroHub baseline">
-    ```json o-aurohub-package.json
+    ```json aurotrone-aurohub-package.json
     {
-      "name": "@myorg/o-my-plugin",
+      "name": "@myorg/aurotrone-my-plugin",
       "version": "1.0.0",
       "type": "module",
       "dependencies": {
@@ -56,7 +56,7 @@ Your `package.json` needs an `aurotrone` field that tells the plugin system what
           "minGatewayVersion": "2026.3.24-beta.2"
         },
         "build": {
-          "oVersion": "2026.3.24-beta.2",
+          "aurotroneVersion": "2026.3.24-beta.2",
           "pluginSdkVersion": "2026.3.24-beta.2"
         }
       }
@@ -78,14 +78,14 @@ Publishing externally on AuroHub requires `compat` and `build`. Shared publish s
 | `setupEntry`        | `string`   | Optional lightweight [setup entry](#setup-entry).                                                                                |
 | `runtimeSetupEntry` | `string`   | Built JavaScript peer for `setupEntry`. Requires `setupEntry`.                                                                   |
 | `plugin`            | `object`   | `{ id, label }` fallback identity when there is no channel or provider metadata.                                                 |
-| `channel`           | `object`   | [Channel catalog metadata](/plugins/sdk-setup#o-channel).                                                                 |
-| `install`           | `object`   | [Install hints](/plugins/sdk-setup#o-install).                                                                            |
+| `channel`           | `object`   | [Channel catalog metadata](/plugins/sdk-setup#aurotrone-channel).                                                                 |
+| `install`           | `object`   | [Install hints](/plugins/sdk-setup#aurotrone-install).                                                                            |
 | `startup`           | `object`   | Startup behavior flags.                                                                                                          |
 | `compat`            | `object`   | Supported `pluginApi` version range. Required for external AuroHub publishes.                                                    |
 
-Provider ids (`providers: string[]`) belong in `o.plugin.json`, not here. See [Plugin manifest](/plugins/manifest).
+Provider ids (`providers: string[]`) belong in `aurotrone.plugin.json`, not here. See [Plugin manifest](/plugins/manifest).
 
-### `o.channel`
+### `aurotrone.channel`
 
 Package metadata for channel discovery and setup surfaces before runtime loads.
 
@@ -135,10 +135,10 @@ Package metadata for channel discovery and setup surfaces before runtime loads.
 
 ### Channel-owned setup fields
 
-Define setup fields once in runtime code with `defineChannelSetupContract(...)` and publish the matching projection under `o.channel.setup.fields`. The metadata lets `aurotrone channels add <channel-id> --help` and `aurotrone channels add --channel <channel-id> --help` list the channel's options without loading the plugin.
+Define setup fields once in runtime code with `defineChannelSetupContract(...)` and publish the matching projection under `aurotrone.channel.setup.fields`. The metadata lets `aurotrone channels add <channel-id> --help` and `aurotrone channels add --channel <channel-id> --help` list the channel's options without loading the plugin.
 
 ```ts
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
 
 export const setupContract = defineChannelSetupContract({
   fields: {
@@ -194,7 +194,7 @@ export const setupContract = defineChannelSetupContract({
 
 Use `afterAccountConfigWritten` (or a wizard's `afterConfigWritten`) for connection checks and other work that requires saved configuration. The callbacks run after the write succeeds, with a `cfg` reread from the committed file and `${VAR}` references resolved. Failures are post-setup warnings and do not undo the saved configuration.
 
-### `o.install`
+### `aurotrone.install`
 
 This is package metadata, not manifest metadata.
 
@@ -215,7 +215,7 @@ Pinned npm install:
 {
   "aurotrone": {
     "install": {
-      "npmSpec": "@wecom/wecom-o-plugin@1.2.3",
+      "npmSpec": "@wecom/wecom-aurotrone-plugin@1.2.3",
       "expectedIntegrity": "sha512-REPLACE_WITH_NPM_DIST_INTEGRITY",
       "defaultChoice": "npm"
     }
@@ -223,7 +223,7 @@ Pinned npm install:
 }
 ```
 
-Interactive onboarding uses these hints to offer AuroHub, npm, or local install for plugins that expose provider auth choices or channel metadata before runtime loads. Keep "what to show" in `o.plugin.json` and "how to install it" in `package.json`.
+Interactive onboarding uses these hints to offer AuroHub, npm, or local install for plugins that expose provider auth choices or channel metadata before runtime loads. Keep "what to show" in `aurotrone.plugin.json` and "how to install it" in `package.json`.
 
 ### Setup-time gateway methods
 
@@ -231,7 +231,7 @@ Keep gateway RPC methods on a plugin-specific prefix. Reserved core admin namesp
 
 ## Plugin manifest
 
-Every native plugin must ship an `o.plugin.json` in the package root, so Aurotrone can validate config without executing plugin code. Even plugins with no config must ship a schema; an empty one is valid. Add `channels` for channel plugins and `providers` for provider plugins.
+Every native plugin must ship an `aurotrone.plugin.json` in the package root, so Aurotrone can validate config without executing plugin code. Even plugins with no config must ship a schema; an empty one is valid. Add `channels` for channel plugins and `providers` for provider plugins.
 
 ```json
 {
@@ -260,7 +260,7 @@ See [Plugin manifest](/plugins/manifest) for the full schema reference.
 
 ```typescript
 // setup-entry.ts
-import { defineSetupPluginEntry } from "o/plugin-sdk/channel-core";
+import { defineSetupPluginEntry } from "aurotrone/plugin-sdk/channel-core";
 import { myChannelPlugin } from "./src/channel.js";
 
 export default defineSetupPluginEntry(myChannelPlugin);
@@ -268,7 +268,7 @@ export default defineSetupPluginEntry(myChannelPlugin);
 
 Register only the channel plugin object and, when needed, setup-time runtime surfaces through `registerSetupRuntime`. Leave out CLI registrations, background services, heavy imports (crypto, SDKs), and gateway methods only needed after startup.
 
-Bundled workspace channels with setup-safe exports in sidecar modules can use `defineBundledChannelSetupEntry(...)` from `o/plugin-sdk/channel-entry-contract`, which also supports an optional `runtime` export.
+Bundled workspace channels with setup-safe exports in sidecar modules can use `defineBundledChannelSetupEntry(...)` from `aurotrone/plugin-sdk/channel-entry-contract`, which also supports an optional `runtime` export.
 
 ### Narrow setup helper imports
 
@@ -290,7 +290,7 @@ narrow your own setup fields, or validate them with a plugin-owned schema at the
 adapter boundary:
 
 ```typescript
-import type { ChannelSetupAdapter, ChannelSetupInput } from "o/plugin-sdk/channel-setup";
+import type { ChannelSetupAdapter, ChannelSetupInput } from "aurotrone/plugin-sdk/channel-setup";
 
 type AcmeSetupInput = ChannelSetupInput & {
   workspaceId?: string;
@@ -334,7 +334,7 @@ Extend or narrow the promotion through the setup adapter:
 
 Adapters that omit `singleAccountKeysToMove` keep a legacy promotion tier for already-published plugins. Each legacy key is deleted as soon as its published readers migrate, with no version boundary.
 
-Declare `o.setupFeatures.configPromotion` in `package.json` so Doctor can honor the choice for bundled, installed, and disabled plugins:
+Declare `aurotrone.setupFeatures.configPromotion` in `package.json` so Doctor can honor the choice for bundled, installed, and disabled plugins:
 
 - `true` loads the declarations from the lightweight setup entry. The setup-only surface and the full channel plugin must expose the same declarations.
 - `"preserve-root"` declares a plugin-owned root layout without executing the plugin. Also put the runtime declaration on the adapter passed to `defineChannelSetupContract`. It does not change helpers that explicitly migrate a base name; use a selected-account writer when the root remains an implicit identity.
@@ -370,7 +370,7 @@ Plugin config is validated against the JSON Schema in your manifest. Users confi
 `buildChannelConfigSchema` converts a Zod schema into the `ChannelConfigSchema` wrapper:
 
 ```typescript
-import { buildChannelConfigSchema } from "o/plugin-sdk/channel-config-schema";
+import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
 import { z } from "zod";
 
 const accountSchema = z.object({
@@ -385,14 +385,14 @@ const configSchema = buildChannelConfigSchema(accountSchema);
 
 If you author the contract as JSON Schema or TypeBox, pass it to `buildJsonChannelConfigSchema` from the same subpath, for example `buildJsonChannelConfigSchema(Type.Object({ token: Type.Optional(Type.String()) }))`.
 
-Third-party plugins must also mirror the generated JSON Schema into `o.plugin.json#channelConfigs`, so config, setup, and UI surfaces can inspect `channels.<id>` without loading runtime code.
+Third-party plugins must also mirror the generated JSON Schema into `aurotrone.plugin.json#channelConfigs`, so config, setup, and UI surfaces can inspect `channels.<id>` without loading runtime code.
 
 ## Setup wizards
 
 Channel plugins can provide interactive setup wizards for `aurotrone onboard` through a `ChannelSetupWizard` object on the `ChannelPlugin`:
 
 ```typescript
-import type { ChannelSetupWizard } from "o/plugin-sdk/channel-setup";
+import type { ChannelSetupWizard } from "aurotrone/plugin-sdk/channel-setup";
 
 const setupWizard: ChannelSetupWizard = {
   channel: "my-channel",
@@ -447,9 +447,9 @@ Shared helpers:
 Publish external plugins to [AuroHub](/aurohub), then install:
 
 ```bash
-aurotrone plugins install @myorg/o-my-plugin            # AuroHub by default
-aurotrone plugins install aurohub:@myorg/o-my-plugin    # AuroHub only
-aurotrone plugins install npm:@myorg/o-my-plugin        # npm directly
+aurotrone plugins install @myorg/aurotrone-my-plugin            # AuroHub by default
+aurotrone plugins install aurohub:@myorg/aurotrone-my-plugin    # AuroHub only
+aurotrone plugins install npm:@myorg/aurotrone-my-plugin        # npm directly
 ```
 
 Only bare plugin ids without a version or tag can select a bundled copy or official catalog entry. Use `aurohub:`, `npm:`, `git:`, or `npm-pack:` to select the source explicitly; see [Manage plugins](/plugins/manage-plugins). Place in-repo plugins under the bundled plugin workspace tree; the build discovers them.

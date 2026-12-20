@@ -15,7 +15,7 @@ import { operatorRecoverySnapshotFixture } from "../gateway/server/client-fixtur
 import { prepareAutomationSystemEvents } from "../infra/system-events.js";
 import { writeConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { resolveCronSourceDeliveryPlan } from "./isolated-agent/source-delivery-plan.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "./scheduled-occurrence.test-support.js";
@@ -254,7 +254,7 @@ describe("scheduled session prompts", () => {
   );
 
   it("resolves store off-thread before submitting localized job context", async () => {
-    await withOTestState({ label: "cron-session-store-path" }, async (state) => {
+    await withAurotroneTestState({ label: "cron-session-store-path" }, async (state) => {
       const storePath = state.statePath("cron", "jobs.json");
       await writeConfigMachineStateAsync("cron.store", storePath, { env: state.env });
       const observation = observeSqliteReadSql(StatementSync.prototype);
@@ -296,7 +296,7 @@ describe("scheduled session prompts", () => {
   });
 
   it("uses the admitted cron partition without resolving changed configuration again", async () => {
-    await withOTestState({ label: "cron-admitted-partition" }, async (state) => {
+    await withAurotroneTestState({ label: "cron-admitted-partition" }, async (state) => {
       const admitted = state.statePath("cron", "admitted.json");
       const changed = state.statePath("cron", "changed.json");
       await writeConfigMachineStateAsync("cron.store", changed, { env: state.env });

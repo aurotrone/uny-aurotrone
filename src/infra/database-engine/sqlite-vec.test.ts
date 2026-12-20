@@ -107,15 +107,15 @@ describe("loadSqliteVecExtension", () => {
 
     const result = await loadSqliteVecExtension({
       db: db as never,
-      extensionPath: "/opt/o/sqlite-vec.so",
+      extensionPath: "/opt/aurotrone/sqlite-vec.so",
     });
 
     expect(result).toEqual({
       ok: false,
       error:
-        "sqlite-vec health check failed after loading /opt/o/sqlite-vec.so | no such function: vec_version",
+        "sqlite-vec health check failed after loading /opt/aurotrone/sqlite-vec.so | no such function: vec_version",
     });
-    expect(db.loadExtension).toHaveBeenCalledWith("/opt/o/sqlite-vec.so");
+    expect(db.loadExtension).toHaveBeenCalledWith("/opt/aurotrone/sqlite-vec.so");
     expect(db.enableLoadExtension).toHaveBeenLastCalledWith(false);
   });
 

@@ -3,9 +3,9 @@ import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coer
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { commitSkillUploadInDatabase } from "./upload-store-commit.js";
 import {
@@ -38,14 +38,14 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     vi.restoreAllMocks();
     vi.mocked(uploadSqlite.requireUploadMetadata).mockReset();
     vi.mocked(uploadSqlite.readSkillUploadArchiveChunks).mockReset();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 async function makeStore() {
-  const root = tempDirs.make("o-skill-upload-commit-");
-  const databasePath = path.join(root, "o.sqlite");
-  const database = openOStateDatabase({ path: databasePath });
+  const root = tempDirs.make("aurotrone-skill-upload-commit-");
+  const databasePath = path.join(root, "aurotrone.sqlite");
+  const database = openAurotroneStateDatabase({ path: databasePath });
   const options = { database, path: databasePath };
   const { db } = database;
   const begin = (overrides: Partial<BeginParams> = {}) =>
@@ -91,7 +91,7 @@ async function makeStore() {
 type BeginParams = Parameters<typeof beginSkillUploadInDatabase>[0];
 
 function advanceClockAtAdmission(
-  database: ReturnType<typeof openOStateDatabase>,
+  database: ReturnType<typeof openAurotroneStateDatabase>,
   before: number,
   after: number,
 ) {

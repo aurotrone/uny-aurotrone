@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { loadLibopus } from "libopus-wasm";
-import { createRealtimeVoiceAudioPortSender } from "o/plugin-sdk/realtime-voice";
+import { createRealtimeVoiceAudioPortSender } from "aurotrone/plugin-sdk/realtime-voice";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { DiscordAudioEvent } from "./audio-worker-protocol.js";
 import { DiscordRealtimeOutput } from "./realtime-output.runtime.js";

@@ -1,10 +1,10 @@
-import type { OPluginApi, ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import { startProviderOAuthLoopbackCallbackServer } from "o/plugin-sdk/provider-auth-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotronePluginApi, ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { startProviderOAuthLoopbackCallbackServer } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const COMMAND = "google.oauth.loopback";
 
-export function registerGooglePlanNodeRelay(api: OPluginApi) {
+export function registerGooglePlanNodeRelay(api: AurotronePluginApi) {
   api.registerNodeHostCommand({
     command: COMMAND,
     cap: "google-sign-in",

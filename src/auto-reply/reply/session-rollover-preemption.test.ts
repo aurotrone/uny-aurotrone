@@ -19,7 +19,7 @@ import {
   captureSessionTarget,
   isSessionMutationActive,
 } from "../../sessions/session-controller.lifecycle.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { enqueueFollowupRun, getFollowupQueueDepth } from "./queue.js";
 import { createQueueTestRun } from "./queue.test-helpers.js";
 import { clearSessionQueues } from "./queue/cleanup.js";
@@ -44,11 +44,11 @@ afterAll(tempDirs.cleanup);
 afterEach(async () => {
   vi.useRealTimers();
   await disposeAllSessionMcpRuntimes();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 async function rolloverFixture(suffix: string) {
-  const storePath = path.join(tempDirs.make("o-rollover-preemption-"), "sessions.json");
+  const storePath = path.join(tempDirs.make("aurotrone-rollover-preemption-"), "sessions.json");
   const sessionKey = `agent:main:telegram:dm:rollover-${suffix}`;
   const sessionId = `session-before-${suffix}-rollover`;
   await writeSessionStoreFast(storePath, {

@@ -1,19 +1,19 @@
 import CoreGraphics
 import Foundation
 import GRDB
-import OKit
+import AurotroneKit
 
-public enum OChatImageVariant: Int, Sendable {
+public enum AurotroneChatImageVariant: Int, Sendable {
     case thumbnail, intermediate, original
 }
 
-public enum OChatImageUpdate: Sendable {
+public enum AurotroneChatImageUpdate: Sendable {
     case image(CGImage, replacing: Bool = false), removed, unavailable
 
     @concurrent
     public static func decoded(
-        _ media: OChatMediaData,
-        for variant: OChatImageVariant,
+        _ media: AurotroneChatMediaData,
+        for variant: AurotroneChatImageVariant,
         replacing: Bool = false) async -> Self
     {
         let maxPixelSize = switch variant {
@@ -29,10 +29,10 @@ public enum OChatImageUpdate: Sendable {
 }
 
 @MainActor
-public final class OChatImageVisit {
-    @TaskLocal public static var current: OChatImageVisit?
+public final class AurotroneChatImageVisit {
+    @TaskLocal public static var current: AurotroneChatImageVisit?
     private var work: Task<Void, Never>?
-    private var validation: (gateway: ObjectIdentifier, route: GatewayNodeSessionRoute, key: OChatMediaCacheKey)?
+    private var validation: (gateway: ObjectIdentifier, route: GatewayNodeSessionRoute, key: AurotroneChatMediaCacheKey)?
 
     func display(_ load: @MainActor () async -> Void) async {
         await Self.$current.withValue(self) { await load() }
@@ -41,7 +41,7 @@ public final class OChatImageVisit {
     public func revalidate(
         on gateway: GatewayNodeSession,
         route: GatewayNodeSessionRoute,
-        key: OChatMediaCacheKey,
+        key: AurotroneChatMediaCacheKey,
         load: @escaping @Sendable () async -> Bool) async
     {
         while let work {
@@ -63,15 +63,15 @@ public final class OChatImageVisit {
     }
 }
 
-public protocol OChatImageTransport: Sendable {
+public protocol AurotroneChatImageTransport: Sendable {
     func displayImage(
         sessionKey: String,
         artifactID: String,
-        variant: OChatImageVariant,
-        receive: @escaping @MainActor @Sendable (OChatImageUpdate) async -> Void) async
+        variant: AurotroneChatImageVariant,
+        receive: @escaping @MainActor @Sendable (AurotroneChatImageUpdate) async -> Void) async
 }
 
-public struct OChatMediaCacheKey: Sendable, Equatable {
+public struct AurotroneChatMediaCacheKey: Sendable, Equatable {
     public let gatewayID: String
     let scope: String
     let artifactID: String
@@ -83,7 +83,7 @@ public struct OChatMediaCacheKey: Sendable, Equatable {
         sessionKey: String,
         agentID: String?,
         artifactID: String,
-        variant: OChatImageVariant)
+        variant: AurotroneChatImageVariant)
     {
         self.gatewayID = gatewayID
         self.scope = Self.scope(binding: credentialBinding, session: sessionKey, agent: agentID)
@@ -97,8 +97,8 @@ public struct OChatMediaCacheKey: Sendable, Equatable {
         sessionKey: String,
         agentID: String?,
         artifactID: String,
-        kind: OChatMediaKind,
-        playback: OChatPlaybackMode?)
+        kind: AurotroneChatMediaKind,
+        playback: AurotroneChatPlaybackMode?)
     {
         self.gatewayID = gatewayID
         self.scope = Self.scope(binding: credentialBinding, session: sessionKey, agent: agentID)
@@ -106,7 +106,7 @@ public struct OChatMediaCacheKey: Sendable, Equatable {
         self.representation = switch (kind, playback) {
         case (.audio, .transcode): 3
         case (.video, .transcode): 4
-        default: OChatImageVariant.original.rawValue
+        default: AurotroneChatImageVariant.original.rawValue
         }
     }
 
@@ -120,14 +120,14 @@ public struct OChatMediaCacheKey: Sendable, Equatable {
 }
 
 final class ChatImageMemoryEntry {
-    let image: OChatMediaData
+    let image: AurotroneChatMediaData
 
-    init(_ image: OChatMediaData) {
+    init(_ image: AurotroneChatMediaData) {
         self.image = image
     }
 }
 
-public final class OChatMediaCache: @unchecked Sendable {
+public final class AurotroneChatMediaCache: @unchecked Sendable {
     private let directoryURL: URL
     private let lock = NSLock()
     private var queue: DatabaseQueue?
@@ -196,7 +196,7 @@ public final class OChatMediaCache: @unchecked Sendable {
     static let imageByteLimit = 128 * 1024 * 1024
     private static let imageKeyPredicate = "gateway_id = ? AND scope = ? AND artifact_id = ? AND variant = ?"
 
-    public func cachedMedia(_ key: OChatMediaCacheKey) async throws -> OChatMediaData? {
+    public func cachedMedia(_ key: AurotroneChatMediaCacheKey) async throws -> AurotroneChatMediaData? {
         try await self.database().write { db in
             let predicate = Self.imageKeyPredicate
             guard let id = try Int64.fetchOne(
@@ -214,7 +214,7 @@ public final class OChatMediaCache: @unchecked Sendable {
                 db,
                 sql: "SELECT bytes, mime, etag FROM cached_media WHERE id = ?",
                 arguments: [id]) else { return nil }
-            let image = OChatMediaData(data: row["bytes"], mimeType: row["mime"], etag: row["etag"])
+            let image = AurotroneChatMediaData(data: row["bytes"], mimeType: row["mime"], etag: row["etag"])
             self.imageMemory.setObject(
                 ChatImageMemoryEntry(image),
                 forKey: NSNumber(value: id),
@@ -224,16 +224,16 @@ public final class OChatMediaCache: @unchecked Sendable {
     }
 
     public func storeMedia(
-        _ image: OChatMediaData,
-        for key: OChatMediaCacheKey,
+        _ image: AurotroneChatMediaData,
+        for key: AurotroneChatMediaCacheKey,
         replacing: Bool = false) async throws
     {
         try await self.storeMedia(image, for: key, byteLimit: Self.imageByteLimit, replacing: replacing)
     }
 
     func storeMedia(
-        _ image: OChatMediaData,
-        for key: OChatMediaCacheKey,
+        _ image: AurotroneChatMediaData,
+        for key: AurotroneChatMediaCacheKey,
         byteLimit: Int,
         replacing: Bool = false) async throws
     {
@@ -265,11 +265,11 @@ public final class OChatMediaCache: @unchecked Sendable {
         }
     }
 
-    public func removeImages(for key: OChatMediaCacheKey) async throws {
+    public func removeImages(for key: AurotroneChatMediaCacheKey) async throws {
         try await self.database().write { db in try self.deleteImageVariants(key, in: db) }
     }
 
-    private func deleteImageVariants(_ key: OChatMediaCacheKey, in db: Database) throws {
+    private func deleteImageVariants(_ key: AurotroneChatMediaCacheKey, in db: Database) throws {
         try db.execute(
             sql: "DELETE FROM cached_media WHERE gateway_id = ? AND scope = ? AND artifact_id = ?",
             arguments: [key.gatewayID, key.scope, key.artifactID])

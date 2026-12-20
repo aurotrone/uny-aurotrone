@@ -8,7 +8,7 @@ import type {
 } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveAgentMainSessionKey } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey, parseSessionDeliveryRoute } from "../routing/session-key.js";
 import {
   isAcpSessionKey,
@@ -79,7 +79,7 @@ function classifyRest(rest: string): SessionClassification {
 }
 
 export function sessionClassificationForRow(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   key: string,
   agentId: string,
   entry?: SessionEntry,

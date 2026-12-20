@@ -1,7 +1,7 @@
 import Foundation
 
 public enum NativeConversationContract {
-    public static let handlerName = "oConversation"
+    public static let handlerName = "aurotroneConversation"
     public static let hostScript = """
     window.__AUROTRONE_NATIVE_EMBED__ = { platform: "macos", formFactor: "desktop", surface: "conversation" };
     window.__AUROTRONE_NATIVE_CONVERSATION__ = {

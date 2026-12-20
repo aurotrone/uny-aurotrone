@@ -25,36 +25,36 @@ import { gateAgentToolExecution } from "./agent-tool-availability.js";
 import { ensureAuthProfileStoreWithoutExternalProfiles } from "./auth-profiles/store-runtime.js";
 import { readGitHubPublicationConfiguration } from "./github-tool-identity-config.js";
 import {
-  resolveOPluginToolsForOptions,
-  resolveOPluginToolsForOptionsAsync,
-} from "./o-plugin-tools.js";
+  resolveAurotronePluginToolsForOptions,
+  resolveAurotronePluginToolsForOptionsAsync,
+} from "./aurotrone-plugin-tools.js";
 import {
   prepareSessionToolListingClientCaps,
   resolveSessionToolListingClientCaps,
-} from "./o-tools.client-caps.js";
-import { finalizeOTools } from "./o-tools.finalize.js";
-import { resolveCapturedOToolsFsPolicy } from "./o-tools.fs-policy.js";
-import { createHostedGatewayTools } from "./o-tools.gateway.js";
+} from "./aurotrone-tools.client-caps.js";
+import { finalizeAurotroneTools } from "./aurotrone-tools.finalize.js";
+import { resolveCapturedAurotroneToolsFsPolicy } from "./aurotrone-tools.fs-policy.js";
+import { createHostedGatewayTools } from "./aurotrone-tools.gateway.js";
 import {
   resolveImageToolFactoryAvailable,
   resolveOptionalMediaToolFactoryPlan,
-} from "./o-tools.media-factory-plan.js";
-import { resolveWebSearchToolContext } from "./o-tools.model-context.js";
-import type { ListedFactoryOptions, ToolFactoryOptions } from "./o-tools.plugin-context.js";
-import { prepareOTools } from "./o-tools.preparation.js";
+} from "./aurotrone-tools.media-factory-plan.js";
+import { resolveWebSearchToolContext } from "./aurotrone-tools.model-context.js";
+import type { ListedFactoryOptions, ToolFactoryOptions } from "./aurotrone-tools.plugin-context.js";
+import { prepareAurotroneTools } from "./aurotrone-tools.preparation.js";
 import {
   applyNodesToolWorkspaceGuard,
   resolveAskUserTurnRefusal,
   resolveOptionalToolRegistrationPolicy,
-  shouldIncludePrimarySessionToolForOTools,
-  shouldIncludeProgressCardToolForOTools,
-} from "./o-tools.registration.js";
+  shouldIncludePrimarySessionToolForAurotroneTools,
+  shouldIncludeProgressCardToolForAurotroneTools,
+} from "./aurotrone-tools.registration.js";
 import {
   createRequesterAcknowledgmentGate,
   createRequesterYieldCallback,
-} from "./o-tools.requester-yield.js";
-import { createOSwarmToolGroups } from "./o-tools.swarm.js";
-import { resolveTranscriptsTool } from "./o-tools.transcripts.js";
+} from "./aurotrone-tools.requester-yield.js";
+import { createAurotroneSwarmToolGroups } from "./aurotrone-tools.swarm.js";
+import { resolveTranscriptsTool } from "./aurotrone-tools.transcripts.js";
 import { resolveSessionReadInvocationPolicy } from "./session-read-invocation-policy.js";
 import { withLegacySessionCapabilityRead } from "./subagents/spawn/subagent-session-store-legacy.js";
 import {
@@ -119,7 +119,7 @@ import { createVideoGenerateTool } from "./tools/video-generate-tool.js";
 import { createWebFetchTool, createWebSearchTool } from "./tools/web-tools.js";
 import { resolveWorkspaceRoot } from "./workspace-dir.js";
 
-export async function createOToolsAsync(
+export async function createAurotroneToolsAsync(
   options?: ToolFactoryOptions,
   preparation: ToolConstructionPreparationOptions = {},
 ): Promise<AnyAgentTool[]> {
@@ -135,25 +135,25 @@ export async function createOToolsAsync(
     async (shared) => {
       const captured = { ...options, config: shared.config };
       const listingClientCaps = await prepareSessionToolListingClientCaps(captured);
-      return createOToolsWithPreparation({ ...captured, listingClientCaps }, shared);
+      return createAurotroneToolsWithPreparation({ ...captured, listingClientCaps }, shared);
     },
   );
 }
 
-export async function createOToolsWithPreparation(
+export async function createAurotroneToolsWithPreparation(
   options: ListedFactoryOptions,
   shared: PreparedToolConstruction,
 ): Promise<AnyAgentTool[]> {
-  const prepared = await prepareOTools(options, shared);
+  const prepared = await prepareAurotroneTools(options, shared);
   shared.assertCurrent();
   prepared.captured.assertInvocationCurrent?.();
-  const steps = createOToolsSteps(prepared);
+  const steps = createAurotroneToolsSteps(prepared);
   let next = steps.next();
   while (!next.done) {
     const tools =
       "message" in next.value
         ? [await createMessageToolAsync(next.value.message)]
-        : await resolveOPluginToolsForOptionsAsync(next.value.plugins);
+        : await resolveAurotronePluginToolsForOptionsAsync(next.value.plugins);
     shared.assertCurrent();
     prepared.captured.assertInvocationCurrent?.();
     next = steps.next(tools);
@@ -163,8 +163,8 @@ export async function createOToolsWithPreparation(
 
 type LegacyToolArgs = [ToolFactoryOptions?] | [ListedFactoryOptions, "prepared"];
 
-/** @deprecated Use createOToolsAsync for runtime construction. */
-export function createOTools(...[options = {}, source]: LegacyToolArgs): AnyAgentTool[] {
+/** @deprecated Use createAurotroneToolsAsync for runtime construction. */
+export function createAurotroneTools(...[options = {}, source]: LegacyToolArgs): AnyAgentTool[] {
   const listingClientCaps =
     source === "prepared" || options.listingClientCaps
       ? options.listingClientCaps
@@ -175,12 +175,12 @@ export function createOTools(...[options = {}, source]: LegacyToolArgs): AnyAgen
     config: captured.config,
     agentId: captured.requesterAgentIdOverride,
   });
-  captured.fsPolicy = resolveCapturedOToolsFsPolicy(captured, sessionAgentId);
+  captured.fsPolicy = resolveCapturedAurotroneToolsFsPolicy(captured, sessionAgentId);
   captured.authProfileStore ??= ensureAuthProfileStoreWithoutExternalProfiles(
     captured.agentDir ?? resolveAgentDir(captured.config ?? {}, sessionAgentId),
     { allowKeychainPrompt: false },
   );
-  const steps = createOToolsSteps({
+  const steps = createAurotroneToolsSteps({
     captured,
     personalInstructionsEnabled: !isEmbeddedMode() && hasMultipleSessionSharingIdentitiesNative(),
   });
@@ -189,20 +189,20 @@ export function createOTools(...[options = {}, source]: LegacyToolArgs): AnyAgen
     next = steps.next(
       "message" in next.value
         ? [createMessageTool(next.value.message)]
-        : resolveOPluginToolsForOptions(next.value.plugins),
+        : resolveAurotronePluginToolsForOptions(next.value.plugins),
     );
   }
   return next.value;
 }
 
-type PreparedTools = Awaited<ReturnType<typeof prepareOTools>>;
+type PreparedTools = Awaited<ReturnType<typeof prepareAurotroneTools>>;
 
-function* createOToolsSteps(
+function* createAurotroneToolsSteps(
   prepared: Pick<PreparedTools, "captured" | "personalInstructionsEnabled"> &
     Partial<PreparedTools>,
 ): Generator<
   | { message: Parameters<typeof createMessageTool>[0] }
-  | { plugins: Parameters<typeof resolveOPluginToolsForOptions>[0] },
+  | { plugins: Parameters<typeof resolveAurotronePluginToolsForOptions>[0] },
   AnyAgentTool[],
   AnyAgentTool[]
 > {
@@ -221,7 +221,7 @@ function* createOToolsSteps(
     config: resolvedConfig,
     agentId: options?.requesterAgentIdOverride,
   });
-  const swarmToolGroups = createOSwarmToolGroups({
+  const swarmToolGroups = createAurotroneSwarmToolGroups({
     ...options,
     config: sessionConfig ?? getRuntimeConfig(),
     effectiveRequesterAgentId: sessionAgentId,
@@ -232,7 +232,7 @@ function* createOToolsSteps(
       : resolveAgentWorkspaceDir(resolvedConfig, sessionAgentId);
   const workspaceDir = resolveWorkspaceRoot(options?.workspaceDir ?? inferredWorkspaceDir);
   const spawnWorkspaceDir = resolveWorkspaceRoot(options?.spawnWorkspaceDir ?? workspaceDir);
-  options?.recordToolPrepStage?.("o-tools:session-workspace");
+  options?.recordToolPrepStage?.("aurotrone-tools:session-workspace");
   const deliveryThreadId = options.agentThreadId ?? options.loopbackDeliveryThreadId;
   const widgetDeliveryContext = normalizeDeliveryContext({
     channel: options?.agentChannel,
@@ -316,7 +316,7 @@ function* createOToolsSteps(
           sandbox,
         })
       : null;
-  options?.recordToolPrepStage?.("o-tools:image-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:image-tool");
   const mediaGenerationToolOptions = {
     ...options,
     sandboxSessionKey: options?.agentSessionKey,
@@ -330,15 +330,15 @@ function* createOToolsSteps(
   const imageGenerateTool = optionalMediaTools.imageGenerate
     ? createImageGenerateTool(mediaGenerationToolOptions, prepared.mediaTools ? true : undefined)
     : null;
-  options?.recordToolPrepStage?.("o-tools:image-generate-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:image-generate-tool");
   const videoGenerateTool = optionalMediaTools.videoGenerate
     ? createVideoGenerateTool(mediaGenerationToolOptions, prepared.mediaTools ? true : undefined)
     : null;
-  options?.recordToolPrepStage?.("o-tools:video-generate-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:video-generate-tool");
   const musicGenerateTool = optionalMediaTools.musicGenerate
     ? createMusicGenerateTool(mediaGenerationToolOptions, prepared.mediaTools ? true : undefined)
     : null;
-  options?.recordToolPrepStage?.("o-tools:music-generate-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:music-generate-tool");
   const pdfTool =
     optionalMediaTools.pdf && options?.agentDir?.trim()
       ? createPdfTool({
@@ -356,7 +356,7 @@ function* createOToolsSteps(
               : undefined,
         })
       : null;
-  options?.recordToolPrepStage?.("o-tools:pdf-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:pdf-tool");
   const searchContext = resolveWebSearchToolContext(resolvedConfig ?? {}, sessionAgentId, options);
   let webSearchTool = createWebSearchTool({
     ...options,
@@ -379,14 +379,14 @@ function* createOToolsSteps(
       webSearchTool = null;
     }
   }
-  options?.recordToolPrepStage?.("o-tools:web-search-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:web-search-tool");
   const webFetchTool = createWebFetchTool({
     ...options,
     runtimeWebFetch: runtimeWebTools?.fetch,
     lateBindRuntimeConfig: true,
     hostnameAllowlistRef: options?.webFetchHostnameAllowlistRef,
   });
-  options?.recordToolPrepStage?.("o-tools:web-fetch-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:web-fetch-tool");
   const loopbackTurnCapabilityOptions = options?.loopbackTurnCapability
     ? {
         agentSessionKey: options.loopbackTurnCapability.sessionKey,
@@ -420,7 +420,7 @@ function* createOToolsSteps(
             : resolveHostedSessionsSendOptions(options, sessionAgentId, sessionConfig),
         },
       })[0] ?? null);
-  options?.recordToolPrepStage?.("o-tools:message-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:message-tool");
   const nodesToolBase = createNodesTool({
     ...options,
     agentId: sessionAgentId,
@@ -430,7 +430,7 @@ function* createOToolsSteps(
     ...options,
     workspaceDir,
   });
-  options?.recordToolPrepStage?.("o-tools:nodes-tool");
+  options?.recordToolPrepStage?.("aurotrone-tools:nodes-tool");
   const embedded = isEmbeddedMode();
   const headlessUiUnavailable = embedded || options?.oneShotCliRun === true;
   const { includeMessageTool, scheduledWidgetExplicitlyAllowed } =
@@ -460,7 +460,7 @@ function* createOToolsSteps(
   };
   const progressCardAvailable =
     prepared.progressCardAvailable ??
-    shouldIncludeProgressCardToolForOTools({
+    shouldIncludeProgressCardToolForAurotroneTools({
       ...options,
       agentId: sessionAgentId,
     });
@@ -657,7 +657,7 @@ function* createOToolsSteps(
     ).map(([name, createTool]) => {
       const refusal = name === "ask_user" ? resolveAskUserTurnRefusal(options ?? {}) : undefined;
       if (
-        !shouldIncludePrimarySessionToolForOTools(name, {
+        !shouldIncludePrimarySessionToolForAurotroneTools(name, {
           ...options,
           agentSessionKey: sessionKey,
         }) ||
@@ -747,7 +747,7 @@ function* createOToolsSteps(
     imageTool,
     pdfTool,
   ].filter((tool): tool is AnyAgentTool => tool !== null && tool !== undefined);
-  options?.recordToolPrepStage?.("o-tools:core-tool-list");
+  options?.recordToolPrepStage?.("aurotrone-tools:core-tool-list");
   if (!options?.disablePluginTools) {
     tools.push(
       ...(yield {
@@ -766,10 +766,10 @@ function* createOToolsSteps(
         },
       }),
     );
-    options?.recordToolPrepStage?.("o-tools:plugin-tools");
+    options?.recordToolPrepStage?.("aurotrone-tools:plugin-tools");
   }
 
-  return finalizeOTools({
+  return finalizeAurotroneTools({
     tools,
     options,
     config: resolvedConfig,

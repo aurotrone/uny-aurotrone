@@ -41,7 +41,7 @@ type ButtonSelection = ReadonlySet<MessagePresentationButton> | undefined;
 type RenderableButtonCandidate = ButtonCandidate & { adapted: MessagePresentationButton };
 
 const PRESENTATION_FALLBACK_CONTINUATION = Symbol.for(
-  "o.presentation.fallback-continuation",
+  "aurotrone.presentation.fallback-continuation",
 );
 
 function truncateText(value: string, maxLength: number | undefined): string {

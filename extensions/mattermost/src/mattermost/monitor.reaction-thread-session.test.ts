@@ -1,5 +1,5 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { withServer } from "o/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveMattermostAccount } from "./accounts.js";
 import { createMattermostClient } from "./client.js";

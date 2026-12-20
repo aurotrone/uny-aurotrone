@@ -74,7 +74,7 @@ describe("shared proof capture", () => {
         params: { target: "selected", index },
       }));
       const findRequests = vi.fn(() => requests);
-      vi.stubGlobal("window", { oControlUiE2eGateway: { findRequests } });
+      vi.stubGlobal("window", { aurotroneControlUiE2eGateway: { findRequests } });
       let transferred = 0;
       let contextReset = reset;
       const page = pageFixture({
@@ -461,7 +461,7 @@ describe("shared proof capture", () => {
     async (failure, sendLabel, catalogSource, shardIndex, shardCount) => {
       const { parent, diagnosticParent, logs } = diagnosticFixture(failure === "storage");
       vi.spyOn(performance, "getEntriesByType").mockReturnValue([]);
-      vi.stubGlobal("oControlUi", {
+      vi.stubGlobal("aurotroneControlUi", {
         snapshot: (): ReturnType<ControlUiReadiness["hook"]["snapshot"]> => ({
           generation: 7,
           booted: true,
@@ -511,18 +511,18 @@ describe("shared proof capture", () => {
       const fileText = "private-file-content";
       const dom = document.createElement("div");
       dom.innerHTML = `
-        <o-app></o-app>
+        <aurotrone-app></aurotrone-app>
         <div class="agent-chat__composer-combobox"><textarea ${storageFailed ? "disabled" : ""}>${storageFailed ? "" : "private-draft"}</textarea></div>
         <button class="chat-send-btn--send" aria-label="${sendLabel}" aria-busy="${storageFailed}" ${sendDisabled ? "disabled" : ""}></button>
         <div class="agent-chat__input"><button class="chat-send-btn--stop" aria-label="private-stop">private-stop-text</button></div>
-        <o-tooltip open content="private-open-tooltip">private-open-content</o-tooltip>
-        <o-tooltip content="private-closed-tooltip">private-closed-content</o-tooltip>
+        <aurotrone-tooltip open content="private-open-tooltip">private-open-content</aurotrone-tooltip>
+        <aurotrone-tooltip content="private-closed-tooltip">private-closed-content</aurotrone-tooltip>
         <div class="model-providers__head"><span class="settings-status">${badgeText}</span></div>
-        <o-agents-page>${screenshotFailed ? "" : `<textarea class="agent-file-textarea" ${storageFailed ? "disabled" : ""}>${fileText}</textarea>`}</o-agents-page>
-        <o-canvas-widget-view doc-id="private-document"><div class="skeleton">private-widget-content</div></o-canvas-widget-view>
-        <o-canvas-widget-view doc-id="private-document"><div role="alert">private-widget-content</div></o-canvas-widget-view>
-        <o-canvas-widget-view doc-id="private-document"><iframe class="chat-tool-card__preview-frame" title="private-widget-title">private-widget-content</iframe></o-canvas-widget-view>`;
-      Object.assign(dom.querySelector("o-agents-page")!, {
+        <aurotrone-agents-page>${screenshotFailed ? "" : `<textarea class="agent-file-textarea" ${storageFailed ? "disabled" : ""}>${fileText}</textarea>`}</aurotrone-agents-page>
+        <aurotrone-canvas-widget-view doc-id="private-document"><div class="skeleton">private-widget-content</div></aurotrone-canvas-widget-view>
+        <aurotrone-canvas-widget-view doc-id="private-document"><div role="alert">private-widget-content</div></aurotrone-canvas-widget-view>
+        <aurotrone-canvas-widget-view doc-id="private-document"><iframe class="chat-tool-card__preview-frame" title="private-widget-title">private-widget-content</iframe></aurotrone-canvas-widget-view>`;
+      Object.assign(dom.querySelector("aurotrone-agents-page")!, {
         agentsSelectedId: "private-agent",
         agentsPanel: "files",
         agentFileActive: failure === "none" ? "AGENTS.md" : "private-file",
@@ -531,7 +531,7 @@ describe("shared proof capture", () => {
       });
       document.body.append(...dom.childNodes);
       const stop = document.querySelector<HTMLButtonElement>(".chat-send-btn--stop")!;
-      Object.assign(document.querySelector("o-tooltip[open]")!, { anchor: stop });
+      Object.assign(document.querySelector("aurotrone-tooltip[open]")!, { anchor: stop });
       stop.focus();
       await vi.runOnlyPendingTimersAsync();
       const snapshot =
@@ -833,8 +833,8 @@ describe("waitForControlUiRoute", () => {
           throw cause;
         }
         expect(predicate(target)).toBe(false);
-        const app = document.createElement("o-app");
-        vi.stubGlobal("oControlUi", {
+        const app = document.createElement("aurotrone-app");
+        vi.stubGlobal("aurotroneControlUi", {
           snapshot: () => ({
             routeReady: true,
             route: {

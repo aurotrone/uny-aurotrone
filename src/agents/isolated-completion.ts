@@ -4,7 +4,7 @@ import { performance } from "node:perf_hooks";
 import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
 import { requiredWorkerHelperError } from "../config/required-worker-profile.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { withTargetedRateLimitProbe } from "../llm/provider-rate-limit.js";
 import type { Model } from "../llm/types.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
@@ -271,7 +271,7 @@ async function runIsolatedCompletionOwned(
       }
       if (cliOwner) {
         return await withTempWorkspace(
-          { rootDir: resolvePreferredOTmpDir(), prefix: "o-isolated-completion-" },
+          { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-isolated-completion-" },
           async ({ dir }) => {
             const { runCliAgent } = await import("./cli-runner.runtime.js");
             request.assertCurrent?.();
@@ -328,7 +328,7 @@ async function runIsolatedCompletionOwned(
                   assertCurrent: request.assertCurrent,
                   mapOperatorAuthorizationError: request.mapOperatorAuthorizationError,
                   executionMode: "side-question",
-                  cliToolAvailability: { native: [], Aurotrone: [] },
+                  cliToolAvailability: { native: [], openAuro: [] },
                   disableTools: true,
                   disableCliLiveSession: true,
                   cleanupCliLiveSessionOnRunEnd: true,
@@ -419,7 +419,7 @@ async function runIsolatedCompletionOwned(
       }
 
       const harness = selection.builtIn
-        ? (await import("./harness/builtin-o.js")).createOAgentHarness()
+        ? (await import("./harness/builtin-aurotrone.js")).createAurotroneAgentHarness()
         : selection.harness;
       assertCurrent();
       if (!harness.runIsolatedCompletionV2 && !harness.runIsolatedCompletion) {

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SessionMutationTarget } from "./session-mutation-authorization-error.js";
 
 export type SessionGroupRecord = { name: string; position: number };
@@ -24,15 +24,15 @@ export type SessionGroupMembershipSnapshot = {
 
 export type SessionGroupCatalogMutation =
   | { kind: "register"; name: string }
-  | { kind: "put"; names: string[]; sectionOrder?: string[]; cfg: OConfig }
-  | { kind: "defaults"; name: string; cwd: string | null; worktree: boolean; cfg: OConfig }
+  | { kind: "put"; names: string[]; sectionOrder?: string[]; cfg: AurotroneConfig }
+  | { kind: "defaults"; name: string; cwd: string | null; worktree: boolean; cfg: AurotroneConfig }
   | { kind: "prepare"; name: string; to?: string }
   | {
       kind: "retire";
       name: string;
       to?: string;
       source?: SessionGroupCatalogEntry;
-      cfg: OConfig;
+      cfg: AurotroneConfig;
     };
 
 export type SessionGroupCatalogMutationResult = {

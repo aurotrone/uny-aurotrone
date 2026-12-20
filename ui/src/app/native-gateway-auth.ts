@@ -6,13 +6,13 @@ import { listen } from "../lib/reactive/listener.ts";
 import type { ChallengeMessage, NativeGatewayConnectAuth } from "./native-gateway-auth-contract.ts";
 
 type NativeAuthHost = Window & {
-  ONativeGatewayAuth?: {
+  AurotroneNativeGatewayAuth?: {
     postMessage(message: string): void | Promise<unknown>;
     onmessage?: ((event: { data: string }) => void) | null;
   };
   webkit?: {
     messageHandlers?: {
-      ONativeGatewayAuth?: { postMessage(message: ChallengeMessage): Promise<unknown> };
+      AurotroneNativeGatewayAuth?: { postMessage(message: ChallengeMessage): Promise<unknown> };
     };
   };
 };
@@ -23,8 +23,8 @@ export function createNativeGatewayConnectAuth(
 ): NativeGatewayConnectAuth {
   // SAFETY: This only adds optional app bridge properties; presence and responses are validated below.
   const host = window as NativeAuthHost;
-  const bridge = host.ONativeGatewayAuth;
-  const webkit = host.webkit?.messageHandlers?.ONativeGatewayAuth;
+  const bridge = host.AurotroneNativeGatewayAuth;
+  const webkit = host.webkit?.messageHandlers?.AurotroneNativeGatewayAuth;
   if (webkit) {
     host.dispatchEvent(new Event("aurotrone:native-gateway-auth-ready"));
   }
@@ -71,7 +71,7 @@ export function createNativeGatewayConnectAuth(
       }
       if (
         !isRecord(value) ||
-        value.type !== "o.native-control-auth" ||
+        value.type !== "aurotrone.native-control-auth" ||
         typeof value.gatewayUrl !== "string" ||
         gatewayCredentialScope(value.gatewayUrl) !== gatewayCredentialScope(gatewayUrl)
       ) {

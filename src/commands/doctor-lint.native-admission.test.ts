@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { writeFixtureJsonSync } from "../cli/cli-fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { runtimeToolSchemaCheck } from "../flows/doctor-tool-schema-check.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
@@ -28,10 +28,10 @@ import {
 } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runDoctorLintCliInProcess } from "./doctor-lint-runner.js";
 import * as doctorMetadata from "./doctor/shared/plugin-metadata-snapshot-scope.js";
 import { createTestModelDefinition, createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -49,7 +49,7 @@ afterEach(() => {
 it.each(["prepared", "default"] as const)(
   "keeps private Doctor native admissions isolated with %s metadata",
   async (metadata) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "doctor-native-admission",
         env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
@@ -70,7 +70,7 @@ it.each(["prepared", "default"] as const)(
           ...JSON.parse(fs.readFileSync(packageJson, "utf8")),
           type: "module",
         });
-        writeFixtureJsonSync(path.join(packageDir, "o.plugin.json"), {
+        writeFixtureJsonSync(path.join(packageDir, "aurotrone.plugin.json"), {
           id: pluginId,
           contracts: { tools: [toolName] },
           configSchema: { type: "object", additionalProperties: false },
@@ -103,7 +103,7 @@ export default {
 };
 `,
         );
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             ownership: "explicit",
             defaults: { systemAgent: { agentId: "main" }, model: "fixture/local" },
@@ -225,7 +225,7 @@ export default {
           expect(metadataAliveAtReport).toBe(true);
           expect(privateStateDir).not.toBe(state.stateDir);
           const captureRoot = path.relative(fs.realpathSync(tmpdir()), binary).split(path.sep)[0];
-          expect(captureRoot).toMatch(/^o-plugin-captures-[a-f0-9]{32}-/);
+          expect(captureRoot).toMatch(/^aurotrone-plugin-captures-[a-f0-9]{32}-/);
           expect(binary.startsWith(`${fs.realpathSync(state.stateDir)}${path.sep}`)).toBe(false);
           expect(binary.startsWith(`${privateStateDir}${path.sep}`)).toBe(false);
           expect(runtime.error).not.toHaveBeenCalled();
@@ -266,10 +266,10 @@ export default {
 );
 
 it("keeps native plugin captures alive after Doctor retires its private state snapshot", async () => {
-  await withOTestState({ prefix: "doctor-plugin-captures-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "doctor-plugin-captures-" }, async (state) => {
     await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-    openOStateDatabase();
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase();
+    await closeAurotroneStateDatabaseAsync();
     const plugin = state.path("channel-plugin");
     fs.mkdirSync(plugin);
     fs.writeFileSync(path.join(plugin, "package.json"), '{"name":"channel-fixture"}');

@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import type { JSX } from "@solidjs/web";
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
 import { Show } from "solid-js";
 import { t } from "../../i18n/index.ts";
 import { workboardPageTarget } from "./page-target.ts";

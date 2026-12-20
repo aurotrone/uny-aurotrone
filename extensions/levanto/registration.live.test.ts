@@ -3,8 +3,8 @@ import {
   validateDecisionResultV2,
   type DecisionBatchV2,
   type DecisionBatchResultV2,
-} from "o/plugin-sdk/decisions";
-import { getImageMetadata } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
 import { expect, it } from "vitest";
 import { registerLevantoTestProvider } from "./registration.test-support.js";
 

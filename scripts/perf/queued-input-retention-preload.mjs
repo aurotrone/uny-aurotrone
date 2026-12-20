@@ -9,10 +9,10 @@ if (isMainThread) {
   const root = process.env.AUROTRONE_STATE_DIR;
   assert(root, "Retention preload requires an explicit synthetic state directory");
   const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-  assert.equal(fixture.format, "o-team-shape-v1", "Use a generated synthetic fixture");
+  assert.equal(fixture.format, "aurotrone-team-shape-v1", "Use a generated synthetic fixture");
 
   function census() {
-    const state = globalThis[Symbol.for("o.sessionControllers")];
+    const state = globalThis[Symbol.for("aurotrone.sessionControllers")];
     const totals = {
       controllers: 0,
       effects: 0,
@@ -41,7 +41,7 @@ if (isMainThread) {
   }
 
   process.on("message", (message) => {
-    if (message?.channel !== "o-gateway-bench-profile") {
+    if (message?.channel !== "aurotrone-gateway-bench-profile") {
       return;
     }
     const settled =

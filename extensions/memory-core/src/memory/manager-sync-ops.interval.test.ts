@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { expect, it } from "vitest";
 import { MemoryManagerSyncOps } from "./manager-sync-ops.js";
 

@@ -1,4 +1,4 @@
-import { asOptionalRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const MAX_ATTACHMENTS = 4096;
 type Attachment = { targetId: string; parent: string };

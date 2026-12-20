@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID, hasConfiguredAccountValue } from "o/plugin-sdk/account-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID, hasConfiguredAccountValue } from "aurotrone/plugin-sdk/account-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { SmsChannelConfig } from "./src/types.js";
 
 function hasConfiguredSmsAccount(account: SmsChannelConfig | undefined, env: NodeJS.ProcessEnv) {
@@ -15,7 +15,7 @@ function hasConfiguredSmsAccount(account: SmsChannelConfig | undefined, env: Nod
 }
 
 export function hasConfiguredSmsChannelState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   // SAFETY: The SMS plugin's registered schema owns the shape of its config entry.

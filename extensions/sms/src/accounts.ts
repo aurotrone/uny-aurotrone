@@ -1,22 +1,22 @@
 import {
   createAccountListHelpers,
   resolveChannelMediaMaxBytes,
-} from "o/plugin-sdk/account-helpers";
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-id";
+} from "aurotrone/plugin-sdk/account-helpers";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   DEFAULT_ACCOUNT_ID,
   hasConfiguredAccountValue,
   resolveAccountEntry,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   hasConfiguredSecretInput,
   resolveSecretInputString,
   type SecretInputStringResolution,
   type SecretInputStringResolutionMode,
-} from "o/plugin-sdk/secret-input";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeSmsAllowFrom, normalizeSmsPhoneNumber } from "./phone.js";
 import { parseSmsPublicWebhookUrl } from "./public-webhook-url.js";
 import type { ResolvedSmsAccount, SmsChannelConfig } from "./types.js";
@@ -25,7 +25,7 @@ const CHANNEL_ID = "sms";
 const DEFAULT_WEBHOOK_PATH = "/webhooks/sms";
 const DEFAULT_TEXT_CHUNK_LIMIT = 1500;
 
-function getChannelConfig(cfg: OConfig): SmsChannelConfig | undefined {
+function getChannelConfig(cfg: AurotroneConfig): SmsChannelConfig | undefined {
   return cfg?.channels?.[CHANNEL_ID] as SmsChannelConfig | undefined;
 }
 
@@ -84,14 +84,14 @@ const {
 export { listSmsAccountIds, resolveDefaultSmsAccountId };
 
 export function resolveSmsAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId?: string | null,
 ): ResolvedSmsAccount {
   return readSmsAccount(cfg, accountId, "strict").account;
 }
 
 function readSmsAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string | null | undefined,
   mode: SecretInputStringResolutionMode,
 ): { account: ResolvedSmsAccount; tokenStatus: SecretInputStringResolution["status"] } {
@@ -152,7 +152,7 @@ function readSmsAccount(
   return { account, tokenStatus: authToken.status };
 }
 
-export function inspectSmsAccount(cfg: OConfig, accountId?: string | null) {
+export function inspectSmsAccount(cfg: AurotroneConfig, accountId?: string | null) {
   const { account, tokenStatus } = readSmsAccount(cfg, accountId, "inspect");
   const configured = Boolean(
     account.accountSid &&

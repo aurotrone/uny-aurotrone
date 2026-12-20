@@ -1,4 +1,4 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { CommandInteraction, CommandWithSubcommands } from "../internal/discord.js";
 import { createDiscordLivePolicyReader } from "../monitor/live-policy.js";
@@ -145,7 +145,7 @@ describe("createDiscordVoiceCommand", () => {
     const ownerId = "100000000000000001";
     const otherId = "100000000000000002";
     const discordConfig: DiscordAccountConfig = { dmPolicy: "disabled", allowFrom: ["*"] };
-    let cfg: OConfig = {
+    let cfg: AurotroneConfig = {
       commands: { ownerAllowFrom: [`discord:user:${ownerId}`] },
       channels: { discord: discordConfig },
     };

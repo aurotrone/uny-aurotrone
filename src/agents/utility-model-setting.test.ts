@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readUtilityModelSetting } from "./utility-model-setting.js";
 
 const defaults = { primary: "local/small", fallbacks: ["local/backup"] };
@@ -41,7 +41,7 @@ describe("utility model inheritance", () => {
     { value: " ", expected: { kind: "disabled" } },
     { value: { primary: "", fallbacks: ["other/backup"] }, expected: { kind: "disabled" } },
   ])("resolves the agent selection $value", ({ value, expected }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: { primary: "main/large", fallbacks: ["main/expensive"] },

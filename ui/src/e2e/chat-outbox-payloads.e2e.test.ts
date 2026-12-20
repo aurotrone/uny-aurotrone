@@ -243,7 +243,7 @@ suite.define(() => {
       const connection = await blocker.evaluateHandle(
         async () =>
           new Promise<IDBDatabase>((resolve, reject) => {
-            const request = indexedDB.open("o-control-ui", 1);
+            const request = indexedDB.open("aurotrone-control-ui", 1);
             request.onupgradeneeded = () =>
               request.result
                 .createObjectStore("composerDrafts", { keyPath: "key" })
@@ -354,7 +354,7 @@ suite.define(() => {
       );
       const reference = original.attachmentPayload;
       const runId = original.sendRunId;
-      const sourceLockName = `o-outbox:${reference.tabId}`;
+      const sourceLockName = `aurotrone-outbox:${reference.tabId}`;
       const sourceOwnsLock = () =>
         page.evaluate(
           async (name) =>
@@ -366,7 +366,7 @@ suite.define(() => {
       await expectRequestCountStable(gateway, "chat.send", 0);
 
       const duplicate = await duplicateTab(context, page);
-      const releaseEvent = "o-test-release-outbox-claim";
+      const releaseEvent = "aurotrone-test-release-outbox-claim";
       await duplicate.addInitScript((eventName) => {
         const manager = navigator.locks;
         const nativeRequest = manager.request.bind(manager);
@@ -384,7 +384,7 @@ suite.define(() => {
           name: string,
           callback: LockGrantedCallback<T>,
         ): LockGrantedCallback<T | Promise<T>> {
-          if (!name.startsWith("o-outbox:")) {
+          if (!name.startsWith("aurotrone-outbox:")) {
             return callback;
           }
           return (lock) => {
@@ -424,7 +424,7 @@ suite.define(() => {
           await duplicate.evaluate(() => ({
             name: document.documentElement.dataset.outboxClaimName,
             granted: document.documentElement.dataset.outboxClaimGranted,
-            marker: sessionStorage.getItem("o.control.outboxTab.v1"),
+            marker: sessionStorage.getItem("aurotrone.control.outboxTab.v1"),
           })),
         ).toEqual({ name: sourceLockName, granted: "false", marker: reference.tabId });
         expect((await readQueue(duplicate))[0]?.attachmentPayload).toEqual(reference);
@@ -441,12 +441,12 @@ suite.define(() => {
         await expect
           .poll(() =>
             duplicate.evaluate(async (sourceTab) => {
-              const tab = sessionStorage.getItem("o.control.outboxTab.v1");
+              const tab = sessionStorage.getItem("aurotrone.control.outboxTab.v1");
               return Boolean(
                 tab &&
                 tab !== sourceTab &&
                 (await navigator.locks.query()).held?.some(
-                  (lock) => lock.name === `o-outbox:${tab}`,
+                  (lock) => lock.name === `aurotrone-outbox:${tab}`,
                 ),
               );
             }, reference.tabId),
@@ -487,7 +487,7 @@ suite.define(() => {
       await stage(page, "Mock Gateway: captured before storage wait");
       const gate = await page.evaluateHandle(async () => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
-          const request = indexedDB.open("o-control-ui", 2);
+          const request = indexedDB.open("aurotrone-control-ui", 2);
           request.onsuccess = () => resolve(request.result);
           request.addEventListener("error", () =>
             reject(request.error ?? new Error("IndexedDB request failed")),
@@ -568,7 +568,7 @@ suite.define(() => {
       expect((await readQueue(page))[0]?.sendRunId).toBe(original.sendRunId);
       await page.evaluate(async () => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
-          const request = indexedDB.open("o-control-ui");
+          const request = indexedDB.open("aurotrone-control-ui");
           request.addEventListener("success", () => resolve(request.result));
           request.addEventListener("error", () =>
             reject(request.error ?? new Error("IDB open failed")),

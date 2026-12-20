@@ -11,10 +11,10 @@ import { readRetainedSessionEntryFacts } from "../../config/sessions/session-ent
 import { readSessionEntriesFromStoreInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import * as fsSafe from "../../infra/fs-safe.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { dispatchAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { prepareSessionFileWorkspace } from "../session-file-workspace.js";
@@ -84,19 +84,19 @@ async function seedWorktreeSession(workspaceDir: string) {
     lifecycleRevision: "rev-1",
     updatedAt: 1,
     spawnedCwd: worktreeDir,
-    worktree: { id: "wt-1", branch: "o/test", repoRoot: workspaceDir },
+    worktree: { id: "wt-1", branch: "aurotrone/test", repoRoot: workspaceDir },
   };
   await sessions.upsertSessionEntryCore(scope, entry);
   return entry;
 }
 
 function seedReplicaPressure(env: NodeJS.ProcessEnv) {
-  const database = openOAgentDatabase({ agentId: "main", env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env });
   const siblingKeys = Array.from(
     { length: 128 },
     (_, index) => `agent:main:file-reader-pressure-${index}`,
   );
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (writer) => {
       for (const sessionKey of siblingKeys) {
         writeSessionEntry(writer, sessionKey, { sessionId: sessionKey, updatedAt: 1 });
@@ -146,7 +146,7 @@ function seedReplicaPressure(env: NodeJS.ProcessEnv) {
 
 describe("sessions.files for managed-worktree sessions", () => {
   it("derives one current workspace policy per admission and revalidation", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const entry = await seedWorktreeSession(state.workspaceDir);
       const cfg = {
         agents: { defaults: { sandbox: { workspaceRoot: state.path("sandboxes") } } },
@@ -174,7 +174,7 @@ describe("sessions.files for managed-worktree sessions", () => {
   });
 
   it("refuses a changed file lookup root inside the same managed workspace", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const entry = await seedWorktreeSession(state.workspaceDir);
       const original = { ...entry, spawnedWorkspaceDir: state.workspaceDir };
       await sessions.upsertSessionEntryCore(scope, original);
@@ -231,7 +231,7 @@ describe("sessions.files for managed-worktree sessions", () => {
   it.each(["workspace", "authorization"] as const)(
     "preserves the file when %s changes during a source-aware save",
     async (change) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const entry = await seedWorktreeSession(state.workspaceDir);
         let authorized = true;
         const revoked = new Error("editor authorization revoked");
@@ -289,7 +289,7 @@ describe("sessions.files for managed-worktree sessions", () => {
   );
 
   it("keeps a durable file preview readable after its cached session row is evicted", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const evict = seedReplicaPressure(state.env);
       await seedWorktreeSession(state.workspaceDir);
       hooks.duringReadPreparation = async () => {
@@ -303,7 +303,7 @@ describe("sessions.files for managed-worktree sessions", () => {
   });
 
   it("keeps a download grant through cache eviction and revokes it after a workspace change", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const evict = seedReplicaPressure(state.env);
       const entry = await seedWorktreeSession(state.workspaceDir);
       using connection = createSessionFileDownloadClient();
@@ -327,7 +327,7 @@ describe("sessions.files for managed-worktree sessions", () => {
   });
 
   it("refuses the read when the session moves to another worktree during read preparation", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const entry = await seedWorktreeSession(state.workspaceDir);
       hooks.duringReadPreparation = async () => {
         hooks.duringReadPreparation = undefined;

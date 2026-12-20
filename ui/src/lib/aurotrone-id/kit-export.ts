@@ -1,8 +1,8 @@
 import { reserveExternalWindowForDeferredNavigation } from "../open-external-url.ts";
-import type { OIdKit } from "./link.ts";
+import type { AurotroneIdKit } from "./link.ts";
 
 export type RecoveryKitDetails = {
-  kit: OIdKit;
+  kit: AurotroneIdKit;
   hostname: string;
   owner: string | null;
   createdAt: Date;
@@ -27,7 +27,7 @@ export function downloadRecoveryKit(details: RecoveryKitDetails): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "o-recovery-kit.txt";
+  link.download = "aurotrone-recovery-kit.txt";
   link.click();
   URL.revokeObjectURL(url);
 }

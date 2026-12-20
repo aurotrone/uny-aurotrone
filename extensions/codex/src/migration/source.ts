@@ -1,7 +1,7 @@
 import path from "node:path";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import { pathExists } from "o/plugin-sdk/security-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
 import {
   defaultCodexAppInventoryCache,
   type CodexAppInventoryRequest,
@@ -210,7 +210,7 @@ async function withPluginMigrationEligibility(params: {
         ...plugin,
         migratable: false,
         migrationBlock: { code: "plugin_disabled" },
-        message: `Codex plugin "${plugin.pluginName ?? plugin.name}" is installed in Codex but disabled; enable it in Codex before migrating it to O.`,
+        message: `Codex plugin "${plugin.pluginName ?? plugin.name}" is installed in Codex but disabled; enable it in Codex before migrating it to Aurotrone.`,
       });
       continue;
     }
@@ -405,7 +405,7 @@ function appInventoryMigrationBlock(
       : "missing";
   return {
     migrationBlock: { code, apps },
-    message: `Codex plugin "${plugin.pluginName ?? plugin.name}" owns app "${blocking.name}" but the source app inventory reports it is ${status}; authenticate or enable the app in Codex before migrating it to O.`,
+    message: `Codex plugin "${plugin.pluginName ?? plugin.name}" owns app "${blocking.name}" but the source app inventory reports it is ${status}; authenticate or enable the app in Codex before migrating it to Aurotrone.`,
   };
 }
 

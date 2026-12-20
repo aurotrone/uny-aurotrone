@@ -1,4 +1,4 @@
-import type { Agent, AfterToolCallContext } from "o/plugin-sdk/agent-core";
+import type { Agent, AfterToolCallContext } from "aurotrone/plugin-sdk/agent-core";
 import { describe, expect, it, vi } from "vitest";
 import {
   commitInternalToolTurnInput,

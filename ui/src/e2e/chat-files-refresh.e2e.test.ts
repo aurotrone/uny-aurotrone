@@ -67,7 +67,7 @@ suite.define(() => {
           const search = panel.getByRole("searchbox");
           if (kind === "empty") {
             await gateway.waitForRequest("sessions.files.list");
-            await panel.locator("o-panel-loading-skeleton").waitFor();
+            await panel.locator("aurotrone-panel-loading-skeleton").waitFor();
             await gateway.resolveDeferred("sessions.files.list");
           }
           await expect.poll(() => scroll.getAttribute("aria-busy")).toBe("false");
@@ -80,7 +80,7 @@ suite.define(() => {
             });
             await search.fill("absent");
             await gateway.waitForRequest("sessions.files.list", { after: beforeSearch });
-            await panel.locator("o-panel-loading-skeleton").waitFor();
+            await panel.locator("aurotrone-panel-loading-skeleton").waitFor();
             await gateway.resolveDeferred("sessions.files.list");
             await panel.getByText("No files match your search.", { exact: true }).waitFor();
             await expect.poll(() => scroll.getAttribute("aria-busy")).toBe("false");
@@ -116,7 +116,7 @@ suite.define(() => {
           });
           await gateway.waitForRequest("sessions.files.list", { after: before });
           await expect.poll(() => scroll.getAttribute("aria-busy")).toBe("true");
-          const skeletons = await panel.locator("o-panel-loading-skeleton").count();
+          const skeletons = await panel.locator("aurotrone-panel-loading-skeleton").count();
           const duringScroll = await scroll.evaluate((el) => el.scrollTop);
           const focusRetained = await searchIdentity!.evaluate(
             (el) => el === document.activeElement && el.isConnected,

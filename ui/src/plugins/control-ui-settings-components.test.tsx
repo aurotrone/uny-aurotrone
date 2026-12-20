@@ -23,7 +23,7 @@ it("draws declared setting IDs on host rows and refuses undeclared ones", () => 
   expect(info.querySelector(".settings-row")?.hasAttribute("data-settings-info")).toBe(true);
 
   const refusal =
-    'Setting ID "gateway.port" is not declared for this Settings view. Declare it in o.plugin.json controlUi.settingsViews[].settings.';
+    'Setting ID "gateway.port" is not declared for this Settings view. Declare it in aurotrone.plugin.json controlUi.settingsViews[].settings.';
   const refused = document.body.appendChild(document.createElement("div"));
   expect(() => components.mountRow(refused, { setting: "gateway.port", title: "Port" })).toThrow(
     refusal,

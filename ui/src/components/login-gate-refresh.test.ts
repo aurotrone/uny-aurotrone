@@ -63,7 +63,7 @@ it("waits through a failed document handoff probe and admits only one click", as
     new URL("/index.html", window.location.href).href,
     expect.objectContaining({
       cache: "no-store",
-      headers: { "X-O-Reachability-Probe": "1" },
+      headers: { "X-Aurotrone-Reachability-Probe": "1" },
       signal: expect.any(AbortSignal),
     }),
   );

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const configMocks = vi.hoisted(() => ({
   replaceConfigFile: vi.fn(async () => ({ nextConfig: {}, persistedHash: "persisted-hash" })),
@@ -7,8 +7,8 @@ const configMocks = vi.hoisted(() => ({
 }));
 const secretsMocks = vi.hoisted(() => ({
   activeSnapshot: null as {
-    sourceConfig: OConfig;
-    config: OConfig;
+    sourceConfig: AurotroneConfig;
+    config: AurotroneConfig;
   } | null,
 }));
 
@@ -45,17 +45,17 @@ import {
 } from "./config-write-flow.js";
 
 const authConfig = (
-  token?: NonNullable<NonNullable<OConfig["gateway"]>["auth"]>["token"],
-): OConfig => ({
+  token?: NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>["token"],
+): AurotroneConfig => ({
   gateway: { auth: { mode: "token", ...(token === undefined ? {} : { token }) } },
 });
 const runtimeConfig = authConfig("runtime-token");
 const authoredConfig = authConfig();
 
-const transcripts: OConfig = {
+const transcripts: AurotroneConfig = {
   transcripts: { autoStart: [{ providerId: "fixture", sessionId: "daily", title: "After" }] },
 };
-const coldStorage: OConfig = {
+const coldStorage: AurotroneConfig = {
   session: { maintenance: { coldStorage: { enabled: true, afterDays: 7 } } },
 };
 it.each([
@@ -68,7 +68,7 @@ it.each([
   ],
   ["restart", { gateway: { port: 19001 } }, ["gateway.port"], false],
   ["disabled reload", { gateway: { reload: { mode: "off" } } }, ["transcripts.autoStart"], false],
-] satisfies [string, OConfig, string[], boolean][])(
+] satisfies [string, AurotroneConfig, string[], boolean][])(
   "awaits %s only when the reload owner can apply it",
   (_name, next, paths, awaited) => {
     expect(
@@ -100,7 +100,7 @@ it.each([
       nextConfig: { gateway: { reload: { mode }, port: 19001 } },
       client: {
         connect: {
-          client: cli ? { id: "cli", mode: "cli" } : { id: "o-control-ui", mode: "webchat" },
+          client: cli ? { id: "cli", mode: "cli" } : { id: "aurotrone-control-ui", mode: "webchat" },
         },
       } as never,
     });
@@ -158,7 +158,7 @@ it.each([
   },
 );
 
-const writeSnapshot = (sourceConfig: OConfig) =>
+const writeSnapshot = (sourceConfig: AurotroneConfig) =>
   ({ path: "/tmp/aurotrone.json", exists: true, raw: "{}", hash: "h", sourceConfig }) as never;
 
 it("adds the commit's billing-route warnings only to a successful reply", async () => {

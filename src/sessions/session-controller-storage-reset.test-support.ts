@@ -10,7 +10,7 @@ type ControllerState = {
 };
 
 export function resetSessionControllerStorageForTest(): void {
-  const state = readGlobalSingleton(Symbol.for("o.sessionControllers")) as
+  const state = readGlobalSingleton(Symbol.for("aurotrone.sessionControllers")) as
     | ControllerState
     | undefined;
   if (!state) {

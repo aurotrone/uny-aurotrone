@@ -7,7 +7,7 @@ import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleto
 import { inspectNestedRepository } from "./snapshot-inventory.js";
 
 it("ignores owned scratch clones while protecting user repositories beside scratch", async () => {
-  const repo = await repository(tempDirs.make("o-scratch-nested-"));
+  const repo = await repository(tempDirs.make("aurotrone-scratch-nested-"));
   await fs.mkdir(path.join(repo, ".aurotrone/tmp/landing/native/.git"), { recursive: true });
   expect(await inspectNestedRepository(repo)).toBe(false);
   await fs.mkdir(path.join(repo, ".aurotrone/tmp-user/native/.git"), { recursive: true });
@@ -23,7 +23,7 @@ afterEach(async () => {
 it.skipIf(process.platform === "win32").each(["entries", "ENOENT", "ENAMETOOLONG"] as const)(
   "preserves raw directory bytes alongside typed UTF-8 siblings: %s",
   async (listing) => {
-    const repo = await repository(tempDirs.make("o-mixed-directory-bytes-"));
+    const repo = await repository(tempDirs.make("aurotrone-mixed-directory-bytes-"));
     await fs.writeFile(path.join(repo, ".gitignore"), "a-fast/\nz-raw/\n");
     const fast = path.join(repo, "a-fast");
     const raw = path.join(repo, "z-raw");

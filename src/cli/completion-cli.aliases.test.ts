@@ -41,16 +41,16 @@ describe("completion-cli command aliases", () => {
     const script = getCompletionScript("fish", createAliasedCompletionProgram());
 
     expect(script).toContain(
-      'complete -c aurotrone -n "__o_command_path_matches" -a "capability" -d \'Run inference\'',
+      'complete -c aurotrone -n "__aurotrone_command_path_matches" -a "capability" -d \'Run inference\'',
     );
     expect(script).toContain(
-      'complete -c aurotrone -n "__o_command_path_matches capability" -a "embed" -d \'Embed text\'',
+      'complete -c aurotrone -n "__aurotrone_command_path_matches capability" -a "embed" -d \'Embed text\'',
     );
     expect(script).toContain(
-      'complete -c aurotrone -n "__o_command_path_matches cron" -a "create" -d \'Add a job\'',
+      'complete -c aurotrone -n "__aurotrone_command_path_matches cron" -a "create" -d \'Add a job\'',
     );
     expect(script).toContain(
-      "complete -c aurotrone -n \"__o_command_path_matches cron create\" -l at -r -d 'Schedule time'",
+      "complete -c aurotrone -n \"__aurotrone_command_path_matches cron create\" -l at -r -d 'Schedule time'",
     );
   });
 

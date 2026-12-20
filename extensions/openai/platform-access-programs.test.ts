@@ -1,4 +1,4 @@
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildOpenAIProvider } from "./openai-provider.js";
 

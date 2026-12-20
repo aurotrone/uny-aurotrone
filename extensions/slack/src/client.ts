@@ -1,6 +1,6 @@
 import { hash } from "node:crypto";
 import { type WebClientOptions, WebClient } from "@slack/web-api";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 import type { SlackProxyDispatcher } from "./client-options.js";
 import {
   resolveSlackLookupClientOptions,

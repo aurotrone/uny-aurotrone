@@ -14,7 +14,7 @@ const suite = createControlUiE2eSuite({
 
 const restorableWorktree = {
   baseRef: "main",
-  branch: "o/test",
+  branch: "aurotrone/test",
   createdAt: 1,
   id: "worktree-1",
   lastActiveAt: 2,
@@ -105,7 +105,7 @@ suite.define(() => {
               repoRoot,
               path: repoRoot + "/.worktrees/" + name,
               name,
-              branch: "o/" + name,
+              branch: "aurotrone/" + name,
             }),
           );
           const gateway = await installMockGateway(page, {
@@ -120,7 +120,7 @@ suite.define(() => {
           expect(await triggers.count()).toBe(2);
           for (const [index, record] of records.entries()) {
             const row = page
-              .locator("o-worktrees-page .session-row")
+              .locator("aurotrone-worktrees-page .session-row")
               .filter({ has: page.locator(`#worktree-facts-${record.id}`) });
             const repository = row.locator(".session-row__fact").nth(1);
             expect(await repository.textContent()).toBe(

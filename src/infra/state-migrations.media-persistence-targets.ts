@@ -13,12 +13,12 @@ import {
 import { createAgentDatabaseDeletionClassifier } from "../state/agent-deletion-discovery.js";
 import { readAgentDatabaseDeletionSnapshot } from "../state/agent-deletion-journal.read.js";
 import type { AgentDeletionJournalDisposition } from "../state/agent-deletion-journal.types.js";
-import { resolveOAgentDatabaseDiscoveryPaths } from "../state/o-agent-db-discovery-paths.js";
-import { unregisterOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { resolveAurotroneAgentDatabaseDiscoveryPaths } from "../state/aurotrone-agent-db-discovery-paths.js";
+import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  createOAgentDatabasePathMatcher,
-  isPersistentOAgentDatabasePath,
-} from "../state/o-agent-db.paths.js";
+  createAurotroneAgentDatabasePathMatcher,
+  isPersistentAurotroneAgentDatabasePath,
+} from "../state/aurotrone-agent-db.paths.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import { hasErrnoCode } from "./errno.js";
 import { isPathInside } from "./path-guards.js";
@@ -164,7 +164,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
       const agentDir = path.dirname(sessionsDir);
       const databaseDir = path.join(agentDir, "agent");
       const agentId = normalizeAgentId(path.basename(agentDir));
-      for (const pathname of resolveOAgentDatabaseDiscoveryPaths({
+      for (const pathname of resolveAurotroneAgentDatabaseDiscoveryPaths({
         agentDir: databaseDir,
         agentId,
         env: params.env,
@@ -186,7 +186,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
       );
     }
   }
-  const configuredPathMatcher = createOAgentDatabasePathMatcher();
+  const configuredPathMatcher = createAurotroneAgentDatabasePathMatcher();
   const targets: AgentDatabaseMigrationTarget[] = [];
   const pendingDeletionTargets: AgentDatabaseMigrationTarget[] = [];
   const retainedTargets: AgentDatabaseMigrationTarget[] = [];
@@ -194,7 +194,7 @@ export function discoverAgentDatabaseMigrationTargets(params: {
   const seenTargets = new Set<string>();
   for (const candidate of candidates) {
     const pathname = candidate.path;
-    if (!isPersistentOAgentDatabasePath(pathname, params.env)) {
+    if (!isPersistentAurotroneAgentDatabasePath(pathname, params.env)) {
       discard(
         candidate,
         `Removed archived or transient agent database registry entry ${pathname}.`,
@@ -400,7 +400,7 @@ export function resolveAgentDatabaseMigrationTargets(params: {
     deletionJournal,
   });
   for (const removed of discovery.registryRemovals) {
-    unregisterOAgentDatabase({ ...removed, env: params.env });
+    unregisterAurotroneAgentDatabase({ ...removed, env: params.env });
     if (removed.change) {
       params.changes.push(removed.change);
     }

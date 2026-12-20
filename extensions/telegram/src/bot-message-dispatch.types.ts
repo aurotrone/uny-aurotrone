@@ -5,17 +5,17 @@ import type {
   LivePreviewDeliveryResult,
   LivePreviewLifecycle,
   TextChunkMode,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import type {
-  OConfig,
+  AurotroneConfig,
   ReplyToMode,
   TelegramAccountConfig,
-} from "o/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import type { GetReplyOptions, PreparedAgentRunStart } from "o/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import type { SessionEntry } from "o/plugin-sdk/session-store-runtime";
-import type { readLatestAssistantTextByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import type { GetReplyOptions, PreparedAgentRunStart } from "aurotrone/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { readLatestAssistantTextByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import type { TelegramMessageContext } from "./bot-message-context.js";
 import type { TelegramBotOptions } from "./bot.types.js";
 import type { deliverReplies } from "./bot/delivery.js";
@@ -33,7 +33,7 @@ import type { createTelegramReasoningStepState } from "./reasoning-lane-coordina
 export type DispatchTelegramMessageParams = {
   context: TelegramMessageContext;
   bot: Bot;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   replyToMode: ReplyToMode;
   streamMode: TelegramStreamMode;
@@ -56,7 +56,7 @@ export type TelegramReasoningLevel = "off" | "on" | "stream";
 export type TelegramTranscriptMirrorPayload = { text?: string; mediaUrls?: string[] };
 export type CurrentTurnTranscriptFinal = Pick<
   NonNullable<Awaited<ReturnType<typeof readLatestAssistantTextByIdentity>>>,
-  "text" | "oDelivery"
+  "text" | "aurotroneDelivery"
 > & { messageId?: string };
 
 export type FreshTelegramSessionEntryLoader = ((

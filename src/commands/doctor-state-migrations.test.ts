@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { buildAcpDatabaseSessionKey } from "../acp/runtime/session-meta-keys.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
@@ -21,21 +21,21 @@ import {
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     resetPluginStateStoreForTests();
     mockedChannelMigrationPlans.plans = [];
     cleanup();
@@ -43,7 +43,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function makeDoctorStateDir(): string {
-  return tempDirs.make("o-doctor-");
+  return tempDirs.make("aurotrone-doctor-");
 }
 
 type DetectLegacyStateParams = Parameters<typeof detectLegacyStateMigrationsWithSurfaces>[0];
@@ -82,7 +82,7 @@ const mockedLegacyMigrationDetectors = vi.hoisted(() => ({
   entries: [] as Array<{
     pluginId: string;
     detector: (params: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       env: NodeJS.ProcessEnv;
       stateDir: string;
       oauthDir: string;
@@ -303,7 +303,7 @@ async function seedLegacyCache(root: string, kind: "recency" | "deferred") {
           createPluginStateKeyedStore<{ body: string }>("telegram", { namespace, maxEntries: 2 }),
         );
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         resetPluginStateStoreForTests();
       }
     });
@@ -356,7 +356,7 @@ describe("doctor legacy state migrations", () => {
     expect(result.notices ?? []).not.toContain(
       "The main agent no longer owns shared credentials and can now be deleted.",
     );
-    const database = openOStateDatabase({ env }).db;
+    const database = openAurotroneStateDatabase({ env }).db;
     expect(
       database
         .prepare("SELECT value_json FROM config_machine_state WHERE state_key = 'auth.sharedStore'")
@@ -370,7 +370,7 @@ describe("doctor legacy state migrations", () => {
     const legacySessionKey = "acp:binding:discord:default:feedface";
     const sessionKey = "agent:ops:acp:binding:discord:default:feedface";
     const storePath = path.join(customRoot, "agents", "ops", "sessions", "sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: {
         store: path.join(customRoot, "agents", "{agentId}", "sessions", "sessions.json"),
       },
@@ -402,7 +402,7 @@ describe("doctor legacy state migrations", () => {
     expect(store[legacySessionKey]?.acp).toBeUndefined();
 
     const sqlite = requireNodeSqlite();
-    const db = new sqlite.DatabaseSync(path.join(root, "state", "o.sqlite"));
+    const db = new sqlite.DatabaseSync(path.join(root, "state", "aurotrone.sqlite"));
     try {
       const row = db
         .prepare(
@@ -427,7 +427,7 @@ describe("doctor legacy state migrations", () => {
     const customRoot = makeDoctorStateDir();
     const outsideRoot = makeDoctorStateDir();
     const sessionKey = "agent:main:acp:binding:discord:default:feedface";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: {
         store: path.join(customRoot, "agents", "{agentId}", "sessions", "sessions.json"),
       },
@@ -537,7 +537,7 @@ describe("doctor legacy state migrations", () => {
     const retryResult = await runLegacyStateMigrationsForRoot(root);
 
     expect(retryResult.warnings).toStrictEqual([]);
-    const state = openOStateDatabase({
+    const state = openAurotroneStateDatabase({
       env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
     });
     expect(state.db.prepare("SELECT COUNT(*) AS count FROM capture_events").get()).toEqual({
@@ -567,7 +567,7 @@ describe("doctor legacy state migrations", () => {
     expect(retryResult.changes).toStrictEqual([
       `Archived debug proxy capture blobs → ${blobDir}.migrated`,
     ]);
-    const state = openOStateDatabase({
+    const state = openAurotroneStateDatabase({
       env: { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv,
     });
     expect(state.db.prepare("SELECT COUNT(*) AS count FROM capture_events").get()).toEqual({

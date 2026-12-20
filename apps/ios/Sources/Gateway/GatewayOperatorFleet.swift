@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 import UIKit
 
@@ -178,7 +178,7 @@ final class GatewayOperatorFleet {
                         BridgeInvokeResponse(
                             id: request.id,
                             ok: false,
-                            error: ONodeError(
+                            error: AurotroneNodeError(
                                 code: .invalidRequest,
                                 message: "INVALID_REQUEST: background operator sessions cannot invoke node commands"))
                     })
@@ -216,9 +216,9 @@ final class GatewayOperatorFleet {
             role: "operator",
             scopes: ["operator.read", "operator.write", "operator.talk.secrets"],
             caps: [
-                OGatewayClientCapability.inlineWidgets,
-                OGatewayClientCapability.modelSelectionPolicy,
-                OGatewayClientCapability.ultrafast,
+                AurotroneGatewayClientCapability.inlineWidgets,
+                AurotroneGatewayClientCapability.modelSelectionPolicy,
+                AurotroneGatewayClientCapability.ultrafast,
             ],
             commands: [],
             permissions: [:],
@@ -371,7 +371,7 @@ extension GatewayConnectionController {
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "o-ios",
+            clientId: "aurotrone-ios",
             clientMode: "ui",
             clientDisplayName: displayName,
             allowStoredDeviceAuth: !credentials.suppressStoredDeviceAuth,

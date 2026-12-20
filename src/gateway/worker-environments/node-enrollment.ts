@@ -205,7 +205,7 @@ export function createWorkerNodeEnrollmentManager(options: WorkerNodeEnrollmentM
     bootstrapTimeoutMs: workerBootstrapOperationTimeoutMs({ tarballBytes: transferBytes }),
     nodeBootstrap: {
       ...grantArtifact(prepared, prepared.artifact, enrollmentSignal, isAuthorized, transferBytes),
-      oVersion: prepared.artifact.oVersion,
+      aurotroneVersion: prepared.artifact.aurotroneVersion,
       install: prepared.artifact.install,
       buildId: prepared.artifact.buildId,
       manifestSha256: prepared.artifact.manifestSha256,
@@ -357,7 +357,7 @@ export function createWorkerNodeEnrollmentManager(options: WorkerNodeEnrollmentM
           enrollmentSignal,
           isAuthorized,
         ),
-        oVersion: prepared.artifact.oVersion,
+        aurotroneVersion: prepared.artifact.aurotroneVersion,
         displayName: truncateUtf16Safe(`Cloud worker ${owner.profileId}`, 64),
         signal: enrollmentSignal,
         waitForDeviceId: async () => {

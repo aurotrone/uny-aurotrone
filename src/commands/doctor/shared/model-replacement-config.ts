@@ -2,7 +2,7 @@ import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveAgentDir } from "../../../agents/agent-scope.js";
 import { loadAuthProfileStoreForSecretsRuntime } from "../../../agents/auth-profiles/store-runtime.js";
 import { splitTrailingAuthProfile } from "../../../agents/model-ref-profile.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { DoctorModelReplacement } from "./model-replacement.js";
 import type { ModelRefRepair } from "./retired-model-ref-repair.types.js";
 import { resolveSuccessorModelRepair } from "./retired-model-successor-guard.js";
@@ -17,7 +17,7 @@ function withAccessProgram(settings: unknown, cyber: DoctorModelReplacement["acc
 }
 
 export function prepareModelReplacementConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   choices: readonly DoctorModelReplacement[],
 ) {
   const changes: string[] = [];
@@ -65,7 +65,7 @@ export function prepareModelReplacementConfig(
 
 export function resolveExplicitModelReplacement(params: {
   choice: DoctorModelReplacement;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   guard: Omit<Parameters<typeof resolveSuccessorModelRepair>[0], "retirement" | "retirementScope">;
 }) {

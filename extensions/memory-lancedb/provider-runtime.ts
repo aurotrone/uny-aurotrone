@@ -1,7 +1,7 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { MemoryPluginCapability } from "o/plugin-sdk/memory-host-core";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { MemoryConfig } from "./config.js";
 import { type Embeddings, MemoryRecallEmbeddingError } from "./embeddings.js";
 import type { MemoryDB } from "./lancedb-store.js";

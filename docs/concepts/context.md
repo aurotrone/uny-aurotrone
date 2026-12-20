@@ -11,7 +11,7 @@ title: "Context"
 
 Beginner mental model:
 
-- **System prompt** (O-built): rules, tools, skills list, time/runtime, and injected workspace files.
+- **System prompt** (Aurotrone-built): rules, tools, skills list, time/runtime, and injected workspace files.
 - **Conversation history**: your messages + the assistant's messages for this session.
 - **Tool calls/results + attachments**: command output, file reads, images/audio, etc.
 
@@ -66,7 +66,7 @@ groups rather than guessing their role.
 The secondary **Tools loaded on use** section lists catalog entries outside that
 surface; their potential schema sizes are not added to current usage. Discovery descriptions and schemas retrieved into
 the conversation still consume context. Native-harness reports may cover only
-O-provided tools, and unmeasured sizes remain unverified rather than zero.
+Aurotrone-provided tools, and unmeasured sizes remain unverified rather than zero.
 
 ## Example output
 
@@ -160,7 +160,7 @@ Everything the model receives counts, including:
 
 ## How Aurotrone builds the system prompt
 
-The system prompt is **O-owned** and rendered each run. It includes:
+The system prompt is **Aurotrone-owned** and rendered each run. It includes:
 
 - Tool list + short descriptions.
 - Skills list (metadata only; see below).

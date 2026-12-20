@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTempHome as withTempHomeBase } from "../plugin-sdk/test-env.js";
 import type { CronJob } from "./types.js";
 
 export async function withTempCronHome<T>(fn: (home: string) => Promise<T>): Promise<T> {
   return withTempHomeBase(fn, {
-    prefix: "o-cron-",
+    prefix: "aurotrone-cron-",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });
 }
@@ -42,9 +42,9 @@ export async function writeSessionStoreEntries(
 export function makeCfg(
   home: string,
   storePath: string,
-  overrides: Partial<OConfig> = {},
-): OConfig {
-  const base: OConfig = {
+  overrides: Partial<AurotroneConfig> = {},
+): AurotroneConfig {
+  const base: AurotroneConfig = {
     agents: {
       entries: { main: {} },
       defaults: {
@@ -53,7 +53,7 @@ export function makeCfg(
       },
     },
     session: { store: storePath, mainKey: "main" },
-  } as OConfig;
+  } as AurotroneConfig;
   return { ...base, ...overrides };
 }
 

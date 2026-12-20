@@ -8,7 +8,7 @@ import {
   registerConversationAddresses,
   prepareConversationRegistryScope,
 } from "../config/sessions/conversation-registry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as channelResolution from "../infra/outbound/channel-resolution.js";
 import {
   registerSessionBindingAdapter,
@@ -19,7 +19,7 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../plugin-sdk/plugin-test-runtime.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { runGatewayConversationList } from "./conversation-list.js";
@@ -71,8 +71,8 @@ async function createConversationStore(channels: ChannelFixture[]) {
   const stateDir = tempDirs.make();
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const storePath = path.join(stateDir, "main.sqlite");
-  openOAgentDatabase({ agentId: "main", path: storePath });
-  const config: OConfig = {
+  openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+  const config: AurotroneConfig = {
     agents: { entries: { main: {} } },
     channels: Object.fromEntries(
       channels.map(([channel]) => [channel, { accounts: { [LIVE_ACCOUNT_ID]: {} } }]),

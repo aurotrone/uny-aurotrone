@@ -67,7 +67,7 @@ import {
 } from "./worker-session-tool-topology.js";
 
 function operationKey(operationSeed: string, purpose: string): string {
-  return sha256Base64Url(`o.worker-session-tool-operation.v1\0${operationSeed}\0${purpose}`);
+  return sha256Base64Url(`aurotrone.worker-session-tool-operation.v1\0${operationSeed}\0${purpose}`);
 }
 
 type WorkerGatewayToolsDependencies = {
@@ -469,7 +469,7 @@ export function createWorkerSessionToolExecutor(
       });
     }
     const requestDigest = sha256Base64Url(
-      `o.worker-session-tool-request.v1\0${JSON.stringify({
+      `aurotrone.worker-session-tool-request.v1\0${JSON.stringify({
         toolName: request.toolName,
         sourceSessionId: source.sessionId,
         ...(request.toolName === "sessions_spawn"
@@ -540,7 +540,7 @@ export function createWorkerSessionToolExecutor(
           if (prepared.toolName === "sessions_spawn") {
             const targetAgentId = normalizeAgentId(prepared.request.agentId ?? source.agentId);
             const childKey = `agent:${targetAgentId}:dashboard:cloud-${sha256HexPrefixCore(
-              `o.worker-session-tool-operation.v1\0${started.operationSeed}\0child-session`,
+              `aurotrone.worker-session-tool-operation.v1\0${started.operationSeed}\0child-session`,
               32,
             )}`;
             if (

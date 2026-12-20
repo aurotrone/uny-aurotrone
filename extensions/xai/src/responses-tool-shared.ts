@@ -1,11 +1,11 @@
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   buildResponsesSearchRequest,
   postTrustedWebToolsJson,
   resolveTimeoutSeconds,
   type ResponsesSearchResponse,
-} from "o/plugin-sdk/provider-web-search";
-import { normalizeOptionalString as trimString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { normalizeOptionalString as trimString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveXaiCatalogEntry } from "../model-definitions.js";
 import { isXaiGrokReleaseAtLeast } from "../model-id.js";
 import { applyXaiRuntimeModelCompat } from "../runtime-model-compat.js";

@@ -3,14 +3,14 @@ import net from "node:net";
 import os from "node:os";
 import { format } from "node:util";
 import type { CiaoLogger, CiaoService } from "@homebridge/ciao/native.js";
-import { collectErrorGraphCandidates } from "o/plugin-sdk/error-runtime";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
+import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   registerUncaughtExceptionHandler,
   registerUnhandledRejectionHandler,
-} from "o/plugin-sdk/runtime";
-import { parseBooleanValue } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/runtime";
+import { parseBooleanValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 function formatBonjourError(err: unknown): string {
   if (err instanceof Error) {
@@ -283,7 +283,7 @@ export async function startGatewayBonjourAdvertiser(
 
     const gateway = responder.createService({
       name: truncateToDnsLabel(instanceName),
-      type: "o-gw",
+      type: "aurotrone-gw",
       port: opts.gatewayPort,
       domain: "local",
       hostname,

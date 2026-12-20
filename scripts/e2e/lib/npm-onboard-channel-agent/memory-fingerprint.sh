@@ -21,9 +21,9 @@ record_onboard_memory() {
   printf '%s\n' "$QA_MEMORY_NOTE" >"$workspace/memory/2026-12-01.md"
   record_memory_step index memory index --agent main
   record_memory_step status memory status --agent main --json
-  entry="$(o_e2e_package_entrypoint "$package_root")"
-  gateway_pid="$(o_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-memory.log")"
-  o_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-memory.log" 300 "$PORT"
+  entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
+  gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-memory.log")"
+  aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-memory.log" 300 "$PORT"
   record_memory_step search-first memory search "$QA_MEMORY_NOTE" --agent main --json
   record_memory_step search-repeat memory search "$QA_MEMORY_NOTE" --agent main --json
 }

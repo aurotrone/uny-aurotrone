@@ -15,7 +15,7 @@ function receipt(hosted: string, local: string, incoming: string) {
 }
 
 function fixture(phase: "incoming" | "corrected" | "approved" = "incoming") {
-  const f = createCorrectionFixture(tempDirs.make("o-pr-correction-"));
+  const f = createCorrectionFixture(tempDirs.make("aurotrone-pr-correction-"));
   if (phase !== "incoming") {
     expect(f.run("prepare_init 42 '' correction").status).toBe(0);
     f.commitFix();

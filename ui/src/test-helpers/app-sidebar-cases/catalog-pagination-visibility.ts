@@ -9,7 +9,7 @@ describe("AppSidebar catalog session visibility", () => {
     grouping: "project" | "none",
     sessionCount = 7,
     nextCursor?: string,
-    cwd = (_index: number) => "/workspace/o",
+    cwd = (_index: number) => "/workspace/aurotrone",
   ) => {
     const gateway = createGateway({} as GatewayBrowserClient);
     const { sidebar } = await mountSidebar(gateway, createSessions("main", ["agent:main:main"]));
@@ -76,7 +76,7 @@ describe("AppSidebar catalog session visibility", () => {
     const sidebar = await mountCatalog("project");
 
     const project = sidebar.querySelector<HTMLElement>(
-      '[data-session-catalog-project="project:/workspace/o"]',
+      '[data-session-catalog-project="project:/workspace/aurotrone"]',
     );
     const projectGroup = project?.closest<HTMLElement>(".sidebar-session-catalog-project");
     await verifyExpansion(projectGroup!, sidebar);
@@ -118,7 +118,7 @@ describe("AppSidebar catalog session visibility", () => {
 
   it("keeps catalog discovery available across project groups", async () => {
     const sidebar = await mountCatalog("project", 8, "second-page", (index) =>
-      index === 7 ? "/workspace/other" : "/workspace/o",
+      index === 7 ? "/workspace/other" : "/workspace/aurotrone",
     );
     expect(sidebar.querySelectorAll(".sidebar-session-catalog-project__head")).toHaveLength(2);
     expect(sidebar.querySelectorAll("[data-catalog-session-key]")).toHaveLength(6);

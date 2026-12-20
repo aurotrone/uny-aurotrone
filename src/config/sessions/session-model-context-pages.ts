@@ -183,7 +183,7 @@ function appendRows(snapshot: NavigationSnapshot, rows: ModelContextNavigationRo
       ].includes(entry.type) ||
       (entry.type === "custom" && entry.customType === BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE) ||
       (entry.type === "custom" &&
-        entry.customType === "o.system-prompt" &&
+        entry.customType === "aurotrone.system-prompt" &&
         typeof entry.data === "object" &&
         entry.data !== null &&
         "restart" in entry.data &&

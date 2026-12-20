@@ -6,7 +6,8 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { ensureSqliteLibrarySelected } from "../infra/bun-sqlite-library.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { expectText } from "../test-utils/text-assertions.js";
 import * as engineInspection from "./doctor-database-engine-inspection.js";
 import {
   collectDoctorDatabaseEngineHealthFindings,
@@ -79,15 +80,11 @@ describe("Doctor database engines", () => {
     };
     const findings = await noteDatabaseEngines(cfg);
     const output = String(vi.mocked(note).mock.calls[0]?.[0]);
-    expect(output).toContain(
+    expectText(output, [
       "Workboard: default=sqlite, override=postgres, effective=postgres (configured)",
-    );
-    expect(output).toContain(
       "Agent data: default=sqlite, override=sqlite, effective=sqlite (configured)",
-    );
-    expect(output).toContain(
       "Database quarantine: default=sqlite, override=fixed local, effective=sqlite (configured)",
-    );
+    ]);
     expect(findings).toEqual([]);
   });
 
@@ -154,7 +151,7 @@ describe("Doctor database engines", () => {
 
   it("lists retained account and token roots with physical engines and selected-state mismatches", async () => {
     vi.mocked(engineInspection.inspectDoctorDatabaseEngines).mockRestore();
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prefix: "doctor-state-roots-" },
       async (state) => {
         await fs.mkdir(state.path("plugin"));
@@ -184,7 +181,7 @@ describe("Doctor database engines", () => {
             "server__user",
             token!,
             "state",
-            "o.sqlite",
+            "aurotrone.sqlite",
           ),
         );
         for (const [index, file] of roots.entries()) {
@@ -192,9 +189,9 @@ describe("Doctor database engines", () => {
           using db = openNodeSqliteDatabase(file);
           if (index === 2) {
             db.exec(
-              "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+              "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
             );
-            db.prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)").run(
+            db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)").run(
               "317d2b20-1a1e-4ad9-a4b0-e884ce3a3c00",
               "matrix_retained",
             );

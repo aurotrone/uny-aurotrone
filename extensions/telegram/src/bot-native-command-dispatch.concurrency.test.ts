@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { MessageEntity, User } from "grammy/types";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { runWithTelegramSpooledReplayUpdate } from "./bot-processing-outcome.js";
 import {
@@ -181,7 +181,7 @@ describe("Telegram commands during buffered message processing", () => {
   );
 
   it("code-entity status leaves cross-topic stop unblocked during an album download", async (context) => {
-    const { saveRemoteMedia } = await import("o/plugin-sdk/media-runtime");
+    const { saveRemoteMedia } = await import("aurotrone/plugin-sdk/media-runtime");
     const enteredDownload = createDeferred<void>();
     const release = createDeferred<void>();
     const save = vi.mocked(saveRemoteMedia);

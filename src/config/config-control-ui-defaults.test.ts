@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 describe("gateway.controlUi.newSessionModelDefaults", () => {
   it.each(["last-used", "configured"])("accepts %s", (value) => {
     expect(
-      OSchema.safeParse({ gateway: { controlUi: { newSessionModelDefaults: value } } })
+      AurotroneSchema.safeParse({ gateway: { controlUi: { newSessionModelDefaults: value } } })
         .success,
     ).toBe(true);
   });
   it("rejects unknown policies", () => {
     expect(
-      OSchema.safeParse({ gateway: { controlUi: { newSessionModelDefaults: "locked" } } })
+      AurotroneSchema.safeParse({ gateway: { controlUi: { newSessionModelDefaults: "locked" } } })
         .success,
     ).toBe(false);
   });

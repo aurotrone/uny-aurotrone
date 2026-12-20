@@ -1,31 +1,31 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createAdmittedHostCapabilityTestFixture } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import {
   clearSessionStoreCacheForTest,
   getSessionEntry,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
@@ -50,8 +50,8 @@ import { createCodexSqliteTestBindingStateStore } from "./src/app-server/session
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     clearSessionStoreCacheForTest();
     clearRuntimeConfigSnapshot();
@@ -86,7 +86,7 @@ function registeredMigration() {
 }
 
 function doctorParams() {
-  const stateDir = tempDirs.make("o-codex-native-upgrade-");
+  const stateDir = tempDirs.make("aurotrone-codex-native-upgrade-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const context: PluginDoctorStateMigrationContext = {
     openPluginStateKeyedStore<T>(options: OpenKeyedStoreOptions) {
@@ -181,7 +181,7 @@ async function createFixture() {
     lifecycleRevision: "requester-revision",
     connectionFingerprint,
   };
-  const { db } = openOStateDatabase({ env: params.env });
+  const { db } = openAurotroneStateDatabase({ env: params.env });
   const insert = db.prepare(`
     INSERT INTO task_runs (
       task_id, runtime, task_kind, source_id, requester_session_key, owner_key,
@@ -687,7 +687,7 @@ describe("Codex native Task assignment upgrade", () => {
     const resources = await migration.collectBackupResources?.(params);
 
     expect(resources).toContainEqual({
-      path: path.join(params.stateDir, "state", "o.sqlite"),
+      path: path.join(params.stateDir, "state", "aurotrone.sqlite"),
       kind: "sqlite",
     });
     await expect(migration.detectLegacyState(params)).resolves.toBeNull();

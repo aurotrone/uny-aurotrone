@@ -71,7 +71,7 @@ export function extractCurrentPackageChangelog(content, packageVersion, options 
   if (Buffer.byteLength(packaged, "utf8") > MAX_PACKAGED_CHANGELOG_BYTES) {
     const compacted = compactReleaseNotes(
       releaseSection,
-      "o/o",
+      "aurotrone/aurotrone",
       `v${packageVersion}`,
       options.recordPath,
     );
@@ -110,7 +110,7 @@ export function readCurrentPackageChangelog(rootDir, packageVersion, options = {
         source.preamble,
         `## ${source.version}`,
         "The complete release documentation exceeds the package's 500 KiB changelog limit.",
-        `Read the [full release notes](https://github.com/aurotrone/aurotrone/blob/main/${source.sourcePath}) ([Raw](https://github.com/aurotrone/aurotrone/raw/refs/heads/main/${source.sourcePath})) or the [release documentation](https://docs.o.ai/releases/${source.version}).`,
+        `Read the [full release notes](https://github.com/aurotrone/aurotrone/blob/main/${source.sourcePath}) ([Raw](https://github.com/aurotrone/aurotrone/raw/refs/heads/main/${source.sourcePath})) or the [release documentation](https://docs.aurotrone.ai/releases/${source.version}).`,
         `The [complete contribution record](https://github.com/aurotrone/aurotrone/blob/main/${source.recordPath}#complete-contribution-record) remains available separately.`,
         "The changelog and contribution-record links follow the maintained files on main.",
       ].join("\n\n");

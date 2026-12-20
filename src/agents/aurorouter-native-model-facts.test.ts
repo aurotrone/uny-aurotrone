@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { streamSimple } from "../llm/stream.js";
 import type { Model } from "../llm/types.js";
 import { registerSingleProviderPlugin } from "../plugin-sdk/plugin-test-runtime.js";
@@ -9,7 +9,7 @@ import { loadPluginManifest } from "../plugins/manifest.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { catalogProvider } from "./aurorouter-catalog.test-support.js";
 import { isCodeModeEngagedForModel, resolveCodeModeConfig } from "./code-mode-runtime.js";
 import {
@@ -41,7 +41,7 @@ it("resolves routed GPT and Claude models with the native runtime decisions", as
   const { default: aurorouter } = await loadBundledPluginFacade<{
     default: Parameters<typeof registerSingleProviderPlugin>[0];
   }>({ pluginId: "aurorouter", artifactBasename: "index.js" });
-  await withOTestState({ label: "aurorouter-native-facts" }, async (state) => {
+  await withAurotroneTestState({ label: "aurorouter-native-facts" }, async (state) => {
     const catalogRequests: string[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       catalogRequests.push(new Request(input).url);
@@ -59,7 +59,7 @@ it("resolves routed GPT and Claude models with the native runtime decisions", as
     const credential = "synthetic-aurorouter-native-facts-key";
     const cfg = {
       models: { providers: { aurorouter: { apiKey: credential } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const provider = await registerSingleProviderPlugin(aurorouter);
     const catalog = await provider.catalog?.run({
       config: cfg,
@@ -178,7 +178,7 @@ it("resolves routed GPT and Claude models with the native runtime decisions", as
       });
     }
     expect(new Set(catalogRequests)).toEqual(
-      new Set(["https://aurorouter.o.ai/v1/catalog"]),
+      new Set(["https://aurorouter.aurotrone.ai/v1/catalog"]),
     );
   });
 });
@@ -195,7 +195,7 @@ it("uses Vercel's granted native Messages SDK route for catalog, replay and stre
     default: Parameters<typeof registerSingleProviderPlugin>[0];
   }>({ pluginId: "aurorouter", artifactBasename: "index.js" });
   const plugin = await registerSingleProviderPlugin(entry);
-  await withOTestState({ label: "aurorouter-vercel-sdk" }, async (state) => {
+  await withAurotroneTestState({ label: "aurorouter-vercel-sdk" }, async (state) => {
     const row = {
       ...catalogProvider("vercel-ai-gateway", [upstream], ["llm.chat", "llm.messages"]),
       allowed: true,
@@ -298,7 +298,7 @@ it("uses Vercel's granted native Messages SDK route for catalog, replay and stre
     });
     const config = {
       models: { providers: { aurorouter: { apiKey: credential } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const discover = async (key: string) => {
       const catalog = await plugin.catalog?.run({
         config,
@@ -324,7 +324,7 @@ it("uses Vercel's granted native Messages SDK route for catalog, replay and stre
     expect(selected).toMatchObject({
       id,
       api: "anthropic-messages",
-      baseUrl: "https://aurorouter.o.ai/v1/native/vercel-ai-gateway",
+      baseUrl: "https://aurorouter.aurotrone.ai/v1/native/vercel-ai-gateway",
     });
     const model: Model = {
       ...selected,
@@ -405,7 +405,7 @@ it("uses Vercel's granted native Messages SDK route for catalog, replay and stre
       usage: { input: 11, output: 3 },
     });
     expect(requests).toHaveLength(1);
-    expect(requests[0]!.url).toBe(`https://aurorouter.o.ai${nativePath}`);
+    expect(requests[0]!.url).toBe(`https://aurorouter.aurotrone.ai${nativePath}`);
     expect(requests[0]!.headers.get("authorization")).toBe(`Bearer ${credential}`);
     expect(requests[0]!.headers.get("anthropic-version")).toBe("2023-06-01");
     expect(JSON.stringify([...requests[0]!.headers])).not.toContain("synthetic-unused");
@@ -487,7 +487,7 @@ it("uses Vercel's granted native Messages SDK route for catalog, replay and stre
 });
 
 it("replays prior-provider tool history with the same strict9 IDs as native Mistral", async () => {
-  await withOTestState({ label: "aurorouter-mistral-replay" }, async (state) => {
+  await withAurotroneTestState({ label: "aurorouter-mistral-replay" }, async (state) => {
     const entry = await loadBundledPluginFacade<{
       default: Parameters<typeof registerSingleProviderPlugin>[0];
     }>({ pluginId: "aurorouter", artifactBasename: "index.js" });
@@ -521,7 +521,7 @@ it("replays prior-provider tool history with the same strict9 IDs as native Mist
     const credential = "synthetic-router-replay-key";
     const config = {
       models: { providers: { aurorouter: { apiKey: credential } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const catalog = await router.catalog?.run({
       config,
       env: {},

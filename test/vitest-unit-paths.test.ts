@@ -22,7 +22,7 @@ describe("isUnitConfigTestFile", () => {
     expect(
       filterUnitConfigTestFiles([
         packageFile,
-        "src/state/o-database-verify.process.test.ts",
+        "src/state/aurotrone-database-verify.process.test.ts",
         sourceFile,
         "src/unowned-fixture.live.test.ts",
         "src/unowned-fixture.e2e.test.ts",
@@ -34,7 +34,7 @@ describe("isUnitConfigTestFile", () => {
 
   it.each([false, true])("matches native exclusions (canonical: %s)", (canonical) => {
     const included = "src/unowned-fixture.test.ts";
-    const excluded = "src/state/o-database-verify.process.test.ts";
+    const excluded = "src/state/aurotrone-database-verify.process.test.ts";
     const files = [
       included,
       excluded,

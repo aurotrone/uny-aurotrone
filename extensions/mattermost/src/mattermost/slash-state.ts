@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
 import type { ResolvedMattermostAccount } from "./accounts.js";
 import { collectMattermostCallbackPaths } from "./callback-host.js";
 import {
   createWebhookInFlightLimiter,
   sendHttpRequestRejection,
-  type OPluginApi,
+  type AurotronePluginApi,
 } from "./runtime-api.js";
 import {
   normalizeSlashCommandTrigger,
@@ -45,7 +45,7 @@ type SlashCommandAccountState = {
 };
 
 const accountStates = resolveGlobalMap<string, SlashCommandAccountState>(
-  Symbol.for("o.mattermost.slash-account-states"),
+  Symbol.for("aurotrone.mattermost.slash-account-states"),
 );
 
 function resolveSlashRouteInFlightKey(authorization: string | undefined): string {
@@ -127,7 +127,7 @@ export function activateSlashCommands(params: {
   registeredCommands: MattermostRegisteredCommand[];
   triggerMap?: Map<string, string>;
   api: {
-    cfg: import("./runtime-api.js").OConfig;
+    cfg: import("./runtime-api.js").AurotroneConfig;
     runtime: import("./runtime-api.js").RuntimeEnv;
   };
   log?: (msg: string) => void;
@@ -165,7 +165,7 @@ export function deactivateSlashCommands(accountId?: string) {
   }
 }
 
-export function registerSlashCommandRoute(api: OPluginApi) {
+export function registerSlashCommandRoute(api: AurotronePluginApi) {
   const dispatchRoute = async (
     req: IncomingMessage,
     res: ServerResponse,

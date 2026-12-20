@@ -1,6 +1,6 @@
 {
   "context": {
-    "https://o.invalid/codex/v2/CodexAppServerProtocolDefinitions.json": {
+    "https://aurotrone.invalid/codex/v2/CodexAppServerProtocolDefinitions.json": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "definitions": {
         "AbsolutePathBuf": {
@@ -2778,7 +2778,7 @@
       },
       "title": "CodexAppServerProtocolDefinitions",
       "type": "object",
-      "$id": "https://o.invalid/codex/v2/CodexAppServerProtocolDefinitions.json"
+      "$id": "https://aurotrone.invalid/codex/v2/CodexAppServerProtocolDefinitions.json"
     }
   },
   "schemas": {
@@ -2804,7 +2804,7 @@
       "required": ["arguments", "callId", "threadId", "tool", "turnId"],
       "title": "DynamicToolCallParams",
       "type": "object",
-      "$id": "https://o.invalid/codex/DynamicToolCallParams.json"
+      "$id": "https://aurotrone.invalid/codex/DynamicToolCallParams.json"
     },
     "CodexErrorNotification": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2817,7 +2817,7 @@
       "required": ["error", "threadId", "turnId", "willRetry"],
       "title": "ErrorNotification",
       "type": "object",
-      "$id": "https://o.invalid/codex/v2/ErrorNotification.json"
+      "$id": "https://aurotrone.invalid/codex/v2/ErrorNotification.json"
     },
     "CodexModelListResponse": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2842,7 +2842,7 @@
       "required": ["data"],
       "title": "ModelListResponse",
       "type": "object",
-      "$id": "https://o.invalid/codex/v2/ModelListResponse.json"
+      "$id": "https://aurotrone.invalid/codex/v2/ModelListResponse.json"
     },
     "CodexThreadResumeResponse": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -2981,7 +2981,7 @@
       ],
       "title": "ThreadResumeResponse",
       "type": "object",
-      "$id": "https://o.invalid/codex/v2/ThreadResumeResponse.json"
+      "$id": "https://aurotrone.invalid/codex/v2/ThreadResumeResponse.json"
     },
     "CodexThreadStartResponse": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -3067,7 +3067,7 @@
       ],
       "title": "ThreadStartResponse",
       "type": "object",
-      "$id": "https://o.invalid/codex/v2/ThreadStartResponse.json"
+      "$id": "https://aurotrone.invalid/codex/v2/ThreadStartResponse.json"
     },
     "CodexTurnCompletedNotification": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -3078,7 +3078,7 @@
       "required": ["threadId", "turn"],
       "title": "TurnCompletedNotification",
       "type": "object",
-      "$id": "https://o.invalid/codex/v2/TurnCompletedNotification.json"
+      "$id": "https://aurotrone.invalid/codex/v2/TurnCompletedNotification.json"
     },
     "CodexTurnStartResponse": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -3088,7 +3088,7 @@
       "required": ["turn"],
       "title": "TurnStartResponse",
       "type": "object",
-      "$id": "https://o.invalid/codex/v2/TurnStartResponse.json"
+      "$id": "https://aurotrone.invalid/codex/v2/TurnStartResponse.json"
     }
   }
 }

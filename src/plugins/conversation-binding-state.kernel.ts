@@ -1,11 +1,11 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { normalizeChannel } from "./conversation-binding-session-key.js";
 import type { PluginBindingApprovalEntry } from "./conversation-binding-state.types.js";
 
-type PluginBindingApprovalsDatabase = Pick<OStateKyselyDatabase, "plugin_binding_approvals">;
+type PluginBindingApprovalsDatabase = Pick<AurotroneStateKyselyDatabase, "plugin_binding_approvals">;
 
 export function readPluginBindingApprovalsInDatabase(
   db: EngineConnection,

@@ -1,4 +1,4 @@
-import type { ControlUiAgent } from "o/plugin-sdk/control-ui";
+import type { ControlUiAgent } from "aurotrone/plugin-sdk/control-ui";
 import { t } from "./i18n/index.js";
 import { IDENTITY_KEY } from "./merge.js";
 import type { Envelope } from "./model.js";

@@ -33,7 +33,7 @@ export const TUI_PTY_RECONNECT_FIXTURE = {
       const disconnectReason = process.env.AUROTRONE_TUI_PTY_DISCONNECT_REASON;
       const reconnectReleasePath = process.env.AUROTRONE_TUI_PTY_RECONNECT_RELEASE_PATH;
       const reconnectOutcome = process.env.AUROTRONE_TUI_PTY_RECONNECT_OUTCOME;
-      const peerMessage = { role: "user", content: "Peer message", __o: { id: "peer", seq: 1 } };
+      const peerMessage = { role: "user", content: "Peer message", __aurotrone: { id: "peer", seq: 1 } };
       const reconnectMembership = process.env.AUROTRONE_TUI_PTY_RECONNECT_MEMBERSHIP;
       const replacementReconnect = ["replacement", "appeared", "gap"].includes(reconnectOutcome);
       let disconnectPending = disconnectReason === undefined

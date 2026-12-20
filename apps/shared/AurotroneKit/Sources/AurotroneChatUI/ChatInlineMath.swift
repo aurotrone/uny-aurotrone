@@ -214,7 +214,7 @@ enum ChatMathParseCache {
 @MainActor
 enum ChatInlineMathImageCache {
     struct RenderedImage {
-        let image: OPlatformImage
+        let image: AurotronePlatformImage
         let baselineOffset: CGFloat
     }
 

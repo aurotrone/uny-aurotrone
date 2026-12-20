@@ -1,12 +1,12 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { DEFAULT_PROVIDER } from "./defaults.js";
 import { resolveStaticAllowlistModelKey } from "./model-selection-normalize.js";
 
 export function ensureStaticModelAllowlistEntry(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string;
   defaultProvider?: string;
-}): OConfig {
+}): AurotroneConfig {
   const rawModelRef = params.modelRef.trim();
   if (!rawModelRef) {
     return params.cfg;

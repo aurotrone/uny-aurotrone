@@ -339,10 +339,10 @@ export async function runGatewayLoopbackLanProof(): Promise<GatewayLoopbackLanPr
   }
 
   const env = captureEnv([...ENV_KEYS]);
-  // o-temp-dir: standalone producer removes this state root in finally
-  const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-network-"));
-  const stateDir = path.join(tempHome, ".o");
-  const configPath = path.join(stateDir, "o.json");
+  // aurotrone-temp-dir: standalone producer removes this state root in finally
+  const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-network-"));
+  const stateDir = path.join(tempHome, ".aurotrone");
+  const configPath = path.join(stateDir, "aurotrone.json");
   const emptyPluginsDir = path.join(tempHome, "empty-bundled-plugins");
   const token = `gateway-network-${randomUUID()}`;
   let server: GatewayServer | undefined;

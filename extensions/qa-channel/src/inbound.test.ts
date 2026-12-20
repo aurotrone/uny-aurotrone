@@ -1,10 +1,10 @@
 import path from "node:path";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
-import { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setQaChannelRuntime } from "../api.js";
 import { deleteQaBusMessage, editQaBusMessage, sendQaBusMessage } from "./bus-client.js";
@@ -40,18 +40,18 @@ vi.mock("./bus-client.js", async (importOriginal) => ({
   sendQaBusMessage: vi.fn(async () => ({ message: { id: "preview-1" } })),
 }));
 
-vi.mock("o/plugin-sdk/outbound-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/outbound-media")>()),
+vi.mock("aurotrone/plugin-sdk/outbound-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/outbound-media")>()),
   loadOutboundMediaFromUrl: vi.fn(async (mediaUrl: string) =>
     generatedImage(path.basename(mediaUrl)),
   ),
 }));
 
-vi.mock("o/plugin-sdk/media-store", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-store")>()),
+vi.mock("aurotrone/plugin-sdk/media-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-store")>()),
   saveMediaBuffer: vi.fn(async () => ({
     id: "stored-audio.ogg",
-    path: "/tmp/o-media/stored-audio.ogg",
+    path: "/tmp/aurotrone-media/stored-audio.ogg",
     contentType: "audio/ogg",
   })),
 }));
@@ -403,7 +403,7 @@ it("admits symbolic group members from each supplied config snapshot", async () 
       accessGroups: {
         reviewers: { type: "message.senders", members: { "qa-channel": members } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await handleQaInbound({ ...params, config });
 

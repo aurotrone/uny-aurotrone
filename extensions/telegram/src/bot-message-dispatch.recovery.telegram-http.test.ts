@@ -1,22 +1,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { collectReplyMediaEntries } from "o/plugin-sdk/channel-outbound";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { collectReplyMediaEntries } from "aurotrone/plugin-sdk/channel-outbound";
 import type {
   PluginHookReplyPayloadSendingEvent,
   PluginHookReplyPayloadSendingResult,
-} from "o/plugin-sdk/core";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { readQueuedDeliveryEntriesForTest } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/core";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { readQueuedDeliveryEntriesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   buildReplyPayloads,
   createReplyToModeFilterForChannel,
   setReplyPayloadMetadata,
-} from "o/plugin-sdk/reply-payload-testing";
-import { patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { makeAgentAssistantMessage, makeAgentUserMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/reply-payload-testing";
+import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { makeAgentAssistantMessage, makeAgentUserMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import {
   createTelegramDispatchHttpFixture,

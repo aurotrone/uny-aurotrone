@@ -89,8 +89,8 @@ import { workerBundleArchiveEntrypoint } from "../../src/shared/worker-bundle-ar
 import { persistenceRuntimeEntrypoint } from "../../src/skills/library/persistence-runtime.test-support.ts";
 import { gitBackupCommandRuntimeEntrypoint } from "../../src/snapshot/git-backup-command-runtime.test-support.ts";
 import { stateNativeProcessEntrypoints } from "../../src/state/native-process-runtime.test-support.ts";
-import { agentDatabaseModuleIdentityEntrypoints } from "../../src/state/o-agent-db-module-identity-runtime.test-support.ts";
-import { agentWorkerStoreFixtureEntrypoint } from "../../src/state/o-agent-worker-store.runtime.test-support.ts";
+import { agentDatabaseModuleIdentityEntrypoints } from "../../src/state/aurotrone-agent-db-module-identity-runtime.test-support.ts";
+import { agentWorkerStoreFixtureEntrypoint } from "../../src/state/aurotrone-agent-worker-store.runtime.test-support.ts";
 import {
   agentDatabaseHeldRuntimeEntrypoint,
   agentDeletionRecoveryHoldPostgresRuntimeEntrypoint,
@@ -98,7 +98,7 @@ import {
   stateLeasePostgresRuntimeEntrypoint,
   stateLeaseProcessExitRuntimeEntrypoint,
   stateLeaseRetentionRuntimeEntrypoint,
-} from "../../src/state/o-state-lease-runtime.test-support.ts";
+} from "../../src/state/aurotrone-state-lease-runtime.test-support.ts";
 import { groqSetupSdkEntrypoints } from "../../src/system-agent/setup-inference-groq-sdk.test-support.ts";
 import { clientVoiceEntryRuntimeEntrypoint } from "../../src/talk/client-voice-session-runtime.test-support.ts";
 import { templateProjectBuildEntrypoint } from "../../src/templates/project-runtime.test-support.ts";
@@ -135,7 +135,7 @@ export const preservedModuleBuildSources = [
   "scripts/check-tsgo-core-boundary.mts",
   "scripts/run-tsgo.mts",
   "scripts/docs-link-audit.mts",
-  "scripts/check-o-package-tarball.mts",
+  "scripts/check-aurotrone-package-tarball.mts",
   "scripts/test-live-shard.mts",
   "scripts/watch-node.mts",
   "scripts/lib/plugin-npm-runtime-build.mts",
@@ -176,8 +176,8 @@ export const preservedModuleBuildSources = [
   "scripts/run-node.mts",
   "scripts/docker-e2e.mts",
   "scripts/docker-e2e-timings.mts",
-  "scripts/o-prepack.ts",
-  "scripts/o-npm-postpublish-verify.ts",
+  "scripts/aurotrone-prepack.ts",
+  "scripts/aurotrone-npm-postpublish-verify.ts",
   "scripts/bench-cli-startup.ts",
   "src/entry.respawn.ts",
   "test/helpers/process-wait.ts",
@@ -234,7 +234,7 @@ export const preservedModuleBuildSources = [
   "src/cli/runtime-cleanup-scope.ts",
   "src/cli/run-main-service-installation.ts",
   "src/cli/runtime-cleanup.ts",
-  "src/state/o-state-db-cache.ts",
+  "src/state/aurotrone-state-db-cache.ts",
   "src/infra/worker-native-lifecycle.ts",
   "src/commands/doctor.ts",
   "src/commands/doctor-lint.ts",
@@ -258,7 +258,7 @@ export const preservedModuleBuildSources = [
   "src/infra/update-migrated-finalize.worker.ts",
   "src/infra/runtime-process-entrypoints.ts",
   "src/cli/update-cli/update-command-service-plan.ts",
-  "src/infra/tmp-o-dir.ts",
+  "src/infra/tmp-aurotrone-dir.ts",
   "src/cli/update-cli/update-command-convergence.ts",
   "src/cli/update-cli/update-command-restart-context.ts",
   "src/daemon/gateway-entrypoint.ts",
@@ -282,7 +282,7 @@ export const preservedModuleBuildAssets = [
   "scripts/e2e/lib/upgrade-survivor/config-recipe/models-anthropic.json",
   "scripts/e2e/lib/upgrade-survivor/config-recipe/models-google.json",
   "scripts/e2e/lib/upgrade-survivor/config-recipe/models-openai.json",
-  "scripts/e2e/lib/upgrade-survivor/config-recipe/plugins-acpx-o-tools-bridge.json",
+  "scripts/e2e/lib/upgrade-survivor/config-recipe/plugins-acpx-aurotrone-tools-bridge.json",
   "scripts/e2e/lib/upgrade-survivor/config-recipe/plugins-configured-installs.json",
   "scripts/e2e/lib/upgrade-survivor/config-recipe/plugins-feishu.json",
   "scripts/e2e/lib/upgrade-survivor/config-recipe/plugins.json",
@@ -299,8 +299,8 @@ export const preservedModuleBuildAssets = [
 ];
 
 export const vitestWorkerBuildEntries = {
-  "state/o-state-read-maintenance.test-support":
-    "src/state/o-state-read-maintenance.test-support.ts",
+  "state/aurotrone-state-read-maintenance.test-support":
+    "src/state/aurotrone-state-read-maintenance.test-support.ts",
   "plugins/test-helpers/installed-plugin-index":
     "src/plugins/test-helpers/installed-plugin-index.ts",
   "legacy-config-binding-repair.runtime":

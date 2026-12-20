@@ -28,7 +28,7 @@ async function startHeldTransfer() {
       observation.balance += delta;
     },
   });
-  const panel = document.createElement("o-chat-detail-panel");
+  const panel = document.createElement("aurotrone-chat-detail-panel");
   panel.attachmentRuntime = { connectionEpoch: 1 };
   panel.attachmentChat = chat;
   panel.content = {

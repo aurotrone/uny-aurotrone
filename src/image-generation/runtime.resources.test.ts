@@ -24,7 +24,7 @@ const cleanups: Array<() => Promise<void>> = [];
 function createNativeImageFixture(id: string, rejectGeneration: boolean) {
   useNoBundledPlugins();
   const dir = makePluginLoaderTempDir();
-  const key = `__o_image_resources_${path.basename(dir)}`;
+  const key = `__aurotrone_image_resources_${path.basename(dir)}`;
   const started = createDeferredCore();
   const resume = createDeferredCore();
   let pending: ReturnType<typeof settle> | undefined;
@@ -76,7 +76,7 @@ function createNativeImageFixture(id: string, rejectGeneration: boolean) {
     });
 `,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     contracts: { imageGenerationProviders: [id] },
     configSchema: { type: "object", additionalProperties: false, properties: {} },

@@ -14,7 +14,7 @@ import type { ChannelPlugin } from "../../../channels/plugins/types.public.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
 import type { AgentDefaultsConfig } from "../../../config/types.agent-defaults.js";
 import type { AgentEntryConfig } from "../../../config/types.agents.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { readAgentRuntimeExecutionLineage } from "../../../gateway/agent-runtime-execution-lineage.js";
 import type { AgentRuntimeIdentity } from "../../../gateway/agent-runtime-identity-token.js";
 import { readInProcessAgentRuntimeIdentity } from "../../../gateway/in-process-agent-runtime-identity.js";
@@ -54,7 +54,7 @@ import {
 } from "./subagent-spawn.test-helpers.js";
 import { testing as spawnTesting } from "./subagent-spawn.test-support.js";
 
-function createDefaultSpawnConfig(): OConfig {
+function createDefaultSpawnConfig(): AurotroneConfig {
   return {
     acp: { enabled: true, backend: "acpx", allowedAgents: ["codex"] },
     agents: { defaults: { subagents: { allowAgents: ["codex"], maxSpawnDepth: 2 } } },
@@ -164,7 +164,7 @@ const { spawnAcpDirect } = await import("./acp-spawn.js");
 type SpawnRequest = Parameters<typeof spawnAcpDirect>[0];
 type SpawnContext = Parameters<typeof spawnAcpDirect>[1];
 
-function replaceSpawnConfig(next: OConfig): void {
+function replaceSpawnConfig(next: AurotroneConfig): void {
   const current = hoisted.state.cfg as Record<string, unknown>;
   for (const key of Object.keys(current)) {
     delete current[key];
@@ -173,7 +173,7 @@ function replaceSpawnConfig(next: OConfig): void {
 }
 
 function configureSubagentDefaults(
-  subagents: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["subagents"],
+  subagents: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["subagents"],
 ): void {
   const agents = (hoisted.state.cfg.agents ??= {});
   const defaults = (agents.defaults ??= {});
@@ -258,7 +258,7 @@ function mockAgentDispatch(dispatch: () => unknown) {
     method === "agent" ? dispatch() : gatewayResponse(method),
   );
 }
-function configureAgents(entries: NonNullable<OConfig["agents"]>["entries"]) {
+function configureAgents(entries: NonNullable<AurotroneConfig["agents"]>["entries"]) {
   hoisted.state.cfg.agents = { ...hoisted.state.cfg.agents, entries };
 }
 function channelContext(
@@ -284,7 +284,7 @@ const requesterContext: SpawnContext = {
 };
 
 async function workspaceFixture(agent: string, exists: boolean) {
-  const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-acp-spawn-"));
+  const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-acp-spawn-"));
   const mainWorkspace = path.join(workspaceRoot, "main");
   const targetWorkspace = path.join(workspaceRoot, "claude-code");
   await fs.mkdir(mainWorkspace, { recursive: true });

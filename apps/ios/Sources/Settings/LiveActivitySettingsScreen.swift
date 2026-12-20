@@ -21,13 +21,13 @@ struct LiveActivitySettingsScreen: View {
                         badge: self.appModel.chatPresentation.presentationAgentBadge)
                     VStack(spacing: 6) {
                         Text("Follow the agent outside the app")
-                            .font(OType.title3SemiBold)
-                            .foregroundStyle(OBrand.textStrong)
+                            .font(AurotroneType.title3SemiBold)
+                            .foregroundStyle(AurotroneBrand.textStrong)
                         // swiftlint:disable line_length
                         Text(
                             "The Dynamic Island and Lock Screen show what the agent is doing, when it needs you, and its reply when it's done.")
                             // swiftlint:enable line_length
-                                .font(OType.subhead)
+                                .font(AurotroneType.subhead)
                                 .foregroundStyle(SettingsInk.secondary)
                     }
                     .multilineTextAlignment(.center)
@@ -43,7 +43,7 @@ struct LiveActivitySettingsScreen: View {
                 Toggle(isOn: self.$enabled) {
                     Text("Live Activities").font(SettingsType.label)
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .accessibilityIdentifier("LiveActivities.Toggle")
             } footer: {
                 self.footer
@@ -105,7 +105,7 @@ struct LiveActivityFeaturePreview: View {
         case approval
         case finished
 
-        var state: OActivityAttributes.ContentState {
+        var state: AurotroneActivityAttributes.ContentState {
             let caption = String(localized: "Fix login redirect")
             switch self {
             case .thinking:
@@ -133,7 +133,7 @@ struct LiveActivityFeaturePreview: View {
                     lockLine: String(localized: "Clean and rebuild"),
                     command: "rm -rf dist && pnpm build",
                     approvalID: "preview",
-                    allowedDecisions: OActivityDecision.allCases.map(\.rawValue),
+                    allowedDecisions: AurotroneActivityDecision.allCases.map(\.rawValue),
                     stepID: 3)
             case .finished:
                 return .init(
@@ -146,7 +146,7 @@ struct LiveActivityFeaturePreview: View {
     }
 
     var body: some View {
-        let presentation = OActivityPresentation(state: self.beat.state)
+        let presentation = AurotroneActivityPresentation(state: self.beat.state)
         GeometryReader { proxy in
             let scale = min(1, proxy.size.width / Self.canvas.width)
             self.screen(presentation)
@@ -165,7 +165,7 @@ struct LiveActivityFeaturePreview: View {
         .task(id: self.reduceMotion ? nil : self.scenePhase) { await self.run() }
     }
 
-    private func screen(_ presentation: OActivityPresentation) -> some View {
+    private func screen(_ presentation: AurotroneActivityPresentation) -> some View {
         ZStack(alignment: .top) {
             self.wallpaper
             self.statusBar
@@ -205,7 +205,7 @@ struct LiveActivityFeaturePreview: View {
             Image(systemName: "wifi")
             Image(systemName: "battery.100percent")
         }
-        .font(OActivityType.symbol(size: 14, weight: .semibold))
+        .font(AurotroneActivityType.symbol(size: 14, weight: .semibold))
         .foregroundStyle(.white)
         .padding(.horizontal, 36)
         .frame(height: 58)
@@ -215,29 +215,29 @@ struct LiveActivityFeaturePreview: View {
     private var clock: some View {
         VStack(spacing: 0) {
             Text(Date.now, format: .dateTime.weekday(.wide).month(.wide).day())
-                .font(OType.headline)
+                .font(AurotroneType.headline)
                 .foregroundStyle(.white.opacity(0.85))
             Text(verbatim: "9:41")
-                .font(OActivityType.clock(size: 76))
+                .font(AurotroneActivityType.clock(size: 76))
                 .foregroundStyle(.white.opacity(0.92))
         }
         .padding(.top, 64)
     }
 
-    private var controls: OActivityControls<AnyView, AnyView, AnyView, AnyView> {
-        OActivityControls(
-            action: { AnyView(OActivityButtonLabel(title: $0.title, primary: $0.isPrimary)) },
-            mute: { AnyView(OActivityRoundButtonLabel(kind: .mute(on: $0), size: $1)) },
-            endCall: { AnyView(OActivityRoundButtonLabel(kind: .endCall, size: $0)) },
-            stop: { AnyView(OActivityStopLabel()) })
+    private var controls: AurotroneActivityControls<AnyView, AnyView, AnyView, AnyView> {
+        AurotroneActivityControls(
+            action: { AnyView(AurotroneActivityButtonLabel(title: $0.title, primary: $0.isPrimary)) },
+            mute: { AnyView(AurotroneActivityRoundButtonLabel(kind: .mute(on: $0), size: $1)) },
+            endCall: { AnyView(AurotroneActivityRoundButtonLabel(kind: .endCall, size: $0)) },
+            stop: { AnyView(AurotroneActivityStopLabel()) })
     }
 
-    private func island(_ presentation: OActivityPresentation) -> some View {
+    private func island(_ presentation: AurotroneActivityPresentation) -> some View {
         ZStack(alignment: .topLeading) {
             if self.expanded {
                 VStack(alignment: .leading, spacing: 8) {
-                    OActivityAvatar(image: self.avatar, badge: self.badge, size: 28)
-                    OActivityExpandedBodyView(
+                    AurotroneActivityAvatar(image: self.avatar, badge: self.badge, size: 28)
+                    AurotroneActivityExpandedBodyView(
                         presentation: presentation,
                         samples: [],
                         controls: self.controls,
@@ -249,9 +249,9 @@ struct LiveActivityFeaturePreview: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
             } else {
                 HStack {
-                    OActivityAvatar(image: self.avatar, badge: self.badge, size: 24)
+                    AurotroneActivityAvatar(image: self.avatar, badge: self.badge, size: 24)
                     Spacer(minLength: 0)
-                    OActivityMarkView(
+                    AurotroneActivityMarkView(
                         mark: presentation.compactMark,
                         wave: self.wave,
                         animates: !self.reduceMotion)
@@ -266,8 +266,8 @@ struct LiveActivityFeaturePreview: View {
         .environment(\.colorScheme, .dark)
     }
 
-    private func lockCard(_ presentation: OActivityPresentation) -> some View {
-        OActivityLockScreenView(
+    private func lockCard(_ presentation: AurotroneActivityPresentation) -> some View {
+        AurotroneActivityLockScreenView(
             presentation: presentation,
             avatar: self.avatar,
             badge: self.badge,

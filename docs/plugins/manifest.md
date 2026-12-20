@@ -6,7 +6,7 @@ read_when:
 title: "Plugin manifest"
 ---
 
-Every native Aurotrone plugin **must** ship `o.plugin.json` in the **plugin root**. Aurotrone reads it to discover the plugin and validate its configuration **without executing plugin code**. A missing or invalid manifest is a plugin error and blocks config validation.
+Every native Aurotrone plugin **must** ship `aurotrone.plugin.json` in the **plugin root**. Aurotrone reads it to discover the plugin and validate its configuration **without executing plugin code**. A missing or invalid manifest is a plugin error and blocks config validation.
 
 Compatible bundles use their own manifest files, which Aurotrone detects but does not validate against this schema. See [Plugin bundles](/plugins/bundles):
 
@@ -128,7 +128,7 @@ Native manifests are parsed as JSON5, so comments, trailing commas, and unquoted
 - <a id="modelcatalog-reference"></a>[`modelCatalog`](/plugins/manifest/models#modelcatalog-reference)
 - <a id="modelidnormalization-reference"></a>[`modelIdNormalization`](/plugins/manifest/models#modelidnormalization-reference)
 - <a id="modelpricing-reference"></a>[`modelPricing`](/plugins/manifest/models#modelpricing-reference)
-- <a id="o-provider-index"></a>[Aurotrone Provider Index](/plugins/manifest/models#o-provider-index)
+- <a id="aurotrone-provider-index"></a>[Aurotrone Provider Index](/plugins/manifest/models#aurotrone-provider-index)
 
 ### Provider fields
 
@@ -265,7 +265,7 @@ An `AuthAlias` is a provider id string, or an object with `provider` and `baseUr
 
 `contextEngineIds` is an optional nonempty list for context-engine plugins. IDs are case-sensitive, nonblank, and cannot be `legacy` or `none`. A single engine can be selected automatically during installation; several require an explicit choice. See [Plugin and engine IDs](/concepts/context-engine#plugin-and-engine-ids).
 
-Declare the kind in this manifest. Runtime-entry `OPluginDefinition.kind` was deprecated on 2026-07-25 and remains only as a fallback for older external plugins; its removal gate is 2026-10-01. See the [compatibility policy](/plugins/sdk-migration/compatibility-policy#compatibility-policy).
+Declare the kind in this manifest. Runtime-entry `AurotronePluginDefinition.kind` was deprecated on 2026-07-25 and remains only as a fallback for older external plugins; its removal gate is 2026-10-01. See the [compatibility policy](/plugins/sdk-migration/compatibility-policy#compatibility-policy).
 
 ### Live provider catalogs
 
@@ -401,7 +401,7 @@ Each family you export is complete, including an empty array. Families you omit 
 
 ### Cloud worker profile suggestions
 
-`contracts.workerProfileSuggestions` lists worker provider IDs whose plugin ships `worker-profile-api.ts` (or its built JavaScript). It exports `discoverWorkerProfile`, typed as `WorkerProfileSuggestionDiscovery` from `o/plugin-sdk/plugin-entry`, and returns a proposed config entry or `undefined`.
+`contracts.workerProfileSuggestions` lists worker provider IDs whose plugin ships `worker-profile-api.ts` (or its built JavaScript). It exports `discoverWorkerProfile`, typed as `WorkerProfileSuggestionDiscovery` from `aurotrone/plugin-sdk/plugin-entry`, and returns a proposed config entry or `undefined`.
 
 The Gateway loads it only when no cloud profiles exist, even with `activation.onStartup: false`. Disablement, allowlists, and deny lists still apply. Keep the module lightweight. It may inspect local CLI configuration and machine catalogs, but must not allocate machines or change configuration. The `refresh` option rechecks discovery when an administrator adopts the suggestion.
 

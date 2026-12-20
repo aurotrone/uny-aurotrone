@@ -37,18 +37,18 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { resolvePhysicalSessionStorePath } from "../config/sessions/session-store-path.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   bindGatewayContextResolver,
   getGatewayContextLifetime,
 } from "../plugins/runtime/gateway-request-scope.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   activateTestChannelRegistry,
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../test-utils/channel-plugins.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { observeGatewayRunExecution } from "./agent-command.test-helpers.js";
 import type { GatewayContextResolver } from "./server-methods/types.js";
 import { captureOperatorToolGatewayContinuationContext } from "./server-plugin-in-process-authority.js";
@@ -71,7 +71,7 @@ for (const scenario of [
     { timeout: 90_000 },
     async ({ signal }) => {
       const token = "conflict-fixture-token";
-      const state = await createOTestState({
+      const state = await createAurotroneTestState({
         label: "completion-conflict",
         env: createGatewayBackgroundTestEnv(token),
       });
@@ -164,7 +164,7 @@ for (const scenario of [
           models: { mode: "replace", providers: { [provider.providerId]: provider.config } },
           gateway: { auth: { mode: "token", token } },
           plugins: { slots: { memory: "none" } },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         const kernelModule = await import("./server-kernel.js"),
           createKernel = kernelModule.createGatewayKernel;
         const capture = vi
@@ -250,7 +250,7 @@ for (const scenario of [
         expect(originalSource?.operatorAuthority).toBeDefined();
         const registry = Reflect.get(
           globalThis,
-          Symbol.for("o.subagentRegistryTestApi"),
+          Symbol.for("aurotrone.subagentRegistryTestApi"),
         ) as {
           resetSubagentRegistryForTests(options: { persist: false }): Promise<void>;
         };
@@ -363,7 +363,7 @@ for (const scenario of [
               const result = await mutateRequesterCompletionBatch({
                 entries: batch,
                 operation: { kind: "transition", state: next },
-                context: captureOStateWorkerContext(),
+                context: captureAurotroneStateWorkerContext(),
                 assertCurrent: () => {
                   currentBatch(batch);
                 },

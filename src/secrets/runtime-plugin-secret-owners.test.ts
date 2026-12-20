@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertPluginCapabilitySecretAvailable } from "o/plugin-sdk/secret-input-runtime";
+import { assertPluginCapabilitySecretAvailable } from "aurotrone/plugin-sdk/secret-input-runtime";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { activateSecretsRuntimeSnapshot } from "./runtime.js";
@@ -17,7 +17,7 @@ const { prepareSecretsRuntimeSnapshot } = setupSecretsRuntimeSnapshotTestHooks()
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function tavilyFixture() {
-  const commandPath = path.join(tempDirs.make("o-tavily-secret-"), "provider.sh");
+  const commandPath = path.join(tempDirs.make("aurotrone-tavily-secret-"), "provider.sh");
   const config = asConfig({
     agents: { entries: { main: {} } },
     tools: { web: { search: { enabled: false } } },

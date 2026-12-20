@@ -5,7 +5,7 @@ import Testing
 @Suite(.serialized)
 @MainActor
 struct CLIInstallerSelectionTests {
-    private let externalCLI = "/opt/external/bin/o"
+    private let externalCLI = "/opt/external/bin/aurotrone"
 
     @Test func `managed inspection keeps the selected external CLI`() async throws {
         try await self.withManagedCLI { managed, homeDirectory in

@@ -25,7 +25,7 @@ describe.each([
   const dirs = createTempDirTracker();
   let server: Awaited<ReturnType<typeof startControlUiFixture>>;
   beforeAll(async () => {
-    const root = dirs.make("o-pdf-worker-");
+    const root = dirs.make("aurotrone-pdf-worker-");
     await Promise.all([
       fs.writeFile(path.join(root, "pdf-preview-worker.js"), worker),
       fs.writeFile(path.join(root, "sw.js"), "self.skipWaiting();"),
@@ -71,7 +71,7 @@ describe.each([
   afterAll(async () => {
     await server.close().finally(() => dirs.cleanup());
   });
-  it.each(["", "/__o__"])(
+  it.each(["", "/__aurotrone__"])(
     "scopes GET, HEAD and 304 to the fixed worker at %j",
     async (namespace) => {
       const url = server.origin + basePath + namespace + "/pdf-preview-worker.js?v=fixture";
@@ -132,10 +132,10 @@ describe.each([
 
 it("keeps an absent fixed worker a 404 without a creator policy or SPA document", async () => {
   const dirs = createTempDirTracker();
-  const root = dirs.make("o-missing-pdf-worker-");
+  const root = dirs.make("aurotrone-missing-pdf-worker-");
   const server = await startControlUiFixture({ root: { kind: "bundled", path: root } });
   try {
-    for (const pathname of ["/pdf-preview-worker.js", "/__o__/pdf-preview-worker.js"]) {
+    for (const pathname of ["/pdf-preview-worker.js", "/__aurotrone__/pdf-preview-worker.js"]) {
       const response = await readHttp(server.origin + pathname);
       expect(response.status).toBe(404);
       expect(response.headers).toHaveProperty(

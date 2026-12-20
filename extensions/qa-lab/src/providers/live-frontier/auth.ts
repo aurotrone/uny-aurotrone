@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   applyAuthProfileConfig,
   coerceSecretRef,
@@ -8,8 +8,8 @@ import {
   readCodexCliCredentialsCached,
   resolveEnvApiKey,
   validateAnthropicSetupToken,
-} from "o/plugin-sdk/provider-auth";
-import { normalizeStringEntries, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { writeQaAuthProfiles } from "../shared/auth-store.js";
 
 export const QA_LIVE_ANTHROPIC_SETUP_TOKEN_ENV = "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN";
@@ -55,7 +55,7 @@ function isQaLiveOfficialOpenAiBaseUrl(baseUrl: unknown): boolean {
 function resolveQaLiveEnvApiKey(params: {
   providerId: string;
   env: NodeJS.ProcessEnv;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }) {
   const resolved = resolveEnvApiKey(params.providerId, params.env, { config: params.cfg });
   if (resolved?.apiKey) {
@@ -73,7 +73,7 @@ function resolveQaLiveEnvApiKey(params: {
 function resolveQaLiveConfiguredApiKey(params: {
   providerId: string;
   env: NodeJS.ProcessEnv;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }) {
   const providerConfig = resolveQaLiveProviderConfig(params);
   const apiKey = providerConfig?.apiKey;
@@ -104,7 +104,7 @@ function resolveQaLiveConfiguredApiKey(params: {
   return { apiKey: normalized, source: "models.json" };
 }
 
-function resolveQaLiveProviderConfig(params: { cfg: OConfig; providerId: string }) {
+function resolveQaLiveProviderConfig(params: { cfg: AurotroneConfig; providerId: string }) {
   const providers = params.cfg.models?.providers;
   if (!providers) {
     return undefined;
@@ -116,7 +116,7 @@ function resolveQaLiveProviderConfig(params: { cfg: OConfig; providerId: string 
 }
 
 function qaLiveRequiresCodexAuth(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providerIds: readonly string[];
   env: NodeJS.ProcessEnv;
 }) {
@@ -156,9 +156,9 @@ function resolveQaLiveAnthropicSetupToken(env: NodeJS.ProcessEnv = process.env) 
 }
 
 export async function stageQaLiveAnthropicSetupToken(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const resolved = resolveQaLiveAnthropicSetupToken();
   if (!resolved) {
     return params.cfg;
@@ -183,12 +183,12 @@ export async function stageQaLiveAnthropicSetupToken(params: {
 }
 
 export async function stageQaLiveApiKeyProfiles(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   providerIds: readonly string[];
   sharedFixture?: boolean;
   env?: NodeJS.ProcessEnv;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const env = params.env ?? process.env;
   const providerIds = normalizeQaLiveProviderIds(params.providerIds);
   const profiles: Record<
@@ -243,7 +243,7 @@ export async function stageQaLiveApiKeyProfiles(params: {
 }
 
 export function assertQaLiveCodexAuthAvailable(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providerIds: readonly string[];
   env?: NodeJS.ProcessEnv;
   readCodexCredentials?: typeof readCodexCliCredentialsCached;

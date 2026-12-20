@@ -1,4 +1,4 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   ChannelDeliveryStreamingConfigSchema,
   ContextVisibilityModeSchema,
@@ -8,8 +8,8 @@ import {
   TtsConfigSchema,
   buildGroupEntrySchema,
   buildMultiAccountChannelSchema,
-} from "o/plugin-sdk/channel-config-schema";
-import { buildSecretInputSchema, hasConfiguredSecretInput } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { buildSecretInputSchema, hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
 import { z } from "zod";
 import { FEISHU_EXTERNAL_KEY_PATTERN } from "./external-keys.js";
 import { DEFAULT_FEISHU_WEBHOOK_PATH, normalizeFeishuWebhookPath } from "./webhook-path.js";

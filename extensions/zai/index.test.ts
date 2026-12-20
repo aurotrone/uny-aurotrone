@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { streamSimple, type Context, type Model } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { buildZaiCatalogModels, ZAI_CODING_GLOBAL_BASE_URL } from "./model-definitions.js";

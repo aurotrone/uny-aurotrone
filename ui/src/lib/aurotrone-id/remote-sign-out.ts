@@ -1,6 +1,6 @@
 import { listen } from "../reactive/listener.ts";
 
-export async function signOutOfRemoteOId(): Promise<void> {
+export async function signOutOfRemoteAurotroneId(): Promise<void> {
   const controller = navigator.serviceWorker?.controller;
   if (!controller) {
     throw new Error("The remote session is unavailable. Reload this page and try again.");

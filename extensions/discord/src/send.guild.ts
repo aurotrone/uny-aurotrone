@@ -10,7 +10,7 @@ import { Routes } from "discord-api-types/v10";
 import {
   resolveExpiresAtMsFromDurationMs,
   timestampMsToIsoString,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import { getGuild, getGuildMember, getGuildVoiceState } from "./internal/api.guild.js";
 import { getChannel } from "./internal/api.messages.js";
 import { isUnknownDiscordVoiceStateError } from "./internal/rest-errors.js";

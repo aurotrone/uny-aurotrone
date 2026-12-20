@@ -15,14 +15,14 @@ import {
 import { createHostChannelIngressRuntime } from "../channels/message-access/runtime.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { readSessionQueuedInputPage } from "../config/sessions/session-pending-input-history.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import type { GatewayIngressPrincipalBindingV1 } from "../plugins/gateway-ingress.types.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
 import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
 import { extractTextFromChatContent } from "../shared/chat-content.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
   changeCanonicalUserChannelIdentity,
   publishCanonicalUserChannelPolicy,
@@ -32,15 +32,15 @@ import {
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayClient } from "./client.js";
 import { listenProvider } from "./gateway-provider-fixture.test-support.js";
-import { setDeviceTokenBindingOwner } from "./o-id/device-token-binding.js";
+import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   preparePluginAccessGrant,
   restorePluginAccessGrantOwner,
@@ -145,7 +145,7 @@ async function prepareNativeSend(fixture: AdmissionFixture, c: AdmissionCase) {
 }
 
 export async function createFixture(mode: Mode): Promise<AdmissionFixture> {
-  const state = await createOTestState(kernelGatewayTestStateOptions(`admission-${mode}`));
+  const state = await createAurotroneTestState(kernelGatewayTestStateOptions(`admission-${mode}`));
   if (mode === "trusted-proxy") {
     setTestEnvValue("AUROTRONE_GATEWAY_PASSWORD", randomUUID());
   }
@@ -153,7 +153,7 @@ export async function createFixture(mode: Mode): Promise<AdmissionFixture> {
   const model = buildMockOpenAiResponsesProvider(await listenProvider(provider), "admission-table");
   const certPath = await state.writeText("tls/cert.pem", TEST_TLS_CERT_PEM);
   const keyPath = await state.writeText("tls/key.pem", TEST_TLS_KEY_PEM);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         workspace: state.workspaceDir,
@@ -200,7 +200,7 @@ export async function createFixture(mode: Mode): Promise<AdmissionFixture> {
                 identityScopes: { [PROXY_USER]: WRITER },
               },
       trustedProxies: ["127.0.0.1"],
-      oId: { enabled: true },
+      aurotroneId: { enabled: true },
       controlUi: { allowedOrigins: [ORIGIN] },
       tls: { enabled: true, autoGenerate: false, certPath, keyPath },
       reload: { mode: "hybrid" },
@@ -268,7 +268,7 @@ async function durableDrain(fixture: AdmissionFixture, c: AdmissionCase) {
       expect(source.snapshot.device).toBeDefined();
       delete source.snapshot.device;
     }
-    const database = openOAgentDatabase({ agentId: "main", path: c.target.storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: c.target.storePath });
     expect(
       database.db
         .prepare("UPDATE session_pending_inputs SET origin_source_json = ? WHERE input_id = ?")
@@ -358,7 +358,7 @@ async function durableDrain(fixture: AdmissionFixture, c: AdmissionCase) {
     if (c.scenario === "owner-unavailable") {
       assert(c.auro);
       const authority = c.auro.authority;
-      setOIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
+      setAurotroneIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
     }
     if (c.scenario === "plugin-owner-unavailable") {
       restorePluginAccessGrantOwner(c);
@@ -497,7 +497,7 @@ export async function runCase(
     if (scenario === "live-ocid-grant") {
       const next = structuredClone(fixture.config);
       assert(next.gateway?.auth?.identityScopes);
-      next.gateway.auth.identityScopes[`o-id:${c.id}`] = ["operator.approvals"];
+      next.gateway.auth.identityScopes[`aurotrone-id:${c.id}`] = ["operator.approvals"];
       await fixture.publish(next, c.signal);
     }
     if (restartSentinel) {
@@ -510,7 +510,7 @@ export async function runCase(
       fixture.config = structuredClone(fixture.baseline);
       if (scenario === "owner-disabled") {
         assert(row.credential === "ocid-owner");
-        fixture.config.gateway!.oId = { enabled: false };
+        fixture.config.gateway!.aurotroneId = { enabled: false };
       } else {
         assert(row.credential === "trusted-proxy" && scenario === "method-disabled");
         fixture.config.gateway!.auth = {
@@ -642,9 +642,9 @@ export async function runCase(
     } finally {
       await fixture.closeClients();
       c.service.abort();
-      setOIdTunnelPrincipalResolver(undefined);
-      setOIdTunnelPrincipalLookup(undefined);
-      setOIdMemberAccountLookup(undefined);
+      setAurotroneIdTunnelPrincipalResolver(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdMemberAccountLookup(undefined);
       setDeviceTokenBindingOwner(undefined);
       if (
         c.profileId &&

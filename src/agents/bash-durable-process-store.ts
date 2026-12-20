@@ -3,11 +3,11 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { retryBusyWorkerBegin } from "../infra/sqlite-worker-admission-retry.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import type { RunExit } from "../process/supervisor/types.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { createOStateSchemaEnsurer } from "../state/o-state-feature-schema-ensure.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import type { ProcessSession } from "./bash-process-registry.js";
 
@@ -39,7 +39,7 @@ export type DurableProcessRecord = Pick<
   notificationSettled?: boolean;
 };
 type Mutation = { id: string; recordJson?: string };
-const ensureSchema = createOStateSchemaEnsurer({
+const ensureSchema = createAurotroneStateSchemaEnsurer({
   table: "durable_background_processes",
   operationLabel: "durable-process.schema.ensure",
 });
@@ -95,7 +95,7 @@ export const durableProcessReadOperations = {
 export function createDurableProcessStore(
   options: { env?: NodeJS.ProcessEnv; assertCurrent?: () => void } = {},
 ) {
-  const context = captureOStateWorkerContext({ env: options.env });
+  const context = captureAurotroneStateWorkerContext({ env: options.env });
   const assertOwned = () => {
     context.admission.assertCurrent();
     context.maintenanceScope?.assertAdmission();
@@ -107,9 +107,9 @@ export function createDurableProcessStore(
       assertCurrent?.();
     };
     guard();
-    const { runOStateWorkerOperation } =
-      await import("../state/o-state-worker-store.js");
-    await runOStateWorkerOperation(
+    const { runAurotroneStateWorkerOperation } =
+      await import("../state/aurotrone-state-worker-store.js");
+    await runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "durableProcess.write", input }),
       {
@@ -122,7 +122,7 @@ export function createDurableProcessStore(
     assertCurrent: assertOwned,
     async list(): Promise<DurableProcessRecord[]> {
       assertOwned();
-      const reply = await executeExistingOStateRead(
+      const reply = await executeExistingAurotroneStateRead(
         { path: context.admission.databasePath, env: context.environment },
         { type: "durableProcess.list", input: undefined },
         { context, current: true },

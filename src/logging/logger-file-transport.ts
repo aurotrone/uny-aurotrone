@@ -608,7 +608,7 @@ function drainFileLogQueueSync(): void {
 }
 
 export const fileLogTransport = resolveGlobalSingleton(
-  Symbol.for("o.fileLogTransport"),
+  Symbol.for("aurotrone.fileLogTransport"),
   () => {
     if (process.env.VITEST !== "true") {
       installProcessHooks();

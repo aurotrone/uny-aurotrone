@@ -6,9 +6,9 @@ import { isPluginJsonValue, type PluginJsonValue } from "./host-hook-json.js";
 
 const log = createSubsystemLogger("plugins");
 
-export type OPluginGatewayEventScope = "operator.read" | "operator.write" | "operator.admin";
+export type AurotronePluginGatewayEventScope = "operator.read" | "operator.write" | "operator.admin";
 
-export type OPluginSessionsChangedEvent = {
+export type AurotronePluginSessionsChangedEvent = {
   sessionKey: string;
   agentId?: string;
   label?: string;
@@ -17,20 +17,20 @@ export type OPluginSessionsChangedEvent = {
   phase?: string;
 };
 
-type SessionsChangedHandler = (event: OPluginSessionsChangedEvent) => unknown;
+type SessionsChangedHandler = (event: AurotronePluginSessionsChangedEvent) => unknown;
 
 const sessionsChangedHandlers = resolveGlobalSet<SessionsChangedHandler>(
-  Symbol.for("o.pluginSessionsChangedHandlers"),
+  Symbol.for("aurotrone.pluginSessionsChangedHandlers"),
   "plugin-registry",
 );
 
-export type OPluginGatewayEvents = {
+export type AurotronePluginGatewayEvents = {
   emit: (
     event: string,
     payload: PluginJsonValue,
-    opts: { scope: OPluginGatewayEventScope },
+    opts: { scope: AurotronePluginGatewayEventScope },
   ) => void;
-  onSessionsChanged: (handler: (event: OPluginSessionsChangedEvent) => void) => () => void;
+  onSessionsChanged: (handler: (event: AurotronePluginSessionsChangedEvent) => void) => () => void;
 };
 
 export function createPluginServiceGatewayEvents({
@@ -41,7 +41,7 @@ export function createPluginServiceGatewayEvents({
   pluginId: string;
   broadcast?: GatewayPluginEventBroadcastFn;
   lease: PluginRuntimeCapabilityLease;
-}): OPluginGatewayEvents | undefined {
+}): AurotronePluginGatewayEvents | undefined {
   if (!broadcast) {
     return undefined;
   }
@@ -71,7 +71,7 @@ export function createPluginServiceGatewayEvents({
 }
 
 function subscribePluginSessionsChanged(
-  handler: (event: OPluginSessionsChangedEvent) => void,
+  handler: (event: AurotronePluginSessionsChangedEvent) => void,
 ): () => void {
   const subscription: SessionsChangedHandler = (event) => handler(event);
   sessionsChangedHandlers.add(subscription);
@@ -96,7 +96,7 @@ export function queuePluginSessionsChanged(payload: unknown): void {
     return;
   }
   const subscriptions = [...sessionsChangedHandlers];
-  const event: OPluginSessionsChangedEvent = {
+  const event: AurotronePluginSessionsChangedEvent = {
     sessionKey: source.sessionKey,
     ...(typeof source.agentId === "string" ? { agentId: source.agentId } : {}),
     ...(typeof source.label === "string" ? { label: source.label } : {}),

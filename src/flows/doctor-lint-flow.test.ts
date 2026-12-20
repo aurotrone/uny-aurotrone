@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { OStateLeaseAcquisitionError } from "../state/o-state-lease-error.js";
+import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
 import { exitCodeFromFindings, runDoctorLintChecks } from "./doctor-lint-flow.js";
 import * as registry from "./health-check-registry.js";
 import type { HealthCheck, HealthCheckContext, HealthFinding } from "./health-checks.js";
@@ -95,7 +95,7 @@ it("records acquisition cancellation without diagnosing a failed inspection", as
     checks: [
       throwingCheck(
         "cancelled",
-        new OStateLeaseAcquisitionError("state lease fixture", {
+        new AurotroneStateLeaseAcquisitionError("state lease fixture", {
           kind: "aborted",
           reason: "caller-signal",
           elapsedMs: 250,
@@ -125,7 +125,7 @@ it("records acquisition cancellation without diagnosing a failed inspection", as
 it.each([
   {
     name: "held leases",
-    error: new OStateLeaseAcquisitionError("state lease fixture", {
+    error: new AurotroneStateLeaseAcquisitionError("state lease fixture", {
       kind: "held",
       holder: { owner: "another-owner", epoch: 1 },
     }),

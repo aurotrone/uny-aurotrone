@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { isDiagnosticFlagEnabled } from "./diagnostic-flags.js";
 
 describe("isDiagnosticFlagEnabled", () => {
   it("treats blank env values as no extra flags", () => {
     const cfg = {
       diagnostics: { flags: ["telegram.http"] },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       isDiagnosticFlagEnabled("telegram.http", cfg, {
@@ -18,7 +18,7 @@ describe("isDiagnosticFlagEnabled", () => {
   it("treats false-like env values as disable overrides", () => {
     const cfg = {
       diagnostics: { flags: ["telegram.http"] },
-    } as OConfig;
+    } as AurotroneConfig;
 
     for (const raw of ["0", "false", "off", "none"]) {
       expect(

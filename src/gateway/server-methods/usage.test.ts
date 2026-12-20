@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   AsyncWorkScope,
   getAsyncWorkSignal,
@@ -36,7 +36,7 @@ const dates = { startDate: "2026-02-01", endDate: "2026-02-02" };
 const allAgents = { ...dates, agentScope: "all" };
 async function request(
   params: Record<string, unknown>,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   method: "usage.cost" | "sessions.usage" = "usage.cost",
   respond = vi.fn(),
 ) {
@@ -46,7 +46,7 @@ type RangeParams = Parameters<typeof resolveDateRange>[0];
 function expectRange(params: RangeParams, [startMs, endMs]: [number, number]) {
   expect(resolveDateRange(params)).toEqual({ ok: true, value: { startMs, endMs } });
 }
-function agents(...ids: string[]): OConfig {
+function agents(...ids: string[]): AurotroneConfig {
   return { agents: { entries: Object.fromEntries(ids.map((id) => [id, {}])) } };
 }
 function expectUsage(reply: ReturnType<typeof usageReply>, shape: object) {
@@ -196,9 +196,9 @@ it("keeps trailing gateway ranges on calendar days across DST", () => {
 });
 
 it("does not project local avatar bytes for usage-only agent enumeration", async () => {
-  await withTestDir({ prefix: "o-usage-avatar-" }, async (workspace) => {
+  await withTestDir({ prefix: "aurotrone-usage-avatar-" }, async (workspace) => {
     await fs.writeFile(`${workspace}/avatar.png`, "avatar");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { workspace, identity: { avatar: "avatar.png" } } } },
     };
     const readSync = vi.spyOn(fsSync, "readSync");
@@ -213,7 +213,7 @@ it("isolates per-agent cost caches and aggregates only for explicit all-agent sc
   loadCost.mockImplementation(async (params) =>
     params?.agentId === "opus" ? costSummary(20, 2) : costSummary(10, 1),
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: { systemAgent: { agentId: "main" } },

@@ -2,25 +2,25 @@ import fs from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
 import * as configWriteMetadata from "../config/io.meta.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import * as restartSentinel from "../infra/restart-sentinel.js";
 import { resetLogger } from "../logging/logger.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GatewayClient } from "./client.js";
 import { invalidateConfigGetResponseCache } from "./config-get-response.js";
 import { startGatewayServerCore } from "./server-start.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 
-type ConfigSnapshot = { hash: string; config: OConfig };
+type ConfigSnapshot = { hash: string; config: AurotroneConfig };
 type ConfigAck = { hash: string; sentinel: { payload: { stats: { requiresRestart: boolean } } } };
 
 describe("config writer policy-close ordering", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   const clients: GatewayClient[] = [];
   const scopes = ["operator.admin", "operator.read", "operator.write"];
@@ -62,7 +62,7 @@ describe("config writer policy-close ordering", () => {
     return { client, closed: closed.promise, didClose: () => didClose };
   }
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "config-policy-response",
       env: {
         AUROTRONE_GATEWAY_TOKEN: undefined,
@@ -129,7 +129,7 @@ describe("config writer policy-close ordering", () => {
       const connect = (credential: string, browser = false, browserOrigin = origin) =>
         connectClient(port, {
           token: credential,
-          clientName: browser ? "o-control-ui" : "gateway-client",
+          clientName: browser ? "aurotrone-control-ui" : "gateway-client",
           mode: browser ? "webchat" : "backend",
           ...(browser ? { origin: browserOrigin } : {}),
           deviceIdentity: browser
@@ -230,15 +230,15 @@ describe("config writer policy-close ordering", () => {
   );
   describe("config security policy before persistence", () => {
     const token = "config-security-policy-test-token";
-    const makeConfig = (gateway: NonNullable<OConfig["gateway"]>) =>
+    const makeConfig = (gateway: NonNullable<AurotroneConfig["gateway"]>) =>
       ({
         agents: { defaults: { workspace: state.workspaceDir } },
         logging: { level: "silent", consoleLevel: "silent" },
         gateway: { mode: "local", auth: { mode: "token", token }, ...gateway },
-      }) satisfies OConfig;
+      }) satisfies AurotroneConfig;
 
     async function start(
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       options: Pick<Parameters<typeof connectGatewayClient>[0], "scopes" | "onHelloOk">,
       recover = false,
     ) {

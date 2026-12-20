@@ -15,12 +15,12 @@ import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sql
 import type { ChatHistoryPageParams } from "../config/sessions/session-history-types.js";
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import { confirmPersistedSteerTargetRunId } from "../sessions/user-turn-transcript-updates.js";
-import { OAgentDatabaseReadOnlyScope } from "../state/o-agent-db-readonly-scope.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { AurotroneAgentDatabaseReadOnlyScope } from "../state/aurotrone-agent-db-readonly-scope.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { readChatHistoryPageKernel } from "./chat-history-page-kernel.js";
 import { CliSessionHistoryIndex } from "./cli-session-history-index.worker.js";
 import * as claudeSource from "./cli-session-history.claude-snapshot.js";
@@ -30,7 +30,7 @@ import { createReadonlySessionHistoryReader } from "./session-history-readonly-r
 import { readChatHistoryMessageId, readChatHistoryMessageSeq } from "./session-history-tail.js";
 import { archiveSessionTranscriptPaths } from "./session-transcript-files.fs.js";
 
-async function historyFixture(state: OTestState, nativeId: string, sessionId: string) {
+async function historyFixture(state: AurotroneTestState, nativeId: string, sessionId: string) {
   const scope = {
     agentId: "main",
     sessionId,
@@ -48,13 +48,13 @@ async function historyFixture(state: OTestState, nativeId: string, sessionId: st
     await replaceTranscriptEvents(scope, [header, ...events]);
     await waitForSessionTranscriptProjection(scope);
   };
-  const database = openOAgentDatabase({ agentId: "main", env: state.env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   const target = {
     transcript: { ...scope, sessionFile: scope.sessionKey },
     database: { agentId: database.agentId, path: database.path },
     entryValidationKey: scope.sessionKey,
   };
-  const owner = new OAgentDatabaseReadOnlyScope();
+  const owner = new AurotroneAgentDatabaseReadOnlyScope();
   const readers = createReadonlySessionHistoryReader(target);
   return { scope, entry, header, setEvents, target, owner, readers };
 }
@@ -64,10 +64,10 @@ type NativeFixture = Parameters<Parameters<typeof withClaudeProjectsDir>[0]>[0];
 function withPagingHistory<T>(
   sessionId: string,
   run: (
-    fixture: HistoryFixture & NativeFixture & { state: OTestState; nativeId: string },
+    fixture: HistoryFixture & NativeFixture & { state: AurotroneTestState; nativeId: string },
   ) => Promise<T>,
 ) {
-  return withOTestState({ scenario: "minimal" }, (state) =>
+  return withAurotroneTestState({ scenario: "minimal" }, (state) =>
     withClaudeProjectsDir(async (nativeFixture) => {
       const nativeId = nativeFixture.sessionId;
       const fixture = await historyFixture(state, nativeId, sessionId);
@@ -186,8 +186,8 @@ it("pages past native interrupts without consuming an identical canonical human 
         const older = await readPreparedPage({ ...params, offset: 2 }, cli);
         expect(latest.messages.map(readChatHistoryMessageId)).toEqual(["after", "latest"]);
         expect(older.messages).toMatchObject([
-          { content: "Earlier reply", __o: { id: "before" } },
-          { content: text, __o: { id: "human", externalId: "native-human" } },
+          { content: "Earlier reply", __aurotrone: { id: "before" } },
+          { content: text, __aurotrone: { id: "human", externalId: "native-human" } },
         ]);
         expect([...older.messages, ...latest.messages].map(cli.sequence)).toEqual([1, 2, 3, 4]);
         const raw = await cli.readers.readRecentSessionMessagesWithStatsAsync(scope, {
@@ -374,7 +374,7 @@ it("applies native history eligibility to actual empty, message, and marker-only
             });
             expect(page.messages).toContainEqual(
               expect.objectContaining({
-                __o: expect.objectContaining({ cliSessionId: fixture.nativeId }),
+                __aurotrone: expect.objectContaining({ cliSessionId: fixture.nativeId }),
               }),
             );
           }
@@ -430,8 +430,8 @@ it("observes newly available reset archives and refuses changed archive bodies u
       });
       const refreshed = await read();
       expect(refreshed.messages).toMatchObject([
-        { content: "Replacement body", __o: { id: "replacement" } },
-        { __o: { id: "native-only" } },
+        { content: "Replacement body", __aurotrone: { id: "replacement" } },
+        { __aurotrone: { id: "native-only" } },
       ]);
     });
   });
@@ -446,7 +446,7 @@ it("pages merged incognito CLI history without allocating SQLite", async () => {
       storePath: path.join(homeDir, "sessions.json"),
     };
     const media = [{ kind: "image", contentType: "image/png", path: "/media/inbound/test.png" }];
-    const nativePhoto = `Photo\n\n${formatCliImageTurnContext(hashCliImageTurnEntryId("photo"))}\n\n@/tmp/o/o-cli-images/${"a".repeat(64)}.png`;
+    const nativePhoto = `Photo\n\n${formatCliImageTurnContext(hashCliImageTurnEntryId("photo"))}\n\n@/tmp/aurotrone/aurotrone-cli-images/${"a".repeat(64)}.png`;
     const turns = [
       ["first", "native-first", "user", "repeat", "repeat"],
       ["edited", "known", "assistant", "locally edited", "original answer"],
@@ -457,7 +457,7 @@ it("pages merged incognito CLI history without allocating SQLite", async () => {
       role,
       content,
       timestamp: (index + 1) * 1000,
-      __o: {
+      __aurotrone: {
         id,
         seq: index + 1,
         ...(id === "edited" ? cliMeta(externalId, nativeId) : {}),
@@ -508,21 +508,21 @@ it("pages merged incognito CLI history without allocating SQLite", async () => {
         const latest = await read(0);
         expect(latest.totalMessages).toBe(5);
         expect(latest.messages).toMatchObject([
-          { content: "repeat", __o: { id: "second", externalId: "native-second" } },
+          { content: "repeat", __aurotrone: { id: "second", externalId: "native-second" } },
           {
             content: "Photo",
-            __o: {
+            __aurotrone: {
               id: "photo",
               externalId: "native-photo",
               media,
             },
           },
-          { content: "Native only", __o: { id: "native-only" } },
+          { content: "Native only", __aurotrone: { id: "native-only" } },
         ]);
         const older = await read(3);
         expect(older.messages).toMatchObject([
-          { content: "repeat", __o: { id: "first", externalId: "native-first" } },
-          { content: "locally edited", __o: { id: "edited", externalId: "known" } },
+          { content: "repeat", __aurotrone: { id: "first", externalId: "native-first" } },
+          { content: "locally edited", __aurotrone: { id: "edited", externalId: "known" } },
         ]);
         expect([...older.messages, ...latest.messages].map(cli.sequence)).toEqual([1, 2, 3, 4, 5]);
         expect(open).not.toHaveBeenCalled();

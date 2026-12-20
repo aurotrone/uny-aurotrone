@@ -1,7 +1,7 @@
 import { normalizeOptionalString as readString } from "@aurotrone/normalization-core/string-coerce";
 import type { z } from "zod";
 import type { SchemaContract } from "../../packages/gateway-protocol/src/schema-contract.js";
-import type { OSchemaShape } from "../config/zod-schema.root-shape.js";
+import type { AurotroneSchemaShape } from "../config/zod-schema.root-shape.js";
 
 type TranscriptsAutoStartConfig = NonNullable<TranscriptsConfig["autoStart"]>[number];
 
@@ -10,7 +10,7 @@ export type ResolvedTranscriptsAutoStartConfig = TranscriptsAutoStartConfig & {
 };
 
 export type TranscriptsConfig = SchemaContract<
-  NonNullable<z.input<typeof OSchemaShape.transcripts>>
+  NonNullable<z.input<typeof AurotroneSchemaShape.transcripts>>
 >;
 
 const DEFAULT_TRANSCRIPTS_MAX_UTTERANCES = 2_000;

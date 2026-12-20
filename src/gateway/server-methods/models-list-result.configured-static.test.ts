@@ -5,8 +5,8 @@ import * as personalCatalogReads from "../../agents/auth-profiles/sqlite-read.js
 import { createPreparedAccountCatalogAccess } from "../../agents/prepared-model-runtime.catalog-auth.js";
 import { resolveStatusUtilityModel } from "../../commands/models/list.status-utility.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
-import { loadOPlugins } from "../../plugins/loader.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { loadAurotronePlugins } from "../../plugins/loader.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
@@ -19,7 +19,7 @@ import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearAndRestoreTimers } from "../../test-utils/mock-cleanup.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   readPreparedCatalog,
   registerGatewayModelCatalogPrivateAccess,
@@ -40,9 +40,9 @@ const luna = "gpt-5.6-luna";
 const sol = "gpt-5.6-sol";
 const sonnet = "claude-sonnet-4-6";
 
-const withState = (run: (state: OTestState) => Promise<void>, withoutAuth = false) =>
+const withState = (run: (state: AurotroneTestState) => Promise<void>, withoutAuth = false) =>
   withModelsListState(run, withoutAuth ? { env: WITHOUT_OPENAI_ENV_AUTH } : {});
-const configuredList = (state: OTestState, params: Parameters<typeof listModels>[0]) =>
+const configuredList = (state: AurotroneTestState, params: Parameters<typeof listModels>[0]) =>
   listModels({
     agentDir: state.agentDir(),
     workspaceDir: state.workspaceDir,
@@ -51,10 +51,10 @@ const configuredList = (state: OTestState, params: Parameters<typeof listModels>
     ...params,
   });
 function agentConfig(
-  defaults: NonNullable<OConfig["agents"]>["defaults"],
-  rest: Omit<OConfig, "agents"> = {},
-  entries?: NonNullable<OConfig["agents"]>["entries"],
-): OConfig {
+  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"],
+  rest: Omit<AurotroneConfig, "agents"> = {},
+  entries?: NonNullable<AurotroneConfig["agents"]>["entries"],
+): AurotroneConfig {
   return { ...rest, agents: { defaults, ...(entries ? { entries } : {}) } };
 }
 function utilityConfig(
@@ -62,7 +62,7 @@ function utilityConfig(
   model: string,
   runtime: string,
   primary = model,
-): OConfig {
+): AurotroneConfig {
   const ref = `${provider}/${model}`;
   return agentConfig(
     {
@@ -130,7 +130,7 @@ it("projects utility runtimes for API, subscription, unavailable, and disabled s
     const cfg = utilityConfig("openai", "gpt-5.5", "codex");
     cfg.plugins = { allow: ["codex"], entries: { codex: { enabled: true } } };
     setRuntimeConfigSnapshot(cfg);
-    const pluginRegistry = loadOPlugins({
+    const pluginRegistry = loadAurotronePlugins({
       config: cfg,
       onlyPluginIds: ["codex"],
       activate: false,

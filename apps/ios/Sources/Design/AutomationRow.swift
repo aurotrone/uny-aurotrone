@@ -7,19 +7,19 @@ struct AutomationRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: RootTabs.SidebarDestination.cron.systemImage).font(OType.body)
-                .foregroundStyle(OBrand.textSecondary).frame(width: 22).accessibilityHidden(true)
+            Image(systemName: RootTabs.SidebarDestination.cron.systemImage).font(AurotroneType.body)
+                .foregroundStyle(AurotroneBrand.textSecondary).frame(width: 22).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: self.job.displayName ?? self.job.name).font(OType.body)
+                Text(verbatim: self.job.displayName ?? self.job.name).font(AurotroneType.body)
                     .foregroundStyle(Color.primary).lineLimit(2)
                 if let detail = self.detail {
-                    Text(detail).font(OType.footnote)
+                    Text(detail).font(AurotroneType.footnote)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                .foregroundStyle(OBrand.textTertiary).accessibilityHidden(true)
+                .foregroundStyle(AurotroneBrand.textTertiary).accessibilityHidden(true)
         }
         .contentShape(Rectangle())
     }
@@ -31,12 +31,12 @@ struct AutomationRow: View {
         var line = AttributedString()
         if let timing {
             var part = AttributedString(timing)
-            part.foregroundColor = OBrand.textSecondary
+            part.foregroundColor = AurotroneBrand.textSecondary
             line += part
         }
         if let status {
             var part = AttributedString(timing == nil ? status : " · " + status)
-            part.foregroundColor = self.job.lastRunStatus == "error" ? OBrand.warn : OBrand.textSecondary
+            part.foregroundColor = self.job.lastRunStatus == "error" ? AurotroneBrand.warn : AurotroneBrand.textSecondary
             line += part
         }
         return line

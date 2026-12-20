@@ -1,6 +1,6 @@
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { z } from "zod";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { joinAuroHubPluginCatalog } from "../../plugins/catalog-discovery.js";
 import {
   registerAuroHubCatalogIconUrls,
@@ -69,7 +69,7 @@ function normalizedAppName(name: string): string {
 
 export async function resolveAuroHubRecommendations(params: {
   request: unknown;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   workspaceDir?: string;
 }): Promise<{ cards: AuroHubRecommendation[]; text: string; appReplyText?: string }> {

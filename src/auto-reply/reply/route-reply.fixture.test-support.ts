@@ -3,14 +3,14 @@ import type { ChannelOutboundAdapter, ChannelPlugin } from "../../channels/plugi
 import { installDeliveryQueueTmpDirHooks } from "../../infra/outbound/delivery-queue.test-helpers.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 
 export function installRouteReplyFixture(restoreMocks = false) {
   const fixtures = installDeliveryQueueTmpDirHooks();
   beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir()));
   afterEach(() => {
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     if (restoreMocks) {
       vi.restoreAllMocks();
     }

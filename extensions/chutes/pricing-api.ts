@@ -1,6 +1,6 @@
-import { normalizeModelPricingCatalog } from "o/plugin-sdk/model-catalog-pricing";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import { asFiniteNumberInRange, asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeModelPricingCatalog } from "aurotrone/plugin-sdk/model-catalog-pricing";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { asFiniteNumberInRange, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function normalizeChutesModelPricing(
   value: unknown,

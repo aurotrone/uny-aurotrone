@@ -1,9 +1,9 @@
 import Foundation
 import Network
-import OKit
+import AurotroneKit
 
 final class NetworkStatusService: Sendable {
-    func currentStatus(timeoutMs: Int = 1500) async throws -> ONetworkStatusPayload {
+    func currentStatus(timeoutMs: Int = 1500) async throws -> AurotroneNetworkStatusPayload {
         guard timeoutMs > 0 else { throw URLError(.timedOut) }
 
         return try await AsyncTimeout.withTimeoutMs(
@@ -18,21 +18,21 @@ final class NetworkStatusService: Sendable {
             })
     }
 
-    private static func payload(from path: NWPath) -> ONetworkStatusPayload {
-        let status: ONetworkPathStatus = switch path.status {
+    private static func payload(from path: NWPath) -> AurotroneNetworkStatusPayload {
+        let status: AurotroneNetworkPathStatus = switch path.status {
         case .satisfied: .satisfied
         case .requiresConnection: .requiresConnection
         case .unsatisfied: .unsatisfied
         @unknown default: .unsatisfied
         }
 
-        var interfaces: [ONetworkInterfaceType] = []
+        var interfaces: [AurotroneNetworkInterfaceType] = []
         if path.usesInterfaceType(.wifi) { interfaces.append(.wifi) }
         if path.usesInterfaceType(.cellular) { interfaces.append(.cellular) }
         if path.usesInterfaceType(.wiredEthernet) { interfaces.append(.wired) }
         if interfaces.isEmpty { interfaces.append(.other) }
 
-        return ONetworkStatusPayload(
+        return AurotroneNetworkStatusPayload(
             status: status,
             isExpensive: path.isExpensive,
             isConstrained: path.isConstrained,

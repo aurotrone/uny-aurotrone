@@ -1,6 +1,6 @@
 import { captureSessionEntryMetadataRead } from "../../config/sessions/session-entry-source-authority.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewaySessionStoreTargetWithStore } from "../session-utils-store.types.js";
 import {
   readWorkerPlacementModelSource,
@@ -9,7 +9,7 @@ import {
 } from "./placement-session-runtime.js";
 
 export async function prepareWorkerPlacementSessionRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: SessionEntry;
   agentId: string;
   sessionKey: string;
@@ -32,7 +32,7 @@ export async function prepareWorkerPlacementSessionRuntime(params: {
       return entry;
     },
   });
-  return (currentCfg: OConfig, currentEntry: SessionEntry): string =>
+  return (currentCfg: AurotroneConfig, currentEntry: SessionEntry): string =>
     resolveWorkerPlacementSessionRuntime({
       cfg: currentCfg,
       entry: currentEntry,

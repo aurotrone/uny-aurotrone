@@ -69,7 +69,7 @@ export function registerAgentPreDispatchFailureTests() {
     const diagnosticsEnabled = areDiagnosticsEnabledForProcess();
     setDiagnosticsEnabledForProcess(true);
     try {
-      await withPluginSubagentTestState("o-pre-native-idle-", async () => {
+      await withPluginSubagentTestState("aurotrone-pre-native-idle-", async () => {
         const sessionKey = "agent:main:main";
         const sessionId = "pre-native-idle-session";
         const runId = "pre-native-idle-next";
@@ -187,7 +187,7 @@ export function registerAgentPreDispatchFailureTests() {
   it.each([{ acp: false }, { acp: true }, { acp: true, cancel: true }])(
     "keeps pre-dispatch reactivation with its runtime (%j)",
     async ({ acp, cancel }) => {
-      await withPluginSubagentTestState("o-reactivation-owner-", async () => {
+      await withPluginSubagentTestState("aurotrone-reactivation-owner-", async () => {
         prime("reactivation-session");
         if (acp) {
           seedCanonicalAcpSessionMeta({

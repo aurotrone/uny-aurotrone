@@ -8,7 +8,7 @@ import type {
 } from "../config/sessions/session-entry-provenance.js";
 import type { AgentRuntimeIdentity } from "./agent-runtime-identity-token.js";
 import type { AgentRuntimeSessionSpawnContext } from "./agent-runtime-session-spawn-context.js";
-import type { OIdTunnelPrincipal } from "./o-id/tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "./aurotrone-id/tunnel-principal.js";
 
 export type TrustedSessionCreation = Partial<AgentRuntimeSessionSpawnContext> & {
   skillLibrarySelections?: import("../../packages/gateway-protocol/src/schema/skill-library.js").SkillLibrarySelection[];
@@ -16,7 +16,7 @@ export type TrustedSessionCreation = Partial<AgentRuntimeSessionSpawnContext> & 
   surface?: SessionRow["createdSurface"];
   actor?: SessionCreatedActor;
   sandbox?: "required";
-  oIdPrincipal?: OIdTunnelPrincipal;
+  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
   requesterSessionKey?: string;
   applyAgentPermissionDefault?: true;
   unclaimedLabel?: true;
@@ -35,8 +35,8 @@ type SessionCreationClient = {
       requesterOrigin?: RequesterOrigin;
       assertCurrent?: () => void;
     };
-    oIdPrincipal?: OIdTunnelPrincipal;
-    operatorRunAuthority?: { profileId: string; oIdPrincipal?: OIdTunnelPrincipal };
+    aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
+    operatorRunAuthority?: { profileId: string; aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal };
   };
 };
 
@@ -45,9 +45,9 @@ export function resolveOperatorSessionCreation(
   options: { allowTrustedHint?: boolean } = {},
 ): TrustedSessionCreation {
   const principal =
-    client?.internal?.oIdPrincipal ??
-    client?.internal?.operatorRunAuthority?.oIdPrincipal;
-  const memberSource = principal?.kind === "member" ? { oIdPrincipal: principal } : {};
+    client?.internal?.aurotroneIdPrincipal ??
+    client?.internal?.operatorRunAuthority?.aurotroneIdPrincipal;
+  const memberSource = principal?.kind === "member" ? { aurotroneIdPrincipal: principal } : {};
   if (options.allowTrustedHint && client?.internal?.sessionCreation) {
     return { ...client.internal.sessionCreation, ...memberSource };
   }

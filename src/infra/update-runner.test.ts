@@ -8,7 +8,7 @@ import { resolveUpdateInstallSurface } from "./update-runner-install-surface.js"
 
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
-  execFileSync: vi.fn(() => "/tmp/o-test-global-npmrc\n"),
+  execFileSync: vi.fn(() => "/tmp/aurotrone-test-global-npmrc\n"),
 }));
 
 it("owns default updater subprocess trees", async () => {

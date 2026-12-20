@@ -4,10 +4,10 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import { resolveSqliteTranscriptReadScope } from "./session-accessor.sqlite-read-scope.js";
 import { toDatabaseOptions } from "./session-accessor.sqlite-scope-helpers.js";
@@ -45,7 +45,7 @@ const retainedWatermarkQuery = createSqliteQueryCache((database) => {
 });
 
 export function readSessionTranscriptWatermarkInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   sessionId: string,
 ): SessionTranscriptWatermark {
   const actor = readSessionActorTransactionState(database, { sessionId });
@@ -64,7 +64,7 @@ export function readSessionTranscriptWatermark(
   scope: SessionTranscriptReadScope,
 ): SessionTranscriptWatermark {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => readSessionTranscriptWatermarkInDatabase(database, resolved.sessionId),
     toDatabaseOptions(resolved),
   );

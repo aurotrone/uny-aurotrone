@@ -55,7 +55,7 @@ job. Open the page that matches your task.
 
 Use ACP when you want an external harness runtime. Use **native Codex
 app-server** for Codex conversation binding/control when the `codex` plugin
-is enabled. Use **sub-agents** when you want O-native delegated runs.
+is enabled. Use **sub-agents** when you want Aurotrone-native delegated runs.
 
 | Area          | ACP session                           | Sub-agent run                      |
 | ------------- | ------------------------------------- | ---------------------------------- |
@@ -89,7 +89,7 @@ For operators, the practical rule is:
 ## acpx harness, plugin setup, and permissions
 
 For acpx harness configuration (Claude Code / Codex / Gemini CLI aliases),
-the plugin-tools and O-tools MCP bridges, and ACP permission modes,
+the plugin-tools and Aurotrone-tools MCP bridges, and ACP permission modes,
 see [ACP agents - setup](/tools/acp-agents-setup).
 
 ## Where each section moved

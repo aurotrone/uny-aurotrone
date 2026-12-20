@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
 
-IMAGE_NAME="o-sandbox-browser:trixie-slim"
+IMAGE_NAME="aurotrone-sandbox-browser:trixie-slim"
 
 docker_build_exec -t "${IMAGE_NAME}" -f "$ROOT_DIR/scripts/docker/sandbox/Dockerfile.browser" "$ROOT_DIR"
 echo "Built ${IMAGE_NAME}"

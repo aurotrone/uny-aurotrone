@@ -1,15 +1,15 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { startLazyPluginServiceModule } from "o/plugin-sdk/plugin-runtime";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { startLazyPluginServiceModule } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { expectCollected } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectCollected } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { registerBrowserPlugin } from "./plugin-registration.js";
 import { readSystemProfileImportState } from "./src/browser/system-profile-import-state.js";
@@ -27,8 +27,8 @@ vi.mock("./register.runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./register.runtime.js")>()),
   stopBrowserControlService: runtime.stopControl,
 }));
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
   startLazyPluginServiceModule: runtime.startEager,
 }));
 // mock-isolation: Lifecycle assertions must not schedule real tab sweeps.

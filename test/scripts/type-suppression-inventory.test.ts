@@ -8,7 +8,7 @@ const repoRoot = path.resolve(import.meta.dirname, "../..");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function reportFixture(files: Record<string, string>) {
-  const f = fixtureFiles(tempDirs.make("o-type-suppressions-"));
+  const f = fixtureFiles(tempDirs.make("aurotrone-type-suppressions-"));
   for (const [relativePath, source] of Object.entries(files)) {
     f.write(relativePath, source);
   }

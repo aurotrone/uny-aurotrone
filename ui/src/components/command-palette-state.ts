@@ -41,7 +41,7 @@ import {
   SESSION_SEARCH_SCOPE,
   type PaletteSessionListSource,
 } from "./command-palette-session-search.ts";
-import type { OModalDialog } from "./modal-dialog.tsx";
+import type { AurotroneModalDialog } from "./modal-dialog.tsx";
 
 const SEARCH_DEBOUNCE_MS = 200;
 const SESSION_SEARCH_MIN_CHARS = 2;
@@ -146,6 +146,7 @@ export class CommandPaletteState {
   private sessionSearchFailed = false;
   private sessionSearchPartial = false;
   private sessionSearchIndexing = false;
+  private sessionSearchTruncation: "more" | "none-recent" | null = null;
 
   private sessionSearchTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
   private sessionSearchId = 0;
@@ -374,7 +375,7 @@ export class CommandPaletteState {
     }
     if (input.returnFocus !== undefined) {
       element
-        .closest<OModalDialog>("o-modal-dialog")
+        .closest<AurotroneModalDialog>("aurotrone-modal-dialog")
         ?.setReturnFocusTarget(input.returnFocus);
     }
     element.setSelectionRange(input.selectionStart, input.selectionEnd, input.selectionDirection);
@@ -417,6 +418,7 @@ export class CommandPaletteState {
     this.sessionSearchFailed = false;
     this.sessionSearchPartial = false;
     this.sessionSearchIndexing = false;
+    this.sessionSearchTruncation = null;
   }
 
   private clearCatalogSearch() {
@@ -647,6 +649,12 @@ export class CommandPaletteState {
       }
       this.sessionSearchPartial = transcriptResult === null;
       this.sessionSearchIndexing = transcriptResult?.indexing === true;
+      this.sessionSearchTruncation =
+        transcriptResult?.truncated !== true
+          ? null
+          : transcriptResult.results.length > 0
+            ? "more"
+            : "none-recent";
       this.sessionItems =
         listed && !transcriptResult?.results.length && !transcriptResult?.sessions?.length
           ? listed
@@ -788,6 +796,7 @@ export class CommandPaletteState {
       sessionSearchFailed: this.sessionSearchFailed,
       sessionSearchPartial: this.sessionSearchPartial,
       sessionSearchIndexing: this.sessionSearchIndexing,
+      sessionSearchTruncation: this.sessionSearchTruncation,
       onToggle: this.togglePalette,
       onQueryChange: (query: string, event: InputEvent) => {
         this.draft.setMessage(

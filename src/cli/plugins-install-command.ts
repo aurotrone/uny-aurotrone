@@ -9,7 +9,7 @@ import type {
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { assertConfigWriteAllowedInCurrentMode, replaceConfigFile } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { stageHookInstall } from "../hooks/install-record-transaction.js";
 import {
   HOOK_INSTALL_ERROR_CODE,
@@ -422,7 +422,7 @@ async function installHookPackLocal(
       for (const hookName of result.hooks) {
         entries[hookName] = { ...entries[hookName], enabled: true };
       }
-      const next: OConfig = {
+      const next: AurotroneConfig = {
         ...persistedConfig,
         hooks: {
           ...persistedConfig.hooks,

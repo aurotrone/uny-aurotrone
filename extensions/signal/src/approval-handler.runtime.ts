@@ -1,22 +1,22 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import {
   buildChannelApprovalExpiredText,
   buildChannelApprovalResolvedText,
   createChannelApprovalNativeRuntimeAdapterAsync,
   resolvePreparedApprovalAccountId,
-} from "o/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
 import {
   buildApprovalReactionPendingContent,
   type ApprovalReactionPendingContent,
-} from "o/plugin-sdk/approval-reaction-runtime";
+} from "aurotrone/plugin-sdk/approval-reaction-runtime";
 import {
   buildOutboundSessionContext,
   sendDurableMessageBatch,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultSignalAccountId } from "./accounts.js";
 import { resolveSignalTarget } from "./aliases.js";
 import {
@@ -65,7 +65,7 @@ function readSignalApprovalRuntimeContext(context: unknown) {
 }
 
 async function sendSignalApprovalMessage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: { to: string; accountId: string; baseUrl?: string; account?: string };
   text: string;
   request: { request: { agentId?: string | null; sessionKey?: string | null } };

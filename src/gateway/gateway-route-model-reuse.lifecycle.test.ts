@@ -8,7 +8,7 @@ import { expect, test, vi, type TestContext } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayClientRequestOptions } from "./client.js";
 
 type RouteBody = (context: Pick<TestContext, "signal" | "onTestFinished">) => Promise<unknown>;
@@ -41,7 +41,7 @@ test("cancellation during agent.wait joins the registered route body before tear
       };
       const bodies = new Map<string, RouteBody>();
       let provider: Server | undefined;
-      let config: OConfig | undefined;
+      let config: AurotroneConfig | undefined;
       let stopped = false;
       let rpcSettled = false;
       let bodySettled = false;
@@ -155,8 +155,8 @@ test("cancellation during agent.wait joins the registered route body before tear
       vi.doMock("../../test/helpers/gateway-client.js", () => ({
         acquireGatewayTestClient: async () => ({ request, stop, stopAndWait }),
       }));
-      vi.doMock("../../test/helpers/o-test-instance.js", () => ({
-        createOTestInstance: async () => ({
+      vi.doMock("../../test/helpers/aurotrone-test-instance.js", () => ({
+        createAurotroneTestInstance: async () => ({
           port: 1,
           gatewayToken: "synthetic-token",
           url: "ws://127.0.0.1:1",
@@ -164,7 +164,7 @@ test("cancellation during agent.wait joins the registered route body before tear
           state: {
             stateDir,
             workspaceDir: stateDir,
-            writeConfig: async (value: OConfig) => {
+            writeConfig: async (value: AurotroneConfig) => {
               config = value;
             },
             writeAuthProfiles: async () => {},
@@ -250,7 +250,7 @@ test("cancellation during agent.wait joins the registered route body before tear
         "node:http",
         "../../scripts/lib/local-build-metadata.mts",
         "../../test/helpers/gateway-client.js",
-        "../../test/helpers/o-test-instance.js",
+        "../../test/helpers/aurotrone-test-instance.js",
       ]) {
         vi.doUnmock(module);
       }

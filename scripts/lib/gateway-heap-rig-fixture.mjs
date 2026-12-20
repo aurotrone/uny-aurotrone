@@ -80,8 +80,8 @@ export async function prepareHeapRigFixture({
     readFileSync(path.join(destination, "team-shape-summary.json"), "utf8"),
   );
   const files = [
-    "agents/main/agent/o-agent.sqlite",
-    "state/o.sqlite",
+    "agents/main/agent/aurotrone-agent.sqlite",
+    "state/aurotrone.sqlite",
     "client/credentials.sqlite",
   ];
   return {

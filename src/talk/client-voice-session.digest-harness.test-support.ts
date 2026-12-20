@@ -80,7 +80,7 @@ export function useClientVoiceDigestHarness() {
   });
 
   beforeEach(async ({ onTestFinished }) => {
-    stateDir = await fs.realpath(tempDirs.make("o-voice-digest-retry-"));
+    stateDir = await fs.realpath(tempDirs.make("aurotrone-voice-digest-retry-"));
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
     sendDurableMessageBatch.mockReset().mockResolvedValue({ status: "sent" });
     setRuntimeConfigSnapshot({});

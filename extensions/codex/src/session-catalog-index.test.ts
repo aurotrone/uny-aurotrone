@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CodexThreadListParams } from "./app-server/protocol.js";
 import { CodexCatalogIndex } from "./session-catalog-index.js";
@@ -59,7 +59,7 @@ const listedIds = async (index: CodexCatalogIndex) =>
 
 function localRoot() {
   fakeClock();
-  return path.join(tempDirs.make("o-catalog-"), "sessions");
+  return path.join(tempDirs.make("aurotrone-catalog-"), "sessions");
 }
 
 describe("resident Codex catalog", () => {

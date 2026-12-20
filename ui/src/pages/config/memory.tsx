@@ -52,7 +52,7 @@ function buildMemoryEngineOptions(catalog: MemoryCatalogState, selection: Memory
       id: plugin.id,
       label:
         plugin.id === DEFAULT_MEMORY_ENGINE_ID
-          ? t("memoryPage.engine.AurotroneMemory")
+          ? t("memoryPage.engine.openAuroMemory")
           : plugin.name,
       available: true,
     }))
@@ -70,7 +70,7 @@ function buildMemoryEngineOptions(catalog: MemoryCatalogState, selection: Memory
     const unavailable = {
       id: selected,
       label:
-        selected === DEFAULT_MEMORY_ENGINE_ID ? t("memoryPage.engine.AurotroneMemory") : selected,
+        selected === DEFAULT_MEMORY_ENGINE_ID ? t("memoryPage.engine.openAuroMemory") : selected,
       available: false,
     };
     if (selected === DEFAULT_MEMORY_ENGINE_ID) {
@@ -162,7 +162,7 @@ type MemoryViewProps = {
 
 const MEMORY_PANEL_ID = "memory-settings-panel";
 
-const MEMORY_DOCS_URL = "https://docs.o.ai/concepts/memory";
+const MEMORY_DOCS_URL = "https://docs.aurotrone.ai/concepts/memory";
 
 const MEMORY_ENGINE_OFF = "";
 

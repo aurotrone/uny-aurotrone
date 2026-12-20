@@ -24,7 +24,7 @@ import {
   type SessionStoreTarget,
 } from "../config/sessions/targets.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
 import { readDeferredPluginMigrations } from "../infra/deferred-plugin-migrations.js";
 import { preserveDeferredPluginSessionSource } from "../infra/deferred-plugin-session-sources.js";
@@ -202,7 +202,7 @@ function hasPairingPolicy(value: unknown): boolean {
   );
 }
 
-function shouldRequireOAuthDir(cfg: OConfig, env: NodeJS.ProcessEnv): boolean {
+function shouldRequireOAuthDir(cfg: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
   if (env.AUROTRONE_OAUTH_DIR?.trim()) {
     return true;
   }
@@ -239,7 +239,7 @@ function shouldRequireOAuthDir(cfg: OConfig, env: NodeJS.ProcessEnv): boolean {
 }
 
 export function detectStateIntegrityHealthIssues(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params?: {
     configPath?: string;
     env?: NodeJS.ProcessEnv;
@@ -445,7 +445,7 @@ export function stateIntegrityIssueToRepairEffect(
 }
 
 export async function noteStateIntegrity(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter: Pick<DoctorPrompter, "confirmRuntimeRepair">,
   configPath?: string,
   options?: { stateDirExistedAtStart?: boolean },

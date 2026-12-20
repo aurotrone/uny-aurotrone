@@ -1,13 +1,13 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.ui.AppDialog
-import ai.o.app.ui.FoldAwareSheetState
-import ai.o.app.ui.OverlayWindowGeometry
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.dismissOnOutsideTap
-import ai.o.app.ui.foldAwareSheet
-import ai.o.app.ui.rememberOverlayWindowGeometry
-import ai.o.app.ui.sampleOverlayWindowGeometry
+import ai.aurotrone.app.ui.AppDialog
+import ai.aurotrone.app.ui.FoldAwareSheetState
+import ai.aurotrone.app.ui.OverlayWindowGeometry
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.dismissOnOutsideTap
+import ai.aurotrone.app.ui.foldAwareSheet
+import ai.aurotrone.app.ui.rememberOverlayWindowGeometry
+import ai.aurotrone.app.ui.sampleOverlayWindowGeometry
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box

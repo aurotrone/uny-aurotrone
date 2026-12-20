@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readStringValue } from "o/plugin-sdk/string-coerce-runtime";
+import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import { runQaSuite } from "./suite-launch.runtime.js";
 

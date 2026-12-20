@@ -122,7 +122,7 @@ export function captureCliRunToolAuthority(
           run.disableTools
             ? []
             : run.cliToolAvailability?.native.length === 0
-              ? run.cliToolAvailability.Aurotrone
+              ? run.cliToolAvailability.openAuro
               : undefined,
         ),
       });

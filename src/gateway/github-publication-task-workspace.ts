@@ -146,7 +146,7 @@ export async function prepareGitHubPublicationTaskWorkspace(params: {
         getConfig(),
         requester.snapshot.scopes,
         actor.kind === "operator" ? actor.profileId : undefined,
-        requester.snapshot.oIdPrincipal,
+        requester.snapshot.aurotroneIdPrincipal,
       ),
       { fresh: true },
     );

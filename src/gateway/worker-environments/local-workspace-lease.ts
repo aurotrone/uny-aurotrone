@@ -3,26 +3,26 @@ import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { createKeyedFifoLeaseRegistry } from "../../shared/keyed-fifo-lease.js";
 import {
-  createOStateLeaseAbortError,
-  OStateLeaseError,
-} from "../../state/o-state-lease-error.js";
-import { withOStateLeaseAsync } from "../../state/o-state-lease.js";
-import type { OStateAsyncLeaseContext } from "../../state/o-state-lease.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+  createAurotroneStateLeaseAbortError,
+  AurotroneStateLeaseError,
+} from "../../state/aurotrone-state-lease-error.js";
+import { withAurotroneStateLeaseAsync } from "../../state/aurotrone-state-lease.js";
+import type { AurotroneStateAsyncLeaseContext } from "../../state/aurotrone-state-lease.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 
 const waitMs = 60_000;
-const queue = createKeyedFifoLeaseRegistry(Symbol.for("o.localWorkspaceLeaseQueue"));
+const queue = createKeyedFifoLeaseRegistry(Symbol.for("aurotrone.localWorkspaceLeaseQueue"));
 const current = new AsyncLocalStorage<readonly { key: string; active: boolean }[]>();
 
 export async function withLocalWorkspaceLease<T>(
   params: { worktreeId: string; signal?: AbortSignal },
-  context: OStateWorkerContext,
-  run: (lease: OStateAsyncLeaseContext) => Promise<T>,
+  context: AurotroneStateWorkerContext,
+  run: (lease: AurotroneStateAsyncLeaseContext) => Promise<T>,
 ): Promise<T> {
   const key = JSON.stringify([context.admission.coordinationKey, params.worktreeId]);
   const parents = current.getStore() ?? [];
   if (parents.some((owner) => owner.active && owner.key === key)) {
-    throw new OStateLeaseError(
+    throw new AurotroneStateLeaseError(
       `Local sandbox operation already holds workspace.local-reconciliation/${params.worktreeId}; release execution custody before checkpointing this workspace`,
       { code: "AUROTRONE_STATE_LEASE_INVALID_INPUT" },
     );
@@ -33,7 +33,7 @@ export async function withLocalWorkspaceLease<T>(
     : deadline.signal;
   const timeout = setTimeout(() => {
     deadline.abort(
-      new OStateLeaseError(
+      new AurotroneStateLeaseError(
         `Timed out after ${waitMs} ms waiting for local sandbox workspace workspace.local-reconciliation/${params.worktreeId}; retry the tool call after the current checkpoint or reconciliation finishes`,
         { code: "AUROTRONE_STATE_LEASE_HELD" },
       ),
@@ -44,10 +44,10 @@ export async function withLocalWorkspaceLease<T>(
   const owner = { key, active: true };
   try {
     await racePromiseWithAbortSignal(turn.wait(), signal, (aborted) =>
-      createOStateLeaseAbortError(aborted, "acquisition", "local sandbox workspace"),
+      createAurotroneStateLeaseAbortError(aborted, "acquisition", "local sandbox workspace"),
     );
     signal.throwIfAborted();
-    return await withOStateLeaseAsync(
+    return await withAurotroneStateLeaseAsync(
       {
         scope: "workspace.local-reconciliation",
         key: params.worktreeId,

@@ -11,7 +11,7 @@ import {
 import { loadSessionEntryReadOnly } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getSessionBindingService } from "../../infra/outbound/session-binding-service.js";
 import { isPluginOwnedSessionBindingRecord } from "../../plugins/conversation-binding-metadata.js";
 import {
@@ -50,7 +50,7 @@ export function shouldLetSlackRoutedThreadBypassBusyReplyOperation(params: {
 
 export async function resolveSessionStoreLookup(
   ctx: FinalizedMsgContext,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   assertCurrent?: () => void,
 ): Promise<{
   agentId?: string;
@@ -91,7 +91,7 @@ export async function resolveSessionStoreLookup(
 
 export function resolveBoundAcpDispatchRuntimeOwner(params: {
   ctx: Pick<FinalizedMsgContext, "AgentId" | "SessionKey">;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string;
 }): string {
   const agentId = resolveSessionAgentId({
@@ -114,7 +114,7 @@ export function resolveBoundAcpDispatchRuntimeOwner(params: {
 
 export async function resolveBoundAcpDispatchSessionKey(params: {
   ctx: FinalizedMsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Promise<string | undefined> {
   if (resolveCommandTurnTargetSessionKey(params.ctx)) {
     return undefined;
@@ -174,7 +174,7 @@ export async function resolveBoundAcpDispatchSessionKey(params: {
 
 export async function resolveDispatchResetAdmission(params: {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: FinalizedMsgContext;
   entry?: SessionEntry;
   hasPluginOwnedBinding: boolean;

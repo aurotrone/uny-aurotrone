@@ -22,15 +22,15 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import * as machineState from "../state/config-machine-state.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import * as bundledDiscovery from "./bundled-discovery-state.js";
@@ -63,14 +63,14 @@ import { createColdPluginFixture } from "./test-helpers/cold-plugin-fixtures.js"
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     bundledDiscovery.clearBundledDiscoveryModeMemo();
     cleanup();
   }),
 );
 
 function environment() {
-  const root = dirs.make("o-plugin-metadata-worker-");
+  const root = dirs.make("aurotrone-plugin-metadata-worker-");
   const bundled = path.join(root, "bundled");
   fs.mkdirSync(bundled);
   return {
@@ -96,13 +96,13 @@ function index(message = "synthetic index"): InstalledPluginIndex {
 }
 
 async function seed(env: NodeJS.ProcessEnv, value: InstalledPluginIndex) {
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   database.db
     .prepare(
       "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
     )
     .run("plugins.installedIndex", JSON.stringify({ revision: 1, index: value }), 123);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   return database.path;
 }
 
@@ -126,7 +126,7 @@ it("transfers startup metadata out of its private snapshot and observes same-pro
   try {
     await withPluginCache(cache, () =>
       withArtifactPreservingStateReads(() =>
-        withOStateDatabaseReadSnapshot(
+        withAurotroneStateDatabaseReadSnapshot(
           () => preparePluginMetadataMachineStateAsync({ env }),
           { env },
         ),
@@ -223,7 +223,7 @@ it("merges source admissions into the current install without main-thread SQL or
     pluginId: "native-demo",
     rootDir: "/plugins/native-demo",
     installRecordHash: "current-install",
-    manifestPath: "/plugins/native-demo/o.plugin.json",
+    manifestPath: "/plugins/native-demo/aurotrone.plugin.json",
     manifestHash: "manifest",
     origin: "global",
     enabled: true,
@@ -315,7 +315,7 @@ it("preserves database-family bytes during ambient artifact-preserving async ins
       ).toEqual([{ level: "warn", message: "synthetic index" }]);
     });
   await withoutMainThreadSql(() => withArtifactPreservingStateReads(inspect));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(familyHashes(databasePath)).toEqual(before);
 });
 
@@ -413,7 +413,7 @@ it("reads committed live startup metadata without space for a database snapshot"
         const fs = require("node:fs");
         const original = fs.mkdtempSync;
         fs.mkdtempSync = function (prefix, ...args) {
-          if (String(prefix).includes("o-sqlite-readonly")) {
+          if (String(prefix).includes("aurotrone-sqlite-readonly")) {
             throw Object.assign(new Error("synthetic snapshot disk full"), { code: "ENOSPC" });
           }
           return original.call(this, prefix, ...args);
@@ -480,7 +480,7 @@ it("prepares cold metadata once and preserves the merged workspace inventory wit
       "throw new Error('metadata must not load runtime');\n",
     );
     fs.writeFileSync(
-      path.join(root, "o.plugin.json"),
+      path.join(root, "aurotrone.plugin.json"),
       JSON.stringify({
         id,
         configSchema: { type: "object", additionalProperties: false },
@@ -545,7 +545,7 @@ it("keeps captured async policy and inventory in pinned roots after a concurrent
   const env = environment();
   await seed(env, index("captured ledger"));
   writeConfigMachineState("plugins.bundledDiscovery", "compat", { env });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const policyReads = vi.spyOn(machineState, "readConfigMachineState");
   const readEnv = environment();
   const captured = createDeferredCore();
@@ -557,7 +557,7 @@ it("keeps captured async policy and inventory in pinned roots after a concurrent
   const inspect = () =>
     withArtifactPreservingStateReads(() =>
       withPluginCache(createPluginCache(), () =>
-        withOStateDatabaseReadSnapshot(
+        withAurotroneStateDatabaseReadSnapshot(
           async () => {
             captured.resolve();
             await resume.promise;

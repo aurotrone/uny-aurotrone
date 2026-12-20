@@ -6,7 +6,7 @@ import {
   resolvePluginSourceCaptureFallbackPrefix,
   resolvePluginSourceCapturesDirectory,
 } from "../plugins/plugin-source-capture-path.js";
-import { isArtifactPreservingStateRead } from "../state/o-state-db-readonly.js";
+import { isArtifactPreservingStateRead } from "../state/aurotrone-state-db-readonly.js";
 
 async function hasCaptureDirectories(stateDir: string, directory: string): Promise<boolean> {
   if (await fs.access(directory).then(() => true, ignoreMissingPath)) {

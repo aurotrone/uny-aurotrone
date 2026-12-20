@@ -9,7 +9,7 @@ import {
   runWithGatewayIndependentRootWorkContinuation,
 } from "../../../process/gateway-work-admission.js";
 import { sessionChanges } from "../../../sessions/session-row-changes.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { buildAgentRunTerminalOutcomeFromLifecycleEvent } from "../../agent-run-terminal-outcome.js";
 import { normalizeAgentRunTerminalReplySnapshot } from "../../agent-run-terminal-reply.js";
 import { resolveSubagentChildAuthority } from "./subagent-child-owner-match.js";
@@ -89,7 +89,7 @@ export function createSubagentRegistryListener(config: {
         }
         const lifecycleGeneration = getAgentEventLifecycleGeneration();
         const runId = entry.runId;
-        const context = captureOStateWorkerContext();
+        const context = captureAurotroneStateWorkerContext();
         const startedAt = typeof evt.data?.startedAt === "number" ? evt.data.startedAt : undefined;
         const isCurrent = () =>
           isAgentEventLifecycleGenerationCurrent(lifecycleGeneration) &&

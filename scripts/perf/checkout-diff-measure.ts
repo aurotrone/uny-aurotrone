@@ -18,7 +18,7 @@ import type {
 } from "../../src/infra/git-read-operations.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
-const operationChannel = channel("o.git.operation");
+const operationChannel = channel("aurotrone.git.operation");
 
 const { values } = parseArgs({
   options: {
@@ -253,14 +253,14 @@ if (values.boundary === "owner" || values.boundary === "revision") {
   const checkoutUrl = new URL("../../src/sessions/session-git-checkout.ts", import.meta.url).href;
   const gitUrl = new URL("../../src/agents/worktrees/git.ts", import.meta.url).href;
   const originalGitUrl = `${gitUrl}?benchmark-original`;
-  const wrapperUrl = "o-benchmark:git-observer";
-  const fsWrapperUrl = "o-benchmark:fs-observer";
-  const fsPromisesWrapperUrl = "o-benchmark:fs-promises-observer";
-  const contextWrapperUrl = "o-benchmark:revision-context";
-  channel("o.benchmark.diff-filesystem").subscribe((name) => {
+  const wrapperUrl = "aurotrone-benchmark:git-observer";
+  const fsWrapperUrl = "aurotrone-benchmark:fs-observer";
+  const fsPromisesWrapperUrl = "aurotrone-benchmark:fs-promises-observer";
+  const contextWrapperUrl = "aurotrone-benchmark:revision-context";
+  channel("aurotrone.benchmark.diff-filesystem").subscribe((name) => {
     filesystemCounts[name as keyof typeof filesystemCounts]++;
   });
-  const observationChannel = channel("o.benchmark.git-output");
+  const observationChannel = channel("aurotrone.benchmark.git-output");
   observationChannel.subscribe((event) => gitObservations.push(event as GitObservation));
   const selectedOwner = revisionBoundary ? values["revision-owner"] : values["diff-owner"];
   const source = selectedOwner ? readFileSync(selectedOwner, "utf8") : undefined;
@@ -327,7 +327,7 @@ if (values.boundary === "owner" || values.boundary === "revision") {
               ? `
             import fs from "node:fs";
             import { channel } from "node:diagnostics_channel";
-            const observed = channel("o.benchmark.diff-filesystem");
+            const observed = channel("aurotrone.benchmark.diff-filesystem");
             const realpath = (read) => (...args) => {
               observed.publish("realpath");
               return read(...args);
@@ -350,7 +350,7 @@ if (values.boundary === "owner" || values.boundary === "revision") {
             import fs from "node:fs/promises";
             import { channel } from "node:diagnostics_channel";
             const observe = (name, args) => {
-              channel("o.benchmark.diff-filesystem").publish(name);
+              channel("aurotrone.benchmark.diff-filesystem").publish(name);
               return fs[name](...args);
             };
             export default { ...fs,
@@ -371,7 +371,7 @@ if (values.boundary === "owner" || values.boundary === "revision") {
             const observe = async (name, cwd, args, options) => {
               const started = performance.now();
               const result = await git[name](cwd, args, options);
-              channel("o.benchmark.git-output").publish({
+              channel("aurotrone.benchmark.git-output").publish({
                 args, elapsedMs: performance.now() - started,
                 capturedStdoutBytes: Buffer.byteLength(result.stdout),
               });
@@ -583,7 +583,7 @@ async function seed() {
   }
   const fixture = {
     ...(values.boundary === "rpc" ? { heavyFiles, heavyLines } : {}),
-    format: "o-checkout-diff-v1",
+    format: "aurotrone-checkout-diff-v1",
     head,
     ...(historyCommits ? { historyBase, historyCommits } : {}),
     untracked,
@@ -619,7 +619,7 @@ async function readFixture(directory: string) {
     !fixture ||
     typeof fixture !== "object" ||
     !("format" in fixture) ||
-    fixture.format !== "o-checkout-diff-v1" ||
+    fixture.format !== "aurotrone-checkout-diff-v1" ||
     !("head" in fixture) ||
     typeof fixture.head !== "string" ||
     !("untracked" in fixture) ||
@@ -1006,7 +1006,7 @@ async function measureRpc(fixture: Awaited<ReturnType<typeof readFixture>>) {
       const peer = new GatewayClient({
         url: `ws://127.0.0.1:${port}`,
         origin: `http://127.0.0.1:${port}`,
-        clientName: "o-control-ui",
+        clientName: "aurotrone-control-ui",
         mode: "webchat",
         platform: "web",
         instanceId: `synthetic-diff-tab-${tab}`,

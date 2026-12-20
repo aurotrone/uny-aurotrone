@@ -63,7 +63,7 @@ if (workload === "restored") {
 function checkpoint(index: number) {
   return {
     type: "custom" as const,
-    customType: "o.system-prompt",
+    customType: "aurotrone.system-prompt",
     id: `checkpoint-${index}`,
     parentId: index ? `checkpoint-${index - 1}` : null,
     timestamp: "2026-10-01T00:00:00.000Z",

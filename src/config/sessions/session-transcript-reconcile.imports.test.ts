@@ -4,8 +4,8 @@ import { findSourceImportBackedges } from "../../../test/helpers/source-import-c
 it("keeps transcript reconcile worker independent of writable agent database lifecycle", () => {
   expect(
     findSourceImportBackedges("src/config/sessions/session-transcript-reconcile.worker.ts", [
-      "src/state/o-agent-db.ts",
-      "src/state/o-agent-db-lifecycle.ts",
+      "src/state/aurotrone-agent-db.ts",
+      "src/state/aurotrone-agent-db-lifecycle.ts",
     ]),
   ).toEqual([]);
 });

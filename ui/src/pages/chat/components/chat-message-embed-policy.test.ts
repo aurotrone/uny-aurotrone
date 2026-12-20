@@ -113,7 +113,7 @@ describe("assistant message embed policy", () => {
         const options = { allowExternalEmbedUrls: false, embedSandboxMode, sessionKey };
         preview.render(text, options);
         await vi.dynamicImportSettled();
-        const card = host.querySelector<HTMLElement>("o-youtube-video");
+        const card = host.querySelector<HTMLElement>("aurotrone-youtube-video");
         expect(card).not.toBeNull();
         flush();
         return card!;
@@ -242,7 +242,7 @@ describe("assistant message embed policy", () => {
             showReasoning: true,
             embedSandboxMode,
             sessionKey: "agent:main:canvas",
-            canvasPluginSurfaceUrl: "http://127.0.0.1:19003/__o__/cap/cap_123",
+            canvasPluginSurfaceUrl: "http://127.0.0.1:19003/__aurotrone__/cap/cap_123",
           },
         };
         if (root) {
@@ -254,9 +254,9 @@ describe("assistant message embed policy", () => {
 
       renderCanvas("strict");
       await waitForSolid(() =>
-        expect(container.querySelectorAll("o-canvas-widget-view")).toHaveLength(1),
+        expect(container.querySelectorAll("aurotrone-canvas-widget-view")).toHaveLength(1),
       );
-      const widget = container.querySelector("o-canvas-widget-view");
+      const widget = container.querySelector("aurotrone-canvas-widget-view");
       expect(widget).toBeInstanceOf(HTMLElement);
       expect(widget).toMatchObject({
         docId: "cv_inline_sandbox-change",
@@ -274,7 +274,7 @@ describe("assistant message embed policy", () => {
         ["strict", false],
       ] as const) {
         renderCanvas(mode, prepend);
-        expect(container.querySelector("o-canvas-widget-view")).toBe(widget);
+        expect(container.querySelector("aurotrone-canvas-widget-view")).toBe(widget);
         expect(widget).toMatchObject({ allowScripts: mode === "scripts" });
         expect(container.querySelector(".chat-tool-card__preview-panel > iframe")).toBeNull();
         expect(

@@ -97,7 +97,7 @@ export type NativeMcpRuntimeBinding = {
 };
 
 export const nativeMcpRuntimeBindings = resolveGlobalSingleton(
-  Symbol.for("o.nativeMcpRuntimeBindings"),
+  Symbol.for("aurotrone.nativeMcpRuntimeBindings"),
   () => new WeakMap<SessionMcpRuntime, NativeMcpRuntimeBinding>(),
 );
 

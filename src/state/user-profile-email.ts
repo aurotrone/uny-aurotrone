@@ -1,9 +1,9 @@
-import type { OStateDatabaseOptions } from "./o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
 import { ensureCanonicalUserProfileForEmail } from "./user-profile-writes.js";
 
 export async function ensureProfileIdForEmail(
   email: string,
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
   assertCurrent?: () => void,
 ): Promise<string> {
   assertCurrent?.();

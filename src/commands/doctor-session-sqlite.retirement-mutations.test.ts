@@ -9,7 +9,7 @@ import {
   createSessionSqliteMigrationRun,
   writeSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireRecovery as retire } from "./doctor-session-sqlite.fixtures.test-support.js";
 import {
@@ -257,7 +257,7 @@ describe("runDoctorSessionSqlite", () => {
       fs.writeFileSync(store.storePath, JSON.stringify(index));
       const imported = await importLegacyStore(store);
       expect(imported.targets[0]?.issues).toEqual([]);
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       const manifestPath = requireMigrationManifestPath(imported.migrationRun?.manifestPath);
       const target = readMigrationManifest(manifestPath).targets[0]!;
       const changed = expectDefined(

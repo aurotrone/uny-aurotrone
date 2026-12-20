@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import * as stateReads from "../../../state/o-state-db-readonly.js";
+import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
 
 export function holdFirstCompactRead(
   command = "subagents.sessionList",
@@ -9,10 +9,10 @@ export function holdFirstCompactRead(
 ) {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const execute = stateReads.executeExistingOStateRead;
+  const execute = stateReads.executeExistingAurotroneStateRead;
   let held = false;
   const read = vi
-    .spyOn(stateReads, "executeExistingOStateRead")
+    .spyOn(stateReads, "executeExistingAurotroneStateRead")
     .mockImplementation(async (...args) => {
       const result = await execute(...args);
       if (

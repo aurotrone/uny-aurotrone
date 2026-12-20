@@ -7,8 +7,8 @@ import * as sqlite from "../config/sessions/session-accessor.sqlite-scope.js";
 import { markDurableDeliveryQueued } from "../infra/outbound/delivery-completion.js";
 import type { MessageActionInput } from "../infra/outbound/message-action-contracts.js";
 import { buildConversationRef } from "../routing/conversation-ref.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 
 const address = { channel: "reef", accountId: "default", kind: "direct" as const, peerId: "auro" };
@@ -39,7 +39,7 @@ export function readConversationDeliveryStateForTest(
   scope: delivery.ConversationDeliveryStoreScope,
   operationId: string,
 ) {
-  const read = withOAgentDatabaseReadOnly(
+  const read = withAurotroneAgentDatabaseReadOnly(
     ({ db }) =>
       db
         .prepare(`
@@ -55,7 +55,7 @@ export function readConversationDeliveryStateForTest(
 
 export function holdConversationWriterForTest(scope: registry.PreparedConversationRegistryScope) {
   const gate = createEnteredGate();
-  const finished = runOAgentWriteAdmission(
+  const finished = runAurotroneAgentWriteAdmission(
     { agentId: scope.databaseAgentId, path: scope.storePath, env: scope.env },
     () => {
       return gate.hold();
@@ -70,7 +70,7 @@ export function holdConversationWriterForTest(scope: registry.PreparedConversati
 }
 
 export async function createConversationDeliveryTestStore(agentId = "main") {
-  const dirs = useSessionStoreTempDirs(onTestFinished, "o-gateway-conversation-");
+  const dirs = useSessionStoreTempDirs(onTestFinished, "aurotrone-gateway-conversation-");
   const agentDir = path.join(dirs.make(), "agents", agentId);
   const scope = { agentId, storePath: path.join(agentDir, "sessions", "sessions.json") };
   await registry.registerConversationAddresses(scope, [

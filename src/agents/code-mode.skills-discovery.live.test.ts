@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Message, Model } from "o/plugin-sdk/llm";
+import type { Message, Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import { prepareSkillsForPrompt } from "../skills/loading/skill-prompt-limits.js";
@@ -190,7 +190,7 @@ describeLive("Code Mode skill discovery (live)", () => {
         skillsPrompt: snapshot.prompt,
         codeModeActive: true,
         readToolName: "read",
-        promptSurface: "o_main" as const,
+        promptSurface: "aurotrone_main" as const,
         availableTools: new Set(["exec", "wait", ...targets.map(({ name }) => name)]),
         visibleTools: new Map([
           ["exec", "exec"],

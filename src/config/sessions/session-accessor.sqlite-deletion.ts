@@ -25,17 +25,17 @@ import {
 } from "../../sessions/session-initialization.js";
 import { preparePersonalGitHubSessionReceiptDeletion } from "../../state/github-personal-publication-lifecycle.js";
 import {
-  deferOAgentPostCommitPublication,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  deferAurotroneAgentPostCommitPublication,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  captureOAgentDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  captureAurotroneAgentDatabaseExecution,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   createSessionRepositoryWorkspaceStore,
   findSessionRepositoryWorkspaces,
@@ -222,11 +222,11 @@ export async function withSqliteSessionDeletions<T>(
   const repositories = options.contextReset
     ? undefined
     : createSessionRepositoryWorkspaceStore({
-        path: resolveOStateSqlitePath(scope.env),
+        path: resolveAurotroneStateSqlitePath(scope.env),
         env: scope.env,
       });
   const repositorySource = repositories
-    ? captureOStateWorkerContext({ path: repositories.path, env: scope.env })
+    ? captureAurotroneStateWorkerContext({ path: repositories.path, env: scope.env })
     : undefined;
   const databaseOptions = toDatabaseOptions(scope);
   const receiptSource =
@@ -234,8 +234,8 @@ export async function withSqliteSessionDeletions<T>(
       ? pinSqliteSessionReceiptDeletionDatabase(databaseOptions, memory)
       : undefined;
   const execution =
-    repositories && !memory && supportsOAgentDatabaseExecution(databaseOptions)
-      ? captureOAgentDatabaseExecution(databaseOptions)
+    repositories && !memory && supportsAurotroneAgentDatabaseExecution(databaseOptions)
+      ? captureAurotroneAgentDatabaseExecution(databaseOptions)
       : undefined;
   try {
     const repositoryWorkspaces = repositories
@@ -386,7 +386,7 @@ export async function withSqliteSessionDeletions<T>(
                       authorize() {},
                     })?.entry
                   : readSessionEntryRow(
-                      openOAgentDatabase(toDatabaseOptions(scope)),
+                      openAurotroneAgentDatabase(toDatabaseOptions(scope)),
                       workspace.sessionKey,
                     )?.entry;
               assertSourceCurrent();
@@ -586,21 +586,21 @@ function rollbackSessionDeletionCompanions(
 }
 
 export function runSqliteSessionDeletionTransaction<T>(
-  operation: (database: OAgentDatabase) => T,
-  options: Parameters<typeof runOAgentWriteTransaction>[1],
-  transactionOptions?: Parameters<typeof runOAgentWriteTransaction>[2],
+  operation: (database: AurotroneAgentDatabase) => T,
+  options: Parameters<typeof runAurotroneAgentWriteTransaction>[1],
+  transactionOptions?: Parameters<typeof runAurotroneAgentWriteTransaction>[2],
 ): T {
   if (!deletions.getStore() || transactionMutations.getStore()) {
-    return runOAgentWriteTransaction(operation, options, transactionOptions);
+    return runAurotroneAgentWriteTransaction(operation, options, transactionOptions);
   }
   const rollback: AgentHarnessSessionDeletionMutation[] = [];
   const initializations = new Set<SessionInitialization>();
   let committed = false;
   try {
     return transactionMutations.run({ rollback, initializations }, () =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
-          deferOAgentPostCommitPublication(database, () => {
+          deferAurotroneAgentPostCommitPublication(database, () => {
             committed = true;
             initializations.forEach(commitSessionInitializationRollback);
           });

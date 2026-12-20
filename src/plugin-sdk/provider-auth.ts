@@ -1,11 +1,11 @@
 import { resolveAuthProfileOrder } from "../agents/auth-profiles/order.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { applyProviderAuthConfigPatchWithNormalization } from "../plugins/provider-auth-choice-helpers.js";
 import type { ProviderAuthResult } from "../plugins/types.js";
 import { normalizeGithubCopilotDomain } from "./github-copilot-domain.js";
 
 export { resolveNonEnvSecretRefApiKeyMarker } from "../secrets/provider-credential-values.js";
-export type { OConfig } from "../config/config.js";
+export type { AurotroneConfig } from "../config/config.js";
 export type { SecretInput } from "../config/types.secrets.js";
 export type { SecretInputMode } from "../plugins/provider-auth-types.js";
 export type { ProviderAuthResult } from "../plugins/types.js";
@@ -26,10 +26,10 @@ export { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provi
 export { normalizeGithubCopilotDomain, resolveAuthProfileOrder };
 
 export function applyProviderAuthConfigPatch(
-  config: OConfig,
+  config: AurotroneConfig,
   patch: ProviderAuthResult["configPatch"],
   options?: Pick<ProviderAuthResult, "replaceDefaultModels">,
-): OConfig {
+): AurotroneConfig {
   return applyProviderAuthConfigPatchWithNormalization(config, patch, options);
 }
 export { CLAUDE_CLI_PROFILE_ID, CODEX_CLI_PROFILE_ID } from "../agents/auth-profiles/constants.js";

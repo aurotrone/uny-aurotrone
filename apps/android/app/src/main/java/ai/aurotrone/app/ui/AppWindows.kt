@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeString
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api

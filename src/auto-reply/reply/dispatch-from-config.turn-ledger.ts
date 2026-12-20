@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "o/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
 import { raceWithTimeout } from "../../../packages/retry/src/index.js";
 import type { ReplyDeliveryState } from "../../agents/reply-completion.js";
 import type { OutboundPayloadPlan } from "../../infra/outbound/reply-payload-parts.js";

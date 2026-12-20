@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { readSessionMembersInWorker } from "../config/sessions/session-sharing-store.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { SessionManager } from "./agent-sessions.js";
 import {
   appendSessionTranscriptMessageByIdentity,
@@ -24,7 +24,7 @@ it.each([
 ] as const)(
   "%s SDK appends cannot supply invitation authority through extra options",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const scope = {
         agentId: "main",
         sessionId: "sdk-invitation",
@@ -41,7 +41,7 @@ it.each([
         role: "user" as const,
         content: "@bob please review",
         timestamp: 2,
-        __o: { humanMentions: [{ profileId: "bob", start: 0, end: 4 }] },
+        __aurotrone: { humanMentions: [{ profileId: "bob", start: 0, end: 4 }] },
       };
       const mentionInvitation = {
         addedBy: "alice",

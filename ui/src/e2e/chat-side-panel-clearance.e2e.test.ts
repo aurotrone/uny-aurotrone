@@ -47,13 +47,13 @@ function scenario(
       "sessions.files.list": {
         browser: { path: "ui/src/pages/chat", entries: [] },
         files: [],
-        root: "/workspace/o",
+        root: "/workspace/aurotrone",
         sessionKey,
       },
     },
     ...(options.operatorScopes ? { operatorScopes: options.operatorScopes } : {}),
     sessionKey,
-    workspace: "/workspace/o",
+    workspace: "/workspace/aurotrone",
     workspaceGit: true,
   };
 }
@@ -218,8 +218,8 @@ suite.define(() => {
         async ({ page }) => {
           const title = "QA worktree attachment delivery";
           const filename = "worktree-report.txt";
-          const mediaUrl = `/__o__/assistant-media?source=${filename}&mediaTicket=fixture`;
-          await page.route("**/__o__/assistant-media?**", (route) =>
+          const mediaUrl = `/__aurotrone__/assistant-media?source=${filename}&mediaTicket=fixture`;
+          await page.route("**/__aurotrone__/assistant-media?**", (route) =>
             route.fulfill({ contentType: "text/plain", body: "WORKTREE_ATTACHMENT\n" }),
           );
           await seedSettings(page, "dark");
@@ -274,7 +274,7 @@ suite.define(() => {
           await page
             .getByRole("button", { name: `Open ${filename} in the side panel`, exact: true })
             .click();
-          await page.locator("o-chat-detail-panel:visible pre").waitFor();
+          await page.locator("aurotrone-chat-detail-panel:visible pre").waitFor();
           await waitForShellLayout(page);
           const actions = page.getByRole("button", { name: `Actions for ${title}`, exact: true });
           const expectActionsReachable = async () => {
@@ -335,7 +335,7 @@ suite.define(() => {
         expect(expandedCenter).toBeGreaterThan(24);
 
         await page
-          .locator("o-app-sidebar")
+          .locator("aurotrone-app-sidebar")
           .getByRole("button", { name: "Collapse sidebar", exact: true })
           .click();
         await polledAttribute(shell, "class").toContain("shell--nav-collapsed");
@@ -389,7 +389,7 @@ suite.define(() => {
           );
           if (navCollapsed) {
             await page
-              .locator("o-app-sidebar")
+              .locator("aurotrone-app-sidebar")
               .getByRole("button", { name: "Collapse sidebar", exact: true })
               .click();
             await polledAttribute(page.locator(".shell"), "class").toContain(

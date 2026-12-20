@@ -5,8 +5,8 @@ import {
   assertModelSelectionUnlocked,
   MODEL_SELECTION_LOCKED_PARENT_FORK_MESSAGE,
 } from "../../sessions/model-overrides.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { forkCliHistoryBoundary } from "./cli-history-boundary.js";
 import { forkCliSessionBindings } from "./cli-session-binding.js";
 import type {
@@ -115,7 +115,7 @@ export function commitParentFork(input: ParentForkCommit, context: AgentWorkerOp
 }
 
 function commitParentForkInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: ParentForkCommit,
   options: AgentWorkerOperationContext["options"],
 ): ParentForkCandidate["result"] {
@@ -139,7 +139,7 @@ function commitParentForkInTransaction(
 }
 
 function commitEntry(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: Extract<ParentForkCommit, { kind: "entry" }>,
   context: Pick<AgentWorkerOperationContext, "options">,
 ): Extract<
@@ -206,7 +206,7 @@ function commitEntry(
 }
 
 function forkSessionEntryInTransaction(
-  writeDatabase: OAgentDatabase,
+  writeDatabase: AurotroneAgentDatabase,
   resolved: ResolvedSqliteScope,
   params: ParentForkEntryParams,
   prepared: { parentEntry: SessionEntry; base: SessionEntry },
@@ -289,7 +289,7 @@ function forkSessionEntryInTransaction(
 }
 
 function forkSqliteParentTranscriptInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedSqliteScope,
   params: {
     enforceTokenLimit?: boolean;

@@ -18,7 +18,7 @@ import {
   runPackageActivationRecovery,
   settlePendingPackageActivation,
 } from "./package-update-activation.js";
-import * as temporaryRoot from "./tmp-o-dir.js";
+import * as temporaryRoot from "./tmp-aurotrone-dir.js";
 import * as managedHandoff from "./update-managed-service-handoff-lease.js";
 
 const fixtures = createPackageActivationLifetimeFixture();
@@ -49,7 +49,7 @@ function replaceLeaseDirectoryOwner(databasePath: string) {
   });
   const privateDirectory = path.join(root, "current-private-tmp");
   fs.mkdirSync(privateDirectory, { mode: 0o700 });
-  vi.mocked(temporaryRoot.resolvePreferredOTmpDir).mockReturnValue(privateDirectory);
+  vi.mocked(temporaryRoot.resolvePreferredAurotroneTmpDir).mockReturnValue(privateDirectory);
   const currentDatabase = path.join(privateDirectory, "managed-update-handoffs.sqlite");
   vi.mocked(managedHandoff.resolveManagedUpdateLeaseDatabasePath).mockReturnValue(currentDatabase);
   return { directory, currentDatabase };
@@ -81,13 +81,13 @@ describe.skipIf(process.platform === "win32")(
     it.each(["original helper", "separate helper", "automatic update"] as const)(
       "archives unpublished preparation after lease loss through %s",
       async (entry) => {
-        const stage = path.join(root, "live/lib/node_modules/.o.update-stage-reboot");
+        const stage = path.join(root, "live/lib/node_modules/.aurotrone.update-stage-reboot");
         const f = await fixtures.prepare(() => {
           fs.renameSync(path.join(root, "stage"), stage);
           fs.symlinkSync(stage, path.join(root, "stage"));
         });
         fs.writeFileSync(path.join(stage, "evidence"), "interrupted npm stage\n");
-        const sibling = path.join(path.dirname(stage), ".o.update-stage-another-owner");
+        const sibling = path.join(path.dirname(stage), ".aurotrone.update-stage-another-owner");
         fs.mkdirSync(sibling);
         const record = openPackageActivationJournal(f.anchor).read();
         expect(record).toMatchObject({ phase: "prepared", intent: null, publications: [] });

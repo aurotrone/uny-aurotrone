@@ -9,7 +9,7 @@ import { readConfigFileSnapshot } from "../../config/io.runtime.js";
 import * as daemonService from "../../daemon/service.js";
 import * as deferredPluginMigrations from "../../infra/deferred-plugin-migrations.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import * as runtimeGuard from "../../infra/runtime-guard.js";
 import {
   isUpdateAdmissionAuthorityEnvKey,
@@ -20,9 +20,9 @@ import {
   type UpdateAdmissionVerdict,
 } from "../../infra/update-run-schema.js";
 import * as pluginMigrationResources from "../../plugins/doctor-migration-resources.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import { runCli } from "../run-main.js";
 import { registerUpdateCli } from "../update-cli.js";
@@ -105,7 +105,7 @@ beforeEach(() => {
       installKind: "package",
       packageManager: "npm",
     },
-    target: { spec: "o@latest", version: null, source: "registry", channel: "stable" },
+    target: { spec: "aurotrone@latest", version: null, source: "registry", channel: "stable" },
     request: { yes: true, noRestart: true, acceptCapabilities: false, json: true },
     run: { id: "candidate-admission-fixture" },
     supervisor: { version: "2026.9.9", host: "fixture", pid: process.pid },
@@ -179,7 +179,7 @@ describe("candidate update admission", () => {
       version: "1.0.0",
       aurotrone: { extensions: ["./index.js"] },
     });
-    writeFixtureJsonSync(path.join(pluginDir, "o.plugin.json"), {
+    writeFixtureJsonSync(path.join(pluginDir, "aurotrone.plugin.json"), {
       id: pluginId,
       configSchema: {
         type: "object",
@@ -244,35 +244,35 @@ describe("candidate update admission", () => {
       supervisor: "2026.9.8",
       entries: 50_001,
       refused: true,
-      spec: "o@2026.9.9",
-      manualSpec: "o@2026.9.9",
+      spec: "aurotrone@2026.9.9",
+      manualSpec: "aurotrone@2026.9.9",
     },
     {
       supervisor: "2026.9.8",
       entries: 50_001,
       refused: true,
-      spec: "o@next",
-      manualSpec: "o@next",
+      spec: "aurotrone@next",
+      manualSpec: "aurotrone@next",
     },
     {
       supervisor: "2026.9.8",
       entries: 50_001,
       refused: true,
       spec: "2026.9.9",
-      manualSpec: "o@2026.9.9",
+      manualSpec: "aurotrone@2026.9.9",
     },
     {
       supervisor: "2026.9.8-beta.1",
       entries: 50_001,
       refused: true,
       spec: "aurotrone",
-      manualSpec: "o@beta",
+      manualSpec: "aurotrone@beta",
     },
     {
       supervisor: "2026.9.8",
       entries: 50_001,
       refused: true,
-      spec: "o@latest; echo unexpected",
+      spec: "aurotrone@latest; echo unexpected",
       manualSpec: null,
     },
     { supervisor: "2026.9.8", entries: 50_001, refused: true },
@@ -288,14 +288,14 @@ describe("candidate update admission", () => {
       supervisor,
       entries,
       refused,
-      spec = "o@latest",
-      manualSpec = "o@latest",
+      spec = "aurotrone@latest",
+      manualSpec = "aurotrone@latest",
     }) => {
       context.supervisor.version = supervisor;
       context.target.channel = supervisor.includes("beta") ? "beta" : "stable";
       context.target.spec = spec;
       writeFixtureJsonSync(contextPath, context);
-      const candidateRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url })!;
+      const candidateRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url })!;
       expect(candidateRoot).not.toBe(root);
       const inventory = path.join(home, "candidate-inventory");
       const dependencies = path.join(inventory, "node_modules");
@@ -471,7 +471,7 @@ describe("candidate update admission", () => {
       );
       expect(stderr).toBe("");
       expect(snapshotFiles()).toEqual(before);
-      expect(fs.existsSync(resolveOStateSqlitePath())).toBe(false);
+      expect(fs.existsSync(resolveAurotroneStateSqlitePath())).toBe(false);
     },
   );
 
@@ -528,7 +528,7 @@ describe("candidate update admission", () => {
               type: "oauth",
               provider: "openai-codex",
               oauthRef: {
-                source: "o-credentials",
+                source: "aurotrone-credentials",
                 provider: "openai-codex",
                 id: (storeKind === "referenced" ? "a" : "c").repeat(32),
               },
@@ -568,7 +568,7 @@ describe("candidate update admission", () => {
       );
       expect(stderr).toBe("");
       expect(snapshotFiles()).toEqual(before);
-      expect(fs.existsSync(resolveOStateSqlitePath())).toBe(false);
+      expect(fs.existsSync(resolveAurotroneStateSqlitePath())).toBe(false);
     },
   );
 
@@ -596,14 +596,14 @@ describe("candidate update admission", () => {
     });
     expect(process.exitCode).toBe(0);
     expect(snapshotFiles()).toEqual(before);
-    expect(fs.existsSync(resolveOStateSqlitePath())).toBe(false);
+    expect(fs.existsSync(resolveAurotroneStateSqlitePath())).toBe(false);
   });
 
   it.skipIf(process.platform !== "darwin")(
     "keeps a shipped updater out of activation while the Mac worker holds this state's WAL",
     async () => {
       await withMacWorkerReadingState(
-        resolveOStateSqlitePath(),
+        resolveAurotroneStateSqlitePath(),
         context.supervisor.version,
         async (pid, closeReader) => {
           await updateAdmitCommand(contextPath);
@@ -631,7 +631,7 @@ describe("candidate update admission", () => {
       session: { store: customAgentPath },
       plugins: { load: { paths: [path.join(home, "missing-custom-plugin")] } },
     });
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     const agentDatabases: DatabaseSync[] = [];
@@ -642,8 +642,8 @@ describe("candidate update admission", () => {
         .prepare("INSERT INTO agent_databases VALUES ('registered',?,?,1,NULL)")
         .run(registeredAgentPath, AUROTRONE_AGENT_SCHEMA_VERSION);
       for (const [agentPath, keepWal] of [
-        [path.join(path.dirname(configPath), "agents/main/agent/o-agent.sqlite"), true],
-        [path.join(path.dirname(configPath), "agents/offline/agent/o-agent.sqlite"), false],
+        [path.join(path.dirname(configPath), "agents/main/agent/aurotrone-agent.sqlite"), true],
+        [path.join(path.dirname(configPath), "agents/offline/agent/aurotrone-agent.sqlite"), false],
         [customAgentPath, true],
         [registeredAgentPath, true],
       ] as const) {
@@ -707,7 +707,7 @@ describe("candidate update admission", () => {
     {
       kind: "invalid value",
       config: { gateway: { port: "private-invalid-value" } },
-      nextAction: /o doctor --fix/,
+      nextAction: /aurotrone doctor --fix/,
     },
     {
       kind: "retired format",
@@ -777,7 +777,7 @@ describe("candidate update admission", () => {
         version: "2026.9.7",
         aurotrone: { extensions: ["./index.js"] },
       });
-      writeFixtureJsonSync(path.join(pluginDir, "o.plugin.json"), {
+      writeFixtureJsonSync(path.join(pluginDir, "aurotrone.plugin.json"), {
         id: "whatsapp",
         channels: ["whatsapp"],
         configSchema: { type: "object", additionalProperties: false },
@@ -790,7 +790,7 @@ describe("candidate update admission", () => {
       );
       fs.writeFileSync(
         path.join(pluginDir, "doctor-contract-api.cjs"),
-        `const { stripRetiredChannelKeys } = require("o/plugin-sdk/runtime-doctor-migrations");
+        `const { stripRetiredChannelKeys } = require("aurotrone/plugin-sdk/runtime-doctor-migrations");
 module.exports = {
   legacyConfigRules: ${JSON.stringify(
     shape === "repairable"
@@ -837,7 +837,7 @@ module.exports = {
       expect(stdout).toContain("channels.whatsapp.accounts.default.exposeErrorText");
       expect(stderr).toBe("");
       expect(snapshotFiles()).toEqual(before);
-      expect(fs.existsSync(resolveOStateSqlitePath())).toBe(false);
+      expect(fs.existsSync(resolveAurotroneStateSqlitePath())).toBe(false);
     },
   );
 
@@ -895,7 +895,7 @@ module.exports = {
       version: "1.0.0",
       aurotrone: { extensions: ["./index.js"], compat: { pluginApi: ">=2026.1.0" } },
     });
-    writeFixtureJsonSync(path.join(pluginDir, "o.plugin.json"), {
+    writeFixtureJsonSync(path.join(pluginDir, "aurotrone.plugin.json"), {
       id: "candidate-version-fixture",
       configSchema: {
         type: "object",
@@ -926,7 +926,7 @@ module.exports = {
   });
 
   it("refuses a newer database without changing its schema, history, or artifacts", async () => {
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     database.exec(
@@ -948,7 +948,7 @@ module.exports = {
   });
 
   it("refuses pending migrations while a Gateway the updater cannot stop owns the state", async () => {
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     using database = new DatabaseSync(databasePath);
     seedAdmissionStateDatabase(database, context.supervisor.version);
@@ -1071,7 +1071,7 @@ module.exports = {
       "AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META",
       "AUROTRONE_GATEWAY_SERVICE_PID",
       "AUROTRONE_COMPATIBILITY_HOST_VERSION",
-      "o_update_run_id",
+      "aurotrone_update_run_id",
     ]
       .map((key) => ({ key, value: "untrusted-inherited-authority" }))
       .concat([{ key: "AUROTRONE_UPDATE_RUN_ID", value: "" }]),

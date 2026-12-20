@@ -7,9 +7,9 @@ import {
   type HealthCheckContext,
   type HealthFinding,
   type HealthRepairContext,
-  type OConfig,
-} from "o/plugin-sdk/health";
-import { clearHealthChecksForTest } from "o/plugin-sdk/plugin-test-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/health";
+import { clearHealthChecksForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect } from "vitest";
 import {
   collectPolicyEvidence,
@@ -20,11 +20,11 @@ import { registerPolicyDoctorChecks } from "./register.js";
 
 export let workspaceDir: string;
 
-let originalOHome: string | undefined;
+let originalAurotroneHome: string | undefined;
 
-let originalOStateDir: string | undefined;
+let originalAurotroneStateDir: string | undefined;
 
-export function cfgWithPolicy(settings: Record<string, unknown> = {}): OConfig {
+export function cfgWithPolicy(settings: Record<string, unknown> = {}): AurotroneConfig {
   return {
     plugins: {
       entries: {
@@ -37,10 +37,10 @@ export function cfgWithPolicy(settings: Record<string, unknown> = {}): OConfig {
   };
 }
 
-type AuthoredAgents = NonNullable<OConfig["agents"]>;
+type AuthoredAgents = NonNullable<AurotroneConfig["agents"]>;
 type AuthoredEntry = NonNullable<AuthoredAgents["entries"]>[string];
 
-export type RawLegacyDoctorConfig = Omit<OConfig, "agents"> & {
+export type RawLegacyDoctorConfig = Omit<AurotroneConfig, "agents"> & {
   agents?: Omit<AuthoredAgents, "entries"> & {
     entries?: Record<string, AuthoredEntry & { default?: boolean }>;
     list?: unknown[];
@@ -60,7 +60,7 @@ export function cfgWithWorkspaceRepairs(overrides: Partial<RawLegacyDoctorConfig
 }
 
 export function cfgWithPolicySandbox(
-  sandbox: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["sandbox"],
+  sandbox: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["sandbox"],
 ) {
   return cfgWithPolicyOverrides({ agents: { defaults: { sandbox } } });
 }
@@ -319,7 +319,7 @@ export async function writePolicyFixture(
   return configPath;
 }
 
-export function ctx(configPath: string, cfg: OConfig = {}): HealthCheckContext {
+export function ctx(configPath: string, cfg: AurotroneConfig = {}): HealthCheckContext {
   return {
     mode: "lint",
     runtime: {
@@ -333,7 +333,7 @@ export function ctx(configPath: string, cfg: OConfig = {}): HealthCheckContext {
   };
 }
 
-export function repairCtx(configPath: string, cfg: OConfig = {}): HealthRepairContext {
+export function repairCtx(configPath: string, cfg: AurotroneConfig = {}): HealthRepairContext {
   return {
     ...ctx(configPath, cfg),
     mode: "fix",
@@ -363,7 +363,7 @@ export async function runPolicyChecks(checkCtx: HealthCheckContext): Promise<{
 
 export async function runPolicyChecksFixture(
   policy: unknown,
-  cfg: OConfig = cfgWithPolicy(),
+  cfg: AurotroneConfig = cfgWithPolicy(),
 ) {
   return runPolicyChecks(ctx(await writePolicyFixture(policy), cfg));
 }
@@ -374,7 +374,7 @@ export async function runPolicyDoctorLint(
   return runDoctorLintChecks(checkCtx, { checks: registerChecks() });
 }
 
-export async function runGlobalPolicyDoctorFixture(cfg: OConfig, policy: unknown) {
+export async function runGlobalPolicyDoctorFixture(cfg: AurotroneConfig, policy: unknown) {
   const checkContext = ctx(await writePolicyFixture(policy), cfg);
   registerPolicyDoctorChecks();
   return runDoctorLintChecks(checkContext);
@@ -395,8 +395,8 @@ export async function runPolicyRepairCheck(checkId: string, repairCheckCtx: Heal
 
 export const setupPolicyDoctorTest = async () => {
   clearHealthChecksForTest();
-  originalOHome = process.env.AUROTRONE_HOME;
-  originalOStateDir = process.env.AUROTRONE_STATE_DIR;
+  originalAurotroneHome = process.env.AUROTRONE_HOME;
+  originalAurotroneStateDir = process.env.AUROTRONE_STATE_DIR;
   workspaceDir = await fs.mkdtemp(join(tmpdir(), "policy-doctor-"));
   process.env.AUROTRONE_HOME = workspaceDir;
   delete process.env.AUROTRONE_STATE_DIR;
@@ -416,15 +416,15 @@ export const setupPolicyDoctorTest = async () => {
 };
 
 export const teardownPolicyDoctorTest = async () => {
-  if (originalOHome === undefined) {
+  if (originalAurotroneHome === undefined) {
     delete process.env.AUROTRONE_HOME;
   } else {
-    process.env.AUROTRONE_HOME = originalOHome;
+    process.env.AUROTRONE_HOME = originalAurotroneHome;
   }
-  if (originalOStateDir === undefined) {
+  if (originalAurotroneStateDir === undefined) {
     delete process.env.AUROTRONE_STATE_DIR;
   } else {
-    process.env.AUROTRONE_STATE_DIR = originalOStateDir;
+    process.env.AUROTRONE_STATE_DIR = originalAurotroneStateDir;
   }
   await fs.rm(workspaceDir, { recursive: true, force: true });
   clearHealthChecksForTest();

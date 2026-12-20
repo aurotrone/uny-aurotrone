@@ -39,13 +39,13 @@ process.env = {
 writeFileSync(path.join(root, "config.json"), JSON.stringify({ plugins: { enabled: false } }));
 await activateBenchmarkBaseline(values["baseline-dir"]);
 const {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  closeOAgentDatabasesAsync,
-} = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-const { readOAgentDatabaseIdentity } =
-  await import("../../src/state/o-agent-db-identity.js");
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  closeAurotroneAgentDatabasesAsync,
+} = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { readAurotroneAgentDatabaseIdentity } =
+  await import("../../src/state/aurotrone-agent-db-identity.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { appendTranscriptEventsInTransaction } =
@@ -55,7 +55,7 @@ const { hydrateSessionActorState } =
 const options = { agentId: "main", env: process.env };
 const inspector = new Session();
 try {
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   const scope = {
     agentId: "main",
     sessionKey: "agent:main:accounting-probe",
@@ -69,7 +69,7 @@ try {
     timestamp: "2026-01-01T00:00:00Z",
     message: { role: "user", content: `${index}:` + "x".repeat(8192) },
   }));
-  runOAgentWriteTransaction(() => {
+  runAurotroneAgentWriteTransaction(() => {
     writeSessionEntry(database, scope.sessionKey, {
       sessionId: scope.sessionId,
       updatedAt: 1,
@@ -79,7 +79,7 @@ try {
       scheduleProjectionReconcile: false,
     });
   }, options);
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   assert(typeof identity.identity === "string");
   const target = {
     sessionKey: scope.sessionKey,
@@ -156,7 +156,7 @@ try {
   );
 } finally {
   inspector.disconnect();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   rmSync(root, { recursive: true });
 }

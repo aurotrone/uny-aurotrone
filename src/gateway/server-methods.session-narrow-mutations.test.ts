@@ -9,9 +9,9 @@ import { abortSessionControllerInput } from "../sessions/session-controller.mail
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createAgentDedupeLifecycle } from "./agent-turn/agent-dedupe-lifecycle.js";
 import { prepareAgentRequestRouting } from "./agent-turn/agent-request-routing.js";
 import { createAgentTurnIo } from "./agent-turn/io.js";
@@ -60,8 +60,8 @@ function ownedEntry(client: ReturnType<typeof roleClient>, sessionId: string) {
   };
 }
 
-const withState = (run: (state: OTestState) => Promise<void>) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
+const withState = (run: (state: AurotroneTestState) => Promise<void>) =>
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
 
 function ownerFixture(name: string, role: Parameters<typeof roleClient>[0] = "view") {
   const client = roleClient(role, name);

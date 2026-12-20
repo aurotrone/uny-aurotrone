@@ -9,8 +9,8 @@ import {
   getSqliteReadScopeRevision,
   type SqliteReadScopeRevision,
 } from "../../infra/sqlite-schema-facts.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import { hasSqliteSessionOwnerColumns } from "./session-accessor.sqlite-owner-projection.js";
 import { selectSessionEntryRows } from "./session-accessor.sqlite-status.js";
 import { canonicalSessionValidationQuery } from "./session-canonical-key.js";
@@ -107,7 +107,7 @@ export const getExactSessionEntryQueries = createSqliteQueryCache((database: Eng
 });
 
 function selectSessionEntryFieldRows(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   fields: readonly ["sessionId", "updatedAt", ...Array<keyof SessionEntry>],
 ) {
   const entryJson =
@@ -120,13 +120,13 @@ function selectSessionEntryFieldRows(
       THEN json_group_object(key, json(entry_json -> fullkey)) ELSE entry_json END
       FROM json_each(entry_json) WHERE key IN (${sql.join(fields)}))
     ELSE entry_json END`.as("entry_json");
-  return getNodeSqliteKysely<OAgentKyselyDatabase>(database.db)
+  return getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
     .selectFrom("session_nodes")
     .select(["session_key", "current_session_id", "updated_at", entryJson]);
 }
 
 export function selectReadableSessionEntryRows(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   projection: SessionEntryProjection | "delivery",
 ) {
   if (projection === "delivery") {
@@ -134,7 +134,7 @@ export function selectReadableSessionEntryRows(
   }
   return projection !== "full"
     ? selectSessionEntryRows(database, projection).select(["current_session_id", "updated_at"])
-    : getNodeSqliteKysely<OAgentKyselyDatabase>(database.db)
+    : getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
         .selectFrom("session_nodes")
         .selectAll("session_nodes")
         .select(sessionEntrySnapshotColumnsForKeys(undefined, projection));

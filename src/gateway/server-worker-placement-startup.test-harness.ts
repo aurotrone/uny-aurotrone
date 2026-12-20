@@ -23,7 +23,7 @@ const moveDestinationMocks = vi.hoisted(() => ({
     canonicalKey: "agent:main:move-source",
     store: {},
     storeKeys: ["agent:main:move-source"],
-    storePath: "/tmp/o-worker-placement-session.sqlite",
+    storePath: "/tmp/aurotrone-worker-placement-session.sqlite",
   })),
   prepareGatewaySessionTarget:
     vi.fn<
@@ -47,7 +47,7 @@ const moveDestinationMocks = vi.hoisted(() => ({
         canonicalKey: "agent:main:move-source",
         store: {},
         storeKeys: ["agent:main:move-source"],
-        storePath: "/tmp/o-worker-placement-session.sqlite",
+        storePath: "/tmp/aurotrone-worker-placement-session.sqlite",
       },
       worktree: { id: "worktree-recovery", path: "/gateway/workspace" },
       workspace: { kind: "local", path: "/gateway/workspace" },

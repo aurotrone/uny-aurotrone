@@ -603,7 +603,7 @@
   letter-spacing: -0.02em;
 }
 
-o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
+aurotrone-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   scale: none;
 }
 
@@ -1051,7 +1051,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   color: var(--muted);
 }
 .plugin-mcp-dialog {
-  --o-modal-width: 720px;
+  --aurotrone-modal-width: 720px;
 }
 .plugin-mcp-preview {
   overflow-wrap: anywhere;
@@ -1112,7 +1112,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   }
 }
 .plugin-tool-dialog {
-  --o-modal-width: 760px;
+  --aurotrone-modal-width: 760px;
 }
 .plugin-tool-preview p {
   margin: 0;
@@ -1236,112 +1236,112 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
 }
 
 @media (max-width: 640px) {
-  o-skills-page .plugins-toolbar--fields {
+  aurotrone-skills-page .plugins-toolbar--fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
   }
 
-  o-skills-page .skills-toolbar__search {
+  aurotrone-skills-page .skills-toolbar__search {
     min-width: 0;
   }
 
-  o-skills-page .plugins-toolbar > .skills-toolbar__status {
+  aurotrone-skills-page .plugins-toolbar > .skills-toolbar__status {
     grid-row: 2;
     grid-column: 1 / -1;
     width: 100%;
   }
 
-  o-skills-page .skill-library-toolbar__views > .settings-segmented {
+  aurotrone-skills-page .skill-library-toolbar__views > .settings-segmented {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  o-skills-page .skill-library-toolbar__views > .settings-segmented::-webkit-scrollbar {
+  aurotrone-skills-page .skill-library-toolbar__views > .settings-segmented::-webkit-scrollbar {
     display: none;
   }
 
-  o-skills-page
+  aurotrone-skills-page
     .skill-library-toolbar__views
     > .settings-segmented
     > .settings-segmented__btn {
     flex: 0 0 auto;
   }
 
-  o-skills-page .plugins-toolbar:has(> .field) {
+  aurotrone-skills-page .plugins-toolbar:has(> .field) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
   }
 
-  o-skills-page .plugins-toolbar > .btn {
+  aurotrone-skills-page .plugins-toolbar > .btn {
     max-width: 100%;
     white-space: normal;
   }
 
-  o-skills-page .settings-page:has(> .skill-library-toolbar__actions) {
+  aurotrone-skills-page .settings-page:has(> .skill-library-toolbar__actions) {
     gap: var(--space-3);
   }
 
-  o-skills-page .settings-page:has(> .skill-library-toolbar__actions) > p.muted {
+  aurotrone-skills-page .settings-page:has(> .skill-library-toolbar__actions) > p.muted {
     margin: 0;
   }
 
-  o-skills-page
+  aurotrone-skills-page
     .settings-page:has(> .skill-library-toolbar__actions)
     > .skills-group
     + .skills-group {
     margin-top: var(--space-4);
   }
 
-  o-skills-page :is(.skill-library-toolbar__actions, .skill-library-toolbar__refresh) {
+  aurotrone-skills-page :is(.skill-library-toolbar__actions, .skill-library-toolbar__refresh) {
     display: none;
   }
 
-  o-skills-page .skill-library-search {
+  aurotrone-skills-page .skill-library-search {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
 
-  o-skills-page .skill-library-search > .field {
+  aurotrone-skills-page .skill-library-search > .field {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  o-skills-page .skill-library-search input {
+  aurotrone-skills-page .skill-library-search input {
     min-width: 0;
     text-overflow: ellipsis;
   }
 
-  o-skills-page .skill-library-search__action,
+  aurotrone-skills-page .skill-library-search__action,
   .topnav-shell__page-actions .skill-library-search__action {
     display: inline-flex;
     flex: none;
   }
 
-  o-skills-page .btn.skill-library-search__icon {
+  aurotrone-skills-page .btn.skill-library-search__icon {
     width: var(--settings-control-height);
     height: var(--settings-control-height);
     padding: 0;
   }
 
-  o-skills-page .skill-library-search__action:not(:last-child) .refresh-button {
+  aurotrone-skills-page .skill-library-search__action:not(:last-child) .refresh-button {
     justify-items: center;
   }
 
-  o-skills-page .skill-library-search__icon > .oc-menu-item__label {
+  aurotrone-skills-page .skill-library-search__icon > .oc-menu-item__label {
     display: contents;
   }
 
-  o-skills-page .skill-library-search__icon svg {
+  aurotrone-skills-page .skill-library-search__icon svg {
     display: block;
     width: 14px;
     height: 14px;
   }
 
-  o-skills-page .plugins-toolbar--fields:has(> .skill-library-search__action) {
+  aurotrone-skills-page .plugins-toolbar--fields:has(> .skill-library-search__action) {
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
 }
@@ -1620,7 +1620,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   gap: 0;
   padding: 10px 12px;
   border: 0;
-  border-radius: calc(14px * var(--o-corner-radius-scale));
+  border-radius: calc(14px * var(--aurotrone-corner-radius-scale));
   background: transparent;
 }
 
@@ -1651,7 +1651,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
 
 .agents-home__template-art,
 .plugin-catalog-card__art--fallback {
-  border-radius: calc(10px * var(--o-corner-radius-scale));
+  border-radius: calc(10px * var(--aurotrone-corner-radius-scale));
   background: var(--card);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
 }
@@ -1659,7 +1659,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
 .plugin-catalog-card__art > .plugins-icon {
   width: 38px;
   height: 38px;
-  border-radius: calc(11px * var(--o-corner-radius-scale));
+  border-radius: calc(11px * var(--aurotrone-corner-radius-scale));
   object-fit: contain;
 }
 
@@ -1921,7 +1921,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   flex: none;
   width: 64px;
   height: 64px;
-  border-radius: calc(18px * var(--o-corner-radius-scale));
+  border-radius: calc(18px * var(--aurotrone-corner-radius-scale));
   background: var(--card);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
 }
@@ -2081,7 +2081,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
 .plugin-catalog-detail--rail .plugin-capabilities .settings-group {
   padding: 6px;
   border: 0;
-  border-radius: calc(16px * var(--o-corner-radius-scale));
+  border-radius: calc(16px * var(--aurotrone-corner-radius-scale));
   background: var(--plugin-detail-tone);
   box-shadow: none;
 }
@@ -2092,7 +2092,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   min-height: 56px;
   padding: 10px 12px;
   border: 0;
-  border-radius: calc(12px * var(--o-corner-radius-scale));
+  border-radius: calc(12px * var(--aurotrone-corner-radius-scale));
   background: transparent;
 }
 
@@ -2118,7 +2118,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
 .plugin-catalog-detail--rail .settings-row > .plugin-capability__icon {
   flex: 0 0 36px;
   border: 0;
-  border-radius: calc(10px * var(--o-corner-radius-scale));
+  border-radius: calc(10px * var(--aurotrone-corner-radius-scale));
   background: var(--card);
   color: var(--muted-strong);
 }
@@ -2130,7 +2130,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
 
 .plugin-catalog-detail__readme-well {
   padding: 22px 24px;
-  border-radius: calc(16px * var(--o-corner-radius-scale));
+  border-radius: calc(16px * var(--aurotrone-corner-radius-scale));
   background: var(--plugin-detail-tone);
 }
 
@@ -2348,7 +2348,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   height: 26px;
   padding: 0 10px;
   border: 0;
-  border-radius: calc(8px * var(--o-corner-radius-scale));
+  border-radius: calc(8px * var(--aurotrone-corner-radius-scale));
   background: var(--plugin-detail-tone);
   color: var(--text);
   font-size: 12.5px;
@@ -2426,7 +2426,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
   .plugin-catalog-detail--rail .plugin-catalog-detail__icon > span {
     width: 52px;
     height: 52px;
-    border-radius: calc(15px * var(--o-corner-radius-scale));
+    border-radius: calc(15px * var(--aurotrone-corner-radius-scale));
   }
 
   .plugin-catalog-detail--rail .plugin-catalog-detail__title-row h1 {
@@ -2444,10 +2444,10 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
     > .btn,
   .plugin-catalog-detail--rail
     .plugin-catalog-detail__actions:not(:has(.plugin-catalog-detail__enabled))
-    > o-tooltip,
+    > aurotrone-tooltip,
   .plugin-catalog-detail--rail
     .plugin-catalog-detail__actions:not(:has(.plugin-catalog-detail__enabled))
-    > o-plugin-install-action {
+    > aurotrone-plugin-install-action {
     flex: 1 1 0;
     min-width: 0;
   }
@@ -2457,7 +2457,7 @@ o-modal-dialog.plugins-consent-modal > .oc-modal-dialog {
     .btn,
   .plugin-catalog-detail--rail
     .plugin-catalog-detail__actions:not(:has(.plugin-catalog-detail__enabled))
-    o-plugin-install-action,
+    aurotrone-plugin-install-action,
   .plugin-catalog-detail--rail
     .plugin-catalog-detail__actions:not(:has(.plugin-catalog-detail__enabled))
     .plugin-install-action {

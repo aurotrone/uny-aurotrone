@@ -24,7 +24,7 @@ Create a keep-alive Box in the Upstash Console. Note the Box ID (for example
 `right-flamingo-14486`) and your Box API key.
 
 Upstash maintains its current Aurotrone Box walkthrough at
-[Aurotrone Setup](https://upstash.com/docs/box/guides/o-setup).
+[Aurotrone Setup](https://upstash.com/docs/box/guides/aurotrone-setup).
 
 ## Connect with an SSH tunnel
 

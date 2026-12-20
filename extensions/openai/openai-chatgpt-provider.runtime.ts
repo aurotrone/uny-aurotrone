@@ -1,4 +1,4 @@
-import { ensureGlobalUndiciEnvProxyDispatcher } from "o/plugin-sdk/runtime-env";
+import { ensureGlobalUndiciEnvProxyDispatcher } from "aurotrone/plugin-sdk/runtime-env";
 import { refreshOpenAICodexToken as refreshOpenAICodexTokenFromFlow } from "./openai-chatgpt-oauth-flow.runtime.js";
 
 export async function refreshOpenAICodexToken(

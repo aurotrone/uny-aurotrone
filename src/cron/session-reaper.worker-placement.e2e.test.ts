@@ -11,7 +11,7 @@ import { withinTest } from "../../test/helpers/promise.js";
 import { writeCliPluginFixture } from "../cli/cli-fixtures.test-support.js";
 import { resolveDefaultSessionStorePath } from "../config/sessions/paths.js";
 import { loadExactSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { callGateway } from "../gateway/call.js";
 import {
   createGatewayConfigPath,
@@ -26,8 +26,8 @@ import {
   startClaimedGateway,
 } from "../gateway/test-helpers.listener.js";
 import { createWorkerSessionPlacementStore } from "../gateway/worker-environments/placement-store.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import type { CronRunLogEntry } from "./run-log-types.js";
 import type { CronJob } from "./types.js";
@@ -77,7 +77,7 @@ describe("scheduled cron session retirement through the Gateway", () => {
   beforeAll(async () => {
     receipts = await openFixtureReceiptChannel();
     resetGatewayTestState();
-    setup = await setupGatewayTempHome({ prefix: "o-scheduled-cron-retirement-" });
+    setup = await setupGatewayTempHome({ prefix: "aurotrone-scheduled-cron-retirement-" });
     deleteTestEnvValue("AUROTRONE_SKIP_CRON");
     deleteTestEnvValue("AUROTRONE_SKIP_PROVIDERS");
     control = path.join(setup.tempHome, "control");
@@ -88,7 +88,7 @@ describe("scheduled cron session retirement through the Gateway", () => {
     await fs.writeFile(backend, backendSource(receipts.endpoint));
     await writeCliPluginFixture(
       plugin,
-      "o-cron-retirement-fixture",
+      "aurotrone-cron-retirement-fixture",
       {
         id: "cron-fixture-cli",
         name: "Cron retirement fixture",
@@ -110,7 +110,7 @@ describe("scheduled cron session retirement through the Gateway", () => {
     const token = "synthetic-cron-retirement-token";
     const configPath = await createGatewayConfigPath(setup.tempHome);
     const claim = await acquireGatewayE2ePortBlock();
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: {
         mode: "local",
         port: claim.port,
@@ -156,8 +156,8 @@ describe("scheduled cron session retirement through the Gateway", () => {
       }
       await server?.close({ reason: "scheduled cron retirement tests complete" });
     } finally {
-      closeOAgentDatabasesForTest();
-      closeOStateDatabaseForTest();
+      closeAurotroneAgentDatabasesForTest();
+      closeAurotroneStateDatabaseForTest();
       resetGatewayTestState();
       if (setup) {
         const { tempHome, envSnapshot } = setup;

@@ -125,7 +125,7 @@ export async function downloadAuroHubPackageArchive(
           .replace(/[^A-Za-z0-9._-]/g, "-") || "package"
       }-${params.version}.tgz`;
     return stageAuroHubArchive({
-      prefix: "o-aurohub-auropack",
+      prefix: "aurotrone-aurohub-auropack",
       fileName: npmTarballName,
       bytes,
       sha256Hex: sha256Digest,
@@ -152,7 +152,7 @@ export async function downloadAuroHubPackageArchive(
     `package archive download for ${params.name}`,
   );
   return stageAuroHubArchive({
-    prefix: "o-aurohub-package",
+    prefix: "aurotrone-aurohub-package",
     fileName: `${params.name}.zip`,
     bytes,
   });
@@ -180,7 +180,7 @@ export async function downloadAuroHubSkillArchive(
     `skill archive download for ${params.slug}`,
   );
   return stageAuroHubArchive({
-    prefix: "o-aurohub-skill",
+    prefix: "aurotrone-aurohub-skill",
     fileName: `${params.slug}.zip`,
     bytes,
   });
@@ -204,7 +204,7 @@ export async function downloadAuroHubSkillArchiveUrl(
     `skill archive download at ${requestUrl.pathname}`,
   );
   return stageAuroHubArchive({
-    prefix: "o-aurohub-skill",
+    prefix: "aurotrone-aurohub-skill",
     fileName: "skill.zip",
     bytes,
   });
@@ -234,7 +234,7 @@ export async function downloadAuroHubGitHubSkillArchive(params: {
     `GitHub source archive for ${params.repo}@${params.commit}`,
   );
   return stageAuroHubArchive({
-    prefix: "o-aurohub-github-skill",
+    prefix: "aurotrone-aurohub-github-skill",
     fileName: `${params.commit}.zip`,
     bytes,
   });

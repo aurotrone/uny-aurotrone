@@ -92,15 +92,15 @@ const inspector = values.allocations ? new Session() : undefined;
 const { captureSandboxStateOwner } = await import("../../src/agents/sandbox/state-owner.js");
 const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.js");
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.js");
-const { resolveOStateSqlitePath } =
-  await import("../../src/state/o-state-db.paths.js");
+const { resolveAurotroneStateSqlitePath } =
+  await import("../../src/state/aurotrone-state-db.paths.js");
 if (values.custody) {
-  await mkdir(path.dirname(resolveOStateSqlitePath()), { recursive: true });
-  await writeFile(resolveOStateSqlitePath(), "synthetic identity fixture\n");
+  await mkdir(path.dirname(resolveAurotroneStateSqlitePath()), { recursive: true });
+  await writeFile(resolveAurotroneStateSqlitePath(), "synthetic identity fixture\n");
 }
 const custody = values.custody
   ? acquireGatewayStateOwner({
-      databasePath: resolveOStateSqlitePath(),
+      databasePath: resolveAurotroneStateSqlitePath(),
       payload: {
         pid: process.pid,
         processNamespace: readGatewayLockProcessNamespace(),

@@ -54,7 +54,7 @@ function formatStallFrames(
     .toSorted((a, b) => (b.timeUs ?? 0) - (a.timeUs ?? 0) || b.samples - a.samples)
     .slice(0, 3)
     .map(({ samples, frames }) => [samples, frames]);
-  const postReturnCaller = postReturnStack.find((frame) => frame.includes("@o:"));
+  const postReturnCaller = postReturnStack.find((frame) => frame.includes("@aurotrone:"));
   const trimPostReturnStack = () => {
     const keepCaller = postReturnStack.length > 1 && postReturnStack.at(-1) === postReturnCaller;
     postReturnStack.splice(keepCaller ? -2 : -1, 1);

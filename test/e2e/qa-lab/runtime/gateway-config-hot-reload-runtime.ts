@@ -11,9 +11,9 @@ import {
   startQaMockOpenAiServer,
   type QaGatewayChild,
 } from "../../../../extensions/qa-lab/api.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
-import { closeOStateDatabaseByPath } from "../../../../src/state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPath } from "../../../../src/state/aurotrone-state-db-cache.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { proveHotReloadBrowserSettings } from "./gateway-config-hot-reload-browser.js";
 import { proveHotReloadChannels } from "./gateway-config-hot-reload-channels.js";
@@ -47,7 +47,7 @@ const SOURCE_PATH = "test/e2e/qa-lab/runtime/gateway-config-hot-reload-runtime.t
 const MODEL = "mock-openai/gpt-5.6-luna";
 const SESSION_KEY = "agent:qa:main";
 type Evidence = { prefix: string; observation: string; bootId: string; samePid: boolean };
-type ConfigResult = { hash: string; config: OConfig };
+type ConfigResult = { hash: string; config: AurotroneConfig };
 class GatewayContinuityError extends Error {}
 
 async function runProof(repoRoot: string, outputDir: string, appendLog: (text: string) => void) {
@@ -57,7 +57,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
   const gatewayOwner = createQaGatewayChild();
   const mock = await startQaMockOpenAiServer();
   const fixture = await startHotReloadUpstreams(mock.baseUrl);
-  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-hot-reload-"));
+  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-hot-reload-"));
   const connections: HotReloadConnection[] = [];
   let gateway: QaGatewayChild | undefined;
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
@@ -405,7 +405,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
               sendGrant: randomUUID(),
               installationId: randomUUID(),
               gatewayDeviceId: gatewayIdentity.deviceId,
-              topic: "ai.o.qa",
+              topic: "ai.aurotrone.qa",
               environment: "sandbox",
               distribution: "official",
               relayOrigin: baseUrl,
@@ -570,7 +570,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
         assert.equal((await http("/v1/models")).status, 200);
         const authored = JSON.parse(
           await fs.readFile(activeGateway.configPath, "utf8"),
-        ) as OConfig;
+        ) as AurotroneConfig;
         authored.gateway!.http = undefined;
         await fs.writeFile(activeGateway.configPath, JSON.stringify(authored));
         await waitForHotReloadFact("watched HTTP deletion", async () =>
@@ -715,7 +715,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
     () => fixture.close(),
     () => mock.stop(),
     async () => {
-      closeOStateDatabaseByPath(path.join(temporaryRoot, "state", "o.sqlite"));
+      closeAurotroneStateDatabaseByPath(path.join(temporaryRoot, "state", "aurotrone.sqlite"));
       await fs.rm(temporaryRoot, { recursive: true, force: true });
     },
   );

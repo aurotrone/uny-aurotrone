@@ -8,13 +8,13 @@ import {
 } from "../agents/admitted-run-context.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { rotateAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { resetAgentRunRegistryForTest } from "../infra/agent-run-registry.js";
 import { loadExecApprovalsReadOnly } from "../infra/exec-approvals.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { executeSystemAgentOperation } from "./operations-execute.js";
 import type { SystemAgentOverview } from "./overview.js";
 import { verifySetupInferenceConfig } from "./setup-inference.js";
@@ -73,7 +73,7 @@ it.each([
   { phase: "first-agent", loss: "live" },
   { phase: "first-agent", loss: "direct" },
 ] as const)("setup $phase preparation with $loss authority", async ({ phase, loss }) => {
-  const state = await createOTestState({ label: "setup-lifetime" });
+  const state = await createAurotroneTestState({ label: "setup-lifetime" });
   const admission = prepareSystemAgentRunAdmission({}, "setup-run", "main", "setup-test");
   let replacement: ReturnType<typeof prepareSystemAgentRunAdmission> | undefined;
   const admitted = await admission.admit("embedded");
@@ -86,7 +86,7 @@ it.each([
   const { runtime, lines } = createSystemAgentTestRuntime();
   const workspace = state.workspaceDir;
   const model = "anthropic/claude-sonnet-4-6";
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         workspace,
@@ -209,7 +209,7 @@ it.each([
         expect.soft(await fs.stat(state.sessionsDir()).catch(() => null)).toBeNull();
       }
       expect.soft(loadExecApprovalsReadOnly().agents?.aurotrone).toBeUndefined();
-      expect.soft(lines).not.toContain("[aurotrone] done: o.setup");
+      expect.soft(lines).not.toContain("[aurotrone] done: aurotrone.setup");
     } else {
       expect(outcome).toMatchObject({ result: { applied: true, bootstrapPending: true } });
       expect(afterRaw).not.toBe(beforeRaw);
@@ -226,8 +226,8 @@ it.each([
     await completion;
     admission.close();
     replacement?.close();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     await state.cleanup();
   }
 });

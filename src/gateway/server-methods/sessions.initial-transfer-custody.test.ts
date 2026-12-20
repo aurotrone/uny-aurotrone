@@ -9,7 +9,7 @@ import {
   emptySqliteCounts,
   observeParentSqlite,
 } from "../../../test/helpers/sqlite-parent-observer.js";
-import { createRequesterYieldCallback } from "../../agents/o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../../agents/aurotrone-tools.requester-yield.js";
 import { subagentRuns } from "../../agents/subagents/registry/subagent-registry-memory.js";
 import * as registryPersistence from "../../agents/subagents/registry/subagent-registry-persistence.js";
 import {
@@ -23,9 +23,9 @@ import { createSessionsYieldTool } from "../../agents/tools/sessions-yield-tool.
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import { resolvePhysicalSessionStorePath } from "../../config/sessions/session-store-path.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import * as sessionSharing from "../session-sharing-preparation.js";
 import { withRequesterTestAuthority } from "./sessions-initial-transfer.test-support.js";
 
@@ -166,12 +166,12 @@ it.each(["unchanged", "empty"] as const)(
       sessionKey: requesterSessionKey,
       agentId: "main",
     });
-    await closeOAgentDatabaseByPathAsync(physicalPath, "main");
+    await closeAurotroneAgentDatabaseByPathAsync(physicalPath, "main");
     if (mode !== "empty") {
       await registerChild(runId, requesterTurnRunId);
     }
     await resetSubagentRegistryForTests({ persist: false });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const restoreEntered = createDeferred();
     const releaseRestore = createDeferred();
     const restore = registryPersistence.restoreSubagentRunsFromDisk;
@@ -249,7 +249,7 @@ it.each(["source retirement", "transport failure after commit"] as const)(
       if (outcome === "transport failure after commit") {
         throw new SqliteWorkerError("cohort release acknowledgement lost", "outcome-unknown");
       }
-      closing = closeOStateDatabaseAsync();
+      closing = closeAurotroneStateDatabaseAsync();
     });
     try {
       if (outcome === "source retirement") {
@@ -268,7 +268,7 @@ it.each(["source retirement", "transport failure after commit"] as const)(
       expect(worker.writes).toBe(1);
       expect(fixture.wake).not.toHaveBeenCalled();
       await closing;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await nativePersistence.restoreSubagentRunsFromDisk({ runs: subagentRuns });
       const restored = expectDefined(subagentRuns.get(entry.runId), "released durable cohort");
       expect(restored).not.toBe(entry);
@@ -321,7 +321,7 @@ it.each([false, true])(
 it("releases cohort custody after a failed transfer so its caller can retry", async () => {
   const { entry, settle } = await createYieldedChild();
   const worker = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockRejectedValueOnce(new Error("requester transfer worker unavailable"));
   try {
     await expect(settle()).rejects.toThrow("requester transfer worker unavailable");

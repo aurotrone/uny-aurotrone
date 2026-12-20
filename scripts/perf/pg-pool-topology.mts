@@ -56,7 +56,7 @@ if (
 ) {
   throw new Error("PGFOOTPRINT_DSN must name the owned loopback synthetic fixture");
 }
-parsedDsn.searchParams.set("application_name", "o-pg-pool-topology");
+parsedDsn.searchParams.set("application_name", "aurotrone-pg-pool-topology");
 const dsn = parsedDsn.href;
 const selection: DatabaseEngineSelection = {
   effectiveEngines: {
@@ -243,7 +243,7 @@ if (!isMainThread) {
   watchdog.unref();
   const pg = createRequire(path.resolve("package.json"))("pg") as typeof import("pg");
   const monitorDsn = new URL(dsn);
-  monitorDsn.searchParams.set("application_name", "o-pg-pool-topology-monitor");
+  monitorDsn.searchParams.set("application_name", "aurotrone-pg-pool-topology-monitor");
   const monitor = new pg.Client({ connectionString: monitorDsn.href });
   try {
     await monitor.connect();
@@ -325,7 +325,7 @@ if (!isMainThread) {
     await Promise.all(endpoints.map((endpoint) => endpoint.request("warm")));
     await delay(idleMs);
     const backend = await monitor.query<{ count: string }>(
-      "SELECT count(*) AS count FROM pg_stat_activity WHERE datname = current_database() AND application_name = 'o-pg-pool-topology'",
+      "SELECT count(*) AS count FROM pg_stat_activity WHERE datname = current_database() AND application_name = 'aurotrone-pg-pool-topology'",
     );
     const databaseBackends = Number(backend.rows.at(0)?.count);
     if (databaseBackends !== activeClients * (fillers + 1)) {

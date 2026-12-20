@@ -5,7 +5,7 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   loadCronJobsStore,
   resolveCronJobsStorePath,
@@ -13,9 +13,9 @@ import {
 } from "../../../cron/store.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { createTestModelDefinition } from "../../test-runtime-config-helpers.js";
 import { repairCronCodexModelRefsAfterConfigWrite } from "../cron/legacy-repair.js";
 import { maybeRepairCodexSessionRoutes } from "./codex-route-session-repair.js";
@@ -35,10 +35,10 @@ import { repairStaleAgentModelRefs } from "./stale-agent-model-ref-repair.js";
 const from = "openai/gpt-daybreak-blue-latest";
 const to = "openai/gpt-specific-fixture";
 const choice = { from, to, accessProgram: "daybreak_blue" as const };
-let state: OTestState;
-let cfg: OConfig;
+let state: AurotroneTestState;
+let cfg: AurotroneConfig;
 beforeEach(async () => {
-  state = await createOTestState({ label: "daybreak-model-replacement" });
+  state = await createAurotroneTestState({ label: "daybreak-model-replacement" });
   clearPluginMetadataLifecycleCaches();
   await state.writeAuthProfiles({
     version: 1,

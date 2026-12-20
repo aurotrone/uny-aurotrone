@@ -672,4 +672,4 @@ surfaces remain the recovery path for archived threads.
 
 ## Related
 
-- [Codex supervision](https://docs.aurotrone.eu.cc/plugins/codex-supervision) - the user-facing guide for this spec
+- [Codex supervision](https://docs.aurotrone.ai/plugins/codex-supervision) - the user-facing guide for this spec

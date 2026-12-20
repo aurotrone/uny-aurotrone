@@ -1,6 +1,6 @@
 import { createServer, type ServerResponse } from "node:http";
 import { Api, HttpError } from "grammy";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { Agent, fetch as undiciFetch } from "undici/index.js";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
@@ -19,7 +19,7 @@ const effectGate = await vi.hoisted(async () =>
   ).createEffectPreparationGate(),
 );
 // mock-isolation: Share the export-preserving factory, but keep the preparation gate suite-local.
-vi.mock("o/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
 
 const dispatcher = new Agent({ allowH2: false });
 const fetch: typeof globalThis.fetch = (input, init) => {

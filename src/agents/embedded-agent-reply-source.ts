@@ -21,10 +21,10 @@ export function resolveAssistantReplySource(
   }
   const firstUser: PersistedUserTurnMessage = first;
   const lastUser: PersistedUserTurnMessage = last;
-  const firstTransport = asOptionalRecord(firstUser["__o"]?.transport);
-  const transport = asOptionalRecord(lastUser["__o"]?.transport);
-  const firstSender = asOptionalRecord(firstUser["__o"]?.senderIdentity);
-  const sender = asOptionalRecord(lastUser["__o"]?.senderIdentity);
+  const firstTransport = asOptionalRecord(firstUser["__aurotrone"]?.transport);
+  const transport = asOptionalRecord(lastUser["__aurotrone"]?.transport);
+  const firstSender = asOptionalRecord(firstUser["__aurotrone"]?.senderIdentity);
+  const sender = asOptionalRecord(lastUser["__aurotrone"]?.senderIdentity);
   if (
     (lastUser.provenance?.kind && lastUser.provenance.kind !== "external_user") ||
     transport?.channel !== "telegram" ||

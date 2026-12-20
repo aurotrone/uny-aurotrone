@@ -8,7 +8,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import * as hooks from "../plugins/hook-runner-global.js";
 import type { PluginLoadOptions } from "../plugins/loader-types.js";
@@ -55,7 +55,7 @@ it.for(["plain", "shared"] as const)(
       const captureKey = `observer-${path.basename(root)}`;
       const captured: unknown[] = [];
       const warnings = createWarnLogCapture("mcp-observer-result-isolation");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { workspace: workspaceDir } },
         plugins: {
           allow: ["generation-probe"],
@@ -117,7 +117,7 @@ it.for(["plain", "shared"] as const)(
             main: "index.cjs",
             aurotrone: { extensions: ["./index.cjs"] },
           });
-          writeJsonFile(path.join(pluginDir, "o.plugin.json"), {
+          writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
             id: "generation-probe",
             configSchema: { type: "object", additionalProperties: false },
             contracts: { tools: ["generation_probe"] },
@@ -202,7 +202,7 @@ function writeProbePlugin(bundledDir: string, id: string, tool: string, source?:
     main: "index.cjs",
     aurotrone: { extensions: ["./index.cjs"] },
   });
-  writeJsonFile(path.join(pluginDir, "o.plugin.json"), {
+  writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
     id,
     configSchema: { type: "object", additionalProperties: false },
     contracts: { tools: [tool] },
@@ -234,7 +234,7 @@ function expectGrantToolsAfterReload(
     const bundledDir = path.join(root, "bundled");
     const workspaceDir = path.join(root, "workspace");
     const pluginIds = ["steady-probe", "reloaded-probe"];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { workspace: workspaceDir } },
       plugins: {
         allow: pluginIds,
@@ -366,7 +366,7 @@ it.for([
   const root = fixtureLifetime.createTempDir("mcp-plugin-delivery-");
   const [b, w] = [path.join(root, "b"), path.join(root, "w")];
   const sendText = vi.fn(async () => ({ channel: "slack" as const, messageId: "m1" }));
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { workspace: w, skipBootstrap: true } },
     channels: { slack: { enabled: true } },
     plugins: { allow: ["dm-signin", "slack"], entries: { "dm-signin": { enabled: true } } },

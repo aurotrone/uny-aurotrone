@@ -28,11 +28,11 @@ import {
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import * as gatewayWorkAdmission from "../process/gateway-work-admission.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   createDirectOutboundTestAdapter,
   createOutboundTestPlugin,
@@ -138,7 +138,7 @@ const restartPayload = (
 });
 type Sentinel = Awaited<ReturnType<typeof readRestartSentinel>>;
 function stateRoot() {
-  const root = tempDirs.make("o-restart-state-");
+  const root = tempDirs.make("aurotrone-restart-state-");
   const env = { AUROTRONE_STATE_DIR: root };
   return {
     root,
@@ -206,9 +206,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
       await lock.release();
     }
     vi.useRealTimers();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     resetConfigRuntimeState();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginRuntimeStateForTest();
     resetGatewayWorkAdmission();
     resetSystemEventsForTest();
@@ -238,7 +238,7 @@ beforeEach(() => {
     agentId: "main",
     entry: { sessionId: "synthetic-session", updatedAt: 1 },
     store: {},
-    storePath: "/synthetic/o-agent.sqlite",
+    storePath: "/synthetic/aurotrone-agent.sqlite",
     canonicalKey: "agent:main:main",
     storeKeys: ["agent:main:main"],
     legacyKey: undefined,
@@ -425,11 +425,11 @@ it.each([false, true])(
     const state = statePair();
     const payload = restartPayload();
     const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
-    const original = runOStateWriteTransaction(
+    const original = runAurotroneStateWriteTransaction(
       ({ db }) => writeRestartSentinelRowSync(db, payload),
       { env: state.env },
     );
-    const unrelated = runOStateWriteTransaction(
+    const unrelated = runAurotroneStateWriteTransaction(
       ({ db }) => writeRestartSentinelRowSync(db, { ...payload, message: "unrelated restart" }),
       { env: state.other.env },
     );

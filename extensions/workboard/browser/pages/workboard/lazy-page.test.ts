@@ -1,7 +1,7 @@
 import "../../test/dom.setup.ts";
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { ControlUiView } from "o/plugin-sdk/control-ui";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { ControlUiView } from "aurotrone/plugin-sdk/control-ui";
 import { expect, it, vi } from "vitest";
 import { workboardTestHost } from "../../test/host.setup.ts";
 import { createViewContext } from "../../test/host.ts";

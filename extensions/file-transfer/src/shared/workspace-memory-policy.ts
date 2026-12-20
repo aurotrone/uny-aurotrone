@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { OPluginNodeInvokePolicy } from "o/plugin-sdk/plugin-entry";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotronePluginNodeInvokePolicy } from "aurotrone/plugin-sdk/plugin-entry";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { BOUNDED_LINUX_PATH_BYTES, usesBoundedReplies } from "./bounded-replies.js";
 import { evaluateFilePolicy, snapshotNodeFileReadPolicy } from "./policy.js";
 import { readWorkspaceMemoryRequest } from "./workspace-memory-request.js";
@@ -8,8 +8,8 @@ import { readWorkspaceSkillsRequest } from "./workspace-skills-request.js";
 
 export async function handleWorkspaceWorkerPolicy(
   kind: "memory" | "skills",
-  ctx: Parameters<OPluginNodeInvokePolicy["handle"]>[0],
-): Promise<Awaited<ReturnType<OPluginNodeInvokePolicy["handle"]>>> {
+  ctx: Parameters<AurotronePluginNodeInvokePolicy["handle"]>[0],
+): Promise<Awaited<ReturnType<AurotronePluginNodeInvokePolicy["handle"]>>> {
   let maxReplyBytes: number | undefined;
   let resourceReadPolicy: ReturnType<typeof snapshotNodeFileReadPolicy> | undefined;
   try {

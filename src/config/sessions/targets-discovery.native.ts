@@ -1,9 +1,9 @@
 import fsSync from "node:fs";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { createOAgentDatabasePathMatcher } from "../../state/o-agent-db.paths.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../../state/aurotrone-agent-db.paths.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../legacy.default-agent-owner.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { iterateSessionEntryKeys } from "./session-accessor.sqlite-entry-inventory.js";
 import {
@@ -33,12 +33,12 @@ import {
 } from "./targets.js";
 
 export function listKnownSessionStoreAgentIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: Pick<SessionStoreTargetReadOptions, "env" | "registeredDatabases"> = {},
 ): string[] {
   const env = params.env ?? process.env;
   const defaultAgentId = resolveSessionStoreCompatibilityAgentId(cfg);
-  const isSameDatabasePath = createOAgentDatabasePathMatcher();
+  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
   const ids = new Set(listConfiguredSessionStoreAgentIds(cfg));
   if (!isPerAgentSessionStoreConfig(cfg.session?.store)) {
     const storePath = resolveSessionStorePathCore(cfg.session?.store, {
@@ -62,7 +62,7 @@ export function listKnownSessionStoreAgentIds(
     }
     if (durableTarget.shared && durableTarget.agentId && fsSync.existsSync(durableTarget.path)) {
       try {
-        const logicalOwners = withOAgentDatabaseReadOnly(
+        const logicalOwners = withAurotroneAgentDatabaseReadOnly(
           (database) =>
             Array.from(iterateSessionEntryKeys(database)).flatMap((sessionKey) => {
               const parsed = parseAgentSessionKey(sessionKey);
@@ -96,7 +96,7 @@ export function listKnownSessionStoreAgentIds(
 }
 
 export function createExistingAgentSessionStoreTargetResolver(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: SessionStoreTargetReadOptions & {
     isSameDatabasePath: NonNullable<SessionStoreTargetReadOptions["isSameDatabasePath"]>;
   },
@@ -120,7 +120,7 @@ export function createExistingAgentSessionStoreTargetResolver(
 }
 
 export function resolveExistingAgentSessionStoreTargetsSync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   params: SessionStoreTargetReadOptions & { excludeStorePath?: string } = {},
 ): SessionStoreTarget[] {
@@ -128,7 +128,7 @@ export function resolveExistingAgentSessionStoreTargetsSync(
 }
 
 function resolveExistingAgentSessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   params: SessionStoreTargetReadOptions & { excludeStorePath?: string },
   isConfiguredTarget?: (agentId: string) => boolean,
@@ -180,7 +180,7 @@ function resolveExistingAgentSessionStoreTargets(
         const databaseAgentId = resolvedTarget.shared
           ? normalizeAgentId(resolvedTarget.agentId ?? defaultAgentId)
           : requested;
-        const result = withOAgentDatabaseReadOnly(
+        const result = withAurotroneAgentDatabaseReadOnly(
           (database) => {
             for (const sessionKey of iterateSessionEntryKeys(database)) {
               const parsed = parseAgentSessionKey(sessionKey);

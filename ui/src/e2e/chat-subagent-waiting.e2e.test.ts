@@ -152,7 +152,7 @@ suite.define(() => {
               role: "assistant",
               content: "I am checking each dependency group in parallel.",
               timestamp: now - 55_000,
-              __o: { id: "delegation", seq: 2, runId: "parent-run" },
+              __aurotrone: { id: "delegation", seq: 2, runId: "parent-run" },
             },
           ],
           inFlightRun: { runId: "parent-run", startedAt: parent.startedAt },
@@ -240,13 +240,13 @@ suite.define(() => {
             role: "user",
             content: "Implement the backend and report the result.",
             timestamp: now - 10_000,
-            __o: { id: "request", seq: 1, idempotencyKey: `${runId}:user` },
+            __aurotrone: { id: "request", seq: 1, idempotencyKey: `${runId}:user` },
           },
           {
             role: "assistant",
             content: "I am delegating the backend implementation.",
             timestamp: now - 9_000,
-            __o: { id: "delegation", seq: 2, runId },
+            __aurotrone: { id: "delegation", seq: 2, runId },
           },
           {
             role: "assistant",
@@ -262,7 +262,7 @@ suite.define(() => {
               },
             ],
             timestamp: now - 8_500,
-            __o: { id: "launch-call", seq: 3, runId },
+            __aurotrone: { id: "launch-call", seq: 3, runId },
           },
           {
             role: "toolResult",
@@ -272,7 +272,7 @@ suite.define(() => {
               JSON.stringify({ status: "accepted", childSessionKey: child.key }, null, 2),
             ),
             timestamp: now - 8_400,
-            __o: { id: "launch-result", seq: 4, runId },
+            __aurotrone: { id: "launch-result", seq: 4, runId },
           },
         ];
         const gateway = await installMockGateway(page, {
@@ -352,7 +352,7 @@ suite.define(() => {
           .getByText("1 subagent running", { exact: true })
           .waitFor();
         expect(await indicator.textContent()).not.toContain("Waiting on");
-        const panel = activePane.locator("o-chat-subagents-panel");
+        const panel = activePane.locator("aurotrone-chat-subagents-panel");
         const panelRow = panel.locator(`[data-session-key="${child.key}"]`);
         const closePanel = async () => {
           await activePane.getByRole("button", { name: "Close Subagents", exact: true }).click();
@@ -455,7 +455,7 @@ suite.define(() => {
             { type: "toolCall", id: "handoff", name: "sessions_yield", arguments: {} },
           ],
           timestamp: now + 1,
-          __o: { id: "yield-call", seq: 5, runId },
+          __aurotrone: { id: "yield-call", seq: 5, runId },
         };
         const yieldResult = {
           role: "toolResult",
@@ -463,7 +463,7 @@ suite.define(() => {
           toolName: "sessions_yield",
           content: [{ type: "text", text: '{"status":"yielded"}' }],
           timestamp: now + 2,
-          __o: { id: "yield-result", seq: 6, runId },
+          __aurotrone: { id: "yield-result", seq: 6, runId },
         };
         const yieldedHistory = [...history, yieldCall, yieldResult];
         const waitingParent = snapshot(delegatingParent, 2, {
@@ -515,7 +515,7 @@ suite.define(() => {
         await waitingOn.waitFor();
         expect(await indicator.count()).toBe(1);
         expect(
-          await indicator.locator(".chat-reading-indicator, o-working-phrase").count(),
+          await indicator.locator(".chat-reading-indicator, aurotrone-working-phrase").count(),
         ).toBe(0);
         expect(await activePane.locator(".agent-chat__composer-run-status--waiting").count()).toBe(
           0,
@@ -653,7 +653,7 @@ suite.define(() => {
           hasText: "Backend work is now delegated.",
         });
         const requestClock = () =>
-          block.locator(".chat-working-indicator").locator("o-elapsed-time").textContent();
+          block.locator(".chat-working-indicator").locator("aurotrone-elapsed-time").textContent();
         await expect.poll(async () => (await requestClock())?.trim()).toBe("1m 13s");
         expect(await activePane.locator(".chat-group.assistant").count()).toBe(1);
         expect(await workingTokens()).toBe("4.1k output tokens");
@@ -700,7 +700,7 @@ suite.define(() => {
           content: answerText,
           stopReason: "stop",
           timestamp: now + 66_000,
-          __o: { id: "answer", seq: 7, runId: "parent-resumed-run" },
+          __aurotrone: { id: "answer", seq: 7, runId: "parent-resumed-run" },
         };
         const finishedParent = snapshot(resumedParent, 67_000, {
           status: "done",

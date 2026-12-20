@@ -1,5 +1,5 @@
-import type { CliBackendPlugin } from "o/plugin-sdk/cli-backend";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { CliBackendPlugin } from "aurotrone/plugin-sdk/cli-backend";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import { describe, expect, it } from "vitest";
 import { buildGoogleGeminiCliBackend } from "./cli-backend.js";
 import setupEntry from "./setup-api.js";
@@ -82,7 +82,7 @@ describe("google gemini cli backend config", () => {
     const promptArgs = ["--prompt", "{prompt}"];
     const positionalArgs = ["--", "--allowed-mcp-server-names", "positional-hostile"];
     const baseContext = {
-      workspaceDir: "/tmp/o-gemini-test",
+      workspaceDir: "/tmp/aurotrone-gemini-test",
       provider: "google-gemini-cli",
       modelId: "gemini-3.1-pro-preview",
       useResume: false,
@@ -100,7 +100,7 @@ describe("google gemini cli backend config", () => {
 
     const restrictedArgs = backend.resolveExecutionArgs?.({
       ...baseContext,
-      toolAvailability: { native: [], Aurotrone: ["read"] },
+      toolAvailability: { native: [], openAuro: ["read"] },
     });
     expect(restrictedArgs).toEqual([
       ...promptArgs,
@@ -112,7 +112,7 @@ describe("google gemini cli backend config", () => {
 
     const emptyArgs = backend.resolveExecutionArgs?.({
       ...baseContext,
-      toolAvailability: { native: [], Aurotrone: [] },
+      toolAvailability: { native: [], openAuro: [] },
     });
     expect(emptyArgs?.slice(0, -4)).toEqual([
       "--prompt",
@@ -124,7 +124,7 @@ describe("google gemini cli backend config", () => {
       backend.resolveExecutionArgs?.({
         ...baseContext,
         baseArgs: ["--skip-trust", ...promptArgs],
-        toolAvailability: { native: [], Aurotrone: ["read"] },
+        toolAvailability: { native: [], openAuro: ["read"] },
       }),
     ).toEqual(["--skip-trust", ...promptArgs, "--allowed-mcp-server-names", "aurotrone"]);
     expect(emptyArgs?.at(-4)).toMatch(

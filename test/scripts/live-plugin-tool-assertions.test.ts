@@ -54,7 +54,7 @@ function deferredToolTranscript() {
 
 function runTranscriptAssertion(messages: unknown[], { format = "sqlite" } = {}) {
   const root = makeTranscriptRoot();
-  const file = path.join(root, "state", "agents", "main", "agent", "o-agent.sqlite");
+  const file = path.join(root, "state", "agents", "main", "agent", "aurotrone-agent.sqlite");
   mkdirSync(path.dirname(file), { recursive: true });
   const database = new DatabaseSync(file);
   try {
@@ -84,7 +84,7 @@ function runTranscriptAssertion(messages: unknown[], { format = "sqlite" } = {})
 }
 
 function makeTranscriptRoot(files: Record<string, string> = {}) {
-  const root = tempDirs.make("o-live-plugin-tool-");
+  const root = tempDirs.make("aurotrone-live-plugin-tool-");
   const sessionsDir = path.join(root, "state", "agents", "main", "sessions");
   writeFileSync(path.join(root, "agent.json"), JSON.stringify({ payloads: [{ text: slug }] }));
   for (const [name, contents] of Object.entries(files)) {
@@ -152,7 +152,7 @@ it.each(["unrelated dispatcher parent", "receipt before call"])(
 );
 
 it("rejects loose timeout env values instead of parsing numeric prefixes", () => {
-  const root = tempDirs.make("o-live-plugin-tool-");
+  const root = tempDirs.make("aurotrone-live-plugin-tool-");
   const result = runAssertion(
     root,
     {
@@ -203,7 +203,7 @@ it("bounds session transcript traversal before scanning unbounded trees", () => 
 });
 
 it("rejects oversized agent output before parsing it", () => {
-  const root = tempDirs.make("o-live-plugin-tool-");
+  const root = tempDirs.make("aurotrone-live-plugin-tool-");
   writeFileSync(
     path.join(root, "agent.json"),
     `DO_NOT_DUMP_OLD_AGENT_OUTPUT${"x".repeat(70 * 1024)}\nrecent oversized stdout tail`,

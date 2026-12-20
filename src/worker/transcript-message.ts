@@ -193,8 +193,8 @@ export function toWorkerTranscriptMessage(
 ): WorkerMessageProjection<WorkerTranscriptMessage> | undefined {
   if (
     message.role === "custom" &&
-    (message.customType === "o.runtime-context" ||
-      message.customType === "o.system-update") &&
+    (message.customType === "aurotrone.runtime-context" ||
+      message.customType === "aurotrone.system-update") &&
     purpose !== "inference"
   ) {
     const { role, customType, content, display, details, timestamp } = message;

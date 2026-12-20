@@ -136,10 +136,10 @@ describe("People error copy", () => {
 
 it("redacts v2 node invitation fragments and explains membership conflicts", () => {
   const failure = Object.assign(
-    new Error("o-node://fixture.example/join#v=2&secret=do-not-log"),
+    new Error("aurotrone-node://fixture.example/join#v=2&secret=do-not-log"),
     { details: { code: "membership_changed" } },
   );
   const result = peopleError(failure, "update", (text) => text);
   expect(result.message).toContain("review the current access");
-  expect(result.diagnostic).not.toMatch(/secret|do-not-log|o-node/);
+  expect(result.diagnostic).not.toMatch(/secret|do-not-log|aurotrone-node/);
 });

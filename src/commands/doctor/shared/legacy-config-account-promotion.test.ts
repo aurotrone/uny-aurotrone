@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { waitForPluginCacheRetirement } from "../../../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-metadata-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { normalizeCompatibilityConfigValues } from "./legacy-config-core-migrate.js";
 import { seedMissingDefaultAccountsFromSingleAccountBase } from "./legacy-config-core-normalizers.js";
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 
 async function createColdState(label: string) {
-  state = await createOTestState({ label, applyEnv: true });
+  state = await createAurotroneTestState({ label, applyEnv: true });
   const bundledDir = state.path("empty-bundled");
   await fs.mkdir(bundledDir);
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
@@ -24,7 +24,7 @@ async function createColdState(label: string) {
 }
 
 async function installChannel(
-  testState: OTestState,
+  testState: AurotroneTestState,
   id: string,
   channel: string,
   aurotrone: Record<string, unknown> = {},
@@ -44,12 +44,12 @@ async function installChannel(
     fs.writeFile(path.join(pluginDir, file), JSON.stringify(value));
   await writeJson("package.json", {
     name,
-    version: id === "o-qqbot" ? "2.0.3" : "1.0.0",
+    version: id === "aurotrone-qqbot" ? "2.0.3" : "1.0.0",
     type: "module",
     aurotrone: { extensions: ["./index.js"], channel: { id: channel }, ...aurotrone },
   });
   const schema = { type: "object", ...(channel === "qqbot" ? { additionalProperties: true } : {}) };
-  await writeJson("o.plugin.json", {
+  await writeJson("aurotrone.plugin.json", {
     id,
     channels: [channel],
     configSchema: { type: "object" },
@@ -62,7 +62,7 @@ function channelConfig(
   value: unknown,
   plugin?: string,
   enabled = true,
-): OConfig {
+): AurotroneConfig {
   return {
     meta: { migrations: { webhookListeners: true } },
     ...(plugin ? { plugins: { allow: [plugin], entries: { [plugin]: { enabled } } } } : {}),
@@ -70,7 +70,7 @@ function channelConfig(
   };
 }
 
-async function normalizeAndRepeat(cfg: OConfig) {
+async function normalizeAndRepeat(cfg: AurotroneConfig) {
   const before = structuredClone(cfg);
   const first = await normalizeCompatibilityConfigValues(cfg);
   clearPluginMetadataLifecycleCaches();
@@ -169,11 +169,11 @@ it.each([
   if (enabled !== undefined) {
     await installChannel(
       testState,
-      "o-qqbot",
+      "aurotrone-qqbot",
       "qqbot",
-      { plugin: { id: "o-qqbot" } },
+      { plugin: { id: "aurotrone-qqbot" } },
       undefined,
-      "@tencent-connect/o-qqbot",
+      "@tencent-connect/aurotrone-qqbot",
     );
   }
 
@@ -186,7 +186,7 @@ it.each([
         qa: { appId: "qa-app", clientSecret: "qa-secret", allowFrom: ["QA-OWNER"] },
       },
     },
-    enabled === undefined ? undefined : "o-qqbot",
+    enabled === undefined ? undefined : "aurotrone-qqbot",
     enabled,
   );
   const before = structuredClone(cfg);
@@ -198,7 +198,7 @@ it.each([
 it.each([false, true])(
   "preserves WhatsApp accounts and returns warning-only results (existing default=%s)",
   async (existingDefault) => {
-    state = await createOTestState({ label: "doctor-whatsapp-routing", applyEnv: true });
+    state = await createAurotroneTestState({ label: "doctor-whatsapp-routing", applyEnv: true });
     vi.stubEnv("AUROTRONE_OAUTH_DIR", state.statePath("credentials"));
     const root = {
       dmPolicy: "allowlist" as const,

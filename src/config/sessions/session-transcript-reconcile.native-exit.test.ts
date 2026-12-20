@@ -8,16 +8,16 @@ import {
   withTestTimeout,
 } from "../../../test/helpers/promise.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { assertNoOAgentDatabaseLeases } from "../../state/o-agent-db-lease.js";
+import { assertNoAurotroneAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { readSessionTranscriptMessageEvents } from "./session-accessor.js";
@@ -121,7 +121,7 @@ const cases = (["plan-start", "active-chunk", "fts-chunk", "plan-finish", "done"
 it.each(cases)(
   "joins queued $stage on native exit (scheduled=$scheduled)",
   async ({ stage, scheduled }) => {
-    const stateDir = tempDirs.make("o-native-worker-exit-");
+    const stateDir = tempDirs.make("aurotrone-native-worker-exit-");
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       setRuntimeConfigSnapshot({});
       const fence = createQueuedProjectionFence(stage);
@@ -129,7 +129,7 @@ it.each(cases)(
       let drain: Promise<void> | undefined;
       try {
         await seedTranscript(scope, "seed", "synthetic seed");
-        const { db } = openOAgentDatabase(databaseOptions);
+        const { db } = openAurotroneAgentDatabase(databaseOptions);
         markRebuild(db, scope.sessionId);
         const query = (sql: string) => rows(db, sql, scope.sessionId);
         const sourceRows = () =>
@@ -176,17 +176,17 @@ it.each(cases)(
           { event: { id: "seed" } },
         ]);
         await fence.cleanup();
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
-        expect(() => assertNoOAgentDatabaseLeases(databaseOptions.agentId)).not.toThrow();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
+        expect(() => assertNoAurotroneAgentDatabaseLeases(databaseOptions.agentId)).not.toThrow();
       } finally {
         await fence.cleanup();
         await outcome;
         await drain;
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         clearRuntimeConfigSnapshot();
       }
     });
@@ -205,7 +205,7 @@ async function seedPendingBacklogs(env: NodeJS.ProcessEnv, backlogs: Record<stri
       );
     }
     await waitForSessionTranscriptIndexReconcile(options);
-    markRebuild(openOAgentDatabase(options).db);
+    markRebuild(openAurotroneAgentDatabase(options).db);
   }
   await reconcilePool.closeSessionTranscriptReconcileWorkerPool();
 }
@@ -214,7 +214,7 @@ it("gives another agent a turn at a session boundary without a priority queue", 
   signal,
 }) => {
   setRuntimeConfigSnapshot({});
-  const stateDir = tempDirs.make("o-reconcile-backlog-order-");
+  const stateDir = tempDirs.make("aurotrone-reconcile-backlog-order-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const backlogs = { "large-a": 4, "large-b": 3, small: 1 };
   const paused = createDeferredCore();
@@ -315,8 +315,8 @@ it("gives another agent a turn at a session boundary without a priority queue", 
     releaseAcknowledgement?.();
     await Promise.allSettled(operations);
     await reconcilePool.closeSessionTranscriptReconcileWorkerPool();
-    await closeOAgentDatabasesAsync(stateDir);
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync(stateDir);
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
   }
 });

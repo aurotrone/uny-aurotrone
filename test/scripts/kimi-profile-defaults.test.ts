@@ -30,7 +30,7 @@ import { createRuntimeTestRegistry } from "../../src/plugins/registry-runtime.te
 import { disposePluginRegistryInstances } from "../../src/plugins/runtime.js";
 import { withPluginRuntimeGenerationRegistryScope } from "../../src/plugins/runtime/generation-state.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
-import type { OPluginApi } from "../../src/plugins/types.js";
+import type { AurotronePluginApi } from "../../src/plugins/types.js";
 import { expectPublishedProfileDefaults } from "./model-profile-publication.test-support.js";
 
 const extensions = path.resolve(import.meta.dirname, "../../extensions");
@@ -45,10 +45,10 @@ const expectedDefaults = {
 } as const;
 
 const installedProfiles = {
-  k3: "o/kimi-k3",
-  "k3-256k": "o/kimi-k3-256k",
-  "k3.1-pro": "o/kimi-k3-1-pro",
-  "k3.1-pro-highspeed": "o/kimi-k3-1-pro",
+  k3: "aurotrone/kimi-k3",
+  "k3-256k": "aurotrone/kimi-k3-256k",
+  "k3.1-pro": "aurotrone/kimi-k3-1-pro",
+  "k3.1-pro-highspeed": "aurotrone/kimi-k3-1-pro",
 };
 const leaves = Object.entries(installedProfiles);
 const ids = Object.keys(installedProfiles).toSorted();
@@ -56,7 +56,7 @@ const ids = Object.keys(installedProfiles).toSorted();
 it.each(leaves)(
   "publishes and installs %s without changing siblings",
   async (modelId, profileId) => {
-    const pro = profileId === "o/kimi-k3-1-pro";
+    const pro = profileId === "aurotrone/kimi-k3-1-pro";
     await expectPublishedProfileDefaults({
       pluginDir: "kimi-coding",
       provider: "kimi",
@@ -128,7 +128,7 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
       defaultThinkingLevel: "high",
     });
     const plugin = loadPluginPublicArtifactModuleSync<{
-      default: { register(api: OPluginApi): void };
+      default: { register(api: AurotronePluginApi): void };
     }>({ pluginRoot: candidate.rootDir, origin: candidate.origin, artifactBasename: "index.js" });
     const runtime = createRuntimeTestRegistry(createPluginRuntime());
     onTestFinished(async () => void (await disposePluginRegistryInstances(runtime.registry)));
@@ -193,7 +193,7 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
             wireModelId: id,
             runtime: "aurotrone",
           });
-          expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("o/kimi-coding");
+          expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("aurotrone/kimi-coding");
           const selected = resolveThinkingSelectionForModel({
             provider: providerId,
             model: id,
@@ -241,7 +241,7 @@ it.each(leaves)("keeps %s across aliases and both Anthropic hooks", async (model
             config: { agents: { defaults: { modelProfile: profileId } } },
           }).modelProfile.resolved.profileId,
         ).toBe(profileId);
-        const alternate = profileId === "o/kimi-k3-1-pro" ? "low" : "off";
+        const alternate = profileId === "aurotrone/kimi-k3-1-pro" ? "low" : "off";
         for (const [preparedModelProfile, expected] of [
           [authored, "high"],
           [prepareThinkingProfileFixture({ ...route, level: alternate }), alternate],

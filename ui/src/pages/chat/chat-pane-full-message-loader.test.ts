@@ -188,13 +188,13 @@ describe("explicit full-message reads", () => {
     {
       name: "shortened user message",
       messageId: "prompt",
-      message: { role: "user", content: "Preview", __o: { truncated: true } },
+      message: { role: "user", content: "Preview", __aurotrone: { truncated: true } },
       next: { ok: true, message: { role: "user", content: "Complete message" } },
     },
     {
       name: "pending input whose custody ended",
       messageId: "pending:input-1",
-      message: { role: "user", content: "Queued input", __o: { id: "pending:input-1" } },
+      message: { role: "user", content: "Queued input", __aurotrone: { id: "pending:input-1" } },
       next: { ok: false, unavailableReason: "not_found" },
     },
     {
@@ -204,7 +204,7 @@ describe("explicit full-message reads", () => {
         role: "assistant",
         content: "Temporary provider error",
         stopReason: "error",
-        __o: { id: "answer" },
+        __aurotrone: { id: "answer" },
       },
       next: { ok: false, unavailableReason: "not_visible" },
     },

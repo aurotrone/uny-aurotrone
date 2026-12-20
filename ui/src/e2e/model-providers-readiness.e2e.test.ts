@@ -34,7 +34,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/model-providers");
         await gateway.waitForRequest("models.authStatus");
-        const surface = page.locator("o-model-providers-page");
+        const surface = page.locator("aurotrone-model-providers-page");
         const empty = surface.getByText("No model providers configured", { exact: true });
         expect(await empty.count()).toBe(0);
         await gateway.rejectDeferred("models.authStatus", {

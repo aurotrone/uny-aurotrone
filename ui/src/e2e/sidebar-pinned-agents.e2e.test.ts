@@ -57,7 +57,7 @@ async function checkAccessiblePins(page: Page, width: number) {
     await drawerToggle.press("Enter");
     await waitForMobileSidebarDrawerOpen(page);
   }
-  const sidebar = page.locator("o-app-sidebar:visible");
+  const sidebar = page.locator("aurotrone-app-sidebar:visible");
   const header = sidebar.locator('[data-agent-group="main"] .sidebar-agent-roster__header');
   const row = header.locator(".sidebar-agent-roster__row");
   const menu = header.getByRole("button", { name: "Options for Harbor" });

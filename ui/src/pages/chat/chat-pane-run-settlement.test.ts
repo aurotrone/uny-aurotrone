@@ -36,7 +36,7 @@ describe("mounted pane run settlement", () => {
       role: "user",
       content: "Show the generated image.",
       timestamp: startedAt,
-      __o: { id: "managed-media-prompt", idempotencyKey: `${runId}:user` },
+      __aurotrone: { id: "managed-media-prompt", idempotencyKey: `${runId}:user` },
     };
     const finalMessage = {
       role: "assistant",
@@ -51,7 +51,7 @@ describe("mounted pane run settlement", () => {
       ],
       timestamp: startedAt + 1_000,
       stopReason: "stop",
-      __o: { id: "managed-media-answer", seq: 2, runId, runTerminal: true },
+      __aurotrone: { id: "managed-media-answer", seq: 2, runId, runTerminal: true },
     };
     const done: GatewaySessionRow = {
       ...running,
@@ -162,7 +162,7 @@ describe("mounted pane run settlement", () => {
       const finalMessage = {
         role: "assistant",
         content: "Workspace cleanup is complete.",
-        __o: { id: "cleanup-final", seq: 1, runId: "resumed-run", runTerminal: true },
+        __aurotrone: { id: "cleanup-final", seq: 1, runId: "resumed-run", runTerminal: true },
       };
       const completed: ChatHistoryResult = {
         messages: [finalMessage],

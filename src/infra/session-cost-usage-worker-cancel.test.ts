@@ -11,24 +11,24 @@ import { appendTranscriptEventsInTransaction } from "../config/sessions/session-
 import { costRefreshLane } from "../config/sessions/session-transcript-worker-resources.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
 import { createUsageTranscriptEntry } from "./session-cost-usage-fixtures.test-support.js";
 import { withUsageWorkerPreload } from "./session-cost-usage-worker-io.test-support.js";
 
 it("stops a canceled refresh between bounded transcript-statistics pages", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const database = openOAgentDatabase({ agentId: "main" });
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const scope = resolveSqliteTranscriptScope({
       agentId: "main",
       sessionKey: "agent:main:cancel-usage-stats",
       sessionId: "cancel-usage-stats",
       storePath: database.path,
     });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (owner) => {
         writeSessionEntry(owner, scope.sessionKey, {
           sessionId: scope.sessionId,
@@ -119,15 +119,15 @@ if (!require("node:worker_threads").isMainThread) {
 }, 40_000);
 
 it("removes scratch databases after repeated refresh deadlines and accepts a later refresh", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const database = openOAgentDatabase({ agentId: "main" });
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const scope = resolveSqliteTranscriptScope({
       agentId: "main",
       sessionKey: "agent:main:usage-deadline",
       sessionId: "usage-deadline",
       storePath: database.path,
     });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (owner) => {
         writeSessionEntry(owner, scope.sessionKey, {
           sessionId: scope.sessionId,
@@ -159,7 +159,7 @@ const openSync = fs.openSync;
 fs.openSync = function(file, ...args) {
   const fd = Reflect.apply(openSync, this, [file, ...args]);
   const directory = path.dirname(String(file));
-  if (path.basename(String(file)) === "navigation.sqlite" && path.basename(directory).startsWith("o-archive-selection-")) {
+  if (path.basename(String(file)) === "navigation.sqlite" && path.basename(directory).startsWith("aurotrone-archive-selection-")) {
     fs.appendFileSync(${JSON.stringify(allocations)}, directory + "\\n");
   }
   return fd;

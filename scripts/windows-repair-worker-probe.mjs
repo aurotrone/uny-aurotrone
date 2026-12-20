@@ -700,7 +700,7 @@ async function main(inputPath, outputPath) {
     const installRoot = path.join(publishedRoot, parent.version);
     const root = path.join(installRoot, "node_modules", "aurotrone");
     const lock = JSON.parse(await fs.readFile(path.join(installRoot, "package-lock.json"), "utf8"));
-    assert.equal(lock.packages["node_modules/o"].integrity, parent.integrity);
+    assert.equal(lock.packages["node_modules/aurotrone"].integrity, parent.integrity);
     assert.equal(
       JSON.parse(await fs.readFile(path.join(root, "dist", "build-info.json"), "utf8")).commit,
       parent.commit,

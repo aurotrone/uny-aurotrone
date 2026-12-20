@@ -27,9 +27,9 @@
 	</dict>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
-	<key>OAppGroupIdentifier</key>
+	<key>AurotroneAppGroupIdentifier</key>
 	<string>$(AUROTRONE_ACTIVE_APP_GROUP_ID)</string>
-	<key>OURLScheme</key>
+	<key>AurotroneURLScheme</key>
 	<string>$(AUROTRONE_URL_SCHEME)</string>
 	<key>UIAppFonts</key>
 	<array>

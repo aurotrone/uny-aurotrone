@@ -1,6 +1,6 @@
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { hasStoredTranscriptEvents } from "./session-accessor.sqlite-transcript-presence.js";
 import { readSessionActorTransactionState } from "./session-actor-transaction.js";
 import {
@@ -19,8 +19,8 @@ const sessionEntryWindowFactSelections = sessionEntryWindowColumns.map(
   (column) => `session_windows.${column} as window_${column}` as SessionEntryWindowFactSelection,
 );
 
-export function selectSessionEntryWindowFacts(database: Pick<OAgentDatabase, "db">) {
-  return getNodeSqliteKysely<OAgentKyselyDatabase>(database.db)
+export function selectSessionEntryWindowFacts(database: Pick<AurotroneAgentDatabase, "db">) {
+  return getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
     .selectFrom("session_windows")
     .select(sessionEntryWindowFactSelections)
     .as("entry_window");
@@ -74,7 +74,7 @@ export function prepareSessionEntryWindowRow<
   T extends Omit<SessionEntryWindowRow, "transcript_observed_at" | "transcript_updated_at">,
 >(params: {
   boundSessionRow: T;
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   entry: SessionEntry;
   previousEntry?: SessionEntry;
   retainOwner: boolean;
@@ -85,7 +85,7 @@ export function prepareSessionEntryWindowRow<
   postimage: SessionEntryWindowRow;
   changed: boolean;
 } {
-  const db = getNodeSqliteKysely<OAgentKyselyDatabase>(params.database.db);
+  const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(params.database.db);
   const actor = readSessionActorTransactionState(params.database, {
     sessionId: params.entry.sessionId,
   });

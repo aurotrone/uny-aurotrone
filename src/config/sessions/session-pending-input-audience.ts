@@ -1,8 +1,8 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expressionBuilder } from "kysely";
 import { jsonPathValue } from "../../infra/database-engine/json-values.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { parseSessionPendingInputMessage } from "./session-pending-input-value.js";
 import type { SessionPendingInput } from "./session-pending-input.types.js";
 
@@ -12,12 +12,12 @@ export function markParticipationRevokedMessageJson(messageJson: string): string
   const message = parseSessionPendingInputMessage(messageJson);
   return JSON.stringify({
     ...message,
-    __o: { ...asOptionalRecord(message["__o"]), participationRevoked: true },
+    __aurotrone: { ...asOptionalRecord(message["__aurotrone"]), participationRevoked: true },
   });
 }
 
 export function pendingInputAudienceEligibility(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   audience: PendingInputAudience,
 ) {
   const eb = expressionBuilder<Pick<DB, "session_pending_inputs">, "session_pending_inputs">();
@@ -25,13 +25,13 @@ export function pendingInputAudienceEligibility(
     jsonPathValue(
       database.db,
       eb.ref("message_json"),
-      eb.val("$.__o.requesterOrigin.operatorProfileId"),
+      eb.val("$.__aurotrone.requesterOrigin.operatorProfileId"),
     ),
     "=",
     audience.profileId,
   );
   const shared = eb(
-    jsonPathValue(database.db, eb.ref("message_json"), eb.val("$.__o.participationRevoked")),
+    jsonPathValue(database.db, eb.ref("message_json"), eb.val("$.__aurotrone.participationRevoked")),
     "is",
     null,
   );
@@ -44,7 +44,7 @@ export function isPendingInputVisibleToProfile(
   input: Pick<SessionPendingInput, "endCause" | "message">,
   profileId: string | undefined,
 ) {
-  const metadata = asOptionalRecord(input.message["__o"]);
+  const metadata = asOptionalRecord(input.message["__aurotrone"]);
   return (
     input.endCause !== "revoked" ||
     metadata?.participationRevoked !== true ||

@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
 import { requireDirectorySync, syncDirectorySync } from "../../infra/directory-durability.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
 import {
   hashSessionArchiveBytes,
   publishEncodedSessionTranscriptArchive,
@@ -27,11 +27,11 @@ import type { SessionDetachmentCandidate } from "./session-cold-storage-selectio
 import type { SessionEntry } from "./types.js";
 
 export function prepareColdDetachmentInWorker(
-  options: OAgentDatabaseOptions & { path: string },
+  options: AurotroneAgentDatabaseOptions & { path: string },
   candidate: SessionDetachmentCandidate,
   assertCurrent?: () => void,
 ) {
-  const opened = withOAgentDatabaseReadOnly(
+  const opened = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(database.db, () => {
         const selected = prepareArchivedSessionDetachment(
@@ -75,7 +75,7 @@ export function prepareColdDetachmentInWorker(
 export type PreparedColdDetachment = ReturnType<typeof prepareColdDetachmentInWorker>;
 
 export function detachArchivedSessionInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   storePath: string,
   candidate: SessionDetachmentCandidate,
   prepared: PreparedColdDetachment,
@@ -127,7 +127,7 @@ type DetachedSessionManifestInput = {
 };
 
 function buildDetachedSessionManifest(
-  database: Pick<OAgentDatabase, "db" | "agentId">,
+  database: Pick<AurotroneAgentDatabase, "db" | "agentId">,
   storePath: string,
   {
     entry,
@@ -208,7 +208,7 @@ function publishPreparedDetachedManifest(
 }
 
 export function publishDetachedSessionManifest(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   storePath: string,
   input: DetachedSessionManifestInput,
   authorize: () => void,

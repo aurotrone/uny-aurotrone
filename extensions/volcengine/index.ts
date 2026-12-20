@@ -1,10 +1,10 @@
-import { buildOpenAICompatibleProviderFamilyCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { readManifestProviderDefaultModelRef } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { ensureModelAllowlistEntry } from "o/plugin-sdk/provider-onboard";
+import { buildOpenAICompatibleProviderFamilyCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { readManifestProviderDefaultModelRef } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { ensureModelAllowlistEntry } from "aurotrone/plugin-sdk/provider-onboard";
 import { applyVolcengineToolSchemaCompat } from "./api.js";
 import { VOLCENGINE_PROVIDER_CATALOG } from "./models.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildVolcengineSpeechProvider } from "./speech-provider.js";
 
 const PROVIDER_ID = "volcengine";

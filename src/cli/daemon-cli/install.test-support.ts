@@ -89,7 +89,7 @@ vi.mock("../../commands/daemon-install-helpers.js", () => ({
 }));
 vi.mock("../../daemon/program-args.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../daemon/program-args.js")>()),
-  resolveOWrapperPath: async (value: string | undefined) => value?.trim() || undefined,
+  resolveAurotroneWrapperPath: async (value: string | undefined) => value?.trim() || undefined,
 }));
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),

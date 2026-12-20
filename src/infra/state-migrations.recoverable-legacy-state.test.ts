@@ -9,13 +9,13 @@ import { getAgentDir } from "../agents/config.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { writeFixtureTree as writeFiles } from "./fixture-tree.test-support.js";
 import { resolveSqliteDatabaseFilePaths } from "./sqlite-files.js";
 import {
@@ -41,11 +41,11 @@ const receiptName = ".legacy-agent-dir-migration.json";
 const agentConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
 
 const withAgentState = (
-  run: (state: OTestState) => Promise<void>,
+  run: (state: AurotroneTestState) => Promise<void>,
   layout?: "home" | "split",
-) => withOTestState({ label: "legacy-agent", agentEnv: "clear", layout }, run);
+) => withAurotroneTestState({ label: "legacy-agent", agentEnv: "clear", layout }, run);
 
-async function standaloneAgent(state: OTestState) {
+async function standaloneAgent(state: AurotroneTestState) {
   const legacyDir = state.statePath("agent");
   const canonicalDir = state.agentDir();
   await state.writeText("agent/bin/fd", "legacy binary");
@@ -127,7 +127,7 @@ afterEach(() => {
 it.each([false, true])(
   "keeps Discord cache cleanup advisory with retired state=%s",
   (retiredState) =>
-    withOTestState({ label: "discord-cache-cleanup" }, async ({ stateDir, env }) => {
+    withAurotroneTestState({ label: "discord-cache-cleanup" }, async ({ stateDir, env }) => {
       const discordDir = path.join(stateDir, "discord");
       const sourcePath = path.join(discordDir, "command-deploy-cache.json");
       const retiredPath = path.join(discordDir, "thread-bindings.json");
@@ -183,7 +183,7 @@ it.each([false, true])(
 );
 
 it("keeps a shared source blocked when another cleanup owner does not opt in", () =>
-  withOTestState({ label: "shared-cleanup-policy" }, async ({ stateDir }) => {
+  withAurotroneTestState({ label: "shared-cleanup-policy" }, async ({ stateDir }) => {
     const sourcePath = path.join(stateDir, "shared-cache.json");
     await fs.writeFile(sourcePath, "retained source");
     failUnlink(sourcePath, "synthetic shared cleanup failure");
@@ -218,12 +218,12 @@ it.each<{
   orphanSource?: boolean;
   copyFailure?: boolean;
 }>([
-  { relativeDatabase: "o-agent.sqlite", destination: "database" },
-  { relativeDatabase: "state/o.sqlite", destination: "database" },
+  { relativeDatabase: "aurotrone-agent.sqlite", destination: "database" },
+  { relativeDatabase: "state/aurotrone.sqlite", destination: "database" },
   { relativeDatabase: "cache.db", destination: "empty" },
   { relativeDatabase: "custom-store", destination: "wal" },
   { relativeDatabase: "sessions/transcripts.sqlite", destination: "empty", orphanSource: true },
-  { relativeDatabase: "o-agent.sqlite", destination: "empty", copyFailure: true },
+  { relativeDatabase: "aurotrone-agent.sqlite", destination: "empty", copyFailure: true },
 ])(
   "preserves SQLite families ($relativeDatabase, destination: $destination, copy failure: $copyFailure)",
   ({ relativeDatabase, destination, orphanSource, copyFailure }) =>
@@ -242,7 +242,7 @@ it.each<{
       if (copyFailure) {
         await fs.writeFile(failedBinary, "retained binary");
       }
-      const seed = openOAgentDatabase({
+      const seed = openAurotroneAgentDatabase({
         agentId: "main",
         env: state.env,
         path: state.statePath("seed.sqlite"),
@@ -265,7 +265,7 @@ it.each<{
           }
         }
       } finally {
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
       }
       const destinationFiles = () =>
         resolveSqliteDatabaseFilePaths(targetDatabase).map((file) =>
@@ -527,7 +527,7 @@ it.each([false, true])(
 );
 
 it("keeps conflict quarantines confined to state for an ancestor-symlink agent directory", () =>
-  withOTestState({ label: "agent-quarantine-boundary" }, async (state) => {
+  withAurotroneTestState({ label: "agent-quarantine-boundary" }, async (state) => {
     const outside = path.join(state.root, "external");
     const physicalTarget = path.join(outside, "agent");
     await writeFiles(physicalTarget, { "bin/rg": "current binary" });
@@ -554,7 +554,7 @@ it("keeps conflict quarantines confined to state for an ancestor-symlink agent d
   }));
 
 it("merges nested binaries, keeps destination bytes, and quarantines only conflicts once", () =>
-  withOTestState({ label: "legacy-agent-merge" }, async (state) => {
+  withAurotroneTestState({ label: "legacy-agent-merge" }, async (state) => {
     const binaries = { "bin/rg": "legacy", "bin/fd": "same", "bin/nested/tool": "missing" };
     await writeFiles(state.statePath("agent"), binaries);
     const expected = { ...binaries, "bin/rg": "current" };
@@ -583,7 +583,7 @@ it("merges nested binaries, keeps destination bytes, and quarantines only confli
   }));
 
 it("reports old quarantine artifacts without requiring a new legacy payload or deleting data", () =>
-  withOTestState({ label: "legacy-agent-quarantine" }, async (state) => {
+  withAurotroneTestState({ label: "legacy-agent-quarantine" }, async (state) => {
     const files = {
       "agent.legacy-1234/bin/rg": "preserved binary",
       "agents/main/agent.legacy-1234/bin/rg": "older layout binary",

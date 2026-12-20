@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { extractArchive } from "o/plugin-sdk/archive";
-import { readFileWithinRoot, removePathWithinRoot } from "o/plugin-sdk/file-access-runtime";
+import { extractArchive } from "aurotrone/plugin-sdk/archive";
+import { readFileWithinRoot, removePathWithinRoot } from "aurotrone/plugin-sdk/file-access-runtime";
 import { DIR_FETCH_ARCHIVE_POLICY } from "../shared/dir-fetch-archive.js";
 import { skillSourceArchive } from "../shared/workspace-skill-source.js";
 
@@ -17,7 +17,7 @@ export async function retireSkillSource(workspace: string, source: unknown) {
 
 export async function prepareSkillSource(workspace: string, source: unknown) {
   const archive = skillSourceArchive(workspace, source);
-  const uploadRoot = path.join(os.homedir(), ".cache/o/skill-installs");
+  const uploadRoot = path.join(os.homedir(), ".cache/aurotrone/skill-installs");
   await fs.mkdir(uploadRoot, { recursive: true, mode: 0o700 });
   const extractedRoot = await fs.mkdtemp(path.join(uploadRoot, "node-"));
   const privateArchive = `${extractedRoot}.tgz`;

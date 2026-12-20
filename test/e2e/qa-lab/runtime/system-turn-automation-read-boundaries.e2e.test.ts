@@ -173,10 +173,10 @@ it(
   "serves a non-admin automation notice only its own reads at the final effect",
   { timeout: 240_000 },
   async ({ signal, onTestFinished }) => {
-    const home = tempDirs.make("o-system-turn-read-boundaries-");
-    const stateDir = path.join(home, ".o");
+    const home = tempDirs.make("aurotrone-system-turn-read-boundaries-");
+    const stateDir = path.join(home, ".aurotrone");
     const workspaceDir = path.join(home, "workspace");
-    const configPath = path.join(stateDir, "o.json");
+    const configPath = path.join(stateDir, "aurotrone.json");
     await Promise.all([
       fs.mkdir(stateDir, { recursive: true, mode: 0o700 }),
       fs.mkdir(workspaceDir, { recursive: true }),

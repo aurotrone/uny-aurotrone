@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveProviderDisplayName } from "./provider-display-name.js";
 
 const readers = vi.hoisted(() => ({
-  current: vi.fn<(params?: { config?: OConfig }) => unknown>(),
+  current: vi.fn<(params?: { config?: AurotroneConfig }) => unknown>(),
   discover: vi.fn(() => {
     throw new Error("discovery unavailable");
   }),
@@ -41,7 +41,7 @@ it("names bundled providers without discovery, even when metadata cannot load", 
 });
 
 it("honors explicit configuration before published config and chooses matching metadata", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     models: {
       providers: {
         openrouter: { models: [], baseUrl: "https://example.test", name: "Team router" },

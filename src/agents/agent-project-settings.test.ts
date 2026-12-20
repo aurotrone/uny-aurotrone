@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -36,7 +36,7 @@ const bundleSnapshot = (rootDir: string, id: string) =>
   });
 
 async function createSettingsWorkspace() {
-  const baseDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-agent-settings-"));
+  const baseDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-settings-"));
   const cwd = path.join(baseDir, "workspace");
   const agentDir = path.join(baseDir, "agent");
   await fs.mkdir(path.join(cwd, ".aurotrone"), { recursive: true });
@@ -262,7 +262,7 @@ describe("createPreparedEmbeddedAgentSettingsManager", () => {
 
   it.each(["published", "scoped"])("refreshes %s config policy", async (mode) => {
     await using params = await createSettingsWorkspace();
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     await writeJson(params.globalPath, { shellCommandPrefix: "global" });
     await writeJson(params.projectPath, { shellCommandPrefix: "project" });
     try {

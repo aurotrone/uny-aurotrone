@@ -5,11 +5,11 @@ import {
   type ImageGenerationOutputFormat,
   type ImageGenerationProvider,
   type ImageGenerationRequest,
-} from "o/plugin-sdk/image-generation";
-import { resolveGeneratedImageDownloadMaxBytes } from "o/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
-import type { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { postJsonResponse } from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/image-generation";
+import { resolveGeneratedImageDownloadMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+import type { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { postJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import { resolveMinimaxMediaRequestConfig } from "./media-provider-runtime.js";
 
 const DEFAULT_MINIMAX_IMAGE_BASE_URL = "https://api.minimax.io";

@@ -12,8 +12,8 @@ export const SQLITE_PRIMITIVE_OWNERS: readonly string[] = [
   "src/state/state-upgrade.ts",
 ];
 export const SQLITE_PHYSICAL_LAYOUT_OWNERS: readonly string[] = [
-  "src/state/o-agent-schema.sql",
-  "src/state/o-state-schema.sql",
+  "src/state/aurotrone-agent-schema.sql",
+  "src/state/aurotrone-state-schema.sql",
   "packages/memory-host-sdk/src/memory-entry-origins.ts",
   "src/state/sqlite-table-layout-migration.ts",
 ];
@@ -46,7 +46,7 @@ const constructs: readonly Construct[] = [
   ],
   ["temp-schema", "design", /\b(?:create\s+(?:temp|temporary)\b|temp\s*\.)/giu],
   ["rowid", "design", /\b(?:rowid|_rowid_)\b/giu],
-  ["custom-function", "design", /\bo_\w+\s*\(/giu],
+  ["custom-function", "design", /\baurotrone_\w+\s*\(/giu],
   ["glob", "design", /\bglob\b/giu],
   ["indexed-by", "design", /\bindexed\s+by\b/giu],
   ["attach", "design", /\battach\b/giu],

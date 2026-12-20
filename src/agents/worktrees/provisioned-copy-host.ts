@@ -78,7 +78,7 @@ async function runCopyInWorker(
     ]),
   ];
   const runtime = resolveGlobalSingleton<Runtime>(
-    Symbol.for("o.worktreeProvisionCopies"),
+    Symbol.for("aurotrone.worktreeProvisionCopies"),
     () => ({}),
     (owned) => {
       owned.closing ??= (owned.pool?.close() ?? Promise.resolve()).then(() => {

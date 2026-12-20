@@ -28,7 +28,7 @@ import type {
   ClaudeCliProjectEntry,
   ClaudeHistoryEntryVisitor,
 } from "./cli-session-history.claude.types.js";
-import { attachOTranscriptMeta } from "./session-transcript-entry-message.js";
+import { attachAurotroneTranscriptMeta } from "./session-transcript-entry-message.js";
 
 const CLAUDE_CLI_PROVIDER = "claude-cli";
 
@@ -399,7 +399,7 @@ export function parseClaudeCliHistoryEntry(
         ? "cli_harness_context"
         : internalSourceTool;
     const provenance = sourceTool ? { kind: "internal_system", sourceTool } : undefined;
-    return attachOTranscriptMeta(
+    return attachAurotroneTranscriptMeta(
       {
         role: "user",
         content,
@@ -412,7 +412,7 @@ export function parseClaudeCliHistoryEntry(
   }
 
   const usage = resolveClaudeCliUsage(entry.message.usage);
-  return attachOTranscriptMeta(
+  return attachAurotroneTranscriptMeta(
     {
       role: "assistant",
       content,

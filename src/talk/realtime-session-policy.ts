@@ -1,6 +1,6 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { asBoolean } from "../utils/boolean.js";
 import {
   normalizeSupportedRealtimeVoiceActivationName,
@@ -34,7 +34,7 @@ export function resolveRealtimeVoiceSessionPolicy(params: {
   configuredConsultPolicy: "auto" | "always" | undefined;
   requireWakeName: boolean | undefined;
   configuredWakeNames: string[] | undefined;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): RealtimeVoiceSessionPolicy {
   const handlesAgentConsult = params.capabilities?.handlesAgentConsult === true;

@@ -4,9 +4,9 @@ import { expect, it, vi } from "vitest";
 import { prepareRuntimeSkillEntries as resolveEntries } from "../../agents/embedded-agent-runner/skills-prompt.js";
 import { createDeferredCore as deferred } from "../../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  closeOStateDatabaseByPathAsync as closeDatabaseAt,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  closeAurotroneStateDatabaseByPathAsync as closeDatabaseAt,
+} from "../../state/aurotrone-state-db.js";
 import { expectNoMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { useSkillLibraryFixture } from "../library/service.test-support.js";
 import * as loader from "../loading/workspace-skill-loader.js";
@@ -89,7 +89,7 @@ it.each(["root", "pins", "admission", "warm"] as const)("captures %s context", a
       ownerProfileId: null,
     });
   } else {
-    await closeDatabaseAt(path.join(f.root, "state", "o.sqlite"));
+    await closeDatabaseAt(path.join(f.root, "state", "aurotrone.sqlite"));
   }
   gate.resolve();
   const invalidated = change === "admission" || change === "warm";
@@ -100,5 +100,5 @@ it.each(["root", "pins", "admission", "warm"] as const)("captures %s context", a
   f.check(entries);
   expect(entries[0]?.skill.filePath.startsWith(`${f.root}${path.sep}`)).toBe(true);
   expect(await result.loadSkillEntries()).toBe(entries);
-  expect(fs.existsSync(path.join(otherRoot, "state", "o.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(otherRoot, "state", "aurotrone.sqlite"))).toBe(false);
 });

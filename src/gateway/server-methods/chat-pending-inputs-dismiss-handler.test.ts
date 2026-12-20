@@ -7,8 +7,8 @@ import {
   stageSessionPendingInput,
   type SessionPendingInputReceipt,
 } from "../../config/sessions/session-accessor.pending-inputs.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 import { chatRpc } from "./chat-rpc-fixture.test-support.js";
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 async function fixture() {
-  const cfg: OConfig = rolePolicyConfig();
+  const cfg: AurotroneConfig = rolePolicyConfig();
   setRuntimeConfigSnapshot(cfg);
   const client = roleClient("write", "dismiss-owner");
   await upsertSessionEntryCore(scope, {
@@ -56,7 +56,7 @@ async function fixture() {
           idempotencyKey: `${runId}:user`,
           ...(authorId
             ? {
-                __o: {
+                __aurotrone: {
                   requesterOrigin: { sessionKey: scope.sessionKey, operatorProfileId: authorId },
                   participationRevoked: true,
                 },
@@ -105,7 +105,7 @@ async function fixture() {
 }
 
 async function withDismissTest(run: (f: Awaited<ReturnType<typeof fixture>>) => Promise<void>) {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const f = await fixture();
     try {
       await run(f);

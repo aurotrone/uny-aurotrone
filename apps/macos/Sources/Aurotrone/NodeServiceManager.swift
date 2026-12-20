@@ -35,7 +35,7 @@ enum NodeServiceManager {
         profile: AppProfile = .current) -> GatewayLaunchAgentManager.InstalledServiceCLI?
     {
         guard !self.skipUnderProfile(profile, action: "inspect") else { return nil }
-        let directory = OPaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
+        let directory = AurotronePaths.stateDirURL.appendingPathComponent("service-env", isDirectory: true)
         let environmentFile = directory.appendingPathComponent("\(nodeLaunchdLabel).env")
         let wrapper = directory.appendingPathComponent("\(nodeLaunchdLabel)-env-wrapper.sh")
         guard let cli = GatewayLaunchAgentManager.captureServiceCLI(
@@ -111,7 +111,7 @@ extension NodeServiceManager {
     }
 
     static func serviceCommand(_ action: String) async -> [String] {
-        await CommandResolver.localAurotroneCommand(
+        await CommandResolver.localOpenauroCommand(
             subcommand: "node",
             extraArgs: [action, "--json"])
     }

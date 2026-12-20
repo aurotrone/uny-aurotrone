@@ -1,4 +1,4 @@
-import type { OPluginServiceContext } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createCodexAppServerConnectionHealthService } from "./connection-health.js";
 import { createClientHarness } from "./test-support.js";
@@ -89,9 +89,9 @@ async function createService(
     appServer: { transport: "websocket", url: "ws://127.0.0.1:39175" },
   },
 ) {
-  const ctx: OPluginServiceContext = {
+  const ctx: AurotronePluginServiceContext = {
     config: {},
-    stateDir: "/tmp/o-codex-connection-health-test",
+    stateDir: "/tmp/aurotrone-codex-connection-health-test",
     logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
   };
   const service = createCodexAppServerConnectionHealthService({

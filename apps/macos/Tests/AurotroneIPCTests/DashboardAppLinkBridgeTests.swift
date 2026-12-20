@@ -45,11 +45,11 @@ struct DashboardAppLinkBridgeTests {
         try await DashboardTestWait.document(controller, "app-link document")
         #expect(controller.canDeliverNativeCommands)
         let pageHasHandler = try await controller.webView.callAsyncJavaScript(
-            "return typeof window.webkit.messageHandlers.oAppLink !== 'undefined';",
+            "return typeof window.webkit.messageHandlers.aurotroneAppLink !== 'undefined';",
             in: nil, contentWorld: .page) as? Bool
         #expect(pageHasHandler == false)
         let isolatedHasHandler = try await controller.webView.callAsyncJavaScript(
-            "return typeof window.webkit.messageHandlers.oAppLink !== 'undefined';",
+            "return typeof window.webkit.messageHandlers.aurotroneAppLink !== 'undefined';",
             in: nil, contentWorld: DashboardAppLinkMessageHandler.world) as? Bool
         #expect(isolatedHasHandler == true)
 

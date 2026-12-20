@@ -6,18 +6,18 @@ import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-
 import { normalizeConversationPeerId } from "../../routing/conversation-ref.js";
 import { isSubagentSessionKey } from "../../sessions/session-key-utils.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
-import { getOAgentDatabaseIfOpen } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
-import type { AgentDatabaseOperations } from "../../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AgentDatabaseOperations } from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { retainConversationBindingFacts } from "./conversation-binding-facts.js";
 import type { ConversationIdentity } from "./conversation-identity.js";
 import {
@@ -58,7 +58,7 @@ export type PreparedConversationRegistryScope = {
 
 export async function prepareConversationRegistryScope(params: {
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
 }): Promise<PreparedConversationRegistryScope> {
   const input = {
     agentId: params.agentId,
@@ -91,7 +91,7 @@ function withConversationRead<T>(
   const storePath = path.resolve(
     input.storePath ?? resolveSessionStorePathCore(undefined, { agentId: input.agentId, env }),
   );
-  const context = captureOStateReadWorkerContext({ env });
+  const context = captureAurotroneStateReadWorkerContext({ env });
   return withSessionStoreReaderInWorker(
     { agentId: input.agentId, storePath, env },
     async (owner) => {
@@ -226,7 +226,7 @@ export function pinConversationDatabaseScope(input: ConversationRegistryScope) {
     input.databaseAgentId && input.storePath
       ? { agentId: input.databaseAgentId, path: input.storePath, env }
       : toDatabaseOptions(resolveSqliteReadScope({ ...input, env }));
-  const storePath = resolveOAgentSqlitePath(options);
+  const storePath = resolveAurotroneAgentSqlitePath(options);
   return {
     options: { ...options, path: storePath },
     scope: { ...input, databaseAgentId: options.agentId, storePath, env },
@@ -264,13 +264,13 @@ function selectConversationRows(
     ...(scope.storePath ? { storePath: scope.storePath } : {}),
   });
   const databaseOptions = toDatabaseOptions(resolved);
-  const readRows = (database: OAgentReadOnlyDatabase): ConversationRecord[] =>
+  const readRows = (database: AurotroneAgentReadOnlyDatabase): ConversationRecord[] =>
     selectConversationRowsFromDatabase(database, options);
-  const held = getOAgentDatabaseIfOpen(databaseOptions);
+  const held = getAurotroneAgentDatabaseIfOpen(databaseOptions);
   if (held?.db.isTransaction) {
     return readRows(held);
   }
-  const read = withOAgentDatabaseReadOnly(readRows, databaseOptions);
+  const read = withAurotroneAgentDatabaseReadOnly(readRows, databaseOptions);
   return read.found ? read.value : [];
 }
 
@@ -365,12 +365,12 @@ export async function registerConversationAddresses(
       });
     },
   };
-  const captured = captureOAgentDatabaseExecutionAsync(options).then(
+  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
     (execution) => ok(execution),
     (error: unknown) => err<never, unknown>(error),
   );
   try {
-    return await runOAgentWorkerWrite(options, async () => {
+    return await runAurotroneAgentWorkerWrite(options, async () => {
       const acquired = await captured;
       if (!acquired.ok) {
         throw acquired.error;
@@ -451,14 +451,14 @@ export async function withConversationAuthority<T>(
     return await select(facts)();
   }
   const { options } = pinConversationDatabaseScope(scope);
-  const captured = captureOAgentDatabaseExecutionAsync(options).then(
+  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
     (execution) => ok(execution),
     (error: unknown) => err<never, unknown>(error),
   );
   let consumed: Promise<{ ok: true; value: T } | { ok: false; error: unknown }> | undefined;
   try {
     try {
-      await runOAgentWorkerWrite(options, async () => {
+      await runAurotroneAgentWorkerWrite(options, async () => {
         const acquired = await captured;
         if (!acquired.ok) {
           throw acquired.error;

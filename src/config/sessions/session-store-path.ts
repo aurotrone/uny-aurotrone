@@ -10,7 +10,7 @@ import {
 } from "../../infra/system-event-ownership.js";
 import { parseAgentSessionKey, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
 import { readRuntimeConfig as getRuntimeConfig } from "../runtime-snapshot.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   resolveExplicitSessionStorePathForScope,
   resolveSessionStorePathCore,
@@ -24,7 +24,7 @@ import {
 
 export function resolvePhysicalSessionStorePath(
   scope: SessionStorePathScope,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): string {
   const agentId = scope.agentId ?? resolveAgentIdFromSessionKey(scope.sessionKey);
   return resolveIdentityPathViaExistingAncestorSync(
@@ -37,7 +37,7 @@ export function resolvePhysicalSessionStorePath(
 
 export async function preparePhysicalSessionStorePath(
   scope: SessionStorePathScope,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): Promise<string> {
   const agentId = scope.agentId ?? resolveAgentIdFromSessionKey(scope.sessionKey);
   const storePath = resolveSessionStorePathForScope(scope, cfg);
@@ -49,7 +49,7 @@ export async function preparePhysicalSessionStorePath(
   return resolveIdentityPathViaExistingAncestor(target.path);
 }
 
-export function publishSystemEventStoreConfig(cfg: OConfig): void {
+export function publishSystemEventStoreConfig(cfg: AurotroneConfig): void {
   const env = { ...process.env };
   const paths = new Map<string, string>();
   const resolve = (sessionKey: string, owner?: string) => {
@@ -139,7 +139,7 @@ export async function prepareSessionWatcherStorePaths(
 
 export function resolveSessionStorePathForScope(
   scope: SessionStorePathScope,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): string {
   const explicitStorePath = resolveExplicitSessionStorePathForScope(scope);
   if (explicitStorePath) {

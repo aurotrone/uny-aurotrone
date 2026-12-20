@@ -1,23 +1,23 @@
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
-import { ensureStatePostgresFragment } from "./o-state-db-engine.js";
+import { ensureStatePostgresFragment } from "./aurotrone-state-db-engine.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
-import { getOStateFeatureSchemaSql } from "./o-state-feature-schema.js";
-import { withPostgresSchemaAdmissionRetry } from "./o-state-postgres-admission.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
+import { getAurotroneStateFeatureSchemaSql } from "./aurotrone-state-feature-schema.js";
+import { withPostgresSchemaAdmissionRetry } from "./aurotrone-state-postgres-admission.js";
 
-export function createOStateSchemaEnsurer(params: {
+export function createAurotroneStateSchemaEnsurer(params: {
   table: string;
   additionalTables?: readonly string[];
   indexes?: readonly string[];
   endMarker?: string;
   operationLabel: string;
-}): (options?: OStateDatabaseOptions) => void {
-  const schema = getOStateFeatureSchemaSql(params.table, {
+}): (options?: AurotroneStateDatabaseOptions) => void {
+  const schema = getAurotroneStateFeatureSchemaSql(params.table, {
     endMarker: params.endMarker ?? "\n) STRICT;\n",
     errorMessage: `Canonical state schema markers are missing for ${params.table}`,
   });
@@ -26,9 +26,9 @@ export function createOStateSchemaEnsurer(params: {
     indexes: params.indexes,
   });
   return (options = {}) => {
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const runWrite = (install: (database: EngineConnection) => void) =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db: txDb }) => {
           if (isPostgresSqlConnection(txDb)) {
             ensureStatePostgresFragment(txDb, params.table);

@@ -184,7 +184,7 @@ export async function postSessionGitHubProjectItem(
             admitted.requester.snapshot.actor.kind === "operator"
               ? admitted.requester.snapshot.actor.profileId
               : undefined,
-            admitted.requester.snapshot.oIdPrincipal,
+            admitted.requester.snapshot.aurotroneIdPrincipal,
           ),
           { fresh: true },
         ))

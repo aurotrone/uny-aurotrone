@@ -1,6 +1,6 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewayRequestRejected
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job

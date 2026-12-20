@@ -21,8 +21,8 @@ import { EventEmitter, once } from "node:events";
 import { IncomingMessage } from "node:http";
 import { createConnection, Socket } from "node:net";
 import { buffer as readBody } from "node:stream/consumers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { CODEX_INFERENCE_GENERATION_KEY } from "./inference-context.js";
 

@@ -20,8 +20,8 @@ afterEach(() => {
 const owner = {
   schemaVersion: 1,
   owner: "macos-app",
-  displayName: "O.app",
-  updateHint: "Update O.app to update this Gateway.",
+  displayName: "Aurotrone.app",
+  updateHint: "Update Aurotrone.app to update this Gateway.",
 };
 
 it.each([
@@ -35,9 +35,9 @@ it.each([
 ])(
   "discovers $owner ownership before any Git, package manager, or registry probe",
   async (installOwner) => {
-    const root = tempDirs.make("o-install-owner-");
+    const root = tempDirs.make("aurotrone-install-owner-");
     await fs.writeFile(
-      path.join(root, "o-install-owner.json"),
+      path.join(root, "aurotrone-install-owner.json"),
       JSON.stringify(installOwner),
     );
     const command = vi
@@ -72,9 +72,9 @@ it.each([
   ["null", "null"],
   ["absent marker", undefined],
 ])("ignores %s, warning only for invalid markers", async (_label, content) => {
-  const root = tempDirs.make("o-install-owner-invalid-");
+  const root = tempDirs.make("aurotrone-install-owner-invalid-");
   if (content !== undefined) {
-    await fs.writeFile(path.join(root, "o-install-owner.json"), content);
+    await fs.writeFile(path.join(root, "aurotrone-install-owner.json"), content);
   }
   expect(await readInstallOwner(root)).toBeNull();
   if (content === undefined) {

@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import * as undici from "undici";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBraveWebSearchProvider } from "./brave-web-search-provider.js";
@@ -38,13 +38,13 @@ vi.mock("node:dns/promises", async (importOriginal) => {
 });
 
 // mock-isolation: Capture diagnostics without creating process-global log sinks.
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   createSubsystemLogger: () => ({ info: loggerInfoMock }),
 }));
 
 afterAll(() => {
   vi.doUnmock("node:dns/promises");
-  vi.doUnmock("o/plugin-sdk/runtime-env");
+  vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
   vi.resetModules();
 });
 
@@ -104,7 +104,7 @@ it.each([
   [{}, { ui_lang: "en" }, "invalid_ui_lang"],
 ] as const)("rejects invalid search: %j %j", async (config, args, error) => {
   const result = await createBraveTool(config).execute({ query: "invalid search", ...args });
-  expect(result).toMatchObject({ error, docs: "https://docs.o.ai/tools/web" });
+  expect(result).toMatchObject({ error, docs: "https://docs.aurotrone.ai/tools/web" });
   expect(mockFetch).not.toHaveBeenCalled();
 });
 

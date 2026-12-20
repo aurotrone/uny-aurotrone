@@ -7,7 +7,7 @@ import { resolveNativeModelPrimary } from "../agents/agent-scope-config.js";
 import { resolveDefaultModelForAgent } from "../agents/model-selection-config.js";
 import { resolveConfiguredModelFallbacks } from "../agents/model-selection-resolve.js";
 import { resolveAgentModelTimeoutMsValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   getImageGenerationProvider,
@@ -49,7 +49,7 @@ type ImageGenerationRuntimeDeps = {
 export type { GenerateImageParams, GenerateImageRuntimeResult } from "./runtime-types.js";
 
 export function listRuntimeImageGenerationProviders(
-  params?: { config?: OConfig },
+  params?: { config?: AurotroneConfig },
   deps: ImageGenerationRuntimeDeps = {},
 ) {
   return (deps.listProviders ?? listImageGenerationProviders)(params?.config);

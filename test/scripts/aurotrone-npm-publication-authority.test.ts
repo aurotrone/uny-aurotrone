@@ -11,8 +11,8 @@ import { candidatePublicationFixture } from "./candidate-publication.test-suppor
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const publishStep = parse(
-  readFileSync(".github/workflows/o-npm-release.yml", "utf8"),
-).jobs.publish_o_npm.steps.find((step: { name: string }) => step.name === "Publish");
+  readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8"),
+).jobs.publish_aurotrone_npm.steps.find((step: { name: string }) => step.name === "Publish");
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const packageNames = [
   "@aurotrone/ai",
@@ -48,7 +48,7 @@ async function fixture() {
   }
   json("preflight-tarball/preflight-manifest.json", { corePackageTarballs: tarballs.slice(0, 3) });
   json("full-release-validation/full-release-validation-manifest.json", f.manifest);
-  write("scripts/o-npm-publish.sh", "echo CANDIDATE_PUBLISHER_EXECUTED >&2; exit 99\n");
+  write("scripts/aurotrone-npm-publish.sh", "echo CANDIDATE_PUBLISHER_EXECUTED >&2; exit 99\n");
   write(
     "scripts/npm-preflight-tooling-identity.mjs",
     "throw new Error('CANDIDATE_GUARD_EXECUTED');\n",
@@ -91,7 +91,7 @@ async function fixture() {
   api["actions/runs/99"] = {
     ...f.admission.run,
     id: 99,
-    path: ".github/workflows/o-release-publish.yml",
+    path: ".github/workflows/aurotrone-release-publish.yml",
     status: "in_progress",
     conclusion: null,
   };
@@ -164,7 +164,7 @@ if (process.argv[1] === root + '/bin/npm') {
   save(state);
   process.exit(0);
 }
-if (process.argv[1]?.endsWith('/o-npm-extended-stable-release.mjs') && process.argv[2] === 'publish-plan') {
+if (process.argv[1]?.endsWith('/aurotrone-npm-extended-stable-release.mjs') && process.argv[2] === 'publish-plan') {
   const state = readState();
   if (state.revokeAtPreparation) { state.revoked = true; save(state); }
 }

@@ -4,10 +4,10 @@ import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { fetchWithSsrFGuard, type GuardedFetchResult } from "../infra/net/fetch-guard.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createODatabaseMaintenanceScope,
-  type ODatabaseMaintenanceScope,
-} from "../state/o-state-db-async-lifecycle.js";
-import type { OStateWorkerLease } from "../state/o-state-worker-store.js";
+  createAurotroneDatabaseMaintenanceScope,
+  type AurotroneDatabaseMaintenanceScope,
+} from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateWorkerLease } from "../state/aurotrone-state-worker-store.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { withDeferredDebugProxyCapture } from "./runtime-deferral.js";
 import {
@@ -20,26 +20,26 @@ import {
 } from "./runtime.js";
 
 const control = vi.hoisted(() => ({
-  scope: undefined as ODatabaseMaintenanceScope | undefined,
+  scope: undefined as AurotroneDatabaseMaintenanceScope | undefined,
 }));
 const captureUrl = "https://synthetic.invalid/capture";
 
 const createWorkerLease = vi.hoisted(() =>
-  vi.fn<typeof import("../state/o-state-worker-store.js").createOStateWorkerLease>(),
+  vi.fn<typeof import("../state/aurotrone-state-worker-store.js").createAurotroneStateWorkerLease>(),
 );
 
-vi.mock("../state/o-state-worker-store.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-worker-store.js")>()),
-  createOStateWorkerLease: createWorkerLease,
+vi.mock("../state/aurotrone-state-worker-store.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-worker-store.js")>()),
+  createAurotroneStateWorkerLease: createWorkerLease,
 }));
 
-vi.mock("../state/o-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-async-lifecycle.js")>()),
-  getODatabaseMaintenanceScope: () => control.scope,
+vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
+  getAurotroneDatabaseMaintenanceScope: () => control.scope,
 }));
 
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: () => ({
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: () => ({
     admission: {
       coordinationKey: "synthetic",
       databasePath: "/synthetic/state.sqlite",
@@ -58,9 +58,9 @@ afterEach(() => {
 });
 
 function stubWorker(ready?: Promise<void>, acquired?: () => void) {
-  const committed = vi.fn<OStateWorkerLease["execute"]>().mockResolvedValue(undefined);
+  const committed = vi.fn<AurotroneStateWorkerLease["execute"]>().mockResolvedValue(undefined);
   createWorkerLease.mockImplementation((_context, finalize) => {
-    const scope: Pick<OStateWorkerLease, "execute"> = {
+    const scope: Pick<AurotroneStateWorkerLease, "execute"> = {
       execute: ready
         ? (command, options) => ready.then(() => committed(command, options))
         : committed,
@@ -133,7 +133,7 @@ it.each([
       });
     } else {
       initializeDebugProxyCapture("fixture", settings, deps);
-      control.scope = createODatabaseMaintenanceScope();
+      control.scope = createAurotroneDatabaseMaintenanceScope();
       vi.spyOn(control.scope, "assertAdmission").mockImplementation(() => {
         if (refuse) {
           throw failure;
@@ -202,7 +202,7 @@ function stubGuardedCaptureEnv(sessionId: string) {
 it("returns owner admission failure as an observed rejecting Promise", async () => {
   stubGuardedCaptureEnv("owner-admission");
   const admissionFailure = new Error("synthetic capture admission rejected");
-  control.scope = createODatabaseMaintenanceScope();
+  control.scope = createAurotroneDatabaseMaintenanceScope();
   vi.spyOn(control.scope, "assertAdmission").mockImplementation(() => {
     throw admissionFailure;
   });

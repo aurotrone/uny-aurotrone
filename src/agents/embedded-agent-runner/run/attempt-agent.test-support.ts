@@ -1,4 +1,4 @@
-import type { AssistantMessage, Model } from "o/plugin-sdk/llm";
+import type { AssistantMessage, Model } from "aurotrone/plugin-sdk/llm";
 import type { Agent } from "../../runtime/index.js";
 import { wrapToolDefinition } from "../../sessions/tools/tool-definition-wrapper.js";
 import { makeAgentAssistantMessage } from "../../test-helpers/agent-message-fixtures.js";

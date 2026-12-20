@@ -1,10 +1,10 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   ImageDescriptionRequest,
   StructuredExtractionRequest,
-} from "o/plugin-sdk/media-understanding";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/media-understanding";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCodexMediaUnderstandingProvider } from "./media-understanding-provider.js";
 import {
@@ -37,7 +37,7 @@ function expectBoundedThread(
   expect(requests[1]?.[1]).toEqual({
     model: "gpt-5.4",
     modelProvider: "openai",
-    cwd: "/tmp/o-agent",
+    cwd: "/tmp/aurotrone-agent",
     approvalPolicy: "on-request",
     sandbox: "read-only",
     serviceName: "Aurotrone",
@@ -99,7 +99,7 @@ function imageRequest(overrides: Partial<ImageDescriptionRequest> = {}): ImageDe
     model: "gpt-5.4",
     timeoutMs: 30_000,
     cfg: {},
-    agentDir: "/tmp/o-agent",
+    agentDir: "/tmp/aurotrone-agent",
     ...overrides,
   };
 }
@@ -212,7 +212,7 @@ describe("codex media understanding provider", () => {
     );
 
     expect(result).toEqual({ text: "A red square.", model: "gpt-5.4" });
-    expectStartup(cfg, "/tmp/o-agent");
+    expectStartup(cfg, "/tmp/aurotrone-agent");
     expect(clientFactory).toHaveBeenCalledWith(
       expect.objectContaining({
         authProfileStore: authStore,

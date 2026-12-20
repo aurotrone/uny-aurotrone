@@ -71,7 +71,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
     });
     try {
       await page.goto(controlUiSessionUrl(server.baseUrl, sessionKey));
-      const cards = page.locator("o-chat-aurohub-card");
+      const cards = page.locator("aurotrone-chat-aurohub-card");
       await expect.poll(() => cards.locator(".chat-aurohub-card__install").count()).toBe(2);
       const mounted = await cards.first().elementHandle();
       const connects = (await gateway.getRequests("connect")).length;
@@ -368,7 +368,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
       });
       try {
         await page.goto(server.baseUrl + "chat");
-        const surface = page.locator("o-chat-aurohub-card");
+        const surface = page.locator("aurotrone-chat-aurohub-card");
         const status = surface.locator(".chat-aurohub-card__status");
         await surface.getByRole("button", { name: state.action, exact: true }).waitFor();
         await expect.poll(() => status.textContent()).toBe(state.status);
@@ -829,7 +829,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
       process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("chat-plugin-install-transitions")
         : undefined;
-    const surface = page.locator("o-chat-aurohub-card");
+    const surface = page.locator("aurotrone-chat-aurohub-card");
     const capture = async (name: string) => {
       if (!artifacts) {
         return;
@@ -1032,7 +1032,7 @@ describeControlUiE2e("Chat plugin installation status", () => {
       process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("chat-plugin-auth-transitions")
         : undefined;
-    const surface = page.locator("o-chat-aurohub-card");
+    const surface = page.locator("aurotrone-chat-aurohub-card");
     const capture = async (name: string) => {
       if (!artifacts) {
         return;

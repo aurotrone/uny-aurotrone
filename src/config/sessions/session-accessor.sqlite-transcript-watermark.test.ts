@@ -4,16 +4,16 @@ import { getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteDeferredTransactionSync } from "../../infra/sqlite-transaction.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.js";
 import {
   appendTranscriptEvent,
@@ -55,7 +55,7 @@ function rawPage(target: Parameters<typeof readTranscriptRawDelta>[0]) {
 }
 
 function trackQueries(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   matches: (sql: string) => boolean,
 ) {
   const queries = trackSqliteStatementExecutions(
@@ -68,7 +68,7 @@ function trackQueries(
 }
 
 function compiledQueries(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   matches: (sql: string) => boolean,
 ) {
   const compile = vi.spyOn(getNodeSqliteKysely(database.db).getExecutor(), "compileQuery");
@@ -101,7 +101,7 @@ function writeGeneration(
     .run(generation, sessionId);
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 const cleanup: Array<() => void> = [];
 const scope = (sessionId: string) => ({
   agentId: "main",
@@ -111,7 +111,7 @@ const scope = (sessionId: string) => ({
 });
 
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
   await captureRuntimeConfigAsyncReader()();
   for (const [sessionId, count] of [
     ["first", 1],
@@ -154,7 +154,7 @@ it("binds each session again after appends, rewrites, and missing-session reads"
 
 it("shares projection facts until a native write changes their snapshot", () => {
   const target = scope("first");
-  const database = openOAgentDatabase(target);
+  const database = openAurotroneAgentDatabase(target);
   const resolved = resolveSqliteTranscriptReadScope(target);
   const reads = trackQueries(database, (sql) => sql.toLowerCase().startsWith("select"));
   runSqliteReadOperationSync(database.db, () =>
@@ -190,7 +190,7 @@ it("reads raw page watermarks once without recompiling tiny or empty reads", () 
     return page;
   });
   expect(pages.map((page) => page.events.length)).toEqual([1, 2]);
-  const database = openOAgentDatabase(scope("first"));
+  const database = openAurotroneAgentDatabase(scope("first"));
   const isVersionQuery = (sql: string) =>
     sql.includes('from "transcript_rewrite_watermarks"') ||
     (sql.includes('from "transcript_events"') && !sql.includes("event_json"));
@@ -243,11 +243,11 @@ it("keeps a raw empty frontier distinct from a missing transcript after replacem
 it.each([false, true])("keeps public reads committed through writer rollback=%s", (rollback) => {
   const target = scope("first");
   const before = readWatermark(target);
-  const database = openOAgentDatabase(target);
+  const database = openAurotroneAgentDatabase(target);
   const failure = new Error("rollback watermark generation");
   let generation = before.generation;
   const write = () =>
-    runOAgentWriteTransaction((writer) => {
+    runAurotroneAgentWriteTransaction((writer) => {
       generation = rotateGeneration(writer, target.sessionId);
       expect(readHot(writer, target.sessionId)).toEqual({
         ...before,
@@ -273,7 +273,7 @@ it.each([false, true])("keeps public reads committed through writer rollback=%s"
 
 it("reads hot and cold watermarks once while preserving a WAL snapshot and foreign commits", () => {
   const target = scope("second");
-  const database = openOAgentDatabase(target);
+  const database = openAurotroneAgentDatabase(target);
   const before = readWatermark(target);
   const peer = new (requireNodeSqlite().DatabaseSync)(database.path);
   const reads = trackQueries(database, (sql) =>
@@ -329,12 +329,12 @@ it("reads hot and cold watermarks once while preserving a WAL snapshot and forei
 
 it("prepares for the reopened native handle and rejects the closed one", async () => {
   const target = scope("first");
-  const database = openOAgentDatabase(target);
+  const database = openAurotroneAgentDatabase(target);
   const before = readWatermark(target);
-  await closeOAgentDatabaseByPathAsync(database.path, target.agentId);
+  await closeAurotroneAgentDatabaseByPathAsync(database.path, target.agentId);
   expect(database.db.isOpen).toBe(false);
   expect(() => readHot(database, target.sessionId)).toThrow();
-  const reopened = openOAgentDatabase(target);
+  const reopened = openAurotroneAgentDatabase(target);
   expect(Object.is(reopened.db, database.db)).toBe(false);
   const compiled = compiledQueries(reopened, isHotWatermarkQuery);
   expect(readWatermark(target)).toEqual(before);

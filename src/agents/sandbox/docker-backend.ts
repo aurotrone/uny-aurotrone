@@ -160,7 +160,7 @@ async function createContainerSandboxBackend(
             "sh",
             "-c",
             command.script,
-            "o-sandbox-fs",
+            "aurotrone-sandbox-fs",
             ...(command.args ?? []),
           ],
           {
@@ -430,7 +430,7 @@ async function createContainerSandboxBackend(
                       "/bin/sh",
                       "-c",
                       `${prepareGit}\nexport PATH="${gitBinDir}:$PATH"\nexec "$@"`,
-                      "o-agent-git",
+                      "aurotrone-agent-git",
                       ...input.command.argv,
                     ],
                   }

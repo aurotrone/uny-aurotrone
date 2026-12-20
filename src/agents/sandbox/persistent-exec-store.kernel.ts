@@ -9,8 +9,8 @@ import {
   readNamespacedStateLeaseProcessOwnerStatus,
   type NamespacedStateLeaseProcessOwner,
 } from "../../infra/state-lease-process-owner.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import type {
   SandboxPersistentExecMutationResult,
   SandboxPersistentExecPhase,

@@ -4,7 +4,7 @@ import path from "node:path";
 import { BedrockClient } from "@aws-sdk/client-bedrock";
 import { BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
 import { defaultProvider } from "@aws-sdk/credential-provider-node";
-import { useAutoCleanupTempDirTracker, withServer } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bedrockModel, streamEvents, stopEvent, userContext } from "./bedrock.test-support.js";
 import { loadBedrockControlPlaneSdk } from "./control-plane.js";

@@ -21,7 +21,7 @@ import {
   runWorkflowCommand,
 } from "./ci-workflow.test-support.js";
 
-const WORKFLOW = ".github/workflows/o-performance.yml";
+const WORKFLOW = ".github/workflows/aurotrone-performance.yml";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const posixIt = it.skipIf(process.platform === "win32");
 
@@ -95,7 +95,7 @@ function runCandidateTrustClassification({
   workflowSha: string;
 }) {
   const step = findStep("Classify performance candidate trust", "resolve_target");
-  const root = tempDirs.make("o-performance-candidate-trust-");
+  const root = tempDirs.make("aurotrone-performance-candidate-trust-");
   const output = join(root, "output");
   const result = runWorkflowCommand("bash", ["-c", step.run ?? ""], {
     env: {
@@ -143,7 +143,7 @@ describe("Aurotrone performance workflow", () => {
   });
 
   posixIt("admits only the mock lane for Gateway cold-turn calibration", () => {
-    const root = tempDirs.make("o-qa_lab-calibration-");
+    const root = tempDirs.make("aurotrone-qa_lab-calibration-");
     const mode = "gateway-cold-turn-calibration";
     const workflow = readWorkflow();
     const run = findStep("Run QA Lab performance");
@@ -945,7 +945,7 @@ describe("Aurotrone performance workflow", () => {
     ];
 
     for (const stage of stages) {
-      const root = tempDirs.make("o-performance-action-graph-");
+      const root = tempDirs.make("aurotrone-performance-action-graph-");
       const workspace = join(root, "candidate");
       const helper = join(root, "workflow");
       const candidateAction = join(workspace, ".github/actions/setup-pnpm-store-cache/action.yml");
@@ -1056,7 +1056,7 @@ describe("Aurotrone performance workflow", () => {
 
   it("queues all report publishers targeting the same branch across lanes and runs", () => {
     expect(readWorkflow().jobs?.publish?.concurrency).toEqual({
-      group: "o-performance-publish-aurogrit-reports-main",
+      group: "aurotrone-performance-publish-aurogrit-reports-main",
       "cancel-in-progress": false,
       queue: "max",
     });
@@ -1074,7 +1074,7 @@ describe("Aurotrone performance workflow", () => {
       "working-directory": "${{ steps.prepare.outputs.reports_root }}",
       "base-branch": "main",
       "head-branch":
-        "perf/o-${{ github.run_id }}-${{ steps.artifact.outputs.producer_attempt }}-${{ matrix.lane }}",
+        "perf/aurotrone-${{ github.run_id }}-${{ steps.artifact.outputs.producer_attempt }}-${{ matrix.lane }}",
       "generated-paths":
         "${{ steps.prepare.outputs.dest_rel }}\n${{ steps.prepare.outputs.latest_rel }}\n",
       "overlap-policy": "fail",
@@ -1134,7 +1134,7 @@ describe("Aurotrone performance workflow", () => {
     );
     expect(prepare.run).toContain('find "$input_root" -type f -name qa-performance.json');
     expect(prepare.run).toContain(
-      'source_path="${input_root}/o-performance-source-${GITHUB_RUN_ID}-${SOURCE_PRODUCER_ATTEMPT}/${LANE_ID}"',
+      'source_path="${input_root}/aurotrone-performance-source-${GITHUB_RUN_ID}-${SOURCE_PRODUCER_ATTEMPT}/${LANE_ID}"',
     );
     expect(prepare.run).toContain('run_slug="${GITHUB_RUN_ID}-${PRODUCER_ATTEMPT}"');
     expect(prepare.run).toContain('ls-tree --name-only HEAD -- "${dest_rel}/qa-performance.json"');
@@ -1144,7 +1144,7 @@ describe("Aurotrone performance workflow", () => {
     expect(prepare.run).toContain("contains a symlink or special file");
     expect(prepare.run).toContain("config core.hooksPath /dev/null");
     expect(prepare.run).toContain(
-      'remote add origin "https://github.com/o/aurogrit-reports.git"',
+      'remote add origin "https://github.com/aurotrone/aurogrit-reports.git"',
     );
     expect(publish.if).toContain("steps.prepare.outputs.already_published != 'true'");
     expect(readFileSync(WORKFLOW, "utf8")).not.toContain("https://x-access-token:");
@@ -1152,7 +1152,7 @@ describe("Aurotrone performance workflow", () => {
 
   it("reuses the producing artifact when only publisher jobs rerun", () => {
     const artifact = findStep("Resolve QA Lab artifact", "publish");
-    const root = mkdtempSync(join(realpathSync(tmpdir()), "o-artifact-resolver-"));
+    const root = mkdtempSync(join(realpathSync(tmpdir()), "aurotrone-artifact-resolver-"));
     const bin = join(root, "bin");
     const output = join(root, "output");
     mkdirSync(bin);
@@ -1161,7 +1161,7 @@ describe("Aurotrone performance workflow", () => {
       `#!/bin/sh
 printf '%s\\n' \
   '101	qa-performance-mock-provider-9001-1' \
-  '202	o-performance-source-9001-2' \
+  '202	aurotrone-performance-source-9001-2' \
   '303	qa-performance-mock-provider-9001-3'
 `,
     );
@@ -1173,7 +1173,7 @@ printf '%s\\n' \
           ...process.env,
           PATH: `${bin}:${process.env.PATH ?? ""}`,
           GITHUB_OUTPUT: output,
-          GITHUB_REPOSITORY: "o/o",
+          GITHUB_REPOSITORY: "aurotrone/aurotrone",
           GITHUB_RUN_ATTEMPT: "2",
           GITHUB_RUN_ID: "9001",
           LANE_ID: "mock-provider",
@@ -1257,7 +1257,7 @@ require("node:fs").writeFileSync(process.env.CAPTURE,JSON.stringify(process.argv
       { mode: 0o755 },
     );
     mkdirSync(join(root, "target/scripts"), { recursive: true });
-    writeFileSync(join(root, "target/scripts/o-performance-crabbox.sh"), "fixture runner\n");
+    writeFileSync(join(root, "target/scripts/aurotrone-performance-crabbox.sh"), "fixture runner\n");
     const run = findStep(entry.live ? "Run QA Lab performance" : "Run isolated QA Lab performance");
     const result = runWorkflowCommand("bash", ["-c", run.run ?? ""], {
       env: {
@@ -1296,9 +1296,9 @@ require("node:fs").writeFileSync(process.env.CAPTURE,JSON.stringify(process.argv
         "/bin/bash",
         "-c",
       ]);
-      expect(args[6]).toMatch(/^\/usr\/local\/libexec\/o-performance-[a-f0-9]{64}\.sh$/u);
+      expect(args[6]).toMatch(/^\/usr\/local\/libexec\/aurotrone-performance-[a-f0-9]{64}\.sh$/u);
       expect(args.slice(7, 9)).toEqual([
-        join(root, "target/scripts/o-performance-crabbox.sh"),
+        join(root, "target/scripts/aurotrone-performance-crabbox.sh"),
         args[6],
       ]);
       expect(args.slice(9)).toEqual([

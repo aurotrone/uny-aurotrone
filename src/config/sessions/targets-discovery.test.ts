@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import * as sessionDirs from "../../agents/session-dirs.js";
-import type { OConfig } from "../config.js";
+import type { AurotroneConfig } from "../config.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { resolveExistingAgentSessionStoreTargetsSync } from "./targets-discovery.native.js";
@@ -32,7 +32,7 @@ describe("resolveAgentSessionStoreTargetsSync", () => {
       await withTempHome(async (home) => {
         const customRoot = path.join(home, "custom-state");
         const storePaths = await createAgentSessionStores(customRoot, ["main", "codex"]);
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           ...createCustomRootCfg(customRoot, "main"),
           agents: { entries: { main: {}, codex: {} } },
         };
@@ -76,7 +76,7 @@ describe("resolveExistingAgentSessionStoreTargetsSync", () => {
       const storePath = path.join(home, "shared", "sessions.json");
       await fs.mkdir(path.dirname(storePath), { recursive: true });
       await fs.writeFile(storePath, "{}\n", "utf8");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         session: { store: storePath },
       };
@@ -106,7 +106,7 @@ describe("resolveExistingAgentSessionStoreTargetsSync", () => {
         }),
         "utf8",
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         session: { store: storePath },
       };
@@ -120,7 +120,7 @@ describe("resolveExistingAgentSessionStoreTargetsSync", () => {
   it("includes existing deterministic template targets outside discoverable agent roots", async () => {
     await withTempHome(async (home) => {
       const storeTemplate = path.join(home, "external-stores", "sessions-{agentId}.json");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         session: { store: storeTemplate },
       };
@@ -198,7 +198,7 @@ describe("resolveAllAgentSessionStoreTargetsSync", () => {
       const stateDir = path.join(home, ".aurotrone");
       const storePaths = await createAgentSessionStores(stateDir, ["ops", "retired"]);
 
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { ops: {} },
         },
@@ -281,7 +281,7 @@ describe("resolveAllAgentSessionStoreTargetsSync", () => {
         ...process.env,
         AUROTRONE_STATE_DIR: envStateDir,
       };
-      const cfg: OConfig = EXPLICIT_MAIN_CONFIG;
+      const cfg: AurotroneConfig = EXPLICIT_MAIN_CONFIG;
       const mainStorePath = await resolveRealStorePath(mainSessionsDir);
       const retiredStorePath = await resolveRealStorePath(retiredSessionsDir);
 
@@ -333,7 +333,7 @@ describe("resolveAllAgentSessionStoreTargetsSync", () => {
       await fs.mkdir(opsSessionsDir, { recursive: true });
       await fs.mkdir(opsAgentDbDir, { recursive: true });
       await fs.writeFile(leakedFile, JSON.stringify({ leak: { secret: "x" } }), "utf8");
-      await fs.symlink(leakedFile, path.join(opsAgentDbDir, "o-agent.sqlite"));
+      await fs.symlink(leakedFile, path.join(opsAgentDbDir, "aurotrone-agent.sqlite"));
 
       const targets = resolveAllAgentSessionStoreTargetsSync(createCustomRootCfg(customRoot), {
         env: process.env,
@@ -387,7 +387,7 @@ describe("resolveAllAgentSessionStoreTargetsSync", () => {
         { sessionId: "sid-whitespace", updatedAt: Date.now() },
       );
 
-      const cfg: OConfig = EXPLICIT_MAIN_CONFIG;
+      const cfg: AurotroneConfig = EXPLICIT_MAIN_CONFIG;
       const mainStorePath = await resolveRealStorePath(mainSessionsDir);
       const targets = resolveAllAgentSessionStoreTargetsSync(cfg, { env: process.env });
 

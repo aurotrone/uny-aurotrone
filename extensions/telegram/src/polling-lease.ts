@@ -1,8 +1,8 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { fingerprintTelegramBotToken } from "./token-fingerprint.js";
 
-const TELEGRAM_POLLING_LEASES_KEY = Symbol.for("o.telegram.pollingLeases");
+const TELEGRAM_POLLING_LEASES_KEY = Symbol.for("aurotrone.telegram.pollingLeases");
 const DEFAULT_TELEGRAM_POLLING_LEASE_WAIT_MS = 5_000;
 
 type TelegramPollingLeaseEntry = {

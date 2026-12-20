@@ -1,4 +1,4 @@
-import { onAgentEvent } from "o/plugin-sdk/agent-harness-runtime";
+import { onAgentEvent } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { expect, it, onTestFinished } from "vitest";
 import {
   createClient,

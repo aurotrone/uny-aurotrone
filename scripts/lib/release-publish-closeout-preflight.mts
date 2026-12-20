@@ -80,7 +80,7 @@ export function inspectPublishReleasePage(input: {
   if (typeof body !== "string") {
     throw new Error("Existing release body is missing.");
   }
-  if (body.includes("<!-- o-release-publication:docs-v1 -->")) {
+  if (body.includes("<!-- aurotrone-release-publication:docs-v1 -->")) {
     throw new Error(
       "The release already belongs to the docs-publication owner; the initial publisher must not overwrite it.",
     );
@@ -92,7 +92,7 @@ export function inspectPublishReleasePage(input: {
     });
     const assets = Array.isArray(release.assets) ? release.assets.filter(isRecord) : [];
     const hasAsset = assets.some(
-      (asset) => asset.name === `o-${input.tag.slice(1)}-dependency-evidence.zip`,
+      (asset) => asset.name === `aurotrone-${input.tag.slice(1)}-dependency-evidence.zip`,
     );
     const hasProof = body.includes("### Release verification");
     if (

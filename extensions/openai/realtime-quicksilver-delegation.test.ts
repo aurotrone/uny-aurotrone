@@ -1,7 +1,7 @@
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred as deferred } from "o/plugin-sdk/extension-shared";
-import type { RealtimeVoiceGatewayControl } from "o/plugin-sdk/realtime-voice";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RealtimeVoiceGatewayControl } from "aurotrone/plugin-sdk/realtime-voice";
 import { afterEach, expect, it, vi } from "vitest";
 import type { OpenAIQuicksilverDelegationController } from "./realtime-quicksilver-delegation-controller.js";
 import {

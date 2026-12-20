@@ -44,7 +44,7 @@ it("keeps the wizard draft mounted while typing and presenting a pending save", 
     />
   ));
   flush();
-  const modal = container.querySelector("o-modal-dialog")!;
+  const modal = container.querySelector("aurotrone-modal-dialog")!;
   await modal.updateComplete;
   await waitForFast(() =>
     expect(container.querySelector("#model-setup-wizard-text-input")).not.toBeNull(),
@@ -55,7 +55,7 @@ it("keeps the wizard draft mounted while typing and presenting a pending save", 
   input.dispatchEvent(new Event("input", { bubbles: true }));
   flush();
 
-  expect(container.querySelector("o-modal-dialog")).toBe(modal);
+  expect(container.querySelector("aurotrone-modal-dialog")).toBe(modal);
   expect(container.querySelector("#model-setup-wizard-text-input")).toBe(input);
 
   setSaving(true);
@@ -101,7 +101,7 @@ it("shows live sign-in activity and focuses the primary action as each step chan
     />
   ));
   flush();
-  await container.querySelector("o-modal-dialog")!.updateComplete;
+  await container.querySelector("aurotrone-modal-dialog")!.updateComplete;
   const wizard = container.querySelector(".model-setup-wizard");
   await waitForFast(() => expect(document.activeElement?.textContent).toContain("Continue"));
   const deviceStep = {
@@ -171,7 +171,7 @@ it("presents browser sign-in as a provider badge with quiet recovery and corner 
     />
   ));
   flush();
-  await container.querySelector("o-modal-dialog")!.updateComplete;
+  await container.querySelector("aurotrone-modal-dialog")!.updateComplete;
 
   expect(container.querySelector(".wizard-sign-in__title")?.textContent).toBe(
     "Continue in your browser",
@@ -223,7 +223,7 @@ it("shows device-code expiry only near the end and retires an expired code", asy
     />
   ));
   flush();
-  await container.querySelector("o-modal-dialog")!.updateComplete;
+  await container.querySelector("aurotrone-modal-dialog")!.updateComplete;
 
   expect(container.querySelector(".wizard-sign-in__lead")?.textContent).toBe(
     "GitHub is open in a new tab. Make sure it shows the same code before you approve.",
@@ -262,7 +262,7 @@ it.each([
     />
   ));
   flush();
-  await container.querySelector("o-modal-dialog")!.updateComplete;
+  await container.querySelector("aurotrone-modal-dialog")!.updateComplete;
   const actions = [...container.querySelectorAll(".model-setup-wizard__footer button")];
   if (!button) {
     expect(actions).toHaveLength(0);
@@ -274,7 +274,7 @@ it.each([
   expect(
     outcome === "settings" ? recovery.onOpenSettings : recovery.onRetry,
   ).toHaveBeenCalledOnce();
-  expect(container.textContent).not.toMatch(/o models auth login/);
+  expect(container.textContent).not.toMatch(/aurotrone models auth login/);
 });
 
 it.each([
@@ -301,7 +301,7 @@ it.each([
     />
   ));
   flush();
-  await container.querySelector("o-modal-dialog")!.updateComplete;
+  await container.querySelector("aurotrone-modal-dialog")!.updateComplete;
   await waitForFast(() => expect(container.querySelector("[role=alert]")).not.toBeNull());
   const alert = container.querySelector("[role=alert]");
   expect(alert?.textContent).toBe(message);

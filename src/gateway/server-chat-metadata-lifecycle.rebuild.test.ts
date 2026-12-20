@@ -8,9 +8,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { refreshPreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createMetadataConfig, model } from "./server-chat-metadata-lifecycle.auth.test-support.js";
 import { createGatewayChatMetadataLifecycle } from "./server-chat-metadata-lifecycle.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
@@ -24,12 +24,12 @@ const signedIn = {
   version: 1,
   profiles: { "openai:default": { type: "api_key", provider: "openai", key: "sk-test" } },
 } as const;
-let state: OTestState;
+let state: AurotroneTestState;
 let sidecars = createGatewaySidecarStopOwner();
 
 beforeEach(async () => {
   vi.stubEnv("OPENAI_API_KEY", "");
-  state = await createOTestState({ label: "metadata-rebuild" });
+  state = await createAurotroneTestState({ label: "metadata-rebuild" });
   await resetPreparedModelRuntimeHarness(state);
   mocks.configuredAgentIds = ["main"];
   mocks.pluginMetadataSnapshot.owners.providers = new Map([["openai", ["openai"]]]);

@@ -16,9 +16,9 @@ import {
 } from "../../plugins/lifecycle.js";
 import { ManagedPluginLifecycleError } from "../../plugins/management-lifecycle-error.js";
 import {
-  OStateLeaseAcquisitionError,
-  OStateLeaseError,
-} from "../../state/o-state-lease-error.js";
+  AurotroneStateLeaseAcquisitionError,
+  AurotroneStateLeaseError,
+} from "../../state/aurotrone-state-lease-error.js";
 
 export function pluginLifecycleError(
   caught: unknown,
@@ -34,7 +34,7 @@ export function pluginLifecycleError(
 ) {
   if (
     !entered &&
-    caught instanceof OStateLeaseAcquisitionError &&
+    caught instanceof AurotroneStateLeaseAcquisitionError &&
     caught.outcome.kind === "held"
   ) {
     return errorShape(
@@ -44,7 +44,7 @@ export function pluginLifecycleError(
     );
   }
   const error =
-    caught instanceof OStateLeaseError &&
+    caught instanceof AurotroneStateLeaseError &&
     caught.code === "AUROTRONE_STATE_LEASE_ABORTED" &&
     signal?.aborted &&
     caught.cause === signal.reason

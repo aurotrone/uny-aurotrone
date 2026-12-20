@@ -31,9 +31,9 @@ import {
 export const isolatedControlUiImage =
   "mcr.microsoft.com/playwright@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea";
 
-const LABEL = "io.o.vitest-isolated";
+const LABEL = "io.aurotrone.vitest-isolated";
 const CONTAINER_ENV = {
-  PATH: "/opt/o-vitest:/usr/local/bin:/usr/bin:/bin",
+  PATH: "/opt/aurotrone-vitest:/usr/local/bin:/usr/bin:/bin",
   HOME: "/tmp/home",
   TMPDIR: "/workspace/.aurotrone/tmp",
   LANG: "C.UTF-8",
@@ -51,7 +51,7 @@ const CONTAINER_ENV = {
 };
 
 export type IsolatedVitestRuntime = "node" | "bun";
-const BUN_TARGET = "/opt/o-vitest/bun";
+const BUN_TARGET = "/opt/aurotrone-vitest/bun";
 function containerEnv(runtime: IsolatedVitestRuntime) {
   return runtime === "node"
     ? CONTAINER_ENV
@@ -211,8 +211,8 @@ export function isolatedVitestCreateArgs(options: {
   const bindings = [
     { source: snapshot, target: "/workspace", readonly: false },
     ...mounts.map((mount) => ({ source: mount.source, target: mount.target, readonly: true })),
-    { source: node, target: "/opt/o-vitest/node", readonly: true },
-    { source: pnpm, target: "/opt/o-vitest/pnpm", readonly: true },
+    { source: node, target: "/opt/aurotrone-vitest/node", readonly: true },
+    { source: pnpm, target: "/opt/aurotrone-vitest/pnpm", readonly: true },
     ...(bun ? [{ source: bun, target: BUN_TARGET, readonly: true }] : []),
   ];
   for (const mount of bindings) {
@@ -261,7 +261,7 @@ export function isolatedVitestCreateArgs(options: {
       "--mount",
       `type=bind,src=${mount.source},dst=${mount.target},${mount.readonly ? "ro" : "rw"}`,
     ]),
-    "--entrypoint=/opt/o-vitest/node",
+    "--entrypoint=/opt/aurotrone-vitest/node",
     image,
     "scripts/lib/vitest-isolated-entry.mts",
     process.version,
@@ -664,7 +664,7 @@ export async function runIsolatedVitest(
       );
       console.error(`[vitest:isolated] offline worker native archives ${JSON.stringify(archives)}`);
     }
-    const name = `o-vitest-${randomUUID()}`;
+    const name = `aurotrone-vitest-${randomUUID()}`;
     console.error(
       `[vitest:isolated] source sha256:${source.digest}; ${source.copied.size} working-tree files; network=none; container=${name}`,
     );
@@ -684,8 +684,8 @@ export async function runIsolatedVitest(
     const expectedMounts = [
       `${snapshot}:/workspace:rw`,
       ...mounts.map((mount) => `${mount.source}:${mount.target}:ro`),
-      `${node}:/opt/o-vitest/node:ro`,
-      `${pnpm}:/opt/o-vitest/pnpm:ro`,
+      `${node}:/opt/aurotrone-vitest/node:ro`,
+      `${pnpm}:/opt/aurotrone-vitest/pnpm:ro`,
       ...(bun ? [`${bun}:${BUN_TARGET}:ro`] : []),
     ];
     safeToRemove = false;

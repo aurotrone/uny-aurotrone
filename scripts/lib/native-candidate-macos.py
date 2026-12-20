@@ -70,7 +70,7 @@ def reserve_uid():
     for uid in range(55000, 60000):
         if uid in occupied:
             continue
-        lease = Path(f"/private/tmp/o-native-candidate-uid-{uid}")
+        lease = Path(f"/private/tmp/aurotrone-native-candidate-uid-{uid}")
         try:
             lease.mkdir(mode=0o700)
             return uid
@@ -521,7 +521,7 @@ def runtime(args):
     return launch({"uid": data["uid"], "cwd": str(candidate / "source"),
                    "env": env, "profile": profile(candidate, ports=ports, gateway_port=gateway_port),
                    "config": config_text,
-                   "argv": [str(candidate / "bin/node"), str(candidate / "source/o.mjs"), *cli]})
+                   "argv": [str(candidate / "bin/node"), str(candidate / "source/aurotrone.mjs"), *cli]})
 
 
 def cleanup(args):
@@ -533,7 +533,7 @@ def cleanup(args):
     data = metadata(root)
     kill_uid(data["uid"])
     sudo("/bin/rm", "-rf", "--", str(root))
-    Path(f"/private/tmp/o-native-candidate-uid-{data['uid']}").rmdir()
+    Path(f"/private/tmp/aurotrone-native-candidate-uid-{data['uid']}").rmdir()
     return 0
 
 

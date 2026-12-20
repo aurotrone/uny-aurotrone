@@ -50,7 +50,7 @@ type Form = {
   uploadedFiles: number;
 };
 const forms = resolveGlobalSingleton(
-  Symbol.for("o.mcpFormResourceBindings"),
+  Symbol.for("aurotrone.mcpFormResourceBindings"),
   () => new WeakMap<McpFormResourceOwner, Form>(),
 );
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -405,7 +405,7 @@ async function preview(
   );
   if (
     !tool?.uiResourceUri ||
-    tool.excludedFromOCatalog ||
+    tool.excludedFromAurotroneCatalog ||
     tool.deniedBySession ||
     !origin.prepareToolCall
   ) {
@@ -452,7 +452,7 @@ async function preview(
         .filter(
           (entry) =>
             entry.serverName === origin.serverName &&
-            !entry.excludedFromOCatalog &&
+            !entry.excludedFromAurotroneCatalog &&
             !entry.deniedBySession &&
             (entry.uiVisibility === undefined || entry.uiVisibility.includes("app")),
         )

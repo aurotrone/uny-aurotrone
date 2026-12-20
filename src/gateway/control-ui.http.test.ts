@@ -14,11 +14,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { ensureDeviceToken } from "../infra/device-pairing-tokens.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { createImageProcessor } from "../media/image-processor.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
@@ -27,7 +27,7 @@ import { AVATAR_MAX_BYTES } from "../shared/avatar-policy.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildAssistantMediaContentDisposition } from "./assistant-media-content-disposition.js";
 import {
   AUTH_RATE_LIMIT_SCOPE_DEVICE_TOKEN,
@@ -89,12 +89,12 @@ afterEach(() => {
   resolvePlaybackTranscodeMock.mockResolvedValue({ kind: "passthrough" });
 });
 
-function createAvatarConfig(workspace: string, avatar: string): OConfig {
+function createAvatarConfig(workspace: string, avatar: string): AurotroneConfig {
   return { agents: { entries: { main: { workspace, identity: { avatar } } } } };
 }
 
 async function createControlUiRoot(indexHtml = "<html></html>\n") {
-  const tmp = testTempDirs.make("o-ui-");
+  const tmp = testTempDirs.make("aurotrone-ui-");
   await fs.writeFile(path.join(tmp, "index.html"), indexHtml);
   return tmp;
 }
@@ -206,7 +206,7 @@ async function runBootstrapConfigRequest({
   );
 }
 
-function runAvatarRequest(params: RequestParams & AuthParams & { config: OConfig }) {
+function runAvatarRequest(params: RequestParams & AuthParams & { config: AurotroneConfig }) {
   setRuntimeConfigSnapshot(params.config);
   return runRequest(handleControlUiAvatarRequest, params, params);
 }
@@ -221,7 +221,7 @@ function readMedia(
     {
       headers: authenticated.headers,
       ...params,
-      url: `/__o__/assistant-media?source=${encodeURIComponent(source)}&${query}`,
+      url: `/__aurotrone__/assistant-media?source=${encodeURIComponent(source)}&${query}`,
     },
     { ...params, auth: params.auth ?? tokenAuth },
   );
@@ -284,7 +284,7 @@ const writeAssetFile = (root: string, name: string, contents: string) =>
   writeFile(root, `assets/${name}`, contents);
 
 const createMediaFile = (name = "photo.png", bytes: string | Buffer = "not-a-real-png") =>
-  writeFile(testTempDirs.make("ui-media-", resolvePreferredOTmpDir()), name, bytes);
+  writeFile(testTempDirs.make("ui-media-", resolvePreferredAurotroneTmpDir()), name, bytes);
 
 async function forceFirstFileHandleShortRead(filePath: string, maxBytes: number) {
   const probe = await fs.open(filePath, "r");
@@ -308,7 +308,7 @@ async function forceFirstFileHandleShortRead(filePath: string, maxBytes: number)
 }
 
 async function createBasePathRootFixture() {
-  const tmp = testTempDirs.make("o-ui-root-");
+  const tmp = testTempDirs.make("aurotrone-ui-root-");
   const root = path.join(tmp, "ui");
   await writeFile(root, "index.html", "<html>ok</html>\n");
   const secretPath = await writeFile(path.join(tmp, "outside"), "secret.txt", "sensitive-data");
@@ -316,7 +316,7 @@ async function createBasePathRootFixture() {
 }
 
 function withControlUiHome<T>(prefix: string, fn: () => Promise<T>): Promise<T> {
-  return withOTestState({ prefix, scenario: "empty" }, async () => {
+  return withAurotroneTestState({ prefix, scenario: "empty" }, async () => {
     setRuntimeConfigSnapshot({});
     return fn();
   });
@@ -326,14 +326,14 @@ async function withPairedOperatorDeviceToken<T>(
   fn: (token: string) => Promise<T>,
   issuerGeneration?: string,
 ) {
-  return await withControlUiHome("o-ui-device-token-", async () => {
+  return await withControlUiHome("aurotrone-ui-device-token-", async () => {
     const deviceId = "control-ui-device";
     const requested = await requestDevicePairing({
       deviceId,
       publicKey: "test-public-key",
       role: "operator",
       scopes: ["operator.read"],
-      ...(issuerGeneration ? { clientId: "o-control-ui", clientMode: "webchat" } : {}),
+      ...(issuerGeneration ? { clientId: "aurotrone-control-ui", clientMode: "webchat" } : {}),
     });
     const approved = await approveDevicePairing(requested.request.requestId, {
       callerScopes: ["operator.read"],
@@ -376,14 +376,14 @@ it("sets security headers for Control UI responses", async () => {
     `script-src 'self' 'sha256-${createHash("sha256").update(script).digest("base64")}' 'wasm-unsafe-eval'`,
   );
   expect(String(csp)).toContain(
-    "connect-src 'self' ws: wss: data: blob: https://api.openai.com https://tweakcn.com",
+    "connect-src 'self' ws: wss: data: blob: https://api.openai.com https://generativelanguage.googleapis.com/v1beta/interactions/ https://tweakcn.com",
   );
   expect(String(csp)).not.toContain("https://*.tweakcn.com");
   expect(String(csp)).not.toContain("script-src 'self' 'unsafe-inline'");
   expect(reply.headers).toMatchObject({
     "Permissions-Policy": "camera=(self), microphone=*, geolocation=*, clipboard-write=*",
   });
-  expect(reply.text).toContain('data-o-terminal-enabled="true"');
+  expect(reply.text).toContain('data-aurotrone-terminal-enabled="true"');
 });
 
 it("uses effective terminal availability instead of raw restart-pending config", async () => {
@@ -395,7 +395,7 @@ it("uses effective terminal availability instead of raw restart-pending config",
   });
   const csp = reply.headers["Content-Security-Policy"];
   expect(String(csp)).not.toContain("'wasm-unsafe-eval'");
-  expect(reply.text).toContain('data-o-terminal-enabled="false"');
+  expect(reply.text).toContain('data-aurotrone-terminal-enabled="false"');
 
   const bootstrap = await runControlUiRequest(tmp, CONTROL_UI_BOOTSTRAP_CONFIG_PATH, {
     config: { gateway: { terminal: { enabled: false } } },
@@ -406,7 +406,7 @@ it("uses effective terminal availability instead of raw restart-pending config",
 
 it("offers Control UI browser telemetry only when the OTel trace exporter opts in", async () => {
   const tmp = await createControlUiRoot();
-  const readTelemetry = async (otel: NonNullable<OConfig["diagnostics"]>["otel"]) =>
+  const readTelemetry = async (otel: NonNullable<AurotroneConfig["diagnostics"]>["otel"]) =>
     parseBootstrapPayload(
       (
         await runControlUiRequest(tmp, CONTROL_UI_BOOTSTRAP_CONFIG_PATH, {
@@ -566,7 +566,7 @@ it("sanitizes control characters and ill-formed surrogates in assistant media fi
 });
 
 it("rejects assistant local media outside allowed preview roots", async () => {
-  const tmp = testTempDirs.make("o-ui-media-blocked-");
+  const tmp = testTempDirs.make("aurotrone-ui-media-blocked-");
   const filePath = path.join(tmp, "photo.png");
   await fs.writeFile(filePath, Buffer.from("not-a-real-png"));
   const reply = await readMedia(filePath);
@@ -637,16 +637,16 @@ it("rejects trusted-proxy assistant media file reads without operator.read scope
   const reply = await readMedia(
     filePath,
     "",
-    trustedProxyRequest({ "x-o-scopes": "operator.approvals" }),
+    trustedProxyRequest({ "x-aurotrone-scopes": "operator.approvals" }),
   );
   expectMissingOperatorReadResponse(reply);
 });
 
-it.each(["/o/"])(
+it.each(["/aurotrone/"])(
   "activates only the initial route's modulepreloads under %j",
   async (basePath) => {
     const script = "window.controlUiBoot = true;";
-    const html = `<html><head><script>${script}</script><link rel="modulepreload" href="./assets/shared.js"><template data-o-route-preloads="chat"><link rel="modulepreload" crossorigin href="./assets/chat.js"></template><template data-o-route-preloads="new"><link rel="modulepreload" crossorigin href="./assets/new.js"></template></head><body></body></html>`;
+    const html = `<html><head><script>${script}</script><link rel="modulepreload" href="./assets/shared.js"><template data-aurotrone-route-preloads="chat"><link rel="modulepreload" crossorigin href="./assets/chat.js"></template><template data-aurotrone-route-preloads="new"><link rel="modulepreload" crossorigin href="./assets/new.js"></template></head><body></body></html>`;
     const rootPath = await createControlUiRoot(html);
     const mount = basePath.replace(/\/$/, "");
     const cases = [
@@ -669,7 +669,7 @@ it.each(["/o/"])(
       expect(reply.handled, pathname).toBe(true);
       expect(reply.res.statusCode, pathname).toBe(200);
       const body = reply.text;
-      expect(body, pathname).not.toContain("data-o-route-preloads");
+      expect(body, pathname).not.toContain("data-aurotrone-route-preloads");
       const preloads = Array.from(
         body.matchAll(/<link rel="modulepreload"[^>]*href="([^"]+)"/g),
         (match) => match[1],
@@ -693,7 +693,7 @@ it.each(["/o/"])(
 
 it("embeds authorized display preferences without config credentials in the document", async () => {
   const tmp = await createControlUiRoot("<html><head></head><body>Control UI</body></html>");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ui: { prefs: { locale: "de", themeMode: "light" } },
     mcp: { servers: { fixture: { url: "https://example.test/mcp?api_key=synthetic-secret" } } },
   };
@@ -704,7 +704,7 @@ it("embeds authorized display preferences without config credentials in the docu
   });
   expect(response.res.statusCode).toBe(200);
   const body = response.text;
-  expect(body).toContain("data-o-bootstrap-config=");
+  expect(body).toContain("data-aurotrone-bootstrap-config=");
   expect(body).toContain("&quot;locale&quot;:&quot;de&quot;");
   expect(body).toContain("&quot;themeMode&quot;:&quot;light&quot;");
   expect(body).not.toContain("synthetic-secret");
@@ -714,7 +714,7 @@ it("embeds authorized display preferences without config credentials in the docu
 it("exposes only the environment identity on public HTML while bootstrap stays authenticated", async () => {
   const tmp = await createControlUiRoot("<html><head></head><body>Hello</body></html>\n");
 
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: { controlUi: { environment: { label: "edge & team", color: "amber" } } },
     agents: {
       entries: {
@@ -729,7 +729,7 @@ it("exposes only the environment identity on public HTML while bootstrap stays a
   const documentResponse = await runControlUiRequest(tmp, "/", { config, auth });
   expect(documentResponse.res.statusCode).toBe(200);
   expect(documentResponse.text).toContain(
-    'data-o-environment="{&quot;label&quot;:&quot;edge &amp; team&quot;,&quot;color&quot;:&quot;amber&quot;}"',
+    'data-aurotrone-environment="{&quot;label&quot;:&quot;edge &amp; team&quot;,&quot;color&quot;:&quot;amber&quot;}"',
   );
   expect(documentResponse.text).not.toMatch(/<script|alert\(1\)|evil\.png/);
 
@@ -738,7 +738,7 @@ it("exposes only the environment identity on public HTML while bootstrap stays a
 });
 
 it("keeps a maximum-size local avatar out of base-mounted bootstrap", async () => {
-  const basePath = "/o";
+  const basePath = "/aurotrone";
   const tmp = await createControlUiRoot();
   const avatar = Buffer.concat([REAL_PNG, Buffer.alloc(AVATAR_MAX_BYTES - REAL_PNG.length)]);
   await fs.writeFile(path.join(tmp, "avatar.png"), avatar);
@@ -827,7 +827,7 @@ it("does not read assistant avatar bytes for bootstrap HEAD", async () => {
 });
 
 it("penalizes both credential scopes when a Control UI read token is invalid", async () => {
-  await withControlUiHome("o-ui-invalid-token-", async () => {
+  await withControlUiHome("aurotrone-ui-invalid-token-", async () => {
     const rateLimiter = createAuthRateLimiterSpy();
     const reply = await runBootstrapConfigRequest({
       auth: sharedAuth,
@@ -873,7 +873,7 @@ it.each([
   [AUTH_RATE_LIMIT_SCOPE_SHARED_SECRET, AUTH_RATE_LIMIT_SCOPE_DEVICE_TOKEN],
   [AUTH_RATE_LIMIT_SCOPE_DEVICE_TOKEN, AUTH_RATE_LIMIT_SCOPE_SHARED_SECRET],
 ])("penalizes only the unlocked credential scope when %s is locked", async (locked, penalized) => {
-  await withControlUiHome("o-ui-rate-limited-token-", async () => {
+  await withControlUiHome("aurotrone-ui-rate-limited-token-", async () => {
     const rateLimiter = lockedRateLimiter(locked);
     const response = await runBootstrapConfigRequest({
       auth: sharedAuth,
@@ -938,7 +938,7 @@ it("sets least-privilege route-bound cookies for multiple external plugin tabs",
   expect(new Set(cookieNames).size).toBe(2);
   expect(
     cookieNames.every((name) =>
-      /^__o_plugin_tab_auth_[0-9a-f]{16}_[0-9a-f]{64}$/.test(name),
+      /^__aurotrone_plugin_tab_auth_[0-9a-f]{16}_[0-9a-f]{64}$/.test(name),
     ),
   ).toBe(true);
   expect(cookies.map(String)).toEqual([
@@ -1073,15 +1073,15 @@ const SANDBOX_CSP =
   "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; sandbox";
 
 it("preserves authenticated avatar HEAD metadata under a base path", async () => {
-  const tmp = testTempDirs.make("o-avatar-head-");
+  const tmp = testTempDirs.make("aurotrone-avatar-head-");
   const body = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><circle cx="4" cy="4" r="3"/></svg>',
     "utf8",
   );
   await fs.writeFile(path.join(tmp, "avatar.svg"), body);
   const params = {
-    url: "/o/avatar/main",
-    basePath: "/o",
+    url: "/aurotrone/avatar/main",
+    basePath: "/aurotrone",
     config: createAvatarConfig(tmp, "avatar.svg"),
     ...authenticated,
   };
@@ -1111,14 +1111,14 @@ it.each([
   ["script element", '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'],
   [
     "external script href",
-    '<svg xmlns="http://www.w3.org/2000/svg"><script href="/__o__/assistant-media?source=/w/p.js"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg"><script href="/__aurotrone__/assistant-media?source=/w/p.js"/></svg>',
   ],
   ["foreignObject", '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject/></svg>'],
   ["non-SVG bytes", "<html><script>alert(1)</script></html>"],
 ])(
   "does not serve an agent-written avatar SVG with %s as an active document",
   async (_name, svg) => {
-    const tmp = testTempDirs.make("o-avatar-active-svg-");
+    const tmp = testTempDirs.make("aurotrone-avatar-active-svg-");
     await fs.writeFile(path.join(tmp, "x.svg"), svg);
     await fs.writeFile(path.join(tmp, "IDENTITY.md"), "- Avatar: x.svg\n");
     const response = await runAvatarRequest({
@@ -1132,13 +1132,13 @@ it.each([
 );
 
 it("keeps the trusted-proxy avatar navigation from loading an agent-written SVG as a document", async () => {
-  const tmp = testTempDirs.make("o-avatar-trusted-proxy-");
+  const tmp = testTempDirs.make("aurotrone-avatar-trusted-proxy-");
   const active =
-    '<svg xmlns="http://www.w3.org/2000/svg"><script href="/__o__/assistant-media?source=p.js"/></svg>';
+    '<svg xmlns="http://www.w3.org/2000/svg"><script href="/__aurotrone__/assistant-media?source=p.js"/></svg>';
   const passive = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>';
   await fs.writeFile(path.join(tmp, "x.svg"), active);
   await fs.writeFile(path.join(tmp, "ok.svg"), passive);
-  const ambient = trustedProxyRequest({ "x-o-scopes": "operator.sessions.write" });
+  const ambient = trustedProxyRequest({ "x-aurotrone-scopes": "operator.sessions.write" });
   const config = (avatar: string) => createAvatarConfig(tmp, avatar);
 
   expectNotFoundResponse(
@@ -1160,7 +1160,7 @@ it("keeps the trusted-proxy avatar navigation from loading an agent-written SVG 
 });
 
 it("serves raster workspace avatars as sandboxed attachments", async () => {
-  const tmp = testTempDirs.make("o-avatar-raster-");
+  const tmp = testTempDirs.make("aurotrone-avatar-raster-");
   await fs.writeFile(path.join(tmp, "avatar.png"), REAL_PNG);
   const response = await runAvatarRequest({
     url: "/avatar/main",
@@ -1178,7 +1178,7 @@ it("serves raster workspace avatars as sandboxed attachments", async () => {
 });
 
 it("does not expose avatar HEAD representation length before authentication", async () => {
-  const tmp = testTempDirs.make("o-avatar-head-unauthorized-");
+  const tmp = testTempDirs.make("aurotrone-avatar-head-unauthorized-");
   await fs.writeFile(path.join(tmp, "main.png"), REAL_PNG);
   const response = await runAvatarRequest({
     url: "/avatar/main",
@@ -1194,7 +1194,7 @@ it("does not expose avatar HEAD representation length before authentication", as
 it.each(["hardlink", "symlink", "outside"] as const)(
   "rejects unsafe %s avatars without exposing their bytes or private source",
   async (kind) => {
-    const tmp = testTempDirs.make("o-avatar-unsafe-");
+    const tmp = testTempDirs.make("aurotrone-avatar-unsafe-");
     const avatar = kind === "outside" ? "/Users/test/private/avatar.png" : "avatar.png";
     const config = createAvatarConfig(tmp, avatar);
     if (kind !== "outside") {
@@ -1219,7 +1219,7 @@ it.each(["hardlink", "symlink", "outside"] as const)(
 it.each(["", "operator.sessions.write"])("gates avatar metadata on scopes %j", async (scopes) => {
   const reply = await runAvatarRequest({
     url: "/avatar/main?meta=1",
-    ...trustedProxyRequest({ "x-o-scopes": scopes }),
+    ...trustedProxyRequest({ "x-aurotrone-scopes": scopes }),
     config: createAvatarConfig(os.tmpdir(), "https://example.com/avatar.png"),
   });
   expectStatus(reply, scopes ? 200 : 403);
@@ -1244,7 +1244,7 @@ it("keeps JSON-Accept requests for explicit assets and plugin recovery routes", 
 });
 
 it("serves hashed assets from the other trial release after a switch or rollback", async () => {
-  const state = testTempDirs.make("o-ui-releases-");
+  const state = testTempDirs.make("aurotrone-ui-releases-");
   const prefix = path.join(state, "git-install");
   const uiRoot = (id: string) =>
     path.join(prefix, "releases", id, "aurotrone", "dist", "control-ui");
@@ -1255,7 +1255,7 @@ it("serves hashed assets from the other trial release after a switch or rollback
   await writeFile(
     prefix,
     "releases/.trial",
-    JSON.stringify({ target: "releases/new/o", previous: "releases/old/o" }),
+    JSON.stringify({ target: "releases/new/aurotrone", previous: "releases/old/aurotrone" }),
   );
   const request = (root: string, url: string) =>
     runControlUiRequest(uiRoot(root), url, { rootKind: "bundled" });
@@ -1348,9 +1348,9 @@ it("rejects malformed encoding weights and preserves negotiated HEAD byte length
 });
 
 it("serves an asset-like Unicode approval ID through the standalone document", async () => {
-  const basePath = "/o";
+  const basePath = "/aurotrone";
   const url =
-    "/o/approve/Approval%3AMobile%2F%E6%9D%B1%E4%BA%AC%20100%25%20%F0%9F%A6%9E.json";
+    "/aurotrone/approve/Approval%3AMobile%2F%E6%9D%B1%E4%BA%AC%20100%25%20%F0%9F%A6%9E.json";
   const tmp = await createControlUiRoot("<html><body>standalone-spa</body></html>\n");
 
   for (const method of ["GET", "HEAD"] as const) {
@@ -1361,14 +1361,14 @@ it("serves an asset-like Unicode approval ID through the standalone document", a
       expect(reply.end.mock.calls[0]?.length ?? -1).toBe(0);
     } else {
       expect(reply.text).toContain("standalone-spa");
-      expect(reply.text).toContain('data-o-control-ui-base-path="/o"');
+      expect(reply.text).toContain('data-aurotrone-control-ui-base-path="/aurotrone"');
     }
   }
 });
 
 it("rejects symlinked SPA fallback index.html outside control-ui root", async () => {
   const tmp = await createControlUiRoot();
-  const outsideDir = testTempDirs.make("o-ui-index-outside-");
+  const outsideDir = testTempDirs.make("aurotrone-ui-index-outside-");
   const outsideIndex = path.join(outsideDir, "index.html");
   await fs.writeFile(outsideIndex, "<html>outside</html>\n");
   await fs.rm(path.join(tmp, "index.html"));
@@ -1384,10 +1384,10 @@ it.each(["absolute", "symlink"])("rejects %s escapes under basePath routes", asy
   if (kind === "symlink") {
     await fs.mkdir(path.join(root, "assets"));
     await fs.symlink(secretPath, path.join(root, "assets", "leak.txt"), "file");
-    route = "/o/assets/leak.txt";
+    route = "/aurotrone/assets/leak.txt";
   } else {
     const secretUrl = secretPath.split(path.sep).join("/");
-    route = `/o/${secretUrl.startsWith("/") ? secretUrl : `/${secretUrl}`}`;
+    route = `/aurotrone/${secretUrl.startsWith("/") ? secretUrl : `/${secretUrl}`}`;
   }
-  expectNotFoundResponse(await runControlUiRequest(root, route, { basePath: "/o" }));
+  expectNotFoundResponse(await runControlUiRequest(root, route, { basePath: "/aurotrone" }));
 });

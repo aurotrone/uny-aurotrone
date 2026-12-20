@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Run and failure notices link to `<Control UI>/automations?job=<id>`.
 /// A link to the connected Gateway's automations page opens the native detail instead of the Web UI.

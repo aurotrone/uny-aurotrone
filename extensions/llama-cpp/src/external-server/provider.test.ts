@@ -1,8 +1,8 @@
 import type {
   ProviderCatalogContext,
   ProviderPrepareDynamicModelContext,
-} from "o/plugin-sdk/plugin-entry";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { successfulDiscovery } from "./external-server.test-support.js";
 import { discoverLlamaServerProvider, prepareLlamaServerDynamicModel } from "./provider.js";

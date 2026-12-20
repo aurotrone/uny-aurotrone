@@ -1,4 +1,4 @@
-import type { PluginCommandContext, PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import { vi } from "vitest";
 import type { v2 } from "./app-server/protocol.js";
 import type { CodexPluginsConfigBlock, CodexPluginsManagementIO } from "./command-plugin-config.js";

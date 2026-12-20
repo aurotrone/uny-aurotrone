@@ -3,8 +3,8 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as bridgeApi from "../../plugin-sdk/browser-bridge.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { BROWSER_BRIDGES, type CachedBrowserBridge } from "./browser-bridges.js";
 import * as engine from "./container-engine.js";
 import { quiesceLocalWorkspace } from "./local-workspace-quiescence.js";
@@ -38,12 +38,12 @@ function bridge(): CachedBrowserBridge {
   };
 }
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dirs.make("o-retirement-"), "state"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dirs.make("aurotrone-retirement-"), "state"));
   BROWSER_BRIDGES.clear();
   vi.spyOn(bridgeApi, "stopBrowserBridgeServer").mockResolvedValue(undefined);
 });
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   BROWSER_BRIDGES.clear();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -139,7 +139,7 @@ async function setup(
 
 const kinds = ["container", "browser"] as const;
 it.each(kinds)("reuses published %s generation facts through pause and resume", async (kind) => {
-  const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   const h = await setup(kind);
   h.command.mockImplementation(async (_engine, args) =>
     success(args.includes("{{.State.Paused}}") ? "true" : ""),
@@ -251,7 +251,7 @@ it.each(kinds)(
   "retires %s registry custody in its captured database while preserving an identical ambient row",
   async (kind) => {
     const selectedEnv = { ...process.env };
-    const ambientRoot = path.join(dirs.make("o-retirement-ambient-"), "state");
+    const ambientRoot = path.join(dirs.make("aurotrone-retirement-ambient-"), "state");
     const h = await setup(kind, false, async () => {
       vi.stubEnv("AUROTRONE_STATE_DIR", ambientRoot);
       await (kind === "container"

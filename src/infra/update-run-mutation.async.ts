@@ -3,9 +3,9 @@ import {
   CommandProcessCleanupError,
   hasCommandProcessCleanupError,
 } from "../process/exec-result.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { hasSqliteWorkerOutcomeUnknown, isSqliteWorkerError } from "./sqlite-worker-contract.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
 import type { PluginCohortRecoveryPair } from "./update-plugin-cohort-schema.js";
@@ -22,7 +22,7 @@ import { isRequiredUpdateRunStep } from "./update-run-write.js";
 declare const SEALED_RUNTIME_BUILD: boolean;
 
 export type UpdateRunWriteOptions = UpdateRunLedgerOptions & {
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   serviceEnv?: NodeJS.ProcessEnv;
   signal?: AbortSignal;
   assertCurrent?: () => void;
@@ -49,7 +49,7 @@ export async function recordUpdateRunMutationAsync(
       : {}),
     ...(options.redactPaths ? { redactPaths: [...options.redactPaths] } : {}),
   };
-  const context = captured.context ?? captureOStateWorkerContext(captured);
+  const context = captured.context ?? captureAurotroneStateWorkerContext(captured);
   const continuation = captured.pluginCohort;
   let cohortPair: PluginCohortRecoveryPair | undefined;
   const assertCurrent = () => {
@@ -101,7 +101,7 @@ export async function recordUpdateRunMutationAsync(
       command.input.pluginCohort = pluginCohort;
     }
     const run = () =>
-      runOStateWorkerOperation(context, (scope) => scope.execute(command), {
+      runAurotroneStateWorkerOperation(context, (scope) => scope.execute(command), {
         existingOnly:
           command.type !== "updateRuns.create" ||
           context.admission.identity.key.startsWith("file:"),

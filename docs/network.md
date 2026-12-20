@@ -19,7 +19,7 @@ Most operations flow through the Gateway (`aurotrone gateway`), a single long-ru
   shared-secret token/password auth, or a correctly configured non-loopback
   `trusted-proxy` deployment.
 - **One Gateway per host** is recommended. For isolation, run multiple gateways with isolated profiles and ports ([Multiple Gateways](/gateway/multiple-gateways)).
-- **Hosted widget documents** are served on the same port as the Gateway (`/__o__/canvas/`), protected by Gateway auth when bound beyond loopback.
+- **Hosted widget documents** are served on the same port as the Gateway (`/__aurotrone__/canvas/`), protected by Gateway auth when bound beyond loopback.
 - **Remote access** is typically an SSH tunnel or Tailscale VPN ([Remote Access](/gateway/remote)).
 
 Key references:

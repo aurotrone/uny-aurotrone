@@ -1,10 +1,10 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { CliBackendExecuteContextV2 } from "o/plugin-sdk/cli-backend";
-import { formatErrorMessageForDisplay } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OwnedStdioProcess } from "o/plugin-sdk/process-runtime";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
+import { formatErrorMessageForDisplay } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OwnedStdioProcess } from "aurotrone/plugin-sdk/process-runtime";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { discoverClaudeCliModels } from "./cli-model-discovery.js";
 import * as cliProcess from "./cli-process.js";

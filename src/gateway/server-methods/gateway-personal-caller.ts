@@ -51,7 +51,7 @@ export function resolvePluginRequestPersonProfileId(client: GatewayClient): stri
   if (ingress) {
     return ingress.kind !== "owner" && ingress.profileId === profileId ? profileId : undefined;
   }
-  return client.authenticatedUserId || client.internal?.oIdPrincipal?.kind === "owner"
+  return client.authenticatedUserId || client.internal?.aurotroneIdPrincipal?.kind === "owner"
     ? profileId
     : undefined;
 }

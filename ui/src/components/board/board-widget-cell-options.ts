@@ -76,14 +76,14 @@ type BoardWidgetCellElement = SolidBridgeElement<BoardWidgetCellProps, BoardWidg
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-board-widget-cell": BoardWidgetCellElement;
+    "aurotrone-board-widget-cell": BoardWidgetCellElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-board-widget-cell": HTMLAttributes<BoardWidgetCellElement> &
+      "aurotrone-board-widget-cell": HTMLAttributes<BoardWidgetCellElement> &
         Properties<BoardWidgetCellElement>;
     }
   }

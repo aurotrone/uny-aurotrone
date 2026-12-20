@@ -398,12 +398,12 @@ export function resolveTsconfigPathAliasesForVite(): ControlUiViteAlias[] {
   });
 }
 
-const controlUiBuildInfoScriptId = "o-control-ui-build-info";
+const controlUiBuildInfoScriptId = "aurotrone-control-ui-build-info";
 
 function controlUiBuildIdentityHtml(html: string, buildInfo: ControlUiBuildInfo, cacheId?: string) {
   const script = `<script data-cfasync="false" id="${controlUiBuildInfoScriptId}">globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO=${JSON.stringify(buildInfo).replaceAll("<", "\\u003c")};</script>`;
   const withoutIdentity = html
-    .replace(/<script\b[^>]*\bid="o-control-ui-build-info"[^>]*>[\s\S]*?<\/script>/u, "")
+    .replace(/<script\b[^>]*\bid="aurotrone-control-ui-build-info"[^>]*>[\s\S]*?<\/script>/u, "")
     .replace(new RegExp(` ${CONTROL_UI_BUILD_ID_ATTRIBUTE}="[^"]*"`, "u"), "");
   const insertion =
     withoutIdentity.match(/<head\b[^>]*>/iu) ?? withoutIdentity.match(/<html\b[^>]*>/iu);
@@ -700,7 +700,7 @@ function controlUiBuildOutputPlugin(
           /<link\b(?=[^>]*\brel="stylesheet")[^>]*>/gu,
           (link) =>
             link.replace('rel="stylesheet"', 'rel="preload" as="style"') +
-            link.replace(/>$/u, ' id="o-boot-styles" media="print">'),
+            link.replace(/>$/u, ' id="aurotrone-boot-styles" media="print">'),
         );
         return compactControlUiDocument(controlUiBuildIdentityHtml(nonblocking, buildInfo));
       },

@@ -1,6 +1,6 @@
 import Network
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct GatewayDiscoveryStatusTextTests {
     @Test func `discovery states return localized presentation copy`() {

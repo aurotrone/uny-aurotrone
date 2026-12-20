@@ -3,30 +3,30 @@ import "@solidjs/web";
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-approvals-page": HTMLAttributes<HTMLElement>;
-      "o-apps-page": HTMLAttributes<HTMLElement>;
-      "o-channels-page": HTMLAttributes<HTMLElement>;
-      "o-cloud-worker-snapshot-policy": HTMLAttributes<HTMLElement>;
-      "o-cloud-workers-page": HTMLAttributes<HTMLElement>;
-      "o-connection-page": HTMLAttributes<HTMLElement>;
-      "o-cron-page": HTMLAttributes<HTMLElement>;
-      "o-debug-page": HTMLAttributes<HTMLElement>;
-      "o-device-page": HTMLAttributes<HTMLElement>;
-      "o-device-permissions-page": HTMLAttributes<HTMLElement>;
-      "o-devices-page": HTMLAttributes<HTMLElement>;
-      "o-labs-page": HTMLAttributes<HTMLElement>;
-      "o-meetings-page": HTMLAttributes<HTMLElement>;
-      "o-memory-import-page": HTMLAttributes<HTMLElement>;
-      "o-model-accounts": HTMLAttributes<HTMLElement>;
-      "o-model-providers-page": HTMLAttributes<HTMLElement>;
-      "o-model-setup-page": HTMLAttributes<HTMLElement>;
-      "o-personal-instructions": HTMLAttributes<HTMLElement>;
-      "o-profile-page": HTMLAttributes<HTMLElement>;
-      "o-secrets-page": HTMLAttributes<HTMLElement>;
-      "o-skill-workshop-page": HTMLAttributes<HTMLElement>;
-      "o-terminal-page": HTMLAttributes<HTMLElement>;
-      "o-worktrees-page": HTMLAttributes<HTMLElement>;
-      "o-projects-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-approvals-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-apps-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-channels-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-cloud-worker-snapshot-policy": HTMLAttributes<HTMLElement>;
+      "aurotrone-cloud-workers-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-connection-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-cron-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-debug-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-device-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-device-permissions-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-devices-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-labs-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-meetings-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-memory-import-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-model-accounts": HTMLAttributes<HTMLElement>;
+      "aurotrone-model-providers-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-model-setup-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-personal-instructions": HTMLAttributes<HTMLElement>;
+      "aurotrone-profile-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-secrets-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-skill-workshop-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-terminal-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-worktrees-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-projects-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

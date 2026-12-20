@@ -4,7 +4,7 @@ import net, { type NetConnectOpts, type Server, type Socket } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import tls from "node:tls";
-import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "o/plugin-sdk/test-env";
+import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   detectContentType,

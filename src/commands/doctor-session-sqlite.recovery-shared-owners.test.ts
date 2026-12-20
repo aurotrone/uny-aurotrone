@@ -4,13 +4,13 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { updateSessionEntry } from "../config/sessions/session-accessor.entry-mutation.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeSessionSqliteMigrationManifest } from "../infra/session-sqlite-migration-manifest.js";
 import * as sqliteReaders from "../infra/session-sqlite-migration-readers.js";
 import {
-  closeOAgentDatabasesAsync as drainDatabases,
-  closeOAgentDatabasesForTest as closeDatabases,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync as drainDatabases,
+  closeAurotroneAgentDatabasesForTest as closeDatabases,
+} from "../state/aurotrone-agent-db.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -420,7 +420,7 @@ function createSharedRecoveryFixture(params: {
   if (!params.separateIndexes) {
     fs.writeFileSync(storePath, JSON.stringify(records));
   }
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: { sessionStore: { agentId: "main" } },

@@ -2,11 +2,11 @@ import {
   DEFAULT_ACCOUNT_ID,
   hasConfiguredAccountValue,
   mergeAccountConfig,
-} from "o/plugin-sdk/account-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/account-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { FeishuConfig } from "./src/types.js";
 
-export function hasConfiguredFeishuChannelState(params: { cfg: OConfig }): boolean {
+export function hasConfiguredFeishuChannelState(params: { cfg: AurotroneConfig }): boolean {
   // SAFETY: Feishu's registered channel schema owns the shape of its config entry.
   const channel = params.cfg.channels?.feishu as FeishuConfig | undefined;
   if (!channel || channel.enabled === false) {

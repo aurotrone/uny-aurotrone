@@ -9,7 +9,7 @@ import {
 } from "./components/chat-transcript-attachments.ts";
 
 const UUID = "43007e90-2ade-43f2-a781-42b843e9eca3";
-const userMedia = (media: unknown[]) => ({ role: "user", content: "", __o: { media } });
+const userMedia = (media: unknown[]) => ({ role: "user", content: "", __aurotrone: { media } });
 
 it("renders safe media-only history and filters empty or metadata-only user rows", () => {
   const safeRef = "media://inbound/safe-history-image.png";
@@ -94,10 +94,10 @@ it.each([
   ["/media/outbound/?ticket=synthetic", undefined],
   ["/home/synthetic/project/media/chart#final.png", "chart#final.png"],
   ["/home/synthetic/project/media/Q3%20chart.png", "Q3%20chart.png"],
-  ["/__o__/media/photo.png?mediaTicket=signed#preview", "photo.png"],
-  ["/control/__o__/media/photo.png?mediaTicket=signed", "photo.png"],
-  ["/__o__/assistant-media?source=chart.png", undefined],
-  ["/control/__o__/assistant-media?source=chart.png&filename=chart.png", undefined],
+  ["/__aurotrone__/media/photo.png?mediaTicket=signed#preview", "photo.png"],
+  ["/control/__aurotrone__/media/photo.png?mediaTicket=signed", "photo.png"],
+  ["/__aurotrone__/assistant-media?source=chart.png", undefined],
+  ["/control/__aurotrone__/assistant-media?source=chart.png&filename=chart.png", undefined],
   ["https://cdn.example.invalid", undefined],
   ["data:image/png;base64,AA==", undefined],
   ["/api/chat/media/outgoing/main/attachment-1/full", undefined],

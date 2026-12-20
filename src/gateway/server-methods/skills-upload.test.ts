@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { closeSkillsWatchers } from "../../skills/runtime/refresh.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { GatewayRequestHandlers, RespondFn } from "./types.js";
 
 const agentScopeState = vi.hoisted(() => ({
@@ -62,7 +62,7 @@ vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
   };
 });
 
-let testStates: OTestState[] = [];
+let testStates: AurotroneTestState[] = [];
 
 type CallResult = {
   ok: boolean;
@@ -71,10 +71,10 @@ type CallResult = {
 };
 
 async function makeHarness(uploadOnly = false) {
-  const { createOTestState } = await import("../../test-utils/o-test-state.js");
-  const testState = await createOTestState({
+  const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
+  const testState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-skill-upload-handler-",
+    prefix: "aurotrone-skill-upload-handler-",
   });
   testStates.push(testState);
   const stateDir = testState.stateDir;
@@ -126,7 +126,7 @@ const beginUpload = (handlers: GatewayRequestHandlers, slug: string, archive: Bu
     ...extra,
   });
 const uploadDb = (stateDir?: string) =>
-  openOStateDatabase(
+  openAurotroneStateDatabase(
     stateDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } } : undefined,
   ).db;
 
@@ -262,7 +262,7 @@ describe("skill upload gateway handlers", () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await closeSkillsWatchers(true);
     await Promise.all(testStates.splice(0).map((state) => state.cleanup()));
   });
@@ -273,7 +273,7 @@ describe("skill upload gateway handlers", () => {
       const { begin, chunk, commit, stateDir } = await makeHarness(uploadOnly);
       const archive = Buffer.from("worker-owned archive commit");
       const digest = sha256(archive);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       let uploadId: string;
       {
         using sql = observeCommitSql();
@@ -283,7 +283,7 @@ describe("skill upload gateway handlers", () => {
         uploadId = (started.payload as { uploadId: string }).uploadId;
         expect(await chunk(uploadId, archive)).toMatchObject({ ok: true });
         if (!uploadOnly) {
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
         }
         const committed = await commit(uploadId, uploadOnly ? {} : { sha256: digest });
         expect(committed).toMatchObject({
@@ -295,7 +295,7 @@ describe("skill upload gateway handlers", () => {
           const mismatch = await commit(uploadId, { sha256: "0".repeat(64) });
           expectError(mismatch, "INVALID_REQUEST", "upload sha256 mismatch");
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         sql.expectIdle();
       }
       if (uploadOnly) {
@@ -339,12 +339,12 @@ describe("skill upload gateway handlers", () => {
           "INSERT INTO state_leases (scope, lease_key, owner, expires_at, heartbeat_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
         ).run("skill-upload-install", uploadId, "external-install", now + 60_000, now, now, now);
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       {
         using sql = observeCommitSql();
         const result = await commit(uploadId);
         expectError(result, "INVALID_REQUEST", "upload has expired");
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         sql.expectIdle();
       }
       expect(skillUploadExists(stateDir, uploadId)).toBe(leased);

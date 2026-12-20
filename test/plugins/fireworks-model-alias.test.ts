@@ -46,7 +46,7 @@ function loadManifest(pluginId: string) {
   const rootDir = path.dirname(
     resolveBundledPluginPublicModulePath({
       pluginId,
-      artifactBasename: "o.plugin.json",
+      artifactBasename: "aurotrone.plugin.json",
     }),
   );
   const loaded = loadPluginManifest(rootDir);

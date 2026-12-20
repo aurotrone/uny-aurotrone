@@ -28,7 +28,7 @@ type ToolFactory = {
 
 it("scores child submissions and rejects incorrect, missing, excessive, and premature fanout evidence", async () => {
   const fixture = createFanoutMatrixFixture("fanout-dependency", 2);
-  const workspace = tempDirs.make("o-fanout-fixture-");
+  const workspace = tempDirs.make("aurotrone-fanout-fixture-");
   const receiptsPath = path.join(workspace, "receipts.jsonl");
   const entry = path.join(workspace, "fixture.mjs");
   await fs.writeFile(entry, fixture.pluginSource!);

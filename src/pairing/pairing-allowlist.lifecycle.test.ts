@@ -1,18 +1,18 @@
 // oxfmt-ignore
-import { mock, queueTask, source } from "../state/o-state-read-worker.test-harness.js";
+import { mock, queueTask, source } from "../state/aurotrone-state-read-worker.test-harness.js";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { SqliteSchemaVersionError } from "../infra/sqlite-user-version.js";
 import { WorkerTaskError } from "../infra/worker-task-pool.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { encodeOStateWorkerError } from "../state/o-state-worker-error.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { encodeAurotroneStateWorkerError } from "../state/aurotrone-state-worker-error.js";
 import { readChannelAllowFromStore } from "./pairing-store.read.js";
 
 function pairingSource() {
   const fixture = source();
-  const pathname = resolveOStateSqlitePath(fixture.options.env);
+  const pathname = resolveAurotroneStateSqlitePath(fixture.options.env);
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   fs.renameSync(fixture.pathname, pathname);
   return { env: fixture.options.env, pathname };
@@ -35,7 +35,7 @@ it("retains typed worker refusal through cleanup without replaying the read", as
     task.result.resolve({
       ok: false,
       message: failure.message,
-      error: encodeOStateWorkerError(failure),
+      error: encodeAurotroneStateWorkerError(failure),
     });
     await cleanupEntered.promise;
     let settled = false;

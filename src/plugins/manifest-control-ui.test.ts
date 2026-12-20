@@ -4,7 +4,7 @@ import { afterAll, afterEach, expect, it } from "vitest";
 import { writeFixtureJson as writeJson } from "./loader-fixture-builders.test-support.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -20,7 +20,7 @@ const memoryViews = (...panels: string[]) =>
 
 function fixture(controlUi: unknown, uiCapabilities?: unknown, channels?: string[]) {
   const plugin = writePlugin({ id: "native-ui", registration: "" });
-  writeJson(plugin.dir, "o.plugin.json", {
+  writeJson(plugin.dir, "aurotrone.plugin.json", {
     id: plugin.id,
     configSchema: { type: "object", additionalProperties: false },
     controlUi,
@@ -119,7 +119,7 @@ it("carries normalized built entrypoints through discovery into runtime ownershi
     },
     ["widget", "page", "widget"],
   );
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     workspaceDir: plugin.dir,
     config: { plugins: { load: { paths: [plugin.file] }, allow: [plugin.id] } },
@@ -174,7 +174,7 @@ it.each([
     expect.objectContaining({
       level: "warn",
       pluginId: plugin.id,
-      source: path.join(plugin.dir, "o.plugin.json"),
+      source: path.join(plugin.dir, "aurotrone.plugin.json"),
       message: expect.stringContaining("ignoring invalid plugin manifest uiCapabilities"),
     }),
   );
@@ -223,7 +223,7 @@ it.each([true, false])("gates generated browser paths on the build: %s", (build)
     aurotrone: { controlUi: build ? "./browser.ts" : undefined },
   });
   fs.mkdirSync(path.join(plugin.dir, "dist"));
-  writeJson(plugin.dir, "dist/o.plugin.json", {
+  writeJson(plugin.dir, "dist/aurotrone.plugin.json", {
     controlUi: { entry: build ? "../another-plugin/dist/control-ui/index.js" : entry },
   });
   expect(loadPluginManifest(plugin.dir)).toMatchObject(

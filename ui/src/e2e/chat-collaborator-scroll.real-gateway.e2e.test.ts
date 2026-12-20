@@ -7,9 +7,9 @@ import type { GatewayFrame } from "../../../packages/gateway-protocol/src/schema
 import { setDisplayName } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -30,7 +30,7 @@ const people = [
   { name: "Reader One", email: "reader.one@example.test" },
   { name: "Writer Two", email: "writer.two@example.test" },
 ];
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let provider: Awaited<ReturnType<typeof startScrollInferenceFixture>>;
 const proxies: ViteDevServer[] = [];
 const urls: string[] = [];
@@ -49,7 +49,7 @@ const suite = createControlUiE2eSuite({
       );
     };
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "collaborator-scroll-real-gateway",
         env: { VITEST: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
         config: {
@@ -233,7 +233,7 @@ function persistedEvent(observed: Observation, runId: string) {
     (frame) =>
       frame.type === "event" &&
       frame.event === "session.message" &&
-      record(record(record(frame.payload)?.message)?.["__o"])?.idempotencyKey ===
+      record(record(record(frame.payload)?.message)?.["__aurotrone"])?.idempotencyKey ===
         runId + ":user",
   );
 }
@@ -313,7 +313,7 @@ suite.define(() => {
               await page.goto(controlUiSessionUrl(urls[index]!, sessionKey));
               await waitForControlUiGatewayReady(page);
               await expect
-                .poll(() => page.locator("o-app-sidebar").textContent())
+                .poll(() => page.locator("aurotrone-app-sidebar").textContent())
                 .toContain(people[index]!.name);
             }
             const identities = await Promise.all(pages.map(identity));

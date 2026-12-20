@@ -90,12 +90,12 @@ final class ChatRecentPhotosLibrary {
 
 /// A recent asset, staged through the same tile and attachment pipeline as a Photos pick.
 @MainActor
-struct ORecentPhotoPick {
+struct AurotroneRecentPhotoPick {
     let asset: PHAsset
     let baseName: String
     let preparation: UUID?
 
-    func load(owner: OChatAttachmentCaptureOwner) async {
+    func load(owner: AurotroneChatAttachmentCaptureOwner) async {
         if self.asset.mediaType == .video {
             let resources = PHAssetResource.assetResources(for: self.asset)
             // Prefer the current (edited) movie. Live Photos remain ordinary photos in this row.
@@ -105,7 +105,7 @@ struct ORecentPhotoPick {
                 return
             }
             let type = UTType(resource.uniformTypeIdentifier) ?? .movie
-            let metadata = OChatPickerAttachmentMetadata.resolve(contentType: type)
+            let metadata = AurotroneChatPickerAttachmentMetadata.resolve(contentType: type)
             let name = "\(self.baseName).\(metadata.fileExtension)"
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
                 .appendingPathExtension(metadata.fileExtension)
@@ -145,7 +145,7 @@ struct ORecentPhotoPick {
             return
         }
         let type = typeIdentifier.flatMap(UTType.init) ?? .jpeg
-        let metadata = OChatPickerAttachmentMetadata.resolve(contentType: type)
+        let metadata = AurotroneChatPickerAttachmentMetadata.resolve(contentType: type)
         await owner.viewModel.addImageAttachment(
             data: data,
             fileName: "\(self.baseName).\(metadata.fileExtension)",
@@ -154,7 +154,7 @@ struct ORecentPhotoPick {
             preparation: self.preparation)
     }
 
-    private func reportLoadFailure(_ owner: OChatAttachmentCaptureOwner) {
+    private func reportLoadFailure(_ owner: AurotroneChatAttachmentCaptureOwner) {
         guard owner.viewModel.isCurrentSession(owner.session) else { return }
         owner.viewModel.reportAttachmentFailure(
             String(localized: "Couldn’t load this attachment. Try again."),
@@ -163,17 +163,17 @@ struct ORecentPhotoPick {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// Stages photos and videos from the "+" sheet's row: each gets its tile at once, then loads in the order picked.
-    func addRecentPhotos(_ assets: [PHAsset], owner: OChatAttachmentCaptureOwner) {
+    func addRecentPhotos(_ assets: [PHAsset], owner: AurotroneChatAttachmentCaptureOwner) {
         let picks = assets.map { asset in
             let video = asset.mediaType == .video
-            let metadata = OChatPickerAttachmentMetadata.resolve(contentType: video ? .movie : .jpeg)
-            let baseName = OChatGeneratedAttachmentName.picked(video ? .video : .photo)
+            let metadata = AurotroneChatPickerAttachmentMetadata.resolve(contentType: video ? .movie : .jpeg)
+            let baseName = AurotroneChatGeneratedAttachmentName.picked(video ? .video : .photo)
             let preparation = self.beginAttachmentPreparation(
                 fileName: "\(baseName).\(metadata.fileExtension)",
                 mimeType: metadata.mimeType)
-            let pick = ORecentPhotoPick(asset: asset, baseName: baseName, preparation: preparation)
+            let pick = AurotroneRecentPhotoPick(asset: asset, baseName: baseName, preparation: preparation)
             owner.setReload(preparation, pick.load)
             return pick
         }
@@ -198,7 +198,7 @@ struct ChatVideoDurationLabel: View {
 
     var body: some View {
         Text(verbatim: Self.clock(self.seconds))
-            .font(OChatTypography.caption2.weight(.semibold))
+            .font(AurotroneChatTypography.caption2.weight(.semibold))
             .monospacedDigit()
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.9), radius: 1, y: 0.5)

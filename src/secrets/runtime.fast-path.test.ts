@@ -8,7 +8,7 @@ import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { prepareSecretsRuntimeFastPathSnapshot } from "./runtime-fast-path.js";
 import {
   activateSecretsRuntimeSnapshot,
@@ -67,7 +67,7 @@ function prepareSnapshot(
   return prepareSecretsRuntimeSnapshot({
     config: asConfig(config),
     env: {},
-    agentDirs: ["/tmp/o-agent-main"],
+    agentDirs: ["/tmp/aurotrone-agent-main"],
     loadAuthStore: emptyAuthStore,
     ...overrides,
   });
@@ -84,7 +84,7 @@ const startupRoots: string[] = [];
 async function createStartupStore(inherited = false) {
   const { prepareSharedAuthStoreOwnershipForNative } =
     await import("../agents/auth-profiles/path-resolve.native.js");
-  const root = mkdtempSync(path.join(tmpdir(), "o-runtime-fast-path-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-runtime-fast-path-"));
   startupRoots.push(root);
   const env = { HOME: root, AUROTRONE_STATE_DIR: root };
   const agentDir = path.join(root, "custom-agent");
@@ -150,7 +150,7 @@ describe("secrets runtime fast path", () => {
     setActivePluginRegistry(createEmptyPluginRegistry());
     clearSecretsRuntimeSnapshot();
     clearRuntimeConfigSnapshot();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     for (const root of startupRoots.splice(0)) {
       rmSync(root, { recursive: true, force: true });
     }
@@ -223,7 +223,7 @@ describe("secrets runtime fast path", () => {
       const snapshot = await prepareSnapshot(config, { env: process.env });
 
       const manifestOpens = openSyncSpy.mock.calls.filter(
-        ([filePath]) => typeof filePath === "string" && filePath.endsWith("/o.plugin.json"),
+        ([filePath]) => typeof filePath === "string" && filePath.endsWith("/aurotrone.plugin.json"),
       );
       expect(snapshot.webTools.search.diagnostics).toEqual(expect.any(Array));
       expect(manifestOpens).toHaveLength(0);
@@ -269,7 +269,7 @@ describe("secrets runtime fast path", () => {
   });
 
   it("does not let an active refresh overwrite a snapshot published during preparation", async () => {
-    const agentDir = "/tmp/o-agent-refresh-cas";
+    const agentDir = "/tmp/aurotrone-agent-refresh-cas";
     let publishNewerSnapshot = false;
     let newerSnapshot: Awaited<ReturnType<typeof prepareSecretsRuntimeSnapshot>> | null = null;
     const loadInitialAuthStore = () => {
@@ -292,7 +292,7 @@ describe("secrets runtime fast path", () => {
   it("does not let an active refresh overwrite auth stores mutated during preparation", async () => {
     const { getRuntimeAuthProfileStoreSnapshotCore, setRuntimeAuthProfileStoreSnapshot } =
       await import("../agents/auth-profiles/runtime-snapshots.js");
-    const agentDir = "/tmp/o-agent-auth-store-refresh-cas";
+    const agentDir = "/tmp/aurotrone-agent-auth-store-refresh-cas";
     const oldStore = authStore("sk-old");
     const newStore = authStore("sk-new");
     let mutateDuringRefresh = false;
@@ -323,7 +323,7 @@ describe("secrets runtime fast path", () => {
   it("re-prepares a preflighted config refresh after its snapshot revision goes stale", async () => {
     const { getRuntimeConfigSnapshotRefreshHandler } =
       await import("../config/runtime-snapshot.js");
-    const agentDir = "/tmp/o-agent-preflight-cas";
+    const agentDir = "/tmp/aurotrone-agent-preflight-cas";
     const initial = await prepareAgentSnapshot(agentDir, () => authStore("old-key"), 19_011);
     activateSecretsRuntimeSnapshot(initial);
     const concurrent = await prepareAgentSnapshot(agentDir, () => authStore("new-key"), 19_012);

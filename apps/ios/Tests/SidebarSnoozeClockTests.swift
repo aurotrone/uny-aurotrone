@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Synchronization
 import XCTest
 @testable import Aurotrone
@@ -11,13 +11,13 @@ final class SidebarSnoozeClockTests: XCTestCase {
     func testMaterialRowUpdatesKeepUnchangedSnoozeDeadline() async throws {
         let app = NodeAppModel()
         let sidebar = RootSidebarModel()
-        var row = OChatSessionEntry(
+        var row = AurotroneChatSessionEntry(
             key: "agent:main:b",
             kind: "direct",
             agentId: "main",
             sessionId: "b",
             label: "B")
-        var sleeper = OChatSessionEntry(
+        var sleeper = AurotroneChatSessionEntry(
             key: "agent:main:later",
             kind: "direct",
             agentId: "main",

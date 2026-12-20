@@ -9,7 +9,7 @@ import {
   openFixtureReceiptChannel,
 } from "./helpers/fixture-receipts.js";
 import { storeLiveApiKeyProfile } from "./helpers/live-api-key-profile.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -19,7 +19,7 @@ it.skipIf(!isLiveTestEnabled() || !model)(
   "learns from the remaining conversation when a listed session disappears",
   { timeout: 900_000 },
   async ({ signal }) => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "knowledge-scribe-missing-history",
       signal,
       env: {

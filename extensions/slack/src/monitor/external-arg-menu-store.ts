@@ -1,4 +1,4 @@
-import { generateSecureToken } from "o/plugin-sdk/secure-random-runtime";
+import { generateSecureToken } from "aurotrone/plugin-sdk/secure-random-runtime";
 import { pruneExpiredMapEntries } from "./lru-map-cache.js";
 
 const SLACK_EXTERNAL_ARG_MENU_TOKEN_BYTES = 18;
@@ -10,7 +10,7 @@ const SLACK_EXTERNAL_ARG_MENU_TOKEN_PATTERN = new RegExp(
 );
 const SLACK_EXTERNAL_ARG_MENU_TTL_MS = 10 * 60 * 1000;
 
-export const SLACK_EXTERNAL_ARG_MENU_PREFIX = "o_cmdarg_ext:";
+export const SLACK_EXTERNAL_ARG_MENU_PREFIX = "aurotrone_cmdarg_ext:";
 
 export type SlackExternalArgMenuChoice = { label: string; value: string };
 type SlackExternalArgMenuEntry = {

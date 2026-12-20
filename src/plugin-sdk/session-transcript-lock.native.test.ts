@@ -15,8 +15,8 @@ import type {
   LockedTranscriptMessageAppendOptions,
   SessionTranscriptWriteLockAccessorContext,
 } from "../config/sessions/session-accessor.types.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withSessionTranscriptWriteLock } from "./session-transcript-runtime.js";
 
 const message = (content: string) => ({ role: "assistant", content });
@@ -31,11 +31,11 @@ async function seed(env: NodeJS.ProcessEnv) {
   await captureRuntimeConfigAsyncReader()();
   const scope = { agentId: "main", sessionId: "locked", sessionKey: "agent:main:locked", env };
   await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
-  return { ...scope, storePath: openOAgentDatabase(scope).path };
+  return { ...scope, storePath: openAurotroneAgentDatabase(scope).path };
 }
 
 it("drains writes and seals a failed callback", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = await seed(env);
     const entered = createDeferred();
     const release = createDeferred();
@@ -90,9 +90,9 @@ it("drains writes and seals a failed callback", async ({ signal }) => {
 });
 
 it("skips async preparation on replay and rejects a stale fresh preparation", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = await seed(env);
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     type Original = ReturnType<typeof message> & {
       idempotencyKey: string;
       custom?: { toJSON(): never };

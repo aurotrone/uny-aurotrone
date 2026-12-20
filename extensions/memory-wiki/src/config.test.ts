@@ -3,15 +3,15 @@ import path from "node:path";
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "o/plugin-sdk/json-schema-runtime";
-import { withEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
+import { withEnv } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { memoryWikiConfigSchema } from "./config-schema.js";
 import { resolveMemoryWikiAgentConfig, resolveMemoryWikiConfig } from "./config.js";
 
 function validateManifestConfig(value: unknown) {
   const manifest = JSON.parse(
-    fs.readFileSync(new URL("../o.plugin.json", import.meta.url), "utf8"),
+    fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
   ) as { configSchema: JsonSchemaObject };
   return validateJsonSchemaValue({
     cacheKey: "memory-wiki.manifest.config.test",
@@ -34,7 +34,7 @@ describe("resolveMemoryWikiConfig", () => {
   );
 
   it("uses the configured state directory for schema-resolved defaults", () => {
-    const stateDir = "/tmp/o-schema-state";
+    const stateDir = "/tmp/aurotrone-schema-state";
     withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
       const parsed = memoryWikiConfigSchema.safeParse?.(undefined);
       expect(parsed).toMatchObject({

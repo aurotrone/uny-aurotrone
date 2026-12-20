@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { AgentRunTerminalDeliverySnapshot } from "../agent-run-terminal-delivery.js";
 import { buildAgentRunTerminalOutcomeFromLifecycleEvent } from "../agent-run-terminal-outcome.js";
 import {
@@ -73,7 +73,7 @@ export function canAdvanceContextEngineTurn(params: {
 
 export function mergeRunEntryExecutionTrace<T extends EmbeddedAgentRunResult>(params: {
   result: T;
-  config: OConfig;
+  config: AurotroneConfig;
   terminalStatus: EmbeddedAgentRunEntryTerminal["outcome"]["status"];
   provider: string;
   model: string;

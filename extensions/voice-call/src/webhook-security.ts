@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
 import { isIP } from "node:net";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isLoopbackHost } from "o/plugin-sdk/gateway-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getHeader } from "./http-headers.js";
 import { normalizeProxyIp } from "./proxy-ip.js";
 import type { WebhookContext, WebhookVerificationResult } from "./types.js";

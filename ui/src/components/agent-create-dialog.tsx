@@ -213,7 +213,7 @@ export function AgentCreateDialog(props: {
             </Errored>
           </Show>
         </div>
-        <o-modal-actions class="oc-dialog__footer agent-create-dialog__actions">
+        <aurotrone-modal-actions class="oc-dialog__footer agent-create-dialog__actions">
           <button
             type="button"
             class="btn"
@@ -241,7 +241,7 @@ export function AgentCreateDialog(props: {
                 ? t("common.save")
                 : t("common.create")}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </form>
     </ModalDialog>
   );

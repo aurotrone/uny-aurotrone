@@ -1,14 +1,14 @@
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OPENAI_API_BASE_URL, OPENAI_CODEX_RESPONSES_BASE_URL } from "./base-url.js";
 import { OPENAI_DEFAULT_MODEL } from "./default-models.js";
 import { buildOpenAIProvider } from "./openai-provider.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import discoveryProvider from "./provider-discovery.js";
 import { resolveThinkingProfile } from "./provider-policy-api.js";
 import { mocks, runCatalogWithFetchGuard } from "./test-support/live-catalog.test-support.js";
@@ -775,7 +775,7 @@ describe("buildOpenAIProvider", () => {
 
   it("passes the selected runtime into GPT-5.6 thinking policy", () => {
     const provider = buildOpenAIProvider();
-    const AurotroneLuna = provider.resolveThinkingProfile?.({
+    const openAuroLuna = provider.resolveThinkingProfile?.({
       provider: "openai",
       modelId: "gpt-5.6-luna",
       agentRuntime: "aurotrone",
@@ -808,7 +808,7 @@ describe("buildOpenAIProvider", () => {
       },
     } as never);
 
-    expect(AurotroneLuna?.levels.map((level) => level.id)).toContain("ultra");
+    expect(openAuroLuna?.levels.map((level) => level.id)).toContain("ultra");
     expect(codexLuna?.levels.map((level) => level.id)).not.toContain("ultra");
     expect(codexLuna?.levels.map((level) => level.id)).toContain("max");
     expect(codexSolFromDirectCatalog?.levels.map((level) => level.id)).toContain("ultra");
@@ -919,8 +919,8 @@ describe("buildOpenAIProvider", () => {
         ],
       },
       streamOptions: {
-        oCodeModeToolSurface: true,
-        oCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
+        aurotroneCodeModeToolSurface: true,
+        aurotroneCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
       },
       payload: {
         tools: [
@@ -958,8 +958,8 @@ describe("buildOpenAIProvider", () => {
       agentId: "main",
       nativeWebSearchAllowedByToolPolicy: false,
       streamOptions: {
-        oCodeModeToolSurface: true,
-        oCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
+        aurotroneCodeModeToolSurface: true,
+        aurotroneCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
       },
       cfg: {
         agents: {
@@ -990,7 +990,7 @@ describe("buildOpenAIProvider", () => {
     const disabled = await runWrappedPayloadCase({
       cfg: { tools: { web: { search: { enabled: false } } } },
       streamOptions: {
-        oCodeModeAllowedHostedToolTypes: disabledAllowedHostedToolTypes,
+        aurotroneCodeModeAllowedHostedToolTypes: disabledAllowedHostedToolTypes,
       },
       payload: { tools: [{ type: "function", name: "web_search" }] },
     });
@@ -1003,7 +1003,7 @@ describe("buildOpenAIProvider", () => {
         baseUrl: "https://example-proxy.invalid/v1",
       } as Model<"openai-responses">,
       streamOptions: {
-        oCodeModeAllowedHostedToolTypes: proxiedAllowedHostedToolTypes,
+        aurotroneCodeModeAllowedHostedToolTypes: proxiedAllowedHostedToolTypes,
       },
       payload: { tools: [{ type: "function", name: "web_search" }] },
     });
@@ -1019,7 +1019,7 @@ describe("buildOpenAIProvider", () => {
     const result = await runWrappedPayloadCase({
       cfg: { tools: { web: { search: { enabled: true, provider: "brave" } } } },
       streamOptions: {
-        oCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
+        aurotroneCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
       },
       payload: { tools: [{ type: "function", name: "web_search" }] },
     });

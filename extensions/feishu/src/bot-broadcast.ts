@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ChannelReplayClaimHandle } from "o/plugin-sdk/persistent-dedupe";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ChannelReplayClaimHandle } from "aurotrone/plugin-sdk/persistent-dedupe";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { claimUnprocessedFeishuMessage } from "./dedup.js";
 import type { FeishuIngressLifecycle } from "./feishu-ingress.js";

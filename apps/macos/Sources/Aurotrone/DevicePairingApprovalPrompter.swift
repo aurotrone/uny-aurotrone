@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 import Observation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 
 @MainActor

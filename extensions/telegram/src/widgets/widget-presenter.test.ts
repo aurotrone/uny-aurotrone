@@ -1,4 +1,4 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendTelegramWidget = vi.hoisted(() => vi.fn());
@@ -26,7 +26,7 @@ vi.mock("./widget-store.js", () => ({
 const { hashTelegramWidgetSource } = await import("./widget-send.js");
 const { registerTelegramWidgetPresenter } = await import("./widget-presenter.js");
 
-type Presenter = Parameters<OPluginApi["registerWidgetPresenter"]>[0];
+type Presenter = Parameters<AurotronePluginApi["registerWidgetPresenter"]>[0];
 
 let config: Record<string, unknown> = {};
 const widgetsConfig = (widgets?: boolean) => ({
@@ -46,7 +46,7 @@ function registerPresenter(): Presenter {
     registerWidgetPresenter: (registered: Presenter) => {
       presenter = registered;
     },
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
   registerTelegramWidgetPresenter(api);
   if (!presenter) {
     throw new Error("presenter was not registered");

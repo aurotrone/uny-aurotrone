@@ -1,21 +1,21 @@
 let resolver: (() => string | undefined) | undefined;
 
-export function setOIdOwnerAccountResolver(next: (() => string | undefined) | undefined) {
+export function setAurotroneIdOwnerAccountResolver(next: (() => string | undefined) | undefined) {
   resolver = next;
 }
 
-export function resolveOIdOwnerAccount(): string | undefined {
+export function resolveAurotroneIdOwnerAccount(): string | undefined {
   return resolver?.();
 }
 
-export async function resolveOIdOwnerProfile(): Promise<{
+export async function resolveAurotroneIdOwnerProfile(): Promise<{
   profileId: string;
   updatedAt: number;
 } | null> {
-  const accountId = resolveOIdOwnerAccount();
+  const accountId = resolveAurotroneIdOwnerAccount();
   if (!accountId) {
     return null;
   }
-  const { readOIdLinkedProfile } = await import("../../state/user-profile-o-id.js");
-  return await readOIdLinkedProfile(accountId);
+  const { readAurotroneIdLinkedProfile } = await import("../../state/user-profile-aurotrone-id.js");
+  return await readAurotroneIdLinkedProfile(accountId);
 }

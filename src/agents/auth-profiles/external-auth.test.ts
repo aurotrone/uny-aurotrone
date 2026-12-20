@@ -1,7 +1,7 @@
 import "./external-auth.test-support.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { captureAuthProfileCredentialAuthority } from "../../state/user-model-account-authority.js";
 import { createOAuthRefreshCredential } from "./credential-fixtures.test-support.js";
 import {
@@ -79,7 +79,7 @@ it.each(["expired", "matching-refresh", "matching-access"])(
         const database = runAuthProfileWriteTransaction(agentDir, (owner) => owner);
         const source = readDatabasePathIdentitySync(database.path);
         const authority = captureAuthProfileCredentialAuthority(
-          captureOStateWorkerContext(),
+          captureAurotroneStateWorkerContext(),
           { identity: `${source.key}:${source.birthtime ?? ""}`, databasePath: database.path },
           minimaxId,
         );
@@ -126,7 +126,7 @@ it("keeps plugin ownership over retired CLI slots and forwards active config", (
 });
 
 it.each([false, true])("retains external account health during a scoped=%s refresh", (scoped) => {
-  const agentDir = "/tmp/o-external-owner-health";
+  const agentDir = "/tmp/aurotrone-external-owner-health";
   const profileId = "openai:external";
   const external = credential();
   const store: RuntimeAuthProfileStore = {
@@ -154,7 +154,7 @@ it.each([false, true])("retains external account health during a scoped=%s refre
 it.each([undefined, "resolved-key"])(
   "keeps prepared API-key refs during ordinary scoped reads (%s)",
   (key) => {
-    const agentDir = "/tmp/o-external-owner-prepared";
+    const agentDir = "/tmp/aurotrone-external-owner-prepared";
     const profileId = key ? "openai:configured" : "openai:default";
     const store: RuntimeAuthProfileStore = {
       version: 1,
@@ -189,7 +189,7 @@ it.each([undefined, "resolved-key"])(
 );
 
 it("publishes a scoped credential rotation only on the first read", () => {
-  const agentDir = "/tmp/o-external-owner-rotation";
+  const agentDir = "/tmp/aurotrone-external-owner-rotation";
   const profileId = "openai:external";
   const previous = credential();
   const rotated = { ...previous, access: "rotated-access" };

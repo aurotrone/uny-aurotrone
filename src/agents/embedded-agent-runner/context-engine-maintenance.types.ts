@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   ContextEngine,
   ContextEngineRuntimeContext,
@@ -28,7 +28,7 @@ export type ContextEngineMaintenanceParams = {
   executionMode?: "foreground" | "background";
   onDeferredMaintenance?: (promise: Promise<void>) => void;
   onDeferredMaintenanceFailure?: (error: unknown) => void;
-  config?: OConfig;
+  config?: AurotroneConfig;
   disposeDeferredContextEngineAfterMaintenance?: boolean;
   factoryResources?: ContextEngineMaintenanceResources;
 };

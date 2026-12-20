@@ -4,7 +4,7 @@ import {
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { resolveProviderRefOwnership } from "../plugins/providers.js";
 import { hasAuthoredProviderRequestParams } from "./model-extra-params.js";
@@ -19,7 +19,7 @@ type NativeCommandAuthRoute =
   | { supported: true; runtimeId: "codex"; api: "openai-responses"; baseUrl: string };
 
 export function resolveNativeCommandAuthRoute(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider: string;
   modelId?: string;
   api?: string | null;

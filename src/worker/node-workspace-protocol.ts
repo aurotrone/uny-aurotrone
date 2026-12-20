@@ -23,9 +23,9 @@ const ARGV_MAX_ITEMS = 128;
 const ARG_MAX_BYTES = 128 * 1024;
 const TIMEOUT_MAX_MS = 10 * 60 * 1000;
 export const NODE_WORKSPACE_VALIDATE_DEVICE_FOLDER_COMMAND =
-  "o-internal-workspace-validate-device-folder";
-export const NODE_WORKSPACE_DRAIN_COMMAND = "o-internal-workspace-drain";
-export const NODE_WORKSPACE_QUIESCENCE_COMMAND = "o-internal-workspace-quiescence";
+  "aurotrone-internal-workspace-validate-device-folder";
+export const NODE_WORKSPACE_DRAIN_COMMAND = "aurotrone-internal-workspace-drain";
+export const NODE_WORKSPACE_QUIESCENCE_COMMAND = "aurotrone-internal-workspace-quiescence";
 
 const QuiescenceNonce = z.string().regex(/^[a-f0-9]{32}$/u);
 const QuiescenceTimeout = z
@@ -214,7 +214,7 @@ export function parseNodeWorkerWorkspaceExecInput(
     input.process &&
     input.process.action !== "start" &&
     (input.argv.length !== 1 ||
-      input.argv[0] !== "o-internal-workspace-process" ||
+      input.argv[0] !== "aurotrone-internal-workspace-process" ||
       input.input !== undefined)
   ) {
     throw new Error("INVALID_REQUEST: workspace process control accepts no command");

@@ -334,7 +334,7 @@ describe("meeting Chrome transport", () => {
     expect(
       Reflect.get(
         nodeAudioTransport,
-        Symbol.for("o.internal.meeting-node-output-generation.v1"),
+        Symbol.for("aurotrone.internal.meeting-node-output-generation.v1"),
       ),
     ).toBe(true);
   });

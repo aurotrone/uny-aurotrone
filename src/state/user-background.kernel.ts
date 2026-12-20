@@ -11,7 +11,7 @@ import type {
 } from "../../packages/gateway-protocol/src/schema/users-background.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
   deleteUserBackgroundImage,
   readUserBackgroundImage,

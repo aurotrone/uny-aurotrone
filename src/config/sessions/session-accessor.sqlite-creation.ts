@@ -3,11 +3,11 @@ import { formatErrorMessage } from "../../infra/errors.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { applySessionEntryLifecycleMutation } from "./session-accessor.lifecycle.js";
 import {
   readSessionCreationSnapshotInDatabase,
@@ -47,7 +47,7 @@ type CreationScope = ResolvedSqliteScope & { path: string; env: NodeJS.ProcessEn
 type CreationSource = {
   snapshot: SessionCreationSnapshot;
 } & (
-  | { kind: "native"; database: OAgentDatabase }
+  | { kind: "native"; database: AurotroneAgentDatabase }
   | { kind: "worker"; databaseIdentity: string; databasePath: string; assertCurrent: () => void }
 );
 
@@ -69,7 +69,7 @@ export async function createSessionEntryWithTranscriptInScope<TError>(
     return memory;
   }
   const databaseOptions = { ...toDatabaseOptions(scope), path: scope.path };
-  const useWorker = isMainThread && supportsOAgentDatabaseExecution(databaseOptions);
+  const useWorker = isMainThread && supportsAurotroneAgentDatabaseExecution(databaseOptions);
   const retained = useWorker ? retainSessionHistoryWorkerDatabase(databaseOptions) : undefined;
   try {
     let source: CreationSource;
@@ -135,7 +135,7 @@ export async function createSessionEntryWithTranscriptInScope<TError>(
         assertCurrent,
       };
     } else {
-      const database = openOAgentDatabase(databaseOptions);
+      const database = openAurotroneAgentDatabase(databaseOptions);
       const snapshot = readSessionCreationSnapshotInDatabase(
         database,
         scope.sessionKey,
@@ -225,7 +225,7 @@ export async function createSessionEntryWithTranscriptInScope<TError>(
                 await runExclusiveSqliteSessionWrite(
                   transcriptScope,
                   async () => {
-                    runOAgentWriteTransaction(
+                    runAurotroneAgentWriteTransaction(
                       (database) => {
                         assertHeld();
                         ensureTranscriptHeader(database, transcriptScope, options.cwd);

@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isDiagnosticFlagEnabled } from "../../infra/diagnostic-flags.js";
 import {
   createStageTimingTracker,
@@ -14,7 +14,7 @@ type ReplyTimingLogParams = {
   details?: Record<string, unknown>;
 };
 
-export function isReplyProfilerEnabled(params?: { config?: OConfig }): boolean {
+export function isReplyProfilerEnabled(params?: { config?: AurotroneConfig }): boolean {
   const cfg = params?.config;
   return isDiagnosticFlagEnabled("profiler", cfg) || isDiagnosticFlagEnabled("reply.profiler", cfg);
 }

@@ -1,9 +1,9 @@
 import Vision
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testShortDragAwayFromLatestKeepsReadingPosition() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-chat-switch-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
         let app = try XCTUnwrap(self.app)
         let latest = app.staticTexts["AUROTRONE_SWITCH_A_LATEST"]
         XCTAssertTrue(latest.waitForExistence(timeout: 8))
@@ -24,7 +24,7 @@ extension OSnapshotUITests {
     }
 
     func testExpandingLongPromptKeepsVisibleListItemInPlace() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-numbered-prompt-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-numbered-prompt-fixture"])
         let app = try XCTUnwrap(self.app)
         let toggle = app.buttons["chat-user-message-disclosure-toggle"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 8))
@@ -54,7 +54,7 @@ extension OSnapshotUITests {
 
     func testCountedActivityKeepsTheFailedCommandOutsideLaunches() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-turn-presentation-fixture", "--o-counted-activity-fixture",
+            "--aurotrone-turn-presentation-fixture", "--aurotrone-counted-activity-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["One lint check needs attention."].waitForExistence(timeout: 8))
@@ -67,7 +67,7 @@ extension OSnapshotUITests {
 
     func testIndividualOutcomesStayNextToTheirOperation() throws {
         self.launchApp(for: Self.chatScreenshotTarget, appearance: "light", additionalArguments: [
-            "--o-activity-outcomes-fixture",
+            "--aurotrone-activity-outcomes-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["I checked the release files."].waitForExistence(timeout: 8))
@@ -100,7 +100,7 @@ extension OSnapshotUITests {
     }
 
     func testCompletedCommandsExpandInsideTheirOwnStretch() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-command-group-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-command-group-fixture"])
         let app = try XCTUnwrap(self.app)
         let answer = app.staticTexts["One service is ready. Two still need attention."]
         XCTAssertTrue(answer.waitForExistence(timeout: 8))
@@ -140,7 +140,7 @@ extension OSnapshotUITests {
     }
 
     func testFinishedCommandsSeparatedByEmptyThinkingShareOneSheet() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-image-review-tools-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-image-review-tools-fixture"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["All three images are ready."].waitForExistence(timeout: 8))
         let groups = app.buttons.matching(identifier: "chat-tool-group")
@@ -157,8 +157,8 @@ extension OSnapshotUITests {
     /// hid the launch the Control UI shows. Both commands share one row, and the launch keeps its own.
     func testRunningCLITurnGroupsCommandsAndShowsItsLaunch() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-cli-live-turn-fixture",
-            "--o-goal-running-fixture",
+            "--aurotrone-cli-live-turn-fixture",
+            "--aurotrone-goal-running-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let launch = app.staticTexts.containing(
@@ -177,7 +177,7 @@ extension OSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--o-turn-presentation-fixture"])
+            additionalArguments: ["--aurotrone-turn-presentation-fixture"])
         let app = try XCTUnwrap(self.app)
         let answer = app.staticTexts.containing(
             NSPredicate(format: "label CONTAINS %@", "Fixing it now")).firstMatch

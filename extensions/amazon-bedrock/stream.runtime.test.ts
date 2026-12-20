@@ -9,12 +9,12 @@ import {
   SYSTEM_PROMPT_RELOCATABLE_BOUNDARY,
   SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END,
 } from "@aurotrone/ai/internal/shared";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { AssistantMessage, AssistantMessageEvent, Context } from "o/plugin-sdk/llm";
-import { onLlmRequestActivity } from "o/plugin-sdk/provider-stream-shared";
-import { withProviderAcceptanceObserver } from "o/plugin-sdk/provider-transport-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
-import { createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AssistantMessage, AssistantMessageEvent, Context } from "aurotrone/plugin-sdk/llm";
+import { onLlmRequestActivity } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { withProviderAcceptanceObserver } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BedrockOptions } from "./bedrock-options.js";

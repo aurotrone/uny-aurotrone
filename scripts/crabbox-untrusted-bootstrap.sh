@@ -58,8 +58,8 @@ esac
 
 archive="node-v${node_version}-linux-${node_arch}.tar.xz"
 base_url="https://nodejs.org/dist/v${node_version}"
-install_root="/opt/o-untrusted-node-v${node_version}-${node_arch}"
-corepack_home="/opt/o-untrusted-corepack"
+install_root="/opt/aurotrone-untrusted-node-v${node_version}-${node_arch}"
+corepack_home="/opt/aurotrone-untrusted-corepack"
 archive_root="/opt/crabbox/toolchain-archives"
 tmp_dir="$(/usr/bin/mktemp -d)"
 run_home=""

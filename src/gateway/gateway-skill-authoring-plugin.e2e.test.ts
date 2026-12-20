@@ -12,7 +12,7 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import { shareCoreWithWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
@@ -54,7 +54,7 @@ import {
   commitSkillChange,
   SkillAuthoringError,
   writeSkillFile,
-} from "o/plugin-sdk/skill-authoring-runtime";
+} from "aurotrone/plugin-sdk/skill-authoring-runtime";
 
 export default {
   id: ${JSON.stringify(pluginId)},
@@ -215,7 +215,7 @@ it(
   { timeout: 120_000 },
   async () => {
     const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-      prefix: "o-gw-skill-authoring-",
+      prefix: "aurotrone-gw-skill-authoring-",
     });
     vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
     const token = nextGatewayId("skill-authoring-token");
@@ -225,7 +225,7 @@ it(
       const dir = path.join(workspaceDir, ".aurotrone", "extensions", id);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(
-        path.join(dir, "o.plugin.json"),
+        path.join(dir, "aurotrone.plugin.json"),
         JSON.stringify({
           id,
           activation: { onStartup: true },
@@ -342,7 +342,7 @@ it(
     try {
       const configPath = await createGatewayConfigPath(tempHome);
       const mockProvider = buildMockOpenAiResponsesProvider(openaiBaseUrl);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             workspace: workspaceDir,

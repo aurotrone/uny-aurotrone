@@ -1,9 +1,9 @@
 import type { Session } from "@google/genai";
-import type { RealtimeVoiceAudioFormat } from "o/plugin-sdk/realtime-voice";
+import type { RealtimeVoiceAudioFormat } from "aurotrone/plugin-sdk/realtime-voice";
 import {
   createStreamingPcmResampler,
   mulawToPcm,
-} from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
 
 export const GOOGLE_REALTIME_INPUT_SAMPLE_RATE = 16_000;
 

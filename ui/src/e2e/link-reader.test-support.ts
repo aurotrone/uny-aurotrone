@@ -33,7 +33,7 @@ async function openReader(page: Page, baseUrl: string, options: ReaderOptions) {
   });
   await page.goto(baseUrl + "chat");
   await page.getByRole("link", { name: "Review item", exact: true }).click();
-  const panel = page.locator("o-link-reader-panel");
+  const panel = page.locator("aurotrone-link-reader-panel");
   return {
     page,
     gateway,

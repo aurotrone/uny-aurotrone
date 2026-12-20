@@ -90,7 +90,7 @@ describe("buildAgentHookContextIdentityFields", () => {
       requesterDeviceId: "device-1",
     });
     expect(
-      buildAgentHookContextIdentityFields({ trigger: "user", senderId: "o-ios" }),
+      buildAgentHookContextIdentityFields({ trigger: "user", senderId: "aurotrone-ios" }),
     ).not.toHaveProperty("requesterDeviceId");
     expect(
       buildAgentHookContextIdentityFields({

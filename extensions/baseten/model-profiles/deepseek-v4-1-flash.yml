@@ -8,7 +8,7 @@ metadata:
       revision: 46caad7fd1239950954803dac9c7d37105ea86ab
     - uri: https://github.com/aurotrone/aurotrone/blob/46caad7fd1239950954803dac9c7d37105ea86ab/docs/providers/baseten.md#L85-L86
       revision: 46caad7fd1239950954803dac9c7d37105ea86ab
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [baseten]
   runtimes: [embedded]

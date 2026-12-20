@@ -8,7 +8,7 @@ read_when:
   - You are migrating from channel-message or legacy reply dispatch helpers
 ---
 
-Channel plugins expose outbound message behavior from `o/plugin-sdk/channel-outbound`. Use [`o/plugin-sdk/channel-inbound`](/plugins/sdk-channel-inbound) for receive, context, and dispatch.
+Channel plugins expose outbound message behavior from `aurotrone/plugin-sdk/channel-outbound`. Use [`aurotrone/plugin-sdk/channel-inbound`](/plugins/sdk-channel-inbound) for receive, context, and dispatch.
 
 | Owner  | Responsibility                                                                                                                                                                                                                                                                               |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ The monitor exposes `admit`, `admitBatch`, `ensureQueueAvailable`, `start`, `pau
 
 Optional `prepareAdmission(raw, { facts, receivedAt, signal })` runs after inspection and before serialization. Return `{ raw: replacement, assertCurrent }` to replace the event, or `undefined` for ordinary admission. The monitor refuses a replacement with a different event ID or lane. Protected singletons need `queue.enqueueAuthorized`, and batches need `queue.enqueueBatchAuthorized(events, { assertCurrent })`.
 
-To run `before_channel_ingress` policies, await `prepareChannelIngressEvent(raw, context)` from `o/plugin-sdk/channel-ingress-runtime` inside that callback with `{ channelId, accountId, signal }`. No result means no registered handlers. Otherwise validate the returned `{ event, assertCurrent }` through your decoder and keep the assertion through enqueue. Never log the unsanitized value or use the original payload after a policy error.
+To run `before_channel_ingress` policies, await `prepareChannelIngressEvent(raw, context)` from `aurotrone/plugin-sdk/channel-ingress-runtime` inside that callback with `{ channelId, accountId, signal }`. No result means no registered handlers. Otherwise validate the returned `{ event, assertCurrent }` through your decoder and keep the assertion through enqueue. Never log the unsanitized value or use the original payload after a policy error.
 
 ### Delivery lifecycle
 
@@ -71,7 +71,7 @@ Use optional `drain.onDeadLetter(claim, { reason, message }, signal)` for a fail
 
 ### One turn, several durable claims
 
-When one turn answers several inbound events, every claim must reach a terminal disposition. `fanInChannelIngressLifecycles(lifecycles)` from `o/plugin-sdk/channel-ingress-runtime` returns one `ChannelIngressLifecycle` that fans each callback out, plus `settle`, `abandon`, and `cancel`.
+When one turn answers several inbound events, every claim must reach a terminal disposition. `fanInChannelIngressLifecycles(lifecycles)` from `aurotrone/plugin-sdk/channel-ingress-runtime` returns one `ChannelIngressLifecycle` that fans each callback out, plus `settle`, `abandon`, and `cancel`.
 
 - Pass lifecycles in claim order. `undefined` entries are skipped, and an empty input yields `lifecycle: undefined`.
 - Adoption runs in order. If one claim's adoption is rejected, it and every later claim fail, and earlier claims stay adopted.
@@ -95,7 +95,7 @@ Most plugins define one `message` adapter:
 import {
   defineChannelMessageAdapter,
   createMessageReceiptFromOutboundResults,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 
 export const demoMessageAdapter = defineChannelMessageAdapter({
   id: "demo",
@@ -147,7 +147,7 @@ subpath:
 Implement `messaging.resolveDirectTarget` when the channel can message a user it knows only by id. Bundled channels use the same mapping for approver DMs.
 
 ```ts
-import type { ChannelMessagingAdapter } from "o/plugin-sdk/core";
+import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
 
 function resolveDemoDirectTarget(params: {
   senderId: string;
@@ -187,7 +187,7 @@ Bundled channels use these targets:
 
 ## Progress and preview delivery ownership
 
-Create one `createLivePreviewLifecycle<TPayload, TId>(options)` from `o/plugin-sdk/channel-outbound` for each admitted reply. It owns final-delivery facts and the preview. Do not keep parallel `finalDelivered` or `previewCommitted` flags.
+Create one `createLivePreviewLifecycle<TPayload, TId>(options)` from `aurotrone/plugin-sdk/channel-outbound` for each admitted reply. It owns final-delivery facts and the preview. Do not keep parallel `finalDelivered` or `previewCommitted` flags.
 
 The optional `draft` supplies `flush`, `id`, `discardPending`, `clear`, and, when supported, `seal`. `discardPending` must stop new updates before it awaits in-flight work. `clear` deletes the provider artifact; `false` means deletion was not confirmed. Omit `draft` for native streams without a deletable preview.
 
@@ -237,7 +237,7 @@ When a platform can redeliver your outbound message as inbound, call `recordOutb
 `sanitizeForPlainText(...)` converts supported HTML formatting tags to lightweight text markup. Pass `{ style: "markdown" }` only when the channel parses the result as Markdown:
 
 ```ts
-import { sanitizeForPlainText } from "o/plugin-sdk/channel-outbound";
+import { sanitizeForPlainText } from "aurotrone/plugin-sdk/channel-outbound";
 
 const chatText = sanitizeForPlainText(text);
 const markdownText = sanitizeForPlainText(text, { style: "markdown" });
@@ -251,7 +251,7 @@ A `MessageReceipt` records the adapter's result. Platform message identifiers sh
 
 When an adapter intentionally omits a send before dispatch, return `outcome: "not_sent"` with an empty receipt and no message ID (an empty `messageId` for legacy adapters). Core records `adapter_returned_no_send`, and skips send-success and commit hooks. Do not use it for an acknowledged send without an ID or for an unknown result.
 
-Throw `new PlatformMessageNotDispatchedError("...", options)` from `o/plugin-sdk/error-runtime` only when you can prove that a retry cannot duplicate a visible send. Never throw it after a send call begins or returns an ambiguous result; a false claim can duplicate messages.
+Throw `new PlatformMessageNotDispatchedError("...", options)` from `aurotrone/plugin-sdk/error-runtime` only when you can prove that a retry cannot duplicate a visible send. Never throw it after a send call begins or returns an ambiguous result; a false claim can duplicate messages.
 
 | Options                                         | Use                                                                                                                                                                                      |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -264,7 +264,7 @@ Throw `new PlatformMessageNotDispatchedError("...", options)` from `o/plugin-sdk
 If the channel already has a compatible `outbound` adapter, derive the message adapter:
 
 ```ts
-import { createChannelMessageAdapterFromOutbound } from "o/plugin-sdk/channel-outbound";
+import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
 
 export const messageAdapter = createChannelMessageAdapterFromOutbound({
   id: "demo",
@@ -334,7 +334,7 @@ Use `message.durableFinal.admitDeferredDelivery(...)` when a resolved account ca
 - `{ status: "allowed" }` continues. Omitting the hook means allowed.
 - `{ status: "permanent_rejection", reason }` stops the delivery before queueing, hooks, or platform work, or marks the recovered record failed without replay.
 
-Read only already-loaded config or runtime state; do not perform I/O. Test both phases and both results through `ChannelMessageDurableFinalAdapter` from `o/plugin-sdk/channel-outbound`.
+Read only already-loaded config or runtime state; do not perform I/O. Test both phases and both results through `ChannelMessageDurableFinalAdapter` from `aurotrone/plugin-sdk/channel-outbound`.
 
 ## Compatibility dispatch
 
@@ -342,7 +342,7 @@ Assemble inbound reply dispatch through `dispatchChannelInboundReply(...)` from 
 
 ### Migrating from channel-message
 
-`o/plugin-sdk/channel-message` has been removed. Import its outbound exports from `o/plugin-sdk/channel-outbound`, and these from `o/plugin-sdk/channel-inbound`:
+`aurotrone/plugin-sdk/channel-message` has been removed. Import its outbound exports from `aurotrone/plugin-sdk/channel-outbound`, and these from `aurotrone/plugin-sdk/channel-inbound`:
 
 | Removed alias                      | Replacement                         |
 | ---------------------------------- | ----------------------------------- |

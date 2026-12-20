@@ -8,7 +8,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.js";
+import type { AurotroneConfig } from "../../src/config/types.js";
 import { createGatewayBenchEnv, summarizeNumbers } from "../lib/gateway-bench-runtime.ts";
 
 const { values } = parseArgs({
@@ -33,11 +33,11 @@ const workspaceFixture = path.resolve(values["workspace-fixture"]);
 const marker = JSON.parse(
   await readFile(path.join(stateDir, ".agent-startup-inspection.json"), "utf8"),
 );
-assert(marker.marker === "o-agent-startup-inspection-v1" && marker.seedIncomplete === false);
+assert(marker.marker === "aurotrone-agent-startup-inspection-v1" && marker.seedIncomplete === false);
 const workspace = JSON.parse(
   await readFile(path.join(workspaceFixture, "team-shape-summary.json"), "utf8"),
 );
-assert(workspace.format === "o-team-shape-v1" && workspace.worktreeFiles >= 62000);
+assert(workspace.format === "aurotrone-team-shape-v1" && workspace.worktreeFiles >= 62000);
 const output = path.resolve(values.output);
 await mkdir(output);
 const frozen = path.join(output, "baseline");
@@ -91,7 +91,7 @@ const { loadPluginMetadataSnapshot } =
 const { resolveRuntimePluginRegistry } = await import("../../src/plugins/loader.js");
 const { withPluginRuntimeGenerationScope } =
   await import("../../src/plugins/runtime/generation-scope.js");
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     entries: Object.fromEntries(
@@ -286,7 +286,7 @@ try {
         node: process.version,
         platform: process.platform,
         sessionCount: marker.summary.sessionCount,
-        databaseBytes: (await stat(path.join(stateDir, "agents/main/agent/o-agent.sqlite")))
+        databaseBytes: (await stat(path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite")))
           .size,
         workspaceFiles: workspace.worktreeFiles,
         workspaceFileBytes: workspace.worktreeFileBytes,

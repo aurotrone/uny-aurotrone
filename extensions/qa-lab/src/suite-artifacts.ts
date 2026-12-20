@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { QaRunnerTransportArtifacts } from "o/plugin-sdk/qa-runner-runtime";
-import { replaceFileAtomic } from "o/plugin-sdk/security-runtime";
+import type { QaRunnerTransportArtifacts } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
 import { qaEvidenceSummaryV3Schema } from "./evidence-summary-schema.js";
 import { QA_EVIDENCE_FILENAME, type QaEvidenceSummaryV3Json } from "./evidence-summary.js";
 import { splitQaModelRef, type QaProviderMode } from "./model-selection.js";

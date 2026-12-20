@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   type HarnessContextEngine as ContextEngine,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "o/plugin-sdk/message-tool-delivery-hints";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { registerSandboxBackend } from "o/plugin-sdk/sandbox";
-import { formatSqliteSessionFileMarker } from "o/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { registerSandboxBackend } from "aurotrone/plugin-sdk/sandbox";
+import { formatSqliteSessionFileMarker } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   assistantMessage,
@@ -253,7 +253,7 @@ describe("runCodexAppServerAttempt context-engine lifecycle", () => {
     const admittedMessage = {
       ...recorder.message,
       content: [{ type: "text" as const, text: params.prompt }],
-      __o: {
+      __aurotrone: {
         senderId: "bea-id",
         senderName: "$deploy",
         senderUsername: "[@probe] (plugin://probe@market)",
@@ -642,7 +642,7 @@ describe("runCodexAppServerAttempt context-engine lifecycle", () => {
 
     const messages = await readTranscriptMessagesByIdentity(params);
     expect(messages.slice(0, 2).map((message) => message.role)).toEqual(["user", "assistant"]);
-    expect(messages[1]).toMatchObject({ oAsyncDelivery: { itemId: "startup-async" } });
+    expect(messages[1]).toMatchObject({ aurotroneAsyncDelivery: { itemId: "startup-async" } });
   });
 
   it("logs assemble failures as a formatted message instead of the raw error object", async () => {

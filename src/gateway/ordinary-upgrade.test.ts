@@ -12,12 +12,12 @@ import {
   listSessionPendingInputs,
   readSessionQueuedInputPage,
 } from "../config/sessions/session-pending-input-history.js";
-import type { OConfig } from "../config/types.o.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { decodeGatewayOperatorRecoverySource } from "./operator-run-recovery-source.codec.js";
 import { restoreGatewayOperatorSource } from "./operator-run-recovery.js";
 import fixture from "./ordinary-upgrade.fixture.json" with { type: "json" };
@@ -33,7 +33,7 @@ installGatewayTestHooks();
 it("admits main-written ordinary recovery, queued input, and cron state after upgrade", async ({
   signal,
 }) => {
-  await withOTestState({ label: "ordinary-upgrade" }, async (state) => {
+  await withAurotroneTestState({ label: "ordinary-upgrade" }, async (state) => {
     for (const [relative, bytes] of Object.entries(fixture.files)) {
       const destination = state.statePath(relative);
       await fs.mkdir(path.dirname(destination), { recursive: true });
@@ -41,15 +41,15 @@ it("admits main-written ordinary recovery, queued input, and cron state after up
     }
     const databaseOptions = { agentId: "main", env: state.env };
     await withAgentDatabaseMaintenanceLease(databaseOptions, (maintenance) =>
-      migrateOAgentDatabaseForMaintenance(
+      migrateAurotroneAgentDatabaseForMaintenance(
         {
           ...databaseOptions,
-          pathname: state.statePath("agents/main/agent/o-agent.sqlite"),
+          pathname: state.statePath("agents/main/agent/aurotrone-agent.sqlite"),
         },
         maintenance,
       ),
     );
-    const cfg: OConfig = fixture.cfg;
+    const cfg: AurotroneConfig = fixture.cfg;
     setRuntimeConfigSnapshot(cfg);
     const catalog = await prepareUserProfileCatalog();
     const context = createDirectChatContext({
@@ -59,7 +59,7 @@ it("admits main-written ordinary recovery, queued input, and cron state after up
     context.resolveGatewayContext = () => context;
     const target = {
       ...fixture.scope,
-      storePath: state.statePath("agents/main/agent/o-agent.sqlite"),
+      storePath: state.statePath("agents/main/agent/aurotrone-agent.sqlite"),
     };
     const scheduler = createTestGatewayScheduler();
     const service = buildGatewayCronService({

@@ -182,8 +182,8 @@ export function createSidebarFullMessageLoader(
       key &&
       result?.ok &&
       message &&
-      !asOptionalRecord(message["__o"])?.importedFrom &&
-      asOptionalRecord(message["__o"])?.truncated !== true &&
+      !asOptionalRecord(message["__aurotrone"])?.importedFrom &&
+      asOptionalRecord(message["__aurotrone"])?.truncated !== true &&
       !(message.role === "assistant" && message.stopReason === "error")
     ) {
       if (scope.messages.size >= 16) {

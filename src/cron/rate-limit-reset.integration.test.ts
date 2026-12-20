@@ -9,11 +9,11 @@ import { markAuthProfileBlockedUntil } from "../agents/auth-profiles/usage.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import "../llm/ai-transport-host.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { resetSessionControllerStateForTest } from "../sessions/session-lifecycle-admission.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   apiKeyProfile,
   listenLoopbackProvider,
@@ -49,7 +49,7 @@ afterEach(async () => {
 it.each(["session-target", "isolated"] as const)(
   "reports the provider's multi-day reset to the scheduler (%s)",
   async (path) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: `cron-rate-limit-reset-${path}`,
         env: {
@@ -83,7 +83,7 @@ it.each(["session-target", "isolated"] as const)(
           );
         });
         try {
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             plugins: { allow: ["openai"], slots: { memory: "none" } },
             skills: { load: { watch: false } },
             tools: { deny: ["*"] },

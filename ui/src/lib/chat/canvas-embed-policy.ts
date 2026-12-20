@@ -3,8 +3,8 @@ import type { ControlUiEmbedSandboxMode } from "../../../../src/gateway/control-
 
 export type EmbedSandboxMode = ControlUiEmbedSandboxMode;
 
-const CANVAS_HOST_PATH = "/__o__/canvas";
-const CANVAS_CAPABILITY_PATH_PREFIX = "/__o__/cap";
+const CANVAS_HOST_PATH = "/__aurotrone__/canvas";
+const CANVAS_CAPABILITY_PATH_PREFIX = "/__aurotrone__/cap";
 
 function isCanvasHttpPath(pathname: string): boolean {
   return pathname === CANVAS_HOST_PATH || pathname.startsWith(`${CANVAS_HOST_PATH}/`);

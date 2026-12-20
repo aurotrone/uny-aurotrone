@@ -10,11 +10,11 @@ const extensions = resolve(process.cwd(), "extensions");
 const manifests = readdirSync(extensions, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => join(extensions, entry.name))
-  .filter((root) => existsSync(join(root, "o.plugin.json")))
+  .filter((root) => existsSync(join(root, "aurotrone.plugin.json")))
   .map((root) => ({
     root,
     manifest: JSON.parse(
-      readFileSync(join(root, "o.plugin.json"), "utf8"),
+      readFileSync(join(root, "aurotrone.plugin.json"), "utf8"),
     ) as PluginManifest,
   }));
 

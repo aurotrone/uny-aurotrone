@@ -7,7 +7,7 @@ const LEGACY_OPENAI_CODEX_PLUGIN_ID = "openai-codex";
 const OPENAI_PLUGIN_ID = "openai";
 const LEGACY_CODEX_SUPERVISOR_PLUGIN_ID = "codex-supervisor";
 const CODEX_PLUGIN_ID = "codex";
-const RETIRED_ACCESS_PLUGIN_ID = "o-id-access";
+const RETIRED_ACCESS_PLUGIN_ID = "aurotrone-id-access";
 
 function normalizePluginIdForMigration(value: unknown): string | undefined {
   return typeof value === "string" ? value.trim().toLowerCase() : undefined;
@@ -173,7 +173,7 @@ function migrateLegacyCodexSupervisorPlugin(raw: Record<string, unknown>): strin
   return changes;
 }
 
-function removeRetiredOIdAccessPolicy(raw: Record<string, unknown>): string[] {
+function removeRetiredAurotroneIdAccessPolicy(raw: Record<string, unknown>): string[] {
   const plugins = isRecord(raw.plugins) ? raw.plugins : undefined;
   if (!plugins) {
     return [];
@@ -186,7 +186,7 @@ function removeRetiredOIdAccessPolicy(raw: Record<string, unknown>): string[] {
     if (Array.isArray(list) && list.some(isAccessPlugin)) {
       plugins[key] = list.filter((entry) => !isAccessPlugin(entry));
       changes.push(
-        `Removed o-id-access from plugins.${key}; the Access page is part of the Control UI.`,
+        `Removed aurotrone-id-access from plugins.${key}; the Access page is part of the Control UI.`,
       );
     }
   }
@@ -228,7 +228,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_PROVIDERS: LegacyConfigMigrationSp
   pluginPolicyMigration(
     "plugins.aurotrone-id-access->removed",
     'plugins.aurotrone-id-access references are retired; the Access page is part of the Control UI. Run "aurotrone doctor --fix".',
-    removeRetiredOIdAccessPolicy,
+    removeRetiredAurotroneIdAccessPolicy,
   ),
   pluginPolicyMigration(
     "plugins.openai-codex->plugins.openai",

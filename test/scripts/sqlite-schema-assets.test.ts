@@ -21,8 +21,8 @@ it.each([
   fs.writeFileSync(
     entry,
     `import { readGeneratedSqliteFingerprint, readGeneratedSqliteCatalog } from ${JSON.stringify(path.resolve("src/state/postgres-schema.generated/sqlite-catalogs.ts"))};
-import { AUROTRONE_STATE_SCHEMA_SQL } from ${JSON.stringify(path.resolve("src/state/o-state-schema.ts"))};
-import { AUROTRONE_AGENT_SCHEMA_SQL } from ${JSON.stringify(path.resolve("src/state/o-agent-schema.ts"))};
+import { AUROTRONE_STATE_SCHEMA_SQL } from ${JSON.stringify(path.resolve("src/state/aurotrone-state-schema.ts"))};
+import { AUROTRONE_AGENT_SCHEMA_SQL } from ${JSON.stringify(path.resolve("src/state/aurotrone-agent-schema.ts"))};
 import { DAEMON_RUNTIME_PIN_SCHEMA_SQL } from ${JSON.stringify(path.resolve("src/daemon/runtime-pin-schema.ts"))};
 const schemas = [AUROTRONE_STATE_SCHEMA_SQL, AUROTRONE_AGENT_SCHEMA_SQL, DAEMON_RUNTIME_PIN_SCHEMA_SQL];
 export const fingerprints = () => schemas.map(readGeneratedSqliteFingerprint);

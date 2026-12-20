@@ -5,11 +5,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveStableChannelIngressPolicy } from "../channels/message-access/runtime.js";
 import * as kysely from "../infra/kysely-sync.js";
 import { createRuntimeChannel } from "../plugins/runtime/runtime-channel.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { writeChannelPairingStateSnapshot } from "./pairing-store-sqlite.test-helpers.js";
 import {
@@ -18,7 +18,7 @@ import {
 } from "./pairing-store.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) =>
-  afterAll(() => closeOStateDatabaseAsync().then(cleanup)),
+  afterAll(() => closeAurotroneStateDatabaseAsync().then(cleanup)),
 );
 let root: string;
 let env: NodeJS.ProcessEnv;
@@ -39,7 +39,7 @@ function resolveIngress(accountId: string) {
 }
 
 beforeAll(() => {
-  root = directories.make("o-pairallow-worker-");
+  root = directories.make("aurotrone-pairallow-worker-");
   env = { ...process.env, AUROTRONE_STATE_DIR: root };
   writeAllowlist("demo", { alpha: ["second", "first"], beta: ["other"] });
 });
@@ -83,10 +83,10 @@ it.each(["__proto__", "constructor"])("rejects inherited account %s", async (acc
 });
 
 it("reads current normalized rows from the captured store despite an inherited snapshot", async () => {
-  await withOStateDatabaseReadSnapshot(
+  await withAurotroneStateDatabaseReadSnapshot(
     async () => {
       writeAllowlist("legacy", { alpha: ["last", "first"] });
-      openOStateDatabase({ env }).db.exec(
+      openAurotroneStateDatabase({ env }).db.exec(
         "UPDATE channel_pairing_allow_entries SET account_id = ' Alpha ' WHERE channel_key = 'legacy'",
       );
       const capturedEnv = { ...env };

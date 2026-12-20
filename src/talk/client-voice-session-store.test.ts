@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  closeOAgentDatabasesForTest,
-  type OAgentDatabase,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  type AurotroneAgentDatabase,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createTempHomeEnv } from "../test-utils/temp-home.js";
 import { readOpenVoiceSessions } from "./client-voice-session-lookup.worker.js";
 import {
@@ -35,21 +35,21 @@ const parseRecord = (transcriptFailureKeys: unknown, patch?: Record<string, unkn
   parseStoredVoiceSessionRecord(JSON.stringify({ ...original, transcriptFailureKeys, ...patch }));
 const lookup = (input: VoiceSessionLookup) => readOpenVoiceSessions(options, input).matches;
 const write = (patch: Partial<ClientVoiceSessionRecord>) =>
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (owner) => writeVoiceSessionRecordInTransaction(owner, { ...original, ...patch }),
     options,
   );
 
 describe("client voice session store persisted records", () => {
   let home: Awaited<ReturnType<typeof createTempHomeEnv>>;
-  let database: OAgentDatabase;
+  let database: AurotroneAgentDatabase;
   beforeEach(async () => {
-    home = await createTempHomeEnv("o-voice-store-");
-    database = openOAgentDatabase(options);
+    home = await createTempHomeEnv("aurotrone-voice-store-");
+    database = openAurotroneAgentDatabase(options);
   });
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     await home.restore();
   });
 

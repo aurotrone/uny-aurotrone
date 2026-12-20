@@ -103,7 +103,7 @@ export type ProviderOperationDeadline = {
 };
 
 type ProviderOperationClock = { epochAtMs: number; monotonicAtMs: number };
-const providerOperationClocksKey = Symbol.for("o.providerOperationDeadlineClocks");
+const providerOperationClocksKey = Symbol.for("aurotrone.providerOperationDeadlineClocks");
 let providerOperationClocks: WeakMap<ProviderOperationDeadline, ProviderOperationClock> | undefined;
 
 function resolveProviderOperationClocks() {

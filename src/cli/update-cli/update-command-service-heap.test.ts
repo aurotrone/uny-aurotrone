@@ -34,7 +34,7 @@ it.each([
 ])(
   "carries $name through service capture into an update child",
   async ({ caller, service, argv }) => {
-    const home = dirs.make("o-update-heap-");
+    const home = dirs.make("aurotrone-update-heap-");
     vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: home });
     vi.spyOn(os, "homedir").mockReturnValue(home);
     const env = {
@@ -46,7 +46,7 @@ it.each([
     const state = await readGatewayServiceStateForUpdate(
       createMockGatewayService({
         readCommand: async () => ({
-          programArguments: [process.execPath, ...argv, path.join(home, "o.mjs"), "gateway"],
+          programArguments: [process.execPath, ...argv, path.join(home, "aurotrone.mjs"), "gateway"],
           environment: { NODE_OPTIONS: service },
         }),
       }),

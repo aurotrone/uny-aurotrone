@@ -1,8 +1,8 @@
 import path from "node:path";
 import { root, type Root } from "@aurotrone/fs-safe";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -62,7 +62,7 @@ const RELAY_REGISTRATION_KEYS = new Set([
 ]);
 
 type ApnsMigrationDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "apns_registrations" | "apns_registration_tombstones"
 >;
 
@@ -177,7 +177,7 @@ function importAndRecordReceipt(params: {
   const sourceKey = resolveLegacyMigrationSourceKey("apns-json", params.sourcePath);
   const runId = `${sourceKey}:${params.snapshot.sha256.slice(0, 16)}`;
   const now = Date.now();
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const stateDb = getNodeSqliteKysely<ApnsMigrationDatabase>(db);
       const existingReceipt = readLegacyMigrationReceiptFromDatabase(db, sourceKey);

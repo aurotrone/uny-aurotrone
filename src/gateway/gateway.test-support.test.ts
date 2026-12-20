@@ -27,7 +27,7 @@ describe("setupGatewayTempHome", () => {
             process.umask(0o002);
             const { setupGatewayTempHome, removeGatewayTempHome } = await import(process.argv[1]);
             const { envSnapshot, tempHome } = await setupGatewayTempHome({
-              prefix: "o-gateway-private-",
+              prefix: "aurotrone-gateway-private-",
             });
             try {
               const agentDir = path.join(tempHome, ".aurotrone", "agents", "continuation", "agent");
@@ -58,7 +58,7 @@ describe("setupGatewayTempHome", () => {
     async ({ prior, minimalGateway }) => {
       await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: prior }, async () => {
         const { envSnapshot, tempHome } = await setupGatewayTempHome({
-          prefix: "o-gateway-env-",
+          prefix: "aurotrone-gateway-env-",
           minimalGateway,
         });
         try {

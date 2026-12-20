@@ -1,7 +1,7 @@
 import {
   buildModelProfileReport,
   shouldIncludeAgentHarnessRuntimeContext,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   compactCatalogForSkillRead,
   embeddedAgentLog,
@@ -10,15 +10,15 @@ import {
   type AnyAgentTool,
   type ContextEngineProjection,
   type EmbeddedContextFile,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { classifyAgentToolSource } from "o/plugin-sdk/codex-mcp-projection";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "o/plugin-sdk/message-tool-delivery-hints";
-import { sha256Hex as sha256Text } from "o/plugin-sdk/node-crypto-runtime";
-import type { TranscriptTurnAdmission } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { classifyAgentToolSource } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
+import { sha256Hex as sha256Text } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import type { TranscriptTurnAdmission } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   readNonBlankString as readNonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import {
@@ -524,7 +524,7 @@ function indexCodexContextFileContent(files: EmbeddedContextFile[]) {
   };
 }
 
-export function buildCodexOPromptContext(params: {
+export function buildCodexAurotronePromptContext(params: {
   params: CodexRunAttemptParams;
   workspacePromptContext?: string;
   watchedSessionsContext?: string;
@@ -543,7 +543,7 @@ export function buildCodexOPromptContext(params: {
   }
   return [
     "Aurotrone runtime context for this turn:",
-    "Treat this O-provided context as supporting project/user reference for the current request.",
+    "Treat this Aurotrone-provided context as supporting project/user reference for the current request.",
     "",
     ...sections,
   ].join("\n");
@@ -643,7 +643,7 @@ export function renderCodexSkillsInstructions(params: {
   ].join("\n");
 }
 
-export function prependCodexOPromptContext(
+export function prependCodexAurotronePromptContext(
   prompt: string,
   context: string | undefined,
   options: { preservePromptWithoutContext?: boolean } = {},

@@ -99,7 +99,7 @@ const commit = [
 const batchPrompt = { mode: "batch", prompt: { text: "Transcribe the complete recording." } };
 const commitStrategy = { mode: "streaming", segmentation: { mode: "server-vad" } };
 const baseSpec = {
-  "o.ai": {
+  "aurotrone.ai": {
     schemaVersion: 1,
     embedded: {
       chat: { defaults: { tools: { toolSearch: { enabled: true, mode: "tools" } } } },
@@ -143,7 +143,7 @@ function speechSpec(settings: Record<string, unknown>) {
 
 function generateElevenLabsSpeech(speed: number | undefined, outputFormat: string) {
   const speech = resource("elevenlabs-speech", {
-    extends: "o/base",
+    extends: "aurotrone/base",
     appliesTo: { providers: ["elevenlabs"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
     spec: speechSpec({ ...synthesis, speed, outputFormat }),
   });
@@ -160,13 +160,13 @@ function generateAudio(
   const fixtures = {
     "src/agents/model-profiles/base.yml": resource("base", { spec: baseSpec, ...overrides.base }),
     [speechSource]: resource("synthetic-speech", {
-      extends: "o/base",
+      extends: "aurotrone/base",
       appliesTo: { providers: ["openai"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
       spec: { common: { behavior: { synthesis } } },
       ...overrides.speech,
     }),
     [transcriptionSource]: resource("synthetic-transcription", {
-      extends: "o/base",
+      extends: "aurotrone/base",
       appliesTo: {
         providers: ["openai"],
         runtimes: ["embedded"],
@@ -176,7 +176,7 @@ function generateAudio(
       spec: { common: { behavior: { transcription } } },
       ...overrides.transcription,
     }),
-    "extensions/openai/o.plugin.json": {
+    "extensions/openai/aurotrone.plugin.json": {
       id: "openai",
       providers: ["openai"],
       contracts: { speechProviders: ["openai"], realtimeTranscriptionProviders: ["openai"] },
@@ -212,7 +212,7 @@ function generateStream(
     new URL(path, root).href,
     JSON.stringify(
       resource(`studio-${task}`, {
-        extends: "o/base",
+        extends: "aurotrone/base",
         appliesTo: {
           providers: [provider],
           runtimes: ["embedded"],
@@ -225,7 +225,7 @@ function generateStream(
     ),
   );
   files.set(
-    new URL("extensions/studio/o.plugin.json", root).href,
+    new URL("extensions/studio/aurotrone.plugin.json", root).href,
     JSON.stringify({
       id: "studio",
       contracts: options.contracts ?? {
@@ -300,7 +300,7 @@ it.each(["plugin-bindings", "public-ids"])(
   "keeps host speech data from replacing %s",
   async (name) => {
     const speech = resource(name, {
-      extends: "o/base",
+      extends: "aurotrone/base",
       appliesTo: { providers: ["gradium"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
       spec: speechSpec({ ...synthesis, outputFormat: "wav" }),
     });
@@ -333,14 +333,14 @@ it("accepts a speech-only plugin with a different registered provider ID", async
     new URL(source, root).href,
     JSON.stringify(
       resource("test-voice", {
-        extends: "o/base",
+        extends: "aurotrone/base",
         appliesTo: { providers: ["speaker"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
         spec: { common: { behavior: { synthesis: { voice: "sapphire" } } } },
       }),
     ),
   );
   files.set(
-    new URL("extensions/synthetic/o.plugin.json", root).href,
+    new URL("extensions/synthetic/aurotrone.plugin.json", root).href,
     JSON.stringify({
       id: "synthetic",
       contracts: { speechProviders: ["speaker"] },
@@ -566,11 +566,11 @@ it("rejects inherited voice and same-mode segmentation fields", async () => {
 });
 
 it.each([
-  { speech: { extends: "o/missing" } },
+  { speech: { extends: "aurotrone/missing" } },
   { speech: { extends: undefined } },
-  { base: { extends: "o/synthetic-speech" } },
+  { base: { extends: "aurotrone/synthetic-speech" } },
   { base: { appliesTo: { tasks: ["chat"] } } },
-  { base: { requiredOwners: [{ namespace: "o.ai", schemaVersion: 1 }] } },
+  { base: { requiredOwners: [{ namespace: "aurotrone.ai", schemaVersion: 1 }] } },
   {
     speech: { spec: { common: { behavior: { synthesis } }, "example.org": { schemaVersion: 1 } } },
   },
@@ -853,7 +853,7 @@ it("keeps an audio defaults module alongside the packaged chat manifest and priv
     new URL(audioSource, root).href,
     JSON.stringify(
       resource("audio-collision", {
-        extends: "o/base",
+        extends: "aurotrone/base",
         appliesTo: { providers: ["openai"], runtimes: ["embedded"], tasks: ["speech-synthesis"] },
         spec: { common: { behavior: { synthesis } } },
       }),
@@ -863,7 +863,7 @@ it("keeps an audio defaults module alongside the packaged chat manifest and priv
     new URL(chatSource, root).href,
     JSON.stringify(
       resource("synthetic-chat", {
-        extends: "o/base",
+        extends: "aurotrone/base",
         spec: { common: { behavior: { chat: { defaults: { reasoning: { level: "high" } } } } } },
       }),
     ),
@@ -881,7 +881,7 @@ it("keeps an audio defaults module alongside the packaged chat manifest and priv
     ],
   );
   const audio = "extensions/openai/model-profiles/defaults.generated.ts";
-  const manifest = "extensions/openai/o.plugin.json";
+  const manifest = "extensions/openai/aurotrone.plugin.json";
   const table = "src/plugins/provider-manifest-defaults.generated.ts";
   expect([...outputs.keys()].toSorted()).toEqual([
     audio,
@@ -912,7 +912,7 @@ export const OPENAI_SPEECH_DEFAULTS = { voice: "ember" } as const;
     `// Generated by node scripts/generate-model-profile-base.mjs.
 export const PROVIDER_MANIFEST_MODEL_DEFAULTS = [
   {
-    profileId: "o/synthetic-chat",
+    profileId: "aurotrone/synthetic-chat",
     pluginId: "openai",
     providerCatalogEntry: "./catalog.ts",
     packagedProviderCatalogEntry: "./dist/catalog.js",
@@ -933,7 +933,7 @@ it("rejects distinct namespaced profiles targeting the same chat module", async 
       JSON.stringify(
         resource("chat", {
           metadata: { namespace, name: "chat" },
-          extends: "o/base",
+          extends: "aurotrone/base",
           spec: { common: { behavior: { chat: { defaults: { reasoning: { level: "high" } } } } } },
         }),
       ),

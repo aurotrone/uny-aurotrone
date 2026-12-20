@@ -3,7 +3,7 @@ import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway
 import { readConfigFileSnapshotForWrite } from "../../../config/config.js";
 import { applyPluginAutoEnable } from "../../../config/plugin-auto-enable.js";
 import { ensurePluginAllowlisted } from "../../../config/plugins-allowlist.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { filterRecordsToActive } from "../../../plugins/active-payload-verification.js";
@@ -26,7 +26,7 @@ import {
 } from "../../../plugins/payload-verification.js";
 import { resolvePluginConfigEnablement } from "../../../plugins/plugin-config-enablement.js";
 import { withPluginLifecycleLease } from "../../../plugins/plugin-lifecycle-lease.js";
-import { repairInstalledOHostLinks } from "../../../plugins/plugin-peer-link.js";
+import { repairInstalledAurotroneHostLinks } from "../../../plugins/plugin-peer-link.js";
 import { detectPluginVersionDrift } from "../../../plugins/plugin-version-drift.js";
 import type { PluginUpdateOutcome } from "../../../plugins/update.js";
 import { resolveUserPath } from "../../../utils.js";
@@ -49,7 +49,7 @@ type PostCoreConvergenceWarning = {
 };
 
 type PostCoreConvergenceResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   configChanges: string[];
   installedPluginIdRecovery: InstalledPluginIdRecovery;
   changes: string[];
@@ -78,7 +78,7 @@ function smokeFailureGuidance(failure: PluginPayloadSmokeFailure): string[] {
     ? path.join(failure.installPath, "package.json")
     : "the plugin package.json";
   return [
-    `Fix file access for ${packageJsonPath} so it is readable by the user running O. For EACCES or EPERM, correct its ownership or permissions; otherwise resolve the reported filesystem I/O error, then retry.`,
+    `Fix file access for ${packageJsonPath} so it is readable by the user running Aurotrone. For EACCES or EPERM, correct its ownership or permissions; otherwise resolve the reported filesystem I/O error, then retry.`,
     inspectGuidance(failure.pluginId),
   ];
 }
@@ -89,7 +89,7 @@ function formatPeerLinkPackageReadWarning(failure: { error: unknown }): PostCore
 }
 
 export async function runPostCorePluginConvergence(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   compatibilityHostVersion?: string;
   timeoutMs?: number;
@@ -179,7 +179,7 @@ async function runPostCorePluginConvergenceWithLease(
       installRecords: hostLinkInstallRecords,
       env,
     });
-    const { managedRepaired, registeredRepaired } = await repairInstalledOHostLinks({
+    const { managedRepaired, registeredRepaired } = await repairInstalledAurotroneHostLinks({
       managedNpmRoots: npmRoots,
       installRecords: hostLinkInstallRecords,
       extensionsDir: resolveDefaultPluginExtensionsDir(env),

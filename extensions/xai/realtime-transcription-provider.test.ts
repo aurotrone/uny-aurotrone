@@ -1,11 +1,11 @@
 import type { AddressInfo } from "node:net";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginCapabilityCatalogContext } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginCapabilityCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { createRealtimeTranscriptionWebSocketSession } from "o/plugin-sdk/realtime-transcription-session";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { createLazyXaiRealtimeTranscriptionProvider } from "./lazy-capability-provider-factories.js";

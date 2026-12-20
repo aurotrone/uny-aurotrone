@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveXAccount } from "./accounts.js";
 import { openXAllowlist } from "./allowlist.js";
@@ -26,14 +26,14 @@ vi.mock("./client.js", async (importOriginal) => ({
   getXTokenState: () => "ready",
 }));
 
-function guestConfig(enabled = true): OConfig {
+function guestConfig(enabled = true): AurotroneConfig {
   return {
     ...config,
     messages: { queue: { byChannel: { x: "followup" } } },
     agents: {
       entries: {
         maintainer: {
-          workspace: "/synthetic/o",
+          workspace: "/synthetic/aurotrone",
           skills: [],
           tools: { fs: { workspaceOnly: true } },
         },
@@ -62,7 +62,7 @@ describe("X guest turns", () => {
     );
     const test = completedMonitor({
       cfg,
-      replyText: "[[x_success]] See https://docs.o.ai/",
+      replyText: "[[x_success]] See https://docs.aurotrone.ai/",
       posts: [mention],
     });
     const guest = { id: "99", username: "visitor", name: "A Visitor" };
@@ -97,7 +97,7 @@ describe("X guest turns", () => {
         deny: ["skills_read"],
       });
       expect(turn.route.sessionKey).toBe("agent:maintainer:x:group:500:guest:501");
-      expect(test.replies).toEqual([{ parent: "501", text: "See https://docs.o.ai/" }]);
+      expect(test.replies).toEqual([{ parent: "501", text: "See https://docs.aurotrone.ai/" }]);
     });
   });
 

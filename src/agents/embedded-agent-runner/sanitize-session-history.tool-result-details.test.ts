@@ -1,6 +1,6 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import type { ToolResultMessage, UserMessage } from "o/plugin-sdk/llm";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import type { ToolResultMessage, UserMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";

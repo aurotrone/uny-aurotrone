@@ -51,10 +51,10 @@ suite.define(() => {
         expect(held.requests()).toBe(0);
         await page.keyboard.press("ControlOrMeta+K");
         await palette.request;
-        const modal = page.locator("o-modal-dialog.cmd-palette-overlay > dialog");
+        const modal = page.locator("aurotrone-modal-dialog.cmd-palette-overlay > dialog");
         await expect.poll(() => modal.getAttribute("data-phase")).toBe("open");
         const fixture = await modal.evaluateHandle(async (dialog) => {
-          const tooltip = document.createElement("o-tooltip");
+          const tooltip = document.createElement("aurotrone-tooltip");
           tooltip.content = "Detailed help";
           const button = document.createElement("button");
           button.textContent = "Help";
@@ -62,7 +62,7 @@ suite.define(() => {
           dialog.append(tooltip);
           await tooltip.updateComplete;
           const state = { tooltip, button, cancelled: 0 };
-          dialog.closest("o-modal-dialog")!.addEventListener("modal-cancel", () => {
+          dialog.closest("aurotrone-modal-dialog")!.addEventListener("modal-cancel", () => {
             state.cancelled += 1;
           });
           button.focus();

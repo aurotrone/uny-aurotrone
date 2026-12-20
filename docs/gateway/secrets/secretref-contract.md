@@ -111,7 +111,7 @@ Define providers under `secrets.providers`:
       },
       vault: {
         source: "exec",
-        command: "/usr/local/bin/o-vault-resolver",
+        command: "/usr/local/bin/aurotrone-vault-resolver",
         args: ["--profile", "prod"],
         passEnv: ["PATH", "VAULT_ADDR"],
         jsonOnly: true,

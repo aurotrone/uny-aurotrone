@@ -8,7 +8,7 @@ import {
 import { ACTIVITY_SUMMARY_FORMAT_REVISION } from "../config/sessions/activity-summary.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createSessionActivitySummaries } from "./session-activity-summaries.js";
 import * as source from "./session-activity-summary-source.js";
@@ -25,7 +25,7 @@ afterEach(() => {
 
 it("shares each published utility route across observer events, recap admission, and resident rows", () =>
   withSessionRowProjectionState(async (create, _state, cleanup) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { model: "fixture/chat", utilityModel: { fallbacks: ["fixture/small"] } },
         entries: { main: {}, other: {} },
@@ -106,7 +106,7 @@ it("shares utility routing across the terminal recap queue and its authority che
   signal,
 }) => {
   const agentIds = Array.from({ length: 6 }, (_, index) => `agent-${index}`);
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: { model: "fixture/chat", utilityModel: { fallbacks: ["fixture/small"] } },
       entries: Object.fromEntries(agentIds.map((agentId) => [agentId, {}])),

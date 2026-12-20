@@ -218,10 +218,10 @@ async function resolveConnectAuthDecisionCore(
   }
 
   if (
-    authResult.oId ||
+    authResult.aurotroneId ||
     authResult.delegation ||
     authResult.reason === GATEWAY_DELEGATION_DENIED ||
-    authResult.reason === "o_id_not_admitted" ||
+    authResult.reason === "aurotrone_id_not_admitted" ||
     authResult.reason === PROXY_ATTRIBUTION_REQUIRED_REASON ||
     authResult.reason === "token_redacted_config" ||
     authResult.reason === "password_redacted_config"

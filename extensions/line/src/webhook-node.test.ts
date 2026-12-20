@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createMockIncomingRequest, createMockServerResponse } from "o/plugin-sdk/test-env";
-import * as webhookGuards from "o/plugin-sdk/webhook-request-guards";
+import { createMockIncomingRequest, createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+import * as webhookGuards from "aurotrone/plugin-sdk/webhook-request-guards";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { createLineNodeWebhookHandler } from "./webhook-node.js";

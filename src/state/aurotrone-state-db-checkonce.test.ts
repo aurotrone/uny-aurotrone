@@ -17,21 +17,21 @@ import { requireNativeSqliteDatabase as nativeDatabase } from "../test-utils/nat
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS as BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
-import { assertExistingOStateRuntimeSchema as assertRuntimeSchema } from "./o-state-db-existing-schema.js";
-import { openExistingOStateWriter as openExistingWriter } from "./o-state-db-existing-write.js";
-import { expectRow, readRow, readRows } from "./o-state-db-fixtures.test-support.js";
+} from "./aurotrone-state-db-contract.js";
+import { assertExistingAurotroneStateRuntimeSchema as assertRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
+import { openExistingAurotroneStateWriter as openExistingWriter } from "./aurotrone-state-db-existing-write.js";
+import { expectRow, readRow, readRows } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
   assertSupportedStateSchemaVersion as assertVersion,
   readStateSchemaContentVersion as readVersion,
-} from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-schema-version.js";
 import {
-  closeOStateDatabaseForTest as closeState,
-  closeOStateDatabaseAsync as closeStateAsync,
-  openOStateDatabase as openState,
-  withOStateStartupMigrationCheckpointDatabase as withCheckpoint,
-} from "./o-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseForTest as closeState,
+  closeAurotroneStateDatabaseAsync as closeStateAsync,
+  openAurotroneStateDatabase as openState,
+  withAurotroneStateStartupMigrationCheckpointDatabase as withCheckpoint,
+} from "./aurotrone-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
@@ -223,7 +223,7 @@ it("validates a replacement file before reusing a shared-state pathname", () => 
   const { env } = replacedState(`PRAGMA user_version = ${SCHEMA_VERSION + 1};
     UPDATE schema_meta SET app_version = '2026.10.8' WHERE meta_key = 'primary'`);
   const observation = observeSqliteReadSql(StatementSync.prototype);
-  expect(() => openState({ env })).toThrow(/O 2026\.10\.8;.*doctor --fix/isu);
+  expect(() => openState({ env })).toThrow(/Aurotrone 2026\.10\.8;.*doctor --fix/isu);
   expect(validationStatements(observation.queries).length).toBeGreaterThan(0);
 });
 

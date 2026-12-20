@@ -34,7 +34,7 @@ const pemKeys = {
 };
 const legacyPem = { ...pemKeys, version: 1, deviceId: "stale-device-id", createdAtMs };
 const withIdentityStore = (run: (env: NodeJS.ProcessEnv, dir: string) => void | Promise<void>) =>
-  withTempDir("o-identity-", async (dir) => run({ AUROTRONE_STATE_DIR: dir }, dir));
+  withTempDir("aurotrone-identity-", async (dir) => run({ AUROTRONE_STATE_DIR: dir }, dir));
 
 describe("local device identity owner", () => {
   it("reads missing credentials without creating shared or local state", async () => {

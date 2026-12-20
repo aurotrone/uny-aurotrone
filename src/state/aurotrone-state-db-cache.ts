@@ -15,60 +15,60 @@ import { throwSqliteLifecycleErrors } from "../infra/sqlite-lifecycle-errors.js"
 import { createSqliteTerminalOpenLatch } from "../infra/sqlite-terminal-open-latch.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { readGlobalSingleton, resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { OQuarantineReadCleanupError } from "./o-quarantine-error.js";
-import { readODatabaseQuarantineFailure } from "./o-quarantine-store.js";
+import { AurotroneQuarantineReadCleanupError } from "./aurotrone-quarantine-error.js";
+import { readAurotroneDatabaseQuarantineFailure } from "./aurotrone-quarantine-store.js";
 import {
-  createOStateDatabaseAsyncLifecycle,
-  getODatabaseMaintenanceScope,
-  isODatabaseMaintenanceResourceOwned,
-  observeODatabaseMaintenanceResource,
-  type OStateDatabaseReadAdmission,
-} from "./o-state-db-async-lifecycle.js";
+  createAurotroneStateDatabaseAsyncLifecycle,
+  getAurotroneDatabaseMaintenanceScope,
+  isAurotroneDatabaseMaintenanceResourceOwned,
+  observeAurotroneDatabaseMaintenanceResource,
+  type AurotroneStateDatabaseReadAdmission,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
   assertStateDatabaseBorrowersReleased,
   createStateDatabaseRetainer,
   joinStateDatabaseBorrowersReleased,
   type StateDatabaseBorrowers,
-} from "./o-state-db-borrow.js";
-import { createStateDatabaseCacheAdmission } from "./o-state-db-cache.admission.js";
-import { createStateDatabaseIdleRetirement } from "./o-state-db-cache.idle.js";
-import type { StateDatabaseLifecycle } from "./o-state-db-cache.types.js";
-import { createStateDatabaseWalOwner } from "./o-state-db-cache.wal.js";
+} from "./aurotrone-state-db-borrow.js";
+import { createStateDatabaseCacheAdmission } from "./aurotrone-state-db-cache.admission.js";
+import { createStateDatabaseIdleRetirement } from "./aurotrone-state-db-cache.idle.js";
+import type { StateDatabaseLifecycle } from "./aurotrone-state-db-cache.types.js";
+import { createStateDatabaseWalOwner } from "./aurotrone-state-db-cache.wal.js";
 import {
   STATE_DATABASE_LIFECYCLE_KEY,
-  type OStateDatabase,
-  type OStateDatabaseCloseOptions,
-  type OStateDatabaseLifecycleEvent,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseCloseOptions,
+  type AurotroneStateDatabaseLifecycleEvent,
   type StateDatabaseHandle,
-} from "./o-state-db-contract.js";
+} from "./aurotrone-state-db-contract.js";
 import {
   closeStateDatabaseHandle,
   readTrackedStateDatabaseIdentity,
-} from "./o-state-db-handle.js";
-import { invalidateOStateRuntimeIntegrity } from "./o-state-db-integrity-admission.js";
-import { retainSqliteDatabaseRemovalExclusion } from "./o-state-db-removal-exclusion.js";
-import { assertExistingOStateSchemaCacheAdmission } from "./o-state-db-schema-policy.js";
-import { AurotroneStateSnapshotOwners } from "./o-state-db-snapshot-owner.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+} from "./aurotrone-state-db-handle.js";
+import { invalidateAurotroneStateRuntimeIntegrity } from "./aurotrone-state-db-integrity-admission.js";
+import { retainSqliteDatabaseRemovalExclusion } from "./aurotrone-state-db-removal-exclusion.js";
+import { assertExistingAurotroneStateSchemaCacheAdmission } from "./aurotrone-state-db-schema-policy.js";
+import { openAuroStateSnapshotOwners } from "./aurotrone-state-db-snapshot-owner.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 const stateDatabaseLifecycle = resolveGlobalSingleton<StateDatabaseLifecycle>(
   STATE_DATABASE_LIFECYCLE_KEY,
   () => ({
-    cachedDatabases: new Map<string, OStateDatabase>(),
+    cachedDatabases: new Map<string, AurotroneStateDatabase>(),
     retainedDatabaseHandles: new Map<EngineConnection, StateDatabaseHandle>(),
     idleTimers: new WeakMap(),
     idleReferences: new WeakMap(),
     unregisterRetainedExitClose: undefined,
     databaseIdentities: new WeakMap<EngineConnection, DatabasePathIdentity>(),
     borrowers: new WeakMap<EngineConnection, StateDatabaseBorrowers>(),
-    databaseLifecycleListeners: new Set<(event: OStateDatabaseLifecycleEvent) => void>(),
+    databaseLifecycleListeners: new Set<(event: AurotroneStateDatabaseLifecycleEvent) => void>(),
     terminalOpenLatch: createSqliteTerminalOpenLatch({
       closeByPath: (pathname, error) => cacheAdmission.closeTerminalFailure(pathname, error),
     }),
-    asyncResources: createOStateDatabaseAsyncLifecycle(),
+    asyncResources: createAurotroneStateDatabaseAsyncLifecycle(),
   }),
-  () => closeOStateDatabaseAsync(),
+  () => closeAurotroneStateDatabaseAsync(),
   "shared-state",
 );
 const {
@@ -83,21 +83,21 @@ const {
   asyncResources,
 } = stateDatabaseLifecycle;
 
-const { touch: touchStateDatabase, retain: retainOStateDatabaseForIdle } =
-  createStateDatabaseIdleRetirement(stateDatabaseLifecycle, retireOStateDatabaseHandle);
+const { touch: touchStateDatabase, retain: retainAurotroneStateDatabaseForIdle } =
+  createStateDatabaseIdleRetirement(stateDatabaseLifecycle, retireAurotroneStateDatabaseHandle);
 const {
   register: registerStateDatabaseWalAdmission,
-  readHealth: readOStateWalHealth,
+  readHealth: readAurotroneStateWalHealth,
   ownRetirement: ownStateDatabaseRetirement,
-  stop: stopOStateDatabaseMaintenance,
+  stop: stopAurotroneStateDatabaseMaintenance,
 } = createStateDatabaseWalOwner(
   stateDatabaseLifecycle,
-  retainOStateDatabaseForIdle,
-  requireOStateDatabaseIdentity,
+  retainAurotroneStateDatabaseForIdle,
+  requireAurotroneStateDatabaseIdentity,
 );
-export { readOStateWalHealth, retainOStateDatabaseForIdle };
+export { readAurotroneStateWalHealth, retainAurotroneStateDatabaseForIdle };
 
-function notifyOStateDatabaseLifecycle(event: OStateDatabaseLifecycleEvent): void {
+function notifyAurotroneStateDatabaseLifecycle(event: AurotroneStateDatabaseLifecycleEvent): void {
   const notification =
     event.kind === "open-error"
       ? { ...event, identity: event.identity ?? asyncResources.knownIdentity(event.path) }
@@ -107,15 +107,15 @@ function notifyOStateDatabaseLifecycle(event: OStateDatabaseLifecycleEvent): voi
   }
 }
 
-function notifyOStateDatabaseClosed(database: StateDatabaseHandle): void {
-  notifyOStateDatabaseLifecycle({
+function notifyAurotroneStateDatabaseClosed(database: StateDatabaseHandle): void {
+  notifyAurotroneStateDatabaseLifecycle({
     kind: "closed",
     path: database.path,
-    identity: requireOStateDatabaseIdentity(database),
+    identity: requireAurotroneStateDatabaseIdentity(database),
   });
 }
 
-export function requireOStateDatabaseIdentity(
+export function requireAurotroneStateDatabaseIdentity(
   database: Pick<StateDatabaseHandle, "db">,
 ): DatabasePathIdentity {
   const identity = databaseIdentities.get(database.db);
@@ -127,10 +127,10 @@ export function requireOStateDatabaseIdentity(
 
 const cacheAdmission = createStateDatabaseCacheAdmission({
   cachedDatabases,
-  evict: evictCachedOStateDatabase,
+  evict: evictCachedAurotroneStateDatabase,
   invalidate: (pathname) => asyncResources.invalidate(pathname),
   notifyTerminalFailure: (pathname, error) =>
-    notifyOStateDatabaseLifecycle({
+    notifyAurotroneStateDatabaseLifecycle({
       kind: "terminal-failure",
       path: pathname,
       error,
@@ -138,8 +138,8 @@ const cacheAdmission = createStateDatabaseCacheAdmission({
     }),
 });
 
-export function registerOStateDatabaseLifecycleListener(
-  listener: (event: OStateDatabaseLifecycleEvent) => void,
+export function registerAurotroneStateDatabaseLifecycleListener(
+  listener: (event: AurotroneStateDatabaseLifecycleEvent) => void,
 ): () => void {
   databaseLifecycleListeners.add(listener);
   for (const database of cachedDatabases.values()) {
@@ -147,17 +147,17 @@ export function registerOStateDatabaseLifecycleListener(
       listener({
         kind: "opened",
         database,
-        identity: requireOStateDatabaseIdentity(database),
+        identity: requireAurotroneStateDatabaseIdentity(database),
       });
     }
   }
   return () => databaseLifecycleListeners.delete(listener);
 }
 
-export function registerOStatePathCacheInvalidation<Key, Value extends { path: string }>(
+export function registerAurotroneStatePathCacheInvalidation<Key, Value extends { path: string }>(
   cache: Map<Key, Value>,
 ): () => void {
-  return registerOStateDatabaseLifecycleListener((event) => {
+  return registerAurotroneStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened") {
       for (const [key, value] of cache) {
         if (value.path === (event.identity?.canonicalPath ?? event.path)) {
@@ -171,14 +171,14 @@ export function registerOStatePathCacheInvalidation<Key, Value extends { path: s
 function retainStateDatabaseClose(database: StateDatabaseHandle): void {
   retainedDatabaseHandles.set(database.db, database);
   stateDatabaseLifecycle.unregisterRetainedExitClose ??= registerProcessExitCleanup(
-    closeOStateDatabase,
+    closeAurotroneStateDatabase,
   );
 }
 
 function ownMaintenanceStateDatabaseHandle(database: StateDatabaseHandle): void {
-  getODatabaseMaintenanceScope()?.own(database.db, "shared-handles", async () => {
-    const closingScope = getODatabaseMaintenanceScope();
-    if (!closingScope || !isODatabaseMaintenanceResourceOwned(database.db, closingScope)) {
+  getAurotroneDatabaseMaintenanceScope()?.own(database.db, "shared-handles", async () => {
+    const closingScope = getAurotroneDatabaseMaintenanceScope();
+    if (!closingScope || !isAurotroneDatabaseMaintenanceResourceOwned(database.db, closingScope)) {
       return;
     }
     if (
@@ -187,18 +187,18 @@ function ownMaintenanceStateDatabaseHandle(database: StateDatabaseHandle): void 
     ) {
       await database.walMaintenance?.stop();
       if (
-        isODatabaseMaintenanceResourceOwned(database.db, closingScope) &&
+        isAurotroneDatabaseMaintenanceResourceOwned(database.db, closingScope) &&
         (cachedDatabases.get(database.path) === database ||
           retainedDatabaseHandles.get(database.db) === database)
       ) {
-        retireOStateDatabaseHandle(database, false);
+        retireAurotroneStateDatabaseHandle(database, false);
       }
     }
   });
 }
 
-function closeUnpublishedOStateDatabaseHandle(database: StateDatabaseHandle): unknown[] {
-  const errors = closeOStateDatabaseHandle(database);
+function closeUnpublishedAurotroneStateDatabaseHandle(database: StateDatabaseHandle): unknown[] {
+  const errors = closeAurotroneStateDatabaseHandle(database);
   if (retainedDatabaseHandles.get(database.db) === database) {
     ownMaintenanceStateDatabaseHandle(database);
   }
@@ -206,24 +206,24 @@ function closeUnpublishedOStateDatabaseHandle(database: StateDatabaseHandle): un
 }
 
 export const {
-  retain: retainOStateDatabase,
-  borrowForRead: borrowOStateDatabaseForAsyncRead,
-  retainForIndependentRead: retainOStateDatabaseForIndependentRead,
+  retain: retainAurotroneStateDatabase,
+  borrowForRead: borrowAurotroneStateDatabaseForAsyncRead,
+  retainForIndependentRead: retainAurotroneStateDatabaseForIndependentRead,
 } = createStateDatabaseRetainer(stateDatabaseLifecycle, {
   assertOpen(pathname, ownership, access) {
-    assertOStateDatabaseOpenAllowed(pathname, ownership, access);
-    assertExistingOStateSchemaCacheAdmission(pathname, stateDatabaseLifecycle);
+    assertAurotroneStateDatabaseOpenAllowed(pathname, ownership, access);
+    assertExistingAurotroneStateSchemaCacheAdmission(pathname, stateDatabaseLifecycle);
   },
   capture: (pathname) => asyncResources.capture(pathname),
-  retire: retireOStateDatabaseHandle,
+  retire: retireAurotroneStateDatabaseHandle,
   retainFailed: retainStateDatabaseClose,
   ownRetirement: ownStateDatabaseRetirement,
   touch: touchStateDatabase,
 });
 
-function closeOStateDatabaseHandle(
+function closeAurotroneStateDatabaseHandle(
   database: StateDatabaseHandle,
-  options?: Parameters<OStateDatabase["walMaintenance"]["close"]>[0],
+  options?: Parameters<AurotroneStateDatabase["walMaintenance"]["close"]>[0],
 ): unknown[] {
   clearTimeout(idleTimers.get(database.db));
   idleTimers.delete(database.db);
@@ -238,7 +238,7 @@ function closeOStateDatabaseHandle(
         isCurrent: () => true,
         retire: () => {
           throwSqliteLifecycleErrors(
-            closeOStateDatabaseHandle(database, options),
+            closeAurotroneStateDatabaseHandle(database, options),
             `Aurotrone state database cleanup failed for ${database.path}.`,
           );
           owner.cleanupComplete = true;
@@ -250,7 +250,7 @@ function closeOStateDatabaseHandle(
     return [error];
   }
   idleReferences.delete(database.db);
-  AurotroneStateSnapshotOwners.release(database.db);
+  openAuroStateSnapshotOwners.release(database.db);
   const { errors, cleanupPending } = closeStateDatabaseHandle(database, options);
   if (database.db.isOpen || cleanupPending) {
     retainStateDatabaseClose(database);
@@ -267,44 +267,44 @@ function closeOStateDatabaseHandle(
   return errors;
 }
 
-function evictCachedOStateDatabase(database: OStateDatabase): boolean {
+function evictCachedAurotroneStateDatabase(database: AurotroneStateDatabase): boolean {
   if (!isPostgresSqlConnection(database.db)) {
-    invalidateOStateRuntimeIntegrity(database.db);
+    invalidateAurotroneStateRuntimeIntegrity(database.db);
   }
   if (cachedDatabases.get(database.path) !== database) {
     return false;
   }
   asyncResources.invalidate(database.path);
   cachedDatabases.delete(database.path);
-  notifyOStateDatabaseClosed(database);
-  closeOStateDatabaseHandle(database, { checkpointMode: "PASSIVE" });
+  notifyAurotroneStateDatabaseClosed(database);
+  closeAurotroneStateDatabaseHandle(database, { checkpointMode: "PASSIVE" });
   return true;
 }
 
-function evictOStateDatabaseAfterCorruption(
-  database: OStateDatabase,
+function evictAurotroneStateDatabaseAfterCorruption(
+  database: AurotroneStateDatabase,
   error: unknown,
 ): boolean {
-  return isSqliteCorruptionError(error) && evictCachedOStateDatabase(database);
+  return isSqliteCorruptionError(error) && evictCachedAurotroneStateDatabase(database);
 }
 
-function publishOStateDatabase(
-  database: OStateDatabase,
+function publishAurotroneStateDatabase(
+  database: AurotroneStateDatabase,
   env: NodeJS.ProcessEnv,
-): OStateDatabase {
+): AurotroneStateDatabase {
   const { db, path: pathname } = database;
   const { identity, admission } = asyncResources.publish(pathname);
   databaseIdentities.set(db, readTrackedStateDatabaseIdentity(db) ?? identity);
   cachedDatabases.set(pathname, database);
   registerStateDatabaseWalAdmission(database, identity, admission, env);
   touchStateDatabase(database);
-  AurotroneStateSnapshotOwners.register(database, () => cachedDatabases.get(pathname));
+  openAuroStateSnapshotOwners.register(database, () => cachedDatabases.get(pathname));
   ownMaintenanceStateDatabaseHandle(database);
-  notifyOStateDatabaseLifecycle({ kind: "opened", database, identity });
+  notifyAurotroneStateDatabaseLifecycle({ kind: "opened", database, identity });
   if (!isPostgresSqlConnection(db)) {
     registerNodeSqliteKyselyQueryErrorHandler(db, (error) => {
       if (!db.isTransaction && isSqliteCorruptionError(error)) {
-        evictCachedOStateDatabase(database);
+        evictCachedAurotroneStateDatabase(database);
       }
     });
   }
@@ -312,33 +312,33 @@ function publishOStateDatabase(
   return database;
 }
 
-function getCachedOStateDatabase(
+function getCachedAurotroneStateDatabase(
   pathname: string,
   options?: { readOnly: true },
-): OStateDatabase | undefined {
+): AurotroneStateDatabase | undefined {
   const resolvedPath = resolveDatabasePath({ path: pathname });
   const runtimeFailure = terminalOpenLatch.get(resolvedPath);
   if (runtimeFailure) {
     throw runtimeFailure;
   }
-  const database = readCachedOStateDatabase(resolvedPath, options?.readOnly === true);
+  const database = readCachedAurotroneStateDatabase(resolvedPath, options?.readOnly === true);
   if (database) {
     touchStateDatabase(database);
   }
   return database;
 }
 
-function readCachedOStateDatabase(
+function readCachedAurotroneStateDatabase(
   resolvedPath: string,
   readOnly: boolean,
-): OStateDatabase | undefined {
-  const maintenance = getODatabaseMaintenanceScope();
+): AurotroneStateDatabase | undefined {
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (readOnly) {
     maintenance?.assertReadAdmission();
   } else {
     maintenance?.assertAdmission();
   }
-  assertExistingOStateSchemaCacheAdmission(resolvedPath, stateDatabaseLifecycle);
+  assertExistingAurotroneStateSchemaCacheAdmission(resolvedPath, stateDatabaseLifecycle);
   const database = cachedDatabases.get(resolvedPath);
   if (database && borrowers.get(database.db)?.retiring) {
     throw new Error(`Aurotrone state database native borrower cleanup is pending: ${resolvedPath}`);
@@ -346,61 +346,61 @@ function readCachedOStateDatabase(
   return database;
 }
 
-export function prepareOStateCachedRead(pathname: string) {
+export function prepareAurotroneStateCachedRead(pathname: string) {
   const resolvedPath = resolveDatabasePath({ path: pathname });
-  getCachedOStateDatabase(resolvedPath, { readOnly: true });
+  getCachedAurotroneStateDatabase(resolvedPath, { readOnly: true });
   const admission = asyncResources.capture(resolvedPath);
   return () => {
     admission.assertCurrent();
-    return readCachedOStateDatabase(resolvedPath, true);
+    return readCachedAurotroneStateDatabase(resolvedPath, true);
   };
 }
 
-function withCachedOStateDatabase<T>(
+function withCachedAurotroneStateDatabase<T>(
   pathname: string,
   options: { readOnly: true } | undefined,
-  operation: (database: OStateDatabase) => T,
+  operation: (database: AurotroneStateDatabase) => T,
 ): T | undefined {
-  const database = getCachedOStateDatabase(pathname, options);
+  const database = getCachedAurotroneStateDatabase(pathname, options);
   return database && cacheAdmission.read(database, operation);
 }
 
-function getOStateDatabaseIfOpenAtPath(pathname: string): OStateDatabase | undefined {
-  const cached = getCachedOStateDatabase(pathname);
-  observeODatabaseMaintenanceResource(cached?.db.isOpen ? cached.db : undefined);
+function getAurotroneStateDatabaseIfOpenAtPath(pathname: string): AurotroneStateDatabase | undefined {
+  const cached = getCachedAurotroneStateDatabase(pathname);
+  observeAurotroneDatabaseMaintenanceResource(cached?.db.isOpen ? cached.db : undefined);
   return cached?.db.isOpen ? cached : undefined;
 }
 
-function closeStaleCachedOStateDatabase(database: OStateDatabase): void {
+function closeStaleCachedAurotroneStateDatabase(database: AurotroneStateDatabase): void {
   if (cachedDatabases.get(database.path) !== database) {
     return;
   }
   asyncResources.invalidate(database.path);
-  const errors = closeOStateDatabaseHandle(database);
-  notifyOStateDatabaseClosed(database);
+  const errors = closeAurotroneStateDatabaseHandle(database);
+  notifyAurotroneStateDatabaseClosed(database);
   throwSqliteLifecycleErrors(
     errors,
     `Stale Aurotrone state database cleanup failed for ${database.path}.`,
   );
 }
 
-export function recordOStateDatabaseOpenFailure(pathname: string, error: Error): void {
+export function recordAurotroneStateDatabaseOpenFailure(pathname: string, error: Error): void {
   terminalOpenLatch.record(resolveDatabasePath({ path: pathname }), error);
 }
 
-export function clearOStateDatabaseOpenFailure(pathname: string): void {
+export function clearAurotroneStateDatabaseOpenFailure(pathname: string): void {
   const resolvedPath = resolveDatabasePath({ path: pathname });
   terminalOpenLatch.clear(resolvedPath);
   asyncResources.invalidate(resolvedPath);
-  notifyOStateDatabaseLifecycle({
+  notifyAurotroneStateDatabaseLifecycle({
     kind: "failure-cleared",
     path: resolvedPath,
     identity: asyncResources.knownIdentity(resolvedPath),
   });
 }
 
-export async function getOStateDatabaseTerminalFailureAsync(
-  context: OStateWorkerContext,
+export async function getAurotroneStateDatabaseTerminalFailureAsync(
+  context: AurotroneStateWorkerContext,
   signal?: AbortSignal,
 ): Promise<Error | undefined> {
   context.admission.assertCurrent();
@@ -408,7 +408,7 @@ export async function getOStateDatabaseTerminalFailureAsync(
   return terminalOpenLatch.get(context.admission.databasePath);
 }
 
-function assertOStateDatabaseOpenAllowed(
+function assertAurotroneStateDatabaseOpenAllowed(
   pathname: string,
   ownership?: "cached-read",
   access?: PreparedStateDatabaseReadAccess,
@@ -436,29 +436,29 @@ function assertOStateDatabaseOpenAllowed(
   }
 }
 
-function recordOStateDatabaseLifecycleOpenError(pathname: string, error: unknown): void {
+function recordAurotroneStateDatabaseLifecycleOpenError(pathname: string, error: unknown): void {
   const resolvedPath = resolveDatabasePath({ path: pathname });
-  notifyOStateDatabaseLifecycle({ kind: "open-error", path: resolvedPath, error });
+  notifyAurotroneStateDatabaseLifecycle({ kind: "open-error", path: resolvedPath, error });
 }
 
-function assertOStateDatabaseFreshOpenAllowedAtPath(
+function assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
   pathname: string,
   env: NodeJS.ProcessEnv,
-  onNativeCleanupFailure?: (error: OQuarantineReadCleanupError) => void,
+  onNativeCleanupFailure?: (error: AurotroneQuarantineReadCleanupError) => void,
   refreshQuarantineIdentity?: true,
 ): void {
-  assertOStateDatabaseOpenAllowed(pathname);
+  assertAurotroneStateDatabaseOpenAllowed(pathname);
   let quarantineFailure: Error | undefined;
   try {
     const options = { env, refreshIdentity: refreshQuarantineIdentity };
-    quarantineFailure = readODatabaseQuarantineFailure("state", pathname, options);
+    quarantineFailure = readAurotroneDatabaseQuarantineFailure("state", pathname, options);
   } catch (error) {
-    if (!(error instanceof OQuarantineReadCleanupError)) {
+    if (!(error instanceof AurotroneQuarantineReadCleanupError)) {
       throw error;
     }
     onNativeCleanupFailure?.(error);
   }
-  if (quarantineFailure?.cause instanceof OQuarantineReadCleanupError) {
+  if (quarantineFailure?.cause instanceof AurotroneQuarantineReadCleanupError) {
     onNativeCleanupFailure?.(quarantineFailure.cause);
   }
   if (quarantineFailure) {
@@ -467,10 +467,10 @@ function assertOStateDatabaseFreshOpenAllowedAtPath(
   }
 }
 
-function retireOStateDatabaseHandle(
+function retireAurotroneStateDatabaseHandle(
   database: StateDatabaseHandle,
   retireAdmission = true,
-  options?: OStateDatabaseCloseOptions,
+  options?: AurotroneStateDatabaseCloseOptions,
 ): void {
   assertStateDatabaseBorrowersReleased(borrowers.get(database.db), database.path);
   const borrowedOwner = borrowers.get(database.db);
@@ -479,10 +479,10 @@ function retireOStateDatabaseHandle(
     if (retireAdmission) {
       asyncResources.invalidate(database.path);
     }
-    const errors = closeOStateDatabaseHandle(database, options);
+    const errors = closeAurotroneStateDatabaseHandle(database, options);
     if (wasCached && retireAdmission) {
       try {
-        notifyOStateDatabaseClosed(database);
+        notifyAurotroneStateDatabaseClosed(database);
       } catch (error) {
         errors.push(error);
       }
@@ -512,16 +512,16 @@ function stateDatabaseHandlesAt(pathname?: string, identity?: DatabasePathIdenti
   );
 }
 
-function retireOStateDatabaseHandles(
+function retireAurotroneStateDatabaseHandles(
   pathname?: string,
-  options?: OStateDatabaseCloseOptions,
+  options?: AurotroneStateDatabaseCloseOptions,
   identity?: DatabasePathIdentity,
 ): boolean {
   const databases = stateDatabaseHandlesAt(pathname, identity);
   const errors: unknown[] = [];
   for (const database of databases) {
     try {
-      retireOStateDatabaseHandle(database, true, options);
+      retireAurotroneStateDatabaseHandle(database, true, options);
     } catch (error) {
       errors.push(error);
     }
@@ -530,18 +530,18 @@ function retireOStateDatabaseHandles(
   return databases.length > 0;
 }
 
-export function closeOStateDatabaseByPath(
+export function closeAurotroneStateDatabaseByPath(
   pathname: string,
-  options?: OStateDatabaseCloseOptions,
+  options?: AurotroneStateDatabaseCloseOptions,
 ): boolean {
-  return retireOStateDatabaseHandles(
+  return retireAurotroneStateDatabaseHandles(
     resolveDatabasePath({ path: pathname }),
     options,
     asyncResources.identity(pathname),
   );
 }
 
-export function retireOStateDatabaseByPath(pathname: string): boolean {
+export function retireAurotroneStateDatabaseByPath(pathname: string): boolean {
   const resolvedPath = resolveDatabasePath({ path: pathname });
   const identity = asyncResources.identity(pathname);
   if (
@@ -551,20 +551,20 @@ export function retireOStateDatabaseByPath(pathname: string): boolean {
   ) {
     return false;
   }
-  return retireOStateDatabaseHandles(resolvedPath, undefined, identity);
+  return retireAurotroneStateDatabaseHandles(resolvedPath, undefined, identity);
 }
 
-export function closeOStateDatabase(options?: OStateDatabaseCloseOptions): void {
-  retireOStateDatabaseHandles(undefined, options);
+export function closeAurotroneStateDatabase(options?: AurotroneStateDatabaseCloseOptions): void {
+  retireAurotroneStateDatabaseHandles(undefined, options);
 }
 
-export const registerOStateDatabaseAsyncResource = asyncResources.register;
+export const registerAurotroneStateDatabaseAsyncResource = asyncResources.register;
 
-export function registerOStatePathAsyncResource(
-  admission: Pick<OStateDatabaseReadAdmission, "identity">,
+export function registerAurotroneStatePathAsyncResource(
+  admission: Pick<AurotroneStateDatabaseReadAdmission, "identity">,
   close: () => Promise<void>,
 ): () => void {
-  return registerOStateDatabaseAsyncResource({
+  return registerAurotroneStateDatabaseAsyncResource({
     close(identity) {
       if (
         !identity ||
@@ -578,12 +578,12 @@ export function registerOStatePathAsyncResource(
   });
 }
 
-export const captureOStateDatabaseReadAdmission = asyncResources.capture;
+export const captureAurotroneStateDatabaseReadAdmission = asyncResources.capture;
 
-export const captureOStateIntegrityAdmission = asyncResources.integrity;
+export const captureAurotroneStateIntegrityAdmission = asyncResources.integrity;
 
-export function publishOStateDatabaseWorkerAdmission(
-  admission: OStateDatabaseReadAdmission,
+export function publishAurotroneStateDatabaseWorkerAdmission(
+  admission: AurotroneStateDatabaseReadAdmission,
   preparedIdentity?: DatabasePathIdentity,
   createdIdentity?: DatabasePathIdentity,
 ): void {
@@ -595,31 +595,31 @@ export function publishOStateDatabaseWorkerAdmission(
   observeSqliteDatabaseAdmissionLocation(admission.databasePath, admission.identity);
 }
 
-export function closeOStateDatabaseByPathAsync(
+export function closeAurotroneStateDatabaseByPathAsync(
   pathname: string,
-  options?: OStateDatabaseCloseOptions,
+  options?: AurotroneStateDatabaseCloseOptions,
 ): Promise<boolean> {
   const resolvedPath = resolveDatabasePath({ path: pathname });
   return asyncResources.close(resolvedPath, async (identity) => {
-    await stopOStateDatabaseMaintenance(resolvedPath, identity);
-    return retireOStateDatabaseHandles(resolvedPath, options, identity);
+    await stopAurotroneStateDatabaseMaintenance(resolvedPath, identity);
+    return retireAurotroneStateDatabaseHandles(resolvedPath, options, identity);
   });
 }
 
-export function closeOStateDatabaseWorkersByPathAsync(pathname: string): Promise<boolean> {
+export function closeAurotroneStateDatabaseWorkersByPathAsync(pathname: string): Promise<boolean> {
   return asyncResources.close(resolveDatabasePath({ path: pathname }), () => false);
 }
 
-export async function closeOStateDatabaseAsync(
-  options?: OStateDatabaseCloseOptions,
+export async function closeAurotroneStateDatabaseAsync(
+  options?: AurotroneStateDatabaseCloseOptions,
 ): Promise<void> {
   await asyncResources.close(undefined, async () => {
-    await stopOStateDatabaseMaintenance();
-    return retireOStateDatabaseHandles(undefined, options);
+    await stopAurotroneStateDatabaseMaintenance();
+    return retireAurotroneStateDatabaseHandles(undefined, options);
   });
 }
 
-export async function joinOStateDatabaseBorrowers(): Promise<void> {
+export async function joinAurotroneStateDatabaseBorrowers(): Promise<void> {
   await Promise.all(
     stateDatabaseHandlesAt().map((database) =>
       joinStateDatabaseBorrowersReleased(borrowers.get(database.db), database.path),
@@ -627,27 +627,27 @@ export async function joinOStateDatabaseBorrowers(): Promise<void> {
   );
 }
 
-export async function releaseOStateDatabaseCustody(
+export async function releaseAurotroneStateDatabaseCustody(
   finalWrite?: () => Promise<void>,
 ): Promise<void> {
-  await closeOStateDatabaseAsync(finalWrite ? { checkpointMode: "PASSIVE" } : undefined);
+  await closeAurotroneStateDatabaseAsync(finalWrite ? { checkpointMode: "PASSIVE" } : undefined);
   await finalWrite?.();
   retireSqliteDatabaseDescriptorCustody();
 }
 
-export function isOStateDatabaseOpen(pathname?: string): boolean {
+export function isAurotroneStateDatabaseOpen(pathname?: string): boolean {
   if (pathname !== undefined) {
     return cachedDatabases.get(resolveDatabasePath({ path: pathname }))?.db.isOpen === true;
   }
   return Array.from(cachedDatabases.values()).some((database) => database.db.isOpen);
 }
 
-export function closeOStateDatabaseForTest(): void {
-  closeOStateDatabase();
+export function closeAurotroneStateDatabaseForTest(): void {
+  closeAurotroneStateDatabase();
   terminalOpenLatch.clearAll();
 }
 
-export function assertPublishedOStateDatabaseLifecycle(): void {
+export function assertPublishedAurotroneStateDatabaseLifecycle(): void {
   if (readGlobalSingleton(STATE_DATABASE_LIFECYCLE_KEY) !== stateDatabaseLifecycle) {
     throw new Error(
       "Aurotrone state database lifecycle is retired; its owners cannot serve the published lifecycle",
@@ -655,34 +655,34 @@ export function assertPublishedOStateDatabaseLifecycle(): void {
   }
 }
 
-export const AurotroneStateDatabaseCache = {
-  assertOStateDatabaseFreshOpenAllowedAtPath,
-  assertOStateDatabaseOpenAllowed,
-  clearOStateDatabaseOpenFailure,
-  closeOStateDatabase,
-  closeOStateDatabaseByPath,
-  retireOStateDatabaseByPath,
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseHandle,
-  closeUnpublishedOStateDatabaseHandle,
-  closeStaleCachedOStateDatabase,
-  evictCachedOStateDatabase,
-  evictOStateDatabaseAfterCorruption,
-  getCachedOStateDatabase,
-  peekOStateDatabaseConnection: (pathname: string): EngineConnection | undefined =>
+export const openAuroStateDatabaseCache = {
+  assertAurotroneStateDatabaseFreshOpenAllowedAtPath,
+  assertAurotroneStateDatabaseOpenAllowed,
+  clearAurotroneStateDatabaseOpenFailure,
+  closeAurotroneStateDatabase,
+  closeAurotroneStateDatabaseByPath,
+  retireAurotroneStateDatabaseByPath,
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseHandle,
+  closeUnpublishedAurotroneStateDatabaseHandle,
+  closeStaleCachedAurotroneStateDatabase,
+  evictCachedAurotroneStateDatabase,
+  evictAurotroneStateDatabaseAfterCorruption,
+  getCachedAurotroneStateDatabase,
+  peekAurotroneStateDatabaseConnection: (pathname: string): EngineConnection | undefined =>
     cachedDatabases.get(resolveDatabasePath({ path: pathname }))?.db,
-  withCachedOStateDatabase,
-  getOStateDatabaseRecordedFailure: terminalOpenLatch.peek,
-  getOStateDatabaseIfOpenAtPath,
-  getKnownOStateDatabaseIdentity: asyncResources.knownIdentity,
-  isOStateDatabaseOpen,
-  isOStateDatabaseSchemaReady: (database: OStateDatabase): boolean =>
+  withCachedAurotroneStateDatabase,
+  getAurotroneStateDatabaseRecordedFailure: terminalOpenLatch.peek,
+  getAurotroneStateDatabaseIfOpenAtPath,
+  getKnownAurotroneStateDatabaseIdentity: asyncResources.knownIdentity,
+  isAurotroneStateDatabaseOpen,
+  isAurotroneStateDatabaseSchemaReady: (database: AurotroneStateDatabase): boolean =>
     cachedDatabases.get(database.path) === database && database.db.isOpen,
-  publishOStateDatabase,
-  recordOStateDatabaseOpenFailure,
-  recordOStateDatabaseLifecycleOpenError,
+  publishAurotroneStateDatabase,
+  recordAurotroneStateDatabaseOpenFailure,
+  recordAurotroneStateDatabaseLifecycleOpenError,
   async reconcileFailedWorkerAdmission(
-    admission: OStateDatabaseReadAdmission,
+    admission: AurotroneStateDatabaseReadAdmission,
   ): Promise<void> {
     await asyncResources.retireChangedAdmission(admission);
     admission.assertCurrent();
@@ -690,19 +690,19 @@ export const AurotroneStateDatabaseCache = {
   touchStateDatabase,
 };
 
-export async function prepareOStateDatabaseRemoval(
+export async function prepareAurotroneStateDatabaseRemoval(
   pathname: string,
   assertOwnerCurrent: () => void,
 ) {
   const databasePath = resolveDatabasePath({ path: pathname });
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw new Error("State removal requires the installation's maintenance owner");
   }
   maintenance.assertAdmission();
   const releaseAdmission = asyncResources.holdExclusion(databasePath);
   try {
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
     maintenance.assertOwnerCurrent();
     retainSqliteDatabaseRemovalExclusion(databasePath, maintenance);
     maintenance.assertOwnerCurrent();

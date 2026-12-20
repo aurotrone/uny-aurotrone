@@ -33,7 +33,7 @@ let tempDir: string;
 let publicationDir: string;
 const readOutput = (name: string) => readFileSync(path.join(tempDir, name), "utf8");
 beforeEach(() => {
-  tempDir = mkdtempSync(path.join(tmpdir(), "o-google-meet-artifacts-"));
+  tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-google-meet-artifacts-"));
   publicationDir = path.join(tempDir, "bundle");
   cli.stubMeetArtifactsApi();
 });

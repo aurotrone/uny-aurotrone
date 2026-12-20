@@ -23,7 +23,7 @@ import {
   getAttachedBackend,
   getSessionControllerOperation,
 } from "../sessions/session-controller.state.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   createSubagentModelConfig,
@@ -294,7 +294,7 @@ it.for<Revocation>(["none", "requester reset", "explicit stop", "model error"])(
   (revocation, { signal }) =>
     fixture.run(async () => {
       const within = <T>(work: Promise<T>) => withinTest(work, signal);
-      const state = await createOTestState({ label: "subagent-settle-turnover" });
+      const state = await createAurotroneTestState({ label: "subagent-settle-turnover" });
       const markerPath = path.join(state.workspaceDir, "settle-effect.txt");
       const model = await startModel(markerPath, revocation);
       const base = createSubagentModelConfig(state.workspaceDir, {

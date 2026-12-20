@@ -41,14 +41,14 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 function worktree(branch: string) {
-  return { id: "wt-" + branch.replaceAll("/", "-"), branch, repoRoot: "~/Code/o" };
+  return { id: "wt-" + branch.replaceAll("/", "-"), branch, repoRoot: "~/Code/aurotrone" };
 }
 
 export const SESSIONS_HUB_ROLES = {
   design: {
     agents: ["lumen"],
     scopes: ["operator.sessions.write"],
-    projects: ["carapace", "aurotrone", "o-ai"],
+    projects: ["carapace", "aurotrone", "aurotrone-ai"],
   },
   family: { agents: ["main"], scopes: ["operator.sessions.write"] },
   maintainers: {
@@ -68,29 +68,29 @@ const PROJECTS = [
   {
     id: "carapace",
     displayName: "carapace",
-    repositoryIdentity: "o/carapace",
+    repositoryIdentity: "aurotrone/carapace",
     repoRoot: HOME + "/.aurotrone/projects/carapace",
     source: "cloned",
   },
   {
     id: "aurohub",
     displayName: "aurohub",
-    repositoryIdentity: "o/aurohub",
+    repositoryIdentity: "aurotrone/aurohub",
     repoRoot: HOME + "/Code/aurohub",
     source: "registered",
   },
   {
     id: "aurotrone",
     displayName: "aurotrone",
-    repositoryIdentity: "o/o",
-    repoRoot: HOME + "/Code/o",
+    repositoryIdentity: "aurotrone/aurotrone",
+    repoRoot: HOME + "/Code/aurotrone",
     source: "registered",
   },
   {
-    id: "o-ai",
-    displayName: "o.ai",
-    repositoryIdentity: "o/o.ai",
-    repoRoot: HOME + "/.aurotrone/projects/o.ai",
+    id: "aurotrone-ai",
+    displayName: "aurotrone.ai",
+    repositoryIdentity: "aurotrone/aurotrone.ai",
+    repoRoot: HOME + "/.aurotrone/projects/aurotrone.ai",
     source: "cloned",
   },
   ...(["main", "lumen", "scout"] as const).map((agentId) => {
@@ -303,7 +303,7 @@ export function buildSessionsHubFixture(now: number) {
     createdAt: lastActiveAt - DAY,
     lastActiveAt,
     ...(extra.removedAt
-      ? { removedAt: extra.removedAt, snapshotRef: "refs/o/" + name }
+      ? { removedAt: extra.removedAt, snapshotRef: "refs/aurotrone/" + name }
       : {}),
     ...(extra.cleanup
       ? {
@@ -370,7 +370,7 @@ export function buildSessionsHubFixture(now: number) {
     checkout(
       "site-hero",
       "design/site-hero",
-      "o.ai",
+      "aurotrone.ai",
       now - 6 * DAY,
       { ownerKind: "manual" },
       { removedAt: now - 5 * DAY },

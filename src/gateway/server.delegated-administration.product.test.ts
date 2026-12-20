@@ -8,7 +8,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import * as configRunner from "../cli/config-cli-runner.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   closeProvider,
   listenProvider,
@@ -84,7 +84,7 @@ it(
         auth: { mode: "token", token: "synthetic-delegation-revocation" },
         reload: { mode: "hybrid" },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const hotReloadRecovery = vi.fn(() => {
       throw new Error("Unexpected recovery restart during policy reload");
     });
@@ -101,7 +101,7 @@ it(
     });
     await gateway.server.startupSettled;
     const client = gateway.client;
-    const readConfig = async (): Promise<OConfig> =>
+    const readConfig = async (): Promise<AurotroneConfig> =>
       JSON.parse(await fs.readFile(state.configPath, "utf8"));
 
     const runConfigOperations = configRunner.runConfigOperations;

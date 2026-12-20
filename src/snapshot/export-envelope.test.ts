@@ -3,7 +3,7 @@ import fs, { type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db.js";
 import {
   readSnapshotExportEnvelope,
   verifyPostgresExportEnvelope,
@@ -21,7 +21,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const identity = {
   engine: "postgres" as const,
   storeId: "91fbe993-c1a9-4cbb-a671-466f8f777074",
-  namespace: "o_workboard_test",
+  namespace: "aurotrone_workboard_test",
 };
 const anchorBytes = Buffer.from(JSON.stringify(identity));
 const allocationFacts = (value: string) => ({
@@ -47,7 +47,7 @@ const writeJson = (value: unknown) =>
 
 describe("export envelopes", () => {
   beforeEach(async () => {
-    directory = tempDirs.make("o-export-envelope-");
+    directory = tempDirs.make("aurotrone-export-envelope-");
     const data = Buffer.from([0, 255]);
     await fs.writeFile(path.join(directory, "database.sqlite"), data);
     await fs.writeFile(path.join(directory, "anchor.sqlite"), anchorBytes);
@@ -141,7 +141,7 @@ describe("snapshot manifest parser", () => {
     database: {
       role: "agent",
       agentId: "worker-1",
-      basename: "o-agent.sqlite",
+      basename: "aurotrone-agent.sqlite",
       userVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
     },
     artifact: { path: SNAPSHOT_SQLITE_FILENAME, sha256: "a".repeat(64), sizeBytes: 4096 },
@@ -169,7 +169,7 @@ describe("snapshot manifest parser", () => {
     ["user version", databaseWith({ userVersion: 2 ** 31 }), /userVersion is invalid/u],
     ["empty artifact", artifactWith({ sizeBytes: 0 }), /sizeBytes is invalid/u],
   ])("rejects %s", async (_name, value, error, expectedId = snapshotId) => {
-    const snapshotDir = path.join(tempDirs.make("o-manifest-parser-"), expectedId);
+    const snapshotDir = path.join(tempDirs.make("aurotrone-manifest-parser-"), expectedId);
     await fs.mkdir(snapshotDir);
     await fs.writeFile(
       path.join(snapshotDir, SNAPSHOT_MANIFEST_FILENAME),

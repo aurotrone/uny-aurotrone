@@ -1,8 +1,8 @@
 import { renderAgentCommand, type AcpxAgentCommand } from "./command-line.js";
 import { readAcpxProcessLeaseIdentity, type AcpxProcessLeaseStore } from "./process-lease.js";
 import {
-  cleanupOOwnedAcpxPendingLease,
-  cleanupOOwnedAcpxProcessTree,
+  cleanupAurotroneOwnedAcpxPendingLease,
+  cleanupAurotroneOwnedAcpxProcessTree,
 } from "./process-reaper.js";
 import { type AcpLoadedSessionRecord, selectCurrentSessionLease } from "./runtime-session-store.js";
 
@@ -18,9 +18,9 @@ export async function prepareAcpxProcessCleanup(params: {
   const rootPid = params.record?.pid;
   const rootCommand = params.command ? renderAgentCommand(params.command) : undefined;
   const identity = readAcpxProcessLeaseIdentity(params.command);
-  const leaseId = params.record?.oLeaseId ?? identity?.leaseId;
+  const leaseId = params.record?.aurotroneLeaseId ?? identity?.leaseId;
   const expectedGatewayInstanceId =
-    params.record?.oGatewayInstanceId ?? identity?.gatewayInstanceId;
+    params.record?.aurotroneGatewayInstanceId ?? identity?.gatewayInstanceId;
   const sessionKeys = [params.sessionKey, params.record?.name ?? ""];
   const openLeases =
     rootPid && gatewayInstanceId && leaseStore ? await leaseStore.listOpen(gatewayInstanceId) : [];
@@ -41,14 +41,14 @@ export async function prepareAcpxProcessCleanup(params: {
       await leaseStore?.markState(lease.leaseId, "closing");
       const result =
         lease.rootPid > 0
-          ? await cleanupOOwnedAcpxProcessTree({
+          ? await cleanupAurotroneOwnedAcpxProcessTree({
               rootPid: lease.rootPid,
               rootCommand,
               expectedLeaseId: lease.leaseId,
               expectedGatewayInstanceId: lease.gatewayInstanceId,
               wrapperRoot: lease.wrapperRoot,
             })
-          : await cleanupOOwnedAcpxPendingLease({
+          : await cleanupAurotroneOwnedAcpxPendingLease({
               leaseId: lease.leaseId,
               gatewayInstanceId: lease.gatewayInstanceId,
               wrapperRoot: lease.wrapperRoot,
@@ -71,7 +71,7 @@ export async function prepareAcpxProcessCleanup(params: {
     if (!rootPid || !rootCommand) {
       return;
     }
-    await cleanupOOwnedAcpxProcessTree({
+    await cleanupAurotroneOwnedAcpxProcessTree({
       rootPid,
       rootCommand,
       ...(leaseId ? { expectedLeaseId: leaseId } : {}),

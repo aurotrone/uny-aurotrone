@@ -282,7 +282,7 @@ export function createAssistantPanel(
   }
 
   function targetStorageKey(): string {
-    return `o.assistant.panel.target.v1:${targetScope}`;
+    return `aurotrone.assistant.panel.target.v1:${targetScope}`;
   }
 
   function persistTarget(): void {
@@ -553,7 +553,7 @@ export function createAssistantPanel(
     homeStarted: () => homeStarted,
     homeTarget,
     available,
-    contentDefined: () => customElements.get("o-assistant-panel-content") !== undefined,
+    contentDefined: () => customElements.get("aurotrone-assistant-panel-content") !== undefined,
     shouldLoadContent: () =>
       (dockLayout.open && (destination !== "home" || homeStarted)) ||
       (props.custodianAvailable && props.minimizeRequestId > handledMinimizeRequestId),

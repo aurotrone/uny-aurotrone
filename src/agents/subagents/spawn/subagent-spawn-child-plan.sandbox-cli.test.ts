@@ -4,7 +4,7 @@ import "./subagent-spawn-model.mocks.shared.js";
 import { installSpawnAuthorityFixture } from "./subagent-spawn.authority.test-support.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getRuntimeConfig } from "../../../config/config.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { LegacyContextEngine } from "../../../context-engine/legacy.js";
 import { testing as cliBackendsTesting } from "../../cli-backends.test-support.js";
 import { buildDefaultTestCliBackend } from "../../cli-runner.test-helpers.js";
@@ -44,7 +44,7 @@ describe("subagent spawn sandbox-CLI admission", () => {
     const stateDir = fixture.stateDir;
     const defaults = { workspace: stateDir, model: { primary: "openai/gpt-5.4" } };
     const sandbox = params.sandboxMode ? { sandbox: { mode: params.sandboxMode } } : {};
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       logging: { audit: { enabled: false } },
       tools: { swarm: { enabled: true, maxConcurrent: 1 } },
       agents: {

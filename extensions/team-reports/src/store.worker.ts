@@ -4,7 +4,7 @@ import {
   withEngineStoreAdmission,
   type DatabaseEngineInput,
   type EngineConnection,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   assertTransactionUsable,
   executeSqliteQuerySync,
@@ -15,7 +15,7 @@ import {
   runSqliteImmediateTransactionSync,
   type SynchronousSqliteCallback,
   type SqliteWorkerCommand,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { aggregateDay, aggregateDays, itemKey } from "./aggregate.js";
 import { MAX_REPORT_BYTES } from "./limits.js";
 import { DAY_MS } from "./periods.js";

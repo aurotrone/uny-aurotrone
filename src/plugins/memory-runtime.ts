@@ -1,6 +1,6 @@
 import type { MemorySearchManager } from "../../packages/memory-host-sdk/src/host/search-manager.types.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { observeDiagnosticsTimelinePhases } from "../infra/diagnostics-timeline.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { normalizePluginsConfig } from "./config-state.js";
@@ -107,7 +107,7 @@ function normalizeRegisteredMemoryManager(
 }
 
 function resolveMemoryRuntimePluginIds(
-  config: OConfig,
+  config: AurotroneConfig,
   loadManifests: () => PluginManifestRegistry,
 ): string[] {
   const plugins = normalizePluginsConfig(config.plugins);
@@ -152,7 +152,7 @@ function assertMemoryProviderRuntime(runtime: MemoryProviderRuntime | undefined)
 }
 
 function ensureMemoryRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): MemoryRuntimeOwner | undefined {
   const current = getMemoryRuntime();
@@ -251,7 +251,7 @@ function ensureMemoryRuntime(params: {
 }
 
 export async function getActiveMemorySearchManagerCore(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   purpose?: "default" | "status" | "cli";
   inspectSources?: boolean;
@@ -288,7 +288,7 @@ export async function authorizeActiveMemorySearchHits(
 }
 
 export function isActiveMemoryProviderNative(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): boolean {
   return ensureMemoryRuntime(params)?.providerRuntime !== undefined;
@@ -372,7 +372,7 @@ export async function getActiveMemoryProviderCore(
   return { ...result, providerId, adapter };
 }
 
-export function resolveActiveMemoryBackendConfig(params: { cfg: OConfig; agentId: string }) {
+export function resolveActiveMemoryBackendConfig(params: { cfg: AurotroneConfig; agentId: string }) {
   const owner = ensureMemoryRuntime(params);
   if (owner?.providerRuntime) {
     const providerId =
@@ -382,7 +382,7 @@ export function resolveActiveMemoryBackendConfig(params: { cfg: OConfig; agentId
   return owner?.runtime ? owner.runtime.resolveMemoryBackendConfig(params) : null;
 }
 
-export async function closeActiveMemorySearchManagersCore(cfg?: OConfig): Promise<void> {
+export async function closeActiveMemorySearchManagersCore(cfg?: AurotroneConfig): Promise<void> {
   void cfg;
   await Promise.all(
     listCurrentMemoryRuntimes().map(async (runtime) =>
@@ -394,7 +394,7 @@ export async function closeActiveMemorySearchManagersCore(cfg?: OConfig): Promis
 }
 
 export async function closeActiveMemorySearchManagerCore(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): Promise<void> {
   await Promise.all(
@@ -411,7 +411,7 @@ function resetStandaloneMemoryRegistrySlot(): void {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.memoryRuntimeTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.memoryRuntimeTestApi")] = {
     resetStandaloneMemoryRegistrySlot,
   };
 }

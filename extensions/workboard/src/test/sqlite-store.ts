@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach } from "vitest";
 import type {
   PersistedWorkboardCard,
@@ -73,8 +73,8 @@ function withCardHooks(
 }
 
 export function createWorkboardSqliteTestHarness(options: WorkboardSqliteTestOptions = {}) {
-  // o-temp-dir: allow closes the SQLite owner before removing database files.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-workboard-test-"));
+  // aurotrone-temp-dir: allow closes the SQLite owner before removing database files.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-workboard-test-"));
   const dbPath = path.join(dir, "workboard.sqlite");
   let sqlite: WorkboardSqliteTestStores;
   try {

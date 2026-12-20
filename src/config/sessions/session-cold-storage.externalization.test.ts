@@ -3,16 +3,16 @@ import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import * as workerCpu from "../../infra/worker-cpu.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { resolveSessionColdArchivePath } from "./session-cold-storage-codec.js";
 import { readSessionColdTranscript } from "./session-cold-storage-state.js";
@@ -26,14 +26,14 @@ import {
 import { prepareTranscriptPayload } from "./transcript-payload.js";
 import { CURRENT_SESSION_VERSION } from "./version.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let fixture: Awaited<ReturnType<typeof createSessionColdStorageFixture>>;
 let seedPath: string;
 const archives: Array<{ sessionId: string; path: string; bytes: Buffer }> = [];
 const countsPath = process.env.AUROTRONE_COLD_ELIGIBILITY_COUNTS;
 
 function addTinyWindows(ids: string[]) {
-  runOAgentWriteTransaction(({ db: database }) => {
+  runAurotroneAgentWriteTransaction(({ db: database }) => {
     const db = getNodeSqliteKysely<DB>(database);
     for (const sessionId of ids) {
       executeSqliteQuerySync(
@@ -93,7 +93,7 @@ beforeAll(async () => {
       }),
     );
   }
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
   fixture = await createSessionColdStorageFixture(state.statePath("externalization.sqlite"));
   addTinyWindows(Array.from({ length: 127 }, (_, index) => "tiny-" + index));
   await expect(maintain("fixture")).resolves.toEqual({
@@ -117,7 +117,7 @@ beforeAll(async () => {
     });
   }
   expect(archives).toHaveLength(128);
-  runOAgentWriteTransaction(({ db: database }) => {
+  runAurotroneAgentWriteTransaction(({ db: database }) => {
     const db = getNodeSqliteKysely<DB>(database);
     for (const archive of archives) {
       executeSqliteQuerySync(
@@ -129,8 +129,8 @@ beforeAll(async () => {
       );
     }
   }, fixture.options);
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   seedPath = state.statePath("externalization-seed.sqlite");
   await fs.copyFile(fixture.scope.storePath, seedPath);
 });
@@ -141,8 +141,8 @@ beforeEach(async () => {
   }
 });
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 afterAll(async () => {
   vi.restoreAllMocks();
@@ -173,7 +173,7 @@ it("externalizes a full pass without changing hot history or archive bytes", asy
 });
 
 it("keeps cross-generation history hot while archiving and externalizing a mixed pass", async () => {
-  runOAgentWriteTransaction(({ db: database }) => {
+  runAurotroneAgentWriteTransaction(({ db: database }) => {
     const db = getNodeSqliteKysely<DB>(database);
     executeSqliteQuerySync(
       database,

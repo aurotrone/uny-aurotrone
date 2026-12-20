@@ -21,7 +21,7 @@ const owner = resolveGlobalSingleton<{
   current: AsyncLocalStorage<PairingLockScope>;
   waits: AsyncLocalStorage<DevicePairingWaitObservation>;
   holder?: PairingLockScope;
-}>(Symbol.for("o.devicePairingLock"), () => ({
+}>(Symbol.for("aurotrone.devicePairingLock"), () => ({
   lock: createAsyncLock(),
   current: new AsyncLocalStorage<PairingLockScope>(),
   waits: new AsyncLocalStorage<DevicePairingWaitObservation>(),

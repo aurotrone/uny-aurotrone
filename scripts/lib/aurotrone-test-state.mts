@@ -28,9 +28,9 @@ type TestStateOptions = {
 
 function usage() {
   return `Usage:
-  node --import tsx scripts/lib/o-test-state.mts -- create [--label <name>] [--scenario <name>] [--env-file <path>] [--json]
-  node --import tsx scripts/lib/o-test-state.mts shell [--label <name>] [--scenario <name>]
-  node --import tsx scripts/lib/o-test-state.mts shell-function
+  node --import tsx scripts/lib/aurotrone-test-state.mts -- create [--label <name>] [--scenario <name>] [--env-file <path>] [--json]
+  node --import tsx scripts/lib/aurotrone-test-state.mts shell [--label <name>] [--scenario <name>]
+  node --import tsx scripts/lib/aurotrone-test-state.mts shell-function
 
 Scenarios: ${[...SCENARIOS].join(", ")}
 `;
@@ -143,7 +143,7 @@ function upgradeSurvivorConfig(options: TestStateOptions = {}) {
       },
     },
     skills: {
-      allowBundled: ["memory", "o-testing"],
+      allowBundled: ["memory", "aurotrone-testing"],
       limits: {
         maxSkillsInPrompt: 8,
         maxSkillsPromptChars: 30000,
@@ -234,7 +234,7 @@ function scenarioConfig(scenario: string, options: TestStateOptions = {}) {
         port: Number(options.port || 18789),
         auth: {
           mode: "token",
-          token: options.token || "o-test-token",
+          token: options.token || "aurotrone-test-token",
         },
         controlUi: {
           enabled: false,
@@ -278,7 +278,7 @@ function renderConfigWrite(configPathExpression: string, config: unknown) {
 
 async function createState(options: TestStateOptions = {}) {
   const label = normalizeLabel(options.label);
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), `o-${label}-`));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-${label}-`));
   const scenario = requireScenario(options.scenario);
   const home = path.join(root, "home");
   const stateDir = path.join(home, ".aurotrone");
@@ -317,7 +317,7 @@ function renderShellSnippet(options: TestStateOptions = {}) {
   const scenario = requireScenario(options.scenario);
   const config = scenarioConfig(scenario, options);
   const env = scenarioEnv(scenario);
-  const homeTemplate = `o-${label}-${scenario}-home.XXXXXX`;
+  const homeTemplate = `aurotrone-${label}-${scenario}-home.XXXXXX`;
   const lines = [
     'AUROTRONE_TEST_STATE_TMP_ROOT="${AUROTRONE_TEST_STATE_TMPDIR:-${TMPDIR:-/tmp}}"',
     'AUROTRONE_TEST_STATE_TMP_ROOT="${AUROTRONE_TEST_STATE_TMP_ROOT%/}"',
@@ -353,7 +353,7 @@ function renderShellFunction() {
       list: Object.entries(entries).map(([id, agent]) => Object.assign({ id }, agent)),
     },
   };
-  return `o_test_state_create() {
+  return `aurotrone_test_state_create() {
   local raw_label="\${1:-state}"
   local label="$raw_label"
   local scenario="\${2:-empty}"
@@ -376,7 +376,7 @@ function renderShellFunction() {
       tmp_root="\${tmp_root%/}"
       [ -n "$tmp_root" ] || tmp_root="/tmp"
       mkdir -p "$tmp_root"
-      AUROTRONE_TEST_STATE_HOME="$(mktemp -d "$tmp_root/o-$label-$scenario-home.XXXXXX")"
+      AUROTRONE_TEST_STATE_HOME="$(mktemp -d "$tmp_root/aurotrone-$label-$scenario-home.XXXXXX")"
       ;;
   esac
   export HOME="$AUROTRONE_TEST_STATE_HOME"

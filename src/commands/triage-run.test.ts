@@ -109,7 +109,7 @@ describe("triage --run", () => {
     vi.clearAllMocks();
     runtime = createTriageRuntime();
     mocks.confirm.mockResolvedValue(true);
-    stateDir = tempDirs.make("o-triage-run-");
+    stateDir = tempDirs.make("aurotrone-triage-run-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
     vi.stubEnv("AUROTRONE_WORKSPACE_DIR", undefined);

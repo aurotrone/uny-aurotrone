@@ -16,7 +16,7 @@ import { createTestGatewayClient } from "../test-helpers/gateway-client.ts";
 import { gatewayHelloForMethods } from "../test-helpers/gateway-methods.ts";
 import "./app-sidebar.tsx";
 
-const importSelector = 'o-catalog-session-menu [data-value="import"]';
+const importSelector = 'aurotrone-catalog-session-menu [data-value="import"]';
 const visitorSelector = '[data-session-key="agent:main:visitor-notes"]';
 async function settle(sidebar: { updateComplete: Promise<unknown> }, ms = 0) {
   await sidebar.updateComplete;
@@ -51,7 +51,7 @@ async function fixture(scopes = ["operator.read", "operator.write"]) {
   );
   sidebar.connected = true;
   sidebar.onNavigate = vi.fn();
-  const toast = document.body.appendChild(document.createElement("o-toast-host"));
+  const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
   await sidebar.updateComplete;
   await vi.advanceTimersByTimeAsync(0);
   sidebar

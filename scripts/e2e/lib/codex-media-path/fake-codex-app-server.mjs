@@ -7,7 +7,7 @@ import {
 const version = "0.160.0";
 const requestLog =
   process.env.AUROTRONE_CODEX_MEDIA_PATH_APP_SERVER_LOG ??
-  "/tmp/o-codex-media-path-app-server.jsonl";
+  "/tmp/aurotrone-codex-media-path-app-server.jsonl";
 let turnCount = 0;
 
 runFakeCodexAppServer({
@@ -16,9 +16,9 @@ runFakeCodexAppServer({
     initialize: ({ sendResult }) =>
       sendResult(
         createFakeInitializeResponse({
-          name: "o-codex-media-path-e2e",
+          name: "aurotrone-codex-media-path-e2e",
           version,
-          userAgent: `o-codex-media-path-e2e/${version} (Docker; test)`,
+          userAgent: `aurotrone-codex-media-path-e2e/${version} (Docker; test)`,
         }),
       ),
     "model/list": ({ sendResult }) =>

@@ -24,7 +24,7 @@ if (values.help) {
     "Usage: pnpm docs:dev [--page <route>] [--site-repo <checkout>] [--port <port>] [--build-only]",
   );
   console.log(
-    "Uses ../o-docs beside the main checkout, or AUROTRONE_DOCS_SITE_REPO. Re-run after edits.",
+    "Uses ../aurotrone-docs beside the main checkout, or AUROTRONE_DOCS_SITE_REPO. Re-run after edits.",
   );
   process.exit(0);
 }
@@ -40,7 +40,7 @@ const canonicalRoot = path.basename(commonDir) === ".git" ? path.dirname(commonD
 const siteRepo = path.resolve(
   values["site-repo"] ||
     process.env.AUROTRONE_DOCS_SITE_REPO ||
-    path.join(canonicalRoot, "..", "o-docs"),
+    path.join(canonicalRoot, "..", "aurotrone-docs"),
 );
 const manifestPath = path.join(siteRepo, "package.json");
 if (
@@ -48,7 +48,7 @@ if (
   !JSON.parse(fs.readFileSync(manifestPath, "utf8")).scripts?.["docs:build:preview"]
 ) {
   throw new Error(
-    `Docs website checkout missing at ${siteRepo}. Clone o/docs beside the main checkout, or pass --site-repo <checkout>.`,
+    `Docs website checkout missing at ${siteRepo}. Clone aurotrone/docs beside the main checkout, or pass --site-repo <checkout>.`,
   );
 }
 if (!fs.existsSync(path.join(siteRepo, "node_modules"))) {

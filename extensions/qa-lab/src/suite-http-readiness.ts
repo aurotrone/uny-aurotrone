@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { discardIgnoredResponseBody } from "./ignored-response-body.js";
 
 export async function waitForQaHttpReady(

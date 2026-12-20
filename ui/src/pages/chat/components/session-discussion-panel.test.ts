@@ -36,7 +36,7 @@ it("offers the valid open URL when a same-origin embed is rejected", async () =>
   );
 
   const empty = await vi.waitFor(() => {
-    const candidate = panel.querySelector("o-panel-empty-state");
+    const candidate = panel.querySelector("aurotrone-panel-empty-state");
     expect(candidate).not.toBeNull();
     return candidate!;
   });
@@ -55,7 +55,7 @@ it("explains when the provider still reports available after opening", async () 
   const panel = mount({ loadInfo: vi.fn().mockResolvedValue(available), openDiscussion });
 
   await vi.waitFor(() => {
-    expect(panel.querySelector("o-panel-empty-state")?.textContent).toContain(
+    expect(panel.querySelector("aurotrone-panel-empty-state")?.textContent).toContain(
       "Aurotrone can’t show this discussion here.",
     );
   });

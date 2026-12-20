@@ -11,7 +11,7 @@ import type {
   SqliteArchiveSessionResponse,
   TranscriptArchiveReadPlan,
 } from "../../src/config/sessions/session-accessor.sqlite-archive-types.js";
-import type { DB } from "../../src/state/o-agent-db.generated.js";
+import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
 
 const { values } = parseArgs({
   options: {
@@ -72,12 +72,12 @@ const sessions = 64;
 const messagesPerSession = 100;
 
 async function prepareFixture() {
-  const agentDb = await import("../../src/state/o-agent-db.js");
+  const agentDb = await import("../../src/state/aurotrone-agent-db.js");
   const { executeSqliteQuerySync, getNodeSqliteKysely } =
     await import("../../src/infra/kysely-sync.js");
   try {
-    const database = agentDb.openOAgentDatabase(options);
-    agentDb.runOAgentWriteTransaction(() => {
+    const database = agentDb.openAurotroneAgentDatabase(options);
+    agentDb.runAurotroneAgentWriteTransaction(() => {
       const query = getNodeSqliteKysely<DB>(database.db);
       for (let index = 0; index < sessions; index++) {
         const sessionId = `synthetic-session-${index}`;
@@ -93,7 +93,7 @@ async function prepareFixture() {
               role: item % 2 ? "assistant" : "user",
               content: `Synthetic message ${index}/${item} `.padEnd(1024, "x"),
               ...(item % 2
-                ? { stopReason: "stop", __o: { runId: `synthetic-run-${index}` } }
+                ? { stopReason: "stop", __aurotrone: { runId: `synthetic-run-${index}` } }
                 : {}),
             },
           });
@@ -117,7 +117,7 @@ async function prepareFixture() {
       }
     }, options);
   } finally {
-    await agentDb.closeOAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+    await agentDb.closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
   }
   console.log(JSON.stringify({ prepared: true, fixture: root, sessions, messagesPerSession }));
 }

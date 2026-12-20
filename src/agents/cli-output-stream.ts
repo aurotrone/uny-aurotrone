@@ -350,7 +350,7 @@ export function createCliJsonlStreamingParser(params: CliJsonlStreamingParserOpt
         return;
       }
     }
-    const interim = parsed.o_interim_result === true;
+    const interim = parsed.aurotrone_interim_result === true;
     if (parsed.type === "result" && !interim && supportsToolEvents) {
       terminalResultCount++;
     }

@@ -1,4 +1,4 @@
-import * as gatewayRuntime from "o/plugin-sdk/gateway-runtime";
+import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import * as pluginRegistration from "./src/plugin-registration.js";
@@ -48,8 +48,8 @@ const fetchGuardMocks = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: fetchGuardMocks.fetchWithSsrFGuard,
@@ -61,8 +61,8 @@ vi.mock("./src/voice-call-gateway.js", async (importOriginal) => ({
   joinMeetViaVoiceCallGateway: voiceCallMocks.joinMeetViaVoiceCallGateway,
 }));
 
-vi.mock("o/plugin-sdk/meeting-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/meeting-runtime")>();
+vi.mock("aurotrone/plugin-sdk/meeting-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/meeting-runtime")>();
   return {
     ...actual,
     endMeetingVoiceCallGatewayCall: voiceCallMocks.endMeetingVoiceCallGatewayCall,
@@ -109,7 +109,7 @@ describe("google-meet shutdown service", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
     vi.doUnmock("./src/voice-call-gateway.js");
     vi.resetModules();
   });

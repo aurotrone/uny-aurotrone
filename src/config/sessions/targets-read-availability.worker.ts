@@ -4,10 +4,10 @@ import type { NativeErrorResponse } from "../../infra/native-error-response-sche
 import { serializeNativeErrorResponse } from "../../infra/native-error-response.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
-import type { OConfig } from "../types.o.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { iterateSessionEntryKeys } from "./session-accessor.sqlite-entry-inventory.js";
 import {
   resolveSqliteTargetFromSessionStorePath,
@@ -61,7 +61,7 @@ type SessionStoreTargetsReadOptions = {
   ) => void;
 };
 
-function resolveReadDefaultAgentId(cfg: OConfig, targetAgentId: string): string {
+function resolveReadDefaultAgentId(cfg: AurotroneConfig, targetAgentId: string): string {
   const persistedOwner = resolvePersistedSessionStoreOwner(cfg);
   return persistedOwner.kind === "none" ? normalizeAgentId(targetAgentId) : persistedOwner.agentId;
 }
@@ -78,7 +78,7 @@ function readSessionStoreTargetSnapshot<T>(
     sqlitePath: string;
     readCandidates?: readonly SessionStoreReadCandidate[];
   },
-  read: (database: OAgentReadOnlyDatabase) => T,
+  read: (database: AurotroneAgentReadOnlyDatabase) => T,
 ): SessionStoreReadSnapshot<T> {
   const databasePath = params.readCandidates
     ? assertSessionStoreReadCandidate(params.sqlitePath, params.readCandidates)
@@ -93,7 +93,7 @@ function readSessionStoreTargetSnapshot<T>(
     snapshot = { available: false, reason: "database-missing" };
   } else {
     try {
-      const result = withOAgentDatabaseReadOnly(read, {
+      const result = withAurotroneAgentDatabaseReadOnly(read, {
         agentId: params.databaseAgentId,
         env: params.env,
         path: databasePath,
@@ -119,7 +119,7 @@ function readSessionStoreTargetSnapshot<T>(
 }
 
 function resolveFixedSessionStoreTargetsReadOnly(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requested: string,
   env: NodeJS.ProcessEnv,
   params: SessionStoreTargetsReadOptions,
@@ -203,7 +203,7 @@ function resolveFixedSessionStoreTargetsReadOnly(
 }
 
 export function resolveExistingAgentSessionStoreTargetsReadOnlyResult(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   params: SessionStoreTargetsReadOptions = {},
 ): SessionStoreTargetsReadResult {

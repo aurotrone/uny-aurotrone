@@ -844,7 +844,7 @@ export async function runShardPlans(plans: ShardPlan[], options: RunShardOptions
       return prepared;
     });
   }
-  const scratchDir = options.scratchDir ?? mkdtempSync(join(tmpdir(), "o-node-shard-"));
+  const scratchDir = options.scratchDir ?? mkdtempSync(join(tmpdir(), "aurotrone-node-shard-"));
   const persistentCacheRoot =
     baseEnv[FS_MODULE_CACHE_ROOT_ENV_KEY]?.trim() || baseEnv[FS_MODULE_CACHE_PATH_ENV_KEY]?.trim();
   const nodeCompileCacheRoot = baseEnv[NODE_COMPILE_CACHE_PATH_ENV_KEY]?.trim();

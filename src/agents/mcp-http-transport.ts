@@ -351,7 +351,7 @@ export function createMcpHttpErrorRedactor(url: URL, headers?: HeadersInit) {
   };
 }
 
-abstract class OMcpHttpTransport implements Transport {
+abstract class AurotroneMcpHttpTransport implements Transport {
   constructor(private readonly redactErrorMessage: (message: string) => string) {}
 
   onclose?: () => void;
@@ -411,7 +411,7 @@ abstract class OMcpHttpTransport implements Transport {
   abstract send(message: JSONRPCMessage): Promise<void>;
 }
 
-export class OSSEClientTransport extends OMcpHttpTransport {
+export class AurotroneSSEClientTransport extends AurotroneMcpHttpTransport {
   protected readonly transport: SSEClientTransport;
   private announcedEndpoint?: string;
   private sessionReplacedError?: McpSseSessionExpiredError;
@@ -503,7 +503,7 @@ export class OSSEClientTransport extends OMcpHttpTransport {
   }
 }
 
-export class OStreamableHTTPClientTransport extends OMcpHttpTransport {
+export class AurotroneStreamableHTTPClientTransport extends AurotroneMcpHttpTransport {
   protected readonly transport: StreamableHTTPClientTransport;
   readonly hasPerRequestStream = true;
   postRefused?: boolean;

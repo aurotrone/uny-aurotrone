@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const dispatchOptions = {
-  repo: "o/o",
+  repo: "aurotrone/aurotrone",
   workflowRef: "main",
   fullReleaseValidationRunId: "123",
   pluginPublishScope: "all-publishable" as const,
@@ -32,10 +32,10 @@ it("parses exact tooling and selected plugin repair inputs", () => {
   });
   expect(
     parse(
-      `--workflow-ref ${toolingRef} --publish-o-npm false --plugin-publish-scope selected --plugins @aurotrone/example`,
+      `--workflow-ref ${toolingRef} --publish-aurotrone-npm false --plugin-publish-scope selected --plugins @aurotrone/example`,
     ),
   ).toMatchObject({
-    publishAurotroneNpm: false,
+    publishOpenauroNpm: false,
     pluginPublishScope: "selected",
     plugins: "@aurotrone/example",
   });
@@ -61,7 +61,7 @@ it("rejects invalid selectors and publication booleans", () => {
     `--workflow-sha ${"A".repeat(12)}`,
     "--workflow-sha must be a lowercase 40-character commit SHA.",
   );
-  rejects("--workflow-ref main --publish-o-npm TRUE", "must be true or false");
+  rejects("--workflow-ref main --publish-aurotrone-npm TRUE", "must be true or false");
 });
 
 it.skipIf(process.platform === "win32")(
@@ -88,7 +88,7 @@ it.skipIf(process.platform === "win32")(
     );
     expect(args).toContain(`windows_node_installer_digests=${installerDigests}`);
     expect(args).toContain("full_release_validation_run_attempt=2");
-    expect(args).toContain("o_npm_resume_run_id=456");
+    expect(args).toContain("aurotrone_npm_resume_run_id=456");
     expect(args).toContain(toolingRef);
     expect(args).toContain("finalize_release_before_docker=true");
   },

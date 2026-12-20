@@ -6,9 +6,9 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { createOStateSchemaEnsurer } from "../state/o-state-feature-schema-ensure.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import type {
   ProjectRegistryIdentity,
@@ -16,12 +16,12 @@ import type {
   ProjectRegistryRecord,
 } from "./project-registry.types.js";
 
-type ProjectsDatabase = Pick<OStateKyselyDatabase, "projects">;
+type ProjectsDatabase = Pick<AurotroneStateKyselyDatabase, "projects">;
 type ProjectRow = Selectable<ProjectsDatabase["projects"]>;
 
 const PROJECT_ID_MAX_LENGTH = 64;
 
-export const ensureProjectRegistrySchema = createOStateSchemaEnsurer({
+export const ensureProjectRegistrySchema = createAurotroneStateSchemaEnsurer({
   table: "projects",
   operationLabel: "projects.registry.schema.ensure",
 });

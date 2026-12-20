@@ -124,7 +124,7 @@ export function parseArgs(argv: string[]) {
       args: argv,
       allowPositionals: true,
       options: {
-        repo: { type: "string", default: "o/o" },
+        repo: { type: "string", default: "aurotrone/aurotrone" },
         after: { type: "string" },
         "attach-timeout": { type: "string", default: "900" },
         timeout: { type: "string" },

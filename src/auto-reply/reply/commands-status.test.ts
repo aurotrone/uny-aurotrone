@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { normalizeTestText } from "../../../test/helpers/normalize-text.js";
 import { saveAuthProfileStore } from "../../agents/auth-profiles/store-runtime.js";
@@ -12,7 +12,7 @@ import {
   seedSubagentRunForReadTest,
   resetSubagentRegistryForTests,
 } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -70,8 +70,8 @@ vi.mock("../../plugins/provider-thinking-active.js", async (importOriginal) => (
 
 vi.mock("../../status/status-plugin-health.runtime.js", () => pluginHealthRuntimeMock);
 
-vi.mock("../../agents/harness/builtin-o.js", () => ({
-  createOAgentHarness: () => ({
+vi.mock("../../agents/harness/builtin-aurotrone.js", () => ({
+  createAurotroneAgentHarness: () => ({
     id: "aurotrone",
     label: "Aurotrone Default",
     supports: () => ({ supported: true, priority: 0 }),
@@ -149,16 +149,16 @@ function pluginsReply(enabled: boolean) {
 const codexRuntimeConfig = {
   ...baseCfg,
   agents: { defaults: { models: { "openai/gpt-5.5": { agentRuntime: { id: "codex" } } } } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 const deepseekConfig = {
   ...baseCfg,
   agents: { defaults: { model: "deepseek/deepseek-v4-flash" } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 const kiraConfig = {
   session: { mainKey: "main", scope: "per-sender" },
   agents: { defaults: { model: "openai/gpt-5.4" } },
   channels: { whatsapp: { allowFrom: ["*"] } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 function mockSelectedProviderUsage() {
   const resetAt = (Math.floor(Date.now() / 1000) + 60 * 60) * 1000;
@@ -529,7 +529,7 @@ it("shows per-agent thinkingDefault in the status card", async () => {
       ...kiraConfig.agents,
       entries: { kira: { model: "openai/gpt-5.4", thinkingDefault: "xhigh" } },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 
   const reply = await buildKiraStatusReply(cfg);
   expect(reply?.text).toContain("think xhigh");

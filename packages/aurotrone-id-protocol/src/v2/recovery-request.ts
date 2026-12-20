@@ -80,14 +80,14 @@ export async function clientRecoveryEnrollmentForRequest(
     ...request,
   });
   const requestDigest = bytesToBase64url(
-    await sha256(utf8("o/client-recovery/request/v2\0" + statement)),
+    await sha256(utf8("aurotrone/client-recovery/request/v2\0" + statement)),
   );
   return { auroId, generation, role, rootPin, accountId, recoveryKey, challenge, requestDigest };
 }
 
 export function enrollmentChallengeBytes(request: ClientRecoveryRequest) {
   assertClientRecoveryRequest(request);
-  return utf8("o/enrollment-challenge/v2\0" + canonicalize(request));
+  return utf8("aurotrone/enrollment-challenge/v2\0" + canonicalize(request));
 }
 
 export async function verifyEnrollmentChallenge(

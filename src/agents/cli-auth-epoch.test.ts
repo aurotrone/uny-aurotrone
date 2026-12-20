@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createAuthProfileStoreFixture } from "./auth-profiles/credential-fixtures.test-support.js";
 import { updateAuthProfileStoreWithLock } from "./auth-profiles/store-runtime.js";
 import type {
@@ -49,7 +49,7 @@ function useProfileStore(store: AuthProfileStore) {
 }
 
 function ownerFingerprint(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: Partial<Parameters<typeof resolveCliRuntimeOwnerFingerprint>[0]> = {},
 ) {
   return resolveCliRuntimeOwnerFingerprint({
@@ -241,7 +241,7 @@ describe("resolveCliAuthEpoch", () => {
   });
 
   it("reads strict credential bindings off-thread and observes an in-process replacement", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const profileId = "fixture:binding";
       await state.writeAuthProfiles({
         version: 1,
@@ -394,7 +394,7 @@ describe("resolveCliAuthEpoch", () => {
     }
   });
 
-  function cliConfig(command: string): OConfig {
+  function cliConfig(command: string): AurotroneConfig {
     cliBackendsTesting.setDepsForTest({
       resolvePluginSetupCliBackend: () => undefined,
       resolveRuntimeCliBackends: () => [
@@ -434,7 +434,7 @@ describe("resolveCliAuthEpoch", () => {
       ensureAuthProfileStore: () => ({ version: 1, profiles: {} }),
     });
 
-    const dir = tempDir("o-cli-owner-native-");
+    const dir = tempDir("aurotrone-cli-owner-native-");
     const executable = path.join(dir, "claude");
     copyNativeExecutable(executable);
     const config = cliConfig(executable);
@@ -447,7 +447,7 @@ describe("resolveCliAuthEpoch", () => {
   });
 
   it("changes an opaque owner when PATH selects a different executable", async () => {
-    const dir = tempDir("o-cli-owner-path-");
+    const dir = tempDir("aurotrone-cli-owner-path-");
     const firstBin = path.join(dir, "first");
     const secondBin = path.join(dir, "second");
     copyNativeExecutable(path.join(firstBin, "claude"), nativeUtility("true"));
@@ -461,7 +461,7 @@ describe("resolveCliAuthEpoch", () => {
   });
 
   it("changes an opaque owner when the executable is replaced in place", async () => {
-    const dir = tempDir("o-cli-owner-replace-");
+    const dir = tempDir("aurotrone-cli-owner-replace-");
     const executable = path.join(dir, "claude");
     copyNativeExecutable(executable, nativeUtility("true"));
     const config = cliConfig(executable);
@@ -477,7 +477,7 @@ describe("resolveCliAuthEpoch", () => {
   });
 
   it("refuses a cwd-relative executable as a persistent opaque owner", async () => {
-    const dir = tempDir("o-cli-owner-relative-");
+    const dir = tempDir("aurotrone-cli-owner-relative-");
     copyNativeExecutable(path.join(dir, "claude"), nativeUtility("true"));
     await expect(ownerFingerprint(cliConfig("./claude"), { cwd: dir })).resolves.toBeUndefined();
   });

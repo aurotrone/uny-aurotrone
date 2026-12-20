@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import { runManagedCommand } from "../../../scripts/lib/managed-child-process.mts";
 
 it("manually compacts without materializing the full decoded transcript", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "o-compact-memory-"));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "aurotrone-compact-memory-"));
   const seeded = path.join(temporary, "seeded");
   let output = "";
   try {

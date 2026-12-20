@@ -299,7 +299,7 @@ export function BoardModal(props: {
         label: heading(),
         className: phone() ? "workboard-board-modal oc-mobile-panel" : "workboard-board-modal",
         returnFocusTarget: initialReturnFocusTarget,
-        style: `--o-modal-width: ${draft().sessions ? "640px" : "420px"}; --o-modal-backdrop-filter: blur(1px);`,
+        style: `--aurotrone-modal-width: ${draft().sessions ? "640px" : "420px"}; --aurotrone-modal-backdrop-filter: blur(1px);`,
         onCancel: () => {
           if (busy) {
             return false;
@@ -621,7 +621,7 @@ export function BoardModal(props: {
                 {validationError() ?? props.pageError}
               </div>
             )}
-            <o-modal-actions
+            <aurotrone-modal-actions
               class={phone() ? "oc-mobile-panel__capsule" : "workboard-modal__actions"}
               hidden={Boolean(detail())}
             >
@@ -645,7 +645,7 @@ export function BoardModal(props: {
               >
                 {t(draft().create ? "common.create" : "common.save")}
               </button>
-            </o-modal-actions>
+            </aurotrone-modal-actions>
           </div>
         </form>
       </>

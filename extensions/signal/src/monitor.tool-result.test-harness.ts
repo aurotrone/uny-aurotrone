@@ -1,9 +1,9 @@
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import type { MockFn } from "o/plugin-sdk/plugin-test-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { MockFn } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { SignalDaemonHandle } from "./daemon.js";
 import type { MonitorSignalOpts } from "./monitor.js";
@@ -60,7 +60,7 @@ const signalToolResultSessionStore = vi.hoisted(() => ({ path: "" }));
 const signalToolResultIngressMonitor = vi.hoisted(() => ({
   current: undefined as SignalIngressMonitor | undefined,
 }));
-let signalToolResultState: OTestState | undefined;
+let signalToolResultState: AurotroneTestState | undefined;
 let signalToolResultIngressQueue: ReturnType<typeof createChannelIngressQueueForTests> | undefined;
 
 function toSignalToolResultTestError(value: unknown, fallbackMessage: string): Error {
@@ -172,25 +172,25 @@ export function createMockSignalDaemonHandle(
   };
 }
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/runtime-config-snapshot")>(
-    "o/plugin-sdk/runtime-config-snapshot",
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>(
+    "aurotrone/plugin-sdk/runtime-config-snapshot",
   )),
   captureRuntimeConfigAsyncReader: () => async () => config,
 }));
 
-vi.mock("o/plugin-sdk/session-store-runtime", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/session-store-runtime")>(
-    "o/plugin-sdk/session-store-runtime",
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
+    "aurotrone/plugin-sdk/session-store-runtime",
   )),
   resolveStorePath: vi.fn(() => signalToolResultSessionStore.path),
   updateLastRoute: updateLastRouteMock,
   recordSessionMetaFromInbound: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/channel-inbound")>(
-    "o/plugin-sdk/channel-inbound",
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-inbound")>(
+    "aurotrone/plugin-sdk/channel-inbound",
   );
   return {
     ...actual,
@@ -233,17 +233,17 @@ vi.mock("./send.js", async () => ({
   sendReadReceiptSignal: vi.fn().mockResolvedValue(true),
 }));
 
-vi.mock("o/plugin-sdk/conversation-runtime", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/conversation-runtime")>(
-    "o/plugin-sdk/conversation-runtime",
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/conversation-runtime")>(
+    "aurotrone/plugin-sdk/conversation-runtime",
   )),
   readChannelAllowFromStore: readAllowFromStoreMock,
   upsertChannelPairingRequest: upsertPairingRequestMock,
 }));
 
-vi.mock("o/plugin-sdk/security-runtime", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/security-runtime")>(
-    "o/plugin-sdk/security-runtime",
+vi.mock("aurotrone/plugin-sdk/security-runtime", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/security-runtime")>(
+    "aurotrone/plugin-sdk/security-runtime",
   )),
   readStoreAllowFromForDmPolicy: readAllowFromStoreMock,
 }));
@@ -264,9 +264,9 @@ vi.mock("./daemon.js", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/system-event-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/system-event-runtime")>(
-    "o/plugin-sdk/system-event-runtime",
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/system-event-runtime")>(
+    "aurotrone/plugin-sdk/system-event-runtime",
   );
   return {
     ...actual,
@@ -278,7 +278,7 @@ vi.mock("o/plugin-sdk/system-event-runtime", async () => {
 });
 
 // mock-isolation: Drive readiness explicitly without polling a live daemon.
-vi.mock("o/plugin-sdk/transport-ready-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/transport-ready-runtime", () => ({
   waitForTransportReady: waitForTransportReadyMock,
 }));
 
@@ -299,12 +299,12 @@ vi.mock("./signal-ingress.js", async () => {
 export function installSignalToolResultTestHooks() {
   beforeEach(async () => {
     const [{ resetInboundDedupe }, { resetSystemEventsForTest }] = await Promise.all([
-      import("o/plugin-sdk/reply-runtime"),
-      import("o/plugin-sdk/test-fixtures"),
+      import("aurotrone/plugin-sdk/reply-runtime"),
+      import("aurotrone/plugin-sdk/test-fixtures"),
     ]);
     resetInboundDedupe();
-    signalToolResultState = await createOTestState({
-      prefix: "o-signal-tool-result-state-",
+    signalToolResultState = await createAurotroneTestState({
+      prefix: "aurotrone-signal-tool-result-state-",
       layout: "state-only",
     });
     const stateDir = signalToolResultState.stateDir;

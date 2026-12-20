@@ -1,6 +1,6 @@
 #if os(macOS)
 import AppKit
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 
 extension ChatSessionSidebar {
@@ -12,7 +12,7 @@ extension ChatSessionSidebar {
             query: self.viewModel.sidebarData?.query ?? .init(agentID: self.viewModel.selectedAgentID),
             allAgents: self.rosterData?.agentScope == .all,
             lookup: { self.viewModel.rosterEntry(
-                key: $0, agentID: OChatSessionKey.agentID(from: $0) ?? self.viewModel.selectedAgentID) })
+                key: $0, agentID: AurotroneChatSessionKey.agentID(from: $0) ?? self.viewModel.selectedAgentID) })
     }
 
     func catalogSections(context: RowContext) -> some View {
@@ -59,11 +59,11 @@ struct ChatSidebarCatalogVisibilityOptions: View {
 
 private struct ChatSidebarCatalogSections: View {
     let data: ChatSessionSidebarCatalogs
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let projection: ChatSidebarCatalogPresentation
     let ownership: ChatSidebarOwnership
     @Binding var ownerFilter: String
-    let liveRow: (OChatSessionEntry, AnyView) -> AnyView
+    let liveRow: (AurotroneChatSessionEntry, AnyView) -> AnyView
     @State private var expanded: Set<String> = []
     @State private var collapsed: Set<String> = []
 
@@ -76,7 +76,7 @@ private struct ChatSidebarCatalogSections: View {
                             Label(
                                 host.source.label,
                                 systemImage: host.source.connected ? "desktopcomputer" : "wifi.slash")
-                                .font(OChatTypography.caption).foregroundStyle(.secondary)
+                                .font(AurotroneChatTypography.caption).foregroundStyle(.secondary)
                                 .selectionDisabled()
                         }
                         ForEach(self.data.groups(host.rows)) { group in
@@ -128,7 +128,7 @@ private struct ChatSidebarCatalogSections: View {
             HStack {
                 Image(systemName: self.collapsed.contains(id) ? "chevron.right" : "chevron.down")
                 Text(verbatim: label)
-            }.font(OChatTypography.caption)
+            }.font(AurotroneChatTypography.caption)
         }.buttonStyle(.plain).selectionDisabled()
     }
 
@@ -180,26 +180,26 @@ private struct ChatSidebarCatalogSections: View {
 
 private struct ChatSidebarCatalogRow: View {
     let data: ChatSessionSidebarCatalogs
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let catalog: SessionCatalog
     let host: SessionCatalogHost
     let row: SessionCatalogSession
-    let live: OChatSessionEntry?
-    let liveRow: (OChatSessionEntry, AnyView) -> AnyView
+    let live: AurotroneChatSessionEntry?
+    let liveRow: (AurotroneChatSessionEntry, AnyView) -> AnyView
     @State private var deleting: Deletion?
 
     private struct Deletion {
         let catalog: SessionCatalog
         let host: SessionCatalogHost
         let row: SessionCatalogSession
-        let connection: OSidebarCatalogConnection
+        let connection: AurotroneSidebarCatalogConnection
         let scopeID: UUID
-        let sourceTarget: OChatSessionTarget
+        let sourceTarget: AurotroneChatSessionTarget
         let agentID: String
         let title: String
     }
 
-    private var target: OChatSessionTarget {
+    private var target: AurotroneChatSessionTarget {
         ChatSidebarCatalogPresentation.target(
             catalogID: self.catalog.id, hostID: self.host.hostid, row: self.row, agentID: self.data.agentID)
     }
@@ -216,11 +216,11 @@ private struct ChatSidebarCatalogRow: View {
                     Text(verbatim: ChatSidebarCatalogPresentation.title(self.row)).lineLimit(1)
                     Spacer(minLength: 0)
                 }
-                .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+                .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
                 .padding(.vertical, 4).contentShape(Rectangle())
-                .tag(OChatSessionSidebarData.identity(.init(
+                .tag(AurotroneChatSessionSidebarData.identity(.init(
                     key: self.target.sessionKey, agentId: self.target.agentID)))
-                .overlay(alignment: .leading) { OSessionColorStripe(color: self.row.color).offset(x: -6) }
+                .overlay(alignment: .leading) { AurotroneSessionColorStripe(color: self.row.color).offset(x: -6) }
                 .contextMenu { self.menu }
             }
         }
@@ -284,7 +284,7 @@ private struct ChatSidebarCatalogRow: View {
 
 struct ChatSidebarCatalogLifecycle: ViewModifier {
     let data: ChatSessionSidebarCatalogs
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     @State private var visible = false
 
     func body(content: Content) -> some View {
@@ -303,7 +303,7 @@ struct ChatSidebarCatalogLifecycle: ViewModifier {
             .onChange(of: self.viewModel.sidebarData?.agentScope) { self.data.scheduleRefresh() }
             .task(id: "\(self.visible)|\(self.viewModel.selectedAgentID ?? "")") {
                 guard self.visible, let agentID = self.viewModel.selectedAgentID,
-                      let transport = self.viewModel.defaultTransport as? any OSidebarCatalogTransport
+                      let transport = self.viewModel.defaultTransport as? any AurotroneSidebarCatalogTransport
                 else { self.data.stop()
                     return
                 }
@@ -317,7 +317,7 @@ struct ChatSidebarCatalogLifecycle: ViewModifier {
                         query: viewModel.sidebarData?.query ?? .init(agentID: viewModel.selectedAgentID),
                         allAgents: false,
                         lookup: { viewModel.rosterEntry(
-                            key: $0, agentID: OChatSessionKey.agentID(from: $0) ?? viewModel.selectedAgentID) })
+                            key: $0, agentID: AurotroneChatSessionKey.agentID(from: $0) ?? viewModel.selectedAgentID) })
                         .hasVisibleRows
                 }
                 await self.data.observe(transport.catalogEvents(), agentID: agentID)

@@ -1,4 +1,4 @@
-import { createProviderUsageFetch, makeResponse } from "o/plugin-sdk/test-env";
+import { createProviderUsageFetch, makeResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchClaudeUsage } from "./claude-usage.js";
 

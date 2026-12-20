@@ -17,9 +17,9 @@ function describeTree(spans: CapturedSpan[], root: CapturedSpan): string[] {
   const lines: string[] = [];
   const visit = (span: CapturedSpan, depth: number) => {
     const labels = [
-      span.attributes["o.phase"],
-      span.attributes["o.phase.detail.stage"],
-      span.attributes["o.sqlite.request_class"],
+      span.attributes["aurotrone.phase"],
+      span.attributes["aurotrone.phase.detail.stage"],
+      span.attributes["aurotrone.sqlite.request_class"],
     ]
       .filter((value) => value !== undefined)
       .map(String);
@@ -49,7 +49,7 @@ test("exports one chat.send trace with request phases and SQLite worker requests
           span.traceId?.slice(0, 8),
           span.spanId?.slice(0, 8),
           span.parentSpanId?.slice(0, 8),
-          span.attributes["o.phase"] ?? span.attributes["o.gateway.rpc.method"],
+          span.attributes["aurotrone.phase"] ?? span.attributes["aurotrone.gateway.rpc.method"],
         ]),
       )}\n`,
     );
@@ -90,9 +90,9 @@ test("exports one chat.send trace with request phases and SQLite worker requests
     expect(started.runId).toBeTruthy();
 
     const isChatSendPhase = (span: CapturedSpan) =>
-      String(span.attributes["o.phase"]).startsWith("chat.send.");
+      String(span.attributes["aurotrone.phase"]).startsWith("chat.send.");
     const isRequestStage = (span: CapturedSpan) =>
-      span.attributes["o.phase.detail.stage"] === "request";
+      span.attributes["aurotrone.phase.detail.stage"] === "request";
     const deadline = Date.now() + 45_000;
     let found:
       | {
@@ -106,8 +106,8 @@ test("exports one chat.send trace with request phases and SQLite worker requests
       const captured = activeReceiver.capturedSpans;
       const dispatch = captured.find(
         (span) =>
-          span.name === "o.gateway.rpc.dispatch" &&
-          span.attributes["o.gateway.rpc.method"] === "chat.send",
+          span.name === "aurotrone.gateway.rpc.dispatch" &&
+          span.attributes["aurotrone.gateway.rpc.method"] === "chat.send",
       );
       const dispatchSpans = dispatch
         ? captured.filter((span) => span.traceId === dispatch.traceId)
@@ -115,7 +115,7 @@ test("exports one chat.send trace with request phases and SQLite worker requests
       const children = dispatchSpans.filter((span) => span.parentSpanId === dispatch?.spanId);
       const run = captured.find(
         (span) =>
-          span.name === "o.message.processed" &&
+          span.name === "aurotrone.message.processed" &&
           captured.some(
             (phase) =>
               phase.traceId === span.traceId && isChatSendPhase(phase) && !isRequestStage(phase),
@@ -126,10 +126,10 @@ test("exports one chat.send trace with request phases and SQLite worker requests
         run &&
         ["chat.send.authority", "chat.send.preparation", "chat.send.persist"].every((name) =>
           children.some(
-            (span) => isRequestStage(span) && span.attributes["o.phase"] === name,
+            (span) => isRequestStage(span) && span.attributes["aurotrone.phase"] === name,
           ),
         ) &&
-        children.some((span) => span.name === "o.sqlite.request")
+        children.some((span) => span.name === "aurotrone.sqlite.request")
       ) {
         found = {
           dispatch,
@@ -160,7 +160,7 @@ test("exports one chat.send trace with request phases and SQLite worker requests
     for (const span of captured.filter(isChatSendPhase)) {
       expect(span.traceId).toBe(isRequestStage(span) ? dispatch.traceId : run.traceId);
     }
-    const sqlite = captured.filter((span) => span.name === "o.sqlite.request");
+    const sqlite = captured.filter((span) => span.name === "aurotrone.sqlite.request");
     expect(JSON.stringify(sqlite.map((span) => span.attributes))).not.toContain(
       "OTEL-CHAT-SEND-OK",
     );

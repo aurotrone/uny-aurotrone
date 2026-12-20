@@ -64,7 +64,7 @@ describe("restart startup progress", () => {
     inspectPortUsage.mockResolvedValue({
       port: 18789,
       status: "busy",
-      listeners: [{ pid: 8000, commandLine: "o-gateway" }],
+      listeners: [{ pid: 8000, commandLine: "aurotrone-gateway" }],
       hints: [],
     });
     readActiveGatewayLockIdentity.mockResolvedValue({ pid: 8000, port: 18789, startTime: 123 });

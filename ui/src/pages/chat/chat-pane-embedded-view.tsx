@@ -327,21 +327,21 @@ type EmbeddedAttributes<Element extends HTMLElement> = SolidJSX.HTMLAttributes<E
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-portals-page": EmbeddedAttributes<HTMLElementTagNameMap["o-portals-page"]>;
-      "o-chat-files-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["o-chat-files-panel"]
+      "aurotrone-portals-page": EmbeddedAttributes<HTMLElementTagNameMap["aurotrone-portals-page"]>;
+      "aurotrone-chat-files-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["aurotrone-chat-files-panel"]
       >;
-      "o-chat-subagents-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["o-chat-subagents-panel"]
+      "aurotrone-chat-subagents-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["aurotrone-chat-subagents-panel"]
       >;
-      "o-chat-context-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["o-chat-context-panel"]
+      "aurotrone-chat-context-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["aurotrone-chat-context-panel"]
       >;
-      "o-chat-processes-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["o-chat-processes-panel"]
+      "aurotrone-chat-processes-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["aurotrone-chat-processes-panel"]
       >;
-      "o-session-discussion": EmbeddedAttributes<
-        HTMLElementTagNameMap["o-session-discussion"]
+      "aurotrone-session-discussion": EmbeddedAttributes<
+        HTMLElementTagNameMap["aurotrone-session-discussion"]
       >;
     }
   }

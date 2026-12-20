@@ -3,7 +3,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
 import { sliceUtf16Safe, truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import chalk from "chalk";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import { SESSION_LIST_SOURCES } from "../../packages/gateway-protocol/src/schema/sessions-list.js";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { isVerbose } from "../globals.js";

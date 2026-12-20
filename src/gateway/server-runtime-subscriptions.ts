@@ -15,7 +15,7 @@ import { configureRuntimeActionDecisionSink } from "../audit/runtime-action-deci
 import { createChannelAdmissionAudit } from "../channels/message-access/admission-evidence.js";
 import { getRuntimeConfig } from "../config/io.js";
 import { resolveSessionLifecycleTerminal } from "../config/sessions/session-run-lifecycle-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   type AgentEventRuntimePayload,
   onAgentAuditEvent,
@@ -121,7 +121,7 @@ export function startGatewayEventSubscriptions(params: GatewayEventSubscriptionP
   });
   let auditPolicyClosed = false;
   let unsubscribeMessageAuditEvents: (() => void) | undefined;
-  const reconcileAuditPolicy = (config: OConfig) => {
+  const reconcileAuditPolicy = (config: AurotroneConfig) => {
     if (auditPolicyClosed) {
       return;
     }

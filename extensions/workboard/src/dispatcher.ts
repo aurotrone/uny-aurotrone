@@ -5,15 +5,15 @@ import type {
   WorkboardLaunchState,
   WorkboardWorkspace,
 } from "@aurotrone/workboard-contract";
-import { resolveSessionAgentId } from "o/plugin-sdk/agent-scope-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { resolveSessionAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   isFutureDateTimestampMs,
   resolveNonNegativeIntegerOption,
-} from "o/plugin-sdk/number-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { canonicalPathFromExistingAncestor } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/security-runtime";
 import {
   cleanupWorkboardCardWorktree,
   managedWorktreeName,
@@ -318,7 +318,7 @@ async function runWorkboardDispatch(
         }
       }
       const { getSessionEntryAsync, resolveStorePath } =
-        await import("o/plugin-sdk/session-store-runtime");
+        await import("aurotrone/plugin-sdk/session-store-runtime");
       const config = await captureRuntimeConfigAsyncReader({ assertCurrent: assertOwnerCurrent })();
       const agentId = resolveSessionAgentId({ config, sessionKey });
       const worker = await getSessionEntryAsync({

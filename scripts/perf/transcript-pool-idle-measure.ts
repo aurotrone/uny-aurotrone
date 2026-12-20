@@ -78,11 +78,11 @@ if (values.mode === "allocation") {
   process.env.AUROTRONE_BENCH_POOL_CHURN_DIR = path.join(root, "worker-profiles");
   await import("./worker-pool-churn-preload.mjs");
 }
-const { runOAgentWriteTransaction, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-const { resolveOAgentSqlitePath } =
-  await import("../../src/state/o-agent-db.paths.js");
+const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { resolveAurotroneAgentSqlitePath } =
+  await import("../../src/state/aurotrone-agent-db.paths.js");
 const { withSessionHistoryWorkerDatabase } =
   await import("../../src/config/sessions/session-transcript-worker-runtime.js");
 const { historyLane, transcriptSearchLane, sessionStoreLane } =
@@ -99,10 +99,10 @@ const lanes = [historyLane, transcriptSearchLane, sessionStoreLane];
 const database = {
   agentId: "main",
   env: process.env,
-  path: resolveOAgentSqlitePath({ agentId: "main" }),
+  path: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
 };
 const seededAt = performance.now();
-runOAgentWriteTransaction(({ db }) => {
+runAurotroneAgentWriteTransaction(({ db }) => {
   const node = db.prepare(`INSERT INTO session_nodes
     (session_key,current_session_id,entry_json,updated_at,status,entry_valid)
     VALUES (?,?,?,?,'done',1)`);
@@ -121,8 +121,8 @@ runOAgentWriteTransaction(({ db }) => {
     window.run(id, key, index + 1, index + 1, index + 1);
   }
 }, database);
-await closeOAgentDatabasesAsync();
-await closeOStateDatabaseAsync();
+await closeAurotroneAgentDatabasesAsync();
+await closeAurotroneStateDatabaseAsync();
 const seedMs = performance.now() - seededAt;
 const script = "session-transcript.worker.js";
 const percentile = (samples: number[]) => {
@@ -136,7 +136,7 @@ const percentile = (samples: number[]) => {
 };
 const stages: object[] = [];
 let activeQueueSamples: number[] | undefined;
-const taskChannel = channel("o.worker.task");
+const taskChannel = channel("aurotrone.worker.task");
 const observeTask = (message: unknown) => {
   if (
     message &&
@@ -288,7 +288,7 @@ try {
 } finally {
   inspector?.disconnect();
   taskChannel.unsubscribe(observeTask);
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearInterval(keepAlive);
 }

@@ -2,7 +2,7 @@ import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import { expect, it, vi } from "vitest";
 import { openrouterMediaUnderstandingProvider } from "./media-understanding-provider.js";
 

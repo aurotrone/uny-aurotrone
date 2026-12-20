@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { BrowserControlAuth } from "./control-auth.js";
 
 export function firstHeader(value: string | string[] | undefined): string {
@@ -50,7 +50,7 @@ export function isAuthorizedBrowserRequest(
   }
 
   if (auth.password) {
-    const passwordHeader = firstHeader(req.headers["x-o-password"]).trim();
+    const passwordHeader = firstHeader(req.headers["x-aurotrone-password"]).trim();
     if (passwordHeader && safeEqualSecret(passwordHeader, auth.password)) {
       return true;
     }

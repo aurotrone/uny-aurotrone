@@ -1,22 +1,22 @@
 import path from "node:path";
-import { embeddedAgentLog, type AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog, type AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   castAgentMessage,
   makeAgentAssistantMessage,
   makeAgentUserMessage,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import {
   createParams,
@@ -43,7 +43,7 @@ async function createTarget(sessionId: string, withSessionFile = false) {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(sessionDirs.make(), "o-agent.sqlite"),
+    storePath: path.join(sessionDirs.make(), "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({
     ...target,
@@ -82,18 +82,18 @@ const transcriptRace = vi.hoisted(() => ({
   beforeAppend: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
 }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     publishSessionTranscriptUpdateByIdentity: transcriptRace.publish,
   };
 });
 
-vi.mock("o/plugin-sdk/codex-session-transcript-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/codex-session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/codex-session-transcript-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/codex-session-transcript-runtime")>();
   return {
     ...actual,
     withCodexSessionTranscriptMirrorWrite: async (
@@ -136,8 +136,8 @@ afterEach(() => {
 
 it("publishes each committed assistant before a later mirror append can stall", async () => {
   const transcriptRuntime = await vi.importActual<
-    typeof import("o/plugin-sdk/session-transcript-runtime")
-  >("o/plugin-sdk/session-transcript-runtime");
+    typeof import("aurotrone/plugin-sdk/session-transcript-runtime")
+  >("aurotrone/plugin-sdk/session-transcript-runtime");
   transcriptRace.publish.mockImplementation(
     transcriptRuntime.publishSessionTranscriptUpdateByIdentity,
   );
@@ -218,7 +218,7 @@ it("adopts a competing indexed user without duplicating writes or slowing assist
       message: {
         content: redactedContent,
         idempotencyKey: "codex-user-race:prompt",
-        __o: {
+        __aurotrone: {
           mirrorOrigin: "codex-app-server",
           mirrorSourceFingerprint: userFingerprint,
         },

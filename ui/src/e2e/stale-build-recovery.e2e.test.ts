@@ -91,7 +91,7 @@ suite.define(() => {
       if (request.resourceType() === "document") {
         const url = new URL(request.url());
         documentRequests.push({
-          fresh: url.searchParams.has("o_mount_recovery"),
+          fresh: url.searchParams.has("aurotrone_mount_recovery"),
           pathname: url.pathname,
         });
       }
@@ -126,8 +126,8 @@ suite.define(() => {
       ]);
       await gateway.resolveDeferred("connect");
 
-      await page.locator("o-app-shell").waitFor();
-      expect(await page.locator("o-login-gate").count()).toBe(0);
+      await page.locator("aurotrone-app-shell").waitFor();
+      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
       await expect.poll(() => page.url()).toBe(target.href);
     } finally {
       await closeContext(context);
@@ -145,7 +145,7 @@ suite.define(() => {
       retired ? route.fulfill({ status: 404, body: "retired" }) : route.fallback(),
     );
     await page.route("**/index.html", async (route) => {
-      if (route.request().headers()["x-o-reachability-probe"] !== "1") {
+      if (route.request().headers()["x-aurotrone-reachability-probe"] !== "1") {
         await route.fallback();
         return;
       }

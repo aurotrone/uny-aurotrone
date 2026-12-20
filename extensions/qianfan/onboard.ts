@@ -1,4 +1,4 @@
-import { createDefaultModelsConnectionPresetAppliers } from "o/plugin-sdk/provider-onboard";
+import { createDefaultModelsConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   buildQianfanProvider,
   QIANFAN_BASE_URL,

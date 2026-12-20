@@ -17,15 +17,15 @@ import {
 } from "../infra/diagnostic-events.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
 import { testing } from "../sessions/session-controller.test-support.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type { EmitDiagnosticMemorySample } from "./diagnostic-memory.js";
 import {
   diagnosticLogger,
@@ -34,7 +34,7 @@ import {
 } from "./diagnostic.js";
 import { resetDiagnosticStateForTest } from "./diagnostic.test-support.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let diagnosticsEnabled: boolean;
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
@@ -56,7 +56,7 @@ function session(label: string) {
 
 beforeAll(async () => {
   diagnosticsEnabled = areDiagnosticsEnabledForProcess();
-  state = await createOTestState({ layout: "state-only", prefix: "heartbeat-context-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "heartbeat-context-" });
   setRuntimeConfigSnapshot({});
   for (const label of ["enabled", "disabled", "incognito"]) {
     const incognito = label === "incognito";
@@ -94,7 +94,7 @@ afterEach(async () => {
 afterAll(async () => {
   memorySessionActorOwners.closeDatabase({
     agentId: "heartbeat",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "heartbeat", env: state.env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "heartbeat", env: state.env }),
   });
   await state.cleanup();
   setDiagnosticsEnabledForProcess(diagnosticsEnabled);
@@ -140,7 +140,7 @@ it("keeps recovery and pressure checks running while a Linux footprint read is p
   const memory = process.memoryUsage();
   vi.spyOn(process, "memoryUsage").mockReturnValue({ ...memory, rss: Number.MAX_SAFE_INTEGER });
   const critical = vi.fn();
-  const pressure = channel("o.memory.critical");
+  const pressure = channel("aurotrone.memory.critical");
   pressure.subscribe(critical);
   const stop = onDiagnosticEvent((event) => {
     if (event.type === "diagnostic.memory.sample") {

@@ -38,7 +38,7 @@ async function readFirstBranchCommit({ cwd, base, head, run }: BranchHistory) {
     "--first-parent",
     "--no-merges",
     "--invert-grep",
-    "--grep=^O-Publication: ",
+    "--grep=^Aurotrone-Publication: ",
     `${base}..${head}`,
   );
   const commit = commits?.split("\n", 1)[0];
@@ -138,7 +138,7 @@ export async function prepareGitHubPublicationContent(params: {
       [
         ...trailers,
         ...(params.emptyMarkerSignoff ? [params.emptyMarkerSignoff] : []),
-        `O-Publication: ${row.request_id}`,
+        `Aurotrone-Publication: ${row.request_id}`,
       ],
     )}\n`,
     assertAction: () => {
@@ -158,7 +158,7 @@ export async function prepareGitHubPublicationContent(params: {
           ? `\n\n---\n[View the Aurotrone team session](${sessionUrl})`
           : "";
       const body = appendPrAttribution(
-        `${description}${requestedBy}${participants}\n\n<!-- o-publication:${row.request_id} -->`,
+        `${description}${requestedBy}${participants}\n\n<!-- aurotrone-publication:${row.request_id} -->`,
         attributionEnabled() && !currentEntry?.incognito,
       );
       return `${body}${footer}`;

@@ -35,7 +35,7 @@ export function installPackageBunCliLauncher(params) {
     return;
   }
   if (
-    getBunCliLauncherPathIssue({ bunPath, entryPath: join(params.packageRoot, "o.mjs") })
+    getBunCliLauncherPathIssue({ bunPath, entryPath: join(params.packageRoot, "aurotrone.mjs") })
   ) {
     return;
   }

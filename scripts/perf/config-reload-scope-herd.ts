@@ -6,7 +6,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { SessionRowChange } from "../../src/sessions/session-row-changes.js";
 import { modelCatalogEventInvalidation } from "../../ui/src/lib/model-catalog-cache.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
@@ -63,7 +63,7 @@ process.env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
 });
 const port = await getFreePort();
 const token = "synthetic-config-reload-proof";
-const config: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
 const logPath = path.join(root, "reload-scope-gateway.log");
 config.logging = { ...config.logging, file: logPath, level: "info" };
 config.ui = { ...config.ui, prefs: { ...config.ui?.prefs, chatShowToolCalls: true } };
@@ -212,7 +212,7 @@ try {
       url: `ws://127.0.0.1:${port}`,
       token,
       origin: `http://127.0.0.1:${port}`,
-      clientName: "o-control-ui",
+      clientName: "aurotrone-control-ui",
       mode: "webchat",
       platform: "web",
       scopes: ["operator.admin"],

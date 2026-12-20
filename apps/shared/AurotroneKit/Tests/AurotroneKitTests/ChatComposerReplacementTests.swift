@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatComposerReplacementTests {
@@ -8,21 +8,21 @@ struct ChatComposerReplacementTests {
         _ state: String?,
         role: String = "owner",
         worktreeID: String? = "wt-1",
-        archived: Bool = false) throws -> OChatSessionEntry
+        archived: Bool = false) throws -> AurotroneChatSessionEntry
     {
         var fields = [#""key":"agent:main:a""#, #""sharingRole":"\#(role)""#, #""archived":\#(archived)"#]
         if let state { fields.append(#""worktreeState":"\#(state)""#) }
         if let worktreeID { fields.append(#""worktree":{"id":"\#(worktreeID)","branch":"fix"}"#) }
         return try JSONDecoder().decode(
-            OChatSessionEntry.self,
+            AurotroneChatSessionEntry.self,
             from: Data("{\(fields.joined(separator: ","))}".utf8))
     }
 
     private func status(
-        _ row: OChatSessionEntry,
+        _ row: AurotroneChatSessionEntry,
         phase: ChatWorktreeRestorePhase = .idle,
         canUnarchive: Bool = true,
-        canRestore: Bool? = true) -> OChatStatus?
+        canRestore: Bool? = true) -> AurotroneChatStatus?
     {
         ChatComposerReplacement.status(
             row: row,
@@ -59,8 +59,8 @@ struct ChatComposerReplacementTests {
         let status = try #require(try self.status(self.row("removed-snapshot")))
         #expect(status.text == "Workspace removed")
         #expect(status.action?.title == "Restore")
-        #expect(status.priority > OChatStatusPriority.reconnecting - 10)
-        #expect(status.priority < OChatStatusPriority.reconnecting)
+        #expect(status.priority > AurotroneChatStatusPriority.reconnecting - 10)
+        #expect(status.priority < AurotroneChatStatusPriority.reconnecting)
         let fresh = try #require(try self.status(self.row("removed-fresh")))
         #expect(fresh.action?.title == "Restore fresh checkout")
     }
@@ -90,30 +90,30 @@ struct ChatComposerReplacementTests {
     }
 
     @Test func `only a removed workspace with an id is a restore target, owned by its creator or an admin`() throws {
-        let owner = try #require(OWorktreeRestoreTarget(self.row("removed-snapshot")))
+        let owner = try #require(AurotroneWorktreeRestoreTarget(self.row("removed-snapshot")))
         #expect(owner.allows(scopes: ["operator.write"]))
         #expect(owner.request.method == "worktrees.restore")
         #expect(owner.request.params["id"]?.value as? String == "wt-1")
         #expect(owner.request.params["sessionKey"]?.value as? String == "agent:main:a")
         #expect(owner.allows(scopes: ["operator.sessions.write"]))
         #expect(!owner.allows(scopes: ["operator.sessions.read"]))
-        let admin = try #require(OWorktreeRestoreTarget(self.row("removed-snapshot", role: "admin")))
+        let admin = try #require(AurotroneWorktreeRestoreTarget(self.row("removed-snapshot", role: "admin")))
         #expect(admin.allows(scopes: ["operator.sessions.write"]))
-        let member = try #require(OWorktreeRestoreTarget(self.row("removed-fresh", role: "member")))
+        let member = try #require(AurotroneWorktreeRestoreTarget(self.row("removed-fresh", role: "member")))
         #expect(member.fresh)
         #expect(!member.allows(scopes: ["operator.write"]))
         #expect(member.allows(scopes: ["operator.admin"]))
-        #expect(try OWorktreeRestoreTarget(self.row("unavailable")) == nil)
-        #expect(try OWorktreeRestoreTarget(self.row("removed-snapshot", worktreeID: nil)) == nil)
+        #expect(try AurotroneWorktreeRestoreTarget(self.row("unavailable")) == nil)
+        #expect(try AurotroneWorktreeRestoreTarget(self.row("removed-snapshot", worktreeID: nil)) == nil)
     }
 
     @Test func `only the creator or an admin with a write grant may unarchive`() throws {
         let owner = try self.row(nil, archived: true)
-        #expect(OComposerReplacementAccess.allowsUnarchive(owner, scopes: ["operator.write"]))
-        #expect(OComposerReplacementAccess.allowsUnarchive(owner, scopes: ["operator.sessions.write"]))
-        #expect(!OComposerReplacementAccess.allowsUnarchive(owner, scopes: ["operator.sessions.read"]))
+        #expect(AurotroneComposerReplacementAccess.allowsUnarchive(owner, scopes: ["operator.write"]))
+        #expect(AurotroneComposerReplacementAccess.allowsUnarchive(owner, scopes: ["operator.sessions.write"]))
+        #expect(!AurotroneComposerReplacementAccess.allowsUnarchive(owner, scopes: ["operator.sessions.read"]))
         let member = try self.row(nil, role: "member", archived: true)
-        #expect(!OComposerReplacementAccess.allowsUnarchive(member, scopes: ["operator.write"]))
-        #expect(OComposerReplacementAccess.allowsUnarchive(member, scopes: ["operator.admin"]))
+        #expect(!AurotroneComposerReplacementAccess.allowsUnarchive(member, scopes: ["operator.write"]))
+        #expect(AurotroneComposerReplacementAccess.allowsUnarchive(member, scopes: ["operator.admin"]))
     }
 }

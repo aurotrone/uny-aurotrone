@@ -84,7 +84,7 @@ if (isMainThread) {
     }
     return { size: frame?.size ?? 0, keys };
   };
-  globalThis[Symbol.for("o.frame-census")] = {
+  globalThis[Symbol.for("aurotrone.frame-census")] = {
     begin(stream) {
       if (!enabled || stream === undefined) {
         return undefined;
@@ -219,7 +219,7 @@ if (isMainThread) {
         }
       };
       visit(program);
-      const census = 'globalThis[Symbol.for("o.frame-census")]';
+      const census = 'globalThis[Symbol.for("aurotrone.frame-census")]';
       let instrumented = source;
       for (const { node, name, label } of targets.toSorted((a, b) => b.node.start - a.node.start)) {
         const begin = node.body.start + 1;

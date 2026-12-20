@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createAccountListHelpers } from "../channels/plugins/account-helpers.js";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronScheduledToolCallerOrigin } from "../cron/scheduled-tool-policy.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.types.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -32,7 +32,7 @@ import {
 import type { ScheduledToolPolicyContext } from "./scheduled-tool-policy.js";
 import { resolveWebSearchToolPolicy } from "./web-search-tool-policy.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-capability-profile-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-capability-profile-");
 const readWrite = ["read", "write"];
 const runtimeTools = ["sessions_spawn", "memory_search"];
 
@@ -47,7 +47,7 @@ function expectPolicy(profile: Profile, expected: Partial<Profile["policy"]>) {
 function groupConfig(
   toolsBySender: Record<string, { allow?: string[]; deny?: string[] }>,
   allow = ["read"],
-): OConfig {
+): AurotroneConfig {
   return { channels: { whatsapp: { groups: { team: { tools: { allow }, toolsBySender } } } } };
 }
 const direct = (overrides: ProfileParams = {}): ProfileParams => ({
@@ -110,7 +110,7 @@ describe("resolveConversationCapabilityProfile", () => {
   it("includes every declared Knowledge tool in coding without opening other plugins", () => {
     const manifest = JSON.parse(
       readFileSync(
-        new URL("../../extensions/knowledge/o.plugin.json", import.meta.url),
+        new URL("../../extensions/knowledge/aurotrone.plugin.json", import.meta.url),
         "utf8",
       ),
     ) as {
@@ -217,7 +217,7 @@ describe("resolveConversationCapabilityProfile", () => {
   });
 
   it("uses a scheduled owner group without reapplying sender wildcard policy", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...groupConfig({ "*": { deny: ["write"] } }, readWrite),
       tools: { deny: ["exec"], toolsBySender: { "*": { deny: ["write"] } } },
     };
@@ -357,7 +357,7 @@ describe("resolveConversationCapabilityProfile scheduled account authority", () 
   ] satisfies Array<[CronScheduledToolCallerOrigin["kind"], boolean, string]>)(
     "preserves scheduled %s creator authority (configured=%s, delivery=%s)",
     async (origin, configured, delivery) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         channels: { whatsapp: { accounts: configured ? { work: {} } : {} } },
       };
       const params = {

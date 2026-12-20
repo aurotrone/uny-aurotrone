@@ -1,14 +1,14 @@
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import type { ConversationRef, SessionBindingRecord } from "./session-binding.types.js";
 
-export const nativeSessionBindingSelection = Symbol.for("o.sessionBinding.nativeSelection");
+export const nativeSessionBindingSelection = Symbol.for("aurotrone.sessionBinding.nativeSelection");
 
 export const nativeSessionBindingListBySessions = Symbol.for(
-  "o.sessionBinding.nativeListBySessions",
+  "aurotrone.sessionBinding.nativeListBySessions",
 );
 
 export const nativeSessionBindingInspection = Symbol.for(
-  "o.sessionBinding.nativeInspection",
+  "aurotrone.sessionBinding.nativeInspection",
 );
 
 export type NativeSessionBindingReads = {
@@ -17,7 +17,7 @@ export type NativeSessionBindingReads = {
   ) => Promise<ReadonlyArray<SessionBindingRecord | null>>;
   [nativeSessionBindingListBySessions]?: (
     targetSessionKeys: readonly string[],
-    context: OStateWorkerContext,
+    context: AurotroneStateWorkerContext,
   ) => Promise<SessionBindingRecord[][]>;
   [nativeSessionBindingInspection]?: {
     capture(ref: ConversationRef): ConversationRef | null;
@@ -25,7 +25,7 @@ export type NativeSessionBindingReads = {
   };
 };
 
-export const expectedCurrentSessionBinding = Symbol.for("o.sessionBinding.expectedCurrent");
+export const expectedCurrentSessionBinding = Symbol.for("aurotrone.sessionBinding.expectedCurrent");
 export type CurrentSessionBindingExpectation = {
   [expectedCurrentSessionBinding]?: SessionBindingRecord | null;
 };

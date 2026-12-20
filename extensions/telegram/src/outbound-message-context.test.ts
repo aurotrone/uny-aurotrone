@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hasProviderObservedTelegramThreadBinding } from "./message-cache-codec.js";
 import { resolveTelegramMessageCacheScope } from "./message-cache-persistence.js";
@@ -13,8 +13,8 @@ import {
   resetTelegramMessageCacheForTest as resetTelegramMessageCacheBucketsForTest,
 } from "./runtime.test-support.js";
 
-let cfg: OConfig;
-let testState: OTestState;
+let cfg: AurotroneConfig;
+let testState: AurotroneTestState;
 const accountId = "default";
 const bot = (first_name: string, username?: string, id = 999) => ({
   id,
@@ -51,7 +51,7 @@ function createPromptContextCache() {
 
 describe("recordOutboundMessageForPromptContext", () => {
   beforeEach(async () => {
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       label: "telegram-outbound-history",
       layout: "state-only",
     });
@@ -126,11 +126,11 @@ describe("recordOutboundMessageForPromptContext", () => {
     [
       "  Configured Agent  ",
       {
-        from: { ...bot("Provisioning", "o_bot"), last_name: "Placeholder" },
+        from: { ...bot("Provisioning", "aurotrone_bot"), last_name: "Placeholder" },
       },
       self("Configured Agent", "999", {
-        senderUsername: "o_bot",
-        sourceMessage: { from: bot("Configured Agent (you)", "o_bot") },
+        senderUsername: "aurotrone_bot",
+        sourceMessage: { from: bot("Configured Agent (you)", "aurotrone_bot") },
       }),
     ],
     [
@@ -147,11 +147,11 @@ describe("recordOutboundMessageForPromptContext", () => {
           first_name: "Business Account",
           username: "business_account",
         },
-        sender_business_bot: bot("Telegram Bot Name", "o_bot"),
+        sender_business_bot: bot("Telegram Bot Name", "aurotrone_bot"),
       },
       self("Configured Agent", "777", {
         senderUsername: "business_account",
-        sourceMessage: { sender_business_bot: { id: 999, is_bot: true, username: "o_bot" } },
+        sourceMessage: { sender_business_bot: { id: 999, is_bot: true, username: "aurotrone_bot" } },
       }),
     ],
     [

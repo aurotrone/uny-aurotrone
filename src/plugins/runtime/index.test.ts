@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../../config/config.js";
 import { createContext } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { withPluginRuntimeGatewayRequestScope } from "./gateway-request-scope.js";
@@ -36,7 +36,7 @@ describe("plugin runtime command execution", () => {
       compat: { supportedReasoningEfforts: ["low", "medium", "high", "xhigh"] },
     };
     const providers = { gmn: { baseUrl: "https://gmn.example.com/v1", models: [model] } };
-    setRuntimeConfigSnapshot({ models: { providers } } as unknown as OConfig);
+    setRuntimeConfigSnapshot({ models: { providers } } as unknown as AurotroneConfig);
 
     const runtime = createPluginRuntime();
     const policy = runtime.agent.resolveThinkingPolicy({ provider: "gmn", model: "gpt-5.4" });
@@ -51,7 +51,7 @@ describe("plugin runtime command execution", () => {
       updatedAt: 1,
       execHost: "gateway",
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { sandbox: { mode: "all", scope: "session", workspaceAccess: "rw" } } },
       tools: { elevated: { enabled: false } },
     };
@@ -71,7 +71,7 @@ describe("plugin runtime command execution", () => {
       id: "workspace-cloud/model",
       provider: "workspace-cloud",
     };
-    const cfg: OConfig = { plugins: { allow: ["workspace-cloud"] } };
+    const cfg: AurotroneConfig = { plugins: { allow: ["workspace-cloud"] } };
     const scope = {
       cfg,
       workspaceDir: "/tmp/workspace",

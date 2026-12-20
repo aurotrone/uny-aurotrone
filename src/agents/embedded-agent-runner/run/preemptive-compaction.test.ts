@@ -1,5 +1,5 @@
 import type { ToolResultMessage } from "@aurotrone/llm-core";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { freezeJsonSnapshot } from "../../../shared/immutable-data.js";
 import "../../test-helpers/agent-session-token-mock.js";

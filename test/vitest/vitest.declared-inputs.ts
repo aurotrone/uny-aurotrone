@@ -11,10 +11,12 @@ const agentV24Tests = [
   "src/flows/doctor-health.update-schema.test.ts",
   "src/infra/database-engine/port-command.test.ts",
   "src/infra/state-migrations.media-persistence.historical.test.ts",
-  "src/state/o-agent-canonical-validation-schema.test.ts",
-  "src/state/o-agent-json-predicate-schema.test.ts",
-  "src/state/o-agent-session-snapshots-migration.test.ts",
+  "src/state/aurotrone-agent-canonical-validation-schema.test.ts",
+  "src/state/aurotrone-agent-json-predicate-schema.test.ts",
+  "src/state/aurotrone-agent-session-snapshots-migration.test.ts",
 ];
+
+const stateCorpusTests = ["test/state-upgrade.e2e.test.ts"];
 
 const historicalFixtureInputs = [
   [
@@ -26,17 +28,17 @@ const historicalFixtureInputs = [
     ["src/sessions/confirmed-visible-message.integration.test.ts"],
   ],
   [
-    "test/fixtures/sqlite/o-agent-schema-v21.sql",
+    "test/fixtures/sqlite/aurotrone-agent-schema-v21.sql",
     [
       ...agentV24Tests,
       "src/commands/doctor-config-preflight.container-upgrade.test.ts",
       "src/flows/doctor-health.dangling-workshop-index.test.ts",
-      "src/state/o-agent-db.storage-migration.test.ts",
-      "src/state/o-agent-participants-migration.test.ts",
+      "src/state/aurotrone-agent-db.storage-migration.test.ts",
+      "src/state/aurotrone-agent-participants-migration.test.ts",
     ],
   ],
   [
-    "test/fixtures/sqlite/o-agent-schema-v26.sql",
+    "test/fixtures/sqlite/aurotrone-agent-schema-v26.sql",
     [
       ...agentV24Tests,
       "src/cli/gateway-cli/run.option-collisions.test.ts",
@@ -47,37 +49,41 @@ const historicalFixtureInputs = [
       "src/infra/state-migrations.media-persistence.bounded.test.ts",
       "src/infra/update-candidate-rehearsal.resources.test.ts",
       "src/snapshot/local-repository.test.ts",
-      "src/state/o-agent-active-event-facts-migration.test.ts",
-      "src/state/o-agent-cold-archive-chunks-migration.test.ts",
-      "src/state/o-agent-cold-navigation-migration.test.ts",
-      "src/state/o-agent-creation-operations-migration.test.ts",
-      "src/state/o-agent-index-retirement-migration.test.ts",
-      "src/state/o-agent-member-access-migration.test.ts",
-      "src/state/o-agent-memory-revision-migration.test.ts",
-      "src/state/o-agent-tool-usage-migration.test.ts",
-      "src/state/o-agent-trajectory-storage-migration.test.ts",
-      "src/state/o-agent-vector-decoder-migration.test.ts",
-      "src/state/o-agent-write-layout-migration.test.ts",
+      "src/state/aurotrone-agent-active-event-facts-migration.test.ts",
+      "src/state/aurotrone-agent-cold-archive-chunks-migration.test.ts",
+      "src/state/aurotrone-agent-cold-navigation-migration.test.ts",
+      "src/state/aurotrone-agent-creation-operations-migration.test.ts",
+      "src/state/aurotrone-agent-index-retirement-migration.test.ts",
+      "src/state/aurotrone-agent-member-access-migration.test.ts",
+      "src/state/aurotrone-agent-memory-revision-migration.test.ts",
+      "src/state/aurotrone-agent-tool-usage-migration.test.ts",
+      "src/state/aurotrone-agent-trajectory-storage-migration.test.ts",
+      "src/state/aurotrone-agent-vector-decoder-migration.test.ts",
+      "src/state/aurotrone-agent-write-layout-migration.test.ts",
       "test/doctor-guest-session-upgrade.e2e.test.ts",
       "test/scripts/upgrade-survivor-migration-chain.test.ts",
     ],
   ],
   [
-    "test/fixtures/sqlite/o-state-schema-v35.sql",
+    "test/fixtures/sqlite/aurotrone-state-schema-v35.sql",
     [
       "src/commands/doctor-historical-imports.process.test.ts",
       "src/commands/startup-client-credentials.test.ts",
-      "src/state/o-state-db-head-layout-migration.test.ts",
-      "src/state/o-state-db-historical-imports.test.ts",
-      "src/state/o-state-db-image-snapshot-migration.test.ts",
-      "src/state/o-state-db-write-index-migration.test.ts",
+      "src/state/aurotrone-state-db-head-layout-migration.test.ts",
+      "src/state/aurotrone-state-db-historical-imports.test.ts",
+      "src/state/aurotrone-state-db-image-snapshot-migration.test.ts",
+      "src/state/aurotrone-state-db-write-index-migration.test.ts",
     ],
   ],
+  ["test/fixtures/state-corpus-populated/2026.7.1/manifest.json", stateCorpusTests],
+  ["test/fixtures/state-corpus-populated/2026.8.35/manifest.json", stateCorpusTests],
+  ["test/fixtures/state-corpus-populated/2026.9.37/manifest.json", stateCorpusTests],
+  ["test/fixtures/state-corpus-populated/2026.10.10/manifest.json", stateCorpusTests],
 ] as const;
 
 export const vitestDeclaredInputs = [
   ["src/hooks/install.test.ts", "test/fixtures/hooks-install/tar-evil-id.tar"],
-  ["src/config/defaults.ollama-output-cap.test.ts", "extensions/ollama/o.plugin.json"],
+  ["src/config/defaults.ollama-output-cap.test.ts", "extensions/ollama/aurotrone.plugin.json"],
   ["src/agents/cli-output-jsonl.test.ts", "test/fixtures/cli/claude-2.1-thinking-progress.jsonl"],
   ["src/agents/cli-output-jsonl.test.ts", "test/fixtures/cli/claude-2.1-subagent-forwarding.jsonl"],
   [
@@ -114,7 +120,7 @@ export const vitestDeclaredInputs = [
     "scripts/plugin-release-branch-admission.py",
   ],
   ["test/scripts/pr-crabbox-gate-publisher.test.ts", "scripts/crabbox-untrusted-bootstrap.sh"],
-  ["test/scripts/release-approval-workflows.test.ts", "scripts/o-npm-publish.sh"],
+  ["test/scripts/release-approval-workflows.test.ts", "scripts/aurotrone-npm-publish.sh"],
   [
     "test/scripts/release-approval-workflows.test.ts",
     "scripts/validate-release-publish-approval.mjs",
@@ -214,7 +220,7 @@ export const vitestDeclaredInputs = [
   ),
   ...[
     "extensions/llama-cpp/doctor-contract-api.ts",
-    "extensions/llama-cpp/o.plugin.json",
+    "extensions/llama-cpp/aurotrone.plugin.json",
     "extensions/llama-cpp/src/embedding-config.ts",
     "extensions/llama-cpp/src/embedding-provider.ts",
     "extensions/llama-cpp/src/embedding-provider.runtime.ts",
@@ -222,7 +228,7 @@ export const vitestDeclaredInputs = [
     "extensions/memory-core/src/memory/manager-provider-lifecycle.ts",
     "extensions/openai/embedding-provider.ts",
     "extensions/openai/memory-embedding-adapter.ts",
-    "extensions/openai/o.plugin.json",
+    "extensions/openai/aurotrone.plugin.json",
     "test/fixtures/llama-cpp-upgrade/index-v2026.12.2.sqlite.gz",
     "test/fixtures/llama-cpp-upgrade/offline.mjs",
     "test/fixtures/llama-cpp-upgrade/server.mjs",

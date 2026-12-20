@@ -13,7 +13,7 @@ import type {
   CodexBindingStateStore,
   StoredCodexAppServerBinding,
 } from "../../extensions/codex/src/app-server/session-binding.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { SessionCatalogEntrySnapshot } from "../../src/plugins/session-catalog.js";
 import { writeGatewayGcTraceMarker, readGatewayGcTrace } from "../lib/gateway-bench-profile.ts";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -64,7 +64,7 @@ if (!teamShape) {
     mkdirSync(path.join(stateDir, directory));
   }
 }
-const cfg: OConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
+const cfg: AurotroneConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
 const configPath = path.join(stateDir, "aurotrone.json");
 writeFileSync(configPath, JSON.stringify(cfg));
 process.env = {
@@ -337,9 +337,9 @@ try {
     inspector.disconnect();
   }
   if (teamShape) {
-    const agentDb = await import("../../src/state/o-agent-db.js");
-    const stateDb = await import("../../src/state/o-state-db.js");
-    await agentDb.closeOAgentDatabasesAsync();
-    await stateDb.closeOStateDatabaseAsync();
+    const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+    const stateDb = await import("../../src/state/aurotrone-state-db.js");
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
   }
 }

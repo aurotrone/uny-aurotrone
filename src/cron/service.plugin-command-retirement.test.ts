@@ -24,7 +24,7 @@ import { onTimer } from "./service/timer.test-support.js";
 import { readCronRunHistoryCandidates, readCronRunHistoryRecords } from "./store/read-only.js";
 import type { CronStoredJob } from "./types.js";
 
-const { logger, makeStorePath } = setupCronServiceSuite({ prefix: "o-command-retire-" });
+const { logger, makeStorePath } = setupCronServiceSuite({ prefix: "aurotrone-command-retire-" });
 const nowMs = Date.parse("2025-12-13T00:00:00.000Z");
 const everyMs = 60_000;
 

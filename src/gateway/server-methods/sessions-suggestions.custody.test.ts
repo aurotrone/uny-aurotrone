@@ -13,7 +13,7 @@ import { addSessionSuggestionInWorker as addSessionSuggestion } from "../../conf
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { getExistingSessionControllerMailbox } from "../../sessions/session-controller.mailbox.js";
 import { hasRpcSource } from "../../sessions/session-controller.rpc-sources.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { dispatchInboundMessageMock, installGatewayTestHooks } from "../test-helpers.js";
 import { bindChatProfile } from "./chat-send-admission-fixtures.test-support.js";
@@ -52,7 +52,7 @@ it.each([
   const text = "Review this synthetic suggestion after the current task.";
   await addSessionSuggestion(fixture.scope, { id: suggestionId, authorId: profile.id, text });
   await initializeSessionReadContext(fixture.context);
-  const { db } = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(fixture.scope)));
+  const { db } = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(fixture.scope)));
   const claim = () =>
     db
       .prepare("SELECT state, dispatch_token FROM session_suggestions WHERE id = ?")
@@ -144,7 +144,7 @@ it.each([
         message: {
           role: "user",
           content: text,
-          __o: {
+          __aurotrone: {
             senderIdentity: { type: "profile", id: profile.id },
             requesterOrigin: { operatorProfileId: profile.id },
           },

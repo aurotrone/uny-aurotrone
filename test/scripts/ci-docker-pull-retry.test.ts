@@ -8,7 +8,7 @@ const SCRIPT_PATH = path.resolve("scripts/ci-docker-pull-retry.sh");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function makeTempBin({ binary = "timeout", killAfter = true, exit = 0 } = {}) {
-  const dir = tempDirs.make("o-ci-docker-pull-");
+  const dir = tempDirs.make("aurotrone-ci-docker-pull-");
   const timeoutArgs = path.join(dir, "timeout-args.txt");
   const dockerArgs = path.join(dir, "docker-args.txt");
   if (binary) {
@@ -38,7 +38,7 @@ function writeExecutable(filePath: string, contents: string) {
 }
 
 function runPullHelper(binDir: string, env: Record<string, string> = {}) {
-  return spawnSync("/bin/bash", [SCRIPT_PATH, "registry.example/o:test"], {
+  return spawnSync("/bin/bash", [SCRIPT_PATH, "registry.example/aurotrone:test"], {
     cwd: process.cwd(),
     encoding: "utf8",
     env: {
@@ -63,9 +63,9 @@ describe("scripts/ci-docker-pull-retry.sh", () => {
 
     expect(result.status).toBe(0);
     expect(readFileSync(timeoutArgs, "utf8").trim()).toBe(
-      `${killAfter ? "--kill-after=30s " : ""}42s docker pull registry.example/o:test`,
+      `${killAfter ? "--kill-after=30s " : ""}42s docker pull registry.example/aurotrone:test`,
     );
-    expect(readFileSync(dockerArgs, "utf8").trim()).toBe("pull registry.example/o:test");
+    expect(readFileSync(dockerArgs, "utf8").trim()).toBe("pull registry.example/aurotrone:test");
   });
 
   it("fails fast when timeout and gtimeout are unavailable", () => {
@@ -86,7 +86,7 @@ describe("scripts/ci-docker-pull-retry.sh", () => {
     expect(result.status).toBe(42);
     expect(result.stderr).toContain("Docker pull failed or timed out after 42s: status=42");
     expect(readFileSync(dockerArgs, "utf8")).toBe(
-      "pull registry.example/o:test\npull registry.example/o:test\n",
+      "pull registry.example/aurotrone:test\npull registry.example/aurotrone:test\n",
     );
   });
 });

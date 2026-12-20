@@ -85,7 +85,7 @@ Set `baseUrl` to your region's host:
 }
 ```
 
-<a id="configure-via-o-configure" />
+<a id="configure-via-aurotrone-configure" />
 
 You can also run `aurotrone configure` and choose **Model/auth**.
 

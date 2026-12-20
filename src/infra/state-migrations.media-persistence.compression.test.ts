@@ -1,11 +1,11 @@
 import { afterEach, expect, it } from "vitest";
 import { makeTempDir } from "../../test/helpers/temp-dir.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/o-agent-db.js";
+} from "../state/aurotrone-agent-db.js";
 import { prepareTrajectoryPayload, readTrajectoryPayload } from "../trajectory/runtime-payload.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
@@ -28,7 +28,7 @@ it("repairs mixed trajectory storage and preserves the exact representation of u
     schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
     eventsBySession: { session: [] },
   });
-  const database = openOAgentDatabase({ agentId: "main", env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env });
   const query = getNodeSqliteKysely<Pick<DB, "trajectory_runtime_events">>(database.db)
     .selectFrom("trajectory_runtime_events")
     .selectAll()
@@ -67,7 +67,7 @@ it("repairs mixed trajectory storage and preserves the exact representation of u
     );
   }
   const before = executeSqliteQuerySync(database.db, query).rows;
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 
   const result = await migrateLegacyMediaPersistence({ env });
 
@@ -84,7 +84,7 @@ it("repairs mixed trajectory storage and preserves the exact representation of u
         {
           role: legacyMessage.role,
           content: legacyMessage.content,
-          __o: {
+          __aurotrone: {
             media: [{ path: legacyMessage.MediaPath, contentType: legacyMessage.MediaType }],
           },
         },

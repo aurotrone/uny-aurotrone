@@ -4,7 +4,7 @@ import Synchronization
 
 /// Receives this attempt's OAuth return and redirects the web authentication session back to the app.
 final class ChatModelSignInLoopback: Sendable {
-    static let callbackScheme = "ai.o.signin"
+    static let callbackScheme = "ai.aurotrone.signin"
 
     private static let emptyBody = "Content-Length: 0\r\nConnection: close\r\n\r\n"
     private static let returnToApp = Data(("HTTP/1.1 302 Found\r\nLocation: \(callbackScheme)://done\r\n" + emptyBody)

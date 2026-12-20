@@ -55,7 +55,7 @@ it.each([
 ] as const)(
   "keeps the original serving through validation and retains recovery until %s",
   (outcome) =>
-    withTestDir({ prefix: "o-package-transaction-" }, async (base) => {
+    withTestDir({ prefix: "aurotrone-package-transaction-" }, async (base) => {
       const prefix = path.join(base, "prefix");
       const globalRoot = path.join(prefix, "lib", "node_modules");
       const packageRoot = path.join(globalRoot, "aurotrone");
@@ -98,7 +98,7 @@ it.each([
         };
       }
       const update = runGlobalPackageUpdateSteps({
-        ...createNpmUpdateOptions(globalRoot, "o@2.0.0"),
+        ...createNpmUpdateOptions(globalRoot, "aurotrone@2.0.0"),
         runStep: async ({ name, argv }) => {
           const stagePrefix = stagedNpmPrefix(argv);
           stageRoot = path.join(stagePrefix, "lib", "node_modules", "aurotrone");
@@ -167,7 +167,7 @@ it.each([
         await expectPackageVersion(packageRoot, "2.0.0");
         await expectPackageVersion(transaction.backupRoot, "1.0.0");
         const shimBackups = (await fs.readdir(globalRoot)).filter((entry) =>
-          entry.startsWith(".o.shim-backup-"),
+          entry.startsWith(".aurotrone.shim-backup-"),
         );
         expect(shimBackups).toHaveLength(1);
         const [shimBackup] = shimBackups;
@@ -241,14 +241,14 @@ it.each([
 );
 
 it("preserves an active recreated omit-optional npm candidate through another owner's cleanup", () =>
-  withTestDir({ prefix: "o-package-stage-interleaving-" }, async (base) => {
+  withTestDir({ prefix: "aurotrone-package-stage-interleaving-" }, async (base) => {
     const { globalRoot } = resolveNpmGlobalPrefixLayoutFromPrefix(path.join(base, "prefix"));
     const packageRoot = path.join(globalRoot, "aurotrone");
     const packageFiles = ["package.json", "dist/index.js", PACKAGE_DIST_INVENTORY_RELATIVE_PATH];
     const readPackageBytes = (root: string) =>
       packageFiles.map((relativePath) => fs.readFile(path.join(root, relativePath), "utf8"));
     await writePackageRoot(packageRoot, "1.0.0");
-    const staleStage = path.join(globalRoot, ".o.update-stage-abandoned");
+    const staleStage = path.join(globalRoot, ".aurotrone.update-stage-abandoned");
     await fs.mkdir(staleStage);
     await fs.writeFile(path.join(staleStage, "evidence"), "earlier candidate bytes\n");
     const originalBytes = await Promise.all(readPackageBytes(packageRoot));
@@ -258,7 +258,7 @@ it("preserves an active recreated omit-optional npm candidate through another ow
     };
     const aPrefixes: string[] = [];
     let candidateBytes: string[] = [];
-    const protectedBackup = path.join(globalRoot, ".o.package-backup-recovery");
+    const protectedBackup = path.join(globalRoot, ".aurotrone.package-backup-recovery");
 
     const result = await runGlobalPackageUpdateSteps({
       ...params,

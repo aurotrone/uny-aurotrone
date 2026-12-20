@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import type { ControlUiChannelSettingsView } from "o/plugin-sdk/control-ui";
+import type { ControlUiChannelSettingsView } from "aurotrone/plugin-sdk/control-ui";
 import { createSignal } from "solid-js";
 import { createProfileController } from "./controller.ts";
 import { createTranslator } from "./i18n/index.ts";

@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { gatewayOriginScope } from "../../packages/gateway-client/src/gateway-origin-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeRequiredSecretInput, type SecretInput } from "../config/types.secrets.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { materializeSecretInput } from "../secrets/resolve-secret-input-string.js";
@@ -30,7 +30,7 @@ export function normalizeEdgeAuthHeadersConfig(value: unknown): EdgeAuthHeadersC
 }
 
 export async function resolveEdgeAuthHeaders(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   value?: EdgeAuthHeadersConfig;
   targetUrl: string;
   env: NodeJS.ProcessEnv;
@@ -59,7 +59,7 @@ export async function resolveEdgeAuthHeaders(params: {
 }
 
 export function gatewayEdgeAuthValueForTarget(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   targetUrl: string;
 }): unknown {
   const remote = params.config.gateway?.remote;

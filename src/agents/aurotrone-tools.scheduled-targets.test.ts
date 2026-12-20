@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 
-vi.mock("./o-plugin-tools.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-plugin-tools.js")>()),
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-plugin-tools.js")>()),
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 const spawnToolOptions = vi.hoisted(() => [] as Array<{ senderIsOwner?: boolean }>);
 vi.mock("./tools/sessions-spawn-tool.js", async (importOriginal) => {
@@ -26,7 +26,7 @@ function scheduledChildTools(scheduledToolTargets?: {
   boardSessionKey: string;
   assertCurrent: () => void;
 }) {
-  return createOTools({
+  return createAurotroneTools({
     agentSessionKey: "agent:main:cron:job-1",
     runSessionKey: "agent:main:cron:job-1:run:run-session",
     gatewayCallerScheduled: true,
@@ -52,7 +52,7 @@ it.each([
   "records occurrence owner bit %s (run sender bit %s) on scheduled spawns",
   (spawnSenderIsOwner, senderIsOwner, expected) => {
     spawnToolOptions.length = 0;
-    createOTools({
+    createAurotroneTools({
       agentSessionKey: "agent:main:cron:job-1",
       runSessionKey: "agent:main:cron:job-1:run:run-session",
       gatewayCallerScheduled: true,

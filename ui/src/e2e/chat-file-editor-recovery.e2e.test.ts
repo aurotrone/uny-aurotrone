@@ -150,7 +150,7 @@ suite.define(() => {
       );
       await page.evaluate(() => {
         window.editorInitMaySucceed = true;
-        document.querySelector("o-chat-detail-panel")!.basePath = "/incidental-redraw";
+        document.querySelector("aurotrone-chat-detail-panel")!.basePath = "/incidental-redraw";
       });
       await twoFrames(page);
       expect(await page.evaluate(() => window.editorInitAttempts)).toBe(1);
@@ -169,7 +169,7 @@ suite.define(() => {
       page.on("pageerror", (error) => errors.push(error.message));
       const documentUrl = new URL("index.html", suite.server.baseUrl).href;
       await page.route(documentUrl, async (route) => {
-        if (route.request().headers()["x-o-reachability-probe"] === "1") {
+        if (route.request().headers()["x-aurotrone-reachability-probe"] === "1") {
           documentProbes += 1;
           await route.fulfill({ status: reachable ? 200 : 503, body: "" });
         } else {
@@ -245,7 +245,7 @@ suite.define(() => {
           await tab("other.txt").click();
           await expectEditor(page, "other.txt");
         } else {
-          expect(await page.locator("o-chat-detail-panel").count()).toBe(0);
+          expect(await page.locator("aurotrone-chat-detail-panel").count()).toBe(0);
         }
       });
     },

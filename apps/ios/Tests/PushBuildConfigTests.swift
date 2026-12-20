@@ -5,14 +5,14 @@ import Testing
 struct PushBuildConfigTests {
     @Test func `app store mode derives production relay contract`() {
         let config = PushBuildConfig(infoDictionary: [
-            "OPushMode": "appStore",
-            "OPushRelayBaseURL": "https://wrong.example.com",
+            "AurotronePushMode": "appStore",
+            "AurotronePushRelayBaseURL": "https://wrong.example.com",
         ])
 
         #expect(config.mode == .appStore)
         #expect(config.transport == .relay)
         #expect(config.distribution == .official)
-        #expect(config.relayBaseURL?.absoluteString == "https://ios-push-relay.o.ai")
+        #expect(config.relayBaseURL?.absoluteString == "https://ios-push-relay.aurotrone.ai")
         #expect(config.apnsEnvironment == .production)
         #expect(config.relayProfile == .production)
         #expect(config.proofPolicy == .appleStrict)
@@ -20,8 +20,8 @@ struct PushBuildConfigTests {
 
     @Test func `simulator sandbox mode derives internal proof contract`() {
         let config = PushBuildConfig(infoDictionary: [
-            "OPushMode": "simulatorSandbox",
-            "OPushRelayBaseURL": "https://staging-relay.example.com",
+            "AurotronePushMode": "simulatorSandbox",
+            "AurotronePushRelayBaseURL": "https://staging-relay.example.com",
         ])
 
         #expect(config.mode == .simulatorSandbox)
@@ -35,8 +35,8 @@ struct PushBuildConfigTests {
 
     @Test func `local release mode remains direct production push`() {
         let config = PushBuildConfig(infoDictionary: [
-            "OPushMode": "localProduction",
-            "OPushRelayBaseURL": "https://ios-push-relay.o.ai",
+            "AurotronePushMode": "localProduction",
+            "AurotronePushRelayBaseURL": "https://ios-push-relay.aurotrone.ai",
         ])
 
         #expect(config.mode == .localProduction)

@@ -25,7 +25,7 @@ import { getDefaultRedactPatterns } from "./redact.js";
 import { loggingState } from "./state.js";
 import { createSubsystemLogger, runtimeForLogger } from "./subsystem.js";
 
-const logPathTracker = createSuiteLogPathTracker("o-subsystem-log-");
+const logPathTracker = createSuiteLogPathTracker("aurotrone-subsystem-log-");
 
 function fileLogging(level: "info" | "warn" | "error" | "trace") {
   const file = logPathTracker.nextPath();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolvePluginConfigContractsById } from "../plugins/config-contracts.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { collectEnabledInsecureOrDangerousFlagsFromCurrentSnapshot } from "./dangerous-config-flags-current.js";
@@ -21,8 +21,8 @@ vi.mock("../plugins/config-contracts.js", async () => {
   };
 });
 
-function asConfig(value: unknown): OConfig {
-  return value as OConfig;
+function asConfig(value: unknown): AurotroneConfig {
+  return value as AurotroneConfig;
 }
 
 describe("collectEnabledInsecureOrDangerousFlags current metadata snapshot", () => {

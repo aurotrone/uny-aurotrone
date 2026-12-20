@@ -7,9 +7,9 @@ import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
   linkEmail,
@@ -34,7 +34,7 @@ import {
   dismissMentionInbox as dismiss,
   mentionRoles,
 } from "./mention-inbox.test-support.js";
-import { setOIdTunnelPrincipalLookup } from "./o-id/tunnel-principal.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import { expectRpcSuccess } from "./rpc-frame.test-support.js";
 import { identifiedClient, soloClient } from "./server-methods/sessions-sharing.test-support.js";
@@ -42,7 +42,7 @@ import type { GatewayClient } from "./server-methods/types.js";
 
 afterEach(() => vi.restoreAllMocks());
 
-const storedSnapshot = () => readMentionStoreSnapshot(-1, openOStateDatabase().db);
+const storedSnapshot = () => readMentionStoreSnapshot(-1, openAurotroneStateDatabase().db);
 
 function pauseOperation<Args extends unknown[], Result>(
   operation: (...args: Args) => Promise<Result>,
@@ -347,7 +347,7 @@ it("backs off background failures without delaying foreground reads or recovery"
       await f.clock.advanceBy(60_000);
       await f.inbox.invalidateAsync();
       expect(reads.mock.calls).toHaveLength(retryAttempts);
-      runOStateWriteTransaction(({ db: writer }) =>
+      runAurotroneStateWriteTransaction(({ db: writer }) =>
         writeMentionStoreChanges(
           writer,
           snapshot.head,
@@ -421,7 +421,7 @@ it.each(["normal", "transient failure", "dispose after failure"] as const)(
   async (scenario) => {
     await withInbox(async (f) => {
       f.clients.length = 0;
-      const { db } = openOStateDatabase();
+      const { db } = openAurotroneStateDatabase();
       const storedSources = () =>
         db
           .prepare(
@@ -470,7 +470,7 @@ it.each(["dismissal", "new input"] as const)(
     await withInbox(async (f) => {
       await f.post("original");
       const retained = await f.items();
-      const { db } = openOStateDatabase();
+      const { db } = openAurotroneStateDatabase();
       for (const action of ["INSERT", "UPDATE", "DELETE"]) {
         db.exec(`CREATE TRIGGER reject_mention_${action} BEFORE ${action} ON config_machine_state
             WHEN ${action === "DELETE" ? "OLD" : "NEW"}.state_key LIKE 'notifications.mentions.%'
@@ -726,13 +726,13 @@ it("keeps mention views and dismissal within the canonical profile role", () =>
         accountId: "mention-reader",
         role: "admin",
       };
-      setOIdTunnelPrincipalLookup(() => principal);
-      onTestFinished(() => setOIdTunnelPrincipalLookup(undefined));
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
+      onTestFinished(() => setAurotroneIdTunnelPrincipalLookup(undefined));
       const member: GatewayClient = {
         ...f.bobSecond,
         connId: "bob-member",
         connect: { ...f.bobSecond.connect, scopes: ["operator.sessions.read"] },
-        internal: { oIdPrincipal: principal },
+        internal: { aurotroneIdPrincipal: principal },
       };
       f.clients.push(member);
       await f.items(member);
@@ -828,7 +828,7 @@ it("enforces the global bound and keeps evicted sources consumed", () =>
           message: { ...message, content: { ...message.content, messageId: `message-${index}` } },
         });
       }
-      runOStateWriteTransaction(({ db }) =>
+      runAurotroneStateWriteTransaction(({ db }) =>
         writeMentionStoreChanges(db, { ...stored.head, nextSequence: 1_000 }, sources),
       );
       const firstRecipient = identifiedClient(profiles[0]!);

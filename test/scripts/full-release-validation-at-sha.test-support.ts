@@ -151,7 +151,7 @@ export function createDispatchFixture(
     candidateAuthorityRevoked?: boolean;
   } = {},
 ) {
-  const root = mkdtempSync(join(tmpdir(), "o-release-dispatch-"));
+  const root = mkdtempSync(join(tmpdir(), "aurotrone-release-dispatch-"));
   const origin = join(root, "origin.git");
   const checkout = join(root, "checkout");
   const binDir = join(root, "bin");
@@ -191,7 +191,7 @@ export function createDispatchFixture(
 import fs from "node:fs";
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(npmCallsPath)}, JSON.stringify(args) + "\\n");
-if (JSON.stringify(args) === JSON.stringify(["view", "o@latest", "version", "--json", "--silent", "--prefer-online"])) {
+if (JSON.stringify(args) === JSON.stringify(["view", "aurotrone@latest", "version", "--json", "--silent", "--prefer-online"])) {
   process.stdout.write(${JSON.stringify(JSON.stringify(options.npmLatest ?? "2026.8.1"))});
   process.exit(0);
 }
@@ -253,7 +253,7 @@ for (const method of ["execFileSync", "spawnSync"]) {
 const payloadEvent = (stage, path, extra = {}) => appendFileSync(
   ${JSON.stringify(payloadEventsPath)}, JSON.stringify({ stage, path, ...extra }) + "\\n",
 );
-const isPayloadDirectory = (path) => typeof path === "string" && basename(path).startsWith("o-release-dispatch-payload-");
+const isPayloadDirectory = (path) => typeof path === "string" && basename(path).startsWith("aurotrone-release-dispatch-payload-");
 const makeDirectory = fs.mkdtempSync;
 fs.mkdtempSync = (prefix, ...args) => {
   if (!isPayloadDirectory(prefix)) return makeDirectory(prefix, ...args);
@@ -306,7 +306,7 @@ childProcess.execFileSync = (file, args, options) => {
   }
   const result = execute(file, args, options);
   const stop = ${JSON.stringify(options.stopAfterAccepted ?? "")};
-  if (stop && args?.some((arg) => arg.endsWith((stop === "admission" ? "o-release-prepare.yml" : "full-release-validation.yml") + "/dispatches")) &&
+  if (stop && args?.some((arg) => arg.endsWith((stop === "admission" ? "aurotrone-release-prepare.yml" : "full-release-validation.yml") + "/dispatches")) &&
       !fs.existsSync(${JSON.stringify(acceptedStopPath)})) {
     fs.writeFileSync(${JSON.stringify(acceptedStopPath)}, "stopped after accepted POST");
     process.exit(78);
@@ -356,10 +356,10 @@ module.exports = async () => {
       .map(([key, value]) => [key, String(value)]),
   ));
   const witness = {
-    kind: "o.full-release-dispatch-inputs/v1",
+    kind: "aurotrone.full-release-dispatch-inputs/v1",
     serverUrl: "https://github.com",
-    repository: "o/o",
-    workflowRef: "o/o/.github/workflows/full-release-validation.yml@refs/heads/" + accepted.ref,
+    repository: "aurotrone/aurotrone",
+    workflowRef: "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/" + accepted.ref,
     event: "workflow_dispatch",
     ref: "refs/heads/" + accepted.ref,
     sha: process.env.MOCK_WORKFLOW_SHA,
@@ -421,7 +421,7 @@ const parentRunIndexPath = ${JSON.stringify(parentRunIndexPath)};
 const runDiscoveryIndexPath = ${JSON.stringify(runDiscoveryIndexPath)};
 const acceptedRunPath = ${JSON.stringify(acceptedRunPath)};
 const publicationParents = ${JSON.stringify(options.publicationParents?.(targetSha) ?? [])};
-const endpoint = args.find((arg) => arg.startsWith("repos/o/o/")) || "";
+const endpoint = args.find((arg) => arg.startsWith("repos/aurotrone/aurotrone/")) || "";
 const methodIndex = args.indexOf("--method");
 const method = methodIndex >= 0 ? args[methodIndex + 1] : "GET";
 const fields = new Map();
@@ -443,8 +443,8 @@ const runMetadata = (id, state = parentRunStates[0]) => {
     path: ".github/workflows/full-release-validation.yml" + (
       ${JSON.stringify(options.runPathStyle ?? "bare")} === "full-ref" ? "@refs/heads/" + accepted.ref : ""
     ),
-    repository: { full_name: "o/o" },
-    head_repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
+    head_repository: { full_name: "aurotrone/aurotrone" },
     display_title: "Full Release Validation",
     html_url: "https://github.com/aurotrone/aurotrone/actions/runs/" + id,
     ...${JSON.stringify(options.runIdentityOverrides ?? {})},
@@ -454,12 +454,12 @@ if (args[0] === "api" && method === "GET" && !hasNoCache &&
     !(publicationParents.length && /actions[/](runs|jobs)[/][0-9]+/.test(endpoint))) {
   fail("authoritative reads require Cache-Control: max-age=0", 18);
 }
-const admissionEndpoint = endpoint.includes("/actions/workflows/o-release-prepare.yml") ||
+const admissionEndpoint = endpoint.includes("/actions/workflows/aurotrone-release-prepare.yml") ||
   endpoint.endsWith("/actions/workflows/18/runs") || endpoint.includes("/actions/runs/321/") ||
   endpoint.includes("/actions/artifacts/9002") || endpoint.includes("/contents/") ||
   endpoint.includes("/compare/") || endpoint.includes("/branches-where-head") ||
   endpoint.includes("/git/ref/") ||
-  (endpoint.startsWith("repos/o/o/collaborators/") &&
+  (endpoint.startsWith("repos/aurotrone/aurotrone/collaborators/") &&
     endpoint.endsWith("/permission"));
 const publicationJobs = ["Prepare release npm artifacts", "Prepare release Docker artifacts", "Prepare exact plugin npm artifacts"];
 const publicationParentJobs = endpoint.match(/actions[/]runs[/]([0-9]+)[/]attempts[/]1[/]jobs[?]/);
@@ -499,7 +499,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
             {
               state: "OPEN",
               headRefOid: targetSha,
-              headRepository: { nameWithOwner: "o/o" },
+              headRepository: { nameWithOwner: "aurotrone/aurotrone" },
             },
           ]
         : []),
@@ -508,7 +508,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
             {
               state: "MERGED",
               baseRefName: "release/2026.8.1",
-              baseRepository: { nameWithOwner: "o/o" },
+              baseRepository: { nameWithOwner: "aurotrone/aurotrone" },
               mergeCommit: { oid: targetSha },
             },
           ]
@@ -648,7 +648,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
       const query = new URLSearchParams({ page: String(page + 1), event: "workflow_dispatch", per_page: "20" });
       if (concurrencyInventory) query.set("status", fields.get("status"));
       else query.set("branch", fields.get("branch"));
-      headers += "Link: <https://api.github.com/repos/o/o/actions/workflows/17/runs?" + query + '>; rel="next"\\r\\n';
+      headers += "Link: <https://api.github.com/repos/aurotrone/aurotrone/actions/workflows/17/runs?" + query + '>; rel="next"\\r\\n';
     }
     process.stdout.write(headers + "\\r\\n");
   }
@@ -727,7 +727,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
   if (state.decisionState) {
     const dir = args[args.indexOf("--dir") + 1];
     fs.writeFileSync(dir + "/full-release-decision.json", JSON.stringify({
-      kind: "o.full-release-decision", mode: "decision", version: 2,
+      kind: "aurotrone.full-release-decision", mode: "decision", version: 2,
       parentRunAttempt: state.decisionAttempt ?? state.attempt ?? 1,
       sourceParentRunAttempt: 1, parentRunId: "123", activeRunIds: ["101"],
       blockers: [{ child: "normalCi", job: "test", runId: "101" }],
@@ -824,9 +824,9 @@ exec /bin/bash "$@"
         MOCK_VERIFIER_SHA: workflowSha,
         MOCK_ADVANCED_P_PATH: admissionCapturePath + ".advanced",
         GIT_AUTHOR_NAME: "Release Fixture",
-        GIT_AUTHOR_EMAIL: "release-fixture@o.invalid",
+        GIT_AUTHOR_EMAIL: "release-fixture@aurotrone.invalid",
         GIT_COMMITTER_NAME: "Release Fixture",
-        GIT_COMMITTER_EMAIL: "release-fixture@o.invalid",
+        GIT_COMMITTER_EMAIL: "release-fixture@aurotrone.invalid",
         PATH: `${binDir}:${process.env.PATH}`,
       },
     });
@@ -910,7 +910,7 @@ exec /bin/bash "$@"
 }
 
 export function ghApiEndpoint(args: string[]): string {
-  return args.find((arg) => arg.startsWith("repos/o/o/")) ?? "";
+  return args.find((arg) => arg.startsWith("repos/aurotrone/aurotrone/")) ?? "";
 }
 
 export function ghApiMethod(args: string[]): string {

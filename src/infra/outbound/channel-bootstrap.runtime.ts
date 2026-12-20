@@ -5,7 +5,7 @@ import {
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { applyPluginAutoEnable } from "../../config/plugin-auto-enable.js";
 import { resolveStateDir } from "../../config/state-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withActivatedPluginIds } from "../../plugins/activation-context.js";
 import { prepareBundledDiscoveryMode } from "../../plugins/bundled-discovery-state.js";
 import { resolveDiscoverableScopedChannelPluginIds } from "../../plugins/channel-plugin-ids.js";
@@ -28,7 +28,7 @@ function resolveSendCapableRegistry(
 
 type OutboundChannelBootstrapParams = {
   channel: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
 };
 
@@ -36,7 +36,7 @@ type OutboundChannelBootstrapPlan =
   | { kind: "resolved"; registry: PluginRegistry | undefined }
   | {
       kind: "cold";
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       agentId: string | undefined;
     };
 

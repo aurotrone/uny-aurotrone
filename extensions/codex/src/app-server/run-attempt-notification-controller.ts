@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { acknowledgeInternalToolResult } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { acknowledgeInternalToolResult } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   isCodexTurnAbortMarkerNotification,
-  completePendingODynamicToolNotification,
+  completePendingAurotroneDynamicToolNotification,
   isRawFunctionToolOutputCompletionNotification,
   readCodexNotificationItem,
   readRawResponseToolCallId,
@@ -38,8 +38,8 @@ export function createCodexAttemptNotificationController(
     turnIdRef,
     steeringQueueRef,
     activeTurnItemIds,
-    pendingODynamicToolCompletionIds,
-    AurotroneDynamicToolExecutions,
+    pendingAurotroneDynamicToolCompletionIds,
+    openAuroDynamicToolExecutions,
     completeTurn,
     noteProgress,
     deadlines,
@@ -89,9 +89,9 @@ export function createCodexAttemptNotificationController(
         updateActiveTurnItemIds(notification, activeTurnItemIds);
         noteProgress(`notification:${notification.method}`);
         reportExecutionNotification(notification);
-        completePendingODynamicToolNotification(
+        completePendingAurotroneDynamicToolNotification(
           notification,
-          pendingODynamicToolCompletionIds,
+          pendingAurotroneDynamicToolCompletionIds,
         );
         if (notification.method === "item/completed") {
           if (activeTurnItemIds.size === 0) {
@@ -99,7 +99,7 @@ export function createCodexAttemptNotificationController(
           }
           const item = readCodexNotificationItem(notification.params);
           if (item?.type === "dynamicToolCall") {
-            const response = await AurotroneDynamicToolExecutions.get({
+            const response = await openAuroDynamicToolExecutions.get({
               threadId: resourceState.thread.threadId,
               turnId,
               callId: item.id,

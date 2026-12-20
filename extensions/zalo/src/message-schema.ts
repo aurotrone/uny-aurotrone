@@ -1,4 +1,4 @@
-import { normalizeNullableString as nonEmptyString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeNullableString as nonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 
 const nonEmptyWebhookStringSchema = z

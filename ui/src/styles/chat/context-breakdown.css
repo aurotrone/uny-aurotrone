@@ -78,7 +78,7 @@
   }
 }
 
-o-chat-context-panel,
+aurotrone-chat-context-panel,
 .chat-context-panel {
   display: flex;
   flex: 1;
@@ -86,7 +86,7 @@ o-chat-context-panel,
   min-height: 0;
 }
 
-o-chat-context-panel {
+aurotrone-chat-context-panel {
   height: 100%;
 }
 .chat-context-panel {

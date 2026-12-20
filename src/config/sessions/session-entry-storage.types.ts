@@ -1,5 +1,5 @@
 import type { Selectable, SqlBool } from "kysely";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import type { SessionEntryWindowRow } from "./session-entry-window.types.js";
 import type { SessionTranscriptWatermark } from "./session-transcript-context-version.types.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";

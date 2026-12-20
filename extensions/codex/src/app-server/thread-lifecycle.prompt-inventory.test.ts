@@ -3,7 +3,7 @@ import type { CodexDynamicToolFunctionSpec } from "./protocol.js";
 import { createThreadRequestAttemptParams as createAttemptParams } from "./thread-lifecycle.test-fixtures.js";
 import { buildDeveloperInstructions } from "./thread-prompt.js";
 
-it("materializes the o_direct prompt inventory once with matching guidance", () => {
+it("materializes the aurotrone_direct prompt inventory once with matching guidance", () => {
   const params = createAttemptParams({ provider: "openai" });
   params.sourceReplyDeliveryMode = "message_tool_only";
   let namespaceReads = 0;
@@ -31,7 +31,7 @@ it("materializes the o_direct prompt inventory once with matching guidance", () 
       yieldTool,
       {
         type: "namespace",
-        name: "o_direct",
+        name: "aurotrone_direct",
         description: "",
         get tools() {
           namespaceReads += 1;
@@ -42,7 +42,7 @@ it("materializes the o_direct prompt inventory once with matching guidance", () 
   });
   expect(namespaceReads).toBe(1);
   expect(instructions).toContain(
-    "o_direct.alpha_tool, o_direct.skill_workshop, o_direct.zeta_tool",
+    "aurotrone_direct.alpha_tool, aurotrone_direct.skill_workshop, aurotrone_direct.zeta_tool",
   );
   expect(instructions).toContain("`tool_search`");
 });

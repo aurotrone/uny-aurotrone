@@ -130,7 +130,7 @@ export const MODELS_AUTH_INTEGRATION_ENV = {
 
 export const WITHOUT_OPENAI_ENV_AUTH = {
   CODEX_API_KEY: undefined,
-  CODEX_HOME: "/__o_models_list_test__/codex",
+  CODEX_HOME: "/__aurotrone_models_list_test__/codex",
   OPENAI_API_KEY: undefined,
   OPENAI_BASE_URL: undefined,
   OPENAI_OAUTH_TOKEN: undefined,

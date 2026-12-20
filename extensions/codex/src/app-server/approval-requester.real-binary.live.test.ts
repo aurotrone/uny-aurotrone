@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createAgentHarnessHostCapabilitiesForTest,
   createMockPluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
-import type { PluginHookToolContext } from "o/plugin-sdk/types";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import type { PluginHookToolContext } from "aurotrone/plugin-sdk/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveCodexAppServerRuntimeOptions } from "./config.js";
 import type { CodexModelListResponse } from "./protocol.js";
@@ -33,7 +33,7 @@ afterEach(() => {
 
 describeLive("Codex app-server approval requester real-binary bridge", () => {
   it("runs owner-gated apply_patch under default yolo without approval requests", async () => {
-    await withTempDir("o-codex-approval-requester-", async (root) => {
+    await withTempDir("aurotrone-codex-approval-requester-", async (root) => {
       const workspace = path.join(root, "workspace");
       const agentDir = path.join(root, "agent");
       const target = path.join(workspace, "memory", "real-binary-owner.md");

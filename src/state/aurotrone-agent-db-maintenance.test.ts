@@ -9,26 +9,26 @@ import * as integrityWorker from "../infra/sqlite-integrity-worker.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import {
   AGENT_DATABASE_MAINTENANCE_LEASE,
-  claimOAgentDatabaseLease,
-  prepareOAgentDatabaseWorkerLease as prepareWorkerLease,
-  releaseOAgentDatabaseLease as releaseAgentLease,
+  claimAurotroneAgentDatabaseLease,
+  prepareAurotroneAgentDatabaseWorkerLease as prepareWorkerLease,
+  releaseAurotroneAgentDatabaseLease as releaseAgentLease,
   runWithAgentDatabaseMaintenanceAuthority as withMaintenanceAuthority,
-} from "./o-agent-db-lease.js";
-import { useAgentDatabaseDirectories } from "./o-agent-db-lifecycle.test-support.js";
-import { withAgentDatabaseMaintenanceLease as withMaintenance } from "./o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance as migrateAgentDb } from "./o-agent-db-maintenance.js";
+} from "./aurotrone-agent-db-lease.js";
+import { useAgentDatabaseDirectories } from "./aurotrone-agent-db-lifecycle.test-support.js";
+import { withAgentDatabaseMaintenanceLease as withMaintenance } from "./aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance as migrateAgentDb } from "./aurotrone-agent-db-maintenance.js";
 import {
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen as getOpenAgentDb,
-  openOAgentDatabase as openAgentDb,
-} from "./o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { runExistingOStateWriteTransaction as writeExistingState } from "./o-state-db-existing-write.js";
-import * as stateReads from "./o-state-db-readonly.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { withOStateLease, type OStateLeaseContext } from "./o-state-lease.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen as getOpenAgentDb,
+  openAurotroneAgentDatabase as openAgentDb,
+} from "./aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { runExistingAurotroneStateWriteTransaction as writeExistingState } from "./aurotrone-state-db-existing-write.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { withAurotroneStateLease, type AurotroneStateLeaseContext } from "./aurotrone-state-lease.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const roots = useAgentDatabaseDirectories(() => {
   vi.restoreAllMocks();
@@ -43,8 +43,8 @@ function fixture() {
     INSERT INTO cache_entries (scope,key,value_json,expires_at,updated_at)
       VALUES ('maintenance','retained','{"retained":true}',100,1);
   `);
-  closeOAgentDatabasesForTest();
-  const state = openOStateDatabase({ env });
+  closeAurotroneAgentDatabasesForTest();
+  const state = openAurotroneStateDatabase({ env });
   return {
     env,
     options,
@@ -106,7 +106,7 @@ describe("asynchronous agent database maintenance admission", () => {
     await withMaintenance({ env: f.env, schemaPolicy: "existing" }, async (maintenance) => {
       writeExistingState(
         ({ db }) => {
-          const reads = vi.spyOn(stateReads, "withOStateDatabaseReadOnly");
+          const reads = vi.spyOn(stateReads, "withAurotroneStateDatabaseReadOnly");
           try {
             maintenance.assertOwnedInTransaction(db);
             expect(reads).not.toHaveBeenCalled();
@@ -133,8 +133,8 @@ describe("asynchronous agent database maintenance admission", () => {
     let native: DatabaseSync | undefined;
     observeWritableOpen(f.options.pathname, (database) => (native = database));
     try {
-      await withOStateLease(leaseOptions(f.env), (maintenance) =>
-        withMaintenanceAuthority(maintenance, resolveOStateSqlitePath(f.env), async () => {
+      await withAurotroneStateLease(leaseOptions(f.env), (maintenance) =>
+        withMaintenanceAuthority(maintenance, resolveAurotroneStateSqlitePath(f.env), async () => {
           expect(() => f.prepare().claim()).toThrow(/maintenance is in progress/);
           expect(() =>
             openAgentDb(
@@ -160,7 +160,7 @@ describe("asynchronous agent database maintenance admission", () => {
     async (scope) => {
       const f = fixture();
       const scan = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
-      const reject = async (maintenance: OStateLeaseContext) => {
+      const reject = async (maintenance: AurotroneStateLeaseContext) => {
         const open = vi.spyOn(sqlite, "openNodeSqliteDatabase");
         await expect(migrateAgentDb(f.options, maintenance)).rejects.toThrow(
           "Agent database migration requires stopped-writer maintenance; stop active agents and run aurotrone doctor --fix.",
@@ -175,7 +175,7 @@ describe("asynchronous agent database maintenance admission", () => {
       } else if (scope === "copied") {
         await withMaintenance({ env: f.env }, (maintenance) => reject({ ...maintenance }));
       } else {
-        const ready = createDeferred<OStateLeaseContext>();
+        const ready = createDeferred<AurotroneStateLeaseContext>();
         const release = createDeferred();
         const running = withMaintenance({ env: f.env }, async (maintenance) => {
           ready.resolve(maintenance);
@@ -199,12 +199,12 @@ it.each(["quick", "full", "unspecified", "no-scope"] as const)(
   "applies %s integrity coverage when draining a real maintenance lease",
   async (mode) => {
     const { env, options, state } = fixture();
-    const leaseId = claimOAgentDatabaseLease({
+    const leaseId = claimAurotroneAgentDatabaseLease({
       agentId: options.agentId,
       path: options.pathname,
       env,
     });
-    await withOStateLease(
+    await withAurotroneStateLease(
       {
         ...leaseOptions(env),
         leaseMs: 30_000,
@@ -215,7 +215,7 @@ it.each(["quick", "full", "unspecified", "no-scope"] as const)(
           const scope =
             mode === "no-scope"
               ? undefined
-              : createODatabaseMaintenanceScope({
+              : createAurotroneDatabaseMaintenanceScope({
                   sqliteIntegrityCheck: mode === "unspecified" ? undefined : mode,
                   assertDatabaseAccess: (pathname) => expect(pathname).toBe(state.path),
                 });

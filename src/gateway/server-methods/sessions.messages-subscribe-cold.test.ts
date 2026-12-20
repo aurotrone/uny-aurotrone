@@ -9,7 +9,7 @@ import {
   historicalId,
   maintenanceConfig,
 } from "../../config/sessions/session-cold-storage.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -19,9 +19,9 @@ import { sessionSubscriptionHandlers } from "./sessions-subscriptions.js";
 import type { RespondFn } from "./types.js";
 
 it("serves initial subscription history without restoring the cold transcript", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await createSessionColdStorageFixture(
-      path.join(state.agentDir(), "o-agent.sqlite"),
+      path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     );
     const cfg = maintenanceConfig(fixture.scope.storePath);
     await state.writeConfig(cfg);

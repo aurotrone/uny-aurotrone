@@ -19,8 +19,8 @@ const partial = (value: Record<string, unknown>) => expect.objectContaining(valu
 function expectIncludes(actual: unknown, ...entries: Record<string, unknown>[]) {
   expect(actual).toEqual(expect.arrayContaining(entries.map((entry) => partial(entry))));
 }
-const agentSource = "oc://o.config/agents/entries/guest";
-const execSource = "oc://o.config/agents/entries/reviewer/tools/exec";
+const agentSource = "oc://aurotrone.config/agents/entries/guest";
+const execSource = "oc://aurotrone.config/agents/entries/reviewer/tools/exec";
 function execEntry(kind: "Security" | "Ask", value: string, source: string, explicit?: true) {
   return {
     id: `reviewer-exec-${kind.toLowerCase()}`,
@@ -49,11 +49,11 @@ describe("configured agent scanning", () => {
   it.each([
     {
       agents: { entries: { malformed: null, guest: { sandbox: { mode: "all" } } } },
-      source: "oc://o.config/agents/entries/guest/sandbox/mode",
+      source: "oc://aurotrone.config/agents/entries/guest/sandbox/mode",
     },
     {
       agents: { list: [null, { id: "guest", sandbox: { mode: "all" } }] },
-      source: "oc://o.config/agents/list/#1/sandbox/mode",
+      source: "oc://aurotrone.config/agents/list/#1/sandbox/mode",
     },
   ])(
     "ignores malformed agents without renumbering their sources ($source)",
@@ -113,12 +113,12 @@ describe("configured agent scanning", () => {
       scope: "agent",
       agentId: "legacy",
       value: "all",
-      source: "oc://o.config/agents/list/#0/sandbox/mode",
+      source: "oc://aurotrone.config/agents/list/#0/sandbox/mode",
     });
     expect(evidence.modelRefs).toContainEqual(
       partial({
         ref: "openai/gpt-5.6-luna",
-        source: 'oc://o.config/agents/list/#0/models/"openai/gpt-5.6-luna"',
+        source: 'oc://aurotrone.config/agents/list/#0/models/"openai/gpt-5.6-luna"',
       }),
     );
   });
@@ -185,7 +185,7 @@ it("keeps scanning later agents after a disabled sandbox browser", () => {
       agentId: "beta",
       kind: "containerNetwork",
       networkSurface: "browser",
-      value: "o-sandbox-browser",
+      value: "aurotrone-sandbox-browser",
     },
   );
 });
@@ -210,7 +210,7 @@ describe("scanPolicyToolPosture", () => {
 
     expectIncludes(
       evidence,
-      execEntry("Security", "allowlist", "oc://o.config/tools/exec/mode"),
+      execEntry("Security", "allowlist", "oc://aurotrone.config/tools/exec/mode"),
       execEntry("Ask", "always", `${execSource}/ask`),
     );
   });
@@ -230,7 +230,7 @@ it("ignores reserved channel config namespaces", () => {
       enabled: true,
       id: "telegram",
       provider: "telegram",
-      source: "oc://o.config/channels/telegram",
+      source: "oc://aurotrone.config/channels/telegram",
     },
   ]);
 });
@@ -313,7 +313,7 @@ describe("scanPolicyExecApprovals", () => {
   it("scans redacted exec approvals posture and allowlist metadata", () => {
     const evidence = scanPolicyExecApprovals({
       version: 1,
-      socket: { path: "/tmp/o.sock", token: "secret-token" },
+      socket: { path: "/tmp/aurotrone.sock", token: "secret-token" },
       defaults: { security: "full", ask: "off", askFallback: "full", autoAllowSkills: true },
       agents: {
         sebby: {

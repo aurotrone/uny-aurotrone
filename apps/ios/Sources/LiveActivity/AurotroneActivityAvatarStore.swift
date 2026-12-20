@@ -3,7 +3,7 @@ import UIKit
 
 /// The agent's avatar for the Live Activity. ActivityKit carries no images, so the app writes a small
 /// copy into the app group container and the widget reads it by file name.
-struct OActivityAvatarStore {
+struct AurotroneActivityAvatarStore {
     private let avatarDirectory: URL?
     private let fileManager: FileManager
     private var directoryIsWithinLimit = false
@@ -17,7 +17,7 @@ struct OActivityAvatarStore {
     static let pixelSize: CGFloat = 84
 
     static var directory: URL? {
-        guard let group = Bundle.main.object(forInfoDictionaryKey: "OAppGroupIdentifier") as? String,
+        guard let group = Bundle.main.object(forInfoDictionaryKey: "AurotroneAppGroupIdentifier") as? String,
               !group.isEmpty,
               let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
         else { return nil }

@@ -23,14 +23,14 @@ import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.j
 import { retainCommandProcessCleanup } from "../../process/exec-spawn.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  getODatabaseMaintenanceScope,
-  runOutsideODatabaseMaintenanceScope,
-} from "../../state/o-state-db-async-lifecycle.js";
+  getAurotroneDatabaseMaintenanceScope,
+  runOutsideAurotroneDatabaseMaintenanceScope,
+} from "../../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import { createUpdateCommandFailureResult } from "./update-command-result.js";
 import { completeSourceUpdateRuntime } from "./update-command-runtime.js";
@@ -112,7 +112,7 @@ async function withRuntimePublicationFixture(
       root,
       env,
       service,
-      databasePath: resolveOStateSqlitePath(env),
+      databasePath: resolveAurotroneStateSqlitePath(env),
       publish: createPublication(root, env),
     });
     for (const mutation of [service.stop, service.start, service.restart, service.install]) {
@@ -248,7 +248,7 @@ export function prepareBundledPluginRuntime() {
         lock.mockResolvedValue(undefined);
       });
       const readExpiry = () => {
-        const value = openOStateDatabase({ env })
+        const value = openAurotroneStateDatabase({ env })
           .db.prepare(
             "SELECT expires_at FROM state_leases WHERE scope = 'core:plugin-lifecycle' AND lease_key = 'global'",
           )
@@ -274,11 +274,11 @@ export function prepareBundledPluginRuntime() {
             const writeFile = fs.writeFile;
             vi.spyOn(fs, "writeFile").mockImplementation(async (...args) => {
               if (args[0] === artifact && args[1] === "candidate") {
-                const maintenance = getODatabaseMaintenanceScope();
+                const maintenance = getAurotroneDatabaseMaintenanceScope();
                 expect(maintenance).toBeDefined();
                 maintenance?.assertDatabaseAccess(lease.databasePath);
-                runOutsideODatabaseMaintenanceScope(() => {
-                  expect(() => openOStateDatabase({ env })).toThrow(
+                runOutsideAurotroneDatabaseMaintenanceScope(() => {
+                  expect(() => openAurotroneStateDatabase({ env })).toThrow(
                     "without an active schema lease or maintenance scope",
                   );
                 });
@@ -292,7 +292,7 @@ export function prepareBundledPluginRuntime() {
               timeoutMs: 1_000,
               beforePublication: park,
             });
-            expect(getODatabaseMaintenanceScope()).toBeUndefined();
+            expect(getAurotroneDatabaseMaintenanceScope()).toBeUndefined();
             assertRenewedWhileBlocked();
             return result;
           }),
@@ -307,7 +307,7 @@ export function prepareBundledPluginRuntime() {
           expect(lock).not.toHaveBeenCalled();
         }
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
     }),
 );
@@ -346,7 +346,7 @@ it("holds the source-completion lease until accepted command cleanup settles", (
     } finally {
       releaseCleanup.resolve();
       await completion;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
     await expect(
       withPluginLifecycleLease({ env, waitMs: 0 }, async () => "acquired"),
@@ -547,7 +547,7 @@ it.each([
     vi.spyOn(serviceFiles, "scanSystemdDir").mockImplementation((params) =>
       params.dir === directory ? scan(params) : Promise.resolve([]),
     );
-    const unit = "o-gateway-sibling.service";
+    const unit = "aurotrone-gateway-sibling.service";
     const discoverSibling = () =>
       fs.writeFile(
         path.join(directory, unit),
@@ -722,7 +722,7 @@ it("holds native and Gateway exclusion through publication rollback and closes i
 
 it("settles cleanup writes and releases publication custody after disposal fails", () =>
   withRuntimePublicationFixture(async ({ env, databasePath, publish }) => {
-    openOStateDatabase({ env });
+    openAurotroneStateDatabase({ env });
     const entered = createDeferredCore();
     const resume = createDeferredCore();
     const cleanupFailure = new Error("publication resource disposal failed");
@@ -730,7 +730,7 @@ it("settles cleanup writes and releases publication custody after disposal fails
     let settled = false;
     let observedError: unknown;
     const publication = publish(async () => {
-      const maintenance = getODatabaseMaintenanceScope();
+      const maintenance = getAurotroneDatabaseMaintenanceScope();
       if (!maintenance) {
         throw new Error("Expected publication maintenance authority");
       }
@@ -738,7 +738,7 @@ it("settles cleanup writes and releases publication custody after disposal fails
         accepted = maintenance.run(async () => {
           entered.resolve();
           await resume.promise;
-          openOStateDatabase({ env })
+          openAurotroneStateDatabase({ env })
             .db.prepare(
               "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('publication-cleanup-proof', 'true', 1)",
             )
@@ -771,7 +771,7 @@ it("settles cleanup writes and releases publication custody after disposal fails
       expect(next).not.toBeNull();
       next?.release();
       expect(
-        openOStateDatabase({ env })
+        openAurotroneStateDatabase({ env })
           .db.prepare(
             "SELECT value_json FROM config_machine_state WHERE state_key = 'publication-cleanup-proof'",
           )
@@ -780,6 +780,6 @@ it("settles cleanup writes and releases publication custody after disposal fails
     } finally {
       resume.resolve();
       await publication;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   }));

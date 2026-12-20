@@ -4,9 +4,9 @@ import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
 import {
   readExistingAgentSchemaMeta,
   type ExistingAgentSchemaMeta,
-} from "../state/o-agent-db-metadata.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
-import { readStateSchemaMinReader } from "../state/o-state-db-schema-version.js";
+} from "../state/aurotrone-agent-db-metadata.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { readStateSchemaMinReader } from "../state/aurotrone-state-db-schema-version.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { setSqliteBusyTimeout } from "./sqlite-busy-timeout.js";
 import { runWithSqliteCleanup } from "./sqlite-lifecycle-errors.js";

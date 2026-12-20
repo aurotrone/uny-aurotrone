@@ -2,16 +2,16 @@ import {
   resolveOutboundSendDep,
   sanitizeForPlainText,
   type OutboundSendDeps,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   attachChannelToResult,
   createAttachedChannelResultAdapter,
   type ChannelOutboundAdapter,
-} from "o/plugin-sdk/channel-send-result";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/channel-send-result";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
 import { resolveTelegramInlineButtons, type TelegramInlineButtons } from "./button-types.js";
 import { TELEGRAM_MAX_CAPTION_LENGTH, telegramCaptionDeliveryMetadata } from "./caption.js";
 import {

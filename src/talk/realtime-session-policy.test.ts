@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isRealtimeVoiceWakeNameRequired as wakeNameRequired,
   resolveRealtimeVoiceBargeIn as bargeIn,
@@ -10,7 +10,7 @@ import {
 
 const cfg = {
   agents: { entries: { "agent-1": { name: "Aurobot", identity: { name: "Auro" } } } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 function resolve(overrides: Partial<Parameters<typeof resolveRealtimeVoiceSessionPolicy>[0]> = {}) {
   return resolveRealtimeVoiceSessionPolicy({

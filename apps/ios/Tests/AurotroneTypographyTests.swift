@@ -4,22 +4,22 @@ import SwiftUI
 import Testing
 import UIKit
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-struct OTypographyTests {
+struct AurotroneTypographyTests {
     @Test func `group header controls use branded typography`() throws {
         let source = try String(contentsOf: Self.sourceURL("Design/CommandSessionGroupHeader.swift"), encoding: .utf8)
         // The fold control is the shared section header, the same one as Needs you, Working, Pinned and Recent.
         let header = try String(contentsOf: Self.sourceURL("Design/SessionSectionHeader.swift"), encoding: .utf8)
         #expect(source.contains("SessionSectionHeader("))
-        #expect(header.contains(".font(OType.captionMedium)"))
-        #expect(source.contains(".font(OType.subhead)"))
-        #expect(source.contains(".font(OType.body)"))
+        #expect(header.contains(".font(AurotroneType.captionMedium)"))
+        #expect(source.contains(".font(AurotroneType.subhead)"))
+        #expect(source.contains(".font(AurotroneType.body)"))
         #expect(!source.contains(".font(."))
     }
 
     @Test func `bundled fonts load from app bundle`() {
-        for name in OType.registeredPostScriptNames {
+        for name in AurotroneType.registeredPostScriptNames {
             #expect(UIFont(name: name, size: 12) != nil, "Missing bundled font: \(name)")
         }
     }
@@ -60,10 +60,10 @@ struct OTypographyTests {
     }
 
     @Test func `activity widget registers bundled branded fonts`() throws {
-        // The widget has no test host; the Watch loads these fonts in OWatchTests.
+        // The widget has no test host; the Watch loads these fonts in AurotroneWatchTests.
         let project = try String(contentsOf: Self.projectYmlURL(), encoding: .utf8)
         let plist = try String(contentsOf: Self.activityWidgetInfoPlistURL(), encoding: .utf8)
-        let target = try Self.extract(project, from: "  OActivityWidget:", to: "  OWatchApp:")
+        let target = try Self.extract(project, from: "  AurotroneActivityWidget:", to: "  AurotroneWatchApp:")
 
         #expect(target.contains("- path: Sources/Fonts"))
         #expect(target.contains("UIAppFonts:"))
@@ -85,14 +85,14 @@ struct OTypographyTests {
 
     @MainActor
     @Test func `Dynamic Type refresh applies the clamped branded font to search fields`() throws {
-        defer { OType.installUIKitAppearance() }
+        defer { AurotroneType.installUIKitAppearance() }
         let window = UIWindow()
         let searchField = UISearchTextField()
         window.addSubview(searchField)
         searchField.font = .systemFont(ofSize: 17)
 
         UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge).performAsCurrent {
-            OType.refreshUIKitAppearance(in: [window])
+            AurotroneType.refreshUIKitAppearance(in: [window])
         }
 
         let font = try #require(searchField.font)
@@ -102,7 +102,7 @@ struct OTypographyTests {
 
     @MainActor
     @Test func `UIKit appearance applies branded fonts across variable font roles`() throws {
-        defer { OType.installUIKitAppearance() }
+        defer { AurotroneType.installUIKitAppearance() }
         let window = UIWindow()
         let navigationBar = UINavigationBar()
         let tabBar = UITabBar()
@@ -111,7 +111,7 @@ struct OTypographyTests {
         window.addSubview(navigationBar)
         window.addSubview(tabBar)
         UITraitCollection(preferredContentSizeCategory: .large).performAsCurrent {
-            OType.refreshUIKitAppearance(in: [window])
+            AurotroneType.refreshUIKitAppearance(in: [window])
         }
 
         let inline = try #require(navigationBar.titleTextAttributes?[.font] as? UIFont)
@@ -135,7 +135,7 @@ struct OTypographyTests {
 
     @Test func `Settings roles resolve to branded fonts`() throws {
         // `SettingsType` is the only font alias the scanner trusts by name, so audit its producer:
-        // every role must return an `OType` font and nothing else.
+        // every role must return an `AurotroneType` font and nothing else.
         let source = try String(
             contentsOf: Self.iosRootURL().appendingPathComponent("Sources/Design/SettingsProTabSupport.swift"),
             encoding: .utf8)
@@ -147,7 +147,7 @@ struct OTypographyTests {
                 .components(separatedBy: "{").dropFirst().first?
                 .components(separatedBy: "}").first?
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            #expect(returned.hasPrefix("OType."), Comment(rawValue: "SettingsType role returns \(returned)"))
+            #expect(returned.hasPrefix("AurotroneType."), Comment(rawValue: "SettingsType role returns \(returned)"))
         }
     }
 
@@ -177,7 +177,7 @@ struct OTypographyTests {
         Text("Inherited")
         Text("Branded")
             .padding()
-            .font(OType.body)
+            .font(AurotroneType.body)
         Text("System")
             .padding()
             .font(.body)
@@ -191,7 +191,7 @@ struct OTypographyTests {
             .background { Color.clear }
             .font(.caption)
         Text("Later override")
-            .font(OType.body)
+            .font(AurotroneType.body)
             .font(.title)
         NavigationStack {
             Text("Custom boundary")
@@ -239,7 +239,7 @@ struct OTypographyTests {
     }
 
     @Test func `weighted prose font audit rejects system fonts and shadowed bindings`() {
-        let path = "apps/shared/OKit/Sources/OChatUI/ChatMarkdownBlockViews.swift"
+        let path = "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatMarkdownBlockViews.swift"
         let source = """
         struct ChatMarkdownTableView: View {
             private func cell(_ title: String, isHeader: Bool) -> some View {
@@ -299,7 +299,7 @@ struct OTypographyTests {
     }
 
     private static func activityWidgetTypographySourceURL() -> URL {
-        self.iosRootURL().appendingPathComponent("ActivityWidget/OActivityTypography.swift")
+        self.iosRootURL().appendingPathComponent("ActivityWidget/AurotroneActivityTypography.swift")
     }
 
     private static func sourceURL(_ relativePath: String) -> URL {
@@ -313,7 +313,7 @@ struct OTypographyTests {
             self.iosRootURL().appendingPathComponent("WatchApp/Sources"),
             self.iosRootURL()
                 .deletingLastPathComponent()
-                .appendingPathComponent("shared/OKit/Sources/OChatUI"),
+                .appendingPathComponent("shared/AurotroneKit/Sources/AurotroneChatUI"),
         ]
         return roots.flatMap { root -> [URL] in
             guard let enumerator = FileManager.default.enumerator(
@@ -337,9 +337,9 @@ struct OTypographyTests {
 
     private static func unbrandedTextCallOffenders(in source: String, relativePath: String) -> [String] {
         let fontTokens = [
-            "OType",
-            "OActivityType",
-            "OChatTypography",
+            "AurotroneType",
+            "AurotroneActivityType",
+            "AurotroneChatTypography",
             "WatchAuroType",
             // Settings roles; `Settings roles resolve to branded fonts` audits their producer.
             "SettingsType.",
@@ -627,15 +627,15 @@ struct OTypographyTests {
         offset: Int) -> Bool
     {
         switch relativePath {
-        case "apps/ios/Sources/Design/OProComponents.swift":
+        case "apps/ios/Sources/Design/AurotroneProComponents.swift":
             fontCall.contains(".font(self.titleFont)") ||
                 fontCall.contains(".font(self.subtitleFont)")
-        case "apps/shared/OKit/Sources/OChatUI/ChatMarkdownRenderer.swift":
+        case "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatMarkdownRenderer.swift":
             // Qualified values are composed here, then styled at the prose render boundary.
             fontCall.contains(".font(self.font)") || fontCall.contains(".font(font)")
-        case "apps/shared/OKit/Sources/OChatUI/ChatMarkdownBlockViews.swift":
+        case "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatMarkdownBlockViews.swift":
             self.isMarkdownTableCellFont(fontCall, in: code, at: offset)
-        case "apps/shared/OKit/Sources/OChatUI/ChatSessionManagementViews.swift":
+        case "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatSessionManagementViews.swift":
             self.hasBrandedFormFont(code) &&
                 [".font(self.formFont)", ".font(self.formFont.weight(.medium))"].contains(fontCall)
         default:
@@ -668,7 +668,7 @@ struct OTypographyTests {
     }
 }
 
-extension OTypographyTests {
+extension AurotroneTypographyTests {
     @Test func `font boundary scanner excludes only whole macOS files`() {
         let font = "Text(title).font(.body)"
         let cases: [(String, Bool)] = [
@@ -695,13 +695,13 @@ extension OTypographyTests {
     }
 
     @Test func `form font alias requires its audited branded definition`() {
-        let path = "apps/shared/OKit/Sources/OChatUI/ChatSessionManagementViews.swift"
+        let path = "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatSessionManagementViews.swift"
         let source = """
         private var formFont: Font {
             #if os(macOS)
-            OChatTypography.body(size: 13, weight: .regular, relativeTo: .body)
+            AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body)
             #else
-            OChatTypography.body
+            AurotroneChatTypography.body
             #endif
         }
         Text(title).font(self.formFont)
@@ -710,8 +710,8 @@ extension OTypographyTests {
         #expect(Self.unbrandedTextCallOffenders(in: source, relativePath: path).isEmpty)
         #expect(Self.unbrandedTextCallOffenders(in: source, relativePath: "Sample.swift").count == 2)
         for altered in [
-            source.replacingOccurrences(of: "OChatTypography.body", with: "Font.system"),
-            source.replacingOccurrences(of: "#else\n    OChatTypography.body", with: "#else\n    .body"),
+            source.replacingOccurrences(of: "AurotroneChatTypography.body", with: "Font.system"),
+            source.replacingOccurrences(of: "#else\n    AurotroneChatTypography.body", with: "#else\n    .body"),
             source.replacingOccurrences(of: "private var formFont", with: "private var anotherFont"),
         ] {
             #expect(Self.unbrandedTextCallOffenders(in: altered, relativePath: path).count == 2)
@@ -736,8 +736,8 @@ extension OTypographyTests {
         guard let source = String(bytes: code, encoding: .utf8) else { return false }
         let compact = source.filter { !$0.isWhitespace }
         let definition = "privatevarformFont:Font{#ifos(macOS)" +
-            "OChatTypography.body(size:13,weight:.regular,relativeTo:.body)" +
-            "#elseOChatTypography.body#endif}"
+            "AurotroneChatTypography.body(size:13,weight:.regular,relativeTo:.body)" +
+            "#elseAurotroneChatTypography.body#endif}"
         // Any additional unqualified occurrence may declare another producer; keep uncertain source audited.
         let withoutUses = compact.replacingOccurrences(of: "self.formFont", with: "")
         return withoutUses.components(separatedBy: "formFont").count == 2 && compact.contains(definition)

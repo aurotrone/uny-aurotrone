@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as config from "o/plugin-sdk/runtime-config-snapshot";
+import * as config from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it } from "vitest";
 import {
   appendTranscriptMessage,
   deleteSessionEntryLifecycle,
   upsertSessionEntryCore,
 } from "../../../../src/config/sessions/session-accessor.js";
-import * as agentDb from "../../../../src/state/o-agent-db.js";
-import { withOTestState } from "../../../../src/test-utils/o-test-state.js";
+import * as agentDb from "../../../../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
 import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { buildSessionEntry, listSessionTranscriptCorpusEntriesForAgent } from "./session-files.js";
 
 describe("session archive identity", () => {
   it("classifies canonical archives after owner writes without caller-thread SQLite", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await config.captureRuntimeConfigAsyncReader()();
       const sessionsDir = state.sessionsDir();
       const sessionId = "classified-archive";
@@ -56,7 +56,7 @@ describe("session archive identity", () => {
   });
 
   it("keeps registered archives from a shared custom store", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = path.join(state.root, "custom", "shared.sqlite");
       const sessionId = `oversized-${"x".repeat(300)}`;
       const sessionKey = "agent:main:chat:archived-custom";
@@ -74,8 +74,8 @@ describe("session archive identity", () => {
         archiveTranscript: true,
         target: { canonicalKey: sessionKey, storeKeys: [sessionKey] },
       });
-      await agentDb.closeOAgentDatabasesAsync(state.root);
-      agentDb.closeOAgentDatabasesForTest();
+      await agentDb.closeAurotroneAgentDatabasesAsync(state.root);
+      agentDb.closeAurotroneAgentDatabasesForTest();
 
       const archivedPath = deleted.archivedTranscripts[0]?.archivedPath;
       expect(archivedPath).toEqual(expect.any(String));

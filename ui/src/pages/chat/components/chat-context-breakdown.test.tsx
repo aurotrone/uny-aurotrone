@@ -304,7 +304,7 @@ it("reports only the current manual refresh failure after reconnect", async () =
     flush();
     expect(notify).not.toHaveBeenCalled();
     const retry = view.container.querySelector<HTMLButtonElement>(
-      "o-panel-empty-state button",
+      "aurotrone-panel-empty-state button",
     )!;
     expect(retry.textContent).toBe("Retry");
     retry.click();
@@ -490,9 +490,9 @@ it.each([
     await view.ready;
     flush();
     expect(view.container.textContent).toContain(message);
-    expect(view.container.querySelector("o-panel-empty-state")).not.toBeNull();
+    expect(view.container.querySelector("aurotrone-panel-empty-state")).not.toBeNull();
     const button = view.container.querySelector<HTMLButtonElement>(
-      "o-panel-empty-state button",
+      "aurotrone-panel-empty-state button",
     );
     expect(button?.textContent === "Retry").toBe(retry);
   } finally {
@@ -580,7 +580,7 @@ it("retains measured rows when older steps with reused call IDs are prepended", 
   const step = (path: string, delta: number, identity?: { id: string } | { seq: number }) => [
     {
       role: "assistant",
-      __o: identity,
+      __aurotrone: identity,
       content: [{ type: "toolCall", id: "reused", name: "read", arguments: { path } }],
       usage: promptUsage(100),
     },
@@ -678,18 +678,18 @@ it.each([
       ...(source !== "held ID-only" && { seq: rawSeq }),
       ...(source === "archived" && { transcriptPosition: { source: "archive-snapshot", rawSeq } }),
     });
-    const user = { role: "user", content: "Check.", __o: meta(1) };
+    const user = { role: "user", content: "Check.", __aurotrone: meta(1) };
     const step = (path: string, seq: number, growth: number) => [
       {
         role: "assistant",
         id: "shared-surface-id",
-        __o: meta(seq),
+        __aurotrone: meta(seq),
         content: [{ type: "toolCall", id: "reused", name: "read", arguments: { path } }],
         usage: promptUsage(100),
       },
       {
         role: "assistant",
-        __o: meta(seq + 1),
+        __aurotrone: meta(seq + 1),
         content: [{ type: "text", text: "done" }],
         usage: promptUsage(100 + growth),
       },
@@ -732,14 +732,14 @@ it.each([
       if (source === "archived") {
         const hydrated = structuredClone(expanded);
         for (const message of hydrated) {
-          Object.assign(message["__o"], { id: "shared-entry-id" });
+          Object.assign(message["__aurotrone"], { id: "shared-entry-id" });
         }
         setMessages([user, ...hydrated]);
         flush();
         expect(rows()).toHaveLength(after.length);
         expect(rows().every((row, i) => row === after[i])).toBe(true);
       }
-      setMessages((held) => [...held, { ...user, __o: meta(10) }]);
+      setMessages((held) => [...held, { ...user, __aurotrone: meta(10) }]);
       flush();
       expect(
         view.container.querySelector(

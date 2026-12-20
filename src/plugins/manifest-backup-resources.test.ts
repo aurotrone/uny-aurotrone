@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
-import { discoverOPlugins } from "./discovery.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { discoverAurotronePlugins } from "./discovery.js";
 import {
   resolveActivatedPluginBackupInventory,
   resolveRetainedPluginResources,
@@ -42,7 +42,7 @@ function createPluginFixture(
   const stateDir = path.join(root, "state");
   fs.mkdirSync(stateDir, { recursive: true });
   writeFiles(pluginRoot, {
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id,
       configSchema: { type: "object", additionalProperties: false },
       backupResources,
@@ -62,7 +62,7 @@ function createPluginFixture(
     workspaceDir,
     env,
     stateDir,
-    inventory: (plugins: NonNullable<OConfig["plugins"]>, workspaceDirs?: string[]) =>
+    inventory: (plugins: NonNullable<AurotroneConfig["plugins"]>, workspaceDirs?: string[]) =>
       resolveActivatedPluginBackupInventory({
         config: {
           plugins: {
@@ -91,7 +91,7 @@ describe("plugin manifest backup resources", () => {
       plugins: { enabled: false, load: { paths: [first.pluginRoot, second.pluginRoot] } },
     };
     const options = { config, env: first.env, stateDir: first.stateDir };
-    const discovery = discoverOPlugins({
+    const discovery = discoverAurotronePlugins({
       ...options,
       extraPaths: config.plugins.load.paths,
       installRecords: {},
@@ -110,7 +110,7 @@ describe("plugin manifest backup resources", () => {
     (kind) => {
       const fixture = createPluginFixture([resource()]);
       fs.unlinkSync(path.join(fixture.pluginRoot, "index.ts"));
-      const manifest = path.join(fixture.pluginRoot, "o.plugin.json");
+      const manifest = path.join(fixture.pluginRoot, "aurotrone.plugin.json");
       if (kind === "missing") {
         fs.unlinkSync(manifest);
       } else {
@@ -136,7 +136,7 @@ describe("plugin manifest backup resources", () => {
     );
     const env = { ...fixture.env, AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.5.27" };
     const config = { plugins: { load: { paths: [fixture.pluginRoot] } } };
-    const discovery = discoverOPlugins({ env, extraPaths: config.plugins.load.paths });
+    const discovery = discoverAurotronePlugins({ env, extraPaths: config.plugins.load.paths });
     expect(discovery.candidates).toEqual([]);
     expect(discovery.diagnostics).toContainEqual(
       expect.objectContaining({

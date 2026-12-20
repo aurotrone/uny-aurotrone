@@ -12,7 +12,7 @@ import type {
 } from "../../agents/workspace-filesystem.types.js";
 import { executeWorkspaceFilesystemOperation } from "../../agents/workspace-filesystem.worker.js";
 import { resetConfigRuntimeState } from "../../config/config.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type {
   FsSafeStoreCommand,
   FsSafeStoreReply,
@@ -30,7 +30,7 @@ describe("ensureDevGatewayConfig integration", () => {
   let workspace: string;
   let devWorkspace: string;
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "o-dev-config-integration-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-dev-config-integration-"));
     const stateDir = path.join(root, "state");
     configPath = path.join(stateDir, "aurotrone.json");
     workspace = path.join(root, "workspace");
@@ -50,7 +50,7 @@ describe("ensureDevGatewayConfig integration", () => {
 
   it("writes the dedicated dev roster into a fresh state directory", async () => {
     await ensureDevGatewayConfig({});
-    const config = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+    const config = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
     expect(config.gateway).toEqual({ mode: "local", bind: "loopback" });
     expect(config.agents?.defaults).toMatchObject({
       workspace: `${workspace}-dev`,

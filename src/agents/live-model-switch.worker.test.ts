@@ -11,8 +11,8 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
   clearLiveModelSwitchPending,
@@ -28,7 +28,7 @@ function modelGuardFixture() {
   onTestFinished(() => warnings.cleanup());
   const scope = {
     agentId: "main",
-    storePath: openOAgentDatabase({ agentId: "main" }).path,
+    storePath: openAurotroneAgentDatabase({ agentId: "main" }).path,
     sessionKey: "agent:main:model-guard",
   };
   replaceSessionEntrySync(scope, { sessionId: "model-guard-session", updatedAt: 1 });
@@ -36,7 +36,7 @@ function modelGuardFixture() {
 }
 
 describe("live model switch worker persistence", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-model-switch-worker-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-model-switch-worker-");
   const selection = { provider: "openai", model: "gpt-5.4" };
   const initialSelection = {
     sessionId: "model-switch",
@@ -208,7 +208,7 @@ describe("live model switch worker persistence", () => {
 });
 
 it("propagates model-guard read cancellation instead of treating it as missing metadata", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { scope, warnings } = modelGuardFixture();
     const controller = new AbortController();
     const reason = new Error("model read owner cancelled");
@@ -228,7 +228,7 @@ it("propagates model-guard read cancellation instead of treating it as missing m
 });
 
 it("warns when model rollback preparation fails, not when its marker is absent", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { scope, warnings } = modelGuardFixture();
     const prepare = (sessionKey: string) =>
       createAgentPatchedSessionModelRunGuard({ ...scope, sessionKey, cfg: {} });

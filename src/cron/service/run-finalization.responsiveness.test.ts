@@ -11,9 +11,9 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import { StateDatabaseAccessError } from "../../infra/gateway-state-owner-errors.js";
 import type { SqliteWorkerRequest } from "../../infra/sqlite-worker-contract.js";
 import { wrapSqliteWorkerError } from "../../infra/sqlite-worker-error.js";
-import { withExistingOStateDatabaseReadOnly } from "../../state/o-state-db-readonly.js";
-import * as workerStore from "../../state/o-state-worker-store.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
+import * as workerStore from "../../state/aurotrone-state-worker-store.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { holdStateDatabaseWriteTransaction } from "../../test-utils/state-database-contention.js";
 import { readCronRunHistoryPageForTests } from "../run-history.test-support.js";
 import { loadCronStore, saveCronStore } from "../store.js";
@@ -65,7 +65,7 @@ async function whileContended<T>(
 }
 
 it("services Gateway events and settles the original run after writer contention", async () => {
-  await withOTestState({ label: "cron-finalization-contention" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-finalization-contention" }, async (fixture) => {
     const now = Date.now();
     const storePath = fixture.statePath("cron", "jobs.json");
     const job = createDueIsolatedJob({
@@ -85,10 +85,10 @@ it("services Gateway events and settles the original run after writer contention
     });
     await saveCronStore(storePath, { version: 1, jobs: [job] });
     await list(state);
-    const execute = workerStore.executeOStateWorker;
+    const execute = workerStore.executeAurotroneStateWorker;
     let observed = 0;
     const mutation = vi
-      .spyOn(workerStore, "executeOStateWorker")
+      .spyOn(workerStore, "executeAurotroneStateWorker")
       .mockImplementation((context, command) => {
         if (command.type !== "cron.finalizeRuns") {
           return execute(context, command);
@@ -132,7 +132,7 @@ it.each([
     }),
   },
 ])("settles the original run after $failure", async ({ error }) => {
-  await withOTestState({ label: "cron-finalization-retry" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-finalization-retry" }, async (fixture) => {
     let now = Date.now();
     const storePath = fixture.statePath("cron", "jobs.json");
     const job = createDueIsolatedJob({
@@ -153,10 +153,10 @@ it.each([
     });
     await saveCronStore(storePath, { version: 1, jobs: [job] });
     await list(state);
-    const execute = workerStore.executeOStateWorker;
+    const execute = workerStore.executeAurotroneStateWorker;
     let observed = 0;
     const mutation = vi
-      .spyOn(workerStore, "executeOStateWorker")
+      .spyOn(workerStore, "executeAurotroneStateWorker")
       .mockImplementation((context, command) => {
         if (command.type === "cron.finalizeRuns" && ++observed === 1) {
           return Promise.reject(error);
@@ -167,7 +167,7 @@ it.each([
       const runId = "original";
       expect(await run(state, job.id, "due", { runId })).toMatchObject({ ok: true, ran: true });
       expect(
-        withExistingOStateDatabaseReadOnly(({ db }) =>
+        withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
           db.prepare("SELECT status FROM cron_run_receipts WHERE job_id = ?").all(job.id),
         ),
       ).toEqual([{ status: "ok" }]);

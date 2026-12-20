@@ -33,7 +33,7 @@ function failureManifest(
   return {
     failedAt: "2030-01-01T00:00:00.000Z",
     manifestVersion: 3,
-    AurotroneVersion: "test",
+    openAuroVersion: "test",
     runId,
     startedAt: "2030-01-01T00:00:00.000Z",
     targets: [
@@ -385,7 +385,7 @@ describe("runDoctorSessionSqlite", () => {
       const manifest = failureManifest(store, `historical-v${manifestVersion}`, {
         failureReports: { jsonPath: failureJsonPath, markdownPath: failureMarkdownPath },
         manifestVersion,
-        AurotroneVersion: "historical",
+        openAuroVersion: "historical",
       });
       fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600 });
       const authority = { assertCurrent: vi.fn() };
@@ -432,7 +432,7 @@ describe("runDoctorSessionSqlite", () => {
         claimSessionSqliteMigrationGithubIssue(
           manifestPath,
           {
-            marker: `o-report:${"c".repeat(64)}`,
+            marker: `aurotrone-report:${"c".repeat(64)}`,
             title: "regenerated process must not replace the claim",
           },
           authority,
@@ -532,7 +532,7 @@ describe("runDoctorSessionSqlite", () => {
             message,
           })),
           plannedMoves: [],
-          sqlitePath: path.join(store.tempDir, "o-agent.sqlite"),
+          sqlitePath: path.join(store.tempDir, "aurotrone-agent.sqlite"),
           storePath: store.storePath,
           validationBeforeArchive: "failed",
         })),
@@ -591,7 +591,7 @@ function writeFailedManifest(
       {
         failedAt,
         manifestVersion: 1,
-        AurotroneVersion: "test",
+        openAuroVersion: "test",
         runId: path.basename(fileName, ".json"),
         startedAt: failedAt,
         targets: [

@@ -19,7 +19,7 @@ const describeLive = isLiveTestEnabled() && openAiApiKey.length > 0 ? describe :
 
 describeLive("agent exec clean-install Code Mode with environment authentication", () => {
   it("starts without configuration and completes dependent filesystem calls", async () => {
-    const root = tempDirs.make("o-agent-exec-code-mode-live-");
+    const root = tempDirs.make("aurotrone-agent-exec-code-mode-live-");
     const home = path.join(root, "home");
     const stateDir = path.join(root, "state");
     const workspace = path.join(root, "workspace");

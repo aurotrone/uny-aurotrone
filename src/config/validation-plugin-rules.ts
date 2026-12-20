@@ -31,7 +31,7 @@ import { resolveConfigWidePluginManifestRegistry } from "./io.plugin-metadata.js
 import { materializeRuntimeConfig } from "./materialize.js";
 import { collectMcpTransportIssues } from "./mcp-config-normalize.js";
 import { projectSkillWorkshopPluginPolicy } from "./skill-workshop-plugin-migration.js";
-import type { ConfigValidationIssue, OConfig } from "./types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
 import {
   appendChannelSchemaEnumHint,
   bundledChannelIds,
@@ -63,10 +63,10 @@ export type ValidateConfigWithPluginsParams = {
   homedir?: () => string;
   pluginValidation?: "full" | "skip" | "core-only";
   semanticValidation?: "runtime" | "strict";
-  mcpTransportBaseline?: OConfig;
+  mcpTransportBaseline?: AurotroneConfig;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">;
   loadPluginMetadataSnapshot?: (
-    config: OConfig,
+    config: AurotroneConfig,
   ) => Pick<PluginMetadataSnapshot, "manifestRegistry">;
   sourceRaw?: unknown;
   preservedLegacyRootKeys?: readonly string[];
@@ -89,8 +89,8 @@ type RegistryInfo = {
 };
 
 export function validatePreparedConfigWithPlugins(
-  authoredRaw: OConfig,
-  authoredParsedConfig: OConfig,
+  authoredRaw: AurotroneConfig,
+  authoredParsedConfig: AurotroneConfig,
   opts: ValidateConfigWithPluginsParams & {
     applyDefaults: boolean;
     installedPluginRecordIds?: ReadonlySet<string>;

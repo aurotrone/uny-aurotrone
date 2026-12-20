@@ -5,13 +5,13 @@ import type { SessionProviderReview } from "../../config/sessions/provider-revie
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { performGatewaySessionReset } from "../session-reset-service.js";
 
 afterEach(() => resetPluginRuntimeStateForTest());
 
 it("lets an owner reset a session paused on a provider review", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setActivePluginRegistry(createEmptyPluginRegistry());
     const cfg = {
       agents: { entries: { main: { workspace: state.workspaceDir } } },

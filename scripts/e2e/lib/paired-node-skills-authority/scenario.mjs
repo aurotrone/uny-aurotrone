@@ -12,16 +12,16 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { stopProcessGroup } from "../stop-process-group.mjs";
 
-assert(process.argv[2], "usage: scenario.mjs <installed-o-dir> [new-artifact-dir]");
+assert(process.argv[2], "usage: scenario.mjs <installed-aurotrone-dir> [new-artifact-dir]");
 const startedAt = Date.now();
 const shutdown = new AbortController();
 const packageDir = path.resolve(process.argv[2]);
 const require = createRequire(path.join(packageDir, "package.json"));
 const { GatewayClient } = await import(
-  pathToFileURL(require.resolve("o/plugin-sdk/gateway-runtime"))
+  pathToFileURL(require.resolve("aurotrone/plugin-sdk/gateway-runtime"))
 );
 const { listDirectoryTreeStrictSync } = await import(
-  pathToFileURL(require.resolve("o/plugin-sdk/file-access-runtime"))
+  pathToFileURL(require.resolve("aurotrone/plugin-sdk/file-access-runtime"))
 );
 const JSZip = require("jszip");
 const root = process.argv[3]
@@ -71,7 +71,7 @@ function writeConfig(kind, config) {
 function start(kind, args, extra = {}) {
   const home = path.join(root, kind);
   const output = fs.openSync(path.join(root, kind + ".log"), "a");
-  const child = spawn(process.execPath, [path.join(packageDir, "o.mjs"), ...args], {
+  const child = spawn(process.execPath, [path.join(packageDir, "aurotrone.mjs"), ...args], {
     env: {
       ...process.env,
       HOME: home,
@@ -309,7 +309,7 @@ try {
     [],
   );
   assert.deepEqual(fs.readdirSync(path.join(remote, ".aurotrone/skill-installs")), []);
-  assert.deepEqual(fs.readdirSync(path.join(root, "node/.cache/o/skill-installs")), []);
+  assert.deepEqual(fs.readdirSync(path.join(root, "node/.cache/aurotrone/skill-installs")), []);
   assert.equal(fs.existsSync(path.join(local, "skills", slug)), false);
   record("revoked-publication-rolled-back", {
     oldTreePreserved: true,
@@ -374,7 +374,7 @@ try {
     "cancelled source cleanup",
     () =>
       fs.readdirSync(path.join(remote, ".aurotrone/skill-installs")).length === 0 &&
-      fs.readdirSync(path.join(root, "node/.cache/o/skill-installs")).length === 0,
+      fs.readdirSync(path.join(root, "node/.cache/aurotrone/skill-installs")).length === 0,
   );
   assert.equal(cancellationState.backupCount, 0);
   record("cancelled-publication-rolled-back", {

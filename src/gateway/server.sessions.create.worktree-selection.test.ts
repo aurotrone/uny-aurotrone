@@ -14,7 +14,7 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
 import {
   copyGitWorkspace,
@@ -40,7 +40,7 @@ import { sessionStoreEntry, directSessionReq } from "./test/server-sessions.test
 let gitWorkspaceTemplate: string;
 const { createSessionStoreDir, withSessionTestState } = setupSessionCreateHandlerTestHarness(
   async (makeTempDir) => {
-    gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("o-session-git-template-"));
+    gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("aurotrone-session-git-template-"));
   },
 );
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -55,7 +55,7 @@ const createSession = (params: Record<string, unknown>, context?: Record<string,
     },
   );
 async function createState(prefix: string) {
-  const state = await createOTestState({ layout: "state-only", prefix });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix });
   onTestFinished(async () => {
     await disposeSessionReadContexts();
     testState.agentConfig = undefined;
@@ -141,7 +141,7 @@ test.for([
       const sourceRoot = selectWorkspace
         ? await copyGitWorkspace(
             gitWorkspaceTemplate,
-            tempDirs.make("o-session-selected-repository-", await fs.realpath(os.tmpdir())),
+            tempDirs.make("aurotrone-session-selected-repository-", await fs.realpath(os.tmpdir())),
           )
         : configuredWorkspace;
       const workspace = path.join(sourceRoot, workspaceRelativePath);
@@ -248,7 +248,7 @@ test.for([
         }
         expect(entry).toMatchObject({ displayName: "Attachment Repair" });
         expect(entry?.worktree?.branch).toMatch(/^aurotrone\/[a-z0-9-]+$/u);
-        expect(entry?.worktree?.branch).not.toBe("o/attachment-repair");
+        expect(entry?.worktree?.branch).not.toBe("aurotrone/attachment-repair");
         expect(dispatchInboundMessageMock).toHaveBeenCalledTimes(dispatchCountBefore + 1);
         expect(dashboardTitleGenerationMocks.generate).toHaveBeenCalledWith(
           expect.objectContaining(expectedTitleSelection),
@@ -267,8 +267,8 @@ test.for([
 );
 
 test("sessions.create does not start title generation for a model denied by policy", async () => {
-  const AurotroneState = await createState("o-session-worktree-title-denied-model-");
-  const workspace = await copyGitWorkspace(gitWorkspaceTemplate, AurotroneState.root);
+  const openAuroState = await createState("aurotrone-session-worktree-title-denied-model-");
+  const workspace = await copyGitWorkspace(gitWorkspaceTemplate, openAuroState.root);
   configureModels(workspace, true);
   const { storePath } = await createSessionStoreDir();
   const key = "agent:main:dashboard:denied-title-route";

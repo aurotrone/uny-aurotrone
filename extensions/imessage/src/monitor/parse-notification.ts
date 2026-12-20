@@ -1,5 +1,5 @@
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { stripImessageLengthPrefixedUtf8Text } from "./strip-imsg-length-prefixed-text.js";
 import type { IMessagePayload } from "./types.js";
 

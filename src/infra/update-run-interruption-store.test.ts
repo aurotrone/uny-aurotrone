@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { interruptedRunFixture } from "./update-run-fixture.test-support.js";
 import type { InterruptedUpdateSettlement } from "./update-run-interruption-contract.js";
 import {
@@ -11,9 +11,9 @@ import {
 } from "./update-run-interruption-worker.js";
 
 it("fences interrupted cleanup by captured revision", async ({ onTestFinished }) => {
-  const state = await createOTestState({ prefix: "update-interruption-" });
+  const state = await createAurotroneTestState({ prefix: "update-interruption-" });
   onTestFinished(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await state.cleanup();
   });
   const options = { env: state.env };
@@ -24,7 +24,7 @@ it("fences interrupted cleanup by captured revision", async ({ onTestFinished })
     throw new Error("The read worker did not return the interrupted candidate");
   }
   expect(snapshot.runId).toBe(run.id);
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const publish = (input: InterruptedUpdateSettlement, target = context) =>
     persistInterruptedUpdateObservationAsync(target, input);
   const settle = async (expected: NonNullable<typeof snapshot>, cleanup: "pending" | "unknown") => {
@@ -60,7 +60,7 @@ it("fences interrupted cleanup by captured revision", async ({ onTestFinished })
     ]),
   });
   const missing = { ...options, path: state.statePath("missing.sqlite") };
-  const missingContext = captureOStateWorkerContext(missing);
+  const missingContext = captureAurotroneStateWorkerContext(missing);
   expect(await read(missing)).toBeUndefined();
   expect(
     await publish({ expected, detail: "Must not create state" }, missingContext),

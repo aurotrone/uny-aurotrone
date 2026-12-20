@@ -7,7 +7,7 @@ import * as configRuntime from "../config/runtime-snapshot.js";
 import { GATEWAY_STARTUP_MUTATED_ENV_KEYS } from "../gateway/test-helpers.env.js";
 import { acquireStateDatabaseSchemaLease } from "../infra/gateway-state-owner.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv, resolveTestTempRoot, withEnv } from "./env.js";
 import { cleanupSessionStateForTest } from "./session-state-cleanup.js";
 
@@ -15,9 +15,9 @@ type ConfigRuntimeResettable = typeof configRuntime & {
   resetConfigRuntimeState?: () => void;
 };
 
-type OTestStateLayout = "home" | "state-only" | "split";
+type AurotroneTestStateLayout = "home" | "state-only" | "split";
 
-type OTestStateScenario =
+type AurotroneTestStateScenario =
   | "empty"
   | "minimal"
   | "update-stable"
@@ -25,11 +25,11 @@ type OTestStateScenario =
   | "gateway-loopback"
   | "external-service";
 
-type OTestStateOptions = {
+type AurotroneTestStateOptions = {
   prefix?: string;
   label?: string;
-  layout?: OTestStateLayout;
-  scenario?: OTestStateScenario;
+  layout?: AurotroneTestStateLayout;
+  scenario?: AurotroneTestStateScenario;
   agentEnv?: "clear" | "main";
   applyEnv?: boolean;
   prepareProfileCatalog?: boolean;
@@ -41,7 +41,7 @@ type OTestStateOptions = {
   };
 };
 
-export type OTestState = {
+export type AurotroneTestState = {
   root: string;
   home: string;
   stateDir: string;
@@ -62,7 +62,7 @@ export type OTestState = {
   cleanup: () => Promise<void>;
 };
 
-const DEFAULT_PREFIX = "o-test-state-";
+const DEFAULT_PREFIX = "aurotrone-test-state-";
 const ENV_KEYS = [
   "HOME",
   "USERPROFILE",
@@ -114,7 +114,7 @@ function resolveWindowsHomeEnv(
 
 function resolveLayout(
   root: string,
-  layout: OTestStateLayout,
+  layout: AurotroneTestStateLayout,
 ): {
   home: string;
   stateDir: string;
@@ -150,7 +150,7 @@ function resolveLayout(
   };
 }
 
-function scenarioConfig(options: OTestStateOptions): Record<string, unknown> | undefined {
+function scenarioConfig(options: AurotroneTestStateOptions): Record<string, unknown> | undefined {
   const scenario = options.scenario ?? "empty";
   if (scenario === "minimal" || scenario === "external-service") {
     return {};
@@ -173,7 +173,7 @@ function scenarioConfig(options: OTestStateOptions): Record<string, unknown> | u
         bind: "loopback",
         auth: {
           mode: "token",
-          token: options.gateway?.token ?? "o-test-token",
+          token: options.gateway?.token ?? "aurotrone-test-token",
         },
         controlUi: {
           enabled: false,
@@ -196,7 +196,7 @@ function scenarioConfig(options: OTestStateOptions): Record<string, unknown> | u
         port: options.gateway?.port ?? 18789,
         auth: {
           mode: "token",
-          token: options.gateway?.token ?? "o-test-token",
+          token: options.gateway?.token ?? "aurotrone-test-token",
         },
         controlUi: {
           enabled: false,
@@ -207,7 +207,7 @@ function scenarioConfig(options: OTestStateOptions): Record<string, unknown> | u
   return undefined;
 }
 
-function scenarioEnv(options: OTestStateOptions): Record<string, string | undefined> {
+function scenarioEnv(options: AurotroneTestStateOptions): Record<string, string | undefined> {
   if ((options.scenario ?? "empty") === "external-service") {
     return {
       AUROTRONE_SERVICE_REPAIR_POLICY: "external",
@@ -217,7 +217,7 @@ function scenarioEnv(options: OTestStateOptions): Record<string, string | undefi
 }
 
 function buildEnvVars(params: {
-  layout: OTestStateLayout;
+  layout: AurotroneTestStateLayout;
   home: string;
   stateDir: string;
   configPath: string;
@@ -272,9 +272,9 @@ async function writeJsonFile(filePath: string, value: unknown): Promise<string> 
   return filePath;
 }
 
-export async function createOTestState(
-  options: OTestStateOptions = {},
-): Promise<OTestState> {
+export async function createAurotroneTestState(
+  options: AurotroneTestStateOptions = {},
+): Promise<AurotroneTestState> {
   const label = normalizeLabel(options.label ?? options.scenario);
   const prefix = options.prefix ?? `${DEFAULT_PREFIX}${label}-`;
   const layout = options.layout ?? "home";
@@ -323,7 +323,7 @@ export async function createOTestState(
     const sessionsDir = (agentId = "main") =>
       path.join(paths.stateDir, "agents", agentId, "sessions");
 
-    const state: OTestState = {
+    const state: AurotroneTestState = {
       root,
       ...paths,
       env,
@@ -356,7 +356,7 @@ export async function createOTestState(
           ),
         );
         withEnv(env, () => {
-          const lease = acquireStateDatabaseSchemaLease(resolveOStateSqlitePath(env));
+          const lease = acquireStateDatabaseSchemaLease(resolveAurotroneStateSqlitePath(env));
           try {
             lease.run(() =>
               saveAuthProfileStore(store as AuthProfileStore, targetAgentDir, {
@@ -447,11 +447,11 @@ export async function createOTestState(
   }
 }
 
-export async function withOTestState<T>(
-  options: OTestStateOptions,
-  fn: (state: OTestState) => Promise<T>,
+export async function withAurotroneTestState<T>(
+  options: AurotroneTestStateOptions,
+  fn: (state: AurotroneTestState) => Promise<T>,
 ): Promise<T> {
-  const state = await createOTestState(options);
+  const state = await createAurotroneTestState(options);
   const failures = new Set<unknown>();
   const work = new AsyncWorkScope(failures);
   const [outcome] = await Promise.allSettled([work.track(() => fn(state))]);

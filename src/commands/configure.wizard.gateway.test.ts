@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { WizardCancelledError } from "../wizard/prompts.js";
 import type { WizardSection } from "./configure.shared.js";
@@ -24,12 +24,12 @@ function configure(sections?: WizardSection[]) {
   return runConfigureWizard({ sections });
 }
 
-type Gateway = NonNullable<OConfig["gateway"]>;
+type Gateway = NonNullable<AurotroneConfig["gateway"]>;
 function localGateway(auth: Gateway["auth"] = {}) {
   setupBaseWizardState({ gateway: { mode: "local", auth } });
 }
 function remoteGateway(remote: Gateway["remote"]) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: { mode: "remote", remote: { url: "wss://gateway.example.test", ...remote } },
     secrets: { providers: { default: { source: "env" } } },
   };
@@ -55,11 +55,11 @@ function eventRecorder() {
 function recordSectionWrites(port: number) {
   const recorder = eventRecorder();
   const { record } = recorder;
-  mocks.promptAuthConfig.mockImplementation(async (cfg: OConfig) => record("model", cfg));
-  mocks.promptGatewayConfig.mockImplementation(async (cfg: OConfig) =>
+  mocks.promptAuthConfig.mockImplementation(async (cfg: AurotroneConfig) => record("model", cfg));
+  mocks.promptGatewayConfig.mockImplementation(async (cfg: AurotroneConfig) =>
     record("gateway", { config: cfg, port }),
   );
-  mocks.setupChannels.mockImplementation(async (cfg: OConfig) => record("channels", cfg));
+  mocks.setupChannels.mockImplementation(async (cfg: AurotroneConfig) => record("channels", cfg));
   mocks.writeConfigFile.mockImplementation(async () => record("commit", undefined));
   return recorder;
 }
@@ -249,7 +249,7 @@ it.each([false, true])(
     localGateway(replace ? { mode: "password", password: "previous-password" } : auth);
     queue("local");
     if (replace) {
-      mocks.promptGatewayConfig.mockImplementationOnce(async (cfg: OConfig) => ({
+      mocks.promptGatewayConfig.mockImplementationOnce(async (cfg: AurotroneConfig) => ({
         config: { ...cfg, gateway: { ...cfg.gateway, auth } },
         port: 18789,
       }));

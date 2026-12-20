@@ -9,7 +9,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/e2e/lib/release-scenarios/docker.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-release-user-journey-e2e" AUROTRONE_RELEASE_USER_JOURNEY_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-release-user-journey-e2e" AUROTRONE_RELEASE_USER_JOURNEY_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_RELEASE_USER_JOURNEY_E2E_SKIP_BUILD:-0}"
 HTTP_TIMEOUT_MS="$(
   docker_e2e_read_positive_int_env AUROTRONE_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS 5000
@@ -17,9 +17,9 @@ HTTP_TIMEOUT_MS="$(
 HTTP_BODY_MAX_BYTES="$(
   docker_e2e_read_positive_int_env AUROTRONE_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES 1048576
 )"
-o_release_prepare_docker release-user-journey
+aurotrone_release_prepare_docker release-user-journey
 echo "Running release user journey Docker E2E..."
-o_release_run_docker \
+aurotrone_release_run_docker \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e "AUROTRONE_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS=$HTTP_TIMEOUT_MS" \
   -e "AUROTRONE_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES=$HTTP_BODY_MAX_BYTES" \

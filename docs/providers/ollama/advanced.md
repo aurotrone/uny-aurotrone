@@ -68,7 +68,7 @@ Other balance failures include guidance for checking the server or its access pe
     proxies that accept it. Ordinary Ollama `/v1` requests ignore this field,
     so forwarding it does not enforce a server context size. For that API,
     [set `PARAMETER num_ctx` in a Modelfile](https://docs.ollama.com/api/openai-compatibility#setting-the-local-context-size),
-    create the model, and select that model in O. Alternatively, use
+    create the model, and select that model in Aurotrone. Alternatively, use
     native `api: "ollama"` requests, which support `options.num_ctx`.
 
     If your proxy rejects unknown `options` fields, disable forwarding:

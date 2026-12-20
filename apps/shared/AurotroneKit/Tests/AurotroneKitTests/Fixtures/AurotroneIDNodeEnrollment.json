@@ -1,12 +1,12 @@
 {
-  "source": "packages/o-id-protocol/fixtures/v1-draft/statements.json",
+  "source": "packages/aurotrone-id-protocol/fixtures/v1-draft/statements.json",
   "now": 1793318400,
   "node_invite": {
     "verification_code": "168017",
     "secret_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
     "proof_key_hex": "b6c8d6e0f8bde25889f7cd6cf568c0111ff44cc26c32afd25f4b9495b1ce5e03",
     "proof": "958d933bd4af9946b352fb2bc2c1bc15488a57abd79aacf7e3ea1ebe9f69739c",
-    "link": "o-node://join#i=ffeeddccbbaa99887766554433221100.KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio&c=0123456789abcdef0123456789abcdef&r=78507385d3954325c65cba1a10e2e4a09cc56fe20da6b0cc66c477be22a6b7b0&h=studio-k7x2q.crabd.me&relay=https%3A%2F%2Frelay.example.test%2F"
+    "link": "aurotrone-node://join#i=ffeeddccbbaa99887766554433221100.KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio&c=0123456789abcdef0123456789abcdef&r=78507385d3954325c65cba1a10e2e4a09cc56fe20da6b0cc66c477be22a6b7b0&h=studio-k7x2q.crabd.me&relay=https%3A%2F%2Frelay.example.test%2F"
   },
   "node_key": {
     "seed_hex": "f0a7df03332e1f7455c00c552b93611fc816da42c5286f8ff7319b02ce0e8b69",
@@ -123,7 +123,7 @@
   },
   "gateway_seed_hex": "e29c858ede994e3ff5c1cac2230b9fd16d166301ce33ecec340533290ffe0743",
   "discovery_get_signature": "keyid=ed25519:26967efd78f039ced804eb5f0e9294fd8663367b20dc61681b631c58f3b046c4,ts=1793318400,sig=pIxsGV6tvaWigSX4Z1K5pNM_PX5PNnwBgmXrzZDWlpi8WyIDQjy79g-HKDwxa5c59ETIsBFJSQxyZqH3LH1PBA",
-  "reset_invite_link": "o-node://join#i=ffeeddccbbaa99887766554433221100.KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio&c=0123456789abcdef0123456789abcdef&r=a2691072fb09ac2459baceeea0603ed1c41c4562c0697d0b0edb2ca512165925&h=studio-k7x2q.crabd.me&relay=https%3A%2F%2Frelay.example.test%2F",
+  "reset_invite_link": "aurotrone-node://join#i=ffeeddccbbaa99887766554433221100.KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio&c=0123456789abcdef0123456789abcdef&r=a2691072fb09ac2459baceeea0603ed1c41c4562c0697d0b0edb2ca512165925&h=studio-k7x2q.crabd.me&relay=https%3A%2F%2Frelay.example.test%2F",
   "reset_response": {
     "descriptor": {
       "v": 1,

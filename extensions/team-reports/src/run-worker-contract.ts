@@ -1,4 +1,4 @@
-import type { SqliteWorkerCommand } from "o/plugin-sdk/sqlite-runtime";
+import type { SqliteWorkerCommand } from "aurotrone/plugin-sdk/sqlite-runtime";
 import type { generateReportPeriods } from "./run.js";
 import type { TeamReportsOperations } from "./store-contract.js";
 import type { SummaryLlm } from "./summaries.js";

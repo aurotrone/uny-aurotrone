@@ -1,5 +1,5 @@
 import type { GatewayOperatorAccessCause } from "../../packages/gateway-protocol/src/connect-error-details.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export type GatewayAccessGrantRef = Readonly<{ pluginId: string; grantId: string }>;
 
@@ -11,7 +11,7 @@ export type PluginGatewayAccessAuthority = Readonly<{
 }>;
 
 type GatewayAccessPolicyContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   requiredByRole: boolean;
   profile: {
     profileId: string;

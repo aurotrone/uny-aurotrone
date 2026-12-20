@@ -180,7 +180,7 @@ This is **off by default**.
   channels: {
     x: {
       verifiedFromGitHub: {
-        repo: "o/o",
+        repo: "aurotrone/aurotrone",
         minPermission: "push",
         refreshMinutes: 60,
         token: { source: "env", provider: "default", id: "X_GITHUB_TOKEN" },
@@ -257,8 +257,8 @@ disable skills and sandbox mode (both can expose files outside the clone):
 
 ```json5 validate=false
 {
-  workspace: "/srv/o",
-  cwd: "/srv/o",
+  workspace: "/srv/aurotrone",
+  cwd: "/srv/aurotrone",
   skills: [],
   sandbox: { mode: "off" },
   tools: { fs: { workspaceOnly: true } },

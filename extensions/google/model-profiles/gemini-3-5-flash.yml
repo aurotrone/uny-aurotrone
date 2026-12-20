@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/b41636dcbdb50f6a89639bb2a6432d4baa7691d6/src/auto-reply/thinking.ts
       revision: b41636dcbdb50f6a89639bb2a6432d4baa7691d6
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [google]
   runtimes: [embedded]

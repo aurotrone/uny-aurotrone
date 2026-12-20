@@ -1,19 +1,19 @@
 import fs from "node:fs";
 import nodePath from "node:path";
 import { expect, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as agent } from "./o-agent-db-contract.js";
-import * as agentDb from "./o-agent-db.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION as agent } from "./aurotrone-agent-db-contract.js";
+import * as agentDb from "./aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
 import {
-  assertODatabasesReady as assertReady,
-  preflightODatabaseSchemas as inspectSchemas,
-} from "./o-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as state } from "./o-state-db-contract.js";
-import * as stateDb from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  assertAurotroneDatabasesReady as assertReady,
+  preflightAurotroneDatabaseSchemas as inspectSchemas,
+} from "./aurotrone-database-preflight.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as state } from "./aurotrone-state-db-contract.js";
+import * as stateDb from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 type ReadinessOptions = Parameters<typeof assertReady>[0];
 type InspectionOptions = Parameters<typeof inspectSchemas>;
@@ -23,16 +23,16 @@ export function databaseFixture(dir: string, extraEnv?: NodeJS.ProcessEnv) {
   return {
     dir,
     env,
-    statePath: resolveOStateSqlitePath(env),
-    agentPath: (agentId = "main") => resolveOAgentSqlitePath({ agentId, env }),
-    state: () => stateDb.openOStateDatabase({ env }),
+    statePath: resolveAurotroneStateSqlitePath(env),
+    agentPath: (agentId = "main") => resolveAurotroneAgentSqlitePath({ agentId, env }),
+    state: () => stateDb.openAurotroneStateDatabase({ env }),
     agent: (agentId = "main", pathname?: string) =>
-      agentDb.openOAgentDatabase({ agentId, path: pathname, env }),
+      agentDb.openAurotroneAgentDatabase({ agentId, path: pathname, env }),
     close: closeDatabases,
-    doctor: (targets: readonly { agentId: string; path: string }[] = [], config?: OConfig) =>
+    doctor: (targets: readonly { agentId: string; path: string }[] = [], config?: AurotroneConfig) =>
       assertReady({ env, config, operation: "doctor", configuredAgentDatabaseTargets: targets }),
     ready: (
-      config?: OConfig,
+      config?: AurotroneConfig,
       operation: "gateway-startup" | "gateway-restart" = "gateway-startup",
       callbacks: Pick<ReadinessOptions, "onAgentInspection" | "onRegisteredAgentDatabases"> = {},
     ) =>
@@ -63,7 +63,7 @@ export function failureRow(kind: "state" | "agent", path: string, reason: unknow
   return { kind, path, reason };
 }
 
-export const agentConfig = (ids: string[], systemAgent: string): OConfig => ({
+export const agentConfig = (ids: string[], systemAgent: string): AurotroneConfig => ({
   agents: {
     entries: Object.fromEntries(ids.map((id) => [id, {}])),
     defaults: { systemAgent: { agentId: systemAgent } },
@@ -74,8 +74,8 @@ export const expectFiles = (paths: string[], exists: boolean) =>
   expect(paths.map((pathname) => fs.existsSync(pathname))).toEqual(paths.map(() => exists));
 
 export function closeDatabases() {
-  agentDb.closeOAgentDatabasesForTest();
-  stateDb.closeOStateDatabaseForTest();
+  agentDb.closeAurotroneAgentDatabasesForTest();
+  stateDb.closeAurotroneStateDatabaseForTest();
 }
 
 export const openRawDatabase = (pathname: string, options: { readOnly?: boolean } = {}) =>

@@ -5,9 +5,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { requireGitCommand } from "../infra/git-exec.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createGitBackup, restoreGitBackupRef, verifyGitBackupRef } from "./git-backup.js";
 
 const root = process.argv[2];
@@ -20,7 +20,7 @@ const identity = { role: "global" } as const;
 const rowCount = 4096;
 const body = "x".repeat(64 * 1024);
 await fs.mkdir(stateDir, { recursive: true });
-const database = openOStateDatabase({ path: sourcePath }).db;
+const database = openAurotroneStateDatabase({ path: sourcePath }).db;
 database.exec("CREATE TABLE content (id INTEGER PRIMARY KEY, body TEXT NOT NULL)");
 const insert = database.prepare("INSERT INTO content VALUES (?, ?)");
 const expectedHash = createHash("sha256");
@@ -30,7 +30,7 @@ for (let id = 0; id < rowCount; id += 1) {
   expectedHash.update(`${JSON.stringify({ id, body })}\n`);
 }
 database.exec("COMMIT");
-closeOStateDatabaseForTest();
+closeAurotroneStateDatabaseForTest();
 const expected = { rows: rowCount, sha256: expectedHash.digest("hex") };
 const created = await createGitBackup({
   repositoryPath,

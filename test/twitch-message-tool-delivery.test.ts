@@ -12,7 +12,7 @@ import * as messageActionRunner from "../src/infra/outbound/message-action-runne
 import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { onSessionTranscriptUpdate } from "../src/sessions/transcript-events.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -36,7 +36,7 @@ it.each<[string, boolean, string, string, ("sameSource" | "bareTarget" | "single
   ["explicit target override", true, "**Hello** Twitch!", "Hello Twitch!"],
   ["literal horizontal rule", false, "`---`", "---"],
 ])("sends %s", async (_name, explicit, message, expected, mode) => {
-  await withOTestState({ prefix: "twitch-message-delivery-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "twitch-message-delivery-" }, async (state) => {
     const send = manager.sendMessage.mockReset();
     const singleAccount = mode === "singleAccount";
     const sameSource = mode === "sameSource";

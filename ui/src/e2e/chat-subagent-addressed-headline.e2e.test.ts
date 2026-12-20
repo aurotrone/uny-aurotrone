@@ -78,13 +78,13 @@ suite.define(() => {
               role: "user",
               content: "Find the cheapest flight next week.",
               timestamp: now - 45_000,
-              __o: { id: "request", seq: 1, idempotencyKey: "parent-run:user" },
+              __aurotrone: { id: "request", seq: 1, idempotencyKey: "parent-run:user" },
             },
             {
               role: "assistant",
               runId: "parent-run",
               timestamp: now - 5_000,
-              __o: { id: "steer", seq: 2, runId: "parent-run" },
+              __aurotrone: { id: "steer", seq: 2, runId: "parent-run" },
               content: calls,
               activity: [
                 {

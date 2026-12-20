@@ -53,7 +53,7 @@ type ChatQueueReorder = {
   offered: boolean;
 };
 
-const DRAG_MIME = "application/x-o-queued-message";
+const DRAG_MIME = "application/x-aurotrone-queued-message";
 const DRAG_OVER_CLASS = "chat-queue__item--drop-target";
 const KEYBOARD_EDIT_FOCUS_ATTRIBUTE = "data-edit-keyboard-focus";
 const QUEUE_ROW_CONTROL_SELECTOR = "a, button, input, select, textarea";

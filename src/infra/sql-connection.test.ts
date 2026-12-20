@@ -18,7 +18,7 @@ it("uses the SQLite handle and the PostgreSQL anchor as publication identities",
       query: vi.fn(),
       runTransaction: (operation) => operation(),
     };
-    Object.defineProperty(postgres, Symbol.for("o.postgres-sync-connection"), {
+    Object.defineProperty(postgres, Symbol.for("aurotrone.postgres-sync-connection"), {
       value: true,
     });
 

@@ -6,7 +6,7 @@ import {
   addSubagentRunForTests,
   releaseSubagentRun,
 } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
-import { getRuntimeConfig, type OConfig } from "../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import {
@@ -36,7 +36,7 @@ import { enqueueFollowupRun, getFollowupQueueDepth } from "./queue.js";
 import { createQueueTestRun } from "./queue.test-helpers.js";
 
 type StopFixture = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: FinalizedRuntimeMsgContext;
   entry: SessionEntry;
   params: HandleCommandsParams;

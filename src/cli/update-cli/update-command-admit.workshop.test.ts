@@ -43,7 +43,7 @@ beforeEach(() => {
       installKind: "package",
       packageManager: "npm",
     },
-    target: { spec: "o@latest", version: null, source: "registry", channel: "stable" },
+    target: { spec: "aurotrone@latest", version: null, source: "registry", channel: "stable" },
     request: { yes: true, noRestart: true, acceptCapabilities: false, json: true },
     run: { id: "workshop-admission-fixture" },
     supervisor: { version: "2026.10.9", host: "fixture", pid: process.pid },

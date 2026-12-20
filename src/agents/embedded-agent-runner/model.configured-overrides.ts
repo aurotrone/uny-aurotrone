@@ -22,7 +22,7 @@ import {
 } from "../../config/model-provider-rows.js";
 import { projectOmlxModelDefaults } from "../../config/omlx-model-defaults.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../../config/runtime-source-projection.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Api, Model } from "../../llm/types.js";
 import type { PluginMetadataSnapshotOwnerMaps } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
@@ -69,7 +69,7 @@ import type { ManifestModelCatalogProviderAliasMetadata } from "./model.static-c
 function hasConfiguredModelRouteSupport(params: {
   provider: string;
   modelId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   configuredModel?: { id: string };
   catalogModel?: ProviderRuntimeModel;
   manifestAlias: ManifestModelCatalogProviderAliasMetadata;
@@ -114,7 +114,7 @@ function hasConfiguredModelRouteSupport(params: {
 export function shouldSuppressConfiguredModel(params: {
   provider: string;
   modelId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   baseUrl?: string;
 }): boolean {
@@ -146,7 +146,7 @@ export function shouldSuppressConfiguredModel(params: {
 export function resolveConfiguredProviderDefaultApi(params: {
   provider: string;
   providerConfig: InlineProviderConfig | undefined;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   runtimeHooks?: ProviderRuntimeHooks;
 }): Api | undefined {
@@ -207,7 +207,7 @@ export function findInlineModelMatch(params: {
 }
 
 export function resolveConfiguredProviderConfig(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
 ): InlineProviderConfig | undefined {
   const configuredProviders = cfg?.models?.providers;
@@ -281,7 +281,7 @@ export function applyConfiguredProviderOverrides(params: {
   discoveredModel?: ProviderRuntimeModel;
   providerConfig?: InlineProviderConfig;
   modelId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   manifestAlias: ManifestModelCatalogProviderAliasMetadata;
   providerMetadataOwners?: PluginMetadataSnapshotOwnerMaps;
   runtimeHooks?: ProviderRuntimeHooks;

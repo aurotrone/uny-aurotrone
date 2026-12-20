@@ -1,4 +1,4 @@
-import type { ProviderAuthAliasLookupParams } from "o/plugin-sdk/agent-runtime";
+import type { ProviderAuthAliasLookupParams } from "aurotrone/plugin-sdk/agent-runtime";
 import type { CodexAppServerCommandSource } from "./config-contracts.shared.js";
 import type { ParsedCodexPluginConfig, ParsedCodexSupervisionEndpoint } from "./config-parsing.js";
 import type {
@@ -13,9 +13,9 @@ export {
   type CodexAppServerCommandSource,
   type CodexPluginDestructiveApprovalMode,
   type CodexPluginMarketplaceName,
-  type OExecApprovalFloorsForCodexAppServer,
-  type OExecMode,
-  type OExecPolicyForCodexAppServer,
+  type AurotroneExecApprovalFloorsForCodexAppServer,
+  type AurotroneExecMode,
+  type AurotroneExecPolicyForCodexAppServer,
   type ResolvedCodexPluginPolicy,
   type ResolvedCodexPluginsPolicy,
 } from "./config-contracts.shared.js";

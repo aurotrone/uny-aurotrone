@@ -5,7 +5,7 @@ import {
   executeSqliteQuerySync,
   sqliteStringSetEntries,
 } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   conversationIdentityFromSessionEntry,
   isInheritedGroupAddress,
@@ -35,7 +35,7 @@ type PreparedSessionConversation = {
 };
 
 function preserveSessionConversationIdentity(params: {
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   identity: ConversationIdentity;
   sessionIds: string[];
 }): ConversationIdentity {
@@ -96,7 +96,7 @@ function preserveSessionConversationIdentity(params: {
 }
 
 type SessionConversationWriteInput = {
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   entry: SessionEntry;
   previousEntry?: SessionEntry | null;
   canonicalPreviousEntry?: SessionEntry;
@@ -207,7 +207,7 @@ export function prepareConversationIdentities(
 }
 
 export function upsertConversationIdentities(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   encoded: string | undefined,
   updatedAt: number,
 ): ConversationPublication | undefined {
@@ -281,7 +281,7 @@ export function upsertConversationIdentities(
 }
 
 export function linkSessionConversation(params: {
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   previousSessionId?: string;
   sessionId: string;
   conversation: PreparedSessionConversation;

@@ -31,8 +31,8 @@ import type {
   EnvironmentsListResult,
   GatewayEvent,
   GatewayRequestOptions,
-  OEvent,
-  OTransport,
+  AurotroneEvent,
+  AurotroneTransport,
   RunCreateParams,
   RunResult,
   SessionCreateParams,
@@ -43,18 +43,18 @@ import type {
   ToolInvokeResult,
 } from "./types.js";
 
-export type OOptions = {
+export type AurotroneOptions = {
   gateway?: "auto" | (string & {});
   url?: string;
   token?: string;
   password?: string;
   requestTimeoutMs?: number;
-  transport?: OTransport;
+  transport?: AurotroneTransport;
 };
 
 type RunTerminalSource =
   | { kind: "canonical" }
-  | { kind: "chat" | "recovery"; eventType: OEvent["type"] };
+  | { kind: "chat" | "recovery"; eventType: AurotroneEvent["type"] };
 
 function normalizeTimeoutMs(timeoutMs: number | undefined): number | undefined {
   if (timeoutMs === undefined) {
@@ -88,7 +88,7 @@ export class Aurotrone {
   readonly approvals: ApprovalsNamespace;
   readonly environments: EnvironmentsNamespace;
 
-  private readonly transport: OTransport;
+  private readonly transport: AurotroneTransport;
   private readonly replay = new SdkRunReplay();
   private readonly stopReconnectObserver: () => void;
   private connected = false;
@@ -97,7 +97,7 @@ export class Aurotrone {
   private eventPumpReady: Promise<void> | null = null;
   private closePromise: Promise<void> | null = null;
 
-  constructor(options: OOptions = {}) {
+  constructor(options: AurotroneOptions = {}) {
     this.transport =
       options.transport ??
       new GatewayClientTransport({
@@ -186,8 +186,8 @@ export class Aurotrone {
 
   runEvents(
     runId: string,
-    filter?: (event: OEvent) => boolean,
-  ): AsyncIterable<OEvent> {
+    filter?: (event: AurotroneEvent) => boolean,
+  ): AsyncIterable<AurotroneEvent> {
     return {
       [Symbol.asyncIterator]: () => {
         const controller = new AbortController();
@@ -214,7 +214,7 @@ export class Aurotrone {
     }
   }
 
-  async *events(filter?: (event: OEvent) => boolean): AsyncIterable<OEvent> {
+  async *events(filter?: (event: AurotroneEvent) => boolean): AsyncIterable<AurotroneEvent> {
     await this.connect();
     this.assertOpen();
     for await (const event of this.replay.events.stream(filter)) {
@@ -224,9 +224,9 @@ export class Aurotrone {
 
   private async *iterateRunEvents(
     runId: string,
-    filter?: (event: OEvent) => boolean,
+    filter?: (event: AurotroneEvent) => boolean,
     signal?: AbortSignal,
-  ): AsyncGenerator<OEvent> {
+  ): AsyncGenerator<AurotroneEvent> {
     await this.connect();
     this.assertOpen();
     if (signal?.aborted) {
@@ -240,7 +240,7 @@ export class Aurotrone {
         ? { kind: "canonical" }
         : undefined;
       let previousChatProjectionText: string | undefined;
-      const toRunStreamEvent = (event: OEvent): OEvent | undefined => {
+      const toRunStreamEvent = (event: AurotroneEvent): AurotroneEvent | undefined => {
         const data = asRecord(event.data);
         if (
           !event.raw &&
@@ -407,7 +407,7 @@ export class Run {
     readonly sessionKey?: string,
   ) {}
 
-  events(filter?: (event: OEvent) => boolean): AsyncIterable<OEvent> {
+  events(filter?: (event: AurotroneEvent) => boolean): AsyncIterable<AurotroneEvent> {
     return this.client.runEvents(this.id, filter);
   }
 
@@ -604,7 +604,7 @@ export class RunsNamespace {
     return new Run(this.client, runId);
   }
 
-  events(runId: string): AsyncIterable<OEvent> {
+  events(runId: string): AsyncIterable<AurotroneEvent> {
     return new Run(this.client, runId).events();
   }
 

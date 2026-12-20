@@ -10,7 +10,7 @@ import {
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { WRITER_QUEUES } from "../../config/sessions/store-writer-state.js";
 import { runExclusiveSessionStoreWrite } from "../../config/sessions/store-writer.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -160,7 +160,7 @@ describe("runWithSessionInitConflictRetry", () => {
 });
 
 describe("initSessionState conflict retry wiring", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-late-conflict-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-late-conflict-");
   it("cancels reply initialization waiting for a store writer without releasing the active writer", async ({
     signal,
   }) => {
@@ -306,7 +306,7 @@ describe("initSessionState conflict retry wiring", () => {
       );
 
       const result = await initSessionState({
-        cfg: { session: { store: storePath } } as OConfig,
+        cfg: { session: { store: storePath } } as AurotroneConfig,
         commandAuthorized: true,
         ctx: {
           Body: "hello",
@@ -345,7 +345,7 @@ describe("initSessionState conflict retry wiring", () => {
 
     try {
       const initializing = initSessionState({
-        cfg: { session: { store: path.join(root, "sessions.json") } } as OConfig,
+        cfg: { session: { store: path.join(root, "sessions.json") } } as AurotroneConfig,
         commandAuthorized: true,
         ctx: {
           Body: "hello",

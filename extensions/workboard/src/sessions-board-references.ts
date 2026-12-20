@@ -2,14 +2,14 @@ import type {
   WorkboardSessionFacts,
   WorkboardSessionsBoardSpec,
 } from "@aurotrone/workboard-contract";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import type { OPluginApi } from "../api.js";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import type { AurotronePluginApi } from "../api.js";
 
 const log = createSubsystemLogger("workboard");
 
 export type SessionReferenceGateway = Pick<
-  OPluginApi["runtime"]["gateway"],
+  AurotronePluginApi["runtime"]["gateway"],
   "withSessionFacts"
 >;
 type Board = { sessions?: WorkboardSessionsBoardSpec };

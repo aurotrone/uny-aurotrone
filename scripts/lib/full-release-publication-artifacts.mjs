@@ -6,7 +6,7 @@ import {
   npmPreparationJobName,
 } from "./full-release-publication-inputs.mjs";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const MAX_BYTES = 256 * 1024;
 function requireValue(value, message) {
   if (!value) {
@@ -134,7 +134,7 @@ export async function discoverPublicationArtifacts(
       )
     ).value;
     requireValue(
-      receipt.schema === "o.full-release-artifact-receipt/v1" &&
+      receipt.schema === "aurotrone.full-release-artifact-receipt/v1" &&
         receipt.stage === stage &&
         receipt.sourceSha === source.candidateSha &&
         receipt.toolingSha === parent.head_sha &&

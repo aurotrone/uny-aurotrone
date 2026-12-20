@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { LegacySessionStoreTarget } from "../config/sessions/legacy-store-inspection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { MigrationArtifactSchema } from "./session-sqlite-migration-artifact.js";
 
 export const DeferredPluginSessionImportSchema = z.object({
@@ -23,7 +23,7 @@ export const DeferredPluginSessionImportSchema = z.object({
 export type DeferredPluginSessionImport = z.infer<typeof DeferredPluginSessionImportSchema>;
 
 export type SessionImportSource = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: LegacySessionStoreTarget;
   sqlitePath: string;
   env: NodeJS.ProcessEnv;

@@ -5,7 +5,7 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import { captureGuardedFetchRequestAuthority } from "../../infra/net/fetch-request-authority.js";
 import { withBeforeAgentReplyObserver } from "../../plugins/before-agent-reply.js";
 import { readClaimingHookAdmission } from "../../plugins/hook-claim-admission.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
 import {
   mockedGlobalHookRunner as hooks,
@@ -18,7 +18,7 @@ import {
 } from "./run.shared-integration-harness.test-support.js";
 import type { CompactionAccountingFact } from "./run/internal-params.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 
 const firstBeforeAgentReplyCall = () =>
@@ -31,7 +31,7 @@ async function prepareHookSession(sessionKey: string) {
     agentId: "main",
     sessionId: "hook-admitted-run",
     sessionKey,
-    storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     expectedLifecycleRevision: "hook-admitted-revision",
   };
   await replaceSessionEntry(sessionTarget, {

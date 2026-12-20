@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { collectEnabledInsecureOrDangerousFlagsFromContracts } from "./dangerous-config-flags-core.js";
 import { collectEnabledInsecureOrDangerousFlags } from "./dangerous-config-flags.js";
 
@@ -14,7 +14,7 @@ function writeDangerousWorkspacePlugin(workspaceDir: string) {
   fs.mkdirSync(pluginDir, { recursive: true });
   fs.writeFileSync(path.join(pluginDir, "index.js"), "export default {};\n");
   fs.writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "workspace-danger",
       configSchema: { type: "object", additionalProperties: true },
@@ -47,13 +47,13 @@ describe("collectEnabledInsecureOrDangerousFlags", () => {
   it.each(["malformed", "rosterless"])(
     "finds workspace plugin flags with a %s roster",
     (roster) => {
-      const workspace = tempDirs.make("o-dangerous-workspace-");
+      const workspace = tempDirs.make("aurotrone-dangerous-workspace-");
       writeDangerousWorkspacePlugin(workspace);
       const malformed = roster === "malformed";
-      const agents: OConfig["agents"] = { defaults: { workspace } };
+      const agents: AurotroneConfig["agents"] = { defaults: { workspace } };
       if (malformed) {
         agents.entries = {
-          alpha: { workspace: tempDirs.make("o-dangerous-explicit-workspace-") },
+          alpha: { workspace: tempDirs.make("aurotrone-dangerous-explicit-workspace-") },
           beta: {},
         };
       }
@@ -112,8 +112,8 @@ describe("collectEnabledInsecureOrDangerousFlags", () => {
   });
 
   it("keeps legacy list indices for id-less dangerous sandbox rows", () => {
-    const cfg: Omit<OConfig, "agents"> & {
-      agents?: NonNullable<OConfig["agents"]> & { list?: Record<string, unknown>[] };
+    const cfg: Omit<AurotroneConfig, "agents"> & {
+      agents?: NonNullable<AurotroneConfig["agents"]> & { list?: Record<string, unknown>[] };
     } = {
       agents: {
         list: [

@@ -31,7 +31,7 @@ import {
   type McpFormResourceUpload,
   type McpAppViewLease,
 } from "../agents/mcp-ui-resource.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
@@ -155,7 +155,7 @@ async function assertMcpAppGatewayToolPolicy(params: {
   serverName: string;
   toolName: string;
   input: unknown;
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   appToolPolicyNames?: ReadonlyMap<string, string>;
 }): Promise<void> {
   if (!params.config?.tools?.gatewayPolicy) {
@@ -199,7 +199,7 @@ export async function resolveMcpAppActiveView(params: {
   sessionKey: string;
   agentId?: string;
   viewId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   restore?: boolean;
   requesterId?: string;
 }): Promise<McpAppActiveView> {

@@ -24,7 +24,7 @@ import {
   resolveConfiguredAgentDatabaseTargets,
 } from "../../../config/sessions/targets.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { readDeferredPluginMigrations } from "../../../infra/deferred-plugin-migrations.js";
 import { preserveDeferredPluginSessionSource } from "../../../infra/deferred-plugin-session-sources.js";
 import { loadJsonFileThroughSymlink } from "../../../infra/json-file.js";
@@ -38,7 +38,7 @@ import { isValidAgentHarnessSessionStoreEntry } from "../../../sessions/agent-ha
 import { isModelSelectionLocked } from "../../../sessions/model-overrides.js";
 import { createRetainedAgentDatabaseMatcher } from "../../../state/agent-deletion-discovery.js";
 import { isArtifactPreservingStateRead } from "../../../state/artifact-preserving-state-reads.js";
-import { getActiveOStateDatabaseReadSnapshotAsync } from "../../../state/o-state-db-readonly.js";
+import { getActiveAurotroneStateDatabaseReadSnapshotAsync } from "../../../state/aurotrone-state-db-readonly.js";
 import { resolveLegacyAuthProfilesPath } from "../../doctor-auth-legacy-paths.js";
 import {
   isOpenAICodexAuthProfileRef,
@@ -393,13 +393,13 @@ function repairCodexSessionStoreRoutes(params: {
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.codexRouteSessionRepairTestApi")
+    Symbol.for("aurotrone.codexRouteSessionRepairTestApi")
   ] = { repairCodexSessionStoreRoutes };
 }
 
 function resolveVerifiedSessionAuthProfileIdMap(params: {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   authProfileIdMap: ReadonlyMap<string, string> | undefined;
 }): ReadonlyMap<string, string> | undefined {
@@ -466,8 +466,8 @@ function resolveVerifiedSessionAuthProfileIdMap(params: {
 }
 
 export async function maybeRepairCodexSessionRoutes(params: {
-  cfg: OConfig;
-  retiredModelRefConfig?: Pick<OConfig, "agents" | "models">;
+  cfg: AurotroneConfig;
+  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
   modelReplacements?: readonly import("./model-replacement.js").DoctorModelReplacement[];
   env?: NodeJS.ProcessEnv;
   shouldRepair: boolean;
@@ -484,7 +484,7 @@ export async function maybeRepairCodexSessionRoutes(params: {
   const shouldRepair = params.shouldRepair || authProfileOnly;
   const warnings: string[] = [];
   let requiresFullDoctor = false;
-  await getActiveOStateDatabaseReadSnapshotAsync({ env });
+  await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env });
   await prepareProviderModelPolicySurfaces();
   const pending = readDeferredPluginMigrations({ env });
   const isRetained = createRetainedAgentDatabaseMatcher(env, () =>

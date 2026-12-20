@@ -1,6 +1,6 @@
 import { beforeEach, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OPluginNodeHostCommandIo } from "../plugins/types.js";
+import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
 import type { NodeHostClient } from "./client.js";
 
 const mocks = vi.hoisted(() => {
@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => {
 });
 
 // mock-isolation: runtime lifecycle tests must not mutate the host PATH.
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 // mock-isolation: the controlled invocation promise exposes runtime cancellation and cleanup.
 vi.mock("./invoke.js", () => ({ handleInvoke: mocks.handleInvoke }));
 // mock-isolation: controlled MCP startup and close avoid launching real MCP services.
@@ -114,7 +114,7 @@ export async function startRuntime(
 }
 
 export function holdInvoke() {
-  let context: { pluginCommandIo?: OPluginNodeHostCommandIo; signal?: AbortSignal } = {};
+  let context: { pluginCommandIo?: AurotronePluginNodeHostCommandIo; signal?: AbortSignal } = {};
   const held = createDeferred();
   const entered = createDeferred();
   mocks.handleInvoke.mockImplementationOnce(async (...args: unknown[]) => {

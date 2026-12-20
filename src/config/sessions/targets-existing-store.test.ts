@@ -1,10 +1,10 @@
 import nodeFs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import type { OConfig } from "../config.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { AurotroneConfig } from "../config.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import * as sessionEntryStatus from "./session-accessor.sqlite-status.js";
 import { resolveExistingAgentSessionStoreTargetsSync as resolveTargets } from "./targets-discovery.native.js";
@@ -28,7 +28,7 @@ it("stops validating fixed-store entries after the first matching agent", async 
         { sessionId: `session-${agentId}`, updatedAt: Date.now() },
       );
     }
-    const database = openOAgentDatabase({ agentId: "main", path: storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
     database.db.prepare("UPDATE session_nodes SET entry_valid = 0").run();
     const cfg = { ...EXPLICIT_MAIN_CONFIG, session: { store: storePath } };
     const parseEntry = vi.spyOn(sessionEntryStatus, "parseSessionEntryJson");
@@ -45,7 +45,7 @@ it("validates a configured canonical SQLite target once", async () => {
     const stateDir = path.join(home, ".aurotrone");
     const storePaths = await createAgentSessionStores(stateDir, ["main"]);
     const agentsRoot = path.join(stateDir, "agents");
-    const sqlitePath = path.join(agentsRoot, "main/agent/o-agent.sqlite");
+    const sqlitePath = path.join(agentsRoot, "main/agent/aurotrone-agent.sqlite");
     const lstat = vi.spyOn(nodeFs, "lstatSync");
     const realpath = vi.spyOn(nodeFs.realpathSync, "native");
     syncBuiltinESMExports();
@@ -89,7 +89,7 @@ it("finds a store under another configured agent's template root", async () => {
     const storesRoot = path.join(home, "stores");
     const storePaths = await createAgentSessionStores(path.join(storesRoot, "work"), ["old"]);
     const store = path.join(storesRoot, "{agentId}/agents/{agentId}/sessions/sessions.json");
-    const cfg: OConfig = { session: { store }, agents: { entries: { ops: {}, work: {} } } };
+    const cfg: AurotroneConfig = { session: { store }, agents: { entries: { ops: {}, work: {} } } };
 
     expect(resolveTargets(cfg, "old", { env: process.env })).toEqual([
       { agentId: "old", storePath: storePaths.old },

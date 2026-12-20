@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalObjectRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function resolveDiscordChannelNameSafe(channel: unknown): string | undefined {
   return readStringField(asOptionalObjectRecord(channel), "name");

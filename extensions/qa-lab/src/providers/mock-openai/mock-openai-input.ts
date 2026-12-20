@@ -1,5 +1,5 @@
-import { CHECKPOINT_INSTRUCTION_MARKER } from "o/plugin-sdk/qa-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { CHECKPOINT_INSTRUCTION_MARKER } from "aurotrone/plugin-sdk/qa-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { countImageInputs } from "../shared/image-inputs.js";
 import { isInternalRuntimeContextCarrierText } from "../shared/runtime-context.js";
 import { normalizeAnthropicMessagesRequest } from "./mock-anthropic-messages.js";
@@ -158,7 +158,7 @@ export function splitMockConversationContext(text: string) {
       text,
     );
   const runtimeContext =
-    /O runtime context for this turn:\n[\s\S]*\n\nCurrent user request:\n([\s\S]*)$/.exec(
+    /Aurotrone runtime context for this turn:\n[\s\S]*\n\nCurrent user request:\n([\s\S]*)$/.exec(
       text,
     );
   return {

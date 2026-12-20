@@ -1,7 +1,7 @@
 import { afterEach, expect, it as baseIt, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as metadataScope from "../plugins/current-plugin-metadata-snapshot.js";
 import { PluginInstance } from "../plugins/plugin-instance.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -38,7 +38,7 @@ vi.mock("../plugins/provider-hook-runtime.js", async () => {
   const { createProviderRegistryResolver } = await import("../plugins/providers.runtime-core.js");
   return createProviderHookRuntime(
     createProviderRegistryResolver({
-      loadOPlugins: () => {
+      loadAurotronePlugins: () => {
         throw new Error("cold plugin load");
       },
       acquirePluginRegistryForInspection: async () => {
@@ -94,7 +94,7 @@ function fixture(
     provider?: Partial<ModelProviderConfig>;
   } = {},
 ) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: pluginConfig(pluginAuth.apiKey, !options.disabled),
     models: { providers: { [id]: { ...modelProvider, ...options.provider } } },
   };
@@ -594,7 +594,7 @@ test.each([false, true])(
 baseIt(
   "ambient discovery isolates a conflicting auth-scope owner from healthy siblings",
   async () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const metadata = createPluginMetadataSnapshotFixture({
       plugins: [
         {

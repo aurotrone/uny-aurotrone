@@ -1,6 +1,6 @@
 # @aurotrone/diagnostics-prometheus
 
-Official Prometheus diagnostics exporter for O.
+Official Prometheus diagnostics exporter for Aurotrone.
 
 This plugin exposes Aurotrone Gateway runtime metrics in Prometheus text format for Prometheus, Grafana, VictoriaMetrics, and compatible scrapers.
 
@@ -18,7 +18,7 @@ Enable the plugin and set the scrape endpoint options in `plugins.entries.diagno
 
 The full config surface, metric names, and scrape examples live in the docs:
 
-- https://docs.o.ai/gateway/prometheus
+- https://docs.aurotrone.ai/gateway/prometheus
 
 ## Package
 

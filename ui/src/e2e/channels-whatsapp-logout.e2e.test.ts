@@ -335,7 +335,7 @@ suite.define(() => {
 
         await logout.click();
         await expectRequests(gateway, "channels.logout", 0);
-        const logoutConfirmation = page.locator("o-modal-dialog").filter({
+        const logoutConfirmation = page.locator("aurotrone-modal-dialog").filter({
           has: page.getByText("Log out of WhatsApp account default?", { exact: true }),
         });
         const firstConfirm = await waitForConfirmModal(page, logoutConfirmation);
@@ -347,7 +347,7 @@ suite.define(() => {
         await button(firstConfirm, "Cancel").focus();
         await page.keyboard.press("Escape");
         await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/channels");
-        await expect.poll(() => page.locator("o-modal-dialog").count()).toBe(1);
+        await expect.poll(() => page.locator("aurotrone-modal-dialog").count()).toBe(1);
         await expectRequests(gateway, "channels.logout", 0);
         await expect(qr.getAttribute("src")).resolves.toBe(QR_DATA_URL);
         await expect.poll(() => field(detail, "Linked").textContent()).toContain("Yes");
@@ -434,7 +434,7 @@ suite.define(() => {
           const logout = button(detail, "Logout");
           await logout.click();
           const confirmation = page
-            .locator("o-modal-dialog")
+            .locator("aurotrone-modal-dialog")
             .filter({ has: button(page, "Cancel") });
           const confirm = await waitForConfirmModal(page, confirmation);
           expect(await confirm.getByRole("heading").textContent()).toBe(
@@ -479,7 +479,7 @@ suite.define(() => {
         await detail.getByRole("button", { name: "Logout" }).click();
         const confirm = await waitForConfirmModal(
           page,
-          page.locator("o-modal-dialog").filter({
+          page.locator("aurotrone-modal-dialog").filter({
             has: page.getByText("Log out of WhatsApp account work?", { exact: true }),
           }),
         );
@@ -488,7 +488,7 @@ suite.define(() => {
         await gateway.closeLatest(1012, "Reconnect during logout confirmation");
         await expect.poll(() => gateway.getSocketCount()).toBeGreaterThan(socketCount);
         await expect.poll(() => confirm.count()).toBe(0);
-        await expect.poll(() => page.locator("o-modal-dialog").count()).toBe(1);
+        await expect.poll(() => page.locator("aurotrone-modal-dialog").count()).toBe(1);
         await expectRequests(gateway, "channels.logout", 0);
       },
     );
@@ -585,7 +585,7 @@ suite.define(() => {
         await page.locator(".channels-detail").getByRole("button", { name: "Run setup" }).click();
         const wizard = page.locator(".channels-wizard");
         await gateway.deferNext("wizard.next");
-        const account = wizard.locator("o-select-picker");
+        const account = wizard.locator("aurotrone-select-picker");
         await selectPickerValue(account, "1");
         await button(wizard, "Continue").click();
         await expectRequests(gateway, "wizard.next", 1);

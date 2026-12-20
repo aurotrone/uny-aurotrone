@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type Subscription = {
   send: (method: string, params: unknown) => void;

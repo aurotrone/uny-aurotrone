@@ -1,5 +1,5 @@
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("ollama lazy imports", () => {
@@ -26,9 +26,9 @@ describe("ollama lazy imports", () => {
     }
     const isWSL2Sync = vi.fn(() => false);
 
-    mockedModules.push("o/plugin-sdk/runtime-env");
-    vi.doMock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-      ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+    mockedModules.push("aurotrone/plugin-sdk/runtime-env");
+    vi.doMock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
       isWSL2Sync,
     }));
     mockRuntime("memory", "./src/memory-embedding-adapter.js", {

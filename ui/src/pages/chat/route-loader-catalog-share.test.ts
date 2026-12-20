@@ -135,8 +135,8 @@ describe("catalog share route resolution", () => {
       });
 
       const loaded = await loadRoute(
-        catalogContext(request, "/o"),
-        `/o/beam/${reference}`,
+        catalogContext(request, "/aurotrone"),
+        `/aurotrone/beam/${reference}`,
       );
 
       expect(loaded).toMatchObject({
@@ -149,8 +149,8 @@ describe("catalog share route resolution", () => {
         expect(loaded).not.toHaveProperty("canonicalLocation");
       } else {
         expect(loaded).toMatchObject({
-          canonicalLocation: routeLocation("/o/beam/pretty-beam-route-0123456789ab"),
-          canonicalLocationSource: routeLocation(`/o/beam/${reference}`),
+          canonicalLocation: routeLocation("/aurotrone/beam/pretty-beam-route-0123456789ab"),
+          canonicalLocationSource: routeLocation(`/aurotrone/beam/${reference}`),
         });
       }
       expect(request).toHaveBeenCalledWith("sessions.catalog.list", {
@@ -220,16 +220,16 @@ describe("catalog share route resolution", () => {
 
   it("preserves full-id links while canonicalizing an internally bridged stale name", async () => {
     const request = vi.fn(async () => beamCatalog([{ threadId: fullId, name: "Renamed session" }]));
-    const originalPath = `/o/beam/old-name-${fullId}`;
+    const originalPath = `/aurotrone/beam/old-name-${fullId}`;
     const loaded = await loadRoute(
-      catalogContext(request, "/o"),
-      "/o/chat",
+      catalogContext(request, "/aurotrone"),
+      "/aurotrone/chat",
       `?${new URLSearchParams({ [INTERNAL_SESSION_PATH_PARAM]: originalPath })}`,
     );
     expect(loaded).toMatchObject({
       kind: "session",
       sessionKey: `agent:research:catalog:beam:gateway:${fullId}`,
-      canonicalLocation: routeLocation(`/o/beam/renamed-session-${fullId}`),
+      canonicalLocation: routeLocation(`/aurotrone/beam/renamed-session-${fullId}`),
       canonicalLocationSource: routeLocation(originalPath),
     });
     expect(request).toHaveBeenCalledWith("sessions.catalog.list", {

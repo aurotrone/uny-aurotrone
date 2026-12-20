@@ -8,4 +8,4 @@ Install from Aurotrone:
 aurotrone plugins install @aurotrone/matrix
 ```
 
-Configure the Matrix homeserver and bot credentials in O. The plugin lets agents join configured rooms, receive messages, and reply through Matrix.
+Configure the Matrix homeserver and bot credentials in Aurotrone. The plugin lets agents join configured rooms, receive messages, and reply through Matrix.

@@ -1580,7 +1580,7 @@ surfaces:
       - name: External Runtimes and Subagents
         id: external-runtimes-and-subagents
         features:
-          - name: "External harness selection — Aurotrone harness"
+          - name: "External harness selection — Openauro harness"
             coverageIds: [agent-runtime.external-harness-selection-aurotrone-harness]
             description: "Exact coverage for aurotrone harness within External harness selection."
           - name: "External harness selection — Planning"
@@ -2103,7 +2103,7 @@ surfaces:
           - name: "Context Engine — Repo discovery"
             coverageIds: [session-memory.context-engine-repo-discovery]
             description: "Exact coverage for repo discovery within Context Engine."
-          - name: "Runtime Assembly — Aurotrone harness"
+          - name: "Runtime Assembly — Openauro harness"
             coverageIds: [session-memory.runtime-assembly-aurotrone-harness]
             description: "Exact coverage for aurotrone harness within Runtime Assembly."
           - name: "Runtime Assembly — Codex CLI"

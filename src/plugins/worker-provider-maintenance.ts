@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { validateProviderSettings } from "../config/provider-settings.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import { normalizePluginsConfig } from "./config-state.js";
 import { isManifestPluginOwnerAllowedByControlPlanePolicy } from "./manifest-contract-eligibility.js";
@@ -10,7 +10,7 @@ import type { PluginRegistry } from "./registry-types.js";
 import type { WorkerProfile } from "./types.js";
 import { collectConfiguredWorkerProviderIds } from "./worker-provider-config.js";
 
-function configuredSettings(config: OConfig, providerId: string) {
+function configuredSettings(config: AurotroneConfig, providerId: string) {
   return Object.entries(config.cloudWorkers?.profiles ?? {})
     .filter(([, profile]) => normalizeCapabilityProviderId(profile.provider) === providerId)
     .toSorted(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
@@ -19,7 +19,7 @@ function configuredSettings(config: OConfig, providerId: string) {
 
 export async function maintainConfiguredWorkerProviders(params: {
   getRegistry: () => PluginRegistry;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   signal: AbortSignal;
   warn: (message: string) => void;
   collectPreparedRepositorySnapshots?: (

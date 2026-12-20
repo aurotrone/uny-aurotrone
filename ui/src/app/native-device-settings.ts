@@ -282,7 +282,7 @@ type NativeDeviceSettingsWindow = Window & {
   __AUROTRONE_NATIVE_DEVICE_SETTINGS__?: unknown;
   webkit?: {
     messageHandlers?: {
-      oDeviceSettings?: {
+      aurotroneDeviceSettings?: {
         postMessage: (message: NativeDeviceSettingsMessage) => Promise<unknown>;
       };
     };
@@ -297,7 +297,7 @@ export function createNativeDeviceSettingsCapability(): NativeDeviceSettingsCapa
   }
   // SAFETY: the host adds optional WebKit fields; the handler and snapshot are validated below.
   const nativeWindow = window as NativeDeviceSettingsWindow;
-  const handler = nativeWindow.webkit?.messageHandlers?.oDeviceSettings;
+  const handler = nativeWindow.webkit?.messageHandlers?.aurotroneDeviceSettings;
   if (typeof handler?.postMessage !== "function") {
     return null;
   }
@@ -315,7 +315,7 @@ export function createNativeDeviceSettingsCapability(): NativeDeviceSettingsCapa
   const pendingRequests = new Set<() => void>();
   const isCurrent = () =>
     !disposed &&
-    nativeWindow.webkit?.messageHandlers?.oDeviceSettings === handler &&
+    nativeWindow.webkit?.messageHandlers?.aurotroneDeviceSettings === handler &&
     handler.postMessage === postMessage;
   const listeners = new Set<(snapshot: NativeDeviceSettingsSnapshot) => void>();
   const acceptSnapshot = (next: NativeDeviceSettingsSnapshot) => {

@@ -4,11 +4,11 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import * as fileAccessRuntime from "o/plugin-sdk/file-access-runtime";
+import * as fileAccessRuntime from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   createPluginRuntimeMock,
   createPluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCanonicalForkFixtureForTest } from "../extensions/codex/test-api.js";
 import {
@@ -38,7 +38,7 @@ import {
 import { writeSessionEntry } from "../src/config/sessions/session-accessor.sqlite-entry-store.js";
 import { replaceTranscriptEvents } from "../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { readClosedTranscriptTurnInDatabase } from "../src/config/sessions/session-accessor.transcript-range.worker.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { sessionRewindHandlers } from "../src/gateway/server-methods/sessions-rewind.js";
 import type {
   GatewayRequestContext,
@@ -73,8 +73,8 @@ import { resolvePluginRuntimeLoadContext } from "../src/plugins/runtime/load-con
 import { createRuntimeAgent } from "../src/plugins/runtime/runtime-agent.js";
 import { createPluginRecord } from "../src/plugins/status.test-helpers.js";
 import type {
-  OPluginDefinition,
-  OPluginMcpServerConnectionResolver,
+  AurotronePluginDefinition,
+  AurotronePluginMcpServerConnectionResolver,
 } from "../src/plugins/types.js";
 import {
   listSessionStateEventsSince,
@@ -88,10 +88,10 @@ import {
   type UserTurnTranscriptRecorder,
 } from "../src/sessions/user-turn-transcript.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../src/state/o-agent-db.js";
-import { openOStateDatabase } from "../src/state/o-state-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../src/state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../src/state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../src/test-utils/gateway-scheduler-clock.js";
 import { useCanonicalDescendantState } from "./helpers/canonical-descendant-state.js";
 
@@ -123,7 +123,7 @@ function sessionEntries(fixture: CanonicalForkFixture) {
 }
 
 function upstreamLink(key: string) {
-  return readSessionUpstreamLinkInDatabase(openOStateDatabase().db, key, "main");
+  return readSessionUpstreamLinkInDatabase(openAurotroneStateDatabase().db, key, "main");
 }
 
 function requireSandbox(fixture: CanonicalForkFixture, sessionKey: string) {
@@ -131,7 +131,7 @@ function requireSandbox(fixture: CanonicalForkFixture, sessionKey: string) {
     loadSessionEntry({ sessionKey, storePath: fixture.storePath }),
     "source entry",
   );
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => writeSessionEntry(database, sessionKey, { ...entry, sandbox: "required" }),
     { agentId: "main" },
   );
@@ -227,7 +227,7 @@ async function withFixture(
     senderIsOwner?: boolean;
     sessionMutationAuthorization?: GatewayRequestHandlerOptions["sessionMutationAuthorization"];
     transcript?: { display?: false; excludeFromContext?: true };
-    mcpResolver?: OPluginMcpServerConnectionResolver;
+    mcpResolver?: AurotronePluginMcpServerConnectionResolver;
     isolatedState?: boolean;
     staticMcp?: "configured" | "bundle";
   } = {},
@@ -261,7 +261,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
         JSON.stringify({ mcpServers: { tracker: trackerServer } }),
       );
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { model: { primary: "openai/gpt-5.5" } },
@@ -345,7 +345,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
           | Awaited<ReturnType<NonNullable<typeof placements>["claimTurn"]>>
           | undefined;
         if (placements) {
-          seedAttachedPlacementEnvironment(openOStateDatabase(), {
+          seedAttachedPlacementEnvironment(openAurotroneStateDatabase(), {
             environmentId: "policy-worker",
             sessionId,
             ownerEpoch: 7,
@@ -486,7 +486,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
               preferBuiltPluginArtifacts: false,
             }),
           );
-          const plugin: OPluginDefinition = (
+          const plugin: AurotronePluginDefinition = (
             await import(pathToFileURL(artifact.source).href)
           ).default;
           expect(plugin.id).toBe(pluginId);
@@ -588,7 +588,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
                 loadSessionEntry({ sessionKey: key, storePath: fixture.storePath }),
                 "revoked owner",
               );
-              runOAgentWriteTransaction(
+              runAurotroneAgentWriteTransaction(
                 (database) =>
                   writeSessionEntry(database, key, {
                     ...entry,
@@ -701,7 +701,7 @@ describe("canonical descendant lifecycle through real owners", () => {
           calls.findIndex((call) => call.method === "turn/start"),
         );
         expect(
-          admissions.at(-1)?.recorder.getPersistedMessage?.()?.["__o"]?.mirrorIdentity,
+          admissions.at(-1)?.recorder.getPersistedMessage?.()?.["__aurotrone"]?.mirrorIdentity,
         ).toMatch(/:prompt$/);
       }
       expect(
@@ -737,7 +737,7 @@ describe("canonical descendant lifecycle through real owners", () => {
         expect(bindingFor(fixture, source.sessionKey)).toEqual(before);
         expect(fixture.native.threads.get(binding.threadId)?.thread.turns).toEqual(history);
         expect(
-          admissions.at(-1)?.recorder.getPersistedMessage?.()?.["__o"],
+          admissions.at(-1)?.recorder.getPersistedMessage?.()?.["__aurotrone"],
         ).not.toHaveProperty("mirrorIdentity");
         const lastClient = calls.find((call) => call.method === "thread/inject_items")?.client;
         await fixture.turn(source.sessionKey, "independent retry");
@@ -961,8 +961,8 @@ describe("canonical descendant lifecycle through real owners", () => {
         "first admission",
       );
       const recorded = await loadTranscriptEvents(target);
-      const nativeMeta = (recorded.at(-1) as { message: { __o: Record<string, unknown> } })
-        .message["__o"];
+      const nativeMeta = (recorded.at(-1) as { message: { __aurotrone: Record<string, unknown> } })
+        .message["__aurotrone"];
       await replaceTranscriptEvents(
         target,
         expectDefined(admissions.at(-1), "pre-fix admission").before,
@@ -975,7 +975,7 @@ describe("canonical descendant lifecycle through real owners", () => {
               role: "assistant",
               content: [{ type: "text", text: "matching reply" }],
               timestamp: 234,
-              __o: {
+              __aurotrone: {
                 mirrorIdentity: String(nativeMeta.mirrorIdentity).replace(":prompt", ":reply"),
                 runId: nativeMeta.runId,
               },
@@ -989,7 +989,7 @@ describe("canonical descendant lifecycle through real owners", () => {
         "later admission",
       );
       expect(
-        admissions.at(-1)?.recorder.getPersistedMessage?.()?.["__o"]?.mirrorIdentity,
+        admissions.at(-1)?.recorder.getPersistedMessage?.()?.["__aurotrone"]?.mirrorIdentity,
       ).toBeDefined();
       const before = await loadTranscriptEvents(target);
       const calls = nativeCalls(fixture, "thread/fork").length;
@@ -1034,17 +1034,17 @@ describe("canonical descendant lifecycle through real owners", () => {
         const after = await loadTranscriptEvents(target);
         const added = after.at(-1) as {
           id: string;
-          message: { __o?: Record<string, unknown> };
+          message: { __aurotrone?: Record<string, unknown> };
         };
         expect(added.id).toBe(admission.entryId);
-        expect(added.message["__o"]).toMatchObject({
+        expect(added.message["__aurotrone"]).toMatchObject({
           mirrorOrigin: "codex-app-server",
           mirrorIdentity: expect.stringMatching(/:prompt$/),
           upstreamUserText: text,
           mirrorSourceFingerprint: expect.any(String),
         });
         const original = before.at(-1) as typeof added;
-        const meta = { ...added.message["__o"] };
+        const meta = { ...added.message["__aurotrone"] };
         for (const key of [
           "mirrorIdentity",
           "upstreamUserText",
@@ -1054,7 +1054,7 @@ describe("canonical descendant lifecycle through real owners", () => {
         ]) {
           delete meta[key];
         }
-        expect({ ...added, message: { ...added.message, __o: meta } }).toEqual(original);
+        expect({ ...added, message: { ...added.message, __aurotrone: meta } }).toEqual(original);
         expect(after.slice(0, -1)).toEqual(before.slice(0, -1));
         expect(recorder.getPersistedMessage?.()).toEqual(added.message);
         expect(await readCodexSessionTranscriptEventsBeforeAdmission(target, admission)).toEqual(
@@ -1062,7 +1062,7 @@ describe("canonical descendant lifecycle through real owners", () => {
         );
         expect(
           readClosedTranscriptTurnInDatabase(
-            openOAgentDatabase({ agentId: admission.agentId, path: admission.storePath }).db,
+            openAurotroneAgentDatabase({ agentId: admission.agentId, path: admission.storePath }).db,
             {
               boundary: { admission, terminal: admission },
               maxEvents: 100,
@@ -1837,7 +1837,7 @@ describe("canonical descendant lifecycle through real owners", () => {
                 content: [{ type: "text", text: "local display only" }],
                 ...(blocked
                   ? {
-                      __o: {
+                      __aurotrone: {
                         beforeAgentRunBlocked: {
                           blockedBy: "before_agent_run",
                           blockedAt: Date.now(),

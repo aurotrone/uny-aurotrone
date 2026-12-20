@@ -1,11 +1,11 @@
 import { Routes } from "discord-api-types/v10";
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
 import {
   createReplyDispatcher,
   type ReplyDispatchRuntimeInfo,
-} from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/reply-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { RequestClient } from "../internal/discord.js";
 import { withDiscordRequestAuthority } from "../internal/request-authority.js";

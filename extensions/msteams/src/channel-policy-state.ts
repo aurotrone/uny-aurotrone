@@ -1,12 +1,12 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
-import type { OConfig } from "../runtime-api.js";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { resolveDefaultMSTeamsAccountId } from "./accounts.js";
 
-type MSTeamsPolicyProjection = (config: OConfig) => OConfig;
+type MSTeamsPolicyProjection = (config: AurotroneConfig) => AurotroneConfig;
 
 const projections = resolveGlobalMap<string, MSTeamsPolicyProjection>(
-  Symbol.for("o.msteams.group-tool-policy-projections"),
+  Symbol.for("aurotrone.msteams.group-tool-policy-projections"),
   "close-and-restart",
 );
 
@@ -30,9 +30,9 @@ export function registerMSTeamsToolPolicyProjection(params: {
 }
 
 export function resolveMSTeamsToolPolicyProjection(
-  config: OConfig,
+  config: AurotroneConfig,
   accountId?: string | null,
-): OConfig {
+): AurotroneConfig {
   const id = normalizeAccountId(accountId ?? resolveDefaultMSTeamsAccountId(config));
   return projections.get(id)?.(config) ?? config;
 }

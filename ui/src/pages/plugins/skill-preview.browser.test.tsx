@@ -53,14 +53,14 @@ it("closes from the loading shell and restores focus to the invoking skill", asy
   await expect.element(page.getByRole("status", { name: "Loading…" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
   await expect.element(trigger).toHaveFocus();
-  expect(view.container.querySelector("o-modal-dialog")).toBeNull();
+  expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull();
 
   await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("alert")).toHaveTextContent("Couldn’t read SKILL.md.");
   await waitForSolid(() => {
-    expect(view.container.querySelectorAll("o-modal-dialog")).toHaveLength(1);
+    expect(view.container.querySelectorAll("aurotrone-modal-dialog")).toHaveLength(1);
   });
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect.element(trigger).toHaveFocus();
-  expect(view.container.querySelector("o-modal-dialog")).toBeNull();
+  expect(view.container.querySelector("aurotrone-modal-dialog")).toBeNull();
 });

@@ -1,10 +1,10 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { vi } from "vitest";
 import type { ReplyPayload } from "../auto-reply/types.js";
 import { createMessageReceiptFromOutboundResults } from "../channels/message/receipt.js";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import * as configRuntime from "../config/config.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
   createApprovalNativeRouteCoordinator,
@@ -88,7 +88,7 @@ export async function flushPendingDelivery(): Promise<void> {
 function isExecApprovalClientEnabledForTest(
   channel: "discord" | "telegram",
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   },
 ): boolean {
@@ -108,7 +108,7 @@ function isExecApprovalClientEnabledForTest(
 }
 
 function shouldSuppressTelegramExecApprovalForwardingFallbackForTest(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: { channel: string; accountId?: string | null };
   request: { request: { turnSourceChannel?: string | null; turnSourceAccountId?: string | null } };
 }): boolean {
@@ -177,7 +177,7 @@ export const telegramApprovalPlugin: Pick<
   approvalCapability: {
     delivery: {
       shouldSuppressForwardingFallback: (params: {
-        cfg: OConfig;
+        cfg: AurotroneConfig;
         target: { channel: string; accountId?: string | null };
         request: {
           request: { turnSourceChannel?: string | null; turnSourceAccountId?: string | null };
@@ -203,7 +203,7 @@ export const discordApprovalPlugin: Pick<
         cfg,
         target,
       }: {
-        cfg: OConfig;
+        cfg: AurotroneConfig;
         target: { channel: string; accountId?: string | null };
       }) =>
         target.channel === "discord" &&
@@ -255,7 +255,7 @@ export function requireFirstPayload(deliver: ReturnType<typeof vi.fn>): ReplyPay
   return payload;
 }
 
-export function makeTargetsCfg(targets: Array<{ channel: string; to: string }>): OConfig {
+export function makeTargetsCfg(targets: Array<{ channel: string; to: string }>): AurotroneConfig {
   return {
     approvals: {
       exec: {
@@ -264,13 +264,13 @@ export function makeTargetsCfg(targets: Array<{ channel: string; to: string }>):
         targets,
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 export const TARGETS_CFG = makeTargetsCfg([{ channel: "slack", to: "U123" }]);
 
 export function createForwarder(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deliver?: ReturnType<
     typeof vi.fn<(delivery: Parameters<typeof sendDurableMessageBatchCore>[0]) => Promise<unknown>>
   >;

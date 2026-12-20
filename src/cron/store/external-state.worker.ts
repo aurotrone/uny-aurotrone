@@ -1,6 +1,6 @@
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { resolveFailureAlert } from "../service/failure-alerts.js";
 import type { CronJobPolicyContext } from "../service/state.js";
@@ -14,10 +14,10 @@ import type {
 } from "./runtime-worker.types.js";
 
 export function mutateCronExternalStateInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.mutateExternalState"]["input"],
 ): CronRuntimeWorkerOperations["cron.mutateExternalState"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const committed = mutateCronRuntimeRowsInDatabase({
         database: db,

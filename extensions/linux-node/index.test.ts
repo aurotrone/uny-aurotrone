@@ -1,24 +1,24 @@
 import type {
-  OPluginApi,
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicy,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginApi,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicy,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
 describe("linux-node plugin registration", () => {
   it("registers node-host commands and preserves explicit arming for capture", () => {
-    const commands: OPluginNodeHostCommand[] = [];
-    const policies: OPluginNodeInvokePolicy[] = [];
+    const commands: AurotronePluginNodeHostCommand[] = [];
+    const policies: AurotronePluginNodeInvokePolicy[] = [];
     plugin.register({
       pluginConfig: {
         notify: { enabled: true },
         camera: { enabled: true },
         location: { enabled: true },
       },
-      registerNodeHostCommand: (command: OPluginNodeHostCommand) => commands.push(command),
-      registerNodeInvokePolicy: (policy: OPluginNodeInvokePolicy) => policies.push(policy),
-    } as unknown as OPluginApi);
+      registerNodeHostCommand: (command: AurotronePluginNodeHostCommand) => commands.push(command),
+      registerNodeInvokePolicy: (policy: AurotronePluginNodeInvokePolicy) => policies.push(policy),
+    } as unknown as AurotronePluginApi);
 
     expect(commands.map((command) => command.command)).toEqual([
       "system.notify",

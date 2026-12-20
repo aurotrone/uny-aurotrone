@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { createSqliteAcpEventLedger } from "./event-ledger.js";
 import {
@@ -55,7 +55,7 @@ describe("ACP event ledger", () => {
       await expect(first.readReplayBySessionId(session)).resolves.toEqual(incomplete);
       await first.startSession({ ...session, complete: true });
 
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const second = createSqliteAcpEventLedger({ path: databasePath });
       const replay = await second.readReplayBySessionKey(session);
 
@@ -118,7 +118,7 @@ describe("ACP event ledger", () => {
         const ledger = createSqliteAcpEventLedger({ path: databasePath });
         const session = makeSession("session-漢\0\ud800", "\udc00-key😀", "/é/e\u0301/台\0😀");
         const db = requireNativeSqliteDatabase(
-          openOStateDatabase({ path: databasePath }).db,
+          openAurotroneStateDatabase({ path: databasePath }).db,
         );
         await ledger.startSession(session);
         const initial = expectAcpReplayUtf8Accounting(db);

@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type { CodexAppInventoryCache } from "./app-inventory-cache.js";
 import {
   CODEX_PLUGINS_MARKETPLACE_NAME,

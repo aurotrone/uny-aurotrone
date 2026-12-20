@@ -1,7 +1,7 @@
 #if os(macOS)
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 /// Presentation only: roster membership and mutations keep their existing owners.
 struct ChatSessionSidebarRowFacts {
@@ -26,7 +26,7 @@ struct ChatSessionSidebarRowFacts {
         let startedAt: Double?
         let running: Bool
 
-        init(_ session: OChatSessionEntry) {
+        init(_ session: AurotroneChatSessionEntry) {
             self.sessionID = session.sessionId
             self.runIDs = Set(session.activeRunIds ?? [])
             self.runtimeMs = session.runtimeMs
@@ -51,7 +51,7 @@ struct ChatSessionSidebarRowFacts {
     init(
         node: ChatSessionSidebarModel.Node,
         isChild: Bool,
-        attention: OChatAttentionSummary?,
+        attention: AurotroneChatAttentionSummary?,
         showPreview: Bool,
         isConnected: Bool = true,
         webFacts: NativeConversationSessionFacts.Session? = nil,
@@ -173,7 +173,7 @@ struct ChatSessionSidebarRowFacts {
     }
 
     static func runtimeText(
-        _ session: OChatSessionEntry, sampledAt: Date, now: Date, isConnected: Bool = true) -> String?
+        _ session: AurotroneChatSessionEntry, sampledAt: Date, now: Date, isConnected: Bool = true) -> String?
     {
         let duration = session.runtimeMs.map {
             $0 + (isConnected && Self.isRunning(session) && !session.isArchived
@@ -198,7 +198,7 @@ struct ChatSessionSidebarRowFacts {
         "hourglass": "circle",
     ]
 
-    static func isRunning(_ row: OChatSessionEntry) -> Bool {
+    static func isRunning(_ row: AurotroneChatSessionEntry) -> Bool {
         // src/shared/session-run-state.ts: terminal status wins, then explicit liveness.
         if let status = row.status, status != "queued", status != "running" { return false }
         return row.hasActiveRun ?? (row.status == "running" || row.status == "queued")
@@ -221,14 +221,14 @@ struct ChatSessionSidebarRowFacts {
         return Badge(glyph: .symbol(symbol), label: label, tone: tone)
     }
 
-    static func workspaceConflicts(_ session: OChatSessionEntry) -> Int {
+    static func workspaceConflicts(_ session: AurotroneChatSessionEntry) -> Int {
         let conflict = session.placement?.workspaceResultConflict?.value as? [String: AnyCodable]
         return max(
             (conflict?["paths"]?.value as? [AnyCodable])?.count ?? 0,
             conflict?["totalCount"]?.value as? Int ?? 0)
     }
 
-    private static func workSubtitle(_ session: OChatSessionEntry) -> String? {
+    private static func workSubtitle(_ session: AurotroneChatSessionEntry) -> String? {
         guard session.worktree != nil || session.repository != nil || session.execNode != nil,
               let subtitle = ChatSessionSidebarModel.sidebarWorkSubtitle(for: session),
               subtitle != ChatSessionSidebarModel.sidebarDisplayName(for: session)
@@ -236,7 +236,7 @@ struct ChatSessionSidebarRowFacts {
         return subtitle
     }
 
-    private static func badges(_ session: OChatSessionEntry, isChild: Bool, conflicts count: Int) -> [Badge] {
+    private static func badges(_ session: AurotroneChatSessionEntry, isChild: Bool, conflicts count: Int) -> [Badge] {
         var badges: [Badge] = []
         if session.visibility == .draft {
             badges.append(Badge(glyph: .emoji("👻"), label: String(localized: "Draft")))

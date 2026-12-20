@@ -7,7 +7,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import * as discovery from "../plugins/discovery.js";
 import * as loader from "../plugins/loader.js";
@@ -23,13 +23,13 @@ import {
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createTranscriptsAutoStartService } from "./auto-start.js";
 import { createTranscriptCaptureAppends } from "./capture-appends.js";
 import { activeSessions } from "./capture-startup.js";
@@ -49,12 +49,12 @@ import type { TranscriptSessionDescriptor } from "./types.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   activeSessions.clear();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 
-function withStatusState(run: (state: OTestState) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, async (state) => {
+function withStatusState(run: (state: AurotroneTestState) => Promise<void>) {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const previous = captureActivePluginRegistrySnapshot();
     try {
       await run(state);
@@ -102,7 +102,7 @@ function providerRegistry(
   return registry;
 }
 
-function metadataFixture(cfg: OConfig, sources: Record<string, string>) {
+function metadataFixture(cfg: AurotroneConfig, sources: Record<string, string>) {
   const manifestRegistry = makeRegistry(Object.keys(sources).map((id) => ({ id, channels: [] })));
   for (const plugin of manifestRegistry.plugins) {
     plugin.contracts = { transcriptSourceProviders: [sources[plugin.id]!] };
@@ -120,7 +120,7 @@ const installedDefaults = {
 
 function readMetadata(
   store: TranscriptsStore,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   metadata: PluginMetadataSnapshot,
 ) {
   return withPluginMetadataSnapshotScope(metadata, () => readTranscriptLibraryStatus(store, cfg), {
@@ -132,7 +132,7 @@ describe("transcript library capture health", () => {
   it("reports a durable source timestamp without inventing persistence time or recording from unstopped rows", async () => {
     const store = createStore();
     const source = { providerId: "caption-alias", channelId: "room" };
-    const cfg: OConfig = { transcripts: { autoStart: [source] } };
+    const cfg: AurotroneConfig = { transcripts: { autoStart: [source] } };
     const session = { sessionId: "persistent-room", startedAt: "2026-08-20T10:00:00.000Z", source };
     await store.writeSession(session);
     await store.appendUtteranceForSession(session, {
@@ -167,7 +167,7 @@ describe("transcript library capture health", () => {
 
   it("reads declared, disabled and unavailable providers from prepared metadata without calling provider runtime", async () => {
     await withStatusState(async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         transcripts: { autoStart: [{ providerId: "absent" }, { providerId: "disabled-source" }] },
       };
       const metadata = metadataFixture(cfg, {
@@ -192,7 +192,7 @@ describe("transcript library capture health", () => {
       setActivePluginRegistry(providerRegistry("live-plugin", "live-source", hooks));
       const store = new TranscriptsStore(path.join(state.stateDir, "transcripts"));
       const importedBefore = listImportedRuntimePluginIds();
-      const discover = vi.spyOn(discovery, "discoverOPlugins").mockImplementation(() => {
+      const discover = vi.spyOn(discovery, "discoverAurotronePlugins").mockImplementation(() => {
         throw new Error("status must not discover plugins");
       });
       const resolve = vi.spyOn(loader, "resolveRuntimePluginRegistry").mockImplementation(() => {
@@ -247,7 +247,7 @@ describe("transcript library capture health", () => {
     "bounds settings rows and treats scoped omissions as unknown (immutable=%s)",
     async (immutable) => {
       const store = createStore();
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         transcripts: {
           autoStart: Array.from({ length: 102 }, (_, index) => ({
             providerId: `missing-${index}`,
@@ -282,7 +282,7 @@ describe("transcript library capture health", () => {
 
 it("keeps transcript provider health bound to its live Gateway registry", async () => {
   await withStatusState(async (state) => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const metadata = metadataFixture(cfg, { "request-plugin": "request-source" });
     const start = vi.fn();
     const unrelatedStart = vi.fn();

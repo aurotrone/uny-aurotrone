@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { createPluginRecord } from "../plugins/loader-records.js";
 import { createPluginRegistry } from "../plugins/registry.js";

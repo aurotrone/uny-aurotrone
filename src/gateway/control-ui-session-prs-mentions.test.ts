@@ -6,9 +6,9 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   githubJson,
   loadTestSessionPullRequests,
@@ -27,12 +27,12 @@ function mergedPull(number: number, ref: string, sha: string) {
 }
 
 describe("session PR mention isolation", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   const sessionKey = "agent:main:pr-mentions";
   const scope = { agentId: "main", sessionKey, sessionId: "pr-mentions" };
 
   beforeEach(async () => {
-    state = await createOTestState({ scenario: "minimal" });
+    state = await createAurotroneTestState({ scenario: "minimal" });
     const cfg = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
     await state.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);

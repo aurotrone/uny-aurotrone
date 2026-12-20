@@ -84,7 +84,7 @@ export async function* encryptStorageObject(
   const salt = randomBytes(32);
   const prefix = randomBytes(7);
   const header = headerBytes(salt, prefix);
-  const key = Buffer.from(hkdfSync("sha256", masterKey, salt, "o-storage v1 object", 32));
+  const key = Buffer.from(hkdfSync("sha256", masterKey, salt, "aurotrone-storage v1 object", 32));
   const reader = new StreamReader(body);
   try {
     yield header;
@@ -156,7 +156,7 @@ export async function* decryptStorageObject(
   let key: Buffer | undefined;
   try {
     const { header, salt, prefix } = await readHeader(reader);
-    key = Buffer.from(hkdfSync("sha256", masterKey, salt, "o-storage v1 object", 32));
+    key = Buffer.from(hkdfSync("sha256", masterKey, salt, "aurotrone-storage v1 object", 32));
     for (let index = 0; ; index++) {
       const segment = await reader.read(STORAGE_SEGMENT_BYTES + TAG_BYTES);
       if (segment.length < TAG_BYTES) {

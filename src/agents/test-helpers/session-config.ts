@@ -1,8 +1,8 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export function createPerSenderSessionConfig(
-  overrides: Partial<NonNullable<OConfig["session"]>> = {},
-): NonNullable<OConfig["session"]> {
+  overrides: Partial<NonNullable<AurotroneConfig["session"]>> = {},
+): NonNullable<AurotroneConfig["session"]> {
   return {
     mainKey: "main",
     scope: "per-sender",

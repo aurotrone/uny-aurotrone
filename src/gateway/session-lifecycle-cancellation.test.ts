@@ -15,7 +15,7 @@ import {
   validateAgentRunDelegatedAuthority,
 } from "../infra/agent-run-registry.js";
 import { heartbeatNotifications } from "../infra/heartbeat-events.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { abortChatRunById } from "./chat-abort.js";
 import { captureRpcTargetForTest } from "./server-methods/rpc-source-fixtures.test-support.js";
 import { heldWork } from "./server-plugin-reload.fixture-tools.test-support.js";
@@ -33,7 +33,7 @@ it.each([
 ] as const)(
   "settles $cancellation, replacement=$replacement",
   async ({ cancellation, status, replacement }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const target = {
         agentId: "main",

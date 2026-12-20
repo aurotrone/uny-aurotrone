@@ -1,20 +1,20 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { WAMessage, WAMessageKey } from "baileys";
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   listMessageReceiptPlatformIds,
   type MessageReceipt,
   type MessageReceiptPartKind,
   type MessageReceiptSourceResult,
-} from "o/plugin-sdk/channel-outbound";
-import type { OutboundDeliveryResult } from "o/plugin-sdk/channel-send-result";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { normalizeStringEntries, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { OutboundDeliveryResult } from "aurotrone/plugin-sdk/channel-send-result";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type WhatsAppSendKind =
   | "contact"

@@ -1,4 +1,4 @@
-import { createAgentHarnessAttemptLifecycle } from "o/plugin-sdk/agent-harness-attempt-runtime";
+import { createAgentHarnessAttemptLifecycle } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   embeddedAgentLog,
   FAST_MODE_AUTO_PROGRESS_KIND,
@@ -6,7 +6,7 @@ import {
   formatFastModeAutoProgressText,
   resolveAgentRunAbortLifecycleFields,
   resolveFastModeForElapsed,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { readCodexNotificationItem, readRawResponseToolCallId } from "./attempt-notifications.js";
 import { itemName } from "./event-projector-items.js";
 import {
@@ -32,7 +32,7 @@ export function createCodexAttemptLifecycleController(
     fastModeAutoStartedAtMs,
     fastModeAutoProgressState,
   } = connection;
-  const { state, activeTurnItemIds, pendingODynamicToolCompletionIds } = turnRuntime;
+  const { state, activeTurnItemIds, pendingAurotroneDynamicToolCompletionIds } = turnRuntime;
   type TerminalToolRelease = NonNullable<typeof state.pendingTerminalDynamicToolRelease>;
   type ModelResponse = {
     closed: boolean;
@@ -103,14 +103,14 @@ export function createCodexAttemptLifecycleController(
         (deliveredFinal || pendingRelease?.response.success === true) &&
         (deliveredFinal || acceptedYield || !state.currentTurnHadNonTerminalDynamicToolResult) &&
         state.activeAppServerTurnRequests === 0 &&
-        pendingODynamicToolCompletionIds.size === 0
+        pendingAurotroneDynamicToolCompletionIds.size === 0
       ) {
         turnRuntime.steeringQueueRef.current?.sealAdmission();
       }
       if (
         state.activeAppServerTurnRequests > 0 ||
         activeTurnItemIds.size > 0 ||
-        pendingODynamicToolCompletionIds.size > 0
+        pendingAurotroneDynamicToolCompletionIds.size > 0
       ) {
         return;
       }
@@ -329,7 +329,7 @@ export function createCodexAttemptLifecycleController(
     try {
       await params.onToolResult?.({
         text: summary,
-        channelData: { oProgressKind: FAST_MODE_AUTO_PROGRESS_KIND },
+        channelData: { aurotroneProgressKind: FAST_MODE_AUTO_PROGRESS_KIND },
       });
     } catch (error) {
       embeddedAgentLog.debug("codex app-server fast mode auto progress delivery failed", { error });

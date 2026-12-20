@@ -1,13 +1,13 @@
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   ProviderFastModePolicyContext,
   ProviderNativeWebSearchPolicyContext,
   ProviderResponseModelEquivalenceContext,
-} from "o/plugin-sdk/provider-model-types";
+} from "aurotrone/plugin-sdk/provider-model-types";
 import {
   asOptionalRecord,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const AUROROUTER_ROUTE_METADATA_KEY = "aurorouterRoute";
 

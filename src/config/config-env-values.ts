@@ -7,7 +7,7 @@ import {
 } from "../infra/host-env-security.js";
 import { containsEnvVarReference } from "./env-substitution.js";
 import { ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV } from "./future-version-guard.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 export function isConfigRuntimeEnvVarAllowed(key: string, value: string): boolean {
   const upperKey = key.toUpperCase();
@@ -27,7 +27,7 @@ export function isConfigRuntimeEnvVarAllowed(key: string, value: string): boolea
   );
 }
 
-export function collectConfigRuntimeEnvVars(cfg?: OConfig): Record<string, string> {
+export function collectConfigRuntimeEnvVars(cfg?: AurotroneConfig): Record<string, string> {
   const envConfig = cfg?.env;
   if (!envConfig) {
     return {};

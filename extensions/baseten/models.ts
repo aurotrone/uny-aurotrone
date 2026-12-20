@@ -1,22 +1,22 @@
 import {
   buildManifestModelProviderConfig,
   readManifestProviderDefaultModelRef,
-} from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   resolveDefaultModelMaxTokens,
   type ModelCompatConfig,
   type ModelDefinitionConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   asNonArrayRecord,
   asOptionalRecord,
   asPositiveSafeInteger,
   filterStringEntries,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { BASETEN_BINARY_TEMPLATE_DEFAULT_THINKING_LEVEL } from "./model-profiles/binary-template.generated.js";
 import { BASETEN_GLM_52_DEFAULT_THINKING_LEVEL } from "./model-profiles/glm-5-2.generated.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { BASETEN_GLM_52_MODEL_IDS, BASETEN_NEMOTRON_ID } from "./provider-policy-api.js";
 
 const declaredCatalog = manifest.modelCatalog.providers.baseten;

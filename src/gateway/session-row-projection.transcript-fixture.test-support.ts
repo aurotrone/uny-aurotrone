@@ -1,11 +1,11 @@
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import { appendTranscriptEventsInTransaction } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
 
 export function seedSessionRowProjectionTranscriptFixture() {
   const count = 2_048;
   const content = "Synthetic transcript payload. ".repeat(512);
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       for (let index = 0; index < count; index++) {
         const sessionId = `legacy-${index}`;

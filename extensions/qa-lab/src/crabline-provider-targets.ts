@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import type {
-  OCrablineInbound,
-  OCrablineInboundInput,
-  StartedOCrablineCorrelatedAdapter,
+  AurotroneCrablineInbound,
+  AurotroneCrablineInboundInput,
+  StartedAurotroneCrablineCorrelatedAdapter,
 } from "@aurotrone/crabline";
 import {
   parseQaTarget,
   type QaBusInboundMessageInput,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 
 const MATRIX_QA_SERVER_NAME = "matrix-qa.test";
 const MATRIX_QA_DRIVER_ID = `@driver:${MATRIX_QA_SERVER_NAME}`;
@@ -86,7 +86,7 @@ function translateQaTarget(
 
 function resolveQaMention(text: string, mention: string) {
   return text.replace(
-    /(^|[\s([{])@o(?=$|[\s.,!?;)\]}])/gu,
+    /(^|[\s([{])@aurotrone(?=$|[\s.,!?;)\]}])/gu,
     (_match, prefix: string) => `${prefix}${mention}`,
   );
 }
@@ -112,9 +112,9 @@ function resolveMatrixQaTarget(target: string) {
 }
 
 export function createCrablineProviderInboundInput(
-  adapter: StartedOCrablineCorrelatedAdapter,
+  adapter: StartedAurotroneCrablineCorrelatedAdapter,
   input: QaBusInboundMessageInput,
-): OCrablineInboundInput {
+): AurotroneCrablineInboundInput {
   const kind = input.conversation.kind === "direct" ? "direct" : "group";
   return {
     ...input,
@@ -147,9 +147,9 @@ export function createCrablineProviderInboundInput(
 }
 
 export function resolveCrablineStateConversation(params: {
-  adapter: StartedOCrablineCorrelatedAdapter;
+  adapter: StartedAurotroneCrablineCorrelatedAdapter;
   input: QaBusInboundMessageInput;
-  providerInbound: OCrablineInbound;
+  providerInbound: AurotroneCrablineInbound;
 }) {
   return params.adapter.channel === "matrix" || params.adapter.channel === "discord"
     ? params.input.conversation
@@ -157,7 +157,7 @@ export function resolveCrablineStateConversation(params: {
 }
 
 export function createCrablineProviderDelivery(
-  adapter: Pick<StartedOCrablineCorrelatedAdapter, "channel" | "createAgentDelivery">,
+  adapter: Pick<StartedAurotroneCrablineCorrelatedAdapter, "channel" | "createAgentDelivery">,
   target: string,
   threadId?: string,
 ) {
@@ -174,7 +174,7 @@ export function createCrablineProviderDelivery(
 }
 
 export function createCrablineProviderCorrelation(
-  adapter: StartedOCrablineCorrelatedAdapter,
+  adapter: StartedAurotroneCrablineCorrelatedAdapter,
   target: Pick<QaBusInboundMessageInput, "conversation" | "threadId">,
 ) {
   return adapter.createInbound({

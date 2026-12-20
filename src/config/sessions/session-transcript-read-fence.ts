@@ -7,8 +7,8 @@ import type {
   UserTurnTranscriptRecorder,
 } from "../../sessions/user-turn-transcript.types.js";
 import { AsyncContext } from "../../shared/async-context.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { isSameOAgentDatabasePath } from "../../state/o-agent-db.paths.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { SessionTranscriptRuntimeTarget } from "./session-accessor.types.js";
 import { SqliteTranscriptMutationConflictError } from "./session-mutation-conflict-error.js";
 import { SessionTranscriptReadFenceError } from "./session-transcript-read-fence-error.js";
@@ -20,7 +20,7 @@ const transcriptReadFenceStorage = new AsyncContext<UserTurnTranscriptAdmissionR
 );
 
 function isSameTranscriptStore(left: string, right: string): boolean {
-  return left === right || isSameOAgentDatabasePath(left, right);
+  return left === right || isSameAurotroneAgentDatabasePath(left, right);
 }
 
 type QuestionAnswerScope = {
@@ -61,7 +61,7 @@ export function withSessionTranscriptQuestionAnswers<T>(
 }
 
 export function captureSessionTranscriptQuestionAnswers(
-  database: Pick<OAgentDatabase, "path">,
+  database: Pick<AurotroneAgentDatabase, "path">,
   sessionId: string,
   admittedUserId?: string,
 ) {
@@ -147,7 +147,7 @@ export function resolveSessionTranscriptReadFence(session: {
 }
 
 export function resolveSqliteSessionTranscriptReadFence(params: {
-  database: Pick<OAgentDatabase, "path">;
+  database: Pick<AurotroneAgentDatabase, "path">;
   agentId: string;
   sessionId: string;
   sessionKey?: string;

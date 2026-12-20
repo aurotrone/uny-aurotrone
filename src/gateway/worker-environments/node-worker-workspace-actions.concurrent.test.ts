@@ -51,7 +51,7 @@ it.for(["journal", "upload", "both", "authority"] as const)(
         ...binding.source,
         assertCurrent: () => authority.signal.throwIfAborted(),
         journal: emptyJournal({ load: () => journal.promise }),
-        stagedResult: { ref: "refs/o/worker-results/overlap", record: () => {} },
+        stagedResult: { ref: "refs/aurotrone/worker-results/overlap", record: () => {} },
       },
     });
     const outcome = operation.catch((error: unknown) => error);

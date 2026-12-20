@@ -1,8 +1,8 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 
 export type GatewayConfigRevisionProjector = {
   projectRawHash: (hash: string) => string;
@@ -11,8 +11,8 @@ export type GatewayConfigRevisionProjector = {
 };
 
 const CONFIG_REVISION_KEY_BYTES = 32;
-const CONFIG_REVISION_RAW_DOMAIN = "o.gateway.config-revision.raw.v1";
-const CONFIG_REVISION_RESOLVED_DOMAIN = "o.gateway.config-revision.resolved.v1";
+const CONFIG_REVISION_RAW_DOMAIN = "aurotrone.gateway.config-revision.raw.v1";
+const CONFIG_REVISION_RESOLVED_DOMAIN = "aurotrone.gateway.config-revision.resolved.v1";
 
 function registerConfigRevisionKeyForRedaction(key: Uint8Array): void {
   const bytes = Buffer.from(key);
@@ -48,10 +48,10 @@ function createGatewayConfigRevisionProjector(key: Uint8Array): GatewayConfigRev
 }
 
 export async function loadGatewayConfigRevisionProjector(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<GatewayConfigRevisionProjector> {
-  const context = captureOStateWorkerContext(options);
-  const key = await runOStateWorkerOperation(context, (scope) =>
+  const context = captureAurotroneStateWorkerContext(options);
+  const key = await runAurotroneStateWorkerOperation(context, (scope) =>
     scope.execute({
       type: "machineState.configRevisionKey",
       input: { candidateKey: randomBytes(CONFIG_REVISION_KEY_BYTES) },

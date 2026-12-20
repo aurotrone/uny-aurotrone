@@ -1,5 +1,5 @@
 import { messageToolOwnsVisibleReply } from "../auto-reply/source-reply-delivery-mode.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
 import { resolveAgentConfig } from "./agent-scope-config.js";
 import { resolveSessionAgentIds } from "./agent-scope.js";
@@ -42,7 +42,7 @@ export function resolveLocalModelLeanPreserveToolNames(params?: {
 }
 
 function resolveLocalModelLeanAgentId(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
 }): string | undefined {
@@ -61,7 +61,7 @@ function resolveLocalModelLeanAgentId(params: {
 }
 
 export function isLocalModelLeanEnabled(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
 }): boolean {
@@ -76,7 +76,7 @@ export function isLocalModelLeanEnabled(params: {
 
 export function filterLocalModelLeanTools(params: {
   tools: AnyAgentTool[];
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   preserveToolNames?: Iterable<string>;

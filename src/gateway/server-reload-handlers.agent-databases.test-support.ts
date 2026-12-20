@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expect, it, onTestFinished } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   applyAgentDatabaseReaderRequest,
   captureDeletedAgentDatabaseFences,
@@ -30,7 +30,7 @@ export function registerGatewayAgentDatabaseReloadTests(
         agentId: "returning-agent",
       });
       const { applyHotReload, stopRestartRetries } = createReloadHandlers();
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         agents: { entries: { "returning-agent": {} } },
         logging: { level: "debug" },
       };

@@ -8,18 +8,18 @@ import { buildWidgetDocument } from "../canvas/wrap.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.entry.js";
 import * as historyReaders from "../config/sessions/session-transcript-worker-readers.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../state/o-agent-db-registry-listing.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../state/aurotrone-agent-db-registry-listing.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { boardStore } from "./board-store.js";
 import { progressCardStore } from "./progress-card-store.js";
@@ -29,16 +29,16 @@ import { progressCardHandlers } from "./server-methods/progress-card.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
 });
 
 it("keeps global boards and progress under each owner's canonical row across reopen", async () => {
-  const stateDir = tempDirs.make("o-gateway-global-boards-");
+  const stateDir = tempDirs.make("aurotrone-gateway-global-boards-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const cfg = {
     agents: { ownership: "explicit" as const, entries: { main: {}, work: {} } },
@@ -51,7 +51,7 @@ it("keeps global boards and progress under each owner's canonical row across reo
   Object.assign(handlers, progressCardHandlers);
 
   for (const agentId of ["main", "work"]) {
-    const database = openOAgentDatabase({ agentId });
+    const database = openAurotroneAgentDatabase({ agentId });
     replaceSessionEntrySync(
       { agentId, sessionKey: "global", storePath: database.path },
       { sessionId: `session-${agentId}`, updatedAt: 1 },
@@ -89,10 +89,10 @@ it("keeps global boards and progress under each owner's canonical row across reo
       expect.objectContaining({ session_key: "global" }),
     ]);
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 
   for (const agentId of ["main", "work"]) {
     const target = { sessionKey: "global", agentId };
@@ -113,8 +113,8 @@ it("keeps global boards and progress under each owner's canonical row across reo
         }),
       );
     }
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     const parentSql = observeMainThreadSql();
     try {
       const progress = await invoke("progressCard.get", { sessionKey: "global", agentId });
@@ -129,8 +129,8 @@ it("keeps global boards and progress under each owner's canonical row across reo
         },
         undefined,
       );
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       parentSql.expectIdle();
     } finally {
       parentSql.restore();
@@ -156,7 +156,7 @@ it("keeps global boards and progress under each owner's canonical row across reo
 });
 
 it("keeps retained global progress separate from an ordinary qualified global row in per-sender mode", async () => {
-  const stateDir = tempDirs.make("o-gateway-retained-global-progress-");
+  const stateDir = tempDirs.make("aurotrone-gateway-retained-global-progress-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const cfg = {
     agents: {
@@ -177,7 +177,7 @@ it("keeps retained global progress separate from an ordinary qualified global ro
     { sessionKey: "agent:work:global", agentId: "work" },
   ];
   for (const target of targets) {
-    const database = openOAgentDatabase({ agentId: target.agentId });
+    const database = openAurotroneAgentDatabase({ agentId: target.agentId });
     replaceSessionEntrySync(
       { ...target, storePath: database.path },
       { sessionId: `${target.agentId}-${target.sessionKey}`, updatedAt: 1 },
@@ -193,10 +193,10 @@ it("keeps retained global progress separate from an ordinary qualified global ro
       undefined,
     );
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 
   for (const target of targets) {
     const read = await invoke("progressCard.get", target);
@@ -242,9 +242,9 @@ it("keeps retained global progress separate from an ordinary qualified global ro
 });
 
 it("prepares custom board targets off-thread and observes a newly registered store owner", async () => {
-  const stateDir = tempDirs.make("o-gateway-board-registry-");
+  const stateDir = tempDirs.make("aurotrone-gateway-board-registry-");
   const storePath = path.join(stateDir, "custom", "sessions.json");
-  const databasePath = path.join(stateDir, "custom", "o-agent.sqlite");
+  const databasePath = path.join(stateDir, "custom", "aurotrone-agent.sqlite");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const cfg = {
     agents: { ownership: "explicit" as const, entries: { main: {}, ops: {} } },
@@ -255,12 +255,12 @@ it("prepares custom board targets off-thread and observes a newly registered sto
   expect(await boardStore.getSnapshot(target)).toMatchObject({ revision: 0, widgets: [] });
   expect(fs.existsSync(databasePath)).toBe(false);
 
-  const database = openOAgentDatabase({ agentId: "ops", path: databasePath });
+  const database = openAurotroneAgentDatabase({ agentId: "ops", path: databasePath });
   replaceSessionEntrySync(
     { agentId: "ops", sessionKey: target.sessionKey, storePath: database.path },
     { sessionId: "registered-board", updatedAt: 1 },
   );
-  registerOAgentDatabase({ agentId: "ops", path: database.path });
+  registerAurotroneAgentDatabase({ agentId: "ops", path: database.path });
   const host = observeHostDataSql();
   try {
     await boardStore.putWidget({
@@ -280,7 +280,7 @@ it("prepares custom board targets off-thread and observes a newly registered sto
 });
 
 it("reopens separate boards and progress cards in a shared database owned by another agent", async () => {
-  const stateDir = tempDirs.make("o-gateway-shared-boards-");
+  const stateDir = tempDirs.make("aurotrone-gateway-shared-boards-");
   const storePath = path.join(stateDir, "shared.sqlite");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const cfg = {
@@ -292,8 +292,8 @@ it("reopens separate boards and progress cards in a shared database owned by ano
     session: { store: storePath },
   };
   setRuntimeConfigSnapshot(cfg, cfg);
-  openOAgentDatabase({ agentId: "alpha", path: storePath });
-  openOAgentDatabase({ agentId: "beta" });
+  openAurotroneAgentDatabase({ agentId: "alpha", path: storePath });
+  openAurotroneAgentDatabase({ agentId: "beta" });
 
   for (const agentId of ["alpha", "beta"]) {
     const sessionKey = `agent:${agentId}:main`;
@@ -308,10 +308,10 @@ it("reopens separate boards and progress cards in a shared database owned by ano
     });
     await progressCardStore.put(sessionKey, { markdown: `${agentId} progress` });
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 
   const { invoke } = createBoardHarness(undefined, {}, boardStore, { getRuntimeConfig: () => cfg });
   const create = historyReaders.createSessionHistoryWorkerReaders;
@@ -416,15 +416,15 @@ it("reopens separate boards and progress cards in a shared database owned by ano
 });
 
 it("keeps missing progress-card storage absent and reports unreadable stored cards", async () => {
-  const stateDir = tempDirs.make("o-gateway-progress-reader-");
+  const stateDir = tempDirs.make("aurotrone-gateway-progress-reader-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const cfg = { agents: { ownership: "explicit" as const, entries: { main: {} } } };
   setRuntimeConfigSnapshot(cfg, cfg);
   const key = "agent:main:main";
   expect(await progressCardStore.get(key)).toBeNull();
-  expect(fs.existsSync(resolveOAgentSqlitePath({ agentId: "main" }))).toBe(false);
-  expect(fs.existsSync(path.join(stateDir, "state", "o.sqlite"))).toBe(false);
-  const database = openOAgentDatabase({ agentId: "main" });
+  expect(fs.existsSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }))).toBe(false);
+  expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   replaceSessionEntrySync(
     { agentId: "main", sessionKey: key, storePath: database.path },
     { sessionId: "reader-card", updatedAt: 1 },

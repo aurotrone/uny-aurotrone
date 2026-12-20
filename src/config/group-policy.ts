@@ -15,7 +15,7 @@ import {
   type ScopeTree,
 } from "./group-scope-tree.js";
 import type { GroupToolPolicySender } from "./tools-by-sender.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import type { GroupToolPolicyConfig } from "./types.tools.js";
 
 export { resolveChannelGroups } from "./channel-groups.js";
@@ -54,7 +54,7 @@ function resolveChannelGroupConfig(
 }
 
 export function resolveChannelGroupsConfigPath(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   accountId?: string | null;
   groups: Readonly<Record<string, unknown>> | undefined;
@@ -82,7 +82,7 @@ export function resolveChannelGroupsConfigPath(params: {
 type ChannelGroupPolicyMode = "open" | "allowlist" | "disabled";
 
 function resolveChannelGroupPolicyMode(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: ChannelId,
   accountId?: string | null,
 ): ChannelGroupPolicyMode | undefined {
@@ -105,7 +105,7 @@ function resolveChannelGroupPolicyMode(
 }
 
 export function resolveChannelGroupPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   groupId?: string | null;
   accountId?: string | null;
@@ -156,7 +156,7 @@ function buildSelectedGroupScope(
 }
 
 export function resolveChannelGroupRequireMention(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   groupId?: string | null;
   accountId?: string | null;
@@ -176,7 +176,7 @@ export function resolveChannelGroupRequireMention(params: {
 
 export function resolveChannelGroupToolsPolicy(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     channel: ChannelId;
     groupId?: string | null;
     groupIdCandidates?: Array<string | null | undefined>;

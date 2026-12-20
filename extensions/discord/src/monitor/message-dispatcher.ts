@@ -3,17 +3,17 @@ import {
   createChannelInboundDebouncer,
   resolveInboundDebounceMs,
   shouldDebounceTextInbound,
-} from "o/plugin-sdk/channel-inbound";
-import { fanInChannelIngressLifecycles } from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   createChannelRunQueue,
   resolveChannelMessageSourceReplyDeliveryMode,
-} from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { danger } from "o/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import type { Client } from "../internal/discord.js";
 import { withDiscordRequestAuthority } from "../internal/request-authority.js";
 import type { DiscordIngressDispatchResult, DiscordIngressLifecycle } from "./ingress.js";

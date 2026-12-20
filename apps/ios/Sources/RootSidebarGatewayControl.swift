@@ -1,6 +1,6 @@
 import Combine
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import OSLog
 import SwiftUI
 
@@ -157,7 +157,7 @@ struct SidebarGatewayPicker: View {
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(OSidebarPalette.text)
+        .foregroundStyle(AurotroneSidebarPalette.text)
         .accessibilityLabel(self.controlName)
         .accessibilityValue(self.presentation.accessibilityStatus(isSwitching: self.isSwitching))
         .accessibilityHint(self.presentation.showsPicker
@@ -183,28 +183,28 @@ struct SidebarGatewayPicker: View {
             if self.isSwitching || state == .connecting {
                 ProgressView()
                     .controlSize(.small)
-                    .tint(OSidebarPalette.muted)
+                    .tint(AurotroneSidebarPalette.muted)
             } else {
                 RootSidebarIcon(systemName: state == .disconnected
                     ? "antenna.radiowaves.left.and.right.slash"
                     : "antenna.radiowaves.left.and.right")
                     .environment(\.symbolVariants, .none)
                     .foregroundStyle(state == .disconnected
-                        ? OSidebarPalette.muted
-                        : OSidebarPalette.text)
+                        ? AurotroneSidebarPalette.muted
+                        : AurotroneSidebarPalette.text)
                     .overlay(alignment: .topTrailing) {
                         if self.presentation.showsOnlineDot(isSwitching: self.isSwitching) {
                             Circle()
-                                .fill(OBrand.ok)
+                                .fill(AurotroneBrand.ok)
                                 .frame(width: 8, height: 8)
-                                .overlay(Circle().stroke(OSidebarPalette.background, lineWidth: 1.5))
+                                .overlay(Circle().stroke(AurotroneSidebarPalette.background, lineWidth: 1.5))
                                 .offset(x: 3, y: -2)
                         } else if state == .error {
                             Image(systemName: "exclamationmark.circle.fill")
                                 .font(.system(size: 11, weight: .bold))
                                 .symbolRenderingMode(.palette)
-                                .foregroundStyle(OSidebarPalette.background, OBrand.warn)
-                                .background(Circle().fill(OSidebarPalette.background).padding(-1.5))
+                                .foregroundStyle(AurotroneSidebarPalette.background, AurotroneBrand.warn)
+                                .background(Circle().fill(AurotroneSidebarPalette.background).padding(-1.5))
                                 .offset(x: 5, y: -3)
                         }
                     }
@@ -285,7 +285,7 @@ private struct SidebarConnectionMenu: UIViewRepresentable {
 struct RootSidebarGatewayControl: View {
     @Environment(NodeAppModel.self) private var appModel
     @Environment(GatewayConnectionController.self) private var gatewayController
-    private static let logger = Logger(subsystem: "ai.ofoundation.app", category: "GatewayPicker")
+    private static let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "GatewayPicker")
     @State private var registry = GatewaySettingsStore.GatewayRegistry.empty
     let fallbackName: String
     let openSettings: () -> Void
@@ -313,7 +313,7 @@ struct RootSidebarGatewayControl: View {
 
     /// The picker shows the host it's still on, so the toast only says what to do first.
     private func refuseSwitch(_ text: String) {
-        self.appModel.toasts.post(OToast(text, systemImage: "exclamationmark.circle", kind: .warning))
+        self.appModel.toasts.post(AurotroneToast(text, systemImage: "exclamationmark.circle", kind: .warning))
     }
 
     private func postSwitchFailure(_ message: String, stableID: String) {

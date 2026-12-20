@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createDebugProxyCaptureReader } from "./store-readonly.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -24,7 +24,7 @@ function withDatabase<T>(databasePath: string, run: (db: DatabaseSync) => T, rea
 }
 
 function createCaptureDatabase(env: NodeJS.ProcessEnv, schemaVersion: number): string {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   withDatabase(databasePath, (db) => {
     db.exec(`
@@ -104,7 +104,7 @@ describe("createDebugProxyCaptureReader", () => {
   it("leaves missing state absent and observes later database creation and WAL commits", () => {
     const env = makeStateEnv();
     const reader = createDebugProxyCaptureReader({ env });
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
 
     expect(reader.getSessionEvents("missing")).toEqual([]);
     expect(reader.readBlob("missing")).toBeNull();
@@ -137,7 +137,7 @@ describe("createDebugProxyCaptureReader", () => {
     ["missing capture table", "PRAGMA user_version = 3;", /no such table: capture_events/u],
   ] as const)("propagates %s errors", (_name, sql, error) => {
     const env = makeStateEnv();
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     withDatabase(databasePath, (db) => db.exec(sql));
     expect(() => createDebugProxyCaptureReader({ env }).getSessionEvents("session-1")).toThrow(
@@ -147,7 +147,7 @@ describe("createDebugProxyCaptureReader", () => {
 
   it("propagates database corruption", () => {
     const env = makeStateEnv();
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     fs.writeFileSync(databasePath, "not a sqlite database");
     expect(() => createDebugProxyCaptureReader({ env }).readBlob("blob-1")).toThrow();

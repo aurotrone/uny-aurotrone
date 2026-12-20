@@ -9,8 +9,8 @@ import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import { SQLITE_BYTE_PAGE_ROWS } from "../../infra/sqlite-byte-page.js";
 import { withSqlitePostCommitPublications } from "../../infra/sqlite-post-commit.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { validateDeliveryCanonicalSessionEntry } from "./session-accessor.sqlite-entry-read.js";
 import { participantRecordsBySessionKey } from "./session-accessor.sqlite-participant-projection.js";
@@ -25,10 +25,10 @@ import type {
 } from "./session-membership-facts.types.js";
 
 export function readSessionMembershipFactsInDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "db">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
   sessionKeys?: readonly string[],
 ): SessionMembershipFacts {
-  const { identity, birthtime } = readOAgentDatabaseIdentity(database);
+  const { identity, birthtime } = readAurotroneAgentDatabaseIdentity(database);
   if (typeof identity !== "string") {
     throw new Error("Durable session membership requires a physical database");
   }
@@ -41,7 +41,7 @@ export function readSessionMembershipFactsInDatabase(
 }
 
 function readSessionMembershipRowsInDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "db">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
   sessionKeys?: readonly string[],
 ): SessionMembershipFact[] {
   if (sessionKeys?.length === 0) {

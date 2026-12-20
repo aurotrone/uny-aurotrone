@@ -1,20 +1,20 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ModelRequestHeaders } from "o/plugin-sdk/llm";
-import { buildCopilotIdeHeaders } from "o/plugin-sdk/provider-auth";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ModelRequestHeaders } from "aurotrone/plugin-sdk/llm";
+import { buildCopilotIdeHeaders } from "aurotrone/plugin-sdk/provider-auth";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 
 const COPILOT_RUNTIME_INTEGRATION_ID = "copilot-developer-cli";
 
 export function buildCopilotRuntimeHeaders(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   headers?: Record<string, string>;
 }): Record<string, string>;
 export function buildCopilotRuntimeHeaders(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   headers?: ModelRequestHeaders;
 }): ModelRequestHeaders;
 export function buildCopilotRuntimeHeaders(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   headers?: ModelRequestHeaders;
 }): ModelRequestHeaders {
   const provider = params?.config?.models?.providers?.["github-copilot"];

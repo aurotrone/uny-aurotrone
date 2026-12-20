@@ -9,15 +9,15 @@ import {
   ROOT_EPOCH,
   signStatement,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { applyMailboxMessage, startMailboxReader, type MailboxSink } from "./mailbox-reader.js";
 import {
   linkedAuro,
   memoryStore,
   ownerInvite,
   redemptionMail,
-} from "./o-id.test-support.js";
+} from "./aurotrone-id.test-support.js";
 
 const rootMail: MailboxMessage = {
   message_id: "m1",
@@ -28,7 +28,7 @@ const rootMail: MailboxMessage = {
     email: null,
     display_name: null,
     device_fp: "fp:dev",
-    reported_by: "o-id",
+    reported_by: "aurotrone-id",
   },
   location_hint: null,
   payload: { kind: "root_statement", statements: [{} as never] },
@@ -121,7 +121,7 @@ describe("mailbox reader callbacks", () => {
         "tunnel",
       ),
     ).toMatchObject({ ok: true });
-    const authority = createOIdAuthority({ ...store, write });
+    const authority = createAurotroneIdAuthority({ ...store, write });
     await authority.load();
     const before = authority.current();
     write.mockClear();

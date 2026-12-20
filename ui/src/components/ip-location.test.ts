@@ -18,7 +18,7 @@ function mountLocation(ip?: string) {
     view.dispose();
     container.remove();
   });
-  const element = container.querySelector<HTMLElement>("o-ip-location")!;
+  const element = container.querySelector<HTMLElement>("aurotrone-ip-location")!;
   const text = () => element.textContent?.trim();
   return {
     ...view,
@@ -48,7 +48,7 @@ async function settle() {
   flush();
 }
 
-describe("o-ip-location", () => {
+describe("aurotrone-ip-location", () => {
   it("renders attributed locations and clears them while replacing or removing the address", async () => {
     const replacement = createDeferred<Response>();
     mockFetch(

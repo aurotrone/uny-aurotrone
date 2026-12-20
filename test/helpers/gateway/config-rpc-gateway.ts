@@ -15,14 +15,14 @@ import { flushLogger, resetLogger, setLoggerOverride } from "../../../src/loggin
 import { clearPluginMetadataLifecycleCaches } from "../../../src/plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../../../src/shared/deferred.js";
 import { deleteTestEnvValue } from "../../../src/test-utils/env.js";
-import { createOTestState } from "../../../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../../../src/test-utils/ports.js";
 import { withTestTimeout } from "../promise.js";
 import { runQaGatewayFixture } from "../qa-gateway-cleanup.js";
 
 const GATEWAY_TOKEN = "config-rpc-synthetic-token";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
 let client: GatewayClient | undefined;
 const hotReloadRecovery = vi.fn(() => ({ status: "emitted" as const }));
@@ -95,7 +95,7 @@ async function startConfigRpcGateway(
   recordPhase?: (phase: string) => void,
 ) {
   recordPhase?.("state.create");
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "config-rpc",
     env: {
       AUROTRONE_GATEWAY_TOKEN: undefined,

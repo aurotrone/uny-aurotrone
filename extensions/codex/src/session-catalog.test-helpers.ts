@@ -10,15 +10,15 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-export { resolveAgentDir, resolveDefaultAgentDir } from "o/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+export { resolveAgentDir, resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "o/plugin-sdk/json-schema-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createCapturedPluginRegistration,
   createEmptyPluginRegistry,
@@ -26,16 +26,16 @@ import {
   getActivePluginRegistry,
   setActivePluginRegistry,
   resetPluginRuntimeStateForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "o/plugin-sdk/session-catalog";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { SessionCatalogProvider as RegisteredSessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-export { withEnvAsync } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+export { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "../harness.js";
 export {
@@ -108,10 +108,10 @@ beforeEach(() => {
 afterEach(async () => {
   await Promise.all([...catalogFactories].map((factory) => factory.stop()));
   catalogFactories.clear();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   resetPluginRuntimeStateForTest();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
   vi.unstubAllEnvs();
@@ -251,7 +251,7 @@ export function registerCodexSessionCatalog(
   let control = asControlFactory(params.control);
   if (!("homesForAgent" in params.control)) {
     const resolver = createCodexCatalogHomeResolver({
-      config: params.getRuntimeConfig() ?? (params.api.config as OConfig),
+      config: params.getRuntimeConfig() ?? (params.api.config as AurotroneConfig),
       getRuntimeConfig: params.getRuntimeConfig,
       getPluginConfig,
     });
@@ -299,9 +299,9 @@ function bindTestCatalogOwner(provider: RegisteredSessionCatalogProvider): Sessi
   } as SessionCatalogProvider;
 }
 
-export const config = {} as OConfig;
+export const config = {} as AurotroneConfig;
 
-export function compatibilityOwnerConfig(owner = "alpha"): OConfig {
+export function compatibilityOwnerConfig(owner = "alpha"): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -315,7 +315,7 @@ export async function normalizeCodexManifestConfig(
   value: unknown,
 ): Promise<Record<string, unknown>> {
   const manifest = JSON.parse(
-    await fs.readFile(new URL("../o.plugin.json", import.meta.url), "utf8"),
+    await fs.readFile(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
   ) as { configSchema: JsonSchemaObject };
   const result = validateJsonSchemaValue({
     cacheKey: "codex.session-catalog.manifest-config",
@@ -401,7 +401,7 @@ export function adoptedEntry(
   },
   initializing = false,
 ) {
-  const sessionId = params.sessionId ?? "o-session-existing";
+  const sessionId = params.sessionId ?? "aurotrone-session-existing";
   return {
     sessionId,
     ...(initializing
@@ -599,7 +599,7 @@ export function createRuntime(
 export function archiveTestSession(params: {
   control: CodexSessionCatalogControl;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   bindingStore?: CodexAppServerBindingStore;
   runtime?: PluginRuntime;
   threadId?: string;
@@ -616,7 +616,7 @@ export function archiveTestSession(params: {
   });
 }
 
-export function createGatewayApi(runtime: PluginRuntime, apiConfig: OConfig = {}) {
+export function createGatewayApi(runtime: PluginRuntime, apiConfig: AurotroneConfig = {}) {
   let provider: SessionCatalogProvider | undefined;
   const registerSessionCatalog = vi.fn((candidate: RegisteredSessionCatalogProvider) => {
     provider = bindTestCatalogOwner(candidate);
@@ -625,7 +625,7 @@ export function createGatewayApi(runtime: PluginRuntime, apiConfig: OConfig = {}
     config: apiConfig,
     runtime,
     registerSessionCatalog,
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
   return { api, getProvider: () => provider, registerSessionCatalog };
 }
 
@@ -638,7 +638,7 @@ export function createCatalogTestProvider({
   ...options
 }: Partial<Omit<Parameters<typeof registerCodexSessionCatalog>[0], "api">> & {
   runtime?: PluginRuntime;
-  startupConfig?: OConfig;
+  startupConfig?: AurotroneConfig;
 } = {}) {
   const { api, getProvider } = createGatewayApi(runtime, startupConfig);
   registerCodexSessionCatalog({ api, bindingStore, control, getRuntimeConfig, ...options });
@@ -667,6 +667,6 @@ export type {
   CodexAppServerThreadBinding,
   CodexCatalogHome,
   CodexThread,
-  OConfig,
+  AurotroneConfig,
   PluginRuntime,
 };

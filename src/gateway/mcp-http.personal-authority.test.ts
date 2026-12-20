@@ -102,7 +102,7 @@ it.each([false, true])(
           token: grant.token,
           name,
           args,
-          headers: { "x-o-cli-capture-key": captureKey },
+          headers: { "x-aurotrone-cli-capture-key": captureKey },
         });
       const call = async (name: string, args: Record<string, unknown>) =>
         mcp.readOkMcpPayload(await request(name, args));

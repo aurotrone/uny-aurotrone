@@ -60,7 +60,7 @@ const mockDarwinCommand = vi.hoisted(() => vi.fn());
 const observedArgv = vi.hoisted(() => new Map<number, string[]>());
 
 vi.mock("node:fs", async () => {
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:fs")>("node:fs"),
     (actual) => ({
@@ -77,7 +77,7 @@ vi.mock("node:fs", async () => {
 });
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     {
@@ -131,9 +131,9 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function gatewayLsofOutput(pids: number[]): string {
   for (const pid of pids) {
-    observedArgv.set(pid, ["o-gateway"]);
+    observedArgv.set(pid, ["aurotrone-gateway"]);
   }
-  return pids.map((pid) => `p${pid}\nco-gateway\n`).join("");
+  return pids.map((pid) => `p${pid}\ncaurotrone-gateway\n`).join("");
 }
 
 function processIdentity(pid: number, parentPid: number) {
@@ -165,7 +165,7 @@ function createLsofResult(overrides: Partial<MockLsofResult> = {}): MockLsofResu
   };
 }
 
-function createOBusyResult(pid: number) {
+function createAurotroneBusyResult(pid: number) {
   return createLsofResult({ stdout: gatewayLsofOutput([pid]) });
 }
 
@@ -376,7 +376,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     const second = process.pid + 701;
     const unknown = process.pid + 702;
     const foreign = process.pid + 703;
-    const stdout = `p0\nco-gateway\np${unknown}\nf8\np${foreign}\ncnode\n${gatewayLsofOutput(
+    const stdout = `p0\ncaurotrone-gateway\np${unknown}\nf8\np${foreign}\ncnode\n${gatewayLsofOutput(
       [first, process.pid, second, first],
     )}`;
     observedArgv.set(second, ["aurotrone", "gateway"]);
@@ -402,7 +402,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
       },
       () => createLsofResult({ error: new Error("timeout"), status: null }),
       () => createLsofResult({ status: 2, stderr: "permission denied" }),
-      () => createLsofResult({ stdout: "p111abc\nco-gateway\n" }),
+      () => createLsofResult({ stdout: "p111abc\ncaurotrone-gateway\n" }),
       () => createLsofResult({ status: 1, stdout: "p123\nccaddy\n" }),
       () => createLsofResult({ status: 1 }),
     ];
@@ -428,7 +428,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     { platform: "win32", boundary: "before escalation" },
   ] as const)("protects a recorded owner $boundary on $platform", ({ platform, boundary }) => {
     const pid = process.pid + 7100;
-    const env = { AUROTRONE_STATE_DIR: "/tmp/o-synchronous-cleanup" };
+    const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-synchronous-cleanup" };
     const events: string[] = [];
     let ownerAvailable = boundary === "before scan";
     let scanned = false;
@@ -456,7 +456,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
     };
     mockSpawnSync.mockImplementation((command: string, args: string[]) => {
       if (command === "lsof") {
-        return scan() ? createOBusyResult(pid) : createLsofResult({ status: 1 });
+        return scan() ? createAurotroneBusyResult(pid) : createLsofResult({ status: 1 });
       }
       if (command.endsWith("taskkill.exe")) {
         recordSignal(args.includes("/F") ? "SIGKILL" : "SIGTERM");
@@ -607,7 +607,7 @@ describe.skipIf(process.platform === "win32")("restart-stale-pids", () => {
 
   it("fails closed when the refreshed protected pid cannot be resolved", () => {
     const listenerPid = process.pid + 4301;
-    mockSpawnSync.mockReturnValue(createOBusyResult(listenerPid));
+    mockSpawnSync.mockReturnValue(createAurotroneBusyResult(listenerPid));
     const resolveProtectedPid = vi.fn(() => {
       throw new Error("launchctl print failed");
     });
@@ -838,7 +838,7 @@ it.each([
   {
     platform: "darwin",
     packageName: "unrelated-indexer",
-    command: "o-indexer",
+    command: "aurotrone-indexer",
     verified: false,
   },
   { platform: "linux", packageName: "aurotrone", command: "node", verified: true },

@@ -8,7 +8,7 @@ import { setRuntimeConfigSnapshot } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import {
@@ -68,11 +68,11 @@ async function runSettledTurn(params: {
   replies: Reply[];
 }) {
   const { api, provider, model } = params;
-  return await withOTestState({ label: `recovery-prefix-${api}` }, async (state) => {
+  return await withAurotroneTestState({ label: `recovery-prefix-${api}` }, async (state) => {
     const pluginDir = state.path("recovery-plugin");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "recovery-proof",
         activation: { onStartup: true },
@@ -111,7 +111,7 @@ async function runSettledTurn(params: {
       agentId: "main",
       sessionId,
       sessionKey,
-      storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
     const host = getAiTransportHost();

@@ -2,16 +2,16 @@ import AppKit
 import AuthenticationServices
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Where this build signs in and finds auros. The issuer and client id only authenticate the person
 /// to Discovery; auro access always comes from an owner approval, the recovery kit or an invite.
-struct MacOIDConfiguration: Equatable {
-    static let callbackScheme = "ai.o.mac"
-    static let redirectURI = "ai.o.mac:/oauth/callback"
-    static let stagingIssuer = "https://o-id-staging.services-91b.workers.dev/api/auth"
+struct MacAurotroneIDConfiguration: Equatable {
+    static let callbackScheme = "ai.aurotrone.mac"
+    static let redirectURI = "ai.aurotrone.mac:/oauth/callback"
+    static let stagingIssuer = "https://aurotrone-id-staging.services-91b.workers.dev/api/auth"
     static let stagingClientID = "DulSrXtaYtPaLEnzEyHGuAHpVNWmaNbf"
-    static let stagingDiscovery = "https://o-discovery-staging.services-91b.workers.dev"
+    static let stagingDiscovery = "https://aurotrone-discovery-staging.services-91b.workers.dev"
 
     static let stagingRelay = "https://relay.staging.crabd.xyz/"
 
@@ -22,19 +22,19 @@ struct MacOIDConfiguration: Equatable {
 
     static func current(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> Self? {
         let value = { (key: String, fallback: String) in (info[key] as? String) ?? fallback }
-        let clientID = value("OIDClientID", Self.stagingClientID).trimmingCharacters(in: .whitespaces)
+        let clientID = value("AurotroneIDClientID", Self.stagingClientID).trimmingCharacters(in: .whitespaces)
         guard !clientID.isEmpty,
-              let issuer = URL(string: value("OIDIssuer", Self.stagingIssuer)), issuer.scheme == "https",
-              let discovery = try? OIDNodeEnrollmentLink.discoveryOrigin(
-                  value("OIDDiscoveryURL", Self.stagingDiscovery)),
-              let relay = try? OIDNodeEnrollmentLink.discoveryOrigin(
-                  value("OIDRelayURL", Self.stagingRelay))
+              let issuer = URL(string: value("AurotroneIDIssuer", Self.stagingIssuer)), issuer.scheme == "https",
+              let discovery = try? AurotroneIDNodeEnrollmentLink.discoveryOrigin(
+                  value("AurotroneIDDiscoveryURL", Self.stagingDiscovery)),
+              let relay = try? AurotroneIDNodeEnrollmentLink.discoveryOrigin(
+                  value("AurotroneIDRelayURL", Self.stagingRelay))
         else { return nil }
         return .init(issuer: issuer, clientID: clientID, discoveryOrigin: discovery, relayURL: relay)
     }
 }
 
-enum MacOIDSignInError: Error, Equatable {
+enum MacAurotroneIDSignInError: Error, Equatable {
     case cancelled, stateMismatch, issuerMismatch, refused, malformed
 }
 
@@ -42,14 +42,14 @@ enum MacOIDSignInError: Error, Equatable {
 /// the issuer's authorization endpoint. Returns the ID token, which is only exchanged for a
 /// Discovery account session and never stored, and the refresh token that renews that session.
 @MainActor
-final class MacOIDSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
-    private let configuration: MacOIDConfiguration
-    private let http: any OIDNodeEnrollmentHTTP
+final class MacAurotroneIDSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
+    private let configuration: MacAurotroneIDConfiguration
+    private let http: any AurotroneIDNodeEnrollmentHTTP
     private var session: ASWebAuthenticationSession?
 
     init(
-        configuration: MacOIDConfiguration,
-        http: any OIDNodeEnrollmentHTTP = OIDNodeEnrollmentURLSession())
+        configuration: MacAurotroneIDConfiguration,
+        http: any AurotroneIDNodeEnrollmentHTTP = AurotroneIDNodeEnrollmentURLSession())
     {
         self.configuration = configuration
         self.http = http
@@ -60,11 +60,11 @@ final class MacOIDSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
         self.session = nil
     }
 
-    private var issuer: OIDIssuer {
+    private var issuer: AurotroneIDIssuer {
         .init(issuer: self.configuration.issuer, clientID: self.configuration.clientID, http: self.http)
     }
 
-    func signIn(freshLogin: Bool = false) async throws -> OIDIssuerTokens {
+    func signIn(freshLogin: Bool = false) async throws -> AurotroneIDIssuerTokens {
         let issuer = self.issuer
         let metadata = try await issuer.metadata()
         let verifier = Self.base64URL(Self.random(32))
@@ -77,9 +77,9 @@ final class MacOIDSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
         let tokens = try await issuer.exchange(
             code: code,
             verifier: verifier,
-            redirectURI: MacOIDConfiguration.redirectURI,
+            redirectURI: MacAurotroneIDConfiguration.redirectURI,
             endpoint: metadata.token)
-        guard Self.nonce(of: tokens.idToken) == nonce else { throw MacOIDSignInError.stateMismatch }
+        guard Self.nonce(of: tokens.idToken) == nonce else { throw MacAurotroneIDSignInError.stateMismatch }
         return tokens
     }
 
@@ -93,12 +93,12 @@ final class MacOIDSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
         freshLogin: Bool) throws -> URL
     {
         guard var url = URLComponents(url: endpoint, resolvingAgainstBaseURL: false) else {
-            throw MacOIDSignInError.malformed
+            throw MacAurotroneIDSignInError.malformed
         }
         url.queryItems = [
             .init(name: "response_type", value: "code"),
             .init(name: "client_id", value: self.configuration.clientID),
-            .init(name: "redirect_uri", value: MacOIDConfiguration.redirectURI),
+            .init(name: "redirect_uri", value: MacAurotroneIDConfiguration.redirectURI),
             .init(name: "scope", value: "openid profile email offline_access"),
             .init(name: "state", value: state),
             .init(name: "nonce", value: nonce),
@@ -106,21 +106,21 @@ final class MacOIDSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
             .init(name: "code_challenge_method", value: "S256"),
         ]
         if freshLogin { url.queryItems?.append(.init(name: "prompt", value: "login")) }
-        guard let authorize = url.url else { throw MacOIDSignInError.malformed }
+        guard let authorize = url.url else { throw MacAurotroneIDSignInError.malformed }
         return authorize
     }
 
     /// Checks the callback's path, state and (RFC 9207) issuer, and returns the authorization code.
     static func code(from callback: URL, state: String, issuer: URL) throws -> String {
         guard let parts = URLComponents(url: callback, resolvingAgainstBaseURL: false),
-              parts.scheme == MacOIDConfiguration.callbackScheme, parts.path == "/oauth/callback"
-        else { throw MacOIDSignInError.malformed }
+              parts.scheme == MacAurotroneIDConfiguration.callbackScheme, parts.path == "/oauth/callback"
+        else { throw MacAurotroneIDSignInError.malformed }
         let pairs = (parts.queryItems ?? []).map { ($0.name, $0.value ?? "") }
         let items = Dictionary(pairs, uniquingKeysWith: { first, _ in first })
-        guard items["state"] == state else { throw MacOIDSignInError.stateMismatch }
-        if let iss = items["iss"], iss != issuer.absoluteString { throw MacOIDSignInError.issuerMismatch }
-        if items["error"] != nil { throw MacOIDSignInError.refused }
-        guard let code = items["code"], !code.isEmpty else { throw MacOIDSignInError.malformed }
+        guard items["state"] == state else { throw MacAurotroneIDSignInError.stateMismatch }
+        if let iss = items["iss"], iss != issuer.absoluteString { throw MacAurotroneIDSignInError.issuerMismatch }
+        if items["error"] != nil { throw MacAurotroneIDSignInError.refused }
+        guard let code = items["code"], !code.isEmpty else { throw MacAurotroneIDSignInError.malformed }
         return code
     }
 
@@ -138,23 +138,23 @@ final class MacOIDSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
     private func authenticate(_ url: URL) async throws -> URL {
         try await withCheckedThrowingContinuation { continuation in
             let session = ASWebAuthenticationSession(
-                url: url, callbackURLScheme: MacOIDConfiguration.callbackScheme)
+                url: url, callbackURLScheme: MacAurotroneIDConfiguration.callbackScheme)
             { @Sendable callback, error in
                 // AuthenticationServices calls this on its XPC reply queue, so it must not inherit
                 // this class's main-actor isolation; it only resumes the continuation.
                 if let callback {
                     continuation.resume(returning: callback)
                 } else if (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin {
-                    continuation.resume(throwing: MacOIDSignInError.cancelled)
+                    continuation.resume(throwing: MacAurotroneIDSignInError.cancelled)
                 } else {
-                    continuation.resume(throwing: MacOIDSignInError.refused)
+                    continuation.resume(throwing: MacAurotroneIDSignInError.refused)
                 }
             }
             session.presentationContextProvider = self
             self.session = session
             guard session.start() else {
                 self.session = nil
-                continuation.resume(throwing: MacOIDSignInError.refused)
+                continuation.resume(throwing: MacAurotroneIDSignInError.refused)
                 return
             }
         }

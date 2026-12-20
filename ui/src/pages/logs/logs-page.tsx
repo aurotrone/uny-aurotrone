@@ -30,7 +30,7 @@ import {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-logs-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-logs-page": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -338,7 +338,7 @@ function LogsPage() {
   });
 
   return (
-    <o-logs-page>
+    <aurotrone-logs-page>
       <LogsView
         completion={completion()}
         refreshDisabled={!gateway.connected}
@@ -378,9 +378,9 @@ function LogsPage() {
         }}
         onExport={(lines, label) => {
           const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-          downloadTextFile(`o-logs-${label}-${stamp}.log`, `${lines.join("\n")}\n`);
+          downloadTextFile(`aurotrone-logs-${label}-${stamp}.log`, `${lines.join("\n")}\n`);
         }}
       />
-    </o-logs-page>
+    </aurotrone-logs-page>
   );
 }

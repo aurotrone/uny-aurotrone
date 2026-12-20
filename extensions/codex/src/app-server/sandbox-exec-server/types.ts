@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import type { SandboxContext } from "o/plugin-sdk/sandbox";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
 import type { CodexAppServerClient } from "../client.js";
 import type { CodexNativeProcessClient } from "../native-process-authority.js";
 import type { JsonObject, JsonValue } from "../protocol.js";
@@ -80,7 +80,7 @@ export type ManagedProcess = {
   evictProcess: () => void;
 };
 
-type OExecServerLease = {
+type AurotroneExecServerLease = {
   environmentId: string;
   authPath: string;
   refCount: number;
@@ -95,7 +95,7 @@ type OExecServerLease = {
   cleanupTasks: Set<Promise<void>>;
 };
 
-export type OExecServer = OExecServerLease & {
+export type AurotroneExecServer = AurotroneExecServerLease & {
   clients: Map<CodexAppServerClient, { unsubscribe: () => void; authorityPath?: string }>;
   processAuthorities?: Map<string, CodexNativeProcessClient>;
   backend: NonNullable<SandboxContext["backend"]>;
@@ -113,11 +113,11 @@ export type CodexNodeExecServerLease = {
   onChannelClosed?: (result: { failed: boolean; error?: unknown }) => void;
 };
 
-export type ONodeExecServer = OExecServerLease & {
+export type AurotroneNodeExecServer = AurotroneExecServerLease & {
   node: {
     id: string;
     leases: Map<string, CodexNodeExecServerLease>;
   };
 };
 
-export type OLeasedExecServer = OExecServer | ONodeExecServer;
+export type AurotroneLeasedExecServer = AurotroneExecServer | AurotroneNodeExecServer;

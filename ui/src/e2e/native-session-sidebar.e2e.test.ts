@@ -87,7 +87,7 @@ suite.define(() => {
       await installCatalog(page, [
         catalog([
           localHost([
-            session("thread-shared", "Shared gateway session", { cwd: "/workspace/o" }),
+            session("thread-shared", "Shared gateway session", { cwd: "/workspace/aurotrone" }),
           ]),
           host("node:remote", "Remote Workstation", {
             nodeId: "remote",
@@ -157,7 +157,7 @@ suite.define(() => {
       });
 
       await page.goto(`${suite.server.baseUrl}chat`);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const section = sidebar.locator('[data-session-section="catalog:claude"]');
       const link = (key: string) =>
         (key === adoptedKey ? section : sidebar).locator(
@@ -168,7 +168,7 @@ suite.define(() => {
       }
       expect(await sidebar.locator(".sidebar-recent-session--selected").count()).toBe(3);
       await link(keys[0]).click({ button: "right" });
-      const unread = page.locator('o-session-menu [data-value="toggle-unread"]');
+      const unread = page.locator('aurotrone-session-menu [data-value="toggle-unread"]');
       await unread.waitFor();
       expect.soft(await unread.textContent()).toContain("Mark 3 as unread");
       await unread.click();
@@ -218,7 +218,7 @@ suite.define(() => {
           "Adopted native session",
         );
         const menuTrigger = row.locator(".sidebar-recent-session__link");
-        const nativeMenu = () => page.locator("o-session-menu");
+        const nativeMenu = () => page.locator("aurotrone-session-menu");
         const menuValues = async () =>
           nativeMenu()
             .getByRole("menuitem")

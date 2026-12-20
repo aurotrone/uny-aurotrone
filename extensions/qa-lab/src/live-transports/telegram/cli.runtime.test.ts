@@ -45,7 +45,7 @@ beforeEach(() => {
   process.exitCode = 0;
   vi.clearAllMocks();
   vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND", undefined);
-  tempRoot = mkdtempSync(path.join(tmpdir(), "o-qa-telegram-gate-"));
+  tempRoot = mkdtempSync(path.join(tmpdir(), "aurotrone-qa-telegram-gate-"));
   summaryPath = path.join(tempRoot, "qa-suite-summary.json");
   writeSummary("pass");
   mocks.runQaFlowSuiteFromRuntime.mockResolvedValue({

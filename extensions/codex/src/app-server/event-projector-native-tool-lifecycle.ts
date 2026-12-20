@@ -1,10 +1,10 @@
 import type {
   BeforeToolCallFailureDisposition,
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { emitTrustedDiagnosticEvent } from "o/plugin-sdk/diagnostic-runtime";
-import { asDateTimestampMs } from "o/plugin-sdk/number-runtime";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { emitTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { asDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   auditNativeToolName,
   auditNativeToolTerminalStatus,

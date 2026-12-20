@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { toErrorObject as toLintErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanPackedOTarballs } from "../../scripts/lib/packed-o-tarballs.mts";
+import { cleanPackedAurotroneTarballs } from "../../scripts/lib/packed-aurotrone-tarballs.mts";
 import { resolveNpmRunner } from "../../scripts/npm-runner.mts";
 import {
   assertExpectedSha256ForTest,
@@ -25,8 +25,8 @@ import {
   readArtifactPackageCandidateMetadata,
   resolveNpmPackageCandidatePackRunner,
   runCommandForTest,
-  validateOPackageSpec,
-} from "../../scripts/resolve-o-package-candidate.mts";
+  validateAurotronePackageSpec,
+} from "../../scripts/resolve-aurotrone-package-candidate.mts";
 import { packToArchive } from "../../src/plugins/test-helpers/archive-fixtures.js";
 import { reserveTestPortListener } from "../../src/test-utils/port-claims.js";
 import { killPidIfAlive } from "../../src/test-utils/process-tree.js";
@@ -78,7 +78,7 @@ const trustedPackageSource = {
   allowPrivateNetwork: true,
   hosts: ["packages.internal"],
   id: "enterprise-artifactory",
-  pathPrefixes: ["/artifactory/o/"],
+  pathPrefixes: ["/artifactory/aurotrone/"],
   ports: [8443],
   redirectHosts: ["packages.internal"],
 };
@@ -159,7 +159,7 @@ async function createPackageTarball(
   return await packToArchive({
     pkgDir: root,
     outDir: dir,
-    outName: "o.tgz",
+    outName: "aurotrone.tgz",
   });
 }
 
@@ -228,7 +228,7 @@ async function withArtifactFixtureCommands<T>(
   }
 }
 
-describe("resolve-o-package-candidate", () => {
+describe("resolve-aurotrone-package-candidate", () => {
   it.each([
     { name: "pinned main commit", ref: "sha", main: true, tagsFail: true, fetchTags: false },
     { name: "named release tag", ref: "v2026.12.15", main: true, needsTags: true, fetchTags: true },
@@ -236,7 +236,7 @@ describe("resolve-o-package-candidate", () => {
     { name: "unreachable commit", ref: "sha", rejected: true, fetchTags: true },
     { name: "failed branch refresh", ref: "sha", main: true, headsFail: true, fetchTags: false },
   ])("preserves source admission for $name", async (scenario) => {
-    const dir = autoTempDirs.make("o-ref-admission-");
+    const dir = autoTempDirs.make("aurotrone-ref-admission-");
     const sha = "66ce632b9b7c5c7fdd3e66c739687d51638ad6e2";
     const fixture = path.join(dir, "git.mjs");
     const state = path.join(dir, "state.json");
@@ -315,7 +315,7 @@ if (args[0] === "fetch") {
                 "worktree",
                 "add",
                 "--detach",
-                path.join(dir, `o-package-source-${process.pid}`),
+                path.join(dir, `aurotrone-package-source-${process.pid}`),
                 sha,
               ],
             ],
@@ -331,7 +331,7 @@ if (args[0] === "fetch") {
   });
 
   it("preflights package-acceptance ref candidates before dependency installation", () => {
-    const script = readFileSync("scripts/resolve-o-package-candidate.mts", "utf8");
+    const script = readFileSync("scripts/resolve-aurotrone-package-candidate.mts", "utf8");
     const refPackageBuild = script.slice(
       script.indexOf('if (options.source === "ref")'),
       script.indexOf('} else if (options.source === "npm")'),
@@ -344,58 +344,58 @@ if (args[0] === "fetch") {
     expect(refPackageBuild.indexOf("validatePackageSourceDir")).toBeLessThan(
       refPackageBuild.indexOf("installPackageSourceDeps"),
     );
-    expect(refPackageBuild).toContain('"scripts/package-o-for-docker.mjs"');
+    expect(refPackageBuild).toContain('"scripts/package-aurotrone-for-docker.mjs"');
     expect(refPackageBuild).toContain('"--allow-unreleased-changelog"');
   });
 
   it("accepts only Aurotrone release package specs for npm candidates", () => {
     for (const spec of [
-      "o@beta",
-      "o@extended-stable",
-      "o@latest",
-      "o@2026.4.27",
-      "o@2026.4.27-1",
-      "o@2026.4.27-beta.2",
-      "o@2026.4.27-alpha.2",
+      "aurotrone@beta",
+      "aurotrone@extended-stable",
+      "aurotrone@latest",
+      "aurotrone@2026.4.27",
+      "aurotrone@2026.4.27-1",
+      "aurotrone@2026.4.27-beta.2",
+      "aurotrone@2026.4.27-alpha.2",
     ]) {
-      expect(validateOPackageSpec(spec), spec).toBeUndefined();
+      expect(validateAurotronePackageSpec(spec), spec).toBeUndefined();
     }
 
-    expect(() => validateOPackageSpec("o@alpha")).toThrow(
+    expect(() => validateAurotronePackageSpec("aurotrone@alpha")).toThrow(
       "Alpha releases are retired;",
     );
     for (const spec of [
-      "@evil/o@1.0.0",
-      "o@canary",
-      "o@2026.04.27",
-      "o@npm:other-package",
-      "o@file:../other-package.tgz",
+      "@evil/aurotrone@1.0.0",
+      "aurotrone@canary",
+      "aurotrone@2026.04.27",
+      "aurotrone@npm:other-package",
+      "aurotrone@file:../other-package.tgz",
     ]) {
-      expect(() => validateOPackageSpec(spec), spec).toThrow(
-        "package_spec must be o@beta",
+      expect(() => validateAurotronePackageSpec(spec), spec).toThrow(
+        "package_spec must be aurotrone@beta",
       );
     }
   });
 
   it("rejects package candidate output names that escape the output directory", () => {
     for (const outputName of [
-      "../o-current.tgz",
-      "nested/o-current.tgz",
-      "o-current.zip",
-      ".o-current.tgz",
+      "../aurotrone-current.tgz",
+      "nested/aurotrone-current.tgz",
+      "aurotrone-current.zip",
+      ".aurotrone-current.tgz",
     ]) {
       expect(() => parseArgs(["--output-name", outputName])).toThrow(
         `--output-name must be a tarball filename, not a path: ${outputName}`,
       );
     }
 
-    expect(parseArgs(["--output-name", "o-current.tar.gz"]).outputName).toBe(
-      "o-current.tar.gz",
+    expect(parseArgs(["--output-name", "aurotrone-current.tar.gz"]).outputName).toBe(
+      "aurotrone-current.tar.gz",
     );
   });
 
   it("downloads a fresh Aurotrone candidate without changing other package cooldowns", async () => {
-    const dir = autoTempDirs.make("o-package-cooldown-");
+    const dir = autoTempDirs.make("aurotrone-package-cooldown-");
     const outputDir = path.join(dir, "output");
     await mkdir(outputDir);
     const tarball = await readFile(await createPackageTarball(path.join(dir, "source")));
@@ -408,7 +408,7 @@ if (args[0] === "fetch") {
             response.end(tarball);
             return;
           }
-          const name = request.url === "/o" ? "aurotrone" : "unrelated-package";
+          const name = request.url === "/aurotrone" ? "aurotrone" : "unrelated-package";
           response.setHeader("content-type", "application/json");
           response.end(
             JSON.stringify({
@@ -438,9 +438,9 @@ if (args[0] === "fetch") {
         npm_config_min_release_age: "7",
         npm_config_fetch_retries: "0",
       };
-      const runner = resolveNpmPackageCandidatePackRunner("o@2026.8.1", outputDir);
+      const runner = resolveNpmPackageCandidatePackRunner("aurotrone@2026.8.1", outputDir);
       await runCommandForTest(runner.command, runner.args, { capture: true, env });
-      await expect(readFile(path.join(outputDir, "o-2026.8.1.tgz"))).resolves.toEqual(
+      await expect(readFile(path.join(outputDir, "aurotrone-2026.8.1.tgz"))).resolves.toEqual(
         tarball,
       );
       const unrelated = resolveNpmRunner({
@@ -465,7 +465,7 @@ if (args[0] === "fetch") {
   });
 
   it("keeps the first packed identity when a moving npm tag changes", async () => {
-    const dir = autoTempDirs.make("o-package-moving-tag-");
+    const dir = autoTempDirs.make("aurotrone-package-moving-tag-");
     const binDir = path.join(dir, "bin");
     const outputDir = path.join(dir, "output");
     const firstTarball = await createPackageTarball(path.join(dir, "first"), undefined, "2026.8.1");
@@ -489,13 +489,13 @@ if [ "$count" -gt 1 ]; then
   source="$FAKE_SECOND_TARBALL"
   version=2026.9.1
 fi
-cp "$source" "$FAKE_PACK_OUTPUT/o-$version.tgz"
-printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
+cp "$source" "$FAKE_PACK_OUTPUT/aurotrone-$version.tgz"
+printf '[{"filename":"aurotrone-%s.tgz"}]\\n' "$version"
 `,
     );
     await chmod(path.join(binDir, "npm"), 0o755);
     await mkdir(outputDir);
-    const runner = resolveNpmPackageCandidatePackRunner("o@beta", outputDir, {
+    const runner = resolveNpmPackageCandidatePackRunner("aurotrone@beta", outputDir, {
       env: {
         ...process.env,
         FAKE_FIRST_TARBALL: firstTarball,
@@ -518,7 +518,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
     const candidate = await moveNewestPackedTarballForTest(
       outputDir,
       packOutput,
-      "o-current.tgz",
+      "aurotrone-current.tgz",
     );
     const packageJson = await new Promise<string>((resolve, reject) => {
       execFile("tar", ["-xOf", candidate, "package/package.json"], (error, stdout) => {
@@ -535,66 +535,66 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("reads npm 12 name-keyed package candidate filenames", async () => {
-    const dir = autoTempDirs.make("o-package-npm-pack-");
-    await writeFile(path.join(dir, "o-2026.6.17.tgz"), "package");
+    const dir = autoTempDirs.make("aurotrone-package-npm-pack-");
+    await writeFile(path.join(dir, "aurotrone-2026.6.17.tgz"), "package");
 
     await expect(
       moveNewestPackedTarballForTest(
         dir,
-        JSON.stringify({ aurotrone: { filename: "o-2026.6.17.tgz" } }),
-        "o-current.tgz",
+        JSON.stringify({ aurotrone: { filename: "aurotrone-2026.6.17.tgz" } }),
+        "aurotrone-current.tgz",
       ),
-    ).resolves.toBe(path.join(dir, "o-current.tgz"));
+    ).resolves.toBe(path.join(dir, "aurotrone-current.tgz"));
   });
 
   it("rejects path-like npm pack filenames instead of renaming outside the output directory", async () => {
-    const dir = autoTempDirs.make("o-package-npm-pack-");
+    const dir = autoTempDirs.make("aurotrone-package-npm-pack-");
 
     const unsafeFilenames = [
-      "../o-2026.6.17.tgz",
-      "nested/o-2026.6.17.tgz",
-      "nested\\o-2026.6.17.tgz",
-      "/tmp/o-2026.6.17.tgz",
-      "C:\\temp\\o-2026.6.17.tgz",
-      "o-2026.6.17.tar.gz",
+      "../aurotrone-2026.6.17.tgz",
+      "nested/aurotrone-2026.6.17.tgz",
+      "nested\\aurotrone-2026.6.17.tgz",
+      "/tmp/aurotrone-2026.6.17.tgz",
+      "C:\\temp\\aurotrone-2026.6.17.tgz",
+      "aurotrone-2026.6.17.tar.gz",
     ];
 
     for (const filename of unsafeFilenames) {
       await expect(
-        moveNewestPackedTarballForTest(dir, JSON.stringify([{ filename }]), "o-current.tgz"),
+        moveNewestPackedTarballForTest(dir, JSON.stringify([{ filename }]), "aurotrone-current.tgz"),
       ).rejects.toThrow("npm pack reported unsafe Aurotrone tarball filename");
     }
   });
 
   it("rejects unsafe text npm pack filenames instead of using loose stdout fallback", async () => {
-    const dir = autoTempDirs.make("o-package-npm-pack-");
-    await writeFile(path.join(dir, "o-2026.6.17.tgz"), "safe fallback");
+    const dir = autoTempDirs.make("aurotrone-package-npm-pack-");
+    await writeFile(path.join(dir, "aurotrone-2026.6.17.tgz"), "safe fallback");
 
-    for (const filename of ["../o-2026.6.17.tgz", "C:o-2026.6.17.tgz"]) {
+    for (const filename of ["../aurotrone-2026.6.17.tgz", "C:aurotrone-2026.6.17.tgz"]) {
       await expect(
         moveNewestPackedTarballForTest(
           dir,
           ["npm notice", filename].join("\n"),
-          "o-current.tgz",
+          "aurotrone-current.tgz",
         ),
       ).rejects.toThrow("npm pack reported unsafe Aurotrone tarball filename");
     }
   });
 
   it("cleans stale package tarballs before npm fallback scanning", async () => {
-    const dir = autoTempDirs.make("o-package-npm-pack-stale-");
-    await writeFile(path.join(dir, "o-9999.1.1.tgz"), "stale");
-    await writeFile(path.join(dir, "o-C:evil.tgz"), "unsafe");
+    const dir = autoTempDirs.make("aurotrone-package-npm-pack-stale-");
+    await writeFile(path.join(dir, "aurotrone-9999.1.1.tgz"), "stale");
+    await writeFile(path.join(dir, "aurotrone-C:evil.tgz"), "unsafe");
 
-    await cleanPackedOTarballs(dir);
-    await writeFile(path.join(dir, "o-2026.6.17.tgz"), "current");
+    await cleanPackedAurotroneTarballs(dir);
+    await writeFile(path.join(dir, "aurotrone-2026.6.17.tgz"), "current");
 
     await expect(
-      moveNewestPackedTarballForTest(dir, "npm notice\n", "o-current.tgz"),
-    ).resolves.toBe(path.join(dir, "o-current.tgz"));
-    await expect(missing(path.join(dir, "o-9999.1.1.tgz"))).resolves.toBe(true);
-    await expect(readFile(path.join(dir, "o-C:evil.tgz"), "utf8")).resolves.toBe("unsafe");
-    await expect(readFile(path.join(dir, "o-current.tgz"), "utf8")).resolves.toBe("current");
+      moveNewestPackedTarballForTest(dir, "npm notice\n", "aurotrone-current.tgz"),
+    ).resolves.toBe(path.join(dir, "aurotrone-current.tgz"));
+    await expect(missing(path.join(dir, "aurotrone-9999.1.1.tgz"))).resolves.toBe(true);
+    await expect(readFile(path.join(dir, "aurotrone-C:evil.tgz"), "utf8")).resolves.toBe("unsafe");
+    await expect(readFile(path.join(dir, "aurotrone-current.tgz"), "utf8")).resolves.toBe("current");
   });
 
   it("bounds captured command stderr tails on failures", async () => {
@@ -655,7 +655,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       if (process.platform === "win32") {
         return;
       }
-      const dir = autoTempDirs.make(`o-package-runner-${kind}-`);
+      const dir = autoTempDirs.make(`aurotrone-package-runner-${kind}-`);
       const childPidPath = path.join(dir, "child.pid");
       const cleanupPath = path.join(dir, "child.cleanup");
       const childScript = [
@@ -731,11 +731,11 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       return;
     }
 
-    const dir = autoTempDirs.make("o-package-runner-signal-");
+    const dir = autoTempDirs.make("aurotrone-package-runner-signal-");
     const childPidPath = path.join(dir, "child.pid");
     const killPath = path.join(dir, "child.kill");
     const scriptUrl = pathToFileURL(
-      path.resolve("scripts/resolve-o-package-candidate.mts"),
+      path.resolve("scripts/resolve-aurotrone-package-candidate.mts"),
     ).href;
     const childScript = [
       fixtureReceiptClientSource(receipts.endpoint),
@@ -812,7 +812,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
 
   it("fails successful ref candidates when package source worktree cleanup fails", async () => {
     await expect(
-      cleanupPackageSourceWorktreeForTest("/tmp/o-package-source-stuck", {
+      cleanupPackageSourceWorktreeForTest("/tmp/aurotrone-package-source-stuck", {
         runImpl: async () => {
           throw new Error("worktree remove denied");
         },
@@ -824,7 +824,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
     const warnings: string[] = [];
 
     await expect(
-      cleanupPackageSourceWorktreeForTest("/tmp/o-package-source-stuck", {
+      cleanupPackageSourceWorktreeForTest("/tmp/aurotrone-package-source-stuck", {
         consoleError: (message: string) => warnings.push(message),
         resolveError: new Error("package build failed"),
         runImpl: async () => {
@@ -833,12 +833,12 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       }),
     ).resolves.toBeUndefined();
     expect(warnings).toEqual([
-      "warning: failed to remove temporary package source worktree /tmp/o-package-source-stuck: worktree remove denied",
+      "warning: failed to remove temporary package source worktree /tmp/aurotrone-package-source-stuck: worktree remove denied",
     ]);
   });
 
   it("loads named trusted package URL source policies", async () => {
-    const dir = autoTempDirs.make("o-trusted-package-source-");
+    const dir = autoTempDirs.make("aurotrone-trusted-package-source-");
     const policy = path.join(dir, "trusted-sources.json");
     await writeFile(
       policy,
@@ -848,7 +848,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
           "enterprise-artifactory": {
             allowPrivateNetwork: true,
             hosts: ["packages.internal"],
-            pathPrefixes: ["/artifactory/o/"],
+            pathPrefixes: ["/artifactory/aurotrone/"],
             ports: [443, 8443],
             redirectHosts: ["packages.internal", "mirror.internal"],
           },
@@ -861,7 +861,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       auth: undefined,
       hosts: ["packages.internal"],
       id: "enterprise-artifactory",
-      pathPrefixes: ["/artifactory/o/"],
+      pathPrefixes: ["/artifactory/aurotrone/"],
       ports: [443, 8443],
       redirectHosts: ["packages.internal", "mirror.internal"],
     });
@@ -871,7 +871,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("rejects loose trusted package source port values", async () => {
-    const dir = autoTempDirs.make("o-trusted-package-source-");
+    const dir = autoTempDirs.make("aurotrone-trusted-package-source-");
     const policy = path.join(dir, "trusted-sources.json");
     const ports = [
       ["exponent", "1e3"],
@@ -887,7 +887,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
             name,
             {
               hosts: ["packages.example"],
-              pathPrefixes: ["/o/"],
+              pathPrefixes: ["/aurotrone/"],
               ports: [port],
             },
           ]),
@@ -902,24 +902,24 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("rejects unsafe package_url downloads before requesting private targets", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     for (const [url, address, family, error] of [
-      ["http://packages.example/o.tgz", "93.184.216.34", 4, "package_url must use https"],
+      ["http://packages.example/aurotrone.tgz", "93.184.216.34", 4, "package_url must use https"],
       [
-        "https://user@packages.example/o.tgz",
+        "https://user@packages.example/aurotrone.tgz",
         "93.184.216.34",
         4,
         "package_url must not include credentials",
       ],
-      ["https://localhost/o.tgz", "127.0.0.1", 4, /private\/internal\/special-use/iu],
+      ["https://localhost/aurotrone.tgz", "127.0.0.1", 4, /private\/internal\/special-use/iu],
       [
-        "https://packages.example/o.tgz",
+        "https://packages.example/aurotrone.tgz",
         "10.0.0.8",
         4,
         /resolves to private\/internal\/special-use/iu,
       ],
       [
-        "https://packages.example/o.tgz",
+        "https://packages.example/aurotrone.tgz",
         "64:ff9b::a9fe:a9fe",
         6,
         /resolves to private\/internal\/special-use/iu,
@@ -935,8 +935,8 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("allows private package_url downloads only through an explicit trusted source policy", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
-    const url = "https://packages.internal:8443/artifactory/o/o.tgz";
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
+    const url = "https://packages.internal:8443/artifactory/aurotrone/aurotrone.tgz";
     const pinnedLookup = createDeferred<unknown>();
     mockPackageRequests((requestedUrl, options) => {
       expect(requestedUrl.toString()).toBe(url);
@@ -958,30 +958,30 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
     await expect(pinnedLookup.promise).resolves.toEqual([{ address: "203.0.113.8", family: 4 }]);
     await expect(readFile(target)).resolves.toEqual(Buffer.from([4, 5, 6]));
     await expect(
-      downloadUrl("https://evil.internal:8443/artifactory/o/o.tgz", target, options),
+      downloadUrl("https://evil.internal:8443/artifactory/aurotrone/aurotrone.tgz", target, options),
     ).rejects.toThrow("is not allowed by trusted package source enterprise-artifactory");
     await expect(
-      downloadUrl("https://packages.internal:8443/other/o.tgz", target, options),
+      downloadUrl("https://packages.internal:8443/other/aurotrone.tgz", target, options),
     ).rejects.toThrow("path is not allowed by trusted package source enterprise-artifactory");
     expect(httpsRequest).toHaveBeenCalledTimes(1);
   });
 
   it("matches trusted package_url path prefixes on path segment boundaries", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     mockPackageRequests(() => packageResponse(new Uint8Array([1, 2, 3])));
     const options = {
       lookupHost: lookupAddresses([{ address: "203.0.113.8", family: 4 }]),
       maxBytes: 3,
-      trustedSource: { ...trustedPackageSource, pathPrefixes: ["/artifactory/o"] },
+      trustedSource: { ...trustedPackageSource, pathPrefixes: ["/artifactory/aurotrone"] },
     };
     await downloadUrl(
-      "https://packages.internal:8443/artifactory/o/pkg.tgz",
+      "https://packages.internal:8443/artifactory/aurotrone/pkg.tgz",
       target,
       options,
     );
     await expect(
       downloadUrl(
-        "https://packages.internal:8443/artifactory/o-malicious/pkg.tgz",
+        "https://packages.internal:8443/artifactory/aurotrone-malicious/pkg.tgz",
         target,
         options,
       ),
@@ -990,14 +990,14 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("keeps trusted package_url redirects inside the named source policy", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     mockPackageRequests(() =>
       packageResponse(undefined, 302, {
-        location: "https://metadata.internal:8443/artifactory/o/pwn.tgz",
+        location: "https://metadata.internal:8443/artifactory/aurotrone/pwn.tgz",
       }),
     );
     await expect(
-      downloadUrl("https://packages.internal:8443/artifactory/o/o.tgz", target, {
+      downloadUrl("https://packages.internal:8443/artifactory/aurotrone/aurotrone.tgz", target, {
         lookupHost: lookupAddresses([{ address: "10.0.0.8", family: 4 }]),
         trustedSource: trustedPackageSource,
       }),
@@ -1006,7 +1006,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("does not forward trusted package auth headers to redirect hosts", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     const previousToken = process.env.AUROTRONE_TRUSTED_PACKAGE_TOKEN;
     process.env.AUROTRONE_TRUSTED_PACKAGE_TOKEN = "token-123";
     const requestHeaders: Array<RequestOptions["headers"]> = [];
@@ -1014,13 +1014,13 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       requestHeaders.push(options.headers);
       return requestHeaders.length === 1
         ? packageResponse(undefined, 302, {
-            location: "https://mirror.internal:8443/artifactory/o/o.tgz",
+            location: "https://mirror.internal:8443/artifactory/aurotrone/aurotrone.tgz",
           })
         : packageResponse(new Uint8Array([4, 5, 6]), 200, { "content-length": "3" });
     });
     try {
       await downloadUrl(
-        "https://packages.internal:8443/artifactory/o/o.tgz",
+        "https://packages.internal:8443/artifactory/aurotrone/aurotrone.tgz",
         target,
         {
           lookupHost: lookupAddresses([{ address: "10.0.0.8", family: 4 }]),
@@ -1044,14 +1044,14 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("validates redirects for package_url downloads", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     mockPackageRequests(() =>
       packageResponse(undefined, 302, {
         location: "https://169.254.169.254/latest/meta-data",
       }),
     );
     await expect(
-      downloadUrl("https://packages.example/o.tgz", target, {
+      downloadUrl("https://packages.example/aurotrone.tgz", target, {
         lookupHost: lookupAddresses([{ address: "93.184.216.34", family: 4 }]),
       }),
     ).rejects.toThrow(/private\/internal\/special-use/iu);
@@ -1059,7 +1059,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("destroys redirect response bodies before following the next hop", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     const responses: IncomingMessage[] = [];
     mockPackageRequests(() => {
       expect(responses.every((response) => response.destroyed)).toBe(true);
@@ -1070,7 +1070,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       return response;
     });
     await expect(
-      downloadUrl("https://packages.example/o.tgz", target, {
+      downloadUrl("https://packages.example/aurotrone.tgz", target, {
         lookupHost: lookupAddresses([{ address: "93.184.216.34", family: 4 }]),
       }),
     ).rejects.toThrow("package_url exceeded 5 redirects");
@@ -1093,12 +1093,12 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       /exceeds maximum download size/u,
     ],
   ])("destroys %s response bodies without reading", async (_name, status, headers, error) => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     const response = packageResponse(null, status, headers);
     const read = vi.spyOn(response, Symbol.asyncIterator);
     mockPackageRequests(() => response);
     await expect(
-      downloadUrl("https://packages.example/o.tgz", target, {
+      downloadUrl("https://packages.example/aurotrone.tgz", target, {
         lookupHost: lookupAddresses([{ address: "93.184.216.34", family: 4 }]),
         maxBytes: 1024,
       }),
@@ -1110,7 +1110,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("bounds package_url downloads and writes completed files atomically", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     mockPackageRequests(() =>
       packageResponse(new Uint8Array([1, 2, 3, 4]), 200, {
         "content-length": "4",
@@ -1121,7 +1121,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
       maxBytes: 3,
     };
     await expect(
-      downloadUrl("https://packages.example/o.tgz", target, options),
+      downloadUrl("https://packages.example/aurotrone.tgz", target, options),
     ).rejects.toThrow("package_url exceeds maximum download size");
     await expect(missing(target)).resolves.toBe(true);
     await expect(missing(`${target}.tmp`)).resolves.toBe(true);
@@ -1130,17 +1130,17 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
         "content-length": "3",
       }),
     );
-    await downloadUrl("https://packages.example/o.tgz", target, options);
+    await downloadUrl("https://packages.example/aurotrone.tgz", target, options);
     await expect(readFile(target)).resolves.toEqual(Buffer.from([1, 2, 3]));
     await expect(missing(`${target}.tmp`)).resolves.toBe(true);
   });
 
   it("clamps oversized package_url download timers before scheduling", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     const scheduled = vi.spyOn(globalThis, "setTimeout");
     mockPackageRequests(() => packageResponse(new Uint8Array([1, 2, 3])));
     try {
-      await downloadUrl("https://packages.example/o.tgz", target, {
+      await downloadUrl("https://packages.example/aurotrone.tgz", target, {
         lookupHost: lookupAddresses([{ address: "93.184.216.34", family: 4 }]),
         maxBytes: 3,
         timeoutMs: Number.MAX_SAFE_INTEGER,
@@ -1155,8 +1155,8 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
 
   it.each(["headers", "body"])("times out stalled package_url response %s", async (phase) => {
     const target = path.join(
-      autoTempDirs.make("o-package-download-timeout-"),
-      "o.tgz",
+      autoTempDirs.make("aurotrone-package-download-timeout-"),
+      "aurotrone.tgz",
     );
     const response = packageResponse(null);
     const started = createDeferred();
@@ -1175,12 +1175,12 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const pending = expect(
-        downloadUrl("https://packages.example/o.tgz", target, {
+        downloadUrl("https://packages.example/aurotrone.tgz", target, {
           lookupHost: lookupAddresses([{ address: "93.184.216.34", family: 4 }]),
           timeoutMs: 25,
         }),
       ).rejects.toThrow(
-        "package_url download timed out after 25ms: https://packages.example/o.tgz",
+        "package_url download timed out after 25ms: https://packages.example/aurotrone.tgz",
       );
       await started.promise;
       await vi.advanceTimersByTimeAsync(25);
@@ -1197,14 +1197,14 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("streams non-decimal package_url content-length values through the download cap", async () => {
-    const target = path.join(autoTempDirs.make("o-package-download-"), "o.tgz");
+    const target = path.join(autoTempDirs.make("aurotrone-package-download-"), "aurotrone.tgz");
     const response = packageResponse(new Uint8Array([1, 2, 3, 4]), 200, {
       "content-length": "1e3",
     });
     const read = vi.spyOn(response, Symbol.asyncIterator);
     mockPackageRequests(() => response);
     await expect(
-      downloadUrl("https://packages.example/o.tgz", target, {
+      downloadUrl("https://packages.example/aurotrone.tgz", target, {
         lookupHost: lookupAddresses([{ address: "93.184.216.34", family: 4 }]),
         maxBytes: 3,
       }),
@@ -1218,7 +1218,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   it("rejects artifact provenance mismatches before registry side effects", async () => {
     const metadataSha = "66ce632b9b7c5c7fdd3e66c739687d51638ad6e2";
     const buildInfoSha = "77df743c0c8d6d80ee4f77d84a798e62749be7f3";
-    const fixture = await createArtifactFixture("o-artifact-provenance-mismatch-", {
+    const fixture = await createArtifactFixture("aurotrone-artifact-provenance-mismatch-", {
       buildInfo: { commit: buildInfoSha.toUpperCase() },
       packageSourceSha: metadataSha.toUpperCase(),
     });
@@ -1244,7 +1244,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
 
   it("uses normalized artifact build-info provenance when metadata is absent", async () => {
     const sourceSha = "66ce632b9b7c5c7fdd3e66c739687d51638ad6e2";
-    const fixture = await createArtifactFixture("o-artifact-build-info-fallback-", {
+    const fixture = await createArtifactFixture("aurotrone-artifact-build-info-fallback-", {
       buildInfo: { commit: sourceSha.toUpperCase() },
     });
     const metadataPath = path.join(fixture.dir, "resolved.json");
@@ -1266,7 +1266,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
 
   it("requires artifact build-info only when preparing a registry", async () => {
     const sourceSha = "66ce632b9b7c5c7fdd3e66c739687d51638ad6e2";
-    const fixture = await createArtifactFixture("o-artifact-missing-build-info-", {
+    const fixture = await createArtifactFixture("aurotrone-artifact-missing-build-info-", {
       packageSourceSha: sourceSha,
     });
     const metadataPath = path.join(fixture.dir, "resolved.json");
@@ -1301,7 +1301,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
   });
 
   it("rejects malformed artifact build-info before package validation", async () => {
-    const fixture = await createArtifactFixture("o-artifact-malformed-build-info-", {
+    const fixture = await createArtifactFixture("aurotrone-artifact-malformed-build-info-", {
       buildInfo: "{not-json",
       packageSourceSha: "66ce632b9b7c5c7fdd3e66c739687d51638ad6e2",
     });
@@ -1316,7 +1316,7 @@ printf '[{"filename":"o-%s.tgz"}]\\n' "$version"
 
   it("validates the normalized artifact source SHA before registry preparation", async () => {
     const sourceSha = "66ce632b9b7c5c7fdd3e66c739687d51638ad6e2";
-    const fixture = await createArtifactFixture("o-artifact-registry-source-", {
+    const fixture = await createArtifactFixture("aurotrone-artifact-registry-source-", {
       buildInfo: { commit: sourceSha },
       packageSourceSha: sourceSha.toUpperCase(),
     });
@@ -1362,7 +1362,7 @@ esac
   });
 
   it("normalizes whitespace-only artifact package source SHAs to absent", async () => {
-    const dir = autoTempDirs.make("o-package-candidate-empty-sha-");
+    const dir = autoTempDirs.make("aurotrone-package-candidate-empty-sha-");
     await writeFile(
       path.join(dir, "package-candidate.json"),
       JSON.stringify({
@@ -1376,7 +1376,7 @@ esac
   });
 
   it("rejects malformed artifact package source SHAs", async () => {
-    const dir = autoTempDirs.make("o-package-candidate-bad-sha-");
+    const dir = autoTempDirs.make("aurotrone-package-candidate-bad-sha-");
     await writeFile(
       path.join(dir, "package-candidate.json"),
       JSON.stringify({
@@ -1390,8 +1390,8 @@ esac
   });
 
   it("accepts uppercase package artifact SHA-256 metadata", async () => {
-    const dir = autoTempDirs.make("o-package-sha-");
-    const file = path.join(dir, "o.tgz");
+    const dir = autoTempDirs.make("aurotrone-package-sha-");
+    const file = path.join(dir, "aurotrone.tgz");
     await writeFile(file, "aurotrone package bytes");
     const digest = "ae0b98d18c80dbf9447fa48560a139195595db2d337ad33421ca2183b0dd3e99";
 
@@ -1399,7 +1399,7 @@ esac
   });
 
   it("rejects source artifact scans that exceed the filesystem entry limit", async () => {
-    const dir = autoTempDirs.make("o-package-artifact-scan-");
+    const dir = autoTempDirs.make("aurotrone-package-artifact-scan-");
     const maxEntries = 3;
 
     for (let index = 0; index <= maxEntries; index += 1) {
@@ -1412,9 +1412,9 @@ esac
   });
 
   it("rejects source artifact directories with multiple tarballs", async () => {
-    const dir = autoTempDirs.make("o-package-artifact-duplicates-");
+    const dir = autoTempDirs.make("aurotrone-package-artifact-duplicates-");
 
-    await writeFile(path.join(dir, "o-a.tgz"), "a");
+    await writeFile(path.join(dir, "aurotrone-a.tgz"), "a");
     await writeFile(path.join(dir, "nested.tar.gz"), "b");
 
     const error = await findSingleTarballForTest(dir).catch((caught: unknown) => caught);
@@ -1422,8 +1422,8 @@ esac
     const message = (error as Error).message;
     expect(message).toContain("source=artifact requires exactly one .tgz");
     expect(message).toContain("nested.tar.gz");
-    expect(message).toContain("o-a.tgz");
+    expect(message).toContain("aurotrone-a.tgz");
     expect(message).not.toContain(path.join(dir, "nested.tar.gz"));
-    expect(message).not.toContain(path.join(dir, "o-a.tgz"));
+    expect(message).not.toContain(path.join(dir, "aurotrone-a.tgz"));
   });
 });

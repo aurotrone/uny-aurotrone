@@ -9,7 +9,7 @@ import { resolveElevatedPermissions } from "../../auto-reply/reply/reply-elevate
 import { resolveInboundReplyToolAuthorityOverlay } from "../../auto-reply/reply/reply-tool-authority.js";
 import { normalizeElevatedLevel } from "../../auto-reply/thinking.shared.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveRealtimeVoiceAgentConsultToolsAllow } from "../../talk/agent-consult-tool.js";
 import { readGatewayRequestAdmission } from "../operator-admission.js";
 import { WRITE_SCOPE } from "../operator-scopes.js";
@@ -43,7 +43,7 @@ export function resolveTalkAgentConsultAuthority(
 }
 
 export function prepareTalkClientToolContext(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionEntry?: SessionEntry;
   authority: TalkAgentConsultAuthority;

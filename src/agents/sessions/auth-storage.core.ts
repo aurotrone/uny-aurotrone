@@ -1,5 +1,5 @@
 import { findEnvKeys, getEnvApiKey } from "@aurotrone/ai/internal/env-api-keys";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
 import type { OAuthLoginCallbacks, OAuthProviderId } from "../../llm/utils/oauth/types.js";
 import { OAuthProviderConfiguredUnavailableError } from "../../plugins/provider-runtime.errors.js";
@@ -310,7 +310,7 @@ export class AuthStorage {
   private constructor(
     storage: StorageBackend,
     data?: AuthStorageData,
-    private readonly config?: OConfig,
+    private readonly config?: AurotroneConfig,
   ) {
     this.storage = storage;
     if (data) {
@@ -321,7 +321,7 @@ export class AuthStorage {
   }
 
   /** @deprecated Use forAgentAsync. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
-  static forAgent(this: void, agentDir: string, config?: OConfig): AuthStorage {
+  static forAgent(this: void, agentDir: string, config?: AurotroneConfig): AuthStorage {
     warnSynchronousAuthStorage("forAgent", "forAgentAsync");
     const scope = createAuthProfileStoreReadScope(agentDir, config);
     const preparedStore = materializeAuthStorageStore(scope.store, scope.getRuntimeSnapshots());
@@ -332,7 +332,7 @@ export class AuthStorage {
   static async forAgentAsync(
     this: void,
     agentDir: string,
-    config?: OConfig,
+    config?: AurotroneConfig,
   ): Promise<AuthStorage> {
     const scope = await createAuthProfileStoreReadScopeAsync(agentDir, config);
     const preparedStore = materializeAuthStorageStore(scope.store, scope.getRuntimeSnapshots());

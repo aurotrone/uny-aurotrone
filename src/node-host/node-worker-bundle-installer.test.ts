@@ -21,7 +21,7 @@ import {
 } from "../../test/helpers/fixture-receipts.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { prepareArtifactDelta } from "../gateway/worker-environments/artifact-transfer-delta.js";
-import * as oRoot from "../infra/o-root.js";
+import * as aurotroneRoot from "../infra/aurotrone-root.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
 import { readLines } from "../process/supervisor/service-child-group-anchor.preparation.test-support.js";
@@ -70,7 +70,7 @@ describe("node worker bundle installer", () => {
   beforeAll(async () => {
     receipts = await openFixtureReceiptChannel();
     const fixtureRoot = await fs.mkdtemp(
-      path.join(await fs.realpath(os.tmpdir()), "o-node-bundle-fixture-"),
+      path.join(await fs.realpath(os.tmpdir()), "aurotrone-node-bundle-fixture-"),
     );
     try {
       defaultFixture = await buildBundleFixture(fixtureRoot);
@@ -86,7 +86,7 @@ describe("node worker bundle installer", () => {
   beforeEach(async () => {
     bundleWarnings.mockClear();
     vi.mocked(timers.setTimeout).mockReset();
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-node-bundle-"));
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-node-bundle-"));
   });
 
   afterEach(async () => {
@@ -153,7 +153,7 @@ describe("node worker bundle installer", () => {
         res.writeHead(404).end();
         return;
       }
-      res.setHeader("x-o-content-sha256", input.archive.sha256);
+      res.setHeader("x-aurotrone-content-sha256", input.archive.sha256);
       if (respond) {
         respond(req, res);
         return;
@@ -232,7 +232,7 @@ describe("node worker bundle installer", () => {
         };
         let representation;
         try {
-          const kind = req.headers["x-o-artifact"];
+          const kind = req.headers["x-aurotrone-artifact"];
           if (kind === "manifest" || kind === "files") {
             const chunks = [];
             for await (const chunk of req) {
@@ -249,7 +249,7 @@ describe("node worker bundle installer", () => {
               new AbortController().signal,
               kind === "files" &&
                 !retained.includes("tamper") &&
-                req.headers["x-o-artifact-compression"] === "zstd"
+                req.headers["x-aurotrone-artifact-compression"] === "zstd"
                 ? "zstd"
                 : "gzip",
             );
@@ -285,7 +285,7 @@ describe("node worker bundle installer", () => {
             res
               .writeHead(200, {
                 "content-length": body.length,
-                "x-o-content-sha256": createHash("sha256").update(body).digest("hex"),
+                "x-aurotrone-content-sha256": createHash("sha256").update(body).digest("hex"),
               })
               .end(body);
           } else {
@@ -332,7 +332,7 @@ describe("node worker bundle installer", () => {
       path.join(bundleDirectory(fixture), "github-exec-launcher.mjs"),
       "export {};\n",
     );
-    expect(served.requests.mock.calls.map(([, headers]) => headers["x-o-artifact"])).toEqual(
+    expect(served.requests.mock.calls.map(([, headers]) => headers["x-aurotrone-artifact"])).toEqual(
       retained === "unreadable archive" ? [undefined] : ["manifest", "files"],
     );
   });
@@ -535,7 +535,7 @@ describe("node worker bundle installer", () => {
     );
     await fs.mkdir(path.dirname(archivePath), { recursive: true });
     await fs.writeFile(archivePath, fixture.archive);
-    vi.spyOn(oRoot, "resolveOPackageRootSync").mockReturnValue(packageRoot);
+    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootSync").mockReturnValue(packageRoot);
     return archivePath;
   }
 
@@ -566,7 +566,7 @@ describe("node worker bundle installer", () => {
         retainedArchive,
         corrupt ? Buffer.alloc(fixture.archive.length, 1) : fixture.archive,
       );
-      vi.spyOn(oRoot, "resolveOPackageRootSync").mockReturnValue(packageRoot);
+      vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootSync").mockReturnValue(packageRoot);
       const served = await serve(fixture);
       const { ensure, inspect } = installation(fixture, served.gatewayUrl);
       await expect(ensure()).resolves.toEqual(fixture.input.build);
@@ -872,7 +872,7 @@ describe("node worker bundle installer", () => {
         NODE_COMPILE_CACHE: "/tmp/ambient-host-compile-cache",
         NODE_DISABLE_COMPILE_CACHE: "1",
         AUROTRONE_PROFILE: "work",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.node.work",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node.work",
         AUROTRONE_SERVICE_KIND: "node",
       },
     });
@@ -978,7 +978,7 @@ fs.writeFileSync(${JSON.stringify(marker)}, process.execPath);
 `,
     });
     const served = await serve(fixture);
-    vi.stubGlobal("__oStandaloneRootUrl", pathToFileURL(root).href);
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(root).href);
     try {
       await expect(installation(fixture, served.gatewayUrl).ensure()).resolves.toEqual(
         fixture.input.build,
@@ -1163,7 +1163,7 @@ fs.writeFileSync(${JSON.stringify(marker)}, process.execPath);
       res.writeHead(200, {
         "content-type": "application/octet-stream",
         "content-length": String(archive.byteLength),
-        "x-o-content-sha256": createHash("sha256").update(archive).digest("hex"),
+        "x-aurotrone-content-sha256": createHash("sha256").update(archive).digest("hex"),
       });
       res.end(archive);
     });

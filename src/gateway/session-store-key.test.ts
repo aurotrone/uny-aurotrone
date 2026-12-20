@@ -4,7 +4,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import {
   canonicalizeSessionKeyForAgent,
@@ -52,7 +52,7 @@ test("refreshes routing after publication, roster retirement, and mutable config
   onTestFinished(() =>
     previous ? setRuntimeConfigSnapshot(previous) : clearRuntimeConfigSnapshot(),
   );
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { mainKey: "work", store: "/synthetic/shared.sqlite" },
     agents: { defaults: { sessionStore: { agentId: "ops" } }, entries: { ops: {}, other: {} } },
   };
@@ -74,7 +74,7 @@ test("refreshes routing after publication, roster retirement, and mutable config
 });
 
 test("keeps fixed-store rejection when a new config collapses a qualified alias to global", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: "/synthetic/shared.sqlite" },
     agents: { defaults: { sessionStore: { agentId: "ops" } }, entries: { ops: {}, other: {} } },
   };
@@ -117,11 +117,11 @@ test.each([
 });
 
 test("keeps legacy aliases config-dependent and fixed-store unqualified keys intact", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { mainKey: "work", store: "/synthetic/shared.sqlite" },
     agents: { defaults: { sessionStore: { agentId: "ops" } }, entries: { ops: {} } },
   };
-  const globalCfg: OConfig = { ...cfg, session: { ...cfg.session, scope: "global" } };
+  const globalCfg: AurotroneConfig = { ...cfg, session: { ...cfg.session, scope: "global" } };
   for (const current of [cfg, globalCfg, cfg]) {
     expect(resolveSessionStoreKey({ cfg: current, sessionKey: "AGENT:MAIN:MAIN" })).toBe(
       current === globalCfg ? "global" : "agent:ops:work",

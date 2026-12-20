@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import android.app.Service
 import android.content.BroadcastReceiver
@@ -151,7 +151,7 @@ class VoiceE2eService : Service() {
     runtime.prefs.setManualTls(intent.getBooleanExtra("tls", false))
     runtime.prefs.setOnboardingCompleted(true)
     runtime.connect(
-      ai.o.app.gateway.GatewayEndpoint
+      ai.aurotrone.app.gateway.GatewayEndpoint
         .manual(host, port),
       NodeRuntime.GatewayConnectAuth(
         token = intent.getDecodedStringExtra("token"),

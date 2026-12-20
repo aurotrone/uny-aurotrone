@@ -103,7 +103,7 @@ it("retires its prepared archive when cancellation precedes publication", async 
 });
 
 it("publishes beneath a parent whose file ID exceeds Number's exact range", async () => {
-  const outputDir = tempDirs.make("o-backup-large-parent-id-");
+  const outputDir = tempDirs.make("aurotrone-backup-large-parent-id-");
   mockLargeDirectoryId(outputDir);
   const { outputPath, commit } = await setup(outputDir);
   await commit();
@@ -113,7 +113,7 @@ it("publishes beneath a parent whose file ID exceeds Number's exact range", asyn
 });
 
 it("removes its staging directory when private setup fails", async () => {
-  const outputDir = tempDirs.make("o-backup-setup-failure-");
+  const outputDir = tempDirs.make("aurotrone-backup-setup-failure-");
   vi.spyOn(fs, "chmod").mockRejectedValue(
     Object.assign(new Error("chmod failed"), { code: "EIO" }),
   );
@@ -150,7 +150,7 @@ it("rejects a replaced staging pathname without publishing replacement bytes", a
 });
 
 it.runIf(posix)("pins the parent despite an output symlink retarget", async () => {
-  const root = tempDirs.make("o-backup-parent-retarget-");
+  const root = tempDirs.make("aurotrone-backup-parent-retarget-");
   const firstDir = path.join(root, "first");
   const secondDir = path.join(root, "second");
   const requestedDir = path.join(root, "current");

@@ -8,15 +8,15 @@ import {
   createSessionSqliteMigrationRun,
   recordPlannedMigrationMoves,
 } from "../../infra/session-sqlite-migration-manifest.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { runSessionsCleanup } from "./cleanup-service.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 
 const policy = { pruneAfter: "1d", archiveDashboardAfter: false, maxDiskBytes: false } as const;
 it("preserves receipt and manifest sources without canonical entries during enforced cleanup", async () => {
-  await withOTestState({ label: "cleanup-deferred-sources" }, async (state) => {
+  await withAurotroneTestState({ label: "cleanup-deferred-sources" }, async (state) => {
     const cfg = { session: { maintenance: policy } };
     setRuntimeConfigSnapshot(cfg);
     const sessionPath = (name: string) => path.join(state.sessionsDir("main"), name);
@@ -24,7 +24,7 @@ it("preserves receipt and manifest sources without canonical entries during enfo
     fs.mkdirSync(path.dirname(storePath), { recursive: true });
     const target = { agentId: "main", storePath };
     const sqlitePath = resolveSqliteTargetFromSessionStorePath(storePath, target).path;
-    openOAgentDatabase({ agentId: target.agentId, path: sqlitePath });
+    openAurotroneAgentDatabase({ agentId: target.agentId, path: sqlitePath });
     fs.writeFileSync(storePath, "{}");
     const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
     const writeOld = (name: string, data: string) => {

@@ -9,7 +9,7 @@ import {
   removeAgentDeletionJournal as removeJournal,
 } from "../test-utils/agent-deletion-journal.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState as withState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
 import {
   createRetainedAgentDatabaseMatcherFromSnapshot as retainedMatcher,
   listRetainedDeletedAgentIdsForCleanup,
@@ -27,23 +27,23 @@ import {
 import { prepareAgentDatabaseDeletionSnapshotRead as prepareSnapshot } from "./agent-deletion-journal.read.js";
 import { readAgentDatabaseDeletionWorkerSnapshot } from "./agent-deletion-journal.snapshot.worker.js";
 import { journalInput, withoutHostSql } from "./agent-deletion-journal.test-support.js";
-import * as ownerRead from "./o-agent-db-owner-read.js";
+import * as ownerRead from "./aurotrone-agent-db-owner-read.js";
 import {
-  registerOAgentDatabase as registerDatabase,
-  unregisterOAgentDatabase as unregisterDatabase,
-} from "./o-agent-db-registry.js";
+  registerAurotroneAgentDatabase as registerDatabase,
+  unregisterAurotroneAgentDatabase as unregisterDatabase,
+} from "./aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase as openAgentDb,
-} from "./o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { withExistingOStateSchema } from "./o-state-db-schema-policy.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase as openAgentDb,
+} from "./aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
 import {
-  closeOStateDatabaseByPathAsync as closeStateDb,
-  openOStateDatabase as openStateDb,
-  runOStateWriteTransaction as writeState,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath as stateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync as closeStateDb,
+  openAurotroneStateDatabase as openStateDb,
+  runAurotroneStateWriteTransaction as writeState,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 it("observes committed cleanup IDs without decoding retained paths or using host SQL", async () => {
   await withState({ scenario: "minimal" }, async (state) => {
@@ -182,7 +182,7 @@ it("reads fresh deletion and surviving-owner facts from its captured source with
     const prepared = prepareSnapshot(input);
     input.path = state.statePath("replacement.sqlite");
     input.env.AUROTRONE_STATE_DIR = state.statePath("replacement-state");
-    const agentPath = path.join(agentDir, "o-agent.sqlite");
+    const agentPath = path.join(agentDir, "aurotrone-agent.sqlite");
     const paths = expect.arrayContaining([agentPath, survivor.path]);
     await withoutHostSql(async () => {
       const { snapshot, assertCurrent } = await prepared.read();
@@ -245,11 +245,11 @@ it.each(["source", "maintenance", "existing-schema"] as const)(
     await withState({ scenario: "minimal" }, async (state) => {
       const options = { env: state.env };
       const database = openStateDb(options);
-      const maintenance = createODatabaseMaintenanceScope();
+      const maintenance = createAurotroneDatabaseMaintenanceScope();
       try {
         const prepare = () => prepareSnapshot(options);
         if (lifetime === "existing-schema") {
-          const prepared = withExistingOStateSchema({ path: database.path }, prepare);
+          const prepared = withExistingAurotroneStateSchema({ path: database.path }, prepare);
           await expect(prepared.readWithCurrentAdmission()).rejects.toThrow(
             "Existing shared-state schema admission has ended",
           );
@@ -347,7 +347,7 @@ it("refreshes held custom-store discovery before inspecting owners and after res
         "PRAGMA user_version=41; UPDATE schema_meta SET schema_version=41 WHERE meta_key='primary'",
       );
     });
-    await closeOAgentDatabaseByPathAsync(heldPath);
+    await closeAurotroneAgentDatabaseByPathAsync(heldPath);
     unregisterDatabase({ ...options, agentId: "held", path: heldPath });
     const prepared = prepareSnapshot(options, "runtime-discovery");
     await prepared.read();
@@ -365,7 +365,7 @@ it("refreshes held custom-store discovery before inspecting owners and after res
       entries: [],
       held: [{ agentId: "held", path: heldPath }],
     });
-    const inspectOwner = vi.spyOn(ownerRead, "inspectOAgentDatabaseOwner");
+    const inspectOwner = vi.spyOn(ownerRead, "inspectAurotroneAgentDatabaseOwner");
     try {
       const matches = createGatewayRetainedStoreMatcher(cfg, { env: state.env, snapshot });
       expect(matches(main.path, "main")).toBeUndefined();

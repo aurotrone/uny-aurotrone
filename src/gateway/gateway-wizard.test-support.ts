@@ -12,7 +12,7 @@ export async function startWizardGateway(
   releaseRunner = () => {},
 ) {
   const { envSnapshot, tempHome } = await setupGatewayTempHome({
-    prefix: "o-wizard-home-",
+    prefix: "aurotrone-wizard-home-",
     minimalGateway: true,
   });
   const token = nextGatewayId("wizard");

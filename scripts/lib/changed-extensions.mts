@@ -4,7 +4,7 @@ import path from "node:path";
 import { BUNDLED_PLUGIN_PATH_PREFIX, BUNDLED_PLUGIN_ROOT_DIR } from "./bundled-plugin-paths.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..");
-const EXTENSION_METADATA_FILES = ["package.json", "o.plugin.json"];
+const EXTENSION_METADATA_FILES = ["package.json", "aurotrone.plugin.json"];
 
 export function hasExtensionMetadata(directory: string): boolean {
   return EXTENSION_METADATA_FILES.some((file) => fs.existsSync(path.join(directory, file)));

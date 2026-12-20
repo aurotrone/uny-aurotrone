@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayStartupMetadataPluginIds } from "./gateway-startup-plugin-metadata.js";
 import { resolveGatewayStartupPluginPlanFromRegistry } from "./gateway-startup-plugin-plan.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
@@ -30,7 +30,7 @@ function fixture() {
 }
 
 describe("decision provider startup", () => {
-  it.each<{ name: string; config: OConfig; expected: string[] }>([
+  it.each<{ name: string; config: AurotroneConfig; expected: string[] }>([
     { name: "unselected", config: {}, expected: [] },
     {
       name: "selected by an agent override",
@@ -62,7 +62,7 @@ describe("decision provider startup", () => {
     ).toEqual(expected);
   });
 
-  it.each<{ name: string; agents: OConfig["agents"] }>([
+  it.each<{ name: string; agents: AurotroneConfig["agents"] }>([
     {
       name: "per-agent",
       agents: { entries: { specialist: { decisionModel: "decision-provider/fast" } } },

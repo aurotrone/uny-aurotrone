@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { setDiscordTranscriptsVoiceManager } from "./transcripts-source.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 

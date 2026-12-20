@@ -1,8 +1,8 @@
 import type {
   ImageGenerationProvider,
   ImageGenerationRequest,
-} from "o/plugin-sdk/image-generation";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import googlePlugin from "./index.js";
 

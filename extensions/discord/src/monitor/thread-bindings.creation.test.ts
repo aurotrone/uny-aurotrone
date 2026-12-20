@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {
   IncognitoSessionEndedError,
   rethrowIncognitoSessionError,
-} from "o/plugin-sdk/acp-runtime";
-import { getSessionBindingService } from "o/plugin-sdk/conversation-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/acp-runtime";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { expect, it, vi } from "vitest";
 import { getDiscordRuntime } from "../runtime.js";
 import { EMPTY_DISCORD_TEST_CONFIG } from "../test-support/config.js";
@@ -126,9 +126,9 @@ it.each([false, true])(
 
 it("keeps approved opaque plugin ownership through refresh and persistent reload", async () => {
   const { createInteractiveConversationBindingHelpers } =
-    await import("o/plugin-sdk/plugin-runtime");
+    await import("aurotrone/plugin-sdk/plugin-runtime");
   const { resolvePluginConversationBindingApproval } =
-    await import("o/plugin-sdk/conversation-runtime");
+    await import("aurotrone/plugin-sdk/conversation-runtime");
   useRealAcpSessionEntryRead();
   const cfg = { agents: { entries: { alpha: {}, beta: {} } } };
   let manager = await createTestThreadBindingManager({ cfg, persist: true });

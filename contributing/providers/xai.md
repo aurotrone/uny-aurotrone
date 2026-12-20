@@ -1,6 +1,6 @@
 # xAI live tests
 
-User-facing setup lives at https://docs.aurotrone.eu.cc/providers/xai.
+User-facing setup lives at https://docs.aurotrone.ai/providers/xai.
 
 The xAI media paths are covered by unit tests and opt-in live suites. Export
 `XAI_API_KEY` in the process environment before running live checks.

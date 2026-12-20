@@ -18,7 +18,7 @@ import {
   assertTransactionUsable,
   runSqliteReadSnapshotSync,
 } from "../../infra/sqlite-transaction.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import { readSessionActorTransactionState } from "./session-actor-transaction.js";
 import { SessionTranscriptColdError } from "./session-transcript-cold-error.js";

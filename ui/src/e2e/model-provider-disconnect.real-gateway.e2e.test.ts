@@ -5,11 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.js";
 import type { ModelAuthStatusResult } from "../api/types.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
@@ -17,7 +17,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js"
 import { expandProvider } from "./model-providers.test-support.ts";
 
 const profileId = "acme:user@example.com";
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let revokeServer: Server;
 let revokeStatus = 503;
 const revokeRequests: Array<{
@@ -52,7 +52,7 @@ const suite = createControlUiE2eSuite({
     if (!address || typeof address === "string") {
       throw new Error("Revoke fixture did not bind TCP");
     }
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "model-provider-disconnect",
       reserveIdlePort: false,
       env: {
@@ -68,7 +68,7 @@ const suite = createControlUiE2eSuite({
       pluginDir,
       { recursive: true },
     );
-    const base: OConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+    const base: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
     await instance.state.writeConfig({
       ...base,
       gateway: { ...base.gateway, controlUi: { enabled: true } },

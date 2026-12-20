@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { makeTempWorkspace } from "../../test-helpers/workspace.js";
 import { resolveBareSessionResetPromptState } from "./session-reset-prompt.js";
 
 async function makeBootstrapPendingWorkspace(): Promise<string> {
-  const workspaceDir = await makeTempWorkspace("o-reset-bootstrap-");
+  const workspaceDir = await makeTempWorkspace("aurotrone-reset-bootstrap-");
   await fs.writeFile(path.join(workspaceDir, "BOOTSTRAP.md"), "ritual", "utf8");
   return workspaceDir;
 }
@@ -14,7 +14,7 @@ async function makeBootstrapPendingWorkspace(): Promise<string> {
 it("includes the explicit Session Startup instruction for bare /new and /reset", async () => {
   const cfg = {
     agents: { defaults: { userTimezone: "America/New_York" } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   using _ = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 2, 3, 14));
   const { prompt } = await resolveBareSessionResetPromptState({ cfg });
   expect(prompt).toContain("Current time: Tuesday, March 3rd, 2026 - 9:00 AM (America/New_York)");
@@ -72,7 +72,7 @@ it.each([false, async () => false])(
 );
 
 it("does not resolve bootstrap file access when bootstrap is complete", async () => {
-  const workspaceDir = await makeTempWorkspace("o-reset-bootstrap-complete-");
+  const workspaceDir = await makeTempWorkspace("aurotrone-reset-bootstrap-complete-");
   let resolvedAccess = false;
 
   const complete = await resolveBareSessionResetPromptState({

@@ -2,13 +2,13 @@ import "./owner-devices-dialog.css";
 import { createSignal, For, Show } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { resolveControlUiPaths } from "../../app/browser.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
 import { shouldHandleNavigationClick } from "../../lib/navigation-click.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
-import { ownerApprovalFor } from "../../lib/o-id/owner-approval-lifetime.ts";
-import type { OwnerApproval, OwnerApprovalRequest } from "../../lib/o-id/owner-approval.ts";
-import { AurotroneIdUiError } from "../../lib/o-id/ui-error.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import { ownerApprovalFor } from "../../lib/aurotrone-id/owner-approval-lifetime.ts";
+import type { OwnerApproval, OwnerApprovalRequest } from "../../lib/aurotrone-id/owner-approval.ts";
+import { openAuroIdUiError } from "../../lib/aurotrone-id/ui-error.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { projectOwner } from "../../lib/reactive/projection.ts";
 import { showToast } from "../../lib/toast.ts";
@@ -16,11 +16,11 @@ import { accessPageHref } from "../../pages/access/access-location.ts";
 import { withPromiseModalHost } from "../promise-modal-host.ts";
 import { IconButton } from "../solid/icon-button.tsx";
 import { auroNameFromHostname } from "./auro-name.ts";
-import { OIdErrorMessage } from "./error-message.tsx";
+import { AurotroneIdErrorMessage } from "./error-message.tsx";
 import { createOwnerDialogMotion } from "./owner-dialog-motion.ts";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
 function ApprovalRow(props: {
   request: OwnerApprovalRequest;
@@ -36,69 +36,69 @@ function ApprovalRow(props: {
     expiry() === null || (Number.isSafeInteger(expiry()) && expiry()! > 0 && expiry()! <= 3650);
   const inactive = () => props.request.expired || props.request.uncertain;
   return (
-    <section class="o-id-approval__request">
-      <strong class="o-id-approval__browser o-id-owner-enter">
+    <section class="aurotrone-id-approval__request">
+      <strong class="aurotrone-id-approval__browser aurotrone-id-owner-enter">
         {props.request.label}
       </strong>
       <Show when={props.request.member}>
         {(member) => (
-          <p class="o-id-devices__description">
-            {t("oId.approvalMemberClaim", { member: member().name })}
+          <p class="aurotrone-id-devices__description">
+            {t("aurotroneId.approvalMemberClaim", { member: member().name })}
             <br />
-            {t("oId.approvalMemberRequest")}
+            {t("aurotroneId.approvalMemberRequest")}
             <Show when={member().email && member().email !== member().name}>
               <br />
               {member().email}
             </Show>
             <Show when={member().location}>
               <br />
-              {t("oId.approvalReportedLocation", { location: member().location! })}
+              {t("aurotroneId.approvalReportedLocation", { location: member().location! })}
             </Show>
           </p>
         )}
       </Show>
       <Show when={!props.request.error && !props.request.expired}>
-        <p class="o-id-devices__description o-id-owner-enter">
+        <p class="aurotrone-id-devices__description aurotrone-id-owner-enter">
           {props.request.member
-            ? t("oId.approvalMemberCompare", { member: props.request.member.name })
-            : t("oId.approvalCompare")}
+            ? t("aurotroneId.approvalMemberCompare", { member: props.request.member.name })
+            : t("aurotroneId.approvalCompare")}
         </p>
       </Show>
       <Show when={!props.request.error && !props.request.expired && props.request.tools}>
         {(tools) => (
-          <p class="o-id-devices__description o-id-owner-enter">
-            {t("oId.approvalRunsTools", {
+          <p class="aurotrone-id-devices__description aurotrone-id-owner-enter">
+            {t("aurotroneId.approvalRunsTools", {
               device: props.request.label,
               auro: props.auro,
               surface:
                 [...new Set([...tools().caps, ...tools().commands])].join(", ") ||
-                t("oId.approvalNoTools"),
+                t("aurotroneId.approvalNoTools"),
             })}
           </p>
         )}
       </Show>
       <Show when={props.request.expired && !props.request.uncertain}>
-        <p class="o-id-devices__description">{t("oId.errorApprovalExpired")}</p>
+        <p class="aurotrone-id-devices__description">{t("aurotroneId.errorApprovalExpired")}</p>
       </Show>
       <Show when={!props.request.member && (props.request.code || !inactive())}>
         <div
           class={[
-            "o-id-approval__number",
-            { "o-id-approval__number--inactive": inactive() },
+            "aurotrone-id-approval__number",
+            { "aurotrone-id-approval__number--inactive": inactive() },
           ]}
           aria-live="polite"
         >
           <Show
             when={props.request.code}
             fallback={
-              <span class="o-id-approval__waiting o-id-owner-enter">
+              <span class="aurotrone-id-approval__waiting aurotrone-id-owner-enter">
                 <span class="btn__spinner" aria-hidden="true" />
-                {t("oId.approvalWaiting")}
+                {t("aurotroneId.approvalWaiting")}
               </span>
             }
           >
             {(code) => (
-              <span class="o-id-owner-enter">
+              <span class="aurotrone-id-owner-enter">
                 {code().replace(/^(\d{3})(\d{3})$/, "$1 $2")}
               </span>
             )}
@@ -108,7 +108,7 @@ function ApprovalRow(props: {
       <Show when={!inactive()}>
         <Show when={props.request.member}>
           <label class="field">
-            <span>{t("oId.approvalMemberCode")}</span>
+            <span>{t("aurotroneId.approvalMemberCode")}</span>
             <input
               type="text"
               inputmode="numeric"
@@ -121,10 +121,10 @@ function ApprovalRow(props: {
           </label>
         </Show>
         <Show when={!props.request.member}>
-          <label class="o-id-approval__expiry o-id-owner-enter">
+          <label class="aurotrone-id-approval__expiry aurotrone-id-owner-enter">
             <span>
-              {t("oId.regenExpiry")}
-              <small>{t("oId.regenExpiryHint")}</small>
+              {t("aurotroneId.regenExpiry")}
+              <small>{t("aurotroneId.regenExpiryHint")}</small>
             </span>
             <input
               type="number"
@@ -137,14 +137,14 @@ function ApprovalRow(props: {
             />
           </label>
         </Show>
-        <o-modal-actions class="exec-approval-actions o-id-owner-enter">
+        <aurotrone-modal-actions class="exec-approval-actions aurotrone-id-owner-enter">
           <button
             type="button"
             class="btn"
             disabled={props.request.busy}
             onClick={() => props.onDecide(props.request.id, false)}
           >
-            {t(props.request.member ? "oId.approvalMemberDeny" : "oId.approvalDeny")}
+            {t(props.request.member ? "aurotroneId.approvalMemberDeny" : "aurotroneId.approvalDeny")}
           </button>
           <button
             type="button"
@@ -167,19 +167,19 @@ function ApprovalRow(props: {
           >
             {t(
               props.request.member
-                ? "oId.approvalMemberApprove"
-                : "oId.approvalApprove",
+                ? "aurotroneId.approvalMemberApprove"
+                : "aurotroneId.approvalApprove",
             )}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </Show>
       <Show when={props.request.uncertain}>
-        <o-modal-actions class="exec-approval-actions o-id-owner-enter">
+        <aurotrone-modal-actions class="exec-approval-actions aurotrone-id-owner-enter">
           <Show
             when={props.request.memberDevice}
             fallback={
               <button type="button" class="btn primary" onClick={() => props.onDevices()}>
-                {t("oId.yourDevices")}
+                {t("aurotroneId.yourDevices")}
               </button>
             }
           >
@@ -196,11 +196,11 @@ function ApprovalRow(props: {
                   }
                 }}
               >
-                {t("oId.approvalMemberDevices")}
+                {t("aurotroneId.approvalMemberDevices")}
               </a>
             )}
           </Show>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </Show>
     </section>
   );
@@ -211,7 +211,7 @@ export function showOwnerApprovalDialog(params: {
   onDevices: () => void;
 }): Promise<void> {
   const owner = ownerApprovalFor(params.client);
-  const lifetime = { signal: AurotroneIdFeatureSignal(), value: undefined };
+  const lifetime = { signal: openAuroIdFeatureSignal(), value: undefined };
   return withPromiseModalHost<void>(lifetime, (modal) => {
     modal.render(() => {
       const motion = createOwnerDialogMotion();
@@ -223,50 +223,50 @@ export function showOwnerApprovalDialog(params: {
         }
         const [, approve] = args;
         const message = !approve
-          ? t("oId.approvalDenyUnconfirmed")
+          ? t("aurotroneId.approvalDenyUnconfirmed")
           : outcome.uncertain
             ? outcome.member
-              ? t("oId.approvalMemberUncertain", { member: outcome.member.name })
-              : t("oId.error_approval")
-            : AurotroneIdUiError(outcome.error, "approval").message;
+              ? t("aurotroneId.approvalMemberUncertain", { member: outcome.member.name })
+              : t("aurotroneId.error_approval")
+            : openAuroIdUiError(outcome.error, "approval").message;
         showToast({ severity: "error", message });
       };
       return (
-        <o-modal-dialog
-          class="o-id-owner-dialog o-id-owner-dialog--approval"
-          label={t("oId.approveNewDevice")}
+        <aurotrone-modal-dialog
+          class="aurotrone-id-owner-dialog aurotrone-id-owner-dialog--approval"
+          label={t("aurotroneId.approveNewDevice")}
           onModal-cancel={() => modal.finish(undefined)}
         >
-          <div ref={motion.card} class="exec-approval-card o-id-devices">
-            <h2 class="o-id-devices__title">
-              <Show when={projection?.read().hostname} fallback={t("oId.approveNewDevice")}>
+          <div ref={motion.card} class="exec-approval-card aurotrone-id-devices">
+            <h2 class="aurotrone-id-devices__title">
+              <Show when={projection?.read().hostname} fallback={t("aurotroneId.approveNewDevice")}>
                 {(hostname) =>
-                  t("oId.approveNewDeviceFor", { auro: auroNameFromHostname(hostname()) })
+                  t("aurotroneId.approveNewDeviceFor", { auro: auroNameFromHostname(hostname()) })
                 }
               </Show>
             </h2>
             <IconButton
-              class="o-id-devices__close"
+              class="aurotrone-id-devices__close"
               icon="x"
               label={t("common.close")}
               tooltip={false}
               onClick={() => modal.finish(undefined)}
             />
             <Show when={!owner}>
-              <p class="callout info o-id-owner-enter">
-                {t("oId.approvalRequiresKey")}
+              <p class="callout info aurotrone-id-owner-enter">
+                {t("aurotroneId.approvalRequiresKey")}
               </p>
             </Show>
             <Show when={projection?.read().error}>
               {(message) => (
-                <div class="o-id-devices__error o-id-owner-enter" role="alert">
-                  <OIdErrorMessage error={AurotroneIdUiError(message(), "approvalRead")} />
+                <div class="aurotrone-id-devices__error aurotrone-id-owner-enter" role="alert">
+                  <AurotroneIdErrorMessage error={openAuroIdUiError(message(), "approvalRead")} />
                   <Show when={!projection?.read().requests.some((request) => request.uncertain)}>
-                    <o-modal-actions class="exec-approval-actions">
+                    <aurotrone-modal-actions class="exec-approval-actions">
                       <button type="button" class="btn primary" onClick={() => owner?.retry()}>
                         {t("common.retry")}
                       </button>
-                    </o-modal-actions>
+                    </aurotrone-modal-actions>
                   </Show>
                 </div>
               )}
@@ -274,8 +274,8 @@ export function showOwnerApprovalDialog(params: {
             <Show
               when={owner && !projection?.read().error && projection?.read().requests.length === 0}
             >
-              <p class="o-id-devices__description o-id-approval__empty o-id-owner-enter">
-                {t("oId.approvalEmpty")}
+              <p class="aurotrone-id-devices__description aurotrone-id-approval__empty aurotrone-id-owner-enter">
+                {t("aurotroneId.approvalEmpty")}
               </p>
             </Show>
             <For each={projection?.read().requests ?? []} keyed={(request) => request.id}>
@@ -284,7 +284,7 @@ export function showOwnerApprovalDialog(params: {
                   request={request()}
                   auro={
                     auroNameFromHostname(projection?.read().hostname ?? "") ||
-                    t("oId.yourAuro")
+                    t("aurotroneId.yourAuro")
                   }
                   onDecide={(...args) => void decide(...args)}
                   onClose={() => modal.finish(undefined)}
@@ -296,7 +296,7 @@ export function showOwnerApprovalDialog(params: {
               )}
             </For>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     });
   });

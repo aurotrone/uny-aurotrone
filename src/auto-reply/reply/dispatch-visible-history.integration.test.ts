@@ -8,7 +8,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { readTranscriptEventMessage } from "../../config/sessions/session-accessor.sqlite-read.js";
 import { appendExactAssistantMessageToSessionTranscript } from "../../config/sessions/transcript.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveOutboundSessionRoute } from "../../infra/outbound/outbound-session.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -17,7 +17,7 @@ import {
 } from "../../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withReplyDispatcher } from "../dispatch-dispatcher.js";
 import { dispatchReplyFromConfig } from "./dispatch-from-config.js";
 import { createReplyDispatcher } from "./reply-dispatcher.js";
@@ -68,9 +68,9 @@ describe("same-chat final reply history", () => {
   afterEach(() => restoreActivePluginRegistrySnapshot(originalRegistry));
 
   it.each(cases)("does not add a second model row for $name", async (scenario) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = path.join(state.stateDir, "agents", "main", "sessions", "sessions.json");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: { main: {} },

@@ -229,7 +229,7 @@ suite.define(() => {
                     .poll(() =>
                       page
                         .locator(
-                          ".settings-loading-skeleton:visible, o-panel-loading-skeleton:visible",
+                          ".settings-loading-skeleton:visible, aurotrone-panel-loading-skeleton:visible",
                         )
                         .count(),
                     )
@@ -241,7 +241,7 @@ suite.define(() => {
                 expect(await page.locator(".community-invite").count()).toBe(0);
                 const frame = await takeControlUiScreenshotFrame(
                   page,
-                  page.locator("o-app"),
+                  page.locator("aurotrone-app"),
                   [content],
                   {
                     animations: "disabled",

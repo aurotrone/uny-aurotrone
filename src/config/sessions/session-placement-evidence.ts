@@ -3,11 +3,11 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { resolveIdentityPathViaExistingAncestor } from "../../infra/path-existence.js";
 import { isIncognitoSessionKey, normalizeAgentId } from "../../routing/session-key.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { matchesAgentDatabaseReadCandidatePath } from "../../state/o-agent-db-resources.js";
-import { retainOAgentDatabaseReadCandidates } from "../../state/o-agent-db.js";
+import { matchesAgentDatabaseReadCandidatePath } from "../../state/aurotrone-agent-db-resources.js";
+import { retainAurotroneAgentDatabaseReadCandidates } from "../../state/aurotrone-agent-db.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
 import { captureSessionActorStorageOwner } from "./session-actor-storage-binding.js";
@@ -30,7 +30,7 @@ export type PlacementSessionIdentityProbe = {
 };
 
 export async function readPlacementSessionIdentityEvidence(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   probes: readonly PlacementSessionIdentityProbe[],
   signal?: AbortSignal,
 ): Promise<SessionIdentityEvidenceResult[]> {
@@ -96,7 +96,7 @@ export async function readPlacementSessionIdentityEvidence(
       env: captured.env,
     };
     const inventoryRead = prepareSessionStoreTargetInventoryRead({ ...prepared, candidates });
-    const nativeReaders = retainOAgentDatabaseReadCandidates(
+    const nativeReaders = retainAurotroneAgentDatabaseReadCandidates(
       candidates.flatMap((candidate) => [
         candidate,
         { ...candidate, path: candidate.physicalPath },

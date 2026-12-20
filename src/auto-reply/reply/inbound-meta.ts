@@ -6,7 +6,7 @@ import type { CurrentInboundPromptContext } from "../../agents/internal-runtime-
 import { normalizeChatType } from "../../channels/chat-type.js";
 import { resolveSessionGoalDisplayState } from "../../config/sessions/goals.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveReportedTimeZone } from "../../infra/format-time/format-datetime.js";
 import { buildDeliveryFormatPrompt } from "../../infra/outbound/delivery-format-prompt.js";
 import { readUserProfileGitHubIdentity } from "../../state/user-profile-list.js";
@@ -307,7 +307,7 @@ function resolveInboundSourceModality(ctx: TemplateContext): string | undefined 
 
 export function buildInboundMetaSystemPrompt(
   ctx: TemplateContext,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: { includeFormattingHints?: boolean },
 ): string {
   const chatType = normalizeChatType(ctx.ChatType);
@@ -315,7 +315,7 @@ export function buildInboundMetaSystemPrompt(
   const channelValue = resolveInboundChannel(ctx);
 
   const payload = {
-    schema: "o.inbound_meta.v2",
+    schema: "aurotrone.inbound_meta.v2",
     account_id: normalizePromptMetadataString(ctx.AccountId),
     channel: channelValue,
     provider: normalizePromptMetadataString(ctx.Provider),

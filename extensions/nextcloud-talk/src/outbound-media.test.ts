@@ -1,9 +1,9 @@
 import { writeFile } from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import type { ChannelMessageSendMediaContext } from "o/plugin-sdk/channel-outbound";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { ChannelMessageSendMediaContext } from "aurotrone/plugin-sdk/channel-outbound";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { nextcloudTalkPlugin } from "../channel-plugin-api.js";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
@@ -640,7 +640,7 @@ it.each([
       const upload = fixture.requests.find(({ method }) => method === "PUT")!;
       const component = decodeURIComponent(upload.url.pathname.split("/").at(-1)!);
       expect(Buffer.byteLength(component)).toBeLessThanOrEqual(250);
-      expect(component).toMatch(/^o-[0-9a-f-]{36}-/u);
+      expect(component).toMatch(/^aurotrone-[0-9a-f-]{36}-/u);
       expect(component.slice(46)).toBe(stem + suffix);
     });
   },
@@ -683,7 +683,7 @@ it("preserves pre-existing data when the create-only rejection response is lost"
     const existing = Buffer.from("pre-existing unrelated file");
     const files = new Map<string, Buffer>();
     fixture.respond = (request, response) => {
-      if (request.method === "MKCOL" && !request.url.pathname.endsWith("/O")) {
+      if (request.method === "MKCOL" && !request.url.pathname.endsWith("/Aurotrone")) {
         files.set(request.url.pathname + "/existing.pdf", existing);
         response.writeHead(405);
         response.end();

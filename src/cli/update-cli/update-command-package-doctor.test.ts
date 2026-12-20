@@ -8,7 +8,7 @@ import * as backupConfigCapture from "../../infra/backup-config-capture.js";
 import { GatewayStateOwnerContentionError } from "../../infra/gateway-state-owner.js";
 import { runPackagePostInstallVerification } from "../../infra/package-update-verification-step.js";
 import { SqliteSchemaVersionError } from "../../infra/sqlite-user-version.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import {
   createDeferredConfiguredPluginRepairDoctorResult,
   UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE,
@@ -30,10 +30,10 @@ import {
 } from "../../process/exec-result.js";
 import * as processRunner from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import * as stateSnapshots from "../../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import * as stateSnapshots from "../../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createCommandResult as processResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
@@ -86,7 +86,7 @@ async function writeReceipt(
 
 async function createDoctorFixture() {
   const root = tempDirs.make("update-package-doctor-");
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(root);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
   const env = {
     AUROTRONE_STATE_DIR: path.join(root, "state"),
     AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
@@ -156,7 +156,7 @@ it.each([
   async ({ restart, contention, wrapped }) => {
     const { root, env, doctor } = await createDoctorFixture();
     const cause = contention
-      ? new GatewayStateOwnerContentionError(resolveOStateSqlitePath(env))
+      ? new GatewayStateOwnerContentionError(resolveAurotroneStateSqlitePath(env))
       : new SqliteSchemaVersionError("This Aurotrone build cannot open your existing data.");
     const error = wrapped ? new Error("Cannot read shared state for discovery", { cause }) : cause;
     vi.spyOn(configCapture, "captureUpdateConfigSnapshot").mockRejectedValue(error);
@@ -208,7 +208,7 @@ it.each(["missing", "malformed", "newer-schema", "changed-during-capture"] as co
     const originalInclude = '{"level":"info"}\n';
     const operatorInclude = '{"level":"debug"}\n';
     const completeGraph = includeState === "newer-schema";
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     const newerSchema = AUROTRONE_STATE_SCHEMA_VERSION + 1;
     await fs.writeFile(env.AUROTRONE_CONFIG_PATH, originalRaw);
     if (includeState === "malformed") {
@@ -217,7 +217,7 @@ it.each(["missing", "malformed", "newer-schema", "changed-during-capture"] as co
       await fs.writeFile(includePath, originalInclude);
     }
     if (completeGraph) {
-      openOStateDatabase({ env });
+      openAurotroneStateDatabase({ env });
       await closeStateDatabaseForTest();
       const database = new DatabaseSync(databasePath);
       try {
@@ -253,7 +253,7 @@ it.each(["missing", "malformed", "newer-schema", "changed-during-capture"] as co
     });
     const onConfigSnapshot = vi.fn();
     const onStepComplete = vi.fn();
-    const stateRead = vi.spyOn(stateSnapshots, "withOStateDatabaseReadSnapshot");
+    const stateRead = vi.spyOn(stateSnapshots, "withAurotroneStateDatabaseReadSnapshot");
 
     const step = await runPackagePostInstallVerification(root, (candidateRoot, results) =>
       doctor({

@@ -10,19 +10,19 @@ import * as snapshotStaging from "../infra/sqlite-snapshot-staging.js";
 import {
   original as historicalOriginal,
   preparation as historicalPreparation,
-} from "./o-historical-imports.test-support.js";
-import { seedODatabaseQuarantine } from "./o-quarantine-store.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { createDanglingSkillWorkshopReviewIndex } from "./o-state-db-corruption.test-support.js";
-import { planOStateDatabaseDoctorRepair } from "./o-state-db-doctor-repair-plan.js";
-import { repairStateSchemaAsync } from "./o-state-db-repair.js";
-import { ensureRepositoryGitHubPublicationSchema } from "./o-state-db-schema-additive.js";
+} from "./aurotrone-historical-imports.test-support.js";
+import { seedAurotroneDatabaseQuarantine } from "./aurotrone-quarantine-store.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { createDanglingSkillWorkshopReviewIndex } from "./aurotrone-state-db-corruption.test-support.js";
+import { planAurotroneStateDatabaseDoctorRepair } from "./aurotrone-state-db-doctor-repair-plan.js";
+import { repairStateSchemaAsync } from "./aurotrone-state-db-repair.js";
+import { ensureRepositoryGitHubPublicationSchema } from "./aurotrone-state-db-schema-additive.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  prepareOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveQuarantineStorePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  prepareAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveQuarantineStorePath } from "./aurotrone-state-db.paths.js";
 
 const writableOpens = vi.hoisted(() => [] as string[]);
 vi.mock("../infra/node-sqlite.js", async (importOriginal) => {
@@ -47,7 +47,7 @@ function storeWritesSince(env: NodeJS.ProcessEnv, since: number) {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.restoreAllMocks();
     cleanup();
   }),
@@ -71,10 +71,10 @@ function holdOpen(databasePath: string): DatabaseSync {
 
 async function healthyStore() {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("state-schema-plan-") };
-  const databasePath = openOStateDatabase({ env }).path;
-  await closeOStateDatabaseAsync();
-  await prepareOStateDatabaseSchema({ env }, "doctor");
-  await closeOStateDatabaseAsync();
+  const databasePath = openAurotroneStateDatabase({ env }).path;
+  await closeAurotroneStateDatabaseAsync();
+  await prepareAurotroneStateDatabaseSchema({ env }, "doctor");
+  await closeAurotroneStateDatabaseAsync();
   return { env, databasePath, gateway: holdOpen(databasePath) };
 }
 
@@ -126,7 +126,7 @@ function dumpContent(databasePath: string) {
 }
 
 function plan(env: NodeJS.ProcessEnv, integrityCheck: "quick" | "full" = "quick") {
-  return planOStateDatabaseDoctorRepair({ env, integrityCheck });
+  return planAurotroneStateDatabaseDoctorRepair({ env, integrityCheck });
 }
 
 async function expectAllNone(env: NodeJS.ProcessEnv, integrityCheck: "quick" | "full" = "quick") {
@@ -155,12 +155,12 @@ async function expectConditionDrivesRepair(params: {
   expect(snapshotStores(fixture.env)).toEqual(before);
 
   const opens = writableOpens.length;
-  const repaired = await prepareOStateDatabaseSchema(
+  const repaired = await prepareAurotroneStateDatabaseSchema(
     { env: fixture.env, integrityCheck },
     "doctor",
   );
-  expect(storeWritesSince(fixture.env, opens)).toContain("o.sqlite");
-  await closeOStateDatabaseAsync();
+  expect(storeWritesSince(fixture.env, opens)).toContain("aurotrone.sqlite");
+  await closeAurotroneStateDatabaseAsync();
   if (params.refusal) {
     expect(repaired.warnings).not.toEqual([]);
     expect((await plan(fixture.env, integrityCheck)).conditions[params.condition]).toBe("work");
@@ -172,7 +172,7 @@ async function expectConditionDrivesRepair(params: {
   params.verify?.(fixture);
 }
 
-describe("planOStateDatabaseDoctorRepair", () => {
+describe("planAurotroneStateDatabaseDoctorRepair", () => {
   it("answers none on a healthy store, and Doctor then leaves every store untouched", async () => {
     const { env } = await healthyStore();
     const copies = [
@@ -189,7 +189,7 @@ describe("planOStateDatabaseDoctorRepair", () => {
     }
 
     const opens = writableOpens.length;
-    expect(await prepareOStateDatabaseSchema({ env }, "doctor")).toEqual({
+    expect(await prepareAurotroneStateDatabaseSchema({ env }, "doctor")).toEqual({
       changes: [],
       warnings: [],
     });
@@ -217,7 +217,7 @@ describe("planOStateDatabaseDoctorRepair", () => {
     expect((await plan(env)).decision).toBe("undecidable");
     expect(fs.readdirSync(path.dirname(databasePath)).toSorted()).toEqual(files);
 
-    await prepareOStateDatabaseSchema({ env }, "doctor");
+    await prepareAurotroneStateDatabaseSchema({ env }, "doctor");
     expect(dumpContent(databasePath).schema.map(({ name }) => name)).not.toContain(
       "node_pairing_pending",
     );
@@ -230,8 +230,8 @@ describe("planOStateDatabaseDoctorRepair", () => {
     expect((await plan(env)).decision).toBe("undecidable");
 
     const opens = writableOpens.length;
-    const repaired = await prepareOStateDatabaseSchema({ env }, "doctor");
-    expect(storeWritesSince(env, opens)).toContain("o.sqlite");
+    const repaired = await prepareAurotroneStateDatabaseSchema({ env }, "doctor");
+    expect(storeWritesSince(env, opens)).toContain("aurotrone.sqlite");
     expect(repaired.warnings).not.toEqual([]);
   });
 
@@ -254,7 +254,7 @@ describe("each condition the doctor repair acts on", () => {
     expectConditionDrivesRepair({
       condition: "recorded-damage",
       create: ({ env, databasePath }) =>
-        seedODatabaseQuarantine({
+        seedAurotroneDatabaseQuarantine({
           env,
           kind: "state",
           path: databasePath,
@@ -266,7 +266,7 @@ describe("each condition the doctor repair acts on", () => {
     expectConditionDrivesRepair({
       condition: "quarantine-store",
       create: ({ env, databasePath }) => {
-        seedODatabaseQuarantine({
+        seedAurotroneDatabaseQuarantine({
           env,
           kind: "state",
           path: `${databasePath}.other`,
@@ -284,7 +284,7 @@ describe("each condition the doctor repair acts on", () => {
       condition: "quarantine-store",
       refusal: true,
       create: ({ env, databasePath }) => {
-        seedODatabaseQuarantine({
+        seedAurotroneDatabaseQuarantine({
           env,
           kind: "state",
           path: `${databasePath}.other`,

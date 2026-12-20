@@ -214,7 +214,7 @@ export const cronHandlers: GatewayRequestHandlers = {
       respondCronJobNotFound(respond, jobId);
       return;
     }
-    if (currentJob.AurotroneIdSuspension) {
+    if (currentJob.openAuroIdSuspension) {
       respondInvalidCronParams(
         respond,
         "cron.update",
@@ -553,7 +553,7 @@ export const cronHandlers: GatewayRequestHandlers = {
         const canReviewHere =
           isDirectGatewayUserClient(client) &&
           client?.internal?.authenticatedControlUi === true &&
-          client.internal.oIdPrincipal?.authority &&
+          client.internal.aurotroneIdPrincipal?.authority &&
           currentJob.ownerProfileId === client.authenticatedUserProfile?.profileId;
         const reviewed =
           !nextJob.enabled &&
@@ -581,9 +581,9 @@ export const cronHandlers: GatewayRequestHandlers = {
         }
       }
       const sourceBound = Boolean(
-        client?.internal?.oIdPrincipal ||
+        client?.internal?.aurotroneIdPrincipal ||
         sealed?.source.kind === "gateway" ||
-        sealed?.source.snapshot.oIdPrincipal ||
+        sealed?.source.snapshot.aurotroneIdPrincipal ||
         sealed?.source.snapshot.participationCeiling ||
         currentJob.streamOperatorSource,
       );
@@ -654,7 +654,7 @@ export const cronHandlers: GatewayRequestHandlers = {
             operatorCapture.operatorSource?.kind !== "gateway" ||
             operatorCapture.operatorSource.snapshot.profileId !== transferTo ||
             (assigningSharedOwner &&
-              operatorCapture.operatorSource.snapshot.oIdPrincipal?.kind !== "owner")
+              operatorCapture.operatorSource.snapshot.aurotroneIdPrincipal?.kind !== "owner")
           ) {
             throw new TypeError("Accept the transfer from the new owner’s signed-in account.");
           }

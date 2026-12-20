@@ -15,16 +15,16 @@ export function AgentsPage(props: { routeData?: AgentsRouteData }) {
     ...state.read(),
   }));
   return (
-    <o-agents-page>
+    <aurotrone-agents-page>
       <Agents {...viewProps()} />
-    </o-agents-page>
+    </aurotrone-agents-page>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-agents-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-agents-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

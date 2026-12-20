@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import * as draftsModule from "./drafts.js";
 import * as libraryModule from "./library.js";
@@ -23,9 +23,9 @@ const ctx = { config: {}, agentId: "main", actor: "user" as const };
 const skillFile = (name: string, step: string) =>
   `---\nname: ${name}\ndescription: Deploy staging\n---\n\n1. ${step}\n`;
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   await createWorkshopSkill(ctx, {
     name: "deploy",
     content: skillFile("deploy", "Run make deploy."),

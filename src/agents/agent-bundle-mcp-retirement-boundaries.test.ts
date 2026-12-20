@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { startMcpLifecycleServer } from "./agent-bundle-mcp-lifecycle.test-support.js";
@@ -20,7 +20,7 @@ import { resolveConversationCapabilityProfile } from "./conversation-capability-
 import { createEnteredGate } from "./entered-gate.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const emptyConfig: OConfig = { plugins: { enabled: false }, mcp: { servers: {} } };
+const emptyConfig: AurotroneConfig = { plugins: { enabled: false }, mcp: { servers: {} } };
 const expectRead = (result: Promise<unknown>, text: string) =>
   expect(result).resolves.toMatchObject({ content: [{ text }] });
 
@@ -38,7 +38,7 @@ async function createFixture(workspaceDir: string) {
   });
   return {
     input: (sessionId: string, endpoint: string, sessionKey = `agent:main:${sessionId}`) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: { enabled: false },
         mcp: {
           servers: { probe: { transport: "streamable-http", url: `${server.url}${endpoint}` } },

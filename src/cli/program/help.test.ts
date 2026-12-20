@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ExitError } from "../../runtime.js";
 import type { NamedCommandDescriptor } from "./command-group-descriptors.js";
 import { configureProgramHelp, formatProgramHelpOutput } from "./help.js";
-import { OCommand } from "./o-command.js";
+import { AurotroneCommand } from "./aurotrone-command.js";
 import { outputRootHelp } from "./root-help.js";
 
 function descriptor(
@@ -64,7 +64,7 @@ describe("configureProgramHelp", () => {
   function createProgram(argv: string[]) {
     process.argv = ["node", "aurotrone", ...argv];
     const output = { stdout: "", stderr: "" };
-    const program = new OCommand().enablePositionalOptions().exitOverride();
+    const program = new AurotroneCommand().enablePositionalOptions().exitOverride();
     configureProgramHelp(program, testProgramContext);
     program.configureOutput({
       writeOut: (value) => {
@@ -171,8 +171,8 @@ describe("configureProgramHelp", () => {
     });
 
     it("renders plugins using the supplied isolated config and env", async () => {
-      const config = { agents: { defaults: { workspace: "/tmp/o-root-help-workspace" } } };
-      const env = { AUROTRONE_STATE_DIR: "/tmp/o-root-help-state" };
+      const config = { agents: { defaults: { workspace: "/tmp/aurotrone-root-help-workspace" } } };
+      const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-root-help-state" };
       await outputRootHelp({ config, env });
       expect(pluginDescriptors).toHaveBeenCalledWith(config, env);
       expect(text).toContain("matrix *");
@@ -181,8 +181,8 @@ describe("configureProgramHelp", () => {
       expect(text).not.toContain("status *");
       expect(text).toContain("BANNER-LINE");
       expect(text).toContain("aurotrone setup --baseline");
-      expect(text).toContain("https://docs.o.ai/cli");
-      expect(text).toContain("Support: https://community.o.ai/");
+      expect(text).toContain("https://docs.aurotrone.ai/cli");
+      expect(text).toContain("Support: https://community.aurotrone.ai/");
     });
 
     it.each([undefined, "1"])(

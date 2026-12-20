@@ -15,7 +15,7 @@ function loadColor(
   mode: "256color" | "truecolor" = "256color",
 ) {
   const colors = typeof color === "object" ? color : { accent: color, selectedBg: color };
-  const themePath = join(tempDirs.make("o-theme-"), "theme.json");
+  const themePath = join(tempDirs.make("aurotrone-theme-"), "theme.json");
   const json = JSON.stringify({ ...darkTheme, colors: { ...darkTheme.colors, ...colors } });
   writeFileSync(themePath, json);
   setCapabilityOverrides({ trueColor: mode === "truecolor" });

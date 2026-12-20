@@ -23,15 +23,15 @@ import { SESSION_DELIVERY_QUEUE_NAME } from "../infra/session-delivery-queue.rec
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { workshopPluginConfig } from "../skills/test-support/workshop-config.test-support.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as sentinel from "./server-restart-sentinel.js";
 import { activateGatewayScheduledServices } from "./server-runtime-services.js";
 
@@ -53,7 +53,7 @@ describe("registered correlated completion recovery custody", () => {
     { change: "default after commit", outcome: "recovered" },
     { change: "hydration pending", outcome: "recovered" },
   ] as const)("settles $outcome with $change ownership change", async ({ change, outcome }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       resetGatewayWorkAdmission();
       const cfg = {
         agents: { defaults: { heartbeat: { every: "0m" } } },
@@ -62,7 +62,7 @@ describe("registered correlated completion recovery custody", () => {
       setRuntimeConfigSnapshot(cfg);
       const clock = createGatewaySchedulerClock(Date.now());
       const scheduler = createTestGatewayScheduler(clock.clock);
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const now = Date.now();
       let child = createSubagentRunRecord({
         runId: "retained-completion",
@@ -106,7 +106,7 @@ describe("registered correlated completion recovery custody", () => {
       );
       await markSessionDeliverySettlement(queued, outcome, context);
       const persist = (root: string) => {
-        const database = openOStateDatabase({
+        const database = openAurotroneStateDatabase({
           env: { ...state.env, AUROTRONE_STATE_DIR: root },
         });
         writeSubagentRunValuesInDatabase(database, [bindSubagentRunRecord(child)], []);
@@ -123,9 +123,9 @@ describe("registered correlated completion recovery custody", () => {
           settlementOutcome: outcome,
         });
       if (change === "hydration pending") {
-        const store = await import("../state/o-state-db-readonly.js");
+        const store = await import("../state/aurotrone-state-db-readonly.js");
         const unavailable = vi
-          .spyOn(store, "executeExistingOStateRead")
+          .spyOn(store, "executeExistingAurotroneStateRead")
           .mockImplementationOnce(async (_options, command) => {
             expect(command).toEqual({ type: "subagents.restore" });
             throw new Error("registry hydration read unavailable");
@@ -154,8 +154,8 @@ describe("registered correlated completion recovery custody", () => {
           if (change === "default") {
             vi.stubEnv("AUROTRONE_STATE_DIR", replacementRoot);
           } else if (change === "file") {
-            await closeOStateDatabaseByPathAsync(context.admission.databasePath);
-            await closeOStateDatabaseByPathAsync(replacement!.path);
+            await closeAurotroneStateDatabaseByPathAsync(context.admission.databasePath);
+            await closeAurotroneStateDatabaseByPathAsync(replacement!.path);
             await fs.rename(
               context.admission.databasePath,
               `${context.admission.databasePath}.retired`,
@@ -243,7 +243,7 @@ describe("registered correlated completion recovery custody", () => {
           expect(readChild()).toEqual(committed);
         } else if (replacingSource) {
           const target =
-            change === "file" ? openOStateDatabase({ path: database.path }) : replacement!;
+            change === "file" ? openAurotroneStateDatabase({ path: database.path }) : replacement!;
           expect(readChild(target)).toEqual(replacementBefore);
           expect(subagentRuns.get(child.runId)).toBe(child);
           expect(child).toEqual(before);
@@ -269,7 +269,7 @@ describe("registered correlated completion recovery custody", () => {
         subagentRuns.delete(child.runId);
         vi.unstubAllEnvs();
         if (replacement) {
-          await closeOStateDatabaseByPathAsync(replacement.path);
+          await closeAurotroneStateDatabaseByPathAsync(replacement.path);
         }
       }
     });

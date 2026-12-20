@@ -16,9 +16,9 @@ import {
 import { collectSessionEntryLookupKeys } from "../../src/config/sessions/store-entry.js";
 import { sqliteSessionIdWriteScope } from "../../src/infra/sqlite-database-admission.js";
 import { runWithSqliteWorkerStateContext } from "../../src/infra/sqlite-worker-state-context.js";
-import { readOAgentDatabaseIdentity } from "../../src/state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../../src/state/o-agent-db.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../src/state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 
 type Reply = SessionLifecyclePlanningOperations["prepare"]["output"];
 const iterations = 5_000;
@@ -30,8 +30,8 @@ assert(gc, "Run with --expose-gc");
 const inspector = new Session();
 inspector.connect();
 try {
-  await withOTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
-    const database = openOAgentDatabase({ agentId: "main", env });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
+    const database = openAurotroneAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:lifecycle-prepare-measure";
     replaceSessionEntrySync(
       { agentId: "main", storePath: database.path, env, sessionKey },
@@ -46,7 +46,7 @@ try {
         },
       },
     );
-    const identity = readOAgentDatabaseIdentity(database);
+    const identity = readAurotroneAgentDatabaseIdentity(database);
     const target = {
       sessionKey,
       database: {

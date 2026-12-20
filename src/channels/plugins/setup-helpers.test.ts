@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
@@ -10,8 +10,8 @@ import {
   patchScopedAccountConfig,
 } from "./setup-helpers.js";
 
-function config(channel: string, section: Record<string, unknown>): OConfig {
-  return { channels: { [channel]: section } } as OConfig;
+function config(channel: string, section: Record<string, unknown>): AurotroneConfig {
+  return { channels: { [channel]: section } } as AurotroneConfig;
 }
 
 beforeEach(() => {

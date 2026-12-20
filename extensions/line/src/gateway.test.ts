@@ -1,7 +1,7 @@
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { lineAccount } from "./channel-account.test-support.js";
 import { lineGatewayAdapter } from "./gateway.js";

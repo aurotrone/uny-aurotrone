@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { probeMattermost } from "./probe.js";
 
@@ -7,8 +7,8 @@ const { mockFetchGuard, mockRelease } = vi.hoisted(() => ({
   mockRelease: vi.fn(async () => {}),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const original = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const original = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return { ...original, fetchWithSsrFGuard: mockFetchGuard };
 });
 

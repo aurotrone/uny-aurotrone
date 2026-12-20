@@ -20,9 +20,9 @@ export async function gitResult(cwd: string, args: string[]) {
       GIT_TRACE2_EVENT: undefined,
       GIT_NO_LAZY_FETCH: "1",
       GIT_AUTHOR_NAME: "Aurotrone Test",
-      GIT_AUTHOR_EMAIL: "o-test@example.invalid",
+      GIT_AUTHOR_EMAIL: "aurotrone-test@example.invalid",
       GIT_COMMITTER_NAME: "Aurotrone Test",
-      GIT_COMMITTER_EMAIL: "o-test@example.invalid",
+      GIT_COMMITTER_EMAIL: "aurotrone-test@example.invalid",
     },
   }).then(
     ({ stdout }) => ({ code: 0, stdout: stdout.trim() }),

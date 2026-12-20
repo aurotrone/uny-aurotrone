@@ -6,12 +6,12 @@ import {
   AcpxRuntime as BaseAcpxRuntime,
   RequestedModelUnsupportedError,
   type AcpSessionStore,
-} from "@aurotrone/acpx-cli/runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "acpx/runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   createHeldCall,
@@ -38,8 +38,8 @@ afterEach(() => vi.restoreAllMocks());
 
 function withFixture(run: Parameters<typeof withProcessRuntime>[1]) {
   return withProcessRuntime("acpx-admission", run, {
-    oToolsMcpBridgeEnabled: true,
-    mcpServers: [{ name: "o-tools", command: process.execPath, args: [], env: [] }],
+    aurotroneToolsMcpBridgeEnabled: true,
+    mcpServers: [{ name: "aurotrone-tools", command: process.execPath, args: [], env: [] }],
   });
 }
 
@@ -377,8 +377,8 @@ it("re-attaches a native session with each turn's Gateway tool server", async ()
     },
     {
       args: ["--http-mcp"],
-      oToolsMcpBridgeEnabled: true,
-      mcpServers: [{ ...userServer, name: "o-tools" }, userServer],
+      aurotroneToolsMcpBridgeEnabled: true,
+      mcpServers: [{ ...userServer, name: "aurotrone-tools" }, userServer],
     },
   );
 }, 25_000);

@@ -12,7 +12,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -339,7 +339,7 @@ const firstPaint = (page: Page) =>
       }),
   );
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let provider: Awaited<ReturnType<typeof startScriptedProvider>>;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 const suite = createControlUiE2eSuite({
@@ -607,7 +607,7 @@ suite.define(() => {
 
         await measure("session-switch", async () => {
           await page
-            .locator(`o-app-sidebar [data-session-key="${beta.key}"]`)
+            .locator(`aurotrone-app-sidebar [data-session-key="${beta.key}"]`)
             .first()
             .click();
           await expect.poll(() => new URL(page.url()).pathname).toContain("ring-beta");
@@ -674,7 +674,7 @@ suite.define(() => {
         };
         await heldOpen("return-remount", false, async () => {
           await page
-            .locator(`o-app-sidebar [data-session-key="${alpha.key}"]`)
+            .locator(`aurotrone-app-sidebar [data-session-key="${alpha.key}"]`)
             .first()
             .click();
           await expect.poll(() => new URL(page.url()).pathname).toContain("ring-alpha");

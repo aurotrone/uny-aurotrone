@@ -39,7 +39,7 @@ const testStateDir = await vi.hoisted(async () => {
   const { mkdtemp, realpath } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  return await realpath(await mkdtemp(join(tmpdir(), "o-migrate-command-test-")));
+  return await realpath(await mkdtemp(join(tmpdir(), "aurotrone-migrate-command-test-")));
 });
 
 vi.mock("../config/paths.js", async (importOriginal) => ({
@@ -267,7 +267,7 @@ describe("migrateApplyCommand", () => {
     mocks.withProgress.mockImplementation(
       async (_opts: unknown, run: (progress: unknown) => unknown) => await run(mocks.progress),
     );
-    mocks.backupCreateCommand.mockResolvedValue({ archivePath: "/tmp/o-backup.tgz" });
+    mocks.backupCreateCommand.mockResolvedValue({ archivePath: "/tmp/aurotrone-backup.tgz" });
   });
 
   afterEach(async () => {
@@ -321,7 +321,7 @@ describe("migrateApplyCommand", () => {
           output: undefined,
           verify: true,
         });
-        expect(firstApplyContext().backupPath).toBe("/tmp/o-backup.tgz");
+        expect(firstApplyContext().backupPath).toBe("/tmp/aurotrone-backup.tgz");
         expect(firstAppliedPlan()).toBe(planned);
       } else {
         expect(mocks.backupCreateCommand).not.toHaveBeenCalled();
@@ -543,7 +543,7 @@ describe("migrateApplyCommand", () => {
     expect(mocks.withProgress).not.toHaveBeenCalled();
     const logPayload = JSON.parse(logs[0] ?? "{}") as MigrationJsonOutput;
     expect(logPayload.providerId).toBe("hermes");
-    expect(logPayload.backupPath).toBe("/tmp/o-backup.tgz");
+    expect(logPayload.backupPath).toBe("/tmp/aurotrone-backup.tgz");
     expect(logPayload.items?.[0]?.details?.value?.time?.env?.OPENAI_API_KEY).toBe("[redacted]");
     expect(logPayload.items?.[0]?.details?.value?.time?.headers?.["x-api-key"]).toBe("[redacted]");
     expect(logs[0]).not.toContain("short-dev-key");

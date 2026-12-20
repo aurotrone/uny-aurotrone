@@ -72,7 +72,7 @@ describe("Codex Code Mode transcript projection", () => {
         role: "toolResult",
         toolCallId: outerCallId,
         toolName: "exec",
-        __o: expect.objectContaining({
+        __aurotrone: expect.objectContaining({
           toolOutput: { source: "provider-response", modelInput: "unverified" },
         }),
       }),
@@ -227,7 +227,7 @@ function startCell(projector: Projector, callId = CELL) {
     type: "custom_tool_call",
     call_id: callId,
     name: "exec",
-    input: "text(await tools.o_direct__exec({command: 'printf hello'}))",
+    input: "text(await tools.aurotrone_direct__exec({command: 'printf hello'}))",
   });
 }
 

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatMediaURLTests {
     @Test(arguments: [
@@ -13,14 +13,14 @@ struct ChatMediaURLTests {
     func `preserves gateway route and ticket`(route: (gateway: String, media: String)) throws {
         let gateway = try #require(URL(string: route.gateway))
         let ticketedPath = Self.mediaPath + "?mediaTicket=synthetic%2Fticket%3D&download=1"
-        let url = OChatMediaURL.resolve(gatewayURL: gateway, ticketedPath: ticketedPath, playback: nil)
+        let url = AurotroneChatMediaURL.resolve(gatewayURL: gateway, ticketedPath: ticketedPath, playback: nil)
         #expect(url?.absoluteString == route.media + ticketedPath)
     }
 
     @Test func `rendition replaces playback without gateway query`() throws {
         let gateway = try #require(URL(string: "wss://gateway.example/proxy?ignored=1#ignored"))
         let ticketedPath = Self.mediaPath + "?mediaTicket=synthetic%2Fticket%3D&playback=0&playback=2"
-        let url = try #require(OChatMediaURL.resolve(
+        let url = try #require(AurotroneChatMediaURL.resolve(
             gatewayURL: gateway,
             ticketedPath: ticketedPath,
             playback: .transcode))
@@ -44,7 +44,7 @@ struct ChatMediaURLTests {
     ])
     func `rejects non ticket routes`(ticketedPath: String) throws {
         let gateway = try #require(URL(string: "wss://gateway.example/proxy"))
-        #expect(OChatMediaURL.resolve(
+        #expect(AurotroneChatMediaURL.resolve(
             gatewayURL: gateway,
             ticketedPath: ticketedPath,
             playback: nil) == nil)
@@ -53,7 +53,7 @@ struct ChatMediaURLTests {
     @Test(arguments: ["ftp://gateway.example/proxy", "file:///proxy", "/proxy"])
     func `rejects non gateway UR ls`(gateway: String) throws {
         let gatewayURL = try #require(URL(string: gateway))
-        #expect(OChatMediaURL.resolve(
+        #expect(AurotroneChatMediaURL.resolve(
             gatewayURL: gatewayURL,
             ticketedPath: Self.mediaPath + "?mediaTicket=ticket",
             playback: .transcode) == nil)

@@ -31,7 +31,7 @@ it does not reproduce an OS-cold 27 GB database or btrfs stalls.
 node --expose-gc --import ./scripts/tsx.mjs scripts/perf/audit-batch-write-measure.ts \
   --output .local/audit-seed --iterations 1
 node scripts/perf/audit-retention-fixture.mjs \
-  .local/audit-seed/state/o.sqlite .local/audit-fixture.sqlite
+  .local/audit-seed/state/aurotrone.sqlite .local/audit-fixture.sqlite
 node --expose-gc --import ./scripts/tsx.mjs scripts/perf/audit-batch-write-measure.ts \
   --fixture .local/audit-fixture.sqlite --output .local/audit-candidate --iterations 1000
 ```
@@ -1606,7 +1606,7 @@ Use one fixture for local and sandbox performance repros:
 
 ```sh
 node --import ./scripts/tsx.mjs scripts/perf/team-shape-fixture.ts \
-  --state-dir /tmp/o-team-shape --launch
+  --state-dir /tmp/aurotrone-team-shape --launch
 ```
 
 The destination **must not exist**. The generator refuses existing directories and
@@ -1657,7 +1657,7 @@ use `--approvals 0` when that recovery work is also outside the workload.
 
 ```sh
 node --import ./scripts/tsx.mjs scripts/perf/team-shape-fixture.ts \
-  --state-dir /tmp/o-team-shape-large \
+  --state-dir /tmp/aurotrone-team-shape-large \
   --sessions 5000 --runs 6000 --approvals 200 --cron 100 --projects 12 \
   --seed 967 --now 1791892800000 --transcript-mib 7000
 ```
@@ -3146,7 +3146,7 @@ and normal setup still resets the foreground sessions.
 
 To measure connected GitHub options, generate the fixture and run the dashboard
 soak with `--github-options-connected`. Generation registers the synthetic
-`o-fixture/soak` origin before recording each repository fingerprint;
+`aurotrone-fixture/soak` origin before recording each repository fingerprint;
 existing disconnected fixtures cannot be reused for this mode. The harness gives
 the isolated Gateway a synthetic native GitHub token, serves `/user`, repository
 metadata, an empty PR list, and the preview issue entirely in process. Account
@@ -3217,7 +3217,7 @@ records their loaded paths and override flags in `githubObservation.owner` and
 and the handler was observed. Both sides must
 enable identical observation and use separate fixtures, ports, and CPU sets.
 When comparing shared-state command routing, also preserve the baseline
-`src/state/o-state-read-handlers.ts` and `src/state/github-publication.read.worker.ts`
+`src/state/aurotrone-state-read-handlers.ts` and `src/state/github-publication.read.worker.ts`
 beside their owners and pass their paths with `--github-state-handlers` and
 `--github-publication-reader` on A. Pair them with the baseline receipt owner so its
 original command reaches its original handler; the import records identify the
@@ -3315,8 +3315,8 @@ To start an existing fixture without regenerating it, set `HOME` and
 `AUROTRONE_CONFIG_PATH` to `<state-dir>/aurotrone.json`, and `TMPDIR` to
 `<state-dir>/tmp`, then use `pnpm aurotrone gateway run --bind loopback --port 40967`
 in a credential-free environment. Also set `AUROTRONE_PROFILE=team-shape-40967`
-and the native selector: `AUROTRONE_SYSTEMD_UNIT=o-gateway-team-shape-40967`
-on Linux, `AUROTRONE_LAUNCHD_LABEL=ai.o.team-shape-40967` on macOS, or
+and the native selector: `AUROTRONE_SYSTEMD_UNIT=aurotrone-gateway-team-shape-40967`
+on Linux, `AUROTRONE_LAUNCHD_LABEL=ai.aurotrone.team-shape-40967` on macOS, or
 `AUROTRONE_WINDOWS_TASK_NAME=Aurotrone Gateway (team-shape-40967)` on Windows.
 Use the corresponding suffix when changing ports. The generated config uses no authentication
 and is only suitable for isolated loopback repros.
@@ -3635,7 +3635,7 @@ change the load without changing the polling checkout.
 
 The report contains RPC p50/p95/p99, independent round counts and each round’s
 maximum tab latency, heavy-reader and agent Git distributions,
-response hashes, and the existing `o.git.operation` diagnostics. Queue
+response hashes, and the existing `aurotrone.git.operation` diagnostics. Queue
 fields are included with `--observe-git-queues`, which uses a benchmark-only
 loader hook to extend the existing diagnostics publication identically on both
 revisions. It changes observation only, and fails if that publication cannot be
@@ -3916,7 +3916,7 @@ and polling work and cannot supply acceptance timing. Run the same workload
 without `--authority-counts` using `--entry dist/entry.js` for built Gateway proof.
 Source count runs also accept `--authority-source-preload <overlay.mjs>` before
 the count observer. Its SHA-256 is recorded alongside the overlay's optional
-`globalThis[Symbol.for("o.benchmark.sourceOverlay")]` attestation. Use the
+`globalThis[Symbol.for("aurotrone.benchmark.sourceOverlay")]` attestation. Use the
 same loader and source module set on both sides and verify every expected module
 was applied in the restarted Gateway PID.
 
@@ -4035,7 +4035,7 @@ For matched source snapshots without a second checkout, `--authority-source-prel
 the count and profiler loaders. Use the same module list and loader on both sides,
 changing only the snapshot contents. The loader can publish its revision, Gateway
 PID, file hashes, and applied module counts at
-`globalThis[Symbol.for("o.benchmark.sourceOverlay")]`; the policy IPC report
+`globalThis[Symbol.for("aurotrone.benchmark.sourceOverlay")]`; the policy IPC report
 preserves that attestation per round, and the final report hashes the preload.
 Verify every expected module was applied in the reported Gateway PID. Overlays
 return `module-typescript` with a string or byte source; counts use those exact
@@ -4420,7 +4420,7 @@ import path from "node:path";
 const root = path.resolve(process.argv[2]);
 const summaryPath = path.join(root, "team-shape-summary.json");
 const summary = JSON.parse(fs.readFileSync(summaryPath, "utf8"));
-assert.equal(summary.format, "o-team-shape-v1");
+assert.equal(summary.format, "aurotrone-team-shape-v1");
 assert.equal(summary.retainedRuns, 6000);
 const { createGatewayBenchEnv } = await import("./scripts/lib/gateway-bench-runtime.ts");
 process.env = {
@@ -4428,12 +4428,12 @@ process.env = {
   AUROTRONE_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
-const state = await import("./src/state/o-state-db.ts");
+const state = await import("./src/state/aurotrone-state-db.ts");
 const { loadSubagentRunsByIdsInDatabase } = await import("./src/agents/subagents/registry/subagent-registry.store.sqlite.ts");
 const { bindSubagentRunRecord } = await import("./src/agents/subagents/registry/subagent-registry.store.codec.ts");
 const { writeSubagentRunValuesInDatabase } = await import("./src/agents/subagents/registry/subagent-registry.store.kernel.ts");
 try {
-  const database = state.openOStateDatabase();
+  const database = state.openAurotroneStateDatabase();
   const ids = Array.from({ length: 6000 }, (_, index) => `team-shape-run-${index}`);
   const runs = [...loadSubagentRunsByIdsInDatabase(database, ids).values()];
   assert.equal(runs.length, 6000);
@@ -4457,7 +4457,7 @@ try {
       run.cleanupCompletedAt = endedAt + 1000;
     }
   }
-  state.runOStateWriteTransaction((db) => writeSubagentRunValuesInDatabase(db, runs.map(bindSubagentRunRecord), []));
+  state.runAurotroneStateWriteTransaction((db) => writeSubagentRunValuesInDatabase(db, runs.map(bindSubagentRunRecord), []));
   const verified = [...loadSubagentRunsByIdsInDatabase(database, ids).values()];
   const counts = { terminal: verified.filter((run) => run.execution.status === "terminal").length, pending: verified.filter((run) => run.delivery.status === "pending").length, delivered: verified.filter((run) => run.delivery.status === "delivered").length };
   assert.deepEqual(counts, { terminal: 6000, pending: 60, delivered: 5940 });
@@ -4465,7 +4465,7 @@ try {
   fs.writeFileSync(summaryPath, `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary.maintenanceFixture));
 } finally {
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }
 JS
 ```
@@ -5693,7 +5693,7 @@ Use that revision to replay its table, CPU or allocation measurements.
 `SessionManager.openBoundedAsync`, then consumes its real initial model context.
 It never generates fixtures. Set isolated `HOME`, `AUROTRONE_HOME`,
 `AUROTRONE_STATE_DIR`, and `TMPDIR`; the database must already exist at
-`$AUROTRONE_STATE_DIR/agents/main/agent/o-agent.sqlite`, with agent `main`
+`$AUROTRONE_STATE_DIR/agents/main/agent/aurotrone-agent.sqlite`, with agent `main`
 and session `synthetic-session`. The fixture has 400 user/tool-call/tool-result
 triples, varied deterministic 8 KiB tool text, attachment references only,
 compaction after turn 200 retaining from turn 180, and 20 inactive side-branch
@@ -6003,8 +6003,8 @@ directory with this fixture writer.
 node scripts/perf/backup-verify-fixture.mjs <synthetic-state> <synthetic-workspace>
 node --import ./scripts/tsx.mjs scripts/build-all.mts qaRuntime
 node scripts/perf/backup-verify-measure.mjs instrument dist
-BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs o.mjs backup create --verify --output <archive> --json
-BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs o.mjs backup verify <archive> --json
+BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs aurotrone.mjs backup create --verify --output <archive> --json
+BACKUP_MEASUREMENT=<absolute-results.jsonl> node --import ./scripts/perf/backup-verify-measure.mjs aurotrone.mjs backup verify <archive> --json
 ```
 
 Instrument only disposable builds. Keep each source revision's runtime, use the

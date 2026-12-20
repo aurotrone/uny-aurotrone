@@ -1,5 +1,5 @@
 {
-  "name": "@myorg/o-my-plugin",
+  "name": "@myorg/aurotrone-my-plugin",
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
@@ -17,7 +17,7 @@
       "minGatewayVersion": "2026.3.24-beta.2"
     },
     "build": {
-      "oVersion": "2026.3.24-beta.2",
+      "aurotroneVersion": "2026.3.24-beta.2",
       "pluginSdkVersion": "2026.3.24-beta.2"
     }
   }

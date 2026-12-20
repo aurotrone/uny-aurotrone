@@ -32,7 +32,7 @@ describe("state-dir-gateway-check", () => {
   const serviceEnv = (environment: NodeJS.ProcessEnv) =>
     mocks.readServiceCommand.mockResolvedValue({ environment });
   beforeEach(async () => {
-    root = tempDirs.make("o-state-dir-check-");
+    root = tempDirs.make("aurotrone-state-dir-check-");
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
     mocks.callGateway.mockReset().mockRejectedValue(new Error("ECONNREFUSED"));
@@ -85,8 +85,8 @@ describe("state-dir-gateway-check", () => {
       const suffix = Array.from({ length: depth }, (_, index) => `State${index}Leaf`);
       const cliStateDir = path.join(root, ...suffix);
       const gatewayStateDir = path.join(root, ...suffix.map(renderCase));
-      const cliConfigPath = path.join(cliStateDir, "O.json");
-      const gatewayConfigPath = path.join(gatewayStateDir, renderCase("O.json"));
+      const cliConfigPath = path.join(cliStateDir, "Aurotrone.json");
+      const gatewayConfigPath = path.join(gatewayStateDir, renderCase("Aurotrone.json"));
       await expect(fs.lstat(cliStateDir)).rejects.toMatchObject({ code: "ENOENT" });
       await expect(fs.lstat(gatewayStateDir)).rejects.toMatchObject({ code: "ENOENT" });
       const params = {
@@ -215,7 +215,7 @@ describe("state-dir-gateway-check", () => {
       vi.stubEnv("AUROTRONE_PROFILE", "beta");
       vi.stubEnv("AUROTRONE_STATE_DIR", path.join(canonicalRoot, "beta"));
       vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(canonicalRoot, "beta", "aurotrone.json"));
-      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "o-beta.service");
+      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "aurotrone-beta.service");
       serviceEnv({ AUROTRONE_STATE_DIR: path.join(canonicalRoot, "legacy") });
 
       const outcome = await check();

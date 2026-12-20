@@ -1,14 +1,14 @@
-export type OExecMode = "deny" | "allowlist" | "ask" | "auto" | "full";
-export type OExecSecurity = "deny" | "allowlist" | "full";
-export type OExecAsk = "off" | "on-miss" | "always";
-export type OExecApprovalFloorsForCodexAppServer = {
-  security?: OExecSecurity;
-  ask?: OExecAsk;
+export type AurotroneExecMode = "deny" | "allowlist" | "ask" | "auto" | "full";
+export type AurotroneExecSecurity = "deny" | "allowlist" | "full";
+export type AurotroneExecAsk = "off" | "on-miss" | "always";
+export type AurotroneExecApprovalFloorsForCodexAppServer = {
+  security?: AurotroneExecSecurity;
+  ask?: AurotroneExecAsk;
 };
-export type OExecPolicyForCodexAppServer = {
-  mode: OExecMode;
-  security: OExecSecurity;
-  ask: OExecAsk;
+export type AurotroneExecPolicyForCodexAppServer = {
+  mode: AurotroneExecMode;
+  security: AurotroneExecSecurity;
+  ask: AurotroneExecAsk;
   touched: boolean;
 };
 

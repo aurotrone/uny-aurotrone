@@ -26,27 +26,27 @@ import { storageProcessTestEntrypoints } from "../infra/storage-process-runtime.
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  createODatabaseMaintenanceScope,
-  runOutsideODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
+  createAurotroneDatabaseMaintenanceScope,
+  runOutsideAurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseByPath,
-  closeOStateDatabaseByPathAsync,
-} from "./o-state-db-cache.js";
+  closeAurotroneStateDatabaseByPath,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "./aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import type { SharedStateWalFixtureOperations } from "./o-state-worker-wal.test-support.js";
-import { createSqliteWorkerBackend } from "./o-state.worker.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import type { SharedStateWalFixtureOperations } from "./aurotrone-state-worker-wal.test-support.js";
+import { createSqliteWorkerBackend } from "./aurotrone-state.worker.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   });
 });
@@ -60,7 +60,7 @@ beforeAll(() => {
 function openWithPeriodicMaintenance(databasePath: string) {
   const scheduled = observeSqliteWalPeriodicWork();
   try {
-    const database = openOStateDatabase({ path: databasePath });
+    const database = openAurotroneStateDatabase({ path: databasePath });
     return { database, periodic: scheduled.periodic };
   } finally {
     scheduled.restore();
@@ -68,7 +68,7 @@ function openWithPeriodicMaintenance(databasePath: string) {
 }
 
 function makeDatabasePath(name: string) {
-  return path.join(tempDirs.make(`state-wal-${name}-`), "o.sqlite");
+  return path.join(tempDirs.make(`state-wal-${name}-`), "aurotrone.sqlite");
 }
 
 function observeHostSql(db: EngineConnection) {
@@ -88,7 +88,7 @@ function observeHostSql(db: EngineConnection) {
 
 function ownedMaintenance(pathname: string) {
   const owner = acquireGatewayStateOwner({ databasePath: pathname });
-  const maintenance = createODatabaseMaintenanceScope({
+  const maintenance = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: owner.assertCurrent,
     assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -131,7 +131,7 @@ async function pluginStore(namespace: string, value: string) {
     env,
   });
   await store.register("retained", value);
-  return { store, database: openOStateDatabase({ env }) };
+  return { store, database: openAurotroneStateDatabase({ env }) };
 }
 
 function observeCheckpoints(pathname: string) {
@@ -195,7 +195,7 @@ function holdPeriodicMaintenance() {
 }
 
 async function expectPeriodicCheckpoint(
-  database: ReturnType<typeof openOStateDatabase>,
+  database: ReturnType<typeof openAurotroneStateDatabase>,
   periodic: () => unknown,
   signal: AbortSignal,
   check: (observations: string[]) => void,
@@ -229,11 +229,11 @@ function sqliteBytes(databasePath: string) {
 
 it("suspends shared-worker ticks only while maintenance clients retain the actor", async () => {
   const root = tempDirs.make("state-worker-wal-tick-");
-  const databasePath = path.join(root, "state", "o.sqlite");
+  const databasePath = path.join(root, "state", "aurotrone.sqlite");
   const context = { environment: { ...process.env, AUROTRONE_STATE_DIR: root } };
   const broker = new SqliteWorkerBroker();
-  const firstMaintenance = createODatabaseMaintenanceScope();
-  const secondMaintenance = createODatabaseMaintenanceScope();
+  const firstMaintenance = createAurotroneDatabaseMaintenanceScope();
+  const secondMaintenance = createAurotroneDatabaseMaintenanceScope();
   const open = async (maintenance?: typeof firstMaintenance) => {
     const store = await broker.open<SharedStateWalFixtureOperations>(
       {
@@ -375,7 +375,7 @@ it("refreshes planner stats without changing snapshots or indexes", async () => 
   const read = reader.prepare(query);
   const before = read.all("run-100", 0);
   expect(before).toHaveLength(7);
-  const context = captureOStateWorkerContext({ path: database.path });
+  const context = captureAurotroneStateWorkerContext({ path: database.path });
   const backend = runWithSqliteWorkerStateContext(context, () =>
     createSqliteWorkerBackend(undefined, { databasePath: database.path }),
   );
@@ -476,14 +476,14 @@ it("joins private timer cancellation after publisher failure", async () => {
   const { maintenance, close } = ownedMaintenance(pathname);
   let scheduledWork: Promise<unknown> | undefined;
   const held = holdPeriodicMaintenance();
-  let database: ReturnType<typeof openOStateDatabase> | undefined;
+  let database: ReturnType<typeof openAurotroneStateDatabase> | undefined;
   const failure = new Error("publisher failed after durable bind");
   try {
     const publish = () =>
       maintenance.run(async () => {
         const opened = openWithPeriodicMaintenance(pathname);
         database = opened.database;
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.exec(
               "INSERT INTO config_machine_state(state_key,value_json,updated_at_ms) VALUES ('test:capture-bind','true',1)",
@@ -515,7 +515,7 @@ it("joins private timer cancellation after publisher failure", async () => {
     held.restore();
     await close(scheduledWork);
   }
-  const reopened = openOStateDatabase({ path: pathname });
+  const reopened = openAurotroneStateDatabase({ path: pathname });
   expect(
     readRow(
       reopened.db,
@@ -526,12 +526,12 @@ it("joins private timer cancellation after publisher failure", async () => {
 
 it("keeps periodic WAL after parent adoption", async ({ signal }) => {
   const pathname = makeDatabasePath("adopted-owner");
-  const parent = createODatabaseMaintenanceScope();
-  const child = parent.run(() => createODatabaseMaintenanceScope());
+  const parent = createAurotroneDatabaseMaintenanceScope();
+  const child = parent.run(() => createAurotroneDatabaseMaintenanceScope());
   const { database, periodic } = child.run(() => openWithPeriodicMaintenance(pathname));
   const sql = observeHostSql(database.db);
   try {
-    const adopt = () => openOStateDatabase({ path: pathname });
+    const adopt = () => openAurotroneStateDatabase({ path: pathname });
     expect(parent.run(adopt)).toBe(database);
     await child.close();
     expect(database.db.isOpen).toBe(true);
@@ -543,20 +543,20 @@ it("keeps periodic WAL after parent adoption", async ({ signal }) => {
   } finally {
     await child.close();
     await parent.close();
-    await closeOStateDatabaseByPathAsync(database.path);
+    await closeAurotroneStateDatabaseByPathAsync(database.path);
   }
 });
 
 it("refuses adoption once cached-handle retirement starts", async () => {
   const pathname = makeDatabasePath("closing-owner");
-  const parent = createODatabaseMaintenanceScope();
-  const child = parent.run(() => createODatabaseMaintenanceScope());
+  const parent = createAurotroneDatabaseMaintenanceScope();
+  const child = parent.run(() => createAurotroneDatabaseMaintenanceScope());
   const { database } = child.run(() => openWithPeriodicMaintenance(pathname));
   const entered = createDeferred();
   const released = createDeferred();
   const adopt = () => {
-    const open = () => openOStateDatabase({ path: pathname });
-    return runOutsideODatabaseMaintenanceScope(open);
+    const open = () => openAurotroneStateDatabase({ path: pathname });
+    return runOutsideAurotroneDatabaseMaintenanceScope(open);
   };
   let synchronousAdmission: unknown;
   let inspected = false;
@@ -588,7 +588,7 @@ it("refuses adoption once cached-handle retirement starts", async () => {
     released.resolve();
     await closing;
     expect(database.db.isOpen).toBe(false);
-    expect(openOStateDatabase({ path: pathname }).db.isOpen).toBe(true);
+    expect(openAurotroneStateDatabase({ path: pathname }).db.isOpen).toBe(true);
   } finally {
     released.resolve();
     await closing;
@@ -635,13 +635,13 @@ it.runIf(process.platform !== "win32")(
     const replacementDirectory = path.join(root, "replacement");
     const displacedDirectory = path.join(root, "displaced");
     const { database, periodic } = openWithPeriodicMaintenance(
-      path.join(originalDirectory, "o.sqlite"),
+      path.join(originalDirectory, "aurotrone.sqlite"),
     );
-    const replacement = openOStateDatabase({
-      path: path.join(replacementDirectory, "o.sqlite"),
+    const replacement = openAurotroneStateDatabase({
+      path: path.join(replacementDirectory, "aurotrone.sqlite"),
     });
     seedEvent(replacement.db, "replacement");
-    await closeOStateDatabaseByPathAsync(replacement.path);
+    await closeAurotroneStateDatabaseByPathAsync(replacement.path);
     const replacementBytes = sqliteBytes(replacement.path);
     const { observations, wait, stop } = observeCheckpoints(database.path);
     let originalMoved = false;
@@ -671,7 +671,7 @@ it.runIf(process.platform !== "win32")(
       if (originalMoved) {
         fs.renameSync(displacedDirectory, originalDirectory);
       }
-      await closeOStateDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
     }
   },
 );
@@ -687,7 +687,7 @@ it("cancels queued WAL work without replay on synchronous close", async () => {
     periodicWork.push(Promise.resolve(periodic()));
     await held.entered;
     expect(observations).toEqual([]);
-    const closed = closeOStateDatabaseByPath(database.path);
+    const closed = closeAurotroneStateDatabaseByPath(database.path);
     expect(closed).toBe(true);
     expect(database.db.isOpen).toBe(false);
     expect(observations).toEqual([]);
@@ -697,7 +697,7 @@ it("cancels queued WAL work without replay on synchronous close", async () => {
     await expect(held.running).resolves.toBeUndefined();
     expect(observations).toEqual([]);
     sql.assertIdle();
-    const reopened = openOStateDatabase({ path: database.path });
+    const reopened = openAurotroneStateDatabase({ path: database.path });
     expect(
       reopened.db
         .prepare("SELECT event_key FROM diagnostic_events WHERE scope=?")
@@ -708,7 +708,7 @@ it("cancels queued WAL work without replay on synchronous close", async () => {
     held.restore();
     stop();
     try {
-      await closeOStateDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
     } finally {
       await Promise.all(periodicWork);
     }
@@ -726,7 +726,7 @@ it("flushes worker writes before host close without host SQL", async () => {
     nativeClose();
   });
   try {
-    await closeOStateDatabaseByPathAsync(database.path);
+    await closeAurotroneStateDatabaseByPathAsync(database.path);
     sql.assertIdle();
     expect(walBytesAtHostClose).toBe(0);
   } finally {
@@ -745,9 +745,9 @@ it("joins worker retirement before granting raw sole custody", async () => {
     raw.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE; COMMIT");
   };
 
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect(claimSoleCustody).toThrow(/database is locked/);
 
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(claimSoleCustody).not.toThrow();
 });

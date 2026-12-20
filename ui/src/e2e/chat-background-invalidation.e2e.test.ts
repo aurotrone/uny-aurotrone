@@ -32,10 +32,10 @@ async function observePaneRenders(page: Page) {
     return await context.evaluateHandle(
       async (appContext, { foreignKey: observedKey }) => {
         const pane = document.querySelector<MeasuredPane>(
-          "o-chat-pane.chat-pane-cache__pane--active",
+          "aurotrone-chat-pane.chat-pane-cache__pane--active",
         );
         const sidebar = document.querySelector<HTMLElement & Pick<MeasuredPane, "updateComplete">>(
-          "o-app-sidebar",
+          "aurotrone-app-sidebar",
         );
         const sessions = appContext.sessions;
         if (!pane || !sidebar || !sessions) {
@@ -104,7 +104,7 @@ suite.define(() => {
       const backgroundRow = page.locator(`[data-session-key="${foreignKey}"]`);
       await backgroundRow.waitFor({ state: "visible" });
       const mountedPane = await page.evaluateHandle(() =>
-        document.querySelector<MeasuredPane>("o-chat-pane.chat-pane-cache__pane--active"),
+        document.querySelector<MeasuredPane>("aurotrone-chat-pane.chat-pane-cache__pane--active"),
       );
       await gateway.waitForRequest("agent.identity.get");
       expect(await mountedPane.evaluate((pane) => pane?.state.chatAvatarStatus)).toBeNull();
@@ -187,7 +187,7 @@ suite.define(() => {
         const collaborator = '[data-viewer-id="collaborator"]';
         const paneViewer = page.locator(`.chat-pane__presence ${collaborator}`);
         const sidebarViewer = page.locator(
-          `o-app-sidebar [data-session-key="${selectedKey}"] ${collaborator}`,
+          `aurotrone-app-sidebar [data-session-key="${selectedKey}"] ${collaborator}`,
         );
         expect(await paneViewer.count()).toBe(1);
         await expect.poll(() => sidebarViewer.count()).toBe(1);

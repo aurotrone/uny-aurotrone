@@ -5,7 +5,7 @@ import {
 } from "../../config/sessions/session-actor-storage-binding.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { resolveSessionPinnedHarnessId } from "../../sessions/agent-harness-session-key.js";
 import { resolveSessionAgentIdsStrict } from "../agent-scope.js";
@@ -16,7 +16,7 @@ import type { AgentHarnessSessionRuntimeOwnership } from "./types.js";
 export class SessionRuntimeOwnershipChanged extends AgentHarnessPreflightError {}
 
 type SessionRuntimeOwnershipReadParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   storePath?: string;

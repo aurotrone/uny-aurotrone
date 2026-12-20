@@ -2,8 +2,8 @@ import fs from "node:fs";
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "o/plugin-sdk/json-schema-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -68,7 +68,7 @@ it("rejects retired controller configuration without rewriting its owner", () =>
   expect(registerAgentHarness).not.toHaveBeenCalled();
 
   const manifest = JSON.parse(
-    fs.readFileSync(new URL("./o.plugin.json", import.meta.url), "utf8"),
+    fs.readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf8"),
   ) as { configSchema: JsonSchemaObject };
   const validate = (value: unknown) =>
     validateJsonSchemaValue({

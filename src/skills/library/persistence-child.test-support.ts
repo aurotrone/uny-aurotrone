@@ -46,18 +46,18 @@ async function runCandidate(command: PersistenceCommand, root: string): Promise<
     }
     return { kind: "complete" };
   }
-  const state = await import("../../state/o-state-db.js");
+  const state = await import("../../state/aurotrone-state-db.js");
   const { ensureProfileForEmail } = await import("../../state/user-profiles.js");
   const service = await import("./service.js");
   const usesSessions = ["seed", "read", "update-remove"].includes(command.action);
   const sessions = usesSessions
     ? await import("../../config/sessions/session-accessor.sqlite-entry.js")
     : undefined;
-  const agent = usesSessions ? await import("../../state/o-agent-db.js") : undefined;
+  const agent = usesSessions ? await import("../../state/aurotrone-agent-db.js") : undefined;
   const selection = usesSessions ? await import("./selection.js") : undefined;
   const uploads = command.action === "seed" ? await import("./import.js") : undefined;
   await beginOperation();
-  const options = { env: process.env, path: path.join(root, "state", "o.sqlite") };
+  const options = { env: process.env, path: path.join(root, "state", "aurotrone.sqlite") };
   const scope = { env: process.env, agentId: "main", sessionKey: PERSISTENCE_SESSION_KEY };
   try {
     const profile = ensureProfileForEmail("persistence@example.test", options);
@@ -185,8 +185,8 @@ async function runCandidate(command: PersistenceCommand, root: string): Promise<
     }
     return { kind: "complete" };
   } finally {
-    await agent?.closeOAgentDatabasesAsync();
-    await state.closeOStateDatabaseAsync();
+    await agent?.closeAurotroneAgentDatabasesAsync();
+    await state.closeAurotroneStateDatabaseAsync();
   }
 }
 

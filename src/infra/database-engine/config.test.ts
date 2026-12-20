@@ -2,15 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { resolveDatabaseEngineInput, resolveDatabaseEngineSelection } from "./config.js";
 import { createSqliteFamilyEngines } from "./selection-fixture.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const connection = "postgresql://localhost/synthetic";
 const unavailable = { connection: { source: "file", provider: "missing", id: "/dsn" } } as const;
-const input = (database: OConfig["database"]) => resolveDatabaseEngineInput({ database });
-const select = (database: OConfig["database"], env?: NodeJS.ProcessEnv) =>
+const input = (database: AurotroneConfig["database"]) => resolveDatabaseEngineInput({ database });
+const select = (database: AurotroneConfig["database"], env?: NodeJS.ProcessEnv) =>
   resolveDatabaseEngineSelection({ database }, env);
 
 const sqliteEngines = createSqliteFamilyEngines();
@@ -21,7 +21,7 @@ describe("host database engine selection", () => {
     async (engine) => {
       const isPostgres = engine === "postgres";
       const sqlite = { engine: "sqlite" } as const;
-      const families: NonNullable<OConfig["database"]>["families"] = isPostgres
+      const families: NonNullable<AurotroneConfig["database"]>["families"] = isPostgres
         ? {
             state: sqlite,
             agent: sqlite,

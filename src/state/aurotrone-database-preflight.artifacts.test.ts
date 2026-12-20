@@ -23,12 +23,12 @@ import {
   supportedVersions,
   failureRow,
 } from "./database-preflight-fixtures.test-support.js";
-import { persistAgentSchemaMetadata } from "./o-agent-db-metadata-write.js";
+import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "./o-agent-db-registry.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "./aurotrone-agent-db-registry.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
@@ -40,11 +40,11 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 beforeEach(() => {
-  vi.stubEnv("XDG_CACHE_HOME", tempDirs.make("o-preflight-snapshots-"));
+  vi.stubEnv("XDG_CACHE_HOME", tempDirs.make("aurotrone-preflight-snapshots-"));
 });
 
 function createFixture() {
-  const base = databaseFixture(tempDirs.make("o-preflight-artifacts-"));
+  const base = databaseFixture(tempDirs.make("aurotrone-preflight-artifacts-"));
   const state = base.state();
   const main = base.agent();
   const worker = base.agent("worker");
@@ -92,10 +92,10 @@ function sourceArtifacts(paths: string[], allowReadMarks: string[] = []): unknow
 }
 
 it("retains the source-reader lock tolerance beyond the runtime busy timeout", async () => {
-  const root = tempDirs.make("o-header-lock-tolerance-");
+  const root = tempDirs.make("aurotrone-header-lock-tolerance-");
   const active = databaseFixture(path.join(root, "active-state"));
   active.state();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const pathname = path.join(root, "agent.sqlite");
   using writer = openRawDatabase(pathname);
   writer.exec(`
@@ -129,20 +129,20 @@ it("unions native locators and aliases without dropping distinct stores", async 
   const fixture = createFixture();
   fixture.worker.db.exec(`PRAGMA user_version = ${supportedVersions.agent + 10};`);
   const registration = { agentId: "worker", path: fixture.worker.path, env: fixture.env };
-  unregisterOAgentDatabase(registration);
+  unregisterAurotroneAgentDatabase(registration);
   const link = path.join(fixture.env.AUROTRONE_STATE_DIR, "worker-link");
   fs.symlinkSync(path.dirname(fixture.worker.path), link, "dir");
-  const locator = `${link}${path.sep}..${path.sep}agent${path.sep}o-agent.sqlite`;
-  registerOAgentDatabase({ ...registration, path: locator });
+  const locator = `${link}${path.sep}..${path.sep}agent${path.sep}aurotrone-agent.sqlite`;
+  registerAurotroneAgentDatabase({ ...registration, path: locator });
   fixture.close();
   const lexicalPath = path.resolve(locator);
   fs.mkdirSync(path.dirname(lexicalPath), { recursive: true });
   fs.copyFileSync(fixture.main.path, lexicalPath, fs.constants.COPYFILE_EXCL);
   expect(fs.realpathSync.native(locator)).toBe(fs.realpathSync.native(fixture.worker.path));
   expect(fs.realpathSync.native(locator)).not.toBe(fs.realpathSync.native(lexicalPath));
-  const caller = databaseFixture(tempDirs.make("o-preflight-caller-"));
+  const caller = databaseFixture(tempDirs.make("aurotrone-preflight-caller-"));
   const callerStatePath = caller.state().path;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const contexts = [
     { env: fixture.env, config: {} },
     { env: caller.env, config: { session: { store: lexicalPath } } },
@@ -363,7 +363,7 @@ const closingOwner = `
 `;
 
 it("reads a held WAL family and requests a private snapshot after its last owner closes", async () => {
-  const root = tempDirs.make("o-preflight-close-race-");
+  const root = tempDirs.make("aurotrone-preflight-close-race-");
   const file = path.join(root, "agent.sqlite");
   {
     using database = openRawDatabase(file);

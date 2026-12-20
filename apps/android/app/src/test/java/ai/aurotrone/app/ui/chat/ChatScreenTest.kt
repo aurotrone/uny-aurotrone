@@ -1,17 +1,17 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.PendingAssistantAutoSend
-import ai.o.app.SessionCatalog
-import ai.o.app.SessionCatalogEntry
-import ai.o.app.SessionCatalogHost
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatPlanStep
-import ai.o.app.chat.ChatPlanStepStatus
-import ai.o.app.chat.ChatProgressCard
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.ChatThinkingLevelOption
-import ai.o.app.chat.SessionBranch
+import ai.aurotrone.app.PendingAssistantAutoSend
+import ai.aurotrone.app.SessionCatalog
+import ai.aurotrone.app.SessionCatalogEntry
+import ai.aurotrone.app.SessionCatalogHost
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatPlanStep
+import ai.aurotrone.app.chat.ChatPlanStepStatus
+import ai.aurotrone.app.chat.ChatProgressCard
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatThinkingLevelOption
+import ai.aurotrone.app.chat.SessionBranch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -246,7 +246,7 @@ class ChatScreenTest {
         catalogId = "codex",
         hostId = "local",
         threadId = "thread-1",
-        cwd = "/root/o",
+        cwd = "/root/aurotrone",
         status = "idle",
         archived = false,
         sessionKey = "agent:main:thread-1",

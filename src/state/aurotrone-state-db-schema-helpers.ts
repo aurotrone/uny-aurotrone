@@ -257,7 +257,7 @@ export function ensureColumn(db: EngineConnection, tableName: string, columnSql:
   }
 }
 
-export function hasOStateTablesBeyondStartupCheckpoint(db: EngineConnection): boolean {
+export function hasAurotroneStateTablesBeyondStartupCheckpoint(db: EngineConnection): boolean {
   if (isPostgresSqlConnection(db)) {
     return true;
   }

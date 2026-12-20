@@ -26,16 +26,16 @@ if [[ $# != 4 || "$1" != '${headSha}' || "$2" != '${bootstrapSha256}' || "$3" !=
   exit 2
 fi
 printf '%s  %s\\n' "$4" "$0" | /usr/bin/sha256sum --check --status
-o_gate() {
+aurotrone_gate() {
   /bin/bash -l /dev/fd/3 3<<'${delimiter}'
 ${command}
 ${delimiter}
 }
-o_bootstrap() {
+aurotrone_bootstrap() {
 ${bootstrap}
 }
 # Invoke directly: a conditional function call would disable bootstrap errexit.
-o_bootstrap "$1" o_gate
+aurotrone_bootstrap "$1" aurotrone_gate
 `;
   const launcherSha256 = digest(input);
   return {

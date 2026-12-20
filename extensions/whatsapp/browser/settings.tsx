@@ -2,7 +2,7 @@
 import type {
   ControlUiChannelSettingsContext,
   ControlUiChannelSettingsSnapshot,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { createMemo, createSignal, Errored, For, Loading, Show, onSettled } from "solid-js";
 import { createTranslator } from "./i18n/index.ts";
 import type { WhatsAppStatus } from "./types.ts";

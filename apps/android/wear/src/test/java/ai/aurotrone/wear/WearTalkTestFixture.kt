@@ -1,9 +1,9 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearProtocol
-import ai.o.wear.shared.WearRealtimeTalkCodec
-import ai.o.wear.shared.WearRealtimeTalkSnapshot
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearRealtimeTalkCodec
+import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.aurotrone.wear.shared.WearRpcMethod
 import android.content.Context
 import android.net.Uri
 import android.os.Parcel

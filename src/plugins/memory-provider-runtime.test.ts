@@ -160,7 +160,7 @@ async function ownerAudience(sessionKey: string) {
       sessionKey,
       sessionId: entry.sessionId,
       senderIsOwner: true,
-      storePath: "/tmp/o-memory-provider/main.sqlite",
+      storePath: "/tmp/aurotrone-memory-provider/main.sqlite",
     },
     entry,
   );
@@ -181,7 +181,7 @@ it("rejects a minted audience used by a different session", async () => {
   });
   const delegate = await delegateMemoryAudience(audience, {
     sessionKey: caller.value.authority.sessionKey,
-    storePath: "/tmp/o-memory-provider/main.sqlite",
+    storePath: "/tmp/aurotrone-memory-provider/main.sqlite",
   });
   Reflect.set(caller.value.authority, "audience", delegate.audience);
   const delegated = await open(caller);

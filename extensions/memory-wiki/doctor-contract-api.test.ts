@@ -2,18 +2,18 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   OpenBlobStoreOptions,
   OpenKeyedStoreOptions,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginBlobStoreForTests,
   createPluginStateKeyedStoreForTests,
   resetPluginBlobStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import { rollbackChatGptImportRun } from "./src/chatgpt-import.js";
@@ -44,7 +44,7 @@ function migrationParams(params: { stateDir: string; vaultRoot: string; agentIds
     path: params.vaultRoot,
     ...(params.agentIds ? { scope: "agent" as const } : {}),
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...(params.agentIds
       ? { agents: { entries: Object.fromEntries(params.agentIds.map((id) => [id, {}])) } }
       : {}),
@@ -104,7 +104,7 @@ async function seedJulySourceSyncRow(params: Params, vaultRoot: string) {
     maxEntries: 20_000,
   });
   await store.register(julyKey(vaultRootKey, syncKey), { ...entry, vaultRootKey, syncKey });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   return entry;
 }
@@ -185,7 +185,7 @@ describe("memory-wiki Doctor state compatibility", () => {
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     configureMemoryWikiCompiledCacheStore(undefined);
     configureMemoryWikiImportRunStateStore(undefined);
     resetPluginBlobStoreForTests();

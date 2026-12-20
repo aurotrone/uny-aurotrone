@@ -4,7 +4,7 @@ import {
   expandSessionStoreAgentId,
   resolveSessionStorePathCore,
 } from "../config/sessions/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withUserPathBaseDirectory } from "../infra/home-dir.js";
 import {
   admitRetainedConfigPaths,
@@ -154,7 +154,7 @@ it.each([
   { plugins: { load: { paths: {} } } },
   { session: { store: [] } },
 ])("reports malformed consumed paths without a TypeError", (config) => {
-  expect(() => admitRetainedConfigPaths(config as OConfig)).toThrow(
+  expect(() => admitRetainedConfigPaths(config as AurotroneConfig)).toThrow(
     "Cannot verify retained path field",
   );
 });
@@ -184,7 +184,7 @@ it.each(
     admitRetainedConfigPaths({
       ...config,
       session: { store },
-    } as OConfig),
+    } as AurotroneConfig),
   ).toThrow("Cannot verify retained path field");
 });
 
@@ -193,7 +193,7 @@ it("leaves unconsumed malformed selectors alone for a fixed session family", () 
     admitRetainedConfigPaths({
       session: { store: "history.json" },
       acp: { allowedAgents: [123] },
-    } as unknown as OConfig),
+    } as unknown as AurotroneConfig),
   ).not.toThrow();
 });
 

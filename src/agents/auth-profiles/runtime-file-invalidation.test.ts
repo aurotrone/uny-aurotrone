@@ -28,8 +28,8 @@ vi.mock("./file-state.js", () => ({
   authProfileFileChanges: observation,
 }));
 
-const sharedDatabase = "/tmp/auth-file-invalidation/shared/o-agent.sqlite";
-const agentDatabase = "/tmp/auth-file-invalidation/agent/o-agent.sqlite";
+const sharedDatabase = "/tmp/auth-file-invalidation/shared/aurotrone-agent.sqlite";
+const agentDatabase = "/tmp/auth-file-invalidation/agent/aurotrone-agent.sqlite";
 
 function publishAgent(key: string): void {
   const store: AuthProfileStore = {

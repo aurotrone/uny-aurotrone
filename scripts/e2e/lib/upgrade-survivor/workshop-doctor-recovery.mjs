@@ -47,7 +47,7 @@ function writeJson(filename, value) {
 }
 
 function databasePath(stateDir) {
-  const filename = path.join(stateDir, "state", "o.sqlite");
+  const filename = path.join(stateDir, "state", "aurotrone.sqlite");
   assert(fs.statSync(filename).isFile(), "Published baseline did not create shared SQLite state");
   return filename;
 }
@@ -282,7 +282,7 @@ function seedPhysicalIndex(stateDir, artifactRoot, stage) {
     ...damaged,
     recoveryDirectories: fs
       .readdirSync(path.dirname(filename))
-      .filter((name) => name.startsWith("o-index-recovery-")),
+      .filter((name) => name.startsWith("aurotrone-index-recovery-")),
   };
   writeJson(path.join(artifactRoot, `physical-${stage}-seeded.json`), seeded);
   return seeded;
@@ -381,7 +381,7 @@ function assertPhysicalDoctorRepair(stateDir, artifactRoot, observations, logPat
     .readdirSync(path.dirname(filename))
     .filter(
       (name) =>
-        name.startsWith("o-index-recovery-") && !seeded.recoveryDirectories.includes(name),
+        name.startsWith("aurotrone-index-recovery-") && !seeded.recoveryDirectories.includes(name),
     );
   assert.equal(directories.length, 1, "Doctor must retain one new damaged-image backup");
   const backupPath = path.join(path.dirname(filename), directories[0], "database.sqlite");
@@ -515,7 +515,7 @@ function readWorkshopDoctorResult(filename) {
   assert(path.isAbsolute(filename), "Doctor IPC path must be absolute");
   assert.match(
     path.basename(filename),
-    /^o-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu,
+    /^aurotrone-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu,
   );
   const stat = fs.lstatSync(filename);
   assert(stat.isFile() && stat.size <= 256 * 1024, "Invalid Doctor IPC file");

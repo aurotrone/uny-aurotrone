@@ -2,7 +2,7 @@ import { getEnvironmentData } from "node:worker_threads";
 import { sql } from "kysely";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { AGENT_TEXT_SEARCH_POSTGRES_SQL } from "../../state/o-agent-text-search-migration.js";
+import { AGENT_TEXT_SEARCH_POSTGRES_SQL } from "../../state/aurotrone-agent-text-search-migration.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../kysely-sync.js";
 import type { PostgresSyncConnection } from "../postgres-sync/connection.js";
 import { admitStoreSearch } from "./adapters.js";
@@ -10,7 +10,7 @@ import { withEngineStoreAdmission } from "./admission-scope.js";
 import type { SearchSchema, StoreSchema } from "./contract.js";
 import { createPostgresEngineTestFixture } from "./engine-store.test-support.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const source: StoreSchema = {
@@ -61,7 +61,7 @@ describe.skipIf(!connection)("PostgreSQL full-text token split migration", () =>
       ).rows;
     };
     const version = (db: PostgresSyncConnection) =>
-      db.prepare("SELECT version FROM o_schema_meta WHERE store = 'agent'").get()?.version;
+      db.prepare("SELECT version FROM aurotrone_schema_meta WHERE store = 'agent'").get()?.version;
     withEngineStoreAdmission(() => {
       const original = open(source);
       admitStoreSearch(original, memory, { extension: "memory" });

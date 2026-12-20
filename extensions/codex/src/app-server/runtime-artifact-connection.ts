@@ -1,14 +1,14 @@
 import path from "node:path";
-import type { AgentHarnessRuntimeArtifactBinding } from "o/plugin-sdk/agent-harness-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AgentHarnessRuntimeArtifactBinding } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexAppServerRuntimeIdentity } from "./client.js";
 import { codexAppServerStartOptionsKey } from "./config-runtime.js";
 import type { CodexAppServerStartOptions } from "./config.js";
 import { resolveCodexAppServerUnixSocketPath } from "./transport-websocket.js";
 
 const CONNECTION_ID_PREFIX = "codex-app-server:connection:v1:";
-const CONNECTION_HASH_DOMAIN = "o-codex-configured-connection-v1\0";
+const CONNECTION_HASH_DOMAIN = "aurotrone-codex-configured-connection-v1\0";
 
 export type CodexConfiguredConnectionCapture = Readonly<{
   kind: "configured-connection";

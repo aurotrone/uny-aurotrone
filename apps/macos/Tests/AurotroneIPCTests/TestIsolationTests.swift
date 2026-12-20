@@ -62,7 +62,7 @@ struct TestIsolationTests {
         let homeEnvironment = ["HOME", "CFFIXED_USER_HOME"].map { (key: String) in
             (key, getenv(key).map { String(cString: $0) })
         }
-        let gatewayArguments = ["/fixture/o", "gateway"]
+        let gatewayArguments = ["/fixture/aurotrone", "gateway"]
         let gatewayPlist = GatewayLaunchAgentManager.plistURL(homeDirectory: root, profile: .current)
         try FileManager.default.createDirectory(
             at: gatewayPlist.deletingLastPathComponent(),

@@ -2,8 +2,8 @@ import type { createLocalBrowserLoopbackPreparation } from "./agent-tools.execut
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import type { listChannelAgentTools } from "./channel-tools.js";
 import type { createCoreCodingTools } from "./core-coding-tools.js";
-import type { resolveOPluginToolsForOptions } from "./o-plugin-tools.js";
-import type { ListedFactoryOptions } from "./o-tools.plugin-context.js";
+import type { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
+import type { ListedFactoryOptions } from "./aurotrone-tools.plugin-context.js";
 import type { PreparedToolConstruction } from "./tool-construction-preparation.js";
 
 export type CodingToolAssembly = Generator<
@@ -13,7 +13,7 @@ export type CodingToolAssembly = Generator<
   | {
       prepareBrowserLoopback: NonNullable<ReturnType<typeof createLocalBrowserLoopbackPreparation>>;
     }
-  | { pluginTools: Parameters<typeof resolveOPluginToolsForOptions>[0] },
+  | { pluginTools: Parameters<typeof resolveAurotronePluginToolsForOptions>[0] },
   AnyAgentTool[],
   AnyAgentTool[]
 >;
@@ -39,14 +39,14 @@ export async function prepareCodingToolAssemblyAsync(
       shared.assertCurrent();
       tools = listChannelAgentTools(step.value.channelTools);
     } else if ("pluginTools" in step.value) {
-      const { resolveOPluginToolsForOptionsAsync } =
-        await import("./o-plugin-tools.js");
+      const { resolveAurotronePluginToolsForOptionsAsync } =
+        await import("./aurotrone-plugin-tools.js");
       shared.assertCurrent();
-      tools = await resolveOPluginToolsForOptionsAsync(step.value.pluginTools);
+      tools = await resolveAurotronePluginToolsForOptionsAsync(step.value.pluginTools);
     } else {
-      const { createOToolsWithPreparation } = await import("./o-tools.js");
+      const { createAurotroneToolsWithPreparation } = await import("./aurotrone-tools.js");
       shared.assertCurrent();
-      tools = await createOToolsWithPreparation(step.value, shared);
+      tools = await createAurotroneToolsWithPreparation(step.value, shared);
     }
     shared.assertCurrent();
     step = assembly.next(tools);

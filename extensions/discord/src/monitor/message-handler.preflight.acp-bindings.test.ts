@@ -1,7 +1,7 @@
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 
 installDiscordIngressTestRuntime();
-import { testing as sessionBindingTesting } from "o/plugin-sdk/conversation-runtime";
+import { testing as sessionBindingTesting } from "aurotrone/plugin-sdk/conversation-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { preflightDiscordMessage } from "./message-handler.preflight.js";
 import {
@@ -15,9 +15,9 @@ import {
 const ensureConfiguredBindingRouteReadyMock = vi.hoisted(() => vi.fn());
 const resolveConfiguredBindingRouteMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/conversation-binding-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/conversation-binding-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-binding-runtime")>();
   return {
     ...actual,
     ensureConfiguredBindingRouteReady: ensureConfiguredBindingRouteReadyMock,

@@ -4,7 +4,7 @@ import { VERSION } from "../version.js";
 import { sleepWithAbort } from "./backoff.js";
 import { formatErrorMessage } from "./errors.js";
 import { gitCommitPrefixesMatch } from "./git-commit.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import { readVerifiedGitUpdateReceipt, type VerifiedGitUpdateReceipt } from "./restart-sentinel.js";
 import {
   normalizeUpdateChannel,
@@ -21,7 +21,7 @@ export async function resolveStartupInstallStatus(
   signal: AbortSignal,
   discovered?: StartupInstallStatus,
 ): Promise<StartupInstallStatus> {
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),

@@ -25,7 +25,7 @@ export function useWorkspaceFilesystemBlock(
         if (options?.eval) {
           return create(filename, options);
         }
-        const key = "o.test.workspaceFilesystemBlock";
+        const key = "aurotrone.test.workspaceFilesystemBlock";
         const previous = getEnvironmentData(key);
         setEnvironmentData(key, {
           entry: (typeof filename === "string" ? pathToFileURL(filename) : filename).href,

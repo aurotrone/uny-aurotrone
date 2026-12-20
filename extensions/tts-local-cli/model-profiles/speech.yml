@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/8373faf7721dc449ac62f2cf3e695cf244a1e9a3/extensions/tts-local-cli/speech-provider.ts#L20-L26
       revision: 8373faf7721dc449ac62f2cf3e695cf244a1e9a3
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [tts-local-cli]
   runtimes: [embedded]

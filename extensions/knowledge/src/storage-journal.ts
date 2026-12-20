@@ -3,7 +3,7 @@ import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   runSqliteImmediateTransactionSync,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { Check } from "typebox/value";
 import type { VaultAccess } from "./access.js";
 import type { AttachInput } from "./attachment-contract.js";

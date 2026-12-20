@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import type { SessionProviderReviewComparison } from "./provider-review.types.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
@@ -13,15 +13,15 @@ import { prepareSessionEntryReplacementPublication } from "./session-accessor.sq
 import type { SessionEntry } from "./types.js";
 
 export function compareSessionProviderReviewInWorker(
-  database: OAgentDatabase,
-  options: OAgentDatabaseOptions,
+  database: AurotroneAgentDatabase,
+  options: AurotroneAgentDatabaseOptions,
   input: SessionProviderReviewComparison,
   admit: (
     stage: "transaction" | "commit",
     publication?: SessionEntryReplacementPublication,
   ) => void,
 ): { entry: SessionEntry; publication: SessionEntryReplacementPublication } {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (current) => {
       if (current.db !== database.db) {
         throw new Error("Provider review lost its canonical database owner");

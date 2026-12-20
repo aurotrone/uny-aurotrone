@@ -52,8 +52,8 @@ async function fixture() {
 }
 
 it("requires a distinct positive receipt for this connection after live device admission", async () => {
-  expect(BROWSER_CHANNEL_ALPN).toBe("o/tunnel/2");
-  expect(TUNNEL_ALPN).toBe("o/tunnel/1");
+  expect(BROWSER_CHANNEL_ALPN).toBe("aurotrone/tunnel/2");
+  expect(TUNNEL_ALPN).toBe("aurotrone/tunnel/1");
   const { context, sign, signer } = await fixture();
   const browser = await beginBrowserChannel(context, nativeMlDsa87, signer.sign.bind(signer));
   const server = await answerBrowserChannel(context, browser.hello, sign, nativeMlDsa87);

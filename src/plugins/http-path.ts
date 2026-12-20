@@ -3,7 +3,7 @@ import { canonicalizePathVariant } from "../gateway/security-path.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const canonicalPaths = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRouteCanonicalPaths"),
+  Symbol.for("aurotrone.pluginHttpRouteCanonicalPaths"),
   () => new WeakMap<{ path: string }, { path: string; canonicalPath: string }>(),
 );
 

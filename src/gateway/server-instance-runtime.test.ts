@@ -14,7 +14,7 @@ import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import "./agent-turn/agent-request-preflight.js";
 import "./agent-turn/agent-turn-service.js";
 import "./agent-turn/principal.js";
@@ -174,7 +174,7 @@ it("uses the typed lifecycle path and fails closed when the owning instance clos
 });
 
 it("sends delivery notices through normal outbound without invoking plugin actions", async () => {
-  await withOTestState({ layout: "state-only", prefix: "recovery-notice-" }, async () => {
+  await withAurotroneTestState({ layout: "state-only", prefix: "recovery-notice-" }, async () => {
     let platformDispatchHold: Promise<void> | undefined;
     const visibleSend = vi.fn();
     const sendText = vi.fn(async (ctx: { onPlatformSendDispatch?: () => Promise<void> }) => {

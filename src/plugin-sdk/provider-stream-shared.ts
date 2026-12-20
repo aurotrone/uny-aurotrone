@@ -272,13 +272,13 @@ export function createOpenAIHostedWebSearchWrapper(
     model,
     context,
     options?: Parameters<StreamFn>[2] &
-      Pick<OpenAIResponsesOptions, "oCodeModeAllowedHostedToolTypes">,
+      Pick<OpenAIResponsesOptions, "aurotroneCodeModeAllowedHostedToolTypes">,
   ) => {
     if (!shouldPatch({ model, context, options })) {
       return underlying(model, context, options);
     }
     return streamWithPayloadPatch(underlying, model, context, options, (payload) => {
-      options?.oCodeModeAllowedHostedToolTypes?.add("web_search");
+      options?.aurotroneCodeModeAllowedHostedToolTypes?.add("web_search");
       const existingTools = Array.isArray(payload.tools) ? payload.tools : [];
       const filteredTools = existingTools.filter((tool) => {
         const record = asOptionalObjectRecord(tool);

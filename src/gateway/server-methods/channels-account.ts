@@ -2,7 +2,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { resolveChannelAccount } from "../../channels/account-resolution.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelAccountSnapshot, ChannelId } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -27,7 +27,7 @@ export function resolveRuntimeAccountSnapshot(params: {
 export function resolveChannelGatewayAccountId(
   params: {
     plugin: ChannelPlugin;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   },
   getRuntimeSnapshot?: () => ChannelRuntimeSnapshot,
@@ -62,7 +62,7 @@ type ChannelLogoutPayload = {
 export type ChannelAccountParams = {
   channelId: ChannelId;
   accountId?: string | null;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   context: GatewayRequestContext;
   plugin: ChannelPlugin;
 };

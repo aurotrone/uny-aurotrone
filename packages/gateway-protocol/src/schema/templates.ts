@@ -208,7 +208,7 @@ export const TemplateStatusEntrySchema = closedObject({
 });
 
 export const TemplatesStatusResultSchema = closedObject({
-  schemaVersion: Type.Literal("o.templatesGatewayStatus.v1"),
+  schemaVersion: Type.Literal("aurotrone.templatesGatewayStatus.v1"),
   records: Type.Array(TemplateStatusEntrySchema),
   summary: closedObject({
     templates: Type.Integer({ minimum: 0 }),
@@ -598,7 +598,7 @@ export const TemplateManifestDisclosureSchema = closedObject({
 });
 
 export const TemplateLifecyclePlanResultSchema = closedObject({
-  schemaVersion: Type.Literal("o.templatesGatewayPlan.v1"),
+  schemaVersion: Type.Literal("aurotrone.templatesGatewayPlan.v1"),
   operation: stringLiteralUnion(["add", "update", "remove"]),
   planIntegrity: NonEmptyString,
   target: closedObject({

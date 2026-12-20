@@ -1,10 +1,10 @@
-import type { EmbeddingProviderAdapter } from "o/plugin-sdk/embedding-providers";
+import type { EmbeddingProviderAdapter } from "aurotrone/plugin-sdk/embedding-providers";
 import {
   createRemoteEmbeddingProvider,
   embeddingProviderOwnsDestination,
   resolveRemoteEmbeddingClient,
   sanitizeEmbeddingCacheHeaders,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   DEEPINFRA_BASE_URL,
   DEEPINFRA_EMBED_FALLBACK_MODELS,

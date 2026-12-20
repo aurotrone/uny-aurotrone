@@ -12,7 +12,7 @@ import { createNestedGitEnv } from "../helpers/temp-repo.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function repo(files: Record<string, string>) {
-  const root = tempDirs.make("o-test-selectors-");
+  const root = tempDirs.make("aurotrone-test-selectors-");
   for (const [file, source] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), source);

@@ -356,7 +356,7 @@ OpenShell providers or another dedicated secret-delivery mechanism.
           gateway: "lab",
           gatewayEndpoint: "https://lab.example",
           workspace: "research",
-          policy: "/etc/o/openshell-policy.yaml",
+          policy: "/etc/aurotrone/openshell-policy.yaml",
         },
       },
     },
@@ -558,7 +558,7 @@ aurotrone logs --follow
   OpenShell workspace with `openshell workspace list`, then run
   `openshell --workspace <workspace-name> sandbox list`. Create missing
   workspaces with `openshell workspace create --name <workspace-name>` before
-  enabling them in O. Remember that the Gateway service may not inherit
+  enabling them in Aurotrone. Remember that the Gateway service may not inherit
   `OPENSHELL_WORKSPACE` from your interactive shell.
 - **Policy file cannot be read or outbound traffic is denied:** Configure an
   existing YAML policy file using an absolute host path, check its permissions,

@@ -9,8 +9,8 @@ export type BeforeToolCallDiagnosticOptions = {
   approvalMode?: "request" | "report" | "deny";
 };
 
-const BEFORE_TOOL_CALL_WRAPPED = Symbol.for("o.beforeToolCallWrapped");
-const BEFORE_TOOL_CALL_SOURCE_TOOL = Symbol.for("o.beforeToolCallSourceTool");
+const BEFORE_TOOL_CALL_WRAPPED = Symbol.for("aurotrone.beforeToolCallWrapped");
+const BEFORE_TOOL_CALL_SOURCE_TOOL = Symbol.for("aurotrone.beforeToolCallSourceTool");
 
 export type ToolExecutionWrapper = (tool: AnyAgentTool) => AnyAgentTool;
 
@@ -30,7 +30,7 @@ export type BeforeToolCallMetadataScope = {
 };
 
 const metadataByMarker = resolveGlobalSingleton(
-  Symbol.for("o.beforeToolCallMetadata"),
+  Symbol.for("aurotrone.beforeToolCallMetadata"),
   () => new WeakMap<symbol, BeforeToolCallMetadata | BeforeToolCallMetadataScope>(),
 );
 

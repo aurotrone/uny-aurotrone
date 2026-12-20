@@ -64,7 +64,7 @@ it("retains a saved unavailable model without offering it for another default se
   await updatePickers(container);
   const blocked: Element[] = [];
   const ready: Element[] = [];
-  for (const picker of container.querySelectorAll<HTMLElement>("o-select-picker")) {
+  for (const picker of container.querySelectorAll<HTMLElement>("aurotrone-select-picker")) {
     await openPicker(picker);
     blocked.push(...picker.querySelectorAll(optionSelector("blocked")));
     ready.push(...picker.querySelectorAll(optionSelector("ready")));
@@ -76,7 +76,7 @@ it("retains a saved unavailable model without offering it for another default se
   expect(utility.textContent).toContain("Blocked");
   await choosePickerValue(utility, "fixture/blocked");
   expect(onUtilityChange).not.toHaveBeenCalled();
-  await choosePickerValue(utility, "__o_automatic_utility__");
+  await choosePickerValue(utility, "__aurotrone_automatic_utility__");
   expect(onUtilityChange).toHaveBeenCalledExactlyOnceWith(null);
   const row = settingsRow(container, "Utility fallback model");
   expect(row.textContent).toContain("1 more fallback after this one");
@@ -109,7 +109,7 @@ it("shows a saved subagent model unfolded and clears it back to not set", async 
   expect(picker.textContent).toContain("Last");
   await choosePickerValue(picker, "fixture/ready");
   expect(onSubagentChange).toHaveBeenLastCalledWith("fixture/ready");
-  await choosePickerValue(picker, "__o_inherit_subagent__");
+  await choosePickerValue(picker, "__aurotrone_inherit_subagent__");
   expect(onSubagentChange).toHaveBeenLastCalledWith(null);
 });
 

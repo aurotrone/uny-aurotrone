@@ -11,7 +11,7 @@ import { ModelRegistry } from "../agents/sessions/model-registry.js";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { disposeLoaderFixtures } from "./loader-fixture-builders.test-support.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
@@ -103,8 +103,8 @@ it("retains a running harness package through unrelated reload and fenced retire
     thinkLevel: "off",
   };
   const registries: PluginRegistry[] = [];
-  const load = (overrides: Partial<Parameters<typeof loadOPlugins>[0]> = {}) => {
-    const registry = loadOPlugins({ ...options, ...overrides });
+  const load = (overrides: Partial<Parameters<typeof loadAurotronePlugins>[0]> = {}) => {
+    const registry = loadAurotronePlugins({ ...options, ...overrides });
     registries.push(registry);
     return registry;
   };

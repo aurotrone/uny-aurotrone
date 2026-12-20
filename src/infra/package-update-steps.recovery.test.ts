@@ -49,7 +49,7 @@ async function stagePackage(argv: string[], version = "2.0.0", shims: readonly s
 
 describe("npm-lifecycle-policy-preflight", () => {
   it("verifies the original package before recovery from preflight refusal", async () => {
-    await withTestDir({ prefix: "o-recovery-preflight-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-recovery-preflight-" }, async (base) => {
       const { globalRoot } = await npmPackage(base, path.join(base, "lib", "node_modules"));
       const runStep = vi.fn();
       const runCommand = vi.fn(createRootRunner(globalRoot));
@@ -82,13 +82,13 @@ describe("npm-lifecycle-policy-preflight", () => {
 describe("package update recovery safety", () => {
   it.each([
     { spec: "./candidate.tgz", before: "same-build", after: "same-build", noop: true },
-    { spec: "o@file:./candidate", before: "old-build", after: "new-build", noop: false },
-    { spec: "o@npm:@scope/fork@^1", before: "old-build", after: "new-build", noop: false },
-    { spec: "o@npm:o@1.0.0", before: "old-build", after: "new-build", noop: false },
+    { spec: "aurotrone@file:./candidate", before: "old-build", after: "new-build", noop: false },
+    { spec: "aurotrone@npm:@scope/fork@^1", before: "old-build", after: "new-build", noop: false },
+    { spec: "aurotrone@npm:aurotrone@1.0.0", before: "old-build", after: "new-build", noop: false },
   ])(
     "honors staged identity for $spec ($before -> $after)",
     async ({ spec, before, after, noop }) => {
-      await withTestDir({ prefix: "o-artifact-identity-" }, async (base) => {
+      await withTestDir({ prefix: "aurotrone-artifact-identity-" }, async (base) => {
         const globalRoot = path.join(base, "prefix", "lib", "node_modules");
         const packageRoot = path.join(globalRoot, "aurotrone");
         const writeIdentity = async (root: string, buildId: string) => {
@@ -150,7 +150,7 @@ describe("package update recovery safety", () => {
   );
 
   it("refuses an unsupported layout before validation or mutation", async () => {
-    await withTestDir({ prefix: "o-package-unsupported-stage-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-unsupported-stage-" }, async (base) => {
       const { globalRoot, packageRoot } = await npmPackage(
         base,
         path.join(base, "unsupported-global-root"),
@@ -174,7 +174,7 @@ describe("package update recovery safety", () => {
   });
 
   it("replaces equal-version package bytes and rolls them back after verification fails", async () => {
-    await withTestDir({ prefix: "o-package-equal-version-replacement-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-equal-version-replacement-" }, async (base) => {
       const { globalRoot, packageRoot, binDir } = await npmPackage(base);
       const launcher = path.join(binDir, "aurotrone");
       await fs.writeFile(path.join(packageRoot, "dist", "index.js"), "old runtime\n");
@@ -182,7 +182,7 @@ describe("package update recovery safety", () => {
       await fs.writeFile(launcher, "old launcher\n");
 
       const result = await runGlobalPackageUpdateSteps({
-        ...createNpmUpdateOptions(globalRoot, "o@1.0.0"),
+        ...createNpmUpdateOptions(globalRoot, "aurotrone@1.0.0"),
         packageRoot,
         requirePackageReplacement: true,
         runStep: async ({ name, argv }) => {
@@ -222,7 +222,7 @@ describe("package update recovery safety", () => {
   });
 
   it("recovers the verified original when staging preparation fails before hooks run", async () => {
-    await withTestDir({ prefix: "o-package-stage-recovery-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-stage-recovery-" }, async (base) => {
       const { globalRoot, packageRoot } = await npmPackage(
         base,
         path.join(base, "lib", "node_modules"),
@@ -248,7 +248,7 @@ describe("package update recovery safety", () => {
   });
 
   it("rejects npm recovery after a failed install corrupts the original package", async () => {
-    await withTestDir({ prefix: "o-package-recovery-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-recovery-" }, async (base) => {
       const { globalRoot, packageRoot } = await npmPackage(
         base,
         path.join(base, "lib", "node_modules"),
@@ -281,9 +281,9 @@ describe("package update recovery safety", () => {
   it.each(["throwing", "missing"] as const)(
     "commits staged npm only after a %s Doctor outcome",
     async (outcome) => {
-      await withTestDir({ prefix: "o-package-recovery-swap-" }, async (base) => {
+      await withTestDir({ prefix: "aurotrone-package-recovery-swap-" }, async (base) => {
         const { globalRoot, packageRoot, binDir } = await npmPackage(base);
-        const shimNames = ["aurotrone", "o.cmd", "o.ps1"];
+        const shimNames = ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"];
         const stateCanary = path.join(base, "candidate-doctor-state");
         await writeShims(binDir, shimNames, "old");
 
@@ -331,11 +331,11 @@ describe("package update recovery safety", () => {
   );
 
   it("retains launcher backup evidence when post-Doctor rollback fails", async () => {
-    await withTestDir({ prefix: "o-package-recovery-failed-rollback-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-package-recovery-failed-rollback-" }, async (base) => {
       const { globalRoot, packageRoot, binDir } = await npmPackage(base);
       const targetShim = path.join(binDir, "aurotrone");
-      const targetCmdShim = path.join(binDir, "o.cmd");
-      await writeShims(binDir, ["aurotrone", "o.cmd"], "old");
+      const targetCmdShim = path.join(binDir, "aurotrone.cmd");
+      await writeShims(binDir, ["aurotrone", "aurotrone.cmd"], "old");
       const prototype = Object.getPrototypeOf(await fsSafeRoot(base)) as Root;
       // oxlint-disable-next-line typescript/unbound-method -- Called below with the intercepted Root receiver to preserve its path and mutation authority.
       const copy = prototype.copyIn;
@@ -348,8 +348,8 @@ describe("package update recovery safety", () => {
       ) {
         if (
           typeof source === "string" &&
-          path.basename(source) === "o.cmd" &&
-          path.basename(path.dirname(source)).startsWith(".o.shim-backup-")
+          path.basename(source) === "aurotrone.cmd" &&
+          path.basename(path.dirname(source)).startsWith(".aurotrone.shim-backup-")
         ) {
           injections += 1;
           throw Object.assign(new Error("launcher restoration denied"), { code: "EACCES" });
@@ -362,7 +362,7 @@ describe("package update recovery safety", () => {
           ...createNpmUpdateOptions(globalRoot),
           packageRoot,
           runStep: async ({ name, argv }) => {
-            const { prefix: cwd } = await stagePackage(argv, "2.0.0", ["aurotrone", "o.cmd"]);
+            const { prefix: cwd } = await stagePackage(argv, "2.0.0", ["aurotrone", "aurotrone.cmd"]);
             return packageUpdateStepResult({ name, argv, cwd }, { durationMs: 0 });
           },
           postVerifyStep: async (cwd) =>
@@ -394,15 +394,15 @@ describe("package update recovery safety", () => {
       });
       expect(result.afterVersion).toBe("1.0.0");
       await expectText(targetShim).toBe("old aurotrone\n");
-      await expectText(targetCmdShim).toBe("new o.cmd\n");
+      await expectText(targetCmdShim).toBe("new aurotrone.cmd\n");
       const backupDirs = (await fs.readdir(globalRoot)).filter((entry) =>
-        entry.startsWith(".o.shim-backup-"),
+        entry.startsWith(".aurotrone.shim-backup-"),
       );
       expect(backupDirs).toHaveLength(1);
       expect(result.failedStep?.stderrTail).toContain(
-        path.join(globalRoot, backupDirs[0] ?? "", "o.cmd"),
+        path.join(globalRoot, backupDirs[0] ?? "", "aurotrone.cmd"),
       );
-      await expectText(globalRoot, backupDirs[0] ?? "", "o.cmd").toBe("old o.cmd\n");
+      await expectText(globalRoot, backupDirs[0] ?? "", "aurotrone.cmd").toBe("old aurotrone.cmd\n");
     });
   });
 });

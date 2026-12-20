@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import UIKit
 
 struct ChatPluginListing: Decodable {
@@ -100,12 +100,12 @@ struct ChatPluginListing: Decodable {
 
 @MainActor
 struct ChatPluginCatalogConnection {
-    let connection: OSessionMenuConnection
+    let connection: AurotroneSessionMenuConnection
     let artwork: (ChatPluginListing) async -> UIImage?
 
     func listing(id: String) async throws -> ChatPluginListing {
         guard self.connection.allows("plugins.catalog.get", scope: "operator.read") else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         let result: ChatPluginListing = try await self.connection.read("plugins.catalog.get", ["id": AnyCodable(id)])
         guard result.plugin.id == id else { throw URLError(.cannotParseResponse) }
@@ -118,7 +118,7 @@ struct ChatPluginCatalogConnection {
 
     func install(_ listing: ChatPluginListing) async throws -> NativePluginUpdateResult {
         guard self.allowsInstall(listing), let params = listing.installParams else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         let data = try await self.connection.request(.init(
             method: "plugins.install",
@@ -149,7 +149,7 @@ extension NodeAppModel {
         guard await gateway.currentRoute() == route else { return nil }
         let identity = self.chatViewModelIdentityID
         let loader = IOSSourceResourceLoader(gateway: gateway, connectionProvider: self.chatMediaConnection)
-        return ChatPluginCatalogConnection(connection: OSessionMenuConnection(
+        return ChatPluginCatalogConnection(connection: AurotroneSessionMenuConnection(
             methods: methods,
             scopes: scopes,
             isCurrent: { [weak self] in self?.isOperatorGatewayConnected == true &&

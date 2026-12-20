@@ -29,7 +29,7 @@ it("leaves warn-mode rows unchanged and protects admitted work during enforcemen
     highWaterBytes: null,
   };
   const shared = {
-    storePath: "/tmp/o-sessions/warn-enforce-parity.json",
+    storePath: "/tmp/aurotrone-sessions/warn-enforce-parity.json",
     log: { warn: () => {}, info: () => {} },
     artifacts: createMaintenanceArtifacts(),
   };

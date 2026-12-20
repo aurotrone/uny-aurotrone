@@ -127,7 +127,7 @@ const NO_MEMORY_LIMIT = {
   cgroupMemoryLimitPaths: [],
   constrainedMemoryBytes: 0,
   physicalMemoryBytes: TEST_PHYSICAL_MEMORY_BYTES,
-  procMeminfoPath: "/o-test-missing-proc-meminfo",
+  procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
 };
 
 function createMemoryFileSystem(
@@ -202,9 +202,9 @@ describe("resolveTsdownBuildInvocation", () => {
     });
 
     expect(results).toHaveLength(3 + TSDOWN_UNIFIED_DTS_CONFIG_GROUPS.length);
-    expect(results[1]?.args).toEqual(expect.arrayContaining(["--filter", "o-packages"]));
+    expect(results[1]?.args).toEqual(expect.arrayContaining(["--filter", "aurotrone-packages"]));
     expect(results[1]?.args).toEqual(expect.arrayContaining(["--concurrency", "1"]));
-    expect(results[2]?.args).toEqual(expect.arrayContaining(["--filter", "o-unified"]));
+    expect(results[2]?.args).toEqual(expect.arrayContaining(["--filter", "aurotrone-unified"]));
     expect(results.at(-1)?.args).toEqual(
       expect.arrayContaining(["--filter", TSDOWN_UNIFIED_DTS_CONFIG_GROUPS.at(-1)]),
     );
@@ -557,7 +557,7 @@ describe("resolveTsdownBuildInvocation", () => {
     const cpus = vi.spyOn(os, "availableParallelism").mockReturnValue(8);
     onTestFinished(() => cpus.mockRestore());
     const result = resolveTsdownBuildInvocation({
-      args: ["--filter", "o-dts"],
+      args: ["--filter", "aurotrone-dts"],
       env: { CI: "true", ...env },
       physicalMemoryBytes: 16 * GiB,
       cgroupMemoryLimitBytes: 16 * GiB,
@@ -810,7 +810,7 @@ describe("resolveTsdownBuildInvocation", () => {
       cgroupMemoryLimitPaths: ["/test/memory.max"],
       physicalMemoryBytes: 16 * GiB,
       processResidentMemoryBytes: 64 * MiB,
-      procMeminfoPath: "/o-test-missing-proc-meminfo",
+      procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
       fs: createMemoryFileSystem(files),
     };
     const shared = resolveTsdownBuildPlan(memory);
@@ -1213,7 +1213,7 @@ describe("resolveTsdownBuildInvocation", () => {
         env: {},
         cgroupMemoryLimitPaths: [],
         constrainedMemoryBytes: 0,
-        procMeminfoPath: "/o-test-missing-proc-meminfo",
+        procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
         physicalMemoryBytes: 16 * GiB,
       },
       12288,
@@ -1225,7 +1225,7 @@ describe("resolveTsdownBuildInvocation", () => {
       {
         env: {},
         cgroupMemoryLimitBytes: 64 * GiB,
-        procMeminfoPath: "/o-test-missing-proc-meminfo",
+        procMeminfoPath: "/aurotrone-test-missing-proc-meminfo",
         physicalMemoryBytes: 4 * GiB,
       },
       3328,
@@ -1299,9 +1299,9 @@ describe("resolveTsdownBuildInvocation", () => {
     [
       "decodes both escaped mount roots and mount points before reading limits",
       cgroupMemory(
-        "0::/user.slice/user 999.slice/o.service\n",
+        "0::/user.slice/user 999.slice/aurotrone.service\n",
         `30 25 0:26 /user.slice/user\\040999.slice ${cgroupRoot}\\040dir rw - cgroup2 cgroup2 rw\n`,
-        [[`${cgroupRoot} dir/o.service/memory.high`, `${5 * GiB}`]],
+        [[`${cgroupRoot} dir/aurotrone.service/memory.high`, `${5 * GiB}`]],
       ),
       4352,
     ],
@@ -1335,11 +1335,11 @@ describe("resolveTsdownBuildInvocation", () => {
     [
       "keeps a representable mount when a later view cannot represent the process",
       cgroupMemory(
-        "0::/docker/abc123/o.service\n",
+        "0::/docker/abc123/aurotrone.service\n",
         `30 25 0:26 /docker/abc123 ${cgroupRoot} rw - cgroup2 cgroup2 rw\n` +
           "31 25 0:26 /other/branch /mnt/peer-cgroup rw - cgroup2 cgroup2 rw\n",
         [
-          [`${cgroupRoot}/o.service/memory.max`, `${5 * GiB}`],
+          [`${cgroupRoot}/aurotrone.service/memory.max`, `${5 * GiB}`],
           ["/test/meminfo", "MemTotal: 7340032 kB\n"],
         ],
         { procMeminfoPath: "/test/meminfo" },
@@ -1381,7 +1381,7 @@ describe("resolveTsdownBuildInvocation", () => {
   it.each([
     {
       name: "a cgroup record has no readable controller mount",
-      memory: cgroupMemory("0::/hidden.slice/o.service\n", "", [
+      memory: cgroupMemory("0::/hidden.slice/aurotrone.service\n", "", [
         ["/proc/meminfo", "MemTotal: 16777216 kB\n"],
       ]),
     },
@@ -1487,13 +1487,13 @@ describe("resolveTsdownBuildInvocation", () => {
         "--config",
         "tsdown.config.ts",
         "--filter",
-        "o-packages",
+        "aurotrone-packages",
       ]),
     ).toEqual(expect.arrayContaining(["packages/agent-core/dist", "packages/net-policy/dist"]));
     expect(
-      resolveTsdownCleanOutputRoots(["--config=tsdown.config.ts", "--filter=o-packages"]),
+      resolveTsdownCleanOutputRoots(["--config=tsdown.config.ts", "--filter=aurotrone-packages"]),
     ).not.toContain("packages/ai/dist");
-    expect(resolveTsdownCleanOutputRoots(["-c=tsdown.config.ts", "-F=o-unified"])).toEqual([
+    expect(resolveTsdownCleanOutputRoots(["-c=tsdown.config.ts", "-F=aurotrone-unified"])).toEqual([
       "dist",
       "dist-runtime",
     ]);
@@ -1508,7 +1508,7 @@ describe("resolveTsdownBuildInvocation", () => {
         "--config",
         "configs/tsdown.config.ts",
         "--filter",
-        "o-packages",
+        "aurotrone-packages",
       ]),
     ).toEqual(listTsdownOutputRoots());
     expect(resolveTsdownCleanOutputRoots(["--format", "esm"])).toEqual(listTsdownOutputRoots());
@@ -1547,7 +1547,7 @@ describe("resolveTsdownBuildInvocation", () => {
     "preserves separately owned outputs during $label cleanup",
     ({ args, skipDts, preserveMetadata }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("o-tsdown-clean-");
+        const rootDir = createTempDir("aurotrone-tsdown-clean-");
         const sourceDependencies = await createSourcePluginDependenciesFixture(rootDir);
         sourceDependencies.assertResolution();
         const retainedFiles = [
@@ -1574,7 +1574,7 @@ describe("resolveTsdownBuildInvocation", () => {
           "dist/control-ui-old/index.html",
           "dist/extensions/demo/src/index.js",
           "dist/extensions/demo/node_modules/staged/index.js",
-          "dist/extensions/node_modules/o/plugin-sdk/core.js",
+          "dist/extensions/node_modules/aurotrone/plugin-sdk/core.js",
           "dist-runtime/stale.js",
           "dist-runtime/control-ui/index.html",
           "dist-runtime/extensions/demo/index.js",
@@ -1673,7 +1673,7 @@ describe("resolveTsdownBuildInvocation", () => {
     { code: 1, expectedAi: "export { __exportAll, publicApi };\n", label: "failed" },
   ])("sanitizes selected declarations only after a $label direct build", ({ code, expectedAi }) =>
     fixture.run(async () => {
-      const rootDir = createTempDir(`o-tsdown-runner-sanitize-${code}-`);
+      const rootDir = createTempDir(`aurotrone-tsdown-runner-sanitize-${code}-`);
       const malformed = "export { __exportAll, publicApi };\n";
       const aiDeclaration = writeFixtureFile(rootDir, "packages/ai/dist/index.d.ts", malformed);
       const rootDeclaration = writeFixtureFile(rootDir, "dist/index.d.ts", malformed);
@@ -1701,7 +1701,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
       await expect(
         runTsdownBuild(["--config", "tsdown.ai.config.ts"], {
-          cwd: createTempDir("o-tsdown-live-fence-"),
+          cwd: createTempDir("aurotrone-tsdown-live-fence-"),
           executeBuild,
         }),
       ).resolves.toBe(1);
@@ -1715,7 +1715,7 @@ describe("resolveTsdownBuildInvocation", () => {
       const root = createTempDir("tsdown-app-");
       const app = writeFixtureFile(
         root,
-        "dist/candidates/O.app/Contents/Resources/worker.js",
+        "dist/candidates/Aurotrone.app/Contents/Resources/worker.js",
         "signed worker",
       );
       const stale = writeFixtureFile(root, "dist/stale.js", "stale");
@@ -1738,7 +1738,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("refuses an output root containing checkout artifact ownership from a nested cwd", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-tsdown-owner-clean-");
+      const rootDir = createTempDir("aurotrone-tsdown-owner-clean-");
       const cwd = path.join(rootDir, "src");
       const owner = path.join(rootDir, ".artifacts/dist-artifacts.lock/owner.json");
       fs.mkdirSync(path.dirname(owner), { recursive: true });
@@ -1813,7 +1813,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("refuses an output root behind an intermediate symlink", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-tsdown-clean-parent-symlink-");
+      const rootDir = createTempDir("aurotrone-tsdown-clean-parent-symlink-");
       const checkoutDir = path.join(rootDir, "checkout");
       const targetDir = path.join(rootDir, "external", "dist");
       const targetFile = path.join(targetDir, "keep.js");
@@ -1831,7 +1831,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("validates every chunk root before pruning any output", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-tsdown-prune-roots-");
+      const rootDir = createTempDir("aurotrone-tsdown-prune-roots-");
       const firstRootFile = path.join(rootDir, "dist", "delegate-OldHash.js");
       const targetDir = path.join(rootDir, "gateway-runtime");
       fs.mkdirSync(path.dirname(firstRootFile), { recursive: true });
@@ -1846,7 +1846,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("refuses to prune runtime overlay symlinks through a symlinked output root", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-tsdown-runtime-symlink-");
+      const rootDir = createTempDir("aurotrone-tsdown-runtime-symlink-");
       const targetDir = path.join(rootDir, "gateway-dist");
       const pluginNodeModules = path.join(targetDir, "extensions", "telegram", "node_modules");
       fs.mkdirSync(pluginNodeModules, { recursive: true });
@@ -1863,7 +1863,7 @@ describe("resolveTsdownBuildInvocation", () => {
 
   it("prunes untracked generated declaration files that shadow source entries", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-tsdown-source-dts-");
+      const rootDir = createTempDir("aurotrone-tsdown-source-dts-");
       const signalDir = path.join(rootDir, "extensions", "signal");
       const signalSrcDir = path.join(signalDir, "src");
       fs.mkdirSync(signalSrcDir, { recursive: true });
@@ -2039,7 +2039,7 @@ describe("runTsdownBuildInvocation", () => {
         "stdout-ok prefix that will be trimmed",
         "[UNRESOLVED_IMPORT] extensions/telegram/src/index.ts",
         "[UNRESOLVED_IMPORT] node_modules/example/index.js",
-        "[UNRESOLVED_IMPORT] ../../../../tmp/o-pnpm-node-modules/baileys/lib/Utils/messages-media.js",
+        "[UNRESOLVED_IMPORT] ../../../../tmp/aurotrone-pnpm-node-modules/baileys/lib/Utils/messages-media.js",
         "[UNRESOLVED_IMPORT] src/index.ts",
       ];
       const result = await runTsdownBuildInvocation(
@@ -2087,7 +2087,7 @@ describe("runTsdownBuildInvocation", () => {
     "reports cleanup rejecting a successful compiler with a remaining descendant",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("o-tsdown-close-");
+        const rootDir = createTempDir("aurotrone-tsdown-close-");
         const childPidPath = path.join(rootDir, "child.pid");
         const childScript = receiptFixtureScript([
           `require('node:fs').writeFileSync(${JSON.stringify(childPidPath)}, String(process.pid));`,
@@ -2147,7 +2147,7 @@ describe("runTsdownBuildInvocation", () => {
 
   it("preserves successful native declarations when source syntax is invalid", ({ signal }) =>
     fixture.run(async () => {
-      const rootDir = fs.realpathSync(createTempDir("o-tsdown-syntax-"));
+      const rootDir = fs.realpathSync(createTempDir("aurotrone-tsdown-syntax-"));
       const sourcePath = path.join(rootDir, "index.ts");
       const outputPath = path.join(rootDir, "dist", "index.d.ts");
       fs.writeFileSync(path.join(rootDir, "package.json"), '{"type":"module"}\n');
@@ -2224,7 +2224,7 @@ describe("runTsdownBuildInvocation", () => {
     "kills timed-out tsdown process groups when the wrapper exits first",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("o-tsdown-timeout-");
+        const rootDir = createTempDir("aurotrone-tsdown-timeout-");
         const childPidPath = path.join(rootDir, "child.pid");
         const parentPidPath = path.join(rootDir, "parent.pid");
         const termPath = path.join(rootDir, "child.term");
@@ -2278,7 +2278,7 @@ describe("runTsdownBuildInvocation", () => {
     "preserves timeout grace when descendant processes exit cleanly",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("o-tsdown-timeout-clean-");
+        const rootDir = createTempDir("aurotrone-tsdown-timeout-clean-");
         const cleanupPath = path.join(rootDir, "child.cleanup");
         const termPath = path.join(rootDir, "child.term");
         const releasePath = path.join(rootDir, "child.release");
@@ -2344,7 +2344,7 @@ describe("runTsdownBuildInvocation", () => {
     "cleans process-group descendants before forwarding parent SIGTERM",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("o-tsdown-parent-signal-");
+        const rootDir = createTempDir("aurotrone-tsdown-parent-signal-");
         const childPidPath = path.join(rootDir, "child.pid");
         const readyPath = path.join(rootDir, "child.ready");
         const scriptUrl = pathToFileURL(path.resolve("scripts/tsdown-build.mts")).href;

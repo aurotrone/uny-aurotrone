@@ -1,4 +1,4 @@
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import {
   readWorkspaceStateSnapshot,
   type WorkspaceStateSnapshot,
@@ -7,7 +7,7 @@ import type { WorkspaceStateGuard } from "./workspace-state-store.worker-contrac
 
 export async function readCanonicalWorkspaceStateSnapshot(
   dir: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   guard?: WorkspaceStateGuard,
 ): Promise<WorkspaceStateSnapshot> {
   const snapshot = await readWorkspaceStateSnapshot(dir, {

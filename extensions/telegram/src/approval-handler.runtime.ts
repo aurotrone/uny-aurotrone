@@ -2,29 +2,29 @@ import type {
   ChannelApprovalCapabilityHandlerContext,
   ChannelApprovalKind,
   PendingApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
-import { createChannelApprovalNativeRuntimeAdapterAsync } from "o/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { createChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
 import {
   buildPluginApprovalPendingReplyPayload,
   buildApprovalPresentationFromActionDescriptors,
   buildExecApprovalPendingReplyPayload,
   formatExecApprovalExpiresIn,
-} from "o/plugin-sdk/approval-reply-runtime";
-import type { ExecApprovalPendingReplyParams } from "o/plugin-sdk/approval-reply-runtime";
+} from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { ExecApprovalPendingReplyParams } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
 import {
   buildOutboundSessionContext,
   sendDurableMessageBatch,
-} from "o/plugin-sdk/channel-outbound";
-import { resolveGatewayPublicOrigin } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveGatewayPublicOrigin } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { buildTelegramApprovalCallbackData } from "./approval-callback-data.js";
 import {
   buildTelegramNativeExpiredApprovalText,

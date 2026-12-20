@@ -8,17 +8,17 @@ import * as operationAdmission from "../infra/sqlite-worker-operation-admission.
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { closeOStateDatabaseByPathAsync } from "./o-state-db-cache.js";
-import { ensureRepositoryWorkspacePendingResultSchema } from "./o-state-db-schema-additive.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "./aurotrone-state-db-cache.js";
+import { ensureRepositoryWorkspacePendingResultSchema } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  isOStateDatabaseOpen,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import * as stateWorker from "./o-state-worker-store.js";
+  isAurotroneStateDatabaseOpen,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import * as stateWorker from "./aurotrone-state-worker-store.js";
 import {
   createSessionRepositoryWorkspaceStore,
   findSessionRepositoryWorkspaces,
@@ -54,7 +54,7 @@ afterEach(async () => {
   }
   vi.restoreAllMocks();
   for (const root of roots.splice(0)) {
-    await closeOStateDatabaseByPathAsync(path.join(root, "o.sqlite"));
+    await closeAurotroneStateDatabaseByPathAsync(path.join(root, "aurotrone.sqlite"));
     await fs.rm(root, { recursive: true, force: true });
   }
 });
@@ -91,8 +91,8 @@ it("rolls back a revoked native commit without publishing changed repository fac
 
 it("returns the committed workspace identity when ordinary result delivery fails", async () => {
   const { store } = await fixture();
-  const execute = stateWorker.runOStateWorkerOperation;
-  vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+  const execute = stateWorker.runAurotroneStateWorkerOperation;
+  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
     async (...args) => {
       await execute(...args);
       throw new Error("result delivery failed after native settlement");
@@ -150,10 +150,10 @@ it("fences detached absence while its removal settles", async () => {
 });
 
 async function fixture() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-repository-owner-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-repository-owner-"));
   roots.push(root);
-  const database = openOStateDatabase({ path: path.join(root, "o.sqlite") });
-  const transaction = <T>(write: () => T) => runOStateWriteTransaction(write, { database });
+  const database = openAurotroneStateDatabase({ path: path.join(root, "aurotrone.sqlite") });
+  const transaction = <T>(write: () => T) => runAurotroneStateWriteTransaction(write, { database });
   const rollback = (write: () => void) => {
     expect(() =>
       transaction(() => {
@@ -179,9 +179,9 @@ function observeChanges() {
 }
 
 it("captures a lazy store location and retains it across environment changes and reopen", async () => {
-  await withOTestState({ scenario: "empty" }, async (state) => {
-    const firstPath = resolveOStateSqlitePath();
-    const secondPath = resolveOStateSqlitePath({
+  await withAurotroneTestState({ scenario: "empty" }, async (state) => {
+    const firstPath = resolveAurotroneStateSqlitePath();
+    const secondPath = resolveAurotroneStateSqlitePath({
       ...process.env,
       AUROTRONE_STATE_DIR: state.statePath("second"),
     });
@@ -192,20 +192,20 @@ it("captures a lazy store location and retains it across environment changes and
       expect(store.artifactPath(workspaceId)).toBe(
         path.join(path.dirname(firstPath), "repository-workspaces", `${workspaceId}.git`),
       );
-      expect.soft(isOStateDatabaseOpen(firstPath)).toBe(false);
+      expect.soft(isAurotroneStateDatabaseOpen(firstPath)).toBe(false);
       await expect.soft(fs.stat(firstPath)).rejects.toMatchObject({ code: "ENOENT" });
 
       vi.stubEnv("AUROTRONE_STATE_DIR", state.statePath("second"));
       const initial = await store.create(source);
       expect(await store.get(initial.workspaceId)).toEqual(initial);
-      expect(isOStateDatabaseOpen(firstPath)).toBe(false);
-      await closeOStateDatabaseByPathAsync(firstPath);
+      expect(isAurotroneStateDatabaseOpen(firstPath)).toBe(false);
+      await closeAurotroneStateDatabaseByPathAsync(firstPath);
       expect(await store.find(source)).toEqual(initial);
-      expect(isOStateDatabaseOpen(secondPath)).toBe(false);
+      expect(isAurotroneStateDatabaseOpen(secondPath)).toBe(false);
       await expect(fs.stat(secondPath)).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
-      await closeOStateDatabaseByPathAsync(firstPath);
-      await closeOStateDatabaseByPathAsync(secondPath);
+      await closeAurotroneStateDatabaseByPathAsync(firstPath);
+      await closeAurotroneStateDatabaseByPathAsync(secondPath);
       vi.unstubAllEnvs();
     }
   });
@@ -227,8 +227,8 @@ it("retries rolled-back first-use pending owner DDL and preserves the committed 
   expect(hasPendingRepositoryColumn()).toBe(false);
   transaction(() => ensureRepositoryWorkspacePendingResultSchema(database.db));
   expect(hasPendingRepositoryColumn()).toBe(true);
-  await closeOStateDatabaseByPathAsync(database.path);
-  expect(hasPendingRepositoryColumn(openOStateDatabase({ path: database.path }).db)).toBe(
+  await closeAurotroneStateDatabaseByPathAsync(database.path);
+  expect(hasPendingRepositoryColumn(openAurotroneStateDatabase({ path: database.path }).db)).toBe(
     true,
   );
 });
@@ -247,7 +247,7 @@ it("creates one stable logical-session owner without widening replayed setup int
   const initial = await store.create(source);
   expect(await store.create({ ...source, runSetupScript: true })).toEqual(initial);
   expect(initial.runSetupScript).toBe(false);
-  expect(initial.branch).toBe(`o/${initial.workspaceId}`);
+  expect(initial.branch).toBe(`aurotrone/${initial.workspaceId}`);
   expect((await store.create({ ...source, branchPrefix: "auroson" })).branch).toBe(initial.branch);
   const prefixed = await store.create({
     ...source,
@@ -302,7 +302,7 @@ it("publishes committed workspace revisions, rejects stale checkpoints, and reti
   const checkpoint = {
     workspaceId: bound.workspaceId,
     expectedRevision: bound.revision,
-    checkpointRef: "refs/o/worker-results/turn-1",
+    checkpointRef: "refs/aurotrone/worker-results/turn-1",
     manifestHash: `sha256:${"c".repeat(64)}`,
     assertCurrent,
   };
@@ -332,7 +332,7 @@ it("publishes committed workspace revisions, rejects stale checkpoints, and reti
     manifestHash: checkpoint.manifestHash,
     revision: bound.revision + 1,
   });
-  await closeOStateDatabaseByPathAsync(database.path);
+  await closeAurotroneStateDatabaseByPathAsync(database.path);
   expect(() => prepared.current()).toThrow();
   expect(await store.get(initial.workspaceId)).toEqual(accepted);
   await store.delete({ workspaceId: initial.workspaceId, assertCurrent });
@@ -346,10 +346,10 @@ it("reopens an owner and finishes only its artifact cleanup while database close
   const workspace = await original.create(source);
   const sibling = await original.create({ ...source, sessionKey: "agent:main:sibling" });
   await fs.mkdir(original.artifactPath(sibling.workspaceId), { recursive: true });
-  await closeOStateDatabaseByPathAsync(database.path);
+  await closeAurotroneStateDatabaseByPathAsync(database.path);
   const store = createSessionRepositoryWorkspaceStore({ path: database.path });
   expect(await store.find(source)).toEqual(workspace);
-  const reopened = openOStateDatabase({ path: database.path });
+  const reopened = openAurotroneStateDatabase({ path: database.path });
   const artifact = store.artifactPath(workspace.workspaceId);
   await fs.mkdir(artifact, { recursive: true });
   const removing = createDeferredCore();
@@ -362,11 +362,11 @@ it("reopens an owner and finishes only its artifact cleanup while database close
     }
     await remove(target, options);
   });
-  let closing: ReturnType<typeof closeOStateDatabaseByPathAsync> | undefined;
+  let closing: ReturnType<typeof closeAurotroneStateDatabaseByPathAsync> | undefined;
   let closed = false;
   const unsubscribe = sessionChanges.subscribe((change) => {
     if ("sessionKey" in change && change.sessionKey === source.sessionKey) {
-      closing = closeOStateDatabaseByPathAsync(database.path);
+      closing = closeAurotroneStateDatabaseByPathAsync(database.path);
       void closing.then(() => {
         closed = true;
       });
@@ -413,7 +413,7 @@ it.runIf(process.platform !== "win32")(
       sessionKey: "agent:main:replacement",
     });
     await fs.mkdir(replacement.store.artifactPath(workspace.workspaceId), { recursive: true });
-    await closeOStateDatabaseByPathAsync(replacement.database.path);
+    await closeAurotroneStateDatabaseByPathAsync(replacement.database.path);
     const replacementBytes = await fs.readFile(replacement.database.path);
     const root = path.dirname(database.path);
     const replacementRoot = path.dirname(replacement.database.path);
@@ -445,7 +445,7 @@ it.runIf(process.platform !== "win32")(
       for (const undo of restore) {
         undo();
       }
-      await closeOStateDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
     }
     expect(await store.get(workspace.workspaceId)).toBeUndefined();
     expect(await replacement.store.get(successor.workspaceId)).toEqual(successor);

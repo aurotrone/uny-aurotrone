@@ -1,9 +1,9 @@
 import {
   applyProviderConfigWithModelCatalogPreset,
   applyProviderConnectionConfig,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   buildZaiCatalogModels,
   resolveZaiBaseUrl,
@@ -15,7 +15,7 @@ import {
 
 export const ZAI_DEFAULT_MODEL_REF = `zai/${ZAI_DEFAULT_MODEL_ID}`;
 
-function resolveZaiPresetBaseUrl(cfg: OConfig, endpoint?: string): string {
+function resolveZaiPresetBaseUrl(cfg: AurotroneConfig, endpoint?: string): string {
   const existingProvider = cfg.models?.providers?.zai;
   const existingBaseUrl = normalizeOptionalString(existingProvider?.baseUrl) ?? "";
   return endpoint ? resolveZaiBaseUrl(endpoint) : existingBaseUrl || resolveZaiBaseUrl();
@@ -39,11 +39,11 @@ export function resolveZaiModelId(params?: {
 }
 
 function applyZaiPreset(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params?: { endpoint?: string; modelId?: string },
   setPrimaryModel = false,
   applyPreset = applyProviderConfigWithModelCatalogPreset,
-): OConfig {
+): AurotroneConfig {
   const baseUrl = resolveZaiPresetBaseUrl(cfg, params?.endpoint);
   const modelId = resolveZaiModelId({ ...params, baseUrl });
   const modelRef = `zai/${modelId}`;
@@ -58,29 +58,29 @@ function applyZaiPreset(
 }
 
 export function applyZaiProviderConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params?: { endpoint?: string; modelId?: string },
-): OConfig {
+): AurotroneConfig {
   return applyZaiPreset(cfg, params);
 }
 
 export function applyZaiConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params?: { endpoint?: string; modelId?: string },
-): OConfig {
+): AurotroneConfig {
   return applyZaiPreset(cfg, params, true);
 }
 
 export function applyZaiProviderConnectionConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params?: { endpoint?: string; modelId?: string },
-): OConfig {
+): AurotroneConfig {
   return applyZaiPreset(cfg, params, false, applyProviderConnectionConfig);
 }
 
 export function applyZaiConnectionConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params?: { endpoint?: string; modelId?: string },
-): OConfig {
+): AurotroneConfig {
   return applyZaiPreset(cfg, params, true, applyProviderConnectionConfig);
 }

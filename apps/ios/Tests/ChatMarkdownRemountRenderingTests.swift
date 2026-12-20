@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatMarkdownRemountRenderingTests: XCTestCase {
@@ -46,7 +46,7 @@ final class ChatMarkdownRemountRenderingTests: XCTestCase {
             context: .assistant,
             variant: .standard,
             typography: .response,
-            textColor: OChatTheme.assistantText)
+            textColor: AurotroneChatTheme.assistantText)
             .overlayPreferenceValue(Text.LayoutKey.self) { layouts in
                 truncated = layouts.last?.layout.isTruncated
                 return Color.clear
@@ -112,7 +112,7 @@ final class ChatMarkdownRemountRenderingTests: XCTestCase {
             context: .assistant,
             variant: .standard,
             typography: .response,
-            textColor: OChatTheme.assistantText))
+            textColor: AurotroneChatTheme.assistantText))
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive })
         let window = UIWindow(windowScene: scene)
@@ -141,10 +141,10 @@ final class ChatMarkdownRemountRenderingTests: XCTestCase {
             context: .assistant,
             variant: .standard,
             typography: .response,
-            textColor: OChatTheme.assistantText)
-            .environment(\.AurotroneCompletedMarkdownCache, cache)
-            .environment(\.AurotroneChatWrapCodeLines, appearance.wraps)
-            .environment(\.AurotroneChatMarkdownFileLinks, true)
+            textColor: AurotroneChatTheme.assistantText)
+            .environment(\.openAuroCompletedMarkdownCache, cache)
+            .environment(\.openAuroChatWrapCodeLines, appearance.wraps)
+            .environment(\.openAuroChatMarkdownFileLinks, true)
             .environment(\.colorScheme, appearance.scheme)
             .environment(\.dynamicTypeSize, appearance.type)
             .frame(width: appearance.width, alignment: .leading)

@@ -1,4 +1,4 @@
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
 import { SessionGoalOperationError } from "./goals-operations.types.js";
 import type {
   SessionGoalManagementInput,
@@ -89,7 +89,7 @@ export async function mutateSessionGoal(
   return runExclusiveSqliteSessionWrite(
     resolved,
     async () => {
-      const execution = await captureOAgentDatabaseExecutionAsync(databaseOptions);
+      const execution = await captureAurotroneAgentDatabaseExecutionAsync(databaseOptions);
       const client = await import("./goals-management.js").catch(async (error: unknown) => {
         await execution.release();
         throw error;

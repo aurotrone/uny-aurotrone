@@ -1,6 +1,6 @@
 import type { ModelThinkingLevel } from "@aurotrone/llm-core/types";
 import type { NormalizedUsage } from "../agents/usage.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ContextEngineHostCapability } from "../context-engine/types.js";
 import type { CliBackendTurnStatus } from "./cli-backend-turn-status.types.js";
 
@@ -65,7 +65,7 @@ export type CliBundleMcpMode =
   | "gemini-system-settings";
 
 export type CliBackendPrepareExecutionContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir: string;
   agentDir?: string;
   provider: string;
@@ -97,7 +97,7 @@ export type CliBackendExecutionMode = "agent" | "side-question";
 export type CliBackendToolAvailability = {
   native: readonly string[];
   discovery?: readonly string[];
-  Aurotrone: readonly string[];
+  openAuro: readonly string[];
 };
 
 export type CliBackendToolPermissionRequest = {
@@ -338,7 +338,7 @@ type CliBackendExactToolAvailabilityVersionPolicy = Readonly<{
 }>;
 
 export type CliBackendNormalizeConfigContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   backendId: string;
   agentId?: string;
 };
@@ -389,14 +389,14 @@ type CliBackendPluginBase = {
     context?: CliBackendNormalizeConfigContext,
   ) => CliBackendConfig;
   transformSystemPrompt?: (ctx: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     provider: string;
     modelId: string;
     modelDisplay: string;
     agentId?: string;
     systemPrompt: string;
-    AurotroneMcpToolNames?: readonly string[];
+    openAuroMcpToolNames?: readonly string[];
   }) => string | null | undefined;
   textTransforms?: PluginTextTransforms;
   defaultAuthProfileId?: string;
@@ -430,7 +430,7 @@ type CliBackendPluginBase = {
   projectNativeToolAuthority?: (nativeTools: readonly string[]) => readonly string[];
   nativeToolSearch?: string;
   resolveManagedNativeTools?: (ctx: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentId: string;
   }) => readonly string[];
   parseJsonlEvent?: CliBackendParseJsonlEvent;

@@ -1,11 +1,11 @@
 import type {
-  OPluginNodeInvokePolicy,
-  OPluginNodeInvokePolicyContext,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginNodeInvokePolicy,
+  AurotronePluginNodeInvokePolicyContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createLazyFileTransferNodeInvokePolicy } from "./lazy-node-invoke-policy.js";
 
-const createPolicy = vi.hoisted(() => vi.fn<() => OPluginNodeInvokePolicy>());
+const createPolicy = vi.hoisted(() => vi.fn<() => AurotronePluginNodeInvokePolicy>());
 vi.mock("./node-invoke-policy.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./node-invoke-policy.js")>()),
   createFileTransferNodeInvokePolicy: createPolicy,
@@ -13,8 +13,8 @@ vi.mock("./node-invoke-policy.js", async (importOriginal) => ({
 beforeEach(() => createPolicy.mockReset());
 
 function createPolicyContext(
-  overrides: Partial<OPluginNodeInvokePolicyContext> = {},
-): OPluginNodeInvokePolicyContext {
+  overrides: Partial<AurotronePluginNodeInvokePolicyContext> = {},
+): AurotronePluginNodeInvokePolicyContext {
   return {
     nodeId: "node-1",
     command: "file.fetch",
@@ -27,7 +27,7 @@ function createPolicyContext(
       commands: ["file.fetch"],
     },
     client: null,
-    invokeNode: vi.fn<OPluginNodeInvokePolicyContext["invokeNode"]>(async () => ({
+    invokeNode: vi.fn<AurotronePluginNodeInvokePolicyContext["invokeNode"]>(async () => ({
       ok: true,
       payload: { ok: true },
       payloadJSON: null,
@@ -38,12 +38,12 @@ function createPolicyContext(
 
 describe("lazy file-transfer node invoke policy", () => {
   it("loads and caches the delegate on first handle", async () => {
-    const invokeNode = vi.fn<OPluginNodeInvokePolicyContext["invokeNode"]>(async () => ({
+    const invokeNode = vi.fn<AurotronePluginNodeInvokePolicyContext["invokeNode"]>(async () => ({
       ok: true,
       payload: { ok: true },
       payloadJSON: null,
     }));
-    const delegateHandle = vi.fn<OPluginNodeInvokePolicy["handle"]>(async (ctx) => {
+    const delegateHandle = vi.fn<AurotronePluginNodeInvokePolicy["handle"]>(async (ctx) => {
       await ctx.invokeNode();
       return { ok: true, payload: { delegated: true } };
     });

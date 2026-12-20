@@ -27,7 +27,7 @@ export type GatewayRootWorkAdmission = {
 };
 
 export const currentRootWork = new AsyncContext<GatewayRootWorkAdmission>(
-  Symbol.for("o.gatewayWorkAdmissionState"),
+  Symbol.for("aurotrone.gatewayWorkAdmissionState"),
 );
 export const reloadWaitingRoots = new AsyncContext<ReadonlySet<GatewayRootWorkAdmission>>(
   Symbol("gatewayReloadWaitingRoots"),
@@ -41,7 +41,7 @@ export function createShutdownCleanupController(): AbortController {
 }
 
 export const GATEWAY_WORK_ADMISSION_STATE = resolveGlobalSingleton(
-  Symbol.for("o.gatewayWorkAdmissionState"),
+  Symbol.for("aurotrone.gatewayWorkAdmissionState"),
   (): {
     restartDrainReason: GatewayDrainReason | undefined;
     restartDrainController: AbortController;

@@ -1,4 +1,4 @@
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
 import { describe, expect, it } from "vitest";
 import { isMediaSizeLimitError, TelegramBotApiFileTooLargeError } from "./bot-handlers.media.js";
 

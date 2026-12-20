@@ -23,8 +23,8 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayRequestScope,
 } from "../../plugins/runtime/gateway-request-scope.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { createAgentHarnessHostCapabilities } from "./host-capability.js";
 import { admissionFixture } from "./host-capability.shard.test-support.js";
 
@@ -44,7 +44,7 @@ it.each(["durable", "incognito"])(
   async (storage) => {
     const previousRegistry = getActivePluginRegistry();
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "host-full-node-"));
-    const memoryPath = resolveIncognitoOAgentSqlitePath({
+    const memoryPath = resolveIncognitoAurotroneAgentSqlitePath({
       agentId: "main",
       env: { AUROTRONE_STATE_DIR: root },
     });
@@ -207,7 +207,7 @@ it.each(["durable", "incognito"])(
       } else {
         resetPluginRuntimeStateForTest();
       }
-      await closeOAgentDatabasesAsync(root);
+      await closeAurotroneAgentDatabasesAsync(root);
       fs.rmSync(root, { recursive: true, force: true });
     }
   },

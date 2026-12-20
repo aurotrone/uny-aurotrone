@@ -10,7 +10,7 @@ import { recoverInstalledLaunchAgent } from "../cli/daemon-cli/launchd-recovery.
 import { stubNodeRuntime } from "../cli/update-cli/update-command-runtime-recovery.test-support.js";
 import { buildGatewayInstallPlan } from "../commands/daemon-install-helpers.js";
 import { MACOS_APP_INSTALL_OWNER_MARKER } from "../commands/test-runtime-config-helpers.js";
-import { ensureOCliOnPath } from "../infra/path-env.js";
+import { ensureAurotroneCliOnPath } from "../infra/path-env.js";
 import * as exitCleanup from "../infra/process-exit-cleanup.js";
 import * as exec from "../process/exec.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -71,7 +71,7 @@ function fixture(name: string, environment: Record<string, string>, stateDir = f
     envFile: serviceFiles.resolveLaunchAgentEnvFilePath(env, label),
   };
 }
-const programArguments = ["/usr/bin/node", "/opt/o/o.mjs", "gateway"];
+const programArguments = ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"];
 async function writeFile(file: string, contents: string | Buffer, mode: number) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, contents);
@@ -100,7 +100,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const buildPlist = (overrides: Partial<Parameters<typeof buildLaunchAgentPlist>[0]> = {}) =>
   buildLaunchAgentPlist({
-    label: "ai.o.gateway",
+    label: "ai.aurotrone.gateway",
     programArguments,
     stdoutPath: "/dev/null",
     stderrPath: "/dev/null",
@@ -307,7 +307,7 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
     const root = fileURLToPath(new URL("../../", import.meta.url));
     const stable = path.join(env.HOME, "aurotrone");
     await fs.symlink(root, stable, "dir");
-    const old = path.join(stable, "o.mjs");
+    const old = path.join(stable, "aurotrone.mjs");
     const tail = ["gateway", "--port", "28789", "--bind", "loopback"];
     const heap = "--max-old-space-size=4096";
     const library = path.join(env.HOME, "libsqlite3.dylib");
@@ -391,13 +391,13 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
     const entry = path.join(release, "dist/index.js");
     await writeFile(entry, "", 0o644);
     await writeFile(path.join(release, "package.json"), '{"name":"aurotrone"}', 0o644);
-    const owner = path.join(release, "o-install-owner.json");
+    const owner = path.join(release, "aurotrone-install-owner.json");
     await writeFile(owner, MACOS_APP_INSTALL_OWNER_MARKER, 0o644);
     await fs.mkdir(path.dirname(cli.packageRoot), { recursive: true });
     await fs.symlink(release, cli.packageRoot, "dir");
     await writeFile(cli.selected, "echo app", 0o644);
     await writeFile(cli.serviceBun, '#!/bin/sh\nexec /bin/sh "$@"\n', 0o755);
-    await writeFile(path.join(env.HOME, "bin/o"), cli.script, 0o755);
+    await writeFile(path.join(env.HOME, "bin/aurotrone"), cli.script, 0o755);
     await writeFile(path.join(env.HOME, "aurotrone"), "#!/bin/sh\necho cwd\n", 0o755);
     const save = (PATH: string, runtime: string) =>
       writePlist(plistPath, {
@@ -505,7 +505,7 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
       };
       await withEnvAsync(gatewayEnv, async () => {
         try {
-          ensureOCliOnPath();
+          ensureAurotroneCliOnPath();
           process.env.PATH = (process.env.PATH ?? "")
             .split(path.delimiter)
             .filter((dir, index) => index === 0 || fixtureBin(dir))
@@ -524,7 +524,7 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
     }
     executable.mockReturnValue(originalBun);
     await withGateway(restored?.environment, async () => {
-      const profile = path.join(env.HOME, "bin/o");
+      const profile = path.join(env.HOME, "bin/aurotrone");
       await fs.unlink(profile);
       expect.soft(run()).toBe("old");
       await writeFile(profile, cli.script, 0o755);
@@ -564,7 +564,7 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
     mockPlutil();
     const { env, label, plistPath, home } = fixture("removed-nvm-bun", {});
     const prefix = path.join(home, ".nvm/versions/node/v24.22.1");
-    const oldEntry = path.join(prefix, "lib/node_modules/o/dist/index.js");
+    const oldEntry = path.join(prefix, "lib/node_modules/aurotrone/dist/index.js");
     await writePlist(plistPath, {
       label,
       programArguments: ["/opt/homebrew/bin/node", oldEntry, "gateway"],
@@ -575,7 +575,7 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
       },
     });
     await seedCompletedRuntimePinMigration(env);
-    const entry = "/opt/o/dist/index.js";
+    const entry = "/opt/aurotrone/dist/index.js";
     vi.spyOn(gatewayEntrypoint, "resolveGatewayInstallEntrypoint").mockResolvedValue(entry);
     vi.spyOn(runtimePaths, "resolvePinnedDaemonRuntimePath").mockResolvedValue("/opt/bun");
     const installEnv = { ...env, AUROTRONE_SQLITE_LIBRARY: path.join(home, "libsqlite3.dylib") };
@@ -605,7 +605,7 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
     const oldPrefix = path.join(home, ".nvm/versions/node/v24.22.1");
     const nodePrefix = action === "started" ? path.join(home, "homebrew") : oldPrefix;
     const oldNode = path.join(nodePrefix, "bin/node");
-    const script = "lib/node_modules/o/dist/index.js";
+    const script = "lib/node_modules/aurotrone/dist/index.js";
     const oldEntry = path.join(oldPrefix, script);
     const newEntry = path.join(home, ".nvm/versions/node/v24.22.3", script);
     await fs.mkdir(path.dirname(oldNode), { recursive: true });
@@ -703,7 +703,7 @@ describe.skipIf(process.platform === "win32")("LaunchAgent file restoration", ()
       env.HOME,
       "Library",
       "LaunchAgents",
-      "ai.o.legacy-gateway.plist",
+      "ai.aurotrone.legacy-gateway.plist",
     );
     await writeFile(legacy, "legacy definition", 0o600);
     await stageLaunchAgent(args);

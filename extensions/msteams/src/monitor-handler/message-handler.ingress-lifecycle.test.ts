@@ -1,18 +1,18 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createInboundDebouncer } from "o/plugin-sdk/channel-inbound-debounce";
+import { createInboundDebouncer } from "aurotrone/plugin-sdk/channel-inbound-debounce";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
 import {
   createChannelIngressMonitor,
   DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS,
-} from "o/plugin-sdk/channel-outbound";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../runtime-api.js";
+import type { AurotroneConfig } from "../../runtime-api.js";
 import { createMSTeamsIngress } from "../msteams-ingress.js";
 import type { MSTeamsIngressLifecycle } from "../msteams-ingress.js";
 import type { MSTeamsTurnContext } from "../sdk-types.js";
@@ -28,12 +28,12 @@ import {
 } from "./message-handler.test-support.js";
 
 const dispatch = getRuntimeApiMockState().dispatchReplyWithBufferedBlockDispatcher;
-const openDM: OConfig = {
+const openDM: AurotroneConfig = {
   channels: { msteams: { dmPolicy: "open", allowFrom: ["*"] } },
 };
 
-vi.mock("o/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-outbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
   return { ...actual, createChannelIngressMonitor: vi.fn(actual.createChannelIngressMonitor) };
 });
 
@@ -88,7 +88,7 @@ describe("Microsoft Teams drain claim ownership", () => {
       { type: "mention", text: "<at>Bot</at>", mentioned: { id: "bot-id" } },
       { type: "mention", text: "<at>Other User</at>", mentioned: { id: "other-user-id" } },
     ];
-    const cfg: OConfig = gated
+    const cfg: AurotroneConfig = gated
       ? { channels: { msteams: { groupPolicy: "open", requireMention: true } } }
       : openDM;
     const messages = gated
@@ -149,7 +149,7 @@ describe("Microsoft Teams drain claim ownership", () => {
     vi.useFakeTimers();
     const now = Date.UTC(2026, 0, 2);
     vi.setSystemTime(now);
-    const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-msteams-abandon-"));
+    const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-msteams-abandon-"));
     const stateDir = await fs.realpath(created);
     type Queue = NonNullable<Parameters<typeof createMSTeamsIngress>[0]["queue"]>;
     type Payload = Parameters<Queue["enqueue"]>[1];
@@ -260,8 +260,8 @@ describe("Microsoft Teams drain claim ownership", () => {
         if (priorImplementation) {
           dispatchMock.mockImplementation(priorImplementation);
         }
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         await fs.rm(stateDir, { recursive: true, force: true });
       }
     }

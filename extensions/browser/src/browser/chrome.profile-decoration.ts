@@ -1,6 +1,6 @@
 import path from "node:path";
-import { loadJsonFile, writeJsonFileAtomically } from "o/plugin-sdk/json-store";
-import { asNonArrayRecord, asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { loadJsonFile, writeJsonFileAtomically } from "aurotrone/plugin-sdk/json-store";
+import { asNonArrayRecord, asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_AUROTRONE_BROWSER_COLOR,
   DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME,
@@ -33,15 +33,15 @@ function parseHexRgbToSignedArgbInt(hex: string): number | null {
   return (0xff << 24) | rgb;
 }
 
-export function usesOMockKeychain(userDataDir: string): boolean {
+export function usesAurotroneMockKeychain(userDataDir: string): boolean {
   const localState = safeReadJson(path.join(userDataDir, "Local State"));
   return (
-    readNestedRecord(localState, "profile", "info_cache", "Default")?.o_mock_keychain ===
+    readNestedRecord(localState, "profile", "info_cache", "Default")?.aurotrone_mock_keychain ===
     true
   );
 }
 
-export async function prepareOProfile(
+export async function prepareAurotroneProfile(
   userDataDir: string,
   opts?: { name?: string; color?: string; downloadDir?: string; mockKeychain?: boolean },
 ) {
@@ -83,7 +83,7 @@ export async function prepareOProfile(
     user_name: desiredName,
   });
   if (opts?.mockKeychain) {
-    profile.o_mock_keychain = true;
+    profile.aurotrone_mock_keychain = true;
   }
   Object.assign(profile, { profile_color: desiredColor, user_color: desiredColor });
   if (desiredColorInt != null) {

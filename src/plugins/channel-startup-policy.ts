@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasExplicitChannelConfig } from "./channel-presence-policy.js";
 import {
   resolveEffectivePluginActivationState,
@@ -12,7 +12,7 @@ export function canStartConfiguredChannelPlugin(params: {
   id: string;
   origin: PluginOrigin;
   channelIds?: readonly string[];
-  config: OConfig;
+  config: AurotroneConfig;
   pluginsConfig: NormalizedPluginsConfig;
   activationSource: PluginActivationConfigSource;
 }): boolean {

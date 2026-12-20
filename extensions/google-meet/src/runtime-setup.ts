@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   addMeetingSetupCheck,
   resolveMeetingBrowserNodeInfo,
-} from "o/plugin-sdk/meeting-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/meeting-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { GoogleMeetConfig, GoogleMeetModeInput, GoogleMeetTransport } from "./config.js";
 import { getGoogleMeetSetupStatus } from "./setup.js";
 import { assertGoogleMeetAudioAvailable } from "./transports/chrome.js";
@@ -36,7 +36,7 @@ async function commandExists(runtime: PluginRuntime, command: string): Promise<b
 
 export async function getGoogleMeetRuntimeSetupStatus(params: {
   config: GoogleMeetConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   runtime: PluginRuntime;
   options?: {
     transport?: GoogleMeetTransport;

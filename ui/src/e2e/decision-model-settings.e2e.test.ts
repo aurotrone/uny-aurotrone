@@ -45,7 +45,7 @@ suite.define(() => {
       });
       await page.goto(`${suite.server.baseUrl}settings/model-providers`);
       await page.locator("[data-models-more-settings]").click();
-      const picker = page.locator("o-select-picker:has(#model-providers-decision-model)");
+      const picker = page.locator("aurotrone-select-picker:has(#model-providers-decision-model)");
       await expect.poll(() => pickerValue(picker)).toBe("");
       for (const value of ["typesafe/jev-latest", ""]) {
         const before = (await gateway.getRequests("config.patch")).length;

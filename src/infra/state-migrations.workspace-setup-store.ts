@@ -8,11 +8,11 @@ import {
   isSafeWorkspaceAttestationFilename,
   registerWorkspaceStateAliasesInTransaction,
 } from "../agents/workspace-state-store.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -34,7 +34,7 @@ import type { LegacyWorkspaceStateSource } from "./state-migrations.workspace-se
 const MIGRATION_KIND = WORKSPACE_LEGACY_STATE_MIGRATION_KIND;
 
 type WorkspaceMigrationDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "workspace_setup_state" | "workspace_generated_bootstrap_hashes" | "migration_sources"
 >;
 
@@ -189,7 +189,7 @@ function receiptPreservesAuthority(
 }
 
 function findMigrationAuthority(params: {
-  db: ReturnType<typeof openOStateDatabase>["db"];
+  db: ReturnType<typeof openAurotroneStateDatabase>["db"];
   kysely: ReturnType<typeof getNodeSqliteKysely<WorkspaceMigrationDatabase>>;
   source: LegacyWorkspaceStateSource;
   fingerprint: string;
@@ -232,7 +232,7 @@ export function canonicalCoversParsedSource(params: {
   parsed: ParsedSource;
   env: NodeJS.ProcessEnv;
 }): boolean {
-  const { db } = openOStateDatabase({ env: params.env });
+  const { db } = openAurotroneStateDatabase({ env: params.env });
   return runSqliteReadSnapshotSync(
     db,
     () => {
@@ -294,7 +294,7 @@ export function importAndRecordReceipt(params: {
   const key = resolveWorkspaceMigrationSourceKey(params.source);
   const runId = `${key}:${params.snapshot.sha256.slice(0, 16)}`;
   const now = Date.now();
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => {
       const { db } = database;
       const kysely = getNodeSqliteKysely<WorkspaceMigrationDatabase>(db);

@@ -4,16 +4,16 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { acquireGatewayLock, resolveGatewayLockPaths } from "../infra/gateway-lock.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../state/o-state-ownership-preflight.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../state/aurotrone-state-ownership-preflight.js";
 import {
-  inspectOStateOwnershipAtPath,
-  type OExternalStateOwnership,
-} from "../state/o-state-ownership.js";
+  inspectAurotroneStateOwnershipAtPath,
+  type AurotroneExternalStateOwnership,
+} from "../state/aurotrone-state-ownership.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { runStateOwnerCli, stateOwnerEnv } from "./cli-process-fixture.test-support.js";
 
@@ -52,12 +52,12 @@ it.each(["gateway", "agent-embedded"] as const)(
     expect(owner).not.toBeNull();
     try {
       const gatewayEnv = { ...env, AUROTRONE_SUPERVISOR_MODE: undefined };
-      const database = openOStateDatabase({ env: gatewayEnv });
+      const database = openAurotroneStateDatabase({ env: gatewayEnv });
       await database.walMaintenance.stop();
       const before = snapshot(database.path);
       for (const [direct, error] of [
         [false, { message: expect.stringMatching(/stop.*external supervisor/iu) }],
-        [true, { message: expect.stringMatching(/O state database is busy/iu) }],
+        [true, { message: expect.stringMatching(/Aurotrone state database is busy/iu) }],
       ] as const) {
         expect(await claim(direct, 1)).toMatchObject({
           ok: false,
@@ -65,8 +65,8 @@ it.each(["gateway", "agent-embedded"] as const)(
         });
         expect(snapshot(database.path)).toEqual(before);
       }
-      expect(inspectOStateOwnershipAtPath(database.path)).toBeNull();
-      runOStateWriteTransaction(
+      expect(inspectAurotroneStateOwnershipAtPath(database.path)).toBeNull();
+      runAurotroneStateWriteTransaction(
         ({ db }) =>
           db
             .prepare(
@@ -80,7 +80,7 @@ it.each(["gateway", "agent-embedded"] as const)(
         .get("owner-still-current");
       expect(row).toEqual({ value_json: "true" });
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await owner?.release();
       await port.release();
     }
@@ -90,10 +90,10 @@ it.each(["gateway", "agent-embedded"] as const)(
 it.each([false, true])(
   "claims under exclusive offline custody and reclaims idempotently (direct=%s)",
   async (direct) => {
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     const checkWrite = (sourceEnv = env) =>
-      assertOStateWriteAllowedAtPath({ databasePath, env: sourceEnv });
-    const firstResult: { ownership: OExternalStateOwnership } = await claim(direct);
+      assertAurotroneStateWriteAllowedAtPath({ databasePath, env: sourceEnv });
+    const firstResult: { ownership: AurotroneExternalStateOwnership } = await claim(direct);
     expect(firstResult.ownership).toMatchObject({ managerId: "supervisor", mode: "external" });
     const observation: { pid: number; ownershipWrites: Array<{ pid?: number; role?: string }> } =
       JSON.parse(
@@ -112,12 +112,12 @@ it.each([false, true])(
     expect(successor).not.toBeNull();
     try {
       await expect(checkWrite()).resolves.toBeUndefined();
-      expect(inspectOStateOwnershipAtPath(databasePath)).toEqual(firstResult.ownership);
+      expect(inspectAurotroneStateOwnershipAtPath(databasePath)).toEqual(firstResult.ownership);
       await expect(checkWrite({ ...env, AUROTRONE_SUPERVISOR_MODE: undefined })).rejects.toThrow(
         /externally supervised/iu,
       );
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await successor?.release();
     }
   },
@@ -130,7 +130,7 @@ it("inspects SQLite during config recovery and refuses unresolved PostgreSQL con
   const result = await runStateOwnerCli(env, ["database", "ownership", "status", "--json"]);
   expect(result.code, result.stderr).toBe(0);
   expect(JSON.parse(result.stdout)).toEqual({
-    databasePath: resolveOStateSqlitePath(env),
+    databasePath: resolveAurotroneStateSqlitePath(env),
     status: "external",
     ownership,
   });

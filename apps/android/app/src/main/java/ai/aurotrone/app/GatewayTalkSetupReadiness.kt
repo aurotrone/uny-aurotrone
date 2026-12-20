@@ -1,12 +1,12 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.i18n.verbatimText
-import ai.o.app.voice.TalkModeGatewayConfigParser
-import ai.o.app.voice.TalkModeRoute
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.i18n.verbatimText
+import ai.aurotrone.app.voice.TalkModeGatewayConfigParser
+import ai.aurotrone.app.voice.TalkModeRoute
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

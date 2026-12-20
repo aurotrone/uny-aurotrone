@@ -5,7 +5,7 @@ import type { ExecutionIdentityAdmissionToken } from "./execution-identity-admis
 
 const state = resolveGlobalSingleton<{
   sink: ((receipt: DecisionReceiptV1) => boolean) | undefined;
-}>(Symbol.for("o.runtimeActionDecisionSink"), () => ({ sink: undefined }));
+}>(Symbol.for("aurotrone.runtimeActionDecisionSink"), () => ({ sink: undefined }));
 
 export function configureRuntimeActionDecisionSink(
   sink: (receipt: DecisionReceiptV1) => boolean,

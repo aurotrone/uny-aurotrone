@@ -12,16 +12,16 @@ import {
 import { validateCanonicalSessionRow } from "../config/sessions/session-canonical-row.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolveApprovalSessionAudienceWithFallback } from "../gateway/approval-session-audience.js";
-import type { DB } from "../state/o-agent-db.generated.js";
-import { createCurrentOAgentDatabaseFixtures } from "../state/o-agent-db.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
 
 it("reads configured-store ancestors and gives committed registry parents precedence", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       scenario: "minimal",
       prepareProfileCatalog: false,
@@ -29,7 +29,7 @@ it("reads configured-store ancestors and gives committed registry parents preced
     },
     async (state) => {
       const storePath = state.statePath("approval-audience", "sessions.json");
-      const databasePath = state.statePath("approval-audience", "o-agent.sqlite");
+      const databasePath = state.statePath("approval-audience", "aurotrone-agent.sqlite");
       const child = "agent:main:child";
       const storedParent = "agent:main:metadata-parent";
       const controller = "agent:main:registry-controller";
@@ -38,7 +38,7 @@ it("reads configured-store ancestors and gives committed registry parents preced
       let registered = false;
       setRuntimeConfigSnapshot({ session: { store: storePath } });
       try {
-        createCurrentOAgentDatabaseFixtures(state.path("template.sqlite"), [
+        createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
           { agentId: "main", path: databasePath },
         ]);
         {
@@ -106,7 +106,7 @@ it("reads configured-store ancestors and gives committed registry parents preced
           requesterAgentId: "main",
           requesterStorePath: storePath,
         });
-        openOStateDatabase({ env: state.env });
+        openAurotroneStateDatabase({ env: state.env });
         await mutateSubagentRuns([runId], () => ({
           value: undefined,
           postimages: new Map([[runId, run]]),

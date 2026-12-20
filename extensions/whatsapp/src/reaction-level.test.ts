@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveWhatsAppReactionLevel } from "./reaction-level.js";
 
 describe("resolveWhatsAppReactionLevel", () => {
   it("defaults to minimal level when reactionLevel is not set", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { whatsapp: {} },
     };
 
@@ -18,7 +18,7 @@ describe("resolveWhatsAppReactionLevel", () => {
   });
 
   it("returns off level with no reactions enabled", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { whatsapp: { reactionLevel: "off" } },
     };
 
@@ -31,7 +31,7 @@ describe("resolveWhatsAppReactionLevel", () => {
   });
 
   it("returns ack level with only ackEnabled", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { whatsapp: { reactionLevel: "ack" } },
     };
 
@@ -44,7 +44,7 @@ describe("resolveWhatsAppReactionLevel", () => {
   });
 
   it("resolves reaction level from a specific account", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         whatsapp: {
           reactionLevel: "minimal",

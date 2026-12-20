@@ -21,10 +21,10 @@ import {
   deletePluginStateNativeBinding,
   restorePluginStateNativeBinding,
 } from "../../plugin-state/plugin-state-store.mutations.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { encodeOStateWorkerError } from "../../state/o-state-worker-error.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { encodeAurotroneStateWorkerError } from "../../state/aurotrone-state-worker-error.js";
 import { withSqliteSessionDeletionWorkerParticipant } from "./session-accessor.sqlite-deletion.js";
 import { collectReclamationEntryReplacement } from "./session-accessor.sqlite-reclamation-publication.js";
 import { reclaimSqliteSessionInTransaction } from "./session-accessor.sqlite-reclamation.js";
@@ -108,7 +108,7 @@ export function runSessionNativeBindingTransaction(
   operationLabel: string,
   owner: string,
   mutate: (
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
     wrapReceipt: (receipt: SessionEntryPatchReceipt) => SessionNativeBindingReceipt,
   ) => SessionNativeBindingReceipt,
 ): SessionNativeBindingReceipt {
@@ -119,7 +119,7 @@ export function runSessionNativeBindingTransaction(
   }
   const writeShared = <T>(
     operation: "delete" | "register",
-    write: (shared: OStateDatabase) => {
+    write: (shared: AurotroneStateDatabase) => {
       value: T;
       bindings: SessionNativeBindingReceipt["bindings"];
     },
@@ -172,7 +172,7 @@ export function runSessionNativeBindingTransaction(
     return value;
   };
   const recordSharedCommit = (
-    shared: OStateDatabase,
+    shared: AurotroneStateDatabase,
     nextBindings: SessionNativeBindingReceipt["bindings"],
     captured: PluginStateCommitReceipt,
   ) => {
@@ -310,7 +310,7 @@ export function runSessionNativeBindingTransaction(
       }
     }
     if (failures.length > 1) {
-      compensationFailure = encodeOStateWorkerError(
+      compensationFailure = encodeAurotroneStateWorkerError(
         new AggregateError(failures.slice(1), "Native binding compensation failed"),
         { includeOrdinary: true },
       );

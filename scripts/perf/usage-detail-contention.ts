@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapSpaceStatistics } from "node:v8";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 
@@ -169,7 +169,7 @@ async function measure() {
   }
   const port = await getFreePort();
   const configPath = path.join(directory, "aurotrone.json");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...BASE_GATEWAY_BENCH_CONFIG,
     gateway: {
       ...BASE_GATEWAY_BENCH_CONFIG.gateway,
@@ -195,8 +195,8 @@ async function measure() {
     await import("../../src/config/runtime-snapshot.js");
   const { replaceSessionEntrySync, persistSessionTranscriptTurn } =
     await import("../../src/config/sessions/session-accessor.js");
-  const { borrowOAgentDatabase, closeOAgentDatabasesAsync } =
-    await import("../../src/state/o-agent-db.js");
+  const { borrowAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+    await import("../../src/state/aurotrone-agent-db.js");
   setRuntimeConfigSnapshot(config);
   const now = Date.UTC(2026, 0, 1);
   for (const id of [...chatIds, largeSession]) {
@@ -210,7 +210,7 @@ async function measure() {
       });
     }
   }
-  const owner = borrowOAgentDatabase({ agentId: "main" });
+  const owner = borrowAurotroneAgentDatabase({ agentId: "main" });
   try {
     const insert = owner.db.prepare(
       "INSERT INTO transcript_events (session_id, seq, event_json, created_at) VALUES (?, ?, ?, ?)",
@@ -246,7 +246,7 @@ async function measure() {
   } finally {
     owner.release();
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   clearRuntimeConfigSnapshot();
   const { startGatewayServer } = await import("../../src/gateway/server.js");
   const { getWorkerMessageMetrics } = await import("../../src/infra/worker-message-metrics.js");

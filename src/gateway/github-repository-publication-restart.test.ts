@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   callPersonalPublicationRpc,
   createPersonalPublicationFixture,
@@ -25,7 +25,7 @@ import {
 } from "./github-repository-publication.test-support.js";
 
 const readRepositoryGitHubPublication = (requestId: string) =>
-  readRepositoryGitHubPublicationInDatabase(openOStateDatabase().db, requestId);
+  readRepositoryGitHubPublicationInDatabase(openAurotroneStateDatabase().db, requestId);
 
 const mocks = githubPublicationTestMocks();
 const checkpoint = vi.hoisted(() => vi.fn());
@@ -73,7 +73,7 @@ it.each(["reset", "move", "held", "store-busy", "retired-owner"] as const)(
     };
     const [ok] = await callPersonalPublicationRpc(person, "sessions.github.publish", request);
     expect(ok).toBe(false);
-    const original = listRepositoryGitHubPublicationsInDatabase(openOStateDatabase().db, {
+    const original = listRepositoryGitHubPublicationsInDatabase(openAurotroneStateDatabase().db, {
       workspaceId: f.workspace.workspaceId,
     })[0]!;
     const id = original.request_id;
@@ -107,7 +107,7 @@ it.each(["reset", "move", "held", "store-busy", "retired-owner"] as const)(
       });
       expect(response[1]).toMatchObject(sessionChanged);
     }
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const now = Date.now();
     const holder = { owner: "previous-publication-owner", epoch: now };
     let writer: DatabaseSync | undefined;
@@ -123,7 +123,7 @@ it.each(["reset", "move", "held", "store-busy", "retired-owner"] as const)(
           .prepare("SELECT owner FROM state_leases WHERE scope = ? AND lease_key = ?")
           .all("session-workspace-action", SESSION_ID),
       ).toEqual([]);
-      await closeOAgentDatabasesAsync(root);
+      await closeAurotroneAgentDatabasesAsync(root);
       writer = new DatabaseSync(database.path);
       writer.exec("BEGIN IMMEDIATE");
     }

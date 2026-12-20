@@ -20,17 +20,17 @@ import {
 } from "../../config/runtime-snapshot.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { McpServerConfig } from "../../config/types.mcp.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadExecApprovalsReadOnly } from "../../infra/exec-approvals-store.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { prepareMcpAppExtensionRuntime } from "../mcp-app-extension-runtime.js";
 import * as approvalStore from "../operator-approval-store.js";
@@ -105,9 +105,9 @@ const resourceContent = {
 const toolResult = (text: string) => ({ content: [{ type: "text" as const, text }] });
 type ApprovalEvent = { id: string; request: PluginApprovalRequestPayload };
 type Path = "model-created" | "extension-runtime";
-let state: OTestState;
+let state: AurotroneTestState;
 let aux: ReturnType<typeof createGatewayAuxHandlers>;
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 let server: McpServerConfig;
 let entry: SessionEntry;
 let runtime: SessionMcpRuntime;
@@ -293,7 +293,7 @@ function releaseViews() {
 }
 
 beforeAll(async () => {
-  state = await createOTestState({ label: "mcp-app-view-grants" });
+  state = await createAurotroneTestState({ label: "mcp-app-view-grants" });
   aux = createGatewayAuxHandlers(createGatewayAuxHandlerTestParams());
 });
 
@@ -364,8 +364,8 @@ afterEach(async () => {
 
 afterAll(async () => {
   await aux.stopOperatorInteractions();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.useRealTimers();
   vi.restoreAllMocks();

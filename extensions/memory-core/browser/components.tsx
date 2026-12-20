@@ -3,7 +3,7 @@ import { Portal, type JSX } from "@solidjs/web";
 import type {
   ControlUiComponentHandle,
   ControlUiSettingsComponents,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { createEffect, getOwner, onSettled, runWithOwner } from "solid-js";
 
 type Section = Parameters<ControlUiSettingsComponents["mountSection"]>[1];

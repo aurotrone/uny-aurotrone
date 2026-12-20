@@ -8,7 +8,7 @@ const SCRIPT = "scripts/ci-hydrate-live-auth.sh";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function hydrate(env: NodeJS.ProcessEnv) {
-  const root = tempDirs.make("o-live-auth-");
+  const root = tempDirs.make("aurotrone-live-auth-");
   const profile = join(root, "live.profile");
   const githubEnv = join(root, "github.env");
   const result = spawnSync("/bin/bash", [SCRIPT, profile], {

@@ -3,14 +3,14 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { registerLiveSqliteSnapshotOwner } from "../infra/sqlite-live-snapshot.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
 
-function createOStateSnapshotOwnerRegistry() {
+function createAurotroneStateSnapshotOwnerRegistry() {
   const releases = new WeakMap<DatabaseSync, () => void>();
   return {
     register(
-      database: OStateDatabase,
-      getCurrent: () => OStateDatabase | undefined,
+      database: AurotroneStateDatabase,
+      getCurrent: () => AurotroneStateDatabase | undefined,
     ): void {
       if (isPostgresSqlConnection(database.db)) {
         return;
@@ -38,7 +38,7 @@ function createOStateSnapshotOwnerRegistry() {
   };
 }
 
-export const AurotroneStateSnapshotOwners = resolveGlobalSingleton(
-  Symbol.for("o.stateSnapshotOwners"),
-  createOStateSnapshotOwnerRegistry,
+export const openAuroStateSnapshotOwners = resolveGlobalSingleton(
+  Symbol.for("aurotrone.stateSnapshotOwners"),
+  createAurotroneStateSnapshotOwnerRegistry,
 );

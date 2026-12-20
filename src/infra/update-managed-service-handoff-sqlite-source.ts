@@ -18,7 +18,7 @@ export const MANAGED_HANDOFF_SQLITE_SOURCE = String.raw`function assertStateData
     if (ownsDatabase) {
       db.exec("PRAGMA query_only = ON; PRAGMA trusted_schema = OFF;");
     }
-    assertOStateWriteAllowed({ database: db, databasePath: params.stateDatabasePath });
+    assertAurotroneStateWriteAllowed({ database: db, databasePath: params.stateDatabasePath });
   } finally {
     if (ownsDatabase) {
       db.close();

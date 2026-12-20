@@ -1,5 +1,5 @@
 import type { ExpressionBuilder } from "kysely";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
 import { jsonNativeFieldsValid, jsonPathValue } from "../database-engine/json-values.js";
 import { emptyOutboundDeliveryQueueAdmission } from "../delivery-queue-cache.js";
 import {
@@ -27,7 +27,7 @@ import type { OutboundDeliveryStorageEntry } from "./delivery-queue-storage.type
 import type { QueuedDelivery } from "./delivery-queue-types.js";
 
 export function restoreDeliveryAttemptBeforeDispatchInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   entry: QueuedDelivery,
   reservedAttemptCount: number,
   claimedAttemptId?: string,
@@ -72,7 +72,7 @@ export function restoreDeliveryAttemptBeforeDispatchInDatabase(
 }
 
 export function loadOutboundDeliveryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   id: string,
   mode: DeliveryQueueReadMode,
 ): QueuedDelivery | null {
@@ -96,7 +96,7 @@ type OutboundDeliveryBatchReadInput = {
 type OutboundDeliveryReadInput = { id?: string; mode: "pending" | "unfinished" };
 
 function matchesSessionGeneration(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   sessionGeneration: OutboundDeliverySessionGeneration,
 ) {
   return (eb: ExpressionBuilder<DeliveryQueueDatabase, "delivery_queue_entries">) => {
@@ -116,20 +116,20 @@ function matchesSessionGeneration(
 }
 
 export function readOutboundDeliveriesInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   input: OutboundDeliveryIdsReadInput,
 ): OutboundDeliveryId[];
 export function readOutboundDeliveriesInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   input: OutboundDeliveryBatchReadInput,
 ): OutboundDeliveryStorageEntry[];
 export function readOutboundDeliveriesInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   input: OutboundDeliveryReadInput,
 ): OutboundDeliveryStorageEntry[];
 
 export function readOutboundDeliveriesInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   input: OutboundDeliveryIdsReadInput | OutboundDeliveryBatchReadInput | OutboundDeliveryReadInput,
 ): OutboundDeliveryId[] | OutboundDeliveryStorageEntry[] {
   const base = deliveryQueueEntriesQuery(database, OUTBOUND_EXECUTABLE_QUEUE_NAMES, input.mode);

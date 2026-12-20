@@ -1,5 +1,5 @@
 import { ChannelType } from "discord-api-types/v10";
-import { withFetchPreconnect } from "o/plugin-sdk/test-env";
+import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { resolveDiscordChannelAllowlist } from "./resolve-channels.js";
 import { jsonResponse, urlToString } from "./test-http-helpers.js";

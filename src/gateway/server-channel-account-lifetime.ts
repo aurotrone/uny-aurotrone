@@ -2,7 +2,7 @@ import { resolveChannelAccount } from "../channels/account-resolution.js";
 import type { ChannelGatewayContextV2 } from "../channels/plugins/types.adapters.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import type { ChannelAccountSnapshot, ChannelId } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import type { SubsystemLogger } from "../logging/subsystem.js";
 import {
@@ -130,7 +130,7 @@ export async function runChannelAccountStop(params: {
     plugin: ChannelPlugin;
     gateway: NonNullable<ChannelPlugin["gateway"]>;
     stopAccount: NonNullable<NonNullable<ChannelPlugin["gateway"]>["stopAccount"]>;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
   };
   createFallbackContext: (

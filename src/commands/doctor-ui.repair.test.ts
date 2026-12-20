@@ -20,9 +20,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note }));
-vi.mock("../infra/o-root.js", () => ({
-  resolveOPackageRoot: vi.fn(async () => mocks.root),
-  resolveOPackageRootSync: vi.fn(() => mocks.root),
+vi.mock("../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRoot: vi.fn(async () => mocks.root),
+  resolveAurotronePackageRootSync: vi.fn(() => mocks.root),
 }));
 vi.mock("../process/exec.js", () => ({ runCommandWithTimeout: mocks.runCommandWithTimeout }));
 vi.mock("../version.js", async (importOriginal) => ({
@@ -50,7 +50,7 @@ async function writeIndex(html: string) {
 beforeEach(async () => {
   vi.clearAllMocks();
   prompter = createDoctorPrompterFixture(true);
-  mocks.root = await fs.realpath(tempRoots.make("o-doctor-ui-repair-"));
+  mocks.root = await fs.realpath(tempRoots.make("aurotrone-doctor-ui-repair-"));
   await fs.mkdir(path.join(mocks.root, "ui"), { recursive: true });
   await fs.writeFile(path.join(mocks.root, "ui", "package.json"), "{}");
   mocks.ensureControlUiAssetsBuilt.mockImplementation(async (_runtime, opts) => {
@@ -64,13 +64,13 @@ beforeEach(async () => {
 
 it("routes missing app-owned assets to the host without package or git commands", async () => {
   await fs.writeFile(
-    path.join(mocks.root, "o-install-owner.json"),
+    path.join(mocks.root, "aurotrone-install-owner.json"),
     MACOS_APP_INSTALL_OWNER_MARKER,
   );
   await maybeRepairUiProtocolFreshness(runtime, prompter);
 
   expect(mocks.note).toHaveBeenCalledWith(
-    expect.stringContaining("Managed by O.app. Update O.app to update this Gateway."),
+    expect.stringContaining("Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway."),
     "UI",
   );
   for (const fn of [

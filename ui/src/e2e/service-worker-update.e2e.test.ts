@@ -97,7 +97,7 @@ async function readBuildCacheName(buildId: string, buildDir = outDir): Promise<s
   ) {
     throw new Error(`Staged service worker has no offline boot digest for ${buildId}`);
   }
-  return `o-control-${buildId}-${manifest.id}`;
+  return `aurotrone-control-${buildId}-${manifest.id}`;
 }
 
 async function prepareOnlineLoopback(page: Page): Promise<void> {
@@ -316,7 +316,7 @@ describe("Control UI service-worker production update E2E", () => {
     if (!useWebKit && !chromiumAvailable) {
       throw new Error(`Playwright Chromium is unavailable at ${chromiumExecutablePath}`);
     }
-    outDir = await mkdtemp(path.join(os.tmpdir(), "o-service-worker-update-"));
+    outDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-service-worker-update-"));
     const bootstrap = createControlUiMockBootstrapConfig({
       assistantAgentId: "research",
       defaultAgentId: "research",
@@ -603,7 +603,7 @@ describe("Control UI service-worker production update E2E", () => {
         );
       });
       await expect
-        .poll(() => page.evaluate(() => sessionStorage.getItem("o.terminal.actions.v1")))
+        .poll(() => page.evaluate(() => sessionStorage.getItem("aurotrone.terminal.actions.v1")))
         .toContain("terminal-after-worker-refresh");
       await page.waitForTimeout(300);
       const attachesBeforeWorkerActivation = await getTerminalAttaches();
@@ -619,7 +619,7 @@ describe("Control UI service-worker production update E2E", () => {
         .poll(async () => (await gateway.getRequests("connect")).at(-1)?.params)
         .toMatchObject({ client: { buildId: buildB } });
 
-      const terminal = page.locator("o-terminal-panel[embedded]");
+      const terminal = page.locator("aurotrone-terminal-panel[embedded]");
       await terminal.waitFor({ state: "attached" });
       await expect
         .poll(() =>
@@ -639,7 +639,7 @@ describe("Control UI service-worker production update E2E", () => {
         .toEqual({ agentId: "research", available: true, open: true });
       await expect.poll(getTerminalAttaches).toHaveLength(1);
       await expect
-        .poll(() => page.evaluate(() => sessionStorage.getItem("o.terminal.actions.v1")))
+        .poll(() => page.evaluate(() => sessionStorage.getItem("aurotrone.terminal.actions.v1")))
         .toBeNull();
       const terminalAttaches = await getTerminalAttaches();
       expect(terminalAttaches).toHaveLength(1);

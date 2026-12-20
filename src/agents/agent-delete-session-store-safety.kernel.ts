@@ -1,11 +1,11 @@
 import { resolveSessionStoreCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { inspectOAgentDatabaseOwner } from "../state/o-agent-db-owner-read.js";
-import { readRegisteredAgentDatabaseRows } from "../state/o-agent-db-registry.read.js";
+import { inspectAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-owner-read.js";
+import { readRegisteredAgentDatabaseRows } from "../state/aurotrone-agent-db-registry.read.js";
 import { assertAgentSessionStoreDeletionTargetsCurrent } from "./agent-delete-session-store-safety.targets.js";
 import type {
   AgentDeletionSessionStoreAbsentReadOperations,
@@ -16,7 +16,7 @@ import { listAgentIds } from "./agent-scope-config.js";
 
 export function findAgentSessionStoreDeletionBlocker(
   database: { db: EngineConnection; path: string } | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   env?: NodeJS.ProcessEnv,
   targets?: AgentDeletionSessionStoreTargets,
@@ -43,7 +43,7 @@ export function findAgentSessionStoreDeletionBlocker(
       env,
       registeredDatabases,
     });
-    const owner = inspectOAgentDatabaseOwner(target.path);
+    const owner = inspectAurotroneAgentDatabaseOwner(target.path);
     if (owner.status === "owned" && owner.agentId === id) {
       if (targets) {
         assertAgentSessionStoreDeletionTargetsCurrent(targets);

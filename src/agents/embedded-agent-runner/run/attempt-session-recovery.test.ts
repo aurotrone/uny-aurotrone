@@ -10,7 +10,7 @@ import { waitForSessionTranscriptIndexReconcile } from "../../../config/sessions
 import { useReconcileWorkerObserver } from "../../../config/sessions/session-transcript-reconcile.test-support.js";
 import type { SessionTranscriptReconcileWorkerMessage } from "../../../config/sessions/session-transcript-reconcile.worker.js";
 import { enqueueCommandInLane, getCommandLaneSnapshot } from "../../../process/command-queue.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
 import { isSessionFileEntry } from "../../sessions/session-file-parser.js";
 import { sessionManagerOpenTranscriptCohort } from "../../sessions/session-manager-core.js";
 import { SessionManager } from "../../sessions/session-manager.js";
@@ -31,7 +31,7 @@ async function invalidateProjection(target: Parameters<typeof resolveSqliteTrans
   assert(target.sessionId, "projection recovery requires a session ID");
   const options = toDatabaseOptions(resolveSqliteTranscriptScope(target));
   await waitForSessionTranscriptIndexReconcile(options);
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   expect(
     database.db
       .prepare("UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?")

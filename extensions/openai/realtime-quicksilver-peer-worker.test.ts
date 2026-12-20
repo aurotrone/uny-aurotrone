@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { MessageChannel, Worker } from "node:worker_threads";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { realtimeAudioTestEntrypoints } from "./realtime-audio-worker-entrypoints.test-support.js";
 import type { QuicksilverAudioWorkerEvent } from "./realtime-quicksilver-peer.runtime.js";

@@ -23,7 +23,7 @@ import {
   matchesTranscriptEvent,
 } from "../../sessions/transcript-visible-record.js";
 import { buildRunUserTurnIdempotencyKey } from "../../sessions/user-turn-transcript.metadata.js";
-import { isTranscriptOnlyOAssistantModel } from "../../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantModel } from "../../shared/transcript-only-aurotrone-assistant.js";
 import type {
   SessionTranscriptBoundedMessageTailOptions,
   SessionTranscriptBoundedMessageTailPage,
@@ -380,7 +380,7 @@ export function readSessionActorMemoryHistoryFacts(
         if (
           event?.type !== "message" ||
           message?.role !== "assistant" ||
-          isTranscriptOnlyOAssistantModel(message.provider, message.model)
+          isTranscriptOnlyAurotroneAssistantModel(message.provider, message.model)
         ) {
           continue;
         }
@@ -400,7 +400,7 @@ export function readSessionActorMemoryHistoryFacts(
       const inputKeys = new Set(query.input.runIds.map(buildRunUserTurnIdempotencyKey));
       return navigation.visibleHistory.flatMap(({ event }, index) => {
         const message = asOptionalRecord(asOptionalRecord(event)?.message);
-        const meta = asOptionalRecord(message?.["__o"]);
+        const meta = asOptionalRecord(message?.["__aurotrone"]);
         const runId = readSessionTranscriptRunId(message);
         const inputKey = message?.idempotencyKey ?? meta?.idempotencyKey;
         if (
@@ -420,7 +420,7 @@ export function readSessionActorMemoryHistoryFacts(
               role: "user" as const,
               idempotencyKey: message.idempotencyKey,
               provenance: message.provenance,
-              __o: {
+              __aurotrone: {
                 runId,
                 steerTargetRunId: meta?.steerTargetRunId,
                 idempotencyKey: meta?.idempotencyKey,

@@ -342,7 +342,7 @@ export async function writeDesktopResizeProvider(root: string, fixture: DesktopR
     type: "module",
     aurotrone: { extensions: ["./index.js"] },
   });
-  await writeJson("o.plugin.json", {
+  await writeJson("aurotrone.plugin.json", {
     id: "desktop-resize-fixture",
     activation: { onStartup: true },
     contracts: { workerProviders: ["desktop-resize-fixture", "desktop-unmanaged-fixture"] },

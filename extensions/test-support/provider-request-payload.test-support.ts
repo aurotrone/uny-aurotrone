@@ -3,7 +3,7 @@ import {
   type Context,
   type Model,
   type SimpleStreamOptions,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 
 export async function captureProviderRequestPayload(
   model: Model,

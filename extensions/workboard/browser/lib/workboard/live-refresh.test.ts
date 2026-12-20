@@ -1,7 +1,7 @@
 import "../../test/host.setup.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 // @vitest-environment node
 import { afterEach, expect, it, vi } from "vitest";
 import { waitForFast } from "../../test/wait-for.ts";

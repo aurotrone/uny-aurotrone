@@ -21,7 +21,7 @@ import "../test-helpers/load-styles.ts";
 import "../styles/hub-tabs.css";
 import "../styles/sidebar-attention-floating.css";
 import "../styles/sidebar-issues.css";
-import { readSidebarOIdAttention } from "./sidebar-attention-store.test-support.ts";
+import { readSidebarAurotroneIdAttention } from "./sidebar-attention-store.test-support.ts";
 import "./sidebar-attention.tsx";
 import { inboxMention } from "./sidebar-inbox.test-support.ts";
 import layoutCss from "../styles/layout.css?inline";
@@ -137,9 +137,9 @@ afterEach(() => {
   mountedPanels.clear();
   document.body.replaceChildren();
   document.documentElement.classList.remove(
-    "o-native-nav",
-    "o-native-macos",
-    "o-native-web-chrome",
+    "aurotrone-native-nav",
+    "aurotrone-native-macos",
+    "aurotrone-native-web-chrome",
   );
 });
 
@@ -277,13 +277,13 @@ describe.runIf("__vitest_browser__" in globalThis)("Inbox panel layout", () => {
       <nav class="macos-titlebar-controls">
         ${'<button class="topbar-icon-btn macos-titlebar-controls__button"></button>'.repeat(2)}</nav>
       <main class="content">
-        <o-sidebar-attention class="sidebar-attention--floating"></o-sidebar-attention></main>`,
+        <aurotrone-sidebar-attention class="sidebar-attention--floating"></aurotrone-sidebar-attention></main>`,
       );
       const provider = createApplicationContextProvider(panelParams([]).context);
       provider.append(shell);
       document.body.append(provider);
 
-      const attention = query(shell, "o-sidebar-attention");
+      const attention = query(shell, "aurotrone-sidebar-attention");
       const chrome = query(shell, ".shell-chrome-controls");
       const nativeChrome = query(shell, ".macos-titlebar-controls");
       nativeChrome.remove();
@@ -313,14 +313,14 @@ describe.runIf("__vitest_browser__" in globalThis)("Inbox panel layout", () => {
       inbox.setAttribute("aria-expanded", "false");
       expect(paint()).toEqual(resting);
 
-      document.documentElement.classList.add("o-native-nav");
+      document.documentElement.classList.add("aurotrone-native-nav");
       expect(bounds(attention).left).toBeGreaterThanOrEqual(8);
 
-      document.documentElement.classList.add("o-native-macos");
+      document.documentElement.classList.add("aurotrone-native-macos");
       expect(style(attention).top).toBe("52px");
 
       shell.append(nativeChrome);
-      document.documentElement.classList.add("o-native-web-chrome");
+      document.documentElement.classList.add("aurotrone-native-web-chrome");
       const expectTransparent = () =>
         expect(style(inbox)).toMatchObject({
           borderTopWidth: "0px",
@@ -489,7 +489,7 @@ it.each([
     };
     const gateway = client(
       vi.fn(async (method: string) =>
-        method === "oId.status"
+        method === "aurotroneId.status"
           ? {
               channel: "tunnel",
               owner: true,
@@ -499,7 +499,7 @@ it.each([
           : { link: { browserRequests: [request] } },
       ),
     );
-    const attention = await readSidebarOIdAttention(gateway);
+    const attention = await readSidebarAurotroneIdAttention(gateway);
     const params = panelParams(attention!.items(Date.now()));
     const opened = vi.fn();
     params.onOpen = opened;
@@ -510,7 +510,7 @@ it.each([
     expect(shell.textContent).toContain("Safari on iOS");
     expect(shell.textContent).toContain("Unverified request");
     const title = shell.querySelector<HTMLElement>(
-      '[data-attention-kind="AurotroneIdBrowserRequest"] .sidebar-issues-panel__entity',
+      '[data-attention-kind="openAuroIdBrowserRequest"] .sidebar-issues-panel__entity',
     )!;
     expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
     expect(shell.textContent).toContain("Location reported by Aurotrone ID: Example City");
@@ -520,7 +520,7 @@ it.each([
     await page.getByRole("button", { name: "Approve a new device", exact: true }).click();
     expect(opened).toHaveBeenCalledWith(
       expect.objectContaining({
-        action: expect.objectContaining({ kind: "AurotroneIdBrowserApproval", remote: true }),
+        action: expect.objectContaining({ kind: "openAuroIdBrowserApproval", remote: true }),
       }),
     );
   },

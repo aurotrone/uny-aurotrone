@@ -8,9 +8,9 @@ import {
 import * as entryReads from "../../config/sessions/session-entry-read-runtime.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
 import * as transcriptSearch from "../../config/sessions/session-transcript-search.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   disposeSessionReadContexts,
   identifiedClient,
@@ -25,10 +25,10 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["cap downgrade", "draft transition"] as const)(
   "withholds legacy search hits and page metadata after %s during final preparation",
   async (change) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const owner = ensureProfileForEmail("legacy-search-owner@example.test");
       const member = ensureProfileForEmail("legacy-search-member@example.test");
-      const config = (others: "invited" | "none"): OConfig => ({
+      const config = (others: "invited" | "none"): AurotroneConfig => ({
         agents: { entries: { main: {} } },
         gateway: {
           roles: {

@@ -1,9 +1,9 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it } from "vitest";
 import {
   createBrowserControlContext,

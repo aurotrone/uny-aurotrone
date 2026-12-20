@@ -37,7 +37,7 @@ start_missing_load_path_baseline() {
 
 capture_missing_load_path_lint() {
   local lint_exit=0
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     aurotrone doctor --lint --json --severity-min warning \
     --only core/doctor/final-config-validation \
     >"$ARTIFACT_ROOT/missing-load-path/doctor-lint.json" \
@@ -58,7 +58,7 @@ run_missing_load_path_fixture() {
       import { supportsUpgradeSurvivorScenarioAtBaseline } from "./scripts/lib/upgrade-survivor-policy.mjs";
       const version = process.argv[1];
       if (!parseReleaseVersion(version)) throw new Error("Invalid baseline release version");
-      process.stdout.write(supportsUpgradeSurvivorScenarioAtBaseline("missing-load-path", `o@${version}`)
+      process.stdout.write(supportsUpgradeSurvivorScenarioAtBaseline("missing-load-path", `aurotrone@${version}`)
         ? "supported" : "unsupported-driver");
     ' "$baseline_version")" || return "$?"
     if [ "$missing_load_path_applicability" = "unsupported-driver" ]; then
@@ -96,12 +96,12 @@ run_missing_load_path_fixture() {
 
 
         for plugin in codex discord whatsapp; do
-          phase "missing-load-path-baseline-$plugin" o_prepublish_plugin_registry_run_published \
-            o_e2e_fixture_plugin_command aurotrone -- \
+          phase "missing-load-path-baseline-$plugin" aurotrone_prepublish_plugin_registry_run_published \
+            aurotrone_e2e_fixture_plugin_command aurotrone -- \
             plugins install "@aurotrone/$plugin@$companion_version" --force || return "$?"
         done
       fi
-      phase missing-load-path-baseline-start o_prepublish_plugin_registry_run_published start_missing_load_path_baseline
+      phase missing-load-path-baseline-start aurotrone_prepublish_plugin_registry_run_published start_missing_load_path_baseline
       phase missing-load-path-baseline-ready check_gateway_probes
       phase missing-load-path-baseline-stop stop_gateway
       ;;

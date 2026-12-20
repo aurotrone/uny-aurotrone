@@ -40,7 +40,7 @@ async function createMultiSelect(overrides: MultiSelectInput = {}) {
   };
   const container = document.body.appendChild(document.createElement("div"));
   const view = mountSolid(MultiSelect, props, container);
-  const element = container.querySelector<HTMLElement>("o-multi-select")!;
+  const element = container.querySelector<HTMLElement>("aurotrone-multi-select")!;
   await waitForSolid(() => expect(element.querySelector("input")).not.toBeNull());
   return {
     element,

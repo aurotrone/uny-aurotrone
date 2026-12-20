@@ -6,7 +6,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
@@ -14,7 +14,7 @@ import {
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { getProcessSupervisor } from "../../process/supervisor/index.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { runExecProcess } from "../bash-tools.exec-runtime.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
@@ -53,7 +53,7 @@ const state = useSandboxRegistryState("sandbox-reservation-", () => {
   disposeBackend?.();
   disposeBackend = undefined;
 });
-let config: OConfig;
+let config: AurotroneConfig;
 let workspaceDir: string;
 let disposeBackend: (() => void) | undefined;
 let nextId: number;
@@ -78,7 +78,7 @@ beforeEach(() => {
     workspaceAccess: "rw",
     workspaceRoot: path.join(stateDir, "sandboxes"),
     prune: { idleHours: 0, maxAgeDays: 0 },
-  } satisfies NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["sandbox"];
+  } satisfies NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["sandbox"];
   config = { agents: { defaults: { sandbox } } };
   setRuntimeConfigSnapshot(config);
 });

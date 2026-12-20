@@ -247,7 +247,7 @@ function ChatVideoPlayerContent(
   );
 }
 
-defineSolidBridge("o-chat-video-player", ChatVideoPlayerContent, {
+defineSolidBridge("aurotrone-chat-video-player", ChatVideoPlayerContent, {
   propertyChanged: (host, key) => inputHandlers.get(host)?.(key),
   properties: {
     src: { default: "" },
@@ -269,6 +269,6 @@ defineSolidBridge("o-chat-video-player", ChatVideoPlayerContent, {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-video-player": SolidBridgeElement<ChatVideoPlayerProps>;
+    "aurotrone-chat-video-player": SolidBridgeElement<ChatVideoPlayerProps>;
   }
 }

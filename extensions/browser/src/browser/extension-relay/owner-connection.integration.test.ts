@@ -1,7 +1,7 @@
 import { once } from "node:events";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import type { RawData, WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import type { RawData, WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createBrowserControlContext,

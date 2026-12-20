@@ -5,16 +5,16 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   getEmbeddedStandaloneRuntimeRoot,
   readStandaloneRuntimeManifest,
-  resolveOCliInvocation,
+  resolveAurotroneCliInvocation,
 } from "../../cli-invocation.mjs";
 import { isBunRuntime } from "../daemon/runtime-binary.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "./runtime-process-url.js";
 import { resolveRuntimeArgs, runtimeNeedsTypeScriptLoader } from "./runtime-worker-url.js";
 import { tryProcessCwd } from "./safe-cwd.js";
 
 const requireFromHere = createRequire(import.meta.url);
-const AUROTRONE_CLI_ENTRY_BASENAMES = new Set(["aurotrone", "o.mjs"]);
+const AUROTRONE_CLI_ENTRY_BASENAMES = new Set(["aurotrone", "aurotrone.mjs"]);
 const AUROTRONE_PACKAGE_ENTRY_PATHS = new Set([
   path.join("dist", "entry.js"),
   path.join("dist", "entry.mjs"),
@@ -23,7 +23,7 @@ const AUROTRONE_PACKAGE_ENTRY_PATHS = new Set([
   path.join("src", "entry.ts"),
 ]);
 
-export function filterOChildExecArgv(
+export function filterAurotroneChildExecArgv(
   execArgv: readonly string[],
   sourceRoot?: string,
 ): string[] {
@@ -64,7 +64,7 @@ function buildPackageRootCliArgs(packageRoot: string, execPath: string): string[
   ];
 }
 
-export function resolveOCliEntryPath(argv1: string | undefined): string | undefined {
+export function resolveAurotroneCliEntryPath(argv1: string | undefined): string | undefined {
   const entry = argv1?.trim();
   if (!entry) {
     return entry;
@@ -76,7 +76,7 @@ export function resolveOCliEntryPath(argv1: string | undefined): string | undefi
   }
 }
 
-export function resolveCurrentOCliInvocation(
+export function resolveCurrentAurotroneCliInvocation(
   args: readonly string[],
   options: {
     moduleUrl?: string;
@@ -94,15 +94,15 @@ export function resolveCurrentOCliInvocation(
     embeddedRoot ??
     (manifest ? path.resolve(path.dirname(execPath), manifest.runtime.path) : undefined);
   if (standaloneRoot) {
-    return { ...resolveOCliInvocation({ execPath, args }), cwd: standaloneRoot };
+    return { ...resolveAurotroneCliInvocation({ execPath, args }), cwd: standaloneRoot };
   }
 
-  const entry = resolveOCliEntryPath(process.argv[1]);
+  const entry = resolveAurotroneCliEntryPath(process.argv[1]);
   const cwd = tryProcessCwd();
-  const entryPackageRoot = entry ? resolveOPackageRootSync({ argv1: entry }) : null;
+  const entryPackageRoot = entry ? resolveAurotronePackageRootSync({ argv1: entry }) : null;
   const packageRoot =
     entryPackageRoot ??
-    resolveOPackageRootSync({
+    resolveAurotronePackageRootSync({
       argv1: entry,
       cwd,
       moduleUrl: options.moduleUrl ?? import.meta.url,
@@ -123,7 +123,7 @@ export function resolveCurrentOCliInvocation(
       : undefined;
   const cliArgs = currentEntry
     ? [
-        ...filterOChildExecArgv(
+        ...filterAurotroneChildExecArgv(
           process.execArgv,
           currentEntry === sourceEntry ? (packageRoot ?? undefined) : undefined,
         ),
@@ -139,7 +139,7 @@ export function resolveCurrentOCliInvocation(
       ? { TSX_TSCONFIG_PATH: path.join(packageRoot, "tsconfig.json") }
       : undefined;
   return {
-    ...resolveOCliInvocation({
+    ...resolveAurotroneCliInvocation({
       execPath,
       entryPath: cliArgs.at(-1),
       execArgv: cliArgs.slice(0, -1),

@@ -7,7 +7,7 @@ import {
 } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
 import type { SubagentRunRecord } from "../agents/subagents/registry/subagent-registry.types.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { useMcpCollectorRegistry } from "./mcp-http.collector-registry.test-support.js";
 import { resolveMcpLoopbackScopedTools } from "./mcp-http.runtime.js";
 import { resolveGatewayScopedTools } from "./tool-resolution.js";
@@ -24,12 +24,12 @@ const schema = {
   additionalProperties: false,
 };
 
-const buildConfig = (tools?: OConfig["tools"]): OConfig =>
+const buildConfig = (tools?: AurotroneConfig["tools"]): AurotroneConfig =>
   ({
     plugins: { enabled: false },
     agents: { entries: { main: {} } },
     tools: { swarm: true, ...tools },
-  }) as OConfig;
+  }) as AurotroneConfig;
 
 const admittedRunIdBySessionKey: Record<string, string> = {
   [collectorSessionKey]: runId,

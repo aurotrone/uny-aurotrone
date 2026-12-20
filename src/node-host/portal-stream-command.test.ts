@@ -59,8 +59,8 @@ it.each([
 it.for([
   ["127.0.0.1", ""],
   ["::1", ""],
-  ["127.0.0.1", "/o-gw"],
-  ["127.0.0.1", "/o-gw/"],
+  ["127.0.0.1", "/aurotrone-gw"],
+  ["127.0.0.1", "/aurotrone-gw/"],
 ] as const)(
   "attaches %s loopback through Gateway context %j and closes on cancellation",
   async ([host, contextPath], { skip }) => {

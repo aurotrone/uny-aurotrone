@@ -10,7 +10,7 @@ import {
 import type { AutomaticCleanupInput } from "../infra/update-automatic-cleanup.worker.js";
 import type { UpdateStepResult } from "../infra/update-step-result.js";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 const pending = new Map<string, Promise<unknown>>();
 
@@ -20,7 +20,7 @@ function runGatewayRecoveryCleanup<T>(
   assertCallerCurrent: () => void,
   settle?: (work: Promise<T>, assertCurrent: () => void) => Promise<T>,
 ): Promise<T> {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const previous = pending.get(databasePath);
   const operation = captureStateDatabaseAccess(databasePath).then((access) => {
     const owner = access.processOwner;

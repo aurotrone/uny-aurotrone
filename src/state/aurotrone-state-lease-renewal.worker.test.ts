@@ -6,7 +6,7 @@ import {
   createStateLeaseRenewalScheduler,
   type StateLeaseRenewal as Renewal,
   type StateLeaseRenewalOutcome,
-} from "./o-state-lease-renewal.worker.js";
+} from "./aurotrone-state-lease-renewal.worker.js";
 
 const schema = `CREATE TABLE state_leases (
   scope TEXT NOT NULL, lease_key TEXT NOT NULL, owner TEXT NOT NULL,

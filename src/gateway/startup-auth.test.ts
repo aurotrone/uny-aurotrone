@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { REDACTED_SENTINEL } from "../config/redact-sentinel.js";
 import { getConfigResolutionFacts, setConfigResolutionFacts } from "../config/resolution-facts.js";
 import { applyGatewayAuthOverridesForStartupPreflight } from "./server-startup-config-helpers.js";
@@ -7,7 +7,7 @@ import { ensureGatewayStartupAuth } from "./startup-auth.js";
 
 const WEAK_TOKEN = "change-me-to-a-long-random-token";
 const mocks = vi.hoisted(() => ({
-  replaceConfigFile: vi.fn(async (_params: { nextConfig: OConfig }) => {}),
+  replaceConfigFile: vi.fn(async (_params: { nextConfig: AurotroneConfig }) => {}),
 }));
 vi.mock("../config/mutate.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/mutate.js")>()),
@@ -16,11 +16,11 @@ vi.mock("../config/mutate.js", async (importOriginal) => ({
 
 type StartupInput = Parameters<typeof ensureGatewayStartupAuth>[0];
 type StartupResult = Awaited<ReturnType<typeof ensureGatewayStartupAuth>>;
-type Auth = NonNullable<NonNullable<OConfig["gateway"]>["auth"]>;
+type Auth = NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>;
 const secretRef = (id: string) => ({ source: "env" as const, provider: "default", id });
-const authConfig = (auth: Auth): OConfig => ({ gateway: { auth } });
+const authConfig = (auth: Auth): AurotroneConfig => ({ gateway: { auth } });
 const authInput = (auth: Auth): StartupInput => ({ cfg: authConfig(auth) });
-const refConfig = (auth: Auth): OConfig => ({
+const refConfig = (auth: Auth): AurotroneConfig => ({
   ...authConfig(auth),
   secrets: { providers: { default: { source: "env" } } },
 });

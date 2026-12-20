@@ -1,6 +1,6 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalStringifiedId } from "o/plugin-sdk/string-coerce-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalStringifiedId } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ChannelType, Message } from "../internal/discord.js";
 import { resolveDiscordChannelInfoSafe } from "./channel-access.js";
 import {

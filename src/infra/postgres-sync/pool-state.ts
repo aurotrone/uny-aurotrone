@@ -19,7 +19,7 @@ type PoolState = {
 
 const inherited: { postgresPool?: PostgresPoolEndpoints } | null = workerData;
 export const postgresPoolState = resolveGlobalSingleton<PoolState>(
-  Symbol.for("o.postgresIoPool"),
+  Symbol.for("aurotrone.postgresIoPool"),
   () => ({
     endpoints: inherited?.postgresPool,
     workers: undefined,

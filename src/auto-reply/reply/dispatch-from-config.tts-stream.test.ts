@@ -228,7 +228,7 @@ describe("source completion", () => {
             "../../config/sessions/session-accessor.js",
           )
         : undefined;
-      const storePath = path.join(tempDirs.make("o-source-completion-"), "sessions.json");
+      const storePath = path.join(tempDirs.make("aurotrone-source-completion-"), "sessions.json");
       const preparedScope = actualSessions
         ? { storePath, sessionKey: "agent:main:discord:direct:source-completion" }
         : undefined;

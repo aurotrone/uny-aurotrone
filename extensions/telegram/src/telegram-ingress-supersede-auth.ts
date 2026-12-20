@@ -1,6 +1,6 @@
 import type { Message } from "grammy/types";
-import { resolveChannelGroupPolicy } from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveChannelGroupPolicy } from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveTelegramDmAllow } from "./access-groups.js";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import {
@@ -70,7 +70,7 @@ export function isTelegramAmbientSpooledUpdate(update: unknown): boolean {
 }
 
 export type TelegramSupersedeAuthContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   botUsername?: string;
 };

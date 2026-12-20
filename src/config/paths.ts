@@ -15,7 +15,7 @@ import {
 } from "../infra/home-dir.js";
 import { parseTcpPort } from "../infra/tcp-port.js";
 import { resolveNewStateDir, resolveStateDir } from "./state-dir.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 export { resolveLegacyStateDirs, resolveNewStateDir, resolveStateDir } from "./state-dir.js";
 
 export function resolveIsNixMode(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -139,9 +139,9 @@ export function allowsProcessHomeSessionScan(
 
 export function normalizeStateDirEnv(env: NodeJS.ProcessEnv = process.env): void {
   const effectiveHomedir = () => resolveRequiredHomeDir(env, envHomedir(env));
-  const oOverride = env.AUROTRONE_STATE_DIR?.trim();
-  if (oOverride) {
-    env.AUROTRONE_STATE_DIR = resolveUserPath(oOverride, env, effectiveHomedir);
+  const aurotroneOverride = env.AUROTRONE_STATE_DIR?.trim();
+  if (aurotroneOverride) {
+    env.AUROTRONE_STATE_DIR = resolveUserPath(aurotroneOverride, env, effectiveHomedir);
   }
 }
 
@@ -242,7 +242,7 @@ export function resolveGatewayLockDirForCanonicalStateDir(
   stateDir: string,
   uid: number | undefined = typeof process.getuid === "function" ? process.getuid() : undefined,
 ): string {
-  const suffix = uid != null ? `o-${uid}` : "aurotrone";
+  const suffix = uid != null ? `aurotrone-${uid}` : "aurotrone";
   return path.join(stateDir, "tmp", suffix);
 }
 
@@ -288,7 +288,7 @@ export function parseGatewayPortEnvValue(raw: string | undefined): number | null
 }
 
 export function resolveGatewayPort(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): number {
   const envPort = parseGatewayPortEnvValue(env.AUROTRONE_GATEWAY_PORT);

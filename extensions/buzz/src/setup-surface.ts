@@ -1,13 +1,13 @@
 import { isIP } from "node:net";
 import { generateSecretKey, nip19 } from "nostr-tools";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   patchTopLevelChannelConfigSection,
   promptAccountId,
   runSingleChannelSecretStep,
   type ChannelSetupWizardAdapter,
   type SecretInput,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import { listBuzzAccountIds, resolveBuzzAccountConfig } from "./account-config.js";
 import { waitForBuzzRoomAccess } from "./room-access-wait.js";
 import { discoverBuzzRooms, type BuzzDiscoveredRoom } from "./room-discovery.js";
@@ -41,13 +41,13 @@ function isRemoteInsecureRelayUrl(value: string): boolean {
 }
 
 async function resolveSetupCredential(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   field: "privateKey" | "authTag";
 }): Promise<string | undefined> {
   const { config, configPath, allowEnv } = resolveBuzzAccountConfig(params);
   const { resolveConfiguredSecretInputWithFallback } =
-    await import("o/plugin-sdk/secret-input-runtime");
+    await import("aurotrone/plugin-sdk/secret-input-runtime");
   const resolved = await resolveConfiguredSecretInputWithFallback({
     config: params.cfg,
     env: process.env,
@@ -240,7 +240,7 @@ export const buzzSetupWizard: ChannelSetupWizardAdapter = {
           "Aurotrone is waiting for Buzz to confirm the Bot role automatically.",
           "Local `just dev` needs no separate community-member step.",
           `Closed relay only: first run buzz-admin add-member --pubkey ${publicKey} --role member.`,
-          "Never paste that human private key into O.",
+          "Never paste that human private key into Aurotrone.",
         ].join("\n"),
         "Buzz room access required",
       );

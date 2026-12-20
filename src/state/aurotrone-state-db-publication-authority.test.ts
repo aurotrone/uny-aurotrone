@@ -8,31 +8,31 @@ import { resolveGatewayStateOwnerPath } from "../infra/gateway-state-owner.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
   expectRow,
   expectRows,
   readRow,
   readRows,
-} from "./o-state-db-fixtures.test-support.js";
+} from "./aurotrone-state-db-fixtures.test-support.js";
 import {
   ensureGitHubPublicationSchema,
   ensureGitHubPublicationSessionLifecycleSchema,
   ensureRepositoryGitHubPublicationSchema,
-} from "./o-state-db-schema-additive.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-state-db-schema-additive.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseForTest,
-  detectOStateDatabaseSchemaMigrations,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  detectAurotroneStateDatabaseSchemaMigrations,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const authorityTables = [
@@ -41,7 +41,7 @@ const authorityTables = [
 ] as const;
 const migrationPaths = ["runtime open", "doctor repair"] as const;
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 function readSnapshot(db: EngineConnection) {
   return {
@@ -65,9 +65,9 @@ function readSnapshot(db: EngineConnection) {
 
 function createV17PublicationState(options: { populated?: boolean; deferred?: boolean } = {}) {
   const databaseOptions = {
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("o-publication-v17-") },
+    env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-publication-v17-") },
   };
-  const initial = openOStateDatabase(databaseOptions);
+  const initial = openAurotroneStateDatabase(databaseOptions);
   if (options.deferred) {
     createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, databaseOptions);
   }
@@ -77,7 +77,7 @@ function createV17PublicationState(options: { populated?: boolean; deferred?: bo
     ensureRepositoryGitHubPublicationSchema(initial.db);
   }
   const databasePath = initial.path;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   using legacy = openNodeSqliteDatabase(databasePath);
   restorePreTemplateStateIdentifiersForTest(legacy);
   addPreCutoverClientCredentialTablesForTest(legacy);
@@ -152,8 +152,8 @@ describe("GitHub publication requester authority schema migration", () => {
       fs.rmSync(projectionPath);
     }
     expect(loadOrCreateDeviceIdentity(options).deviceId).toMatch(/^[a-f0-9]{64}$/u);
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    const migrated = openOStateDatabase(options);
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    const migrated = openAurotroneStateDatabase(options);
     expectRow(migrated.db, "PRAGMA user_version", {
       user_version: AUROTRONE_STATE_SCHEMA_VERSION,
     });
@@ -168,7 +168,7 @@ describe("GitHub publication requester authority schema migration", () => {
     "preserves receipts and unknown requesters through captured $via (deferred: $deferred)",
     async ({ via, deferred }) => {
       const { options, databasePath, before } = createV17PublicationState({ deferred });
-      expect(detectOStateDatabaseSchemaMigrations(options)).toContainEqual({
+      expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toContainEqual({
         kind: "github-publication-requester-authority-v18",
         path: databasePath,
       });
@@ -176,13 +176,13 @@ describe("GitHub publication requester authority schema migration", () => {
         expect(
           (
             await withStateMigrationBackupForTest(options, () =>
-              repairOStateDatabaseSchema(options),
+              repairAurotroneStateDatabaseSchema(options),
             )
           ).warnings,
         ).toEqual([]);
       }
-      await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-      const { db } = openOStateDatabase(options);
+      await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+      const { db } = openAurotroneStateDatabase(options);
       expect(readSnapshot(db).receipts).toEqual(
         Object.fromEntries(
           Object.entries(before.receipts).map(([table, rows]) => [
@@ -211,8 +211,8 @@ describe("GitHub publication requester authority schema migration", () => {
       expectRows(db, "PRAGMA foreign_key_check", []);
       expectRow(db, "PRAGMA integrity_check", { integrity_check: "ok" });
       const after = readSnapshot(db);
-      closeOStateDatabaseForTest();
-      expect(readSnapshot(openOStateDatabase(options).db)).toEqual(after);
+      closeAurotroneStateDatabaseForTest();
+      expect(readSnapshot(openAurotroneStateDatabase(options).db)).toEqual(after);
     },
   );
 
@@ -227,12 +227,12 @@ describe("GitHub publication requester authority schema migration", () => {
       legacy.close();
       if (via === "runtime open") {
         await expect(
-          withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+          withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
         ).rejects.toThrow(/publication authority migration rollback/);
       } else {
         expect(
           await withStateMigrationBackupForTest(options, () =>
-            repairOStateDatabaseSchema(options),
+            repairAurotroneStateDatabaseSchema(options),
           ),
         ).toEqual({
           changes: [],
@@ -246,8 +246,8 @@ describe("GitHub publication requester authority schema migration", () => {
 
   it("keeps unused tables absent and creates the new columns only with their first write", async () => {
     const { options } = createV17PublicationState({ populated: false });
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    const { db } = openOStateDatabase(options);
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    const { db } = openAurotroneStateDatabase(options);
     const ensureTables = () => {
       ensureGitHubPublicationSessionLifecycleSchema(db);
       ensureRepositoryGitHubPublicationSchema(db);
@@ -255,13 +255,13 @@ describe("GitHub publication requester authority schema migration", () => {
     const hasTables = () => authorityTables.map((table) => tableExists(db, table));
     expect(hasTables()).toEqual([false, false]);
     expect(() =>
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         ensureTables();
         throw new Error("admission refused");
       }, options),
     ).toThrow("admission refused");
     expect(hasTables()).toEqual([false, false]);
-    runOStateWriteTransaction(ensureTables, options);
+    runAurotroneStateWriteTransaction(ensureTables, options);
     for (const table of authorityTables) {
       expect(db.prepare(`PRAGMA table_info(${table})`).all()).toContainEqual(
         expect.objectContaining({

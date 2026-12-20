@@ -1,6 +1,6 @@
-import { definePluginEntry, type OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
-export function registerCodexCliMetadata(api: OPluginApi): void {
+export function registerCodexCliMetadata(api: AurotronePluginApi): void {
   api.registerCli(
     async ({ program }) => {
       const { registerCodexSessionCli } = await import("./src/session-cli.js");

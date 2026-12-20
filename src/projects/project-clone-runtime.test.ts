@@ -56,7 +56,7 @@ const brokenGraph = {
 };
 const capture = (pending: Promise<unknown>) => pending.catch((error: unknown) => error);
 const mockGit = () => vi.spyOn(processExec, "runCommandWithTimeout");
-const targetPath = () => path.join(dirs.make("o-clone-"), "checkout");
+const targetPath = () => path.join(dirs.make("aurotrone-clone-"), "checkout");
 const clone = (target: string, requiredCommit?: string) =>
   cloneProjectCheckout({ url: projectUrl, target, requiredCommit });
 const expectFile = (file: string, content: string) =>
@@ -76,7 +76,7 @@ function uncertainFailure() {
 }
 
 async function localCheckout(prepare = true) {
-  const root = dirs.make("o-clone-fixture-");
+  const root = dirs.make("aurotrone-clone-fixture-");
   const source = path.join(root, "source");
   const target = path.join(root, "checkout");
   const git = promisify(execFile);
@@ -364,7 +364,7 @@ it.each(["probe", "fetch", "repair", "uncertain", "auth"] as const)(
 it.each(["fetch", "repair", "inventory", "success", "auth failure", "cleanup failure"] as const)(
   "retains or cleans refresh staging after %s",
   async (phase) => {
-    const root = dirs.make("o-refresh-cleanup-");
+    const root = dirs.make("aurotrone-refresh-cleanup-");
     const target = path.join(root, "checkout");
     const objects = path.join(root, "objects");
     await fs.mkdir(target);
@@ -457,7 +457,7 @@ it.each(["uncertain", "present", "absent"] as const)(
     const stdout = outcome === "absent" ? "" : `${pinnedCommit}\trefs/heads/main\n`;
     mockGit().mockResolvedValue(gitOutput(stdout, outcome === "uncertain"));
     const observed = readProjectCheckoutRemoteHead({
-      target: dirs.make("o-head-cleanup-"),
+      target: dirs.make("aurotrone-head-cleanup-"),
       url: projectUrl,
       branch: "main",
     });
@@ -473,7 +473,7 @@ it.each(["uncertain", "present", "absent"] as const)(
 it.each(["success", "revoked", "uncertain"] as const)(
   "publishes repaired history only after admitted fetch completes (%s)",
   async (outcome) => {
-    const target = dirs.make("o-unshallow-");
+    const target = dirs.make("aurotrone-unshallow-");
     const objects = path.join(target, ".git", "objects");
     const shallow = path.join(target, ".git", "shallow");
     await fs.mkdir(objects, { recursive: true });

@@ -2,8 +2,8 @@ import { createServer } from "node:http";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { installPrivateUpdateHandoffStore } from "../../test/helpers/private-update-handoff-store.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { wrapRunWithTestPreparedAdmission } from "./admitted-run-context.test-support.js";
 import { disposeAllSessionMcpRuntimes } from "./agent-bundle-mcp-manager-api.js";
@@ -49,7 +49,7 @@ it.each([
 ] as const)(
   "scopes %s failures to their owner across sessions",
   async (_label, status, code, message, disabled, reason) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "aurorouter-failover",
         env: { AUROROUTER_API_KEY: undefined, OPENAI_API_KEY: undefined },
@@ -99,7 +99,7 @@ it.each([
         try {
           const model = "aurorouter/anthropic/claude-fixture";
           const fallback = "aurorouter/openai/gpt-fixture";
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             agents: {
               entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
               defaults: {

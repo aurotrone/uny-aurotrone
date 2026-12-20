@@ -11,22 +11,22 @@ import {
 import { SESSION_TRANSCRIPT_FOREGROUND_WORKERS } from "../../infra/worker-pool-sizing.js";
 import { loadCombinedSessionStoreForGateway as loadSdkStore } from "../../plugin-sdk/session-transcript-hit.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-} from "../../state/o-agent-db-lifecycle.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../state/aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   beginAgentDeletionJournal,
   removeAgentDeletionJournal,
 } from "../../test-utils/agent-deletion-journal.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import * as configEnv from "../config-env-vars.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { loadCombinedSessionStoreForGatewayCoreAsync as loadCombinedStoreAsync } from "./combined-store-gateway-read.js";
 import { loadCombinedSessionStoreForGatewayCore as loadCombinedStore } from "./combined-store-gateway.native.js";
 import { upsertSessionEntryCore } from "./session-accessor.entry.js";
@@ -59,7 +59,7 @@ function seed(
     { sessionId, updatedAt: 1, ...fields },
   );
 }
-function fleet(agentIds = ["main"], session?: OConfig["session"]): OConfig {
+function fleet(agentIds = ["main"], session?: AurotroneConfig["session"]): AurotroneConfig {
   return { agents: { entries: Object.fromEntries(agentIds.map((id) => [id, {}])) }, session };
 }
 function seedAgents(
@@ -76,7 +76,7 @@ function selection(
   sessionId: string,
   key = `agent:${agentId}:main`,
 ): UsageSessionSelection {
-  const storePath = resolveOAgentSqlitePath({ agentId });
+  const storePath = resolveAurotroneAgentSqlitePath({ agentId });
   return {
     agentId,
     key,
@@ -229,7 +229,7 @@ it("sends only the captured state root for physical path observations", async ({
 
 it("keeps incognito inventory qualification with the captured state root", async ({ state }) => {
   const env = { HOME: state.statePath("captured-home"), AUROTRONE_PROFILE: "inventory" };
-  const store = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+  const store = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
   const inventory = captureSessionStoreTargetInventory(fleet(["main"], { store }), ["main"], env);
   expect(inventory.env.AUROTRONE_STATE_DIR).toBe(path.join(env.HOME, ".aurotrone-inventory"));
   for (const request of [
@@ -246,7 +246,7 @@ it("keeps discovery payloads bounded by routing config while preserving shared A
   state,
 }) => {
   const storePath = state.statePath("shared.sqlite");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: {}, ops: {} },
@@ -272,7 +272,7 @@ it("keeps discovery payloads bounded by routing config while preserving shared A
       },
     },
   };
-  openOAgentDatabase({ agentId: "main", path: storePath });
+  openAurotroneAgentDatabase({ agentId: "main", path: storePath });
   seedAgents(["main", "ops", "coder"], () => ({}), storePath);
   const configBytes = new Map<string, number[]>();
   using _ = interceptReads({
@@ -339,10 +339,10 @@ it.for([
     const retiringPath =
       layout === "legacy-partitioned"
         ? resolveSqliteTargetFromSessionStorePath(storePath!, { agentId: "retiring" }).path
-        : openOAgentDatabase({ agentId: "retiring" }).path;
+        : openAurotroneAgentDatabase({ agentId: "retiring" }).path;
     const closing = createDeferred();
     const release = createDeferred();
-    const unregister = registerOAgentDatabaseAsyncResource({
+    const unregister = registerAurotroneAgentDatabaseAsyncResource({
       agentId: "retiring",
       path: retiringPath,
       revoke: closing.resolve,
@@ -358,7 +358,7 @@ it.for([
         sessionsDir: state.statePath("agents", "retiring", "sessions"),
         deleteFiles: false,
       });
-      closed = closeOAgentDatabaseByPathAsync(retiringPath, "retiring");
+      closed = closeAurotroneAgentDatabaseByPathAsync(retiringPath, "retiring");
     };
     using _ = interceptReads({
       beforeRequest: (request) => {
@@ -398,7 +398,7 @@ it.for([
 it("retains later stores while an earlier context read settles", async ({ state: _state }) => {
   const cfg = fleet(["main", "other"]);
   seedAgents(["main", "other"], (id) => ({ sessionId: `${id}-before-close` }));
-  const other = openOAgentDatabase({ agentId: "other" });
+  const other = openAurotroneAgentDatabase({ agentId: "other" });
   const selected = ["main", "other"].map((agentId) =>
     selection(agentId, `${agentId}-before-close`),
   );
@@ -417,7 +417,7 @@ it("retains later stores while an earlier context read settles", async ({ state:
           reply.value.entries.map((row) => (isRecord(row) ? row.sessionKey : undefined)),
         ).toEqual(["agent:main:main"]);
         replaced = true;
-        await closeOAgentDatabaseByPathAsync(other.path, "other");
+        await closeAurotroneAgentDatabaseByPathAsync(other.path, "other");
         seed("other", "agent:other:main", "other-successor", { updatedAt: 2 });
       }
     },
@@ -434,8 +434,8 @@ it("refuses physical context replacement even when the original file is restored
 }) => {
   const scope = { agentId: "main", sessionKey: "agent:main:physical-listing" };
   seed(scope.agentId, scope.sessionKey, "original");
-  const databasePath = resolveOAgentSqlitePath({ agentId: "main" });
-  await closeOAgentDatabasesAsync();
+  const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+  await closeAurotroneAgentDatabasesAsync();
   const replacement = state.statePath("replacement.sqlite");
   const retained = state.statePath("retained.sqlite");
   fs.copyFileSync(databasePath, replacement);
@@ -589,7 +589,7 @@ it("transfers a Windows-normalized environment through the real worker transport
   const normalized = withMockedPlatform("win32", () =>
     configEnv.cloneEnvWithPlatformSemantics({
       ...otherEnv,
-      O_State_Dir: AUROTRONE_STATE_DIR,
+      Aurotrone_State_Dir: AUROTRONE_STATE_DIR,
     }),
   );
   expect(() => structuredClone(normalized)).toThrow();
@@ -603,11 +603,11 @@ it("federates worker rows under the same physical owners and keeps incognito pro
   state,
 }) => {
   const storePath = state.statePath("shared.sqlite");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {}, ops: {} }, defaults: { sessionStore: { agentId: "main" } } },
     session: { store: storePath },
   };
-  openOAgentDatabase({ agentId: "main", path: storePath });
+  openAurotroneAgentDatabase({ agentId: "main", path: storePath });
   seedAgents(["main", "ops"], (id) => ({ spawnedCwd: `/project/${id}` }), storePath);
   const key = "agent:main:dashboard:incognito-list";
   const read = () => loadCombinedStoreAsync(cfg, { configuredAgentsOnly: true });
@@ -644,7 +644,7 @@ it("federates worker rows under the same physical owners and keeps incognito pro
   ).toBeUndefined();
   memorySessionActorOwners.closeDatabase({
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
   });
   expect((await read()).store[key]).toBeUndefined();
   seed("ops", "agent:ops:new", "new-session", { updatedAt: 2 }, storePath);
@@ -653,13 +653,13 @@ it("federates worker rows under the same physical owners and keeps incognito pro
       sessionId: "new-session",
     });
   });
-  const missingPath = resolveOAgentSqlitePath({ agentId: "missing" });
+  const missingPath = resolveAurotroneAgentSqlitePath({ agentId: "missing" });
   expect((await loadCombinedStoreAsync(cfg, { agentId: "missing" })).store).toEqual({});
   expect(fs.existsSync(missingPath)).toBe(false);
 });
 
 it("rejects collisions for transcript aliases discovered in another store", async ({ state }) => {
-  const primary = resolveOAgentSqlitePath({ agentId: "main" });
+  const primary = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   const secondary = state.statePath("main.sqlite");
   const cfg = fleet(["main"], { store: state.statePath("{agentId}.sqlite") });
   const anchor = "agent:main:anchor";

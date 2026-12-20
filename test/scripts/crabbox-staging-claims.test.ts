@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 function fixture() {
-  const root = makeTempDir(temporary, "o-staging-claims-");
+  const root = makeTempDir(temporary, "aurotrone-staging-claims-");
   const source = join(root, "source");
   mkdirSync(source);
   const env = { XDG_STATE_HOME: resolve(root, "state"), HOME: root };

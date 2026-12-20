@@ -46,7 +46,7 @@ function findApprovalRunId(gateway: QaGatewayChild, approvalId: string): string 
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {
@@ -79,7 +79,7 @@ function assertNoGenericApprovalDuplicate(gateway: QaGatewayChild): void {
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {
@@ -111,7 +111,7 @@ function readApprovalToolCallRef(gateway: QaGatewayChild, approvalId: string): s
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {

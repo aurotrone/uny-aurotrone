@@ -172,7 +172,7 @@ matching `^[a-z0-9]+(?:-[a-z0-9]+)*$`. Only `surface: "tab"` accepts it, and it
 cannot be combined with `placement: "route:<pluginId>"`. Registration rejects
 duplicate slugs from another active plugin (the first registration wins) and
 Gateway-owned names: `api`, `plugins`, `plugin`, `focus`, `approve`, `ask`, `share`,
-`j`, `v1`, `ui`, `mcp-app-sandbox`, `__o__`, `__o`, `sessions`,
+`j`, `v1`, `ui`, `mcp-app-sandbox`, `__aurotrone__`, `__aurotrone`, `sessions`,
 `agent`, `agents`, and check names `health`, `healthz`, `ready`, `readyz`, `startup`,
 and `startupz`.
 
@@ -214,7 +214,7 @@ after a user click:
 
 ```typescript
 window.parent.postMessage(
-  { type: "o-plugin-session-open", sessionKey: "agent:writer:project-review" },
+  { type: "aurotrone-plugin-session-open", sessionKey: "agent:writer:project-review" },
   window.location.origin,
 );
 ```
@@ -227,7 +227,7 @@ authenticated descriptor, connection, and frame-grant lifetime before using
 normal session navigation. This message grants no session access, accepts no
 arbitrary URL, and returns no credentials or session content. Standalone pages
 should retain an ordinary Control UI link as their non-embedded path. Use
-`buildControlUiSessionPath` from `o/plugin-sdk/session-discussion` to build
+`buildControlUiSessionPath` from `aurotrone/plugin-sdk/session-discussion` to build
 that path. For stored sessions, await `prepareStoredSessionControlUiPathResolver()`
 once, then use its synchronous resolver with the current config at disclosure. It
 returns a path only when normal read routing preserves the stored agent and key.
@@ -309,7 +309,7 @@ for pending subscription handlers within the host's bounded grace period.
 Cron scheduler. Cron owns timing and run history; the Plugin SDK only constrains
 the target session, plugin-owned naming, and cleanup.
 
-Within session extensions, `o/plugin-sdk/agent-sessions` provides the host's
+Within session extensions, `aurotrone/plugin-sdk/agent-sessions` provides the host's
 model-selection helpers. Exact provider/model IDs take precedence over case-insensitive
 matches; ambiguous references need exact provider and model IDs. Pass the provider
 separately when distinct identities share a combined reference. Human-name
@@ -383,7 +383,7 @@ embedded-runner-only extension factory registration path has been removed.
 
 ## Sandbox backends
 
-`o/plugin-sdk/sandbox` owns backend registration, remote filesystem bridges,
+`aurotrone/plugin-sdk/sandbox` owns backend registration, remote filesystem bridges,
 and remote-shell execution. Register a backend with
 `registerSandboxBackend(id, { factory, manager, resolveWorkdir })` and dispose the
 registration with the plugin lifecycle.
@@ -474,7 +474,7 @@ loader or a framed external website.
 Register read-scoped Gateway methods and a contribution descriptor:
 
 ```typescript
-import type { ControlUiLinkReaderDocument } from "o/plugin-sdk/control-ui-link-reader";
+import type { ControlUiLinkReaderDocument } from "aurotrone/plugin-sdk/control-ui-link-reader";
 
 api.registerGatewayMethod(
   "notes.read",

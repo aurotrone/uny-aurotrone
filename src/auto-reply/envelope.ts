@@ -2,7 +2,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { resolveUserTimezone } from "../agents/date-time.js";
 import { normalizeChatType } from "../channels/chat-type.js";
 import { resolveSenderLabel, type SenderLabelParams } from "../channels/sender-label.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveTimezone,
   formatUtcTimestamp,
@@ -32,7 +32,7 @@ function sanitizeEnvelopeHeaderPart(value: string): string {
   return value.replaceAll("[", "(").replaceAll("]", ")").replace(/\s+/g, " ").trim();
 }
 
-export function resolveEnvelopeFormatOptions(cfg?: OConfig): EnvelopeFormatOptions {
+export function resolveEnvelopeFormatOptions(cfg?: AurotroneConfig): EnvelopeFormatOptions {
   const defaults = cfg?.agents?.defaults;
   const configuredTimezone = normalizeOptionalString(defaults?.userTimezone);
   return {

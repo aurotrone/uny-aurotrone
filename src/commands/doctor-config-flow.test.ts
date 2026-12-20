@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
 import { clearRuntimeConfigSnapshot, readRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MediaUnderstandingModelConfig } from "../config/types.tools.js";
 import { writeChannelPairingStateSnapshot } from "../pairing/pairing-store-sqlite.test-helpers.js";
 import { buildPluginCapabilityConsentReview } from "../plugins/capability-summary.js";
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnv } from "../test-utils/env.js";
 import { noteDoctorConfigPreflightIssues } from "./doctor-config-analysis.js";
 import { warmDoctorConfigFlow } from "./doctor-config-flow-warmup.test-support.js";
@@ -292,7 +292,7 @@ describe("doctor config flow", () => {
   it.each([undefined, false, true])(
     "does not pin or overwrite collaborative steering %s during repair",
     async (value) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {} } },
         gateway: { mode: "local" },
         messages: {
@@ -318,7 +318,7 @@ describe("doctor config flow", () => {
       await withTempHome(async (home) => {
         const pluginDir = path.join(home, "config-reader");
         await fs.mkdir(pluginDir);
-        await writeFixtureJson(path.join(pluginDir, "o.plugin.json"), {
+        await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
           id: "config-reader",
           kind: "context-engine",
           configSchema: { type: "object", additionalProperties: false },
@@ -606,7 +606,7 @@ describe("doctor config flow", () => {
       { type: "cli", command: "fixture-transcribe", args: ["{{AttachmentPath}}"] },
       { command: "fixture-transcribe", args: ["/synthetic/audio.wav"] },
     ] satisfies MediaUnderstandingModelConfig[];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       tools: { media: { models } },
       messages: { queue: { allowCollaborativeSteering: true } },
@@ -700,7 +700,7 @@ describe("doctor config flow", () => {
       },
       { skipSessionCleanup: true },
     );
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
     expect(result.channels?.telegram?.dmPolicy).toBe("allowlist");
     expect(result.channels?.telegram?.allowFrom).toEqual(["12345"]);
@@ -753,7 +753,7 @@ describe("doctor config flow", () => {
     noteDoctorConfigPreflightIssues(
       {
         ...createSnapshot({
-          path: "/tmp/o-config/aurotrone.json",
+          path: "/tmp/aurotrone-config/aurotrone.json",
           raw: '{"$include":"/etc/passwd"}',
           parsed: { $include: "/etc/passwd" },
           sourceConfig: {},
@@ -771,7 +771,7 @@ describe("doctor config flow", () => {
 
     expect(terminalNoteMock).toHaveBeenCalledWith(
       [
-        "- $include paths must stay under: /tmp/o-config",
+        "- $include paths must stay under: /tmp/aurotrone-config",
         '- Move shared include files under that directory and update to relative paths like "./shared/common.json".',
         "- Error: Include path escapes config directory: /etc/passwd",
       ].join("\n"),
@@ -833,7 +833,7 @@ describe("doctor config flow", () => {
   ])(
     "admits retirement with bound session work: %s",
     async (_name, facts, expected, exists = true) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {} } },
         messages: { queue: { allowCollaborativeSteering: false } },
       };

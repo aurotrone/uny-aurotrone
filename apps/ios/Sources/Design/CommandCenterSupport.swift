@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 struct CommandSessionActionsModifier: ViewModifier {
@@ -8,7 +8,7 @@ struct CommandSessionActionsModifier: ViewModifier {
         case newGroup
     }
 
-    let session: OChatSessionEntry
+    let session: AurotroneChatSessionEntry
     let mainSessionKey: String
     let categories: [String]
     let isArchived: Bool
@@ -21,7 +21,7 @@ struct CommandSessionActionsModifier: ViewModifier {
     let preview: (() -> AnyView)?
 
     @Environment(NodeAppModel.self) private var appModel
-    @Environment(\.AurotroneToastPresenter) private var toastPresenter
+    @Environment(\.openAuroToastPresenter) private var toastPresenter
     @State private var editor: Editor?
     @State private var draftText = ""
     @State private var confirmsDelete = false
@@ -38,21 +38,21 @@ struct CommandSessionActionsModifier: ViewModifier {
         self.contextMenuContent(content)
             .alert(self.editorTitle, isPresented: self.editorBinding) {
                 TextField(self.editorPlaceholder, text: self.$draftText)
-                    .font(OType.body)
+                    .font(AurotroneType.body)
                 Button {
                     self.commitEditor()
                 } label: {
                     Text(self.editor == .rename
                         ? LocalizedStringKey("Save")
                         : LocalizedStringKey("Create"))
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
                 .disabled(self.editor == .newGroup && self.draftText.trimmedNonEmpty == nil)
                 Button(role: .cancel) {
                     self.editor = nil
                 } label: {
                     Text("Cancel")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
             }
             .tint(.primary)
@@ -70,15 +70,15 @@ struct CommandSessionActionsModifier: ViewModifier {
                     }
                 } label: {
                     Text("Delete Session")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
                 Button(role: .cancel) {} label: {
                     Text("Cancel")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
             } message: {
                 Text("This permanently deletes the session and its chat history.")
-                    .font(OType.caption)
+                    .font(AurotroneType.caption)
             }
     }
 
@@ -101,7 +101,7 @@ struct CommandSessionActionsModifier: ViewModifier {
         // The row leaves the list, so archiving says so and offers Undo. Unarchive in Sessions › Archived
         // is the other way back.
         let success = archived == true
-            ? OToast(
+            ? AurotroneToast(
                 String(localized: "Archived"),
                 systemImage: "archivebox",
                 action: .undo { self.patch(archived: false) })
@@ -123,17 +123,17 @@ struct CommandSessionActionsModifier: ViewModifier {
         }
     }
 
-    private func patchSnooze(_ snoozedUntil: OChatSnoozePatch) {
+    private func patchSnooze(_ snoozedUntil: AurotroneChatSnoozePatch) {
         let failure: String
-        var success: OToast?
+        var success: AurotroneToast?
         switch snoozedUntil {
         case let .until(wakeAt):
             failure = self.failureText(String(localized: "Couldn’t snooze “%@”."))
             // The row leaves the list until then; Wake session in its menu is the other way back.
-            success = OToast(
+            success = AurotroneToast(
                 String(
                     format: String(localized: "Snoozed until %@"),
-                    OChatSessionSnooze.wakeDescription(wakeAt)),
+                    AurotroneChatSessionSnooze.wakeDescription(wakeAt)),
                 systemImage: "clock",
                 action: .undo { self.patchSnooze(.wake) })
         case .wake:
@@ -154,8 +154,8 @@ struct CommandSessionActionsModifier: ViewModifier {
     private func run(
         _ failure: String,
         resetActiveSessionKey: String?,
-        success: OToast? = nil,
-        _ operation: @escaping (any OChatTransport) async throws -> Void)
+        success: AurotroneToast? = nil,
+        _ operation: @escaping (any AurotroneChatTransport) async throws -> Void)
     {
         let appModel = self.appModel
         let toasts = self.toastPresenter
@@ -182,12 +182,12 @@ struct CommandSessionActionsModifier: ViewModifier {
 
     private var canSnooze: Bool {
         let key = self.session.key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let agentID = OChatSessionKey.agentID(from: key)
+        let agentID = AurotroneChatSessionKey.agentID(from: key)
         let sessionName = agentID == nil
             ? key
             : String(key.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)[2])
         let mainKey = self.mainSessionKey.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let configuredMain = OChatSessionKey.agentID(from: mainKey) == nil
+        let configuredMain = AurotroneChatSessionKey.agentID(from: mainKey) == nil
             ? mainKey
             : String(mainKey.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)[2])
         return !self.isArchived && !self.session.isArchived && self.session.isMain != true &&
@@ -200,7 +200,7 @@ struct CommandSessionActionsModifier: ViewModifier {
     private var snoozeMenu: some View {
         let now = Date.now
         if self.session.isSnoozed(at: now), let snoozedUntil = self.session.snoozedUntil {
-            let wakeDescription = OChatSessionSnooze.wakeDescription(
+            let wakeDescription = AurotroneChatSessionSnooze.wakeDescription(
                 Date(timeIntervalSince1970: snoozedUntil / 1000),
                 now: now)
             self.actionButton(
@@ -211,10 +211,10 @@ struct CommandSessionActionsModifier: ViewModifier {
             }
         } else {
             Menu {
-                ForEach(OChatSessionSnooze.presets(now: now), id: \.id) { preset in
+                ForEach(AurotroneChatSessionSnooze.presets(now: now), id: \.id) { preset in
                     // "Next week" needs its weekday; the other titles already name the day.
                     let when = preset.id == "next-week"
-                        ? OChatSessionSnooze.wakeDescription(preset.wakeAt, now: now)
+                        ? AurotroneChatSessionSnooze.wakeDescription(preset.wakeAt, now: now)
                         : preset.wakeAt.formatted(date: .omitted, time: .shortened)
                     self.actionButton(.verbatim("\(preset.title) · \(when)"), systemImage: "clock") {
                         self.patchSnooze(.until(preset.wakeAt))
@@ -222,7 +222,7 @@ struct CommandSessionActionsModifier: ViewModifier {
                 }
             } label: {
                 Label("Snooze", systemImage: "clock")
-                    .font(OType.subhead)
+                    .font(AurotroneType.subhead)
             }
         }
     }
@@ -244,14 +244,14 @@ struct CommandSessionActionsModifier: ViewModifier {
 
     @ViewBuilder
     private var menuItems: some View {
-        OSessionColorMenu(color: self.session.color) {
+        AurotroneSessionColorMenu(color: self.session.color) {
             self.patch(color: .some($0))
         }
         if !self.isArchived {
             self.actionButton(
                 self.session.pinned == true
-                    ? OTextValue.localized("Unpin")
-                    : OTextValue.localized("Pin"),
+                    ? AurotroneTextValue.localized("Unpin")
+                    : AurotroneTextValue.localized("Pin"),
                 systemImage: self.session.pinned == true ? "pin.slash" : "pin")
             {
                 self.patch(pinned: self.session.pinned != true)
@@ -261,8 +261,8 @@ struct CommandSessionActionsModifier: ViewModifier {
             }
             self.actionButton(
                 self.session.unread == true
-                    ? OTextValue.localized("Mark as Read")
-                    : OTextValue.localized("Mark as Unread"),
+                    ? AurotroneTextValue.localized("Mark as Read")
+                    : AurotroneTextValue.localized("Mark as Unread"),
                 systemImage: self.session.unread == true ? "envelope.open" : "envelope.badge")
             {
                 self.patch(unread: self.session.unread != true)
@@ -306,7 +306,7 @@ struct CommandSessionActionsModifier: ViewModifier {
             }
         } label: {
             Label("Move to Group", systemImage: "folder")
-                .font(OType.subhead)
+                .font(AurotroneType.subhead)
         }
     }
 
@@ -315,7 +315,7 @@ struct CommandSessionActionsModifier: ViewModifier {
             self.confirmsDelete = true
         } label: {
             Label {
-                Text("Delete…").font(OType.subhead)
+                Text("Delete…").font(AurotroneType.subhead)
             } icon: {
                 if self.preview != nil, let trash = UIImage(systemName: "trash") {
                     Image(uiImage: trash.withTintColor(.systemRed, renderingMode: .alwaysOriginal))
@@ -345,14 +345,14 @@ struct CommandSessionActionsModifier: ViewModifier {
     }
 
     private func actionButton(
-        _ title: OTextValue,
+        _ title: AurotroneTextValue,
         systemImage: String,
         action: @escaping () -> Void) -> some View
     {
         Button(action: action) {
             Label {
                 title.text
-                    .font(OType.subhead)
+                    .font(AurotroneType.subhead)
             } icon: {
                 Image(systemName: systemImage)
             }
@@ -387,7 +387,7 @@ struct CommandSessionActionsModifier: ViewModifier {
 
 extension View {
     func commandSessionActions(
-        session: OChatSessionEntry,
+        session: AurotroneChatSessionEntry,
         mainSessionKey: String = "main",
         categories: [String],
         isArchived: Bool = false,

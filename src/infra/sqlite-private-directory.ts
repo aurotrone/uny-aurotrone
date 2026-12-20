@@ -9,7 +9,7 @@ import {
   hasSqliteSnapshotCapacityCode,
   SqliteSnapshotCapacityError,
 } from "./sqlite-snapshot-capacity-error.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 import { createPrivateWindowsDirectory } from "./windows-private-directory.js";
 
 const SQLITE_DIRECTORY_MODE = 0o700;
@@ -41,7 +41,7 @@ export function resolvePrivateSqliteSnapshotStagingRoot(
 function resolveSnapshotStagingRoot(env: NodeJS.ProcessEnv): string {
   const updateTmp = env.AUROTRONE_UPDATE_IN_PROGRESS === "1" ? env.TMPDIR?.trim() : undefined;
   if (updateTmp && path.isAbsolute(updateTmp)) {
-    return resolvePreferredOTmpDir({
+    return resolvePreferredAurotroneTmpDir({
       preferredDir: path.join(updateTmp, "aurotrone"),
       tmpdir: () => updateTmp,
     });
@@ -55,7 +55,7 @@ function resolveSnapshotStagingRoot(env: NodeJS.ProcessEnv): string {
   const stateDir = resolveStateDir(env);
   const installation = createHash("sha256").update(stateDir).digest("hex").slice(0, 24);
   fsSync.mkdirSync(cacheRoot, { recursive: true, mode: SQLITE_DIRECTORY_MODE });
-  const admittedRoot = resolvePreferredOTmpDir({
+  const admittedRoot = resolvePreferredAurotroneTmpDir({
     preferredDir: path.join(cacheRoot, "aurotrone"),
     tmpdir: () => cacheRoot,
   });

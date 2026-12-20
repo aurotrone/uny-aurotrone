@@ -6,10 +6,10 @@ const authMocks = vi.hoisted(() => ({
   getBridgeAuthForPort: vi.fn(() => undefined),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/runtime-config-snapshot")
-  >("o/plugin-sdk/runtime-config-snapshot");
+    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
+  >("aurotrone/plugin-sdk/runtime-config-snapshot");
   return { ...actual, readRuntimeConfig: authMocks.loadConfig, loadConfig: authMocks.loadConfig };
 });
 vi.mock("./control-auth.js", async (importOriginal) => ({

@@ -1,25 +1,25 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  createOCrablineChannelReportNotes,
-  runOCrablineProviderReadiness,
-  startOCrablineAdapter,
-  type OCrablineChannelDriverSelection,
+  createAurotroneCrablineChannelReportNotes,
+  runAurotroneCrablineProviderReadiness,
+  startAurotroneCrablineAdapter,
+  type AurotroneCrablineChannelDriverSelection,
 } from "@aurotrone/crabline";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   buildQaTarget as buildQaConversationTarget,
   parseQaTarget,
   type QaBusInboundMessageInput,
   type QaBusMessage,
-} from "o/plugin-sdk/qa-channel-protocol";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeStringifiedOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { createQaBusState, type QaBusState } from "./bus-state.js";
 import { startCrablineDiscordReplies } from "./crabline-discord-replies.js";
 import {
@@ -52,7 +52,7 @@ function qaTargetForInput(input: QaBusInboundMessageInput): QaCrablineTarget {
   };
 }
 
-function normalizeCrablineSignalGatewayConfig(config: OConfig): OConfig {
+function normalizeCrablineSignalGatewayConfig(config: AurotroneConfig): AurotroneConfig {
   const signal = config.channels?.signal as unknown;
   if (!isRecord(signal)) {
     return config;
@@ -78,7 +78,7 @@ function normalizeCrablineSignalGatewayConfig(config: OConfig): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 const TELEGRAM_LIFECYCLE_METHOD_RE = /\/(sendMessage|editMessageText|deleteMessage)$/u;
@@ -86,7 +86,7 @@ const TELEGRAM_LIFECYCLE_METHOD_RE = /\/(sendMessage|editMessageText|deleteMessa
 export async function createQaCrablineTransportAdapter(params: {
   outputDir: string;
   transportPolicy?: QaTransportPolicy;
-  selection: OCrablineChannelDriverSelection;
+  selection: AurotroneCrablineChannelDriverSelection;
   state?: QaBusState;
 }) {
   const requiresGroupPolicy =
@@ -109,15 +109,15 @@ export async function createQaCrablineTransportAdapter(params: {
   );
   await fs.mkdir(path.dirname(recorderPath), { recursive: true });
   let observeEvent = (_event: unknown) => {};
-  const adapter = await startOCrablineAdapter({
+  const adapter = await startAurotroneCrablineAdapter({
     channel: params.selection.channel,
     onEvent: (event) => observeEvent(event),
-    oConfig: {},
+    aurotroneConfig: {},
     recorderPath,
   });
   let whatsappAuthDir: string | undefined;
   try {
-    const readiness = await runOCrablineProviderReadiness({
+    const readiness = await runAurotroneCrablineProviderReadiness({
       adapter,
       outputDir: params.outputDir,
       selection: params.selection,
@@ -125,7 +125,7 @@ export async function createQaCrablineTransportAdapter(params: {
     if (adapter.manifest.provider === "whatsapp") {
       const { createWhatsAppQaAuthState } = await import("@aurotrone/whatsapp/api.js");
       whatsappAuthDir = await createWhatsAppQaAuthState({
-        parentDir: resolvePreferredOTmpDir(),
+        parentDir: resolvePreferredAurotroneTmpDir(),
         selfJid: adapter.manifest.selfJid,
         name: "Aurotrone QA",
       });
@@ -481,7 +481,7 @@ export async function createQaCrablineTransportAdapter(params: {
       resetTransport: state.resetTransport,
 
       createGatewayConfig: (input: { baseUrl: string }): QaTransportGatewayConfig => {
-        const rawConfig = adapter.createGatewayConfig(input) as OConfig;
+        const rawConfig = adapter.createGatewayConfig(input) as AurotroneConfig;
         const config =
           selection.channel === "signal"
             ? normalizeCrablineSignalGatewayConfig(rawConfig)
@@ -501,7 +501,7 @@ export async function createQaCrablineTransportAdapter(params: {
             },
           };
         }
-        let channels: OConfig["channels"];
+        let channels: AurotroneConfig["channels"];
         if (selection.channel === "discord") {
           const discord = config.channels?.discord;
           const senderAllowlist = transportPolicy?.senderAllowlist?.map(resolveDiscordQaId);
@@ -658,7 +658,7 @@ export async function createQaCrablineTransportAdapter(params: {
             },
           ],
           reportNotes: [
-            ...createOCrablineChannelReportNotes(selection),
+            ...createAurotroneCrablineChannelReportNotes(selection),
             "Provider readiness records the strict startup check before Gateway traffic; the same provider instance passed its final health check.",
             `Full unmodified runtime transcript: ${path.relative(outputDir, adapter.manifest.recorderPath)}.`,
           ],

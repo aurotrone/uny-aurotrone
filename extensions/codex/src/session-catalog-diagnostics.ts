@@ -4,7 +4,7 @@ import { isMainThread, threadId } from "node:worker_threads";
 import {
   areDiagnosticsEnabledForProcess,
   createSubsystemLogger,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import {
   CODEX_REQUEST_WAITER_OUTCOMES,
   CODEX_REQUEST_WIRE_OUTCOMES,

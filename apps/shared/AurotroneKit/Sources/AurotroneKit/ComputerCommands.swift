@@ -1,10 +1,10 @@
 import Foundation
 
-public enum OComputerCommand: String, Codable, Sendable {
+public enum AurotroneComputerCommand: String, Codable, Sendable {
     case act = "computer.act"
 }
 
-public enum OComputerAction: String, Codable, CaseIterable, Sendable {
+public enum AurotroneComputerAction: String, Codable, CaseIterable, Sendable {
     case screenshot
     case leftClick = "left_click"
     case rightClick = "right_click"
@@ -70,19 +70,19 @@ public enum OComputerAction: String, Codable, CaseIterable, Sendable {
     }
 }
 
-public enum OComputerScrollDirection: String, Codable, Sendable {
+public enum AurotroneComputerScrollDirection: String, Codable, Sendable {
     case up
     case down
     case left
     case right
 }
 
-public enum OComputerDeliveryMode: String, Codable, Sendable {
+public enum AurotroneComputerDeliveryMode: String, Codable, Sendable {
     case background
     case foreground
 }
 
-public enum OComputerEscalationReason: String, Codable, Sendable {
+public enum AurotroneComputerEscalationReason: String, Codable, Sendable {
     case axTreePixelMismatch = "ax_tree_pixel_mismatch"
     case backgroundDeliveryFailed = "background_delivery_failed"
     case foregroundIneffective = "foreground_ineffective"
@@ -90,8 +90,8 @@ public enum OComputerEscalationReason: String, Codable, Sendable {
     case other
 }
 
-public struct OComputerActParams: Codable, Sendable, Equatable {
-    public var action: OComputerAction
+public struct AurotroneComputerActParams: Codable, Sendable, Equatable {
+    public var action: AurotroneComputerAction
     public var displayFrameId: String?
     public var x: Double?
     public var y: Double?
@@ -100,7 +100,7 @@ public struct OComputerActParams: Codable, Sendable, Equatable {
     public var text: String?
     public var keys: String?
     public var modifiers: String?
-    public var scrollDirection: OComputerScrollDirection?
+    public var scrollDirection: AurotroneComputerScrollDirection?
     public var scrollAmount: Int?
     public var durationMs: Int?
     public var screenIndex: Int?
@@ -108,7 +108,7 @@ public struct OComputerActParams: Codable, Sendable, Equatable {
     public var windowRef: String?
     public var elementRef: String?
     public var observationId: String?
-    public var deliveryMode: OComputerDeliveryMode?
+    public var deliveryMode: AurotroneComputerDeliveryMode?
     public var query: String?
     public var depth: Int?
     public var maxElements: Int?
@@ -120,10 +120,10 @@ public struct OComputerActParams: Codable, Sendable, Equatable {
     public var y1: Double?
     public var x2: Double?
     public var y2: Double?
-    public var reason: OComputerEscalationReason?
+    public var reason: AurotroneComputerEscalationReason?
 
     public init(
-        action: OComputerAction,
+        action: AurotroneComputerAction,
         displayFrameId: String? = nil,
         x: Double? = nil,
         y: Double? = nil,
@@ -132,7 +132,7 @@ public struct OComputerActParams: Codable, Sendable, Equatable {
         text: String? = nil,
         keys: String? = nil,
         modifiers: String? = nil,
-        scrollDirection: OComputerScrollDirection? = nil,
+        scrollDirection: AurotroneComputerScrollDirection? = nil,
         scrollAmount: Int? = nil,
         durationMs: Int? = nil,
         screenIndex: Int? = nil,
@@ -140,7 +140,7 @@ public struct OComputerActParams: Codable, Sendable, Equatable {
         windowRef: String? = nil,
         elementRef: String? = nil,
         observationId: String? = nil,
-        deliveryMode: OComputerDeliveryMode? = nil,
+        deliveryMode: AurotroneComputerDeliveryMode? = nil,
         query: String? = nil,
         depth: Int? = nil,
         maxElements: Int? = nil,
@@ -152,7 +152,7 @@ public struct OComputerActParams: Codable, Sendable, Equatable {
         y1: Double? = nil,
         x2: Double? = nil,
         y2: Double? = nil,
-        reason: OComputerEscalationReason? = nil)
+        reason: AurotroneComputerEscalationReason? = nil)
     {
         self.action = action
         self.displayFrameId = displayFrameId
@@ -187,13 +187,13 @@ public struct OComputerActParams: Codable, Sendable, Equatable {
     }
 }
 
-public enum OComputerActionEffect: String, Codable, Sendable {
+public enum AurotroneComputerActionEffect: String, Codable, Sendable {
     case confirmed
     case unverifiable
     case suspectedNoop = "suspected_noop"
 }
 
-public struct OComputerBounds: Codable, Sendable, Equatable {
+public struct AurotroneComputerBounds: Codable, Sendable, Equatable {
     public var x: Double
     public var y: Double
     public var width: Double
@@ -207,19 +207,19 @@ public struct OComputerBounds: Codable, Sendable, Equatable {
     }
 }
 
-public struct OComputerObservationElement: Codable, Sendable, Equatable {
+public struct AurotroneComputerObservationElement: Codable, Sendable, Equatable {
     public var elementRef: String
     public var role: String
     public var label: String?
     public var value: String?
-    public var bounds: OComputerBounds
+    public var bounds: AurotroneComputerBounds
 
     public init(
         elementRef: String,
         role: String,
         label: String? = nil,
         value: String? = nil,
-        bounds: OComputerBounds)
+        bounds: AurotroneComputerBounds)
     {
         self.elementRef = elementRef
         self.role = role
@@ -229,14 +229,14 @@ public struct OComputerObservationElement: Codable, Sendable, Equatable {
     }
 }
 
-public struct OComputerObservation: Codable, Sendable, Equatable {
+public struct AurotroneComputerObservation: Codable, Sendable, Equatable {
     public var kind: String
     public var base64: String?
     public var format: String?
     public var width: Int?
     public var height: Int?
     public var observationId: String?
-    public var elements: [OComputerObservationElement]?
+    public var elements: [AurotroneComputerObservationElement]?
 
     public init(
         kind: String,
@@ -245,7 +245,7 @@ public struct OComputerObservation: Codable, Sendable, Equatable {
         width: Int? = nil,
         height: Int? = nil,
         observationId: String? = nil,
-        elements: [OComputerObservationElement]? = nil)
+        elements: [AurotroneComputerObservationElement]? = nil)
     {
         self.kind = kind
         self.base64 = base64
@@ -257,7 +257,7 @@ public struct OComputerObservation: Codable, Sendable, Equatable {
     }
 }
 
-public struct OComputerEscalation: Codable, Sendable, Equatable {
+public struct AurotroneComputerEscalation: Codable, Sendable, Equatable {
     public var recommended: String
     public var reasonCode: String
 
@@ -267,18 +267,18 @@ public struct OComputerEscalation: Codable, Sendable, Equatable {
     }
 }
 
-public struct OComputerActResult: Codable, Sendable, Equatable {
+public struct AurotroneComputerActResult: Codable, Sendable, Equatable {
     public var ok: Bool
-    public var effect: OComputerActionEffect?
-    public var observation: OComputerObservation?
-    public var escalation: OComputerEscalation?
+    public var effect: AurotroneComputerActionEffect?
+    public var observation: AurotroneComputerObservation?
+    public var escalation: AurotroneComputerEscalation?
     public var details: [String: AnyCodable]?
 
     public init(
         ok: Bool,
-        effect: OComputerActionEffect? = nil,
-        observation: OComputerObservation? = nil,
-        escalation: OComputerEscalation? = nil,
+        effect: AurotroneComputerActionEffect? = nil,
+        observation: AurotroneComputerObservation? = nil,
+        escalation: AurotroneComputerEscalation? = nil,
         details: [String: AnyCodable]? = nil)
     {
         self.ok = ok

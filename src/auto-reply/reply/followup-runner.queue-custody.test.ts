@@ -30,7 +30,7 @@ import {
   claimSessionControllerInput,
   releaseSessionControllerClaim,
 } from "../../sessions/session-controller.mailbox.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { markReplyPayloadForSourceSuppressionDelivery } from "../reply-payload.js";
 import type { AgentTurnExecutionResult } from "./agent-runner-execution.types.js";
 import { createFollowupRunner } from "./followup-runner.js";
@@ -120,8 +120,8 @@ it.each(sourceCases)("settles collected source replies across yield (%s)", async
     }),
   });
   const service = new AbortController();
-  const stateDir = await createOTestState({ scenario: "minimal", applyEnv: true });
-  const storePath = stateDir.statePath("agents", "main", "agent", "o-agent.sqlite");
+  const stateDir = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
+  const storePath = stateDir.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
   const chat = chatRef({ agentId: "main", storePath, sessionKey: key });
   const entry = { sessionId: "original", lifecycleRevision: "initial", updatedAt: 1 };
   replaceSessionEntrySync(chat, entry);

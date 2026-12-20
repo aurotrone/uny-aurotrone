@@ -302,7 +302,7 @@ export function transformMessages<TApi extends Api>(
           toolCallId: call.id,
           toolName: call.name,
           content: [{ type: "text", text: missingResultText }],
-          details: { oSyntheticMissingToolResult: true },
+          details: { aurotroneSyntheticMissingToolResult: true },
           isError: true,
           timestamp,
         });

@@ -58,7 +58,7 @@ work. The delivery path depends on that shape.
     - The child runs in its own ACP harness session.
     - With the acpx backend and a harness that supports session loading or resuming, `sessions_send` to the same child key continues its recorded conversation after completion. Completion releases the worker; reset and deletion prevent reuse.
     - Child turns run on the same background lane used by native sub-agent spawns, so a slow ACP harness does not block unrelated main-session work.
-    - Completion reports back through the task-completion announce path. Aurotrone converts internal completion metadata into a plain ACP prompt before sending it to an external harness, so harnesses do not see O-only runtime context markers.
+    - Completion reports back through the task-completion announce path. Aurotrone converts internal completion metadata into a plain ACP prompt before sending it to an external harness, so harnesses do not see Aurotrone-only runtime context markers.
     - The parent rewrites the child result in normal assistant voice when a user-facing reply is useful.
 
     Do **not** treat this path as a peer-to-peer chat between parent and
@@ -150,9 +150,9 @@ sandbox.
 - The external harness can read/write according to its own CLI permissions and the selected `cwd`.
 - Aurotrone's sandbox policy does **not** wrap ACP harness execution.
 - `tools.exec.mode` (including `deny`) does not apply to the harness process. To stop an agent from spawning ACP harnesses, deny `exec` by name (`tools.deny: ["exec"]`) or set `acp.enabled: false`.
-- Harnesses load the project's own config from the session `cwd`, as their CLIs do when you trust a folder. Claude reads `.claude/settings.json`, `.claude/settings.local.json` and `.mcp.json`; Codex reads `.codex/config.toml`. Local MCP servers and hooks declared there can run commands on the Gateway host, some as soon as the session opens (for example a `SessionStart` hook), without an approval prompt from O. Starting an ACP session in a directory, or letting an agent pick one (for example a repository it just cloned), trusts that directory's project config. To keep an agent from starting ACP sessions, deny `exec` by name or set `acp.enabled: false`. `acp.allowedAgents` only limits which harnesses can start; an allowed harness still loads the project config in its `cwd`.
+- Harnesses load the project's own config from the session `cwd`, as their CLIs do when you trust a folder. Claude reads `.claude/settings.json`, `.claude/settings.local.json` and `.mcp.json`; Codex reads `.codex/config.toml`. Local MCP servers and hooks declared there can run commands on the Gateway host, some as soon as the session opens (for example a `SessionStart` hook), without an approval prompt from Aurotrone. Starting an ACP session in a directory, or letting an agent pick one (for example a repository it just cloned), trusts that directory's project config. To keep an agent from starting ACP sessions, deny `exec` by name or set `acp.enabled: false`. `acp.allowedAgents` only limits which harnesses can start; an allowed harness still loads the project config in its `cwd`.
 - Aurotrone still enforces ACP feature gates, allowed agents, session ownership, channel bindings, and Gateway delivery policy.
-- Use `runtime: "subagent"` for sandbox-enforced O-native work.
+- Use `runtime: "subagent"` for sandbox-enforced Aurotrone-native work.
 
 </Warning>
 

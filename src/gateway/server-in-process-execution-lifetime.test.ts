@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createInternalAgentTurnFacade } from "./agent-turn/internal-facade.js";
 import { withLocalGatewayRequestScope } from "./local-request-context.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
@@ -16,7 +16,7 @@ describe("in-process Gateway original execution ownership", () => {
   it.for(["raw", "typed"] as const)(
     "rejects %s dispatch when its inherited execution scope is closed",
     async (surface) => {
-      const state = await createOTestState({ label: `closed-local-${surface}-execution` });
+      const state = await createAurotroneTestState({ label: `closed-local-${surface}-execution` });
       const cfg = {};
       const scope = new AsyncWorkScope();
       const releaseCallback = createDeferred();

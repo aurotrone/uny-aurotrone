@@ -1,14 +1,14 @@
 import type { Command } from "commander";
-import { runWithLocalStateOwner } from "o/plugin-sdk/cli-state-owner";
+import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
 import {
   formatDocsLink,
   formatHelpExamples,
   theme,
-} from "o/plugin-sdk/memory-core-host-runtime-cli";
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
 import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import type {
   MemoryCommandOptions,
   MemoryForgetCommandOptions,
@@ -100,7 +100,7 @@ export function registerMemoryCli(program: Command, hostOptions?: MemoryCoreRunt
             "Preview trusted session excerpts.",
           ],
           ["aurotrone memory status --json", "Output machine-readable JSON (good for scripts)."],
-        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/memory", "docs.o.ai/cli/memory")}\n`,
+        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/memory", "docs.aurotrone.ai/cli/memory")}\n`,
     );
 
   const agentCommand = (name: string, description: string, allAgents = false) =>

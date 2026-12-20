@@ -19,7 +19,7 @@ const suite = createControlUiE2eSuite({
 });
 
 function fileList(agentId: string) {
-  const workspace = `/tmp/o-e2e/workspace-${agentId}`;
+  const workspace = `/tmp/aurotrone-e2e/workspace-${agentId}`;
   return {
     agentId,
     workspace,
@@ -286,7 +286,7 @@ suite.define(() => {
         const save = page.locator(".agent-file-header .primary");
         const reload = page.getByRole("button", { name: "Reload", exact: true });
         const overwrite = page.getByRole("button", { name: "Overwrite", exact: true });
-        const alert = page.locator("o-agents-page").getByRole("alert");
+        const alert = page.locator("aurotrone-agents-page").getByRole("alert");
         const focused = (control: typeof save) =>
           control.evaluate((element) => element === document.activeElement);
         const traverseBack = async (control: typeof save) => {
@@ -658,12 +658,12 @@ suite.define(() => {
     const content = "# Preview tooltip fixture\n\nSynthetic preview instructions.\n";
     await withFilePage(content, async ({ page, gateway, editor, preview }) => {
       await expect.poll(() => editor.inputValue()).toBe(content);
-      const modal = page.locator("o-modal-dialog:has(.md-preview-expand-btn)");
+      const modal = page.locator("aurotrone-modal-dialog:has(.md-preview-expand-btn)");
       const dialog = modal.locator("dialog");
       const panel = modal.locator(".md-preview-dialog__panel");
       const reader = modal.locator(".md-preview-dialog__reader");
       const expand = modal.locator(".md-preview-expand-btn");
-      const tooltipHost = modal.locator("o-tooltip:has(.md-preview-expand-btn)");
+      const tooltipHost = modal.locator("aurotrone-tooltip:has(.md-preview-expand-btn)");
       await tooltipHost.evaluate((element) => element.setAttribute("delay", "0"));
       const tooltip = tooltipHost.locator(".tooltip-surface[popover]");
       const hint = tooltip.locator(".tooltip-content");
@@ -677,7 +677,7 @@ suite.define(() => {
         await waitForControlUiProofSurface(tooltip, [hint, expand]);
         expect(
           await expand.evaluate((anchor) => {
-            const host = anchor.closest<HTMLElement & { anchor?: Element }>("o-tooltip");
+            const host = anchor.closest<HTMLElement & { anchor?: Element }>("aurotrone-tooltip");
             const tooltipAnchor =
               host?.anchor ??
               host?.shadowRoot
@@ -738,7 +738,7 @@ suite.define(() => {
       await dialog.waitFor({ state: "hidden" });
       expect(await editor.inputValue()).toBe(content);
       expect((await page.locator(".agent-file-sub").textContent())?.trim()).toBe(
-        "/tmp/o-e2e/workspace-main/AGENTS.md",
+        "/tmp/aurotrone-e2e/workspace-main/AGENTS.md",
       );
       expect(
         (await gateway.getRequests()).filter((request) =>
@@ -831,10 +831,10 @@ suite.define(() => {
         await editor.fill(draft);
         const replacement = {
           ...fileGet("main", "Shared starter instructions"),
-          workspace: "/tmp/o-e2e/workspace-b",
+          workspace: "/tmp/aurotrone-e2e/workspace-b",
           file: {
             ...fileGet("main", "Shared starter instructions").file,
-            path: "/tmp/o-e2e/workspace-b/AGENTS.md",
+            path: "/tmp/aurotrone-e2e/workspace-b/AGENTS.md",
           },
         };
         await gateway.setMethodResponse("agents.files.list", {

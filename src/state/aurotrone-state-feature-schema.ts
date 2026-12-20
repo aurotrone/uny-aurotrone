@@ -2,8 +2,8 @@ import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import {
   FIRST_USE_STATE_TABLES,
   LAZY_ADDITIVE_STATE_TABLES,
-} from "./o-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 type SchemaOptions = Parameters<typeof extractSqliteTableSchema>[2];
 
@@ -84,7 +84,7 @@ ON worker_environment_session_attachments(agent_id, session_key);
 `,
 };
 
-export function getOStateFeatureSchemaSql(table: string, options?: SchemaOptions): string {
+export function getAurotroneStateFeatureSchemaSql(table: string, options?: SchemaOptions): string {
   if (options === undefined && featureLocalSql[table]) {
     return featureLocalSql[table];
   }
@@ -101,7 +101,7 @@ export function getOStateFeatureSchemaSql(table: string, options?: SchemaOptions
   );
 }
 
-type OStateFeatureSchema = {
+type AurotroneStateFeatureSchema = {
   id: string;
   tables: readonly string[];
   indexes: readonly string[];
@@ -109,9 +109,9 @@ type OStateFeatureSchema = {
   activation: "first-use" | "version-additive";
   sql: () => string;
 };
-let declarations: readonly OStateFeatureSchema[] | undefined;
+let declarations: readonly AurotroneStateFeatureSchema[] | undefined;
 
-export function listOStateFeatureSchemas(): readonly OStateFeatureSchema[] {
+export function listAurotroneStateFeatureSchemas(): readonly AurotroneStateFeatureSchema[] {
   if (declarations) {
     return declarations;
   }
@@ -151,7 +151,7 @@ export function listOStateFeatureSchemas(): readonly OStateFeatureSchema[] {
     ),
   ];
   declarations = Object.entries(groups).map(([id, tables]) => {
-    const ddl = tables.map((table) => getOStateFeatureSchemaSql(table));
+    const ddl = tables.map((table) => getAurotroneStateFeatureSchemaSql(table));
     const indexes = canonicalIndexes.filter((match) => tables.includes(match[2]!));
     const sql = [...ddl, ...indexes.map((match) => match[0])].join("\n");
     const localIndexes = [...sql.matchAll(/CREATE (?:UNIQUE )?INDEX IF NOT EXISTS (\w+)/g)].map(

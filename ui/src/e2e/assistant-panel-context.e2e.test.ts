@@ -75,8 +75,8 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, workKey));
         await gateway.waitForRequest("sessions.messages.subscribe", { match: { key: workKey } });
         await page.locator(".sidebar-footer-bar__home .session-glyph__content").click();
-        const panel = page.locator("o-assistant-panel");
-        await panel.locator("o-chat-pane").waitFor();
+        const panel = page.locator("aurotrone-assistant-panel");
+        await panel.locator("aurotrone-chat-pane").waitFor();
         await gateway.waitForRequest("sessions.messages.subscribe", { match: { key: homeKey } });
         const composer = panel.locator(".agent-chat__composer-combobox textarea");
         await expect.poll(() => composer.isVisible()).toBe(true);
@@ -114,8 +114,8 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, work.key));
       await page.locator(".sidebar-footer-bar__home").click();
-      const panel = page.locator("o-assistant-panel");
-      await panel.locator("o-chat-pane").waitFor();
+      const panel = page.locator("aurotrone-assistant-panel");
+      await panel.locator("aurotrone-chat-pane").waitFor();
 
       await panel.evaluate(async (element) => {
         const parent = element.parentElement!;
@@ -160,7 +160,7 @@ suite.define(() => {
       const messages = Array.from({ length: 12 }, (_, index) => ({
         role: index % 2 ? "assistant" : "user",
         content: `Launch note ${index}`,
-        __o: { id: `note-${index}`, seq: index + 1 },
+        __aurotrone: { id: `note-${index}`, seq: index + 1 },
       }));
       const gateway = await installMockGateway(page, {
         sessionKey: workKey,
@@ -172,7 +172,7 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, workKey));
       await page.locator(".sidebar-footer-bar__home").click();
-      const panel = page.locator("o-assistant-panel");
+      const panel = page.locator("aurotrone-assistant-panel");
       await panel.getByText("Launch note 11", { exact: true }).waitFor();
       const identityBottom = async () =>
         (await panel.locator(".assistant-panel-identity__name").boundingBox())!.y +

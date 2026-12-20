@@ -2,21 +2,21 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { hasNodeErrorCode } from "@aurotrone/fs-safe/path";
 import * as mediaMime from "@aurotrone/media-core/mime";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
-import { createAdmittedHostCapabilityTestFixture } from "o/plugin-sdk/plugin-test-runtime";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   createStagedInputOwnershipFixture,
   useAutoCleanupTempDirTracker,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentsApiClient, type AgentsApiArtifact } from "./agentsapi-client.js";
 import { collectOutputs, prepareInputs } from "./agentsapi-files.js";
 
 const { guardedFetch } = vi.hoisted(() => ({
-  guardedFetch: vi.fn<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+  guardedFetch: vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const fileLimit = 5 * 1024 * 1024;

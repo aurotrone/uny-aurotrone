@@ -17,9 +17,9 @@ import {
 } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import {
@@ -74,8 +74,8 @@ async function withPreflightHome(
 }
 
 function initializeDatabase(stateDir: string) {
-  openOStateDatabase({ path: path.join(stateDir, "state", "o.sqlite") });
-  closeOStateDatabaseForTest();
+  openAurotroneStateDatabase({ path: path.join(stateDir, "state", "aurotrone.sqlite") });
+  closeAurotroneStateDatabaseForTest();
 }
 
 const withRecoveryHome = (
@@ -102,7 +102,7 @@ async function expectLeaseReleased(
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each(["current", "webhook-repair"] as const)(
@@ -143,7 +143,7 @@ it.each(["current", "webhook-repair"] as const)(
         await expect(runStartupConfigPreflight(options)).rejects.toMatchObject({
           code: 78,
           message: expect.stringMatching(
-            /o doctor --fix[\s\S]*Pinned channels\.nextcloud-talk\.accounts\.default\.legacyWebhook/,
+            /aurotrone doctor --fix[\s\S]*Pinned channels\.nextcloud-talk\.accounts\.default\.legacyWebhook/,
           ),
         });
         expect(await fs.readFile(configPath, "utf8")).toBe(original);
@@ -265,10 +265,10 @@ it("restores the admitted backup after database readiness exceeds the lease TTL"
         return lease;
       },
     );
-    const readiness = await import("../state/o-database-preflight.js");
-    const assertReady = readiness.assertODatabasesReady;
+    const readiness = await import("../state/aurotrone-database-preflight.js");
+    const assertReady = readiness.assertAurotroneDatabasesReady;
     let delayed = false;
-    vi.spyOn(readiness, "assertODatabasesReady").mockImplementation(async (params) => {
+    vi.spyOn(readiness, "assertAurotroneDatabasesReady").mockImplementation(async (params) => {
       await assertReady(params);
       if (acquired && !delayed) {
         delayed = true;

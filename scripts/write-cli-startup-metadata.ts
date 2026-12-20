@@ -9,7 +9,7 @@ import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import pMap from "p-map";
 import { PRECOMPUTED_SUBCOMMAND_HELP_NAMES as PRECOMPUTED_SUBCOMMAND_HELP_COMMANDS } from "../src/cli/precomputed-help-commands.js";
 import type { RootHelpRenderOptions } from "../src/cli/program/root-help.js";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import { resolveCliStartupRootHelpBundleIdentity } from "./lib/cli-startup-root-help-bundle.js";
 import {
   inspectManagedProcessGroup,
@@ -322,7 +322,7 @@ function readBundledChannelCatalog(
 }
 
 function createRootHelpRenderStateDir(): string {
-  return mkdtempSync(path.join(tmpdir(), "o-build-root-help-"));
+  return mkdtempSync(path.join(tmpdir(), "aurotrone-build-root-help-"));
 }
 
 function cleanupRootHelpRenderStateDir(stateDir: string): void {
@@ -382,8 +382,8 @@ function createIsolatedRootHelpRenderContext(
   const homeDir = path.join(stateDir, "home");
   const env: NodeJS.ProcessEnv = {
     HOME: homeDir,
-    LOGNAME: process.env.LOGNAME ?? process.env.USER ?? "o-build",
-    USER: process.env.USER ?? process.env.LOGNAME ?? "o-build",
+    LOGNAME: process.env.LOGNAME ?? process.env.USER ?? "aurotrone-build",
+    USER: process.env.USER ?? process.env.LOGNAME ?? "aurotrone-build",
     PATH: process.env.PATH ?? "",
     TMPDIR: process.env.TMPDIR ?? "/tmp",
     LANG: process.env.LANG ?? "C.UTF-8",
@@ -394,7 +394,7 @@ function createIsolatedRootHelpRenderContext(
     AUROTRONE_DISABLE_BUNDLED_PLUGINS: "",
     AUROTRONE_STATE_DIR: stateDir,
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         workspace: workspaceDir,
@@ -793,7 +793,7 @@ async function renderSourceCommandHelpText(
   renderContext: RootHelpRenderContext,
   taskContext?: RenderTaskContext,
 ): Promise<string> {
-  return await spawnText(["o.mjs", command, "--help"], {
+  return await spawnText(["aurotrone.mjs", command, "--help"], {
     cwd: rootDir,
     env: {
       ...renderContext.env,

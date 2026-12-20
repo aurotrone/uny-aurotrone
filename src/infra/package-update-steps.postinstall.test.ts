@@ -33,7 +33,7 @@ it.each([
         stepIndex: 0,
         totalSteps: 1,
         runCommand: async (argv) => {
-          const stagedRoot = path.join(stagedNpmPrefix(argv), "lib/node_modules/o");
+          const stagedRoot = path.join(stagedNpmPrefix(argv), "lib/node_modules/aurotrone");
           await fs.mkdir(path.join(stagedRoot, "scripts/lib"), { recursive: true });
           for (const relativePath of [
             "runtime-process-bootstrap.generated.mjs",

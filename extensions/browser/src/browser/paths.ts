@@ -3,12 +3,12 @@ import path from "node:path";
 import {
   resolveExistingPathsWithinRoot,
   resolveStrictExistingPathsWithinRoot,
-} from "o/plugin-sdk/security-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { CONFIG_DIR } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { CONFIG_DIR } from "aurotrone/plugin-sdk/text-utility-runtime";
 export { resolveExistingPathsWithinRoot };
 
-const DEFAULT_BROWSER_TMP_DIR = resolvePreferredOTmpDir();
+const DEFAULT_BROWSER_TMP_DIR = resolvePreferredAurotroneTmpDir();
 export const DEFAULT_TRACE_DIR = DEFAULT_BROWSER_TMP_DIR;
 export const DEFAULT_DOWNLOAD_DIR = path.join(DEFAULT_BROWSER_TMP_DIR, "downloads");
 export const DEFAULT_UPLOAD_DIR = path.join(DEFAULT_BROWSER_TMP_DIR, "uploads");

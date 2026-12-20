@@ -8,18 +8,18 @@ import { readSqliteNumberPragma } from "../infra/sqlite-pragma.test-support.js";
 import { sqliteSchemaFixture } from "../infra/sqlite-schema-contract.test-support.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { VERSION } from "../version.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -32,12 +32,12 @@ it("upgrades the plugin listing index through runtime without rewriting entries"
         ('plugin', 'sibling', 'expired', '{ "value": 3 }', 20, 999),
         ('plugin', 'sibling', 'future', '{ "value": 4 }', 20, 1001),
         ('peer', 'written', 'live', '{ "value": 5 }', 10, NULL)`;
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-index-repair-") } };
-  const templatePath = openOStateDatabase({
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("o-index-template-") },
+  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-index-repair-") } };
+  const templatePath = openAurotroneStateDatabase({
+    env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-index-template-") },
   }).path;
-  await closeOStateDatabaseAsync();
-  const databasePath = resolveOStateSqlitePath(options.env);
+  await closeAurotroneStateDatabaseAsync();
+  const databasePath = resolveAurotroneStateSqlitePath(options.env);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.copyFileSync(templatePath, databasePath);
   const entriesSql = "SELECT * FROM plugin_state_entries ORDER BY plugin_id, namespace, entry_key";
@@ -61,26 +61,26 @@ it("upgrades the plugin listing index through runtime without rewriting entries"
     });
   }
 
-  const pragma = (database: OStateDatabase, name: "user_version" | "schema_version") =>
+  const pragma = (database: AurotroneStateDatabase, name: "user_version" | "schema_version") =>
     readSqliteNumberPragma(requireNativeSqliteDatabase(database.db), name);
-  const expectPreserved = (database: OStateDatabase) => {
+  const expectPreserved = (database: AurotroneStateDatabase) => {
     expect(database.db.prepare(entriesSql).all()).toEqual(entries);
     expect(database.db.prepare(metadataSql).get()).toEqual(metadata);
   };
-  const columns = ({ db }: OStateDatabase) =>
+  const columns = ({ db }: AurotroneStateDatabase) =>
     db
       .prepare(`PRAGMA index_info(${index})`)
       .all()
       .map((row) => row.name);
 
-  const upgraded = openOStateDatabase(options);
+  const upgraded = openAurotroneStateDatabase(options);
   expect(columns(upgraded)).toEqual([...oldColumns.split(", "), "expires_at"]);
   expectPreserved(upgraded);
   expect(pragma(upgraded, "user_version")).toBe(AUROTRONE_STATE_SCHEMA_VERSION);
   const schemaVersion = pragma(upgraded, "schema_version");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
-  const reopened = openOStateDatabase(options);
+  const reopened = openAurotroneStateDatabase(options);
   expect(pragma(reopened, "schema_version")).toBe(schemaVersion);
   expectPreserved(reopened);
 

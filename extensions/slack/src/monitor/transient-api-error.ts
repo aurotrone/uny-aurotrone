@@ -8,8 +8,8 @@ import {
   collectErrorGraphCandidates,
   extractErrorCode,
   readErrorName,
-} from "o/plugin-sdk/error-runtime";
-import { classifyTransientNetworkErrorCode } from "o/plugin-sdk/retry-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { classifyTransientNetworkErrorCode } from "aurotrone/plugin-sdk/retry-runtime";
 
 export function isTransientSlackApiError(error: unknown): boolean {
   if (error instanceof WebAPIRateLimitedError) {

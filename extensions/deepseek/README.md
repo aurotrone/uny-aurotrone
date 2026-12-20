@@ -14,4 +14,4 @@ aurotrone plugins install @aurotrone/deepseek-provider
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/deepseek> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/deepseek> for setup and configuration.

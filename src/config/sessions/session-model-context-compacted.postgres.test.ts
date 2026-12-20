@@ -6,7 +6,7 @@ import {
   useMixedAgentPair,
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { readSessionTranscriptModelContext } from "./session-accessor.sqlite-model-context.js";
 import { readActiveTranscriptEntryAnchor } from "./session-accessor.sqlite-transcript-admitted-read.js";
@@ -20,7 +20,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL completed-turn reads", () => 
   it("uses canonical navigation for an anchor before a cache checkpoint", async () => {
     const sessionId = "completed-turn";
     const scope = admit(() =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writer) => {
           expect(isPostgresSqlConnection(writer.db)).toBe(true);
           const target = {
@@ -74,7 +74,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL completed-turn reads", () => 
               type: "custom",
               id: "checkpoint",
               parentId: "reply",
-              customType: "o.cache-ttl",
+              customType: "aurotrone.cache-ttl",
               data: { timestamp: 4 },
             },
           ]);

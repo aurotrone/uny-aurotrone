@@ -1,6 +1,6 @@
 import Foundation
-@testable import OChatUI
-import OKit
+@testable import AurotroneChatUI
+import AurotroneKit
 import Testing
 
 struct ChatEventTextTests {
@@ -11,17 +11,17 @@ struct ChatEventTextTests {
         ]
 
         let decoded = try payloads.map { payload in
-            try JSONDecoder().decode(OChatEventPayload.self, from: Data(payload.utf8))
+            try JSONDecoder().decode(AurotroneChatEventPayload.self, from: Data(payload.utf8))
         }
 
         #expect(
-            decoded.map { OChatEventText.assistantText(from: $0) } ==
+            decoded.map { AurotroneChatEventText.assistantText(from: $0) } ==
                 ["v3 reply", "v4 reply"]
         )
     }
 
     @Test func `extracts assistant text from final chat event message`() {
-        let event = OChatEventPayload(
+        let event = AurotroneChatEventPayload(
             runId: "run-1",
             sessionKey: "main",
             state: "final",
@@ -35,11 +35,11 @@ struct ChatEventTextTests {
             errorMessage: nil
         )
 
-        #expect(OChatEventText.assistantText(from: event) == "hello\nworld")
+        #expect(AurotroneChatEventText.assistantText(from: event) == "hello\nworld")
     }
 
     @Test func `keeps responses text and ignores typed non text blocks`() {
-        let event = OChatEventPayload(
+        let event = AurotroneChatEventPayload(
             runId: "run-mixed",
             sessionKey: "main",
             state: "final",
@@ -58,13 +58,13 @@ struct ChatEventTextTests {
         )
 
         #expect(
-            OChatEventText.assistantText(from: event) ==
+            AurotroneChatEventText.assistantText(from: event) ==
                 "visible output\nvisible input\nlegacy visible"
         )
     }
 
     @Test func `returns nil for typed non text content`() {
-        let event = OChatEventPayload(
+        let event = AurotroneChatEventPayload(
             runId: "run-non-text",
             sessionKey: "main",
             state: "delta",
@@ -78,11 +78,11 @@ struct ChatEventTextTests {
             errorMessage: nil
         )
 
-        #expect(OChatEventText.assistantText(from: event) == nil)
+        #expect(AurotroneChatEventText.assistantText(from: event) == nil)
     }
 
     @Test func `ignores user messages`() {
-        let event = OChatEventPayload(
+        let event = AurotroneChatEventPayload(
             runId: "run-1",
             sessionKey: "main",
             state: "delta",
@@ -93,11 +93,11 @@ struct ChatEventTextTests {
             errorMessage: nil
         )
 
-        #expect(OChatEventText.assistantText(from: event) == nil)
+        #expect(AurotroneChatEventText.assistantText(from: event) == nil)
     }
 
     @Test func `extracts plain string content`() {
-        let event = OChatEventPayload(
+        let event = AurotroneChatEventPayload(
             runId: "run-1",
             sessionKey: "main",
             state: "final",
@@ -108,6 +108,6 @@ struct ChatEventTextTests {
             errorMessage: nil
         )
 
-        #expect(OChatEventText.assistantText(from: event) == "plain reply")
+        #expect(AurotroneChatEventText.assistantText(from: event) == "plain reply")
     }
 }

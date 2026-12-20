@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { inspectPathPermissions } from "o/plugin-sdk/file-access-runtime";
-import { resolveConfigPath, resolveStateDir } from "o/plugin-sdk/state-paths";
+import { inspectPathPermissions } from "aurotrone/plugin-sdk/file-access-runtime";
+import { resolveConfigPath, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import { vi } from "vitest";
 import { chromeStoreInstallRequests as readChromeStoreInstallRequests } from "./extension-install-external.js";
 import * as layout from "./extension-install-layout.js";
@@ -20,12 +20,12 @@ vi.mock("node:timers/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:timers/promises")>();
   return { ...actual, setTimeout: vi.fn(actual.setTimeout) };
 });
-vi.mock("o/plugin-sdk/file-access-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/file-access-runtime")>();
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/file-access-runtime")>();
   return { ...actual, inspectPathPermissions: vi.fn(actual.inspectPathPermissions) };
 });
-vi.mock("o/plugin-sdk/state-paths", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/state-paths")>();
+vi.mock("aurotrone/plugin-sdk/state-paths", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/state-paths")>();
   return {
     ...actual,
     resolveConfigPath: vi.fn(actual.resolveConfigPath),
@@ -166,7 +166,7 @@ function selectFixture(fixture: InstallFixture = {}) {
     const cli = vi
       .spyOn(fs, "realpath")
       .mockImplementation(async (...args) =>
-        String(args[0]).endsWith("o.mjs") ? context.cliPath : await realpath(...args),
+        String(args[0]).endsWith("aurotrone.mjs") ? context.cliPath : await realpath(...args),
       );
     restores.push(() => cli.mockRestore());
   }

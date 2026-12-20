@@ -1,6 +1,6 @@
-import type { Context, Model } from "o/plugin-sdk/llm";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { buildGoogleProvider } from "./provider-registration.js";
 
@@ -127,7 +127,7 @@ describe("Google Interactions provider parity", () => {
   ])("dispatches Interactions through managed request settings %j", async (request) => {
     const requestModel = {
       ...model,
-      [Symbol.for("o.modelProviderRequestTransport")]: request,
+      [Symbol.for("aurotrone.modelProviderRequestTransport")]: request,
     };
     const streamFn = select(requestModel);
     assert(streamFn, "Google must own managed Interactions requests");
@@ -222,7 +222,7 @@ describe("Google Interactions provider parity", () => {
         errorType: result.errorType,
       }),
     ).toBe(
-      "You've used your Google AI Ultra plan allowance for Gemini in O. It refreshes in 12 days, 4 hours.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
+      "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone. It refreshes in 12 days, 4 hours.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
     );
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch.mock.calls[0]?.[0]).toContain("/interactions:createPerUserQuota");
@@ -302,7 +302,7 @@ describe("Google Interactions provider parity", () => {
     },
     { message: "Permission denied.", code: "403" },
   ])("preserves plan auth failure metadata: $code", async ({ message, code }) => {
-    await withOTestState({ label: "google-plan-auth", applyEnv: true }, async () => {
+    await withAurotroneTestState({ label: "google-plan-auth", applyEnv: true }, async () => {
       try {
         vi.stubEnv("GEMINI_API_KEYS", "synthetic-paid-key");
         const fetch = vi.fn(async () =>
@@ -324,7 +324,7 @@ describe("Google Interactions provider parity", () => {
         expect(result.retryAfterMs).toBe(60_000);
         expect(fetch).toHaveBeenCalledOnce();
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   });

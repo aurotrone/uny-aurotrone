@@ -1,17 +1,17 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createAccountScopedConversationBindingManager,
   createAccountScopedConversationBindingManagerV2,
   type AccountScopedConversationBindingManager,
   type AccountScopedConversationBindingManagerV2,
   type BindingTargetKind,
-} from "o/plugin-sdk/thread-bindings-runtime";
-import { warnPluginSdkDeprecation } from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-runtime";
+import { warnPluginSdkDeprecation } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 
 type IMessageBindingTargetKind = "subagent" | "acp";
 
 const IMESSAGE_CONVERSATION_BINDINGS_STATE_KEY = Symbol.for(
-  "o.imessageConversationBindingsState",
+  "aurotrone.imessageConversationBindingsState",
 );
 
 function toSessionBindingTargetKind(raw: IMessageBindingTargetKind): BindingTargetKind {
@@ -25,7 +25,7 @@ function toIMessageTargetKind(raw: BindingTargetKind): IMessageBindingTargetKind
 /** @deprecated Use createIMessageConversationBindingManagerV2; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export function createIMessageConversationBindingManager(params: {
   accountId?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): AccountScopedConversationBindingManager<IMessageBindingTargetKind> {
   warnPluginSdkDeprecation({
     family: "conversation-bindings",
@@ -44,7 +44,7 @@ export function createIMessageConversationBindingManager(params: {
 
 export function createIMessageConversationBindingManagerV2(params: {
   accountId?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): AccountScopedConversationBindingManagerV2<IMessageBindingTargetKind> {
   return createAccountScopedConversationBindingManagerV2({
     channel: "imessage",

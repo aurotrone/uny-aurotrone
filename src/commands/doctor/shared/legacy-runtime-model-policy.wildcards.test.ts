@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createDoctorPrompter } from "../../doctor-prompter.js";
 import type { DoctorOptions } from "../../doctor.types.js";
 import {
@@ -25,7 +25,7 @@ const copied = [
   "aurorouter/anthropic/claude-opus-5-5",
 ];
 
-function config(allow: string[], models = copied): OConfig {
+function config(allow: string[], models = copied): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -36,7 +36,7 @@ function config(allow: string[], models = copied): OConfig {
   };
 }
 
-async function offer(cfg: OConfig, options: DoctorOptions, tty = true) {
+async function offer(cfg: AurotroneConfig, options: DoctorOptions, tty = true) {
   Object.defineProperty(process.stdin, "isTTY", { value: tty, configurable: true });
   const prompter = createDoctorPrompter({
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
@@ -137,7 +137,7 @@ describe("doctor model allowlist wildcard offer", () => {
 
   it("offers for a per-agent copy of the model map", async () => {
     mocks.confirm.mockResolvedValue(true);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { models: { "openai/gpt-6-luna": {} } },
         entries: { main: { modelPolicy: { allow: ["openai/gpt-6-luna"] } } },

@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import type { Context } from "o/plugin-sdk/llm";
+import type { Context } from "aurotrone/plugin-sdk/llm";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { getReplyPayloadMetadata } from "../../../auto-reply/reply-payload.js";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -15,7 +15,7 @@ import { clearPluginMetadataLifecycleCaches } from "../../../plugins/plugin-meta
 import { createColdPluginFixture } from "../../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { createTestGatewayScheduler } from "../../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { setSessionMcpRuntimeScheduler } from "../../agent-bundle-mcp-manager-api.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../prepared-model-runtime.test-support.js";
@@ -93,7 +93,7 @@ it.each([
   const scheduler = createTestGatewayScheduler();
   onTestFinished(() => scheduler.stop());
   await setSessionMcpRuntimeScheduler(scheduler);
-  await withOTestState({ label: sessionId }, async (state) => {
+  await withAurotroneTestState({ label: sessionId }, async (state) => {
     const bundled = state.path("bundled");
     await fs.mkdir(bundled);
     await fs.writeFile(path.join(state.workspaceDir, "shot.png"), screenshotPng());
@@ -233,7 +233,7 @@ it.each([
   api.registerProvider({ id: "anthropic", label: "Scripted provider", auth: [], wrapStreamFn: () => bridge.stream });
 } };`,
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: { workspace: state.workspaceDir, model: `anthropic/${modelId}` },
@@ -287,7 +287,7 @@ it.each([
                 agentId: "main",
                 sessionId,
                 sessionKey: `agent:main:${sessionId}`,
-                storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+                storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
               },
               provider: "anthropic",
               model: modelId,

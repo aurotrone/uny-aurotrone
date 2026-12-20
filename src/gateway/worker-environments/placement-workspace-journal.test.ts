@@ -8,9 +8,9 @@ import * as brokerReply from "../../infra/sqlite-worker-broker-reply.js";
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import {
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { REQUEST } from "./placement-dispatch-test-fixtures.js";
 import { FORCED_WORKER_ABANDONMENT_ERROR } from "./placement-record.js";
@@ -30,12 +30,12 @@ const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest(
 describe("worker placement workspace journal", () => {
   const tempDirs = useStateDatabaseTempDirs();
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let store: WorkerSessionPlacementStore;
 
   beforeEach(() => {
-    root = tempDirs.make("o-journal-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("aurotrone-journal-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     store = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   });
 

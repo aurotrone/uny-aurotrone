@@ -6,21 +6,21 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import * as processCensus from "./o-process-census.js";
+import * as processCensus from "./aurotrone-process-census.js";
 import { maintainRetainedUpdateRuntimes } from "./temp-artifact-cleanup.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("reclaims a runtime by its recorded creator from another installation on a busy host", async () => {
-  const base = await fs.realpath(tempDirs.make("o-retained-owner-"));
+  const base = await fs.realpath(tempDirs.make("aurotrone-retained-owner-"));
   vi.spyOn(os, "tmpdir").mockReturnValue(base);
-  const census = vi.spyOn(processCensus, "inspectOtherOProcesses").mockImplementation(((
+  const census = vi.spyOn(processCensus, "inspectOtherAurotroneProcesses").mockImplementation(((
     _directory: string,
     options?: { creatorExited: boolean },
   ) => ({
     pids: options?.creatorExited ? [] : [4242],
-  })) as typeof processCensus.inspectOtherOProcesses);
+  })) as typeof processCensus.inspectOtherAurotroneProcesses);
   const pidNamespace = process.platform === "linux" ? await fs.readlink("/proc/self/ns/pid") : null;
   const creator = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
     stdio: "ignore",
@@ -34,7 +34,7 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
       Other1: { name: "aurotrone", pid, startTime: 1, pidNamespace: "pid:[1]" },
       Legacy: undefined,
     };
-    const directory = (name: string) => path.join(base, `o-update-runtime-${name}`);
+    const directory = (name: string) => path.join(base, `aurotrone-update-runtime-${name}`);
     for (const [name, owner] of Object.entries(runtimes)) {
       await fs.mkdir(directory(name));
       if (owner) {
@@ -43,7 +43,7 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
     }
     const maintain = () =>
       maintainRetainedUpdateRuntimes({
-        packageRoots: [path.join(base, "another-installation/o")],
+        packageRoots: [path.join(base, "another-installation/aurotrone")],
         repair: true,
         assertCurrent() {},
       });
@@ -61,7 +61,7 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
     await once(creator, "exit");
     expect(await maintain()).toContain(`Removed abandoned updater runtime: ${directory("Owned1")}`);
     expect(new Set(await fs.readdir(base))).toEqual(
-      new Set(["o-update-runtime-Legacy", "o-update-runtime-Other1"]),
+      new Set(["aurotrone-update-runtime-Legacy", "aurotrone-update-runtime-Other1"]),
     );
   } finally {
     creator.kill("SIGKILL");
@@ -71,9 +71,9 @@ it("reclaims a runtime by its recorded creator from another installation on a bu
 it.runIf(process.platform === "linux")(
   "reclaims the runtime of an exited updater that its parent has not reaped",
   async () => {
-    const base = await fs.realpath(tempDirs.make("o-retained-zombie-"));
+    const base = await fs.realpath(tempDirs.make("aurotrone-retained-zombie-"));
     vi.spyOn(os, "tmpdir").mockReturnValue(base);
-    vi.spyOn(processCensus, "inspectOtherOProcesses").mockReturnValue({ pids: [] });
+    vi.spyOn(processCensus, "inspectOtherAurotroneProcesses").mockReturnValue({ pids: [] });
     const parent = spawn("sh", ["-c", "sleep 0.1 & echo $!; exec sleep 60"], {
       stdio: ["ignore", "pipe", "ignore"],
     });
@@ -83,7 +83,7 @@ it.runIf(process.platform === "linux")(
       await vi.waitFor(async () =>
         expect(await fs.readFile(`/proc/${pid}/status`, "utf8")).toMatch(/^State:\s+Z/m),
       );
-      const directory = path.join(base, "o-update-runtime-Zombie");
+      const directory = path.join(base, "aurotrone-update-runtime-Zombie");
       await fs.mkdir(directory);
       const startTime = getFileLockProcessStartTime(pid);
       expect(startTime).not.toBeNull();
@@ -98,7 +98,7 @@ it.runIf(process.platform === "linux")(
       );
       expect(
         await maintainRetainedUpdateRuntimes({
-          packageRoots: [path.join(base, "installation/o")],
+          packageRoots: [path.join(base, "installation/aurotrone")],
           repair: true,
           assertCurrent() {},
         }),

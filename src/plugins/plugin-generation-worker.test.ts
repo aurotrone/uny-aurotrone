@@ -10,14 +10,14 @@ import {
   closeDefaultRetainedNativeWorkerSource,
 } from "../infra/worker-native-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import { resolvePluginInstallRoots, withPluginInstallRoots } from "./install-root-context.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
@@ -262,13 +262,13 @@ it("maps first-demand source locally after asynchronous preparation", async () =
 async function withWorkerFixture(
   label: string,
   run: (context: {
-    state: OTestState;
+    state: AurotroneTestState;
     fixture: Fixture;
     cache: ReturnType<typeof createPluginCache>;
   }) => Promise<void>,
   readOnly = true,
 ) {
-  await withOTestState({ label }, async (state) => {
+  await withAurotroneTestState({ label }, async (state) => {
     const fixture = createFixture(state.path("installed"), false);
     const cache = createPluginCache();
     const work = () =>
@@ -703,7 +703,7 @@ it("finishes a capture after more than two minutes without retiring its worker",
 });
 
 it("keeps redirected capture storage receipts out of the pinned operator index", async () => {
-  await withOTestState({ label: "worker-pinned-admission" }, async (state) => {
+  await withAurotroneTestState({ label: "worker-pinned-admission" }, async (state) => {
     const fixture = createFixture(state.path("installed"), false);
     const roots = { ...resolvePluginInstallRoots(state.env), stateDir: state.path("operator") };
     const cache = createPluginCache();
@@ -730,8 +730,8 @@ it("keeps redirected capture storage receipts out of the pinned operator index",
       );
     } finally {
       await retirePluginCache(cache);
-      await closeOStateDatabaseByPathAsync(
-        resolveOStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: roots.stateDir }),
+      await closeAurotroneStateDatabaseByPathAsync(
+        resolveAurotroneStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: roots.stateDir }),
       );
     }
   });

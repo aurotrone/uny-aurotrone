@@ -6,7 +6,7 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionEntriesFromStoreInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { foldedSessionKeyAliasCandidates } from "../../config/sessions/store-entry.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { deliveryContextFromSession } from "../../utils/delivery-context.read.js";
 import {
   hasDeliveryTargetFields,
@@ -40,7 +40,7 @@ type CronDeliveryReadPlan = Pick<
 };
 
 export async function readCronDeliveryTargetContexts(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requests: readonly CronDeliveryContextRequest[],
 ): Promise<Array<Result<CronDeliveryTargetContext, unknown>>> {
   const readPlans = new Map<string, CronDeliveryReadPlan>();

@@ -150,10 +150,10 @@ setRuntimeConfigSnapshot(config, config);
 const { managedWorktrees } = await import("../../src/agents/worktrees/service.js");
 const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
 const {
-  runOAgentWriteTransaction,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} = await import("../../src/state/o-agent-db.js");
+  runAurotroneAgentWriteTransaction,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} = await import("../../src/state/aurotrone-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { GatewayScheduler } = await import("../../src/infra/gateway-scheduler.js");
@@ -189,7 +189,7 @@ if (reused) {
 for (let index = records.length; index < worktrees; index++) {
   const id = `21882188-2188-4188-8188-${String(index).padStart(12, "0")}`;
   const checkout = path.join(output, "state", "worktrees", fingerprint, id);
-  const branch = `o/synthetic-${index}`;
+  const branch = `aurotrone/synthetic-${index}`;
   git(
     repo,
     "worktree",
@@ -285,7 +285,7 @@ const censusLeases: Array<{ release: () => Promise<void> }> = [];
 for (let index = worktrees; index < registryWorktrees; index++) {
   const id = `25622562-2562-4562-8562-${String(index).padStart(12, "0")}`;
   const checkout = path.join(output, "state", "worktrees", fingerprint, id);
-  const branch = `o/census-${index}`;
+  const branch = `aurotrone/census-${index}`;
   git(
     repo,
     "worktree",
@@ -336,7 +336,7 @@ for (let index = worktrees; index < registryWorktrees; index++) {
   censusRecords.push(record);
 }
 if (values["agent-db-fixture"] && !reused) {
-  const destination = resolveOAgentSqlitePath({ agentId: "main" });
+  const destination = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   if (process.platform === "darwin") {
     assert(!fs.existsSync(destination));
@@ -350,7 +350,7 @@ if (values["agent-db-fixture"] && !reused) {
   }
 }
 for (let offset = 0; offset < sessions; offset += 100) {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       for (let index = offset; index < Math.min(offset + 100, sessions); index++) {
         const record = records[index] ?? censusRecords[index - worktrees];
@@ -371,7 +371,7 @@ for (let offset = 0; offset < sessions; offset += 100) {
     { agentId: "main" },
   );
 }
-const agentDatabase = openOAgentDatabase({ agentId: "main" });
+const agentDatabase = openAurotroneAgentDatabase({ agentId: "main" });
 if (pendingIntegration && !reused) {
   const { withLocalWorkspaceProjection } =
     await import("../../src/gateway/worker-environments/local-workspace-projection.js");
@@ -394,7 +394,7 @@ if (pendingIntegration && !reused) {
   }
 }
 const snapshotRefsBefore = new Set(
-  git(repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/o/snapshots/").split(
+  git(repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/aurotrone/snapshots/").split(
     "\n",
   ),
 );
@@ -405,13 +405,13 @@ if (placementReplicas) {
     await import("../../src/gateway/session-worker-placement-context.js");
   const { capturePlacementReplicaRead } =
     await import("../../src/gateway/worker-environments/placement-turn-authority.js");
-  const { captureOStateWorkerContext } =
-    await import("../../src/state/o-state-worker-context.js");
+  const { captureAurotroneStateWorkerContext } =
+    await import("../../src/state/aurotrone-state-worker-context.js");
   const { createWorkerSessionPlacementStore } =
     await import("../../src/gateway/worker-environments/placement-store.js");
   const store = resolveSessionWorkerPlacementContext().workerSessionPlacementService!;
   const writer = createWorkerSessionPlacementStore();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   capturePlacementReplicaRead(context.admission.identity)(
     Array.from({ length: placementReplicas }, (_, index) => ({
       sessionId: `resident-${index}`,
@@ -783,14 +783,14 @@ try {
     placementReplicas,
     maxCallbackMs,
     pendingIntegration,
-    snapshotRefs: git(repo, "for-each-ref", "--format=%(refname)", "refs/o/snapshots/")
+    snapshotRefs: git(repo, "for-each-ref", "--format=%(refname)", "refs/aurotrone/snapshots/")
       .split("\n")
       .filter(Boolean).length,
     snapshotRefUpdates: git(
       repo,
       "for-each-ref",
       "--format=%(refname) %(objectname)",
-      "refs/o/snapshots/",
+      "refs/aurotrone/snapshots/",
     )
       .split("\n")
       .filter((ref) => ref && !snapshotRefsBefore.has(ref)).length,

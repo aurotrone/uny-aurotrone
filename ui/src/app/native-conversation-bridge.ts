@@ -89,7 +89,7 @@ type NativeConversationWindow = Window & {
   __AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__?: Binding;
   webkit?: {
     messageHandlers?: {
-      oConversation?: {
+      aurotroneConversation?: {
         postMessage: (message: NativeConversationMessage) => Promise<unknown>;
       };
     };
@@ -102,7 +102,7 @@ export function createNativeConversationBridge(
   // SAFETY: document-start WebKit globals are host input, validated before use.
   const host = window as NativeConversationWindow;
   const capability = host["__AUROTRONE_NATIVE_CONVERSATION__"];
-  const handler = host.webkit?.messageHandlers?.oConversation;
+  const handler = host.webkit?.messageHandlers?.aurotroneConversation;
   if (
     nativeEmbedHost()?.surface !== "conversation" ||
     !isRecord(capability) ||
@@ -120,8 +120,8 @@ export function createNativeConversationBridge(
   const post = postMessage.bind(handler);
   const chatPanes = () => {
     const outlet = context.routeOutlet;
-    const page = outlet?.renderedElement?.("o-chat-page");
-    return (outlet?.renderedElements?.("o-chat-pane") ?? []).filter((pane) =>
+    const page = outlet?.renderedElement?.("aurotrone-chat-page");
+    return (outlet?.renderedElements?.("aurotrone-chat-pane") ?? []).filter((pane) =>
       page?.contains(pane),
     );
   };
@@ -144,7 +144,7 @@ export function createNativeConversationBridge(
   const current = () =>
     !disposed &&
     host["__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__"] === binding &&
-    host.webkit?.messageHandlers?.oConversation === handler &&
+    host.webkit?.messageHandlers?.aurotroneConversation === handler &&
     handler.postMessage === postMessage;
   const bounded = <T>(
     work: (active: () => boolean, signal: AbortSignal) => Promise<T>,
@@ -398,7 +398,7 @@ export function createNativeConversationBridge(
           return "navigate-rejected";
         }
         if (openActions) {
-          const page = context.routeOutlet?.renderedElement?.("o-chat-page");
+          const page = context.routeOutlet?.renderedElement?.("aurotrone-chat-page");
           await page?.updateComplete;
           const pane = chatPanes().find((candidate) => candidate.active);
           await pane?.updateComplete;
@@ -413,7 +413,7 @@ export function createNativeConversationBridge(
             isCurrent: () => active() && targetSelected(),
             getMenu: () =>
               context.routeOutlet
-                ?.renderedElements?.("o-chat-header-session-menu")
+                ?.renderedElements?.("aurotrone-chat-header-session-menu")
                 .find((menu) => pane.contains(menu)),
           });
           return opened ? undefined : "unavailable";

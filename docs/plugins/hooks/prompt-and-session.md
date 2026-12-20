@@ -158,7 +158,7 @@ system prompt or change `toolsAllow`. The host discards enrichment that is stale
 when the handler finishes.
 
 Published plugins that use this option must set `package.json`
-`o.compat.pluginApi` to a range beginning with the first Aurotrone version
+`aurotrone.compat.pluginApi` to a range beginning with the first Aurotrone version
 they build against for this contract. Otherwise an older host may run the handler
 as an ordinary pre-policy hook.
 
@@ -254,7 +254,7 @@ Core defines only the nested `id` fields. Channel plugins can augment
 fields through the inbound helper:
 
 ```ts
-declare module "o/plugin-sdk/channel-inbound" {
+declare module "aurotrone/plugin-sdk/channel-inbound" {
   interface PluginHookChannelSenderContext {
     unionId?: string;
     userId?: string;
@@ -390,7 +390,7 @@ The event is `{ runtime, requestKind, payload, provider, model, messages, contex
 | `runtime`      | `"embedded"` or `"cli"`.                                                                                                                                                                                                           |
 | `requestKind`  | `"turn"` (including steered CLI input), `"compaction"`, or `"side_question"` (side question or session fork). Treat an unknown kind like `"turn"`.                                                                                 |
 | `payload`      | Embedded: the provider-specific request body. CLI: `{ prompt, prependContext?, appendContext? }`, plus `images` (image content blocks with optional `displayName`) on native harnesses that accept inline images.                  |
-| `messages`     | Detached copy of the model-facing history with host metadata such as `__o.senderIsOwner` and input `provenance`. On CLI runs the current user message is last. Use this metadata, not message text, to decide sender trust. |
+| `messages`     | Detached copy of the model-facing history with host metadata such as `__aurotrone.senderIsOwner` and input `provenance`. On CLI runs the current user message is last. Use this metadata, not message text, to decide sender trust. |
 | `contextSpans` | Optional ranges of quoted conversation data in embedded system updates and serialized compaction history. Each has `containerText` and UTF-16 `start` (inclusive) and `end` (exclusive) offsets.                                   |
 
 Return `{ payload }` to replace the request, or nothing to send it unchanged. In-place

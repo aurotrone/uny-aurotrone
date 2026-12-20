@@ -1,8 +1,8 @@
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
 import {
   isRecord,
   normalizeOptionalString as nonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   crabboxCommandError,
   crabboxCommandOutput,

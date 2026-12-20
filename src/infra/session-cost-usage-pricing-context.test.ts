@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as modelPricing from "../model-catalog/pricing.js";
 import { setRemoteModelCatalogOverlaySourcesForTest } from "../model-catalog/remote-overlay.test-support.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
@@ -19,12 +19,12 @@ afterEach(() => {
 });
 
 it("keeps one usage operation's prices and fingerprint when pricing is republished", async () => {
-  const agentDir = tempDirs.make("o-operation-pricing-");
+  const agentDir = tempDirs.make("aurotrone-operation-pricing-");
   vi.stubEnv("AUROTRONE_STATE_DIR", agentDir);
   vi.spyOn(pluginMetadata, "resolvePluginMetadataSnapshotAsync").mockResolvedValue(
     createPluginMetadataSnapshotFixture(),
   );
-  const prepareContext = async (config: OConfig, multiplier: number) => {
+  const prepareContext = async (config: AurotroneConfig, multiplier: number) => {
     const generatedAt = 200 + multiplier;
     setRemoteModelCatalogOverlaySourcesForTest({
       bundledGeneratedAt: () => 100,
@@ -32,7 +32,7 @@ it("keeps one usage operation's prices and fingerprint when pricing is republish
         id: 1,
         generated_at: generatedAt,
         min_version: null,
-        source_url: "https://catalog.o.ai/models/v2/catalog.json",
+        source_url: "https://catalog.aurotrone.ai/models/v2/catalog.json",
         etag: null,
         last_modified: null,
         checked_at: generatedAt,
@@ -50,7 +50,7 @@ it("keeps one usage operation's prices and fingerprint when pricing is republish
     });
     return await modelPricing.prepareModelPricingContext(config);
   };
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   const original = await prepareContext(config, 1);
   const next = await prepareContext({}, 10);
   const publication = vi

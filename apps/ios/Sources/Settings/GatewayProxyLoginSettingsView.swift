@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct GatewayProxyLoginDestination: Identifiable {
@@ -44,24 +44,24 @@ struct GatewayProxyLoginSettingsView: View {
         Form {
             Section {
                 Text(verbatim: self.destination.url.absoluteString)
-                    .font(OType.body)
+                    .font(AurotroneType.body)
                     .textSelection(.enabled)
                 Toggle(isOn: self.$enabled) {
-                    Text("Use Basic proxy login").font(OType.body)
+                    Text("Use Basic proxy login").font(AurotroneType.body)
                 }
             } header: {
-                Text("Destination").font(OType.captionSemiBold)
+                Text("Destination").font(AurotroneType.captionSemiBold)
             } footer: {
                 Text(
                     "iOS must trust the certificate and hostname. Saved certificate pins still apply.")
-                    .font(OType.footnote)
+                    .font(AurotroneType.footnote)
             }
 
             if self.enabled {
                 Section {
                     SettingsInputRow("Proxy username") {
-                        TextField(text: self.$username, prompt: Text("Username").font(OType.body)) {
-                            Text("Proxy username").font(OType.body)
+                        TextField(text: self.$username, prompt: Text("Username").font(AurotroneType.body)) {
+                            Text("Proxy username").font(AurotroneType.body)
                         }
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -69,22 +69,22 @@ struct GatewayProxyLoginSettingsView: View {
                         .accessibilityIdentifier("GatewayProxyLogin.Username")
                     }
                     SettingsInputRow("Proxy password") {
-                        SecureField(text: self.$password, prompt: Text("Password").font(OType.body)) {
-                            Text("Proxy password").font(OType.body)
+                        SecureField(text: self.$password, prompt: Text("Password").font(AurotroneType.body)) {
+                            Text("Proxy password").font(AurotroneType.body)
                         }
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("GatewayProxyLogin.Password")
                     }
                 } header: {
-                    Text("HTTP Basic").font(OType.captionSemiBold)
+                    Text("HTTP Basic").font(AurotroneType.captionSemiBold)
                 } footer: {
                     Text("""
                     Password changes preserve pairing. To change usernames, forget and re-add this Gateway. \
                     If chat works but images do not load, update the Gateway and ask the administrator to \
-                    forward X-O-Gateway-Authorization.
+                    forward X-Aurotrone-Gateway-Authorization.
                     """)
-                    .font(OType.footnote)
+                    .font(AurotroneType.footnote)
                 }
             }
 
@@ -98,11 +98,11 @@ struct GatewayProxyLoginSettingsView: View {
                             self.enabled = true
                             self.convertingHeader = true
                         } label: {
-                            Text("Convert existing Basic header").font(OType.subheadSemiBold)
+                            Text("Convert existing Basic header").font(AurotroneType.subheadSemiBold)
                         }
                     } else {
                         Text("Remove the Authorization custom header before setting up proxy login.")
-                            .font(OType.footnote)
+                            .font(AurotroneType.footnote)
                     }
                 }
             }
@@ -110,35 +110,35 @@ struct GatewayProxyLoginSettingsView: View {
             if let errorMessage {
                 Section {
                     Text(verbatim: errorMessage)
-                        .font(OType.footnote)
-                        .foregroundStyle(OBrand.danger)
+                        .font(AurotroneType.footnote)
+                        .foregroundStyle(AurotroneBrand.danger)
                         .accessibilityIdentifier("GatewayProxyLogin.Error")
                 }
             }
 
             Section {
                 Button(action: self.confirmSave) {
-                    Text("Save proxy login").font(OType.subheadSemiBold)
+                    Text("Save proxy login").font(AurotroneType.subheadSemiBold)
                 }
                 .disabled(!self.enabled && self.savedLogin == nil)
                 .accessibilityIdentifier("GatewayProxyLogin.Save")
             } footer: {
                 Text("Proxy login is separate from the Gateway secret. Reconnect after saving.")
-                    .font(OType.footnote)
+                    .font(AurotroneType.footnote)
             }
         }
         .navigationTitle("Proxy login")
         .onAppear(perform: self.loadOnce)
         .alert("Save proxy login?", isPresented: self.$showConfirmation) {
-            Button(role: .cancel) {} label: { Text("Cancel").font(OType.body) }
+            Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.body) }
             Button(action: self.save) {
-                Text("Save").font(OType.subheadSemiBold)
+                Text("Save").font(AurotroneType.subheadSemiBold)
             }
         } message: {
             Text(self.convertingHeader
                 ? "Saving removes the existing Basic header and limits login to this HTTPS destination."
                 : "The login will be limited to this HTTPS destination.")
-                .font(OType.body)
+                .font(AurotroneType.body)
         }
     }
 

@@ -35,7 +35,7 @@ export function assistant(
 type User = Extract<Message, { role: "user" }>;
 type Sender = { senderId?: string; senderName?: string; senderUsername?: string };
 export function user(content: User["content"], timestamp = 1, sender?: Sender) {
-  return { role: "user" as const, content, timestamp, ...(sender ? { __o: sender } : {}) };
+  return { role: "user" as const, content, timestamp, ...(sender ? { __aurotrone: sender } : {}) };
 }
 
 type ToolResult = Extract<Message, { role: "toolResult" }>;

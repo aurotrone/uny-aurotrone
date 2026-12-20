@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Command } from "commander";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { isCronMachineOutput } from "../cron-cli/output-mode.js";
 import { isDevicesMachineOutput } from "../devices-output-mode.js";
 import { isGatewayMachineOutput } from "../gateway-cli/output-mode.js";
@@ -32,7 +32,7 @@ function resolvePrivateQaSourceModuleSpecifier(): string | null {
   if (!isPrivateQaCliEnabled()) {
     return null;
   }
-  const packageRoot = resolveOPackageRootSync({
+  const packageRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     cwd: process.cwd(),
     moduleUrl: import.meta.url,

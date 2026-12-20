@@ -122,7 +122,7 @@ describe.skipIf(process.platform === "win32")(
 export const { redactSensitiveText } = await tsImport(${JSON.stringify(resolve("src/logging/redact.ts"))}, import.meta.url);
 `,
         );
-        const entrypoint = join(paths.packageRoot, "o.mjs");
+        const entrypoint = join(paths.packageRoot, "aurotrone.mjs");
         const targetVersion = target ?? candidateVersion;
         const beforeUpdate = packageState === "not-started";
         const failurePhase = beforeUpdate ? "install-baseline" : "update-candidate";
@@ -180,10 +180,10 @@ if (args[0] === 'update') {
             USERPROFILE: home,
             AUROTRONE_HOME: home,
             AUROTRONE_STATE_DIR: state,
-            AUROTRONE_CONFIG_PATH: join(state, "o.json"),
+            AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
             AUROTRONE_E2E_REDACTOR_MODULE: redactor,
             TMPDIR: tmp,
-            AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `o@${baselineVersion}`,
+            AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `aurotrone@${baselineVersion}`,
             AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC: join(home, "candidate.tgz"),
           },
           15_000,

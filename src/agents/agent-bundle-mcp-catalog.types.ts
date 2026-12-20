@@ -46,7 +46,7 @@ export type McpCatalogTool = {
   appExtensions?: McpAppToolExtensions;
   uiResourceUri?: string;
   uiVisibility?: Array<"app" | "model">;
-  excludedFromOCatalog?: true;
+  excludedFromAurotroneCatalog?: true;
   deniedBySession?: true;
   codexAnnotations?: McpCodexToolAnnotations;
   oauthConnectBootstrap?: true;

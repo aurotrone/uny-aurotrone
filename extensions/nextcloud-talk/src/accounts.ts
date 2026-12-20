@@ -2,10 +2,10 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveAccountWithDefaultFallback,
-} from "o/plugin-sdk/account-core";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
-import { resolveSecretInputString } from "o/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/account-core";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
+import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   mergeNextcloudTalkAccountConfig,
   resolveDefaultNextcloudTalkAccountId,

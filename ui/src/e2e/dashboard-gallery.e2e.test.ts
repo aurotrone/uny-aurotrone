@@ -165,7 +165,7 @@ suite.define(() => {
       async ({ page }) => {
         await installMockGateway(page, { sessions: rows });
         await page.goto(suite.server.baseUrl + "dashboards");
-        const gallery = page.locator("o-dashboards-page");
+        const gallery = page.locator("aurotrone-dashboards-page");
         const cards = gallery.locator("[data-dashboard-session]");
         await expect.poll(() => cards.count()).toBe(2);
         await gallery.getByRole("button", { name: "Filter by author", exact: true }).tap();
@@ -208,7 +208,7 @@ suite.define(() => {
     await suite.withPage({ viewport: { width: 1440, height: 900 } }, async ({ page }) => {
       await installMockGateway(page, { sessions: rows });
       await page.goto(`${suite.server.baseUrl}dashboards`);
-      const gallery = page.locator("o-dashboards-page");
+      const gallery = page.locator("aurotrone-dashboards-page");
       const entries = gallery.locator("[data-dashboard-session]");
       await entries.first().waitFor();
       const counts: number[] = [];
@@ -351,7 +351,7 @@ suite.define(() => {
         await openSidebarPages(page);
         await page.getByRole("link", { name: "Dashboards", exact: true }).click();
         await page.waitForURL(`${suite.server.baseUrl}dashboards`);
-        const gallery = page.locator("o-dashboards-page");
+        const gallery = page.locator("aurotrone-dashboards-page");
         const releaseCard = gallery.locator("[data-dashboard-session]", {
           hasText: "Release health",
         });
@@ -381,7 +381,7 @@ suite.define(() => {
         await page.waitForURL(
           /\/dashboard\/main\/release-health-1234567890abcdef1234567890abcdef$/u,
         );
-        const task = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
+        const task = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
         await page.locator(".board-session-surface").waitFor();
         await expect.poll(() => page.locator(".sidebar-region--expanded").count()).toBe(1);
         await expect.poll(() => task.locator(".chat-thread").isHidden()).toBe(true);

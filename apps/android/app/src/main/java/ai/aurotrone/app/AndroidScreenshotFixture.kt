@@ -1,10 +1,10 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayLoadedImage
-import ai.o.app.gateway.GatewaySourcePreviewConfig
-import ai.o.app.gateway.Question
-import ai.o.app.gateway.QuestionListResult
-import ai.o.app.gateway.QuestionRecord
+import ai.aurotrone.app.gateway.GatewayLoadedImage
+import ai.aurotrone.app.gateway.GatewaySourcePreviewConfig
+import ai.aurotrone.app.gateway.Question
+import ai.aurotrone.app.gateway.QuestionListResult
+import ai.aurotrone.app.gateway.QuestionRecord
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -276,7 +276,7 @@ internal object AndroidScreenshotFixture {
           """{"question":${Json.encodeToString(terminal)}}"""
         }
 
-        "exec.approval.list", "plugin.approval.list", "o.approval.list" -> {
+        "exec.approval.list", "plugin.approval.list", "aurotrone.approval.list" -> {
           val kind = GatewayApprovalKind.entries.first { method == "${it.eventPrefix}.approval.list" }
           JsonArray(
             approvals.get().filter { it.getValue("status") == JsonPrimitive("pending") && it.getValue("presentation").jsonObject.getValue("kind") == JsonPrimitive(kind.wireValue) }.map { approval ->
@@ -315,7 +315,7 @@ internal object AndroidScreenshotFixture {
           cronRuns()
         }
 
-        "o.chat" -> {
+        "aurotrone.chat" -> {
           systemAgentChat(paramsJson)
         }
 
@@ -509,7 +509,7 @@ internal object AndroidScreenshotFixture {
         ?.jsonPrimitive
         ?.contentOrNull
     return buildJsonObject {
-      put("sessionId", JsonPrimitive("android-screenshot-o"))
+      put("sessionId", JsonPrimitive("android-screenshot-aurotrone"))
       put(
         "reply",
         JsonPrimitive(
@@ -855,7 +855,7 @@ internal object AndroidScreenshotFixture {
           chatMessage(
             "assistant",
             "The release check is ready:\n\n```kotlin\nval ready = lint && tests\n```\n\n" +
-              "Review https://o.ai before tagging.",
+              "Review https://aurotrone.ai before tagging.",
             1_783_555_200_000,
           ),
         )
@@ -963,7 +963,7 @@ internal object AndroidScreenshotFixture {
         put("sourceTool", JsonPrimitive(sourceTool))
       }
     }
-    marker?.let { put("__o", it) }
+    marker?.let { put("__aurotrone", it) }
     provider?.let { put("provider", JsonPrimitive(it)) }
     model?.let { put("model", JsonPrimitive(it)) }
     usage?.let { put("usage", it) }

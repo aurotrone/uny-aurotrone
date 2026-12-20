@@ -31,7 +31,7 @@ import {
   mergeCanonicalUserProfiles,
 } from "../../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
@@ -265,7 +265,7 @@ it.for(["direct", "child"] as const)(
   async (kind, test) => {
     const fixture = await createPreparedTestApprovalManager(test);
     await fixture.run(() =>
-      withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+      withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
         const creatorProfile = await ensureCanonicalUserProfileForEmail("creator@participate.test");
         const participant = await ensureCanonicalUserProfileForEmail(
           "participant@participate.test",
@@ -530,7 +530,7 @@ it.for(["direct", "child"] as const)(
 );
 
 it("recognizes a merged creator without letting a merged participant self-approve", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const original = await ensureCanonicalUserProfileForEmail("original@participate.test");
     const creator = await ensureCanonicalUserProfileForEmail("creator@participate.test");
     const participant = await ensureCanonicalUserProfileForEmail("participant@participate.test");

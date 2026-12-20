@@ -1,6 +1,6 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { SpeechSynthesisRequest } from "o/plugin-sdk/speech";
-import { mockPinnedHostnameResolution } from "o/plugin-sdk/test-env";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech";
+import { mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { buildXaiImageGenerationProvider } from "./image-generation-provider.js";
@@ -35,12 +35,12 @@ const resolveKey = vi.hoisted(() =>
   vi.fn(async (): Promise<{ apiKey: string | undefined }> => ({ apiKey: undefined })),
 );
 // mock-isolation: OAuth fallback responses are fixtures and must not read host credentials.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: resolveKey,
 }));
 // mock-isolation: Requests supply credential availability independently of host auth storage.
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   isProviderAuthProfileConfigured: () => false,
   isProviderAuthProfileConfiguredAsync: async () => false,
 }));
@@ -416,7 +416,7 @@ describe("xai tts", () => {
       expect([request.url, request.method, Object.fromEntries(request.headers)]).toEqual([
         "https://api.x.ai/v1/tts/voices",
         "GET",
-        { authorization: "Bearer oauth-bearer", "user-agent": "o/2026.7.9" },
+        { authorization: "Bearer oauth-bearer", "user-agent": "aurotrone/2026.7.9" },
       ]);
       expect(resolveKey).toHaveBeenCalledWith({ provider: "xai", cfg });
     });

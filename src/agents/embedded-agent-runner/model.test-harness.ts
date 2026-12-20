@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig, OConfigInput } from "../../config/config.js";
+import type { AurotroneConfig, AurotroneConfigInput } from "../../config/config.js";
 import type { ModelDefinitionConfig } from "../../config/types.js";
 import { buildCatalogModel } from "../../plugin-sdk/provider-catalog.test-support.js";
 
@@ -11,8 +11,8 @@ export const makeModel = (id: string): ModelDefinitionConfig =>
     maxTokens: 1,
   });
 
-export function makeOConfigFixture(input: OConfigInput = {}): OConfig {
-  return input as OConfig;
+export function makeAurotroneConfigFixture(input: AurotroneConfigInput = {}): AurotroneConfig {
+  return input as AurotroneConfig;
 }
 
 const OPENAI_CODEX_TEMPLATE_MODEL = {

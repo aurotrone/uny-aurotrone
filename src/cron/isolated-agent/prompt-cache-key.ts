@@ -21,5 +21,5 @@ export function resolveIsolatedCronPromptCacheKey(params: {
     model: params.model,
   });
   const digest = createHash("sha256").update(material).digest("hex").slice(0, 32);
-  return `o-cron-${digest}`;
+  return `aurotrone-cron-${digest}`;
 }

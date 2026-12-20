@@ -22,8 +22,8 @@ export function registerAbortDetectionCases(
     expect(isAbortRequestText("stopp")).toBe(false);
     expect(isAbortRequestText("pare")).toBe(false);
     expect(isAbortRequestText(" توقف ")).toBe(false);
-    expect(isAbortRequestText("/stop@o_bot", { botUsername: "o_bot" })).toBe(true);
-    expect(isAbortRequestText("/Stop@o_bot", { botUsername: "o_bot" })).toBe(true);
+    expect(isAbortRequestText("/stop@aurotrone_bot", { botUsername: "aurotrone_bot" })).toBe(true);
+    expect(isAbortRequestText("/Stop@aurotrone_bot", { botUsername: "aurotrone_bot" })).toBe(true);
     expect(
       isAbortRequestText("/stop@unresolved_bot", {
         targetedCommandMode: "pre-identity",
@@ -41,7 +41,7 @@ export function registerAbortDetectionCases(
     ).toBe(false);
     expect(
       isAbortRequestText("/stop@some_other_bot", {
-        botUsername: "o_bot",
+        botUsername: "aurotrone_bot",
         targetedCommandMode: "pre-identity",
       }),
     ).toBe(false);

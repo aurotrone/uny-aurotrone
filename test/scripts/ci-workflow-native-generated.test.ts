@@ -15,8 +15,8 @@ describe("native protocol generation scope", () => {
     },
   );
   it.each([
-    ["apps/shared/OKit/Sources/OKit/GatewayChannel.swift", false],
-    ["apps/shared/OKit/Sources/OKit/Resources/tool-display.json", true],
+    ["apps/shared/AurotroneKit/Sources/AurotroneKit/GatewayChannel.swift", false],
+    ["apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json", true],
     ["apps/shared/mermaid/assets/mermaid/mermaid.html", true],
     ["packages/mermaid-renderer/src/index.ts", true],
     ["test/fixtures/talk-realtime-relay-contract.json", true],

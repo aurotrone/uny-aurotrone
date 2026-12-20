@@ -1,11 +1,11 @@
 import { hash, randomBytes } from "node:crypto";
 import type { OAuthCredential } from "./types.js";
 
-const OAUTH_REFRESH_FENCE_PREFIX = "o-oauth-refresh-fence:v1:";
+const OAUTH_REFRESH_FENCE_PREFIX = "aurotrone-oauth-refresh-fence:v1:";
 const OAUTH_REFRESH_ACCESS_PATTERN =
-  /^o-oauth-refresh-fence:v1:([a-f0-9]{32}):(failed:)?access:([a-f0-9]{64})$/;
+  /^aurotrone-oauth-refresh-fence:v1:([a-f0-9]{32}):(failed:)?access:([a-f0-9]{64})$/;
 const OAUTH_REFRESH_TOKEN_PATTERN =
-  /^o-oauth-refresh-fence:v1:([a-f0-9]{32}):(failed:)?refresh:([a-f0-9]{64})$/;
+  /^aurotrone-oauth-refresh-fence:v1:([a-f0-9]{32}):(failed:)?refresh:([a-f0-9]{64})$/;
 
 type OAuthRefreshFenceCredential = {
   type: "oauth";
@@ -21,7 +21,7 @@ function buildOAuthRefreshSecretDigest(params: {
   secret: string;
 }): string {
   const generationInput = JSON.stringify([
-    "o.oauth-refresh-generation",
+    "aurotrone.oauth-refresh-generation",
     1,
     params.profileId,
     params.provider,

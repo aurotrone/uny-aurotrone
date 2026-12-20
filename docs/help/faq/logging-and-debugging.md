@@ -10,7 +10,7 @@ read_when:
 
 <AccordionGroup>
   <Accordion title="Where are logs?">
-    File logs (structured): `logs/o-YYYY-MM-DD.log` under the selected state directory, or `logs/o-<profile>-YYYY-MM-DD.log` for a named profile. See [log locations](/gateway/logging#where-logs-live) for fallbacks. Set a stable path via `logging.file`; file log level via `logging.level`; console verbosity via `--verbose` and `logging.consoleLevel`.
+    File logs (structured): `logs/aurotrone-YYYY-MM-DD.log` under the selected state directory, or `logs/aurotrone-<profile>-YYYY-MM-DD.log` for a named profile. See [log locations](/gateway/logging#where-logs-live) for fallbacks. Set a stable path via `logging.file`; file log level via `logging.level`; console verbosity via `--verbose` and `logging.consoleLevel`.
 
     Fastest tail:
 
@@ -20,8 +20,8 @@ read_when:
 
     Service/supervisor logs (when the gateway runs via launchd/systemd):
 
-    - macOS launchd stdout and stderr: `~/Library/Logs/o/gateway.log` (profiles use `gateway-<profile>.log`; both streams share this file, so startup failures that happen before the logger starts are recorded here too).
-    - Linux: `journalctl --user -u o-gateway[-<profile>].service -n 200 --no-pager`.
+    - macOS launchd stdout and stderr: `~/Library/Logs/aurotrone/gateway.log` (profiles use `gateway-<profile>.log`; both streams share this file, so startup failures that happen before the logger starts are recorded here too).
+    - Linux: `journalctl --user -u aurotrone-gateway[-<profile>].service -n 200 --no-pager`.
     - Windows: `schtasks /Query /TN "Aurotrone Gateway (<profile>)" /V /FO LIST`.
 
     See [Troubleshooting](/gateway/troubleshooting) for more.

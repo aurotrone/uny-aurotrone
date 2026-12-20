@@ -13,7 +13,7 @@ const gatewayToken = "fixture-activation-token";
 
 it("seeds sibling-plugin agent defaults accepted by the current schema", () => {
   const root = fs.realpathSync(dirs.make("survivor-sibling-config-"));
-  const configPath = path.join(root, "state", "o.json");
+  const configPath = path.join(root, "state", "aurotrone.json");
   const seeded = spawnSync(
     resolveTestNodeExecPath(),
     [path.resolve("scripts/e2e/lib/upgrade-survivor/custom-plugin-siblings.mjs"), "seed"],
@@ -45,7 +45,7 @@ it("requires installed Doctor evidence on activation and private evidence on leg
     HOME: root,
     GATEWAY_AUTH_TOKEN_REF: gatewayToken,
     AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
     AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
     AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
   };
@@ -80,7 +80,7 @@ it("requires installed Doctor evidence on activation and private evidence on leg
   expect(check().stderr).toContain(
     "No custom plugin Doctor contract execution from the private update canary",
   );
-  const privateState = path.join(root, "o-update-canary-fixture");
+  const privateState = path.join(root, "aurotrone-update-canary-fixture");
   fs.cpSync(path.join(root, "custom-plugins"), privateState, { recursive: true });
   const privateDoctor = pathToFileURL(
     path.join(privateState, "memory", "doctor-contract-api.mjs"),
@@ -136,7 +136,7 @@ it("requires selected activation cleanup while preserving another engine and pro
   const root = fs.realpathSync(dirs.make("survivor-context-activation-"));
   const state = path.join(root, "state");
   const artifacts = path.join(root, "artifacts");
-  const databasePath = path.join(state, "state", "o.sqlite");
+  const databasePath = path.join(state, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.mkdirSync(artifacts);
   const database = new DatabaseSync(databasePath);
@@ -155,7 +155,7 @@ it("requires selected activation cleanup while preserving another engine and pro
     GATEWAY_AUTH_TOKEN_REF: gatewayToken,
     NODE_OPTIONS: "--no-warnings",
     AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
     AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
     AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
     AUROTRONE_UPGRADE_SURVIVOR_CONTEXT_ACTIVATION: "1",

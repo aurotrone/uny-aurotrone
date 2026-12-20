@@ -1,15 +1,15 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatOutboxItem
-import ai.o.app.chat.ChatOutboxStatus
-import ai.o.app.chat.ChatPendingToolCall
-import ai.o.app.chat.ChatQuestionPrompt
-import ai.o.app.chat.ChatToolActivity
-import ai.o.app.chat.OUTBOX_OWNER_CHANGED_ERROR
-import ai.o.app.i18n.nativeString
-import ai.o.app.resolveAgentIdFromMainSessionKey
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatOutboxItem
+import ai.aurotrone.app.chat.ChatOutboxStatus
+import ai.aurotrone.app.chat.ChatPendingToolCall
+import ai.aurotrone.app.chat.ChatQuestionPrompt
+import ai.aurotrone.app.chat.ChatToolActivity
+import ai.aurotrone.app.chat.OUTBOX_OWNER_CHANGED_ERROR
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.resolveAgentIdFromMainSessionKey
 
 internal data class ChatTimelineTool(
   val key: String,

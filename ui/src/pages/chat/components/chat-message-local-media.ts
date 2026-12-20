@@ -10,7 +10,7 @@ import {
 
 export function isLocalAssistantAttachmentSource(source: string): boolean {
   const trimmed = source.trim();
-  if (/^\/(?:__o__|media|api\/chat\/media\/outgoing)\//.test(trimmed)) {
+  if (/^\/(?:__aurotrone__|media|api\/chat\/media\/outgoing)\//.test(trimmed)) {
     return false;
   }
   return (

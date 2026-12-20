@@ -268,7 +268,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway token required",
                 message: "This gateway requires an auth token, but this device did not send one.",
                 actionLabel: "Open Settings",
-                docsURLString: "https://docs.o.ai/gateway/authentication")
+                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
         case .authTokenMismatch:
             AuthProblemDefaults(
                 kind: .gatewayAuthTokenMismatch,
@@ -276,7 +276,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway token is out of date",
                 message: "The token on this device does not match the gateway token.",
                 actionLabel: authError.canRetryWithDeviceToken ? "Retry once" : "Update gateway token",
-                docsURLString: "https://docs.o.ai/gateway/authentication",
+                docsURLString: "https://docs.aurotrone.ai/gateway/authentication",
                 retryable: authError.canRetryWithDeviceToken,
                 pauseReconnect: !authError.canRetryWithDeviceToken)
         case .authTokenNotConfigured:
@@ -287,7 +287,7 @@ public enum GatewayConnectionProblemMapper {
                 message: "This gateway is set to token auth, but no gateway token is configured on the gateway.",
                 actionLabel: "Fix on gateway",
                 actionCommand: "aurotrone config set gateway.auth.token <new-token>",
-                docsURLString: "https://docs.o.ai/gateway/authentication")
+                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
         case .authPasswordMissing:
             AuthProblemDefaults(
                 kind: .gatewayAuthPasswordMissing,
@@ -295,7 +295,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway password required",
                 message: "This gateway requires a password, but this device did not send one.",
                 actionLabel: "Open Settings",
-                docsURLString: "https://docs.o.ai/gateway/authentication")
+                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
         case .authPasswordMismatch:
             AuthProblemDefaults(
                 kind: .gatewayAuthPasswordMismatch,
@@ -303,7 +303,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Gateway password is out of date",
                 message: "The saved password on this device does not match the gateway password.",
                 actionLabel: "Update password",
-                docsURLString: "https://docs.o.ai/gateway/authentication")
+                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
         case .authPasswordNotConfigured:
             AuthProblemDefaults(
                 kind: .gatewayAuthPasswordNotConfigured,
@@ -313,7 +313,7 @@ public enum GatewayConnectionProblemMapper {
                 "This gateway is set to password auth, but no gateway password is configured on the gateway.",
                 actionLabel: "Fix on gateway",
                 actionCommand: "aurotrone config set gateway.auth.password <new-password>",
-                docsURLString: "https://docs.o.ai/gateway/authentication")
+                docsURLString: "https://docs.aurotrone.ai/gateway/authentication")
         case .authBootstrapTokenInvalid:
             AuthProblemDefaults(
                 kind: .bootstrapTokenInvalid,
@@ -321,7 +321,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Setup code no longer valid",
                 message: "Get a fresh setup code from the Gateway owner, then scan or enter it again.",
                 actionLabel: "Scan QR again",
-                docsURLString: "https://docs.o.ai/platforms/ios")
+                docsURLString: "https://docs.aurotrone.ai/platforms/ios")
         case .authDeviceTokenMismatch:
             AuthProblemDefaults(
                 kind: .deviceTokenMismatch,
@@ -330,7 +330,7 @@ public enum GatewayConnectionProblemMapper {
                 message: "The gateway rejected the stored device token for this role.",
                 actionLabel: "Repair pairing",
                 actionCommand: self.approvalCommand(requestId: authError.requestId),
-                docsURLString: "https://docs.o.ai/gateway/pairing")
+                docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
         case .authDeviceTokenStale, .authDeviceTokenLegacy:
             AuthProblemDefaults(
                 kind: .deviceTokenMismatch,
@@ -338,7 +338,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Pair this device again",
                 message: "Get a new setup code from the Gateway owner, then pair this device again.",
                 actionLabel: "Pair again",
-                docsURLString: "https://docs.o.ai/gateway/pairing")
+                docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
         case .authScopeMismatch:
             AuthProblemDefaults(
                 kind: .deviceTokenScopeMismatch,
@@ -347,7 +347,7 @@ public enum GatewayConnectionProblemMapper {
                 message: "The gateway accepted this device token but rejected the requested operator scopes.",
                 actionLabel: "Review pairing",
                 actionCommand: self.approvalCommand(requestId: authError.requestId),
-                docsURLString: "https://docs.o.ai/gateway/pairing")
+                docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
         case .controlUiDeviceIdentityRequired, .deviceIdentityRequired:
             AuthProblemDefaults(
                 kind: .deviceIdentityRequired,
@@ -356,7 +356,7 @@ public enum GatewayConnectionProblemMapper {
                 message: "This connection must include a signed device identity before the gateway can bind "
                     + "permissions to this device.",
                 actionLabel: "Retry from the app",
-                docsURLString: "https://docs.o.ai/platforms/ios")
+                docsURLString: "https://docs.aurotrone.ai/platforms/ios")
         case .deviceAuthSignatureExpired:
             AuthProblemDefaults(
                 kind: .deviceSignatureExpired,
@@ -364,7 +364,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Secure handshake expired",
                 message: "The device signature is too old to use.",
                 actionLabel: "Check device time",
-                docsURLString: "https://docs.o.ai/gateway/troubleshooting",
+                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting",
                 retryable: true)
         case .deviceAuthNonceRequired:
             AuthProblemDefaults(
@@ -373,7 +373,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Secure handshake is incomplete",
                 message: "The gateway expected a one-time challenge response, but the nonce was missing.",
                 actionLabel: "Retry",
-                docsURLString: "https://docs.o.ai/gateway/troubleshooting",
+                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting",
                 retryable: true)
         case .deviceAuthNonceMismatch:
             AuthProblemDefaults(
@@ -382,7 +382,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Secure handshake did not match",
                 message: "The challenge response was stale or mismatched.",
                 actionLabel: "Retry",
-                docsURLString: "https://docs.o.ai/gateway/troubleshooting",
+                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting",
                 retryable: true)
         case .deviceAuthSignatureInvalid, .deviceAuthInvalid,
              .deviceAuthPublicKeyInvalid, .deviceAuthDeviceIdMismatch:
@@ -401,7 +401,7 @@ public enum GatewayConnectionProblemMapper {
                 title: "Too many failed attempts",
                 message: "The gateway is temporarily refusing new auth attempts after repeated failures.",
                 actionLabel: "Wait and retry",
-                docsURLString: "https://docs.o.ai/gateway/troubleshooting")
+                docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting")
         case .authRequired, .authUnauthorized, .authVerifiedUserRequired, .none:
             AuthProblemDefaults(
                 kind: .unknown,
@@ -513,7 +513,7 @@ extension GatewayConnectionProblemMapper {
                 actionLabel: "Review certificate",
                 messagePresentation: messagePresentation,
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.o.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
                 retryable: false,
                 pauseReconnect: true,
                 technicalDetails: tlsError.localizedDescription,
@@ -532,7 +532,7 @@ extension GatewayConnectionProblemMapper {
                     "Aurotrone could not read the gateway certificate for %@.",
                     [failure.host]),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.o.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
                 retryable: true,
                 pauseReconnect: false,
                 technicalDetails: tlsError.localizedDescription)
@@ -547,7 +547,7 @@ extension GatewayConnectionProblemMapper {
                     "This device does not trust the TLS certificate presented by %@.",
                     [failure.host]),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.o.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
                 retryable: false,
                 pauseReconnect: true,
                 technicalDetails: tlsError.localizedDescription)
@@ -564,7 +564,7 @@ extension GatewayConnectionProblemMapper {
                     [failure.host]),
                 actionLabelPresentation: .localized("Retry"),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.o.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
                 retryable: true,
                 pauseReconnect: false,
                 technicalDetails: tlsError.localizedDescription)
@@ -580,7 +580,7 @@ extension GatewayConnectionProblemMapper {
                     "The TLS challenge came from a different host or port than the requested Gateway."),
                 actionLabelPresentation: .localized("Check certificate"),
                 actionCommand: nil,
-                docsURL: URL(string: "https://docs.o.ai/gateway/troubleshooting"),
+                docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
                 retryable: false,
                 pauseReconnect: true,
                 technicalDetails: tlsError.localizedDescription)
@@ -648,7 +648,7 @@ extension GatewayConnectionProblemMapper {
             title: facts.title,
             message: facts.message,
             actionLabel: facts.actionLabel,
-            docsURL: URL(string: "https://docs.o.ai/gateway/troubleshooting"),
+            docsURL: URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
             retryable: true,
             pauseReconnect: false,
             technicalDetails: technicalDetails)
@@ -685,7 +685,7 @@ extension GatewayConnectionProblemMapper {
             message: message,
             actionLabel: "Approve on gateway",
             actionCommand: self.approvalCommand(requestId: authError.requestId),
-            docsURLString: "https://docs.o.ai/gateway/pairing")
+            docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
     }
 
     private static func protocolMismatchProblem(for authError: GatewayConnectAuthError) -> AuthProblemDefaults {
@@ -726,7 +726,7 @@ extension GatewayConnectionProblemMapper {
             message: message,
             actionLabel: actionLabel,
             actionCommand: actionCommand,
-            docsURLString: "https://docs.o.ai/gateway/troubleshooting")
+            docsURLString: "https://docs.aurotrone.ai/gateway/troubleshooting")
     }
 
     private static func problem(
@@ -820,7 +820,7 @@ extension GatewayConnectionProblemMapper.AuthProblemDefaults {
             title: "This device identity could not be verified",
             message: message,
             actionLabel: "Re-pair this device",
-            docsURLString: "https://docs.o.ai/gateway/pairing")
+            docsURLString: "https://docs.aurotrone.ai/gateway/pairing")
     }
 
     fileprivate init(
@@ -834,6 +834,6 @@ extension GatewayConnectionProblemMapper.AuthProblemDefaults {
             title: "Tailscale identity check failed",
             message: message,
             actionLabel: actionLabel,
-            docsURLString: "https://docs.o.ai/gateway/tailscale")
+            docsURLString: "https://docs.aurotrone.ai/gateway/tailscale")
     }
 }

@@ -1,7 +1,7 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readAgentConfigEntry, tryResolveSoleAgentId } from "../agent-scope-config.js";
 
-export function resolveAgentSshNodes(config?: OConfig, agentId?: string) {
+export function resolveAgentSshNodes(config?: AurotroneConfig, agentId?: string) {
   const nodes = config?.gateway?.nodes?.ssh;
   if (!nodes || !config?.agents?.entries) {
     return nodes;

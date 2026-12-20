@@ -1,5 +1,5 @@
 import type { Selectable } from "kysely";
-import type { ChannelIngressEvents } from "../../state/o-state-db.generated.js";
+import type { ChannelIngressEvents } from "../../state/aurotrone-state-db.generated.js";
 
 export type ChannelIngressQueueRecord<TPayload, TMetadata = unknown> = ChannelIngressScope & {
   id: string;

@@ -3,7 +3,7 @@ import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { registerModelsCli } from "../cli/models-cli.js";
 import type {
   ConfigFileSnapshot,
-  OConfig,
+  AurotroneConfig,
   TransformConfigFileParams,
 } from "../config/config.js";
 import { defaultRuntime } from "../runtime.js";
@@ -23,7 +23,7 @@ vi.mock("../config/config.js", async () => {
       ...createTestConfigSnapshot(
         config,
         structuredClone(config),
-        "/tmp/o-models-set-fixture.json",
+        "/tmp/aurotrone-models-set-fixture.json",
       ),
       raw: JSON.stringify(config),
       parsed: config,
@@ -60,16 +60,16 @@ const ollamaProvider = {
   api: "ollama",
   baseUrl: "http://127.0.0.1:18741",
   models: [modelDefinition("qwen3:8b")],
-} satisfies NonNullable<NonNullable<OConfig["models"]>["providers"]>[string];
+} satisfies NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
 
-function getWrittenConfig(): OConfig {
+function getWrittenConfig(): AurotroneConfig {
   if (!mocks.writtenConfig) {
     throw new Error("expected config write");
   }
-  return mocks.writtenConfig as OConfig;
+  return mocks.writtenConfig as AurotroneConfig;
 }
 
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 
 function mockDefaults(defaults: Defaults) {
   mockConfigSnapshot({ agents: { defaults } });

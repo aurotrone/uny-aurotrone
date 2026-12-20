@@ -2,7 +2,7 @@ import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import type { SessionEntryReadScope } from "../../config/sessions/session-accessor.types.js";
 import { captureSessionActorStorageOwner } from "../../config/sessions/session-actor-storage-binding.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
 import { prepareSessionFileWorkspace } from "../session-file-workspace.js";
 import { SessionFileWorkspaceChangedError } from "../session-mutation-authorization-error.js";
@@ -65,7 +65,7 @@ async function loadSessionFileRoot(loaded: GatewaySessionEntryRead, messageEntry
 export async function prepareLocalSessionWorkspaceRoot(params: {
   sessionKey: string;
   agentId?: string;
-  source: { entry: Partial<InternalSessionEntry> | undefined; cfg: OConfig };
+  source: { entry: Partial<InternalSessionEntry> | undefined; cfg: AurotroneConfig };
 }) {
   const { entry, cfg } = params.source;
   if (!entry?.sessionId || entry.repositoryWorkspaceId || entry.execNode) {
@@ -85,11 +85,11 @@ export async function withSessionFileRoot<T>(
     sessionKey: string;
     agentId?: string;
     projection?: SessionEntryReadScope["projection"];
-    getRuntimeConfig?: () => OConfig;
+    getRuntimeConfig?: () => AurotroneConfig;
     messageEntryId?: string;
     retained?: Awaited<ReturnType<typeof retainGatewaySessionEntryReadOnly>>;
   },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   consume: (
     loaded: Awaited<ReturnType<typeof loadSessionFileRoot>>,
     assertCurrent: () => void,
@@ -228,7 +228,7 @@ export async function loadSessionFiles(
 }
 
 export function requireSessionFilesAgentId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   respond: RespondFn;

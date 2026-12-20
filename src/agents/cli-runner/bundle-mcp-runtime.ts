@@ -40,7 +40,7 @@ export async function writeTemporaryBundleMcpJson(
   };
 }
 
-export function withOMcpCaptureHeader(
+export function withAurotroneMcpCaptureHeader(
   config: Record<string, unknown>,
   captureKey: string,
 ): Record<string, unknown> {
@@ -48,7 +48,7 @@ export function withOMcpCaptureHeader(
     mcpServers: {
       aurotrone: {
         headers: {
-          "x-o-cli-capture-key": captureKey,
+          "x-aurotrone-cli-capture-key": captureKey,
         },
       },
     },

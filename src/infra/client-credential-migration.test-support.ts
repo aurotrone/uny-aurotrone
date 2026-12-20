@@ -2,9 +2,9 @@ import { createHash, createPrivateKey, createPublicKey } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { expect } from "vitest";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { admitOMaintenanceLiveAuthorityReads } from "../state/o-state-maintenance-context.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import { prepareClientCredentialMigration } from "./client-credential-migration.js";
 import { CLIENT_CREDENTIAL_SCHEMA_SQL } from "./client-credential-schema.js";
 import { openClientCredentialCustody } from "./client-credential-store.js";
@@ -19,14 +19,14 @@ export function openMigrationCredentials(env: NodeJS.ProcessEnv, createIfMissing
 
 export async function captureClientCredentialMigrationFixture(sourcePath: string) {
   await createVerifiedSqliteSnapshot({ sourcePath, targetPath: `${sourcePath}.captured` });
-  const maintenance = createODatabaseMaintenanceScope({
+  const maintenance = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
     assertDatabaseAccess(pathname) {
       expect(pathname).toBe(sourcePath);
     },
   });
-  maintenance.run(() => admitOMaintenanceLiveAuthorityReads(sourcePath));
+  maintenance.run(() => admitAurotroneMaintenanceLiveAuthorityReads(sourcePath));
   return Object.assign(maintenance, {
     capture: {
       path: sourcePath,
@@ -44,7 +44,7 @@ export async function createClientCredentialMigrationFixture(
   credentialRowCount = 1,
 ) {
   const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const sourcePath = path.join(root, "state", "o.sqlite");
+  const sourcePath = path.join(root, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
   const source = openNodeSqliteDatabase(sourcePath);
   source.exec(

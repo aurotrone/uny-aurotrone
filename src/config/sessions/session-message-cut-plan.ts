@@ -413,7 +413,7 @@ function readMessageCutEditorFields(message: Record<string, unknown> | undefined
   }
   const editorText = readMessageWorkContext(message)?.text ?? extractEditorText(message.content);
   const { attachments, incomplete } = extractEditorAttachments(message.content);
-  const media = asRecord(message["__o"])?.media;
+  const media = asRecord(message["__aurotrone"])?.media;
   const editorMediaRefs = extractEditorMediaRefs(media);
   return {
     ...(editorText ? { editorText } : {}),

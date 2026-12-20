@@ -29,9 +29,9 @@ if (deferCacheCollection !== undefined && deferCacheCollection !== "1") {
 
 // Older frozen collectors recognize neither namespace. Their PID-only policy
 // cannot safely collect an operation whose supervisor exited before its children.
-export const ANCHOR_PREFIX = "o-pr-anchor-v3.";
+export const ANCHOR_PREFIX = "aurotrone-pr-anchor-v3.";
 export const dependencyCacheRoot = () => {
-  let path = join(realpathSync(homedir()), ".cache/o/pr-dependencies");
+  let path = join(realpathSync(homedir()), ".cache/aurotrone/pr-dependencies");
   const missing = [];
   while (!existsSync(path)) {
     missing.unshift(basename(path));
@@ -1271,7 +1271,7 @@ export function collectUnusedDependencyCaches(lock, current = "") {
           ? undefined
           : {
               pid: Number(
-                basename(row.anchor_path).match(/^o-pr-anchor-v3\.([0-9]+)\./)?.[1],
+                basename(row.anchor_path).match(/^aurotrone-pr-anchor-v3\.([0-9]+)\./)?.[1],
               ),
               // A missing legacy anchor has no recorded birthday. The ledger's last
               // write is a conservative upper bound on the hold's creation time.

@@ -1,6 +1,6 @@
 import { Routes } from "discord-api-types/v10";
-import { createFinalizableDraftLifecycle } from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { createFinalizableDraftLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { deleteChannelMessage, editChannelMessage } from "./internal/api.messages.js";
 import { withDiscordRequestAuthority } from "./internal/request-authority.js";
 import type { RequestClient } from "./internal/rest.js";

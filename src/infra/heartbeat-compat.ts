@@ -1,9 +1,9 @@
 import { listAgentIds } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readDefaultProactiveJobReceiptsAsync } from "../cron/proactive-job-receipt.js";
 import type { CronServiceContract } from "../cron/service-contract.js";
 
-async function getLegacyHeartbeatJobIds(cfg: OConfig): Promise<string[]> {
+async function getLegacyHeartbeatJobIds(cfg: AurotroneConfig): Promise<string[]> {
   const receipts = await readDefaultProactiveJobReceiptsAsync(undefined, listAgentIds(cfg));
   const ids: string[] = [];
   for (const receipt of Object.values(receipts)) {
@@ -15,7 +15,7 @@ async function getLegacyHeartbeatJobIds(cfg: OConfig): Promise<string[]> {
 }
 
 export async function setLegacyHeartbeatsEnabled(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   cron: CronServiceContract,
   enabled: boolean,
   assertCurrent?: () => void,
@@ -35,7 +35,7 @@ export async function setLegacyHeartbeatsEnabled(
 }
 
 export async function applyLegacyHeartbeatPromptContribution(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   jobId: string;
   name: string;
   agentId: string;

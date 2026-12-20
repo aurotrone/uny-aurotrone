@@ -136,7 +136,7 @@ export function registerAgentsCommands(program: Command): void {
 ${theme.heading("Examples:")}
 ${formatHelpExamples([
   ['aurotrone agents set-identity --agent main --name "Aurotrone" --emoji "🦞"', "Set name + emoji."],
-  ["aurotrone agents set-identity --agent main --avatar avatars/o.png", "Set avatar path."],
+  ["aurotrone agents set-identity --agent main --avatar avatars/aurotrone.png", "Set avatar path."],
   [
     "aurotrone agents set-identity --workspace ~/.aurotrone/workspace --from-identity",
     "Load from IDENTITY.md.",

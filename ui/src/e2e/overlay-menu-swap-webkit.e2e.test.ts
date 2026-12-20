@@ -51,7 +51,7 @@ suite.define(() => {
       );
       await installMockGateway(page, { sessions, sessionKey: sessions[0]!.key });
       await page.goto(suite.server.baseUrl);
-      const views = page.locator(".sidebar-rail o-tooltip > .sidebar-rail__button");
+      const views = page.locator(".sidebar-rail aurotrone-tooltip > .sidebar-rail__button");
       const pin = page.locator(".sidebar-rail__pin[title]").first();
       await pin.waitFor();
       const pinTitle = (await pin.getAttribute("title"))!;

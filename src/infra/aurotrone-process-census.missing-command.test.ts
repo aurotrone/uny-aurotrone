@@ -16,7 +16,7 @@ vi.mock("./gateway-process-argv.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./gateway-process-argv.js")>()),
   readProcessWorkingDirectories: () => new Map(),
 }));
-import { inspectOtherOProcesses } from "./o-process-census.js";
+import { inspectOtherAurotroneProcesses } from "./aurotrone-process-census.js";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -25,11 +25,11 @@ it("retains a PID with no command and continues to later holders", () => {
   const missing = process.pid + 1;
   const holder = process.pid + 2;
   members.mockReturnValue([
-    { pid: process.pid, state: "S", command: { ppid: 0, argv: ["o-doctor"] } },
+    { pid: process.pid, state: "S", command: { ppid: 0, argv: ["aurotrone-doctor"] } },
     { pid: missing, state: "S" },
     { pid: holder, state: "S", command: { ppid: 0, argv: ["aurotrone"] } },
   ]);
-  expect(inspectOtherOProcesses("/tmp/o-update-runtime-Held01")).toEqual({
+  expect(inspectOtherAurotroneProcesses("/tmp/aurotrone-update-runtime-Held01")).toEqual({
     pids: [missing, holder],
     warnings: [expect.stringContaining(`PID ${missing}: process command is unavailable`)],
   });

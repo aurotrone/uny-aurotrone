@@ -163,12 +163,12 @@ describe("message image gallery loading", () => {
     vi.stubGlobal("fetch", fetchMock);
     const message = createUserMessage("", {
       id: "user-inbound-media-ref",
-      __o: { media: [{ path: source, contentType: "image/png", fileName: filename }] },
+      __aurotrone: { media: [{ path: source, contentType: "image/png", fileName: filename }] },
     });
     await whenImageAppears(() =>
       renderMessage(message, "user", {
         showReasoning: true,
-        resourceBasePath: "/o",
+        resourceBasePath: "/aurotrone",
         assistantAttachmentAuthToken: "test-auth-token",
         mediaOwner: onMediaChange,
         onOpenImage,
@@ -176,7 +176,7 @@ describe("message image gallery loading", () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const expectedSrc = `/o/__o__/assistant-media?source=${encodeURIComponent(source)}&mediaTicket=ticket-inbound&${new URLSearchParams({ filename })}`;
+    const expectedSrc = `/aurotrone/__aurotrone__/assistant-media?source=${encodeURIComponent(source)}&mediaTicket=ticket-inbound&${new URLSearchParams({ filename })}`;
     expect(
       container.querySelector<HTMLImageElement>(".chat-message-image")?.getAttribute("src"),
     ).toBe(`${expectedSrc}&variant=thumbnail&width=480&v=5`);
@@ -294,7 +294,7 @@ describe("message image gallery loading", () => {
           onOpenImage,
           mediaOwner: onMediaChange,
           sessionKey: "main",
-          resourceBasePath: "/o",
+          resourceBasePath: "/aurotrone",
         },
       );
       container.querySelector<HTMLButtonElement>(".chat-message-image-button")!.click();
@@ -324,7 +324,7 @@ describe("message image gallery loading", () => {
       } else {
         expect(result?.title).toBe("Local neighbor.png");
         const url = new URL(result!.src, window.location.href);
-        expect(url.pathname).toBe("/o/__o__/assistant-media");
+        expect(url.pathname).toBe("/aurotrone/__aurotrone__/assistant-media");
         expect(url.searchParams.get("source")).toBe(localSource);
         expect(url.searchParams.get("mediaTicket")).toBe("gallery-neighbor-ticket");
         expect(url.searchParams.get("sessionKey")).toBe("main");
@@ -363,7 +363,7 @@ describe("message attachment image gallery projection", () => {
       const onOpenImage = vi.fn<(item: ImageLightboxItem) => void>();
       renderMessage(
         createAssistantMessage("Loading preview", {
-          __o: { id: "recovered-image", seq: 1, truncated: true },
+          __aurotrone: { id: "recovered-image", seq: 1, truncated: true },
         }),
         "assistant",
         {
@@ -426,7 +426,7 @@ describe("message attachment image gallery projection", () => {
       renderMessage(
         createAssistantMessage(content, {
           timestamp: 1000,
-          __o: { id: "cached-gallery" },
+          __aurotrone: { id: "cached-gallery" },
         }),
         "assistant",
         {
@@ -484,14 +484,14 @@ describe("message attachment image gallery projection", () => {
           createAttachmentBlock(source, "document", "Repeated", "image/png"),
           createAttachmentBlock(source, "document", "Repeated", "image/png"),
         ],
-        { __o: { media: [{ path: source, contentType: "image/png" }] } },
+        { __aurotrone: { media: [{ path: source, contentType: "image/png" }] } },
       ),
       index: 1,
     },
     {
       name: "persisted images with opaque download filenames",
       message: createAssistantMessage("", {
-        __o: {
+        __aurotrone: {
           media: [
             {
               path: "https://example.com/download/first",
@@ -532,14 +532,14 @@ describe("message attachment image gallery projection", () => {
         { type: "image", url: "https://example.com/inline.png" },
       ],
       {
-        __o: {
+        __aurotrone: {
           id: "turn-first",
           media: [{ path: "https://example.com/supplemental.png", contentType: "image/png" }],
         },
       },
     );
     const last = createAssistantMessage([{ type: "image", url: "https://example.com/last.png" }], {
-      __o: { id: "turn-last" },
+      __aurotrone: { id: "turn-last" },
     });
     const turn = [
       { key: "first", message: first },

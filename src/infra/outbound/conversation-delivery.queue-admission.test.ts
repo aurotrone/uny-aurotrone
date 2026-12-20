@@ -14,7 +14,7 @@ import {
   prepareConversationRegistryScope,
 } from "../../config/sessions/conversation-registry.js";
 import { resolveConversationRouteFingerprint } from "../../config/sessions/conversation-route-fingerprint.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   conversation,
   createClickClackConversationConfig,
@@ -30,8 +30,8 @@ import { addTestHook } from "../../plugins/hooks.test-helpers.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { PluginHookHandlerMap } from "../../plugins/types.js";
 import { buildConversationRef } from "../../routing/conversation-ref.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { getDeliveryQueueEntryOwnersInDatabase } from "../delivery-queue-sqlite.kernel.js";
@@ -65,7 +65,7 @@ const { clickClackPlugin } = await loadBundledPluginFacade<{ clickClackPlugin: C
 describe("conversation completion through the real delivery queue", () => {
   const fixtures = installDeliveryQueueTmpDirHooks();
   const send = (
-    config: OConfig,
+    config: AurotroneConfig,
     operationId: string,
     message: string,
     destination = conversation,
@@ -80,11 +80,11 @@ describe("conversation completion through the real delivery queue", () => {
       message,
     });
 
-  async function openScope(config: OConfig, stateDir: string, destination = conversation) {
+  async function openScope(config: AurotroneConfig, stateDir: string, destination = conversation) {
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const scope = await prepareConversationRegistryScope({ agentId: "main", config });
     onTestFinished(async () => {
-      await closeOAgentDatabaseByPathAsync(scope.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
     });
     await registerConversationAddresses(scope, [
       { ...destination, deliveryTarget: destination.target },
@@ -124,7 +124,7 @@ describe("conversation completion through the real delivery queue", () => {
   async function createOperation(
     operationId: string,
     message: string,
-    config: OConfig = {},
+    config: AurotroneConfig = {},
     destination = conversation,
   ) {
     const stateDir = fixtures.tmpDir();
@@ -286,7 +286,7 @@ describe("conversation completion through the real delivery queue", () => {
       const registry = installSender(sendText);
       const readState = () => {
         const owner = getDeliveryQueueEntryOwnersInDatabase(
-          openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }),
+          openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }),
           [OUTBOUND_DELIVERY_QUEUE_NAME],
           queueId,
         ).get(OUTBOUND_DELIVERY_QUEUE_NAME);
@@ -453,11 +453,11 @@ describe("conversation completion through the real delivery queue", () => {
     const scope = await openScope({}, originalRoot);
     const replacementScope = {
       agentId: "main",
-      storePath: path.join(replacementRoot, "agents", "main", "agent", "o-agent.sqlite"),
+      storePath: path.join(replacementRoot, "agents", "main", "agent", "aurotrone-agent.sqlite"),
       env: { ...scope.env, AUROTRONE_STATE_DIR: replacementRoot },
     };
     onTestFinished(async () => {
-      await closeOAgentDatabaseByPathAsync(replacementScope.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(replacementScope.storePath);
     });
     const config = { agents: { entries: { main: {} } }, session: { store: scope.storePath } };
     const operationId = "real-queue-admission";

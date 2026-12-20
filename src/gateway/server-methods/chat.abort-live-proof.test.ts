@@ -9,8 +9,8 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { clearRuntimeConfigSnapshot } from "../../config/config.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../../config/sessions/store-writer-state.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { closeProvider, listenProvider } from "../gateway-provider-fixture.test-support.js";
@@ -42,7 +42,7 @@ function assistantRows(events: readonly unknown[]): Array<Record<string, unknown
   });
 }
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-pr132123-proof-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-pr132123-proof-");
 
 it(
   "rejects a late abort after the same run commits its final reply",
@@ -99,7 +99,7 @@ it(
       const provider = buildMockOpenAiResponsesProvider(providerUrl);
       await Promise.all([
         fs.writeFile(
-          path.join(pluginDir, "o.plugin.json"),
+          path.join(pluginDir, "aurotrone.plugin.json"),
           `${JSON.stringify({
             id: CONTEXT_ENGINE_ID,
             activation: { onStartup: true },
@@ -190,7 +190,7 @@ it(
         storePath: loaded.storePath,
       };
       const readReplies = async () => assistantRows(await loadTranscriptEvents(transcriptScope));
-      expect(await readReplies()).toMatchObject([{ __o: { runId: started.runId } }]);
+      expect(await readReplies()).toMatchObject([{ __aurotrone: { runId: started.runId } }]);
 
       const abort = await client.request<{ aborted?: boolean; runIds?: string[] }>(
         "chat.abort",
@@ -199,7 +199,7 @@ it(
       );
       const expectCommittedReply = async () => {
         const rows = await readReplies();
-        expect(rows.map((message) => Boolean(message.oAbort))).toEqual([false]);
+        expect(rows.map((message) => Boolean(message.aurotroneAbort))).toEqual([false]);
       };
       await expectCommittedReply();
 
@@ -208,8 +208,8 @@ it(
       await disconnectGatewayClient(gateway.client);
       await gateway.server.close();
       gateway = undefined;
-      closeOAgentDatabasesForTest();
-      closeOStateDatabaseForTest();
+      closeAurotroneAgentDatabasesForTest();
+      closeAurotroneStateDatabaseForTest();
       clearSessionStoreCacheForTest();
       const replyEventStates = replyEvents.map((event) => event.state);
       expect(abort).toMatchObject({ aborted: false, runIds: [] });

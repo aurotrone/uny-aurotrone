@@ -56,7 +56,7 @@ export function registerSetupCommand(program: Command): void {
         `    ${theme.muted("Run one system-agent request.")}\n` +
         `  ${theme.command("aurotrone setup --wizard")}\n` +
         `    ${theme.muted("Run full onboarding.")}\n\n` +
-        `${theme.muted("Docs:")} ${formatDocsLink("/cli/setup", "docs.o.ai/cli/setup")}\n`,
+        `${theme.muted("Docs:")} ${formatDocsLink("/cli/setup", "docs.aurotrone.ai/cli/setup")}\n`,
     )
     .option(
       "--workspace <dir>",

@@ -31,7 +31,7 @@ Doctor applies these renames and removals. An existing value at the current key 
 | Old key                                                                                                        | New key                                                             | Notes                                                                                                   |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `plugins.entries.<id>.hooks.allowPromptInjection`                                                              | `plugins.entries.<id>.hooks.allowPromptModification`                | [Details](#plugin-prompt-modification-permission)                                                       |
-| `gateway.controlUi.experimental.assistants`                                                                         | `gateway.controlUi.experimental.templates`                          | Boolean preserved                                                                                       |
+| `gateway.controlUi.experimental.auros`                                                                         | `gateway.controlUi.experimental.templates`                          | Boolean preserved                                                                                       |
 | `tools.toolSearch.mode: "code"`                                                                                | `tools.toolSearch.mode: "tools"`                                    | Structured Tool Search                                                                                  |
 | `tools.toolSearch.codeTimeoutMs`                                                                               | removed                                                             | Tool Search activation preserved                                                                        |
 | `tools.codeMode.runtime: "quickjs-wasi"` (global and per-agent)                                                | `tools.codeMode.executor: "quickjs"`                                | Configs with no runtime use the `node` default; see [Code Mode executors](/tools/code-mode/executors)   |
@@ -144,7 +144,7 @@ Doctor backs up the agent database, then deletes stored A2UI widgets (`pluginKin
 
 ### Retired Access plugin
 
-The Aurotrone ID Access page is part of the Control UI at `/access`. Doctor removes `o-id-access` from `plugins.allow`, `plugins.deny`, and `plugins.entries`. An allowlist that named only this plugin becomes empty, which allows all plugins. Old `/plugin?plugin=o-id-access&id=access` links still open `/access`.
+The Aurotrone ID Access page is part of the Control UI at `/access`. Doctor removes `aurotrone-id-access` from `plugins.allow`, `plugins.deny`, and `plugins.entries`. An allowlist that named only this plugin becomes empty, which allows all plugins. Old `/plugin?plugin=aurotrone-id-access&id=access` links still open `/access`.
 
 ### Skill library tool split
 
@@ -229,7 +229,7 @@ Doctor assigns ownerless cron jobs to the old roster's default agent before it r
 
 ### Exec approval policy
 
-Doctor moves the `default` agent exec approval policy into `main` and merges allowlist entries and MCP grants. It saves `o.sqlite.pre-exec-approvals-migration-*.bak` first. Legacy policy is refused at runtime. Use `agents.main` in policies you submit; writes with `agents.default` are rejected.
+Doctor moves the `default` agent exec approval policy into `main` and merges allowlist entries and MCP grants. It saves `aurotrone.sqlite.pre-exec-approvals-migration-*.bak` first. Legacy policy is refused at runtime. Use `agents.main` in policies you submit; writes with `agents.default` are rejected.
 
 ### Template provenance schema
 
@@ -361,8 +361,8 @@ Session-entry `compactionCheckpoints` stay readable past January 1, 2027, while 
 
 | Retired input                                                                                      | Upgrade through | Current form or action                                                          |
 | -------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------- |
-| `<workspace>/.aurotrone/workspace-state.json` (last written by `2026.6.8`)                          | `2026.9.7`      | `<workspace>/o-workspace-state.json`                                     |
-| `o.extension.json` npm stubs                                                                | `2026.9.7`      | `aurotrone plugins install npm:<package>`; update `plugins.load.paths`           |
+| `<workspace>/.aurotrone/workspace-state.json` (last written by `2026.6.8`)                          | `2026.9.7`      | `<workspace>/aurotrone-workspace-state.json`                                     |
+| `aurotrone.extension.json` npm stubs                                                                | `2026.9.7`      | `aurotrone plugins install npm:<package>`; update `plugins.load.paths`           |
 | Discord `voice.tts.<provider>`, guild-channel `allow` and `agentId`                                | `2026.9.7`      | `voice.tts.providers.<provider>`, guild-channel `enabled`, top-level `bindings` |
 | Matrix and Mattermost flat `allowPrivateNetwork`                                                   | `2026.9.7`      | `network.dangerouslyAllowPrivateNetwork`                                        |
 | Voice Call JSONL call logs                                                                         | `2026.9.7`      | SQLite                                                                          |

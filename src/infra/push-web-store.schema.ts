@@ -1,4 +1,4 @@
-import { ensureColumn } from "../state/o-state-db-schema-helpers.js";
+import { ensureColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 import type { EngineConnection } from "./sql-connection.js";
 
 export function ensureWebPushSubscriptionBindingColumns(db: EngineConnection): void {

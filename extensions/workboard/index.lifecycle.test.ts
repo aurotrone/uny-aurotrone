@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
-import type { OPluginApi } from "./api.js";
+import type { AurotronePluginApi } from "./api.js";
 import plugin from "./index.js";
 import { registerWorkboardGatewayMethods } from "./runtime-api.js";
 import { WorkboardStore } from "./src/store.js";
@@ -40,12 +40,12 @@ function openStore() {
 }
 
 function registerGeneration(
-  register: (api: OPluginApi) => void = plugin.register,
-  registrationMode: OPluginApi["registrationMode"] = "full",
+  register: (api: AurotronePluginApi) => void = plugin.register,
+  registrationMode: AurotronePluginApi["registrationMode"] = "full",
 ) {
   const captured = createCapturedPluginRegistration({ ...plugin, registrationMode });
-  const registerService = vi.fn<OPluginApi["registerService"]>();
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
+  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
   const { registerGatewayMethod, invoke: rpc } = createGatewayMethodCapture();
   let gatewayStart: Parameters<typeof captured.api.on<"gateway_start">>[1] = () => {};
   let agentEnd: Parameters<typeof captured.api.on<"agent_end">>[1] = () => {};

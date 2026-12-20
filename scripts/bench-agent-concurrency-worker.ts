@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import type { SubagentRunRecord } from "../src/agents/subagents/registry/subagent-registry.types.js";
 import { listDirectoryTreeStrictSync } from "../src/infra/directory-walk.js";
-import type { DB as OStateKyselyDatabase } from "../src/state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../src/state/aurotrone-state-db.generated.js";
 import {
   WORKER_RESULT_SENTINEL,
   type WorkerResult,
@@ -106,13 +106,13 @@ async function drainSpawnSampleActiveWork(
 async function resetRuntime(persist: boolean): Promise<void> {
   const [subagents, stateDb, agentDb] = await Promise.all([
     import("../src/agents/subagents/registry/subagent-registry.test-helpers.js"),
-    import("../src/state/o-state-db.js"),
-    import("../src/state/o-agent-db.js"),
+    import("../src/state/aurotrone-state-db.js"),
+    import("../src/state/aurotrone-agent-db.js"),
   ]);
   await subagents.resetSubagentRegistryForTests({ persist });
   await Promise.all([
-    stateDb.closeOStateDatabaseAsync(),
-    agentDb.closeOAgentDatabasesAsync(),
+    stateDb.closeAurotroneStateDatabaseAsync(),
+    agentDb.closeAurotroneAgentDatabasesAsync(),
   ]);
 }
 
@@ -177,14 +177,14 @@ function createTerminalWaitBarrier() {
   };
 }
 
-type BenchmarkStateDatabase = Pick<OStateKyselyDatabase, "subagent_runs">;
+type BenchmarkStateDatabase = Pick<AurotroneStateKyselyDatabase, "subagent_runs">;
 
 async function readDurableRows() {
   const [{ executeSqliteQuerySync, getNodeSqliteKysely }, stateDb] = await Promise.all([
     import("../src/infra/kysely-sync.js"),
-    import("../src/state/o-state-db.js"),
+    import("../src/state/aurotrone-state-db.js"),
   ]);
-  const database = stateDb.openOStateDatabase();
+  const database = stateDb.openAurotroneStateDatabase();
   const db = getNodeSqliteKysely<BenchmarkStateDatabase>(database.db);
   return {
     path: database.path,
@@ -659,7 +659,7 @@ async function runScenario(
 
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-agent-concurrency-worker-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-concurrency-worker-"));
   const previousStateDir = process.env.AUROTRONE_STATE_DIR;
   const previousNodeEnv = process.env.NODE_ENV;
   let result: WorkerResult | undefined;

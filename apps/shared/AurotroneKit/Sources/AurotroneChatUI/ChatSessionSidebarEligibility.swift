@@ -2,7 +2,7 @@
 import Foundation
 
 enum ChatSessionSidebarEligibility {
-    static func canDelete(_ sessions: [OChatSessionEntry], mainSessionKey: String) -> Bool {
+    static func canDelete(_ sessions: [AurotroneChatSessionEntry], mainSessionKey: String) -> Bool {
         // ui/src/lib/sessions/session-key.ts:400 keeps Delete all-idle or all-archived;
         // app-sidebar-session-navigation-logic.ts:205 resolves optional liveness before that check.
         sessions.allSatisfy(\.isArchived) || sessions.allSatisfy { session in
@@ -11,7 +11,7 @@ enum ChatSessionSidebarEligibility {
         }
     }
 
-    static func canPin(_ session: OChatSessionEntry, isChild: Bool = false) -> Bool {
+    static func canPin(_ session: AurotroneChatSessionEntry, isChild: Bool = false) -> Bool {
         let key = session.key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let parsed = self.agentKey(key)
         // ui/src/lib/sessions/session-key.ts:71 and session-menu-actions.ts:379:
@@ -25,7 +25,7 @@ enum ChatSessionSidebarEligibility {
         return parent == "agent:\(parsed.agent):main"
     }
 
-    static func canArchive(_ session: OChatSessionEntry, mainSessionKey: String) -> Bool {
+    static func canArchive(_ session: AurotroneChatSessionEntry, mainSessionKey: String) -> Bool {
         if session.isArchived { return true }
         // ui/src/lib/sessions/session-key.ts:390: Gateway drains live runs;
         // protection belongs to main/global/unknown identity, not activity state.
@@ -34,7 +34,7 @@ enum ChatSessionSidebarEligibility {
     }
 
     private static func isProtectedLifecycleRoot(
-        _ session: OChatSessionEntry, mainSessionKey: String) -> Bool
+        _ session: AurotroneChatSessionEntry, mainSessionKey: String) -> Bool
     {
         let key = session.key.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let main = mainSessionKey.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

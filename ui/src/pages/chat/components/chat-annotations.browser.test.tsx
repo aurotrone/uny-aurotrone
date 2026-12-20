@@ -66,7 +66,7 @@ function mountComments(count: number, top: number, editable = false) {
 }
 
 async function openComments(trigger: HTMLElement, hover = false) {
-  const tooltip = container.querySelector("o-tooltip")!;
+  const tooltip = container.querySelector("aurotrone-tooltip")!;
   await tooltip.updateComplete;
   const shown = new Promise<Event>((resolve) => {
     tooltip.addEventListener("overlay-after-show", resolve, { once: true });
@@ -137,7 +137,7 @@ describe("annotation chip and hovercard", () => {
         expect(Number.parseFloat(getComputedStyle(chip).borderRadius)).toBe(
           10 *
             Number.parseFloat(
-              getComputedStyle(chip).getPropertyValue("--o-corner-radius-scale"),
+              getComputedStyle(chip).getPropertyValue("--aurotrone-corner-radius-scale"),
             ),
         );
         expect(
@@ -199,7 +199,7 @@ describe("annotation chip and hovercard", () => {
   it.each(["light", "dark"])("keeps attachment-chip text readable in %s", async (theme) => {
     document.documentElement.dataset.themeMode = theme;
     const trigger = mountComments(3, 450);
-    await container.querySelector("o-tooltip")!.updateComplete;
+    await container.querySelector("aurotrone-tooltip")!.updateComplete;
     await expect.poll(() => trigger.getBoundingClientRect().width).toBeGreaterThan(0);
     expect(trigger.classList.contains("chat-attachment-thumb")).toBe(true);
     expect(trigger.classList.contains("chat-attachment-thumb--file")).toBe(true);

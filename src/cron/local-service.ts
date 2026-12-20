@@ -1,6 +1,6 @@
 import { listAgentIds, tryResolveAmbientOwnerAgentId } from "../agents/agent-scope.js";
 import { DEFAULT_CRON_ENABLED } from "../config/cron-limits.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { getChildLogger, getFileLogLevel, toPinoLikeLogger } from "../logging/logger.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -8,7 +8,7 @@ import { CronService } from "./service.js";
 import { resolveCronJobsStorePathAsync } from "./store.js";
 
 export async function withLocalCronService<T>(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   run: (service: CronService) => Promise<T>,
 ): Promise<T> {
   const cfg = getRuntimeConfig();
@@ -47,7 +47,7 @@ export async function withLocalCronService<T>(
 
 export async function withLocalAgentCronJobsRemoved<T>(
   agentId: string,
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   commit: () => Promise<T>,
 ): Promise<T> {
   return await withLocalCronService(getRuntimeConfig, async (service) =>

@@ -10,7 +10,7 @@ import {
   captureSessionActorStorageOwner,
   runWithSessionActorStorage,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ToolResultMessage } from "../../llm/types.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { AgentMessage } from "../runtime/index.js";
@@ -40,7 +40,7 @@ export function createCliDispatchTranscriptRecorder(params: {
   provider: string;
   model?: string;
   cwd?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   expectedLifecycleRevision?: string;
   expectedWriterRunId?: string;
   senderIsOwner?: boolean;
@@ -132,7 +132,7 @@ export function createCliDispatchTranscriptRecorder(params: {
     content: [{ type: "text", text: params.prompt }],
     timestamp: Date.now(),
     ...(params.senderIsOwner !== undefined
-      ? { __o: { senderIsOwner: params.senderIsOwner } }
+      ? { __aurotrone: { senderIsOwner: params.senderIsOwner } }
       : {}),
   }));
 

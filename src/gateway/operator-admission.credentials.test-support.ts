@@ -9,7 +9,7 @@ import {
   formatIrohEndpointKey,
   ROOT_EPOCH,
   signStatement,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { readAdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { expectOwnerGated } from "../agents/agent-tools.turn-authority.test-support.js";
 import * as attemptTools from "../agents/embedded-agent-runner/run/attempt-tool-prepare.js";
@@ -29,20 +29,20 @@ import { revokeDeviceToken } from "../infra/device-pairing-tokens.js";
 import { removePairedDevice, requestDevicePairing } from "../infra/device-pairing.js";
 import * as tailscale from "../infra/tailscale.js";
 import { changeCanonicalUserChannelIdentity } from "../state/user-channel-identity-operations.js";
-import { ensureCanonicalUserProfileForOIdIdentity } from "../state/user-profile-o-id.js";
+import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../state/user-profile-aurotrone-id.js";
 import { setCanonicalUserProfileRole } from "../state/user-profile-writes.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { resolveGatewayAuthForConfig } from "./auth-resolve.js";
 import type { GatewayClientOptions } from "./client.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { setDeviceTokenBindingOwner } from "./o-id/device-token-binding.js";
-import { linkedAuro, nowSeconds } from "./o-id/o-id.test-support.js";
+import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
+import { linkedAuro, nowSeconds } from "./aurotrone-id/aurotrone-id.test-support.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   expectPluginAccessGrant,
   revokePluginAccessGrant,
@@ -78,7 +78,7 @@ export async function prepareAdmissionOcidPeer(c: AdmissionCase) {
         "tunnel",
       ),
     ).toMatchObject({ ok: true });
-    const profile = await ensureCanonicalUserProfileForOIdIdentity({ accountId: c.id });
+    const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId: c.id });
     await setCanonicalUserProfileRole(
       profile.id,
       c.scenario === "live-ocid-grant" ? "ocid-grant" : "operator",
@@ -91,9 +91,9 @@ export async function prepareAdmissionOcidPeer(c: AdmissionCase) {
     forget: (tokens) => authority.unbindTokens(tokens),
     reportMismatch() {},
   });
-  setOIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
-  setOIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
-  setOIdMemberAccountLookup((id) => id === c.id);
+  setAurotroneIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
+  setAurotroneIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
+  setAurotroneIdMemberAccountLookup((id) => id === c.id);
   return c.peerKey;
 }
 
@@ -257,7 +257,7 @@ export function observeAdmissionFixture(fixture: AdmissionFixture) {
       const peer = request.headers["x-admission-peer"];
       if (typeof peer === "string") {
         markGatewayIngressTransport(request, {
-          kind: "o-id-tunnel",
+          kind: "aurotrone-id-tunnel",
           peerKey: peer,
           clientIp: "fd7a:115c:a1e0::1",
         });
@@ -327,7 +327,7 @@ export async function prepareAdmissionOperator(
     initialScopes.push("operator.questions");
     const next = structuredClone(fixture.config);
     assert(next.gateway?.roles?.definitions.operator && next.gateway.auth?.identityScopes);
-    next.gateway.auth.identityScopes[`o-id:${c.id}`] = [
+    next.gateway.auth.identityScopes[`aurotrone-id:${c.id}`] = [
       "operator.approvals",
       "operator.questions",
     ];
@@ -538,9 +538,9 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
   }
   if (c.scenario === "owner-disabled") {
     assert(c.row.credential === "ocid-owner");
-    next.gateway!.oId = { ...next.gateway!.oId, enabled: false };
+    next.gateway!.aurotroneId = { ...next.gateway!.aurotroneId, enabled: false };
     await fixture.publish(next, c.signal);
-    setOIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
     return;
   }
   if (c.scenario === "pairing-unavailable") {
@@ -596,8 +596,8 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
   }
   if (c.scenario === "owner-unavailable") {
     assert(c.row.credential === "ocid-owner");
-    expect(fixture.config.gateway?.oId?.enabled).toBe(true);
-    setOIdTunnelPrincipalLookup(undefined);
+    expect(fixture.config.gateway?.aurotroneId?.enabled).toBe(true);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
     return;
   }
   switch (c.row.credential) {
@@ -660,7 +660,7 @@ export async function revokeAdmissionSource(fixture: AdmissionFixture, c: Admiss
       ).toMatchObject({ ok: true });
       assert(c.peerKey);
       expect(c.auro.authority.currentPeer(c.peerKey)).toBeUndefined();
-      setOIdTunnelPrincipalLookup(c.auro.authority.currentPeer.bind(c.auro.authority));
+      setAurotroneIdTunnelPrincipalLookup(c.auro.authority.currentPeer.bind(c.auro.authority));
       return;
     }
     case "principal":

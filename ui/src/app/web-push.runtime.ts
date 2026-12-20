@@ -9,7 +9,7 @@ import { t } from "../lib/local-error-catalog.ts";
 import { showToast } from "../lib/toast.ts";
 import type { ConnectionBootstrapCoordinator } from "./connection-bootstrap.ts";
 import type { ApplicationGateway } from "./gateway.ts";
-import { AurotroneIdDocumentConfig } from "./o-id-document.ts";
+import { openAuroIdDocumentConfig } from "./aurotrone-id-document.ts";
 import { readWebPushAccess, type WebPushAccess } from "./web-push-access.ts";
 
 const SW_READY_TIMEOUT = 10_000;
@@ -177,7 +177,7 @@ async function reconcileWebPushCapability(
   publish: (patch: WebPushCapabilityPatch) => void,
 ): Promise<WebPushCapabilityPatch> {
   const subscription =
-    AurotroneIdDocumentConfig() && Notification.permission !== "granted"
+    openAuroIdDocumentConfig() && Notification.permission !== "granted"
       ? null
       : await getExistingSubscription();
   if (subscription && !canManage) {

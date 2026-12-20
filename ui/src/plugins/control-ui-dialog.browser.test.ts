@@ -28,7 +28,7 @@ it("keeps plugin dialog content and cancellation policy across handle updates", 
   const props = { label: "New card", content, onCancel };
   const handle = components.mountDialog(container, props);
   await vi.dynamicImportSettled();
-  const modal = container.querySelector("o-modal-dialog")!;
+  const modal = container.querySelector("aurotrone-modal-dialog")!;
   await modal.updateComplete;
   const dialog = modal.querySelector("dialog")!;
   expect(dialog.matches(":modal")).toBe(true);

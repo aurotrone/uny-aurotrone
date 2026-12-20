@@ -3,7 +3,7 @@ import path from "node:path";
 import selectorParser from "postcss-selector-parser";
 import stylelint from "stylelint";
 
-const ruleName = "o/no-unindexed-selector-list";
+const ruleName = "aurotrone/no-unindexed-selector-list";
 const messages = stylelint.utils.ruleMessages(ruleName, {
   /**
    * @param {string} selector

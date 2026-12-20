@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import { expect, it, vi } from "vitest";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import { withExistingOStateSchema as withSchema } from "../../state/o-state-db-schema-policy.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import { withExistingAurotroneStateSchema as withSchema } from "../../state/aurotrone-state-db-schema-policy.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import * as leaseWorker from "../../state/o-state-lease-worker-operation.js";
-import * as stateLeases from "../../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import * as leaseWorker from "../../state/aurotrone-state-lease-worker-operation.js";
+import * as stateLeases from "../../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { withWorktreeAllocationLease, withWorktreeMutationLease } from "./allocation.js";
 import { WORKTREE_CREATE_LEASE_SCOPE, WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 import {
@@ -30,8 +30,8 @@ const reserve = (capacity: DiskAdmission, root: string, bytes = 1, retained = tr
   capacity.requireDiskSpace([{ path: root, bytes }], "fixture", retained);
 
 function atWorkerCommit(beforeCommit: () => void, preserveAuthority = true) {
-  const run = leaseWorker.runWithOStateLeasesWorker;
-  vi.spyOn(leaseWorker, "runWithOStateLeasesWorker").mockImplementation(
+  const run = leaseWorker.runWithAurotroneStateLeasesWorker;
+  vi.spyOn(leaseWorker, "runWithAurotroneStateLeasesWorker").mockImplementation(
     (leases, context, operation, authority) =>
       run(leases, context, operation, {
         ...(preserveAuthority ? authority : {}),
@@ -47,7 +47,7 @@ function atWorkerCommit(beforeCommit: () => void, preserveAuthority = true) {
 function fixture() {
   const root = roots.make("worktree-capacity-worker-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   const debts = () =>
     executeSqliteQuerySync(
       database.db,
@@ -66,7 +66,7 @@ it("releases off-thread disk debt after caller and schema admission end", async 
   await withSchema({ path: f.database.path }, () =>
     withWorktreeMutationLease({ env: f.env, id: "retirement" }, async (guard) => {
       const ended = await withSchema({ path: f.database.path }, async () => {
-        const context = captureOStateWorkerContext({ env: f.env });
+        const context = captureAurotroneStateWorkerContext({ env: f.env });
         const capacity = createWorktreeDiskAdmission({
           env: f.env,
           workerAuthority: { ...guard.workerAuthority, assertCurrent },
@@ -102,8 +102,8 @@ it.for(["parent", "child"] as const)(
     const f = fixture();
     const expiredScope =
       expired === "parent" ? WORKTREE_CREATE_LEASE_SCOPE : WORKTREE_MUTATION_LEASE_SCOPE;
-    const acquire = stateLeases.withOStateLeaseAsync;
-    vi.spyOn(stateLeases, "withOStateLeaseAsync").mockImplementation(
+    const acquire = stateLeases.withAurotroneStateLeaseAsync;
+    vi.spyOn(stateLeases, "withAurotroneStateLeaseAsync").mockImplementation(
       (options, context, body) =>
         acquire(
           { ...options, leaseMs: options.scope === expiredScope ? 60_000 : 120_000 },
@@ -223,7 +223,7 @@ it.each([true, false])(
     await withWorktreeMutationLease({ env: f.env, id: "abandoned" }, async (guard) => {
       await reserve(guard, f.root);
       const [held] = f.debts();
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           executeSqliteQuerySync(
             db,

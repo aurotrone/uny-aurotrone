@@ -1,8 +1,8 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export function resolveSessionsSpawnAcpUnavailableMessage(opts?: {
   sandboxed?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }) {
   if (opts?.sandboxed === true) {
     return 'runtime="acp" is unavailable from sandboxed sessions because ACP sessions run on the host. Use runtime="subagent".';

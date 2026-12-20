@@ -25,7 +25,7 @@ beforeAll(async () => {
     const peerKey = req.headers["x-test-id-peer"];
     if (typeof peerKey === "string") {
       markGatewayIngressTransport(req, {
-        kind: "o-id-tunnel",
+        kind: "aurotrone-id-tunnel",
         peerKey,
         clientIp: "198.51.100.1",
       });
@@ -51,7 +51,7 @@ function requester(peerKey?: string, signal?: AbortSignal) {
         maxProtocol: 1,
         client: { id: GATEWAY_CLIENT_IDS.CLI, version: "test", platform: "test", mode: "cli" },
       },
-      internal: { oIdPeerKey: peerKey },
+      internal: { aurotroneIdPeerKey: peerKey },
     },
   });
 }

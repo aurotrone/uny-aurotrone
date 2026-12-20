@@ -124,7 +124,7 @@
   display: grid;
   gap: 16px;
   padding: 16px 18px;
-  border-radius: calc(16px * var(--o-corner-radius-scale));
+  border-radius: calc(16px * var(--aurotrone-corner-radius-scale));
   background: var(--plugin-detail-tone);
 }
 
@@ -142,7 +142,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: calc(10px * var(--o-corner-radius-scale));
+  border-radius: calc(10px * var(--aurotrone-corner-radius-scale));
   background: var(--card);
   color: var(--muted-strong);
 }
@@ -258,7 +258,7 @@
   flex: 1 1 0;
   min-width: 0;
   height: 36px;
-  border-radius: calc(10px * var(--o-corner-radius-scale));
+  border-radius: calc(10px * var(--aurotrone-corner-radius-scale));
   background: var(--card);
 }
 

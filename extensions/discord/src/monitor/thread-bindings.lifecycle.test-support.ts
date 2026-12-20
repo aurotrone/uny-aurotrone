@@ -1,14 +1,14 @@
 import type { APIThreadChannel, APIThreadMetadata } from "discord-api-types/v10";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateSyncKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
-  type OConfig,
-} from "o/plugin-sdk/runtime-config-snapshot";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { beforeEach, vi } from "vitest";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { setDiscordRuntime } from "../runtime.js";
@@ -21,11 +21,11 @@ type ThreadBindingChannelFixture = Required<Pick<APIThreadChannel, "id" | "type"
 };
 
 const realAcpSessionReader = vi.hoisted<{
-  read?: typeof import("o/plugin-sdk/acp-runtime").readAcpSessionEntryAsync;
+  read?: typeof import("aurotrone/plugin-sdk/acp-runtime").readAcpSessionEntryAsync;
 }>(() => ({}));
 
 const realBindingClassifier = vi.hoisted<{
-  resolve?: typeof import("o/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind;
+  resolve?: typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind;
 }>(() => ({}));
 
 const hoisted = vi.hoisted(() => {
@@ -50,7 +50,7 @@ const hoisted = vi.hoisted(() => {
     readAcpSessionEntryAsync: vi.fn(),
     resolveThreadBindingTargetKind:
       vi.fn<
-        typeof import("o/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind
+        typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime").resolveThreadBindingTargetKind
       >(),
   };
 });
@@ -66,15 +66,15 @@ vi.mock("../send.messages.js", () => ({
   createThreadDiscord: hoisted.createThreadDiscord,
 }));
 
-vi.mock("o/plugin-sdk/acp-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/acp-runtime")>();
+vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>();
   realAcpSessionReader.read = actual.readAcpSessionEntryAsync;
   return { ...actual, readAcpSessionEntryAsync: hoisted.readAcpSessionEntryAsync };
 });
 
-vi.mock("o/plugin-sdk/thread-bindings-session-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/thread-bindings-session-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/thread-bindings-session-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/thread-bindings-session-runtime")>();
   realBindingClassifier.resolve = actual.resolveThreadBindingTargetKind;
   return { ...actual, resolveThreadBindingTargetKind: hoisted.resolveThreadBindingTargetKind };
 });
@@ -83,7 +83,7 @@ const { createThreadBindingManager } = await import("./thread-bindings.manager.j
 const discordClientModule = await import("../client.js");
 const api = await import("./thread-bindings.discord-api.js");
 
-type RestContext = { accountId: string; token?: string; cfg: OConfig };
+type RestContext = { accountId: string; token?: string; cfg: AurotroneConfig };
 function mockRest(params: RestContext) {
   return hoisted.createDiscordRestClient(
     { accountId: params.accountId, token: params.token },
@@ -93,7 +93,7 @@ function mockRest(params: RestContext) {
 
 export function createTestThreadBindingManager(
   params: Omit<Parameters<typeof createThreadBindingManager>[0], "cfg"> & {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
   } = {},
 ) {
   return createThreadBindingManager({

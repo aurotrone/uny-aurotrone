@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { registerComputerUseProvider } from "o/plugin-sdk/computer-use";
-import type { OPluginNodeHostCommand } from "o/plugin-sdk/plugin-entry";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { registerComputerUseProvider } from "aurotrone/plugin-sdk/computer-use";
+import type { AurotronePluginNodeHostCommand } from "aurotrone/plugin-sdk/plugin-entry";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createTestProvider, driver, result } from "./commands.test-helpers.js";
 import { CUA_DRIVER_CONTRACT_FIXTURES as fixtures } from "./cua-driver-contract.test-fixtures.js";
 import { createCuaDriver } from "./driver-client.js";
 
 const temporaryRoot = vi.hoisted(() => ({ path: "" }));
-vi.mock("o/plugin-sdk/file-access-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/file-access-runtime")>();
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/file-access-runtime")>();
   return {
     ...actual,
-    resolvePreferredOTmpDir: () =>
-      temporaryRoot.path || actual.resolvePreferredOTmpDir(),
+    resolvePreferredAurotroneTmpDir: () =>
+      temporaryRoot.path || actual.resolvePreferredAurotroneTmpDir(),
   };
 });
 
@@ -35,7 +35,7 @@ it.each(["retry", "close"])(
           : fixtures.recordingStopped,
       ),
     );
-    const commands: OPluginNodeHostCommand[] = [];
+    const commands: AurotronePluginNodeHostCommand[] = [];
     registerComputerUseProvider(
       { registerNodeHostCommand: (command) => commands.push(command) },
       createTestProvider(native.session),

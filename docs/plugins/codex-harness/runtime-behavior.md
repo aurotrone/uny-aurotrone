@@ -8,7 +8,7 @@ title: "Codex runtime behavior"
 sidebarTitle: "Runtime behavior"
 ---
 
-What the Codex harness owns during a turn, and what stays with O. Part of the [Codex harness](/plugins/codex-harness) guide.
+What the Codex harness owns during a turn, and what stays with Aurotrone. Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## Dynamic tools and web search
 
@@ -43,7 +43,7 @@ found through Codex tool search under the `aurotrone` namespace. Exceptions:
   Aurotrone publishes `gateway_exec` and `gateway_process` so the two shell
   paths cannot be confused.
 - Tools marked `catalogMode: "direct-only"`, including `computer`, use the
-  `o_direct` namespace. Codex treats it as `DirectModelOnly`, so those
+  `aurotrone_direct` namespace. Codex treats it as `DirectModelOnly`, so those
   tools stay model-visible rather than crossing nested Code Mode `tools.*` calls.
 
 Web search uses Codex's hosted `web_search` tool by default when search is
@@ -325,7 +325,7 @@ failure guidance; temporary throttling does not inherit a usage-limit cooldown.
 - Aurotrone's transcript mirror serves channel history, search, `/new`,
   `/reset`, and harness switching, but does not replace Codex compaction.
   Completed commentary and tool activity are saved during the turn.
-- `tool_result_persist` applies to O-owned tool results, not
+- `tool_result_persist` applies to Aurotrone-owned tool results, not
   Codex-native records.
 
 See also [hook boundaries](/plugins/codex-harness/hooks),

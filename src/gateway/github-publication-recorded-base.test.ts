@@ -91,7 +91,7 @@ describe("gitHubBranchPresence", () => {
     const bin = temporary.make("publication-recorded-base-gh-");
     fs.writeFileSync(path.join(bin, "gh"), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
     return gitHubBranchPresence({
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       host: "github.com",
       env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` },
     });

@@ -4,12 +4,12 @@ import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as sessionEntryReads from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import * as storeLookup from "../session-utils-store-lookup.js";
 import { prepareAgentContentPhase } from "./agent-content-phase.js";
@@ -18,18 +18,18 @@ import type { AgentTurnContext } from "./types.js";
 const SYNTHETIC_PIXEL =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 afterEach(async () => {
   vi.restoreAllMocks();
   await state?.cleanup();
 });
 
 async function contentFixture(agentId: string, primary: string, global = false) {
-  const testState = await createOTestState({
+  const testState = await createAurotroneTestState({
     label: global ? "agent-content-owner" : "agent-content-offload",
   });
   state = testState;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: global

@@ -75,8 +75,8 @@ export type DefaultModelsViewProps = {
   agentModel?: string;
 };
 
-const AUTOMATIC_UTILITY_VALUE = "__o_automatic_utility__";
-const INHERIT_SUBAGENT_VALUE = "__o_inherit_subagent__";
+const AUTOMATIC_UTILITY_VALUE = "__aurotrone_automatic_utility__";
+const INHERIT_SUBAGENT_VALUE = "__aurotrone_inherit_subagent__";
 function modelOption(
   model: ModelPickerEntry,
   authProviders: ReadonlyMap<string, ModelAuthStatusProvider>,

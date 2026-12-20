@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID, type OConfig } from "o/plugin-sdk/account-resolution";
-import { buildAgentSessionKey } from "o/plugin-sdk/routing";
-import { registerPluginHttpRoute } from "o/plugin-sdk/webhook-ingress";
+import { DEFAULT_ACCOUNT_ID, type AurotroneConfig } from "aurotrone/plugin-sdk/account-resolution";
+import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-ingress";
 import { listAccountIds, resolveAccount } from "./accounts.js";
 import { sendMessage } from "./client.js";
 import { resolveSynologyPublicWebhookRouteKey } from "./hosted-media-route.js";
@@ -57,7 +57,7 @@ function createUnknownArgsLogAdapter(
 }
 
 function collectSynologyGatewayStartupIssues(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedSynologyChatAccount;
   accountId: string;
 }): SynologyGatewayStartupIssue[] {
@@ -154,7 +154,7 @@ function collectSynologyGatewayStartupIssues(params: {
 }
 
 export function collectSynologyGatewayRoutingFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedSynologyChatAccount;
 }) {
   return collectSynologyGatewayStartupIssues({
@@ -177,7 +177,7 @@ export function collectSynologyGatewayRoutingFindings(params: {
 }
 
 export function validateSynologyGatewayAccountStartup(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedSynologyChatAccount;
   accountId: string;
   log?: SynologyGatewayLog;
@@ -193,7 +193,7 @@ export function validateSynologyGatewayAccountStartup(params: {
 }
 
 export async function registerSynologyWebhookRoute(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedSynologyChatAccount;
   log?: SynologyGatewayLog;
   abortSignal?: AbortSignal;
@@ -222,7 +222,7 @@ export async function registerSynologyWebhookRoute(params: {
         deliver: async (msg, turnAdoptionLifecycle) => {
           const rt = getSynologyRuntime();
           // SAFETY: Routing and inbound preparation only read the host-validated config snapshot.
-          const currentCfg = rt.config.current() as OConfig;
+          const currentCfg = rt.config.current() as AurotroneConfig;
 
           const sendUserId = msg.chatUserId ?? msg.from;
           const route = rt.channel.routing.resolveAgentRoute({

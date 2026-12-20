@@ -1,10 +1,10 @@
 import { escapeHtml } from "./html-escape.js";
-import { AurotroneMascotStyles, renderOMascot } from "./o-mascot.js";
-import { AurotroneWordmarkTextSvg } from "./o-wordmark.js";
+import { openAuroMascotStyles, renderAurotroneMascot } from "./aurotrone-mascot.js";
+import { openAuroWordmarkTextSvg } from "./aurotrone-wordmark.js";
 
 const PHONE_MEDIA =
   "@media(max-width:768px),(max-width:932px) and (max-height:500px) and (orientation:landscape)";
-const MASCOT = renderOMascot("o-oauth-mascot-shell");
+const MASCOT = renderAurotroneMascot("aurotrone-oauth-mascot-shell");
 
 export const OAUTH_PAGE_STYLES = `
 :root{color-scheme:light;--bg:#f8f8f8;--text:#353535;--text-strong:#202020;--muted:#5e5e5e;--detail-bg:#f1f2f5;--mascot-ground:radial-gradient(closest-side,rgb(32 32 32/.16),rgb(32 32 32/.06) 60%,transparent);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;letter-spacing:-.01em;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -19,7 +19,7 @@ h1{position:relative;margin:0;color:var(--text-strong);font-size:22px;font-weigh
 p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:21px;text-wrap:pretty}
 .details{margin-top:24px;padding:14px 16px;border-radius:12px;background:var(--detail-bg);color:var(--muted);font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;text-align:left;white-space:pre-wrap}
 ${PHONE_MEDIA}{.shell{padding:0 4px}.body{top:36%;left:24px;right:24px;width:auto;transform:none}h1{font-size:20px;line-height:26px}}
-${AurotroneMascotStyles({
+${openAuroMascotStyles({
   busy: ".mascot[data-pose=busy]",
   error: "[data-state=error] .mascot",
   phone: PHONE_MEDIA,
@@ -49,7 +49,7 @@ export function renderOAuthPage(options: {
 </head>
 <body data-state="${options.state === "error" ? "error" : "success"}">
   <div class="shell">
-    <header class="topbar">${AurotroneWordmarkTextSvg}</header>
+    <header class="topbar">${openAuroWordmarkTextSvg}</header>
     <main><div class="body">
       <h1>${MASCOT}${heading}</h1>
       <p>${message}</p>

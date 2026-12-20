@@ -1,5 +1,5 @@
 import { cleanMessage } from "baileys";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { whatsappInboundLog } from "./auto-reply/loggers.js";
 import { isRecentOutboundMessage } from "./inbound/dedupe.js";
@@ -18,7 +18,7 @@ import {
 
 const nowSeconds = (offsetMs = 0) => Math.floor((Date.now() + offsetMs) / 1000);
 
-function createInboxConfig(whatsapp: NonNullable<OConfig["channels"]>["whatsapp"]) {
+function createInboxConfig(whatsapp: NonNullable<AurotroneConfig["channels"]>["whatsapp"]) {
   return {
     channels: { whatsapp },
     messages: { messagePrefix: undefined, responsePrefix: undefined },

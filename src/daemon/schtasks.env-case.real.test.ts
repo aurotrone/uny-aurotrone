@@ -249,7 +249,7 @@ server.listen(port, "127.0.0.1", () => {
 });
 
 it.for([
-  { name: "different casing", key: "o_test_fallback_case" },
+  { name: "different casing", key: "aurotrone_test_fallback_case" },
   { name: "matching casing", key: "AUROTRONE_TEST_FALLBACK_CASE" },
 ])(
   "Windows Startup fallback environment preserves the saved override with $name",

@@ -92,6 +92,6 @@ title: "Features"
     Connect Telegram, WhatsApp, Discord, Slack, and more from one Gateway.
   </Card>
   <Card title="Plugins" href="/tools/plugin" icon="plug">
-    Official and external plugins that extend O.
+    Official and external plugins that extend Aurotrone.
   </Card>
 </CardGroup>

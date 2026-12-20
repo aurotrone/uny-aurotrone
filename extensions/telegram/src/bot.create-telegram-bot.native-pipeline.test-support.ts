@@ -1,25 +1,25 @@
 import type { Bot } from "grammy";
 import type { Message } from "grammy/types";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type * as MediaRuntime from "o/plugin-sdk/media-runtime";
-import type * as ModelsRuntime from "o/plugin-sdk/models-provider-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type * as MediaRuntime from "aurotrone/plugin-sdk/media-runtime";
+import type * as ModelsRuntime from "aurotrone/plugin-sdk/models-provider-runtime";
 import {
   createChannelIngressQueueForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { dispatchInboundMessage } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { dispatchInboundMessage } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import type * as SkillRuntime from "o/plugin-sdk/skill-commands-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type * as SkillRuntime from "aurotrone/plugin-sdk/skill-commands-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, vi, type Mock } from "vitest";
 import { getOrCreateAccountThrottler } from "./account-throttler.js";
 import { resolveTelegramAccount } from "./accounts.js";
@@ -48,7 +48,7 @@ const {
   buildModelsProviderData: vi.fn<typeof ModelsRuntime.buildPreparedModelsProviderData>(),
   prepareSkillCommandsForAgents: vi.fn<typeof SkillRuntime.prepareSkillCommandsForAgents>(),
 }));
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof MediaRuntime>()),
   saveRemoteMedia,
   transcribeFirstAudio,
@@ -60,11 +60,11 @@ const replySpy = vi.fn<ReplyResolver>();
 const pendingUpdates = new Set<Promise<void>>();
 const pendingMenuSyncs = new Set<Promise<void>>();
 
-vi.mock("o/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof ModelsRuntime>()),
   buildPreparedModelsProviderData: buildModelsProviderData,
 }));
-vi.mock("o/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SkillRuntime>()),
   prepareSkillCommandsForAgents,
 }));
@@ -92,7 +92,7 @@ async function settleUpdates(): Promise<void> {
 }
 
 export const harness: {
-  readonly state: OTestState;
+  readonly state: AurotroneTestState;
   replySpy: Mock<ReplyResolver>;
   transcribeFirstAudio: typeof transcribeFirstAudio;
   settleUpdates: typeof settleUpdates;
@@ -124,7 +124,7 @@ export const apiCalls = vi.fn<(method: string, payload: unknown) => void>();
 export const apiResponses = new Map<string, { ok: true; result: unknown }>();
 const syntheticTokens = new Map<string, string>();
 
-export function publishTelegramTestConfig(cfg: OConfig): void {
+export function publishTelegramTestConfig(cfg: AurotroneConfig): void {
   const channels = (cfg.channels ??= {});
   const telegram = (channels.telegram ??= {});
   const namedAccounts = Object.entries(telegram.accounts ?? {});
@@ -158,11 +158,11 @@ export function publishTelegramTestConfig(cfg: OConfig): void {
 export async function createBot(
   native = true,
   text = true,
-  override?: OConfig,
+  override?: AurotroneConfig,
   dmTopicsEnabled = false,
   accountId?: string,
 ) {
-  const cfg: OConfig = override ?? {
+  const cfg: AurotroneConfig = override ?? {
     commands: { native, text },
     channels: { telegram: { dmPolicy: "open", allowFrom: ["*"], streaming: { mode: "off" } } },
   };
@@ -284,9 +284,9 @@ export function groupCommand(text = "/status", threadId = 99) {
   };
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ label: "telegram-native-pipeline" });
+  state = await createAurotroneTestState({ label: "telegram-native-pipeline" });
   resetPluginStateStoreForTests({ closeDatabase: false });
   resetTelegramAccountThrottlersForTest();
   resetPluginRuntimeStateForTest();
@@ -314,7 +314,7 @@ beforeEach(async () => {
   transcribeFirstAudio.mockReset();
   prepareSkillCommandsForAgents.mockReset().mockImplementation(async (...args) => {
     const actual = await vi.importActual<typeof SkillRuntime>(
-      "o/plugin-sdk/skill-commands-runtime",
+      "aurotrone/plugin-sdk/skill-commands-runtime",
     );
     return await actual.prepareSkillCommandsForAgents(...args);
   });

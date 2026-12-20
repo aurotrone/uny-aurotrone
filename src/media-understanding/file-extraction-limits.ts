@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   type InputFileLimits,
   type InputFileLimitsConfig,
@@ -14,7 +14,7 @@ export type FileExtractionLimits = InputFileLimits & {
   allowedMimesConfigured: boolean;
 };
 
-export function resolveFileExtractionLimits(cfg: OConfig): FileExtractionLimits {
+export function resolveFileExtractionLimits(cfg: AurotroneConfig): FileExtractionLimits {
   const files = cfg.gateway?.http?.endpoints?.responses?.files;
   const allowedMimesConfigured = Boolean(files?.allowedMimes?.length);
   const defaults = cfg.agents?.defaults;

@@ -761,7 +761,7 @@ export async function prepareEmbeddedAttemptTransport(input: {
   // explicitly before turning the level into provider-specific request fields.
   const configuredStream = session.agent.streamFn;
   session.agent.streamFn = wrapApiKey((model, context, options) => {
-    const providerOptions = { ...options, oThinkingExplicit: attempt.thinkingExplicit };
+    const providerOptions = { ...options, aurotroneThinkingExplicit: attempt.thinkingExplicit };
     return configuredStream(model, context, providerOptions);
   });
   return {

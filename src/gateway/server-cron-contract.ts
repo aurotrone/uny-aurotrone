@@ -1,16 +1,16 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronJobScratchState, CronJobScratchWriteResult } from "../cron/scratch-contract.js";
 import type { CronServiceContract } from "../cron/service-contract.js";
-import type { ScheduledWorkImpact } from "../cron/service/o-id-impact.js";
+import type { ScheduledWorkImpact } from "../cron/service/aurotrone-id-impact.js";
 import type { CronJob, CronStoredJob } from "../cron/types.js";
 import type { DeferredHookWake } from "../cron/wake-contract.js";
 import type { CronExitWatchers } from "./cron-exit-watchers.js";
 
 export type GatewayCronServiceContract = CronServiceContract & {
-  stopOIdRuns?: import("../cron/service.js").CronService["stopOIdRuns"];
-  suspendOIdJobs?: import("../cron/service.js").CronService["suspendOIdJobs"];
-  reauthorizeOIdJobs?: import("../cron/service.js").CronService["reauthorizeOIdJobs"];
-  AurotroneIdResetImpact?: ScheduledWorkImpact;
+  stopAurotroneIdRuns?: import("../cron/service.js").CronService["stopAurotroneIdRuns"];
+  suspendAurotroneIdJobs?: import("../cron/service.js").CronService["suspendAurotroneIdJobs"];
+  reauthorizeAurotroneIdJobs?: import("../cron/service.js").CronService["reauthorizeAurotroneIdJobs"];
+  openAuroIdResetImpact?: ScheduledWorkImpact;
   getLoadedJobs(): readonly CronStoredJob[] | undefined;
   acceptsScriptPayload(job: CronStoredJob, script: string): boolean;
   /** Records an automation review; an offer survives only while the job keeps that definition. */
@@ -52,7 +52,7 @@ export type GatewayCronState = {
   deferHookWake?: DeferredHookWake;
   storePath: string;
   cronEnabled: boolean;
-  readHeartbeatSummary?: (cfg: OConfig) => Promise<CronJob[]>;
+  readHeartbeatSummary?: (cfg: AurotroneConfig) => Promise<CronJob[]>;
   prepareExitWatcherHandoff?: () => Promise<GatewayCronExitWatcherHandoff | undefined>;
   reconcileExitWatchers: () => Promise<void>;
   reconcileStreamWatchers: () => Promise<void>;

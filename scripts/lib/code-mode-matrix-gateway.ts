@@ -13,7 +13,7 @@ import { parse } from "acorn";
 import type { CodeModeExecutorId } from "../../src/agents/code-mode-executor-types.js";
 import { resolveCodeModeConfig } from "../../src/agents/code-mode-runtime.js";
 import { normalizeUsage } from "../../src/agents/usage.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { readResponseWithLimit } from "../../src/infra/http-response-body.js";
 import type { ManagedRun } from "../../src/process/supervisor/types.js";
 import type {
@@ -404,7 +404,7 @@ export function collectGatewayMatrixTrace(events: readonly unknown[]) {
         eventIndex,
         ...(sessionKey ? { sessionKey } : {}),
       });
-    } else if (message.customType === "o.nested-tool.v1" && record(message.details)) {
+    } else if (message.customType === "aurotrone.nested-tool.v1" && record(message.details)) {
       const data = message.details;
       if (typeof data.toolName !== "string") {
         continue;
@@ -1222,12 +1222,12 @@ async function agentRequest(
     headers: {
       authorization: `Bearer ${token}`,
       "content-type": "application/json",
-      "x-o-agent-id": "qa",
-      ...(sessionKey ? { "x-o-session-key": sessionKey } : {}),
-      "x-o-scopes": "operator.admin,operator.read,operator.write",
+      "x-aurotrone-agent-id": "qa",
+      ...(sessionKey ? { "x-aurotrone-session-key": sessionKey } : {}),
+      "x-aurotrone-scopes": "operator.admin,operator.read,operator.write",
     },
     body: JSON.stringify({
-      model: "o/qa",
+      model: "aurotrone/qa",
       input: prompt,
       ...(instructions ? { instructions } : {}),
       ...(previousId ? { previous_response_id: previousId } : {}),
@@ -1363,7 +1363,7 @@ export async function runGatewayMatrixCell(
   }
   const executor = params.executor ?? "node";
   const provider = params.cell.model.split("/")[0]!;
-  const providerConfig: OConfig = {
+  const providerConfig: AurotroneConfig = {
     plugins: { allow: [provider], entries: { [provider]: { enabled: true } } },
   };
   const credentials = matrixProviderEnv(params.cell.model, providerConfig, process.env);
@@ -1381,7 +1381,7 @@ export async function runGatewayMatrixCell(
     performance?.allowedTools,
   );
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-code-mode-matrix-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-code-mode-matrix-")),
   );
   const stateDir = path.join(root, "state");
   const workspace = path.join(root, "workspace");
@@ -1419,7 +1419,7 @@ export async function runGatewayMatrixCell(
   await fs.writeFile(path.join(pluginDir, "index.mjs"), fixture.pluginSource);
   await fs.writeFile(receiptsPath, "", { mode: 0o600 });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify(createGatewayMatrixPluginManifest(fixture.requiredTools)),
   );
   await fs.writeFile(

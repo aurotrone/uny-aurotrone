@@ -111,7 +111,7 @@ beforeEach(({ onTestFinished }) => {
 });
 
 it("compiles packaged roots and invalidates them when exports or inherited paths change", () => {
-  let root = tempRoots.make("o-boundary-canary-");
+  let root = tempRoots.make("aurotrone-boundary-canary-");
   const write = (file: string, contents: string) => {
     const target = path.join(root, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -122,7 +122,7 @@ it("compiles packaged roots and invalidates them when exports or inherited paths
   const config = {
     extends: "../tsconfig.json",
     compilerOptions: {
-      paths: { "o/plugin-sdk/*": ["../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"] },
+      paths: { "aurotrone/plugin-sdk/*": ["../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts"] },
     },
   };
   const demoPackage = {
@@ -141,13 +141,13 @@ it("compiles packaged roots and invalidates them when exports or inherited paths
     "packages/plugin-sdk/dist/src/plugin-sdk/core.d.ts":
       "export type DemoContract = { ok: boolean };\n",
     "extensions/demo/index.ts":
-      'import type { DemoContract } from "o/plugin-sdk/core";\nexport const demo: DemoContract = { ok: true };\nexport const marker: "ambient" = boundaryMarker;\n',
+      'import type { DemoContract } from "aurotrone/plugin-sdk/core";\nexport const demo: DemoContract = { ok: true };\nexport const marker: "ambient" = boundaryMarker;\n',
     "extensions/demo/src/environment.d.ts": 'declare const boundaryMarker: "ambient";\n',
     "extensions/larger/tsconfig.json": '{"extends":"../tsconfig.package-boundary.base.json"}',
     "extensions/larger/index.ts": 'export { value } from "./src/value.js";\n',
     "extensions/larger/src/value.ts": `export const value = ${JSON.stringify("x".repeat(2000))};\n`,
     "extensions/demo/package.json": JSON.stringify(demoPackage),
-    "extensions/demo/o.plugin.json": '{"id":"demo"}',
+    "extensions/demo/aurotrone.plugin.json": '{"id":"demo"}',
     "extensions/larger/package.json": '{"name":"@aurotrone/larger"}',
     "extensions/demo/src/worker.ts": "export const worker = true;\n",
     "extensions/demo/src/sorting-only.ts": "export const unused = true;\n",
@@ -289,13 +289,13 @@ process.on("exit", () => {
     "[2/2] larger (",
   );
   expect(sortingStats().calls).toBe(0);
-  const relocatedRoot = tempRoots.make("o-boundary-relocated-");
+  const relocatedRoot = tempRoots.make("aurotrone-boundary-relocated-");
   fs.rmdirSync(relocatedRoot);
   fs.renameSync(root, relocatedRoot);
   root = relocatedRoot;
   expectCompile(run(), 0, "compiled plugins: 0", "skipped plugins: 2");
   const originalIndex = fs.readFileSync(path.join(root, "extensions/demo/index.ts"), "utf8");
-  const external = tempRoots.make("o-boundary-external-");
+  const external = tempRoots.make("aurotrone-boundary-external-");
   fs.writeFileSync(
     path.join(external, "outside.d.ts"),
     "export type Escaped = MissingBoundaryType;\n",
@@ -349,7 +349,7 @@ process.on("exit", () => {
   write("extensions/demo/src/worker.ts", 'export { outside } from "../../outside.js";\n');
   expectCompile(run(), 1, "TS6059");
   write("extensions/demo/src/worker.ts", "export const worker = true;\n");
-  config.compilerOptions.paths["o/plugin-sdk/*"] = ["../missing-sdk/*.d.ts"];
+  config.compilerOptions.paths["aurotrone/plugin-sdk/*"] = ["../missing-sdk/*.d.ts"];
   write(pathsConfig, JSON.stringify(config));
   const changed = run();
   expect(changed.error, changed.stderr).toBeUndefined();
@@ -359,7 +359,7 @@ process.on("exit", () => {
   ).toBe(false);
 }, 30_000);
 it("cleans stale artifacts for every extension id passed to the cleanup hook", () => {
-  const rootDir = tempRoots.make("o-boundary-canary-");
+  const rootDir = tempRoots.make("aurotrone-boundary-canary-");
   const artifacts = ["demo-a", "demo-b"].flatMap((id) => {
     const { canaryPath, tsconfigPath } = resolveCanaryArtifactPaths(id, rootDir);
     fs.mkdirSync(path.dirname(canaryPath), { recursive: true });
@@ -442,7 +442,7 @@ it("keeps async node step failure output bounded", async () => {
 it.skipIf(process.platform === "win32").for(["timeout", "sibling abort"])(
   "waits for async node step descendants after %s",
   async (mode, context) => {
-    const root = tempRoots.make("o-extension-tsc-group-");
+    const root = tempRoots.make("aurotrone-extension-tsc-group-");
     const script = parentScript(descendantScript(path.join(root, "child.pid")), mode !== "timeout");
     const abortAckPath = path.join(root, "abort.ack");
     let command: Promise<unknown>;
@@ -483,7 +483,7 @@ it.skipIf(process.platform === "win32").for(["timeout", "sibling abort"])(
 it.skipIf(process.platform === "win32")(
   "cleans active async node step descendants before forwarding parent SIGTERM",
   async (context) => {
-    const root = tempRoots.make("o-extension-tsc-signal-");
+    const root = tempRoots.make("aurotrone-extension-tsc-signal-");
     const childPidPath = path.join(root, "child.pid");
     const scriptUrl = pathToFileURL(
       path.resolve("scripts/check-extension-package-tsc-boundary.mts"),

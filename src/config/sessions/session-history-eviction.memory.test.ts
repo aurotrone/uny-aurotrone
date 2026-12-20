@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { measureSessionPhysicalDiskUsage } from "./disk-budget.js";
 import {
   enforceSqliteSessionHistoryDiskBudget,
@@ -16,7 +16,7 @@ vi.mock("./disk-budget.js", async (importOriginal) => ({
 }));
 
 const env = { AUROTRONE_STATE_DIR: "/synthetic/incognito-disk-budget" };
-const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
 const maintenance = resolveMaintenanceConfigFromInput({
   mode: "enforce",
   maxDiskBytes: 1,

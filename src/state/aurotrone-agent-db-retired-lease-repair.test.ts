@@ -2,21 +2,21 @@ import { expect, it } from "vitest";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
-import { useAgentDatabaseDirectories } from "./o-agent-db-lifecycle.test-support.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "./o-agent-db-maintenance.js";
-import { withOAgentDatabaseReadOnly } from "./o-agent-db-readonly.js";
+import { useAgentDatabaseDirectories } from "./aurotrone-agent-db-lifecycle.test-support.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "./aurotrone-agent-db-maintenance.js";
+import { withAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 import {
   expectRow,
   expectRows,
   readRow as row,
-} from "./o-state-db-fixtures.test-support.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+} from "./aurotrone-state-db-fixtures.test-support.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 const tempDirs = useAgentDatabaseDirectories();
 type Database = EngineConnection;
@@ -26,9 +26,9 @@ const metadata = "SELECT * FROM schema_meta WHERE meta_key = 'primary'";
 function fixture(retired = false) {
   const stateDir = tempDirs.make("agent-db-retired-lease-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  const databasePath = openOAgentDatabase({ agentId: "worker-1", env }).path;
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  const databasePath = openAurotroneAgentDatabase({ agentId: "worker-1", env }).path;
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   if (retired) {
     installRetiredLeaseSchema(databasePath);
   }
@@ -65,7 +65,7 @@ function installRetiredLeaseSchema(databasePath: string): void {
 
 function migrate(databasePath: string, env: NodeJS.ProcessEnv) {
   return withAgentDatabaseMaintenanceLease({ env }, (maintenance) =>
-    migrateOAgentDatabaseForMaintenance(
+    migrateAurotroneAgentDatabaseForMaintenance(
       { agentId: "worker-1", pathname: databasePath },
       maintenance,
     ),
@@ -154,14 +154,14 @@ it("rolls back the lease drop when canonical validation fails", async () => {
 it("repairs the same canonical drift through the writable schema owner", () => {
   const { env, withDb } = fixture(true);
   expect(
-    withOAgentDatabaseReadOnly(
+    withAurotroneAgentDatabaseReadOnly(
       ({ db }) => row(db, "SELECT COUNT(*) AS count FROM state_leases"),
       { agentId: "worker-1", env },
     ),
   ).toEqual({ found: true, value: { count: 1 } });
   withDb((db) => expectRow(db, leaseTable, { name: "state_leases" }), true);
 
-  const repaired = openOAgentDatabase({ agentId: "worker-1", env });
+  const repaired = openAurotroneAgentDatabase({ agentId: "worker-1", env });
 
   expect(row(repaired.db, leaseTable)).toBeUndefined();
 });

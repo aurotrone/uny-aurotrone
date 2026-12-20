@@ -2,7 +2,7 @@ import nodeFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { zstdCompressSync } from "node:zlib";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { reconcileCodexCatalogFiles } from "./session-catalog-index-files.js";
 import {
@@ -56,7 +56,7 @@ const meta = (id = "native-thread") =>
   });
 
 async function fixture(contents: string | Buffer = meta(), fileName = "rollout-test.jsonl") {
-  const root = tempDirs.make("o-catalog-rollouts-");
+  const root = tempDirs.make("aurotrone-catalog-rollouts-");
   const day = path.join(root, "2026", "09", "16");
   await fs.mkdir(day, { recursive: true });
   const file = path.join(day, fileName);
@@ -315,7 +315,7 @@ describe("resident catalog rollout currency", () => {
 
   it("does not scan or read symlinked directories, files, or hardlinks", async () => {
     const outside = await fixture();
-    const root = tempDirs.make("o-catalog-rollout-links-");
+    const root = tempDirs.make("aurotrone-catalog-rollout-links-");
     await fs.symlink(path.join(outside.root, "2026"), path.join(root, "2026"));
     expect(await makeScanner(root).scan(new Set())).toEqual(emptyScan);
     await expect(readCodexCatalogRollout(root, outside.file)).resolves.toBeUndefined();

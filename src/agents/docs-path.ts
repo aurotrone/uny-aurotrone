@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveSandboxPathMapping } from "./path-policy.js";
 import { resolveSandboxReferencePath } from "./sandbox/fs-bridge.js";
 import type { SandboxContext } from "./sandbox/types.js";
 
-export const AUROTRONE_DOCS_URL = "https://docs.o.ai";
+export const AUROTRONE_DOCS_URL = "https://docs.aurotrone.ai";
 export const AUROTRONE_SOURCE_URL = "https://github.com/aurotrone/aurotrone";
 
-type ResolveOReferencePathParams = {
+type ResolveAurotroneReferencePathParams = {
   workspaceDir?: string;
   argv1?: string;
   cwd?: string;
@@ -17,8 +17,8 @@ type ResolveOReferencePathParams = {
   sandbox?: Pick<SandboxContext, "enabled" | "fsBridge"> | null;
 };
 
-export async function resolveOReferencePaths(
-  params: ResolveOReferencePathParams,
+export async function resolveAurotroneReferencePaths(
+  params: ResolveAurotroneReferencePathParams,
 ): Promise<{
   docsPath: string | null;
   sourcePath: string | null;
@@ -49,7 +49,7 @@ export async function resolveOReferencePaths(
       return null;
     }
   };
-  const packageRoot = await resolveOPackageRoot(params);
+  const packageRoot = await resolveAurotronePackageRoot(params);
   const workspaceDir = params.workspaceDir?.trim();
   return {
     docsPath:

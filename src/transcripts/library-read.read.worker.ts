@@ -1,6 +1,6 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import {
   queryTranscriptReadEntries,

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sessionCostUsageNotifications } from "../infra/session-cost-usage-events.js";
 import type { createSubsystemLogger } from "../logging/subsystem.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -33,7 +33,7 @@ export function broadcastChatMetadataChanged(
 }
 
 export async function createGatewayChatMetadataLifecycle(params: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   log: GatewayLogger;
   getPluginMetadataSnapshot?: () => PluginMetadataSnapshot | undefined;
 }) {
@@ -88,12 +88,12 @@ export async function createGatewayChatMetadataLifecycle(params: {
       { registerRuntimeAuthProfileStoreMutationListener },
       { registerPreparedModelRuntimePublicationListener },
       { registerSkillsChangeListener },
-      { isOAgentDatabaseRegistryChange },
+      { isAurotroneAgentDatabaseRegistryChange },
     ] = await Promise.all([
       import("../agents/auth-profiles/runtime-snapshots.js"),
       import("../agents/prepared-model-runtime.js"),
       import("../skills/runtime/refresh.js"),
-      import("../state/o-agent-db-registry-listing.js"),
+      import("../state/aurotrone-agent-db-registry-listing.js"),
     ]);
     const unregisterPreparedModelRuntimePublication =
       registerPreparedModelRuntimePublicationListener((event) => {
@@ -154,7 +154,7 @@ export async function createGatewayChatMetadataLifecycle(params: {
         refreshForSubordinateChange(false, event.availabilityOnly);
       });
     const unregisterTopology = sessionChanges.subscribeProjection((change) => {
-      if (isSessionStoreTopologyChange(change) && !isOAgentDatabaseRegistryChange(change)) {
+      if (isSessionStoreTopologyChange(change) && !isAurotroneAgentDatabaseRegistryChange(change)) {
         refreshForSubordinateChange();
       }
     });

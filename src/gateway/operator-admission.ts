@@ -25,7 +25,7 @@ import {
 } from "../auto-reply/command-owner-facts.js";
 import type { MsgContext } from "../auto-reply/templating.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import {
   isPairedDeviceTokenIdentityCurrent,
@@ -64,17 +64,17 @@ import { gatewayPersonPrincipalAuthError, type ResolvedGatewayAuth } from "./aut
 import { prepareChannelOperatorAuthority } from "./channel-operator-authority.js";
 import type { CronAuthenticatedChannelRequester } from "./cron-creator-authority-grant.types.js";
 import {
-  isOIdBrowserDevice,
+  isAurotroneIdBrowserDevice,
   prepareDeviceTokenBindingLookup,
-} from "./o-id/device-token-binding.js";
+} from "./aurotrone-id/device-token-binding.js";
 import {
   browserChannelGuard,
-  isOIdScheduledPrincipalCurrent,
-  isOIdTunnelPrincipalCurrent,
-  readOIdTunnelPrincipal,
-  oIdSubjectRolePolicy,
-  prepareOIdTunnelPrincipalLookup,
-} from "./o-id/tunnel-principal.js";
+  isAurotroneIdScheduledPrincipalCurrent,
+  isAurotroneIdTunnelPrincipalCurrent,
+  readAurotroneIdTunnelPrincipal,
+  aurotroneIdSubjectRolePolicy,
+  prepareAurotroneIdTunnelPrincipalLookup,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   GatewayOperatorAccessDeniedError,
   resolvePreparedGatewayOperatorAccessAuthority,
@@ -190,14 +190,14 @@ type Facts = (
       kind: "recorded";
       snapshot: Pick<
         AdmittedRunOperatorAuthority,
-        "profileId" | "oIdPrincipal" | "scopes" | "gatewayAccessGrant"
+        "profileId" | "aurotroneIdPrincipal" | "scopes" | "gatewayAccessGrant"
       > & { assignedRole: string | null; githubLogin?: string | null };
     }
   | { kind: "live"; authority: AdmittedRunOperatorAuthority }
   | { kind: "person"; snapshot: { profileId: string }; operation?: "activity-summary" }
 ) & { agentId?: string; originStartGrant?: AdmittedRunOperatorAuthority["originStartGrant"] };
 type PreparedOperatorAdmission = {
-  config: OConfig;
+  config: AurotroneConfig;
   context: OperatorAdmissionContext;
   identity: PreparedUserProfileIdentity | undefined;
   paired: PairedDevice | null | undefined;
@@ -207,7 +207,7 @@ type PreparedOperatorAdmission = {
     | undefined;
   channel:
     | {
-        isCurrent: (config: OConfig) => boolean;
+        isCurrent: (config: AurotroneConfig) => boolean;
         identity?: UserChannelIdentity;
         operatorProfile: {
           profileId: string;
@@ -281,12 +281,12 @@ export async function prepareOperatorAdmission(
     const gateway = facts.kind === "gateway" ? facts.snapshot : undefined;
     const principal =
       facts.kind === "live"
-        ? facts.authority.oIdPrincipal
+        ? facts.authority.aurotroneIdPrincipal
         : facts.kind === "recorded"
-          ? facts.snapshot.oIdPrincipal
-          : gateway?.oIdPrincipal;
+          ? facts.snapshot.aurotroneIdPrincipal
+          : gateway?.aurotroneIdPrincipal;
     if (principal && !browserChannelGuard(principal)) {
-      await prepareOIdTunnelPrincipalLookup().catch(() => {
+      await prepareAurotroneIdTunnelPrincipalLookup().catch(() => {
         throw new GatewayOperatorAccessUnavailableError();
       });
     }
@@ -297,7 +297,7 @@ export async function prepareOperatorAdmission(
         })
       : undefined;
     const browserPeerKey =
-      principal && gateway && paired && isOIdBrowserDevice(paired)
+      principal && gateway && paired && isAurotroneIdBrowserDevice(paired)
         ? await prepareDeviceTokenBindingLookup()
             .then((lookup) => lookup(paired.deviceId, "operator"))
             .catch(() => {
@@ -409,12 +409,12 @@ export type ChannelSenderFacts = Readonly<
   UserChannelIdentity & { authentication: "verified" | "asserted" }
 >;
 
-const isChannelOwner = (config: OConfig, sender: UserChannelIdentity) =>
+const isChannelOwner = (config: AurotroneConfig, sender: UserChannelIdentity) =>
   isConfiguredCommandOwner(config, { ...sender, channel: sender.channelId });
 
 export async function prepareChannelSenderAdmission(
   { authentication, ...principal }: ChannelSenderFacts,
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
 ) {
   const verified = authentication === "verified";
   const requester = verified ? await prepareUserChannelIdentityAuthority(principal) : undefined;
@@ -430,7 +430,7 @@ export async function prepareChannelSenderAdmission(
   };
 }
 
-export function decideChannelOwnerPrincipal(config: OConfig, sender: UserChannelIdentity) {
+export function decideChannelOwnerPrincipal(config: AurotroneConfig, sender: UserChannelIdentity) {
   return isChannelOwner(config, sender)
     ? {
         profileId: GATEWAY_OWNER_PROFILE_ID,
@@ -444,7 +444,7 @@ export function decideChannelOwnerPrincipal(config: OConfig, sender: UserChannel
 }
 
 export const readIngressSenderAdmission = (
-  config: OConfig,
+  config: AurotroneConfig,
   opts: { messageChannel?: string; accountId?: string; senderId?: string | null },
 ) => ({
   grant: decideTurnGrant(
@@ -491,8 +491,8 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
   const snapshot = facts.kind === "live" ? facts.authority : facts.snapshot;
   const gateway = facts.kind === "gateway" ? facts.snapshot : undefined;
   const principal =
-    live?.oIdPrincipal ??
-    (facts.kind === "recorded" ? facts.snapshot.oIdPrincipal : gateway?.oIdPrincipal);
+    live?.aurotroneIdPrincipal ??
+    (facts.kind === "recorded" ? facts.snapshot.aurotroneIdPrincipal : gateway?.aurotroneIdPrincipal);
   const device = gateway?.device ?? live?.device;
   const publicKey = paired && sha256Hex(paired.publicKey);
   const capturedSharedGeneration = gateway?.sharedGeneration ?? live?.sharedGeneration;
@@ -505,23 +505,23 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
       }
     }
     if (principal) {
-      if (config.gateway?.oId?.enabled === false) {
+      if (config.gateway?.aurotroneId?.enabled === false) {
         throw new OperatorRefusalError("sign-in-ended");
       }
       try {
         if (
           !browserChannelGuard(principal) &&
-          readOIdTunnelPrincipal(principal.peerKey) === null
+          readAurotroneIdTunnelPrincipal(principal.peerKey) === null
         ) {
-          if (config.gateway?.oId?.enabled) {
+          if (config.gateway?.aurotroneId?.enabled) {
             throw new GatewayOperatorAccessUnavailableError();
           }
           throw new OperatorRefusalError("sign-in-ended");
         }
         const current =
           facts.originStartGrant === "operator.cron"
-            ? isOIdScheduledPrincipalCurrent(principal)
-            : isOIdTunnelPrincipalCurrent(principal);
+            ? isAurotroneIdScheduledPrincipalCurrent(principal)
+            : isAurotroneIdTunnelPrincipalCurrent(principal);
         if (current === null) {
           throw new GatewayOperatorAccessUnavailableError();
         }
@@ -712,7 +712,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
           : resolvePreparedGatewayOperatorAccessAuthority(
               { ...profile, role: profile.assignedRole, isCurrent: () => true },
               config,
-              { oIdPrincipal: principal, grant: gateway ? gateway.grant : grant },
+              { aurotroneIdPrincipal: principal, grant: gateway ? gateway.grant : grant },
             );
       access?.assertCurrent();
       if (access) {
@@ -721,7 +721,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
     }
     const role = structuredClone(
       profile
-        ? oIdSubjectRolePolicy(principal, () =>
+        ? aurotroneIdSubjectRolePolicy(principal, () =>
             resolveOperatorRolePolicyForAssignment(
               profileId,
               profile.assignedRole,
@@ -765,7 +765,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
     const authority = createAdmittedRunOperatorAuthority({
       profileId,
       canonicalIdentity: identity ? { profileId } : null,
-      oIdPrincipal: principal,
+      aurotroneIdPrincipal: principal,
       device:
         live?.device ??
         (device && paired && publicKey ? { deviceId: device.deviceId, key: publicKey } : undefined),
@@ -802,7 +802,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
       readCurrentRoleFacts: () => ({
         assignedRole: profile?.assignedRole ?? issuedFacts?.assignedRole ?? null,
         githubLogin: profile?.githubLogin ?? issuedFacts?.githubLogin ?? null,
-        oIdAccountIds: profile?.oIdAccountIds ?? issuedFacts?.oIdAccountIds,
+        aurotroneIdAccountIds: profile?.aurotroneIdAccountIds ?? issuedFacts?.aurotroneIdAccountIds,
         policy: role,
       }),
     });
@@ -831,7 +831,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
 }
 
 export async function admitScheduledRequesterGrant(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   requester:
     | { kind: "channel"; requester: CronAuthenticatedChannelRequester; profileId?: string }

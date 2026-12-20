@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { requesterMcpOAuthStoreKeyPrefix } from "../agents/mcp-oauth-identity.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   complete: vi.fn(),
@@ -16,8 +16,8 @@ vi.mock("../agents/mcp-oauth-store.js", () => ({
   readMcpOAuthPendingAuthorization: mocks.readPending,
   readMcpOAuthStore: mocks.readStore,
 }));
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: () => mocks.context,
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: () => mocks.context,
 }));
 
 import { handleMcpOAuthCallback } from "./mcp-oauth-callback.js";
@@ -34,13 +34,13 @@ const server = {
   oauth: { identity: "per-requester" },
 } as const;
 
-function callbackConfig(serverName = "calendar"): OConfig {
+function callbackConfig(serverName = "calendar"): AurotroneConfig {
   return { mcp: { servers: { [serverName]: server } } };
 }
 
 async function dispatch(
   path = "/oauth/mcp/callback?code=authorization-code&state=state-1234567890",
-  options?: { config?: OConfig; method?: string },
+  options?: { config?: AurotroneConfig; method?: string },
 ) {
   const response = createResponse();
   const warn = vi.fn();

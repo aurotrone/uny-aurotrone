@@ -32,7 +32,7 @@ export function assertControlUiE2eOwnership(
       ":(glob)extensions/*/browser/**/*.e2e.test.ts",
       "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts",
       "extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts",
-      "extensions/qa-lab/src/control-ui-o-delegation.real-gateway.e2e.test.ts",
+      "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
       "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
     ],
     { encoding: "utf8" },
@@ -56,7 +56,7 @@ export function assertControlUiE2eOwnership(
           callName === "createModelGatewayFixture" ||
           (inSuiteServer &&
             [
-              "createOTestInstance",
+              "createAurotroneTestInstance",
               "createChatGatewayInstance",
               "createBackgroundWorkInstance",
               "createDesktopResizeProxy",
@@ -237,7 +237,7 @@ export function assertControlUiE2eOwnership(
     [serialFile],
   ]);
 
-  const includeDir = makeTempDirectory("o-ui-e2e-project-includes-");
+  const includeDir = makeTempDirectory("aurotrone-ui-e2e-project-includes-");
   const includeFile = path.join(includeDir, "include.json");
   writeFileSync(includeFile, JSON.stringify([bundledFile, serialFile]));
   const includeEnv = {
@@ -290,6 +290,6 @@ export const frozenRealGatewayFiles = [
   "ui/src/e2e/worker-initial-setup.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts",
-  "extensions/qa-lab/src/control-ui-o-delegation.real-gateway.e2e.test.ts",
+  "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
 ] as const;

@@ -189,8 +189,8 @@ const observeChild = ({ process: child }) => {
   });
 };
 async function measureRecovery() {
-  const { loadOPluginsAsync } = await built("loader-runtime-load", [
-    "loadOPluginsAsync",
+  const { loadAurotronePluginsAsync } = await built("loader-runtime-load", [
+    "loadAurotronePluginsAsync",
   ]);
   const { capturePluginRuntimeRecovery } = await built("plugin-runtime-artifact-binding", [
     "capturePluginRuntimeRecovery",
@@ -235,7 +235,7 @@ export default { id: 'fixture', register(api) {
         return fs.existsSync(directory)
           ? fs
               .readdirSync(directory)
-              .filter((name) => name.startsWith("o-plugin-build-"))
+              .filter((name) => name.startsWith("aurotrone-plugin-build-"))
               .map((name) => path.join(directory, name))
           : [];
       })
@@ -250,7 +250,7 @@ export default { id: 'fixture', register(api) {
   let recovery;
   try {
     const serving = await scoped(() =>
-      loadOPluginsAsync({
+      loadAurotronePluginsAsync({
         activate: false,
         config: {
           plugins: { allow: ["fixture"], load: { paths: [plugin] }, slots: { memory: "none" } },

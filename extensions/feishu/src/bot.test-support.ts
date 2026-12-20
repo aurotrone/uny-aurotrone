@@ -2,8 +2,8 @@ import type {
   ensureConfiguredBindingRouteReady,
   getSessionBindingService,
   resolveConfiguredBindingRoute,
-} from "o/plugin-sdk/conversation-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 import { vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import type { FeishuMessageEvent } from "./bot.js";

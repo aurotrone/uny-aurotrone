@@ -1,6 +1,6 @@
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { jsonResponse, withFetchPreconnect, withServer } from "o/plugin-sdk/test-env";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { jsonResponse, withFetchPreconnect, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModel } from "./model.test-support.js";
 import { ollamaProviderDiscovery } from "./provider-discovery.js";

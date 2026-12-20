@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-registration";
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import type { NativeSessionBindingStateStoreV2 } from "o/plugin-sdk/agent-harness-session-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { NativeSessionBindingStateStoreV2 } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   codexNativeSubagentHistoryConnectionFingerprint,
   type CodexNativeSubagentHistoryOwner,
@@ -72,7 +72,7 @@ export function sessionBindingIdentity(params: {
   sessionId: string;
   sessionKey?: string;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Extract<CodexAppServerBindingIdentity, { kind: "session" }> {
   const { sessionAgentId } = resolveSessionAgentIdsStrict(params);
   const sessionKey = params.sessionKey?.trim();

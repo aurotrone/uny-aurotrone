@@ -15,7 +15,7 @@ import type { InternalSessionEntry as SessionEntry, SessionGoal } from "./types.
 
 export function deriveSessionGoalStartId(sessionId: string, idempotencyKey: string): string {
   const hex = createHash("sha256")
-    .update(`o.session-goal-start\0${sessionId}\0${idempotencyKey}`)
+    .update(`aurotrone.session-goal-start\0${sessionId}\0${idempotencyKey}`)
     .digest("hex");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }

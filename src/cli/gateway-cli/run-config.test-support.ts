@@ -5,10 +5,10 @@ import { createTestConfigSnapshot } from "../../commands/test-runtime-config-hel
 import type {
   ConfigFileSnapshot,
   ConfigValidationIssue,
-  OConfig,
+  AurotroneConfig,
 } from "../../config/types.js";
 import type { GatewayServerOptions } from "../../gateway/server-public.js";
-import { OStateOwnershipMetadataError } from "../../infra/sqlite-lifecycle-errors.js";
+import { AurotroneStateOwnershipMetadataError } from "../../infra/sqlite-lifecycle-errors.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import type { GatewayLoopParams } from "./run-cleanup-receipt.test-support.js";
 
@@ -24,7 +24,7 @@ export function failedGatewayRunConfigSnapshot(
   return {
     exists: true,
     valid: false,
-    path: "/tmp/o-test-missing-config.json",
+    path: "/tmp/aurotrone-test-missing-config.json",
     config: {},
     sourceConfig: {},
     parsed: null,
@@ -61,14 +61,14 @@ export function gatewayRunReadFailures(): ReadFailureFixture[] {
     },
     {
       label: "restart ownership refusal",
-      failure: new OStateOwnershipMetadataError("/synthetic/state.sqlite", "invalid"),
+      failure: new AurotroneStateOwnershipMetadataError("/synthetic/state.sqlite", "invalid"),
       stage: "runtime",
       expected: { message: "__exit__:78" },
     },
   ];
 }
 export function completeGatewayRunSnapshot(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: Partial<ConfigFileSnapshot> = {},
 ) {
   return {

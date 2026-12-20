@@ -1,5 +1,5 @@
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
-import type { coerceSecretRef } from "o/plugin-sdk/secret-input";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+import type { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
 
 type PolicyEvidenceSource = {
   readonly id: string;

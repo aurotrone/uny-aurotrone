@@ -1,20 +1,20 @@
 import {
   resolveActiveEmbeddedRunSessionId,
   resolveSandboxContext,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import { loadExecApprovalsReadOnlyAsync } from "o/plugin-sdk/exec-approvals-runtime";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   captureSessionEntryCurrentCheckAsync,
   composeSessionEntryCommitGuards,
-} from "o/plugin-sdk/session-binding-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+} from "aurotrone/plugin-sdk/session-binding-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 import {
   getSessionEntryByIdAsync,
   resolveStorePath,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import { resolveCodexAppServerForModelProvider } from "./app-server/app-server-policy.js";
 import { closeCodexStartupClientBestEffort } from "./app-server/attempt-client-cleanup.js";
 import {
@@ -34,7 +34,7 @@ import {
   canUseCodexModelBackedApprovalsReviewerForModel,
   readCodexPluginConfig,
   readCodexRequirementsToml,
-  resolveOExecPolicyForCodexAppServer,
+  resolveAurotroneExecPolicyForCodexAppServer,
   resolveCodexAppServerRuntimeOptions,
 } from "./app-server/config.js";
 import { resolveCodexNativeExecutionPolicy } from "./app-server/native-execution-policy.js";
@@ -184,7 +184,7 @@ export async function resolveConversationAppServerRuntime(params: {
     params.config && agentId
       ? resolveAgentWorkspaceDir(params.config, agentId)
       : resolveCodexDefaultWorkspaceDir(pluginConfig);
-  const execPolicy = resolveOExecPolicyForCodexAppServer({
+  const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
     config: params.config,
     agentId,
     permissionMode,
@@ -209,7 +209,7 @@ export async function resolveConversationAppServerRuntime(params: {
     model: params.model,
     config: params.config,
     agentDir: params.agentDir,
-    AurotroneSandboxActive: Boolean(sandboxForPolicy?.enabled),
+    openAuroSandboxActive: Boolean(sandboxForPolicy?.enabled),
   });
   const canUseAutoReview = canUseCodexModelBackedApprovalsReviewerForModel({
     modelProvider: params.modelProvider,

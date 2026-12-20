@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as configPaths from "../config/paths.js";
 import * as repairRuntime from "../infra/update-repair-agent.runtime.js";
 import { repairRoute } from "../infra/update-repair-agent.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import * as doctorPolicy from "./doctor-service-repair-policy.js";
 import { triageCommand } from "./triage.js";
@@ -39,7 +39,7 @@ vi.mock("../process/exec.js", async (original) => ({
 }));
 vi.mock("../daemon/gateway-entrypoint.js", async (original) => ({
   ...(await original<typeof import("../daemon/gateway-entrypoint.js")>()),
-  resolveGatewayInstallEntrypoint: async (root: string) => path.join(root, "o.mjs"),
+  resolveGatewayInstallEntrypoint: async (root: string) => path.join(root, "aurotrone.mjs"),
 }));
 vi.mock("../cli/update-cli/update-command-service-maintenance.js", () => ({
   maybeStopManagedServiceBeforeMutableUpdate: mocks.serviceStop,
@@ -54,7 +54,7 @@ afterEach(() => {
 it.each([false, true])(
   "triage repairs synthetic state without Doctor service effects and restores policy (throws=%s)",
   async (throws) => {
-    await withOTestState({ layout: "split" }, async (state) => {
+    await withAurotroneTestState({ layout: "split" }, async (state) => {
       vi.spyOn(configPaths, "isDefaultInstallIdentity").mockReturnValue(true);
       vi.spyOn(doctorPolicy, "shouldManageGatewayService").mockResolvedValue(true);
       const keys = [

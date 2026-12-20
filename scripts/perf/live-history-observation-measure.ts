@@ -44,7 +44,7 @@ for (let index = 0; index < 20; index++) {
       summary: [],
       encrypted_content: "synthetic-ciphertext",
     }),
-    oReasoningReplay: {
+    aurotroneReasoningReplay: {
       v: 1,
       source: "openai-responses",
       provider: "openai",

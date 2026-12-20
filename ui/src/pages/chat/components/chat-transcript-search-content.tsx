@@ -86,7 +86,7 @@ export function TranscriptSearchContent(props: TranscriptSearchProps & { query: 
               props.chat.transcript.trackSearchTables(tablePans);
             }
             const titles = event.currentTarget.closest<SessionProgressHovercardProvider>(
-              "o-session-progress-hovercard-provider",
+              "aurotrone-session-progress-hovercard-provider",
             );
             search.setQuery(
               compileTranscriptSearch(value, (key, href) =>
@@ -180,7 +180,7 @@ export function TranscriptSearchContent(props: TranscriptSearchProps & { query: 
             }
           }}
         />
-        <o-tooltip prop:content={t("chat.thread.closeSearch")}>
+        <aurotrone-tooltip prop:content={t("chat.thread.closeSearch")}>
           <button
             class="btn btn--ghost"
             aria-label={t("chat.thread.closeSearch")}
@@ -188,7 +188,7 @@ export function TranscriptSearchContent(props: TranscriptSearchProps & { query: 
           >
             <Icon name="x" />
           </button>
-        </o-tooltip>
+        </aurotrone-tooltip>
       </div>
     </>
   );

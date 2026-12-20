@@ -33,7 +33,7 @@ function admissionHarness(label: string, body?: string, withSidebar = false) {
         kind: "document" as const,
         label,
         ...(body === undefined ? {} : { mimeType: "text/plain" }),
-        url: `/tmp/o/${crypto.randomUUID()}/${body !== undefined ? "text-chip.txt" : label}`,
+        url: `/tmp/aurotrone/${crypto.randomUUID()}/${body !== undefined ? "text-chip.txt" : label}`,
       },
     },
   ];

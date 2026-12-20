@@ -20,7 +20,7 @@ source "${ROOT_DIR}/scripts/lib/ios-fastlane.sh"
 
 parse_ios_release_args plan "$@"
 
-PLAN_FILE="$(mktemp "${TMPDIR:-/tmp}/o-ios-release-plan.XXXXXX")"
+PLAN_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-ios-release-plan.XXXXXX")"
 trap 'rm -f "${PLAN_FILE}"' EXIT
 FASTLANE_ARGS=(ios release_plan "output_path:${PLAN_FILE}")
 [[ -n "${RELEASE_DESTINATION}" ]] && FASTLANE_ARGS+=("destination:${RELEASE_DESTINATION}")

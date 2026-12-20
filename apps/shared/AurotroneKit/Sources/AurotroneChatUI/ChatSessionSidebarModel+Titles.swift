@@ -2,7 +2,7 @@ import Foundation
 
 extension ChatSessionSidebarModel {
     #if os(macOS)
-    static func sidebarDisplayName(for session: OChatSessionEntry) -> String {
+    static func sidebarDisplayName(for session: AurotroneChatSessionEntry) -> String {
         let key = session.key
         let main = key == "main" || key.range(of: #"^agent:[^:]+:main$"#, options: .regularExpression) != nil
         let subagent = !main && key.contains(":subagent:")
@@ -42,7 +42,7 @@ extension ChatSessionSidebarModel {
         return "\(name) · \(account)"
     }
 
-    static func sidebarChannelLabel(for session: OChatSessionEntry) -> String? {
+    static func sidebarChannelLabel(for session: AurotroneChatSessionEntry) -> String? {
         // ui/src/lib/session-display.ts:60 and session-channel.ts:109: only peer
         // routes identify a channel; main/dashboard delivery metadata does not.
         guard session.key.range(of: #":(?:direct|dm|group|channel|thread):"#, options: .regularExpression) != nil
@@ -57,7 +57,7 @@ extension ChatSessionSidebarModel {
         return self.sidebarChannelName(channel.lowercased())
     }
 
-    static func sidebarWorkSubtitle(for session: OChatSessionEntry) -> String? {
+    static func sidebarWorkSubtitle(for session: AurotroneChatSessionEntry) -> String? {
         let repository = session.repository
         let url = (repository?["url"]?.value as? String)?.replacingOccurrences(
             of: #"\.git$"#, with: "", options: .regularExpression)
@@ -65,8 +65,8 @@ extension ChatSessionSidebarModel {
             ChatPayloadDecoding.trimmedNonEmptyString(session.worktree?.repoRoot)
         var branch = ChatPayloadDecoding.trimmedNonEmptyString(repository?["branch"]?.value as? String) ??
             ChatPayloadDecoding.trimmedNonEmptyString(session.worktree?.branch)
-        if repository == nil, let value = branch, value.hasPrefix("o/") {
-            branch = String(value.dropFirst("o/".count))
+        if repository == nil, let value = branch, value.hasPrefix("aurotrone/") {
+            branch = String(value.dropFirst("aurotrone/".count))
         }
         let checkout = root.map { root in
             let name = root.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? root
@@ -133,7 +133,7 @@ extension ChatSessionSidebarModel {
     }
     #endif
 
-    public static func displayName(for session: OChatSessionEntry) -> String {
+    public static func displayName(for session: AurotroneChatSessionEntry) -> String {
         ChatPayloadDecoding.trimmedNonEmptyString(session.label) ??
             ChatPayloadDecoding.trimmedNonEmptyString(session.displayName) ??
             ChatPayloadDecoding.trimmedNonEmptyString(session.autoLabel) ??
@@ -142,11 +142,11 @@ extension ChatSessionSidebarModel {
 
     /// Compact "repo \u{2387} branch" line for worktree/work sessions; mirrors the
     /// web sidebar row subtitle (ui/src/lib/session-display.ts).
-    public static func workSubtitle(for session: OChatSessionEntry) -> String? {
+    public static func workSubtitle(for session: AurotroneChatSessionEntry) -> String? {
         let repoRoot = session.worktree?.repoRoot?.trimmingCharacters(in: .whitespacesAndNewlines)
         let branch = session.worktree?.branch?.trimmingCharacters(in: .whitespacesAndNewlines)
         let repoName = repoRoot?.split(separator: "/").last.map(String.init)
-        let shortBranch = branch.map { $0.hasPrefix("o/") ? String($0.dropFirst("o/".count)) : $0 }
+        let shortBranch = branch.map { $0.hasPrefix("aurotrone/") ? String($0.dropFirst("aurotrone/".count)) : $0 }
         guard let repoName, !repoName.isEmpty else { return nil }
         guard let shortBranch, !shortBranch.isEmpty else { return repoName }
         return "\(repoName) \u{2387} \(shortBranch)"

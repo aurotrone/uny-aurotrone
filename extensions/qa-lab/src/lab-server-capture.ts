@@ -1,15 +1,15 @@
 import net from "node:net";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   acquireDebugProxyCaptureStoreAsync,
   type AsyncDebugProxyCaptureStore,
   type CaptureQueryPreset,
-} from "o/plugin-sdk/proxy-capture";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+} from "aurotrone/plugin-sdk/proxy-capture";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import {
   asNullableObjectRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { safeParseQaJson } from "./json.js";
 
 export function createQaCaptureLifecycle() {

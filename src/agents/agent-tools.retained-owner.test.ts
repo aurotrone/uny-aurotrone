@@ -5,12 +5,12 @@ import { createContext } from "../gateway/server-plugin-in-process-dispatch.test
 import { bindSessionRowProjection } from "../gateway/session-row-projection-access.js";
 import { createSessionRowProjectionFixture } from "../gateway/session-row-projection.test-support.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createOperationalRunInstanceRef } from "./admitted-run-context.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
-import { createOCodingToolsInternalAsync } from "./agent-tools.js";
+import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.js";
 import { createAgentTurnTaintState } from "./embedded-agent-runner/run/turn-taint-state.js";
-import { createOOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import {
   withGatewayToolCallerIdentity,
   getGatewayToolCallerIdentity,
@@ -39,7 +39,7 @@ it.each([
   "owner-policy-denied",
   "owner-narrow",
 ] as const)("owner-only tool preserves sender attribution and admitted authority for %s", (state) =>
-  withOTestState({ scenario: "minimal" }, async (fixture) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
     const unsupported = state === "mobile_ui" || state === "aurotrone" || state === "portal";
     const senderIsOwner = state.startsWith("owner-");
     const toolName = senderIsOwner ? "aurotrone" : unsupported ? state : "gateway";
@@ -86,7 +86,7 @@ it.each([
             gatewayContextResolver: () => context,
           },
           async () => {
-            const tools = await createOCodingToolsInternalAsync({
+            const tools = await createAurotroneCodingToolsInternalAsync({
               config,
               agentId: "main",
               sessionKey,
@@ -101,7 +101,7 @@ it.each([
                   }),
               pluginExecutionAuthority: authority,
               isTurnTainted: taint.isTainted,
-              toolConstructionPlan: createOOnlyToolConstructionPlan(),
+              toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
             });
             const gateway = tools.find((tool) => tool.name === toolName);
             if (policyDenied) {
@@ -181,7 +181,7 @@ it.each([
 it.each(["sessions", "portal"] as const)(
   "retained non-admin keeps independently authorized %s execution through the real outer wrapper",
   (toolName) =>
-    withOTestState({ scenario: "minimal" }, async (fixture) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
       const config = { tools: { profile: "full" as const, allow: [toolName] } };
       setRuntimeConfigSnapshot(config);
       const identity = {
@@ -240,7 +240,7 @@ it.each(["sessions", "portal"] as const)(
                 if (toolName === "portal") {
                   expect(prepareSessionPortalToolTarget(identity)).toBeDefined();
                 }
-                const tools = await createOCodingToolsInternalAsync({
+                const tools = await createAurotroneCodingToolsInternalAsync({
                   ...identity,
                   config,
                   workspaceDir: fixture.workspaceDir,
@@ -248,7 +248,7 @@ it.each(["sessions", "portal"] as const)(
                   trigger: "event",
                   inputProvenance: { kind: "internal_system" },
                   pluginExecutionAuthority: authority,
-                  toolConstructionPlan: createOOnlyToolConstructionPlan(),
+                  toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
                 });
                 const tool = tools.find((value) => value.name === toolName);
                 assert(tool);

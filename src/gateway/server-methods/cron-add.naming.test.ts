@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import {
   agentTurnCronParams,
@@ -13,7 +13,7 @@ import {
 } from "./cron.validation.test-support.js";
 
 const getRuntimeConfig = vi.hoisted(() =>
-  vi.fn<() => OConfig>(() => ({}) as OConfig),
+  vi.fn<() => AurotroneConfig>(() => ({}) as AurotroneConfig),
 );
 const generateAutomationName = vi.hoisted(() =>
   vi.fn<typeof import("../dashboard-session-title.js").generateAutomationName>(),

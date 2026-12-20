@@ -20,8 +20,8 @@ const load = (file) => import(pathToFileURL(path.join(process.cwd(), file)).href
 phase("setup");
 const { installDatabaseProcessRole } = await load("src/infra/database-engine/admission-scope.ts");
 installDatabaseProcessRole("cli-oneshot");
-const { openOAgentDatabase, closeOAgentDatabasesAsync } = await load(
-  "src/state/o-agent-db.ts",
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } = await load(
+  "src/state/aurotrone-agent-db.ts",
 );
 const { openNodeSqliteDatabase } = await load("src/infra/node-sqlite.ts");
 const { bindSqliteWorkerBackend } = await load(
@@ -30,7 +30,7 @@ const { bindSqliteWorkerBackend } = await load(
 const { readMemoryShadowIdentity, readMemoryConnectionPragmas } = await load(
   "extensions/memory-core/src/memory/manager-shadow-task.ts",
 );
-const target = openOAgentDatabase({
+const target = openAurotroneAgentDatabase({
   agentId: "fixture",
   path: path.join(output, "agent.sqlite"),
 });
@@ -100,5 +100,5 @@ try {
   shadowBackend?.close();
   shadow?.close();
   backend.close();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
 }

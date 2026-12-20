@@ -1,4 +1,4 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getPolicyPath } from "../policy-value.js";
 import { ingressPolicyShapeFinding } from "./access-shapes.js";
 import { normalizePolicySelectorValues, scopedPolicyOverlays } from "./policy-scope.js";

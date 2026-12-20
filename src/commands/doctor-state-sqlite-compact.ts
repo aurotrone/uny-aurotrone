@@ -1,20 +1,20 @@
 import fs from "node:fs";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
-import { clearODatabaseQuarantine } from "../state/o-quarantine-store.js";
+import { clearAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.js";
 import {
-  assertOStateDatabaseForMaintenance,
-  clearOStateDatabaseOpenFailure,
-  ensureOStatePermissions,
-  isOStateDatabaseOpen,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { assertOStateWriteAllowed } from "../state/o-state-ownership.js";
+  assertAurotroneStateDatabaseForMaintenance,
+  clearAurotroneStateDatabaseOpenFailure,
+  ensureAurotroneStatePermissions,
+  isAurotroneStateDatabaseOpen,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowed } from "../state/aurotrone-state-ownership.js";
 import { compactDoctorSqliteFile } from "./doctor-sqlite-compact.js";
 import { withDoctorSqliteMaintenanceLock } from "./doctor-sqlite-maintenance-lock.js";
 
 export async function runDoctorStateSqliteCompact(options: { env?: NodeJS.ProcessEnv } = {}) {
   const env = options.env ?? process.env;
-  const sqlitePath = resolveOStateSqlitePath(env);
+  const sqlitePath = resolveAurotroneStateSqlitePath(env);
   const stat = fs.lstatSync(sqlitePath, { throwIfNoEntry: false });
   if (!stat) {
     return {
@@ -33,7 +33,7 @@ export async function runDoctorStateSqliteCompact(options: { env?: NodeJS.Proces
     protectedPaths: resolveSqliteDatabaseFilePaths(sqlitePath),
     run: (authority) => {
       authority.assertCurrent();
-      if (isOStateDatabaseOpen()) {
+      if (isAurotroneStateDatabaseOpen()) {
         throw new Error(
           "The shared Aurotrone state database is already open in this process. Stop Aurotrone and retry.",
         );
@@ -41,19 +41,19 @@ export async function runDoctorStateSqliteCompact(options: { env?: NodeJS.Proces
 
       const compact = compactDoctorSqliteFile({
         afterSuccess: () => {
-          if (!clearODatabaseQuarantine(sqlitePath, { env })) {
+          if (!clearAurotroneDatabaseQuarantine(sqlitePath, { env })) {
             throw new Error(
               `Aurotrone state database ${sqlitePath} was compacted, but its persisted quarantine record could not be cleared. Rerun aurotrone doctor --fix so the database is not refused again.`,
             );
           }
-          clearOStateDatabaseOpenFailure(sqlitePath);
-          ensureOStatePermissions(sqlitePath, env);
+          clearAurotroneStateDatabaseOpenFailure(sqlitePath);
+          ensureAurotroneStatePermissions(sqlitePath, env);
         },
         sqlitePath,
         validateBeforeMutation: (database) => {
           authority.assertCurrent();
-          assertOStateWriteAllowed({ database, databasePath: sqlitePath, env });
-          assertOStateDatabaseForMaintenance(database, { pathname: sqlitePath });
+          assertAurotroneStateWriteAllowed({ database, databasePath: sqlitePath, env });
+          assertAurotroneStateDatabaseForMaintenance(database, { pathname: sqlitePath });
         },
       });
       return {

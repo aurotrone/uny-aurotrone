@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { initSessionState } from "./test/session.test-support.js";
 
@@ -9,13 +9,13 @@ vi.mock("../../plugin-sdk/browser-maintenance.js", () => ({
   closeTrackedBrowserTabsForSessions: vi.fn(async () => 0),
 }));
 
-const stateDir = useSessionStoreTempDirs(afterAll, "o-command-source-").make();
+const stateDir = useSessionStoreTempDirs(afterAll, "aurotrone-command-source-").make();
 
 it("does not infer commands from Body-only envelopes or flat history", async () => {
   const storePath = path.join(stateDir, "sessions.json");
   const cfg = {
     session: { store: storePath, resetTriggers: ["/new"] },
-  } as OConfig;
+  } as AurotroneConfig;
 
   const legacy = await initSessionState({
     ctx: {

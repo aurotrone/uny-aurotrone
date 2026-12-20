@@ -1,7 +1,7 @@
 import {
   asNullableRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { BrowserSessionTabAuthority } from "./browser-runtime-state.js";
 import type { BrowserTabOwnership } from "./browser/client.types.js";
 import { resolveBrowserSessionKey } from "./browser/session-tab-identity.js";

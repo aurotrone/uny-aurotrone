@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { emitAgentEvent } from "../../../infra/agent-events.js";
 import { startAcpSpawnParentStreamRelay } from "./acp-spawn-parent-stream.js";
 
@@ -22,7 +22,7 @@ const progressCommentaryDeliveryContext = {
 };
 const relays: Array<ReturnType<typeof startAcpSpawnParentStreamRelay>> = [];
 
-function progressRelay(acp?: OConfig["acp"]) {
+function progressRelay(acp?: AurotroneConfig["acp"]) {
   return createRelay({
     cfg: {
       ...(acp ? { acp } : {}),

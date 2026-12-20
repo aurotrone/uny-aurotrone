@@ -935,7 +935,7 @@ export class AcpTranslatorPromptStream {
                 (type === "tool_result" || type === "toolresult") &&
                 (starts.has(id) || isPendingTool(id))
               ) {
-                const blockMetadata = asRecord(block["__o"]);
+                const blockMetadata = asRecord(block["__aurotrone"]);
                 const omitted =
                   blockMetadata.truncated === true && blockMetadata.reason === "oversized";
                 const content = omitted ? undefined : block.content;
@@ -945,7 +945,7 @@ export class AcpTranslatorPromptStream {
                     phase: "result",
                     toolCallId: id,
                     isError: block.is_error === true || block.isError === true,
-                    outputTruncated: omitted || asRecord(message["__o"]).truncated === true,
+                    outputTruncated: omitted || asRecord(message["__aurotrone"]).truncated === true,
                     result:
                       type === "tool_result" && !Array.isArray(content)
                         ? content

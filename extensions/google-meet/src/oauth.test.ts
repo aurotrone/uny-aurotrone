@@ -1,4 +1,4 @@
-import * as providerAuthRuntime from "o/plugin-sdk/provider-auth-runtime";
+import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveGoogleMeetAccessToken, waitForGoogleMeetAuthCode } from "./oauth.js";
 

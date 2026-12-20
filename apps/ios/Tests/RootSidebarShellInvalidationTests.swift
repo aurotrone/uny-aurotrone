@@ -93,8 +93,8 @@ struct RootSidebarShellInvalidationTests {
             NavigationStack {
                 Text(verbatim: "destination")
                     .toolbar {
-                        OSidebarToolbarItem(
-                            action: OSidebarHeaderAction(
+                        AurotroneSidebarToolbarItem(
+                            action: AurotroneSidebarHeaderAction(
                                 systemName: "line.3.horizontal",
                                 accessibilityLabel: .localized("Show Sidebar"),
                                 drawerPresentation: self.presentation,

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Keep reusable ACP logic in `o/acpx`. This plugin wraps `acpx`.
+Keep reusable ACP logic in `aurotrone/acpx`. This plugin wraps `acpx`.
 
 ## Default Version Policy
 
@@ -10,7 +10,7 @@ Use published npm `acpx` in `extensions/acpx/package.json`.
 
 ## Unreleased ACPX Development Flow
 
-1. Change `o/acpx` first. Get explicit dependency approval before temporarily pinning its GitHub commit here.
+1. Change `aurotrone/acpx` first. Get explicit dependency approval before temporarily pinning its GitHub commit here.
 2. Only if pnpm blocks build scripts, add `acpx: true` to `allowBuilds` in `pnpm-workspace.yaml` temporarily.
 3. Run `pnpm install --lockfile-only --filter ./extensions/acpx`. Build and test a real ACP agent on an isolated Gateway.
 4. After release, restore npm, refresh the lock and remove temporary build permission.

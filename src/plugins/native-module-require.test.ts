@@ -25,7 +25,7 @@ async function expectProbe(
   output: string,
   options: { node?: boolean; bunConfig?: boolean } = {},
 ) {
-  const dir = tempDirs.make("o-native-require-");
+  const dir = tempDirs.make("aurotrone-native-require-");
   const ownerUrl = await bundleOwner(dir);
   const probePath = writeFile(
     dir,
@@ -111,7 +111,7 @@ console.log("external capture retained; compiled entry untouched");
 
 it("uses source-transform fallback only when native TLA loading needs it", () => {
   const modulePath = writeFile(
-    tempDirs.make("o-native-require-"),
+    tempDirs.make("aurotrone-native-require-"),
     "plugin.mjs",
     'await Promise.resolve();\nexport const marker = "esm";\n',
   );
@@ -125,7 +125,7 @@ it("uses source-transform fallback only when native TLA loading needs it", () =>
 });
 
 it("evicts native repository sources between test files but keeps dependencies", () => {
-  const root = tempDirs.make("o-native-require-");
+  const root = tempDirs.make("aurotrone-native-require-");
   const source = writeFile(root, "state.cjs", "module.exports = { generation: {} };\n");
   fs.mkdirSync(path.join(root, "node_modules"));
   const dependency = writeFile(
@@ -149,7 +149,7 @@ it("evicts native repository sources between test files but keeps dependencies",
 
 it("declines an in-flight ESM require race for source-transform fallback", () => {
   const modulePath = writeFile(
-    tempDirs.make("o-native-require-"),
+    tempDirs.make("aurotrone-native-require-"),
     "plugin.cjs",
     'throw Object.assign(new Error("ESM is still loading"), { code: "ERR_REQUIRE_ESM_RACE_CONDITION" });\n',
   );
@@ -172,8 +172,8 @@ for (const target of [modulePath, pathToFileURL(modulePath).href]) {
 assert.deepEqual(load(pathToFileURL(modulePath + ".missing.cjs").href), { ok: false });
 fs.writeFileSync(modulePath + ".broken.cjs", 'require("./missing-dependency.cjs");\\n');
 assert.throws(() => load(pathToFileURL(modulePath + ".broken.cjs").href), /missing-dependency\\.cjs/);
-fs.writeFileSync(modulePath + ".missing-peer.cjs", 'require("o/plugin-sdk/core");\\n');
-assert.throws(() => load(modulePath + ".missing-peer.cjs", { fallbackOnMissingDependency: true }), /o\\/plugin-sdk\\/core/);
+fs.writeFileSync(modulePath + ".missing-peer.cjs", 'require("aurotrone/plugin-sdk/core");\\n');
+assert.throws(() => load(modulePath + ".missing-peer.cjs", { fallbackOnMissingDependency: true }), /aurotrone\\/plugin-sdk\\/core/);
 const sdkPath = modulePath + ".sdk.ts";
 fs.writeFileSync(modulePath + ".helper.ts", 'export const value = "source";\\n');
 fs.writeFileSync(modulePath + ".preferred.js", 'export const value = "javascript";\\n');

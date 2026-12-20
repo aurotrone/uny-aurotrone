@@ -2,19 +2,19 @@ import path from "node:path";
 import {
   createChannelApprovalHandlerFromCapability,
   type PendingApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
-import type { SystemAgentApprovalRequest } from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { SystemAgentApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   getSessionEntryAsync,
   loadTranscriptEvents,
-} from "o/plugin-sdk/session-store-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { telegramApprovalNativeRuntime } from "./approval-handler.runtime.js";
 import { telegramApprovalCapability } from "./approval-native.js";
@@ -37,10 +37,10 @@ vi.mock("./send.js", async (importOriginal) => ({
   sendTypingTelegram: sendTyping,
   editMessageReplyMarkupTelegram: vi.fn(),
 }));
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
   vi.resetAllMocks();
-  state = await createOTestState({ layout: "state-only", prefix: "telegram-approvals-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "telegram-approvals-" });
   setActivePluginRegistry(
     createTestRegistry([{ pluginId: "telegram", source: "test", plugin: telegramPlugin }]),
   );
@@ -77,7 +77,7 @@ function systemRequest(
   };
 }
 
-function pendingSystem(gateway: OConfig["gateway"]) {
+function pendingSystem(gateway: AurotroneConfig["gateway"]) {
   const id = "system-agent:change-1",
     summary = "set config gateway.port to 19001";
   return presentation.buildPendingPayload({
@@ -231,10 +231,10 @@ it.each([
 it("builds the Control UI link with its configured base path and encoded approval ID", async () => {
   const payload = await pendingSystem({
     publicOrigin: "https://control.example.com",
-    controlUi: { basePath: "/o/" },
+    controlUi: { basePath: "/aurotrone/" },
   });
   expect(payload.buttons?.flat().find((button) => button.url)?.url).toBe(
-    "https://control.example.com/o/approve/system-agent%3Achange-1",
+    "https://control.example.com/aurotrone/approve/system-agent%3Achange-1",
   );
 });
 
@@ -817,7 +817,7 @@ it.each([
   sendTyping.mockResolvedValue(undefined);
   sendMessage.mockImplementation(async (to: string) => ({ chatId: sentChat(to), messageId: "m1" }));
   const storePath = path.join(state.stateDir, "agents", "main", "sessions", "sessions.json");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: storePath },
     channels: { telegram: { botToken: "tg-token" } },
   };

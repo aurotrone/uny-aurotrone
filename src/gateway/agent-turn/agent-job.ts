@@ -58,7 +58,7 @@ type AgentJobState = {
 };
 
 const agentJobState = resolveGlobalSingleton<AgentJobState>(
-  Symbol.for("o.agentJobState"),
+  Symbol.for("aurotrone.agentJobState"),
   () => ({
     jobs: new Map(),
     oldestCachedAt: Infinity,

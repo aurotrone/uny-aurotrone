@@ -1,16 +1,16 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { SignalEventHandlerDeps } from "./event-handler.types.js";
 
 let capturedContext: MsgContext | undefined;
 
 // mock-isolation: Preserve the real inbound runner while isolating model dispatch and session recording.
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
   const { signalInboundTestModule } =
     await import("./event-handler.inbound-context.test-support.js");
   return signalInboundTestModule(
-    await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>(),
+    await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>(),
     async () => {},
     async (plan) => {
       capturedContext = plan.ctxPayload;

@@ -8,7 +8,7 @@ export async function createResourceLoader(
   extension?: ExtensionFactory,
   paths?: { cwd: string; agentDir: string },
 ): Promise<DefaultResourceLoader> {
-  const cwd = paths?.cwd ?? join(tmpdir(), `o-test-resource-loader-${randomUUID()}`);
+  const cwd = paths?.cwd ?? join(tmpdir(), `aurotrone-test-resource-loader-${randomUUID()}`);
   const loader = new DefaultResourceLoader({
     cwd,
     agentDir: paths?.agentDir ?? join(cwd, "agent"),

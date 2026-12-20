@@ -20,7 +20,7 @@ export function resolveLegacyGatewayManagedUpdateLeaseDatabasePath(
   const uid = process.getuid?.();
   const legacy = path.join(
     resolveServiceTmpDir(process.env, "darwin"),
-    uid === undefined ? "aurotrone" : `o-${uid}`,
+    uid === undefined ? "aurotrone" : `aurotrone-${uid}`,
     "managed-update-handoffs.sqlite",
   );
   return process.platform === "darwin" &&

@@ -1,14 +1,14 @@
 import { SqliteWorkerError, type SqliteWorkerStore } from "../infra/sqlite-worker-contract.js";
 import {
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
-  createOStateWorkerLease,
-  type OStateWorkerLease,
-} from "../state/o-state-worker-store.js";
+  createAurotroneStateWorkerLease,
+  type AurotroneStateWorkerLease,
+} from "../state/aurotrone-state-worker-store.js";
 import { finalizeCaptureStoreAsync } from "./store-lifecycle.js";
 import type { AsyncDebugProxyCaptureStore } from "./store.types.js";
 import type { CaptureWorkerOperations } from "./store.worker-contract.js";
@@ -18,12 +18,12 @@ type CaptureScope = Pick<SqliteWorkerStore<CaptureWorkerOperations>, "execute">;
 export async function acquireDebugProxyCaptureStoreAsync(
   options: { env?: NodeJS.ProcessEnv } = {},
 ): Promise<{ store: AsyncDebugProxyCaptureStore; release: () => Promise<void> }> {
-  const lease = createDebugProxyCaptureStoreForContext(captureOStateWorkerContext(options));
+  const lease = createDebugProxyCaptureStoreForContext(captureAurotroneStateWorkerContext(options));
   await lease.ready;
   return { store: lease.store, release: lease.release };
 }
 
-export function createDebugProxyCaptureStoreForContext(context: OStateWorkerContext): {
+export function createDebugProxyCaptureStoreForContext(context: AurotroneStateWorkerContext): {
   store: AsyncDebugProxyCaptureStore;
   ready: Promise<void>;
   runOperation<T>(operation: (store: AsyncDebugProxyCaptureStore) => Promise<T>): Promise<T>;
@@ -32,7 +32,7 @@ export function createDebugProxyCaptureStoreForContext(context: OStateWorkerCont
   let closed = false;
   let closing = false;
   let completion: Promise<void> | undefined;
-  let worker: OStateWorkerLease;
+  let worker: AurotroneStateWorkerLease;
   const retire = async () => {
     closed = true;
     try {
@@ -42,11 +42,11 @@ export function createDebugProxyCaptureStoreForContext(context: OStateWorkerCont
       unregisterLifecycle();
     }
   };
-  const unregisterResource = registerOStateDatabaseAsyncResource({
+  const unregisterResource = registerAurotroneStateDatabaseAsyncResource({
     admission: context.admission,
     close: retire,
   });
-  const unregisterLifecycle = registerOStateDatabaseLifecycleListener((event) => {
+  const unregisterLifecycle = registerAurotroneStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened" && event.identity?.key === context.admission.identity.key) {
       void retire().catch(() => undefined);
     }
@@ -107,7 +107,7 @@ export function createDebugProxyCaptureStoreForContext(context: OStateWorkerCont
   });
   const store = createStore(executePublic);
   try {
-    worker = createOStateWorkerLease(context, async (scope) => {
+    worker = createAurotroneStateWorkerLease(context, async (scope) => {
       closing = true;
       try {
         await finalizeCaptureStoreAsync(store, createStore(scope.execute));

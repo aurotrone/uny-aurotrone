@@ -88,7 +88,7 @@ export function readAgentStorePathsFromConfig(env: NodeJS.ProcessEnv, stateDir: 
     agentIds.map((agentId) =>
       path.join(
         resolveEffectiveAgentDir(config, agentId, { env: readEnv }),
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       ),
     ),
   );
@@ -104,7 +104,7 @@ export function readAgentStorePathsFromConfig(env: NodeJS.ProcessEnv, stateDir: 
   }
   for (const directory of [readEnv.AUROTRONE_AGENT_DIR, readEnv.PI_CODING_AGENT_DIR]) {
     if (directory?.trim()) {
-      paths.add(path.join(resolveUserPath(directory, readEnv), "o-agent.sqlite"));
+      paths.add(path.join(resolveUserPath(directory, readEnv), "aurotrone-agent.sqlite"));
     }
   }
   return [...paths];

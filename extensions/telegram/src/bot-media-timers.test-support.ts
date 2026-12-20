@@ -1,7 +1,7 @@
 import { clearTimeout as cancelTimeout, setTimeout as scheduleTimeout } from "node:timers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { expect, vi, type MockInstance } from "vitest";
 
 export async function withTelegramGetFileRetryClock(

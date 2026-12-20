@@ -16,7 +16,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import type { TranscriptEvent } from "../../src/config/sessions/session-accessor.sqlite-contract.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort, requestProbeStatus } from "../lib/gateway-bench-probes.ts";
 import {
@@ -66,14 +66,14 @@ function internalPath(raw: string | undefined, existing: boolean): string {
 const root = internalPath(values.root, values.mode === "run");
 const configPath = path.join(root, "aurotrone.json");
 const marker = path.join(root, "pg-footprint-fixture.json");
-const format = "o-pg-footprint-v1";
+const format = "aurotrone-pg-footprint-v1";
 const agents = Array.from({ length: 20 }, (_, i) => (i === 0 ? "main" : `synthetic-${i}`));
 const env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   caseEnv: {
     AUROTRONE_STATE_DIR: path.join(root, "state"),
     AUROTRONE_PROFILE: "synthetic-pg-footprint",
-    AUROTRONE_LAUNCHD_LABEL: "dev.o.synthetic-pg-footprint",
-    AUROTRONE_SYSTEMD_UNIT: "o-synthetic-pg-footprint",
+    AUROTRONE_LAUNCHD_LABEL: "dev.aurotrone.synthetic-pg-footprint",
+    AUROTRONE_SYSTEMD_UNIT: "aurotrone-synthetic-pg-footprint",
     AUROTRONE_SKIP_CHANNELS: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
     LC_ALL: "en_US.UTF-8",
@@ -87,7 +87,7 @@ if (values.mode === "seed") {
   for (const dir of ["home", "state", "tmp"]) {
     mkdirSync(path.join(root, dir));
   }
-  const entries: NonNullable<OConfig["agents"]>["entries"] = {};
+  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {};
   for (const agent of agents) {
     const workspace = path.join(root, `workspace-${agent}`);
     mkdirSync(workspace);
@@ -132,7 +132,7 @@ if (values.mode === "seed") {
       },
     },
     logging: { file: path.join(root, "gateway-file.log") },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   writeFileSync(configPath, JSON.stringify(config));
   process.env = env;
   const [
@@ -149,8 +149,8 @@ if (values.mode === "seed") {
     import("../../src/infra/database-engine/config.ts"),
     import("../../src/infra/database-engine/context.ts"),
     import("../../src/infra/database-engine/admission-scope.ts"),
-    import("../../src/state/o-agent-db.ts"),
-    import("../../src/state/o-state-db.ts"),
+    import("../../src/state/aurotrone-agent-db.ts"),
+    import("../../src/state/aurotrone-state-db.ts"),
     import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts"),
     import("../../src/config/sessions/session-accessor.sqlite-transcript-store.ts"),
   ]);
@@ -163,7 +163,7 @@ if (values.mode === "seed") {
   try {
     for (const agentId of agents) {
       admission.withEngineStoreAdmission(() =>
-        agentDb.runOAgentWriteTransaction(
+        agentDb.runAurotroneAgentWriteTransaction(
           (db) => {
             for (let i = 0; i < 40; i++) {
               const sessionId = `synthetic-${i}`;
@@ -206,8 +206,8 @@ if (values.mode === "seed") {
       );
     }
   } finally {
-    await agentDb.closeOAgentDatabasesAsync();
-    await stateDb.closeOStateDatabaseAsync();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
   }
   writeFileSync(
     marker,
@@ -316,7 +316,7 @@ if (values.mode === "seed") {
       const kind =
         event.pid === child.pid
           ? "gateway"
-          : /\/state\/o-agent-schema-inspection\.worker\.[cm]?[jt]s$/.test(script)
+          : /\/state\/aurotrone-agent-schema-inspection\.worker\.[cm]?[jt]s$/.test(script)
             ? "schema-inspection"
             : /\/process\/spawn-broker\/worker\.[cm]?[jt]s$/.test(script)
               ? "native-resource-broker"
@@ -522,7 +522,7 @@ if (values.mode === "seed") {
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
       client: {
-        id: "o-control-ui",
+        id: "aurotrone-control-ui",
         version: "1.0.0",
         platform: process.platform,
         mode: "ui",

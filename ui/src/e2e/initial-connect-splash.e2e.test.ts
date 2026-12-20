@@ -104,19 +104,19 @@ async function proofContentPainted(page: Page, proof: Buffer, content: Locator):
   );
 }
 
-type LoginTraceWindow = Window & { oLoginGateMountTrace?: { mounted: boolean } };
+type LoginTraceWindow = Window & { aurotroneLoginGateMountTrace?: { mounted: boolean } };
 async function traceLoginGateMounts(page: Page) {
   await page.addInitScript(() => {
     const trace = { mounted: false };
-    (window as LoginTraceWindow).oLoginGateMountTrace = trace;
+    (window as LoginTraceWindow).aurotroneLoginGateMountTrace = trace;
     new MutationObserver((records) => {
       if (
         records.some(({ addedNodes }) =>
           [...addedNodes].some(
             (node) =>
               node instanceof Element &&
-              (node.localName === "o-login-gate" ||
-                node.querySelector("o-login-gate")),
+              (node.localName === "aurotrone-login-gate" ||
+                node.querySelector("aurotrone-login-gate")),
           ),
         )
       ) {
@@ -125,7 +125,7 @@ async function traceLoginGateMounts(page: Page) {
     }).observe(document, { childList: true, subtree: true });
   });
   return () =>
-    page.evaluate(() => (window as LoginTraceWindow).oLoginGateMountTrace?.mounted ?? false);
+    page.evaluate(() => (window as LoginTraceWindow).aurotroneLoginGateMountTrace?.mounted ?? false);
 }
 suite.define(() => {
   it("keeps the themed connection shell instead of the login gate while a configured token connects", async () => {
@@ -134,7 +134,7 @@ suite.define(() => {
     await pauseVirtualClock(page);
     await page.addInitScript(() => {
       localStorage.setItem(
-        `o.control.settings.v1:ws://${location.hostname}:18789`,
+        `aurotrone.control.settings.v1:ws://${location.hostname}:18789`,
         JSON.stringify({ theme: "rose", themeMode: "dark" }),
       );
     });
@@ -163,15 +163,15 @@ suite.define(() => {
     await connection
       .getByRole("heading", { name: "Connecting to Aurotrone", exact: true })
       .waitFor();
-    const shell = await page.locator("o-app-shell").elementHandle();
+    const shell = await page.locator("aurotrone-app-shell").elementHandle();
     expect(shell).not.toBeNull();
     const skeleton = page.locator(".sidebar-connection-skeleton");
     await skeleton.waitFor();
     expect(await connection.getAttribute("aria-busy")).toBeNull();
     expect(await connection.locator(".gateway-mascot[data-pose=busy]").count()).toBe(1);
     expect(await page.getByText("Loading panel", { exact: true }).count()).toBe(0);
-    expect(await page.locator("o-app-sidebar").count()).toBe(1);
-    expect(await page.locator("o-login-gate").count()).toBe(0);
+    expect(await page.locator("aurotrone-app-sidebar").count()).toBe(1);
+    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
     expect(await connection.locator("button").count()).toBe(0);
     const proof = await takeControlUiViewportScreenshot(page, page.locator(".shell"), [
       connection.getByRole("heading"),
@@ -261,15 +261,15 @@ suite.define(() => {
 
     try {
       await page.goto(`${suite.server.baseUrl}chat?session=main`, { waitUntil: "commit" });
-      const initial = await placeholderFrame(page.locator("#o-boot-shell"), "document");
+      const initial = await placeholderFrame(page.locator("#aurotrone-boot-shell"), "document");
       entryModule.resolve();
       await gateway.waitForRequest("connect");
       await page.getByRole("heading", { name: "Connecting to Aurotrone", exact: true }).waitFor();
-      expect(await page.locator("o-login-gate").count()).toBe(0);
-      const shell = await page.locator("o-app-shell").elementHandle();
+      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+      const shell = await page.locator("aurotrone-app-shell").elementHandle();
       expect(shell).not.toBeNull();
       await gateway.resolveDeferred("connect");
-      await page.locator("o-app-shell").waitFor();
+      await page.locator("aurotrone-app-shell").waitFor();
       await expect.poll(() => chatModuleRequested).toBe(true);
 
       const loadingState = page.locator(".lazy-view-state--loading");
@@ -282,7 +282,7 @@ suite.define(() => {
       const skeleton = loadingState.locator(".loading-skeleton");
       await skeleton.waitFor();
       expect(await loadingState.getAttribute("aria-busy")).toBeNull();
-      expect(await loadingState.locator("o-mascot").count()).toBe(0);
+      expect(await loadingState.locator("aurotrone-mascot").count()).toBe(0);
       const routeLoading = await placeholderFrame(loadingState, "route");
       expect(await shell!.evaluate((element) => element.isConnected)).toBe(true);
       expect(routeLoading.geometry).toEqual(initial.geometry);
@@ -299,7 +299,7 @@ suite.define(() => {
         const { content, header, composer } = await page
           .locator(".content--chat")
           .evaluate(async (root, viewportHeight) => {
-            const canvas = document.querySelector("o-app")!;
+            const canvas = document.querySelector("aurotrone-app")!;
             await new Promise<void>((resolve) => {
               const observer = new ResizeObserver(() => {
                 if (canvas.getBoundingClientRect().height === viewportHeight) {
@@ -334,7 +334,7 @@ suite.define(() => {
       await page.setViewportSize(viewport);
 
       chatModule.resolve();
-      await page.locator("o-chat-page").waitFor();
+      await page.locator("aurotrone-chat-page").waitFor();
       expect(await loadingState.count()).toBe(0);
     } finally {
       entryModule.resolve();
@@ -364,13 +364,13 @@ suite.define(() => {
       });
       const gateway = await installMockGateway(page, {
         agentModel: null,
-        deferredMethods: ["o.setup.detect"],
+        deferredMethods: ["aurotrone.setup.detect"],
         featureMethods: [
           "browser.request",
           "desktop.observe",
-          "o.chat",
-          "o.setup.detect",
-          "o.setup.prepare.start",
+          "aurotrone.chat",
+          "aurotrone.setup.detect",
+          "aurotrone.setup.prepare.start",
           "terminal.open",
         ],
         terminalEnabled: true,
@@ -379,8 +379,8 @@ suite.define(() => {
       await page.goto(suite.server.baseUrl);
       await page.waitForURL("**/settings/model-providers?firstRun=1");
       expect(new URL(page.url()).pathname).toBe("/settings/model-providers");
-      await gateway.waitForRequest("o.setup.detect");
-      expect(await gateway.getRequests("o.setup.detect")).toHaveLength(1);
+      await gateway.waitForRequest("aurotrone.setup.detect");
+      expect(await gateway.getRequests("aurotrone.setup.detect")).toHaveLength(1);
       await page.getByRole("heading", { name: "Models", exact: true }).waitFor();
       const catalog = page.locator("[data-models-catalog]");
       await catalog.getByRole("heading", { name: "Connect a provider", exact: true }).waitFor();
@@ -390,7 +390,7 @@ suite.define(() => {
       await expectNoHorizontalOverflow(page);
 
       const catalogTop = await catalog.evaluate((section) => section.getBoundingClientRect().top);
-      await gateway.resolveDeferred("o.setup.detect", {
+      await gateway.resolveDeferred("aurotrone.setup.detect", {
         candidates: [
           {
             kind: "claude-cli",
@@ -417,7 +417,7 @@ suite.define(() => {
           { id: "lmstudio", brandId: "lmstudio", label: "LM Studio" },
         ],
         setupComplete: false,
-        workspace: "/tmp/o-e2e",
+        workspace: "/tmp/aurotrone-e2e",
       });
       const candidates = page.locator('[data-candidate-kind="claude-cli"]');
       await candidates.waitFor();
@@ -479,7 +479,7 @@ suite.define(() => {
         }
         const text = title.textContent!;
         const height = title.getBoundingClientRect().height;
-        const lazyHost = document.createElement("o-proof-recovery-title");
+        const lazyHost = document.createElement("aurotrone-proof-recovery-title");
         lazyHost.style.display = "block";
         lazyHost.style.minHeight = `${height}px`;
         for (const child of title.childNodes) {
@@ -491,7 +491,7 @@ suite.define(() => {
         const loading = lazyHost.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1_000 });
         void loading.finished.then(() => {
           customElements.define(
-            "o-proof-recovery-title",
+            "aurotrone-proof-recovery-title",
             class extends HTMLElement {
               connectedCallback() {
                 const label = document.createElement("span");
@@ -836,7 +836,7 @@ suite.define(() => {
       message: "unauthorized: gateway token mismatch",
       details: { code: ConnectErrorDetailCodes.AUTH_TOKEN_MISMATCH },
     });
-    await page.locator("o-login-gate").waitFor();
+    await page.locator("aurotrone-login-gate").waitFor();
     expect(await page.locator(".gateway-connection-view").count()).toBe(0);
     expect(await page.locator(".connect-splash").count()).toBe(0);
   });
@@ -857,7 +857,7 @@ suite.define(() => {
     const connection = page.locator('.gateway-connection-view[data-connection-state="starting"]');
     await connection.getByRole("heading", { name: "Aurotrone is starting", exact: true }).waitFor();
     expect(await connection.locator("button").count()).toBe(0);
-    expect(await page.locator("o-login-gate").count()).toBe(0);
+    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
     expect(await loginGateMounted()).toBe(false);
     await expect
       .poll(async () => await connection.evaluate((element) => getComputedStyle(element).opacity))
@@ -874,7 +874,7 @@ suite.define(() => {
     const loginGateMounted = await traceLoginGateMounts(page);
     const gateway = await connect(page);
     await page.locator('.gateway-connection-view[data-connection-state="connecting"]').waitFor();
-    expect(await page.locator("o-login-gate").count()).toBe(0);
+    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
     expect(await loginGateMounted()).toBe(false);
     await resolveConnect(page, gateway);
     expect(await page.locator(".connect-splash").count()).toBe(0);
@@ -883,10 +883,10 @@ suite.define(() => {
     await page.reload({ waitUntil: "domcontentloaded" });
     const reconnect = await gateway.waitForRequest("connect");
     expect(reconnect.params).toMatchObject({ auth: { deviceToken: "e2e-device-token" } });
-    await page.locator("o-app-shell .shell").waitFor();
-    const warmShell = await page.locator("o-app-shell").elementHandle();
+    await page.locator("aurotrone-app-shell .shell").waitFor();
+    const warmShell = await page.locator("aurotrone-app-shell").elementHandle();
     expect(warmShell).not.toBeNull();
-    expect(await page.locator("o-login-gate").count()).toBe(0);
+    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
     expect(await loginGateMounted()).toBe(false);
 
     await resolveConnect(page, gateway);

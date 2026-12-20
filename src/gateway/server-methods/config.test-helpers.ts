@@ -1,6 +1,6 @@
 import { vi, type Mock } from "vitest";
 import { createTestConfigSnapshot } from "../../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
 type UnknownMock = Mock<(...args: unknown[]) => unknown>;
@@ -26,7 +26,7 @@ function createGatewayLog(): GatewayLogMocks {
   };
 }
 
-export function createConfigWriteSnapshot(config: OConfig) {
+export function createConfigWriteSnapshot(config: AurotroneConfig) {
   return {
     snapshot: {
       ...createTestConfigSnapshot(config),

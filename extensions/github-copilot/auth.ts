@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ProviderPrepareDynamicModelContext } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ProviderPrepareDynamicModelContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   coerceSecretRef,
   ensureAuthProfileStoreAsync,
@@ -7,18 +7,18 @@ import {
   listProfilesForProvider,
   normalizeOptionalSecretInput,
   resolveAuthProfileOrder,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   resolveConfiguredSecretInputWithFallback,
   resolveRequiredConfiguredSecretRefInputString,
-} from "o/plugin-sdk/secret-input-runtime";
+} from "aurotrone/plugin-sdk/secret-input-runtime";
 import { PUBLIC_GITHUB_COPILOT_DOMAIN } from "./domain.js";
 import { PROVIDER_ID } from "./models.js";
 import { formatGithubCopilotApiKey, parseGithubCopilotApiKey } from "./oauth.js";
 
 export async function resolveFirstGithubToken(params: {
   agentDir?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   profileId?: string;
   authProfileMode?: ProviderPrepareDynamicModelContext["authProfileMode"];

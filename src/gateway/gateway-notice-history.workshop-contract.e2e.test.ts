@@ -3,14 +3,14 @@ import { DatabaseSync } from "node:sqlite";
 import { text as readText } from "node:stream/consumers";
 import { assert, beforeAll, expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { closeSkillsWatchers } from "../skills/runtime/refresh.js";
 import { shareCoreWithWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayClient } from "./client.js";
 import type { GatewayServer } from "./server.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -22,9 +22,9 @@ it(
   "N6 N8: reads persisted dashboard, Telegram, and other Learned markers without replaying them to the provider",
   { timeout: 120_000 },
   async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       layout: "home",
-      prefix: "o-persisted-notice-contract-",
+      prefix: "aurotrone-persisted-notice-contract-",
       env: {
         AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
         AUROTRONE_SKIP_CHANNELS: "1",
@@ -98,10 +98,10 @@ it(
             meta: { migrations: { skillWorkshopPlugin: true } },
             tools: { profile: "minimal" },
             skills: { load: { watch: false } },
-          } satisfies OConfig;
-          const databasePath = openOAgentDatabase({ agentId: "main" }).path;
+          } satisfies AurotroneConfig;
+          const databasePath = openAurotroneAgentDatabase({ agentId: "main" }).path;
           await closeStateDatabaseForTest();
-          await closeOAgentDatabaseByPathAsync(databasePath);
+          await closeAurotroneAgentDatabaseByPathAsync(databasePath);
           const database = new DatabaseSync(databasePath);
           try {
             database.exec("PRAGMA foreign_keys=ON; PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
@@ -168,7 +168,7 @@ it(
                     provider: "aurotrone",
                     model: "delivery-mirror",
                     content: [{ type: "text", text: noticeText }],
-                    oDeliveryMirror: marker,
+                    aurotroneDeliveryMirror: marker,
                     idempotencyKey: `skill-workshop-notice:${runId}`,
                   },
                 },
@@ -191,15 +191,15 @@ it(
           gateway = active;
           for (const [index, sessionKey] of keys.entries()) {
             const history = await active.client.request<{
-              messages: Array<{ content?: unknown; oDeliveryMirror?: unknown }>;
+              messages: Array<{ content?: unknown; aurotroneDeliveryMirror?: unknown }>;
             }>("chat.history", { sessionKey, limit: 20 });
             const notices = history.messages.filter(
-              (message) => message.oDeliveryMirror !== undefined,
+              (message) => message.aurotroneDeliveryMirror !== undefined,
             );
             expect(notices).toHaveLength(1);
             const notice = notices[0];
             assert.isDefined(notice);
-            expect(notice.oDeliveryMirror).toEqual(marker);
+            expect(notice.aurotroneDeliveryMirror).toEqual(marker);
             expect(JSON.stringify(notice.content)).toContain(
               JSON.stringify(noticeText).slice(1, -1),
             );

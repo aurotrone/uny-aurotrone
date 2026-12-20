@@ -103,7 +103,7 @@ export async function readImmutableService(
     );
   }
   const executable = command.programArguments[0];
-  const launcher = path.join(root, "bin", "o-gateway");
+  const launcher = path.join(root, "bin", "aurotrone-gateway");
   if (executable === launcher) {
     const source = await fs.readFile(launcher, "utf8");
     if (!source.startsWith(`#!${runtimePath}\n`)) {
@@ -278,7 +278,7 @@ export async function inspectImmutableActivationService(params: {
     ...command,
     definitionPaths: [
       ...(command.definitionPaths ?? []),
-      path.join(descriptor.root, "bin", "o-gateway"),
+      path.join(descriptor.root, "bin", "aurotrone-gateway"),
     ],
   });
   assertCurrent();

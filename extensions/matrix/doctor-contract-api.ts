@@ -1,15 +1,15 @@
 import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   archiveLegacyStateSource,
   decodeUtf8Input,
   Utf8InputError,
   type PluginDoctorStateMigration,
   type PluginDoctorRecoveryCliRegistrar,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { matrixAccountStateSchemaMigration } from "./src/matrix/account-state-schema-doctor.js";
 import {
   hasMatrixSyncCacheStateInStore,

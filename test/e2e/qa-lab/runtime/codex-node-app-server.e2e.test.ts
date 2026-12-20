@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
 } from "../../../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import {
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
@@ -89,7 +89,7 @@ describe.skipIf(process.platform !== "linux")("Codex worker-hosted app-server co
     "selects the exact admitted Full worker, resumes, cancels, and joins cleanup",
     { timeout: 360_000 },
     async ({ signal }) => {
-      const root = await fs.realpath(tempDirs.make("o-codex-worker-app-server-"));
+      const root = await fs.realpath(tempDirs.make("aurotrone-codex-worker-app-server-"));
       const nodeHome = path.join(root, "node-home");
       const nodeState = path.join(root, "node-state");
       const nodeTmp = path.join(root, "node-tmp");
@@ -218,7 +218,7 @@ describe.skipIf(process.platform !== "linux")("Codex worker-hosted app-server co
             },
           );
           const gatewayPort = Number(new URL(gateway.wsUrl).port);
-          const nodeConfig: OConfig = {
+          const nodeConfig: AurotroneConfig = {
             gateway: { mode: "local" },
             plugins: { allow: ["codex"], entries: { codex: { enabled: true } } },
             nodeHost: { workerRuns: { enabled: true }, skills: { enabled: false } },
@@ -365,7 +365,7 @@ describe.skipIf(process.platform !== "linux")("Codex worker-hosted app-server co
                 expect(entry.home.startsWith(`${nodeState}${path.sep}`)).toBe(true);
                 expect(
                   entry.codexHome.startsWith(
-                    path.join(entry.home, ".o-worker", "codex") + path.sep,
+                    path.join(entry.home, ".aurotrone-worker", "codex") + path.sep,
                   ),
                 ).toBe(true);
                 expect(entry.nativePids).toContain(entry.appServerPid);

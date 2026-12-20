@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
-import { isTruthyEnvValue } from "o/plugin-sdk/runtime-env";
-import { asBoolean as readBoolean, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
+import { asBoolean as readBoolean, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type CanvasHostConfig = {
   enabled?: boolean;
@@ -20,7 +20,7 @@ export function parseCanvasPluginConfig(value: unknown): CanvasPluginConfig {
 }
 
 export function resolveCanvasHostConfig(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   pluginConfig?: Record<string, unknown>;
 }): CanvasHostConfig {
   const pluginConfig =
@@ -29,7 +29,7 @@ export function resolveCanvasHostConfig(params: {
   return parsedPluginConfig.host ?? {};
 }
 
-export function isCanvasHostEnabled(config?: OConfig): boolean {
+export function isCanvasHostEnabled(config?: AurotroneConfig): boolean {
   if (isTruthyEnvValue(process.env.AUROTRONE_SKIP_CANVAS_HOST)) {
     return false;
   }

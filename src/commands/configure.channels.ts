@@ -3,7 +3,7 @@ import { sanitizeTerminalText, terminalText } from "../../packages/terminal-core
 import { listChatChannels } from "../channels/chat-meta.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { CONFIG_PATH } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { displayPath } from "../utils.js";
 import { configurePrompts as prompts } from "./configure.prompts.js";
@@ -17,7 +17,7 @@ type ChannelRemovalSelectValue = { kind: "channel"; id: string } | { kind: "done
 const RESERVED_CHANNEL_CONFIG_KEYS = new Set(["defaults", "modelByChannel"]);
 
 function listConfiguredChannelRemovalChoices(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ConfiguredChannelRemovalChoice[] {
   const channels = cfg.channels;
   if (!channels) {
@@ -53,7 +53,7 @@ function compareChannelRemovalChoices(
   );
 }
 
-export async function removeChannelConfigWizard(cfg: OConfig): Promise<OConfig> {
+export async function removeChannelConfigWizard(cfg: AurotroneConfig): Promise<AurotroneConfig> {
   const next = { ...cfg };
 
   while (true) {

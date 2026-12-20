@@ -1,6 +1,6 @@
 import path from "node:path";
 import { NODE_SERVICE_KIND, resolveNodeLaunchAgentLabel } from "../daemon/constants.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 
 export type NodeWorkerManagedIdentityTransport = Readonly<{ endpoint: string; header: string }>;
@@ -148,7 +148,7 @@ export function snapshotNodeWorkerEnv(
     const requestedCache = hostCacheFenced ? undefined : source.NODE_COMPILE_CACHE?.trim();
     snapshot.NODE_COMPILE_CACHE = requestedCache
       ? path.resolve(requestedCache)
-      : path.join(resolvePreferredOTmpDir(), "node-worker-compile-cache");
+      : path.join(resolvePreferredAurotroneTmpDir(), "node-worker-compile-cache");
   } else {
     snapshot.NODE_DISABLE_COMPILE_CACHE = "1";
   }

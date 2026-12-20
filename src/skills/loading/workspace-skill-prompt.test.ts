@@ -69,7 +69,7 @@ describe("applySkillsPromptLimits (via buildWorkspaceSkillsPrompt)", () => {
   let envSnapshot: SkillsHomeEnvSnapshot;
 
   beforeEach(() => {
-    envSnapshot = setMockSkillsHomeEnv("/Users/o-test-user");
+    envSnapshot = setMockSkillsHomeEnv("/Users/aurotrone-test-user");
   });
 
   afterEach(() => restoreMockSkillsHomeEnv(envSnapshot));
@@ -305,7 +305,7 @@ describe("compactSkillPaths", () => {
 
   it("refreshes home prefixes for each prompt catalog", async () => {
     for (const name of ["first-home", "second-home"]) {
-      const home = path.join(path.parse(os.homedir()).root, "o-compact-test", name);
+      const home = path.join(path.parse(os.homedir()).root, "aurotrone-compact-test", name);
       const prompt = await withEnvAsync({ HOME: home, AUROTRONE_HOME: undefined }, () =>
         promptAt(home, path.join(home, "skills", "dynamic-home"), "dynamic-home"),
       );

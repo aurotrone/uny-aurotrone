@@ -2,10 +2,10 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useTempSessionsFixture } from "../../../config/sessions/test-helpers.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  closeOStateDatabaseForTest,
-} from "../../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  closeAurotroneStateDatabaseForTest,
+} from "../../../state/aurotrone-state-db.js";
 import { mutateSubagentCompletionInDatabase } from "../completion/subagent-completion-mutation.kernel.js";
 import {
   createSubagentStoreRunFixture,
@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.stubEnv("AUROTRONE_STATE_DIR", path.resolve(fixture.sessionsDir(), "../../.."));
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -54,8 +54,8 @@ it.for([
       }),
     );
     saveSubagentRegistryToSqlite(new Map(batch.map((entry) => [entry.runId, entry])));
-    let database = openOStateDatabase();
-    runOStateWriteTransaction(
+    let database = openAurotroneStateDatabase();
+    runAurotroneStateWriteTransaction(
       () =>
         mutateSubagentCompletionInDatabase(database, {
           kind: "requesterWake",
@@ -64,15 +64,15 @@ it.for([
         }),
       { database },
     );
-    closeOStateDatabaseForTest();
-    database = openOStateDatabase();
+    closeAurotroneStateDatabaseForTest();
+    database = openAurotroneStateDatabase();
     for (const entry of batch) {
       expect(readSubagentRun(database, entry.runId)?.delivery?.requesterDelivery).toMatchObject({
         state: "consumed",
         runId,
       });
     }
-    const result = runOStateWriteTransaction(
+    const result = runAurotroneStateWriteTransaction(
       () =>
         kind === "requesterBatch"
           ? mutateSubagentCompletionInDatabase(database, {

@@ -28,8 +28,8 @@ describe.skipIf(process.platform !== "win32" || !refsRoot)(
     );
 
     it("uses the configured ReFS root through create, restore, invalidation and template cleanup", async () => {
-      const root = tempDirs.make("o-service-refs-source-");
-      const worktreeRoot = tempDirs.make("o-service-refs-worktrees-", refsRoot);
+      const root = tempDirs.make("aurotrone-service-refs-source-");
+      const worktreeRoot = tempDirs.make("aurotrone-service-refs-worktrees-", refsRoot);
       const configPath = path.join(root, "gitconfig");
       await fs.writeFile(configPath, "");
       vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");

@@ -11,14 +11,14 @@ const spawnOptions = { encoding: "utf8", timeout: 30_000 } as const;
 const CONTROL_UI_INDEX = "dist/control-ui/index.html";
 const CONTROL_UI_ASSETS = ["", ".br", ".gz"].map((ext) => `dist/control-ui/assets/app.js${ext}`);
 const CONTROL_UI_FILES = [CONTROL_UI_INDEX, ...CONTROL_UI_ASSETS];
-const CHECK_SCRIPT = resolve("scripts/check-o-package-tarball.mjs");
+const CHECK_SCRIPT = resolve("scripts/check-aurotrone-package-tarball.mjs");
 
 function checkPackedPackage(tarball: string) {
   return spawnSync(process.execPath, [CHECK_SCRIPT, tarball], {
     ...spawnOptions,
     env: preparedScriptWrapperEnv([
       [
-        new URL("../../scripts/check-o-package-tarball.mts", import.meta.url),
+        new URL("../../scripts/check-aurotrone-package-tarball.mts", import.meta.url),
         resolveRuntimeWorkerUrl(scriptModuleEntrypoints.packageTarball),
       ],
     ]),
@@ -48,7 +48,7 @@ function installPackedPackage(root: string, tarball: string) {
         HOME: home,
         AUROTRONE_HOME: home,
         AUROTRONE_STATE_DIR: state,
-        AUROTRONE_CONFIG_PATH: join(state, "o.json"),
+        AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
         TMPDIR: temporary,
         TMP: temporary,
         TEMP: temporary,

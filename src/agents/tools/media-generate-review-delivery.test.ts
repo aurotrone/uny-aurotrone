@@ -26,13 +26,13 @@ import * as queue from "../../infra/session-delivery-queue-storage.js";
 import { observeSessionDeliveryPublications } from "../../infra/session-delivery-queue.test-helpers.js";
 import { cleanOldMedia } from "../../media/store.js";
 import { onInternalSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import { resetGeneratedMediaTaskActivityForTests } from "../media-generation-activity.test-support.js";
 import { findDuplicateGuardImageGenerationTaskForSession } from "../media-generation-task-status.js";
@@ -55,7 +55,7 @@ afterEach(() => {
   resetGeneratedMediaTaskActivityForTests();
 });
 
-async function requester(state: OTestState) {
+async function requester(state: AurotroneTestState) {
   const storePath = state.statePath("agents", "main", "sessions", "sessions.json");
   setRuntimeConfigSnapshot({ agents: { ownership: "explicit", entries: { main: {} } } });
   await replaceSessionEntry(
@@ -94,12 +94,12 @@ async function task(
 }
 
 it("pages candidate summaries without losing exact private inspection or a deleted cursor", async () => {
-  await withOTestState({ label: "review-candidate-pages" }, async (state) => {
+  await withAurotroneTestState({ label: "review-candidate-pages" }, async (state) => {
     await requester(state);
     const source = state.statePath("media", "candidate.png");
     await fs.mkdir(path.dirname(source), { recursive: true });
     await fs.writeFile(source, createSolidPngBuffer(1, 1, { r: 17, g: 34, b: 51 }));
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const ids = Array.from(
       { length: 25 },
       (_, index) => "candidate-list-" + String(index).padStart(3, "0"),
@@ -172,7 +172,7 @@ it("pages candidate summaries without losing exact private inspection or a delet
 });
 
 it("durably holds produced candidates before waiting for the requester's turn", async () => {
-  await withOTestState({ label: "creative-review" }, async (state) => {
+  await withAurotroneTestState({ label: "creative-review" }, async (state) => {
     await requester(state);
     const candidatePath = state.statePath("media", "candidate.png");
     await fs.mkdir(path.dirname(candidatePath), { recursive: true });
@@ -188,7 +188,7 @@ it("durably holds produced candidates before waiting for the requester's turn", 
       return receipt;
     });
     const handle = { ...original, requesterSettlement: settlement.promise };
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const completion = lifecycle.wakeTaskCompletion({
       handle,
       status: "ok",
@@ -219,7 +219,7 @@ it("durably holds produced candidates before waiting for the requester's turn", 
 it.each(["review", "automatic-retired"] as const)(
   "retains corrected and wake-failed paid candidates across restart, delivering only approved or default siblings: %s",
   async (mode) => {
-    await withOTestState({ label: "creative-review-restart" }, async (state) => {
+    await withAurotroneTestState({ label: "creative-review-restart" }, async (state) => {
       await requester(state);
       const file = (name: string) => state.statePath("media", "tool-image-generation", name);
       await fs.mkdir(path.dirname(file("older.png")), { recursive: true });
@@ -297,7 +297,7 @@ it.each(["review", "automatic-retired"] as const)(
       expect(reviewerInput?.internalEvents?.[0]).not.toHaveProperty("mediaUrls");
       expect(reviewerInput?.triggerMessage).not.toContain("MEDIA:");
 
-      let context = captureOStateWorkerContext();
+      let context = captureAurotroneStateWorkerContext();
       const heldCandidates = await queue.loadPendingSessionDeliveries(context);
       expect(heldCandidates).toHaveLength(2);
       const olderCandidate = heldCandidates.find(
@@ -319,9 +319,9 @@ it.each(["review", "automatic-retired"] as const)(
           fs.utimes(filePath, old, old),
         ),
       );
-      await closeOStateDatabaseByPathAsync(context.admission.databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(context.admission.databasePath);
       rotateAgentEventLifecycleGeneration();
-      context = captureOStateWorkerContext();
+      context = captureAurotroneStateWorkerContext();
       await cleanOldMedia(1_000, { recursive: true });
       await pruneOrphanedDeliveryQueueMedia(
         { nowMs: Date.now() + 2 * 24 * 60 * 60_000 },
@@ -451,7 +451,7 @@ it.each([
 ] as const)(
   "does not disclose or resend a candidate after its requester is %s",
   async (scenario) => {
-    await withOTestState({ label: "creative-review-authority" }, async (state) => {
+    await withAurotroneTestState({ label: "creative-review-authority" }, async (state) => {
       await requester(state);
       const source = state.statePath("media", "candidate.png");
       await fs.mkdir(path.dirname(source), { recursive: true });
@@ -498,7 +498,7 @@ it.each([
         await expect(completion).rejects.toThrow("synthetic reviewer unavailable");
       }
       lifecycle.completeTaskRun({ handle, count: 1 });
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       if (scenario === "started") {
         await decide({ action: "deliver", taskId: handle.taskId, sessionKey, agentId: "main" });
         const [approved] = await queue.loadPendingSessionDeliveries(context);
@@ -551,7 +551,7 @@ it.each([
 it.each(["queued", "delivery-started", "delivered"] as const)(
   "supersedes one produced automatic task without losing bytes or revoking admitted delivery: %s",
   async (phase) => {
-    await withOTestState({ label: "automatic-supersession" }, async (state) => {
+    await withAurotroneTestState({ label: "automatic-supersession" }, async (state) => {
       await requester(state);
       const source = state.statePath("media", "automatic.png");
       const bytes = createSolidPngBuffer(1, 1, { r: 91, g: 34, b: 51 });
@@ -567,7 +567,7 @@ it.each(["queued", "delivery-started", "delivered"] as const)(
           mediaUrls: [source],
         }),
       ).resolves.toEqual({ status: "queued" });
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const entered = createDeferred();
       const release = createDeferred();
       const prepare = managedMedia.createManagedOutgoingMediaBlocks;
@@ -634,7 +634,7 @@ it.each(["queued", "delivery-started", "delivered"] as const)(
 );
 
 it("honors a correction that arrives during automatic completion handoff", async () => {
-  await withOTestState({ label: "automatic-handoff-correction" }, async (state) => {
+  await withAurotroneTestState({ label: "automatic-handoff-correction" }, async (state) => {
     await requester(state);
     const source = state.statePath("media", "handoff.png");
     await fs.mkdir(path.dirname(source), { recursive: true });
@@ -662,7 +662,7 @@ it("honors a correction that arrives during automatic completion handoff", async
       await expect(
         decide({ action: "supersede", taskId: handle.taskId, sessionKey, agentId: "main" }),
       ).resolves.toMatchObject({ details: { status: "superseded" } });
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       expect(await queue.loadPendingSessionDeliveries(context)).toMatchObject([
         { kind: "mediaCandidate", taskId: handle.taskId, disposition: "superseded" },
       ]);
@@ -683,7 +683,7 @@ it("honors a correction that arrives during automatic completion handoff", async
 });
 
 it("manages review in the durable requester when the tool policy key is different", async () => {
-  await withOTestState({ label: "review-requester-alias" }, async (state) => {
+  await withAurotroneTestState({ label: "review-requester-alias" }, async (state) => {
     await requester(state);
     const policyKey = "agent:main:tool-policy";
     const source = state.statePath("media", "alias.png");
@@ -725,7 +725,7 @@ it("manages review in the durable requester when the tool policy key is differen
     await expect(
       tool.execute("deliver-alias", { action: "deliver", taskId: handle.taskId }),
     ).resolves.toMatchObject({ details: { status: "approved" } });
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const delivered: string[] = [];
     const unsubscribe = onInternalSessionTranscriptUpdate((update) => {
       if (update.target?.sessionId === "creative-review-session" && update.messageId) {
@@ -749,9 +749,9 @@ it("manages review in the durable requester when the tool policy key is differen
 });
 
 it("rejects durable review in an incognito requester before generation or queue publication", async () => {
-  await withOTestState({ label: "incognito-review-rejection" }, async () => {
+  await withAurotroneTestState({ label: "incognito-review-rejection" }, async () => {
     const key = "agent:main:dashboard:private-review";
-    const storePath = resolveIncognitoOAgentSqlitePath({
+    const storePath = resolveIncognitoAurotroneAgentSqlitePath({
       agentId: "main",
       env: process.env,
     });

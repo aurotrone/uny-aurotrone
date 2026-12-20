@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
 import {
   closeNativeProvider,
@@ -15,7 +15,7 @@ import {
 it("rejects a disallowed strict primary before streaming to another provider", async (context) => {
   const requests: string[] = [];
   const providerErrors: unknown[] = [];
-  let gateway: OTestInstance | undefined;
+  let gateway: AurotroneTestInstance | undefined;
   const provider = createNativeProvider(
     async (request, response, rawBody) => {
       if (request.url !== "/v1/chat/completions") {
@@ -35,7 +35,7 @@ it("rejects a disallowed strict primary before streaming to another provider", a
     context,
     async ({ signal, verifyCleanup }) => {
       const baseUrl = await listenNativeProvider(provider);
-      gateway = await createOTestInstance({
+      gateway = await createAurotroneTestInstance({
         name: "model-policy-strict-selection",
         signal,
         verifyCleanup,
@@ -105,7 +105,7 @@ it("rejects a disallowed strict primary before streaming to another provider", a
             "content-type": "application/json",
           },
           body: JSON.stringify({
-            model: "o/" + agent,
+            model: "aurotrone/" + agent,
             stream,
             messages: [{ role: "user", content: "Say hello in five words. No tools." }],
           }),

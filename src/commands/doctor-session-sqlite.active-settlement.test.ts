@@ -7,7 +7,7 @@ import { loadTranscriptEventsSync } from "../config/sessions/session-accessor.sq
 import { resolveSessionColdArchivePath } from "../config/sessions/session-cold-storage-codec.js";
 import { readSessionColdTranscript } from "../config/sessions/session-cold-storage-state.js";
 import { runSessionColdStorageMaintenance } from "../config/sessions/session-cold-storage.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { recordDeferredPluginMigrations } from "../infra/deferred-plugin-migrations.js";
 import {
   createSessionSqliteMigrationRun,
@@ -22,11 +22,11 @@ import {
   createTranscriptEventReader,
   resolveTargetSqlitePath,
 } from "../infra/session-sqlite-migration-readers.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { jsonl, messageEvent } from "./doctor-session-sqlite.fixtures.test-support.js";
 import {
   runDoctorSessionSqlite,
@@ -66,11 +66,11 @@ function transcriptEvents(sessionId: string): Array<Record<string, unknown> & { 
 }
 
 async function seedImportedHistory(
-  state: OTestState,
+  state: AurotroneTestState,
   scenarios: Readonly<Record<string, History>>,
   pendingPlugin = true,
 ) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: Object.fromEntries(Object.keys(scenarios).map((id) => [id, {}])) },
   };
   const sessions = [];
@@ -154,7 +154,7 @@ async function seedImportedHistory(
   return { options: { cfg, env: state.env, allAgents: true }, sessions };
 }
 
-function completedTranscriptMoves(state: OTestState, sourcePath: string) {
+function completedTranscriptMoves(state: AurotroneTestState, sourcePath: string) {
   return listSessionSqliteMigrationManifestPaths(state.env).flatMap((filename) =>
     (readSessionSqliteMigrationManifest(filename)?.targets ?? []).flatMap((target) =>
       target.completedMoves.filter((move) => move.sourcePath === sourcePath),
@@ -170,7 +170,7 @@ it.each([
 ] as const)(
   "%s settles imported originals without replacing current sessions (plugin receipt=%s)",
   async (mode, pendingPlugin) => {
-    await withOTestState({ label: `active-june-${mode}` }, async (state) => {
+    await withAurotroneTestState({ label: `active-june-${mode}` }, async (state) => {
       const { options: baseOptions, sessions } = await seedImportedHistory(
         state,
         pendingPlugin
@@ -286,7 +286,7 @@ it.each([
 );
 
 it("preserves missing-middle history without committing an invalid merge", async () => {
-  await withOTestState({ label: "active-june-content" }, async (state) => {
+  await withAurotroneTestState({ label: "active-june-content" }, async (state) => {
     const {
       options,
       sessions: [session],
@@ -315,7 +315,7 @@ it("preserves missing-middle history without committing an invalid merge", async
 it.each(["retained", "skipped", "rebound"] as const)(
   "restores cold-archived history before reimporting a %s legacy original",
   async (kind) => {
-    await withOTestState({ label: "import-cold-restore" }, async (state) => {
+    await withAurotroneTestState({ label: "import-cold-restore" }, async (state) => {
       const {
         options,
         sessions: [session],
@@ -325,7 +325,7 @@ it.each(["retained", "skipped", "rebound"] as const)(
         false,
       );
       expect(session).toBeDefined();
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       database.db
         .prepare(
           "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
@@ -384,7 +384,7 @@ it.each(["retained", "skipped", "rebound"] as const)(
       }
       if (kind === "rebound") {
         expect(importError).toBeInstanceOf(coldStorage.SessionColdTurnReboundError);
-        const reopened = openOAgentDatabase({ agentId: "main", env: state.env });
+        const reopened = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
         expect(readSessionColdTranscript(reopened.db, session!.sessionId)).toBeDefined();
         expect(loadExactSessionEntry(session!)?.entry.sessionId).toBe(session!.sessionId);
         return;
@@ -398,7 +398,7 @@ it.each(["retained", "skipped", "rebound"] as const)(
       ]) {
         expect(issues).not.toContainEqual(expect.objectContaining({ code }));
       }
-      const reopened = openOAgentDatabase({ agentId: "main", env: state.env });
+      const reopened = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       if (kind === "retained") {
         expect(readSessionColdTranscript(reopened.db, session!.sessionId)).toBeUndefined();
         expect(loadTranscriptEventsSync(session!)).toEqual(session!.canonical);
@@ -412,7 +412,7 @@ it.each(["retained", "skipped", "rebound"] as const)(
 );
 
 it("preserves an invalid main transcript without assigning its failure to a clean agent", async () => {
-  await withOTestState({ label: "active-june-agent-scope" }, async (state) => {
+  await withAurotroneTestState({ label: "active-june-agent-scope" }, async (state) => {
     const { options, sessions } = await seedImportedHistory(state, {
       main: "invalid",
       frieren: "clean",

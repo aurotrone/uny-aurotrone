@@ -1,11 +1,11 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { createRealtimeVoiceAudioQueue } from "o/plugin-sdk/realtime-voice-audio-queue";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createRealtimeVoiceAudioQueue } from "aurotrone/plugin-sdk/realtime-voice-audio-queue";
 import {
   createLazyRealtimeVoiceBridgeLifecycle,
   type RealtimeVoiceBridge,
   type RealtimeVoiceBridgeCreateRequest,
   type RealtimeVoiceToolResultOptions,
-} from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { assertXaiRealtimeVoiceRequestSupported } from "./capability-provider-metadata-factory.js";
 import { serializeXaiRealtimeToolResult } from "./realtime-voice-config.js";
 

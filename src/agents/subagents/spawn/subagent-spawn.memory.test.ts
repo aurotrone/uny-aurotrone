@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../../../config/sessions/session-actor-storage-binding.js";
 import type { InternalSessionEntry } from "../../../config/sessions/types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { createInitialSubagentSession } from "./subagent-spawn-session-patch.js";
 
 const memoryIO = await vi.hoisted(
@@ -27,7 +27,7 @@ afterEach(() => {
 function location(agentId: string, root = "/synthetic/spawn") {
   return {
     agentId,
-    path: resolveIncognitoOAgentSqlitePath({ agentId, env: { AUROTRONE_STATE_DIR: root } }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: { AUROTRONE_STATE_DIR: root } }),
   };
 }
 const skill = { skillId: "skill", revision: "revision", name: "skill", ownerProfileId: null };

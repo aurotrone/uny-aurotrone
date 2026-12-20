@@ -25,7 +25,7 @@ import {
   resetGatewayWorkAdmission,
   tryBeginGatewayRootWorkAdmission,
 } from "../../process/gateway-work-admission.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { isCronJobActive } from "../active-jobs.js";
 import { createCronMutationCompletion } from "../mutation-completion.js";
 import {
@@ -111,7 +111,7 @@ function expectQueuedRunAck(result: unknown) {
 }
 
 function latestRunReceipt(storePath: string, jobId: string) {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare(
       "SELECT status, error_text AS error FROM cron_run_receipts WHERE store_key = ? AND job_id = ? ORDER BY started_at_ms DESC, receipt_id DESC LIMIT 1",
     )

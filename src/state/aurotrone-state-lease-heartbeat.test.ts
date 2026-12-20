@@ -31,37 +31,37 @@ import { createUpdateErrorFact } from "../infra/update-failure-facts.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import {
   cleanupPostgresStateFixture,
   installPostgresStateFixture,
-} from "./o-state-db.postgres-fixture.test-support.js";
+} from "./aurotrone-state-db.postgres-fixture.test-support.js";
 import {
   leaseHeartbeatState,
   type LeaseHeartbeatReply,
   type LeaseHeartbeatWorkerData,
-} from "./o-state-lease-heartbeat-shared.js";
-import { startOStateLeaseHeartbeat } from "./o-state-lease-heartbeat.js";
-import { acquireOStateLeaseInTransaction } from "./o-state-lease-store.js";
-import { runWithOStateLeaseWorker } from "./o-state-lease-worker-operation.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
+import { startAurotroneStateLeaseHeartbeat } from "./aurotrone-state-lease-heartbeat.js";
+import { acquireAurotroneStateLeaseInTransaction } from "./aurotrone-state-lease-store.js";
+import { runWithAurotroneStateLeaseWorker } from "./aurotrone-state-lease-worker-operation.js";
 import {
-  withOStateLease,
-  withOStateLeaseAsync,
-  type OStateLeaseContext,
-} from "./o-state-lease.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  withAurotroneStateLease,
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateLeaseContext,
+} from "./aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
-const it = baseIt.extend<{ state: OTestState }>({
+const it = baseIt.extend<{ state: AurotroneTestState }>({
   state: async ({ task }, use) => {
-    await withOTestState({ label: task.name }, use);
+    await withAurotroneTestState({ label: task.name }, use);
   },
 });
 
@@ -123,7 +123,7 @@ function options(env: NodeJS.ProcessEnv, signal?: AbortSignal) {
 }
 
 function readLease(env: NodeJS.ProcessEnv, key = "maintenance") {
-  return openOStateDatabase({ env })
+  return openAurotroneStateDatabase({ env })
     .db.prepare(
       "SELECT owner, expires_at, heartbeat_at FROM state_leases WHERE scope = ? AND lease_key = ?",
     )
@@ -134,12 +134,12 @@ afterEach(() => {
   heartbeatWorkers.startupDelayMs = 0;
   heartbeatWorkers.beforeCreate = undefined;
   heartbeatWorkers.onCreate = undefined;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("maintenance lease heartbeat", () => {
   it("keeps a lease renewal from checkpointing a sibling writer's small WAL", async ({ state }) => {
-    const { db, path: databasePath } = openOStateDatabase({ env: state.env });
+    const { db, path: databasePath } = openAurotroneStateDatabase({ env: state.env });
     let mainBytes = 0;
     heartbeatWorkers.beforeCreate = () => {
       // Leave more than SQLite's default 1,000 pages in the WAL before the first renewal.
@@ -147,7 +147,7 @@ describe("maintenance lease heartbeat", () => {
       mainBytes = fs.statSync(databasePath).size;
       expect(fs.statSync(`${databasePath}-wal`).size).toBeGreaterThan(6 * 1024 * 1024);
     };
-    await withOStateLease({ ...options(state.env), leaseMs: 60_000 }, async (lease) => {
+    await withAurotroneStateLease({ ...options(state.env), leaseMs: 60_000 }, async (lease) => {
       lease.assertOwned();
       expect(mainBytes).toBeGreaterThan(0);
       expect(fs.statSync(databasePath).size).toBe(mainBytes);
@@ -161,9 +161,9 @@ describe("maintenance lease heartbeat", () => {
       heartbeatWorkers.onCreate = (worker) => workers.push(worker);
       const entered = [createDeferredCore(), createDeferredCore()];
       const release = [createDeferredCore(), createDeferredCore()];
-      const leases: OStateLeaseContext[] = [];
+      const leases: AurotroneStateLeaseContext[] = [];
       const operations = [0, 1].map((index) =>
-        withOStateLease(
+        withAurotroneStateLease(
           { ...options(state.env), key: `lease-${index}`, leaseMs: 10_000 },
           async (lease) => {
             leases[index] = lease;
@@ -193,7 +193,7 @@ describe("maintenance lease heartbeat", () => {
   it("releases an existing-schema lease refused by maintenance during heartbeat startup", async ({
     state,
   }) => {
-    const database = openOStateDatabase({ env: state.env });
+    const database = openAurotroneStateDatabase({ env: state.env });
     const leaseOptions = {
       ...options(state.env),
       database: { ...options(state.env).database, schemaPolicy: "existing" as const },
@@ -215,7 +215,7 @@ describe("maintenance lease heartbeat", () => {
     };
     try {
       await expect(
-        withOStateLease(leaseOptions, async () => {
+        withAurotroneStateLease(leaseOptions, async () => {
           entered = true;
         }),
       ).rejects.toThrow();
@@ -228,7 +228,7 @@ describe("maintenance lease heartbeat", () => {
       fs.rmSync(ownerPath);
       heartbeatWorkers.beforeCreate = undefined;
       await expect(
-        withOStateLease({ ...leaseOptions, waitMs: 2_000 }, async (lease) => {
+        withAurotroneStateLease({ ...leaseOptions, waitMs: 2_000 }, async (lease) => {
           lease.assertOwned();
           return "reacquired";
         }),
@@ -243,7 +243,7 @@ describe("maintenance lease heartbeat", () => {
   });
 
   it("preserves native renewal errors through worker and lease rejection", async ({ state }) => {
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     heartbeatWorkers.beforeCreate = () => {
       db.exec(`CREATE TRIGGER fail_renewal BEFORE UPDATE ON state_leases
       WHEN OLD.scope = 'core:test-maintenance'
@@ -253,7 +253,7 @@ describe("maintenance lease heartbeat", () => {
       worker.once("exit", () => db.exec("DROP TRIGGER fail_renewal"));
     };
     await expect(
-      withOStateLease({ ...options(state.env), leaseMs: 60_000 }, async () => {
+      withAurotroneStateLease({ ...options(state.env), leaseMs: 60_000 }, async () => {
         throw new Error("must not enter maintenance");
       }),
     ).rejects.toMatchObject({
@@ -274,16 +274,16 @@ describe("maintenance lease heartbeat", () => {
   });
 
   it("preserves native startup renewals beyond the initial lease expiry", async ({ state }) => {
-    openOStateDatabase({ env: state.env });
+    openAurotroneStateDatabase({ env: state.env });
     heartbeatWorkers.startupDelayMs = 1_500;
-    const entered = vi.fn(async (lease: OStateLeaseContext) => lease.assertOwned());
-    await withOStateLease(options(state.env), entered);
+    const entered = vi.fn(async (lease: AurotroneStateLeaseContext) => lease.assertOwned());
+    await withAurotroneStateLease(options(state.env), entered);
     expect(entered).toHaveBeenCalledOnce();
     expect(readLease(state.env)).toBeUndefined();
   });
 
   it("rejects expired startup while parent callbacks are blocked", async ({ state }) => {
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     heartbeatWorkers.onCreate = () => {
       db.exec("BEGIN IMMEDIATE");
       try {
@@ -293,7 +293,7 @@ describe("maintenance lease heartbeat", () => {
       }
     };
     const entered = vi.fn();
-    await expect(withOStateLease(options(state.env), entered)).rejects.toMatchObject({
+    await expect(withAurotroneStateLease(options(state.env), entered)).rejects.toMatchObject({
       code: "AUROTRONE_STATE_LEASE_LOST",
     });
     expect(entered).not.toHaveBeenCalled();
@@ -301,7 +301,7 @@ describe("maintenance lease heartbeat", () => {
   });
 
   it("retains ownership during synchronous maintenance past expiry", async ({ state }) => {
-    await withOStateLease({ ...options(state.env), leaseMs: 10_000 }, async (lease) => {
+    await withAurotroneStateLease({ ...options(state.env), leaseMs: 10_000 }, async (lease) => {
       block(10_250);
       expect(() => lease.renew?.()).not.toThrow();
       expect(() => lease.assertOwned()).not.toThrow();
@@ -310,14 +310,14 @@ describe("maintenance lease heartbeat", () => {
   });
 
   it("batches the first periodic renewal after worker activation", async ({ state }) => {
-    const database = openOStateDatabase({ env: state.env });
-    const context = captureOStateWorkerContext({ env: state.env });
+    const database = openAurotroneStateDatabase({ env: state.env });
+    const context = captureAurotroneStateWorkerContext({ env: state.env });
     const { scope, heartbeat, waitMs } = options(state.env);
     const opts = { scope, heartbeat, waitMs, leaseMs: 3_000 };
     const expiries = () =>
       ["maintenance", "sibling"].map((key) => Number(readLease(state.env, key)?.expires_at));
-    await withOStateLeaseAsync({ ...opts, key: "maintenance" }, context, (first) =>
-      withOStateLeaseAsync({ ...opts, key: "sibling" }, context, async (second) => {
+    await withAurotroneStateLeaseAsync({ ...opts, key: "maintenance" }, context, (first) =>
+      withAurotroneStateLeaseAsync({ ...opts, key: "sibling" }, context, async (second) => {
         const before = expiries();
         assert(before.every(Number.isFinite));
         const revision = readSqliteDatabaseWriteRevision(database.db);
@@ -333,7 +333,7 @@ describe("maintenance lease heartbeat", () => {
   });
 
   it("renews sibling leases in one write after transient contention", async ({ state }) => {
-    const database = openOStateDatabase({ env: state.env });
+    const database = openAurotroneStateDatabase({ env: state.env });
     using writer = new DatabaseSync(database.path);
     let progress: BigInt64Array;
     heartbeatWorkers.onCreate = (_worker, { workerData }) => {
@@ -342,8 +342,8 @@ describe("maintenance lease heartbeat", () => {
     const opts = { ...options(state.env), leaseMs: 3_000 };
     const expiries = () =>
       [opts.key, "sibling"].map((key) => Number(readLease(state.env, key)?.expires_at));
-    await withOStateLease(opts, (first) =>
-      withOStateLease({ ...opts, key: "sibling" }, async (second) => {
+    await withAurotroneStateLease(opts, (first) =>
+      withAurotroneStateLease({ ...opts, key: "sibling" }, async (second) => {
         let before: number[];
         let revision: number | undefined;
         writer.exec("BEGIN IMMEDIATE");
@@ -374,7 +374,7 @@ describe("maintenance lease heartbeat", () => {
 
   it("reports slow worker transactions without changing lease ownership", async ({ state }) => {
     const spawned = nextHeartbeatWorker();
-    await withOStateLease({ ...options(state.env), leaseMs: 10_000 }, async (lease) => {
+    await withAurotroneStateLease({ ...options(state.env), leaseMs: 10_000 }, async (lease) => {
       const worker = await spawned;
       const slowHold = {
         database: "shared-state",
@@ -399,7 +399,7 @@ describe("maintenance lease heartbeat", () => {
   it("rejects a terminated heartbeat worker", async ({ state }) => {
     const spawned = nextHeartbeatWorker();
     await expect(
-      withOStateLease({ ...options(state.env), leaseMs: 10_000 }, async (lease) => {
+      withAurotroneStateLease({ ...options(state.env), leaseMs: 10_000 }, async (lease) => {
         const worker = await spawned;
         await worker.terminate();
         expect(Number(readLease(state.env)?.expires_at)).toBeGreaterThan(Date.now());
@@ -413,7 +413,7 @@ describe("maintenance lease heartbeat", () => {
 
   it("accepts published readiness without parent notification", async ({ state }) => {
     const spawned = nextHeartbeatWorker();
-    const operation = withOStateLease(
+    const operation = withAurotroneStateLease(
       { ...options(state.env), leaseMs: 10_000 },
       async (lease) => {
         lease.assertOwned();
@@ -450,8 +450,8 @@ describe("maintenance lease heartbeat", () => {
       }[failure];
       let changed: ReturnType<typeof readLease>;
       await expect(
-        withOStateLease({ ...options(state.env), leaseMs: 5_000 }, async (lease) => {
-          runOStateWriteTransaction(
+        withAurotroneStateLease({ ...options(state.env), leaseMs: 5_000 }, async (lease) => {
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               if (failure === "deletion") {
                 db.prepare("DELETE FROM state_leases WHERE scope = ?").run("core:test-maintenance");
@@ -493,8 +493,8 @@ describe("maintenance lease heartbeat", () => {
     async (ending, { state }) => {
       const controller = new AbortController();
       const spawned = nextHeartbeatWorker();
-      let retained: OStateLeaseContext | undefined;
-      const operation = withOStateLease(
+      let retained: AurotroneStateLeaseContext | undefined;
+      const operation = withAurotroneStateLease(
         { ...options(state.env, controller.signal), leaseMs: 10_000 },
         async (lease) => {
           retained = lease;
@@ -530,10 +530,10 @@ it("defers SQLite activation until renewal commits without PostgreSQL runtime", 
   state,
   signal,
 }) => {
-  const database = openOStateDatabase({ env: state.env });
+  const database = openAurotroneStateDatabase({ env: state.env });
   const identity = { scope: "core:test", key: "activation", owner: "fixture-owner" };
-  const acquired = runOStateWriteTransaction(
-    ({ db }) => acquireOStateLeaseInTransaction(db, identity, 30_000),
+  const acquired = runAurotroneStateWriteTransaction(
+    ({ db }) => acquireAurotroneStateLeaseInTransaction(db, identity, 30_000),
     { database, env: state.env },
   );
   assert(acquired.kind === "acquired", "Fixture did not acquire its lease");
@@ -542,7 +542,7 @@ it("defers SQLite activation until renewal commits without PostgreSQL runtime", 
   );
   Atomics.store(shared, leaseHeartbeatState.expiresAt, BigInt(acquired.expiresAt));
   const moduleUrl = pathToFileURL(
-    path.resolve("src/state/o-state-lease-heartbeat.worker.ts"),
+    path.resolve("src/state/aurotrone-state-lease-heartbeat.worker.ts"),
   ).href;
   const loadGate = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
   const driver = await state.writeText(
@@ -552,7 +552,7 @@ it("defers SQLite activation until renewal commits without PostgreSQL runtime", 
       import nodeModule from "node:module";
       nodeModule.registerHooks({
         resolve(specifier, context, nextResolve) {
-          if (specifier.includes("o-state-db-engine.")) {
+          if (specifier.includes("aurotrone-state-db-engine.")) {
             const gate = new Int32Array(workerData.fixtureLoadGate);
             if (Atomics.load(gate, 0) === 0) {
               throw new Error("SQLite heartbeat loaded PostgreSQL state runtime");
@@ -716,10 +716,10 @@ it("defers SQLite activation until renewal commits without PostgreSQL runtime", 
 it("admits worker writes without host blocking and rolls back revoked commits", async ({
   state,
 }) => {
-  const database = openOStateDatabase({ env: state.env });
-  const context = captureOStateWorkerContext({ env: state.env });
+  const database = openAurotroneStateDatabase({ env: state.env });
+  const context = captureAurotroneStateWorkerContext({ env: state.env });
   const storeKey = "native-heartbeat-grants";
-  await withOStateLease(
+  await withAurotroneStateLease(
     { ...options(state.env), scope: "core:mcp-oauth", key: storeKey, leaseMs: 60_000 },
     async (lease) => {
       const sql = observeMainThreadSql();
@@ -727,7 +727,7 @@ it("admits worker writes without host blocking and rolls back revoked commits", 
       const caller = new AbortController();
       const revoked = new Error("Synthetic caller authority was revoked");
       const write = (marker: string, revokeAtCommit = false) =>
-        runWithOStateLeaseWorker(
+        runWithAurotroneStateLeaseWorker(
           lease,
           context,
           (scope, identity) =>
@@ -767,7 +767,7 @@ it("admits worker writes without host blocking and rolls back revoked commits", 
   ).toEqual([]);
 });
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("PostgreSQL state lease heartbeat reconnect", () => {
@@ -787,11 +787,11 @@ describe.skipIf(!connection)("PostgreSQL state lease heartbeat reconnect", () =>
       const observer = new pg.Client({ connectionString: connection });
       await client.connect();
       await observer.connect();
-      const heartbeats: ReturnType<typeof startOStateLeaseHeartbeat>[] = [];
+      const heartbeats: ReturnType<typeof startAurotroneStateLeaseHeartbeat>[] = [];
       let namespace: string | undefined;
       let pathname = "";
       try {
-        const database = withEngineStoreAdmission(() => openOStateDatabase({ env }));
+        const database = withEngineStoreAdmission(() => openAurotroneStateDatabase({ env }));
         pathname = database.path;
         namespace = getPostgresPhysicalFacts(database.db)!.namespace;
         const table = `"${namespace}".state_leases`;
@@ -800,15 +800,15 @@ describe.skipIf(!connection)("PostgreSQL state lease heartbeat reconnect", () =>
         for (const [index, key] of ["first", "second"].entries()) {
           const identity = { scope: "core:test-heartbeat", key, owner: "original" };
           const acquired = withEngineStoreAdmission(() =>
-            runOStateWriteTransaction(
-              ({ db }) => acquireOStateLeaseInTransaction(db, identity, leaseMs),
+            runAurotroneStateWriteTransaction(
+              ({ db }) => acquireAurotroneStateLeaseInTransaction(db, identity, leaseMs),
               { database, env },
             ),
           );
           if (acquired.kind !== "acquired") {
             throw new Error("Fixture did not acquire its lease");
           }
-          const heartbeat = startOStateLeaseHeartbeat({
+          const heartbeat = startAurotroneStateLeaseHeartbeat({
             path: pathname,
             identity,
             leaseMs,
@@ -872,7 +872,7 @@ describe.skipIf(!connection)("PostgreSQL state lease heartbeat reconnect", () =>
       } finally {
         await client.query("ROLLBACK").catch(() => {});
         await Promise.all(heartbeats.map((heartbeat) => heartbeat.stop()));
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         await observer.end();
         await cleanupPostgresStateFixture(client, pathname, namespace);
       }

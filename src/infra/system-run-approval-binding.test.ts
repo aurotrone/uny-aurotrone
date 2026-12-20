@@ -279,7 +279,7 @@ describe("mutable file operand binding", () => {
 
   afterEach(() => vi.restoreAllMocks());
   it("prepares and revalidates executable approval bindings without synchronous filesystem calls", async () => {
-    await withTempDir("o-approval-async-", async (cwd) => {
+    await withTempDir("aurotrone-approval-async-", async (cwd) => {
       const executable = path.join(cwd, "approved-command");
       await fsp.writeFile(executable, "#!/bin/sh\necho approved\n", { mode: 0o755 });
       const argv = [executable];
@@ -381,7 +381,7 @@ describe("mutable file operand binding", () => {
   );
 
   it("binds every script in a compound command and detects drift", async () => {
-    await withTempDir("o-system-run-binding-", async (rawCwd) => {
+    await withTempDir("aurotrone-system-run-binding-", async (rawCwd) => {
       const cwd = fs.realpathSync(rawCwd);
       const first = path.join(cwd, "first.sh");
       const second = path.join(cwd, "second.py");
@@ -401,7 +401,7 @@ describe("mutable file operand binding", () => {
   it.runIf(process.platform !== "win32")(
     "binds a plain script payload behind a login shell and leaves other payloads unbound",
     async () => {
-      await withTempDir("o-system-run-login-", async (rawCwd) => {
+      await withTempDir("aurotrone-system-run-login-", async (rawCwd) => {
         const cwd = fs.realpathSync(rawCwd);
         const script = path.join(cwd, "report.sh");
         fs.writeFileSync(script, "#!/bin/sh\necho report\n", { mode: 0o755 });
@@ -427,7 +427,7 @@ describe("mutable file operand binding", () => {
     ["path-shim", "python payload.py", "bin/python", "payload.py"],
     ["explicit-shim", "./python payload.py", "python", "python"],
   ])("binds %s executables and rejects drift", async (kind, command, file, mutate) => {
-    await withTempDir("o-system-run-binding-", async (rawCwd) => {
+    await withTempDir("aurotrone-system-run-binding-", async (rawCwd) => {
       const cwd = fs.realpathSync(rawCwd);
       const executable = path.join(cwd, file);
       fs.mkdirSync(path.dirname(executable), { recursive: true });
@@ -487,7 +487,7 @@ describe("mutable file operand binding", () => {
   });
 
   it("refuses commands whose executable or loading inputs cannot be bound", async () => {
-    await withTempDir("o-system-run-refusal-", async (cwd) => {
+    await withTempDir("aurotrone-system-run-refusal-", async (cwd) => {
       const files = {
         "init.sh": "echo init\n",
         "job.sh": "echo job\n",
@@ -578,7 +578,7 @@ describe("mutable file operand binding", () => {
   it.runIf(process.platform !== "win32" && process.getuid?.() !== 0)(
     "fails closed when a script operand is unreadable",
     async () => {
-      await withTempDir("o-system-run-unreadable-", async (cwd) => {
+      await withTempDir("aurotrone-system-run-unreadable-", async (cwd) => {
         const script = path.join(cwd, "unreadable.sh");
         fs.writeFileSync(script, "#!/bin/sh\necho hidden\n", { mode: 0o000 });
         try {
@@ -651,7 +651,7 @@ describe.runIf(process.platform !== "win32")("dispatch wrapper executable bindin
     { name: "direct argv executable", shellCommand: false, prefix: [] },
     { name: "shell env child", shellCommand: true, prefix: ["env"] },
   ])("binds an external command carrier used as $name", ({ shellCommand, prefix }) =>
-    withTempDir("o-wrapper-carrier-", async (rawCwd) => {
+    withTempDir("aurotrone-wrapper-carrier-", async (rawCwd) => {
       const cwd = fs.realpathSync(rawCwd);
       const carrierPath = path.join(cwd, "command");
       fs.copyFileSync("/usr/bin/true", carrierPath);
@@ -676,7 +676,7 @@ describe.runIf(process.platform !== "win32")("dispatch wrapper executable bindin
   );
 
   it("rejects an unavailable wrapper even when its final executable resolves", () =>
-    withTempDir("o-wrapper-unavailable-", async (cwd) => {
+    withTempDir("aurotrone-wrapper-unavailable-", async (cwd) => {
       const argv = [path.join(cwd, "toybox"), "sh", "-c", "true"];
       const env = { PATH: systemPath };
       const resolution = await resolveCommandResolutionFromArgv(argv, cwd, env);
@@ -692,7 +692,7 @@ describe.runIf(process.platform !== "win32")("dispatch wrapper executable bindin
     }));
 
   it("binds original absolute and relative wrapper paths throughout a nested dispatch chain", () =>
-    withTempDir("o-wrapper-original-", async (rawCwd) => {
+    withTempDir("aurotrone-wrapper-original-", async (rawCwd) => {
       const cwd = fs.realpathSync(rawCwd);
       const binDir = path.join(cwd, "bin");
       fs.mkdirSync(binDir);
@@ -715,7 +715,7 @@ describe.runIf(process.platform !== "win32")("dispatch wrapper executable bindin
     }));
 
   it("rejects a changed real-file target for a PATH-resolved executable", () =>
-    withTempDir("o-wrapper-realpath-", async (rawCwd) => {
+    withTempDir("aurotrone-wrapper-realpath-", async (rawCwd) => {
       const cwd = fs.realpathSync(rawCwd);
       const binDir = path.join(cwd, "bin");
       fs.mkdirSync(binDir);
@@ -733,7 +733,7 @@ describe.runIf(process.platform !== "win32")("dispatch wrapper executable bindin
     }));
 
   it("rejects an unresolved original external wrapper token", () =>
-    withTempDir("o-wrapper-missing-", async (cwd) => {
+    withTempDir("aurotrone-wrapper-missing-", async (cwd) => {
       await expect(
         prepareSystemRunMutableFileBinding({
           command: { kind: "shell", text: "./missing/env ls" },

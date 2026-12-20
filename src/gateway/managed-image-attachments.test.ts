@@ -31,14 +31,14 @@ import {
   wrapStoreSaveRemoteMedia,
 } from "../media/store-network.test-support.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createManagedArtifactDownload } from "./artifact-download-grants.js";
@@ -79,9 +79,9 @@ import { createSessionFileDownloadClient } from "./server-methods/sessions-files
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -156,7 +156,7 @@ async function seedSession(
     { agentId, env: { ...process.env, AUROTRONE_STATE_DIR: stateDir }, sessionKey, storePath },
     { sessionId, updatedAt: Date.now() },
   );
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 }
 
 describe("handleManagedOutgoingImageHttpRequest", () => {
@@ -386,7 +386,7 @@ describe("handleManagedOutgoingImageHttpRequest", () => {
         authMethod,
         trustDeclaredOperatorScopes: authMethod === "trusted-proxy" ? true : undefined,
       },
-      headers: { "x-o-requester-session-key": sessionKey },
+      headers: { "x-aurotrone-requester-session-key": sessionKey },
     });
 
     expect(result.statusCode).toBe(statusCode);
@@ -949,7 +949,7 @@ describe("cleanupManagedOutgoingImageRecords", () => {
     if (!record) {
       throw new Error("expected pending managed media record");
     }
-    const queueContext = captureOStateWorkerContext({
+    const queueContext = captureAurotroneStateWorkerContext({
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
     });
     const queueId = await enqueueSessionDelivery(
@@ -1042,14 +1042,14 @@ describe("cleanupManagedOutgoingImageRecords", () => {
   it("does not let a valid fallback mask an unreadable exact row", async () => {
     const fixture = await createFixture(stateDir);
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-    const opened = openOAgentDatabase({ agentId: "main", env });
+    const opened = openAurotroneAgentDatabase({ agentId: "main", env });
     opened.db
       .prepare(
         "INSERT INTO session_nodes (session_key, current_session_id, entry_json, entry_valid, updated_at) VALUES (?, ?, ?, -1, ?)",
       )
       .run("agent:main:main", "broken-session", "{invalid", Date.now());
     const databasePath = opened.path;
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     getRuntimeConfigMock.mockReturnValue({ session: { store: databasePath } });
     mockSessionEntry(databasePath, "fallback-session", "/tmp/fallback.jsonl");
 
@@ -1094,10 +1094,10 @@ describe("cleanupManagedOutgoingImageRecords", () => {
       agentId: "main",
       env,
     });
-    openOAgentDatabase({ agentId: "main", env, path: configuredTarget.path });
-    closeOAgentDatabasesForTest();
-    const discoveredDatabasePath = openOAgentDatabase({ agentId: "main", env }).path;
-    closeOAgentDatabasesForTest();
+    openAurotroneAgentDatabase({ agentId: "main", env, path: configuredTarget.path });
+    closeAurotroneAgentDatabasesForTest();
+    const discoveredDatabasePath = openAurotroneAgentDatabase({ agentId: "main", env }).path;
+    closeAurotroneAgentDatabasesForTest();
     const { DatabaseSync } = requireNodeSqlite();
     const database = new DatabaseSync(discoveredDatabasePath);
     database.exec("DROP TABLE session_nodes;");

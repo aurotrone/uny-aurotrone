@@ -1,5 +1,5 @@
-import { createTestWizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/setup";
+import { createTestWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/setup";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { telegramSetupContract } from "./setup-core.js";

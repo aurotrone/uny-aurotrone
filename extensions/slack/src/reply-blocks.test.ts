@@ -1,7 +1,7 @@
 import {
   presentationToInteractiveControlsReply,
   type MessagePresentation,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import { renderSlackMessagePresentationFallbackText } from "./presentation-fallback.js";
 import {
@@ -421,7 +421,7 @@ describe("renderSlackMessagePresentationFallbackText", () => {
     expect(segments[1]?.kind === "text" ? segments[1].text : "").toContain("Column 20: Value 20");
     expect(segments[2]).toMatchObject({
       kind: "blocks",
-      blocks: [{ block_id: "o_reply_buttons_1", elements: [{ value: "stage" }] }],
+      blocks: [{ block_id: "aurotrone_reply_buttons_1", elements: [{ value: "stage" }] }],
     });
     expect(segments[3]).toMatchObject({
       kind: "text",
@@ -430,8 +430,8 @@ describe("renderSlackMessagePresentationFallbackText", () => {
     expect(segments[4]).toMatchObject({
       kind: "blocks",
       blocks: [
-        { block_id: "o_reply_select_1" },
-        { block_id: "o_reply_buttons_2", elements: [{ value: "refresh" }] },
+        { block_id: "aurotrone_reply_select_1" },
+        { block_id: "aurotrone_reply_buttons_2", elements: [{ value: "refresh" }] },
       ],
     });
   });
@@ -496,7 +496,7 @@ describe("renderSlackMessagePresentationFallbackText", () => {
       kind: "blocks",
       blocks: [
         { type: "data_table", caption: "Accounts" },
-        { block_id: "o_reply_buttons_1", elements: [{ value: "refresh" }] },
+        { block_id: "aurotrone_reply_buttons_1", elements: [{ value: "refresh" }] },
       ],
     });
   });
@@ -727,7 +727,7 @@ describe("renderSlackMessagePresentationFallbackText", () => {
       withUniqueRow.segments[1]?.kind === "blocks" ? withUniqueRow.segments[1].blocks : [],
     ).toMatchObject([
       {
-        block_id: "o_reply_buttons_3",
+        block_id: "aurotrone_reply_buttons_3",
         elements: [{ action_id: "aurotrone:reply_button:3:1", value: "later" }],
       },
     ]);

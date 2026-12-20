@@ -39,7 +39,7 @@ const properties = {
   connectionGeneration: 1,
 };
 
-const widget = (host: ParentNode) => host.querySelector("o-canvas-widget-view");
+const widget = (host: ParentNode) => host.querySelector("aurotrone-canvas-widget-view");
 
 it("updates a mounted widget and replaces it when its session or document changes", () => {
   const [current, setCurrent] = createSignal(properties);
@@ -89,7 +89,7 @@ it("remounts across transcript rows when atomic moves are unavailable", () => {
   setRow("final-reply");
   flush();
   expect(original?.isConnected).toBe(false);
-  expect(root.container.querySelectorAll("o-canvas-widget-view")).toHaveLength(1);
+  expect(root.container.querySelectorAll("aurotrone-canvas-widget-view")).toHaveLength(1);
   expect(widget(root.container)).not.toBe(original);
 });
 

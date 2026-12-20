@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
 import { For, Show } from "solid-js";
 import { record, scalar, type Machine } from "../console-shared.js";
 import { activeWorker, type Params } from "./client.js";

@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { withSessionEntryReadOnlyInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { listSessionBindingsBySessionAsync } from "../../../infra/outbound/session-binding-service.js";
 import {
   isSubagentSessionKey,
@@ -48,7 +48,7 @@ export async function readAcpSpawnParentDeliveryContext(params: {
 }
 
 export function resolveRequesterInternalSessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requesterSessionKey?: string;
 }): string {
   const { alias } = resolveMainSessionAlias(params.cfg);
@@ -59,7 +59,7 @@ export function resolveRequesterInternalSessionKey(params: {
 }
 
 export async function resolveAcpSpawnRequesterState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   parentSessionKey?: string;
   requesterAgentId: string;
   ownerAgentId: string;

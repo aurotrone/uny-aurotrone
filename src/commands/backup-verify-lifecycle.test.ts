@@ -38,7 +38,7 @@ async function createArchive(directory: string) {
     archive,
     gzipSync(
       Buffer.concat([
-        encodeTarEntry({ path: `${payload}/state/o.sqlite`, contents: bytes }),
+        encodeTarEntry({ path: `${payload}/state/aurotrone.sqlite`, contents: bytes }),
         encodeTarEntry({ path: `${payload}/opaque.sqlite`, contents: bytes }),
         encodeTarEntry({
           path: "backup/manifest.json",
@@ -127,7 +127,7 @@ it("reclaims a killed verifier without deleting a live verifier or its archive",
   const digest = createHash("sha256")
     .update(await fs.readFile(archive))
     .digest("hex");
-  const legacy = path.join(temporaryRoot, "o-backup-verify-Legacy");
+  const legacy = path.join(temporaryRoot, "aurotrone-backup-verify-Legacy");
   await fs.mkdir(legacy);
   await fs.writeFile(path.join(legacy, "candidate-0"), "unclaimed legacy content");
   const killed = pausedVerifier(archive, temporaryRoot);

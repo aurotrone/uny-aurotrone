@@ -1,9 +1,9 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 import Testing
 import UIKit
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatConnectionStatusTests {
     private func problem(
@@ -155,7 +155,7 @@ struct ChatConnectionStatusTests {
     @MainActor
     func `the strip names the banner's recovery short and never offers to reset onboarding`() {
         let recovery = GatewayProblemRecovery(perform: { _ in }, showDetails: {})
-        let retry = OChatStatus.Action(title: "Try again") {}
+        let retry = AurotroneChatStatus.Action(title: "Try again") {}
         #expect(recovery.action(for: self.problem(.gatewayAuthTokenMismatch), retry: retry) == nil)
         #expect(recovery.action(for: self.problem(.gatewayAuthTokenMissing), retry: retry)?.title == "Settings")
         #expect(recovery.action(for: self.problem(.pairingRequired), retry: retry)?.title == "Show steps")
@@ -171,7 +171,7 @@ struct ChatConnectionStatusTests {
     @MainActor
     func reconnection(previouslyConnected: Bool) {
         var now = ContinuousClock.now
-        let strip = OChatStatusStrip(now: { now }, voiceOverRunning: { false })
+        let strip = AurotroneChatStatusStrip(now: { now }, voiceOverRunning: { false })
         let model = NodeAppModel()
         let controller = GatewayConnectionController(appModel: model, startDiscovery: false)
         func content(
@@ -216,12 +216,12 @@ struct ChatConnectionStatusTests {
         now += .milliseconds(1)
         #expect(strip.current?.appearDelay == wait)
         show(.active, .disconnected)
-        #expect(strip.current?.priority == OChatStatusPriority.notConnected)
+        #expect(strip.current?.priority == AurotroneChatStatusPriority.notConnected)
         let firstPost = strip.entries[ChatConnectionStatus.stripID]?.postedAt
         show(.inactive, .disconnected)
-        #expect(strip.current?.priority == OChatStatusPriority.notConnected)
+        #expect(strip.current?.priority == AurotroneChatStatusPriority.notConnected)
         show(.active, .disconnected)
-        #expect(strip.current?.priority == OChatStatusPriority.notConnected)
+        #expect(strip.current?.priority == AurotroneChatStatusPriority.notConnected)
         #expect(strip.entries[ChatConnectionStatus.stripID]?.postedAt == firstPost)
         show(.active, .connected)
         #expect(strip.current == nil)
@@ -242,7 +242,7 @@ struct ChatConnectionStatusTests {
         for kind in kinds {
             show(.active, .connecting)
             show(.active, .error, problem: self.problem(kind))
-            #expect(strip.current?.priority == OChatStatusPriority.unreachable)
+            #expect(strip.current?.priority == AurotroneChatStatusPriority.unreachable)
             show(.active, .connected)
             #expect(strip.current == nil)
         }

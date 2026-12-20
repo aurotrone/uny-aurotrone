@@ -2,8 +2,8 @@ import type {
   CliBackendExecuteContextV2,
   CliBackendToolPermissionResult,
   CliBackendUserInputQuestion,
-} from "o/plugin-sdk/cli-backend";
-import { isRecord, truncateUtf16Safe } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/cli-backend";
+import { isRecord, truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function createClaudeCliUserInputAuthorizer(context: CliBackendExecuteContextV2) {
   const requests = new Map<string, Promise<CliBackendToolPermissionResult>>();

@@ -5,30 +5,30 @@ import { afterAll, afterEach, beforeAll, expect } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { drainSessionStoreWriterQueuesForTest } from "../../config/sessions/store-writer-state.test-support.js";
 import type { ReplyOperation } from "../../sessions/session-controller.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
 import {
-  closeOAgentDatabasesAsync,
-  isOAgentDatabaseOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { createAgentAccountingPersistenceFixture } from "./agent-runner-result-accounting.persistence.test-support.js";
 
 export function useReplyAccountingDatabase() {
   let suiteRoot: string;
   let storePath: string;
   beforeAll(() => {
-    // o-temp-dir: allow suite database root drains before removal
+    // aurotrone-temp-dir: allow suite database root drains before removal
     suiteRoot = fs.mkdtempSync(
-      path.join(fs.realpathSync.native(os.tmpdir()), "o-accounting-suite-"),
+      path.join(fs.realpathSync.native(os.tmpdir()), "aurotrone-accounting-suite-"),
     );
-    storePath = path.join(suiteRoot, "o-agent.sqlite");
-    openOAgentDatabase({ agentId: "main", path: storePath });
+    storePath = path.join(suiteRoot, "aurotrone-agent.sqlite");
+    openAurotroneAgentDatabase({ agentId: "main", path: storePath });
   });
   afterAll(async () => {
     await drainSessionStoreWriterQueuesForTest();
-    await disposeOAgentDatabaseByPath(storePath);
-    await closeOAgentDatabasesAsync(suiteRoot);
-    expect(isOAgentDatabaseOpen(storePath)).toBe(false);
+    await disposeAurotroneAgentDatabaseByPath(storePath);
+    await closeAurotroneAgentDatabasesAsync(suiteRoot);
+    expect(isAurotroneAgentDatabaseOpen(storePath)).toBe(false);
     fs.rmSync(suiteRoot, { recursive: true, force: true });
   });
   return {
@@ -55,7 +55,7 @@ export function createDeliverySuite() {
     createFixture: () =>
       createAgentAccountingPersistenceFixture({
         storePath: database.storePath,
-        root: tempDirs.make("o-context-pressure-"),
+        root: tempDirs.make("aurotrone-context-pressure-"),
         fixtureId: ++fixtureSequence,
         registerOperation: (operation) => {
           operations.push(operation);
@@ -64,8 +64,8 @@ export function createDeliverySuite() {
     async reopen() {
       await drainSessionStoreWriterQueuesForTest();
       const { storePath } = database;
-      await disposeOAgentDatabaseByPath(storePath);
-      openOAgentDatabase({ agentId: "main", path: storePath });
+      await disposeAurotroneAgentDatabaseByPath(storePath);
+      openAurotroneAgentDatabase({ agentId: "main", path: storePath });
     },
   };
 }

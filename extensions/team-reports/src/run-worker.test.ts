@@ -1,7 +1,7 @@
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { parseTeamReportsConfig } from "./config.js";
 import { describePeriod } from "./periods.js";

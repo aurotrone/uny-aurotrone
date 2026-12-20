@@ -9,7 +9,7 @@ import {
 
 const log = vi.hoisted(() => ({ info: vi.fn(), debug: vi.fn() }));
 // mock-isolation: Capture severity without opening process-global log sinks.
-vi.mock("o/plugin-sdk/diagnostic-runtime", () => ({ createSubsystemLogger: () => log }));
+vi.mock("aurotrone/plugin-sdk/diagnostic-runtime", () => ({ createSubsystemLogger: () => log }));
 
 const publicRepo = "https://api.github.com/repos/acme/repo";
 const query = { query: "query { viewer { login } }", variables: {} };

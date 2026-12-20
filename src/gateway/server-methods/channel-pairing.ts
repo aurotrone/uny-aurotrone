@@ -22,7 +22,7 @@ import { listChannelPlugins } from "../../channels/plugins/index.js";
 import { notifyPairingApproved } from "../../channels/plugins/pairing.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import { hasConfiguredCommandOwners } from "../../commands/doctor-command-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { bootstrapCommandOwnerFromPairing } from "../../pairing/command-owner.js";
 import {
   approveChannelPairingCode,
@@ -52,7 +52,7 @@ type PairingAccount = {
 class InvalidPairingTargetError extends Error {}
 
 async function listPairingAccounts(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string;
   accountId?: string;
 }): Promise<PairingAccount[]> {
@@ -108,7 +108,7 @@ async function listPairingAccounts(params: {
 }
 
 async function resolvePairingAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId: string;
   respond: RespondFn;

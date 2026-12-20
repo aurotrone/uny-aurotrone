@@ -7,7 +7,7 @@ import { resolveAgentConfig, resolveAgentWorkspaceDir } from "../agents/agent-sc
 import { AGENT_LANE_SUBAGENT } from "../agents/lanes.js";
 import { parseModelRef } from "../agents/model-selection-normalize.js";
 import { resolveConfiguredThinkingDefault } from "../agents/model-thinking-default.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSubagentSessionKey } from "../sessions/session-key-utils.js";
 import {
   normalizeMode,
@@ -22,7 +22,7 @@ import {
 import { getAcpRuntimeBackend, isAcpRuntimeBackendHealthy } from "./runtime/registry.js";
 
 export function resolveRunnableConfiguredAcpTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   turn: { acpTurnSource?: "manual_spawn"; lane?: string; sessionKey?: string },
 ): ConfiguredAcpTarget | undefined {
@@ -52,7 +52,7 @@ export function resolveRunnableConfiguredAcpTarget(
 }
 
 export function resolveConfiguredAcpAgentTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   overrides: { mode?: string; cwd?: string; backend?: string } = {},
 ): ConfiguredAcpTarget {

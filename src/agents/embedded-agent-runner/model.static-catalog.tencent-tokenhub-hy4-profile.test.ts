@@ -115,13 +115,13 @@ it.each([
   {
     provider: "tencent-tokenhub",
     sibling: "tencent-tokenplan",
-    profileId: "o/tencent-tokenhub-hy4",
+    profileId: "aurotrone/tencent-tokenhub-hy4",
     baseUrl: "https://tokenhub.tencentmaas.com/v1",
   },
   {
     provider: "tencent-tokenplan",
     sibling: "tencent-tokenhub",
-    profileId: "o/tencent-tokenplan-hy4",
+    profileId: "aurotrone/tencent-tokenplan-hy4",
     baseUrl: "https://api.lkeap.cloud.tencent.com/plan/v3",
   },
 ])(
@@ -187,7 +187,7 @@ it.each([
       );
       const [peerSource] = captureProfileDefaultSources([peer.compat]);
       expect(peer.compat?.defaultThinkingLevel).toBe("high");
-      const siblingId = `o/${sibling}-hy4`;
+      const siblingId = `aurotrone/${sibling}-hy4`;
       expect(peerSource?.profileId).toBe(siblingId);
       const identity = { provider, modelId, wireModelId: model.id };
       const candidate = { ...identity, runtime: "aurotrone" };

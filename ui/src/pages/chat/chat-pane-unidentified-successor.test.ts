@@ -61,8 +61,8 @@ it.each(
         sessionKey: row.key,
         agentId: "main",
         sessionId: row.sessionId,
-        messageId: message["__o"].id,
-        messageSeq: message["__o"].seq,
+        messageId: message["__aurotrone"].id,
+        messageSeq: message["__aurotrone"].seq,
         message,
         session: row,
         ancestorSessions: [],
@@ -105,7 +105,7 @@ it.each(
           runId: "initial-send",
           message: {
             ...successorMessage,
-            __o: { idempotencyKey: "initial-send:user" },
+            __aurotrone: { idempotencyKey: "initial-send:user" },
           },
         });
         expect(getChatSessionProjection(state)).toMatchObject({ entries: [{ pending: true }] });

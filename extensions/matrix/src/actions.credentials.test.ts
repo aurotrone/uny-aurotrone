@@ -1,5 +1,5 @@
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { matrixMessageActions } from "./actions.js";
 import { matrixSetupPlugin } from "./channel.setup.js";
@@ -9,8 +9,8 @@ import { getMatrixRuntime } from "./runtime.js";
 import { installMatrixTestRuntime, resetMatrixTestStores } from "./test-runtime.js";
 import type { CoreConfig } from "./types.js";
 
-vi.mock("o/plugin-sdk/plugin-state-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/plugin-state-store-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/plugin-state-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-state-store-runtime")>()),
   createPluginStateSyncKeyedStore: () => {
     throw new Error("message preparation must await credential storage");
   },

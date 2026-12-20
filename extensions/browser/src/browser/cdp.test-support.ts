@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import http from "node:http";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 
 type CdpMessage = { id?: number; method?: string; params?: Record<string, unknown> };
 export type CdpReply = { result: Record<string, unknown> } | { error: { message: string } };

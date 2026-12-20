@@ -1,9 +1,9 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.voice.TalkModeManager
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.voice.TalkModeManager
 import android.Manifest
 import android.content.Context
 import android.os.Looper
@@ -201,7 +201,7 @@ class VoiceWakeRuntimeTest {
     shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
     val securePrefs =
       app.getSharedPreferences(
-        "o.node.voicewake.runtime.test.${UUID.randomUUID()}",
+        "aurotrone.node.voicewake.runtime.test.${UUID.randomUUID()}",
         Context.MODE_PRIVATE,
       )
     val prefs = SecurePrefs(app, securePrefsOverride = securePrefs)
@@ -319,7 +319,7 @@ class VoiceWakeRuntimeTest {
     val app = RuntimeEnvironment.getApplication()
     val securePrefs =
       app.getSharedPreferences(
-        "o.node.voicewake.runtime.test.${UUID.randomUUID()}",
+        "aurotrone.node.voicewake.runtime.test.${UUID.randomUUID()}",
         Context.MODE_PRIVATE,
       )
     return NodeRuntime(app, SecurePrefs(app, securePrefsOverride = securePrefs)).also { runtimeUnderTest = it }

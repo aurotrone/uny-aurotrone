@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import * as sqlite from "../../test/helpers/sqlite-parent-observer.js";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolvePluginNpmGenerationProjectDir } from "../plugins/install-paths.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "../plugins/installed-plugin-index-record-reader.js";
 import { RETAINED_MANAGED_NPM_KEEP_FILES_REASON } from "../plugins/managed-npm-retention-contract.js";
@@ -18,20 +18,20 @@ import * as captures from "../plugins/plugin-source-capture-directory.js";
 import { resolvePluginSourceCapturesDirectory } from "../plugins/plugin-source-capture-path.js";
 import * as index from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
-import * as stateDb from "../state/o-state-db.js";
-import { openOStateDatabase as openState } from "../state/o-state-db.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
+import { openAurotroneStateDatabase as openState } from "../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { cleanupGatewayRetiredPluginArtifacts } from "./server-retained-plugin-cleanup.js";
 
 const makeLog = () => ({ info: vi.fn(), warn: vi.fn() });
-type Fixture = { state: OTestState; log: ReturnType<typeof makeLog> };
+type Fixture = { state: AurotroneTestState; log: ReturnType<typeof makeLog> };
 const withFixture =
   <T extends unknown[]>(run: (fixture: Fixture, ...args: T) => Promise<void>) =>
   (...args: T) =>
-    withOTestState({ label: "retained-plugin-cleanup" }, (state) =>
+    withAurotroneTestState({ label: "retained-plugin-cleanup" }, (state) =>
       run({ state, log: makeLog() }, ...args),
     );
 function expectWarning(log: ReturnType<typeof makeLog>, message?: string) {
@@ -42,7 +42,7 @@ function expectWarning(log: ReturnType<typeof makeLog>, message?: string) {
   }
 }
 function replaceIndexField(field: string, value: unknown) {
-  stateDb.runOStateWriteTransaction(({ db }) => {
+  stateDb.runAurotroneStateWriteTransaction(({ db }) => {
     db.prepare(
       "UPDATE config_machine_state SET value_json = json_set(value_json, ?, json(?)) WHERE state_key = 'plugins.installedIndex'",
     ).run(`$.index.${field}`, JSON.stringify(value));
@@ -64,7 +64,7 @@ const cleanup = (
   log: ReturnType<typeof makeLog>,
   startupInstallPaths: string[] = [],
   assertCurrent = () => {},
-  startupConfig: OConfig = {},
+  startupConfig: AurotroneConfig = {},
 ) =>
   cleanupGatewayRetiredPluginArtifacts({
     log,
@@ -96,11 +96,11 @@ it.each(["startup", "current"] as const)(
       packageName: "@aurotrone/codex",
       generationKey: "previous-release",
     });
-    const packageDir = path.join(project, "node_modules", "@o", "codex");
+    const packageDir = path.join(project, "node_modules", "@aurotrone", "codex");
     fs.mkdirSync(packageDir, { recursive: true });
     const command = path.join(packageDir, "fixture.cjs");
     fs.writeFileSync(command, 'process.stdout.write("still runnable");');
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { entries: { codex: { config: { appServer: { command } } } } },
     };
     const obsolete = writePlugin(state.stateDir, "obsolete");

@@ -232,7 +232,7 @@ describe("native host repair", () => {
     await expect(repairChromeExtensionNativeHosts(value)).rejects.toThrow("requires --from");
     const root = chromeProductRoots(value.deps)[0]!;
     await fs.mkdir(root.nativeManifestDir, { recursive: true, mode: 0o700 });
-    const manifestPath = path.join(root.nativeManifestDir, "ai.o.browser_bootstrap.json");
+    const manifestPath = path.join(root.nativeManifestDir, "ai.aurotrone.browser_bootstrap.json");
     await fs.writeFile(manifestPath, "{}\n", { mode: 0o600 });
     const observed = await repairChromeExtensionNativeHosts({ ...value, dryRun: true });
     expect(observed).toMatchObject({ retentionSafe: false, retainedNativeHostPaths: [] });

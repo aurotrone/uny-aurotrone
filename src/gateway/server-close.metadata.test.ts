@@ -14,8 +14,8 @@ import type { PluginRuntime } from "../plugins/runtime/types.js";
 import { getActiveSecretsRuntimeSnapshotState } from "../secrets/runtime-state.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 import { loadGatewayPlugins } from "./server-plugins.js";
 
@@ -66,8 +66,8 @@ function setupOwner(fixture: Awaited<ReturnType<typeof createFixture>>) {
 it("seals databases and closes plugin handles after transcript shutdown grace expires", async () => {
   await using fixture = await createFixture();
   const { owner } = setupOwner(fixture);
-  const agent = openOAgentDatabase({ agentId: "main", env: fixture.state.env });
-  const shared = openOStateDatabase({ env: fixture.state.env });
+  const agent = openAurotroneAgentDatabase({ agentId: "main", env: fixture.state.env });
+  const shared = openAurotroneStateDatabase({ env: fixture.state.env });
   const channel = new MessageChannel();
   channel.port1.ref();
   const portClosed = new Promise<void>((resolve) => {
@@ -132,8 +132,8 @@ it("retires retained Gateway bindings after metadata close fails", async () => {
   });
   let available: PluginRuntime["gateway"]["isAvailable"] | undefined;
   const loader = await import("../plugins/loader.js");
-  const load = loader.loadOPluginsAsync;
-  const observed = vi.spyOn(loader, "loadOPluginsAsync").mockImplementation((options) => {
+  const load = loader.loadAurotronePluginsAsync;
+  const observed = vi.spyOn(loader, "loadAurotronePluginsAsync").mockImplementation((options) => {
     available = options?.runtimeOptions?.gateway?.isAvailable;
     return load(options);
   });
@@ -179,7 +179,7 @@ it("joins managed setup cleanup before releasing shared state and secrets", asyn
   await using fixture = await createFixture();
   const { kernel, entered, release } = fixture;
   const { owner } = setupOwner(fixture);
-  const database = openOStateDatabase({ env: fixture.state.env }).db;
+  const database = openAurotroneStateDatabase({ env: fixture.state.env }).db;
   assert(getActiveSecretsRuntimeSnapshotState());
   owner.lifecycle.onDispose(async () => {
     entered.resolve();

@@ -8,13 +8,13 @@ import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import { createOpenAiResponsesModelConfig } from "../../test/helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeToolCallResponse } from "../gateway/gateway-provider-fixture.test-support.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { installationTargetEnv } from "./installation-target-context.js";
 import { updateRepairWorkerMessageSchema as releasedUpdateRepairWorkerMessageSchema } from "./test-fixtures/update-repair-protocol.v2026-9-4.js";
 import { runUpdateRepairLoop } from "./update-repair-agent.js";
@@ -125,14 +125,14 @@ type RepairEntry = (typeof repairEntries)[number];
 it.each(repairEntries)(
   "preserves released behavior and scopes repair inference (%s)",
   async (entry) => {
-    await withOTestState({ prefix: "update-repair-boundary-", layout: "home" }, (state) =>
+    await withAurotroneTestState({ prefix: "update-repair-boundary-", layout: "home" }, (state) =>
       exerciseRepair(state, entry),
     );
   },
   120_000,
 );
 
-async function exerciseRepair(state: OTestState, entry: RepairEntry) {
+async function exerciseRepair(state: AurotroneTestState, entry: RepairEntry) {
   const requests: ModelRequest[] = [];
   const providerCalls: string[] = [];
   const errors: unknown[] = [];
@@ -180,7 +180,7 @@ async function exerciseRepair(state: OTestState, entry: RepairEntry) {
         reasoning: false,
         toolProfile: "coding",
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...modelConfig,
         logging: { level: "silent", consoleLevel: "trace" },
         commands: { ownerAllowFrom: ["owner"] },

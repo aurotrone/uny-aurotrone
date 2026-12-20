@@ -62,7 +62,7 @@ export function createE2EVitestConfig(
       globalSetup: [resolveRepoRootPath("test/vitest/vitest.e2e.global-setup.ts")],
       setupFiles: [
         ...new Set(
-          [...(baseTest.setupFiles ?? []), "test/setup-o-runtime.ts"].map(
+          [...(baseTest.setupFiles ?? []), "test/setup-aurotrone-runtime.ts"].map(
             resolveRepoRootPath,
           ),
         ),

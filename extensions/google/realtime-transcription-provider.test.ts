@@ -1,7 +1,7 @@
 import type {
   RealtimeTranscriptionWebSocketSessionOptions,
   RealtimeTranscriptionWebSocketTransport,
-} from "o/plugin-sdk/realtime-transcription-session";
+} from "aurotrone/plugin-sdk/realtime-transcription-session";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildGoogleRealtimeTranscriptionProvider } from "./realtime-transcription-provider-factory.js";
 

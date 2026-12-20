@@ -47,7 +47,7 @@ for provider examples and precedence.
           emoji: "🦥",
           avatar: "avatars/samantha.png",
         },
-        groupChat: { mentionPatterns: ["@o"] },
+        groupChat: { mentionPatterns: ["@aurotrone"] },
         sandbox: { mode: "off" },
         runtime: {
           type: "acp",
@@ -55,7 +55,7 @@ for provider examples and precedence.
             agent: "codex",
             backend: "acpx",
             mode: "persistent", // persistent | oneshot
-            cwd: "/workspace/o",
+            cwd: "/workspace/aurotrone",
           },
         },
         subagents: { allowAgents: ["*"] },
@@ -80,7 +80,7 @@ for provider examples and precedence.
 - `tts`: optional per-agent text-to-speech overrides. The block deep-merges over `tts`, so keep shared provider credentials and fallback policy in `tts` and set only persona-specific values such as provider, voice, model, style, or auto mode here.
 - `skills`: optional per-agent skill allowlist. If omitted, the agent inherits `agents.defaults.skills` when set; an explicit list replaces defaults instead of merging, and `[]` means no skills.
 - `description`: optional one-line summary of what the agent does. `agents_list` shows up to 180 UTF-16 code units to callers who can already list this agent, including descriptions set before upgrading. Keep private information out of this field.
-- `thinkingDefault`: optional per-agent default thinking level (`off | minimal | low | medium | high | xhigh | adaptive | max | ultra`). Takes precedence over agent-specific and shared model `params.thinking` settings and `agents.defaults.thinkingDefault` when no per-message or session override is set. The selected provider/model profile controls which values are valid; for Google Gemini, `adaptive` keeps provider-owned dynamic thinking (`thinkingLevel` omitted on Gemini 3/3.1, `thinkingBudget: -1` on Gemini 2.5). See [thinking resolution order](/tools/thinking#resolution-order).
+- `thinkingDefault`: optional per-agent default thinking level (`off | minimal | low | medium | high | xhigh | adaptive | max | ultra`). Takes precedence over agent-specific and shared model `params.thinking` settings and `agents.defaults.thinkingDefault` when no per-message or session override is set. The selected provider/model profile controls which values are valid; for Google Gemini 2.5, `adaptive` sends `thinkingBudget: -1`, while Gemini 3/4, Gemini Helium, and Gemma 4 use discrete `thinkingLevel` values and fall back to a supported level. See [thinking resolution order](/tools/thinking#resolution-order).
 - `reasoningDefault`: optional per-agent default reasoning visibility (`on | off | stream`). Overrides `agents.defaults.reasoningDefault` for this agent when no per-message or session reasoning override is set.
 - `fastModeDefault`: optional per-agent default for fast mode (`"auto" | true | false`). Overrides `agents.defaults.fastModeDefault` for this agent when no per-message or session fast-mode override is set.
 - `verboseDefault`: optional per-agent default verbose level (`"off" | "on" | "full"`). Overrides `agents.defaults.verboseDefault` for this agent when no per-message or session verbose override is set.
@@ -139,7 +139,7 @@ precedence, and terminal targets keep their own welcome guidance rather than
 borrowing an agent's metadata.
 
 [Templates](/cli/templates#welcome-description-and-conversation-starters) declare
-the same fields under `agent` in `AUROTRONE.md`, not in a profile file. Recommended
+the same fields under `agent` in `AURO.md`, not in a profile file. Recommended
 prompts share plugin metadata limits: at most three strings, each at most 128
 Unicode code points; whitespace is normalized. This metadata only customizes
 the installed agent's welcome; the Template page and bootstrap flow are unchanged.

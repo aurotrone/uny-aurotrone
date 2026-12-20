@@ -2,8 +2,8 @@
 import type { CronJob } from "@aurotrone/gateway-protocol";
 import type { WorkboardSessionsBoardRead } from "@aurotrone/workboard-contract";
 import type { JSX } from "@solidjs/web";
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
-import { asDateTimestampMs } from "o/plugin-sdk/string-coerce-runtime";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+import { asDateTimestampMs } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import { icons } from "../../components/icons.tsx";

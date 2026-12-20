@@ -52,7 +52,7 @@ const friends = {
 function rememberDex(
   entries: Record<string, { firstSeenAt: number; name: string; shinySeenAt?: number }>,
 ) {
-  localStorage.setItem("o.control.lobsterdex.v1", JSON.stringify(entries));
+  localStorage.setItem("aurotrone.control.lobsterdex.v1", JSON.stringify(entries));
 }
 async function expectPresenceAfter(
   element: LobsterPetElement,
@@ -310,7 +310,7 @@ describe("lobster pet element", () => {
     await element.updateComplete;
     expect(document.activeElement).toBe(composer);
     expect(
-      JSON.parse(localStorage.getItem("o.control.lobsterpet.familiarity.v1") ?? "{}").shoos,
+      JSON.parse(localStorage.getItem("aurotrone.control.lobsterpet.familiarity.v1") ?? "{}").shoos,
     ).toBe(1);
 
     await expectPresenceAfter(element, false, 5_000);
@@ -366,7 +366,7 @@ describe("lobster pet element", () => {
 
   it("old friends wave hello on their first arrival of the load", async () => {
     localStorage.setItem(
-      "o.control.lobsterpet.familiarity.v1",
+      "aurotrone.control.lobsterpet.familiarity.v1",
       JSON.stringify({ visits: 30, shoos: 0 }),
     );
     const element = await visitingPet(42);
@@ -473,7 +473,7 @@ describe("lobster pet element", () => {
     first.gatewayVersion = "2026.7.1";
     await arrive(first);
     expect(first.querySelector(".lob-bindle")).toBeNull();
-    expect(localStorage.getItem("o.control.lobsterpet.gatewayVersion.v1")).toBe("2026.7.1");
+    expect(localStorage.getItem("aurotrone.control.lobsterpet.gatewayVersion.v1")).toBe("2026.7.1");
     first.remove();
     const second = createPet(42);
     second.gatewayVersion = "2026.7.1";

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import type { Api } from "grammy";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi, type Mock } from "vitest";
 import { expectStatusCall, telegramMessageUpdate } from "./webhook-fixtures.js";
 import { type createTelegramWebhookTestGateway, webhookUrl } from "./webhook-gateway.js";
@@ -62,7 +62,7 @@ export function registerTelegramWebhookRegistrationTests(fixture: RegistrationFi
           secret,
         });
         expect(response.status).toBe(200);
-        expect(response.headers.get("x-o-delivery-accepted")).toBe("durable");
+        expect(response.headers.get("x-aurotrone-delivery-accepted")).toBe("durable");
         expect(await response.text()).toBe("");
       },
     );
@@ -120,7 +120,7 @@ export function registerTelegramWebhookRegistrationTests(fixture: RegistrationFi
           secret,
         });
         expect(response.status).toBe(200);
-        expect(response.headers.get("x-o-delivery-accepted")).toBe("durable");
+        expect(response.headers.get("x-aurotrone-delivery-accepted")).toBe("durable");
         expect(fixture.stopSpy).not.toHaveBeenCalled();
         expect(setStatus).not.toHaveBeenCalledWith(expect.objectContaining({ lifecycle: "ready" }));
         expect(setStatus).not.toHaveBeenCalledWith(expect.objectContaining({ connected: true }));

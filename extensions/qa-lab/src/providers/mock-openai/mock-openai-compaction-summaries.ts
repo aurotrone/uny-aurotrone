@@ -1,4 +1,4 @@
-import { CHECKPOINT_SECTIONS } from "o/plugin-sdk/qa-runtime";
+import { CHECKPOINT_SECTIONS } from "aurotrone/plugin-sdk/qa-runtime";
 
 export const QA_COMPACTION_RETRY_DURABLE_MARKER = "QA-COMPACTION-DURABLE-MARKER";
 export const QA_COMPACTION_RETRY_BULKY_MARKER = "QA-COMPACTION-BULKY-HISTORICAL-MARKER";

@@ -1,8 +1,8 @@
 import { StatementSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { listSessionEntriesCore } from "./session-accessor.entry.js";
 import {
   prepareExactSessionEntryRowReads,
@@ -14,7 +14,7 @@ import { recordSessionParticipant } from "./session-accessor.sqlite-participants
 it.each(["cohort", "children"] as const)(
   "reuses participant products for %s and observes committed participants",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       const parent = "agent:main:parent";
       const sessionKey = "agent:main:child";
       const siblingKey = "agent:main:sibling";
@@ -29,7 +29,7 @@ it.each(["cohort", "children"] as const)(
       const record = (id: string, promptedAt: number) =>
         recordSessionParticipant(scope, { ...participant(id), promptedAt });
       record("first", 1);
-      const database = openOAgentDatabase(scope);
+      const database = openAurotroneAgentDatabase(scope);
       const read = () =>
         mode === "cohort"
           ? prepareExactSessionEntryRowReads(database, [sessionKey, siblingKey], "list")(sessionKey)

@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   BUZZ_REPLAY_DISPATCH_MAX_PENDING,

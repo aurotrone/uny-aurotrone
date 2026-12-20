@@ -19,7 +19,7 @@ const ALLOWED_PACKAGE_SUFFIXES = [
 
 function readBundledPluginRecords() {
   const files = listGitTrackedFiles({
-    pathspecs: ["extensions/*/package.json", "extensions/*/o.plugin.json"],
+    pathspecs: ["extensions/*/package.json", "extensions/*/aurotrone.plugin.json"],
   });
   if (!files) {
     throw new Error("Bundled naming checks require a Git checkout");
@@ -28,13 +28,13 @@ function readBundledPluginRecords() {
   return [...metadata]
     .flatMap((file) => {
       const dir = /^extensions\/([^/]+)\/package\.json$/u.exec(file)?.[1];
-      return dir && metadata.has(`extensions/${dir}/o.plugin.json`) ? [dir] : [];
+      return dir && metadata.has(`extensions/${dir}/aurotrone.plugin.json`) ? [dir] : [];
     })
     .toSorted()
     .flatMap((dirName) => {
       const rootDir = path.join(EXTENSIONS_ROOT, dirName);
       const packagePath = path.join(rootDir, "package.json");
-      const manifestPath = path.join(rootDir, "o.plugin.json");
+      const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as PluginManifest;
       const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8")) as PackageManifest;
       const manifestId = normalizeOptionalString(manifest.id);

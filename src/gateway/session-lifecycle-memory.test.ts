@@ -15,7 +15,7 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory session lifecycle opened SQLite")
 vi.mock("node:worker_threads", memoryIO.worker("Memory session lifecycle allocated a worker"));
 
 const key = "agent:main:dashboard:incognito-lifecycle";
-const path = "/synthetic/lifecycle/agents/main/agent/incognito-o-agent.sqlite";
+const path = "/synthetic/lifecycle/agents/main/agent/incognito-aurotrone-agent.sqlite";
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 

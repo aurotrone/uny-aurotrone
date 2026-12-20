@@ -68,7 +68,7 @@ const fixtures = (values.messages ? [Number(values.messages)] : [200, 2000]).map
         ? [{ type: "image", mimeType: "image/png", data: "YWJj".repeat(1024) }]
         : []),
     ],
-    __o: {
+    __aurotrone: {
       id: `message-${index}`,
       seq: Math.floor(index / groupSize) + 1,
       transcriptPosition: {
@@ -89,7 +89,7 @@ const fixtures = (values.messages ? [Number(values.messages)] : [200, 2000]).map
   return {
     messages,
     activity: messages.flatMap((message, index) =>
-      index % 3 === 2 ? [{ messageId: message["__o"].id, items: [] }] : [],
+      index % 3 === 2 ? [{ messageId: message["__aurotrone"].id, items: [] }] : [],
     ),
     pagination: {
       offset: 0,
@@ -110,7 +110,7 @@ for (const fixture of fixtures) {
   for (const index of [0, 1, 2, fixture.messages.length - 1]) {
     oversized.messages[index].content = [{ type: "text", text: "x".repeat(150_000) }];
   }
-  oversized.messages[1]["__o"].seq = oversized.messages[2]["__o"].seq = 1;
+  oversized.messages[1]["__aurotrone"].seq = oversized.messages[2]["__aurotrone"].seq = 1;
   for (const page of [fixture, oversized]) {
     const inputBytes = JSON.stringify(page);
     for (const responseHistoryBytes of [512 * 1024, 6 * 1024 * 1024]) {
@@ -140,18 +140,18 @@ if (values["differential-only"]) {
       page.messages = page.messages.slice(0, variant === 0 ? 0 : 24);
       page.pagination = { offset: 0, totalMessages: 24, rawPageMessages: page.messages.length };
       for (const [index, message] of page.messages.entries()) {
-        message["__o"].seq = variant % 2 ? Math.floor(index / 3) + 1 : index + 1;
+        message["__aurotrone"].seq = variant % 2 ? Math.floor(index / 3) + 1 : index + 1;
         message.content[0].text = ['short 漢字🦞\n"\\', "t".repeat(60_000), "z".repeat(180_000)][
           index % 3
         ];
         if (variant === 3 && index % 3 === 1) {
-          message["__o"].id = "i".repeat(140_000) + index;
+          message["__aurotrone"].id = "i".repeat(140_000) + index;
         }
         if (variant === 4) {
-          delete message["__o"].seq;
+          delete message["__aurotrone"].seq;
         }
         if (variant === 5) {
-          (page.pagination.messageSequences ??= {})[`id:${message["__o"].id}`] =
+          (page.pagination.messageSequences ??= {})[`id:${message["__aurotrone"].id}`] =
             Math.floor(index / 4) + 1;
         }
         if (variant === 6) {
@@ -182,8 +182,8 @@ if (values["differential-only"]) {
               direction,
               hasOlder: false,
               hasNewer: false,
-              oldestMessageId: page.messages[0]?.["__o"].id,
-              newestMessageId: page.messages.at(-1)?.["__o"].id,
+              oldestMessageId: page.messages[0]?.["__aurotrone"].id,
+              newestMessageId: page.messages.at(-1)?.["__aurotrone"].id,
             };
             const options = { ...params, responseHistoryBytes, messageId };
             assert.equal(
@@ -226,7 +226,7 @@ for (const fixture of fixtures) {
         options,
         (message) => {
           sequenceReads++;
-          return message?.["__o"]?.seq;
+          return message?.["__aurotrone"]?.seq;
         },
         (value) => {
           calls++;

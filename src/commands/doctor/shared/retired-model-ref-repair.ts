@@ -31,7 +31,7 @@ import {
   resolveMergedModelProviderConfig,
 } from "../../../config/model-provider-config.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../../../config/resolution-facts.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { normalizePluginsConfig } from "../../../plugins/config-state.js";
 import { createInstalledPluginEnabledPredicate } from "../../../plugins/installed-plugin-index.js";
 import {
@@ -67,8 +67,8 @@ export type { ModelRefRepair, ModelRefRepairResolver, SessionModelRetirement };
 export { repairModelRefAuthProfile } from "./model-ref-auth-profile-repair.js";
 
 export function createRetiredModelRefRepairResolver(params: {
-  cfg: OConfig;
-  retiredModelRefConfig?: Pick<OConfig, "agents" | "models">;
+  cfg: AurotroneConfig;
+  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
   agentIds?: readonly string[];
@@ -97,11 +97,11 @@ export function createRetiredModelRefRepairResolver(params: {
         params.cfg,
       );
       const authViews = new Map<
-        OConfig,
+        AurotroneConfig,
         Map<string | undefined, ReturnType<typeof createModelAuthAvailabilityResolver>>
       >();
-      const successorConfigs = new Map<string, OConfig>();
-      const prepareModelResolver = (cfg: OConfig) => {
+      const successorConfigs = new Map<string, AurotroneConfig>();
+      const prepareModelResolver = (cfg: AurotroneConfig) => {
         const modelOptions = {
           cfg,
           agentId,
@@ -287,7 +287,7 @@ export function createRetiredModelRefRepairResolver(params: {
     }
     let rule = owner.suppression()({ provider, id, unconditionalOnly: true });
     let retirementScope: ModelRetirementScope = rule?.retirement ? "provider" : "route";
-    let successorSuppressionConfig: OConfig | undefined;
+    let successorSuppressionConfig: AurotroneConfig | undefined;
     let successorBaseUrl: string | undefined;
     if (!rule?.retirement) {
       const pinnedProfileId =
@@ -616,7 +616,7 @@ export function repairRetiredModelSlots(params: RetiredModelSlotRepair): void {
 }
 
 export function repairRetiredConfigModelRefs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   resolve: ModelRefRepairResolver,
   warnings: string[] = [],
 ) {

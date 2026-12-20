@@ -11,7 +11,7 @@ function workSession(): SidebarRecentSession {
     hasActiveRun: false,
     label: "Backing session",
     status: "done",
-    subtitle: "~/Projects/o",
+    subtitle: "~/Projects/aurotrone",
     workSession: true,
   } as unknown as SidebarRecentSession;
 }

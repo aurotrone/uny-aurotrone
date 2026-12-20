@@ -27,7 +27,7 @@ if (isMainThread) {
   const observer = new PerformanceObserver((list) => collectGc(list.getEntries()));
   observer.observe({ entryTypes: ["gc"] });
   function sample(phase) {
-    const owner = globalThis[Symbol.for("o.gatewayWorkAdmissionState")];
+    const owner = globalThis[Symbol.for("aurotrone.gatewayWorkAdmissionState")];
     appendFileSync(
       output,
       JSON.stringify({
@@ -39,7 +39,7 @@ if (isMainThread) {
           references,
         })),
         mutations: [
-          ...(globalThis[Symbol.for("o.sessionControllers")]?.controllers?.values() ?? []),
+          ...(globalThis[Symbol.for("aurotrone.sessionControllers")]?.controllers?.values() ?? []),
         ].flatMap((entry) =>
           [...(entry.lifecycle?.mutations ?? [])].map((mutation) => ({
             key: entry.key,

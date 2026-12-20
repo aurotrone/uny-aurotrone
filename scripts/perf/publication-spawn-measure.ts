@@ -180,7 +180,7 @@ try {
   await broker?.ready();
   Reflect.set(
     globalThis,
-    Symbol.for("o.perf.publicationResident"),
+    Symbol.for("aurotrone.perf.publicationResident"),
     Array.from({ length: residentMiB }, () => Buffer.alloc(1024 * 1024, 1)),
   );
   for (let index = 0; index < (snapshotFiles ? 1 : 100); index++) {
@@ -414,6 +414,6 @@ try {
   observer?.disconnect();
   inspector.disconnect();
   Object.defineProperty(ChildProcess.prototype, "spawn", spawnDescriptor);
-  Reflect.deleteProperty(globalThis, Symbol.for("o.perf.publicationResident"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.perf.publicationResident"));
   await broker?.close();
 }

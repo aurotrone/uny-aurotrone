@@ -1,5 +1,5 @@
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createFeishuReplyDispatcher } from "./reply-dispatcher.js";
 import { installReplyRuntime } from "./reply-dispatcher.test-support.js";

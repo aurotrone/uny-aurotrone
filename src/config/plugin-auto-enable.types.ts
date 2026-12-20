@@ -1,7 +1,7 @@
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.types.js";
 import type { PluginDiscoveryResult } from "../plugins/discovery.types.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.types.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export type PluginAutoEnableCandidate = { pluginId: string } & (
   | {
@@ -41,13 +41,13 @@ export type PluginAutoEnableCandidate = { pluginId: string } & (
 );
 
 export type PluginAutoEnableResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   autoEnabledReasons: Record<string, string[]>;
 };
 
 type PluginAutoEnableCacheEntry = {
-  capturedConfig: OConfig | undefined;
+  capturedConfig: AurotroneConfig | undefined;
   candidates: PluginDiscoveryResult["candidates"] | undefined;
   plugins: PluginManifestRegistry["plugins"];
   ambientEnvTriggers: AmbientEnvTriggerPolicy;
@@ -59,7 +59,7 @@ type PluginAutoEnableEnvCache = WeakMap<object, PluginAutoEnableRegistryCache>;
 export type PluginAutoEnableConfigCache = WeakMap<object, PluginAutoEnableEnvCache>;
 
 export type PluginAutoEnableRuntimePreparation = {
-  capturedConfig: OConfig;
+  capturedConfig: AurotroneConfig;
   cache: PluginAutoEnableConfigCache;
   metadataKey: object;
   envKey: object;

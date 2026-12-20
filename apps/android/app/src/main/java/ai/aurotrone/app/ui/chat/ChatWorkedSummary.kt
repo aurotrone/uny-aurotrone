@@ -1,9 +1,9 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatToolActivity
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatToolActivity
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

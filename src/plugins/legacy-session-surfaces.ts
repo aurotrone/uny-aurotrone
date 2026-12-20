@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { shouldIncludeChannelSetupFeatureForConfig } from "../channels/plugins/bundled-setup-policy.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { describeRootFileOpenFailure, openRootFileSync } from "../infra/boundary-file-read.js";
 import type { BundledChannelLegacySessionSurface } from "../plugin-sdk/channel-entry-contract.types.js";
 import { resolveConfiguredChannelPluginIds } from "./channel-plugin-ids.js";
@@ -62,7 +62,7 @@ function resolveLegacySessionSurface(moduleExport: unknown): BundledChannelLegac
 
 function isEnabledLegacySurfaceOwner(params: {
   record: LegacySurfaceManifestRecord;
-  config: OConfig;
+  config: AurotroneConfig;
   normalizedConfig: ReturnType<typeof normalizePluginsConfig>;
 }): boolean {
   if (
@@ -140,7 +140,7 @@ function loadLegacySessionSurface(params: {
 }
 
 export function prepareLegacySessionSurfaces(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<PreparedLegacySessionSurfaces> {
   return withPreparedPluginSetupRead(() => {

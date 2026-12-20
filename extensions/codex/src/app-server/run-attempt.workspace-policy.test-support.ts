@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import {
   createParams,

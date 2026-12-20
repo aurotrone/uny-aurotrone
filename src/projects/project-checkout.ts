@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import { insideGitCheckout, runGit } from "../agents/worktrees/git.js";
 import {
-  OStateLeaseError,
-  type OStateAsyncLeaseContext,
-  withOStateLeaseAsync,
-} from "../state/o-state-lease.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  AurotroneStateLeaseError,
+  type AurotroneStateAsyncLeaseContext,
+  withAurotroneStateLeaseAsync,
+} from "../state/aurotrone-state-lease.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 
 const PROJECT_CHECKOUT_LEASE_MS = 30_000;
 const PROJECT_CHECKOUT_WAIT_MS = 30_000;
@@ -14,8 +14,8 @@ export class ProjectCheckoutError extends Error {
   override name = "ProjectCheckoutError";
 }
 
-export class ProjectCheckoutBusyError extends OStateLeaseError {
-  constructor(cause: OStateLeaseError) {
+export class ProjectCheckoutBusyError extends AurotroneStateLeaseError {
+  constructor(cause: AurotroneStateLeaseError) {
     super(cause.message, { code: cause.code, cause });
   }
 }
@@ -23,16 +23,16 @@ export class ProjectCheckoutBusyError extends OStateLeaseError {
 export async function withProjectCheckoutLifecycle<T>(
   repoRoot: string,
   options: {
-    context: OStateWorkerContext;
+    context: AurotroneStateWorkerContext;
     signal?: AbortSignal;
     waitMs?: number;
     operation?: string;
   },
-  run: (lease: OStateAsyncLeaseContext) => Promise<T>,
+  run: (lease: AurotroneStateAsyncLeaseContext) => Promise<T>,
 ): Promise<T> {
   let entered = false;
   try {
-    return await withOStateLeaseAsync(
+    return await withAurotroneStateLeaseAsync(
       {
         scope: "projects.checkout",
         key: repoRoot,
@@ -52,7 +52,7 @@ export async function withProjectCheckoutLifecycle<T>(
     if (
       !entered &&
       options.waitMs === 0 &&
-      error instanceof OStateLeaseError &&
+      error instanceof AurotroneStateLeaseError &&
       error.code === "AUROTRONE_STATE_LEASE_HELD"
     ) {
       throw new ProjectCheckoutBusyError(error);

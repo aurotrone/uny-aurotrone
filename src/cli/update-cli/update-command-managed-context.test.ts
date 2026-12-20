@@ -4,20 +4,20 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { removePreparedWorkerOwnershipColumns } from "../../state/o-state-schema-v17.test-support.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { removePreparedWorkerOwnershipColumns } from "../../state/aurotrone-state-schema-v17.test-support.js";
 import { captureOwnedManagedUpdateContext } from "./update-command-managed-context.js";
 import type { PreManagedServiceStop } from "./update-command-service-context-types.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it("captures the service's config without migrating its older target database", async () => {
-  const home = dirs.make("o-update-managed-context-");
+  const home = dirs.make("aurotrone-update-managed-context-");
   const stateDir = path.join(home, "state");
   const configPath = path.join(stateDir, "aurotrone.json");
   const serviceEnv = {
@@ -26,8 +26,8 @@ it("captures the service's config without migrating its older target database", 
     AUROTRONE_STATE_DIR: stateDir,
     AUROTRONE_CONFIG_PATH: configPath,
   };
-  const filename = openOStateDatabase({ env: serviceEnv }).path;
-  closeOStateDatabaseForTest();
+  const filename = openAurotroneStateDatabase({ env: serviceEnv }).path;
+  closeAurotroneStateDatabaseForTest();
   fs.writeFileSync(configPath, JSON.stringify({ gateway: { mode: "local", port: 19765 } }));
   const db = new DatabaseSync(filename);
   try {

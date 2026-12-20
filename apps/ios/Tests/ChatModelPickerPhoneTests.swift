@@ -1,13 +1,13 @@
 import SwiftUI
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatModelPickerPhoneTests {
     @Test func `omitting a provisional model name keeps cached names and settled fallbacks`() async throws {
         let transport = LocalFixtureChatTransport(fixture: .appScreenshots)
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         // The fixture starts healthy; do not race this explicit catalog load with reconnect recovery.
         model.healthOK = true
         model.isLoading = true
@@ -30,17 +30,17 @@ struct ChatModelPickerPhoneTests {
 
     @Test func `a new chat uses the picked catalog row when another provider has its ID`() async throws {
         let transport = LocalFixtureChatTransport(fixture: .appScreenshots)
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         try #require(model.startNewChatDraft())
         await model.bootstrapTask?.value
         await model.loadComposerCapabilities()
 
-        let direct = OChatModelChoice(
+        let direct = AurotroneChatModelChoice(
             modelID: "atlas-v2",
             name: "Atlas 2",
             provider: "studio",
             contextWindow: nil)
-        let routed = OChatModelChoice(
+        let routed = AurotroneChatModelChoice(
             modelID: direct.selectionID, name: "Studio · atlas-v2", provider: "router", contextWindow: nil)
         model.modelChoices = [routed, direct]
         model.selectModel(direct.selectionID)
@@ -64,20 +64,20 @@ struct ChatModelPickerPhoneTests {
 
     @Test func `composer mark identifies selected route`() async throws {
         let transport = LocalFixtureChatTransport(fixture: .appScreenshots)
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         try #require(model.startNewChatDraft())
         await model.bootstrapTask?.value
         await model.loadComposerCapabilities()
 
-        let direct = OChatModelChoice(
+        let direct = AurotroneChatModelChoice(
             modelID: "claude-opus-4-5", name: "Claude Opus 4.5", provider: "anthropic", contextWindow: nil)
-        let routed = OChatModelChoice(
+        let routed = AurotroneChatModelChoice(
             modelID: direct.selectionID, name: direct.name, provider: "aurorouter", contextWindow: nil)
-        let unbranded = OChatModelChoice(
+        let unbranded = AurotroneChatModelChoice(
             modelID: direct.selectionID, name: direct.name, provider: "custom", contextWindow: nil)
         model.modelChoices = [routed, direct, unbranded]
 
-        let cases: [(OChatModelChoice, String?)] = [
+        let cases: [(AurotroneChatModelChoice, String?)] = [
             (routed, "ProviderIcon-aurorouter"), (direct, "ProviderIcon-claude"), (unbranded, nil),
         ]
         for (choice, asset) in cases {
@@ -89,9 +89,9 @@ struct ChatModelPickerPhoneTests {
     }
 
     @Test func `effort preview follows reordered levels until removed`() {
-        let low = OChatThinkingLevelOption(id: "low", label: "Low")
-        let medium = OChatThinkingLevelOption(id: "medium", label: "Medium")
-        let high = OChatThinkingLevelOption(id: "high", label: "High")
+        let low = AurotroneChatThinkingLevelOption(id: "low", label: "Low")
+        let medium = AurotroneChatThinkingLevelOption(id: "medium", label: "Medium")
+        let high = AurotroneChatThinkingLevelOption(id: "high", label: "High")
         var preview = ChatEffortPreview(levelID: high.id)
         #expect(preview.index(in: [low, medium, high]) == 2)
 
@@ -107,9 +107,9 @@ struct ChatModelPickerPhoneTests {
     }
 
     @Test func `effort release commits the last available preview rather than the old stop`() {
-        let low = OChatThinkingLevelOption(id: "low", label: "Low")
-        let medium = OChatThinkingLevelOption(id: "medium", label: "Medium")
-        let high = OChatThinkingLevelOption(id: "high", label: "High")
+        let low = AurotroneChatThinkingLevelOption(id: "low", label: "Low")
+        let medium = AurotroneChatThinkingLevelOption(id: "medium", label: "Medium")
+        let high = AurotroneChatThinkingLevelOption(id: "high", label: "High")
         let reordered = [low, high, medium]
         var preview = ChatEffortPreview(levelID: high.id)
 
@@ -133,8 +133,8 @@ struct ChatModelPickerPhoneTests {
     }
 
     @Test func `effort preview ends when the drag track disappears`() {
-        let low = OChatThinkingLevelOption(id: "low", label: "Low")
-        let high = OChatThinkingLevelOption(id: "high", label: "High")
+        let low = AurotroneChatThinkingLevelOption(id: "low", label: "Low")
+        let high = AurotroneChatThinkingLevelOption(id: "high", label: "High")
         var preview = ChatEffortPreview(levelID: high.id)
 
         #expect(preview.index(in: [high]) == nil)
@@ -144,7 +144,7 @@ struct ChatModelPickerPhoneTests {
 
     @Test func `effort levels read as the Control UI writes them`() {
         let labels = ["off", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "adaptive", "turbo"]
-            .map { OChatThinkingLevelOption(id: $0, label: $0).displayLabel }
+            .map { AurotroneChatThinkingLevelOption(id: $0, label: $0).displayLabel }
         #expect(labels == [
             "Off", "Minimal", "Low", "Medium", "High", "Extra high", "Maximum", "Ultra", "Adaptive", "Turbo",
         ])

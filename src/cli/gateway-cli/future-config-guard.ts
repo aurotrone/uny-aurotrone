@@ -7,7 +7,7 @@ import {
   formatFutureConfigActionBlock,
   resolveFutureConfigActionBlock,
 } from "../../config/future-version-guard.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.js";
 import {
   isUpdateRehearsalReadOnlyPath,
   resolveUpdateRehearsalRoot,
@@ -20,7 +20,7 @@ export type GatewayRunPreBootstrapOptions = Pick<GatewayRunOpts, "force" | "rese
 export async function enforceGatewayRunFutureConfigGuard(params: {
   opts: GatewayRunPreBootstrapOptions;
   snapshot?: ConfigFileSnapshot | null;
-  config?: Pick<OConfig, "env" | "meta"> | null;
+  config?: Pick<AurotroneConfig, "env" | "meta"> | null;
   runtime: RuntimeEnv;
 }): Promise<boolean> {
   const processServiceMode = Boolean(process.env.AUROTRONE_SERVICE_MARKER?.trim());
@@ -64,18 +64,18 @@ export async function enforceGatewayRunFutureConfigGuard(params: {
     process.connected &&
     process.send
   ) {
-    const [fs, path, { readTrial, resolvePrefix }, { resolveOPackageRoot }, version] =
+    const [fs, path, { readTrial, resolvePrefix }, { resolveAurotronePackageRoot }, version] =
       await Promise.all([
         import("node:fs/promises"),
         import("node:path"),
         import("../../update/store.js"),
-        import("../../infra/o-root.js"),
+        import("../../infra/aurotrone-root.js"),
         import("../../version.js"),
       ]);
     const prefix = resolvePrefix();
     const [trial, root] = await Promise.all([
       readTrial(prefix),
-      resolveOPackageRoot({ moduleUrl: import.meta.url }),
+      resolveAurotronePackageRoot({ moduleUrl: import.meta.url }),
     ]);
     if (
       trial?.v === 2 &&

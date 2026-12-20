@@ -70,7 +70,7 @@ A runnable version lives in the repository at `examples/ai-chat`.
 | `./validation`   | Tool argument validation                                                       |
 | `./diagnostics`  | Diagnostics contracts, transport logging, and sanitized URL formatting         |
 | `./event-stream` | Shared `EventStream` implementation                                            |
-| `./internal/*`   | O-internal, no semver guarantee                                         |
+| `./internal/*`   | Aurotrone-internal, no semver guarantee                                         |
 
 Use `@aurotrone/ai/diagnostics` for `emitModelTransportDebug`,
 `formatModelTransportDebugUrl`, and `formatModelTransportDebugBaseUrl` when

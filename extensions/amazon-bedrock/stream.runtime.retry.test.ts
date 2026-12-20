@@ -1,4 +1,4 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { bedrockModel, userContext } from "./bedrock.test-support.js";
 import { streamSimpleBedrock } from "./stream.runtime.js";

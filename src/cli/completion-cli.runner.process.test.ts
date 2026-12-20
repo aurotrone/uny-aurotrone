@@ -65,7 +65,7 @@ process.stdout.write("completion primary failure\\n");
     let childStdout = "";
     const readinessTimeout = message === "PowerShell completion runner did not become ready";
     try {
-      const executable = path.join(tempDirs.make("o-completion-exit-"), "pwsh");
+      const executable = path.join(tempDirs.make("aurotrone-completion-exit-"), "pwsh");
       writeFileSync(executable, script, { mode: 0o700 });
       const closed = createDeferred<ChildExit>();
       vi.resetModules();

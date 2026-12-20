@@ -32,7 +32,7 @@ import {
   resolveSessionModelOverrideRouteResolution,
 } from "../config/sessions/model-override-provenance.js";
 import { applySessionEntryReplacements } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { updateLegacySessionStore } from "../infra/state-migrations.legacy-session-store.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import type { DoctorSessionRouteStateOwner } from "../plugins/doctor-session-route-state-owner-types.js";
@@ -57,7 +57,7 @@ function repairExample(repair: DoctorSessionRouteStateRepair): string {
 }
 
 function resolveSessionAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sessionKey: string,
   storeAgentId?: string,
 ): string | undefined {
@@ -66,7 +66,7 @@ function resolveSessionAgentId(
 
 function resolveConfiguredDoctorSessionStateRoute(params: {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
 }) {
   const { agentId } = params;
@@ -310,7 +310,7 @@ function scanEntryForOwner(params: {
 }
 
 export async function preparePluginSessionStateDoctorScan(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<DoctorSessionRouteStateOwner[]> {
   const owners = await readPluginDoctorContracts({
@@ -324,7 +324,7 @@ export async function preparePluginSessionStateDoctorScan(params: {
 
 export function createPluginSessionStateDoctorScanner(params: {
   agentId?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   owners: readonly DoctorSessionRouteStateOwner[];
 }) {

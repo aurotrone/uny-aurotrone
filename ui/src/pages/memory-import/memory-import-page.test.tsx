@@ -80,7 +80,7 @@ const emptySummary = {
 };
 
 function createPlan(agentId = "research") {
-  const workspace = `/tmp/o-${agentId}`;
+  const workspace = `/tmp/aurotrone-${agentId}`;
   return {
     agentId,
     workspace,
@@ -173,7 +173,7 @@ async function mountPage(context: ApplicationContext): Promise<HTMLElement> {
   const provider = createSolidApplicationContextProvider(context);
   const view = mountSolid(() => <MemoryImportPage />, { wrapper: provider.wrapper });
   flush();
-  const page = view.container.querySelector<HTMLElement>("o-memory-import-page");
+  const page = view.container.querySelector<HTMLElement>("aurotrone-memory-import-page");
   if (!page) {
     throw new Error("expected memory import page");
   }
@@ -202,7 +202,7 @@ describe("MemoryImportPage", () => {
     context.notify();
     await waitForButton(page, "import-provider-button");
     expect(page.textContent).not.toContain("Reconnect to import memory.");
-    expect(page.textContent).toContain("/tmp/o-research");
+    expect(page.textContent).toContain("/tmp/aurotrone-research");
   });
 
   it("replans once per owner target and ignores late replies and repeated receipts", async () => {
@@ -220,14 +220,14 @@ describe("MemoryImportPage", () => {
     context.notify();
     expect(request).toHaveBeenCalledTimes(2);
     expect(request.mock.calls[1]?.[1]).toEqual({ agentId: "writer", overwrite: false });
-    await waitForMemoryImport(() => expect(page.textContent).toContain("/tmp/o-writer"));
+    await waitForMemoryImport(() => expect(page.textContent).toContain("/tmp/aurotrone-writer"));
 
     firstPlan.resolve(createPlan());
     await firstPlan.promise;
     await Promise.resolve();
     flush();
-    expect(page.textContent).toContain("/tmp/o-writer");
-    expect(page.textContent).not.toContain("/tmp/o-research");
+    expect(page.textContent).toContain("/tmp/aurotrone-writer");
+    expect(page.textContent).not.toContain("/tmp/aurotrone-research");
 
     page.querySelector<HTMLInputElement>('input[role="switch"]')!.click();
     context.notify();
@@ -283,7 +283,7 @@ describe("MemoryImportPage", () => {
       await agents.refreshList();
       flush();
       expect(findButton(page, "import-provider-button")).not.toBeNull();
-      expect(page.textContent).toContain("/tmp/o-research");
+      expect(page.textContent).toContain("/tmp/aurotrone-research");
       expect(
         request.mock.calls.filter(([method]) => method === "migrations.memory.plan"),
       ).toHaveLength(1);
@@ -298,7 +298,7 @@ describe("MemoryImportPage", () => {
       [...page.querySelectorAll<HTMLButtonElement>("button")]
         .find((button) => button.getAttribute("aria-label") === "Refresh")
         ?.click();
-      await waitForMemoryImport(() => expect(page.textContent).toContain("/tmp/o-writer"));
+      await waitForMemoryImport(() => expect(page.textContent).toContain("/tmp/aurotrone-writer"));
       expect(request.mock.calls.filter(([method]) => method === "agents.list")).toHaveLength(4);
       expect(request).toHaveBeenLastCalledWith(
         "migrations.memory.plan",
@@ -306,8 +306,8 @@ describe("MemoryImportPage", () => {
         expect.anything(),
       );
       expect(page.textContent).not.toContain("Agent roster unavailable");
-      expect(page.textContent).toContain("/tmp/o-writer");
-      expect(page.textContent).not.toContain("/tmp/o-research");
+      expect(page.textContent).toContain("/tmp/aurotrone-writer");
+      expect(page.textContent).not.toContain("/tmp/aurotrone-research");
     } finally {
       page.parentElement?.remove();
       agents.dispose();
@@ -576,7 +576,7 @@ describe("MemoryImportPage", () => {
     context.gateway.snapshot.hello = gatewayHelloForMethods([], ["operator.read"]);
     context.notify();
     await waitForMemoryImport(() => expect(page.querySelector(".memory-import")).toBeNull());
-    expect(page.textContent).not.toContain("/tmp/o-research");
+    expect(page.textContent).not.toContain("/tmp/aurotrone-research");
   });
 
   it.each(["account", "recovery"] as const)(
@@ -618,7 +618,7 @@ describe("MemoryImportPage", () => {
       await waitForMemoryImport(() => expect(planRequests).toBe(2));
       expect(findButton(page, "import-confirm")).toBeNull();
       expect(page.querySelector<HTMLInputElement>("input[type='date']")?.value).toBe("");
-      expect(page.textContent).not.toContain("/tmp/o-research");
+      expect(page.textContent).not.toContain("/tmp/aurotrone-research");
       replacementPlan.resolve(createPlan());
       await waitForButton(page, "import-provider-button");
     },
@@ -752,8 +752,8 @@ describe("MemoryImportPage", () => {
       context.agentSelection.state.selectedId = "writer";
       context.notify();
       await waitForMemoryImport(() => {
-        expect(page.textContent).toContain("/tmp/o-writer");
-        expect(page.textContent).not.toContain("/tmp/o-research");
+        expect(page.textContent).toContain("/tmp/aurotrone-writer");
+        expect(page.textContent).not.toContain("/tmp/aurotrone-research");
         expect(findButton(page, "import-confirm")).toBeNull();
       });
       await waitForButton(page, "import-provider-button", false);
@@ -770,7 +770,7 @@ describe("MemoryImportPage", () => {
       );
       await pending.promise;
       flush();
-      expect(page.textContent).toContain("/tmp/o-writer");
+      expect(page.textContent).toContain("/tmp/aurotrone-writer");
     },
   );
 

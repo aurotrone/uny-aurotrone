@@ -5,12 +5,12 @@ import {
   createOAuthRefreshCredential,
 } from "../agents/auth-profiles/credential-fixtures.test-support.js";
 import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-lock.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
@@ -39,7 +39,7 @@ describe.each(["audio", "video"] as const)("Google %s execution authentication",
   ] as const)("uses compatible credentials: $source", async ({ source, available }) => {
     const environmentKey = source === "environment key with plan-only order";
     const storedKey = source.startsWith("stored key");
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: `google-${capability}-auth`,
         env: {
@@ -74,7 +74,7 @@ describe.each(["audio", "video"] as const)("Google %s execution authentication",
               : []),
           ],
         });
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           plugins: { entries: { google: { enabled: true } } },
           auth: {
             order: {

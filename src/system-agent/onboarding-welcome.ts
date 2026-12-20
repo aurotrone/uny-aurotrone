@@ -1,5 +1,5 @@
 import type { SystemAgentChatQuestion } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSecretRef, normalizeSecretInputString } from "../config/types.secrets.js";
 import { resolveUserPath, shortenHomePath } from "../utils.js";
 import { createSetupTranslator, resolveWizardLocale } from "../wizard/i18n/index.js";
@@ -17,7 +17,7 @@ export async function buildOnboardingWelcome(params: {
     locale: params.locale === undefined ? undefined : resolveWizardLocale(params.locale),
   });
   const overview = await params.engine.loadOverview();
-  let authoredConfig: OConfig | undefined;
+  let authoredConfig: AurotroneConfig | undefined;
   if (overview.config.exists && overview.config.valid) {
     try {
       const { readConfigFileSnapshot } = await import("../config/config.js");

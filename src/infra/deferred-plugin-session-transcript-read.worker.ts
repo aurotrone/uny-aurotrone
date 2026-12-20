@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { transcriptEventJsonSql } from "../config/sessions/transcript-payload-read.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import type { DeferredSessionTranscriptReadOperations } from "./deferred-plugin-session-source-recovery.worker-contract.js";
 import { getNodeSqliteKysely, iterateSqliteQuerySync } from "./kysely-sync.js";
 import type { SqliteReadOnlyOperationContext } from "./sqlite-readonly-operation-types.js";

@@ -18,23 +18,23 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { prepareSkillLibraryBundle } from "../skills/library/bundle.js";
 import { ensureSkillLibrarySchema } from "../skills/library/store.js";
 import { captureDatabaseArtifact } from "../snapshot/database-backup.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   bindSessionRepositoryWorkspaceBaseInDatabase,
   acceptSessionRepositoryWorkspaceCheckpointInDatabase,
   createSessionRepositoryWorkspaceInDatabase,
 } from "../state/session-repository-workspaces.kernel.js";
 import { ensureGatewayOwnerProfile } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { restoreSessionDependencies } from "./database-restore-session-dependencies.js";
 
 it("restores a sealed missing retained owner through the offline command without reviving credentials", async () => {
-  const state = await createOTestState({ layout: "state-only", scenario: "minimal" });
+  const state = await createAurotroneTestState({ layout: "state-only", scenario: "minimal" });
   try {
     const profile = {
       provider: "synthetic",
@@ -59,8 +59,8 @@ it("restores a sealed missing retained owner through the offline command without
       leaseId: "original-lease",
       identity: { diskId: "original-disk" },
     };
-    let database = openOStateDatabase({ env: state.env });
-    const environment = runOStateWriteTransaction(
+    let database = openAurotroneStateDatabase({ env: state.env });
+    const environment = runAurotroneStateWriteTransaction(
       () => {
         const kernel = createWorkerEnvironmentStoreKernel(database, () => 1000);
         kernel.createIntent({
@@ -120,7 +120,7 @@ it("restores a sealed missing retained owner through the offline command without
     );
     const placements = createWorkerSessionPlacementStore({ database, now: () => 1000 });
 
-    const workspace = runOStateWriteTransaction(
+    const workspace = runAurotroneStateWriteTransaction(
       ({ db }) => {
         const created = createSessionRepositoryWorkspaceInDatabase(
           db,
@@ -142,7 +142,7 @@ it("restores a sealed missing retained owner through the offline command without
           {
             workspaceId: based.workspaceId,
             expectedRevision: based.revision,
-            checkpointRef: "refs/o/worker-results/initial",
+            checkpointRef: "refs/aurotrone/worker-results/initial",
             manifestHash: "sha256:" + "b".repeat(64),
           },
           1000,
@@ -183,7 +183,7 @@ it("restores a sealed missing retained owner through the offline command without
       patch: { activeOwnerEpoch: environment.ownerEpoch },
       repositoryDiskWorkspaceId: workspace.workspaceId,
     });
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(
           db,
@@ -200,7 +200,7 @@ it("restores a sealed missing retained owner through the offline command without
       "---\nname: recovery\ndescription: Recovery instructions\n---\n# Preserve original disk\n";
     const skill = prepareSkillLibraryBundle([{ path: "SKILL.md", content }]);
     ensureSkillLibrarySchema({ database, env: state.env }, () => {});
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const query = getNodeSqliteKysely<DB>(db);
         executeSqliteQuerySync(
@@ -246,13 +246,13 @@ it("restores a sealed missing retained owner through the offline command without
         ],
       },
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const input = state.path("retained-bundle");
     await fs.mkdir(path.join(input, "skill-revision"), { recursive: true });
     await fs.writeFile(path.join(input, "skill-revision/SKILL.md"), content);
-    await fs.copyFile(state.statePath("state/o.sqlite"), path.join(input, "shared.sqlite"));
-    database = openOStateDatabase({ env: state.env });
-    runOStateWriteTransaction(
+    await fs.copyFile(state.statePath("state/aurotrone.sqlite"), path.join(input, "shared.sqlite"));
+    database = openAurotroneStateDatabase({ env: state.env });
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const query = getNodeSqliteKysely<DB>(db);
         executeSqliteQuerySync(
@@ -274,9 +274,9 @@ it("restores a sealed missing retained owner through the offline command without
       },
       { database },
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await fs.copyFile(
-      state.statePath("state/o.sqlite"),
+      state.statePath("state/aurotrone.sqlite"),
       path.join(input, "expected.sqlite"),
     );
     const request = JSON.stringify({
@@ -309,7 +309,7 @@ it("restores a sealed missing retained owner through the offline command without
       executionReady: false,
       retainedOwner: { environmentId, workspaceId: workspace.workspaceId },
     });
-    database = openOStateDatabase({ env: state.env });
+    database = openAurotroneStateDatabase({ env: state.env });
     expect(findWorkerEnvironment(database.db, environmentId)).toMatchObject({
       resourceReceipt: receipt,
       retention: { runtimeReady: false },
@@ -317,7 +317,7 @@ it("restores a sealed missing retained owner through the offline command without
       sshEndpoint: null,
     });
     expect(findCredential(database.db, environmentId)).toBeUndefined();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(restoreSessionDependencies({ input, sha256 })).rejects.toThrow(
       "selection changed",
     );

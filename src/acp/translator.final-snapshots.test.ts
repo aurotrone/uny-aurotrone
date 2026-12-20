@@ -89,7 +89,7 @@ describe("acp final chat snapshots", () => {
                 {
                   role: "assistant",
                   content: [{ type: "text", text: "BRAVO" }],
-                  __o: { runId },
+                  __aurotrone: { runId },
                 },
               ],
             }
@@ -112,12 +112,12 @@ describe("acp final chat snapshots", () => {
   const steeredUserRow = (runId: string, steerTargetRunId = "run-a") => ({
     role: "user",
     content: "hello",
-    __o: { idempotencyKey: `${runId}:user`, steerTargetRunId },
+    __aurotrone: { idempotencyKey: `${runId}:user`, steerTargetRunId },
   });
   const consumingAnswer = (text: string, runId = "run-a") => ({
     role: "assistant",
     content: [{ type: "text", text }],
-    __o: { runId },
+    __aurotrone: { runId },
   });
   const textChunks = (sessionUpdate: ReturnType<typeof createPromptScenario>["sessionUpdate"]) =>
     sessionUpdate.mock.calls.flatMap(([{ sessionId, update }]) =>

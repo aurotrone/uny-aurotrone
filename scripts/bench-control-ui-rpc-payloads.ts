@@ -159,7 +159,7 @@ const {
 }: {
   AUROTRONE_AGENT_SCHEMA_VERSION: number;
   AUROTRONE_STATE_SCHEMA_VERSION: number;
-} = await import(fixtureModule("src/state/o-schema-versions.ts"));
+} = await import(fixtureModule("src/state/aurotrone-schema-versions.ts"));
 const fixtureSource = {
   root: fixtureSourceRoot,
   commit: fixtureSourceCommit,
@@ -367,10 +367,10 @@ try {
     { env },
   );
   const {
-    closeOStateDatabaseAsync,
-    runOStateWriteTransaction,
-  }: typeof import("../src/state/o-state-db.js") = await import(
-    fixtureModule("src/state/o-state-db.ts")
+    closeAurotroneStateDatabaseAsync,
+    runAurotroneStateWriteTransaction,
+  }: typeof import("../src/state/aurotrone-state-db.js") = await import(
+    fixtureModule("src/state/aurotrone-state-db.ts")
   );
   if (!values["first-run"]) {
     const { recordCronRunInDatabase }: typeof import("../src/cron/store/run-history.kernel.js") =
@@ -385,7 +385,7 @@ try {
       fixtureModule("src/cron/store/key.ts")
     );
     const storeKey = cronStoreKey(path.join(root, "cron", "jobs.json"));
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       for (let i = 0; i < Number(values.cron) * 5; i++) {
         const jobId = `team-shape-cron-${i % Number(values.cron)}`;
         const endedAt = fixtureNow - i * 1000;
@@ -408,7 +408,7 @@ try {
       }
     });
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 } finally {
   process.env = previousEnv;
 }
@@ -545,17 +545,17 @@ async function control(
 }
 const selectors: Partial<Record<RouteId, string>> = {
   "new-session": ".new-session-page__message:not(:disabled)",
-  sessions: "o-sessions-page .data-table tbody tr:not(.session-skeleton-row) a",
+  sessions: "aurotrone-sessions-page .data-table tbody tr:not(.session-skeleton-row) a",
   cron: ".cron-table__row .cron-table__name",
   agents: ".agents-refresh-btn:not(:disabled)",
-  usage: 'o-usage-page button[aria-label="Refresh"]:not(:disabled)',
+  usage: 'aurotrone-usage-page button[aria-label="Refresh"]:not(:disabled)',
   "skill-settings": '.skill-library-search input[name="library-search"]',
   "plugin-settings": ".plugins-settings-search input",
   "model-providers": ".model-providers__provider-list",
   appearance: ".settings-theme-grid [data-theme-id]",
 };
 async function ready(page: Page, route?: RouteId) {
-  await page.locator("o-app-shell").waitFor({ state: "attached", timeout: 60000 });
+  await page.locator("aurotrone-app-shell").waitFor({ state: "attached", timeout: 60000 });
   const application = await getControlUiContextHandle(page);
   try {
     await page.waitForFunction((app) => app.gateway.snapshot.phase === "connected", application, {
@@ -592,7 +592,7 @@ async function ready(page: Page, route?: RouteId) {
       { polling: "raf", timeout: 90000 },
     );
   } else {
-    await page.locator("o-app-shell").waitFor({ state: "visible", timeout: 90000 });
+    await page.locator("aurotrone-app-shell").waitFor({ state: "visible", timeout: 90000 });
   }
   const readyAt = performance.now();
   if (values["no-rpc-observer"]) {
@@ -600,7 +600,7 @@ async function ready(page: Page, route?: RouteId) {
   }
   await page.waitForFunction(
     () => {
-      const rows = window.oRpcPayloads!;
+      const rows = window.aurotroneRpcPayloads!;
       const answered = new Set(
         rows
           .filter((row) => row.direction === "response")
@@ -902,7 +902,7 @@ try {
         }
         await context.addInitScript(
           ({ identity: deviceIdentity, key: storageKey, token: sessionToken }) => {
-            localStorage.setItem("o-device-identity-v1", JSON.stringify(deviceIdentity));
+            localStorage.setItem("aurotrone-device-identity-v1", JSON.stringify(deviceIdentity));
             sessionStorage.setItem(storageKey, sessionToken);
           },
           {
@@ -944,7 +944,7 @@ try {
             if (
               response.request().resourceType() === "document" ||
               location.pathname === "/index.html" ||
-              location.pathname === "/__o__/session-entry"
+              location.pathname === "/__aurotrone__/session-entry"
             ) {
               report.diagnostics.push({
                 engine,
@@ -1064,7 +1064,7 @@ try {
             readiness.startedAt,
             readiness.readyAt ?? undefined,
           );
-          const records = await page.evaluate(() => window.oRpcPayloads?.splice(0) ?? []);
+          const records = await page.evaluate(() => window.aurotroneRpcPayloads?.splice(0) ?? []);
           const resources = await page.evaluate(
             (start) =>
               performance
@@ -1146,7 +1146,7 @@ try {
           const metrics = await measurement.stop();
           const server = await control("end");
           const records = await page.evaluate(
-            () => Reflect.get(window, "oRpcPayloads") ?? [],
+            () => Reflect.get(window, "aurotroneRpcPayloads") ?? [],
           );
           const rendered = await page.evaluate(() => ({
             title: document.title,
@@ -1175,8 +1175,8 @@ try {
             `${engine} ${name}: ${settledMs.toFixed(1)} ms${error ? ` ERROR ${error}` : ""}`,
           );
           await page.evaluate(() => {
-            if (window.oRpcPayloads) {
-              window.oRpcPayloads.length = 0;
+            if (window.aurotroneRpcPayloads) {
+              window.aurotroneRpcPayloads.length = 0;
             }
           });
         }
@@ -1228,8 +1228,8 @@ try {
               await ready(page, bootRoute);
               await page.waitForTimeout(Number(values["prepare-ms"]));
               await page.evaluate(() => {
-                if (window.oRpcPayloads) {
-                  window.oRpcPayloads.length = 0;
+                if (window.aurotroneRpcPayloads) {
+                  window.aurotroneRpcPayloads.length = 0;
                 }
               });
             } else {
@@ -1241,7 +1241,7 @@ try {
               if (!values["cold-only"]) {
                 await page.waitForFunction(
                   (storageKey) => localStorage.getItem(storageKey) !== null,
-                  `o.control.bootRecord.v1:${gatewayCredentialScope(url.replace("http", "ws"))}`,
+                  `aurotrone.control.bootRecord.v1:${gatewayCredentialScope(url.replace("http", "ws"))}`,
                   { timeout: 60000 },
                 );
                 await measure("warm-boot", () => page.reload(), bootRoute);
@@ -1249,7 +1249,7 @@ try {
             }
             for (const route of routes) {
               await page.evaluate((phase) => {
-                Reflect.set(window, "oRpcPhase", phase);
+                Reflect.set(window, "aurotroneRpcPhase", phase);
               }, route);
               await measure(
                 route,
@@ -1263,7 +1263,7 @@ try {
               );
             }
             await page.evaluate(() => {
-              Reflect.set(window, "oRpcPhase", "idle");
+              Reflect.set(window, "aurotroneRpcPhase", "idle");
             });
             if (Number(values["idle-ms"]) > 0) {
               await measure("idle", () => page.waitForTimeout(Number(values["idle-ms"])));
@@ -1272,10 +1272,10 @@ try {
               await evaluateControlUiContext(page, (app) => app.navigate("new-session"));
               await ready(page, "new-session");
               await page.evaluate(() => {
-                if (window.oRpcPayloads) {
-                  window.oRpcPayloads.length = 0;
+                if (window.aurotroneRpcPayloads) {
+                  window.aurotroneRpcPayloads.length = 0;
                 }
-                window.oRpcPhase = "streaming";
+                window.aurotroneRpcPhase = "streaming";
               });
               await measure("streaming", async () => {
                 await page

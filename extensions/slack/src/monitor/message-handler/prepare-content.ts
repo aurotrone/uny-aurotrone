@@ -1,14 +1,14 @@
 import type { WebClient as SlackWebClient } from "@slack/web-api";
-import { formatInboundMediaUnavailableText } from "o/plugin-sdk/channel-inbound";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { formatInboundMediaUnavailableText } from "aurotrone/plugin-sdk/channel-inbound";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   formatChannelMediaLimitExceeded,
   type ChannelMediaLimit,
-} from "o/plugin-sdk/media-store";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/media-store";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { formatSlackFileReference } from "../../file-reference.js";
 import type { SlackFile, SlackMessageEvent } from "../../types.js";
 import { resolveSlackMessageText } from "../block-text.js";

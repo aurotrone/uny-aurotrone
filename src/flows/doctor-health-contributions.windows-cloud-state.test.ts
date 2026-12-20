@@ -5,12 +5,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDoctorPrompter } from "../commands/doctor-prompter.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { initialDoctorHealthContribution } from "./doctor-health-contributions-selection.test-support.js";
 import { runDoctorLintChecks } from "./doctor-lint-flow.js";
@@ -26,7 +26,7 @@ let cloudRoot = "";
 let localRoot = "";
 
 beforeEach(() => {
-  home = tempDirs.make("o-doctor-onedrive-");
+  home = tempDirs.make("aurotrone-doctor-onedrive-");
   cloudRoot = path.join(home, "OneDrive");
   localRoot = path.join(home, "local");
   [cloudRoot, localRoot].forEach((directory) => fs.mkdirSync(directory));
@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   vi.clearAllMocks();
   vi.unstubAllEnvs();
@@ -88,7 +88,7 @@ it.skipIf(process.platform !== "win32").each([
     if (!missing) {
       fs.mkdirSync(stateDir, { recursive: true });
     }
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const configPath = path.join(home, "aurotrone.json");
     fs.writeFileSync(configPath, `${JSON.stringify(cfg)}\n`);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
@@ -104,8 +104,8 @@ it.skipIf(process.platform !== "win32").each([
     const databases = missing
       ? []
       : [
-          openOStateDatabase({ env }).path,
-          openOAgentDatabase({ agentId: "main", env }).path,
+          openAurotroneStateDatabase({ env }).path,
+          openAurotroneAgentDatabase({ agentId: "main", env }).path,
         ];
     const preservedFiles = [
       configPath,

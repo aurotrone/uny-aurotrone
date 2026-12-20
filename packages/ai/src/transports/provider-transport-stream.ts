@@ -18,9 +18,9 @@ import {
 import { resolveOpencodeSessionHeaders } from "./session-affinity.js";
 
 const SIMPLE_TRANSPORT_API_ALIAS: Record<string, Api> = {
-  "openai-completions": "o-openai-completions-transport",
-  "anthropic-messages": "o-anthropic-messages-transport",
-  "google-generative-ai": "o-google-generative-ai-transport",
+  "openai-completions": "aurotrone-openai-completions-transport",
+  "anthropic-messages": "aurotrone-anthropic-messages-transport",
+  "google-generative-ai": "aurotrone-google-generative-ai-transport",
 };
 
 type ProviderTransportStreamContext = {
@@ -222,7 +222,7 @@ export function resolvePromptCachePrewarmRefusal(
 
 export function resolveTransportAwareSimpleApi(api: Api): Api | undefined {
   if (OPENAI_RESPONSES_APIS.has(api)) {
-    const alias = `o-${api}-transport` as Api;
+    const alias = `aurotrone-${api}-transport` as Api;
     return OPENAI_RESPONSES_APIS.has(alias) ? alias : undefined;
   }
   return SIMPLE_TRANSPORT_API_ALIAS[api];
@@ -249,7 +249,7 @@ export function createTransportAwareStreamFnForModel(
 }
 
 export {
-  createSupportedTransportStreamFn as createOTransportStreamFnForModel,
+  createSupportedTransportStreamFn as createAurotroneTransportStreamFnForModel,
   createSupportedTransportStreamFn as createBoundaryAwareStreamFnForModel,
   createTransportAwareStreamFnForModel as buildTransportAwareSimpleStreamFn,
 };

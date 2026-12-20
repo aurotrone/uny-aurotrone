@@ -1,13 +1,13 @@
 import { Command } from "commander";
-import type { LiveTransportQaSuiteCommandOptions } from "o/plugin-sdk/qa-runner-runtime";
+import type { LiveTransportQaSuiteCommandOptions } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const runLiveTransportQaSuiteCommand = vi.hoisted(() =>
   vi.fn<(params: LiveTransportQaSuiteCommandOptions) => Promise<void>>(async () => {}),
 );
 
-vi.mock("o/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
   runLiveTransportQaSuiteCommand,
 }));
 

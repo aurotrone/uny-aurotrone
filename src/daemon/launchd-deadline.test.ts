@@ -19,7 +19,7 @@ it("rejects a hung bootout at the caller's shared deadline without starting reco
   state.files.set(
     resolveLaunchAgentPlistPath(env),
     createTestLaunchAgentPlist({
-      label: "ai.o.gateway",
+      label: "ai.aurotrone.gateway",
       programArguments: ["node", "gateway.js"],
     }),
   );
@@ -102,7 +102,7 @@ it.each([
     state.files.set(
       resolveLaunchAgentPlistPath(ENV),
       createTestLaunchAgentPlist({
-        label: "ai.o.gateway",
+        label: "ai.aurotrone.gateway",
         programArguments: ["node", "gateway", "--verbose"],
       }),
     );

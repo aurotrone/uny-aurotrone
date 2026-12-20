@@ -1,17 +1,17 @@
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
   loadOutboundMediaFromUrl,
   type OutboundMediaLoadOptions,
-} from "o/plugin-sdk/outbound-media";
-import { chunkMarkdownTextWithMode, type ChunkMode } from "o/plugin-sdk/reply-chunking";
+} from "aurotrone/plugin-sdk/outbound-media";
+import { chunkMarkdownTextWithMode, type ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
 import {
   resolveSendableOutboundReplyParts,
   type ReplyPayload,
-} from "o/plugin-sdk/reply-payload";
-import { retryAsync } from "o/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { isBlockedHostnameOrIp } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { MarkdownTableMode, MSTeamsReplyStyle } from "../runtime-api.js";
 import type { MSTeamsAccessTokenProvider } from "./attachments/types.js";
 import type { MSTeamsSdkCloudOptions } from "./cloud.js";

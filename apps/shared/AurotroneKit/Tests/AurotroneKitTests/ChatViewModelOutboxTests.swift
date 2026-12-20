@@ -1,18 +1,18 @@
 import Foundation
 import GRDB
 import Testing
-@testable import OChatUI
-@testable import OKit
+@testable import AurotroneChatUI
+@testable import AurotroneKit
 
 func makeOutboxStore() throws -> (
-    store: OChatSQLiteTranscriptCache,
-    databases: OClientDatabases,
+    store: AurotroneChatSQLiteTranscriptCache,
+    databases: AurotroneClientDatabases,
     directory: URL)
 {
     let directory = FileManager.default.temporaryDirectory
         .appendingPathComponent("chat-outbox-tests-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    let databases = try OClientDatabases(directoryURL: directory)
+    let databases = try AurotroneClientDatabases(directoryURL: directory)
     return (databases.store(gatewayID: "gw-test"), databases, directory)
 }
 
@@ -21,11 +21,11 @@ func outboxTestCommand(
     text: String,
     createdAt: Double,
     sessionKey: String = "main",
-    expectedSessionSettings: OChatSessionSettingsExpectation? = OChatSessionSettingsExpectation(
+    expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = AurotroneChatSessionSettingsExpectation(
         permissionMode: nil,
-        toolOverrides: nil)) -> OChatOutboxCommand
+        toolOverrides: nil)) -> AurotroneChatOutboxCommand
 {
-    OChatOutboxCommand(
+    AurotroneChatOutboxCommand(
         id: id,
         sessionKey: sessionKey,
         deliverySessionKey: "agent:main:\(sessionKey)",
@@ -40,7 +40,7 @@ func outboxTestCommand(
         lastError: nil)
 }
 
-private func userTexts(_ vm: OChatViewModel) async -> [String] {
+private func userTexts(_ vm: AurotroneChatViewModel) async -> [String] {
     await MainActor.run {
         vm.messages
             .filter { $0.role == "user" }
@@ -60,7 +60,7 @@ private func startupAdmissionRefusalFromWire() async throws -> GatewayResponseEr
             caps: [],
             commands: [],
             permissions: [:],
-            clientId: "o-ios-test",
+            clientId: "aurotrone-ios-test",
             clientMode: "ui",
             clientDisplayName: "Outbox Test",
             includeDeviceIdentity: false,
@@ -122,14 +122,14 @@ actor OutboxTransportState {
     /// A slow health answer that still honors the request timeout, like the gateway request does.
     var healthDelayMs: Int?
     var healthTimeoutsMs: [Int] = []
-    var activeRun: OChatInFlightRun?
+    var activeRun: AurotroneChatInFlightRun?
     var sessionListFails = false
     var historyRequestCount = 0
     var heldSendGate: DeleteGate?
     var sendGate: OutboxTestGate?
     var historyGate: OutboxTestGate?
     var routeLeaseGate: OutboxTestGate?
-    var collaborationLease: OChatCollaborationRouteLease?
+    var collaborationLease: AurotroneChatCollaborationRouteLease?
     var commandListGate: DeleteGate?
     let commandListStarted = DeleteGate()
     var sessionListGate: DeleteGate?
@@ -148,10 +148,10 @@ actor OutboxTransportState {
         self.resumeStateWaiters()
     }
 
-    func takeReceiptHistory(for ids: [String]) throws -> OChatHistoryPayload? {
+    func takeReceiptHistory(for ids: [String]) throws -> AurotroneChatHistoryPayload? {
         guard let fixture = self.historyForRequestedInput, ids.contains(fixture.id) else { return nil }
         self.historyForRequestedInput = nil
-        return try JSONDecoder().decode(OChatHistoryPayload.self, from: fixture.payload)
+        return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: fixture.payload)
     }
 
     func waitForState(_ condition: @escaping @Sendable (isolated OutboxTransportState) -> Bool) async {
@@ -190,10 +190,10 @@ actor OutboxTransportState {
     var historyRequestSessionKeys: [String] = []
     var historyRequestAgentIDs: [String?] = []
     var sentThinkingLevels: [String] = []
-    var sentQueueModes: [OChatQueueMode?] = []
+    var sentQueueModes: [AurotroneChatQueueMode?] = []
     var sentReplyToIds: [String?] = []
     var sentAttachmentFileNames: [[String]] = []
-    var sentSessionSettings: [OChatSessionSettingsExpectation?] = []
+    var sentSessionSettings: [AurotroneChatSessionSettingsExpectation?] = []
 
     init(healthy: Bool, sendFails: Bool) {
         self.healthy = healthy
@@ -219,8 +219,8 @@ actor OutboxTransportState {
         message: String,
         idempotencyKey: String,
         thinking: String,
-        expectedSessionSettings: OChatSessionSettingsExpectation? = nil,
-        queueMode: OChatQueueMode? = nil,
+        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
+        queueMode: AurotroneChatQueueMode? = nil,
         replyToId: String? = nil)
     {
         self.sentReplyToIds.append(replyToId)
@@ -238,26 +238,26 @@ actor OutboxTransportState {
 /// Scripted transport for offline-outbox flows: health is switchable, sends
 /// can be forced to fail, and history synthesizes the durable user rows for
 /// every accepted send (what the gateway would persist).
-final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
+final class OutboxTestTransport: @unchecked Sendable, AurotroneChatTransport {
     let state: OutboxTransportState
-    private let sessions: [OChatSessionEntry]
+    private let sessions: [AurotroneChatSessionEntry]
     private let supportsSlashCommands: Bool
     private let requiresRoutingContract: Bool
     private let routeUnavailableReason: String?
     private let supportsSessionSettingsCAS: Bool
-    private let composerCapabilityCatalog: OChatComposerCapabilityCatalog?
+    private let composerCapabilityCatalog: AurotroneChatComposerCapabilityCatalog?
     private let sessionSettingsPatchHook: (@Sendable () async throws -> Void)?
-    private let stream: AsyncStream<OChatTransportEvent>
-    private let continuation: AsyncStream<OChatTransportEvent>.Continuation
+    private let stream: AsyncStream<AurotroneChatTransportEvent>
+    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
 
     init(
         healthy: Bool,
         sendFails: Bool = false,
-        sessions: [OChatSessionEntry] = [],
+        sessions: [AurotroneChatSessionEntry] = [],
         supportsSlashCommands: Bool = false,
         requiresRoutingContract: Bool = true,
         supportsSessionSettingsCAS: Bool = true,
-        composerCapabilityCatalog: OChatComposerCapabilityCatalog? = nil,
+        composerCapabilityCatalog: AurotroneChatComposerCapabilityCatalog? = nil,
         sessionSettingsPatchHook: (@Sendable () async throws -> Void)? = nil,
         routeUnavailableReason: String? = nil)
     {
@@ -269,7 +269,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         self.composerCapabilityCatalog = composerCapabilityCatalog
         self.sessionSettingsPatchHook = sessionSettingsPatchHook
         self.routeUnavailableReason = routeUnavailableReason
-        var cont: AsyncStream<OChatTransportEvent>.Continuation!
+        var cont: AsyncStream<AurotroneChatTransportEvent>.Continuation!
         self.stream = AsyncStream { c in cont = c }
         self.continuation = cont
     }
@@ -279,30 +279,30 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         self.continuation.yield(.health(ok: true))
     }
 
-    func emit(_ event: OChatTransportEvent) {
+    func emit(_ event: AurotroneChatTransportEvent) {
         self.continuation.yield(event)
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         try await self.requestHistory(sessionKey: sessionKey, agentID: nil, expectedRoute: nil)
     }
 
     func requestHistory(
         sessionKey: String,
         cursor: String?,
-        inputRunIDs: [String]) async throws -> OChatHistoryPayload
+        inputRunIDs: [String]) async throws -> AurotroneChatHistoryPayload
     {
         if let history = try await self.state.takeReceiptHistory(for: inputRunIDs) { return history }
         if let cursor { return try await self.requestHistory(sessionKey: sessionKey, cursor: cursor) }
         return try await self.requestHistory(sessionKey: sessionKey)
     }
 
-    func requestHistory(sessionKey: String, cursor: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String, cursor: String) async throws -> AurotroneChatHistoryPayload {
         guard await self.state.historyDeltaCursor == cursor else {
             return try await self.requestHistory(sessionKey: sessionKey)
         }
         guard await self.state.healthy, await !self.state.historyFails else { throw OutboxSendError() }
-        return OChatHistoryPayload(
+        return AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "sess-live",
             messages: [],
@@ -327,15 +327,15 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
     func loadComposerCapabilityCatalog(
         sessionKey _: String,
         agentID _: String?,
-        isLocalDraft _: Bool) async -> OChatComposerCapabilityCatalog
+        isLocalDraft _: Bool) async -> AurotroneChatComposerCapabilityCatalog
     {
-        self.composerCapabilityCatalog ?? OChatComposerCapabilityCatalog()
+        self.composerCapabilityCatalog ?? AurotroneChatComposerCapabilityCatalog()
     }
 
     func patchSessionSettings(
         sessionKey: String,
         agentID _: String?,
-        patch: OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
     {
         try await self.sessionSettingsPatchHook?()
         if let model = patch.model {
@@ -348,20 +348,20 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         self.requiresRoutingContract
     }
 
-    func listCommands(sessionKey _: String) async throws -> [OChatCommandChoice] {
+    func listCommands(sessionKey _: String) async throws -> [AurotroneChatCommandChoice] {
         await self.state.awaitCommandListGate()
         return []
     }
 
     func listSessionBranches(
         sessionKey _: String,
-        agentID _: String?) async throws -> OChatSessionBranchesResponse
+        agentID _: String?) async throws -> AurotroneChatSessionBranchesResponse
     {
         await self.state.branchListGate?.wait()
         switch await self.state.recordBranchListing() {
         case .unsupportedTransport:
             throw NSError(
-                domain: "OChatTransport",
+                domain: "AurotroneChatTransport",
                 code: 0,
                 userInfo: [NSLocalizedDescriptionKey: "sessions.branches.list not supported by this transport"])
         case .legacyAdminScopeRejection:
@@ -388,7 +388,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
     private func requestHistory(
         sessionKey: String,
         agentID: String?,
-        expectedRoute: Int?) async throws -> OChatHistoryPayload
+        expectedRoute: Int?) async throws -> AurotroneChatHistoryPayload
     {
         await self.state.recordHistoryRequest(sessionKey: sessionKey, agentID: agentID)
         await self.state.historyGate?.wait()
@@ -398,7 +398,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         guard await self.state.healthy, await !self.state.historyFails else { throw OutboxSendError() }
         if let stale = await state.staleHistoryRows {
             // Gateway lag: the snapshot predates the just-acked send.
-            return await OChatHistoryPayload(
+            return await AurotroneChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "sess-live",
                 messages: stale,
@@ -420,16 +420,16 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
                 "role": "user",
                 "content": [["type": "text", "text": index < texts.count ? texts[index] : ""]],
                 "timestamp": Double(1000 + index),
-                "__o": ["idempotencyKey": "\(key):user"],
+                "__aurotrone": ["idempotencyKey": "\(key):user"],
             ] as [String: Any])
         }
         let activeRun = await state.activeRun
-        return OChatHistoryPayload(
+        return AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "sess-live",
             messages: durableUserRows,
             thinkingLevel: "off",
-            sessionInfo: activeRun.map { OChatSessionInfo(hasActiveRun: true, activeRunIds: [$0.runId]) },
+            sessionInfo: activeRun.map { AurotroneChatSessionInfo(hasActiveRun: true, activeRunIds: [$0.runId]) },
             inFlightRun: activeRun)
     }
 
@@ -438,7 +438,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
@@ -456,13 +456,13 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        expectedSessionSettings: OChatSessionSettingsExpectation?,
-        queueMode: OChatQueueMode? = nil,
+        expectedSessionSettings: AurotroneChatSessionSettingsExpectation?,
+        queueMode: AurotroneChatQueueMode? = nil,
         replyToId: String? = nil,
-        expectedRoute: Int?) async throws -> OChatSendResponse
+        expectedRoute: Int?) async throws -> AurotroneChatSendResponse
     {
         if let expectedRoute, await state.routeGeneration != expectedRoute {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         await self.state.sendGate?.wait()
         if let gate = await state.heldSendGate {
@@ -472,7 +472,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
             await gate.wait()
         }
         if let expectedRoute, await state.routeGeneration != expectedRoute {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         if await self.state.socketLossesRemaining > 0 {
             await self.state.update {
@@ -509,7 +509,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
                 code: "INVALID_REQUEST",
                 message: "session routing changed; review and retry",
                 details: [
-                    "reason": AnyCodable(OChatSessionRoutingContract.changedErrorReason),
+                    "reason": AnyCodable(AurotroneChatSessionRoutingContract.changedErrorReason),
                 ])
         }
         if await self.state.sendSettingsChanged {
@@ -517,11 +517,11 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
                 method: "chat.send",
                 code: "INVALID_REQUEST",
                 message: "session settings changed; review and retry",
-                details: ["reason": AnyCodable(OChatSessionSettingsContract.changedErrorReason)])
+                details: ["reason": AnyCodable(AurotroneChatSessionSettingsContract.changedErrorReason)])
         }
         if await self.state.sendRejects {
             // Gateway responded but refused to start the run.
-            return OChatSendResponse(runId: idempotencyKey, status: "error")
+            return AurotroneChatSendResponse(runId: idempotencyKey, status: "error")
         }
         await self.state.recordSend(
             sessionKey: sessionKey,
@@ -535,21 +535,21 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         if await self.state.sendFailsAfterRecording {
             throw OutboxSendError()
         }
-        return OChatSendResponse(runId: idempotencyKey, status: "accepted")
+        return AurotroneChatSendResponse(runId: idempotencyKey, status: "accepted")
     }
 
-    func acquireCollaborationRouteLease() async -> OChatCollaborationRouteLease? {
+    func acquireCollaborationRouteLease() async -> AurotroneChatCollaborationRouteLease? {
         await self.state.collaborationLease
     }
 
-    func acquireOutboxRouteLease() async -> OChatTransportRouteLeaseResult {
+    func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult {
         await self.state.routeLeaseGate?.wait()
         if let routeUnavailableReason {
             return .unavailable(reason: routeUnavailableReason)
         }
         if !self.requiresRoutingContract {
             let transport = self
-            return .available(OChatTransportRouteLease(
+            return .available(AurotroneChatTransportRouteLease(
                 sendTargetedMessage: { sessionKey, target, message, thinking, idempotencyKey, attachments in
                     try await transport.sendMessage(
                         sessionKey: sessionKey,
@@ -566,7 +566,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         let expectedRoute = await state.routeGeneration
         let routingContract = await state.sessionRoutingContract
         let transport = self
-        return await .available(OChatTransportRouteLease(
+        return await .available(AurotroneChatTransportRouteLease(
             sendTargetedMessage: {
                 sessionKey, target, message, thinking, idempotencyKey, attachments in
                 await transport.state.update { $0.sentAttachmentFileNames.append(attachments.map(\.fileName)) }
@@ -619,11 +619,11 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         await self.state.awaitSessionListGate()
         guard await !self.state.sessionListFails else { throw OutboxSendError() }
-        return OChatSessionsListResponse(
+        return AurotroneChatSessionsListResponse(
             ts: nil,
             path: nil,
             count: self.sessions.count,
@@ -640,7 +640,7 @@ final class OutboxTestTransport: @unchecked Sendable, OChatTransport {
         return await self.state.healthy
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 }
@@ -649,9 +649,9 @@ func outboxSessionEntry(
     key: String,
     thinkingLevels: [String],
     sessionID: String? = nil,
-    permissionMode: OChatPermissionMode? = nil) -> OChatSessionEntry
+    permissionMode: AurotroneChatPermissionMode? = nil) -> AurotroneChatSessionEntry
 {
-    OChatSessionEntry(
+    AurotroneChatSessionEntry(
         key: key,
         kind: nil,
         displayName: nil,
@@ -671,21 +671,21 @@ func outboxSessionEntry(
         modelProvider: nil,
         model: nil,
         contextTokens: nil,
-        thinkingLevels: thinkingLevels.map { OChatThinkingLevelOption(id: $0, label: $0) },
+        thinkingLevels: thinkingLevels.map { AurotroneChatThinkingLevelOption(id: $0, label: $0) },
         permissionMode: permissionMode)
 }
 
 func makeOutboxViewModel(
     transport: OutboxTestTransport,
-    outbox: any OChatCommandOutbox,
-    transcriptCache: (any OChatTranscriptCache)? = nil,
+    outbox: any AurotroneChatCommandOutbox,
+    transcriptCache: (any AurotroneChatTranscriptCache)? = nil,
     retryDelaysMs: [UInt64] = [1, 1],
     sessionKey: String = "main",
     activeAgentID: String? = "main",
-    sessionRoutingContract: String? = "per-sender|main|main") async -> OChatViewModel
+    sessionRoutingContract: String? = "per-sender|main|main") async -> AurotroneChatViewModel
 {
     await MainActor.run {
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             activeAgentId: activeAgentID,
@@ -700,7 +700,7 @@ func makeOutboxViewModel(
     }
 }
 
-private func sendWhileOffline(_ vm: OChatViewModel, text: String) async throws {
+private func sendWhileOffline(_ vm: AurotroneChatViewModel, text: String) async throws {
     await MainActor.run {
         vm.input = text
         vm.send()
@@ -714,16 +714,16 @@ private func sendWhileOffline(_ vm: OChatViewModel, text: String) async throws {
 }
 
 /// Protocol delegation plus switches makes race windows deterministic without copying the store contract.
-actor ScriptedOutbox: OChatCommandOutbox {
+actor ScriptedOutbox: AurotroneChatCommandOutbox {
     enum Forwarding { case full, minimal, holdingCancellation }
 
-    private nonisolated let base: OChatSQLiteTranscriptCache
+    private nonisolated let base: AurotroneChatSQLiteTranscriptCache
     private let forwarding: Forwarding
     private let parkingHook: (@Sendable () async -> Void)?
     private var loadDelayNanoseconds: UInt64 = 0
     private var enqueueRelease: DeleteGate?
     private var recoveryAvailable = true
-    private var terminalWriteResult: OChatOutboxUpdateResult = .updated
+    private var terminalWriteResult: AurotroneChatOutboxUpdateResult = .updated
     private var terminalWriteGate: OutboxTestGate?
     private var parkingAvailable = true
     private var captured = DeleteGate()
@@ -737,7 +737,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
     private let cancellationRelease = DeleteGate()
 
     init(
-        base: OChatSQLiteTranscriptCache,
+        base: AurotroneChatSQLiteTranscriptCache,
         forwarding: Forwarding = .full,
         parkingHook: (@Sendable () async -> Void)? = nil)
     {
@@ -746,7 +746,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
         self.parkingHook = parkingHook
     }
 
-    nonisolated func changes() -> AsyncStream<OChatOutboxChange> {
+    nonisolated func changes() -> AsyncStream<AurotroneChatOutboxChange> {
         self.base.changes()
     }
 
@@ -762,7 +762,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
         self.terminalWriteResult = available ? .updated : .unavailable
     }
 
-    func setTerminalWriteResult(_ result: OChatOutboxUpdateResult) {
+    func setTerminalWriteResult(_ result: AurotroneChatOutboxUpdateResult) {
         self.terminalWriteResult = result
     }
 
@@ -823,7 +823,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
         await self.cancellationRelease.open()
     }
 
-    func enqueueCommand(_ command: OChatOutboxCommand) async -> Bool {
+    func enqueueCommand(_ command: AurotroneChatOutboxCommand) async -> Bool {
         if let enqueueRelease {
             await self.enqueueStarted.open()
             await enqueueRelease.wait()
@@ -831,21 +831,21 @@ actor ScriptedOutbox: OChatCommandOutbox {
         return await self.base.enqueueCommand(command)
     }
 
-    func loadCommands() async -> [OChatOutboxCommand] {
+    func loadCommands() async -> [AurotroneChatOutboxCommand] {
         await self.delayLoad()
         let commands = await base.loadCommands()
         await self.finishHeldLoad()
         return commands
     }
 
-    func loadCommandsIfAvailable() async -> [OChatOutboxCommand]? {
+    func loadCommandsIfAvailable() async -> [AurotroneChatOutboxCommand]? {
         await self.delayLoad()
         guard let commands = await base.loadCommandsIfAvailable() else { return nil }
         await self.finishHeldLoad()
         return commands
     }
 
-    func loadCommandStatusesIfAvailable() async -> [(id: String, status: OChatOutboxCommand.Status)]? {
+    func loadCommandStatusesIfAvailable() async -> [(id: String, status: AurotroneChatOutboxCommand.Status)]? {
         await self.base.loadCommandStatusesIfAvailable()
     }
 
@@ -869,7 +869,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
         return await self.base.recoverInterruptedSends()
     }
 
-    func claimNextCommand() async -> OChatOutboxCommand? {
+    func claimNextCommand() async -> AurotroneChatOutboxCommand? {
         await self.base.claimNextCommand()
     }
 
@@ -877,7 +877,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
         id: String,
         attemptVersion: Int,
         retryCount: Int,
-        lastError: String?) async -> OChatOutboxUpdateResult
+        lastError: String?) async -> AurotroneChatOutboxUpdateResult
     {
         await self.base.markCommandQueued(
             id: id,
@@ -886,14 +886,14 @@ actor ScriptedOutbox: OChatCommandOutbox {
             lastError: lastError)
     }
 
-    func markCommandAwaitingConfirmation(id: String, attemptVersion: Int) async -> OChatOutboxUpdateResult {
+    func markCommandAwaitingConfirmation(id: String, attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult {
         await self.base.markCommandAwaitingConfirmation(id: id, attemptVersion: attemptVersion)
     }
 
     func markCommandFailedIfPresent(
         id: String, attemptVersion: Int,
         retryCount: Int,
-        lastError: String?) async -> OChatOutboxUpdateResult
+        lastError: String?) async -> AurotroneChatOutboxUpdateResult
     {
         await self.terminalWriteGate?.wait()
         switch self.terminalWriteResult {
@@ -923,7 +923,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
     }
 
     func parkQueuedCommands(
-        in scope: OChatOutboxScope,
+        in scope: AurotroneChatOutboxScope,
         lastError: String) async -> Bool
     {
         await self.parkingHook?()
@@ -933,12 +933,12 @@ actor ScriptedOutbox: OChatCommandOutbox {
 
     func markCommandRetriedIfPresent(
         id: String,
-        expectation: OChatOutboxRetryExpectation,
+        expectation: AurotroneChatOutboxRetryExpectation,
         agentID: String?,
         deliverySessionKey: String,
         routingContract: String,
-        expectedSessionSettings: OChatSessionSettingsExpectation,
-        replacementID: String?) async -> OChatOutboxUpdateResult
+        expectedSessionSettings: AurotroneChatSessionSettingsExpectation,
+        replacementID: String?) async -> AurotroneChatOutboxUpdateResult
     {
         await self.base.markCommandRetriedIfPresent(
             id: id,
@@ -950,7 +950,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
             replacementID: replacementID)
     }
 
-    func cancelCommand(id: String) async -> OChatOutboxUpdateResult {
+    func cancelCommand(id: String) async -> AurotroneChatOutboxUpdateResult {
         let result = await base.cancelCommand(id: id)
         if self.forwarding == .holdingCancellation {
             await self.canceled.open()
@@ -959,34 +959,34 @@ actor ScriptedOutbox: OChatCommandOutbox {
         return result
     }
 
-    func confirmCommand(id: String, attemptVersion: Int) async -> OChatOutboxUpdateResult {
+    func confirmCommand(id: String, attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult {
         let result = await self.base.confirmCommand(id: id, attemptVersion: attemptVersion)
         await self.confirmed.open()
         return result
     }
 
-    func branchState(for scope: OChatOutboxScope) async -> OChatOutboxBranchState? {
+    func branchState(for scope: AurotroneChatOutboxScope) async -> AurotroneChatOutboxBranchState? {
         guard self.forwarding == .full else { return nil }
         return await self.base.branchState(for: scope)
     }
 
-    func beginBranchSwitch(_ scope: OChatOutboxScope) async -> Bool {
+    func beginBranchSwitch(_ scope: AurotroneChatOutboxScope) async -> Bool {
         guard self.forwarding == .full else { return false }
         return await self.base.beginBranchSwitch(scope)
     }
 
-    func cancelBranchSwitch(_ scope: OChatOutboxScope) async -> Bool {
+    func cancelBranchSwitch(_ scope: AurotroneChatOutboxScope) async -> Bool {
         guard self.forwarding == .full else { return false }
         return await self.base.cancelBranchSwitch(scope)
     }
 
     func reconcileBranchScope(
-        _ scope: OChatOutboxScope,
-        previousState: OChatOutboxBranchState,
+        _ scope: AurotroneChatOutboxScope,
+        previousState: AurotroneChatOutboxBranchState,
         activeLeafEntryID: String?,
         branchLeafEntryIDs: Set<String>,
         activeTranscriptEntryIDs: Set<String>,
-        lastError: String) async -> [OChatOutboxCommand]?
+        lastError: String) async -> [AurotroneChatOutboxCommand]?
     {
         guard self.forwarding == .full else { return nil }
         return await self.base.reconcileBranchScope(
@@ -997,9 +997,9 @@ actor ScriptedOutbox: OChatCommandOutbox {
     }
 
     func confirmBranchChange(
-        _ scope: OChatOutboxScope,
+        _ scope: AurotroneChatOutboxScope,
         activeLeafEntryID: String,
-        lastError: String) async -> [OChatOutboxCommand]?
+        lastError: String) async -> [AurotroneChatOutboxCommand]?
     {
         guard self.forwarding == .full else { return nil }
         return await self.base.confirmBranchChange(
@@ -1011,7 +1011,7 @@ actor ScriptedOutbox: OChatCommandOutbox {
     func updateLastActiveLeafEntryID(
         _ leafEntryID: String,
         expectedEpoch: Int,
-        for scope: OChatOutboxScope) async -> Bool
+        for scope: AurotroneChatOutboxScope) async -> Bool
     {
         guard self.forwarding == .full else { return false }
         return await self.base.updateLastActiveLeafEntryID(
@@ -1049,7 +1049,7 @@ struct ChatViewModelBusySendTests {
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         // The saved override differs from the effective value: only the Gateway
         // projection knows which action a normal tap will actually use.
-        let queueSession = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        let queueSession = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"agent:main:main","queueMode":"steer","effectiveQueueMode":"followup"}"#.utf8))
         let transport = OutboxTestTransport(healthy: true, sessions: [queueSession])
         let vm = await makeOutboxViewModel(transport: transport, outbox: store)
@@ -1089,15 +1089,15 @@ struct ChatViewModelBusySendTests {
         await vm.bootstrapTask?.value
         await waitForObservedState { vm.hasRestoredOutboxMessages }
 
-        let tool = OAgentEventPayload(
+        let tool = AurotroneAgentEventPayload(
             runId: "run-active",
             seq: 1,
             stream: "tool",
             ts: 1000,
             data: ["phase": AnyCodable("start"), "name": AnyCodable("lookup"), "toolCallId": AnyCodable("tool-1")])
-        let activeRun = OChatInFlightRun(runId: "run-active", text: "Working", events: [tool])
+        let activeRun = AurotroneChatInFlightRun(runId: "run-active", text: "Working", events: [tool])
         await transport.state.update { $0.activeRun = activeRun }
-        vm.handleTransportEvent(.chat(OChatEventPayload(
+        vm.handleTransportEvent(.chat(AurotroneChatEventPayload(
             runId: "run-active",
             sessionKey: "main",
             state: "delta",
@@ -1138,7 +1138,7 @@ struct ChatViewModelBusySendTests {
         // A steering input can finish independently of the run consuming it.
         // Its terminal event must leave that run's live presentation intact.
         let followupID = try #require(await transport.state.sentIdempotencyKeys.first)
-        await vm.handleTransportEvent(.chat(OChatEventPayload(
+        await vm.handleTransportEvent(.chat(AurotroneChatEventPayload(
             runId: followupID,
             sessionKey: "main",
             state: "final",
@@ -1150,11 +1150,11 @@ struct ChatViewModelBusySendTests {
     }
 
     @Test(
-        arguments: [OChatQueueMode.steer, .followup],
+        arguments: [AurotroneChatQueueMode.steer, .followup],
         ["explicit", "preference", "override"])
     @MainActor
     func `send mode survives reopening and explicit choices override the host preference`(
-        mode: OChatQueueMode,
+        mode: AurotroneChatQueueMode,
         source: String) async throws
     {
         let (store, _, databaseDirectory) = try makeOutboxStore()
@@ -1169,7 +1169,7 @@ struct ChatViewModelBusySendTests {
             vm.hasActiveSessionRunWithoutChatSnapshot = true
             vm.defaultFollowUpMode = source == "preference" ? mode : (mode == .steer ? .followup : .steer)
         }
-        let explicitMode: OChatQueueMode? = source == "preference" ? nil : mode
+        let explicitMode: AurotroneChatQueueMode? = source == "preference" ? nil : mode
         let send = try #require(vm.send(queueMode: explicitMode))
         #expect(vm.send(queueMode: explicitMode) == nil)
         await send.value
@@ -1202,10 +1202,10 @@ struct ChatViewModelBusySendTests {
         #expect(await store.loadCommands().isEmpty)
     }
 
-    @Test(arguments: [OChatQueueMode.steer, .followup])
+    @Test(arguments: [AurotroneChatQueueMode.steer, .followup])
     @MainActor
     func `unsupported transport parks explicit intent without sending it as default`(
-        mode: OChatQueueMode) async throws
+        mode: AurotroneChatQueueMode) async throws
     {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
@@ -1228,7 +1228,7 @@ struct ChatViewModelBusySendTests {
         let command = try #require(await store.loadCommands().first)
         #expect(command.status == .failed)
         #expect(command.queueMode == mode)
-        #expect(command.lastError == OChatQueueModeUnsupportedError().localizedDescription)
+        #expect(command.lastError == AurotroneChatQueueModeUnsupportedError().localizedDescription)
         #expect(await transport.state.sentMessages.isEmpty)
     }
 
@@ -1274,13 +1274,13 @@ struct ChatViewModelBusySendTests {
     /// A photo sent while a reply runs goes out behind it, or steers it, like text: the outbox keeps
     /// its bytes and its mode, and the Gateway gets both.
     @Test(arguments: [
-        (OChatQueueMode?.none, "look at this"),
+        (AurotroneChatQueueMode?.none, "look at this"),
         (.followup, ""),
         (.steer, "use this one instead"),
     ])
     @MainActor
     func `busy attachment drafts go out with their queue mode`(
-        mode: OChatQueueMode?,
+        mode: AurotroneChatQueueMode?,
         text: String) async throws
     {
         let (store, _, databaseDirectory) = try makeOutboxStore()
@@ -1293,7 +1293,7 @@ struct ChatViewModelBusySendTests {
         vm.hasActiveSessionRunWithoutChatSnapshot = true
         vm.defaultFollowUpMode = .followup
         vm.input = text
-        vm.attachments = [OPendingAttachment(
+        vm.attachments = [AurotronePendingAttachment(
             url: nil,
             data: Data([1, 2, 3]),
             fileName: "photo.jpg",
@@ -1359,7 +1359,7 @@ struct ChatViewModelBusySendTests {
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4////GQAJ+wP/2hN8NwAAAABJRU5ErkJggg=="))
         let limit = GatewayAttachmentLimits.legacyClientFallback.maxImageBytes
         if oversized { image.append(Data(count: limit)) }
-        let attachment = OPendingAttachment(
+        let attachment = AurotronePendingAttachment(
             url: nil,
             data: image,
             fileName: "second.png",
@@ -1432,7 +1432,7 @@ struct ChatViewModelOutboxTests {
         #expect(commands.map(\.sessionKey) == ["main"])
         #expect(commands.map(\.deliverySessionKey) == ["agent:main:main"])
         #expect(commands.map(\.expectedSessionSettings) == [
-            OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
         ])
 
         // The visible row carries the queued state and the draft was cleared.
@@ -1472,7 +1472,7 @@ struct ChatViewModelOutboxTests {
     @Test func `unsupported gateway keeps queued work and surfaces upgrade action`() async throws {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
-        let message = OChatTransportUpgradeMessage.routingContract
+        let message = AurotroneChatTransportUpgradeMessage.routingContract
         let transport = OutboxTestTransport(
             healthy: false,
             routeUnavailableReason: message)
@@ -1617,23 +1617,23 @@ struct ChatViewModelOutboxTests {
     }
 
     @Test @MainActor func `branch listing unsupported matcher rejects scope denials and accepts definitive absence`() {
-        #expect(!OChatViewModel.branchListingIsUnsupported(GatewayResponseError(
+        #expect(!AurotroneChatViewModel.branchListingIsUnsupported(GatewayResponseError(
             method: "sessions.branches.list",
             code: "INVALID_REQUEST",
             message: "missing scope: operator.admin",
             details: nil)))
-        #expect(OChatViewModel.branchListingIsUnsupported(GatewayResponseError(
+        #expect(AurotroneChatViewModel.branchListingIsUnsupported(GatewayResponseError(
             method: "sessions.branches.list",
             code: "INVALID_REQUEST",
             message: "unknown method: sessions.branches.list",
             details: nil)))
-        #expect(OChatViewModel.branchListingIsUnsupported(GatewayResponseError(
+        #expect(AurotroneChatViewModel.branchListingIsUnsupported(GatewayResponseError(
             method: "sessions.branches.list",
             code: "UNSUPPORTED",
             message: "sessions.branches.list is unsupported on this gateway",
             details: nil)))
-        #expect(OChatViewModel.branchListingIsUnsupported(
-            OChatViewModel.BranchListingUnadvertisedError()))
+        #expect(AurotroneChatViewModel.branchListingIsUnsupported(
+            AurotroneChatViewModel.BranchListingUnadvertisedError()))
     }
 
     @Test func `explicit unsupported reply on a pre-catalog gateway still releases queued send`() async throws {
@@ -1680,7 +1680,7 @@ struct ChatViewModelOutboxTests {
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         let transport = OutboxTestTransport(
             healthy: true,
-            routeUnavailableReason: OChatTransportUpgradeMessage.routingContract)
+            routeUnavailableReason: AurotroneChatTransportUpgradeMessage.routingContract)
         let vm = await makeOutboxViewModel(transport: transport, outbox: store)
 
         await MainActor.run { vm.load() }
@@ -1692,7 +1692,7 @@ struct ChatViewModelOutboxTests {
 
         var parked = outboxTestCommand(id: "c-parked", text: "review me", createdAt: 1)
         parked.status = .failed
-        parked.lastError = OChatSQLiteTranscriptCache.outboxChangedTargetError
+        parked.lastError = AurotroneChatSQLiteTranscriptCache.outboxChangedTargetError
         #expect(await store.enqueueCommand(parked))
         let parkedVM = await makeOutboxViewModel(transport: transport, outbox: store)
         await MainActor.run { parkedVM.load() }
@@ -1819,12 +1819,12 @@ struct ChatViewModelOutboxTests {
         #expect(await store.updateLastActiveLeafEntryID(
             "leaf-new",
             expectedEpoch: 0,
-            for: OChatOutboxScope(sessionKey: "main", agentID: "main")))
+            for: AurotroneChatOutboxScope(sessionKey: "main", agentID: "main")))
         #expect(await store.updateLastActiveLeafEntryID(
             "leaf-new",
             expectedEpoch: 0,
-            for: OChatOutboxScope(sessionKey: "main", agentID: nil)))
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+            for: AurotroneChatOutboxScope(sessionKey: "main", agentID: nil)))
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "alpha-ultra",
             sessionKey: "main",
             deliverySessionKey: "agent:alpha:main",
@@ -1832,7 +1832,7 @@ struct ChatViewModelOutboxTests {
             agentID: "alpha",
             text: "use canonical Luna metadata",
             thinking: "ultra",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             createdAt: Date().timeIntervalSince1970,
             status: .queued,
             retryCount: 0,
@@ -1985,7 +1985,7 @@ struct ChatViewModelOutboxTests {
         try await finishOutboxFlush(newView, at: terminalGate)
         #expect(await store.loadCommands().map(\.status) == [.failed])
         #expect(await store.loadCommands().first?.lastError ==
-            OChatSQLiteTranscriptCache.outboxChangedTargetError)
+            AurotroneChatSQLiteTranscriptCache.outboxChangedTargetError)
         #expect(await newTransport.state.sentMessages.isEmpty)
         #expect(await MainActor.run {
             newView.messages.contains { newView.outboxState(for: $0.id)?.isFailed == true }
@@ -2020,7 +2020,7 @@ struct ChatViewModelOutboxTests {
         try await finishOutboxFlush(vm, at: sendGate)
         #expect(await store.loadCommands().first?.status == .failed)
         let command = try #require(await store.loadCommands().first)
-        #expect(command.lastError == OChatSQLiteTranscriptCache.outboxChangedTargetError)
+        #expect(command.lastError == AurotroneChatSQLiteTranscriptCache.outboxChangedTargetError)
         #expect(command.retryCount == 0)
         #expect(await transport.state.sentMessages.isEmpty)
     }
@@ -2028,7 +2028,7 @@ struct ChatViewModelOutboxTests {
     @Test func `failed alias row remains reachable after owner change`() async throws {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "c-old-failure",
             sessionKey: "main",
             deliverySessionKey: "agent:agent-a:main",
@@ -2036,11 +2036,11 @@ struct ChatViewModelOutboxTests {
             agentID: "agent-a",
             text: "review old failure",
             thinking: "off",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             createdAt: Date().timeIntervalSince1970,
             status: .failed,
             retryCount: 1,
-            lastError: OChatSQLiteTranscriptCache.outboxExpiredError)))
+            lastError: AurotroneChatSQLiteTranscriptCache.outboxExpiredError)))
         let transport = OutboxTestTransport(healthy: false)
         let vm = await makeOutboxViewModel(
             transport: transport,
@@ -2061,16 +2061,16 @@ struct ChatViewModelOutboxTests {
     @Test func `ownerless global retry stays failed without a selected agent`() async throws {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "c-ownerless",
             sessionKey: "global",
             text: "choose my owner",
             thinking: "off",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             createdAt: Date().timeIntervalSince1970,
             status: .failed,
             retryCount: 0,
-            lastError: OChatSQLiteTranscriptCache.outboxUnknownTargetError)))
+            lastError: AurotroneChatSQLiteTranscriptCache.outboxUnknownTargetError)))
         let transport = OutboxTestTransport(healthy: false)
         let vm = await makeOutboxViewModel(
             transport: transport,
@@ -2201,7 +2201,7 @@ struct ChatViewModelOutboxTests {
         // delivered through the session-scoped external-run final branch.
         transport.emit(
             .chat(
-                OChatEventPayload(
+                AurotroneChatEventPayload(
                     runId: runId,
                     sessionKey: "main",
                     state: "final",
@@ -2302,9 +2302,9 @@ struct ChatViewModelOutboxTests {
         await MainActor.run { vm.load() }
         try await waitForOutboxState { vm.hasRestoredOutboxMessages }
         #expect(await MainActor.run { vm.messages.contains { vm.outboxState(for: $0.id) == .queued } })
-        let canonicalMessage = OChatMessage(
+        let canonicalMessage = AurotroneChatMessage(
             role: "user",
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "text",
                 text: "delivered already",
                 mimeType: nil,
@@ -2403,7 +2403,7 @@ struct ChatViewModelOutboxTests {
         }
         #expect(await store.loadCommands().map(\.status) == [.failed])
         let failed = try #require(await store.loadCommands().first)
-        #expect(failed.retryCount == OChatViewModel.maxOutboxSendAttempts)
+        #expect(failed.retryCount == AurotroneChatViewModel.maxOutboxSendAttempts)
         #expect(failed.lastError != nil)
         #expect(await MainActor.run {
             vm.messages.contains { vm.outboxState(for: $0.id)?.isFailed == true }
@@ -2432,21 +2432,21 @@ struct ChatViewModelOutboxTests {
         #expect(await store.updateLastActiveLeafEntryID(
             "leaf-new",
             expectedEpoch: 0,
-            for: OChatOutboxScope(sessionKey: "main", agentID: "main")))
+            for: AurotroneChatOutboxScope(sessionKey: "main", agentID: "main")))
         #expect(await store.updateLastActiveLeafEntryID(
             "leaf-new",
             expectedEpoch: 0,
-            for: OChatOutboxScope(sessionKey: "main", agentID: nil)))
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+            for: AurotroneChatOutboxScope(sessionKey: "main", agentID: nil)))
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "c-terminal-write",
             sessionKey: "main",
             routingContract: "per-sender|main|main",
             text: "do not skip me",
             thinking: "off",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             createdAt: Date().timeIntervalSince1970,
             status: .queued,
-            retryCount: OChatViewModel.maxOutboxSendAttempts - 1,
+            retryCount: AurotroneChatViewModel.maxOutboxSendAttempts - 1,
             lastError: "rejected")))
         let outbox = ScriptedOutbox(base: store)
         await outbox.setTerminalWritesAvailable(false)
@@ -2488,7 +2488,7 @@ struct ChatViewModelOutboxTests {
         await vm.outboxFlushTask?.value
         #expect(await store.loadCommands().map(\.status) == [.failed])
         let failed = try #require(await store.loadCommands().first)
-        #expect(failed.retryCount == OChatViewModel.maxOutboxSendAttempts)
+        #expect(failed.retryCount == AurotroneChatViewModel.maxOutboxSendAttempts)
         #expect(await transport.state.sentIdempotencyKeys.isEmpty)
     }
 
@@ -2607,9 +2607,9 @@ struct ChatViewModelOutboxTests {
     func `editing a suggestion preserves the active draft after the receipt`(switchChat: Bool) async throws {
         let transport = OutboxTestTransport(healthy: true)
         let gate = OutboxTestGate()
-        let vm = OChatViewModel(sessionKey: "agent:main:first", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "agent:main:first", transport: transport)
         defer { vm.detachTransport() }
-        func suggestion(_ state: String) -> OSessionSuggestion {
+        func suggestion(_ state: String) -> AurotroneSessionSuggestion {
             .init(
                 id: "s",
                 sessionKey: vm.sessionKey,
@@ -2681,7 +2681,7 @@ struct ChatViewModelOutboxTests {
         let receipt = try JSONSerialization.data(withJSONObject: ["suggestion": row("s", a, "accepted")])
         let empty = Data(#"{"role":"owner","suggestions":[]}"#.utf8)
         let viewer = Data(#"{"role":"viewer","suggestions":[]}"#.utf8)
-        let send: @Sendable (OChatGatewayRequest) async throws -> Data = { request in
+        let send: @Sendable (AurotroneChatGatewayRequest) async throws -> Data = { request in
             let key = request.params["sessionKey"]?.stringValue
             switch (request.method, key) {
             case ("session.suggestions.resolve", a):
@@ -2705,7 +2705,7 @@ struct ChatViewModelOutboxTests {
             default: throw OutboxSendError()
             }
         }
-        func lease(_ user: String, write: Bool) -> OChatCollaborationRouteLease {
+        func lease(_ user: String, write: Bool) -> AurotroneChatCollaborationRouteLease {
             .init(routeID: route, methods: ["session.suggestions.resolve", "session.suggestions.list"],
                   userID: user, hasOperatorWriteAccess: write, isCurrent: { true }, send: send)
         }
@@ -2772,7 +2772,7 @@ struct ChatViewModelOutboxTests {
         vm.detachTransport()
         await settleComposerDraft(vm)
         try databases.close()
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let persisted = reopened.store(gatewayID: store.gatewayID)
         #expect(await persisted.loadComposerDraft(key: a) == savedA)
@@ -2828,11 +2828,11 @@ struct ChatViewModelOutboxTests {
         try await waitForOutboxState { !vm.isSubmittingDraft }
         #expect(await store.loadCommands().map(\.status) == [.failed])
         let preserved = try #require(await store.loadCommands().first)
-        #expect(preserved.lastError == OChatSQLiteTranscriptCache.outboxUnconfirmedError)
+        #expect(preserved.lastError == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError)
         #expect(preserved.retryCount == 0)
         #expect(preserved.text == "stale health send")
         #expect(preserved.expectedSessionSettings ==
-            OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil))
+            AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil))
         #expect(await userTexts(vm) == ["stale health send"])
         let bubbleKey = await MainActor.run {
             vm.messages.first { $0.role == "user" }?.idempotencyKey
@@ -2863,7 +2863,7 @@ struct ChatViewModelOutboxTests {
         #expect(await store.loadCommands().isEmpty)
         #expect(await transport.state.sentIdempotencyKeys == [preserved.id])
         #expect(await transport.state.sentSessionSettings == [
-            OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
         ])
     }
 
@@ -2893,14 +2893,14 @@ struct ChatViewModelOutboxTests {
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         // A command that sat offline past the staleness bound.
         let staleCreatedAt = Date().timeIntervalSince1970 -
-            OChatSQLiteTranscriptCache.outboxCommandMaxAge - 60
+            AurotroneChatSQLiteTranscriptCache.outboxCommandMaxAge - 60
         #expect(await store.enqueueCommand(
-            OChatOutboxCommand(
+            AurotroneChatOutboxCommand(
                 id: "c-expired",
                 sessionKey: "main",
                 text: "old message",
                 thinking: "off",
-                expectedSessionSettings: OChatSessionSettingsExpectation(
+                expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                     permissionMode: nil,
                     toolOverrides: nil),
                 createdAt: staleCreatedAt,
@@ -2917,7 +2917,7 @@ struct ChatViewModelOutboxTests {
             vm.messages.contains { vm.outboxState(for: $0.id)?.isFailed == true }
         })
         #expect(await store.loadCommands().map(\.lastError) == [
-            OChatSQLiteTranscriptCache.outboxExpiredError,
+            AurotroneChatSQLiteTranscriptCache.outboxExpiredError,
         ])
 
         // Explicit retry is new intent: createdAt refreshes, so the row goes
@@ -2945,13 +2945,13 @@ struct ChatViewModelOutboxTests {
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         let now = Date().timeIntervalSince1970
         #expect(await store.enqueueCommand(
-            OChatOutboxCommand(
+            AurotroneChatOutboxCommand(
                 id: "c-think",
                 sessionKey: "reasoning-session",
                 routingContract: "per-sender|main|main",
                 text: "think hard",
                 thinking: "high",
-                expectedSessionSettings: OChatSessionSettingsExpectation(
+                expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                     permissionMode: nil,
                     toolOverrides: nil),
                 createdAt: now,
@@ -2959,13 +2959,13 @@ struct ChatViewModelOutboxTests {
                 retryCount: 0,
                 lastError: nil)))
         #expect(await store.enqueueCommand(
-            OChatOutboxCommand(
+            AurotroneChatOutboxCommand(
                 id: "c-plain",
                 sessionKey: "plain-session",
                 routingContract: "per-sender|main|main",
                 text: "no thinking",
                 thinking: "medium",
-                expectedSessionSettings: OChatSessionSettingsExpectation(
+                expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                     permissionMode: nil,
                     toolOverrides: nil),
                 createdAt: now + 1,
@@ -3001,13 +3001,13 @@ struct ChatViewModelOutboxTests {
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         // Queued for a session the user is no longer viewing.
         #expect(await store.enqueueCommand(
-            OChatOutboxCommand(
+            AurotroneChatOutboxCommand(
                 id: "c-background",
                 sessionKey: "other-session",
                 routingContract: "per-sender|main|main",
                 text: "sent from elsewhere",
                 thinking: "off",
-                expectedSessionSettings: OChatSessionSettingsExpectation(
+                expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                     permissionMode: nil,
                     toolOverrides: nil),
                 createdAt: Date().timeIntervalSince1970,
@@ -3034,7 +3034,7 @@ struct ChatViewModelOutboxTests {
     @Test func `background canonical alias event confirms by idempotency key`() async throws {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "c-alias",
             sessionKey: "main",
             deliverySessionKey: "agent:main:main",
@@ -3042,7 +3042,7 @@ struct ChatViewModelOutboxTests {
             agentID: "main",
             text: "canonical alias",
             thinking: "off",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             createdAt: Date().timeIntervalSince1970,
             status: .queued,
             retryCount: 0,
@@ -3060,12 +3060,12 @@ struct ChatViewModelOutboxTests {
             vm.switchSession(to: "other-session")
         }
 
-        transport.emit(.sessionMessage(OSessionMessageEventPayload(
+        transport.emit(.sessionMessage(AurotroneSessionMessageEventPayload(
             sessionKey: "agent:main:main",
             agentId: "main",
-            message: OChatMessage(
+            message: AurotroneChatMessage(
                 role: "user",
-                content: [OChatMessageContent(
+                content: [AurotroneChatMessageContent(
                     type: "text",
                     text: "canonical alias",
                     mimeType: nil,
@@ -3086,14 +3086,14 @@ struct ChatViewModelOutboxTests {
     @Test func `full queue refuses enqueue and keeps the draft`() async throws {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
-        for index in 0..<OChatSQLiteTranscriptCache.maxQueuedCommands {
+        for index in 0..<AurotroneChatSQLiteTranscriptCache.maxQueuedCommands {
             let accepted = await store.enqueueCommand(
-                OChatOutboxCommand(
+                AurotroneChatOutboxCommand(
                     id: "prefill-\(index)",
                     sessionKey: "other",
                     text: "m\(index)",
                     thinking: "off",
-                    expectedSessionSettings: OChatSessionSettingsExpectation(
+                    expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                         permissionMode: nil,
                         toolOverrides: nil),
                     createdAt: Date().timeIntervalSince1970,
@@ -3114,7 +3114,7 @@ struct ChatViewModelOutboxTests {
         // The draft survives so the text is not lost, and no row was added.
         #expect(await MainActor.run { vm.input } == "does not fit")
         #expect(await userTexts(vm).isEmpty)
-        #expect(await store.loadCommands().count == OChatSQLiteTranscriptCache.maxQueuedCommands)
+        #expect(await store.loadCommands().count == AurotroneChatSQLiteTranscriptCache.maxQueuedCommands)
     }
 
     @Test func `accepted enqueue after session switch preserves newer original-session draft`() async throws {
@@ -3210,7 +3210,7 @@ struct ChatViewModelOutboxTests {
         #expect(await store.loadCommands().first?.status == .failed)
         #expect(await MainActor.run { !vm.healthOK })
         let command = try #require(await store.loadCommands().first)
-        #expect(command.lastError == OChatSQLiteTranscriptCache.outboxUnconfirmedError)
+        #expect(command.lastError == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError)
         #expect(command.retryCount == 0)
         #expect(await transport.state.sentIdempotencyKeys.isEmpty)
 
@@ -3294,7 +3294,7 @@ struct ChatViewModelOutboxTests {
         if replayLosesSocket {
             let failed = try #require(await store.loadCommands().first)
             #expect(failed.status == .failed)
-            #expect(failed.lastError == OChatSQLiteTranscriptCache.outboxUnconfirmedError)
+            #expect(failed.lastError == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError)
             #expect(await transport.state.socketLossKeys == [command.id, command.id])
             #expect(await transport.state.sentIdempotencyKeys.isEmpty)
         } else {
@@ -3316,9 +3316,9 @@ struct ChatViewModelOutboxTests {
             vm.messages.first { vm.outboxState(for: $0.id) == .queued }?.id
         })
         let commandID = try #require(await store.loadCommands().first?.id)
-        let staleMessage = OChatMessage(
+        let staleMessage = AurotroneChatMessage(
             role: "user",
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "text",
                 text: "changed my mind",
                 mimeType: nil,
@@ -3472,13 +3472,13 @@ extension ChatViewModelOutboxTests {
         let (store, _, databaseDirectory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         // Persist a row as an earlier process would have.
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: UUID().uuidString,
             sessionKey: "main",
             routingContract: "per-sender|main|main",
             text: "queued by the previous launch",
             thinking: "off",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             createdAt: Date().timeIntervalSince1970 - 60,
             status: .queued,
             retryCount: 0,
@@ -3515,19 +3515,19 @@ extension ChatViewModelOutboxTests {
         #expect(await store.updateLastActiveLeafEntryID(
             "leaf-new",
             expectedEpoch: 0,
-            for: OChatOutboxScope(sessionKey: "second", agentID: nil)))
+            for: AurotroneChatOutboxScope(sessionKey: "second", agentID: nil)))
         #expect(await store.updateLastActiveLeafEntryID(
             "leaf-new",
             expectedEpoch: 0,
-            for: OChatOutboxScope(sessionKey: "second", agentID: "main")))
+            for: AurotroneChatOutboxScope(sessionKey: "second", agentID: "main")))
         // Backlog persisted for a session that is not initially visible.
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: UUID().uuidString,
             sessionKey: "second",
             routingContract: "per-sender|main|main",
             text: "backlog in second session",
             thinking: "off",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             createdAt: Date().timeIntervalSince1970 - 60,
             status: .queued,
             retryCount: 0,
@@ -3742,7 +3742,7 @@ extension ChatViewModelOutboxTests {
         let staleOutbox = ScriptedOutbox(base: store, forwarding: .minimal)
         await staleOutbox.holdNextLoad()
         let staleView = await MainActor.run {
-            OChatViewModel(
+            AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: transport,
                 activeAgentId: "main",
@@ -3773,7 +3773,7 @@ extension ChatViewModelOutboxTests {
         let outbox = ScriptedOutbox(base: store, forwarding: .minimal)
         let transport = OutboxTestTransport(healthy: false)
         let vm = await MainActor.run {
-            OChatViewModel(
+            AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: transport,
                 activeAgentId: "main",
@@ -3801,7 +3801,7 @@ extension ChatViewModelOutboxTests {
     @Test(arguments: ["main", "other"])
     @MainActor func `retired receipt leaves the replacement route healthy`(session: String) async {
         let transport = OutboxTestTransport(healthy: true)
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { vm.detachTransport() }
         guard case let .available(lease) = await transport.acquireOutboxRouteLease() else {
             Issue.record("Expected a route for the receipt read")

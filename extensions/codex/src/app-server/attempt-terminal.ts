@@ -1,5 +1,5 @@
-import type { AgentHarnessAttemptResult } from "o/plugin-sdk/agent-harness-runtime";
-import type { TranscriptEntryAnchor } from "o/plugin-sdk/session-transcript-runtime";
+import type { AgentHarnessAttemptResult } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { TranscriptEntryAnchor } from "aurotrone/plugin-sdk/session-transcript-runtime";
 
 export type EmbeddedRunAttemptResult = Extract<AgentHarnessAttemptResult, { terminal: unknown }> & {
   contextEngineTerminalAnchor?: TranscriptEntryAnchor;
@@ -11,4 +11,4 @@ export type AttemptFailureSource = Extract<
 export type AttemptSettlementWarning = NonNullable<
   Extract<EmbeddedRunAttemptResult["terminal"], { kind: "ok" }>["settlementWarning"]
 >;
-export { agentHarnessAttemptTerminal as attemptTerminal } from "o/plugin-sdk/agent-harness-runtime";
+export { agentHarnessAttemptTerminal as attemptTerminal } from "aurotrone/plugin-sdk/agent-harness-runtime";

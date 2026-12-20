@@ -44,7 +44,7 @@ function open(language: string, preference?: string, blockedStorage = false) {
   const { document, localStorage } = dom.window;
   Object.defineProperty(document, "hidden", { value: false });
   if (preference !== undefined) {
-    localStorage.setItem("o.i18n.locale", preference);
+    localStorage.setItem("aurotrone.i18n.locale", preference);
   }
   Object.defineProperty(dom.window.navigator, "language", { value: language });
   if (blockedStorage) {
@@ -75,7 +75,7 @@ describe("public reader language", () => {
       const { document, find, localStorage } = open(language!, preference, blocked!);
       expect(document.documentElement).toMatchObject({ lang: locale, dir: direction });
       expect(find("[data-public-latest]")?.getAttribute("aria-label")).toContain(latest);
-      expect(localStorage.getItem("o.i18n.locale")).toBe(preference ?? null);
+      expect(localStorage.getItem("aurotrone.i18n.locale")).toBe(preference ?? null);
     },
   );
   it("retains localized chrome and copy controls across refresh and revocation", async () => {

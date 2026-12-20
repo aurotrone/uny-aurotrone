@@ -17,7 +17,7 @@ import {
   restoreGitBackupRef,
   verifyGitBackupRef,
 } from "../snapshot/git-backup.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 import {
   recordBackupOutcomeBestEffort,
@@ -65,7 +65,7 @@ async function resolveCreateDatabases(options: BackupGitCreateOptions) {
       "Choose at least one Git backup scope: --all, --global, or --agent <id>.",
     );
   }
-  const globalPath = options.all || options.global ? resolveOStateSqlitePath() : undefined;
+  const globalPath = options.all || options.global ? resolveAurotroneStateSqlitePath() : undefined;
   if (globalPath) {
     assertNotUpdateCapturePath(globalPath, resolveStateDir());
   }

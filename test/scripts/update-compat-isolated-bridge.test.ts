@@ -85,7 +85,7 @@ it("preserves cleanup classification through nested worker errors", () => {
     `
 export function fail(kind) {
   const error = new Error("cleanup");
-  Object.defineProperty(error, Symbol.for("o.command-cleanup-uncertain"), { value: true });
+  Object.defineProperty(error, Symbol.for("aurotrone.command-cleanup-uncertain"), { value: true });
   if (kind === "cause") throw new Error("recovery", { cause: error });
   if (kind === "aggregate") throw new AggregateError([error], "recovery");
   throw error;
@@ -101,7 +101,7 @@ const fail = shim.isolatedUpdateCompatExport(import.meta.url, "./current.mjs", "
 for (const kind of ["direct", "cause", "aggregate"]) {
   await assert.rejects(fail(kind), (error) => {
     const nested = kind === "cause" ? error.cause : kind === "aggregate" ? error.errors?.[0] : error;
-    assert.equal(nested?.[Symbol.for("o.command-cleanup-uncertain")], true, kind);
+    assert.equal(nested?.[Symbol.for("aurotrone.command-cleanup-uncertain")], true, kind);
     return true;
   });
 }

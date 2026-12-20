@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import { WebSocket } from "ws";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
-import { resolveOIdSignInRoute } from "./o-id/channel.js";
-import { oIdHandlers } from "./server-methods/o-id.js";
+import { resolveAurotroneIdSignInRoute } from "./aurotrone-id/channel.js";
+import { aurotroneIdHandlers } from "./server-methods/aurotrone-id.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
 import { TEST_OPERATOR_CLIENT, openWs } from "./server.auth.test-helpers.js";
 import {
@@ -21,30 +21,30 @@ const AUROTRONE_ID = {
   issuerUrl: "https://issuer.example.test/api/auth",
   clientId: "control-ui",
 };
-const LOOPBACK_REDIRECT = "http://127.0.0.1:18789/o-id/callback";
+const LOOPBACK_REDIRECT = "http://127.0.0.1:18789/aurotrone-id/callback";
 
-async function withOIdGateway(run: (port: number) => Promise<void>) {
+async function withAurotroneIdGateway(run: (port: number) => Promise<void>) {
   const { writeConfigFile } = await import("../config/config.js");
-  await writeConfigFile({ gateway: { oId: AUROTRONE_ID } });
+  await writeConfigFile({ gateway: { aurotroneId: AUROTRONE_ID } });
   await withGatewayServer(async ({ port }) => run(port));
 }
 
 async function authorityRefusal(
   client: unknown,
   params: Record<string, unknown>,
-  oId: Record<string, unknown> = AUROTRONE_ID,
-  method: "oId.authority" | "oId.account" = "oId.authority",
+  aurotroneId: Record<string, unknown> = AUROTRONE_ID,
+  method: "aurotroneId.authority" | "aurotroneId.account" = "aurotroneId.authority",
 ) {
   let refusal: string | undefined;
-  await oIdHandlers[method]!({
+  await aurotroneIdHandlers[method]!({
     params,
     client,
     respond: (_ok: boolean, _payload: unknown, error?: { details?: { code?: string } }) => {
       refusal = error?.details?.code;
     },
     context: {
-      oIdService: {},
-      getRuntimeConfig: () => ({ gateway: { oId } }),
+      aurotroneIdService: {},
+      getRuntimeConfig: () => ({ gateway: { aurotroneId } }),
       logGateway: { info: () => {}, warn: () => {} },
     },
   } as unknown as GatewayRequestHandlerOptions);
@@ -58,13 +58,13 @@ const personal = {
 };
 
 async function beginSignIn(ws: Awaited<ReturnType<typeof openWs>>, redirectUri: string) {
-  const res = await rpcReq(ws, "oId.authority", { action: "account_begin", redirectUri });
+  const res = await rpcReq(ws, "aurotroneId.authority", { action: "account_begin", redirectUri });
   return res.ok ? undefined : (res.error?.details as { code?: string } | undefined)?.code;
 }
 
 describe("Aurotrone ID sign-in locality", () => {
   test("refuses a browser on a hostile Origin before any method runs", async () => {
-    await withOIdGateway(async (port) => {
+    await withAurotroneIdGateway(async (port) => {
       const ws = await openWs(port, { origin: "https://evil.example.test" });
       try {
         const res = await connectReq(ws, { client: TEST_OPERATOR_CLIENT, device: null });
@@ -79,7 +79,7 @@ describe("Aurotrone ID sign-in locality", () => {
   });
 
   test("refuses a proxied connection from loopback at the upgrade", async () => {
-    await withOIdGateway(async (port) => {
+    await withAurotroneIdGateway(async (port) => {
       const ws = new WebSocket(`ws://127.0.0.1:${port}`, {
         headers: { "x-forwarded-for": "192.168.1.20" },
       });
@@ -94,13 +94,13 @@ describe("Aurotrone ID sign-in locality", () => {
   });
 
   test("keeps the issuer's redirect on loopback for the direct-loopback operator", async () => {
-    await withOIdGateway(async (port) => {
+    await withAurotroneIdGateway(async (port) => {
       const ws = await openWs(port);
       try {
         await connectOk(ws, { client: TEST_OPERATOR_CLIENT });
         for (const redirectUri of [
-          "http://192.168.1.20:18789/o-id/callback",
-          "https://studio-k7x2q.crabd.xyz/o-id/callback",
+          "http://192.168.1.20:18789/aurotrone-id/callback",
+          "https://studio-k7x2q.crabd.xyz/aurotrone-id/callback",
         ]) {
           expect(await beginSignIn(ws, redirectUri)).toBe("malformed");
         }
@@ -113,20 +113,20 @@ describe("Aurotrone ID sign-in locality", () => {
   test.each([
     [
       "relayed by the tunnel",
-      { isLocalClient: true, oIdPeerKey: `iroh:${"cd".repeat(32)}` },
+      { isLocalClient: true, aurotroneIdPeerKey: `iroh:${"cd".repeat(32)}` },
     ],
     ["on the LAN", {}],
   ])("refuses a client %s", async (_name, internal) => {
     let refusal: string | undefined;
-    await oIdHandlers["oId.authority"]!({
+    await aurotroneIdHandlers["aurotroneId.authority"]!({
       params: { action: "account_begin", redirectUri: LOOPBACK_REDIRECT },
       client: { internal },
       respond: (_ok: boolean, _payload: unknown, error?: { details?: { code?: string } }) => {
         refusal = error?.details?.code;
       },
       context: {
-        oIdService: {},
-        getRuntimeConfig: () => ({ gateway: { oId: AUROTRONE_ID } }),
+        aurotroneIdService: {},
+        getRuntimeConfig: () => ({ gateway: { aurotroneId: AUROTRONE_ID } }),
       },
     } as unknown as GatewayRequestHandlerOptions);
     expect(refusal).toBe("not_local_operator");
@@ -135,15 +135,15 @@ describe("Aurotrone ID sign-in locality", () => {
 
 describe("Aurotrone ID sign-in over a personal sign-in", () => {
   test("reaches the account method with read scope, while authority writes need admin", async () => {
-    await withOIdGateway(async (port) => {
+    await withAurotroneIdGateway(async (port) => {
       const ws = await openWs(port);
       try {
         await connectOk(ws, { client: TEST_OPERATOR_CLIENT, scopes: ["operator.read"] });
-        const account = await rpcReq(ws, "oId.account", { action: "device_begin" });
+        const account = await rpcReq(ws, "aurotroneId.account", { action: "device_begin" });
         expect((account.error?.details as { code?: string } | undefined)?.code).toBe(
           "not_personal_connection",
         );
-        const authority = await rpcReq(ws, "oId.authority", { action: "account_begin" });
+        const authority = await rpcReq(ws, "aurotroneId.authority", { action: "account_begin" });
         expect(authority.ok).toBe(false);
         expect((authority.error?.details as { code?: string } | undefined)?.code).toBe(
           "MISSING_SCOPE",
@@ -167,7 +167,7 @@ describe("Aurotrone ID sign-in over a personal sign-in", () => {
       "an Aurotrone ID member over the tunnel",
       {
         ...personal,
-        internal: { ...personal.internal, oIdPeerKey: `iroh:${"ab".repeat(32)}` },
+        internal: { ...personal.internal, aurotroneIdPeerKey: `iroh:${"ab".repeat(32)}` },
       },
       null,
     ],
@@ -178,7 +178,7 @@ describe("Aurotrone ID sign-in over a personal sign-in", () => {
     ],
     ["a node", { ...personal, connect: { role: "node" } }, null],
   ])("routes %s", (_name, client, route) => {
-    expect(resolveOIdSignInRoute(client as never)).toBe(route);
+    expect(resolveAurotroneIdSignInRoute(client as never)).toBe(route);
   });
 
   test("starts a device sign-in only for a personal connection, never the loopback popup", async () => {
@@ -188,20 +188,20 @@ describe("Aurotrone ID sign-in over a personal sign-in", () => {
         personal,
         { action: "device_begin" },
         unconfigured,
-        "oId.account",
+        "aurotroneId.account",
       ),
     ).toBe("unconfigured");
     for (const client of [
       { ...personal, authenticatedUserProfile: { profileId: GATEWAY_OWNER_PROFILE_ID } },
       {
         ...personal,
-        internal: { ...personal.internal, oIdPeerKey: `iroh:${"ab".repeat(32)}` },
+        internal: { ...personal.internal, aurotroneIdPeerKey: `iroh:${"ab".repeat(32)}` },
       },
       { internal: { isLocalClient: true } },
       { internal: {} },
     ]) {
       for (const action of ["device_begin", "device_poll"]) {
-        expect(await authorityRefusal(client, { action }, AUROTRONE_ID, "oId.account")).toBe(
+        expect(await authorityRefusal(client, { action }, AUROTRONE_ID, "aurotroneId.account")).toBe(
           "not_personal_connection",
         );
       }
@@ -216,15 +216,15 @@ describe("Aurotrone ID sign-in over a personal sign-in", () => {
 
   test("is unavailable while the Aurotrone ID Labs switch is off", async () => {
     let error: { code?: string; message?: string } | undefined;
-    await oIdHandlers["oId.account"]!({
+    await aurotroneIdHandlers["aurotroneId.account"]!({
       params: { action: "device_begin" },
       client: personal,
       respond: (_ok: boolean, _payload: unknown, shape?: { code?: string; message?: string }) => {
         error = shape;
       },
       context: {
-        oIdService: {},
-        getRuntimeConfig: () => ({ gateway: { oId: { ...AUROTRONE_ID, enabled: false } } }),
+        aurotroneIdService: {},
+        getRuntimeConfig: () => ({ gateway: { aurotroneId: { ...AUROTRONE_ID, enabled: false } } }),
       },
     } as unknown as GatewayRequestHandlerOptions);
     expect(error?.message).toBe("Aurotrone ID is off");

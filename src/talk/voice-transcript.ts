@@ -28,7 +28,7 @@ export function buildPersistedVoiceMessage(params: {
     provider: params.provider,
     model: "realtime-voice",
     stopReason: "stop",
-    ...(params.providerOwned ? { __o: { voiceTranscript: "provider-owned" } } : {}),
+    ...(params.providerOwned ? { __aurotrone: { voiceTranscript: "provider-owned" } } : {}),
     timestamp: params.timestamp,
     provenance,
   };

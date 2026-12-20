@@ -11,7 +11,7 @@ import {
   prepareSimpleCompletionModel,
 } from "../agents/simple-completion-runtime.js";
 import { createZeroUsageFixture } from "../agents/test-helpers/usage-fixtures.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Context, Model, ProviderStreamOptions } from "../llm/types.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
 import { summarizeText } from "../plugin-sdk/speech-core.js";
@@ -180,12 +180,12 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 }};`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     providers: [id],
     configSchema: { type: "object", properties: {}, additionalProperties: false },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: { main: {} },
       defaults: { workspace: dir, model: { primary: `${id}/default-model` } },

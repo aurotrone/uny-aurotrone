@@ -19,12 +19,12 @@ import {
   recordLegacyMigrationSource,
 } from "../infra/state-migrations.receipts.js";
 import { decodeUtf8Input } from "../infra/utf8-input.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 
 const MIGRATION_KIND = "auth-profile-json-to-sqlite-v2";
-type MigrationDatabase = Pick<OStateDatabase, "migration_runs" | "migration_sources">;
+type MigrationDatabase = Pick<AurotroneStateDatabase, "migration_runs" | "migration_sources">;
 
 export type AuthProfileMigrationSourceReceipt = {
   sourceKey: string;
@@ -134,7 +134,7 @@ function recordAuthProfileMigrationImported(
   receipt: AuthProfileMigrationSourceReceipt,
   now = Date.now(),
 ): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<MigrationDatabase>(db);
       const existing = executeSqliteQueryTakeFirstSync(
@@ -188,7 +188,7 @@ function updateAuthProfileMigrationReceipt(
   previousStatus?: "imported" | "completed",
   now = Date.now(),
 ): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<MigrationDatabase>(db);
       let run = kysely
@@ -314,7 +314,7 @@ export function resumePendingAuthProfileMigrationArchives(
 ): string[] {
   const changes: string[] = [];
   const rows =
-    withExistingOStateDatabaseReadOnly(
+    withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) =>
         executeSqliteQuerySync(
           db,
@@ -456,7 +456,7 @@ export function resumePendingAuthProfileMigrationArchives(
 export function archivePreviouslyMigratedAuthProfileSource(
   receipt: AuthProfileMigrationSourceReceipt,
 ): string | null {
-  const row = withExistingOStateDatabaseReadOnly(
+  const row = withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) =>
       executeSqliteQueryTakeFirstSync(
         db,
@@ -494,7 +494,7 @@ export function archivePreviouslyMigratedAuthProfileSource(
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.authProfileMigrationReceiptsTestApi")
+    Symbol.for("aurotrone.authProfileMigrationReceiptsTestApi")
   ] = {
     recordAuthProfileMigrationImported,
     restoreAuthProfileMigrationArchiveNoClobber,

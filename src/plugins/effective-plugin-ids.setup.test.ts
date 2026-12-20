@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveEffectivePluginIdsAsync } from "./effective-plugin-ids.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import { withPluginGenerationSourceCustody } from "./plugin-generation-source-lookup.js";
@@ -13,7 +13,7 @@ it.each([false, true])(
   "prepares cold setup before resolving effective plugin ids (metadata snapshot: %s)",
   async (prepared) => {
     expect(isMainThread, "setup preparation requires the plugins fork lane").toBe(true);
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "effective-plugin-setup", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const id = "setup-owner";
@@ -26,7 +26,7 @@ it.each([false, true])(
             type: "commonjs",
             aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup-api.cjs" },
           },
-          "o.plugin.json": {
+          "aurotrone.plugin.json": {
             id,
             channels: [id],
             setup: { requiresRuntime: true },

@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { createMeetingNodeBrowserFixture } from "o/plugin-sdk/test-fixtures";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createMeetingNodeBrowserFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from "vitest";
 import { resolveGoogleMeetConfig } from "../config.js";
 import {

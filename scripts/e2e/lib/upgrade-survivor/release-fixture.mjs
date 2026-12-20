@@ -12,8 +12,8 @@ const previous = {
   version: manifest.version,
   buildId: build.buildId,
   commit: build.commit,
-  schema: manifest.o.schemaVersions.state,
-  agentSchema: manifest.o.schemaVersions.agent,
+  schema: manifest.aurotrone.schemaVersions.state,
+  agentSchema: manifest.aurotrone.schemaVersions.agent,
 };
 assert(previous.buildId && previous.commit, "T must carry its source/build identity");
 assert.equal(
@@ -42,19 +42,19 @@ const version = /^(\d+)\.(\d+)\.(\d+)(?:-[\w.-]+)?$/u.exec(manifest.version);
 assert(version, "T must have a release version");
 manifest.version = `${version[1]}.${version[2]}.${Number(version[3]) + 1}-beta.1`;
 sourceManifest.version = manifest.version;
-sourceManifest.o.schemaVersions.state = schema;
-sourceManifest.o.schemaVersions.agent = agentSchema;
+sourceManifest.aurotrone.schemaVersions.state = schema;
+sourceManifest.aurotrone.schemaVersions.agent = agentSchema;
 fs.writeFileSync(path.join(tree, "package.json"), `${JSON.stringify(sourceManifest, null, 2)}\n`);
 const ddl =
   "CREATE TABLE IF NOT EXISTS fixture_update_migration (\n  fixture_id TEXT NOT NULL PRIMARY KEY,\n  migrated_to INTEGER NOT NULL\n) STRICT;\n";
 patch(
-  "src/state/o-schema-versions.ts",
+  "src/state/aurotrone-schema-versions.ts",
   `export const AUROTRONE_STATE_SCHEMA_VERSION = ${previous.schema};`,
   `export const AUROTRONE_STATE_SCHEMA_VERSION = ${schema};`,
 );
-fs.appendFileSync(path.join(tree, "src/state/o-state-schema.sql"), `\n${ddl}`);
+fs.appendFileSync(path.join(tree, "src/state/aurotrone-state-schema.sql"), `\n${ddl}`);
 fs.writeFileSync(
-  path.join(tree, "src/state/o-state-db-schema-fixture.ts"),
+  path.join(tree, "src/state/aurotrone-state-db-schema-fixture.ts"),
   `
 import type { DatabaseSync } from "node:sqlite";
 export const fixtureUpdateMigration = {
@@ -69,11 +69,11 @@ export const fixtureUpdateMigration = {
 };
 `,
 );
-const maintenance = "src/state/o-state-db-maintenance.ts";
+const maintenance = "src/state/aurotrone-state-db-maintenance.ts";
 patch(
   maintenance,
   'import type { DatabaseSync } from "node:sqlite";',
-  'import type { DatabaseSync } from "node:sqlite";\nimport { fixtureUpdateMigration } from "./o-state-db-schema-fixture.js";',
+  'import type { DatabaseSync } from "node:sqlite";\nimport { fixtureUpdateMigration } from "./aurotrone-state-db-schema-fixture.js";',
 );
 patch(maintenance, /^export const versionedStateMigrations = \[[\s\S]*?^\] as const;$/mu, (list) =>
   list.replace(/\n\] as const;$/u, "\n  fixtureUpdateMigration,\n] as const;"),
@@ -84,7 +84,7 @@ patch(
   "    fixtureUpdateMigration,\n  ];\n  const pending = migrations.filter",
 );
 patch(
-  "src/state/o-state-schema-runtime.ts",
+  "src/state/aurotrone-state-schema-runtime.ts",
   "  let schema = AUROTRONE_STATE_SCHEMA_SQL;",
   `  let schema = AUROTRONE_STATE_SCHEMA_SQL;\n  if (version < ${schema}) schema = schema.replace(${JSON.stringify(ddl)}, "");`,
 );
@@ -96,7 +96,7 @@ patch(
 patch(
   "scripts/lib/sqlite-schema-inputs.mts",
   "      for (const [era, schema] of [",
-  `      for (const [era, schema] of [\n        ["before-v${schema}", getOStatePredecessorSchema(${previous.schema})],`,
+  `      for (const [era, schema] of [\n        ["before-v${schema}", getAurotroneStatePredecessorSchema(${previous.schema})],`,
 );
 patch(
   "src/infra/database-engine/state-port-descriptor.ts",
@@ -109,7 +109,7 @@ patch(
   `, ${previous.schema - 1}, ${previous.schema}].includes(`,
 );
 patch(
-  "src/state/o-schema-versions.ts",
+  "src/state/aurotrone-schema-versions.ts",
   `export const AUROTRONE_AGENT_SCHEMA_VERSION = ${previous.agentSchema};`,
   `export const AUROTRONE_AGENT_SCHEMA_VERSION = ${agentSchema};`,
 );
@@ -124,7 +124,7 @@ patch(
   `, ${previous.agentSchema - 1}, ${previous.agentSchema},\n      ].includes(`,
 );
 patch(
-  "src/state/o-agent-db-session-migrations.ts",
+  "src/state/aurotrone-agent-db-session-migrations.ts",
   "}\n\nfunction migrateSessionArchiveUndoMarker(",
   `  if (crossesVersion(${agentSchema})) {
     db.exec("CREATE TABLE IF NOT EXISTS fixture_agent_addition (id INTEGER PRIMARY KEY) STRICT");
@@ -140,8 +140,8 @@ patch(
     {
       const fs = await import("node:fs");
       const path = await import("node:path");
-      const { resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js");
-      const database = resolveOStateSqlitePath();
+      const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
+      const database = resolveAurotroneStateSqlitePath();
       const marker = path.join(path.dirname(database), "crash-after-migration.json");
       if (fs.existsSync(marker)) {
         const { DatabaseSync } = await import("node:sqlite");
@@ -150,7 +150,7 @@ patch(
         const rows = db.prepare("SELECT * FROM fixture_update_migration").all();
         db.close();
         const stateDir = path.dirname(path.dirname(database));
-        const agentPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+        const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
         const agent = new DatabaseSync(agentPath, { readOnly: true });
         const agentSchema = agent.prepare("SELECT schema_version, min_reader FROM schema_meta WHERE meta_key = 'primary'").get();
         const added = Boolean(agent.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'fixture_agent_addition'").get());
@@ -179,7 +179,7 @@ run("pnpm", ["db:postgres:gen"]);
 run("pnpm", ["build:ci-artifacts"]);
 run("node", ["--import", "./scripts/tsx.mjs", "scripts/write-unified-entry-dts.ts"]);
 run("node", [
-  "scripts/package-o-for-docker.mjs",
+  "scripts/package-aurotrone-for-docker.mjs",
   "--skip-build",
   "--allow-unreleased-changelog",
   "--output-dir",

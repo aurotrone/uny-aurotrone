@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { useLocalStateOwnerFixture } from "../cli/local-state-owner.fixture.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDatabaseEngineSelection } from "../infra/database-engine/config.js";
 import { getScopedDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import * as stateOwner from "../infra/gateway-state-owner.js";
@@ -11,7 +11,7 @@ const fixture = useLocalStateOwnerFixture();
 it("captures archive databases beside a running Gateway while other captures stay offline-only", async () => {
   await fixture.startOwner();
   vi.spyOn(stateOwner, "hasActiveGatewayStateOwner").mockReturnValue(false);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     database: { engine: "postgres", postgres: { connection: "postgresql://127.0.0.1:1/unused" } },
   };
   const selection = await resolveDatabaseEngineSelection(config);

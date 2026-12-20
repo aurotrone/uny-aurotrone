@@ -22,7 +22,7 @@ pnpm ci:full-release \
   --admission-workflow-sha "$PUBLISHER_SHA" \
   --admission-workflow-ref main \
   -f validation_purpose=publish \
-  -f publication_selection_json='{"route":"extended-stable","npmDistTag":"extended-stable","publishAurotroneNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}' \
+  -f publication_selection_json='{"route":"extended-stable","npmDistTag":"extended-stable","publishOpenauroNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}' \
   -f release_profile=stable \
   -f run_release_soak=true \
   -f fail_fast=false \
@@ -34,7 +34,7 @@ pnpm ci:full-release \
 - After admission, immutable `release-ci/<Q-prefix>-<unique-id>` selects Q; `ref`/`expected_sha` select C; `target_context_ref` supplies context, not authority. Dispatch `--ref` requires branch/tag, not SHA. Never manually create transport refs or substitute moving main.
 - Publication requires admitted candidate-owned `rerun_group=all` evidence and the exact successful attempt; `release-publish/*` selects P, not Q. Follow the linked identity contract for product/qualification/tooling repairs, historical recovery, and diagnostic-only exclusions. Provider/approval/runner recovery preserves identities/inputs. Old targets still require package/installer/update/channel/live proof.
 
-**Changelog-only releases:** final notes at green Code SHA → same Release SHA, successful full parent, exact prepared artifacts; no extra commit/run. Later notes → commit Release SHA and run this helper. [Optional reuse](../RELEASING.md#changelog-only-evidence-reuse) requires GitHub-proven descent, changed `CHANGELOG.md`, optional matching `CHANGELOG.mdYYYY.M.PATCH.md` additions/modifications, and only modifications to `CHANGELOG.md`. No renames, deletions, other releases, or docs edits. `split-changelog-release-v1` qualifies new package/image bytes; historical root-only receipts retain `changelog-only-release-v1`. Other changes require full Code validation.
+**Changelog-only releases:** final notes at green Code SHA → same Release SHA, successful full parent, exact prepared artifacts; no extra commit/run. Later notes → commit Release SHA and run this helper. [Optional reuse](../RELEASING.md#changelog-only-evidence-reuse) requires GitHub-proven descent, changed `CHANGELOG/YYYY.M.PATCH.md`, optional matching `CHANGELOG/records/YYYY.M.PATCH.md` additions/modifications, and only modifications to `CHANGELOG.md`. No renames, deletions, other releases, or docs edits. `split-changelog-release-v1` qualifies new package/image bytes; historical root-only receipts retain `changelog-only-release-v1`. Other changes require full Code validation.
 
 | Phase                    | Inputs                                                                                                                                             |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,5 @@
-import type { MemoryEmbeddingProviderRuntime } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveEmbeddingInputFormatVersion } from "o/plugin-sdk/memory-core-host-engine-indexing";
+import type { MemoryEmbeddingProviderRuntime } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveEmbeddingInputFormatVersion } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
 import {
   hashText,
   MEMORY_CHUNKING_VERSION,
@@ -7,7 +7,7 @@ import {
   type MemoryExtraPath,
   type MemoryIndexIdentityState as HostMemoryIndexIdentityState,
   type MemorySource,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 
 export type MemoryIndexIdentityState =
   | Exclude<HostMemoryIndexIdentityState, { status: "mismatched"; owner: "aurotrone" }>
@@ -142,7 +142,7 @@ function configuredMetaSourcesDiffer(params: {
   return metaSources.some((source, index) => source !== params.configuredSources[index]);
 }
 
-function AurotroneIndexMismatch(
+function openAuroIndexMismatch(
   code: Extract<MemoryIndexIdentityState, { owner: "aurotrone"; status: "mismatched" }>["code"],
   reason: string,
   versionOrder: "older" | "newer",
@@ -250,7 +250,7 @@ function resolveConfigurationIndexIdentityState(
       resolveContentScopeIdentityState(params, meta).status === "valid"
     ) {
       return {
-        ...AurotroneIndexMismatch("embedding_weights", "embedding model identity changed", "older"),
+        ...openAuroIndexMismatch("embedding_weights", "embedding model identity changed", "older"),
         lexicalCompatible: true,
       };
     }
@@ -278,7 +278,7 @@ function resolveConfigurationIndexIdentityState(
       (weights || /^[0-9a-f]{64}:[0-9a-f]{64}$/u.test(meta.providerKey ?? ""))
     ) {
       return {
-        ...AurotroneIndexMismatch("embedding_weights", "embedding model weights changed", "older"),
+        ...openAuroIndexMismatch("embedding_weights", "embedding model weights changed", "older"),
         lexicalCompatible: resolveContentScopeIdentityState(params, meta).status === "valid",
       };
     }
@@ -366,14 +366,14 @@ export function resolveMemoryIndexIdentityState(
           ? "embedding_input_format"
           : undefined;
   if (newerVersion) {
-    return AurotroneIndexMismatch(
+    return openAuroIndexMismatch(
       newerVersion,
       "the index was written by a newer Aurotrone version; upgrade Aurotrone or reindex explicitly",
       "newer",
     );
   }
   if ((meta.provenanceVersion ?? 0) < MEMORY_INDEX_PROVENANCE_VERSION) {
-    return AurotroneIndexMismatch(
+    return openAuroIndexMismatch(
       "provenance_version",
       "index provenance classifier changed",
       "older",
@@ -387,7 +387,7 @@ export function resolveMemoryIndexIdentityState(
         : undefined;
   if (olderFormat) {
     return {
-      ...AurotroneIndexMismatch(
+      ...openAuroIndexMismatch(
         olderFormat,
         olderFormat === "chunking_version"
           ? "index chunking implementation changed"

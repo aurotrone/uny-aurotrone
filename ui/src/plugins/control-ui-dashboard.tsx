@@ -224,7 +224,7 @@ function PluginSessionDashboardContent(
 }
 
 export const PluginSessionDashboard = defineSolidBridge<PluginSessionDashboardProps>(
-  "o-plugin-session-dashboard",
+  "aurotrone-plugin-session-dashboard",
   PluginSessionDashboardContent,
   {
     properties: {
@@ -240,6 +240,6 @@ export const PluginSessionDashboard = defineSolidBridge<PluginSessionDashboardPr
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-plugin-session-dashboard": SolidBridgeElement<PluginSessionDashboardProps>;
+    "aurotrone-plugin-session-dashboard": SolidBridgeElement<PluginSessionDashboardProps>;
   }
 }

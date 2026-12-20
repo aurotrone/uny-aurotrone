@@ -35,9 +35,9 @@ import {
 } from "../shared/run-failure-notice.js";
 import { preserveCollectedSubagentCompletions } from "../shared/subagent-completion.js";
 import {
-  isOMessageToolMirrorAssistantMessage,
-  isTranscriptOnlyOAssistantMessage,
-} from "../shared/transcript-only-o-assistant.js";
+  isAurotroneMessageToolMirrorAssistantMessage,
+  isTranscriptOnlyAurotroneAssistantMessage,
+} from "../shared/transcript-only-aurotrone-assistant.js";
 import {
   DEFAULT_CHAT_HISTORY_TEXT_MAX_CHARS,
   extractAssistantTextForSilentCheck,
@@ -102,7 +102,7 @@ export function createCurrentUserProfileMessageProjector(
     if (message.role !== "user") {
       return message;
     }
-    const metadata = asOptionalRecord(message["__o"]);
+    const metadata = asOptionalRecord(message["__aurotrone"]);
     if (!metadata) {
       return message;
     }
@@ -127,7 +127,7 @@ export function createCurrentUserProfileMessageProjector(
     }
     return {
       ...message,
-      __o: {
+      __aurotrone: {
         ...metadata,
         senderIdentity: { type: "profile", id: display.profileId },
         senderProfileAvatarUrl: display.avatarUrl,
@@ -378,7 +378,7 @@ function projectAssistantAttemptContent(message: Record<string, unknown>) {
   const diagnosticOnly = isDiagnosticOnlyAssistantError(message);
   const next = sanitizeAssistantErrorDisplayMessage(message, false);
   delete next.stopReason;
-  delete next.oRunError;
+  delete next.aurotroneRunError;
   if (diagnosticOnly) {
     next.content = [];
     delete next.text;
@@ -429,7 +429,7 @@ export function createChatHistoryRecoveryProjection(options?: ChatHistoryRecover
     }
     if (
       (!unseenPending && pendingIndexes.length === 0) ||
-      asOptionalRecord(message.oDeliveryMirror)?.kind === "channel-final" ||
+      asOptionalRecord(message.aurotroneDeliveryMirror)?.kind === "channel-final" ||
       !hasVisibleAssistantDisplayContent(message)
     ) {
       return;
@@ -438,7 +438,7 @@ export function createChatHistoryRecoveryProjection(options?: ChatHistoryRecover
     unseenPending = false;
     const completedRunId =
       (message.stopReason === "stop" || message.stopReason === "length") &&
-      !isTranscriptOnlyOAssistantMessage(message)
+      !isTranscriptOnlyAurotroneAssistantMessage(message)
         ? readSessionTranscriptRunId(message)
         : undefined;
     pendingIndexes = pendingIndexes.filter((pendingIndex) => {
@@ -455,7 +455,7 @@ export function createChatHistoryRecoveryProjection(options?: ChatHistoryRecover
     append(input: unknown[]) {
       const projected = projectCoordination(prepareChatHistoryRecoveryMessages(input, options));
       for (const message of toProjectedMessages(projected)) {
-        if (!isOMessageToolMirrorAssistantMessage(message)) {
+        if (!isAurotroneMessageToolMirrorAssistantMessage(message)) {
           append(message);
         }
       }
@@ -513,7 +513,7 @@ function projectRunFailureNotices(
       const cause = notice?.cause ?? readRunFailureCause(details?.cause);
       const desktopSummary =
         readNonBlankString(details?.desktopNotice) ??
-        (notice && readNonBlankString(asOptionalRecord(message.oRunError)?.desktopSummary));
+        (notice && readNonBlankString(asOptionalRecord(message.aurotroneRunError)?.desktopSummary));
       const summaryAsTitle = notice?.summaryAsTitle || details?.summaryAsTitle === true;
       const recovery =
         summary === RUN_FAILURE_FALLBACK_SUMMARY &&
@@ -537,7 +537,7 @@ function projectRunFailureNotices(
         ? [
             {
               ...message,
-              oRunError: {
+              aurotroneRunError: {
                 runId,
                 summary: projectedSummary,
                 ...(summaryAsTitle || recovery ? { summaryAsTitle: true } : {}),
@@ -613,7 +613,7 @@ export function prepareChatHistoryRecoveryMessages(
       return {
         ...entry,
         ...(backgroundDelivery ? { customType: "subagent-delivery-failed" } : {}),
-        __o: { ...asOptionalRecord(entry?.["__o"]), runId: failureRunId },
+        __aurotrone: { ...asOptionalRecord(entry?.["__aurotrone"]), runId: failureRunId },
       };
     }
     const activity = readNestedToolActivity(message);
@@ -628,8 +628,8 @@ export function prepareChatHistoryRecoveryMessages(
     return {
       ...asOptionalRecord(message),
       runId: activity.details.runId,
-      __o: {
-        ...asOptionalRecord(asOptionalRecord(message)?.["__o"]),
+      __aurotrone: {
+        ...asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]),
         runId: activity.details.runId,
       },
       content: [call, sanitized],
@@ -654,16 +654,16 @@ export function projectChatDisplayMessagesWithState(
       ? []
       : projectAgentHistoryActivity(
           messages.flatMap((message) => {
-            const messageId = asOptionalRecord(asOptionalRecord(message)?.["__o"])?.id;
+            const messageId = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
             return typeof messageId === "string" ? [{ messageId, message }] : [];
           }),
         );
   if (options?.activity !== false) {
     for (const message of catalogDisplay) {
       const record = asOptionalRecord(message);
-      const id = asOptionalRecord(record?.["__o"])?.id;
+      const id = asOptionalRecord(record?.["__aurotrone"])?.id;
       if (
-        asOptionalRecord(record?.["__o"])?.catalogSource === true &&
+        asOptionalRecord(record?.["__aurotrone"])?.catalogSource === true &&
         typeof id === "string" &&
         Array.isArray(record?.activity)
       ) {
@@ -688,7 +688,7 @@ export function projectRecoveredChatMessages(
 > {
   const projectedErrors = projectEmptyAssistantErrorMessages(messages);
   const normalizationMaxChars = projectedErrors.some(
-    (message) => message.oTtsSupplement || isTranscriptOnlyOAssistantMessage(message),
+    (message) => message.aurotroneTtsSupplement || isTranscriptOnlyAurotroneAssistantMessage(message),
   )
     ? Number.MAX_SAFE_INTEGER
     : (options?.maxChars ?? DEFAULT_CHAT_HISTORY_TEXT_MAX_CHARS);
@@ -701,7 +701,7 @@ export function projectRecoveredChatMessages(
   const commentaryFallbacksObserved =
     options?.includeCommentaryFallbacks === true &&
     sanitizedMessages.some(
-      (message) => asOptionalRecord(message.oStreamFallback)?.source === "segment",
+      (message) => asOptionalRecord(message.aurotroneStreamFallback)?.source === "segment",
     );
   const filtered = filterVisibleProjectedHistoryMessages(
     projectForwardedMessages(
@@ -746,7 +746,7 @@ export function projectChatDisplayMessage(
   const projected = projectChatDisplayMessages([message], options);
   if (
     !options?.includeCommentaryFallbacks ||
-    !projected.some((entry) => entry.oStreamFallback)
+    !projected.some((entry) => entry.aurotroneStreamFallback)
   ) {
     return projected[0];
   }
@@ -761,15 +761,15 @@ export function projectChatDisplayMessage(
     ),
   };
   const truncated = projected
-    .map((entry) => asOptionalRecord(entry["__o"]))
+    .map((entry) => asOptionalRecord(entry["__aurotrone"]))
     .find((metadata) => metadata?.truncated === true);
   if (truncated) {
-    result["__o"] = {
-      ...asOptionalRecord(result["__o"]),
+    result["__aurotrone"] = {
+      ...asOptionalRecord(result["__aurotrone"]),
       truncated: true,
       reason: truncated.reason,
     };
   }
-  delete result.oStreamFallback;
+  delete result.aurotroneStreamFallback;
   return result;
 }

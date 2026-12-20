@@ -1,7 +1,7 @@
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { verifyChannelMessageAdapterCapabilityProofs } from "o/plugin-sdk/channel-outbound";
-import { PAIRING_APPROVED_MESSAGE } from "o/plugin-sdk/channel-status";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { verifyChannelMessageAdapterCapabilityProofs } from "aurotrone/plugin-sdk/channel-outbound";
+import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { IrcClient } from "./client.js";
 import * as ircRuntime from "./runtime.js";

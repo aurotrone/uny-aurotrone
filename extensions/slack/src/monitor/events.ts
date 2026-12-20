@@ -1,10 +1,10 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
 import type { HomeView } from "@slack/types";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { danger } from "o/plugin-sdk/runtime-env";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { normalizeStringEntriesLower } from "o/plugin-sdk/string-normalization-runtime";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { resolveSlackAccount } from "../accounts.js";
 import { DEFAULT_SLACK_SUGGESTED_PROMPTS } from "../channel-meta.js";
 import { getSlackRuntime } from "../runtime.js";

@@ -51,7 +51,7 @@ import {
 } from "../config/sessions/session-sharing-store.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getBootEchoContextForSession } from "../gateway/boot-echo-guard.js";
 import { runBootOnce } from "../gateway/boot.js";
 import { emitAgentEvent, onAgentEvent, resetAgentEventsForTest } from "../infra/agent-events.js";
@@ -221,7 +221,7 @@ vi.mock("../agents/command/delivery.runtime.js", () => ({
 
 const attemptExecutionMocks = getAgentAttemptExecutionMocks();
 
-const it = baseIt.extend<{ home: string; store: string; cfg: OConfig }>({
+const it = baseIt.extend<{ home: string; store: string; cfg: AurotroneConfig }>({
   home: async ({ task: _task }, use) => {
     await withTempHome(use);
   },
@@ -269,8 +269,8 @@ function git(cwd: string, ...args: string[]) {
 function mockConfig(
   home: string,
   storePath: string,
-  agentOverrides?: Partial<NonNullable<NonNullable<OConfig["agents"]>["defaults"]>>,
-  agentEntries?: NonNullable<NonNullable<OConfig["agents"]>["entries"]>,
+  agentOverrides?: Partial<NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>>,
+  agentEntries?: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>,
 ) {
   const cfg = {
     meta: { migrations: { modelPolicyAllowlist: true } },
@@ -286,7 +286,7 @@ function mockConfig(
     },
     session: { store: storePath, mainKey: "main" },
     channels: { telegram: undefined },
-  } as OConfig;
+  } as AurotroneConfig;
   configIoMocks.loadConfig.mockReturnValue(cfg);
   return cfg;
 }
@@ -301,10 +301,10 @@ function mockUserInvocableSkills(home: string, names: string[]) {
         description: `${name} instructions`,
         filePath,
         baseDir,
-        source: "o-workspace",
+        source: "aurotrone-workspace",
         sourceInfo: {
           path: filePath,
-          source: "o-workspace",
+          source: "aurotrone-workspace",
           scope: "project",
           origin: "top-level",
         },
@@ -409,7 +409,7 @@ beforeEach(() => {
   vi.mocked(resolveEffectiveAgentRuntime).mockReturnValue("aurotrone");
   vi.mocked(modelSelectionModule.isCliProvider).mockImplementation(() => false);
   configIoMocks.readConfigFileSnapshotForWrite.mockResolvedValue({
-    snapshot: { valid: false, resolved: {} as OConfig },
+    snapshot: { valid: false, resolved: {} as AurotroneConfig },
     writeOptions: {},
   });
 });
@@ -1130,7 +1130,7 @@ describe("agentCommand", () => {
           sessionId,
           ...(archived && { archivedAt: Date.now() }),
         });
-        return { dir: params?.dir ?? "/tmp/o-workspace" };
+        return { dir: params?.dir ?? "/tmp/aurotrone-workspace" };
       });
       const command = runIngress({
         message: archived ? "blocked after preparation" : "run after restore",
@@ -1614,7 +1614,7 @@ describe("agentCommand", () => {
     home,
     store,
   }) => {
-    const sessionKey = "agent:main:o-weixin:direct:o9cq802hhmfc@im.wechat";
+    const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
     await seedSession(store, sessionKey, { sessionId: "wechat-session" });
     mockConfig(home, store, undefined, { main: {}, work: {} });
 
@@ -1628,7 +1628,7 @@ describe("agentCommand", () => {
     home,
     store,
   }) => {
-    const sessionKey = "agent:main:o-weixin:direct:o9cq802hhmfc@im.wechat";
+    const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
     await seedSession(store, sessionKey, {
       sessionId: "wechat-session",
       delivery: normalizeSessionDeliveryState({

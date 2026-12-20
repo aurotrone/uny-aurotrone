@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { CODEX_APP_SERVER_INTERRUPT_TIMEOUT_MS } from "./attempt-client-cleanup.js";
 import { protectCodexAppServerLiveThread } from "./client-runtime.js";
 import type { CodexAppServerClient } from "./client.js";
@@ -104,7 +104,7 @@ export async function readCodexRetainedBackgroundCommands(params: {
 
 export class CodexNativeProcessClient {
   readonly id = randomUUID();
-  readonly authPath = `/o-${randomUUID()}`;
+  readonly authPath = `/aurotrone-${randomUUID()}`;
   private readonly threads = new Map<string, Map<string, CommandAdmission>>();
   private closed = false;
 

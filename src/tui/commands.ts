@@ -11,7 +11,7 @@ import {
   type ReasoningLevel,
   type VerboseLevel,
 } from "../auto-reply/thinking.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 
 const VERBOSE_LEVELS = ["on", "off", "full"] satisfies VerboseLevel[];
 const TRACE_LEVELS = ["on", "off"];
@@ -35,7 +35,7 @@ export function isTuiBtwCommand(text: string): boolean {
 }
 
 type SlashCommandOptions = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider?: string;
   model?: string;
   agentRuntime?: string;
@@ -116,7 +116,7 @@ const TUI_COMMAND_ROWS = [
   [
     "aurotrone",
     "Return to Aurotrone",
-    "/o [request]",
+    "/aurotrone [request]",
     undefined,
     { aliases: [{ name: "crestodian", hidden: true }] },
   ],

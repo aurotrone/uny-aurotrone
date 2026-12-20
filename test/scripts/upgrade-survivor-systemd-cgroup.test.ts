@@ -18,11 +18,11 @@ afterEach(() => {
 });
 
 it.each([
-  { label: "running", pid: 123, populated: true, expected: "/o-gateway.service" },
-  { label: "draining descendants", pid: 0, populated: true, expected: "/o-gateway.service" },
+  { label: "running", pid: 123, populated: true, expected: "/aurotrone-gateway.service" },
+  { label: "draining descendants", pid: 0, populated: true, expected: "/aurotrone-gateway.service" },
   { label: "stopped", pid: 0, populated: false, expected: "" },
 ])("reports native cgroup custody through both manager adapters when $label", async (row) => {
-  const controlGroup = "/o-gateway.service";
+  const controlGroup = "/aurotrone-gateway.service";
   const daemonLog = "/fixture/gateway.log";
   vi.stubEnv("HOME", "/fixture");
   vi.spyOn(process, "kill").mockReturnValue(true);
@@ -68,7 +68,7 @@ it.each([
     "--json=short",
     "get-property",
     ":1.42",
-    "/org/freedesktop/systemd1/unit/o_2dgateway_2eservice",
+    "/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice",
     "org.freedesktop.systemd1.Service",
     "Result",
     "NRestarts",

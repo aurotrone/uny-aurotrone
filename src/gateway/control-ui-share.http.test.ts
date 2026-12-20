@@ -13,7 +13,7 @@ function expectPublic(response: Response, status = 200, context?: string) {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.each(["", "/control"])("serves a private-data-free preview under %s", async (basePath) => {
-  const root = tempDirs.make("o-social-preview-");
+  const root = tempDirs.make("aurotrone-social-preview-");
   const cardBytes = fs.readFileSync(path.resolve("ui/public/apple-touch-icon.png"));
   fs.writeFileSync(path.join(root, "social-card.png"), cardBytes);
   const videoBytes = Buffer.from("synthetic-public-video");
@@ -50,7 +50,7 @@ it.each(["", "/control"])("serves a private-data-free preview under %s", async (
     expect(html).toContain('<video controls playsinline preload="none"');
     expect(html).not.toMatch(/autoplay|twitter:player/);
     expect(response.headers.get("content-security-policy")).toContain("media-src 'self'");
-    expect(html).not.toMatch(/secret-value|private-draft|<script|o-app/);
+    expect(html).not.toMatch(/secret-value|private-draft|<script|aurotrone-app/);
     expect(response.headers.get("content-security-policy")).toContain("default-src 'none'");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     const head = await fetch(`${origin}${route}`, { method: "HEAD" });

@@ -64,7 +64,7 @@ export const cliProcessTestFiles = [
   "src/cli/state-dir-gateway-check.server.test.ts",
   "src/cli/cron-cli/command-env.gateway.test.ts",
   "src/cli/cron-cli/cron-suppression.gateway.test.ts",
-  "src/state/o-database-verify.process.test.ts",
+  "src/state/aurotrone-database-verify.process.test.ts",
   "src/daemon/schtasks-process.windows.test.ts",
   "src/gateway/server-database-engine-cron.postgres.test.ts",
   "src/infra/database-engine/config-preflight.postgres.test.ts",

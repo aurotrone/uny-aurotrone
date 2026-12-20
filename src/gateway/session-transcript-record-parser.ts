@@ -83,7 +83,7 @@ function recoverOversizedMultimodalTranscriptRecord(
   line: string,
   byteLength: number,
 ): Record<string, unknown> | undefined {
-  const markerPrefix = "__o_omitted_image_";
+  const markerPrefix = "__aurotrone_omitted_image_";
   if (line.includes(markerPrefix)) {
     return undefined;
   }
@@ -286,7 +286,7 @@ export function parseTranscriptRecord(line: string): TranscriptRecord | null {
       role,
       ...(idempotencyKey ? { idempotencyKey } : {}),
       content: [{ type: "text", text: TRANSCRIPT_OVERSIZED_MESSAGE_PLACEHOLDER }],
-      __o: { truncated: true, reason: "oversized" },
+      __aurotrone: { truncated: true, reason: "oversized" },
     },
   };
   return {

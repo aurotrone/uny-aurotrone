@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { lstatSync } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { root } from "o/plugin-sdk/memory-core-host-engine-fs";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { root } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
 import {
   legacyMemoryHostEventParser,
   memoryHostGenerationKey,
@@ -132,7 +132,7 @@ export async function retiredMemoryFiles(
             .filter(Boolean)
             .map((line): unknown => JSON.parse(line));
           const { normalizeMemoryHostEventRecordForStorage } =
-            await import("o/plugin-sdk/memory-host-events");
+            await import("aurotrone/plugin-sdk/memory-host-events");
           if (
             !records.length ||
             retiredMemoryEvents(records).size !== records.length ||

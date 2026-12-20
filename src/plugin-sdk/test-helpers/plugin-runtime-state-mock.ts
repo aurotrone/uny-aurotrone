@@ -3,7 +3,7 @@ import type { PluginRuntime } from "../../plugins/runtime/types.js";
 
 export function createPluginStateRuntimeMock(): PluginRuntime["state"] {
   return {
-    resolveStateDir: vi.fn(() => "/tmp/o"),
+    resolveStateDir: vi.fn(() => "/tmp/aurotrone"),
     openBlobStore: vi.fn(() => {
       throw new Error("openBlobStore mock is not configured");
     }),

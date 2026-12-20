@@ -40,7 +40,7 @@ function stubSources(catalogModels: Array<{ id: string; provider: string }> = []
         arenaRow("gpt-5.4", 1600, 1),
       ],
     },
-    "catalog.o.ai": { generatedAt: Date.UTC(2026, 9, 1), models: catalogModels },
+    "catalog.aurotrone.ai": { generatedAt: Date.UTC(2026, 9, 1), models: catalogModels },
     "openrouter.ai/api/v1/models": {
       data: [
         openRouterModel("z-ai/glm-6", "Z.ai: GLM 6", 1_770_000_000),

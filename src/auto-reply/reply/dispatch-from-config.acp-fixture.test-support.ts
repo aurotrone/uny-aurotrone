@@ -1,6 +1,6 @@
 import type { AcpSessionStoreEntry } from "../../acp/runtime/session-meta-read.types.js";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export type AcpSessionFixture = Partial<Omit<AcpSessionStoreEntry, "entry" | "acp">> & {
   entry?: Partial<SessionEntry>;
@@ -9,7 +9,7 @@ export type AcpSessionFixture = Partial<Omit<AcpSessionStoreEntry, "entry" | "ac
 
 export function completeAcpSessionFixture(
   fixture: AcpSessionFixture | null,
-  params: { sessionKey: string; agentId?: string; cfg?: OConfig; storePath: string },
+  params: { sessionKey: string; agentId?: string; cfg?: AurotroneConfig; storePath: string },
 ): AcpSessionStoreEntry | null {
   if (!fixture) {
     return null;

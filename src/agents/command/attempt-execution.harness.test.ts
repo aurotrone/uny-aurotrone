@@ -8,7 +8,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { createOAuthRefreshCredential } from "../auth-profiles/credential-fixtures.test-support.js";
@@ -52,7 +52,7 @@ function expectMockArgFields(
 
 vi.mock("../model-selection.js", async () => ({
   ...(await vi.importActual<typeof import("../model-selection.js")>("../model-selection.js")),
-  isCliProvider: (provider: string, _cfg?: OConfig) => {
+  isCliProvider: (provider: string, _cfg?: AurotroneConfig) => {
     const normalized = provider.trim().toLowerCase();
     return (
       normalized === "claude-cli" ||
@@ -79,7 +79,7 @@ describe("embedded attempt harness pinning", () => {
   let tmpDir: string;
 
   beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-embedded-attempt-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-embedded-attempt-"));
     runCliAgentMock.mockReset();
     runEmbeddedAgentMock
       .mockReset()
@@ -127,7 +127,7 @@ describe("embedded attempt harness pinning", () => {
   });
 
   it("renders the user turn's configured owners on a subagent completion turn", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       commands: { ownerAllowFrom: ["telegram:111", "discord:222", "333"] },
     };
     const userTurn = await resolveCommandAuthorizationAsync({
@@ -167,7 +167,7 @@ describe("embedded attempt harness pinning", () => {
   it.each(["webchat", "discord"])(
     "renders the stored route's owners on a %s turn",
     async (channel) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         commands: { ownerAllowFrom: ["telegram:111", "discord:222", "333"] },
       };
       const delivery = normalizeSessionDeliveryState({
@@ -337,7 +337,7 @@ describe("embedded attempt harness pinning", () => {
   });
 
   it("honors a runtime request without promoting observations to a pin (owner model-owner)", async () => {
-    const sessionEntry = makeSessionEntry("explicit-o-session", {
+    const sessionEntry = makeSessionEntry("explicit-aurotrone-session", {
       agentRuntimeOverride: "aurotrone",
       agentHarnessId: "codex",
       modelSelectionLocked: true,
@@ -362,7 +362,7 @@ describe("embedded attempt harness pinning", () => {
       sessionEntry,
       agentHarnessRuntimeOverride: "aurotrone",
       resolvedThinkLevel: "max",
-      runId: "run-explicit-o-runtime",
+      runId: "run-explicit-aurotrone-runtime",
     });
 
     expectMockArgFields(runEmbeddedAgentMock, {

@@ -4,7 +4,7 @@ import { requireObject, requireString } from "./json-rpc.js";
 import { resolveExecServerPath } from "./path-uri.js";
 import type {
   FsAccessMode,
-  OExecServer,
+  AurotroneExecServer,
   ResolvedFsSandboxEntry,
   ResolvedFsSandboxPolicy,
 } from "./types.js";
@@ -12,7 +12,7 @@ import type {
 const FS_ACCESS_RANK = { read: 0, write: 1, none: 2 } satisfies Record<FsAccessMode, number>;
 
 export function resolveFsSandboxPolicy(
-  execServer: OExecServer,
+  execServer: AurotroneExecServer,
   record: JsonObject,
 ): ResolvedFsSandboxPolicy | undefined {
   if (record.sandbox === undefined || record.sandbox === null) {
@@ -52,7 +52,7 @@ export function resolveFsSandboxPolicy(
   };
 }
 
-function readFsSandboxCwd(execServer: OExecServer, sandbox: JsonObject): string {
+function readFsSandboxCwd(execServer: AurotroneExecServer, sandbox: JsonObject): string {
   if (sandbox.cwd === undefined || sandbox.cwd === null) {
     return normalizeSandboxAbsolutePath(execServer.sandbox.containerWorkdir, "sandbox cwd");
   }

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as yieldTurn } from "node:timers/promises";
 import type { TranscriptEvent } from "../../src/config/sessions/session-accessor.sqlite-contract.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 
 export const USAGE_AGENTS = {
   main: "Main",
@@ -55,7 +55,7 @@ export async function seedUsageTeam(
   await mkdir(stateDir);
   process.env.AUROTRONE_STATE_DIR = stateDir;
   const env = { ...process.env };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: Object.fromEntries(
@@ -67,17 +67,17 @@ export async function seedUsageTeam(
     },
   };
   const [
-    { runOAgentWriteTransaction, closeOAgentDatabasesAsync },
+    { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
     { writeSessionEntry },
     { appendTranscriptEventsInTransaction },
     { refreshCostUsageCacheForAgent },
-    { closeOStateDatabaseAsync },
+    { closeAurotroneStateDatabaseAsync },
   ] = await Promise.all([
-    import("../../src/state/o-agent-db.js"),
+    import("../../src/state/aurotrone-agent-db.js"),
     import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
     import("../../src/infra/session-cost-usage-aggregation.js"),
-    import("../../src/state/o-state-db.js"),
+    import("../../src/state/aurotrone-state-db.js"),
   ]);
   const agents = Object.keys(USAGE_AGENTS);
   const truth: UsageTruth = {
@@ -119,7 +119,7 @@ export async function seedUsageTeam(
     for (const [agentIndex, agentId] of agents.entries()) {
       const options = { agentId, env };
       for (let first = agentIndex; first < count; first += 40 * agents.length) {
-        runOAgentWriteTransaction((database) => {
+        runAurotroneAgentWriteTransaction((database) => {
           for (let i = first; i < Math.min(count, first + 40 * agents.length); i += agents.length) {
             const sessionKey = `agent:${agentId}:dashboard:usage-proof-${i}`;
             const label = `${USAGE_AGENTS[agentId as keyof typeof USAGE_AGENTS]} ${["investigation", "implementation", "review", "planning"][Math.floor(i / 4) % 4]} #${i}`;
@@ -268,7 +268,7 @@ export async function seedUsageTeam(
       row.cents += bill.cents;
     }
     truth.activeFamilies = Object.keys(truth.selectedRows).length;
-    await closeOAgentDatabasesAsync(stateDir);
+    await closeAurotroneAgentDatabasesAsync(stateDir);
     if (project) {
       for (const agentId of agents) {
         let more = false;
@@ -296,7 +296,7 @@ export async function seedUsageTeam(
     );
     return truth;
   } finally {
-    await closeOAgentDatabasesAsync(stateDir);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync(stateDir);
+    await closeAurotroneStateDatabaseAsync();
   }
 }

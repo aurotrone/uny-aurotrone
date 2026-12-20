@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { listStaleOMatrixDevices } from "./device-health.js";
+import { listStaleAurotroneMatrixDevices } from "./device-health.js";
 
 describe("matrix device health", () => {
-  it("summarizes stale O-managed devices separately from the current device", () => {
+  it("summarizes stale Aurotrone-managed devices separately from the current device", () => {
     const devices = [
       {
         deviceId: "du314Zpw3A",
@@ -27,6 +27,6 @@ describe("matrix device health", () => {
       { deviceId: "unnamed", displayName: null, current: false },
     ];
 
-    expect(listStaleOMatrixDevices(devices)).toEqual([devices[1], devices[2]]);
+    expect(listStaleAurotroneMatrixDevices(devices)).toEqual([devices[1], devices[2]]);
   });
 });

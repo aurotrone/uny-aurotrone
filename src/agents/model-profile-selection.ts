@@ -1,6 +1,6 @@
 import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
 import { AgentProfilesError } from "agentprofiles";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSessionPinnedHarnessId } from "../sessions/agent-harness-session-key.js";
 import { readAgentConfigEntry } from "./agent-scope-config.js";
 import { resolveModelSizeClass, type ModelSizeSource } from "./model-profile-size.js";
@@ -19,7 +19,7 @@ import type {
 
 /** Keep both scopes so agent auto masks a named default and origins remain accurate. */
 export function resolveModelProfileSelection(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   agentId?: string,
 ): ModelProfileSelection | undefined {
   const agent = config && agentId ? readAgentConfigEntry(config, agentId)?.modelProfile : undefined;
@@ -31,7 +31,7 @@ export function resolveModelProfileSelection(
 
 /** Prepare only selected model facts; the caller owns discovery, routing, and native deferral. */
 export function prepareCandidateModelProfile(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   provider: string;
   modelId: string;

@@ -29,7 +29,7 @@ export class NodeEventHarness {
     logGateway: { warn: this.warn },
   } as unknown as GatewayRequestHandlerOptions["context"];
   nodeRegistry = this.runtime.nodeRegistry;
-  register(connId: string, nodeId = "node-1", clientId = "o-macos", platform = "darwin") {
+  register(connId: string, nodeId = "node-1", clientId = "aurotrone-macos", platform = "darwin") {
     const client = createWorkerSupervisorNodeClient(connId);
     Object.assign(client.connect, {
       role: "node",

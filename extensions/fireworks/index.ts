@@ -1,19 +1,19 @@
-import { calculateCost, streamSimple } from "o/plugin-sdk/llm";
-import type { ProviderResolveDynamicModelContext } from "o/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
+import { calculateCost, streamSimple } from "aurotrone/plugin-sdk/llm";
+import type { ProviderResolveDynamicModelContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
 import {
   applyModelCompatPatch,
   buildProviderReplayFamilyHooks,
   normalizeProviderId,
   resolveFamilyForwardCompatModel,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   createPayloadPatchStreamWrapper,
   transformProviderStreamMessages,
-} from "o/plugin-sdk/provider-stream-shared";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
 import { isFireworksKimiModelId } from "./model-id.js";
 import { applyFireworksConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   FIREWORKS_BASE_URL,
   FIREWORKS_DEFAULT_CONTEXT_WINDOW,

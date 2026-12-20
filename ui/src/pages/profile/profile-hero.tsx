@@ -35,7 +35,7 @@ export function ProfileHero(props: {
         <div class="profile-hero__avatar">
           <Show when={props.user} fallback={<AgentIdentityAvatar agent={agentAvatar()} />}>
             {(user) => (
-              <o-viewer-avatar
+              <aurotrone-viewer-avatar
                 prop:user={{ ...user(), name: name(), watchedSessions: [] }}
                 variant="profile"
               />

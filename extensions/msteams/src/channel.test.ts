@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isImplicitSameChatApprovalAuthorization } from "o/plugin-sdk/approval-auth-runtime";
+import { isImplicitSameChatApprovalAuthorization } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import {
   createDirectoryTestRuntime,
   expectDirectorySurface,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { MSTeamsConfig, OConfig } from "o/plugin-sdk/config-contracts";
-import { withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { MSTeamsConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RuntimeEnv } from "../runtime-api.js";
 import { resolveMSTeamsAccount } from "./accounts.js";
@@ -35,10 +35,10 @@ vi.mock("./channel.runtime.js", async (importOriginal) => {
   };
 });
 
-function teams(msteams: MSTeamsConfig): OConfig {
+function teams(msteams: MSTeamsConfig): AurotroneConfig {
   return { channels: { msteams } };
 }
-function createConfiguredMSTeamsCfg(overrides: MSTeamsConfig = {}): OConfig {
+function createConfiguredMSTeamsCfg(overrides: MSTeamsConfig = {}): AurotroneConfig {
   return teams({ appId: "app-id", appPassword: "secret", tenantId: "tenant-id", ...overrides });
 }
 function namedAccount(overrides: MSTeamsConfig = {}, root: MSTeamsConfig = {}, key = "support") {
@@ -96,7 +96,7 @@ describe("msteamsPlugin", () => {
   ])(
     "classifies Doctor webhook guidance for $webhookPath",
     async ({ webhookPath, info, warning }) => {
-      const cfg: OConfig = { channels: { msteams: { webhook: { path: webhookPath } } } };
+      const cfg: AurotroneConfig = { channels: { msteams: { webhook: { path: webhookPath } } } };
       const result = await msteamsPlugin.doctor?.runConfigSequence?.({
         cfg,
         env: {},
@@ -114,7 +114,7 @@ describe("msteamsPlugin", () => {
       webhook: { path: "/healthz" },
       legacyWebhook: { port: 3979 },
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         msteams: {
           legacyWebhook: { port: 3978 },
@@ -368,7 +368,7 @@ describe("msteams directory", () => {
       vi.stubEnv("MSTEAMS_APP_ID", "");
       vi.stubEnv("MSTEAMS_APP_PASSWORD", "");
       vi.stubEnv("MSTEAMS_TENANT_ID", "");
-      const cfg = { channels: {} } satisfies OConfig;
+      const cfg = { channels: {} } satisfies AurotroneConfig;
       const result = await directorySelf({ cfg, runtime: runtimeEnv });
       expect(result).toBeNull();
     });
@@ -621,7 +621,7 @@ describe("Teams named-account integration", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(
       msteamsPlugin.actions?.describeMessageTool?.({

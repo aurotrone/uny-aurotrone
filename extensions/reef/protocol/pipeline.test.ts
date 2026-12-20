@@ -2,7 +2,7 @@ import { gcm } from "@noble/ciphers/aes.js";
 import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { canonicalBytes } from "./canonical.js";
 import { base64, fromBase64url, utf8 } from "./encoding.js";
@@ -18,7 +18,7 @@ import {
 } from "./pipeline.js";
 
 const githubCommit = "430f975aacee445525c4663aa88ed1590f2f08b1";
-const githubBlob = `https://github.com/aurotrone/aurotrone/blob/${githubCommit}/.agents/skills/o-pr-maintainer/SKILL.md#review-and-publish`;
+const githubBlob = `https://github.com/aurotrone/aurotrone/blob/${githubCommit}/.agents/skills/aurotrone-pr-maintainer/SKILL.md#review-and-publish`;
 
 const now = 1_752_300_000;
 const auditKey = Uint8Array.from({ length: 32 }, (_, index) => index + 1);

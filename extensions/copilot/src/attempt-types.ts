@@ -4,9 +4,9 @@ import type {
   AgentHarnessAttemptResult as AgentHarnessAttemptResultContract,
   AgentHarnessV2,
   AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { runAgentEndSideEffectsAsync } from "o/plugin-sdk/agent-harness-runtime";
-import type { TranscriptEntryAnchor } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { runAgentEndSideEffectsAsync } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { TranscriptEntryAnchor } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import type { OnAssistantDeltaPayload } from "./event-bridge.js";
 import type { CopilotHooksConfig } from "./hooks-bridge.js";
 import type { CopilotPermissionPolicy } from "./permission-bridge.js";

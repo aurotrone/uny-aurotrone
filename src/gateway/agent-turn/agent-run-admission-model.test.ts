@@ -11,15 +11,15 @@ import { subagentRuns } from "../../agents/subagents/registry/subagent-registry-
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as storeLookup from "../session-utils-store-lookup.js";
 import { resolveAgentRunAdmissionModel } from "./agent-run-admission-model.js";
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 afterEach(async () => {
   vi.restoreAllMocks();
   await state?.cleanup();
@@ -29,8 +29,8 @@ const parentKey = "agent:main:dashboard:inherit-parent";
 const childKey = "agent:main:dashboard:inherit-child";
 
 async function admit(request: { provider?: string; model?: string } = {}) {
-  state = await createOTestState({ label: "agent-admission-model" });
-  const cfg: OConfig = {
+  state = await createAurotroneTestState({ label: "agent-admission-model" });
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { model: "aurorouter/anthropic/claude-opus-5-5" } },
@@ -100,8 +100,8 @@ it("admits a request naming provider and model without reading the parent sessio
 });
 
 it("admits a runnable configured ACP agent without a native model; others still need one", async () => {
-  state = await createOTestState({ label: "agent-admission-acp-agent" });
-  const cfg: OConfig = {
+  state = await createAurotroneTestState({ label: "agent-admission-acp-agent" });
+  const cfg: AurotroneConfig = {
     acp: { allowedAgents: ["codex"] },
     agents: {
       ownership: "explicit",
@@ -170,8 +170,8 @@ it("admits a runnable configured ACP agent without a native model; others still 
 });
 
 it("places only a configured ACP agent's session that still follows the configured default", async () => {
-  state = await createOTestState({ label: "agent-admission-acp-native-state" });
-  const cfg: OConfig = {
+  state = await createAurotroneTestState({ label: "agent-admission-acp-native-state" });
+  const cfg: AurotroneConfig = {
     acp: { allowedAgents: ["codex"] },
     agents: {
       ownership: "explicit",
@@ -243,8 +243,8 @@ it("places only a configured ACP agent's session that still follows the configur
 });
 
 it("admits a subagent settle turn on its spawning run's model when none is configured", async () => {
-  state = await createOTestState({ label: "agent-admission-producing-model" });
-  const cfg: OConfig = {
+  state = await createAurotroneTestState({ label: "agent-admission-producing-model" });
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     plugins: { enabled: false },
   };

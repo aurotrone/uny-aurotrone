@@ -1,9 +1,9 @@
 import fsPromises from "node:fs/promises";
-import { detectMime } from "o/plugin-sdk/media-mime";
+import { detectMime } from "aurotrone/plugin-sdk/media-mime";
 import {
   asNullableRecord,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { hasBrowserControlWork } from "../browser-control-state.js";
 import { BROWSER_PROXY_COMMAND, BROWSER_PROXY_UPLOAD_COMMAND } from "../browser-node-commands.js";
 import {

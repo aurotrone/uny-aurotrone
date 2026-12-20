@@ -95,7 +95,7 @@ describe("isRetryableAssistantError", () => {
     PROVIDER_POST_DISPATCH_AMBIGUITY_ERROR_CODE,
     "STATE_DATABASE_READ_ADMISSION_INVALIDATED",
     "tool_repeat_limit",
-    "o_repetitive_output",
+    "aurotrone_repetitive_output",
     "reasoning_disabled",
     "cyber_policy",
   ])("does not retry terminal outcome %s", (errorCode) => {

@@ -37,7 +37,7 @@ export function isSecretEgressProxyEnv(
     );
   }
   if (/_proxy$/iu.test(name)) {
-    return URL.canParse(value) && /^http:\/\/o:[\w-]+@127\.0\.0\.1:\d+\/?$/u.test(value);
+    return URL.canParse(value) && /^http:\/\/aurotrone:[\w-]+@127\.0\.0\.1:\d+\/?$/u.test(value);
   }
   const resolved = (platform === "win32" ? path.win32 : path.posix).resolve(value);
   return /(?:^|[\\/])secret-egress-proxy[\\/]gateway-[^\\/]+[\\/].+/u.test(resolved);

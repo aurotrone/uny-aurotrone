@@ -2,14 +2,14 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import { withOTestState } from "./o-test-state.js";
+import { withAurotroneTestState } from "./aurotrone-test-state.js";
 
 vi.mock("../plugins/loader-runtime-load.js", () => {
   throw new Error("Fixture auth seeding imported plugin runtime ownership");
 });
 
 it("seeds isolated auth credentials and usage without loading plugin runtime", async () => {
-  await withOTestState({ label: "auth-seed" }, async (state) => {
+  await withAurotroneTestState({ label: "auth-seed" }, async (state) => {
     const store: AuthProfileStore = {
       version: 1,
       profiles: {
@@ -28,7 +28,7 @@ it("seeds isolated auth credentials and usage without loading plugin runtime", a
       usageStats: { "fixture:key": { lastUsed: 42, errorCount: 1 } },
     };
     const profilePath = await state.writeAuthProfiles(store, "seeded");
-    expect(profilePath).toBe(path.join(state.agentDir("seeded"), "o-agent.sqlite"));
+    expect(profilePath).toBe(path.join(state.agentDir("seeded"), "aurotrone-agent.sqlite"));
     expect(loadPersistedAuthProfileStore(state.agentDir("seeded"))).toMatchObject({
       version: store.version,
       profiles: store.profiles,

@@ -63,7 +63,7 @@ export function releasedReaderVerdict(params: {
       : baseline
         ? ` (last published: ${String(baseline.refresh.status)})`
         : "";
-  const prefix = `${feed} on o@${release}`;
+  const prefix = `${feed} on aurotrone@${release}`;
   if (accepted === undefined) {
     const { error = "no error message" } = candidate.refresh;
     const message = (typeof error === "string" ? error : JSON.stringify(error)).replace(

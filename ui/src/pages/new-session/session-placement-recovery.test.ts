@@ -41,7 +41,7 @@ describe("session placement recovery", () => {
     const gatewayUrl = "ws://gateway.example";
     const recoveryScope = "principal-a";
     const sessionKey = "admin";
-    const scopePrefix = `o.new-session.session-placement-recovery.v1:${gatewayUrl.length}:${gatewayUrl}:${recoveryScope.length}:${recoveryScope}:`;
+    const scopePrefix = `aurotrone.new-session.session-placement-recovery.v1:${gatewayUrl.length}:${gatewayUrl}:${recoveryScope.length}:${recoveryScope}:`;
     expect(sessionPlacementRecoveryExactStorageKey(gatewayUrl, recoveryScope, sessionKey)).toBe(
       `${scopePrefix}${sessionKey.length}:${sessionKey}`,
     );
@@ -68,7 +68,7 @@ describe("session placement recovery", () => {
     };
     expect(writeSessionPlacementRecovery(required)).toBe(true);
     expect(writeSessionPlacementRecovery(optional)).toBe(true);
-    const releasedPrefix = `o.new-session.session-placement-recovery.v1:${recovery.gatewayUrl.length}:${recovery.gatewayUrl}:${recovery.recoveryScope.length}:${recovery.recoveryScope}:`;
+    const releasedPrefix = `aurotrone.new-session.session-placement-recovery.v1:${recovery.gatewayUrl.length}:${recovery.gatewayUrl}:${recovery.recoveryScope.length}:${recovery.recoveryScope}:`;
     const storedKeys = Array.from({ length: sessionStorage.length }, (_, index) =>
       sessionStorage.key(index)!,
     );

@@ -2,9 +2,9 @@ import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
 import { asRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
 import { resolveSdkLifecycleEventType } from "./run-terminal.js";
-import type { GatewayEvent, JsonObject, OEvent, OEventType } from "./types.js";
+import type { GatewayEvent, JsonObject, AurotroneEvent, AurotroneEventType } from "./types.js";
 
-function normalizeAgentEventType(payload: JsonObject): OEventType {
+function normalizeAgentEventType(payload: JsonObject): AurotroneEventType {
   const stream = payload.stream;
   const data = asRecord(payload.data);
   const { phase, status } = data;
@@ -49,7 +49,7 @@ function normalizeAgentEventType(payload: JsonObject): OEventType {
   return "raw";
 }
 
-function normalizeNamedEventType(event: string, payload: JsonObject): OEventType {
+function normalizeNamedEventType(event: string, payload: JsonObject): AurotroneEventType {
   switch (event) {
     case "agent":
       return normalizeAgentEventType(payload);
@@ -78,7 +78,7 @@ function normalizeNamedEventType(event: string, payload: JsonObject): OEventType
   }
 }
 
-export function normalizeGatewayEvent(event: GatewayEvent): OEvent {
+export function normalizeGatewayEvent(event: GatewayEvent): AurotroneEvent {
   const payload = asRecord(event.payload);
   const runId = readNonEmptyString(payload.runId);
   const sessionId = readNonEmptyString(payload.sessionId);

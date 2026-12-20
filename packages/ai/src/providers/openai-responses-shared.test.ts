@@ -326,7 +326,7 @@ describe("convertResponsesMessages", () => {
             [
               thinking("hidden", {
                 ...wireReasoning("rs_prior", undefined, "ciphertext"),
-                __o_replay: metadata,
+                __aurotrone_replay: metadata,
               }),
               signedText("answer", "msg_prior"),
               toolCall("read", "read", { path: "a\nb" }),
@@ -395,7 +395,7 @@ describe("convertResponsesMessages", () => {
         timestamp: 2,
         stopReason,
         errorMessage: "off-wire synthetic diagnostic",
-        __o: { diagnostic: "off-wire metadata" },
+        __aurotrone: { diagnostic: "off-wire metadata" },
       };
       const original = structuredClone(retained);
       const before = replayMessages([retired, retained]);
@@ -546,11 +546,11 @@ describe("convertResponsesMessages", () => {
             encrypted_content: "route-bound-ciphertext",
             summary: [{ type: "summary_text", text: "safe summary" }],
             content: [{ type: "reasoning_text", text: "safe content" }],
-            ...(embeddedMetadata !== undefined ? { __o_replay: embeddedMetadata } : {}),
+            ...(embeddedMetadata !== undefined ? { __aurotrone_replay: embeddedMetadata } : {}),
           };
           const block = {
             ...thinking("Safe visible reasoning.", signature),
-            ...(blockMetadata !== undefined ? { oReasoningReplay: blockMetadata } : {}),
+            ...(blockMetadata !== undefined ? { aurotroneReasoningReplay: blockMetadata } : {}),
           };
           const input = replayMessages(
             [assistant([block] as unknown as AssistantMessage["content"], { api: model.api })],

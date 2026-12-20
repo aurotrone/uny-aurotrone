@@ -8,11 +8,11 @@ const SIDEBAR_ATTENTION_DISMISSAL_KINDS = [
   "outbox",
   "modelAuthExpired",
   "modelAuthDeadline",
-  "AurotroneIdKeys",
-  "AurotroneIdStandby",
-  "AurotroneIdRequest",
-  "AurotroneIdBrowserRequest",
-  "AurotroneIdRecoveryUse",
+  "openAuroIdKeys",
+  "openAuroIdStandby",
+  "openAuroIdRequest",
+  "openAuroIdBrowserRequest",
+  "openAuroIdRecoveryUse",
   "updateAvailable",
   "automationResult",
   "automationOffer",
@@ -31,7 +31,7 @@ export type SidebarAttentionDismissals = Partial<
   Record<(typeof STORED_DISMISSAL_KINDS)[number], string[]>
 >;
 
-const DISMISSED_STORE_PREFIX = "o.control.sidebarAttention.v2:";
+const DISMISSED_STORE_PREFIX = "aurotrone.control.sidebarAttention.v2:";
 
 export function resolveSidebarAttentionKey(gateway: ApplicationGateway): string | null {
   const snapshot = gateway.snapshot;
@@ -249,7 +249,7 @@ export function reconcileSidebarAttentionDismissals(params: {
     }
     const current = stored.flatMap((signature) => {
       if (
-        kind === "AurotroneIdRecoveryUse" ||
+        kind === "openAuroIdRecoveryUse" ||
         kind === "modelAuthDeadline" ||
         kind === "automationResult" ||
         kind === "automationOffer" ||

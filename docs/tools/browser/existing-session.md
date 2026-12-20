@@ -11,7 +11,7 @@ read_when:
 
 Aurotrone supports multiple named profiles (routing configs). Profiles can be:
 
-- **o-managed**: a dedicated Chromium-based browser instance with its own user data directory + CDP port
+- **aurotrone-managed**: a dedicated Chromium-based browser instance with its own user data directory + CDP port
 - **remote**: an explicit CDP URL (Chromium-based browser running elsewhere)
 - **existing session**: your existing Chrome profile via Chrome DevTools MCP auto-connect
 

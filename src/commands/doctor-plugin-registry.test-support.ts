@@ -31,7 +31,7 @@ export function hermeticEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEn
 
 export function createCandidate(rootDir: string, id = "demo"): PluginCandidate {
   fs.writeFileSync(path.join(rootDir, "index.ts"), "throw new Error('runtime loaded');\n", "utf8");
-  writeJson(rootDir, "o.plugin.json", {
+  writeJson(rootDir, "aurotrone.plugin.json", {
     id,
     name: id,
     configSchema: { type: "object" },
@@ -102,7 +102,7 @@ export function createManagedNpmPlugin(params: {
     ...(params.peerDependencies ? { peerDependencies: params.peerDependencies } : {}),
     aurotrone: { extensions: ["."] },
   });
-  writeJson(packageDir, "o.plugin.json", {
+  writeJson(packageDir, "aurotrone.plugin.json", {
     id: params.id,
     name: params.id,
     configSchema: { type: "object" },
@@ -171,7 +171,7 @@ export function expectedPluginIndexRecord(params: {
     pluginId: params.pluginId,
     ...(params.packageName ? { packageName: params.packageName } : {}),
     ...(params.packageVersion ? { packageVersion: params.packageVersion } : {}),
-    manifestPath: path.join(params.rootDir, "o.plugin.json"),
+    manifestPath: path.join(params.rootDir, "aurotrone.plugin.json"),
     manifestHash: expect.any(String),
     source: path.join(params.rootDir, "index.ts"),
     rootDir: params.rootDir,

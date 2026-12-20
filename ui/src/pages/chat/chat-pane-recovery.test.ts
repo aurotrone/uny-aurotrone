@@ -345,7 +345,7 @@ it.each(["publication", "event"] as const)(
       lastRunId: runId,
       status: "done",
     };
-    const prompt = { role: "user", content: "Say hello", __o: { id: "prompt", seq: 1 } };
+    const prompt = { role: "user", content: "Say hello", __aurotrone: { id: "prompt", seq: 1 } };
     const reply = untimedMessage("assistant", "Hello!", { id: "reply", seq: 2, runId });
     const host = makeChatHost({
       sessionKey: active.key,

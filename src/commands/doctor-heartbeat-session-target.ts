@@ -4,7 +4,7 @@ import { canonicalizeMainSessionAlias } from "../config/sessions/main-session.js
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveProactiveDeliveryTarget } from "../infra/outbound/targets.js";
 import { loadLegacySessionStore } from "../infra/state-migrations.legacy-session-store.js";
 import {
@@ -18,7 +18,7 @@ import {
   resolveLegacyHeartbeatIntervalMs,
 } from "./doctor-heartbeat-legacy.js";
 
-export async function describeHeartbeatSessionTargetIssues(cfg: OConfig): Promise<string[]> {
+export async function describeHeartbeatSessionTargetIssues(cfg: AurotroneConfig): Promise<string[]> {
   const warnings: string[] = [];
   const sessionScope = cfg.session?.scope ?? "per-sender";
   for (const { agentId, heartbeat: heartbeatConfig } of resolveLegacyHeartbeatAgents(cfg)) {

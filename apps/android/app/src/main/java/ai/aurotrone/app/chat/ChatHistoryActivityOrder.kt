@@ -1,4 +1,4 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
 /** Recompose Gateway activity placement when separately projected history pages are joined. */
 internal fun composeChatHistoryActivity(rows: List<ChatMessage>): List<ChatMessage> {

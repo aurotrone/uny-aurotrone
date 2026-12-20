@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSetupSecretInputString } from "./setup.secret-input.js";
 import type { GatewayWizardSettings } from "./setup.types.js";
 
@@ -7,7 +7,7 @@ export function gatewayAuthUsesLocalPassword(authMode: GatewayWizardSettings["au
 }
 
 export async function resolveGatewayLocalPassword(params: {
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<string> {
   return (

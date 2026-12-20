@@ -1,11 +1,11 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
 import {
   isFutureDateTimestampMs,
   resolveDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "o/plugin-sdk/number-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { codexAppIdentityKey } from "./app-identity.js";
 import type {
   CodexAppServerRequestParams,
@@ -302,11 +302,11 @@ export function resolveCodexPluginThreadAppCacheKey(params: {
 
 export function buildCodexAppInventoryCacheKey(
   input: CodexAppInventoryCacheKeyInput,
-  AurotroneVersion: string,
+  openAuroVersion: string,
   codexPluginVersion: string,
 ): string {
   return JSON.stringify({
-    AurotroneVersion,
+    openAuroVersion,
     codexPluginVersion,
     codexHome: input.codexHome ?? null,
     endpoint: input.endpoint ?? null,

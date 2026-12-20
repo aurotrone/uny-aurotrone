@@ -1,7 +1,7 @@
 import "../../test/dom.setup.ts";
 import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { flush } from "solid-js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";

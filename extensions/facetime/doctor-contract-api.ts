@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
-import { normalizeTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { normalizeTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { faceTimeSenderId } from "./src/call-events.js";
 import { collectFaceTimeSenderPolicyRepairs } from "./src/sender-policy-migration.js";
 
@@ -36,8 +36,8 @@ export const legacyConfigRules: LegacyConfigRule[] = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const entry = asObjectRecord(cfg.plugins?.entries?.facetime);

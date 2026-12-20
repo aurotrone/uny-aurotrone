@@ -1,10 +1,10 @@
-import { createTestInboundDebounceFlush } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createTestInboundDebounceFlush } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { draftReplySession } from "../draft-message-boundaries.js";
 import { requireSlackMessageEvent, type SlackMessageEvent } from "../types.js";
@@ -75,7 +75,7 @@ function mockReplayGuard(guard: Partial<DispatchReplayGuard>) {
 }
 
 const debouncedConfig = { messages: { inbound: { debounceMs: 10 } } };
-const thinkingConfig = (thinkingDefault: "max" | "high" | "ultra"): OConfig => ({
+const thinkingConfig = (thinkingDefault: "max" | "high" | "ultra"): AurotroneConfig => ({
   agents: { defaults: { thinkingDefault } },
 });
 const lifecycle = () => ({
@@ -87,13 +87,13 @@ const lifecycle = () => ({
 });
 
 const { createChannelInboundDebouncer: createRealDebouncer } = await vi.importActual<
-  typeof import("o/plugin-sdk/channel-inbound")
->("o/plugin-sdk/channel-inbound");
+  typeof import("aurotrone/plugin-sdk/channel-inbound")
+>("aurotrone/plugin-sdk/channel-inbound");
 let useRealDebouncer: DebouncerFactory | undefined;
 const enqueueMock = vi.fn(async (_entry: Record<string, unknown>) => {});
 const flushKeyMock = vi.fn(async (_key: string) => {});
 type DebouncerFactory =
-  typeof import("o/plugin-sdk/channel-inbound").createChannelInboundDebouncer<
+  typeof import("aurotrone/plugin-sdk/channel-inbound").createChannelInboundDebouncer<
     Record<string, unknown>
   >;
 const onFlushCallbacks: Array<Parameters<DebouncerFactory>[0]["onFlush"]> = [];
@@ -114,9 +114,9 @@ const resolveThreadTsMock = vi.fn(async ({ message }: { message: Record<string, 
 const { createSlackRuntimeContextReader } = await import("./runtime-policy.js");
 const { createSlackMessageHandler } = await import("./message-handler.js");
 
-vi.mock("o/plugin-sdk/channel-inbound", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/channel-inbound")>(
-    "o/plugin-sdk/channel-inbound",
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-inbound")>(
+    "aurotrone/plugin-sdk/channel-inbound",
   );
   return {
     ...actual,
@@ -162,7 +162,7 @@ vi.mock("./message-handler/pipeline.runtime.js", () => ({
 }));
 
 type HandlerOverrides = Partial<HandlerParams> & {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   rememberSlackChannelType?: HandlerParams["ctx"]["rememberSlackChannelType"];
 };
 
@@ -506,8 +506,8 @@ describe("createSlackMessageHandler", () => {
   });
 
   it("uses the media limits published after the monitor started", async () => {
-    const startupConfig: OConfig = { channels: { slack: { mediaMaxMb: 20 } } };
-    const raisedConfig: OConfig = { channels: { slack: { mediaMaxMb: 250 } } };
+    const startupConfig: AurotroneConfig = { channels: { slack: { mediaMaxMb: 20 } } };
+    const raisedConfig: AurotroneConfig = { channels: { slack: { mediaMaxMb: 250 } } };
     setRuntimeConfigSnapshot(startupConfig, startupConfig);
     const handler = testHandler({ ctx: createContext({ cfg: startupConfig }) });
 
@@ -817,7 +817,7 @@ describe("createSlackMessageHandler", () => {
       .fn()
       .mockResolvedValueOnce({ kind: "claimed", handle: first })
       .mockReturnValueOnce(pending.promise);
-    const { createChannelReplayGuard } = await import("o/plugin-sdk/persistent-dedupe");
+    const { createChannelReplayGuard } = await import("aurotrone/plugin-sdk/persistent-dedupe");
     const guard = createChannelReplayGuard<{ keys: readonly string[] }>({
       dedupe: { ttlMs: 0, memoryMaxSize: 10 },
       buildReplayKey: (event) => event.keys,
@@ -915,7 +915,7 @@ describe("createSlackMessageHandler", () => {
 
   it("settles rejected policy admission and dispatches after configuration is repaired", async () => {
     useRealDebouncer = createRealDebouncer;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { slack: { dmPolicy: "allowlist", allowFrom: ["U12345678"] } },
     };
     setRuntimeConfigSnapshot(cfg, cfg);
@@ -924,7 +924,7 @@ describe("createSlackMessageHandler", () => {
     const onError = vi.fn();
     ctx.runtime.error = onError;
     const handler = testHandler({ ctx });
-    const invalid: OConfig = {
+    const invalid: AurotroneConfig = {
       channels: { slack: { dmPolicy: "allowlist", allowFrom: ["@invalid-name"] } },
     };
     setRuntimeConfigSnapshot(invalid, invalid);

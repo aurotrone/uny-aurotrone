@@ -31,7 +31,7 @@ final class CookieSyncManager: NSObject {
     var isAvailable: Bool {
         guard AppStateStore.shared.connectionMode == .remote else { return false }
         #if DEBUG
-        if CommandResolver.projectOExecutable() != nil { return true }
+        if CommandResolver.projectAurotroneExecutable() != nil { return true }
         #endif
         return CLIInstaller.installedLocation() != nil
     }
@@ -66,12 +66,12 @@ final class CookieSyncManager: NSObject {
         center.addObserver(
             self,
             selector: #selector(self.settingsDidChange),
-            name: .oConfigDidChange,
+            name: .aurotroneConfigDidChange,
             object: nil)
         center.addObserver(
             self,
             selector: #selector(self.cliDidChange),
-            name: .oCLIInstalled,
+            name: .aurotroneCLIInstalled,
             object: nil)
 
         self.endpointTask = Task { [weak self] in
@@ -157,7 +157,7 @@ final class CookieSyncManager: NSObject {
         }
         self.stopChild(nextState: .stopped)
 
-        guard let executable = await self.resolveLocalOExecutable(),
+        guard let executable = await self.resolveLocalAurotroneExecutable(),
               !Task.isCancelled,
               generation == self.reconcileGeneration
         else {
@@ -179,9 +179,9 @@ final class CookieSyncManager: NSObject {
         return Endpoint(url: url, token: token, password: token == nil ? password : nil)
     }
 
-    private func resolveLocalOExecutable() async -> String? {
+    private func resolveLocalAurotroneExecutable() async -> String? {
         #if DEBUG
-        if let executable = CommandResolver.projectOExecutable() {
+        if let executable = CommandResolver.projectAurotroneExecutable() {
             return executable
         }
         #endif

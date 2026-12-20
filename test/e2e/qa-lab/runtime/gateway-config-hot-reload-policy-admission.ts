@@ -5,13 +5,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import type { QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { waitForHotReloadFact } from "./gateway-config-hot-reload-fixtures.js";
 
-type Snapshot = { hash: string; config: OConfig };
+type Snapshot = { hash: string; config: AurotroneConfig };
 type AdmissionCase = {
   family: string;
-  change: OConfig;
+  change: AurotroneConfig;
   restore: unknown;
   replacePaths: string[];
   readConsumer?: () => Promise<unknown>;
@@ -171,7 +171,7 @@ process.stdout.write(JSON.stringify({ protocolVersion: 1, decision, reason: 'Syn
                 },
               },
             },
-          } satisfies OConfig,
+          } satisfies AurotroneConfig,
           [
             "security.installPolicy.targets",
             "security.installPolicy.exec.args",

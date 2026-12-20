@@ -1,16 +1,16 @@
 import path from "node:path";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
 
-export function resolveOAgentDatabaseDiscoveryPaths(params: {
+export function resolveAurotroneAgentDatabaseDiscoveryPaths(params: {
   agentDir: string;
   agentId: string;
   env: NodeJS.ProcessEnv;
 }): string[] {
   return [
-    resolveOAgentSqlitePath(params),
-    resolveIncognitoOAgentSqlitePath(params),
+    resolveAurotroneAgentSqlitePath(params),
+    resolveIncognitoAurotroneAgentSqlitePath(params),
   ].map((pathname) => path.join(params.agentDir, path.basename(pathname)));
 }

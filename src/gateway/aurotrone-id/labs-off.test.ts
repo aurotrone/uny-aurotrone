@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import { oIdHandlers } from "../server-methods/o-id.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import { aurotroneIdHandlers } from "../server-methods/aurotrone-id.js";
 import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
-import { linkedAuro, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, serviceFor } from "./aurotrone-id.test-support.js";
 
 const loopback = { internal: { isLocalClient: true } };
 
-describe.each<[string, GatewayOIdConfig | undefined]>([
+describe.each<[string, GatewayAurotroneIdConfig | undefined]>([
   ["absent", undefined],
   ["explicitly off", { enabled: false }],
 ])("Aurotrone ID methods with the Labs switch %s", (_label, config) => {
@@ -15,28 +15,28 @@ describe.each<[string, GatewayOIdConfig | undefined]>([
     const { service } = serviceFor(auro.authority, config ?? {});
     const call = async (method: string, params: Record<string, unknown> = {}) => {
       let response: { ok: boolean; payload?: Record<string, unknown> } | undefined;
-      await oIdHandlers[method]!({
+      await aurotroneIdHandlers[method]!({
         params,
         client: loopback,
         respond: (ok: boolean, payload?: Record<string, unknown>) => {
           response = { ok, payload };
         },
         context: {
-          oIdService: service,
-          getRuntimeConfig: () => ({ gateway: { oId: config } }),
+          aurotroneIdService: service,
+          getRuntimeConfig: () => ({ gateway: { aurotroneId: config } }),
         },
       } as unknown as GatewayRequestHandlerOptions);
       return response!;
     };
 
     for (const action of ["check_name", "prepare", "commit", "publish", "submit", "device_mail"]) {
-      expect((await call("oId.authority", { action })).ok, action).toBe(false);
+      expect((await call("aurotroneId.authority", { action })).ok, action).toBe(false);
     }
-    expect((await call("oId.people")).ok).toBe(false);
+    expect((await call("aurotroneId.people")).ok).toBe(false);
     for (const action of ["device_begin", "device_poll"]) {
-      expect((await call("oId.account", { action })).ok, action).toBe(false);
+      expect((await call("aurotroneId.account", { action })).ok, action).toBe(false);
     }
-    expect((await call("oId.status")).payload).toMatchObject({
+    expect((await call("aurotroneId.status")).payload).toMatchObject({
       status: { state: "off" },
       link: { linked: false },
       owner: false,

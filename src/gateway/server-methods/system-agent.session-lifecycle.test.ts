@@ -92,12 +92,12 @@ function fullSessions(oldest: SystemAgentChatSession) {
 }
 
 const welcomeQuestion = { id: "welcome-q", header: "Welcome", options: [] };
-const chatHandler = expectDefined(systemAgentHandlers["o.chat"], "chat handler");
+const chatHandler = expectDefined(systemAgentHandlers["aurotrone.chat"], "chat handler");
 
 async function callChat(context: GatewayRequestContext, params: Record<string, unknown>) {
   const respond = vi.fn<RespondFn>();
   await chatHandler({
-    req: gatewayRequest("lifecycle", "o.chat", params),
+    req: gatewayRequest("lifecycle", "aurotrone.chat", params),
     params,
     client: defaultClient,
     context,
@@ -126,7 +126,7 @@ afterEach(() => {
   resetCommandQueueStateForTest();
 });
 
-describe("o.chat session lifecycle", () => {
+describe("aurotrone.chat session lifecycle", () => {
   it.each([false, true])(
     "rejoins with the current wizard interaction when live=%s",
     async (live) => {

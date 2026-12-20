@@ -112,7 +112,7 @@ if [[ "$scenario" == branch || "$scenario" == main ]]; then
     exit 73
   }
   set +e
-  (set -e; install_o_from_git "$repo") > "$work/reinstall.log" 2>&1
+  (set -e; install_aurotrone_from_git "$repo") > "$work/reinstall.log" 2>&1
   result=$?
   set -e
   [[ "$result" == 73 ]] || { cat "$work/reinstall.log"; exit 1; }
@@ -148,7 +148,7 @@ if [[ "$scenario" == full ]]; then
   for local_file in .aurotrone/tools/local-note state.txt; do
     echo keep > "$repo/$local_file"
     result=0
-    (AUROTRONE_VERSION="$expected"; install_o_from_git "$repo") > "$work/dirty.log" 2>&1 || result=$?
+    (AUROTRONE_VERSION="$expected"; install_aurotrone_from_git "$repo") > "$work/dirty.log" 2>&1 || result=$?
     [[ "$result" == 1 ]] && grep -Fq "$expected" "$work/dirty.log" || { cat "$work/dirty.log"; exit 1; }
     [[ "$(git -C "$repo" rev-parse HEAD)" == "$original" && "$(cat "$repo/$local_file")" == keep ]] || exit 1
     if [[ "$local_file" == state.txt ]]; then
@@ -188,7 +188,7 @@ fi
 requested="$ref"
 [[ "$scenario" != missing ]] || requested=v404
 result=0
-(set -e; checkout_git_o_ref "$repo" "$requested") > "$work/output" 2>&1 || result=$?
+(set -e; checkout_git_aurotrone_ref "$repo" "$requested") > "$work/output" 2>&1 || result=$?
 cat "$work/output"
 if grep -Eq 'synthetic-password|synthetic-query|synthetic-header|synthetic-cookie' "$work/output"; then
   echo 'FAIL: credentials leaked in Git diagnostics' >&2
@@ -244,7 +244,7 @@ if [[ "$scenario" == full ]]; then
     printf '{"type":"module"}\n' > "$repo/package.json"
     cp "$(dirname "$0")/../release-launcher-forward.mjs" "$repo/release-launcher-forward.mjs"
     marker="$repo/.aurotrone-launcher"
-    [[ ! -d "$repo/.git" ]] || marker="$repo/.git/o-launcher"
+    [[ ! -d "$repo/.git" ]] || marker="$repo/.git/aurotrone-launcher"
     printf '%s\n' "$work/launcher.mjs" > "$marker"
     build_mode=valid
     run_pnpm -C "$repo" build
@@ -252,7 +252,7 @@ if [[ "$scenario" == full ]]; then
     for build_mode in valid failed invalid; do
       printf '%s\n' "$work/launcher.mjs" > "$marker"
       set +e
-      (set -e; AUROTRONE_VERSION="$expected"; install_o_from_git "$repo") > "$work/reinstall.log" 2>&1
+      (set -e; AUROTRONE_VERSION="$expected"; install_aurotrone_from_git "$repo") > "$work/reinstall.log" 2>&1
       result=$?
       set -e
       if [[ "$build_mode" != valid ]]; then
@@ -260,8 +260,8 @@ if [[ "$scenario" == full ]]; then
         [[ "$("$node_bin" "$repo/dist/entry.js" --version)" == previous-release ]] || exit 1
       else
         [[ "$result" == 0 ]] || { cat "$work/reinstall.log"; exit 1; }
-        wrapper="$PREFIX/bin/o"
-        [[ -x "$wrapper" ]] || wrapper="$HOME/.local/bin/o"
+        wrapper="$PREFIX/bin/aurotrone"
+        [[ -x "$wrapper" ]] || wrapper="$HOME/.local/bin/aurotrone"
         [[ "$("$wrapper" --version)" == requested-checkout ]] || { cat "$work/reinstall.log"; exit 1; }
         [[ "$("$node_bin" "$work/launcher.mjs" --version)" == previous-release ]] || exit 1
       fi

@@ -29,7 +29,7 @@ beforeEach(() => {
 it.each([false, true])(
   "previews unresolved runtime and source findings before consent (approved=%s)",
   async (approved) => {
-    const root = tempDirs.make("o-doctor-preview-");
+    const root = tempDirs.make("aurotrone-doctor-preview-");
     for (const directory of [".git", "src", "extensions", "dist"]) {
       await fs.mkdir(path.join(root, directory));
     }
@@ -126,7 +126,7 @@ it.each([false, true])(
 
 it("previews a supported system runtime instead of claiming the runtime warning will remain", async () => {
   const command = {
-    programArguments: ["/home/test/.nvm/bin/node", "/synthetic/o/dist/index.js", "gateway"],
+    programArguments: ["/home/test/.nvm/bin/node", "/synthetic/aurotrone/dist/index.js", "gateway"],
     environment: {},
   };
   mocks.readCommand.mockResolvedValue(command);

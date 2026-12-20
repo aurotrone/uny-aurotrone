@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import * as lifecycle from "../../sessions/session-controller.lifecycle.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
 import {
   appendTranscriptMessage,
   loadTranscriptEventsSync,
@@ -20,7 +20,7 @@ const { database, settlePhysicalUsage, setSessionUpdatedAt, sessionExists, readA
   createSessionHistoryBudgetFixture(() => ({ storePath, tempDir }));
 
 installHistoryBudgetState(
-  "o-protected-history-cancellation-",
+  "aurotrone-protected-history-cancellation-",
   (_state, dir, store) => {
     tempDir = dir;
     storePath = store;
@@ -63,7 +63,7 @@ it.each(["planning", "materialization", "worker", "archived entry"] as const)(
       }
       setSessionUpdatedAt(sessionId, updatedAt);
     }
-    await closeOAgentDatabaseByPathAsync(database().path);
+    await closeAurotroneAgentDatabaseByPathAsync(database().path);
     const protectedHistory = histories[0]!;
     const beforeEvents = histories.map((history) =>
       loadTranscriptEventsSync({ ...history, storePath }),

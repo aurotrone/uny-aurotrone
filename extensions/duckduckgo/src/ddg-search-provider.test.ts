@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { SearchConfigRecord } from "o/plugin-sdk/provider-web-search";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { SearchConfigRecord } from "aurotrone/plugin-sdk/provider-web-search";
 import type { MockInstance } from "vitest";
 import { afterEach, assert, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { hangingFetchUntilAbort } from "../../test-support/hanging-fetch.test-support.js";
@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function createSearchTool(config: OConfig = {}, searchConfig?: SearchConfigRecord) {
+function createSearchTool(config: AurotroneConfig = {}, searchConfig?: SearchConfigRecord) {
   const tool = createDuckDuckGoWebSearchProvider().createTool({ config, searchConfig });
   assert(tool, "Expected tool definition");
   return tool;
@@ -194,7 +194,7 @@ it("uses an honest User-Agent and returns the first two valid results with their
   const result = await tool.execute({ query: "DuckDuckGo valid result count", count: 2 });
   expect(fetch).toHaveBeenCalledOnce();
   const userAgent = new Headers(fetch.mock.calls[0]?.[1]?.headers).get("User-Agent");
-  expect(userAgent).toMatch(/^o-duckduckgo\//);
+  expect(userAgent).toMatch(/^aurotrone-duckduckgo\//);
   expect(userAgent).not.toMatch(/Mozilla|Chrome|AppleWebKit/);
   const expected = [
     { url: "https://example.com/first", snippet: expect.stringContaining("First snippet") },

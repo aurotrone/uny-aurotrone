@@ -1,8 +1,8 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayModelProviderSummary
-import ai.o.app.GatewayModelSummary
-import ai.o.app.parseGatewayModels
+import ai.aurotrone.app.GatewayModelProviderSummary
+import ai.aurotrone.app.GatewayModelSummary
+import ai.aurotrone.app.parseGatewayModels
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import org.junit.Assert.assertEquals

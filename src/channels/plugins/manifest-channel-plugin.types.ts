@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ChannelConfigSchema } from "./types.config.js";
 
 type ManifestChannelAccount = {
@@ -26,11 +26,11 @@ export type ManifestChannelPlugin = {
   };
   configSchema?: ChannelConfigSchema;
   config: {
-    listAccountIds: (cfg: OConfig) => string[];
-    defaultAccountId: (cfg: OConfig) => string;
-    resolveAccount: (cfg: OConfig, accountId?: string | null) => ManifestChannelAccount;
-    isEnabled: (account: ManifestChannelAccount, cfg: OConfig) => boolean;
-    isConfigured: (account: ManifestChannelAccount, cfg: OConfig) => boolean;
-    hasConfiguredState: (params: { cfg: OConfig; env?: NodeJS.ProcessEnv }) => boolean;
+    listAccountIds: (cfg: AurotroneConfig) => string[];
+    defaultAccountId: (cfg: AurotroneConfig) => string;
+    resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => ManifestChannelAccount;
+    isEnabled: (account: ManifestChannelAccount, cfg: AurotroneConfig) => boolean;
+    isConfigured: (account: ManifestChannelAccount, cfg: AurotroneConfig) => boolean;
+    hasConfiguredState: (params: { cfg: AurotroneConfig; env?: NodeJS.ProcessEnv }) => boolean;
   };
 };

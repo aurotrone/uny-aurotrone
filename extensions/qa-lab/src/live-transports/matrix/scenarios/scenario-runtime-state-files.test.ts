@@ -4,9 +4,9 @@ import {
   createChannelIngressQueueForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { createMatrixQaE2eeTestContext } from "./scenario-runtime-e2ee.test-helpers.js";
 import {
@@ -40,7 +40,7 @@ const createStateDir = () => tempDirs.make("matrix-qa-sync-");
 const syncDefaults = { metadata: identity, cursor: "other-cursor" };
 async function closeStores() {
   resetPluginStateStoreForTests();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 async function seedSyncStore(root: string, options: Partial<typeof syncDefaults> = {}) {
   const { metadata, cursor } = { ...syncDefaults, ...options };
@@ -80,7 +80,7 @@ it.each(["accountId", "userId"] as const)(
     const defaults = createMatrixQaE2eeTestContext();
     const selected = await waitCursor(stateDir, { context: defaults, ...identity });
     expect(selected).toMatchObject({
-      pathname: path.join(target, "state", "o.sqlite"),
+      pathname: path.join(target, "state", "aurotrone.sqlite"),
       cursor: "target-cursor",
       stateKey: "current",
     });
@@ -111,7 +111,7 @@ it("finds a boundary-depth cursor after deeper subtrees and skips linked state",
   await closeStores();
   await expect(waitCursor(stateDir)).resolves.toMatchObject({
     cursor: "target-cursor",
-    pathname: path.join(target, "state/o.sqlite"),
+    pathname: path.join(target, "state/aurotrone.sqlite"),
   });
 });
 
@@ -134,5 +134,5 @@ it("observes only the requested account's completed ingress event", async () => 
   await queue.complete(claimed!);
   await expect(
     waitForMatrixIngressCompletion({ accountId, eventId, stateDir, timeoutMs: 1_000 }),
-  ).resolves.toBe(path.join(stateDir, "state", "o.sqlite"));
+  ).resolves.toBe(path.join(stateDir, "state", "aurotrone.sqlite"));
 });

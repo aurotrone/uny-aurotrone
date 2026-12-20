@@ -13,7 +13,7 @@ import { SessionWorkStartInvalidatedError } from "../../config/sessions/lifecycl
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { dispatchAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import * as sessionFileWorkspace from "../session-file-workspace.js";
@@ -26,7 +26,7 @@ import { initRepo, seedManagedReview } from "./sessions-diff.test-support.js";
 afterEach(() => resetPluginRuntimeStateForTest());
 
 it.each([".", "app"])("reads the accepted base after reset in %s", async (directory) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setActivePluginRegistry(createEmptyPluginRegistry());
     const workspace = state.workspaceDir;
     const repo = path.join(workspace, directory);
@@ -197,7 +197,7 @@ it.each([".", "app"])("reads the accepted base after reset in %s", async (direct
 });
 
 it.each([false, true])("shows no changes before the first turn (managed: %s)", async (managed) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setActivePluginRegistry(createEmptyPluginRegistry());
     const repo = state.workspaceDir;
     const cfg = { agents: { entries: { main: { workspace: repo } } } };

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { buildPluginCapabilityConsentReview } from "../plugins/capability-summary.js";
 import { recordInstalledPluginIndexInstallOwner } from "../plugins/installed-plugin-index-install-owner.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
@@ -64,7 +64,7 @@ async function acceptReview(
   }
   expect(await consent(review)).toEqual({ reviewToken: review.reviewToken });
 }
-function pluginConfig(entries: NonNullable<OConfig["plugins"]>["entries"]): OConfig {
+function pluginConfig(entries: NonNullable<AurotroneConfig["plugins"]>["entries"]): AurotroneConfig {
   return { plugins: { entries } };
 }
 function disabled(...ids: string[]) {
@@ -99,7 +99,7 @@ beforeEach(async () => {
   const slots = await vi.importActual<typeof import("../plugins/slots.js")>("../plugins/slots.js");
   enablePluginInConfigMock.mockImplementation((config, pluginId, options) =>
     enable.enableExplicitlySelectedPluginInConfig(
-      config as OConfig,
+      config as AurotroneConfig,
       pluginId as string,
       options as Parameters<typeof enable.enableExplicitlySelectedPluginInConfig>[2],
     ),
@@ -118,7 +118,7 @@ afterEach(() => {
 });
 
 function mockPluginRegistry(ids: string[]) {
-  inventory.load.mockImplementation(({ config }: { config: OConfig }) => {
+  inventory.load.mockImplementation(({ config }: { config: AurotroneConfig }) => {
     const installRecords = readInstallRecords();
     const installedManifests = loadPluginManifestRegistryMock({
       installRecords,
@@ -147,7 +147,7 @@ function mockPluginRegistry(ids: string[]) {
   });
 }
 
-function mockCurrentConfig(initial: OConfig = {}) {
+function mockCurrentConfig(initial: AurotroneConfig = {}) {
   configMock.mockImplementation(
     () => replaceConfigFileMock.mock.calls.at(-1)?.[0].sourceConfig ?? initial,
   );
@@ -358,7 +358,7 @@ it.each(["missing", "blocked", "unconsented"])(
       );
     };
     await (failure === "unconsented"
-      ? withTempDir("o-cli-capability-consent-", check)
+      ? withTempDir("aurotrone-cli-capability-consent-", check)
       : check(""));
   },
 );

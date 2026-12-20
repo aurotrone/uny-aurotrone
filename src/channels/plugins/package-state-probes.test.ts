@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginChannelCatalogEntry } from "../../plugins/channel-catalog-registry.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
   collectBundledChannelPackageStateLoadFailures,
   hasBundledChannelPackageState,
@@ -70,7 +70,7 @@ function probeState(
 }
 
 beforeEach(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), "o-package-state-"));
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-package-state-"));
   listChannelCatalogEntriesMock.mockReset();
   isBundledSourceOverlayPathMock.mockReset();
   isBundledSourceOverlayPathMock.mockReturnValue(false);
@@ -106,7 +106,7 @@ module.exports.hasStateAsync = async ({ env }) => {
     const pluginRoot = path.join(root, "extensions", "fixture");
     const marker = path.join(root, "loaded");
     const env = { AUROTRONE_STATE_DIR: path.join(root, "state") };
-    const database = resolveOStateSqlitePath(env);
+    const database = resolveAurotroneStateSqlitePath(env);
     writeProbe(
       pluginRoot,
       `const fs = require("node:fs");
@@ -126,7 +126,7 @@ module.exports.hasState = () => fs.existsSync(${JSON.stringify(database)});`,
 
   it("uses channel ids when manifest plugin ids differ", () => {
     registerModule(
-      "/tmp/o-channel-plugin",
+      "/tmp/aurotrone-channel-plugin",
       {
         id: "alias-chat",
         configuredState: { env: { allOf: ["ALIAS_CHAT_TOKEN"] } },
@@ -144,7 +144,7 @@ module.exports.hasState = () => fs.existsSync(${JSON.stringify(database)});`,
     { name: "PATH", env: { PATH: "/usr/bin" }, configured: false },
     { name: "mixed_case_token", env: { MIXED_CASE_TOKEN: "token" }, configured: true },
   ])("applies the safe channel env-trigger contract to $name", ({ name, env, configured }) => {
-    registerModule("/tmp/o-channel-plugin", {
+    registerModule("/tmp/aurotrone-channel-plugin", {
       id: "env-chat",
       configuredState: { env: { allOf: [name] } },
     });

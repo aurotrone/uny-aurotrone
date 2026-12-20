@@ -6,16 +6,16 @@ import {
   OWNER_CAPABILITIES,
   randomBytes,
   signStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { resolveCoreOperatorGatewayMethodScope } from "../methods/core-method-policy.js";
 import {
   authorizationClient,
   sendAuthorizationRequest,
 } from "../server-methods.authorization.test-support.js";
-import { oIdHandlers } from "../server-methods/o-id.js";
+import { aurotroneIdHandlers } from "../server-methods/aurotrone-id.js";
 import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
-import { linkedAuro, nowSeconds, serviceFor, type LinkedAuro } from "./o-id.test-support.js";
-import type { OIdService } from "./service.js";
+import { linkedAuro, nowSeconds, serviceFor, type LinkedAuro } from "./aurotrone-id.test-support.js";
+import type { AurotroneIdService } from "./service.js";
 
 type Response = {
   ok: boolean;
@@ -25,23 +25,23 @@ type Response = {
 
 const loopback = { internal: { isLocalClient: true } };
 const tunnel = (peerKey: string) => ({
-  internal: { isLocalClient: true as const, oIdPeerKey: peerKey },
+  internal: { isLocalClient: true as const, aurotroneIdPeerKey: peerKey },
 });
 const lan = { internal: {} };
 
 async function call(
-  service: OIdService,
-  method: "oId.status" | "oId.people",
+  service: AurotroneIdService,
+  method: "aurotroneId.status" | "aurotroneId.people",
   client: unknown,
 ): Promise<Response> {
   let response: Response | undefined;
-  await oIdHandlers[method]!({
+  await aurotroneIdHandlers[method]!({
     params: {},
     client,
     respond: (ok: boolean, payload?: Response["payload"], error?: Response["error"]) => {
       response = { ok, payload, error };
     },
-    context: { oIdService: service, getRuntimeConfig: () => ({}) },
+    context: { aurotroneIdService: service, getRuntimeConfig: () => ({}) },
   } as unknown as GatewayRequestHandlerOptions);
   return response!;
 }
@@ -89,8 +89,8 @@ afterEach(() => {
 
 describe("Aurotrone ID people access", () => {
   it("needs the admin scope as well as an owner", () => {
-    expect(resolveCoreOperatorGatewayMethodScope("oId.people")).toBe("operator.admin");
-    expect(resolveCoreOperatorGatewayMethodScope("oId.status")).toBe("operator.read");
+    expect(resolveCoreOperatorGatewayMethodScope("aurotroneId.people")).toBe("operator.admin");
+    expect(resolveCoreOperatorGatewayMethodScope("aurotroneId.status")).toBe("operator.read");
   });
 
   it("admits a verified viewer status read through the dispatcher without granting owner methods", async () => {
@@ -107,8 +107,8 @@ describe("Aurotrone ID people access", () => {
         updatedAt: 1,
       },
     });
-    const context = { oIdService: service };
-    const status = await sendAuthorizationRequest("oId.status", {}, { client, context });
+    const context = { aurotroneIdService: service };
+    const status = await sendAuthorizationRequest("aurotroneId.status", {}, { client, context });
     expect(status).toHaveBeenCalledWith(
       true,
       expect.objectContaining({
@@ -124,7 +124,7 @@ describe("Aurotrone ID people access", () => {
     expect(JSON.stringify(payload)).not.toMatch(
       /acct-other|ownerDevices|sessionKey|runId|lastSeenAt/,
     );
-    for (const method of ["oId.people", "oId.authority"]) {
+    for (const method of ["aurotroneId.people", "aurotroneId.authority"]) {
       const response = await sendAuthorizationRequest(method, {}, { client, context });
       expect(response).toHaveBeenCalledWith(
         false,
@@ -138,7 +138,7 @@ describe("Aurotrone ID people access", () => {
       tunnel(peerKey),
     );
     const denied = await sendAuthorizationRequest(
-      "oId.status",
+      "aurotroneId.status",
       {},
       { client: unverified, context },
     );
@@ -160,7 +160,7 @@ describe("Aurotrone ID people access", () => {
       [viewer, "acct-viewer", "acct-operator"],
       [operator, "acct-operator", "acct-viewer"],
     ] as const) {
-      const status = await call(service, "oId.status", tunnel(key));
+      const status = await call(service, "aurotroneId.status", tunnel(key));
       expect(status.ok).toBe(true);
       expect(status.payload?.owner).toBe(false);
       expect(status.payload).not.toHaveProperty("ownerDeviceCount");
@@ -169,7 +169,7 @@ describe("Aurotrone ID people access", () => {
       expect(JSON.stringify(status.payload)).not.toMatch(
         new RegExp(`${other}|sessionKey|runId|lastSeenAt`),
       );
-      const people = await call(service, "oId.people", tunnel(key));
+      const people = await call(service, "aurotroneId.people", tunnel(key));
       expect(people).toMatchObject({ ok: false, error: { details: { code: "not_owner" } } });
     }
   });
@@ -178,11 +178,11 @@ describe("Aurotrone ID people access", () => {
     const auro = await linkedAuro();
     await addMember(auro, "acct-operator", "operator");
     const { service } = serviceFor(auro.authority);
-    const status = await call(service, "oId.status", tunnel(auro.w1));
+    const status = await call(service, "aurotroneId.status", tunnel(auro.w1));
     expect(status.payload?.owner).toBe(true);
     expect(status.payload?.ownerDeviceCount).toBe(1);
     expect(Object.keys(status.payload!.link!).toSorted()).toEqual(SUMMARY_KEYS);
-    const people = await call(service, "oId.people", tunnel(auro.w1));
+    const people = await call(service, "aurotroneId.people", tunnel(auro.w1));
     expect(people.ok).toBe(true);
     expect(people.payload?.link).toMatchObject({
       members: [
@@ -199,12 +199,12 @@ describe("Aurotrone ID people access", () => {
     const auro = await linkedAuro();
     const viewer = await addMember(auro, "acct-viewer", "viewer");
     const { service } = serviceFor(auro.authority);
-    expect((await call(service, "oId.status", loopback)).payload?.connection).toEqual({
+    expect((await call(service, "aurotroneId.status", loopback)).payload?.connection).toEqual({
       kind: "local",
       accountEmail: null,
       accountName: null,
     });
-    expect((await call(service, "oId.status", tunnel(auro.w1))).payload?.connection).toEqual(
+    expect((await call(service, "aurotroneId.status", tunnel(auro.w1))).payload?.connection).toEqual(
       {
         kind: "owner",
         deviceLabel: "phone",
@@ -213,7 +213,7 @@ describe("Aurotrone ID people access", () => {
         accountName: null,
       },
     );
-    expect((await call(service, "oId.status", tunnel(viewer))).payload?.connection).toEqual({
+    expect((await call(service, "aurotroneId.status", tunnel(viewer))).payload?.connection).toEqual({
       kind: "member",
       role: "viewer",
       accountId: "acct-viewer",
@@ -223,7 +223,7 @@ describe("Aurotrone ID people access", () => {
     });
     const stranger = formatIrohEndpointKey(randomBytes(32));
     for (const client of [lan, tunnel(stranger)]) {
-      expect((await call(service, "oId.status", client)).payload?.connection).toEqual({
+      expect((await call(service, "aurotroneId.status", client)).payload?.connection).toEqual({
         kind: "none",
       });
     }
@@ -241,14 +241,14 @@ describe("Aurotrone ID people access", () => {
     const member = await addMember(auro, "acct-member", "viewer");
     const { service } = serviceFor(auro.authority);
     for (const client of [loopback, tunnel(auro.w1)]) {
-      const status = await call(service, "oId.status", client);
+      const status = await call(service, "aurotroneId.status", client);
       expect(status.payload?.connection).toMatchObject({
         accountEmail: "owner@example.test",
         accountName: "Owner",
       });
       expect(status.payload?.ownerDeviceCount).toBe(1);
     }
-    const status = await call(service, "oId.status", tunnel(member));
+    const status = await call(service, "aurotroneId.status", tunnel(member));
     expect(status.payload?.connection).toMatchObject({
       kind: "member",
       invitedBy: { name: "Owner", email: "owner@example.test" },
@@ -261,9 +261,9 @@ describe("Aurotrone ID people access", () => {
   it("answers the direct-loopback operator and refuses a LAN client", async () => {
     const auro = await linkedAuro();
     const { service } = serviceFor(auro.authority);
-    expect((await call(service, "oId.people", loopback)).ok).toBe(true);
-    expect((await call(service, "oId.status", lan)).payload?.owner).toBe(false);
-    expect(await call(service, "oId.people", lan)).toMatchObject({
+    expect((await call(service, "aurotroneId.people", loopback)).ok).toBe(true);
+    expect((await call(service, "aurotroneId.status", lan)).payload?.owner).toBe(false);
+    expect(await call(service, "aurotroneId.people", lan)).toMatchObject({
       ok: false,
       error: { details: { code: "not_owner" } },
     });
@@ -274,14 +274,14 @@ describe("Aurotrone ID people access", () => {
     const auro = await linkedAuro();
     const expiring = await addExpiringOwner(auro, 60);
     const { service } = serviceFor(auro.authority);
-    expect((await call(service, "oId.people", tunnel(expiring))).ok).toBe(true);
+    expect((await call(service, "aurotroneId.people", tunnel(expiring))).ok).toBe(true);
     vi.setSystemTime(Date.UTC(2026, 9, 31, 12, 1));
-    expect((await call(service, "oId.status", tunnel(expiring))).payload?.owner).toBe(false);
-    expect(await call(service, "oId.people", tunnel(expiring))).toMatchObject({
+    expect((await call(service, "aurotroneId.status", tunnel(expiring))).payload?.owner).toBe(false);
+    expect(await call(service, "aurotroneId.people", tunnel(expiring))).toMatchObject({
       ok: false,
       error: { details: { code: "not_owner" } },
     });
-    expect((await call(service, "oId.people", tunnel(auro.w1))).ok).toBe(true);
+    expect((await call(service, "aurotroneId.people", tunnel(auro.w1))).ok).toBe(true);
   });
 
   it("refuses publication to a non-owner, which would disclose the owner account", async () => {
@@ -289,15 +289,15 @@ describe("Aurotrone ID people access", () => {
     const { service } = serviceFor(auro.authority);
     const publish = vi.spyOn(service, "publish");
     let response: { ok: boolean; error?: { details?: { code?: string } } } | undefined;
-    await oIdHandlers["oId.authority"]!({
+    await aurotroneIdHandlers["aurotroneId.authority"]!({
       params: { action: "publish" },
       client: lan,
       respond: (ok: boolean, _payload: unknown, error?: { details?: { code?: string } }) => {
         response = { ok, error };
       },
       context: {
-        oIdService: service,
-        getRuntimeConfig: () => ({ gateway: { oId: { enabled: true } } }),
+        aurotroneIdService: service,
+        getRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled: true } } }),
         logGateway: { info: () => {}, warn: () => {} },
       },
     } as unknown as GatewayRequestHandlerOptions);

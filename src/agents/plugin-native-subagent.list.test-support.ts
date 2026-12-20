@@ -5,12 +5,12 @@ import { setRuntimeConfigSnapshot } from "../config/config.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createRequestNativeSubagentRuntime } from "./plugin-native-subagent.js";
 import { subagentRuns } from "./subagents/registry/subagent-registry-memory.js";
 import {
@@ -70,7 +70,7 @@ function owner(
 }
 
 function restartRegistryProcess() {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   subagentRuns.clear();
   clearSubagentRunsReadCacheForTest();
 }
@@ -80,7 +80,7 @@ function readWithReleasedReader(databasePath: string) {
   try {
     const rows = executeSqliteQuerySync(
       older,
-      getNodeSqliteKysely<Pick<OStateKyselyDatabase, "subagent_runs">>(older)
+      getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "subagent_runs">>(older)
         .selectFrom("subagent_runs")
         .selectAll()
         .where(releasedSubagentPayloadFilter()),
@@ -101,7 +101,7 @@ async function withListing(
     list: NonNullable<ReturnType<typeof createRequestNativeSubagentRuntime>["list"]>,
   ) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       subagentRuns.clear();
@@ -203,7 +203,7 @@ export function registerNativePluginListCases() {
             [owned.runId, owned],
           ]),
         );
-        const databasePath = openOStateDatabase().path;
+        const databasePath = openAurotroneStateDatabase().path;
         const recovered = [listed("owned")];
         restartRegistryProcess();
         const stored = loadSubagentRegistryFromSqlite();

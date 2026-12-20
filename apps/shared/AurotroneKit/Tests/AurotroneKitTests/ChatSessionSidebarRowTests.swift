@@ -1,13 +1,13 @@
 #if os(macOS)
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatSessionSidebarRowTests {
     @Test @MainActor
     func `web badges preserve agent identity and never replace sharing draft or native facts`() throws {
-        let owner = OWebConversation()
+        let owner = AurotroneWebConversation()
         owner.mode = .web
         owner.sessionFacts = try JSONDecoder().decode(NativeConversationSessionFacts.self, from: Data(#"""
         {"revision":1,"sessions":[
@@ -50,7 +50,7 @@ struct ChatSessionSidebarRowTests {
     func `sidebar subtitle follows server preview and critical status precedence`(
         wire: String, showPreview: Bool, expected: String?) throws
     {
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(wire.utf8))
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(wire.utf8))
         let facts = ChatSessionSidebarRowFacts(
             node: ChatSessionSidebarModel.tree(from: [session])[0],
             isChild: false,
@@ -87,8 +87,8 @@ struct ChatSessionSidebarRowTests {
 
     @Test func `question owns the leading slot while approval retains the run ring and critical subtitle`() throws {
         let session = try self.session(#"{"key":"agent:main:row","icon":"book","status":"running","unread":true}"#)
-        for kind in [OChatAttentionRequest.Kind.question, .approval] {
-            let request = OChatAttentionRequest(
+        for kind in [AurotroneChatAttentionRequest.Kind.question, .approval] {
+            let request = AurotroneChatAttentionRequest(
                 id: "request",
                 kind: kind,
                 sessionKey: session.key,
@@ -96,7 +96,7 @@ struct ChatSessionSidebarRowTests {
                 createdAtMs: 1,
                 expiresAtMs: 99999,
                 preview: "Choose a path")
-            let attention = OChatAttentionSummary(kind: kind, oldest: request, count: 1)
+            let attention = AurotroneChatAttentionSummary(kind: kind, oldest: request, count: 1)
             let facts = self.facts(session, attention: attention, showPreview: false)
             #expect(facts.glyph == .symbol(kind == .question ? "hand.raised.fill" : "checkmark.shield"))
             #expect(facts.running == (kind == .approval))
@@ -167,14 +167,14 @@ struct ChatSessionSidebarRowTests {
     ])
     func `wire icons map to safe native glyphs`(wire: String, symbol: String) throws {
         let data = try JSONSerialization.data(withJSONObject: ["key": "agent:main:icon", "icon": wire])
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: data)
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
         #expect(self.facts(row).glyph == .symbol(symbol))
     }
 
     @Test func `emoji and child runtime retain their visible meaning`() throws {
         for icon in ["👩🏽‍💻", "1️⃣"] {
             let data = try JSONSerialization.data(withJSONObject: ["key": "agent:main:icon", "icon": icon])
-            let row = try JSONDecoder().decode(OChatSessionEntry.self, from: data)
+            let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
             #expect(self.facts(row).glyph == .emoji(icon))
         }
         var session = try self.session(#"{"key":"child","status":"running","runtimeMs":60000,"startedAt":1}"#)
@@ -189,7 +189,7 @@ struct ChatSessionSidebarRowTests {
     }
 
     @Test func `working descendants replace an own queued ring`() throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(#"""
         [{"key":"parent","status":"queued","childSessions":["worker"]},
          {"key":"worker","status":"running","hasActiveRun":true}]
         """#.utf8))
@@ -206,7 +206,7 @@ struct ChatSessionSidebarRowTests {
 
     @Test(arguments: ["child", "agent:main:subagent:worker"])
     @MainActor func `parent rows retain loaded descendant conflict and failure context`(childKey: String) throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(#"""
         [{"key":"parent","childSessions":["\#(childKey)"]},
          {"key":"\#(childKey)","label":"Worker","unread":true,"status":"failed",
            "lastRunError":"Permission denied","endedAt":1000,
@@ -288,7 +288,7 @@ struct ChatSessionSidebarRowTests {
 
     @Test(arguments: [false, true])
     func `collapsed parents retain descendant unread separately from leading activity`(running: Bool) throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data("""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data("""
         [{"key":"parent","hasActiveRun":\(running),"childSessions":["child"]},
          {"key":"child","unread":true}]
         """.utf8))
@@ -329,7 +329,7 @@ struct ChatSessionSidebarRowTests {
     }
 
     @Test func `loaded idle descendants carry independent unloaded worker hints past an own queue`() throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(#"""
         [{"key":"parent","status":"queued","hasActiveRun":true,"childSessions":["child"]},
          {"key":"child","status":"done","hasActiveSubagentRun":true}]
         """#.utf8))
@@ -345,7 +345,7 @@ struct ChatSessionSidebarRowTests {
 
     @Test(arguments: ["failed", "timeout"])
     func `read child failures retain a parent summary without reopening attention`(status: String) throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data("""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data("""
         [{"key":"parent","childSessions":["child"]},
          {"key":"child","status":"\(status)","lastReadAt":2000,"endedAt":1000}]
         """.utf8))
@@ -360,14 +360,14 @@ struct ChatSessionSidebarRowTests {
         #expect(facts.attentionLabel == nil && facts.glyph == nil && facts.subtitle == nil)
     }
 
-    private func session(_ wire: String) throws -> OChatSessionEntry {
-        try JSONDecoder().decode(OChatSessionEntry.self, from: Data(wire.utf8))
+    private func session(_ wire: String) throws -> AurotroneChatSessionEntry {
+        try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(wire.utf8))
     }
 
     private func facts(
-        _ session: OChatSessionEntry,
+        _ session: AurotroneChatSessionEntry,
         isChild: Bool = false,
-        attention: OChatAttentionSummary? = nil,
+        attention: AurotroneChatAttentionSummary? = nil,
         showPreview: Bool = true) -> ChatSessionSidebarRowFacts
     {
         ChatSessionSidebarRowFacts(

@@ -5,9 +5,9 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import * as registryLifecycle from "../../plugins/registry-lifecycle.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
-import * as agentDb from "../../state/o-agent-db.js";
-import * as stateDb from "../../state/o-state-db.js";
-import type { OConfig } from "../types.o.js";
+import * as agentDb from "../../state/aurotrone-agent-db.js";
+import * as stateDb from "../../state/aurotrone-state-db.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import type { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import { assignSessionOwner } from "./session-accessor.js";
 import { readExactSessionEntryRowForCanonicalRepair } from "./session-accessor.sqlite-canonical-read.js";
@@ -27,17 +27,17 @@ export const humanOwner = {
 export function setupLegacyMainSessionMigrationTests() {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
-      await agentDb.closeOAgentDatabasesAsync();
-      await stateDb.closeOStateDatabaseAsync();
-      agentDb.closeOAgentDatabasesForTest();
-      stateDb.closeOStateDatabaseForTest();
+      await agentDb.closeAurotroneAgentDatabasesAsync();
+      await stateDb.closeAurotroneStateDatabaseAsync();
+      agentDb.closeAurotroneAgentDatabasesForTest();
+      stateDb.closeAurotroneStateDatabaseForTest();
       cleanup();
     }),
   );
   afterEach(() => vi.unstubAllEnvs());
 
-  function createFixture(cfg: OConfig = { agents: { entries: { ops: {} } } }) {
-    const root = fs.realpathSync.native(tempDirs.make("o-legacy-main-session-"));
+  function createFixture(cfg: AurotroneConfig = { agents: { entries: { ops: {} } } }) {
+    const root = fs.realpathSync.native(tempDirs.make("aurotrone-legacy-main-session-"));
     const stateDir = path.join(root, "state");
     fs.mkdirSync(stateDir, { recursive: true });
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
@@ -54,7 +54,7 @@ export function setupLegacyMainSessionMigrationTests() {
 }
 
 export function databasePath(stateDir: string, agentId: string): string {
-  return path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+  return path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
 }
 
 export function assignHumanOwner(storePath: string): void {
@@ -78,7 +78,7 @@ export function seedClaim(params: SeedClaim): SessionEntry {
     sessionId: `session-${params.key.replaceAll(":", "-")}`,
     updatedAt: 100,
   };
-  agentDb.runOAgentWriteTransaction((database) => {
+  agentDb.runAurotroneAgentWriteTransaction((database) => {
     writeSessionEntry(database, params.key, entry, {
       allowStoredAliases: true,
       previousEntry: null,
@@ -96,7 +96,7 @@ export function seedClaim(params: SeedClaim): SessionEntry {
 }
 
 export function readClaim(params: ClaimTarget) {
-  return agentDb.runOAgentWriteTransaction((database) => {
+  return agentDb.runAurotroneAgentWriteTransaction((database) => {
     const entry = readExactSessionEntryRowForCanonicalRepair(database, params.key)?.entry;
     return (
       entry && {

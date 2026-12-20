@@ -1,12 +1,12 @@
 import { parentPort, workerData } from "node:worker_threads";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { makeProxyFetch } from "o/plugin-sdk/fetch-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   computeBackoff,
   sleepWithAbort,
   type BackoffPolicy,
-} from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/runtime-env";
 import { resolveTelegramAllowedUpdates } from "./allowed-updates.js";
 import { normalizeTelegramApiRoot } from "./api-root.js";
 import { createTelegramTransport } from "./fetch-transport.js";

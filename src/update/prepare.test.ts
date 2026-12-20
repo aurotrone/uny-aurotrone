@@ -32,13 +32,13 @@ import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.t
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
   AUROTRONE_STATE_SCHEMA_VERSION,
-  parsePackageOSchemaVersions,
-} from "../state/o-schema-versions.js";
+  parsePackageAurotroneSchemaVersions,
+} from "../state/aurotrone-schema-versions.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { VERSION } from "../version.js";
 import { runReleaseUpdateCli } from "./cli.js";
 import * as serviceConversion from "./convert-service.js";
@@ -91,7 +91,7 @@ describe("release preparation", () => {
     const manifest = JSON.parse(
       await fs.readFile(new URL("../../package.json", import.meta.url), "utf8"),
     );
-    expect(parsePackageOSchemaVersions(manifest)).toEqual({
+    expect(parsePackageAurotroneSchemaVersions(manifest)).toEqual({
       state: AUROTRONE_STATE_SCHEMA_VERSION,
       agent: AUROTRONE_AGENT_SCHEMA_VERSION,
     });
@@ -197,9 +197,9 @@ describe("release preparation", () => {
           timeoutMs: 15_000,
         }),
       ).resolves.toMatchObject({ tag: "v2026.11.21", sha });
-      await git(checkout, "config", "tag.sort", "o-unknown-sort");
+      await git(checkout, "config", "tag.sort", "aurotrone-unknown-sort");
       await expect(resolveTarget({ kind: "git", channel: "stable", checkout })).rejects.toThrow(
-        /git tag failed: .*o-unknown-sort/su,
+        /git tag failed: .*aurotrone-unknown-sort/su,
       );
     } finally {
       vi.unstubAllEnvs();
@@ -276,7 +276,7 @@ process.exit(result.status ?? 1);
     const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
     const commands = vi.spyOn(processExec, "runCommandWithTimeout");
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       await runReleaseUpdateCli({
         json: false,
         restart: false,
@@ -312,8 +312,8 @@ process.exit(result.status ?? 1);
       );
     } finally {
       process.exitCode = undefined;
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
@@ -338,7 +338,7 @@ process.exit(result.status ?? 1);
       vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
       vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
       try {
-        openOStateDatabase({ env: process.env });
+        openAurotroneStateDatabase({ env: process.env });
         await runReleaseUpdateCli({
           json: false,
           restart: false,
@@ -352,8 +352,8 @@ process.exit(result.status ?? 1);
         expect(detail).toContain("src/broken.ts:1:30 bad");
       } finally {
         process.exitCode = undefined;
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
       }
     },
   );
@@ -405,7 +405,7 @@ process.exit(result.status ?? 1);
           trigger: "cli",
           before: { version: runningVersion },
         });
-        const database = openOStateDatabase({ env: process.env });
+        const database = openAurotroneStateDatabase({ env: process.env });
         if (state !== undefined && state < AUROTRONE_STATE_SCHEMA_VERSION) {
           database.db.exec(`
             PRAGMA user_version = ${state};
@@ -430,8 +430,8 @@ process.exit(result.status ?? 1);
         );
         expect(await readTrial()).toMatchObject({ phase: "pending", version });
       } finally {
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
       }
     },
   );
@@ -441,7 +441,7 @@ process.exit(result.status ?? 1);
     const { checkout } = await repository(false, ">=1", true);
     const observed: Array<{ phase: string; lastStep: string | undefined }> = [];
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({
         trigger: "cli",
         before: { version: "2026.11.5" },
@@ -462,8 +462,8 @@ process.exit(result.status ?? 1);
       expect(observed.some((entry) => entry.phase === "validating")).toBe(true);
       expect(observed.at(-1)?.phase).toBe("activating");
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
@@ -480,7 +480,7 @@ process.exit(result.status ?? 1);
     vi.spyOn(terminal, "isTerminalInteractive").mockReturnValue(true);
     const select = vi.spyOn(prompts, "select");
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       await runReleaseUpdateCli({
         json: false,
         restart: false,
@@ -496,8 +496,8 @@ process.exit(result.status ?? 1);
       expect(select).not.toHaveBeenCalled();
     } finally {
       process.exitCode = undefined;
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
@@ -511,7 +511,7 @@ process.exit(result.status ?? 1);
     const interrupt = new AbortController();
     const publish = vi.spyOn(fs, "rename");
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const outcome = await prepareUpdate({
         runId: run.runId,
@@ -533,8 +533,8 @@ process.exit(result.status ?? 1);
       expect(await readTrial()).toBeNull();
       expect(await fs.readdir(path.join(resolvePrefix(), "releases"))).toEqual([]);
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
@@ -552,12 +552,12 @@ process.exit(result.status ?? 1);
       integrityDrifts: [],
     };
     await fs.writeFile(
-      path.join(checkout, "o.mjs"),
+      path.join(checkout, "aurotrone.mjs"),
       `console.log(${JSON.stringify(JSON.stringify(plugins))});`,
     );
     const interrupt = new AbortController();
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const outcome = await prepareUpdate({
         runId: run.runId,
@@ -577,8 +577,8 @@ process.exit(result.status ?? 1);
       });
       expect(await readTrial()).toBeNull();
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
@@ -587,18 +587,18 @@ process.exit(result.status ?? 1);
     vi.stubEnv("GIT_COMMIT", "");
     const marker = path.join(root, "candidate-state-admission");
     const lifecycleUrl = resolveRuntimeWorkerUrl(pluginProcessRuntimeEntrypoints.lifecycleLease);
-    const database = openOStateDatabase({ env: process.env });
+    const database = openAurotroneStateDatabase({ env: process.env });
     const admission = `
       import fs from "node:fs";
       import { withPluginLifecycleLease } from ${JSON.stringify(lifecycleUrl.href)};
-      import { closeOStateDatabaseAsync } from ${JSON.stringify(
+      import { closeAurotroneStateDatabaseAsync } from ${JSON.stringify(
         resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase).href,
       )};
       fs.writeFileSync(${JSON.stringify(marker)}, "opening live state");
       try {
         await withPluginLifecycleLease({waitMs:0}, async (lease) => lease.assertOwned());
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     `;
     const { checkout } = await repository(
@@ -629,7 +629,7 @@ process.exit(result.status ?? 1);
       },
     });
     const argv = process.argv;
-    process.argv = [node, path.join(checkout, "o.mjs"), "gateway"];
+    process.argv = [node, path.join(checkout, "aurotrone.mjs"), "gateway"];
     try {
       await owner.run(async () => {
         const run = await createUpdateRunAsync({
@@ -664,8 +664,8 @@ process.exit(result.status ?? 1);
         PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
         UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION} WHERE meta_key = 'primary';
       `);
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       owner.release();
     }
   });
@@ -717,15 +717,15 @@ process.exit(result.status ?? 1);
          if (${runtime === "node"} && process.env.npm_config_registry !== 'https://fixture.invalid/') throw Error('Fixture registry lost');
          fs.writeFileSync(${JSON.stringify(installed)}, runtime);`,
       );
-      const archive = path.join(root, "o.tgz");
+      const archive = path.join(root, "aurotrone.tgz");
       await exec("tar", ["-czf", archive, "-C", path.dirname(packedRoot), "package"]);
       const installScript = `
 const fs = require('node:fs'); const path = require('node:path');
 const args = process.argv.slice(2);
 if (process.env.AUROTRONE_UPDATE_IN_PROGRESS) process.exit(7);
 if (args[0] === 'pack') {
-  fs.copyFileSync(${JSON.stringify(archive)}, 'o.tgz');
-  const entry = {id:'o@2026.11.21',filename:'o.tgz',name:'aurotrone',version:'2026.11.21'};
+  fs.copyFileSync(${JSON.stringify(archive)}, 'aurotrone.tgz');
+  const entry = {id:'aurotrone@2026.11.21',filename:'aurotrone.tgz',name:'aurotrone',version:'2026.11.21'};
   const output = JSON.stringify(${npmVersion} === 12 ? {aurotrone:entry} : [entry]);
   process.stdout.write(${npmVersion} === 12 ? output.slice(0, 32) : output);
 } else {
@@ -858,7 +858,7 @@ if (args[0] === 'pack') {
     const externalDest = path.join(root, "external-pack");
     const staging = path.join(root, "staging");
     await Promise.all([pkg, externalDest, staging].map((dir) => fs.mkdir(dir)));
-    const sentinel = path.join(externalDest, "o-2026.11.21.tgz");
+    const sentinel = path.join(externalDest, "aurotrone-2026.11.21.tgz");
     const userconfig = path.join(root, ".npmrc");
     const values: Record<string, string> = {
       "pack-destination": externalDest.replaceAll("\\", "/"),
@@ -887,7 +887,7 @@ if (args[0] === 'pack') {
       },
     });
     expect(result).toMatchObject({ ok: true, version: "2026.11.21" });
-    expect(await fs.readdir(externalDest)).toEqual(["o-2026.11.21.tgz"]);
+    expect(await fs.readdir(externalDest)).toEqual(["aurotrone-2026.11.21.tgz"]);
     expect(await fs.readFile(sentinel, "utf8")).toBe("keep-existing");
   });
 });
@@ -900,7 +900,7 @@ describe("Windows staging rename resilience", () => {
       path.join(packedRoot, "package.json"),
       JSON.stringify({ name: "aurotrone", version: "2026.11.21", type: "module" }),
     );
-    const archive = path.join(root, "o.tgz");
+    const archive = path.join(root, "aurotrone.tgz");
     await exec("tar", ["-czf", archive, "-C", path.dirname(packedRoot), "package"]);
     const staging = path.join(root, "staging");
     await fs.mkdir(staging);
@@ -932,7 +932,7 @@ describe("Windows staging rename resilience", () => {
     });
     try {
       const result = await preparePackage({
-        spec: "o@2026.11.21",
+        spec: "aurotrone@2026.11.21",
         archivePath: archive,
         staging,
         npm: [requireNodeTool("npm")],
@@ -998,7 +998,7 @@ describe("interrupted npm downloads", () => {
       const manifest = JSON.stringify({ name: "aurotrone", version: "2026.11.21" });
       await fs.mkdir(packed, { recursive: true });
       await fs.writeFile(path.join(packed, "package.json"), manifest);
-      const archive = path.join(root, "o.tgz");
+      const archive = path.join(root, "aurotrone.tgz");
       await exec("tar", ["-czf", archive, "-C", path.dirname(packed), "package"]);
       const staging = path.join(root, "staging");
       await fs.mkdir(staging);
@@ -1021,7 +1021,7 @@ describe("interrupted npm downloads", () => {
             manifest,
           );
         } else if (step === "pack" && !interrupted) {
-          await fs.copyFile(archive, path.join(cwd, "o.tgz"));
+          await fs.copyFile(archive, path.join(cwd, "aurotrone.tgz"));
         }
         return {
           stdout: versionProbe ? "11.21.3\n" : "",
@@ -1034,7 +1034,7 @@ describe("interrupted npm downloads", () => {
       });
 
       const result = await preparePackage({
-        spec: "o@2026.11.21",
+        spec: "aurotrone@2026.11.21",
         staging,
         npm: ["npm"],
         node,
@@ -1060,7 +1060,7 @@ describe("package preparation npm freshness", () => {
       path.join(packedRoot, "package.json"),
       JSON.stringify({ name: "aurotrone", version: "2026.11.21", type: "module" }),
     );
-    const archive = path.join(root, "o.tgz");
+    const archive = path.join(root, "aurotrone.tgz");
     await exec("tar", ["-czf", archive, "-C", path.dirname(packedRoot), "package"]);
     await fs.writeFile(path.join(root, ".npmrc"), "min-release-age=7\n");
     const staging = path.join(root, "staging");
@@ -1122,7 +1122,7 @@ describe("package release conversion", () => {
     }
     vi.stubEnv("HOME", root);
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli", before: { version: "2026.11.6" } });
       const outcome = await prepareUpdate({
         runId: run.runId,
@@ -1197,8 +1197,8 @@ describe("package release conversion", () => {
         ).rejects.toMatchObject({ code: "ENOENT" });
       }
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
@@ -1217,13 +1217,13 @@ describe("package release conversion", () => {
         vi.spyOn(targets, "resolveTarget").mockResolvedValue({
           kind: "package",
           version: "2026.11.6",
-          spec: "o@2026.11.6",
+          spec: "aurotrone@2026.11.6",
           engines: {},
           schemaVersions,
         });
       }
       try {
-        openOStateDatabase({ env: process.env });
+        openAurotroneStateDatabase({ env: process.env });
         const run = await createUpdateRunAsync({
           trigger: "cli",
           before: { version: "2026.11.21" },
@@ -1253,8 +1253,8 @@ describe("package release conversion", () => {
         });
         expect(await readTrial()).toBeNull();
       } finally {
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
       }
     },
   );
@@ -1268,7 +1268,7 @@ describe("package release conversion", () => {
       vi.spyOn(targets, "resolveTarget").mockResolvedValue({
         kind: "package",
         version: "2026.11.21",
-        spec: "o@2026.11.21",
+        spec: "aurotrone@2026.11.21",
       });
       const access = vi.mocked(fs.access).getMockImplementation()!;
       vi.mocked(fs.access).mockImplementation(async (file, mode) => {
@@ -1279,7 +1279,7 @@ describe("package release conversion", () => {
         return access(file, mode);
       });
       try {
-        openOStateDatabase({ env: process.env });
+        openAurotroneStateDatabase({ env: process.env });
         const run = await createUpdateRunAsync({
           trigger: "cli",
           before: { version: "2026.11.6" },
@@ -1303,8 +1303,8 @@ describe("package release conversion", () => {
         expect(await readTrial()).toBeNull();
       } finally {
         vi.unstubAllGlobals();
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
       }
     },
   );
@@ -1372,8 +1372,8 @@ describe("package release conversion", () => {
         new URL("../../release-launcher-forward.mjs", import.meta.url),
         path.join(frontend, "release-launcher-forward.mjs"),
       );
-      for (const entry of ["o.mjs", "dist/index.js"]) {
-        const relative = entry === "o.mjs" ? "./" : "../";
+      for (const entry of ["aurotrone.mjs", "dist/index.js"]) {
+        const relative = entry === "aurotrone.mjs" ? "./" : "../";
         await fs.writeFile(
           path.join(frontend, entry),
           `import { forwardToReleaseLauncher } from '${relative}release-launcher-forward.mjs';
@@ -1382,7 +1382,7 @@ if (!(await forwardToReleaseLauncher(new URL('${relative}', import.meta.url)))) 
       }
       await fs.writeFile(path.join(runningRoot, "dist", "entry.js"), "console.log('running');");
       if (adopt) {
-        await fs.writeFile(path.join(runningRoot, "o.mjs"), "console.log('running');");
+        await fs.writeFile(path.join(runningRoot, "aurotrone.mjs"), "console.log('running');");
       }
       const packedRoot = path.join(root, "packed", "package");
       await fs.mkdir(packedRoot, { recursive: true });
@@ -1395,11 +1395,11 @@ if (!(await forwardToReleaseLauncher(new URL('${relative}', import.meta.url)))) 
         await fs.writeFile(
           path.join(packedRoot, "dist", "index.js"),
           `process.on('message', message => {
-  if (message.type === 'o.stop') process.exit(0);
-  if (message.type === 'o.trial' && message.trial?.phase === 'committed') console.log('package ready');
+  if (message.type === 'aurotrone.stop') process.exit(0);
+  if (message.type === 'aurotrone.trial' && message.trial?.phase === 'committed') console.log('package ready');
 });
 process.on('disconnect', () => process.exit(0));
-process.send({type:'o.ready',buildId:'2026.11.21-installed'});`,
+process.send({type:'aurotrone.ready',buildId:'2026.11.21-installed'});`,
         );
       }
       if (releaseAware) {
@@ -1422,7 +1422,7 @@ process.send({type:'o.ready',buildId:'2026.11.21-installed'});`,
         '{"name":"aurotrone","version":"2026.11.21","type":"module"}',
       );
       await fs.writeFile(
-        path.join(packedRoot, "o.mjs"),
+        path.join(packedRoot, "aurotrone.mjs"),
         `import fs from 'node:fs';
 const command = process.argv.includes('check-release') ? 'check-release' : 'plugins';
 fs.appendFileSync(${JSON.stringify(path.join(root, "release-commands"))}, command + ':' + (process.env.FIXTURE_RUNTIME ?? 'node') + '\\n');
@@ -1432,8 +1432,8 @@ console.log(JSON.stringify(command === 'check-release'
       );
       if (build === "installed" && !gitChannel) {
         await fs.copyFile(
-          path.join(packedRoot, "o.mjs"),
-          path.join(runningRoot, "o.mjs"),
+          path.join(packedRoot, "aurotrone.mjs"),
+          path.join(runningRoot, "aurotrone.mjs"),
         );
       }
       const archive = path.join(root, "candidate.tgz");
@@ -1494,7 +1494,7 @@ if (process.argv[2] !== 'install') {
         });
       }
       try {
-        openOStateDatabase({ env: process.env });
+        openAurotroneStateDatabase({ env: process.env });
         const run = await createUpdateRunAsync({
           trigger: "cli",
           before: { version: runningVersion },
@@ -1577,7 +1577,7 @@ if (process.argv[2] !== 'install') {
             });
           } else {
             expect(await fs.readFile(path.join(frontend, ".aurotrone-launcher"), "utf8")).toBe(
-              `${path.join(prefix, "o-launcher.mjs")}\n`,
+              `${path.join(prefix, "aurotrone-launcher.mjs")}\n`,
             );
           }
         }
@@ -1586,8 +1586,8 @@ if (process.argv[2] !== 'install') {
             expect.objectContaining({ preferPatchedNode: restart ?? true }),
           );
           expect(
-            await fs.readFile(path.join(runningRoot, ".git", "o-launcher"), "utf8"),
-          ).toBe(`${path.join(prefix, "o-launcher.mjs")}\n`);
+            await fs.readFile(path.join(runningRoot, ".git", "aurotrone-launcher"), "utf8"),
+          ).toBe(`${path.join(prefix, "aurotrone-launcher.mjs")}\n`);
         }
         expect(await fs.readFile(path.join(root, "release-commands"), "utf8")).toBe(
           `check-release:${runtime}\n`,
@@ -1599,7 +1599,7 @@ if (process.argv[2] !== 'install') {
         const env = Object.fromEntries(
           Object.entries(process.env).filter(([key]) => !key.startsWith("AUROTRONE_")),
         );
-        for (const entry of ["o.mjs", "dist/index.js"]) {
+        for (const entry of ["aurotrone.mjs", "dist/index.js"]) {
           const result = await exec(node, [path.join(frontend, entry), "--version"], { env });
           expect(result.stdout.trim()).toBe("running");
         }
@@ -1607,7 +1607,7 @@ if (process.argv[2] !== 'install') {
         if (activate) {
           const gateway = spawn(
             node,
-            [path.join(prefix, "o-launcher.mjs"), "gateway", "run"],
+            [path.join(prefix, "aurotrone-launcher.mjs"), "gateway", "run"],
             {
               env: { ...env, AUROTRONE_STATE_DIR: path.dirname(prefix) },
               stdio: ["ignore", "pipe", "pipe"],
@@ -1620,7 +1620,7 @@ if (process.argv[2] !== 'install') {
               version: runningVersion,
               outcome: { status: "succeeded", buildId: "2026.11.21-installed" },
             });
-            for (const entry of ["o.mjs", "dist/index.js"]) {
+            for (const entry of ["aurotrone.mjs", "dist/index.js"]) {
               const result = await exec(node, [path.join(frontend, entry), "--version"], { env });
               expect(result.stdout.trim()).toBe("package runtime");
             }
@@ -1650,8 +1650,8 @@ if (process.argv[2] !== 'install') {
           });
         }
       } finally {
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
       }
     },
   );
@@ -1698,7 +1698,7 @@ describe("update preflight", () => {
     expect(
       await preflight({
         runningRoot: root,
-        target: { kind: "package", spec: "o@2026.11.21", version: "2026.11.21" },
+        target: { kind: "package", spec: "aurotrone@2026.11.21", version: "2026.11.21" },
         prefix: root,
         node: path.join(bin, "bun"),
         env: { ...process.env, PATH: bin },

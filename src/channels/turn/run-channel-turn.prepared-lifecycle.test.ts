@@ -11,13 +11,13 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import type { ODatabaseSchemaPreflight as Preflight } from "../../state/o-database-preflight.types.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { AurotroneDatabaseSchemaPreflight as Preflight } from "../../state/aurotrone-database-preflight.types.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { hasFinalChannelTurnDispatch } from "./dispatch-result.js";
 import { runPreparedChannelTurn } from "./execution.js";
 import {
@@ -128,7 +128,7 @@ it("settles prepared resources when observe-only suppresses dispatch", async () 
 it.for(["admitted", "failed", "account-stopped", "gateway-stopped"] as const)(
   "keeps replay behind its agent startup admission: %s",
   async (outcome, { signal }) => {
-    await withOTestState({ label: "channel-turn-startup-admission" }, async (state) => {
+    await withAurotroneTestState({ label: "channel-turn-startup-admission" }, async (state) => {
       await withAgentDatabaseStartupAdmission(async (admission) => {
         const { env } = state;
         const inspections = {
@@ -141,7 +141,7 @@ it.for(["admitted", "failed", "account-stopped", "gateway-stopped"] as const)(
         const refusals = admission.defer({
           env,
           inspections: Object.entries(inspections).map(([agentId, inspection]) => ({
-            target: { agentId, path: openOAgentDatabase({ agentId, env }).path },
+            target: { agentId, path: openAurotroneAgentDatabase({ agentId, env }).path },
             result: inspection.promise,
           })),
           reason: "Gateway startup is preparing the agent",

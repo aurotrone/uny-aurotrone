@@ -40,7 +40,7 @@ type Row = Record<string, unknown>;
 
 function fixture() {
   const base = fs.realpathSync(dirs.make("installed-watch-"));
-  const root = path.join(base, "prefix/o");
+  const root = path.join(base, "prefix/aurotrone");
   fs.mkdirSync(root, { recursive: true });
   for (const [relative, entry] of Object.entries(captured.files)) {
     expect(hash(entry.source)).toBe(entry.sha256);
@@ -48,10 +48,10 @@ function fixture() {
     fs.writeFileSync(path.join(root, relative), entry.source);
   }
   const dependency = path.resolve(
-    path.dirname(require.resolve("@aurotrone/fs-safe/json")),
+    path.dirname(require.resolve("@aurotrone/fs-safe-captured-0.27.1/json")),
     "..",
   );
-  fs.mkdirSync(path.join(root, "node_modules/@o"), { recursive: true });
+  fs.mkdirSync(path.join(root, "node_modules/@aurotrone"), { recursive: true });
   const dependencyRoot = path.join(root, "node_modules/@aurotrone/fs-safe");
   fs.cpSync(dependency, dependencyRoot, { recursive: true });
   for (const relative of [
@@ -75,10 +75,10 @@ function fixture() {
   });
   fs.mkdirSync(path.join(root, "dist/state"));
   fs.writeFileSync(
-    path.join(root, "dist/state/o-state-lease-heartbeat.worker.js"),
+    path.join(root, "dist/state/aurotrone-state-lease-heartbeat.worker.js"),
     "export {};\n",
   );
-  fs.writeFileSync(path.join(root, "o.mjs"), "export {};\n");
+  fs.writeFileSync(path.join(root, "aurotrone.mjs"), "export {};\n");
   const entry = path.join(root, "dist/watch-owner.mjs");
   const specPath = path.join(base, "spec.json");
   const resultPath = path.join(base, "result.json");
@@ -163,7 +163,7 @@ function fixture() {
         process.env.AUROTRONE_INSTALLED_TERMINAL_OBSERVER = ${JSON.stringify(specPath)};
         await import(${JSON.stringify(observer)});
          if(mode.startsWith("retained")) {
-           const key = Symbol.for("o.retainedUpdateRuntimes");
+           const key = Symbol.for("aurotrone.retainedUpdateRuntimes");
            const descriptor = Object.getOwnPropertyDescriptor(globalThis,key);
            const active = descriptor.value;
            let reads = 0;
@@ -209,9 +209,9 @@ function fixture() {
   const spec = {
     root,
     directory,
-    bin: path.join(base, "bin/o"),
-    stateDatabase: path.join(base, "state/o.sqlite"),
-    agentDatabase: path.join(base, "agent/o-agent.sqlite"),
+    bin: path.join(base, "bin/aurotrone"),
+    stateDatabase: path.join(base, "state/aurotrone.sqlite"),
+    agentDatabase: path.join(base, "agent/aurotrone-agent.sqlite"),
     journal: path.join(base, "control/journal.sqlite"),
     escrow: path.join(base, "escrow"),
     heartbeatWorkers: [bindInventory()],

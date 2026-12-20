@@ -5,11 +5,11 @@ import {
   hasExecutionIdentityAdmissionSink,
 } from "../audit/execution-identity-admission.js";
 import { configureRuntimeActionDecisionSink } from "../audit/runtime-action-decision.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayScheduler } from "../infra/gateway-scheduler.js";
 
 export function startAgentLocalAuditWriter(
-  config: OConfig,
+  config: AurotroneConfig,
   options: { stateDir?: string } = {},
 ): (() => Promise<void>) | undefined {
   if (hasExecutionIdentityAdmissionSink()) {

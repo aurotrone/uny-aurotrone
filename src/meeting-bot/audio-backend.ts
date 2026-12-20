@@ -17,7 +17,7 @@ export type MeetingAudioCommandResult = {
   stderr?: string;
 };
 
-const PIPEWIRE_SINK_NAME = "o_meeting_audio";
+const PIPEWIRE_SINK_NAME = "aurotrone_meeting_audio";
 const PIPEWIRE_MONITOR_NAME = `${PIPEWIRE_SINK_NAME}.monitor`;
 const PIPEWIRE_SOURCE_NAME = PIPEWIRE_SINK_NAME;
 const PIPEWIRE_MEETING_AUDIO_DEVICE_LABEL = "Aurotrone Meeting Audio";

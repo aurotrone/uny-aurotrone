@@ -18,7 +18,7 @@ afterEach(async () => {
 it.each(["deadline", "cancellation"] as const)(
   "does not launch another real Git process after retry admission exhausts the %s",
   async (ending) => {
-    const root = tempDirs.make("o-git-retry-admission-");
+    const root = tempDirs.make("aurotrone-git-retry-admission-");
     const trace = path.join(root, "git-trace.jsonl");
     const abort = new AbortController();
     const now = performance.now.bind(performance);

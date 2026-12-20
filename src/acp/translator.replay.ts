@@ -8,7 +8,7 @@ import { missingMessageBoundarySeparator } from "../agents/cli-output-records.js
 import type { GatewayClient } from "../gateway/client.js";
 
 type GatewayTranscriptMessage = {
-  __o?: {
+  __aurotrone?: {
     id?: string;
     kind?: string;
     truncated?: boolean;
@@ -79,7 +79,7 @@ function extractReplayChunks(message: GatewayTranscriptMessage): ReplayChunk[] {
 }
 
 function needsFullText(message: GatewayTranscriptMessage): boolean {
-  const meta = message["__o"];
+  const meta = message["__aurotrone"];
   return meta?.truncated === true && !meta.truncatedField;
 }
 
@@ -96,7 +96,7 @@ type ReplayPage = {
 
 function replayPageContents(page: ReplayPage) {
   const messages = page.messages?.map((message) => {
-    const kind = message["__o"]?.kind;
+    const kind = message["__aurotrone"]?.kind;
     const marker = message.role === "system" && (kind === "compaction" || kind === "reset");
     return marker || needsFullText(message) ? { ...message, timestamp: undefined } : message;
   });
@@ -161,11 +161,11 @@ export async function readSessionReplayChunks(gateway: GatewayClient, sessionKey
       page = first;
     }
     const rows = (page.messages ?? []).filter((m) => m.role === "user" || m.role === "assistant");
-    const references = new Set(rows.filter(needsFullText).map((m) => m["__o"]?.id));
+    const references = new Set(rows.filter(needsFullText).map((m) => m["__aurotrone"]?.id));
     const emitted = new Set<string>();
     const chunks: ReplayChunk[] = [];
     for (let message of rows) {
-      const id = message["__o"]?.id;
+      const id = message["__aurotrone"]?.id;
       if (id && references.has(id)) {
         if (emitted.has(id)) {
           continue;

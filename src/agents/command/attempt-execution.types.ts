@@ -2,7 +2,7 @@ import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
 import type { ThinkLevel, VerboseLevel } from "../../auto-reply/thinking.js";
 import type { SessionTranscriptRuntimeTarget } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import type { SkillSnapshot } from "../../skills/types.js";
@@ -27,7 +27,7 @@ export type AgentAttemptParams = Pick<
     preparedModelProfile?: RunEmbeddedAgentInternalParams["preparedModelProfile"];
     configuredAuthProfileId?: string;
     originalProvider: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionEntry: SessionEntry | undefined;
     sessionId: string;
     sessionKey: string | undefined;

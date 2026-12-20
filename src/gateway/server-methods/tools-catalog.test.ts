@@ -6,7 +6,7 @@ import {
   resolveCoreToolProfiles,
 } from "../../agents/tool-catalog.js";
 import { filterToolsByPolicy } from "../../agents/tool-operation-policy.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { loadAndActivateRootPluginRegistry } from "../../plugins/loader.js";
 import * as loaderFixtures from "../../plugins/loader.test-fixtures.js";
@@ -19,10 +19,10 @@ import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-re
 import * as loadContextResolver from "../../plugins/runtime/load-context.resolve.js";
 import * as pluginTools from "../../plugins/tools.js";
 import * as profiles from "../../state/user-profile-list.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { toolsCatalogHandlers } from "./tools-catalog.js";
 
-const probeKey = "__o_catalog_nonblocking_probe";
+const probeKey = "__aurotrone_catalog_nonblocking_probe";
 afterEach(async () => {
   vi.restoreAllMocks();
   Reflect.deleteProperty(globalThis, probeKey);
@@ -35,9 +35,9 @@ afterEach(async () => {
 it.each(["success", "retired", "failed", "load", "resolve", "cleanup"] as const)(
   "preserves catalog projection, responsiveness and cleanup (%s)",
   async (mode) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
-        prefix: "o-catalog-",
+        prefix: "aurotrone-catalog-",
         layout: "split",
         prepareProfileCatalog: true,
         env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
@@ -84,7 +84,7 @@ it.each(["success", "retired", "failed", "load", "resolve", "cleanup"] as const)
 };`,
             ),
           );
-          await state.writeJson(`plugins/${id}/o.plugin.json`, {
+          await state.writeJson(`plugins/${id}/aurotrone.plugin.json`, {
             id,
             contracts: {
               tools: [id, `aaa_${id}`, "tts", "catalog-alpha", "memory_search", "x_search"],
@@ -92,7 +92,7 @@ it.each(["success", "retired", "failed", "load", "resolve", "cleanup"] as const)
             configSchema: { type: "object", properties: {}, additionalProperties: false },
           });
         }
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           tools: { profile: "full", deny: ["catalog-alpha"] },
           agents: {
             defaults: { workspace: state.workspaceDir },

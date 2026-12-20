@@ -122,7 +122,7 @@ if (args[0] === "staging") {
     cwd: repoRoot,
     binary:
       findCrabboxBinary({
-        oRoot:
+        aurotroneRoot:
           process.env.AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY === "1" ? undefined : repoRoot,
         pathEnv: process.env[resolvePathEnvKey(process.env)],
       }) ?? "crabbox",
@@ -138,7 +138,7 @@ const CRABBOX_METADATA_PROBE_RETRY_TIMEOUT_MS = 20_000;
 const ignoreRepoBinary = process.env.AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY === "1";
 const candidateBinary =
   findCrabboxBinary({
-    oRoot: ignoreRepoBinary ? undefined : repoRoot,
+    aurotroneRoot: ignoreRepoBinary ? undefined : repoRoot,
     pathEnv: process.env[resolvePathEnvKey(process.env)],
   }) ??
   resolveGitCommonCrabboxBinary(process.env, process.platform) ??
@@ -233,7 +233,7 @@ function resolveGitCommonCrabboxBinary(env: ProcessEnv, platform: Platform) {
     ? gitCommonDir
     : resolve(repoRoot, gitCommonDir);
   return findCrabboxBinary({
-    oRoot: resolve(absoluteGitCommonDir, ".."),
+    aurotroneRoot: resolve(absoluteGitCommonDir, ".."),
     platform,
   });
 }
@@ -1042,7 +1042,7 @@ function enforceBrokeredCloud(
     const instructions = [
       `[crabbox] provider=${canonicalProvider} requires managed Crabbox broker authentication for Aurotrone proof.`,
       `[crabbox] ${readiness.reason}.`,
-      `[crabbox] run \`${recoveryCommand(["login", "--url", "https://crabbox.o.ai"])}\`, then retry.`,
+      `[crabbox] run \`${recoveryCommand(["login", "--url", "https://crabbox.aurotrone.ai"])}\`, then retry.`,
     ];
     if (canonicalProvider !== "aws") {
       instructions.push(
@@ -1173,7 +1173,7 @@ function ensureAwsBuildMemoryFloor(commandArgs: string[], selection: ProviderSel
     !(
       ["ci-fast", "ci-proof", "release-proof"].includes(selection.workload) ||
       (["", "untrusted"].includes(selection.workload) &&
-        (flag("profile") ?? config.profile) === "o-check")
+        (flag("profile") ?? config.profile) === "aurotrone-check")
     ) ||
     ["tiny", "small"].includes(flag("class") ?? String(config.class)) ||
     !["", "linux"].includes(effectiveTargetContext(commandArgs).target) ||
@@ -2758,13 +2758,13 @@ function isHydratedNativeWindowsProvider(providerName: string) {
 
 function remoteWindowsHydratedNodeModulesBootstrap() {
   return [
-    "$oModulesDir = if ($env:CRABBOX_PNPM_MODULES_DIR) { $env:CRABBOX_PNPM_MODULES_DIR } else { $env:PNPM_CONFIG_MODULES_DIR }",
-    "if ($oModulesDir) {",
-    'if (-not (Test-Path $oModulesDir)) { throw "hydrated pnpm modules directory does not exist: $oModulesDir" }',
-    '$oWorkspaceModules = Join-Path (Get-Location).Path "node_modules"',
-    '$oSelfModules = Join-Path $oModulesDir "node_modules"',
-    'if (-not (Test-Path $oSelfModules)) { cmd /c mklink /J "$oSelfModules" "$oModulesDir" | Out-Host; if ($LASTEXITCODE -ne 0) { throw "failed to link hydrated pnpm node_modules" } }',
-    'if (-not (Test-Path $oWorkspaceModules)) { cmd /c mklink /J "$oWorkspaceModules" "$oModulesDir" | Out-Host; if ($LASTEXITCODE -ne 0) { throw "failed to link workspace node_modules" } }',
+    "$aurotroneModulesDir = if ($env:CRABBOX_PNPM_MODULES_DIR) { $env:CRABBOX_PNPM_MODULES_DIR } else { $env:PNPM_CONFIG_MODULES_DIR }",
+    "if ($aurotroneModulesDir) {",
+    'if (-not (Test-Path $aurotroneModulesDir)) { throw "hydrated pnpm modules directory does not exist: $aurotroneModulesDir" }',
+    '$aurotroneWorkspaceModules = Join-Path (Get-Location).Path "node_modules"',
+    '$aurotroneSelfModules = Join-Path $aurotroneModulesDir "node_modules"',
+    'if (-not (Test-Path $aurotroneSelfModules)) { cmd /c mklink /J "$aurotroneSelfModules" "$aurotroneModulesDir" | Out-Host; if ($LASTEXITCODE -ne 0) { throw "failed to link hydrated pnpm node_modules" } }',
+    'if (-not (Test-Path $aurotroneWorkspaceModules)) { cmd /c mklink /J "$aurotroneWorkspaceModules" "$aurotroneModulesDir" | Out-Host; if ($LASTEXITCODE -ne 0) { throw "failed to link workspace node_modules" } }',
     "}",
   ].join("; ");
 }
@@ -2805,25 +2805,25 @@ function remotePosixJsEnvBootstrap(packageManager = false) {
           'corepack enable --install-directory "$PNPM_HOME" || return 1;',
         ]
       : []),
-    "o_crabbox_env() {",
-    "o_env_args=();",
-    "o_env_ignore=0;",
-    "o_env_path_seen=0;",
+    "aurotrone_crabbox_env() {",
+    "aurotrone_env_args=();",
+    "aurotrone_env_ignore=0;",
+    "aurotrone_env_path_seen=0;",
     'while [ "$#" -gt 0 ]; do',
     'case "$1" in',
-    '-i|--ignore-environment) o_env_ignore=1; o_env_args+=("$1"); shift ;;',
-    '-S|--split-string|-S*|--split-string=*) command env "${o_env_args[@]}" "$@"; return ;;',
-    '-[!-]*i*) o_env_ignore=1; o_env_args+=("$1"); shift ;;',
-    '-u|--unset|-C|--chdir) o_env_args+=("$1"); shift; if [ "$#" -gt 0 ]; then o_env_args+=("$1"); shift; fi ;;',
-    '--unset=*|--chdir=*) o_env_args+=("$1"); shift ;;',
-    'PATH=*) if [ "$o_env_ignore" = "1" ]; then o_env_args+=("PATH=${AUROTRONE_CRABBOX_BOOTSTRAP_PATH:-$PATH}:${1#PATH=}"); else o_env_args+=("$1"); fi; o_env_path_seen=1; shift ;;',
-    '[A-Za-z_]*=*) o_env_args+=("$1"); shift ;;',
-    '--) o_env_args+=("--"); shift; break ;;',
+    '-i|--ignore-environment) aurotrone_env_ignore=1; aurotrone_env_args+=("$1"); shift ;;',
+    '-S|--split-string|-S*|--split-string=*) command env "${aurotrone_env_args[@]}" "$@"; return ;;',
+    '-[!-]*i*) aurotrone_env_ignore=1; aurotrone_env_args+=("$1"); shift ;;',
+    '-u|--unset|-C|--chdir) aurotrone_env_args+=("$1"); shift; if [ "$#" -gt 0 ]; then aurotrone_env_args+=("$1"); shift; fi ;;',
+    '--unset=*|--chdir=*) aurotrone_env_args+=("$1"); shift ;;',
+    'PATH=*) if [ "$aurotrone_env_ignore" = "1" ]; then aurotrone_env_args+=("PATH=${AUROTRONE_CRABBOX_BOOTSTRAP_PATH:-$PATH}:${1#PATH=}"); else aurotrone_env_args+=("$1"); fi; aurotrone_env_path_seen=1; shift ;;',
+    '[A-Za-z_]*=*) aurotrone_env_args+=("$1"); shift ;;',
+    '--) aurotrone_env_args+=("--"); shift; break ;;',
     "*) break ;;",
     "esac;",
     "done;",
-    'if [ "$o_env_ignore" = "1" ] && [ "$o_env_path_seen" = "0" ]; then o_env_args+=("PATH=${AUROTRONE_CRABBOX_BOOTSTRAP_PATH:-$PATH}"); fi;',
-    'command env "${o_env_args[@]}" "$@";',
+    'if [ "$aurotrone_env_ignore" = "1" ] && [ "$aurotrone_env_path_seen" = "0" ]; then aurotrone_env_args+=("PATH=${AUROTRONE_CRABBOX_BOOTSTRAP_PATH:-$PATH}"); fi;',
+    'command env "${aurotrone_env_args[@]}" "$@";',
     "};",
   ];
 }
@@ -2835,7 +2835,7 @@ function remoteAwsMacosJsBootstrap({
 } = {}) {
   const nodeVersion = process.env.AUROTRONE_CRABBOX_MACOS_NODE_VERSION?.trim() || "24.24.0";
   const bootstrap = [
-    "o_crabbox_bootstrap_macos_js() {",
+    "aurotrone_crabbox_bootstrap_macos_js() {",
     'tool_root="${AUROTRONE_CRABBOX_MACOS_TOOLCHAIN_DIR:-$HOME/.aurotrone-crabbox-toolchain}";',
     `node_version=${shellQuote(nodeVersion)};`,
     'arch="$(uname -m)";',
@@ -2925,14 +2925,14 @@ function remoteAwsMacosJsBootstrap({
     );
   }
   bootstrap.push('export AUROTRONE_CRABBOX_BOOTSTRAP_PATH="$PATH";');
-  bootstrap.push("};", "o_crabbox_bootstrap_macos_js");
+  bootstrap.push("};", "aurotrone_crabbox_bootstrap_macos_js");
   return bootstrap.join(" ");
 }
 
 function remoteWsl2JsBootstrap({ packageManager = false, sourceBootstrap = "" } = {}) {
   const nodeVersion = process.env.AUROTRONE_CRABBOX_WSL2_NODE_VERSION?.trim() || "24.24.0";
   const bootstrap = [
-    "o_crabbox_bootstrap_wsl2_js() {",
+    "aurotrone_crabbox_bootstrap_wsl2_js() {",
     'tool_root="${AUROTRONE_CRABBOX_WSL2_TOOLCHAIN_DIR:-$HOME/.aurotrone-crabbox-toolchain}";',
     `node_version=${shellQuote(nodeVersion)};`,
     'arch="$(uname -m)";',
@@ -2990,7 +2990,7 @@ function remoteWsl2JsBootstrap({ packageManager = false, sourceBootstrap = "" } 
     );
   }
   bootstrap.push('export AUROTRONE_CRABBOX_BOOTSTRAP_PATH="$PATH";');
-  bootstrap.push("};", "o_crabbox_bootstrap_wsl2_js");
+  bootstrap.push("};", "aurotrone_crabbox_bootstrap_wsl2_js");
   return bootstrap.join(" ");
 }
 
@@ -3018,7 +3018,7 @@ function scopedAwsMacosEnvCommand(commandArgs: string[]) {
     runtimeEntrypoint: needsRuntime ? targetEntrypoint : "",
     packageManager: needsPackageManager,
     bun: needsBun,
-    shellCommand: `o_crabbox_env ${shellJoin(commandArgs.slice(1))}`,
+    shellCommand: `aurotrone_crabbox_env ${shellJoin(commandArgs.slice(1))}`,
   };
 }
 
@@ -3070,7 +3070,7 @@ function shellCommandWithEnvShim(command: string, eligibleSegments: Set<string>)
       continue;
     }
     rewritten += command.slice(copiedUntil, envToken.start);
-    rewritten += "o_crabbox_env";
+    rewritten += "aurotrone_crabbox_env";
     copiedUntil = envToken.end;
     changed = true;
   }
@@ -3298,7 +3298,7 @@ function prepareRemoteWsl2JsBootstrapScript(
     return { args: run.args, cleanup: () => {}, prepared: false };
   }
 
-  const scriptRoot = mkdtempSync(resolve(tmpdir(), "o-crabbox-wsl2-script-"));
+  const scriptRoot = mkdtempSync(resolve(tmpdir(), "aurotrone-crabbox-wsl2-script-"));
   const cleanup = () => rmSync(scriptRoot, { recursive: true, force: true });
   try {
     const scriptPath = resolve(scriptRoot, "script.sh");
@@ -3350,28 +3350,28 @@ function injectRemoteAwsMacosJsBootstrap(
 
 function remoteAwsMacosSwiftBootstrap() {
   return [
-    "o_crabbox_require_macos_swift_63() {",
-    'o_xcode="";',
-    'for o_candidate in /Applications/Xcode_26*.app /Applications/Xcode-26*.app /Applications/Xcode_2[7-9]*.app /Applications/Xcode-2[7-9]*.app; do if [ -d "$o_candidate" ]; then o_xcode="$o_candidate"; fi; done;',
-    'if [ -n "$o_xcode" ]; then o_developer="$o_xcode/Contents/Developer"; if [ ! -d "$o_developer" ]; then o_developer="$o_xcode"; fi; sudo xcode-select -s "$o_developer" || return 1; fi;',
-    'o_swift_version="$(swift --version 2>&1)" || { status=$?; printf "%s\\n" "$o_swift_version" >&2; return "$status"; };',
-    'printf "%s\\n" "$o_swift_version" >&2;',
-    'o_swift_major_minor="$(printf "%s\\n" "$o_swift_version" | sed -nE "s/.*Apple Swift version ([0-9]+)\\.([0-9]+).*/\\1 \\2/p" | head -n 1)";',
-    'if [ -z "$o_swift_major_minor" ]; then echo "[crabbox] Aurotrone macOS app proof requires Swift tools 6.3+; unable to parse swift --version." >&2; return 2; fi;',
-    "set -- $o_swift_major_minor;",
+    "aurotrone_crabbox_require_macos_swift_63() {",
+    'aurotrone_xcode="";',
+    'for aurotrone_candidate in /Applications/Xcode_26*.app /Applications/Xcode-26*.app /Applications/Xcode_2[7-9]*.app /Applications/Xcode-2[7-9]*.app; do if [ -d "$aurotrone_candidate" ]; then aurotrone_xcode="$aurotrone_candidate"; fi; done;',
+    'if [ -n "$aurotrone_xcode" ]; then aurotrone_developer="$aurotrone_xcode/Contents/Developer"; if [ ! -d "$aurotrone_developer" ]; then aurotrone_developer="$aurotrone_xcode"; fi; sudo xcode-select -s "$aurotrone_developer" || return 1; fi;',
+    'aurotrone_swift_version="$(swift --version 2>&1)" || { status=$?; printf "%s\\n" "$aurotrone_swift_version" >&2; return "$status"; };',
+    'printf "%s\\n" "$aurotrone_swift_version" >&2;',
+    'aurotrone_swift_major_minor="$(printf "%s\\n" "$aurotrone_swift_version" | sed -nE "s/.*Apple Swift version ([0-9]+)\\.([0-9]+).*/\\1 \\2/p" | head -n 1)";',
+    'if [ -z "$aurotrone_swift_major_minor" ]; then echo "[crabbox] Aurotrone macOS app proof requires Swift tools 6.3+; unable to parse swift --version." >&2; return 2; fi;',
+    "set -- $aurotrone_swift_major_minor;",
     'if [ "$1" -lt 6 ] || { [ "$1" -eq 6 ] && [ "$2" -lt 3 ]; }; then',
     'echo "[crabbox] Aurotrone macOS app proof requires Swift tools 6.3+ (Xcode 26.4+)." >&2;',
     'echo "[crabbox] current Swift is $1.$2; select/install Xcode 26.4 or newer." >&2;',
     "return 2;",
     "fi;",
-    'o_xcodebuild_version="$(xcodebuild -version 2>&1)" || { printf "%s\\n" "$o_xcodebuild_version" >&2; echo "[crabbox] Aurotrone macOS app proof requires Xcode 26.4+; active developer directory does not provide usable xcodebuild." >&2; return 2; };',
-    'printf "%s\\n" "$o_xcodebuild_version" >&2;',
-    'o_xcode_major_minor="$(printf "%s\\n" "$o_xcodebuild_version" | sed -nE "s/^Xcode ([0-9]+)\\.([0-9]+).*/\\1 \\2/p" | head -n 1)";',
-    'if [ -z "$o_xcode_major_minor" ]; then echo "[crabbox] Aurotrone macOS app proof requires Xcode 26.4+; unable to parse xcodebuild -version." >&2; return 2; fi;',
-    "set -- $o_xcode_major_minor;",
+    'aurotrone_xcodebuild_version="$(xcodebuild -version 2>&1)" || { printf "%s\\n" "$aurotrone_xcodebuild_version" >&2; echo "[crabbox] Aurotrone macOS app proof requires Xcode 26.4+; active developer directory does not provide usable xcodebuild." >&2; return 2; };',
+    'printf "%s\\n" "$aurotrone_xcodebuild_version" >&2;',
+    'aurotrone_xcode_major_minor="$(printf "%s\\n" "$aurotrone_xcodebuild_version" | sed -nE "s/^Xcode ([0-9]+)\\.([0-9]+).*/\\1 \\2/p" | head -n 1)";',
+    'if [ -z "$aurotrone_xcode_major_minor" ]; then echo "[crabbox] Aurotrone macOS app proof requires Xcode 26.4+; unable to parse xcodebuild -version." >&2; return 2; fi;',
+    "set -- $aurotrone_xcode_major_minor;",
     'if [ "$1" -lt 26 ] || { [ "$1" -eq 26 ] && [ "$2" -lt 4 ]; }; then echo "[crabbox] Aurotrone macOS app proof requires Xcode 26.4+; current xcodebuild is $1.$2." >&2; return 2; fi;',
     "};",
-    "o_crabbox_require_macos_swift_63",
+    "aurotrone_crabbox_require_macos_swift_63",
   ].join(" ");
 }
 
@@ -3421,7 +3421,7 @@ async function prepareAwsMacosScriptStdinBootstrap(commandArgs: string[], provid
   }
 
   const script = await readScriptStdin();
-  const scriptRoot = mkdtempSync(resolve(tmpdir(), "o-crabbox-macos-script-"));
+  const scriptRoot = mkdtempSync(resolve(tmpdir(), "aurotrone-crabbox-macos-script-"));
   const cleanup = () => rmSync(scriptRoot, { recursive: true, force: true });
   try {
     const scriptPath = resolve(scriptRoot, "script.sh");
@@ -3446,9 +3446,9 @@ function wrapRemoteScript(script: string, bootstrap: string) {
   const delimiterValue = uniqueHereDocDelimiter(script);
   return [
     `${bootstrap} || exit $?`,
-    'tmp_script="$(mktemp "${TMPDIR:-/tmp}/o-crabbox-script.XXXXXX")" || exit $?',
-    'cleanup_o_crabbox_script() { rm -f "$tmp_script"; }',
-    "trap cleanup_o_crabbox_script EXIT",
+    'tmp_script="$(mktemp "${TMPDIR:-/tmp}/aurotrone-crabbox-script.XXXXXX")" || exit $?',
+    'cleanup_aurotrone_crabbox_script() { rm -f "$tmp_script"; }',
+    "trap cleanup_aurotrone_crabbox_script EXIT",
     `cat >"$tmp_script" <<'${delimiterValue}'`,
     script.endsWith("\n") ? script.slice(0, -1) : script,
     delimiterValue,
@@ -3558,7 +3558,7 @@ function defaultFullCheckoutSyncRoot() {
   if (home) {
     return resolve(home, ".cache", "aurotrone", "crabbox-sync");
   }
-  return resolve(tmpdir(), "o-crabbox-sync");
+  return resolve(tmpdir(), "aurotrone-crabbox-sync");
 }
 
 function fullCheckoutSyncRoot(create = true) {
@@ -3860,7 +3860,7 @@ async function applyRunTransforms(
           scriptOption.name === "script"
             ? readFileSync(resolve(repoRoot, scriptOption.value), "utf8")
             : await readScriptStdin();
-        const scriptRoot = mkdtempSync(resolve(tmpdir(), "o-crabbox-source-script-"));
+        const scriptRoot = mkdtempSync(resolve(tmpdir(), "aurotrone-crabbox-source-script-"));
         const scriptPath = resolve(scriptRoot, "script.sh");
         sourceScriptCleanup = () => rmSync(scriptRoot, { recursive: true, force: true });
         writeFileSync(
@@ -4401,7 +4401,7 @@ if (
   !childEnv.CRABBOX_LOCAL_CONTAINER_WORK_ROOT &&
   !hasOption(normalizedArgs, "--local-container-work-root")
 ) {
-  childEnv.CRABBOX_LOCAL_CONTAINER_WORK_ROOT = "/tmp/o-crabbox-docker-work";
+  childEnv.CRABBOX_LOCAL_CONTAINER_WORK_ROOT = "/tmp/aurotrone-crabbox-docker-work";
   console.error(
     "[crabbox] provider=docker using short host-visible work root for Aurotrone Docker tests",
   );

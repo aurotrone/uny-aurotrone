@@ -1,4 +1,4 @@
-import { coerceErrorMessage, formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { coerceErrorMessage, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { isJsonObject, type JsonValue } from "./protocol.js";
 
 export const CODEX_APP_SERVER_OVERLOADED_ERROR_CODE = -32_001;

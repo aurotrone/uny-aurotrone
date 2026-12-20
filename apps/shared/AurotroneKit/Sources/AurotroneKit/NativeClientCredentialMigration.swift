@@ -1,19 +1,19 @@
 import CryptoKit
 import Foundation
-import ONativeState
+import AurotroneNativeState
 
 enum NativeClientCredentialMigration {
     private static let typeScriptSafeTimestampRange: ClosedRange<Int64> = 0...9_007_199_254_740_991
 
     private struct Rows: Encodable {
         let authTablePresent: Bool
-        let identities: [OClientCredentialStore.Identity]
-        let tokens: [OClientCredentialStore.Token]
+        let identities: [AurotroneClientCredentialStore.Identity]
+        let tokens: [AurotroneClientCredentialStore.Token]
     }
 
     static func prepare(
         root: URL,
-        owner: OClientCredentialStore,
+        owner: AurotroneClientCredentialStore,
         allowIndependentSource: Bool,
         inspection: Bool = false) throws
     {
@@ -23,19 +23,19 @@ enum NativeClientCredentialMigration {
         {
             return
         }
-        let sourceURL = root.appendingPathComponent("state/o.sqlite")
+        let sourceURL = root.appendingPathComponent("state/aurotrone.sqlite")
         guard FileManager.default.fileExists(atPath: sourceURL.path) else {
             guard recorded?.receipt.source?.kind != "independent" else {
-                throw ONativeStateError(
+                throw AurotroneNativeStateError(
                     "Native credential source is missing; restore it before starting the app")
             }
             return
         }
         guard allowIndependentSource || recorded?.receipt.source?.kind == "independent" else {
-            throw ONativeStateError("Client credential migration requires aurotrone doctor --fix")
+            throw AurotroneNativeStateError("Client credential migration requires aurotrone doctor --fix")
         }
         let binding = try ClientCredentialReceipt.SharedFile.inspect(sourceURL)
-        let source = try ONativeStateSQLite.readOnlyCredentialSource(
+        let source = try AurotroneNativeStateSQLite.readOnlyCredentialSource(
             databaseURL: URL(fileURLWithPath: binding.path))
         try source.execute("BEGIN")
         defer { try? source.execute("ROLLBACK") }
@@ -64,7 +64,7 @@ enum NativeClientCredentialMigration {
             .init(engine: "native-v0", identity: "\(file.dev):\(file.ino)", generation: "0", sha256: digest)
         }
         guard try ClientCredentialReceipt.SharedFile.inspect(sourceURL) == binding else {
-            throw ONativeStateError("Native credential source changed during import; retry")
+            throw AurotroneNativeStateError("Native credential source changed during import; retry")
         }
         if let recorded, let previous = recorded.receipt.sharedFile,
            recorded.receipt.matchesSharedFile(binding), recorded.receipt.source == fingerprint(for: previous)
@@ -78,7 +78,7 @@ enum NativeClientCredentialMigration {
             return
         }
         guard !inspection else {
-            throw ONativeStateError(
+            throw AurotroneNativeStateError(
                 "Native credentials changed; run aurotrone doctor --fix " +
                     "or start a compatible app before inspecting them")
         }
@@ -90,17 +90,17 @@ enum NativeClientCredentialMigration {
     }
 
     private static func readIdentities(
-        _ source: ONativeStateSQLite,
-        names: Set<String>) throws -> [OClientCredentialStore.Identity]
+        _ source: AurotroneNativeStateSQLite,
+        names: Set<String>) throws -> [AurotroneClientCredentialStore.Identity]
     {
-        var identityRows: [OClientCredentialStore.Identity] = []
+        var identityRows: [AurotroneClientCredentialStore.Identity] = []
         if names.contains("table:device_identities") {
             let rows = try source
                 .prepare(
                     "SELECT identity_key,device_id,public_key_pem,private_key_pem,created_at_ms,updated_at_ms " +
                         "FROM device_identities ORDER BY identity_key COLLATE BINARY")
             while try rows.step() == .row {
-                let row = try OClientCredentialStore.Identity(
+                let row = try AurotroneClientCredentialStore.Identity(
                     key: rows.requiredText(at: 0, field: "identity key"),
                     deviceID: rows.requiredText(at: 1, field: "device id"),
                     publicKeyPEM: rows.requiredText(at: 2, field: "public key"),
@@ -110,7 +110,7 @@ enum NativeClientCredentialMigration {
                 guard self.typeScriptSafeTimestampRange.contains(row.createdAtMs),
                       self.typeScriptSafeTimestampRange.contains(row.updatedAtMs)
                 else {
-                    throw ONativeStateError(
+                    throw AurotroneNativeStateError(
                         "Native device identity timestamps are invalid; source preserved. Run aurotrone doctor --fix")
                 }
                 _ = try DeviceIdentityStore.material(
@@ -125,17 +125,17 @@ enum NativeClientCredentialMigration {
     }
 
     private static func readTokens(
-        _ source: ONativeStateSQLite,
-        names: Set<String>) throws -> [OClientCredentialStore.Token]
+        _ source: AurotroneNativeStateSQLite,
+        names: Set<String>) throws -> [AurotroneClientCredentialStore.Token]
     {
-        var tokenRows: [OClientCredentialStore.Token] = []
+        var tokenRows: [AurotroneClientCredentialStore.Token] = []
         if names.contains("table:device_auth_tokens") {
             let rows = try source
                 .prepare(
                     "SELECT device_id,role,token,scopes_json,updated_at_ms " +
                         "FROM device_auth_tokens ORDER BY device_id COLLATE BINARY,role COLLATE BINARY")
             while try rows.step() == .row {
-                let row = try OClientCredentialStore.Token(
+                let row = try AurotroneClientCredentialStore.Token(
                     deviceID: rows.requiredText(at: 0, field: "device id"),
                     role: rows.requiredText(at: 1, field: "role"),
                     token: rows.requiredText(at: 2, field: "token"),
@@ -144,7 +144,7 @@ enum NativeClientCredentialMigration {
                 guard self.typeScriptSafeTimestampRange.contains(row.updatedAtMs),
                       DeviceAuthStore.decodeScopes(row.scopesJSON) != nil
                 else {
-                    throw ONativeStateError(
+                    throw AurotroneNativeStateError(
                         "Native device token timestamp or scopes are invalid; source preserved. " +
                             "Run aurotrone doctor --fix")
                 }
@@ -154,7 +154,7 @@ enum NativeClientCredentialMigration {
         return tokenRows
     }
 
-    private static func unsupported() -> ONativeStateError {
+    private static func unsupported() -> AurotroneNativeStateError {
         .init("This is not a native credential-only source; run aurotrone doctor --fix with the matching CLI")
     }
 }

@@ -4,14 +4,14 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { collectNestedErrorCandidates } from "./error-graph-internal.js";
 import { formatErrorMessage } from "./errors.js";
 import {
-  resolvePreferredOTmpDir,
-  type ResolvePreferredOTmpDirOptions,
-} from "./tmp-o-dir.js";
+  resolvePreferredAurotroneTmpDir,
+  type ResolvePreferredAurotroneTmpDirOptions,
+} from "./tmp-aurotrone-dir.js";
 import type {
   UpdateDatabaseGenerations,
   UpdateDatabaseWriteReceipt,
@@ -52,7 +52,7 @@ export const UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV =
   "AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH";
 export const UPDATE_POST_INSTALL_DOCTOR_ADVISORY_EXIT_CODE = 86;
 const UPDATE_POST_INSTALL_DOCTOR_RESULT_FILENAME_RE =
-  /^o-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu;
+  /^aurotrone-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu;
 
 export type PackageUpdateStepAdvisory = {
   kind: "package-post-install-doctor";
@@ -315,7 +315,7 @@ export function createUpdateDoctorDatabaseWriteCapture(
     },
     async admit(interval?: "predecessor-stop") {
       if (interval === "predecessor-stop") {
-        const maintenance = getODatabaseMaintenanceScope();
+        const maintenance = getAurotroneDatabaseMaintenanceScope();
         if (!maintenance?.ownsSchemaMaintenance) {
           throw new Error("Predecessor stop admission requires schema maintenance custody.");
         }
@@ -342,7 +342,7 @@ export function createUpdateDoctorDatabaseWriteCapture(
         const matches = isDeepStrictEqual(generations, expectedGenerations);
         if (first && matches) {
           sharedLedger = {
-            path: resolveUpdateSqlitePath(resolveOStateSqlitePath(options.env)),
+            path: resolveUpdateSqlitePath(resolveAurotroneStateSqlitePath(options.env)),
             readerPinned: false,
           };
         }
@@ -413,19 +413,19 @@ export function recordUpdateDoctorDeferredInspectionChecks(
 }
 
 export function createUpdatePostInstallDoctorResultPath(
-  options?: Pick<ResolvePreferredOTmpDirOptions, "tmpdir">,
+  options?: Pick<ResolvePreferredAurotroneTmpDirOptions, "tmpdir">,
 ): string {
   return path.join(
-    resolvePreferredOTmpDir(options),
-    `o-update-doctor-${process.pid}-${randomUUID()}.json`,
+    resolvePreferredAurotroneTmpDir(options),
+    `aurotrone-update-doctor-${process.pid}-${randomUUID()}.json`,
   );
 }
 
 function resolveSafeUpdatePostInstallDoctorResultPath(
   resultPath: string,
-  options?: Pick<ResolvePreferredOTmpDirOptions, "tmpdir">,
+  options?: Pick<ResolvePreferredAurotroneTmpDirOptions, "tmpdir">,
 ): string {
-  const tempRoot = path.resolve(resolvePreferredOTmpDir(options));
+  const tempRoot = path.resolve(resolvePreferredAurotroneTmpDir(options));
   const resolvedPath = path.resolve(resultPath);
   if (
     path.dirname(resolvedPath) !== tempRoot ||
@@ -471,7 +471,7 @@ export async function writeUpdatePostInstallDoctorResult(params: {
 
 export async function consumeUpdatePostInstallDoctorResult(
   resultPath: string,
-  options?: Pick<ResolvePreferredOTmpDirOptions, "tmpdir">,
+  options?: Pick<ResolvePreferredAurotroneTmpDirOptions, "tmpdir">,
 ): Promise<UpdatePostInstallDoctorResult | null> {
   let safeResultPath: string;
   try {

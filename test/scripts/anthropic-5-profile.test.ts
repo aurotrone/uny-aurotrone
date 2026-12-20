@@ -7,7 +7,7 @@ import { resolveInitialThinkLevel } from "../../src/agents/embedded-agent-runner
 import { isRecordedModelFallbackStop } from "../../src/agents/model-fallback-stop.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
 import { prepareThinkingProfileFixture } from "../../src/agents/model-profile-thinking.test-support.js";
-import { prepareOModelProfiles } from "../../src/agents/model-profile.js";
+import { prepareAurotroneModelProfiles } from "../../src/agents/model-profile.js";
 import type {
   ModelProfileSelection,
   PreparedCandidateModelProfile,
@@ -30,7 +30,7 @@ type AnthropicPolicy = ProviderModelProfilePolicy & {
   >;
 };
 function releaseFixture(name: string) {
-  const profileId = `o/anthropic-${name}`;
+  const profileId = `aurotrone/anthropic-${name}`;
   const classId = `aurotrone:anthropic-${name}`;
   const authored = parseAgentProfileV2Yaml(
     fs.readFileSync(
@@ -38,7 +38,7 @@ function releaseFixture(name: string) {
       "utf8",
     ),
   );
-  const resolveLowerDefault = prepareOModelProfiles(
+  const resolveLowerDefault = prepareAurotroneModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
@@ -50,7 +50,7 @@ function releaseFixture(name: string) {
       ],
       bindings: [{ selector: { classId }, profileId }],
     },
-    { fallbackProfileId: "o/base" },
+    { fallbackProfileId: "aurotrone/base" },
   );
   return { profileId, classId, authored, resolveLowerDefault };
 }
@@ -261,7 +261,7 @@ async function expectRelease(
   expect(resolved.profileId).toBe(leaf.profileId);
   expect(resolved.selection.source).toBe("class");
   expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual([
-    "o/base",
+    "aurotrone/base",
     leaf.profileId,
   ]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual(
@@ -269,7 +269,7 @@ async function expectRelease(
   );
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId: leaf.profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
   const selected = select(candidate, prepared);
@@ -324,7 +324,7 @@ it.each([
   ["claude-fable-5", "claude-mythos-5"],
 ] as const)("declines Mythos on %s backed by %s", (id, canonical) => {
   const candidate = model(id, canonical);
-  expect(prepare(candidate).modelProfile.resolved.profileId).toBe("o/base");
+  expect(prepare(candidate).modelProfile.resolved.profileId).toBe("aurotrone/base");
   expect(() => prepare(candidate, "aurotrone", { agent: mythos.profileId })).toThrow(
     "Explicit profile does not apply",
   );
@@ -332,7 +332,7 @@ it.each([
 
 it("keeps Mythos effort overrides and native defaults independent", async () => {
   const candidate = model("claude-mythos-5");
-  const selected = prepare(candidate, "aurotrone", { defaults: "o/base", agent: "auto" });
+  const selected = prepare(candidate, "aurotrone", { defaults: "aurotrone/base", agent: "auto" });
   expect(selected.modelProfile.resolved.profileId).toBe(mythos.profileId);
   const named = prepare(candidate, "aurotrone", { agent: mythos.profileId });
   expect(named.modelProfile.resolved.selection.source).toBe("agent-explicit");
@@ -346,10 +346,10 @@ it("keeps Mythos effort overrides and native defaults independent", async () => 
     level: "low",
   });
   expect(select(candidate, alternate(candidate))).toEqual(select(candidate, undefined));
-  expect(prepare(candidate, "claude-cli").modelProfile.resolved.profileId).toBe("o/base");
+  expect(prepare(candidate, "claude-cli").modelProfile.resolved.profileId).toBe("aurotrone/base");
   for (const provider of ["claude-cli", "amazon-bedrock", "google-vertex", "openrouter"]) {
     expect(prepare({ ...candidate, provider }).modelProfile.resolved.profileId).toBe(
-      "o/base",
+      "aurotrone/base",
     );
   }
 });
@@ -375,7 +375,7 @@ it.each([
   ["claude-fable-5-2", "claude-fable-5"],
 ] as const)("declines Fable on %s backed by %s", (id, canonical) => {
   const candidate = model(id, canonical);
-  expect(prepare(candidate).modelProfile.resolved.profileId).toBe("o/base");
+  expect(prepare(candidate).modelProfile.resolved.profileId).toBe("aurotrone/base");
   expect(() => prepare(candidate, "aurotrone", { agent: fable.profileId })).toThrow(
     "Explicit profile does not apply",
   );
@@ -383,7 +383,7 @@ it.each([
 
 it("keeps Fable selection separate from configured effort, routing and native defaults", async () => {
   const candidate = model("claude-fable-5-1");
-  const selected = prepare(candidate, "aurotrone", { defaults: "o/base", agent: "auto" });
+  const selected = prepare(candidate, "aurotrone", { defaults: "aurotrone/base", agent: "auto" });
   expect(selected.modelProfile.resolved.profileId).toBe(fable.profileId);
   const named = prepare(candidate, "aurotrone", { agent: fable.profileId });
   expect(named.modelProfile.resolved.selection.source).toBe("agent-explicit");
@@ -398,16 +398,16 @@ it("keeps Fable selection separate from configured effort, routing and native de
       level: "max",
     });
   }
-  const base = prepare(candidate, "aurotrone", { agent: "o/base" });
+  const base = prepare(candidate, "aurotrone", { agent: "aurotrone/base" });
   expect(select(candidate, base)).toEqual(select(candidate, undefined));
   expect(select(candidate, alternate(candidate))).toEqual(select(candidate, undefined));
-  expect(prepare(candidate, "claude-cli").modelProfile.resolved.profileId).toBe("o/base");
+  expect(prepare(candidate, "claude-cli").modelProfile.resolved.profileId).toBe("aurotrone/base");
   expect(prepare(model("gpt-5.4/claude-fable-5")).modelProfile.resolved.profileId).toBe(
-    "o/gpt-5",
+    "aurotrone/gpt-5",
   );
   for (const provider of ["claude-cli", "amazon-bedrock", "google-vertex", "openrouter"]) {
     expect(prepare({ ...candidate, provider }).modelProfile.resolved.profileId).toBe(
-      "o/base",
+      "aurotrone/base",
     );
   }
 });
@@ -436,9 +436,9 @@ it("retains mandatory Fable thinking and respects a restricted effort ladder", a
 });
 
 it.each([
-  { agent: profileId, defaults: "o/base", source: "agent-explicit" },
+  { agent: profileId, defaults: "aurotrone/base", source: "agent-explicit" },
   { agent: undefined, defaults: profileId, source: "defaults-explicit" },
-  { agent: "auto", defaults: "o/base", source: "class" },
+  { agent: "auto", defaults: "aurotrone/base", source: "class" },
   { agent: undefined, defaults: "auto", source: "class" },
 ])("accepts 5.0 for agent=$agent and defaults=$defaults", ({ agent, defaults, source }) => {
   const candidate = model("sonnet-5", "claude-sonnet-5-20261101");
@@ -473,7 +473,7 @@ it.each([
 it("lets agent auto mask an incompatible 5.0 default", () => {
   const candidate = model("claude-opus-5-5");
   const prepared = prepare(candidate, "aurotrone", { agent: "auto", defaults: profileId });
-  expect(prepared.modelProfile.resolved.profileId).toBe("o/anthropic-opus-5-5");
+  expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/anthropic-opus-5-5");
   expect(prepared.modelProfile.resolved.selection.source).toBe("class");
   expect(attempt(candidate, prepared)).toEqual({ initial: "medium", level: "medium" });
 });
@@ -482,7 +482,7 @@ it.each(["claude-opus-5", "claude-sonnet-5"])(
   "keeps the native high effort on %s when a different profile is selected",
   async (id) => {
     const candidate = model(id);
-    const defaults = "o/anthropic-opus-5-5";
+    const defaults = "aurotrone/anthropic-opus-5-5";
     const prepared = prepare(candidate, "aurotrone", { defaults });
     const { resolved } = prepared.modelProfile;
     expect(resolved.profileId).toBe(defaults);
@@ -501,9 +501,9 @@ it.each(["claude-opus-5", "claude-sonnet-5"])(
 );
 
 it.each([
-  ["claude-opus-5-5", "o/anthropic-sonnet-5-5", "high"],
-  ["claude-sonnet-5-5", "o/anthropic-opus-5-5", "medium"],
-  ["claude-haiku-5-5", "o/anthropic-sonnet-5-5", "high"],
+  ["claude-opus-5-5", "aurotrone/anthropic-sonnet-5-5", "high"],
+  ["claude-sonnet-5-5", "aurotrone/anthropic-opus-5-5", "medium"],
+  ["claude-haiku-5-5", "aurotrone/anthropic-sonnet-5-5", "high"],
 ] as const)("keeps %s compatible with the explicit 5.5 profile %s", async (id, agent, level) => {
   const candidate = model(id);
   const prepared = prepare(candidate, "aurotrone", { agent });
@@ -547,7 +547,7 @@ it.each(["claude-opus-5", "anthropic/CLAUDE.OPUS.5", "claude-sonnet-5-20261101"]
     const candidate = model("deployment", canonical);
     candidate.baseUrl = "https://proxy.example";
     const prepared = prepare(candidate);
-    expect(prepared.modelProfile.resolved.profileId).toBe("o/base");
+    expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
     expect(prepared.catalogCanonicalModelId).toBe(canonical);
     for (const intent of [undefined, prepared, alternate(candidate, canonical)]) {
       expect(select(candidate, intent)).toEqual({
@@ -594,9 +594,9 @@ it("keeps profile intent while the selected model excludes high on the wire", as
 });
 
 it.each([
-  ["opus", "o/anthropic-opus-5-5", "medium"],
-  ["sonnet", "o/anthropic-sonnet-5-5", "high"],
-  ["claude-haiku-5-5", "o/anthropic-haiku-5-5", "medium"],
+  ["opus", "aurotrone/anthropic-opus-5-5", "medium"],
+  ["sonnet", "aurotrone/anthropic-sonnet-5-5", "high"],
+  ["claude-haiku-5-5", "aurotrone/anthropic-haiku-5-5", "medium"],
 ] as const)("retains the separate %s leaf and prepared default", (id, expectedProfile, level) => {
   const candidate = model(id);
   const prepared = prepare(candidate);
@@ -615,7 +615,7 @@ it.each(["claude-cli", "amazon-bedrock", "google-vertex", "openrouter"])(
   (provider) => {
     const candidate = { ...model("claude-opus-5"), provider };
     const { resolved } = prepare(candidate).modelProfile;
-    expect(resolved.profileId).toBe("o/base");
+    expect(resolved.profileId).toBe("aurotrone/base");
     expect(resolved.diagnostics).toContainEqual({
       profileId,
       reason: `${profileId}:mismatch:providerId`,
@@ -628,7 +628,7 @@ it.each(["gpt-5.4/claude-opus-5", "studio:gpt-5.2/claude-sonnet-5-20261101"])(
   "keeps the shared GPT-5 profile for a routed name %s",
   (id) => {
     const candidate = model(id);
-    expect(prepare(candidate).modelProfile.resolved.profileId).toBe("o/gpt-5");
+    expect(prepare(candidate).modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
     expectInapplicable(candidate, "mismatch:classes");
   },
 );
@@ -643,7 +643,7 @@ it("keeps the 5.0 class scoped to chat", () => {
     task: "decision",
   } as const;
   const decision = resolveBuiltInModelProfile(context);
-  expect(decision.profileId).toBe("o/base");
+  expect(decision.profileId).toBe("aurotrone/base");
   expect(decision.diagnostics).toContainEqual({
     profileId,
     reason: `${profileId}:mismatch:task`,
@@ -656,7 +656,7 @@ it("keeps the 5.0 class scoped to chat", () => {
 it("leaves native Claude outside the embedded leaf", () => {
   const candidate = model("claude-opus-5");
   const { resolved } = prepare(candidate, "claude-cli").modelProfile;
-  expect(resolved.profileId).toBe("o/base");
+  expect(resolved.profileId).toBe("aurotrone/base");
   expect(resolved.diagnostics).toContainEqual({
     profileId,
     reason: `${profileId}:mismatch:runtime`,

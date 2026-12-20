@@ -2,8 +2,8 @@ import { vi } from "vitest";
 
 type AttemptSelectorOverrides = {
   createToolBridge?: typeof import("./tool-bridge.js").createCopilotToolBridge;
-  resolveSandboxContext?: typeof import("o/plugin-sdk/agent-harness-runtime").resolveSandboxContext;
-  isHostScopedAgentToolActive?: typeof import("o/plugin-sdk/agent-harness-runtime").isHostScopedAgentToolActive;
+  resolveSandboxContext?: typeof import("aurotrone/plugin-sdk/agent-harness-runtime").resolveSandboxContext;
+  isHostScopedAgentToolActive?: typeof import("aurotrone/plugin-sdk/agent-harness-runtime").isHostScopedAgentToolActive;
 };
 
 const overrides = vi.hoisted((): AttemptSelectorOverrides => ({}));

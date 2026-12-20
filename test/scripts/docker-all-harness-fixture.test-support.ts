@@ -122,7 +122,7 @@ fs.appendFileSync(${JSON.stringify(fixture.marker)}, JSON.stringify({
   });
   const registryManifest = path.join(fixture.registry, "prepublish-plugin-registry.json");
   fixtureFiles(fixture.registry).json("prepublish-plugin-registry.json", {
-    schema: "o.prepublish-plugin-registry/v1",
+    schema: "aurotrone.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha: selectedSha,
     candidateVersion: version,

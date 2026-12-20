@@ -1,11 +1,11 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
   WorkerTaskPool,
   type WorkerTaskResponse,
-} from "o/plugin-sdk/process-runtime";
-import { FsSafeError } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
 import { resolveQueryableWikiPageByLookup } from "./query-page-lookup.js";
 import {
   excludeWikiPagePaths,

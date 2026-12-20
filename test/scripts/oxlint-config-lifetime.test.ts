@@ -37,7 +37,7 @@ it("holds artifact ownership through transient lint config cleanup", async () =>
     throw lintFailure;
   });
   await expect(
-    runOxlint(["--o-focused-config", "--config", config, "source.ts"], {
+    runOxlint(["--aurotrone-focused-config", "--config", config, "source.ts"], {
       ...process.env,
       GITHUB_ACTIONS: "true",
       AUROTRONE_CI_STATIC_EVIDENCE: "0",

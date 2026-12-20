@@ -173,18 +173,18 @@ export function syncControlUiFavicon(): void {
   for (const icon of controlUiDocumentHead().favicons) {
     if (!faviconImage && !baseSvg && !color) {
       faviconRequests.delete(icon);
-      if (icon.dataset.oOriginalFavicon) {
-        restoreFavicon(icon, JSON.parse(icon.dataset.oOriginalFavicon));
-        delete icon.dataset.oOriginalFavicon;
+      if (icon.dataset.aurotroneOriginalFavicon) {
+        restoreFavicon(icon, JSON.parse(icon.dataset.aurotroneOriginalFavicon));
+        delete icon.dataset.aurotroneOriginalFavicon;
       }
       continue;
     }
-    icon.dataset.oOriginalFavicon ??= JSON.stringify([
+    icon.dataset.aurotroneOriginalFavicon ??= JSON.stringify([
       icon.getAttribute("href"),
       icon.getAttribute("type"),
     ]);
     const original: [string | null, string | null] = JSON.parse(
-      icon.dataset.oOriginalFavicon,
+      icon.dataset.aurotroneOriginalFavicon,
     );
     const image = faviconImage;
     const href = image?.src ?? baseSvg ?? original[0];

@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { appendTranscriptEvent, waitForSessionTranscriptProjection } from "./session-accessor.js";
 import { buildVisibleHistoryProjection } from "./session-accessor.sqlite-history-projection.js";
@@ -66,7 +66,7 @@ function captureBoundaryQuery(): string {
     );
   });
   try {
-    withOAgentDatabaseReadOnly(
+    withAurotroneAgentDatabaseReadOnly(
       (database) =>
         readCurrentProjectionSnapshot(database, resolved, (projection) =>
           buildVisibleHistoryProjection(projection),
@@ -92,7 +92,7 @@ it("reads history boundary sizes without the payload overflow pages", async () =
     transcriptMessage("after", "large-summary", { role: "user", content: "after" }),
   ]);
   await waitForSessionTranscriptProjection(scope);
-  const database = openOAgentDatabase({ agentId: scope.agentId, env: scope.env });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, env: scope.env });
   const stored = database.db
     .prepare(
       `SELECT event_json IS NOT NULL AS identity, octet_length(event_json) AS bytes
@@ -103,7 +103,7 @@ it("reads history boundary sizes without the payload overflow pages", async () =
   expect(Number(stored?.bytes)).toBeGreaterThan(256 * 1024);
   const boundaryQuery = captureBoundaryQuery();
 
-  const copyDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-history-bytes-"));
+  const copyDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-history-bytes-"));
   const copy = path.join(copyDir, "agent.sqlite");
   try {
     database.db.prepare("VACUUM INTO ?").run(copy);

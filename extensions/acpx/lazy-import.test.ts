@@ -1,26 +1,26 @@
 import type {
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicy,
-} from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import type { SessionCatalogProvider } from "o/plugin-sdk/session-catalog";
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicy,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("acpx Pi session catalog lazy imports", () => {
   afterEach(() => {
     vi.doUnmock("./src/pi-session-catalog-runtime.js");
-    vi.doUnmock("@aurotrone/acpx-cli/runtime");
-    vi.doUnmock("o/plugin-sdk/agent-harness-session-runtime");
+    vi.doUnmock("acpx/runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/agent-harness-session-runtime");
     vi.resetModules();
   });
 
   it("loads catalog and node handlers only on first use", async () => {
-    vi.doMock("@aurotrone/acpx-cli/runtime", () => {
+    vi.doMock("acpx/runtime", () => {
       throw new Error("native model inspection loaded during registration");
     });
     // mock-isolation: importing the real runtime would defeat the cold-registration guard.
-    vi.doMock("o/plugin-sdk/agent-harness-session-runtime", () => {
+    vi.doMock("aurotrone/plugin-sdk/agent-harness-session-runtime", () => {
       throw new Error("session mutation runtime loaded during registration");
     });
     let runtimeImports = 0;
@@ -42,8 +42,8 @@ describe("acpx Pi session catalog lazy imports", () => {
 
     const { default: acpxPlugin } = await import("./index.js");
     const catalogs: SessionCatalogProvider[] = [];
-    const nodeCommands: OPluginNodeHostCommand[] = [];
-    const nodePolicies: OPluginNodeInvokePolicy[] = [];
+    const nodeCommands: AurotronePluginNodeHostCommand[] = [];
+    const nodePolicies: AurotronePluginNodeInvokePolicy[] = [];
     acpxPlugin.register(
       createTestPluginApi({
         id: "acpx",

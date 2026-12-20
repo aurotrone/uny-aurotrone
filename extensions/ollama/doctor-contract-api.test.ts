@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { createModel } from "./model.test-support.js";
@@ -10,7 +10,7 @@ const otherProfile = { provider: "openai", mode: "api_key" as const };
 function legacyLocalConfig(
   baseUrl = "http://127.0.0.1:11434",
   profile: (typeof localProfile & { displayName?: string }) | null = localProfile,
-): OConfig {
+): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -27,14 +27,14 @@ function legacyLocalConfig(
   };
 }
 
-function matchesLegacy(config: OConfig) {
+function matchesLegacy(config: AurotroneConfig) {
   return legacyConfigRules[0]?.match(
     config.models?.providers?.ollama,
     config as unknown as Record<string, unknown>,
   );
 }
 
-function expectUnchanged(config: OConfig) {
+function expectUnchanged(config: AurotroneConfig) {
   const original = structuredClone(config);
   expect(normalizeCompatibilityConfig({ cfg: config })).toEqual({ config: original, changes: [] });
   expect(config).toEqual(original);

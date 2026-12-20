@@ -14,16 +14,16 @@ import {
   type SqliteWorkerCloseReceipt,
   type SqliteWorkerPreparedBackend,
 } from "../infra/sqlite-worker-contract.js";
-import { stopAgentDatabaseWalMaintenance } from "./o-agent-db-close.js";
-import type { OAgentDatabase } from "./o-agent-db-contract.js";
-import { closeAgentDatabaseByPathWithReceipt } from "./o-agent-db-lifecycle.js";
+import { stopAgentDatabaseWalMaintenance } from "./aurotrone-agent-db-close.js";
+import type { AurotroneAgentDatabase } from "./aurotrone-agent-db-contract.js";
+import { closeAgentDatabaseByPathWithReceipt } from "./aurotrone-agent-db-lifecycle.js";
 import type {
   AgentDatabaseFileExecutionIdentity,
   AgentDatabaseOperations,
-} from "./o-agent-execution-contract.js";
+} from "./aurotrone-agent-execution-contract.js";
 
 type AgentDatabaseExecutionCloseState = {
-  database: OAgentDatabase | undefined;
+  database: AurotroneAgentDatabase | undefined;
   identity: AgentDatabaseFileExecutionIdentity | undefined;
   releasePreparations: readonly (() => void)[];
   closeDomain: () => void;

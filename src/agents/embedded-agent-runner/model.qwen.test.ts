@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { createApiRegistry, createNodeLlmRuntime } from "@aurotrone/ai";
 import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
 import { afterAll, assert, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clampThinkingLevel, resolveOpenAIRequestReasoning } from "../../plugin-sdk/llm.js";
 import { buildOpenAICompatibleLiveModels } from "../../plugin-sdk/provider-catalog-live-normalize.internal.js";
 import { buildManifestModelProviderConfig } from "../../plugin-sdk/provider-catalog-shared.js";
@@ -24,7 +24,7 @@ const metadataSnapshot = createPluginMetadataSnapshotFixture({
   plugins: [{ ...loaded.manifest, rootDir }],
 });
 
-function configuredQwen(modelId: string, baseUrl: string): OConfig {
+function configuredQwen(modelId: string, baseUrl: string): AurotroneConfig {
   const models = [
     {
       id: modelId,
@@ -39,7 +39,7 @@ function configuredQwen(modelId: string, baseUrl: string): OConfig {
   return { models: { providers: { qwen: { baseUrl, api: "openai-completions", models } } } };
 }
 
-function resolveQwen(modelId: string, cfg: OConfig = {}) {
+function resolveQwen(modelId: string, cfg: AurotroneConfig = {}) {
   return withPluginRuntimeGenerationScope({ metadataSnapshot }, () =>
     resolveModelAsync("qwen", modelId, "/unused-qwen-agent", cfg, {
       ...createEmptyAgentDiscoveryStores(),
@@ -58,7 +58,7 @@ describe("Qwen Token Plan configured model resolution", () => {
     providerId: provider,
     catalog: loaded.manifest.modelCatalog?.providers?.[provider],
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { allow: ["qwen"], entries: { qwen: { enabled: true } } },
   };
   let captured: Awaited<ReturnType<typeof acquireBundledCapabilityRuntimeRegistry>>;

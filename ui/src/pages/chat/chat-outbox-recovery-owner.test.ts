@@ -164,13 +164,13 @@ it("retires durable delivery receipts from the run owner without bridge prop ref
   expect(recoveryIo.prepare).toHaveBeenCalledTimes(initialReads);
 
   host.chatMessages = [
-    { role: "user", __o: { id: null, seq: null, idempotencyKey: "pending-delivery" } },
+    { role: "user", __aurotrone: { id: null, seq: null, idempotencyKey: "pending-delivery" } },
   ];
   await waitForSolid(() => expect(recoveryIo.prepare).toHaveBeenCalledTimes(initialReads + 1));
   expect(readChatOutboxRecovery(host).entries).toHaveLength(1);
 
   host.chatMessages = [
-    { role: "user", __o: { id: "delivered", idempotencyKey: "pending-delivery" } },
+    { role: "user", __aurotrone: { id: "delivered", idempotencyKey: "pending-delivery" } },
   ];
   await waitForSolid(() => expect(element.querySelector(".chat-outbox-recovery-row")).toBeNull());
   expect(readChatOutboxRecovery(host).entries).toEqual([]);

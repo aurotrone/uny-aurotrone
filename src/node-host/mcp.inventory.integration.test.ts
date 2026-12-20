@@ -40,7 +40,7 @@ function fixture(mode: string) {
 }
 
 it("refreshes the complete globally ordered paged inventory without starving a sibling", async () => {
-  const home = await createTempHomeEnv("o-node-mcp-inventory-");
+  const home = await createTempHomeEnv("aurotrone-node-mcp-inventory-");
   const manager = await startNodeHostMcpManager({
     paged: fixture("paged"),
     sibling: fixture("sibling"),
@@ -66,7 +66,7 @@ it("refreshes the complete globally ordered paged inventory without starving a s
 });
 
 it("retains the aggregate MCP descriptor byte budget across servers", async () => {
-  const home = await createTempHomeEnv("o-node-mcp-budget-");
+  const home = await createTempHomeEnv("aurotrone-node-mcp-budget-");
   const manager = await startNodeHostMcpManager({
     first: fixture("first"),
     second: fixture("second"),

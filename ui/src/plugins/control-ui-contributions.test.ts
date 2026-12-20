@@ -26,7 +26,7 @@ import "./control-ui-view.solid.tsx";
 import "./control-ui-contributions.solid.tsx";
 import type { ControlUiPluginOwner, ControlUiPluginRuntime } from "./control-ui-runtime.ts";
 
-type ContributionsElement = HTMLElementTagNameMap["o-plugin-contributions"];
+type ContributionsElement = HTMLElementTagNameMap["aurotrone-plugin-contributions"];
 const sessionKey = "agent:main:main";
 const cleanups: (() => void)[] = [];
 
@@ -83,7 +83,7 @@ it("renders customization inline and recovers reload controls after failure or s
     return found;
   };
   try {
-    expect(manager.querySelector("o-modal-dialog")).toBeNull();
+    expect(manager.querySelector("aurotrone-modal-dialog")).toBeNull();
     await vi.waitFor(() => expect(manager.querySelector("select")).not.toBeNull());
     expect(manager.querySelector('[role="alert"]')).toBeNull();
     expect(manager.querySelector('[role="status"]')?.textContent).toContain("custom-review");
@@ -155,7 +155,7 @@ it("renders customization inline and recovers reload controls after failure or s
 
     button(t("common.retry")).click();
     expect(plugins.refresh).toHaveBeenCalledOnce();
-    expect(manager.querySelector("o-modal-dialog")).toBeNull();
+    expect(manager.querySelector("aurotrone-modal-dialog")).toBeNull();
   } finally {
     pendingReload.resolve();
     retryReload.resolve();
@@ -253,7 +253,7 @@ async function mountActions(
   } as Omit<ControlUiPluginOwner, "host">;
   const host = createControlUiPluginHost(() => context, plugins, owner);
   const provider = createApplicationContextProvider(context);
-  const element = document.createElement("o-plugin-contributions") as ContributionsElement;
+  const element = document.createElement("aurotrone-plugin-contributions") as ContributionsElement;
   element.kind = options.placement ?? "header";
   element.composerToolbar = options.composerToolbar ?? true;
   element.sessionKey = session.key;

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import * as launchd from "../daemon/launchd-runtime.js";
 import { describeCompatibleGatewayCli } from "./doctor-maintenance-gateway-cli.js";
 
-const argv = ["node", "o.mjs", "--log-level", "debug", "doctor", "--fix", "--yes"];
+const argv = ["node", "aurotrone.mjs", "--log-level", "debug", "doctor", "--fix", "--yes"];
 
 describe("Doctor's newer-schema refusal on macOS", () => {
   let root: string;
@@ -18,10 +18,10 @@ describe("Doctor's newer-schema refusal on macOS", () => {
 
   beforeEach(async () => {
     root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-doctor-gateway-cli-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-gateway-cli-")),
     );
     const stateDir = path.join(root, "profile");
-    const database = path.join(stateDir, "state", "o.sqlite");
+    const database = path.join(stateDir, "state", "aurotrone.sqlite");
     await fs.mkdir(path.dirname(database), { recursive: true });
     {
       using db = new DatabaseSync(database);
@@ -37,7 +37,7 @@ describe("Doctor's newer-schema refusal on macOS", () => {
     programArguments = [
       "/opt/gateway/bin/node",
       "--max-old-space-size=4096",
-      "/opt/gateway/My Install/o.mjs",
+      "/opt/gateway/My Install/aurotrone.mjs",
       "gateway",
       "run",
     ];
@@ -53,8 +53,8 @@ describe("Doctor's newer-schema refusal on macOS", () => {
       env: {},
       command: null,
       launchAgent: {
-        target: "gui/501/ai.o.test-cli",
-        sourcePath: path.join(root, "ai.o.test-cli.plist"),
+        target: "gui/501/ai.aurotrone.test-cli",
+        sourcePath: path.join(root, "ai.aurotrone.test-cli.plist"),
         program: programArguments[0]!,
         programArguments,
         environment: {},
@@ -73,7 +73,7 @@ describe("Doctor's newer-schema refusal on macOS", () => {
 
   it("names the running Gateway's CLI with the user's arguments", async () => {
     await expect(describeCompatibleGatewayCli(env, argv)).resolves.toBe(
-      "The local Gateway's CLI supports this database. Run: /opt/gateway/bin/node --max-old-space-size=4096 '/opt/gateway/My Install/o.mjs' --profile test-cli --log-level debug doctor --fix --yes",
+      "The local Gateway's CLI supports this database. Run: /opt/gateway/bin/node --max-old-space-size=4096 '/opt/gateway/My Install/aurotrone.mjs' --profile test-cli --log-level debug doctor --fix --yes",
     );
   });
 

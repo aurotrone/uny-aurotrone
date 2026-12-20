@@ -1,7 +1,7 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
-import { applyAgentDefaultMediaModel } from "o/plugin-sdk/provider-onboard";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { applyAgentDefaultMediaModel } from "aurotrone/plugin-sdk/provider-onboard";
 import { DEFAULT_VYDRA_IMAGE_MODEL, DEFAULT_VYDRA_VIDEO_MODEL } from "./defaults.js";
 import { runVydraGeneration } from "./shared.js";
 import { buildVydraSpeechProvider } from "./speech-provider.js";

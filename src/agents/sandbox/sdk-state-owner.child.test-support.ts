@@ -2,14 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import * as json5 from "json5";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../../infra/gateway-lock.js";
 import { registerSealedRuntime } from "../../infra/sealed-runtime-registry.js";
 import { setLoggerOverride } from "../../logging/logger.js";
 import { resolveSandboxContext } from "../../plugin-sdk/agent-harness-runtime.js";
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { registerSandboxBackend } from "./backend.js";
 import { readRegistry } from "./registry.js";
 
@@ -35,7 +35,7 @@ const restoreBackend = registerSandboxBackend("docker", async (params) => {
   };
 });
 const runtime = createPluginRuntime();
-function makeConfig(mode: "all" | "off"): OConfig {
+function makeConfig(mode: "all" | "off"): AurotroneConfig {
   const sandbox = {
     mode,
     scope: "session",
@@ -100,8 +100,8 @@ fs.writeFileSync(workerConfigPath, JSON.stringify({ logging }));
 const sandboxOffConfig = makeConfig("off");
 
 async function closeDatabases() {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 
 let owner: GatewayLockHandle | null = null;

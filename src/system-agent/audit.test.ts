@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as sqliteQueries from "../infra/kysely-sync.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { appendSystemAgentAuditEntry, SYSTEM_AGENT_AUDIT_STORE_LABEL } from "./audit.js";
 import { listSystemAgentAuditEntriesForTests } from "./audit.test-support.js";
@@ -12,13 +12,13 @@ describe("Aurotrone audit log", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   it("writes records into shared SQLite state", async () => {
-    await withTestDir({ prefix: "o-audit-" }, async (tempDir) => {
+    await withTestDir({ prefix: "aurotrone-audit-" }, async (tempDir) => {
       vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       const queries = vi.spyOn(sqliteQueries, "executeSqliteQuerySync");
       const singleQueries = vi.spyOn(sqliteQueries, "executeSqliteQueryTakeFirstSync");
 

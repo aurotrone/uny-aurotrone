@@ -28,7 +28,7 @@ function sample(
 
 describe("extension import boundary checker", () => {
   it("rejects oversized TypeScript source files before scanning imports", async () => {
-    const root = tempDirs.make("o-extension-boundary-");
+    const root = tempDirs.make("aurotrone-extension-boundary-");
     const sourcePath = path.join(root, "large.ts");
     writeFileSync(sourcePath, "x".repeat(33), "utf8");
     const checker = createChecker(root, { maxSourceBytes: 32 });
@@ -39,7 +39,7 @@ describe("extension import boundary checker", () => {
   });
 
   it("skips declared generated bundles without admitting oversized handwritten JavaScript", async () => {
-    const root = tempDirs.make("o-extension-boundary-");
+    const root = tempDirs.make("aurotrone-extension-boundary-");
     const pluginRoot = path.join(root, "extensions", "generated-plugin");
     const assetRoot = path.join(pluginRoot, "assets");
     const generatedPath = path.join(assetRoot, "generated.js");
@@ -107,7 +107,7 @@ describe("extension import boundary checker", () => {
   ])(
     "rejects $name crossing the real plugin boundary",
     async ({ createSource, kind, fileName }) => {
-      const root = tempDirs.make("o-extension-boundary-");
+      const root = tempDirs.make("aurotrone-extension-boundary-");
       const specifier = relative(root, privateTarget);
       writeFileSync(path.join(root, fileName), createSource(JSON.stringify(specifier)), "utf8");
       const checker = createChecker(root, {
@@ -125,7 +125,7 @@ describe("extension import boundary checker", () => {
   );
 
   it("excludes TSX test helpers and permits components without private plugin imports", async () => {
-    const root = tempDirs.make("o-extension-boundary-");
+    const root = tempDirs.make("aurotrone-extension-boundary-");
     for (const name of ["test", "test-utils", "test-harness", "e2e-harness"]) {
       writeFileSync(
         path.join(root, `ignored.${name}.tsx`),

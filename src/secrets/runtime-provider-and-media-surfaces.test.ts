@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createAuthProfileStoreFixture } from "../agents/auth-profiles/credential-fixtures.test-support.js";
 import { resolveApiKeyForProviderCore } from "../agents/model-auth-provider.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createProviderConfigFixture } from "../config/runtime-snapshot.test-fixtures.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -18,7 +18,7 @@ import {
 import { activateSecretsRuntimeSnapshot } from "./runtime.js";
 import { asConfig, setupSecretsRuntimeSnapshotTestHooks } from "./runtime.test-support.ts";
 
-function createOpenAiFileModelsConfig(): NonNullable<OConfig["models"]> {
+function createOpenAiFileModelsConfig(): NonNullable<AurotroneConfig["models"]> {
   return {
     providers: {
       openai: {
@@ -63,7 +63,7 @@ describe("secrets runtime provider and media surfaces", () => {
   it.each([false, true])(
     "retains config publication when auth profiles refresh with model SecretRef: %s",
     async (withModelRef) => {
-      const agentDir = autoCleanupTempDirs.make("o-auth-only-publication-");
+      const agentDir = autoCleanupTempDirs.make("aurotrone-auth-only-publication-");
       let key = "profile-old";
       const config = asConfig({
         agents: { entries: { main: { agentDir } } },
@@ -137,7 +137,7 @@ describe("secrets runtime provider and media surfaces", () => {
       env: {
         OPENAI_REALTIME_API_KEY: "sk-realtime-test",
       },
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
     });
 
@@ -149,7 +149,7 @@ describe("secrets runtime provider and media surfaces", () => {
     if (process.platform === "win32") {
       return;
     }
-    const root = autoCleanupTempDirs.make("o-provider-auth-refresh-");
+    const root = autoCleanupTempDirs.make("aurotrone-provider-auth-refresh-");
     const secretsPath = path.join(root, "secrets.json");
     const writeSecrets = async (gatewayToken: string | undefined, modelKey: string) => {
       await fs.writeFile(
@@ -187,7 +187,7 @@ describe("secrets runtime provider and media surfaces", () => {
       await writeSecrets("gateway-old", "model-old");
       const initial = await prepareSecretsRuntimeSnapshot({
         config,
-        agentDirs: ["/tmp/o-agent-main"],
+        agentDirs: ["/tmp/aurotrone-agent-main"],
         loadAuthStore: () => ({ version: 1, profiles: {} }),
       });
       const { getActiveSecretsRuntimeSnapshot, refreshActiveProviderAuthRuntimeSnapshot } =
@@ -203,7 +203,7 @@ describe("secrets runtime provider and media surfaces", () => {
         refKeys: [],
         reason: "credential file is unavailable",
       });
-      const runtimeSourceConfig: OConfig = {
+      const runtimeSourceConfig: AurotroneConfig = {
         ...initial.sourceConfig,
         logging: { level: "debug" },
       };
@@ -260,7 +260,7 @@ describe("secrets runtime provider and media surfaces", () => {
     const initial = await prepareSecretsRuntimeSnapshot({
       config,
       env: { OPENAI_API_KEY: "sk-env-current" },
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
     });
     const { getActiveSecretsRuntimeSnapshot, refreshActiveProviderAuthRuntimeSnapshot } =
@@ -302,7 +302,7 @@ describe("secrets runtime provider and media surfaces", () => {
     });
     const initial = await prepareSecretsRuntimeSnapshot({
       config: initialConfig,
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
     });
     const { getActiveSecretsRuntimeSnapshot, refreshActiveProviderAuthRuntimeSnapshot } =
@@ -352,7 +352,7 @@ describe("secrets runtime provider and media surfaces", () => {
     if (process.platform === "win32") {
       return;
     }
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-secrets-file-provider-bad-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-secrets-file-provider-bad-"));
     const secretsPath = path.join(root, "secrets.json");
     try {
       await fs.writeFile(secretsPath, JSON.stringify(["not-an-object"]), "utf8");
@@ -374,7 +374,7 @@ describe("secrets runtime provider and media surfaces", () => {
               ...createOpenAiFileModelsConfig(),
             },
           }),
-          agentDirs: ["/tmp/o-agent-main"],
+          agentDirs: ["/tmp/aurotrone-agent-main"],
           loadAuthStore: () => ({ version: 1, profiles: {} }),
         }),
       ).rejects.toThrow("payload is not a JSON object");
@@ -417,7 +417,7 @@ describe("secrets runtime provider and media surfaces", () => {
       env: {
         MEDIA_INFERRED_AUDIO_TOKEN: "inferred-audio-token",
       },
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
     });
 
@@ -454,7 +454,7 @@ describe("secrets runtime provider and media surfaces", () => {
         },
       }),
       env: {},
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
     });
 
@@ -491,7 +491,7 @@ describe("secrets runtime provider and media surfaces", () => {
         },
       }),
       env: { HEALTHY_MEDIA_MODEL_VALUE: "test-token" },
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
       allowUnavailableSecretOwners: true,
     });
@@ -540,7 +540,7 @@ describe("secrets runtime provider and media surfaces", () => {
         },
       }),
       env: {},
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
     });
 
@@ -571,7 +571,7 @@ describe("secrets runtime provider and media surfaces", () => {
         },
       }),
       env: {},
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
       manifestRegistry: {
         plugins: [
@@ -631,7 +631,7 @@ describe("secrets runtime provider and media surfaces", () => {
           LLMMAN_API_KEY: "synthetic-env-fallback",
           LMSTUDIO_API_KEY: "synthetic-env-fallback",
         },
-        agentDirs: ["/tmp/o-agent-main"],
+        agentDirs: ["/tmp/aurotrone-agent-main"],
         loadAuthStore: () => store,
         allowUnavailableSecretOwners: true,
       });
@@ -707,7 +707,7 @@ describe("secrets runtime provider and media surfaces", () => {
           memory: { search: { remote: { apiKey: ref } } },
         }),
         env: { MEMORY_REMOTE_KEY: "ambient-memory-key" },
-        agentDirs: ["/tmp/o-agent-main"],
+        agentDirs: ["/tmp/aurotrone-agent-main"],
         loadAuthStore: () => ({ version: 1, profiles: {} }),
       }),
     ).rejects.toMatchObject({ code });
@@ -743,7 +743,7 @@ describe("secrets runtime provider and media surfaces", () => {
         },
       }),
       env: { HEALTHY_TEST_VALUE: healthyValue },
-      agentDirs: ["/tmp/o-agent-cold", "/tmp/o-agent-healthy"],
+      agentDirs: ["/tmp/aurotrone-agent-cold", "/tmp/aurotrone-agent-healthy"],
       loadAuthStore: () => ({ version: 1, profiles: {} }),
       allowUnavailableSecretOwners: true,
     });

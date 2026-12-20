@@ -1,6 +1,6 @@
 import path from "node:path";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import {
@@ -9,16 +9,16 @@ import {
 } from "../infra/sqlite-readonly-worker.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { assertNoAgentDatabaseLeasesAsync } from "../state/agent-deletion-journal.js";
-import type { ORegisteredAgentDatabase } from "../state/o-agent-db-contract.js";
-import { prepareOAgentDatabaseRegistrySnapshotRead } from "../state/o-agent-db-registry-listing.js";
+import type { AurotroneRegisteredAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { trajectoryFilesForDeletion } from "../trajectory/runtime-log.js";
 import { findOverlappingWorkspaceAgentIds } from "./agent-delete-safety.js";
 import { assertAgentSessionStoreDeletionBlocker } from "./agent-delete-session-store-safety.js";
@@ -42,7 +42,7 @@ export { AgentSharedStoreOwnerError } from "./agent-delete-session-store-safety.
 function resolveAgentDeleteRuntimeDirs(
   agentId: string,
   agentDir: string,
-  registeredDatabases: readonly ORegisteredAgentDatabase[],
+  registeredDatabases: readonly AurotroneRegisteredAgentDatabase[],
 ): string[] {
   const normalizedId = normalizeAgentId(agentId);
   return [
@@ -60,11 +60,11 @@ function resolveAgentDeleteDatabasePaths(
   env?: NodeJS.ProcessEnv,
 ): Set<string> {
   return new Set([
-    resolveOAgentSqlitePath({ agentId, env }),
-    resolveOAgentSqlitePath({
+    resolveAurotroneAgentSqlitePath({ agentId, env }),
+    resolveAurotroneAgentSqlitePath({
       agentId,
       env,
-      path: path.join(agentDir, "o-agent.sqlite"),
+      path: path.join(agentDir, "aurotrone-agent.sqlite"),
     }),
     ...registeredPaths,
   ]);
@@ -72,7 +72,7 @@ function resolveAgentDeleteDatabasePaths(
 
 export async function drainAgentDeleteDatabaseWork(
   deletion: AgentDeletionOperation,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<void> {
   const { retireSessionHistoryWorkerDatabases } =
     await import("../config/sessions/session-transcript-worker-resources.js");
@@ -82,7 +82,7 @@ export async function drainAgentDeleteDatabaseWork(
     agentId,
     paths: [
       ...resolveAgentDeleteDatabasePaths(agentId, agentDir, databasePaths, options.env),
-      resolveIncognitoOAgentSqlitePath({ agentId, env: options.env }),
+      resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: options.env }),
     ],
   });
   await deletion.assertCurrentAsync();
@@ -115,8 +115,8 @@ export async function finishAgentDeleteDatabases(params: {
   await deletion.finish({ unregisterDatabases: deleteFiles });
 }
 
-export async function readAgentDeleteDatabaseRegistry(options: OStateDatabaseOptions = {}) {
-  const read = await prepareOAgentDatabaseRegistrySnapshotRead({
+export async function readAgentDeleteDatabaseRegistry(options: AurotroneStateDatabaseOptions = {}) {
+  const read = await prepareAurotroneAgentDatabaseRegistrySnapshotRead({
     ...options,
     includeIncompatibleSchemaVersions: true,
     fresh: true,
@@ -135,7 +135,7 @@ export async function readRegisteredAgentDatabasePaths(agentId: string): Promise
 }
 
 export function prepareJournaledAgentDirOwnership(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   agentDir: string,
 ): void {
@@ -150,19 +150,19 @@ export function prepareJournaledAgentDirOwnership(
 }
 
 export async function assertAgentSessionStoreDeletionSafe(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<void> {
   if (!cfg.session?.store?.trim()) {
     return;
   }
   const input = prepareAgentSessionStoreDeletionSafety(cfg, agentId, options.env ?? process.env);
-  const context = captureOStateReadWorkerContext({
+  const context = captureAurotroneStateReadWorkerContext({
     path: options.database?.path ?? options.path,
     env: input.env,
   });
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     {
       type: "agentDeletion.sessionStoreBlocker",
@@ -198,7 +198,7 @@ export async function assertAgentSessionStoreDeletionSafe(
 }
 
 export function resolveSurvivingDatabaseFilePaths(
-  registeredDatabases: readonly ORegisteredAgentDatabase[],
+  registeredDatabases: readonly AurotroneRegisteredAgentDatabase[],
   agentId: string,
   env?: NodeJS.ProcessEnv,
 ): string[] {
@@ -213,7 +213,7 @@ export function resolveSurvivingDatabaseFilePaths(
 }
 
 export function isPathOwnedBySurvivingAgent(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   pathname: string,
   survivingDatabaseFilePaths: readonly string[] = [],
@@ -233,10 +233,10 @@ export function isPathOwnedBySurvivingAgent(
 }
 
 export async function prepareAgentDeleteDatabases(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   agentDir: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   deletion?: AgentDeletionOperation,
 ) {
   const registeredDatabases = await readAgentDeleteDatabaseRegistry(options);
@@ -257,14 +257,14 @@ export async function prepareAgentDeleteDatabases(
     if (deletion) {
       await deletion.assertCurrentAsync();
     }
-    await closeOAgentDatabaseByPathAsync(databasePath, agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(databasePath, agentId);
   }
   if (deletion) {
     await deletion.assertCurrentAsync();
   }
   memorySessionActorOwners.closeDatabase({
     agentId,
-    path: resolveIncognitoOAgentSqlitePath({ agentId, env: options.env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: options.env }),
   });
   const databasePaths = [...registeredDatabasePaths].filter((pathname) =>
     resolveSqliteDatabaseFilePaths(pathname).every(

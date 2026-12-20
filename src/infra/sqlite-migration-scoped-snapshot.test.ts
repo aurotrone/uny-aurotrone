@@ -44,7 +44,7 @@ function databaseFile(filename: string) {
 }
 
 function fixture(encoding = "UTF-8") {
-  const directory = tempDirs.make("o-scoped-migration-");
+  const directory = tempDirs.make("aurotrone-scoped-migration-");
   const sourcePath = path.join(directory, "agent.sqlite");
   const backupPath = `${sourcePath}.scoped.bak`;
   const db = databaseFile(sourcePath);

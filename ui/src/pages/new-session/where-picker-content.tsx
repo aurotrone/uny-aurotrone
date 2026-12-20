@@ -242,7 +242,7 @@ export function WherePickerContent(props: Omit<WhereChipProps, "ref">) {
             />
           </Show>
           {view().showAuto ? (
-            <o-tooltip class="new-session-page__environment-details" placement="right-start">
+            <aurotrone-tooltip class="new-session-page__environment-details" placement="right-start">
               <button
                 type="button"
                 class="session-menu__item new-session-page__environment-option"
@@ -276,7 +276,7 @@ export function WherePickerContent(props: Omit<WhereChipProps, "ref">) {
                   <span>{view().autoHelp}</span>
                 </div>
               </div>
-            </o-tooltip>
+            </aurotrone-tooltip>
           ) : undefined}
           {view().showLocal ? (
             <SessionMenuItem
@@ -370,7 +370,7 @@ export function WherePickerContent(props: Omit<WhereChipProps, "ref">) {
             <a
               class="session-menu__item new-session-page__environment-option"
               ref={setupRef}
-              href="https://docs.o.ai/plugins/agentsapi"
+              href="https://docs.aurotrone.ai/plugins/agentsapi"
               target="_blank"
               rel="noreferrer"
               aria-description={t("newSession.hostedSetupHint")}

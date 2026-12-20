@@ -347,7 +347,7 @@ suite.define(() => {
       await page.getByRole("menuitem", { name: "Attach to session", exact: true }).click();
       await gateway.waitForRequest("sessions.files.download");
       await page.setViewportSize({ width: 1300, height: 900 });
-      await waitForLayoutSettled(page, "o-chat-detail-panel");
+      await waitForLayoutSettled(page, "aurotrone-chat-detail-panel");
       await gateway.resolveDeferred("sessions.files.download");
       await page.getByRole("button", { name: "Remove notes.md", exact: true }).waitFor();
       expect(await composer.inputValue()).toBe(
@@ -530,7 +530,7 @@ suite.define(() => {
       await openChatSidePanelType(page, "Review");
       await page.locator('[data-panel-slot="detail"]:not([hidden])').waitFor();
       await page.getByRole("button", { name: "Actions for AFTER_RUN.md" }).click();
-      await page.locator('o-session-diff-menu button[value="reveal-file"]').click();
+      await page.locator('aurotrone-session-diff-menu button[value="reveal-file"]').click();
       await expect.poll(listRequests).toEqual([rootListing, rootListing]);
       await waitForFile("AFTER_RUN.md");
       await page.setViewportSize({ height: 900, width: 640 });

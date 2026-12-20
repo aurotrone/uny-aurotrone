@@ -39,7 +39,7 @@ function installVisibleSurfaceProbe() {
       );
     return {
       skeleton: visible(".loading-skeleton, .connect-splash__sidebar"),
-      sidebar: visible("o-app-sidebar [data-session-key]"),
+      sidebar: visible("aurotrone-app-sidebar [data-session-key]"),
       transcript: visible(".chat-virtual-row .chat-text"),
       details: ["subagents", "outputs", "automations"].every((section) =>
         visible(`.chat-details [data-details-group="${section}"]`),
@@ -79,7 +79,7 @@ async function readNextFrame(
         now: performance.now(),
         composerVisible:
           document
-            .querySelector("#o-boot-composer")
+            .querySelector("#aurotrone-boot-composer")
             ?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) ?? false,
       }),
     );
@@ -110,7 +110,7 @@ async function prepareWarmPage(page: Page) {
       sidebarPrefs: fixture.paneChromeSettings,
     },
   );
-  await page.route("**/__o__/**", (route) => {
+  await page.route("**/__aurotrone__/**", (route) => {
     const asset = fixture.assets.get(new URL(route.request().url()).pathname);
     return asset ? route.fulfill(asset) : route.fallback();
   });
@@ -174,7 +174,7 @@ async function prepareWarmPage(page: Page) {
       () =>
         page.evaluate(() =>
           Object.keys(localStorage).some((key) =>
-            key.startsWith("o.control.bootRecord.v1:"),
+            key.startsWith("aurotrone.control.bootRecord.v1:"),
           ),
         ),
       { timeout: 5_000 },
@@ -257,7 +257,7 @@ suite.define(() => {
         expect((await readSurface(page)).skeleton).toBe(false);
         expect((await readNextFrame(page)).surface.skeleton).toBe(true);
         expect((await readSurface(page)).transcript).toBe(false);
-        const boot = page.locator("#o-boot-composer");
+        const boot = page.locator("#aurotrone-boot-composer");
         expect(
           await boot.evaluate((element) =>
             element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
@@ -270,7 +270,7 @@ suite.define(() => {
         expect(await page.locator(".agent-chat__composer-combobox textarea").inputValue()).toBe(
           "Synthetic draft typed in the deadline fallback",
         );
-        expect(await page.locator("#o-boot-composer").count()).toBe(0);
+        expect(await page.locator("#aurotrone-boot-composer").count()).toBe(0);
       } finally {
         pane.release();
       }
@@ -285,7 +285,7 @@ suite.define(() => {
           apply(schedule, receiver, args) {
             if (
               args[1] === 450 &&
-              document.documentElement?.getAttribute("data-o-warm-frame") === "holding"
+              document.documentElement?.getAttribute("data-aurotrone-warm-frame") === "holding"
             ) {
               args[0] = () => {};
             }
@@ -341,7 +341,7 @@ suite.define(() => {
       await prepareWarmPage(page);
       const cleared = await page.evaluate(async () => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
-          const open = indexedDB.open("o-chat-snapshots");
+          const open = indexedDB.open("aurotrone-chat-snapshots");
           open.addEventListener("success", () => resolve(open.result), { once: true });
           open.addEventListener(
             "error",

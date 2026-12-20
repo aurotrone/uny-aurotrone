@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import {
   evaluateInstalledPackageBudget,
   measureInstalledPackageTree,
-} from "../../../check-o-installed-package-budget.mts";
+} from "../../../check-aurotrone-installed-package-budget.mts";
 import { runCancelableCommand } from "../../../lib/cancelable-command.mts";
 import { toErrorObject } from "../../../lib/error-format.mts";
 import { hasUnjoinedWork, runManagedCommand } from "../../../lib/managed-child-process.mts";
@@ -80,7 +80,7 @@ assert(
 );
 const workDeadline = cellDeadline - 60_000;
 let commandSignal;
-const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "o-published-driver-"));
+const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-published-driver-"));
 const prefix = ownedPrefix
   ? path.join(runtime, "tools", `node-v${process.versions.node}`)
   : path.join(runtime, "npm");
@@ -90,7 +90,7 @@ if (ownedPrefix) {
 }
 const state = path.join(accountHome, ".aurotrone");
 assert(!fs.existsSync(state), "The published-driver cell requires a fresh account home");
-const packageRoot = path.join(prefix, "lib/node_modules/o");
+const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
 let servingPackageRoot = packageRoot;
 const bin = path.join(prefix, "bin");
 const env = {
@@ -250,7 +250,7 @@ async function relabelCandidate(from, to) {
   fs.mkdirSync(dir, { recursive: true });
   await run("candidate-relabel-extract", "tar", ["-xf", candidate, "-C", dir]);
   stampFixtureVersion(path.join(dir, "package"), to);
-  const relabeled = path.join(runtime, "o-candidate-relabeled.tgz");
+  const relabeled = path.join(runtime, "aurotrone-candidate-relabeled.tgz");
   await run("candidate-relabel-pack", "tar", ["-czf", relabeled, "-C", dir, "package"]);
   writeJson("candidate-relabel", { from, to, package: relabeled });
   return relabeled;
@@ -301,7 +301,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
   try {
     let driverVersion = driverTag;
     if (driverTag === "latest") {
-      await run("resolve-driver", "npm", ["view", "o@latest", "version", "--json"]);
+      await run("resolve-driver", "npm", ["view", "aurotrone@latest", "version", "--json"]);
       driverVersion = resolveNpmJsonString(
         JSON.parse(fs.readFileSync(path.join(artifacts, "resolve-driver.stdout"), "utf8")),
       );
@@ -323,14 +323,14 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("install-driver", "npm", [
         "install",
         "-g",
-        `o@${driverVersion}`,
+        `aurotrone@${driverVersion}`,
         "--no-fund",
         "--no-audit",
       ]);
     }
     assert.equal(readJson(path.join(packageRoot, "package.json")).version, driverVersion);
     if (linkedRoot) {
-      const releaseRoot = path.join(prefix, "releases", driverVersion, "lib/node_modules/o");
+      const releaseRoot = path.join(prefix, "releases", driverVersion, "lib/node_modules/aurotrone");
       fs.mkdirSync(path.dirname(releaseRoot), { recursive: true });
       fs.renameSync(packageRoot, releaseRoot);
       fs.symlinkSync(path.relative(path.dirname(packageRoot), releaseRoot), packageRoot);
@@ -423,7 +423,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       const installedExpectedBuild =
         readJson(path.join(packageRoot, "dist/build-info.json")).buildId === build.buildId;
       const integrity = readDatabase(
-        path.join(state, "state/o.sqlite"),
+        path.join(state, "state/aurotrone.sqlite"),
         (db) => db.prepare("PRAGMA quick_check").get().quick_check,
       );
       const signatures = (doctor.failureFacts ?? []).map((fact) => fact.check + ": " + fact.code);
@@ -649,7 +649,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       const lockPath = path.join(
         state,
         "tmp",
-        `o-${process.getuid()}`,
+        `aurotrone-${process.getuid()}`,
         "gateway.state.lock",
       );
       const holder = readJson(lockPath);
@@ -663,7 +663,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-crashed-service", "systemctl", [
         "--user",
         "stop",
-        "o-gateway.service",
+        "aurotrone-gateway.service",
       ]);
       const retained = readJson(lockPath);
       assert.equal(retained.ownerId, holder.ownerId, "Crash lost its legacy lock");
@@ -859,7 +859,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-before-repeat", path.join(bin, "systemctl"), [
         "--user",
         "stop",
-        "o-gateway.service",
+        "aurotrone-gateway.service",
       ]);
       const settledSqlite = inspectPublishedDriverSqlite(state, converted ? 2 : 0);
       writeJson("sqlite-after-stop", settledSqlite);
@@ -875,7 +875,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
       try {
         await run("repeat-maintenance", process.execPath, [
-          path.join(fs.realpathSync(servingPackageRoot), "o.mjs"),
+          path.join(fs.realpathSync(servingPackageRoot), "aurotrone.mjs"),
           "doctor",
           "--fix",
           "--non-interactive",
@@ -899,13 +899,13 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         await run("restart-after-repeat", path.join(bin, "systemctl"), [
           "--user",
           "start",
-          "o-gateway.service",
+          "aurotrone-gateway.service",
         ]);
         await ready("after-repeat-ready", port);
         await run("stop-after-repeat", path.join(bin, "systemctl"), [
           "--user",
           "stop",
-          "o-gateway.service",
+          "aurotrone-gateway.service",
         ]);
       }
     }
@@ -938,7 +938,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-before-scoped-restore", path.join(bin, "systemctl"), [
         "--user",
         "stop",
-        "o-gateway.service",
+        "aurotrone-gateway.service",
       ]);
       await provePublishedDriverScopedRestore({
         packageRoot: servingPackageRoot,
@@ -958,7 +958,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         );
       const firstBefore = firstBytes();
       const configBeforeFollowUp = readJson(env.AUROTRONE_CONFIG_PATH);
-      const second = path.join(runtime, "o-follow-up.tgz");
+      const second = path.join(runtime, "aurotrone-follow-up.tgz");
       const fixture =
         followUp === "rollback"
           ? packFailingGatewayTrialFixture(candidatePackage, second)
@@ -1069,7 +1069,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-service", path.join(bin, "systemctl"), [
         "--user",
         "stop",
-        "o-gateway.service",
+        "aurotrone-gateway.service",
       ]);
       if (fingerprint && failures.every((error) => error === observedFailure)) {
         const stores = publishedDriverSqliteTargets(state)

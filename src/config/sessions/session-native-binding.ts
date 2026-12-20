@@ -16,12 +16,12 @@ import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionScope,
-} from "../../state/o-agent-execution-contract.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+} from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
 import type { captureNativeSessionWorkerDeletion } from "./session-accessor.sqlite-deletion.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import { publishCommittedSessionIdentity } from "./session-accessor.sqlite-identity.js";
@@ -42,7 +42,7 @@ import type { SessionEntry } from "./types.js";
 
 type NativeDeletionCapture = NonNullable<ReturnType<typeof captureNativeSessionWorkerDeletion>>;
 const unresolved = resolveGlobalSingleton(
-  Symbol.for("o.nativeSessionDeletionOutcomes"),
+  Symbol.for("aurotrone.nativeSessionDeletionOutcomes"),
   () =>
     new Set<{
       source: DatabasePathIdentity;
@@ -127,7 +127,7 @@ export function runSessionNativeBindingWorkerOperation<
   const agentSource = readDatabasePathIdentitySync(params.database.path);
   const operationId = randomUUID();
   const members = captured.participants;
-  const state = captureOStateWorkerContext({ env: params.database.env });
+  const state = captureAurotroneStateWorkerContext({ env: params.database.env });
   const source = members.find(({ participant }) => participant.source)?.participant.source;
   const sharedSource = source ?? state.admission.identity;
   for (const { participant } of members) {
@@ -295,11 +295,11 @@ export function runSessionNativeBindingWorkerOperation<
           );
           if (receipt?.compensationFailure) {
             const compensation = new Error("Native binding compensation failed");
-            retainOStateWorkerErrorPayload(compensation, receipt.compensationFailure);
+            retainAurotroneStateWorkerErrorPayload(compensation, receipt.compensationFailure);
             error.cause = new AggregateError(
               [
                 error.cause,
-                hydrateOStateWorkerError(compensation, { includeOrdinary: true }),
+                hydrateAurotroneStateWorkerError(compensation, { includeOrdinary: true }),
               ],
               "Agent deletion and native binding compensation failed",
               { cause: error.cause },

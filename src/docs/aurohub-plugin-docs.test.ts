@@ -39,7 +39,7 @@ describe("AuroHub plugin docs", () => {
     const packageJson = await readPluginPackageSnippet();
     const pluginManifest = JSON.parse(
       await fs.readFile(
-        path.join(DOCS_ROOT, "snippets", "plugin-publish", "minimal-o.plugin.json"),
+        path.join(DOCS_ROOT, "snippets", "plugin-publish", "minimal-aurotrone.plugin.json"),
         "utf8",
       ),
     ) as { id?: unknown; configSchema?: unknown };
@@ -70,6 +70,6 @@ describe("AuroHub plugin docs", () => {
     const sdkSetup = await fs.readFile(path.join(DOCS_ROOT, "plugins", "sdk-setup.md"), "utf8");
 
     expect(extractNamedJsonBlock(buildingPlugins, "package.json")).toEqual(snippet);
-    expect(extractNamedJsonBlock(sdkSetup, "o-aurohub-package.json")).toEqual(snippet);
+    expect(extractNamedJsonBlock(sdkSetup, "aurotrone-aurohub-package.json")).toEqual(snippet);
   });
 });

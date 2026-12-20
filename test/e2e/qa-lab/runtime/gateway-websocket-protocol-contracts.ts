@@ -396,7 +396,7 @@ function requirePluginSurfaceUrl(hello: Record<string, unknown>): string {
   const url = hello.pluginSurfaceUrls[FIXTURE_SURFACE];
   assertContract(typeof url === "string" && url.length > 0, "hello-ok omitted fixture surface URL");
   assertContract(
-    new URL(url).pathname.startsWith("/__o__/cap/"),
+    new URL(url).pathname.startsWith("/__aurotrone__/cap/"),
     `fixture surface URL was not capability scoped: ${new URL(url).pathname}`,
   );
   return url;
@@ -448,11 +448,11 @@ async function provePluginSurface(client: RawGatewayClient, hello: Record<string
 }
 
 async function createFixturePlugin() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-ws-contracts-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-ws-contracts-"));
   const pluginDir = path.join(root, FIXTURE_PLUGIN_ID);
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     `${JSON.stringify(
       {
         id: FIXTURE_PLUGIN_ID,

@@ -39,8 +39,8 @@ import { chatRef } from "../../../sessions/chat-ref.js";
 import { withSessionTurn } from "../../../sessions/session-controller.admission.js";
 import { hasNetworkChildResult } from "../../../sessions/session-controller.child-result.js";
 import { adoptSessionControllerSource } from "../../../sessions/session-controller.mailbox.js";
-import { closeOStateDatabaseAsync } from "../../../state/o-state-db.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { ensureGatewayOwnerProfile } from "../../../state/user-profiles.js";
 import type { EmbeddedAgentRunResult } from "../../embedded-agent-runner/types.js";
 import { createTestCheckpoint, createEnteredGate } from "../../entered-gate.test-support.js";
@@ -83,15 +83,15 @@ describe("late command completion", () => {
 
   const reopen = async (restore = restoreSubagentRunsFromDisk) => {
     await fixture.settle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     subagentRuns.clear();
     await restore({ runs: subagentRuns });
   };
 
   function loseReceipt(select: Parameters<typeof withUnreadableReceipt>[4], lost: () => void) {
-    const run = stateWorker.runOStateWorkerOperation;
+    const run = stateWorker.runAurotroneStateWorkerOperation;
     return vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementation((context, operation, options) =>
         withUnreadableReceipt(run, context, operation, options, select, lost),
       );
@@ -639,7 +639,7 @@ describe("late command completion", () => {
             content: fullReport,
             stopReason: "stop",
             timestamp: Date.now(),
-            __o: { runId: "C1", turnTainted: true },
+            __aurotrone: { runId: "C1", turnTainted: true },
           },
         });
         return result;
@@ -740,7 +740,7 @@ describe("late command completion", () => {
             content: text,
             stopReason: "stop",
             timestamp: Date.now(),
-            __o: { runId, runTerminal: true, turnTainted: true },
+            __aurotrone: { runId, runTerminal: true, turnTainted: true },
           },
         });
       };

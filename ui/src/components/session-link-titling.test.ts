@@ -603,7 +603,7 @@ describe("producer-owned session titles", () => {
       "Stored name",
       "**Stored** name",
     );
-    const message = { role: "assistant", content: source, __o: { id: "stored" } };
+    const message = { role: "assistant", content: source, __aurotrone: { id: "stored" } };
     const cache: ChatMessageCache = new Map();
     const target = { sessionKey: SESSION_KEY, assistantAgentId: "main" };
     cacheChatSessionSnapshot(cache, target, target, {
@@ -623,7 +623,7 @@ describe("producer-owned session titles", () => {
     const display = createChatDisplayFacts(cache, target, target).forRow("stored")!;
     const provider = Object.assign(
       document.createElement(
-        "o-session-progress-hovercard-provider",
+        "aurotrone-session-progress-hovercard-provider",
       ) as SessionProgressHovercardProvider,
       { context: sessionContext(rows) },
     );
@@ -681,7 +681,7 @@ describe("producer-owned session titles", () => {
         count,
       );
       const provider = Object.assign(
-        document.createElement("o-session-progress-hovercard-provider"),
+        document.createElement("aurotrone-session-progress-hovercard-provider"),
         {
           context: sessionContext(rows),
         },
@@ -698,7 +698,7 @@ describe("producer-owned session titles", () => {
       );
       const oldKey = `session:${location.origin}/chat`;
       cacheChatSessionSnapshot(cache, target, target, {
-        messages: [{ role: "user", content: "links", __o: { id: "message" } }],
+        messages: [{ role: "user", content: "links", __aurotrone: { id: "message" } }],
         sessionId: "saved",
         pagination: { hasMore: false },
         rowDisplay: { message: { links: { ...others, [oldKey]: { title: "Stale title" } } } },
@@ -768,7 +768,7 @@ describe("producer-owned session titles", () => {
       throw new Error(`Unexpected request: ${method}`);
     });
     const provider = Object.assign(
-      document.createElement("o-session-progress-hovercard-provider"),
+      document.createElement("aurotrone-session-progress-hovercard-provider"),
       { client: { request }, context: sessionContext() },
     );
     const mountPoint = provider.appendChild(document.createElement("div"));
@@ -829,7 +829,7 @@ describe("producer-owned session titles", () => {
   }) => {
     const request = vi.fn();
     const provider = Object.assign(
-      document.createElement("o-session-progress-hovercard-provider"),
+      document.createElement("aurotrone-session-progress-hovercard-provider"),
       { client: { request }, context: sessionContext() },
     );
     const host = provider.appendChild(document.createElement("div"));

@@ -12,7 +12,7 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { issueDeviceBootstrapToken } from "../infra/device-bootstrap.js";
 import * as pairingStore from "../infra/device-pairing-store-readonly.js";
 import { ensureDeviceToken, rotateDeviceToken } from "../infra/device-pairing-tokens.js";
@@ -20,15 +20,15 @@ import { getPairedDevice, updatePairedDeviceMetadata } from "../infra/device-pai
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { resolvePendingInputEndCause } from "../sessions/user-turn-transcript-processing.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { changeCanonicalUserChannelIdentity } from "../state/user-channel-identity-operations.js";
 import { fenceUserProfileMutationAuthority } from "../state/user-profile-events.js";
 import * as profileWrites from "../state/user-profile-writes.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import {
@@ -37,10 +37,10 @@ import {
 } from "./device-revocation.js";
 import { retireDeviceTokenClients } from "./device-token-client-lifecycle.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { OperatorRefusalError } from "./operator-refusal.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -174,7 +174,7 @@ describe("scheduled authenticated operator source", () => {
 
   it("does not derive admitted or recovered policy from an opaque membership label", () =>
     withRecovery(async (fixture, _stateDir, profile) => {
-      const principal: OIdTunnelPrincipal = {
+      const principal: AurotroneIdTunnelPrincipal = {
         kind: "member",
         peerKey: `iroh:${"ab".repeat(32)}`,
         accountId: "acct-guest",
@@ -187,15 +187,15 @@ describe("scheduled authenticated operator source", () => {
         sessions: { others: "view" },
       };
       fixture.setConfig({
-        gateway: { oId: { enabled: true }, roles: { definitions: { worker: role } } },
+        gateway: { aurotroneId: { enabled: true }, roles: { definitions: { worker: role } } },
       });
       const link = { profileId: profile.id, accountId: principal.accountId, email: null };
-      await profileWrites.linkCanonicalOIdUserProfile(link);
+      await profileWrites.linkCanonicalAurotroneIdUserProfile(link);
       await profileWrites.setCanonicalUserProfileRole(profile.id, "worker");
-      setOIdMemberAccountLookup((candidate) => candidate === principal.accountId);
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdMemberAccountLookup((candidate) => candidate === principal.accountId);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       try {
-        fixture.client.internal!.oIdPrincipal = principal;
+        fixture.client.internal!.aurotroneIdPrincipal = principal;
         using caller = {
           ...acceptedCaller(fixture),
           [Symbol.dispose]() {
@@ -214,7 +214,7 @@ describe("scheduled authenticated operator source", () => {
         );
         expect(snapshot).toMatchObject({
           assignedRole: "worker",
-          oIdPrincipal: principal,
+          aurotroneIdPrincipal: principal,
         });
         const recover = () =>
           restoreGatewayOperatorSource({ snapshot, context: fixture.context, assertCurrent() {} });
@@ -228,13 +228,13 @@ describe("scheduled authenticated operator source", () => {
           agents: ["main"],
           sessionAccessCap: "view",
         });
-        fixture.setConfig({ gateway: { oId: { enabled: false } } });
+        fixture.setConfig({ gateway: { aurotroneId: { enabled: false } } });
         await expect(recover()).rejects.toSatisfy(
           (error: unknown) => resolvePendingInputEndCause(undefined, error) === "revoked",
         );
       } finally {
-        setOIdTunnelPrincipalLookup(undefined);
-        setOIdMemberAccountLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdMemberAccountLookup(undefined);
       }
     }));
 
@@ -245,7 +245,7 @@ describe("scheduled authenticated operator source", () => {
         using restored = await restoreFixture(fixture);
         expectCurrent(restored.authority);
         const mutation = fenceUserProfileMutationAuthority(
-          captureOStateWorkerContext({}).admission,
+          captureAurotroneStateWorkerContext({}).admission,
           { profiles: [profile.id], identities: [], channels: [] },
         );
         try {
@@ -427,7 +427,7 @@ describe("scheduled authenticated operator source", () => {
         const serializedSource = JSON.stringify(source);
         const persisted: unknown = JSON.parse(serializedSource);
         retire();
-        await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(state.env));
+        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(state.env));
         const restore = () =>
           restoreGatewayQueuedOperatorRecovery({
             source: decodeQueuedOperatorRecoverySource(persisted),
@@ -597,7 +597,7 @@ describe("scheduled authenticated operator source", () => {
           requestHost: "localhost",
           origin: "http://localhost",
           isLocalClient: true,
-          oIdTunnel: true,
+          aurotroneIdTunnel: true,
         },
       });
       const caller = acceptedCaller(fixture);
@@ -715,7 +715,7 @@ describe("scheduled authenticated operator source", () => {
       }
     }));
   it("preserves the requester's write scope after restart without exporting credentials", () =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const profile = ensureProfileForEmail("recovery@example.test");
       const fixture = await recoveryFixture(state.stateDir, profile.id, {
@@ -730,7 +730,7 @@ describe("scheduled authenticated operator source", () => {
       const serialized = JSON.stringify(fixture.snapshot);
       expect(serialized).not.toContain("fixture-device-token");
       expect(serialized).not.toContain("fixture-signature");
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(state.env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(state.env));
       const restored = await restoreGatewayOperatorSource({
         snapshot: expectDefined(
           normalizeGatewayOperatorRecoverySnapshot(JSON.parse(serialized)),
@@ -790,14 +790,14 @@ describe("scheduled authenticated operator source", () => {
   it.each(["gateway", "runtime"])(
     "keeps admitted source policy through %s publication",
     (publication) =>
-      withOTestState({ scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const profile = ensureProfileForEmail("role-recovery@example.test");
         const operator: GatewayOperatorRoleDefinition = {
           agents: "*",
           sessions: { others: "none" },
           scopes: ["operator.admin"],
         };
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway: { roles: { default: "operator", definitions: { operator } } },
         };
         const publish = () =>
@@ -830,7 +830,7 @@ describe("scheduled authenticated operator source", () => {
   );
 
   it("intersects the original model ceiling with current policy without widening the admitted role", () =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const profile = ensureProfileForEmail("model@example.test");
       setUserProfileRole(profile.id, "operator");
       const operator = {
@@ -843,7 +843,7 @@ describe("scheduled authenticated operator source", () => {
       const cfg = {
         agents: { defaults: { model: "fixture/a" } },
         gateway: { roles: { default: "operator", definitions: { operator } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const fixture = await recoveryFixture(state.stateDir, profile.id, {
         config: cfg,
       });

@@ -34,7 +34,7 @@ it("publishes the fixed lease code while redacting the internal class", async ()
   await expect(
     projectPublicUpdateFailureIdentifiers({ check: "doctor", code: "agent-database-lease-active" }),
   ).resolves.toEqual({ check: "doctor", code: "agent-database-lease-active" });
-  const code = "OAgentDatabaseLeaseActiveError";
+  const code = "AurotroneAgentDatabaseLeaseActiveError";
   await expect(
     projectPublicUpdateFailureIdentifiers({ check: "doctor", code, errorName: code }),
   ).resolves.toEqual({ check: "doctor", code: "[redacted-error-class]" });

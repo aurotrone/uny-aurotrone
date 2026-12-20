@@ -6,7 +6,7 @@ import {
   resolvePinnedHostnameWithPolicy,
   type LookupFn,
   type SsrFPolicy,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import { isOperatorOnlyBrowserPageUrl } from "./cdp-target-filter.js";
 
 const NETWORK_NAVIGATION_PROTOCOLS = new Set(["http:", "https:"]);

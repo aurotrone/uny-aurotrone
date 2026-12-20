@@ -1,7 +1,7 @@
-import { createOCodingTools } from "o/plugin-sdk/agent-harness";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
+import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
 
-type ToolsFactory = typeof createOCodingTools;
+type ToolsFactory = typeof createAurotroneCodingTools;
 type HostCapabilities = EmbeddedRunAttemptParams["hostCapabilities"];
 const toolFactories = new WeakMap<object, ToolsFactory | undefined>();
 
@@ -40,7 +40,7 @@ export function createCodexTestHostCapabilities(
     bindToolSurface: (tools) => tools,
     createToolSurfaceAsync: async (options, bindingOptions) =>
       host.bindToolSurface(
-        (toolFactories.get(host) ?? createOCodingTools)(options),
+        (toolFactories.get(host) ?? createAurotroneCodingTools)(options),
         bindingOptions,
       ),
     runBeforeToolCall: async (request) => ({ blocked: false, params: request.params }),

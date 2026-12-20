@@ -7,8 +7,8 @@ import {
   readRegularFileSync,
   statRegularFile,
   statRegularFileSync,
-} from "o/plugin-sdk/file-access-runtime";
-import { readDirectoryEntriesSync } from "o/plugin-sdk/path-existence-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { readDirectoryEntriesSync } from "aurotrone/plugin-sdk/path-existence-runtime";
 
 const BAILEYS_SIGNAL_AUTH_CATEGORIES = {
   "app-state-sync-key": true,

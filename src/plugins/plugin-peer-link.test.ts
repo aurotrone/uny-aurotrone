@@ -14,13 +14,13 @@ import {
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { safeRealpathSync } from "./path-safety.js";
 import {
-  auditDeclaredOHostDependency,
-  auditOPeerDependenciesInManagedNpmRoot,
-  auditOPeerDependencyLinkSync,
-  linkOPeerDependencies,
-  reconcileRegisteredOHostLinks,
-  relinkOPeerDependenciesInManagedNpmRoot,
-  repairInstalledOHostLinks,
+  auditDeclaredAurotroneHostDependency,
+  auditAurotronePeerDependenciesInManagedNpmRoot,
+  auditAurotronePeerDependencyLinkSync,
+  linkAurotronePeerDependencies,
+  reconcileRegisteredAurotroneHostLinks,
+  relinkAurotronePeerDependenciesInManagedNpmRoot,
+  repairInstalledAurotroneHostLinks,
 } from "./plugin-peer-link.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "./test-helpers/fs-fixtures.js";
 
@@ -32,7 +32,7 @@ it("rebinds an installed peer without synchronous filesystem operations", async 
   const { packageDir, linkPath, root } = peerFixture("stale-link");
   using observation = observeMainThreadFs();
   expect(
-    await linkOPeerDependencies({ ...peerInstall(packageDir), hostRoot: root }),
+    await linkAurotronePeerDependencies({ ...peerInstall(packageDir), hostRoot: root }),
   ).toEqual({
     repaired: 1,
     skipped: 0,
@@ -121,7 +121,7 @@ afterEach(() => {
 });
 
 function makeTempDir() {
-  return makeTrackedTempDir("o-plugin-peer-link", tempDirs);
+  return makeTrackedTempDir("aurotrone-plugin-peer-link", tempDirs);
 }
 
 describe("plugin peer links", () => {
@@ -144,16 +144,16 @@ describe("plugin peer links", () => {
     const { root, packageDir, linkPath: peer } = peerFixture();
     const bundle = standalone(path.join(root, "bundle"));
     const seed = standalone(path.join(root, "seed"));
-    vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${bundle}/`).href);
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${bundle}/`).href);
     const install = peerInstall(packageDir);
-    const linked = await linkOPeerDependencies({ ...install, hostRoot: bundle });
+    const linked = await linkAurotronePeerDependencies({ ...install, hostRoot: bundle });
     expect(linked).toEqual({ repaired: 1, skipped: 0 });
     expect(fs.realpathSync(peer)).toBe(fs.realpathSync(bundle));
 
-    vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${seed}/`).href);
-    expect(auditOPeerDependencyLinkSync({ packageDir })).toBeNull();
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${seed}/`).href);
+    expect(auditAurotronePeerDependencyLinkSync({ packageDir })).toBeNull();
     expect(fs.realpathSync(peer)).toBe(fs.realpathSync(bundle));
-    expect(await linkOPeerDependencies(install)).toEqual({ repaired: 1, skipped: 0 });
+    expect(await linkAurotronePeerDependencies(install)).toEqual({ repaired: 1, skipped: 0 });
     expect(fs.realpathSync(peer)).toBe(fs.realpathSync(seed));
   });
 
@@ -161,15 +161,15 @@ describe("plugin peer links", () => {
     const { root, packageDir, linkPath, oldHost: host } = peerFixture("stale-link");
     const otherHost = path.join(root, "other-host");
     fs.mkdirSync(otherHost);
-    vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${host}/`).href);
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${host}/`).href);
     vi.mocked(safeRealpathSync).mockImplementation((target) =>
       fs.existsSync(target) ? target : null,
     );
     try {
-      expect(auditOPeerDependencyLinkSync({ packageDir })).toBeNull();
+      expect(auditAurotronePeerDependencyLinkSync({ packageDir })).toBeNull();
       fs.unlinkSync(linkPath);
       fs.symlinkSync(otherHost, linkPath, "junction");
-      expect(auditOPeerDependencyLinkSync({ packageDir })?.reason).toContain("instead of");
+      expect(auditAurotronePeerDependencyLinkSync({ packageDir })?.reason).toContain("instead of");
     } finally {
       vi.mocked(safeRealpathSync).mockReset();
     }
@@ -186,14 +186,14 @@ describe("plugin peer links", () => {
     const previous = standalone(path.join(root, "previous"));
     const current = standalone(path.join(root, "current"), overrides);
     fs.symlinkSync(previous, peer, "junction");
-    vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${current}/`).href);
-    const issue = auditOPeerDependencyLinkSync({ packageDir });
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${current}/`).href);
+    const issue = auditAurotronePeerDependencyLinkSync({ packageDir });
     expect(issue?.reason).toContain("instead of");
     expect(issue?.reason).toContain("aurotrone doctor --fix");
     expect(fs.realpathSync(peer)).toBe(fs.realpathSync(previous));
-    const linked = await linkOPeerDependencies(peerInstall(packageDir));
+    const linked = await linkAurotronePeerDependencies(peerInstall(packageDir));
     expect(linked).toEqual({ repaired: 1, skipped: 0 });
-    expect(auditOPeerDependencyLinkSync({ packageDir })).toBeNull();
+    expect(auditAurotronePeerDependencyLinkSync({ packageDir })).toBeNull();
     expect(fs.realpathSync(peer)).toBe(fs.realpathSync(current));
   });
 
@@ -221,7 +221,7 @@ describe("plugin peer links", () => {
           beforePersistentApply: guard.beforePersistentApply,
         };
         const operation = entry.startsWith("composed-")
-          ? repairInstalledOHostLinks({
+          ? repairInstalledAurotroneHostLinks({
               managedNpmRoots: registered ? [] : [root],
               extensionsDir,
               installRecords: registered
@@ -230,13 +230,13 @@ describe("plugin peer links", () => {
               ...guarded,
             })
           : entry === "managed"
-            ? relinkOPeerDependenciesInManagedNpmRoot({ npmRoot: root, ...guarded })
+            ? relinkAurotronePeerDependenciesInManagedNpmRoot({ npmRoot: root, ...guarded })
             : entry === "registered"
-              ? reconcileRegisteredOHostLinks({
+              ? reconcileRegisteredAurotroneHostLinks({
                   ...registeredRepair(packageDir, siblingDir),
                   ...guarded,
                 })
-              : linkOPeerDependencies({ ...peerInstall(packageDir), ...guarded });
+              : linkAurotronePeerDependencies({ ...peerInstall(packageDir), ...guarded });
         guard.current = false;
         await expect(operation).rejects.toBe(failure);
         expect(warnings).toEqual([]);
@@ -278,8 +278,8 @@ describe("plugin peer links", () => {
       };
       const operation = (
         entry === "registered"
-          ? reconcileRegisteredOHostLinks(options)
-          : repairInstalledOHostLinks({ ...options, managedNpmRoots: [], logger: {} })
+          ? reconcileRegisteredAurotroneHostLinks(options)
+          : repairInstalledAurotroneHostLinks({ ...options, managedNpmRoots: [], logger: {} })
       ).then(
         () => undefined,
         (error: unknown) => error,
@@ -338,7 +338,7 @@ describe("plugin peer links", () => {
         }
       });
       syncBuiltinESMExports();
-      const operation = repairInstalledOHostLinks({
+      const operation = repairInstalledAurotroneHostLinks({
         managedNpmRoots: [first.root, sibling.root],
         installRecords: registeredRepair(registered.packageDir).installRecords,
         extensionsDir: registered.extensionsDir,
@@ -382,9 +382,9 @@ describe("plugin peer links", () => {
     peerPackage(freshRegistered);
     const options = { env: { HOME: root, AUROTRONE_STATE_DIR: root } };
     const { createUpdateRun } = await import("../infra/update-run-ledger.js");
-    const { closeOStateDatabaseByPathAsync } =
-      await import("../state/o-state-db-cache.js");
-    const { resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js");
+    const { closeAurotroneStateDatabaseByPathAsync } =
+      await import("../state/aurotrone-state-db-cache.js");
+    const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
     const { sha256Hex } = await import("../infra/crypto-digest.js");
     try {
       const run = createUpdateRun({ trigger: "cli" }, options);
@@ -437,7 +437,7 @@ describe("plugin peer links", () => {
         options,
       );
       const repair = () =>
-        repairInstalledOHostLinks({
+        repairInstalledAurotroneHostLinks({
           ...options,
           ...registeredRepair(priorRegistered.packageDir, freshRegistered),
           managedNpmRoots: [priorManaged.root, freshManaged.root],
@@ -449,14 +449,14 @@ describe("plugin peer links", () => {
       expectHostLink(freshManaged.linkPath);
       expectHostLink(path.join(freshRegistered, "node_modules", "aurotrone"));
       expect(
-        auditOPeerDependencyLinkSync({ packageDir: priorManaged.packageDir }),
+        auditAurotronePeerDependencyLinkSync({ packageDir: priorManaged.packageDir }),
       ).toBeNull();
       expect(
-        auditOPeerDependencyLinkSync({ packageDir: priorRegistered.packageDir }),
+        auditAurotronePeerDependencyLinkSync({ packageDir: priorRegistered.packageDir }),
       ).toBeNull();
       expect(loadPluginCohortRecovery(run.runId, options)).toEqual(pair);
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(options.env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(options.env));
     }
   });
 
@@ -471,7 +471,7 @@ describe("plugin peer links", () => {
     peerPackage(broken);
     fs.writeFileSync(path.join(broken, "package.json"), "{");
     const onPackageReadError = callback ? vi.fn() : undefined;
-    const operation = repairInstalledOHostLinks({
+    const operation = repairInstalledAurotroneHostLinks({
       managedNpmRoots: kind === "managed" ? [fixture.root] : [],
       installRecords:
         kind === "registered" ? registeredRepair(fixture.packageDir, broken).installRecords : {},
@@ -521,7 +521,7 @@ describe("plugin peer links", () => {
       }
       const warnings: string[] = [];
       await expect(
-        linkOPeerDependencies({
+        linkAurotronePeerDependencies({
           ...peerInstall(packageDir),
           logger: { warn: (message) => warnings.push(message) },
           beforePersistentApply: guard.beforePersistentApply,
@@ -542,7 +542,7 @@ describe("plugin peer links", () => {
     syncBuiltinESMExports();
     const warnings: string[] = [];
 
-    const result = await linkOPeerDependencies({
+    const result = await linkAurotronePeerDependencies({
       ...peerInstall(packageDir),
       beforePersistentApply: () => {},
       logger: { warn: (message) => warnings.push(message) },
@@ -561,24 +561,24 @@ describe("plugin peer links", () => {
       const manifest = { name: "aaa-unrelated-plugin", dependencies: { other: "*" } };
       writePackage(unrelatedDir, manifest);
       const onPackageReadError = vi.fn();
-      expect(await auditDeclaredOHostDependency({ packageDir: unrelatedDir })).toBeNull();
+      expect(await auditDeclaredAurotroneHostDependency({ packageDir: unrelatedDir })).toBeNull();
       const options = registeredRepair(packageDir, unrelatedDir);
       const audit =
         entry === "registered"
-          ? await reconcileRegisteredOHostLinks({
+          ? await reconcileRegisteredAurotroneHostLinks({
               ...options,
               mode: "audit",
               onPackageReadError,
             })
-          : await auditOPeerDependenciesInManagedNpmRoot({
+          : await auditAurotronePeerDependenciesInManagedNpmRoot({
               npmRoot: root,
               onPackageReadError,
             });
       expect(audit.issues.map((issue) => issue.packageName)).toEqual(["peer-plugin"]);
       const repaired =
         entry === "registered"
-          ? await reconcileRegisteredOHostLinks({ ...options, onPackageReadError })
-          : await relinkOPeerDependenciesInManagedNpmRoot({
+          ? await reconcileRegisteredAurotroneHostLinks({ ...options, onPackageReadError })
+          : await relinkAurotronePeerDependenciesInManagedNpmRoot({
               npmRoot: root,
               logger: {},
               onPackageReadError,
@@ -595,9 +595,9 @@ describe("plugin peer links", () => {
 
   it("does not replace a foreign package occupying the host link", async () => {
     const { packageDir, linkPath } = peerFixture("package-copy");
-    writePackage(linkPath, { name: "not-o" });
+    writePackage(linkPath, { name: "not-aurotrone" });
     const warnings: string[] = [];
-    const result = await linkOPeerDependencies({
+    const result = await linkAurotronePeerDependencies({
       ...peerInstall(packageDir),
       peerDependencies: { aurotrone: ">=2026.0.0" },
       logger: {
@@ -631,7 +631,7 @@ describe("plugin peer links", () => {
       }
       const onPackageReadError = vi.fn((_error: unknown, _failedDir: string) => {});
       const warnings: string[] = [];
-      const result = await reconcileRegisteredOHostLinks({
+      const result = await reconcileRegisteredAurotroneHostLinks({
         ...registeredRepair(packageDir),
         ...(boundary === "manifest"
           ? { onPackageReadError }
@@ -661,7 +661,7 @@ describe("plugin peer links", () => {
         name: "email",
         dependencies: { aurotrone: "2026.7.1" },
       });
-      const result = await reconcileRegisteredOHostLinks(registeredRepair(packageDir));
+      const result = await reconcileRegisteredAurotroneHostLinks(registeredRepair(packageDir));
 
       expect(result.repaired).toBe(1);
       expectHostLink(linkPath);
@@ -675,7 +675,7 @@ describe("plugin peer links", () => {
       const { packageDir, linkPath } = peerFixture("stale-link", true, root);
       const aliasRoot = path.join(makeTempDir(), "old-home");
       fs.symlinkSync(root, aliasRoot, "dir");
-      const result = await reconcileRegisteredOHostLinks({
+      const result = await reconcileRegisteredAurotroneHostLinks({
         extensionsDir: path.dirname(packageDir),
         installRecords: {
           "peer-plugin": {
@@ -705,7 +705,7 @@ describe("plugin peer links", () => {
       const savedPath = path.join(makeTempDir(), "saved-plugin");
       fs.symlinkSync(target.packageDir, savedPath, "dir");
       const warnings: string[] = [];
-      const result = await reconcileRegisteredOHostLinks({
+      const result = await reconcileRegisteredAurotroneHostLinks({
         ...registeredRepair(packageDir),
         installRecords: { "peer-plugin": { source: "npm", installPath: savedPath } },
         logger: { warn: (message) => warnings.push(message) },

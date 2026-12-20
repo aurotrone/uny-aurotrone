@@ -4,7 +4,7 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { failSessionActorMemoryPublication } from "../config/sessions/session-actor-memory-publication.test-support.js";
 import { acquireSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { BoardValidationError } from "./board-layout.js";
 import { SqliteBoardStore } from "./sqlite-board-store.js";
 
@@ -19,7 +19,7 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory Board opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory Board allocated a worker"));
 
 const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-boards" };
-const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
 afterEach(() => memorySessionActorOwners.reset());
 
 function storeForSession() {

@@ -400,7 +400,7 @@ describe("resolveProviderHttpRequestConfig", () => {
     expect(Object.fromEntries(resolved.headers)).toMatchObject({
       authorization: "Bearer override",
       "x-default": "1",
-      "user-agent": `o/${VERSION}`,
+      "user-agent": `aurotrone/${VERSION}`,
       originator: "aurotrone",
       version: VERSION.split(/[-+]/u, 1)[0],
     });

@@ -12,7 +12,7 @@ import {
   type MissingScopeErrorDetails,
 } from "../../packages/gateway-protocol/src/gateway-error-details.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   loadDeviceAuthTokenReadOnly,
   loadOriginDeviceTokenReadOnly,
@@ -222,7 +222,7 @@ export async function probeGateway(opts: {
   preparedSshTunnel?: GatewayClientOptions["preparedSshTunnel"];
   suppressStoredDeviceAuth?: boolean;
   auth?: GatewayProbeAuth;
-  config?: OConfig;
+  config?: AurotroneConfig;
   timeoutMs: number;
   preauthHandshakeTimeoutMs?: number;
   includeDetails?: boolean;

@@ -1,10 +1,10 @@
-import { hasConfiguredAccountValue } from "o/plugin-sdk/account-helpers";
+import { hasConfiguredAccountValue } from "aurotrone/plugin-sdk/account-helpers";
 import {
   asNonArrayRecord,
   isRecord,
   asBoolean as readBoolean,
   normalizeOptionalString as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ocPathSegment } from "./policy-state-helpers.js";
 import { IMPLICIT_DEFAULT_ACCOUNT_FIELDS } from "./policy-state-tool-posture.js";
 import { RESERVED_CHANNEL_CONFIG_KEYS } from "./policy-state-types.js";
@@ -28,14 +28,14 @@ export function scanPolicyIngress(cfg: Record<string, unknown>): readonly Policy
   const channelDefaults = asNonArrayRecord(channels.defaults);
   const inheritedChannelDefaults =
     channelDefaults.groupPolicy === undefined ? {} : { groupPolicy: channelDefaults.groupPolicy };
-  const channelDefaultsSource = "oc://o.config/channels/defaults";
+  const channelDefaultsSource = "oc://aurotrone.config/channels/defaults";
   const entries: PolicyIngressEvidence[] = [];
   const session = asNonArrayRecord(cfg.session);
   const dmScope = readString(session.dmScope)?.toLowerCase();
   entries.push({
     id: "session-dm-scope",
     kind: "sessionDmScope",
-    source: "oc://o.config/session/dmScope",
+    source: "oc://aurotrone.config/session/dmScope",
     value: dmScope ?? "main",
     explicit: dmScope !== undefined,
   });
@@ -44,7 +44,7 @@ export function scanPolicyIngress(cfg: Record<string, unknown>): readonly Policy
     if (RESERVED_CHANNEL_CONFIG_KEYS.has(channel) || !isRecord(value) || value.enabled === false) {
       continue;
     }
-    const channelSource = `oc://o.config/channels/${ocPathSegment(channel)}`;
+    const channelSource = `oc://aurotrone.config/channels/${ocPathSegment(channel)}`;
     const accounts = asNonArrayRecord(value.accounts);
     const configuredAccounts = Object.entries(accounts).filter(
       (entry): entry is [string, Record<string, unknown>] => isRecord(entry[1]),

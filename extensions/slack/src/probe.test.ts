@@ -33,7 +33,7 @@ describe("probeSlack", () => {
       ok: true,
       user_id: "U123",
       bot_id: "B123",
-      user: "o-bot",
+      user: "aurotrone-bot",
       team_id: "T123",
       team: "Aurotrone",
     });
@@ -42,7 +42,7 @@ describe("probeSlack", () => {
       ok: true,
       status: 200,
       elapsedMs: 45,
-      bot: { id: "U123", name: "o-bot" },
+      bot: { id: "U123", name: "aurotrone-bot" },
       team: { id: "T123", name: "Aurotrone" },
     });
     expect(createSlackReadClientMock).toHaveBeenCalledWith(

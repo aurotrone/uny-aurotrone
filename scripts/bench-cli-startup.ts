@@ -136,7 +136,7 @@ const DEFAULT_WARMUP = 1;
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_TIMEOUT_KILL_GRACE_MS = 1_000;
 const TIMEOUT_KILL_GRACE_MS = resolveTimeoutKillGraceMs(process.env);
-const DEFAULT_ENTRY = "o.mjs";
+const DEFAULT_ENTRY = "aurotrone.mjs";
 const MAX_RSS_MARKER = "__AUROTRONE_MAX_RSS_KB__=";
 
 type SampleTransport = {
@@ -233,7 +233,7 @@ function sampleFilesystem(
     "-e",
     `import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 const {operation,root,config,hook} = JSON.parse(fs.readFileSync(0,"utf8"));
-if (operation === "create") process.stdout.write(fs.mkdtempSync(path.join(os.tmpdir(),"o-cli-bench-home-")));
+if (operation === "create") process.stdout.write(fs.mkdtempSync(path.join(os.tmpdir(),"aurotrone-cli-bench-home-")));
 else if (operation === "prepare") {
   fs.mkdirSync(path.join(root,".aurotrone"),{recursive:true});
   if (config) fs.writeFileSync(path.join(root,".aurotrone/aurotrone.json"),JSON.stringify(config)+"\\n");
@@ -252,7 +252,7 @@ else throw new Error("Invalid sample filesystem operation");`,
 
 function createSampleRoot(transport?: SampleTransport): string {
   if (!transport) {
-    return mkdtempSync(path.join(os.tmpdir(), "o-cli-bench-home-"));
+    return mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-bench-home-"));
   }
   const root = sampleFilesystem(transport, "create");
   if (!path.isAbsolute(root) || /[\0\r\n]/u.test(root)) {
@@ -748,7 +748,7 @@ function readSampleMemory(directory: string, entryPid: number | undefined): Samp
 function memoryInvocationEntries(entry: string): string[] {
   const resolvedEntry = realpathSync(entry);
   const entries = [resolvedEntry];
-  if (path.basename(resolvedEntry) === "o.mjs") {
+  if (path.basename(resolvedEntry) === "aurotrone.mjs") {
     for (const name of ["entry.js", "entry.mjs"]) {
       try {
         entries.push(realpathSync(path.join(path.dirname(resolvedEntry), "dist", name)));
@@ -1209,7 +1209,7 @@ Options:
   --preset <startup|real|response|all>
                                Command preset to run (default: startup)
   --case <id>                  Specific case id to run; repeatable
-  --entry <path>               Primary entry file (default: o.mjs)
+  --entry <path>               Primary entry file (default: aurotrone.mjs)
   --entry-secondary <path>     Secondary entry file for avg delta comparison
   --runs <n>                   Measured runs per case (default: ${DEFAULT_RUNS})
   --warmup <n>                 Warmup runs per case (default: ${DEFAULT_WARMUP})
@@ -1270,7 +1270,7 @@ async function main(): Promise<void> {
     printDelta(baseline, candidate);
     return;
   }
-  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "o-cli-bench-"));
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-bench-"));
   const rssHookPath = options.runtimeRss ? buildRuntimeRssHook(tmpDir) : buildRssHook(tmpDir);
   try {
     const primary = await buildSuiteResult({

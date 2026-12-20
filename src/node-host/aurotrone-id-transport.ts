@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import type { Connection } from "../../crates/o-iroh-node/index.js";
+import type { Connection } from "../../crates/aurotrone-iroh-node/index.js";
 import {
   formatUnixGatewayUrl,
   isValidUnixGatewaySocketPath,
@@ -23,33 +23,33 @@ import {
   ed25519SignerFromSeed,
   type HeaderPair,
   type TunnelRequestHead,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { resolveStateDir } from "../config/paths.js";
-import { loadIrohBinding } from "../gateway/o-id/tunnel-child/addon.js";
+import { loadIrohBinding } from "../gateway/aurotrone-id/tunnel-child/addon.js";
 import {
   FrameReader,
   writeDataFrames,
   writeFrame,
-} from "../gateway/o-id/tunnel-child/frames.js";
-import { loadOrCreateEndpointKey } from "../gateway/o-id/tunnel-child/keyfile.js";
+} from "../gateway/aurotrone-id/tunnel-child/frames.js";
+import { loadOrCreateEndpointKey } from "../gateway/aurotrone-id/tunnel-child/keyfile.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
-import { NodeTunnelConnection } from "./o-id-connection.js";
+import { NodeTunnelConnection } from "./aurotrone-id-connection.js";
 import {
   assessNodeDescriptor,
   nodeDiscoveryCall,
   NodeDiscoveryError,
-  OIdNodeRemovedError,
-} from "./o-id-discovery.js";
+  AurotroneIdNodeRemovedError,
+} from "./aurotrone-id-discovery.js";
 import {
-  sameNodeHostOIdScope,
-  type NodeHostOIdTarget,
-} from "./o-id-target.js";
-import { admitNodeV2 } from "./o-id-v2-channel.js";
-import { refreshNodeV2Route } from "./o-id-v2-enrollment.js";
-import { loadNodeV2Identity } from "./o-id-v2-identity.js";
+  sameNodeHostAurotroneIdScope,
+  type NodeHostAurotroneIdTarget,
+} from "./aurotrone-id-target.js";
+import { admitNodeV2 } from "./aurotrone-id-v2-channel.js";
+import { refreshNodeV2Route } from "./aurotrone-id-v2-enrollment.js";
+import { loadNodeV2Identity } from "./aurotrone-id-v2-identity.js";
 
 export async function loadNodeTunnelKey(stateDir = resolveStateDir()): Promise<Buffer> {
-  return (await loadOrCreateEndpointKey(path.join(stateDir, "node-o-id", "endpoint.key")))
+  return (await loadOrCreateEndpointKey(path.join(stateDir, "node-aurotrone-id", "endpoint.key")))
     .key;
 }
 
@@ -62,11 +62,11 @@ function requestHeaders(raw: string[]): HeaderPair[] {
 }
 
 export async function startNodeTunnelTransport(options: {
-  target: NodeHostOIdTarget;
-  readTarget: () => Promise<NodeHostOIdTarget>;
+  target: NodeHostAurotroneIdTarget;
+  readTarget: () => Promise<NodeHostAurotroneIdTarget>;
   persistTarget: (
-    next: NodeHostOIdTarget,
-    expected: NodeHostOIdTarget,
+    next: NodeHostAurotroneIdTarget,
+    expected: NodeHostAurotroneIdTarget,
   ) => Promise<unknown>;
   stateDir?: string;
   directAddrs?: string[];
@@ -110,10 +110,10 @@ export async function startNodeTunnelTransport(options: {
           throw persistenceFailure;
         }
         const target = await options.readTarget();
-        if (!sameNodeHostOIdScope(options.target, target)) {
+        if (!sameNodeHostAurotroneIdScope(options.target, target)) {
           throw new Error("Aurotrone ID node target changed; restart the node host");
         }
-        const persist = async (next: NodeHostOIdTarget) => {
+        const persist = async (next: NodeHostAurotroneIdTarget) => {
           try {
             await options.persistTarget(next, target);
           } catch (error) {
@@ -176,7 +176,7 @@ export async function startNodeTunnelTransport(options: {
             !signal.aborted &&
             !persistenceFailure &&
             error instanceof Error &&
-            !(error instanceof OIdNodeRemovedError) &&
+            !(error instanceof AurotroneIdNodeRemovedError) &&
             error.message !== lastRefusal
           ) {
             lastRefusal = error.message;

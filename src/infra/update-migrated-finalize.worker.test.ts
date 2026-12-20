@@ -13,7 +13,7 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
 import { defaultRuntime } from "../runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
   getDatabaseProcessRole,
   installDatabaseProcessRole,
@@ -93,8 +93,8 @@ vi.mock("../cli/update-cli/update-command-terminal.js", () => ({
 vi.mock("../cli/update-cli/update-command-windows-task.js", () => ({
   createWindowsTaskAutoStartRecovery: vi.fn(),
 }));
-vi.mock("../state/o-state-db.js", () => ({
-  closeOStateDatabaseAsync: fixture.close,
+vi.mock("../state/aurotrone-state-db.js", () => ({
+  closeAurotroneStateDatabaseAsync: fixture.close,
 }));
 // mock-isolation: Finalizer fixtures observe cleanup without closing the test process's native workers.
 vi.mock("./worker-native-lifecycle.js", () => ({
@@ -417,24 +417,24 @@ it.each(["json", "human", "check"] as const)(
 );
 
 it("stops an early Git release updater's schema change from --check and starts its recovery, or names the rebuild", async () => {
-  const stateDir = makeTempDir(tempRoots, "o-worker-early-release-");
+  const stateDir = makeTempDir(tempRoots, "aurotrone-worker-early-release-");
   const prefix = path.join(stateDir, "git-install");
   const root = path.join(prefix, "releases", "git-b", "build");
   fs.mkdirSync(root, { recursive: true });
   fs.mkdirSync(path.join(prefix, "lib", "node_modules"), { recursive: true });
   fs.symlinkSync(
-    "../../releases/git-a/lib/node_modules/o",
+    "../../releases/git-a/lib/node_modules/aurotrone",
     path.join(prefix, "lib", "node_modules", "aurotrone"),
   );
   fs.mkdirSync(path.join(stateDir, "state"));
-  const db = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"));
+  const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
   db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};`);
   db.close();
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   // mock-isolation: The worker resolves its own package root; place it in the early release layout.
-  vi.doMock("./o-root.js", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("./o-root.js")>()),
-    resolveOPackageRootSync: () => root,
+  vi.doMock("./aurotrone-root.js", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("./aurotrone-root.js")>()),
+    resolveAurotronePackageRootSync: () => root,
   }));
   const job = { status: "systemctl --user status u", log: "journalctl --user -u u" };
   const outcomes = [
@@ -459,7 +459,7 @@ it("stops an early Git release updater's schema change from --check and starts i
       process.exitCode = originalExitCode;
     }
   } finally {
-    vi.doUnmock("./o-root.js");
+    vi.doUnmock("./aurotrone-root.js");
     vi.doUnmock("./update-early-release-recovery-start.js");
     vi.unstubAllEnvs();
   }

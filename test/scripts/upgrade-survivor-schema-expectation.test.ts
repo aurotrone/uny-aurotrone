@@ -32,8 +32,8 @@ async function schemaFixture(
 ) {
   const root = tempDirs.make("survivor-schema-expectation-");
   const stateDir = join(root, "state");
-  const stateDatabase = join(stateDir, "state", "o.sqlite");
-  const agentDatabase = join(stateDir, "agents", "ops", "agent", "o-agent.sqlite");
+  const stateDatabase = join(stateDir, "state", "aurotrone.sqlite");
+  const agentDatabase = join(stateDir, "agents", "ops", "agent", "aurotrone-agent.sqlite");
   if (stateVersion !== null) {
     writeSchema(stateDatabase, stateVersion);
   }
@@ -41,7 +41,7 @@ async function schemaFixture(
     writeSchema(agentDatabase, agentVersion);
   }
   seedState?.(stateDir);
-  const configFile = join(root, "o.json");
+  const configFile = join(root, "aurotrone.json");
   writeFileSync(configFile, JSON.stringify({ agents: { entries: { main: {}, ops: {} } } }));
   const candidateDir = join(root, "package");
   mkdirSync(candidateDir);
@@ -133,7 +133,7 @@ async function legacyAgentFixture() {
     writeFileSync(prompt, "Retained prompt");
   });
   const sessions = join(lane.stateDir, "agents", agentId, "sessions");
-  const databasePath = join(lane.stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+  const databasePath = join(lane.stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
   const archiveDir = join(lane.stateDir, "agents", agentId, "session-sqlite-import-archive");
   const promptPath = join(sessions, "skills-prompts", "sha256", "aa", `${"a".repeat(64)}.txt`);
   const manifestPath = join(lane.stateDir, "session-sqlite-migration-runs", "import.json");
@@ -462,7 +462,7 @@ describe("published survivor schema outcome", () => {
         expect(JSON.parse(readFileSync(lane.snapshotFile, "utf8")).databases).toEqual([
           {
             kind: "state",
-            relative: "state/o.sqlite",
+            relative: "state/aurotrone.sqlite",
             userVersion: null,
             contentVersion: null,
           },
@@ -495,13 +495,13 @@ describe("published survivor schema outcome", () => {
     expect(snapshot.agents).toEqual([
       {
         agentId: "main",
-        databaseRelative: "agents/main/agent/o-agent.sqlite",
+        databaseRelative: "agents/main/agent/aurotrone-agent.sqlite",
         requiresDatabase: false,
         files: [],
       },
       {
         agentId: "ops",
-        databaseRelative: "agents/ops/agent/o-agent.sqlite",
+        databaseRelative: "agents/ops/agent/aurotrone-agent.sqlite",
         requiresDatabase: false,
         files: [],
       },
@@ -519,7 +519,7 @@ describe("published survivor schema outcome", () => {
   it("admits only the required native fixture agent and verifies its database", async () => {
     const lane = await schemaFixture("2026.9.4");
     const artifactRoot = dirname(lane.snapshotFile);
-    const configFile = join(artifactRoot, "o.json");
+    const configFile = join(artifactRoot, "aurotrone.json");
     const eligibility = join(artifactRoot, "native-assignment-eligibility.json");
     const setAgents = (ids: string[]) =>
       writeFileSync(
@@ -536,7 +536,7 @@ describe("published survivor schema outcome", () => {
     writeFileSync(eligibility, JSON.stringify({ status: "not-applicable" }));
     expectRosterRejected();
     writeFileSync(eligibility, JSON.stringify({ status: "required" }));
-    const nativeDatabase = join(lane.stateDir, "agents/native-proof/agent/o-agent.sqlite");
+    const nativeDatabase = join(lane.stateDir, "agents/native-proof/agent/aurotrone-agent.sqlite");
     writeSchema(nativeDatabase, 18);
     const prepared = lane.prepare();
     expect(prepared.status, prepared.stderr).toBe(0);
@@ -613,7 +613,7 @@ describe("published survivor schema outcome", () => {
       expect(result.status, result.stderr).toBe(0);
       expect(preserved.map((file) => readFileSync(file))).toEqual(before);
       expect(
-        existsSync(join(lane.stateDir, "agents", "ops", "agent", "o-agent.sqlite")),
+        existsSync(join(lane.stateDir, "agents", "ops", "agent", "aurotrone-agent.sqlite")),
       ).toBe(false);
     },
   );
@@ -745,7 +745,7 @@ describe("published survivor schema outcome", () => {
       if (accepted) {
         expect(JSON.parse(readFileSync(lane.afterFile, "utf8")).databases).toContainEqual({
           kind: "state",
-          relative: "state/o.sqlite",
+          relative: "state/aurotrone.sqlite",
           userVersion: published,
           contentVersion: 16,
         });

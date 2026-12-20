@@ -1,4 +1,4 @@
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
   MAX_PLUGIN_BLOB_BYTES_PER_ENTRY,
   MAX_PLUGIN_BLOB_BYTES_PER_PLUGIN,
@@ -234,6 +234,6 @@ export function createPluginBlobStoreForTests<TMetadata>(
 export function resetPluginBlobStoreForTests(options: { closeDatabase?: boolean } = {}): void {
   optionPolicy.clear();
   if (options.closeDatabase !== false) {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   }
 }

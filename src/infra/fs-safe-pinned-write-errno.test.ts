@@ -1,6 +1,6 @@
 import { FsSafeError } from "@aurotrone/fs-safe/errors";
 import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { writeFileWithinRoot } from "o/plugin-sdk/file-access-runtime";
+import { writeFileWithinRoot } from "aurotrone/plugin-sdk/file-access-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
@@ -65,7 +65,7 @@ describe.skipIf(process.platform === "win32")("pinned write errno reporting", ()
     ["write", "EIO", "filesystem write failed (EIO)"],
     ["writeFileWithinRoot", undefined, "path is not a regular file under root"],
   ] as const)("reports %s failures with errno %s", async (route, code, message) => {
-    const rootDir = await tempDirs.make("o-pinned-write-errno-");
+    const rootDir = await tempDirs.make("aurotrone-pinned-write-errno-");
     const cause = Object.assign(new Error("filesystem failure"), { code });
     failPinnedWriteWith(cause);
     const error = await captureWriteError(() => writeRoutes[route](rootDir));
@@ -76,7 +76,7 @@ describe.skipIf(process.platform === "win32")("pinned write errno reporting", ()
   });
 
   it("preserves an already classified boundary error", async () => {
-    const rootDir = await tempDirs.make("o-pinned-write-classified-");
+    const rootDir = await tempDirs.make("aurotrone-pinned-write-classified-");
     const error = new FsSafeError("outside-workspace", "path is not a regular file under root", {
       cause: Object.assign(new Error("permission failure"), { code: "EACCES" }),
       details: { boundary: "classified" },

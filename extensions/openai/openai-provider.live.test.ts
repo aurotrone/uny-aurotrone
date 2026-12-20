@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { buildOpenAIProvider } from "./openai-provider.js";
 

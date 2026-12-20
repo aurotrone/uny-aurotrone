@@ -17,7 +17,7 @@ afterEach(() =>
 );
 
 async function writeCredentials(contents: string, filePath = "buzz.json") {
-  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-buzz-qa-"));
+  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-buzz-qa-"));
   tempDirs.push(repoRoot);
   await fs.mkdir(path.dirname(path.join(repoRoot, filePath)), { recursive: true });
   await fs.writeFile(path.join(repoRoot, filePath), contents, { mode: 0o600 });

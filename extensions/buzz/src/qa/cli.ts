@@ -4,7 +4,7 @@ import {
   runLiveTransportQaSuiteCommand,
   type LiveTransportQaCliRegistration,
   type LiveTransportQaCommandOptions,
-} from "o/plugin-sdk/qa-runner-runtime";
+} from "aurotrone/plugin-sdk/qa-runner-runtime";
 
 const DEFAULT_BUZZ_QA_SCENARIOS = ["channel-canary", "channel-mention-gating"] as const;
 

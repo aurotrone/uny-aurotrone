@@ -1,9 +1,9 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Synchronization
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatHistoryWindowResetTests {
     @Test @MainActor
@@ -139,7 +139,7 @@ struct ChatHistoryWindowResetTests {
     @MainActor
     private func withHistory(
         _ handler: @escaping NativeGatewayWebSocketFixture.RequestHandler,
-        perform: @MainActor (OChatViewModel) async throws -> Void) async throws
+        perform: @MainActor (AurotroneChatViewModel) async throws -> Void) async throws
     {
         let server = try await NativeGatewayWebSocketFixture.start(issuedDeviceTokens: [])
         defer { server.stop() }
@@ -157,7 +157,7 @@ struct ChatHistoryWindowResetTests {
                 onConnected: {},
                 onDisconnected: { _ in },
                 onInvoke: { BridgeInvokeResponse(id: $0.id, ok: true) })
-            let model = OChatViewModel(
+            let model = AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: IOSGatewayChatTransport(gateway: gateway))
             defer { model.detachTransport() }
@@ -170,7 +170,7 @@ struct ChatHistoryWindowResetTests {
     }
 
     @MainActor
-    private static func texts(_ model: OChatViewModel) -> [String] {
+    private static func texts(_ model: AurotroneChatViewModel) -> [String] {
         model.messages.flatMap { $0.content.compactMap(\.text) }
     }
 
@@ -185,7 +185,7 @@ struct ChatHistoryWindowResetTests {
             "messages": [[
                 "role": "assistant",
                 "content": [["type": "text", "text": text]],
-                "__o": ["id": text],
+                "__aurotrone": ["id": text],
             ]],
             "hasMore": cursor != nil,
         ]

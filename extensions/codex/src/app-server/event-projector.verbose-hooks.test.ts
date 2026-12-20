@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import * as compactionActivity from "./context-compaction-activity.js";
 import { createNativeCommandItem } from "./event-projector-command.test-support.js";
 import * as fixture from "./event-projector.compact.test-support.js";

@@ -14,7 +14,7 @@ import { tryBeginGatewayIndependentRootWorkAdmission } from "../../process/gatew
 import * as spawnDiagnostics from "../../process/spawn-diagnostics.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { bindDeviceWorkerAvailability } from "./device-provider.js";
 import { createNodeWorkerBundleTestNode } from "./node-worker-bundle.test-support.js";
 import { coordinateWorkerPlacementDispatch } from "./placement-dispatch-coordinator.js";
@@ -127,7 +127,7 @@ describe("placement recovery session admission with persisted placements", () =>
     return { root, ref, read: () => git(root, "for-each-ref", "--format=%(refname)", ref) };
   }
   const publishWorktree = (root: string, id: string, ownerId = `agent:main:${id}`) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         insertRegistryWorktreeInDatabase(db, { record: makeWorktreeRecord(root, id, { ownerId }) });
       },
@@ -559,7 +559,7 @@ describe("placement recovery session admission with persisted placements", () =>
         publish("unrelated");
         if (!sessionPublication) {
           targetReads = 0;
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               admitWorktreeRunLeaseInDatabase(db, {
                 worktreeId: "unrelated",

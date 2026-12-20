@@ -1,7 +1,7 @@
 import { parse } from "acorn";
 
 const FUNCTION_SOURCE_PATTERN = /^(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/;
-const EXPRESSION_RESULT_NAME = "__oEvaluateExpressionResult";
+const EXPRESSION_RESULT_NAME = "__aurotroneEvaluateExpressionResult";
 
 function canParseAsExpression(source: string): boolean {
   try {

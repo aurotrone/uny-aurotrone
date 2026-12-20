@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createConfigIO } from "../../config/io.js";
 import type { readDeferredPluginMigrationsAsync } from "../../infra/deferred-plugin-migrations.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import {
   consumeUpdatePostInstallDoctorResult,
   createDeferredConfiguredPluginRepairDoctorResult,
@@ -28,11 +28,11 @@ import {
 import type { CommandOptions } from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { removePreparedWorkerOwnershipColumns } from "../../state/o-state-schema-v17.test-support.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { removePreparedWorkerOwnershipColumns } from "../../state/aurotrone-state-schema-v17.test-support.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import {
@@ -118,7 +118,7 @@ import {
 } from "./update-command-fresh-doctor.js";
 
 const updateOptions = createChangedPostCoreUpdateOptions({
-  root: "/opt/o",
+  root: "/opt/aurotrone",
   timeoutMs: 5_000,
 });
 const pluginUpdate = updateOptions.pluginUpdate;
@@ -143,14 +143,14 @@ function runDoctor(
 }
 
 const doctorArgs = [
-  "/opt/o/dist/index.js",
+  "/opt/aurotrone/dist/index.js",
   "doctor",
   "--repair",
   "--non-interactive",
   "--no-workspace-suggestions",
   "--yes",
 ];
-const validateArgs = ["/opt/o/dist/index.js", "config", "validate", "--json"];
+const validateArgs = ["/opt/aurotrone/dist/index.js", "config", "validate", "--json"];
 
 const validConfigSnapshot = {
   exists: true,
@@ -184,7 +184,7 @@ async function useRealConfig() {
 
 afterEach(() => {
   restoreTempRoot();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -192,11 +192,11 @@ afterEach(() => {
 describe("post-plugin update readiness", () => {
   beforeEach(() => {
     const coordinator = vi
-      .spyOn(tempRoot, "resolvePreferredOTmpDir")
+      .spyOn(tempRoot, "resolvePreferredAurotroneTmpDir")
       .mockReturnValue(tempDirs.make("fresh-doctor-coordinator-"));
     restoreTempRoot = () => coordinator.mockRestore();
     mocks.readConfig.mockReset().mockResolvedValue(validConfigSnapshot);
-    mocks.resolveEntrypoint.mockReset().mockResolvedValue("/opt/o/dist/index.js");
+    mocks.resolveEntrypoint.mockReset().mockResolvedValue("/opt/aurotrone/dist/index.js");
     mocks.command.mockReset().mockResolvedValue(emptyOutput);
     mocks.cliHelp.mockReset();
     mocks.pendingMigrations.mockReset().mockResolvedValue([]);
@@ -278,7 +278,7 @@ describe("post-plugin update readiness", () => {
   it.each([false, true])(
     "runs an older updater's Doctor through the published CLI (served=%s)",
     async (served) => {
-      vi.stubGlobal(Symbol.for("o.updateCompat.olderUpdater") as never, served);
+      vi.stubGlobal(Symbol.for("aurotrone.updateCompat.olderUpdater") as never, served);
       const run = runDoctor({
         opts: { run: { runId: "old-run", env: {}, executorFence: { assertCurrent: vi.fn() } } },
         doctorCapabilities: { doctorConfigWrites: true, doctorRetirementOnly: true },
@@ -303,7 +303,7 @@ describe("post-plugin update readiness", () => {
       mocks.resolveEntrypoint.mockImplementationOnce(async () => {
         elapsedMs = expired ? 501 : 200;
         wallNow -= 90_000;
-        return "/opt/o/dist/index.js";
+        return "/opt/aurotrone/dist/index.js";
       });
       try {
         const run = runDoctor({
@@ -470,7 +470,7 @@ describe("post-plugin update readiness", () => {
       expect(mocks.runUtf8).toHaveBeenCalledExactlyOnceWith(
         [
           "/usr/bin/node",
-          "/opt/o/dist/index.js",
+          "/opt/aurotrone/dist/index.js",
           "doctor",
           "--lint",
           "--json",
@@ -510,8 +510,8 @@ describe("post-plugin update readiness", () => {
       const configured = agent === "configured";
       const agentsDir = path.join(stateDir, "agents");
       const databases = [
-        ...(shared ? [resolveOStateSqlitePath(process.env)] : []),
-        ...(agent ? [path.join(agentsDir, agent, "agent", "o-agent.sqlite")] : []),
+        ...(shared ? [resolveAurotroneStateSqlitePath(process.env)] : []),
+        ...(agent ? [path.join(agentsDir, agent, "agent", "aurotrone-agent.sqlite")] : []),
       ];
       const bytes = ((configured ? 2 : 1) * 1024 ** 3) / databases.length;
       for (const databasePath of databases) {
@@ -820,13 +820,13 @@ describe("post-plugin update readiness", () => {
   });
 
   it("preserves the older target database when reading post-update config context", async () => {
-    const stateDir = tempDirs.make("o-post-update-target-schema-");
+    const stateDir = tempDirs.make("aurotrone-post-update-target-schema-");
     const configPath = path.join(stateDir, "aurotrone.json");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
     writeFixtureJsonSync(configPath, { gateway: { mode: "local" } });
-    const filename = openOStateDatabase({ env: process.env }).path;
-    closeOStateDatabaseForTest();
+    const filename = openAurotroneStateDatabase({ env: process.env }).path;
+    closeAurotroneStateDatabaseForTest();
     const db = new DatabaseSync(filename);
     try {
       removePreparedWorkerOwnershipColumns(db);
@@ -961,7 +961,7 @@ describe("post-plugin update readiness", () => {
         expect(reason).toContain("Could not load readiness plugin");
         expect(reason).toContain("token=<redacted>");
         expect(reason).not.toContain("fixture-secret");
-        expect(reason).not.toContain("/opt/o/dist/index.js");
+        expect(reason).not.toContain("/opt/aurotrone/dist/index.js");
         expect(reason?.length).toBeLessThan(700);
         expect(result.doctorLint?.stderrTail).toContain("token=<redacted>");
         expect(result.doctorLint?.stderrTail).not.toContain("fixture-secret");

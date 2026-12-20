@@ -28,7 +28,7 @@ const history = [user("earlier", "writer", 1), user("active", "reader", 2)];
 const pending = pendingText("Peer follow-up", 30, {
   id: "pending-peer",
   runId: "peer",
-  message: { __o: { id: "pending:pending-peer", ...person("writer") } },
+  message: { __aurotrone: { id: "pending:pending-peer", ...person("writer") } },
 });
 const staleInput = () => ({
   ...pending,

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createPluginRuntimeMock } from "../src/plugin-sdk/test-helpers/plugin-runtime-mock.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 beforeEach(() => vi.resetModules());
 
@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 it("matches a cold SQLite current-message binding through the registered iMessage adapter", async () => {
-  await withOTestState({ label: "imessage-alias-worker" }, async (state) => {
+  await withAurotroneTestState({ label: "imessage-alias-worker" }, async (state) => {
     const { createPluginStateRuntimeStores, createPluginStateSyncKeyedStore } =
       await import("../src/plugin-state/plugin-state-store.js");
     const seedStore = (namespace: string, maxEntries: number) =>

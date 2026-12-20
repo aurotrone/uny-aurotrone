@@ -37,7 +37,7 @@ const assistantMarkdown = [
   "[Reference](https://example.com/copy-reference)",
   "- [ ] Keep this item unchecked",
 ].join("\n\n");
-const fileUrl = "/__o__/assistant-media?source=notes.txt&mediaTicket=copy-proof";
+const fileUrl = "/__aurotrone__/assistant-media?source=notes.txt&mediaTicket=copy-proof";
 const imageData =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=";
 const videoUrl = `data:video/mp4;base64,${readFileSync(
@@ -48,7 +48,7 @@ const message = (role: string, id: string, seq: number, content: unknown[]) => (
   role,
   content,
   timestamp: 1_700_000_000_000 + (seq - 1) * 1000,
-  __o: { id, seq },
+  __aurotrone: { id, seq },
 });
 const attachment = (kind: string, label: string, mimeType: string, url: string) => ({
   type: "attachment",
@@ -83,8 +83,8 @@ suite.define(() => {
       await gateway.setHistoryMessages([original, note]);
       await gateway.emitGatewayEvent("session.message", {
         sessionKey,
-        messageId: note["__o"].id,
-        messageSeq: note["__o"].seq,
+        messageId: note["__aurotrone"].id,
+        messageSeq: note["__aurotrone"].seq,
         message: note,
       });
       await page.getByText("One more note.", { exact: true }).waitFor({ state: "attached" });

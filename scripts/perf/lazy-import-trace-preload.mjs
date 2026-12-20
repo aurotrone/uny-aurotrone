@@ -10,7 +10,7 @@ if (!directory) {
 }
 mkdirSync(directory, { recursive: true });
 const events = [];
-const key = Symbol.for("o.lazy-import-trace");
+const key = Symbol.for("aurotrone.lazy-import-trace");
 const trace = {
   phase: "startup",
   events,
@@ -37,7 +37,7 @@ const trace = {
   },
 };
 globalThis[key] = trace;
-const access = 'globalThis[Symbol.for("o.lazy-import-trace")]';
+const access = 'globalThis[Symbol.for("aurotrone.lazy-import-trace")]';
 function featureFor(specifier) {
   if (specifier.includes("mcp-transport-config")) {
     return undefined;

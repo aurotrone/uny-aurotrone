@@ -17,7 +17,7 @@ import { encodeWindowsLauncherScript } from "../infra/windows-launcher-encoding.
 import * as probeHosts from "./gateway-service-probe-hosts.js";
 import {
   findExtraGatewayServices,
-  listManagedOGatewayServices,
+  listManagedAurotroneGatewayServices,
   renderGatewayServiceCleanupHints,
 } from "./inspect.js";
 import { discoverManagedGatewayBindings } from "./managed-gateway-bindings.js";
@@ -43,8 +43,8 @@ beforeEach(async () => {
   vi.mocked(spawnSync).mockReset();
   root = await fs.mkdtemp(
     nativePlatform === "win32"
-      ? path.join(os.tmpdir(), "o-startup-")
-      : "\\\\o-startup-",
+      ? path.join(os.tmpdir(), "aurotrone-startup-")
+      : "\\\\aurotrone-startup-",
   );
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
 });
@@ -83,7 +83,7 @@ async function startup(
       `set "AUROTRONE_WINDOWS_TASK_NAME=${taskName}"`,
       `set "AUROTRONE_PROFILE=${taskName === "Aurotrone Gateway" ? "default" : "rescue"}"`,
       `set "AUROTRONE_STATE_DIR=${path.dirname(scriptPath)}"`,
-      `"C:/Node/node.exe" "C:/Applications/o/dist/index.js"${argvProfile ? ` --profile ${argvProfile}` : ""} gateway --port 19789 < NUL`,
+      `"C:/Node/node.exe" "C:/Applications/aurotrone/dist/index.js"${argvProfile ? ` --profile ${argvProfile}` : ""} gateway --port 19789 < NUL`,
       "",
     ].join("\r\n"),
   );
@@ -103,7 +103,7 @@ async function startup(
 }
 
 const gatewayCommand =
-  '"C:/Node/node.exe" "C:/Applications/o/dist/index.js" gateway --port 19789';
+  '"C:/Node/node.exe" "C:/Applications/aurotrone/dist/index.js" gateway --port 19789';
 const processSnapshot = (CommandLine = gatewayCommand, ProcessId = 4242) => ({
   ProcessId,
   CommandLine,
@@ -189,7 +189,7 @@ describe("Startup entries", () => {
         throw new Error("Task Scheduler must not inspect a Startup file target");
       });
       const foreignCommand =
-        '"C:/Node/node.exe" "C:/Other/o/dist/index.js" gateway --port 19789';
+        '"C:/Node/node.exe" "C:/Other/aurotrone/dist/index.js" gateway --port 19789';
       vi.spyOn(taskProcesses, "readWindowsProcessSnapshot").mockReturnValue([
         processKind === "matching" ? processSnapshot() : processSnapshot(foreignCommand, 4343),
       ]);
@@ -433,7 +433,7 @@ const registeredScript = (taskName: string) =>
     'set "AUROTRONE_PROFILE=rescue"',
     'set "AUROTRONE_SERVICE_MARKER=aurotrone"',
     'set "AUROTRONE_SERVICE_KIND=gateway"',
-    '"C:\\Node\\node.exe" "C:\\OtherInstall\\o.mjs" gateway run < NUL',
+    '"C:\\Node\\node.exe" "C:\\OtherInstall\\aurotrone.mjs" gateway run < NUL',
   ].join("\r\n");
 
 it.each(["foreign launcher", "wrapped gateway", "runtime version"])(
@@ -445,7 +445,7 @@ it.each(["foreign launcher", "wrapped gateway", "runtime version"])(
       ? "\\Aurotrone Helper (non-gateway)"
       : "\\Microsoft\\Windows\\Hotpatch\\Monitoring";
     const first = version
-      ? "C:\\o-schtasks\\non-gateway\\non-gateway.cmd"
+      ? "C:\\aurotrone-schtasks\\non-gateway\\non-gateway.cmd"
       : "C:\\fixtures\\maintenance.cmd";
     const gateway = "C:\\fixtures\\assistant.bat";
     const task = { ...taskSnapshot(taskName, first), state: version ? 1 : 4 };
@@ -458,7 +458,7 @@ it.each(["foreign launcher", "wrapped gateway", "runtime version"])(
     vi.spyOn(fs, "readFile").mockImplementation(async (pathname) => {
       if (pathname === gateway && wrapped) {
         return Buffer.from(
-          '@echo off\r\n"C:\\Node\\node.exe" "C:\\Aurotrone\\o.mjs" --profile rescue gateway run\r\n',
+          '@echo off\r\n"C:\\Node\\node.exe" "C:\\Aurotrone\\aurotrone.mjs" --profile rescue gateway run\r\n',
         );
       }
       if (pathname !== first) {
@@ -473,7 +473,7 @@ it.each(["foreign launcher", "wrapped gateway", "runtime version"])(
     const env = { ...account, APPDATA: tempDirs.make("task-startup-") };
     const inventory = version
       ? await findExtraGatewayServices(env, { deep: true })
-      : await listManagedOGatewayServices(env);
+      : await listManagedAurotroneGatewayServices(env);
     expect(inventory).toEqual({
       services: [],
       errors: wrapped
@@ -494,7 +494,7 @@ it.each(["runtime argv", "launcher metadata"])(
     const taskName = "\\Services\\Recovery";
     const scriptPath = "C:\\Services\\Recovery\\gateway.cmd";
     const argv =
-      "C:\\Node\\node.exe --import bootstrap.mjs C:\\Aurotrone\\o.mjs --profile=rescue gateway".split(
+      "C:\\Node\\node.exe --import bootstrap.mjs C:\\Aurotrone\\aurotrone.mjs --profile=rescue gateway".split(
         " ",
       );
     const launcher = source === "launcher metadata";
@@ -666,13 +666,13 @@ it.each(["launcher", "missing launcher metadata"])(
 describe("inventory projections", () => {
   let nativeEnv: { APPDATA: string };
   beforeEach(() => {
-    nativeEnv = { APPDATA: tempDirs.make("o-windows-inventory-") };
+    nativeEnv = { APPDATA: tempDirs.make("aurotrone-windows-inventory-") };
     vi.spyOn(taskProbe, "listScheduledTasks").mockReturnValue([]);
     vi.spyOn(taskLayout, "readScheduledTaskCommand").mockReset();
   });
   const task = (
     name: string,
-    executable: string | ReturnType<typeof action>[] = "C:\\Aurotrone\\o.exe",
+    executable: string | ReturnType<typeof action>[] = "C:\\Aurotrone\\aurotrone.exe",
     args = "gateway run",
   ) => ({ ...taskSnapshot(name, executable, args), state: null });
   const expectedService = (label: string, legacy = false) =>
@@ -700,7 +700,7 @@ describe("inventory projections", () => {
         "--gateway-url http://127.0.0.1:18789",
       ),
       task("\\Aurotrone CrossAction", [
-        action("C:\\Aurotrone\\o.exe", "node run"),
+        action("C:\\Aurotrone\\aurotrone.exe", "node run"),
         action("C:\\tools\\helper.exe", "gateway run"),
       ]),
       task("\\Custom Service", "C:\\fixtures\\service.cmd", ""),
@@ -720,7 +720,7 @@ describe("inventory projections", () => {
     ]);
     expect(renderGatewayServiceCleanupHints(result.services).join("\n")).not.toContain("Monitor");
     expect(renderGatewayServiceCleanupHints(result.services).join("\n")).not.toContain("/Delete");
-    const managed = await listManagedOGatewayServices(nativeEnv);
+    const managed = await listManagedAurotroneGatewayServices(nativeEnv);
     expect(managed.errors).toEqual([]);
     expect(managed.services.map((service) => service.label)).toEqual([
       "\\Aurotrone Gateway",
@@ -757,7 +757,7 @@ describe("inventory projections", () => {
       [
         task("\\Mixed Assistant", [
           action("C:\\aurotrone\\aurotrone.exe", "run"),
-          action("C:\\Aurotrone\\o.exe", "gateway run"),
+          action("C:\\Aurotrone\\aurotrone.exe", "gateway run"),
         ]),
       ],
       undefined,
@@ -772,7 +772,7 @@ describe("inventory projections", () => {
     const env = { ...nativeEnv, AUROTRONE_WINDOWS_TASK_NAME: selected };
     const result = selected
       ? await findExtraGatewayServices(env, { deep: true })
-      : await listManagedOGatewayServices(env);
+      : await listManagedAurotroneGatewayServices(env);
     expect(result).toEqual({
       services: [],
       errors: tasks.map(({ taskPath: source }) => ({
@@ -784,19 +784,19 @@ describe("inventory projections", () => {
     });
     expect(renderGatewayServiceCleanupHints(result.services)).toEqual([]);
     if (selected) {
-      expect(await listManagedOGatewayServices(env)).toEqual(result);
+      expect(await listManagedAurotroneGatewayServices(env)).toEqual(result);
     }
   });
 
   it("reports a recovery task only when its launcher file is gone", async () => {
     const missing =
-      "C:\\WindowsApps\\OFoundation.OGateway_example\\o-gateway-recovery.exe";
+      "C:\\WindowsApps\\AurotroneFoundation.AurotroneGateway_example\\aurotrone-gateway-recovery.exe";
     const present = path.join(
-      tempDirs.make("o-recovery-present-"),
-      "o-gateway-recovery.exe",
+      tempDirs.make("aurotrone-recovery-present-"),
+      "aurotrone-gateway-recovery.exe",
     );
     await fs.writeFile(present, "");
-    const orphan = "\\Aurotrone Gateway OFoundation.OGateway_example";
+    const orphan = "\\Aurotrone Gateway AurotroneFoundation.AurotroneGateway_example";
     vi.mocked(taskProbe.listScheduledTasks).mockReturnValue([
       task("\\Aurotrone Gateway"),
       task(orphan, `"${missing}"`, ""),
@@ -818,15 +818,15 @@ describe("inventory projections", () => {
     expect(renderGatewayServiceCleanupHints(result.services)).toEqual([
       `schtasks /Query /TN "${orphan}" /V /FO LIST`,
     ]);
-    const managed = await listManagedOGatewayServices(nativeEnv);
+    const managed = await listManagedAurotroneGatewayServices(nativeEnv);
     expect(managed.errors).toEqual([]);
     expect(managed.services.map((service) => service.label)).toEqual(["\\Aurotrone Gateway"]);
   });
 
   it("reports a mixed-action recovery task with its missing launcher", async () => {
     const missing =
-      "C:\\WindowsApps\\OFoundation.OGateway_example\\o-gateway-recovery.exe";
-    const label = "\\Aurotrone Gateway OFoundation.OGateway_example";
+      "C:\\WindowsApps\\AurotroneFoundation.AurotroneGateway_example\\aurotrone-gateway-recovery.exe";
+    const label = "\\Aurotrone Gateway AurotroneFoundation.AurotroneGateway_example";
     vi.mocked(taskProbe.listScheduledTasks).mockReturnValue([
       task(label, [action(missing, ""), action("C:\\Tools\\backup.exe", "")]),
     ]);
@@ -847,8 +847,8 @@ describe("inventory projections", () => {
 
   it("reports an unreadable recovery launcher as an inspection error", async () => {
     const launcher =
-      "C:\\WindowsApps\\OFoundation.OGateway_example\\o-gateway-recovery.exe";
-    const label = "\\Aurotrone Gateway OFoundation.OGateway_unreadable";
+      "C:\\WindowsApps\\AurotroneFoundation.AurotroneGateway_example\\aurotrone-gateway-recovery.exe";
+    const label = "\\Aurotrone Gateway AurotroneFoundation.AurotroneGateway_unreadable";
     vi.spyOn(fs, "access").mockRejectedValue(
       Object.assign(new Error("denied"), { code: "EACCES" }),
     );
@@ -861,12 +861,12 @@ describe("inventory projections", () => {
   });
 
   it.each([
-    "o-gateway-recovery.exe",
-    ".\\o-gateway-recovery.exe",
-    "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\OFoundation.OGateway_example\\o-gateway-recovery.exe",
-    "%TEMP%\\o-gateway-recovery.exe",
-    "%LOCALAPPDATA%\\..\\o-gateway-recovery.exe",
-    "\\\\server\\share\\o-gateway-recovery.exe",
+    "aurotrone-gateway-recovery.exe",
+    ".\\aurotrone-gateway-recovery.exe",
+    "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\AurotroneFoundation.AurotroneGateway_example\\aurotrone-gateway-recovery.exe",
+    "%TEMP%\\aurotrone-gateway-recovery.exe",
+    "%LOCALAPPDATA%\\..\\aurotrone-gateway-recovery.exe",
+    "\\\\server\\share\\aurotrone-gateway-recovery.exe",
   ])("reports %s as unresolved instead of missing", async (launcher) => {
     const label = "\\Aurotrone Gateway Recovery Unresolved";
     const access = vi
@@ -893,7 +893,7 @@ describe("inventory projections", () => {
 
   it("ignores a recovery filename outside the supported alias names", async () => {
     const launcher =
-      "C:\\WindowsApps\\OFoundation.OGateway_example\\o-gateway-recovery-this-name-is-too-long.exe";
+      "C:\\WindowsApps\\AurotroneFoundation.AurotroneGateway_example\\aurotrone-gateway-recovery-this-name-is-too-long.exe";
     const access = vi.spyOn(fs, "access");
     vi.mocked(taskProbe.listScheduledTasks).mockReturnValue([
       task("\\Aurotrone Gateway Recovery Other", launcher, ""),
@@ -909,7 +909,7 @@ describe("inventory projections", () => {
   it("finishes recovery inventory when the launcher probe never settles", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
     const launcher =
-      "C:\\WindowsApps\\OFoundation.OGateway_example\\o-gateway-recovery.exe";
+      "C:\\WindowsApps\\AurotroneFoundation.AurotroneGateway_example\\aurotrone-gateway-recovery.exe";
     const label = "\\Aurotrone Gateway Recovery Slow";
     vi.spyOn(fs, "access").mockImplementation(() => new Promise(() => {}));
     vi.mocked(taskProbe.listScheduledTasks).mockReturnValue([task(label, launcher, "")]);

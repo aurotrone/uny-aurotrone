@@ -1,13 +1,13 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatSessionTypingTests: XCTestCase {
-    private func model(multiplePeople: Bool = true) -> OChatViewModel {
-        let model = OChatViewModel(
+    private func model(multiplePeople: Bool = true) -> AurotroneChatViewModel {
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:a",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         model.sessionId = "s-1"
@@ -20,13 +20,13 @@ final class ChatSessionTypingTests: XCTestCase {
     private func event(
         _ actor: String,
         typing: Bool = true,
-        session: String = "s-1") throws -> OChatTransportEvent
+        session: String = "s-1") throws -> AurotroneChatTransportEvent
     {
         let wire = #"{"type":"event","event":"session.typing","payload":{"sessionKey":"agent:main:a","#
             + #""sessionId":"\#(session)","agentId":"main","actor":{"type":"profile","id":"\#(actor)","#
             + #""label":"\#(actor)"},"typing":\#(typing),"ts":1}}"#
         let frame = try JSONDecoder().decode(EventFrame.self, from: Data(wire.utf8))
-        return try XCTUnwrap(OChatGatewayPayloadCodec.event(from: frame))
+        return try XCTUnwrap(AurotroneChatGatewayPayloadCodec.event(from: frame))
     }
 
     func testOtherPeopleTypingShowInTheOrderTheyStarted() throws {
@@ -61,11 +61,11 @@ final class ChatSessionTypingTests: XCTestCase {
     }
 
     func testTheTypingSignalNeverCarriesTheDraft() {
-        let request = OChatViewModel.typingRequest(
+        let request = AurotroneChatViewModel.typingRequest(
             sessionKey: "agent:main:a", agentID: "main", sessionID: "s-1", typing: true)
         XCTAssertEqual(request.method, "session.typing")
         XCTAssertEqual(Set(request.params.keys), ["sessionKey", "sessionId", "typing"])
-        let bare = OChatViewModel.typingRequest(
+        let bare = AurotroneChatViewModel.typingRequest(
             sessionKey: "global",
             agentID: "ops",
             sessionID: "s-1",

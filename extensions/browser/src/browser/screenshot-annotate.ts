@@ -1,5 +1,5 @@
-const ANNOTATION_OVERLAY_ATTR = "data-o-labels";
-const ANNOTATION_OVERLAY_ROOT_ID = "__o-annotations__";
+const ANNOTATION_OVERLAY_ATTR = "data-aurotrone-labels";
+const ANNOTATION_OVERLAY_ROOT_ID = "__aurotrone-annotations__";
 export const ANNOTATION_MAX_LABELS_DEFAULT = 150;
 
 export type CoordinateSpace = "viewport" | "fullpage" | "element";

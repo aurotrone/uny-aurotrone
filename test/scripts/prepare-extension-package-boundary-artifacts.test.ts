@@ -112,7 +112,7 @@ function waitForReady<T>(
 }
 
 function createPreparationCli(workload = "", preparationCheckpoint = "") {
-  const root = fs.realpathSync.native(createTempDir("o-preparation-cli-"));
+  const root = fs.realpathSync.native(createTempDir("aurotrone-preparation-cli-"));
   const write = (relative: string, content: string | object) =>
     writeNativeFixtureFile(
       root,
@@ -265,7 +265,7 @@ describe("prepare-extension-package-boundary-artifacts", () => {
           ? createVitestResourceOwner(createTempDir("boundary-cleanup-owner-"))
           : undefined;
       const driverFixture = retainedOwner ? createFixtureLifetime(retainedOwner.root) : fixture;
-      const rootDir = driverFixture.createTempDir("o-boundary-abort-drain-");
+      const rootDir = driverFixture.createTempDir("aurotrone-boundary-abort-drain-");
       let descendantPid = 0;
       let command: ReturnType<typeof runNodeStepsInParallel> | undefined;
       let outcome: Promise<unknown> | undefined;
@@ -411,7 +411,7 @@ describe("prepare-extension-package-boundary-artifacts", () => {
     { reason: "timeout", launch: "execFileSync" },
   ])("joins stubborn prep descendants: %j", ({ reason, launch }, { signal }) =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-boundary-timeout-group-");
+      const rootDir = createTempDir("aurotrone-boundary-timeout-group-");
       const descendantPidPath = path.join(rootDir, "descendant.pid");
       const failPath = path.join(rootDir, "fail");
       const ready = observeFixtureLine("ready");
@@ -609,7 +609,7 @@ if (!fs.existsSync("retry")) {
     "rejects and joins descendants left behind by a successful step",
     ({ signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("o-boundary-unjoined-");
+        const rootDir = createTempDir("aurotrone-boundary-unjoined-");
         const pidFile = path.join(rootDir, "descendant.pid");
         const leafScript = `
 const fs = require("node:fs");
@@ -644,7 +644,7 @@ child.once("message", () => process.exit(0));
 
   it.for(["sibling", "command"] as const)("does not admit work after %s cancellation", (origin) =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-boundary-canceled-");
+      const rootDir = createTempDir("aurotrone-boundary-canceled-");
       const startedPath = path.join(rootDir, "started");
       const abortController = new AbortController();
       abortController.abort();
@@ -664,7 +664,7 @@ child.once("message", () => process.exit(0));
     "keeps %s cancellation a failure when the child handles SIGTERM with exit zero",
     (origin, { signal }) =>
       fixture.run(async () => {
-        const rootDir = createTempDir("o-boundary-canceled-zero-");
+        const rootDir = createTempDir("aurotrone-boundary-canceled-zero-");
         const readyPath = path.join(rootDir, "ready");
         const stoppedPath = path.join(rootDir, "stopped");
         const abortController = new AbortController();
@@ -704,7 +704,7 @@ child.once("message", () => process.exit(0));
 
   it("releases artifact ownership after a failed native compiler and permits retry", () =>
     fixture.run(async () => {
-      const root = createTempDir("o-boundary-failed-compiler-");
+      const root = createTempDir("aurotrone-boundary-failed-compiler-");
       fs.mkdirSync(path.join(root, ".git"));
       const bin = resolveInstalledNativeCompiler();
       await expect(
@@ -720,7 +720,7 @@ child.once("message", () => process.exit(0));
 
   it("runs boundary prep steps serially for local checks", () =>
     fixture.run(async () => {
-      const rootDir = createTempDir("o-boundary-serial-");
+      const rootDir = createTempDir("aurotrone-boundary-serial-");
       const logPath = path.join(rootDir, "steps.log");
       const appendScript = (label: string) =>
         `const fs=require("node:fs");` +

@@ -1,6 +1,6 @@
 import { format } from "node:util";
-import type { RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 
 type LogLevel = "debug" | "info" | "warn" | "error";

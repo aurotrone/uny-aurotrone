@@ -71,7 +71,7 @@ function prepareTranscriptIndexSchema(schema: SqliteTempTrackingSchema): {
   const pendingIndex = `${index} ON ${pending}(state, session_id)`;
   const triggers = schema.observedTables.flatMap((table) =>
     (["INSERT", "UPDATE", "DELETE"] as const).map((operation) => {
-      const name = `o_${table}_projection_${operation.toLowerCase()}`;
+      const name = `aurotrone_${table}_projection_${operation.toLowerCase()}`;
       const sources =
         operation === "UPDATE" ? ["OLD", "NEW"] : [operation === "DELETE" ? "OLD" : "NEW"];
       return {

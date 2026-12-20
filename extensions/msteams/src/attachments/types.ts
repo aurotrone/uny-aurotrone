@@ -16,7 +16,7 @@ export type MSTeamsAccessTokenProvider = {
 export type MSTeamsInboundMedia = {
   path?: string;
   contentType?: string;
-  kind: Extract<import("o/plugin-sdk/media-runtime").MediaKind, "image" | "document">;
+  kind: Extract<import("aurotrone/plugin-sdk/media-runtime").MediaKind, "image" | "document">;
   sourceId?: string;
 };
 

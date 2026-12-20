@@ -3,9 +3,9 @@ import path from "node:path";
 import { runManagedCommand } from "../../../../scripts/lib/managed-child-process.mts";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { waitFor } from "./cloud-worker-midturn-loss-fixture.js";
 import type { SkillLibraryWireClient } from "./skill-library-wire-fixture.js";
 
@@ -19,9 +19,9 @@ type ListedNode = {
 };
 
 export async function prepareSkillLibraryNodeProcess(
-  gateway: Pick<OTestInstance, "port" | "gatewayToken">,
+  gateway: Pick<AurotroneTestInstance, "port" | "gatewayToken">,
 ) {
-  const node = await createOTestInstance({
+  const node = await createAurotroneTestInstance({
     name: "skill-library-node",
     env: {
       AUROTRONE_GATEWAY_TOKEN: undefined,

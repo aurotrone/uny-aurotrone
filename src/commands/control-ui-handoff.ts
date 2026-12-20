@@ -3,7 +3,7 @@ import { normalizeTlsFingerprint } from "../../packages/gateway-client/src/clien
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveGatewayPort } from "../config/config.js";
 import type { GatewayTlsConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayInteractiveSurfaceAuth } from "../gateway/auth-surface-resolution.js";
 import {
   CONTROL_UI_BOOTSTRAP_PROFILE_FRAGMENT_PARAM,
@@ -27,7 +27,7 @@ const CONTROL_UI_DOCUMENT_ERROR_MAX_BYTES = 2_048;
 const CONTROL_UI_DOCUMENT_TRANSIENT_RETRY_DELAY_MS = 500;
 
 export async function resolveControlUiHandoffTarget(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const { config, env } = params;

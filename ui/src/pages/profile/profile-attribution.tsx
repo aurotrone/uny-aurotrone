@@ -86,7 +86,7 @@ export function ProfileAttribution(props: {
                 {t("profilePage.identity.prAttributionShort")}{" "}
                 <a
                   class="identity-attribution-link"
-                  href="https://o.ai"
+                  href="https://aurotrone.ai"
                   target={EXTERNAL_LINK_TARGET}
                   rel={buildExternalLinkRel()}
                 >

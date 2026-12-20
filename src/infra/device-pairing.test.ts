@@ -55,7 +55,7 @@ const nodeIdentity = { deviceId: "node-1", publicKey: "public-key-node-1", role:
 const browserIdentity = {
   deviceId: "browser-device-1",
   publicKey: "public-key-browser-1",
-  clientId: "o-control-ui",
+  clientId: "aurotrone-control-ui",
   clientMode: "webchat",
 };
 
@@ -101,7 +101,7 @@ function registerPush(nodeId: string) {
     nodeId,
     transport: "direct",
     token: "ABCD1234ABCD1234ABCD1234ABCD1234",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "sandbox",
     baseDir,
   });
@@ -148,7 +148,7 @@ function mutatePendingRequest(
   persistDevicePairingStoreState(state, baseDir, "pending");
 }
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-device-pairing-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-device-pairing-" });
 let baseDir = "";
 
 describe("device pairing tokens", () => {
@@ -810,7 +810,7 @@ describe("device pairing tokens", () => {
     await pairDevice(["operator.read"]);
     await updatePairedDeviceMetadata(
       "device-1",
-      { clientId: "o-control-ui", clientMode: "webchat" },
+      { clientId: "aurotrone-control-ui", clientMode: "webchat" },
       baseDir,
     );
     await registerPush("device-1");

@@ -38,7 +38,7 @@ export function createColdLoadEventStream(input: ColdLoadProbeInput) {
         window.setTimeout(
           () => {
             queued--;
-            Reflect.get(window, "oControlUiE2eGateway").emit(
+            Reflect.get(window, "aurotroneControlUiE2eGateway").emit(
               item.event,
               payloadWithIdentity(item.payload),
             );
@@ -50,7 +50,7 @@ export function createColdLoadEventStream(input: ColdLoadProbeInput) {
     },
     startLive(startedAt: number) {
       const history = input.liveHistory;
-      const gateway = Reflect.get(window, "oControlUiE2eGateway");
+      const gateway = Reflect.get(window, "aurotroneControlUiE2eGateway");
       if (history) {
         gateway.setRequestHandler(
           "chat.history",

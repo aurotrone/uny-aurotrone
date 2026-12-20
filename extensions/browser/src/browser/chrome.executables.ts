@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { executableFileExistsSync as isExecutable } from "o/plugin-sdk/path-existence-runtime";
-import { pathExistsSync as exists } from "o/plugin-sdk/security-runtime";
+import { executableFileExistsSync as isExecutable } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { pathExistsSync as exists } from "aurotrone/plugin-sdk/security-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { execBrowserProbe, WINDOWS_VERSION_DIR_RE } from "./chrome.executable-probe.js";
 import type { BrowserExecutable } from "./chrome.executable-types.js";
 import { findPlaywrightChromiumExecutable } from "./chrome.playwright-cache.js";

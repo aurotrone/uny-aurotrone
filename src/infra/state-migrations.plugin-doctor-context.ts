@@ -23,7 +23,7 @@ import {
   dedupeSessionStoreTargetsBySqliteTarget,
   type SessionStoreTarget as DoctorSessionStoreTarget,
 } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pluginStatePublication } from "../plugin-state/plugin-state-publication.js";
 import { runWriteTransaction } from "../plugin-state/plugin-state-store.database.js";
 import {
@@ -50,7 +50,7 @@ import type {
   PluginDoctorStateMigrationContext,
 } from "../plugins/doctor-contract-module.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   readDeferredPluginSessionImport,
   resolveVerifiedSessionSource,
@@ -72,7 +72,7 @@ type SessionSourceEvidence = { imported: boolean; sessionIds: ReadonlySet<string
 function hasUnimportedSessionIdentity(params: {
   agentId: string;
   sessionId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   cache: Map<string, SessionSourceEvidence>;
 }): boolean {
@@ -159,7 +159,7 @@ function hasUnimportedSessionIdentity(params: {
 
 function resolveDoctorSessionIdentityEvidence(params: {
   cache: SessionStoreTargetsReadCache;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   requests: readonly { agentId: string; sessionId: string }[];
   targetsByAgent: Map<string, readonly DoctorSessionStoreTarget[] | null>;
@@ -325,7 +325,7 @@ async function repairPluginStateEntriesForDoctor(params: {
     return { changes: [], warnings: [] };
   }
   authority.assertCurrent();
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const identity = readDatabasePathIdentitySync(databasePath);
   const assertCurrent = () => {
     authority.assertCurrent();
@@ -394,7 +394,7 @@ async function repairPluginStateEntriesForDoctor(params: {
 export function createPluginDoctorStateMigrationContext(params: {
   pluginId: string;
   env: NodeJS.ProcessEnv;
-  config: OConfig;
+  config: AurotroneConfig;
   repairAuthority?: PluginDoctorRepairAuthority;
   trustedForDurableStores?: boolean;
   channelIngress?: PluginDoctorChannelIngressAccessOptions;

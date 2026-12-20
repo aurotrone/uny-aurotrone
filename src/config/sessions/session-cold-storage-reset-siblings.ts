@@ -12,11 +12,11 @@ import { PostgresSyncConnection } from "../../infra/postgres-sync/connection.js"
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { openSqliteReadOnlyDatabase } from "../../infra/sqlite-snapshot-source.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { registerOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { listORegisteredAgentDatabases } from "../../state/o-agent-db-registry-listing.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { createOAgentDatabasePathMatcher } from "../../state/o-agent-db.paths.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { registerAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { listAurotroneRegisteredAgentDatabases } from "../../state/aurotrone-agent-db-registry-listing.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../../state/aurotrone-agent-db.paths.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { resolveSessionArtifactDirectory } from "./paths.js";
 import {
   SESSION_PURGE_COLD_FILES_SCOPE,
@@ -43,7 +43,7 @@ export function findSiblingColdFiles(
     path.basename(directory) === "sessions"
       ? [directory, path.join(path.dirname(directory), "agent")]
       : [directory];
-  const sameFile = createOAgentDatabasePathMatcher();
+  const sameFile = createAurotroneAgentDatabasePathMatcher();
   const wanted = sqliteStringSet(names);
   function collect(db: EngineConnection, postgres?: { storeId: string; namespace: string }) {
     if (!tableExists(db, "session_transcript_cold_archives")) {
@@ -82,7 +82,7 @@ export function findSiblingColdFiles(
         ).rows,
       );
     }
-    registerOAgentDatabaseIdentity(db);
+    registerAurotroneAgentDatabaseIdentity(db);
     keep(
       executeSqliteQuerySync(
         db,
@@ -113,7 +113,7 @@ export function findSiblingColdFiles(
   const coldDirectory = path.join(directory, "cold");
   for (const sibling of [
     ...(stores.configured ?? []),
-    ...listORegisteredAgentDatabases().map((store) => store.path),
+    ...listAurotroneRegisteredAgentDatabases().map((store) => store.path),
   ]) {
     if (sameFile(path.join(resolveSessionArtifactDirectory(sibling), "cold"), coldDirectory)) {
       candidates.add(sibling);
@@ -150,11 +150,11 @@ export function findSiblingColdFiles(
       try {
         runSqliteReadSnapshotSync(pg, () => {
           const k = getNodeSqliteKysely<{
-            o_schema_meta: { store: string; store_id: string };
+            aurotrone_schema_meta: { store: string; store_id: string };
           }>(pg);
           const meta = executeSqliteQuerySync(
             pg,
-            k.selectFrom("o_schema_meta").select(["store", "store_id"]),
+            k.selectFrom("aurotrone_schema_meta").select(["store", "store_id"]),
           ).rows;
           if (meta.length !== 1 || meta[0]?.store_id !== engine.storeId) {
             throw new Error("PostgreSQL anchor does not match its store metadata");

@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatPendingToolCall
-import ai.o.app.chat.ChatToolActivity
-import ai.o.app.chat.unwrapToolCallForDisplay
+import ai.aurotrone.app.chat.ChatPendingToolCall
+import ai.aurotrone.app.chat.ChatToolActivity
+import ai.aurotrone.app.chat.unwrapToolCallForDisplay
 
 /** A presentation-only bridge: history remains the owner of output and reconnect recovery. */
 internal class LiveToolActivityBridge {

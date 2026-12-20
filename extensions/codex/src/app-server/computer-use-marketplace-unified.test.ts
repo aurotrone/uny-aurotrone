@@ -37,7 +37,7 @@ describe("managed unified Computer Use marketplace", () => {
   };
 
   async function fixture(commandRelative = "codex") {
-    const root = tempDirs.make("o-unified-computer-use-");
+    const root = tempDirs.make("aurotrone-unified-computer-use-");
     const candidate = await writeUnifiedCandidate(root, commandRelative);
     const agentDir = path.join(root, "agent");
     const codexHome = path.join(agentDir, "codex-home");

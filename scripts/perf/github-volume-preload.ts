@@ -8,7 +8,7 @@ if (!process.send) {
   throw new Error("GitHub volume measurement requires Gateway IPC");
 }
 const scope = new AsyncLocalStorage<string>();
-const symbol = Symbol.for("o.benchmark.github-volume");
+const symbol = Symbol.for("aurotrone.benchmark.github-volume");
 Object.defineProperty(globalThis, symbol, { value: scope });
 const owner = new URL("../../src/gateway/server-methods.ts", import.meta.url).href;
 const prsOwner = new URL("../../src/gateway/control-ui-session-prs.ts", import.meta.url).href;
@@ -43,7 +43,7 @@ registerHooks({
           source.replace(declaration, "async function loadControlUiSessionPullRequestsObserved(") +
           `
 ${match[1] ? "export " : ""}function loadControlUiSessionPullRequests(...args) {
-  const scope = globalThis[Symbol.for("o.benchmark.github-volume")];
+  const scope = globalThis[Symbol.for("aurotrone.benchmark.github-volume")];
   return scope.run(scope.getStore() ?? "sessionPullRequests.background",
     () => loadControlUiSessionPullRequestsObserved(...args));
 }
@@ -66,7 +66,7 @@ ${match[1] ? "export " : ""}function loadControlUiSessionPullRequests(...args) {
         source.replace(declaration, "async function handleGatewayRequestObserved(") +
         `
 ${match[1] ? "export " : ""}function handleGatewayRequest(...args) {
-  return globalThis[Symbol.for("o.benchmark.github-volume")].run(args[0].req.method,
+  return globalThis[Symbol.for("aurotrone.benchmark.github-volume")].run(args[0].req.method,
     () => handleGatewayRequestObserved(...args));
 }
 `,

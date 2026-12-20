@@ -13,7 +13,7 @@ import {
 } from "../../../sessions/session-controller.lifecycle.js";
 import type { RpcSourceRef } from "../../../sessions/session-controller.rpc-sources.js";
 import type { SessionControllerStopCapture } from "../../../sessions/session-controller.stop.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { matchesSubagentKillIntent } from "./subagent-control-kill-intent.js";
 import type { SubagentKillSession } from "./subagent-control-session.js";
 import {
@@ -40,7 +40,7 @@ type SubagentKillSettlementOwnerParams = {
   targetState: () => SubagentKillTargetState | undefined;
   getClaim: () => SubagentKillClaim | undefined;
   session: SubagentKillSession;
-  stateContext: OStateWorkerContext;
+  stateContext: AurotroneStateWorkerContext;
   stopAcceptance: { accepted: boolean; queuedOnly?: boolean };
   suppressTaskDelivery?: boolean;
   withdrawQueuedReservation: () => void;

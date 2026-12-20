@@ -24,15 +24,15 @@ import {
 } from "./browser-url.ts";
 import { createBrowserPageClient } from "./test-helpers/browser-page.ts";
 
-type Panel = HTMLElementTagNameMap["o-browser-panel"];
+type Panel = HTMLElementTagNameMap["aurotrone-browser-panel"];
 function persistedDock() {
   localStorage.setItem(
-    "o.browser.panel.v1",
+    "aurotrone.browser.panel.v1",
     JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
   );
 }
 function mountPanel(properties: Partial<Panel> = {}) {
-  const panel = document.createElement("o-browser-panel");
+  const panel = document.createElement("aurotrone-browser-panel");
   Object.assign(panel, { available: true, embedded: true, presented: true }, properties);
   const mounted = mountSolid(() => panel);
   return { panel, mounted };
@@ -130,7 +130,7 @@ describe("Browser panel", () => {
     element.available = true;
     mountSolid(() => element);
 
-    const BrowserPanel = customElements.get("o-browser-panel");
+    const BrowserPanel = customElements.get("aurotrone-browser-panel");
     if (!BrowserPanel) {
       throw new Error("expected browser panel registration");
     }
@@ -213,7 +213,7 @@ describe("Browser panel", () => {
     }).client;
     const { panel } = mountPanel({ client });
     await waitForSolid(() => {
-      expect(panel.querySelector("o-panel-loading-skeleton")).not.toBeNull();
+      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
       expect(panel.querySelector(".bp-viewport")?.getAttribute("aria-busy")).toBe("true");
     });
 
@@ -222,7 +222,7 @@ describe("Browser panel", () => {
       tabs: [createBrowserPanelTestTab("tab-a", url, "First page")],
     });
     await waitForSolid(() => {
-      expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
       expect(panel.querySelector(".bp-shot")?.getAttribute("alt")).toBe("First page");
     });
     const stage = panel.querySelector(".bp-stage");
@@ -248,7 +248,7 @@ describe("Browser panel", () => {
     await panel.updateComplete;
 
     expect(panel.querySelector(".bp-shot")).toBe(preview);
-    expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
     const reload = panel.querySelector('button[aria-label="Reload"]');
     expect(reload?.getAttribute("aria-busy")).toBe("true");
     expect(panel.querySelector(".bp-viewport")?.getAttribute("aria-busy")).toBe("true");
@@ -257,7 +257,7 @@ describe("Browser panel", () => {
     failure.reject(new Error("Refresh connection interrupted"));
     await waitForSolid(() => expect(reload?.getAttribute("aria-busy")).not.toBe("true"));
 
-    expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
     expect(panel.querySelector(".bp-shot")).toBe(preview);
     expect(panel.querySelector('[role="alert"]')?.textContent).toContain(
       "Refresh connection interrupted",
@@ -281,8 +281,8 @@ describe("Browser panel", () => {
 
   it("keeps an open dock's reservation while an embedded panel renders and unmounts", async () => {
     persistedDock();
-    const dock = document.createElement("o-browser-panel");
-    const embedded = document.createElement("o-browser-panel");
+    const dock = document.createElement("aurotrone-browser-panel");
+    const embedded = document.createElement("aurotrone-browser-panel");
     embedded.setAttribute("embedded", "");
     dock.available = embedded.available = true;
     mountSolid(() => [dock, embedded]);
@@ -495,7 +495,7 @@ describe("Browser panel", () => {
 
     const disabled = await inspect();
     const copy =
-      "Element inspection is turned off in O. Use Annotate page to mark an area instead.";
+      "Element inspection is turned off in Aurotrone. Use Annotate page to mark an area instead.";
     expect({
       alert: panel.querySelector('.bp-note--error[role="alert"]')?.textContent,
       title: disabled.title,

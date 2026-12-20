@@ -1,6 +1,6 @@
 import { copyFileSync, renameSync } from "node:fs";
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { WorkboardSessionPlacementWrite } from "./persistence-types.js";
 import { WorkboardStore } from "./store.js";

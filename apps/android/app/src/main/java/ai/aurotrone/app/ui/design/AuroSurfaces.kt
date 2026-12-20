@@ -1,4 +1,4 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement

@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ConversationBindingInspection as Inspection } from "o/plugin-sdk/conversation-binding-inspection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ConversationBindingInspection as Inspection } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
 import { expect, it } from "vitest";
 import { prepareDiscordConversationRouteOwnersAsync as prepare } from "./conversation-route-owner.js";
 
@@ -54,7 +54,7 @@ it("reports unavailable bindings only while enabled", async () => {
   ).toEqual({ kind: "agent", agentId: "main" });
 });
 
-it.each<[string, string, NonNullable<OConfig["channels"]>["discord"]]>([
+it.each<[string, string, NonNullable<AurotroneConfig["channels"]>["discord"]]>([
   ["removed account", "retired", { accounts: { default: {} } }],
   ["disabled account", "default", { accounts: { default: { enabled: false } } }],
   ["disabled channel", "default", { enabled: false, accounts: { default: { enabled: true } } }],

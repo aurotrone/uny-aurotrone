@@ -45,13 +45,13 @@ describe("secret state table policy", () => {
   it("classifies every schema table with credential-suggestive columns", async () => {
     const schemas = [
       {
-        name: "o-state-schema.sql",
-        sql: await fs.readFile(new URL("./o-state-schema.sql", import.meta.url), "utf8"),
+        name: "aurotrone-state-schema.sql",
+        sql: await fs.readFile(new URL("./aurotrone-state-schema.sql", import.meta.url), "utf8"),
         secretTables: new Set<string>(STATE_SECRET_TABLE_NAMES),
       },
       {
-        name: "o-agent-schema.sql",
-        sql: await fs.readFile(new URL("./o-agent-schema.sql", import.meta.url), "utf8"),
+        name: "aurotrone-agent-schema.sql",
+        sql: await fs.readFile(new URL("./aurotrone-agent-schema.sql", import.meta.url), "utf8"),
         secretTables: new Set<string>(AGENT_SECRET_TABLE_NAMES),
       },
     ];

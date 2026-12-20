@@ -111,7 +111,7 @@ export class AuditMigrationFixture {
 export const withAuditMigrationFixture = (
   run: (fixture: AuditMigrationFixture) => Promise<void>,
 ): Promise<void> =>
-  withTestDir({ prefix: "o-audit-migration-" }, async (stateDir) => {
+  withTestDir({ prefix: "aurotrone-audit-migration-" }, async (stateDir) => {
     try {
       await run(new AuditMigrationFixture(stateDir));
     } finally {

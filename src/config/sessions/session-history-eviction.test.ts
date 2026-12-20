@@ -38,13 +38,13 @@ import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import * as sqliteQueries from "../../infra/kysely-sync.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
-import { closeCachedOAgentDatabase } from "../../state/o-agent-db-lifecycle.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { appendSqliteTrajectoryRuntimeEvents } from "../../trajectory/runtime-store.test-support.js";
-import type { OConfig } from "../types.js";
+import type { AurotroneConfig } from "../types.js";
 import * as diskBudgetModule from "./disk-budget.js";
 import { measureSessionPhysicalDiskUsage } from "./disk-budget.js";
 import {
@@ -79,7 +79,7 @@ import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 import type { SessionEntry } from "./types.js";
 
 describe("SQLite historical session disk budget", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   let tempDir: string;
   let storePath: string;
   const {
@@ -92,7 +92,7 @@ describe("SQLite historical session disk budget", () => {
     readArchiveNames,
   } = createSessionHistoryBudgetFixture(() => ({ storePath, tempDir }));
 
-  installHistoryBudgetState("o-session-history-budget-", (state, dir, store) => {
+  installHistoryBudgetState("aurotrone-session-history-budget-", (state, dir, store) => {
     testState = state;
     tempDir = dir;
     storePath = store;
@@ -177,7 +177,7 @@ describe("SQLite historical session disk budget", () => {
     resolveMaintenanceConfigFromInput({ mode: "enforce", ...budget().maintenance });
 
   it("reclaims persisted cron rollover history without deleting current or shared generations", async () => {
-    const cfg: OConfig = { session: { store: storePath } };
+    const cfg: AurotroneConfig = { session: { store: storePath } };
     const keys = resolveCronRunSessionKeys({
       job: {
         id: "budget-rollover",
@@ -305,7 +305,7 @@ describe("SQLite historical session disk budget", () => {
           UPDATE session_nodes SET entry_valid = 1;
         `);
         }
-        await closeOAgentDatabaseByPathAsync(database().path);
+        await closeAurotroneAgentDatabaseByPathAsync(database().path);
         settlePhysicalUsage();
         database().db.exec("ANALYZE; PRAGMA analysis_limit = 37;");
         expect(windowStatistics()).toEqual({ stat: expect.stringMatching(/^3\b/u) });
@@ -364,16 +364,16 @@ describe("SQLite historical session disk budget", () => {
         expect(database().db.prepare("PRAGMA analysis_limit").get()).toEqual({
           analysis_limit: 37,
         });
-        await closeOAgentDatabaseByPathAsync(database().path);
+        await closeAurotroneAgentDatabaseByPathAsync(database().path);
         expect(archiveReplies.every(({ worker }) => worker.threadId === -1)).toBe(true);
       };
       if (execution === "worker") {
         await run();
         return;
       }
-      const stateDatabase = openOStateDatabase({ env: testState.env });
+      const stateDatabase = openAurotroneStateDatabase({ env: testState.env });
       const owner = acquireGatewayStateOwner({ databasePath: stateDatabase.path });
-      const maintenance = createODatabaseMaintenanceScope({
+      const maintenance = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: owner.assertCurrent,
         assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -514,7 +514,7 @@ describe("SQLite historical session disk budget", () => {
     expect(archivePath).toBeTruthy();
 
     await seed("canonical", "keep searchable history", 2);
-    await closeOAgentDatabaseByPathAsync(database().path);
+    await closeAurotroneAgentDatabaseByPathAsync(database().path);
     settlePhysicalUsage();
     const before = await measureSessionPhysicalDiskUsage(storePath);
     expect(before.databaseWalBytes).toBe(0);
@@ -525,7 +525,7 @@ describe("SQLite historical session disk budget", () => {
     const removeArchive = vi.spyOn(fs.promises, "rm").mockImplementation(async (...args) => {
       if (args[0] === archivePath) {
         expect(cachedDatabase.db.isOpen).toBe(true);
-        closeCachedOAgentDatabase(cachedDatabase);
+        closeCachedAurotroneAgentDatabase(cachedDatabase);
         expect(cachedDatabase.db.isOpen).toBe(false);
       }
       return await rm(...args);
@@ -572,7 +572,7 @@ describe("SQLite historical session disk budget", () => {
     await reset(sessionKey, "trajectory-history", 3);
     appendSqliteTrajectoryRuntimeEvents({ sessionId: "trajectory-history", storePath }, [
       {
-        traceSchema: "o-trajectory",
+        traceSchema: "aurotrone-trajectory",
         schemaVersion: 1,
         traceId: "trajectory-history",
         source: "runtime",
@@ -888,7 +888,7 @@ describe("SQLite historical session disk budget", () => {
       .spyOn(diskBudget, "hasRetainedSessionTranscriptArchives")
       .mockImplementation(async (pathname) => {
         const retained = await probe(pathname);
-        expect(await closeOAgentDatabaseByPathAsync(databasePath)).toBe(true);
+        expect(await closeAurotroneAgentDatabaseByPathAsync(databasePath)).toBe(true);
         return retained;
       });
 

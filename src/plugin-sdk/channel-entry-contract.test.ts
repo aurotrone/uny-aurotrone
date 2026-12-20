@@ -2,12 +2,12 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeJsonFile as writeJson } from "../../test/helpers/temp-repo.js";
 import type { PluginModuleLoaderFactory } from "../plugins/plugin-module-loader-cache.js";
-import type { OPluginApi } from "../plugins/types.js";
+import type { AurotronePluginApi } from "../plugins/types.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
 import {
   defineBundledChannelEntry,
@@ -22,7 +22,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const pluginModuleLoaderJitiFactoryOverrideKey = Symbol.for(
-  "o.pluginModuleLoaderJitiFactoryOverride",
+  "aurotrone.pluginModuleLoaderJitiFactoryOverride",
 );
 const loaderGlobals = globalThis as typeof globalThis & {
   [pluginModuleLoaderJitiFactoryOverrideKey]?: PluginModuleLoaderFactory;
@@ -51,7 +51,7 @@ const freshContract = (scope: string) =>
   );
 
 function createSidecarRoot(artifactRoot = "dist") {
-  const tempRoot = tempDirs.make("o-channel-entry-contract-");
+  const tempRoot = tempDirs.make("aurotrone-channel-entry-contract-");
   const pluginRoot = path.join(tempRoot, artifactRoot, "extensions", "fixture");
   fs.mkdirSync(pluginRoot, { recursive: true });
   const importerPath = path.join(pluginRoot, "index.js");
@@ -89,9 +89,9 @@ function createBundledFixture() {
 function createBundledChannelEntry() {
   const fixture = createBundledFixture();
   const hooks = {
-    registerCliMetadata: vi.fn<(api: OPluginApi) => void>(),
-    registerFull: vi.fn<(api: OPluginApi) => void>(),
-    registerCapabilities: vi.fn<(api: OPluginApi) => void>(),
+    registerCliMetadata: vi.fn<(api: AurotronePluginApi) => void>(),
+    registerFull: vi.fn<(api: AurotronePluginApi) => void>(),
+    registerCapabilities: vi.fn<(api: AurotronePluginApi) => void>(),
   };
   const entry = defineBundledChannelEntry({
     id: fixture.pluginId,
@@ -146,7 +146,7 @@ describe("defineBundledChannelEntry", () => {
 });
 
 it("defineBundledChannelSetupEntry exposes setup-runtime without the full channel entry", () => {
-  const setupRuntimeRegister = vi.fn<(api: OPluginApi) => void>();
+  const setupRuntimeRegister = vi.fn<(api: AurotronePluginApi) => void>();
   const { importerPath, pluginId, runtimeMarker } = createBundledFixture();
   const entry = defineBundledChannelSetupEntry({
     importMetaUrl: pathToFileURL(importerPath).href,
@@ -201,7 +201,7 @@ async function expectBuiltArtifactNodeRequireFastPath(
 }
 
 function runCompiledEsmSidecarFastPathProbe(): SpawnSyncReturns<string> {
-  const tempRoot = tempDirs.make("o-channel-entry-contract-");
+  const tempRoot = tempDirs.make("aurotrone-channel-entry-contract-");
   const probePath = path.join(tempRoot, "probe.mjs");
   const channelEntryContractModuleUrl = pathToFileURL(
     path.join(process.cwd(), "src", "plugin-sdk", "channel-entry-contract.ts"),
@@ -210,12 +210,12 @@ function runCompiledEsmSidecarFastPathProbe(): SpawnSyncReturns<string> {
   writeJson(path.join(tempRoot, "package.json"), {
     name: "aurotrone",
     type: "module",
-    bin: { aurotrone: "./o.mjs" },
+    bin: { aurotrone: "./aurotrone.mjs" },
     exports: {
       "./plugin-sdk/channel-outbound": "./dist/plugin-sdk/channel-outbound.js",
     },
   });
-  writeFile(tempRoot, "o.mjs", "#!/usr/bin/env node\n");
+  writeFile(tempRoot, "aurotrone.mjs", "#!/usr/bin/env node\n");
   fs.mkdirSync(path.join(tempRoot, "src"));
   fs.mkdirSync(path.join(tempRoot, "extensions"));
   fs.mkdirSync(path.join(tempRoot, "dist", "plugin-sdk"), { recursive: true });
@@ -232,7 +232,7 @@ function runCompiledEsmSidecarFastPathProbe(): SpawnSyncReturns<string> {
   writeFile(
     pluginRoot,
     "sidecar.js",
-    'import { defineChannelMessageAdapter } from "o/plugin-sdk/channel-outbound";\nexport const sentinel = defineChannelMessageAdapter();\n',
+    'import { defineChannelMessageAdapter } from "aurotrone/plugin-sdk/channel-outbound";\nexport const sentinel = defineChannelMessageAdapter();\n',
   );
 
   writeFile(
@@ -291,10 +291,10 @@ describe("loadBundledEntryExportSync", () => {
   });
 
   it("normalizes Windows absolute sidecar paths before module loads them", async () => {
-    const tempRoot = tempDirs.make("o-channel-entry-contract-");
+    const tempRoot = tempDirs.make("aurotrone-channel-entry-contract-");
     const openedFdPath = path.join(tempRoot, "opened");
     fs.writeFileSync(openedFdPath, "opened\n", "utf8");
-    const importerUrl = "file:///C:/Users/alice/o/dist/extensions/feishu/index.js";
+    const importerUrl = "file:///C:/Users/alice/aurotrone/dist/extensions/feishu/index.js";
     const sidecarPath = path.resolve(path.dirname(fileURLToPath(importerUrl)), "helper.ts");
     const jitiLoad = vi.fn(() => ({ load: 42 }));
     const createJiti = vi.fn(() => jitiLoad);
@@ -336,7 +336,7 @@ describe("loadBundledEntryExportSync", () => {
           ),
         ).toBe(42);
         expect(jitiLoad).toHaveBeenCalledWith(
-          "file:///C:/Users/alice/o/dist/extensions/feishu/helper.ts",
+          "file:///C:/Users/alice/aurotrone/dist/extensions/feishu/helper.ts",
         );
       } finally {
         vi.doUnmock("../infra/boundary-file-read.js");
@@ -383,7 +383,7 @@ describe("loadBundledEntryExportSync", () => {
   });
 
   it("does not replay a failed native sidecar through the plugin transformer", () => {
-    const root = tempDirs.make("o-channel-entry-failure-");
+    const root = tempDirs.make("aurotrone-channel-entry-failure-");
     const pluginRoot = path.join(root, "dist", "extensions", "fixture");
     fs.mkdirSync(pluginRoot, { recursive: true });
     const importerPath = path.join(pluginRoot, "setup-entry.cjs");

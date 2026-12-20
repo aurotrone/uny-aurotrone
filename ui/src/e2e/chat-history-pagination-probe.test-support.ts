@@ -5,7 +5,7 @@ export type AnchorWindow = typeof window & { prependFrames: AnchorFrames };
 
 export function sampleHistoryAnchor(anchor: Locator) {
   return anchor.evaluateHandle((original) => {
-    const host = original.closest("o-chat-pane")!;
+    const host = original.closest("aurotrone-chat-pane")!;
     const selector = `.chat-bubble[data-message-id="${CSS.escape(original.getAttribute("data-message-id")!)}"]`;
     const frames: AnchorFrames = { frame: 0, positions: [], readerDelta: 0 };
     (window as AnchorWindow).prependFrames = frames;

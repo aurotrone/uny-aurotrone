@@ -677,7 +677,7 @@ it.each([
     value: {
       code,
       effectStatus: "unknown",
-      location: expect.stringContaining("o-code-mode:user.js:1:"),
+      location: expect.stringContaining("aurotrone-code-mode:user.js:1:"),
     },
   });
   expect(target.execute).toHaveBeenCalledTimes(calls);

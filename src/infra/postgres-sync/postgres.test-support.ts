@@ -5,7 +5,7 @@ import { afterAll, beforeAll } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 
 export function usePostgresTestHarness(name: string) {
-  const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+  const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
   const connection = typeof configured === "string" ? configured : undefined;
   const prefix = `${name}_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
   const client = new Client({ connectionString: connection });

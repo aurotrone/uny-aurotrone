@@ -158,19 +158,19 @@ it.each([false, true])(
     };
     try {
       view = mountSolid(
-        () => Object.assign(document.createElement("o-chat-page"), { data: route }),
+        () => Object.assign(document.createElement("aurotrone-chat-page"), { data: route }),
         {
           container,
           wrapper: provider.wrapper,
         },
       );
       const page = expectDefined(
-        view.container.querySelector("o-chat-page"),
+        view.container.querySelector("aurotrone-chat-page"),
         "mounted page",
       );
       await settleChatPage(page);
       const paneElement = expectDefined(
-        page.querySelector<ChatPaneElement>("o-chat-pane"),
+        page.querySelector<ChatPaneElement>("aurotrone-chat-pane"),
         "rendered pane",
       );
       pane = connected.mock.contexts.find(
@@ -191,7 +191,7 @@ it.each([false, true])(
       if (changeAgent) {
         context.agentSelection.set("research");
       }
-      expect(page.querySelector("o-chat-pane")).toBe(paneElement);
+      expect(page.querySelector("aurotrone-chat-pane")).toBe(paneElement);
       expect(pageState()).toBe(state);
       expect(state.assistantAgentId).toBe(changeAgent ? "research" : "main");
       const sessionBefore = state.currentSessionId;

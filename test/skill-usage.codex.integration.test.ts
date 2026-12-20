@@ -19,15 +19,15 @@ import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { registerSkillUsageTracking } from "../src/skills/runtime/skill-usage.js";
 import { createCanonicalFixtureSkill } from "../src/skills/test-support/test-helpers.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../src/state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../src/test-utils/aurotrone-test-state.js";
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 type ReadOutcome = "error" | "blocked" | "thrown" | "policy" | "unknown";
 
 const skillName = "daily-brief";
@@ -35,7 +35,7 @@ let skillFile: string;
 let unregisterUsage: ReturnType<typeof registerSkillUsageTracking>;
 
 beforeEach(async () => {
-  testState = await createOTestState({ prefix: "skill-usage-", applyEnv: true });
+  testState = await createAurotroneTestState({ prefix: "skill-usage-", applyEnv: true });
   resetDiagnosticEventsForTest();
   skillFile = await testState.writeText("skills/daily-brief/SKILL.md", "# Daily brief\n");
   resetGlobalHookRunner();
@@ -51,7 +51,7 @@ afterEach(async () => {
   resetGlobalHookRunner();
   setActivePluginRegistry(createEmptyPluginRegistry());
   await testState.cleanup();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function createBridge(kind: ReadOutcome | "read" = "read") {
@@ -135,7 +135,7 @@ async function expectUsage(count: number) {
     use_count: count,
     last_agent_id: "main",
   };
-  const rows = openOStateDatabase({ env: testState.env })
+  const rows = openAurotroneStateDatabase({ env: testState.env })
     .db.prepare(
       "SELECT skill_file, skill_name, skill_source, use_count, last_agent_id FROM skill_usage",
     )

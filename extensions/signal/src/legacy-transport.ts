@@ -1,4 +1,4 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const LEGACY_SIGNAL_TRANSPORT_FIELDS = [
   "configPath",

@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   closeUpdateFixtureDatabases,
   resetUpdateFixtureModules,
@@ -10,8 +10,8 @@ let { writeConfigMachineState } = await import("../state/config-machine-state-wr
 let { readConfigMachineState } = await import("../state/config-machine-state.js");
 let { createGatewaySchedulerClock, createTestGatewayScheduler } =
   await import("../test-utils/gateway-scheduler-clock.js");
-let { createOTestState } = await import("../test-utils/o-test-state.js");
-let { resolveOPackageRoot } = await import("./o-root.js");
+let { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
+let { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
 let { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");
 let { checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js");
 let { createGatewayUpdateCheck } = await import("./update-startup-scheduler.js");
@@ -24,8 +24,8 @@ async function importUpdateFixtureModules() {
   ({ readConfigMachineState } = await import("../state/config-machine-state.js"));
   ({ createGatewaySchedulerClock, createTestGatewayScheduler } =
     await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ createOTestState } = await import("../test-utils/o-test-state.js"));
-  ({ resolveOPackageRoot } = await import("./o-root.js"));
+  ({ createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
+  ({ resolveAurotronePackageRoot } = await import("./aurotrone-root.js"));
   ({ createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js"));
   ({ checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js"));
   ({ createGatewayUpdateCheck } = await import("./update-startup-scheduler.js"));
@@ -38,14 +38,14 @@ const { checkTelemetryUpdateMock, versionMock } = await vi.hoisted(
   () => import("./update-startup.test-support.js"),
 );
 
-let state: OTestState;
+let state: AurotroneTestState;
 let lifecycle: ReturnType<typeof createGatewayUpdateLifecycle>;
 beforeEach(async () => {
   await resetUpdateFixtureModules();
   await importUpdateFixtureModules();
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-update-cached-",
+    prefix: "aurotrone-update-cached-",
     env: { AUROTRONE_PROFILE: undefined, AUROTRONE_NO_AUTO_UPDATE: undefined },
   });
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
@@ -63,15 +63,15 @@ afterEach(async () => {
 afterAll(closeUpdateFixtureDatabases);
 
 function mockStablePackageInstall() {
-  vi.mocked(resolveOPackageRoot).mockResolvedValue("/opt/o");
+  vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
   vi.mocked(checkUpdateStatus).mockResolvedValue({
-    root: "/opt/o",
+    root: "/opt/aurotrone",
     installKind: "package",
     packageManager: "npm",
   });
 }
 
-function runStableCheck(cfg: OConfig = { update: { channel: "stable" } }) {
+function runStableCheck(cfg: AurotroneConfig = { update: { channel: "stable" } }) {
   return runGatewayUpdateCheck({
     getConfig: () => cfg,
     log: { info: vi.fn() },
@@ -200,13 +200,13 @@ it.each([
       lastAvailableVersion: "1.0.0",
       lastAvailableTag: channel === "stable" ? "latest" : "beta",
     });
-    vi.mocked(resolveOPackageRoot).mockResolvedValue("/opt/o");
+    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
     vi.mocked(checkUpdateStatus).mockResolvedValue({
-      root: "/opt/o",
+      root: "/opt/aurotrone",
       installKind,
       packageManager: installKind === "package" ? "npm" : "unknown",
     });
-    const cfg: OConfig = { update: { channel } };
+    const cfg: AurotroneConfig = { update: { channel } };
     const onUpdateScheduleChange = vi.fn();
 
     await runGatewayUpdateCheck({

@@ -7,7 +7,7 @@ import {
   upsertSessionEntryCore,
 } from "../../../config/sessions/session-accessor.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
-import { runOAgentWorkerWrite } from "../../../state/o-agent-write-admission.js";
+import { runAurotroneAgentWorkerWrite } from "../../../state/aurotrone-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../../../test-utils/session-state-cleanup.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { markAgentToolExecutionUnavailable } from "../../agent-tool-availability.js";
@@ -39,7 +39,7 @@ import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js
 import { completeEmbeddedAttemptAfterTurn } from "./attempt-finalize.js";
 import { settleEmbeddedAttemptStream } from "./attempt-stream-settle.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-attempt-terminal-anchor-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-attempt-terminal-anchor-");
 const bootstrapCompletedEntry = expect.objectContaining({
   type: "custom",
   customType: FULL_BOOTSTRAP_COMPLETED_CUSTOM_TYPE,
@@ -609,7 +609,7 @@ describe("embedded attempt phase lifecycle state", () => {
       parentId: base.id,
       type: "custom" as const,
       timestamp: new Date(2).toISOString(),
-      customType: "o.cache-ttl",
+      customType: "aurotrone.cache-ttl",
     };
     const snapshot = {
       ...marker,
@@ -637,7 +637,7 @@ describe("embedded attempt phase lifecycle state", () => {
       reads.push(vi.spyOn(sessionManager, "getLeafId").mockReturnValue(tail.leafId));
       reads.push(vi.spyOn(sessionManager, "getEntry").mockImplementation((id) => entries.get(id)));
     } else {
-      await sessionManager.appendCustomEntryAsync("o.cache-ttl", {});
+      await sessionManager.appendCustomEntryAsync("aurotrone.cache-ttl", {});
     }
     const onContextEngineTurnCandidate = vi.fn();
     try {
@@ -811,7 +811,7 @@ describe("embedded attempt phase lifecycle state", () => {
     "eligible completion",
     "abort while queued",
   ] as const)("settles %s behind a held agent writer", async (scenario) => {
-    const { dir, target } = await seedSession("after-turn", undefined, "o-agent.sqlite");
+    const { dir, target } = await seedSession("after-turn", undefined, "aurotrone-agent.sqlite");
     const sessionManager = SessionManager.open(target, dir);
     sessionManager.appendMessage({ role: "user", content: "synthetic after-turn", timestamp: 1 });
     const originalEntries = sessionManager.getEntries();
@@ -824,7 +824,7 @@ describe("embedded attempt phase lifecycle state", () => {
       sessionId: target.sessionId,
     });
     const writerGate = createEnteredGate();
-    const heldWriter = runOAgentWorkerWrite(
+    const heldWriter = runAurotroneAgentWorkerWrite(
       { agentId: target.agentId, path: target.storePath },
       writerGate.wait,
     );
@@ -901,7 +901,7 @@ describe("embedded attempt phase lifecycle state", () => {
     const { dir, target } = await seedSession(
       "defer-agent-end",
       undefined,
-      "o-agent.sqlite",
+      "aurotrone-agent.sqlite",
     );
     const sessionManager = SessionManager.open(target, dir);
     sessionManager.appendMessage({ role: "user", content: "continue work", timestamp: 1 });

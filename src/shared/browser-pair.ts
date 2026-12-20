@@ -2,7 +2,7 @@ const BROWSER_PAIR_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BROWSER_PAIR_CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/u;
 
 const BROWSER_PAIR_CODE_LENGTH = 8;
-export const BROWSER_PAIR_ROUTE_PREFIX = "/__o__/browser-pair";
+export const BROWSER_PAIR_ROUTE_PREFIX = "/__aurotrone__/browser-pair";
 export const BROWSER_PAIR_IDENTITY_REQUIRED_MESSAGE =
   "Browser-code pairing is unavailable when gateway.roles is configured because this sign-in does not verify a user identity. Use your Gateway's identity-aware sign-in instead, or ask an administrator for the supported sign-in method.";
 
@@ -45,7 +45,7 @@ export function buildBrowserPairPayload(params: {
   deviceId: string;
   requestId?: string;
 }): string {
-  return ["o-browser-pair-v1", params.action, params.deviceId, params.requestId ?? ""].join(
+  return ["aurotrone-browser-pair-v1", params.action, params.deviceId, params.requestId ?? ""].join(
     "\n",
   );
 }

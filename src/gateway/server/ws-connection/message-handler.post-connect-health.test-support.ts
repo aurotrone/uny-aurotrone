@@ -5,7 +5,7 @@ import type { WebSocket } from "ws";
 import { PROTOCOL_VERSION } from "../../../../packages/gateway-protocol/src/version.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { prepareSystemAgentRunAdmission } from "../../../agents/admitted-run-context.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { isBrowserOperatorUiClient, isWebchatClient } from "../../../utils/message-channel.js";
 import { mintAgentRuntimeIdentityToken } from "../../agent-runtime-identity-token.js";
 import type { AuthRateLimiter } from "../../auth-rate-limit.js";
@@ -100,7 +100,7 @@ export function connectTrustedProxyUser(
     },
   }));
   const client = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "dev",
     platform: "test",
     mode: "ui",
@@ -128,7 +128,7 @@ export function connectTrustedProxyUser(
       "x-forwarded-for": "203.0.113.10",
       "x-forwarded-user": "alice@example.com",
       "x-forwarded-proto": "https",
-      ...(scopeCap === undefined ? {} : { "x-o-scopes": scopeCap }),
+      ...(scopeCap === undefined ? {} : { "x-aurotrone-scopes": scopeCap }),
     },
     ingressAttribution: {
       kind: "trusted-proxy",
@@ -210,7 +210,7 @@ export function createConnectedTestClient(params: {
   return {
     ...createOperatorWsClient({
       connId: params.connId,
-      clientInfo: { id: "o-control-ui", mode: "ui" },
+      clientInfo: { id: "aurotrone-control-ui", mode: "ui" },
       scopes: [],
     }),
     invalidated: params.invalidated ?? false,
@@ -274,10 +274,10 @@ beforeEach(() => {
 afterEach(cleanupGatewayHarnesses);
 
 export async function withGatewayTestState(
-  options: Parameters<typeof withOTestState>[0],
+  options: Parameters<typeof withAurotroneTestState>[0],
   run: () => Promise<void>,
 ) {
-  await withOTestState({ ...options, prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ ...options, prepareProfileCatalog: true }, async () => {
     try {
       await run();
     } finally {

@@ -9,8 +9,8 @@ const UTF16LE_BOM = Buffer.from([0xff, 0xfe]);
 
 const WHATWG_VERIFIABLE_ENCODINGS = new Set(["gbk", "big5", "shift_jis", "windows-874"]);
 
-const LAUNCHER_ENCODING_MARKER_PREFIX = "@rem o-launcher-encoding=";
-const LAUNCHER_ENCODING_MARKER_RE = /^@rem o-launcher-encoding=(\S+)\s*$/;
+const LAUNCHER_ENCODING_MARKER_PREFIX = "@rem aurotrone-launcher-encoding=";
+const LAUNCHER_ENCODING_MARKER_RE = /^@rem aurotrone-launcher-encoding=(\S+)\s*$/;
 const LAUNCHER_CODEPAGE_PREAMBLE_RE = /^@chcp \d+ >nul\s*$/;
 
 export function encodeWindowsLauncherScript(params: {

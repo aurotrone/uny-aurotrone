@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { buildSubagentSessionListReadIndex } from "../agents/subagents/registry/subagent-registry-read.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildAgentRunProjectionIndex } from "../infra/agent-run-projection.js";
 import type { AgentRunContext } from "../infra/agent-run-registry.types.js";
 import { applyLoggingConfig, resetLogger } from "../logging/logger.js";
@@ -30,7 +30,7 @@ const BASE_FACTS = {
 };
 
 function fixture(entry: Partial<InternalSessionEntry> = {}, runs: AgentRunContext[] = []) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       entries: { main: { workspace: "/synthetic/workspace", identity: { name: "Build agent" } } },
     },

@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { OperatorBrowserPagesOption } from "../cdp-target-filter.js";
 import { isLocalManagedProfile } from "../config.js";
 import {

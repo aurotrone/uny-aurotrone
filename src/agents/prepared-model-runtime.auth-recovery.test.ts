@@ -7,7 +7,7 @@ import {
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   bindPluginMetadataSnapshotCache,
   createPluginCache,
@@ -96,7 +96,7 @@ function registeredInstance(id: string) {
 async function publishOwner(
   agentIds = ["default"],
   registry = createEmptyPluginRegistry(),
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ) {
   mocks.configuredAgentIds = agentIds;
   mocks.loadAgentRuntimePluginRegistryHandle.mockReturnValue(registry);
@@ -279,7 +279,7 @@ describe("configured plugin generation recovery", () => {
             ),
           );
         });
-        const currentConfig: OConfig = fails
+        const currentConfig: AurotroneConfig = fails
           ? config
           : { ...config, agents: { defaults: { heartbeat: { every: "0m" } } } };
         advancePreparedModelRuntimeConfig(currentConfig);
@@ -877,7 +877,7 @@ describe("prepared model auth publication", () => {
       expect(initial.isCurrent()).toBe(true);
       expect(mocks.loadAgentRuntimePluginRegistryHandle).toHaveBeenCalledTimes(preparations);
       expect(events).not.toHaveBeenCalled();
-      expect(mocks.ensureOModelsJson).toHaveBeenCalledTimes(1);
+      expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(1);
 
       const credentialChanges: RuntimeAuthProfileStore["profiles"][] = [
         {

@@ -1,6 +1,6 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { parseTtsDirectives } from "o/plugin-sdk/speech";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { parseTtsDirectives } from "aurotrone/plugin-sdk/speech";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 import { createClosedChunkStream } from "../test-support/streaming-error-response.js";
@@ -10,7 +10,7 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 

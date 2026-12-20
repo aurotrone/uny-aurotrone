@@ -54,7 +54,7 @@ suite.define(() => {
         await gateway.rejectDeferred(method, { code: "UNAVAILABLE", message });
         const nextDetails = page.getByRole("dialog", { name: next.title });
         const alert = page
-          .locator("o-toast-host .app-toast-lane--top-center")
+          .locator("aurotrone-toast-host .app-toast-lane--top-center")
           .getByRole("alert")
           .filter({ hasText: message });
         await nextDetails.getByRole("alert").filter({ hasText: message }).waitFor();

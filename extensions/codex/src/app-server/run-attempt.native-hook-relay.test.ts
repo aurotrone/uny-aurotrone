@@ -4,17 +4,17 @@ import {
   invokeNativeHookRelay,
   nativeHookRelayTesting,
   type NativeHookRelayRegistrationHandle,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   onInternalDiagnosticEvent,
   type DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, vi } from "vitest";
 import * as approvalBridge from "./approval-bridge.js";
 import { CodexAppServerRpcError } from "./client.js";

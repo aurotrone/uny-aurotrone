@@ -48,7 +48,7 @@ export async function measureStoppedBackupPhases(options: {
     AUROTRONE_STATE_DIR: path.join(fixture, "state"),
     AUROTRONE_CONFIG_PATH: path.join(fixture, "state", "aurotrone.json"),
   });
-  const paths = ["state/o.sqlite", "agents/synthetic-0/agent/o-agent.sqlite"].map(
+  const paths = ["state/aurotrone.sqlite", "agents/synthetic-0/agent/aurotrone-agent.sqlite"].map(
     (name) => fs.realpathSync(path.join(fixture, "state", name)),
   );
   for (const source of paths) {

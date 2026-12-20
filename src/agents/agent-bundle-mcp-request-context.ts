@@ -3,7 +3,7 @@ import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-aut
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const REQUEST_SIGNAL_KEY = Symbol.for("o.sessionMcpRequestSignal");
+const REQUEST_SIGNAL_KEY = Symbol.for("aurotrone.sessionMcpRequestSignal");
 const requestSignals = resolveGlobalSingleton<AsyncLocalStorage<AbortSignal>>(
   REQUEST_SIGNAL_KEY,
   () => new AsyncLocalStorage(),
@@ -22,7 +22,7 @@ export function runWithSessionMcpRequestSignal<T>(
   return signal ? requestSignals.run(signal, run) : run();
 }
 
-const CALL_AUTHORITY_KEY = Symbol.for("o.sessionMcpToolCallAuthority");
+const CALL_AUTHORITY_KEY = Symbol.for("aurotrone.sessionMcpToolCallAuthority");
 type CallAuthority = (() => void) | { delegated: () => void };
 const callAuthorities = resolveGlobalSingleton<AsyncLocalStorage<CallAuthority>>(
   CALL_AUTHORITY_KEY,

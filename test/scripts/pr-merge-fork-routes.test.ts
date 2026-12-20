@@ -10,7 +10,7 @@ import { landingSnapshotQuery } from "./pr-merge-snapshot.test-support.js";
 
 const { describePosix, fixture, outcomeRef } = createMergeOutcomeFixtureHarness();
 const sourceRef = "refs/heads/topic";
-const bindingRef = "refs/o/pr-workflow-bindings/123";
+const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
 
 function expectLocalRetirement(f: ReturnType<typeof fixture>) {
   expect(existsSync(f.worktree)).toBe(false);
@@ -151,7 +151,7 @@ describePosix("default fork landing", () => {
       });
       expectLocalRetirement(f);
       const comment = state.calls.findIndex((args) =>
-        args.some((arg) => arg.startsWith("body=") && arg.includes("<!-- o-merge:")),
+        args.some((arg) => arg.startsWith("body=") && arg.includes("<!-- aurotrone-merge:")),
       );
       expect(comment).toBeGreaterThan(-1);
       const forkBranch = "repos/fork/repo/branches/topic";

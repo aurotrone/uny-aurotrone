@@ -5,8 +5,8 @@ describe("isSafeExecutableValue", () => {
   it.each([
     ["node", true],
     ["/usr/bin/node", true],
-    ["./bin/o", true],
-    ["C:\\Tools\\o.exe", true],
+    ["./bin/aurotrone", true],
+    ["C:\\Tools\\aurotrone.exe", true],
     [" tool ", true],
     [undefined, false],
     ["   ", false],

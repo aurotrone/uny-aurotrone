@@ -3,15 +3,15 @@ import type { ApplicationContext } from "../../app/context-types.ts";
 import { openOwnerInboxAction } from "./open-browser-approval.ts";
 const hooks = vi.hoisted(() => ({ approve: vi.fn(), recover: vi.fn(), devices: vi.fn() }));
 // mock-isolation: observe modal entry and recovery failures without live Gateway or DOM owners.
-vi.mock("../../components/o-id/owner-approval-dialog.tsx", () => ({
+vi.mock("../../components/aurotrone-id/owner-approval-dialog.tsx", () => ({
   showOwnerApprovalDialog: hooks.approve,
 }));
 // mock-isolation: keep the devices modal host out of this action-lifetime unit test.
-vi.mock("../../components/o-id/owner-devices-dialog.tsx", () => ({
+vi.mock("../../components/aurotrone-id/owner-devices-dialog.tsx", () => ({
   showOwnerDevicesDialog: hooks.devices,
 }));
 // mock-isolation: inject recovery rejection without account storage or Gateway reads.
-vi.mock("../../components/o-id/key-attention.ts", () => ({
+vi.mock("../../components/aurotrone-id/key-attention.ts", () => ({
   openSidebarKeyRecovery: hooks.recover,
 }));
 afterEach(() => vi.resetAllMocks());
@@ -20,10 +20,10 @@ const client = {};
 // SAFETY: the action reads only the captured Gateway client and Inbox refresh owner.
 const context = {
   gateway: { snapshot: { client } },
-  sidebarAttention: { refreshOId: refresh },
+  sidebarAttention: { refreshAurotroneId: refresh },
 } as unknown as ApplicationContext;
 it("opens a local approval only while the captured Inbox presentation is current", async () => {
-  const action = { kind: "AurotroneIdBrowserApproval" as const, remote: false, label: "Approve" };
+  const action = { kind: "openAuroIdBrowserApproval" as const, remote: false, label: "Approve" };
   await openOwnerInboxAction(context, action, () => false);
   expect(hooks.approve).not.toHaveBeenCalled();
   await openOwnerInboxAction(
@@ -40,7 +40,7 @@ it("propagates recovery failure to the action owner", async () => {
   const failure = new Error("Recovery unavailable");
   hooks.recover.mockRejectedValueOnce(failure);
   await expect(
-    openOwnerInboxAction(context, { kind: "AurotroneIdRecovery", label: "Recover" }, () => true),
+    openOwnerInboxAction(context, { kind: "openAuroIdRecovery", label: "Recover" }, () => true),
   ).rejects.toBe(failure);
   expect(hooks.recover).toHaveBeenCalledWith(context);
   expect(refresh).not.toHaveBeenCalled();

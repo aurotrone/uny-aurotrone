@@ -1,11 +1,11 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { isPidAlive, runExec, signalProcessTree } from "o/plugin-sdk/process-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { isPidAlive, runExec, signalProcessTree } from "aurotrone/plugin-sdk/process-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { CODEX_ACP_PACKAGE, LEGACY_CODEX_ACP_PACKAGE } from "./codex-adapter.js";
 import type { AcpxAgentCommand } from "./command-line.js";
-import { resolveAcpxPluginRoot, resolveORoot } from "./config.js";
+import { resolveAcpxPluginRoot, resolveAurotroneRoot } from "./config.js";
 import { readAcpxProcessLeaseIdentity } from "./process-lease.js";
 
 const requireFromHere = createRequire(import.meta.url);
@@ -53,7 +53,7 @@ type AcpxProcessCleanupResult = {
   skippedReason?:
     | "missing-root"
     | "ambiguous-root"
-    | "not-o-owned"
+    | "not-aurotrone-owned"
     | "process-list-unavailable"
     | "unsupported-platform"
     | "unverified-root";
@@ -78,11 +78,11 @@ function resolvePackageRoot(packageName: string): string | undefined {
 
 function resolveOwnedAcpPackageRootCandidates(packageName: string): string[] {
   const pluginRoot = resolveAcpxPluginRoot(import.meta.url);
-  const AurotroneRoot = resolveORoot(pluginRoot);
+  const openAuroRoot = resolveAurotroneRoot(pluginRoot);
   return [
     resolvePackageRoot(packageName),
     path.join(pluginRoot, "node_modules", packageName),
-    path.join(AurotroneRoot, "node_modules", packageName),
+    path.join(openAuroRoot, "node_modules", packageName),
   ].flatMap((root) => (root ? [normalizePathLike(root)] : []));
 }
 
@@ -114,7 +114,7 @@ function wrapperPathBelongsToRoot(wrapperPath: string, wrapperRoot: string): boo
   );
 }
 
-export function isOLeaseAwareAcpxProcessCommand(params: {
+export function isAurotroneLeaseAwareAcpxProcessCommand(params: {
   command: AcpxAgentCommand | undefined;
   wrapperRoot?: string;
 }): boolean {
@@ -152,7 +152,7 @@ function liveCommandMatchesLeaseIdentity(params: {
   );
 }
 
-function isOOwnedAcpxProcessCommand(params: {
+function isAurotroneOwnedAcpxProcessCommand(params: {
   command: string | undefined;
   wrapperRoot?: string;
 }): boolean {
@@ -162,7 +162,7 @@ function isOOwnedAcpxProcessCommand(params: {
   }
   const normalized = normalizePathLike(command);
   if (
-    isOLeaseAwareAcpxProcessCommand({
+    isAurotroneLeaseAwareAcpxProcessCommand({
       command: normalized,
       wrapperRoot: params.wrapperRoot,
     })
@@ -304,7 +304,7 @@ async function terminatePids(
   return terminated;
 }
 
-export async function cleanupOOwnedAcpxProcessTree(params: {
+export async function cleanupAurotroneOwnedAcpxProcessTree(params: {
   rootPid?: number;
   rootCommand?: string;
   expectedLeaseId?: string;
@@ -343,7 +343,7 @@ export async function cleanupOOwnedAcpxProcessTree(params: {
     (!liveCommandWasGeneratedWrapper &&
       (storedCommandWasGeneratedWrapper ||
         !commandsReferToSameRootCommand(rootCommand ?? "", params.rootCommand))) ||
-    !isOOwnedAcpxProcessCommand({
+    !isAurotroneOwnedAcpxProcessCommand({
       command: rootCommand,
       wrapperRoot: params.wrapperRoot,
     }) ||
@@ -355,7 +355,7 @@ export async function cleanupOOwnedAcpxProcessTree(params: {
   ) {
     return {
       terminatedPids: [],
-      skippedReason: "not-o-owned",
+      skippedReason: "not-aurotrone-owned",
     };
   }
 
@@ -365,7 +365,7 @@ export async function cleanupOOwnedAcpxProcessTree(params: {
   };
 }
 
-export async function cleanupOOwnedAcpxPendingLease(params: {
+export async function cleanupAurotroneOwnedAcpxPendingLease(params: {
   leaseId: string;
   gatewayInstanceId: string;
   wrapperRoot: string;
@@ -413,7 +413,7 @@ export async function cleanupOOwnedAcpxPendingLease(params: {
   };
 }
 
-export async function reapStaleOOwnedAcpxOrphans(params: {
+export async function reapStaleAurotroneOwnedAcpxOrphans(params: {
   wrapperRoot: string;
   assertCurrent?: () => void;
 }): Promise<AcpxStartupReapResult> {
@@ -430,7 +430,7 @@ export async function reapStaleOOwnedAcpxOrphans(params: {
     (processInfo) =>
       processInfo.ppid === 1 &&
       !readAcpxProcessLeaseIdentity(processInfo.command) &&
-      isOOwnedAcpxProcessCommand({
+      isAurotroneOwnedAcpxProcessCommand({
         command: processInfo.command,
         wrapperRoot: params.wrapperRoot,
       }),

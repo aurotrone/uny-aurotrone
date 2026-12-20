@@ -16,7 +16,7 @@ function run(command: string, args: string[], cwd: string, env = process.env): s
 }
 
 function createFixture(): string {
-  const fixtureRoot = tempDirs.make("o-android-fastlane-");
+  const fixtureRoot = tempDirs.make("aurotrone-android-fastlane-");
   mkdirSync(path.join(fixtureRoot, "apps/android"), { recursive: true });
   mkdirSync(path.join(fixtureRoot, "recovery"));
   for (const [file, contents] of Object.entries({
@@ -34,7 +34,7 @@ function createFixture(): string {
     ["remote", "add", "origin", path.join(fixtureRoot, "origin.git")],
     ["add", "."],
     ["commit", "-m", "Synthetic Android release source"],
-    ["push", "origin", "HEAD:refs/o/mobile-releases/android/2026.8.2-2026080203"],
+    ["push", "origin", "HEAD:refs/aurotrone/mobile-releases/android/2026.8.2-2026080203"],
   ]) {
     run("git", ["-c", "core.hooksPath=/dev/null", ...args], fixtureRoot, {
       ...process.env,
@@ -424,7 +424,7 @@ STDOUT.puts JSON.generate(results)
         audience,
         build,
         version: "2026.8.2",
-        sourceRef: "refs/o/mobile-releases/android/2026.8.2-2026080203",
+        sourceRef: "refs/aurotrone/mobile-releases/android/2026.8.2-2026080203",
       })),
     });
     expect(results[0]?.events).toEqual(

@@ -1,4 +1,4 @@
-export type { OConfig } from "../config/config.js";
+export type { AurotroneConfig } from "../config/config.js";
 export type { WizardPrompter } from "../wizard/prompts.js";
 export { createClackPrompter } from "../wizard/clack-prompter.js";
 export { createSetupTranslator } from "../wizard/i18n/index.js";

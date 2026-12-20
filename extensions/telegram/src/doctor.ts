@@ -1,23 +1,23 @@
 import {
   ACCESS_GROUP_ALLOW_FROM_PREFIX,
   parseAccessGroupAllowFromEntry,
-} from "o/plugin-sdk/access-groups";
+} from "aurotrone/plugin-sdk/access-groups";
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorEmptyAllowlistAccountContext,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import {
   resolveChannelStreamingBlockEnabled,
   resolveChannelStreamingPreviewToolProgress,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
 import {
   asObjectRecord,
   collectChannelAccountScopes,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveTelegramLegacyWebhookListener } from "./account-config.js";
 import { inspectTelegramAccount } from "./account-inspect.js";
 import {
@@ -106,7 +106,7 @@ function describeConfigValueType(value: unknown): string {
 }
 
 function collectTelegramMalformedGroupsWarnings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   doctorFixCommand: string;
 }): string[] {
   const scope = collectChannelAccountScopes({ cfg: params.cfg, channelId: "telegram" }).find(
@@ -131,7 +131,7 @@ function isTelegramGroupReference(entry: unknown): boolean {
   return String(entry).trim().startsWith(ACCESS_GROUP_ALLOW_FROM_PREFIX);
 }
 
-function scanTelegramInvalidAllowFromEntries(cfg: OConfig): TelegramAllowFromInvalidHit[] {
+function scanTelegramInvalidAllowFromEntries(cfg: AurotroneConfig): TelegramAllowFromInvalidHit[] {
   const hits: TelegramAllowFromInvalidHit[] = [];
   const groups = plainRecord(cfg.accessGroups);
   for (const scope of collectChannelAccountScopes({ cfg, channelId: "telegram" })) {
@@ -224,7 +224,7 @@ function collectTelegramGroupWarnings(hits: TelegramAllowFromInvalidHit[]): stri
   return warnings;
 }
 
-function scanTelegramBotEndpointApiRoots(cfg: OConfig): TelegramApiRootBotEndpointHit[] {
+function scanTelegramBotEndpointApiRoots(cfg: AurotroneConfig): TelegramApiRootBotEndpointHit[] {
   const hits: TelegramApiRootBotEndpointHit[] = [];
   for (const scope of collectChannelAccountScopes({ cfg, channelId: "telegram" })) {
     const value = scope.account.apiRoot;
@@ -260,7 +260,7 @@ function collectTelegramApiRootWarnings(params: {
   ];
 }
 
-function formatTelegramAccountConfigPath(cfg: OConfig, accountId: string): string {
+function formatTelegramAccountConfigPath(cfg: AurotroneConfig, accountId: string): string {
   const telegram = asObjectRecord((cfg.channels as Record<string, unknown> | undefined)?.telegram);
   const accounts = asObjectRecord(telegram?.accounts);
   if (!accounts || Object.keys(accounts).length === 0) {
@@ -269,7 +269,7 @@ function formatTelegramAccountConfigPath(cfg: OConfig, accountId: string): strin
   return accountId === "default" ? "channels.telegram" : `channels.telegram.accounts.${accountId}`;
 }
 
-function collectTelegramSelectedQuoteToolProgressWarnings(cfg: OConfig): string[] {
+function collectTelegramSelectedQuoteToolProgressWarnings(cfg: AurotroneConfig): string[] {
   if (!asObjectRecord((cfg.channels as Record<string, unknown> | undefined)?.telegram)) {
     return [];
   }
@@ -303,8 +303,8 @@ function collectTelegramSelectedQuoteToolProgressWarnings(cfg: OConfig): string[
   return [];
 }
 
-function maybeRepairTelegramApiRoots(cfg: OConfig): {
-  config: OConfig;
+function maybeRepairTelegramApiRoots(cfg: AurotroneConfig): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const hits = scanTelegramBotEndpointApiRoots(cfg);
@@ -334,7 +334,7 @@ function maybeRepairTelegramApiRoots(cfg: OConfig): {
 }
 
 function collectTelegramMissingEnvTokenWarnings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   if (resolveDefaultTelegramAccountId(params.cfg) !== "default") {
@@ -353,8 +353,8 @@ function collectTelegramMissingEnvTokenWarnings(params: {
   ];
 }
 
-async function repairTelegramConfig(params: { cfg: OConfig }): Promise<{
-  config: OConfig;
+async function repairTelegramConfig(params: { cfg: AurotroneConfig }): Promise<{
+  config: AurotroneConfig;
   changes: string[];
   warnings?: string[];
 }> {
@@ -373,10 +373,10 @@ async function repairTelegramConfig(params: { cfg: OConfig }): Promise<{
 }
 
 async function maybeRepairTelegramAllowFromUsernames(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   hits: TelegramAllowFromInvalidHit[],
 ): Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
 }> {
   if (hits.length === 0) {
@@ -401,7 +401,7 @@ async function maybeRepairTelegramAllowFromUsernames(
   }
 
   const { getChannelsCommandSecretTargetIds, resolveCommandSecretRefsViaGateway } =
-    await import("o/plugin-sdk/runtime");
+    await import("aurotrone/plugin-sdk/runtime");
 
   const { resolvedConfig } = await resolveCommandSecretRefsViaGateway({
     config: cfg,

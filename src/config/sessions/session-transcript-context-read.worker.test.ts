@@ -11,11 +11,11 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-message-fixtures.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { upsertSessionEntryCore, withTranscriptWriteLock } from "./session-accessor.js";
 import type { SessionTranscriptRawDeltaResult } from "./session-accessor.sqlite-contract.js";
 import { loadSessionEntryForAdmission } from "./session-accessor.sqlite-entry-admission.js";
@@ -47,7 +47,7 @@ function createTranscriptTarget(sessionId: string, storePath: string) {
 it.for(["same", "unrelated"] as const)(
   "reads model context while %s-session writers progress",
   async (writerScope, { signal }) => {
-    await withOTestState({ label: "model-context-writer-progress" }, async (state) => {
+    await withAurotroneTestState({ label: "model-context-writer-progress" }, async (state) => {
       const target = createTranscriptTarget(
         "context-progress",
         state.statePath("transcript.sqlite"),
@@ -137,7 +137,7 @@ it.for(["same", "unrelated"] as const)(
 );
 
 it("loads bounded model context across large transcript sequence gaps", async () => {
-  await withOTestState({ label: "model-context-sparse-sequences" }, async (state) => {
+  await withAurotroneTestState({ label: "model-context-sparse-sequences" }, async (state) => {
     const target = createTranscriptTarget("sparse", state.statePath("transcript.sqlite"));
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const original = await SessionManager.openAsync(target);
@@ -150,8 +150,8 @@ it("loads bounded model context across large transcript sequence gaps", async ()
       content: [{ type: "text", text: "after the gap" }],
     });
     const options = { agentId: target.agentId, path: target.storePath };
-    await runOAgentWriteAdmission(options, () => {
-      const { db } = openOAgentDatabase(options);
+    await runAurotroneAgentWriteAdmission(options, () => {
+      const { db } = openAurotroneAgentDatabase(options);
       createTranscriptEventInserter(
         db,
         target.sessionId,
@@ -198,7 +198,7 @@ it("loads bounded model context across large transcript sequence gaps", async ()
 });
 
 it("captures a caller's transcript anchor before asynchronous reading", async () => {
-  await withOTestState({ label: "context-anchor-snapshot" }, async (state) => {
+  await withAurotroneTestState({ label: "context-anchor-snapshot" }, async (state) => {
     const target = createTranscriptTarget("snapshot", state.statePath("transcript.sqlite"));
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const manager = await SessionManager.openAsync(target);
@@ -235,7 +235,7 @@ it("captures a caller's transcript anchor before asynchronous reading", async ()
 it("reads a prepared transcript snapshot while another writer owns the FIFO", async ({
   signal,
 }) => {
-  await withOTestState({ label: "prepared-read-writer-fifo" }, async (state) => {
+  await withAurotroneTestState({ label: "prepared-read-writer-fifo" }, async (state) => {
     const target = createTranscriptTarget("prepared-read", state.statePath("transcript.sqlite"));
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const manager = await SessionManager.openAsync(target);
@@ -244,7 +244,7 @@ it("reads a prepared transcript snapshot while another writer owns the FIFO", as
     const outside = AsyncResource.bind(<T>(run: () => T) => run());
     const entered = createDeferred();
     const release = createDeferred();
-    const writer = runOAgentWriteAdmission(
+    const writer = runAurotroneAgentWriteAdmission(
       { agentId: target.agentId, path: target.storePath },
       async () => {
         entered.resolve();
@@ -269,7 +269,7 @@ it("reads a prepared transcript snapshot while another writer owns the FIFO", as
 });
 
 it("keeps admitted delta reads with their writer when independent history cannot settle", async () => {
-  await withOTestState({ label: "locked-admitted-delta" }, async (state) => {
+  await withAurotroneTestState({ label: "locked-admitted-delta" }, async (state) => {
     const target = createTranscriptTarget(
       "locked-admitted-delta",
       state.statePath("transcript.sqlite"),
@@ -344,7 +344,7 @@ it("keeps admitted delta reads with their writer when independent history cannot
 it("validates context projection inside a transcript lock and append preparation", async ({
   signal,
 }) => {
-  await withOTestState({ label: "locked-context-projection" }, async (state) => {
+  await withAurotroneTestState({ label: "locked-context-projection" }, async (state) => {
     const target = createTranscriptTarget("locked-context", state.statePath("sessions.json"));
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const manager = await SessionManager.openAsync(target);
@@ -408,7 +408,7 @@ it.each([
   ["projection", "remove"],
   ["full context", "append"],
 ] as const)("validates a fenced %s after an owned %s", async (route, change) => {
-  await withOTestState({ label: `context-${change}` }, async (state) => {
+  await withAurotroneTestState({ label: `context-${change}` }, async (state) => {
     const target = createTranscriptTarget(
       "projection-admission",
       state.statePath("transcript.sqlite"),
@@ -466,7 +466,7 @@ it.each([
 it.each([false, true])(
   "reads context, watermarks and message presence without caller SQL (warm=%s)",
   async (warm) => {
-    await withOTestState({ label: "transcript-context-reader" }, async (state) => {
+    await withAurotroneTestState({ label: "transcript-context-reader" }, async (state) => {
       const scope = createTranscriptTarget("context-reader", state.statePath("transcript.sqlite"));
       await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
       const source = await SessionManager.openAsync(scope);
@@ -487,9 +487,9 @@ it.each([false, true])(
       }
       const expected = source.buildSessionContext();
       if (warm) {
-        openOAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+        openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
       } else {
-        await closeOAgentDatabaseByPathAsync(scope.storePath);
+        await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
       }
       const sql = observeHostDataSql();
       try {
@@ -518,7 +518,7 @@ it.each([false, true])(
 );
 
 it("refuses a rewrite after final worker validation but before host consumption", async () => {
-  await withOTestState({ label: "context-validation-reply" }, async (state) => {
+  await withAurotroneTestState({ label: "context-validation-reply" }, async (state) => {
     const scope = createTranscriptTarget("delayed-context", state.statePath("transcript.sqlite"));
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const source = SessionManager.open(scope);
@@ -558,7 +558,7 @@ it("refuses a rewrite after final worker validation but before host consumption"
 it.each(["projection", "full context"] as const)(
   "accepts a fenced %s through a store alias but rejects a copied store",
   async (route) => {
-    await withOTestState({ label: "context-input-store-alias" }, async (state) => {
+    await withAurotroneTestState({ label: "context-input-store-alias" }, async (state) => {
       const target = createTranscriptTarget("alias-input", state.statePath("transcript.sqlite"));
       await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
       const manager = await SessionManager.openAsync(target);
@@ -603,7 +603,7 @@ it.each(["projection", "full context"] as const)(
       await expect(read(path.join(alias, "transcript.sqlite"))).resolves.toMatchObject([
         { role: "user", content: "earlier" },
       ]);
-      await closeOAgentDatabaseByPathAsync(target.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
       const copy = state.statePath("copied.sqlite");
       await fs.copyFile(target.storePath, copy);
       await expect(read(copy)).rejects.toThrow("different transcript store");
@@ -612,7 +612,7 @@ it.each(["projection", "full context"] as const)(
 );
 
 it("rejects a read owner closed after scanning instead of accepting the detached context", async () => {
-  await withOTestState({ label: "context-reader-close" }, async (state) => {
+  await withAurotroneTestState({ label: "context-reader-close" }, async (state) => {
     const scope = createTranscriptTarget("context-close", state.statePath("transcript.sqlite"));
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const source = await SessionManager.openAsync(scope);
@@ -622,10 +622,10 @@ it("rejects a read owner closed after scanning instead of accepting the detached
       .spyOn(contextWorker, "readSessionTranscriptModelContextInWorker")
       .mockImplementationOnce(async (...args) => {
         const context = await original(...args);
-        closing = closeOAgentDatabaseByPathAsync(scope.storePath);
+        closing = closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
         return context;
       });
-    let closing: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+    let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
     try {
       await expect(SessionManager.openModelContextAsync(scope)).rejects.toThrow(
         /revoked|closed|current|admission/i,
@@ -640,7 +640,7 @@ it("rejects a read owner closed after scanning instead of accepting the detached
 it.each(["worker", "native"] as const)(
   "reads actual %s admission and completed-turn receipts through either store locator",
   async (mode) => {
-    await withOTestState({ label: `context-anchor-locators-${mode}` }, async (state) => {
+    await withAurotroneTestState({ label: `context-anchor-locators-${mode}` }, async (state) => {
       const originalPath = state.statePath("transcript.sqlite");
       const aliasDirectory = state.path("database-alias");
       await fs.symlink(

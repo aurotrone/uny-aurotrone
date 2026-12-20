@@ -1146,7 +1146,7 @@ if (
 const fixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
-if (!isRecord(fixture) || fixture.format !== "o-team-shape-v1") {
+if (!isRecord(fixture) || fixture.format !== "aurotrone-team-shape-v1") {
   throw new Error("--state-dir must contain a generated team-shape fixture");
 }
 if (values["github-options-connected"] && fixture.githubOptionsConnected !== true) {
@@ -1219,7 +1219,7 @@ async function workerHeapCommand(worker: WorkerHeapEvidence, operation: string) 
   }
 }
 const targetWorkerScript = (script: string) =>
-  /^(?:(sqlite-store|prepared-model-catalog|git-operation|o-state-read|session-accessor\.sqlite-archive)\.worker|storage-worker)\.[cm]?[jt]s$/.test(
+  /^(?:(sqlite-store|prepared-model-catalog|git-operation|aurotrone-state-read|session-accessor\.sqlite-archive)\.worker|storage-worker)\.[cm]?[jt]s$/.test(
     script,
   );
 const project = Array.isArray(fixture.projectWorktrees) ? fixture.projectWorktrees[0] : undefined;
@@ -1256,7 +1256,7 @@ function mutateTurnStartWorkspaces(round: number, sessionKeys: readonly string[]
   const fileIndex = kind === "guest-delete" ? round : fixtureWorktreeFiles - 1;
   const relative = path.join("inventory", String(Math.floor(fileIndex / 1000)), `${fileIndex}.txt`);
   const fixtureRoot = `${realpathSync(root)}${path.sep}`;
-  using database = new DatabaseSync(path.join(root, "state/o.sqlite"), { readOnly: true });
+  using database = new DatabaseSync(path.join(root, "state/aurotrone.sqlite"), { readOnly: true });
   const select = database.prepare(
     "SELECT w.path AS canonical, p.projection_path AS projection FROM local_workspace_projections p JOIN worktrees w ON w.id = p.worktree_id WHERE p.session_key = ? AND w.owner_kind = 'session' AND w.owner_id = p.session_key AND w.removed_at IS NULL",
   );
@@ -1667,7 +1667,7 @@ if (values["turn-start-rich-context"]) {
   };
 }
 const dashboardBoardId = "synthetic-soak-board";
-const dashboardPreviewUrl = "https://github.com/o-fixture/soak/issues/1";
+const dashboardPreviewUrl = "https://github.com/aurotrone-fixture/soak/issues/1";
 const dashboardPreviewTitle = "Synthetic dashboard issue";
 let dashboardFixtureRequests = 0;
 const githubStages: Array<{
@@ -1760,7 +1760,7 @@ if (isMainThread) {
       process.send?.({ turnStartTimelineBatch: batch.slice(at, at + 256), dropped });
     }
   };
-  const reservation = channel("o.agent-database.reservation");
+  const reservation = channel("aurotrone.agent-database.reservation");
   const onReservation = event => observe("reservation", {
     operation: label(event.operation), caller: label(event.caller), outcome: label(event.outcome),
     workerOperations: labels(event.workerOperations), blockingOperation: label(event.blockingOperation),
@@ -1768,7 +1768,7 @@ if (isMainThread) {
     ...numbers(event, ["elapsedMs", "queueWaitMs", "writerExecutionMs", "completionDelayMs", "transactionCount"]),
   });
   reservation.subscribe(onReservation);
-  const worker = channel("o.worker.task");
+  const worker = channel("aurotrone.worker.task");
   const onWorker = event => observe("worker-task", {
     worker: label(event.worker), outcome: label(event.outcome),
     ...numbers(event, ["queueMs", "preparationMs", "hostWaitMs", "runMs", "transferMs", "pendingTasks", "pendingBytes"]),
@@ -1817,7 +1817,7 @@ if (scenario === "chat.startup") {
     startupObserverPreload,
     `import { channel } from "node:diagnostics_channel";
 import { onTrustedInternalDiagnosticEvent } from ${JSON.stringify(new URL("../../src/infra/diagnostic-events.ts", import.meta.url).href)};
-const stages = channel("o.gateway.request.stages");
+const stages = channel("aurotrone.gateway.request.stages");
 onTrustedInternalDiagnosticEvent((event) => {
   if (event.type === "diagnostic.phase.completed" && event.name.startsWith("chat.startup.") && stages.hasSubscribers) {
     stages.publish({ operation: event.name, durationMs: event.durationMs });
@@ -1840,7 +1840,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const transport = new MockAgent();
 transport.disableNetConnect();
 const github = transport.get('https://api.github.com');
-const repository = '/repos/o-fixture/soak';
+const repository = '/repos/aurotrone-fixture/soak';
 const connected = ${JSON.stringify(values["github-options-connected"])};
 let firstAccountRequestAt;
 let accountRevision = 1;
@@ -1854,12 +1854,12 @@ if (connected) {
         'content-type': 'application/json', 'x-oauth-scopes': 'repo, read:org, gist',
       } } };
   }).persist();
-  github.intercept({ path: /^\\/repos\\/o-fixture\\/soak\\/pulls\\?/, method: 'GET' })
+  github.intercept({ path: /^\\/repos\\/aurotrone-fixture\\/soak\\/pulls\\?/, method: 'GET' })
     .reply(200, []).persist();
 }
 github.intercept({ path: repository, method: 'GET' }).reply(200, {
   id: 1516, private: false, visibility: 'public', fork: false,
-  full_name: 'o-fixture/soak', default_branch: 'main',
+  full_name: 'aurotrone-fixture/soak', default_branch: 'main',
 }).persist();
 github.intercept({ path: repository + '/issues/1', method: 'GET' }).reply(() => {
   process.send?.({ channel: 'dashboard-github-fixture' });
@@ -1907,7 +1907,7 @@ if (sessionRowChurnSeconds) {
   const pluginDir = path.join(output, id);
   mkdirSync(pluginDir);
   writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -1977,7 +1977,7 @@ if (
     const pluginSource = path.join(plugin.pluginsDir, scopePluginId!, "index.cjs");
     writeFileSync(
       pluginSource,
-      `const { getPluginRuntimeGatewayRequestScope } = require("o/plugin-sdk/plugin-runtime");
+      `const { getPluginRuntimeGatewayRequestScope } = require("aurotrone/plugin-sdk/plugin-runtime");
 const id = ${JSON.stringify(scopePluginId)};
 const source = ${JSON.stringify(pluginSource)};
 function currentScope() {
@@ -2014,7 +2014,7 @@ module.exports = { id, register(api) {
   }), { name: "benchmark_network" });
 } };\n`,
     );
-    const manifestPath = path.join(pluginDir, "o.plugin.json");
+    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     manifest.contracts = { tools: ["benchmark_network"] };
     writeFileSync(manifestPath, JSON.stringify(manifest));
@@ -2058,7 +2058,7 @@ if (values["attempt-setup-image"]) {
     allow: [...new Set([...(cfg.plugins?.allow ?? []), ...plugin.pluginIds])],
     load: { paths: [plugin.pluginsDir] },
   };
-  const manifestPath = path.join(plugin.pluginsDir, plugin.pluginIds[0]!, "o.plugin.json");
+  const manifestPath = path.join(plugin.pluginsDir, plugin.pluginIds[0]!, "aurotrone.plugin.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   manifest.contracts = { tools: ["benchmark_probe"] };
   writeFileSync(manifestPath, JSON.stringify(manifest));
@@ -2119,7 +2119,7 @@ if (isMainThread) {
       counts.graphObjects += seen.size;
     }
   };
-  globalThis[Symbol.for("o.benchmark.configCaptureCounts")] = observer;
+  globalThis[Symbol.for("aurotrone.benchmark.configCaptureCounts")] = observer;
   registerHooks({ load(url, context, nextLoad) {
     const loaded = nextLoad(url, context);
     const owner = url.match(/\/(runtime-config-capture-state|runtime-source-projection)\.ts$/)?.[1];
@@ -2127,7 +2127,7 @@ if (isMainThread) {
     const raw = loaded.format === "module-typescript" ? loaded.source : fs.readFileSync(new URL(url));
     let source = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
     const name = owner === "runtime-config-capture-state" ? "captureRuntimeConfigWithSource" : "captureRuntimeConfig";
-    const signature = new RegExp("export function " + name + "\\([^{}]*\\): OConfig \\{");
+    const signature = new RegExp("export function " + name + "\\([^{}]*\\): AurotroneConfig \\{");
     if (!signature.test(source)) throw new Error("Config capture observation signature changed: " + owner);
     source = source.replace(signature, match => match + "__configCaptureCounts.count(" + JSON.stringify(name) + ");");
     if (owner === "runtime-config-capture-state") {
@@ -2137,10 +2137,10 @@ if (isMainThread) {
     }
     installed[owner] = true;
     return { ...loaded, format: "module-typescript",
-      source: 'const __configCaptureCounts = globalThis[Symbol.for("o.benchmark.configCaptureCounts")];\n' + source };
+      source: 'const __configCaptureCounts = globalThis[Symbol.for("aurotrone.benchmark.configCaptureCounts")];\n' + source };
   } });
   process.prependListener("message", message => {
-    if (message?.channel !== "o-gateway-bench-profile" || message.kind !== "diagnostics") return;
+    if (message?.channel !== "aurotrone-gateway-bench-profile" || message.kind !== "diagnostics") return;
     if (message.action === "start") {
       beforeFirstWindow ??= counts;
       active = false;
@@ -2162,7 +2162,7 @@ const authorityPreload = path.join(output, "authority-counts-preload.mjs");
 if (values["authority-counts"]) {
   writeGatewayAuthorityCountsPreload(authorityPreload);
 }
-const authorityChannel = "o-operator-authority-bench";
+const authorityChannel = "aurotrone-operator-authority-bench";
 const authorityEmail = "operator@authority.example.test";
 const authorityOrigin = "https://authority.example.test";
 const fixtureDirectPassword = "synthetic-connected-github-local-caller";
@@ -2192,7 +2192,7 @@ if (values["operator-access-policy"]) {
   const pluginDir = path.join(output, id);
   mkdirSync(pluginDir);
   writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -2205,7 +2205,7 @@ if (values["operator-access-policy"]) {
 module.exports = { id: ${JSON.stringify(id)}, register(api) {
   const channel = ${JSON.stringify(authorityChannel)};
   let active = false, profileId, unsubscribe;
-  const census = globalThis[Symbol.for("o.benchmark.accessPolicyFixture")] = { active: false, policies: new Set(),
+  const census = globalThis[Symbol.for("aurotrone.benchmark.accessPolicyFixture")] = { active: false, policies: new Set(),
     counts: { authorize: 0, resume: 0, assert: 0, tools: 0, transcriptUpdates: 0, messageAppends: 0 } };
   const counts = census.counts;
   const messages = new Set();
@@ -2232,11 +2232,11 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
       throw new Error("Synthetic access policy inventory was not fully authorized");
     active = census.active = message.action === "start";
     if (active) { for (const key of Object.keys(counts)) counts[key] = 0; messages.clear(); }
-    const host = globalThis[Symbol.for("o.benchmark.authorityCounts")];
+    const host = globalThis[Symbol.for("aurotrone.benchmark.authorityCounts")];
     if (host) { host.active = active; if (active) { host.counts = {}; host.callers = {}; host.firstAuthPolicyStacks = []; } }
     process.send?.({ channel, id: message.id, counts: { ...counts }, profileId,
-      sourceOverlay: globalThis[Symbol.for("o.benchmark.sourceOverlay")],
-      scopeCounts: globalThis[Symbol.for("o.benchmark.accessAuthorityCensus")]?.snapshot(),
+      sourceOverlay: globalThis[Symbol.for("aurotrone.benchmark.sourceOverlay")],
+      scopeCounts: globalThis[Symbol.for("aurotrone.benchmark.accessAuthorityCensus")]?.snapshot(),
       ...(host ? { hostCounts: host.counts, hostCallers: host.callers, installed: host.installed, firstAuthPolicyStacks: host.firstAuthPolicyStacks } : {}) });
   }
   api.registerService({ id: "synthetic-authority-counters",
@@ -2269,7 +2269,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
     const otherDir = path.join(output, otherId);
     mkdirSync(otherDir);
     writeFileSync(
-      path.join(otherDir, "o.plugin.json"),
+      path.join(otherDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: otherId,
         activation: { onStartup: true },
@@ -2281,7 +2281,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
       `
 module.exports = { id: ${JSON.stringify(otherId)}, register(api) {
   api.registerGatewayAccessPolicy({ authorize(context) {
-    const census = globalThis[Symbol.for("o.benchmark.accessPolicyFixture")];
+    const census = globalThis[Symbol.for("aurotrone.benchmark.accessPolicyFixture")];
     if (!census) throw new Error("Synthetic access policy census is unavailable");
     census.policies.add(${JSON.stringify(otherId)});
     if (census.active) census.counts.authorize++;
@@ -2598,8 +2598,8 @@ async function readActiveWorkCounts() {
       throw new Error(`active-work metrics scrape failed: HTTP ${response.status}`);
     }
     const metrics = await response.text();
-    const running = metrics.match(/^o_sessions_active\{state="running"\} (\d+)$/mu);
-    const queued = metrics.match(/^o_sessions_active\{state="queued"\} (\d+)$/mu);
+    const running = metrics.match(/^aurotrone_sessions_active\{state="running"\} (\d+)$/mu);
+    const queued = metrics.match(/^aurotrone_sessions_active\{state="queued"\} (\d+)$/mu);
     if (running && queued) {
       lastCounts = { running: Number(running[1]), queued: Number(queued[1]) };
       if (lastCounts.running === runCount && lastCounts.queued === 0) {
@@ -3528,7 +3528,7 @@ const env = {
     ? { AUROTRONE_BENCH_GITHUB_VOLUME_PORT: String(githubVolumeFixture.port) }
     : {}),
   AUROTRONE_PROFILE: values["default-state-dir"] ? "default" : `team-shape-${port}`,
-  AUROTRONE_SYSTEMD_UNIT: `o-gateway-team-shape-${port}`,
+  AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-team-shape-${port}`,
   ...(values["prep-trace"] ? { AUROTRONE_LOG_LEVEL: "trace" } : {}),
   ...(idleScenario ? { AUROTRONE_BENCH_FIRST_TEXT: "1" } : {}),
   ...(process.env.AUROTRONE_BENCH_RETAIN_TOOL_CONTEXT === "1"
@@ -3851,7 +3851,7 @@ if (values["seed-history"]) {
   const [
     { SessionManager },
     { replaceSessionEntrySync, loadExactSessionEntry },
-    { resolveOAgentSqlitePath },
+    { resolveAurotroneAgentSqlitePath },
     agentDb,
     stateDb,
     lifecycle,
@@ -3860,9 +3860,9 @@ if (values["seed-history"]) {
   ] = await Promise.all([
     import("../../src/agents/sessions/session-manager.js"),
     import("../../src/config/sessions/session-accessor.js"),
-    import("../../src/state/o-agent-db.paths.js"),
-    import("../../src/state/o-agent-db.js"),
-    import("../../src/state/o-state-db.js"),
+    import("../../src/state/aurotrone-agent-db.paths.js"),
+    import("../../src/state/aurotrone-agent-db.js"),
+    import("../../src/state/aurotrone-state-db.js"),
     import("../../src/shared/global-singleton.js"),
     import("./team-shape-sessions.js"),
     import("../../packages/ai/src/transports/provider-replay-context.js"),
@@ -3872,7 +3872,7 @@ if (values["seed-history"]) {
       await waitForTeamShapeWriteBudget();
     }
     const timestamp = Number(fixture.now);
-    const storePath = resolveOAgentSqlitePath({ agentId: "main", env });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
     const parentTarget = { agentId: "main", sessionKey: parentKey, storePath, env };
     if (loadExactSessionEntry(parentTarget)) {
       throw new Error(`Synthetic ${historyNamespace} parent already exists`);
@@ -3944,7 +3944,7 @@ if (values["seed-history"]) {
               thinking: verifyHistoryReplay
                 ? "Inspecting the synthetic history fixture."
                 : `Synthetic reasoning ${turn}.`,
-              ...(verifyHistoryReplay ? { oReasoningReplay: reasoningReplayMetadata } : {}),
+              ...(verifyHistoryReplay ? { aurotroneReasoningReplay: reasoningReplayMetadata } : {}),
               thinkingSignature: JSON.stringify({
                 type: "reasoning",
                 id: verifyHistoryReplay
@@ -4025,8 +4025,8 @@ if (values["seed-history"]) {
       }),
     );
   } finally {
-    await agentDb.closeOAgentDatabasesAsync();
-    await stateDb.closeOStateDatabaseAsync();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
     await lifecycle.drainGlobalSingletonLifecycleState();
   }
   process.exit(0);
@@ -4050,7 +4050,7 @@ const connectParams = {
   minProtocol: PROTOCOL_VERSION,
   maxProtocol: PROTOCOL_VERSION,
   client: {
-    id: proxyViewers || trustedProxyScenario ? "o-control-ui" : "gateway-client",
+    id: proxyViewers || trustedProxyScenario ? "aurotrone-control-ui" : "gateway-client",
     displayName: "synthetic-broadcast-measurement",
     version: "1.0.0",
     platform: process.platform,
@@ -4659,7 +4659,7 @@ async function finishStressSubagent(
         contentText(message.content).trim() === state.parentAck,
     );
     if (ack) {
-      const metadata = ack["__o"];
+      const metadata = ack["__aurotrone"];
       const runId = isRecord(metadata) ? metadata.runId : undefined;
       if (state.phase !== "ack-issued" || !childCompleted || typeof runId !== "string") {
         throw new Error("stress subagent parent acknowledgment lacks completed run evidence");
@@ -5194,8 +5194,8 @@ async function runRound(
             (message: unknown) =>
               isRecord(message) &&
               message.role === "user" &&
-              isRecord(message["__o"]) &&
-              message["__o"].idempotencyKey === `${input.runId}:user` &&
+              isRecord(message["__aurotrone"]) &&
+              message["__aurotrone"].idempotencyKey === `${input.runId}:user` &&
               contentText(message.content).includes(input.message),
           );
           const receipts = history.inputReceipts.filter(
@@ -6205,7 +6205,7 @@ try {
     for (let index = 0; index < clientCount; index++) {
       const client = createGatewayWsClient({
         ...clientConnection,
-        headers: { ...clientConnection.headers, "x-o-scopes": "operator.sessions.read" },
+        headers: { ...clientConnection.headers, "x-aurotrone-scopes": "operator.sessions.read" },
       });
       githubOptionsClients.push(client);
       trackClientFrames(client);
@@ -7382,7 +7382,7 @@ try {
                 throw new Error(`Team stress Prometheus scrape failed: HTTP ${response.status}`);
               }
               const text = await response.text();
-              if (!text.includes("o_")) {
+              if (!text.includes("aurotrone_")) {
                 throw new Error("Team stress Prometheus scrape contained no Aurotrone metrics");
               }
               writeFileSync(
@@ -7804,13 +7804,13 @@ try {
       ? { gateway: await finishGatewayDiagnostics(), controller: finishControllerDiagnostics?.() }
       : undefined;
     const broadcastTimings = (allocation?.diagnostics ?? diagnostics?.gateway)?.groups.filter(
-      (group) => group.channel === "o.benchmark.broadcast",
+      (group) => group.channel === "aurotrone.benchmark.broadcast",
     );
     if (values["broadcast-timing"] && !broadcastTimings?.length) {
       throw new Error("Broadcast timing observed no calls in the measured window");
     }
     const projectionCounts = diagnostics?.gateway.groups.filter(
-      (group) => group.channel === "o.benchmark.session-projection",
+      (group) => group.channel === "aurotrone.benchmark.session-projection",
     );
     if (values["session-projection-counts"] && !projectionCounts?.length) {
       throw new Error("Session projection counts observed no publications in the measured window");
@@ -8579,7 +8579,7 @@ try {
       "sqlite-store.worker.js",
       "prepared-model-catalog.worker.js",
       "git-operation.worker.js",
-      "o-state-read.worker.js",
+      "aurotrone-state-read.worker.js",
       "session-accessor.sqlite-archive.worker.js",
       ...(values["knowledge-worker-heap"] ? ["storage-worker.js"] : []),
     ]) {

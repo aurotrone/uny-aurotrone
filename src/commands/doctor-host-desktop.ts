@@ -1,5 +1,5 @@
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { inspectHostDesktop } from "../gateway/desktop/host-source.js";
 import { runCommandWithTimeout } from "../process/exec-runner.js";
@@ -12,7 +12,7 @@ const SCREEN_SHARING_COMMAND =
 const SCREEN_SHARING_SETTINGS = "System Settings → General → Sharing → Screen Sharing";
 
 export async function collectHostDesktopHealthFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<readonly HealthFinding[]> {
   const { status, detail } = await inspectHostDesktop({ config: cfg.desktop?.host });
   return [
@@ -32,7 +32,7 @@ export async function collectHostDesktopHealthFindings(
 type HostDesktopInspection = Awaited<ReturnType<typeof inspectHostDesktop>>;
 
 function canEnableScreenSharing(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   platform: NodeJS.Platform,
   inspection?: HostDesktopInspection,
 ): boolean {
@@ -46,7 +46,7 @@ function canEnableScreenSharing(
 }
 
 export async function checkHostDesktopRepairPending(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter: Pick<DoctorPrompter, "shouldRepair" | "repairMode">,
 ): Promise<DoctorMaintenancePending> {
   const platform = process.platform;
@@ -62,7 +62,7 @@ export async function checkHostDesktopRepairPending(
 }
 
 export async function noteHostDesktopHealth(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   deps: {
     prompter?: Pick<DoctorPrompter, "shouldRepair" | "confirmRuntimeRepair">;
   } = {},

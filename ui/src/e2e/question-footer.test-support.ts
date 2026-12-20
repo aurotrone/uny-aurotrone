@@ -172,7 +172,7 @@ export function defineQuestionFooterTests({
         },
       ]);
       await gateway.emitGatewayEvent("question.requested", request);
-      const panel = page.locator("o-chat-question-panel");
+      const panel = page.locator("aurotrone-chat-question-panel");
       await panel.getByText(prompt, { exact: true }).waitFor();
       await panel.locator(".chat-question-panel__collapse").tap();
       await composer.waitFor();
@@ -217,7 +217,7 @@ export function defineQuestionFooterTests({
       await pullRequest.click({ trial: true });
       if (width > height) {
         await composer.locator(".chat-send-btn--send").hover();
-        await page.locator("o-tooltip .tooltip-surface[popover]:popover-open").waitFor();
+        await page.locator("aurotrone-tooltip .tooltip-surface[popover]:popover-open").waitFor();
       }
       await closeChatDetails(page);
       await waitForLayoutSettled(page, ".chat-question-panel__collapsed-button");

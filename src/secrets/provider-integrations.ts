@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { isEmbeddedStandaloneModule } from "../../cli-invocation.mjs";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ManualExecSecretProviderConfig,
   PluginIntegrationSecretProviderConfig,
@@ -166,7 +166,7 @@ function materializeExecProviderConfig(
 function canExposeSecretProviderIntegrations(params: {
   record: PluginManifestRecord;
   normalizedConfig: NormalizedPluginsConfig;
-  config: OConfig;
+  config: AurotroneConfig;
 }): boolean {
   if (params.record.origin !== "bundled" && params.record.origin !== "global") {
     return false;
@@ -218,7 +218,7 @@ export function resolveSecretProviderIntegrationConfig(params: {
   manifestRegistry: Pick<PluginManifestRegistry, "plugins">;
   providerAlias: string;
   providerConfig: PluginIntegrationSecretProviderConfig;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): SecretProviderIntegrationResolution {
   const config = params.config ?? {};
@@ -266,7 +266,7 @@ export function resolveSecretProviderIntegrationConfig(params: {
 
 export function listSecretProviderIntegrationPresets(params: {
   manifestRegistry: Pick<PluginManifestRegistry, "plugins">;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): SecretProviderIntegrationPreset[] {
   const presets: SecretProviderIntegrationPreset[] = [];

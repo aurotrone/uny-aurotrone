@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractOriginalFilename } from "o/plugin-sdk/media-runtime";
-import { createTempHomeEnv, type TempHomeEnv } from "o/plugin-sdk/test-env";
+import { extractOriginalFilename } from "aurotrone/plugin-sdk/media-runtime";
+import { createTempHomeEnv, type TempHomeEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BROWSER_PROXY_MAX_FILE_BYTES as MAX_FILE_BYTES } from "../browser-proxy-envelope.js";
 import { persistBrowserProxyResultFiles } from "./proxy-files.js";
@@ -18,7 +18,7 @@ describe("persistBrowserProxyResultFiles", () => {
   let tempHome: TempHomeEnv;
 
   beforeEach(async () => {
-    tempHome = await createTempHomeEnv("o-browser-proxy-files-");
+    tempHome = await createTempHomeEnv("aurotrone-browser-proxy-files-");
   });
 
   afterEach(() => tempHome.restore());

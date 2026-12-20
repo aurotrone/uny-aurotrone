@@ -9,7 +9,7 @@ import { validateReleaseRunEvidence } from "../../scripts/release-ci-summary.mjs
 import { candidatePublicationFixture } from "./candidate-publication.test-support.js";
 import { recoveryConsumptionFixture } from "./release-evidence-consumption.test-support.js";
 
-const workflow = parse(readFileSync(".github/workflows/o-stable-main-closeout.yml", "utf8"));
+const workflow = parse(readFileSync(".github/workflows/aurotrone-stable-main-closeout.yml", "utf8"));
 const step = workflow.jobs.verify.steps.find(
   (entry: { name: string }) => entry.name === "Verify release workflow evidence",
 );

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { afterAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withLocalWorkspaceStore } from "./local-workspace-store.js";
 import {
   localWorkspaceProjectionFixture,
@@ -10,7 +10,7 @@ import {
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -19,7 +19,7 @@ it("correlates oversized journal bytes without logging their contents or changin
   const root = dirs.make("workspace-diagnostics-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: root };
   const worktreeId = randomUUID();
-  const pendingRef = "refs/o/results/private-plan";
+  const pendingRef = "refs/aurotrone/results/private-plan";
   const pack = Buffer.alloc(1024 * 1024 + 1, 71);
   const journal = JSON.stringify({
     basePackSha256: createHash("sha256").update(pack).digest("hex"),
@@ -46,7 +46,7 @@ it("correlates oversized journal bytes without logging their contents or changin
     const persisted = await store.update(created, patch);
     await store.update(persisted, patch);
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   stderr.mockRestore();
   vi.unstubAllEnvs();
   expect(warnings).toHaveLength(1);

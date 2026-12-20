@@ -89,7 +89,7 @@ it("keeps a compact loading row only until the first session facts settle", () =
 it("keeps unknown and empty desktop Outputs and Progress quiet during slow reads", async () => {
   const view = mountDetails();
   expect(view.group("outputs")).toBeNull();
-  expect(view.container.querySelector("o-panel-loading-skeleton")).toBeNull();
+  expect(view.container.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
   expect(view.container.querySelector('[role="status"]')).toBeNull();
   await vi.advanceTimersByTimeAsync(500);
   view.update({ progressCardInitialLoading: false, progressCard: null });

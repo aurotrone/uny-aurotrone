@@ -6,7 +6,7 @@ import type {
   ControlUiSettingsContext,
   ControlUiSettingsComponents,
   DoctorMemoryStatusPayload,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {

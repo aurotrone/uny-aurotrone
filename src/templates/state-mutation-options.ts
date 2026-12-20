@@ -1,13 +1,13 @@
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import type { OStateWorkerLeaseContext } from "../state/o-state-lease-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import type { AurotroneStateWorkerLeaseContext } from "../state/aurotrone-state-lease-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 
-export type TemplateMutationStateOptions = OStateDatabaseOptions & {
+export type TemplateMutationStateOptions = AurotroneStateDatabaseOptions & {
   stateMode?: "worker";
   assertCurrent?: () => void;
   prepareEffect?: () => Promise<void>;
   leaseSet?: {
-    context: OStateWorkerContext;
-    leases: readonly OStateWorkerLeaseContext[];
+    context: AurotroneStateWorkerContext;
+    leases: readonly AurotroneStateWorkerLeaseContext[];
   };
 };

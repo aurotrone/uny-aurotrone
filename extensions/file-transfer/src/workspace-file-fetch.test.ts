@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
-  OPluginApi,
-  OPluginServiceContext,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginApi,
+  AurotronePluginServiceContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it, vi } from "vitest";
 import { FILE_FETCH_CHUNK_BYTES } from "./shared/file-fetch-protocol.js";
 import { createNodeWorkspaceBridge } from "./workspace-bridge.js";
@@ -20,7 +20,7 @@ function fixture(
   let receiver: ((message: Uint8Array) => void | Promise<void>) | undefined;
   const close = vi.fn();
   const unsubscribe = vi.fn();
-  const openDuplex = vi.fn<NonNullable<OPluginServiceContext["openNodeDuplex"]>>(
+  const openDuplex = vi.fn<NonNullable<AurotronePluginServiceContext["openNodeDuplex"]>>(
     async () => ({
       send: async (message) => {
         if (Buffer.from(message).toString() !== "start") {
@@ -60,7 +60,7 @@ function fixture(
       close,
     }),
   );
-  const invoke = vi.fn<OPluginApi["runtime"]["nodes"]["invoke"]>(async () => ({
+  const invoke = vi.fn<AurotronePluginApi["runtime"]["nodes"]["invoke"]>(async () => ({
     payload: { ok: false, code: "FILE_TOO_LARGE" },
   }));
   const bridge = createNodeWorkspaceBridge({

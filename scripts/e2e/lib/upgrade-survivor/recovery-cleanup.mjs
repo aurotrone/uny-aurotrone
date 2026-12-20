@@ -495,7 +495,7 @@ async function packageEvidence() {
   assert(baseline && candidate, "package evidence requires baseline and candidate");
   const version = process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION;
   assert(version, "package evidence requires the installed baseline version");
-  const exactBaseline = `o@${version}`;
+  const exactBaseline = `aurotrone@${version}`;
   const entries = resolveNpmJsonEntries(
     await command("baseline-package", ["view", exactBaseline, "version", "dist", "--json"], {
       binary: "npm",

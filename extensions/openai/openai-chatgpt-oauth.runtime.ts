@@ -1,6 +1,6 @@
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import type { OAuthCredentials } from "o/plugin-sdk/provider-oauth-runtime";
-import { ensureGlobalUndiciEnvProxyDispatcher } from "o/plugin-sdk/runtime-env";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { OAuthCredentials } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { ensureGlobalUndiciEnvProxyDispatcher } from "aurotrone/plugin-sdk/runtime-env";
 import { loginOpenAICodex } from "./openai-chatgpt-oauth-flow.runtime.js";
 
 const manualInputPromptMessage =

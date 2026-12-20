@@ -1,19 +1,19 @@
 import fs from "node:fs";
 import http from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
   runProviderCatalog,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { acquireTestPortBlock } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import plugin, { formatLlmmanModelName } from "./index.js";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:17434/v1";
 const manifest = JSON.parse(
-  fs.readFileSync(new URL("./o.plugin.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf8"),
 );
 
 type StubServer = {
@@ -69,7 +69,7 @@ async function startStubServer(models: string[]): Promise<StubServer> {
 const provider = () =>
   requireRegisteredProvider(capturePluginRegistration(plugin).providers, "llmman");
 
-function catalog(config: OConfig, key: string | undefined, env: NodeJS.ProcessEnv = {}) {
+function catalog(config: AurotroneConfig, key: string | undefined, env: NodeJS.ProcessEnv = {}) {
   return runProviderCatalog({
     provider: provider(),
     config,
@@ -83,7 +83,7 @@ function catalog(config: OConfig, key: string | undefined, env: NodeJS.ProcessEn
   });
 }
 
-function wildcardConfig(baseUrl: string, headers?: ModelProviderConfig["headers"]): OConfig {
+function wildcardConfig(baseUrl: string, headers?: ModelProviderConfig["headers"]): AurotroneConfig {
   return {
     agents: { defaults: { models: { "llmman/*": {} } } },
     models: {
@@ -105,7 +105,7 @@ beforeEach(async () => {
   vi.stubEnv("VITEST", "");
   vi.stubEnv("NODE_ENV", "development");
   const { clearLiveCatalogCacheForTests } =
-    await import("o/plugin-sdk/provider-catalog-live-runtime");
+    await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
   clearLiveCatalogCacheForTests();
 });
 afterEach(async () => {
@@ -218,7 +218,7 @@ it("discovers at the default local address when nothing is configured", async ()
 it("leaves a documented manual config alone: no discovery, nothing merged", async () => {
   const fetchSpy = vi.fn();
   vi.stubGlobal("fetch", fetchSpy);
-  const manual: OConfig = {
+  const manual: AurotroneConfig = {
     agents: { defaults: { model: { primary: "llmman/qwen3.8" } } },
     models: {
       mode: "merge",

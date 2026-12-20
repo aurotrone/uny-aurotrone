@@ -12,7 +12,7 @@ const tempDirs = createTrackedTempDirs();
 afterEach(() => tempDirs.cleanup());
 
 async function mutationPaths() {
-  const workspaceDir = await fs.realpath(await tempDirs.make("o-skill-restore-"));
+  const workspaceDir = await fs.realpath(await tempDirs.make("aurotrone-skill-restore-"));
   const skillDir = path.join(workspaceDir, "skills", "fixture");
   const skillFile = path.join(skillDir, "SKILL.md");
   const supportFile = path.join(skillDir, "references", "proof.md");

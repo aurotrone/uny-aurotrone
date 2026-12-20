@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
 import { describe, expect, it, vi } from "vitest";
 import { createRuntimeEnv, setupFeishuBroadcastTestHarness } from "./bot.broadcast.test-support.js";
 import { feishuDedupeState } from "./dedup-state.js";

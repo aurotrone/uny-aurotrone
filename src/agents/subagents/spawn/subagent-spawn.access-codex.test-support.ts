@@ -10,7 +10,7 @@ import { createRuntimeTestRegistry } from "../../../plugins/registry-runtime.tes
 import { disposePluginRegistryInstances } from "../../../plugins/runtime.js";
 import { createPluginRuntime } from "../../../plugins/runtime/index.js";
 import { setPluginRuntimeLoadContext } from "../../../plugins/runtime/load-context.js";
-import type { OPluginDefinition } from "../../../plugins/types.js";
+import type { AurotronePluginDefinition } from "../../../plugins/types.js";
 import {
   loadBundledPluginFacade,
   resolveBundledPluginPublicModulePath,
@@ -74,7 +74,7 @@ export async function installSpawnAccessCodex(
     configSchema: false,
   });
   const api = builder.createApi(record, { config: bound.cfg, pluginConfig });
-  const plugin = await loadBundledPluginFacade<{ default: OPluginDefinition }>({
+  const plugin = await loadBundledPluginFacade<{ default: AurotronePluginDefinition }>({
     pluginId: "codex",
     artifactBasename: "index.js",
   });

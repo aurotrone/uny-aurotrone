@@ -4,7 +4,7 @@ import {
   pcmToMulaw,
   type RealtimeVoiceAudioOutputPort,
   type RealtimeVoiceBridgeCreateRequest,
-} from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
 
 const RELAY_FRAME_SAMPLES = 480;
 const MAX_PENDING_RELAY_FRAMES = 250;

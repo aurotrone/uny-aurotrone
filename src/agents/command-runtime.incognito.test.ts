@@ -26,7 +26,7 @@ import {
 } from "../config/sessions/session-actor-storage-binding.js";
 import { loadSessionTranscriptEvents as loadTranscriptEvents } from "../config/sessions/session-transcript-events.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { updateSessionStoreAfterAgentRun } from "./command/session-store.js";
 import { createCliDispatchTranscriptRecorder } from "./embedded-agent-runner/cli-backend-dispatch-transcript.js";
 import {
@@ -47,7 +47,7 @@ function openOwner(prefix: string) {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make(prefix) };
   return memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   });
 }
 beforeEach(() => {
@@ -148,7 +148,7 @@ it.each(["agent:main:dashboard:incognito-finished", "agent:main:explicit-memory"
       actor,
       key,
     );
-    const reservations = channel("o.agent-database.reservation");
+    const reservations = channel("aurotrone.agent-database.reservation");
     const observe = vi.fn();
     reservations.subscribe(observe);
     try {
@@ -236,7 +236,7 @@ it.each(["canceled", "replaced"] as const)(
       expect(await messages(target)).toContainEqual(
         expect.objectContaining({
           role: "custom",
-          customType: "o.system-note",
+          customType: "aurotrone.system-note",
           display: true,
           content: "System note: model openai/gpt-4.1 failed; reverted to openai/gpt-4o.",
         }),

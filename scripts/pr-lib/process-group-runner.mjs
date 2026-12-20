@@ -112,7 +112,7 @@ if (process.platform === "darwin") {
     process.exit(1);
   }
 }
-const lockSnapshotDir = mkdtempSync(join(tmpdir(), "o-pr-lock-release-"));
+const lockSnapshotDir = mkdtempSync(join(tmpdir(), "aurotrone-pr-lock-release-"));
 const lockScriptSnapshot = join(lockSnapshotDir, "operation-lock.sh");
 process.once("exit", () => {
   // Descendants inherit this Git/GH context even when their operation lock can
@@ -413,7 +413,7 @@ function consumeNotificationLine(line) {
   const [lockRef, ownerOid, extra] = line.split("\t");
   if (
     extra !== undefined ||
-    !/^refs\/o\/pr-operation-locks\/[1-9][0-9]*$/u.test(lockRef ?? "") ||
+    !/^refs\/aurotrone\/pr-operation-locks\/[1-9][0-9]*$/u.test(lockRef ?? "") ||
     !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u.test(ownerOid ?? "")
   ) {
     notificationFailure ??= new Error("scripts/pr emitted malformed operation-lock metadata");

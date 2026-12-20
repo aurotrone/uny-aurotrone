@@ -19,9 +19,9 @@ import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.j
 import { createPluginRecord } from "../plugins/loader-records.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as nodeRunCommand from "./invoke-run-command.js";
 import { handleInvoke, type NodeInvokeRequestPayload } from "./invoke.js";
 import type { SkillBinsProvider } from "./runtime-skill-bins.js";
@@ -334,7 +334,7 @@ describe("node host invoke", () => {
   });
 
   it.each(["Projects "])("lists and reopens node-host directory %j", async (directory) => {
-    const root = fs.realpathSync(tempDirs.make("o-node-fs-listdir-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-node-fs-listdir-"));
     fs.mkdirSync(path.join(root, "Projects"));
     fs.mkdirSync(path.join(root, directory, "child"), { recursive: true });
     fs.writeFileSync(path.join(root, "notes.txt"), "hidden from directory listing");
@@ -574,7 +574,7 @@ describe("node host invoke", () => {
   it.runIf(process.platform !== "win32")(
     "resolves node skill cwd locators before preparing system.run",
     async () => {
-      const stateDir = fs.realpathSync(tempDirs.make("o-node-skill-cwd-"));
+      const stateDir = fs.realpathSync(tempDirs.make("aurotrone-node-skill-cwd-"));
       const skillDir = path.join(stateDir, "skills", "cwd-skill");
       fs.mkdirSync(skillDir, { recursive: true });
       fs.writeFileSync(
@@ -610,7 +610,7 @@ describe("node host invoke", () => {
     { env: { PATH: "/tmp/mismatch" }, blocked: "PATH" },
     { env: { GIT_PAGER: "cat; id" }, blocked: "GIT_PAGER" },
   ])("validates forwarded env overrides in system.run.prepare: $env", async ({ env, blocked }) => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-prepare-env-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-prepare-env-"));
     const toolPath = path.join(tempDir, "tool");
     fs.writeFileSync(toolPath, "#!/bin/sh\nexit 0\n");
     fs.chmodSync(toolPath, 0o755);
@@ -650,7 +650,7 @@ describe("node host invoke", () => {
   });
 
   it("preserves notification policy and output tails on completed system.run events", async () => {
-    const tempHome = tempDirs.make("o-node-event-suppress-");
+    const tempHome = tempDirs.make("aurotrone-node-event-suppress-");
     const stateDir = path.join(tempHome, ".aurotrone");
     try {
       await withEnvAsync({ AUROTRONE_HOME: tempHome, AUROTRONE_STATE_DIR: stateDir }, async () => {
@@ -744,7 +744,7 @@ describe("node host invoke", () => {
         }
       });
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
@@ -813,7 +813,7 @@ describe("node host invoke", () => {
   it.each(["system.run", "agent.cli.claude.run.v1"])(
     "executes %s with omitted exec config and full/off host approvals",
     async (command) => {
-      const state = await createOTestState({ label: "node-default-policy" });
+      const state = await createAurotroneTestState({ label: "node-default-policy" });
       try {
         await state.writeConfig({});
         setRuntimeConfigSnapshot({});
@@ -858,7 +858,7 @@ describe("node host invoke", () => {
   );
 
   it("preserves negotiated permission details through a cancellable system.run invocation", async () => {
-    const state = await createOTestState({ label: "node-permission-result" });
+    const state = await createAurotroneTestState({ label: "node-permission-result" });
     try {
       await state.writeConfig({});
       (await import("../config/runtime-snapshot.js")).setRuntimeConfigSnapshot({});

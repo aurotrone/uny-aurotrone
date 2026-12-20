@@ -1,7 +1,7 @@
-import type { PluginCapabilityCatalogContext } from "o/plugin-sdk/plugin-entry";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
-import type { SpeechProviderPlugin, SpeechSynthesisRequest } from "o/plugin-sdk/speech";
+import type { PluginCapabilityCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { SpeechProviderPlugin, SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech";
 import {
   buildGradiumSpeechRequestBody,
   buildOpenAiSpeechRequestBody,
@@ -10,11 +10,11 @@ import {
   OPENAI_TTS_MODELS,
   OPENAI_TTS_VOICES,
   resolveGradiumSpeechPlaybackFormat,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeAuroRouterApiBaseUrl } from "./base-url.js";
 import { AUROROUTER_OPENAI_SPEECH_DEFAULTS } from "./model-profiles/openai-speech.generated.js";
 
@@ -81,9 +81,9 @@ export function buildAuroRouterSpeechProvider(
     let store: AuthProfileStore | undefined;
     if (config.profileId) {
       const { ensureAuthProfileStoreAsync, listProfilesForProvider } =
-        await import("o/plugin-sdk/provider-auth");
+        await import("aurotrone/plugin-sdk/provider-auth");
       const { resolveDefaultAgentDir } =
-        await import("o/plugin-sdk/agent-harness-registration");
+        await import("aurotrone/plugin-sdk/agent-harness-registration");
       store = await ensureAuthProfileStoreAsync(resolveDefaultAgentDir(cfg), {
         allowKeychainPrompt: false,
       });
@@ -148,7 +148,7 @@ export function buildAuroRouterSpeechProvider(
       createProviderOperationTimeoutResolver,
       assertOkOrThrowProviderError,
       readProviderBinaryResponse,
-    } = await import("o/plugin-sdk/provider-http");
+    } = await import("aurotrone/plugin-sdk/provider-http");
     const remaining = createProviderOperationTimeoutResolver({
       deadline: createProviderOperationDeadline({
         timeoutMs: req.timeoutMs,
@@ -194,9 +194,9 @@ export function buildAuroRouterSpeechProvider(
     if (!req.text.trim() || Array.from(req.text).length > 4096) {
       throw new Error("AuroRouter speech requires 1-4096 characters");
     }
-    const { mergeSsrFPolicies } = await import("o/plugin-sdk/ssrf-runtime");
+    const { mergeSsrFPolicies } = await import("aurotrone/plugin-sdk/ssrf-runtime");
     const { resolveGeneratedMediaMaxBytes } =
-      await import("o/plugin-sdk/media-generation-runtime");
+      await import("aurotrone/plugin-sdk/media-generation-runtime");
     const http = await resolveAuth(req.cfg, {
       ...req.providerConfig,
       model: config.model,

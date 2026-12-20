@@ -60,7 +60,7 @@ function expectArchivedAcceptance(f: ReturnType<typeof fixture>, bytes: string) 
 
 const fixture = reuseBaselineFixture((root) => {
   const f = createBaselineFixture(root, 1);
-  const binding = f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42");
+  const binding = f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42");
   let workflow = JSON.parse(f.git(f.repo, "show", binding + ":binding.json")).source as string;
   const oid = (name: string) => f.prepGit("hash-object", "--no-filters", f.local(name));
   const proofReview = (head: string, incoming: string, incomingReview: string) => {
@@ -242,7 +242,7 @@ const boundFixture = reuseBaselineFixture((root) => {
   const published = f.publish();
   const historicalReview = f.readLocal("correction-review.json");
   f.expectSnapshot(original);
-  const binding = f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42");
+  const binding = f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42");
   const baseline = advance("newer-upstream");
   f.git(
     f.repo,
@@ -343,7 +343,7 @@ exec '${process.execPath}' "$@"
     `#!/usr/bin/env node
 const fs = require('node:fs'), cp = require('node:child_process');
 const args = process.argv.slice(2);
-if (args.includes('fetch') && args.some(arg => arg.includes(':refs/o/pr-workflow-qualification/42/')) && !fs.existsSync(${JSON.stringify(marker)})) {
+if (args.includes('fetch') && args.some(arg => arg.includes(':refs/aurotrone/pr-workflow-qualification/42/')) && !fs.existsSync(${JSON.stringify(marker)})) {
   cp.execFileSync('git', ['-C', ${JSON.stringify(f.repo)}, 'update-ref', 'refs/heads/main', ${JSON.stringify(advanced)}, ${JSON.stringify(workflow)}]);
   fs.writeFileSync(${JSON.stringify(marker)}, ${JSON.stringify(advanced)});
 }
@@ -423,7 +423,7 @@ describePosix("proof workflow selection across main advancement", () => {
       if (rejectsDrift) {
         expect(result.stderr).toContain("Proof baseline workflow differs");
       }
-      expect(f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42")).toBe(f.binding);
+      expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42")).toBe(f.binding);
     }
   });
 
@@ -444,7 +444,7 @@ describePosix("proof workflow selection across main advancement", () => {
       const result = workflowAdmission(f, "admit", main, admission);
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("requires official current main");
-      expect(f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42")).toBe(f.binding);
+      expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42")).toBe(f.binding);
     },
   );
 
@@ -478,7 +478,7 @@ describePosix("proof workflow selection across main advancement", () => {
           "-m",
           "test: replaced retained binding",
         );
-        f.git(f.repo, "update-ref", "refs/o/pr-workflow-bindings/42", binding, f.binding);
+        f.git(f.repo, "update-ref", "refs/aurotrone/pr-workflow-bindings/42", binding, f.binding);
       }
       const before = nativeState(f);
       const result = workflowAdmission(f, "admit", main);
@@ -515,7 +515,7 @@ describePosix("proof baseline with retained predecessor authority", () => {
       baselineHead: f.baseline,
       proofSource: { workflowSource: workflow, workflowBinding: f.binding },
     });
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42")).toBe(f.binding);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42")).toBe(f.binding);
     f.expectSnapshot(f.original);
     expect(JSON.parse(f.readLocal("correction-review.json").toString()).recommendation).toBe(
       "NEEDS WORK",
@@ -613,7 +613,7 @@ describePosix("proof baseline with retained predecessor authority", () => {
       f.historicalReview,
     );
     expect(f.git(f.repo, "rev-parse", "topic")).toBe(f.published);
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42")).toBe(f.binding);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42")).toBe(f.binding);
     const review = JSON.parse(f.readLocal("correction-review.json").toString());
     expect(review.recommendation).toBe("NEEDS WORK");
     expect(review.findings).toEqual(f.sourceReview.findings);
@@ -733,7 +733,7 @@ describePosix("proof baseline with retained predecessor authority", () => {
     expect(result.status, result.stdout + result.stderr).not.toBe(0);
     expect(result.stderr).toContain("Operation custody changed before proof publication.");
     expect(JSON.parse(readFileSync(marker, "utf8")).objectType).toBe("blob");
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-operation-locks/42")).toBe(f.source);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-operation-locks/42")).toBe(f.source);
     expect(nativeState(f)).toEqual(before);
     expect(f.readLocal("prepare-baseline.json")).toEqual(f.predecessorBytes);
     f.expectSnapshot(f.original);
@@ -771,10 +771,10 @@ describePosix("proof baseline with retained predecessor authority", () => {
     expect(lost.status).not.toBe(0);
     expect(lost.stderr).toContain("Operation custody changed before proof publication.");
     expect(JSON.parse(readFileSync(marker, "utf8")).objectType).toBe("blob");
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-operation-locks/42")).toBe(f.source);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-operation-locks/42")).toBe(f.source);
     expect(nativeState(f)).toEqual(beforeRecoveryLoss);
     expect(f.readLocal("review-transition.json")).toEqual(journal);
-    f.git(f.repo, "update-ref", "-d", "refs/o/pr-operation-locks/42", f.source);
+    f.git(f.repo, "update-ref", "-d", "refs/aurotrone/pr-operation-locks/42", f.source);
     const beforeRecovery = nativeState(f);
     const recovered = f.run(command, f.args, f.extra);
     nativeTrace(f, "allowed-bound-transition-recovery", beforeRecovery, recovered, 0);
@@ -807,7 +807,7 @@ describePosix("proof baseline with retained predecessor authority", () => {
           f.repo,
           "for-each-ref",
           "--format=%(objectname)",
-          "refs/o/pr-operation-locks/",
+          "refs/aurotrone/pr-operation-locks/",
         ),
       ).toBe("");
       f.expectSnapshot(f.original);
@@ -862,7 +862,7 @@ function nativeState(f: ObservedFixture) {
     indexTree: f.prepGit("write-tree"),
     worktreeSha256: worktree.digest("hex"),
     hostedHead: f.git(f.repo, "rev-parse", "topic"),
-    workflowBinding: f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42"),
+    workflowBinding: f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42"),
     files: Object.fromEntries(
       [
         "pr-meta.json",
@@ -905,7 +905,7 @@ function replaceCustodyAfterObservation(
   const gh = join(f.root, "bin/gh");
   const injected = `const args = process.argv.slice(2);
 if (args.some(a => a === 'repos/fixture/repo/pulls/42') && !fs.existsSync(${JSON.stringify(marker)})) {
-  const ref = 'refs/o/pr-operation-locks/42';
+  const ref = 'refs/aurotrone/pr-operation-locks/42';
   const held = cp.spawnSync('git', ['-C', root, 'rev-parse', '--verify', '--quiet', ref], {encoding:'utf8'});
   if (held.status === 0 && git('cat-file', '-t', held.stdout.trim()) === 'blob') {
     fs.writeFileSync(${JSON.stringify(marker)}, JSON.stringify({previousOwner:held.stdout.trim(),objectType:'blob'}));
@@ -948,7 +948,7 @@ function nativeTrace(
       f.repo,
       "for-each-ref",
       "--format=%(objectname)",
-      "refs/o/pr-operation-locks/42",
+      "refs/aurotrone/pr-operation-locks/42",
     ),
     before,
     after,
@@ -1159,7 +1159,7 @@ describePosix("proof baseline from the retained publication lifecycle", () => {
     const f = directFixture();
     const source = f.prepGit("rev-parse", "HEAD");
     const tree = f.prepGit("rev-parse", "HEAD^{tree}");
-    const binding = f.git(f.repo, "rev-parse", "refs/o/pr-workflow-bindings/42");
+    const binding = f.git(f.repo, "rev-parse", "refs/aurotrone/pr-workflow-bindings/42");
     f.git(f.repo, "commit", "--allow-empty", "-qm", "test: current canonical workflow");
     const baseline = f.git(f.repo, "rev-parse", "HEAD");
     f.git(
@@ -1459,7 +1459,7 @@ describePosix("proof baseline from the retained publication lifecycle", () => {
           f.repo,
           "for-each-ref",
           "--format=%(objectname)",
-          "refs/o/pr-operation-locks/",
+          "refs/aurotrone/pr-operation-locks/",
         ),
       ).toBe("");
       expect(existsSync(f.effects)).toBe(false);
@@ -1501,7 +1501,7 @@ describePosix("proof baseline from the retained publication lifecycle", () => {
     expect(nativeState(f)).toEqual(beforeCustodyLoss);
     expect(result.status, result.stdout + result.stderr).not.toBe(0);
     expect(JSON.parse(readFileSync(marker, "utf8")).objectType).toBe("blob");
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-operation-locks/42")).toBe(f.source);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-operation-locks/42")).toBe(f.source);
     expect(existsSync(f.local("prepare-baseline.json"))).toBe(false);
     expect(existsSync(f.local("review-transition.json"))).toBe(false);
     expect(existsSync(f.effects)).toBe(false);
@@ -1562,10 +1562,10 @@ describePosix("proof baseline from the retained publication lifecycle", () => {
     nativeTrace(f, "refused-replaced-custody-recovery", beforeRecoveryLoss, lost, 0);
     expect(lost.status, lost.stdout + lost.stderr).not.toBe(0);
     expect(JSON.parse(readFileSync(replacement, "utf8")).objectType).toBe("blob");
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-operation-locks/42")).toBe(f.source);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-operation-locks/42")).toBe(f.source);
     expect(nativeState(f)).toEqual(beforeRecoveryLoss);
     expect(f.readLocal("review-transition.json")).toEqual(journal);
-    f.git(f.repo, "update-ref", "-d", "refs/o/pr-operation-locks/42", f.source);
+    f.git(f.repo, "update-ref", "-d", "refs/aurotrone/pr-operation-locks/42", f.source);
     const beforeRecovery = nativeState(f);
     const recovered = f.run(command, args, f.extra);
     nativeTrace(f, "allowed-original-transition-recovery", beforeRecovery, recovered, 0);

@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -140,11 +140,11 @@ function pausedApply() {
 }
 
 describe("prepareDelegatedSystemAgentApproval", () => {
-  const grantChanges: [SystemAgentOperation, OConfig | undefined, string[]][] = [
+  const grantChanges: [SystemAgentOperation, AurotroneConfig | undefined, string[]][] = [
     [
       {
         kind: "config-set",
-        path: "agents.entries.research.tools.o.autoApproveChanges",
+        path: "agents.entries.research.tools.aurotrone.autoApproveChanges",
         value: "true",
       },
       { agents: { entries: { research: { tools: { aurotrone: { autoApproveChanges: false } } } } } },
@@ -158,51 +158,51 @@ describe("prepareDelegatedSystemAgentApproval", () => {
     [
       {
         kind: "config-set",
-        path: "agents.list.0.tools.o.autoApproveChanges",
+        path: "agents.list.0.tools.aurotrone.autoApproveChanges",
         value: "true",
       },
       { agents: { entries: { research: { tools: { aurotrone: { autoApproveChanges: false } } } } } },
       ["Exact approval is required", "future approval behavior"],
     ],
     [
-      { kind: "config-unset", path: "agents.list[0].tools.o.autoApproveChanges" },
+      { kind: "config-unset", path: "agents.list[0].tools.aurotrone.autoApproveChanges" },
       { tools: { aurotrone: { autoApproveChanges: true } } },
       ["Exact approval is required"],
     ],
     [
       { kind: "config-set", path: "agents.list", value: '[{"id":"research"}]' },
       undefined,
-      ["may change tools.o.autoApproveChanges or its per-agent overrides"],
+      ["may change tools.aurotrone.autoApproveChanges or its per-agent overrides"],
     ],
-    ...[true, false].map((global): [SystemAgentOperation, OConfig, string[]] => [
-      { kind: "config-unset", path: "agents.entries.research.tools.o.autoApproveChanges" },
+    ...[true, false].map((global): [SystemAgentOperation, AurotroneConfig, string[]] => [
+      { kind: "config-unset", path: "agents.entries.research.tools.aurotrone.autoApproveChanges" },
       {
         tools: { aurotrone: { autoApproveChanges: global } },
         agents: { entries: { research: { tools: { aurotrone: { autoApproveChanges: !global } } } } },
       },
       [
-        `inherit tools.o.autoApproveChanges: ${global}`,
+        `inherit tools.aurotrone.autoApproveChanges: ${global}`,
         global ? "standing authorization" : "individual approval",
       ],
     ]),
     [
-      { kind: "config-unset", path: "tools.o.autoApproveChanges" },
+      { kind: "config-unset", path: "tools.aurotrone.autoApproveChanges" },
       { tools: { aurotrone: { autoApproveChanges: false } } },
-      ["removes tools.o.autoApproveChanges", "Full Access", "per-agent overrides"],
+      ["removes tools.aurotrone.autoApproveChanges", "Full Access", "per-agent overrides"],
     ],
     [
       { kind: "config-set", path: "agents.entries.research.tools", value: "{}" },
       undefined,
       [
-        "may change tools.o.autoApproveChanges or its per-agent overrides",
+        "may change tools.aurotrone.autoApproveChanges or its per-agent overrides",
         "future approval behavior",
         "Review",
       ],
     ],
     [
-      { kind: "config-set", path: "tools.o.autoApproveChanges", value: "true" },
+      { kind: "config-set", path: "tools.aurotrone.autoApproveChanges", value: "true" },
       undefined,
-      ["sets tools.o.autoApproveChanges to true", "Approving saves standing authorization"],
+      ["sets tools.aurotrone.autoApproveChanges to true", "Approving saves standing authorization"],
     ],
   ];
   it.for(grantChanges)(

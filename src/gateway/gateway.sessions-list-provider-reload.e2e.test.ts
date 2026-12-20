@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { createStartupTestState } from "./server-startup.test-support.js";
@@ -44,7 +44,7 @@ it("serves session reads during provider reload and publishes the successor poli
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: "session-reload-proof",
           activation: { onStartup: true },
@@ -70,7 +70,7 @@ it("serves session reads during provider reload and publishes the successor poli
       await writeProvider("low");
       const modelRef = "session-reload-proof/reasoner";
       const token = "session-reload-proof-token";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           defaults: {

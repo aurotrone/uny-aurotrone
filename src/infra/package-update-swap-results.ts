@@ -67,7 +67,7 @@ export function createPackageSwapResults(
       }
       for (const { destination } of launchers) {
         try {
-          if ((await verifyRuntimeLauncher(destination, "o.mjs")) === "unknown-format") {
+          if ((await verifyRuntimeLauncher(destination, "aurotrone.mjs")) === "unknown-format") {
             warnings.push(
               `Published launcher ${destination} could not be verified: Cannot resolve the launcher's executable target. Reinstall the current ${params.packageName} version with ${params.installTarget.manager} to recreate the launcher.`,
             );

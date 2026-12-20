@@ -5,7 +5,7 @@ import { Session } from "node:inspector/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
 const { values } = parseArgs({
@@ -143,7 +143,7 @@ elif op == 'info': print('true\\tfalse\\t\\t5.0.0' if engine == 'podman' else 's
 elif op in ['image', 'ps']: pass
 elif op == 'create':
     name = args[args.index('--name') + 1]
-    labels = [arg.split('=', 1)[1] for arg in args if arg.startswith('o.configHash=')]
+    labels = [arg.split('=', 1)[1] for arg in args if arg.startswith('aurotrone.configHash=')]
     state = dict(name=name, id=hashlib.sha256(name.encode()).hexdigest(), running=False, paused=False, configHash=labels[0])
     write(state)
     print(state['id'])
@@ -153,7 +153,7 @@ elif op == 'inspect':
     if '.Mounts' in form: print('{"Mounts":[],"Tmpfs":{}}')
     elif form == '{{json .State}}': print(json.dumps(dict(Running=state['running'], Paused=state['paused'], Pid=123 if state['running'] else 0, StartedAt='2026-01-01T00:00:00Z')))
     else:
-        fields = {'{{.Id}}':state['id'], '{{.State.Running}}':str(state['running'] and (engine != 'podman' or not state['paused'])).lower(), '{{.State.Paused}}':str(state['paused']).lower(), '{{.HostConfig.ReadonlyRootfs}}':'true', '{{ index .Config.Labels "o.configHash" }}':state['configHash']}
+        fields = {'{{.Id}}':state['id'], '{{.State.Running}}':str(state['running'] and (engine != 'podman' or not state['paused'])).lower(), '{{.State.Paused}}':str(state['paused']).lower(), '{{.HostConfig.ReadonlyRootfs}}':'true', '{{ index .Config.Labels "aurotrone.configHash" }}':state['configHash']}
         for key, value in fields.items(): form = form.replace(key, value)
         if '{{' in form: raise RuntimeError('Unsupported synthetic inspection')
         print(form)
@@ -184,13 +184,13 @@ const { updateRegistry, readRegistry, readRegisteredSandboxRuntimeIds } =
 const { withDiagnosticsTimelineObserver } = await import("../../src/infra/diagnostics-timeline.js");
 const { onWorkerRequestMetrics } = await import("../../src/infra/worker-request-diagnostics.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
-const { openOStateDatabase } = await import("../../src/state/o-state-db.js");
+const { openAurotroneStateDatabase } = await import("../../src/state/aurotrone-state-db.js");
 const { resolveReusableWorkspaceSkillSnapshot } =
   await import("../../src/skills/runtime/session-snapshot.js");
 const git = (cwd: string, ...args: string[]) => requireGit(cwd, args);
 const inspector = values.allocations ? new Session() : undefined;
 try {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const repository = path.join(fixture, "repository");
   await fs.mkdir(repository);
   await git(repository, "init", "--quiet", "-b", "main");
@@ -205,7 +205,7 @@ try {
   }
   await git(repository, "add", ".");
   await git(repository, "commit", "--quiet", "-m", "synthetic fixture");
-  const entries: NonNullable<OConfig["agents"]>["entries"] = {};
+  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {};
   for (let index = 0; index < agents; index++) {
     const agentId = `synthetic-${index}`;
     const workspace = path.join(fixture, "agents", agentId);
@@ -220,7 +220,7 @@ try {
       );
     }
   }
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     diagnostics: { enabled: true },
     plugins: { enabled: false },
     skills: { load: { watch: false } },
@@ -246,7 +246,7 @@ try {
     const sessionKey = `agent:${agentId}:dashboard:synthetic-${index}`;
     const id = randomUUID();
     const directory = path.join(fixture, "worktrees", String(index));
-    const branch = `o/synthetic-${index}`;
+    const branch = `aurotrone/synthetic-${index}`;
     await git(repository, "worktree", "add", "--quiet", "-b", branch, directory);
     await insertRegistryWorktree(
       process.env,

@@ -153,6 +153,6 @@ be allowed by `subagents.allowAgents` and the requester's operator role. Childre
 of group, channel, or non-owner conversations in another agent receive no memory
 audience.
 
-This contract covers O-created child sessions. Native runtime child threads
+This contract covers Aurotrone-created child sessions. Native runtime child threads
 also need their runtime's tool bridge to provide a live authorized invocation;
 lineage metadata alone does not add that bridge.

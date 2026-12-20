@@ -1,10 +1,10 @@
 /* @vitest-environment jsdom */
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ResetStatus } from "../../../../src/shared/o-id-reset.ts";
+import type { ResetStatus } from "../../../../src/shared/aurotrone-id-reset.ts";
 import { createGatewayHarness } from "../../app/overlays-access.test-support.ts";
 import * as clipboard from "../../lib/clipboard.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { createTestGatewayClient } from "../../test-helpers/gateway-client.ts";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
@@ -12,7 +12,7 @@ import { showResetDialog } from "./reset-dialog.tsx";
 
 let finish: () => void;
 beforeEach(() => {
-  finish = startOIdFeatureLifetime();
+  finish = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => {
   finish();
@@ -45,7 +45,7 @@ function open(initial: ResetStatus = { state: "idle" }, cancel = true) {
         jobs: [{ id: "digest", name: "Morning digest", revision: "one", wasEnabled: false }],
       };
     }
-    expect(method).toBe("oId.reset");
+    expect(method).toBe("aurotroneId.reset");
     actions.push(params.action);
     switch (params.action) {
       case "status":
@@ -77,7 +77,7 @@ function open(initial: ResetStatus = { state: "idle" }, cancel = true) {
     change(next: ResetStatus, nextImpact = impact) {
       preview = nextImpact;
       status = next;
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
     },
   };
 }
@@ -166,7 +166,7 @@ it.each([
       expect(dialog.actions.slice(3)).toEqual(["status", "preview"]);
       expect(button("Start reset")?.disabled).toBe(false);
     });
-    dialog.h.emitEvent("oId.people.changed", { activityOnly: true });
+    dialog.h.emitEvent("aurotroneId.people.changed", { activityOnly: true });
     expect(dialog.actions).toHaveLength(5);
     dialog.change(previous, { ...impact, ownerDevices: 7 });
     await waitForSolid(() => expect(document.querySelectorAll("dd")[2]?.textContent).toBe("7"));

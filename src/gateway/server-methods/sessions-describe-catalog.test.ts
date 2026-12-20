@@ -17,7 +17,7 @@ import {
   retireSessionControllerInput,
 } from "../../sessions/session-controller.mailbox.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareAgentRequestPreflight } from "../agent-turn/agent-request-preflight.js";
 import { registerAgentTurnSourceAdmission } from "../agent-turn/agent-turn-source-admission.js";
 import { registerChatAbortController } from "../chat-abort.js";
@@ -81,7 +81,7 @@ function activityReader(
 it.each(["chat", "projected"] as const)(
   "describes current %s activity independently of the goal",
   async (owner) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = await seedSessions();
       const context = requestContext(cfg);
       const client = identifiedClient("owner@example.com");
@@ -132,7 +132,7 @@ it.each(["chat", "projected"] as const)(
 it("projects configured-locator admissions through preparation and queuing without foreign-store activity", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = await seedSessions();
     const context = requestContext(cfg);
     const resolveGatewayContext = () => context;
@@ -226,7 +226,7 @@ it("projects configured-locator admissions through preparation and queuing witho
 it.each(["replacement", "draft", "failure"] as const)(
   "preserves current session visibility through catalog lookup: %s",
   async (change) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const config = await seedSessions();
       if (change === "draft") {
         config.gateway = {

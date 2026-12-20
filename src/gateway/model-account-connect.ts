@@ -17,7 +17,7 @@ import {
 } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { warnModelAccountConnectDeprecation } from "../plugins/compat/model-account-connect-deprecation.js";
 import {
@@ -26,8 +26,8 @@ import {
 } from "../plugins/personal-account-auth.js";
 import { runProviderPluginAuthMethodUnpersisted } from "../plugins/provider-auth-method.js";
 import { runOutsideAsyncWorkScope } from "../shared/async-work-scope.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import {
   clearUserProfileAuthLinkAsync,
@@ -88,7 +88,7 @@ function matchesLiteralCredential(
 async function resolveOwnedAccountProvider(
   owner: string,
   authProfileId: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<string> {
   return requireOwnedAccountProvider(
     await readUserModelAccountSummaryAsync({ profileId: owner, authProfileId }, { context }),
@@ -105,10 +105,10 @@ function requireOwnedAccountProvider(account: nativeAccounts.UserModelAccount | 
 }
 
 async function resolveLinkableAuthProfileProvider(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   owner: string,
   authProfileId: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<string | undefined> {
   if (isUserModelAuthProfileId(authProfileId)) {
     return resolveOwnedAccountProvider(owner, authProfileId, context);
@@ -120,7 +120,7 @@ async function resolveLinkableAuthProfileProvider(
   return store.profiles[authProfileId]?.provider ?? cfg.auth?.profiles?.[authProfileId]?.provider;
 }
 
-function resolveSharedAuthProfileProvider(cfg: OConfig, authProfileId: string) {
+function resolveSharedAuthProfileProvider(cfg: AurotroneConfig, authProfileId: string) {
   const store = ensureAuthProfileStoreWithoutExternalProfiles(resolveSharedMainAuthAgentDir(), {
     readOnly: true,
   });
@@ -137,7 +137,7 @@ function requireLinkableProvider(provider: string | undefined, authProfileId: st
 }
 
 export function createModelAccountConnectService(options: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   onChanged?: () => void;
 }) {
   const stopSignInChanges = options.onChanged
@@ -250,7 +250,7 @@ export function createModelAccountConnectService(options: {
     target: string,
   ): Promise<UsersLinkAuthProfileResult> => {
     assertRunning(action);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const previous = [...operations.values()];
     return retainWrite(async () => {
       const provider =
@@ -412,7 +412,7 @@ export function createModelAccountConnectService(options: {
       cursor?: string,
     ): Promise<UsersListModelAccountsResult> {
       assertRunning(action);
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const linksCurrent = captureUserProfileModelAccountLinksAuthority(
         context.admission,
         action.owner,
@@ -470,7 +470,7 @@ export function createModelAccountConnectService(options: {
       methodId: string,
     ): Promise<UsersAuthConnectStartResult> {
       assertRunning(action);
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       for (const operation of operations.values()) {
         snapshot(operation);
       }

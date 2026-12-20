@@ -164,7 +164,7 @@ async function seal() {
       .map(([key, value]) => [key, String(value)]),
   );
   const receipt = canonicalizeJsonValue({
-    schema: "o.full-release-child-evidence/v1",
+    schema: "aurotrone.full-release-child-evidence/v1",
     repository,
     role,
     targetSha,

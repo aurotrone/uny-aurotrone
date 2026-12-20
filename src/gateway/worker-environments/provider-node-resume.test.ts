@@ -34,7 +34,7 @@ describe("same enrolled node admission recovery", () => {
                   enabledPluginIds: [],
                   workerBundleHash: support.BUNDLE_HASH,
                   workerArchiveSha256: "e".repeat(64),
-                  oVersion: "2026.7.2",
+                  aurotroneVersion: "2026.7.2",
                   protocolFeatures: [],
                 },
               },
@@ -118,7 +118,7 @@ describe("same enrolled node admission recovery", () => {
       leaseId: "lease-1",
       deviceId: "device-1",
       nodeBootstrapSha256: "b".repeat(64),
-      oVersion: "2026.7.2",
+      aurotroneVersion: "2026.7.2",
       platform: "linux",
     });
     expect(() => h.resumeNode.mock.calls[0]![0].assertCurrent()).toThrow("owner changed");

@@ -1,5 +1,5 @@
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { readProviderTextResponse } from "o/plugin-sdk/provider-http";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { readProviderTextResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   admitGuardAdapter,
   assertGuardRules,

@@ -11,18 +11,18 @@ import { NodeWorkerLaunchStore } from "../../node-host/node-worker-launch-store.
 import { requireNodeWorkerProcessIdentity } from "../../node-host/node-worker-process-identity.js";
 import { isPidDefinitelyDead } from "../../shared/pid-alive.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { createServiceChildRelayAdapter } from "./service-child-relay-host.js";
 import type { ProcessExtinctionResult } from "./types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -40,7 +40,7 @@ it
   "runs a real owned worker through its IPC start gate and output drain (%s)",
   { timeout: 20_000 },
   async (action, { signal }) => {
-    const home = tempDirs.make("o-owned-worker-gate-");
+    const home = tempDirs.make("aurotrone-owned-worker-gate-");
     const env = {
       HOME: home,
       PATH: process.env.PATH,
@@ -88,7 +88,7 @@ it
         `
             const fs = require("node:fs");
             process.on("message", (message) => {
-              if (message.type !== "o-worker-start-v1" ||
+              if (message.type !== "aurotrone-worker-start-v1" ||
                   !Array.isArray(message.lineageFds) || message.lineageFds.length === 0 ||
                   message.lineageFds.some((fd) => !Number.isSafeInteger(fd) || fd < 3)) {
                 process.exit(42);
@@ -148,7 +148,7 @@ it
         cleanupMode: adapter.treeOwnership ?? "owned-anchor",
       });
       if (action === "journal-write-failed") {
-        openOStateDatabase({ env }).db.exec(`
+        openAurotroneStateDatabase({ env }).db.exec(`
           CREATE TRIGGER abort_lineage_settlement
           BEFORE UPDATE OF ${adapter.treeOwnership ? "descendants_reaped ON node_worker_launch_process_scopes" : "lineage_settled ON node_worker_launch_cleanup"}
           BEGIN SELECT RAISE(ABORT, 'synthetic journal write failure'); END;
@@ -196,7 +196,7 @@ it
         expect(onWorkerMessage).toHaveBeenCalledWith({
           phase: "started",
           message: {
-            type: "o-worker-start-v1",
+            type: "aurotrone-worker-start-v1",
             lineageFds: expect.any(Array),
             ...(action !== "force-descendant"
               ? { nativeProcessOwner: expect.stringMatching(/^file:/u) }

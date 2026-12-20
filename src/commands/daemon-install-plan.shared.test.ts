@@ -29,7 +29,7 @@ afterEach(() => {
 function entrypoint(folder: string, packaged = false) {
   const dir = path.join(root, folder);
   fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, "o.mjs");
+  const file = path.join(dir, "aurotrone.mjs");
   fs.writeFileSync(file, "");
   if (packaged) {
     fs.writeFileSync(path.join(dir, "package.json"), '{"name":"aurotrone"}');
@@ -52,9 +52,9 @@ describe("resolveDaemonInstallRuntimeInputs", () => {
   });
 
   it.each([
-    ["/Users/me/o/src/cli/index.ts", true],
+    ["/Users/me/aurotrone/src/cli/index.ts", true],
     ["C:\\Users\\me\\aurotrone\\src\\cli\\index.ts", true],
-    ["/Users/me/o/dist/cli/index.js", false],
+    ["/Users/me/aurotrone/dist/cli/index.js", false],
   ] as const)("detects devMode from %s", async (entry, devMode) => {
     process.argv = ["node", entry];
     await expect(
@@ -97,13 +97,13 @@ describe("durable CLI for an npx copy", () => {
       runtimePath: process.execPath,
     });
     expect(doctorPlan.programArguments).toContain(retained);
-    await expect(plan()).rejects.toThrow(/missing.*npx o@1\.2\.3 gateway install --force/u);
+    await expect(plan()).rejects.toThrow(/missing.*npx aurotrone@1\.2\.3 gateway install --force/u);
     expect(fs.existsSync(path.join(root, "state", "npm"))).toBe(false);
   });
 
   it.each([
     ["gateway", ["dist", "index.js"]],
-    ["node", ["o.mjs"]],
+    ["node", ["aurotrone.mjs"]],
   ] as const)(
     "plans a first %s install with the real argument builder before the copy exists",
     async (service, entry) => {
@@ -136,8 +136,8 @@ describe("resolveDaemonServicePathDirs", () => {
     ["npx", [".npm", "_npx", "abc", "node_modules", ".bin"]],
     ["pnpm dlx", [".cache", "pnpm", "dlx", "abc", "node_modules", ".bin"]],
     ["yarn dlx", ["tmp", "xfs-1a2b3c4d", "dlx-4242", "node_modules", ".bin"]],
-    ["bunx", ["tmp", ".bunx-501", "o@latest", "node_modules", ".bin"]],
-    ["bunx on Windows", ["tmp", "bunx-501-o", "bin"]],
+    ["bunx", ["tmp", ".bunx-501", "aurotrone@latest", "node_modules", ".bin"]],
+    ["bunx on Windows", ["tmp", "bunx-501-aurotrone", "bin"]],
   ])("leaves %s off the service PATH", (_name, segments) => {
     const shim = entrypoint(path.join(...segments));
     const binDir = path.dirname(shim);
@@ -155,7 +155,7 @@ describe("resolveDaemonServicePathDirs", () => {
   it.skipIf(process.platform === "win32").each([true, false])(
     "accepts only the active installation's PATH shim (same=%s)",
     (same) => {
-      const active = entrypoint(same ? "lib/node_modules/o" : "active", !same);
+      const active = entrypoint(same ? "lib/node_modules/aurotrone" : "active", !same);
       const target = same ? active : entrypoint("other", true);
       const binDir = path.join(root, "bin");
       fs.mkdirSync(binDir);
@@ -192,7 +192,7 @@ describe("resolveDaemonServicePathDirs", () => {
     expect(
       resolveDaemonServicePathDirs({
         runtimePath: "/opt/homebrew/opt/node/bin/node",
-        argv: ["node", "/Users/testuser/.npm-global/bin/o", "gateway", "install"],
+        argv: ["node", "/Users/testuser/.npm-global/bin/aurotrone", "gateway", "install"],
         env: { PATH: "" },
         platform: "darwin",
       }),

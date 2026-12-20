@@ -1,6 +1,6 @@
 export { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../agents/agent-scope.js";
 export { readConfigFileSnapshot } from "../config/config.js";
-export type { OConfig } from "../config/types.o.js";
+export type { AurotroneConfig } from "../config/types.aurotrone.js";
 export { configValidationIssuesToHealthFindings } from "../flows/doctor-config-validation-findings.js";
 export {
   exitCodeFromFindings,

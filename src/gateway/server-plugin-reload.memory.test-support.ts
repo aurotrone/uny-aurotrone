@@ -11,7 +11,7 @@ import {
 import { readMemoryFile } from "../../packages/memory-host-sdk/src/host/read-file.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { registerAgentWorkspaceAccess } from "../agents/workspace-access.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { PluginInstanceUnavailableError } from "../plugins/plugin-instance-error.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import type {
@@ -26,14 +26,14 @@ import {
 } from "../plugins/runtime/gateway-request-scope.js";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import type { OPluginApi } from "../plugins/types.js";
+import type { AurotronePluginApi } from "../plugins/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveRelativeBundledPluginPublicModuleId } from "../test-utils/bundled-plugin-public-surface.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { createPluginReloadRecoveryFixture } from "./server-plugin-reload.recovery.test-support.js";
 
 const { createMemoryRuntime, configureMemoryCoreState } = await vi.importActual<{
-  configureMemoryCoreState: (open: OPluginApi["runtime"]["state"]["openKeyedStore"]) => void;
+  configureMemoryCoreState: (open: AurotronePluginApi["runtime"]["state"]["openKeyedStore"]) => void;
   createMemoryRuntime: (host: {
     runInBackgroundContext: <T>(run: () => T) => T;
   }) => MemoryPluginRuntime;
@@ -51,12 +51,12 @@ export async function verifyGatewayMemoryReplacement(
   ) => ReturnType<typeof createPluginReloadRecoveryFixture>,
   mode: "held-close" | "failed-close",
 ) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     scenario: "minimal",
     label: "gateway-memory-reload",
   });
   const providerId = "gateway-memory-probe";
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { allow: ["first", "sibling"], slots: { memory: "sibling" } },
     agents: { defaults: { workspace: state.workspaceDir } },
     memory: {
@@ -204,8 +204,8 @@ export async function verifyGatewayMemoryWatcherRestart(
     failure: "before-drain" | "checkpoint" | "restart";
   },
 ) {
-  const state = await createOTestState({ label: "gateway-memory-watcher-reload" });
-  const config: OConfig = {
+  const state = await createAurotroneTestState({ label: "gateway-memory-watcher-reload" });
+  const config: AurotroneConfig = {
     plugins: { allow: ["first", "sibling"], slots: { memory: "sibling" } },
     agents: { defaults: { workspace: state.workspaceDir } },
     memory: {
@@ -255,7 +255,7 @@ export async function verifyGatewayMemoryWatcherRestart(
   let reloading: Promise<unknown> | undefined;
   let independent: ReturnType<typeof createPluginRegistry> | undefined;
   const recoveryFailure = new Error("memory reload checkpoint failed");
-  const registerProvider = (api: OPluginApi, current: number) =>
+  const registerProvider = (api: AurotronePluginApi, current: number) =>
     api.registerEmbeddingProvider({
       id: "gateway-memory-probe",
       create: async () => ({
@@ -469,7 +469,7 @@ export async function verifyUnchangedMemoryServiceSurvivesReload(
     options: Parameters<typeof createPluginReloadRecoveryFixture>[1],
   ) => ReturnType<typeof createPluginReloadRecoveryFixture>,
 ) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { allow: ["first", "sibling"], slots: { memory: "sibling" } },
   };
   const release = createDeferredCore();

@@ -4,7 +4,7 @@ import {
   captureRuntimeConfig,
   projectConfigOntoRuntimeSourceSnapshot,
 } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createProviderModelCatalogRoutePolicy,
   modelMatchesProviderModelRoute,
@@ -24,11 +24,11 @@ describe("provider model route consumers", () => {
   it.each(["captured", "published"] as const)(
     "reuses %s route projections only within config and source generations",
     (inputKind) => {
-      const source: OConfig = {
+      const source: AurotroneConfig = {
         models: { providers: { openai: { baseUrl: platformRoute.baseUrl, models: [] } } },
         gateway: { port: 19001 },
       };
-      const runtime: OConfig = {
+      const runtime: AurotroneConfig = {
         ...source,
         gateway: { ...source.gateway, mode: "local" },
       };
@@ -53,7 +53,7 @@ describe("provider model route consumers", () => {
         projectProviderModelRouteConfig({ provider: "openai", config, route: otherRoute }),
       ).toBe(other);
 
-      const nextSource: OConfig = {
+      const nextSource: AurotroneConfig = {
         ...source,
         models: {
           providers: {

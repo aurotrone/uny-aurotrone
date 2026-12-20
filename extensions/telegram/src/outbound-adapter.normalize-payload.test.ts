@@ -1,7 +1,7 @@
 import {
   adaptMessagePresentationForChannel,
   type MessagePresentationButton,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import { telegramOutbound } from "./outbound-adapter.js";
 

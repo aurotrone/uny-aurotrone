@@ -6,7 +6,7 @@ import {
 } from "./embeddings-remote-client.js";
 import { fetchRemoteEmbeddingVectors } from "./embeddings-remote-fetch.js";
 import type { EmbeddingProvider, EmbeddingProviderCallOptions } from "./embeddings.types.js";
-import type { SsrFPolicy } from "./o-runtime-network.js";
+import type { SsrFPolicy } from "./aurotrone-runtime-network.js";
 import type { RemoteEmbeddingRequestAuth } from "./remote-http.js";
 
 export type RemoteEmbeddingClient = {

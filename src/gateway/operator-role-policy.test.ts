@@ -12,19 +12,19 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { linkUserChannelIdentity } from "../state/user-channel-identities.js";
 import { publishUserProfileAuthorityChange } from "../state/user-profile-events.js";
 import {
   prepareUserProfileCatalog,
   publishUserProfilesChange,
 } from "../state/user-profile-list.js";
-import { linkOIdUserProfile } from "../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
 import {
   linkEmail,
   setDisplayName,
@@ -33,13 +33,13 @@ import {
 } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveChannelOperatorAdminAuthority } from "./channel-operator-authority.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdMemberAccountLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdMemberAccountLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   hasCurrentGatewayOperatorAccess,
   resolveGatewayOperatorAccessAuthority,
@@ -81,7 +81,7 @@ function modelRef(model: string) {
   return { provider: "fixture", model };
 }
 
-const inState = (run: () => Promise<void>) => withOTestState({ scenario: "minimal" }, run);
+const inState = (run: () => Promise<void>) => withAurotroneTestState({ scenario: "minimal" }, run);
 const github = (accountId: number, login: string) =>
   syncGitHubIdentity({
     identity: { accountId, login },
@@ -113,7 +113,7 @@ function expectModel(authority: Authority, model: string, allowed: boolean) {
     assertion.toThrow("operator role cannot use this model");
   }
 }
-const guestDefinition = (cfg: OConfig) =>
+const guestDefinition = (cfg: AurotroneConfig) =>
   expectDefined(cfg.gateway?.roles?.definitions.guest, "guest role");
 function modelDefaults(primary: string, fallbacks?: string[]) {
   return { defaults: { model: fallbacks ? { primary, fallbacks } : primary } };
@@ -132,7 +132,7 @@ const guestRole = {
   scopes: ["operator.read", "operator.write"],
 } satisfies GatewayOperatorRoleDefinition;
 
-function roleConfig(defaultRole = true): OConfig {
+function roleConfig(defaultRole = true): AurotroneConfig {
   return {
     gateway: {
       roles: {
@@ -171,13 +171,13 @@ async function captureRole(profileId: string, context: CaptureInput["context"]) 
 
 function expectRole(
   profileId: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   expected: ReturnType<typeof resolveOperatorRolePolicyForProfile>,
 ) {
   expect(resolveOperatorRolePolicyForProfile(profileId, cfg)).toEqual(expected);
 }
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 describe("operator role policy", () => {
   it("indexes frozen login assignments and rescans mutable maps for live guest restrictions", () => {
@@ -641,7 +641,7 @@ describe("operator role policy", () => {
         ).toMatchObject({ code: "FORBIDDEN" });
         sql.expectIdle();
 
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           db.prepare("DELETE FROM user_profiles WHERE id = ?").run(profile.id);
           publishUserProfileAuthorityChange(db, profile.id);
           publishUserProfilesChange(db, profile.id);
@@ -760,46 +760,46 @@ it("uses the profile role for members and leaves owner devices uncapped", () =>
   inState(async () => {
     const cfg = roleConfig(false);
     const profile = ensureProfileForEmail("member@example.test");
-    cfg.gateway!.oId = { enabled: true };
-    linkOIdUserProfile({ profileId: profile.id, accountId: "member", email: null }, {});
-    setOIdMemberAccountLookup((accountId) => accountId === "member");
+    cfg.gateway!.aurotroneId = { enabled: true };
+    linkAurotroneIdUserProfile({ profileId: profile.id, accountId: "member", email: null }, {});
+    setAurotroneIdMemberAccountLookup((accountId) => accountId === "member");
     setUserProfileRole(profile.id, "guest");
     const catalog = await prepareUserProfileCatalog();
     try {
       for (const principal of [
         { kind: "owner", peerKey: "iroh:owner" },
         { kind: "member", peerKey: "iroh:member", accountId: "member", role: "unrelated-label" },
-      ] satisfies OIdTunnelPrincipal[]) {
-        setOIdTunnelPrincipalLookup(() => principal);
+      ] satisfies AurotroneIdTunnelPrincipal[]) {
+        setAurotroneIdTunnelPrincipalLookup(() => principal);
         const client = identifiedClient(profile.id);
-        client.internal = { oIdPrincipal: principal };
+        client.internal = { aurotroneIdPrincipal: principal };
         expect(resolveOperatorRolePolicy(client, cfg)).toEqual(
           principal.kind === "owner" ? undefined : guestRole,
         );
       }
     } finally {
       catalog.release();
-      setOIdTunnelPrincipalLookup(undefined);
-      setOIdMemberAccountLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdMemberAccountLookup(undefined);
     }
   }));
 
 it("fails closed for members without a catalog without changing independent local authority", () =>
   inState(async () => {
-    const cfg: OConfig = { gateway: { oId: { enabled: true } } };
+    const cfg: AurotroneConfig = { gateway: { aurotroneId: { enabled: true } } };
     const profile = ensureProfileForEmail("catalog-missing@example.test");
     const catalog = await prepareUserProfileCatalog();
     try {
       const client = identifiedClient(profile.id);
       client.internal = {
-        oIdPrincipal: {
+        aurotroneIdPrincipal: {
           kind: "member",
           peerKey: "iroh:member",
           accountId: "member",
           role: "operator",
         },
       };
-      setOIdTunnelPrincipalLookup(() => client.internal?.oIdPrincipal);
+      setAurotroneIdTunnelPrincipalLookup(() => client.internal?.aurotroneIdPrincipal);
       expect(resolveOperatorRolePolicy(client, cfg)?.scopes).toEqual([]);
       expect(resolveOperatorRolePolicyForAssignment(profile.id, null, cfg, null)).toBeUndefined();
       expect(
@@ -807,7 +807,7 @@ it("fails closed for members without a catalog without changing independent loca
       ).toBeUndefined();
     } finally {
       catalog.release();
-      setOIdTunnelPrincipalLookup(undefined);
-      setOIdMemberAccountLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdMemberAccountLookup(undefined);
     }
   }));

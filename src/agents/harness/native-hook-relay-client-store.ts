@@ -1,7 +1,7 @@
 import path from "node:path";
 import { restoreNativeErrorResponse } from "../../infra/native-error-response.js";
 import { SqliteSchemaVersionError } from "../../infra/sqlite-user-version.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { NativeHookRelayBridgeRecord } from "./native-hook-relay-bridge-record.js";
 import type { NativeHookRelayClientRead } from "./native-hook-relay-client-read.js";
 import type { NativeHookRelayClientReadResult } from "./native-hook-relay-client.worker.js";
@@ -12,7 +12,7 @@ export async function readNativeHookRelayClientBridgeRecord(params: {
   signal?: AbortSignal;
 }): Promise<NativeHookRelayBridgeRecord | undefined> {
   params.signal?.throwIfAborted();
-  const pathname = path.resolve(params.stateDbPath ?? resolveOStateSqlitePath());
+  const pathname = path.resolve(params.stateDbPath ?? resolveAurotroneStateSqlitePath());
   const input = { relayId: params.relayId, stateDbPath: pathname };
   if (!process.versions.bun) {
     const { readNativeHookRelayClientRecord } = await import("./native-hook-relay-client-read.js");

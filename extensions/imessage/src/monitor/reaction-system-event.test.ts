@@ -1,10 +1,10 @@
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { enqueueIMessageReactionSystemEvent } from "./reaction-system-event.js";
 
-vi.mock("o/plugin-sdk/system-event-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", () => ({
   enqueueRoutedSystemEvent: vi.fn(() => true),
 }));
 

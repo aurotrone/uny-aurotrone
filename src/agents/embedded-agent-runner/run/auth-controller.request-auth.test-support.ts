@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { ProviderExternalAuthProfile } from "../../../plugins/provider-external-auth.types.js";
 import { writeConfigMachineState } from "../../../state/config-machine-state-write.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { oauthCred } from "../../auth-profiles/credential-fixtures.test-support.js";
 import { createExternalAuthRuntime } from "../../auth-profiles/external-auth.js";
 import { mockOAuthProviderOperations } from "../../auth-profiles/oauth-native-provider.test-support.js";
@@ -17,7 +17,7 @@ export const provider = "request-auth-fixture";
 export const profileId = `${provider}:selected`;
 
 type RequestFixture = {
-  state: Parameters<Parameters<typeof withOTestState>[1]>[0];
+  state: Parameters<Parameters<typeof withAurotroneTestState>[1]>[0];
   credential: ReturnType<typeof oauthCred>;
   agentDir: string;
   controller: ReturnType<typeof createEmbeddedRunAuthController>;
@@ -46,7 +46,7 @@ export async function withRequestFixture(
     getDeadline?: EmbeddedRunAuthControllerParams["getDeadline"];
   } = {},
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", agentEnv: "main", prefix: "request-auth-" },
     async (state) => {
       vi.useFakeTimers({ toFake: ["Date"] });

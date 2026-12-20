@@ -4,12 +4,12 @@ import { DatabaseSync } from "node:sqlite";
 import {
   loadAuthProfileStoreWithoutExternalProfiles,
   saveAuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTempDirHarness } from "../../temp-dir.test-helper.js";
 import { readQaAuthProfiles, writeQaAuthProfiles } from "./auth-store.js";
@@ -32,7 +32,7 @@ async function writeUnreadableDatabase(databasePath: string, kind: "future" | "i
 let root: string;
 let agentDir: string;
 beforeEach(async () => {
-  root = await tempDirs.makeTempDir("o-qa-auth-store-");
+  root = await tempDirs.makeTempDir("aurotrone-qa-auth-store-");
   agentDir = path.join(root, "agents", "main", "agent");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
 });
@@ -42,18 +42,18 @@ const write = (
 ) => writeQaAuthProfiles({ agentId: "main", stateDir: root, profiles, replace });
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
   await tempDirs.cleanup();
 });
 
 it.each(["old", "future", "invalid"] as const)("isolates %s host state", async (kind) => {
-  const hostStateDir = await tempDirs.makeTempDir("o-qa-auth-unreadable-host-");
-  const hostDatabasePath = path.join(hostStateDir, "state", "o.sqlite");
+  const hostStateDir = await tempDirs.makeTempDir("aurotrone-qa-auth-unreadable-host-");
+  const hostDatabasePath = path.join(hostStateDir, "state", "aurotrone.sqlite");
   if (kind === "old") {
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: hostStateDir } });
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: hostStateDir } });
+    await closeAurotroneStateDatabaseAsync();
     const database = new DatabaseSync(hostDatabasePath);
     database.exec(
       "PRAGMA user_version = 6; UPDATE schema_meta SET schema_version = 6 WHERE meta_key = 'primary'",
@@ -67,7 +67,7 @@ it.each(["old", "future", "invalid"] as const)("isolates %s host state", async (
   vi.stubEnv("AUROTRONE_AGENT_DIR", path.join(hostStateDir, "relocated-agent"));
   const staged = await Promise.all(
     ["openai", "anthropic"].map(async (provider) => {
-      const stateDir = await tempDirs.makeTempDir("o-qa-auth-concurrent-");
+      const stateDir = await tempDirs.makeTempDir("aurotrone-qa-auth-concurrent-");
       const config = await stageQaMockAuthProfiles({
         cfg: {},
         agentIds: ["qa"],
@@ -90,8 +90,8 @@ it.each(["old", "future", "invalid"] as const)("isolates %s host state", async (
       },
     });
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await fs.readFile(hostDatabasePath)).toEqual(hostBefore);
   expect(process.env.AUROTRONE_STATE_DIR).toBe(hostStateDir);
   expect(process.env.AUROTRONE_AGENT_DIR).toBe(path.join(hostStateDir, "relocated-agent"));
@@ -100,7 +100,7 @@ it.each(["old", "future", "invalid"] as const)("isolates %s host state", async (
 it.each(["future", "invalid", "legacy"] as const)("refuses a %s auth source", async (kind) => {
   const sourcePath = path.join(
     agentDir,
-    kind === "legacy" ? "auth-profiles.json" : "o-agent.sqlite",
+    kind === "legacy" ? "auth-profiles.json" : "aurotrone-agent.sqlite",
   );
   if (kind === "legacy") {
     await fs.mkdir(agentDir, { recursive: true });

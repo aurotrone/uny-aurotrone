@@ -2,7 +2,7 @@ import {
   buildResponsesSearchPayload,
   requireResponsesSearchTextCitationsAndInline,
   type ResponsesSearchResponse,
-} from "o/plugin-sdk/provider-web-search";
+} from "aurotrone/plugin-sdk/provider-web-search";
 import { XAI_DEFAULT_MODEL_ID } from "../model-definitions.js";
 import {
   requestXaiResponsesTool,

@@ -2,14 +2,14 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { createAutoReviewTool } from "./tool.js";
 
 // mock-isolation: Exercise tool admission without starting host child processes.
-vi.mock("o/plugin-sdk/process-runtime", () => ({ runCommandWithTimeout: vi.fn() }));
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runCommandWithTimeout: vi.fn() }));
 type CommandOptions = Exclude<Parameters<typeof runCommandWithTimeout>[1], number>;
 type Tool = NonNullable<ReturnType<typeof createAutoReviewTool>>;
 const command = vi.mocked(runCommandWithTimeout);
@@ -55,7 +55,7 @@ type Response = { pass: number; status: string; output: string | null; model: st
 let response: Response | undefined;
 let cwd: string | undefined;
 let helperArgv: readonly string[] | undefined;
-let context: OPluginToolContext<2>;
+let context: AurotronePluginToolContext<2>;
 function json(data: unknown, code = 0, stderr = "") {
   return { code, stdout: JSON.stringify(data), stderr };
 }
@@ -93,7 +93,7 @@ beforeEach(() => {
     assertCompleteResult() {},
     runtimeConfig: { tools: rootTools, agents: { entries: { caller: { tools: callerTools } } } },
     modelExecution: {
-      cliEntryPath: "/host/o/o.mjs",
+      cliEntryPath: "/host/aurotrone/aurotrone.mjs",
       async run(selection, action, signal) {
         admitted(selection);
         return action(scope(signal!, selection.model ?? "fixture/default"));
@@ -155,7 +155,7 @@ it("preserves settings, isolation, and complete output", async () => {
   expect(helperArgv?.filter((arg) => overrides.test(arg))).toEqual([]);
   const [argv, options] = command.mock.calls[0]!;
   expect(argv.slice(0, 10).join(" ")).toBe(
-    `${process.execPath} /host/o/o.mjs agent exec --json --code-mode direct --message-file - --config-override`,
+    `${process.execPath} /host/aurotrone/aurotrone.mjs agent exec --json --code-mode direct --message-file - --config-override`,
   );
   expect(argv.slice(11)).toEqual(["--cwd", cwd]);
   assert(typeof options !== "number");
@@ -192,7 +192,7 @@ it.each([
   [{ thinking: "--profile" }, {}, { thinking: "--profile" }, substituted, 0],
   [{}, {}, { passes: 0 }, invalidArguments, 0],
   [{}, {}, { timeoutSeconds: 0 }, invalidArguments, 0],
-  [{}, {}, { oBin: "/untrusted" }, invalidArguments, 0],
+  [{}, {}, { aurotroneBin: "/untrusted" }, invalidArguments, 0],
 ] as const)("rejects preparation %j / %j / %j", async (change, following, input, error, calls) => {
   Object.assign(request, change);
   next = following;

@@ -283,7 +283,7 @@ async function inspectBuild(root: string) {
   const entry = path.join(dist, "entry.js");
   const workers = [
     "infra/session-cost-usage-overview-report.worker.js",
-    "state/o-state-read.worker.js",
+    "state/aurotrone-state-read.worker.js",
   ];
   const files = Object.fromEntries(
     await Promise.all(
@@ -760,7 +760,7 @@ function observeWire(page: Page) {
 
 async function startUsageStructure(entry: PageEntry) {
   const handle = await entry.page.evaluateHandle(() => {
-    const root = document.querySelector("o-usage-page");
+    const root = document.querySelector("aurotrone-usage-page");
     if (!root) {
       throw new Error("Usage host missing before structural trace");
     }
@@ -825,7 +825,7 @@ async function startUsageStructure(entry: PageEntry) {
           finishedMs: performance.now(),
           before,
           after: snapshot(),
-          sameHost: root === document.querySelector("o-usage-page"),
+          sameHost: root === document.querySelector("aurotrone-usage-page"),
           hostConnected: root.isConnected,
           mutations,
         };
@@ -1152,7 +1152,7 @@ async function prepareUsageBackend(owner: Owner, mode: "cold" | "warm", coldPair
     url,
     origin: `http://127.0.0.1:${owner.ready.port}`,
     token: owner.ready.token,
-    clientName: "o-control-ui",
+    clientName: "aurotrone-control-ui",
     mode: "webchat",
     platform: "MacIntel",
     scopes: [
@@ -1693,12 +1693,12 @@ try {
           if (values.structure) {
             const build = roleUiBuilds[owner.role];
             const observed = await page.evaluate(() => ({
-              buildScript: document.getElementById("o-control-ui-build-info")?.textContent,
+              buildScript: document.getElementById("aurotrone-control-ui-build-info")?.textContent,
               resources: performance.getEntriesByType("resource").map((resource) => resource.name),
             }));
             const index = await readFile(path.join(build.root, "index.html"), "utf8");
             const frozenScript =
-              /<script[^>]*id="o-control-ui-build-info"[^>]*>(.*?)<\/script>/u.exec(
+              /<script[^>]*id="aurotrone-control-ui-build-info"[^>]*>(.*?)<\/script>/u.exec(
                 index,
               )?.[1];
             assert(frozenScript, "Frozen UI build identity missing");

@@ -10,7 +10,7 @@ import {
   psSingleQuote,
   windowsAgentTurnConfigPatchScript,
   windowsAgentTurnScript,
-  windowsOResolver,
+  windowsAurotroneResolver,
   windowsScopedEnvFunction,
 } from "./powershell.ts";
 import {
@@ -32,7 +32,7 @@ const startupMigrationRestartPrefix =
   "Aurotrone plugin migration inputs changed during startup convergence;";
 const macosGuestPath =
   "/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/local/sbin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin";
-const macosOCommand = '"$AUROTRONE_BIN"';
+const macosAurotroneCommand = '"$AUROTRONE_BIN"';
 
 function posixProviderApiKeyFunction(auth: ProviderAuth): string {
   return `with_provider_api_key() {
@@ -111,7 +111,7 @@ function posixWaitForGatewayScript(command: string): string {
         if tail -c +"$((gateway_launch_log_offset + 1))" "$gateway_log" 2>/dev/null | grep -F -- ${shellQuote(startupMigrationRestartPrefix)} >/dev/null; then
           gateway_restart_count=1
           echo "gateway exited after startup migration convergence refusal; restarting once"
-          start_o_gateway
+          start_aurotrone_gateway
           continue
         fi
       fi
@@ -151,24 +151,24 @@ function windowsUpdateWithScopedEnv(input: NpmUpdateScriptInput): string {
   const registryScript = input.npmRegistry
     ? `$env:NPM_CONFIG_REGISTRY = ${psSingleQuote(input.npmRegistry)}\n`
     : "";
-  return `${registryScript}$script:OUpdateExit = 0
+  return `${registryScript}$script:AurotroneUpdateExit = 0
 $updateOutput = Invoke-WithScopedEnv @{ AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1' } {
-  Invoke-O update --tag ${psSingleQuote(input.updateTarget)} --yes --json --no-restart 2>&1
-  $script:OUpdateExit = $LASTEXITCODE
+  Invoke-Aurotrone update --tag ${psSingleQuote(input.updateTarget)} --yes --json --no-restart 2>&1
+  $script:AurotroneUpdateExit = $LASTEXITCODE
 }
-$updateExit = $script:OUpdateExit
+$updateExit = $script:AurotroneUpdateExit
 $updateOutput`;
 }
 
 function windowsGatewayReadyScript(input: NpmUpdateScriptInput): string {
-  return `$gatewayLogRoot = Join-Path ([System.IO.Path]::GetTempPath()) 'o-parallels-windows-gateway'
+  return `$gatewayLogRoot = Join-Path ([System.IO.Path]::GetTempPath()) 'aurotrone-parallels-windows-gateway'
 $gatewayLaunch = 0
 $gatewayRestartCount = 0
-function Start-OGateway {
+function Start-AurotroneGateway {
   $script:gatewayLaunch += 1
   $script:gatewayLogPath = "$gatewayLogRoot-$($script:gatewayLaunch).log"
   Remove-Item $script:gatewayLogPath -Force -ErrorAction SilentlyContinue
-  $gatewayCommand = Resolve-OCommand
+  $gatewayCommand = Resolve-AurotroneCommand
   $gatewayCommandPath = $gatewayCommand.Path.Replace("'", "''")
   $gatewayInvocation = if ($gatewayCommand.Kind -eq 'node') {
     "& node.exe '$gatewayCommandPath' gateway run --bind loopback --port 18789 --force"
@@ -197,17 +197,17 @@ function Test-CurrentGatewayStartupMigrationRefusal {
   if (-not (Test-Path $script:gatewayLogPath)) { return $false }
   return Select-String -Path $script:gatewayLogPath -SimpleMatch ${psSingleQuote(startupMigrationRestartPrefix)} -Quiet
 }
-function Wait-OGateway {
+function Wait-AurotroneGateway {
   $deadline = (Get-Date).AddSeconds(180)
   while ((Get-Date) -lt $deadline) {
-    Invoke-O gateway status --deep --require-rpc --timeout 15000
+    Invoke-Aurotrone gateway status --deep --require-rpc --timeout 15000
     if ($LASTEXITCODE -eq 0) { return }
     if ($script:gatewayProcess.HasExited) {
       $script:gatewayProcess.WaitForExit()
       if ($script:gatewayRestartCount -eq 0 -and (Test-CurrentGatewayStartupMigrationRefusal)) {
         $script:gatewayRestartCount = 1
         Write-Host 'gateway exited after startup migration convergence refusal; restarting once'
-        Start-OGateway
+        Start-AurotroneGateway
         continue
       }
       Write-CurrentGatewayLog
@@ -218,8 +218,8 @@ function Wait-OGateway {
   Write-CurrentGatewayLog
   throw "gateway did not become ready after update"
 }
-Start-OGateway
-Wait-OGateway`;
+Start-AurotroneGateway
+Wait-AurotroneGateway`;
 }
 
 function windowsAssertAgentOkScript(input: NpmUpdateScriptInput): string {
@@ -230,7 +230,7 @@ Remove-Item $sessionPath -Force -ErrorAction SilentlyContinue
 ${windowsAgentWorkspaceScript("Parallels npm update smoke test assistant.")}
 Set-Item -Path ('Env:' + ${psSingleQuote(input.auth.apiKeyEnv)}) -Value ${psSingleQuote(input.auth.apiKeyValue)}
 ${windowsAgentTurnScript({
-  command: `  $output = Invoke-O agent --local --agent main --session-id $sessionId --model ${psSingleQuote(input.auth.modelId)} --message 'Reply with exact ASCII text OK only.' --thinking off --timeout ${resolveParallelsModelTimeoutSeconds("windows")} --json 2>&1`,
+  command: `  $output = Invoke-Aurotrone agent --local --agent main --session-id $sessionId --model ${psSingleQuote(input.auth.modelId)} --message 'Reply with exact ASCII text OK only.' --thinking off --timeout ${resolveParallelsModelTimeoutSeconds("windows")} --json 2>&1`,
   sessionId: "parallels-npm-update-windows",
   retryOnCommandFailure: false,
 })}`;
@@ -242,21 +242,21 @@ function posixUpdateAndVerifyScript(
   command: string,
   startGateway: string,
 ): string {
-  return String.raw`gateway_log=/tmp/o-parallels-${platform}-gateway.log
+  return String.raw`gateway_log=/tmp/aurotrone-parallels-${platform}-gateway.log
 rm -f "$gateway_log"
 touch "$gateway_log"
 gateway_pid=
 gateway_launch_log_offset=0
 gateway_restart_count=0
-start_o_gateway() {
+start_aurotrone_gateway() {
 ${startGateway}
 }
 ${posixWaitForGatewayScript(command)}
 scrub_future_plugin_entries
-stop_o_gateway_processes
+stop_aurotrone_gateway_processes
 ${posixNpmRegistryEnv(input.npmRegistry)}AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1 ${platform === "linux" ? "verify_unattended_bwrap_policy " : ""}${command} update --tag ${shellQuote(input.updateTarget)} --yes --json --no-restart
 ${posixVersionCheck(command, input.expectedNeedle)}
-start_o_gateway
+start_aurotrone_gateway
 wait_for_gateway
 ${posixStopGatewayScript()}
 ${command} models set ${shellQuote(input.auth.modelId)}
@@ -304,9 +304,9 @@ if isinstance(allow, list):
 path.write_text(json.dumps(config, indent=2) + "\n")
 PY
 }
-stop_o_gateway_processes() {
+stop_aurotrone_gateway_processes() {
   AUROTRONE_DISABLE_BUNDLED_PLUGINS=1 "$AUROTRONE_BIN" gateway stop || true
-  pkill -f 'o.*gateway' >/dev/null 2>&1 || true
+  pkill -f 'aurotrone.*gateway' >/dev/null 2>&1 || true
   if command -v lsof >/dev/null 2>&1; then
     pids="$(lsof -tiTCP:18789 -sTCP:LISTEN 2>/dev/null || true)"
     if [ -n "$pids" ]; then
@@ -319,8 +319,8 @@ stop_o_gateway_processes() {
 ${posixUpdateAndVerifyScript(
   input,
   "macos",
-  macosOCommand,
-  String.raw`  stop_o_gateway_processes
+  macosAurotroneCommand,
+  String.raw`  stop_aurotrone_gateway_processes
   gateway_launch_log_offset="$(wc -c <"$gateway_log" 2>/dev/null | tr -d '[:space:]' || echo 0)"
   trap '' HUP
   with_provider_api_key /usr/bin/env AUROTRONE_HOME="$HOME" AUROTRONE_STATE_DIR="$HOME/.aurotrone" AUROTRONE_CONFIG_PATH="$HOME/.aurotrone/aurotrone.json" "$AUROTRONE_BIN" gateway run --bind loopback --port 18789 --force >>"$gateway_log" 2>&1 </dev/null &
@@ -332,7 +332,7 @@ ${posixUpdateAndVerifyScript(
 export function windowsUpdateScript(input: NpmUpdateScriptInput): string {
   return `$ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-${windowsOResolver}
+${windowsAurotroneResolver}
 ${windowsScopedEnvFunction}
 function Remove-FuturePluginEntries {
   $configPath = Join-Path $env:USERPROFILE '.aurotrone\\aurotrone.json'
@@ -371,7 +371,7 @@ if (changed) {
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\\n");
 }
 '@
-  $nodeScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('o-future-plugin-scrub-' + [guid]::NewGuid().ToString('N') + '.cjs')
+  $nodeScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('aurotrone-future-plugin-scrub-' + [guid]::NewGuid().ToString('N') + '.cjs')
   try {
     $nodeScript | Set-Content -Path $nodeScriptPath -Encoding UTF8
     & node.exe $nodeScriptPath $configPath
@@ -380,10 +380,10 @@ if (changed) {
     Remove-Item $nodeScriptPath -Force -ErrorAction SilentlyContinue
   }
 }
-function Stop-OGatewayProcesses {
-  Invoke-O gateway stop *>&1 | Out-Host
+function Stop-AurotroneGatewayProcesses {
+  Invoke-Aurotrone gateway stop *>&1 | Out-Host
   Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -match 'o.*gateway' } |
+    Where-Object { $_.CommandLine -match 'aurotrone.*gateway' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Get-NetTCPConnection -LocalPort 18789 -State Listen -ErrorAction SilentlyContinue |
     Select-Object -ExpandProperty OwningProcess -Unique |
@@ -391,7 +391,7 @@ function Stop-OGatewayProcesses {
   Start-Sleep -Seconds 2
 }
 Remove-FuturePluginEntries
-Stop-OGatewayProcesses
+Stop-AurotroneGatewayProcesses
 ${windowsUpdateWithScopedEnv(input)}
 if ($updateExit -ne 0) {
   $updateText = $updateOutput | Out-String
@@ -401,7 +401,7 @@ if ($updateExit -ne 0) {
 }
 ${windowsVersionCheck(input.expectedNeedle)}
 ${windowsGatewayReadyScript(input)}
-Stop-OGatewayProcesses
+Stop-AurotroneGatewayProcesses
 ${windowsAssertAgentOkScript(input)}`;
 }
 
@@ -437,9 +437,9 @@ if (Array.isArray(plugins.allow)) {
 fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
 JS
 }
-stop_o_gateway_processes() {
+stop_aurotrone_gateway_processes() {
   AUROTRONE_DISABLE_BUNDLED_PLUGINS=1 AUROTRONE_ALLOW_ROOT=1 aurotrone gateway stop || true
-  pkill -f 'o.*gateway' >/dev/null 2>&1 || true
+  pkill -f 'aurotrone.*gateway' >/dev/null 2>&1 || true
 }
 ${posixUpdateAndVerifyScript(
   input,
@@ -448,7 +448,7 @@ ${posixUpdateAndVerifyScript(
   String.raw`  pkill -f "aurotrone gateway run" >/dev/null 2>&1 || true
   gateway_launch_log_offset="$(wc -c <"$gateway_log" 2>/dev/null | tr -d '[:space:]' || echo 0)"
   with_provider_api_key setsid sh -lc ${shellQuote(
-    "exec env AUROTRONE_HOME=/root AUROTRONE_STATE_DIR=/root/.aurotrone AUROTRONE_CONFIG_PATH=/root/.aurotrone/aurotrone.json AUROTRONE_DISABLE_BONJOUR=1 AUROTRONE_ALLOW_ROOT=1 aurotrone gateway run --bind loopback --port 18789 --force >>/tmp/o-parallels-linux-gateway.log 2>&1",
+    "exec env AUROTRONE_HOME=/root AUROTRONE_STATE_DIR=/root/.aurotrone AUROTRONE_CONFIG_PATH=/root/.aurotrone/aurotrone.json AUROTRONE_DISABLE_BONJOUR=1 AUROTRONE_ALLOW_ROOT=1 aurotrone gateway run --bind loopback --port 18789 --force >>/tmp/aurotrone-parallels-linux-gateway.log 2>&1",
   )} >/dev/null 2>&1 < /dev/null &
   gateway_pid=$!`,
 )}`;
@@ -494,7 +494,7 @@ function windowsVersionCheck(expectedNeedle: string): string {
     : '{ throw "aurotrone --version failed with exit code $LASTEXITCODE" }';
   return `$versionDeadline = (Get-Date).AddSeconds(60)
 while ($true) {
-  $version = Invoke-O --version
+  $version = Invoke-Aurotrone --version
   $version
   if ($LASTEXITCODE -eq 0${expectedCondition}) { break }
   if ((Get-Date) -ge $versionDeadline) ${failure}

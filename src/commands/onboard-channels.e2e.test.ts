@@ -9,7 +9,7 @@ import {
   ensureChannelSetupPluginInstalled,
   loadChannelSetupPluginRegistrySnapshotForChannel,
 } from "../commands/channel-setup/plugin-install.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { makeCatalogEntry, makeMeta } from "../flows/channel-setup.test-helpers.js";
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
@@ -69,7 +69,7 @@ let setupChannels: SetupChannels;
 type SetupChannelsOptions = Parameters<SetupChannels>[3];
 
 function runSetupChannels(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter: WizardPrompter,
   options?: SetupChannelsOptions,
 ) {
@@ -178,7 +178,7 @@ vi.mock("../commands/channel-setup/plugin-install.js", async () => {
   const actual = await vi.importActual("../commands/channel-setup/plugin-install.js");
   return {
     ...(actual as Record<string, unknown>),
-    ensureChannelSetupPluginInstalled: vi.fn(async ({ cfg }: { cfg: OConfig }) => ({
+    ensureChannelSetupPluginInstalled: vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => ({
       cfg,
       installed: true,
     })),
@@ -215,7 +215,7 @@ describe("setupChannels", () => {
   ])(
     "keeps Discord guild-only owner setup %s",
     async (_name, configureOwner, confirmOwner, owners, expected) => {
-      const channels: OConfig["channels"] = {
+      const channels: AurotroneConfig["channels"] = {
         discord: {
           enabled: true,
           dm: { enabled: false },
@@ -223,7 +223,7 @@ describe("setupChannels", () => {
           guilds: { "234567890123456789": { users: ["987654321098765432"] } },
         },
       };
-      const configure = async ({ cfg }: { cfg: OConfig }) => ({ cfg, accountId: "default" });
+      const configure = async ({ cfg }: { cfg: AurotroneConfig }) => ({ cfg, accountId: "default" });
       registerDiscord(
         {
           channel: "discord",
@@ -463,7 +463,7 @@ describe("setupChannels", () => {
             "@aurotrone/external-chat-plugin": { enabled: true },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       prompter,
     );
 
@@ -497,7 +497,7 @@ describe("setupChannels", () => {
       text,
     });
 
-    await runSetupChannels({} as OConfig, prompter);
+    await runSetupChannels({} as AurotroneConfig, prompter);
 
     expect(ensureChannelSetupPluginInstalled).not.toHaveBeenCalled();
     expect(loadChannelSetupPluginRegistrySnapshotForChannel).not.toHaveBeenCalled();

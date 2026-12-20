@@ -1,5 +1,5 @@
 import { iterateSqliteQuerySync, prepareSqliteQuerySync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope-helpers.js";
 import type { SessionBranchSummary } from "./session-accessor.types.js";
@@ -22,7 +22,7 @@ type BranchPathSummary = { messageCount: number; candidate: HeadlineCandidate | 
 type SessionBranchSummaries = { branches: SessionBranchSummary[]; appendSafe: boolean };
 
 export function scanSessionTranscriptNavigationTree(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   pending: readonly TranscriptEvent[] = [],
 ): { tree: BranchTree; appendSafe: boolean } {
@@ -71,7 +71,7 @@ export function scanSessionTranscriptNavigationTree(
 }
 
 export function readSessionBranchSummaries(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   previous?: { branches: SessionBranchSummary[]; appendSafe?: boolean; maxSeq: number | null },
 ): SessionBranchSummaries {

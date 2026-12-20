@@ -17,7 +17,7 @@ const suite = createControlUiE2eSuite({
   trackBrowserContexts: true,
   startServer: async () => {
     moduleRequests.clear();
-    buildRoot = tempDirs.make("o-ui-module-boundaries-");
+    buildRoot = tempDirs.make("aurotrone-ui-module-boundaries-");
     try {
       const server = await startProductionControlUiE2eServer(buildRoot, buildId, undefined, {
         includeBootGroups: false,

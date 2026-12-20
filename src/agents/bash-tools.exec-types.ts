@@ -2,7 +2,7 @@ import type {
   RecordDeferredShellOutcome,
   ShellCallReceipt,
 } from "../config/sessions/transcript-shell-receipt.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { EventSessionRoutingPolicy } from "../infra/event-session-routing.js";
 import type { ExecAsk, ExecMode, ExecSecurity } from "../infra/exec-approvals.js";
 import type { ExecAutoReviewer } from "../infra/exec-auto-review.js";
@@ -44,7 +44,7 @@ export type ExecToolDefaults = ExecToolRoutingDefaults & {
   safeBinTrustedDirs?: string[];
   safeBinProfiles?: Record<string, SafeBinProfileFixture>;
   reviewer?: ExecReviewerConfig;
-  config?: OConfig;
+  config?: AurotroneConfig;
   preparedRunEnvironment?: PreparedGitHubToolEnvironment;
   preparedLocalToolEnv?: Readonly<Record<string, string>>;
   preparedStoreEnvironment?: Readonly<SecretStoreExecEnvironment>;

@@ -9,32 +9,32 @@ import {
   resolveEnvelopeFormatOptions,
   toInboundMediaFactsWithMetadata,
   type ChannelInboundEventRunnerParams,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveBotThreadMentionPolicy } from "o/plugin-sdk/channel-mention-gating";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
 import {
   bindIngressLifecycleToReplyOptions,
   resolveAgentOutboundIdentity,
-} from "o/plugin-sdk/channel-outbound";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   ensureConfiguredBindingRouteReady,
   resolveConfiguredBindingRoute,
   resolveRuntimeConversationBindingRouteAsync,
-} from "o/plugin-sdk/conversation-binding-runtime";
+} from "aurotrone/plugin-sdk/conversation-binding-runtime";
 import {
   resolvePromptHistoryLimit,
   parseStrictNonNegativeInteger,
-} from "o/plugin-sdk/number-runtime";
-import { createChannelHistoryWindow, type HistoryEntry } from "o/plugin-sdk/reply-history";
-import { resolveInboundLastRouteSessionKey } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { createChannelHistoryWindow, type HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "o/plugin-sdk/security-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeAgentId, resolveChannelContextVisibilityMode } from "../runtime-api.js";
 import type { AurotroneConfig, RuntimeEnv } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
@@ -783,7 +783,7 @@ export async function handleFeishuMessage(params: {
           audioTranscript = ctx.content;
         } else {
           try {
-            const { transcribeFirstAudio } = await import("o/plugin-sdk/media-runtime");
+            const { transcribeFirstAudio } = await import("aurotrone/plugin-sdk/media-runtime");
             audioTranscript = await transcribeFirstAudio({
               ctx: {
                 media: audioMedia,

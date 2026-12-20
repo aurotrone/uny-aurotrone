@@ -4,16 +4,16 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTempHomeEnv } from "../test-support.js";
 import { createBrowserTool } from "./browser-tool.js";
-import { resolveOUserDataDir } from "./browser/chrome.js";
+import { resolveAurotroneUserDataDir } from "./browser/chrome.js";
 import { dispatchBrowserControlRequest } from "./browser/local-dispatch.runtime.js";
 import { getPlaywrightCore } from "./browser/playwright-core.runtime.js";
 import { forceDisconnectPlaywrightForTarget, getPageForTargetId } from "./browser/pw-session.js";
@@ -44,8 +44,8 @@ function invocation() {
 
 let restoreHome: (() => Promise<void>) | undefined;
 async function useIsolatedManagedBrowser() {
-  restoreHome = (await createTempHomeEnv("o-browser-invocation-")).restore;
-  const userDataDir = resolveOUserDataDir(PROFILE);
+  restoreHome = (await createTempHomeEnv("aurotrone-browser-invocation-")).restore;
+  const userDataDir = resolveAurotroneUserDataDir(PROFILE);
   expect(path.relative(os.userInfo().homedir, userDataDir).startsWith("..")).toBe(true);
   const cdpPort = await getFreePort();
   setRuntimeConfigSnapshot({

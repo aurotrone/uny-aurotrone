@@ -3,9 +3,9 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { preparePersonalGitHubSessionReceiptDeletion } from "../state/github-personal-publication-lifecycle.js";
 import { encodeGitHubPublicationRequester } from "../state/github-publication-requester.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import {
   createPersonalPublicationFixture,
@@ -50,10 +50,10 @@ import { bindRepositoryDiskForTest } from "./worker-environments/repository-disk
 import { createWorkerEnvironmentStore } from "./worker-environments/store.js";
 
 const readReceipt = (requestId: string) =>
-  readRepositoryGitHubPublicationInDatabase(openOStateDatabase().db, requestId);
+  readRepositoryGitHubPublicationInDatabase(openAurotroneStateDatabase().db, requestId);
 const listReceipts = (
   filter: Parameters<typeof listRepositoryGitHubPublicationsInDatabase>[1] = {},
-) => listRepositoryGitHubPublicationsInDatabase(openOStateDatabase().db, filter);
+) => listRepositoryGitHubPublicationsInDatabase(openAurotroneStateDatabase().db, filter);
 
 const mocks = githubPublicationTestMocks();
 const checkpoint = vi.hoisted(() => vi.fn());
@@ -104,7 +104,7 @@ async function claimWorker(
   executionMode: "worker-turn" | "remote-exec" = "worker-turn",
 ) {
   const owner = { environmentId, ownerEpoch: 7 };
-  seedAttachedPlacementEnvironment(openOStateDatabase(), {
+  seedAttachedPlacementEnvironment(openAurotroneStateDatabase(), {
     ...owner,
     sessionId: REQUEST.sessionId,
   });
@@ -344,7 +344,7 @@ it("keeps upstream content an earlier publisher merged into the session branch",
     "integrated\n",
   );
   f.runtime.head = integrated;
-  openOStateDatabase()
+  openAurotroneStateDatabase()
     .db.prepare(
       "UPDATE github_repository_publication_requests SET pushed_head_commit = ?, head_commit = ? WHERE request_id = ?",
     )
@@ -435,7 +435,7 @@ it.each([
       expectedGeneration: reconciling.generation,
     });
   } else {
-    seedAttachedPlacementEnvironment(openOStateDatabase(), {
+    seedAttachedPlacementEnvironment(openAurotroneStateDatabase(), {
       sessionId: SESSION_ID,
       environmentId: placement.environmentId!,
       ownerEpoch: placement.activeOwnerEpoch!,
@@ -443,7 +443,7 @@ it.each([
     });
   }
   const environments = await createWorkerEnvironmentStore({
-    database: openOStateDatabase(),
+    database: openAurotroneStateDatabase(),
   });
   const startTunnel = vi.fn(async () => {
     throw new Error("Synthetic capture tunnel failure");
@@ -738,7 +738,7 @@ it.each(["placement_generation", "environment_id", "owner_epoch"] as const)(
       agentId: REQUEST.agentId,
       idempotencyKey: "different-claim",
     });
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.prepare(
       "UPDATE github_repository_publication_requests SET " + column + " = ? WHERE request_id = ?",
     ).run(column === "environment_id" ? "different-worker" : 999, accepted.requestId);
@@ -822,7 +822,7 @@ it("reopens a failed request after a later request published the same checkpoint
     headCommit: NEW_HEAD,
   });
 
-  const reopened = runOStateWriteTransaction((database) =>
+  const reopened = runAurotroneStateWriteTransaction((database) =>
     reopenRepositoryGitHubPublicationInDatabase(database, failed, () => {}),
   );
   expect(reopened).toMatchObject({ status: "requested", error_code: null, next_action: null });

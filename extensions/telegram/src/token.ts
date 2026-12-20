@@ -1,18 +1,18 @@
-import { resolveNormalizedAccountEntry } from "o/plugin-sdk/account-core";
-import type { BaseTokenResolution } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveNormalizedAccountEntry } from "aurotrone/plugin-sdk/account-core";
+import type { BaseTokenResolution } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "o/plugin-sdk/routing";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
+} from "aurotrone/plugin-sdk/routing";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
 import {
   normalizeSecretInputString,
   resolveSecretInputString,
-} from "o/plugin-sdk/secret-input";
-import { canResolveEnvSecretRefInReadOnlyPath } from "o/plugin-sdk/secret-ref-readonly";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { canResolveEnvSecretRefInReadOnlyPath } from "aurotrone/plugin-sdk/secret-ref-readonly";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultTelegramAccountId } from "./account-selection.js";
 
 type CredentialUnavailableDiagnostic = Extract<
@@ -55,7 +55,7 @@ type RuntimeTokenValueResolution =
   | { status: "missing" };
 
 function resolveEnvSecretRefValue(params: {
-  cfg?: Pick<OConfig, "secrets">;
+  cfg?: Pick<AurotroneConfig, "secrets">;
   provider: string;
   id: string;
 }): string | undefined {
@@ -79,7 +79,7 @@ function resolveEnvSecretRefValue(params: {
 }
 
 function resolveRuntimeTokenValue(params: {
-  cfg?: Pick<OConfig, "secrets">;
+  cfg?: Pick<AurotroneConfig, "secrets">;
   value: unknown;
   path: string;
   inactiveSurface?: boolean;
@@ -135,7 +135,7 @@ type ResolveTelegramTokenOpts = {
 };
 
 export function resolveTelegramToken(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   opts: ResolveTelegramTokenOpts = {},
 ): TelegramTokenResolution {
   const requestedAccountId = normalizeOptionalAccountId(opts.accountId);

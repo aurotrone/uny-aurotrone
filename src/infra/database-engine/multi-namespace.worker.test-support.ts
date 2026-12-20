@@ -83,7 +83,7 @@ try {
       } else if (command.op === "search") {
         const search = bindStoreSearch(db, schema.search!);
         const k = getNodeSqliteKysely<{
-          notes: { id: string; text: string; o_search: unknown };
+          notes: { id: string; text: string; aurotrone_search: unknown };
         }>(db);
         if (command.withoutSearchPath) {
           db.exec("SET search_path TO pg_catalog");
@@ -108,7 +108,7 @@ try {
       } else if (command.op === "reopen") {
         db.close();
         if (command.namespace) {
-          anchor.prepare("UPDATE o_engine_anchor SET schema = ?").run(command.namespace);
+          anchor.prepare("UPDATE aurotrone_engine_anchor SET schema = ?").run(command.namespace);
           revokeSqliteDatabaseAdmissions(anchor);
         }
         publishSqliteDatabaseSchemaChange(anchor);

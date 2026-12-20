@@ -1,4 +1,4 @@
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-contract";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-contract";
 
 export const matrixPresentationCapabilities = {
   supported: true,

@@ -23,4 +23,4 @@ export {
   createFeishuThreadBindingManager,
   getFeishuThreadBindingManager,
 } from "./src/thread-bindings.js";
-export { createClackPrompter } from "o/plugin-sdk/setup-runtime";
+export { createClackPrompter } from "aurotrone/plugin-sdk/setup-runtime";

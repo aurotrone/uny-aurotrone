@@ -8,7 +8,7 @@ import { stageBundledPluginRuntime } from "../../../scripts/stage-bundled-plugin
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { resolveFutureConfigActionBlock } from "../../config/future-version-guard.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import * as stateMetadata from "../../infra/update-candidate-state.sizes.js";
 import {
@@ -191,7 +191,7 @@ async function prepareIncompleteSourceRuntime() {
     await fs.writeFile(target, content);
   }
   stageBundledPluginRuntime({ repoRoot: state.root });
-  const aliasRoot = state.path("dist/extensions/node_modules/o");
+  const aliasRoot = state.path("dist/extensions/node_modules/aurotrone");
   const runtimeEntry = state.path("dist-runtime/extensions/demo/index.js");
   const runtimeMetadata = state.path("dist-runtime/extensions/demo/package.json");
   await fs.unlink(runtimeEntry);
@@ -742,7 +742,7 @@ describe("update orchestration lifecycle ownership", () => {
         });
         expect(mocks.restart).not.toHaveBeenCalled();
       }
-      const persisted = JSON.parse(await fs.readFile(state.configPath, "utf8")) as OConfig;
+      const persisted = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
       expect(persisted.meta?.lastTouchedVersion).toBe(valid ? VERSION : futureVersion);
       expect(persisted.update?.channel).toBe("stable");
       const startupBlock = resolveFutureConfigActionBlock({

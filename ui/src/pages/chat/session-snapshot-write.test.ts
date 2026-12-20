@@ -71,15 +71,15 @@ describe("snapshot write serialization and scheduling", () => {
         {
           type: "toolCall",
           name: "example",
-          arguments: { oResponsesInputReplay: "user-supplied argument" },
+          arguments: { aurotroneResponsesInputReplay: "user-supplied argument" },
         },
       ],
-      __o: { id: `message-${index}`, seq: firstSeq + index },
+      __aurotrone: { id: `message-${index}`, seq: firstSeq + index },
       idempotencyKey: `turn-${index}`,
       toolCallId: `tool-${index}`,
       activity: [{ kind: "tool", status: "completed" }],
       usage: { input: 1_200, output: 400 },
-      oResponsesInputReplay: { text: "Server replay only" },
+      aurotroneResponsesInputReplay: { text: "Server replay only" },
     }));
     const reactions = [{ emoji: "👍", count: 1, identities: [{ id: "peer", label: "Peer" }] }];
     const row = {
@@ -99,7 +99,7 @@ describe("snapshot write serialization and scheduling", () => {
     await store.flush();
     const restored = await store.read(sessionKey);
     expect(restored?.messages).toEqual(
-      messages.slice(-80).map(({ oResponsesInputReplay: _replay, ...message }) => message),
+      messages.slice(-80).map(({ aurotroneResponsesInputReplay: _replay, ...message }) => message),
     );
     expect(restored?.pagination).toEqual({
       hasMore: true,
@@ -118,7 +118,7 @@ describe("snapshot write serialization and scheduling", () => {
     const messages = Array.from({ length: 100 }, (_, index) => ({
       role: "assistant",
       content: `Message ${index}`,
-      __o: { id: `message-${index}`, seq: Math.floor(index / 3) + 1 },
+      __aurotrone: { id: `message-${index}`, seq: Math.floor(index / 3) + 1 },
     }));
     writeSnapshotFixture(store, sessionKey, {
       ...snapshot(),
@@ -137,7 +137,7 @@ describe("snapshot write serialization and scheduling", () => {
       const messages = Array.from({ length: 120 }, (_, index) => ({
         role: "assistant",
         content: `Imported message ${index}`,
-        __o:
+        __aurotrone:
           mixed && index % 2
             ? { id: `local-${index}`, seq: index + 1 }
             : { id: `imported-${index}`, importedFrom: "claude-cli" },
@@ -161,7 +161,7 @@ describe("snapshot write serialization and scheduling", () => {
     const content = [
       { type: "text", text: "Scan this QR code with the Aurotrone iOS app:" },
       {
-        type: "o_pairing_qr",
+        type: "aurotrone_pairing_qr",
         image_url: "data:image/png;base64,cGFpcmluZy1xci1maXh0dXJl",
         terminalText: "synthetic pairing QR",
         sensitive: true,
@@ -171,7 +171,7 @@ describe("snapshot write serialization and scheduling", () => {
     ];
     const value = {
       ...snapshot(),
-      messages: [{ role: "assistant", content, oDisplayContent: content }],
+      messages: [{ role: "assistant", content, aurotroneDisplayContent: content }],
     };
 
     writeSnapshotFixture(store, sessionKey, value);
@@ -185,12 +185,12 @@ describe("snapshot write serialization and scheduling", () => {
       snapshot: {
         ...snapshot(),
         messages: [
-          { role: "assistant", content: storedContent, oDisplayContent: storedContent },
+          { role: "assistant", content: storedContent, aurotroneDisplayContent: storedContent },
         ],
       },
     });
     expect(value.messages[0]?.content).toBe(content);
-    expect(value.messages[0]?.oDisplayContent).toBe(content);
+    expect(value.messages[0]?.aurotroneDisplayContent).toBe(content);
     expect(content).toHaveLength(3);
     expect(content[1]?.image_url).toBe("data:image/png;base64,cGFpcmluZy1xci1maXh0dXJl");
     expect(content[1]?.terminalText).toBe("synthetic pairing QR");

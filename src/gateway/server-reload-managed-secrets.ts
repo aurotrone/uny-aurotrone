@@ -6,7 +6,7 @@ import {
   getRuntimeConfigSnapshotMetadata,
   getRuntimeConfigSourceSnapshot,
 } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { PluginRuntimeApplicationError } from "../plugins/lifecycle.js";
 import { runAfterPluginLifecycleCommit } from "../plugins/plugin-lifecycle-lease.js";
 import { hasSameSecretReloadContract } from "../secrets/runtime-source-contract.js";
@@ -54,13 +54,13 @@ export function isRuntimeSecretsPreparationCurrent(
 }
 
 type PrepareRuntimeCandidate = (
-  runtimeConfig: OConfig,
-  sourceConfig: OConfig,
+  runtimeConfig: AurotroneConfig,
+  sourceConfig: AurotroneConfig,
   ownership?: GatewayConfigReloadTransactionOwnership,
-) => OConfig;
+) => AurotroneConfig;
 
 type TryPrepareRuntimeSecrets = (
-  config: OConfig,
+  config: AurotroneConfig,
   transactionOwnership: GatewayConfigReloadTransactionOwnership,
   activationParams: RuntimeSecretsPreflightParams,
 ) => Promise<CurrentRuntimeSecretsPreparation | null>;
@@ -89,10 +89,10 @@ export function createManagedReloadSecretHandlers(options: {
 }) {
   const { params, prepareRuntimeCandidate, tryPrepareRuntimeSecrets, applyHotReload } = options;
   const prepareRestartRuntimeConfig = (
-    runtimeConfig: OConfig,
-    sourceConfig: OConfig,
+    runtimeConfig: AurotroneConfig,
+    sourceConfig: AurotroneConfig,
     transactionOwnership: GatewayConfigReloadTransactionOwnership,
-  ): Promise<OConfig> =>
+  ): Promise<AurotroneConfig> =>
     transactionOwnership.withRestartPreparation(async (ownership) => {
       for (;;) {
         const prepared = await tryPrepareRuntimeSecrets(
@@ -133,7 +133,7 @@ export function createManagedReloadSecretHandlers(options: {
         sourceConfig,
         transactionOwnership,
       );
-      const runsCandidate = (resolved: OConfig) =>
+      const runsCandidate = (resolved: AurotroneConfig) =>
         isDeepStrictEqual(resolved, nextConfig) ||
         (previousSecretsSnapshot !== null &&
           isDeepStrictEqual(previousSecretsSnapshot.sourceConfig, nextSecretsSourceConfig) &&

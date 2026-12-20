@@ -11,7 +11,7 @@ import { SessionMutationAuthorizationChangedError } from "./session-mutation-aut
 const saveMediaBufferMock = vi.hoisted(() =>
   vi.fn(async (_buffer: Buffer, mime?: string, _subdir?: string) => ({
     id: `fake-id-${Math.random().toString(36).slice(2, 10)}`,
-    path: `/tmp/o-test-media/inbound/fake.${mime?.split("/")[1] ?? "bin"}`,
+    path: `/tmp/aurotrone-test-media/inbound/fake.${mime?.split("/")[1] ?? "bin"}`,
     size: 0,
     contentType: mime,
   })),
@@ -390,7 +390,7 @@ describe("persistInboundImagesForTranscript", () => {
 
 describe("parseMessageWithAttachments", () => {
   it("serializes warm inline images identically to cold historical images", async () => {
-    const workspaceDir = tempDirs.make("o-warm-image-");
+    const workspaceDir = tempDirs.make("aurotrone-warm-image-");
     const imagePath = path.join(workspaceDir, "photo.png");
     const bytes = createSolidPngBuffer(2, 1, { r: 12, g: 34, b: 56 });
     await fs.writeFile(imagePath, bytes);

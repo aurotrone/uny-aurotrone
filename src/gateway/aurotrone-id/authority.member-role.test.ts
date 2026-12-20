@@ -2,16 +2,16 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   formatIrohEndpointKey,
   generateEd25519Signer,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { MEMBER_ROLE_PRESETS } from "./member-role-presets.test-support.js";
-import { linkedAuro, memoryStore, ownerInvite, serviceFor } from "./o-id.test-support.js";
-import { resolveOIdTunnelPrincipal } from "./tunnel-principal.js";
+import { linkedAuro, memoryStore, ownerInvite, serviceFor } from "./aurotrone-id.test-support.js";
+import { resolveAurotroneIdTunnelPrincipal } from "./tunnel-principal.js";
 
 const { spawnCommand } = vi.hoisted(() => ({ spawnCommand: vi.fn() }));
 // mock-isolation: container engine I/O is synthetic; config, authority and storage stay real.
@@ -29,7 +29,7 @@ beforeEach(() => {
       isCanceled: false,
       exitCode: missing ? 1 : 0,
       stdout: Buffer.alloc(0),
-      stderr: Buffer.from(missing ? "Error: No such image: o-sandbox:trixie-slim" : ""),
+      stderr: Buffer.from(missing ? "Error: No such image: aurotrone-sandbox:trixie-slim" : ""),
     };
   });
 });
@@ -47,7 +47,7 @@ it.each(["tunnel", "local_operator"] as const)(
       ok: false,
       code: "sandbox_unavailable",
       detail:
-        "The guest role requires a sandbox, but its sandbox image o-sandbox:trixie-slim is missing on this auro. Set up sandboxing, then try again.",
+        "The guest role requires a sandbox, but its sandbox image aurotrone-sandbox:trixie-slim is missing on this auro. Set up sandboxing, then try again.",
     };
     try {
       const invite = await ownerInvite(auro, { email: "guest@example.test", role: "guest" });
@@ -175,7 +175,7 @@ it.each(["initial load", "queued import"])(
     const gate = createEnteredGate();
     let enabled = operation === "initial load";
     let pause = true;
-    const owner = createOIdAuthority(
+    const owner = createAurotroneIdAuthority(
       {
         ...base,
         async write(next, assertCurrent, roles) {
@@ -265,7 +265,7 @@ it("commits a started profile role change after deletion and reports its undefin
         invite_id: null,
       }),
     );
-    expect(await resolveOIdTunnelPrincipal(peer)).toMatchObject({ role: "operator" });
+    expect(await resolveAurotroneIdTunnelPrincipal(peer)).toMatchObject({ role: "operator" });
     const change = await auro.sign({ op: "set_role", account_id: "member", role: "viewer" });
     pause = true;
     const pending = service.submitStatement("tunnel", change);
@@ -278,7 +278,7 @@ it("commits a started profile role change after deletion and reports its undefin
     expect(auro.authority.current()?.authority?.members.member?.role).toBe("viewer");
     expect((await base.read())?.authority?.members.member?.role).toBe("viewer");
     expect(effects.closeConnections).toHaveBeenCalledWith([`conn-${peer.slice(5, 9)}`]);
-    expect(await resolveOIdTunnelPrincipal(peer)).toMatchObject({ kind: "member" });
+    expect(await resolveAurotroneIdTunnelPrincipal(peer)).toMatchObject({ kind: "member" });
     expect((await service.linkStatus()).members).toMatchObject([
       { accountId: "member", role: "viewer", roleDefined: false },
     ]);

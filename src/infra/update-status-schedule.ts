@@ -1,5 +1,5 @@
 import type { UpdateScheduleState } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { VERSION } from "../version.js";
 import { isTruthyEnvValue } from "./env.js";
 import { isGatewayExternallySupervised } from "./gateway-supervision.js";
@@ -27,7 +27,7 @@ import {
 } from "./update-status-state.js";
 
 export function getGatewayUpdateSchedule(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: UpdateChannel,
 ): UpdateScheduleState {
   const schedule = getUpdateSchedule();
@@ -56,7 +56,7 @@ export function getGatewayUpdateSchedule(
     : result;
 }
 
-export function refreshGatewayUpdateStatus(getConfig: () => OConfig): Promise<void> {
+export function refreshGatewayUpdateStatus(getConfig: () => AurotroneConfig): Promise<void> {
   const cfg = getConfig();
   const lifecycle = currentUpdateCheckLifecycle();
   const pending = lifecycle.refreshes.get(cfg);

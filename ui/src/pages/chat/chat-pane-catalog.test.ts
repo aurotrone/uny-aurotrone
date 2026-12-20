@@ -475,7 +475,7 @@ describe("chat pane catalog", () => {
     expect(pane.catalogItemMessage({ type: "reasoning" })).toBeNull();
     expect(pane.catalogItemMessage({ type: "reasoning", truncated: true })).toMatchObject({
       content: [{ type: "thinking", thinking: "…" }],
-      __o: { catalogTruncated: true },
+      __aurotrone: { catalogTruncated: true },
     });
     expect(
       pane.catalogItemMessage({ type: "reasoning", text: "Check the evidence." }),
@@ -498,7 +498,7 @@ describe("chat pane catalog", () => {
           content: [{ type: "text", text: preview }],
         },
       ],
-      __o: { catalogTruncated: true },
+      __aurotrone: { catalogTruncated: true },
     });
     expect(item).toEqual(original);
   });

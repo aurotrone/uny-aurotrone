@@ -2,13 +2,13 @@ import {
   normalizeAgentModelMapForConfig,
   normalizeAgentModelRefForConfig,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export function applyPrimaryModel(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   model: string,
   opts?: { preserveExistingPrimary?: boolean },
-): OConfig {
+): AurotroneConfig {
   const normalizedModel = normalizeAgentModelRefForConfig(model);
   const models = {
     ...normalizeAgentModelMapForConfig(cfg.agents?.defaults?.models ?? {}),

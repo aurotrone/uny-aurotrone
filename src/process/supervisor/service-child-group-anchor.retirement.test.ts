@@ -85,7 +85,7 @@ it
       child.send({
         type: "start",
         generation,
-        command: startupFailure ? `/o-missing-command-${generation}` : process.execPath,
+        command: startupFailure ? `/aurotrone-missing-command-${generation}` : process.execPath,
         args: ["-e", forced ? "setInterval(() => {}, 1000)" : ""],
         env: {},
         stdinMode: "pipe-closed",

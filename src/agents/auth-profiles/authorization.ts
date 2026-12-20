@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { resolveStateDir } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 import { enqueueKeyedTask } from "../../plugin-sdk/keyed-async-queue.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import {
   AuthProfileAuthorizationError,
@@ -44,7 +44,7 @@ const authorizationCaptureTails = new Map<string, Promise<void>>();
 export async function captureAuthProfileAuthorization(params: {
   profileId: string;
   agentDir?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   publishedStateDir?: string;
   upgradeRecovery?: { recordedId: string; shadowRoots: readonly string[] };
   assertCurrent: () => void;
@@ -81,7 +81,7 @@ export async function captureAuthProfileAuthorization(params: {
     if (isEnvOnlyAuthProfileRuntime() || getScopedSharedAuthStore()) {
       throw new AuthProfileAuthorizationError("unavailable");
     }
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const assertRoot = () => {
       assertSource();
       try {

@@ -5,11 +5,11 @@ import { assertSqliteIntegrityInWorker } from "../infra/sqlite-integrity-worker.
 import { readSqliteInspectionBudget } from "../infra/sqlite-readonly-worker.js";
 import { createSqliteTerminalOpenLatch } from "../infra/sqlite-terminal-open-latch.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { agentDatabaseMaintenanceAuthority } from "./o-agent-db-maintenance-authority.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
+import { agentDatabaseMaintenanceAuthority } from "./aurotrone-agent-db-maintenance-authority.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
 
 export const agentDatabaseTerminalOpens = resolveGlobalSingleton(
-  Symbol.for("o.agentDatabaseTerminalOpens"),
+  Symbol.for("aurotrone.agentDatabaseTerminalOpens"),
   () => {
     const hooks: { close?: (pathname: string, error: Error) => void } = {};
     const latch = createSqliteTerminalOpenLatch({
@@ -38,7 +38,7 @@ export function revalidateAgentDatabaseTerminalOpen(pathname: string): void {
     const workerUrl = resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.databaseVerify);
     const child = spawnSync(
       process.execPath,
-      [...resolveRuntimeWorkerArgv(workerUrl), "--o-database-verify-sync", pathname],
+      [...resolveRuntimeWorkerArgv(workerUrl), "--aurotrone-database-verify-sync", pathname],
       {
         timeout: readSqliteInspectionBudget("integrity check", pathname).timeoutMs,
         killSignal: "SIGKILL",

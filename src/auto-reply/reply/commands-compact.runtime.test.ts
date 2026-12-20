@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 // mock-isolation: The real session guard is exercised without starting embedded agent execution.
 vi.mock("../../agents/embedded-agent.js", () => ({
@@ -11,10 +11,10 @@ vi.mock("../../agents/embedded-agent.js", () => ({
 const { prepareCurrentSessionEntry } = await import("./commands-compact.runtime.js");
 
 it("retains a compaction dispatch guard across metadata writes and revokes it for a new writer", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const agentId = "main";
     const sessionKey = "agent:main:manual-compact";
-    const storePath = resolveOAgentSqlitePath({ agentId });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId });
     const scope = { agentId, sessionKey, storePath };
     const entry = {
       sessionId: "compact-session",

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { RunMediaUnderstandingFileParams } from "o/plugin-sdk/media-understanding-runtime";
+import type { RunMediaUnderstandingFileParams } from "aurotrone/plugin-sdk/media-understanding-runtime";
 
 const DEFAULT_BROWSER_SCREENSHOT_DESCRIPTION_PROMPT =
   "Describe what is visible in this browser screenshot. Capture page layout, headings, primary content blocks, visible text, and notable interactive elements so a text-only assistant can reason about the page.";
@@ -42,7 +42,7 @@ async function resolveImageUnderstandingFilePath(
   if (normalized.buffer === source) {
     return ctx.filePath;
   }
-  const { saveMediaBuffer } = await import("o/plugin-sdk/media-runtime");
+  const { saveMediaBuffer } = await import("aurotrone/plugin-sdk/media-runtime");
   const saved = await saveMediaBuffer(
     normalized.buffer,
     normalized.contentType ?? "image/jpeg",
@@ -55,12 +55,12 @@ export async function describeBrowserScreenshot(ctx: BrowserScreenshotDescriptio
   const filePath = await resolveImageUnderstandingFilePath(ctx);
   const agentId = ctx.agentDir
     ? undefined
-    : (await import("o/plugin-sdk/agent-scope-runtime")).resolveSessionAgentIdStrict({
+    : (await import("aurotrone/plugin-sdk/agent-scope-runtime")).resolveSessionAgentIdStrict({
         agentId: ctx.agentId,
         sessionKey: ctx.mediaScope?.sessionKey,
         config: ctx.cfg,
       });
-  const { describeImageFile } = await import("o/plugin-sdk/media-understanding-runtime");
+  const { describeImageFile } = await import("aurotrone/plugin-sdk/media-understanding-runtime");
   const described = await describeImageFile({
     filePath,
     cfg: ctx.cfg,

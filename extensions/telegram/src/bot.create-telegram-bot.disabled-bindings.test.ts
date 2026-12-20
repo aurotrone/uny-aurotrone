@@ -1,13 +1,13 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createPluginStateSyncKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { resetInboundDedupe } from "o/plugin-sdk/reply-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginStateSyncKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resetInboundDedupe } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   getSessionBindingService,
   testing as sessionBindingTesting,
-} from "o/plugin-sdk/session-binding-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-binding-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createTelegramBotCore } from "./bot-core.js";
 import {
@@ -54,7 +54,7 @@ afterEach(async () => {
 
 async function prepareConfig(scope: "channel" | "account" | "enabled", idleHours = 24) {
   const state = harness.state;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { workspace: state.workspaceDir } },

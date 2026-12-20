@@ -19,12 +19,12 @@ import { readPreparedSessionCompactionInWorker } from "../../config/sessions/ses
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { readTranscriptStatsAsync } from "../../config/sessions/session-transcript-stats.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveGatewaySessionModelForRun } from "../session-model-for-run.js";
 
 type GatewaySessionCompactionParams = {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: SessionEntry;
   abortSignal?: AbortSignal;
   runId?: string;

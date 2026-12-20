@@ -5,7 +5,7 @@ import { Value } from "typebox/value";
 import { SessionsListParamsSchema } from "../../../packages/gateway-protocol/src/schema/sessions-list.js";
 import { SessionRunStatusSchema } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { deriveSessionTitle, prepareSessionTitleRead } from "../../gateway/session-utils-core.js";
 import {
   createSessionVisibilityDecisionChecker,
@@ -131,7 +131,7 @@ export function createSessionsListTool(opts?: {
   excludeSessionKey?: string;
   requesterAgentIdOverride?: string;
   sandboxed?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   callGateway?: GatewayCaller;
   sessionLinkBase?: string;
   requesterProfileId?: string;

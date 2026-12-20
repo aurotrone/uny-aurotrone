@@ -314,7 +314,7 @@ export function TemplatePreviewView(props: { view: TemplatesCatalogViewProps }) 
         <TemplateAddFeedback view={props.view} />
       </div>
       <footer class="template-preview__footer">
-        <o-modal-actions>
+        <aurotrone-modal-actions>
           <button
             type="button"
             class="btn primary"
@@ -329,7 +329,7 @@ export function TemplatePreviewView(props: { view: TemplatesCatalogViewProps }) 
           >
             {t(props.view.applying ? "templatesCatalog.adding" : "templatesCatalog.add")}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </footer>
       <plugin.Dialog />
       <automation.Dialog />

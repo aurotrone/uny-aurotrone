@@ -509,10 +509,10 @@ describe("dispatchReplyFromConfig reply_dispatch hook", () => {
               abort.abort();
             }
             if (scenario === "database-replaced") {
-              const { closeOAgentDatabasesAsync } = await vi.importActual<
-                typeof import("../../state/o-agent-db.js")
-              >("../../state/o-agent-db.js");
-              await closeOAgentDatabasesAsync();
+              const { closeAurotroneAgentDatabasesAsync } = await vi.importActual<
+                typeof import("../../state/aurotrone-agent-db.js")
+              >("../../state/aurotrone-agent-db.js");
+              await closeAurotroneAgentDatabasesAsync();
               entries.replaceSessionEntrySync(
                 { storePath: mockSessionStorePath, sessionKey },
                 entry,

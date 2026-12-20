@@ -27,10 +27,10 @@ import {
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { OStateLeaseError } from "../../state/o-state-lease-error.js";
-import { withOStateLeasesWorkerAdmission } from "../../state/o-state-lease-worker-owner.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
+import { withAurotroneStateLeasesWorkerAdmission } from "../../state/aurotrone-state-lease-worker-owner.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import {
   localWorkspaceDigestBytes,
   prepareLocalWorkspaceSourcePathSet,
@@ -67,7 +67,7 @@ function reconciliationAbortReason(error: unknown) {
     if (cause instanceof AcceptedWorkspacePublicationIndeterminateError) {
       return "publication-indeterminate";
     }
-    if (cause instanceof OStateLeaseError) {
+    if (cause instanceof AurotroneStateLeaseError) {
       return cause.loss ? (`lease-${cause.loss.reason}` as const) : cause.code;
     }
     for (const code of ["outcome-unknown", "closed", "overloaded", "unavailable"] as const) {
@@ -139,7 +139,7 @@ export async function withLocalWorkspaceReconciliation<T extends { conflictPaths
 }
 
 export async function hasLocalWorkspaceProjection(id: string, env?: NodeJS.ProcessEnv) {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env },
     { type: "localWorkspace.exists", input: { id } },
     { current: true, live: true },
@@ -211,7 +211,7 @@ export function withLocalWorkspaceStore<T>(
       (lease) => {
         finishWait();
         const leases = [...(inherited?.leases ?? []), lease];
-        return withOStateLeasesWorkerAdmission(leases, context, async (authority) => {
+        return withAurotroneStateLeasesWorkerAdmission(leases, context, async (authority) => {
           let active = true;
           let row: LocalWorkspaceProjection | undefined;
           const assertOwner = params.workerAuthority
@@ -235,10 +235,10 @@ export function withLocalWorkspaceStore<T>(
             }
           };
           try {
-            return await runOStateWorkerOperation(
+            return await runAurotroneStateWorkerOperation(
               context,
               async () => {
-                const reply = await executeExistingOStateRead(
+                const reply = await executeExistingAurotroneStateRead(
                   { path: context.admission.databasePath, env: context.environment },
                   params.requireAbsent
                     ? { type: "localWorkspace.exists", input: { id: params.worktreeId } }
@@ -265,7 +265,7 @@ export function withLocalWorkspaceStore<T>(
                   let more: boolean;
                   do {
                     assertCurrent();
-                    more = await runOStateWorkerOperation(
+                    more = await runAurotroneStateWorkerOperation(
                       context,
                       (scope) =>
                         scope.execute({
@@ -283,7 +283,7 @@ export function withLocalWorkspaceStore<T>(
                 const prepare = async (preparations: readonly Uint8Array[]) => {
                   for (const preparation of preparations) {
                     assertCurrent();
-                    const epoch = await runOStateWorkerOperation(
+                    const epoch = await runAurotroneStateWorkerOperation(
                       context,
                       (scope) =>
                         scope.execute({
@@ -421,11 +421,11 @@ export function withLocalWorkspaceStore<T>(
                     }
                   };
                   try {
-                    const acknowledged = await withOStateLeasesWorkerAdmission(
+                    const acknowledged = await withAurotroneStateLeasesWorkerAdmission(
                       leases,
                       context,
                       (write) =>
-                        runOStateWorkerOperation(
+                        runAurotroneStateWorkerOperation(
                           context,
                           (scope) =>
                             scope.execute(
@@ -533,7 +533,7 @@ export function withLocalWorkspaceStore<T>(
                       signal: lease.signal,
                       assertCurrent: assertReadCurrent,
                       readWorkspaceManifest: async (knownTreeRoot, { signal }) => {
-                        const result = await executeExistingOStateRead(
+                        const result = await executeExistingAurotroneStateRead(
                           { path: context.admission.databasePath, env: context.environment },
                           {
                             type: "localWorkspace.manifest",

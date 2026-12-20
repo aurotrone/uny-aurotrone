@@ -53,7 +53,7 @@ registerEnglishCatalog(registerSettingsEnglish);
 registerEnglishCatalog(registerPluginManagementEnglish);
 
 const PHONE_WIDTH_QUERY = "(max-width: 640px)";
-const AGENTS_DOCS_URL = "https://docs.o.ai/concepts/multi-agent";
+const AGENTS_DOCS_URL = "https://docs.aurotrone.ai/concepts/multi-agent";
 const AgentMemoryPanel = lazy(() => import("./memory/memory-panel.tsx"), {
   export: "AgentMemoryPanel",
 });

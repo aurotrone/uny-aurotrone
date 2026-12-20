@@ -1,7 +1,7 @@
 import { syncBuiltinESMExports } from "node:module";
 import timersPromises from "node:timers/promises";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QaSuiteInfraError } from "./errors.js";
 import {
@@ -22,10 +22,10 @@ let env: QaSuiteRuntimeEnv;
 let gatewayCall: ReturnType<typeof mockGateway>;
 let waitReady: ReturnType<typeof vi.fn<(params: unknown) => Promise<void>>>;
 
-vi.mock("o/plugin-sdk/qa-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/qa-runtime", () => ({
   writeGatewayRestartIntentSync: writeGatewayRestartIntentSyncMock,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 

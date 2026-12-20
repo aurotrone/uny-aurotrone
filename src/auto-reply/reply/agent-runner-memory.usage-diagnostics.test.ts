@@ -11,7 +11,7 @@ import {
   type DiagnosticEventPayload,
 } from "../../infra/diagnostic-events.js";
 import * as memoryState from "../../plugins/memory-state.test-fixtures.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { runMemoryFlushIfNeeded } from "./agent-runner-memory.js";
 import * as memoryFixture from "./agent-runner-memory.test-support.js";
 import * as fixture from "./agent-runner.test-fixtures.js";
@@ -28,9 +28,9 @@ afterEach(memoryState.clearMemoryPluginState);
 
 it.each([false, true])("settles usage independently of a returned error: %s", async (isError) => {
   const tempDirs = createTempDirTracker();
-  const rootDir = tempDirs.make("o-memory-usage-");
+  const rootDir = tempDirs.make("aurotrone-memory-usage-");
   onTestFinished(async () => {
-    await closeOAgentDatabasesAsync(rootDir);
+    await closeAurotroneAgentDatabasesAsync(rootDir);
     tempDirs.cleanup();
   });
   memoryState.registerMemoryCapability("memory-core", {

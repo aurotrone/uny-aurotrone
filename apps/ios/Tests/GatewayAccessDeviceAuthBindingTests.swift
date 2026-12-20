@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -277,7 +277,7 @@ struct GatewayAccessDeviceAuthBindingTests {
     @Test func `node reconnect withholds another principal's token and binds actual Gateway rotation`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "node-binding-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "node-binding-\(UUID().uuidString)")
         defer { state.restore() }
         let server = try await NativeGatewayWebSocketFixture.start(issuedDeviceTokens: [])
         defer { server.stop() }
@@ -333,7 +333,7 @@ struct GatewayAccessDeviceAuthBindingTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "o-ios",
+                    clientId: "aurotrone-ios",
                     clientMode: "node",
                     clientDisplayName: "Binding Test",
                     deviceAuthGatewayID: gatewayID),

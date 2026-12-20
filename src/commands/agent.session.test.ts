@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { withTempHome as withTempHomeBase } from "o/plugin-sdk/test-env";
+import { withTempHome as withTempHomeBase } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSessionAgentId } from "../agents/agent-scope.js";
 import { resolveSession } from "../agents/command/session.js";
@@ -11,21 +11,21 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildOutboundSessionContext } from "../infra/outbound/session-context.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { writeSessionStoreSeed } from "./agent-session.test-support.js";
 
 async function withTempHome<T>(fn: (home: string) => Promise<T>): Promise<T> {
-  return withTempHomeBase(fn, { prefix: "o-agent-session-" });
+  return withTempHomeBase(fn, { prefix: "aurotrone-agent-session-" });
 }
 
 function mockConfig(
   home: string,
   storePath: string,
-  agentEntries?: NonNullable<OConfig["agents"]>["entries"],
+  agentEntries?: NonNullable<AurotroneConfig["agents"]>["entries"],
   systemAgentId?: string,
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -112,7 +112,7 @@ describe("agent session resolution", () => {
             ownership: "explicit",
             entries: { ops: {}, research: {} },
           },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         await replaceSessionEntry(
           { agentId: "research", sessionKey, storePath: researchStore },
           { sessionId: "research-session", updatedAt: Date.now() },

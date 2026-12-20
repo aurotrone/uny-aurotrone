@@ -1,4 +1,4 @@
-import { registerProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { registerProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => {
@@ -9,8 +9,8 @@ const mocks = vi.hoisted(() => {
   return { describeImage: transform(), describeImages: transform() };
 });
 
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   describeImageWithModelPayloadTransform: mocks.describeImage,
   describeImagesWithModelPayloadTransform: mocks.describeImages,
 }));

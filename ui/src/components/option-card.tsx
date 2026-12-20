@@ -87,7 +87,7 @@ export function OptionCard(input: { props: OptionCardProps }) {
     next.focus();
   };
   return (
-    <o-option-card ref={(element) => (host = element)}>
+    <aurotrone-option-card ref={(element) => (host = element)}>
       <section class="option-card" role="group" aria-label={input.props.question}>
         <Show when={input.props.header}>
           <div class="option-card__chip">{input.props.header}</div>
@@ -140,14 +140,14 @@ export function OptionCard(input: { props: OptionCardProps }) {
           {t("optionCard.skip")}
         </button>
       </section>
-    </o-option-card>
+    </aurotrone-option-card>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-option-card": HTMLAttributes<HTMLElement>;
+      "aurotrone-option-card": HTMLAttributes<HTMLElement>;
     }
   }
 }

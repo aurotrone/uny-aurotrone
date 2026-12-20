@@ -22,12 +22,12 @@ import {
   agentEngineSchema,
   admitAgentEngineSearchExtensions,
   openAgentEngineStore,
-} from "./o-agent-db-engine.js";
-import { withoutAgentPostgresMemberAccess } from "./o-agent-member-access-schema.js";
-import { withoutAgentPostgresTrajectoryArchive } from "./o-agent-trajectory-archive-schema.js";
-import { agentReaderFloor } from "./o-schema-versions.js";
+} from "./aurotrone-agent-db-engine.js";
+import { withoutAgentPostgresMemberAccess } from "./aurotrone-agent-member-access-schema.js";
+import { withoutAgentPostgresTrajectoryArchive } from "./aurotrone-agent-trajectory-archive-schema.js";
+import { agentReaderFloor } from "./aurotrone-schema-versions.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterAll);
 const textSchema = (
@@ -58,7 +58,7 @@ const vector: SearchSchema = {
 function captureStatements(run: () => void) {
   const statements: unknown[] = [];
   const observe = (event: unknown) => statements.push(event);
-  const events = channel("o.database.statement");
+  const events = channel("aurotrone.database.statement");
   events.subscribe(observe);
   try {
     run();
@@ -88,7 +88,7 @@ describe.skipIf(!connection)("PostgreSQL agent-owned memory search admission", (
   let db: PostgresSqlConnection;
   const get = (sql: string, ...values: SQLInputValue[]) => db.prepare(sql).get(...values);
   const extensions = () =>
-    String(get("SELECT search_extensions FROM o_schema_meta")?.search_extensions);
+    String(get("SELECT search_extensions FROM aurotrone_schema_meta")?.search_extensions);
   const opened: PostgresSqlConnection[] = [];
   const open = (selectedAnchor = anchor) =>
     withDatabaseEngineSelection(
@@ -138,7 +138,7 @@ describe.skipIf(!connection)("PostgreSQL agent-owned memory search admission", (
         ),
       ).toThrow("Cannot open PostgreSQL connection");
       expect(
-        local.prepare("SELECT name FROM sqlite_master WHERE name = 'o_engine_anchor'").all(),
+        local.prepare("SELECT name FROM sqlite_master WHERE name = 'aurotrone_engine_anchor'").all(),
       ).toEqual([]);
       selection.postgres.connection = connection!;
       const retried = withDatabaseEngineSelection(selection, () =>
@@ -163,7 +163,7 @@ describe.skipIf(!connection)("PostgreSQL agent-owned memory search admission", (
     withEngineStoreAdmission(() => {
       expect(
         get(
-          "SELECT to_jsonb(meta)->>'search_extensions' AS search_extensions FROM o_schema_meta meta",
+          "SELECT to_jsonb(meta)->>'search_extensions' AS search_extensions FROM aurotrone_schema_meta meta",
         ),
       ).toEqual({ search_extensions: null });
       const stages: string[] = [];
@@ -246,7 +246,7 @@ describe.skipIf(!connection)("PostgreSQL agent-owned memory search admission", (
       expect(extensions()).not.toContain("memory.paths");
       expect(
         get(
-          "SELECT 1 FROM information_schema.columns WHERE table_schema = ? AND table_name = 'memory_index_sources' AND column_name = 'o_search'",
+          "SELECT 1 FROM information_schema.columns WHERE table_schema = ? AND table_name = 'memory_index_sources' AND column_name = 'aurotrone_search'",
           getPostgresPhysicalFacts(db)!.namespace,
         ),
       ).toBeUndefined();
@@ -412,7 +412,7 @@ describe.skipIf(!connection)("PostgreSQL vector decoder migration", () => {
               );
             const start = reads();
             db.prepare(
-              "SELECT public.vector_send(o_vector(embedding, 1536)) FROM memory_index_chunks",
+              "SELECT public.vector_send(aurotrone_vector(embedding, 1536)) FROM memory_index_chunks",
             ).get();
             return reads() - start;
           });
@@ -422,7 +422,7 @@ describe.skipIf(!connection)("PostgreSQL vector decoder migration", () => {
           values.forEach((value, i) => bytes.writeDoubleLE(value, i * 8));
           try {
             return db
-              .prepare("SELECT encode(public.vector_send(o_vector(?, ?)), 'hex') AS bytes")
+              .prepare("SELECT encode(public.vector_send(aurotrone_vector(?, ?)), 'hex') AS bytes")
               .get(bytes, dimensions);
           } catch (error) {
             if (!(error instanceof Error) || !("code" in error)) {
@@ -444,7 +444,7 @@ describe.skipIf(!connection)("PostgreSQL vector decoder migration", () => {
         const edgeResults = edges.map((values) => project(values));
         const wrongDimension = project([1, 2], 3);
         const functionOid = () =>
-          db.prepare("SELECT 'o_vector(bytea,integer)'::regprocedure::oid AS oid").get();
+          db.prepare("SELECT 'aurotrone_vector(bytea,integer)'::regprocedure::oid AS oid").get();
         const oid = functionOid();
         db.close();
         publishSqliteDatabaseSchemaChange(anchor);
@@ -545,7 +545,7 @@ describe.skipIf(!connection)("PostgreSQL pending-input endings migration", () =>
               [
                 "nested-stop",
                 "cancelled",
-                { __o: { pendingInputCancelledByUser: true } },
+                { __aurotrone: { pendingInputCancelledByUser: true } },
                 "user-stop",
               ],
               ["hidden", "cancelled", { display: false }, "user-stop"],

@@ -14,9 +14,9 @@ import { captureProviderCatalogExpiries } from "../plugins/provider-catalog-expi
 import { extractModelCompat } from "../plugins/provider-model-compat.js";
 import type { ProviderPlugin } from "../plugins/types.js";
 import {
-  createOTestState,
-  type OTestState as State,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState as State,
+} from "../test-utils/aurotrone-test-state.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "./auth-profiles/runtime-snapshots.js";
 import {
   configForProviders,
@@ -34,8 +34,8 @@ vi.mock("../plugins/provider-discovery.js", async (importOriginal) => ({
   resolveRuntimePluginDiscoveryProviders: discoverProviders,
 }));
 
-import { planOModelsJsonSourceWithInput as planSource } from "./models-config.core.js";
-import { ensureOModelsJson as ensureModels } from "./models-config.js";
+import { planAurotroneModelsJsonSourceWithInput as planSource } from "./models-config.core.js";
+import { ensureAurotroneModelsJson as ensureModels } from "./models-config.js";
 import {
   loadPersistedPluginModelCatalogsReadOnly,
   PLUGIN_MODEL_CATALOG_GENERATED_BY,
@@ -83,7 +83,7 @@ const ensureConfigured = () =>
   ensureModels({ models: { providers: { configured: native } } }, agentDir, context());
 beforeEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  state = await createOTestState({ label: "manual-root-catalog" });
+  state = await createAurotroneTestState({ label: "manual-root-catalog" });
   metadata = createMetadata();
   agentDir = state.agentDir();
   rootPath = path.join(agentDir, "models.json");

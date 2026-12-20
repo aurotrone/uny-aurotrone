@@ -19,7 +19,7 @@ import { loadWebMedia } from "../../media/web-media.js";
 import { resetGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createMessageTool } from "./message-tool-execution.js";
 import type { MessageToolOptions } from "./message-tool-execution.types.js";
 
@@ -122,7 +122,7 @@ describe("completion source-reply authority", () => {
   });
 
   it("delivers completion media and attachments to the current source through normal sends", async () => {
-    await withOTestState({ layout: "state-only", prefix: "completion-media-" }, async () => {
+    await withAurotroneTestState({ layout: "state-only", prefix: "completion-media-" }, async () => {
       const { tool, sendMedia } = createFixture({
         agentSessionKey: "agent:main:workspace:group:SOURCE",
       });
@@ -159,7 +159,7 @@ describe("completion source-reply authority", () => {
   });
 
   it("applies normal local media roots and empty-send validation to completion replies", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "completion-media-" },
       async ({ stateDir }) => {
         const { tool, sendMedia } = createFixture({

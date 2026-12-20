@@ -2,17 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/o-agent-db.js";
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import {
   createCallerModeExecutionFixture,
@@ -29,17 +29,17 @@ import { createLegacyDatabaseFixture } from "./state-migrations.media-persistenc
 const tempDirs = createTrackedTempDirs();
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
 it("repairs readable entries before independently preparing mixed agent databases", async () => {
-  const root = await tempDirs.make("o-doctor-caller-mixed-databases-");
+  const root = await tempDirs.make("aurotrone-doctor-caller-mixed-databases-");
   const fixture = createCallerModeExecutionFixture(root);
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: {
@@ -78,7 +78,7 @@ it("repairs readable entries before independently preparing mixed agent database
   });
   const brokenDatabasePath = path.join(
     fixture.stateDir,
-    "agents/broken/agent/o-agent.sqlite",
+    "agents/broken/agent/aurotrone-agent.sqlite",
   );
   fs.mkdirSync(path.dirname(brokenDatabasePath), { recursive: true });
   fs.writeFileSync(brokenDatabasePath, "not sqlite");

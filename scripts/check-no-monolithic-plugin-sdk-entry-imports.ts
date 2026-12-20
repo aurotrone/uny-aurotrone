@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { discoverOPlugins } from "../src/plugins/discovery.js";
+import { discoverAurotronePlugins } from "../src/plugins/discovery.js";
 import { collectFilesSync, isCodeFile, relativeToCwd } from "./check-file-utils.js";
 
 const LEGACY_BROAD_SUBPATH_PATTERNS = [
   {
     pattern: /["']aurotrone\/plugin-sdk\/config-runtime["']/,
-    label: "o/plugin-sdk/config-runtime",
+    label: "aurotrone/plugin-sdk/config-runtime",
   },
   {
     pattern: /["']aurotrone\/plugin-sdk\/infra-runtime["']/,
-    label: "o/plugin-sdk/infra-runtime",
+    label: "aurotrone/plugin-sdk/infra-runtime",
   },
 ] as const;
 
@@ -53,7 +53,7 @@ function collectBundledExtensionSourceFiles(): string[] {
 }
 
 function main() {
-  const discovery = discoverOPlugins({});
+  const discovery = discoverAurotronePlugins({});
   const bundledCandidates = discovery.candidates.filter((c) => c.origin === "bundled");
   const filesToCheck = new Set<string>();
   for (const candidate of bundledCandidates) {
@@ -94,7 +94,7 @@ function main() {
     )) {
       console.error(`- ${relativeToCwd(file)} (${labels.join(", ")})`);
     }
-    console.error("Use focused o/plugin-sdk/<domain> subpaths for bundled plugins.");
+    console.error("Use focused aurotrone/plugin-sdk/<domain> subpaths for bundled plugins.");
     process.exit(1);
   }
 

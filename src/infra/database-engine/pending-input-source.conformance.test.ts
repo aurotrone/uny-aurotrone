@@ -11,17 +11,17 @@ import {
   recordSkillUsageInDatabase as recordUsage,
 } from "../../skills/runtime/skill-usage.kernel.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase as openAgent,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
-import { captureOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
-import { ensureSessionPendingInputsSchema } from "../../state/o-agent-pending-inputs-schema.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase as openAgent,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import { ensureSessionPendingInputsSchema } from "../../state/aurotrone-agent-pending-inputs-schema.js";
 import {
-  openOStateDatabase as openState,
-  runOStateWriteTransaction as writeState,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase as openState,
+  runAurotroneStateWriteTransaction as writeState,
+} from "../../state/aurotrone-state-db.js";
 import * as receipts from "../sqlite-worker-operation-admission.js";
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -124,10 +124,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
               ),
             );
           const source = admit(() => openAgent(options));
-          admit(() => closeOAgentDatabaseByPath(source.path));
-          await closeOAgentDatabaseByPathAsync(source.path);
-          const initiator = captureOAgentDatabaseExecution(options);
-          const retained = captureOAgentDatabaseExecution(options);
+          admit(() => closeAurotroneAgentDatabaseByPath(source.path));
+          await closeAurotroneAgentDatabaseByPathAsync(source.path);
+          const initiator = captureAurotroneAgentDatabaseExecution(options);
+          const retained = captureAurotroneAgentDatabaseExecution(options);
           const refusal = new Error("Opening caller refused validation after its lease committed");
           let refused = false;
           let committedLeaseCount = 0;
@@ -240,12 +240,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
             activeSteer: { runId: "native-run", status: "accepted" },
           } as const;
           if (receipt) {
-            expect(receipt.message["__o"]).toBeUndefined();
+            expect(receipt.message["__aurotrone"]).toBeUndefined();
             await receipt.completeAsync?.(outcome);
           }
           const read = () => {
             let statements = 0;
-            const observation = channel("o.database.statement");
+            const observation = channel("aurotrone.database.statement");
             const observer = () => {
               statements++;
             };

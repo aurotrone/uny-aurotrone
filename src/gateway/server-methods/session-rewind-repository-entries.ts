@@ -7,7 +7,7 @@ import { withSessionEntriesFromStoresInWorker } from "../../config/sessions/sess
 import { captureSessionEntryMetadataRead } from "../../config/sessions/session-entry-source-authority.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
 import type { GatewaySessionEntryRead } from "../session-utils-store.js";
 
 export async function prepareRewindRepositoryEntries(
@@ -86,7 +86,7 @@ export async function prepareRewindRepositoryEntries(
       {
         prepareSource: (_input, database, identity) => {
           databaseIdentity = identity.key;
-          unregister = registerOAgentDatabaseAsyncResource({
+          unregister = registerAurotroneAgentDatabaseAsyncResource({
             ...database,
             revoke: release,
             close: async () => release(),

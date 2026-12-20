@@ -1,7 +1,7 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { omitNullRequestHeaders } from "../../packages/llm-core/src/utils/request-headers.js";
 import { resolveProviderRequestHeaders } from "../agents/provider-request-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ProviderCatalogContext,
   ProviderCatalogOutcome,
@@ -579,7 +579,7 @@ export async function buildOpenAICompatibleProviderCatalog(
 
 export async function resolveRecommendedStarterModel(params: {
   providerId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   endpoint: string;
   apiKey: string;
   auditContext: string;

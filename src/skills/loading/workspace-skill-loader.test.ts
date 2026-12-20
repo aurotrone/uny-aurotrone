@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { loggingState } from "../../logging/state.js";
@@ -26,7 +26,7 @@ import {
 } from "../test-support/home-env.test-support.js";
 import { writePluginWithSkill } from "../test-support/skill-plugin-fixtures.test-support.js";
 import { resolveWorkshopSkillsDir } from "../test-support/workshop-config.test-support.js";
-import type { OSkillMetadata, SkillEligibilityContext } from "../types.js";
+import type { AurotroneSkillMetadata, SkillEligibilityContext } from "../types.js";
 import { captureWarningLogger } from "./loading.test-support.js";
 import {
   loadVisibleSkills,
@@ -59,7 +59,7 @@ describe("prompt asynchronous binary preparation", () => {
     setActiveDegradedSecretOwners([]);
   });
 
-  async function fixture(skills: Array<{ name: string; metadata: OSkillMetadata }>) {
+  async function fixture(skills: Array<{ name: string; metadata: AurotroneSkillMetadata }>) {
     const workspaceDir = await createTempWorkspaceDir();
     const binDir = path.join(workspaceDir, "bin");
     const bundledSkillsDir = path.join(workspaceDir, ".bundled");
@@ -78,7 +78,7 @@ describe("prompt asynchronous binary preparation", () => {
         metadata: JSON.stringify({ aurotrone: skill.metadata }),
       });
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: ["skill-workshop"] },
       browser: { enabled: false },
     };
@@ -204,7 +204,7 @@ function createWorkspacePluginRegistry(workspaceDir: string): PluginManifestRegi
   const plugins: PluginManifestRecord[] = [];
   for (const id of ["workspace-skills", "browser"]) {
     const rootDir = path.join(extensionsRoot, id);
-    const manifestPath = path.join(rootDir, "o.plugin.json");
+    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
     if (!fsSync.existsSync(manifestPath)) {
       continue;
     }
@@ -246,14 +246,14 @@ function createWorkspacePluginRegistry(workspaceDir: string): PluginManifestRegi
     hooks: [],
     rootDir: workshopRoot,
     source: workshopRoot,
-    manifestPath: path.join(workshopRoot, "o.plugin.json"),
+    manifestPath: path.join(workshopRoot, "aurotrone.plugin.json"),
   });
   return { plugins, diagnostics: [] };
 }
 
 function createWorkspacePluginMetadataSnapshot(params: {
   workspaceDir: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   manifestRegistry: PluginManifestRegistry;
 }): PluginMetadataSnapshot {
   const policyHash = resolveInstalledPluginIndexPolicyHash(params.config);
@@ -293,7 +293,7 @@ function loadTestWorkspaceSkills(
 }
 
 beforeAll(async () => {
-  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-skills-workspace-"));
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-skills-workspace-"));
   fakeHome = path.join(tempRoot, "home");
   await fs.mkdir(fakeHome, { recursive: true });
   envSnapshot = setMockSkillsHomeEnv(fakeHome);
@@ -364,9 +364,9 @@ describe("loadWorkspaceSkills", () => {
     });
     const [bundledControlUi] = bundledEntries;
 
-    expect(mergedControlUi?.skill.source).toBe("o-workspace");
+    expect(mergedControlUi?.skill.source).toBe("aurotrone-workspace");
     expect(names(bundledEntries)).toEqual(["control-ui"]);
-    expect(bundledControlUi?.skill.source).toBe("o-bundled");
+    expect(bundledControlUi?.skill.source).toBe("aurotrone-bundled");
     expect(bundledControlUi?.skill.filePath).toBe(
       await fs.realpath(path.join(bundledSkillsDir, "control-ui", "SKILL.md")),
     );
@@ -382,7 +382,7 @@ describe("loadWorkspaceSkills", () => {
           beta: { agentDir: path.join(root, "beta"), workspace: workspaceDir },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     for (const [agentId, name] of [
       ["alpha", "alpha-only"],
       ["beta", "beta-only"],

@@ -5,7 +5,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import { createConfigIO } from "../../config/io.js";
 import { isNamedProfile, resolveGatewayPort } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveLegacyGatewayProfileUnit } from "../../daemon/constants.js";
 import { isBunRuntime } from "../../daemon/runtime-binary.js";
 import { resolvePinnedDaemonRuntimePath } from "../../daemon/runtime-paths.js";
@@ -123,7 +123,7 @@ export function assertGatewayServiceAdmissionUnchanged(
   if (expectedVerdict && expectedVerdict.kind !== serviceUpdateVerdict.kind) {
     throw new GatewayServiceUpdateOwnershipError(
       serviceUpdateVerdict.kind === "unavailable"
-        ? `Gateway service inspection is unavailable. Run \`systemctl --user status o-gateway\` and \`aurotrone gateway status --deep\` before retrying.\n${serviceUpdateVerdict.message}`
+        ? `Gateway service inspection is unavailable. Run \`systemctl --user status aurotrone-gateway\` and \`aurotrone gateway status --deep\` before retrying.\n${serviceUpdateVerdict.message}`
         : "Gateway service ownership changed after database admission; run `aurotrone gateway status --deep` and retry.",
       undefined,
       serviceUpdateVerdict.kind === "unavailable"
@@ -623,7 +623,7 @@ export async function gatewayServiceCommandUsesRoot(params: {
 }
 
 export async function resolveUpdatedGatewayRestartPort(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   processEnv?: NodeJS.ProcessEnv;
   serviceEnv?: NodeJS.ProcessEnv;
   serviceCommand?: GatewayServiceCommandConfig | null;

@@ -63,7 +63,7 @@ export function createSyntheticPluginRuntimeClient(
       | "agentToolCaller"
       | "agentRunTracking"
       | "operatorRoleActor"
-      | "oIdPrincipal"
+      | "aurotroneIdPrincipal"
       | "operatorRunAuthority"
       | "scheduledRequesterCeiling"
       | "operatorAccessAuthority"
@@ -99,7 +99,7 @@ export function createSyntheticPluginRuntimeClient(
     internal: {
       syntheticClient: true,
       ...(params?.operatorRoleActor ? { operatorRoleActor: params.operatorRoleActor } : {}),
-      ...(params?.oIdPrincipal ? { oIdPrincipal: params.oIdPrincipal } : {}),
+      ...(params?.aurotroneIdPrincipal ? { aurotroneIdPrincipal: params.aurotroneIdPrincipal } : {}),
       ...(params?.operatorRunAuthority
         ? { operatorRunAuthority: params.operatorRunAuthority }
         : {}),

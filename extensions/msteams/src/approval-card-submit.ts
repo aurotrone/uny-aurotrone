@@ -1,6 +1,6 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveApprovalOverGateway } from "o/plugin-sdk/approval-gateway-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveApprovalOverGateway } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMSTeamsAccountConfig } from "./accounts.js";
 import { msTeamsApprovalAuth } from "./approval-auth.js";
 import {
@@ -17,12 +17,12 @@ function isMSTeamsApprovalSubmit(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
   }
-  if (value.oAction === "approval") {
+  if (value.aurotroneAction === "approval") {
     return true;
   }
   const action = isRecord(value.action) ? value.action : undefined;
   const data = action?.data;
-  return isRecord(data) && data.oAction === "approval";
+  return isRecord(data) && data.aurotroneAction === "approval";
 }
 
 export async function maybeHandleMSTeamsApprovalCardSubmit(params: {

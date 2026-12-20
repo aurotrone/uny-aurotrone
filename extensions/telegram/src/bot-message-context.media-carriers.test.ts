@@ -97,7 +97,7 @@ it.each([
 ] as const)(
   "preserves hydrated $contentType reply media and Telegram's selected quote",
   async ({ fileName, kind, contentType }) => {
-    const mediaPath = `/tmp/o/media/inbound/${fileName}`;
+    const mediaPath = `/tmp/aurotrone/media/inbound/${fileName}`;
     const ctx = await build({
       message: {
         chat: directChat,

@@ -24,10 +24,11 @@ import {
   detectLegacyDeviceAuth,
   migrateLegacyDeviceAuth,
 } from "../infra/state-migrations.device-auth.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
+import { expectText } from "../test-utils/text-assertions.js";
 
 const callGatewayMock = vi.hoisted(() => vi.fn());
 
@@ -85,9 +86,9 @@ describe("collectDevicePairingHealthFindings", () => {
   let collectDevicePairingHealthFindings: typeof import("./doctor-device-pairing.js").collectDevicePairingHealthFindings;
   const collect = (mode: "local" | "remote", healthOk = false) =>
     collectDevicePairingHealthFindings({ cfg: { gateway: { mode } }, healthOk });
-  const withState = (run: Parameters<typeof withOTestState>[1]) =>
-    withOTestState(
-      { prefix: "o-doctor-device-pairing-", env: { AUROTRONE_TEST_FAST: "1" } },
+  const withState = (run: Parameters<typeof withAurotroneTestState>[1]) =>
+    withAurotroneTestState(
+      { prefix: "aurotrone-doctor-device-pairing-", env: { AUROTRONE_TEST_FAST: "1" } },
       run,
     );
 
@@ -97,7 +98,7 @@ describe("collectDevicePairingHealthFindings", () => {
       publicKey: string;
     }) => Promise<void>,
   ): Promise<void> {
-    await withTempDir("o-doctor-device-pairing-", async (stateDir) => {
+    await withTempDir("aurotrone-doctor-device-pairing-", async (stateDir) => {
       await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir, AUROTRONE_TEST_FAST: "1" }, async () => {
         const identity = loadOrCreateDeviceIdentity();
         const publicKey = publicKeyRawBase64UrlFromPem(identity.publicKeyPem);
@@ -114,8 +115,8 @@ describe("collectDevicePairingHealthFindings", () => {
         try {
           await run({ identity, publicKey });
         } finally {
-          await closeOStateDatabaseByPathAsync(
-            path.join(stateDir, "state", "o.sqlite"),
+          await closeAurotroneStateDatabaseByPathAsync(
+            path.join(stateDir, "state", "aurotrone.sqlite"),
           );
         }
       });
@@ -197,7 +198,7 @@ describe("collectDevicePairingHealthFindings", () => {
         expect(findings[0]?.message).toContain(path.basename(sourcePath));
         expect(findings[0]?.message).not.toContain("synthetic-legacy-token");
         expect(await fs.readFile(sourcePath, "utf8")).toBe(content);
-        await expect(fs.stat(state.statePath("state", "o.sqlite"))).rejects.toMatchObject({
+        await expect(fs.stat(state.statePath("state", "aurotrone.sqlite"))).rejects.toMatchObject({
           code: "ENOENT",
         });
       });
@@ -258,8 +259,7 @@ describe("collectDevicePairingHealthFindings", () => {
 
       expect(findings).toHaveLength(1);
       const message = findings.map((finding) => finding.message).join("\n");
-      expect(message).toContain("stale device-token pattern");
-      expect(message).toContain("aurotrone devices rotate");
+      expectText(message, ["stale device-token pattern", "aurotrone devices rotate"]);
     });
   });
 
@@ -370,10 +370,7 @@ describe("collectDevicePairingHealthFindings", () => {
       expect.objectContaining({ method: "device.pair.list", sharedStateMode: "read-only" }),
     );
     expect(findings).toHaveLength(1);
-    expect(message).toContain("req-gateway-1");
-    expect(message).toContain("bad\\nname");
-    expect(message).not.toContain("\u001b");
-    expect(message).not.toContain("control-ui\tclient");
+    expectText(message, ["req-gateway-1", "bad\\nname"], ["\u001b", "control-ui\tclient"]);
   });
 
   it("quotes untrusted device pairing fields in suggested commands", async () => {

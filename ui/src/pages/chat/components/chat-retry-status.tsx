@@ -12,10 +12,10 @@ export function ChatRetryStatus(props: { retryAt: number | null }) {
     return Math.max(0, Math.ceil((deadline - now) / 1_000));
   });
   return (
-    <o-chat-retry-status style={{ display: "contents" }}>
+    <aurotrone-chat-retry-status style={{ display: "contents" }}>
       {remaining() > 0
         ? t("chat.recovery.retryingIn", { seconds: String(remaining()) })
         : t("chat.recovery.retrying")}
-    </o-chat-retry-status>
+    </aurotrone-chat-retry-status>
   );
 }

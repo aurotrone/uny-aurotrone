@@ -2,9 +2,9 @@
 import SwiftUI
 
 struct ChatSubagentWaitRow: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let onOpenSubagents: () -> Void
-    @Environment(\.AurotroneOpenChildChat) private var openChildChat
+    @Environment(\.openAuroOpenChildChat) private var openChildChat
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .callout) private var labelSize: CGFloat = 16
 
@@ -24,11 +24,11 @@ struct ChatSubagentWaitRow: View {
                     self.onOpenSubagents()
                 }
             } label: {
-                let halfCap = OChatTypography.bodyUIFont.withSize(self.labelSize).capHeight / 2
+                let halfCap = AurotroneChatTypography.bodyUIFont.withSize(self.labelSize).capHeight / 2
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Group {
                         if let child = wait.child {
-                            OSubagentAvatar(key: child.key, size: 20)
+                            AurotroneSubagentAvatar(key: child.key, size: 20)
                         } else {
                             ChatSubagentBotGlyph()
                                 .stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
@@ -41,7 +41,7 @@ struct ChatSubagentWaitRow: View {
                     .accessibilityHidden(true)
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         label
-                            .font(OChatTypography.callout)
+                            .font(AurotroneChatTypography.callout)
                             .lineLimit(self.typeSize.isAccessibilitySize ? nil : 1)
                             .chatTextShimmer(true)
                         Image(systemName: "chevron.forward")
@@ -63,7 +63,7 @@ struct ChatSubagentWaitRow: View {
         if let child {
             var label = AttributedString(String(format: String(localized: "Waiting on %@"), child.name))
             if let name = label.range(of: child.name, options: .backwards) {
-                label[name].font = OChatTypography.callout.weight(.medium)
+                label[name].font = AurotroneChatTypography.callout.weight(.medium)
             }
             return Text(label)
         }

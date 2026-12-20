@@ -33,7 +33,7 @@ describe("Mcp", () => {
   it("leads with the server list and keeps reference commands on demand", () => {
     const container = mountMcp();
 
-    expect(container.querySelector("o-mcp-servers-card")).not.toBeNull();
+    expect(container.querySelector("aurotrone-mcp-servers-card")).not.toBeNull();
     expect(container.querySelector(".test-editor")).not.toBeNull();
     const commands = container.querySelector<HTMLDetailsElement>("details.mcp-page__commands");
     expect(commands?.open).toBe(false);

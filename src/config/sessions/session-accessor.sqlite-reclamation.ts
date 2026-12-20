@@ -5,15 +5,15 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  runOAgentWriteTransaction,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  resolveOStateDirForDatabasePath,
-  resolveOStateSqlitePath,
-} from "../../state/o-state-db.paths.js";
+  resolveAurotroneStateDirForDatabasePath,
+  resolveAurotroneStateSqlitePath,
+} from "../../state/aurotrone-state-db.paths.js";
 import { resolveSessionArtifactDirectory } from "./paths.js";
 import { reclaimSessionArchivePublicationInTransaction } from "./session-accessor.sqlite-archive-transaction.js";
 import type { MaterializedSessionStateDeletePlan } from "./session-accessor.sqlite-archive-types.js";
@@ -50,7 +50,7 @@ import { publishDetachedSessionManifest } from "./session-cold-storage-detach.wo
 import { normalizeStoreSessionKey } from "./store-entry.js";
 
 const reclamationQueue = resolveGlobalSingleton(
-  Symbol.for("o.sqliteSessionReclamationQueue"),
+  Symbol.for("aurotrone.sqliteSessionReclamationQueue"),
   () => new KeyedAsyncQueue(),
 );
 
@@ -59,17 +59,17 @@ export function runExclusiveSqliteSessionReclamation<T>(run: () => Promise<T>): 
 }
 
 export function resolveSessionReclamationDatabaseOptions(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
 ): ReclamationDatabaseOptions {
   const sourceEnv = options.env ?? process.env;
-  const sharedStatePath = options.database?.path ?? resolveOStateSqlitePath(sourceEnv);
+  const sharedStatePath = options.database?.path ?? resolveAurotroneStateSqlitePath(sourceEnv);
   return {
     agentId: normalizeAgentId(options.agentId),
     env: {
-      AUROTRONE_STATE_DIR: resolveOStateDirForDatabasePath(sharedStatePath),
+      AUROTRONE_STATE_DIR: resolveAurotroneStateDirForDatabasePath(sharedStatePath),
       ...(isGatewayExternallySupervised(sourceEnv) ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
     },
-    path: resolveOAgentSqlitePath(options),
+    path: resolveAurotroneAgentSqlitePath(options),
   };
 }
 
@@ -110,7 +110,7 @@ export function reclaimSqliteSessionInTransaction(
   callbacks: SqliteSessionReclamationCallbacks = {},
 ): SqliteSessionReclamationResult {
   if (plan.kind === "maintenance-pages") {
-    const database = openOAgentDatabase(plan.databaseOptions);
+    const database = openAurotroneAgentDatabase(plan.databaseOptions);
     return {
       kind: plan.kind,
       value: database.walMaintenance.reclaimFreePages({
@@ -134,7 +134,7 @@ function reclaimSqliteRowsInTransaction(
   callbacks: SqliteSessionReclamationCallbacks,
 ): SqliteSessionReclamationResult {
   if (plan.kind === "lifecycle-projection-plan") {
-    return runOAgentWriteTransaction(
+    return runAurotroneAgentWriteTransaction(
       (database) => {
         callbacks.beforeMutation?.();
         const result: SqliteSessionReclamationResult = {
@@ -329,7 +329,7 @@ function reclaimSqliteRowsInTransaction(
     return { kind: plan.kind, value };
   }
 
-  const value = runOAgentWriteTransaction(
+  const value = runAurotroneAgentWriteTransaction(
     (transactionDb) => {
       callbacks.beforeMutation?.();
       const protectedSessionIds = new Set(plan.protectedSessionIds);
@@ -386,7 +386,7 @@ function reclaimSqliteRowsInTransaction(
 
 function reclaimSqliteFreePagesBestEffort(databaseOptions: ReclamationDatabaseOptions): void {
   try {
-    const database = openOAgentDatabase(databaseOptions);
+    const database = openAurotroneAgentDatabase(databaseOptions);
     database.walMaintenance.reclaimFreePages({ checkpointMode: "PASSIVE" });
   } catch {}
 }
@@ -401,7 +401,7 @@ export function prepareReclamationDeleteParams({
 
 export function createLifecycleArtifactReclamationPlan(params: {
   agentId: string;
-  databaseOptions: OAgentDatabaseOptions;
+  databaseOptions: AurotroneAgentDatabaseOptions;
   entries: SessionEntryRemovalPlan[];
   materializedPlans: MaterializedSessionStateDeletePlan[];
 }): Extract<SqliteSessionReclamationPlan, { kind: "lifecycle-artifacts" }> {
@@ -415,7 +415,7 @@ export function createLifecycleArtifactReclamationPlan(params: {
 }
 
 export function createSessionMaintenanceStatisticsOperation(
-  databaseOptions: OAgentDatabaseOptions,
+  databaseOptions: AurotroneAgentDatabaseOptions,
 ): Extract<SqliteSessionReclamationPlan, { kind: "maintenance-statistics" }> {
   return {
     databaseOptions: resolveSessionReclamationDatabaseOptions(databaseOptions),
@@ -427,7 +427,7 @@ export function createSessionMaintenanceStatisticsOperation(
 export function createSessionMaintenanceFinalizationOperation(params: {
   agentId: string;
   retainedMcpSessionIds?: readonly string[];
-  databaseOptions: OAgentDatabaseOptions;
+  databaseOptions: AurotroneAgentDatabaseOptions;
   entries: SessionEntryRemovalPlan[];
   materializedPlans: MaterializedSessionStateDeletePlan[];
 }): Extract<SqliteSessionReclamationPlan, { kind: "maintenance-finalize" }> {

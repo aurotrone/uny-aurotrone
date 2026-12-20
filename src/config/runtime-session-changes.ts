@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { configPathAffectsReader, projectConfigReadDependencies } from "./read-dependencies.js";
 import { serializeConfigResolutionFacts } from "./resolution-facts.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 function withoutAgentIdentities(config: ReturnType<typeof projectConfigReadDependencies>) {
   const agents = config.agents;
@@ -23,8 +23,8 @@ function withoutAgentIdentities(config: ReturnType<typeof projectConfigReadDepen
 }
 
 export function runtimeSessionChangeScope(
-  previous: OConfig | null,
-  next: OConfig,
+  previous: AurotroneConfig | null,
+  next: AurotroneConfig,
 ): "config" | "config-presentation" | "config-profiles" {
   if (
     !previous ||
@@ -47,10 +47,10 @@ export function runtimeSessionChangeScope(
 }
 
 export function runtimeSessionPublicationChangeScope(params: {
-  previousRuntimeConfig: OConfig | null;
-  runtimeConfig: OConfig;
-  previousSourceConfig: OConfig | null;
-  sourceConfig?: OConfig;
+  previousRuntimeConfig: AurotroneConfig | null;
+  runtimeConfig: AurotroneConfig;
+  previousSourceConfig: AurotroneConfig | null;
+  sourceConfig?: AurotroneConfig;
   runtimeUnchanged: boolean;
   sourceUnchanged: boolean;
   previousEditedInPlace: boolean;

@@ -3,7 +3,7 @@ import path from "node:path";
 import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { readOutboundMediaFile } from "./bounded-read-file.js";
 import { buildOutboundMediaLoadOptions } from "./load-options.js";
 import { getDefaultMediaLocalRoots } from "./local-roots.js";
@@ -41,8 +41,8 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
 
   it("keeps the native media opener exclusive to host access", () => {
     const params = {
-      cfg: { tools: { allow: ["read"] } } satisfies OConfig,
-      workspaceDir: "/tmp/o-home/workspace-main",
+      cfg: { tools: { allow: ["read"] } } satisfies AurotroneConfig,
+      workspaceDir: "/tmp/aurotrone-home/workspace-main",
     };
     const result = resolveAgentScopedOutboundMediaAccess(params);
     expect(result).not.toHaveProperty("openFile");
@@ -69,8 +69,8 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("sends with a supplied access as decided, without adding the workspace back", () => {
-    const workspaceDir = "/tmp/o-home/workspace-main";
-    const decided = { localRoots: ["/tmp/o-home/managed"], workspaceDir };
+    const workspaceDir = "/tmp/aurotrone-home/workspace-main";
+    const decided = { localRoots: ["/tmp/aurotrone-home/managed"], workspaceDir };
     const result = resolveAgentScopedOutboundMediaAccess({
       cfg: { tools: { allow: ["read"] } },
       sessionKey: "agent:main:main",
@@ -78,14 +78,14 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
       mediaSources: [`${workspaceDir}/plans.txt`],
     });
     expect(result.readFile).toBeUndefined();
-    expect(result.localRoots).toContain("/tmp/o-home/managed");
+    expect(result.localRoots).toContain("/tmp/aurotrone-home/managed");
     expect(result.localRoots).not.toContain(workspaceDir);
   });
 
   it("carries the configured hostname deny list into plugin media downloads", async () => {
     const cfg = {
       tools: { web: { fetch: { ssrfPolicy: { blockedHostnames: ["blocked.example"] } } } },
-    } as OConfig;
+    } as AurotroneConfig;
     const fetchMock = vi.fn(async () => new Response("bytes"));
     vi.stubGlobal("fetch", fetchMock);
     try {
@@ -110,13 +110,13 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("keeps explicit workspaceDir in localRoots when agent id is unavailable", () => {
-    const workspaceDir = "/tmp/o-home/workspace-xiaoqian";
+    const workspaceDir = "/tmp/aurotrone-home/workspace-xiaoqian";
     const result = resolveAgentScopedOutboundMediaAccess({
       cfg: {
         tools: {
           fs: { workspaceOnly: true },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       workspaceDir,
       mediaSources: [`${workspaceDir}/report.html`],
     });
@@ -126,7 +126,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("does not enable host reads when sender group policy denies read", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: {
         allow: ["read"],
       },
@@ -157,7 +157,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("applies the requester's group policy in a session whose key names no group", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: { allow: ["read"] },
       channels: { requestchat: { groups: { ops: { tools: { deny: ["read"] } } } } },
     };
@@ -186,7 +186,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
           allow: ["read"],
           toolsBySender: { "id:attacker": { deny: ["read"] } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       identity: { messageProvider: "requestchat", requesterSenderId: "attacker" },
     },
     {
@@ -203,7 +203,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       identity: {
         agentId: "restricted",
         messageProvider: "requestchat",
@@ -217,7 +217,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
           allow: ["read"],
           toolsBySender: { "channel:requestchat:attacker": { deny: ["read"] } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       identity: {
         sessionKey: "agent:main:requestchat:group:ops",
         requesterSenderId: "attacker",
@@ -230,7 +230,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
           allow: ["read"],
           toolsBySender: { "*": { deny: ["read"] } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       identity: { messageProvider: "requestchat", requesterSenderId: "attacker" },
     },
     {
@@ -240,7 +240,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
           allow: ["read"],
           toolsBySender: { "*": { deny: ["read"] } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       identity: { messageProvider: "requestchat" },
     },
   ])("does not enable host reads for $name policy", ({ cfg, identity }) => {
@@ -255,7 +255,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("keeps host reads enabled when agent sender policy allows the requester", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: {
         allow: ["read"],
         toolsBySender: { "*": { deny: ["read"] } },
@@ -283,7 +283,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("blocks denied workspace attachments while preserving managed artifacts", async () => {
-    const baseDir = tempDirs.make("o-media-sender-policy-");
+    const baseDir = tempDirs.make("aurotrone-media-sender-policy-");
     const stateDir = path.join(baseDir, "state");
     const workspaceDir = path.join(baseDir, "workspace");
     const workspaceFile = path.join(workspaceDir, "private.bin");
@@ -293,7 +293,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
     await fs.mkdir(workspaceDir, { recursive: true });
     await fs.writeFile(workspaceFile, "private");
     await fs.writeFile(managedFile, "managed");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: {
         allow: ["read"],
         toolsBySender: { "id:attacker": { deny: ["read"] } },
@@ -347,7 +347,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
     const access = resolveAgentScopedOutboundMediaAccess({
       cfg: {
         tools: { allow: ["read"], fs: { workspaceOnly: true } },
-      } as OConfig,
+      } as AurotroneConfig,
       workspaceDir,
       mediaSources: [tempMediaPath],
       workspaceMediaAccess: {
@@ -432,7 +432,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
       cfg: {
         agents: { entries: { main: { workspace: workspaceDir } } },
         tools: { fs: { workspaceOnly: true } },
-      } as OConfig,
+      } as AurotroneConfig,
       agentId: "main",
       workspaceDir,
       mediaSources: [siblingFile],
@@ -486,7 +486,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
       cfg: {
         agents: { entries: { main: { workspace: workspaceDir } } },
         tools: { fs: { workspaceOnly: true } },
-      } as OConfig,
+      } as AurotroneConfig,
       agentId: "main",
       workspaceDir,
       sessionWorkspaceDir,
@@ -511,7 +511,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
         tools: {
           allow: ["read"],
         },
-      } as OConfig,
+      } as AurotroneConfig,
       sessionKey: "agent:main:slack:group:C123",
       groupChannel: "#incidents",
       groupSpace: "team-a",
@@ -533,7 +533,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("keeps host reads enabled when sender group policy allows read", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: {
         allow: ["read"],
       },
@@ -564,7 +564,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   });
 
   it("enforces the caller byte cap before buffering host media", async () => {
-    const workspaceDir = tempDirs.make("o-media-cap-");
+    const workspaceDir = tempDirs.make("aurotrone-media-cap-");
     const filePath = path.join(workspaceDir, "oversized.bin");
     await fs.writeFile(filePath, Buffer.alloc(2));
     const result = resolveAgentScopedOutboundMediaAccess({
@@ -572,7 +572,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
         tools: {
           allow: ["read"],
         },
-      } as OConfig,
+      } as AurotroneConfig,
       workspaceDir,
     });
 
@@ -584,7 +584,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
   it.runIf(process.platform !== "win32")(
     "rejects owned host reads when an allowed ancestor symlink retargets before open",
     async () => {
-      const base = tempDirs.make("o-host-media-race-");
+      const base = tempDirs.make("aurotrone-host-media-race-");
       const workspaceDir = path.join(base, "workspace");
       const insideDir = path.join(workspaceDir, "inside");
       const outsideDir = path.join(base, "outside");
@@ -596,7 +596,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
       await fs.writeFile(path.join(outsideDir, "report.csv"), "outside-secret");
       await fs.symlink(insideDir, aliasDir);
       const result = resolveAgentScopedOutboundMediaAccess({
-        cfg: { tools: { allow: ["read"] } } as OConfig,
+        cfg: { tools: { allow: ["read"] } } as AurotroneConfig,
         workspaceDir,
         mediaSources: [filePath],
       });
@@ -635,7 +635,7 @@ describe("resolveAgentScopedOutboundMediaAccess", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       messageProvider: "requestchat",
       requesterSenderId: "dm-sender",
     });

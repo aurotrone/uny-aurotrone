@@ -2,7 +2,7 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import crypto from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import {
   createSigningKey,
   signCatalogEnvelope,
@@ -27,7 +27,7 @@ import type {
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     if (tempDirs.dirs.size > 0) {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     cleanup();
   }),
@@ -36,11 +36,11 @@ const realStore = snapshotStores.createSqliteHostedOfficialExternalPluginCatalog
 
 function sqliteStore() {
   return realStore({
-    stateDir: tempDirs.make("o-catalog-"),
+    stateDir: tempDirs.make("aurotrone-catalog-"),
   });
 }
 
-const FEED_URL = "https://packages.acme.example/o/feed";
+const FEED_URL = "https://packages.acme.example/aurotrone/feed";
 const originalFetch = globalThis.fetch;
 
 type LoadParams = NonNullable<Parameters<typeof loadHostedCatalogImpl>[0]> & {
@@ -124,7 +124,7 @@ function signedCatalogConfig(publicKeyPem: string, keyId = "acme-root"): Catalog
     feeds: {
       acme: {
         url: FEED_URL,
-        feedId: "o-official-external-plugins",
+        feedId: "aurotrone-official-external-plugins",
         verification: {
           mode: "signed",
           keys: [{ keyId, publicKey: publicKeyPem }],
@@ -211,7 +211,7 @@ describe("official external plugin catalog", () => {
       result,
       "bundled-fallback",
       [],
-      'feed id "o-official-external-plugins" did not match expected "aurohub-official"',
+      'feed id "aurotrone-official-external-plugins" did not match expected "aurohub-official"',
     );
   });
 
@@ -320,7 +320,7 @@ describe("official external plugin catalog", () => {
 
   it("ignores an invalid recovered sequence when repairing a signed SQLite snapshot", async () => {
     const malformedBody =
-      '{"schemaVersion":1,"id":"o-official-external-plugins","generatedAt":"not-a-date","sequence":1e999,"entries":[]}';
+      '{"schemaVersion":1,"id":"aurotrone-official-external-plugins","generatedAt":"not-a-date","sequence":1e999,"entries":[]}';
     const valid = signedFeed(10, "@aurotrone/repaired-sequence");
     const snapshotStore = sqliteStore();
 
@@ -626,7 +626,7 @@ describe("official external plugin catalog", () => {
     });
 
     expectSource(result, "hosted");
-    expect(result.feed?.id).toBe("o-official-external-plugins");
+    expect(result.feed?.id).toBe("aurotrone-official-external-plugins");
     expect(result.trust).toMatchObject({ mode: "signed", signedBy: "acme-root" });
   });
 
@@ -638,7 +638,7 @@ describe("official external plugin catalog", () => {
     });
     const body = JSON.stringify({
       schemaVersion: 1,
-      id: "o-official-external-plugins",
+      id: "aurotrone-official-external-plugins",
       generatedAt: "2026-06-22T00:00:10.000Z",
       sequence: 10,
       entries: [

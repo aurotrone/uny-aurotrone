@@ -11,7 +11,7 @@ Aurotrone supports three migration paths: importing from another agent system, m
 
 ## Import from another agent system
 
-Bundled migration providers bring instructions, MCP servers, skills, model config, and (opt-in) API keys into O. Plans are previewed before any change and secrets are redacted in reports. Standalone `aurotrone migrate` is backed by a verified backup; fresh onboarding imports instead stage and verify local artifacts before publishing them with configuration committed before any irreversible external activation.
+Bundled migration providers bring instructions, MCP servers, skills, model config, and (opt-in) API keys into Aurotrone. Plans are previewed before any change and secrets are redacted in reports. Standalone `aurotrone migrate` is backed by a verified backup; fresh onboarding imports instead stage and verify local artifacts before publishing them with configuration committed before any irreversible external activation.
 
 <CardGroup cols={2}>
   <Card title="Migrating from Claude" href="/install/migrating-claude" icon="brain">
@@ -53,8 +53,8 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
 
     ```bash
     aurotrone gateway stop
-    mkdir -p ~/Backups/o
-    aurotrone backup create --output ~/Backups/o --verify
+    mkdir -p ~/Backups/aurotrone
+    aurotrone backup create --output ~/Backups/aurotrone --verify
     ```
 
     Stop the Gateway before taking a machine-move snapshot. A raw copy of a
@@ -74,7 +74,7 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
     staging directory:
 
     ```bash
-    aurotrone backup restore <archive.tar.gz> --target ~/o-restored
+    aurotrone backup restore <archive.tar.gz> --target ~/aurotrone-restored
     ```
 
     Restore never activates in place. With the Gateway stopped, use the
@@ -90,7 +90,7 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
 
     <Warning>
     Full archives carry saved model sign-ins, including shared credentials in
-    `state/o.sqlite` (`config_machine_state`, `authProfiles.*`), not just
+    `state/aurotrone.sqlite` (`config_machine_state`, `authProfiles.*`), not just
     the per-agent auth tables. Full archive creation and restore do not support
     `--exclude-secrets`; see [Secrets in full archives](/cli/backup#secrets-in-full-archives).
 
@@ -134,7 +134,7 @@ awk -F= '/^(TELEGRAM_BOT_TOKEN|DISCORD_BOT_TOKEN)=/ { print $1 "=present" }' ~/.
   </Accordion>
 
   <Accordion title="Copying only aurotrone.json">
-    The config file alone is not enough. Shared model auth lives in `state/o.sqlite`, agent-local profiles live in `agents/<agentId>/agent/o-agent.sqlite`, and channel and provider state lives under `credentials/`. Always migrate the **entire** state directory using the backup and restore flow above.
+    The config file alone is not enough. Shared model auth lives in `state/aurotrone.sqlite`, agent-local profiles live in `agents/<agentId>/agent/aurotrone-agent.sqlite`, and channel and provider state lives under `credentials/`. Always migrate the **entire** state directory using the backup and restore flow above.
   </Accordion>
 
   <Accordion title="Permissions and ownership">

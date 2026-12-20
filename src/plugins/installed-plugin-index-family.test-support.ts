@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { SQLInputValue, SQLOutputValue } from "node:sqlite";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import {
   readPersistedInstalledPluginIndex,
@@ -41,8 +41,8 @@ export function indexStoreFixture(stateDir: string, callerEnv: NodeJS.ProcessEnv
   const env = { ...callerEnv, AUROTRONE_STATE_DIR: stateDir };
   const options = { stateDir, env };
   const databasePath = resolveInstalledPluginIndexStorePath(options);
-  const transaction = <T>(run: Parameters<typeof runOStateWriteTransaction<T>>[0]) =>
-    runOStateWriteTransaction(run, { env, path: databasePath });
+  const transaction = <T>(run: Parameters<typeof runAurotroneStateWriteTransaction<T>>[0]) =>
+    runAurotroneStateWriteTransaction(run, { env, path: databasePath });
   const row = () => readIndexRow(databasePath) ?? null;
   return {
     ...options,

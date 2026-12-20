@@ -22,8 +22,8 @@ it.skipIf(process.platform !== "win32").each([
   ["String", "suffix"],
 ] as const)("preserves %s user registry data during %s terminal setup", async (kind, mode) => {
   const actual = await vi.importActual<typeof import("node:child_process")>("node:child_process");
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-terminal-registry-"));
-  const key = "Software\\OTerminalTests\\" + path.basename(root);
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-terminal-registry-"));
+  const key = "Software\\AurotroneTerminalTests\\" + path.basename(root);
   const powershell = getWindowsPowerShellExePath();
   const run = (script: string, env: NodeJS.ProcessEnv = {}) =>
     actual.execFileSync(
@@ -32,7 +32,7 @@ it.skipIf(process.platform !== "win32").each([
       { encoding: "utf8", env: { ...process.env, ...env }, windowsHide: true },
     );
   try {
-    const launcher = path.join(root, ".aurotrone/bin/o.cmd");
+    const launcher = path.join(root, ".aurotrone/bin/aurotrone.cmd");
     const bin = path.dirname(launcher);
     await fs.mkdir(bin, { recursive: true });
     const marker = {
@@ -42,14 +42,14 @@ it.skipIf(process.platform !== "win32").each([
     };
     await fs.writeFile(
       launcher,
-      "@echo off\r\n@rem # O-Tauri runtime v1 " +
+      "@echo off\r\n@rem # Aurotrone-Tauri runtime v1 " +
         JSON.stringify(marker) +
         "\r\n@echo desktop\r\n",
     );
     const operator = path.join(root, "operator bin");
     await fs.mkdir(operator);
     if (mode === "selected") {
-      await fs.writeFile(path.join(operator, "o.cmd"), "@echo operator\r\n");
+      await fs.writeFile(path.join(operator, "aurotrone.cmd"), "@echo operator\r\n");
     }
     const before =
       "%SystemRoot%\\system32;" +

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import {
@@ -77,7 +77,7 @@ vi.mock("../plugins/plugin-lifecycle-lease.js", async (importOriginal) => {
 });
 
 export const capturedReplaceConfigFileCalls: Array<{
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   writeOptions?: { allowConfigSizeDrop?: boolean; unsetPaths?: string[][] };
 }> = [];
 
@@ -89,7 +89,7 @@ vi.mock("../config/config.js", async (importActual) => {
       nextConfig,
       writeOptions,
     }: {
-      nextConfig: OConfig;
+      nextConfig: AurotroneConfig;
       writeOptions?: { allowConfigSizeDrop?: boolean; unsetPaths?: string[][] };
     }) => {
       configWritePluginLeaseDepths.push(pluginLifecycleLeaseState.depth);
@@ -101,7 +101,7 @@ vi.mock("../config/config.js", async (importActual) => {
       return committedConfigFiles.write(nextConfig, resolveTestConfigPath());
     },
     resolveConfigWriteAfterWrite: actual.resolveConfigWriteAfterWrite,
-    resolveGatewayPort: (cfg: OConfig) => actual.resolveGatewayPort(cfg, {}),
+    resolveGatewayPort: (cfg: AurotroneConfig) => actual.resolveGatewayPort(cfg, {}),
     transformConfigFileWithRetry: async (
       params: Parameters<typeof import("../config/config.js").transformConfigFileWithRetry>[0],
     ) => {

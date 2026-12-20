@@ -1,13 +1,13 @@
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IMessageRpcClient } from "./client.js";
 import { withChatDb } from "./monitor.last-route.test-support.js";
 import { loadFreshIMessageReplyCacheForTest } from "./test-support/runtime.js";
 
 describe("iMessage send SQLite receipt recovery", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let dbPath: string;
   let sendMessageIMessage: typeof import("./send.js").sendMessageIMessage;
 
@@ -24,9 +24,9 @@ describe("iMessage send SQLite receipt recovery", () => {
     });
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-imessage-send-sqlite-",
+      prefix: "aurotrone-imessage-send-sqlite-",
     });
     await loadFreshIMessageReplyCacheForTest();
     ({ sendMessageIMessage } = await import("./send.js"));
@@ -57,7 +57,7 @@ describe("iMessage send SQLite receipt recovery", () => {
   });
 
   it("retains the reader across polling and joins cleanup before publishing the receipt", async () => {
-    const sqliteRuntime = await import("o/plugin-sdk/sqlite-runtime");
+    const sqliteRuntime = await import("aurotrone/plugin-sdk/sqlite-runtime");
     const firstRead = createDeferred<void>();
     const firstResult = createDeferred<null>();
     const closing = createDeferred<void>();

@@ -15,7 +15,7 @@ describe.runIf(process.platform === "win32")("Windows browser version probe", ()
   }
 
   beforeAll(() => {
-    fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-browser-probe-"));
+    fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-browser-probe-"));
     execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", "exit 0"], {
       timeout: 60_000,
     });

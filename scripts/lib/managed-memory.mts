@@ -12,7 +12,7 @@ export async function runLinuxMemoryCommand(
   run: (options: RunManagedCommandOptions) => Promise<number>,
 ) {
   const { memoryLimitBytes, onMemoryScope, ...command } = options;
-  const unit = "o-check-" + randomUUID() + ".scope";
+  const unit = "aurotrone-check-" + randomUUID() + ".scope";
   options.signal?.throwIfAborted();
   const control = (args: string[]) =>
     spawnSync("systemctl", ["--user", ...args, unit], {

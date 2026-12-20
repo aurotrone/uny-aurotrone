@@ -7,9 +7,9 @@ import { promptReport } from "../config/sessions/system-prompt-report.test-suppo
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
 import * as sqliteIntegrity from "../infra/sqlite-integrity.js";
 import * as sqliteWal from "../infra/sqlite-wal.js";
-import * as agentDatabaseLeases from "../state/o-agent-db-lease.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { listOAgentDatabasesForTest } from "../state/o-agent-db.test-support.js";
+import * as agentDatabaseLeases from "../state/aurotrone-agent-db-lease.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { listAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.test-support.js";
 import { setStateDirEnv, withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { readSessionGroupMembershipInWorker } from "./session-group-catalog.js";
 
@@ -22,7 +22,7 @@ const readGroups = async (config: Parameters<typeof readSessionGroupMembershipIn
   new Map((await readSessionGroupMembershipInWorker(config, process.env)).groups);
 
 test("discovers warm and cold groups above the handle cap without prompt decoding or maintenance", async () => {
-  await withStateDirEnv("o-session-group-metadata-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-session-group-metadata-", async ({ stateDir }) => {
     const scopes = [
       { agentId: "main", sessionKey: "agent:main:group-member" },
       { agentId: "research", sessionKey: "agent:research:matrix:group:!Room:example.org" },
@@ -65,19 +65,19 @@ test("discovers warm and cold groups above the handle cap without prompt decodin
         ]),
       );
     expect(await readTargets()).toEqual(new Map([["Shared work", scopes]]));
-    await closeOAgentDatabasesAsync(stateDir);
+    await closeAurotroneAgentDatabasesAsync(stateDir);
     const maintenance = [
       vi.spyOn(sqliteIntegrity, "assertSqliteIntegrity"),
-      vi.spyOn(agentDatabaseLeases, "claimOAgentDatabaseLease"),
-      vi.spyOn(agentDatabaseLeases, "releaseOAgentDatabaseLease"),
+      vi.spyOn(agentDatabaseLeases, "claimAurotroneAgentDatabaseLease"),
+      vi.spyOn(agentDatabaseLeases, "releaseAurotroneAgentDatabaseLease"),
     ];
     const wal = vi.spyOn(sqliteWal, "configureSqliteConnectionPragmas");
     expect(await readTargets()).toEqual(new Map([["Shared work", scopes]]));
     expect(maintenance.map((spy) => spy.mock.calls)).toEqual([[], [], []]);
     expect(
-      wal.mock.calls.filter(([, options]) => options?.databaseLabel?.startsWith("o-agent:")),
+      wal.mock.calls.filter(([, options]) => options?.databaseLabel?.startsWith("aurotrone-agent:")),
     ).toEqual([]);
-    expect(listOAgentDatabasesForTest()).toEqual([]);
+    expect(listAurotroneAgentDatabasesForTest()).toEqual([]);
     for (const spy of [...maintenance, wal]) {
       spy.mockRestore();
     }

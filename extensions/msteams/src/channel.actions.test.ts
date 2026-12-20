@@ -1,5 +1,5 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import type { MSTeamsConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { MSTeamsConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { msteamsPlugin } from "./channel.js";
 
@@ -23,7 +23,7 @@ const runtime = vi.hoisted(() => ({
 }));
 vi.mock("./channel.runtime.js", () => ({ msTeamsChannelRuntime: runtime }));
 
-const cfg: OConfig = { channels: { msteams: { groupPolicy: "open", dmPolicy: "open" } } };
+const cfg: AurotroneConfig = { channels: { msteams: { groupPolicy: "open", dmPolicy: "open" } } };
 const conversation = "conversation:19:current@thread.tacv2";
 const graphTeam = "11111111-1111-1111-1111-111111111111";
 const graphChannel = "19:channel@thread.tacv2";
@@ -98,7 +98,7 @@ describe("Teams action routing and authority", () => {
   it.each([{ selected: undefined, expected: "support" }])(
     "preserves the selected/default account for presentation sends: $expected",
     async ({ selected, expected }) => {
-      const accountCfg: OConfig = {
+      const accountCfg: AurotroneConfig = {
         channels: {
           msteams: {
             defaultAccount: "support",

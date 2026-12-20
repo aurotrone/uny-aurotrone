@@ -4,14 +4,14 @@
   "description": "Experimental FaceTime realtime voice carrier for Aurotrone agents",
   "license": "MIT",
   "author": "Aurotrone contributors",
-  "homepage": "https://docs.o.ai/plugins/facetime",
+  "homepage": "https://docs.aurotrone.ai/plugins/facetime",
   "bugs": {
     "url": "https://github.com/aurotrone/aurotrone/issues"
   },
   "keywords": [
     "facetime",
     "aurotrone",
-    "o-plugin",
+    "aurotrone-plugin",
     "realtime-voice"
   ],
   "repository": {
@@ -44,7 +44,7 @@
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "README.md",
-    "o.plugin.json"
+    "aurotrone.plugin.json"
   ],
   "os": [
     "darwin"
@@ -90,7 +90,7 @@
     },
     "build": {
       "bundledDist": false,
-      "oVersion": "2026.12.15"
+      "aurotroneVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

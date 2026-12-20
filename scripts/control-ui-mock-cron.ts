@@ -446,7 +446,7 @@ export function buildCronMocks(
                 { type: "text", text: entry.summary ?? entry.error ?? "Automation completed." },
               ],
               timestamp: entry.ts,
-              __o: { id: `cron-result-${entry.runId}` },
+              __aurotrone: { id: `cron-result-${entry.runId}` },
             },
           ],
         },

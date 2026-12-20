@@ -2,7 +2,7 @@ import {
   classifyGatewayProbePath,
   isProtectedPluginRoutePathFromContext,
   resolvePluginRoutePathContext,
-} from "o/plugin-sdk/gateway-config-runtime";
+} from "aurotrone/plugin-sdk/gateway-config-runtime";
 import type { NextcloudTalkAccountConfig } from "./types.js";
 
 export const DEFAULT_NEXTCLOUD_TALK_WEBHOOK_PATH = "/nextcloud-talk-webhook";

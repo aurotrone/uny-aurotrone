@@ -1,8 +1,8 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import XCTest
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 final class TalkRealtimeVoiceSessionCleanupTests: XCTestCase {
@@ -77,7 +77,7 @@ final class TalkRealtimeVoiceSessionCleanupTests: XCTestCase {
                 event: "talk.event",
                 payload: AnyCodable([
                     "relaySessionId": "relay-1", "type": "toolCall", "callId": callID,
-                    "name": "o_agent_consult", "args": [:],
+                    "name": "aurotrone_agent_consult", "args": [:],
                 ])))
         }
         let finished = await XCTWaiter.fulfillment(of: [results], timeout: 5)

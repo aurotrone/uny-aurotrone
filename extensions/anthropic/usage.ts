@@ -4,7 +4,7 @@ import type {
   ProviderFetchUsageSnapshotContext,
   ProviderResolveUsageAuthContext,
   ProviderResolvedUsageAuth,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   addProviderUsageModel,
   asProviderUsageObject,
@@ -21,7 +21,7 @@ import {
   resolveProviderUsageDailyPeriod,
   resolveProviderUsageDisplayName,
   type ProviderUsageSnapshot,
-} from "o/plugin-sdk/provider-usage";
+} from "aurotrone/plugin-sdk/provider-usage";
 import {
   fetchClaudeUsage,
   fetchClaudeWebUsage,
@@ -271,7 +271,7 @@ export async function resolveAnthropicUsageAuth(
 
   const apiKey = storedCandidates[0];
   if (apiKey) {
-    const { validateAnthropicSetupToken } = await import("o/plugin-sdk/provider-auth");
+    const { validateAnthropicSetupToken } = await import("aurotrone/plugin-sdk/provider-auth");
     if (validateAnthropicSetupToken(apiKey) === undefined) {
       return { token: apiKey };
     }
@@ -332,7 +332,7 @@ async function storedProfileType(agentDir: string | undefined, profileId: string
     return undefined;
   }
   const { findPersistedAuthProfileCredentialAsync } =
-    await import("o/plugin-sdk/agent-runtime");
+    await import("aurotrone/plugin-sdk/agent-runtime");
   return (await findPersistedAuthProfileCredentialAsync({ agentDir, profileId }))?.type;
 }
 

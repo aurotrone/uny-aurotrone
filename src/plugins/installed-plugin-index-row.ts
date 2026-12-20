@@ -1,8 +1,8 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
 import {
   INSTALLED_PLUGIN_INDEX_STATE_KEY,
   readPluginMetadataStateRowsInDatabase,
@@ -20,7 +20,7 @@ export {
 
 export function readPluginMetadataStateRowSync(
   selector: PluginMetadataStateSelector,
-  databaseOptions: Parameters<typeof withExistingOStateDatabaseReadOnly>[1],
+  databaseOptions: Parameters<typeof withExistingAurotroneStateDatabaseReadOnly>[1],
   artifactPreservingReadOnly = false,
 ): { value_json: string } | undefined {
   const row = readPluginMetadataStateRowsSync(
@@ -37,14 +37,14 @@ export function readPluginMetadataStateRowSync(
 
 export function readPluginMetadataStateRowsSync(
   stateKeys: readonly PluginMetadataStateKey[],
-  databaseOptions: Parameters<typeof withExistingOStateDatabaseReadOnly>[1],
+  databaseOptions: Parameters<typeof withExistingAurotroneStateDatabaseReadOnly>[1],
   artifactPreservingReadOnly = false,
 ): PluginMetadataStateRow[] {
   const read = ({ db }: { db: EngineConnection }) =>
     readPluginMetadataStateRowsInDatabase(db, stateKeys);
   return (
     (artifactPreservingReadOnly
-      ? withExistingOStateDatabaseArtifactPreservingReadOnly(read, databaseOptions)
-      : withExistingOStateDatabaseReadOnly(read, databaseOptions)) ?? []
+      ? withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(read, databaseOptions)
+      : withExistingAurotroneStateDatabaseReadOnly(read, databaseOptions)) ?? []
   );
 }

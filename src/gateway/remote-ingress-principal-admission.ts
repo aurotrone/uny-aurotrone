@@ -3,17 +3,17 @@ import {
   GatewayControlUiIngressError,
   type GatewayIngressPrincipal,
 } from "../plugins/gateway-ingress.types.js";
-import { AurotroneIdRecoveryPrincipalSchema } from "./o-id/tunnel-principal-schema.js";
+import { openAuroIdRecoveryPrincipalSchema } from "./aurotrone-id/tunnel-principal-schema.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  onOIdTunnelPrincipalsChanged,
-  prepareOIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  isAurotroneIdTunnelPrincipalCurrent,
+  onAurotroneIdTunnelPrincipalsChanged,
+  prepareAurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import type { GatewayClient } from "./server-methods/client-types.js";
 
 const admissionSchema = z.strictObject({
   profileId: z.string().min(1).max(256),
-  principal: AurotroneIdRecoveryPrincipalSchema,
+  principal: openAuroIdRecoveryPrincipalSchema,
 });
 const MAX_ADMISSION_LENGTH = 4096;
 
@@ -62,12 +62,12 @@ export function captureGatewayIngressPersonPrincipal(
   if (remote?.admission !== undefined) {
     return { kind: "delegated-person", profileId, admission: remote.admission };
   }
-  const source = client.internal.oIdPrincipal;
+  const source = client.internal.aurotroneIdPrincipal;
   if (!source) {
     return { kind: "person", profileId };
   }
-  const principal = AurotroneIdRecoveryPrincipalSchema.safeParse(source);
-  if (!principal.success || !isOIdTunnelPrincipalCurrent(principal.data)) {
+  const principal = openAuroIdRecoveryPrincipalSchema.safeParse(source);
+  if (!principal.success || !isAurotroneIdTunnelPrincipalCurrent(principal.data)) {
     throw denied();
   }
   return {
@@ -89,12 +89,12 @@ export async function prepareGatewayIngressPrincipalAdmission(
   const signal = AbortSignal.any([lifetime, invalidated.signal]);
   const assertCurrent = () => {
     signal.throwIfAborted();
-    if (!isOIdTunnelPrincipalCurrent(source)) {
+    if (!isAurotroneIdTunnelPrincipalCurrent(source)) {
       invalidated.abort(denied());
       throw denied();
     }
   };
-  const unsubscribe = onOIdTunnelPrincipalsChanged(() => {
+  const unsubscribe = onAurotroneIdTunnelPrincipalsChanged(() => {
     try {
       assertCurrent();
     } catch (error) {
@@ -108,7 +108,7 @@ export async function prepareGatewayIngressPrincipalAdmission(
   signal.addEventListener("abort", release, { once: true });
   try {
     signal.throwIfAborted();
-    await prepareOIdTunnelPrincipal(source);
+    await prepareAurotroneIdTunnelPrincipal(source);
     assertCurrent();
     return { principal: source, signal, assertCurrent, release };
   } catch {

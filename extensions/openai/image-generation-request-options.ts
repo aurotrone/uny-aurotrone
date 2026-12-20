@@ -1,8 +1,8 @@
 import type {
   ImageGenerationOutputFormat,
   ImageGenerationRequest,
-} from "o/plugin-sdk/image-generation";
-import type { resolveClosestSize } from "o/plugin-sdk/media-generation-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import type { resolveClosestSize } from "aurotrone/plugin-sdk/media-generation-runtime";
 import { OPENAI_DEFAULT_IMAGE_MODEL as DEFAULT_OPENAI_IMAGE_MODEL } from "./default-models.js";
 import {
   OPENAI_IMAGE_SIZES_BY_MODEL,

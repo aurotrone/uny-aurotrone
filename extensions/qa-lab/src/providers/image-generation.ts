@@ -1,4 +1,4 @@
-import { normalizeUniqueTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   QA_BASE_RUNTIME_PLUGIN_IDS,
   QA_CODEX_OPENAI_CATALOG_BASE_URL,

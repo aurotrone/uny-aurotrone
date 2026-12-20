@@ -15,7 +15,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("archive compression", () => {
   it("reads compressed UTF-8 text and bounded plaintext prefixes", async () => {
     const content = `${JSON.stringify({ type: "message", body: "archive round trip 🦞" })}\n`;
-    const plain = path.join(tempDirs.make("o-archive-zstd-"), "plain.jsonl");
+    const plain = path.join(tempDirs.make("aurotrone-archive-zstd-"), "plain.jsonl");
     const archive = `${plain}.zst`;
     fs.writeFileSync(plain, content);
     fs.writeFileSync(archive, zstdCompressSync(Buffer.from(content)));
@@ -24,7 +24,7 @@ describe("archive compression", () => {
   });
 
   it("reads large archives forwards and backwards without creating plaintext files", async () => {
-    const dir = tempDirs.make("o-archive-zstd-");
+    const dir = tempDirs.make("aurotrone-archive-zstd-");
     const archive = path.join(dir, "large.jsonl.zst");
     const noise = Buffer.concat(
       Array.from({ length: 4096 }, (_, index) =>
@@ -58,7 +58,7 @@ describe("archive compression", () => {
   });
 
   it("reads a bounded prefix without decoding a corrupt distant suffix", async () => {
-    const archive = path.join(tempDirs.make("o-archive-zstd-"), "prefix.jsonl.zst");
+    const archive = path.join(tempDirs.make("aurotrone-archive-zstd-"), "prefix.jsonl.zst");
     const frame = zstdCompressSync(Buffer.alloc(1024 * 1024, "a"), {
       params: { [constants.ZSTD_c_checksumFlag]: 1 },
     });

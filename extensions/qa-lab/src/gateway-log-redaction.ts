@@ -1,6 +1,6 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
-import { escapeRegExp, sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
+import { escapeRegExp, sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   QA_PROVIDER_SECRET_ENV_KEY_PATTERNS,
   QA_PROVIDER_SECRET_ENV_VARS,

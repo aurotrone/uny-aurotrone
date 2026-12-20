@@ -455,7 +455,7 @@ export async function executeCliProcess(params: {
         ...(params.promptContext ? { promptContext: params.promptContext } : {}),
         useResume: params.useResume,
         forceNewSession:
-          params.cliSessionIdToUse === undefined && context.AurotroneHistoryPrompt !== undefined,
+          params.cliSessionIdToUse === undefined && context.openAuroHistoryPrompt !== undefined,
         sessionId: params.resolvedSessionId,
         noOutputTimeoutMs: params.noOutputTimeoutMs,
         parsedTerminalCount: getClaudeTerminalCount,
@@ -727,7 +727,7 @@ export async function executeCliProcess(params: {
         retryable &&
         Boolean(params.cliSessionIdToUse) &&
         Boolean(params.resolvedSessionId) &&
-        Boolean(context.AurotroneHistoryPrompt) &&
+        Boolean(context.openAuroHistoryPrompt) &&
         Boolean(runParams.sessionKey) &&
         runParams.timeoutMs - (performance.now() - context.startedMonotonicMs) > 0;
       if (runParams.sessionKey && params.events.emitLiveEvents && !deferNotice) {

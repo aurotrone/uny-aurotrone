@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 import type { GuidedOrchestrationFixture as GuidedOnboardingDeps } from "./onboard-guided-runtime.test-support.js";
 import { setupGuidedCustodianTestSuite } from "./onboard-guided.custodian.test-support.js";
@@ -72,7 +72,7 @@ describe("guided onboarding post-inference steps", () => {
 
     await runGuidedOnboarding({ acceptRisk: true, workspace: "/tmp/work" }, runtime, deps);
 
-    const appliedConfig: OConfig = {
+    const appliedConfig: AurotroneConfig = {
       agents: {
         defaults: { model: { primary: "openai/gpt-5.5" }, workspace: "/tmp/work" },
       },
@@ -120,7 +120,7 @@ describe("guided onboarding post-inference steps", () => {
   });
 
   it("offers memory setup after inference and local setup, before handoff", async () => {
-    const runMemorySetupFlow = vi.fn(async (config: OConfig) => ({
+    const runMemorySetupFlow = vi.fn(async (config: AurotroneConfig) => ({
       ...config,
       memory: { search: { provider: "openai", model: "text-embedding-3-small" } },
     }));
@@ -202,7 +202,7 @@ describe("guided onboarding post-inference steps", () => {
 
     await runGuidedOnboarding({ acceptRisk: true, workspace: "/tmp/work" }, makeRuntime(), deps);
 
-    const appliedConfig: OConfig = {
+    const appliedConfig: AurotroneConfig = {
       agents: {
         defaults: {
           model: { primary: "openai/gpt-5.5" },

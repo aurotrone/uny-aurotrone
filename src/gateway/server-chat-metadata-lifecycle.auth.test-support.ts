@@ -1,5 +1,5 @@
 import { getPreparedModelRuntimeMocks } from "../agents/prepared-model-runtime.test-harness.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const mocks = getPreparedModelRuntimeMocks();
 
@@ -31,7 +31,7 @@ export function configureAuthFixture(
       : {}),
   });
   mocks.authStorage.getAll.mockReturnValue({
-    openai: { type: "api_key", key: "o-secret-ref-configured" },
+    openai: { type: "api_key", key: "aurotrone-secret-ref-configured" },
   });
   mocks.preparedAuthStore = {
     version: 1,
@@ -48,7 +48,7 @@ export function configureAuthFixture(
 
 export function configureHarnessOwnedUnresolvedAuth() {
   mocks.authStorage.getAll.mockReturnValue({
-    openai: { type: "api_key", key: "o-secret-ref-configured" },
+    openai: { type: "api_key", key: "aurotrone-secret-ref-configured" },
   });
   mocks.preparedAuthStore = {
     version: 1,
@@ -62,7 +62,7 @@ export function configureHarnessOwnedUnresolvedAuth() {
   };
 }
 
-export function createMetadataConfig(): OConfig {
+export function createMetadataConfig(): AurotroneConfig {
   return {
     agents: {
       defaults: {

@@ -4,7 +4,7 @@ import {
 } from "../../agents/agent-bundle-mcp-manager-cleanup.js";
 import type { ChatAbortDiagnosticReason } from "../../agents/run-termination.js";
 import { abortControlledSubagents } from "../../agents/subagents/cancel-descendants.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { throwIfSettledRejected } from "../../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { getGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
@@ -31,7 +31,7 @@ type ExactClientRunStopResult = {
 
 export async function stopExactClientRun(params: {
   ops: ChatAbortOps;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runId: string;
   active: RpcSourceRef;
   diagnosticReason: ChatAbortDiagnosticReason;

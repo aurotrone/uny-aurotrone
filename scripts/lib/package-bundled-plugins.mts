@@ -68,7 +68,7 @@ export async function preparePackageBundledPlugins(
       await fs.readFile(path.join(pluginRoot, "package.json"), "utf8"),
     ) as PackageJson;
     const manifest = JSON.parse(
-      await fs.readFile(path.join(pluginRoot, "o.plugin.json"), "utf8"),
+      await fs.readFile(path.join(pluginRoot, "aurotrone.plugin.json"), "utf8"),
     ) as { id: string };
     if (
       manifest.id !== id ||

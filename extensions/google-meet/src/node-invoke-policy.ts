@@ -1,5 +1,5 @@
-import { createMeetingBrowserNodeInvokePolicy } from "o/plugin-sdk/meeting-runtime";
-import type { OPluginNodeInvokePolicy } from "o/plugin-sdk/plugin-entry";
+import { createMeetingBrowserNodeInvokePolicy } from "aurotrone/plugin-sdk/meeting-runtime";
+import type { AurotronePluginNodeInvokePolicy } from "aurotrone/plugin-sdk/plugin-entry";
 import type { GoogleMeetConfig } from "./config.js";
 import { GOOGLE_MEET_PLATFORM_ADAPTER } from "./transports/google-meet-platform-adapter.js";
 import { GOOGLE_MEET_NODE_COMMAND } from "./transports/google-meet-platform-constants.js";
@@ -8,7 +8,7 @@ const START_MODES = new Set(["agent", "bidi", "realtime", "transcribe"]);
 
 export function createGoogleMeetChromeNodeInvokePolicy(
   config: GoogleMeetConfig,
-): OPluginNodeInvokePolicy {
+): AurotronePluginNodeInvokePolicy {
   return createMeetingBrowserNodeInvokePolicy({
     commandName: GOOGLE_MEET_NODE_COMMAND,
     displayName: "Google Meet",

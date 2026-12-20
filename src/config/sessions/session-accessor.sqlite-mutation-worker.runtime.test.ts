@@ -4,8 +4,8 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { MessageChannel } from "node:worker_threads";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
-import type { OAgentDatabaseWriteAdmission } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseByPath } from "../../state/o-state-db-cache.js";
+import type { AurotroneAgentDatabaseWriteAdmission } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPath } from "../../state/aurotrone-state-db-cache.js";
 import { forceFullGc } from "../../test-utils/retention.js";
 import {
   runColdMutationWorkerPort,
@@ -34,38 +34,38 @@ vi.mock("../../infra/worker-idle-gc.js", () => ({
 vi.mock("../../infra/kysely-sync-cache-state.js", () => ({
   clearNodeSqliteKyselyCacheForDatabase: () => {},
 }));
-vi.mock("../../state/o-agent-canonical-validation-receipt.js", () => ({}));
-vi.mock("../../state/o-agent-db-readonly-open.js", () => ({}));
+vi.mock("../../state/aurotrone-agent-canonical-validation-receipt.js", () => ({}));
+vi.mock("../../state/aurotrone-agent-db-readonly-open.js", () => ({}));
 // mock-isolation: Observe checkpoint requests without registering the process SQLite cache.
-vi.mock("../../state/o-state-db-cache.js", () => ({
-  closeOStateDatabaseByPath: vi.fn(),
+vi.mock("../../state/aurotrone-state-db-cache.js", () => ({
+  closeAurotroneStateDatabaseByPath: vi.fn(),
 }));
-vi.mock("../../state/o-agent-db-identity.js", () => ({
-  readOAgentDatabaseIdentity: () => ({
+vi.mock("../../state/aurotrone-agent-db-identity.js", () => ({
+  readAurotroneAgentDatabaseIdentity: () => ({
     identity: "1:2",
     birthtime: "1",
     incarnation: "fixture-incarnation",
     filename: "/fixture/agent.sqlite",
   }),
-  createOAgentDatabaseClaim: () => ({ assertCurrent() {}, release() {} }),
+  createAurotroneAgentDatabaseClaim: () => ({ assertCurrent() {}, release() {} }),
 }));
-vi.mock("../../state/o-agent-db-lease.js", () => ({
-  assertOAgentDatabaseLease: () => {},
+vi.mock("../../state/aurotrone-agent-db-lease.js", () => ({
+  assertAurotroneAgentDatabaseLease: () => {},
 }));
-vi.mock("../../state/o-agent-db-lifecycle.js", () => ({
-  readOAgentDatabaseWorkerLeaseReceipt: () => ({ leaseId: "fixture-lease" }),
+vi.mock("../../state/aurotrone-agent-db-lifecycle.js", () => ({
+  readAurotroneAgentDatabaseWorkerLeaseReceipt: () => ({ leaseId: "fixture-lease" }),
 }));
-vi.mock("../../state/o-agent-db-validation-cache.js", () => ({
-  getOAgentDatabaseValidation: () => undefined,
+vi.mock("../../state/aurotrone-agent-db-validation-cache.js", () => ({
+  getAurotroneAgentDatabaseValidation: () => undefined,
 }));
-vi.mock("../../state/o-agent-db.js", () => {
+vi.mock("../../state/aurotrone-agent-db.js", () => {
   const database = { db: { isOpen: true, isTransaction: false } };
   return {
-    borrowOAgentDatabase: () => ({ release() {} }),
-    settleOAgentDatabaseWorkerClose: () => ({ errors: [], settled: true }),
-    withOAgentDatabaseAdmission: <T>(
+    borrowAurotroneAgentDatabase: () => ({ release() {} }),
+    settleAurotroneAgentDatabaseWorkerClose: () => ({ errors: [], settled: true }),
+    withAurotroneAgentDatabaseAdmission: <T>(
       _options: unknown,
-      withAdmission: OAgentDatabaseWriteAdmission,
+      withAdmission: AurotroneAgentDatabaseWriteAdmission,
       run: (opened: typeof database) => T | Promise<T>,
     ) =>
       withAdmission((assertCurrent) => {
@@ -126,7 +126,7 @@ it("uses a passive checkpoint when a cold worker releases shared state", async (
     );
     parent.postMessage({ type: "mutate", coordination }, []);
     await running;
-    expect(closeOStateDatabaseByPath).toHaveBeenCalledExactlyOnceWith(
+    expect(closeAurotroneStateDatabaseByPath).toHaveBeenCalledExactlyOnceWith(
       coordination.databasePath,
       { checkpointMode: "PASSIVE" },
     );

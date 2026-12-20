@@ -17,13 +17,13 @@ import {
   isPidDefinitelyDead,
 } from "../shared/pid-alive.js";
 import { artifactPreservingReads } from "../state/artifact-preserving-state-reads.js";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
-import { prepareOStateReadSource } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { prepareAurotroneStateReadSource } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { sleep } from "../utils/sleep.js";
 import { readLockPayloadSync, resolveGatewayLockPaths } from "./gateway-lock.js";
 import { readGatewayOwnerLeaseAsync } from "./gateway-owner-lease.js";
@@ -34,7 +34,7 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "./kysely-sync.js";
-import { resolveOPackageRoot } from "./o-root.js";
+import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { GatewayRestartPreparationError } from "./restart-intent-error.js";
 import {
@@ -60,10 +60,10 @@ const schema = extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "gateway_res
 });
 
 const restartLog = createSubsystemLogger("restart");
-type GatewayRestartIntentDatabase = Pick<OStateKyselyDatabase, "gateway_restart_intent">;
+type GatewayRestartIntentDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_intent">;
 
 type GatewayRestartIntentWriteReceipt = Omit<
-  OStateKyselyDatabase["gateway_restart_intent"],
+  AurotroneStateKyselyDatabase["gateway_restart_intent"],
   "intent_key"
 >;
 
@@ -113,7 +113,7 @@ export async function prepareGatewayRestartIntentLegacyProcess(opts: {
       return undefined;
     }
     const roots = [
-      await resolveOPackageRoot({ moduleUrl: import.meta.url }),
+      await resolveAurotronePackageRoot({ moduleUrl: import.meta.url }),
       readGatewayServiceUpdateOriginalRoot(),
     ].filter((root): root is string => Boolean(root));
     const ownership = await Promise.all(
@@ -294,12 +294,12 @@ export function writeGatewayServiceRestartIntentSync(opts: {
 }): boolean {
   if (opts.nativeStopped) {
     try {
-      const exclusion = tryAcquireGatewayStateOwner(resolveOStateSqlitePath(opts.env));
+      const exclusion = tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(opts.env));
       if (exclusion) {
         try {
           const inactive = exclusion.run(() => {
             const owner = artifactPreservingReads.run(false, () =>
-              withExistingOStateDatabaseCurrentReadOnly(
+              withExistingAurotroneStateDatabaseCurrentReadOnly(
                 ({ db }) => readGatewayOwnerLeaseFromDatabase(db),
                 { env: opts.env, allowNativeRead: true },
               ),
@@ -380,7 +380,7 @@ function writeGatewayRestartIntentForTargetSync(
 ): boolean {
   const env = opts.env ?? process.env;
   try {
-    if (!existsSync(resolveOStateSqlitePath(env))) {
+    if (!existsSync(resolveAurotroneStateSqlitePath(env))) {
       restartLog.info("skipped gateway restart intent: no existing state database");
       return false;
     }
@@ -392,7 +392,7 @@ function writeGatewayRestartIntentForTargetSync(
         ? Math.floor(opts.intent.waitMs)
         : null;
     let owned: GatewayRestartIntentWriteReceipt | undefined;
-    const written = runExistingOStateWriteTransaction(
+    const written = runExistingAurotroneStateWriteTransaction(
       ({ db }) => {
         assertCurrent?.(db);
         const targetPid = asPositiveSafeInteger(resolveTargetPid(db)) ?? null;
@@ -452,7 +452,7 @@ export function clearGatewayRestartIntentSync(
   owned?: GatewayRestartIntentWriteReceipt,
 ): void {
   try {
-    runExistingOStateWriteTransaction(
+    runExistingAurotroneStateWriteTransaction(
       ({ db }) => {
         const stateDb = getNodeSqliteKysely<GatewayRestartIntentDatabase>(db);
         let removal = stateDb
@@ -484,7 +484,7 @@ export function prepareGatewayRestartIntentConsumption(
   assertCurrent?: () => void,
   signal?: AbortSignal,
 ): () => Promise<GatewayRestartIntent | null> {
-  const source = prepareOStateReadSource({ path: resolveOStateSqlitePath(env), env });
+  const source = prepareAurotroneStateReadSource({ path: resolveAurotroneStateSqlitePath(env), env });
   return async () => {
     const context = source.workerContext();
     const check = () => {
@@ -495,7 +495,7 @@ export function prepareGatewayRestartIntentConsumption(
     let admission: SqliteWorkerOperationAdmission | undefined;
     let row: unknown;
     try {
-      row = await runOStateWorkerOperation(
+      row = await runAurotroneStateWorkerOperation(
         context,
         (scope) => scope.execute({ type: "restartLifecycle.consumeIntent", input: undefined }),
         {

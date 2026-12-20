@@ -2,7 +2,7 @@ import { buildModelCatalogMergeKey } from "@aurotrone/model-catalog-core/model-c
 import type { NormalizedModelCatalogRow } from "@aurotrone/model-catalog-core/model-catalog-types";
 import { normalizeStaticProviderModelIdWithPolicies } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { planEffectiveModelCatalogRows } from "../model-catalog/index.js";
 import { normalizePluginsConfig, type NormalizedPluginsConfig } from "../plugins/config-state.js";
 import { isManifestPluginAvailableForControlPlane } from "../plugins/manifest-control-plane-policy.js";
@@ -12,7 +12,7 @@ import { splitTrailingAuthProfile } from "./model-ref-profile.js";
 
 export function resolveEligibleManifestCatalogPlugins(
   snapshot: PluginMetadataSnapshot,
-  config: OConfig,
+  config: AurotroneConfig,
 ): PluginMetadataSnapshot["plugins"] {
   let normalizedConfig: NormalizedPluginsConfig | undefined;
   return snapshot.plugins.filter(
@@ -30,7 +30,7 @@ export function resolveEligibleManifestCatalogPlugins(
 
 export function findSnapshotModelDisplayName(
   snapshot: PluginMetadataSnapshot,
-  config: OConfig,
+  config: AurotroneConfig,
   provider: string,
   model: string,
 ): string | undefined {
@@ -58,7 +58,7 @@ export function findSnapshotModelDisplayName(
 }
 
 export function loadManifestModelProviderConfigs(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   providerIds: readonly string[];
 }): Record<string, ModelProviderConfig> {

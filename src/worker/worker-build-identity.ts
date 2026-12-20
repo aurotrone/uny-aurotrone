@@ -8,7 +8,7 @@ import { WORKER_GATEWAY_TOOLS_PROTOCOL_FEATURE } from "../../packages/gateway-pr
 
 export type ExpectedWorkerBuild = {
   bundleHash: WorkerAdmissionHandshake["bundleHash"];
-  oVersion: WorkerAdmissionHandshake["oVersion"];
+  aurotroneVersion: WorkerAdmissionHandshake["aurotroneVersion"];
   protocolFeatures: readonly string[];
 };
 
@@ -38,7 +38,7 @@ export function sameWorkerProtocolFeatures(
 export function sameWorkerBuild(left: ExpectedWorkerBuild, right: ExpectedWorkerBuild): boolean {
   return (
     left.bundleHash === right.bundleHash &&
-    left.oVersion === right.oVersion &&
+    left.aurotroneVersion === right.aurotroneVersion &&
     sameWorkerProtocolFeatures(left.protocolFeatures, right.protocolFeatures)
   );
 }

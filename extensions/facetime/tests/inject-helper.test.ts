@@ -9,6 +9,6 @@ describe("FaceTime helper injection", () => {
     const source = await readFile(injectHelperScript, "utf8");
 
     expect(source).toContain('(void *)dlopen(\\"${dylib}\\", 2)');
-    expect(source).toContain('(int *)(void *)dlsym(h, \\"OFaceTimeHelperInitialized\\")');
+    expect(source).toContain('(int *)(void *)dlsym(h, \\"AurotroneFaceTimeHelperInitialized\\")');
   });
 });

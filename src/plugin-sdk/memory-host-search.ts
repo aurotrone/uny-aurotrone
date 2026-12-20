@@ -1,5 +1,5 @@
 import type { MemorySearchManager } from "../../packages/memory-host-sdk/src/host/search-manager.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 type ActiveMemorySearchPurpose = "default" | "status";
 
@@ -9,7 +9,7 @@ export type ActiveMemorySearchManagerResult = {
 };
 
 export async function getActiveMemorySearchManager(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   purpose?: ActiveMemorySearchPurpose;
 }): Promise<ActiveMemorySearchManagerResult> {
@@ -17,13 +17,13 @@ export async function getActiveMemorySearchManager(params: {
   return await runtime.getActiveMemorySearchManager(params);
 }
 
-export async function closeActiveMemorySearchManagers(cfg?: OConfig): Promise<void> {
+export async function closeActiveMemorySearchManagers(cfg?: AurotroneConfig): Promise<void> {
   const runtime = await import("./memory-host-search.runtime.js");
   await runtime.closeActiveMemorySearchManagers(cfg);
 }
 
 export async function closeActiveMemorySearchManager(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): Promise<void> {
   const runtime = await import("./memory-host-search.runtime.js");
@@ -54,7 +54,7 @@ export async function getActiveMemoryProvider(
 }
 
 export async function isActiveMemoryProviderNative(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): Promise<boolean> {
   const runtime = await import("./memory-host-search.runtime.js");

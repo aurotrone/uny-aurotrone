@@ -1,7 +1,7 @@
 import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { readOStateLease } from "../state/o-state-lease-store.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { readAurotroneStateLease } from "../state/aurotrone-state-lease-store.js";
 import type {
   GatewayOwnerLeaseIdentity,
   GatewayOwnerSupervisor,
@@ -14,7 +14,7 @@ import {
 
 export const gatewayOwnerKey = { scope: "gateway-owner", key: "global" } as const;
 
-export type GatewayOwnerLeaseRow = NonNullable<ReturnType<typeof readOStateLease>>;
+export type GatewayOwnerLeaseRow = NonNullable<ReturnType<typeof readAurotroneStateLease>>;
 
 export const GATEWAY_OWNER_LEASE_COLUMNS_SQL = `SELECT a.attname AS name, pg_catalog.format_type(a.atttypid, a.atttypmod) AS type
   FROM pg_catalog.pg_class c
@@ -68,7 +68,7 @@ export function readGatewayOwnerLeaseFromDatabase(
   if (!tableExists(db, "state_leases")) {
     return undefined;
   }
-  return decodeGatewayOwnerLease(readOStateLease(db, gatewayOwnerKey), port);
+  return decodeGatewayOwnerLease(readAurotroneStateLease(db, gatewayOwnerKey), port);
 }
 
 export function decodeGatewayOwnerLease(

@@ -1,8 +1,8 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.i18n.NativeStringResources
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.notifyNativeLocaleChanged
+import ai.aurotrone.app.i18n.NativeStringResources
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.notifyNativeLocaleChanged
 import android.content.Context
 import android.content.res.Resources
 import androidx.appcompat.app.AppCompatDelegate

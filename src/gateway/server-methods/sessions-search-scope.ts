@@ -3,7 +3,7 @@ import { listAgentIds } from "../../agents/agent-scope-config.js";
 import { isConfiguredSessionStoreAgentId } from "../../config/sessions.js";
 import { resolveAgentMainSessionKey } from "../../config/sessions/main-session.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAgentIdSelectorStrict, parseAgentSessionKey } from "../../routing/session-key.js";
 import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
 import { invalidSessionRequest } from "../session-request-error.js";
@@ -12,7 +12,7 @@ import {
   resolveStoredSessionKeyForAgentStore,
 } from "../session-store-key.js";
 
-export function resolveSessionSearchScope(cfg: OConfig, params: SessionsSearchParams) {
+export function resolveSessionSearchScope(cfg: AurotroneConfig, params: SessionsSearchParams) {
   const normalizedRequest =
     params.agentId === undefined ? null : normalizeAgentIdSelectorStrict(params.agentId);
   if (normalizedRequest && !normalizedRequest.ok) {

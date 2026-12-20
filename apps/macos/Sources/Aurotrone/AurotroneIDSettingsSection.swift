@@ -1,9 +1,9 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// What Settings shows about this Mac's Aurotrone ID access. Display data only.
-enum OIDSettingsPresentation: Equatable {
-    case signIn(removal: MacOIDRemoval?)
+enum AurotroneIDSettingsPresentation: Equatable {
+    case signIn(removal: MacAurotroneIDRemoval?)
     case remoteOwner(auro: String, needsSignIn: Bool)
     /// Connected through another route (Tailscale, token, SSH); offer to switch.
     case migrate(auro: String, route: String, address: String)
@@ -21,7 +21,7 @@ enum OIDSettingsPresentation: Equatable {
 /// process and sent over the device's own tunnel; nothing here reaches the node worker.
 @MainActor
 @Observable
-final class OIDSettingsModel {
+final class AurotroneIDSettingsModel {
     enum Confirmation: Identifiable, Equatable {
         case migrate(auro: String, route: String, address: String)
         case stopTools(auro: String, device: String)
@@ -42,25 +42,25 @@ final class OIDSettingsModel {
     private(set) var busy = false
     private(set) var error: String?
     private(set) var revision = 0
-    private(set) var pendingTools: MacOIDOwnerTools.Pending?
+    private(set) var pendingTools: MacAurotroneIDOwnerTools.Pending?
 
     var runsTools: Bool {
         _ = self.revision
         return self.store.load()?.nodeEnrollmentID != nil
     }
 
-    @ObservationIgnored private let store: MacOIDDeviceStore
+    @ObservationIgnored private let store: MacAurotroneIDDeviceStore
     @ObservationIgnored private let completeJoin: (String) throws -> Void
 
     init(
-        store: MacOIDDeviceStore = .shared,
-        completeJoin: @escaping (String) throws -> Void = { try MacOIDJoinCompletion.finish(auro: $0) })
+        store: MacAurotroneIDDeviceStore = .shared,
+        completeJoin: @escaping (String) throws -> Void = { try MacAurotroneIDJoinCompletion.finish(auro: $0) })
     {
         self.store = store
         self.completeJoin = completeJoin
     }
 
-    func presentation(state: AppState) -> OIDSettingsPresentation? {
+    func presentation(state: AppState) -> AurotroneIDSettingsPresentation? {
         _ = self.revision
         if let enrolled = self.store.load() {
             return Self.enrolledPresentation(
@@ -70,7 +70,7 @@ final class OIDSettingsModel {
             return .pendingJoin(auro: join.hostname)
         }
         return Self.unenrolledPresentation(
-            available: MacOIDConfiguration.current() != nil,
+            available: MacAurotroneIDConfiguration.current() != nil,
             mode: state.connectionMode,
             transport: state.remoteTransport,
             target: state.remoteTarget,
@@ -79,9 +79,9 @@ final class OIDSettingsModel {
     }
 
     static func enrolledPresentation(
-        _ enrolled: MacOIDDevice,
+        _ enrolled: MacAurotroneIDDevice,
         device: String,
-        needsSignIn: @autoclosure () -> Bool) -> OIDSettingsPresentation
+        needsSignIn: @autoclosure () -> Bool) -> AurotroneIDSettingsPresentation
     {
         if enrolled.memberRole != nil || enrolled.memberAccountID != nil {
             return .member(
@@ -109,7 +109,7 @@ final class OIDSettingsModel {
         transport: AppState.RemoteTransport,
         target: String,
         url: String,
-        removal: MacOIDRemoval?) -> OIDSettingsPresentation?
+        removal: MacAurotroneIDRemoval?) -> AurotroneIDSettingsPresentation?
     {
         guard available else { return nil }
         guard mode == .remote else { return .signIn(removal: removal) }
@@ -125,7 +125,7 @@ final class OIDSettingsModel {
         self.confirmation = nil
         switch confirmation {
         case .migrate:
-            MacOIDSignInPresenter.shared.present()
+            MacAurotroneIDSignInPresenter.shared.present()
         case .stopTools: self.run { try await self.stopTools() }
         case .startTools: self.run { try await self.startTools() }
         case .remove: self.run { try await self.removeDevice() }
@@ -163,9 +163,9 @@ final class OIDSettingsModel {
         }
     }
 
-    private func actions(_ device: MacOIDDevice) async throws -> OIDOwnerDeviceActions {
-        let live = try await MacOIDOperatorRoute.shared.current()
-        return try await OIDOwnerDeviceActions(
+    private func actions(_ device: MacAurotroneIDDevice) async throws -> AurotroneIDOwnerDeviceActions {
+        let live = try await MacAurotroneIDOperatorRoute.shared.current()
+        return try await AurotroneIDOwnerDeviceActions(
             tunnel: live.tunnel, hostname: device.hostname, device: self.store.deviceKey(device))
     }
 
@@ -173,22 +173,22 @@ final class OIDSettingsModel {
         guard var device = self.store.load(), device.memberRole == nil, device.memberAccountID == nil,
               let nodeID = device.nodeEnrollmentID else { return }
         if device.approvedWith == .recoveryV2 {
-            try await MacOIDOwnerTools.withConnection(device: device, store: self.store) {
+            try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.stop(id: nodeID)
             }
             guard self.store.load() == device else { return }
             device.nodeEnrollmentID = nil
             self.store.save(device)
-            MacNodeModeCoordinator.shared.deselectOIDTarget(enrollmentID: nodeID)
-            OIDV2Credential.forget(enrollmentID: nodeID)
+            MacNodeModeCoordinator.shared.deselectAurotroneIDTarget(enrollmentID: nodeID)
+            AurotroneIDV2Credential.forget(enrollmentID: nodeID)
             return
         }
-        let keys = OIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node)
-        let node = try await OIDNodeIdentity.loadOrCreate(store: keys)
+        let keys = AurotroneIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node)
+        let node = try await AurotroneIDNodeIdentity.loadOrCreate(store: keys)
         try await self.actions(device).removeNode(peerKey: node.peerKey)
         device.nodeEnrollmentID = nil
         self.store.save(device)
-        MacNodeModeCoordinator.shared.selectOIDTarget(nil)
+        MacNodeModeCoordinator.shared.selectAurotroneIDTarget(nil)
         try? await keys.delete()
     }
 
@@ -196,30 +196,30 @@ final class OIDSettingsModel {
         guard var device = self.store.load(), device.memberRole == nil, device.memberAccountID == nil,
               device.nodeEnrollmentID == nil else { return }
         if device.approvedWith == .recoveryV2 {
-            let description = try await MacNodeModeCoordinator.shared.AurotroneIDEnrollmentDescription()
-            self.pendingTools = try await MacOIDOwnerTools.withConnection(device: device, store: self.store) {
+            let description = try await MacNodeModeCoordinator.shared.openAuroIDEnrollmentDescription()
+            self.pendingTools = try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.request(description: description)
             }
             return
         }
         let nodeID = UUID()
-        let node = try await OIDNodeIdentity.loadOrCreate(
-            store: OIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node))
-        let peer = try await OIDNodeIdentity.loadOrCreate(store: OIDNodeIdentityKeychainStore(
+        let node = try await AurotroneIDNodeIdentity.loadOrCreate(
+            store: AurotroneIDNodeIdentityKeychainStore(enrollmentID: nodeID, purpose: .node))
+        let peer = try await AurotroneIDNodeIdentity.loadOrCreate(store: AurotroneIDNodeIdentityKeychainStore(
             enrollmentID: device.deviceEnrollmentID, purpose: .devicePeer))
-        let description = try await MacNodeModeCoordinator.shared.AurotroneIDEnrollmentDescription()
+        let description = try await MacNodeModeCoordinator.shared.openAuroIDEnrollmentDescription()
         try await self.actions(device).addNode(
             peer: peer.peerKey,
             node: node,
             label: String(InstanceIdentity.displayName.prefix(64)),
             description: description)
         // The node route re-verifies W_node in the auro's snapshot before it dials.
-        try await OIDNodeNativeTrustStore(
+        try await AurotroneIDNodeNativeTrustStore(
             databaseURL: self.store.databaseURL, enrollmentID: nodeID, assertCurrent: {})
             .adopt(from: device.deviceEnrollmentID, hostname: device.hostname, peerKey: node.peerKey)
         device.nodeEnrollmentID = nodeID
         self.store.save(device)
-        MacNodeModeCoordinator.shared.selectOIDTarget(self.store.nodeTarget(device))
+        MacNodeModeCoordinator.shared.selectAurotroneIDTarget(self.store.nodeTarget(device))
     }
 
     func approveTools() {
@@ -228,7 +228,7 @@ final class OIDSettingsModel {
                 self.pendingTools = nil
                 return
             }
-            let approved = try await MacOIDOwnerTools.withConnection(device: device, store: self.store) {
+            let approved = try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.approve(pending)
             }
             guard approved else {
@@ -236,14 +236,14 @@ final class OIDSettingsModel {
                 return
             }
             guard self.store.load() == device else {
-                OIDV2Credential.forget(enrollmentID: pending.id)
+                AurotroneIDV2Credential.forget(enrollmentID: pending.id)
                 throw CancellationError()
             }
             device.nodeEnrollmentID = pending.id
             self.store.save(device)
             self.store.clearPendingNode(pending.id, owner: device.deviceEnrollmentID)
             self.pendingTools = nil
-            MacNodeModeCoordinator.shared.selectOIDTarget(self.store.nodeTarget(device))
+            MacNodeModeCoordinator.shared.selectAurotroneIDTarget(self.store.nodeTarget(device))
             MacNodeModeCoordinator.shared.start()
         }
     }
@@ -254,7 +254,7 @@ final class OIDSettingsModel {
                 self.pendingTools = nil
                 return
             }
-            try await MacOIDOwnerTools.withConnection(device: device, store: self.store) {
+            try await MacAurotroneIDOwnerTools.withConnection(device: device, store: self.store) {
                 try await $0.cancel(pending)
             }
             self.store.clearPendingNode(pending.id, owner: device.deviceEnrollmentID)
@@ -268,7 +268,7 @@ final class OIDSettingsModel {
         defer { self.store.endLocalRemoval(device) }
         do {
             try await self.actions(device).removeDevice()
-        } catch let refused as OIDOwnerDeviceActionError {
+        } catch let refused as AurotroneIDOwnerDeviceActionError {
             throw refused
         } catch {
             // The Gateway closes this Mac's connection as part of applying the revocation, so the
@@ -279,7 +279,7 @@ final class OIDSettingsModel {
     }
 
     /// Whether the auro's verified snapshot no longer lists this Mac's peer key.
-    private func removed(_ device: MacOIDDevice) async -> Bool {
+    private func removed(_ device: MacAurotroneIDDevice) async -> Bool {
         guard let enrollment = self.store.operatorEnrollment(), enrollment.id == device.deviceEnrollmentID,
               let credential = try? await enrollment.credential()
         else { return false }
@@ -287,7 +287,7 @@ final class OIDSettingsModel {
         do {
             _ = try await credential.verifiedTarget()
             return false
-        } catch OIDNodeEnrollmentError.notAdmitted {
+        } catch AurotroneIDNodeEnrollmentError.notAdmitted {
             return true
         } catch {
             return false
@@ -295,29 +295,29 @@ final class OIDSettingsModel {
     }
 
     nonisolated static func message(_ error: Error, auro: String?) -> String? {
-        if let issue = MacOIDConnectionIssue(error, auro: auro ?? String(localized: "your auro")) {
+        if let issue = MacAurotroneIDConnectionIssue(error, auro: auro ?? String(localized: "your auro")) {
             return issue.message
         }
         switch error {
-        case let refused as OIDOwnerDeviceActionError where refused.code == "seq_conflict":
+        case let refused as AurotroneIDOwnerDeviceActionError where refused.code == "seq_conflict":
             return "The auro changed while this was saved. Try again."
-        case is OIDOwnerDeviceActionError:
+        case is AurotroneIDOwnerDeviceActionError:
             return "The auro refused the change. Check that this Mac is still your device."
-        case OIDNodeEnrollmentError.rollback:
+        case AurotroneIDNodeEnrollmentError.rollback:
             return "This route does not follow your saved route. Import any missing signed routes in order."
-        case OIDNodeEnrollmentError.badSignature, OIDNodeEnrollmentError.rootMismatch:
+        case AurotroneIDNodeEnrollmentError.badSignature, AurotroneIDNodeEnrollmentError.rootMismatch:
             return "This route could not be verified against your saved Gateway."
-        case MacOIDSignInError.cancelled, MacOIDSignInAgainError.differentAccount:
-            return MacOIDConnectionIssue.signInFailure(error)
+        case MacAurotroneIDSignInError.cancelled, MacAurotroneIDSignInAgainError.differentAccount:
+            return MacAurotroneIDConnectionIssue.signInFailure(error)
         default:
             return "Couldn’t reach your auro. Check that it’s online, then try again."
         }
     }
 }
 
-struct OIDSettingsSection: View {
-    let presentation: OIDSettingsPresentation
-    @Bindable var model: OIDSettingsModel
+struct AurotroneIDSettingsSection: View {
+    let presentation: AurotroneIDSettingsPresentation
+    @Bindable var model: AurotroneIDSettingsModel
 
     var body: some View {
         Section("Aurotrone ID") {
@@ -333,7 +333,7 @@ struct OIDSettingsSection: View {
                         detail: "Reach your auro from anywhere with your own approval, no VPN or shared token.",
                         icon: "person.crop.circle")
                     Spacer()
-                    Button("Sign in…") { MacOIDSignInPresenter.shared.present() }
+                    Button("Sign in…") { MacAurotroneIDSignInPresenter.shared.present() }
                 }
             case let .migrate(auro, route, address):
                 self.header(
@@ -433,7 +433,7 @@ struct OIDSettingsSection: View {
                         detail: "An owner needs to approve this Mac. Open the request to check or cancel it.",
                         icon: "hourglass")
                     Spacer()
-                    Button("Open…") { MacOIDSignInPresenter.shared.present() }
+                    Button("Open…") { MacAurotroneIDSignInPresenter.shared.present() }
                 }
             }
             if let error = self.model.error {
@@ -441,7 +441,7 @@ struct OIDSettingsSection: View {
             }
         }
         .sheet(item: self.$model.confirmation) { confirmation in
-            OIDConfirmationSheet(kind: confirmation) { self.model.confirm(confirmation) }
+            AurotroneIDConfirmationSheet(kind: confirmation) { self.model.confirm(confirmation) }
         }
     }
 
@@ -472,8 +472,8 @@ struct OIDSettingsSection: View {
 }
 
 /// Confirms an Aurotrone ID change to this Mac's access before it is made.
-struct OIDConfirmationSheet: View {
-    let kind: OIDSettingsModel.Confirmation
+struct AurotroneIDConfirmationSheet: View {
+    let kind: AurotroneIDSettingsModel.Confirmation
     let confirm: () -> Void
     @Environment(\.dismiss) private var dismiss
 

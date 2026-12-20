@@ -240,8 +240,8 @@ enum MacNodeCodexThreadCatalog {
     }
 
     static func shouldAdvertise(root: [String: Any]? = nil) -> Bool {
-        let root = root ?? OConfigFile.loadDict()
-        guard OConfigFile.configuredBundledPluginAllowed(
+        let root = root ?? AurotroneConfigFile.loadDict()
+        guard AurotroneConfigFile.configuredBundledPluginAllowed(
             MacNodeCodexThreadCatalogContract.pluginId,
             root: root)
         else { return false }
@@ -357,7 +357,7 @@ extension MacNodeCodexThreadCatalog {
         defaultUserMacOSBetaAppExecutable: String = MacNodeCodexThreadCatalog.defaultUserMacOSBetaAppExecutable) throws
         -> ResolvedInvocation
     {
-        let root = root ?? OConfigFile.loadDict()
+        let root = root ?? AurotroneConfigFile.loadDict()
         let appServer = try self.configuredPlugin(root: root)?.appServer
         guard self.supportsConfiguredTransport(appServer) else {
             throw CatalogError.unsupportedAppServerTransport
@@ -415,7 +415,7 @@ extension MacNodeCodexThreadCatalog {
     }
 
     private static func configuredPlugin(root: [String: Any]) throws -> ConfiguredPlugin? {
-        guard let entry = OConfigFile.pluginEntry(
+        guard let entry = AurotroneConfigFile.pluginEntry(
             MacNodeCodexThreadCatalogContract.pluginId,
             root: root)
         else { return nil }

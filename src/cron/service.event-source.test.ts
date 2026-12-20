@@ -18,9 +18,9 @@ import {
 import { enqueueCommandInLane, setCommandLaneConcurrency } from "../process/command-queue.js";
 import { CommandLane } from "../process/lanes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
 import type { CronEventInput, CronEventRunOptions } from "./event-source.js";
 import { cronTestDeps, cronTestInput } from "./service.fixture-builders.test-support.js";
 import { CronService } from "./service.js";
@@ -451,7 +451,7 @@ describe("event automation durable admission", () => {
     expect(getCronRunQueueRequests(f.state, { includePendingEvents: true })).toMatchObject([
       { receiptId: requested[0]!.runReceipt.receiptId, event: { input: event } },
     ]);
-    const scheduled = await executeOStateWorker(captureOStateWorkerContext(), {
+    const scheduled = await executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
       type: "cron.schedulerTick",
       input: {
         storeKey: cronStoreKey(f.storePath),
@@ -609,7 +609,7 @@ describe("event automation durable admission", () => {
     async (boundary) => {
       const f = await fixture();
       const { event, options } = await f.claim("rollback-event");
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       const error =
         boundary === "ingress transfer"
           ? "event transfer blocked"

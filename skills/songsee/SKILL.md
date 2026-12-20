@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/songsee",
+              "formula": "aurotrone/tap/songsee",
               "bins": ["songsee"],
               "label": "Install songsee (brew)",
             },

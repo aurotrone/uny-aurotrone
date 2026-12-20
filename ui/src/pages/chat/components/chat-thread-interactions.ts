@@ -731,7 +731,7 @@ export function handleTranscriptContextMenu(
   }
   const mounted = mountThreadMenu(
     actions,
-    target.closest("o-modal-dialog, dialog") ?? document.body,
+    target.closest("aurotrone-modal-dialog, dialog") ?? document.body,
     event.clientX,
     event.clientY,
   );

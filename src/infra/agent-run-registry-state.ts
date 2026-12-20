@@ -10,7 +10,7 @@ import type {
   AgentRunRegistryState,
 } from "./agent-run-registry.types.js";
 
-const AGENT_RUN_REGISTRY_STATE_KEY = Symbol.for("o.agentRunRegistry.state");
+const AGENT_RUN_REGISTRY_STATE_KEY = Symbol.for("aurotrone.agentRunRegistry.state");
 
 const registryState = resolveGlobalSingleton<AgentRunRegistryState>(
   AGENT_RUN_REGISTRY_STATE_KEY,

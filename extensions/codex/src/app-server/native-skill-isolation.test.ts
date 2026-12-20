@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTempHomeEnv, withEnvAsync } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTempHomeEnv, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { createFakeCodexAppServerClient } from "./codex-app-server.test-fixtures.js";
 import {
@@ -11,7 +11,7 @@ import {
 import type { CodexSkillsListResponse } from "./protocol-control-plane.js";
 
 async function withNativeSkillHome(run: (home: string) => Promise<void>): Promise<void> {
-  const tempHome = await createTempHomeEnv("o-codex-native-skills-");
+  const tempHome = await createTempHomeEnv("aurotrone-codex-native-skills-");
   try {
     const home = await fs.realpath(tempHome.home);
     await withEnvAsync({ HOME: home, AUROTRONE_STATE_DIR: path.join(home, "scratch-state") }, () =>

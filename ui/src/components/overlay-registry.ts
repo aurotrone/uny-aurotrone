@@ -3,7 +3,7 @@ import type { Overlay, OverlayOptions } from "./overlay-types.ts";
 
 declare global {
   interface Document {
-    AurotroneModalLayers?: Set<HTMLElement>;
+    openAuroModalLayers?: Set<HTMLElement>;
   }
 }
 
@@ -34,7 +34,7 @@ export function registerModalSurface(surface: HTMLElement): () => void {
 }
 
 export function hasModalSurface(doc: Document): boolean {
-  if (doc.AurotroneModalLayers?.size) {
+  if (doc.openAuroModalLayers?.size) {
     return true;
   }
   for (const surface of modalSurfaces) {

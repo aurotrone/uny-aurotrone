@@ -239,9 +239,9 @@ describe("device.pair.setupCode", () => {
     const resolution = {
       ...okResolution,
       payload: {
-        url: "ws://192.168.1.20:18789/o-gw",
+        url: "ws://192.168.1.20:18789/aurotrone-gw",
         urls: [
-          "ws://192.168.1.20:18789/o-gw",
+          "ws://192.168.1.20:18789/aurotrone-gw",
           "wss://gateway.tailnet.example/public-gateway",
         ],
         bootstrapToken: "boot-123",
@@ -363,7 +363,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9",
       exact: true,
       tag: false,
-      spec: "o@2026.9.9",
+      spec: "aurotrone@2026.9.9",
     },
     {
       name: "unpublished beta",
@@ -371,7 +371,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9-beta.1",
       exact: false,
       tag: true,
-      spec: "o@beta",
+      spec: "aurotrone@beta",
     },
     {
       name: "unpublished release",
@@ -379,7 +379,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9",
       exact: false,
       tag: true,
-      spec: "o@latest",
+      spec: "aurotrone@latest",
     },
     {
       name: "source checkout",
@@ -387,7 +387,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9",
       exact: false,
       tag: true,
-      spec: "o@dev",
+      spec: "aurotrone@dev",
     },
     {
       name: "offline registry",
@@ -407,13 +407,13 @@ describe("device.pair.setupCode", () => {
     );
     if (kind === "package") {
       mockHttp.intercept({
-        url: `https://registry.npmjs.org/o/${version}`,
+        url: `https://registry.npmjs.org/aurotrone/${version}`,
         reply: exact ? { json: { version } } : { status: 404, json: {} },
       });
     }
     if (!exact) {
       mockHttp.intercept({
-        url: `https://registry.npmjs.org/o/${kind === "git" ? "dev" : version.includes("beta") ? "beta" : "latest"}`,
+        url: `https://registry.npmjs.org/aurotrone/${kind === "git" ? "dev" : version.includes("beta") ? "beta" : "latest"}`,
         reply: tag ? { json: { version: "2026.9.9" } } : { status: 404, json: {} },
       });
     }

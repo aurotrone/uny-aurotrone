@@ -1,6 +1,6 @@
-import { SQLITE_SESSION_WRITER_QUEUES } from "./o-agent-write-admission-state.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "./aurotrone-agent-write-admission-state.js";
 
-export async function drainOAgentWriteQueuesForTest(
+export async function drainAurotroneAgentWriteQueuesForTest(
   ownsPath: (storePath: string) => boolean = () => true,
 ): Promise<void> {
   while (true) {

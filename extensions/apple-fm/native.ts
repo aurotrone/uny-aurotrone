@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { parseJsonPreservingUnsafeIntegers } from "o/plugin-sdk/json-unsafe-integers";
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { parseJsonPreservingUnsafeIntegers } from "aurotrone/plugin-sdk/json-unsafe-integers";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { z } from "zod";
 
 type NativeOptions = { signal?: AbortSignal; env?: NodeJS.ProcessEnv; timeoutMs?: number };
@@ -140,7 +140,7 @@ export function createAppleFmNative(pluginRoot: string) {
       return infoSchema.parse(await invoke(command, ["info"], "", options));
     }
     const directory = await fs.mkdtemp(
-      path.join(resolvePreferredOTmpDir(), "o-apple-fm-probe-"),
+      path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-apple-fm-probe-"),
     );
     const temporary = path.join(directory, "helper");
     const timeout = AbortSignal.timeout(30_000);

@@ -12,10 +12,10 @@ import {
 import { appendTranscriptEventsInTransaction } from "../../../config/sessions/session-accessor.sqlite-transcript-store.js";
 import { sessionTranscriptIndexNeedsReconcile } from "../../../config/sessions/session-transcript-index.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../../state/o-agent-db.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import {
   createAssistant,
@@ -37,7 +37,7 @@ it.each([
 ])(
   "leaves yielded history ready (context=%s, retainedBytes=%s, bounded=%s)",
   async (yieldMessage, retainedBytes, bounded) => {
-    await withOTestState({ label: "yield-projection-handoff" }, async (state) => {
+    await withAurotroneTestState({ label: "yield-projection-handoff" }, async (state) => {
       const target = {
         agentId: "main",
         sessionId: "yielded-session",
@@ -55,12 +55,12 @@ it.each([
       const scope = resolveSqliteTranscriptScope(target);
       const history = seed.getPersistedEntries();
       const databaseOptions = toDatabaseOptions(scope);
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         expect(appendTranscriptEventsInTransaction(database, scope, history)).toBe(4_002);
       }, databaseOptions);
       expect(
         sessionTranscriptIndexNeedsReconcile(
-          openOAgentDatabase(databaseOptions).db,
+          openAurotroneAgentDatabase(databaseOptions).db,
           target.sessionId,
         ),
       ).toBe(false);

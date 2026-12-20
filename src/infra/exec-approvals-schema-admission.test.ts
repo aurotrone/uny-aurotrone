@@ -3,9 +3,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareExecutionIdentityContextAtAdmission } from "../audit/execution-identity.test-support.js";
 import { insertOperatorApproval } from "../gateway/operator-approval-store.js";
 import { listAgentProvenance } from "../state/agent-provenance.js";
-import * as state from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../state/o-state-worker-store.js";
+import * as state from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
 import { listProfiles } from "../state/user-profile-reads.js";
 import { commitExecAuthorizationLocked } from "./exec-approvals-authorization.js";
 import { currentPolicyExec } from "./exec-approvals-current-policy.test-support.js";
@@ -13,8 +13,8 @@ import { writeExecApprovalsConfigRow } from "./exec-approvals-sqlite.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await state.closeOStateDatabaseAsync();
-    state.closeOStateDatabaseForTest();
+    await state.closeAurotroneStateDatabaseAsync();
+    state.closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -54,7 +54,7 @@ async function useFeature(surface: Surface, env: NodeJS.ProcessEnv, id: string) 
     expect(result).toMatchObject({ outcome: "inserted" });
   } else {
     const binding = surface === "message binding";
-    const result = await executeOStateWorker(captureOStateWorkerContext({ env }), {
+    const result = await executeAurotroneStateWorker(captureAurotroneStateWorkerContext({ env }), {
       type: "audit.writer.process",
       input: [
         {
@@ -96,11 +96,11 @@ async function useFeature(surface: Surface, env: NodeJS.ProcessEnv, id: string) 
 it.each<Surface>(["roster", "profiles", "approval binding", "message progress", "message binding"])(
   "keeps prepared exec authority through the first %s operation after reopen",
   async (surface) => {
-    const root = tempDirs.make("o-exec-schema-admission-");
+    const root = tempDirs.make("aurotrone-exec-schema-admission-");
     const env = { AUROTRONE_STATE_DIR: root };
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     writeExecApprovalsConfigRow({
-      db: state.openOStateDatabase({ env }).db,
+      db: state.openAurotroneStateDatabase({ env }).db,
       file: { version: 1, defaults: { security: "allowlist", ask: "on-miss" } },
     });
     if (surface === "message binding") {
@@ -121,8 +121,8 @@ it.each<Surface>(["roster", "profiles", "approval binding", "message progress", 
       );
     }
     await useFeature(surface, env, "prime");
-    await state.closeOStateDatabaseAsync();
-    const source = state.openOStateDatabase({ env });
+    await state.closeAurotroneStateDatabaseAsync();
+    const source = state.openAurotroneStateDatabase({ env });
     const before = source.db.prepare("PRAGMA schema_version").get();
     const assertCurrent = await commitExecAuthorizationLocked(
       currentPolicyExec("printf synthetic"),

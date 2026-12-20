@@ -37,7 +37,7 @@ import {
   resolveExplicitCachedContent,
 } from "./prompt-cache-retention.js";
 
-const GOOGLE_PROMPT_CACHE_CUSTOM_TYPE = "o.google-prompt-cache";
+const GOOGLE_PROMPT_CACHE_CUSTOM_TYPE = "aurotrone.google-prompt-cache";
 const GOOGLE_PROMPT_CACHE_RESPONSE_MAX_BYTES = 1024 * 1024;
 const GOOGLE_PROMPT_CACHE_RETRY_BACKOFF_MS = 10 * 60_000;
 const GOOGLE_PROMPT_CACHE_SHORT_REFRESH_WINDOW_MS = 30_000;

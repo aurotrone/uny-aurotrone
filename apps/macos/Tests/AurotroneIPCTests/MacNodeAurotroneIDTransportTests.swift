@@ -3,19 +3,19 @@ import Foundation
 import Synchronization
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
-struct MacNodeOIDTransportTests {
+struct MacNodeAurotroneIDTransportTests {
     @Test
     func `v2 redials resolve the signed server key each time and require tunnel 2`() async throws {
         let relay = try #require(URL(string: "https://relay.example.invalid"))
-        let keys = try OIDV2Keys()
+        let keys = try AurotroneIDV2Keys()
         let initial = try Self.v2Channel(keys: keys, serverByte: "ab")
         let rotated = try Self.v2Channel(keys: keys, serverByte: "cd", previous: initial.route)
         let current = Mutex(initial)
         let endpoint = RecordingEndpoint()
-        let authority = MacNodeOIDRouteAuthority()
-        let tunnel = MacNodeOIDTransport.makeV2Tunnel(
+        let authority = MacNodeAurotroneIDRouteAuthority()
+        let tunnel = MacNodeAurotroneIDTransport.makeV2Tunnel(
             endpoint: endpoint,
             relayURL: relay,
             authority: authority,
@@ -25,7 +25,7 @@ struct MacNodeOIDTransportTests {
         current.withLock { $0 = rotated }
         await #expect(throws: DialObserved.self) { _ = try await tunnel.openStream() }
         #expect(await endpoint.keys == [initial.route.serverKey, rotated.route.serverKey])
-        #expect(await endpoint.alpns == Array(repeating: Data("o/tunnel/2".utf8), count: 2))
+        #expect(await endpoint.alpns == Array(repeating: Data("aurotrone/tunnel/2".utf8), count: 2))
         #expect(await endpoint.relays == [relay, relay])
         authority.revoke()
         await #expect(throws: CancellationError.self) { try await tunnel.authenticate() }
@@ -35,19 +35,19 @@ struct MacNodeOIDTransportTests {
     }
 
     @Test(arguments: [
-        OIDNodeEnrollmentError.notAdmitted, .ownerReset, .unavailable, .badSignature,
+        AurotroneIDNodeEnrollmentError.notAdmitted, .ownerReset, .unavailable, .badSignature,
         .discoveryRejected(429), .discoveryRejected(503),
     ])
     func `only confirmed node removal or owner reset retires a v2 selection`(
-        reason: OIDNodeEnrollmentError) async throws
+        reason: AurotroneIDNodeEnrollmentError) async throws
     {
         let relay = try #require(URL(string: "https://relay.example.invalid"))
-        let retired = Mutex<[OIDNodeEnrollmentError]>([])
+        let retired = Mutex<[AurotroneIDNodeEnrollmentError]>([])
         let endpoint = RecordingEndpoint()
-        let tunnel = MacNodeOIDTransport.makeV2Tunnel(
+        let tunnel = MacNodeAurotroneIDTransport.makeV2Tunnel(
             endpoint: endpoint,
             relayURL: relay,
-            authority: MacNodeOIDRouteAuthority(),
+            authority: MacNodeAurotroneIDRouteAuthority(),
             verifiedChannel: { throw reason },
             onRetired: { reason in retired.withLock { $0.append(reason) } })
         await #expect(throws: reason) { try await tunnel.authenticate() }
@@ -60,15 +60,15 @@ struct MacNodeOIDTransportTests {
     @Test(arguments: [403, 404, 410])
     func `a delisted node route reports node removal rather than owner reset`(status: Int) async throws {
         let relay = try #require(URL(string: "https://relay.example.invalid"))
-        let retired = Mutex<[OIDNodeEnrollmentError]>([])
+        let retired = Mutex<[AurotroneIDNodeEnrollmentError]>([])
         let endpoint = RecordingEndpoint()
-        let tunnel = MacNodeOIDTransport.makeV2Tunnel(
+        let tunnel = MacNodeAurotroneIDTransport.makeV2Tunnel(
             endpoint: endpoint,
             relayURL: relay,
-            authority: MacNodeOIDRouteAuthority(),
-            verifiedChannel: { throw OIDNodeEnrollmentError.discoveryRejected(status) },
+            authority: MacNodeAurotroneIDRouteAuthority(),
+            verifiedChannel: { throw AurotroneIDNodeEnrollmentError.discoveryRejected(status) },
             onRetired: { reason in retired.withLock { $0.append(reason) } })
-        await #expect(throws: OIDNodeEnrollmentError.notAdmitted) { try await tunnel.authenticate() }
+        await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) { try await tunnel.authenticate() }
         #expect(retired.withLock { $0 } == [.notAdmitted])
         #expect(await endpoint.keys.isEmpty)
         await tunnel.shutdown()
@@ -79,13 +79,13 @@ struct MacNodeOIDTransportTests {
         let url = try #require(URL(string: "https://discovery.example.invalid/node-route/private"))
         let relay = try #require(URL(string: "https://relay.example.invalid"))
         let endpoint = RecordingEndpoint()
-        let tunnel = MacNodeOIDTransport.makeV2Tunnel(
+        let tunnel = MacNodeAurotroneIDTransport.makeV2Tunnel(
             endpoint: endpoint,
             relayURL: relay,
-            authority: MacNodeOIDRouteAuthority(),
+            authority: MacNodeAurotroneIDRouteAuthority(),
             verifiedChannel: { throw URLError(.timedOut, userInfo: [NSURLErrorFailingURLErrorKey: url]) },
             onRetired: { _ in Issue.record("Offline node removed") })
-        await #expect(throws: OIDNodeEnrollmentError.unavailable) { try await tunnel.authenticate() }
+        await #expect(throws: AurotroneIDNodeEnrollmentError.unavailable) { try await tunnel.authenticate() }
         #expect(await endpoint.keys.isEmpty)
         await tunnel.shutdown()
     }
@@ -94,14 +94,14 @@ struct MacNodeOIDTransportTests {
     func `a retired route cannot remove its successor after a suspended lookup`() async throws {
         let relay = try #require(URL(string: "https://relay.example.invalid"))
         let endpoint = RecordingEndpoint()
-        let authority = MacNodeOIDRouteAuthority()
-        let tunnel = MacNodeOIDTransport.makeV2Tunnel(
+        let authority = MacNodeAurotroneIDRouteAuthority()
+        let tunnel = MacNodeAurotroneIDTransport.makeV2Tunnel(
             endpoint: endpoint,
             relayURL: relay,
             authority: authority,
             verifiedChannel: {
                 authority.revoke()
-                throw OIDNodeEnrollmentError.notAdmitted
+                throw AurotroneIDNodeEnrollmentError.notAdmitted
             },
             onRetired: { _ in Issue.record("Stale retirement") })
         await #expect(throws: CancellationError.self) { try await tunnel.authenticate() }
@@ -110,23 +110,23 @@ struct MacNodeOIDTransportTests {
     }
 
     static func v2Channel(
-        keys: OIDV2Keys,
+        keys: AurotroneIDV2Keys,
         serverByte: String,
-        role: OIDClientRecoveryContext.Role = .node,
+        role: AurotroneIDClientRecoveryContext.Role = .node,
         accountID: String = "",
-        previous: OIDV2Route? = nil) throws -> OIDV2Channel
+        previous: AurotroneIDV2Route? = nil) throws -> AurotroneIDV2Channel
     {
-        typealias JSON = OIDCanonicalJSON
+        typealias JSON = AurotroneIDCanonicalJSON
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../../../packages/o-id-protocol/fixtures/v2/grant-publication.json")
+            .appendingPathComponent("../../../../packages/aurotrone-id-protocol/fixtures/v2/grant-publication.json")
         guard case let .object(vector) = try JSON.parse(Data(contentsOf: url.standardizedFileURL)),
               case let .string(receipt) = vector["receipt"],
               case let .object(setup) = try JSON.parse(Data(receipt.utf8)),
               case let .object(binding) = setup["binding"], case let .string(pin) = binding["rootPin"],
               case let .object(checkpoint) = vector["checkpoint"],
               case let .string(digest) = checkpoint["bindingDigest"]
-        else { throw OIDNodeEnrollmentError.malformed }
-        let context = OIDClientRecoveryContext(
+        else { throw AurotroneIDNodeEnrollmentError.malformed }
+        let context = AurotroneIDClientRecoveryContext(
             role: role, auroID: "test-auro", generation: "g1", rootPin: pin, accountID: accountID)
         let gateway = try MLDSA87.PrivateKey(seedRepresentation: Data(repeating: 1, count: 32), publicKey: nil)
         var route: [String: JSON] = [
@@ -135,21 +135,21 @@ struct MacNodeOIDTransportTests {
             "revision": .integer((previous?.revision ?? -1) + 1),
             "predecessorDigest": previous.map { .string($0.routeDigest) } ?? .null,
         ]
-        let message = Data("o/discovery-route/v2\0".utf8) + JSON.object(route).encoded
-        route["signature"] = try .string(OIDNodeIdentity.base64URL(gateway.signature(for: message)))
-        let verified = try OIDV2Route(
+        let message = Data("aurotrone/discovery-route/v2\0".utf8) + JSON.object(route).encoded
+        route["signature"] = try .string(AurotroneIDNodeIdentity.base64URL(gateway.signature(for: message)))
+        let verified = try AurotroneIDV2Route(
             binding: .object(binding),
             bindingDigest: digest,
             context: context,
             hostname: "auro.example.test",
             text: JSON.object(route).canonical,
             previous: previous)
-        return OIDV2Channel(
+        return AurotroneIDV2Channel(
             device: keys.device,
             context: context,
             route: verified,
             grantID: "node-grant",
-            scopeDigest: OIDNodeIdentity.base64URL(Data(repeating: 4, count: 32)),
+            scopeDigest: AurotroneIDNodeIdentity.base64URL(Data(repeating: 4, count: 32)),
             clientKey: keys.peer.peerKey)
     }
 
@@ -160,7 +160,7 @@ struct MacNodeOIDTransportTests {
         let target = Mutex((serverKey: "server-a", relayURL: oldRelay))
         let invalidations = Mutex(0)
         let endpoint = RecordingEndpoint()
-        let tunnel = MacNodeOIDTransport.makeTunnel(
+        let tunnel = MacNodeAurotroneIDTransport.makeTunnel(
             endpoint: endpoint,
             relayURL: oldRelay,
             verifiedTarget: { target.withLock { $0 } },
@@ -169,7 +169,7 @@ struct MacNodeOIDTransportTests {
         #expect(invalidations.withLock { $0 } == 0)
 
         target.withLock { $0 = ("server-b", newRelay) }
-        await #expect(throws: OIDNodeTransportError.closed) { _ = try await tunnel.openStream() }
+        await #expect(throws: AurotroneIDNodeTransportError.closed) { _ = try await tunnel.openStream() }
         #expect(invalidations.withLock { $0 } == 1)
         #expect(await endpoint.relays == [oldRelay])
         #expect(await endpoint.keys == ["server-a"])
@@ -177,7 +177,7 @@ struct MacNodeOIDTransportTests {
         #expect(await endpoint.stopped)
 
         let replacementEndpoint = RecordingEndpoint()
-        let replacement = MacNodeOIDTransport.makeTunnel(
+        let replacement = MacNodeAurotroneIDTransport.makeTunnel(
             endpoint: replacementEndpoint,
             relayURL: newRelay,
             verifiedTarget: { target.withLock { $0 } },
@@ -192,20 +192,20 @@ struct MacNodeOIDTransportTests {
 
 private enum DialObserved: Error { case reached }
 
-private actor RecordingEndpoint: OIDNodeEndpoint {
+private actor RecordingEndpoint: AurotroneIDNodeEndpoint {
     var relays: [URL] = []
     var keys: [String] = []
     var alpns: [Data] = []
     var stopped = false
 
-    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any OIDNodeConnection {
+    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection {
         self.relays.append(relayURL)
         self.keys.append(serverKey)
         self.alpns.append(alpn)
         throw DialObserved.reached
     }
 
-    func relayStatus() async -> [OIDNodeRelayStatus] {
+    func relayStatus() async -> [AurotroneIDNodeRelayStatus] {
         []
     }
 

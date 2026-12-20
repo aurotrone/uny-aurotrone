@@ -4,9 +4,9 @@ metadata:
   namespace: aurotrone
   name: particle-1
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/b990f207fba5a00772555f883e7068687bc462e5/extensions/particle/o.plugin.json
+    - uri: https://github.com/aurotrone/aurotrone/blob/b990f207fba5a00772555f883e7068687bc462e5/extensions/particle/aurotrone.plugin.json
       revision: b990f207fba5a00772555f883e7068687bc462e5
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [particle]
   runtimes: [embedded]

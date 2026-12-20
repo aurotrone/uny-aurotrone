@@ -4,13 +4,13 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { seedInstalledPluginIndex } from "../src/plugins/test-helpers/installed-plugin-index.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../src/state/o-state-db-contract.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../src/state/aurotrone-state-db-contract.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 const DEGRADED_PLUGIN_ID = "status-degraded-plugin";
 
 function createUnavailablePluginFixture(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-status-degraded-plugin-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-status-degraded-plugin-"));
   fs.writeFileSync(
     path.join(root, "package.json"),
     JSON.stringify({
@@ -23,7 +23,7 @@ function createUnavailablePluginFixture(): string {
     }),
   );
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id: DEGRADED_PLUGIN_ID,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -36,7 +36,7 @@ function createUnavailablePluginFixture(): string {
 describe("status shared-state ownership", () => {
   it("projects Gateway-owned runtime degradation across status processes", async () => {
     const pluginRoot = createUnavailablePluginFixture();
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "status-runtime-degradation",
       env: {
         STATUS_E2E_MISSING_SECRET: undefined,
@@ -115,7 +115,7 @@ describe("status shared-state ownership", () => {
         expect.objectContaining({
           pluginId: DEGRADED_PLUGIN_ID,
           state: "configured-unavailable",
-          diagnostic: expect.objectContaining({ reason: "missing-o-peer-link" }),
+          diagnostic: expect.objectContaining({ reason: "missing-aurotrone-peer-link" }),
         }),
       ]);
 
@@ -164,7 +164,7 @@ describe("status shared-state ownership", () => {
   }, 120_000);
 
   it("keeps healthy and unreachable Gateway degradation summaries empty", async () => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "status-runtime-healthy",
       reserveIdlePort: false,
     });
@@ -197,11 +197,11 @@ describe("status shared-state ownership", () => {
   ])(
     "does not create shared state during $name",
     async ({ name, args }) => {
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: `status-read-only-${name.replaceAll(" ", "-")}`,
         reserveIdlePort: false,
       });
-      const databasePath = path.join(instance.stateDir, "state", "o.sqlite");
+      const databasePath = path.join(instance.stateDir, "state", "aurotrone.sqlite");
       try {
         expect(fs.existsSync(databasePath)).toBe(false);
 
@@ -220,8 +220,8 @@ describe("status shared-state ownership", () => {
   );
 
   it("reads status while the Gateway owns state and another writer is active", async () => {
-    const instance = await createOTestInstance({ name: "status-read-only-live-gateway" });
-    const databasePath = path.join(instance.stateDir, "state", "o.sqlite");
+    const instance = await createAurotroneTestInstance({ name: "status-read-only-live-gateway" });
+    const databasePath = path.join(instance.stateDir, "state", "aurotrone.sqlite");
     let writer: DatabaseSync | undefined;
     try {
       await instance.startGateway();

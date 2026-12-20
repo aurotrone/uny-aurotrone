@@ -1,4 +1,4 @@
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   CallRecordSchema,

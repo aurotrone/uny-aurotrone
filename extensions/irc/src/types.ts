@@ -1,5 +1,5 @@
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { IrcAccountConfigInput } from "./config-schema.js";
 
 export type IrcChannelConfig = NonNullable<NonNullable<IrcAccountConfigInput["groups"]>[string]>;
@@ -14,8 +14,8 @@ type IrcConfig = IrcAccountConfig & {
   defaultAccount?: string;
 };
 
-export type CoreConfig = OConfig & {
-  channels?: OConfig["channels"] & {
+export type CoreConfig = AurotroneConfig & {
+  channels?: AurotroneConfig["channels"] & {
     irc?: IrcConfig;
   };
 };

@@ -1,15 +1,15 @@
 import crypto from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveSandboxedSessionCreation } from "o/plugin-sdk/realtime-voice";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import type { OPluginApi } from "../api.js";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveSandboxedSessionCreation } from "aurotrone/plugin-sdk/realtime-voice";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AurotronePluginApi } from "../api.js";
 import type { CallRecord, CallSessionCreation } from "./types.js";
 
-type AgentRuntime = OPluginApi["runtime"]["agent"];
+type AgentRuntime = AurotronePluginApi["runtime"]["agent"];
 
 export async function resolveCallSessionCreation(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentRuntime: AgentRuntime;
   agentId: string;
   client?: Parameters<typeof resolveSandboxedSessionCreation>[0];

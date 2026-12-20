@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
-import { stripGatewayAllocatorEnv } from "o/plugin-sdk/process-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { stripGatewayAllocatorEnv } from "aurotrone/plugin-sdk/process-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { omitChromeProxyEnv } from "./browser-proxy-mode.js";
 
 export function buildChromeLaunchEnv(): NodeJS.ProcessEnv {
@@ -12,7 +12,7 @@ export function buildChromeLaunchEnv(): NodeJS.ProcessEnv {
     if (Buffer.byteLength(env.TMPDIR ?? "") > 50) {
       env.TMPDIR = "/tmp";
     }
-    const chromiumStateDir = path.join(resolvePreferredOTmpDir(), ".chromium");
+    const chromiumStateDir = path.join(resolvePreferredAurotroneTmpDir(), ".chromium");
     env.XDG_CONFIG_HOME ??= chromiumStateDir;
     env.XDG_CACHE_HOME ??= chromiumStateDir;
   }

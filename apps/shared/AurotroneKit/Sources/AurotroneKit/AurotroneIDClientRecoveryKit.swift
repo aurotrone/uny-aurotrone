@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-struct OIDClientRecoveryContext: Sendable {
+struct AurotroneIDClientRecoveryContext: Sendable {
     enum Role: String, Sendable {
         case owner, member, node
     }
@@ -19,17 +19,17 @@ struct OIDClientRecoveryContext: Sendable {
         let secret = try self.kitSecret(from: text)
         let seed = HKDF<SHA256>.deriveKey(
             inputKeyMaterial: secret,
-            salt: Data("o/client-recovery/v2".utf8),
-            info: OIDCanonicalJSON.object(self.recoveryIdentity).encoded,
+            salt: Data("aurotrone/client-recovery/v2".utf8),
+            info: AurotroneIDCanonicalJSON.object(self.recoveryIdentity).encoded,
             outputByteCount: 32)
         return try seed.withUnsafeBytes(consume)
     }
 
-    var subject: [String: OIDCanonicalJSON] {
+    var subject: [String: AurotroneIDCanonicalJSON] {
         ["auroId": .string(self.auroID), "generation": .string(self.generation), "accountId": .string(self.accountID)]
     }
 
-    private var recoveryIdentity: [String: OIDCanonicalJSON] {
+    private var recoveryIdentity: [String: AurotroneIDCanonicalJSON] {
         var identity = self.subject
         identity["v"] = .integer(2)
         identity["kind"] = .string("client-recovery")
@@ -41,21 +41,21 @@ struct OIDClientRecoveryContext: Sendable {
     private func kitSecret(from text: String) throws -> SymmetricKey {
         let fields = [self.auroID, self.generation, self.rootPin, self.accountID]
         guard self.role != .node, fields.allSatisfy(Self.validField), text.utf16.count <= 8192 else {
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         let data = Data(text.utf8)
-        guard case let .object(kit) = try OIDCanonicalJSON.parse(data),
+        guard case let .object(kit) = try AurotroneIDCanonicalJSON.parse(data),
               case let .string(encodedSecret) = kit["secret"]
-        else { throw OIDNodeEnrollmentError.malformed }
-        var secret = try OIDNodeIdentity.decodeBase64URL(encodedSecret, count: 32)
+        else { throw AurotroneIDNodeEnrollmentError.malformed }
+        var secret = try AurotroneIDNodeIdentity.decodeBase64URL(encodedSecret, count: 32)
         defer { secret.resetBytes(in: 0..<secret.count) }
 
         var body = self.recoveryIdentity
         body["secret"] = .string(encodedSecret)
-        let checksum = SHA256.hash(data: OIDCanonicalJSON.object(body).encoded)
-        body["checksum"] = .string(OIDNodeIdentity.base64URL(Data(checksum)))
-        guard OIDCanonicalJSON.object(body).encoded == data else {
-            throw OIDNodeEnrollmentError.malformed
+        let checksum = SHA256.hash(data: AurotroneIDCanonicalJSON.object(body).encoded)
+        body["checksum"] = .string(AurotroneIDNodeIdentity.base64URL(Data(checksum)))
+        guard AurotroneIDCanonicalJSON.object(body).encoded == data else {
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         return SymmetricKey(data: secret)
     }

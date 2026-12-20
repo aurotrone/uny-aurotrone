@@ -1,7 +1,7 @@
 import { StatementSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resetPluginBlobStoreForTests } from "./plugin-blob-store.js";
 import { createPluginBlobKernelStore } from "./plugin-blob-store.test-helpers.js";
 
@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 it("fetches only the eviction prefix needed for a bounded blob write", async () => {
-  await withOTestState({ label: "blob-eviction-prefix" }, async (state) => {
+  await withAurotroneTestState({ label: "blob-eviction-prefix" }, async (state) => {
     const store = createPluginBlobKernelStore("diffs", {
       namespace: "artifacts",
       maxEntries: 64,
@@ -19,7 +19,7 @@ it("fetches only the eviction prefix needed for a bounded blob write", async () 
       maxBytesPerNamespace: 1024,
       env: state.env,
     });
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     const insert = db.prepare(`INSERT INTO plugin_blob_entries
       (plugin_id, namespace, entry_key, metadata_json, blob, created_at, expires_at)
       VALUES ('diffs', 'artifacts', ?, '{}', ?, ?, NULL)`);

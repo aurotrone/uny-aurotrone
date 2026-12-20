@@ -21,7 +21,7 @@ suite.define(() => {
         ...rows,
       ]);
       await page.goto(`${suite.server.baseUrl}chat`);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const [first, second, other] = rows.map(({ key }) =>
         ui.sessionRows(sidebar)(key).locator(".sidebar-recent-session__link"),
       );
@@ -54,7 +54,7 @@ suite.define(() => {
       await page.keyboard.press("Escape");
       await selectPair();
       await other!.click({ button: "right" });
-      const menu = page.locator("o-session-menu");
+      const menu = page.locator("aurotrone-session-menu");
       await ui.visible(ui.menuItem(menu, "Mark as unread"));
       await ui.expectCount(selected, 0);
       await page.keyboard.press("Escape");

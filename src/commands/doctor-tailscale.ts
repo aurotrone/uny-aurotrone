@@ -1,5 +1,5 @@
 import { resolveGatewayPort } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import {
   inspectTailscaleBackendStateWithRunner,
@@ -7,7 +7,7 @@ import {
 } from "../shared/tailscale-status.js";
 
 export async function inspectDoctorTailscalePrerequisite(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<string | undefined> {
   const mode = cfg.gateway?.tailscale?.mode;
   if (cfg.gateway?.mode === "remote" || (mode !== "serve" && mode !== "funnel")) {
@@ -38,7 +38,7 @@ export async function inspectDoctorTailscalePrerequisite(
 }
 
 export async function collectTailscaleConfigWarnings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<string[]> {
   const config = params.cfg;

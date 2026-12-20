@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as logging from "o/plugin-sdk/logging-core";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { postRawWebhook } from "o/plugin-sdk/test-env";
-import { WEBHOOK_BODY_READ_DEFAULTS } from "o/plugin-sdk/webhook-request-guards";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as logging from "aurotrone/plugin-sdk/logging-core";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { postRawWebhook } from "aurotrone/plugin-sdk/test-env";
+import { WEBHOOK_BODY_READ_DEFAULTS } from "aurotrone/plugin-sdk/webhook-request-guards";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { buildDiscordActivityCustomId } from "../component-custom-id.js";
@@ -21,8 +21,8 @@ const servers: Server[] = [];
 const identity = { accountId: "default", channelId: "777", discordUserId: "42" };
 const instance = "instance_id=instance-1";
 const vendorRoute = "/vendor/embedded-app-sdk.mjs";
-vi.mock("o/plugin-sdk/ssrf-runtime", { spy: true });
-vi.mock("o/plugin-sdk/logging-core", { spy: true });
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", { spy: true });
+vi.mock("aurotrone/plugin-sdk/logging-core", { spy: true });
 beforeEach(() => {
   vi.stubEnv("DISCORD_CLIENT_SECRET", "");
 });
@@ -435,7 +435,7 @@ describe("Discord Activity widget routes", () => {
 
 describe("Discord Activity shell assets", () => {
   it("retries a failed SDK read and serves the generated asset from a dist plugin root", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-discord-activity-dist-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-discord-activity-dist-"));
     const asset = path.join(root, "dist/extensions/discord/assets/embedded-app-sdk.mjs");
     try {
       await fs.mkdir(path.dirname(asset), { recursive: true });

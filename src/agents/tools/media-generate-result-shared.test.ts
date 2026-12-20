@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { STAGED_INPUT_GITIGNORE } from "../../media/staged-inputs.js";
 import { resolveSessionAgentIds } from "../agent-scope.js";
 import { createSandboxTestContext } from "../sandbox/test-fixtures.js";
@@ -102,7 +102,7 @@ it("stages only the current outputs for follow-up references and retains deliver
   await fs.writeFile(path.join(root, "other-session.png"), png);
   const result = await build({ sandbox: acquireSandbox });
   const relativePath = await expectStaged(result, workspace);
-  expect(relativePath).toMatch(/^media\/inbound\/o-staged-[^/]+\/image\.png$/);
+  expect(relativePath).toMatch(/^media\/inbound\/aurotrone-staged-[^/]+\/image\.png$/);
   expect(new Set(await fs.readdir(path.dirname(path.join(workspace, relativePath))))).toEqual(
     new Set([".gitignore", "image.png"]),
   );
@@ -225,7 +225,7 @@ it.each([
   "unrelated reload",
 ])("revalidates foreground staging policy: %s", async (transition) => {
   const { workspace, sandbox, build, context: makeContext, expectDelivery } = await fixture();
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: { sandbox: { mode: "all", workspaceAccess: "rw" } },
       entries: { main: { workspace }, work: { workspace } },
@@ -239,7 +239,7 @@ it.each([
     requesterAgentId: "work",
     spawnWorkspaceDir: workspace,
   });
-  const replacement: OConfig = structuredClone(config);
+  const replacement: AurotroneConfig = structuredClone(config);
   if (transition.startsWith("workspace")) {
     replacement.agents!.entries!.work!.workspace = path.join(workspace, "replacement");
   } else if (transition.startsWith("backend")) {

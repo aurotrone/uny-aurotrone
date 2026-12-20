@@ -75,7 +75,7 @@ export async function doctorCommand(
     const { runDoctorSessionSqlite, reconcileDoctorSessionSqlitePublication } =
       await import("./doctor-session-sqlite.js");
     const { withArtifactPreservingStateReads } =
-      await import("../state/o-state-db-readonly.js");
+      await import("../state/aurotrone-state-db-readonly.js");
     const sessionSqliteOptions: DoctorSessionSqliteOptions = {
       mode: sessionSqliteMode,
       integrityCheck: options.integrityCheck,
@@ -226,7 +226,7 @@ async function maybeCreateSessionSqliteGithubIssue(
   if (canPrompt) {
     const { promptYesNo } = await import("../cli/prompt.js");
     approved = await promptYesNo(
-      "Create a GitHub issue in o/o with the sanitized recovery report?",
+      "Create a GitHub issue in aurotrone/aurotrone with the sanitized recovery report?",
       false,
     );
   }

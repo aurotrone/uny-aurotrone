@@ -1,4 +1,4 @@
-import type { ControlUiHost, ControlUiViewContext } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost, ControlUiViewContext } from "aurotrone/plugin-sdk/control-ui";
 import { vi } from "vitest";
 
 export function createWorkboardTestHost() {

@@ -2,7 +2,7 @@ import {
   findNormalizedProviderValue,
   normalizeProviderId,
 } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   type ProviderAuthAliasLookupParams,
   resolveProviderIdForAuth,
@@ -38,7 +38,7 @@ type AuthProfileEligibility = {
 };
 
 function prepareProviderCompatibility(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
   provider: string;
 }) {
@@ -55,7 +55,7 @@ function prepareProviderCompatibility(params: {
 }
 
 export function isStoredCredentialCompatibleWithAuthProvider(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
   provider: string;
   credential: Pick<AuthProfileCredential, "provider">;
@@ -64,7 +64,7 @@ export function isStoredCredentialCompatibleWithAuthProvider(params: {
 }
 
 export function isConfiguredAwsSdkAuthProfileForProvider(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
   provider: string;
   profileId: string;
@@ -83,7 +83,7 @@ export function isConfiguredAwsSdkAuthProfileForProvider(params: {
 }
 
 export function resolveAuthProfileEligibility(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
   store: AuthProfileStore;
   provider: string;
@@ -140,7 +140,7 @@ export function resolveAuthProfileEligibility(params: {
 }
 
 type ResolveAuthProfileOrderParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: AuthProfileStore;
   provider: string;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
@@ -286,7 +286,7 @@ export const INELIGIBLE_PROVIDER_AUTH_LABELS = {
 } as const;
 
 export function describeIneligibleProviderAuth(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: AuthProfileStore;
   provider: string;
   requiredAuthProfileId?: string;

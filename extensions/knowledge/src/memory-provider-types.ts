@@ -1,4 +1,4 @@
-import type { MemoryPluginCapability } from "o/plugin-sdk/memory-host-core";
+import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
 
 export type MemoryProviderRuntime = NonNullable<MemoryPluginCapability["providerRuntime"]>;
 type MemoryProviderOpenResult = Awaited<ReturnType<MemoryProviderRuntime["open"]>>;

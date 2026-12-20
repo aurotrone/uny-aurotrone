@@ -1,13 +1,13 @@
 import { once } from "node:events";
 import { createServer, type IncomingHttpHeaders, type ServerResponse } from "node:http";
 import { buffer } from "node:stream/consumers";
-import { generateImage } from "o/plugin-sdk/image-generation-runtime";
+import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
 import type {
-  OConfig,
+  AurotroneConfig,
   UnifiedModelCatalogProviderContext,
-} from "o/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { acquireTestPortBlock, useIsolatedStateGuard } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { acquireTestPortBlock, useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -83,7 +83,7 @@ describe("registered AuroRouter image generation over HTTP", () => {
   let captured: ReturnType<typeof createCapturedPluginRegistration>;
   let baseUrl: string;
   let externalResultUrl: string;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   let payload: unknown;
   let inventory: unknown;
   let status: number;

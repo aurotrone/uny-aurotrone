@@ -620,7 +620,7 @@ async function fetchWithSsrFGuardInternal(
         }
         init.headers = headers;
 
-        // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.o.web-fetch-or-media-unbounded-response-read
+        // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.aurotrone.web-fetch-or-media-unbounded-response-read
         const bytes = new Uint8Array(await body.arrayBuffer());
         init.body = bytes;
         captureBody = captureAdmission.capture ? Buffer.from(bytes) : captureBody;

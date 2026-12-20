@@ -86,7 +86,7 @@ function createPluginRouteRuntimeClient(
   const authenticatedUserProfile = requestAuth?.authenticatedUserProfile;
   const operatorRoleActor = requestAuth?.operatorRoleActor;
   const operatorAccessAuthority = requestAuth?.operatorAccessAuthority;
-  const oIdPrincipal = requestAuth?.oIdPrincipal;
+  const aurotroneIdPrincipal = requestAuth?.aurotroneIdPrincipal;
   const operatorDeviceTokenIdentity = requestAuth?.operatorDeviceTokenIdentity;
   const client: NonNullable<GatewayRequestOptions["client"]> = {
     connId: `plugin-http:${clientIp ?? "unknown"}`,
@@ -102,14 +102,14 @@ function createPluginRouteRuntimeClient(
     ...(operatorRoleActor ||
     operatorAccessAuthority !== undefined ||
     principal ||
-    oIdPrincipal ||
+    aurotroneIdPrincipal ||
     operatorDeviceTokenIdentity
       ? {
           internal: {
             ...(operatorRoleActor ? { operatorRoleActor } : {}),
             ...(operatorAccessAuthority !== undefined ? { operatorAccessAuthority } : {}),
             ...(principal ? { remoteIngressPrincipal: principal } : {}),
-            ...(oIdPrincipal ? { oIdPrincipal } : {}),
+            ...(aurotroneIdPrincipal ? { aurotroneIdPrincipal } : {}),
             ...(operatorDeviceTokenIdentity ? { operatorDeviceTokenIdentity } : {}),
           },
         }

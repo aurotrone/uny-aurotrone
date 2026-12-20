@@ -1,10 +1,10 @@
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   ProviderAuthFailure,
   providerAuthFailureFromOAuthError,
   type ProviderAuthFailureReason,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   createOAuthLoginCancelledError,
   createOAuthRefreshError,
@@ -15,7 +15,7 @@ import {
   throwIfOAuthLoginAborted,
   withOAuthLoginAbort,
   type OAuthCredentials,
-} from "o/plugin-sdk/provider-oauth-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
 import {
   createOpenAISignInFailure,
   exchangeOpenAIAuthorizationCode,
@@ -26,7 +26,7 @@ import { OPENAI_CODEX_CLIENT_ID } from "./openai-oauth-http.runtime.js";
 const LOOPBACK_CALLBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
 const loadOAuthCallbackRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/provider-auth-runtime"),
+  () => import("aurotrone/plugin-sdk/provider-auth-runtime"),
 );
 
 export function resolveOpenAICallbackHost(env: NodeJS.ProcessEnv = process.env): string {

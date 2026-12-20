@@ -5,8 +5,8 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { listConfiguredOwnerInputs } from "../agents/prepared-model-runtime.configured.js";
 import { setConfigValueAtPath } from "../config/config-paths.js";
 import { promoteConfigSnapshotToLastKnownGood, readConfigFileSnapshot } from "../config/config.js";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import {
   loadCronJobsStore,
@@ -20,9 +20,9 @@ import {
   runWriteConfigHealth,
 } from "../flows/doctor-health-contribution-runners.config.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   prepareDoctorContext,
@@ -34,7 +34,7 @@ import {
 } from "./doctor-config-preflight.test-support.js";
 
 function writeConfig(home: string, config: Record<string, unknown>) {
-  return writeOConfig(home, {
+  return writeAurotroneConfig(home, {
     gateway: { mode: "local" },
     plugins: { enabled: false },
     ...config,
@@ -71,7 +71,7 @@ function withHome(
 
 const withQueueDefaultHome = useDoctorConfigPreflightHome();
 
-afterEach(closeOStateDatabaseForTest);
+afterEach(closeAurotroneStateDatabaseForTest);
 
 it(
   "keeps a valid Kubernetes reseed without metadata and still recovers a later invalid config",
@@ -132,7 +132,7 @@ it.each([
           responsePrefix: "keep-prefix",
           ...(value === undefined ? {} : { queue: { allowCollaborativeSteering: value } }),
         };
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           agents: {
             entries: { main: otherRepair ? { $include: "./agent.json" } : {} },
           },
@@ -483,7 +483,7 @@ const convergedRoster = (workspace: string) => ({
     entries: { main: {}, dev: {} },
   },
 });
-const mainLaunchDir = (config: OConfig, workspace: string) =>
+const mainLaunchDir = (config: AurotroneConfig, workspace: string) =>
   listConfiguredOwnerInputs(config, workspace).find((input) => input.agentId === "main")
     ?.workspaceDir;
 
@@ -599,7 +599,7 @@ it(
           }),
         ],
       });
-      const seededRows = loadCronRows(openOStateDatabase().db, cronStoreKey(storePath));
+      const seededRows = loadCronRows(openAurotroneStateDatabase().db, cronStoreKey(storePath));
       expect(seededRows).toMatchObject([{ agent_id: null }]);
       const seededJob: unknown = JSON.parse(seededRows[0]!.job_json);
       expect(seededJob).not.toHaveProperty("agentId");
@@ -617,7 +617,7 @@ it(
           main: snapshot.config.agents?.entries?.main?.models,
           ops: snapshot.config.agents?.entries?.ops?.models,
         };
-        const rows = loadCronRows(openOStateDatabase().db, cronStoreKey(storePath));
+        const rows = loadCronRows(openAurotroneStateDatabase().db, cronStoreKey(storePath));
         expect.soft(snapshot.valid, `pass ${pass}`).toBe(true);
         expect.soft(snapshot.config.agents?.defaults?.systemAgent?.agentId).toBe("ops");
         expect.soft(policies, `pass ${pass}`).toEqual({
@@ -647,7 +647,7 @@ it(
       gateway: { mode: "local" },
       plugins: { enabled: false },
     };
-    const configPath = await writeOConfig(home, canonical);
+    const configPath = await writeAurotroneConfig(home, canonical);
     expect(await promoteConfigSnapshotToLastKnownGood(await readConfigFileSnapshot())).toBe(true);
     const backup = await readText(configPath);
     await fs.writeFile(`${configPath}.bak`, backup);

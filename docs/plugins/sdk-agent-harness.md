@@ -106,8 +106,8 @@ eight child pages below. The anchors from the single-page version still resolve 
 
 ## Current limitations
 
-- Keep your existing imports from `o/plugin-sdk/agent-harness` and
-  `o/plugin-sdk/agent-harness-runtime`. Both paths are deprecated and
+- Keep your existing imports from `aurotrone/plugin-sdk/agent-harness` and
+  `aurotrone/plugin-sdk/agent-harness-runtime`. Both paths are deprecated and
   remain available. There is no replacement path or removal date. Retirement
   requires a shipped public replacement and a verified migration of an external
   plugin. Check the [registration example](/plugins/sdk-agent-harness/registration)

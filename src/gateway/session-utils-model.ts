@@ -53,7 +53,7 @@ import { resolveAgentMainSessionKey, type SessionEntry } from "../config/session
 import { projectPublicSessionEntry } from "../config/sessions/session-entry-projection.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { PluginInstanceUnavailableError } from "../plugins/plugin-instance-error.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { LEGACY_IMPLICIT_AGENT_ID, normalizeAgentId } from "../routing/session-key.js";
@@ -107,7 +107,7 @@ function resolveGatewaySessionThinkingLevel(
 }
 
 type GatewayModelThinkingParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   withoutAgentThinkingDefault?: boolean;
   provider: string;
@@ -332,7 +332,7 @@ export function resolveGatewaySessionThinkingProjectionInternal(
 }
 
 export function resolveGatewaySessionUnconfiguredRuntimeProjection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   entry?: SessionEntry;
@@ -371,7 +371,7 @@ export function resolveGatewaySessionUnconfiguredThinkingProjection(
 }
 
 export function getSessionDefaults(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   modelCatalog?: ModelCatalogEntry[],
   options?: {
     agentId?: string;
@@ -678,7 +678,7 @@ export async function resolveGatewayModelSupportsImages(params: {
 }
 
 export function resolveSessionDisplayModelIdentityRefCached(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider?: string;
   model?: string;
   metadataSnapshot?: PluginMetadataSnapshot | null;
@@ -722,7 +722,7 @@ export function resolveSessionDisplayModelIdentityRefCached(params: {
 
 export function projectSessionPatchResult(params: {
   canonicalKey: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: SessionEntry;
   preparedAcpMeta: SessionEntry["acp"] | null;
   modelCatalog?: ModelCatalogEntry[];

@@ -29,7 +29,7 @@ import {
 
 installGatewayTestHooks({ scope: "suite" });
 
-const gatewaySuite = installConnectedSessionStoreGatewaySuite("o-gw-subagent-delivery-ctx-");
+const gatewaySuite = installConnectedSessionStoreGatewaySuite("aurotrone-gw-subagent-delivery-ctx-");
 const childKey = "agent:main:subagent:pre-patched";
 const childDelivery = {
   channel: "slack",

@@ -1,9 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
 
 it("joins an accepted creation signal across the close prelude before closing its worker", async ({
@@ -12,7 +12,7 @@ it("joins an accepted creation signal across the close prelude before closing it
   const race = await createGatewayCloseRace("gateway-session-signal-close", signal);
   try {
     const env = race.fixture.state.env;
-    const shared = openOStateDatabase({ env }).db;
+    const shared = openAurotroneStateDatabase({ env }).db;
     const recording = probe.command(stateWorker, async (command, options, scope) => {
       if (command.type === "sessionState.record") {
         await race.block();
@@ -31,7 +31,7 @@ it("joins an accepted creation signal across the close prelude before closing it
     expect(shared.isOpen).toBe(true);
     await race.finish(creating);
     expect(shared.isOpen).toBe(false);
-    const database = new DatabaseSync(resolveOStateSqlitePath(env), { readOnly: true });
+    const database = new DatabaseSync(resolveAurotroneStateSqlitePath(env), { readOnly: true });
     try {
       expect(
         database

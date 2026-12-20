@@ -11,21 +11,21 @@ import {
   PLUGIN_MODEL_CATALOG_GENERATED_BY,
   replacePersistedPluginModelCatalogs,
 } from "../agents/plugin-model-catalog.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { maybeMigrateLegacyPluginModelCatalogs } from "./doctor-plugin-model-catalog.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 
 const tempDirs: string[] = [];
 
 function createAgentDir(): string {
-  const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-doctor-model-catalog-"));
+  const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-model-catalog-"));
   tempDirs.push(agentDir);
   return agentDir;
 }
@@ -66,7 +66,7 @@ function seedCatalogs(agentDir: string, catalogs: Record<string, string>) {
 }
 
 function overwriteCatalog(agentDir: string, pluginId: string, contents: string) {
-  using database = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"));
+  using database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
   database
     .prepare("UPDATE cache_entries SET value_json = ?, updated_at = 42 WHERE scope = ? AND key = ?")
     .run(contents, "plugin-model-catalog-v1", pluginId);
@@ -81,7 +81,7 @@ function prompter(shouldRepair: boolean): DoctorPrompter {
 
 function migrationParams(agentDirs: string[], shouldRepair = true) {
   return {
-    cfg: {} as OConfig,
+    cfg: {} as AurotroneConfig,
     agentDirs,
     prompter: prompter(shouldRepair),
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() } as unknown as RuntimeEnv,
@@ -107,7 +107,7 @@ function readCatalogCacheRow(
   value_json: string;
   updated_at: number;
 } {
-  using database = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"), {
+  using database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"), {
     readOnly: true,
   });
   const row = database
@@ -127,9 +127,9 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   for (const agentDir of tempDirs.splice(0)) {
     fs.rmSync(agentDir, { recursive: true, force: true });
   }
@@ -145,7 +145,7 @@ describe("doctor generated plugin model catalog migration", () => {
   ])("preserves incomplete persisted catalog inspection: %s", async (contents) => {
     const agentDir = createAgentDir();
     await seedCatalogs(agentDir, { ollama: generatedCatalog("ollama") });
-    await closeOAgentDatabasesAsync(agentDir);
+    await closeAurotroneAgentDatabasesAsync(agentDir);
     overwriteCatalog(agentDir, "ollama", contents);
     const before = readCatalogCacheRow(agentDir, "ollama");
 
@@ -161,7 +161,7 @@ describe("doctor generated plugin model catalog migration", () => {
       ollama: generatedCatalog("ollama"),
       anthropic: generatedCatalog("anthropic"),
     });
-    await closeOAgentDatabasesAsync(agentDir);
+    await closeAurotroneAgentDatabasesAsync(agentDir);
     const partial = {
       id: "partial",
       cost: { input: 1, output: 2, tieredPricing: [{ input: 3, output: 4 }] },
@@ -198,7 +198,7 @@ describe("doctor generated plugin model catalog migration", () => {
       expect.stringContaining("completed the cost of 1 model row(s)"),
       "Doctor changes",
     );
-    await closeOAgentDatabasesAsync(agentDir);
+    await closeAurotroneAgentDatabasesAsync(agentDir);
     const repaired = readCatalogCacheRow(agentDir, "ollama");
     expect(JSON.parse(repaired.value_json)).toEqual({
       generatedBy: PLUGIN_MODEL_CATALOG_GENERATED_BY,
@@ -232,9 +232,9 @@ describe("doctor generated plugin model catalog migration", () => {
       apiKey: "NVIDIA_API_KEY",
       models: [{ id: "meta-llama/llama-3.3-70b-instruct" }],
     });
-    const { db: database } = openOAgentDatabase({
+    const { db: database } = openAurotroneAgentDatabase({
       agentId: resolveAuthProfileDatabaseOwnerId(agentDir),
-      path: path.join(agentDir, "o-agent.sqlite"),
+      path: path.join(agentDir, "aurotrone-agent.sqlite"),
     });
     database
       .prepare(
@@ -271,7 +271,7 @@ describe("doctor generated plugin model catalog migration", () => {
     const contents = generatedCatalog("zai", "interrupted-released-provider-test-key");
     await seedCatalogs(agentDir, { zai: contents });
     {
-      using database = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"));
+      using database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
       database
         .prepare(
           "INSERT INTO cache_entries (scope, key, value_json, blob, expires_at, updated_at) VALUES (?, ?, ?, NULL, NULL, ?)",
@@ -281,7 +281,7 @@ describe("doctor generated plugin model catalog migration", () => {
 
     await migrate(agentDir, false);
     expectCatalogs(agentDir, { zai: contents });
-    using verified = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"), {
+    using verified = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"), {
       readOnly: true,
     });
     expect(
@@ -339,7 +339,7 @@ describe("doctor generated plugin model catalog migration", () => {
             third: { agentDir: thirdDir },
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
     };
 
     await maybeMigrateLegacyPluginModelCatalogs(params);
@@ -372,7 +372,7 @@ describe("doctor generated plugin model catalog migration", () => {
     if (process.platform !== "win32") {
       expect(fs.statSync(path.dirname(sourcePath)).mode & 0o777).toBe(0o755);
     }
-    expect(fs.existsSync(path.join(agentDir, "o-agent.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(agentDir, "aurotrone-agent.sqlite"))).toBe(false);
   });
 
   it("migrates readable providers when another legacy catalog is unreadable", async () => {
@@ -500,7 +500,7 @@ describe.each(["JSON", "JSONC"])(
       const configured = migrationParams([configuredDir]);
       configured.cfg = {
         models: { providers: { "claude-cli": { baseUrl: anthropicBlock.baseUrl, models: [] } } },
-      } as OConfig;
+      } as AurotroneConfig;
 
       await migrate(editedDir);
       await maybeMigrateLegacyPluginModelCatalogs(configured);

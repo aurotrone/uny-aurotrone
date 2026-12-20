@@ -1,8 +1,8 @@
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   replaceRuntimeAuthProfileStoreSnapshots,
-} from "o/plugin-sdk/agent-runtime";
-import * as providerAuth from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexAuthProfileSelection } from "./app-server/auth-profile-selection.js";
 import { resolveCodexSupervisionAppServerRuntimeOptions } from "./app-server/config-runtime.js";

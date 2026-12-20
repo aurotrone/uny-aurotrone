@@ -4,13 +4,13 @@ import { readSqliteSchemaObjects } from "../infra/sqlite-schema-admission.js";
 import { parseSqliteTableDefinition } from "../infra/sqlite-schema-contract-assembly.js";
 import { createSqliteTableContractReader } from "../infra/sqlite-schema-contract.js";
 import { extractSqliteTableSchema, quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
-import { migrateHistoricalImageReserveSnapshots } from "./o-state-db-image-snapshot-migration.js";
-import { tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { migrateHistoricalImageReserveSnapshots } from "./aurotrone-state-db-image-snapshot-migration.js";
+import { tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import {
   migratePredicateColumnsV21,
   statePredicateColumnMigration,
-} from "./o-state-db-schema-v21-columns.js";
-import { getOStatePredecessorSchema } from "./o-state-schema-runtime.js";
+} from "./aurotrone-state-db-schema-v21-columns.js";
+import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
 
 const table = "worker_session_placements";
 const archivalColumn = "repository_preparation TEXT";
@@ -25,7 +25,7 @@ function migrateHistoricalRepositoryPreparation(db: DatabaseSync): boolean {
   if (!tableHasColumn(db, table, "repository_preparation")) {
     return false;
   }
-  const canonical = extractSqliteTableSchema(getOStatePredecessorSchema(21), table).replace(
+  const canonical = extractSqliteTableSchema(getAurotroneStatePredecessorSchema(21), table).replace(
     "  remote_workspace_dir TEXT,",
     "  " + archivalColumn + ",\n  remote_workspace_dir TEXT,",
   );

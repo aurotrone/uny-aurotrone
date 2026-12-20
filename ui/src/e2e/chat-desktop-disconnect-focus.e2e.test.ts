@@ -93,10 +93,10 @@ suite.define(() => {
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
           await waitForControlUiGatewayReady(page);
           await activateChatHeaderPanelAction(page, "Desktop");
-          const panel = page.locator('[data-panel-slot="desktop"] o-desktop-panel');
+          const panel = page.locator('[data-panel-slot="desktop"] aurotrone-desktop-panel');
           await panel.waitFor({ state: "attached" });
           await panel.evaluate((element) => {
-            const desktop = element as HTMLElementTagNameMap["o-desktop-panel"];
+            const desktop = element as HTMLElementTagNameMap["aurotrone-desktop-panel"];
             desktop.desktopClientFactory = () => ({
               async connect(options) {
                 if (!options.viewOnly || options.wsUrl !== "/fixture-view/violet") {

@@ -11,7 +11,7 @@ export function gatePart(root: ParentNode, part: string) {
 }
 
 export async function mountFailure(lastError: string, lastErrorCode: string | null, secret = "") {
-  const element = document.createElement("o-login-gate") as LoginGateElement;
+  const element = document.createElement("aurotrone-login-gate") as LoginGateElement;
   element.props = {
     resourceBasePath: "",
     connected: false,

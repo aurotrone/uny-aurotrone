@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 
 let applyCrossContextDecoration: typeof import("./outbound-policy.js").applyCrossContextDecoration;
 let buildCrossContextDecoration: typeof import("./outbound-policy.js").buildCrossContextDecoration;
@@ -119,7 +119,7 @@ describe("outbound policy helpers", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       channel: "workspace",
       action: "send",
       args: { to: "C999" },
@@ -169,7 +169,7 @@ describe("outbound policy helpers", () => {
 
   it("uses presentation when available and preferred", async () => {
     const decoration = await buildCrossContextDecoration({
-      cfg: { channels: { richchat: {} } } as OConfig,
+      cfg: { channels: { richchat: {} } } as AurotroneConfig,
       channel: "richchat",
       target: "123",
       toolContext: { currentChannelId: "C12345678", currentChannelProvider: "richchat" },

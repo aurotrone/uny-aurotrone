@@ -35,7 +35,7 @@ export function registerGatewayStartupFailureTests(
     async (failureDrain) => {
       const env = isolateSupervisorEnv();
       setPlatform("linux");
-      setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+      setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
       try {
         await withIsolatedSignals(async () => {
           const { TailscaleBackendAuthenticationRequiredError } =
@@ -136,7 +136,7 @@ export function registerGatewayStartupFailureTests(
   const runTrackedStartupStop = async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
     try {
       await withIsolatedSignals(async ({ captureSignal }) => {
         const {
@@ -312,7 +312,7 @@ export function registerGatewayStartupFailureTests(
     async (_kind, recoveryError) => {
       const env = isolateSupervisorEnv();
       setPlatform("linux");
-      setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+      setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
       try {
         await withIsolatedSignals(async () => {
           const { TailscaleBackendAuthenticationRequiredError } =
@@ -396,7 +396,7 @@ export function registerGatewayStartupFailureTests(
   it("parks supervised Serve startup after clean close and retries once after Running", async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
     try {
       await withIsolatedSignals(async ({ captureSignal }) => {
         const { TailscaleBackendAuthenticationRequiredError } =
@@ -540,7 +540,7 @@ export function registerGatewayStartupFailureTests(
   it("keeps cleanup failures as startup failures instead of parking them", async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
     try {
       await withIsolatedSignals(async () => {
         const { TailscaleBackendAuthenticationRequiredError } =
@@ -592,7 +592,7 @@ export function registerGatewayStartupFailureTests(
   it("releases parked custody before a contended normal restart reacquire", async () => {
     const env = isolateSupervisorEnv();
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
     try {
       await withIsolatedSignals(async () => {
         const { TailscaleBackendAuthenticationRequiredError } =

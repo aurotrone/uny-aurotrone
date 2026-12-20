@@ -2,20 +2,20 @@ import {
   ed25519SignerFromSeed,
   parseNodeJoinLink,
   sameGeneration,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { runNodeDaemonInstall } from "../cli/node-cli/daemon.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
 import { getMachineDisplayName } from "../infra/machine-name.js";
 import { defaultRuntime } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { normalizeNodeHostCommands } from "./config-shared.js";
-import { loadNodeHostConfig, refreshNodeHostOIdTarget } from "./config.js";
-import { OIdNodeRemovedError } from "./o-id-discovery.js";
-import { enrollNode } from "./o-id-enrollment.js";
-import { parseNodeDiscoveryOrigin } from "./o-id-target.js";
-import { loadNodeTunnelKey } from "./o-id-transport.js";
-import { enrollNodeV2, refreshNodeV2Route } from "./o-id-v2-enrollment.js";
-import { parseNodeV2Link } from "./o-id-v2-target.js";
+import { loadNodeHostConfig, refreshNodeHostAurotroneIdTarget } from "./config.js";
+import { AurotroneIdNodeRemovedError } from "./aurotrone-id-discovery.js";
+import { enrollNode } from "./aurotrone-id-enrollment.js";
+import { parseNodeDiscoveryOrigin } from "./aurotrone-id-target.js";
+import { loadNodeTunnelKey } from "./aurotrone-id-transport.js";
+import { enrollNodeV2, refreshNodeV2Route } from "./aurotrone-id-v2-enrollment.js";
+import { parseNodeV2Link } from "./aurotrone-id-v2-target.js";
 import { runNodeHost } from "./runner.js";
 import { prepareNodeHostRuntime } from "./runtime.js";
 import { ensureNodeHostStateReady } from "./startup-state-readiness.js";
@@ -44,7 +44,7 @@ export async function runNodeJoin(linkText: string, opts: NodeJoinOptions): Prom
     throw new Error("Labs Aurotrone ID node transport currently requires Unix sockets");
   }
   const saved = await loadNodeHostConfig();
-  const previous = saved?.gateway?.oId;
+  const previous = saved?.gateway?.aurotroneId;
   const discovery =
     opts.discoveryUrl ??
     ("auro_id" in link ? (link.discovery_url ?? previous?.discoveryUrl) : undefined);
@@ -102,7 +102,7 @@ export async function runNodeJoin(linkText: string, opts: NodeJoinOptions): Prom
           ? {
               target: previous,
               persist: (next) =>
-                refreshNodeHostOIdTarget({
+                refreshNodeHostAurotroneIdTarget({
                   nodeId: saved.nodeId,
                   expected: previous,
                   target: { ...next, discoveryUrl: previous.discoveryUrl },
@@ -118,7 +118,7 @@ export async function runNodeJoin(linkText: string, opts: NodeJoinOptions): Prom
       ).then(
         () => true,
         (error: unknown) => {
-          if (error instanceof OIdNodeRemovedError) {
+          if (error instanceof AurotroneIdNodeRemovedError) {
             return false;
           }
           throw error;
@@ -130,7 +130,7 @@ export async function runNodeJoin(linkText: string, opts: NodeJoinOptions): Prom
         );
       }
     }
-    const settings = cfg.gateway?.oId;
+    const settings = cfg.gateway?.aurotroneId;
     target = await enrollNodeV2({
       ...enrollment,
       link,
@@ -139,7 +139,7 @@ export async function runNodeJoin(linkText: string, opts: NodeJoinOptions): Prom
     });
   }
   getAsyncWorkSignal()?.throwIfAborted();
-  const gateway = { kind: "o-id" as const, oId: target };
+  const gateway = { kind: "aurotrone-id" as const, aurotroneId: target };
   const result = await runNodeHost({
     gatewayTarget: gateway,
     gatewayHost: "",

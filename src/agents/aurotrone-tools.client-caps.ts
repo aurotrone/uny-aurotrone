@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { gateAgentToolExecution } from "./agent-tool-availability.js";
 import { resolveSessionCapabilityEntry } from "./subagents/spawn/subagent-capabilities.js";
 import {
@@ -9,7 +9,7 @@ import {
 import type { AnyAgentTool } from "./tools/common.js";
 
 export function resolveSessionToolListingClientCaps(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   runSessionKey?: string;
   agentSessionKey?: string;

@@ -36,8 +36,8 @@ function writePolicy(repoRoot: string, text: string) {
 }
 
 function floorPolicy(floor: unknown) {
-  return `type Candidate = { npmSpec: string; versionBoundToO: boolean; minimumCompatibleVersion: unknown };
-export const CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES: Candidate[] = ${JSON.stringify([{ npmSpec: RUNTIME, versionBoundToO: true, minimumCompatibleVersion: floor }])};\n`;
+  return `type Candidate = { npmSpec: string; versionBoundToAurotrone: boolean; minimumCompatibleVersion: unknown };
+export const CONFIGURED_RUNTIME_PLUGIN_INSTALL_CANDIDATES: Candidate[] = ${JSON.stringify([{ npmSpec: RUNTIME, versionBoundToAurotrone: true, minimumCompatibleVersion: floor }])};\n`;
 }
 
 function expectNoPublication(source: ReturnType<typeof fixture>) {
@@ -109,7 +109,7 @@ describe("selected-source prepublish cohort admission", () => {
         return { packageName, packageVersion: VERSION, tarballName, tarballSha256: sha256(file) };
       });
       writeJson(path.join(preparedBundleDir, "package-bundle.json"), {
-        schema: "o.npm-package-bundle/v1",
+        schema: "aurotrone.npm-package-bundle/v1",
         releaseSha: source.sourceSha,
         ...entries[0],
         corePackageTarballs: entries.slice(1),

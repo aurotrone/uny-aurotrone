@@ -13,7 +13,7 @@ sidebarTitle: "Device commands"
 ```bash
 aurotrone nodes canvas present --node <idOrNameOrIp>
 aurotrone nodes canvas hide --node <idOrNameOrIp>
-aurotrone nodes canvas navigate "/__o__/canvas/documents/<document-id>/index.html" --node <idOrNameOrIp>
+aurotrone nodes canvas navigate "/__aurotrone__/canvas/documents/<document-id>/index.html" --node <idOrNameOrIp>
 ```
 
 Notes:

@@ -127,7 +127,7 @@ it.each([
     expect(row?.querySelector(".chat-controls__model-option-meta")?.textContent ?? "").toBe(
       all ? "" : "Cooldown 12m",
     );
-    expect(header?.querySelector("o-tooltip")).toBeNull();
+    expect(header?.querySelector("aurotrone-tooltip")).toBeNull();
     expect(header?.textContent).not.toMatch(/expires|3m/);
     const other = view.container.querySelector<HTMLElement>(
       '[data-chat-model-option="example/other"]',

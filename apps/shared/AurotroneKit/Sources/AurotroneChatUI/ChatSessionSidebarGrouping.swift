@@ -1,28 +1,28 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 extension ChatSessionSidebarModel {
     static func groupedSections(
-        _ rows: [OChatSessionEntry],
-        groups: [OChatSessionGroup],
+        _ rows: [AurotroneChatSessionEntry],
+        groups: [AurotroneChatSessionGroup],
         options: ViewOptions,
         peopleAvailable: Bool,
         selfOwnerID: String?,
         sectionOrder: [String],
-        identity: (OChatSessionEntry) -> String = { $0.key }) -> [Section]
+        identity: (AurotroneChatSessionEntry) -> String = { $0.key }) -> [Section]
     {
         let grouping = options.effectiveGrouping(peopleAvailable: peopleAvailable)
         let known = groups.sorted { $0.position == $1.position ? $0.name < $1.name : $0.position < $1.position }
             .map(\.name)
         var buckets: [String: [Node]] = [:]
         var titles: [String: String] = [:]
-        var people: [String: OChatSessionEntry.CreatedActor] = [:]
+        var people: [String: AurotroneChatSessionEntry.CreatedActor] = [:]
         var personOrder: [String] = []
         var projects: [String: String] = [:]
         var categories = grouping == .category ? known : []
         var returnToGroups = false
         // ui/src/components/app-sidebar-session-tree.ts:102: archived parents never expose descendants, even in All.
-        func childIdentity(_ key: String, parent: OChatSessionEntry) -> String {
+        func childIdentity(_ key: String, parent: AurotroneChatSessionEntry) -> String {
             var child = parent
             child.key = key
             child.agentId = Self.sidebarAgentID(parent)
@@ -87,7 +87,7 @@ extension ChatSessionSidebarModel {
             buckets[id, default: []].append(node)
         }
         // ui/src/lib/sessions/grouping.ts:348,373: self, humans, agents; projects by basename then full path.
-        func personRank(_ actor: OChatSessionEntry.CreatedActor) -> Int {
+        func personRank(_ actor: AurotroneChatSessionEntry.CreatedActor) -> Int {
             guard let identity = actor.identity else { return 1 }
             return self.identityField(identity, "type") == "agent" ? 2 :
                 self.identityField(identity, "type") == "profile" && self
@@ -135,7 +135,7 @@ extension ChatSessionSidebarModel {
                 id: id,
                 title: title,
                 nodes: id == "pinned"
-                    ? OChatSessionListOrganizer.organize(nodes.map(\.session))
+                    ? AurotroneChatSessionListOrganizer.organize(nodes.map(\.session))
                     .compactMap { nodesByKey[identity($0)] } : nodes)
         }
     }
@@ -181,7 +181,7 @@ extension ChatSessionSidebarModel {
     }
 
     /// The same project label shown when grouping sessions in the sidebar.
-    public static func projectName(for session: OChatSessionEntry) -> String? {
+    public static func projectName(for session: AurotroneChatSessionEntry) -> String? {
         self.projectPath(session).map(self.projectName(fromPath:))
     }
 
@@ -189,7 +189,7 @@ extension ChatSessionSidebarModel {
         path.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? path
     }
 
-    static func projectPath(_ row: OChatSessionEntry) -> String? {
+    static func projectPath(_ row: AurotroneChatSessionEntry) -> String? {
         // ui/src/lib/session-display.ts:91 and sessions/catalog-project-grouping.ts:32 share repo/worktree identity.
         let repository = (row.repository?["url"]?.value as? String).map {
             $0.hasSuffix(".git") ? String($0.dropLast(4)) : $0

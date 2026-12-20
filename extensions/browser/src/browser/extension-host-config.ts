@@ -1,5 +1,5 @@
-import { readConfigFileSnapshot } from "o/plugin-sdk/health";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import { readConfigFileSnapshot } from "aurotrone/plugin-sdk/health";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 
 export async function readBrowserHostConfig() {
   const snapshot = await readConfigFileSnapshot({ observe: false, pluginValidation: "core-only" });

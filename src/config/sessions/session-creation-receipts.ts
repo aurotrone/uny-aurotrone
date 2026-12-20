@@ -5,10 +5,10 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
-import { SESSION_CREATION_OPERATIONS_TABLE } from "../../state/o-agent-creation-operations-schema.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { SESSION_CREATION_OPERATIONS_TABLE } from "../../state/aurotrone-agent-creation-operations-schema.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import type {
   SessionCreationOperation,
@@ -16,7 +16,7 @@ import type {
 } from "./session-creation-operation.js";
 import type { InternalSessionEntry } from "./types.js";
 
-type Database = Pick<OAgentDatabase, "agentId" | "db" | "path">;
+type Database = Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">;
 
 export function readSessionCreationReceipt(
   database: Database,

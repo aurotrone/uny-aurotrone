@@ -3,14 +3,14 @@ import { EdgeTTS } from "node-edge-tts";
 import {
   createDebugProxyCaptureReaderAsync,
   finalizeDebugProxyCaptureAsync,
-} from "o/plugin-sdk/proxy-capture";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/proxy-capture";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import {
   isTtsProviderConfigured,
   isTtsProviderConfiguredAsync,
   resolveTtsConfig,
-} from "o/plugin-sdk/tts-runtime";
+} from "aurotrone/plugin-sdk/tts-runtime";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDebugProxyTestResetHooks } from "../test-support/debug-proxy-env-test-helpers.js";
 import { buildMicrosoftSpeechProvider } from "./speech-provider.js";
@@ -25,7 +25,7 @@ async function listVoicesThroughProvider(body: unknown, status = 200) {
 
 describe("Microsoft speech provider", () => {
   beforeEach(async () => {
-    const state = await createOTestState({ layout: "state-only" });
+    const state = await createAurotroneTestState({ layout: "state-only" });
     return () => state.cleanup();
   });
   const proxyReset = installDebugProxyTestResetHooks();

@@ -40,7 +40,7 @@ aurotrone docs gateway token secretref
 
 ## How it works
 
-`aurotrone docs` calls `https://docs.o.ai/api/search` and renders the JSON results. The search request uses a fixed 30 second timeout.
+`aurotrone docs` calls `https://docs.aurotrone.ai/api/search` and renders the JSON results. The search request uses a fixed 30 second timeout.
 
 Ctrl-C or SIGTERM cancels an in-progress search, including its response download,
 without printing a partial result or a search-failure envelope.
@@ -56,8 +56,8 @@ In non-rich output (piped, `--no-color`, scripts), the same data renders as Mark
 ```markdown
 # Docs search: <query>
 
-- [Title](https://docs.o.ai/...) - snippet
-- [Title](https://docs.o.ai/...) - snippet
+- [Title](https://docs.aurotrone.ai/...) - snippet
+- [Title](https://docs.aurotrone.ai/...) - snippet
 ```
 
 With `--json`, stdout contains one object with the normalized query and result
@@ -78,4 +78,4 @@ while retaining the error message on stderr.
 ## Related
 
 - [CLI reference](/cli)
-- [Live docs](https://docs.o.ai)
+- [Live docs](https://docs.aurotrone.ai)

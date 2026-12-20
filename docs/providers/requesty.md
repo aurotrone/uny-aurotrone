@@ -116,7 +116,7 @@ the discovered policies.
   upstream provider. Discovered cache read and write rates are for usage
   accounting only.
 - **App attribution:** requests to `router.requesty.ai` carry
-  `HTTP-Referer: https://o.ai` and `X-Title: Aurotrone`. Custom headers
+  `HTTP-Referer: https://aurotrone.ai` and `X-Title: Aurotrone`. Custom headers
   you set elsewhere are preserved; these two are provider-owned.
 
 ## Troubleshooting

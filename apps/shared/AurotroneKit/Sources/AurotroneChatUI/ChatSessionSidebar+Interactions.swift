@@ -1,6 +1,6 @@
 #if os(macOS)
 import AppKit
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,7 +12,7 @@ struct ChatSidebarDrag: Codable, Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         // ui/src/lib/sessions/drag.ts:1 rejects ordinary text/file drags.
-        CodableRepresentation(contentType: UTType(exportedAs: "ai.o.sidebar-item"))
+        CodableRepresentation(contentType: UTType(exportedAs: "ai.aurotrone.sidebar-item"))
     }
 }
 
@@ -38,7 +38,7 @@ extension ChatSessionSidebar {
         return sections
     }
 
-    func visibleInteractionRows(_ sections: [ChatSessionSidebarModel.Section]) -> [OChatSessionEntry] {
+    func visibleInteractionRows(_ sections: [ChatSessionSidebarModel.Section]) -> [AurotroneChatSessionEntry] {
         let sections = sections.map { section in
             guard self.showsAgentRoster,
                   let agent = self.viewModel.agentChoices.first(where: { section.id == "agent:\($0.id):recent" })
@@ -52,41 +52,41 @@ extension ChatSessionSidebar {
             isCollapsed: self.isGroupCollapsed).map(self.batchTarget)
     }
 
-    func interactionIdentity(_ row: OChatSessionEntry) -> String {
-        OChatSessionSidebarData.identity(self.batchTarget(row))
+    func interactionIdentity(_ row: AurotroneChatSessionEntry) -> String {
+        AurotroneChatSessionSidebarData.identity(self.batchTarget(row))
     }
 
-    func renderedInteractionRows(_ projectedRows: [OChatSessionEntry]) -> [OChatSessionEntry] {
+    func renderedInteractionRows(_ projectedRows: [AurotroneChatSessionEntry]) -> [AurotroneChatSessionEntry] {
         // Catalog rows navigate through List selection but never join the roster's batch or drag roots.
         let catalogs = self.catalogPresentation.catalogs.flatMap { catalog in
             catalog.hosts.flatMap { host in
                 host.rows.map { row in
                     let target = ChatSidebarCatalogPresentation.target(
                         catalogID: catalog.id, hostID: host.id, row: row, agentID: self.catalogData.agentID)
-                    return OChatSessionEntry(key: target.sessionKey, agentId: target.agentID)
+                    return AurotroneChatSessionEntry(key: target.sessionKey, agentId: target.agentID)
                 }
             }
         }
         return projectedRows.map(self.batchTarget) + catalogs
     }
 
-    func isCurrentInteractionRow(_ row: OChatSessionEntry) -> Bool {
+    func isCurrentInteractionRow(_ row: AurotroneChatSessionEntry) -> Bool {
         self.viewModel.matchesCurrentSessionKey(
             incoming: row.key,
             agentId: row.agentId,
             current: self.viewModel.sessionKey)
     }
 
-    private func batchTarget(_ row: OChatSessionEntry) -> OChatSessionEntry {
+    private func batchTarget(_ row: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry {
         var row = row
-        row.agentId = OChatSessionKey.agentID(from: row.key) ??
+        row.agentId = AurotroneChatSessionKey.agentID(from: row.key) ??
             self.viewModel.sessionMutationTarget(key: row.key, agentID: row.agentId).agentID
         return row
     }
 
     func batchSelectionBinding(
-        visibleRows: [OChatSessionEntry],
-        renderedRows: [OChatSessionEntry]) -> Binding<Set<String>>
+        visibleRows: [AurotroneChatSessionEntry],
+        renderedRows: [AurotroneChatSessionEntry]) -> Binding<Set<String>>
     {
         Binding(get: {
             if self.batch.selection.active { return self.batch.selection.keys }
@@ -107,7 +107,7 @@ extension ChatSessionSidebar {
         })
     }
 
-    func batchBar(rows: [OChatSessionEntry]) -> some View {
+    func batchBar(rows: [AurotroneChatSessionEntry]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if self.batch.selection.active {
                 HStack {
@@ -126,18 +126,18 @@ extension ChatSessionSidebar {
             }
             if !self.batch.errors.isEmpty {
                 Text(String(localized: "Check the affected threads."))
-                    .foregroundStyle(OChatTheme.danger)
+                    .foregroundStyle(AurotroneChatTheme.danger)
             }
             ForEach(Array(Set(self.batch.notices + Array(self.batch.errors.values))).sorted(), id: \.self) {
                 Text(verbatim: $0)
             }
         }
-        .font(OChatTypography.caption)
+        .font(AurotroneChatTypography.caption)
         .padding(self.batch.selection.active || !self.batch.errors.isEmpty || self.batch.busy || !self.batch
             .pendingArchives.isEmpty ? 8 : 0)
     }
 
-    @ViewBuilder func batchMenu(rows: [OChatSessionEntry]) -> some View {
+    @ViewBuilder func batchMenu(rows: [AurotroneChatSessionEntry]) -> some View {
         let unread = rows.allSatisfy { $0.unread == true }
         let archived = rows.allSatisfy(\.isArchived)
         Button(unread ? String(localized: "Mark Read") : String(localized: "Mark Unread")) {
@@ -168,7 +168,7 @@ extension ChatSessionSidebar {
                 .allows("sessions.delete", scope: archived ? "operator.write" : "operator.admin") != true)
     }
 
-    private func promptSidebarBatchGroup(rows: [OChatSessionEntry]) {
+    private func promptSidebarBatchGroup(rows: [AurotroneChatSessionEntry]) {
         guard !self.batch.busy, let connection = self.menuActions.connection else { return }
         let scope = self.batch.scope
         let alert = NSAlert()
@@ -207,7 +207,7 @@ extension ChatSessionSidebar {
 
     func interact<T>(
         refresh: Bool = true,
-        _ operation: @escaping @MainActor (OSessionMenuConnection) async throws -> T,
+        _ operation: @escaping @MainActor (AurotroneSessionMenuConnection) async throws -> T,
         apply: @escaping @MainActor (T) -> Void)
     {
         guard !self.batch.busy, let connection = self.menuActions.connection else { return }
@@ -228,7 +228,7 @@ extension ChatSessionSidebar {
         }
     }
 
-    func runSidebarBatch(_ action: ChatSessionSidebarBatch.Action, rows: [OChatSessionEntry]) {
+    func runSidebarBatch(_ action: ChatSessionSidebarBatch.Action, rows: [AurotroneChatSessionEntry]) {
         let owner = self.viewModel.sidebarData
         let mainKey = self.viewModel.selectedAgentMainSessionKey
         if action == .delete || action == .archived(true), self.viewModel.isAttachmentOwnerPinned,
@@ -258,7 +258,7 @@ extension ChatSessionSidebar {
         }
     }
 
-    func interactionRow(_ content: some View, session: OChatSessionEntry, isChild: Bool) -> some View {
+    func interactionRow(_ content: some View, session: AurotroneChatSessionEntry, isChild: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             // ui/src/components/app-sidebar-session-row-render.ts:417 gates all root drags,
             // including pins rendered through the same row owner, on group-write access.
@@ -269,7 +269,7 @@ extension ChatSessionSidebar {
                     sessionID: session.sessionId))
             } else { content }
             if let error = self.batch.errors[self.interactionIdentity(session)] {
-                Text(verbatim: error).font(OChatTypography.caption).foregroundStyle(OChatTheme.danger)
+                Text(verbatim: error).font(AurotroneChatTypography.caption).foregroundStyle(AurotroneChatTheme.danger)
             }
         }
         .modifier(ChatSidebarSectionInteraction(
@@ -283,7 +283,7 @@ extension ChatSessionSidebar {
         _ item: ChatSidebarDrag,
         section: String,
         after: Bool,
-        pinTarget: OChatSessionEntry? = nil) -> Bool
+        pinTarget: AurotroneChatSessionEntry? = nil) -> Bool
     {
         guard item.scope == self.batch.scope, !self.batch.busy,
               let connection = self.menuActions.connection,
@@ -345,7 +345,7 @@ extension ChatSessionSidebar {
             for (index, patch) in patches.enumerated() {
                 let data: Data
                 do {
-                    data = try await connection.request(OChatGatewayRequests.sessionMenu(
+                    data = try await connection.request(AurotroneChatGatewayRequests.sessionMenu(
                         "sessions.patch", session: row, fields: patch))
                 } catch where index > 0 {
                     guard connection.isCurrent() else { throw CancellationError() }
@@ -355,9 +355,9 @@ extension ChatSessionSidebar {
                             .localizedDescription]
                     return // Reconcile both owners, including a response lost after commit.
                 }
-                var receipt = try JSONDecoder().decode(OChatSessionPatchReceipt.self, from: data)
-                receipt.agentID = OChatSessionKey.agentID(from: row.key) ?? row.agentId
-                let fields = [OChatSessionSidebarData.Field.category, .pinned]
+                var receipt = try JSONDecoder().decode(AurotroneChatSessionPatchReceipt.self, from: data)
+                receipt.agentID = AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId
+                let fields = [AurotroneChatSessionSidebarData.Field.category, .pinned]
                     .filter { patch[$0.rawValue] != nil }
                 owner?.confirmFields(receipt, target: row, fields: fields)
             }
@@ -378,7 +378,7 @@ struct ChatSidebarSectionInteraction: ViewModifier {
     let sidebar: ChatSessionSidebar
     let section: String
     var draggable = true
-    var pinTarget: OChatSessionEntry?
+    var pinTarget: AurotroneChatSessionEntry?
     @State private var height: CGFloat = 0
 
     func body(content: Content) -> some View {

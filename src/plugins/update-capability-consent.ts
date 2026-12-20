@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   createManagedPluginArtifactConsentHandler,
@@ -10,7 +10,7 @@ import type {
 } from "./install-types.js";
 
 export function preparePluginUpdateCapabilityConsent(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
   record: PluginInstallRecord;
   installPath: string;

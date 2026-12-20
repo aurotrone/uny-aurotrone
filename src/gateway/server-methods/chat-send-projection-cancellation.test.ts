@@ -21,7 +21,7 @@ import {
   emitSessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { loadSessionEntryAsync } from "../session-entry-load.test-support.js";
 import { withReplyTranscript } from "./chat-send-reply-dispatch.test-support.js";
 
@@ -47,7 +47,7 @@ it.for(["reply-observation", "commentary-media"] as const)(
           agentId: scope.agentId,
           path: resolveSessionTranscriptDatabasePath(scope),
         };
-        const database = () => openOAgentDatabase(databaseOptions).db;
+        const database = () => openAurotroneAgentDatabase(databaseOptions).db;
         if (scenario === "commentary-media") {
           markRebuild(database());
           await reconcile.reconcileSessionTranscriptIndexes(databaseOptions);
@@ -75,7 +75,7 @@ it.for(["reply-observation", "commentary-media"] as const)(
                   : {}),
               },
             ],
-            oDelivery: { mediaUrls: [mediaUrl] },
+            aurotroneDelivery: { mediaUrls: [mediaUrl] },
           },
           runId,
         );

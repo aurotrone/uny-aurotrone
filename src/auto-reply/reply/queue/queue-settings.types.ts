@@ -1,6 +1,6 @@
 import type { QueueMode } from "../../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { QueueDropPolicy } from "../../../config/types.queue.js";
 
 export type { QueueDropPolicy } from "../../../config/types.queue.js";
@@ -13,7 +13,7 @@ export type QueueSettings = {
 };
 
 export type ResolveQueueSettingsParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string;
   chatType?: string;
   sessionEntry?: SessionEntry;

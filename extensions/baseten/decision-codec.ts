@@ -4,8 +4,8 @@ import {
   type DecisionBatchV2,
   type DecisionEntry,
   type ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function text(value: DecisionEntry | undefined): string {
   return typeof value === "string" ? value : value === undefined ? "" : JSON.stringify(value);

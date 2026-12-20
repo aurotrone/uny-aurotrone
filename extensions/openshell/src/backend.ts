@@ -2,18 +2,18 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { GUEST_FILESYSTEM_PYTHON } from "@aurotrone/fs-safe/guest";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
 import type {
   CreateSandboxBackendParams,
-  OConfig,
+  AurotroneConfig,
   SandboxBackendCommandParams,
   SandboxBackendCommandResult,
   SandboxBackendFactory,
   SandboxBackendManager,
   SandboxFsBridge,
-} from "o/plugin-sdk/sandbox";
+} from "aurotrone/plugin-sdk/sandbox";
 import {
   buildRemoteCommand,
   buildRemoteWorkdirValidationCommand,
@@ -21,18 +21,18 @@ import {
   createRemoteShellSandboxFsBridge,
   disposeSshSandboxSession,
   prepareSshSandboxExec,
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   runSshSandboxCommand,
   sanitizeEnvVars,
   shellEscape,
   withTempWorkspace,
-} from "o/plugin-sdk/sandbox";
-import { canonicalPathFromExistingAncestor } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/sandbox";
+import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { OpenShellFsBridgeContext, OpenShellSandboxBackend } from "./backend.types.js";
 import { createOpenShellSshSession, runOpenShellCli, type OpenShellExecContext } from "./cli.js";
 import { resolveOpenShellPluginConfig, type ResolvedOpenShellPluginConfig } from "./config.js";
@@ -61,7 +61,7 @@ import {
 } from "./workspace-roots.js";
 
 type CreateOpenShellSandboxBackendFactoryParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginConfig: ResolvedOpenShellPluginConfig;
 };
 
@@ -224,7 +224,7 @@ class OpenShellSandboxBackendImpl {
 
   constructor(
     private readonly params: {
-      config: OConfig;
+      config: AurotroneConfig;
       createParams: CreateSandboxBackendParams;
       execContext: OpenShellExecContext;
       legacyRuntimeAdopted: boolean;
@@ -561,7 +561,7 @@ class OpenShellSandboxBackendImpl {
           "/bin/sh",
           "-c",
           params.script,
-          "o-openshell-fs",
+          "aurotrone-openshell-fs",
           ...(params.args ?? []),
         ]),
         stdin: params.stdin,
@@ -596,7 +596,7 @@ class OpenShellSandboxBackendImpl {
       ],
     });
     await withTempWorkspace(
-      { rootDir: resolveOpenShellTmpRoot(), prefix: "o-openshell-upload-" },
+      { rootDir: resolveOpenShellTmpRoot(), prefix: "aurotrone-openshell-upload-" },
       async ({ dir }) => {
         const stagedPath = path.join(dir, path.basename(localPath));
         await fs.copyFile(localPath, stagedPath);
@@ -965,7 +965,7 @@ class OpenShellSandboxBackendImpl {
         continue;
       }
       await withTempWorkspace(
-        { rootDir: resolveOpenShellTmpRoot(), prefix: "o-openshell-sync-" },
+        { rootDir: resolveOpenShellTmpRoot(), prefix: "aurotrone-openshell-sync-" },
         async ({ dir: tmpDir }) => {
           await this.runCli(
             ["sandbox", "download", this.params.execContext.sandboxName, root.remote, tmpDir],
@@ -995,7 +995,7 @@ class OpenShellSandboxBackendImpl {
     shadows: readonly string[] = [],
   ): Promise<void> {
     await withTempWorkspace(
-      { rootDir: resolveOpenShellTmpRoot(), prefix: "o-openshell-upload-" },
+      { rootDir: resolveOpenShellTmpRoot(), prefix: "aurotrone-openshell-upload-" },
       async ({ dir: tmpDir }) => {
         const remoteRootName = path.posix.basename(normalizeRemotePath(remotePath));
         const stagedRoot = path.join(tmpDir, remoteRootName);
@@ -1052,7 +1052,7 @@ class OpenShellSandboxBackendImpl {
 }
 
 function resolveOpenShellPluginConfigFromConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   fallback: ResolvedOpenShellPluginConfig,
 ): ResolvedOpenShellPluginConfig {
   const pluginConfig = config.plugins?.entries?.openshell?.config;
@@ -1083,7 +1083,7 @@ function buildLegacyOpenShellSandboxName(scopeKey: string): string {
     (acc, char) => ((acc * 33) ^ char.charCodeAt(0)) >>> 0,
     5381,
   );
-  return `o-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
+  return `aurotrone-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
 }
 
 function resolveOpenShellSandboxName(params: {
@@ -1107,7 +1107,7 @@ function parseOpenShellSandboxPhase(stdout: string): string | undefined {
 }
 
 function resolveOpenShellTmpRoot(): string {
-  return path.resolve(resolvePreferredOTmpDir());
+  return path.resolve(resolvePreferredAurotroneTmpDir());
 }
 
 function normalizeRemotePath(remotePath: string): string {

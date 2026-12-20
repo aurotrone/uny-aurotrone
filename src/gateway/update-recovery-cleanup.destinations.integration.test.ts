@@ -6,8 +6,8 @@ import type { RecoveryCleanupReport } from "../commands/doctor-session-sqlite-re
 import { useDoctorSessionSqliteTestFixture } from "../commands/doctor-session-sqlite.test-support.js";
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { readSessionSqliteMigrationManifest } from "../infra/session-sqlite-migration-manifest.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -69,7 +69,7 @@ it.each(["write", "replace"] as const)(
     expect(originals.size).toBe(2);
     const trajectory = fixture.target.completedMoves.find((move) => move.kind === "trajectory");
     expect(trajectory?.artifact?.classification).toBe("protected");
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await withEnvAsync(
       {
         ...createAuthorityGatewayTestEnv(),
@@ -103,7 +103,7 @@ it.each(["write", "replace"] as const)(
         let changed = false;
         try {
           await server.startupSettled;
-          const owner = captureGatewayStateOwner(resolveOStateSqlitePath());
+          const owner = captureGatewayStateOwner(resolveAurotroneStateSqlitePath());
           expect(owner?.ownerId).toBeTruthy();
           const configBefore = fs.readFileSync(fixture.store.configPath);
           observation.beforeAdmission = () => {

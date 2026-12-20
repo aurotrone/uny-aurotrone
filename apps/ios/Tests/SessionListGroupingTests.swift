@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -13,7 +13,7 @@ struct SessionListGroupingTests {
             Self.session("a-parent", at: 1),
             Self.session("child", at: 2, parent: "a-parent"),
             grandchild,
-            OChatSessionEntry(key: "no-date"),
+            AurotroneChatSessionEntry(key: "no-date"),
             Self.session("negative", at: -1),
         ]
         let sections = SessionListGrouping.sections(sessions, knownCategories: [], needsApproval: { _ in false })
@@ -33,9 +33,9 @@ struct SessionListGroupingTests {
         running: Bool = false,
         status: String? = nil,
         category: String? = nil,
-        parent: String? = nil) -> OChatSessionEntry
+        parent: String? = nil) -> AurotroneChatSessionEntry
     {
-        var entry = OChatSessionEntry(key: key, updatedAt: time, label: key)
+        var entry = AurotroneChatSessionEntry(key: key, updatedAt: time, label: key)
         entry.parentSessionKey = parent
         entry.pinned = pinned
         entry.unread = unread
@@ -91,8 +91,8 @@ struct SessionListGroupingTests {
         #expect(Self.layout(sections) == ["#Empty: ", "recent: a"])
     }
 
-    private static func approval(_ preview: String) -> OChatAttentionRequest {
-        OChatAttentionRequest(
+    private static func approval(_ preview: String) -> AurotroneChatAttentionRequest {
+        AurotroneChatAttentionRequest(
             id: "a",
             kind: .approval,
             sessionKey: "s",
@@ -134,8 +134,8 @@ struct SessionListGroupingTests {
             [listed, Self.session("other", at: 1)],
             knownCategories: [],
             needsApproval: { $0.key == "listed" })
-        func request(_ key: String?) -> OChatAttentionRequest {
-            OChatAttentionRequest(
+        func request(_ key: String?) -> AurotroneChatAttentionRequest {
+            AurotroneChatAttentionRequest(
                 id: key ?? "none",
                 kind: .approval,
                 sessionKey: key,
@@ -144,7 +144,7 @@ struct SessionListGroupingTests {
                 expiresAtMs: 1,
                 preview: "")
         }
-        func dot(_ requests: [OChatAttentionRequest], _ sections: [SessionListSection]) -> Bool {
+        func dot(_ requests: [AurotroneChatAttentionRequest], _ sections: [SessionListSection]) -> Bool {
             SessionListApprovalIndex().resolve(
                 requests, sessions: sections.flatMap(\.sessions), mainSessionKey: "agent:main:main",
                 defaultAgentID: "main", routingContract: nil)
@@ -216,7 +216,7 @@ struct SessionListGroupingTests {
             "working: busy-parent,>busy-child",
             "#Work: ",
         ])
-        let request = OChatAttentionRequest(
+        let request = AurotroneChatAttentionRequest(
             id: "a",
             kind: .approval,
             sessionKey: "approval-child",

@@ -1,11 +1,11 @@
 import { stableStringify } from "@aurotrone/normalization-core";
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { secretRefKey } from "./ref-contract.js";
 import { isRecord } from "./shared.js";
 
-type SecretDefaults = NonNullable<OConfig["secrets"]>["defaults"];
+type SecretDefaults = NonNullable<AurotroneConfig["secrets"]>["defaults"];
 
 export function canonicalizeSecretRefsForOwnerContract(
   value: unknown,
@@ -44,7 +44,7 @@ export function digestRuntimeWebOwnerContract(params: {
   toolConfig: unknown;
   providers: Array<{ id: string; pluginId?: string }>;
   providerId: string;
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
 }): string {
   const provider = params.providers.find((entry) => entry.id === params.providerId);
   const pluginId = provider?.pluginId;

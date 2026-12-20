@@ -30,7 +30,7 @@ const diagnostic = (runId: string, text?: string, errorMessage?: string) => ({
   stopReason: "error",
   content: text ? [{ type: "text", text }] : [],
   ...(errorMessage ? { errorMessage } : {}),
-  __o: { runId },
+  __aurotrone: { runId },
 });
 
 beforeEach(() => {
@@ -72,7 +72,7 @@ it("does not turn queued diagnostic errors into a history invalidation", async (
   }
 });
 
-const quoted = stored({ role: "user", content: "reply", __o: { replyToId: "original" } });
+const quoted = stored({ role: "user", content: "reply", __aurotrone: { replyToId: "original" } });
 it.each([
   ["missing", { found: false, oversized: false }, undefined],
   ["quoted reply", quoted, undefined],
@@ -168,7 +168,7 @@ it.each([
   expect(broadcastToConnIds.mock.calls[0]?.[1]).toMatchObject({
     messageId: "terminal",
     hasActiveRun: false,
-    message: { oRunError: { runId: "recovering-run", summary: "Recovery exhausted." } },
+    message: { aurotroneRunError: { runId: "recovering-run", summary: "Recovery exhausted." } },
   });
 });
 

@@ -7,7 +7,7 @@ import { createCronTool } from "../../agents/tools/cron-tool.js";
 import * as gatewayModule from "../../agents/tools/gateway.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as listRevision from "../../cron/list-snapshot-revision.js";
 import type { CronService } from "../../cron/service.js";
 import * as cronSort from "../../cron/service/list-page-sort.js";
@@ -16,8 +16,8 @@ import { loadCronQuarantinedJobs, loadCronStore, saveCronStore } from "../../cro
 import { cronStoreKey } from "../../cron/store/key.js";
 import type { CronJob } from "../../cron/types.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { withLocalGatewayRequestScope } from "../local-request-context.js";
 import { callCron, createReadService } from "./cron-read.test-support.js";
@@ -58,12 +58,12 @@ async function withCronStore(
     cron: CronService;
   }) => Promise<void>,
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     defaultAgentId?: string;
     jobs?: CronJob[];
   } = {},
 ) {
-  await withOTestState({ layout: "state-only" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
     setRuntimeConfigSnapshot(options.config ?? {});
     const storePath = path.join(state.root, "jobs.json");
     await saveCronStore(storePath, { version: 1, jobs: options.jobs ?? createJobs(count) });
@@ -173,7 +173,7 @@ describe("cron.list scoped SQLite snapshots", () => {
   });
 
   it("lists 146 jobs with delivery previews through the real session worker", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const jobs = createJobs(146).map((job, index) =>
       Object.assign(job, {
         agentId: "main",
@@ -212,7 +212,7 @@ describe("cron.list scoped SQLite snapshots", () => {
     withCronStore(
       3,
       async ({ context, storePath, cron }) => {
-        const db = openOStateDatabase().db;
+        const db = openAurotroneStateDatabase().db;
         const storeKey = cronStoreKey(storePath);
         const update = (sql: string, ...params: (string | number)[]) =>
           db.prepare(sql).run(...params, storeKey);
@@ -298,7 +298,7 @@ describe("cron.list scoped SQLite snapshots", () => {
 
   it("persists an explicit legacy delivery repair while retaining its account", () =>
     withCronStore(1, async ({ context, storePath }) => {
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       db.prepare(
         "UPDATE cron_jobs SET job_json = json_set(job_json, '$.delivery', json(?)) WHERE store_key = ? AND job_id = 'job-0000'",
       ).run(
@@ -317,7 +317,7 @@ describe("cron.list scoped SQLite snapshots", () => {
     }));
 
   it("keeps migrated owners outside a different ambient agent's reads and mutations", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { ops: {}, research: {} },

@@ -36,7 +36,7 @@ import {
   AgentDatabaseAdmissionError,
   createAgentDatabaseInspectionRefusal,
 } from "../../state/agent-database-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { markChatAbortTerminalOutcome } from "../chat-abort-lifecycle-internal.js";
 import { abortChatRunById } from "../chat-abort.js";
 import { projectChatDisplayMessages } from "../chat-display-projection.js";
@@ -210,7 +210,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
       providerTimeout,
       flattenedStartup,
     }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         setRuntimeConfigSnapshot({});
         const target = {
           agentId: "main",
@@ -436,7 +436,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
           const [restored] = projectChatDisplayMessages([{ role: "custom", ...notice }]);
           expect(restored).toMatchObject({
             content: resetSummary,
-            oRunError: { summary: resetSummary, presentation: { title: resetSummary } },
+            aurotroneRunError: { summary: resetSummary, presentation: { title: resetSummary } },
           });
         }
         if (providerTimeout) {
@@ -460,7 +460,7 @@ describe("createChatSendDispatchErrorLifecycle", () => {
           const restored = projectChatDisplayMessages([{ role: "custom", ...notice }]);
           expect(restored[0]).toMatchObject({
             content: summary,
-            oRunError: {
+            aurotroneRunError: {
               summary,
               presentation: {
                 title: "Your request was interrupted while the server was busy.",

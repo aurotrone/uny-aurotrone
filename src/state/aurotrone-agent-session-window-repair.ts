@@ -14,14 +14,14 @@ import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import {
   CANONICAL_SESSION_WRITER_VALIDATION_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "./o-agent-db-lease.js";
+} from "./aurotrone-agent-db-contract.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "./aurotrone-agent-db-lease.js";
 import {
-  assertOAgentSchemaContains,
-  getOAgentMigrationSchema,
+  assertAurotroneAgentSchemaContains,
+  getAurotroneAgentMigrationSchema,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-schema-helpers.js";
-import type { DB as OAgentKyselyDatabase } from "./o-agent-db.generated.js";
+} from "./aurotrone-agent-db-schema-helpers.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "./aurotrone-agent-db.generated.js";
 import { resolveSchemaMigrationIntegrityTables } from "./schema-migration-integrity-tables.js";
 
 /** Whether an agent migration validates session_windows, so orphan windows would block it. */
@@ -40,7 +40,7 @@ export function sessionWindowOrphansBlockMigration(migration: {
 }
 
 function orphanWindows(database: DatabaseSync) {
-  return getNodeSqliteKysely<OAgentKyselyDatabase>(database)
+  return getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database)
     .selectFrom("session_windows")
     .leftJoin("session_nodes", "session_nodes.session_key", "session_windows.session_key")
     .where("session_nodes.session_key", "is", null)
@@ -68,18 +68,18 @@ export function repairSessionWindowOrphans(
   }
   if (readExistingAgentSchemaMeta(database)?.schemaVersion !== schemaVersion) {
     throw new SqliteSchemaMismatchError(
-      `Agent schema markers disagree for ${pathname}; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with aurotrone backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.o.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.`,
+      `Agent schema markers disagree for ${pathname}; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with aurotrone backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.aurotrone.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.`,
     );
   }
-  assertOAgentSchemaContains(
+  assertAurotroneAgentSchemaContains(
     database,
     pathname,
-    getOAgentMigrationSchema(schemaVersion),
+    getAurotroneAgentMigrationSchema(schemaVersion),
     "current",
     true,
   );
   database.exec("PRAGMA foreign_keys = ON;");
-  const db = getNodeSqliteKysely<OAgentKyselyDatabase>(database);
+  const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database);
   const windows = orphanWindows(database);
   if (!executeSqliteQueryTakeFirstSync(database, windows)) {
     return [];
@@ -124,7 +124,7 @@ export function repairSessionWindowOrphans(
           );
         }
       }
-      invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+      invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
       assertCurrent();
       for (const window of iterateSqliteQuerySync(database, windows)) {
         deleteSessionTranscriptFtsRowsInTransaction(database, window.session_id);

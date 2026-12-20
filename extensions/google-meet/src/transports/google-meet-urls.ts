@@ -1,4 +1,4 @@
-import type { MeetingBrowserCandidateTab } from "o/plugin-sdk/meeting-runtime";
+import type { MeetingBrowserCandidateTab } from "aurotrone/plugin-sdk/meeting-runtime";
 
 export function forceMeetEnglishUi(url: string): string {
   const parsed = URL.parse(url);

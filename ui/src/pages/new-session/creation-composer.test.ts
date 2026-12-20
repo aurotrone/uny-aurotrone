@@ -101,7 +101,7 @@ describe("creation-owned follow-up input", () => {
       { wrapper: createSolidApplicationContextProvider(context).wrapper },
     );
     const background = expectDefined(
-      container.querySelector<HTMLElement>("o-session-background"),
+      container.querySelector<HTMLElement>("aurotrone-session-background"),
       "creation background",
     );
     const firstInput = container.querySelector("textarea");

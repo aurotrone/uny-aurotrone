@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolvePluginCapabilityProvider,
   resolvePluginCapabilityProviders,
@@ -10,7 +10,7 @@ import {
   type EmbeddingProviderAdapter,
 } from "./embedding-providers.js";
 
-export function listEmbeddingProviders(cfg?: OConfig): EmbeddingProviderAdapter[] {
+export function listEmbeddingProviders(cfg?: AurotroneConfig): EmbeddingProviderAdapter[] {
   const merged = new Map(
     listRegisteredEmbeddingProviders().map(({ adapter }) => [adapter.id, adapter]),
   );
@@ -28,7 +28,7 @@ export function listEmbeddingProviders(cfg?: OConfig): EmbeddingProviderAdapter[
 
 export function getEmbeddingProvider(
   id: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): EmbeddingProviderAdapter | undefined {
   const lookupIds = [id];
   const configuredProviderId = resolveConfiguredGenericEmbeddingProviderId(id, cfg);

@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createConfiguredGatewayLocalProbe } from "../../gateway/local-http-probe.js";
 
 const SUPERVISED_GATEWAY_HEALTH_PROBE_TIMEOUT_MS = 1000;
@@ -22,7 +22,7 @@ export function isGatewayHealthzResponse(statusCode: number | undefined, body: s
   }
 }
 
-export function createConfiguredGatewayHealthProbe(cfg: OConfig) {
+export function createConfiguredGatewayHealthProbe(cfg: AurotroneConfig) {
   const probe = createConfiguredGatewayLocalProbe(cfg);
   return async (params: { host: string; port: number }): Promise<boolean> => {
     const result = await probe.requestHttp({

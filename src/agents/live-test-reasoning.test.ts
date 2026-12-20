@@ -1,4 +1,4 @@
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 import { resolveLiveTestReasoning } from "./live-test-reasoning.js";

@@ -65,7 +65,7 @@ describeLive("private Node provisioning live", () => {
                 { releaseUpdateCommandPreflightForHandoff, withUpdateCommandExecutor },
                 { createPackageRuntimeRecovery },
               ] = await Promise.all([
-                import("../../infra/tmp-o-dir.js"),
+                import("../../infra/tmp-aurotrone-dir.js"),
                 import("../../../node-runtime-update.mjs"),
                 import("../../infra/update-managed-service-handoff-lease.js"),
                 import("../../process/exec.js"),
@@ -73,7 +73,7 @@ describeLive("private Node provisioning live", () => {
                 import("./update-command-node-runtime.js"),
               ]);
               const tempOwner = vi
-                .spyOn(tempRoot, "resolvePreferredOTmpDir")
+                .spyOn(tempRoot, "resolvePreferredAurotroneTmpDir")
                 .mockReturnValue(control);
               try {
                 expect(fs.readdirSync(recoveryRoot)).toEqual([]);

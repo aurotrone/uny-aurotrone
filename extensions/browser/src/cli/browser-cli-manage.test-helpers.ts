@@ -10,7 +10,7 @@ gatewayMock.mockImplementation(async (_method, _opts, request) =>
         pid: 1,
         cdpPort: 18800,
         chosenBrowser: "chrome",
-        userDataDir: "/tmp/o",
+        userDataDir: "/tmp/aurotrone",
         color: "blue",
         headless: true,
         attachOnly: false,

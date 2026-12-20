@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { withServer } from "o/plugin-sdk/test-env";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import type {
@@ -25,7 +25,7 @@ const account = {
   config: {},
 } as unknown as ResolvedGoogleChatAccount;
 
-const config = {} as OConfig;
+const config = {} as AurotroneConfig;
 
 const CHUNKS = [
   "First chunk of the assistant reply.",
@@ -70,7 +70,7 @@ function createStubHandler(params: { failCreateIndexes: Set<number>; patchStatus
       const messagesMatch = url.pathname.match(/^\/v1\/(spaces\/[^/]+)\/messages$/);
       if (req.method === "POST" && messagesMatch) {
         const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { text?: string };
-        if (body.text === "_O is typing..._") {
+        if (body.text === "_Aurotrone is typing..._") {
           json(200, {
             name: `${messagesMatch[1]}/messages/typing`,
             thread: { name: `${messagesMatch[1]}/threads/root` },

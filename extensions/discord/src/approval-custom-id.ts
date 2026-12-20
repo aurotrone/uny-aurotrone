@@ -1,5 +1,5 @@
-import { buildApprovalResolutionRef } from "o/plugin-sdk/approval-reference-runtime";
-import type { MessagePresentationAction } from "o/plugin-sdk/interactive-runtime";
+import { buildApprovalResolutionRef } from "aurotrone/plugin-sdk/approval-reference-runtime";
+import type { MessagePresentationAction } from "aurotrone/plugin-sdk/interactive-runtime";
 import type { ComponentData } from "./internal/components.base.js";
 
 type DiscordApprovalAction = Extract<MessagePresentationAction, { type: "approval" }>;

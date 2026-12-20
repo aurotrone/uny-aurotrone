@@ -10,7 +10,7 @@ import {
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const managedStateTransactions = resolveGlobalSingleton(
-  Symbol.for("o.managedStateTransactions"),
+  Symbol.for("aurotrone.managedStateTransactions"),
   () => new WeakSet<EngineConnection>(),
 );
 export function isManagedStateTransaction(database: EngineConnection): boolean {
@@ -24,7 +24,7 @@ export function runManagedStateTransaction<T>(
 ): T {
   if (database.isTransaction && !managedStateTransactions.has(database)) {
     throw new Error(
-      "Cannot join an unmanaged shared-state transaction; enter through runOStateWriteTransaction before BEGIN.",
+      "Cannot join an unmanaged shared-state transaction; enter through runAurotroneStateWriteTransaction before BEGIN.",
     );
   }
   const transaction = () =>

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveSystemAgentConfiguredRouteFromConfig,
   type SystemAgentConfigSnapshot,
@@ -30,7 +30,7 @@ export async function completeSetupInference(
 
 export async function completeSetupInferenceConfig(
   params: SetupInferenceRequestParams & {
-    config: OConfig;
+    config: AurotroneConfig;
     configSnapshot?: SystemAgentConfigSnapshot;
     prompt: string;
   },

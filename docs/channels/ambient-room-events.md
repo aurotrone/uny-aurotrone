@@ -186,7 +186,7 @@ Use an agent override when several agents share the same room but only one shoul
       main: {
         groupChat: {
           unmentionedInbound: "room_event",
-          mentionPatterns: ["@o", "aurotrone"],
+          mentionPatterns: ["@aurotrone", "aurotrone"],
         },
       },
     },

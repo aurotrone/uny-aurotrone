@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";
 import { MatrixMediaSizeLimitError } from "../media-errors.js";
@@ -21,9 +21,9 @@ vi.mock("./media.js", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/media-understanding-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>();
   return {
     ...actual,
     createChannelPreflightAudio: (

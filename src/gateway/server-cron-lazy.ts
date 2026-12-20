@@ -168,13 +168,13 @@ export function createLazyGatewayCronState(
         current.cron.removeAgentJobsTransactional(agentId, commit),
       );
     },
-    async reauthorizeOIdJobs(jobs, assertCurrent) {
+    async reauthorizeAurotroneIdJobs(jobs, assertCurrent) {
       const current = await load();
-      if (!current.cron.reauthorizeOIdJobs || stopped || closed) {
+      if (!current.cron.reauthorizeAurotroneIdJobs || stopped || closed) {
         throw new Error("The automation scheduler is unavailable.");
       }
       return runWithInstallation(() =>
-        current.cron.reauthorizeOIdJobs!(jobs, assertCurrent),
+        current.cron.reauthorizeAurotroneIdJobs!(jobs, assertCurrent),
       );
     },
     quiesceJobs: bindCron((state) => state.cron.quiesceJobs.bind(state.cron)),
@@ -203,24 +203,24 @@ export function createLazyGatewayCronState(
     acceptsScriptPayload(job, script) {
       return loaded?.cron.acceptsScriptPayload(job, script) ?? false;
     },
-    async stopOIdRuns(lineage) {
+    async stopAurotroneIdRuns(lineage) {
       if (loaded && !stopped && !closed) {
-        await runWithInstallation(() => loaded?.cron.stopOIdRuns?.(lineage));
+        await runWithInstallation(() => loaded?.cron.stopAurotroneIdRuns?.(lineage));
       }
     },
-    async suspendOIdJobs(lineage, assertCurrent) {
+    async suspendAurotroneIdJobs(lineage, assertCurrent) {
       const captured = { ...lineage };
       assertCurrent();
       const current = await load();
-      if (!current.cron.suspendOIdJobs || stopped || closed) {
+      if (!current.cron.suspendAurotroneIdJobs || stopped || closed) {
         throw new Error("The automation scheduler is unavailable.");
       }
       return await runWithInstallation(() =>
-        current.cron.suspendOIdJobs!(captured, assertCurrent),
+        current.cron.suspendAurotroneIdJobs!(captured, assertCurrent),
       );
     },
-    AurotroneIdResetImpact(lineage) {
-      return loaded?.cron.AurotroneIdResetImpact?.(lineage) ?? null;
+    openAuroIdResetImpact(lineage) {
+      return loaded?.cron.openAuroIdResetImpact?.(lineage) ?? null;
     },
     getLoadedJobs() {
       return loaded?.cron.getLoadedJobs();

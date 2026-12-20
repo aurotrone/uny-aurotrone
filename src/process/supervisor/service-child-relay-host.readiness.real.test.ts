@@ -11,7 +11,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.skipIf(process.platform === "win32").each(["consume", "cancel"] as const)(
   "drains real relay output while private input is pending: %s",
   async (operation) => {
-    const cwd = tempDirs.make("o-relay-readiness-");
+    const cwd = tempDirs.make("aurotrone-relay-readiness-");
     const release = path.join(cwd, "consume");
     const secret = Buffer.alloc(1024 * 1024, 0x5a);
     const expectedHash = createHash("sha256").update(secret).digest("hex");

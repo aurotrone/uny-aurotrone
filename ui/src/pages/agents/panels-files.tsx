@@ -13,7 +13,7 @@ import {
   Show,
 } from "solid-js";
 import type { AgentFileEntry } from "../../api/types.ts";
-import type { OModalDialog } from "../../components/modal-dialog.tsx";
+import type { AurotroneModalDialog } from "../../components/modal-dialog.tsx";
 import { HubTabs } from "../../components/solid/hub-tabs.tsx";
 import { Icon } from "../../components/solid/icon.tsx";
 import { InlineAlert } from "../../components/solid/inline-alert.tsx";
@@ -509,7 +509,7 @@ export function AgentFiles(
                 fallback={<SettingsEmpty message={t("agents.files.selectFile")} />}
               >
                 {(entry) => {
-                  let previewModal: OModalDialog | undefined;
+                  let previewModal: AurotroneModalDialog | undefined;
                   const [fullscreen, setFullscreen] = createSignal(false);
                   const fullscreenLabel = () =>
                     t(fullscreen() ? "agents.files.collapsePreview" : "agents.files.expandPreview");
@@ -586,12 +586,12 @@ export function AgentFiles(
                           }
                         />
                       </label>
-                      <o-modal-dialog
+                      <aurotrone-modal-dialog
                         ref={(element) => (previewModal = element)}
                         class={["agent-file-preview", { fullscreen: fullscreen() }]}
                         manual
                         label={entry().name}
-                        style={{ "--o-modal-width": "min(1040px, calc(100vw - 32px))" }}
+                        style={{ "--aurotrone-modal-width": "min(1040px, calc(100vw - 32px))" }}
                         onModal-cancel={() => setFullscreen(false)}
                       >
                         <AgentFilePreview
@@ -660,7 +660,7 @@ export function AgentFiles(
                                   {preview().activeName}
                                 </h2>
                                 <div class="md-preview-dialog__actions">
-                                  <o-tooltip prop:content={fullscreenLabel()}>
+                                  <aurotrone-tooltip prop:content={fullscreenLabel()}>
                                     <button
                                       type="button"
                                       class={[
@@ -678,7 +678,7 @@ export function AgentFiles(
                                         <Icon name="minimize" />
                                       </span>
                                     </button>
-                                  </o-tooltip>
+                                  </aurotrone-tooltip>
                                   <button
                                     type="button"
                                     class="oc-icon-button oc-icon-button--28 oc-dialog__close"
@@ -723,7 +723,7 @@ export function AgentFiles(
                                   options={{ codeBlockChrome: "none", mode: "document" }}
                                 />
                               </div>
-                              <o-modal-actions class="oc-dialog__footer md-preview-dialog__footer">
+                              <aurotrone-modal-actions class="oc-dialog__footer md-preview-dialog__footer">
                                 <button
                                   type="button"
                                   class="btn btn--sm"
@@ -732,11 +732,11 @@ export function AgentFiles(
                                 >
                                   <Icon name="edit" /> {t("agents.files.editFile")}
                                 </button>
-                              </o-modal-actions>
+                              </aurotrone-modal-actions>
                             </div>
                           )}
                         </AgentFilePreview>
-                      </o-modal-dialog>
+                      </aurotrone-modal-dialog>
                     </>
                   );
                 }}

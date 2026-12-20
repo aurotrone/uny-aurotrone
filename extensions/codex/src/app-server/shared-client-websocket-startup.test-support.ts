@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
 import { expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerStartOptions } from "./config.js";

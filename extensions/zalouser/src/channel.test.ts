@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // oxfmt-ignore
@@ -62,8 +62,8 @@ function required<T>(value: T | null | undefined): T {
 }
 
 function config(
-  zalouser: NonNullable<NonNullable<OConfig["channels"]>["zalouser"]>,
-): OConfig {
+  zalouser: NonNullable<NonNullable<AurotroneConfig["channels"]>["zalouser"]>,
+): AurotroneConfig {
   return { channels: { zalouser } };
 }
 

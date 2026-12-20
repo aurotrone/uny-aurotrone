@@ -211,7 +211,7 @@ describe("resolveInitialApplicationLocation", () => {
   it.each([
     ["/settings/appearance", "", "main", ""],
     ["/sessions", "?session=agent%3Amain%3Amain", "agent:main:main", ""],
-    ["/o/chat/main/", "", "agent:research:workspace", "/o"],
+    ["/aurotrone/chat/main/", "", "agent:research:workspace", "/aurotrone"],
   ])(
     "preserves explicit %s state without waiting for defaults",
     async (pathname, search, sessionKey, basePath) => {

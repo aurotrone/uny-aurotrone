@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe.skipIf(process.platform === "win32")("infer local audio executable selection", () => {
   it("transcribes through a home-relative symlink parent before lexical and later PATH decoys", async () => {
-    const root = tempDirs.make("o-infer-local-audio-");
+    const root = tempDirs.make("aurotrone-infer-local-audio-");
     const binDir = path.join(root, "qa-stt-bin");
     const decoyDir = path.join(root, "decoy-bin");
     const tmp = path.join(root, "tmp");

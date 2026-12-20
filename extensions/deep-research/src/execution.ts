@@ -1,4 +1,4 @@
-import type { PluginServiceSessionWorkV1 } from "o/plugin-sdk/plugin-entry";
+import type { PluginServiceSessionWorkV1 } from "aurotrone/plugin-sdk/plugin-entry";
 
 export type ResearchExecution = {
   agentId?: string;

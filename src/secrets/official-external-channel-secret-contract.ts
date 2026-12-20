@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getOfficialExternalChannelSecretContract,
   getOfficialExternalPluginCatalogManifest,
@@ -23,7 +23,7 @@ import type { SecretTargetRegistryEntry } from "./target-registry-types.js";
 
 type OfficialExternalChannelSecretContractApi = {
   collectRuntimeConfigAssignments: (params: {
-    config: OConfig;
+    config: AurotroneConfig;
     defaults: SecretDefaults | undefined;
     context: ResolverContext;
   }) => void;

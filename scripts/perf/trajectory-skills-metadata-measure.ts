@@ -65,8 +65,8 @@ const { loadPluginMetadataSnapshot } =
   await import("../../src/plugins/plugin-metadata-snapshot.js");
 const { replaceSessionEntry } = await import("../../src/config/sessions/session-accessor.js");
 const { createTrajectoryRuntimeRecorder } = await import("../../src/trajectory/runtime.js");
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { loadSqliteTrajectoryRuntimeEventRowsSync } =
   await import("../../src/trajectory/runtime-store.sqlite.js");
 const env = {
@@ -456,7 +456,7 @@ try {
   }
   await recorder.flush();
   assert.equal(recorder.describeFlushState(), undefined);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   const persisted = loadSqliteTrajectoryRuntimeEventRowsSync(target);
   assert.equal(persisted.length, goldens.length);
   const normalized =
@@ -506,6 +506,6 @@ try {
   }
   inspector.disconnect();
   await closeSkillsWatchers();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

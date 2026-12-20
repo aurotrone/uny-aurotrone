@@ -1,11 +1,11 @@
 import { Readable } from "node:stream";
-import { resolveAgentDir } from "o/plugin-sdk/agent-scope-runtime";
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage, readErrorName } from "o/plugin-sdk/error-runtime";
-import { unlinkIfExists } from "o/plugin-sdk/media-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage, readErrorName } from "aurotrone/plugin-sdk/error-runtime";
+import { unlinkIfExists } from "aurotrone/plugin-sdk/media-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getDiscordRuntime } from "../runtime.js";
 import { maybeControlDiscordVoiceAgentRun } from "./agent-control.js";
 import { type DiscordVoiceIngressContext, runDiscordVoiceAgentTurn } from "./ingress.js";
@@ -21,7 +21,7 @@ type DiscordVoiceResponseParams = {
   entry: VoiceSessionEntry;
   accountId: string;
   userId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordAccountConfig;
   runtime: RuntimeEnv;
   enqueuePlayback: (entry: VoiceSessionEntry, task: () => Promise<void>) => void;

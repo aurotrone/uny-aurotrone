@@ -42,11 +42,11 @@ describe("summarizeGatewayServiceLayout", () => {
     async () => {
       const root = dirs.make("service-slot-");
       const slot = path.join(root, "aurotrone");
-      await fs.symlink(path.join(root, "releases/live/o"), slot);
+      await fs.symlink(path.join(root, "releases/live/aurotrone"), slot);
       const link = vi.spyOn(fsSync, "lstatSync");
       const resolve = vi.spyOn(fsSync.realpathSync, "native");
       const command = {
-        programArguments: ["node", path.join(root, "o-launcher.mjs"), "gateway"],
+        programArguments: ["node", path.join(root, "aurotrone-launcher.mjs"), "gateway"],
       };
       await expect(
         resolveGatewayServicePackage(command, () => {
@@ -59,7 +59,7 @@ describe("summarizeGatewayServiceLayout", () => {
     },
   );
 
-  it.each(["o.mjs", "o-launcher.mjs"])(
+  it.each(["aurotrone.mjs", "aurotrone-launcher.mjs"])(
     "stops follow-up lookups when resolving %s spends the budget",
     async (entry) => {
       const root = dirs.make("service-forwarding-");
@@ -78,7 +78,7 @@ describe("summarizeGatewayServiceLayout", () => {
         }),
       ).rejects.toThrow("expired");
       expect(exists).not.toHaveBeenCalledWith(path.join(root, "release-launcher-forward.mjs"));
-      expect(slot).not.toHaveBeenCalledWith(path.join(root, "lib/node_modules/o"));
+      expect(slot).not.toHaveBeenCalledWith(path.join(root, "lib/node_modules/aurotrone"));
     },
   );
 
@@ -119,7 +119,7 @@ describe("summarizeGatewayServiceLayout", () => {
 
   it.each<[string[], string]>([
     [["node", "dist/index.js", "gateway", "run"], "dist/index.js"],
-    [["node", "./o-launcher.mjs", "gateway"], "o/dist/index.js"],
+    [["node", "./aurotrone-launcher.mjs", "gateway"], "aurotrone/dist/index.js"],
     [
       ["node", "--title", "gateway", "dist/index.js", "--profile", "dev", "gateway"],
       "dist/index.js",
@@ -132,8 +132,8 @@ describe("summarizeGatewayServiceLayout", () => {
     "resolves a relative entrypoint without mistaking root options for the script: %j",
     async (programArguments, entrypoint) => {
       await expect(
-        summarizeGatewayServiceLayout({ programArguments, workingDirectory: "/repo/o" }),
-      ).resolves.toHaveProperty("entrypoint", path.join("/repo/o", entrypoint));
+        summarizeGatewayServiceLayout({ programArguments, workingDirectory: "/repo/aurotrone" }),
+      ).resolves.toHaveProperty("entrypoint", path.join("/repo/aurotrone", entrypoint));
     },
   );
 
@@ -159,7 +159,7 @@ describe("summarizeGatewayServiceLayout", () => {
 it.each(["stable", "foreign", "pinned", "paired", "different-mount"] as const)(
   "checks the effective launcher against the managed installation (%s)",
   async (layout) => {
-    const root = await fs.realpath(dirs.make("o-update-release-owner-"));
+    const root = await fs.realpath(dirs.make("aurotrone-update-release-owner-"));
     const managedRoot = path.join(root, "aurotrone");
     const release = path.join(root, "releases", "selected");
     const foreign = path.join(root, "foreign", "releases", "selected");

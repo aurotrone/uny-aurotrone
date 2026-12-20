@@ -1,6 +1,6 @@
 import { hostname as readHostName } from "node:os";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isLoopbackHost } from "o/plugin-sdk/request-url";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/request-url";
 import type {
   CodexAppServerConnectionClass,
   CodexAppServerDefaultPolicy,
@@ -9,7 +9,7 @@ import type {
   CodexAppServerPolicyMode,
   CodexAppServerRuntimeOptions,
   CodexAppServerTransportMode,
-  OExecMode,
+  AurotroneExecMode,
   ResolvedCodexAppServerNetworkProxyConfig,
 } from "./config-contracts.js";
 import { selectGuardianSandbox } from "./config-exec-policy.js";
@@ -109,7 +109,7 @@ function removeUndefinedJsonFields(value: Record<string, JsonValue | undefined>)
 }
 
 export function hasCodexMcpToolApprovalOverrides(
-  servers: NonNullable<OConfig["mcp"]>["servers"],
+  servers: NonNullable<AurotroneConfig["mcp"]>["servers"],
   serverNames?: readonly string[],
   projectedMcpServers?: Record<string, Record<string, unknown>>,
 ): boolean {
@@ -197,8 +197,8 @@ export function resolveDefaultCodexAppServerPolicy(params: {
   transport: CodexAppServerTransportMode;
   forceGuardian?: boolean;
   forceUserReviewer?: boolean;
-  execModeRequiringPromptingApprovals?: Extract<OExecMode, "auto" | "ask">;
-  execModeRequiringUserReviewer?: OExecMode;
+  execModeRequiringPromptingApprovals?: Extract<AurotroneExecMode, "auto" | "ask">;
+  execModeRequiringUserReviewer?: AurotroneExecMode;
   env?: NodeJS.ProcessEnv;
   requirementsToml?: string | null;
   platform?: NodeJS.Platform;

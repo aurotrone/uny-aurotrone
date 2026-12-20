@@ -13,9 +13,9 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { createWarnLogCapture } from "../../logging/test-helpers/warn-log-capture.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { InvalidWorktreeBaseRefError, resolveWorktreeBase } from "./base-ref.js";
 import { readRepositoryBranches } from "./branches.runtime.js";
 import {
@@ -36,7 +36,7 @@ describe("ManagedWorktreeService branch discovery", () => {
   let service: ManagedWorktreeService;
 
   beforeEach(async () => {
-    root = tempDirs.make("o-worktree-branches-", await fs.realpath(os.tmpdir()));
+    root = tempDirs.make("aurotrone-worktree-branches-", await fs.realpath(os.tmpdir()));
     vi.stubEnv("GIT_CONFIG_PARAMETERS", undefined);
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", path.join(root, "global.gitconfig"));
@@ -51,8 +51,8 @@ describe("ManagedWorktreeService branch discovery", () => {
     vi.restoreAllMocks();
     syncBuiltinESMExports();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -213,7 +213,7 @@ describe("ManagedWorktreeService branch discovery", () => {
     expect(await git(repo, "symbolic-ref", "refs/remotes/origin/HEAD")).toBe(
       "refs/remotes/origin/next",
     );
-    expect(await git(repo, "branch", "--list", "o/explicit-base")).toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/explicit-base")).toBe("");
     expect(await service.listRegistryRecords()).toEqual([created]);
   });
 

@@ -6,10 +6,10 @@ import { expect, it } from "vitest";
 import { isCompactionSummaryRequest } from "../../test/helpers/compaction-summary-request.js";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import { clearEmbeddedSessionPromptStates } from "./embedded-agent-runner/session-prompt-state.js";
@@ -73,11 +73,11 @@ it(
   "replays a compacted in-flight tool turn identically in later runs",
   { timeout: TEST_TIMEOUT_MS },
   async () => {
-    await withOTestState({ label: "compaction-thinking-prefix" }, async (state) => {
+    await withAurotroneTestState({ label: "compaction-thinking-prefix" }, async (state) => {
       const pluginDir = state.path("probe-plugin");
       await fs.mkdir(pluginDir, { recursive: true });
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: "probe-proof",
           activation: { onStartup: true },
@@ -91,7 +91,7 @@ it(
           api.registerTool({ name: "cache_probe", label: "Cache probe", description: "Return a synthetic record.", parameters: { type: "object", properties: {} }, execute: async () => ({ content: [{ type: "text", text: "synthetic tool result" }] }) });
         }};`,
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
           defaults: {
@@ -146,7 +146,7 @@ it(
         agentId: "main",
         sessionId,
         sessionKey,
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
       await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
       const seed = await SessionManager.openAsync(target, state.workspaceDir);

@@ -1,13 +1,13 @@
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { ensureAuthProfileStoreWithoutExternalProfilesAsync } from "../agents/auth-profiles/store-runtime.js";
 import { hasAuthProfileForProvider } from "../agents/tools/model-config.helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasExistingKey, hasKeyInEnv, resolveExistingKey } from "../flows/search-setup.js";
 import type { PluginWebSearchProviderEntry } from "../plugins/types.js";
 import { t } from "./i18n/index.js";
 
 export async function resolveWebSearchCredentialSummary(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string;
   entry?: PluginWebSearchProviderEntry;
   agentDir: string;

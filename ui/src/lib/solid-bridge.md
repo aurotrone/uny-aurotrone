@@ -12,7 +12,7 @@ type Props = { open: boolean; label: string };
 type Methods = { show(): void; close(): void };
 
 export const Dialog = defineSolidBridge<Props, Methods>(
-  "o-example-dialog",
+  "aurotrone-example-dialog",
   (props, host) => (
     <dialog open={props.open} aria-label={props.label}>
       {props.children}

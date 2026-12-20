@@ -30,7 +30,7 @@ it.each([false, true])(
     const row = { key, agentId: "main", sessionId, kind: "direct" as const, updatedAt: 1 };
     const target = {
       ...nativeHistoryMessage(1, "Travel budget approved: reserve $480."),
-      __o: { id: messageId, seq: 1 },
+      __aurotrone: { id: messageId, seq: 1 },
     };
     const tail = {
       sessionId,

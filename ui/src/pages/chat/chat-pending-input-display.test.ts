@@ -34,7 +34,7 @@ it("keeps completion receipts and hidden inputs out of the composer queue withou
   const attachment = input("attachment", {
     role: "user",
     content: [],
-    __o: {
+    __aurotrone: {
       media: [
         {
           url: "media://inbound/example.png",

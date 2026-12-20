@@ -26,7 +26,7 @@ type QaThresholds = {
   cpuRegressionMultiplier?: number;
   wallRegressionMultiplier?: number;
 };
-const MANIFEST_NAMES = ["o.plugin.json", "o.plugin.json5"];
+const MANIFEST_NAMES = ["aurotrone.plugin.json", "aurotrone.plugin.json5"];
 const ANSI_PATTERN = new RegExp(String.raw`\u001B\[[0-9;]*m`, "gu");
 const QA_SUMMARY_MAX_BYTES_ENV = "AUROTRONE_PLUGIN_GATEWAY_GAUNTLET_QA_SUMMARY_MAX_BYTES";
 const DEFAULT_QA_SUMMARY_MAX_BYTES = 2 * 1024 * 1024;

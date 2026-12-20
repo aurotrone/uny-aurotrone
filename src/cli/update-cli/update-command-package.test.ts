@@ -11,7 +11,7 @@ import {
   writePackageRoot,
 } from "../../infra/package-update-steps.test-support.js";
 import type { PackageUpdateTransaction } from "../../infra/package-update-swap-contract.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import {
   UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
   writeUpdatePostInstallDoctorResult,
@@ -32,7 +32,7 @@ import {
 import * as processRunner from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
@@ -95,7 +95,7 @@ const packageEnv = (directory: string) => ({
   AUROTRONE_CONFIG_PATH: path.join(directory, "aurotrone.json"),
 });
 async function doctorEnvironment() {
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(base);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(base);
   const env = packageEnv(base);
   await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}\n");
   return { installEnv: env, managedServiceEnv: env };
@@ -316,7 +316,7 @@ it.each(["guidance", "staging"])(
           expect(serialized).not.toContain("stepResult");
         }
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
     } else {
       const result = await runPackageInstallUpdate({
@@ -344,7 +344,7 @@ it.each(["guidance", "staging"])(
   },
 );
 
-it.each(["https://example.invalid/candidate.tgz", "o@file:../candidate"])(
+it.each(["https://example.invalid/candidate.tgz", "aurotrone@file:../candidate"])(
   "honors artifact %s without skipping candidate validation",
   async (tag) => {
     vi.spyOn(Date, "now").mockReturnValue(Date.now());
@@ -356,14 +356,14 @@ it.each(["https://example.invalid/candidate.tgz", "o@file:../candidate"])(
     });
     const update = runPackageInstallUpdate({
       ...params,
-      tag: tag.startsWith("o@") ? "latest" : tag,
-      installEnv: tag.startsWith("o@") ? { AUROTRONE_UPDATE_PACKAGE_SPEC: tag } : {},
+      tag: tag.startsWith("aurotrone@") ? "latest" : tag,
+      installEnv: tag.startsWith("aurotrone@") ? { AUROTRONE_UPDATE_PACKAGE_SPEC: tag } : {},
       invocationCwd: base,
       ...gate,
     });
     await expect(update).rejects.toBe(gate.stopped);
     gate.expectCalls(1, 1);
-    if (tag === "o@file:../candidate") {
+    if (tag === "aurotrone@file:../candidate") {
       const install = vi
         .mocked(processRunner.runCommandWithTimeout)
         .mock.calls.find(([argv]) => argv.includes(tag));
@@ -604,7 +604,7 @@ it.each([
     });
     const result = await runPackageInstallUpdate({
       ...params,
-      installSpec: "o@2026.5.14",
+      installSpec: "aurotrone@2026.5.14",
       managedServiceEnv: packageEnv(base),
       workTimeoutMs,
     });

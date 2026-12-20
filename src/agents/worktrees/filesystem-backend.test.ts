@@ -22,13 +22,13 @@ describe.skipIf(process.platform === "win32")("worktree filesystem backend", () 
   });
 
   it("falls back when native cloning is unavailable", async () => {
-    const root = tempDirs.make("o-filesystem-backend-");
+    const root = tempDirs.make("aurotrone-filesystem-backend-");
     vi.spyOn(nativeWorktreeFilesystem, "probe").mockResolvedValue(undefined);
     await expect(detectWorktreeFilesystemBackend(root, options)).resolves.toBeNull();
   });
 
   it("admits XFS with room for independently allocated directory and file metadata", async () => {
-    const root = tempDirs.make("o-filesystem-backend-");
+    const root = tempDirs.make("aurotrone-filesystem-backend-");
     vi.spyOn(nativeWorktreeFilesystem, "probe").mockResolvedValue("xfs");
     const backend = await detectWorktreeFilesystemBackend(root, options);
     assert(backend);
@@ -39,7 +39,7 @@ describe.skipIf(process.platform === "win32")("worktree filesystem backend", () 
   it.skipIf(process.platform !== "linux" || !process.env.AUROTRONE_TEST_XFS_ROOT)(
     "clones independent XFS contents, executable modes, and literal symlinks",
     async () => {
-      const root = tempDirs.make("o-xfs-clone-", process.env.AUROTRONE_TEST_XFS_ROOT);
+      const root = tempDirs.make("aurotrone-xfs-clone-", process.env.AUROTRONE_TEST_XFS_ROOT);
       const source = path.join(root, "source");
       const destination = path.join(root, "destination");
       const backend = await detectWorktreeFilesystemBackend(root, options);
@@ -75,7 +75,7 @@ describe.skipIf(process.platform === "win32")("worktree filesystem backend", () 
   it.each(["abort", "authority"])(
     "does not hide %s loss behind an unavailable filesystem probe",
     async (reason) => {
-      const root = tempDirs.make("o-filesystem-backend-");
+      const root = tempDirs.make("aurotrone-filesystem-backend-");
       const controller = new AbortController();
       const authority = revocableAuthority();
       vi.spyOn(nativeWorktreeFilesystem, "probe").mockImplementation(async () => {

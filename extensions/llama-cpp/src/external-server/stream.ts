@@ -1,12 +1,12 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { streamSimple } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   resolveOpenAICompletionsResponseFormat,
   setQwenChatTemplateThinking,
-} from "o/plugin-sdk/provider-stream-shared";
-import { createProviderWaitObserver } from "o/plugin-sdk/provider-transport-runtime";
-import { asRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { createProviderWaitObserver } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { asRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { LLAMA_CPP_SERVER, type LlamaServerIdentity } from "./defaults.js";
 
 function normalizeLlamaServerResponseFormat(

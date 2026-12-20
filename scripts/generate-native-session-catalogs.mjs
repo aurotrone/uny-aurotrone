@@ -7,7 +7,7 @@ const root = process.cwd();
 const catalogs = [];
 const localOwners = new Set();
 for (const dir of fs.readdirSync(path.join(root, "extensions")).toSorted()) {
-  const file = path.join(root, "extensions", dir, "o.plugin.json");
+  const file = path.join(root, "extensions", dir, "aurotrone.plugin.json");
   if (!fs.existsSync(file)) {
     continue;
   }
@@ -38,19 +38,19 @@ for (const name of ["plugin", "provider", "channel"]) {
       continue;
     }
     const catalog = byId.get(pluginId);
-    const previous = entry.o.setup?.nativeSessionCatalog;
+    const previous = entry.aurotrone.setup?.nativeSessionCatalog;
     if (JSON.stringify(previous) === JSON.stringify(catalog)) {
       continue;
     }
     if (catalog) {
-      entry.o.setup = { ...entry.o.setup, nativeSessionCatalog: catalog };
+      entry.aurotrone.setup = { ...entry.aurotrone.setup, nativeSessionCatalog: catalog };
     } else {
-      const setup = { ...entry.o.setup };
+      const setup = { ...entry.aurotrone.setup };
       delete setup.nativeSessionCatalog;
       if (Object.keys(setup).length > 0) {
-        entry.o.setup = setup;
+        entry.aurotrone.setup = setup;
       } else {
-        delete entry.o.setup;
+        delete entry.aurotrone.setup;
       }
     }
     changed = true;
@@ -59,7 +59,7 @@ for (const name of ["plugin", "provider", "channel"]) {
 }
 const rendered = `${JSON.stringify(catalogs, null, 2)}\n`;
 outputs.set("scripts/lib/native-session-catalogs.json", rendered);
-outputs.set("apps/macos/Sources/O/Resources/NativeSessionCatalogs.json", rendered);
+outputs.set("apps/macos/Sources/Aurotrone/Resources/NativeSessionCatalogs.json", rendered);
 for (const [relative, text] of outputs) {
   const file = path.join(root, relative);
   const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : undefined;

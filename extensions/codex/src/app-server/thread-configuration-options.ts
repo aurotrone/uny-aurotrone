@@ -1,4 +1,4 @@
-import type { buildAgentRuntimePlan } from "o/plugin-sdk/agent-harness-runtime";
+import type { buildAgentRuntimePlan } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { CodexAppServerRuntimeOptions } from "./config-contracts.js";
 import type { CodexNativeExecutionPolicy } from "./native-execution-policy.js";
 import type {

@@ -173,5 +173,5 @@ Look for:
 
 Related:
 
-- [Browser (O-managed)](/tools/browser)
+- [Browser (Aurotrone-managed)](/tools/browser)
 - [Browser troubleshooting](/tools/browser/troubleshooting#linux)

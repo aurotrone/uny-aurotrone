@@ -122,7 +122,7 @@ test("named preferences stay profile-scoped over authenticated multi-agent Gatew
           skipDefaultAuth: true,
           prePairDevice: true,
           scopes,
-          client: { id: "o-android", mode: "ui", platform: "android", version: "1.0.0" },
+          client: { id: "aurotrone-android", mode: "ui", platform: "android", version: "1.0.0" },
           caps: personal ? ["personal-session-pins"] : [],
         });
         expect(reply, JSON.stringify(reply.error)).toMatchObject({

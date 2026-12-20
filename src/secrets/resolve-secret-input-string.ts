@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   normalizeSecretInputString,
   parseSecretRef,
@@ -6,7 +6,7 @@ import {
 } from "../config/types.secrets.js";
 
 export async function materializeSecretInput(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   value: unknown;
   env: NodeJS.ProcessEnv;
   normalize?: (value: unknown) => string | undefined;

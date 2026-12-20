@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({

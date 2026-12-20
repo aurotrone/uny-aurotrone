@@ -1,22 +1,22 @@
-import { ensureGlobalUndiciEnvProxyDispatcher } from "o/plugin-sdk/runtime-env";
+import { ensureGlobalUndiciEnvProxyDispatcher } from "aurotrone/plugin-sdk/runtime-env";
 import {
   mockPinnedHostnameResolution,
   PROXY_FIXTURE_HOST,
   PROXY_FIXTURE_PAYLOAD,
   withProxyFixture,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { getGlobalDispatcher, setGlobalDispatcher } from "undici";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildFalMusicGenerationProvider } from "./music-generation-provider.js";
 
 const { postJsonResponse } = vi.hoisted(() => ({ postJsonResponse: vi.fn() }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "synthetic-fal-key" }),
 }));
-vi.mock("o/plugin-sdk/provider-http", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   postJsonResponse,
 }));
 

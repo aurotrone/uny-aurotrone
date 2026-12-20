@@ -1,13 +1,13 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor struct ChatPRVisibilityTests {
     @Test func `hiding survives relaunch without following other P rs or chats`() throws {
         let suite = "ChatPRVisibilityTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let chat = OChatSessionTarget(sessionKey: "main", agentID: "demo")
+        let chat = AurotroneChatSessionTarget(sessionKey: "main", agentID: "demo")
         let scope = ChatPRVisibility.scope(gateway: "one", target: chat)
         let store = ChatPRVisibility(defaults: defaults)
         store.setHidden(true, ids: ["Paper/Trail#1"], in: scope)

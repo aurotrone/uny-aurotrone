@@ -25,23 +25,23 @@ import * as agentDeletion from "./agent-deletion-journal.js";
 import {
   AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION,
   AGENT_ACTIVE_EVENT_FACTS_SQL,
-} from "./o-agent-active-event-facts-schema.js";
-import { ensureOAgentBoardSchemaInTransaction } from "./o-agent-board-schema.js";
+} from "./aurotrone-agent-active-event-facts-schema.js";
+import { ensureAurotroneAgentBoardSchemaInTransaction } from "./aurotrone-agent-board-schema.js";
 import {
   ensureLegacySessionEntryValidityTriggers,
   migrateCanonicalSessionWriterValidation,
   seedCanonicalSessionValidationPending,
-} from "./o-agent-canonical-validation-migration.js";
+} from "./aurotrone-agent-canonical-validation-migration.js";
 import {
   adoptCanonicalSessionValidationSchema,
   canonicalSessionValidationSchemaSql,
-} from "./o-agent-canonical-validation-schema.js";
-import { AGENT_COLD_ARCHIVE_CHUNKS_SQL } from "./o-agent-cold-archive-chunks-schema.js";
-import { migrateAgentColdNavigationInTransaction } from "./o-agent-cold-navigation-schema.js";
+} from "./aurotrone-agent-canonical-validation-schema.js";
+import { AGENT_COLD_ARCHIVE_CHUNKS_SQL } from "./aurotrone-agent-cold-archive-chunks-schema.js";
+import { migrateAgentColdNavigationInTransaction } from "./aurotrone-agent-cold-navigation-schema.js";
 import {
   AGENT_CREATION_OPERATIONS_SCHEMA_VERSION,
   AGENT_CREATION_OPERATIONS_SQL,
-} from "./o-agent-creation-operations-schema.js";
+} from "./aurotrone-agent-creation-operations-schema.js";
 import {
   AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION,
   AGENT_COLD_NAVIGATION_SCHEMA_VERSION,
@@ -56,23 +56,23 @@ import {
   CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION,
   CANONICAL_SESSION_WRITER_VALIDATION_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  type OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
-import * as maintenanceAuthority from "./o-agent-db-lease.js";
-import { migrateOAgentSchema } from "./o-agent-db-legacy-schema.js";
-import * as maintenanceLease from "./o-agent-db-maintenance-authority.js";
-import { persistAgentSchemaMetadata } from "./o-agent-db-metadata-write.js";
-import { ensureOAgentDatabasePermissions } from "./o-agent-db-permissions.js";
-import { registerOAgentDatabase } from "./o-agent-db-registry.js";
+  type AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
+import * as maintenanceAuthority from "./aurotrone-agent-db-lease.js";
+import { migrateAurotroneAgentSchema } from "./aurotrone-agent-db-legacy-schema.js";
+import * as maintenanceLease from "./aurotrone-agent-db-maintenance-authority.js";
+import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
+import { ensureAurotroneAgentDatabasePermissions } from "./aurotrone-agent-db-permissions.js";
+import { registerAurotroneAgentDatabase } from "./aurotrone-agent-db-registry.js";
 import {
-  admitOAgentDatabaseSchema,
+  admitAurotroneAgentDatabaseSchema,
   agentDatabaseIntegrityBeforeMutationSteps,
-} from "./o-agent-db-schema-admission.js";
+} from "./aurotrone-agent-db-schema-admission.js";
 import {
-  getOAgentMigrationSchema,
+  getAurotroneAgentMigrationSchema,
   assertExistingAgentSchemaOwner,
-  assertOAgentCurrentRuntimeSchema,
-  assertOAgentSchemaContains,
+  assertAurotroneAgentCurrentRuntimeSchema,
+  assertAurotroneAgentSchemaContains,
   assertSupportedAgentSchemaVersion,
   assertAgentSchemaVersion,
   finishAgentSchemaMigration,
@@ -82,10 +82,10 @@ import {
   ensureSessionKeyContractSchemaInTransaction,
   ensureSessionReactionsSchemaInTransaction,
   readExistingAgentSchemaMeta,
-  repairAndAssertOAgentV14SchemaForMigration,
-  repairAndAssertOAgentV16Validity,
-} from "./o-agent-db-schema-helpers.js";
-import { hasAgentDatabaseApplicationSchema } from "./o-agent-db-schema-read.js";
+  repairAndAssertAurotroneAgentV14SchemaForMigration,
+  repairAndAssertAurotroneAgentV16Validity,
+} from "./aurotrone-agent-db-schema-helpers.js";
+import { hasAgentDatabaseApplicationSchema } from "./aurotrone-agent-db-schema-read.js";
 import {
   backfillSessionConversations,
   assertSupportedAgentMigrationSchemas,
@@ -96,52 +96,52 @@ import {
   migrateSessionCreatorNamespaces,
   migrateSessionTranscriptActiveProjection,
   migrateSessionTranscriptGenerations,
-} from "./o-agent-db-session-migrations.js";
-import { migrateSessionNodesAndWindows } from "./o-agent-db-session-nodes-migration.js";
+} from "./aurotrone-agent-db-session-migrations.js";
+import { migrateSessionNodesAndWindows } from "./aurotrone-agent-db-session-nodes-migration.js";
 import {
-  isPersistentOAgentDatabasePath,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
-import { AGENT_INDEX_RETIREMENT_SQL } from "./o-agent-index-retirement-migration.js";
-import { migrateAgentJsonPredicatesInTransaction } from "./o-agent-json-predicate-schema.js";
-import { AGENT_MEMORY_REVISION_SQL } from "./o-agent-memory-revision-migration.js";
-import { migrateOutboxEnqueueSequenceInTransaction } from "./o-agent-outbox-sequence-migration.js";
-import { migrateSessionParticipantsSchema } from "./o-agent-participants-migration.js";
+  isPersistentAurotroneAgentDatabasePath,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
+import { AGENT_INDEX_RETIREMENT_SQL } from "./aurotrone-agent-index-retirement-migration.js";
+import { migrateAgentJsonPredicatesInTransaction } from "./aurotrone-agent-json-predicate-schema.js";
+import { AGENT_MEMORY_REVISION_SQL } from "./aurotrone-agent-memory-revision-migration.js";
+import { migrateOutboxEnqueueSequenceInTransaction } from "./aurotrone-agent-outbox-sequence-migration.js";
+import { migrateSessionParticipantsSchema } from "./aurotrone-agent-participants-migration.js";
 import {
   AGENT_PENDING_INPUT_ENDINGS_SCHEMA_VERSION,
   migrateAgentPendingInputEndingsInTransaction,
-} from "./o-agent-pending-input-endings-schema.js";
-import { interruptHistoricalPendingInputs } from "./o-agent-pending-inputs-schema.js";
-import { migrateSessionEntrySnapshotsInTransaction } from "./o-agent-session-snapshots-migration.js";
+} from "./aurotrone-agent-pending-input-endings-schema.js";
+import { interruptHistoricalPendingInputs } from "./aurotrone-agent-pending-inputs-schema.js";
+import { migrateSessionEntrySnapshotsInTransaction } from "./aurotrone-agent-session-snapshots-migration.js";
 import {
   SESSION_ENTRY_SNAPSHOTS_SCHEMA_VERSION,
   withoutSessionEntrySnapshotsSchema,
-} from "./o-agent-session-snapshots-schema.js";
+} from "./aurotrone-agent-session-snapshots-schema.js";
 import {
   hasSessionWindowOrphans,
   repairSessionWindowOrphans,
   sessionWindowOrphansBlockMigration,
-} from "./o-agent-session-window-repair.js";
-import { migrateAgentStorageInTransaction } from "./o-agent-storage-migration.js";
-import { withLegacyAgentStorageSchema } from "./o-agent-storage-schema.js";
+} from "./aurotrone-agent-session-window-repair.js";
+import { migrateAgentStorageInTransaction } from "./aurotrone-agent-storage-migration.js";
+import { withLegacyAgentStorageSchema } from "./aurotrone-agent-storage-schema.js";
 import {
   AGENT_TOOL_USAGE_SCHEMA_VERSION,
   AGENT_TOOL_USAGE_SQL,
-} from "./o-agent-tool-usage-schema.js";
+} from "./aurotrone-agent-tool-usage-schema.js";
 import {
   migrateAgentTrajectoryStorageInTransaction,
   withoutTrajectoryPayloadColumns,
-} from "./o-agent-trajectory-storage-migration.js";
-import { migrateAgentWriteLayoutInTransaction } from "./o-agent-write-layout-migration.js";
-import { readODatabaseQuarantineFailure } from "./o-quarantine-store.js";
-import { agentReaderFloor } from "./o-schema-versions.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { normalizeSqliteText } from "./o-state-db-schema-repair.js";
+} from "./aurotrone-agent-trajectory-storage-migration.js";
+import { migrateAgentWriteLayoutInTransaction } from "./aurotrone-agent-write-layout-migration.js";
+import { readAurotroneDatabaseQuarantineFailure } from "./aurotrone-quarantine-store.js";
+import { agentReaderFloor } from "./aurotrone-schema-versions.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { normalizeSqliteText } from "./aurotrone-state-db-schema-repair.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import { resolveSchemaMigrationIntegrityCheck } from "./schema-migration-backup-scope.js";
 import { resolveSchemaMigrationIntegrityTables } from "./schema-migration-integrity-tables.js";
 
@@ -160,7 +160,7 @@ function ensureAgentSchema(
   integrityCheck?: "quick" | "full",
 ): void {
   const warnings: string[] = [];
-  const schemaSql = getOAgentMigrationSchema(targetVersion);
+  const schemaSql = getAurotroneAgentMigrationSchema(targetVersion);
   const recordedVersion = readExistingAgentSchemaMeta(db)?.schemaVersion;
   if (
     typeof recordedVersion === "number" &&
@@ -209,12 +209,12 @@ function ensureAgentSchema(
       const identityMigration = targetVersion >= 18 && schemaMigration;
       if (identityMigration && metadata?.schemaVersion !== previousVersion) {
         throw new Error(
-          `Agent schema markers disagree for ${pathname}; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with aurotrone backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.o.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.`,
+          `Agent schema markers disagree for ${pathname}; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with aurotrone backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.aurotrone.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.`,
         );
       }
       if (previousVersion > targetVersion) {
         if (targetVersion === AUROTRONE_AGENT_SCHEMA_VERSION) {
-          assertOAgentCurrentRuntimeSchema(db, { agentId, pathname });
+          assertAurotroneAgentCurrentRuntimeSchema(db, { agentId, pathname });
           return;
         }
         throw new Error(
@@ -231,7 +231,7 @@ function ensureAgentSchema(
         if (identityMigration) {
           maintenanceLease.assertAgentDatabaseMaintenanceAuthority();
         }
-        getODatabaseMaintenanceScope()?.assertAgentSchemaMigration({
+        getAurotroneDatabaseMaintenanceScope()?.assertAgentSchemaMigration({
           agentId,
           path: pathname,
           foundVersion: previousVersion,
@@ -361,7 +361,7 @@ function ensureAgentSchema(
         assertAgentSchemaVersion(
           db,
           { agentId, pathname, version: previousVersion },
-          getOAgentMigrationSchema(previousVersion),
+          getAurotroneAgentMigrationSchema(previousVersion),
         );
         if (!versionMigrationOnly) {
           ensureSessionAdditiveColumns(db);
@@ -385,7 +385,7 @@ function ensureAgentSchema(
             migrateMemoryChunkMetadataSchema(db);
           }
         }
-        const previousSchema = getOAgentMigrationSchema(previousVersion);
+        const previousSchema = getAurotroneAgentMigrationSchema(previousVersion);
         repairCanonicalSqliteIndexes(db, pathname, previousSchema, { checkRebuiltTables });
         assertAgentSchemaVersion(
           db,
@@ -412,10 +412,10 @@ function ensureAgentSchema(
           );
         }
         migrateMemoryChunkMetadataSchema(db);
-        assertOAgentSchemaContains(
+        assertAurotroneAgentSchemaContains(
           db,
           pathname,
-          getOAgentMigrationSchema(previousVersion),
+          getAurotroneAgentMigrationSchema(previousVersion),
           "legacy",
           true,
         );
@@ -432,7 +432,7 @@ function ensureAgentSchema(
         }
         repairCanonicalSqliteIndexes(db, pathname, schemaSql, { checkRebuiltTables });
         if (previousVersion === 16) {
-          repairAndAssertOAgentV16Validity(db, pathname, schemaSql);
+          repairAndAssertAurotroneAgentV16Validity(db, pathname, schemaSql);
         }
         persistAgentSchemaMetadata(
           db,
@@ -447,11 +447,11 @@ function ensureAgentSchema(
         maintenanceAuthority.assertAgentDatabaseMaintenanceAuthorityIfPresent();
         return;
       } else if (previousVersion === 14) {
-        repairAndAssertOAgentV14SchemaForMigration(db, { agentId, pathname });
+        repairAndAssertAurotroneAgentV14SchemaForMigration(db, { agentId, pathname });
       }
       maintenanceAuthority.renewAgentDatabaseMaintenanceAuthorityIfPresent();
       migrateMemoryIndexSourcesIdentity(db);
-      migrateOAgentSchema(db);
+      migrateAurotroneAgentSchema(db);
       migrateConversationDeliveryTargetColumn(db);
       if (previousVersion < 11) {
         backfillSessionConversations(db);
@@ -472,7 +472,7 @@ function ensureAgentSchema(
         migrateMemoryChunkMetadataSchema(db);
       }
       if (previousVersion < targetVersion) {
-        ensureOAgentBoardSchemaInTransaction(db);
+        ensureAurotroneAgentBoardSchemaInTransaction(db);
       }
       migrateSessionTranscriptGenerations(db, previousVersion);
       migrateSessionTranscriptActiveProjection(db, previousVersion);
@@ -512,16 +512,16 @@ function ensureAgentSchema(
   }
 }
 
-export function ensureOAgentDatabaseSchema(
+export function ensureAurotroneAgentDatabaseSchema(
   db: DatabaseSync,
-  options: Parameters<typeof ensureOAgentDatabaseSchemaSteps>[1],
+  options: Parameters<typeof ensureAurotroneAgentDatabaseSchemaSteps>[1],
 ): void {
-  runSqliteIntegrityOperationSync(ensureOAgentDatabaseSchemaSteps(db, options));
+  runSqliteIntegrityOperationSync(ensureAurotroneAgentDatabaseSchemaSteps(db, options));
 }
 
-export function* ensureOAgentDatabaseSchemaSteps(
+export function* ensureAurotroneAgentDatabaseSchemaSteps(
   db: DatabaseSync,
-  options: OAgentDatabaseOptions & {
+  options: AurotroneAgentDatabaseOptions & {
     register?: boolean;
     onMigrationWarning?: (warning: string) => void;
     versionMigrationOnly?: boolean;
@@ -530,7 +530,7 @@ export function* ensureOAgentDatabaseSchemaSteps(
 ): SqliteIntegrityOperation<void> {
   const agentId = normalizeAgentId(options.agentId);
   const databaseOptions = { ...options, agentId };
-  const pathname = db.location() ?? resolveOAgentSqlitePath(databaseOptions);
+  const pathname = db.location() ?? resolveAurotroneAgentSqlitePath(databaseOptions);
   if (!options.versionMigrationOnly) {
     revokeSqliteDatabaseAdmissions(db);
   }
@@ -541,7 +541,7 @@ export function* ensureOAgentDatabaseSchemaSteps(
     !options.integrityCheck &&
     foundVersion > 0 &&
     foundVersion < AUROTRONE_AGENT_SCHEMA_VERSION &&
-    readODatabaseQuarantineFailure("agent", pathname, {
+    readAurotroneDatabaseQuarantineFailure("agent", pathname, {
       env: databaseOptions.env,
       fresh: true,
     });
@@ -549,7 +549,7 @@ export function* ensureOAgentDatabaseSchemaSteps(
     throw quarantined;
   }
   if (
-    getODatabaseMaintenanceScope()?.ownsSchemaMaintenance &&
+    getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance &&
     maintenanceLease.agentDatabaseMaintenanceAuthority.getStore()
   ) {
     const normalizationVersion = readSqliteUserVersion(db);
@@ -565,7 +565,7 @@ export function* ensureOAgentDatabaseSchemaSteps(
   }
   const deletionFence =
     databaseOptions.register === true &&
-    isPersistentOAgentDatabasePath(pathname, databaseOptions.env)
+    isPersistentAurotroneAgentDatabasePath(pathname, databaseOptions.env)
       ? agentDeletion.prepareAgentDeletionPathFence(
           { agentId, path: pathname },
           { env: databaseOptions.env },
@@ -576,7 +576,7 @@ export function* ensureOAgentDatabaseSchemaSteps(
     if (!deletionFence) {
       return run();
     }
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       (database) => {
         const leaseFence = maintenanceLease.agentDatabaseMaintenanceAuthority
           .getStore()
@@ -597,9 +597,9 @@ export function* ensureOAgentDatabaseSchemaSteps(
   };
   withRegistrationFence(() => undefined);
   if (db.location() && !options.versionMigrationOnly) {
-    maintenanceAuthority.invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+    maintenanceAuthority.invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
   }
-  ensureOAgentDatabasePermissions(pathname, databaseOptions);
+  ensureAurotroneAgentDatabasePermissions(pathname, databaseOptions);
   setSqliteBusyTimeout(db, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
   assertSupportedAgentSchemaVersion(db, pathname);
   assertExistingAgentSchemaOwner(readExistingAgentSchemaMeta(db), agentId, pathname);
@@ -646,10 +646,10 @@ export function* ensureOAgentDatabaseSchemaSteps(
   if (options.versionMigrationOnly) {
     return;
   }
-  ensureOAgentDatabasePermissions(pathname, databaseOptions);
-  const admittedDb = admitOAgentDatabaseSchema(db, { agentId, path: pathname });
+  ensureAurotroneAgentDatabasePermissions(pathname, databaseOptions);
+  const admittedDb = admitAurotroneAgentDatabaseSchema(db, { agentId, path: pathname });
   if (databaseOptions.register === true) {
-    registerOAgentDatabase({
+    registerAurotroneAgentDatabase({
       agentId,
       path: pathname,
       env: options.env,
@@ -659,4 +659,4 @@ export function* ensureOAgentDatabaseSchemaSteps(
   }
 }
 
-export { ensureAgentSchema as ensureOAgentSchema };
+export { ensureAgentSchema as ensureAurotroneAgentSchema };

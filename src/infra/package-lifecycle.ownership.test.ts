@@ -22,7 +22,7 @@ let packageRoot: string, pending: string, lock: string, legacy: string;
 let runScript: Mock<RunScript>;
 beforeEach(async () => {
   ({ packageRoot, pending, lock } = await fixture());
-  legacy = path.join(packageRoot, "dist/o-install-guard");
+  legacy = path.join(packageRoot, "dist/aurotrone-install-guard");
   runScript = vi.fn<RunScript>();
 });
 const finish = (script: RunScript = runScript, timeoutMs?: number) =>
@@ -43,7 +43,7 @@ const identity = (file: string) =>
   fs.stat(file, { bigint: true }).then(({ dev, ino }) => [dev, ino]);
 const writeOwner = (overrides: object = {}) =>
   fs.writeFile(lock, JSON.stringify({ ...ownerPayload(), ...overrides }));
-const displacedRoot = () => path.join(tempDirs.make("o-lifecycle-displaced-"), "package");
+const displacedRoot = () => path.join(tempDirs.make("aurotrone-lifecycle-displaced-"), "package");
 const ioError = (message: string, code = "EACCES") => Object.assign(new Error(message), { code });
 const releaseError = (cause: Error) => ({
   name: "PackageLifecycleOwnershipError",
@@ -121,7 +121,7 @@ function denyRelease(denial: Error) {
 }
 
 async function fixture() {
-  const root = tempDirs.make("o-lifecycle-ownership-");
+  const root = tempDirs.make("aurotrone-lifecycle-ownership-");
   const marker = path.join(root, ".aurotrone-lifecycle-pending");
   await fs.writeFile(marker, "pending\n");
   return { packageRoot: root, pending: marker, lock: path.join(root, ".aurotrone-lifecycle-lock") };
@@ -129,7 +129,7 @@ async function fixture() {
 
 function ownerPayload() {
   return {
-    kind: "o-package-lifecycle",
+    kind: "aurotrone-package-lifecycle",
     version: 1,
     pid: process.pid,
     starttime: pidAlive.getFileLockProcessStartTime(process.pid),
@@ -158,7 +158,7 @@ it.each([
   vi.stubEnv("FS_SAFE_NATIVE_MODE", "off");
   if (phase === "observation") {
     const originalIdentity = await identity(packageRoot);
-    const replacementRoot = tempDirs.make("o-lifecycle-replacement-");
+    const replacementRoot = tempDirs.make("aurotrone-lifecycle-replacement-");
     const replacementIdentity = await identity(replacementRoot);
     expect(replacementIdentity).not.toEqual(originalIdentity);
     onPendingAccess(async () => {
@@ -247,7 +247,7 @@ it.each([
   }
   vi.restoreAllMocks();
   if (phase === "release-before-retirement") {
-    const held = createFileLockManager("o.package-lifecycle")
+    const held = createFileLockManager("aurotrone.package-lifecycle")
       .heldEntries()
       .find((entry) => entry.lockPath === lock);
     if (!held) {

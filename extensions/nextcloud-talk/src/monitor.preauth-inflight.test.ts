@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import type { IncomingMessage } from "node:http";
 import { createConnection, type Socket } from "node:net";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { createSignedCreateMessageRequest, signWebhookBody } from "./monitor.test-fixtures.js";
 import { startWebhookServer } from "./monitor.test-harness.js";
@@ -9,8 +9,8 @@ import { startWebhookServer } from "./monitor.test-harness.js";
 const { legacyListeners } = vi.hoisted(() => ({
   legacyListeners: new WeakMap<IncomingMessage, { port: number; host?: string }>(),
 }));
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>();
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>();
   return {
     ...actual,
     getWebhookLegacyListener: (req: IncomingMessage) => legacyListeners.get(req),
@@ -151,7 +151,7 @@ it.each(["Gateway", "legacy"] as const)(
       const acknowledgedAt = data.indexOf("HTTP/1.1 200");
       expect(acknowledgedAt).toBeGreaterThanOrEqual(0);
       expect(data.indexOf("HTTP/1.1 429")).toBeGreaterThan(acknowledgedAt);
-      expect(data.toLowerCase()).toContain("x-o-delivery-accepted: durable");
+      expect(data.toLowerCase()).toContain("x-aurotrone-delivery-accepted: durable");
       closeSockets();
       await waitForIdle();
       expect((await post()).status).toBe(200);

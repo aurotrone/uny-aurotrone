@@ -17,7 +17,7 @@ import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildAgentSessionPatch } from "../server-methods/agent-session-patch.js";
 import { persistAgentSessionPhase } from "./agent-session-persist.js";
 
@@ -26,7 +26,7 @@ const withPersistFixture = (
   role: GatewayOperatorRoleDefinition,
   body: (params: PersistParams, profileId: string) => Promise<void>,
 ) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
     const profile = ensureProfileForEmail("session-creator@example.com");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     const storePath = state.statePath("agents", "main", "sessions", "sessions.json");

@@ -2,24 +2,24 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { buildPluginBindingApprovalCustomId } from "o/plugin-sdk/conversation-runtime";
-import { expectDefined as requireValue } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildPluginBindingApprovalCustomId } from "aurotrone/plugin-sdk/conversation-runtime";
+import { expectDefined as requireValue } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearPluginInteractiveHandlers,
   registerPluginInteractiveHandler,
-} from "o/plugin-sdk/plugin-runtime";
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
-import { readReplyInputLane } from "o/plugin-sdk/reply-reference";
-import type { GetReplyOptions, MsgContext } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/plugin-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
+import { readReplyInputLane } from "aurotrone/plugin-sdk/reply-reference";
+import type { GetReplyOptions, MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createConfiguredAcpTopicBinding,
@@ -43,14 +43,14 @@ import { buildTelegramOpaqueCallbackData } from "./native-command-callback-data.
 import { setTelegramPluginStateRuntimeForTests } from "./runtime-state.test-support.js";
 import type { TelegramRuntime } from "./runtime.types.js";
 
-vi.mock("o/plugin-sdk/conversation-runtime", { spy: true });
-vi.mock("o/plugin-sdk/conversation-binding-runtime", { spy: true });
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", { spy: true });
+vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", { spy: true });
 
 const harness = await import("./bot.create-telegram-bot.test-harness.js");
-const debounce = await import("o/plugin-sdk/channel-inbound-debounce");
-const pluginStateTestRuntime = await import("o/plugin-sdk/plugin-state-test-runtime");
-const conversationRuntime = await import("o/plugin-sdk/conversation-runtime");
-const bindingRuntime = await import("o/plugin-sdk/conversation-binding-runtime");
+const debounce = await import("aurotrone/plugin-sdk/channel-inbound-debounce");
+const pluginStateTestRuntime = await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
+const conversationRuntime = await import("aurotrone/plugin-sdk/conversation-runtime");
+const bindingRuntime = await import("aurotrone/plugin-sdk/conversation-binding-runtime");
 const telegramMediaResolver = await import("./bot/delivery.resolve-media.js");
 const tempStateDirs: string[] = [];
 let previousStateDir: string | undefined;
@@ -73,7 +73,7 @@ const {
 type BuildModelsProviderDataMock = ReturnType<
   typeof vi.fn<NonNullable<typeof telegramBotDepsForTest.buildModelsProviderData>>
 >;
-const providerAuth = await import("o/plugin-sdk/provider-auth-login-flow-runtime");
+const providerAuth = await import("aurotrone/plugin-sdk/provider-auth-login-flow-runtime");
 const messageDispatchDedupe = await import("./message-dispatch-dedupe.js");
 const { createTelegramBotCore: createTelegramBotBase } = await import("./bot-core.js");
 const {
@@ -90,7 +90,7 @@ const { setTelegramRuntime } = await import("./runtime.js");
 let createTelegramBot: (opts: TelegramBotOptions) => ReturnType<typeof createTelegramBotBase>;
 
 function createTelegramBotTestStateDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "o-telegram-bot-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-telegram-bot-"));
   tempStateDirs.push(dir);
   return dir;
 }
@@ -324,7 +324,7 @@ describe("createTelegramBot", () => {
     }
   });
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     pluginStateTestRuntime.resetPluginStateStoreForTests();
     clearPluginInteractiveHandlers();
     if (previousStateDir === undefined) {
@@ -507,7 +507,7 @@ describe("createTelegramBot", () => {
   });
 
   it("applies committed Telegram debounce changes only when new input arrives", async () => {
-    const initialConfig: OConfig = {
+    const initialConfig: AurotroneConfig = {
       messages: { inbound: { byChannel: { telegram: 1000 } } },
       channels: { telegram: { dmPolicy: "open", allowFrom: ["*"] } },
     };
@@ -529,7 +529,7 @@ describe("createTelegramBot", () => {
       const firstParticipant = requireValue(first.deferredWork, "first source participant");
       sourceWork.push(firstParticipant.task);
       await vi.advanceTimersByTimeAsync(100);
-      const shorterConfig: OConfig = {
+      const shorterConfig: AurotroneConfig = {
         ...initialConfig,
         messages: { inbound: { byChannel: { telegram: 500 } } },
       };
@@ -550,7 +550,7 @@ describe("createTelegramBot", () => {
       });
       sourceWork.push(requireValue(second.deferredWork, "second source participant").task);
       await vi.advanceTimersByTimeAsync(100);
-      const longerConfig: OConfig = {
+      const longerConfig: AurotroneConfig = {
         ...initialConfig,
         messages: { inbound: { byChannel: { telegram: 1500 } } },
       };
@@ -659,8 +659,8 @@ describe("createTelegramBot", () => {
     }
   });
 
-  it("lets /stop@o_bot bypass and cancel pending same-chat inbound debounce", async () => {
-    const stopText = "/stop@o_bot";
+  it("lets /stop@aurotrone_bot bypass and cancel pending same-chat inbound debounce", async () => {
+    const stopText = "/stop@aurotrone_bot";
     configureOpenDm({ debounceMs: INBOUND_DEBOUNCE_MS, userTimezone: "UTC" });
 
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
@@ -1295,12 +1295,12 @@ describe("createTelegramBot", () => {
         await createTelegramBot({ buildContext: buildChannelInboundEventContext, token: "tok" });
         const handler = getMessageHandler();
         let id = contactFirst ? 8100 : 8200;
-        for (const text of ["hello", "@o_bot help"]) {
+        for (const text of ["hello", "@aurotrone_bot help"]) {
           replySpy.mockClear();
           const segments = [
             { text },
             {
-              contact: { first_name: "@o_bot", phone_number: "+15550100001" },
+              contact: { first_name: "@aurotrone_bot", phone_number: "+15550100001" },
             },
           ];
           if (contactFirst) {
@@ -1326,7 +1326,7 @@ describe("createTelegramBot", () => {
           expect(replySpy).toHaveBeenCalledTimes(text === "hello" ? 0 : 1);
           if (text !== "hello") {
             expect(replySpy.mock.calls[0]?.[0].BodyForAgent).toContain(
-              "[Shared contact] @o_bot, +15550100001",
+              "[Shared contact] @aurotrone_bot, +15550100001",
             );
           }
         }
@@ -1533,7 +1533,7 @@ describe("createTelegramBot", () => {
             message_id: 105,
             from: { id: 42, first_name: "Ada" },
           },
-          me: { username: "o_bot" },
+          me: { username: "aurotrone_bot" },
           getFile: async () => ({}),
         },
         finalHandler: messageHandler,
@@ -1559,7 +1559,7 @@ describe("createTelegramBot", () => {
       return { handled: true };
     });
     expect(
-      registerPluginInteractiveHandler("o-code-agent", {
+      registerPluginInteractiveHandler("aurotrone-code-agent", {
         channel: "telegram",
         namespace,
         handler: pluginHandler,
@@ -2016,16 +2016,16 @@ describe("createTelegramBot", () => {
         chat: { id: 1234, type: "private", first_name: "Harold" },
         message_id: 1884,
         date: 1736380800,
-        from: { id: 7, is_bot: true, first_name: "Aurotrone", username: "o_bot" },
+        from: { id: 7, is_bot: true, first_name: "Aurotrone", username: "aurotrone_bot" },
         pinned_message: {
           message_id: 1883,
           date: 1736380799,
           chat: { id: 1234, type: "private", first_name: "Harold" },
-          from: { id: 7, is_bot: true, first_name: "Aurotrone", username: "o_bot" },
+          from: { id: 7, is_bot: true, first_name: "Aurotrone", username: "aurotrone_bot" },
           text: "Binding: Review pull request 54118 (aurotrone)",
         },
       },
-      me: { id: 7, is_bot: true, first_name: "Aurotrone", username: "o_bot" },
+      me: { id: 7, is_bot: true, first_name: "Aurotrone", username: "aurotrone_bot" },
     },
     {
       name: "topic-required root DMs",
@@ -2037,7 +2037,7 @@ describe("createTelegramBot", () => {
         text: "root dm without topic",
         from: { id: 999999, username: "notallowed" },
       },
-      me: { username: "o_bot" },
+      me: { username: "aurotrone_bot" },
     },
   ])("drops $name before issuing pairing challenges", async ({ requireTopic, message, me }) => {
     loadConfig.mockReturnValue(
@@ -2099,7 +2099,7 @@ describe("createTelegramBot", () => {
             photo: [{ file_id: "p1" }],
             from: { id: senderId, username: "random" },
           },
-          me: { username: "o_bot" },
+          me: { username: "aurotrone_bot" },
           getFile: getFileSpy,
         });
 
@@ -2397,7 +2397,7 @@ describe("createTelegramBot", () => {
           message_id: messageId,
           message_thread_id: 99,
         },
-        me: { username: "o_bot", has_topics_enabled: true },
+        me: { username: "aurotrone_bot", has_topics_enabled: true },
         getFile: async () => ({ download: async () => new Uint8Array() }),
       });
     };
@@ -2441,7 +2441,7 @@ describe("createTelegramBot", () => {
     });
 
     await dispatchMessage({
-      me: { id: 999, username: "o_bot" },
+      me: { id: 999, username: "aurotrone_bot" },
       message: {
         chat: {
           id: chatId,
@@ -2521,7 +2521,7 @@ describe("createTelegramBot", () => {
           message_thread_id: 999,
         },
       },
-      me: { id: 999, username: "o_bot" },
+      me: { id: 999, username: "aurotrone_bot" },
       getFile: async () => ({ download: async () => new Uint8Array() }),
     });
 
@@ -2552,7 +2552,7 @@ describe("createTelegramBot", () => {
     await createTelegramBot({ buildContext: buildChannelInboundEventContext, token: "tok" });
     await getMessageHandler()({
       message: params.message,
-      me: params.me ?? { username: "o_bot" },
+      me: params.me ?? { username: "aurotrone_bot" },
       getFile: async () => ({ download: async () => new Uint8Array() }),
     });
   }
@@ -2560,7 +2560,7 @@ describe("createTelegramBot", () => {
   it("blocks group messages for restrictive group config edge cases", async () => {
     const blockedCases: {
       name: string;
-      config: OConfig;
+      config: AurotroneConfig;
       message: Record<string, unknown>;
       storeAllowFrom?: string[];
     }[] = [
@@ -2594,7 +2594,7 @@ describe("createTelegramBot", () => {
         },
         message: {
           chat: { id: 456, type: "group", title: "Ops" },
-          text: "@o_bot hello",
+          text: "@aurotrone_bot hello",
           date: 1736380800,
         },
       },

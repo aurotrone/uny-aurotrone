@@ -3,11 +3,11 @@ import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import {
   acquireAgentRunPreparedModelRuntimeMock,
@@ -16,14 +16,14 @@ import {
 } from "./compact.hooks.harness.js";
 
 export function useCompactHooksSessionFixture(sessionKey: string) {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let storePath: string;
   let sessionSequence = 0;
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       await drainSessionStateForTest({ stateDir: state.stateDir, rootPath: state.root });
       for (const directory of tempDirs.dirs) {
-        await closeOAgentDatabasesAsync(directory);
+        await closeAurotroneAgentDatabasesAsync(directory);
       }
       cleanup();
     }),
@@ -34,12 +34,12 @@ export function useCompactHooksSessionFixture(sessionKey: string) {
 
   return {
     async prepare() {
-      state = await createOTestState({ label: "compact-hooks" });
+      state = await createAurotroneTestState({ label: "compact-hooks" });
       storePath = join(state.root, "sessions.json");
       return storePath;
     },
     async prepareSession() {
-      const workspaceDir = tempDirs.make("o-compact-hooks-", state.root);
+      const workspaceDir = tempDirs.make("aurotrone-compact-hooks-", state.root);
       const sessionId = `session-${++sessionSequence}`;
       resetCompactHooksHarnessMocks(workspaceDir, sessionId);
       await replaceSessionEntry(
@@ -53,7 +53,7 @@ export function useCompactHooksSessionFixture(sessionKey: string) {
     },
     async cleanupDirectory(directory: string) {
       await drainSessionStateForTest({ stateDir: state.stateDir, rootPath: directory });
-      await closeOAgentDatabasesAsync(directory);
+      await closeAurotroneAgentDatabasesAsync(directory);
       await rm(directory, { force: true, recursive: true });
     },
   };

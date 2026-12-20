@@ -54,7 +54,7 @@ function projectDeepModelContextSql(
   omitCheckpoint: Expression<number> = sql.lit(0),
   toolResultOmission: Expression<string | null> = sql.lit(null),
 ) {
-  const name = "o_deep_model_context";
+  const name = "aurotrone_deep_model_context";
   if (!registeredDeepProjectors.has(db)) {
     db.function(name, { deterministic: true, directOnly: true }, (raw, nav, omit, omission) => {
       if (typeof raw !== "string") {
@@ -95,7 +95,7 @@ export function projectModelContextEventSql(
     return /* kysely-allow-raw: Serialize once at the model payload boundary. */ sql<string>`(CASE WHEN ${omitCheckpoint} = 1
       THEN ${bounded} #- '{message,providerReplay}' ELSE ${bounded} END)::text`;
   }
-  const paths = MODEL_CONTEXT_PRIVATE_METADATA_KEYS.map((key) => `$.message.__o.${key}`);
+  const paths = MODEL_CONTEXT_PRIVATE_METADATA_KEYS.map((key) => `$.message.__aurotrone.${key}`);
   const projected = jsonRemovePaths(
     db,
     event,
@@ -156,13 +156,13 @@ export function projectTranscriptPayloadNavigationSql(
       SELECT coalesce(json_object_agg(root_member.key, CASE
         WHEN root_member.key = 'message' AND json_typeof(root_member.value) = 'object' THEN (
           SELECT coalesce(json_object_agg(message_member.key, CASE
-            WHEN message_member.key = '__o' AND json_typeof(message_member.value) = 'object' THEN (
+            WHEN message_member.key = '__aurotrone' AND json_typeof(message_member.value) = 'object' THEN (
               SELECT coalesce(json_object_agg(internal.key, internal.value), '{}'::json)
               FROM json_each(message_member.value) AS internal
               WHERE internal.key IN ('runId', 'steerTargetRunId', 'contextFreeCommand'))
             ELSE message_member.value END), '{}'::json)
           FROM json_each(root_member.value) AS message_member
-          WHERE message_member.key IN ('role', 'idempotencyKey', 'provenance', 'excludeFromContext', '__o'))
+          WHERE message_member.key IN ('role', 'idempotencyKey', 'provenance', 'excludeFromContext', '__aurotrone'))
         ELSE root_member.value END), '{}'::json)::text
       FROM json_each(${event}::json) AS root_member
       WHERE root_member.key IN (${sql.join([...MODEL_CONTEXT_NAVIGATION_KEYS, "message"])}))`;
@@ -177,10 +177,10 @@ export function projectTranscriptPayloadNavigationSql(
     "contextFreeCommand",
   ]);
   const message = /* kysely-allow-raw: preserve duplicate message/internal envelopes in native member order. */ sql<string>`(SELECT json_group_object(message_member.key,
-    CASE WHEN message_member.key = '__o' AND message_member.type = 'object'
+    CASE WHEN message_member.key = '__aurotrone' AND message_member.type = 'object'
       THEN json(${internal}) ELSE ${jsonMemberValue("message_member")} END)
     FROM json_each(root_member.value) AS message_member
-    WHERE message_member.key IN ('role', 'idempotencyKey', 'provenance', 'excludeFromContext', '__o'))`;
+    WHERE message_member.key IN ('role', 'idempotencyKey', 'provenance', 'excludeFromContext', '__aurotrone'))`;
   return /* kysely-allow-raw: preserve duplicate root keys and nested SQL types while selecting bounded navigation. */ sql<string>`(SELECT json_group_object(root_member.key,
     CASE WHEN root_member.key = 'message' AND root_member.type = 'object'
       THEN json(${message}) ELSE ${jsonMemberValue("root_member")} END)
@@ -229,7 +229,7 @@ function systemUpdateKindSql(
   return /* kysely-allow-raw: only bounded operator kinds cross the navigation boundary. */ sql<
     string | null
   >`CASE
-    WHEN ${jsonPathValue(db, event, sql.lit("$.customType"))} = 'o.system-update'
+    WHEN ${jsonPathValue(db, event, sql.lit("$.customType"))} = 'aurotrone.system-update'
       AND ${jsonPathValue(db, event, sql.lit("$.details.kind"))} IN ('prompt-update', 'runtime-context')
     THEN ${jsonPathValue(db, event, sql.lit("$.details.kind"))} ELSE NULL END`;
 }
@@ -289,7 +289,7 @@ export function projectModelContextNavigationSql(
         CASE WHEN ${messageOperatorKind} IS NULL THEN json('{}') ELSE json_object('kind', ${messageOperatorKind}) END)))
     WHEN 'custom_message' THEN CASE WHEN ${entryOperatorKind} IS NULL THEN ${customMessage}
       ELSE json_set(${customMessage}, '$.details', json_object('kind', ${entryOperatorKind})) END
-    WHEN 'custom' THEN CASE WHEN ${jsonPathValue(db, event, sql.lit("$.customType"))} = 'o.system-prompt'
+    WHEN 'custom' THEN CASE WHEN ${jsonPathValue(db, event, sql.lit("$.customType"))} = 'aurotrone.system-prompt'
       THEN json_set(${entry}, '$.data', json_object('restart', json(CASE
         WHEN json_type(${event}, '$.data.restart') = 'true' THEN 'true' ELSE 'false' END)))
       WHEN ${jsonPathValue(db, event, sql.lit("$.customType"))} = ${BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE}
@@ -367,7 +367,7 @@ export function projectPostgresModelContextRowsSql(
 function postgresModelEventSql(event: Expression<unknown>, role: Expression<unknown>) {
   let projected = event;
   for (const key of MODEL_CONTEXT_PRIVATE_METADATA_KEYS) {
-    projected = /* kysely-allow-raw: Closed private metadata paths retain the existing model projection. */ sql`(${projected}::jsonb #- ${sql.lit(`{message,__o,${key}}`)}::text[])`;
+    projected = /* kysely-allow-raw: Closed private metadata paths retain the existing model projection. */ sql`(${projected}::jsonb #- ${sql.lit(`{message,__aurotrone,${key}}`)}::text[])`;
   }
   return /* kysely-allow-raw: Keep the model payload binary until byte accounting or hydration. */ sql`CASE WHEN ${role} = 'toolResult'
     THEN ${projected} #- '{message,details}' ELSE ${projected} END`;
@@ -396,9 +396,9 @@ function postgresModelNavigationSql(
     FROM ${elements} WHERE jsonb_typeof(value) = 'object' AND value ->> 'type' IN ('toolCall', 'toolUse', 'functionCall'))`;
   const synthetic = /* kysely-allow-raw: The textual marker comparison preserves numeric-scale behavior. */ sql`coalesce((${message} #> ${sql.lit(`{details,${SYNTHETIC_MISSING_TOOL_RESULT_DETAIL_KEY}}`)}::text[])::text, 'false') IN ('true', '1') OR EXISTS (
     SELECT 1 FROM ${elements} WHERE value ->> 'type' = 'text' AND value ->> 'text' = ${LEGACY_MISSING_TOOL_RESULT_TEXT})`;
-  const kind = /* kysely-allow-raw: Only the existing two system-update kinds enter navigation. */ sql`CASE WHEN ${message} ->> 'customType' = 'o.system-update'
+  const kind = /* kysely-allow-raw: Only the existing two system-update kinds enter navigation. */ sql`CASE WHEN ${message} ->> 'customType' = 'aurotrone.system-update'
     AND ${message} #>> '{details,kind}' IN ('prompt-update', 'runtime-context') THEN ${message} #>> '{details,kind}' END`;
-  const customKind = /* kysely-allow-raw: Root custom messages use the same bounded operator kinds. */ sql`CASE WHEN ${event} ->> 'customType' = 'o.system-update'
+  const customKind = /* kysely-allow-raw: Root custom messages use the same bounded operator kinds. */ sql`CASE WHEN ${event} ->> 'customType' = 'aurotrone.system-update'
     AND ${event} #>> '{details,kind}' IN ('prompt-update', 'runtime-context') THEN ${event} #>> '{details,kind}' END`;
   return /* kysely-allow-raw: Build each navigation object once, merging only projected fields. */ sql<string>`CASE ${entryType}
     WHEN 'message' THEN ${entry} || jsonb_build_object('message', ${messageFacts} || jsonb_build_object(
@@ -408,7 +408,7 @@ function postgresModelNavigationSql(
         CASE WHEN ${kind} IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('kind', ${kind}) END))
     WHEN 'custom_message' THEN ${entry} || jsonb_build_object('content', '[]'::jsonb) ||
       CASE WHEN ${customKind} IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('details', jsonb_build_object('kind', ${customKind})) END
-    WHEN 'custom' THEN CASE WHEN ${event} ->> 'customType' = 'o.system-prompt'
+    WHEN 'custom' THEN CASE WHEN ${event} ->> 'customType' = 'aurotrone.system-prompt'
       THEN ${entry} || jsonb_build_object('data', jsonb_build_object('restart', coalesce((${event} #> '{data,restart}')::text, 'false') = 'true'))
       WHEN ${event} ->> 'customType' = ${BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE}
       THEN ${entry} || jsonb_build_object('data', ${postgresNavigationObjectSql(sql`${event} -> 'data'`, ["afterEntryId", "resultEntryIds"])})

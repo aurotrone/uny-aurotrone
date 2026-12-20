@@ -183,7 +183,7 @@ function Overlay(props: Props, host: SolidBridgeElement<Props, Methods>) {
   );
 }
 
-export const DebugOverlay = defineSolidBridge<Props, Methods>("o-debug-overlay", Overlay, {
+export const DebugOverlay = defineSolidBridge<Props, Methods>("aurotrone-debug-overlay", Overlay, {
   properties: {
     context: { default: undefined, attribute: false },
     mode: { default: "closed", attribute: false },

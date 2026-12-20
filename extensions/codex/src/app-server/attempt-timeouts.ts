@@ -1,6 +1,6 @@
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-registration";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { CodexAppServerClient } from "./client.js";
 import { codexPrewriteRejectionCause } from "./rpc-error.js";
 

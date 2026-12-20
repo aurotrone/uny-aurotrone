@@ -1,14 +1,14 @@
 import { createHmac } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
-import { sendJsonWithoutCharset as sendInteractionResponse } from "o/plugin-sdk/http-response-runtime";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { sendJsonWithoutCharset as sendInteractionResponse } from "aurotrone/plugin-sdk/http-response-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
-import { requestBodyErrorToText } from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { requestBodyErrorToText } from "aurotrone/plugin-sdk/webhook-request-guards";
 import { resolveCallbackHost } from "./callback-host.js";
 import { updateMattermostPost, type MattermostClient, type MattermostPost } from "./client.js";
 import {
@@ -17,12 +17,12 @@ import {
   readRequestBodyWithLimit,
   resolveClientIp,
   sendHttpRequestRejection,
-  type OConfig,
+  type AurotroneConfig,
 } from "./runtime-api.js";
 
 const INTERACTION_MAX_BODY_BYTES = 64 * 1024;
 const INTERACTION_BODY_TIMEOUT_MS = 10_000;
-const SIGNED_CHANNEL_ID_CONTEXT_KEY = "__o_channel_id";
+const SIGNED_CHANNEL_ID_CONTEXT_KEY = "__aurotrone_channel_id";
 
 type MattermostInteractionPayload = {
   user_id: string;
@@ -64,7 +64,7 @@ export function setInteractionCallbackUrl(accountId: string, url: string): void 
   callbackUrls.set(accountId, url);
 }
 
-type InteractionCallbackConfig = Pick<OConfig, "gateway" | "channels"> & {
+type InteractionCallbackConfig = Pick<AurotroneConfig, "gateway" | "channels"> & {
   interactions?: {
     callbackBaseUrl?: string;
   };
@@ -133,7 +133,7 @@ export function resolveInteractionCallbackUrl(
 const interactionSecrets = new Map<string, string>();
 
 function deriveInteractionSecret(botToken: string): string {
-  return createHmac("sha256", "o-mattermost-interactions").update(botToken).digest("hex");
+  return createHmac("sha256", "aurotrone-mattermost-interactions").update(botToken).digest("hex");
 }
 
 export function setInteractionSecret(accountId: string, botToken: string): void {

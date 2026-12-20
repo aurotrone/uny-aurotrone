@@ -7,7 +7,7 @@ import type { SessionActorStorageAuthority } from "../../config/sessions/session
 import { readSessionActorStorageResult } from "../../config/sessions/session-actor-storage-result.js";
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
 import { mergeSessionEntry, type SessionEntry } from "../../config/sessions/types.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { matchesAcpSessionControlBinding } from "./session-control-owner.js";
 import { buildAcpDatabaseSessionKey } from "./session-meta-keys.js";
 import { captureAcpSessionReadContext } from "./session-meta-read-context.js";
@@ -119,7 +119,7 @@ async function upsertBoundMemoryAcpSessionMeta(
 ): Promise<SessionEntry | null> {
   const captured = await captureAcpSessionReadContext(params);
   const target = resolveSessionStorePathForAcp({ ...params, ...captured });
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     path: captured.databasePath,
     env: captured.env,
   });

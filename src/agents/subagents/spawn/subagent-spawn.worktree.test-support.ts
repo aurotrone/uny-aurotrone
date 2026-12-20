@@ -362,7 +362,7 @@ export function registerManagedWorktreeSpawnCases(
           "child managed worktree",
         );
         expect(checkout).toMatchObject({
-          branch: `o/hidden-${cleanup}`,
+          branch: `aurotrone/hidden-${cleanup}`,
           ownerKind: "session",
         });
         expect(child).toMatchObject({
@@ -381,7 +381,7 @@ export function registerManagedWorktreeSpawnCases(
         if (cleanup === "delete") {
           expect(loadSessionEntry(childScope)).toBeUndefined();
           await expect(fs.stat(checkout.path)).rejects.toMatchObject({ code: "ENOENT" });
-          expect(git("show", `refs/o/snapshots/${checkout.id}:result.txt`)).toBe(
+          expect(git("show", `refs/aurotrone/snapshots/${checkout.id}:result.txt`)).toBe(
             "preserve this result",
           );
         } else {

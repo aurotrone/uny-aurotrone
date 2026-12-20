@@ -78,7 +78,7 @@ function mountBackground(
   context: ApplicationContext,
   surfaceKind: SessionBackground["surface"] = "new-session",
 ) {
-  const background = document.createElement("o-session-background") as SessionBackground;
+  const background = document.createElement("aurotrone-session-background") as SessionBackground;
   background.context = context;
   background.surface = surfaceKind;
   if (surfaceKind === "preview") {
@@ -214,7 +214,7 @@ it("uses registered composers in DOM order and releases a removed draft target",
       composer(300),
     ]),
   );
-  const background = view.container.querySelector<HTMLElement>("o-session-background")!;
+  const background = view.container.querySelector<HTMLElement>("aurotrone-session-background")!;
   await waitForSolid(() => expect(fadeEnd(background)).toBe("250px"));
   setFirstVisible(false);
   await waitForSolid(() => expect(fadeEnd(background)).toBe("350px"));
@@ -235,7 +235,7 @@ it("tracks late and replaced theme owners without recreating the lazy background
       surface: "new-session",
     }),
   );
-  const slot = view.container.querySelector<HTMLElement>("o-session-background")!;
+  const slot = view.container.querySelector<HTMLElement>("aurotrone-session-background")!;
   expect(slot.hidden).toBe(true);
 
   setContext(source.context);
@@ -243,7 +243,7 @@ it("tracks late and replaced theme owners without recreating the lazy background
   source.settings.background = selectBackgroundSource({ kind: "theme" });
   source.notify();
   await waitForSolid(() => {
-    expect(view.container.querySelector("o-session-background")).toBe(slot);
+    expect(view.container.querySelector("aurotrone-session-background")).toBe(slot);
     expect(slot.hidden).toBe(false);
     expect(slot.querySelector(".session-background__image--theme")).not.toBeNull();
   });
@@ -270,7 +270,7 @@ it("tracks late and replaced theme owners without recreating the lazy background
   replacement.notify();
   flush();
   expect(slot.hidden).toBe(true);
-  expect(view.container.querySelector("o-session-background")).toBe(slot);
+  expect(view.container.querySelector("aurotrone-session-background")).toBe(slot);
   expect(warn.mock.calls.flat().join("\n")).not.toContain("STRICT_READ_UNTRACKED");
 });
 
@@ -281,7 +281,7 @@ it("inherits provider preferences and subscriptions until an explicit context ov
     wrapper: provider.wrapper,
   });
   const background = view.container.querySelector<SessionBackground>(
-    "o-session-background",
+    "aurotrone-session-background",
   )!;
   await waitForSolid(() => expect(imageSrc(background)).toBe("blob:background-a"));
   inherited.settings.background = selectBackgroundSource({ kind: "theme" });
@@ -340,7 +340,7 @@ it.each(["same-origin", "remote", "development proxy"])(
       route === "same-origin"
         ? `${location.origin.replace(/^http/u, "ws")}/ws`
         : "wss://remote.example/control";
-    const proxyPath = `/__o_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
+    const proxyPath = `/__aurotrone_dev_gateway__/${encodeURIComponent(gatewayUrl)}`;
     const proxy = route === "development proxy";
     if (proxy) {
       vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", { gatewayUrl, proxyPath });
@@ -351,7 +351,7 @@ it.each(["same-origin", "remote", "development proxy"])(
     const mount = route === "remote" ? "" : `${proxy ? proxyPath : ""}/control`;
     expect(await readImage(context)).toBe("blob:background-a");
     expect(fetch).toHaveBeenCalledWith(
-      `${origin}${mount}/__o__/users/background/asset-a`,
+      `${origin}${mount}/__aurotrone__/users/background/asset-a`,
       expect.objectContaining({
         headers: { Authorization: "Bearer test-credential" },
         credentials: "include",

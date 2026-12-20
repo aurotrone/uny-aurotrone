@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { readRestartSentinelRowSync } from "./restart-sentinel-store.js";
 
 const storeModulePath = createRequire(import.meta.url).resolve("@aurotrone/fs-safe/store");
@@ -13,7 +13,7 @@ export function managedServiceStateUpdateScript(statePath: string, update: strin
 }
 
 export function readRestartSentinelPayload(env: NodeJS.ProcessEnv): unknown {
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   if (!fs.existsSync(pathname)) {
     return null;
   }

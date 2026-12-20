@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatCompletedMarkdownCacheTests {
     @Test(arguments: [false, true]) @MainActor

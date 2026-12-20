@@ -103,7 +103,7 @@ suite.define(() => {
         agentId: "cloud",
         reason: "delete",
       });
-      const retained = page.locator("o-pending-session-create");
+      const retained = page.locator("aurotrone-pending-session-create");
       await pollLocatorText(retained).toContain(message);
       const working = retained.locator(".chat-working-indicator");
       await pollLocatorText(working).toContain(

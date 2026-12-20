@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretProviderConfig } from "../config/types.secrets.js";
 import { withSecureTestNodeCommand } from "../secrets/test-node-command.test-support.js";
 import type { SecurityAuditFinding } from "../security/audit.types.js";
@@ -38,7 +38,7 @@ vi.mock("../agents/prepared-model-catalog.js", () => ({
 }));
 
 const runtime = { log() {}, error() {}, exit() {} };
-const context = (cfg: OConfig) => ({ mode: "lint" as const, runtime, cfg });
+const context = (cfg: AurotroneConfig) => ({ mode: "lint" as const, runtime, cfg });
 function expectFinding(
   findings: readonly HealthFinding[] | undefined,
   fields: Partial<HealthFinding>,
@@ -46,7 +46,7 @@ function expectFinding(
   expect(findings).toContainEqual(expect.objectContaining(fields));
 }
 
-function gatewayTokenConfig(provider: SecretProviderConfig, id = "value"): OConfig {
+function gatewayTokenConfig(provider: SecretProviderConfig, id = "value"): AurotroneConfig {
   return {
     gateway: {
       mode: "local",
@@ -63,7 +63,7 @@ describe("CORE_HEALTH_CHECKS", () => {
   let tmp: string | undefined;
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   async function execRef(script: string[], marker = false) {
-    tmp = dirs.make("o-health-exec-ref-");
+    tmp = dirs.make("aurotrone-health-exec-ref-");
     const markerPath = join(tmp, "exec-ran");
     const resolverPath = join(tmp, "resolve-token.cjs");
     await fs.writeFile(resolverPath, script.join("\n"), "utf8");
@@ -138,7 +138,7 @@ describe("CORE_HEALTH_CHECKS", () => {
             params: { temperature: 0.7 },
           },
         },
-      } as unknown as OConfig),
+      } as unknown as AurotroneConfig),
     );
     expect(findings.map((finding) => finding.message)).toEqual(
       expect.arrayContaining([
@@ -158,7 +158,7 @@ describe("CORE_HEALTH_CHECKS", () => {
   });
 
   it("uses the read-only model catalog for hooks.gmail.model checks", async () => {
-    const cfg: OConfig = { hooks: { gmail: { model: "openai/gpt-5.5" } } };
+    const cfg: AurotroneConfig = { hooks: { gmail: { model: "openai/gpt-5.5" } } };
     const check = getCheck(createCoreHealthChecks(), "core/doctor/hooks-model");
     await check.detect(context(cfg));
     expect(mocks.loadModelCatalog).toHaveBeenCalledWith({
@@ -190,7 +190,7 @@ describe("CORE_HEALTH_CHECKS", () => {
   });
 
   it("does not execute or warn for valid exec SecretRefs during default gateway auth lint checks", async () => {
-    tmp = dirs.make("o-health-exec-ref-");
+    tmp = dirs.make("aurotrone-health-exec-ref-");
     const markerPath = join(tmp, "exec-ran");
     const check = getCheck(CORE_HEALTH_CHECKS, "core/doctor/gateway-auth");
 
@@ -246,7 +246,7 @@ describe("CORE_HEALTH_CHECKS", () => {
     mocks.collectWorkspaceSuggestionNotes.mockReturnValue([`- ${messages[0]}`, messages[1]]);
     const check = getCheck(createCoreHealthChecks(), "core/doctor/workspace-suggestions");
     const findings = await check.detect(
-      context({ agents: { defaults: { workspace: "/tmp/o-test-workspace" } } }),
+      context({ agents: { defaults: { workspace: "/tmp/aurotrone-test-workspace" } } }),
     );
     for (const message of messages) {
       expectFinding(findings, {
@@ -329,7 +329,7 @@ describe("CORE_HEALTH_CHECKS", () => {
 const gatewayAuthCheck = () => getCheck(CORE_HEALTH_CHECKS, "core/doctor/gateway-auth");
 
 async function detectFindings(
-  token: NonNullable<NonNullable<OConfig["gateway"]>["auth"]>["token"],
+  token: NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>["token"],
   mode: "token" | "password" | "none" = "token",
   env: NodeJS.ProcessEnv = {},
 ) {

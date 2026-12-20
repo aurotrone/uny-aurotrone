@@ -13,7 +13,7 @@ import { applyMediaUnderstanding } from "../../../media-understanding/apply.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
 import { readModelPromptProjection } from "../../../sessions/user-turn-transcript.message.js";
 import { readTranscriptMessages } from "../../../sessions/user-turn-transcript.test-support.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
 import {
   createAssistant,
@@ -34,12 +34,12 @@ registerAgentSessionLoopTestLifecycle();
 afterEach(() => clearEmbeddedSessionPromptStates([sessionId]));
 
 it("retains pasted text attachments in later provider requests and reopened sessions", async () => {
-  await withOTestState({ label: "pasted-text-projection" }, async (state) => {
+  await withAurotroneTestState({ label: "pasted-text-projection" }, async (state) => {
     const target = {
       agentId: "main",
       sessionId,
       sessionKey: "agent:main:pasted-text-projection",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     setRuntimeConfigSnapshot({});
     await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
@@ -148,7 +148,7 @@ it("retains pasted text attachments in later provider requests and reopened sess
     );
     expect(stored).toMatchObject({
       content: caption,
-      __o: {
+      __aurotrone: {
         media: [expect.objectContaining({ origin: "paste", fileName: "pasted-text-123.txt" })],
       },
     });

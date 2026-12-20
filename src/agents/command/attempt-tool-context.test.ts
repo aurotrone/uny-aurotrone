@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveSenderToolPolicy } from "../sender-tool-policy.js";
 import { buildCommandAttemptToolContext } from "./attempt-tool-context.js";
 
@@ -13,7 +13,7 @@ it.each(["id", "name", "username", "e164", "allowed"] as const)(
       e164: "e164:+15555550123",
       allowed: "id:another",
     }[selector];
-    const cfg: OConfig = { tools: { toolsBySender: { [key]: { deny: ["exec"] } } } };
+    const cfg: AurotroneConfig = { tools: { toolsBySender: { [key]: { deny: ["exec"] } } } };
     const context = buildCommandAttemptToolContext({
       cfg,
       opts: { message: "check sender policy" },

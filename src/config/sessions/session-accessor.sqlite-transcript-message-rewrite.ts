@@ -5,7 +5,7 @@ import {
   readSessionTranscriptRunId,
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { readSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import {
   findTranscriptEventInDatabase,
@@ -45,7 +45,7 @@ export async function rewriteNativeTranscriptMessageAtAnchor<TMessage>(
   return await runExclusiveSqliteSessionWrite(
     resolved,
     async () =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           assertSessionTranscriptHot(database.db, resolved.sessionId);
           const row = executeSqliteQueryTakeFirstSync(
@@ -110,7 +110,7 @@ export async function rewriteNativeAssistantTranscriptMessageForRun(
   return await runExclusiveSqliteSessionWrite(
     resolved,
     async () =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           assertSessionTranscriptHot(database.db, resolved.sessionId);
           assertOwnedTranscriptWriteCommit(scope);

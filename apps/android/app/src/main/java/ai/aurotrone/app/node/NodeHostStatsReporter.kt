@@ -1,4 +1,4 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
 import android.app.ActivityManager
 import android.content.Context

@@ -79,7 +79,7 @@ export function GatewayCpuVital(props: GatewayVitalsProps) {
     }),
   );
   return (
-    <o-tooltip
+    <aurotrone-tooltip
       class="gateway-cpu-tooltip"
       placement="top-start"
       open-on-click
@@ -91,7 +91,7 @@ export function GatewayCpuVital(props: GatewayVitalsProps) {
         class="gateway-cpu-trigger"
         aria-label={t("debug.overlay.cpuBreakdown")}
       >
-        <o-sparkline
+        <aurotrone-sparkline
           class="gateway-vital gateway-vital--cpu"
           data-degraded={degraded() ? "" : undefined}
           prop:label={t("debug.overlay.gatewayCpu")}
@@ -139,7 +139,7 @@ export function GatewayCpuVital(props: GatewayVitalsProps) {
           </div>
         </dl>
       </div>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }
 
@@ -148,7 +148,7 @@ export function GatewayMemoryVital(props: GatewayVitalsProps) {
     collectGatewayStatusSamples(props.history, (sample) => sample.processMemory?.rssBytes),
   );
   return (
-    <o-sparkline
+    <aurotrone-sparkline
       class="gateway-vital gateway-vital--memory"
       prop:label={t("debug.overlay.memory")}
       prop:sub={
@@ -170,7 +170,7 @@ export function GatewayDelayVital(props: GatewayVitalsProps) {
     collectGatewayStatusSamples(props.history, (sample) => sample.eventLoop?.delayP99Ms),
   );
   return (
-    <o-sparkline
+    <aurotrone-sparkline
       class="gateway-vital gateway-vital--delay"
       data-degraded={props.status.eventLoop?.reasons?.includes("event_loop_delay") ? "" : undefined}
       prop:label={t("debug.overlay.delayP99")}

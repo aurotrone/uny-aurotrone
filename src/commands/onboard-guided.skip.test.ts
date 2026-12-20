@@ -26,14 +26,14 @@ beforeEach(() => {
 
 let root: string | undefined;
 afterEach(async () => {
-  const { closeOStateDatabaseAsync, closeOStateDatabaseForTest } =
-    await import("../state/o-state-db.js");
-  const { closeOAgentDatabasesAsync, closeOAgentDatabasesForTest } =
-    await import("../state/o-agent-db.js");
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  const { closeAurotroneStateDatabaseAsync, closeAurotroneStateDatabaseForTest } =
+    await import("../state/aurotrone-state-db.js");
+  const { closeAurotroneAgentDatabasesAsync, closeAurotroneAgentDatabasesForTest } =
+    await import("../state/aurotrone-agent-db.js");
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   if (root) {
     await fs.rm(root, { recursive: true, force: true });
@@ -44,7 +44,7 @@ afterEach(async () => {
 it.each(["interrupted", "replaced"] as const)(
   "keeps skipped baseline setup owner-fenced and resumable: %s",
   async (scenario) => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "o-onboard-skip-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onboard-skip-"));
     const workspace = path.join(root, "workspace");
     const configPath = path.join(root, "aurotrone.json");
     vi.stubEnv("AUROTRONE_STATE_DIR", root);

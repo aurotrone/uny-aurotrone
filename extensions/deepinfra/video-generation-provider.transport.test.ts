@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { connect, type Socket } from "node:net";
 import { buffer as consumeBuffer } from "node:stream/consumers";
-import { withEnvAsync, withServer } from "o/plugin-sdk/test-env";
+import { withEnvAsync, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
 import { buildDeepInfraVideoGenerationProvider } from "./video-generation-provider.js";
@@ -10,10 +10,10 @@ import { WEBM_VIDEO } from "./video-generation.test-support.js";
 const video = { buffer: WEBM_VIDEO, mimeType: "video/webm", fileName: "video-1.webm" };
 
 vi.hoisted(() => vi.resetModules());
-vi.unmock("o/plugin-sdk/provider-http");
+vi.unmock("aurotrone/plugin-sdk/provider-http");
 
 // mock-isolation: Resolve synthetic credentials without loading the live auth store.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: vi.fn(async () => ({
     apiKey: "test",
     source: "profile",
@@ -24,7 +24,7 @@ vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
 type CapturedRequest = Pick<IncomingMessage, "headers" | "method" | "url"> & { body: string };
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/provider-auth-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-auth-runtime");
   vi.resetModules();
 });
 

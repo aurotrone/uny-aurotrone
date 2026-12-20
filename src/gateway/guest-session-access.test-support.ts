@@ -6,11 +6,11 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import * as lifecycleRuntime from "../cli/gateway-cli/lifecycle.runtime.js";
 import { prepareGatewayRestartIteration } from "../cli/gateway-cli/run-loop-startup.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setDisplayName, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -40,10 +40,10 @@ type GuestGatewayOptions = {
   invitedAlsoAllow?: string[];
   invitedProjects?: "*" | string[];
   setupPlugins?: (
-    state: Awaited<ReturnType<typeof createOTestState>>,
-  ) => Promise<OConfig["plugins"]>;
-  tools?: OConfig["tools"];
-  worktreeMaxCount?: OConfig["worktreeMaxCount"];
+    state: Awaited<ReturnType<typeof createAurotroneTestState>>,
+  ) => Promise<AurotroneConfig["plugins"]>;
+  tools?: AurotroneConfig["tools"];
+  worktreeMaxCount?: AurotroneConfig["worktreeMaxCount"];
   onInvitedEvent?: (event: GatewayEvent) => void;
   onSenderEvent?: (event: GatewayEvent) => void;
 };
@@ -53,7 +53,7 @@ async function startInvitedGuestGateway(
   cleanup: AsyncDisposableStack,
   options: GuestGatewayOptions,
 ) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "committed-mention",
     env: {
       ...KERNEL_TEST_ENV,
@@ -182,7 +182,7 @@ async function startInvitedGuestGateway(
     tlsFingerprint,
     origin,
     edgeAuthHeaders: headers("bob@committed-mention.example.test"),
-    clientName: "o-control-ui",
+    clientName: "aurotrone-control-ui",
     mode: "webchat",
     scopes: guestScopes,
     onEvent: (event) => events.guest.push(event),
@@ -280,7 +280,7 @@ async function startInvitedGuestGateway(
       tlsFingerprint,
       origin,
       edgeAuthHeaders: headers(senderEmail),
-      clientName: "o-control-ui",
+      clientName: "aurotrone-control-ui",
       mode: "webchat",
       scopes: ["operator.admin"],
       caps: [GATEWAY_CLIENT_CAPS.APPROVALS],
@@ -301,7 +301,7 @@ async function startInvitedGuestGateway(
       tlsFingerprint,
       origin,
       edgeAuthHeaders: headers(email),
-      clientName: "o-control-ui",
+      clientName: "aurotrone-control-ui",
       mode: "webchat",
       scopes: invitedScopes,
       caps: [GATEWAY_CLIENT_CAPS.APPROVALS],
@@ -352,7 +352,7 @@ async function startInvitedGuestGateway(
         tlsFingerprint,
         origin,
         edgeAuthHeaders: headers(senderEmail),
-        clientName: "o-control-ui",
+        clientName: "aurotrone-control-ui",
         mode: "webchat",
         scopes: ["operator.admin"],
         caps,

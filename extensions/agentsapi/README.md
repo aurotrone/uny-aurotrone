@@ -60,13 +60,13 @@ older binary. All managed executor bindings are now unsupported, including
 records predating plugin ownership or startup completion. Retire those sessions
 with the previous Aurotrone version and original controller plugin first.
 
-Start with the [setup and supported features guide](https://docs.o.ai/plugins/agentsapi).
+Start with the [setup and supported features guide](https://docs.aurotrone.ai/plugins/agentsapi).
 Enable the `agentsapi` plugin and select it for the model through
 `agents.defaults.models["openai/<model>"].agentRuntime.id: "agentsapi"`.
 Replace `<model>` with a model available to your Agents API project. Enabling the
 plugin alone does not select the runtime. Provider-scoped and per-agent model
 overrides are covered in the
-[harness configuration reference](https://docs.o.ai/plugins/sdk-agent-harness/runtime-config).
+[harness configuration reference](https://docs.aurotrone.ai/plugins/sdk-agent-harness/runtime-config).
 
 Multi-user Gateways are not supported by the Agents API MVP.
 
@@ -255,7 +255,7 @@ explicit session reset before further native session writes. These settings are
 unused for self-hosted sessions.
 
 For setup, deployment choices, and a shared-host example, see the
-[self-hosted execution guide](https://docs.o.ai/plugins/agentsapi#self-hosted-execution).
+[self-hosted execution guide](https://docs.aurotrone.ai/plugins/agentsapi#self-hosted-execution).
 Each native session needs its own executor process. All executors can share one
 persistent VM, remote host, container, and workspace, or use separate environments.
 Shared files and credentials are subject to host permissions, not session isolation.
@@ -346,8 +346,8 @@ Changing the environment, self-hosted workspace, or skill directories requires r
 Aurotrone session. Existing hosted bindings remain valid with the setting omitted
 or explicitly `openai_hosted`. No saved session is reset or migrated automatically.
 
-The Gateway must be the only writer to each native session bound to O.
-Send messages, steering, and interrupts through O. Do not also write to
+The Gateway must be the only writer to each native session bound to Aurotrone.
+Send messages, steering, and interrupts through Aurotrone. Do not also write to
 that native session from another API client or a Gateway with independent state.
 Keep write credentials under the trusted Gateway operator's control. This
 exclusivity is a deployment requirement, not API-enforced session isolation.

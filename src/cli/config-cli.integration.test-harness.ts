@@ -4,7 +4,7 @@ import { Command } from "commander";
 import { afterEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import * as tmpDirOwner from "../infra/tmp-o-dir.js";
+import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
 import { defaultRuntime } from "../runtime.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { registerConfigCli } from "./config-cli.js";
@@ -14,7 +14,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", async (importOriginal) => {
   const resolveSnapshot = (params: Parameters<typeof actual.resolvePluginMetadataSnapshot>[0]) => {
     return actual.loadPluginMetadataSnapshot({
       ...params,
-      pluginIds: ["codex", "discord", "o-mem0"],
+      pluginIds: ["codex", "discord", "aurotrone-mem0"],
       pluginIdScope: undefined,
     });
   };
@@ -83,7 +83,7 @@ export function useConfigCliIntegrationHarness() {
     const tempDir = tempDirs.make(prefix);
     const configPath = path.join(tempDir, "aurotrone.json");
     const tempRoot = vi
-      .spyOn(tmpDirOwner, "resolvePreferredOTmpDir")
+      .spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir")
       .mockReturnValue(tempDirs.make(`${prefix}coordinator-`));
     const envSnapshot = captureEnv(["AUROTRONE_CONFIG_PATH", "AUROTRONE_TEST_FAST"]);
     try {

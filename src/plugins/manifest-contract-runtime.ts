@@ -1,5 +1,5 @@
 import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasManifestContractValue,
   listAvailableManifestContractPlugins,
@@ -8,7 +8,7 @@ import type { PluginManifestContractListKey } from "./manifest-registry.js";
 import { loadPluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 
 export function resolveManifestContractRuntimePluginResolution(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   contract: PluginManifestContractListKey;
   value?: string;
 }) {

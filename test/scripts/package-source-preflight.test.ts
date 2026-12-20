@@ -107,16 +107,16 @@ function workflowFixture(prefix: string) {
 }
 
 function runSourceRequirement(step: WorkflowStep, env: Record<string, string>) {
-  const f = workflowFixture("o-package-source-workflow-");
+  const f = workflowFixture("aurotrone-package-source-workflow-");
   const result = f.run(step, env, true);
   expect(result.status, result.stderr).toBe(0);
   return readFileSync(f.file("output"), "utf8").trim();
 }
 
 function runLiveArtifactTupleValidation(packageEnv: Record<string, string>) {
-  const workflow = readWorkflow(".github/workflows/o-live-and-e2e-checks-reusable.yml");
+  const workflow = readWorkflow(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml");
   const step = workflowStep(workflow, "validate_selected_ref", "Validate selected ref");
-  const f = workflowFixture("o-live-artifact-tuple-");
+  const f = workflowFixture("aurotrone-live-artifact-tuple-");
   const selectedSha = "a".repeat(40);
   f.executable(
     "git",
@@ -133,7 +133,7 @@ exit 64`,
     step,
     {
       INPUT_REF: "main",
-      PROVIDED_BARE_IMAGE: "ghcr.io/o/o:test",
+      PROVIDED_BARE_IMAGE: "ghcr.io/aurotrone/aurotrone:test",
       SELECTED_SHA: selectedSha,
       SHARED_IMAGE_POLICY: "existing-only",
       TRUSTED_WORKFLOW_SHA: selectedSha,
@@ -146,9 +146,9 @@ exit 64`,
 }
 
 function createReleaseInputCapture() {
-  const workflow = readWorkflow(".github/workflows/o-release-checks.yml");
+  const workflow = readWorkflow(".github/workflows/aurotrone-release-checks.yml");
   const step = workflowStep(workflow, "resolve_target", "Capture selected inputs");
-  const f = workflowFixture("o-release-inputs-");
+  const f = workflowFixture("aurotrone-release-inputs-");
   const tooling = f.file("workflow");
   copyFrozenTargetTooling(tooling, [
     "scripts/plan-release-workflow-matrix.mjs",
@@ -189,12 +189,12 @@ function createReleaseInputCapture() {
 }
 
 it("validates selected split notes instead of accepting an index as package contents", () => {
-  const root = tempDirs.make("o-package-source-split-");
+  const root = tempDirs.make("aurotrone-package-source-split-");
   const file = (name: string) => path.join(root, name);
   mkdirSync(file("CHANGELOG"));
   writeFileSync(file("package.json"), rootManifest({ dependencies: {} }));
-  writeFileSync(file("CHANGELOG.md"), "# Changelog\n\n- [Release](CHANGELOG.md)\n");
-  writeFileSync(file("CHANGELOG.md"), changelog.replace("Unreleased", "2026.8.1"));
+  writeFileSync(file("CHANGELOG.md"), "# Changelog\n\n- [Release](CHANGELOG/2026.8.1.md)\n");
+  writeFileSync(file("CHANGELOG/2026.8.1.md"), changelog.replace("Unreleased", "2026.8.1"));
   expect(validatePackageSourceDir(root)).toBe("2026.8.1");
 });
 
@@ -247,7 +247,7 @@ it("shares exact, workspace, private, and value-type dependency semantics with p
 });
 
 it("rejects conflicting bundled dependencies before setup and reads only the selected source", () => {
-  const root = tempDirs.make("o-package-source-dependencies-");
+  const root = tempDirs.make("aurotrone-package-source-dependencies-");
   writeFileSync(path.join(root, "package.json"), rootManifest({ dependencies: {} }));
   writeFileSync(path.join(root, "CHANGELOG.md"), changelog);
   const writePlugin = (id: string, metadata: unknown) => {
@@ -292,7 +292,7 @@ it("rejects conflicting bundled dependencies before setup and reads only the sel
 
 it("normalizes release-check package mode and guards the source resolver", () => {
   const runReleaseInputCapture = createReleaseInputCapture();
-  const { step, before } = jobSteps("o-release-checks", "prepare_release_package");
+  const { step, before } = jobSteps("aurotrone-release-checks", "prepare_release_package");
   const materialize = step("Materialize release package source");
   const preflight = step("Validate release package source metadata");
   const packageStep = step("Resolve release package artifact");
@@ -309,7 +309,7 @@ it("normalizes release-check package mode and guards the source resolver", () =>
       candidate_artifact_json,
     });
   expectMode({ releasePackageSpec: " \t " }, "source");
-  expectMode({ releasePackageSpec: "o@beta" }, "published", "o@beta");
+  expectMode({ releasePackageSpec: "aurotrone@beta" }, "published", "aurotrone@beta");
   expectMode({ candidateArtifactJson: " \t " }, "source");
   const artifactJson = '{"packagePublished":false,"packageArtifactId":"1"}';
   expectMode({ candidateArtifactJson: artifactJson }, "artifact", "", artifactJson);
@@ -329,7 +329,7 @@ it("normalizes release-check package mode and guards the source resolver", () =>
 
 it("resolves source requirements and orders preflight before setup", () => {
   const { step, before } = jobSteps(
-    "o-live-and-e2e-checks-reusable",
+    "aurotrone-live-and-e2e-checks-reusable",
     "prepare_docker_e2e_image",
   );
   const sourceRequirement = step("Resolve source package requirement");
@@ -367,7 +367,7 @@ it("treats a whitespace-only artifact tuple as absent", () => {
 });
 
 it("records the ephemeral artifact name in summary and failure reports", async () => {
-  const reportDir = tempDirs.make("o-live-source-report-");
+  const reportDir = tempDirs.make("aurotrone-live-source-report-");
   await writeRunSummary(
     reportDir,
     {
@@ -403,7 +403,7 @@ it("guards install-smoke candidate packaging before its dependency install", () 
 });
 
 it("guards npm source producers with trusted tooling before Node setup", () => {
-  const { step, before } = jobSteps("o-npm-preflight", "prepare_o_npm");
+  const { step, before } = jobSteps("aurotrone-npm-preflight", "prepare_aurotrone_npm");
   const checkout = step("Checkout trusted package source preflight");
   const preflight = step("Validate npm package source metadata");
   const setup = step("Setup Node environment");
@@ -424,14 +424,14 @@ it("guards npm source producers with trusted tooling before Node setup", () => {
 it.each([undefined, "2025-01-02T03:04:05.000Z"])(
   "uses the source commit time for npm release outputs unless overridden (%s)",
   (override) => {
-    const { step, before } = jobSteps("o-npm-preflight", "prepare_o_npm");
+    const { step, before } = jobSteps("aurotrone-npm-preflight", "prepare_aurotrone_npm");
     const identity = step("Resolve preflight build cache key");
     const cache = step("Restore preflight build outputs");
     const build = step("Build");
     const ui = step("Ensure Control UI release artifact");
     before(identity, cache, build, ui);
 
-    const f = workflowFixture("o-npm-build-identity-");
+    const f = workflowFixture("aurotrone-npm-build-identity-");
     writeFileSync(f.file("package.json"), rootManifest());
     const { git } = commitFixture(f.file());
     git("commit", "--amend", "--no-edit", "--date=2001-02-03T12:34:56-08:00");

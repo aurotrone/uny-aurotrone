@@ -1,9 +1,9 @@
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
   type MessageReceiptPartKind,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import type { FeishuSendResult } from "./types.js";
 
 export function resolveFeishuReceiptKind(msgType?: string): MessageReceiptPartKind {

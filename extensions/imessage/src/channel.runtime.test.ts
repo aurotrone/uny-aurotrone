@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { IMessageRpcClient } from "./client.js";
 import { sendMessageIMessage } from "./send.js";
@@ -135,7 +135,7 @@ it("keeps a Gateway-shaped host media capability reader-free", async () => {
 });
 
 it("enforces the resolved account cap for work", async () => {
-  const state = await createOTestState({ prefix: "imessage-account-media-" });
+  const state = await createAurotroneTestState({ prefix: "imessage-account-media-" });
   const client = new IMessageRpcClient();
   const delivered: string[] = [];
   const request = vi.spyOn(client, "request").mockImplementation(async (_method, params) => {

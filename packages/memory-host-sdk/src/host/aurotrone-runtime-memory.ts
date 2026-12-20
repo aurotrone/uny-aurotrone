@@ -13,4 +13,4 @@ export type {
   MemoryPluginRuntime,
   MemoryPromptSectionBuilder,
 } from "../../../../src/plugins/memory-state.js";
-export type { OPluginApi } from "../../../../src/plugins/types.js";
+export type { AurotronePluginApi } from "../../../../src/plugins/types.js";

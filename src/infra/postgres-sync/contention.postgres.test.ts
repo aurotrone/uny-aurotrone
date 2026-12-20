@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
-import { createOStateLeaseCleanup } from "../../state/o-state-lease-cleanup.js";
+import { createAurotroneStateLeaseCleanup } from "../../state/aurotrone-state-lease-cleanup.js";
 import { withEngineStoreAdmission } from "../database-engine/admission-scope.js";
 import { isSqliteLockError } from "../sqlite-error-diagnostics.js";
 import { PostgresSyncConnection } from "./connection.js";
@@ -18,7 +18,7 @@ describe.skipIf(!connection)("PostgreSQL contended lease cleanup", () => {
     const db = run(
       () => new PostgresSyncConnection(connection!, schema, anchor, schema, { lockTimeoutMs: 10 }),
     );
-    const cleanup = createOStateLeaseCleanup({
+    const cleanup = createAurotroneStateLeaseCleanup({
       revoke() {},
       workerOwner: () => undefined,
       retryDeadline: () => Date.now() + 5_000,

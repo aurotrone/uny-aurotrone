@@ -1,6 +1,6 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { normalizeVoiceCallConfig } from "./config.js";
 import { CallManager } from "./manager.js";

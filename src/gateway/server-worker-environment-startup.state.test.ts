@@ -5,8 +5,8 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { withGatewayWorkerEnvironmentStartupState } from "./server-worker-environment-startup.state.test-support.js";
 
 const closeDatabase = vi.hoisted(() => vi.fn<(pathname: string) => Promise<boolean>>());
-vi.mock("../state/o-state-db.js", () => ({
-  closeOStateDatabaseByPathAsync: closeDatabase,
+vi.mock("../state/aurotrone-state-db.js", () => ({
+  closeAurotroneStateDatabaseByPathAsync: closeDatabase,
 }));
 vi.mock("../config/paths.js", async () => ({
   resolveStateDir: (await import("../config/state-dir.js")).resolveStateDir,
@@ -32,7 +32,7 @@ describe("worker environment startup fixture lifetime", () => {
       const entered = createDeferredCore();
       const drained = createDeferredCore<boolean>();
       closeDatabase.mockImplementation((pathname) => {
-        expect(pathname).toBe(path.join(stateDir, "state", "o.sqlite"));
+        expect(pathname).toBe(path.join(stateDir, "state", "aurotrone.sqlite"));
         entered.resolve();
         return drained.promise;
       });

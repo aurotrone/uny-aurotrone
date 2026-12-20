@@ -3,8 +3,8 @@ import {
   AgentHarnessPreflightError,
   embeddedAgentLog,
   formatErrorMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { isCodexAppServerLiveThreadProtected } from "./client-runtime.js";
 import { isEphemeralThreadPolicy, type CodexEphemeralThreadPolicy } from "./client-thread-owner.js";
 import {

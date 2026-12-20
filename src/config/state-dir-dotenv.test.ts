@@ -11,7 +11,7 @@ import { readStateDirDotEnvFromStateDir } from "./state-dir-dotenv.js";
 
 let dir: string;
 beforeEach(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-dotenv-test-"));
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-dotenv-test-"));
 });
 afterEach(async () => {
   logWarnSpy.mockClear();

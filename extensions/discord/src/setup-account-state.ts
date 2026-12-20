@@ -1,5 +1,5 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveDefaultDiscordAccountId,
   mergeDiscordAccountConfig,
@@ -8,7 +8,7 @@ import {
 import { resolveDiscordToken } from "./token.js";
 
 export function resolveDiscordSetupAccountConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): { accountId: string; config: DiscordAccountConfig } {
   const accountId = normalizeAccountId(
@@ -21,7 +21,7 @@ export function resolveDiscordSetupAccountConfig(params: {
 }
 
 export function inspectDiscordSetupAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }) {
   return inspectDiscordAccountConfig(params, {

@@ -12,7 +12,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.each([false, true])(
   "gates exec SecretRefs without ambient fallback (allowed=%s)",
   async (allowed) => {
-    const markerPath = join(tempDirs.make("o-service-token-exec-ref-"), "exec-ran");
+    const markerPath = join(tempDirs.make("aurotrone-service-token-exec-ref-"), "exec-ran");
     await withSecureTestNodeCommand(async (command) => {
       const resolved = await resolveGatewayAuthTokenForService(
         {
@@ -67,10 +67,10 @@ it("does not fall back to AUROTRONE_GATEWAY_TOKEN when a SecretRef resolves to e
   expect(resolved.unavailableReason).toContain("gateway.auth.token SecretRef");
   expect(resolved.unavailableReason).not.toContain("env-fallback-token");
 });
-it.each(["AUROTRONE", "AUROTRONE", "AUROBOT"])(
+it.each(["AUROTRONE", "AUROTRONE", "MOLTBOT"])(
   "only infers password auth from canonical durable env (%s)",
   async (prefix) => {
-    const stateDir = tempDirs.make("o-install-password-env-");
+    const stateDir = tempDirs.make("aurotrone-install-password-env-");
     expect(
       shouldRequireGatewayTokenForInstall(
         { env: { vars: { [`${prefix}_GATEWAY_PASSWORD`]: "synthetic-install-password" } } },

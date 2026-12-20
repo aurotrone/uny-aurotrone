@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   getMemoryCapabilityRegistration,
   listActiveMemoryPublicArtifacts,
   type MemoryPluginPublicArtifact,
-} from "o/plugin-sdk/memory-host-core";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { FsSafeError, root as fsRoot } from "o/plugin-sdk/security-runtime";
-import { lowercasePreservingWhitespace } from "o/plugin-sdk/string-coerce-runtime";
-import type { OConfig } from "../api.js";
+} from "aurotrone/plugin-sdk/memory-host-core";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { lowercasePreservingWhitespace } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "../api.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import { createWikiPageFilename, slugifyWikiSegment } from "./markdown.js";
 import {
@@ -176,7 +176,7 @@ function resolveBridgePagePath(params: { workspaceDir: string; relativePath: str
 
 export async function syncMemoryWikiBridgeSources(params: {
   config: ResolvedMemoryWikiConfig;
-  appConfig?: OConfig;
+  appConfig?: AurotroneConfig;
   signal?: AbortSignal;
 }): Promise<BridgeMemoryWikiResult> {
   resolveMemoryWikiVaultAgentId(params.config);

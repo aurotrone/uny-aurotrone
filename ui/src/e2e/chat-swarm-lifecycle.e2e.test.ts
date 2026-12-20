@@ -30,7 +30,7 @@ const message = (
   role,
   ...(role === "assistant" ? openAiAuthor : {}),
   content,
-  __o: { id, ...(runId ? { runId } : {}) },
+  __aurotrone: { id, ...(runId ? { runId } : {}) },
   timestamp,
 });
 
@@ -170,14 +170,14 @@ suite.define(() => {
           historyMessages: initial,
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
         await pane
           .getByText("I’ll review the change before publishing it.", { exact: true })
           .waitFor();
         const swarm = pane.locator('.chat-thread [data-test-id="chat-inline-swarm"]');
         expect(await swarm.count()).toBe(0);
         await selectChatLayoutAction(pane, "Subagents");
-        const panel = pane.locator("o-chat-subagents-panel");
+        const panel = pane.locator("aurotrone-chat-subagents-panel");
         await expect.poll(() => panel.locator("[data-session-key]").count()).toBe(viewport.count);
         await pane.getByRole("button", { name: "Close Subagents", exact: true }).click();
         await panel.waitFor({ state: "hidden" });

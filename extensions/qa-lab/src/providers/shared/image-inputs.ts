@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function countImageInputs(value: unknown, maxVisited = 50_000): number {
   const stack = [value];

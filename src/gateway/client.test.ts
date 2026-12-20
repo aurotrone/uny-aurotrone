@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { EventEmitter } from "node:events";
 import type { ProxylineOptions } from "@aurotrone/proxyline";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_MODES,
@@ -311,7 +311,7 @@ describe("GatewayClient security checks", () => {
     { url: "wss://remote.example.com:18789", allowed: true },
     { url: "ws://192.168.1.100:18789", allowed: true },
     { url: "ws://[fe90::1]:18789", allowed: true },
-    { url: "ws://o-gateway.ai:18789", allowed: true, allowInsecure: true },
+    { url: "ws://aurotrone-gateway.ai:18789", allowed: true, allowInsecure: true },
   ])("enforces the transport policy for $url", ({ url, allowed, direct, allowInsecure }) => {
     if (allowInsecure) {
       process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS = "1";
@@ -501,7 +501,7 @@ describe("GatewayClient close handling", () => {
           throw new Error("close callback failed");
         }
       });
-      const env = { AUROTRONE_HOME: "/tmp/custom-o-home" };
+      const env = { AUROTRONE_HOME: "/tmp/custom-aurotrone-home" };
       const client = createClientWithIdentity("dev-1", onClose, { env, token });
       client.start();
       expect(getLatestWs().emitClose(1008, reason)).toBeUndefined();
@@ -1985,7 +1985,7 @@ describe("GatewayClient connect auth payload", () => {
     });
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: "/tmp/o-client-service-state",
+      AUROTRONE_STATE_DIR: "/tmp/aurotrone-client-service-state",
     } as NodeJS.ProcessEnv;
     const client = createClient({
       url: "ws://127.0.0.1:18789",
@@ -2275,7 +2275,7 @@ describe("GatewayClient connect auth payload", () => {
     }
   });
 
-  it.each([{ AUROTRONE_HOME: "/tmp/custom-o-home" }])(
+  it.each([{ AUROTRONE_HOME: "/tmp/custom-aurotrone-home" }])(
     "clears rejected stored tokens from the selected environment: %j",
     async (env) => {
       loadDeviceAuthTokenMock.mockReturnValue({

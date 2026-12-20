@@ -45,9 +45,9 @@ import { runCronSessionTurn } from "../../cron/session-run.js";
 import type { CronStoredJob } from "../../cron/types.js";
 import { createChatAbortSignalReason } from "../../gateway/chat-abort.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-} from "../../gateway/o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+} from "../../gateway/aurotrone-id/tunnel-principal.js";
 import { OperatorRefusalError } from "../../gateway/operator-refusal.js";
 import { createScheduledGatewayRunner } from "../../gateway/scheduled-run-gateway-context.js";
 import { runGatewayCronSessionEvent } from "../../gateway/server-cron-event-dispatch.js";
@@ -73,16 +73,16 @@ import { acknowledgeReplySessionTransition } from "../../sessions/session-contro
 import { captureSessionControllerStop } from "../../sessions/session-controller.stop.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { linkOIdUserProfile } from "../../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { setReplyPayloadMetadata } from "../reply-payload.js";
 import * as agentExecution from "./agent-runner-execution.js";
@@ -113,7 +113,7 @@ await Promise.all([
 ]);
 
 function runScheduledEvent(
-  state: OTestState,
+  state: AurotroneTestState,
   signal: AbortSignal,
   job: CronStoredJob,
   text: string,
@@ -131,7 +131,7 @@ function runScheduledEvent(
 }
 
 it("records operation-only Stop for a staged event before execution", async ({ signal }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "session-event-operation-stop", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       await configureEventState(state, completionConfig(state.workspaceDir));
@@ -348,7 +348,7 @@ it("keeps a stopped event input in preparation through committed staging", ({
 it.for(["compaction", "two owners", "replacement"] as const)(
   "admits a queued automation only after an owned rotation: %s",
   async (change, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "queued-automation-rotation", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const scope = { agentId: "main", sessionKey: "agent:main:queued-automation" };
@@ -498,7 +498,7 @@ it.for(["compaction", "two owners", "replacement"] as const)(
 it.for(["resume", "cancel", "membership removal"] as const)(
   "lets a conversational turn pass a parked automation before %s",
   async (action, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "session-event-provider-wait", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const scope = { agentId: "main", sessionKey: "agent:main:provider-wait" };
@@ -526,7 +526,7 @@ it.for(["resume", "cancel", "membership removal"] as const)(
           const member =
             action === "membership removal" ? memberSourceCase("removed member") : undefined;
           if (member) {
-            config.gateway = { ...member.cfg.gateway, oId: { enabled: true } };
+            config.gateway = { ...member.cfg.gateway, aurotroneId: { enabled: true } };
           }
           await configureEventState(state, config);
           await replaceSessionEntry(scope, {
@@ -537,17 +537,17 @@ it.for(["resume", "cancel", "membership removal"] as const)(
             updatedAt: Date.now(),
           });
           if (member) {
-            const { profileId, oIdPrincipal: principal } =
+            const { profileId, aurotroneIdPrincipal: principal } =
               member.operatorSource.source.snapshot;
             if (principal?.kind !== "member") {
               throw new Error("Expected a scheduled member");
             }
-            linkOIdUserProfile(
+            linkAurotroneIdUserProfile(
               { profileId, accountId: principal.accountId, email: null },
               {},
             );
-            setOIdMemberAccountLookup((id) => memberActive && id === principal.accountId);
-            setOIdTunnelPrincipalLookup(() => (memberActive ? principal : undefined));
+            setAurotroneIdMemberAccountLookup((id) => memberActive && id === principal.accountId);
+            setAurotroneIdTunnelPrincipalLookup(() => (memberActive ? principal : undefined));
             job.operatorSource = member.operatorSource;
             job.operatorSource.executionRevision = resolveCronOperatorExecutionRevision(job);
             job.state.nextRunAtMs = Date.now() + 60_000;
@@ -639,8 +639,8 @@ it.for(["resume", "cancel", "membership removal"] as const)(
           release.resolve();
           await scheduled?.catch(() => {});
           if (action === "membership removal") {
-            setOIdMemberAccountLookup(undefined);
-            setOIdTunnelPrincipalLookup(undefined);
+            setAurotroneIdMemberAccountLookup(undefined);
+            setAurotroneIdTunnelPrincipalLookup(undefined);
             cron?.stop();
             await cron?.waitForIdle();
           }
@@ -688,7 +688,7 @@ it.for([
     const globalScope = alias === "global-main";
     const labelResults = "labelResults" in scenario && scenario.labelResults;
     const result = progress ? { outcome: "progress", summary } : { outcome: "no_change" };
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "automation-shared-result", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const cfg = completionConfig(state.workspaceDir);
@@ -902,7 +902,7 @@ it.for([
             progress && !nativeOnly ? [[{ type: "text", text: summary }]] : [],
           );
           if (notificationDisabled) {
-            const automation = asOptionalRecord(facts[0]?.oAutomation);
+            const automation = asOptionalRecord(facts[0]?.aurotroneAutomation);
             const turn = asOptionalRecord(automation?.turn);
             expect(automation?.jobId).toBe(job.id);
             expect(turn?.startedAtMs).toBeLessThanOrEqual(modelAt);
@@ -980,7 +980,7 @@ it.for([
 );
 
 async function prepareAutomationSession(
-  state: OTestState,
+  state: AurotroneTestState,
   name: string,
   entry: Partial<Parameters<typeof replaceSessionEntry>[1]> = {},
 ) {
@@ -1015,7 +1015,7 @@ function silentJob(id: string, sessionKey: string, message: string, startedAt?: 
 it.for(["nested", "direct", "unrelated"] as const)(
   "records %s failure without expanding private causes or chat text",
   async (source, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "automation-account-refusal", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const { scope, sessionId } = await prepareAutomationSession(state, "account-refusal");
@@ -1072,7 +1072,7 @@ it.for([
 ] as const)(
   "preserves controller-owned %s through the scheduled event receipt",
   async (reason, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "automation-owned-stop", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const { scope } = await prepareAutomationSession(state, "owned-stop");
@@ -1162,7 +1162,7 @@ it.for([
 );
 
 it("reports a removed session worktree instead of its missing path", async ({ signal }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "automation-removed-worktree", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       const { scope } = await prepareAutomationSession(state, "removed-worktree", {
@@ -1210,7 +1210,7 @@ async function runRestartEvent(
   signal: AbortSignal,
   node: (attempt: number) => void,
 ) {
-  return await withOTestState({ label, env: { AUROTRONE_TEST_FAST: "0" } }, async (state) => {
+  return await withAurotroneTestState({ label, env: { AUROTRONE_TEST_FAST: "0" } }, async (state) => {
     await configureEventState(state, completionConfig(state.workspaceDir));
     const target = { agentId: "main", sessionKey: `agent:main:dashboard:${label}` };
     await replaceSessionEntry(target, {

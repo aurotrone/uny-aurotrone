@@ -11,7 +11,7 @@ import { decideTurnGrant } from "../gateway/operator-admission.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { expectCollected, expectLiveObjects } from "../test-utils/retention.js";
 import { withSessionTurn } from "./session-controller.admission.js";
 import { registerReplyOperationSuccessorBarrier } from "./session-controller.barriers.js";
@@ -309,7 +309,7 @@ describe("controller mailbox scheduling", () => {
     const active = activeOperation(sessionId, {
       sessionKey,
       target: captureSessionTarget({
-        storeScope: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+        storeScope: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
         sessionKey,
         agentId: "main",
         incarnation: sessionId,

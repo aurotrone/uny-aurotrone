@@ -185,7 +185,7 @@ it.each(["loading", "native denied", "storage unavailable"])(
       [],
       [],
     ]);
-    expect(storage.getItem("o.control.notificationsAutoPrompt.v1")).toBeNull();
+    expect(storage.getItem("aurotrone.control.notificationsAutoPrompt.v1")).toBeNull();
   },
 );
 
@@ -194,9 +194,9 @@ it.each([
   { enabled: true, embedded: true },
   { enabled: true, embedded: false },
 ])("preserves off reads and protects enabled ID pages: %o", async ({ enabled, embedded }) => {
-  document.documentElement.setAttribute("data-o-id-enabled", String(enabled));
-  document.documentElement.setAttribute("data-o-control-ui-base-path", "");
-  vi.stubGlobal("__oTransport", embedded ? { createWebSocket: vi.fn() } : undefined);
+  document.documentElement.setAttribute("data-aurotrone-id-enabled", String(enabled));
+  document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", "");
+  vi.stubGlobal("__aurotroneTransport", embedded ? { createWebSocket: vi.fn() } : undefined);
   vi.stubGlobal("Notification", { permission: "default" });
   const getSubscription = vi.fn().mockResolvedValue(null);
   installServiceWorker(
@@ -227,7 +227,7 @@ it.each([
     expect(subscription).toBe("missing");
   } finally {
     runtime.dispose();
-    document.documentElement.removeAttribute("data-o-id-enabled");
-    document.documentElement.removeAttribute("data-o-control-ui-base-path");
+    document.documentElement.removeAttribute("data-aurotrone-id-enabled");
+    document.documentElement.removeAttribute("data-aurotrone-control-ui-base-path");
   }
 });

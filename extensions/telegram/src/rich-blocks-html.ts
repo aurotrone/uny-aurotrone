@@ -1,4 +1,4 @@
-import type { MarkdownIR } from "o/plugin-sdk/text-chunking";
+import type { MarkdownIR } from "aurotrone/plugin-sdk/text-chunking";
 import { decodeTelegramHtmlEntities, TELEGRAM_TIME_TAG_ATTRS_PATTERN } from "./format-html.js";
 import { MAX_RICH_BLOCK_NESTING, richTextLink, type RichText } from "./rich-block-model.js";
 

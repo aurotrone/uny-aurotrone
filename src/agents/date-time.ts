@@ -63,7 +63,7 @@ export const TEMPORAL_CONTEXT_HEADING = "## Temporal Context";
 
 export function readSenderArrival(message?: PersistedUserTurnMessage) {
   const timezone = resolveReportedTimeZone(
-    asOptionalRecord(message?.["__o"]?.transport)?.senderTimeZone,
+    asOptionalRecord(message?.["__aurotrone"]?.transport)?.senderTimeZone,
   );
   return timezone && message ? { timezone, timestamp: message.timestamp } : undefined;
 }

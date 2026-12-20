@@ -72,7 +72,7 @@ async function main() {
     commit,
     entrypoints,
     release,
-    schema: "o.plugin-sdk-shipped-surface/v1",
+    schema: "aurotrone.plugin-sdk-shipped-surface/v1",
   });
   const result = await format(
     shippedSurfacePath,

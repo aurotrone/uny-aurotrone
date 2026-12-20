@@ -4,8 +4,8 @@ import { closePreparedModelRuntimeSnapshots } from "../agents/prepared-model-run
 import { measureGatewayBootstrapStep } from "../cli/startup-trace.js";
 import { isNixMode, resolveIsConfigReadOnly } from "../config/paths.js";
 import { GatewayScheduler } from "../infra/gateway-scheduler.js";
-import { clearGatewayAgentCliShim } from "../infra/o-cli-shim.js";
-import { ensureOCliOnPath } from "../infra/path-env.js";
+import { clearGatewayAgentCliShim } from "../infra/aurotrone-cli-shim.js";
+import { ensureAurotroneCliOnPath } from "../infra/path-env.js";
 import { createSubsystemLogger, runtimeForLogger } from "../logging/subsystem.js";
 import { prepareRemoteModelCatalogStartupSnapshot } from "../model-catalog/remote-overlay.js";
 import { createLegacyPluginSdkReplyDispatch } from "../plugins/legacy-sdk-reply-dispatch.js";
@@ -98,7 +98,7 @@ function formatRuntimeGatewayAuthTokenWarning(): string {
   return [
     base,
     "In Nix mode, set gateway.auth.token in your Nix-managed Aurotrone config and rebuild.",
-    "For the first-party Nix flow, see https://github.com/o/nix-o#quick-start and https://docs.o.ai/install/nix.",
+    "For the first-party Nix flow, see https://github.com/aurotrone/nix-aurotrone#quick-start and https://docs.aurotrone.ai/install/nix.",
   ].join(" ");
 }
 
@@ -152,7 +152,7 @@ async function createGatewayKernelWithSdkHost(
       () => import("../agents/prepared-model-runtime.js"),
     ),
   ]);
-  ensureOCliOnPath();
+  ensureAurotroneCliOnPath();
   const pluginMetadata = retainGatewayPluginMetadata(scheduler, async () => {
     cancelPreparedModelRuntimeRefresh();
   });

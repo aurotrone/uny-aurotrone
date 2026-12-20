@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ChatHistoryPage } from "../../config/sessions/session-history-types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   decodeChatHistoryPageCursor,
   resolveChatHistoryPageCursors,
@@ -14,7 +14,7 @@ import {
 } from "./embedded-gateway-stub.js";
 
 const runtime = vi.hoisted(() => ({
-  getRuntimeConfig: vi.fn((): OConfig => ({
+  getRuntimeConfig: vi.fn((): AurotroneConfig => ({
     agents: { entries: { main: {} } },
   })),
   resolveSessionStoreKey: vi.fn(({ sessionKey }: { sessionKey: string }) =>
@@ -29,12 +29,12 @@ const runtime = vi.hoisted(() => ({
           : `agent:${agentId}:${sessionKey}`,
   ),
   searchSessionTranscripts: vi.fn(() => ({ hits: [], indexing: false, truncated: false })),
-  resolveSessionStorePathCore: vi.fn(() => "/tmp/o-sessions.json"),
+  resolveSessionStorePathCore: vi.fn(() => "/tmp/aurotrone-sessions.json"),
   resolveSessionKeyFromResolveParams: vi.fn(),
   resolveSessionAgentId: vi.fn(() => "main"),
   loadGatewaySessionEntryReadOnlyInWorker: vi.fn(async () => ({
     cfg: {},
-    storePath: "/tmp/o-sessions.json",
+    storePath: "/tmp/aurotrone-sessions.json",
     entry: { sessionId: "sess-main" },
     canonicalKey: "agent:main:main",
   })),
@@ -180,11 +180,11 @@ it("throws resolver errors for unresolved sessions", async () => {
 it.each([undefined, "/stores/{agentId}.sqlite"])(
   "canonicalizes embedded session search filters with store %s",
   async (store) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       ...(store ? { session: { store } } : {}),
     };
-    const storePath = store ? "/stores/main.sqlite" : "/tmp/o-sessions.json";
+    const storePath = store ? "/stores/main.sqlite" : "/tmp/aurotrone-sessions.json";
     runtime.getRuntimeConfig.mockReturnValueOnce(cfg);
     runtime.resolveSessionStorePathCore.mockReturnValueOnce(storePath);
     await request("sessions.search", {
@@ -210,7 +210,7 @@ it.each([undefined, "/stores/{agentId}.sqlite"])(
 
 it("resolves omitted search filters through the fixed-store owner", async () => {
   const agentId = "ops";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       entries: { main: {}, ops: {} },
       defaults: { sessionStore: { agentId } },
@@ -287,7 +287,7 @@ it.each([
 
 it.each([undefined, 1])("preserves visible history and offset metadata: %s", async (offset) => {
   const messages = [
-    { role: "assistant", content: "visible", ...(offset ? { __o: { seq: 2 } } : {}) },
+    { role: "assistant", content: "visible", ...(offset ? { __aurotrone: { seq: 2 } } : {}) },
   ];
   runtime.readChatHistoryPage.mockResolvedValueOnce({
     messages,
@@ -315,7 +315,7 @@ it.each([undefined, "205000"])(
     const messages = Array.from({ length: 6 }, (_, index) => ({
       role: "assistant",
       content: "x".repeat(100_000),
-      __o: { id: `message-${index + 1}`, seq: index + 1 },
+      __aurotrone: { id: `message-${index + 1}`, seq: index + 1 },
     }));
     runtime.readChatHistoryPage.mockResolvedValueOnce({
       messages,
@@ -344,7 +344,7 @@ it("continues a retained anchored page through its original transcript source", 
     direction: "older" as const,
   };
   const messages = [
-    { role: "assistant", content: "earlier", __o: { id: "message-2", seq: 2 } },
+    { role: "assistant", content: "earlier", __aurotrone: { id: "message-2", seq: 2 } },
   ];
   const initial = resolveChatHistoryPageCursors(
     {

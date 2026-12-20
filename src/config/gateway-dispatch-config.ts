@@ -6,7 +6,7 @@ import { resolveConfigIncludes } from "./includes.js";
 import { resolveConfigForRead } from "./io.read-helpers.js";
 import { resolveConfigPath, resolveIncludeRoots } from "./paths.js";
 import { setConfigResolutionFacts } from "./resolution-facts.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const GATEWAY_DISPATCH_SHELL_ENV_EXPECTED_KEYS = [
   "AUROTRONE_GATEWAY_TOKEN",
@@ -28,7 +28,7 @@ type GatewayDispatchConfigReadOptions = {
   env?: NodeJS.ProcessEnv;
 };
 
-function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): OConfig {
+function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): AurotroneConfig {
   if (!isRecord(value)) {
     return {};
   }
@@ -39,7 +39,7 @@ function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): O
     }
   }
   const { resolvedConfigRaw, resolutionFacts } = resolveConfigForRead(projected, env);
-  const config = resolvedConfigRaw as OConfig;
+  const config = resolvedConfigRaw as AurotroneConfig;
   if (config.session?.mainKey !== undefined) {
     config.session.mainKey = "main";
   }
@@ -48,7 +48,7 @@ function resolveGatewayDispatchConfig(value: unknown, env: NodeJS.ProcessEnv): O
 }
 
 function readRawGatewayDispatchConfig(options: GatewayDispatchConfigReadOptions = {}): {
-  config: OConfig;
+  config: AurotroneConfig;
   configPath: string;
 } {
   const env = options.env ?? process.env;
@@ -70,13 +70,13 @@ function readRawGatewayDispatchConfig(options: GatewayDispatchConfigReadOptions 
 
 export function readGatewayDispatchConfig(
   options: GatewayDispatchConfigReadOptions = {},
-): OConfig {
+): AurotroneConfig {
   return readRawGatewayDispatchConfig(options).config;
 }
 
 export async function readGatewayDispatchConfigWithShellEnvFallback(
   options: GatewayDispatchConfigReadOptions = {},
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const env = options.env ?? process.env;
   const firstRead = readRawGatewayDispatchConfig(options);
   const {

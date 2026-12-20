@@ -8,7 +8,7 @@ export type PluginSdkDeprecatedApi = {
 };
 
 const usage = resolveGlobalMap<string, Map<string, PluginSdkDeprecatedApi>>(
-  Symbol.for("o.pluginSdkDeprecationUsage"),
+  Symbol.for("aurotrone.pluginSdkDeprecationUsage"),
 );
 
 export function recordPluginSdkDeprecationUsage(

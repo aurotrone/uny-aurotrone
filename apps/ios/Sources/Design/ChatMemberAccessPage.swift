@@ -1,13 +1,13 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 /// One person's access to the chat: pick a level and it applies once the Gateway takes it. Nothing here
 /// removes anyone.
 struct ChatMemberAccessPage: View {
-    let viewModel: OChatViewModel
-    let person: OChatSessionPerson
+    let viewModel: AurotroneChatViewModel
+    let person: AurotroneChatSessionPerson
     @Environment(\.dismiss) private var dismiss
-    @State private var pending: OChatSessionAccess?
+    @State private var pending: AurotroneChatSessionAccess?
 
     var body: some View {
         let profileID = self.person.profileID ?? self.person.id
@@ -45,14 +45,14 @@ struct ChatMemberAccessPage: View {
             ToolbarItem(placement: .principal) {
                 // The person as People and Share show them: their avatar beside the name.
                 HStack(spacing: 10) {
-                    OChatPersonInitials(
+                    AurotroneChatPersonInitials(
                         name: self.person.name,
-                        hue: OChatParticipantColors.hue(for: profileID),
+                        hue: AurotroneChatParticipantColors.hue(for: profileID),
                         size: 34)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: self.person.name)
-                            .font(OChatTypography.headline).lineLimit(1).truncationMode(.tail)
-                        Text("Access").font(OChatTypography.caption).foregroundStyle(.secondary)
+                            .font(AurotroneChatTypography.headline).lineLimit(1).truncationMode(.tail)
+                        Text("Access").font(AurotroneChatTypography.caption).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -62,7 +62,7 @@ struct ChatMemberAccessPage: View {
             HStack {
                 Spacer()
                 Button { self.dismiss() } label: { Text("Done").fixedSize() }
-                    .AurotroneFloatingAction()
+                    .openAuroFloatingAction()
                     .accessibilityIdentifier("chat-member-access-done")
             }
             .padding(.horizontal, 16)

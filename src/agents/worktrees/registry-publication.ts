@@ -10,8 +10,8 @@ import {
   type SqliteWorkerAdmissionFactory,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { createKeyedStateDomainPublication } from "../../state/state-domain-publication.js";
 import type { WorktreeRecordRow } from "./registry-read.kernel.js";
 
@@ -123,7 +123,7 @@ export function readWorktreeRegistryWorkerReceipt(value: unknown): WorkerReceipt
 
 export function withWorktreeRegistryPublication(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {
     const pending = publication.begin({

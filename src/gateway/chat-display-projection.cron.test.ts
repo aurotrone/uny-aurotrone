@@ -10,7 +10,7 @@ import {
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { resolveCronJobsStorePath, saveCronJobsStore } from "../cron/store.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareForwardedMessageCronJobNameResolver } from "./chat-display-projection.cron.js";
 import { projectForwardedMessages } from "./chat-display-projection.history.js";
 import { SerializedJsonArray } from "./serialized-json.js";
@@ -31,7 +31,7 @@ async function appendInline(
 }
 
 it("batches automation names across history reads after rename and deletion without a source session", () =>
-  withOTestState({ label: "cron-attribution" }, async (state) => {
+  withAurotroneTestState({ label: "cron-attribution" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const bindingIds = [
       "daily-report",

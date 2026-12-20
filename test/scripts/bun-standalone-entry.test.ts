@@ -22,7 +22,7 @@ it("preserves the runtime argv prefix through primary and child lazy profile dis
       `process.argv[0] = "bun"; Object.defineProperty(process, "execPath", { value: ${JSON.stringify(path.join(directory, "aurotrone"))} });`,
     );
     fs.writeFileSync(
-      path.join(runtimeRoot, "o.mjs"),
+      path.join(runtimeRoot, "aurotrone.mjs"),
       `import { Command } from ${JSON.stringify(sourceUrl("node_modules/commander/index.js"))};
 import { parseCliProfileArgs } from ${JSON.stringify(sourceUrl("src/cli/profile.ts"))};
 import { registerCommandGroups } from ${JSON.stringify(sourceUrl("src/cli/program/register-command-groups.ts"))};
@@ -47,12 +47,12 @@ await program.parseAsync(process.argv);
       options: {
         runtimeBootstrap,
         runtimeRoot,
-        workerEntries: kind === "worker" ? ["o.mjs"] : [],
+        workerEntries: kind === "worker" ? ["aurotrone.mjs"] : [],
       },
       argv: [
         "bun",
         launcher,
-        ...(kind === "primary" ? [] : [path.join(runtimeRoot, "o.mjs")]),
+        ...(kind === "primary" ? [] : [path.join(runtimeRoot, "aurotrone.mjs")]),
         "--profile",
         "work",
         "doctor",

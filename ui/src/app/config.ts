@@ -33,7 +33,7 @@ type ApplicationConfig = {
   communityInvite: boolean;
   chatBubblesEnabled?: boolean;
   audioRecordingsEnabled?: boolean;
-  oIdEnabled?: boolean;
+  aurotroneIdEnabled?: boolean;
   composerPredictionsEnabled?: boolean;
   newSessionModelDefaults?: "last-used" | "configured" | null;
   terminalEnabled: boolean;
@@ -77,7 +77,7 @@ const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
   communityInvite: false,
   chatBubblesEnabled: false,
   audioRecordingsEnabled: false,
-  oIdEnabled: false,
+  aurotroneIdEnabled: false,
   composerPredictionsEnabled: false,
   newSessionModelDefaults: null,
   terminalEnabled: readDocumentTerminalEnabled() ?? false,
@@ -134,7 +134,7 @@ function normalizeApplicationConfig(parsed: ControlUiBootstrapConfig): Applicati
     communityInvite: parsed.communityInvite === true,
     chatBubblesEnabled: parsed.chatBubblesEnabled === true,
     audioRecordingsEnabled: parsed.audioRecordingsEnabled === true,
-    oIdEnabled: parsed.oIdEnabled === true,
+    aurotroneIdEnabled: parsed.aurotroneIdEnabled === true,
     composerPredictionsEnabled: parsed.composerPredictionsEnabled === true,
     newSessionModelDefaults: parsed.newSessionModelDefaults ?? "last-used",
     terminalEnabled: Boolean(parsed.terminalEnabled),

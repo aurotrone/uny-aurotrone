@@ -5,7 +5,7 @@ import { notifyPreparedModelRuntimePublication } from "../agents/prepared-model-
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { prepareModelCatalogThinkingPolicies } from "../plugins/provider-thinking.js";
 import type { ProviderThinkingProfile } from "../plugins/provider-thinking.types.js";
@@ -13,7 +13,7 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPreparedGatewayModelCatalog } from "./server-model-catalog-view.js";
 import { listSessionFixture } from "./session-list.test-support.js";
 import { createSessionRowProjection } from "./session-row-projection.js";
@@ -25,7 +25,7 @@ function createRowThinkingFixture(runtimeRoute = false) {
   setActivePluginRegistry(createEmptyPluginRegistry());
   const provider = "row-thinking-fixture";
   const model = { provider, id: "reasoner", name: "Reasoner" };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       entries: { main: {} },
       defaults: { model: `${provider}/reasoner`, thinkingDefault: "off", utilityModel: "" },
@@ -108,7 +108,7 @@ function createRowThinkingFixture(runtimeRoute = false) {
 test.each(["missing", "identity-only", "runtime-route"] as const)(
   "preserves a stored level with a %s catalog after warming thinking facts",
   (kind) =>
-    withStateDirEnv("o-row-thinking-incomplete-", async () => {
+    withStateDirEnv("aurotrone-row-thinking-incomplete-", async () => {
       const fixture = createRowThinkingFixture(kind === "runtime-route");
       const warmed = fixture.read(
         undefined,
@@ -135,7 +135,7 @@ test.each(["missing", "identity-only", "runtime-route"] as const)(
 );
 
 test("rebuilds resident thinking facts on config and catalog publication", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const fixture = createRowThinkingFixture();
     let cfg = fixture.cfg;
     let catalog = fixture.modelCatalog;
@@ -186,11 +186,11 @@ test.each([
 ])(
   "reuses prepared metadata across session rows (search=$search, recordedModel=$recordedModel)",
   ({ search, recordedModel }) =>
-    withStateDirEnv("o-prepared-row-auth-", async ({ stateDir }) => {
+    withStateDirEnv("aurotrone-prepared-row-auth-", async ({ stateDir }) => {
       resetPluginRuntimeStateForTest();
       const pluginRegistry = createEmptyPluginRegistry();
       setActivePluginRegistry(pluginRegistry);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: { main: {} },
           defaults: { model: "example/list-alias", thinkingDefault: "off" },

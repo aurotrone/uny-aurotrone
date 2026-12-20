@@ -1,7 +1,7 @@
 import { ChildProcess } from "node:child_process";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useIsolatedStateGuard } from "o/plugin-sdk/test-env";
-import { withMockedWindowsPlatform } from "o/plugin-sdk/test-node-mocks";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
+import { withMockedWindowsPlatform } from "aurotrone/plugin-sdk/test-node-mocks";
 import { afterEach, expect, it, vi } from "vitest";
 import { createSessionExecServer } from "./sandbox-exec-server-session.test-support.js";
 import { createSandboxChild, createSandboxContext } from "./sandbox-exec-server.test-helpers.js";

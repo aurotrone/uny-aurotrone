@@ -1,5 +1,5 @@
 import { asNullableRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
 import { writeChannelSection } from "./config-helpers.js";
@@ -13,12 +13,12 @@ import {
 } from "./setup-wizard-helpers.js";
 import type { ChannelSetupDmPolicy } from "./setup-wizard-types.js";
 
-function resolveLegacyChannelConfig(cfg: OConfig, channel: string): Record<string, unknown> {
+function resolveLegacyChannelConfig(cfg: AurotroneConfig, channel: string): Record<string, unknown> {
   return asObjectRecord(cfg.channels?.[channel]) ?? {};
 }
 
 function resolveLegacyChannelAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: string,
   accountId: string,
 ): Record<string, unknown> | null {
@@ -27,11 +27,11 @@ function resolveLegacyChannelAccount(
 }
 
 function patchLegacyChannelConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
   patch: Record<string, unknown>;
-}): OConfig {
+}): AurotroneConfig {
   if (params.accountId !== undefined && params.accountId !== DEFAULT_ACCOUNT_ID) {
     return patchChannelConfigForAccount({ ...params, accountId: params.accountId });
   }
@@ -107,13 +107,13 @@ export function createLegacyCompatChannelDmPolicy(params: {
 
 /** @deprecated Compatibility for plugins published before setup allowlists became plugin-owned. */
 export async function promptLegacyChannelAllowFromForAccount<TAccount>(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   prompter: WizardPrompter;
   accountId?: string;
   defaultAccountId: string;
-  resolveAccount: (cfg: OConfig, accountId: string) => TAccount;
-  resolveExisting: (account: TAccount, cfg: OConfig) => Array<string | number>;
+  resolveAccount: (cfg: AurotroneConfig, accountId: string) => TAccount;
+  resolveExisting: (account: TAccount, cfg: AurotroneConfig) => Array<string | number>;
   resolveToken: (account: TAccount) => string | null | undefined;
   noteTitle: string;
   noteLines: string[];
@@ -122,7 +122,7 @@ export async function promptLegacyChannelAllowFromForAccount<TAccount>(params: {
   parseId: (value: string) => string | null;
   invalidWithoutTokenNote: string;
   resolveEntries: Parameters<typeof promptResolvedAllowFrom>[0]["resolveEntries"];
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const accountId = resolveSetupAccountId({
     accountId: params.accountId,
     defaultAccountId: params.defaultAccountId,

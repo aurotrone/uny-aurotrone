@@ -1,19 +1,19 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { resolveOptionalIntegerOption } from "o/plugin-sdk/number-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { hasSqliteWorkerOutcomeUnknown } from "o/plugin-sdk/sqlite-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { resolveOptionalIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { hasSqliteWorkerOutcomeUnknown } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   asOptionalObjectRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   registerSessionBindingAdapterV2,
   resolveThreadBindingLifecycle,
   unregisterSessionBindingAdapter,
   warnPluginSdkDeprecation,
-} from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import { getMatrixRuntime } from "../runtime.js";
 import { claimCurrentTokenStorageState, resolveMatrixStateFilePath } from "./client/storage.js";
 import type { MatrixAuth } from "./client/types.js";
@@ -155,7 +155,7 @@ async function persistBindingsSnapshot(params: {
 }
 
 export async function createMatrixThreadBindingManager(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   auth: MatrixAuth;
   client: MatrixClient;

@@ -5,7 +5,7 @@ import {
 } from "../auto-reply/reply/agent-runner-utils.js";
 import type { FollowupRun } from "../auto-reply/reply/queue.js";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { streamSimple } from "../llm/stream.js";
 import type { Model } from "../llm/types.js";
 import { buildProviderStreamFamilyHooks } from "../plugin-sdk/provider-stream.js";
@@ -41,11 +41,11 @@ const selections = [
   [true, "priority"],
   ["ultrafast", "ultrafast"],
 ] as const;
-const config = (defaults: AgentDefaultsConfig): OConfig => ({ agents: { defaults } });
+const config = (defaults: AgentDefaultsConfig): AurotroneConfig => ({ agents: { defaults } });
 const models = (params: Record<string, unknown>) => ({ "openai/speed-fixture": { params } });
 
 async function captureRequest(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   fastMode: false | true | "auto" | "ultrafast" | undefined,
   turnOverride?: Record<string, unknown>,
   prepared = false,
@@ -93,7 +93,7 @@ async function captureRequest(
   return requests.at(-1);
 }
 
-async function checkSpeeds(cfg: OConfig, inherited?: string, key?: string) {
+async function checkSpeeds(cfg: AurotroneConfig, inherited?: string, key?: string) {
   for (const [mode, tier] of [[undefined, inherited], ...selections] as const) {
     if (tier === undefined) {
       continue;

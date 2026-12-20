@@ -22,12 +22,12 @@ import {
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import * as pidAlive from "../../shared/pid-alive.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { withoutMainThreadSql as withoutHostSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { git } from "./git-fixture.test-support.js";
 import * as gitLock from "./git-lock.js";
@@ -54,12 +54,12 @@ describe("worktree run lease", () => {
   const caseTempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
       vi.useRealTimers();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       vi.restoreAllMocks();
       resetConfigRuntimeState();
       runLeaseTesting.resetForTest();
       vi.unstubAllEnvs();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     });
   });
@@ -70,9 +70,9 @@ describe("worktree run lease", () => {
   let created: ManagedWorktreeRecord;
 
   beforeEach(async () => {
-    root = await fs.realpath(caseTempDirs.make("o-run-lease-"));
+    root = await fs.realpath(caseTempDirs.make("aurotrone-run-lease-"));
     repo = await initializeRepository(root);
-    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "o-state") };
+    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "aurotrone-state") };
     vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
     setRuntimeConfigSnapshot({}, {});
     service = new ManagedWorktreeService({ env });
@@ -105,7 +105,7 @@ describe("worktree run lease", () => {
   }
 
   function seedRunLease(token: string, pid: number, startTime: number) {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         admitWorktreeRunLeaseInDatabase(db, {
           worktreeId: created.id,
@@ -280,10 +280,10 @@ describe("worktree run lease", () => {
       const accepted = createDeferred<SqliteWorkerOperationSettlement>();
       const reported = createDeferred<SqliteWorkerOperationSettlement>();
       const deliveryFailure = new Error("Run lease admission reply was lost");
-      const execute = stateWorker.runOStateWorkerOperation;
+      const execute = stateWorker.runAurotroneStateWorkerOperation;
       let admittedToken: string | undefined;
       const delivery = vi
-        .spyOn(stateWorker, "runOStateWorkerOperation")
+        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
         .mockImplementation((context, operation, options) => {
           const admission = options?.createAdmission;
           let admitting = false;
@@ -327,7 +327,7 @@ describe("worktree run lease", () => {
         (lease) => ({ ok: true as const, lease }),
         (error: unknown) => ({ ok: false as const, error }),
       );
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       const tokens = () =>
         db
           .prepare("SELECT lease_key FROM state_leases WHERE scope = ? ORDER BY lease_key")
@@ -442,7 +442,7 @@ describe("worktree run lease", () => {
     await expect(claim()).rejects.toThrow("worktree is busy");
     await lease.release();
 
-    openOStateDatabase({ env })
+    openAurotroneStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET branch = ? WHERE id = ?")
       .run("replacement-branch", created.id);
     await expect(acquire({ source: selected })).rejects.toThrow(/changed/);
@@ -579,7 +579,7 @@ describe("worktree run lease", () => {
         closing.beginClose();
         await expect(closing.drain()).rejects.toThrow("cleanup remains unsettled");
         if (!unknown) {
-          expect(openOStateDatabase({ env }).db.isOpen).toBe(true);
+          expect(openAurotroneStateDatabase({ env }).db.isOpen).toBe(true);
           fail = false;
           await runLeaseTesting.drainPendingCleanupsForTest();
           await expectCustody(false);

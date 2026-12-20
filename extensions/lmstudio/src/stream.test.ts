@@ -1,12 +1,12 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createAssistantMessageEventStream, type AssistantMessage } from "o/plugin-sdk/llm";
-import { NON_ENV_SECRETREF_MARKER } from "o/plugin-sdk/provider-auth-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAssistantMessageEventStream, type AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import { NON_ENV_SECRETREF_MARKER } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   awaitGateBeforeSettlement,
   createZeroUsageFixture,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import { LmstudioModelLoadError } from "./models.fetch.js";

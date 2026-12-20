@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly SUT_USER="o-sut"
-readonly RUNNER_USER="o-bench"
+readonly SUT_USER="aurotrone-sut"
+readonly RUNNER_USER="aurotrone-bench"
 readonly NODE_VERSION="24.22.1"
 readonly NODE_SHA256="6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6"
 readonly PNPM_VERSION="12.15.0"
 readonly CRABBOX_COMMIT="8ba71f913bbe57285ae29af45ef0d8ec6712477d"
-readonly ISOLATED_ROOT="/srv/o-performance"
-readonly ISOLATED_HARNESS="/opt/o-performance/harness"
+readonly ISOLATED_ROOT="/srv/aurotrone-performance"
+readonly ISOLATED_HARNESS="/opt/aurotrone-performance/harness"
 readonly ISOLATED_RESULTS="/home/${RUNNER_USER}/results"
 readonly MAX_ARTIFACT_FILES=256
 readonly MAX_ARTIFACT_BYTES=250000000
@@ -16,7 +16,7 @@ readonly MAX_ARTIFACT_FILE_BYTES=50000000
 VERIFY_TMP=""
 
 die() {
-  printf 'o-performance-crabbox: %s\n' "$*" >&2
+  printf 'aurotrone-performance-crabbox: %s\n' "$*" >&2
   exit 1
 }
 
@@ -49,7 +49,7 @@ as_sut() {
     XDG_CACHE_HOME="/home/${SUT_USER}/.cache" \
     XDG_RUNTIME_DIR="/run/user/${uid}" \
     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${uid}/bus" \
-    PATH="/home/${SUT_USER}/.local/node_modules/.bin:/opt/node-v${NODE_VERSION}/bin:/opt/o-performance:/usr/bin:/bin" \
+    PATH="/home/${SUT_USER}/.local/node_modules/.bin:/opt/node-v${NODE_VERSION}/bin:/opt/aurotrone-performance:/usr/bin:/bin" \
     GIT_CONFIG_GLOBAL=/dev/null \
     GIT_CONFIG_SYSTEM=/dev/null \
     GIT_TERMINAL_PROMPT=0 \
@@ -75,7 +75,7 @@ candidate_environment() {
     "XDG_CACHE_HOME=/home/${SUT_USER}/.cache" \
     "XDG_RUNTIME_DIR=/run/user/$(id -u "$SUT_USER")" \
     "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u "$SUT_USER")/bus" \
-    "PATH=/home/${SUT_USER}/.local/node_modules/.bin:/opt/node-v${NODE_VERSION}/bin:/opt/o-performance:/usr/bin:/bin" \
+    "PATH=/home/${SUT_USER}/.local/node_modules/.bin:/opt/node-v${NODE_VERSION}/bin:/opt/aurotrone-performance:/usr/bin:/bin" \
     GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0 \
     pnpm_config_pm_on_fail=ignore \
     CI=1 AUROTRONE_SKIP_CHANNELS=1 AUROTRONE_SKIP_CRON=1
@@ -241,9 +241,9 @@ prepare_runner() {
   prepare_metadata_denial "$RUNNER_USER" as_runner
 
   printf 'Defaults:%s !use_pty\n%s ALL=(%s) NOPASSWD: /usr/bin/env\n' \
-    "$RUNNER_USER" "$RUNNER_USER" "$SUT_USER" > /etc/sudoers.d/o-performance
-  chmod 0440 /etc/sudoers.d/o-performance
-  visudo -cf /etc/sudoers.d/o-performance
+    "$RUNNER_USER" "$RUNNER_USER" "$SUT_USER" > /etc/sudoers.d/aurotrone-performance
+  chmod 0440 /etc/sudoers.d/aurotrone-performance
+  visudo -cf /etc/sudoers.d/aurotrone-performance
   if as_runner sudo -n -u root /usr/bin/env -i /usr/bin/true >/dev/null 2>&1; then
     die "runner unexpectedly has root authority"
   fi
@@ -256,7 +256,7 @@ prepare_runner() {
 }
 
 prepare_candidate() {
-  cd "$1/o"
+  cd "$1/aurotrone"
   npm --prefix "$HOME/.local" install --no-audit --no-fund "pnpm@${PNPM_VERSION}"
   export PATH="$HOME/.local/node_modules/.bin:$PATH"
   pnpm install --frozen-lockfile
@@ -313,8 +313,8 @@ collect_diagnostics() {
     [[ "$relative" =~ ^\.artifacts/[A-Za-z0-9._/-]+$ && "$relative" != *"/../"* ]] ||
       die "unsafe diagnostic path"
     case "$relative" in
-      .artifacts/o-performance/source/mock-provider/cli-* | \
-      .artifacts/o-performance/source/mock-provider/index.md)
+      .artifacts/aurotrone-performance/source/mock-provider/cli-* | \
+      .artifacts/aurotrone-performance/source/mock-provider/index.md)
         die "candidate diagnostics cannot supply runner measurement files" ;;
     esac
     [[ "$(as_sut /usr/bin/stat -c %h "$file")" == 1 ]] || die "diagnostic hardlinks are forbidden"
@@ -345,7 +345,7 @@ quiesce_sut() {
 
 write_payload() {
   local lane="$1" root="$2" control_workspace="$3" tested_ref="$4"
-  local o_sha="$5" harness_sha="$6" workflow_sha="$7"
+  local aurotrone_sha="$5" harness_sha="$6" workflow_sha="$7"
   local run_id="$8" run_attempt="$9" crabbox_commit="${10}" crabbox_version="${11}"
   local started_at="${12}" finished_at="${13}"
   local profile="${14}" repeat="${15}" fail_on_regression="${16}" workload_status="${17}"
@@ -389,7 +389,7 @@ write_payload() {
 
   jq -n \
     --arg lane "$lane" --arg testedRef "$tested_ref" \
-    --arg oSha "$o_sha" --arg harnessSha "$harness_sha" \
+    --arg aurotroneSha "$aurotrone_sha" --arg harnessSha "$harness_sha" \
     --arg workflowSha "$workflow_sha" --arg runId "$run_id" --arg runAttempt "$run_attempt" \
     --arg crabboxCommit "$crabbox_commit" --arg crabboxVersion "$crabbox_version" \
     --arg startedAt "$started_at" --arg finishedAt "$finished_at" \
@@ -397,7 +397,7 @@ write_payload() {
     --argjson exitCode "$workload_status" \
     --slurpfile artifacts "$output/artifacts.json" \
     '{
-      schemaVersion:1,lane:$lane,testedRef:$testedRef,oSha:$oSha,harnessSha:$harnessSha,
+      schemaVersion:1,lane:$lane,testedRef:$testedRef,aurotroneSha:$aurotroneSha,harnessSha:$harnessSha,
       workflow:{sha:$workflowSha,runId:$runId,runAttempt:$runAttempt},
       crabbox:{commit:$crabboxCommit,version:$crabboxVersion},
       command:{
@@ -406,7 +406,7 @@ write_payload() {
         exitCode:$exitCode,startedAt:$startedAt,finishedAt:$finishedAt
       },
       isolation:{
-        sutUser:"o-sut",trustedHarnessRootOwned:true,noSudo:true,
+        sutUser:"aurotrone-sut",trustedHarnessRootOwned:true,noSudo:true,
         imdsBlocked:true,environmentClean:true,cachesEmptyBefore:true,
         tailscaleRequested:false,tailscaleMetadataAbsent:true
       },
@@ -436,7 +436,7 @@ copy_artifact_tree() {
 }
 
 run_isolated_performance() {
-  local lane="$1" o_sha="$2" workflow_sha="$3" profile="$4" repeat="$5"
+  local lane="$1" aurotrone_sha="$2" workflow_sha="$3" profile="$4" repeat="$5"
   local fail_on_regression="$6" model="$7" baseline_source="$8"
   local root="$ISOLATED_ROOT" harness="$ISOLATED_HARNESS" results="$ISOLATED_RESULTS"
   local started_at finished_at status
@@ -445,11 +445,11 @@ run_isolated_performance() {
   install_toolchain
   prepare_sut
   prepare_runner
-  clone_exact o/o "$o_sha" "$root/o" "$SUT_USER"
-  clone_exact o/o "$workflow_sha" "$harness" "$RUNNER_USER"
+  clone_exact aurotrone/aurotrone "$aurotrone_sha" "$root/aurotrone" "$SUT_USER"
+  clone_exact aurotrone/aurotrone "$workflow_sha" "$harness" "$RUNNER_USER"
   local baseline=""
   if [[ -n "$baseline_source" ]]; then
-    baseline="/opt/o-performance/baseline"
+    baseline="/opt/aurotrone-performance/baseline"
     copy_artifact_tree "$baseline_source" "$baseline"
   fi
   started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -460,25 +460,25 @@ run_isolated_performance() {
     chown -R root:root "$harness"
     chmod -R a+rX,go-w "$harness"
     as_sut /usr/bin/timeout --signal=TERM --kill-after=30s 2400s "$0" __prepare "$root"
-    as_sut /usr/bin/timeout --signal=TERM --kill-after=30s 2400s "$0" __build "$root/o"
-    chmod 0755 "$root/o"
-    as_runner /usr/bin/env "SOURCE_PERF_BASELINE_DIR=$baseline" "$0" __qa "$lane" "$root/o" "$harness" \
+    as_sut /usr/bin/timeout --signal=TERM --kill-after=30s 2400s "$0" __build "$root/aurotrone"
+    chmod 0755 "$root/aurotrone"
+    as_runner /usr/bin/env "SOURCE_PERF_BASELINE_DIR=$baseline" "$0" __qa "$lane" "$root/aurotrone" "$harness" \
       "$results/.artifacts/qa-performance/$lane" "$profile" "$repeat" "$fail_on_regression" "$model"
   )
   status=$?
   set -e
   finished_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   quiesce_sut
-  [[ "$(as_sut /usr/bin/git -C "$root/o" rev-parse HEAD)" == "$o_sha" ]] ||
+  [[ "$(as_sut /usr/bin/git -C "$root/aurotrone" rev-parse HEAD)" == "$aurotrone_sha" ]] ||
     die "Aurotrone HEAD changed during SUT execution"
   [[ "$(/usr/bin/git -C "$harness" rev-parse HEAD)" == "$workflow_sha" ]] ||
     die "QA harness HEAD changed during SUT execution"
-  if [[ "$lane" == source && -e "$root/o/.artifacts/qa-source-probes" ]]; then
+  if [[ "$lane" == source && -e "$root/aurotrone/.artifacts/qa-source-probes" ]]; then
     local raw_status=0
     set +e
     (
       set -e
-      collect_diagnostics "$root/o" "$results" ".artifacts/qa-source-probes"
+      collect_diagnostics "$root/aurotrone" "$results" ".artifacts/qa-source-probes"
       mv "$results/.artifacts/qa-source-probes" "$results/.artifacts/qa-performance/source/raw-source-probes"
     )
     raw_status=$?
@@ -498,13 +498,13 @@ run_isolated_performance() {
 
 native_main() {
   (($# == 12)) || die "native mode requires 12 arguments"
-  local lane="$1" o_sha="$2" workflow_sha="$3" profile="$4" repeat="$5"
+  local lane="$1" aurotrone_sha="$2" workflow_sha="$3" profile="$4" repeat="$5"
   local fail_on_regression="$6" output="$7" baseline_source="$8" control_home="$9"
   local control_tmp="${10}" model="${11}" control_workspace="${12}"
   require_installed_root_harness
   case "$lane" in source | mock-provider | mock-deep-profile | gateway-cold-turn-calibration) ;; *) die "invalid native lane" ;; esac
   case "$profile" in smoke | diagnostic | soak | release) ;; *) die "invalid profile" ;; esac
-  require_sha o_sha "$o_sha"
+  require_sha aurotrone_sha "$aurotrone_sha"
   require_sha workflow_sha "$workflow_sha"
   require_scalar model "$model"
   [[ "$repeat" =~ ^[1-9][0-9]*$ && ( "$fail_on_regression" == true || "$fail_on_regression" == false ) ]] || die "invalid native workload controls"
@@ -516,7 +516,7 @@ native_main() {
   fi
   chmod 0700 "$control_home" "$control_tmp" "$control_workspace"
   local results="$ISOLATED_RESULTS" status
-  run_isolated_performance "$lane" "$o_sha" "$workflow_sha" "$profile" "$repeat" "$fail_on_regression" "$model" "$baseline_source"
+  run_isolated_performance "$lane" "$aurotrone_sha" "$workflow_sha" "$profile" "$repeat" "$fail_on_regression" "$model" "$baseline_source"
   status="$(jq -er '.exitCode' "$results/.artifacts/qa-performance/$lane/workload-execution.json")"
   local export_status
   set +e
@@ -533,16 +533,16 @@ native_main() {
 
 require_installed_root_harness() {
   ((EUID == 0)) || die "isolated execution requires root setup"
-  [[ "$0" == /usr/local/libexec/o-performance-*.sh ]] || die "root harness is not installed"
+  [[ "$0" == /usr/local/libexec/aurotrone-performance-*.sh ]] || die "root harness is not installed"
   [[ "$(stat -c '%U:%G:%a' "$0")" == "root:root:755" ]] || die "root harness ownership is invalid"
-  local installed_hash="${0##*/o-performance-}"
+  local installed_hash="${0##*/aurotrone-performance-}"
   installed_hash="${installed_hash%.sh}"
   [[ "$(sha256sum "$0" | cut -d' ' -f1)" == "$installed_hash" ]] || die "root harness hash is invalid"
 }
 
 remote_main() {
   (($# == 11)) || die "remote mode requires 11 arguments"
-  local lane="$1" o_sha="$2" workflow_sha="$3" tested_ref="$4"
+  local lane="$1" aurotrone_sha="$2" workflow_sha="$3" tested_ref="$4"
   local profile="$5" repeat="$6" fail_on_regression="$7" run_id="$8" run_attempt="$9"
   local crabbox_version="${10}" model="${11}"
   case "$lane" in
@@ -550,7 +550,7 @@ remote_main() {
     *) die "unsupported lane $lane" ;;
   esac
   case "$profile" in smoke | diagnostic | soak | release) ;; *) die "invalid profile" ;; esac
-  require_sha o_sha "$o_sha"
+  require_sha aurotrone_sha "$aurotrone_sha"
   require_sha workflow_sha "$workflow_sha"
   require_scalar tested_ref "$tested_ref"
   require_scalar crabbox_version "$crabbox_version"
@@ -562,11 +562,11 @@ remote_main() {
   if ((EUID != 0)); then
     local self_sha root_script control_workspace
     self_sha="$(sha256sum "$0" | cut -d' ' -f1)"
-    root_script="/usr/local/libexec/o-performance-${self_sha}.sh"
+    root_script="/usr/local/libexec/aurotrone-performance-${self_sha}.sh"
     control_workspace="$(dirname "$(dirname "$(dirname "$(realpath "$0")")")")"
     [[ -d "$control_workspace/.crabbox/scripts" ]] || die "Crabbox workspace is invalid"
     [[ "${CRABBOX_LEASE_ID:-}" =~ ^cbx_[0-9a-f]{12}$ &&
-      "$control_workspace" == "/work/crabbox/$CRABBOX_LEASE_ID/o" ]] ||
+      "$control_workspace" == "/work/crabbox/$CRABBOX_LEASE_ID/aurotrone" ]] ||
       die "expected dedicated raw workspace"
     local hydration="$HOME/.crabbox/actions/$CRABBOX_LEASE_ID.env"
     [[ ! -e "$hydration" && ! -L "$hydration" ]] || die "hydrated workspace is forbidden"
@@ -595,13 +595,13 @@ remote_main() {
   require_installed_root_harness
 
   local control_workspace="$PWD" results="$ISOLATED_RESULTS" started_at finished_at status
-  run_isolated_performance "$lane" "$o_sha" "$workflow_sha" "$profile" "$repeat" "$fail_on_regression" "$model" ""
+  run_isolated_performance "$lane" "$aurotrone_sha" "$workflow_sha" "$profile" "$repeat" "$fail_on_regression" "$model" ""
   read -r started_at finished_at status < <(jq -er '[.startedAt,.finishedAt,.exitCode] | @tsv' "$results/.artifacts/qa-performance/$lane/workload-execution.json")
   local export_status
   set +e
   (
     set -e
-    write_payload "$lane" "$results" "$control_workspace" "$tested_ref" "$o_sha" "$workflow_sha" \
+    write_payload "$lane" "$results" "$control_workspace" "$tested_ref" "$aurotrone_sha" "$workflow_sha" \
     "$workflow_sha" "$run_id" "$run_attempt" "$CRABBOX_COMMIT" "$crabbox_version" \
     "$started_at" "$finished_at" "$profile" "$repeat" "$fail_on_regression" "$status"
   )
@@ -632,7 +632,7 @@ verify_payload() {
   jq -e --arg lane "$lane" --slurpfile expected "$expected" \
     '. as $e | $expected[0] as $x |
       .schemaVersion == 1 and .lane == $lane and
-      all(["testedRef","oSha","harnessSha","workflow","crabbox","command"][]; $e[.] == $x[.]) and
+      all(["testedRef","aurotroneSha","harnessSha","workflow","crabbox","command"][]; $e[.] == $x[.]) and
       (.artifacts | length > 0 and length <= 256) and
       (.artifacts | map(.path) | length == (unique | length)) and
       all(.artifacts[]; (.size >= 0 and .size <= 50000000) and

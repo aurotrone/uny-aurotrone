@@ -264,7 +264,7 @@ describe("realtime Talk microphone inputs", () => {
     vi.stubGlobal("isSecureContext", false);
     vi.stubGlobal("navigator", {});
     const message =
-      "Microphone access needs HTTPS or localhost. Open this dashboard over HTTPS, or at localhost on the computer running O.";
+      "Microphone access needs HTTPS or localhost. Open this dashboard over HTTPS, or at localhost on the computer running Aurotrone.";
 
     await expect(discoverRealtimeTalkInputs(() => true)).resolves.toMatchObject({
       issue: "insecure-context",

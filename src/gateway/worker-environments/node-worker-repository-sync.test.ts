@@ -57,7 +57,7 @@ it.each([
         source: {
           kind: "repository",
           url: "https://example.invalid/repository.git",
-          branch: "o/session",
+          branch: "aurotrone/session",
         },
       }),
     ).rejects.toThrow(
@@ -86,7 +86,7 @@ it("rejects repository sources on SSH before invoking any remote command", async
       source: {
         kind: "repository",
         url: "https://github.com/example/repository.git",
-        branch: "o/session",
+        branch: "aurotrone/session",
       },
     }),
   ).rejects.toThrow("managed node");
@@ -239,7 +239,7 @@ it.for([
       kind: "repository" as const,
       url: pathToFileURL(origin).href,
       ref: "HEAD",
-      branch: "o/session",
+      branch: "aurotrone/session",
       gitToken: "synthetic-repository-token",
       runSetupScript: true,
     };

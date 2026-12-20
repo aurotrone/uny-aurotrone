@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getInternalToolResultContentSource } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MEMORY_SEARCH_DEADLINE_CONTROL } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { getInternalToolResultContentSource } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MEMORY_SEARCH_DEADLINE_CONTROL } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import type {
   MemoryCorpusSearchResult,
-  OConfig,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
+  AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
   clearMemoryPluginState,
   registerMemoryCorpusSupplement,
-} from "o/plugin-sdk/memory-host-core";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/memory-host-core";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetMemoryEntries } from "./memory-forget.js";
 import { runInMemoryTestBackgroundContext } from "./memory/background-context.test-support.js";
@@ -33,7 +33,7 @@ const { closeAllMemorySearchManagers, getMemorySearchManager } = await import(".
 const { MemoryIndexManager } = await import("./memory/manager.js");
 
 function searchTool(
-  config: OConfig,
+  config: AurotroneConfig,
   options: Parameters<typeof createMemorySearchTool>[0] = {},
 ) {
   const tool = createMemorySearchTool({
@@ -73,7 +73,7 @@ describe("memory_search real manager", () => {
     });
   }
 
-  async function indexedManager(cfg: OConfig, purpose?: "cli", reason = purpose ?? "test") {
+  async function indexedManager(cfg: AurotroneConfig, purpose?: "cli", reason = purpose ?? "test") {
     const manager = await fixture.getFreshManager(cfg, purpose);
     await manager.sync({ reason, force: true });
     return manager;
@@ -554,7 +554,7 @@ describe("memory_search real manager", () => {
     await (await indexedManager(cfg)).close();
     await closeAllMemorySearchManagers();
 
-    openOAgentDatabase({ agentId: "main" })
+    openAurotroneAgentDatabase({ agentId: "main" })
       .db.prepare(
         "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES (?, ?, ?, ?)",
       )
@@ -564,17 +564,17 @@ describe("memory_search real manager", () => {
         JSON.stringify({ sessionId: "legacy-session", updatedAt: 1 }),
         1,
       );
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
 
     const tool = searchTool(cfg, { agentSessionKey: "agent:main:main" });
 
     const first = await tool.execute("migration-first", { query: "operator recovery" });
-    openOAgentDatabase({ agentId: "main" })
+    openAurotroneAgentDatabase({ agentId: "main" })
       .db.prepare("DELETE FROM session_nodes WHERE session_key = ?")
       .run("Agent:Main:Main");
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     const replay = await tool.execute("migration-replay", {
       query: "different anti-cheat query",
     });

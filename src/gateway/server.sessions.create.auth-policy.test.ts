@@ -158,7 +158,7 @@ it("retains committed initial turns and admitted inference through fencing and g
       await connectOk(ws, {
         token,
         scopes: ["operator.admin"],
-        client: { id: "o-control-ui", version: "test", platform: "web", mode: "webchat" },
+        client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" },
       });
       const request = rpcReq(ws, "sessions.create", {
         key: scenario.key,

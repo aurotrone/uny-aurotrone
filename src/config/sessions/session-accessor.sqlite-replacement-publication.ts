@@ -1,8 +1,8 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { getAdmittedSqlSchemaFacts } from "../../infra/sqlite-schema-facts.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { readSessionActivitySummary } from "./activity-summary.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { readStagedConversationPublications } from "./session-accessor.sqlite-conversation-publication.js";
@@ -33,7 +33,7 @@ import type { SessionEntry } from "./types.js";
 
 export function prepareSessionEntryReplacementPublication(
   result: SessionEntryReplacementCommitted,
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   options?: { captureFullFacts?: boolean; postimages?: SessionEntryWritePostimages },
 ): SessionEntryReplacementPublication {
   const archived = new Set(
@@ -120,7 +120,7 @@ export function prepareSessionEntryReplacementPublication(
   }
   const source = getAdmittedSqlSchemaFacts(database.db)
     ? captureSessionEntryPublicationSource(database.db, {
-        ...readOAgentDatabaseIdentity(database),
+        ...readAurotroneAgentDatabaseIdentity(database),
         ...(!readSessionActorTransactionState(database)
           ? { revision: readSessionNodesGeneration(database.db) }
           : {}),

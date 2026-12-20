@@ -1,5 +1,5 @@
 import type { SecretInputMode } from "../commands/onboard-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { withTimeout } from "../infra/fs-safe.js";
 import type { EmbeddingProvider } from "../plugins/embedding-provider-runtime-types.js";
@@ -14,7 +14,7 @@ import {
 const PROBE_TIMEOUT_MS = 150_000;
 const CLOSE_TIMEOUT_MS = 1_000;
 
-type Search = NonNullable<NonNullable<OConfig["memory"]>["search"]>;
+type Search = NonNullable<NonNullable<AurotroneConfig["memory"]>["search"]>;
 type Remote = NonNullable<Search["remote"]>;
 
 async function closeProvider(provider: EmbeddingProvider): Promise<void> {
@@ -27,10 +27,10 @@ async function closeProvider(provider: EmbeddingProvider): Promise<void> {
 }
 
 export async function runMemorySetupFlow(
-  config: OConfig,
+  config: AurotroneConfig,
   prompter: WizardPrompter,
   opts: { agentDir?: string; secretInputMode?: SecretInputMode } = {},
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   await prompter.note(
     "Embeddings add semantic memory search. Choose a cloud provider or a running local Ollama/LM Studio server. This check sends only synthetic text, does not index memory or download models, and may load an already-downloaded model. Stored OAuth access depends on the account and model. Skipping keeps your current settings.",
     "Memory search",
@@ -205,7 +205,7 @@ export async function runMemorySetupFlow(
     enabled: true,
     remote: remoteForSave,
   };
-  let candidateConfig: OConfig = {
+  let candidateConfig: AurotroneConfig = {
     ...config,
     memory: { ...config.memory, search: candidateSearch },
   };
@@ -285,7 +285,7 @@ export async function runMemorySetupFlow(
     );
     return config;
   }
-  let probeConfig: OConfig;
+  let probeConfig: AurotroneConfig;
   try {
     const { resolveSetupSecretInputString } = await import("../wizard/setup.secret-input.js");
     if (remoteForProbe.apiKey !== undefined) {

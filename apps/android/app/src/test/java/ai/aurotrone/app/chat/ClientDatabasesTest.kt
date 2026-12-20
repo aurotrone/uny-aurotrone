@@ -1,4 +1,4 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
 import android.database.sqlite.SQLiteDatabase
 import androidx.room3.RoomDatabase

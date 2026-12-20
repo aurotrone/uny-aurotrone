@@ -17,22 +17,22 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { worktreesHandlers } from "./worktrees.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
 });
 
 it("checks the target Git lock without resolving paths for 800 unrelated run leases", async () => {
   setRuntimeConfigSnapshot({});
-  const root = await fs.realpath(tempDirs.make("o-worktrees-gateway-lock-scale-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-worktrees-gateway-lock-scale-"));
   const repoRoot = await initializeManagedWorktreeTestRepository(root);
   const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   const service = new ManagedWorktreeService({ env });
@@ -45,7 +45,7 @@ it("checks the target Git lock without resolving paths for 800 unrelated run lea
       path: path.join(root, "peers", `peer-${index}`),
     }),
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       for (const record of peers) {
         insertRegistryWorktreeInDatabase(db, { record });
@@ -94,7 +94,7 @@ async function call(method: keyof typeof worktreesHandlers, params: Record<strin
 
 it("reports a recorded removal when the branch cannot be deleted", async () => {
   setRuntimeConfigSnapshot({});
-  const root = tempDirs.make("o-worktrees-removal-finalization-");
+  const root = tempDirs.make("aurotrone-worktrees-removal-finalization-");
   const repoRoot = await initializeManagedWorktreeTestRepository(root);
   const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   const service = new ManagedWorktreeService({ env });
@@ -134,7 +134,7 @@ it("reports a recorded removal when the branch cannot be deleted", async () => {
 describe("worktrees.remove/restore padded ids on live registry", () => {
   it("removes and restores through real Git + registry when ids are padded", async () => {
     setRuntimeConfigSnapshot({});
-    const root = tempDirs.make("o-worktrees-gateway-trim-");
+    const root = tempDirs.make("aurotrone-worktrees-gateway-trim-");
     const repoRoot = await initializeManagedWorktreeTestRepository(root);
     const stateDir = path.join(root, "state");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };

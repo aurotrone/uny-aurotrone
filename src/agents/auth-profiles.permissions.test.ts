@@ -27,8 +27,8 @@ const { saveAuthProfileStore, saveAuthProfileStoreIfPersistenceSnapshotMatches }
   await import("./auth-profiles/store-runtime.js");
 const { clearRuntimeAuthProfileStoreSnapshots, replaceRuntimeAuthProfileStoreSnapshots } =
   await import("./auth-profiles/runtime-snapshots.js");
-const { closeOAgentDatabasesForTest } = await import("../state/o-agent-db.js");
-const { closeOStateDatabaseForTest } = await import("../state/o-state-db.js");
+const { closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function withChmodFailure(error: Error, operation: () => void): void {
@@ -45,15 +45,15 @@ function withChmodFailure(error: Error, operation: () => void): void {
 describe("auth-profile database-open permission repair", () => {
   afterEach(() => {
     clearRuntimeAuthProfileStoreSnapshots();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
   });
 
   it.each(["snapshot", "transaction"] as const)(
     "keeps persisted rows and runtime state when %s save cannot open a private database",
     (mode) => {
-      const stateDir = tempDirs.make("o-auth-chmod-");
+      const stateDir = tempDirs.make("aurotrone-auth-chmod-");
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
       const agentDir = join(stateDir, "agents", "main", "agent");
       const initial = createAuthProfileStoreFixture({
@@ -70,7 +70,7 @@ describe("auth-profile database-open permission repair", () => {
       if (process.platform !== "win32") {
         fs.chmodSync(resolveAuthProfileDatabasePath(agentDir), 0o644);
       }
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       withChmodFailure(permissionError, () => {
         expect(() => {
           if (snapshot) {

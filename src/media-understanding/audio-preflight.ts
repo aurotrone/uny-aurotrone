@@ -1,7 +1,7 @@
 import type { ActiveMediaModel } from "../../packages/media-understanding-common/src/active-model.js";
 import { formatAudioTranscripts } from "../../packages/media-understanding-common/src/format.js";
 import type { RuntimeMsgContext as MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { logVerbose, shouldLogVerbose } from "../globals.js";
 import { normalizeMediaFacts } from "../media/media-facts.js";
 import { isAudioAttachment } from "./attachments.normalize.js";
@@ -20,7 +20,7 @@ import {
 
 type AudioPreflightParams = {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   assertCurrent?: () => void;
   agentDir?: string;
   workspaceDir?: string;

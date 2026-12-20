@@ -128,7 +128,7 @@ async function generateSelfSignedCert(params: {
         "-out",
         stagedCertPath,
         "-subj",
-        "/CN=o-gateway",
+        "/CN=aurotrone-gateway",
       ],
       {
         logOutput: false,

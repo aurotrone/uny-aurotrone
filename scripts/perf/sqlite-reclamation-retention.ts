@@ -41,9 +41,9 @@ const { resolveSqliteStoreScope } =
   await import("../../src/config/sessions/session-accessor.sqlite-scope.js");
 const { runSessionDeletionPlanning, runSqliteSessionReclamation } =
   await import("../../src/config/sessions/session-accessor.sqlite-reclamation-run.js");
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 
 const options = { agentId: "main", env };
 const scopes = ["first", "second"].map((id) => ({
@@ -63,8 +63,8 @@ for (const scope of scopes) {
     skillsSnapshot: { prompt: text(), skills: [] },
   });
 }
-const databasePath = openOAgentDatabase(options).path;
-await closeOAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+const databasePath = openAurotroneAgentDatabase(options).path;
+await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
 
 const context = new AsyncLocalStorage<{ payload: string }>();
 const references: Array<{ name: string; value: WeakRef<object>; payloadBytes: number }> = [];
@@ -113,7 +113,7 @@ async function remove(index: number) {
     { name: `decoded-entry-${index}`, value: new WeakRef(entry), payloadBytes },
   );
   if (index === 0) {
-    await closeOAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+    await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
   }
   const diagnostics: SqliteSessionReclamationDiagnostics = {};
   const cpu = process.cpuUsage();
@@ -171,7 +171,7 @@ try {
     assert.equal(survivors.length, 0, "Idle reclamation worker retained completed request data");
   }
 } finally {
-  await closeOAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+  await closeAurotroneStateDatabaseAsync();
   context.disable();
 }

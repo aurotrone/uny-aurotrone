@@ -1,4 +1,4 @@
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import type { WorkerTurnSteerReceiptParams } from "../../packages/gateway-protocol/src/schema/worker-turn-steer.js";

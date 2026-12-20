@@ -4,9 +4,9 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { loadSessionEntryReadOnly } from "./session-accessor.sqlite-entry.js";
 import { sessionTests } from "./session-entry-fixture.test-support.js";
@@ -28,7 +28,7 @@ const victim: SessionEntry = {
 test("preserves archive cursor ties, page limits, and protected rows across worker batches", async ({
   store: { options },
 }) => {
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     for (let index = 0; index < 66; index++) {
       writeSessionEntry(database, `agent:main:protected-${index}`, {
         ...victim,
@@ -81,7 +81,7 @@ test.for(["rebound", "admitted", "registered", "rejected", "revoked"] as const)(
   async (outcome, { state, store: { options } }) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const writeVictim = (entry = victim) =>
-      runOAgentWriteTransaction((db) => writeSessionEntry(db, key, entry), options);
+      runAurotroneAgentWriteTransaction((db) => writeSessionEntry(db, key, entry), options);
     writeVictim();
     const reached = createDeferred();
     const release = createDeferred();
@@ -111,7 +111,7 @@ test.for(["rebound", "admitted", "registered", "rejected", "revoked"] as const)(
       (error: unknown) => ({ error }),
     );
     let admission: Awaited<ReturnType<typeof beginSessionEffect>> | undefined;
-    let closing: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+    let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
     try {
       await awaitGateBeforeSettlement(reached.promise, sweep, "Archived worker read was bypassed");
       if (outcome === "rebound") {
@@ -129,7 +129,7 @@ test.for(["rebound", "admitted", "registered", "rejected", "revoked"] as const)(
           projectSessionActive: true,
         });
       } else if (outcome === "revoked") {
-        closing = closeOAgentDatabaseByPathAsync(options.path);
+        closing = closeAurotroneAgentDatabaseByPathAsync(options.path);
       }
       release.resolve();
       const settled = await result;

@@ -124,7 +124,7 @@ describe("secret ref resolver", () => {
 
   beforeAll(async () => {
     receipts = await openFixtureReceiptChannel();
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-secrets-resolve-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-secrets-resolve-"));
     const sharedExecDir = path.join(fixtureRoot, "shared-exec");
     await fs.mkdir(sharedExecDir, { recursive: true });
 

@@ -9,7 +9,7 @@ import {
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import {
   isStandaloneRuntimeExecutable,
-  resolveOCliInvocation,
+  resolveAurotroneCliInvocation,
 } from "../../cli-invocation.mjs";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../infra/runtime-process-url.js";
@@ -40,7 +40,7 @@ type LiveCronProbeSpec = {
   argsJson: string;
 };
 
-export function resolveOCliProcessArgs(
+export function resolveAurotroneCliProcessArgs(
   args: readonly string[],
   hasBuildOutput: boolean,
 ): string[] {
@@ -114,7 +114,7 @@ export function buildLiveCronProbeMessage(params: {
   const claudeLike = isClaudeLikeLiveAgent(params.agent);
   const discoverTools =
     "If it is not already visible, search/load MCP tools for `aurotrone automations` or `automations`, " +
-    "then call the matching Aurotrone MCP tool; Claude-style names may appear as `mcp__o__automations`. " +
+    "then call the matching Aurotrone MCP tool; Claude-style names may appear as `mcp__aurotrone__automations`. " +
     "Do not use Claude native `CronCreate`, `CronList`, or `CronDelete`; those are not Aurotrone proof. ";
   if (params.attempt === 0) {
     return (
@@ -130,7 +130,7 @@ export function buildLiveCronProbeMessage(params: {
     ? "Retry the Aurotrone MCP automations tool from server `aurotrone` now. " + discoverTools
     : "Your previous Aurotrone automations MCP tool call was cancelled before the job was created. " +
       "Retry the Aurotrone MCP automations tool from server `aurotrone` now. " +
-      "If the harness shows Claude-style MCP names, use `mcp__o__automations`. ";
+      "If the harness shows Claude-style MCP names, use `mcp__aurotrone__automations`. ";
   return (
     retryIntro +
     `Use these exact JSON arguments: ${params.argsJson}. ` +
@@ -142,7 +142,7 @@ export function buildLiveCronProbeMessage(params: {
   );
 }
 
-export async function runOCliJson<T>(args: string[], env: NodeJS.ProcessEnv): Promise<T> {
+export async function runAurotroneCliJson<T>(args: string[], env: NodeJS.ProcessEnv): Promise<T> {
   const childEnv = { ...env };
   delete childEnv.VITEST;
   delete childEnv.VITEST_MODE;
@@ -151,15 +151,15 @@ export async function runOCliJson<T>(args: string[], env: NodeJS.ProcessEnv): Pr
   const cliArgs = args.includes("--timeout")
     ? args
     : [...args, "--timeout", String(AUROTRONE_CLI_GATEWAY_TIMEOUT_MS)];
-  let invocation: ReturnType<typeof resolveOCliInvocation>;
+  let invocation: ReturnType<typeof resolveAurotroneCliInvocation>;
   if (isStandaloneRuntimeExecutable()) {
-    invocation = resolveOCliInvocation({ args: cliArgs });
+    invocation = resolveAurotroneCliInvocation({ args: cliArgs });
   } else {
     const hasBuildOutput = ["entry.js", "entry.mjs"].some((entry) =>
       fs.existsSync(path.join(process.cwd(), "dist", entry)),
     );
-    const [entryPath, ...argsForEntry] = resolveOCliProcessArgs(cliArgs, hasBuildOutput);
-    invocation = resolveOCliInvocation({
+    const [entryPath, ...argsForEntry] = resolveAurotroneCliProcessArgs(cliArgs, hasBuildOutput);
+    invocation = resolveAurotroneCliInvocation({
       entryPath,
       execArgv: [],
       args: argsForEntry,
@@ -207,7 +207,7 @@ export async function assertCronJobVisibleViaCli(params: {
   expectedName: string;
   expectedMessage: string;
 }): Promise<CronListJob | undefined> {
-  const cronList = await runOCliJson<CronListCliResult>(
+  const cronList = await runAurotroneCliJson<CronListCliResult>(
     [
       "cron",
       "list",

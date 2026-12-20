@@ -1,18 +1,18 @@
 import {
   createMeetingBrowserAudioCaptureSource,
   type MeetingBrowserAudioCaptureRequest,
-} from "o/plugin-sdk/meeting-page-script-runtime";
+} from "aurotrone/plugin-sdk/meeting-page-script-runtime";
 import { GOOGLE_MEET_CAPTION_OBSERVER_SOURCE } from "./google-meet-caption-observer-source.js";
 import { normalizeMeetUrlForReuse } from "./google-meet-urls.js";
 
 export function meetAudioCaptureScript(params: MeetingBrowserAudioCaptureRequest): string {
   return createMeetingBrowserAudioCaptureSource({
     ...params,
-    webAudioPlaybackGlobal: "__oMeetPlayback",
+    webAudioPlaybackGlobal: "__aurotroneMeetPlayback",
     ownershipSource: `
       const expectedUrl = ${JSON.stringify(normalizeMeetUrlForReuse(params.meetingUrl))};
       const currentUrl = new URL(location.href);
-      return Boolean(expectedUrl && window.__oMeetAudioSession === sessionId &&
+      return Boolean(expectedUrl && window.__aurotroneMeetAudioSession === sessionId &&
         currentUrl.origin + currentUrl.pathname.toLowerCase().replace(/^[/]meet[/]/, "/").replace(/[/]$/, "") === expectedUrl &&
         [...document.querySelectorAll("button")].some((button) =>
           /leave call/i.test(button.getAttribute("aria-label") || button.textContent || "")));
@@ -47,12 +47,12 @@ export function meetStatusScript(params: {
   const pageText = text(document.body).toLowerCase();
   const host = location.hostname.toLowerCase();
   const googleLoginRequired = host === "accounts.google.com" || /use your google account|to continue to google meet|choose an account|sign in to (join|continue)/i.test(pageText);
-  if (!readOnly && host === "meet.google.com" && !googleLoginRequired && allowMicrophone && captionSessionId && !window.__oMeetPlayback?.early) {
+  if (!readOnly && host === "meet.google.com" && !googleLoginRequired && allowMicrophone && captionSessionId && !window.__aurotroneMeetPlayback?.early) {
     const inCall = buttons().some((button) => /leave call/i.test(buttonLabel(button)));
     // Custom input bridges can adopt active calls without browser capture.
     // Managed capture checks early observation itself before it collects audio.
     if (!inCall) {
-      const reloadKey = "__oMeetPlaybackReload";
+      const reloadKey = "__aurotroneMeetPlaybackReload";
       if (${JSON.stringify(params.autoJoin)} && sessionStorage.getItem(reloadKey) !== captionSessionId) {
         sessionStorage.setItem(reloadKey, captionSessionId);
         setTimeout(() => location.reload(), 0);
@@ -61,7 +61,7 @@ export function meetStatusScript(params: {
       return JSON.stringify({ inCall, manualAction: manualActionFor("meet-playback-observer-required", "Rejoin this Meet after native WebAudio observation is available."), url: location.href, notes: [] });
     }
   }
-  if (!readOnly && window.__oMeetPlayback?.early) sessionStorage.removeItem("__oMeetPlaybackReload");
+  if (!readOnly && window.__aurotroneMeetPlayback?.early) sessionStorage.removeItem("__aurotroneMeetPlaybackReload");
   const buttonLabels = buttons().map(buttonLabel).filter(Boolean);
   const notes = [];
   let audioInputRouted;
@@ -82,7 +82,7 @@ export function meetStatusScript(params: {
     });
   const audioDeviceFamily = (value) => {
     const label = String(value || '');
-    if (/\\bO Meeting Audio\\b/i.test(label)) return 'o-meeting-audio';
+    if (/\\bAurotrone Meeting Audio\\b/i.test(label)) return 'aurotrone-meeting-audio';
     if (/\\bBlackHole\\s+2ch\\b/i.test(label)) return 'blackhole-2ch';
     return undefined;
   };
@@ -293,14 +293,14 @@ export function meetStatusScript(params: {
   if (join) join.click();
   const inCall = buttons().some((button) => /leave call/i.test(button.getAttribute('aria-label') || text(button)));
   if (!readOnly && inCall && captionSessionId) {
-    const activeCapture = window.__oMeetingRemoteAudio;
+    const activeCapture = window.__aurotroneMeetingRemoteAudio;
     if (activeCapture && activeCapture.sessionId !== captionSessionId) {
       return JSON.stringify({ inCall: false, manualAction: manualActionFor("meet-session-conflict", "This Meet tab belongs to another active audio session."), url: location.href, notes });
     }
-    window.__oMeetAudioSession = captionSessionId;
+    window.__aurotroneMeetAudioSession = captionSessionId;
   }
   const routeMeetAudioOutput = async () => {
-    const remoteCapture = window.__oMeetingRemoteAudio;
+    const remoteCapture = window.__aurotroneMeetingRemoteAudio;
     if (remoteCapture && remoteCapture.sessionId === captionSessionId && remoteCapture.isCurrent()) {
       if (!readOnly) remoteCapture.scan();
       audioOutputRouted = remoteCapture.isCurrent();

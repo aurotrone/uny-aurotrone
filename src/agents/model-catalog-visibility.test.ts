@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRemoteCatalogUrl } from "../model-catalog/remote-config.js";
 import { withRemoteModelCatalogSnapshot } from "../model-catalog/remote-overlay.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -128,7 +128,7 @@ describe("resolveLogicalVisibleModelCatalog", () => {
         baseUrl,
         ...(scenario === "opaque runtime" ? { nativeRuntime: "native-owner" } : {}),
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             model: "personal/auto",
@@ -300,7 +300,7 @@ describe("resolveLogicalVisibleModelCatalog", () => {
           modelPolicy: {},
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const policy = createModelVisibilityPolicy({
       cfg,
       catalog,
@@ -324,7 +324,7 @@ describe("resolveLogicalVisibleModelCatalog", () => {
   it("never lists typed-only rows as chat choices under any allowlist", async () => {
     const catalog = [row("demo", "chat"), row("demo", "typed", { inference: { chat: false } })];
     for (const models of [undefined, { "demo/*": {} }, { "demo/typed": {}, "demo/new": {} }]) {
-      const cfg = { agents: { defaults: { models } } } as OConfig;
+      const cfg = { agents: { defaults: { models } } } as AurotroneConfig;
       for (const view of ["default", "configured", "all"] as const) {
         const ids = (await visible(catalog, { cfg, view })).map(({ id }) => id);
         expect(ids).not.toContain("typed");
@@ -339,7 +339,7 @@ describe("resolveLogicalVisibleModelCatalog", () => {
       row("demo", "maybe", { inference: { chat: true, chatEvidence: "unlikely" } }),
       row("demo", "typed", { inference: { chat: false } }),
     ];
-    const ids = async (view: "default" | "all", cfg: OConfig = {}) =>
+    const ids = async (view: "default" | "all", cfg: AurotroneConfig = {}) =>
       (await visible(catalog, { cfg, view, defaultProvider: "demo" }))
         .map(({ id }) => id)
         .toSorted();
@@ -347,7 +347,7 @@ describe("resolveLogicalVisibleModelCatalog", () => {
 
     expect(await ids("default")).toEqual(["chat"]);
     expect(await ids("all")).toEqual(["chat", "maybe"]);
-    expect(await ids("default", configured as OConfig)).toEqual(["chat", "maybe"]);
+    expect(await ids("default", configured as AurotroneConfig)).toEqual(["chat", "maybe"]);
   });
 
   it("dedupes physical routes after selected-route projection in the default view", async () => {

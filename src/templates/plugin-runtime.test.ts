@@ -2,20 +2,20 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { PluginInstallRuntimeBatch } from "../plugins/install-runtime-batch.js";
 import { getPluginCache } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { createInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { assertTemplatesEnabled } from "./availability.js";
 import { runTemplatePluginBatch } from "./plugin-runtime.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -28,7 +28,7 @@ it.each(["unchanged", "removed", "replaced", "disabled"] as const)(
       AUROTRONE_STATE_DIR: root,
       AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
     };
-    let config: OConfig = {};
+    let config: AurotroneConfig = {};
     await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
     await withEnvAsync(env, async () => {
       const original = { source: "path" as const, installPath: root, version: "1" };
@@ -128,7 +128,7 @@ it.each([
       AUROTRONE_STATE_DIR: root,
       AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
     };
-    let config: OConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
+    let config: AurotroneConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
     await fs.writeFile(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
     await withEnvAsync(env, async () => {
       const publishIndex = (present: boolean) =>

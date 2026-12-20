@@ -56,7 +56,7 @@ let clone: string,
   retired: string;
 beforeEach(async () => {
   vi.stubEnv("GIT_NO_LAZY_FETCH", "1");
-  const root = tempDirs.make("o-broken-tip-");
+  const root = tempDirs.make("aurotrone-broken-tip-");
   source = path.join(root, "source");
   clone = path.join(root, "clone");
   await git(root, ["init", "-b", "main", source]);

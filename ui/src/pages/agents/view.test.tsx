@@ -567,7 +567,7 @@ describe("renderAgents toolbar", () => {
         container,
       );
 
-      expect(container.querySelector("o-agent-select")).toBeNull();
+      expect(container.querySelector("aurotrone-agent-select")).toBeNull();
       expect(container.querySelector("#agent-panel")).toBeNull();
       expect(container.textContent).toContain(t("agents.selectSubtitle"));
       const createButton = container.querySelector<HTMLButtonElement>(".agents-create-btn");
@@ -601,7 +601,7 @@ describe("renderAgents toolbar", () => {
         },
         container,
       );
-      expect(container.querySelector("o-agent-select")).toBeNull();
+      expect(container.querySelector("aurotrone-agent-select")).toBeNull();
       const createButton = container.querySelector<HTMLButtonElement>(".agents-create-btn");
       expect(createButton).toBeNull();
       expect(container.querySelector("#agents-tab-overview")).not.toBeNull();

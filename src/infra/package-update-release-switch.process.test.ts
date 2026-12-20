@@ -29,7 +29,7 @@ import { expectedPathExchangeRoute } from "./path-exchange.test-support.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-release-crash-")));
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-release-crash-")));
 });
 afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -114,7 +114,7 @@ describe.skipIf(process.platform === "win32")("release switch killed by SIGKILL"
 
     const broken = killed.filter((run) => run.installed === null);
     expect(broken.map((run) => run.label)).toEqual([
-      "rename lib/node_modules/o -> releases/2026.11.3/lib/node_modules/o",
+      "rename lib/node_modules/aurotrone -> releases/2026.11.3/lib/node_modules/aurotrone",
     ]);
     const state = broken[0]!.state;
     expect(fs.lstatSync(state.slot, { throwIfNoEntry: false })).toBeUndefined();
@@ -124,7 +124,7 @@ describe.skipIf(process.platform === "win32")("release switch killed by SIGKILL"
     expect(readPackageReleaseSlotSync(state.slot)).not.toBeNull();
     expect(version(state.slot)).toBe("2026.11.3");
     expect(fs.readlinkSync(path.join(state.prefix, "bin", "aurotrone"))).toBe(
-      "../lib/node_modules/o/o.mjs",
+      "../lib/node_modules/aurotrone/aurotrone.mjs",
     );
   });
 
@@ -166,7 +166,7 @@ describe.skipIf(process.platform === "win32")("package swap killed by SIGKILL", 
   const backups = (globalRoot: string) =>
     fs
       .readdirSync(globalRoot)
-      .filter((name) => name.startsWith(".o.package-backup-"))
+      .filter((name) => name.startsWith(".aurotrone.package-backup-"))
       .map((name) => path.join(globalRoot, name));
   const launcherTarget = (prefix: string) => fs.realpathSync(path.join(prefix, "bin", "aurotrone"));
 
@@ -200,7 +200,7 @@ describe.skipIf(process.platform === "win32")("package swap killed by SIGKILL", 
     async () => {
       const complete = await runSwitch(path.join(dir, "complete"), "complete", "swap");
       const staged = complete.events.find((event) =>
-        event.label?.endsWith("-> lib/node_modules/.o.package-backup"),
+        event.label?.endsWith("-> lib/node_modules/.aurotrone.package-backup"),
       );
       const state = await runSwitch(dir, `boundary:${staged?.boundary}`, "swap");
       expect(version(state.slot)).toBe("2026.11.3");
@@ -210,7 +210,7 @@ describe.skipIf(process.platform === "win32")("package swap killed by SIGKILL", 
         { prefix: state.prefix, globalRoot: state.globalRoot, slot: state.slot },
         "2026.12.2",
         undefined,
-        path.join(state.globalRoot, ".o.update-stage-next"),
+        path.join(state.globalRoot, ".aurotrone.update-stage-next"),
       );
       let transaction: PackageUpdateTransaction | undefined;
       const result = await swapStagedPackageInstall({
@@ -234,13 +234,13 @@ describe.skipIf(process.platform === "win32")("package swap killed by SIGKILL", 
 
     const broken = killed.filter((run) => run.installed === null);
     expect(broken.map((run) => run.label)).toEqual([
-      "rename lib/node_modules/o -> lib/node_modules/.o.package-backup",
+      "rename lib/node_modules/aurotrone -> lib/node_modules/.aurotrone.package-backup",
     ]);
     const state = broken[0]!.state;
     expect(fs.lstatSync(state.slot, { throwIfNoEntry: false })).toBeUndefined();
     fs.renameSync(backups(state.globalRoot)[0]!, state.slot);
     expect(version(state.slot)).toBe("2026.11.3");
-    expect(launcherTarget(state.prefix)).toBe(path.join(state.slot, "o.mjs"));
+    expect(launcherTarget(state.prefix)).toBe(path.join(state.slot, "aurotrone.mjs"));
   });
 
   it.each(expectedPathExchangeRoute ? [undefined, "missing" as const] : ["missing" as const])(
@@ -255,9 +255,9 @@ describe.skipIf(process.platform === "win32")("package swap killed by SIGKILL", 
       expect(fs.readFileSync(path.join(state.slot, "dist", "build-info.json"), "utf8")).toContain(
         "build-old",
       );
-      expect(launcherTarget(state.prefix)).toBe(path.join(state.slot, "o.mjs"));
+      expect(launcherTarget(state.prefix)).toBe(path.join(state.slot, "aurotrone.mjs"));
       expect(fs.readdirSync(state.globalRoot).toSorted()).toEqual([
-        ".o.update-stage-fixture",
+        ".aurotrone.update-stage-fixture",
         "aurotrone",
       ]);
     },
@@ -272,7 +272,7 @@ describe.skipIf(process.platform === "win32")("journaled publication killed by S
     journal = { root, env: childGuardEnv };
   });
   afterEach(() => fixtures.cleanup());
-  const anchored = (name: string) => `lib/node_modules/.o.package-activation/${name}`;
+  const anchored = (name: string) => `lib/node_modules/.aurotrone.package-activation/${name}`;
   const read = (slot: string) =>
     openPackageActivationJournal(resolvePackageActivationAnchor(slot), { readOnly: true }).read();
 
@@ -366,7 +366,7 @@ describe.skipIf(process.platform === "win32")("journaled publication killed by S
 
         const broken = killed.filter((run) => run.installed === null);
         expect(broken.map((run) => run.label)).toEqual([
-          `rename lib/node_modules/o -> ${anchored("previous")}`,
+          `rename lib/node_modules/aurotrone -> ${anchored("previous")}`,
           "journal commit",
         ]);
         for (const run of broken) {
@@ -392,7 +392,7 @@ describe.skipIf(process.platform === "win32")("journaled publication killed by S
         expect(outcome?.rollback).toEqual({ exitCode: 0, error: null });
         expect(version(state.slot)).toBe("2026.11.3");
         expect(fs.realpathSync(path.join(state.prefix, "bin", "aurotrone"))).toBe(
-          path.join(state.slot, "o.mjs"),
+          path.join(state.slot, "aurotrone.mjs"),
         );
         expect(read(state.slot).phase).toBe("rolled-back");
         const anchor = resolvePackageActivationAnchor(state.slot);

@@ -10,7 +10,7 @@ import {
 import { schemaAdmission } from "../infra/sqlite-schema-admission.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { SqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
-import { classifySqliteTableReadError, tableExists } from "./o-state-db-schema-helpers.js";
+import { classifySqliteTableReadError, tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export type ExistingAgentSchemaMeta = {
   agentId: string | null;

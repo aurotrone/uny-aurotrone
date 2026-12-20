@@ -29,16 +29,16 @@ import {
 import * as gatewayAdmission from "../../../process/gateway-work-admission.js";
 import * as sessionStateNotices from "../../../sessions/session-state-notices.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { clearODatabaseQuarantine } from "../../../state/o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "../../../state/o-quarantine-store.test-support.js";
-import * as stateReads from "../../../state/o-state-db-readonly.js";
+import { clearAurotroneDatabaseQuarantine } from "../../../state/aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "../../../state/aurotrone-quarantine-store.test-support.js";
+import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { collectForRetentionCheck } from "../../../test-utils/retention.js";
 import {
   addSession,
@@ -97,9 +97,9 @@ function interceptChunks(
   onChunk: (value: unknown, forward: () => void) => void,
   signal?: AbortSignal,
 ) {
-  const read = stateReads.executeExistingOStateRead;
+  const read = stateReads.executeExistingAurotroneStateRead;
   return vi
-    .spyOn(stateReads, "executeExistingOStateRead")
+    .spyOn(stateReads, "executeExistingAurotroneStateRead")
     .mockImplementation((options, command, readOptions) =>
       read(options, command, {
         ...readOptions,
@@ -171,13 +171,13 @@ it("joins a cancelled stream without publishing partial restored rows", async ()
 it("refuses quarantined registry reads in the worker without replacing resident publication", async () => {
   const durable = entry("quarantined-durable");
   seed(durable);
-  const pathname = openOStateDatabase().path;
-  await closeOStateDatabaseAsync();
+  const pathname = openAurotroneStateDatabase().path;
+  await closeAurotroneStateDatabaseAsync();
   const resident = entry("retained-resident");
   subagentRuns.set(resident.runId, resident);
   const revision = getSubagentRegistryPublicationRevision();
   const reason = "synthetic registry quarantine";
-  seedODatabaseQuarantine({ env: fixture.state.env, kind: "state", path: pathname, reason });
+  seedAurotroneDatabaseQuarantine({ env: fixture.state.env, kind: "state", path: pathname, reason });
   const staging = vi.spyOn(snapshotSource, "startSqliteReadOnlyLocationAsync");
   const hostSql = observeParentSqlite();
   try {
@@ -190,8 +190,8 @@ it("refuses quarantined registry reads in the worker without replacing resident 
   } finally {
     hostSql.restore();
     staging.mockRestore();
-    clearODatabaseQuarantine(pathname, { env: fixture.state.env });
-    await closeOStateDatabaseAsync();
+    clearAurotroneDatabaseQuarantine(pathname, { env: fixture.state.env });
+    await closeAurotroneStateDatabaseAsync();
   }
 });
 
@@ -301,8 +301,8 @@ it.each(["after acknowledgment", "lost acknowledgment", "missing receipt"] as co
       fault === "lost acknowledgment"
         ? new SqliteWorkerError("Synthetic registry settlement failure", "outcome-unknown")
         : new Error("Synthetic registry settlement failure");
-    const run = stateWorker.runOStateWorkerOperation;
-    vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+    const run = stateWorker.runAurotroneStateWorkerOperation;
+    vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
       (context, operation, options) => {
         let admission: operationAdmission.SqliteWorkerOperationAdmission | undefined;
         const loseReceipt = () => {
@@ -362,7 +362,7 @@ it.each(["after acknowledgment", "lost acknowledgment", "missing receipt"] as co
 
 it("publishes overlapping durable and runtime-only mutations in FIFO order", async () => {
   await register({ ...entry("overlap"), cleanupHandled: false });
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const registrationRows = await prepareSubagentRegistrationRows(
     "agent:main:subagent:overlap",
     [],
@@ -422,7 +422,7 @@ it("releases unrelated registration rows while following new owners and deletion
     const preparedRows = await prepareSubagentRegistrationRows(
       child,
       ["selected"],
-      captureOStateWorkerContext(),
+      captureAurotroneStateWorkerContext(),
     );
     const retired = weak(getSubagentRunsSnapshotForRead(new Map()).get("unrelated")!);
     clearSubagentRunsReadCacheForTest();
@@ -446,7 +446,7 @@ it("selects registration rows in owner order without traversing unrelated live r
     entry("unrelated"),
   );
   await restore();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const prepare = () => prepareSubagentRegistrationRows(child, ["explicit"], context);
   const initial = await prepare();
   expect([...initial().keys()]).toEqual(["first", "explicit"]);
@@ -475,7 +475,7 @@ it("persists prepared-only registration without resurrecting it after a queued d
   const preparedRows = await prepareSubagentRegistrationRows(
     original.childSessionKey,
     [original.runId],
-    captureOStateWorkerContext(),
+    captureAurotroneStateWorkerContext(),
   );
   const { reached, release } = holdFirstAck();
   const deletion = mutateSubagentRuns([original.runId], () => postimages([[original.runId, null]]));
@@ -507,7 +507,7 @@ it("persists prepared-only registration without resurrecting it after a queued d
 it("fences an uncertain row through source close until canonical restoration", async () => {
   await register(entry("uncertain"));
   const failure = new SqliteWorkerError("synthetic lost transport outcome", "outcome-unknown");
-  const execute = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+  const execute = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
   execute.mockRejectedValueOnce(failure);
   await expect(change("uncertain", { label: "not acknowledged" })).rejects.toMatchObject({
     outcome: "unknown",
@@ -518,8 +518,8 @@ it("fences an uncertain row through source close until canonical restoration", a
   await expect(change("uncertain", blocked)).rejects.toMatchObject({ outcome: "unknown" });
   expect(blocked).not.toHaveBeenCalled();
   execute.mockRestore();
-  await closeOStateDatabaseAsync();
-  openOStateDatabase();
+  await closeAurotroneStateDatabaseAsync();
+  openAurotroneStateDatabase();
   await expect(change("uncertain", blocked)).rejects.toMatchObject({ outcome: "unknown" });
   expect(blocked).not.toHaveBeenCalled();
   await restore();
@@ -613,7 +613,7 @@ it("settles a plugin-origin requester cohort and killed-child cleanup during shu
       throw new Error("Stress fixture unexpectedly called the Gateway");
     }),
   );
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const completions = children.map((child) =>
     change(child.runId, (row) => {
       row.execution = { status: "terminal", startedAt: 1, endedAt: 2, outcome: { status: "ok" } };
@@ -731,7 +731,7 @@ it("installs captured raw postimages and runtime custody before notifying every 
 
 it("leaves the native writer free while initial registry admission waits", async () => {
   await register(entry("admission-lock"));
-  using writer = probe.writerLock(openOStateDatabase().path);
+  using writer = probe.writerLock(openAurotroneStateDatabase().path);
   const admission = probe.admission(operationAdmission, (request, grant, admit) => {
     writer.observe(request.stage);
     admit(request, grant);
@@ -749,7 +749,7 @@ it.each(["accepted", "revoked"] as const)(
   "takes the first grant once before a busy registry BEGIN when the commit is %s",
   (result) => {
     seed(entry("pending"));
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const busy = Object.assign(new Error("writer busy"), { errcode: 5 });
     const timeouts: (number | undefined)[] = [];
     const stages: string[] = [];
@@ -776,7 +776,7 @@ it.each(["accepted", "revoked"] as const)(
             timeouts.push(options?.busyTimeoutMs);
             const attempt = () =>
               operationAdmission.withSqliteWorkerOperationAdmission({ port: port1 }, () =>
-                runOStateWriteTransaction(
+                runAurotroneStateWriteTransaction(
                   operation,
                   { database },
                   {
@@ -977,7 +977,7 @@ it("releases serialized payloads while their immutable registry rows remain resi
   expect(binding.deref()).toBeUndefined();
   expect(subagentRuns.get(resident.runId)).toBe(resident);
   expect(bindImmutableSubagentRun(resident)).toEqual(expected);
-  using worker = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+  using worker = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
   await change(resident.runId, {});
   expect(worker).not.toHaveBeenCalled();
 });

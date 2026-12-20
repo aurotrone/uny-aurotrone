@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { boardStore } from "./board-store.js";
 import { progressCardStore } from "./progress-card-store.js";
 
@@ -27,7 +27,7 @@ it("routes unbound Board and progress-card writes to one memory owner and never 
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
   const owner = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   });
   const actor = await owner.acquire(
     { database: owner.identity, sessionKey },

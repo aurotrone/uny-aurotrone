@@ -4,10 +4,10 @@ import { expect, it } from "vitest";
 import { appendTranscriptEvent, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { createSessionSqliteMigrationRun } from "../infra/session-sqlite-migration-manifest.js";
 import {
-  closeOAgentDatabasesAsync,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import {
   collectSessionSqliteMigrationFindings,
@@ -24,7 +24,7 @@ const active = (file: string, sessionKey = "agent:main:live") => ({
 });
 
 it("revalidates completed migration findings without changing recovery evidence", async () => {
-  await withOTestState({ layout: "state-only" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
     const file = (name: string) => path.join(state.sessionsDir(), name);
     const storePath = file("sessions.json");
     const scope = { agentId: "main", sessionKey: "agent:main:live", storePath, env: state.env };
@@ -38,8 +38,8 @@ it("revalidates completed migration findings without changing recovery evidence"
       { ...scope, sessionId: "live" },
       { type: "session", id: "live", version: 3 },
     );
-    await closeOAgentDatabasesAsync();
-    const sqlitePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+    await closeAurotroneAgentDatabasesAsync();
+    const sqlitePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
     fs.mkdirSync(path.dirname(storePath), { recursive: true });
     const kept = file("kept.jsonl");
     fs.writeFileSync(kept, "{}\n");
@@ -93,7 +93,7 @@ it("revalidates completed migration findings without changing recovery evidence"
     );
     expect(fs.readFileSync(manifestPath)).toEqual(original);
 
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     fs.renameSync(sqlitePath, `${sqlitePath}.saved`);
     const missingStoreWarnings = readSessionSqliteMigrationStatus(state.env).warnings;
     expect(missingStoreWarnings).toHaveLength(issues.length);
@@ -105,7 +105,7 @@ it("revalidates completed migration findings without changing recovery evidence"
 });
 
 it("retains large diagnostic inventories in both status categories", async () => {
-  await withOTestState({ layout: "state-only" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const { manifest, manifestPath } = createSessionSqliteMigrationRun(state.env, [
       { agentId: "main", storePath, sqlitePath: state.path("agent.sqlite") },

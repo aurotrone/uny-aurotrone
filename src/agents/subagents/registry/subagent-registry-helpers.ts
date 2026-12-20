@@ -13,7 +13,7 @@ import {
   type InternalSessionEntry,
   type SessionEntry,
 } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { computeBackoff } from "../../../infra/backoff.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { defaultRuntime } from "../../../runtime.js";
@@ -320,7 +320,7 @@ export async function safeRemoveAttachmentsDir(
   }
 }
 
-function resolveArchiveAfterMs(cfg?: OConfig) {
+function resolveArchiveAfterMs(cfg?: AurotroneConfig) {
   const config = cfg ?? getRuntimeConfig();
   const minutes =
     config.agents?.defaults?.subagents?.archiveAfterMinutes ??
@@ -328,7 +328,7 @@ function resolveArchiveAfterMs(cfg?: OConfig) {
   return minutes === 0 ? undefined : minutes * 60_000;
 }
 
-export function updateSubagentArchiveAtMs(entry: SubagentRunRecord, cfg?: OConfig): boolean {
+export function updateSubagentArchiveAtMs(entry: SubagentRunRecord, cfg?: AurotroneConfig): boolean {
   const endedAt = asFiniteNumber(entry.execution.endedAt);
   const completedAt = entry.collect
     ? endedAt === undefined && !entry.collectorCompletion

@@ -34,7 +34,7 @@ async function pluginFixture() {
   const npmIntegrity = `sha512-${createHash("sha512").update(archive).digest("base64")}`;
   const manifestPath = join(artifactDir, "prepublish-plugin-registry.json");
   writeJson(manifestPath, {
-    schema: "o.prepublish-plugin-registry/v1",
+    schema: "aurotrone.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha,
     candidateVersion,
@@ -89,7 +89,7 @@ async function pluginFixture() {
           env: {
             ...process.env,
             AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: join(stateDir, "o.json"),
+            AUROTRONE_CONFIG_PATH: join(stateDir, "aurotrone.json"),
             AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: artifactDir,
             AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: createHash("sha256")
               .update(readFileSync(manifestPath))

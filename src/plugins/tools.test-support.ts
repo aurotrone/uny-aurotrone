@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureEnvironmentKey } from "../shared/environment-key.js";
 import type { PluginRuntimeLoadContext } from "./runtime/load-context.js";
 
 export function createToolLoadContext(
-  config: OConfig,
+  config: AurotroneConfig,
   workspaceDir: string,
   overrides: Partial<PluginRuntimeLoadContext> = {},
 ): PluginRuntimeLoadContext {

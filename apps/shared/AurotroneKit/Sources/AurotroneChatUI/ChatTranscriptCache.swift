@@ -1,9 +1,9 @@
 import Foundation
 import GRDB
-import OKit
+import AurotroneKit
 import OSLog
 
-private let cacheLogger = Logger(subsystem: "ai.aurotrone", category: "OChatTranscriptCache")
+private let cacheLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatTranscriptCache")
 
 struct CanonicalMessageKeys {
     private static let maxKeys = 512
@@ -54,8 +54,8 @@ private final class CanonicalMessageProofHub: @unchecked Sendable {
 /// Gateway-scoped facade over the installation-wide cache and client-state
 /// databases. The facade owns no SQLite connection; every gateway store from
 /// one container shares exactly one GRDB queue per database file.
-public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
-    OChatCommandOutbox
+public actor AurotroneChatSQLiteTranscriptCache: AurotroneChatTranscriptCache,
+    AurotroneChatCommandOutbox
 {
     public static let maxCachedSessions = 50
     public static let maxCachedSessionOwners = 50
@@ -106,9 +106,9 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
         return String(lastError[..<marker.lowerBound])
     }
 
-    private var sendOwnership: OChatSendOwnership?
+    private var sendOwnership: AurotroneChatSendOwnership?
     private var pendingEnqueues = 0
-    let databases: OClientDatabases
+    let databases: AurotroneClientDatabases
     public nonisolated let gatewayID: String
     private(set) var isRetired = false
     private var hasRecoveredInterruptedSends = false
@@ -121,7 +121,7 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
 
     private nonisolated let canonicalMessageProofHub = CanonicalMessageProofHub()
 
-    init(databases: OClientDatabases, gatewayID: String) {
+    init(databases: AurotroneClientDatabases, gatewayID: String) {
         self.databases = databases
         self.gatewayID = gatewayID
         let storeChangeHub = OutboxChangeHub()
@@ -141,14 +141,14 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
 
     // MARK: - Gateway cache
 
-    public func loadSessions() async -> [OChatSessionEntry] {
+    public func loadSessions() async -> [AurotroneChatSessionEntry] {
         await self.loadSessions(agentID: nil)
     }
 
-    public func loadSessions(agentID: String?) async -> [OChatSessionEntry] {
+    public func loadSessions(agentID: String?) async -> [AurotroneChatSessionEntry] {
         guard !self.isRetired else { return [] }
         return await self.loadCachedRows(
-            OChatSessionEntry.self,
+            AurotroneChatSessionEntry.self,
             select: """
             SELECT sessions.rowid, CAST(sessions.payload_json AS BLOB) AS payload_json
             FROM cached_agent_sessions AS sessions
@@ -161,16 +161,16 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
             context: "gateway session cache")
     }
 
-    public func loadTranscript(sessionKey: String) async -> [OChatMessage] {
+    public func loadTranscript(sessionKey: String) async -> [AurotroneChatMessage] {
         await self.loadTranscript(sessionKey: sessionKey, agentID: nil)
     }
 
-    public func loadTranscript(sessionKey: String, agentID: String?) async -> [OChatMessage] {
+    public func loadTranscript(sessionKey: String, agentID: String?) async -> [AurotroneChatMessage] {
         guard !self.isRetired else { return [] }
         let scope = [self.gatewayID, sessionKey, Self.normalizedAgentID(agentID)]
         let partition = scope.map { Data($0.utf8) }
         return await self.loadCachedRows(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             select: """
             SELECT rowid, CAST(payload_json AS BLOB) AS payload_json FROM cached_messages
             WHERE gateway_id = ? AND session_key = ? AND agent_id = ?
@@ -243,29 +243,29 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
         return decoded
     }
 
-    public func storeSessions(_ sessions: [OChatSessionEntry]) async {
+    public func storeSessions(_ sessions: [AurotroneChatSessionEntry]) async {
         await self.storeSessions(sessions, agentID: nil)
     }
 
-    public func storeSessions(_ sessions: [OChatSessionEntry], agentID: String?) async {
+    public func storeSessions(_ sessions: [AurotroneChatSessionEntry], agentID: String?) async {
         await self.storeSessions(sessions, agentID: agentID, sidebar: nil)
     }
 
     public func storeSidebarSessions(
-        _ sessions: [OChatSessionEntry], agentID: String, roster: SidebarRoster) async
+        _ sessions: [AurotroneChatSessionEntry], agentID: String, roster: SidebarRoster) async
     {
         await self.storeSessions(sessions, agentID: agentID, sidebar: roster)
     }
 
     public func updateSidebarPins(
-        _ roster: SidebarRoster, agentID: String, pinnedRows: [OChatSessionEntry]) async
+        _ roster: SidebarRoster, agentID: String, pinnedRows: [AurotroneChatSessionEntry]) async
     {
         guard !Task.isCancelled else { return }
         await self.storeSessions(pinnedRows, agentID: agentID, sidebar: roster, updatingPinsOnly: true)
     }
 
     private func storeSessions(
-        _ sessions: [OChatSessionEntry],
+        _ sessions: [AurotroneChatSessionEntry],
         agentID: String?,
         sidebar: SidebarRoster?,
         updatingPinsOnly: Bool = false) async
@@ -402,13 +402,13 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
     }
 
     private static func encodedSessionRows(
-        _ sessions: [OChatSessionEntry], agentID: String, sidebar: SidebarRoster?) throws -> [EncodedSessionRow]?
+        _ sessions: [AurotroneChatSessionEntry], agentID: String, sidebar: SidebarRoster?) throws -> [EncodedSessionRow]?
     {
         guard let owned = sessionsOwnedBy(sessions, agentID: agentID) else {
             cacheLogger.error("gateway session cache rejected a mixed-agent snapshot")
             return nil
         }
-        let bounded: [OChatSessionEntry]
+        let bounded: [AurotroneChatSessionEntry]
         if let sidebar {
             // Pick the recent set by timestamp, then preserve the Gateway's wire order.
             let retainedKeys = Set(Self.boundedSessions(owned).map(\.key)).union(sidebar.pinKeys)
@@ -428,12 +428,12 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
         self.canonicalMessageProofHub.observe(keys)
     }
 
-    public func loadSessionRoutingIdentity() async -> OChatSessionRoutingIdentity? {
+    public func loadSessionRoutingIdentity() async -> AurotroneChatSessionRoutingIdentity? {
         guard !self.isRetired else { return nil }
         return self.databases.loadSessionRoutingIdentity(gatewayID: self.gatewayID)
     }
 
-    public func storeSessionRoutingIdentity(_ identity: OChatSessionRoutingIdentity) async {
+    public func storeSessionRoutingIdentity(_ identity: AurotroneChatSessionRoutingIdentity) async {
         guard !self.isRetired else { return }
         let gatewayID = self.gatewayID
         do {
@@ -470,15 +470,15 @@ public actor OChatSQLiteTranscriptCache: OChatTranscriptCache,
     }
 }
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     // MARK: - Client-state outbox
 
-    public nonisolated func changes() -> AsyncStream<OChatOutboxChange> {
+    public nonisolated func changes() -> AsyncStream<AurotroneChatOutboxChange> {
         self.storeChangeHub.stream()
     }
 
     public func reserveWebConversation(
-        scope: OChatSendOwnership.Scope, owner: UUID, ownership: OChatSendOwnership) async -> Bool
+        scope: AurotroneChatSendOwnership.Scope, owner: UUID, ownership: AurotroneChatSendOwnership) async -> Bool
     {
         guard !self.isRetired, self.pendingEnqueues == 0,
               self.sendOwnership == nil || self.sendOwnership === ownership else { return false }
@@ -490,7 +490,7 @@ extension OChatSQLiteTranscriptCache {
             return false
         }
         guard !commands.contains(where: {
-            OChatSendOwnership.Scope(
+            AurotroneChatSendOwnership.Scope(
                 sessionKey: $0.deliverySessionKey, agentID: $0.agentID, routingContract: $0.routingContract) == scope
         }) else {
             ownership.endWeb(scope, owner: owner)
@@ -499,17 +499,17 @@ extension OChatSQLiteTranscriptCache {
         return true
     }
 
-    public func enqueueCommand(_ command: OChatOutboxCommand) async -> Bool {
+    public func enqueueCommand(_ command: AurotroneChatOutboxCommand) async -> Bool {
         await self.enqueueCommand(command, consumingComposerDraft: nil)
     }
 
     /// The consumed draft clears in the outbox insert's transaction, so a crash
     /// cannot leave both a queued message and the draft that produced it.
     func enqueueCommand(
-        _ command: OChatOutboxCommand,
-        consumingComposerDraft consumption: OChatComposerDraftConsumption?) async -> Bool
+        _ command: AurotroneChatOutboxCommand,
+        consumingComposerDraft consumption: AurotroneChatComposerDraftConsumption?) async -> Bool
     {
-        let scope = OChatSendOwnership.Scope(
+        let scope = AurotroneChatSendOwnership.Scope(
             sessionKey: command.deliverySessionKey, agentID: command.agentID, routingContract: command.routingContract)
         let ownership = self.sendOwnership
         guard ownership?.beginNative(scope) != false else { return false }
@@ -540,7 +540,7 @@ extension OChatSQLiteTranscriptCache {
                           commandBytes: attachmentByteCount,
                           queuedBytes: queuedBytes)
                 else { return false }
-                let scope = OChatOutboxScope(
+                let scope = AurotroneChatOutboxScope(
                     sessionKey: command.sessionKey,
                     agentID: command.agentID)
                 try Self.ensureBranchScope(db, gatewayID: gatewayID, scope: scope)
@@ -576,7 +576,7 @@ extension OChatSQLiteTranscriptCache {
                 if let consumption {
                     try Self.consumeComposerDraft(consumption, in: db, gatewayID: gatewayID)
                 }
-                try OClientDatabases.insertOutboxAttachments(
+                try AurotroneClientDatabases.insertOutboxAttachments(
                     command.attachments, in: db, gatewayID: gatewayID, commandID: command.id)
                 return true
             }
@@ -586,11 +586,11 @@ extension OChatSQLiteTranscriptCache {
         }
     }
 
-    public func loadCommands() async -> [OChatOutboxCommand] {
+    public func loadCommands() async -> [AurotroneChatOutboxCommand] {
         await self.loadCommandsIfAvailable() ?? []
     }
 
-    public func loadCommandsIfAvailable() async -> [OChatOutboxCommand]? {
+    public func loadCommandsIfAvailable() async -> [AurotroneChatOutboxCommand]? {
         guard !self.isRetired else { return nil }
         let gatewayID = self.gatewayID
         do {
@@ -604,7 +604,7 @@ extension OChatSQLiteTranscriptCache {
         }
     }
 
-    public func loadCommandStatusesIfAvailable() async -> [(id: String, status: OChatOutboxCommand.Status)]? {
+    public func loadCommandStatusesIfAvailable() async -> [(id: String, status: AurotroneChatOutboxCommand.Status)]? {
         guard !self.isRetired else { return nil }
         let gatewayID = self.gatewayID
         do {
@@ -619,7 +619,7 @@ extension OChatSQLiteTranscriptCache {
                     arguments: [gatewayID])
                 return try rows.map { row in
                     let statusRaw: String = row["status"]
-                    guard let status = OChatOutboxCommand.Status(rawValue: statusRaw) else {
+                    guard let status = AurotroneChatOutboxCommand.Status(rawValue: statusRaw) else {
                         throw DatabaseError(message: "unknown outbox status")
                     }
                     return (id: row["client_uuid"], status: status)
@@ -657,13 +657,13 @@ extension OChatSQLiteTranscriptCache {
         }
     }
 
-    public func claimNextCommand() async -> OChatOutboxCommand? {
+    public func claimNextCommand() async -> AurotroneChatOutboxCommand? {
         guard !self.isRetired else { return nil }
         let gatewayID = self.gatewayID
         do {
             let result = try await databases.stateQueue.write { db -> (
-                OChatOutboxCommand?,
-                [OChatOutboxScope]) in
+                AurotroneChatOutboxCommand?,
+                [AurotroneChatOutboxScope]) in
                 try Self.applyOutboxStaleness(db, gatewayID: gatewayID)
                 let expiredScopes = try Self.expireBranchSwitchLeases(db, gatewayID: gatewayID)
                 let active = try Int.fetchOne(
@@ -718,7 +718,7 @@ extension OChatSQLiteTranscriptCache {
         id: String,
         attemptVersion: Int,
         retryCount: Int,
-        lastError: String?) async -> OChatOutboxUpdateResult
+        lastError: String?) async -> AurotroneChatOutboxUpdateResult
     {
         await transitionClaimedCommand(
             id: id,
@@ -730,7 +730,7 @@ extension OChatSQLiteTranscriptCache {
 
     public func markCommandAwaitingConfirmation(
         id: String,
-        attemptVersion: Int) async -> OChatOutboxUpdateResult
+        attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult
     {
         await transitionClaimedCommand(
             id: id,
@@ -744,7 +744,7 @@ extension OChatSQLiteTranscriptCache {
         id: String,
         attemptVersion: Int,
         retryCount: Int,
-        lastError: String?) async -> OChatOutboxUpdateResult
+        lastError: String?) async -> AurotroneChatOutboxUpdateResult
     {
         await transitionClaimedCommand(
             id: id,
@@ -756,18 +756,18 @@ extension OChatSQLiteTranscriptCache {
 
     public func markCommandRetriedIfPresent(
         id: String,
-        expectation: OChatOutboxRetryExpectation,
+        expectation: AurotroneChatOutboxRetryExpectation,
         agentID: String?,
         deliverySessionKey: String,
         routingContract: String,
-        expectedSessionSettings: OChatSessionSettingsExpectation,
-        replacementID: String?) async -> OChatOutboxUpdateResult
+        expectedSessionSettings: AurotroneChatSessionSettingsExpectation,
+        replacementID: String?) async -> AurotroneChatOutboxUpdateResult
     {
         guard !self.isRetired else { return .unavailable }
         let normalizedAgentID = Self.normalizedAgentID(agentID)
         let normalizedDeliverySessionKey = deliverySessionKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedRoutingContract = routingContract.trimmingCharacters(in: .whitespacesAndNewlines)
-        let allowsUntargetedAgent = normalizedRoutingContract == OChatOutboxCommand
+        let allowsUntargetedAgent = normalizedRoutingContract == AurotroneChatOutboxCommand
             .legacyUnboundRoutingContract || normalizedDeliverySessionKey.lowercased() == "unknown"
         guard !normalizedAgentID.isEmpty || allowsUntargetedAgent,
               !normalizedDeliverySessionKey.isEmpty,
@@ -794,7 +794,7 @@ extension OChatSQLiteTranscriptCache {
                     ])
                 else { return .superseded }
                 let previousSessionKey: String = row["session_key"]
-                let retryScope = OChatOutboxScope(
+                let retryScope = AurotroneChatOutboxScope(
                     sessionKey: previousSessionKey,
                     agentID: normalizedAgentID)
                 try Self.ensureBranchScope(db, gatewayID: gatewayID, scope: retryScope)
@@ -854,7 +854,7 @@ extension OChatSQLiteTranscriptCache {
     }
 
     public func parkQueuedCommands(
-        in scope: OChatOutboxScope,
+        in scope: AurotroneChatOutboxScope,
         lastError: String) async -> Bool
     {
         guard !self.isRetired else { return false }
@@ -887,15 +887,15 @@ extension OChatSQLiteTranscriptCache {
         }
     }
 
-    public func cancelCommand(id: String) async -> OChatOutboxUpdateResult {
+    public func cancelCommand(id: String) async -> AurotroneChatOutboxUpdateResult {
         await self.cancelCommand(id: id, confirmedAttempt: nil)
     }
 
-    public func confirmCancellation(id: String, attemptVersion: Int) async -> OChatOutboxUpdateResult {
+    public func confirmCancellation(id: String, attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult {
         await self.cancelCommand(id: id, confirmedAttempt: attemptVersion)
     }
 
-    private func cancelCommand(id: String, confirmedAttempt: Int?) async -> OChatOutboxUpdateResult {
+    private func cancelCommand(id: String, confirmedAttempt: Int?) async -> AurotroneChatOutboxUpdateResult {
         guard !self.isRetired else { return .unavailable }
         let gatewayID = self.gatewayID
         do {
@@ -968,7 +968,7 @@ extension OChatSQLiteTranscriptCache {
 
     public func confirmCommand(
         id: String,
-        attemptVersion: Int) async -> OChatOutboxUpdateResult
+        attemptVersion: Int) async -> AurotroneChatOutboxUpdateResult
     {
         guard !self.isRetired else { return .unavailable }
         let gatewayID = self.gatewayID
@@ -985,7 +985,7 @@ extension OChatSQLiteTranscriptCache {
     }
 
     public func branchState(
-        for scope: OChatOutboxScope) async -> OChatOutboxBranchState?
+        for scope: AurotroneChatOutboxScope) async -> AurotroneChatOutboxBranchState?
     {
         guard !self.isRetired else { return nil }
         let gatewayID = self.gatewayID
@@ -993,7 +993,7 @@ extension OChatSQLiteTranscriptCache {
             return try await self.databases.stateQueue.write { db in
                 try Self.ensureBranchScope(db, gatewayID: gatewayID, scope: scope)
                 let state = try Self.readBranchState(db, gatewayID: gatewayID, scope: scope)
-                return try OChatOutboxBranchState(
+                return try AurotroneChatOutboxBranchState(
                     epoch: state.epoch,
                     lastActiveLeafEntryID: state.lastActiveLeafEntryID,
                     hadPendingCommands: Self.unconfirmedCommandCount(
@@ -1005,7 +1005,7 @@ extension OChatSQLiteTranscriptCache {
         } catch { return nil }
     }
 
-    public func beginBranchSwitch(_ scope: OChatOutboxScope) async -> Bool {
+    public func beginBranchSwitch(_ scope: AurotroneChatOutboxScope) async -> Bool {
         guard !self.isRetired else { return false }
         let gatewayID = self.gatewayID
         do {
@@ -1040,15 +1040,15 @@ extension OChatSQLiteTranscriptCache {
         } catch { return false }
     }
 
-    public func cancelBranchSwitch(_ scope: OChatOutboxScope) async -> Bool {
+    public func cancelBranchSwitch(_ scope: AurotroneChatOutboxScope) async -> Bool {
         await self.clearBranchSwitch(scope, needsReconciliation: false)
     }
 
-    public func demoteBranchSwitchToReconcile(_ scope: OChatOutboxScope) async -> Bool {
+    public func demoteBranchSwitchToReconcile(_ scope: AurotroneChatOutboxScope) async -> Bool {
         await self.clearBranchSwitch(scope, needsReconciliation: true)
     }
 
-    private func clearBranchSwitch(_ scope: OChatOutboxScope, needsReconciliation: Bool) async -> Bool {
+    private func clearBranchSwitch(_ scope: AurotroneChatOutboxScope, needsReconciliation: Bool) async -> Bool {
         guard !self.isRetired else { return false }
         let gatewayID = self.gatewayID
         do {
@@ -1080,7 +1080,7 @@ extension OChatSQLiteTranscriptCache {
     public func updateLastActiveLeafEntryID(
         _ leafEntryID: String,
         expectedEpoch: Int,
-        for scope: OChatOutboxScope) async -> Bool
+        for scope: AurotroneChatOutboxScope) async -> Bool
     {
         let leaf = leafEntryID.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !self.isRetired, !leaf.isEmpty else { return false }
@@ -1117,18 +1117,18 @@ extension OChatSQLiteTranscriptCache {
     }
 
     public func reconcileBranchScope(
-        _ scope: OChatOutboxScope,
-        previousState: OChatOutboxBranchState,
+        _ scope: AurotroneChatOutboxScope,
+        previousState: AurotroneChatOutboxBranchState,
         activeLeafEntryID: String?,
         branchLeafEntryIDs: Set<String>,
         activeTranscriptEntryIDs: Set<String> = [],
-        lastError: String) async -> [OChatOutboxCommand]?
+        lastError: String) async -> [AurotroneChatOutboxCommand]?
     {
         let leaf = activeLeafEntryID?.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !self.isRetired, activeLeafEntryID == nil || leaf?.isEmpty == false else { return nil }
         let gatewayID = self.gatewayID
         do {
-            let result = try await databases.stateQueue.write { db -> ([OChatOutboxCommand], Bool) in
+            let result = try await databases.stateQueue.write { db -> ([AurotroneChatOutboxCommand], Bool) in
                 try Self.ensureBranchScope(db, gatewayID: gatewayID, scope: scope)
                 _ = try Self.expireBranchSwitchLeases(db, gatewayID: gatewayID, scope: scope)
                 let state = try Self.readBranchState(db, gatewayID: gatewayID, scope: scope)
@@ -1183,15 +1183,15 @@ extension OChatSQLiteTranscriptCache {
     }
 
     public func confirmBranchChange(
-        _ scope: OChatOutboxScope,
+        _ scope: AurotroneChatOutboxScope,
         activeLeafEntryID: String,
-        lastError: String) async -> [OChatOutboxCommand]?
+        lastError: String) async -> [AurotroneChatOutboxCommand]?
     {
         let leaf = activeLeafEntryID.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !self.isRetired, !leaf.isEmpty else { return nil }
         let gatewayID = self.gatewayID
         do {
-            let result = try await databases.stateQueue.write { db -> ([OChatOutboxCommand], Bool) in
+            let result = try await databases.stateQueue.write { db -> ([AurotroneChatOutboxCommand], Bool) in
                 try Self.ensureBranchScope(db, gatewayID: gatewayID, scope: scope)
                 let state = try Self.readBranchState(db, gatewayID: gatewayID, scope: scope)
                 let invalidated: Bool
@@ -1223,13 +1223,13 @@ extension OChatSQLiteTranscriptCache {
     }
 }
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     private func transitionClaimedCommand(
         id: String,
         attemptVersion: Int,
-        status: OChatOutboxCommand.Status,
+        status: AurotroneChatOutboxCommand.Status,
         retryCount: Int,
-        lastError: String?) async -> OChatOutboxUpdateResult
+        lastError: String?) async -> AurotroneChatOutboxUpdateResult
     {
         guard !self.isRetired else {
             self.hasRecoveredInterruptedSends = false
@@ -1290,7 +1290,7 @@ extension OChatSQLiteTranscriptCache {
 
     private nonisolated static func readCommands(
         _ db: Database,
-        gatewayID: String) throws -> [OChatOutboxCommand]
+        gatewayID: String) throws -> [AurotroneChatOutboxCommand]
     {
         let rows = try Row.fetchAll(
             db,
@@ -1337,7 +1337,7 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func command(
         from row: Row,
         in db: Database,
-        gatewayID: String) throws -> OChatOutboxCommand
+        gatewayID: String) throws -> AurotroneChatOutboxCommand
     {
         let id: String = row["client_uuid"]
         let attachmentRows = try Row.fetchAll(
@@ -1354,10 +1354,10 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func command(
         from row: Row,
         id: String,
-        attachmentRows: [Row]) throws -> OChatOutboxCommand
+        attachmentRows: [Row]) throws -> AurotroneChatOutboxCommand
     {
         let attachments = attachmentRows.map { attachmentRow in
-            OChatOutboxAttachment(
+            AurotroneChatOutboxAttachment(
                 type: attachmentRow["type"],
                 mimeType: attachmentRow["mime_type"],
                 fileName: attachmentRow["file_name"],
@@ -1365,17 +1365,17 @@ extension OChatSQLiteTranscriptCache {
                 durationSeconds: attachmentRow["duration_seconds"])
         }
         let statusRaw: String = row["status"]
-        guard let status = OChatOutboxCommand.Status(rawValue: statusRaw) else {
+        guard let status = AurotroneChatOutboxCommand.Status(rawValue: statusRaw) else {
             throw DatabaseError(message: "unknown outbox status")
         }
         let lastError: String = row["last_error"]
         let expectedSettingsJSON: String? = row["expected_settings_json"]
         let queueModeRaw: String? = row["queue_mode"]
-        let queueMode = queueModeRaw.flatMap(OChatQueueMode.init(rawValue:))
+        let queueMode = queueModeRaw.flatMap(AurotroneChatQueueMode.init(rawValue:))
         guard queueModeRaw == nil || queueMode != nil else {
             throw DatabaseError(message: "unknown outbox queue mode")
         }
-        return try OChatOutboxCommand(
+        return try AurotroneChatOutboxCommand(
             id: id,
             sessionKey: row["session_key"],
             deliverySessionKey: row["delivery_session_key"],
@@ -1403,7 +1403,7 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func ensureBranchScope(
         _ db: Database,
         gatewayID: String,
-        scope: OChatOutboxScope) throws
+        scope: AurotroneChatOutboxScope) throws
     {
         try db.execute(
             sql: """
@@ -1417,7 +1417,7 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func readBranchState(
         _ db: Database,
         gatewayID: String,
-        scope: OChatOutboxScope) throws -> OChatOutboxBranchState
+        scope: AurotroneChatOutboxScope) throws -> AurotroneChatOutboxBranchState
     {
         guard let row = try Row.fetchOne(
             db,
@@ -1428,7 +1428,7 @@ extension OChatSQLiteTranscriptCache {
             """,
             arguments: [gatewayID, scope.sessionKey, scope.agentID ?? ""])
         else { throw DatabaseError(message: "missing branch scope") }
-        return OChatOutboxBranchState(
+        return AurotroneChatOutboxBranchState(
             epoch: row["branch_epoch"],
             lastActiveLeafEntryID: row["last_active_leaf_id"],
             switchPendingSince: row["switch_pending_since"],
@@ -1443,7 +1443,7 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func unconfirmedCommandCount(
         _ db: Database,
         gatewayID: String,
-        scope: OChatOutboxScope,
+        scope: AurotroneChatOutboxScope,
         includingFailed: Bool = false) throws -> Int
     {
         let statuses = includingFailed
@@ -1462,7 +1462,7 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func expireBranchSwitchLeases(
         _ db: Database,
         gatewayID: String,
-        scope: OChatOutboxScope? = nil) throws -> [OChatOutboxScope]
+        scope: AurotroneChatOutboxScope? = nil) throws -> [AurotroneChatOutboxScope]
     {
         let cutoff = Date().timeIntervalSince1970 - 5 * 60
         let rows = try Row.fetchAll(
@@ -1477,14 +1477,14 @@ extension OChatSQLiteTranscriptCache {
             """,
             arguments: [gatewayID, cutoff, scope?.sessionKey, scope?.sessionKey, scope?.agentID ?? ""])
         return rows.map { row in
-            OChatOutboxScope(sessionKey: row["session_key"], agentID: row["agent_id"])
+            AurotroneChatOutboxScope(sessionKey: row["session_key"], agentID: row["agent_id"])
         }
     }
 
     private nonisolated static func writeBranchState(
         _ db: Database,
         gatewayID: String,
-        scope: OChatOutboxScope,
+        scope: AurotroneChatOutboxScope,
         epoch: Int,
         lastActiveLeafEntryID: String?,
         expectedRevision: Int? = nil) throws
@@ -1512,7 +1512,7 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func installConfirmedBranchChange(
         _ db: Database,
         gatewayID: String,
-        scope: OChatOutboxScope,
+        scope: AurotroneChatOutboxScope,
         previousEpoch: Int,
         activeLeafEntryID: String,
         lastError: String) throws
@@ -1531,7 +1531,7 @@ extension OChatSQLiteTranscriptCache {
     private nonisolated static func parkPendingCommands(
         _ db: Database,
         gatewayID: String,
-        scope: OChatOutboxScope,
+        scope: AurotroneChatOutboxScope,
         lastError: String,
         excludingEpoch: Int? = nil) throws
     {
@@ -1558,8 +1558,8 @@ extension OChatSQLiteTranscriptCache {
     }
 }
 
-extension OChatSQLiteTranscriptCache {
-    static func boundedSessions(_ sessions: [OChatSessionEntry]) -> [OChatSessionEntry] {
+extension AurotroneChatSQLiteTranscriptCache {
+    static func boundedSessions(_ sessions: [AurotroneChatSessionEntry]) -> [AurotroneChatSessionEntry] {
         guard sessions.count > self.maxCachedSessions else { return sessions }
         return Array(
             sessions
@@ -1568,15 +1568,15 @@ extension OChatSQLiteTranscriptCache {
     }
 
     private nonisolated static func sessionsOwnedBy(
-        _ sessions: [OChatSessionEntry],
-        agentID: String) -> [OChatSessionEntry]?
+        _ sessions: [AurotroneChatSessionEntry],
+        agentID: String) -> [AurotroneChatSessionEntry]?
     {
         guard !agentID.isEmpty else { return sessions }
-        var owned: [OChatSessionEntry] = []
+        var owned: [AurotroneChatSessionEntry] = []
         owned.reserveCapacity(sessions.count)
         for var session in sessions {
             let rowAgentID = self.normalizedAgentID(session.agentId)
-            let keyAgentID = self.normalizedAgentID(OChatSessionKey.agentID(from: session.key))
+            let keyAgentID = self.normalizedAgentID(AurotroneChatSessionKey.agentID(from: session.key))
             guard rowAgentID.isEmpty || rowAgentID == agentID,
                   keyAgentID.isEmpty || keyAgentID == agentID
             else { return nil }
@@ -1587,7 +1587,7 @@ extension OChatSQLiteTranscriptCache {
         return owned
     }
 
-    private static func attachmentByteCount(_ attachments: [OChatOutboxAttachment]) -> Int? {
+    private static func attachmentByteCount(_ attachments: [AurotroneChatOutboxAttachment]) -> Int? {
         var total = 0
         for attachment in attachments {
             let (next, overflow) = total.addingReportingOverflow(attachment.data.count)

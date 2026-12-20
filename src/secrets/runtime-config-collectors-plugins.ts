@@ -1,5 +1,5 @@
 import { resolveConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   collectPluginConfigContractMatches,
   resolvePluginConfigContractsById,
@@ -16,7 +16,7 @@ import {
 import { isRecord } from "./shared.js";
 
 export function collectPluginConfigAssignments(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   defaults: SecretDefaults | undefined;
   context: ResolverContext;
   loadablePluginOrigins?: ReadonlyMap<string, PluginOrigin>;

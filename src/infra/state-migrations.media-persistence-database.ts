@@ -9,9 +9,9 @@ import {
   canonicalizePersistedUserMessageMedia,
   hasMeaningfulRetiredMediaCarrier,
 } from "../media/media-facts.js";
-import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../state/o-agent-db-lease.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../state/o-agent-db.js";
+import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../state/aurotrone-agent-db-lease.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { prepareTrajectoryPayload, trajectoryEventJsonSql } from "../trajectory/runtime-payload.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import {
@@ -29,7 +29,7 @@ const MEDIA_MIGRATION_ROW_BATCH_SIZE = 64;
 const MEDIA_MIGRATION_BATCH_BYTES = 4 * 1024 * 1024;
 
 type MediaMigrationDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   | "session_windows"
   | "trajectory_runtime_events"
   | "transcript_events"
@@ -170,7 +170,7 @@ function readTranscriptSessionKeys(
 export function scanTranscriptRows(params: {
   database: DatabaseSync;
   pathname: string;
-  writer: OAgentDatabase;
+  writer: AurotroneAgentDatabase;
   legacyTextStorage: boolean;
   onChangedSession?: (sessionId: string) => void;
 }): number {

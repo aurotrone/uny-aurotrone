@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatHistorySessionRowTests {
@@ -10,15 +10,15 @@ struct ChatHistorySessionRowTests {
         try JSONDecoder().decode(T.self, from: Data(json.utf8))
     }
 
-    private func history() throws -> OChatHistoryPayload {
+    private func history() throws -> AurotroneChatHistoryPayload {
         try self.decode("""
         {"sessionKey":"\(self.key)","messages":[],"sessionInfo":{"key":"\(self.key)","label":"Field recording plan",
         "spawnedCwd":"/projects/Fieldnotes","updatedAt":5,"hasActiveRun":false}}
         """)
     }
 
-    private func model() throws -> OChatViewModel {
-        let viewModel = OChatViewModel(
+    private func model() throws -> AurotroneChatViewModel {
+        let viewModel = AurotroneChatViewModel(
             sessionKey: self.key,
             transport: TestChatTransport(historyResponses: [], sessionsResponses: []))
         // The capped roster holds newer chats only.

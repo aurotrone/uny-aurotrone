@@ -7,7 +7,7 @@ import {
 } from "../../infra/fs-safe.js";
 import { prepareSkillLibrarySelection } from "../../skills/library/selection.js";
 import type { SkillSnapshot } from "../../skills/types.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { resolveSandboxSkillRuntimeInputs } from "../embedded-agent-runner/sandbox-skills.js";
 import { MAX_SKILL_INSTRUCTION_BYTES, type InstalledSkill } from "../installed-skill-catalog.js";
 import { prepareInstalledSkillCatalog } from "../installed-skill-runtime.js";
@@ -18,7 +18,7 @@ export async function prepareHostSkillLibraryResources(
   selections: readonly SkillLibrarySelection[],
   assertActive: () => void,
 ) {
-  const context = captureOStateReadWorkerContext();
+  const context = captureAurotroneStateReadWorkerContext();
   const entries = cloneHostSnapshot(
     await prepareSkillLibrarySelection(selections, { env: context.environment }, assertActive),
   );

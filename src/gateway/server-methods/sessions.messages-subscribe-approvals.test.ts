@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import type { SessionApprovalReplay } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { sessionSubscriptionHandlers } from "./sessions-subscriptions.js";
@@ -25,7 +25,7 @@ function approvalReplay(sessionKey = "agent:main:child"): SessionApprovalReplay 
 function createContext(
   params: {
     replay?: SessionApprovalReplay;
-    config?: OConfig;
+    config?: AurotroneConfig;
     client?: GatewayClient;
   } = {},
 ) {

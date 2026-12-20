@@ -6,16 +6,16 @@ import { backup, DatabaseSync } from "node:sqlite";
 import {
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetFileLockStateForTest } from "o/plugin-sdk/file-lock";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetFileLockStateForTest } from "aurotrone/plugin-sdk/file-lock";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getMatrixRuntime, setMatrixRuntime } from "../../runtime.js";
 import { installMatrixTestRuntime } from "../../test-runtime.js";
@@ -34,8 +34,8 @@ import {
 } from "./idb-persistence.test-helpers.js";
 import { LogService } from "./logger.js";
 
-const DATABASE_PREFIX = "o-matrix-persistence-test";
-const OTHER_DATABASE_PREFIX = "o-matrix-persistence-other-test";
+const DATABASE_PREFIX = "aurotrone-matrix-persistence-test";
+const OTHER_DATABASE_PREFIX = "aurotrone-matrix-persistence-other-test";
 const cryptoDatabaseName = `${DATABASE_PREFIX}::matrix-sdk-crypto`;
 const otherCryptoDatabaseName = `${OTHER_DATABASE_PREFIX}::matrix-sdk-crypto`;
 
@@ -74,7 +74,7 @@ describe("Matrix IndexedDB persistence", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     await clearTestIndexedDbState();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetFileLockStateForTest();
     resetPluginStateStoreForTests();
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -263,8 +263,8 @@ describe("Matrix IndexedDB persistence", () => {
     if (!laterChunk) {
       throw new Error("expected snapshot chunk 11");
     }
-    await closeOStateDatabaseAsync();
-    const source = openOStateDatabase({
+    await closeAurotroneStateDatabaseAsync();
+    const source = openAurotroneStateDatabase({
       env: openMatrixIdbSnapshotStoreOptions(tmpDir).env,
     });
     if (!(source.db instanceof DatabaseSync)) {
@@ -272,9 +272,9 @@ describe("Matrix IndexedDB persistence", () => {
     }
     const corruptRoot = path.join(tmpDir, "corrupt-startup");
     fs.mkdirSync(path.join(corruptRoot, "state"), { recursive: true });
-    await backup(source.db, path.join(corruptRoot, "state", "o.sqlite"));
-    await closeOStateDatabaseAsync();
-    const corrupt = openOStateDatabase({
+    await backup(source.db, path.join(corruptRoot, "state", "aurotrone.sqlite"));
+    await closeAurotroneStateDatabaseAsync();
+    const corrupt = openAurotroneStateDatabase({
       env: openMatrixIdbSnapshotStoreOptions(corruptRoot).env,
     });
     expect(
@@ -282,7 +282,7 @@ describe("Matrix IndexedDB persistence", () => {
         .prepare("UPDATE plugin_state_entries SET value_json = ? WHERE entry_key = ?")
         .run("invalid JSON", laterChunk.key).changes,
     ).toBe(1);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(readMatrixIdbSnapshotJson(corruptRoot)).rejects.toMatchObject({
       code: "PLUGIN_STATE_CORRUPT",
     });

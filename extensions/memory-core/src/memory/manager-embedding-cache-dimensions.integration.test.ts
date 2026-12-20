@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import {
   decodeMemoryEmbedding,
   encodeMemoryEmbedding,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { expect, it } from "vitest";
 import { withEmbeddingHttpFixture } from "./embedding-http.test-support.js";
 import { keepPublishedCacheDuplicates } from "./manager-cache-retention.test-support.js";

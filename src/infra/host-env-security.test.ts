@@ -58,7 +58,7 @@ describe("sanitizeHostExecEnv", () => {
     const serviceEnv = {
       AUROTRONE_SERVICE_KIND: "gateway",
       AUROTRONE_SERVICE_MARKER: "aurotrone",
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.custom",
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.custom",
       AUROTRONE_SYSTEMD_UNIT: "custom-gateway.service",
       AUROTRONE_WINDOWS_TASK_NAME: "Custom Gateway",
       AUROTRONE_GATEWAY_SERVICE_PID: "12345",
@@ -73,7 +73,7 @@ describe("sanitizeHostExecEnv", () => {
       OK: "1",
     };
     try {
-      setGatewayCredentialEnvKeys("test", ["o_hook_token"]);
+      setGatewayCredentialEnvKeys("test", ["aurotrone_hook_token"]);
       expectEnv(baseEnv, { PATH: "/usr/bin:/bin", OK: "1" });
       expect(
         sanitizeHostExecEnv({ baseEnv, overrides: { AUROTRONE_HOOK_TOKEN: "requested" } })
@@ -164,7 +164,7 @@ async function withGitWorkspace(run: (fixture: GitFixture) => Promise<void>) {
   }
   const git = (args: string[], env?: NodeJS.ProcessEnv) =>
     runGitCommandExitCode(gitPath, args, env);
-  await withTestDir({ prefix: "o-git-protocol-" }, (root) => run({ git, root }));
+  await withTestDir({ prefix: "aurotrone-git-protocol-" }, (root) => run({ git, root }));
 }
 
 async function withGitRepo(run: (fixture: GitFixture & { repoDir: string }) => Promise<void>) {
@@ -245,7 +245,7 @@ describe("perl env exploit regression", () => {
     if (!perlPath) {
       return;
     }
-    await withTestDir({ prefix: "o-perllib-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-perllib-" }, async (root) => {
       fs.mkdirSync(path.join(root, "vendor"));
       fs.writeFileSync(
         path.join(root, "vendor", "strict.pm"),
@@ -394,11 +394,11 @@ it("keeps generated macOS host env policy in sync with shared JSON policy", () =
   const policy = loadHostEnvSecurityPolicy(rawPolicy);
   const generatedSource = readRepoFile(
     repoRoot,
-    "apps/macos/Sources/O/HostEnvSecurityPolicy.generated.swift",
+    "apps/macos/Sources/Aurotrone/HostEnvSecurityPolicy.generated.swift",
   );
   const sanitizerSource = readRepoFile(
     repoRoot,
-    "apps/macos/Sources/O/HostEnvSanitizer.swift",
+    "apps/macos/Sources/Aurotrone/HostEnvSanitizer.swift",
   );
 
   const fields = [

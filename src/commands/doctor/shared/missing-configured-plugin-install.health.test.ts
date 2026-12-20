@@ -2,7 +2,7 @@ import "./missing-configured-plugin-install.suite.test-support.js";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import { channelPluginEntry } from "./missing-configured-plugin-install.test-helpers.js";
 
 const { mocks, testEnv, tempDirs, setupPluginInstallSuite } =
@@ -13,7 +13,7 @@ const {
   detectConfiguredPluginInstallHealthIssues,
 } = await import("./missing-configured-plugin-install.js");
 
-async function detect(cfg: OConfig, env = testEnv) {
+async function detect(cfg: AurotroneConfig, env = testEnv) {
   const issues = await detectConfiguredPluginInstallHealthIssues({ cfg, env });
   for (const mock of [
     mocks.installPluginFromAuroHub,
@@ -51,7 +51,7 @@ describe("configured plugin install health findings", () => {
               trustedSourceLinkedOfficialInstall: true,
             },
       ]);
-      const cfg: OConfig = deferred
+      const cfg: AurotroneConfig = deferred
         ? {
             plugins: { entries: { [pluginId]: { enabled: true } } },
             channels: { discord: { enabled: true } },
@@ -102,7 +102,7 @@ describe("configured plugin install health findings", () => {
   ] as const)(
     "preserves empty-project identity: %s %s",
     async (source, spec, resolvedSpec, installSpec, command) => {
-      const installPath = tempDirs.make("o-doctor-empty-plugin-");
+      const installPath = tempDirs.make("aurotrone-doctor-empty-plugin-");
       mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({
         demo: {
           source,

@@ -1,7 +1,7 @@
 import { readConfigFileSnapshot } from "../config/config.js";
 import { redactConfigSnapshot } from "../config/redact-snapshot.js";
 import { getRuntimeConfigAppliedHash, hashRuntimeConfigValue } from "../config/runtime-snapshot.js";
-import type { ConfigFileSnapshot } from "../config/types.o.js";
+import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
 import { getActivePluginRegistryVersion } from "../plugins/runtime.js";
 import { projectPublicConfig } from "./config-public-projection.js";
 import type { GatewayHotReloadStatus } from "./config-reload-status.types.js";

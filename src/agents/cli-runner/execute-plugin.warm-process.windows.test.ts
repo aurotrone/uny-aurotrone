@@ -2,10 +2,10 @@ import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CliBackendPlugin } from "../../plugins/cli-backend.types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getCliLiveSessionGeneration, restartCliLiveSession } from "./cli-live-session-registry.js";
 import { executePluginOwnedProcess } from "./execute-plugin.js";
 import { closePluginTestAdmissions, createExecution } from "./execute-plugin.test-support.js";
@@ -33,7 +33,7 @@ type Observation = { pid: number; parentPid: number; count: number };
 it.runIf(process.platform === "win32")(
   "retains the native Windows CLI process after successful turn cleanup",
   async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { buildAnthropicCliBackend } = await loadBundledPluginFacade<{
         buildAnthropicCliBackend: () => CliBackendPlugin;
       }>({ pluginId: "anthropic", artifactBasename: "api.js" });
@@ -41,7 +41,7 @@ it.runIf(process.platform === "win32")(
       const root = state.workspaceDir;
       const peerPath = path.join(root, "warm-process-peer.mjs");
       await writeFile(peerPath, PEER);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { cliLiveSessionMinFreeMiB: 0 } },
       };
       const env: Record<string, string> = {

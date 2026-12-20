@@ -5,9 +5,9 @@ import { resolveMediaList, resolveReferencedReplyMediaList } from "./message-med
 
 const saveRemoteMediaMock = vi.fn();
 
-vi.mock("o/plugin-sdk/media-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/media-runtime")>(
-    "o/plugin-sdk/media-runtime",
+vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-runtime")>(
+    "aurotrone/plugin-sdk/media-runtime",
   );
   return {
     ...actual,

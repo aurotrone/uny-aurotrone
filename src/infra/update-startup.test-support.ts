@@ -39,9 +39,9 @@ vi.mock("../model-catalog/remote-refresh.js", async (original) => ({
   refreshRemoteModelCatalog: refreshRemoteModelCatalogMock,
 }));
 
-vi.mock("./o-root.js", async (original) => ({
-  ...(await original<typeof import("./o-root.js")>()),
-  resolveOPackageRoot: vi.fn(),
+vi.mock("./aurotrone-root.js", async (original) => ({
+  ...(await original<typeof import("./aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: vi.fn(),
 }));
 
 vi.mock("./restart.js", async () => ({

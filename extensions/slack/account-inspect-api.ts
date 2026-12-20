@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { inspectSlackAccount } from "./src/account-inspect.js";
 
-export function inspectSlackReadOnlyAccount(cfg: OConfig, accountId?: string | null) {
+export function inspectSlackReadOnlyAccount(cfg: AurotroneConfig, accountId?: string | null) {
   return inspectSlackAccount({ cfg, accountId });
 }

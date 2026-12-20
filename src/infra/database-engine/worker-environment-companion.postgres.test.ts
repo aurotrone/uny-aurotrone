@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createWorkerEnvironmentStore } from "../../gateway/worker-environments/store.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import * as operationAdmission from "../sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../sqlite-worker-owner-probe.test-support.js";
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
@@ -10,7 +10,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL worker environment companion 
   useMixedAgentPair("postgres", "postgres");
 
   it("rolls back refused first-use schema preparation and retries through the worker", async () => {
-    const database = admit(() => openOStateDatabase());
+    const database = admit(() => openAurotroneStateDatabase());
     const relation = () =>
       admit(() =>
         database.db

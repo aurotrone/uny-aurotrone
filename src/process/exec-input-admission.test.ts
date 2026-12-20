@@ -21,7 +21,7 @@ describe("child input admission", () => {
   it.for(["retired", "cancelled", "exited"] as const)(
     "withholds input and joins preparation when its child is %s",
     async (kind, { signal }) => {
-      const effect = path.join(tempDirs.make("o-prepared-input-"), "effect");
+      const effect = path.join(tempDirs.make("aurotrone-prepared-input-"), "effect");
       const entered = createDeferred();
       const resume = createDeferred();
       const abort = new AbortController();
@@ -236,7 +236,7 @@ describe("child input admission", () => {
   it.skipIf(process.platform === "win32")(
     "withholds EOF from a rejected child until its process exits",
     async ({ signal }) => {
-      const dir = tempDirs.make("o-exec-input-admission-");
+      const dir = tempDirs.make("aurotrone-exec-input-admission-");
       const effect = path.join(dir, "effect");
       const argv = [
         process.execPath,

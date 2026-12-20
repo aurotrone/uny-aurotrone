@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { resolveEmbeddedRuntimeModelPolicy } from "./embedded-agent-runner/run/setup.js";
@@ -25,7 +25,7 @@ const modelProvider = (fields: Partial<ModelProviderConfig> = {}): ModelProvider
 });
 
 it("keeps credential-only providers out of static catalog preparation", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     models: {
       providers: {
         inline: modelProvider({ apiKey: "fixture-key" }),
@@ -40,7 +40,7 @@ it("keeps credential-only providers out of static catalog preparation", () => {
 });
 
 it("prepares scoped refs and literal selections without changing config or Decision identity", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         model: "fixture/model",
@@ -90,7 +90,7 @@ it("prepares scoped refs and literal selections without changing config or Decis
 describe("configured catalog authority", () => {
   function captureRegistry(
     registry: ModelRegistry,
-    config: OConfig,
+    config: AurotroneConfig,
     pluginMetadataSnapshot: PluginMetadataSnapshot,
   ) {
     return prepareCapturedRuntimeFacts({
@@ -114,7 +114,7 @@ describe("configured catalog authority", () => {
           },
         ],
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models: {
           mode,
           providers: {
@@ -185,7 +185,7 @@ describe("configured catalog authority", () => {
   function budget(
     entries: ModelCatalogEntry[] = [discovered],
     staticEntry: ModelCatalogEntry = fallback,
-    config: OConfig = {},
+    config: AurotroneConfig = {},
   ) {
     const publication = prepareModelCatalogPublication(
       {
@@ -234,7 +234,7 @@ describe("configured catalog authority", () => {
   });
   it("preserves explicit authored prompt and native-window caps", () => {
     for (const limits of [{ contextTokens: 64_000 }, { contextWindow: 64_000 }]) {
-      const config: OConfig = providerConfig("fixture", {
+      const config: AurotroneConfig = providerConfig("fixture", {
         baseUrl: discovered.baseUrl,
         models: [
           modelDefinition("new-model", {
@@ -313,7 +313,7 @@ describe("configured catalog authority", () => {
         },
       ],
     });
-    const config: OConfig = providerConfig("fixture", {
+    const config: AurotroneConfig = providerConfig("fixture", {
       api: "openai-responses",
       baseUrl: "https://catalog.fixture.invalid/v1",
       models: [

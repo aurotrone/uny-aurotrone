@@ -11,7 +11,7 @@ import {
   normalizeAgentModelSelectionForConfig,
   toAgentModelListLike,
 } from "./model-input.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const MEDIA_MODEL_KEYS = ["image", "video", "music"] as const;
 
@@ -203,21 +203,21 @@ function normalizeProviderCatalogs(
 }
 
 export function normalizeSubmittedConfigModelRefs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   modelIdNormalizationPolicies?: ModelIdNormalizationPolicySource,
   options: { normalizeProviderCatalogs?: boolean } = {},
-): OConfig {
+): AurotroneConfig {
   let next = cfg;
   const agents = normalizeAgentScopes(cfg.agents);
   if (agents !== cfg.agents) {
-    next = { ...next, agents: agents as OConfig["agents"] };
+    next = { ...next, agents: agents as AurotroneConfig["agents"] };
   }
   const models =
     options.normalizeProviderCatalogs === false
       ? cfg.models
       : normalizeProviderCatalogs(cfg.models, modelIdNormalizationPolicies);
   if (models !== cfg.models) {
-    next = { ...next, models: models as OConfig["models"] };
+    next = { ...next, models: models as AurotroneConfig["models"] };
   }
   return next;
 }

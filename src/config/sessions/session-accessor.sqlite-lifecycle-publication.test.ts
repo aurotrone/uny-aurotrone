@@ -7,10 +7,10 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import * as admission from "../../infra/sqlite-database-admission.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { retainCachedOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-scope.js";
-import * as agentDb from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { retainCachedAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import * as agentDb from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 import { planSessionStateDeleteIfUnreferenced } from "./session-accessor.sqlite-delete-snapshot.js";
@@ -62,7 +62,7 @@ const transcript = [
 function setup(name: string) {
   const stateDir = tempDirs.make(`session-${name}-`);
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  const database = agentDb.openOAgentDatabase({ agentId: "main" });
+  const database = agentDb.openAurotroneAgentDatabase({ agentId: "main" });
   return {
     stateDir,
     database,
@@ -71,7 +71,7 @@ function setup(name: string) {
 }
 
 function committedCache(
-  database: Pick<ReturnType<typeof agentDb.openOAgentDatabase>, "db">,
+  database: Pick<ReturnType<typeof agentDb.openAurotroneAgentDatabase>, "db">,
 ) {
   return readCommittedSessionEntryCache(requireNativeSqliteDatabase(database.db));
 }
@@ -84,8 +84,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   failures.publication = undefined;
-  await agentDb.closeOAgentDatabasesAsync();
-  closeOStateDatabaseForTest();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
 });
@@ -266,11 +266,11 @@ it("publishes confirmed removals before identity and row observers without archi
   await replaceTranscriptEvents(scope, transcript);
 
   const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" });
-  const database = agentDb.openOAgentDatabase({ agentId: "main", path: target.path });
-  const identity = readOAgentDatabaseIdentity(database).identity;
+  const database = agentDb.openAurotroneAgentDatabase({ agentId: "main", path: target.path });
+  const identity = readAurotroneAgentDatabaseIdentity(database).identity;
   const entry = loadSessionEntry(scope);
   assert(typeof identity === "string" && entry, "Expected a persisted lifecycle removal fixture");
-  const reader = retainCachedOAgentDatabaseReadOnly({ agentId: "main", path: target.path });
+  const reader = retainCachedAurotroneAgentDatabaseReadOnly({ agentId: "main", path: target.path });
   assert(reader.found, "Expected a retained lifecycle reader");
   const sharingEntry = cache.projectSessionSharingEntry(entry);
   const factScope = { databaseIdentity: `file:${identity}`, sessionKey: scope.sessionKey };

@@ -20,12 +20,12 @@ import { closePostgresPool } from "../../infra/postgres-sync/pool.js";
 import { refreshCostUsageCacheForAgent } from "../../infra/session-cost-usage-aggregation.js";
 import { USAGE_COST_ROLLUP_SCOPE } from "../../infra/session-cost-usage-rollup-codec.js";
 import { loadSessionCostSummariesFromCache } from "../../infra/session-cost-usage.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { usageMessage } from "./usage.test-support.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 it.skipIf(!connection)(
@@ -49,7 +49,7 @@ it.skipIf(!connection)(
         }),
         postgres: { connection: databaseUrl.href, schemaPrefix: prefix },
       });
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prepareProfileCatalog: false },
         async (state) => {
           try {
@@ -106,7 +106,7 @@ it.skipIf(!connection)(
 
             await refresh();
             const facts = getPostgresPhysicalFactsForPath(
-              resolveOAgentSqlitePath({ agentId }),
+              resolveAurotroneAgentSqlitePath({ agentId }),
             );
             assert(facts, "Expected the admitted PostgreSQL agent database");
             const namespace = `"${facts.namespace.replaceAll('"', '""')}"`;

@@ -11,7 +11,7 @@ import {
   resolveInlineCommandMatch,
 } from "../infra/shell-inline-command.js";
 import { POSIX_SHELLS_WITH_PLUS_OPTIONS } from "../infra/shell-wrapper-resolution.js";
-import type { OPluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
+import type { AurotronePluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
 import type { NodeWorkerWorkspaceRetainInput } from "../worker/node-workspace-retain-protocol.js";
 import type { NodeWorkerPreparedWorkspaceRow } from "./node-worker-prepared-workspace-store.js";
 
@@ -372,6 +372,6 @@ export function buildNodeWorkerWorkspaceRetainSnapshot(input: NodeWorkerWorkspac
   };
 }
 
-export type NodeWorkerWorkspaceAcquisition = OPluginNodeWorkspaceLease & {
+export type NodeWorkerWorkspaceAcquisition = AurotronePluginNodeWorkspaceLease & {
   assertCurrent?: () => void;
 };

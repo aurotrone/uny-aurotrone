@@ -1,6 +1,6 @@
 import type { ExpressionBuilder } from "kysely";
 import { readConfigMachineStateRowInDatabase } from "../state/config-machine-state-row.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { GATEWAY_CRASH_STATE_KEY, type GatewayCrashState } from "./gateway-crash.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";

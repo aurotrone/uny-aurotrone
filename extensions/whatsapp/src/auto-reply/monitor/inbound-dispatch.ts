@@ -1,4 +1,4 @@
-import type { StatusReactionController } from "o/plugin-sdk/channel-feedback";
+import type { StatusReactionController } from "aurotrone/plugin-sdk/channel-feedback";
 import {
   type buildChannelInboundEventContext,
   type BuildChannelInboundEventContextParams,
@@ -10,18 +10,18 @@ import {
   type ChannelInboundTurnPlan,
   toInboundMediaFactsWithMetadata,
   hasVisibleInboundReplyDispatch,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   listMessageReceiptPlatformIds,
   resolveChannelMessageSourceReplyDeliveryMode,
   resolveChannelStreamingBlockEnabled,
-} from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import { buildInboundHistoryFromEntries } from "o/plugin-sdk/reply-history";
-import { copyReplyPayloadMetadata } from "o/plugin-sdk/reply-payload";
-import type { FinalizedMsgContext, ReplyDispatchKind } from "o/plugin-sdk/reply-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import { buildInboundHistoryFromEntries } from "aurotrone/plugin-sdk/reply-history";
+import { copyReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload";
+import type { FinalizedMsgContext, ReplyDispatchKind } from "aurotrone/plugin-sdk/reply-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   type WhatsAppReplyContext,
   getMentionIdentities,

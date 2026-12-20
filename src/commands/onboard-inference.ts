@@ -13,7 +13,7 @@ import {
 } from "../agents/model-selection.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveOsHomeDir } from "../infra/home-dir.js";
 import { probeLocalCommand, type LocalCommandProbe } from "../system-agent/probes.js";
@@ -61,7 +61,7 @@ async function probeCodexCommand(): Promise<LocalCommandProbe> {
 }
 export function resolveConfiguredModelCandidate(
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentId?: string;
   } = {},
 ): InferenceBackendCandidate | undefined {
@@ -101,7 +101,7 @@ export function resolveConfiguredModelCandidate(
 
 export async function detectInferenceBackends(
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentId?: string;
   } = {},
 ): Promise<InferenceBackendCandidate[]> {

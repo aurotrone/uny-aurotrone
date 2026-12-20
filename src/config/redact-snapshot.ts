@@ -18,7 +18,7 @@ import {
 } from "./redact-snapshot.raw.js";
 import { isSecretRefShape } from "./redact-snapshot.secret-ref.js";
 import { isSensitiveConfigPath } from "./sensitive-paths.js";
-import type { ConfigFileSnapshot } from "./types.o.js";
+import type { ConfigFileSnapshot } from "./types.aurotrone.js";
 
 const log = createSubsystemLogger("config/redaction");
 const ENV_VAR_PLACEHOLDER_PATTERN = /^\$\{[^}]*\}$/;

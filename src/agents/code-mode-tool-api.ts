@@ -161,7 +161,7 @@ function createVariantDeclarations(params: {
     declarations.push(declaration);
     return true;
   };
-  const prefix = `__O_${callableName}_`;
+  const prefix = `__Aurotrone_${callableName}_`;
   const inputName = `${prefix}Input`;
   if (!append(`type ${inputName} = ${input};`, input.length)) {
     return undefined;

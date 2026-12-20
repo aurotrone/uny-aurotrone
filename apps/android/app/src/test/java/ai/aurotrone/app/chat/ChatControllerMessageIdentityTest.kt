@@ -1,8 +1,8 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.ui.chat.ChatTimelineItem
-import ai.o.app.ui.chat.buildTimeline
-import ai.o.app.ui.chat.prepareChatHistory
+import ai.aurotrone.app.ui.chat.ChatTimelineItem
+import ai.aurotrone.app.ui.chat.buildTimeline
+import ai.aurotrone.app.ui.chat.prepareChatHistory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -47,7 +47,7 @@ class ChatControllerMessageIdentityTest {
 
       fun completedHistory(entryId: String) =
         """{"sessionInfo":{"key":"$key","status":"done","endedAt":1000},
-           "messages":[{"role":"assistant","content":"Done","timestamp":1000,"__o":{"id":"$entryId"}}]}"""
+           "messages":[{"role":"assistant","content":"Done","timestamp":1000,"__aurotrone":{"id":"$entryId"}}]}"""
       var history = """{"messages":[],"inFlightRun":{"runId":"run-1"}}"""
       val controller = createScriptedChatController { respond("chat.history") { history } }
       controller.switchSession(key)
@@ -181,10 +181,10 @@ class ChatControllerMessageIdentityTest {
           requestGateway = { method, _ ->
             if (method == "chat.history") {
               """{"messages":[
-            {"role":"assistant","content":"first","__o":{"turnBoundary":true}},
-            {"role":"assistant","content":"second","__o":{"turnBoundary":false}},
-            {"role":"assistant","content":"third","__o":{"turnBoundary":"true"}},
-            {"role":"assistant","content":"fourth","__o":{"turnBoundary":null}},
+            {"role":"assistant","content":"first","__aurotrone":{"turnBoundary":true}},
+            {"role":"assistant","content":"second","__aurotrone":{"turnBoundary":false}},
+            {"role":"assistant","content":"third","__aurotrone":{"turnBoundary":"true"}},
+            {"role":"assistant","content":"fourth","__aurotrone":{"turnBoundary":null}},
             {"role":"assistant","content":"legacy"}
           ]}"""
             } else {
@@ -236,15 +236,15 @@ class ChatControllerMessageIdentityTest {
               """
               {
                 "messages": [
-                  { "role": "user", "content": "hello", "senderLabel": "  Alex (Slack)  ", "idempotencyKey": "fallback:user", "__o": { "runId": " canonical:user ", "steerTargetRunId": " active-run " } },
+                  { "role": "user", "content": "hello", "senderLabel": "  Alex (Slack)  ", "idempotencyKey": "fallback:user", "__aurotrone": { "runId": " canonical:user ", "steerTargetRunId": " active-run " } },
                   { "role": "user", "content": "numeric sender", "senderLabel": 42, "idempotencyKey": " fallback:user " },
-                  { "role": "user", "content": "boolean sender", "senderLabel": true, "runId": 42, "__o": { "steerTargetRunId": true } },
+                  { "role": "user", "content": "boolean sender", "senderLabel": true, "runId": 42, "__aurotrone": { "steerTargetRunId": true } },
                   { "role": "user", "content": "blank sender", "senderLabel": "  " },
                   { "role": "user", "content": "null sender", "senderLabel": null },
-                  { "role": "toolResult", "__o": { "id": "tool-result" }, "tool_use_id": "call-1", "toolName": "read", "content": "bounded tool output" },
+                  { "role": "toolResult", "__aurotrone": { "id": "tool-result" }, "tool_use_id": "call-1", "toolName": "read", "content": "bounded tool output" },
                   { "role": "internal", "text": "private reasoning" },
                   { "role": "custom", "content": "visible plugin notice" },
-                  { "role": "Assistant", "__o": { "id": "answer" }, "content": "reply", "senderLabel": "Spoofed sender" }
+                  { "role": "Assistant", "__aurotrone": { "id": "answer" }, "content": "reply", "senderLabel": "Spoofed sender" }
                 ],
                 "activity": [
                   { "messageId": "tool-result", "items": [] },
@@ -368,7 +368,7 @@ class ChatControllerMessageIdentityTest {
                   {
                     "role": "system",
                     "content": "Compaction",
-                    "__o": {
+                    "__aurotrone": {
                       "kind": "compaction",
                       "id": "checkpoint-1",
                       "tokensBefore": 900000.5,
@@ -424,11 +424,11 @@ class ChatControllerMessageIdentityTest {
                 "messages": [
                   {
                     "role": "custom",
-                    "customType": "o.project-move",
+                    "customType": "aurotrone.project-move",
                     "display": true,
                     "content": "Moved to the Billing project",
                     "details": { "projectName": "Billing" },
-                    "__o": { "id": "move-1" }
+                    "__aurotrone": { "id": "move-1" }
                   }
                 ]
               }
@@ -472,7 +472,7 @@ class ChatControllerMessageIdentityTest {
                   {
                     "role": "assistant",
                     "content": "delivery copy",
-                    "oDeliveryMirror": {"kind": "channel-final"},
+                    "aurotroneDeliveryMirror": {"kind": "channel-final"},
                     "usage": {"input": 0, "output": 0}
                   }
                 ]

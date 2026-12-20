@@ -40,7 +40,7 @@ struct ChatMarkdownRenderer: View {
         }
 
         var bodyScale: CGFloat {
-            self.usesTranscriptSize ? OChatTypography.transcriptBodySize / OChatTypography.bodySize : 1
+            self.usesTranscriptSize ? AurotroneChatTypography.transcriptBodySize / AurotroneChatTypography.bodySize : 1
         }
 
         var headingStyle: HeadingStyle {
@@ -49,30 +49,30 @@ struct ChatMarkdownRenderer: View {
 
         var proseFont: Font {
             if self.usesTranscriptSize {
-                let font = OChatTypography.transcriptBody
+                let font = AurotroneChatTypography.transcriptBody
                 return self == .thinking ? font.italic() : font
             }
-            return self == .thinking ? OChatTypography.callout.italic() : OChatTypography.body
+            return self == .thinking ? AurotroneChatTypography.callout.italic() : AurotroneChatTypography.body
         }
 
         var inlineMath: InlineMathTypography {
             if self.usesTranscriptSize {
-                return .init(size: OChatTypography.transcriptBodySize, relativeTo: .body)
+                return .init(size: AurotroneChatTypography.transcriptBodySize, relativeTo: .body)
             }
             return self == .thinking ? .callout : .body
         }
 
         func headingFont(level: Int) -> Font {
             switch self.headingStyle {
-            case .hierarchy: OChatTypography.heading(level: level, transcript: self.usesTranscriptSize)
+            case .hierarchy: AurotroneChatTypography.heading(level: level, transcript: self.usesTranscriptSize)
             case .prose: self.proseFont
             }
         }
 
         /// Point size of the prose at the default text size.
         var proseSize: CGFloat {
-            if self.usesTranscriptSize { return OChatTypography.transcriptBodySize }
-            return self == .thinking ? 16 : OChatTypography.bodySize
+            if self.usesTranscriptSize { return AurotroneChatTypography.transcriptBodySize }
+            return self == .thinking ? 16 : AurotroneChatTypography.bodySize
         }
 
         /// Faces for code and strong emphasis inside this text, or inside one of its headings.
@@ -80,7 +80,7 @@ struct ChatMarkdownRenderer: View {
         func inlineFonts(base: Font, ink: Color? = nil, headingLevel: Int? = nil) -> ChatMarkdownInlineFonts? {
             #if os(iOS)
             if let headingLevel, self.headingStyle == .hierarchy {
-                let spec = OChatTypography.headingSpec(level: headingLevel, transcript: self.usesTranscriptSize)
+                let spec = AurotroneChatTypography.headingSpec(level: headingLevel, transcript: self.usesTranscriptSize)
                 // A heading is already at its weight; strong text inside it stays level.
                 return ChatMarkdownInlineFonts(
                     base: base, size: spec.size, relativeTo: spec.relativeTo, isHeading: true, ink: ink)
@@ -94,7 +94,7 @@ struct ChatMarkdownRenderer: View {
     }
 
     struct InlineMathTypography: Equatable {
-        static let body = Self(size: OChatTypography.bodySize, relativeTo: .body)
+        static let body = Self(size: AurotroneChatTypography.bodySize, relativeTo: .body)
         static let callout = Self(size: 16, relativeTo: .callout)
 
         let size: CGFloat
@@ -124,9 +124,9 @@ struct ChatMarkdownRenderer: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var parentOpenURL
     #if os(iOS)
-    @Environment(\.AurotroneChatPullRequestLink) private var pullRequestLink
+    @Environment(\.openAuroChatPullRequestLink) private var pullRequestLink
     #endif
-    @Environment(\.AurotroneToastPresenter) private var toastPresenter
+    @Environment(\.openAuroToastPresenter) private var toastPresenter
     /// macOS only: the iPhone confirms through its toast instead.
     @State private var copiedFilePath: String?
 
@@ -183,13 +183,13 @@ struct ChatMarkdownRenderer: View {
             relativeTo: inlineMath.relativeTo)
     }
 
-    @Environment(\.AurotroneChatMarkdownFileLinks) private var fileLinksEnabled
-    @Environment(\.AurotroneChatMarkdownFileLabels) private var inheritedFileLabels
-    @Environment(\.AurotroneChatMarkdownQuoteInk) private var quoteInk
+    @Environment(\.openAuroChatMarkdownFileLinks) private var fileLinksEnabled
+    @Environment(\.openAuroChatMarkdownFileLabels) private var inheritedFileLabels
+    @Environment(\.openAuroChatMarkdownQuoteInk) private var quoteInk
     #if os(iOS)
-    @Environment(\.AurotroneChatColumn) private var column
-    @Environment(\.AurotroneReadingPosition) private var readingPosition
-    @Environment(\.AurotroneReadingAnswerRun) private var readingAnswerRun
+    @Environment(\.openAuroChatColumn) private var column
+    @Environment(\.openAuroReadingPosition) private var readingPosition
+    @Environment(\.openAuroReadingAnswerRun) private var readingAnswerRun
     #endif
 
     /// Block position distinguishes repeated prefixes; the prefix tolerates live/final whitespace changes.
@@ -253,7 +253,7 @@ struct ChatMarkdownRenderer: View {
                     #endif
             }
         }
-        .environment(\.AurotroneChatMarkdownFileLabels, fileLabels)
+        .environment(\.openAuroChatMarkdownFileLabels, fileLabels)
         .environment(\.openURL, OpenURLAction { url in
             // A mention names someone in the chat; there is nowhere to go.
             if ChatHumanMentions.profileID(url) != nil { return .handled }
@@ -276,7 +276,7 @@ struct ChatMarkdownRenderer: View {
         .overlay(alignment: .topTrailing) {
             if self.copiedFilePath != nil {
                 Label(String(localized: "Path copied"), systemImage: "doc.on.doc")
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
@@ -302,7 +302,7 @@ struct ChatMarkdownRenderer: View {
                 text: text,
                 isComplete: isComplete,
                 defaultDisclosureSummary: String(localized: "Details"),
-                completed: self.environment.AurotroneCompletedMarkdownCache)
+                completed: self.environment.openAuroCompletedMarkdownCache)
         case let .snapshot(snapshot):
             snapshot
         }
@@ -377,7 +377,7 @@ struct ChatMarkdownRenderer: View {
                 variant: self.variant,
                 typography: self.typography,
                 textColor: ink)
-                .environment(\.AurotroneChatMarkdownQuoteInk, ink)
+                .environment(\.openAuroChatMarkdownQuoteInk, ink)
                 .padding(EdgeInsets(top: 2, leading: self.quoteIndent, bottom: 2, trailing: 10))
                 .overlay(alignment: .leading) {
                     Capsule()
@@ -500,16 +500,16 @@ struct ChatMarkdownRenderer: View {
 
     private var linkColor: Color {
         #if os(iOS)
-        if self.fileLinksEnabled { return OChatTheme.messageLink }
+        if self.fileLinksEnabled { return AurotroneChatTheme.messageLink }
         #endif
-        return self.context == .user ? self.textColor : OChatTheme.accent
+        return self.context == .user ? self.textColor : AurotroneChatTheme.accent
     }
 
     // MARK: Rhythm
 
     private var quoteRuleWidth: CGFloat {
         #if os(iOS)
-        OChatTypography.Reading.quoteRuleWidth
+        AurotroneChatTypography.Reading.quoteRuleWidth
         #else
         2
         #endif
@@ -531,7 +531,7 @@ struct ChatMarkdownRenderer: View {
     #if os(iOS)
     /// Rhythm values scaled to this text's size and the Dynamic Type setting.
     private var rhythmScale: CGFloat {
-        self.rhythmUnit * self.typography.proseSize / OChatTypography.transcriptBodySize
+        self.rhythmUnit * self.typography.proseSize / AurotroneChatTypography.transcriptBodySize
     }
     #endif
 
@@ -553,7 +553,7 @@ struct ChatMarkdownRenderer: View {
         above block: ChatMarkdownRenderedBlock,
         below previous: ChatMarkdownRenderedBlock) -> CGFloat
     {
-        let rhythm = OChatTypography.Reading.self
+        let rhythm = AurotroneChatTypography.Reading.self
         return switch (previous, block) {
         case let (.heading(level, _), _): level <= 2 ? rhythm.belowMajorHeading : rhythm.belowMinorHeading
         case let (_, .heading(level, _)): level <= 2 ? rhythm.aboveMajorHeading : rhythm.aboveMinorHeading
@@ -566,9 +566,9 @@ struct ChatMarkdownRenderer: View {
     private var proseLineSpacing: CGFloat {
         #if os(iOS)
         if self.variant == .standard {
-            let reading = OChatTypography.Reading.self
+            let reading = AurotroneChatTypography.Reading.self
             let spacing = (reading.lineHeight - reading.proseNaturalLineHeight)
-                * OChatTypography.transcriptBodySize
+                * AurotroneChatTypography.transcriptBodySize
             return spacing * self.rhythmScale
         }
         #endif
@@ -595,9 +595,9 @@ struct ChatMarkdownInlineFonts {
 
     #if os(iOS)
     private lazy var strong = self.isHeading ? self.base : self.base.weight(.semibold)
-    private lazy var code = OChatTypography.inlineCode(
+    private lazy var code = AurotroneChatTypography.inlineCode(
         inTextOfSize: self.size, weight: self.isHeading ? .semibold : .regular, relativeTo: self.relativeTo)
-    private lazy var strongCode = self.isHeading ? self.code : OChatTypography.inlineCode(
+    private lazy var strongCode = self.isHeading ? self.code : AurotroneChatTypography.inlineCode(
         inTextOfSize: self.size, weight: .semibold, relativeTo: self.relativeTo)
 
     mutating func font(isCode: Bool, isStrong: Bool) -> Font {
@@ -877,8 +877,8 @@ private struct ChatMarkdownDisclosureView: View {
                     .padding(.leading, self.contentInset)
                     .overlay(alignment: .leading) {
                         Rectangle()
-                            .fill(OChatTheme.divider)
-                            .frame(width: OChatTypography.Reading.disclosureRuleWidth)
+                            .fill(AurotroneChatTheme.divider)
+                            .frame(width: AurotroneChatTypography.Reading.disclosureRuleWidth)
                             .padding(.leading, self.ruleInset)
                             .accessibilityHidden(true)
                     }
@@ -898,7 +898,7 @@ private struct ChatMarkdownDisclosureView: View {
         #if os(iOS)
         .disclosureGroupStyle(ChatInlineDisclosureStyle())
         #endif
-        .tint(self.context == .user ? self.textColor : OChatTheme.accent)
+        .tint(self.context == .user ? self.textColor : AurotroneChatTheme.accent)
     }
 
     #if os(iOS)
@@ -907,7 +907,7 @@ private struct ChatMarkdownDisclosureView: View {
     }
 
     private var contentInset: CGFloat {
-        self.ruleInset + OChatTypography.Reading.disclosureRuleWidth + 18 * self.typography.bodyScale
+        self.ruleInset + AurotroneChatTypography.Reading.disclosureRuleWidth + 18 * self.typography.bodyScale
     }
     #endif
 }
@@ -1364,9 +1364,9 @@ struct ChatInlineCodeRenderer: TextRenderer {
         context.fill(
             Path(
                 roundedRect: bounds.union(bounds.offsetBy(dx: -2, dy: 0)),
-                cornerRadius: OChatTypography.Reading.inlineCodeRadius,
+                cornerRadius: AurotroneChatTypography.Reading.inlineCodeRadius,
                 style: .continuous),
-            with: .color(mark.isGitHub ? OChatTheme.resourceAccentSurface : OChatTheme.assistantBubble))
+            with: .color(mark.isGitHub ? AurotroneChatTheme.resourceAccentSurface : AurotroneChatTheme.assistantBubble))
     }
 
     static func fillCode(
@@ -1374,7 +1374,7 @@ struct ChatInlineCodeRenderer: TextRenderer {
         context: inout GraphicsContext,
         opacity: (SwiftUI.Text.Layout.Run) -> Double = { _ in 1 })
     {
-        let fill = OChatTheme.contentBlock
+        let fill = AurotroneChatTheme.contentBlock
         for line in layout {
             let lineBounds = line.typographicBounds.rect
             for run in line {
@@ -1392,7 +1392,7 @@ struct ChatInlineCodeRenderer: TextRenderer {
                 layer.fill(
                     Path(
                         roundedRect: rect,
-                        cornerRadius: OChatTypography.Reading.inlineCodeRadius,
+                        cornerRadius: AurotroneChatTypography.Reading.inlineCodeRadius,
                         style: .continuous),
                     with: .color(fill))
                 if let swatch = mark.swatch {
@@ -1403,7 +1403,7 @@ struct ChatInlineCodeRenderer: TextRenderer {
                         style: .continuous)
                     layer.fill(sample, with: .color(swatch.color))
                     // Keeps samples close to the fill (white on light, black on dark) visible.
-                    layer.stroke(sample, with: .color(OChatTheme.divider), lineWidth: 0.5)
+                    layer.stroke(sample, with: .color(AurotroneChatTheme.divider), lineWidth: 0.5)
                 }
             }
         }
@@ -1485,7 +1485,7 @@ private struct InlineImageList: View {
     var body: some View {
         ForEach(self.images, id: \.id) { item in
             if let img = item.image {
-                OPlatformImageFactory.image(img)
+                AurotronePlatformImageFactory.image(img)
                     .resizable()
                     .scaledToFit()
                     .frame(maxHeight: 260)
@@ -1495,7 +1495,7 @@ private struct InlineImageList: View {
                             .strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
             } else {
                 Text(item.label.isEmpty ? "Image" : item.label)
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .foregroundStyle(.secondary)
             }
         }

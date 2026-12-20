@@ -22,7 +22,7 @@ export function collectCacheTtlProjectionPrefix(
       !isIndexedSessionEntry(entry) ||
       (entry.type !== "reset" &&
         (entry.type !== "custom" ||
-          entry.customType !== "o.cache-ttl" ||
+          entry.customType !== "aurotrone.cache-ttl" ||
           isCacheTtlTouch(entry.data)))
     ) {
       continue;

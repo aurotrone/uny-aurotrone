@@ -1,6 +1,6 @@
 import type { Mock } from "vitest";
 import { vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { defaultRuntime } from "../runtime.js";
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -14,7 +14,7 @@ export const writeConfigFileMock: Mock<(...args: unknown[]) => Promise<unknown>>
   .fn()
   .mockResolvedValue(undefined);
 export const replaceConfigFileMock: Mock<(...args: unknown[]) => Promise<unknown>> = vi.fn(
-  async (params: { sourceConfig: OConfig }): Promise<ReplaceConfigFileResult> => {
+  async (params: { sourceConfig: AurotroneConfig }): Promise<ReplaceConfigFileResult> => {
     await writeConfigFileMock(params.sourceConfig);
     return {
       path: "/tmp/aurotrone.json",
@@ -38,14 +38,14 @@ vi.mock("./config-validation.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./config-validation.js")>()),
   requireValidConfig: async (_runtime: unknown, opts?: unknown) => {
     const snapshot = (await readConfigFileSnapshotMock(opts)) as
-      | { config?: OConfig; sourceConfig?: OConfig }
+      | { config?: AurotroneConfig; sourceConfig?: AurotroneConfig }
       | undefined;
     return snapshot?.sourceConfig ?? snapshot?.config ?? null;
   },
   requireValidConfigForWrite: async () => {
     const snapshot = (await readConfigFileSnapshotMock()) as {
-      sourceConfig?: OConfig;
-      config: OConfig;
+      sourceConfig?: AurotroneConfig;
+      config: AurotroneConfig;
     };
     return {
       snapshot: { ...snapshot, sourceConfig: snapshot.sourceConfig ?? snapshot.config },

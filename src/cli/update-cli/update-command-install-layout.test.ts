@@ -9,8 +9,8 @@ import { listUpdateRuns } from "../../infra/update-run-ledger.js";
 import * as windowsUser from "../../infra/windows-user-sid.js";
 import * as processRunner from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import * as releaseUpdate from "../../update/cli.js";
@@ -98,7 +98,7 @@ it.runIf(process.platform === "darwin")(
 );
 
 const expectNoDatabase = () =>
-  expect(fs.stat(resolveOStateSqlitePath(process.env))).rejects.toMatchObject({
+  expect(fs.stat(resolveAurotroneStateSqlitePath(process.env))).rejects.toMatchObject({
     code: "ENOENT",
   });
 
@@ -160,13 +160,13 @@ it.skipIf(process.platform === "win32").each([false, true])(
   async (existingDatabase) => {
     vi.spyOn(container, "isContainerEnvironment").mockReturnValue(false);
     if (existingDatabase) {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
     }
     const prefix = dirs.make("brew-cellar-");
     vi.stubEnv("HOMEBREW_PREFIX", prefix);
     const brewRoot = path.join(
       prefix,
-      "Cellar/o-cli/2026.9.4/libexec/lib/node_modules/o",
+      "Cellar/aurotrone-cli/2026.9.4/libexec/lib/node_modules/aurotrone",
     );
     await fs.mkdir(path.join(brewRoot, "dist"), { recursive: true });
     await fs.writeFile(
@@ -184,7 +184,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       before: { version: "2026.9.4" },
       steps: [],
     });
-    expect(lines.join("\n")).toContain("brew upgrade o-cli");
+    expect(lines.join("\n")).toContain("brew upgrade aurotrone-cli");
     if (existingDatabase) {
       expect(listUpdateRuns({ limit: 1 })).toEqual([]);
     } else {
@@ -195,7 +195,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     lines = [];
     await expect(updateCommand({ yes: true })).rejects.toMatchObject({ code: 0 });
     expect(lines.join("\n")).toContain("Aurotrone wasn't updated.");
-    expect(lines.join("\n")).toContain("brew upgrade o-cli");
+    expect(lines.join("\n")).toContain("brew upgrade aurotrone-cli");
     expect(lines.join("\n")).toContain("aurotrone gateway restart");
     expect(triage).not.toHaveBeenCalled();
   },

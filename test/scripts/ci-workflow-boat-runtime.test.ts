@@ -81,7 +81,7 @@ it.each(
     ),
   ),
 )("runs $name $stepName through the correct permission boundary", (route) => {
-  const root = dirs.make("o-boat-node-step-");
+  const root = dirs.make("aurotrone-boat-node-step-");
   const bin = path.join(root, "bin");
   mkdirSync(bin);
   mkdirSync(path.join(root, "scripts"));
@@ -108,7 +108,7 @@ it.each(
   );
   const selected = evaluateWorkflowExpression(step.env.BOAT_TEST_RUNNER ?? "${{ false }}", {
     eventName: "pull_request",
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     runAttempt: route.attempt,
     matrix: { runner: route.runner, runner_label: route.runner },
   });
@@ -148,7 +148,7 @@ it.each(["extensions-batch", "extension-file-shard"])(
       { eventName: "schedule", runner: "blacksmith-4vcpu-ubuntu-2404", attempt: 1, boat: false },
       { eventName: "workflow_dispatch", runner: "boat", attempt: 1, boat: false },
     ] as const) {
-      const root = dirs.make("o-hourly-boat-step-");
+      const root = dirs.make("aurotrone-hourly-boat-step-");
       const bin = path.join(root, "bin");
       mkdirSync(bin);
       const calls = path.join(root, "calls");
@@ -166,7 +166,7 @@ it.each(["extensions-batch", "extension-file-shard"])(
       writeExecutable(path.join(bin, "jq"), ["#!/bin/bash", "exit 0"]);
       const context = {
         eventName: route.eventName,
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: route.attempt,
         matrix: { runner: route.runner, runner_label: route.runner },
       };
@@ -209,7 +209,7 @@ it.each(["extensions-batch", "extension-file-shard"])(
 );
 
 it.each(routes)("preserves Android build JVM options for $name", (route) => {
-  const root = dirs.make("o-boat-android-step-");
+  const root = dirs.make("aurotrone-boat-android-step-");
   const android = path.join(root, "apps/android");
   mkdirSync(android, { recursive: true });
   mkdirSync(path.join(root, ".ci-harness/scripts"), { recursive: true });
@@ -228,8 +228,8 @@ it.each(routes)("preserves Android build JVM options for $name", (route) => {
   );
   const context = {
     eventName: "pull_request" as const,
-    repository: "o/o",
-    headRepository: "o/o",
+    repository: "aurotrone/aurotrone",
+    headRepository: "aurotrone/aurotrone",
     runAttempt: route.attempt,
     runnerBackend: route.backend,
     preflightOutputs: {
@@ -273,8 +273,8 @@ it.each(routes)("routes real-Gateway UI for $name", (route) => {
   const job = readCiWorkflow().jobs["checks-ui-e2e-real-gateway"];
   const context = {
     eventName: "pull_request" as const,
-    repository: "o/o",
-    headRepository: "o/o",
+    repository: "aurotrone/aurotrone",
+    headRepository: "aurotrone/aurotrone",
     runAttempt: route.attempt,
     runnerBackend: route.backend,
     preflightOutputs: {
@@ -317,7 +317,7 @@ it.each([
     typeof timeout === "string"
       ? evaluateWorkflowExpression(timeout, {
           eventName: "pull_request",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: attempt,
           preflightOutputs: { effective_runner_backend: backend },
         })
@@ -358,8 +358,8 @@ it("keeps baseline memory and retry routing independent", () => {
     expect(
       evaluateWorkflowExpression(baseline["runs-on"], {
         eventName: "pull_request",
-        repository: "o/o",
-        headRepository: "o/o",
+        repository: "aurotrone/aurotrone",
+        headRepository: "aurotrone/aurotrone",
         runAttempt: attempt,
         runnerBackend: "boat",
         preflightOutputs: {
@@ -375,7 +375,7 @@ it("keeps baseline memory and retry routing independent", () => {
 it.each(["boat", "hybrid"] as const)(
   "keeps the %s lint shell aligned with its matrix",
   (backend) => {
-    const root = dirs.make("o-boat-lint-step-");
+    const root = dirs.make("aurotrone-boat-lint-step-");
     mkdirSync(path.join(root, ".ci-harness/scripts"), { recursive: true });
     mkdirSync(path.join(root, "scripts"));
     writeFileSync(path.join(root, "scripts/run-oxlint-shards.mts"), "");
@@ -391,7 +391,7 @@ it.each(["boat", "hybrid"] as const)(
       String(
         evaluateWorkflowExpression(expression, {
           eventName: "push",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
           preflightOutputs: {
             runner_profile: "hybrid",
@@ -444,7 +444,7 @@ it("preserves physical Blacksmith labels in check-shard", () => {
     expect(
       evaluateWorkflowExpression(readCiWorkflow().jobs["check-shard"]["runs-on"], {
         eventName: "push",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         runnerBackend: "blacksmith",
         preflightOutputs: result.outputs,
@@ -490,8 +490,8 @@ it("routes materialized late check-plan rows onto Boat", () => {
   expect(
     evaluateWorkflowExpression(readCiWorkflow().jobs["check-shard"]["runs-on"], {
       eventName: "pull_request",
-      repository: "o/o",
-      headRepository: "o/o",
+      repository: "aurotrone/aurotrone",
+      headRepository: "aurotrone/aurotrone",
       runAttempt: 1,
       runnerBackend: "boat",
       preflightOutputs: { ...result.outputs, placement_runner_backend: "hybrid" },

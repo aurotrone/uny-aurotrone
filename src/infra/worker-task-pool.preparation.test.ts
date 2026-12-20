@@ -339,7 +339,7 @@ it.each([true, false])("attributes private worker requests (owned=%s)", async (o
   );
   const pool = owned
     ? createOwnedWorkerTaskPool<string, string>({
-        workerUrl: new URL("file:///fixture/o-state-read.worker.js"),
+        workerUrl: new URL("file:///fixture/aurotrone-state-read.worker.js"),
         maxWorkers: 1,
         idleTimeoutMs: 0,
       })

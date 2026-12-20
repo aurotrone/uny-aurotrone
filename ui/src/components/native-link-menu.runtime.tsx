@@ -26,7 +26,7 @@ type Props = {
 export type NativeLinkMenu = SolidBridgeElement<Props>;
 
 export const NativeLinkMenu = defineSolidBridge<Props>(
-  "o-native-link-menu",
+  "aurotrone-native-link-menu",
   (props) => {
     const id = createUniqueId();
     let menu: MenuHandle | undefined;
@@ -136,7 +136,7 @@ export function mountNativeLinkMenu(options: {
   if (!container?.isConnected) {
     return null;
   }
-  const menu = document.createElement("o-native-link-menu");
+  const menu = document.createElement("aurotrone-native-link-menu");
   menu.x = options.x;
   menu.y = options.y;
   menu.trigger = options.anchor;
@@ -161,6 +161,6 @@ export function mountNativeLinkMenu(options: {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-native-link-menu": NativeLinkMenu;
+    "aurotrone-native-link-menu": NativeLinkMenu;
   }
 }

@@ -3,13 +3,13 @@ import type { Server } from "node:http";
 import { promisify } from "node:util";
 import { expect } from "vitest";
 import { listenLoopback as listenModelsEndpoint } from "../../../test/helpers/gateway-integration-fixtures.js";
-import type { OConfig } from "../../config/types.o.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/o-state-db-contract.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   connectGatewayClient,
   disconnectGatewayClient,
@@ -18,9 +18,9 @@ import {
 
 export async function createModelsTestState(
   label: string,
-  options: Parameters<typeof createOTestState>[0] = {},
+  options: Parameters<typeof createAurotroneTestState>[0] = {},
 ) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     ...options,
     label,
     env: {
@@ -37,7 +37,7 @@ export async function createModelsTestState(
 }
 
 export async function startModelsGateway(
-  state: OTestState,
+  state: AurotroneTestState,
   cfg: Parameters<typeof startGatewayWithClient>[0]["cfg"],
   token: string,
   options: Pick<Parameters<typeof startGatewayWithClient>[0], "hotReloadRecovery"> = {},
@@ -61,10 +61,10 @@ export async function startModelsGateway(
 }
 
 export function modelsTestConfig(
-  state: OTestState,
+  state: AurotroneTestState,
   token: string,
-  overrides: OConfig = {},
-): OConfig {
+  overrides: AurotroneConfig = {},
+): AurotroneConfig {
   return {
     plugins: { enabled: false },
     ...overrides,
@@ -107,7 +107,7 @@ export async function serveModelsEndpoint(server: Server, rejectErrors = false) 
   };
 }
 
-export async function writeAuthStoreExternally(state: OTestState, databasePath: string) {
+export async function writeAuthStoreExternally(state: AurotroneTestState, databasePath: string) {
   const result = await promisify(execFile)(
     resolveTestNodeExecPath(state.env),
     [

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import { z } from "zod";
 import {
   joinQaCredentialEndpoint,

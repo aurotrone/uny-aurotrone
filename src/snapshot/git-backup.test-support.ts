@@ -5,15 +5,15 @@ import { expect } from "vitest";
 import { loadSqliteVecExtension } from "../infra/database-engine/sqlite-vec.js";
 import { requireGitCommand } from "../infra/git-exec.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { initializeGitBackupRepository, readGitBackupLog } from "./git-backup.js";
 
@@ -57,7 +57,7 @@ export async function withBackupStateEnv<T>(
   run: () => Promise<T>,
 ): Promise<T> {
   return withEnvAsync(values, async () => {
-    await using state = { run, [Symbol.asyncDispose]: closeOStateDatabaseAsync };
+    await using state = { run, [Symbol.asyncDispose]: closeAurotroneStateDatabaseAsync };
     return await state.run();
   });
 }
@@ -65,11 +65,11 @@ export async function withBackupStateEnv<T>(
 export function createStateDatabaseFixture(root: string) {
   const stateDir = path.join(root, "state");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  openOStateDatabase({ env });
-  closeOStateDatabaseForTest();
+  openAurotroneStateDatabase({ env });
+  closeAurotroneStateDatabaseForTest();
   return {
     stateDir,
-    database: { path: resolveOStateSqlitePath(env), identity: { role: "global" as const } },
+    database: { path: resolveAurotroneStateSqlitePath(env), identity: { role: "global" as const } },
   };
 }
 
@@ -105,7 +105,7 @@ export async function createFormatFixture(databasePath: string): Promise<void> {
 
 export function createCatalogFixture(databasePath: string) {
   const catalogFor = <T>(fixture: T) => ({
-    generatedBy: "o-plugin-model-catalog-v1",
+    generatedBy: "aurotrone-plugin-model-catalog-v1",
     providers: { fixture },
   });
   const catalog = catalogFor({

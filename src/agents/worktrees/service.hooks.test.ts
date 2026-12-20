@@ -64,7 +64,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
   });
 
   beforeEach(async () => {
-    root = tempDirs.make("o-worktree-hooks-");
+    root = tempDirs.make("aurotrone-worktree-hooks-");
     repo = await initializeRepository(root);
     sentinel = path.join(repo, ".hook-ran");
     const hooks = path.join(repo, "git-hooks");
@@ -167,7 +167,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
       expect(() => process.kill(pid, 0)).toThrow();
       expect(await service.list()).toEqual([]);
       expect(await git("worktree", "list", "--porcelain")).not.toContain("cancelled-setup");
-      expect(await git("branch", "--list", "o/cancelled-setup")).toBe("");
+      expect(await git("branch", "--list", "aurotrone/cancelled-setup")).toBe("");
     } finally {
       controller.abort(new Error("release setup if the regression failed"));
       if (existsSync(pidFile)) {
@@ -305,7 +305,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
             "checkout-cleanup",
           ]);
           expect(await service.listRegistryRecords()).toEqual([]);
-          expect(await git("branch", "--list", "o/handoff-unwind")).toBe("");
+          expect(await git("branch", "--list", "aurotrone/handoff-unwind")).toBe("");
         } else {
           expect(acceptedSignal?.aborted).toBe(false);
           completion.resolve(success);

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { BoundWebPushSubscription } from "../infra/push-web.js";
 import { createWebPushNotificationDestination } from "./event-web-push.js";
 import { makeSubscription, pairedOperator } from "./event-web-push.recipients.test-support.js";
@@ -102,7 +102,7 @@ async function finish(
   createNotificationDelivery(
     [
       createWebPushNotificationDestination(
-        () => ({}) as OConfig,
+        () => ({}) as AurotroneConfig,
         undefined,
         () =>
           ({ readCapabilityEntry: () => (resident ? { entry: resident } : undefined) }) as never,
@@ -265,7 +265,7 @@ it("escapes display labels but preserves the raw agent filter", async () => {
   subscription.devicePreferences.agentIds = [agentId];
   setBrowsers(subscription);
   createNotificationDelivery([
-    createWebPushNotificationDestination(() => ({}) as OConfig),
+    createWebPushNotificationDestination(() => ({}) as AurotroneConfig),
   ]).handleEvent(
     "cron",
     { action: "finished", status: "error", jobId: "nightly", job: { name: "Nightly" } },
@@ -274,14 +274,14 @@ it("escapes display labels but preserves the raw agent filter", async () => {
   await vi.waitFor(() => expect(mocks.send).toHaveBeenCalled());
   expect(mocks.send.mock.calls[0]?.[0].payload).toMatchObject({
     title: "agent\\u{A}\\u{202E}",
-    body: "Nightly failed. Check Automations in O.",
+    body: "Nightly failed. Check Automations in Aurotrone.",
   });
 });
 
 it("sends only failed cron terminal events", async () => {
   setBrowsers(browser("laptop", "identified"));
   const delivery = createNotificationDelivery([
-    createWebPushNotificationDestination(() => ({}) as OConfig),
+    createWebPushNotificationDestination(() => ({}) as AurotroneConfig),
   ]);
   delivery.handleEvent("cron", { action: "finished", jobId: "cron-1", status: "ok" });
   expect(mocks.send).not.toHaveBeenCalled();
@@ -294,14 +294,14 @@ it("sends only failed cron terminal events", async () => {
   await vi.waitFor(() => expect(mocks.send).toHaveBeenCalledOnce());
   expect(mocks.send.mock.calls[0]?.[0].payload).toMatchObject({
     title: "Nightly\\u{2028}run",
-    body: "An automation run failed. Check Automations in O.",
+    body: "An automation run failed. Check Automations in Aurotrone.",
   });
 });
 
 it("waits for final completion after a parent yields to its children", async () => {
   setBrowsers(browser("laptop", "identified"));
   const delivery = createNotificationDelivery([
-    createWebPushNotificationDestination(() => ({}) as OConfig),
+    createWebPushNotificationDestination(() => ({}) as AurotroneConfig),
   ]);
   const notificationRun = { automation: false };
   delivery.handleEvent("chat", { state: "delta", runId: "run-1" });
@@ -324,7 +324,7 @@ it("waits for final completion after a parent yields to its children", async () 
   );
   await vi.waitFor(() => expect(mocks.send).toHaveBeenCalledOnce());
   expect(mocks.send.mock.calls[0]?.[0].payload).toMatchObject({
-    tag: "o-agent-finished-run-1",
+    tag: "aurotrone-agent-finished-run-1",
     url: "chat/research",
   });
 });

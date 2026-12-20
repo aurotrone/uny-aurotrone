@@ -20,7 +20,7 @@ function history(sessionId: string): Context {
     type: "thinking" as const,
     thinking: "",
     thinkingSignature: JSON.stringify(item),
-    oReasoningReplay: buildOpenAIResponsesReasoningReplayMetadata(model, {
+    aurotroneReasoningReplay: buildOpenAIResponsesReasoningReplayMetadata(model, {
       ...identity,
       sessionId,
     }),

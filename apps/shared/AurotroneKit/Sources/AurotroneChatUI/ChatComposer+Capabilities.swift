@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     #if os(iOS)
     /// One glyph for the session's permission mode. It opens the sheet that also holds the built-in
     /// tools, so the composer never spells out a mode or a tool state.
@@ -14,7 +14,7 @@ extension OChatComposer {
                 // Full access carries the accent, as in the Control UI. The trailing padding sits the
                 // glyph 20 pt from the `+` instead of a full control width away.
                 ChatPermissionModeGlyph(mode: mode, size: 15)
-                    .foregroundStyle(mode == .full ? OChatTheme.accent : CleanChatComposerMetrics.footerInk)
+                    .foregroundStyle(mode == .full ? AurotroneChatTheme.accent : CleanChatComposerMetrics.footerInk)
                     .padding(.trailing, 12)
                     .frame(
                         width: CleanChatComposerMetrics.glyphControlWidth,
@@ -38,10 +38,10 @@ extension OChatComposer {
         if let notice = self.viewModel.composerCapabilityNotice {
             HStack(alignment: .center, spacing: 8) {
                 Image(systemName: "info.circle.fill")
-                    .foregroundStyle(OChatTheme.accent)
+                    .foregroundStyle(AurotroneChatTheme.accent)
                     .accessibilityHidden(true)
                 Text(notice)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)

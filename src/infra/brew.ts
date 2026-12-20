@@ -47,9 +47,9 @@ export function resolveBrewExecutable(opts?: BrewResolutionOptions): string | un
   ].find((candidate) => canAccessSync(candidate, fs.constants.X_OK));
 }
 
-export async function resolveBrewOPath(inputPath: string): Promise<string | null> {
+export async function resolveBrewAurotronePath(inputPath: string): Promise<string | null> {
   const match =
-    /^(.*)\/(?:Cellar\/o-cli\/[^/]+|opt\/o-cli)(\/libexec(?:\/.*)?)$/u.exec(
+    /^(.*)\/(?:Cellar\/aurotrone-cli\/[^/]+|opt\/aurotrone-cli)(\/libexec(?:\/.*)?)$/u.exec(
       inputPath,
     );
   if (!match || process.platform === "win32") {
@@ -75,5 +75,5 @@ export async function resolveBrewOPath(inputPath: string): Promise<string | null
       return null;
     }
   }
-  return path.join(prefix!, "opt", "o-cli", suffix!);
+  return path.join(prefix!, "opt", "aurotrone-cli", suffix!);
 }

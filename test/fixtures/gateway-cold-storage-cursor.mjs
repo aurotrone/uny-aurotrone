@@ -41,7 +41,7 @@ if (fixture) {
       /^select "window"\."session_id", "window"\."session_key" from "session_windows" as "window" /i.test(
         sql,
       ) &&
-      this.location()?.endsWith("o-agent.sqlite") &&
+      this.location()?.endsWith("aurotrone-agent.sqlite") &&
       !fs.existsSync(flag("selection-entered"))
     ) {
       writeFile(
@@ -59,7 +59,7 @@ if (fixture) {
     if (
       !isMainThread &&
       /insert into "session_transcript_cold_archive(?:s|_chunks)"/i.test(sql) &&
-      this.location()?.endsWith("o-agent.sqlite")
+      this.location()?.endsWith("aurotrone-agent.sqlite")
     ) {
       archiveWrites.set(statement, this);
     }

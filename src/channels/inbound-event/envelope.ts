@@ -6,7 +6,7 @@ import {
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionUpdatedAtCore } from "../../config/sessions/session-accessor.js";
 import { readSessionUpdatedAtInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import {
   resolveAgentRoute,
@@ -19,7 +19,7 @@ export type ChannelInboundEnvelopeInput = Omit<AgentEnvelopeParams, "previousTim
 };
 
 type ChannelInboundEnvelopeBuilderParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   route: Pick<ResolvedAgentRoute, "agentId" | "sessionKey">;
 };
 
@@ -52,7 +52,7 @@ export async function createChannelInboundEnvelopeBuilderAsync(
 }
 
 function createEnvelopeFormatter(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   readPreviousTimestamp: () => number | undefined,
 ) {
   const envelope = resolveEnvelopeFormatOptions(cfg);

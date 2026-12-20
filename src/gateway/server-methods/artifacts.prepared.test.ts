@@ -9,10 +9,10 @@ import {
   waitForSessionTranscriptProjection,
 } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setCanonicalUserProfileRole } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { clearArtifactDownloads } from "../artifact-download-grants.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
@@ -40,7 +40,7 @@ import type { RespondFn } from "./types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("admits session-only artifact readers with current session visibility and prepared facts", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",
@@ -206,10 +206,10 @@ it("admits session-only artifact readers with current session visibility and pre
 });
 
 it("keeps disconnected managed reads current for session visibility and profile role changes", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         gateway: {
           roles: {

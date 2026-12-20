@@ -3,13 +3,13 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { getProcessCleanupBudget } from "../process/supervisor/cleanup-budget.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 import {
-  getODatabaseMaintenanceScope,
-  isODatabaseMaintenanceResourceOwned,
-  observeODatabaseMaintenanceResource,
-  type ODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+  getAurotroneDatabaseMaintenanceScope,
+  isAurotroneDatabaseMaintenanceResourceOwned,
+  observeAurotroneDatabaseMaintenanceResource,
+  type AurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 
 type RetirementIntent = {
   ordinary: boolean;
@@ -32,7 +32,7 @@ export type StateDatabaseBorrowers = {
 export function createStateDatabaseRetainer(
   state: {
     borrowers: WeakMap<EngineConnection, StateDatabaseBorrowers>;
-    cachedDatabases: Map<string, OStateDatabase>;
+    cachedDatabases: Map<string, AurotroneStateDatabase>;
   },
   operations: {
     assertOpen(
@@ -41,10 +41,10 @@ export function createStateDatabaseRetainer(
       access?: PreparedStateDatabaseReadAccess,
     ): void;
     capture(pathname: string): { assertCurrent(): void };
-    retire(database: OStateDatabase, retireAdmission: boolean): void;
-    retainFailed(database: OStateDatabase): void;
-    ownRetirement(database: OStateDatabase, close: () => Promise<void>): () => void;
-    touch(database: OStateDatabase): void;
+    retire(database: AurotroneStateDatabase, retireAdmission: boolean): void;
+    retainFailed(database: AurotroneStateDatabase): void;
+    ownRetirement(database: AurotroneStateDatabase, close: () => Promise<void>): () => void;
+    touch(database: AurotroneStateDatabase): void;
   },
 ) {
   const admit = (
@@ -52,7 +52,7 @@ export function createStateDatabaseRetainer(
     ownership?: "cached-read",
     access?: PreparedStateDatabaseReadAccess,
   ) => {
-    const scope = getODatabaseMaintenanceScope();
+    const scope = getAurotroneDatabaseMaintenanceScope();
     if (ownership === "cached-read") {
       scope?.assertReadAdmission();
     } else {
@@ -62,8 +62,8 @@ export function createStateDatabaseRetainer(
     return scope;
   };
   const retain = (
-    database: OStateDatabase,
-    scope: ODatabaseMaintenanceScope | undefined,
+    database: AurotroneStateDatabase,
+    scope: AurotroneDatabaseMaintenanceScope | undefined,
     readOnly = false,
   ) => {
     operations.capture(database.path).assertCurrent();
@@ -79,11 +79,11 @@ export function createStateDatabaseRetainer(
       throw new Error("Aurotrone state database native owner is retiring");
     }
     if (!readOnly) {
-      observeODatabaseMaintenanceResource(database.db);
+      observeAurotroneDatabaseMaintenanceResource(database.db);
     }
     state.borrowers.set(database.db, owner);
     const isCurrent = () =>
-      !scope || isODatabaseMaintenanceResourceOwned(database.db, scope);
+      !scope || isAurotroneDatabaseMaintenanceResourceOwned(database.db, scope);
     const requestedRetirement: RetirementIntent | undefined = readOnly
       ? undefined
       : {
@@ -245,8 +245,8 @@ export function createStateDatabaseRetainer(
     return { database, scope: admit(resolvedPath, ownership, access) };
   };
   const retainReadReference = (
-    database: OStateDatabase,
-    scope: ODatabaseMaintenanceScope | undefined,
+    database: AurotroneStateDatabase,
+    scope: AurotroneDatabaseMaintenanceScope | undefined,
   ) => {
     const reference = retain(database, scope, true);
     const assertCurrent = () => {
@@ -258,13 +258,13 @@ export function createStateDatabaseRetainer(
       assertCurrent,
       observe() {
         assertCurrent();
-        observeODatabaseMaintenanceResource(database.db);
+        observeAurotroneDatabaseMaintenanceResource(database.db);
       },
       release: () => reference.release(),
     };
   };
   return {
-    retain: (database: OStateDatabase) => retain(database, admit(database.path)),
+    retain: (database: AurotroneStateDatabase) => retain(database, admit(database.path)),
     retainForIndependentRead(
       this: void,
       pathname: string,

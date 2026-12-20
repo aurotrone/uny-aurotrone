@@ -3,9 +3,9 @@ import {
   isFutureDateTimestampMs,
   resolveDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "o/plugin-sdk/number-runtime";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   discordComponentRegistryState,
   type DiscordRegistryStore,

@@ -1,5 +1,5 @@
 import type { sessionChangeAffectsStoredRow } from "../../sessions/session-row-facts.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/o-agent-execution-contract.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
 import type { SessionActorHotState, SessionActorTarget } from "./session-actor-state.types.js";
 import type { SessionActorTranscriptReplica } from "./session-actor-transcript-replica.js";
 import type { SessionEntrySnapshotField } from "./session-entry-snapshot-values.js";

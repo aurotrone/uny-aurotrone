@@ -1,24 +1,24 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import OSLog
 
 struct SlashFilterCache {
     let query: String
-    let filter: OChatCommandFilter
-    let result: [OChatCommandChoice]
+    let filter: AurotroneChatCommandFilter
+    let result: [AurotroneChatCommandChoice]
 }
 
-private let chatSendingLogger = Logger(subsystem: "ai.aurotrone", category: "OChatUI")
+private let chatSendingLogger = Logger(subsystem: "ai.aurotrone", category: "AurotroneChatUI")
 let localSessionCommands: Set<String> = ["/new", "/reset", "/clear", "/compact"]
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The text older builds sent with an attachment-only message. Attachment-only sends now carry
     /// empty text, as the Control UI does; history from older builds still hides this exact text.
     nonisolated static let legacyAttachmentOnlyMessageText = "See attached."
 
     /// Whether `text` is the legacy attachment-only fallback on a message that has attachments.
-    nonisolated static func isLegacyAttachmentOnlyText(_ text: String, in message: OChatMessage) -> Bool {
+    nonisolated static func isLegacyAttachmentOnlyText(_ text: String, in message: AurotroneChatMessage) -> Bool {
         text.trimmingCharacters(in: .whitespacesAndNewlines) == self.legacyAttachmentOnlyMessageText &&
             message.content.contains(where: \.isInlineAttachment)
     }
@@ -47,7 +47,7 @@ extension OChatViewModel {
             !Self.isSlashCommandDraft(self.input.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    var sendModeChoices: [OChatQueueMode] {
+    var sendModeChoices: [AurotroneChatQueueMode] {
         guard self.canChooseSendMode else { return [] }
         switch defaultFollowUpMode?.rawValue ?? currentSessionEntry()?.effectiveQueueMode {
         case "steer": return [.followup]
@@ -98,12 +98,12 @@ extension OChatViewModel {
     }
 
     @discardableResult
-    public func send(queueMode: OChatQueueMode? = nil) -> Task<Void, Never>? {
+    public func send(queueMode: AurotroneChatQueueMode? = nil) -> Task<Void, Never>? {
         self.send(queueMode: queueMode, onLocalAcceptance: nil)
     }
 
     @discardableResult
-    func send(queueMode: OChatQueueMode?, onLocalAcceptance: (@MainActor () -> Void)?) -> Task<Void, Never>? {
+    func send(queueMode: AurotroneChatQueueMode?, onLocalAcceptance: (@MainActor () -> Void)?) -> Task<Void, Never>? {
         guard !self.usesWebConversation else { return nil }
         if self.usesSuggestionComposer { return self.submitSuggestion() }
         // Reserve the accepted draft before scheduling work so initial route
@@ -123,7 +123,7 @@ extension OChatViewModel {
     /// The viewer owns this text and attachment. Sending it must never consume or restore the chat composer.
     func sendImageComment(
         _ text: String,
-        attachment: OPendingAttachment,
+        attachment: AurotronePendingAttachment,
         replyingTo sourceID: String?,
         in session: SessionSnapshot)
         async -> Bool
@@ -169,7 +169,7 @@ extension OChatViewModel {
 
     public func slashCommandMatches(
         query: String,
-        filter: OChatCommandFilter) -> [OChatCommandChoice]
+        filter: AurotroneChatCommandFilter) -> [AurotroneChatCommandChoice]
     {
         if let cache = slashFilterCache, cache.query == query, cache.filter == filter {
             return cache.result
@@ -179,7 +179,7 @@ extension OChatViewModel {
         return result
     }
 
-    public func applySlashCommandSelection(_ command: OChatCommandChoice) {
+    public func applySlashCommandSelection(_ command: AurotroneChatCommandChoice) {
         let invocation = command.preferredInvocation.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !invocation.isEmpty else { return }
         input = command.acceptsArgs ? "\(invocation) " : invocation
@@ -263,7 +263,7 @@ extension OChatViewModel {
 
     static func knownSlashCommandPrefix(
         in text: Substring,
-        commands: [OChatCommandChoice]) -> Substring?
+        commands: [AurotroneChatCommandChoice]) -> Substring?
     {
         let token = text.prefix { !$0.isWhitespace }
         guard let name = self.slashCommandName(from: String(token)), !name.isEmpty else { return nil }
@@ -279,7 +279,7 @@ extension OChatViewModel {
     }
 
     private static func command(
-        _ command: OChatCommandChoice,
+        _ command: AurotroneChatCommandChoice,
         matchesInvocationName name: String) -> Bool
     {
         if command.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == name {
@@ -291,9 +291,9 @@ extension OChatViewModel {
     }
 
     private static func filteredSlashCommands(
-        _ commands: [OChatCommandChoice],
+        _ commands: [AurotroneChatCommandChoice],
         query rawQuery: String,
-        filter: OChatCommandFilter) -> [OChatCommandChoice]
+        filter: AurotroneChatCommandFilter) -> [AurotroneChatCommandChoice]
     {
         let trimmed = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         let withoutSlash = trimmed.hasPrefix("/") ? String(trimmed.dropFirst()) : trimmed
@@ -302,9 +302,9 @@ extension OChatViewModel {
         let query = targetsSkills
             ? String(normalized.dropFirst("skill".count)).trimmingCharacters(in: .whitespacesAndNewlines)
             : normalized
-        let effectiveFilter: OChatCommandFilter = targetsSkills && filter == .all ? .skills : filter
+        let effectiveFilter: AurotroneChatCommandFilter = targetsSkills && filter == .all ? .skills : filter
         return commands.enumerated()
-            .compactMap { index, command -> (Int, Int, OChatCommandChoice)? in
+            .compactMap { index, command -> (Int, Int, AurotroneChatCommandChoice)? in
                 switch effectiveFilter {
                 case .commands where command.source == .skill, .skills where command.source != .skill:
                     return nil
@@ -324,7 +324,7 @@ extension OChatViewModel {
     }
 
     private static func commandSearchRank(
-        _ command: OChatCommandChoice,
+        _ command: AurotroneChatCommandChoice,
         query: String) -> Int?
     {
         guard !query.isEmpty else { return 0 }
@@ -353,12 +353,12 @@ extension OChatViewModel {
     private struct SendDraft {
         let input: String
         /// Ready at the tap; the tiles in `preparationIDs` join once staged.
-        var attachments: [OPendingAttachment]
+        var attachments: [AurotronePendingAttachment]
         var preparationIDs: [UUID]
         let trimmed: String
         let session: SessionSnapshot
-        let replyTarget: OChatReplyTarget?
-        let queueMode: OChatQueueMode?
+        let replyTarget: AurotroneChatReplyTarget?
+        let queueMode: AurotroneChatQueueMode?
         let composerSessionKey: String
         let composerRevision: UInt64
         /// The send's run or outbox command ID, so the row shown at the tap is the one that is sent.
@@ -374,7 +374,7 @@ extension OChatViewModel {
         var imageSourceMessageID: String?
         var mentionPicks: [ChatMentionPick] = []
 
-        var outgoingMentions: [OChatHumanMention] {
+        var outgoingMentions: [AurotroneChatHumanMention] {
             ChatMentionPick.mentions(in: self.outgoingMessageText, picks: self.mentionPicks)
         }
 
@@ -394,7 +394,7 @@ extension OChatViewModel {
         let draft: SendDraft
         let runId: String
         let storedThinkingLevel: String
-        let encodedAttachments: [OChatAttachmentPayload]
+        let encodedAttachments: [AurotroneChatAttachmentPayload]
         let userMessageTimestamp: Double
         let userMessageID: UUID
         let acceptedComposerRevision: UInt64?
@@ -453,14 +453,14 @@ extension OChatViewModel {
         // it as pending.
         let pending = draft.preparationIDs.compactMap { id in self.preparingAttachments.first { $0.id == id } }
             .map { tile in
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "file",
                     mimeType: tile.mimeType,
                     fileName: tile.fileName,
                     durationSeconds: tile.durationSeconds)
             }
         self.optimisticSendMessageID = messageID
-        appendMessage(OChatMessage(
+        appendMessage(AurotroneChatMessage(
             id: messageID,
             role: "user",
             content: self.optimisticContent(draft) + pending,
@@ -469,7 +469,7 @@ extension OChatViewModel {
         self.localSendRevision &+= 1
     }
 
-    private func optimisticContent(_ draft: SendDraft) -> [OChatMessageContent] {
+    private func optimisticContent(_ draft: SendDraft) -> [AurotroneChatMessageContent] {
         Self.userContent(messageText: draft.outgoingMessageText, attachments: draft.attachments)
     }
 
@@ -526,12 +526,12 @@ extension OChatViewModel {
         if !draft.isDraftStored, self.visibleComposerKey == draft.composerSessionKey,
            let composer = self.composerDraftSync.replacementComposer?()
         {
-            composer.input = OChatComposerDraft.appending(composer.input, to: draft.input)
+            composer.input = AurotroneChatComposerDraft.appending(composer.input, to: draft.input)
             return
         }
         guard self.isCurrentSession(draft.session), self.visibleComposerKey == draft.composerSessionKey else {
             if !draft.isDraftStored {
-                self.draftsBySession[draft.composerSessionKey] = OChatComposerDraft.appending(
+                self.draftsBySession[draft.composerSessionKey] = AurotroneChatComposerDraft.appending(
                     self.draftsBySession[draft.composerSessionKey] ?? "",
                     to: draft.input)
             }
@@ -545,13 +545,13 @@ extension OChatViewModel {
         } else if !draft.input.isEmpty {
             self.editComposerDraft { current in
                 current.utf8.elementsEqual(draft.input.utf8)
-                    ? current : OChatComposerDraft.appending(current, to: draft.input)
+                    ? current : AurotroneChatComposerDraft.appending(current, to: draft.input)
             }
         }
     }
 
     private func captureSendDraft(
-        queueMode: OChatQueueMode?,
+        queueMode: AurotroneChatQueueMode?,
         onLocalAcceptance: (@MainActor () -> Void)?) -> SendDraft?
     {
         guard !isSubmittingDraft, !isSending else {
@@ -743,7 +743,7 @@ extension OChatViewModel {
             // A legacy gateway cannot drain the existing durable rows, so keep
             // this new attachment in the composer behind them.
             if let reason { chatSendingLogger.error("attachment send held: \(reason, privacy: .public)") }
-            errorText = OChatTransportUpgradeMessage.routingContract
+            errorText = AurotroneChatTransportUpgradeMessage.routingContract
             return .stop
         }
         // Older healthy gateways can send attachments live but cannot safely
@@ -762,7 +762,7 @@ extension OChatViewModel {
         // preview, and embedded transports may intentionally have no outbox;
         // keep their established live-only attachment path available.
         let encodedAttachments = draft.attachments.map { attachment in
-            OChatAttachmentPayload(
+            AurotroneChatAttachmentPayload(
                 type: attachment.type,
                 mimeType: attachment.mimeType,
                 fileName: attachment.fileName,
@@ -780,7 +780,7 @@ extension OChatViewModel {
         let userMessageID = draft.optimisticMessageID ?? UUID()
         // History requested before this send cannot replace its optimistic row.
         invalidateHistorySnapshots()
-        let userMessage = OChatMessage(
+        let userMessage = AurotroneChatMessage(
             id: userMessageID,
             role: "user",
             content: userContent,
@@ -824,11 +824,11 @@ extension OChatViewModel {
 
     private static func userContent(
         messageText: String,
-        attachments: [OPendingAttachment],
-        encodedAttachments: [OChatAttachmentPayload]? = nil) -> [OChatMessageContent]
+        attachments: [AurotronePendingAttachment],
+        encodedAttachments: [AurotroneChatAttachmentPayload]? = nil) -> [AurotroneChatMessageContent]
     {
-        var content: [OChatMessageContent] = [
-            OChatMessageContent(type: "text", text: messageText),
+        var content: [AurotroneChatMessageContent] = [
+            AurotroneChatMessageContent(type: "text", text: messageText),
         ]
         content.append(contentsOf: attachments.enumerated().map { index, attachment in
             .sentAttachment(
@@ -844,7 +844,7 @@ extension OChatViewModel {
 
     private func deliverLiveSend(_ attempt: LiveSendAttempt) async -> Bool {
         let sessionKey = attempt.draft.session.key
-        var preparedDelivery: (settings: OChatSessionSettingsExpectation, thinking: String)?
+        var preparedDelivery: (settings: AurotroneChatSessionSettingsExpectation, thinking: String)?
         do {
             if let settingsError = await waitForCapabilitySettingsBarrier(
                 in: sessionKey,
@@ -852,7 +852,7 @@ extension OChatViewModel {
             {
                 await self.handleLiveSendFailure(
                     NSError(
-                        domain: "OChatCapabilitySettings",
+                        domain: "AurotroneChatCapabilitySettings",
                         code: 1,
                         userInfo: [NSLocalizedDescriptionKey: settingsError]),
                     attempt: attempt)
@@ -862,7 +862,7 @@ extension OChatViewModel {
             let sendSessionSettingsExpectation = self.composerSessionSettingsExpectation()
             let thinkingLevel = effectiveThinkingLevelForSend(attempt.storedThinkingLevel)
             preparedDelivery = (self.durableSessionSettingsExpectation(), thinkingLevel)
-            var target = OChatSendTarget(
+            var target = AurotroneChatSendTarget(
                 agentID: attempt.draft.session.deliveryAgentID,
                 expectedSessionRoutingContract: attempt.draft.session.sessionRoutingContract,
                 expectedSessionSettings: sendSessionSettingsExpectation)
@@ -894,7 +894,7 @@ extension OChatViewModel {
     }
 
     private func handleLiveSendResponse(
-        _ response: OChatSendResponse,
+        _ response: AurotroneChatSendResponse,
         attempt: LiveSendAttempt) async
     {
         if response.status != "error", response.status != "timeout" {
@@ -958,7 +958,7 @@ extension OChatViewModel {
     private func handleLiveSendFailure(
         _ error: Error,
         attempt: LiveSendAttempt,
-        preparedDelivery: (settings: OChatSessionSettingsExpectation, thinking: String)? = nil) async
+        preparedDelivery: (settings: AurotroneChatSessionSettingsExpectation, thinking: String)? = nil) async
     {
         let admissionRejected = Self.isRetryableAdmissionRejection(error)
         // Known-unsent work still belongs to its captured session after navigation.
@@ -966,11 +966,11 @@ extension OChatViewModel {
         if let preparedDelivery,
            attempt.encodedAttachments.isEmpty,
            !(error is GatewayResponseError) || admissionRejected,
-           !(error is OChatSendOwnershipError)
+           !(error is AurotroneChatSendOwnershipError)
         {
             runMessageScopesByRunID.removeValue(forKey: attempt.runId)
             clearPendingRun(attempt.runId)
-            let deliveryIsAmbiguous = !(error is OChatTransportSendError) && !admissionRejected
+            let deliveryIsAmbiguous = !(error is AurotroneChatTransportSendError) && !admissionRejected
             if admissionRejected {
                 applyTransportHealth(false)
             }
@@ -1012,7 +1012,7 @@ extension OChatViewModel {
         if !rejected.isEmpty {
             _ = self.cancelInputRecall()
             if !self.input.utf8.elementsEqual(rejected.utf8) {
-                self.input = OChatComposerDraft.appending(self.input, to: rejected)
+                self.input = AurotroneChatComposerDraft.appending(self.input, to: rejected)
             }
         }
         if !attempt.encodedAttachments.isEmpty {

@@ -33,7 +33,7 @@ import {
 const MANIFEST_REF_PATTERN = /^sha256:[a-f0-9]{64}$/u;
 const INBOUND_QUOTA_INITIAL_POLL_MS = 25;
 const INBOUND_QUOTA_MAX_POLL_MS = 250;
-export const WORKER_WORKSPACE_RSYNC_DESTINATION = "o-rsync-destination";
+export const WORKER_WORKSPACE_RSYNC_DESTINATION = "aurotrone-rsync-destination";
 
 export type WorkerWorkspaceActionsOptions = {
   environmentId: string;
@@ -314,7 +314,7 @@ export function parseRemoteWorkspaceSetup(
   const canonicalHome = record?.canonicalHome;
   const remoteWorkspaceDir = record?.canonicalWorkspace;
   if (
-    record?.tag !== "o-workspace-setup-v1" ||
+    record?.tag !== "aurotrone-workspace-setup-v1" ||
     typeof canonicalHome !== "string" ||
     !path.posix.isAbsolute(canonicalHome) ||
     path.posix.normalize(canonicalHome) !== canonicalHome ||

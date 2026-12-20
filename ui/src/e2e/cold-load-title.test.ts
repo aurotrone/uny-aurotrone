@@ -7,7 +7,7 @@ it("keeps title diagnostics bounded, private, silent and transparent to the owne
   const originalTextContent = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
   const error = vi.spyOn(console, "error");
   const log = vi.spyOn(console, "log");
-  const host = document.createElement("o-chat-pane");
+  const host = document.createElement("aurotrone-chat-pane");
   const heading = document.createElement("span");
   heading.className = "chat-pane__session-title-text";
   host.append(heading);

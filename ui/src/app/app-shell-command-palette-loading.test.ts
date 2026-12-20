@@ -75,7 +75,7 @@ async function mountLoader() {
   mountLoading(state, close);
   await vi.dynamicImportSettled();
   flush();
-  await container.querySelector("o-modal-dialog")!.updateComplete;
+  await container.querySelector("aurotrone-modal-dialog")!.updateComplete;
   const input = container.querySelector<HTMLTextAreaElement>(".cmd-palette__input")!;
   expect(document.activeElement).toBe(input);
   return { state, input, foreground, close, disposeOwner };
@@ -131,7 +131,7 @@ describe("cold command palette input custody", () => {
     "preserves the %s intent when the retained palette is detached",
     async (action) => {
       const palette = () =>
-        Object.assign(document.createElement("o-command-palette"), {
+        Object.assign(document.createElement("aurotrone-command-palette"), {
           custodianAvailable: false,
           desktopAvailable: false,
           isOpen: false,

@@ -1,10 +1,10 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.currentAppLanguage
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.localizedUppercase
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.currentAppLanguage
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.localizedUppercase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

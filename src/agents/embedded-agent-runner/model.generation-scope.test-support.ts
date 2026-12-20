@@ -1,7 +1,7 @@
 import type { ModelCatalogSuppression } from "@aurotrone/model-catalog-core/model-catalog-types";
 import { vi } from "vitest";
 import { createPluginMetadataSnapshot } from "../../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata.test-support.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { createPluginManifestRecordFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -18,7 +18,7 @@ type ImagePolicy = NonNullable<NonNullable<ProviderRuntimeModel["mediaInput"]>["
 export function createModelGenerationFixture(params: {
   agentDir: string;
   workspaceDir: string;
-  config: OConfig;
+  config: AurotroneConfig;
   createStores?: PreparedModelRuntimeSnapshot["createStores"];
   label: string;
   modelId?: string;

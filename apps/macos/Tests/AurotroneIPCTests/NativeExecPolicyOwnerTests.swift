@@ -2,7 +2,7 @@ import ConcurrencyExtras
 import CryptoKit
 import Darwin
 import Foundation
-import OKit
+import AurotroneKit
 import SQLite3
 import Testing
 @testable import Aurotrone
@@ -75,7 +75,7 @@ struct NativeExecPolicyOwnerTests {
             ])]
             try await fixture.replace(policy)
             if engine == .postgres {
-                #expect(try fixture.sqliteText("SELECT engine FROM o_engine_anchor") == "postgres")
+                #expect(try fixture.sqliteText("SELECT engine FROM aurotrone_engine_anchor") == "postgres")
                 #expect(try fixture.sqliteText(
                     "SELECT count(*) FROM sqlite_schema WHERE name='exec_approvals_config'") == "0")
             }
@@ -120,7 +120,7 @@ struct NativeExecPolicyOwnerTests {
     func `forwarded approval cannot restore policy changed while the decision was pending`(engine: Engine) async throws {
         try await self.withFixture(engine: engine) { fixture in
             try await fixture.replace(self.policy(security: .allowlist, ask: .onMiss))
-            let pending = OSystemRunApprovalPolicySnapshot(
+            let pending = AurotroneSystemRunApprovalPolicySnapshot(
                 security: .allowlist, ask: .onMiss, askFallback: .deny,
                 autoAllowSkills: false, allowlistRules: [])
             try await fixture.replace(self.policy(security: .allowlist, ask: .always))
@@ -140,7 +140,7 @@ struct NativeExecPolicyOwnerTests {
         try await self.withFixture(engine: .postgres) { fixture in
             try await fixture.replace(self.policy(security: .allowlist, ask: .onMiss))
             try Data().write(to: fixture.root.appendingPathComponent("fail-commit"))
-            let pending = OSystemRunApprovalPolicySnapshot(
+            let pending = AurotroneSystemRunApprovalPolicySnapshot(
                 security: .allowlist, ask: .onMiss, askFallback: .deny,
                 autoAllowSkills: false, allowlistRules: [])
             let response = await ExecHostExecutor.handle(ExecHostRequest(
@@ -290,7 +290,7 @@ struct NativeExecPolicyOwnerTests {
                 "AUROTRONE_STATE_DIR": fixture.root.path,
                 "AUROTRONE_CONFIG_PATH": fixture.configURL.path,
             ],
-            defaults: ["o.gatewayProjectRootPath": fixture.project.path])
+            defaults: ["aurotrone.gatewayProjectRootPath": fixture.project.path])
         {
             do {
                 try await ExecApprovalsStore.withStateDirectory(fixture.root) {
@@ -363,7 +363,7 @@ private final class NativePolicyFixture: @unchecked Sendable {
           config.database.postgres.connection = 'postgresql://nativeproof@127.0.0.1:1/postgres?connect_timeout=1';
           fs.writeFileSync(configPath, JSON.stringify(config));
         }
-        const child = spawn(process.execPath, [path.join(repo, 'o.mjs'), ...process.argv.slice(2)],
+        const child = spawn(process.execPath, [path.join(repo, 'aurotrone.mjs'), ...process.argv.slice(2)],
           { cwd: repo, env: process.env, stdio: ['pipe', 'pipe', 'inherit'] });
         const output = [];
         child.stdout.on('data', chunk => output.push(chunk));
@@ -406,7 +406,7 @@ private final class NativePolicyFixture: @unchecked Sendable {
         environment["AUROTRONE_CONFIG_PATH"] = self.configURL.path
         environment["AUROTRONE_NO_BANNER"] = "1"
         let result = try await BoundedProcess.run(
-            path: self.project.appendingPathComponent("node_modules/.bin/o").path,
+            path: self.project.appendingPathComponent("node_modules/.bin/aurotrone").path,
             arguments: AppProfile.current.cliRootArguments + ["approvals", "native", "--stdin", "--json"],
             environment: environment, input: JSONSerialization.data(withJSONObject: request),
             outputLimit: 1024 * 1024, timeout: 60)
@@ -416,7 +416,7 @@ private final class NativePolicyFixture: @unchecked Sendable {
 
     func sqliteText(_ sql: String) throws -> String {
         var database: OpaquePointer?
-        let path = self.root.appendingPathComponent("state/o.sqlite").path
+        let path = self.root.appendingPathComponent("state/aurotrone.sqlite").path
         try #require(sqlite3_open_v2(path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
         defer { sqlite3_close(database) }
         var statement: OpaquePointer?
@@ -485,9 +485,9 @@ private final class NativePolicyFixture: @unchecked Sendable {
     func cleanUp() async throws {
         try self.gate?.close()
         if self.engine == .postgres, let connection, FileManager.default.fileExists(
-            atPath: self.root.appendingPathComponent("state/o.sqlite").path)
+            atPath: self.root.appendingPathComponent("state/aurotrone.sqlite").path)
         {
-            let schema = try self.sqliteText("SELECT schema FROM o_engine_anchor")
+            let schema = try self.sqliteText("SELECT schema FROM aurotrone_engine_anchor")
             try #require(schema.hasPrefix(self.schemaPrefix + "_"))
             let result = try await BoundedProcess.run(
                 path: "/opt/homebrew/opt/postgresql@17/bin/psql",

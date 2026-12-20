@@ -2,7 +2,7 @@ import { expect, it, vi, type Mock } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { PreparedModelRuntimePublicationSupersededError } from "../agents/prepared-model-runtime.errors.js";
 import type { RuntimeConfigWriteApplicationStatus } from "../config/runtime-write-application.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { activateSecretsRuntimeSnapshot } from "../secrets/runtime.js";
 import { buildGatewayReloadPlan } from "./config-reload-plan.js";
 import { createConfigReloadTestClock } from "./config-reload.test-support.js";
@@ -28,9 +28,9 @@ export function registerGatewaySupersededReloadTests({
   refreshContextWindowCache,
   refreshPreparedModelRuntimeSnapshots,
 }: ReloadTestFactories & {
-  refreshContextWindowCache: Mock<(config: OConfig) => Promise<void>>;
+  refreshContextWindowCache: Mock<(config: AurotroneConfig) => Promise<void>>;
   refreshPreparedModelRuntimeSnapshots: Mock<
-    (config: OConfig, options?: { catalogMode?: "live" | "static" }) => Promise<void>
+    (config: AurotroneConfig, options?: { catalogMode?: "live" | "static" }) => Promise<void>
   >;
 }): void {
   it.each([
@@ -44,11 +44,11 @@ export function registerGatewaySupersededReloadTests({
       successor === "invalid watched edit" || successor === "failed secrets preflight";
     const { clock, scheduler } = createConfigReloadTestClock();
     const watcher = successor === "invalid watched edit" ? installWatcherMock() : undefined;
-    const initialConfig: OConfig = { agents: { entries: { main: {}, retiring: {} } } };
-    const firstConfig: OConfig = {
+    const initialConfig: AurotroneConfig = { agents: { entries: { main: {}, retiring: {} } } };
+    const firstConfig: AurotroneConfig = {
       agents: { entries: { main: {}, retiring: {}, added: {} } },
     };
-    const nextConfig: OConfig =
+    const nextConfig: AurotroneConfig =
       successor === "agent removal"
         ? { agents: { entries: { main: {}, added: {} } } }
         : successor === "model-neutral edit"
@@ -82,7 +82,7 @@ export function registerGatewaySupersededReloadTests({
       logReload,
     });
     await reloader.ready;
-    const write = (config: OConfig, revision: number) =>
+    const write = (config: AurotroneConfig, revision: number) =>
       publishConfigWrite(
         writer.ref.current!,
         createConfigWriteNotification(config, `write-${revision}`, revision, "runtime", "source"),
@@ -150,7 +150,7 @@ export function registerGatewaySupersededReloadTests({
   ])("preserves the recovery distinction for $name", async ({ superseded, replaced }) => {
     const handlers = createGatewayReloadHandlers({});
     using _ = { [Symbol.dispose]: () => handlers.stopRestartRetries() };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           fixture: { baseUrl: "http://127.0.0.1:9/v1", apiKey: "synthetic-key", models: [] },
@@ -190,7 +190,7 @@ export function registerGatewaySupersededReloadTests({
     });
     const logReload = { info: vi.fn(), warn: vi.fn() };
     const handlers = createGatewayReloadHandlers({ logReload, requestRecoveryRestart });
-    const configA: OConfig = { agents: { defaults: { workspace: "/tmp/a" } } };
+    const configA: AurotroneConfig = { agents: { defaults: { workspace: "/tmp/a" } } };
     const reloadA = handlers.applyHotReload(
       createHotTailPlan({
         changedPaths: ["agents.defaults.workspace"],
@@ -206,7 +206,7 @@ export function registerGatewaySupersededReloadTests({
     expect(logReload.warn).toHaveBeenCalledWith(
       expect.stringContaining("reapply the config or restart the Gateway"),
     );
-    const configC: OConfig = { logging: { level: "debug" } };
+    const configC: AurotroneConfig = { logging: { level: "debug" } };
     await handlers.applyHotReload(
       createHotTailPlan(),
       configC,

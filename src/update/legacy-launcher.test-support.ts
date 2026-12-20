@@ -17,15 +17,15 @@ export function createLegacyLauncherFixture(state: string) {
       fs.writeFileSync(path.join(root, "dist", entry), "console.log('diagnostic fixture');\n");
     }
   }
-  const target = "releases/candidate/o";
+  const target = "releases/candidate/aurotrone";
   const slot = path.join(prefix, "aurotrone");
   fs.symlinkSync(path.resolve(prefix, target), slot, "junction");
-  const launcher = path.join(prefix, "o-launcher.mjs");
+  const launcher = path.join(prefix, "aurotrone-launcher.mjs");
   fs.writeFileSync(launcher, legacyLauncherSource);
   const trial = path.join(prefix, "releases", ".trial");
   const record = JSON.stringify({
     target: fs.readlinkSync(slot),
-    previous: path.resolve(prefix, "releases/previous/o"),
+    previous: path.resolve(prefix, "releases/previous/aurotrone"),
     version: "2026.11.7",
     createdAt: Date.now(),
     attempts: 0,

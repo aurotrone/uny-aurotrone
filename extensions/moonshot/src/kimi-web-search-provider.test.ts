@@ -6,7 +6,7 @@ const cnBaseUrl = "https://api.moonshot.cn/v1";
 const explicitBaseUrl = "https://kimi.example/v1";
 const fetchMock = vi.fn<typeof fetch>();
 const malformed = "Kimi API error: malformed JSON response";
-const docsUrl = "https://docs.o.ai";
+const docsUrl = "https://docs.aurotrone.ai";
 let query: string;
 
 type ToolContext = Parameters<ReturnType<typeof createKimiWebSearchProvider>["createTool"]>[0];
@@ -108,7 +108,7 @@ it("maps search results to wrapped structured results and honors count", async (
         /<<<EXTERNAL_UNTRUSTED_CONTENT[^]*Source: Web Search[^]*Install/,
       ),
       published: "2026-10-13",
-      siteName: "docs.o.ai",
+      siteName: "docs.aurotrone.ai",
     },
     expect.objectContaining({ published: undefined }),
   ]);

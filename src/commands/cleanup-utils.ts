@@ -19,7 +19,7 @@ import {
 } from "../agents/workspace-state-store.js";
 import { removeCompletionRegistrations } from "../cli/completion-runtime.js";
 import { resolveGatewayLockDir, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { formatErrorMessage, isMissingPathError } from "../infra/errors.js";
 import { movePathToTrash } from "../infra/fs-safe.js";
@@ -38,9 +38,9 @@ import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { retireFileLogForStateRemoval } from "../logging/logger.js";
 import { isValidAgentId } from "../routing/session-key.js";
 import type { RuntimeEnv } from "../runtime.js";
-import type { IncompatibleODatabase } from "../state/o-database-preflight.types.js";
-import { prepareOStateDatabaseRemoval } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { IncompatibleAurotroneDatabase } from "../state/aurotrone-database-preflight.types.js";
+import { prepareAurotroneStateDatabaseRemoval } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { shortenHomeInString, shortenHomePath } from "../utils.js";
 import {
   assertCleanupUnlistedLinkCurrent,
@@ -73,7 +73,7 @@ type CleanupResolvedPaths = {
 };
 
 type StateCleanupPaths = Pick<CleanupResolvedPaths, "configPath" | "stateDir" | "env">;
-type AgentSessionCleanup = StateCleanupPaths & { cfg: OConfig };
+type AgentSessionCleanup = StateCleanupPaths & { cfg: AurotroneConfig };
 
 type RemovalOptions = {
   configFile?: boolean;
@@ -160,7 +160,7 @@ async function resolveMoveToTrashSourcePath(targetPath: string): Promise<string>
 }
 
 export function buildCleanupPlan(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   stateDir: string;
   configPath: string;
   oauthDir: string;
@@ -1004,7 +1004,7 @@ export async function removeStateAndLinkedPaths(
 
   const lock = await acquireStateCleanupOwnership(cleanup);
   let lockHeld = true;
-  let removalAdmission: Awaited<ReturnType<typeof prepareOStateDatabaseRemoval>> | undefined;
+  let removalAdmission: Awaited<ReturnType<typeof prepareAurotroneStateDatabaseRemoval>> | undefined;
   const releaseLock = async () => {
     if (!lockHeld) {
       return;
@@ -1026,7 +1026,7 @@ export async function removeStateAndLinkedPaths(
     const lockPaths = await resolveStateCleanupLockPaths(lock);
     const lockDirs = [...new Set(lockPaths.map((lockPath) => path.dirname(lockPath)))];
     lock.assertCurrent();
-    const databasePath = resolveOStateSqlitePath({
+    const databasePath = resolveAurotroneStateSqlitePath({
       ...(cleanup.env ?? process.env),
       AUROTRONE_STATE_DIR: stateDir,
     });
@@ -1045,7 +1045,7 @@ export async function removeStateAndLinkedPaths(
     );
     lock.assertCurrent();
     const admission = await lock.run(() =>
-      prepareOStateDatabaseRemoval(databasePath, lock.assertCurrent),
+      prepareAurotroneStateDatabaseRemoval(databasePath, lock.assertCurrent),
     );
     removalAdmission = admission;
     const workspaces = await resolveStateCleanupWorkspaces(
@@ -1416,7 +1416,7 @@ export async function removeConfigCredentialsAndSessions(
   runtime: RuntimeEnv,
   options: {
     dryRun: boolean;
-    skipped: readonly IncompatibleODatabase[];
+    skipped: readonly IncompatibleAurotroneDatabase[];
     agentDatabasePaths: readonly string[];
     registryAvailable: boolean;
   },
@@ -1437,7 +1437,7 @@ export async function removeConfigCredentialsAndSessions(
         credentials,
         cleanup.workspaceDirs,
         [
-          resolveOStateSqlitePath(cleanup.env),
+          resolveAurotroneStateSqlitePath(cleanup.env),
           ...agentDatabasePaths,
           ...sessions.candidates.map((candidate) => candidate.path),
           ...(sessions.recoveryExclusions?.databasePaths ?? []),

@@ -11,11 +11,11 @@ import * as sourceReferences from "./plugin-source-references.js";
 import { getPluginSdkDeprecationUsage } from "./sdk-deprecation-usage.js";
 
 it("resolves repeated SDK requires once per target and loader generation", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-sdk-requires-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sdk-requires-"));
   const native = vi.spyOn(nativeModule, "tryNativeRequireModule");
   const owners = [createPluginCache(), createPluginCache()] as const;
   const instances = [new PluginInstance("sdk-reuse-first"), new PluginInstance("sdk-reuse-second")];
-  const legacy = "o/plugin-sdk/agent-runtime";
+  const legacy = "aurotrone/plugin-sdk/agent-runtime";
   try {
     const first = path.join(root, "first.cjs");
     const second = path.join(root, "second.cjs");
@@ -32,7 +32,7 @@ it("resolves repeated SDK requires once per target and loader generation", async
           tryNative: false,
           aliasMap: {
             [legacy]: target,
-            "o/plugin-sdk/alias": target,
+            "aurotrone/plugin-sdk/alias": target,
           },
         });
         return loader(entry) as { read(id: string): { value: string } };
@@ -44,7 +44,7 @@ it("resolves repeated SDK requires once per target and loader generation", async
       instance.run(() => {
         for (let i = 0; i < 50; i++) {
           expect(original.read(legacy).value).toBe("first");
-          expect(original.read("o/plugin-sdk/alias").value).toBe("first");
+          expect(original.read("aurotrone/plugin-sdk/alias").value).toBe("first");
         }
       });
       expect(getPluginSdkDeprecationUsage(instance.pluginId).map(({ id }) => id)).toEqual([legacy]);
@@ -71,32 +71,32 @@ it("resolves repeated SDK requires once per target and loader generation", async
 it.each(["prepared", "explicit"] as const)(
   "loads a compiled SDK module without source-transform parsing (%s aliases)",
   async (mode) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-sdk-prescan-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sdk-prescan-"));
     const owner = createPluginCache();
     const visit = vi.spyOn(sourceReferences, "visitPluginSourceReferences");
     try {
       fs.mkdirSync(path.join(root, "dist", "plugin-sdk"), { recursive: true });
-      fs.writeFileSync(path.join(root, "o.mjs"), "export {};\n");
+      fs.writeFileSync(path.join(root, "aurotrone.mjs"), "export {};\n");
       fs.writeFileSync(
         path.join(root, "package.json"),
         JSON.stringify({
           name: "aurotrone",
           type: "module",
-          bin: { aurotrone: "o.mjs" },
+          bin: { aurotrone: "aurotrone.mjs" },
           exports: { "./plugin-sdk/core": "./dist/plugin-sdk/core.js" },
         }),
       );
       const sdk = path.join(root, "dist", "plugin-sdk", "core.js");
       fs.writeFileSync(sdk, "export const answer = 42;\n");
       const entry = path.join(root, "entry.mjs");
-      fs.writeFileSync(entry, 'export { answer } from "o/plugin-sdk/core";\n');
+      fs.writeFileSync(entry, 'export { answer } from "aurotrone/plugin-sdk/core";\n');
       const loaded = withPluginCache(owner, () =>
         getCachedPluginModuleLoader({
           modulePath: entry,
           importerUrl: pathToFileURL(entry).href,
           devSourceRoot: root,
           tryNative: true,
-          ...(mode === "explicit" ? { aliasMap: { "o/plugin-sdk/core": sdk } } : {}),
+          ...(mode === "explicit" ? { aliasMap: { "aurotrone/plugin-sdk/core": sdk } } : {}),
         })(entry),
       );
       expect(loaded).toMatchObject({ answer: 42 });

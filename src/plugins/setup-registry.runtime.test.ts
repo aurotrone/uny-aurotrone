@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
@@ -37,8 +37,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     resetPluginRuntimeStateForTest();
     vi.restoreAllMocks();
     for (const stateDir of tempDirs.dirs) {
-      await closeOStateDatabaseByPathAsync(
-        resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+      await closeAurotroneStateDatabaseByPathAsync(
+        resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
       );
     }
     cleanup();
@@ -69,8 +69,8 @@ function currentSnapshot(hash: string, backend: string, workspaceDir?: string) {
 }
 
 it("keeps prepared CLI activation in the caller's machine-state root", async () => {
-  const compatRoot = tempDirs.make("o-cli-compat-");
-  const strictRoot = tempDirs.make("o-cli-strict-");
+  const compatRoot = tempDirs.make("aurotrone-cli-compat-");
+  const strictRoot = tempDirs.make("aurotrone-cli-strict-");
   const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
   try {
     await using cache = createPluginCache();

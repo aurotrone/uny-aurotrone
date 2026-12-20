@@ -1,13 +1,13 @@
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { listAgentIds } from "../agents/agent-scope.js";
 import { DEFAULT_HEARTBEAT_ACK_MAX_CHARS } from "../auto-reply/heartbeat.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { tryResolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { CronStoreSelectionRequiredError } from "../cron/store/selection-error.js";
 import type { CronJob } from "../cron/types.js";
 
 function resolveHeartbeatSummaryJobs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   jobs: readonly CronJob[],
 ): Array<CronJob & { agentId: string }> {
   const defaultAgentId = tryResolveAmbientOwnerAgentId(cfg);
@@ -18,7 +18,7 @@ function resolveHeartbeatSummaryJobs(
 }
 
 export async function readHeartbeatSummarySnapshot(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   storePath?: string,
   storeKey?: string,
 ): Promise<CronJob[]> {

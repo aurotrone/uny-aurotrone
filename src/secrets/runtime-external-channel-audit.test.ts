@@ -84,7 +84,7 @@ function inactiveExecRef(id: string) {
 function createExternalChannelRecord(id: ExternalizedChannelId): PluginManifestRecord {
   const rootDir = path.resolve("extensions", id);
   return createPluginManifestRecordFixture({
-    id: id === "qqbot" ? "o-qqbot" : id,
+    id: id === "qqbot" ? "aurotrone-qqbot" : id,
     channels: [id],
     origin: "global",
     rootDir,
@@ -215,7 +215,7 @@ describe("secrets runtime externalized channel SecretRef audit", () => {
       ...(active
         ? { includeAuthStoreRefs: false }
         : {
-            agentDirs: ["/tmp/o-agent-main"],
+            agentDirs: ["/tmp/aurotrone-agent-main"],
             loadAuthStore: () => loadAuthStoreWithProfiles({}),
           }),
       loadablePluginOrigins: externalChannelOrigins(records),

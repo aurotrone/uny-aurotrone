@@ -5,8 +5,8 @@ import { upsertAcpSessionMeta } from "../acp/runtime/session-meta.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatMetadataHarness } from "./server-methods/chat-metadata-runtime.test-support.js";
 import { buildGatewaySessionSnapshot } from "./session-event-payload.js";
 import { projectSessionPatchResult } from "./session-utils-model.js";
@@ -28,10 +28,10 @@ it.each([
 ])(
   "projects $kind from the authoritative row through all client surfaces",
   async ({ kind, key, locked }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", label: "runtime-selection-owner" },
       async (state) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             defaults: {
               workspace: state.workspaceDir,

@@ -1,22 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "vitest";
 import { startQaMockOpenAiServer } from "../extensions/qa-lab/api.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { createTrackedProvider } from "../src/gateway/test-helpers.tracked-provider.js";
 import { connectRestartClient, writeRestartToolCall } from "./gateway-restart.test-support.js";
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 async function createA2aGateway(
   baseUrl: string,
-  tools: NonNullable<OConfig["tools"]>,
-  messages?: OConfig["messages"],
+  tools: NonNullable<AurotroneConfig["tools"]>,
+  messages?: AurotroneConfig["messages"],
   signal?: AbortSignal,
 ) {
-  const gateway = await createOTestInstance({
+  const gateway = await createAurotroneTestInstance({
     name: "a2a-correlated-replies",
     signal,
     config: {

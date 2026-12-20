@@ -25,9 +25,9 @@ import {
 } from "./cli/startup-trace.js";
 import { normalizeWindowsArgv } from "./cli/windows-argv.js";
 import {
-  enableOCompileCache,
+  enableAurotroneCompileCache,
   resolveEntryInstallRoot,
-  respawnWithoutOCompileCacheIfNeeded,
+  respawnWithoutAurotroneCompileCacheIfNeeded,
 } from "./entry.compile-cache.js";
 import { buildCliRespawnPlan, runCliRespawnPlan } from "./entry.respawn.js";
 import { tryHandleRootVersionFastPath } from "./entry.version-fast-path.js";
@@ -35,7 +35,7 @@ import { installDatabaseProcessRole } from "./infra/database-engine/admission-sc
 import { normalizeEnv } from "./infra/env.js";
 import { fsSafeEnvInput } from "./infra/fs-safe-env.js";
 import { isMainModule } from "./infra/is-main.js";
-import { ensureOExecMarkerOnProcess } from "./infra/o-exec-env.js";
+import { ensureAurotroneExecMarkerOnProcess } from "./infra/aurotrone-exec-env.js";
 import "./shared/detached-async-context.js";
 import { installProcessWarningFilter } from "./infra/warning-filter.js";
 import {
@@ -48,9 +48,9 @@ import { defaultRuntime, ExitError } from "./runtime.js";
 const inheritedRuntimeEnv = { ...process.env };
 
 const ENTRY_WRAPPER_PAIRS = [
-  { wrapperBasename: "o.mjs", entryBasename: "entry.js" },
-  { wrapperBasename: "o.mjs", entryBasename: "entry.mjs" },
-  { wrapperBasename: "o.js", entryBasename: "entry.js" },
+  { wrapperBasename: "aurotrone.mjs", entryBasename: "entry.js" },
+  { wrapperBasename: "aurotrone.mjs", entryBasename: "entry.mjs" },
+  { wrapperBasename: "aurotrone.js", entryBasename: "entry.js" },
 ] as const;
 
 async function writeCapturedCliArgumentError(message: string): Promise<void> {
@@ -137,7 +137,7 @@ async function runEntryMain(): Promise<void> {
   }
   const entryFile = fileURLToPath(import.meta.url);
   const installRoot = resolveEntryInstallRoot(entryFile);
-  ensureOExecMarkerOnProcess();
+  ensureAurotroneExecMarkerOnProcess();
   installProcessWarningFilter();
   normalizeEnv();
   process.argv = normalizeWindowsArgv(process.argv);
@@ -165,7 +165,7 @@ async function runEntryMain(): Promise<void> {
 
   const waitingForCompileCacheRespawn =
     !isNodeHostLauncherChild() &&
-    (await respawnWithoutOCompileCacheIfNeeded({
+    (await respawnWithoutAurotroneCompileCacheIfNeeded({
       currentFile: entryFile,
       env: startupEnv,
       prepareWriteError: async () => {
@@ -174,7 +174,7 @@ async function runEntryMain(): Promise<void> {
       },
     }));
   if (!waitingForCompileCacheRespawn) {
-    enableOCompileCache({
+    enableAurotroneCompileCache({
       currentFile: entryFile,
       installRoot,
     });
@@ -245,14 +245,14 @@ async function runEntryMain(): Promise<void> {
         };
         const managedNodeStatePath = getManagedNodeHostStatePath();
         if (managedNodeStatePath) {
-          const { withExistingOStateSchema } =
-            await import("./state/o-state-db-schema-policy.js");
-          await withExistingOStateSchema({ path: managedNodeStatePath }, async () => {
-            const { openOStateDatabase, closeOStateDatabaseByPathAsync } =
-              await import("./state/o-state-db.js");
-            openOStateDatabase({ path: managedNodeStatePath });
+          const { withExistingAurotroneStateSchema } =
+            await import("./state/aurotrone-state-db-schema-policy.js");
+          await withExistingAurotroneStateSchema({ path: managedNodeStatePath }, async () => {
+            const { openAurotroneStateDatabase, closeAurotroneStateDatabaseByPathAsync } =
+              await import("./state/aurotrone-state-db.js");
+            openAurotroneStateDatabase({ path: managedNodeStatePath });
             await run(async () => {
-              await closeOStateDatabaseByPathAsync(managedNodeStatePath);
+              await closeAurotroneStateDatabaseByPathAsync(managedNodeStatePath);
             });
           });
         } else {

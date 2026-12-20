@@ -2,18 +2,18 @@ import {
   captureChannelReadAuthority,
   captureEffectAuthority,
   resolveFetch,
-} from "o/plugin-sdk/fetch-runtime";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { MAX_TIMER_TIMEOUT_MS, resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { readResponseTextLimited } from "o/plugin-sdk/provider-http";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { MAX_TIMER_TIMEOUT_MS, resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readResponseTextLimited } from "aurotrone/plugin-sdk/provider-http";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   parseRetryAfterHeaderSeconds,
   resolveRetryConfig,
   retryAsync,
   type RetryConfig,
-} from "o/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { getDiscordEndpointRuntime, type DiscordEndpointRuntime } from "./endpoint-runtime.js";
 import { isDiscordHtmlResponseBody, summarizeDiscordResponseBody } from "./error-body.js";
 import { parseDiscordRetryAfterBodySeconds } from "./retry-after.js";

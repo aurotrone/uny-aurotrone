@@ -6,7 +6,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { createRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { requestGatewayRestartWithSignalAdmission } from "../infra/restart.js";
 import {
   getLegacyPluginSdkResourceHost,
@@ -72,7 +72,7 @@ it.each([false, true])(
     });
     const time = createGatewaySchedulerClock();
     const scheduler = createTestGatewayScheduler(time.clock);
-    const channelConfig = (name: string): OConfig => ({
+    const channelConfig = (name: string): AurotroneConfig => ({
       channels: { telegram: { accounts: { default: { name } } } },
     });
     const initialConfig = channelConfig("Before");

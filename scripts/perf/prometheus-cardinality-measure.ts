@@ -33,10 +33,10 @@ const {
 );
 const record = createWorkerRequestMetricsRecorder(store);
 const workerFamilies = new Set([
-  "o_worker_request_seconds",
-  "o_worker_request_phase_seconds",
-  "o_worker_queue_wait_seconds",
-  "o_worker_queue_depth",
+  "aurotrone_worker_request_seconds",
+  "aurotrone_worker_request_phase_seconds",
+  "aurotrone_worker_queue_wait_seconds",
+  "aurotrone_worker_queue_depth",
 ]);
 const timing = {
   dispatched: 0,
@@ -81,17 +81,17 @@ for (const row of [...shape.histograms, ...shape.scalars]) {
   }
 }
 for (let index = 0; index < 22; index++) {
-  store.gauge("o_worker_queue_depth", "Synthetic queue depth", { kind: `kind-${index}` }, 0);
+  store.gauge("aurotrone_worker_queue_depth", "Synthetic queue depth", { kind: `kind-${index}` }, 0);
 }
 requests.forEach((_, index) => observe(index));
 const scrape = store.render().toString();
-assert(!scrape.includes("o_prometheus_series_dropped_total"), "Fixture dropped series");
+assert(!scrape.includes("aurotrone_prometheus_series_dropped_total"), "Fixture dropped series");
 const preserved = (text: string) =>
   text
     .split("\n")
     .filter(
       (line) =>
-        !/^o_worker_request(?:_phase)?_seconds_bucket\{/.test(line) ||
+        !/^aurotrone_worker_request(?:_phase)?_seconds_bucket\{/.test(line) ||
         line.includes('le="+Inf"'),
     )
     .join("\n");

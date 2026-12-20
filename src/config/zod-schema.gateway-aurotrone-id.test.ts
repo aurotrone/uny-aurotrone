@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
-const parse = (oId: unknown) => OSchema.safeParse({ gateway: { oId } });
+const parse = (aurotroneId: unknown) => AurotroneSchema.safeParse({ gateway: { aurotroneId } });
 
-describe("gateway.oId", () => {
+describe("gateway.aurotroneId", () => {
   it("round-trips the Labs switch and service endpoints", () => {
-    const oId = {
+    const aurotroneId = {
       enabled: true,
       issuerUrl: "https://issuer.example.test/api/auth",
       clientId: "control-ui-client",
@@ -13,14 +13,14 @@ describe("gateway.oId", () => {
       relayUrl: "https://relay.example.test/",
       loaderDomain: "loader.example.test",
     };
-    const parsed = parse(oId);
-    expect(parsed.success && parsed.data.gateway?.oId).toStrictEqual(oId);
+    const parsed = parse(aurotroneId);
+    expect(parsed.success && parsed.data.gateway?.aurotroneId).toStrictEqual(aurotroneId);
   });
 
   it("requires an explicit known protocol without adding a default to existing configs", () => {
     for (const protocol of ["v1", "v2"]) {
       const result = parse({ protocol });
-      expect(result.success && result.data.gateway?.oId).toStrictEqual({ protocol });
+      expect(result.success && result.data.gateway?.aurotroneId).toStrictEqual({ protocol });
     }
     expect(parse({ protocol: "auto" }).success).toBe(false);
     expect(parse({ protocol: 2 }).success).toBe(false);
@@ -34,7 +34,7 @@ describe("gateway.oId", () => {
   it("accepts a nonempty relay list and validates each URL", () => {
     const relayUrls = ["https://relay.example.test/", "https://relay2.example.test/"];
     const parsed = parse({ relayUrls });
-    expect(parsed.success && parsed.data.gateway?.oId?.relayUrls).toEqual(relayUrls);
+    expect(parsed.success && parsed.data.gateway?.aurotroneId?.relayUrls).toEqual(relayUrls);
     expect(parse({ relayUrls: [] }).success).toBe(false);
     expect(parse({ relayUrls: [relayUrls[0], "http://relay2.example.test/"] }).success).toBe(false);
   });

@@ -22,7 +22,7 @@ const installer = readStandaloneInstaller(process.cwd(), "install.sh");
 const node = requireNodeTool("node");
 const version = "2026.10.1";
 const revision = "1.4.3-canary.1+abcdef123";
-const tag = "o-fixture";
+const tag = "aurotrone-fixture";
 const sha = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 
 function executable(path: string, source: string) {
@@ -52,28 +52,28 @@ case "$1" in
   add)
     printf 'add:%s launcher:%s\\n' "$*" "$AUROTRONE_PACKAGE_BUN_LAUNCHER" >> "$FIXTURE_ROOT/effects"
     if command -v node >/dev/null; then echo 'Node visible during Bun install' >&2; exit 77; fi
-    if [[ -f "$HOME/.bun/bin/o" && ! -L "$HOME/.bun/bin/o" ]]; then echo 'error: failed to link aurotrone: EEXIST' >&2; exit 1; fi
+    if [[ -f "$HOME/.bun/bin/aurotrone" && ! -L "$HOME/.bun/bin/aurotrone" ]]; then echo 'error: failed to link aurotrone: EEXIST' >&2; exit 1; fi
     if [[ "\${FAIL_BUN_ADD:-0}" == 1 ]]; then exit 79; fi
     mkdir -p "$HOME/.bun/bin" "$HOME/package/scripts/lib" "$HOME/package/dist"
     printf '{"buildId":"candidate"}' > "$HOME/package/dist/build-info.json"
     if [[ "\${OMIT_PACKAGE_PIN:-0}" != 1 ]]; then
-      cp "$FIXTURE_ROOT/\${PACKAGE_PIN:-pin.json}" "$HOME/package/scripts/lib/o-bun.json"
+      cp "$FIXTURE_ROOT/\${PACKAGE_PIN:-pin.json}" "$HOME/package/scripts/lib/aurotrone-bun.json"
     fi
     printf '{"name":"aurotrone"}' > "$HOME/package/package.json"
-    touch "$HOME/package/o.mjs"
+    touch "$HOME/package/aurotrone.mjs"
     cp "$LAUNCHER_SOURCE" "$HOME/package/scripts/lib/bun-cli-launcher.mjs"
-    ln -sf "$HOME/package/o.mjs" "$HOME/.bun/bin/o"
+    ln -sf "$HOME/package/aurotrone.mjs" "$HOME/.bun/bin/aurotrone"
     "$REAL_NODE" -e 'const { installBunCliLauncher } = require(process.env.LAUNCHER_SOURCE); installBunCliLauncher({ packageRoot: process.env.HOME + "/package", bunPath: process.argv[1], binDir: process.env.HOME + "/.bun/bin" });' "$0"
     ;;
-  */o.mjs)
+  */aurotrone.mjs)
     shift
     printf 'cli:%s\\n' "$*" >> "$FIXTURE_ROOT/effects"
     case "$1" in
       --version) echo "Aurotrone \${CLI_VERSION:-${version}}" ;;
-      --profile|update) printf '%s\\0' "$HOME/.bun/bin/o" "$@" ;;
-      config) echo "$HOME/.o/o.json" ;;
+      --profile|update) printf '%s\\0' "$HOME/.bun/bin/aurotrone" "$@" ;;
+      config) echo "$HOME/.aurotrone/aurotrone.json" ;;
       daemon) printf '{"service":{"command":%s,"loaded":%s,"targetRole":"%s","runtime":{"status":"%s","state":"%s","subState":"%s"}},"gateway":{"port":28789,"portSource":"service args"}}\\n' "\${SERVICE_COMMAND:-null}" "\${SERVICE_LOADED:-false}" "\${SERVICE_ROLE:-target}" "\${SERVICE_STATUS:-unknown}" "\${SERVICE_STATE:-active}" "\${SERVICE_SUBSTATE:-running}" ;;
-      onboard) mkdir -p "$HOME/.o"; echo '{}' > "$HOME/.o/o.json" ;;
+      onboard) mkdir -p "$HOME/.aurotrone"; echo '{}' > "$HOME/.aurotrone/aurotrone.json" ;;
       gateway)
         case "$*" in
           'gateway install --stage-only --update-executor check')
@@ -158,7 +158,7 @@ while [[ $# -gt 1 ]]; do
 done
 printf '%s\\n' "$1" >> "$FIXTURE_ROOT/requests"
 case "$1" in
-  https://registry.test/-/package/o/dist-tags) cp "$FIXTURE_ROOT/registry.json" "$out" ;;
+  https://registry.test/-/package/aurotrone/dist-tags) cp "$FIXTURE_ROOT/registry.json" "$out" ;;
   https://pin.test/v${version}/pin.json) cp "$FIXTURE_ROOT/pin.json" "$out" ;;
   https://release.test/*/bun.zip) cp "$FIXTURE_ROOT/bun.zip" "$out" ;;
   *) echo "Unexpected network request: $1" >&2; exit 90 ;;
@@ -221,7 +221,7 @@ describe("install.sh Bun runtime", () => {
       const result = f.run(args);
       expect(result.status, output(result)).toBe(0);
     }
-    const launcher = join(f.home, ".bun/bin/o");
+    const launcher = join(f.home, ".bun/bin/aurotrone");
     const installed = readFileSync(launcher, "utf8");
     const failed = f.run(args, { FAIL_BUN_ADD: "1" });
     expect(failed.status, output(failed)).toBe(79);
@@ -241,7 +241,7 @@ describe("install.sh Bun runtime", () => {
     expect(result.status, output(result)).toBe(1);
     expect(output(result)).toContain("Registry did not return an exact published npm version.");
     expect(readFileSync(join(f.root, "requests"), "utf8")).toBe(
-      "https://registry.test/-/package/o/dist-tags\n",
+      "https://registry.test/-/package/aurotrone/dist-tags\n",
     );
     expect(existsSync(join(f.root, "effects"))).toBe(false);
   });
@@ -276,11 +276,11 @@ describe("install.sh Bun runtime", () => {
     expect(output(result)).toContain(tag);
     expect(output(result)).toContain("bun.zip");
     expect(output(result)).toContain(
-      join(f.home, "alternate", ".o/tools", `bun-${tag}`, "bun"),
+      join(f.home, "alternate", ".aurotrone/tools", `bun-${tag}`, "bun"),
     );
 
     expect(readFileSync(join(f.root, "requests"), "utf8").split("\n").filter(Boolean)).toEqual([
-      "https://registry.test/-/package/o/dist-tags",
+      "https://registry.test/-/package/aurotrone/dist-tags",
       `https://pin.test/v${version}/pin.json`,
     ]);
     expect(existsSync(join(f.root, "effects"))).toBe(false);
@@ -307,7 +307,7 @@ describe("install.sh Bun runtime", () => {
     [["--runtime", "bun"], { FIXTURE_MUSL: "1" }, "glibc Linux"],
     [["--runtime", "bun"], { OSTYPE: "msys" }, "Unsupported operating system"],
     [["--runtime", "bun", "--version", "./local.tgz"], {}, "published npm version"],
-    [["--runtime", "bun", "--version", "github:o/o"], {}, "published npm version"],
+    [["--runtime", "bun", "--version", "github:aurotrone/aurotrone"], {}, "published npm version"],
     [["--runtime", "bun", "--bun-path", "relative/bun"], {}, "absolute, executable"],
   ] as const)("refuses invalid requests: %j", (args, env, message) => {
     const f = fixture();
@@ -355,7 +355,7 @@ describe("install.sh Bun runtime", () => {
       expect(output(result)).toMatch(/checksum mismatch|fork pin|Missing or invalid Bun pin/);
       expect(existsSync(join(f.root, "effects"))).toBe(false);
       expect(readdirSync(f.tmp)).toEqual([]);
-      const target = join(f.home, ".o/tools", `bun-${tag}`);
+      const target = join(f.home, ".aurotrone/tools", `bun-${tag}`);
       if (existsSync(target)) {
         expect(readdirSync(target)).toEqual([]);
       }
@@ -376,7 +376,7 @@ describe("install.sh Bun runtime", () => {
         SERVICE_SUBSTATE: "auto-restart",
       });
       expect(result.status, output(result)).toBe(0);
-      const launcher = join(f.home, ".bun/bin/o").replaceAll(" ", "\\ ");
+      const launcher = join(f.home, ".bun/bin/aurotrone").replaceAll(" ", "\\ ");
       expect(output(result)).toContain(`Run: ${launcher} onboard --skip-daemon`);
       expect(readFileSync(join(f.root, "effects"), "utf8")).not.toMatch(/cli:(gateway |onboard )/);
     },
@@ -404,7 +404,7 @@ describe("install.sh Bun runtime", () => {
         expect(output(result)).toContain(`export PATH="${f.home}/.bun/bin:$PATH"`);
         expect(readFileSync(outsideProfile, "utf8")).toBe("# untouched\n");
       }
-      const target = join(f.home, ".o/tools", `bun-${tag}`, "bun");
+      const target = join(f.home, ".aurotrone/tools", `bun-${tag}`, "bun");
       expect(sha(readFileSync(target))).toBe(f.artifact.executableSha256);
       expect(readFileSync(join(f.root, "service-tmpdir"), "utf8")).toBe(f.tmp);
       expect(readFileSync(join(f.root, "effects"), "utf8")).toContain(
@@ -413,11 +413,11 @@ describe("install.sh Bun runtime", () => {
       expect(readFileSync(join(f.home, ".bashrc"), "utf8").trim().split("\n").at(-1)).toBe(
         `export PATH="${f.home}/.bun/bin:$PATH"`,
       );
-      f.pin.tag = "o-new-pin";
+      f.pin.tag = "aurotrone-new-pin";
       writeFileSync(join(f.root, "pin.json"), JSON.stringify(f.pin));
       const updated = f.run(["--runtime", "bun", "--no-onboard"], { SERVICE_LOADED: "true" });
       expect(updated.status, output(updated)).toBe(0);
-      const updatedTarget = join(f.home, ".o/tools/bun-o-new-pin/bun");
+      const updatedTarget = join(f.home, ".aurotrone/tools/bun-aurotrone-new-pin/bun");
       expect(readFileSync(join(f.root, "effects"), "utf8")).toContain(
         `cli:gateway install --runtime bun --runtime-path ${updatedTarget} --force --port 28789`,
       );
@@ -447,24 +447,24 @@ describe("install.sh Bun runtime", () => {
       const f = fixture("home with spaces");
       if (before !== "missing") {
         executable(
-          join(f.root, "bin/o"),
+          join(f.root, "bin/aurotrone"),
           `#!/bin/sh\necho '{"service":{"loaded":${before === "running"},"runtime":{"status":"${before}"}}}'\n`,
         );
       }
       const policy = after === "disabled" || after === "unreadable" ? after : "enabled";
       const unloaded = after === "unloaded" || policy !== "enabled";
       const printDisabled =
-        policy === "unreadable" ? "exit 1" : `echo '"ai.o.work" => ${policy}'`;
+        policy === "unreadable" ? "exit 1" : `echo '"ai.aurotrone.work" => ${policy}'`;
       executable(join(f.root, "bin/launchctl"), `#!/bin/sh\n${printDisabled}\n`);
       const profile = ["previous", "unknown-owner"].includes(servingBuild) ? "work" : undefined;
-      const prefix = join(f.home, profile ? ".o-work" : ".o", "git-install");
-      const resident = join(prefix, "o-launcher.mjs");
+      const prefix = join(f.home, profile ? ".aurotrone-work" : ".aurotrone", "git-install");
+      const resident = join(prefix, "aurotrone-launcher.mjs");
       const run = f.run(["--runtime", "bun", "--no-onboard"], {
         OSTYPE: "darwin",
         AUROTRONE_PROFILE: profile,
         AUROTRONE_SQLITE_LIBRARY: join(f.root, "bun.zip"),
         SERVICE_COMMAND: JSON.stringify({
-          sourcePath: "/Library/LaunchAgents/ai.o.work.plist",
+          sourcePath: "/Library/LaunchAgents/ai.aurotrone.work.plist",
           programArguments:
             servingBuild === "unknown-owner" ? undefined : [node, resident, "gateway", "run"],
         }),
@@ -495,7 +495,7 @@ describe("install.sh Bun runtime", () => {
         const target = `file:${join(f.home, "package")}`;
         expect(pasted.stdout.split("\0").slice(0, -1)).toEqual(
           servingBuild === "missing" || servingBuild === "unknown-owner"
-            ? [join(f.home, ".bun/bin/o"), ...update, "status"]
+            ? [join(f.home, ".bun/bin/aurotrone"), ...update, "status"]
             : [realpathSync(node), resident, ...update, "--tag", target],
         );
         if (profile) {
@@ -512,7 +512,7 @@ describe("install.sh Bun runtime", () => {
       expect(calls).toEqual([
         ...(support === "yes"
           ? [
-              `cli:gateway install --runtime bun --runtime-path ${join(f.home, ".o/tools", `bun-${tag}`, "bun")} --force --stage-only --json`,
+              `cli:gateway install --runtime bun --runtime-path ${join(f.home, ".aurotrone/tools", `bun-${tag}`, "bun")} --force --stage-only --json`,
             ]
           : []),
         ...(resume ? [`cli:gateway ${resume}`] : []),
@@ -529,8 +529,8 @@ describe("install.sh Bun runtime", () => {
     "keeps a healthy running service with an older CLI",
     () => {
       const f = fixture();
-      mkdirSync(join(f.home, ".o"));
-      writeFileSync(join(f.home, ".o/o.json"), "{}");
+      mkdirSync(join(f.home, ".aurotrone"));
+      writeFileSync(join(f.home, ".aurotrone/aurotrone.json"), "{}");
       const run = f.run(["--runtime", "bun", "--no-onboard"], {
         SERVICE_LOADED: "true",
         STAGE_SUPPORTED: "no",
@@ -593,7 +593,7 @@ describe("install.sh Bun runtime", () => {
   it("leaves a running macOS Gateway alone when its config is outside the service scope", () => {
     const f = fixture();
     executable(
-      join(f.root, "bin/o"),
+      join(f.root, "bin/aurotrone"),
       `#!/bin/sh\necho '{"service":{"loaded":true,"runtime":{"status":"running"}}}'\n`,
     );
     const run = f.run(["--runtime", "bun", "--no-onboard"], {
@@ -690,7 +690,7 @@ describe("install.sh Bun runtime", () => {
       pin = pin.replace("{", '{"tag":"other",');
     }
     if (fault === "escaped value") {
-      pin = pin.replace(tag, "o-" + String.raw`\u0066` + "ixture");
+      pin = pin.replace(tag, "aurotrone-" + String.raw`\u0066` + "ixture");
     }
     if (fault === "path key") {
       pin = pin.replace('"artifacts":', '"artifacts/linux-x64":');

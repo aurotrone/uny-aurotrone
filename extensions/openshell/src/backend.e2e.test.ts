@@ -5,8 +5,8 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { CreateSandboxBackendParams, SandboxBackendHandle } from "o/plugin-sdk/sandbox";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
+import type { CreateSandboxBackendParams, SandboxBackendHandle } from "aurotrone/plugin-sdk/sandbox";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import {
   buildOpenShellPolicyYaml,
@@ -45,7 +45,7 @@ RUN groupadd -g 1000660000 sandbox && \\
     useradd -m -u 1000660000 -g sandbox sandbox && \\
     install -d -o sandbox -g sandbox /sandbox
 
-RUN echo "o-openshell-e2e" > /opt/openshell-e2e-marker.txt
+RUN echo "aurotrone-openshell-e2e" > /opt/openshell-e2e-marker.txt
 
 USER sandbox
 WORKDIR /sandbox
@@ -211,7 +211,7 @@ HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
       "--detach",
       "--rm",
       "--label",
-      `o.ai/openshell-e2e-gateway=${gatewayName}`,
+      `aurotrone.ai/openshell-e2e-gateway=${gatewayName}`,
       "-e",
       `RESPONSE_BODY=${responseBody}`,
       "-p",
@@ -309,7 +309,7 @@ it
     const scopeSuffix = `${process.pid}-${Date.now()}`;
     const scopeKey = `session:openshell-e2e-deny:${scopeSuffix}`;
     const testRunId = `${process.pid.toString(36)}${Date.now().toString(36)}`;
-    const imageTag = `o-openshell-e2e:${testRunId}`;
+    const imageTag = `aurotrone-openshell-e2e:${testRunId}`;
     const openShellWorkspace = `oc-w-${testRunId.slice(-14)}`;
     let hostPolicyServer: Awaited<ReturnType<typeof startHostPolicyServer>> | undefined;
     let mirrorSocketServer: net.Server | undefined;
@@ -476,7 +476,7 @@ it
       expect(execResult.code).toBe(0);
       const stdout = execResult.stdout.trim();
       expect(stdout).toContain("/sandbox");
-      expect(stdout).toContain("o-openshell-e2e");
+      expect(stdout).toContain("aurotrone-openshell-e2e");
       expect(stdout).toContain("seed-from-local");
 
       const manager = createOpenShellSandboxBackendManager({ pluginConfig });
@@ -660,7 +660,7 @@ it
         await expect(fs.stat(sshConfigPath!)).rejects.toMatchObject({ code: "ENOENT" });
         await expectExec(
           candidate,
-          "test -z \"$(find /tmp -maxdepth 1 -name 'o-sandbox-exec-*' -print)\" && printf recovered",
+          "test -z \"$(find /tmp -maxdepth 1 -name 'aurotrone-sandbox-exec-*' -print)\" && printf recovered",
           "recovered",
         );
       }

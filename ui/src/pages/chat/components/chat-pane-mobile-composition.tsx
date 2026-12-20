@@ -154,7 +154,7 @@ export function ChatPaneMobileComposition(props: {
       onOpenMachine={() => host()?.navigate(machinePage)}
     />
   );
-  let actionsMenu: HTMLElementTagNameMap["o-chat-header-session-menu"] | undefined;
+  let actionsMenu: HTMLElementTagNameMap["aurotrone-chat-header-session-menu"] | undefined;
   const registerActionsMenu = (element: NonNullable<typeof actionsMenu>) => {
     actionsMenu = element;
     return () => {

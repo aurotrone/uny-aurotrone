@@ -50,7 +50,7 @@ describe("scripts/pr wrappers", () => {
     "rejects foreign recovery origins before %s bootstrap or cleanup",
     (route) => {
       const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
-      const cache = join(realpathSync(fixture.env.HOME), ".cache/o/pr-dependencies/v3");
+      const cache = join(realpathSync(fixture.env.HOME), ".cache/aurotrone/pr-dependencies/v3");
       withDependencyCacheLock(cache, () => {});
       const database = join(cache, "lifetime.sqlite");
       const before = readFileSync(database);
@@ -84,7 +84,7 @@ describe("scripts/pr wrappers", () => {
                   "-c",
                   `
 set -e
-anchor=$(mktemp -d "$TMPDIR/o-pr-anchor-v3.$$.XXXXXX")
+anchor=$(mktemp -d "$TMPDIR/aurotrone-pr-anchor-v3.$$.XXXXXX")
 mkdir "$anchor/scripts"
 cp "$1/scripts/pr" "$anchor/scripts/pr"
 export AUROTRONE_PR_ANCHOR_REPO_ROOT="$1"
@@ -348,7 +348,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Bootstrap closure unavailable");
     expect(result.stderr).toContain("retaining");
-    expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toHaveLength(1);
+    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toHaveLength(1);
     expect(existsSync(marker)).toBe(false);
   });
 
@@ -366,7 +366,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.stderr).toContain("Selected source overlaps the reserved bootstrap directory");
     expect(result.stderr).not.toContain("must not extract");
     collectFinishedDependencies(fixture);
-    expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toHaveLength(0);
+    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toHaveLength(0);
   });
 
   itPosix("reauthenticates parent cleanup after a failed selected extraction", () => {
@@ -383,7 +383,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Bootstrap changed during selected extraction");
     expect(result.stderr).toContain("cannot be authenticated");
-    expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toHaveLength(1);
+    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toHaveLength(1);
     expect(existsSync(marker)).toBe(false);
   });
 
@@ -415,7 +415,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.stderr).toContain("running wrapper code materialized from");
     expect(readScript(calls)).toContain("shell --version\n");
     expect(readScript(calls)).toContain("node --version\n");
-    const adapters = matchingEntries(fixture.root, "o-pr-git.");
+    const adapters = matchingEntries(fixture.root, "aurotrone-pr-git.");
     expect(adapters).toHaveLength(1);
     const adapter = join(fixture.root, adapters[0]!);
     expect(lstatSync(join(adapter, "git")).isFile()).toBe(true);
@@ -493,7 +493,7 @@ if (tool === "git") {
     input = readFileSync(0);
     const paths = input.toString("utf8").trimEnd().split("\n");
     const bootstrap = paths.every(path => path.includes("/.pr-bootstrap/"));
-    const selected = paths.every(path => /\/o-pr-anchor-v3\.[^/]+\//.test(path) && !path.includes("/.pr-bootstrap/"));
+    const selected = paths.every(path => /\/aurotrone-pr-anchor-v3\.[^/]+\//.test(path) && !path.includes("/.pr-bootstrap/"));
     targeted = phase === "bootstrap" ? bootstrap : selected;
   }
 } else {
@@ -632,7 +632,7 @@ echo "canonical wrapper executed";`,
     );
     expect(result.stderr).not.toContain("Refusing to silently substitute");
     collectFinishedDependencies(fixture);
-    const anchors = matchingEntries(fixture.root, "o-pr-anchor-v3.");
+    const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
     expect(anchors).toHaveLength(0);
   });
 
@@ -709,7 +709,7 @@ if (process.env.PR_TEST_INTERRUPT !== "1") process.exit(Number(process.env.PR_TE
         expect(readScript(started)).toBe("operation started\n");
       }
       collectFinishedDependencies(fixture);
-      expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+      expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
     },
   );
 
@@ -728,7 +728,7 @@ case "\${3##*/}:\${7##*/}" in export-tree.py:${ANCHOR_PREFIX}*) chmod a-x "$7/sc
     });
     expect(result.status, result.stdout + result.stderr).toBe(1);
     collectFinishedDependencies(fixture);
-    expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
     expect(result.stderr).toContain("Unable to execute the materialized scripts/pr wrapper.");
   });
 
@@ -805,7 +805,7 @@ exec '${resolveCommand("git")}' "$@"
       expect(existsSync(fault.readerLog)).toBe(failure !== "producer failure");
     }
     collectFinishedDependencies(fixture);
-    expect(matchingEntries(fixture.root, "o-pr-anchor-v3.")).toEqual([]);
+    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
   });
 
   itPosix.each([
@@ -863,7 +863,7 @@ throw new Error("untrusted caller helper executed");
             },
           ],
     );
-    const anchors = matchingEntries(fixture.root, "o-pr-anchor-v3.");
+    const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
     expect(anchors).toHaveLength(1);
     const anchor = join(fixture.root, anchors[0]!);
     expect(lstatSync(anchor).isDirectory()).toBe(true);
@@ -1061,7 +1061,7 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
       expect(existsSync(linkedModules)).toBe(false);
       expect(result.stderr).not.toContain("dev-wrapper opt-in");
       collectFinishedDependencies(fixture);
-      const anchors = matchingEntries(fixture.root, "o-pr-anchor-v3.");
+      const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
       expect(anchors).toHaveLength(0);
       const dependencyProof = result.stdout
         .split("\n")
@@ -1182,7 +1182,7 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
   });
 
   it("refuses to substitute a different canonical wrapper implementation", () => {
-    const { repo, linked, git, run } = unanchoredWrapperFixture("o-pr-wrapper-revision-");
+    const { repo, linked, git, run } = unanchoredWrapperFixture("aurotrone-pr-wrapper-revision-");
     expect(existsSync(join(repo, "src"))).toBe(false);
     expect(git(repo, ["worktree", "add", "-b", "feature", linked]).status).toBe(0);
 
@@ -1218,7 +1218,7 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
   });
 
   it("runs the local wrapper when it matches origin/main and the canonical checkout is parked elsewhere", () => {
-    const { repo, linked, git, run } = unanchoredWrapperFixture("o-pr-wrapper-anchor-");
+    const { repo, linked, git, run } = unanchoredWrapperFixture("aurotrone-pr-wrapper-anchor-");
     expect(git(repo, ["update-ref", "refs/remotes/origin/main", "main"]).status).toBe(0);
     expect(git(repo, ["worktree", "add", "-b", "feature", linked]).status).toBe(0);
 

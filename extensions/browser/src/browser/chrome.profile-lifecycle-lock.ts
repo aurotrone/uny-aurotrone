@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { CONFIG_DIR } from "o/plugin-sdk/text-utility-runtime";
+import { CONFIG_DIR } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { withProfileFilesystemLock } from "../../profile-filesystem.js";
 
 const operationOwners = new AsyncLocalStorage<ReadonlyMap<string, string>>();

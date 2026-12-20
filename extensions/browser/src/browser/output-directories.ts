@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pathScope, root } from "o/plugin-sdk/security-runtime";
+import { pathScope, root } from "aurotrone/plugin-sdk/security-runtime";
 
 async function resolveSystemDirectoryAlias(dirPath: string): Promise<string> {
   for (const aliasRoot of ["/tmp", "/var"]) {

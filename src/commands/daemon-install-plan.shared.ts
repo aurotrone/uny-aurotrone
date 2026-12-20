@@ -15,7 +15,7 @@ import {
   resolvePreferredNodePath,
 } from "../daemon/runtime-paths.js";
 import type { GatewayServiceEnvironmentValueSource } from "../daemon/service-types.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import type { DaemonInstallWarnFn } from "./daemon-install-runtime-warning.js";
 import type { GatewayDaemonRuntime } from "./daemon-runtime.js";
 
@@ -193,7 +193,7 @@ export function resolveDaemonServicePathDirs(params: {
     path.isAbsolute(argv1) &&
     (commandName === "aurotrone" ||
       (platform === "win32" &&
-        ["o.cmd", "o.ps1", "o.exe"].includes(commandName)))
+        ["aurotrone.cmd", "aurotrone.ps1", "aurotrone.exe"].includes(commandName)))
   ) {
     addDurable(path.dirname(argv1));
   }
@@ -204,16 +204,16 @@ export function resolveDaemonServicePathDirs(params: {
     if (!path.isAbsolute(segment)) {
       continue;
     }
-    const candidate = path.join(segment, platform === "win32" ? "o.cmd" : "aurotrone");
+    const candidate = path.join(segment, platform === "win32" ? "aurotrone.cmd" : "aurotrone");
     if (!fs.existsSync(candidate)) {
       continue;
     }
     const candidateRealpath = safeRealpathSync(candidate);
     if (argvRealpath && candidateRealpath && candidateRealpath !== argvRealpath) {
-      const activeRoot = resolveOPackageRootSync({ argv1: argvRealpath });
+      const activeRoot = resolveAurotronePackageRootSync({ argv1: argvRealpath });
       if (
         !activeRoot ||
-        resolveOPackageRootSync({ argv1: candidateRealpath }) !== activeRoot
+        resolveAurotronePackageRootSync({ argv1: candidateRealpath }) !== activeRoot
       ) {
         continue;
       }

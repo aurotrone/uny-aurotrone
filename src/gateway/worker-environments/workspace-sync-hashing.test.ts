@@ -10,7 +10,7 @@ import { REMOTE_WORKSPACE_MANIFEST_JS } from "./workspace-sync-scripts.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function manifestWorkspace() {
-  const root = await fs.realpath(tempDirs.make("o-manifest-hashing-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-manifest-hashing-"));
   const home = path.join(root, "home");
   const workspace = path.join(root, "workspace");
   await Promise.all([fs.mkdir(home), fs.mkdir(workspace)]);

@@ -3,10 +3,10 @@ import path from "node:path";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { discoverAgentDatabaseMigrationTargets } from "../infra/state-migrations.media-persistence-targets.js";
-import { listORegisteredAgentDatabases } from "../state/o-agent-db-registry.js";
+import { listAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry.js";
 
 function isDefaultAgentDatabasePath(pathname: string, stateDir: string): boolean {
   const relativePath = path.relative(stateDir, pathname);
@@ -15,18 +15,18 @@ function isDefaultAgentDatabasePath(pathname: string, stateDir: string): boolean
     segments.length === 4 &&
     segments[0] === "agents" &&
     segments[2] === "agent" &&
-    segments[3] === "o-agent.sqlite"
+    segments[3] === "aurotrone-agent.sqlite"
   );
 }
 
 export function collectRetainedUnconfiguredAgentDatabaseWarnings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   const env = params.env ?? process.env;
   try {
     const stateDir = fs.realpathSync.native(resolveStateDir(env));
-    const registeredAgentDatabases = listORegisteredAgentDatabases({
+    const registeredAgentDatabases = listAurotroneRegisteredAgentDatabases({
       env,
       includeIncompatibleSchemaVersions: true,
     });

@@ -2,7 +2,7 @@ import { parentPort, workerData } from "node:worker_threads";
 import {
   createRealtimeVoiceAudioPortSender,
   type RealtimeVoiceAudioOutputPort,
-} from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { OpenAIQuicksilverPendingAudio } from "./realtime-quicksilver-audio-buffer.js";
 import { OpenAIQuicksilverAudioPeer } from "./realtime-quicksilver-media.runtime.js";
 import type {

@@ -79,7 +79,7 @@ export function findSessionForkTurn(branch: readonly SessionEntry[]): SessionFor
       model = { provider: message.provider, model: message.model };
     }
     if (message.role === "user" && !isSteeredTurnInput(message)) {
-      const requester = readSessionForkRequesterFromTurn(Reflect.get(message, "__o"));
+      const requester = readSessionForkRequesterFromTurn(Reflect.get(message, "__aurotrone"));
       return { ...(requester ? { requester } : {}), ...(model ? { model } : {}) };
     }
   }

@@ -7,7 +7,7 @@ title: "Mobile privacy disclosure review"
 ---
 
 Use this guide to compare a mobile release candidate's data flows with
-[Aurotrone's public privacy policy](https://o.ai/privacy), in-app disclosure,
+[Aurotrone's public privacy policy](https://aurotrone.ai/privacy), in-app disclosure,
 and store declarations. Privacy and product owners review recipient, purpose,
 consent, retention, and deletion claims before the website owner publishes policy
 changes or release owners update store declarations.

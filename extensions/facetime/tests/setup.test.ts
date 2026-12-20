@@ -231,7 +231,7 @@ it("requires Homebrew native repair before runtime activation or driver setup", 
     preflight: undefined,
     runCommandWithTimeout: runCommandWithTimeout as never,
     runtimeError:
-      "Compatible FaceTime native helpers are not installed. Run: brew install o/tap/o-facetime",
+      "Compatible FaceTime native helpers are not installed. Run: brew install aurotrone/tap/aurotrone-facetime",
   });
 
   expect(report.readyForTest).toBe(false);
@@ -246,7 +246,7 @@ it("requires Homebrew native repair before runtime activation or driver setup", 
       id: "install-native-package",
       kind: "command",
       command:
-        "if brew list --versions o-facetime >/dev/null 2>&1; then brew reinstall o/tap/o-facetime; else brew install o/tap/o-facetime; fi",
+        "if brew list --versions aurotrone-facetime >/dev/null 2>&1; then brew reinstall aurotrone/tap/aurotrone-facetime; else brew install aurotrone/tap/aurotrone-facetime; fi",
     }),
   );
   expect(report.actions.map((action) => action.id)).not.toContain("restart-gateway");

@@ -6,9 +6,9 @@ import { gzipSync } from "node:zlib";
 import { Header } from "tar/raw";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  buildOReleaseAuroHubPlan,
-  parseOReleaseAuroHubPlanArgs,
-} from "../scripts/lib/o-release-aurohub-plan.ts";
+  buildAurotroneReleaseAuroHubPlan,
+  parseAurotroneReleaseAuroHubPlanArgs,
+} from "../scripts/lib/aurotrone-release-aurohub-plan.ts";
 import {
   collectPluginAuroHubReleasePathsFromGitRange,
   collectPluginAuroHubReleasePlan,
@@ -20,12 +20,12 @@ import { commit, initGit } from "./scripts/mobile-release-git.test-support.js";
 
 const tempDirs: string[] = [];
 const trustedPublisher = {
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   workflowFilename: "plugin-aurohub-release.yml",
 };
 const fixturePackageName = "@aurotrone/demo-plugin";
 const registryBaseUrl = "https://aurohub.ai";
-const packagePath = "/api/v1/packages/%40o%2Fdemo-plugin";
+const packagePath = "/api/v1/packages/%40aurotrone%2Fdemo-plugin";
 function planFixture(override: (pathname: string) => Response | undefined) {
   const { fetchImpl } = createAuroHubPlanFetch({ [fixturePackageName]: "available" });
   const delays: number[] = [];
@@ -120,7 +120,7 @@ function createAuroPackBytes(duplicate: boolean) {
   return gzipSync(
     Buffer.concat([
       ...packageJsonEntries,
-      entry("package/o.plugin.json", JSON.stringify({ id: "demo-plugin" })),
+      entry("package/aurotrone.plugin.json", JSON.stringify({ id: "demo-plugin" })),
       Buffer.alloc(1024),
     ]),
   );
@@ -327,7 +327,7 @@ describe("collectPluginAuroHubReleasePlan", () => {
   });
 });
 
-describe("buildOReleaseAuroHubPlan", () => {
+describe("buildAurotroneReleaseAuroHubPlan", () => {
   it("emits a dispatch plan that keeps release bytes separate from protected tooling", async () => {
     const repoDir = createTempPluginRepo({
       extraExtensionIds: ["demo-two", "demo-three"],
@@ -338,7 +338,7 @@ describe("buildOReleaseAuroHubPlan", () => {
       "@aurotrone/demo-three": "untrusted",
     });
 
-    const plan = await buildOReleaseAuroHubPlan(
+    const plan = await buildAurotroneReleaseAuroHubPlan(
       {
         bootstrapWorkflowRef: `release-publish/${"d".repeat(12)}-12345`,
         bootstrapWorkflowSha: "d".repeat(40),
@@ -424,8 +424,8 @@ describe("buildOReleaseAuroHubPlan", () => {
       })
         .filter(([name]) => name !== flag)
         .flatMap(([name, value]) => [`--${name}`, value]);
-      expect(() => parseOReleaseAuroHubPlanArgs(args)).toThrow(`--${flag} is required.`);
-      expect(() => parseOReleaseAuroHubPlanArgs([...args, `--${flag}`, invalid])).toThrow(
+      expect(() => parseAurotroneReleaseAuroHubPlanArgs(args)).toThrow(`--${flag} is required.`);
+      expect(() => parseAurotroneReleaseAuroHubPlanArgs([...args, `--${flag}`, invalid])).toThrow(
         `--${flag} must be ${requirement}.`,
       );
     },
@@ -468,7 +468,7 @@ describe("plugin-aurohub-publish.sh", () => {
         expect(invocations).toContain(`--family ${family}`);
       } else {
         expect(output).toContain("Packed AuroPack:");
-        expect(existsSync(join(outputDir, "o-demo-plugin-2026.4.1.tgz"))).toBe(true);
+        expect(existsSync(join(outputDir, "aurotrone-demo-plugin-2026.4.1.tgz"))).toBe(true);
         expect(invocations).toContain("package pack ");
         expect(invocations).not.toContain("package publish ");
       }
@@ -639,7 +639,7 @@ while [[ "$#" -gt 0 ]]; do
   esac
 done
 mkdir -p "$pack_destination"
-pack_path="$pack_destination/o-demo-plugin-2026.4.1.tgz"
+pack_path="$pack_destination/aurotrone-demo-plugin-2026.4.1.tgz"
 printf 'fake tgz\\n' > "$pack_path"
 printf '{"path":"%s","name":"@aurotrone/demo-plugin","version":"2026.4.1"}\\n' "$pack_path"
 fi
@@ -655,9 +655,9 @@ function createTempPluginRepo(
     git?: boolean;
   } = {},
 ) {
-  const repoDir = makeTempRepoRoot(tempDirs, "o-aurohub-release-");
+  const repoDir = makeTempRepoRoot(tempDirs, "aurotrone-aurohub-release-");
 
-  writeJsonFile(join(repoDir, "package.json"), { name: "o-test-root", type: "module" });
+  writeJsonFile(join(repoDir, "package.json"), { name: "aurotrone-test-root", type: "module" });
   writeFileSync(join(repoDir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
   for (const currentExtensionId of ["demo-plugin", ...(options.extraExtensionIds ?? [])]) {
     writePublishablePluginFixture(repoDir, {

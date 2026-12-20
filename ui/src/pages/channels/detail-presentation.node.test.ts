@@ -20,7 +20,7 @@ describe("bundled channel detail presentation", () => {
       const manifest = JSON.parse(
         readFileSync(
           new URL(
-            path.replace("control-ui.channel-detail.json", "o.plugin.json"),
+            path.replace("control-ui.channel-detail.json", "aurotrone.plugin.json"),
             import.meta.url,
           ),
           "utf8",

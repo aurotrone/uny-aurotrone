@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 
 const {
   loadMSTeamsSdkWithAuthMock,
@@ -149,7 +149,7 @@ function mockGraphTokenResolution(token = "resolved-token") {
 }
 
 function tokenConfig(
-  msteams: NonNullable<NonNullable<OConfig["channels"]>["msteams"]> = {},
+  msteams: NonNullable<NonNullable<AurotroneConfig["channels"]>["msteams"]> = {},
 ) {
   return { channels: { msteams } };
 }

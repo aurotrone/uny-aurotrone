@@ -136,9 +136,9 @@ function admittedOutput(reviewBase: string) {
 describe.skipIf(process.platform === "win32")("Docs Agent gate", () => {
   const git = (root: string, ...args: string[]) =>
     execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
-  const mirror = "CHANGELOG.md";
+  const mirror = "CHANGELOG/2026.9.4.md";
   const page = "docs/releases/2026.9.4.md";
-  const record = "CHANGELOG.md2026.9.4.md";
+  const record = "CHANGELOG/records/2026.9.4.md";
   const source = "src/example.js";
   const planted = "node_modules/.bin/pnpm";
   function checkoutMain() {
@@ -147,7 +147,7 @@ describe.skipIf(process.platform === "win32")("Docs Agent gate", () => {
     write(".gitignore", "node_modules/\n");
     write(source, "export const value = 1;\n");
     fs.symlinkSync(resolve("scripts"), join(root, "scripts"), "dir");
-    write("CHANGELOG.md", "## 2026.8.1\n\nHistorical notes.\n");
+    write("CHANGELOG/2026.8.1.md", "## 2026.8.1\n\nHistorical notes.\n");
     write(record, "## 2026.9.4\n\nFrozen contribution record.\n");
     write(page, "# Release notes\n\nApproved source prose.\n");
     write("README.md", "# Fixture\n");
@@ -202,7 +202,7 @@ describe.skipIf(process.platform === "win32")("Docs Agent gate", () => {
     (change) => {
       const { root, write, regenerate } = checkoutMain();
       if (change === "initial") {
-        fs.appendFileSync(join(root, "CHANGELOG.md"), "Changed history.\n");
+        fs.appendFileSync(join(root, "CHANGELOG/2026.8.1.md"), "Changed history.\n");
       } else if (change === "record") {
         fs.appendFileSync(join(root, record), "Changed accounting.\n");
       } else if (change === "independent edit") {
@@ -402,11 +402,11 @@ describe("Docs Agent full-CI admission", () => {
     status: "completed",
     conclusion: "success",
     actor: { login: "github-actions[bot]" },
-    repository: { full_name: "o/o" },
-    head_repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
+    head_repository: { full_name: "aurotrone/aurotrone" },
   };
   const confirmedGate = {
-    name: "o/ci-gate",
+    name: "aurotrone/ci-gate",
     head_sha: mainSha,
     conclusion: "success",
     steps: [{ name: confirmedStep, conclusion: "success" }],
@@ -430,7 +430,7 @@ describe("Docs Agent full-CI admission", () => {
     const run = { ...event, ...options.observedRun };
     const outputs: Record<string, string> = { allowed: "false" };
     const context = {
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       eventName: options.manual ? ("workflow_dispatch" as const) : ("workflow_run" as const),
       actor: options.actor ?? "github-actions[bot]",
@@ -500,7 +500,7 @@ describe("Docs Agent full-CI admission", () => {
 
   it("rejects a foreign source repository before resolving privileged CI evidence", async () => {
     const result = await admit({
-      event: { head_repository: { full_name: "fork/o" } },
+      event: { head_repository: { full_name: "fork/aurotrone" } },
     });
     expect(result.allowed).toBe(false);
     expect(result.outputs).toEqual({ allowed: "false" });
@@ -557,7 +557,7 @@ describe("Docs Agent full-CI admission", () => {
       ],
     ).toBe("off");
     const context = {
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       eventName: "workflow_dispatch" as const,
     };
@@ -589,8 +589,8 @@ describe("Docs Agent full-CI admission", () => {
       { run_attempt: 3 },
       { path: ".github/workflows/other.yml" },
       { head_branch: "topic" },
-      { repository: { full_name: "fork/o" } },
-      { head_repository: { full_name: "fork/o" } },
+      { repository: { full_name: "fork/aurotrone" } },
+      { head_repository: { full_name: "fork/aurotrone" } },
       { status: "in_progress" },
       { conclusion: "failure" },
       { conclusion: "cancelled" },
@@ -626,7 +626,7 @@ describe("Docs Agent full-CI admission", () => {
       (step: { name?: string }) => step.name === confirmedStep,
     );
     const context = {
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       eventName: "workflow_dispatch" as const,
       runAttempt: 1,
       sha: mainSha,

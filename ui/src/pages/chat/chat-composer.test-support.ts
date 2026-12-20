@@ -238,7 +238,7 @@ export function findPrimaryButton(container: Element): HTMLButtonElement {
   const buttons = container
     .querySelector(".agent-chat__composer-actions")
     ?.querySelectorAll<HTMLButtonElement>(
-      ":scope > .chat-desktop-primary-action > o-tooltip > button",
+      ":scope > .chat-desktop-primary-action > aurotrone-tooltip > button",
     );
   expect(buttons).toHaveLength(1);
   return expectDefined(buttons?.[0], "expected one primary composer button");

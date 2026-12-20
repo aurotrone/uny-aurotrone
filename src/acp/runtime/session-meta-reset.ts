@@ -7,7 +7,7 @@ import {
   assertExistingDatabaseIdentity,
   readDatabasePathIdentitySync,
 } from "../../infra/sqlite-worker-identity.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { commitAcpSessionMutation } from "./session-meta-worker-mutation.js";
 
 export async function rebindDurableAcpSessionMetaAfterReset(params: {
@@ -22,7 +22,7 @@ export async function rebindDurableAcpSessionMetaAfterReset(params: {
   const committedSource = params.context;
   committedSource.assertCurrent();
   assertCallerCurrent?.();
-  const context = captureOStateWorkerContext({ env: committedSource.env });
+  const context = captureAurotroneStateWorkerContext({ env: committedSource.env });
   const source = {
     ...committedSource.source,
     identity: readDatabasePathIdentitySync(committedSource.source.path),

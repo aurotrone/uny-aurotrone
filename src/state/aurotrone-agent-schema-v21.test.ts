@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   AUROTRONE_AGENT_SCHEMA_V21_SQL,
   restoreEmptyV21StorageForHistoricalFixture,
-} from "./o-agent-schema-v21.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+} from "./aurotrone-agent-schema-v21.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import { collectSqliteSchemaShape } from "./sqlite-schema-shape.test-support.js";
 
 function captureDatabase(database: DatabaseSync) {

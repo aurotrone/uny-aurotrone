@@ -4,7 +4,7 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { withSessionHistoryBudgetSweepsForTest } from "../config/sessions/session-history-budget.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { resolveAgentRunSessionTarget as resolveAgentRunSessionTargetImpl } from "./run-session-target.js";
 
@@ -21,7 +21,7 @@ function resolveAgentRunSessionTarget(
 }
 
 describe("agent run session target", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-run-session-target-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-run-session-target-");
   let tempDir: string;
   let storePath: string;
 
@@ -134,7 +134,7 @@ describe("agent run session target", () => {
     "resolves the persisted row in a %s",
     async (_name, agentId, sessionKey, agents, fixed) => {
       const sessionId = "persisted-session";
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: Object.fromEntries(agents.map((id) => [id, {}])),

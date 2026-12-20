@@ -1,5 +1,5 @@
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { delegation, turn } from "./realtime-quicksilver-events.test-support.js";
 import { createGatewayHarness } from "./realtime-quicksilver-gateway.test-support.js";

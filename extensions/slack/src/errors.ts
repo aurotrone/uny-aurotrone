@@ -1,9 +1,9 @@
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
 import {
   isRecord,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const NO_ERROR_DETAIL = "no error detail";
 const MAX_ERROR_CAUSE_DEPTH = 32;

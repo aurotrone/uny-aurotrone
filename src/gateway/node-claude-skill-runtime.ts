@@ -34,7 +34,7 @@ import { createPluginToolsMcpHandlers } from "../mcp/plugin-tools-handlers.js";
 import { getInProcessGatewayRequestContext } from "../plugins/runtime/gateway-request-scope.js";
 import { projectSkillsPromptCatalog } from "../skills/loading/skill-prompt-catalog.js";
 import { prepareSkillResourceDelivery } from "../skills/runtime/resources.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import { buildMcpToolSchema } from "./mcp-http.schema.js";
 import type { NodeRegistry, NodeSession } from "./node-registry.js";
 import {
@@ -118,7 +118,7 @@ export async function prepareNodeClaudeSkillRuntime(
                 before?.execNode === after?.execNode &&
                 before?.execCwd === after?.execCwd,
             });
-            unregisterSource = registerOAgentDatabaseAsyncResource({
+            unregisterSource = registerAurotroneAgentDatabaseAsyncResource({
               agentId: owner.source.agentId,
               path: owner.source.path,
               revoke: () => {

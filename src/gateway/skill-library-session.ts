@@ -1,15 +1,15 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   seedSkillLibrarySelection,
   type PreparedSkillLibrarySession,
 } from "../skills/library/selection.js";
-import { currentOwnerDevicePrincipal } from "./o-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "./aurotrone-id/tunnel-principal.js";
 import type { GatewayClient } from "./server-methods/shared-types.js";
 import type { TrustedSessionCreation } from "./session-creation-provenance.js";
 
 export async function prepareSkillLibrarySessionCreation(
   client: GatewayClient | null | undefined,
-  cfg: OConfig | (() => OConfig),
+  cfg: AurotroneConfig | (() => AurotroneConfig),
   creation: TrustedSessionCreation,
   prepared?: PreparedSkillLibrarySession,
 ): Promise<TrustedSessionCreation> {

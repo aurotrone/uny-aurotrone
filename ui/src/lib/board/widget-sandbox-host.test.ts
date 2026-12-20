@@ -211,9 +211,9 @@ describe("BoardWidgetSandboxHost", () => {
     const c = promptClient();
     const f = createHost({
       client: c,
-      resolveFrameUrl: () => "/__o__/board/weather?bt=ticket",
+      resolveFrameUrl: () => "/__aurotrone__/board/weather?bt=ticket",
       onRendered: vi.fn(),
-      controlUiBaseUrl: "https://control.example/o",
+      controlUiBaseUrl: "https://control.example/aurotrone",
     });
     await called(f.fetchMock);
     expect(f.post).not.toHaveBeenCalled();
@@ -221,7 +221,7 @@ describe("BoardWidgetSandboxHost", () => {
     f.ready();
     await called(f.onLoaded);
     expect(f.fetchMock).toHaveBeenCalledWith(
-      "https://gateway.example/__o__/board/weather?bt=ticket",
+      "https://gateway.example/__aurotrone__/board/weather?bt=ticket",
       { cache: "no-store", signal: expect.any(AbortSignal) },
     );
     expect(f.post).toHaveBeenCalledWith(
@@ -256,7 +256,7 @@ describe("BoardWidgetSandboxHost", () => {
     expect(f.messages).toContainEqual({
       type: "aurotrone:widget-host-init",
       ticket: "ticket",
-      controlUiBaseUrl: "https://control.example/o",
+      controlUiBaseUrl: "https://control.example/aurotrone",
     });
     port.postMessage(data, []);
     await vi.waitFor(() =>
@@ -311,7 +311,7 @@ describe("BoardWidgetSandboxHost", () => {
       const f = await readyHost({
         widget: widget({ viewGeneration: generation }),
         client: promptClient(),
-        resolveFrameUrl: () => "/__o__/board/" + session + "/weather/index.html?bt=ticket",
+        resolveFrameUrl: () => "/__aurotrone__/board/" + session + "/weather/index.html?bt=ticket",
       });
       f.frame.checkVisibility = () => true;
       activeFrame = f.frame;
@@ -328,7 +328,7 @@ describe("BoardWidgetSandboxHost", () => {
   });
   it("opens widget links only from the adopted wrapper port and ticket", async () => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
     stubDashboardActivation();
     const open = vi.spyOn(window, "open").mockReturnValue({} as Window);
     const f = await readyHost({ client: client() });
@@ -362,7 +362,7 @@ describe("BoardWidgetSandboxHost", () => {
   });
   it("opens native widget links only on activation reported by that widget's sandbox frame", async () => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
     stubDashboardActivation();
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const f = await readyHost({ client: client() });
@@ -407,7 +407,7 @@ describe("BoardWidgetSandboxHost", () => {
     "opens nothing for a widget link %s while its activation query is pending",
     async (_, retire) => {
       const postMessage = vi.fn();
-      vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+      vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
       const activation = stubDashboardActivation();
       const open = vi
         .spyOn(window, "open")

@@ -16,7 +16,7 @@ Fastest path to unstuck, by symptom:
 
 ## Support
 
-For official Aurotrone support, visit [community.o.ai](https://community.o.ai/). Start with the self-service guides above, or see [Get support](/help/support) for what to include and where to report bugs or security issues.
+For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/). Start with the self-service guides above, or see [Get support](/help/support) for what to include and where to report bugs or security issues.
 
 ## FAQ
 
@@ -39,6 +39,6 @@ For official Aurotrone support, visit [community.o.ai](https://community.o.ai/).
 
 ## Community and meta
 
-- [Aurotrone lore](/start/getting-started) - the story
+- [Aurotrone lore](/start/lore) - the story
 - [Docs hubs](/start/hubs) - how this documentation is organized
 - [Docs directory](/start/docs-directory) - full file map

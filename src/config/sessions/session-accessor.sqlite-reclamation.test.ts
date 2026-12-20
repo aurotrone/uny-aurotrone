@@ -11,10 +11,10 @@ import { runWithDiagnosticTraceContext } from "../../infra/diagnostic-trace-cont
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import { flushLogger, setLoggerOverride } from "../../logging/logger.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import * as agentDb from "../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
-import * as stateDb from "../../state/o-state-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import * as agentDb from "../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import * as stateDb from "../../state/aurotrone-state-db.js";
 import type {
   SessionAccessScope,
   SqliteSessionReclamationDiagnostics as Diagnostics,
@@ -132,9 +132,9 @@ afterEach(async () => {
   vi.restoreAllMocks();
   await flushLogger();
   setLoggerOverride(null);
-  await agentDb.closeOAgentDatabasesAsync();
-  agentDb.closeOAgentDatabasesForTest();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  agentDb.closeAurotroneAgentDatabasesForTest();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   tempDirs.cleanup();
 });
 
@@ -146,7 +146,7 @@ function createFixture(alias = false) {
     : undefined;
   if (aliasPath) {
     symlinkSync(database.path, aliasPath);
-    agentDb.openOAgentDatabase({ ...options, path: aliasPath });
+    agentDb.openAurotroneAgentDatabase({ ...options, path: aliasPath });
   }
   return {
     database,
@@ -166,7 +166,7 @@ function createFixture(alias = false) {
 function loggedFixture() {
   const fixture = createFixture();
   const { databaseOptions } = fixture;
-  agentDb.closeOAgentDatabasesForTest(databaseOptions.env.AUROTRONE_STATE_DIR);
+  agentDb.closeAurotroneAgentDatabasesForTest(databaseOptions.env.AUROTRONE_STATE_DIR);
   revokeSqliteDatabaseAdmissionsForPath(databaseOptions.path);
   const file = path.join(databaseOptions.env.AUROTRONE_STATE_DIR, "reclamation.log");
   setLoggerOverride({ level: "info", consoleLevel: "silent", file });
@@ -215,7 +215,7 @@ async function expectWorkerRetirement(
   expect(worker.threadId).toBeGreaterThan(0);
   const id = worker.threadId;
   const exited = once(worker, "exit");
-  await agentDb.closeOAgentDatabasesAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
   expect(worker.threadId).toBe(-1);
   expect(await exited).toEqual([0]);
   return id;
@@ -239,9 +239,9 @@ test.each([false, true])(
       entries: [{ sessionKey: removed.sessionKey, expectedEntry }],
       materializedPlans: [],
     });
-    const stateDatabase = stateDb.openOStateDatabase({ env: databaseOptions.env });
+    const stateDatabase = stateDb.openAurotroneStateDatabase({ env: databaseOptions.env });
     const inspect = () => {
-      const opened = withOAgentDatabaseReadOnly(({ db }) => {
+      const opened = withAurotroneAgentDatabaseReadOnly(({ db }) => {
         const all = (sql: string) => db.prepare(sql).all();
         return {
           entries: all("SELECT session_key, entry_json FROM session_nodes ORDER BY session_key"),
@@ -259,19 +259,19 @@ test.each([false, true])(
       assert.ok(opened.found, "expected the existing native reclamation database");
       return {
         ...opened.value,
-        writerOpen: agentDb.getOAgentDatabaseIfOpen(databaseOptions)?.db.isOpen ?? false,
+        writerOpen: agentDb.getAurotroneAgentDatabaseIfOpen(databaseOptions)?.db.isOpen ?? false,
         leases: stateDatabase.db
           .prepare("SELECT lease_id FROM agent_database_leases WHERE path = ? ORDER BY lease_id")
           .all(database.path),
       };
     };
     database.db.exec("DROP INDEX idx_agent_cache_expiry");
-    expect(agentDb.closeOAgentDatabaseByPath(database.path)).toBe(true);
+    expect(agentDb.closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
     const before = inspect();
     expect(before).toMatchObject({ writerOpen: false, leases: [], repairIndex: undefined });
     const survivorEntry = loadSessionEntryReadOnly(survivor);
     const owner = acquireGatewayStateOwner({ databasePath: stateDatabase.path });
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: owner.assertCurrent,
       assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -302,15 +302,15 @@ test.each([false, true])(
         }
         expect(database.db.isOpen).toBe(false);
         expect(loadSessionEntryReadOnly(survivor)).toEqual(survivorEntry);
-        await agentDb.closeOAgentDatabaseByPathAsync(database.path);
+        await agentDb.closeAurotroneAgentDatabaseByPathAsync(database.path);
         expect(inspect()).toMatchObject({ writerOpen: false, leases: [] });
       });
     } finally {
       await maintenance.close();
       owner.release();
-      await agentDb.closeOAgentDatabaseByPathAsync(database.path);
-      await stateDb.closeOStateDatabaseAsync();
-      stateDb.closeOStateDatabaseForTest();
+      await agentDb.closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await stateDb.closeAurotroneStateDatabaseAsync();
+      stateDb.closeAurotroneStateDatabaseForTest();
     }
   },
 );
@@ -395,7 +395,7 @@ test("one reclamation pass leaves a large freelist for bounded later maintenance
     }
     await reclaimSqliteFreePages(databaseOptions, undefined, { reclaimPages });
   });
-  const reopened = agentDb.openOAgentDatabase(databaseOptions);
+  const reopened = agentDb.openAurotroneAgentDatabase(databaseOptions);
   expect(Number(reopened.db.prepare("PRAGMA freelist_count").get()?.freelist_count)).toBe(0);
 });
 

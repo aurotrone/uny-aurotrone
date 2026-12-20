@@ -29,7 +29,7 @@ import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/se
 import { withSessionHistoryWorkerDatabase } from "../../config/sessions/session-transcript-worker-runtime.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareUserProfileCatalogForTest } from "../../test-utils/user-profile-catalog.js";
 import { extractChatToolResultCanvasPreview } from "../chat-display-projection.canvas.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -74,7 +74,7 @@ const containing = (value: Record<string, unknown>) =>
   expect.arrayContaining([expect.objectContaining(value)]);
 
 it("reads retained widget receipts and waits only for current live presentations", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();

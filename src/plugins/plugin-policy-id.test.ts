@@ -46,7 +46,7 @@ describe("mixed-case plugin policy ids", () => {
   it.each(["Node-MCP", "Aurotrone", "aurotrone"])("rejects a core reserved id: %s", (id) => {
     const dir = tempDirs.make("plugin-id-case-");
     fs.writeFileSync(
-      path.join(dir, "o.plugin.json"),
+      path.join(dir, "aurotrone.plugin.json"),
       JSON.stringify({ id, configSchema: { type: "object" } }),
       "utf-8",
     );

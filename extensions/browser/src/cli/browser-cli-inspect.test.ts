@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Command } from "commander";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SnapshotResult } from "../browser/client.js";
 import { createBrowserCliCapture } from "./browser-cli-extension.test-support.js";
@@ -14,8 +14,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const configMocks = vi.hoisted(() => ({
   getRuntimeConfig: vi.fn(() => ({ browser: {} })),
 }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   captureRuntimeConfigAsyncReader: () => async () => configMocks.getRuntimeConfig(),
 }));
 
@@ -81,7 +81,7 @@ describe("browser cli snapshot defaults", () => {
     request.mockResolvedValueOnce(result);
     const outputPath =
       output === "file"
-        ? path.join(tempDirs.make("o-aria-output-"), "snapshot.json")
+        ? path.join(tempDirs.make("aurotrone-aria-output-"), "snapshot.json")
         : undefined;
     await runBrowserInspect([
       "snapshot",
@@ -155,7 +155,7 @@ describe("browser cli snapshot defaults", () => {
   });
 
   it("keeps an existing AI snapshot when publication fails", async () => {
-    const tempDir = tempDirs.make("o-browser-snapshot-");
+    const tempDir = tempDirs.make("aurotrone-browser-snapshot-");
     const outputPath = path.join(tempDir, "snapshot.txt");
     fsSync.writeFileSync(outputPath, "previous snapshot\n");
     const priorBytes = fsSync.readFileSync(outputPath);
@@ -218,7 +218,7 @@ describe("browser cli snapshot defaults", () => {
     it.each([false, true])(
       "does not write over an existing --out file (json: %s)",
       async (withJson) => {
-        const outputPath = path.join(tempDirs.make("o-dialog-out-"), "snapshot.txt");
+        const outputPath = path.join(tempDirs.make("aurotrone-dialog-out-"), "snapshot.txt");
         fsSync.writeFileSync(outputPath, "previous snapshot\n");
         const priorBytes = fsSync.readFileSync(outputPath);
         request.mockResolvedValueOnce(blocked("ai"));

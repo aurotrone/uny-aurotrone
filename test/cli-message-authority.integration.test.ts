@@ -17,7 +17,7 @@ import type { ScheduledToolPolicyContext } from "../src/agents/scheduled-tool-po
 import type { ChannelMessageActionAdapter } from "../src/channels/plugins/types.core.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
 import type { DiscordConfig } from "../src/config/types.discord.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../src/gateway/agent-runtime-approval-authority.js";
 import type { CronAuthenticatedChannelRequester } from "../src/gateway/cron-creator-authority-grant.types.js";
 import {
@@ -47,7 +47,7 @@ import {
 } from "../src/plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../src/plugins/status.test-fixtures.js";
 import { trackAsyncWork } from "../src/shared/async-work-scope.js";
-import { closeOStateDatabaseForTest } from "../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
 import { createDeferred, withTestTimeout } from "./helpers/promise.js";
 
 vi.mock("../src/agents/node-exec-availability.js", () => ({
@@ -157,8 +157,8 @@ describe("CLI message authority integration", () => {
   let provider: Server;
   let providerOrigin: string;
   let mcpOrigin: string;
-  let cfg: OConfig;
-  let initialConfig: OConfig;
+  let cfg: AurotroneConfig;
+  let initialConfig: AurotroneConfig;
   let registeredDiscordActions: ChannelMessageActionAdapter | undefined;
   let workspaceDir: string;
   let sequence = 0;
@@ -427,7 +427,7 @@ describe("CLI message authority integration", () => {
         provider.close((error) => (error ? reject(error) : resolve()));
       });
     }
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     resetPluginRuntimeStateForTest();
     clearRuntimeConfigSnapshot();
     vi.unstubAllGlobals();
@@ -527,7 +527,7 @@ describe("CLI message authority integration", () => {
             senderId,
           }),
       senderIsOwner: false,
-      cliToolAvailability: { native: [], Aurotrone: ["message"] },
+      cliToolAvailability: { native: [], openAuro: ["message"] },
     } satisfies RunCliAgentParams;
     const admission = prepareAgentRunAdmission({
       cfg,
@@ -636,7 +636,7 @@ describe("CLI message authority integration", () => {
           ...headers,
           authorization: `Bearer ${grant.token}`,
           "content-type": "application/json",
-          "x-o-cli-capture-key": capture.captureKey,
+          "x-aurotrone-cli-capture-key": capture.captureKey,
         },
         body: JSON.stringify({
           jsonrpc: "2.0",
@@ -737,7 +737,7 @@ describe("CLI message authority integration", () => {
     await turn.deny(
       { ...react, target: `channel:${discordSibling}` },
       /exact current conversation and account/,
-      { "x-o-current-channel-id": discordSibling },
+      { "x-aurotrone-current-channel-id": discordSibling },
     );
     expect(requests).toHaveLength(before);
   });
@@ -1028,7 +1028,7 @@ describe("CLI message authority integration", () => {
         action === "channel-edit"
           ? /trusted.*sender|operator-authorized/i
           : /current provider and account context/,
-        { "x-o-message-action-turn-capability": turn.capability },
+        { "x-aurotrone-message-action-turn-capability": turn.capability },
       );
       if (action === "read") {
         expect(requests).toEqual([]);
@@ -1084,7 +1084,7 @@ describe("CLI message authority integration", () => {
             nativeSignal = execution.abortSignal;
             tracking.handleCliToolUseStart({
               toolCallId,
-              name: "mcp__o__message",
+              name: "mcp__aurotrone__message",
               kind: "mcp_tool_use",
               args,
             });

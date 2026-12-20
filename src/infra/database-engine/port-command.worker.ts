@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasErrnoCode } from "../errno.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { getPostgresPool } from "../postgres-sync/pool.js";
@@ -39,13 +39,13 @@ import {
 } from "./postgres-planner-statistics.js";
 import { readPostgresPortCapabilities } from "./postgres-port-capabilities.js";
 
-type Common = { sourcePath: string; config: OConfig };
+type Common = { sourcePath: string; config: AurotroneConfig };
 type Identity = { storeId: string; namespace: string };
 export type DatabasePortTask =
   | ({ operation: "analyze" } & Common)
   | ({ operation: "inspect"; to: "sqlite" | "postgres" } & Common)
-  | { operation: "preflight"; config: OConfig; probe: boolean; namespace?: string }
-  | { operation: "migrate"; sourcePath: string; originalPath?: string; config?: OConfig }
+  | { operation: "preflight"; config: AurotroneConfig; probe: boolean; namespace?: string }
+  | { operation: "migrate"; sourcePath: string; originalPath?: string; config?: AurotroneConfig }
   | ({
       operation: "stage";
       targetPath: string;
@@ -318,10 +318,10 @@ async function stage(
     await fs.writeFile(task.targetPath, "", { flag: "wx", mode: 0o600 });
     using anchor = openNodeSqliteDatabase(task.targetPath);
     anchor.exec(
-      "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
+      "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
     );
     anchor
-      .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+      .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
       .run(task.storeId, task.namespace);
   } else {
     const { createVerifiedSqliteSnapshot } = await import("../sqlite-snapshot.js");

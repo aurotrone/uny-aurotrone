@@ -2,8 +2,8 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveNormalizedAccountEntry,
-} from "o/plugin-sdk/account-resolution";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/account-resolution";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export type TwitchTokenResolution = {
   token: string;
@@ -21,7 +21,7 @@ function normalizeTwitchToken(raw?: string | null): string | undefined {
 }
 
 export function resolveTwitchToken(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   accountIdInput?: string | null,
 ): TwitchTokenResolution {
   const accountId = normalizeAccountId(accountIdInput);

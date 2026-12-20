@@ -1,6 +1,6 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import type { CyberAccessProgram } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   accessProgramLabels,
   resolveCompatibleCyberAccessProgram,
@@ -122,7 +122,7 @@ export function consumesCyberAccessPrograms(params: {
 }
 
 export function resolveModelCyberAccessProgramDefault(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   provider: string;
   modelId: string;
@@ -203,7 +203,7 @@ export function resolveTurnCyberAccessProgram(params: {
 
 export function projectModelCatalogAccessPrograms(
   params: Parameters<typeof resolveModelCatalogAccessPrograms>[0] & {
-    config: OConfig;
+    config: AurotroneConfig;
     agentId?: string;
   },
 ): {

@@ -2,12 +2,12 @@ import { copyConfigResolutionFactsThroughRewrite } from "../config/resolution-fa
 import {
   listMissingMemberRolePresets,
   withMissingMemberRolePresets,
-} from "../gateway/o-id/member-role-presets.js";
-import { createRoleSandboxReadinessCheck } from "../gateway/o-id/sandbox-availability.js";
+} from "../gateway/aurotrone-id/member-role-presets.js";
+import { createRoleSandboxReadinessCheck } from "../gateway/aurotrone-id/sandbox-availability.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { isOIdEnabled } from "../shared/o-id-policy.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { readOIdUserProfiles } from "../state/user-profile-o-id.js";
+import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { readAurotroneIdUserProfiles } from "../state/user-profile-aurotrone-id.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contribution-types.js";
 import {
   recordDoctorHealthWarnings,
@@ -36,11 +36,11 @@ export const memberRolesCheck: HealthCheck = {
         requirement,
         message,
         fixHint,
-        docsUrl: "https://docs.o.ai/gateway/operator-scopes#o-id-member-roles",
+        docsUrl: "https://docs.aurotrone.ai/gateway/operator-scopes#aurotrone-id-member-roles",
         ...(target ? { target } : {}),
       });
     };
-    const enabled = isOIdEnabled(cfg.gateway?.oId);
+    const enabled = isAurotroneIdEnabled(cfg.gateway?.aurotroneId);
     let members: Map<string, string> | undefined;
     if (enabled) {
       try {
@@ -59,11 +59,11 @@ export const memberRolesCheck: HealthCheck = {
       (!enabled || members)
     ) {
       try {
-        const stored = await executeExistingOStateRead(
+        const stored = await executeExistingAurotroneStateRead(
           { env },
           { type: "userProfiles.catalog" },
         );
-        const linked = await readOIdUserProfiles([...(members?.keys() ?? [])], { env });
+        const linked = await readAurotroneIdUserProfiles([...(members?.keys() ?? [])], { env });
         const memberProfiles = new Set(Object.values(linked).map(({ id }) => id));
         const inactive =
           stored?.profiles.filter(
@@ -127,7 +127,7 @@ export const memberRolesCheck: HealthCheck = {
         warn(
           "sandbox-unavailable",
           `Sandbox required for ${users.join(", ")}, but the configured ${engine} backend is unavailable; their runs will fail.`,
-          `Make the configured ${engine} sandbox backend available. Required exec and file tools do not fall back to the host; see https://docs.o.ai/gateway/sandboxing.`,
+          `Make the configured ${engine} sandbox backend available. Required exec and file tools do not fall back to the host; see https://docs.aurotrone.ai/gateway/sandboxing.`,
           role,
         );
       } else {
@@ -135,8 +135,8 @@ export const memberRolesCheck: HealthCheck = {
           "sandbox-image-missing",
           `Sandbox required for ${users.join(", ")}, but the sandbox image ${result.image} is missing; their runs will fail.`,
           result.doctorBuilds
-            ? `Accept Doctor's sandbox image build (aurotrone doctor --fix); see https://docs.o.ai/gateway/sandboxing.`
-            : `Build or pull ${result.image} with ${engine}; see https://docs.o.ai/gateway/sandboxing.`,
+            ? `Accept Doctor's sandbox image build (aurotrone doctor --fix); see https://docs.aurotrone.ai/gateway/sandboxing.`
+            : `Build or pull ${result.image} with ${engine}; see https://docs.aurotrone.ai/gateway/sandboxing.`,
           role,
         );
       }
@@ -146,7 +146,7 @@ export const memberRolesCheck: HealthCheck = {
 };
 
 function listMissingMemberRolePresetRepairs(cfg: DoctorHealthFlowContext["cfg"]) {
-  return cfg.gateway?.roles && isOIdEnabled(cfg.gateway.oId)
+  return cfg.gateway?.roles && isAurotroneIdEnabled(cfg.gateway.aurotroneId)
     ? listMissingMemberRolePresets(cfg)
     : [];
 }

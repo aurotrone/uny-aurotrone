@@ -20,18 +20,18 @@ import { loggingState } from "../logging/state.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase as nativeDatabase } from "../test-utils/native-sqlite.js";
 import {
-  AurotroneStateDatabaseCache as cache,
-  recordOStateDatabaseOpenFailure as recordFailure,
-} from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { expectRow, expectRows } from "./o-state-db-fixtures.test-support.js";
-import { closeTrackedStateDatabase as closeTracked } from "./o-state-db-handle.js";
-import * as initialization from "./o-state-db-initialization.js";
+  openAuroStateDatabaseCache as cache,
+  recordAurotroneStateDatabaseOpenFailure as recordFailure,
+} from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { expectRow, expectRows } from "./aurotrone-state-db-fixtures.test-support.js";
+import { closeTrackedStateDatabase as closeTracked } from "./aurotrone-state-db-handle.js";
+import * as initialization from "./aurotrone-state-db-initialization.js";
 import {
   openUnpublishedStateDatabase as openDatabase,
   openUnpublishedStateDatabaseAsync,
-} from "./o-state-db-open.js";
-import * as permissions from "./o-state-db-permissions.js";
+} from "./aurotrone-state-db-open.js";
+import * as permissions from "./aurotrone-state-db-permissions.js";
 
 type Acquisition = ReturnType<typeof openDatabase>;
 type AcquisitionParams = Parameters<typeof openDatabase>[0];
@@ -108,7 +108,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
     vi.restoreAllMocks();
     syncBuiltinESMExports();
-    cache.closeOStateDatabaseForTest();
+    cache.closeAurotroneStateDatabaseForTest();
     for (const database of acquiredDatabases) {
       if (database.db.isOpen) {
         closeAcquisition(database);
@@ -136,7 +136,7 @@ function observeMaintenanceOwners() {
 function acquisitionFixture() {
   vi.useFakeTimers();
   const maintenanceOwnerCount = observeMaintenanceOwners();
-  const pathname = path.join(tempDirs.make("o-state-acquisition-"), "state.sqlite");
+  const pathname = path.join(tempDirs.make("aurotrone-state-acquisition-"), "state.sqlite");
   const params = {
     pathname,
     env: {},
@@ -228,7 +228,7 @@ it.each(["SDK sync", "Doctor async"] as const)(
     }
     const db = expectDefined(opened.at(-1), "fresh native acquisition");
     expectReleased(db, maintenanceOwnerCount);
-    expect(cache.getOStateDatabaseIfOpenAtPath(pathname)).toBeUndefined();
+    expect(cache.getAurotroneStateDatabaseIfOpenAtPath(pathname)).toBeUndefined();
     expectPayload(pathname);
     release.mockRestore();
     await expectSuccessfulReopen({ ...fresh, ensureSchema: () => {} });
@@ -343,9 +343,9 @@ it.each([false, true])(
 it("does not recreate a removed parent during existing database hardening", () => {
   const { params } = acquisitionFixture();
   const directory = path.dirname(params.pathname);
-  const preservedDirectory = path.join(tempDirs.make("o-state-preserved-"), "state");
-  const harden = permissions.ensureOStatePermissions;
-  vi.spyOn(permissions, "ensureOStatePermissions").mockImplementationOnce((...args) => {
+  const preservedDirectory = path.join(tempDirs.make("aurotrone-state-preserved-"), "state");
+  const harden = permissions.ensureAurotroneStatePermissions;
+  vi.spyOn(permissions, "ensureAurotroneStatePermissions").mockImplementationOnce((...args) => {
     fs.renameSync(directory, preservedDirectory);
     return harden(...args);
   });
@@ -446,9 +446,9 @@ it.each(["statement cache", "busy timeout finalization", "schema", "hardening"])
         throw failure;
       });
     } else if (phase === "hardening") {
-      const harden = permissions.ensureOStatePermissions;
+      const harden = permissions.ensureAurotroneStatePermissions;
       let calls = 0;
-      vi.spyOn(permissions, "ensureOStatePermissions").mockImplementation((...args) => {
+      vi.spyOn(permissions, "ensureAurotroneStatePermissions").mockImplementation((...args) => {
         harden(...args);
         if (++calls % 2 === 0) {
           throw failure;
@@ -515,19 +515,19 @@ it.each(["maintenance", "native", "both"])(
       ...(nativeFails ? [nativeFailure] : []),
     ]);
     expectReleased(db, maintenanceOwnerCount, nativeFails);
-    expect(cache.getOStateDatabaseIfOpenAtPath(params.pathname)).toBeUndefined();
+    expect(cache.getAurotroneStateDatabaseIfOpenAtPath(params.pathname)).toBeUndefined();
     if (nativeFails) {
       const healthy = acquire({
         ...params,
         pathname: path.join(path.dirname(params.pathname), "healthy.sqlite"),
         ensureSchema,
       });
-      cache.publishOStateDatabase(healthy, params.env);
-      expect(() => cache.closeOStateDatabase()).toThrow(
+      cache.publishAurotroneStateDatabase(healthy, params.env);
+      expect(() => cache.closeAurotroneStateDatabase()).toThrow(
         maintenanceFails ? AggregateError : nativeFailure,
       );
       expect(healthy.db.isOpen).toBe(false);
-      expect(cache.isOStateDatabaseOpen()).toBe(false);
+      expect(cache.isAurotroneStateDatabaseOpen()).toBe(false);
       expect(db.isOpen).toBe(true);
     }
     vi.restoreAllMocks();
@@ -535,7 +535,7 @@ it.each(["maintenance", "native", "both"])(
       ...params,
       ensureSchema: () => {},
     });
-    cache.closeOStateDatabaseByPath(params.pathname);
+    cache.closeAurotroneStateDatabaseByPath(params.pathname);
     expect(db.isOpen).toBe(false);
   },
 );
@@ -579,7 +579,7 @@ it.each([false, true])(
     });
     const db = expectDefined(opened.at(-1), "terminal failed acquisition");
     const terminalFailure = expectDefined(
-      cache.getOStateDatabaseRecordedFailure(params.pathname),
+      cache.getAurotroneStateDatabaseRecordedFailure(params.pathname),
       "latched terminal failure",
     );
     expect(terminalFailure.name).toBe("SqliteSchemaVersionError");
@@ -592,14 +592,14 @@ it.each([false, true])(
     expect(failedClose).toHaveBeenCalledOnce();
     expect(ensureSchema).not.toHaveBeenCalled();
     expect(db.isOpen).toBe(true);
-    expect(cache.isOStateDatabaseOpen(params.pathname)).toBe(false);
-    expect(() => cache.assertOStateDatabaseOpenAllowed(params.pathname)).toThrow(
+    expect(cache.isAurotroneStateDatabaseOpen(params.pathname)).toBe(false);
+    expect(() => cache.assertAurotroneStateDatabaseOpenAllowed(params.pathname)).toThrow(
       terminalFailure,
     );
     expect(maintenanceOwnerCount()).toBe(0);
     vi.restoreAllMocks();
-    expect(cache.closeOStateDatabaseByPath(params.pathname)).toBe(true);
+    expect(cache.closeAurotroneStateDatabaseByPath(params.pathname)).toBe(true);
     expect(db.isOpen).toBe(false);
-    expect(cache.getOStateDatabaseRecordedFailure(params.pathname)).toBe(terminalFailure);
+    expect(cache.getAurotroneStateDatabaseRecordedFailure(params.pathname)).toBe(terminalFailure);
   },
 );

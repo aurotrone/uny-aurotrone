@@ -14,10 +14,10 @@ import {
 } from "matrix-js-sdk/lib/matrix.js";
 import { EventStatus } from "matrix-js-sdk/lib/models/event-status.js";
 import { SyncApi, SyncState } from "matrix-js-sdk/lib/sync.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { requestUrl, useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { requestUrl, useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMatrixTestRuntime } from "../test-runtime.js";
 import type { CoreConfig } from "../types.js";
@@ -60,7 +60,7 @@ const createSharedMatrixClientMock = vi.hoisted(() => vi.fn());
 const captureReadAuthorityMock = vi.hoisted(() => vi.fn<() => (() => void) | undefined>());
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
     vi.unstubAllEnvs();
   }),
@@ -76,8 +76,8 @@ vi.mock("./client/create-client.js", () => ({
   prepareMatrixClientStorage: prepareMockMatrixClientStorage,
 }));
 
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   captureChannelReadAuthority: captureReadAuthorityMock,
 }));
 

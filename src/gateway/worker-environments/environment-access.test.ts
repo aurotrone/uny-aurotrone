@@ -4,10 +4,10 @@ import { WebSocket } from "../../../packages/gateway-client/src/websocket.js";
 import { listenLoopback } from "../../../test/helpers/gateway-integration-fixtures.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { expectCollected } from "../../test-utils/retention.js";
 import * as observeBridge from "../desktop/observe-bridge.js";
 import { STALE_WORKER_BUILD_REASON } from "./admission.js";
@@ -447,9 +447,9 @@ describe("worker environment service", () => {
     support.testState.stateDb.db
       .prepare("UPDATE worker_environments SET shared_host = NULL WHERE environment_id = ?")
       .run("worker-legacy-shared");
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
-    support.testState.stateDb = openOStateDatabase({
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
+    support.testState.stateDb = openAurotroneStateDatabase({
       env: { AUROTRONE_STATE_DIR: support.testState.root },
     });
     support.testState.store = await createWorkerEnvironmentStore({

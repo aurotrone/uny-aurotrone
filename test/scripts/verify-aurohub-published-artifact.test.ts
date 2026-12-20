@@ -49,14 +49,14 @@ function writeManifest(
   artifact = bytes,
   runAttempt = "1",
 ) {
-  const root = tempDirs.make("o-aurohub-readback-");
+  const root = tempDirs.make("aurotrone-aurohub-readback-");
   const path = join(root, "manifest.json");
   const artifactIdentity = identity(artifact);
   writeFileSync(
     path,
     JSON.stringify({
       schemaVersion: 1,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       targetSha: "a".repeat(40),
       workflowSha: "b".repeat(40),
       runId: "123",
@@ -75,7 +75,7 @@ function writeManifest(
           bootstrapMode: mode,
           family: "",
           requiresManualOverride: mode === "configure-only",
-          artifactPath: "packages/meta/o-meta-2026.7.1-beta.3.tgz",
+          artifactPath: "packages/meta/aurotrone-meta-2026.7.1-beta.3.tgz",
           sha256: artifactIdentity.sha256,
           size: artifactIdentity.size,
         },
@@ -120,8 +120,8 @@ function verifyPackage(
 }
 
 function writeExpectedArtifact(artifact: Uint8Array) {
-  const artifactDir = tempDirs.make("o-aurohub-oidc-readback-");
-  writeFileSync(join(artifactDir, "o-meta-2026.7.1-beta.3.tgz"), artifact);
+  const artifactDir = tempDirs.make("aurotrone-aurohub-oidc-readback-");
+  writeFileSync(join(artifactDir, "aurotrone-meta-2026.7.1-beta.3.tgz"), artifact);
   return artifactDir;
 }
 
@@ -152,7 +152,7 @@ function registryFetch(artifact: Uint8Array) {
       return Response.json({
         trustedPublisher: {
           provider: "github-actions",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           workflowFilename: "plugin-aurohub-release.yml",
           environment: null,
         },
@@ -194,7 +194,7 @@ it("rejects ambiguous or symlinked normal OIDC artifacts before registry access"
     "exactly one root .tgz regular file",
   );
 
-  const root = tempDirs.make("o-aurohub-oidc-symlink-");
+  const root = tempDirs.make("aurotrone-aurohub-oidc-symlink-");
   const artifactDir = join(root, "artifact");
   const target = join(root, "target.tgz");
   mkdirSync(artifactDir);
@@ -215,7 +215,7 @@ it("rejects a missing configure-only tag before artifact or publisher requests",
     "@aurotrone/meta AuroHub tag beta mismatch",
   );
   expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual([
-    "https://aurohub.example/api/v1/packages/%40o%2Fmeta",
+    "https://aurohub.example/api/v1/packages/%40aurotrone%2Fmeta",
   ]);
 });
 

@@ -3,9 +3,9 @@ import { withinTest } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/io.js";
 import {
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { type PlacementStore, REQUEST } from "./placement-dispatch-test-fixtures.js";
 import { createHarness } from "./placement-dispatch-test-harness.js";
@@ -13,13 +13,13 @@ import { createWorkerSessionPlacementStore } from "./placement-store.js";
 
 const tempDirs = useStateDatabaseTempDirs();
 let root: string;
-let database: OStateDatabase;
+let database: AurotroneStateDatabase;
 let placementStore: PlacementStore;
 
 beforeEach(() => {
   setRuntimeConfigSnapshot({});
-  root = tempDirs.make("o-reclaim-acceptance-");
-  database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+  root = tempDirs.make("aurotrone-reclaim-acceptance-");
+  database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
   placementStore = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
 });
 

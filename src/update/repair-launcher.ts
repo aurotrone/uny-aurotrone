@@ -21,7 +21,7 @@ export async function repairLegacyGitReleaseLauncher(params: {
   if (!slot || slot.releaseRoot !== (await fs.realpath(params.root))) {
     return null;
   }
-  const launcher = path.join(slot.prefix, "o-launcher.mjs");
+  const launcher = path.join(slot.prefix, "aurotrone-launcher.mjs");
   const stat = await fs.lstat(launcher).catch(ignoreMissingPath);
   const uid = process.getuid?.();
   if (

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A person as session sharing names them: suggestion authors, members, typists.
-public struct OSessionPerson: Codable, Sendable, Equatable, Hashable {
+public struct AurotroneSessionPerson: Codable, Sendable, Equatable, Hashable {
     public let id: String
     public let label: String?
     public let avatarUrl: String?
@@ -19,7 +19,7 @@ public struct OSessionPerson: Codable, Sendable, Equatable, Hashable {
 
 /// Your own turn waits for the session creator's approval (`session.approval`, phase `participant`).
 /// It carries no command and no way to decide; only the creator sees those.
-public struct OSessionParticipantApproval: Codable, Sendable, Equatable {
+public struct AurotroneSessionParticipantApproval: Codable, Sendable, Equatable {
     public let sessionKey: String
     public let approvalId: String
     public let runId: String
@@ -34,11 +34,11 @@ public struct OSessionParticipantApproval: Codable, Sendable, Equatable {
 }
 
 /// A collaborator's proposal for the session owner to send, queue, edit or dismiss.
-public struct OSessionSuggestion: Codable, Sendable, Equatable, Identifiable {
+public struct AurotroneSessionSuggestion: Codable, Sendable, Equatable, Identifiable {
     public let id: String
     public let sessionKey: String
     public let agentId: String
-    public let author: OSessionPerson
+    public let author: AurotroneSessionPerson
     public let text: String
     public let createdAt: Double
     public let state: String
@@ -48,27 +48,27 @@ public struct OSessionSuggestion: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-public struct OSessionSuggestionEvent: Codable, Sendable, Equatable {
+public struct AurotroneSessionSuggestionEvent: Codable, Sendable, Equatable {
     public let action: String
-    public let suggestion: OSessionSuggestion
+    public let suggestion: AurotroneSessionSuggestion
 }
 
-struct OSessionSuggestionResult: Decodable {
-    let suggestion: OSessionSuggestion
+struct AurotroneSessionSuggestionResult: Decodable {
+    let suggestion: AurotroneSessionSuggestion
 }
 
-struct OSessionSuggestionsList: Decodable {
-    let suggestions: [OSessionSuggestion]
+struct AurotroneSessionSuggestionsList: Decodable {
+    let suggestions: [AurotroneSessionSuggestion]
     let role: String?
 }
 
 /// What the chat holds of the session's suggestions: pending ones, oldest first, for the
 /// session the list was read for.
 struct ChatSessionSuggestionsState {
-    var target: OChatSessionTarget?
-    var addLease: OChatCollaborationRouteLease?
+    var target: AurotroneChatSessionTarget?
+    var addLease: AurotroneChatCollaborationRouteLease?
     var isAdding = false
-    var pending: [OSessionSuggestion] = []
+    var pending: [AurotroneSessionSuggestion] = []
     /// Your role in the session; only an owner or admin decides suggestions.
     var role: String?
     /// Suggestions with a decision on its way, so a second tap cannot send one twice.
@@ -82,7 +82,7 @@ struct ChatSessionSuggestionsState {
         role == "owner" || role == "admin"
     }
 
-    mutating func apply(_ suggestion: OSessionSuggestion) {
+    mutating func apply(_ suggestion: AurotroneSessionSuggestion) {
         self.pending.removeAll { $0.id == suggestion.id }
         if suggestion.isPending {
             self.pending.append(suggestion)

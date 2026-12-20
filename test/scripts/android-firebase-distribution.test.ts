@@ -55,7 +55,7 @@ afterEach(() => {
 const sha256 = (text: string | Buffer) => createHash("sha256").update(text).digest("hex");
 
 function fixture() {
-  const directory = tempDirs.make("o-firebase-distribution-");
+  const directory = tempDirs.make("aurotrone-firebase-distribution-");
   const env = {
     FIREBASE_APP_ID: appId,
     FIREBASE_TESTER_GROUPS: "android-daily",
@@ -87,7 +87,7 @@ function fixture() {
   const bytes = { phone: Buffer.from("signed phone AAB"), wear: Buffer.from("signed Wear AAB") };
   const files = Object.fromEntries(
     audiences.map((audience) => {
-      const basename = `o-${plan.version}-${audience === "phone" ? "play" : "wear"}-release.aab`;
+      const basename = `aurotrone-${plan.version}-${audience === "phone" ? "play" : "wear"}-release.aab`;
       const file = path.join(directory, basename);
       fs.writeFileSync(file, bytes[audience]);
       fs.writeFileSync(`${file}.sha256`, `${sha256(bytes[audience])}  ${basename}\n`);
@@ -99,7 +99,7 @@ function fixture() {
     notes,
     artifactsDirectory: directory,
     receiptPath: path.join(directory, "firebase-distribution.json"),
-    playRef: "refs/o/mobile-releases/android/v2/2026.9.7/0/1/2026090454-2026090455",
+    playRef: "refs/aurotrone/mobile-releases/android/v2/2026.9.7/0/1/2026090454-2026090455",
   };
   const receipt = () => JSON.parse(fs.readFileSync(options.receiptPath, "utf8")) as Receipt;
   const calls: Call[] = [];

@@ -37,7 +37,7 @@ import { getMediaDir } from "../media/store.js";
 import { chatRef, type ChatRef } from "../sessions/chat-ref.js";
 import { isSessionControllerWorkActive } from "../sessions/session-controller.lifecycle.js";
 import { readAssistantDisplayContent } from "../shared/assistant-display-content.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../utils/message-channel.js";
 import {
   attachManagedOutgoingMediaToMessage,
@@ -59,7 +59,7 @@ type QueuedAgentTurnSessionDelivery = Extract<QueuedSessionDelivery, { kind: "ag
 async function deadLetterSessionDelivery(
   entry: QueuedAgentTurnSessionDelivery,
   reason: string,
-  queueContext: OStateWorkerContext,
+  queueContext: AurotroneStateWorkerContext,
 ): Promise<never> {
   await markSessionDeliverySettlement(entry, "moved-to-failed", queueContext);
   log.warn("queued session delivery requires durable dead-letter settlement", {
@@ -80,7 +80,7 @@ async function persistQueuedGeneratedMedia(params: {
   agentId: string;
   storePath: string;
   sessionEntry?: SessionEntry;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
 }): Promise<void> {
   const { entry } = params;
   const sessionId = params.sessionEntry?.sessionId?.trim();
@@ -188,7 +188,7 @@ export async function deliverQueuedGeneratedMediaCompletion(params: {
   entry: QueuedSessionDelivery;
   deps: CliDeps;
   sessionEntry?: SessionEntry;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
   resolveGatewayContext?: GatewayContextResolver;
 }): Promise<boolean> {
   if (params.entry.kind !== "agentTurn") {

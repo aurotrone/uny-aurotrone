@@ -2,7 +2,7 @@ import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 
 const workerEntry = createPluginRuntimeProcessEntrypoint("fileTransferDirList", import.meta.url);
 

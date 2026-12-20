@@ -1,7 +1,7 @@
 import Foundation
-import ONativeState
+import AurotroneNativeState
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct NativeClientCredentialCompanionTests {
     @Test(arguments: [false, true])
@@ -11,7 +11,7 @@ struct NativeClientCredentialCompanionTests {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
         let material = DeviceIdentityStore.generateMaterial()
-        let sourceURL = root.appendingPathComponent("state/o.sqlite")
+        let sourceURL = root.appendingPathComponent("state/aurotrone.sqlite")
         try self.seed(sourceURL, material: material, companion: companion)
         let before = try Data(contentsOf: sourceURL)
         let mode = try FileManager.default.attributesOfItem(atPath: sourceURL.path)[.posixPermissions] as? NSNumber
@@ -37,10 +37,10 @@ struct NativeClientCredentialCompanionTests {
     {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let sourceURL = root.appendingPathComponent("state/o.sqlite")
+        let sourceURL = root.appendingPathComponent("state/aurotrone.sqlite")
         try self.seed(sourceURL, material: DeviceIdentityStore.generateMaterial(), companion: true)
         do {
-            let source = try ONativeStateSQLite(databaseURL: sourceURL)
+            let source = try AurotroneNativeStateSQLite(databaseURL: sourceURL)
             if corruption == "unknown-table" {
                 try source.execute("CREATE TABLE unrelated (value TEXT)")
             } else {
@@ -48,18 +48,18 @@ struct NativeClientCredentialCompanionTests {
             }
         }
         let before = try Data(contentsOf: sourceURL)
-        #expect(throws: ONativeStateError.self) {
+        #expect(throws: AurotroneNativeStateError.self) {
             _ = try AppClientCredentialCustody(roots: [root], independentRoots: [root])
         }
         #expect(try Data(contentsOf: sourceURL) == before)
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         #expect(try owner.readIdentity(key: "primary") == nil)
         #expect(try owner.readReceipt() == nil)
     }
 
     private func seed(_ url: URL, material: DeviceIdentityMaterial, companion: Bool) throws {
-        let source = try ONativeStateSQLite(databaseURL: url)
+        let source = try AurotroneNativeStateSQLite(databaseURL: url)
         try source.execute("""
         CREATE TABLE device_identities (
           identity_key TEXT NOT NULL PRIMARY KEY, device_id TEXT NOT NULL, public_key_pem TEXT NOT NULL,

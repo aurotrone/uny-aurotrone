@@ -1,4 +1,4 @@
-import type { ChannelMessageToolDiscovery } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageToolDiscovery } from "aurotrone/plugin-sdk/channel-contract";
 
 export function buildFeishuMessageToolHints(
   actions: ChannelMessageToolDiscovery["actions"],

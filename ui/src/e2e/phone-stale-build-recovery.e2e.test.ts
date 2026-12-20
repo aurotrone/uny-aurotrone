@@ -55,7 +55,7 @@ function effects(requests: ObservedGatewayRequest[]) {
 async function expectNoTerminalAdvice(content: Locator) {
   expect(
     await content.evaluate((element) => element.closest("[role='status']")?.textContent ?? ""),
-  ).not.toMatch(/o (?:triage|update)|terminal command|run .*terminal/iu);
+  ).not.toMatch(/aurotrone (?:triage|update)|terminal command|run .*terminal/iu);
 }
 
 suite.define(() => {
@@ -83,7 +83,7 @@ suite.define(() => {
           documentRequests.push({
             method: request.method(),
             pathname: url.pathname,
-            recoveryMarker: url.searchParams.has("o_mount_recovery"),
+            recoveryMarker: url.searchParams.has("aurotrone_mount_recovery"),
             url: url.href,
           });
         }
@@ -107,7 +107,7 @@ suite.define(() => {
         "/api/chat/media/outgoing/agent%3Amain%3Amain/phone-proof-generated/full";
       const retainedImageTicketedUrl = `${retainedImagePath}?mediaTicket=phone-proof`;
       const retainedImageBytes = await readFile(
-        path.join(process.cwd(), "docs/assets/o-banner-dark.png"),
+        path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
       );
       const retainedImageRequestUrls: string[] = [];
       await context.route("**/api/chat/media/outgoing/**", async (route) => {
@@ -210,7 +210,7 @@ suite.define(() => {
         retryable: false,
       };
       const target = new URL("chat/main", proofServer.baseUrl);
-      const recovery = page.getByRole("button", { name: /O was updated/u });
+      const recovery = page.getByRole("button", { name: /Aurotrone was updated/u });
 
       await page.goto(target.href);
       const initialServiceWorker = await waitForPhoneProofServiceWorker(page, serviceWorker);
@@ -274,22 +274,22 @@ suite.define(() => {
       await gateway.rejectDeferred("connect", mismatch);
       await page.waitForFunction(
         () =>
-          JSON.parse(sessionStorage.getItem("o.controlUi.staleChunkReloadBuildId") ?? "null")
+          JSON.parse(sessionStorage.getItem("aurotrone.controlUi.staleChunkReloadBuildId") ?? "null")
             ?.buildId === "replacement-build" &&
-          sessionStorage.getItem("o.control-ui-e2e.build-rejection-loads") === "2",
+          sessionStorage.getItem("aurotrone.control-ui-e2e.build-rejection-loads") === "2",
       );
 
       await waitForConnect();
       await gateway.rejectDeferred("connect", mismatch);
       await recovery.waitFor({ timeout: 10_000 });
       expect(await recovery.count()).toBe(1);
-      expect(await page.locator("o-login-gate").count()).toBe(0);
+      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
       expect(await page.locator("#control-ui-main").getAttribute("inert")).toBeNull();
-      expect(await page.locator("o-router-outlet").getAttribute("inert")).not.toBeNull();
+      expect(await page.locator("aurotrone-router-outlet").getAttribute("inert")).not.toBeNull();
       const recoveryAccess = await recovery.evaluate((button) => {
         const { height, width } = button.getBoundingClientRect();
         const liveRegion = button.closest<HTMLElement>("[role='status']");
-        const outlet = document.querySelector("o-router-outlet");
+        const outlet = document.querySelector("aurotrone-router-outlet");
         return {
           ariaLive: liveRegion?.getAttribute("aria-live"),
           disabled: (button as HTMLButtonElement).disabled,
@@ -339,7 +339,7 @@ suite.define(() => {
       await waitForConnect();
       await gateway.resolveDeferred("connect");
 
-      await page.locator("o-app-shell").waitFor();
+      await page.locator("aurotrone-app-shell").waitFor();
       expect(documentRequests.map((request) => request.recoveryMarker)).toEqual([
         false,
         true,
@@ -347,11 +347,11 @@ suite.define(() => {
         true,
       ]);
       expect(await recovery.count()).toBe(0);
-      await polledAttribute(page.locator("o-router-outlet"), "inert").toBeNull();
+      await polledAttribute(page.locator("aurotrone-router-outlet"), "inert").toBeNull();
       await waitForControlUiRoute(page, { pathname: "/chat/main", routeId: "chat" });
       expect(
         await page.evaluate(() =>
-          sessionStorage.getItem("o.control-ui-e2e.build-rejection-loads"),
+          sessionStorage.getItem("aurotrone.control-ui-e2e.build-rejection-loads"),
         ),
       ).toBe("4");
       await expect.poll(() => documentResponses.length).toBe(4);

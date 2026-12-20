@@ -18,7 +18,7 @@ it
   "bounds a degraded fleet's %s acquisition through OS SIGTERM and the real shutdown owner",
   { timeout: 75_000 },
   async (mode, { signal }) => {
-    const root = fixtures.make("o-model-shutdown-");
+    const root = fixtures.make("aurotrone-model-shutdown-");
     const bin = path.join(root, "bin");
     await fs.mkdir(bin);
     await fs.writeFile(
@@ -40,8 +40,8 @@ it
         ...KERNEL_TEST_ENV,
         PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
         TMPDIR: root,
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.model-shutdown.test",
-        AUROTRONE_SYSTEMD_UNIT: "o-model-shutdown-test.service",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.model-shutdown.test",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-model-shutdown-test.service",
         AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
       },
     );
@@ -65,7 +65,7 @@ it
       );
       if (process.platform === "darwin") {
         expect(output).toContain(
-          `source=launchd system/ai.o.model-shutdown.test exit timeout=${stopTimeoutMs}ms`,
+          `source=launchd system/ai.aurotrone.model-shutdown.test exit timeout=${stopTimeoutMs}ms`,
         );
       }
       if (mode === "cooperative") {

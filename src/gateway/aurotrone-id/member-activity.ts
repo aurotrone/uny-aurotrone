@@ -4,18 +4,18 @@ import {
   listRpcSourceEntries,
 } from "../../sessions/session-controller.rpc-sources.js";
 import type { GatewayWsClient } from "../server/ws-types.js";
-import { oIdTunnelConnectionsOf } from "./tunnel-connections.js";
+import { aurotroneIdTunnelConnectionsOf } from "./tunnel-connections.js";
 
-type OIdPeerRun = { runId: string; sessionKey: string };
+type AurotroneIdPeerRun = { runId: string; sessionKey: string };
 
-export type OIdPeerActivity = {
+export type AurotroneIdPeerActivity = {
   connections: number;
   lastSeenAt: number | null;
-  runs: OIdPeerRun[];
+  runs: AurotroneIdPeerRun[];
 };
 
-export type OIdMemberActivityReader = {
-  describe: (peerKeys: readonly string[]) => Record<string, OIdPeerActivity>;
+export type AurotroneIdMemberActivityReader = {
+  describe: (peerKeys: readonly string[]) => Record<string, AurotroneIdPeerActivity>;
 };
 
 function connectionActivityAt(client: GatewayWsClient): number | undefined {
@@ -27,25 +27,25 @@ function connectionActivityAt(client: GatewayWsClient): number | undefined {
   return times.length > 0 ? Math.max(...times) : undefined;
 }
 
-export function createOIdMemberActivity(params: {
+export function createAurotroneIdMemberActivity(params: {
   clients: () => Iterable<GatewayWsClient>;
   now?: () => number;
-}): OIdMemberActivityReader {
+}): AurotroneIdMemberActivityReader {
   const now = params.now ?? Date.now;
   const lastSeen = new Map<string, number>();
   return {
     describe(peerKeys) {
-      const activity = new Map<string, OIdPeerActivity>(
+      const activity = new Map<string, AurotroneIdPeerActivity>(
         peerKeys.map((key) => [key, { connections: 0, lastSeenAt: null, runs: [] }]),
       );
       const keyOfConnection = new Map<string, string>();
       for (const key of peerKeys) {
-        for (const connId of oIdTunnelConnectionsOf([key])) {
+        for (const connId of aurotroneIdTunnelConnectionsOf([key])) {
           keyOfConnection.set(connId, key);
         }
       }
       for (const client of params.clients()) {
-        const key = client.internal?.oIdPeerKey;
+        const key = client.internal?.aurotroneIdPeerKey;
         const entry = key ? activity.get(key) : undefined;
         if (!key || !entry) {
           continue;

@@ -26,7 +26,7 @@ suite.define(() =>
         const homeRow = page.locator(".sidebar-footer-bar__home");
         const secondRow = page.locator(`[data-session-key="${secondKey}"]`);
         const composer = page.locator(
-          'o-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox > textarea',
+          'aurotrone-chat-pane[aria-hidden="false"] .agent-chat__composer-combobox > textarea',
         );
         await homeRow.waitFor({ state: "visible", timeout: 10_000 });
         await secondRow.waitFor({ state: "visible" });
@@ -54,7 +54,7 @@ suite.define(() =>
           routeId: "chat",
         });
         await expect.poll(() => draft.count()).toBe(0);
-        const presentedPanes = page.locator('o-chat-pane[aria-hidden="false"]');
+        const presentedPanes = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         await expect
           .poll(() =>
             presentedPanes.evaluateAll((panes) =>

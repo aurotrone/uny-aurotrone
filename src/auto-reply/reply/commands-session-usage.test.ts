@@ -271,7 +271,7 @@ describe("handleFastCommand", () => {
   );
 
   it("reports a /fast default persistence conflict", async () => {
-    await withTempDir("o-fast-conflict-", async (dir) => {
+    await withTempDir("aurotrone-fast-conflict-", async (dir) => {
       const target = entry({ sessionId: "missing-session", updatedAt: 1, fastMode: true });
       const params = fastParams("/fast default", {
         storePath: path.join(dir, "sessions.json"),

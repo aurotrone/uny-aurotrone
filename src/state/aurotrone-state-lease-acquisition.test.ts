@@ -15,37 +15,37 @@ import { readSqliteBusyTimeout } from "../infra/sqlite-busy-timeout.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import { withProjectCheckoutLifecycle } from "../projects/project-checkout.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireAuroPackageLifecycleLease } from "./auro-package-lifecycle-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
 import {
-  createODatabaseMaintenanceScope,
+  createAurotroneDatabaseMaintenanceScope,
   StateDatabaseReadAdmissionInvalidatedError,
-} from "./o-state-db-async-lifecycle.js";
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
-import * as stateDatabaseOpen from "./o-state-db-open.js";
-import { CONTENT_VERSION_KEY } from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-contract.js";
+import * as stateDatabaseOpen from "./aurotrone-state-db-open.js";
+import { CONTENT_VERSION_KEY } from "./aurotrone-state-db-schema-version.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  registerOStateDatabaseLifecycleListener,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { OStateLeaseAcquisitionError } from "./o-state-lease-error.js";
-import type { OStateLeaseOptions } from "./o-state-lease-options.js";
-import * as leaseStore from "./o-state-lease-store.js";
-import * as leaseStorage from "./o-state-lease-worker-storage.js";
-import { withOStateLease, type OStateLeaseContext } from "./o-state-lease.js";
-import * as workerContext from "./o-state-worker-context.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  registerAurotroneStateDatabaseLifecycleListener,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { AurotroneStateLeaseAcquisitionError } from "./aurotrone-state-lease-error.js";
+import type { AurotroneStateLeaseOptions } from "./aurotrone-state-lease-options.js";
+import * as leaseStore from "./aurotrone-state-lease-store.js";
+import * as leaseStorage from "./aurotrone-state-lease-worker-storage.js";
+import { withAurotroneStateLease, type AurotroneStateLeaseContext } from "./aurotrone-state-lease.js";
+import * as workerContext from "./aurotrone-state-worker-context.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function controlElapsedTime() {
@@ -60,8 +60,8 @@ function controlElapsedTime() {
 function leaseOptions(
   env: NodeJS.ProcessEnv,
   key: string,
-  overrides: Partial<OStateLeaseOptions> = {},
-): OStateLeaseOptions {
+  overrides: Partial<AurotroneStateLeaseOptions> = {},
+): AurotroneStateLeaseOptions {
   return {
     scope: "core:test",
     key,
@@ -73,10 +73,10 @@ function leaseOptions(
 }
 
 it("names the checkout operation holding up foreground preparation", async () => {
-  await withOTestState({ label: "checkout-owner" }, async ({ env }) => {
+  await withAurotroneTestState({ label: "checkout-owner" }, async ({ env }) => {
     const capture = createWarnLogCapture("checkout-owner");
     const abort = new AbortController();
-    const context = workerContext.captureOStateWorkerContext({ env });
+    const context = workerContext.captureAurotroneStateWorkerContext({ env });
     vi.spyOn(backoff, "sleepWithAbort").mockImplementation(async () => abort.abort());
     try {
       await withProjectCheckoutLifecycle(
@@ -104,10 +104,10 @@ it("names the checkout operation holding up foreground preparation", async () =>
 it.each([false, true])(
   "records an uncoded native open failure during acquisition (prepare: %s)",
   async (prepareDatabase) => {
-    await withOTestState({ label: "lease-native-open-failure" }, async (state) => {
+    await withAurotroneTestState({ label: "lease-native-open-failure" }, async (state) => {
       const failure = new Error("native SQLite open unavailable");
       const open = nodeSqlite.openNodeSqliteDatabase;
-      const pathname = resolveOStateSqlitePath(state.env);
+      const pathname = resolveAurotroneStateSqlitePath(state.env);
       vi.spyOn(nodeSqlite, "openNodeSqliteDatabase").mockImplementation((location, options) => {
         if (location === pathname) {
           throw failure;
@@ -116,7 +116,7 @@ it.each([false, true])(
       });
       const run = vi.fn(async () => undefined);
       await expect(
-        withOStateLease(
+        withAurotroneStateLease(
           leaseOptions(state.env, "native-open-failure", { prepareDatabase }),
           run,
         ),
@@ -130,12 +130,12 @@ it.each([false, true])(
 );
 
 it("rebinds the real shared-state lease worker and joins its retained generation", async () => {
-  await withOTestState({ label: "lease-retained-worker-generation" }, async (state) => {
+  await withAurotroneTestState({ label: "lease-retained-worker-generation" }, async (state) => {
     const options = leaseOptions(state.env, "retained-generation", { waitMs: 0 });
-    await withOStateLease(options, async (lease) => lease.assertOwned());
+    await withAurotroneStateLease(options, async (lease) => lease.assertOwned());
     const source = resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.sharedStateStore);
     const retainedPath = path.join(
-      path.dirname(resolveOStateSqlitePath(state.env)),
+      path.dirname(resolveAurotroneStateSqlitePath(state.env)),
       "retained-state-worker.mts",
     );
     await fs.promises.writeFile(retainedPath, `export * from ${JSON.stringify(source.href)};\n`);
@@ -144,7 +144,7 @@ it("rebinds the real shared-state lease worker and joins its retained generation
     const { worker: retainedWorker, exited } = await withRuntimeWorkerGeneration(
       async (bind) => {
         bind((url) => (url.href === source.href ? retained : url));
-        await withOStateLease(options, async (lease) => lease.assertOwned());
+        await withAurotroneStateLease(options, async (lease) => lease.assertOwned());
         const openIndex = dispatch.mock.calls.findIndex(
           ([request]) =>
             isRecord(request) && request.type === "open" && request.moduleUrl === retained.href,
@@ -159,23 +159,23 @@ it("rebinds the real shared-state lease worker and joins its retained generation
     );
     expect(retainedWorker.threadId).toBe(-1);
     await exited;
-    await withOStateLease(options, async (lease) => lease.assertOwned());
+    await withAurotroneStateLease(options, async (lease) => lease.assertOwned());
   });
 });
 
 it("passes the exact persisted owner identity to the lease callback", async () => {
-  await withOTestState({ label: "lease-callback-identity" }, async (state) => {
-    await withOStateLease(
+  await withAurotroneTestState({ label: "lease-callback-identity" }, async (state) => {
+    await withAurotroneStateLease(
       leaseOptions(state.env, "callback-identity"),
       async (lease, identity) => {
         lease.assertOwned();
         expect(identity).toMatchObject({ scope: "core:test", key: "callback-identity" });
-        const database = openOStateDatabase({ env: state.env });
-        expect(leaseStore.readOStateLeaseExpiry(database.db, identity)).toBeGreaterThan(
+        const database = openAurotroneStateDatabase({ env: state.env });
+        expect(leaseStore.readAurotroneStateLeaseExpiry(database.db, identity)).toBeGreaterThan(
           Date.now(),
         );
         expect(
-          leaseStore.readOStateLeaseExpiry(database.db, {
+          leaseStore.readAurotroneStateLeaseExpiry(database.db, {
             ...identity,
             owner: "not-the-lease-owner",
           }),
@@ -186,7 +186,7 @@ it("passes the exact persisted owner identity to the lease callback", async () =
 });
 
 it("holds an exact Template package owner until async release completes", async () => {
-  await withOTestState({ label: "auro-package-lease-owner" }, async (state) => {
+  await withAurotroneTestState({ label: "auro-package-lease-owner" }, async (state) => {
     const artifact = { kind: "plugin", source: "aurohub", ref: "sample/plugin" } as const;
     const options = { env: state.env, required: true };
     const lease = await acquireAuroPackageLifecycleLease(artifact, options);
@@ -195,12 +195,12 @@ it("holds an exact Template package owner until async release completes", async 
     }
     try {
       lease.assertCurrent();
-      const database = openOStateDatabase({ env: state.env });
-      expect(leaseStore.readOStateLeaseExpiry(database.db, lease.identity)).toBeGreaterThan(
+      const database = openAurotroneStateDatabase({ env: state.env });
+      expect(leaseStore.readAurotroneStateLeaseExpiry(database.db, lease.identity)).toBeGreaterThan(
         Date.now(),
       );
       expect(
-        leaseStore.readOStateLeaseExpiry(database.db, {
+        leaseStore.readAurotroneStateLeaseExpiry(database.db, {
           ...lease.identity,
           owner: "not-the-package-owner",
         }),
@@ -225,19 +225,19 @@ it.each([
 ] as const)(
   "preserves caller authority refusal at $stage (prepare: $prepareDatabase)",
   async ({ stage, prepareDatabase }) => {
-    await withOTestState({ label: "lease-preparation-refusal" }, async (state) => {
+    await withAurotroneTestState({ label: "lease-preparation-refusal" }, async (state) => {
       const database =
-        stage === "worker" ? openOStateDatabase({ env: state.env }) : undefined;
+        stage === "worker" ? openAurotroneStateDatabase({ env: state.env }) : undefined;
       const refusal =
         stage === "worker"
           ? new StateDatabaseReadAdmissionInvalidatedError("original authority refusal")
           : Object.assign(new Error("caller authority refused"), { code: "SQLITE_IOERR" });
-      const scope = createODatabaseMaintenanceScope();
+      const scope = createAurotroneDatabaseMaintenanceScope();
       const nativeOpen = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
       const run = vi.fn(async () => undefined);
       if (stage === "worker") {
-        const capture = workerContext.captureOStateWorkerContext;
-        vi.spyOn(workerContext, "captureOStateWorkerContext").mockImplementation(
+        const capture = workerContext.captureAurotroneStateWorkerContext;
+        vi.spyOn(workerContext, "captureAurotroneStateWorkerContext").mockImplementation(
           (options) => {
             const context = capture(options);
             context.admission = {
@@ -257,7 +257,7 @@ it.each([
               throw refusal;
             });
           }
-          return withOStateLease(
+          return withAurotroneStateLease(
             leaseOptions(state.env, "preparation-refusal", {
               prepareDatabase,
               waitMs: stage === "worker" ? 0 : 5_000,
@@ -284,7 +284,7 @@ it.each([
 it.each(["maintenance", "generic", "cancelled"] as const)(
   "settles %s work after slow database preparation",
   async (caller) => {
-    await withOTestState({ label: "lease-cold-admission" }, async (state) => {
+    await withAurotroneTestState({ label: "lease-cold-admission" }, async (state) => {
       const advance = controlElapsedTime();
       const controller = new AbortController();
       const clock =
@@ -303,11 +303,11 @@ it.each(["maintenance", "generic", "cancelled"] as const)(
           }
           return database;
         });
-      const run = vi.fn(async (lease: OStateLeaseContext) => lease.assertOwned());
+      const run = vi.fn(async (lease: AurotroneStateLeaseContext) => lease.assertOwned());
       const operation =
         caller === "maintenance"
           ? withAgentDatabaseMaintenanceLease({ env: state.env }, run)
-          : withOStateLease(
+          : withAurotroneStateLease(
               leaseOptions(
                 state.env,
                 "cold-admission",
@@ -328,7 +328,7 @@ it.each(["maintenance", "generic", "cancelled"] as const)(
       }
       expect(physicalOpen).toHaveBeenCalled();
       expect(
-        openOStateDatabase({ env: state.env })
+        openAurotroneStateDatabase({ env: state.env })
           .db.prepare("SELECT * FROM state_leases")
           .all(),
       ).toEqual([]);
@@ -337,20 +337,20 @@ it.each(["maintenance", "generic", "cancelled"] as const)(
 );
 
 it("records unavailable storage when a native SQLite writer prevents observing a held lease", async () => {
-  await withOTestState({ label: "lease-preparation-contention" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "lease-preparation-contention" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const identity = { scope: "core:test", key: "preparation-contention", owner: "other-process" };
-    runOStateWriteTransaction(
-      ({ db }) => leaseStore.acquireOStateLeaseInTransaction(db, identity, 60_000),
+    runAurotroneStateWriteTransaction(
+      ({ db }) => leaseStore.acquireAurotroneStateLeaseInTransaction(db, identity, 60_000),
       { env: state.env },
     );
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const writer = new DatabaseSync(database.path);
     writer.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE");
     const run = vi.fn(async () => undefined);
     try {
       await expect(
-        withOStateLease(
+        withAurotroneStateLease(
           leaseOptions(state.env, identity.key, { prepareDatabase: true }),
           run,
         ),
@@ -364,7 +364,7 @@ it("records unavailable storage when a native SQLite writer prevents observing a
       writer.close();
     }
     expect(
-      openOStateDatabase({ env: state.env })
+      openAurotroneStateDatabase({ env: state.env })
         .db.prepare("SELECT owner FROM state_leases WHERE scope = ? AND lease_key = ?")
         .get(identity.scope, identity.key),
     ).toMatchObject({ owner: identity.owner });
@@ -374,12 +374,12 @@ it("records unavailable storage when a native SQLite writer prevents observing a
 it.each(["acquired", "held", "store-unavailable"] as const)(
   "records cancellation while awaiting an acquisition that settles as %s",
   async (outcome) => {
-    await withOTestState({ label: "lease-aborted-after-grant" }, async (state) => {
-      const database = openOStateDatabase({ env: state.env });
+    await withAurotroneTestState({ label: "lease-aborted-after-grant" }, async (state) => {
+      const database = openAurotroneStateDatabase({ env: state.env });
       const identity = { scope: "core:test", key: "aborted-after-grant", owner: "other-owner" };
       if (outcome === "held") {
-        runOStateWriteTransaction(
-          ({ db }) => leaseStore.acquireOStateLeaseInTransaction(db, identity, 60_000),
+        runAurotroneStateWriteTransaction(
+          ({ db }) => leaseStore.acquireAurotroneStateLeaseInTransaction(db, identity, 60_000),
           { env: state.env },
         );
       }
@@ -402,7 +402,7 @@ it.each(["acquired", "held", "store-unavailable"] as const)(
       });
       const run = vi.fn(async () => undefined);
       try {
-        const failure = await withOStateLease(
+        const failure = await withAurotroneStateLease(
           leaseOptions(state.env, identity.key, { waitMs: 0, signal: controller.signal }),
           run,
         ).catch((error: unknown) => error);
@@ -411,7 +411,7 @@ it.each(["acquired", "held", "store-unavailable"] as const)(
           cause: controller.signal.reason,
         });
         if (outcome === "acquired") {
-          expect(failure).not.toBeInstanceOf(OStateLeaseAcquisitionError);
+          expect(failure).not.toBeInstanceOf(AurotroneStateLeaseAcquisitionError);
         } else {
           expect(failure).toMatchObject({
             outcome: { kind: "aborted", reason: "caller-signal", elapsedMs: expect.any(Number) },
@@ -430,8 +430,8 @@ it.each(["acquired", "held", "store-unavailable"] as const)(
 );
 
 it("restores the cached connection timeout after preparation fails during schema publication", async () => {
-  await withOTestState({ label: "lease-preparation-restoration" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "lease-preparation-restoration" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     database.db
       .prepare(
         "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
@@ -442,10 +442,10 @@ it("restores the cached connection timeout after preparation fails during schema
       UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1}
       WHERE meta_key = 'primary';
     `);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     let writer: DatabaseSync | undefined;
     let preparedBusyTimeoutMs: number | undefined;
-    const unregister = registerOStateDatabaseLifecycleListener((event) => {
+    const unregister = registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind === "opened" && event.database.path === database.path) {
         preparedBusyTimeoutMs = readSqliteBusyTimeout(
           requireNativeSqliteDatabase(event.database.db),
@@ -472,7 +472,7 @@ it("restores the cached connection timeout after preparation fails during schema
       }
       expect(
         readSqliteBusyTimeout(
-          requireNativeSqliteDatabase(openOStateDatabase({ env: state.env }).db),
+          requireNativeSqliteDatabase(openAurotroneStateDatabase({ env: state.env }).db),
         ),
       ).toBe(AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
     } finally {
@@ -488,13 +488,13 @@ it("restores the cached connection timeout after preparation fails during schema
 it.each(["invalid", "aborted"] as const)(
   "rejects %s admission before preparing storage",
   async (reason) => {
-    await withOTestState({ label: "lease-refused-preparation" }, async (state) => {
+    await withAurotroneTestState({ label: "lease-refused-preparation" }, async (state) => {
       const controller = new AbortController();
       if (reason === "aborted") {
         controller.abort();
       }
       await expect(
-        withOStateLease(
+        withAurotroneStateLease(
           leaseOptions(state.env, "refused-preparation", {
             leaseMs: reason === "invalid" ? 0 : 60_000,
             prepareDatabase: true,
@@ -511,7 +511,7 @@ it.each(["invalid", "aborted"] as const)(
           ? { outcome: { kind: "aborted", reason: "caller-signal", elapsedMs: expect.any(Number) } }
           : {}),
       });
-      expect(fs.existsSync(resolveOStateSqlitePath(state.env))).toBe(false);
+      expect(fs.existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
     });
   },
 );
@@ -519,8 +519,8 @@ it.each(["invalid", "aborted"] as const)(
 it.each([false, true])(
   "rejects an active database transaction before acquisition (supplied handle: %s)",
   async (supplied) => {
-    await withOTestState({ label: "lease-active-transaction" }, async (state) => {
-      const database = openOStateDatabase({ env: state.env });
+    await withAurotroneTestState({ label: "lease-active-transaction" }, async (state) => {
+      const database = openAurotroneStateDatabase({ env: state.env });
       const options = leaseOptions(state.env, "active-transaction", {
         database: {
           scope: "shared",
@@ -528,12 +528,12 @@ it.each([false, true])(
         },
         waitMs: 0,
       });
-      const run = vi.fn(async (lease: OStateLeaseContext) => lease.assertOwned());
+      const run = vi.fn(async (lease: AurotroneStateLeaseContext) => lease.assertOwned());
       database.db.exec("BEGIN");
       database.db.prepare("SELECT owner FROM state_leases").all();
       let failure: unknown;
       try {
-        failure = await withOStateLease(options, run).catch((error: unknown) => error);
+        failure = await withAurotroneStateLease(options, run).catch((error: unknown) => error);
       } finally {
         database.db.exec("ROLLBACK");
       }
@@ -546,7 +546,7 @@ it.each([false, true])(
         entered: 0,
         leases: [],
       });
-      await withOStateLease(options, run);
+      await withAurotroneStateLease(options, run);
       expect(run).toHaveBeenCalledOnce();
       expect(database.db.prepare("SELECT owner FROM state_leases").all()).toEqual([]);
     });

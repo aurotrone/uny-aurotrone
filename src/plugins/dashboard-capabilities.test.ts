@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeEach, expect, it } from "vitest";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
   type TempPlugin,
   useNoBundledPlugins,
@@ -16,7 +16,7 @@ beforeEach(useNoBundledPlugins);
 
 function loadFixture(...plugins: [TempPlugin, ...TempPlugin[]]) {
   const ids = plugins.map((plugin) => plugin.id);
-  return loadOPlugins({
+  return loadAurotronePlugins({
     cache: false,
     workspaceDir: plugins[0].dir,
     config: {
@@ -45,7 +45,7 @@ function writeDashboardPlugin(id: string, [kind, capabilityId, method, options =
     registration: `api.registerGatewayMethod(${JSON.stringify(options.registeredMethod ?? method)},
       ({ respond }) => respond(true, { ok: true }), { scope: ${JSON.stringify(scope)} });`,
   });
-  const manifestPath = path.join(plugin.dir, "o.plugin.json");
+  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
   fs.writeFileSync(manifestPath, JSON.stringify({ ...manifest, dashboard }), "utf8");
   return plugin;

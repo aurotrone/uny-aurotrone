@@ -60,7 +60,7 @@ export function collectJsonSchemaResources(
   return resources;
 }
 
-const validationResourceBase = "https://schemas.o.invalid/";
+const validationResourceBase = "https://schemas.aurotrone.invalid/";
 
 export function resolveJsonSchemaValidationId(id: string): string {
   return resolveJsonSchemaResourceId(id, validationResourceBase);

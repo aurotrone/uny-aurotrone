@@ -10,19 +10,19 @@ import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity
 import { sampleTrackedWorkerMemory } from "../../infra/worker-cpu.js";
 import { flushLogger, setLoggerOverride } from "../../logging/logger.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import * as stateCache from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import * as stateCache from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as sqliteArchive from "./session-accessor.sqlite-archive.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { loadSessionEntry } from "./session-accessor.sqlite-entry.js";
@@ -39,12 +39,12 @@ import * as reclamation from "./session-accessor.sqlite-reclamation.js";
 import { registerSessionMaintenancePreserveKeysProvider } from "./store-maintenance-preserve.js";
 import { resolveMaintenanceConfigFromInput } from "./store-maintenance.js";
 
-async function withState(run: (state: OTestState) => Promise<void>, fileLog = false) {
+async function withState(run: (state: AurotroneTestState) => Promise<void>, fileLog = false) {
   const options = {
     scenario: "minimal" as const,
     ...(fileLog ? { env: { AUROTRONE_TEST_FILE_LOG: "1" } } : {}),
   };
-  await withOTestState(options, async (state) => {
+  await withAurotroneTestState(options, async (state) => {
     try {
       await run(state);
     } finally {
@@ -59,7 +59,7 @@ async function withState(run: (state: OTestState) => Promise<void>, fileLog = fa
 }
 
 function createEntryFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   sessionId: string,
   databaseOptions = databaseFor(state),
   env = state.env,
@@ -85,13 +85,13 @@ function createEntryFixture(
   };
 }
 
-function databaseFor(state: OTestState, env = state.env) {
+function databaseFor(state: AurotroneTestState, env = state.env) {
   const options = { agentId: "main", env: state.env };
-  return { ...options, path: openOAgentDatabase(options).path, env };
+  return { ...options, path: openAurotroneAgentDatabase(options).path, env };
 }
 
 function seed(
-  state: OTestState,
+  state: AurotroneTestState,
   sessionId: string,
   updatedAt = Date.now(),
   env = state.env,
@@ -120,11 +120,11 @@ const preservation = (providerKeys: string[] = []) => ({
   lifecycleIdentities: [],
 });
 
-function maintenanceFixture(state: OTestState) {
+function maintenanceFixture(state: AurotroneTestState) {
   const active = seed(state, "active");
   const victim = seed(state, "victim", 1);
   const databaseOptions = databaseFor(state);
-  const identity = readOAgentDatabaseIdentity(openOAgentDatabase(databaseOptions));
+  const identity = readAurotroneAgentDatabaseIdentity(openAurotroneAgentDatabase(databaseOptions));
   const input = {
     activeSessionKeys: [active.sessionKey],
     archiveDirectory: state.path("archives"),
@@ -148,7 +148,7 @@ function maintenanceFixture(state: OTestState) {
   return { active, victim, databaseOptions, input, request };
 }
 
-async function logTo(state: OTestState, name: string) {
+async function logTo(state: AurotroneTestState, name: string) {
   const file = state.path(name);
   await fs.writeFile(file, "");
   setLoggerOverride({ level: "info", consoleLevel: "silent", file });
@@ -206,7 +206,7 @@ test("samples retained Worker buffers and retires it by the requester's symlinke
     );
     expect(sample?.external).toBeGreaterThan(0);
     expect(sample?.arrayBuffers).toBeGreaterThan(0);
-    await closeOAgentDatabasesAsync(link);
+    await closeAurotroneAgentDatabasesAsync(link);
     expect(spawned[0]?.threadId).toBe(-1);
     expect(
       sampleTrackedWorkerMemory({ refresh: false }).workerHeaps.some(
@@ -228,9 +228,9 @@ test.each(["established", "first-created"] as const)(
         "synthetic-late-lease",
         databaseFor(state, env),
       );
-      await closeOAgentDatabasesAsync(state.stateDir);
-      const sharedPath = resolveOStateSqlitePath(databaseOptions.env);
-      const admission = stateCache.captureOStateDatabaseReadAdmission(sharedPath);
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      const sharedPath = resolveAurotroneStateSqlitePath(databaseOptions.env);
+      const admission = stateCache.captureAurotroneStateDatabaseReadAdmission(sharedPath);
       expect(admission.identity.key.startsWith("path:")).toBe(sharedState === "first-created");
       let revoked = false;
       const workers = observeWorkers((message) => {
@@ -243,7 +243,7 @@ test.each(["established", "first-created"] as const)(
             ownerPid: process.pid,
           });
           expect(admission.identity.key.startsWith("path:")).toBe(sharedState === "first-created");
-          stateCache.clearOStateDatabaseOpenFailure(sharedPath);
+          stateCache.clearAurotroneStateDatabaseOpenFailure(sharedPath);
           revoked = true;
           expect(() => admission.assertCurrent()).toThrow("read admission changed");
         }
@@ -255,9 +255,9 @@ test.each(["established", "first-created"] as const)(
       expect(admission.identity.key).toBe(readDatabasePathIdentitySync(sharedPath).key);
       expect(workers.at(-1)?.threadId).toBe(-1);
       expect(loadSessionEntry(scope)).toEqual(entry);
-      await closeOAgentDatabasesAsync(state.stateDir);
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
       expect(
-        openOStateDatabase({ env: databaseOptions.env })
+        openAurotroneStateDatabase({ env: databaseOptions.env })
           .db.prepare("SELECT lease_id FROM agent_database_leases WHERE path = ?")
           .all(databaseOptions.path),
       ).toEqual([]);
@@ -340,7 +340,7 @@ test.each(["active key", "provider"] as const)(
             return;
           }
           raced = true;
-          runOAgentWriteTransaction((owner) => {
+          runAurotroneAgentWriteTransaction((owner) => {
             writeSessionEntry(owner, unrelated.sessionKey, {
               sessionId: unrelated.sessionId,
               updatedAt: Date.now(),
@@ -367,7 +367,7 @@ test.each(["active key", "provider"] as const)(
         unregister();
         vi.useRealTimers();
         vi.restoreAllMocks();
-        await closeOAgentDatabasesAsync(state.stateDir);
+        await closeAurotroneAgentDatabasesAsync(state.stateDir);
       }
     }),
 );

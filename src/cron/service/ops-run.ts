@@ -30,8 +30,8 @@ async function requestManualCronRun(
   mode?: CronRunMode,
   options: ManualRunOptions = {},
 ): Promise<{ requested: RequestedCronRun } | CronRunResult> {
-  if (!state.schedulerStarted && state.deps.resumeOIdSuspension) {
-    await state.deps.resumeOIdSuspension();
+  if (!state.schedulerStarted && state.deps.resumeAurotroneIdSuspension) {
+    await state.deps.resumeAurotroneIdSuspension();
   }
   const tracking = { ...options, terminalTracker: options.terminalTracker ?? { emitted: false } };
   const result = await locked(state, async () => {

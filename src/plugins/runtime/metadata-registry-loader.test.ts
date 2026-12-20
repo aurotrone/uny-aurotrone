@@ -6,7 +6,7 @@ import { loadPluginMetadataRegistrySnapshot } from "./metadata-registry-loader.j
 
 const loadConfigMock = vi.fn();
 const applyPluginAutoEnableMock = vi.fn();
-const loadOPluginsMock = vi.fn();
+const loadAurotronePluginsMock = vi.fn();
 
 vi.mock("../../config/config.js", () => ({
   getRuntimeConfig: () => loadConfigMock(),
@@ -18,9 +18,9 @@ vi.mock("../../config/plugin-auto-enable.js", () => ({
 }));
 
 vi.mock("../loader.js", () => ({
-  loadOPlugins: (...args: unknown[]) => loadOPluginsMock(...args),
+  loadAurotronePlugins: (...args: unknown[]) => loadAurotronePluginsMock(...args),
   loadPluginRegistryHandle: (options: Record<string, unknown> = {}) =>
-    loadOPluginsMock({ ...options, activate: false }),
+    loadAurotronePluginsMock({ ...options, activate: false }),
 }));
 
 vi.mock("../../agents/agent-scope.js", () => ({
@@ -53,8 +53,8 @@ const defaultLoadOptions = {
 };
 
 function expectLoadOptions(overrides: Partial<PluginLoadOptions> = {}): PluginLoadOptions {
-  expect(loadOPluginsMock).toHaveBeenCalledTimes(1);
-  const options = loadOPluginsMock.mock.calls[0]?.[0];
+  expect(loadAurotronePluginsMock).toHaveBeenCalledTimes(1);
+  const options = loadAurotronePluginsMock.mock.calls[0]?.[0];
   expect(options).toMatchObject({ ...defaultLoadOptions, ...overrides });
   expect(options.logger).toBeDefined();
   return options as PluginLoadOptions;
@@ -64,20 +64,20 @@ describe("loadPluginMetadataRegistrySnapshot", () => {
   beforeEach(() => {
     loadConfigMock.mockReset().mockReturnValue(config);
     applyPluginAutoEnableMock.mockReset();
-    loadOPluginsMock.mockReset();
+    loadAurotronePluginsMock.mockReset();
     applyPluginAutoEnableMock.mockImplementation((params: { config: unknown }) => ({
       config: params.config,
       changes: [],
       autoEnabledReasons: {},
     }));
-    loadOPluginsMock.mockReturnValue({ plugins: [], diagnostics: [] });
+    loadAurotronePluginsMock.mockReturnValue({ plugins: [], diagnostics: [] });
   });
 
   it("defaults to a non-activating validate snapshot", () => {
     loadPluginMetadataRegistrySnapshot({
       config,
       activationSourceConfig: { plugins: { allow: ["demo"] } },
-      env: { HOME: "/tmp/o-home" } as NodeJS.ProcessEnv,
+      env: { HOME: "/tmp/aurotrone-home" } as NodeJS.ProcessEnv,
       workspaceDir: "/workspace",
       onlyPluginIds: ["demo"],
     });
@@ -85,7 +85,7 @@ describe("loadPluginMetadataRegistrySnapshot", () => {
     expectLoadOptions({
       activationSourceConfig: { plugins: { allow: ["demo"] } },
       workspaceDir: "/workspace",
-      env: { HOME: "/tmp/o-home" },
+      env: { HOME: "/tmp/aurotrone-home" },
       onlyPluginIds: ["demo"],
     });
   });

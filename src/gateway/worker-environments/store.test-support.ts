@@ -1,4 +1,4 @@
-import type { DomainScope } from "../../state/o-state-worker-store.types.js";
+import type { DomainScope } from "../../state/aurotrone-state-worker-store.types.js";
 
 export function workerCredential(credentialHash = "b".repeat(43), sessionId: string | null = null) {
   return { credentialHash, sessionId, rpcSetVersion: 1, expiresAtMs: 2_000 };
@@ -11,22 +11,22 @@ export function workerReadyPatch(leaseId: string, nodeDeviceId: string) {
     sharedHost: false,
     bootstrapReceipt: {
       bundleHash: "a".repeat(64),
-      oVersion: "test",
+      aurotroneVersion: "test",
       protocolFeatures: [],
     },
     credential: workerCredential(),
   };
 }
 export function interceptWorkerExecution(
-  actual: typeof import("../../state/o-state-worker-store.js"),
+  actual: typeof import("../../state/aurotrone-state-worker-store.js"),
   wrap: (scope: DomainScope) => DomainScope["execute"],
 ) {
   return {
     ...actual,
-    runOStateWorkerOperation: (
-      ...[context, operation, options]: Parameters<typeof actual.runOStateWorkerOperation>
+    runAurotroneStateWorkerOperation: (
+      ...[context, operation, options]: Parameters<typeof actual.runAurotroneStateWorkerOperation>
     ) =>
-      actual.runOStateWorkerOperation(
+      actual.runAurotroneStateWorkerOperation(
         context,
         (scope) => operation({ execute: wrap(scope) }),
         options,

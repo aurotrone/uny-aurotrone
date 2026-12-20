@@ -29,7 +29,7 @@ import {
   reserveSessionControllerSource,
   retireSessionControllerInput,
 } from "../../../sessions/session-controller.mailbox.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import { createEmbeddedRunHandle } from "../../embedded-agent-runner/runs.test-support.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";

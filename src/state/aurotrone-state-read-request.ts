@@ -1,5 +1,5 @@
 import type { DatabaseEngineSelection } from "../infra/database-engine/types.js";
-import type { OStateReadRequest } from "./o-state-read.types.js";
+import type { AurotroneStateReadRequest } from "./aurotrone-state-read.types.js";
 
 const engineSelectionBytes = new WeakMap<DatabaseEngineSelection, number>();
 
@@ -65,7 +65,7 @@ function pathBytes(value: string | undefined): number {
   return value === undefined ? 0 : Buffer.byteLength(value, "utf8");
 }
 
-export function requestBytes(request: OStateReadRequest): number {
+export function requestBytes(request: AurotroneStateReadRequest): number {
   const selection = request.context.databaseEngineSelection;
   let selectionBytes = selection && engineSelectionBytes.get(selection);
   if (selectionBytes === undefined) {

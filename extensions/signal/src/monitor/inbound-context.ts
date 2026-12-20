@@ -1,9 +1,9 @@
 import {
   filterChannelInboundQuoteContext,
   resolveInboundSupplementalSenderAllowed,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelContextVisibilityMode } from "o/plugin-sdk/context-visibility-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
 import {
   formatSignalSenderDisplay,
   isSignalSenderAllowed,

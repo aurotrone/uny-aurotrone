@@ -19,18 +19,18 @@ import {
   publishSqliteDatabaseAdmission,
   retireSqliteDatabaseAdmissionForPath,
 } from "../infra/sqlite-database-admission.js";
-import { withOStateReadOnlyLocation } from "./o-state-db-read-connection.js";
-import { getOStateFeatureSchemaSql } from "./o-state-feature-schema.js";
+import { withAurotroneStateReadOnlyLocation } from "./aurotrone-state-db-read-connection.js";
+import { getAurotroneStateFeatureSchemaSql } from "./aurotrone-state-feature-schema.js";
 import type {
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
 
 const mock = vi.hoisted(() => {
   vi.resetModules();
   return {
     handler:
-      vi.fn<(input: unknown, channel?: WorkerTaskChannel) => Promise<OStateReadReply>>(),
+      vi.fn<(input: unknown, channel?: WorkerTaskChannel) => Promise<AurotroneStateReadReply>>(),
     open: vi.fn(),
     admit: vi.fn<() => void>(),
     query: vi.fn<() => []>(),
@@ -61,7 +61,7 @@ vi.mock("node:worker_threads", async (importOriginal) => {
 });
 vi.mock("../infra/worker-task-server.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/worker-task-server.js")>()),
-  serveOwnedWorkerTasks: (handler: WorkerTaskHandler<OStateReadReply>) => {
+  serveOwnedWorkerTasks: (handler: WorkerTaskHandler<AurotroneStateReadReply>) => {
     mock.handler.mockImplementation(async (input, channel) => handler(input, channel, control));
   },
 }));
@@ -78,7 +78,7 @@ vi.mock("../plugins/plugin-metadata-state.kernel.js", async (importOriginal) => 
     { state_key: "plugins.bundledDiscovery", value_json: '"allowlist"' },
   ],
 }));
-vi.mock("./o-agent-db-registry.read.js", () => ({
+vi.mock("./aurotrone-agent-db-registry.read.js", () => ({
   readRegisteredAgentDatabaseRows: mock.query,
 }));
 // mock-isolation: Hold command-module loading until the early bridge startup has been observed.
@@ -102,21 +102,21 @@ vi.mock("../infra/gateway-owner-lease.worker.js", async (importOriginal) => ({
 }));
 // mock-isolation: Dispatch tests supply fixture handles without opening their synthetic source paths.
 // mock-isolation: exercise worker request handling independently of native handle lifetime.
-vi.mock("./o-state-db-read-connection.js", () => ({
-  closeIdleOStateReadConnections: vi.fn(),
-  closeRetainedOStateReadConnections: vi.fn(),
-  openOStateReadConnection: mock.open,
-  readOStateReadOnlyLocation: mock.settle,
-  withOStateReadOnlyLocation: vi.fn((operation: (source: { db: object }) => unknown) => {
+vi.mock("./aurotrone-state-db-read-connection.js", () => ({
+  closeIdleAurotroneStateReadConnections: vi.fn(),
+  closeRetainedAurotroneStateReadConnections: vi.fn(),
+  openAurotroneStateReadConnection: mock.open,
+  readAurotroneStateReadOnlyLocation: mock.settle,
+  withAurotroneStateReadOnlyLocation: vi.fn((operation: (source: { db: object }) => unknown) => {
     mock.admit();
     return operation({ db: mock.database ?? {} });
   }),
 }));
 
-import "./o-state-read.worker.js";
+import "./aurotrone-state-read.worker.js";
 
 let control: WorkerTaskControl;
-const request: OStateReadRequest = {
+const request: AurotroneStateReadRequest = {
   context: { environment: { AUROTRONE_STATE_DIR: "/fixture" } },
   databasePath: "/fixture/state.sqlite",
   location: "/fixture/snapshot.sqlite",
@@ -124,7 +124,7 @@ const request: OStateReadRequest = {
   command: { type: "backup.runs" },
 };
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const readAtLocation = vi.mocked(withOStateReadOnlyLocation);
+const readAtLocation = vi.mocked(withAurotroneStateReadOnlyLocation);
 
 afterEach(async () => {
   await closePostgresPool();
@@ -234,7 +234,7 @@ it.each([
     mock.database = db;
     try {
       for (const table of tables) {
-        db.exec(getOStateFeatureSchemaSql(table));
+        db.exec(getAurotroneStateFeatureSchemaSql(table));
       }
       expect(await mock.handler({ ...request, command })).toEqual({
         ok: true,
@@ -256,7 +256,7 @@ it.each(["runtime", "runtime-discovery"] as const)(
     mock.database = db;
     const databasePath = path.resolve("/captured-state.sqlite");
     try {
-      db.exec(getOStateFeatureSchemaSql("agent_deletion_journal"));
+      db.exec(getAurotroneStateFeatureSchemaSql("agent_deletion_journal"));
       db.prepare(`INSERT INTO agent_deletion_journal
         (agent_id, agent_dir, workspace_dir, sessions_dir, created_at, phase)
         VALUES ('retired', '/fixture/retired', '/fixture/workspace', '/fixture/sessions', 1, 'pending')`).run();
@@ -282,7 +282,7 @@ it.each(["runtime", "runtime-discovery"] as const)(
                     {
                       agentId: "retired",
                       agentDir: "/fixture/retired",
-                      databasePaths: [path.join("/fixture/retired", "o-agent.sqlite")],
+                      databasePaths: [path.join("/fixture/retired", "aurotrone-agent.sqlite")],
                       cleanupCompleted: false,
                     },
                   ],
@@ -292,7 +292,7 @@ it.each(["runtime", "runtime-discovery"] as const)(
       });
       expect(mock.query).toHaveBeenCalledExactlyOnceWith(db, databasePath, false);
       expect(readAtLocation.mock.calls[0]?.[8], "captured quarantine store admission").toBe(
-        path.resolve("/fixture", "state", "o-quarantine.sqlite"),
+        path.resolve("/fixture", "state", "aurotrone-quarantine.sqlite"),
       );
       expect(mock.unrelatedHandlerLoaded).toBe(false);
     } finally {
@@ -459,9 +459,9 @@ describe.each([
         readBackupRunsInDatabase: mock.query,
       };
     });
-    vi.doMock("./o-state-read-handlers.js", async (importOriginal) => {
+    vi.doMock("./aurotrone-state-read-handlers.js", async (importOriginal) => {
       loaded.add("catchall");
-      return importOriginal<typeof import("./o-state-read-handlers.js")>();
+      return importOriginal<typeof import("./aurotrone-state-read-handlers.js")>();
     });
     vi.doMock(
       "../agents/subagents/registry/subagent-registry.store.worker.js",
@@ -491,18 +491,18 @@ describe.each([
         streamTranscriptExportInWorker: exportTranscript,
       };
     });
-    const { AurotroneStateDatabaseCache } = await import("./o-state-db-cache.js");
+    const { openAuroStateDatabaseCache } = await import("./aurotrone-state-db-cache.js");
     vi.spyOn(
-      AurotroneStateDatabaseCache,
-      "assertOStateDatabaseFreshOpenAllowedAtPath",
+      openAuroStateDatabaseCache,
+      "assertAurotroneStateDatabaseFreshOpenAllowedAtPath",
     ).mockImplementation(freshAdmission);
-    await import("./o-state-read.worker.js");
+    await import("./aurotrone-state-read.worker.js");
   });
 
   afterEach(() => {
     releaseImport.resolve();
     vi.doUnmock("./backup-run-records.kernel.js");
-    vi.doUnmock("./o-state-read-handlers.js");
+    vi.doUnmock("./aurotrone-state-read-handlers.js");
     vi.doUnmock("../agents/subagents/registry/subagent-registry.store.worker.js");
     vi.doUnmock("../agents/subagents/registry/subagent-registry.store.restore.worker.js");
     vi.doUnmock("../transcripts/store-export.worker.js");
@@ -512,7 +512,7 @@ describe.each([
   if (command.type === "backup.runs") {
     it("checks the filesystem policy once while loading a registered handler", async () => {
       const filesystem = await import("../infra/sqlite-wal-filesystem.js");
-      const { stateReadRegistry } = await import("./o-state-read-operation-registry.js");
+      const { stateReadRegistry } = await import("./aurotrone-state-read-operation-registry.js");
       using policy = vi.spyOn(filesystem, "resolvePathJournalPolicy").mockReturnValue("wal");
       using preparing = vi.spyOn(stateReadRegistry, "prepare");
       mock.bootstrapRelease.resolve();
@@ -572,7 +572,7 @@ describe.each([
   it("checks fresh admission after the pending owner import settles", async () => {
     holdImport = true;
     const pending = mock.handler({ ...request, checkFreshAdmission: true, command }, channel);
-    let reply: OStateReadReply | undefined;
+    let reply: AurotroneStateReadReply | undefined;
     try {
       await Promise.race([
         importStarted.promise,

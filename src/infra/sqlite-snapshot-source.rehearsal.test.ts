@@ -4,10 +4,10 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withDoctorSqliteMaintenanceLock } from "../commands/doctor-sqlite-maintenance-lock.js";
 import * as reads from "../state/artifact-preserving-state-reads.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { withOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import * as state from "../state/o-state-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { withAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import * as state from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
@@ -64,7 +64,7 @@ it.each(["drained", "wal", "wal-symlink", "journal", "journal-symlink", "unowned
         env: { ...process.env, AUROTRONE_STATE_DIR: root },
         operation: "synthetic stopped inspection",
         run: async (authority) => {
-          const scope = createODatabaseMaintenanceScope({
+          const scope = createAurotroneDatabaseMaintenanceScope({
             schemaMaintenance: true,
             assertOwnerCurrent: () => authority.assertCurrent(),
             assertDatabaseAccess: () => authority.assertCurrent(),
@@ -114,13 +114,13 @@ it.each(["prepared", "outside", "symlink", "sidecar-symlink", "incomplete", "sha
     }
     const file =
       kind === "shared"
-        ? path.join(root, "state", "o.sqlite")
+        ? path.join(root, "state", "aurotrone.sqlite")
         : path.join(kind === "outside" || kind === "symlink" ? outside : root, "agent.sqlite");
     const options = { env, path: file };
     const seed = "CREATE TABLE probe(value INTEGER); INSERT INTO probe VALUES (1)";
     if (kind === "shared") {
-      state.openOStateDatabase(options).db.exec(seed);
-      await closeOStateDatabaseAsync();
+      state.openAurotroneStateDatabase(options).db.exec(seed);
+      await closeAurotroneStateDatabaseAsync();
     } else {
       exec(file, seed);
     }
@@ -139,11 +139,11 @@ it.each(["prepared", "outside", "symlink", "sidecar-symlink", "incomplete", "sha
         reads.withArtifactPreservingStateReads(
           () => {
             if (kind === "shared") {
-              withOStateDatabaseReadOnly(({ db }) => {
+              withAurotroneStateDatabaseReadOnly(({ db }) => {
                 expect(requireNativeSqliteDatabase(db).location()).toBe(file);
                 expect(db.prepare("SELECT value FROM probe").get()).toEqual({ value });
               }, options);
-              expect(() => state.runOStateWriteTransaction(() => {}, options)).toThrow(
+              expect(() => state.runAurotroneStateWriteTransaction(() => {}, options)).toThrow(
                 "shared-state write during artifact-preserving inspection",
               );
               return;

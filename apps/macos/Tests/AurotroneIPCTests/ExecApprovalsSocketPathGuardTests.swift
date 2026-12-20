@@ -49,7 +49,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `harden parent rejects parent traversal before normalization`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-socket-traversal-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-socket-traversal-\(UUID().uuidString)", isDirectory: true)
         let socketPath = "\(root.path)/missing/../escape/approvals.sock"
 
         do {
@@ -109,7 +109,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `harden parent rejects mutating extended ACL`() throws {
         let parent = FileManager().temporaryDirectory
-            .appendingPathComponent("o-socket-acl-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-socket-acl-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager().removeItem(at: parent) }
         try FileManager().createDirectory(at: parent, withIntermediateDirectories: true)
         try FileManager().setAttributes([.posixPermissions: 0o700], ofItemAtPath: parent.path)
@@ -138,7 +138,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `harden parent accepts mutating ACL for current user`() throws {
         let parent = FileManager().temporaryDirectory
-            .appendingPathComponent("o-socket-owner-acl-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-socket-owner-acl-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager().removeItem(at: parent) }
         try FileManager().createDirectory(at: parent, withIntermediateDirectories: true)
         try FileManager().setAttributes([.posixPermissions: 0o700], ofItemAtPath: parent.path)
@@ -161,7 +161,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `socket path resolves under the configured state directory`() async {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-socket-guard-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-socket-guard-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager().removeItem(at: stateDir) }
 
         await ExecApprovalsStore.withStateDirectory(stateDir) {
@@ -173,7 +173,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `harden canonical parent directory creates it with 0700 permissions`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-socket-guard-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-socket-guard-\(UUID().uuidString)", isDirectory: true)
         let stateDir = root.appendingPathComponent("state", isDirectory: true)
         defer { try? FileManager().removeItem(at: root) }
 
@@ -188,7 +188,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `harden custom socket parent creates nested private directories`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-custom-socket-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-custom-socket-\(UUID().uuidString)", isDirectory: true)
         let parent = root.appendingPathComponent("nested/private", isDirectory: true)
         defer { try? FileManager().removeItem(at: root) }
 
@@ -203,7 +203,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `harden existing custom parent does not change permissions`() throws {
         let parent = FileManager().temporaryDirectory
-            .appendingPathComponent("o-existing-socket-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-existing-socket-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager().removeItem(at: parent) }
         try FileManager().createDirectory(at: parent, withIntermediateDirectories: true)
         try FileManager().setAttributes([.posixPermissions: 0o755], ofItemAtPath: parent.path)
@@ -219,7 +219,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `harden existing private parent rejects unsafe ancestor`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-unsafe-socket-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-unsafe-socket-\(UUID().uuidString)", isDirectory: true)
         let parent = root.appendingPathComponent("private", isDirectory: true)
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: parent, withIntermediateDirectories: true)
@@ -245,7 +245,7 @@ struct ExecApprovalsSocketPathGuardTests {
         let sharedTmp = "/private/tmp"
         let before = try FileManager().attributesOfItem(atPath: sharedTmp)
         let beforePermissions = (before[.posixPermissions] as? NSNumber)?.intValue ?? -1
-        let socketPath = "\(sharedTmp)/o-exec-approvals-\(UUID().uuidString).sock"
+        let socketPath = "\(sharedTmp)/aurotrone-exec-approvals-\(UUID().uuidString).sock"
 
         do {
             try ExecApprovalsSocketPathGuard.hardenParentDirectory(for: socketPath)
@@ -324,7 +324,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `remove existing socket rejects symlink path`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-socket-guard-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-socket-guard-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
 
@@ -350,7 +350,7 @@ struct ExecApprovalsSocketPathGuardTests {
     @Test
     func `remove existing socket rejects regular file path`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-socket-guard-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-socket-guard-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
 

@@ -51,7 +51,7 @@ import {
 import {
   resolveNpmPreflightSdkSelectors,
   validateNpmPreflightDistTag,
-} from "./o-npm-extended-stable-release.mjs";
+} from "./aurotrone-npm-extended-stable-release.mjs";
 import {
   PluginSdkApiAcknowledgementError,
   findPluginSdkApiReleaseNoteOmissions,
@@ -98,7 +98,7 @@ type LocalCheckResult =
   | { status: "skipped"; reason: string; command?: never };
 type PreflightTarballs = Partial<Record<"corePackageTarballs" | "dependencyTarballs", unknown>>;
 type RequiredCandidateFlag = { flag: string; value: string; reason: string };
-const DEFAULT_REPO = "o/o";
+const DEFAULT_REPO = "aurotrone/aurotrone";
 const DEFAULT_PROVIDER = "openai";
 const CANDIDATE_PARALLELS_PROVIDER = "openai";
 const DEFAULT_MODE = "both";
@@ -111,10 +111,10 @@ const COMMAND_CAPTURE_MAX_BUFFER_BYTES = 16 * 1024 * 1024;
 const TOOLING_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const PUBLISH_TOOLING_TAG_PATTERN = /^release-publish\/[a-f0-9]{12}-[1-9][0-9]*$/u;
 const WINDOWS_NODE_TAG_PATTERN = /^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$/u;
-const WINDOWS_NODE_REPO = "o/o-windows-node";
+const WINDOWS_NODE_REPO = "aurotrone/aurotrone-windows-node";
 const WINDOWS_NODE_REQUIRED_ASSETS = [
-  "OCompanion-Setup-x64.exe",
-  "OCompanion-Setup-arm64.exe",
+  "AurotroneCompanion-Setup-x64.exe",
+  "AurotroneCompanion-Setup-arm64.exe",
 ];
 const SHA256_DIGEST_PATTERN = /^sha256:[a-f0-9]{64}$/u;
 const SHA256_HEX_PATTERN = /^[a-f0-9]{64}$/u;
@@ -560,7 +560,7 @@ function runEarlyPluginSdkApiReview({
     targetRoot,
   });
   mkdirSync(reviewDir, { recursive: true });
-  const reviewRoot = mkdtempSync(join(tmpdir(), "o-plugin-sdk-review-"));
+  const reviewRoot = mkdtempSync(join(tmpdir(), "aurotrone-plugin-sdk-review-"));
   const args = [
     "--max-old-space-size=8192",
     "--import",
@@ -653,7 +653,7 @@ export function validateParallelsRegistryPackageArtifact(
   const packageName = packageInfo?.name;
   const packageVersion = packageInfo?.version;
   if (
-    manifest.schema !== "o.plugin-publication-artifact/v1" ||
+    manifest.schema !== "aurotrone.plugin-publication-artifact/v1" ||
     manifest.schemaVersion !== 1 ||
     manifest.targetSha !== params.targetSha ||
     typeof artifactName !== "string" ||
@@ -1007,7 +1007,7 @@ function withReleaseToolingCheckout<T>(
   toolingSha: string,
   useCheckout: (root: string) => T,
 ): T {
-  const tempRoot = mkdtempSync(join(tmpdir(), "o-release-tooling-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "aurotrone-release-tooling-"));
   const toolingRoot = join(tempRoot, "checkout");
   let worktreeAdded = false;
   try {
@@ -1452,7 +1452,7 @@ async function waitForSuccessfulRun(
         workflowPath === ".github/workflows/full-release-receipt-recovery.yml";
       const sealedRecovery =
         isFullReleaseValidation &&
-        workflowPath === ".github/workflows/o-release-prepare.yml";
+        workflowPath === ".github/workflows/aurotrone-release-prepare.yml";
       const protectedRecoveryTag =
         sealedRecovery &&
         PUBLISH_TOOLING_TAG_PATTERN.test(info.headBranch ?? "") &&
@@ -1514,7 +1514,7 @@ function publicationSelectionForChecklist(
   const selection = {
     route: options.npmDistTag === "extended-stable" ? "extended-stable" : options.publicationRoute,
     npmDistTag: options.npmDistTag,
-    publishAurotroneNpm: true,
+    publishOpenauroNpm: true,
     pluginPublishScope: options.pluginPublishScope,
     plugins: parsePluginReleaseSelection(options.plugins),
     ...(options.windowsNodeTag
@@ -1556,7 +1556,7 @@ export function buildPrepareCommand(
     ["full_release_validation_run_attempt", options.fullReleaseRunAttempt],
     ["npm_dist_tag", options.npmDistTag],
     ["plugin_publish_scope", options.pluginPublishScope],
-    ["publish_o_npm", "true"],
+    ["publish_aurotrone_npm", "true"],
     ["release_profile", "from-validation"],
   ];
   if (options.npmTelegramRunId) {
@@ -1587,7 +1587,7 @@ export function buildPrepareCommand(
     "gh",
     "workflow",
     "run",
-    "o-release-prepare.yml",
+    "aurotrone-release-prepare.yml",
     "--repo",
     options.repo,
     "--ref",
@@ -1918,7 +1918,7 @@ async function runTelegramIfNeeded(
     sourceSha,
   });
   const runId = dispatchWorkflow(options.repo, workflowFile, qualificationRef, {
-    package_spec: `o@${options.tag.replace(/^v/u, "")}`,
+    package_spec: `aurotrone@${options.tag.replace(/^v/u, "")}`,
     package_label: options.tag,
     ...artifactInputs,
     harness_ref: qualificationSha,
@@ -2072,12 +2072,12 @@ async function main() {
     const train = version && classifyReleaseTrain(version);
     if (train === "unsupported-extended-stable-correction") {
       throw new Error(
-        `Extended-stable correction suffixes are invalid (${options.tag}); use a new monthly maintenance patch. See the monthly Gateway extended-stable procedure in .agents/skills/release-o-maintainer/references/extended-stable-publish.md.`,
+        `Extended-stable correction suffixes are invalid (${options.tag}); use a new monthly maintenance patch. See the monthly Gateway extended-stable procedure in .agents/skills/release-aurotrone-maintainer/references/extended-stable-publish.md.`,
       );
     }
     if (options.npmDistTag === "extended-stable" || train === "extended-stable") {
       throw new Error(
-        "Fresh extended-stable checklist launches are not supported. Use the monthly Gateway extended-stable procedure in .agents/skills/release-o-maintainer/references/extended-stable-publish.md: Full Release Validation, then the separate plugin npm and core npm publication owners.",
+        "Fresh extended-stable checklist launches are not supported. Use the monthly Gateway extended-stable procedure in .agents/skills/release-aurotrone-maintainer/references/extended-stable-publish.md: Full Release Validation, then the separate plugin npm and core npm publication owners.",
       );
     }
   }
@@ -2441,8 +2441,8 @@ async function main() {
         options.publishWorkflowRef || npmPreflightSource?.workflowRef || options.workflowRef,
       releaseProfile: "from-validation",
       publicationRoute: publicationSelection.route === "prepared" ? "prepared" : "normal",
-      publishAurotroneNpm: true,
-      oNpmResumeRunId: "",
+      publishOpenauroNpm: true,
+      aurotroneNpmResumeRunId: "",
       pluginSdkApiAcknowledgement: options.pluginSdkApiAcknowledgement,
       windowsNodeTag: options.windowsNodeTag,
       windowsNodeInstallerDigests: options.windowsNodeInstallerDigests,

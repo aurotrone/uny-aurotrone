@@ -1,8 +1,8 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
-extension MacGatewayChatTransport: OChatSidebarTransport {
-    func acquireSidebarRequest() async throws -> @Sendable (OChatGatewayRequest) async throws -> Data {
+extension MacGatewayChatTransport: AurotroneChatSidebarTransport {
+    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data {
         let lease = try await self.connection.acquireServerLease()
         try await self.requireCurrentOutboxGateway()
         return { request in
@@ -14,10 +14,10 @@ extension MacGatewayChatTransport: OChatSidebarTransport {
         guard let lease = try? await self.connection.acquireServerLease(),
               await (try? self.requireCurrentOutboxGateway()) != nil else { return nil }
         guard let context = await self.connection.loadSourceContext(),
-              let url = OSidebarAgentAvatarSource.resourceURL(source, context: context),
+              let url = AurotroneSidebarAgentAvatarSource.resourceURL(source, context: context),
               let (data, response) = try? await self.connection.requestSourceResource(
                   url: url,
-                  maximumBytes: OSidebarAgentAvatarSource.maximumBytes,
+                  maximumBytes: AurotroneSidebarAgentAvatarSource.maximumBytes,
                   lease: lease,
                   revision: self.connection.sourceResourceRevision),
               (response as? HTTPURLResponse)?.statusCode == 200,
@@ -26,7 +26,7 @@ extension MacGatewayChatTransport: OChatSidebarTransport {
         return data
     }
 
-    func snapshotTransportEvent(previousLease: GatewayConnection.ServerLease) async -> OChatTransportEvent {
+    func snapshotTransportEvent(previousLease: GatewayConnection.ServerLease) async -> AurotroneChatTransportEvent {
         if self.connection.serverLeaseMatchesCurrentRoute(previousLease) { return .reconnected }
         // The cache namespace survives explicit reconnect/token renewal; profile principal changes
         // retire the fleet owner (MacGatewayProfiles.swift), and Primary rechecks its current identity.

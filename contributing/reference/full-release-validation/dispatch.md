@@ -46,7 +46,7 @@ preparation and retained requests do not run this local scan.
 
 ```bash
 PUBLISHER_SHA="<recorded-full-trusted-main-ancestor-sha>"
-PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"latest","publishAurotroneNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
+PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"latest","publishOpenauroNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
 pnpm ci:full-release \
   --sha <code-sha> \
   --target-ref release/YYYY.M.PATCH \
@@ -63,7 +63,7 @@ pnpm ci:full-release \
 - The example selects normal final publication. Use `npmDistTag=beta` for beta,
   or `route=prepared` for the prepared release button. Core requires
   `all-publishable`; plugin-only normal publication may use
-  `publishAurotroneNpm=false`, `pluginPublishScope=selected`, and explicit official
+  `publishOpenauroNpm=false`, `pluginPublishScope=selected`, and explicit official
   package names in `plugins`.
 - Every fresh run requires explicit `validation_purpose`. `publish` verifies
   complete committed source metadata before projecting selection or releasing

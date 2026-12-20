@@ -1,9 +1,9 @@
 import { afterEach, beforeEach } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTempHomeCore as withTempHomeBase } from "../plugin-sdk/test-helpers/temp-home.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { resetModelsJsonReadyCacheForTest } from "./models-config-state.test-support.js";
 
@@ -13,10 +13,10 @@ export function withModelsTempHome<T>(fn: (home: string) => Promise<T>): Promise
       try {
         return await fn(home);
       } finally {
-        await closeOAgentDatabasesAsync(home);
+        await closeAurotroneAgentDatabasesAsync(home);
       }
     },
-    { prefix: "o-models-", skipSessionCleanup: true },
+    { prefix: "aurotrone-models-", skipSessionCleanup: true },
   );
 }
 
@@ -123,7 +123,7 @@ export const MODELS_CONFIG_IMPLICIT_ENV_VARS = [
   "AWS_SHARED_CREDENTIALS_FILE",
 ];
 
-export const CUSTOM_PROXY_MODELS_CONFIG: OConfig = {
+export const CUSTOM_PROXY_MODELS_CONFIG: AurotroneConfig = {
   models: {
     providers: {
       "custom-proxy": {

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { z } from "zod";
 import type { DifferentialStep } from "./release-differential.js";
 

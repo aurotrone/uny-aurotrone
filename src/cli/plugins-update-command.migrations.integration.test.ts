@@ -23,11 +23,11 @@ import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plug
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
 import { updateNpmInstalledPlugins } from "../plugins/update.js";
 import { defaultRuntime } from "../runtime.js";
-import { AurotroneStateDatabaseCache } from "../state/o-state-db-cache.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as leaseStore from "../state/o-state-lease-store.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as leaseStore from "../state/aurotrone-state-lease-store.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runPluginUpdateCommand } from "./plugins-update-command.js";
 
 vi.mock("../plugins/update.js", async (importOriginal) => ({
@@ -51,10 +51,10 @@ const schema = (properties: Record<string, unknown>, additionalProperties?: bool
   additionalProperties,
 });
 function interceptLeaseRead(
-  check: (...args: Parameters<typeof leaseStore.readOStateLeaseExpiry>) => void,
+  check: (...args: Parameters<typeof leaseStore.readAurotroneStateLeaseExpiry>) => void,
 ) {
-  const read = leaseStore.readOStateLeaseExpiry;
-  vi.spyOn(leaseStore, "readOStateLeaseExpiry").mockImplementation((...args) => {
+  const read = leaseStore.readAurotroneStateLeaseExpiry;
+  vi.spyOn(leaseStore, "readAurotroneStateLeaseExpiry").mockImplementation((...args) => {
     check(...args);
     return read(...args);
   });
@@ -101,7 +101,7 @@ it.each([
   "write-failure",
   "revoked",
 ] as const)("preserves listener settings and completion authority: %s", async (scenario) => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "plugin-update-migration",
       env: { LISTENER_HOST: "127.0.0.1", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
@@ -183,7 +183,7 @@ it.each([
         );
         const packagePath = path.join(root, "package.json");
         const manifest = readJson(packagePath);
-        manifest.o.setupEntry = "./setup-entry.mjs";
+        manifest.aurotrone.setupEntry = "./setup-entry.mjs";
         writeJson(packagePath, manifest);
         fs.writeFileSync(
           path.join(root, "setup-entry.mjs"),
@@ -192,7 +192,7 @@ it.each([
           ${inactive && version === "2.0.0" ? 'loadLegacyStateMigrationDetector() { throw new Error("disabled state work must not run"); },' : pendingState && version === "2.0.0" ? 'loadLegacyStateMigrationDetector() { return () => { throw new Error("data migration must use Doctor maintenance"); }; },' : ""}
         };`,
         );
-        writeJson(path.join(root, "o.plugin.json"), {
+        writeJson(path.join(root, "aurotrone.plugin.json"), {
           id: pluginId,
           channels: scenario === "non-channel-config-repair" ? [] : [pluginId],
           doctorContract:
@@ -252,7 +252,7 @@ it.each([
       const otherRecords: Record<string, PluginInstallRecord> = {};
       if (scenario === "partial-update") {
         const installPath = managedPlugin("unavailable-owner", "1.0.0");
-        writeJson(path.join(installPath, "o.plugin.json"), {
+        writeJson(path.join(installPath, "aurotrone.plugin.json"), {
           id: "unavailable-owner",
           doctorContract: { configRepair: true },
           configSchema: { type: "object" },
@@ -441,8 +441,8 @@ it.each([
       if (afterCompletion) {
         let inspectingCompletion = false;
         interceptLeaseRead((...args) => {
-          const database = AurotroneStateDatabaseCache.getOStateDatabaseIfOpenAtPath(
-            resolveOStateSqlitePath(state.env),
+          const database = openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(
+            resolveAurotroneStateSqlitePath(state.env),
           );
           if (
             !refusedAfterCompletion &&
@@ -460,7 +460,7 @@ it.each([
               ) {
                 refusedAfterCompletion = true;
                 if (scenario === "rollback-generation-conflict") {
-                  runOStateWriteTransaction(
+                  runAurotroneStateWriteTransaction(
                     ({ db }) =>
                       recordDeferredPluginMigrationsInTransaction(db, {
                         pending: [newerPending],

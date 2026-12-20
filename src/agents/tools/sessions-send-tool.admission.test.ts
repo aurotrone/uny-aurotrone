@@ -8,7 +8,7 @@ import {
   appendTranscriptMessage,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   captureGatewayDeviceRevocation,
   readGatewayDeviceSourceAuthority,
@@ -44,18 +44,18 @@ import { stripInterSessionPromptPrefixForDisplay } from "../../sessions/input-pr
 import { createReplyTurnParticipants } from "../../sessions/session-controller.tool-authority.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
-import { createOTools } from "../o-tools.js";
+import { createAurotroneTools } from "../aurotrone-tools.js";
 import {
   createDurableSessionsSendTestRun,
   setSessionsSendTestActiveRun,
-} from "../o-tools.sessions-steering.test-support.js";
+} from "../aurotrone-tools.sessions-steering.test-support.js";
 import { captureRequesterOrigin } from "../requester-origin.js";
-import "../test-helpers/fast-o-tools-sessions.js";
+import "../test-helpers/fast-aurotrone-tools-sessions.js";
 import {
   readFollowupRequest,
   SessionFollowupCompletion,
@@ -81,7 +81,7 @@ const config = {
   agents: { ownership: "explicit", entries: { main: {} } },
   session: { mainKey: "main", scope: "per-sender" },
   tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 type GatewayRequest = Parameters<AgentToolGatewayRequestCaller>[0];
 function unexpectedRequest(request: GatewayRequest): never {
@@ -202,7 +202,7 @@ async function completeRun(request: GatewayRequest, sessionKey: string, sessionI
     {
       message: {
         role: "assistant",
-        __o: { runId: request.params.runId },
+        __aurotrone: { runId: request.params.runId },
         phase: "final_answer",
         stopReason: "stop",
         content: [{ type: "text", text: "Task complete" }],
@@ -224,10 +224,10 @@ async function trackActualReplyFlow() {
 }
 
 describe("sessions_send dispatch admission", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
 
   beforeEach(async () => {
-    state = await createOTestState({ scenario: "minimal" });
+    state = await createAurotroneTestState({ scenario: "minimal" });
     setRuntimeConfigSnapshot(config);
     setActivePluginRegistry(createSessionConversationTestRegistry());
     resetGatewayWorkAdmission();
@@ -350,7 +350,7 @@ describe("sessions_send dispatch admission", () => {
   });
 
   it("allows the global session to notify itself and send without waiting", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...config,
       session: { scope: "global" },
       tools: { sessions: { visibility: "self" } },
@@ -587,7 +587,7 @@ describe("sessions_send dispatch admission", () => {
           ? parent
           : "agent:main:dashboard:other-parent";
       const sessionId = "notify-child-incarnation";
-      const cfg: OConfig = { ...config, tools: { sessions: { visibility: "tree" } } };
+      const cfg: AurotroneConfig = { ...config, tools: { sessions: { visibility: "tree" } } };
       setRuntimeConfigSnapshot(cfg);
       await putSession(parent, { sessionId: "notify-parent", updatedAt: Date.now() });
       await putSession(child, {
@@ -666,7 +666,7 @@ describe("sessions_send dispatch admission", () => {
   it.each(["send", "receive"] as const)(
     "rechecks an in-place default %s policy publication at final input admission",
     async (direction) => {
-      const currentConfig: OConfig = {
+      const currentConfig: AurotroneConfig = {
         ...config,
         session: { ...config.session, communication: { send: "always", receive: "always" } },
       };
@@ -847,7 +847,7 @@ describe("sessions_send dispatch admission", () => {
     });
     const restoreGateway = interceptGateway(callGateway);
     try {
-      const tool = createOTools({
+      const tool = createAurotroneTools({
         agentSessionKey: sourceKey,
         sessionId: sourceId,
         agentChannel: originalRoute.channel,

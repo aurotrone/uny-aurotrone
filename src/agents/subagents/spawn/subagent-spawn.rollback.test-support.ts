@@ -13,9 +13,9 @@ import {
 } from "../../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../../sessions/session-lifecycle-admission.test-support.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
-import type { OStateWorkerOperations } from "../../../state/o-state-worker-contract.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperations } from "../../../state/aurotrone-state-worker-contract.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
 import type { AdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
@@ -36,7 +36,7 @@ import { testing as spawnTesting } from "./subagent-spawn.test-support.js";
 
 type BoundParent = Awaited<ReturnType<typeof createSpawnBoundaryParent>>;
 type RegistryWrite = Extract<
-  SqliteWorkerCommand<OStateWorkerOperations>,
+  SqliteWorkerCommand<AurotroneStateWorkerOperations>,
   { type: "subagents.persistChanges" }
 >;
 
@@ -44,14 +44,14 @@ function interceptChildRegistrationWrite(
   requesterSessionKey: string,
   fail: (
     row: RegistryWrite["input"]["values"][number],
-    context: OStateWorkerContext,
+    context: AurotroneStateWorkerContext,
   ) => Promise<never>,
 ) {
   const failure = vi.fn(fail);
-  const runWorkerOperation = stateWorker.runOStateWorkerOperation;
+  const runWorkerOperation = stateWorker.runAurotroneStateWorkerOperation;
   let intercepted = false;
   const spy = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementation((workerContext, operation, workerOptions) =>
       runWorkerOperation(
         workerContext,
@@ -60,7 +60,7 @@ function interceptChildRegistrationWrite(
             execute: vi
               .fn()
               .mockImplementation(
-                async (command: SqliteWorkerCommand<OStateWorkerOperations>) => {
+                async (command: SqliteWorkerCommand<AurotroneStateWorkerOperations>) => {
                   const row =
                     !intercepted && command.type === "subagents.persistChanges"
                       ? command.input.values.find(

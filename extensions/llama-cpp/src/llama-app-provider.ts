@@ -1,13 +1,13 @@
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
 import { llamaAppProviderDiscovery } from "../provider-discovery.js";
 import { LLAMA_APP_SERVER } from "./external-server/defaults.js";
 import { createLlamaServerAuthMethod } from "./external-server/registration.js";
 
-export function registerLlamaAppProvider(api: OPluginApi): void {
+export function registerLlamaAppProvider(api: AurotronePluginApi): void {
   const wrapStream =
     (ctx: ProviderWrapStreamFnContext) =>
     async (...args: Parameters<NonNullable<typeof ctx.streamFn>>) => {

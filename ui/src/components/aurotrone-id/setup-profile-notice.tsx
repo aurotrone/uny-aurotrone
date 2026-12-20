@@ -2,13 +2,13 @@ import { createSignal } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { resolveControlUiPaths } from "../../app/browser.ts";
 import { retryControlUiImport } from "../../app/stale-chunk-reload.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
 import { registerProfileEnglish } from "../../i18n/locales/en-profile.ts";
-import { AurotroneIdUiError } from "../../lib/o-id/ui-error.ts";
+import { openAuroIdUiError } from "../../lib/aurotrone-id/ui-error.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { InlineAlert } from "../solid/inline-alert.tsx";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
 registerEnglishCatalog(registerProfileEnglish);
 
 const loadDeviceSignIn = () => retryControlUiImport(() => import("./device-sign-in-dialog.tsx"));
@@ -20,15 +20,15 @@ export function profileNotice(outcome: string | null): ProfileNotice | null {
     case "linked":
       return null;
     case "sign_in_not_held":
-      return { message: t("oId.profileLinkSignIn"), canLink: true };
+      return { message: t("aurotroneId.profileLinkSignIn"), canLink: true };
     case "linked_elsewhere":
-      return { message: t("profilePage.oId.linkedElsewhere"), canLink: false };
+      return { message: t("profilePage.aurotroneId.linkedElsewhere"), canLink: false };
     case "link_approval_required":
-      return { message: t("oId.stepProfileLinkSteps"), canLink: false };
+      return { message: t("aurotroneId.stepProfileLinkSteps"), canLink: false };
     case "profile_linked":
-      return { message: t("profilePage.oId.profileLinked"), canLink: false };
+      return { message: t("profilePage.aurotroneId.profileLinked"), canLink: false };
     default:
-      return { message: t("oId.stepProfileNotLinked"), canLink: false };
+      return { message: t("aurotroneId.stepProfileNotLinked"), canLink: false };
   }
 }
 
@@ -59,7 +59,7 @@ export function SetupProfileNotice(props: {
       }
     } catch (error) {
       if (props.active()) {
-        props.onChange({ message: AurotroneIdUiError(error, "signIn").message, canLink: true });
+        props.onChange({ message: openAuroIdUiError(error, "signIn").message, canLink: true });
       }
     } finally {
       setLinking(false);
@@ -68,7 +68,7 @@ export function SetupProfileNotice(props: {
   return (
     <InlineAlert
       tone="warning"
-      class="o-id-setup__profile"
+      class="aurotrone-id-setup__profile"
       action={
         props.notice.canLink ? (
           <button
@@ -77,7 +77,7 @@ export function SetupProfileNotice(props: {
             disabled={linking()}
             onClick={() => void link()}
           >
-            {t("oId.linkProfile")}
+            {t("aurotroneId.linkProfile")}
           </button>
         ) : undefined
       }

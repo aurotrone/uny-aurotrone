@@ -96,12 +96,12 @@ describe("generate-npm-package-lock", () => {
   it("normalizes pnpm scoped override selectors for npm package locks", () => {
     expect(
       normalizeOverrides({
-        "o@2026.5.28>undici": "8.5.0",
+        "aurotrone@2026.5.28>undici": "8.5.0",
         "parent>unused-adapter": "-",
         tar: 7.5,
       }),
     ).toEqual({
-      "o@2026.5.28": {
+      "aurotrone@2026.5.28": {
         undici: "8.5.0",
       },
       tar: "7.5",
@@ -174,7 +174,7 @@ describe("generate-npm-package-lock", () => {
   it.each([1, 2])(
     "loads source policy in workers independently of tooling policy (jobs=%s)",
     (jobs) => {
-      const root = tempDirs.make("o-npm-source-lock-");
+      const root = tempDirs.make("aurotrone-npm-source-lock-");
       const invalidRoot = path.join(root, "invalid-tooling-policy");
       mkdirSync(invalidRoot);
       writeFileSync(path.join(invalidRoot, "pnpm-lock.yaml"), "invalid: [");
@@ -210,7 +210,7 @@ describe("generate-npm-package-lock", () => {
   );
 
   it("reads pnpm policy once per generation and refreshes it on the next call", () => {
-    const root = tempDirs.make("o-npm-policy-lifetime-");
+    const root = tempDirs.make("aurotrone-npm-policy-lifetime-");
     writeFileSync(path.join(root, "pnpm-workspace.yaml"), "{}\n");
     writeJson(path.join(root, "pnpm-lock.yaml"), { packages: {} });
     writeJson(path.join(root, "package.json"), { name: "policy-fixture", version: "1.0.0" });
@@ -284,7 +284,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   });
 
   it("pins the published runtime graph independently of unrelated workspace versions", () => {
-    const root = tempDirs.make("o-npm-runtime-policy-");
+    const root = tempDirs.make("aurotrone-npm-runtime-policy-");
     const localDir = path.join(root, "local");
     mkdirSync(localDir);
     writeFileSync(path.join(root, "pnpm-workspace.yaml"), "{}\n");
@@ -349,7 +349,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   });
 
   it("pins a transitive workspace range to the pnpm resolution", () => {
-    const root = tempDirs.make("o-npm-ranged-workspace-policy-");
+    const root = tempDirs.make("aurotrone-npm-ranged-workspace-policy-");
     writeJson(path.join(root, "pnpm-workspace.yaml"), {
       overrides: {
         forked: "^2.0.0",
@@ -799,7 +799,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   it.each(["11.20.0", "12.1.0", "12.2.0", "12.2.1"])(
     "authenticates npm@%s bundled lock entries against the pnpm-locked archive",
     (npmVersion) => {
-      const root = tempDirs.make("o-npm-bundle-");
+      const root = tempDirs.make("aurotrone-npm-bundle-");
       const child = "node_modules/@npmcli/arborist";
       const childPath = `node_modules/npm/${child}`;
       mkdirSync(path.join(root, "package", child), { recursive: true });
@@ -1012,7 +1012,7 @@ console.log(JSON.stringify({ first, firstReads, nextReads: reads - firstReads, e
   });
 
   it("preserves scoped hoists and repairs unrelated shrinkwraps in final locks", async () => {
-    const root = tempDirs.make("o-npm-scoped-shrinkwrap-");
+    const root = tempDirs.make("aurotrone-npm-scoped-shrinkwrap-");
     const packageDir = path.join(root, "plugin");
     mkdirSync(packageDir);
 
@@ -1380,7 +1380,7 @@ process.on("SIGTERM", () => server.close(() => process.exit(0)));
     "wrong-alias",
     "strong-mismatch",
   ])("generates mirror locks only with matching unambiguous pnpm pins (%s)", async (scenario) => {
-    const root = tempDirs.make("o-npm-sha1-registry-");
+    const root = tempDirs.make("aurotrone-npm-sha1-registry-");
     mkdirSync(path.join(root, "package"));
     const manifest = { name: "@borewit/text-codec", version: "0.2.2", main: "index.js" };
     writeJson(path.join(root, "package/package.json"), manifest);
@@ -1505,7 +1505,7 @@ console.log(generateNpmPackageLock(${JSON.stringify(root)}));
   it.each(["valid", "tampered", "wrong-version", "outside-root", "symlink-escape"])(
     "validates real local dependency tarballs before accepting npm locks (%s)",
     (scenario) => {
-      const root = tempDirs.make("o-npm-patched-lock-");
+      const root = tempDirs.make("aurotrone-npm-patched-lock-");
       const source = path.join(root, "source");
       const packageDir = path.join(root, "plugin");
       mkdirSync(source);

@@ -1,24 +1,24 @@
 import {
   ProviderAuthFailure,
   resolveOpenAICodexAccessTokenExpiry,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   createOAuthRefreshResponseError,
   type OAuthRefreshOutcome,
   resolveOAuthTokenExpiresAt,
   throwIfOAuthLoginAborted,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { parseRetryAfterHeaderSeconds } from "o/plugin-sdk/retry-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
-import type { SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { parseRetryAfterHeaderSeconds } from "aurotrone/plugin-sdk/retry-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   isRecord,
   normalizeBoundedOptionalString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeTerminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import {
   createOpenAIAuthorizationCodeForm,
   OPENAI_CODEX_CLIENT_ID,

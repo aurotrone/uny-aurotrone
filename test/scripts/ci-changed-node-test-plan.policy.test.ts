@@ -119,10 +119,10 @@ it("keeps the built native-host proof selected when its test changes", () => {
 it.each([
   [
     [
-      ".github/workflows/o-release-publish.yml",
+      ".github/workflows/aurotrone-release-publish.yml",
       "scripts/lib/release-publish-children.sh",
       "test/scripts/release-publish-children.test.ts",
-      ".agents/skills/release-o-ci/SKILL.md",
+      ".agents/skills/release-aurotrone-ci/SKILL.md",
       "docs/ci.md",
     ],
     "",
@@ -167,7 +167,7 @@ it.each([
   ["docs/guide.md", "symlink", false],
   ["docs/../guide.md", "file", false],
 ] as const)("preserves Node ownership for %s (%s): %s", (file, kind, precise) => {
-  const cwd = argvTempDirs.make("o-docs-targeting-");
+  const cwd = argvTempDirs.make("aurotrone-docs-targeting-");
   const target = "src/channels/plugins/unowned.test.ts";
   write(cwd, target, "export {};\n");
   if (kind === "symlink") {

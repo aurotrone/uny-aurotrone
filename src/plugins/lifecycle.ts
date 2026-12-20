@@ -1,5 +1,5 @@
 import type { ConfigReplaceResult } from "../config/mutate.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   formatBundledPluginDevReloadWarning,
@@ -125,7 +125,7 @@ export function createPluginRuntimeApplication(params: {
 }
 
 export type PluginLifecycleRuntimeApply = (params: {
-  config: OConfig;
+  config: AurotroneConfig;
   write?: Pick<ConfigReplaceResult, "persistedHash" | "persistedSourceConfig">;
   pluginIds: readonly string[];
   reason: PluginLifecycleReason;

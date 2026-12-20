@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from functools import cache
 from http.client import parse_headers
 
-REPO = "o/o"
+REPO = "aurotrone/aurotrone"
 PROOF = "docker-seed-upgrade-survivor-proof"
 MEMBER = "upgrade-survivor/release-update-survivor/downgrade/schema-downgrade.json"
 TEST = re.compile(

@@ -9,10 +9,10 @@ import { useExecutorFixture } from "../cli/update-cli/update-command-executor.te
 import { assertUpdateCommandRecoveryState } from "../cli/update-cli/update-command-recovery.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { defaultPayload } from "./gateway-state-owner-record.js";
 import { acquireGatewayStateOwner } from "./gateway-state-owner.js";
@@ -36,7 +36,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 const executorFixture = useExecutorFixture("update-cohort-admission-", {
   beforeCleanup: closeStateDatabaseForTest,
 });
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 afterEach(() => vi.restoreAllMocks());
 
 describe("current update ownership and physical restore admission", () => {
@@ -49,11 +49,11 @@ describe("current update ownership and physical restore admission", () => {
       expect(driver).toBeDefined();
       const run = createUpdateRun({ trigger: "cli", origin: { driver } }, { env });
       if (warm) {
-        openOStateDatabase({ env });
+        openAurotroneStateDatabase({ env });
       } else {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       const copies = [
         vi.spyOn(snapshots, "prepareSqliteReadOnlyLocationSync"),
         vi.spyOn(snapshots, "prepareSqliteReadOnlyLocation"),
@@ -222,7 +222,7 @@ describe("current update ownership and physical restore admission", () => {
         kind === "orphan beside canonical"
           ? createUpdateRun({ trigger: "cli" }, f.options)
           : undefined;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       const files = [
         f.file,
         f.displaced,

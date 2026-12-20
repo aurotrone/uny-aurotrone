@@ -1,5 +1,5 @@
-import type { ImageGenerationRequest } from "o/plugin-sdk/image-generation";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+import type { ImageGenerationRequest } from "aurotrone/plugin-sdk/image-generation";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import type { GoogleGenerationCapability } from "./model-auth-policy.js";
 
 export async function resolveGoogleGenerationApiKey(

@@ -1,13 +1,13 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   streamSimple,
   type AssistantMessage,
   type Context,
   type Model,
   type Tool,
-} from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {

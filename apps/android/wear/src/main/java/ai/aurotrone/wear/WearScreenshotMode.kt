@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -8,8 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.wear.compose.material3.AppScaffold
 
-internal const val extraWearScreenshotMode = "o.screenshotMode"
-internal const val extraWearScreenshotScene = "o.screenshotScene"
+internal const val extraWearScreenshotMode = "aurotrone.screenshotMode"
+internal const val extraWearScreenshotScene = "aurotrone.screenshotScene"
 
 internal enum class WearScreenshotScene(
   val rawValue: String,
@@ -87,11 +87,11 @@ internal object WearScreenshotFixture {
 }
 
 @Composable
-internal fun OWearScreenshotApp(scene: WearScreenshotScene) {
+internal fun AurotroneWearScreenshotApp(scene: WearScreenshotScene) {
   var themeMode by remember { mutableStateOf(WearThemeMode.Dark) }
-  OWearTheme(themeMode = themeMode) {
+  AurotroneWearTheme(themeMode = themeMode) {
     AppScaffold {
-      OWearScreens(
+      AurotroneWearScreens(
         snapshot = if (scene == WearScreenshotScene.CheckingPhone || scene == WearScreenshotScene.PhoneUnavailable) null else WearScreenshotFixture.snapshot,
         failure = WearConversationFailure.PHONE_UNAVAILABLE.takeIf { scene == WearScreenshotScene.PhoneUnavailable },
         loading = scene == WearScreenshotScene.CheckingPhone,

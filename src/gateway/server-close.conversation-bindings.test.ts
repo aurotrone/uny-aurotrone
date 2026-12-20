@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { expect, it, vi } from "vitest";
 import { getSessionBindingService } from "../infra/outbound/session-binding-service.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../utils/message-channel-constants.js";
 import { readClosedDatabase } from "./server-close.lifecycle.test-support.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
@@ -68,7 +68,7 @@ it("settles accepted binding writes after scheduler cancellation before closing 
     await race.finish(writes);
     expect(
       readClosedDatabase(
-        resolveOStateSqlitePath(fixture.state.env),
+        resolveAurotroneStateSqlitePath(fixture.state.env),
         "SELECT target_session_key FROM current_conversation_bindings",
       ),
     ).toEqual([{ target_session_key: "agent:main:new" }]);

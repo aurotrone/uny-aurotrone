@@ -1,5 +1,5 @@
 import type { Message } from "grammy/types";
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
 
 export const TELEGRAM_BOT_API_FILE_DOWNLOAD_LIMIT_MB = 20;
 

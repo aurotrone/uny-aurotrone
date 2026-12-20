@@ -1,9 +1,9 @@
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
 import {
-  parsePackageOSchemaVersions,
-  type OSchemaVersions,
-} from "../state/o-schema-versions.js";
+  parsePackageAurotroneSchemaVersions,
+  type AurotroneSchemaVersions,
+} from "../state/aurotrone-schema-versions.js";
 import type { CommandRunner } from "./update-runner-types.js";
 
 type GitTargetSchemaMetadata =
@@ -11,7 +11,7 @@ type GitTargetSchemaMetadata =
       status: "ok";
       version?: string;
       nodeEngine: string | null;
-      schemaVersions?: OSchemaVersions;
+      schemaVersions?: AurotroneSchemaVersions;
       databaseEngines?: unknown;
       postgresFamilies?: unknown;
     }
@@ -40,7 +40,7 @@ export async function readGitTargetSchemaVersions(params: {
   }
   try {
     const manifest: unknown = JSON.parse(result.stdout);
-    const schemaVersions = parsePackageOSchemaVersions(manifest);
+    const schemaVersions = parsePackageAurotroneSchemaVersions(manifest);
     const version = normalizeNullableString(asNullableRecord(manifest)?.version);
     const databaseEngines = asNullableRecord(asNullableRecord(manifest)?.aurotrone)?.databaseEngines;
     const postgresFamilies = asNullableRecord(

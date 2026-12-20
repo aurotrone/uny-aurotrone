@@ -1,5 +1,5 @@
 import type { AgentDatabaseDeletionSnapshot } from "../../state/agent-deletion-journal.types.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import type { SessionEntryListScope, SessionEntrySummary } from "./session-accessor.types.js";
 import type { SessionStoreReadCandidate } from "./session-store-read-candidates.js";
 import type { SessionStoreTargetInventoryRequest } from "./session-store-target-routing.js";
@@ -54,7 +54,7 @@ export type PreparedCombinedSessionStore = {
 };
 
 export type CombinedSessionStoreTopologyRequest = {
-  config: OConfig;
+  config: AurotroneConfig;
   options: Omit<GatewaySessionStoreOptions, "loadEntries" | "onStoreLoaded"> & {
     discovery: GatewaySessionStoreDiscovery;
   };

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { resolveGatewayPort } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isImplicitLocalGatewayTarget } from "../../gateway/call.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -27,7 +27,7 @@ export async function inspectUpdateReleaseStatus({
   safeMessage,
 }: {
   root: string | null;
-  config: OConfig;
+  config: AurotroneConfig;
   update: UpdateCheckResult;
   progressUnavailable: boolean;
   inspect: <T>(section: string, operation: () => T | Promise<T>, fallback: T) => Promise<T>;
@@ -113,7 +113,7 @@ export async function inspectUpdateReleaseStatus({
           const handoffOwner =
             trial && ["pending", "trial", "restoring"].includes(trial.phase) ? null : releaseOwner;
           const notice = handoffOwner
-            ? `${handoffOwner.displayName} selected the active release, so this CLI cannot update it. ${handoffOwner.owner === "macos-app" ? "To hand Gateway updates to this installation, follow https://docs.o.ai/platforms/mac/switch-to-npm" : handoffOwner.updateHint}`
+            ? `${handoffOwner.displayName} selected the active release, so this CLI cannot update it. ${handoffOwner.owner === "macos-app" ? "To hand Gateway updates to this installation, follow https://docs.aurotrone.ai/platforms/mac/switch-to-npm" : handoffOwner.updateHint}`
             : split
               ? olderCli
                 ? `The selected resident release is newer than this CLI. It was not downgraded.${action}`

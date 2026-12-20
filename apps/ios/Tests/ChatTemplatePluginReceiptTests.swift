@@ -1,5 +1,5 @@
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatTemplatePluginReceiptTests: XCTestCase {
     func testOnlyValidAssistantReceiptsRemainVisibleAfterCacheRoundTrip() throws {
@@ -16,11 +16,11 @@ final class ChatTemplatePluginReceiptTests: XCTestCase {
             ("user", receipt, false),
         ]
         let decoder = JSONDecoder()
-        let options: OChatDisplayOptions = []
+        let options: AurotroneChatDisplayOptions = []
         for (role, block, expected) in cases {
             let data = try JSONSerialization.data(withJSONObject: ["role": role, "content": [block]])
-            let message = try decoder.decode(OChatMessage.self, from: data)
-            let cached = try decoder.decode(OChatMessage.self, from: JSONEncoder().encode(message))
+            let message = try decoder.decode(AurotroneChatMessage.self, from: data)
+            let cached = try decoder.decode(AurotroneChatMessage.self, from: JSONEncoder().encode(message))
             XCTAssertEqual(options.isMessageVisible(message, activeRunIDs: []), expected)
             XCTAssertEqual(options.isMessageVisible(cached, activeRunIDs: []), expected)
             if expected {

@@ -224,7 +224,7 @@ it("allows operator one-shots and requires a task label to keep and reuse them",
 });
 
 function createLeaseFixture() {
-  const root = tempDirs.make("o-testbox-freshness-");
+  const root = tempDirs.make("aurotrone-testbox-freshness-");
   const { write } = fixtureFiles(root);
   const env = {
     ...process.env,

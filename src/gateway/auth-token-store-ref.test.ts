@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { REDACTED_SENTINEL } from "../config/redact-sentinel.js";
 import { readSecretStoreValue, writeSecretStoreEntry } from "../secrets/store/secret-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { provisionGatewayTokenStoreRef } from "./auth-token-store-ref.js";
 
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   fs.rmSync(stateDir, { recursive: true, force: true });
 });
 
@@ -58,8 +58,8 @@ it.each([
 
 it("rejects a redacted stored token without replacing it", async () => {
   await writeSecretStoreEntry({ ...storedEntry, value: "already-paired-token" });
-  openOStateDatabase({
-    path: resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+  openAurotroneStateDatabase({
+    path: resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
   })
     .db.prepare("UPDATE secret_store_entries SET value = ? WHERE name = ?")
     .run(REDACTED_SENTINEL, STORE_NAME);

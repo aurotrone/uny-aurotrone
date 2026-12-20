@@ -1,5 +1,5 @@
-import type { SqliteWorkerCommand } from "o/plugin-sdk/sqlite-runtime";
-import { serveWorkerTasks } from "o/plugin-sdk/worker-task-server";
+import type { SqliteWorkerCommand } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
 import type {
   ReportWorkerInput,
   ReportWorkerLog,

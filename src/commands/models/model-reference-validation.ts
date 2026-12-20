@@ -2,7 +2,7 @@ import { buildModelCatalogMergeKey } from "@aurotrone/model-catalog-core/model-c
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { resolveConfiguredModelEntries } from "../../agents/configured-model-entries.js";
 import { isAgentHarnessProvider } from "../../agents/model-selection-cli.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { planEffectiveModelCatalogRows } from "../../model-catalog/index.js";
 import { loadManifestMetadataSnapshot } from "../../plugins/manifest-contract-eligibility.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
@@ -23,7 +23,7 @@ type ModelReferenceInspection = {
 };
 
 type ModelReferenceInspectionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
   workspaceDir?: string;

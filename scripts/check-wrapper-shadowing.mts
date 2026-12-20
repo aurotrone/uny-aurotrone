@@ -50,8 +50,8 @@ function resolveSourceModulePath(
   specifier: string,
   modulesByPath: ReadonlyMap<string, ModuleExports>,
 ) {
-  const pluginSdkPrefix = specifier.startsWith("o/plugin-sdk/")
-    ? "o/plugin-sdk/"
+  const pluginSdkPrefix = specifier.startsWith("aurotrone/plugin-sdk/")
+    ? "aurotrone/plugin-sdk/"
     : specifier.startsWith("@aurotrone/plugin-sdk/")
       ? "@aurotrone/plugin-sdk/"
       : null;

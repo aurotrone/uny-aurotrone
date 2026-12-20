@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 
 export const teamsMeetingStatusPrelude: Parameters<
   typeof MeetingPlatformAdapter.createPageScripts
@@ -72,7 +72,7 @@ ${sources.preservedIdentity}
   }
   if (canMutateSession && !inCall && !identityAwaitingRerender) retireOwnedAudioBridges();
   if (canMutateSession && (identityVerifiedBeforeCall || identityPreservedInCall)) {
-    window.__oTeamsMeeting = {
+    window.__aurotroneTeamsMeeting = {
       ...(priorMeeting?.identity === expectedIdentity && !meetingOwnerConflict ? priorMeeting : {}),
       identity: expectedIdentity,
       sessionId: sessionId || priorMeeting?.sessionId,
@@ -86,7 +86,7 @@ ${sources.preservedIdentity}
     !identityAwaitingRerender &&
     (priorMeeting.inCallControl || markerAgeMs >= identityRetentionMs)
   ) {
-    delete window.__oTeamsMeeting;
+    delete window.__aurotroneTeamsMeeting;
   }
   const microphone = first(selectors.microphone) || findTextButton(/mute|unmute|microphone/i);
   let microphoneState = identityVerified ? toggleState(microphone, "microphone") : undefined;
@@ -112,7 +112,7 @@ ${sources.preservedIdentity}
     controlManualAction = manualActionFor("teams-camera-required", "Turn the Teams camera off and verify the camera control shows it is off, then retry joining.");
   }
 ${sources.virtualAudioInput({
-  selectionSource: `      const preparedInput = window.__oTeamsMeeting;
+  selectionSource: `      const preparedInput = window.__aurotroneTeamsMeeting;
       const preparedSelection = Boolean(
         readOnly &&
         preparedInput?.identity === expectedIdentity &&
@@ -120,8 +120,8 @@ ${sources.virtualAudioInput({
         preparedInput?.audioInputDeviceId === input.deviceId
       );
       let selected = Boolean(selectedMicrophoneLabel()) || preparedSelection;`,
-  afterSelectionSource: `      if (selected && window.__oTeamsMeeting?.identity === expectedIdentity) {
-        window.__oTeamsMeeting.audioInputDeviceId = input.deviceId;
+  afterSelectionSource: `      if (selected && window.__aurotroneTeamsMeeting?.identity === expectedIdentity) {
+        window.__aurotroneTeamsMeeting.audioInputDeviceId = input.deviceId;
       }
 `,
 })}

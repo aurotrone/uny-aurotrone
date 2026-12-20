@@ -5,7 +5,7 @@ import type {
 } from "@aurotrone/model-catalog-core/model-catalog-types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../config/validation-core.js";
 import { planEffectiveModelCatalogRows } from "../model-catalog/index.js";
 import { resolveRemoteCatalogUrl } from "../model-catalog/remote-config.js";
@@ -90,7 +90,7 @@ function providerManifestSnapshot(
   });
 }
 
-function providerConfig(provider: string, entry: ModelProviderConfig): OConfig {
+function providerConfig(provider: string, entry: ModelProviderConfig): AurotroneConfig {
   return { plugins: { enabled: false }, models: { providers: { [provider]: entry } } };
 }
 
@@ -184,7 +184,7 @@ async function discoverSyntheticModels(data: { id: string; modalities?: unknown 
 }
 
 async function listedSyntheticIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   snapshot: ModelCatalogSnapshot,
   view: "default" | "all",
   defaultModel?: string,
@@ -209,7 +209,7 @@ async function listedSyntheticIds(
 }
 
 function resolveSyntheticModel(
-  config: OConfig,
+  config: AurotroneConfig,
   modelCatalog: ModelCatalogSnapshot,
   agentDir: string,
   id: string,
@@ -237,7 +237,7 @@ it("publishes a listed row without capability metadata as unknown, not excluded"
 });
 
 it("keeps an unlikely-chat bare row out of the default view but runs a typed ref", async () => {
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   const discovered = await discoverSyntheticModels([{ id: "voice-tts-2" }, { id: "chat-v2" }]);
   const snapshot = await build({
     config,
@@ -259,7 +259,7 @@ it("keeps an unlikely-chat bare row out of the default view but runs a typed ref
 it.each([{ input: ["text"], output: ["audio"] }])(
   "keeps an excluded pin with metadata %j and rejects it before execution",
   async (modalities) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       agents: {
         defaults: {
@@ -298,7 +298,7 @@ it("keeps replace publication closed to a warm refreshable inventory", async () 
   mocks.augmentModelCatalogWithProviderPlugins.mockResolvedValue([
     row("manifest-provider", "augmented-only", { name: "Augmented" }),
   ]);
-  const config: OConfig = { models: { catalogRefresh: { enabled: false } } };
+  const config: AurotroneConfig = { models: { catalogRefresh: { enabled: false } } };
   const manifest = providerManifestSnapshot("manifest-provider", "refreshable", ["manifest-only"]);
   expect(loadManifestModelCatalog({ config, metadataSnapshot: manifest })).toHaveLength(1);
   config.models = { ...config.models, mode: "replace", providers: {} };
@@ -876,7 +876,7 @@ describe("configured catalog metadata", () => {
 describe("catalog declaration planning", () => {
   const plan = vi.mocked(planEffectiveModelCatalogRows);
   const normalize = vi.mocked(normalizeModelCatalogProviderRows);
-  let config: OConfig;
+  let config: AurotroneConfig;
   function catalog(discovery: "static" | "runtime", ...modelIds: string[]) {
     const planningMetadata = pluginMetadata.finalizePluginMetadataSnapshot(
       providerManifestSnapshot("catalog-fixture", discovery, modelIds),

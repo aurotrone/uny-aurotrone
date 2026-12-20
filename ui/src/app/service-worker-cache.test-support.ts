@@ -73,7 +73,7 @@ export function stallDownloads(worker: ReturnType<typeof createFetchServiceWorke
 }
 
 export function createFetchServiceWorker(
-  scope = "https://control.example/o/",
+  scope = "https://control.example/aurotrone/",
   options: {
     clientUrl?: string;
     clientType?: string;
@@ -86,14 +86,14 @@ export function createFetchServiceWorker(
   const priorCache = new Map<string, Response>();
   const olderCache = new Map<string, Response>();
   const generations = new Map([
-    ["o-control-older", olderCache],
-    ["o-control-old", priorCache],
-    ["o-control-dev-fixture", cache],
+    ["aurotrone-control-older", olderCache],
+    ["aurotrone-control-old", priorCache],
+    ["aurotrone-control-dev-fixture", cache],
   ]);
   const cacheDelete = vi.fn(async (name: string) => generations.delete(name));
   const cacheMatch = vi.fn(async (request: CacheRequest, matchOptions?: { cacheName: string }) =>
     generations
-      .get(matchOptions?.cacheName ?? "o-control-dev-fixture")
+      .get(matchOptions?.cacheName ?? "aurotrone-control-dev-fixture")
       ?.get(typeof request === "string" ? request : request.url)
       ?.clone(),
   );
@@ -189,7 +189,7 @@ export function createFetchServiceWorker(
     probeReply,
     foregroundActivity(active: boolean, windowIndex = 0) {
       listeners.get("message")?.({
-        data: { type: "o-foreground-activity", active },
+        data: { type: "aurotrone-foreground-activity", active },
         source: windowClients[windowIndex],
         request: createLifecycleRequest(),
         clientId: "",
@@ -239,7 +239,7 @@ export function createFetchServiceWorker(
         request: {
           url:
             requestOptions.url ??
-            `${scope}__o__/assistant-media?source=media://inbound/image`,
+            `${scope}__aurotrone__/assistant-media?source=media://inbound/image`,
           method: requestOptions.method ?? "GET",
           mode: requestOptions.mode ?? "cors",
           get cache() {

@@ -3,7 +3,7 @@ import path from "node:path";
 import JSON5 from "json5";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveUserPath } from "../../infra/home-dir.js";
 import { resolveSandboxConfigForAgent } from "./config.js";
 import { createSandbox } from "./fs-bridge.test-helpers.js";
@@ -43,7 +43,7 @@ function addSkill(workspaceDir: string, root = "skills") {
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 function makeTempWorkspace(...skillRoots: string[]) {
-  const workspace = dirs.make("o-sandbox-mounts-");
+  const workspace = dirs.make("aurotrone-sandbox-mounts-");
   for (const root of skillRoots) {
     addSkill(workspace, root);
   }
@@ -65,7 +65,7 @@ function resolveSkillPath(workspaceDir: string, filePath: string, skillsWorkspac
   });
 }
 
-const runRemoteShellScript = createLocalRemoteShellScriptRunner({ shellArg0: "o-test" });
+const runRemoteShellScript = createLocalRemoteShellScriptRunner({ shellArg0: "aurotrone-test" });
 function remoteBridge(
   workspaceDir: string,
   remoteWorkspaceDir = workspaceDir,
@@ -105,7 +105,7 @@ async function expectWriteRejected(
 
 describe("resolveWorkspaceMounts", () => {
   it("mounts only private case output from the business-agent deployment profile", () => {
-    const example = JSON5.parse<OConfig>(
+    const example = JSON5.parse<AurotroneConfig>(
       fs.readFileSync(
         new URL("../../../examples/business-agent/aurotrone.json5", import.meta.url),
         "utf8",

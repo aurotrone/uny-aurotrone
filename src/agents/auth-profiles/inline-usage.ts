@@ -2,16 +2,16 @@ import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoin
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { openOAgentSqliteWorkerStore } from "../../state/o-agent-worker-store.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-  type OStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+  type AurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
 import { authProfilesLog, reportCommittedInlineAuthFailure } from "./constants.js";
 import type {
   InlineAuthFailureInput,
@@ -41,10 +41,10 @@ import {
 } from "./store.js";
 import { reserveAuthProfileUsagePreparation, runAuthProfileUsage } from "./usage-lifecycle.js";
 
-function inlineAuthFailureError(payload: OStateWorkerErrorPayload): Error {
+function inlineAuthFailureError(payload: AurotroneStateWorkerErrorPayload): Error {
   const error = new Error("Auth usage transaction failed");
-  retainOStateWorkerErrorPayload(error, payload);
-  return hydrateOStateWorkerError(error, { includeOrdinary: true });
+  retainAurotroneStateWorkerErrorPayload(error, payload);
+  return hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
 }
 
 export async function persistInlineAuthFailure(
@@ -58,7 +58,7 @@ export async function persistInlineAuthFailure(
   }
   const databasePath = resolveAuthProfileDatabasePath(effectiveAgentDir);
   return runAuthProfileUsage(async () => {
-    const captured = captureOAgentDatabaseExecutionAsync({
+    const captured = captureAurotroneAgentDatabaseExecutionAsync({
       path: databasePath,
       agentId: resolveAuthProfileDatabaseOwnerId(effectiveAgentDir),
       env,
@@ -69,7 +69,7 @@ export async function persistInlineAuthFailure(
     const inheritedUsageStats = structuredClone(getScopedSharedAuthStore()?.usageStats);
     let transferred = false;
     const reservation = reserveAuthProfileUsagePreparation([
-      resolveOStateSqlitePath(env),
+      resolveAurotroneStateSqlitePath(env),
       databasePath,
     ]);
     try {
@@ -109,7 +109,7 @@ async function persistPreparedInlineAuthFailure(
   effectiveAgentDir: string | undefined,
   input: Omit<InlineAuthFailureInput, "expectedCredentials" | "inheritedUsageStats">,
   prepared: Awaited<ReturnType<typeof prepareAuthProfileWriteTransactionAsync>>,
-  execution: OAgentDatabaseExecution,
+  execution: AurotroneAgentDatabaseExecution,
   inheritedUsageStats: InlineAuthFailureInput["inheritedUsageStats"],
 ): Promise<InlineAuthFailureReceipt | null> {
   const { databaseTarget, sharedOwner } = prepared;
@@ -141,10 +141,10 @@ async function persistPreparedInlineAuthFailure(
   };
   const runWithAdmission = async (): Promise<InlineAuthFailureReceipt | null> => {
     try {
-      return await runOAgentWriteAdmission(
+      return await runAurotroneAgentWriteAdmission(
         databaseTarget,
         async () => {
-          const client = await openOAgentSqliteWorkerStore<InlineAuthFailureOperations>(
+          const client = await openAurotroneAgentSqliteWorkerStore<InlineAuthFailureOperations>(
             databaseTarget,
             { execution },
             {

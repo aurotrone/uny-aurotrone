@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../gateway/agent-runtime-approval-authority.js";
 import { createTestApprovalManager } from "../../gateway/exec-approval-manager.test-support.js";
 import {
@@ -22,7 +22,7 @@ import { readVisibleSessionTranscriptMessageEntries } from "../../plugin-sdk/ses
 import { bindGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore as createDeferred } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   attemptFor,
   registerNative,
@@ -36,15 +36,15 @@ it.for(["allow", "deny", "cancel", "always-only"] as const)(
   "fences delegated native writes while the Gateway approval waits: %s",
   { timeout: 60000 },
   async (kind, test) => {
-    const body = withOTestState({ label: "acp-native-approval-effect" }, async (state) => {
+    const body = withAurotroneTestState({ label: "acp-native-approval-effect" }, async (state) => {
       const readPeer = async (name: string): Promise<unknown> =>
         JSON.parse(await fs.readFile(state.path("peer", `permission-${name}.json`), "utf8"));
       const readEffect = () =>
         fs.readFile(path.join(state.workspaceDir, "native-effect.txt"), "utf8");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         session: { store: path.join(state.sessionsDir(), "sessions.json") },
       };
-      const disabledConfig: OConfig = {
+      const disabledConfig: AurotroneConfig = {
         ...config,
         plugins: { entries: { acpx: { config: { nativeAgents: { qwen: false } } } } },
       };

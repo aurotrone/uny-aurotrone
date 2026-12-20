@@ -21,13 +21,13 @@ const STATE_SCHEMA_MODULES = [
     exportName: "TEAM_REPORTS_POSTGRES_SCHEMA_SQL",
   },
   {
-    modulePath: "src/state/o-state-schema.ts",
-    schemaPath: "src/state/o-state-schema.sql",
+    modulePath: "src/state/aurotrone-state-schema.ts",
+    schemaPath: "src/state/aurotrone-state-schema.sql",
     exportName: "AUROTRONE_STATE_SCHEMA_SQL",
   },
   {
-    modulePath: "src/state/o-agent-schema.ts",
-    schemaPath: "src/state/o-agent-schema.sql",
+    modulePath: "src/state/aurotrone-agent-schema.ts",
+    schemaPath: "src/state/aurotrone-agent-schema.sql",
     exportName: "AUROTRONE_AGENT_SCHEMA_SQL",
   },
 ] as const;

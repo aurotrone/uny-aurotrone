@@ -35,7 +35,7 @@ describe("classifyProviderRuntimeFailureKind", () => {
       'OAuth refresh call "refreshProviderOAuthCredentialWithPlugin(openai)" exceeded hard timeout (120000ms)',
       "refresh_timeout",
     ],
-    ["file lock timeout for /tmp/o-oauth-refresh.lock", "refresh_contention"],
+    ["file lock timeout for /tmp/aurotrone-oauth-refresh.lock", "refresh_contention"],
     [
       {
         code: "refresh_contention",

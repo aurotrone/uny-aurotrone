@@ -1,5 +1,5 @@
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 export const MAX_OTEL_CONTENT_ATTRIBUTE_CHARS = 128 * 1024;
 export const MAX_OTEL_CONTENT_ARRAY_ITEMS = 200;

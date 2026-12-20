@@ -16,7 +16,7 @@ const auxiliary = [
   "plugin-npm-release",
 ].map((name) => [name, readWorkflow(`.github/workflows/${name}.yml`)] as const);
 const ci = readCiWorkflow();
-const base = { repository: "o/o", runAttempt: 1, releasePriorityRun: "123" } as const;
+const base = { repository: "aurotrone/aurotrone", runAttempt: 1, releasePriorityRun: "123" } as const;
 type Context = Parameters<typeof evaluateWorkflowExpression>[1];
 
 function evaluate(expression: string, context: Partial<Context> = {}) {
@@ -27,7 +27,7 @@ function evaluate(expression: string, context: Partial<Context> = {}) {
 }
 function expectAdmission(expression: string, mainOnly = false) {
   expect(evaluate(expression)).toBe(true);
-  expect(evaluate(expression, { repository: "fork/o" })).toBe(false);
+  expect(evaluate(expression, { repository: "fork/aurotrone" })).toBe(false);
   if (mainOnly) {
     expect(evaluate(expression, { ref: "refs/heads/topic" })).toBe(false);
   }

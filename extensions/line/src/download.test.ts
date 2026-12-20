@@ -1,4 +1,4 @@
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const fetchMock = vi.hoisted(() => vi.fn<typeof fetch>());
@@ -16,7 +16,7 @@ function cancellableResponse(status: number) {
 }
 
 // mock-isolation: Consume synthetic streams without writing to the real media store.
-vi.mock("o/plugin-sdk/media-store", () => ({ saveMediaStream: saveMediaStreamMock }));
+vi.mock("aurotrone/plugin-sdk/media-store", () => ({ saveMediaStream: saveMediaStreamMock }));
 
 let downloadLineMedia: typeof import("./download.js").downloadLineMedia;
 let isRetryable: typeof import("./download.js").isRetryableLineInboundMediaError;
@@ -37,7 +37,7 @@ describe("downloadLineMedia", () => {
 
   afterAll(() => {
     vi.doUnmock("node:timers/promises");
-    vi.doUnmock("o/plugin-sdk/media-store");
+    vi.doUnmock("aurotrone/plugin-sdk/media-store");
     vi.unstubAllGlobals();
     vi.resetModules();
   });

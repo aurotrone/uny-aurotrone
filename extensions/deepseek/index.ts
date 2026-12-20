@@ -1,14 +1,14 @@
-import { readConfiguredProviderCatalogEntries } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
+import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
 import {
   fetchDeepSeekUsage,
   resolveProviderUsageApiKeyAuth,
-} from "o/plugin-sdk/provider-usage";
+} from "aurotrone/plugin-sdk/provider-usage";
 import { isDeepSeekV4ModelId } from "./models.js";
 import { applyDeepSeekConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildDeepSeekProvider } from "./provider-catalog.js";
 import { createDeepSeekV4ThinkingWrapper } from "./stream.js";
 import { createDeepSeekWebSearchProvider } from "./web-search-provider.js";
@@ -31,7 +31,7 @@ export default defineSingleProviderPluginEntry({
     catalog: {
       run: async (ctx) => {
         const { buildOpenAICompatibleProviderCatalog } =
-          await import("o/plugin-sdk/provider-catalog-live-runtime");
+          await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
         return buildOpenAICompatibleProviderCatalog({
           ctx,
           providerId: PROVIDER_ID,

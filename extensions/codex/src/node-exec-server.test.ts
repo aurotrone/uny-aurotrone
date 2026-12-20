@@ -3,14 +3,14 @@ import { access, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { OPluginNodeHostCommandIo } from "o/plugin-sdk/node-host";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
 import type {
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicyContext,
-} from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicyContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setManagedCodexPluginRoot } from "./app-server/managed-binary.js";
 import {
@@ -19,13 +19,13 @@ import {
 } from "./node-exec-server.js";
 
 type JsonRpcRecord = Record<string, unknown>;
-type NodeCommandContext = NonNullable<Parameters<OPluginNodeHostCommand["handle"]>[2]>;
+type NodeCommandContext = NonNullable<Parameters<AurotronePluginNodeHostCommand["handle"]>[2]>;
 const CODEX_NODE_EXEC_SERVER_COMMAND = "codex.exec-server.stdio.v1";
 
 function policyContext(
   params: unknown,
-  overrides: Partial<OPluginNodeInvokePolicyContext> = {},
-): OPluginNodeInvokePolicyContext {
+  overrides: Partial<AurotronePluginNodeInvokePolicyContext> = {},
+): AurotronePluginNodeInvokePolicyContext {
   return {
     nodeId: "paired-node",
     command: CODEX_NODE_EXEC_SERVER_COMMAND,
@@ -96,7 +96,7 @@ function createNodeFrames(testSignal?: AbortSignal) {
   let receive: ((message: Uint8Array) => void | Promise<void>) | undefined;
   const { promise: ready, resolve: signalReady } = Promise.withResolvers<void>();
   const outbound: JsonRpcRecord[] = [];
-  const io: OPluginNodeHostCommandIo = {
+  const io: AurotronePluginNodeHostCommandIo = {
     signal,
     emitChunk: async () => undefined,
     onInput: () => undefined,
@@ -164,7 +164,7 @@ async function initializeNode(
   invocation: Promise<string>,
 ) {
   await Promise.race([frames.ready, invocation]);
-  expect(await requestNode(frames, 1, "initialize", { clientName: "o-node" })).toMatchObject(
+  expect(await requestNode(frames, 1, "initialize", { clientName: "aurotrone-node" })).toMatchObject(
     {
       sessionId: expect.any(String),
     },
@@ -507,7 +507,7 @@ describe("Codex node exec-server", () => {
     signal,
   }) => {
     pendingNodeProof = withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: "codex-prepared-home-" },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "codex-prepared-home-" },
       async ({ dir }) => {
         const cwd = await realpath(dir);
         const homeDir = path.join(cwd, "prepared-home");
@@ -568,7 +568,7 @@ process.stdout.write(JSON.stringify({home: process.env.HOME, codexHome: process.
     vi.stubEnv("NODE_OPTIONS", "--no-warnings");
 
     pendingNodeProof = withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: "codex-node-exec-contract-" },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "codex-node-exec-contract-" },
       async ({ dir }) => {
         const cwd = await realpath(dir);
         const { frames, command, workspace, invocation } = startNode(cwd, signal);

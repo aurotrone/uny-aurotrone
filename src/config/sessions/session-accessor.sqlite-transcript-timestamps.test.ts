@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { appendTranscriptEventInTransaction } from "./session-accessor.sqlite-transcript-store.js";
 import { hydrateSessionActorState } from "./session-actor-hydration.worker.js";
 import { withSessionActorTransactionState } from "./session-actor-transaction.js";
@@ -11,7 +11,7 @@ import { createSessionCompoundWorkerFixture } from "./session-compound-worker.te
 it.each(["actor", "batch"] as const)(
   "preserves attempt recency and mutation watermarks with a known %s window",
   (mode) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { database, scope } = createSessionCompoundWorkerFixture();
       database.db
         .prepare(
@@ -96,7 +96,7 @@ it.each(["actor", "batch"] as const)(
       };
       const clock = vi.spyOn(Date, "now").mockReturnValue(2000);
       try {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           () => (actor ? withSessionActorTransactionState(database, actor, run) : run()),
           { agentId: "main", path: database.path },
         );

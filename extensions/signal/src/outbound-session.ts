@@ -1,4 +1,4 @@
-import type { RoutePeer } from "o/plugin-sdk/routing";
+import type { RoutePeer } from "aurotrone/plugin-sdk/routing";
 import { resolveSignalPeerId, resolveSignalRecipient, resolveSignalSender } from "./identity.js";
 import { normalizeSignalMessagingTarget } from "./normalize.js";
 import { looksLikeUuid } from "./uuid.js";

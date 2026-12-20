@@ -8,7 +8,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { createSessionRowProjection } from "../../gateway/session-row-projection.js";
 import { listProjectedSessions } from "../../gateway/session-utils-list.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { handleDirectiveOnly } from "./directive-handling.impl.js";
 import { parseInlineSessionDirectives } from "./directive-handling.parse.js";
 
@@ -19,7 +19,7 @@ it.each([
   "keeps resident session rows current after $command (authorized=$authorized)",
   async ({ command, authorized, expected }) => {
     using _ = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = await captureRuntimeConfigAsyncReader()();
       const scope = { agentId: "main", sessionKey: "agent:main:main" };
       const storePath = resolveSessionStorePathCore(undefined, { agentId: scope.agentId });

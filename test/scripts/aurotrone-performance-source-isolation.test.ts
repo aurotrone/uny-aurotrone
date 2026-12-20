@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
   readPerformanceWorkflow,
   runPerformanceShell,
-} from "./o-performance-workflow.test-support.js";
+} from "./aurotrone-performance-workflow.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const posixIt = it.skipIf(process.platform === "win32");
@@ -20,7 +20,7 @@ posixIt.each([0, 23])(
       job.steps.find((item) => item.name === "Run Aurotrone source performance probes"),
       "source invocation",
     );
-    const root = tempDirs.make("o-source-qa-isolation-");
+    const root = tempDirs.make("aurotrone-source-qa-isolation-");
     const bin = join(root, "bin");
     const harness = join(root, "trusted");
     const target = join(root, "candidate");
@@ -47,7 +47,7 @@ process.exit(Number(process.env.FIXTURE_EXIT));
       { mode: 0o755 },
     );
     mkdirSync(join(harness, "scripts"));
-    writeFileSync(join(harness, "scripts/o-performance-crabbox.sh"), "fixture runner\n");
+    writeFileSync(join(harness, "scripts/aurotrone-performance-crabbox.sh"), "fixture runner\n");
     const result = runPerformanceShell(
       step.run,
       {

@@ -16,7 +16,7 @@ import {
   isMemberRole,
   type JoinProof,
   sameGeneration,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import type { InviteReport, StoredAuro } from "./auro-store.js";
 import {
@@ -27,8 +27,8 @@ import {
 import type { ClientTrust, Subject, V2Invite } from "./client-trust.js";
 import { registrationForRun } from "./exclusive-registration.js";
 import { ownerScopeDigest, validateLiveTrust } from "./live-authority-inventory.js";
-import type { OIdMemberActivityReader } from "./member-activity.js";
-import type { OIdMemberProfiles } from "./member-profiles.js";
+import type { AurotroneIdMemberActivityReader } from "./member-activity.js";
+import type { AurotroneIdMemberProfiles } from "./member-profiles.js";
 import {
   createRoleSandboxReadinessCheck,
   sandboxUnavailableDetail,
@@ -133,7 +133,7 @@ export function createLiveMembership(owner: {
     requestedRoles?: ReadonlyMap<string, string>,
   ) => Promise<void>;
   source?: ClientRecoveryTrustSource;
-  profiles: OIdMemberProfiles;
+  profiles: AurotroneIdMemberProfiles;
   onReduced?: (profileId: string) => Promise<void>;
 }) {
   const registered = registrationForRun(owner.source);
@@ -157,7 +157,7 @@ export function createLiveMembership(owner: {
     async list(
       actor: MembershipActor,
       guard: () => void,
-      describeActivity?: OIdMemberActivityReader["describe"],
+      describeActivity?: AurotroneIdMemberActivityReader["describe"],
     ) {
       const { trust, binding, record, assertCurrent } = await state(guard);
       const subjects = trust.subjects.filter(
@@ -418,7 +418,7 @@ export function createLiveMembership(owner: {
             };
           }
           const url = new URL(
-            `${invite.kind === "node" ? "o-node" : "https"}://${binding.hostname}/join`,
+            `${invite.kind === "node" ? "aurotrone-node" : "https"}://${binding.hostname}/join`,
           );
           url.hash = new URLSearchParams({
             v: "2",

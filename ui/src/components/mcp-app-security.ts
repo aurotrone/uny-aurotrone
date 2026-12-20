@@ -27,7 +27,7 @@ export type McpAppHostSandboxCsp = NonNullable<
   NonNullable<McpAppHostCapabilities["sandbox"]>["csp"]
 >;
 
-export const MCP_APP_VIEW_EXPIRED_EVENT = "o-mcp-app-view-expired";
+export const MCP_APP_VIEW_EXPIRED_EVENT = "aurotrone-mcp-app-view-expired";
 
 const WIDGET_PROMPT_MAX_CHARS = 4_000;
 const WIDGET_PROMPT_RATE_WINDOW_MS = 60_000;

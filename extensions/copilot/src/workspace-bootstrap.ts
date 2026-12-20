@@ -2,9 +2,9 @@ import path from "node:path";
 import type {
   AgentHarnessAttemptParamsV2,
   EmbeddedContextFile,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveBootstrapContextForRun } from "o/plugin-sdk/agent-harness-runtime";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveBootstrapContextForRun } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readResolvedAttemptPath } from "./attempt-config.js";
 
 const COPILOT_NATIVE_PROJECT_DOC_BASENAMES = new Set(["agents.md"]);

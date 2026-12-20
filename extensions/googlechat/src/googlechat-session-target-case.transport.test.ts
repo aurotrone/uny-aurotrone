@@ -1,23 +1,23 @@
-import { createOCodingTools } from "o/plugin-sdk/agent-harness";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 const loopback = vi.hoisted(() => ({ baseUrl: "" }));
 const requests = vi.hoisted(() => [] as Array<{ method: string; path: string; body: string }>);
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: async (...args: Parameters<typeof actual.fetchWithSsrFGuard>) => {
@@ -74,8 +74,8 @@ describe("session-derived Google Chat delivery", () => {
   it("delivers to the canonical mixed-case space recorded by the session", async () => {
     await withServer(handleRequest, async (baseUrl) => {
       loopback.baseUrl = baseUrl;
-      await withOTestState({ prefix: "googlechat-session-target-" }, async (state) => {
-        const config: OConfig = {
+      await withAurotroneTestState({ prefix: "googlechat-session-target-" }, async (state) => {
+        const config: AurotroneConfig = {
           agents: { entries: { main: { workspace: state.workspaceDir } } },
           channels: {
             googlechat: {
@@ -114,7 +114,7 @@ describe("session-derived Google Chat delivery", () => {
 
         requests.length = 0;
 
-        const tools = createOCodingTools({
+        const tools = createAurotroneCodingTools({
           config,
           agentId: "main",
           sessionKey: SESSION_KEY,

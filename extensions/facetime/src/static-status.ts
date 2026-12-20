@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type { FaceTimeConfig } from "./config.js";
 import { inspectFaceTimeDriver, type FaceTimeDriverStatus } from "./driver-setup.js";
 import { inspectFaceTimeArtifacts } from "./plugin-paths.js";

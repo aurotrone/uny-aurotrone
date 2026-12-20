@@ -10,10 +10,10 @@ import { redactRegisteredSecretValues } from "../logging/secret-redaction-regist
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  getODatabaseMaintenanceScope,
-  type ODatabaseMaintenanceScope,
-} from "../state/o-state-db-async-lifecycle.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  getAurotroneDatabaseMaintenanceScope,
+  type AurotroneDatabaseMaintenanceScope,
+} from "../state/aurotrone-state-db-async-lifecycle.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { createDebugProxyChildCaptureStore } from "./child-transport.js";
 import { resolveEnabledDebugProxySettings, type DebugProxySettings } from "./env.js";
 import { REDACTED_CAPTURE_HEADER_VALUE } from "./header-redaction.js";
@@ -29,7 +29,7 @@ import type { AsyncDebugProxyCaptureWriter } from "./store.types.js";
 import type { CapturePayloadInput } from "./store.worker-contract.js";
 import type { CaptureEventRecord } from "./types.js";
 
-const DEBUG_PROXY_FETCH_PATCH_KEY = Symbol.for("o.debugProxy.fetchPatch");
+const DEBUG_PROXY_FETCH_PATCH_KEY = Symbol.for("aurotrone.debugProxy.fetchPatch");
 
 type DebugProxyCaptureStoreLike = Pick<
   ReturnType<typeof getDebugProxyCaptureStore>,
@@ -54,12 +54,12 @@ export type DebugProxyCaptureAsyncRuntimeDeps = Pick<
 >;
 
 type CaptureStateContext =
-  | { context: ReturnType<typeof captureOStateWorkerContext> }
+  | { context: ReturnType<typeof captureAurotroneStateWorkerContext> }
   | { error: unknown };
 
 function captureStateContext(): CaptureStateContext {
   try {
-    return { context: captureOStateWorkerContext() };
+    return { context: captureAurotroneStateWorkerContext() };
   } catch (error) {
     return { error };
   }
@@ -89,7 +89,7 @@ export function resolveRuntimeDeps(deps: DebugProxyCaptureRuntimeDeps = {}) {
 
 export type CaptureOwner = {
   session: CaptureSession;
-  maintenanceScope?: ODatabaseMaintenanceScope;
+  maintenanceScope?: AurotroneDatabaseMaintenanceScope;
   settings: DebugProxySettings;
   runtime: ReturnType<typeof resolveRuntimeDeps>;
   store: DebugProxyCaptureStoreLike;
@@ -259,7 +259,7 @@ export function resolveCaptureOwner(
   if (session?.closing) {
     return undefined;
   }
-  const maintenanceScope = getODatabaseMaintenanceScope();
+  const maintenanceScope = getAurotroneDatabaseMaintenanceScope();
   maintenanceScope?.assertAdmission();
   if (!registry) {
     registry = { owners: new Map(), resolved: new WeakMap() };

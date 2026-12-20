@@ -6,18 +6,18 @@ import type {
   GatewayControlUiIngressV2,
 } from "../plugins/gateway-ingress.types.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { authorizeControlUiReadHttpGatewayConnect } from "./auth.js";
 import { prepareGatewayIngressAttribution } from "./ingress-attribution.js";
 import type { GatewayControlUiIngressHost } from "./remote-control-ui-ingress-host.js";
 import { createGatewayControlUiIngressFactory } from "./remote-control-ui-ingress.js";
 import { MAX_PREAUTH_PAYLOAD_BYTES } from "./server-constants.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({ label: "ingress-capability", layout: "state-only" });
+  state = await createAurotroneTestState({ label: "ingress-capability", layout: "state-only" });
 });
 afterAll(async () => {
   await state?.cleanup();
@@ -89,13 +89,13 @@ function request(handle: GatewayControlUiIngressV2, pathAndQuery = "/auro/") {
 describe("remote Control UI handle", () => {
   it.each([
     ["HEAD", "/auro/control-ui-config.json"],
-    ["POST", "/auro/__o__/assistant-media?meta=1&allow=1"],
+    ["POST", "/auro/__aurotrone__/assistant-media?meta=1&allow=1"],
   ] as const)("preserves the HTTP authorization transport on %s", async (method, pathAndQuery) => {
     const { host, open } = fixture();
     host.handleRequest = async (req, res) => {
       expect(req.headers["authorization"]).toBe("Basic cHJvb2Y6cHJvb2Y=");
-      expect(req.headers["x-o-gateway-authorization"]).toBe("Bearer synthetic-resource");
-      res.setHeader("X-O-Gateway-Authorization-Accepted", "v1");
+      expect(req.headers["x-aurotrone-gateway-authorization"]).toBe("Bearer synthetic-resource");
+      res.setHeader("X-Aurotrone-Gateway-Authorization-Accepted", "v1");
       res.setHeader("X-Unrelated-Upstream-Header", "private");
       res.writeHead(204);
       res.end();
@@ -109,11 +109,11 @@ describe("remote Control UI handle", () => {
       signal: new AbortController().signal,
       headers: [
         ["authorization", "Basic cHJvb2Y6cHJvb2Y="],
-        ["x-o-gateway-authorization", "Bearer synthetic-resource"],
+        ["x-aurotrone-gateway-authorization", "Bearer synthetic-resource"],
       ],
     });
     expect(response.status).toBe(204);
-    expect(response.headers.get("X-O-Gateway-Authorization-Accepted")).toBe("v1");
+    expect(response.headers.get("X-Aurotrone-Gateway-Authorization-Accepted")).toBe("v1");
     expect(response.headers.has("X-Unrelated-Upstream-Header")).toBe(false);
   });
 
@@ -283,7 +283,7 @@ describe("remote Control UI handle", () => {
         ["host", "localhost"],
         ["x-forwarded-for", "127.0.0.1"],
         ["tailscale-user-login", "owner@example.test"],
-        ["x-o-scopes", "operator.admin"],
+        ["x-aurotrone-scopes", "operator.admin"],
         ["authorization", "Bearer synthetic-device"],
         ["origin", "null"],
       ],
@@ -294,7 +294,7 @@ describe("remote Control UI handle", () => {
       authorization: "Bearer synthetic-device",
       origin: "null",
     });
-    for (const name of ["x-forwarded-for", "tailscale-user-login", "x-o-scopes"]) {
+    for (const name of ["x-forwarded-for", "tailscale-user-login", "x-aurotrone-scopes"]) {
       expect(headers).not.toHaveProperty(name);
     }
   });

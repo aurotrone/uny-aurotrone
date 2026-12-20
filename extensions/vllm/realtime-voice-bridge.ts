@@ -2,17 +2,17 @@ import {
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
   type RealtimeVoiceBridge,
   type RealtimeVoiceBridgeCreateRequest,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import {
   canonicalizeBase64,
   createStreamingPcmResampler,
   mulawToPcm,
   RealtimeVoiceSessionLifecycle,
   RealtimeVoiceWebSocketTransport,
-} from "o/plugin-sdk/realtime-voice-provider";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { VLLM_REALTIME_CONVERSATION_DEFAULTS } from "./model-profiles/realtime-conversation.generated.js";
 
 const LABEL = "vLLM-Omni duplex";

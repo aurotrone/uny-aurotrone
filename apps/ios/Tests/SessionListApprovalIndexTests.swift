@@ -1,11 +1,11 @@
-import OChatUI
+import AurotroneChatUI
 import XCTest
 @testable import Aurotrone
 
 @MainActor
 final class SessionListApprovalIndexTests: XCTestCase {
     func testHeaderCoverageReusesFirstMatchesWithoutDroppingLaterRequests() {
-        let row = OChatSessionEntry(key: "notes", updatedAt: 1, label: "Notes")
+        let row = AurotroneChatSessionEntry(key: "notes", updatedAt: 1, label: "Notes")
         let noKey = Self.headerRequest("unscoped", key: nil)
         let first = Self.headerRequest("first", key: "agent:research:notes")
         let later = Self.headerRequest("later", key: "notes")
@@ -14,7 +14,7 @@ final class SessionListApprovalIndexTests: XCTestCase {
         let covered = [noKey, first, later]
         let section = SessionListGrouping.sections([row], knownCategories: [], needsApproval: { _ in true }).first
 
-        func resolve(_ requests: [OChatAttentionRequest], agent: String)
+        func resolve(_ requests: [AurotroneChatAttentionRequest], agent: String)
             -> SessionListApprovalIndex.Snapshot
         {
             index.resolve(
@@ -35,8 +35,8 @@ final class SessionListApprovalIndexTests: XCTestCase {
     }
 
     func testHeaderCoverageUsesActualSectionIncludingCollapsedDescendants() throws {
-        let root = OChatSessionEntry(key: "parent", updatedAt: 1, label: "Parent")
-        var child = OChatSessionEntry(key: "child", updatedAt: 2, label: "Child")
+        let root = AurotroneChatSessionEntry(key: "parent", updatedAt: 1, label: "Parent")
+        var child = AurotroneChatSessionEntry(key: "child", updatedAt: 2, label: "Child")
         child.parentSessionKey = root.key
         let sessions = [root, child]
         let request = Self.headerRequest("child-request", key: "agent:research:child")
@@ -62,15 +62,15 @@ final class SessionListApprovalIndexTests: XCTestCase {
     }
 
     private static func headerRequest(_ id: String, key: String?, agent: String = "research")
-        -> OChatAttentionRequest
+        -> AurotroneChatAttentionRequest
     {
-        OChatAttentionRequest(
+        AurotroneChatAttentionRequest(
             id: id, kind: .approval, sessionKey: key, agentID: agent,
             createdAtMs: 0, expiresAtMs: 1, preview: id)
     }
 
     func testHeaderCoverageFollowsMainAliasAndTargetAgentChanges() {
-        var row = OChatSessionEntry(key: "main", updatedAt: 1, label: "Home")
+        var row = AurotroneChatSessionEntry(key: "main", updatedAt: 1, label: "Home")
         let requests = [
             Self.headerRequest("home", key: "agent:research:home"),
             Self.headerRequest("alias", key: "main"),
@@ -109,8 +109,8 @@ final class SessionListApprovalIndexTests: XCTestCase {
     }
 
     func testApprovalIndexFollowsSelectedAgent() {
-        let row = OChatSessionEntry(key: "notes", updatedAt: 1, label: "Notes")
-        let request = OChatAttentionRequest(
+        let row = AurotroneChatSessionEntry(key: "notes", updatedAt: 1, label: "Notes")
+        let request = AurotroneChatAttentionRequest(
             id: "review",
             kind: .approval,
             sessionKey: "agent:research:notes",
@@ -119,7 +119,7 @@ final class SessionListApprovalIndexTests: XCTestCase {
             expiresAtMs: 1,
             preview: "Review notes")
         let index = SessionListApprovalIndex()
-        func match(_ agent: String) -> OChatAttentionRequest? {
+        func match(_ agent: String) -> AurotroneChatAttentionRequest? {
             index.resolve(
                 [request],
                 sessions: [row],

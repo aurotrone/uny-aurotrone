@@ -4,9 +4,9 @@ import { normalizeNullableString as toOptionalTrimmedString } from "@aurotrone/n
 import { readProviderJsonResponse } from "../agents/provider-http-errors.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import {
-  parsePackageOSchemaVersions,
-  type OSchemaVersions,
-} from "../state/o-schema-versions.js";
+  parsePackageAurotroneSchemaVersions,
+  type AurotroneSchemaVersions,
+} from "../state/aurotrone-schema-versions.js";
 import { buildTimeoutAbortSignal } from "../utils/fetch-timeout.js";
 import { cancelUnreadResponseBody } from "./http-body.js";
 import { tryReadJson } from "./json-files.js";
@@ -15,7 +15,7 @@ import { UPDATE_NETWORK_TIMEOUT_MS } from "./update-network-budget.js";
 type NpmPackageTargetStatus = {
   version: string | null;
   nodeEngine: string | null;
-  schemaVersions?: OSchemaVersions;
+  schemaVersions?: AurotroneSchemaVersions;
   unpackedSize?: number;
   error?: string;
   versionMissing?: boolean;
@@ -32,7 +32,7 @@ export async function readInstalledPackageTarget(root: string, options?: { maxBy
   return {
     version,
     nodeEngine: toOptionalTrimmedString(asNullableRecord(manifest?.engines)?.node),
-    schemaVersions: parsePackageOSchemaVersions(manifest),
+    schemaVersions: parsePackageAurotroneSchemaVersions(manifest),
   };
 }
 
@@ -73,11 +73,11 @@ function parseNpmPackageTargetMetadata(
   const nodeEngine =
     toOptionalTrimmedString(rec["engines.node"]) ??
     (engines ? toOptionalTrimmedString((engines as Record<string, unknown>).node) : null);
-  const schemaVersions = parsePackageOSchemaVersions({
+  const schemaVersions = parsePackageAurotroneSchemaVersions({
     name: packageName,
     version: rec.version,
-    aurotrone: Object.hasOwn(rec, "o.schemaVersions")
-      ? { schemaVersions: rec["o.schemaVersions"] }
+    aurotrone: Object.hasOwn(rec, "aurotrone.schemaVersions")
+      ? { schemaVersions: rec["aurotrone.schemaVersions"] }
       : rec.aurotrone,
   });
   const unpackedSize = readUnpackedSize(
@@ -187,7 +187,7 @@ export async function fetchNpmPackageTargetStatus(params: {
         aurotrone?: { schemaVersions?: unknown };
         dist?: { unpackedSize?: unknown };
       }>(params);
-      const schemaVersions = parsePackageOSchemaVersions({
+      const schemaVersions = parsePackageAurotroneSchemaVersions({
         ...json,
         name: params.packageName ?? PUBLIC_NPM_PACKAGE_NAME,
       });
@@ -200,7 +200,7 @@ export async function fetchNpmPackageTargetStatus(params: {
       };
     }
     const runCommand = params.runCommand ?? runCommandWithTimeout;
-    const spec = params.spec?.trim() || `o@${params.target.trim() || "latest"}`;
+    const spec = params.spec?.trim() || `aurotrone@${params.target.trim() || "latest"}`;
     const res = await runCommand(
       [
         params.command ?? "npm",
@@ -208,7 +208,7 @@ export async function fetchNpmPackageTargetStatus(params: {
         spec,
         "version",
         "engines.node",
-        "o.schemaVersions",
+        "aurotrone.schemaVersions",
         "dist.unpackedSize",
         "--json",
         "--global",
@@ -229,7 +229,7 @@ export async function fetchNpmPackageTargetStatus(params: {
     }
     return parseNpmPackageTargetMetadata(
       res.stdout,
-      spec === "aurotrone" || /^o@[^:/]+$/.test(spec) ? "aurotrone" : "",
+      spec === "aurotrone" || /^aurotrone@[^:/]+$/.test(spec) ? "aurotrone" : "",
     );
   } catch (err) {
     return {

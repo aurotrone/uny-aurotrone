@@ -1,12 +1,12 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { resolveSkillWorkshopToolConstructionBlock } from "./tool-availability.js";
 
 const SKILL_WORKSHOP_TOOL_NAME = "skill_workshop";
 
 export type ExplainToolAvailability = (
   params: Parameters<PluginRuntime["agent"]["explainToolAvailability"]>[0] & {
-    config: OConfig;
+    config: AurotroneConfig;
   },
 ) => ReturnType<PluginRuntime["agent"]["explainToolAvailability"]>;
 
@@ -20,7 +20,7 @@ type SkillWorkshopToolPolicyDiagnostic = {
 
 function explainSkillWorkshopAvailability(
   explainToolAvailability: ExplainToolAvailability,
-  config: OConfig,
+  config: AurotroneConfig,
   agentId?: string,
 ) {
   return explainToolAvailability({
@@ -32,7 +32,7 @@ function explainSkillWorkshopAvailability(
 
 export async function isSkillWorkshopDeniedForAgent(
   explainToolAvailability: ExplainToolAvailability,
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): Promise<boolean> {
   const [tool] = (await explainSkillWorkshopAvailability(explainToolAvailability, config, agentId))
@@ -42,7 +42,7 @@ export async function isSkillWorkshopDeniedForAgent(
 
 export async function detectSkillWorkshopToolPolicyDiagnostic(params: {
   explainToolAvailability: ExplainToolAvailability;
-  config: OConfig;
+  config: AurotroneConfig;
   workshopEnabled: boolean;
   agentId?: string;
 }): Promise<SkillWorkshopToolPolicyDiagnostic | null> {

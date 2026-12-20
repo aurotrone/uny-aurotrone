@@ -25,7 +25,7 @@ function createState(request: (method: string, params?: unknown) => Promise<unkn
 
 function storeIdentity(deviceId = "00") {
   localStorage.setItem(
-    "o-device-identity-v1",
+    "aurotrone-device-identity-v1",
     JSON.stringify({ version: 1, deviceId, publicKey: "AA", privateKey: "AA", createdAtMs: 1 }),
   );
 }
@@ -49,7 +49,7 @@ const grant = {
 function seedTokenStore(tokens: unknown) {
   const key = Array.from({ length: localStorage.length }, (_, index) =>
     localStorage.key(index),
-  ).find((candidate) => candidate?.startsWith("o.device.auth.v1:"));
+  ).find((candidate) => candidate?.startsWith("aurotrone.device.auth.v1:"));
   if (!key) {
     throw new Error("missing device-auth test storage key");
   }
@@ -114,7 +114,7 @@ it.each([
   { name: "missing device id", raw: JSON.stringify({ version: 1 }) },
 ])("returns no stored identity for $name without creating one", ({ raw }) => {
   if (raw !== null) {
-    localStorage.setItem("o-device-identity-v1", raw);
+    localStorage.setItem("aurotrone-device-identity-v1", raw);
   }
   const before = localStorage.length;
   expect(peekStoredDeviceIdentityId()).toBeNull();

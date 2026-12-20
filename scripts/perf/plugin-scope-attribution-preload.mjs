@@ -6,7 +6,7 @@ import { isMainThread } from "node:worker_threads";
 import { findBundledModuleRegion } from "../lib/bundled-module-regions.mjs";
 
 if (isMainThread) {
-  const key = Symbol.for("o.benchmark.pluginScope");
+  const key = Symbol.for("aurotrone.benchmark.pluginScope");
   const rows = new Map();
   const installed = new Map();
   const expected = ["plugin", "gateway", "workRuns", "workTracks"];
@@ -125,7 +125,7 @@ if (isMainThread) {
       }
       const { start, end } = bounds;
       let measured = source.slice(start, end);
-      const census = 'globalThis[Symbol.for("o.benchmark.pluginScope")]';
+      const census = 'globalThis[Symbol.for("aurotrone.benchmark.pluginScope")]';
       function replace(name, declaration, replacement) {
         const index = measured.indexOf(declaration);
         if (index < 0 || measured.includes(declaration, index + declaration.length)) {

@@ -1,6 +1,6 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.BuildConfig
+import ai.aurotrone.app.BuildConfig
 import android.Manifest
 import android.content.pm.PackageManager
 import android.database.ContentObserver

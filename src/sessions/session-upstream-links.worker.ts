@@ -1,7 +1,7 @@
 import { requestSessionEntryCurrentAdmission } from "../config/sessions/session-entry-current-admission.worker.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,

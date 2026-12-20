@@ -14,8 +14,8 @@ import { writeSessionEntry } from "../src/config/sessions/session-accessor.sqlit
 import { replaceTranscriptEvents } from "../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { waitForSessionTranscriptProjection } from "../src/config/sessions/session-transcript-reconcile.js";
 import { readLatestSessionUsageFromTranscriptAsync } from "../src/gateway/session-transcript-usage.js";
-import { runOAgentWriteTransaction } from "../src/state/o-agent-db.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 const messages = Number(process.argv[2] ?? 10_000);
 const sessions = Number(process.argv[3] ?? 2_000);
@@ -92,7 +92,7 @@ async function measure(name: string, run: () => Promise<unknown>) {
   }
 }
 
-await withOTestState({ label: "agent-database-holds" }, async (state) => {
+await withAurotroneTestState({ label: "agent-database-holds" }, async (state) => {
   const scope = {
     agentId: "main",
     sessionId: "large-transcript",
@@ -104,7 +104,7 @@ await withOTestState({ label: "agent-database-holds" }, async (state) => {
     updatedAt: 1,
   });
   const databasePath = resolveSessionTranscriptDatabasePath(scope);
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       for (let index = 0; index < sessions; index++) {
         writeSessionEntry(database, `agent:main:unrelated-${index}`, {

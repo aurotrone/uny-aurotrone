@@ -2,12 +2,12 @@ import type { WebClient } from "@slack/web-api";
 import type {
   ChannelMessageActionContext,
   ChannelThreadingToolContext,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { SlackReplyDeliveryMessage } from "./reply-blocks.js";
 
 export type SlackActionClientOpts = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   accountId?: string;
   token?: string;
   teamId?: string;

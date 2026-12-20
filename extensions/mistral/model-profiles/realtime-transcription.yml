@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/0380cc466c52382d8df7428d33f652b3ff9ea6e2/extensions/mistral/realtime-transcription-provider-factory.ts
       revision: 0380cc466c52382d8df7428d33f652b3ff9ea6e2
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [mistral]
   classes: ["aurotrone:mistral-realtime-transcription"]

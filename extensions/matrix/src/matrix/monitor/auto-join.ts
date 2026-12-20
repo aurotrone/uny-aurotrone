@@ -1,5 +1,5 @@
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { normalizeStringifiedEntries } from "o/plugin-sdk/string-coerce-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { normalizeStringifiedEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { MatrixConfig } from "../../types.js";
 import type { MatrixClient } from "../sdk.js";

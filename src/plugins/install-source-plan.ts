@@ -15,7 +15,7 @@ import { findBundledPluginSource, type BundledPluginSource } from "./bundled-sou
 import { isBundledPluginInsideDevSourceRoot } from "./dev-source-root.js";
 import { parseGitPluginSpec } from "./git-source-spec.js";
 import {
-  resolveOTrustedNpmPackageInstall,
+  resolveAurotroneTrustedNpmPackageInstall,
   type NonAuroHubInstallSourceClass,
 } from "./install-provenance.js";
 import {
@@ -232,7 +232,7 @@ export function resolvePluginInstallSourcePlan(params: {
   if (explicitNpm === null) {
     return planAuroHub(parseDefaultAuroHubPluginSpec(params.raw));
   }
-  const trusted = resolveOTrustedNpmPackageInstall(explicitNpm);
+  const trusted = resolveAurotroneTrustedNpmPackageInstall(explicitNpm);
   return sourcePlan(
     {
       source: "npm",
@@ -434,7 +434,7 @@ export function resolveManagedPluginInstallRequest(
       };
     }
     case "npm": {
-      const trusted = resolveOTrustedNpmPackageInstall(request.spec);
+      const trusted = resolveAurotroneTrustedNpmPackageInstall(request.spec);
       if (trusted && request.expectedPluginId && trusted.pluginId !== request.expectedPluginId) {
         throw new ManagedPluginLifecycleError(
           "Requested plugin identity differs from the official npm identity.",

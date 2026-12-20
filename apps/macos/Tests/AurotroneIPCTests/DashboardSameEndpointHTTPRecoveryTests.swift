@@ -4,7 +4,7 @@ import Foundation
 import Testing
 import WebKit
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor

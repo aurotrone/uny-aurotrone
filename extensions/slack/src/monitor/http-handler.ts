@@ -4,8 +4,8 @@ import {
   beginWebhookRequestPipelineOrReject,
   createWebhookInFlightLimiter,
   readWebhookBodyOrReject,
-} from "o/plugin-sdk/webhook-request-guards";
-import { registerPluginHttpRoute } from "o/plugin-sdk/webhook-targets";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
+import { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-targets";
 
 const SLACK_WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;
 const SLACK_WEBHOOK_BODY_TIMEOUT_MS = 30_000;

@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 import WebKit
 @testable import Aurotrone
@@ -165,7 +165,7 @@ struct DashboardWindowOwnershipTests {
                 token: "before",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -235,7 +235,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -290,7 +290,7 @@ struct DashboardWindowOwnershipTests {
                 token: "before",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -341,7 +341,7 @@ struct DashboardWindowOwnershipTests {
                 token: "before",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             reusingWindow: originalWindow,
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
@@ -384,7 +384,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             reusingWindow: originalWindow,
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
@@ -440,7 +440,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -498,7 +498,7 @@ struct DashboardWindowOwnershipTests {
                 token: "initial",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()
@@ -535,8 +535,8 @@ struct DashboardWindowOwnershipTests {
         let server = try await DashboardHTTPFixture.start()
         defer { server.stop() }
         let url = server.url("/#token=before")
-        let originalAutosaveName = "ODashboardWindow-Test-\(UUID().uuidString)"
-        let targetAutosaveName = "ODashboardWindow-Test-\(UUID().uuidString)"
+        let originalAutosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
+        let targetAutosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
         defer {
             NSWindow.removeFrame(usingName: originalAutosaveName)
             NSWindow.removeFrame(usingName: targetAutosaveName)
@@ -687,7 +687,7 @@ struct DashboardWindowOwnershipTests {
         try await self.expectPresentationProbe(from: probes.stream)
 
         let autosaveName = try #require(controller.window?.frameAutosaveName)
-        #expect(autosaveName.hasPrefix("ODashboardWindow-Test-"))
+        #expect(autosaveName.hasPrefix("AurotroneDashboardWindow-Test-"))
         #expect(controller.webView.configuration.websiteDataStore === dataStore)
         #expect(!controller.webView.configuration.websiteDataStore.isPersistent)
         try controller.nativeBrowser.open(tabId: "mac-first", url: server.url("/reader/first"), sessionKey: "")

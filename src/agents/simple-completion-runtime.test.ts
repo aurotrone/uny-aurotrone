@@ -1,7 +1,7 @@
 import { createApiRegistry } from "@aurotrone/ai";
 import { assignTransportErrorDetails } from "@aurotrone/ai/transports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../secrets/sentinel.js";
 import { OAuthRefreshFailureError } from "./auth-profiles/oauth-refresh-failure.js";
@@ -128,7 +128,7 @@ beforeEach(() => {
   const modelRegistry = ModelRegistry.inMemory(authStorage);
   preparedModelRuntime = {
     ...createEmptyPreparedModelRuntimeFixture({
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       config: {},
       metadataSnapshot: createPluginMetadataSnapshotFixture(),
       createStores: () => ({ authStorage, modelRegistry }),
@@ -235,7 +235,7 @@ describe("prepareSimpleCompletionModel", () => {
       cfg: {},
       provider: "anthropic",
       modelId: "claude-opus-4-6",
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       profileId: "anthropic:p2",
       bindAuthOwner: true,
     });
@@ -408,7 +408,7 @@ describe("prepareSimpleCompletionModel", () => {
       cfg: undefined,
       provider: "amazon-bedrock-mantle",
       modelId: "anthropic.claude-opus-4-7",
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
     });
 
     expect(hoisted.prepareProviderRuntimeAuthMock.mock.calls[0]?.[0]).toMatchObject({
@@ -458,7 +458,7 @@ describe("acquireSimpleCompletionModelForAgent", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const modelResolver = createOpenAIRouteModelResolver({
       api: "openai-chatgpt-responses",
       baseUrl: "https://chatgpt.com/backend-api/codex",
@@ -530,7 +530,7 @@ describe("acquireSimpleCompletionModelForAgent", () => {
           ...(!mixed && { "openai:expired": { ...oauth, expires: Date.now() - 60_000 } }),
         },
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { model: "openai/gpt-5.5" } },
         ...(!mixed && !pinned
           ? { auth: { order: { openai: ["openai:expired", "openai:ready"] } } }
@@ -606,7 +606,7 @@ describe("acquireSimpleCompletionModelForAgent", () => {
         },
       },
       agents: { defaults: { model: "openai/gpt-5.5" } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const modelResolver = createOpenAIRouteModelResolver({
       api: "openai-responses",
       baseUrl: "https://relay.example/v1",
@@ -657,7 +657,7 @@ describe("acquired simple completion profile failover", () => {
         "openai:p2": { type: "api_key", provider: "openai", key: "fixture-p2" },
       },
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { model: "openai/gpt-5.5" } },
       auth: { order: { openai: ["openai:p1", "openai:p2"] } },
     };

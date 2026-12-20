@@ -1,14 +1,14 @@
 import process from "node:process";
-import { resolveAcpSessionAvailability } from "o/plugin-sdk/acp-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveNodeHostExecutable } from "o/plugin-sdk/node-host";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { resolveAcpSessionAvailability } from "aurotrone/plugin-sdk/acp-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createSessionCatalogFamily,
   type SessionCatalogSession,
-} from "o/plugin-sdk/session-catalog";
-import { createAcpSessionCatalogAdoption } from "o/plugin-sdk/session-catalog-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { createAcpSessionCatalogAdoption } from "aurotrone/plugin-sdk/session-catalog-runtime";
 import {
   PI_LOCAL_SESSION_HOST_ID,
   PI_SESSIONS_LIST_COMMAND,
@@ -43,12 +43,12 @@ export async function requireLocalPiSession(threadId: string): Promise<SessionCa
   return session;
 }
 
-function currentPiCatalogConfig(api: OPluginApi): OConfig {
-  return api.runtime.config.current() as OConfig;
+function currentPiCatalogConfig(api: AurotronePluginApi): AurotroneConfig {
+  return api.runtime.config.current() as AurotroneConfig;
 }
 
 function resolvePiContinuationAvailability(
-  api: OPluginApi,
+  api: AurotronePluginApi,
 ): { available: true } | { available: false; message: string } {
   const availability = resolveAcpSessionAvailability({
     config: currentPiCatalogConfig(api),
@@ -81,7 +81,7 @@ export {
   readLocalPiTranscriptPage as readPiSession,
 } from "./pi-session-catalog.js";
 
-export function createPiSessionCatalogRuntime(api: OPluginApi) {
+export function createPiSessionCatalogRuntime(api: AurotronePluginApi) {
   const adoption = createAcpSessionCatalogAdoption({
     api,
     config: () => currentPiCatalogConfig(api),

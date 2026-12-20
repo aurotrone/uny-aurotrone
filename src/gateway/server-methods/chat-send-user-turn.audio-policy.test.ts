@@ -7,7 +7,7 @@ import {
 } from "../../../packages/gateway-protocol/src/client-info.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { buildInboundMediaNoteProjection } from "../../auto-reply/media-note.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type {
   MediaUnderstandingAttachmentsConfig,
   MediaUnderstandingScopeConfig,
@@ -82,7 +82,7 @@ describe("chat.send voice transcription policy boundary", () => {
         omission: "none",
       });
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: false },
       agents: { defaults: { workspace: dir } },
       tools: {

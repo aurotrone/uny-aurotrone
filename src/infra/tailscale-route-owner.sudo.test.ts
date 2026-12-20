@@ -19,7 +19,7 @@ afterEach(() => vi.unstubAllEnvs());
 it.runIf(process.platform !== "win32")(
   "stops its sudo-backed foreground process before readiness despite unprivileged EPERM",
   async ({ signal }) => {
-    const directory = tempDirs.make("o-tailscale-privileged-");
+    const directory = tempDirs.make("aurotrone-tailscale-privileged-");
     const fixture = fileURLToPath(
       new URL("../../test/fixtures/tailscale-privileged-fixture.mjs", import.meta.url),
     );

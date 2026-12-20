@@ -29,7 +29,7 @@ export interface SqlConnection {
   close(): void;
 }
 
-const postgresConnectionBrand = Symbol.for("o.postgres-sync-connection");
+const postgresConnectionBrand = Symbol.for("aurotrone.postgres-sync-connection");
 
 export type PostgresTransactionOptions = {
   withCommit?: (commit: () => void) => void;

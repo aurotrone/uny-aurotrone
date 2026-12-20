@@ -1,7 +1,7 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.ChatFastMode
-import ai.o.app.chat.ChatThinkingLevelOption
+import ai.aurotrone.app.chat.ChatFastMode
+import ai.aurotrone.app.chat.ChatThinkingLevelOption
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

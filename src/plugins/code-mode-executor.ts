@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { CodeModeExecutor } from "../agents/code-mode-executor-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig } from "./config-state.js";
 import {
   hasManifestContractValue,
@@ -13,7 +13,7 @@ import { resolvePluginRootPublicSurfaceLocation } from "./public-surface-runtime
 
 export function resolvePluginCodeModeExecutor(
   executorId: CodeModeExecutor["id"],
-  config?: OConfig,
+  config?: AurotroneConfig,
   options?: { portableWorker?: boolean },
 ): CodeModeExecutor {
   const snapshot = loadManifestMetadataSnapshot({ config });

@@ -17,7 +17,7 @@ import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-p
 import { defaultRuntime } from "../../runtime.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import { registerUpdateCli } from "../update-cli.js";
 import * as postCore from "./update-command-post-core.js";
@@ -46,7 +46,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["finalize", "repair", "resume", "resume-unowned", "resume-write-failure"])(
   "completes %s with an operator-managed warning and preserves earlier failure evidence",
   async (command) => {
-    await withOTestState({ label: `load-path-${command}` }, async (state) => {
+    await withAurotroneTestState({ label: `load-path-${command}` }, async (state) => {
       controls.root = state.root;
       await writeFixtureJson(state.path("package.json"), { name: "aurotrone", version: "2026.9.4" });
       await fs.mkdir(state.path("dist"));
@@ -65,7 +65,7 @@ it.each(["finalize", "repair", "resume", "resume-unowned", "resume-write-failure
           version: "1.0.0",
           aurotrone: { extensions: ["./index.js"] },
         });
-        await state.writeJson(`${directory}/o.plugin.json`, {
+        await state.writeJson(`${directory}/aurotrone.plugin.json`, {
           id: pluginId,
           configSchema: { type: "object" },
         });

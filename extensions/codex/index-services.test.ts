@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/core";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { useCodexWorkerProvisioningFixture } from "./src/node-app-server-command.test-support.js";
@@ -10,8 +10,8 @@ const provisionWorker = useCodexWorkerProvisioningFixture();
 
 function registerServices(pluginConfig: Record<string, unknown>) {
   const registerService = vi.fn();
-  const registerAgentHarness = vi.fn<OPluginApi["registerAgentHarness"]>();
-  const config: OConfig = {
+  const registerAgentHarness = vi.fn<AurotronePluginApi["registerAgentHarness"]>();
+  const config: AurotroneConfig = {
     agents: { entries: { main: {} } },
     plugins: { entries: { codex: { enabled: true, config: pluginConfig } } },
   };

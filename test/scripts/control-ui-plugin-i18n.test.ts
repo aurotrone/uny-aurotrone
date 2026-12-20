@@ -23,7 +23,7 @@ function createPluginFixture(
     browserDir?: string;
   } = {},
 ) {
-  const root = tempDirs.make("o-plugin-i18n-");
+  const root = tempDirs.make("aurotrone-plugin-i18n-");
   const pluginRoot = path.join(root, "extensions", "example");
   const browserDir = options.browserDir ?? "browser";
   const browserRoot = path.join(pluginRoot, browserDir);
@@ -31,7 +31,7 @@ function createPluginFixture(
   fs.mkdirSync(localesRoot, { recursive: true });
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
   fs.writeFileSync(
-    path.join(pluginRoot, "o.plugin.json"),
+    path.join(pluginRoot, "aurotrone.plugin.json"),
     JSON.stringify({ id: "example" }),
   );
   fs.writeFileSync(

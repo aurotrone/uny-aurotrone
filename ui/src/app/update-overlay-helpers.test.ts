@@ -81,7 +81,7 @@ describe("update schedule hydration", () => {
           status: "behind",
           currentSha: "a".repeat(40),
           upstreamSha: "b".repeat(40),
-          repositoryUrl: "https://github.com/example/o",
+          repositoryUrl: "https://github.com/example/aurotrone",
           commitAtMs: 1_000,
           installedAtMs: 2_000,
           commitsBehind: 3,
@@ -109,7 +109,7 @@ describe("update schedule hydration", () => {
       currentSha: "a".repeat(40),
       upstreamRef: "origin/main",
       upstreamSha: "b".repeat(40),
-      repositoryUrl: "https://github.com/example/o",
+      repositoryUrl: "https://github.com/example/aurotrone",
       commitsBehind: 3,
       commits: [
         { sha: "b0b0b0b", subject: "Improve update scheduling" },
@@ -210,7 +210,7 @@ describe("update status localization", () => {
     });
     expect(resolveUpdateStatusBanner({ status: "error", reason: "build-failed" })).toMatchObject({
       tone: "danger",
-      text: expect.stringContaining("Couldn’t update O. Couldn’t build the update"),
+      text: expect.stringContaining("Couldn’t update Aurotrone. Couldn’t build the update"),
     });
   });
 
@@ -231,7 +231,7 @@ describe("update status localization", () => {
     expect(resolveUpdateStatusBanner({ status: "error", reason })).toEqual({
       tone: "danger",
       details: reason,
-      text: `Couldn’t update O. ${guidance}`,
+      text: `Couldn’t update Aurotrone. ${guidance}`,
     });
   });
 
@@ -305,7 +305,7 @@ describe("update status localization", () => {
     {
       reason: "not-git-install",
       key: "notGitInstall",
-      guidance: "Use the original install method to update O.",
+      guidance: "Use the original install method to update Aurotrone.",
     },
     {
       reason: "managed-service-handoff-unavailable",
@@ -338,7 +338,7 @@ describe("update status localization", () => {
     ).toMatchObject({
       tone: "danger",
       text: expect.stringContaining(
-        "Couldn’t update O. Git reported changes after the build.",
+        "Couldn’t update Aurotrone. Git reported changes after the build.",
       ),
     });
   });
@@ -347,7 +347,7 @@ describe("update status localization", () => {
     expect(resolveUpdateStatusBanner({ status: "error", reason: "ui-build-failed" })).toEqual({
       tone: "danger",
       details: "ui-build-failed",
-      text: "Couldn’t update O. Aurotrone couldn’t rebuild the Control UI. Fix the build error before trying the update again.",
+      text: "Couldn’t update Aurotrone. Aurotrone couldn’t rebuild the Control UI. Fix the build error before trying the update again.",
     });
   });
 
@@ -356,12 +356,12 @@ describe("update status localization", () => {
       kind: "update",
       status: "error",
       ts: 123,
-      stats: { mode: "unknown", reason: "not-o-root", steps: [] },
+      stats: { mode: "unknown", reason: "not-aurotrone-root", steps: [] },
     });
 
     expect(projected?.banner?.tone).toBe("danger");
     expect(projected?.banner?.text).toContain(
-      "Couldn’t update O. Ask the maintainer to locate Aurotrone on the Gateway host.",
+      "Couldn’t update Aurotrone. Ask the maintainer to locate Aurotrone on the Gateway host.",
     );
   });
 
@@ -388,7 +388,7 @@ describe("update status localization", () => {
     ).toEqual({
       tone: "danger",
       details: `deps-install-failed\n[install]\nENOSPC: no space left on device, write ${"x".repeat(140)}`,
-      text: `Couldn’t update O. Couldn’t install dependencies. Fix the install error and retry. If Ask Aurotrone is unavailable, run \`aurotrone triage\` on the computer running Aurotrone to open a local coding agent for diagnosis and repair. Diagnose the cause before retrying.`,
+      text: `Couldn’t update Aurotrone. Couldn’t install dependencies. Fix the install error and retry. If Ask Aurotrone is unavailable, run \`aurotrone triage\` on the computer running Aurotrone to open a local coding agent for diagnosis and repair. Diagnose the cause before retrying.`,
     });
   });
 
@@ -430,7 +430,7 @@ describe("update status localization", () => {
       expect(resolveUpdateStatusBanner({ status: "error", reason })).toEqual({
         tone: "danger",
         details: reason,
-        text: `Couldn’t update O. Open Step details to review the recorded update output.`,
+        text: `Couldn’t update Aurotrone. Open Step details to review the recorded update output.`,
       });
       expect(translate).toHaveBeenCalledWith("updates.failureReasons.default", undefined);
     },

@@ -90,7 +90,7 @@ it.each(["allowed", "senderless", "read-only", "disable", "remove"] as const)(
           return { payloads: [{ text: "Listed automations" }], meta: { agentMeta: {} } };
         },
         {
-          includeOTools: true,
+          includeAurotroneTools: true,
           abortSignal: params.abortSignal,
           ...(senderIsOwner === false
             ? { senderIsOwner, trigger: params.trigger, jobId: params.jobId }

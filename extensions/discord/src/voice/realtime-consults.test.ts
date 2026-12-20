@@ -1,12 +1,12 @@
 import type { PassThrough } from "node:stream";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
 function consultEvent(id: string, question: string) {
   return {
     itemId: `item-${id}`,
     callId: `call-${id}`,
-    name: "o_agent_consult",
+    name: "aurotrone_agent_consult",
     args: { question },
   };
 }
@@ -522,7 +522,7 @@ defineDiscordVoiceTests(
           {
             itemId: "control-result",
             callId: "control-result",
-            name: "o_agent_control",
+            name: "aurotrone_agent_control",
             args: { text: "cancel that", mode: "cancel" },
           },
           realtimeSessionMock,
@@ -562,8 +562,8 @@ defineDiscordVoiceTests(
 
       expect(bridgeParams?.autoRespondToAudio).toBe(true);
       expect(bridgeParams?.interruptResponseOnInputAudio).toBe(false);
-      expect(bridgeParams?.instructions).toContain("o_agent_consult");
-      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("o_agent_consult");
+      expect(bridgeParams?.instructions).toContain("aurotrone_agent_consult");
+      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("aurotrone_agent_consult");
 
       void bridgeParams?.onToolCall?.(consultEvent("1", "check my Discord"), realtimeSessionMock);
       await vi.waitFor(() =>
@@ -599,7 +599,7 @@ defineDiscordVoiceTests(
         resolveRealtimeVoiceAgentContextInstructionsMock.mockResolvedValue(
           files
             ? "Agent context: shared voice agent context."
-            : "Agent context: shared voice agent context.\n\nO realtime voice profile context:\n\n### IDENTITY.md\nName: Wilfred",
+            : "Agent context: shared voice agent context.\n\nAurotrone realtime voice profile context:\n\n### IDENTITY.md\nName: Wilfred",
         );
         const config = {
           voice: {
@@ -630,7 +630,7 @@ defineDiscordVoiceTests(
           expect(bridgeParams?.instructions).toContain("Aurotrone realtime voice profile context");
           expect(bridgeParams?.instructions).toContain("Name: Wilfred");
         }
-        expect(bridgeParams?.instructions).toContain("Call o_agent_consult");
+        expect(bridgeParams?.instructions).toContain("Call aurotrone_agent_consult");
       },
     );
 

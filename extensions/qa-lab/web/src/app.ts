@@ -1,5 +1,5 @@
-import { formatErrorMessage as formatSharedErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { QaBusStateSnapshot } from "o/plugin-sdk/qa-channel-protocol";
+import { formatErrorMessage as formatSharedErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { QaBusStateSnapshot } from "aurotrone/plugin-sdk/qa-channel-protocol";
 import { defaultQaModelForMode, isQaFastModeEnabled } from "../../model-selection.js";
 import { deleteCaptureData } from "./capture-actions.js";
 import { normalizeCaptureSavedView, normalizeCaptureSavedViews } from "./capture-saved-view.js";

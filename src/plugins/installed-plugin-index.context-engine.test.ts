@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("installed plugin index context engine ownership", () => {
   it("projects engine ownership from manifests without importing runtime code", () => {
     const fixture = createColdPluginFixture({
-      rootDir: tempDirs.make("o-installed-plugin-index-engine-"),
+      rootDir: tempDirs.make("aurotrone-installed-plugin-index-engine-"),
       pluginId: "vendor-plugin",
       manifest: {
         kind: "context-engine",

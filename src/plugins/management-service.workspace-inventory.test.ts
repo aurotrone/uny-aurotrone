@@ -3,12 +3,12 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveConfigWidePluginMetadataSnapshot as resolveMetadata } from "../config/io.plugin-metadata.js";
 import type { ConfigReplaceInput } from "../config/mutate.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { setGatewayPluginMetadataSnapshot as setMetadata } from "./current-plugin-metadata-snapshot.js";
 import { getGatewayPluginMetadataSnapshot as currentMetadata } from "./current-plugin-metadata-state.js";
@@ -55,8 +55,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   cleanupTrackedTempDirs(roots);
   vi.unstubAllEnvs();
 });
@@ -84,7 +84,7 @@ function workspace(
   return { root, pluginRoot, configPath, fixture };
 }
 
-function pluginConfig(pluginRoot: string, pluginId: string, enabled: boolean): OConfig {
+function pluginConfig(pluginRoot: string, pluginId: string, enabled: boolean): AurotroneConfig {
   return { plugins: { load: { paths: [pluginRoot] }, entries: { [pluginId]: { enabled } } } };
 }
 
@@ -93,17 +93,17 @@ const pathInstall = (pluginRoot: string) => ({
   sourcePath: pluginRoot,
   installPath: pluginRoot,
 });
-const inventory = async (config: OConfig) => (await listManagedPlugins({ config })).plugins;
+const inventory = async (config: AurotroneConfig) => (await listManagedPlugins({ config })).plugins;
 const listedPlugin = (id: string, fields = {}) => expect.objectContaining({ id, ...fields });
 
 async function persistIndex(
-  config: OConfig,
+  config: AurotroneConfig,
   installRecords: NonNullable<Parameters<typeof loadIndex>[0]>["installRecords"],
 ) {
   await writeIndex(loadIndex({ config, env: process.env, installRecords }));
 }
 
-async function useRealConfigFile(configPath: string, config: OConfig) {
+async function useRealConfigFile(configPath: string, config: AurotroneConfig) {
   const raw = JSON.stringify(config);
   fs.writeFileSync(configPath, raw);
   const actual = await vi.importActual<typeof import("../config/config.js")>("../config/config.js");
@@ -112,7 +112,7 @@ async function useRealConfigFile(configPath: string, config: OConfig) {
   return { raw, actual };
 }
 
-function publishMetadata(config: OConfig) {
+function publishMetadata(config: AurotroneConfig) {
   const boot = resolveMetadata({
     config,
     env: process.env,
@@ -145,7 +145,7 @@ function coldFixture(
 
 function mockConfigFile(
   configPath: string,
-  initial: OConfig,
+  initial: AurotroneConfig,
   options: { error?: Error; receipt?: boolean } = {},
 ) {
   let current = initial;
@@ -183,12 +183,12 @@ it("refreshes foreign install facts and requires live authority before publishin
   } = workspace("external-candidate", { capabilities: true });
   const loadPath = path.join(root, "configured-plugins");
   mkdirSafeDir(loadPath);
-  const config: OConfig = { plugins: { load: { paths: [loadPath] } } };
+  const config: AurotroneConfig = { plugins: { load: { paths: [loadPath] } } };
   await writeIndex(loadIndex({ config, env: process.env, candidates: [], installRecords: {} }));
   const boot = publishMetadata(config);
   expect(await inventory(config)).not.toContainEqual(listedPlugin(id));
 
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     db.prepare(
       "UPDATE config_machine_state SET value_json = json_set(value_json, '$.index.installRecords', json(?)) WHERE state_key = 'plugins.installedIndex'",
     ).run(JSON.stringify({ [id]: pathInstall(pluginRoot) }));
@@ -240,12 +240,12 @@ it("removes an npm-pack plugin from management inventory without replacing Gatew
     configPath,
     fixture: { pluginId: id },
   } = workspace("tgz-visible", { installed: true, capabilities: true });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { entries: { [id]: { enabled: true } } },
   };
   const installRecord = {
     source: "npm",
-    spec: "@example/o-cold-control-plane@1.0.0",
+    spec: "@example/aurotrone-cold-control-plane@1.0.0",
     sourcePath: path.join(root, `${id}.tgz`),
     installPath: pluginRoot,
     artifactKind: "npm-pack",
@@ -277,7 +277,7 @@ it("toggles a listed secondary-workspace plugin without a system owner", async (
   const pluginRoot = path.join(secondaryWorkspace, ".aurotrone", "extensions", "workspace-memory");
   const { pluginId: id } = coldFixture(pluginRoot, "workspace-memory", { kind: "memory" });
   isolateWorkspace(root);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: {
@@ -324,7 +324,7 @@ it("preserves env references across management capability consent", async () => 
   const { pluginRoot, configPath, fixture } = workspace("consent-env");
   fs.writeFileSync(fixture.runtimeSource, 'module.exports = { id: "consent-env", register() {} };');
   vi.stubEnv("AUROTRONE_TEST_CONSENT_PREFIX", "before-consent");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     messages: { responsePrefix: "${AUROTRONE_TEST_CONSENT_PREFIX}" },
     ...pluginConfig(pluginRoot, fixture.pluginId, false),
   };
@@ -363,7 +363,7 @@ it.each(["config-write", "none"] as const)(
     const stateDir = path.join(root, "state");
     const configPath = path.join(stateDir, "aurotrone.json");
     isolateWorkspace(root);
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     await writeIndex(loadIndex({ config, candidates: [], installRecords: {} }));
     const boot = resolveMetadata({ config, allowCurrent: false });
     setMetadata(boot, { config });

@@ -43,8 +43,8 @@ function renderEvidence(outputDir: string, evidenceDir: string, ...args: string[
 }
 
 function evidenceFixture(options: Partial<Parameters<typeof writeQaEvidence>[0]> = {}) {
-  const outputDir = tempDirs.make("o-maturity-output-");
-  const evidenceDir = tempDirs.make("o-maturity-evidence-");
+  const outputDir = tempDirs.make("aurotrone-maturity-output-");
+  const evidenceDir = tempDirs.make("aurotrone-maturity-evidence-");
   writeQaEvidence({
     dir: evidenceDir,
     entries: [{ id: "same-label", status: "pass" }],
@@ -158,7 +158,7 @@ function writeQaEvidence(params: {
     path.join(params.dir, "qa-evidence.json"),
     `${JSON.stringify(
       {
-        kind: "o.qa.evidence-summary",
+        kind: "aurotrone.qa.evidence-summary",
         schemaVersion: 2,
         generatedAt: params.generatedAt ?? "2026-06-23T00:00:00.000Z",
         evidenceMode: "full",
@@ -258,8 +258,8 @@ function expectedMaturityScorePercent(): number {
 
 describe("maturity docs renderer CLI", () => {
   it("accounts for unresolved root instances separately from slim evidence rows", () => {
-    const evidenceDir = tempDirs.make("o-maturity-unresolved-");
-    const outputDir = tempDirs.make("o-maturity-unresolved-docs-");
+    const evidenceDir = tempDirs.make("aurotrone-maturity-unresolved-");
+    const outputDir = tempDirs.make("aurotrone-maturity-unresolved-docs-");
     writeQaEvidence({
       dir: evidenceDir,
       entries: [{ id: "same-label", status: "pass" }],
@@ -318,8 +318,8 @@ describe("maturity docs renderer CLI", () => {
   it.each(["pass", "ownerless"] as const)(
     "excludes contained unresolved instances while preserving %s row accounting",
     (status) => {
-      const evidenceDir = tempDirs.make("o-maturity-contained-");
-      const outputDir = tempDirs.make("o-maturity-contained-docs-");
+      const evidenceDir = tempDirs.make("aurotrone-maturity-contained-");
+      const outputDir = tempDirs.make("aurotrone-maturity-contained-docs-");
       writeQaEvidence({
         dir: evidenceDir,
         entries: [{ id: "same-label", status: "pass" }],
@@ -436,7 +436,7 @@ describe("maturity docs renderer CLI", () => {
     expect(fs.readFileSync(evidencePath, "utf8")).toBe(raw);
   });
   it("rejects unresolved taxonomy routes and anchors while accepting published mirrors", () => {
-    const fixtureDir = tempDirs.make("o-maturity-docs-links-");
+    const fixtureDir = tempDirs.make("aurotrone-maturity-docs-links-");
     const docsRoot = path.join(fixtureDir, "docs");
     const taxonomyPath = path.join(fixtureDir, "taxonomy.yaml");
     const scoresPath = path.join(fixtureDir, "scores.yaml");
@@ -583,7 +583,7 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("checks taxonomy drift without regenerating the evidence-backed scorecard", () => {
-    const dir = tempDirs.make("o-taxonomy-only-");
+    const dir = tempDirs.make("aurotrone-taxonomy-only-");
     const args = ["--output-dir", dir];
     const taxonomy = path.join(dir, "maturity/taxonomy.md");
     const scorecard = path.join(dir, "maturity/scorecard.md");
@@ -600,8 +600,8 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("rejects mismatched historical identity before mutating strict output", () => {
-    const outputDir = tempDirs.make("o-maturity-identity-output-");
-    const evidenceDir = tempDirs.make("o-maturity-identity-evidence-");
+    const outputDir = tempDirs.make("aurotrone-maturity-identity-output-");
+    const evidenceDir = tempDirs.make("aurotrone-maturity-identity-evidence-");
     const staticAssetsDir = path.join(outputDir, "assets");
     fs.mkdirSync(staticAssetsDir);
     fs.writeFileSync(path.join(staticAssetsDir, "taxonomy.yaml"), "preserved\n");
@@ -634,8 +634,8 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("keeps historical category counts but leaves current coverage unscored", () => {
-    const outputDir = tempDirs.make("o-maturity-identity-output-");
-    const evidenceDir = tempDirs.make("o-maturity-identity-evidence-");
+    const outputDir = tempDirs.make("aurotrone-maturity-identity-output-");
+    const evidenceDir = tempDirs.make("aurotrone-maturity-identity-evidence-");
     writeQaEvidence({
       dir: evidenceDir,
       entries: [{ id: "historical-pass", status: "pass" }],
@@ -680,8 +680,8 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("marks same-category historical evidence mismatched after capability meaning changes", () => {
-    const outputDir = tempDirs.make("o-maturity-identity-output-");
-    const evidenceDir = tempDirs.make("o-maturity-identity-evidence-");
+    const outputDir = tempDirs.make("aurotrone-maturity-identity-output-");
+    const evidenceDir = tempDirs.make("aurotrone-maturity-identity-evidence-");
     writeQaEvidence({
       dir: evidenceDir,
       entries: [{ id: "previous-pass", status: "pass" }],
@@ -704,8 +704,8 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("selects matching release coverage before newer mismatched all evidence", () => {
-    const outputDir = tempDirs.make("o-maturity-identity-output-");
-    const evidenceDir = tempDirs.make("o-maturity-identity-evidence-");
+    const outputDir = tempDirs.make("aurotrone-maturity-identity-output-");
+    const evidenceDir = tempDirs.make("aurotrone-maturity-identity-evidence-");
     writeQaEvidence({
       dir: path.join(evidenceDir, "release"),
       profile: "release",
@@ -740,8 +740,8 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("uses the same all-before-release selection for gap reporting without changing scores", () => {
-    const outputDir = tempDirs.make("o-maturity-gap-output-");
-    const evidenceDir = tempDirs.make("o-maturity-gap-evidence-");
+    const outputDir = tempDirs.make("aurotrone-maturity-gap-output-");
+    const evidenceDir = tempDirs.make("aurotrone-maturity-gap-evidence-");
     for (const profile of ["all", "release"]) {
       writeQaEvidence({
         dir: path.join(evidenceDir, profile),
@@ -769,8 +769,8 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("renders markdown summaries whose surface links resolve to taxonomy anchors", () => {
-    const outputDir = tempDirs.make("o-maturity-docs-output-");
-    const evidenceDir = tempDirs.make("o-maturity-docs-evidence-");
+    const outputDir = tempDirs.make("aurotrone-maturity-docs-output-");
+    const evidenceDir = tempDirs.make("aurotrone-maturity-docs-evidence-");
     writeQaEvidence({
       dir: evidenceDir,
       entries: [
@@ -840,7 +840,7 @@ describe("maturity docs renderer CLI", () => {
   });
 
   it("renders mismatched decision history without changing strict validation or current judgments", () => {
-    const dir = tempDirs.make("o-maturity-decisions-");
+    const dir = tempDirs.make("aurotrone-maturity-decisions-");
     const taxonomyPath = path.join(dir, "taxonomy.yaml");
     const scoresPath = path.join(dir, "scores.yaml");
     const evidenceDir = path.join(dir, "evidence");

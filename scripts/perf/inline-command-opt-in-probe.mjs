@@ -308,7 +308,7 @@ export function installInlineCommandOptInProbe() {
         ? ".chat-tool-row__cmd"
         : ".chat-activity-group__summary, .chat-tool-row";
       const mounted = document
-        .querySelector('o-chat-pane[aria-hidden="false"]')
+        .querySelector('aurotrone-chat-pane[aria-hidden="false"]')
         ?.querySelector(selector);
       const acceptedSeq = state.activityEventSeqById.get(`tool:${identity}`);
       if (!entry || entry.resultReceived || !published || !mounted || !(acceptedSeq >= start.seq)) {

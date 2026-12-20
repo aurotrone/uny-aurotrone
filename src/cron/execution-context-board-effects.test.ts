@@ -7,9 +7,9 @@ import { boardStore } from "../gateway/board-store.js";
 import { createBoardHarness } from "../gateway/server-methods/board.test-support.js";
 import type { RespondFn } from "../gateway/server-methods/types.js";
 
-vi.mock("../agents/o-plugin-tools.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../agents/o-plugin-tools.js")>()),
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("../agents/aurotrone-plugin-tools.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../agents/aurotrone-plugin-tools.js")>()),
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 const dispatch = vi.hoisted(() => ({
   call: undefined as
@@ -25,7 +25,7 @@ vi.mock("../agents/tools/in-process-gateway.js", async (importOriginal) => ({
   ) => dispatch.call!(method, params, options?.sessionMutationCommitGuard),
 }));
 
-const { createOTools } = await import("../agents/o-tools.js");
+const { createAurotroneTools } = await import("../agents/aurotrone-tools.js");
 const { PARENT_KEY, RUN_KEY, scheduledTestJob, seedScheduledSessions, prepareScheduledTestRun } =
   await import("./execution-context-run.test-support.js");
 const { readScheduledToolTargets } = await import("./execution-context-registry.js");
@@ -85,7 +85,7 @@ async function admitChildRun() {
     toolsAllow: TOOLS,
   });
   const admitted = await admission.preparedRunAdmission.admit("embedded");
-  const tools = createOTools({
+  const tools = createAurotroneTools({
     agentSessionKey: "agent:main:cron:job-1",
     runSessionKey: RUN_KEY,
     gatewayCallerScheduled: true,
@@ -138,7 +138,7 @@ it("authors the parent's board while the parent conversation is current", async 
 
 it("keeps the run session's board for a run admitted without a context", async () => {
   const store = useBoard();
-  const dashboard = createOTools({
+  const dashboard = createAurotroneTools({
     agentSessionKey: "agent:main:cron:job-1",
     runSessionKey: RUN_KEY,
     gatewayCallerScheduled: true,

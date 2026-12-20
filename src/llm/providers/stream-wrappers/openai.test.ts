@@ -1,6 +1,6 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Model } from "o/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const logger = vi.hoisted(() => ({ debug: vi.fn(), info: vi.fn() }));
@@ -31,8 +31,8 @@ function createPayloadCapture(opts?: {
   const payloads: Array<Record<string, unknown>> = [];
   const observedOptions: Array<
     NonNullable<Parameters<StreamFn>[2]> & {
-      oCodeModeToolSurface?: boolean;
-      oCodeModeAllowedHostedToolTypes?: Set<string>;
+      aurotroneCodeModeToolSurface?: boolean;
+      aurotroneCodeModeAllowedHostedToolTypes?: Set<string>;
     }
   > = [];
   const baseStreamFn: StreamFn = (model, context, options) => {
@@ -194,7 +194,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
     });
 
     expect(payloads[0]?.tools).toEqual([...functionTools("exec", "wait"), { type: "web_search" }]);
-    expect(observedOptions.at(-1)?.oCodeModeAllowedHostedToolTypes).toEqual(
+    expect(observedOptions.at(-1)?.aurotroneCodeModeAllowedHostedToolTypes).toEqual(
       new Set(["web_search"]),
     );
     expect(logger.info).toHaveBeenCalledOnce();
@@ -301,8 +301,8 @@ describe("createCodexNativeWebSearchWrapper", () => {
       ],
     });
     expect(
-      (observedOptions as { oCodeModeAllowedHostedToolTypes?: Set<string> } | undefined)
-        ?.oCodeModeAllowedHostedToolTypes,
+      (observedOptions as { aurotroneCodeModeAllowedHostedToolTypes?: Set<string> } | undefined)
+        ?.aurotroneCodeModeAllowedHostedToolTypes,
     ).toEqual(new Set(["web_search"]));
   });
 
@@ -321,7 +321,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
     void wrapped(codexModel, codeModeContext(), {});
 
     expect(payloads[0]?.tools).toEqual(functionTools("exec", "wait"));
-    expect(observedOptions.at(-1)?.oCodeModeAllowedHostedToolTypes).toEqual(new Set());
+    expect(observedOptions.at(-1)?.aurotroneCodeModeAllowedHostedToolTypes).toEqual(new Set());
   });
 
   it("does not enable code-mode transport enforcement when config is on but controls are inactive", () => {
@@ -336,7 +336,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
 
     run(wrapped);
 
-    expect(observedOptions[0]?.oCodeModeToolSurface).toBeUndefined();
+    expect(observedOptions[0]?.aurotroneCodeModeToolSurface).toBeUndefined();
     expect(payloads[0]).toEqual({ model: "gpt-5.5" });
   });
 
@@ -361,7 +361,7 @@ describe("createCodexNativeWebSearchWrapper", () => {
 
     run(wrapped, gatewayModel, codeModeContext("sessions_yield", "structured_output"));
 
-    expect(observedOptions[0]?.oCodeModeToolSurface).toBe(true);
+    expect(observedOptions[0]?.aurotroneCodeModeToolSurface).toBe(true);
     expect(payloads[0]?.tools).toEqual(
       functionTools("exec", "wait", "sessions_yield", "structured_output"),
     );

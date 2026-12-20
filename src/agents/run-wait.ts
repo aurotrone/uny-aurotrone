@@ -25,9 +25,9 @@ import {
 import { normalizeBlockedLivenessWaitStatus } from "../shared/agent-liveness.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import {
-  isOMessageToolMirrorAssistantMessage,
-  isTranscriptOnlyOAssistantMessage,
-} from "../shared/transcript-only-o-assistant.js";
+  isAurotroneMessageToolMirrorAssistantMessage,
+  isTranscriptOnlyAurotroneAssistantMessage,
+} from "../shared/transcript-only-aurotrone-assistant.js";
 import { sleep } from "../utils/sleep.js";
 import { buildAgentRunTerminalOutcomeFromWaitResult } from "./agent-run-terminal-outcome.js";
 import { normalizeAgentRunTerminalReceipt } from "./agent-run-terminal-receipt.js";
@@ -99,8 +99,8 @@ function normalizePendingRunIds(runIds: Iterable<string>): Set<string> {
 
 function isAssistantReplyTranscriptArtifact(message: unknown): boolean {
   return (
-    isTranscriptOnlyOAssistantMessage(message) ||
-    isOMessageToolMirrorAssistantMessage(message) ||
+    isTranscriptOnlyAurotroneAssistantMessage(message) ||
+    isAurotroneMessageToolMirrorAssistantMessage(message) ||
     (isRecord(message) &&
       isRecord(message.provenance) &&
       (message.provenance.kind === "inter_session" ||
@@ -108,8 +108,8 @@ function isAssistantReplyTranscriptArtifact(message: unknown): boolean {
   );
 }
 
-function readOMessageMeta(message: unknown): Record<string, unknown> | undefined {
-  const meta = isRecord(message) ? message["__o"] : undefined;
+function readAurotroneMessageMeta(message: unknown): Record<string, unknown> | undefined {
+  const meta = isRecord(message) ? message["__aurotrone"] : undefined;
   return isRecord(meta) ? meta : undefined;
 }
 
@@ -132,7 +132,7 @@ export async function readLatestAssistantReply(params: {
     if (isAssistantReplyTranscriptArtifact(message)) {
       continue;
     }
-    const meta = readOMessageMeta(message);
+    const meta = readAurotroneMessageMeta(message);
     if (params.runId !== undefined && meta?.runId !== params.runId) {
       continue;
     }
@@ -150,7 +150,7 @@ export async function readLatestAssistantReply(params: {
       method: "chat.message.get",
       params: { sessionKey: params.sessionKey, ...agentParams, messageId: meta.id },
     }).catch(() => undefined);
-    return full?.ok === true && readOMessageMeta(full.message)?.truncated !== true
+    return full?.ok === true && readAurotroneMessageMeta(full.message)?.truncated !== true
       ? extractStoredAssistantText(full.message)
       : undefined;
   }

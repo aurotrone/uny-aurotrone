@@ -8,22 +8,22 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { createOStateSchemaEnsurer } from "../state/o-state-feature-schema-ensure.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
 import { createAuditRetentionPruner } from "./audit-retention-cache.js";
 
 type ExecutionDecisionDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "execution_decision_facts" | "execution_identity_contexts"
 >;
-type ExecutionDecisionRow = Selectable<OStateKyselyDatabase["execution_decision_facts"]>;
+type ExecutionDecisionRow = Selectable<AurotroneStateKyselyDatabase["execution_decision_facts"]>;
 type ExecutionDecisionMetadataRow = Omit<ExecutionDecisionRow, "receipt_json"> & {
   payload_bytes: number;
   bounded_receipt_json: string | null;
@@ -47,7 +47,7 @@ const EXECUTION_DECISION_FACT_SUMMARY_MAX_ROWS = 128;
 const EXECUTION_DECISION_SELECTOR_PREFIX = "decision-fact:";
 const EXECUTION_DECISION_CURSOR_RETAINED_ERROR = "execution decision cursor is no longer retained";
 
-const ensureExecutionDecisionFactSchema = createOStateSchemaEnsurer({
+const ensureExecutionDecisionFactSchema = createAurotroneStateSchemaEnsurer({
   table: "execution_decision_facts",
   indexes: [
     "execution_decision_facts_cursor_id_idx",
@@ -58,7 +58,7 @@ const ensureExecutionDecisionFactSchema = createOStateSchemaEnsurer({
   operationLabel: "audit.execution-decision.schema.ensure",
 });
 
-type ExecutionDecisionFactOptions = OStateDatabaseOptions & {
+type ExecutionDecisionFactOptions = AurotroneStateDatabaseOptions & {
   now?: number;
   limits?: { maxRows: number; pruneBatchRows: number };
 };
@@ -250,7 +250,7 @@ export function pruneExecutionDecisionFactsAfterBatchInDatabase(
 export function recordExecutionDecisionFactInDatabase(
   receipt: unknown,
   options: ExecutionDecisionFactOptions & {
-    database: OStateDatabase;
+    database: AurotroneStateDatabase;
     deferPrune?: boolean;
   },
 ): "inserted" | "existing" {
@@ -260,7 +260,7 @@ export function recordExecutionDecisionFactInDatabase(
   if (receipt.source.owner === "operator_approvals") {
     throw new Error("operator approvals must be read from their owner-native table");
   }
-  const opened = openOStateDatabase(options);
+  const opened = openAurotroneStateDatabase(options);
   if (!hasExactExecutionContext(opened.db, receipt)) {
     throw new Error("execution decision fact requires an exact retained execution context");
   }
@@ -271,7 +271,7 @@ export function recordExecutionDecisionFactInDatabase(
   }
   ensureExecutionDecisionFactSchema(options);
   decisionFactRetentionPruner.prepare(opened.db);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const kysely = decisionDb(db);
       const existing = executeSqliteQueryTakeFirstSync(
@@ -581,14 +581,14 @@ export function pageExecutionDecisionFactsForContextInDatabase(
 
 export function pruneExpiredExecutionDecisionFactsInDatabase(params: {
   now?: number;
-  database: OStateDatabaseOptions & { database: OStateDatabase };
+  database: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase };
 }): number {
   const databaseOptions = params.database;
-  const database = openOStateDatabase(databaseOptions);
+  const database = openAurotroneStateDatabase(databaseOptions);
   if (!tableExists(database.db, "execution_decision_facts")) {
     return 0;
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       decisionFactRetentionPruner.invalidate(db);
       return Number(

@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -21,21 +21,21 @@ vi.mock("../infra/sqlite-snapshot-source.js", async (importOriginal) => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 it.each([true, false])(
   "keeps invalid-config errors and cleanup warnings (json=%s)",
   async (json) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         prefix: "doctor-lint-cleanup-",
         env: { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1" },
       },
       async (state) => {
         await state.writeConfig({ gateway: { mode: "fixture-invalid-mode" } });
-        openOStateDatabase({ env: state.env });
-        await closeOStateDatabaseAsync();
+        openAurotroneStateDatabase({ env: state.env });
+        await closeAurotroneStateDatabaseAsync();
         const runtime = createTestRuntime();
         const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
         const tty = createCliTtyMock([process.stdout]);

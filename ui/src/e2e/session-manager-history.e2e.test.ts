@@ -116,10 +116,10 @@ suite.define(() =>
       await researchRow.waitFor({ state: "visible", timeout: 10_000 });
       await ui.button(researchRow, "Open session menu", false).click();
       await support.activateSelfRemovingControl(
-        ui.menuItem(page.locator("o-session-menu"), "Archive session", false),
+        ui.menuItem(page.locator("aurotrone-session-menu"), "Archive session", false),
       );
       const toast = page
-        .locator("o-toast-host .app-toast")
+        .locator("aurotrone-toast-host .app-toast")
         .filter({ hasText: "Session archived" });
       await toast.waitFor({ state: "visible", timeout: 10_000 });
       await ui.visible(ui.button(toast, "Undo", false));

@@ -6,9 +6,9 @@ import {
   parseAgentSessionKey,
 } from "../../routing/session-key.js";
 import {
-  isIncognitoOAgentSqlitePath,
+  isIncognitoAurotroneAgentSqlitePath,
   resolveExplicitIncognitoAgentSqliteTarget,
-} from "../../state/o-agent-db.paths.js";
+} from "../../state/aurotrone-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import type { SessionEntryReadScope } from "./session-accessor.types.js";
@@ -86,7 +86,7 @@ export function isNativeSessionEntryRead(
   return Boolean(
     isIncognitoSessionKey(scope.sessionKey) ||
     (storePath &&
-      isIncognitoOAgentSqlitePath(storePath, {
+      isIncognitoAurotroneAgentSqlitePath(storePath, {
         agentId: agentId ?? scope.defaultAgentId ?? LEGACY_IMPLICIT_AGENT_ID,
         env: scope.env,
       })),

@@ -11,9 +11,9 @@ import { ManagedWorktreeService, SNAPSHOT_RETENTION_MS } from "../../agents/work
 import { waitForRetiredCheckoutCleanup } from "../../agents/worktrees/service.test-support.js";
 import * as processExec from "../../process/exec.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import {
   cleanupWorkerWorkspaceResultRef,
   deleteStagedWorkerWorkspaceResult,
@@ -28,15 +28,15 @@ import {
 const tempDirs = createTempDirTracker();
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
 async function repository() {
-  const root = await fs.realpath(tempDirs.make("o-workspace-ref-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-workspace-ref-"));
   await requireGit(root, ["init", "--quiet", "-b", "main"]);
   await requireGit(root, [
     "-c",
@@ -156,7 +156,7 @@ it("shares ref serialization and deferred retention between snapshots and result
   expect(await refStates(stagedResultRef, cleanupRef)).toEqual([true, false]);
   await moveStagedWorkerWorkspaceResultToCleanup({ root: linked, stagedResultRef });
   await deleteWorkerWorkspaceResultCleanupRefs({ root: linked });
-  expect(await requireGit(root, ["for-each-ref", "--format=%(refname)", "refs/o/"])).toBe(
+  expect(await requireGit(root, ["for-each-ref", "--format=%(refname)", "refs/aurotrone/"])).toBe(
     "",
   );
 });
@@ -166,7 +166,7 @@ it.each([false, true])(
   async (bare) => {
     let root = await repository();
     if (bare) {
-      const bareRoot = path.join(tempDirs.make("o-workspace-bare-ref-"), "repo.git");
+      const bareRoot = path.join(tempDirs.make("aurotrone-workspace-bare-ref-"), "repo.git");
       await requireGit(root, ["clone", "--bare", "--no-hardlinks", "--", root, bareRoot]);
       root = await fs.realpath(bareRoot);
     }

@@ -8,7 +8,7 @@ import { resolveDatabaseEngineSelection } from "../infra/database-engine/config.
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { sanitizeHostExecEnv, setGatewayCredentialEnvKeys } from "../infra/host-env-security.js";
 import { closePostgresPool } from "../infra/postgres-sync/pool.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { installGatewayDatabaseEngine } from "./server-database-engine.js";
 
 const connection = "postgresql://localhost/private-database-fixture";
@@ -32,7 +32,7 @@ describe("Gateway database credentials in child environments", () => {
   it.each(["AUROTRONE_DATABASE_DSN", "CUSTOM_STORE_CONNECTION"])(
     "withholds the configured %s source from inherited exec and sandbox environments",
     async (key) => {
-      await withOTestState({ scenario: "minimal", env: { [key]: connection } }, async () => {
+      await withAurotroneTestState({ scenario: "minimal", env: { [key]: connection } }, async () => {
         const selected = await resolveDatabaseEngineSelection(config(key));
         await installGatewayDatabaseEngine(undefined, selected);
         const inherited = { PATH: "/synthetic/bin", [key]: connection, SAFE: "ordinary" };
@@ -53,7 +53,7 @@ describe("Gateway database credentials in child environments", () => {
   );
 
   it("retains the env source after configuration substitution", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", env: { CUSTOM_STORE_CONNECTION: connection } },
       async (state) => {
         await state.writeConfig({
@@ -82,7 +82,7 @@ describe("Gateway database credentials in child environments", () => {
   });
 
   it("keeps the installed source protected when another credential source cannot replace it", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const first = await resolveDatabaseEngineSelection(config("FIRST_CONNECTION"), {
         FIRST_CONNECTION: connection,
       });
@@ -98,7 +98,7 @@ describe("Gateway database credentials in child environments", () => {
   });
 
   it("does not retain an old database source in a new SQLite-only process selection", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const selected = await resolveDatabaseEngineSelection(config("CUSTOM_STORE_CONNECTION"), {
         CUSTOM_STORE_CONNECTION: connection,
       });

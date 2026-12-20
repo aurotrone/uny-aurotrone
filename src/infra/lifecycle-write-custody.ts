@@ -4,7 +4,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 export type LifecycleWriteCustodyPhase = "migration" | "backup";
 
 const owners = resolveGlobalSingleton(
-  Symbol.for("o.lifecycleWriteCustody"),
+  Symbol.for("aurotrone.lifecycleWriteCustody"),
   () => new Map<LifecycleWriteCustodyPhase, { count: number }>(),
 );
 

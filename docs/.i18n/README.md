@@ -4,30 +4,30 @@ This folder stores translation config for the source docs repo.
 
 Generated locale trees and live translation memory now live in the publish repo:
 
-- repo: `o/docs`
-- local checkout: `~/path/to/o-docs`
+- repo: `aurotrone/docs`
+- local checkout: `~/path/to/aurotrone-docs`
 
 ## Source of truth
 
-- Aurotrone English docs are authored in `o/o` under `docs/`.
-- AuroHub English docs are authored in `o/aurohub` under `docs/` and mirrored into the publish repo's `docs/aurohub/` tree. Do not keep competing AuroHub pages in `o/o`; O-specific integration guidance stays in the owning Aurotrone docs.
+- Aurotrone English docs are authored in `aurotrone/aurotrone` under `docs/`.
+- AuroHub English docs are authored in `aurotrone/aurohub` under `docs/` and mirrored into the publish repo's `docs/aurohub/` tree. Do not keep competing AuroHub pages in `aurotrone/aurotrone`; Aurotrone-specific integration guidance stays in the owning Aurotrone docs.
 - The source repo no longer keeps committed generated locale trees such as `docs/zh-CN/**`, `docs/zh-TW/**`, `docs/ja-JP/**`, `docs/es/**`, `docs/pt-BR/**`, `docs/ko/**`, `docs/de/**`, `docs/fr/**`, `docs/hi/**`, `docs/ar/**`, `docs/it/**`, `docs/vi/**`, `docs/nl/**`, `docs/fa/**`, `docs/ru/**`, `docs/tr/**`, `docs/uk/**`, `docs/id/**`, `docs/pl/**`, or `docs/th/**`.
 
 ## End-to-end flow
 
-Edit English docs in `o/o` and push to `main`. The sync, translation, and publish sequence is documented in [translation-workflow.md](translation-workflow.md). Keep that file as the single description of the pipeline.
+Edit English docs in `aurotrone/aurotrone` and push to `main`. The sync, translation, and publish sequence is documented in [translation-workflow.md](translation-workflow.md). Keep that file as the single description of the pipeline.
 
 ## Why the split exists
 
 - Keep generated locale output out of the main product repo.
-- Assemble English sources and generated translations for the custom website owned by `o/docs`.
+- Assemble English sources and generated translations for the custom website owned by `aurotrone/docs`.
 
 ## Locale visibility
 
 - Control UI supports `en`, `zh-CN`, `zh-TW`, `pt-BR`, `de`, `es`, `ja-JP`, `ko`, `fr`, `hi`, `ar`, `it`, `vi`, `nl`, `fa`, `ru`, `tr`, `uk`, `id`, `pl`, `th`, and `sv`.
-- Docs translation workflows generate the same non-English locale set in `o/docs`, including Swedish (`sv`) once its first translation refresh completes.
+- Docs translation workflows generate the same non-English locale set in `aurotrone/docs`, including Swedish (`sv`) once its first translation refresh completes.
 - The custom docs website supports the generated locale set, including Thai (`th`) and Persian (`fa`).
-- Do not treat locale visibility in generated `docs/docs.json` as proof that translation artifacts exist. Verify each generated locale folder and its translation memory in `o/docs`.
+- Do not treat locale visibility in generated `docs/docs.json` as proof that translation artifacts exist. Verify each generated locale folder and its translation memory in `aurotrone/docs`.
 
 ## Files in this folder
 
@@ -80,7 +80,7 @@ that is absent, so the fallback is visible in the sync log.
 
 `cloneEnglishLanguageNav` in `scripts/docs-sync-publish.mjs` drops the `AuroHub`
 tab before it prefixes locale routes. Every locale sidebar therefore omits that
-tab and its pages. AuroHub English docs are authored in `o/aurohub` and
+tab and its pages. AuroHub English docs are authored in `aurotrone/aurohub` and
 are copied into the publish tree at publish time (`--aurohub-repo`), so most of
 them have no file in this repository and no locale translation to link to.
 
@@ -105,7 +105,7 @@ In this repo, generated locale TM files such as `docs/.i18n/zh-CN.tm.jsonl`, `do
 - Sync metadata is written to `.aurotrone-sync/source.json` in the publish repo.
 - Source repo secret: `AUROTRONE_DOCS_SYNC_TOKEN`
 - Publish repo secret: `AUROTRONE_DOCS_I18N_OPENAI_API_KEY`
-- If locale output looks stale, check the `Translate All` workflow in `o/docs` first.
+- If locale output looks stale, check the `Translate All` workflow in `aurotrone/docs` first.
 
 ### Rejected translation diagnostics
 

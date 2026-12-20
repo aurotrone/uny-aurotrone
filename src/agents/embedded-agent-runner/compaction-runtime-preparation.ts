@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isAbortError } from "../../infra/abort-signal.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
@@ -37,7 +37,7 @@ import {
 import { prepareSharedNativeLoginAuth } from "./run/auth-plan.js";
 
 export function resolveCompactionRuntimeSelection(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider?: string | null;
   modelId?: string | null;
   authProfileId?: string | null;
@@ -129,7 +129,7 @@ export function resolveCompactionRuntimeSelection(params: {
 }
 
 export async function prepareCompactionHarnessAuth(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider: string;
   metadataProvider?: string;
   modelId: string;

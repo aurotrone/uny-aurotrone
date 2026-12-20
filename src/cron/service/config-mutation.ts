@@ -11,7 +11,7 @@ import {
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../../infra/sqlite-worker-operation-settlement.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import type { CronStreamMutationAdmissionFacts } from "../store/runtime-worker.types.js";
 import {
   cronStreamExecApprovalBinding,
@@ -20,7 +20,7 @@ import {
 import type { CronAddOptions } from "./state.js";
 
 export function prepareCronStreamMutationAdmission(params: {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   authority: Pick<CronAddOptions, "execPolicy" | "sessionEntryCurrent" | "streamExecApproval">;
   assertCurrent: () => void;
 }) {
@@ -117,7 +117,7 @@ export function prepareCronStreamMutationAdmission(params: {
 }
 
 export function createCronStandingGrantAdmission(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   check: () => void,
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {

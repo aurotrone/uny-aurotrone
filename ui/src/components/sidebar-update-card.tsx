@@ -614,9 +614,9 @@ export function SidebarUpdateCard(
               <Show
                 when={canUpdate()}
                 fallback={
-                  <o-tooltip open-on-click prop:content={t("updates.adminRequiredTooltip")}>
+                  <aurotrone-tooltip open-on-click prop:content={t("updates.adminRequiredTooltip")}>
                     <UpdateAction />
-                  </o-tooltip>
+                  </aurotrone-tooltip>
                 }
               >
                 <UpdateAction />
@@ -672,7 +672,7 @@ export function SidebarUpdateCard(
   }
 
   return (
-    <o-sidebar-update-card
+    <aurotrone-sidebar-update-card
       ref={(element) => (host = element)}
       style="display: contents"
       class={props.class}
@@ -681,6 +681,6 @@ export function SidebarUpdateCard(
       <Show when={props.compact} fallback={<Card />}>
         <CompactCard />
       </Show>
-    </o-sidebar-update-card>
+    </aurotrone-sidebar-update-card>
   );
 }

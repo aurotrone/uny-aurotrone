@@ -1,6 +1,6 @@
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import { getBootstrapChannelSecrets } from "../channels/plugins/bootstrap-registry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginOrigin } from "../plugins/plugin-origin.types.js";
 import {
   inspectChannelSecretContractApi,
@@ -11,7 +11,7 @@ import type { ResolverContext, SecretDefaults } from "./runtime-shared.js";
 export type ChannelContractInspection = { ambientEnvTriggers: AmbientEnvTriggerPolicy };
 
 export async function collectChannelConfigAssignments(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   defaults: SecretDefaults | undefined;
   context: ResolverContext;
   inspectChannelContracts?: ChannelContractInspection;

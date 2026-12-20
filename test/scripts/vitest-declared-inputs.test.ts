@@ -10,15 +10,21 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 const singleOwnerCases: [string, string][] = [
   ["src/hooks/install.test.ts", "test/fixtures/hooks-install/tar-evil-id.tar"],
-  ["src/config/defaults.ollama-output-cap.test.ts", "extensions/ollama/o.plugin.json"],
+  ["src/config/defaults.ollama-output-cap.test.ts", "extensions/ollama/aurotrone.plugin.json"],
   [
     "src/commands/doctor-historical-imports.process.test.ts",
-    "test/fixtures/sqlite/o-agent-schema-v21.sql",
+    "test/fixtures/sqlite/aurotrone-agent-schema-v21.sql",
   ],
   [
     "src/commands/doctor-historical-imports.process.test.ts",
-    "test/fixtures/sqlite/o-agent-schema-v26.sql",
+    "test/fixtures/sqlite/aurotrone-agent-schema-v26.sql",
   ],
+  ...["test/state-upgrade.e2e.test.ts"].flatMap((owner) =>
+    ["2026.7.1", "2026.9.37"].map((release): [string, string] => [
+      owner,
+      `test/fixtures/state-corpus-populated/${release}/manifest.json`,
+    ]),
+  ),
 ];
 
 it.each([

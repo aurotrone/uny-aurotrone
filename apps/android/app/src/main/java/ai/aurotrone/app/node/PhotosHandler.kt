@@ -1,7 +1,7 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.InvokeResult
-import ai.o.app.hasPhotoReadPermission
+import ai.aurotrone.app.gateway.InvokeResult
+import ai.aurotrone.app.hasPhotoReadPermission
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context

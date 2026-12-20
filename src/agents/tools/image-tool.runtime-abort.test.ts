@@ -43,7 +43,7 @@ function executeAbortImage(
 ) {
   const tool = createRequiredImageTool({
     config: createMinimaxImageConfig(),
-    agentDir: tempDirs.make("o-image-abort-"),
+    agentDir: tempDirs.make("aurotrone-image-abort-"),
   });
   return tool.execute("t1", { prompt: "Describe the images.", paths }, signal);
 }
@@ -117,7 +117,7 @@ describe("image tool run abort", () => {
       );
       const tool = createRequiredImageTool({
         config: cfg,
-        agentDir: tempDirs.make("o-image-abort-"),
+        agentDir: tempDirs.make("aurotrone-image-abort-"),
       });
       const args = {
         paths: ["https://example.test/image.png"],

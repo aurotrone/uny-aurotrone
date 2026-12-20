@@ -6,16 +6,16 @@ import { loadSessionTranscriptEvents as loadTranscriptEvents } from "../../confi
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { recordGatewaySessionRunFailure } from "../../sessions/session-run-error.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { SessionManager } from "./session-manager.js";
 
 it("persists storage worker memory guidance for a native worker OOM", async () => {
-  await withOTestState({ label: "storage-worker-memory" }, async (state) => {
+  await withAurotroneTestState({ label: "storage-worker-memory" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "storage-worker-memory",
       sessionKey: "agent:main:storage-worker-memory",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const nativeOom = Object.assign(
@@ -50,12 +50,12 @@ it("persists storage worker memory guidance for a native worker OOM", async () =
 it.each([{ generation: "new" }, { generation: "existing" }])(
   "keeps a $generation run failure visible without replaying it as user context",
   async ({ generation }) => {
-    await withOTestState({ label: "failure-notice-context" }, async (state) => {
+    await withAurotroneTestState({ label: "failure-notice-context" }, async (state) => {
       const scope = {
         agentId: "main",
         sessionId: "failure-notice-context",
         sessionKey: "agent:main:failure-notice-context",
-        storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
       };
       await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
       const source = await SessionManager.openAsync(scope);

@@ -20,8 +20,8 @@ import {
   closeDatabases,
   execSql,
 } from "./database-preflight-fixtures.test-support.js";
-import * as schemaInspection from "./o-agent-schema-inspection-worker.js";
-import { runOStateWriteTransaction } from "./o-state-db.js";
+import * as schemaInspection from "./aurotrone-agent-schema-inspection-worker.js";
+import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
@@ -90,7 +90,7 @@ it.each([
     const config = agentConfig(["main", "worker"], "main");
     const healthyPath = fleet.agent(agentId === "main" ? "worker" : "main").path;
     const heldPath = fleet.agent(agentId).path;
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db, path: statePath }) =>
         recordLegacyMigrationReceipt(db, {
           sourceKey: "agent-deletion-journal-reconstruction",
@@ -191,7 +191,7 @@ it.each(["historical", "retired shared"] as const)(
     const historyPath = path.join(
       fleet.env.AUROTRONE_STATE_DIR,
       "rollback-drill",
-      "o-agent.sqlite",
+      "aurotrone-agent.sqlite",
     );
     const agentId = kind === "retired shared" ? "retired" : "first";
     if (kind === "retired shared") {
@@ -360,7 +360,7 @@ it("reads newly registered stores without copying admitted state after startup w
     expect(exec.mock.calls.filter(([sql]) => /PRAGMA busy_timeout/iu.test(sql))).toEqual([]);
     exec.mockRestore();
     const statePath = fs.realpathSync.native(
-      path.join(fleet.env.AUROTRONE_STATE_DIR, "state", "o.sqlite"),
+      path.join(fleet.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
     );
     expect(prepare.mock.calls.filter(([pathname]) => pathname === statePath)).toHaveLength(0);
     fleet.expectInspections(1);

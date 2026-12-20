@@ -131,7 +131,7 @@ When durable history or a keyed
 commentary item takes ownership of live text, the Gateway sends an existing
 `replace: true` frame before subsequent append deltas. Terminal result snapshots
 retain their complete result in `message.content`. A buffer-backed terminal can
-also supply the existing `message.oDisplayContent` projection: the same
+also supply the existing `message.aurotroneDisplayContent` projection: the same
 unpersisted tail finalized for display, including an explicitly empty tail and
 any Canvas blocks. The Control UI applies that projection before storing its
 live view; delivery consumers retain the complete content. An outer event
@@ -260,11 +260,11 @@ Without opt-in, these operations return only their final response:
 
 - `agents.avatar.generate`, `ollama.pull.start`, `worktrees.restore`, `projects.add`
   with `gitUrl`, `/download` or `POST /dashboard` on `browser.request` or `browser.dashboard.request`.
-- `o.chat`, `sessions.companion.ask`, `sessions.dispatch`, `sessions.move`,
+- `aurotrone.chat`, `sessions.companion.ask`, `sessions.dispatch`, `sessions.move`,
   `sessions.reclaim`, `sessions.compact` without `maxLines`.
 - `plugins.install`, `skills.install`, `talk.session.close` without discard or disposition.
-- `wizard.next`, `web.login.wait`, `o.setup.activate`, `o.setup.auto`,
-  `o.setup.verify`, `o.setup.welcome.start`, `update.report` with
+- `wizard.next`, `web.login.wait`, `aurotrone.setup.activate`, `aurotrone.setup.auto`,
+  `aurotrone.setup.verify`, `aurotrone.setup.welcome.start`, `update.report` with
   `action: "submit"`.
 - `terminal.upload`, `device.scopes.waitUpgrade`, `exec.approval.waitDecision`,
   `plugin.approval.waitDecision`, `agent.wait` and `question.waitAnswer` for

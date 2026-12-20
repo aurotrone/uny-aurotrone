@@ -12,7 +12,7 @@ import {
   GitHubIdentityError,
   prepareGitHubReadIdentity,
 } from "../../agents/github-tool-identity.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sleepWithAbort } from "../../infra/backoff.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { retryAsync } from "../../infra/retry.js";
@@ -57,7 +57,7 @@ export type RepositorySourceFacts = {
 };
 type AdmissionRequest = {
   namespace: string;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   assertCurrent: () => void;
   signal?: AbortSignal;
   readNativeCredential?: GitHubCredentialReader;

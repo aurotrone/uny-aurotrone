@@ -45,9 +45,9 @@ function makeRequiredToolScenario(tool: string, toolName: string) {
   return makeScenario(`tool-${tool}`, tool, {
     toolName,
     toolCoverage: {
-      bucket: "o-dynamic-integration",
-      expectedLayer: "o-dynamic",
-      capabilityLayer: "o-dynamic-direct",
+      bucket: "aurotrone-dynamic-integration",
+      expectedLayer: "aurotrone-dynamic",
+      capabilityLayer: "aurotrone-dynamic-direct",
       required: true,
     },
   });
@@ -77,8 +77,8 @@ function call(tool: string, resultHash = "r", argsHash = "a") {
 function result(
   scenarioId: string,
   drift: RuntimeParityResult["drift"],
-  oCalls: RuntimeParityResult["cells"][RuntimeId]["toolCalls"],
-  codexCalls = oCalls,
+  aurotroneCalls: RuntimeParityResult["cells"][RuntimeId]["toolCalls"],
+  codexCalls = aurotroneCalls,
   driftDetails?: string,
 ): RuntimeParityResult {
   return {
@@ -86,7 +86,7 @@ function result(
     drift,
     ...(driftDetails ? { driftDetails } : {}),
     cells: {
-      aurotrone: makeCell("aurotrone", { toolCalls: oCalls }),
+      aurotrone: makeCell("aurotrone", { toolCalls: aurotroneCalls }),
       codex: makeCell("codex", { toolCalls: codexCalls }),
     },
   };
@@ -186,9 +186,9 @@ describe("qa tool coverage report", () => {
       makeScenario("tool-searchable-web-search", "web-search", {
         toolName: "web_search",
         toolCoverage: {
-          bucket: "o-dynamic-integration",
-          expectedLayer: "o-dynamic",
-          capabilityLayer: "o-dynamic-searchable",
+          bucket: "aurotrone-dynamic-integration",
+          expectedLayer: "aurotrone-dynamic",
+          capabilityLayer: "aurotrone-dynamic-searchable",
         },
       }),
       result("tool-searchable-web-search", "tool-call-shape", [call("web_search")], []),
@@ -202,7 +202,7 @@ describe("qa tool coverage report", () => {
       searchableDynamicTools: 1,
     });
     expect(report.rows[0]).toMatchObject({
-      capabilityLayer: "o-dynamic-searchable",
+      capabilityLayer: "aurotrone-dynamic-searchable",
       required: false,
       drift: "tool-call-shape",
     });
@@ -218,7 +218,7 @@ describe("qa tool coverage report", () => {
       result(
         "tool-exec",
         "tool-call-shape",
-        [call("exec", "o-ok")],
+        [call("exec", "aurotrone-ok")],
         [call("bash", "codex-ok", "b")],
       ),
     );
@@ -227,7 +227,7 @@ describe("qa tool coverage report", () => {
     expect(report.rows[0]).toMatchObject({
       runtimeToolName: "exec",
       codexRuntimeToolName: "bash",
-      oSuccessfulToolCalls: 1,
+      aurotroneSuccessfulToolCalls: 1,
       codexSuccessfulToolCalls: 1,
     });
   });
@@ -300,7 +300,7 @@ describe("qa tool coverage report", () => {
       makeReport([
         makeScenario("tool-bad-layer", "bad", {
           toolCoverage: {
-            bucket: "o-dynamic-integration",
+            bucket: "aurotrone-dynamic-integration",
             capabilityLayer: "everything-everywhere",
           },
         }),
@@ -318,7 +318,7 @@ describe("qa tool coverage report", () => {
     });
     expect(applyPatchRow?.tracking).toBeUndefined();
     expect(report.rows.find((row) => row.tool === "sessions_spawn")).toMatchObject({
-      capabilityLayer: "o-dynamic-direct",
+      capabilityLayer: "aurotrone-dynamic-direct",
       required: true,
       action: expect.stringContaining("hard gate"),
     });
@@ -330,14 +330,14 @@ describe("qa tool coverage report", () => {
       action: "keep report-only in coding profile",
     });
     expect(report.rows.find((row) => row.tool === "image_generate")).toMatchObject({
-      bucket: "o-dynamic-integration",
-      capabilityLayer: "o-dynamic-searchable",
-      expectedLayer: "o-dynamic",
+      bucket: "aurotrone-dynamic-integration",
+      capabilityLayer: "aurotrone-dynamic-searchable",
+      expectedLayer: "aurotrone-dynamic",
       required: false,
     });
     expect(report.rows.find((row) => row.tool === "web_search")).toMatchObject({
-      bucket: "o-dynamic-integration",
-      capabilityLayer: "o-dynamic-searchable",
+      bucket: "aurotrone-dynamic-integration",
+      capabilityLayer: "aurotrone-dynamic-searchable",
       required: true,
     });
     expect(report.rows.find((row) => row.tool === "web_search")?.tracking).toBeUndefined();

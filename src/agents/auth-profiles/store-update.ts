@@ -11,15 +11,15 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerAdmissionRequest,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { executeOAgentWorkerPublication } from "../../state/o-agent-worker-store.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { executeAurotroneAgentWorkerPublication } from "../../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { takeAuthProfileAuthorizationWriteIntents } from "./authorization-lifetime.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
 import { readAuthProfileDatabaseIdentityAsync } from "./file-state.js";
@@ -114,7 +114,7 @@ export function createAuthProfileStoreUpdatePublisher(
 export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promise<void> {
   const env = prepareAuthProfileWriteEnvironment(params.options);
   return runAuthProfileUsage(async () => {
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const sharedWrite = isSharedAuthProfileWrite({
       agentDir: params.agentDir,
       allowExplicitMain: params.options.sharedStoreWrite === true,
@@ -136,7 +136,7 @@ export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promi
           }
         : undefined);
     const captured = target
-      ? captureOAgentDatabaseExecutionAsync(
+      ? captureAurotroneAgentDatabaseExecutionAsync(
           { ...target, env },
           params.existingDatabaseTarget?.identity.key.startsWith("file:")
             ? toAgentExecutionConstraints(params.existingDatabaseTarget.identity)
@@ -146,7 +146,7 @@ export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promi
           (error: unknown) => ({ ok: false, error }) as const,
         )
       : undefined;
-    let execution: OAgentDatabaseExecution | undefined;
+    let execution: AurotroneAgentDatabaseExecution | undefined;
     let transferred = false;
     const assertCurrent = () => {
       context.admission.assertCurrent();
@@ -155,7 +155,7 @@ export function runAuthProfileStoreUpdate(params: AuthProfileStoreUpdate): Promi
       params.assertCurrent?.();
     };
     const reservation = reserveAuthProfileUsagePreparation([
-      resolveOStateSqlitePath(env),
+      resolveAurotroneStateSqlitePath(env),
       ...(params.agentDir
         ? [params.existingDatabaseTarget?.path ?? resolveAuthProfileDatabasePath(params.agentDir)]
         : []),
@@ -219,7 +219,7 @@ async function runPreparedAuthProfileStoreUpdate(
   }: ReturnType<typeof prepareAuthProfileWriteTransaction> & {
     sharedIdentity: DatabasePathIdentity | undefined;
   },
-  capturedExecution?: OAgentDatabaseExecution,
+  capturedExecution?: AurotroneAgentDatabaseExecution,
 ): Promise<void> {
   const owner: PreparedAuthProfileStoreOwner = {
     ...sharedOwner,
@@ -376,7 +376,7 @@ async function runPreparedAuthProfileStoreUpdate(
       return params.publish(committed, owner, assertAuthority, nativeCommits!, committedIsCurrent);
     };
     if (databaseTarget.kind === "shared-state") {
-      const context = captureOStateWorkerContext({ env: owner.env });
+      const context = captureAurotroneStateWorkerContext({ env: owner.env });
       if (context.admission.databasePath !== owner.databasePath) {
         throw new Error("Auth profile worker differs from its captured owner");
       }
@@ -386,7 +386,7 @@ async function runPreparedAuthProfileStoreUpdate(
         owner.databaseIdentity = context.admission.identity;
         assertOwner();
       };
-      return runOStateWorkerOperation(
+      return runAurotroneStateWorkerOperation(
         context,
         async (scope) => {
           await scope.execute({ type: "authProfiles.update", input });
@@ -425,7 +425,7 @@ async function runPreparedAuthProfileStoreUpdate(
       );
     }
     const execution =
-      capturedExecution ?? (await captureOAgentDatabaseExecutionAsync(databaseTarget));
+      capturedExecution ?? (await captureAurotroneAgentDatabaseExecutionAsync(databaseTarget));
     const assertCurrent = () => {
       execution.assertCurrent();
       owner.databaseIdentity = execution.fileIdentity;
@@ -479,14 +479,14 @@ async function runPreparedAuthProfileStoreUpdate(
     };
     let outcome: Result<void, unknown>;
     try {
-      const value = await runOAgentWriteAdmission(
+      const value = await runAurotroneAgentWriteAdmission(
         databaseTarget,
         async () => {
           if (!params.existingDatabaseTarget) {
             await execution.prepare(source);
           }
           const result = await execution.runExisting(source, async (scope) => {
-            const invoked = await executeOAgentWorkerPublication<
+            const invoked = await executeAurotroneAgentWorkerPublication<
               InlineAuthFailureOperations,
               "authProfiles.update"
             >(scope, {

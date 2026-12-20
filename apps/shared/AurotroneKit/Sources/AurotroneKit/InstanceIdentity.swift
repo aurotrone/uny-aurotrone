@@ -48,7 +48,7 @@ struct AppleMobileInstanceMetadata: Equatable, Sendable {
 }
 
 public enum InstanceIdentity {
-    private static let suiteName = "ai.o.shared"
+    private static let suiteName = "ai.aurotrone.shared"
     private static let instanceIdKey = "instanceId"
 
     private static var defaults: UserDefaults {

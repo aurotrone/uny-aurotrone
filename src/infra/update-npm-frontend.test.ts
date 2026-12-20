@@ -14,7 +14,7 @@ async function resolveWithForwardingFrontends(
   managers: Array<"npm" | "bun" | "pnpm">,
   options: { pnpmLayout?: "isolated" | "direct"; pnpmForwards?: boolean } = {},
 ) {
-  const base = dirs.make("o-package-frontend-");
+  const base = dirs.make("aurotrone-package-frontend-");
   const stateDir = path.join(base, "state");
   const bunInstall = path.join(base, "bun");
   const npmPrefix = path.join(base, "npm-prefix");

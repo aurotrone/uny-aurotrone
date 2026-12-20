@@ -44,7 +44,7 @@ suite.define(() => {
         },
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, selected.key));
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const row = sidebar.locator(`.sidebar-recent-session[data-session-key="${background.key}"]`);
       const spinner = row.locator(".session-glyph__ring");
       await row.waitFor();

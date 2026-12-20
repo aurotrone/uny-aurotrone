@@ -10,9 +10,9 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { convertPcmToMulaw8k, resamplePcm } from "../talk/audio-codec.js";
 import { makeBridge } from "../talk/session-runtime.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createMeetingRealtimeEngineBindings } from "./agent-consult.js";
 import { TEST_MEETING_PLATFORM_METADATA } from "./observation-provenance.test-support.js";
 import { startMeetingAgentRealtimeEngine } from "./realtime-agent-engine.js";
@@ -22,7 +22,7 @@ import { startMeetingRealtimeEngine } from "./realtime-engine.js";
 
 type AgentTurnParams = Parameters<PluginRuntime["agent"]["runCommandFromIngress"]>[0];
 
-let state: OTestState;
+let state: AurotroneTestState;
 const spokenResult = {
   success: true,
   audioBuffer: Buffer.from([1, 0, 2, 0]),
@@ -177,7 +177,7 @@ async function createFixture(
 
 describe("meeting shutdown", () => {
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "meeting-shutdown",
       layout: "state-only",
       scenario: "minimal",

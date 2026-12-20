@@ -1,6 +1,6 @@
 import Foundation
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -222,7 +222,7 @@ struct DeviceSettingsBridgeTests {
                 "nodeId": "synthetic-mac",
                 "command": "computer.act",
                 "capabilities": ["accessibility", "computerControl"],
-                "state": "disabled-in-o",
+                "state": "disabled-in-aurotrone",
             ],
         ]))
         guard case let .resolvePermission(permission) = request else {
@@ -232,7 +232,7 @@ struct DeviceSettingsBridgeTests {
         #expect(permission.nodeId == "synthetic-mac")
         #expect(permission.command == "computer.act")
         #expect(permission.capabilities == ["accessibility", "computerControl"])
-        #expect(permission.state == .disabledInO)
+        #expect(permission.state == .disabledInAurotrone)
     }
 
     @Test func `malformed actions never select a default native panel or permission`() {
@@ -251,7 +251,7 @@ struct DeviceSettingsBridgeTests {
     }
 
     @Test func `location and permission statuses encode their web spellings`() throws {
-        let locations: [(OLocationMode, String)] = [
+        let locations: [(AurotroneLocationMode, String)] = [
             (.off, "off"), (.whileUsing, "whileUsing"), (.always, "always"),
         ]
         for (native, wire) in locations {

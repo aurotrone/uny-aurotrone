@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
   CRON_DEFAULT_STORE_IDENTITY_SCHEMA_VERSION,
   migrateCronDefaultStoreIdentity,
@@ -11,12 +11,12 @@ import {
   readCronStorePartitionInventoryInDatabase,
   resolveLegacyCronDefaultStoreKey,
   selectCronDefaultStoreIdentityInDatabase,
-} from "./o-state-db-cron-identity-migration.js";
+} from "./aurotrone-state-db-cron-identity-migration.js";
 import {
-  closeOStateDatabaseForTest as closeState,
-  openOStateDatabase as openState,
-} from "./o-state-db.js";
-import { withStateMigrationBackupForTest } from "./o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseForTest as closeState,
+  openAurotroneStateDatabase as openState,
+} from "./aurotrone-state-db.js";
+import { withStateMigrationBackupForTest } from "./aurotrone-state-schema.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => closeState());

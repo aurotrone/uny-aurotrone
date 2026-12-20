@@ -33,7 +33,7 @@ function geometryMessages(count: number) {
     role: index % 2 === 0 ? "user" : "assistant",
     content: `Row ${index}`,
     timestamp: index + 1,
-    __o: { id: `geometry-row-${index}` },
+    __aurotrone: { id: `geometry-row-${index}` },
   }));
 }
 

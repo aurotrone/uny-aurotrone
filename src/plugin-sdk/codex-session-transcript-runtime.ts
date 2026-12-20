@@ -48,8 +48,8 @@ import { isOwnedTranscriptPayload } from "../shared/transcript-payload-ownership
 import { IncognitoSessionSyncAccessError } from "../state/incognito-session-error.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.paths.js";
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.paths.js";
 import type { AgentMessage } from "./agent-core.js";
 import type {
   InternalSessionTranscriptWriteLockContext,
@@ -188,7 +188,7 @@ export function readCodexSessionContext<T>(
   });
   assertCodexSessionSyncAccess(target, "readCodexSessionContext");
   if (physicalSource) {
-    const databasePath = resolveOAgentSqlitePath(
+    const databasePath = resolveAurotroneAgentSqlitePath(
       toDatabaseOptions(resolveSqliteTranscriptReadScope(target)),
     );
     const identity = physicalSource.expectedIdentity;

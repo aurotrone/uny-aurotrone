@@ -1,17 +1,17 @@
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveRequestUrl } from "../../plugin-sdk/request-url.js";
-import { clearPluginRegistryLoadCache, loadOPlugins } from "../../plugins/loader.js";
+import { clearPluginRegistryLoadCache, loadAurotronePlugins } from "../../plugins/loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins as loadFixturePlugins,
+  loadAurotronePlugins as loadFixturePlugins,
   resetPluginLoaderTestStateForTest,
   writePlugin,
 } from "../../plugins/loader.test-fixtures.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { isOAuthRefreshFence } from "../auth-profiles/oauth-refresh-marker.js";
 import { resolveApiKeyForProfile } from "../auth-profiles/oauth.js";
 import { loadPersistedAuthProfileStore } from "../auth-profiles/persisted.js";
@@ -40,7 +40,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
   };
 
   async function storage(agentDir: string, pluginId = "xai") {
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config: { plugins: { allow: [pluginId], entries: { [pluginId]: { enabled: true } } } },
       cache: false,
       onlyPluginIds: [pluginId],
@@ -61,7 +61,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
 
   describe("bundled OAuth adapter through SQLite SDK owner", () => {
     it("restores a discovery-only failure and permits a later intentional refresh", async () => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "oauth-boundary-discovery-" },
         async (state) => {
           await state.writeConfig({
@@ -112,7 +112,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
     });
 
     it("keeps the sign-in after an xAI HTML 503 and lets a later refresh succeed", async () => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "oauth-boundary-retained-" },
         async (state) => {
           await state.writeConfig({
@@ -160,7 +160,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
     it.each(["socket-close", "malformed-success"] as const)(
       "does not replay a possibly consumed token after %s",
       async (outcome) => {
-        await withOTestState(
+        await withAurotroneTestState(
           { layout: "state-only", prefix: "oauth-boundary-consumed-" },
           async (state) => {
             await state.writeConfig({
@@ -208,7 +208,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
     it.each(["coalesced waiters", "newer login"] as const)(
       owner + " preserves the real HTTP claim with %s",
       async (mode) =>
-        withOTestState(
+        withAurotroneTestState(
           { layout: "state-only", prefix: "oauth-real-owner-" },
           async (state) => {
             const cfg = { plugins: { allow: ["xai"], entries: { xai: { enabled: true } } } };
@@ -319,7 +319,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
   }
 
   it("a native caller detaches without cancelling real HTTP rotation or durable settlement", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "oauth-real-detach-" },
       async (state) => {
         const cfg = { plugins: { allow: ["xai"], entries: { xai: { enabled: true } } } };
@@ -381,7 +381,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
 
   for (const owner of ["native manager", "SDK AuthStorage"] as const) {
     it(owner + " persists the real Copilot projection without a refresh-token POST", async () => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "oauth-copilot-owner-" },
         async (state) => {
           const cfg = {
@@ -441,7 +441,7 @@ describe("bundled xAI adapter through the SQLite owner", () => {
     ])(
       owner + " does not invent a native refresh for $provider",
       async ({ plugin, provider, profileId, authFlow }) => {
-        await withOTestState(
+        await withAurotroneTestState(
           { layout: "state-only", prefix: "oauth-unsupported-owner-" },
           async (state) => {
             const cfg = { plugins: { allow: [plugin], entries: { [plugin]: { enabled: true } } } };
@@ -491,7 +491,7 @@ describe("third-party plugin refresh outcomes", () => {
   };
   const endpoint = "https://oauth.example.test/token";
   const body = [
-    'const { createOAuthRefreshError, createOAuthRefreshResponseError } = require("o/plugin-sdk/provider-oauth-runtime");',
+    'const { createOAuthRefreshError, createOAuthRefreshResponseError } = require("aurotrone/plugin-sdk/provider-oauth-runtime");',
     'module.exports = { id: "fixture-oauth", register(api) {',
     'api.registerProvider({ id: "fixture-oauth", label: "Fixture OAuth", auth: [], async refreshOAuth(cred) {',
     'const discovery = await fetch("https://oauth.example.test/discovery");',
@@ -522,9 +522,9 @@ describe("third-party plugin refresh outcomes", () => {
         "legacy",
         "unknown-version",
       ] as const)("%s preserves real HTTP and durable settlement", async (mode) =>
-        withOTestState({ layout: "state-only", prefix: "custom-oauth-" }, async (state) => {
+        withAurotroneTestState({ layout: "state-only", prefix: "custom-oauth-" }, async (state) => {
           const plugin = writePlugin({ id: provider, body });
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             plugins: {
               allow: [provider],
               load: { paths: [plugin.file] },
@@ -858,14 +858,14 @@ describe("bundled provider refresh composition", () => {
         | "socket"
         | "rejected",
     ) {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "oauth-real-adapter-" },
         async (state) => {
           vi.stubEnv("CHUTES_CLIENT_SECRET", "");
           for (const [name, value] of Object.entries(route.env ?? {})) {
             vi.stubEnv(name, value);
           }
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             plugins: {
               allow: route.plugin ? [route.plugin] : [],
               entries: route.plugin ? { [route.plugin]: { enabled: true } } : {},
@@ -873,7 +873,7 @@ describe("bundled provider refresh composition", () => {
           };
           await state.writeConfig(cfg);
           if (route.plugin) {
-            const registry = loadOPlugins({
+            const registry = loadAurotronePlugins({
               config: cfg,
               cache: false,
               onlyPluginIds: [route.plugin],

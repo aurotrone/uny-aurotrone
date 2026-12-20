@@ -1,6 +1,6 @@
 import "./sessions-spawn-tool.mocks.test-support.js";
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -34,7 +34,7 @@ import { registerSessionsSpawnInputTests } from "./sessions-spawn-tool.input.tes
 import { registerSessionsSpawnVisibleCleanupTests } from "./sessions-spawn-tool.visible-cleanup.test-support.js";
 import { registerSessionsSpawnVisibleDepthTests } from "./sessions-spawn-tool.visible-depth.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-visible-spawn-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-visible-spawn-");
 
 const { hoisted } = await import("./sessions-spawn-tool.mocks.test-support.js");
 
@@ -382,7 +382,7 @@ describe("sessions_spawn tool", () => {
   it.each(["external", "allowed", "unstructured"] as const)(
     "only translates a structured admin denial for an external cwd: %s",
     async (scenario) => {
-      await withTestDir({ prefix: "o-visible-cwd-" }, async (workspace) => {
+      await withTestDir({ prefix: "aurotrone-visible-cwd-" }, async (workspace) => {
         const cwd = scenario === "allowed" ? workspace : path.dirname(workspace);
         const error =
           scenario === "unstructured"
@@ -611,7 +611,7 @@ describe("sessions_spawn tool", () => {
   });
 
   it.each([false, true])("enforces sandbox workspace containment (inside=%s)", async (inside) => {
-    await withTestDir({ prefix: "o-visible-sandbox-cwd-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-visible-sandbox-cwd-" }, async (dir) => {
       const workspace = path.join(dir, "workspace");
       const cwd = inside ? path.join(workspace, "packages", "app") : path.join(dir, "outside");
       const callGateway = mockGateway();

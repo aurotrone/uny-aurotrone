@@ -2,8 +2,8 @@ import {
   asFiniteNumber,
   isRecord,
   truncateUtf16Safe,
-} from "o/plugin-sdk/string-coerce-runtime";
-import type { sanitizeTerminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import type { CodexThreadTurnsListResponse } from "./app-server/protocol.js";
 import {
   CODEX_INTERACTIVE_CUSTOM_THREAD_SOURCES,

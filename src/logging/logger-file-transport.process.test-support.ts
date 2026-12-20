@@ -63,7 +63,7 @@ async function proveDefaultTargets(): Promise<void> {
     initialFile = (await getResolvedLoggerSettings()).file!;
   });
   assert.equal(path.dirname(initialFile), preferred);
-  const old = path.join(preferred, "o-2000-01-01.log");
+  const old = path.join(preferred, "aurotrone-2000-01-01.log");
   fs.writeFileSync(old, "synthetic old log\n");
   fs.utimesSync(old, 0, 0);
   await getResolvedLoggerSettings();
@@ -128,7 +128,7 @@ async function proveDefaultTargets(): Promise<void> {
   });
   assert.doesNotMatch(fs.readFileSync(fallbackFile, "utf8"), /refused default target/);
   const rejectedFilename = path.basename(fallbackFile);
-  const scopedRoot = `o-${process.getuid?.()}`;
+  const scopedRoot = `aurotrone-${process.getuid?.()}`;
   for (const rejectedRoot of [
     path.join(unsafe, scopedRoot),
     path.join(unsafe, "rejected-state", "tmp", scopedRoot),

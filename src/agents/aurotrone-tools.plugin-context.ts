@@ -1,5 +1,5 @@
 import { normalizeConversationReadInvocationOrigin } from "../channels/plugins/conversation-read-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   assertMemoryAudienceCurrent,
   assertMemoryAudienceSession,
@@ -11,12 +11,12 @@ import { resolveAgentWorkspaceDir, resolveSessionAgentIds } from "./agent-scope.
 import { hasLanceDbImportSource } from "./knowledge-memory-scribe.js";
 import { isMemoryScribeSelection } from "./knowledge-scribe-scope.js";
 import { modelKey } from "./model-ref-shared.js";
-import type { OToolsOptions, OToolsWithListing } from "./o-tools.types.js";
+import type { AurotroneToolsOptions, AurotroneToolsWithListing } from "./aurotrone-tools.types.js";
 import { captureUserMessageExcerptResolver } from "./tools/user-message-excerpt.js";
 import { resolveWorkspaceRoot } from "./workspace-dir.js";
 
-export type OPluginToolOptions = Pick<
-  OToolsOptions,
+export type AurotronePluginToolOptions = Pick<
+  AurotroneToolsOptions,
   | "agentSessionKey"
   | "runSessionKey"
   | "runId"
@@ -64,28 +64,28 @@ export type OPluginToolOptions = Pick<
   | "pluginExecutionAuthority"
 > & {
   pluginToolSandbox?: {
-    context: NonNullable<OToolsOptions["sandbox"]>;
+    context: NonNullable<AurotroneToolsOptions["sandbox"]>;
     pluginId: string;
     toolName: string;
   };
-  recordedInputProvenance?: OToolsOptions["inputProvenance"];
+  recordedInputProvenance?: AurotroneToolsOptions["inputProvenance"];
   activeProjectKeys?: readonly string[];
   approvalReviewerDeviceId?: string;
   runtimePluginToolOwnerId?: string;
 };
 
-export type ToolFactoryOptions = OToolsOptions &
-  Pick<OPluginToolOptions, "recordedInputProvenance" | "pluginToolSandbox"> & {
+export type ToolFactoryOptions = AurotroneToolsOptions &
+  Pick<AurotronePluginToolOptions, "recordedInputProvenance" | "pluginToolSandbox"> & {
     existingToolNames?: ReadonlySet<string>;
   };
 
-export type ListedFactoryOptions = ToolFactoryOptions & OToolsWithListing;
+export type ListedFactoryOptions = ToolFactoryOptions & AurotroneToolsWithListing;
 
-export function resolveOPluginToolInputs(params: {
-  options?: OPluginToolOptions;
-  resolvedConfig?: OConfig;
-  runtimeConfig?: OConfig;
-  getRuntimeConfig?: () => OConfig | undefined;
+export function resolveAurotronePluginToolInputs(params: {
+  options?: AurotronePluginToolOptions;
+  resolvedConfig?: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig;
+  getRuntimeConfig?: () => AurotroneConfig | undefined;
 }) {
   const { options, resolvedConfig, runtimeConfig, getRuntimeConfig } = params;
   const sessionKey = options?.runSessionKey ?? options?.agentSessionKey;

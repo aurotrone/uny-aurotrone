@@ -1,4 +1,4 @@
-import type { ProviderDefaultThinkingPolicyContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { resolveThinkingProfile, resolveZaiReasoningEffort } from "./provider-policy-api.js";
 

@@ -112,18 +112,18 @@ describe("remote pinned read sources", () => {
     "protects Aurotrone ID keys through remote directory aliases",
     async () => {
       const { bridge, at, put, contents } = await createFixture(true);
-      await put("o-id/gateway-v2.key", "fixture");
-      await put("o-id/status.json", "ok");
-      await fs.symlink("o-id", at("alias"));
+      await put("aurotrone-id/gateway-v2.key", "fixture");
+      await put("aurotrone-id/status.json", "ok");
+      await fs.symlink("aurotrone-id", at("alias"));
       const filePath = "alias/gateway-v2.key";
-      await expect(bridge.readFile({ filePath })).rejects.toThrow(/O ID identity key/);
+      await expect(bridge.readFile({ filePath })).rejects.toThrow(/Aurotrone ID identity key/);
       await expect(bridge.writeFile({ filePath, data: "changed" })).rejects.toThrow(
-        /O ID identity key/,
+        /Aurotrone ID identity key/,
       );
       await expect(bridge.readDirectory!({ filePath: "alias" })).resolves.toEqual([
         { name: "status.json", isDirectory: false },
       ]);
-      await contents("o-id/gateway-v2.key", "fixture");
+      await contents("aurotrone-id/gateway-v2.key", "fixture");
     },
   );
   it.runIf(process.platform !== "win32")(
@@ -505,7 +505,7 @@ describe.runIf(process.platform === "linux")("remote sandbox fs bridge (GNU shel
   });
 
   it("rejects symlink escapes while reading", async () => {
-    const stateDir = tempDirs.make("o-remote-fs-bridge-");
+    const stateDir = tempDirs.make("aurotrone-remote-fs-bridge-");
     const workspaceDir = path.join(stateDir, "workspace");
     const outsideDir = path.join(stateDir, "outside");
     await fs.mkdir(workspaceDir, { recursive: true });

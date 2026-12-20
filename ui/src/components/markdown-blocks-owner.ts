@@ -179,7 +179,7 @@ export class MarkdownBlocks {
         continue;
       }
       if (wrapper.matches(".markdown-mermaid")) {
-        if (!wrapper.querySelector("o-mermaid") && wrapper.querySelector("pre code")) {
+        if (!wrapper.querySelector("aurotrone-mermaid") && wrapper.querySelector("pre code")) {
           const isCurrent = () =>
             this.#active && !this.#disposed && root.isConnected && root.contains(wrapper);
           void import("./markdown-mermaid.tsx").then(

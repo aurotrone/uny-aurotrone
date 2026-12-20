@@ -210,7 +210,7 @@ export function createEngineStyleScenarios(): readonly EngineScenario[] {
             await page.evaluate(
               ({ keys: sessionKeys, running: active, cycle: revision }) => {
                 // SAFETY: installMockGateway installs this typed synthetic transport.
-                const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+                const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
                 if (!gateway) {
                   throw new Error("Missing synthetic Gateway");
                 }

@@ -1,14 +1,14 @@
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "o/plugin-sdk/lazy-runtime";
-import { resolveNodeHostExecutable } from "o/plugin-sdk/node-host";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createSessionCatalogNodeHostBindings,
   type SessionCatalogProvider,
-} from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   PI_LOCAL_SESSION_HOST_ID,
   PI_SESSIONS_CAPABILITY,
@@ -81,7 +81,7 @@ function createPiSessionNodeHostBindings() {
   });
 }
 
-export function registerPiSessionCatalog(api: OPluginApi): void {
+export function registerPiSessionCatalog(api: AurotronePluginApi): void {
   if (!isPiSessionCatalogEnabled(api.pluginConfig)) {
     return;
   }

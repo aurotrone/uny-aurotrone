@@ -1,4 +1,4 @@
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterEach, expect, it } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { createTrackedProvider } from "../../../../src/gateway/test-helpers.tracked-provider.js";

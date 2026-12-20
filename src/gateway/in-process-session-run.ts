@@ -17,7 +17,7 @@ export type PreparedSessionRun = Readonly<{
 }>;
 
 const runs = resolveGlobalSingleton<WeakMap<object, PreparedSessionRun>>(
-  Symbol.for("o.inProcessSessionRuns"),
+  Symbol.for("aurotrone.inProcessSessionRuns"),
   () => new WeakMap(),
 );
 

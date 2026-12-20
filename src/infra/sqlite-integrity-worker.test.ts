@@ -52,7 +52,7 @@ function fixture(
   sql?: string,
   prepare?: (database: import("node:sqlite").DatabaseSync) => void,
 ) {
-  const root = tempDirs.make(`o-integrity-${prefix}-`);
+  const root = tempDirs.make(`aurotrone-integrity-${prefix}-`);
   const source = path.join(root, "source.sqlite");
   if (sql === undefined) {
     fs.writeFileSync(source, "retained source");
@@ -202,7 +202,7 @@ describe("SQLite integrity child", () => {
   );
 
   it("does not publish a quick worker result as full integrity verification", async () => {
-    const source = path.join(tempDirs.make("o-integrity-receipt-"), "source.sqlite");
+    const source = path.join(tempDirs.make("aurotrone-integrity-receipt-"), "source.sqlite");
     using database = openNodeSqliteDatabase(source);
     database.exec("CREATE TABLE records(value INTEGER); INSERT INTO records VALUES(1)");
     const options = {
@@ -315,7 +315,7 @@ describe("SQLite integrity child", () => {
 
   it("selects the standalone image for its embedded child over Bun's disk runner", async () => {
     const { source } = fixture("embedded", "CREATE TABLE records(value INTEGER)");
-    vi.stubGlobal("__oStandaloneIsEmbeddedModule", () => true);
+    vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", () => true);
     vi.mocked(fork).mockClear();
     try {
       await inspect(source);
@@ -342,7 +342,7 @@ describe("SQLite integrity child", () => {
   });
 
   it("budgets integrity for committed WAL data while its writer remains open", async () => {
-    const source = path.join(tempDirs.make("o-integrity-wal-budget-"), "source.sqlite");
+    const source = path.join(tempDirs.make("aurotrone-integrity-wal-budget-"), "source.sqlite");
     const writer = new (requireNodeSqlite().DatabaseSync)(source);
     try {
       writer.exec(

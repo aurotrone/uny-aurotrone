@@ -1,6 +1,6 @@
 import "./web-search-runtime.test-support.js";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createWebSearchTestProvider } from "../../test-utils/web-provider-runtime.test-helpers.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 const { preparedWebSearchCatalog: preparedCatalog, webSearchRuntimeMocks: runtimeMocks } =
@@ -31,7 +31,7 @@ vi.mock("../../secrets/runtime-degraded-state.js", () => ({
 }));
 import { webSearchHandlers } from "./web-search.js";
 
-let config: OConfig;
+let config: AurotroneConfig;
 const source = { title: "A source", url: "https://example.com/source" };
 const citation = { url: source.url, title: "Source" };
 const sourceResult = { results: [{ ...source, description: "A snippet" }] };

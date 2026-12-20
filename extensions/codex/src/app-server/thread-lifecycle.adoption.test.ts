@@ -1,7 +1,7 @@
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
-import { upsertSessionEntry, patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { upsertSessionEntry, patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   consumeCodexAppServerLiveThread,
@@ -27,7 +27,7 @@ import {
 import { warmPluginConfig } from "./thread-lifecycle.warm-cleanup.test-support.js";
 import * as threadPrompt from "./thread-prompt.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-codex-thread-adoption-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-thread-adoption-");
 let tempDir: string;
 
 function threadStartResult(threadId = "thread-1") {
@@ -112,7 +112,7 @@ describe("Codex app-server adopted thread lifecycle", () => {
         auth: "host",
         modelRef: { model: native.model, provider: native.modelProvider },
       };
-      const expectedBase = threadPrompt.resolveCodexOBaseInstructions(params, {});
+      const expectedBase = threadPrompt.resolveCodexAurotroneBaseInstructions(params, {});
       const prepare = vi.spyOn(threadPrompt, "prepareCodexThreadPrompt");
       const fixture = await createLeasedCodexLifecycleHarness({
         agentDir: path.join(tempDir, "agent"),

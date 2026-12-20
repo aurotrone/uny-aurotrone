@@ -18,7 +18,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sourceSha = "a".repeat(40);
 const toolingSha = "b".repeat(40);
 const toolingRef = "release-publish/" + toolingSha.slice(0, 12) + "-123";
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const workflow = (file: string) =>
   parse(readFileSync(".github/workflows/" + file, "utf8")) as Workflow;
 
@@ -53,14 +53,14 @@ function fixture() {
       ...run,
       id: 10,
       run_attempt: 1,
-      path: ".github/workflows/o-release-publish.yml",
+      path: ".github/workflows/aurotrone-release-publish.yml",
     },
     dispatch: {
       schemaVersion: 1,
       repository,
       parentRunId: "10",
       parentRunAttempt: "1",
-      parentWorkflow: ".github/workflows/o-release-publish.yml",
+      parentWorkflow: ".github/workflows/aurotrone-release-publish.yml",
       candidateSha: sourceSha,
       toolingSha,
       toolingRef,
@@ -88,8 +88,8 @@ function fixture() {
 
 it("keeps required beta.1 trust closeout downstream of public activation on both release routes", () => {
   for (const [file, activation] of [
-    ["o-release-publish.yml", "finalize_github_release"],
-    ["o-release-promote.yml", "finalize"],
+    ["aurotrone-release-publish.yml", "finalize_github_release"],
+    ["aurotrone-release-promote.yml", "finalize"],
   ] as const) {
     const jobs = workflow(file).jobs;
     const closeout = jobs.plugin_npm_trust_closeout;
@@ -222,7 +222,7 @@ it.each(["success", "failure"])(
     const request = writes[0];
     assert(request?.body);
     expect(request.args).toContain(
-      "repos/o/o/actions/workflows/plugin-npm-release.yml/dispatches",
+      "repos/aurotrone/aurotrone/actions/workflows/plugin-npm-release.yml/dispatches",
     );
     expect(JSON.parse(request.body)).toEqual({
       ref: toolingRef,

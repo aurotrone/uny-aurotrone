@@ -1,12 +1,12 @@
-import { mergeDmAllowFromSources } from "o/plugin-sdk/allow-from";
+import { mergeDmAllowFromSources } from "aurotrone/plugin-sdk/allow-from";
 import type {
   DmPolicy,
   TelegramDirectConfig,
   TelegramGroupConfig,
-} from "o/plugin-sdk/config-contracts";
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/config-contracts";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type NormalizedAllowFrom = {
   entries: string[];

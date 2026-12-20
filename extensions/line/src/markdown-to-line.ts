@@ -8,7 +8,7 @@ import {
   type MarkdownStyleSpan,
   type MarkdownTableCell,
   type MarkdownTableMeta,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { cardBox, cardText } from "./flex-templates/common.js";
 import { fitsLineFlexBubble, toFlexMessage } from "./flex-templates/message.js";
 import { createReceiptCard } from "./flex-templates/schedule-cards.js";

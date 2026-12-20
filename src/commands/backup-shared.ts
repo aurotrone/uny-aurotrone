@@ -13,7 +13,7 @@ import {
   resolveOAuthDir,
   resolveStateDir,
 } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildBackupArchivePath } from "../infra/backup-archive-path-policy.js";
 import {
   resolveBackupConfigCapture,
@@ -46,10 +46,10 @@ import {
 import { tryRealpath } from "../skills/loading/symlink-targets.js";
 import { recordBackupRunOutcome } from "../state/backup-run-records.js";
 import {
-  executeExistingOStateRead,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  executeExistingAurotroneStateRead,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { pathExists, resolveUserPath, shortenHomePath } from "../utils.js";
 import {
   createBackupResourcePlan,
@@ -65,7 +65,7 @@ export const BACKUP_MAX_DECOMPRESSION_RATIO = 1100;
 async function recordBackupRunOutcomeWithOwner(
   params: Omit<Parameters<typeof recordBackupRunOutcome>[0], "env">,
 ): Promise<void> {
-  const databasePath = resolveOStateSqlitePath();
+  const databasePath = resolveAurotroneStateSqlitePath();
   if (!existsSync(databasePath)) {
     return;
   }
@@ -94,7 +94,7 @@ export async function recordBackupOutcomeBestEffort(
   params: Parameters<typeof recordBackupRunOutcomeWithOwner>[0],
 ): Promise<void> {
   try {
-    assertNotUpdateCapturePath(resolveOStateSqlitePath(), resolveStateDir());
+    assertNotUpdateCapturePath(resolveAurotroneStateSqlitePath(), resolveStateDir());
     await recordBackupRunOutcomeWithOwner(params);
   } catch (error) {
     const label = params.kind === "git" ? "Git backup" : "backup";
@@ -180,7 +180,7 @@ export function buildBackupArchiveRoot(nowMs = Date.now()): string {
   const minutes = String(local.getUTCMinutes()).padStart(2, "0");
   const seconds = String(local.getUTCSeconds()).padStart(2, "0");
   const millis = String(local.getUTCMilliseconds()).padStart(3, "0");
-  return `${year}-${month}-${day}T${hours}-${minutes}-${seconds}.${millis}${sign}${offsetHours}-${offsetMins}-o-backup`;
+  return `${year}-${month}-${day}T${hours}-${minutes}-${seconds}.${millis}${sign}${offsetHours}-${offsetMins}-aurotrone-backup`;
 }
 
 export function buildBackupArchiveBasename(nowMs = Date.now()): string {
@@ -482,7 +482,7 @@ function resolveManagedSkillSymlinkTargetCandidates(params: {
   const targets = new Set<string>();
   const discovered = discoverSkillCandidates({
     dir: managedSkillsDir,
-    source: "o-managed",
+    source: "aurotrone-managed",
     limits: params.limits,
     allowedSymlinkTargetRealPaths: [],
   });
@@ -493,7 +493,7 @@ function resolveManagedSkillSymlinkTargetCandidates(params: {
     if (
       !loadSingleSkillDirectory({
         skillDir: candidate.skillDir,
-        source: "o-managed",
+        source: "aurotrone-managed",
         rootRealPath: candidate.skillDirRealPath,
         maxBytes: params.limits.maxSkillFileBytes,
       })
@@ -535,7 +535,7 @@ function resolveManagedSkillSymlinkTargetCandidates(params: {
 export const canonicalizePathForContainment = canonicalizeContainmentRoot;
 
 export async function resolveBackupAgentRoot(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): Promise<BackupAgentRoot> {
   const selectedPath = resolveAgentDir(config, agentId);
@@ -544,11 +544,11 @@ export async function resolveBackupAgentRoot(
   return {
     agentId,
     sourcePath,
-    databasePath: path.join(sourcePath, "o-agent.sqlite"),
+    databasePath: path.join(sourcePath, "aurotrone-agent.sqlite"),
   };
 }
 
-export async function resolveBackupAgentRoots(config: OConfig): Promise<BackupAgentRoot[]> {
+export async function resolveBackupAgentRoots(config: AurotroneConfig): Promise<BackupAgentRoot[]> {
   return await Promise.all(
     listAgentIds(config).map((agentId) => resolveBackupAgentRoot(config, agentId)),
   );
@@ -592,7 +592,7 @@ export async function resolveBackupPlanFromDisk(
       databaseConfig: undefined,
     };
   }
-  assertNotUpdateCapturePath(resolveOStateSqlitePath(), resolveStateDir());
+  assertNotUpdateCapturePath(resolveAurotroneStateSqlitePath(), resolveStateDir());
   const configSnapshot = await createConfigIO({
     observe: false,
     pluginValidation: "core-only",
@@ -601,7 +601,7 @@ export async function resolveBackupPlanFromDisk(
   const plan = await withDatabaseEngineSelection(selection, () =>
     selection.effectiveEngines.state === "postgres"
       ? resolveBackupPlanFromState(params)
-      : withOStateDatabaseReadSnapshot(() => resolveBackupPlanFromState(params)),
+      : withAurotroneStateDatabaseReadSnapshot(() => resolveBackupPlanFromState(params)),
   );
   return { ...plan, databaseSelection: selection, databaseConfig: configSnapshot.config };
 }
@@ -675,7 +675,7 @@ async function resolveBackupPlanFromState(params: {
     }
   }
   const templates = params.excludeWorktreeTemplates
-    ? await executeExistingOStateRead(
+    ? await executeExistingAurotroneStateRead(
         { env: process.env },
         { type: "worktrees.templates.list", input: undefined },
       )
@@ -688,7 +688,7 @@ async function resolveBackupPlanFromState(params: {
     excludedWorktreeTemplateDirs: templates?.records.map((template) => template.path),
     excludedMigrationBackupPaths: params.excludeMigrationBackups
       ? await listDoctorMigrationBackups([
-          resolveOStateSqlitePath(),
+          resolveAurotroneStateSqlitePath(),
           ...(await resolveAgentPortRoots(discoveryInput)),
         ])
       : undefined,

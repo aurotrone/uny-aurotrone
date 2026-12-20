@@ -50,7 +50,7 @@ const enSessionOrganizationShared = {
   },
   worktrees: {
     title: "Managed worktrees",
-    subtitle: "Isolated repository checkouts owned by O.",
+    subtitle: "Isolated repository checkouts owned by Aurotrone.",
   },
 } satisfies TranslationMap;
 

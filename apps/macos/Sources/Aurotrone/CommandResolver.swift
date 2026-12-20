@@ -1,19 +1,19 @@
 import Foundation
 
 enum CommandResolver {
-    private static let projectRootDefaultsKey = "o.gatewayProjectRootPath"
+    private static let projectRootDefaultsKey = "aurotrone.gatewayProjectRootPath"
     private static let helperName = "aurotrone"
     /// Version probes may queue under machine load; keep command resolution tolerant but bounded.
     static let versionProbeTimeout: TimeInterval = 10
 
     static func gatewayEntrypoint(in root: URL) -> String? {
-        ["dist/index.js", "o.mjs", "bin/o.js"]
+        ["dist/index.js", "aurotrone.mjs", "bin/aurotrone.js"]
             .lazy.map { root.appendingPathComponent($0).path }
             .first { FileManager().isReadableFile(atPath: $0) }
     }
 
     static func errorCommand(with message: String) -> [String] {
-        ["/bin/sh", "-c", "printf '%s\\n' \"$1\" >&2; exit 1", "o-error", message]
+        ["/bin/sh", "-c", "printf '%s\\n' \"$1\" >&2; exit 1", "aurotrone-error", message]
     }
 
     static func projectRoot(
@@ -28,7 +28,7 @@ enum CommandResolver {
         if profile.isActive {
             return profile.stateDirectoryURL(homeDirectory: homeDirectory)
         }
-        let fallback = homeDirectory.appendingPathComponent("Projects/o")
+        let fallback = homeDirectory.appendingPathComponent("Projects/aurotrone")
         if FileManager().fileExists(atPath: fallback.path) {
             return fallback
         }
@@ -48,7 +48,7 @@ enum CommandResolver {
             .split(separator: ":").map(String.init) ?? []
         let home = FileManager().homeDirectoryForCurrentUser
         let projectRoot = self.projectRoot()
-        let validatedExecutable = self.validatedOExecutable(
+        let validatedExecutable = self.validatedAurotroneExecutable(
             defaults: AppDefaults.standard,
             fileManager: .default,
             requiredVersion: GatewayEnvironment.expectedGatewayVersionString())
@@ -74,7 +74,7 @@ enum CommandResolver {
         profile: AppProfile = .current) -> [String]
     {
         var preferredPaths: [String] = []
-        let managedPaths = self.oManagedPaths(home: home, profile: profile)
+        let managedPaths = self.aurotroneManagedPaths(home: home, profile: profile)
         // Other profiles' managed trees must not leak in via stale validation or the
         // inherited shell PATH (the CLI installer adds ~/.aurotrone/bin to shell profiles).
         let activeManagedBase = profile.stateDirectoryURL(homeDirectory: home).path
@@ -112,7 +112,7 @@ enum CommandResolver {
             .filter { !isForeignManaged($0) && seen.insert($0).inserted }
     }
 
-    static func validatedOExecutable(
+    static func validatedAurotroneExecutable(
         defaults: UserDefaults,
         fileManager: FileManager,
         requiredVersion: String?) -> String?
@@ -129,12 +129,12 @@ enum CommandResolver {
             expected: requiredVersion) ? executable : nil
     }
 
-    /// Exactly the AppProfile.stateDirectoryURL namespace; ~/.o2 is not managed.
+    /// Exactly the AppProfile.stateDirectoryURL namespace; ~/.aurotrone2 is not managed.
     private static func isManagedDirectoryName(_ name: String) -> Bool {
         name == ".aurotrone" || name.hasPrefix(".aurotrone-")
     }
 
-    private static func oManagedPaths(home: URL, profile: AppProfile) -> [String] {
+    private static func aurotroneManagedPaths(home: URL, profile: AppProfile) -> [String] {
         let base = profile.stateDirectoryURL(homeDirectory: home)
         return ["bin", "tools/node/bin"]
             .map { base.appendingPathComponent($0).path }
@@ -189,11 +189,11 @@ enum CommandResolver {
         return nil
     }
 
-    static func oExecutable(searchPaths: [String]? = nil) -> String? {
+    static func aurotroneExecutable(searchPaths: [String]? = nil) -> String? {
         self.findExecutable(named: self.helperName, searchPaths: searchPaths)
     }
 
-    static func projectOExecutable(projectRoot: URL? = nil) -> String? {
+    static func projectAurotroneExecutable(projectRoot: URL? = nil) -> String? {
         #if DEBUG
         let root = projectRoot ?? self.projectRoot()
         let candidate = root.appendingPathComponent("node_modules/.bin").appendingPathComponent(self.helperName).path
@@ -203,7 +203,7 @@ enum CommandResolver {
         // pnpm does not create a self-referential node_modules/.bin link for
         // this package. Source builds still need the checkout CLI, not a stale
         // globally installed binary with a different private command surface.
-        let sourceEntrypoint = root.appendingPathComponent("o.mjs").path
+        let sourceEntrypoint = root.appendingPathComponent("aurotrone.mjs").path
         return FileManager().isExecutableFile(atPath: sourceEntrypoint) ? sourceEntrypoint : nil
         #else
         return nil
@@ -234,7 +234,7 @@ enum CommandResolver {
                 desktopSharingEnabled: desktopSharingEnabled),
             currentDirectoryURL: root)
         #else
-        throw MacNodeHostWorker.WorkerError.unavailable(reason: "The node worker requires a packaged O.app")
+        throw MacNodeHostWorker.WorkerError.unavailable(reason: "The node worker requires a packaged Aurotrone.app")
         #endif
     }
 
@@ -257,7 +257,7 @@ enum CommandResolver {
 
     typealias LocalCLIResolver = @Sendable ([String]?, URL?) async -> LocalCLIResolution
 
-    static func localAurotroneCommand(
+    static func localOpenauroCommand(
         subcommand: String,
         extraArgs: [String] = [],
         searchPaths: [String]? = nil,
@@ -283,17 +283,17 @@ enum CommandResolver {
                 return .unavailable(error.localizedDescription)
             }
             // Existing external and managed Node installs remain inspectable before adoption.
-            if let oPath = oExecutable(searchPaths: searchPaths) {
-                return .executable([oPath])
+            if let aurotronePath = aurotroneExecutable(searchPaths: searchPaths) {
+                return .executable([aurotronePath])
             }
-            return .unavailable("Aurotrone's bundled runtime is not prepared. Retry setup in O.app.")
+            return .unavailable("Aurotrone's bundled runtime is not prepared. Retry setup in Aurotrone.app.")
         }
         let root = projectRoot ?? self.projectRoot()
-        if let oPath = projectOExecutable(projectRoot: root) {
-            return .executable([oPath])
+        if let aurotronePath = projectAurotroneExecutable(projectRoot: root) {
+            return .executable([aurotronePath])
         }
-        if let oPath = oExecutable(searchPaths: searchPaths) {
-            return .executable([oPath])
+        if let aurotronePath = aurotroneExecutable(searchPaths: searchPaths) {
+            return .executable([aurotronePath])
         }
         let runtimeResult = await RuntimeLocator.resolve(searchPaths: searchPaths ?? self.preferredPaths())
         if case let .success(runtime) = runtimeResult, let entry = gatewayEntrypoint(in: root) {
@@ -362,7 +362,7 @@ enum CommandResolver {
         defaults: UserDefaults = AppDefaults.standard,
         configRoot: [String: Any]? = nil) -> RemoteSettings
     {
-        let root = configRoot ?? OConfigFile.loadDict()
+        let root = configRoot ?? AurotroneConfigFile.loadDict()
         let mode = ConnectionModeResolver.resolve(root: root, defaults: defaults).mode
         let transport = GatewayRemoteConfig.resolveTransport(root: root)
         let remote = (root["gateway"] as? [String: Any])?["remote"] as? [String: Any]

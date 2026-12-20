@@ -1,10 +1,10 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatQuestionPrompt
-import ai.o.app.gateway.QuestionAnswers
-import ai.o.app.gateway.QuestionRecord
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatQuestionPrompt
+import ai.aurotrone.app.gateway.QuestionAnswers
+import ai.aurotrone.app.gateway.QuestionRecord
 import androidx.compose.runtime.saveable.SaverScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

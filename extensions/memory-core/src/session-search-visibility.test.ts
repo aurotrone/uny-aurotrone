@@ -1,7 +1,7 @@
-import * as engineSessions from "o/plugin-sdk/memory-core-host-engine-sessions";
-import type { MemorySearchResult } from "o/plugin-sdk/memory-core-host-runtime-files";
-import { normalizeSessionDeliveryState } from "o/plugin-sdk/session-store-runtime";
-import * as sessionVisibility from "o/plugin-sdk/session-visibility";
+import * as engineSessions from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+import { normalizeSessionDeliveryState } from "aurotrone/plugin-sdk/session-store-runtime";
+import * as sessionVisibility from "aurotrone/plugin-sdk/session-visibility";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { filterMemorySearchHitsBySessionVisibility } from "./session-search-visibility.js";
 import {
@@ -9,12 +9,12 @@ import {
   sessionEntry,
   type TestSessionEntry,
 } from "./session-search-visibility.test-support.js";
-import { asOConfig } from "./tools.test-helpers.js";
+import { asAurotroneConfig } from "./tools.test-helpers.js";
 
 const anchorSessionKey = "agent:main:telegram:direct:owner";
 type FilterOptions = Parameters<typeof filterMemorySearchHitsBySessionVisibility>[0];
 const visibilityConfig = (visibility: "all" | "agent" | "self" = "self") =>
-  asOConfig({ tools: { sessions: { visibility } } });
+  asAurotroneConfig({ tools: { sessions: { visibility } } });
 const entry = (id: string, updatedAt: number, metadata?: Parameters<typeof sessionEntry>[3]) =>
   sessionEntry(id, updatedAt, `/tmp/sessions/${id}.jsonl`, metadata);
 const directEntry = (id: string, updatedAt: number) => entry(id, updatedAt, { chatType: "direct" });
@@ -53,9 +53,9 @@ const crossAgentStore: Record<string, TestSessionEntry> = {
 };
 let combinedSessionStore: Record<string, TestSessionEntry> = crossAgentStore;
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-sessions")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-sessions")>();
   return {
     ...actual,
     loadMemorySearchSessionStore: vi.fn(async () => ({
@@ -103,7 +103,7 @@ describe("filterMemorySearchHitsBySessionVisibility", () => {
     const sessionHit = searchHit("sessions/private.jsonl", "sessions", "Private session secret");
 
     const filtered = await filter([memoryHit, sessionHit], {
-      cfg: asOConfig({ tools: { sessions: { visibility: undefined } } }),
+      cfg: asAurotroneConfig({ tools: { sessions: { visibility: undefined } } }),
       agentId: "main",
       requesterSessionKey: "agent:main:voice:15550001111",
     });
@@ -155,7 +155,7 @@ describe("filterMemorySearchHitsBySessionVisibility", () => {
       global: directEntry("global-shared", 1),
     };
     const hit = searchHit("sessions/global-shared.jsonl", "sessions", "shared global context");
-    const cfg = asOConfig({
+    const cfg = asAurotroneConfig({
       session: { scope: "global" },
       tools: { sessions: { visibility: "self" } },
     });
@@ -171,7 +171,7 @@ describe("filterMemorySearchHitsBySessionVisibility", () => {
       "agent:main:qa-channel:direct:dm:friend": directEntry("other-private", 1),
     };
     const hit = searchHit("sessions/other-private.jsonl", "sessions", "private context");
-    const cfg = asOConfig({
+    const cfg = asAurotroneConfig({
       session: { scope: "global" },
       tools: { sessions: { visibility: "self" } },
     });
@@ -322,7 +322,7 @@ describe("filterMemorySearchHitsBySessionVisibility", () => {
       const hit = searchHit("sessions/team.jsonl", "sessions", "team context");
 
       const filtered = await filter([hit], {
-        cfg: asOConfig({
+        cfg: asAurotroneConfig({
           tools: { sessions: { visibility: "tree" } },
           agents: { defaults: { sandbox: { sessionToolsVisibility: "spawned" } } },
         }),
@@ -394,7 +394,7 @@ describe("reset-generation session search visibility", () => {
 
     await expect(
       resetFilter([hit], {
-        cfg: asOConfig({
+        cfg: asAurotroneConfig({
           session: { store: "/tmp/memory-search-archive-test/sessions.json" },
           tools: { sessions: { visibility: "self" } },
         }),

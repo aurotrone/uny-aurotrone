@@ -164,7 +164,7 @@ export function configureProgramHelp(
     if (command !== program) {
       return "";
     }
-    const docs = formatDocsLink("/cli", "docs.o.ai/cli");
-    return `\n${theme.heading("Examples:")}\n${fmtExamples}\n\n${theme.muted("Docs:")} ${docs}\n${theme.muted("Support:")} https://community.o.ai/\n`;
+    const docs = formatDocsLink("/cli", "docs.aurotrone.ai/cli");
+    return `\n${theme.heading("Examples:")}\n${fmtExamples}\n\n${theme.muted("Docs:")} ${docs}\n${theme.muted("Support:")} https://community.aurotrone.ai/\n`;
   });
 }

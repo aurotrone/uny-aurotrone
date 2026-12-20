@@ -15,13 +15,13 @@ import {
   runSessionMutation,
 } from "../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { preparePersonalSessionPins } from "../../state/user-preferences-session-pins.js";
 import { setCanonicalUserPreferences } from "../../state/user-preferences.js";
 import { mergeCanonicalUserProfiles } from "../../state/user-profile-writes.js";
@@ -73,7 +73,7 @@ vi.mock("./session-accessor.sqlite-archive.js", async (importOriginal) => {
   };
 });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-maintenance-planner-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-maintenance-planner-");
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -127,7 +127,7 @@ function createPlannerStore(entryCount = 0, updatedAt?: number, prefix = "planne
   if (!databasePath) {
     throw new Error("expected planner maintenance database path");
   }
-  const database = openOAgentDatabase({ agentId: "main", path: databasePath });
+  const database = openAurotroneAgentDatabase({ agentId: "main", path: databasePath });
   database.db.exec("ANALYZE; PRAGMA analysis_limit = 37;");
   const load = (name: string | number) => loadSessionEntry(scope(name));
   const transcript = (name: string | number, content = "retained history") => {
@@ -140,7 +140,7 @@ function createPlannerStore(entryCount = 0, updatedAt?: number, prefix = "planne
     const preservation = await prepareSessionMaintenancePreservation(storePath);
     onTestFinished(preservation.dispose);
     return ({ maintenanceConfig, ...options }: PlanOptions = {}) =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (owner) =>
           maintenance.applySessionEntryMaintenance(owner, {
             archiveDirectory: path.join(path.dirname(database.path), "archives"),
@@ -243,7 +243,7 @@ it("reports only the last current owner of a captured MCP session, including ret
         options,
       ),
   );
-  const source = readOAgentDatabaseIdentity(database);
+  const source = readAurotroneAgentDatabaseIdentity(database);
   expect(result.value.mcpRelease).toEqual({
     sessionIds: [last, history],
     source: {
@@ -593,7 +593,7 @@ it.each(["bulk lifecycle cleanup", "revoked commit"])(
         }),
       ).resolves.toMatchObject({ afterCount: 1, removedEntries: 65 });
     } else {
-      runOAgentWriteTransaction((owner) => {
+      runAurotroneAgentWriteTransaction((owner) => {
         for (let index = 1; index < 66; index += 1) {
           deleteSessionEntryRows(owner, key(index), { deleteOwnedWindows: true });
         }
@@ -704,7 +704,7 @@ it("refuses a prepared maintenance snapshot when a pin write starts before commi
   const env = { ...process.env, AUROTRONE_STATE_DIR: sessionDirs.make() };
   const profile = ensureProfileForEmail("late-pin@example.test", { env }).id;
   const preservation = await prepareSessionMaintenancePreservation(fixture.storePath, { env });
-  vi.spyOn(stateWorker, "runOStateWorkerOperation").mockResolvedValueOnce(undefined);
+  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockResolvedValueOnce(undefined);
   const writer = setCanonicalUserPreferences(
     profile,
     { [UI_RAIL_SHORTCUTS_PREFERENCE_KEY]: [`session:${fixture.key("keep")}`] },
@@ -723,8 +723,8 @@ it("waits for a pending preference write before preparing cleanup", async () => 
   const profile = ensureProfileForEmail("pending@example.test", options).id;
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const execute = stateWorker.runOStateWorkerOperation;
-  vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+  const execute = stateWorker.runAurotroneStateWorkerOperation;
+  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
     async (...args) => {
       entered.resolve();
       await release.promise;
@@ -737,7 +737,7 @@ it("waits for a pending preference write before preparing cleanup", async () => 
     options,
   );
   await entered.promise;
-  const read = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   const preparing = preparePersonalSessionPins(options);
   expect(read).not.toHaveBeenCalled();
   release.resolve();

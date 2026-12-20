@@ -1,13 +1,13 @@
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { runWithSqliteBusyTimeout } from "../../infra/sqlite-busy-timeout.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { retainOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { runSqliteSessionDeletionTransaction } from "./session-accessor.sqlite-deletion.js";
 import { sqliteSessionEntriesEqual } from "./session-accessor.sqlite-entry-equality.js";
@@ -51,7 +51,7 @@ type MaintenancePlan = Extract<
 >;
 
 function prepareWorkerAgeFact(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   plan: Extract<SessionMaintenanceMetadataCommand, { kind: "maintenance-plan" }>,
 ) {
   for (const change of plan.ageChanges ?? []) {
@@ -64,7 +64,7 @@ export function prepareSessionMaintenanceInWorker(
     databaseOptions: ReclamationDatabaseOptions;
   },
 ) {
-  const reader = retainOAgentDatabaseReadOnly(plan.databaseOptions);
+  const reader = retainAurotroneAgentDatabaseReadOnly(plan.databaseOptions);
   if (!reader.found) {
     throw new Error(`Cannot plan SQLite maintenance: ${reader.reason}`);
   }
@@ -85,7 +85,7 @@ export function prepareSessionMaintenanceInWorker(
     return {
       requiresWrite: prepared.requiresWrite,
       apply(
-        current: OAgentDatabase,
+        current: AurotroneAgentDatabase,
         onArchived?: Parameters<typeof applySessionEntryMaintenanceInDatabase>[3],
       ) {
         claim.assertCurrent();
@@ -120,7 +120,7 @@ export function reclaimSessionMaintenanceInTransaction(
 }
 
 export function finalizeSessionMaintenanceInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   plan: Extract<SqliteSessionReclamationPlan, { kind: "maintenance-finalize" }>,
 ): Extract<SqliteSessionReclamationResult, { kind: "maintenance-finalize" }> {
   const committedEntryIndices: number[] = [];
@@ -154,7 +154,7 @@ export function finalizeSessionMaintenanceInDatabase(
       const current = new Set(remaining.map(({ entry }) => entry.sessionId.trim()));
       const retired = sessionIds.filter((id) => !current.has(id));
       if (retired.length) {
-        const source = readOAgentDatabaseIdentity(database);
+        const source = readAurotroneAgentDatabaseIdentity(database);
         mcpRelease = {
           sessionIds: retired,
           source: {
@@ -179,10 +179,10 @@ export function finalizeSessionMaintenanceInDatabase(
 export function runSessionMaintenanceMetadataInTransaction(
   plan: SessionMaintenanceMetadataCommand & { databaseOptions: ReclamationDatabaseOptions },
   callbacks: {
-    beforeMutation?: (database: OAgentDatabase) => void;
+    beforeMutation?: (database: AurotroneAgentDatabase) => void;
     onCommit?: SqliteSessionReclamationCallbacks["onCommit"];
     beforeCommit?: (
-      database: OAgentDatabase,
+      database: AurotroneAgentDatabase,
       maintenance?: SessionEntryMaintenancePlan,
     ) => void;
     onArchived?: Parameters<typeof applySessionEntryMaintenanceInDatabase>[3];
@@ -190,9 +190,9 @@ export function runSessionMaintenanceMetadataInTransaction(
   prepared?: ReturnType<typeof prepareSessionMaintenanceInWorker>,
 ): SessionMaintenanceMetadataResult {
   if (plan.kind === "maintenance-statistics") {
-    const database = openOAgentDatabase(plan.databaseOptions);
+    const database = openAurotroneAgentDatabase(plan.databaseOptions);
     const run = () =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (current) => {
           callbacks.beforeMutation?.(current);
           refreshSessionPlannerStatisticsInDatabase(current);
@@ -211,7 +211,7 @@ export function runSessionMaintenanceMetadataInTransaction(
   }
   try {
     if (plan.kind === "maintenance-plan" && prepared?.requiresWrite === false) {
-      const database = openOAgentDatabase(plan.databaseOptions);
+      const database = openAurotroneAgentDatabase(plan.databaseOptions);
       return {
         kind: plan.kind,
         value: prepared.apply(database),
@@ -219,7 +219,7 @@ export function runSessionMaintenanceMetadataInTransaction(
         ageFact: readSessionEntryMaintenanceAgeFact(database.db, plan.input.maintenance),
       };
     }
-    return runOAgentWriteTransaction(
+    return runAurotroneAgentWriteTransaction(
       (database) => {
         callbacks.beforeMutation?.(database);
         if (plan.kind === "maintenance-age") {

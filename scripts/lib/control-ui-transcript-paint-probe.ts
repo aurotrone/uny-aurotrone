@@ -90,9 +90,9 @@ export function observeTranscriptPaint() {
     preparingRowKey?: string;
   };
   let renderer: object | undefined;
-  const previousHook = Object.getOwnPropertyDescriptor(window, "oRenderLifecycleTestHook");
-  const hook = Reflect.get(window, "oRenderLifecycleTestHook");
-  Object.defineProperty(window, "oRenderLifecycleTestHook", {
+  const previousHook = Object.getOwnPropertyDescriptor(window, "aurotroneRenderLifecycleTestHook");
+  const hook = Reflect.get(window, "aurotroneRenderLifecycleTestHook");
+  Object.defineProperty(window, "aurotroneRenderLifecycleTestHook", {
     configurable: true,
     value: (host: object, phase: string) => {
       if (Reflect.get(host, "element") === inner && Reflect.get(host, "accepted")) {
@@ -370,9 +370,9 @@ export function observeTranscriptPaint() {
     dispose() {
       marker.remove();
       if (previousHook) {
-        Object.defineProperty(window, "oRenderLifecycleTestHook", previousHook);
+        Object.defineProperty(window, "aurotroneRenderLifecycleTestHook", previousHook);
       } else {
-        Reflect.deleteProperty(window, "oRenderLifecycleTestHook");
+        Reflect.deleteProperty(window, "aurotroneRenderLifecycleTestHook");
       }
       restoreBackground();
       renderer = undefined;

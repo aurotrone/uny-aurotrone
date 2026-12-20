@@ -1,13 +1,13 @@
 import { finalizeEvent, getPublicKey, type Event } from "nostr-tools";
 import { encrypt } from "nostr-tools/nip04";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { startNostrBus } from "./nostr-bus.js";
 import { createNostrRelayFixture } from "./nostr-relay.test-harness.js";
@@ -31,7 +31,7 @@ export function useNostrAdmissionFixture() {
           throw new AggregateError(failures, "Nostr fixture cleanup failed");
         }
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         cleanup();
       }
     }),

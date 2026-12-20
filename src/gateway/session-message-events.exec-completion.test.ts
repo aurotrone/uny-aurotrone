@@ -31,7 +31,7 @@ installGatewayTestHooks({ scope: "suite" });
 
 test("commits an exec completion once without a connected WebChat reader", async ({ signal }) => {
   await using cleanup = new AsyncDisposableStack();
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-session-message-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-message-"));
   cleanup.defer(() => removeSessionTestDirectories([dir]));
   const storePath = path.join(dir, "sessions.json");
   testState.sessionStorePath = storePath;

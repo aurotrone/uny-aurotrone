@@ -11,16 +11,16 @@ import {
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
-import type { OPluginDefinition } from "../plugins/types.js";
+import type { AurotronePluginDefinition } from "../plugins/types.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGatewayAuth } from "./auth.js";
 import { loadGatewayConfigRevisionProjector } from "./config-revision-token.js";
 import { checkGatewayHttpRequestAuth } from "./http-auth-utils.js";
@@ -34,15 +34,15 @@ import {
 } from "./server/plugins-http.js";
 
 const { default: adminHttpRpc } = await loadBundledPluginFacade<{
-  default: OPluginDefinition;
+  default: AurotronePluginDefinition;
 }>({ pluginId: "admin-http-rpc", artifactBasename: "index.js" });
 
 it("preserves an admitted proxy request and rejects fresh requests after trust removal", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const email = "issuance-proxy@example.test";
     const person = await ensureCanonicalUserProfileForEmail(email);
     await setCanonicalUserProfileRole(person.id, "admin");
-    let current: OConfig = {
+    let current: AurotroneConfig = {
       gateway: {
         trustedProxies: ["127.0.0.1"],
         allowRealIpFallback: true,
@@ -84,11 +84,11 @@ it("preserves an admitted proxy request and rejects fresh requests after trust r
 it.each(["token", "password"] as const)(
   "preserves admitted credential writes and ticket issuance after %s rotation",
   async (mode) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
         const credential = (name: string) => `synthetic-${mode}-${name}-209767`;
-        const config = (name: string): OConfig => ({
+        const config = (name: string): AurotroneConfig => ({
           agents: { entries: { main: {} } },
           plugins: { enabled: false },
           gateway: { reload: { mode: "off" }, auth: { mode, [mode]: credential(name) } },
@@ -169,7 +169,7 @@ it.each(["token", "password"] as const)(
             status: response.status,
             body: (await response.json()) as {
               ok: boolean;
-              payload?: { hash: string; config: OConfig };
+              payload?: { hash: string; config: AurotroneConfig };
               error?: unknown;
             },
           };
@@ -230,7 +230,7 @@ it.each(["token", "password"] as const)(
           await fs.mkdir(path.dirname(media), { recursive: true });
           await fs.writeFile(media, "issuance marker");
           const mediaUrl = (args: Record<string, string>) =>
-            `${url}/__o__/assistant-media?${new URLSearchParams({ source: media, ...args })}`;
+            `${url}/__aurotrone__/assistant-media?${new URLSearchParams({ source: media, ...args })}`;
           const before = await fetch(mediaUrl({ meta: "1" }), {
             headers: { Authorization: `Bearer ${credential("A")}` },
           });
@@ -327,10 +327,10 @@ import { resolveSharedGatewaySessionGeneration } from "./server/ws-shared-genera
 it.each(["operator.admin", "operator.read"])(
   "preserves admitted paired %s media issuance and refuses fresh revoked requests",
   async (scope) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
-        const current: OConfig = {
+        const current: AurotroneConfig = {
           agents: { entries: { main: {} } },
           plugins: { enabled: false },
           gateway: {
@@ -345,7 +345,7 @@ it.each(["operator.admin", "operator.read"])(
         const requested = await requestDevicePairing({
           ...identity,
           publicKey: "fixture-key",
-          clientId: "o-control-ui",
+          clientId: "aurotrone-control-ui",
           clientMode: "webchat",
         });
         await approveDevicePairing(requested.request.requestId, { callerScopes: [scope] });
@@ -377,7 +377,7 @@ it.each(["operator.admin", "operator.read"])(
         await fs.mkdir(path.dirname(file), { recursive: true });
         await fs.writeFile(file, "paired ticket marker");
         const media = (args: Record<string, string>) =>
-          `${url}/__o__/assistant-media?${new URLSearchParams({ source: file, ...args })}`;
+          `${url}/__aurotrone__/assistant-media?${new URLSearchParams({ source: file, ...args })}`;
         const headers = { Authorization: `Bearer ${credential}` };
         const gate = createDeferred();
         try {

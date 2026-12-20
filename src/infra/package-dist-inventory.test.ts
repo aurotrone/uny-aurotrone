@@ -21,7 +21,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 let packageRoot: string;
 const at = (relative: string) => path.join(packageRoot, relative);
 beforeEach(() => {
-  packageRoot = dirs.make("o-dist-inventory-");
+  packageRoot = dirs.make("aurotrone-dist-inventory-");
 });
 afterEach(() => __setFsSafeTestHooksForTest());
 const words = (value: string) => value.trim().split(/\s+/u);
@@ -155,7 +155,7 @@ it("omits build and dependency artifacts while retaining packaged runtime files"
     dist/plugin-sdk/qa-lab.js dist/plugin-sdk/qa-channel.js dist/plugin-sdk/qa-channel-protocol.js
     dist/plugin-sdk/extensions/qa-lab/cli.d.ts dist/plugin-sdk/src/plugin-sdk/provider-entry.d.ts
     dist/plugin-sdk/provider-entry.d.ts dist/qa-runtime-B9LDtssJ.js dist/extensions/demo/runtime-api.js
-    dist/extensions/node_modules/o/package.json dist/extensions/demo/node_modules/left-pad/package.json
+    dist/extensions/node_modules/aurotrone/package.json dist/extensions/demo/node_modules/left-pad/package.json
   `);
   await writeFiles(LOCAL_BUILD_METADATA_DIST_PATHS, "{}\n");
   await writeFiles(["dist/feature.runtime.js.map"], "{}");
@@ -167,10 +167,10 @@ it("omits build and dependency artifacts while retaining packaged runtime files"
 });
 
 it.each([
-  { exclusion: "!dist/O.app/**", app: "dist/O.app" },
-  { exclusion: "!dist/**/*.app/**", app: "dist/.stage/O.app" },
-  { exclusion: "!dist/O.app", app: "dist/O.app" },
-  { exclusion: "!dist/**/*.app", app: "dist/.stage/O.app" },
+  { exclusion: "!dist/Aurotrone.app/**", app: "dist/Aurotrone.app" },
+  { exclusion: "!dist/**/*.app/**", app: "dist/.stage/Aurotrone.app" },
+  { exclusion: "!dist/Aurotrone.app", app: "dist/Aurotrone.app" },
+  { exclusion: "!dist/**/*.app", app: "dist/.stage/Aurotrone.app" },
 ])(
   "honors package files exclusions ($exclusion) when writing the dist inventory",
   async ({ exclusion, app }) => {
@@ -251,7 +251,7 @@ it("matches install-stage paths case-insensitively across path segments", () => 
   const paths = words(`
     dist/extensions/brave/.aurotrone-install-stage/node_modules/typebox/package.json
     dist/Extensions/browser/.AUROTRONE-INSTALL-STAGE-AbC123/node_modules/playwright-core/package.json
-    Dist/Extensions/browser/.O-Install-Stage/package.json
+    Dist/Extensions/browser/.Aurotrone-Install-Stage/package.json
     dist/extensions/browser/.aurotrone-runtime-deps-copy-AbC123/package.json dist/extensions/.aurotrone-install-stage
   `);
   expect(paths.map(isInstallStage)).toEqual([true, true, true, false, false]);

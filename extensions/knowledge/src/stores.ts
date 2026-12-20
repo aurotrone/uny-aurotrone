@@ -1,9 +1,9 @@
 import path from "node:path";
 import type { Worker } from "node:worker_threads";
-import { listAgentIds, tryResolveDefaultAgentId } from "o/plugin-sdk/agent-scope-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { listAgentIds, tryResolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import {
   maintenancePrincipal,
   pinPrincipal,
@@ -51,7 +51,7 @@ export type Opened =
       binding?: string;
       message: string;
     });
-type Host = Pick<OPluginApi, "runtime">;
+type Host = Pick<AurotronePluginApi, "runtime">;
 const NO_GRANTS: ConversationGrants = Object.freeze({});
 type RecallOperation =
   | "memoryCandidates"

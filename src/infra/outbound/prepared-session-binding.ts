@@ -1,4 +1,4 @@
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   captureGenericBindingSupport,
   readCurrentConversationBindingSelectionAsync,
@@ -92,7 +92,7 @@ export async function prepareSessionBindingSelection(
       }
     }
     if (native.length) {
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       checks.push(() => context.admission.assertCurrent());
     }
     const values = native.length

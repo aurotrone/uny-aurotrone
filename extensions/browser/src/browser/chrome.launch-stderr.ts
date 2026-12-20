@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { createBoundedUtf8Tail } from "./bounded-utf8-tail.js";
 import { CHROME_STDERR_HINT_MAX_CHARS } from "./cdp-timeouts.js";
 

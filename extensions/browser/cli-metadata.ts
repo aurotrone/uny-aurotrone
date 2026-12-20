@@ -1,7 +1,7 @@
-import { definePluginEntry, type OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { isBrowserMachineOutput } from "./cli-output-mode.js";
 
-export function registerBrowserCliMetadata(api: OPluginApi) {
+export function registerBrowserCliMetadata(api: AurotronePluginApi) {
   api.registerCli(
     async ({ program }) => {
       const { registerBrowserCli } = await import("./src/cli/browser-cli.js");

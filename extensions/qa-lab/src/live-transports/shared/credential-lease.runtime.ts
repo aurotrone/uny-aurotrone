@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { readProviderTextResponse } from "o/plugin-sdk/provider-http";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readProviderTextResponse } from "aurotrone/plugin-sdk/provider-http";
 import { z } from "zod";
 import { resolveQaConvexCredentialEnv } from "../../qa-credentials-bootstrap.runtime.js";
 import {
@@ -30,7 +30,7 @@ const CHUNKED_PAYLOAD_MAX_CHUNKS_ENV = "AUROTRONE_QA_CREDENTIAL_PAYLOAD_MAX_CHUN
 const RETRY_BACKOFF_MS = [500, 1_000, 2_000, 4_000, 5_000] as const;
 const HEARTBEAT_RETRY_DELAYS_MS = [1_000, 3_000, 5_000] as const;
 const RETRYABLE_ACQUIRE_CODES = new Set(["POOL_EXHAUSTED", "NO_CREDENTIAL_AVAILABLE"]);
-const CHUNKED_PAYLOAD_MARKER = "__oQaCredentialPayloadChunksV1";
+const CHUNKED_PAYLOAD_MARKER = "__aurotroneQaCredentialPayloadChunksV1";
 
 const convexAcquireSuccessSchema = z.object({
   status: z.literal("ok"),

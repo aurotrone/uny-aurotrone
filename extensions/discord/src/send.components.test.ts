@@ -25,9 +25,9 @@ vi.mock("./components-registry.js", () => ({
   registerDiscordComponentEntries: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("./send.outbound.js", () => ({ sendMessageDiscord: sendMessageDiscordMock }));
-vi.mock("o/plugin-sdk/outbound-media", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/outbound-media")>(
-    "o/plugin-sdk/outbound-media",
+vi.mock("aurotrone/plugin-sdk/outbound-media", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/outbound-media")>(
+    "aurotrone/plugin-sdk/outbound-media",
   )),
   loadOutboundMediaFromUrl: loadOutboundMediaFromUrlMock,
 }));

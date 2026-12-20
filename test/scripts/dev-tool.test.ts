@@ -105,7 +105,7 @@ describe("lint parity", () => {
       writeFileSync(path.join(root, "lint"), "console.log('{\"diagnostics\":[]}');");
       const result = spawnSync(
         resolveTestNodeExecPath(),
-        [path.resolve("scripts/run-oxlint.mjs"), "--o-focused-config", "file.ts"],
+        [path.resolve("scripts/run-oxlint.mjs"), "--aurotrone-focused-config", "file.ts"],
         {
           cwd: root,
           encoding: "utf8",

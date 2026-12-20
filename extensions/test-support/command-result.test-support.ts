@@ -1,4 +1,4 @@
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
 
 export function commandResult(overrides: Partial<SpawnResult> = {}): SpawnResult {
   return {

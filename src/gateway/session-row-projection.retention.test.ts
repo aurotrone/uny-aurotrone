@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { readGlobalSingleton } from "../shared/global-singleton.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createSessionCatalogRequestEntrySnapshot,
   selectSessionCatalogEntryKeys,
@@ -23,7 +23,7 @@ import {
 import { listProjectedSessions, prepareSessionRowSelection } from "./session-utils-list.js";
 
 it("releases superseded display configs while resident row facts remain usable", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = (name: string) => ({ agents: { entries: { main: { identity: { name } } } } });
     setRuntimeConfigSnapshot(config("Initial"));
     const keys = Array.from({ length: 4 }, (_, index) => `agent:main:config-retention-${index}`);
@@ -58,7 +58,7 @@ it("releases superseded display configs while resident row facts remain usable",
 });
 
 it("releases old catalog planning rosters while published adoption identities remain usable", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const key = "agent:main:catalog-retention";
@@ -95,7 +95,7 @@ it("releases old catalog planning rosters while published adoption identities re
 });
 
 it("collects superseded resident rows and their materializations after metadata refreshes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const keys = Array.from({ length: 4 }, (_, index) => `agent:main:retention-${index}`);
@@ -110,7 +110,7 @@ it("collects superseded resident rows and their materializations after metadata 
       write(key, 0);
     }
     const listeners = readGlobalSingleton(
-      Symbol.for("o.internalSessionTranscriptListeners"),
+      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
     );
     if (!(listeners instanceof Set)) {
       throw new Error("Transcript listener registry is unavailable");
@@ -186,7 +186,7 @@ it("collects superseded resident rows and their materializations after metadata 
 });
 
 it("does not retain a superseded child entry through a held parent display row", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const parent = "agent:main:compact-parent";

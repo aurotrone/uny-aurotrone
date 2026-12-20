@@ -1,7 +1,7 @@
 import { lookup } from "node:dns/promises";
-import { isPrivateIpAddress } from "o/plugin-sdk/ssrf-policy";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { fetchWithTimeout } from "o/plugin-sdk/text-utility-runtime";
+import { isPrivateIpAddress } from "aurotrone/plugin-sdk/ssrf-policy";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { fetchWithTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { GRAPH_HOSTS, SHAREPOINT_HOSTS } from "./microsoft-hosts.js";
 import { resolveMSTeamsSharePointUploadTimeoutMs } from "./request-timeout.js";
 import { buildUserAgent } from "./user-agent.js";

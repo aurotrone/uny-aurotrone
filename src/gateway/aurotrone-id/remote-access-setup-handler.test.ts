@@ -52,11 +52,11 @@ vi.mock("../server-methods/personal-profile-authorization.js", async (importOrig
     },
   ),
 }));
-vi.mock("../../state/user-profile-o-id.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/user-profile-o-id.js")>()),
-  linkCanonicalOIdUserProfile: store.link,
-  readOIdLinkedProfile: store.linkedProfile,
-  readOIdLinksOfProfile: store.linksOf,
+vi.mock("../../state/user-profile-aurotrone-id.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/user-profile-aurotrone-id.js")>()),
+  linkCanonicalAurotroneIdUserProfile: store.link,
+  readAurotroneIdLinkedProfile: store.linkedProfile,
+  readAurotroneIdLinksOfProfile: store.linksOf,
 }));
 const security = vi.hoisted(() => vi.fn());
 vi.mock("../../infra/diagnostic-events.js", async (importOriginal) => ({
@@ -99,7 +99,7 @@ const loopback = (): Client => ({
   internal: { isLocalClient: true },
 });
 
-let handlers: typeof import("../server-methods/o-id.js").oIdHandlers;
+let handlers: typeof import("../server-methods/aurotrone-id.js").aurotroneIdHandlers;
 let tokenClaims: Record<string, unknown> = {};
 
 beforeAll(async () => {
@@ -139,14 +139,14 @@ beforeAll(async () => {
       });
     }),
   );
-  ({ oIdHandlers: handlers } = await import("../server-methods/o-id.js"));
+  ({ aurotroneIdHandlers: handlers } = await import("../server-methods/aurotrone-id.js"));
 });
 
 afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-const config = { gateway: { oId: { ...AUROTRONE_ID } } };
+const config = { gateway: { aurotroneId: { ...AUROTRONE_ID } } };
 const live = new Set<Client>();
 const service = {
   checkAuroName: vi.fn(async () => ({
@@ -203,7 +203,7 @@ async function call(method: string, client: Client, params: Record<string, unkno
       getRuntimeConfig: () => config,
       getClientConnIds: (match: (candidate: unknown) => boolean) =>
         new Set([...live].filter(match).map((entry) => entry.connId ?? "")),
-      oIdService: service,
+      aurotroneIdService: service,
       logGateway,
     },
   } as unknown as GatewayRequestHandlerOptions);
@@ -211,7 +211,7 @@ async function call(method: string, client: Client, params: Record<string, unkno
 }
 
 const authority = (client: Client, params: Record<string, unknown>) =>
-  call("oId.authority", client, params);
+  call("aurotroneId.authority", client, params);
 
 const commitParams = {
   action: "commit",
@@ -222,11 +222,11 @@ const commitParams = {
 };
 
 async function deviceSignIn(client: Client): Promise<string> {
-  const started = await call("oId.account", client, { action: "device_begin" });
+  const started = await call("aurotroneId.account", client, { action: "device_begin" });
   await new Promise((resolve) => {
     setTimeout(resolve, 5);
   });
-  const done = await call("oId.account", client, {
+  const done = await call("aurotroneId.account", client, {
     action: "device_poll",
     state: (started.payload as { state: string }).state,
   });
@@ -236,7 +236,7 @@ async function deviceSignIn(client: Client): Promise<string> {
 beforeEach(() => {
   vi.clearAllMocks();
   live.clear();
-  config.gateway.oId = { ...AUROTRONE_ID };
+  config.gateway.aurotroneId = { ...AUROTRONE_ID };
 });
 
 describe("Turn on remote access over a personal sign-in", () => {
@@ -268,11 +268,11 @@ describe("Turn on remote access over a personal sign-in", () => {
     expect(store.linkedProfile).toHaveBeenCalledExactlyOnceWith("acct-josh");
     expect(store.link).not.toHaveBeenCalled();
     expect(logGateway.info).toHaveBeenCalledWith(
-      "o-id: remote access commit success route=personal_admin via=tailscale profile=profile-josh user=josh@tailnet.example",
+      "aurotrone-id: remote access commit success route=personal_admin via=tailscale profile=profile-josh user=josh@tailnet.example",
     );
     expect(security).toHaveBeenCalledWith(
       expect.objectContaining({
-        action: "o_id.remote_access.commit",
+        action: "aurotrone_id.remote_access.commit",
         outcome: "success",
         actor: expect.objectContaining({ channel: "tailscale", role: "admin" }),
         attributes: { route: "personal_admin" },
@@ -292,7 +292,7 @@ describe("Turn on remote access over a personal sign-in", () => {
     josh.authenticatedUserProfile = { profileId: "someone-else" };
     expect(() => assertCurrent?.()).toThrow("this connection changed");
     josh.authenticatedUserProfile = { profileId: "profile-josh" };
-    config.gateway.oId.enabled = false;
+    config.gateway.aurotroneId.enabled = false;
     expect(() => assertCurrent?.()).toThrow("this connection changed");
   });
 
@@ -361,7 +361,7 @@ describe("Turn on remote access over a personal sign-in", () => {
     });
     expect(store.link).not.toHaveBeenCalled();
     expect(logGateway.info).toHaveBeenCalledWith(
-      "o-id: remote access commit success route=local via=loopback",
+      "aurotrone-id: remote access commit success route=local via=loopback",
     );
   });
 
@@ -395,7 +395,7 @@ describe("Turn on remote access over a personal sign-in", () => {
     ],
     [
       "an admin relayed by the Aurotrone ID tunnel",
-      { ...admin(), internal: { authenticatedOperator: true, oIdPeerKey: "iroh:aa" } },
+      { ...admin(), internal: { authenticatedOperator: true, aurotroneIdPeerKey: "iroh:aa" } },
       "not_local_operator",
     ],
   ])("refuses %s", async (_name, client, code) => {
@@ -432,7 +432,7 @@ describe("Turn on remote access over a personal sign-in", () => {
   });
 
   it("does not make a personal admin an owner client", async () => {
-    expect(await call("oId.people", admin(), {})).toMatchObject({
+    expect(await call("aurotroneId.people", admin(), {})).toMatchObject({
       ok: false,
       code: "not_owner",
     });
@@ -461,17 +461,17 @@ describe("Turn on remote access over a personal sign-in", () => {
   });
 
   it("reports who may turn on remote access, and the publication to a personal admin", async () => {
-    expect(await call("oId.status", admin(), {})).toMatchObject({
+    expect(await call("aurotroneId.status", admin(), {})).toMatchObject({
       ok: true,
       payload: {
         remoteAccessSetup: "personal_admin",
         publication: { state: "failed", code: "needs_link_code" },
       },
     });
-    const graham = await call("oId.status", member(), {});
+    const graham = await call("aurotroneId.status", member(), {});
     expect(graham).toMatchObject({ ok: true, payload: { remoteAccessSetup: null } });
     expect(graham.payload).not.toHaveProperty("publication");
-    expect(await call("oId.status", loopback(), {})).toMatchObject({
+    expect(await call("aurotroneId.status", loopback(), {})).toMatchObject({
       payload: { remoteAccessSetup: "local" },
     });
   });

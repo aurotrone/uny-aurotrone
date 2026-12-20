@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
 import {
   parsePublicConfigDiagnosticLines,
@@ -31,7 +31,7 @@ export function launchCanary(params: {
   const { args, env, capture } = params;
   params.assertCurrent?.();
   const runtime = params.nodeRunner ?? process.execPath;
-  const invocation = resolveOCliInvocation({
+  const invocation = resolveAurotroneCliInvocation({
     execPath: runtime,
     execArgv: resolveRuntimeArgs(runtime),
     entryPath: params.entryPath,

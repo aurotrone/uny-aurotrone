@@ -223,8 +223,8 @@ if (output) {
   ]);
   let rows = [];
   const installed = new Set();
-  const key = Symbol.for("o.benchmark.deletePhases");
-  const syncKey = Symbol.for("o.benchmark.deletePhasesSync");
+  const key = Symbol.for("aurotrone.benchmark.deletePhases");
+  const syncKey = Symbol.for("aurotrone.benchmark.deletePhasesSync");
   const beginPhase = (name) => ({
     wall: performance.now(),
     cpu: process.cpuUsage(),
@@ -330,7 +330,7 @@ if (output) {
           edits.push(
             [
               node.body.start + 1,
-              `return ${node.async ? "await " : ""}globalThis[Symbol.for("o.benchmark.deletePhases${node.async ? "" : "Sync"}")](${JSON.stringify(node.id.name)},${node.async ? "async" : ""}()=>{`,
+              `return ${node.async ? "await " : ""}globalThis[Symbol.for("aurotrone.benchmark.deletePhases${node.async ? "" : "Sync"}")](${JSON.stringify(node.id.name)},${node.async ? "async" : ""}()=>{`,
             ],
             [node.body.end - 1, `}${gitArgs});`],
           );

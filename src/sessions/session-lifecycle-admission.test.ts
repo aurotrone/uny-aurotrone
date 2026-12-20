@@ -1,5 +1,5 @@
 import { setImmediate as waitForImmediate } from "node:timers/promises";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";

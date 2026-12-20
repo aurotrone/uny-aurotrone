@@ -4,7 +4,7 @@ import { threadId } from "node:worker_threads";
 import { expect } from "vitest";
 import { fixtureReceiptWorkerClientSource } from "../../test/helpers/fixture-receipts.js";
 import type { AgentModelEntryConfig } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import { prepareSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.async.js";
 import { replaceRuntimeAuthProfileStoreSnapshots } from "./auth-profiles/runtime-snapshots.js";
@@ -150,7 +150,7 @@ if (!isMainThread) {
 }
 module.exports = { id: ${JSON.stringify(UNRELATED_PLUGIN_ID)}, register() {} };
 `,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: UNRELATED_PLUGIN_ID,
       ...(kind ? { kind } : {}),
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -346,7 +346,7 @@ module.exports = {
     UNRELATED_SYNTHETIC_AUTH_ID,
   ];
   writeFixtureFiles(pluginDir, {
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: PLUGIN_ID,
       providers: [
         PROVIDER_ID,
@@ -386,7 +386,7 @@ export async function createCatalogFixture(
     codexNativeHomeScope?: "agent" | "user";
   },
 ) {
-  const root = makeTempDir("o-model-catalog-worker-");
+  const root = makeTempDir("aurotrone-model-catalog-worker-");
   const stateDir = path.join(root, "state");
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   const workspaceDir = path.join(root, "workspace");
@@ -436,7 +436,7 @@ export async function createCatalogFixture(
   const config = {
     agents: { defaults: { model: `${PROVIDER_ID}/sqlite-model`, models } },
     plugins: { allow: Object.keys(entries), load: { paths: [pluginFile] }, entries },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   await seedFixturePluginModelCatalog(agentDir, env, PLUGIN_ID, PROVIDER_ID);
   const profiles: AuthProfileStore["profiles"] = {
     [PROFILE_ID]: {

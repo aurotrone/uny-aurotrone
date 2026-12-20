@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum NativeConversationTrace {
     private static let enabled = ProcessInfo.processInfo.environment["AUROTRONE_DEBUG_CONVERSATION_BRIDGE"] == "1"

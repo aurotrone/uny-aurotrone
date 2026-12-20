@@ -1,6 +1,6 @@
 import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
 import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { isTranscriptOnlyOAssistantMessage } from "./transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantMessage } from "./transcript-only-aurotrone-assistant.js";
 
 export type PromptCacheUsage = {
   input: number;
@@ -29,7 +29,7 @@ export function latestRunUsage(messages: readonly unknown[] | undefined, include
     if (message?.role === "user") {
       break;
     }
-    if (message?.role !== "assistant" || isTranscriptOnlyOAssistantMessage(message)) {
+    if (message?.role !== "assistant" || isTranscriptOnlyAurotroneAssistantMessage(message)) {
       continue;
     }
     const usage = asNullableObjectRecord(message.usage);

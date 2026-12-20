@@ -24,7 +24,7 @@ export function registerRunMainTimelineTests({
   ])(
     "preserves %s %s config ownership when startup tracing is enabled",
     async (command, subcommand) => {
-      const root = tempDirs.make("o-node-timeline-");
+      const root = tempDirs.make("aurotrone-node-timeline-");
       const timelinePath = path.join(root, "timeline.jsonl");
       if (command === "node") {
         tryRouteCliMock.mockResolvedValueOnce(true);

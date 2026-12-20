@@ -4,7 +4,7 @@ import type {
   WorkboardSessionsBoard,
   WorkboardSessionsBoardRead,
 } from "@aurotrone/workboard-contract";
-import type { ControlUiAgentPickerProps } from "o/plugin-sdk/control-ui";
+import type { ControlUiAgentPickerProps } from "aurotrone/plugin-sdk/control-ui";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { mountPage } from "./workboard-page.test-support.ts";
 

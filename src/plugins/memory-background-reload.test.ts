@@ -13,7 +13,7 @@ import {
   clearRuntimeConfigSnapshot as clearFixtureRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot as setFixtureRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
   createLazyPluginRuntime,
@@ -35,7 +35,7 @@ import { preparePluginLoaderAliases } from "./sdk-alias.js";
 import { PLUGIN_SERVICE_REPLACEMENT_STOP_TIMEOUT_MS } from "./services.js";
 import { startPluginServices, type PluginServicesHandle } from "./services.test-support.js";
 import { createPluginRecord } from "./status.test-helpers.js";
-import type { OPluginDefinition } from "./types.js";
+import type { AurotronePluginDefinition } from "./types.js";
 
 const repository = fileURLToPath(new URL("../..", import.meta.url));
 const loaderOptions = { devSourceRoot: repository, pluginSdkResolution: "src" as const };
@@ -49,9 +49,9 @@ const pluginSource = {
 const openingTurn = new AsyncLocalStorage<string>();
 const logger = { info() {}, warn() {}, error() {}, debug() {} };
 const providerId = "background-reload-fixture";
-const { createOTestState } = loadHost(
-  path.join(repository, "src/test-utils/o-test-state.ts"),
-) as typeof import("../test-utils/o-test-state.js");
+const { createAurotroneTestState } = loadHost(
+  path.join(repository, "src/test-utils/aurotrone-test-state.ts"),
+) as typeof import("../test-utils/aurotrone-test-state.js");
 function loadNativeHost(source: string): unknown {
   const loaded = tryNativeRequireModule(path.join(repository, source), {
     aliasMap: preparePluginLoaderAliases({
@@ -88,7 +88,7 @@ const { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } = loadNativeHost(
 
 type RegistryHost = ReturnType<typeof createPluginRegistry>;
 type SyncReason = "watch" | "session-delta" | "session-startup-catchup";
-type MemorySearchSettings = NonNullable<NonNullable<OConfig["memory"]>["search"]>;
+type MemorySearchSettings = NonNullable<NonNullable<AurotroneConfig["memory"]>["search"]>;
 type MemoryManagerInternals = RegisteredMemorySearchManager & {
   syncBackground(params: MemorySyncParams): Promise<void>;
   listSessionCorpusEntries(): Promise<unknown[]>;
@@ -100,19 +100,19 @@ function memoryConfig(
   workspace: string,
   search: MemorySearchSettings = { sources: ["memory"], rememberAcrossConversations: false },
   agentId = "main",
-): OConfig {
+): AurotroneConfig {
   return {
     agents: { entries: { [agentId]: { workspace } } },
     memory: { search: { provider: "none", store: { vector: { enabled: false } }, ...search } },
   };
 }
 
-function publishConfig(config: OConfig) {
+function publishConfig(config: AurotroneConfig) {
   setRuntimeConfigSnapshot(config, config);
   setFixtureRuntimeConfigSnapshot(config, config);
 }
 
-async function cleanupState(state: Awaited<ReturnType<typeof createOTestState>>) {
+async function cleanupState(state: Awaited<ReturnType<typeof createAurotroneTestState>>) {
   await state.cleanup().finally(() => {
     clearRuntimeConfigSnapshot();
     clearFixtureRuntimeConfigSnapshot();
@@ -121,7 +121,7 @@ async function cleanupState(state: Awaited<ReturnType<typeof createOTestState>>)
 
 async function openManager(
   memory: ReturnType<typeof loadMemory>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId = "main",
   purpose?: "cli",
 ) {
@@ -140,7 +140,7 @@ function registryHost() {
   });
 }
 
-function loadMemory(host: RegistryHost, config: OConfig) {
+function loadMemory(host: RegistryHost, config: AurotroneConfig) {
   const record = createPluginRecord({
     id: "memory-core",
     ...pluginSource,
@@ -151,7 +151,7 @@ function loadMemory(host: RegistryHost, config: OConfig) {
   const api = host.createApi(record, { config });
   const instance = getPluginInstance(record) as PluginInstance;
   bindPluginInstanceModuleLoader({ instance, ...pluginSource, ...loaderOptions });
-  const module = instance.loadModule(memorySource) as { default: OPluginDefinition };
+  const module = instance.loadModule(memorySource) as { default: AurotronePluginDefinition };
   assert(module.default.register);
   runPluginRegisterSyncInRegistry(module.default.register, api, host.registry, record.id);
   const runtime = host.registry.memoryCapabilities[0]?.capability.runtime;
@@ -226,7 +226,7 @@ async function writeMemory(workspace: string, relativePath: string, text: string
 it("retires live watchers and starts successor indexing without a search or turn", async ({
   signal,
 }) => {
-  const state = await createOTestState({ label: "memory-watcher-retirement" });
+  const state = await createAurotroneTestState({ label: "memory-watcher-retirement" });
   const config = memoryConfig(state.workspaceDir);
   const { subscriptions, release, nextSubscription } = registerMemoryWorkspaceWatch(
     state.workspaceDir,
@@ -297,7 +297,7 @@ it("retires live watchers and starts successor indexing without a search or turn
 it("restarts memory watchers after reload waits for active indexing past its stop deadline", async ({
   signal,
 }) => {
-  const state = await createOTestState({ label: "memory-indexing-reload-timeout" });
+  const state = await createAurotroneTestState({ label: "memory-indexing-reload-timeout" });
   const config = memoryConfig(state.workspaceDir);
   const entered = createDeferredCore();
   const releaseIndexing = createDeferredCore();
@@ -351,7 +351,7 @@ it("restarts memory watchers after reload waits for active indexing past its sto
 });
 
 it("retires Memory Core while session startup discovery is in flight", async ({ signal }) => {
-  const state = await createOTestState({ label: "memory-startup-retirement" });
+  const state = await createAurotroneTestState({ label: "memory-startup-retirement" });
   const config = memoryConfig(state.workspaceDir, { sources: ["sessions"] });
   publishConfig(config);
   const memory = loadMemory(registryHost(), config);
@@ -397,7 +397,7 @@ it("retires Memory Core while session startup discovery is in flight", async ({ 
 it.for([false, true])(
   "syncs detached background work after reload (replace Memory Core: %s)",
   async (replaceMemory, { signal }) => {
-    const state = await createOTestState({ label: "memory-background-reload" });
+    const state = await createAurotroneTestState({ label: "memory-background-reload" });
     const managers = new Set<RegisteredMemorySearchManager>();
     const instances: PluginInstance[] = [];
     const releases: Array<() => void> = [];
@@ -410,7 +410,7 @@ it.for([false, true])(
           run,
         ),
       );
-    const config = (agentId: string, reason?: SyncReason): OConfig => ({
+    const config = (agentId: string, reason?: SyncReason): AurotroneConfig => ({
       ...memoryConfig(
         path.join(state.workspaceDir, agentId),
         {
@@ -616,7 +616,7 @@ it.for([false, true])(
 it("cancels held detached maintenance embeddings during strict memory-core replacement", async ({
   signal,
 }) => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "memory-detached-maintenance-strict-reload",
   });
   let holdRequests = false;

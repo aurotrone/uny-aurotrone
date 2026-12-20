@@ -35,7 +35,7 @@ function canonicalPackages(value) {
   if (
     packages.length === 0 ||
     new Set(packages).size !== packages.length ||
-    packages.some((entry) => !/^@o\/[a-z0-9][a-z0-9._-]*$/u.test(entry))
+    packages.some((entry) => !/^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u.test(entry))
   ) {
     fail("AuroHub bootstrap approval requires a unique @aurotrone/* package set.");
   }
@@ -209,7 +209,7 @@ if (expectedWorkflowSha && run.headSha !== expectedWorkflowSha) {
   );
 }
 const [workflowPath, workflowFullRef] = String(run.path ?? "").split("@", 2);
-if (workflowPath !== ".github/workflows/o-release-publish.yml") {
+if (workflowPath !== ".github/workflows/aurotrone-release-publish.yml") {
   fail(`Referenced release publish run ${releasePublishRunId} has untrusted workflow path.`);
 }
 if (expectedWorkflowFullRef && workflowFullRef && workflowFullRef !== expectedWorkflowFullRef) {

@@ -66,7 +66,7 @@ export function projectCompletedProjectMoves(messages: AgentMessage[]): AgentMes
     const notice = messages[noticeIndex];
     if (
       notice?.role === "custom" &&
-      notice.customType === "o.sessions_yield" &&
+      notice.customType === "aurotrone.sessions_yield" &&
       asOptionalObjectRecord(notice.details)?.message === moveNotice
     ) {
       changes.set(noticeIndex, undefined);

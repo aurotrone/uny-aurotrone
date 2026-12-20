@@ -408,7 +408,7 @@ export function createApplicationGateway(
     };
     const clientOptions: GatewayBrowserClientOptions = {
       ...credentials.prepare(nextConnection, credentialsChanged, client),
-      clientName: options.clientOptions?.clientName ?? "o-control-ui",
+      clientName: options.clientOptions?.clientName ?? "aurotrone-control-ui",
       clientVersion: CONTROL_UI_BUILD_INFO.version ?? "dev",
       clientBuildId: CONTROL_UI_BUILD_INFO.buildId,
       platform: options.clientOptions?.platform,

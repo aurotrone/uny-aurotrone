@@ -308,7 +308,7 @@ describe("update conversation notices", () => {
   });
 
   it("states the recorded failure cause once, without stack frames or internal labels", () => {
-    const cause = "ENOENT: no such file or directory, open '/opt/o/dist/manifest.json'";
+    const cause = "ENOENT: no such file or directory, open '/opt/aurotrone/dist/manifest.json'";
     const run = {
       status: "failed" as const,
       phase: "finished" as const,
@@ -318,7 +318,7 @@ describe("update conversation notices", () => {
         {
           step: "outcome",
           status: "failed" as const,
-          detail: `file:///opt/o/dist/check-release.js:4\n  ^\n\nError: ${cause}\n    at Object.readFileSync (node:fs:441:20)\nCaused by: quota exceeded\n    at x (/opt/x.js:1:1)\n\nNode.js v24.22.1`,
+          detail: `file:///opt/aurotrone/dist/check-release.js:4\n  ^\n\nError: ${cause}\n    at Object.readFileSync (node:fs:441:20)\nCaused by: quota exceeded\n    at x (/opt/x.js:1:1)\n\nNode.js v24.22.1`,
           stdoutTail: `npm error Error: ${cause}\nnpm error     at main (/opt/x.js:1:1)`,
           stderrTail: `aurotrone: WARNING: old Node\n[aurotrone] The CLI command failed.\n[aurotrone] Reason: ${cause}\n[aurotrone] For help, run \`aurotrone doctor\`.`,
           failureFacts: [
@@ -334,7 +334,7 @@ describe("update conversation notices", () => {
     };
     const text = renderUpdateRunSummary(run);
     expect(text.split("\n")[1]).toBe(
-      `Update failed while preparing the update. file:///opt/o/dist/check-release.js:4 ${cause} Caused by: quota exceeded gateway.port: Expected a number.`,
+      `Update failed while preparing the update. file:///opt/aurotrone/dist/check-release.js:4 ${cause} Caused by: quota exceeded gateway.port: Expected a number.`,
     );
     expect(
       isUpdateRunTerminalNoticeText(

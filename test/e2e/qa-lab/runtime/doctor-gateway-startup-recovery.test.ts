@@ -41,10 +41,10 @@ it("isolates doctor commands from host lifecycle, credentials, and target overri
   expect(env).toMatchObject({
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/1001/bus",
     HOME: accountHome,
-    AUROTRONE_CONFIG_PATH: path.join(accountHome, ".o-qa-doctor-policy", "o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(accountHome, ".aurotrone-qa-doctor-policy", "aurotrone.json"),
     AUROTRONE_PROFILE: "qa-doctor-policy",
     AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_STATE_DIR: path.join(accountHome, ".o-qa-doctor-policy"),
+    AUROTRONE_STATE_DIR: path.join(accountHome, ".aurotrone-qa-doctor-policy"),
     PATH: "/usr/bin",
     XDG_RUNTIME_DIR: "/run/user/1001",
   });
@@ -65,7 +65,7 @@ it("requires an explicit native-systemd opt-in", () => {
 });
 
 it("writes honest blocked evidence before native execution is enabled", async () => {
-  const artifactBase = path.join(tempRoots.make("o-doctor-systemd-"), "artifacts");
+  const artifactBase = path.join(tempRoots.make("aurotrone-doctor-systemd-"), "artifacts");
 
   const evidence = await testing.runProducer({ artifactBase, repoRoot: process.cwd() }, {});
 

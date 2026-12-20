@@ -29,7 +29,7 @@ it.each([
         query: vi.fn(),
         runTransaction: (operation) => operation(),
       };
-      Object.defineProperty(postgres, Symbol.for("o.postgres-sync-connection"), {
+      Object.defineProperty(postgres, Symbol.for("aurotrone.postgres-sync-connection"), {
         value: true,
       });
       const source = captureSessionEntryPublicationSource(
@@ -38,7 +38,7 @@ it.each([
           identity: `unadmitted-${engine}`,
           birthtime: undefined,
           incarnation: "test",
-          filename: `/unadmitted-${engine}/o-agent.sqlite`,
+          filename: `/unadmitted-${engine}/aurotrone-agent.sqlite`,
         },
       );
 

@@ -1,8 +1,8 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   createResolvedDirectoryEntriesLister,
   type DirectoryConfigParams,
-} from "o/plugin-sdk/directory-config-runtime";
+} from "aurotrone/plugin-sdk/directory-config-runtime";
 import {
   mergeDiscordAccountConfig,
   resolveDefaultDiscordAccountId,

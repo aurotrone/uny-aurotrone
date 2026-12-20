@@ -81,7 +81,7 @@ describe("worker memory budget", () => {
     const { budget } = setup({ usageMiB: 0 });
     const reads = budget.registerPool(
       {},
-      new URL("file:///runtime/o-state-read.worker.js"),
+      new URL("file:///runtime/aurotrone-state-read.worker.js"),
       2,
     );
     expect(reads.floor).toBe(2);
@@ -229,13 +229,13 @@ describe("worker memory budget", () => {
           } from ${JSON.stringify(new URL("./worker-memory-budget.ts", import.meta.url).href)};
           assert.equal(isMainThread, true);
           initializeWorkerMemoryBudget(${JSON.stringify(profile("lean"))}, undefined);
-          assert.equal(getEnvironmentData("o.workerMemoryBudget.floorOnly"), true);
+          assert.equal(getEnvironmentData("aurotrone.workerMemoryBudget.floorOnly"), true);
           assert.notEqual(getWorkerMemoryBudgetSnapshot(), undefined);
           const previousPool = createWorkerPoolMemoryBudget({}, new URL(${JSON.stringify(transcriptUrl.href)}), 2);
           assert.equal(previousPool?.isCurrent(), true);
           initializeWorkerMemoryBudget(${JSON.stringify(profile("standard"))}, undefined);
           assert.equal(previousPool.isCurrent(), false);
-          assert.equal(getEnvironmentData("o.workerMemoryBudget.floorOnly"), undefined);
+          assert.equal(getEnvironmentData("aurotrone.workerMemoryBudget.floorOnly"), undefined);
           assert.equal(getWorkerMemoryBudgetSnapshot(), undefined);
           console.log("retired");
         `,

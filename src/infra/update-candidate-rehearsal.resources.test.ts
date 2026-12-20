@@ -7,12 +7,12 @@ import { z } from "zod";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveOwnedManagedUpdateEnv } from "../cli/update-cli/update-command-service-env.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObject } from "../config/validation.js";
 import { exitCodeFromFindings, runDoctorLintChecks } from "../flows/doctor-lint-flow.js";
 import type { HealthCheck } from "../flows/health-checks.js";
 import * as exec from "../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/o-agent-schema-v25.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import * as diskSpace from "./disk-space.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
@@ -72,7 +72,7 @@ function capacity(available: (target: string) => number | null, totalBytes = 102
 async function expectSize(file: string, size: number) {
   expect((await fs.stat(file)).size).toBe(size);
 }
-const readConfig = async (file: string): Promise<OConfig> =>
+const readConfig = async (file: string): Promise<AurotroneConfig> =>
   JSON.parse(await fs.readFile(file, "utf8"));
 const readFiles = (files: string[]) => Promise.all(files.map((file) => fs.readFile(file)));
 function readDatabase(file: string, query: string) {
@@ -87,7 +87,7 @@ async function fixture(sizeMiB = 0, ids = ["main"], worker = true) {
   }
   const stateDir = path.join(root, "source");
   const files = ids.map((id) =>
-    path.join(stateDir, "agents", id, "agent", "o-agent.sqlite"),
+    path.join(stateDir, "agents", id, "agent", "aurotrone-agent.sqlite"),
   );
   for (const file of files) {
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -100,7 +100,7 @@ async function fixture(sizeMiB = 0, ids = ["main"], worker = true) {
 
 it("records deferred credential availability in the snapshot receipt", async () => {
   const f = await fixture();
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     secrets: {
       providers: { vault: { source: "exec", command: path.join(f.root, "missing-resolver") } },
     },
@@ -124,7 +124,7 @@ it.each([
   async ({ table, index, fullIntegrityCheck, rejects }) => {
     const input = await fixture();
     const file =
-      table === "retained" ? input.file : path.join(input.stateDir, "state/o.sqlite");
+      table === "retained" ? input.file : path.join(input.stateDir, "state/aurotrone.sqlite");
     await fs.mkdir(path.dirname(file), { recursive: true });
     {
       using db = openNodeSqliteDatabase(file);
@@ -496,7 +496,7 @@ it.each(["global", "mixed-workboard", "global with SQLite built-in overrides"] a
   "keeps the larger allowance for %s PostgreSQL portable exports",
   async (selection) => {
     const f = await capacityFixture(100);
-    const database: OConfig["database"] =
+    const database: AurotroneConfig["database"] =
       selection === "mixed-workboard"
         ? { families: { workboard: { engine: "postgres" } } }
         : { engine: "postgres" };
@@ -543,7 +543,7 @@ it.each(["token", "password"] as const)(
       }),
     );
     const user = "operator@example.invalid";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         entries: {
           policy: {
@@ -583,7 +583,7 @@ it.each(["token", "password"] as const)(
     };
     const original = structuredClone(config);
     const source = path.join(root, "source");
-    const database = path.join(source, "agents/main/agent/o-agent.sqlite");
+    const database = path.join(source, "agents/main/agent/aurotrone-agent.sqlite");
     await fs.mkdir(path.dirname(database), { recursive: true });
     {
       using db = openNodeSqliteDatabase(database);
@@ -597,7 +597,7 @@ it.each(["token", "password"] as const)(
     const sourceBytes = await fs.readFile(database);
     const checks: HealthCheck[] = [];
     registerPolicyDoctorChecks({ registerHealthCheck: (check) => checks.push(check) });
-    const lint = (cfg: OConfig, configPath: string) =>
+    const lint = (cfg: AurotroneConfig, configPath: string) =>
       runDoctorLintChecks(
         { mode: "lint", cfg, configPath, cwd: root, runtime: { log() {}, error() {}, exit() {} } },
         { checks },
@@ -661,7 +661,7 @@ it("keeps workspace-confined avatars as valid as the serving config", async () =
     workspace: workspace(id),
     identity: { avatar: value },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: {

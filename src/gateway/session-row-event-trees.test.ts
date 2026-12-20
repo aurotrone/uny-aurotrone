@@ -12,7 +12,7 @@ import {
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
 import { MAX_BUFFERED_BYTES } from "./server-constants.js";
 import { createActiveRpcSourceForTest } from "./server-methods/rpc-source-fixtures.test-support.js";
@@ -46,7 +46,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["sessions.list", "sessions.subscribe"])(
   "%s restores ordinary ancestor delivery across reads and recap-only events",
   async (method) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       const root = "agent:main:root";
       const child = "agent:main:child";
@@ -170,7 +170,7 @@ it.each(["sessions.list", "sessions.subscribe"])(
 );
 
 it("publishes fresh ancestor rows through private intermediates with list visibility and no duplicates", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     let now = 1_000_000;
     vi.spyOn(Date, "now").mockImplementation(() => now);
     const profiles = [

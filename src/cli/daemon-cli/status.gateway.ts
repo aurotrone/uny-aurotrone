@@ -1,6 +1,6 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { resolveGatewayPort } from "../../config/paths.js";
-import type { GatewayBindMode, OConfig } from "../../config/types.js";
+import type { GatewayBindMode, AurotroneConfig } from "../../config/types.js";
 import { projectGatewayUrlForDiagnostics } from "../../gateway/connection-details.js";
 import { resolveAdvertisedControlUiLinks } from "../../gateway/control-ui-links.js";
 import { trimToUndefined } from "../../gateway/credentials.js";
@@ -27,8 +27,8 @@ type GatewayStatusSummary = {
 type PortStatusSummary = Pick<PortUsage, "port" | "status" | "listeners" | "hints">;
 
 export async function resolveGatewayStatusSummary(params: {
-  daemonCfg: OConfig;
-  cliCfg: OConfig;
+  daemonCfg: AurotroneConfig;
+  cliCfg: AurotroneConfig;
   mergedDaemonEnv: Record<string, string | undefined>;
   commandProgramArguments?: string[];
   rpcUrlOverride?: string;

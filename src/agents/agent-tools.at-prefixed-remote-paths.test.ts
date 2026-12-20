@@ -31,7 +31,7 @@ const updateFile = (file: string, oldText: string, newText: string, moveTo?: str
 
 const fixtures = process.platform === "linux" ? ["portable", "Linux shell"] : ["portable"];
 it.each(fixtures)("leading-@ remote paths (%s)", async (fixture) => {
-  const stateDir = await fs.realpath(tempDirs.make("o-at-remote-"));
+  const stateDir = await fs.realpath(tempDirs.make("aurotrone-at-remote-"));
   const hostRoot = path.join(stateDir, "host");
   const remoteRoot = path.join(stateDir, "remote");
   const containerWorkdir = fixture === "portable" ? "/remote-workspace" : remoteRoot;

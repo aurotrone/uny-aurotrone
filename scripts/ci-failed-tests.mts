@@ -36,7 +36,7 @@ type Failure = {
 };
 const CONTROL_JOBS = new Set([
   "pr-failure-report",
-  "o/ci-gate",
+  "aurotrone/ci-gate",
   "Seal full release child evidence",
 ]);
 const usage =
@@ -45,7 +45,7 @@ const usage =
 export function parseArgs(argv: string[]) {
   const options = {
     target: "",
-    repo: "o/o",
+    repo: "aurotrone/aurotrone",
     includePreExisting: false,
     run: false,
     json: false,

@@ -459,8 +459,8 @@ export function streamOpenAICompletionsRequest(
       if (mode === "managed") {
         if (
           !noTools &&
-          (options as { oCodeModeToolSurface?: unknown } | undefined)
-            ?.oCodeModeToolSurface === true
+          (options as { aurotroneCodeModeToolSurface?: unknown } | undefined)
+            ?.aurotroneCodeModeToolSurface === true
         ) {
           const visibleToolNames = resolveCodeModeResponsesVisibleToolNames(context);
           enforceCodeModeResponsesToolSurface(

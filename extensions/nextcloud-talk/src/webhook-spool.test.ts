@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIngressFixtureCleanup } from "../../test-support/ingress-fixture-cleanup.test-support.js";
 import { cleanupIngressFixture, throwFixtureErrors } from "./ingress.test-support.js";
@@ -123,7 +123,7 @@ let stateDir: string;
 const spools: ReturnType<typeof createNextcloudTalkWebhookSpool>[] = [];
 beforeEach(async () => {
   stateDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-nextcloud-ingress-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-nextcloud-ingress-")),
   );
   queue = createChannelIngressQueueForTests<NextcloudTalkIngressPayload>({
     channelId: "nextcloud-talk",
@@ -298,7 +298,7 @@ describe("Nextcloud Talk durable ingress", () => {
         senderId: "users/alice",
         senderName: "Alice",
         roomName: "Receipts",
-        text: "@o please inspect this receipt",
+        text: "@aurotrone please inspect this receipt",
         timestamp: expect.any(Number),
         attachment: {
           fileId: "9001",

@@ -523,7 +523,7 @@ export function ImageLightboxContent(props: ImageLightboxProps) {
   return (
     <>
       <style>{imageLightboxStyles}</style>
-      <o-modal-dialog
+      <aurotrone-modal-dialog
         prop:initialFocus={() =>
           [...focusables].find((element) => element.isConnected && element.autofocus) ?? null
         }
@@ -716,7 +716,7 @@ export function ImageLightboxContent(props: ImageLightboxProps) {
             </div>
           </Show>
         </LightboxChrome>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     </>
   );
 }

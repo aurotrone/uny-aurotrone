@@ -61,7 +61,7 @@ For the full key index and the other top-level config domains, see [Configuratio
     },
     controlUi: {
       enabled: true,
-      basePath: "/o",
+      basePath: "/aurotrone",
       // environment: { label: "edge", color: "amber" },
       // root: "dist/control-ui",
       // github: { token: { source: "store", provider: "default", id: "CONTROL_UI_GITHUB" } },
@@ -157,7 +157,7 @@ Auth is required by default, and non-loopback binds always need it: a shared tok
 
 - `mode: "none"` is only for trusted local loopback setups.
 - `mode: "trusted-proxy"` trusts identity headers from `gateway.trustedProxies` and expects a non-loopback proxy. Same-host proxies need `gateway.auth.trustedProxy.allowLoopback = true`. `auth.password` remains available as a local direct fallback; `auth.token` cannot be combined with this mode. See [Trusted Proxy Auth](/gateway/trusted-proxy-auth).
-- For trusted-proxy Control UI connections, `x-o-scopes` caps the session's scopes.
+- For trusted-proxy Control UI connections, `x-aurotrone-scopes` caps the session's scopes.
 - Browser-origin WebSocket attempts are always rate-limited, without the loopback exemption. On loopback, lockouts are separate per `Origin`.
 - `AUROTRONE_HANDSHAKE_TIMEOUT_MS` overrides the pre-auth WebSocket handshake timeout.
 
@@ -179,7 +179,7 @@ Auth mode changes need a Gateway restart. See [Config hot reload](/gateway/confi
 | `definitions.<role>.accessPrograms.cyber`                             | `"daybreak_blue"`, `"daybreak_red"`, both, or `[]` for Standard only. See [Access program grants](/gateway/operator-scopes#access-program-grants).                                               |
 | `definitions.<role>.accessPolicyPlugin`                               | Plugin ID that must authorize the role. Access is denied while that plugin is missing, disabled, or failing.                                                                                     |
 
-`users.setRole` assigns or clears a profile's role and disconnects its clients. Aurotrone ID members use the role on their linked profile, with or without `default`; missing definitions block their connections. See [Member roles](/gateway/operator-scopes#o-id-member-roles).
+`users.setRole` assigns or clears a profile's role and disconnects its clients. Aurotrone ID members use the role on their linked profile, with or without `default`; missing definitions block their connections. See [Member roles](/gateway/operator-scopes#aurotrone-id-member-roles).
 
 ### Tailscale
 
@@ -271,12 +271,12 @@ Set `channels.<provider>.healthMonitor.enabled` to `false` to opt a channel out 
 
 ### HTTP authentication behind a proxy
 
-An HTTPS reverse proxy can require HTTP Basic login while the Gateway separately requires its own credential. Send the proxy credential in `Authorization: Basic …` and the Gateway credential in `X-O-Gateway-Authorization: Bearer …`. Ordinary `Authorization: Bearer …` remains supported. Two different Gateway Bearer credentials are rejected.
+An HTTPS reverse proxy can require HTTP Basic login while the Gateway separately requires its own credential. Send the proxy credential in `Authorization: Basic …` and the Gateway credential in `X-Aurotrone-Gateway-Authorization: Bearer …`. Ordinary `Authorization: Bearer …` remains supported. Two different Gateway Bearer credentials are rejected.
 
 Configure the proxy as follows:
 
-- Forward `X-O-Gateway-Authorization` unchanged on every Gateway route and method, including uploads and APIs outside the Control UI path. Caddy and nginx normally do. Add it to any request-header allowlist before updating the Gateway or clients.
-- Preserve the response headers `X-O-Gateway-Authorization-Accepted` and `X-O-Gateway-Authorization-Rejected`, both with value `v1`. The Control UI uses them to decide whether a retry is safe.
+- Forward `X-Aurotrone-Gateway-Authorization` unchanged on every Gateway route and method, including uploads and APIs outside the Control UI path. Caddy and nginx normally do. Add it to any request-header allowlist before updating the Gateway or clients.
+- Preserve the response headers `X-Aurotrone-Gateway-Authorization-Accepted` and `X-Aurotrone-Gateway-Authorization-Rejected`, both with value `v1`. The Control UI uses them to decide whether a retry is safe.
 - Use the final Gateway route. Requests that carry the dedicated credential do not follow redirects.
 - During a rolling deployment, keep backend versions, auth configuration, and forwarding rules consistent.
 
@@ -341,9 +341,9 @@ See [Multiple Gateways](/gateway/multiple-gateways).
     tls: {
       enabled: false,
       autoGenerate: false,
-      certPath: "/etc/o/tls/server.crt",
-      keyPath: "/etc/o/tls/server.key",
-      caPath: "/etc/o/tls/ca-bundle.crt",
+      certPath: "/etc/aurotrone/tls/server.crt",
+      keyPath: "/etc/aurotrone/tls/server.key",
+      caPath: "/etc/aurotrone/tls/ca-bundle.crt",
     },
   },
 }
@@ -382,7 +382,7 @@ See [Multiple Gateways](/gateway/multiple-gateways).
 
 ## Aurotrone ID protocol
 
-`gateway.oId` configures the experimental [Aurotrone ID remote access](/concepts/experimental-features#o-id-remote-access). While it is off, nothing connects to Aurotrone ID, Discovery, or relays.
+`gateway.aurotroneId` configures the experimental [Aurotrone ID remote access](/concepts/experimental-features#aurotrone-id-remote-access). While it is off, nothing connects to Aurotrone ID, Discovery, or relays.
 
 | Key                                         | Default | Description                                                                 |
 | ------------------------------------------- | ------- | --------------------------------------------------------------------------- |
@@ -399,16 +399,16 @@ V1 changes apply without a restart. Changing the protocol or a v2 service settin
 ```json5 validate=false
 {
   gateway: {
-    oId: { enabled: true, protocol: "v2" },
+    aurotroneId: { enabled: true, protocol: "v2" },
   },
 }
 ```
 
-Use a fresh state directory or a complete v2 installation. This setting does not convert a linked v1 assistant. Keep the Gateway state, `o-id/gateway-v2.key` and `o-id/endpoint.key` together. Keep the owner's recovery kit separate. A missing or mismatched bound key blocks remote access; restore the original files rather than generating replacements.
+Use a fresh state directory or a complete v2 installation. This setting does not convert a linked v1 auro. Keep the Gateway state, `aurotrone-id/gateway-v2.key` and `aurotrone-id/endpoint.key` together. Keep the owner's recovery kit separate. A missing or mismatched bound key blocks remote access; restore the original files rather than generating replacements.
 
-Configure `issuerUrl`, `discoveryUrl`, `loaderDomain` and `relayUrl` or `relayUrls`. Local sign-in also needs `clientId`. Discovery must support v2 ceremonies and use the origin of `discoveryUrl` as its audience. The loader serves the bound assistant hostname under `loaderDomain`.
+Configure `issuerUrl`, `discoveryUrl`, `loaderDomain` and `relayUrl` or `relayUrls`. Local sign-in also needs `clientId`. Discovery must support v2 ceremonies and use the origin of `discoveryUrl` as its audience. The loader serves the bound auro hostname under `loaderDomain`.
 
-For first setup, use a v2-capable owner client on the Gateway computer. Sign in, choose the name, save the kit on the owner device and confirm the exact binding. Setup uses the local admin `oId.authority` actions `setup_key`, `setup_prepare` and `setup_commit` on the same authenticated connection. If first publication is interrupted, sign in again and use `setup_resume` with the same binding digest and a fresh enrollment code. A v1 client cannot perform this ceremony.
+For first setup, use a v2-capable owner client on the Gateway computer. Sign in, choose the name, save the kit on the owner device and confirm the exact binding. Setup uses the local admin `aurotroneId.authority` actions `setup_key`, `setup_prepare` and `setup_commit` on the same authenticated connection. If first publication is interrupted, sign in again and use `setup_resume` with the same binding digest and a fresh enrollment code. A v1 client cannot perform this ceremony.
 
 Only one Gateway can hold the registration. Discovery grants five minutes and the Gateway renews after about 100 seconds. A clean shutdown releases the registration. After a crash, another copy may need to wait up to five minutes.
 

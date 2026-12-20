@@ -16,7 +16,7 @@ it.runIf(process.platform === "linux")(
     const nativeRequire = createRequire(require.resolve("typescript/package.json"));
     const nativeName = `@typescript/typescript-${process.platform}-${process.arch}`;
     const source = path.dirname(nativeRequire.resolve(`${nativeName}/package.json`));
-    const destination = path.join(tempDirs.make("o-native-copy-"), "compiler");
+    const destination = path.join(tempDirs.make("aurotrone-native-copy-"), "compiler");
     const control = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
     const worker = new Worker(
       `

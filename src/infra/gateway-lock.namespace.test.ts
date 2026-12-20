@@ -59,7 +59,7 @@ function resolveTestLockDir(env: NodeJS.ProcessEnv) {
 }
 
 async function makeEnv() {
-  const dir = tempDirs.make("o-gateway-lock-namespace-");
+  const dir = tempDirs.make("aurotrone-gateway-lock-namespace-");
   const configPath = path.join(dir, "aurotrone.json");
   await fs.writeFile(configPath, "{}", "utf8");
   return { ...process.env, AUROTRONE_STATE_DIR: dir, AUROTRONE_CONFIG_PATH: configPath };
@@ -317,8 +317,8 @@ describe("gateway lock namespaces", () => {
   ])(
     "uses process identity for a $state Windows owner despite boot disagreement",
     ({ startTime, dead, reclaim }) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-owner-boot-mismatch-") };
-      const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+      const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-owner-boot-mismatch-") };
+      const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
       vi.spyOn(os, "homedir").mockReturnValue(env.AUROTRONE_STATE_DIR);
       const platform = vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
       const boot = vi.spyOn(bootReader, "createManagedHandoffBootIdentityReader");
@@ -539,7 +539,7 @@ describe("gateway lock namespaces", () => {
   it("recovers automatically after a verified boot change on the same non-Windows host", async () => {
     const env = await makeEnv();
     const namespace = mockLinuxNamespace(env.AUROTRONE_STATE_DIR);
-    const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+    const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
     const ownerPath = resolveGatewayStateOwnerPath(databasePath);
     const record = JSON.stringify({
       ...createLockPayload({ configPath: env.AUROTRONE_CONFIG_PATH, startTime: 1 }),
@@ -743,7 +743,7 @@ describe("gateway lock namespaces", () => {
       const log = vi.fn(() => waiting.resolve());
       let authorized = true;
       const admission = acquireDoctorGatewayMaintenanceOwner(
-        path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite"),
+        path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
         env,
         {
           options: { repair: true },

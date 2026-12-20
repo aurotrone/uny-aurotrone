@@ -13,7 +13,7 @@ import { withTestDir } from "../../../test-helpers/temp-dir.js";
 import { createNodeEvalArgs } from "../../../test-utils/node-process.js";
 import { resolveSystemBin } from "../../resolve-system-bin.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../../runtime-worker-url.js";
-import { resolvePreferredOTmpDir } from "../../tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../tmp-aurotrone-dir.js";
 import { externalProxyTestEntrypoints } from "./external-proxy-runtime.test-support.js";
 
 const CHILD_PROCESS_TIMEOUT_MS = process.env.CI ? 45_000 : 15_000;
@@ -230,7 +230,7 @@ describe("SSRF external proxy routing", () => {
 
   it("preserves the target TLS hostname for Node HTTPS requests through the managed proxy", async () => {
     await withTestDir(
-      { prefix: "o-discord-tls-", parentDir: resolvePreferredOTmpDir() },
+      { prefix: "aurotrone-discord-tls-", parentDir: resolvePreferredAurotroneTmpDir() },
       async (dir) => {
         const tlsFixture = createDiscordTlsFixture(dir);
         const tlsTargetPort = await listen(

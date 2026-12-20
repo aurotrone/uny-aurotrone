@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import type { WebSocket } from "ws";
 import {
@@ -95,7 +95,7 @@ const UPGRADE_SCOPES = [
 
 function deviceIdentityPath(label: string): string {
   return path.join(
-    tempDirs.make("o-identity-scopes-"),
+    tempDirs.make("aurotrone-identity-scopes-"),
     label,
     "client",
     "credentials.sqlite",
@@ -260,7 +260,7 @@ test.each(["config", "profile"] as const)(
     const entered = createDeferredCore();
     const release = createDeferredCore();
     const completed = createDeferredCore<{ ok: true } | { ok: false; error: unknown }>();
-    const effectPath = path.join(tempDirs.make("o-timeline-effect-"), "committed");
+    const effectPath = path.join(tempDirs.make("aurotrone-timeline-effect-"), "committed");
     let accepted = false;
     let revoked = false;
     const handler: GatewayRequestHandler = async (options) => {
@@ -705,9 +705,9 @@ test.each(["trusted-proxy", "tailscale"])("refreshes browser roles via %s", asyn
     expectScopes((await connect(automatic)).connected, limited);
     await setCanonicalUserProfileRole(profile.id, "maintainer");
     expectScopes((await connect(replay)).connected, limited);
-    const capped = await connect(automatic, { "x-o-scopes": "operator.read" });
+    const capped = await connect(automatic, { "x-aurotrone-scopes": "operator.read" });
     expectScopes(capped.connected, ["operator.read"]);
-    const writeCap = { "x-o-scopes": "operator.write" };
+    const writeCap = { "x-aurotrone-scopes": "operator.write" };
     const refresh = await connect(automatic, writeCap);
     expect(refresh.connected).toMatchObject({
       ok: false,
@@ -838,8 +838,8 @@ test("adds a case-insensitive trusted-proxy email grant without changing pairing
   await configureGatewayAuth(proxyAuth(ADMIN_GRANT));
   const identityPath = deviceIdentityPath("identity-scope-device");
   const identity = loadOrCreateDeviceIdentity({ path: identityPath });
-  const configuredWorkspace = tempDirs.make("o-identity-workspace-");
-  const outsideWorkspace = tempDirs.make("o-identity-outside-");
+  const configuredWorkspace = tempDirs.make("aurotrone-identity-workspace-");
+  const outsideWorkspace = tempDirs.make("aurotrone-identity-outside-");
   testState.agentConfig = { workspace: configuredWorkspace };
 
   try {
@@ -1076,7 +1076,7 @@ test("keeps a native device-token reconnect within its device and identity grant
   testTailscaleWhois.value = { login, name: "Native Person" };
   const options = {
     client: {
-      id: "o-ios",
+      id: "aurotrone-ios",
       version: "2026.11.120",
       platform: "iOS 27.2.0",
       mode: "ui",
@@ -1221,7 +1221,7 @@ test("caps a broader reconnect before device scope-upgrade comparison", async ()
 
     const { connected: reconnect } = await connect(
       { prePairDevice: false, scopes: READ_WRITE, deviceIdentityPath: identityPath },
-      { ...TRUSTED_PROXY_HEADERS, "x-o-scopes": "operator.read" },
+      { ...TRUSTED_PROXY_HEADERS, "x-aurotrone-scopes": "operator.read" },
     );
     expectScopes(reconnect, ["operator.read"]);
   });
@@ -1251,7 +1251,7 @@ test("keeps equivalent identity grants within both proxy scope ceilings", async 
     for (const [identity, cap, expected] of cases) {
       const { ws, connected } = await connect(
         { device: null },
-        { ...TRUSTED_PROXY_HEADERS, "x-forwarded-user": identity, "x-o-scopes": cap },
+        { ...TRUSTED_PROXY_HEADERS, "x-forwarded-user": identity, "x-aurotrone-scopes": cap },
       );
       expectScopes(connected, expected);
       expect((await rpcReq(ws, "sessions.list", {})).ok).toBe(expected.length > 0);

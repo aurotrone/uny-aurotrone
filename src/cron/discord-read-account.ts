@@ -4,13 +4,13 @@ import {
   isDashboardDiscordRead,
   type DiscordReadAccountFor,
 } from "../channels/scheduled-discord-read.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveOutboundChannelPlugin } from "../infra/outbound/channel-resolution.js";
 import { resolveMessageAgentBinding } from "../infra/outbound/message-agent-binding.js";
 import { normalizeOptionalAccountId } from "../routing/account-id.js";
 
 export function bindDashboardDiscordRead(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   policy: ScheduledToolPolicyContext,
   restoredDashboard = false,

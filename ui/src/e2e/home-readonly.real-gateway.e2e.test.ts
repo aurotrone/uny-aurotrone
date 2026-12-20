@@ -11,7 +11,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { HOME_PANEL_TOGGLE_EVENT } from "../components/panel-toggle-contract.ts";
@@ -49,13 +49,13 @@ function rpc<T>(page: Page, method: string, params: Record<string, unknown>): Pr
 
 suite.define(() => {
   it("opens existing Home for a reader without granting writes and hides denied targets", async (test) => {
-    let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+    let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
     let gateway: GatewayServer | undefined;
     const proxies: ViteDevServer[] = [];
     await suite.runScenario(test, {
       retainedState: () => state?.stateDir,
       async run() {
-        state = await createOTestState({
+        state = await createAurotroneTestState({
           label: "home-readonly",
           layout: "home",
           env: {
@@ -125,7 +125,7 @@ suite.define(() => {
           const proxy = await createGatewayProxy(state.workspaceDir, {
             "/": {
               ...route,
-              headers: { ...route.headers, "x-o-scopes": person.scopes.join(",") },
+              headers: { ...route.headers, "x-aurotrone-scopes": person.scopes.join(",") },
             },
           });
           proxies.push(proxy);
@@ -142,7 +142,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
           await page.goto(url.href);
           await page
-            .locator("o-gateway-url-confirmation")
+            .locator("aurotrone-gateway-url-confirmation")
             .getByRole("button", {
               name: "Switch to " + gatewayUrl.host,
               exact: true,
@@ -174,7 +174,7 @@ suite.define(() => {
         }
         expect(await button.isEnabled(), "Reading Home must not require chat.send").toBe(true);
         await button.click();
-        const dock = reader.locator("o-assistant-panel");
+        const dock = reader.locator("aurotrone-assistant-panel");
         await dock.getByText(message, { exact: true }).waitFor({ state: "visible" });
         const composer = dock.getByRole("textbox", { name: "Chat composer", exact: true });
         expect(await composer.isDisabled()).toBe(true);
@@ -196,7 +196,7 @@ suite.define(() => {
         }
         await dock.getByRole("link", { name: /^Open .+ chat$/ }).click();
         await reader
-          .locator("o-chat-page")
+          .locator("aurotrone-chat-page")
           .getByText(message, { exact: true })
           .waitFor({ state: "visible" });
         await rpc(owner, "session.visibility.set", { sessionKey: homeKey, visibility: "draft" });

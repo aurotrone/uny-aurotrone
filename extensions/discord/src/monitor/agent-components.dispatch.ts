@@ -1,22 +1,22 @@
-import { resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   createCommandTurnContext,
   formatInboundEnvelope,
   resolveEnvelopeFormatOptions,
   runChannelInboundEvent,
-} from "o/plugin-sdk/channel-inbound";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { logError } from "o/plugin-sdk/logging-core";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { logError } from "aurotrone/plugin-sdk/logging-core";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
 import {
   readSessionUpdatedAtAsync,
   resolveStorePath,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import { resolveDiscordMaxLinesPerMessage } from "../accounts.js";
 import { createDiscordRestClient } from "../client.js";
 import { resolveDiscordConversationIdentity } from "../conversation-identity.js";
@@ -42,7 +42,7 @@ import { buildDirectLabel, buildGuildLabel } from "./reply-context.js";
 import { deliverDiscordReply } from "./reply-delivery.js";
 import { buildDiscordRoutePeer } from "./route-resolution.js";
 
-const loadReplyRuntime = createLazyRuntimeModule(() => import("o/plugin-sdk/reply-runtime"));
+const loadReplyRuntime = createLazyRuntimeModule(() => import("aurotrone/plugin-sdk/reply-runtime"));
 
 const loadTypingRuntime = createLazyRuntimeModule(() => import("./typing.js"));
 

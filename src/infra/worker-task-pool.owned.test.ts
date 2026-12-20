@@ -6,7 +6,7 @@ import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runQueuedStoreWrite } from "../shared/store-writer-queue.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../state/o-agent-write-admission-state.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../state/aurotrone-agent-write-admission-state.js";
 import { closeWorkerTaskPoolResources } from "./worker-task-pool-registry.js";
 import { createOwnedWorkerTaskPool } from "./worker-task-pool.js";
 import {
@@ -274,7 +274,7 @@ it("guards process-wide reader cleanup before dispatching to registered pools", 
 it("retires only idle slots on critical pressure, after result and resource custody settle", async () => {
   using clock = vi.spyOn(performance, "now").mockReturnValue(0);
   const pool = createPool({ idleTimeoutMs: 30 * 60_000 });
-  const pressure = diagnosticsChannel("o.memory.critical");
+  const pressure = diagnosticsChannel("aurotrone.memory.critical");
   const { task, worker } = startTask(pool, "read");
   pressure.publish(true);
   reply(worker, "read");
@@ -308,7 +308,7 @@ it("reclaims untimed burst workers under critical pressure", async () => {
   await Promise.all([first, second]);
   expect(primary.terminate).not.toHaveBeenCalled();
   expect(burst.terminate).not.toHaveBeenCalled();
-  diagnosticsChannel("o.memory.critical").publish(true);
+  diagnosticsChannel("aurotrone.memory.critical").publish(true);
   await nextTurn();
   expect(primary.terminate).toHaveBeenCalledOnce();
   expect(burst.terminate).toHaveBeenCalledOnce();
@@ -318,7 +318,7 @@ it("reclaims untimed burst workers under critical pressure", async () => {
 it("reuses recently active workers under repeated pressure and retires them after an idle gap", async () => {
   using clock = vi.spyOn(performance, "now").mockReturnValue(0);
   const pool = createPool({ idleTimeoutMs: 30 * 60_000 });
-  const pressure = diagnosticsChannel("o.memory.critical");
+  const pressure = diagnosticsChannel("aurotrone.memory.critical");
   const worker = await completedWorker(pool);
   for (const time of [500, 1_000, 1_500]) {
     clock.mockReturnValue(time);
@@ -804,7 +804,7 @@ it("joins native exit when global close reenters healthy task completion", async
   reply(worker, "completed", "accepted reply");
   await expect(task.result).resolves.toBe("accepted reply");
   const native = holdExit(worker);
-  const diagnostics = diagnosticsChannel("o.worker.task");
+  const diagnostics = diagnosticsChannel("aurotrone.worker.task");
   let globalClose: Promise<void> | undefined;
   const globallyClosed = vi.fn();
   let completions = 0;

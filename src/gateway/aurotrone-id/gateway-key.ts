@@ -5,7 +5,7 @@ import {
   rawPublicKey,
   type Ed25519PublicKey,
   type StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   ed25519PublicKeyHex,
   loadBoundKey,
@@ -25,7 +25,7 @@ export class GatewayKeyRefusedError extends Error {
 }
 
 export function gatewayKeyPath(stateDir: string): string {
-  return path.join(stateDir, "o-id", "gateway.key");
+  return path.join(stateDir, "aurotrone-id", "gateway.key");
 }
 
 export async function loadGatewaySigner(

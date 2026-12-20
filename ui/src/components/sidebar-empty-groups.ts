@@ -2,7 +2,7 @@ import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
 import { getSafeLocalStorage } from "../local-storage.ts";
 import type { SidebarEmptyGroupsMode } from "./app-sidebar-session-types.ts";
 
-const STORAGE_PREFIX = "o.control.sidebarEmptyGroups.v1:";
+const STORAGE_PREFIX = "aurotrone.control.sidebarEmptyGroups.v1:";
 const LEGACY_STORAGE_KEY = "aurotrone:sidebar:sessions:hide-empty-groups";
 
 type PreferenceContext = {

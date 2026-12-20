@@ -29,7 +29,7 @@ export function PrivateComposerRecoveryDialog(
     }
   };
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       prop:initialFocus={() => keepButton}
       label={title()}
       description={description()}
@@ -83,7 +83,7 @@ export function PrivateComposerRecoveryDialog(
           )}
         </For>
         {error() && <p role="alert">{t(`chat.privateDraftReload.${error()}`)}</p>}
-        <o-modal-actions class="exec-approval-actions">
+        <aurotrone-modal-actions class="exec-approval-actions">
           <button
             ref={(element) => {
               keepButton = element;
@@ -98,8 +98,8 @@ export function PrivateComposerRecoveryDialog(
           <button type="button" class="btn danger" onClick={() => props.finish(current())}>
             {props.labels?.discard ?? t("chat.privateDraftReload.discard")}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </section>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

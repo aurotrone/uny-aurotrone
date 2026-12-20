@@ -8,9 +8,9 @@ import {
 } from "../infra/sqlite-worker-operation-admission.js";
 import type { PluginStateWorkerRequests } from "../plugin-state/plugin-state-worker-contract.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import { executeUserChannelIdentityChange } from "./user-channel-identities.worker.js";
 import { personalCredentialPublication } from "./user-model-account-authority.js";
 import {
@@ -30,16 +30,16 @@ import {
 } from "./user-profile-github-identity.js";
 import { runUserProfileWriteTransaction } from "./user-profile-mutation.js";
 import {
-  AurotroneIdProfileProvider,
-  type OIdProfileRoleAssignment,
-} from "./user-profile-o-id.types.js";
+  openAuroIdProfileProvider,
+  type AurotroneIdProfileRoleAssignment,
+} from "./user-profile-aurotrone-id.types.js";
 import {
-  deleteOIdInvitePlaceholders,
-  ensureOIdInvitePlaceholder,
-  ensureOIdUserProfile,
-  linkOIdUserProfile,
-  unlinkOIdUserProfile,
-} from "./user-profile-o-id.worker.js";
+  deleteAurotroneIdInvitePlaceholders,
+  ensureAurotroneIdInvitePlaceholder,
+  ensureAurotroneIdUserProfile,
+  linkAurotroneIdUserProfile,
+  unlinkAurotroneIdUserProfile,
+} from "./user-profile-aurotrone-id.worker.js";
 import {
   createUserProfileWriteOperation,
   linkEmail,
@@ -74,7 +74,7 @@ import type {
 function accountWrite<Input extends { profileId: string }, Output>(
   write: (
     input: Input,
-    options: OStateDatabaseOptions,
+    options: AurotroneStateDatabaseOptions,
     admit: (stage: "transaction" | "commit") => void,
   ) => Output,
 ) {
@@ -117,12 +117,12 @@ const userProfileWriteOperations = {
     (input: { profileId: string; role: string | null }, owned) =>
       setUserProfileRole(input.profileId, input.role, owned),
   ),
-  "userProfiles.setOIdRolesAndReplaceCoreState": createUserProfileWriteOperation(
-    "userProfiles.setOIdRolesAndReplaceCoreState",
+  "userProfiles.setAurotroneIdRolesAndReplaceCoreState": createUserProfileWriteOperation(
+    "userProfiles.setAurotroneIdRolesAndReplaceCoreState",
     (
       input: {
         replacement: PluginStateWorkerRequests["pluginState.replace"]["input"];
-        roles: readonly OIdProfileRoleAssignment[];
+        roles: readonly AurotroneIdProfileRoleAssignment[];
       },
       owned,
     ) =>
@@ -133,7 +133,7 @@ const userProfileWriteOperations = {
             userProfilesDb(db)
               .selectFrom("user_profile_identities")
               .select("profile_id")
-              .where("provider", "=", AurotroneIdProfileProvider)
+              .where("provider", "=", openAuroIdProfileProvider)
               .where("subject", "=", assignment.accountId),
           ).rows[0];
           const profile = identity
@@ -190,30 +190,30 @@ const userProfileWriteOperations = {
     (input: Parameters<typeof ensureProfileForTailscaleIdentity>[0], owned) =>
       ensureProfileForTailscaleIdentity(input, owned),
   ),
-  "userProfiles.ensureOId": createUserProfileWriteOperation(
-    "userProfiles.ensureOId",
-    (input: Parameters<typeof ensureOIdUserProfile>[0], owned) =>
-      ensureOIdUserProfile(input, owned),
+  "userProfiles.ensureAurotroneId": createUserProfileWriteOperation(
+    "userProfiles.ensureAurotroneId",
+    (input: Parameters<typeof ensureAurotroneIdUserProfile>[0], owned) =>
+      ensureAurotroneIdUserProfile(input, owned),
   ),
-  "userProfiles.ensureOIdInvitePlaceholder": createUserProfileWriteOperation(
-    "userProfiles.ensureOIdInvitePlaceholder",
-    (input: Parameters<typeof ensureOIdInvitePlaceholder>[0], owned) =>
-      ensureOIdInvitePlaceholder(input, owned),
+  "userProfiles.ensureAurotroneIdInvitePlaceholder": createUserProfileWriteOperation(
+    "userProfiles.ensureAurotroneIdInvitePlaceholder",
+    (input: Parameters<typeof ensureAurotroneIdInvitePlaceholder>[0], owned) =>
+      ensureAurotroneIdInvitePlaceholder(input, owned),
   ),
-  "userProfiles.deleteOIdInvitePlaceholders": createUserProfileWriteOperation(
-    "userProfiles.deleteOIdInvitePlaceholders",
-    (input: Parameters<typeof deleteOIdInvitePlaceholders>[0], owned) =>
-      deleteOIdInvitePlaceholders(input, owned),
+  "userProfiles.deleteAurotroneIdInvitePlaceholders": createUserProfileWriteOperation(
+    "userProfiles.deleteAurotroneIdInvitePlaceholders",
+    (input: Parameters<typeof deleteAurotroneIdInvitePlaceholders>[0], owned) =>
+      deleteAurotroneIdInvitePlaceholders(input, owned),
   ),
-  "userProfiles.linkOId": createUserProfileWriteOperation(
-    "userProfiles.linkOId",
-    (input: Parameters<typeof linkOIdUserProfile>[0], owned) =>
-      linkOIdUserProfile(input, owned),
+  "userProfiles.linkAurotroneId": createUserProfileWriteOperation(
+    "userProfiles.linkAurotroneId",
+    (input: Parameters<typeof linkAurotroneIdUserProfile>[0], owned) =>
+      linkAurotroneIdUserProfile(input, owned),
   ),
-  "userProfiles.unlinkOId": createUserProfileWriteOperation(
-    "userProfiles.unlinkOId",
-    (input: Parameters<typeof unlinkOIdUserProfile>[0], owned) =>
-      unlinkOIdUserProfile(input, owned),
+  "userProfiles.unlinkAurotroneId": createUserProfileWriteOperation(
+    "userProfiles.unlinkAurotroneId",
+    (input: Parameters<typeof unlinkAurotroneIdUserProfile>[0], owned) =>
+      unlinkAurotroneIdUserProfile(input, owned),
     (input) => input.profileId,
   ),
   "userProfiles.syncGitHub": createUserProfileWriteOperation(
@@ -290,7 +290,7 @@ export const userProfileOperations = {
       options,
       assertCurrent,
     ) =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           assertCurrent("transaction");
           const result = enrollPersonalAuthProfileAuthorizationInDatabase(db, input);
@@ -366,7 +366,7 @@ export const userProfileOperations = {
     { open, stateOptions },
   ): { profile: ReturnType<typeof toUserProfile> | undefined; committed?: ProfileDisplayRow } => {
     const sha256 = createHash("sha256").update(input.bytes).digest("hex");
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         const profile = selectResolvedUserProfileById(db, input.profileId);
         if (!profile) {

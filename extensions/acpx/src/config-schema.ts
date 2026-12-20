@@ -44,7 +44,7 @@ export type ResolvedAcpxPluginConfig = {
   permissionMode: AcpxPermissionMode;
   nonInteractivePermissions: AcpxNonInteractivePermissionPolicy;
   pluginToolsMcpBridge: boolean;
-  AurotroneToolsMcpBridge: boolean;
+  openAuroToolsMcpBridge: boolean;
   timeoutSeconds?: number;
   agentProcessEnvAllow?: string[];
   agentProcessEnvBlock?: string[];
@@ -98,8 +98,8 @@ export const AcpxPluginConfigSchema = z.strictObject({
     })
     .optional(),
   pluginToolsMcpBridge: z.boolean({ error: "pluginToolsMcpBridge must be a boolean" }).optional(),
-  AurotroneToolsMcpBridge: z
-    .boolean({ error: "AurotroneToolsMcpBridge must be a boolean" })
+  openAuroToolsMcpBridge: z
+    .boolean({ error: "openAuroToolsMcpBridge must be a boolean" })
     .optional(),
   timeoutSeconds: z
     .number({ error: "timeoutSeconds must be a number >= 0.001" })

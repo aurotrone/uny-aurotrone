@@ -34,21 +34,21 @@ import {
   rejectSnapshot,
 } from "./database-preflight-fixtures.test-support.js";
 import {
-  openOAgentDatabaseReadOnly,
-  withFreshOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "./o-agent-db-readonly-open.js";
+  openAurotroneAgentDatabaseReadOnly,
+  withFreshAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "./aurotrone-agent-db-readonly-open.js";
 import {
-  closeOAgentDatabaseByPath,
-  withOAgentDatabaseAsync,
-} from "./o-agent-db.js";
-import { createAgentSchemaInspectionWorker } from "./o-agent-schema-inspection-worker.js";
-import { registerOStateDatabaseAsyncResource } from "./o-state-db-cache.js";
+  closeAurotroneAgentDatabaseByPath,
+  withAurotroneAgentDatabaseAsync,
+} from "./aurotrone-agent-db.js";
+import { createAgentSchemaInspectionWorker } from "./aurotrone-agent-schema-inspection-worker.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "./aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabase,
-  closeOStateDatabaseAsync,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
@@ -56,7 +56,7 @@ afterEach(() => {
   closeDatabases();
 });
 
-function transcriptRows(reader: OAgentReadOnlyDatabase) {
+function transcriptRows(reader: AurotroneAgentReadOnlyDatabase) {
   return readSelectedSessionEntryRows(reader, ["synthetic"], "full", undefined, {
     includeRowTranscriptProjection: true,
   });
@@ -67,7 +67,7 @@ it.each(["schema lease", "offline maintenance"] as const)(
   async (holder) => {
     const fixture = databaseFixture(tempDirs.make("startup-inspection-handoff-"));
     const { path: pathname } = fixture.state();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const lease =
       holder === "schema lease"
         ? acquireStateDatabaseSchemaLease(pathname)
@@ -123,10 +123,10 @@ it.each(["schema lease", "offline maintenance"] as const)(
 );
 
 it("cold-loads a cleanly closed agent without integrity checks or snapshots", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-clean-startup-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-clean-startup-"));
   const { path: agentPath } = fixture.agent();
-  closeOAgentDatabaseByPath(agentPath);
-  closeOStateDatabase();
+  closeAurotroneAgentDatabaseByPath(agentPath);
+  closeAurotroneStateDatabase();
   expectFiles([`${agentPath}-wal`, `${agentPath}-shm`], false);
   retireSqliteDatabaseAdmissionForPath(agentPath);
   const before = fs.readFileSync(agentPath);
@@ -164,7 +164,7 @@ it.each(["unchanged", "first-use update ledger"] as const)(
     using reader = openRawDatabase(pathname, { readOnly: true });
     reader.exec("BEGIN");
     reader.prepare("SELECT * FROM state_leases").all();
-    const unregister = registerOStateDatabaseAsyncResource({
+    const unregister = registerAurotroneStateDatabaseAsyncResource({
       async close() {
         reader.close();
         unregister();
@@ -185,7 +185,7 @@ it.each(["unchanged", "first-use update ledger"] as const)(
 it("opens and migrates an additive shared-state upgrade at Gateway startup without integrity PRAGMAs", async () => {
   const fixture = databaseFixture(tempDirs.make("state-startup-additive-"));
   const { path: pathname } = fixture.state();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   {
     using old = openRawDatabase(pathname);
     old.exec(`
@@ -229,7 +229,7 @@ for (const method of ["prepare", "exec"]) {
 
   await withLiveStateReads(() => fixture.ready(undefined, "gateway-startup"));
   const state = fixture.state();
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) =>
       writeSubagentRunValuesInDatabase(
         database,
@@ -258,7 +258,7 @@ for (const method of ["prepare", "exec"]) {
 });
 
 it("inspects a closed WAL agent at live startup without a private copy", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-live-closed-wal-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-live-closed-wal-"));
   const { path: agentPath } = fixture.agent();
   closeDatabases();
   const mutation = openRawDatabase(agentPath);
@@ -296,7 +296,7 @@ it("admits every same-version agent with pending additive columns before transcr
     `);
     old.close();
     retireSqliteDatabaseAdmissionForPath(agent.path);
-    expect(() => withFreshOAgentDatabaseReadOnly(transcriptRows, { ...agent, env })).toThrow(
+    expect(() => withFreshAurotroneAgentDatabaseReadOnly(transcriptRows, { ...agent, env })).toThrow(
       "requires writable startup admission before session reads",
     );
   }
@@ -315,7 +315,7 @@ it("admits every same-version agent with pending additive columns before transcr
         preparationReady: Promise.resolve(),
         openAgent: async ({ agentId, paths, assertCurrent }) => {
           for (const pathname of paths) {
-            await withOAgentDatabaseAsync(
+            await withAurotroneAgentDatabaseAsync(
               { agentId, path: pathname, env },
               () => {},
               assertCurrent,
@@ -325,7 +325,7 @@ it("admits every same-version agent with pending additive columns before transcr
         migrateAgent: async ({ agentId, paths }) => {
           for (const pathname of paths) {
             expect(
-              withFreshOAgentDatabaseReadOnly(transcriptRows, {
+              withFreshAurotroneAgentDatabaseReadOnly(transcriptRows, {
                 agentId,
                 path: pathname,
                 env,
@@ -356,14 +356,14 @@ it("prioritizes newer schema refusal over missing same-version reader columns", 
     `ALTER TABLE session_windows DROP COLUMN row_transcript_json; PRAGMA user_version=${version + 1};`,
   );
   expect(() =>
-    openOAgentDatabaseReadOnly({ agentId: "main", path: agent.path, env: fixture.env }),
+    openAurotroneAgentDatabaseReadOnly({ agentId: "main", path: agent.path, env: fixture.env }),
   ).toThrow(/newer schema version/iu);
 });
 
 it("reads a replacement database's committed WAL after the original closed cleanly", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-startup-replaced-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-startup-replaced-"));
   const { path: statePath } = fixture.state();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const replacementPath = `${statePath}.replacement`;
   const archivedPath = `${statePath}.previous`;
   const sqlite = requireNodeSqlite();
@@ -392,7 +392,7 @@ it("reads a replacement database's committed WAL after the original closed clean
   expect(fs.statSync(`${statePath}-wal`).size).toBeGreaterThan(0);
 
   await expect(fixture.ready()).rejects.toMatchObject({
-    name: "ODatabaseSchemaPreflightError",
+    name: "AurotroneDatabaseSchemaPreflightError",
     incompatibleDatabases: [
       expect.objectContaining({
         kind: "state",
@@ -405,7 +405,7 @@ it("reads a replacement database's committed WAL after the original closed clean
 });
 
 it("isolates a corrupt foreign secondary before reporting its integrity failure", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-startup-foreign-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-startup-foreign-"));
   const agentPath = fixture.agent("worker").path;
   closeDatabases();
   using writer = openRawDatabase(agentPath);

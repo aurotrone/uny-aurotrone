@@ -20,7 +20,7 @@ export function presentUpdateFailureTriage(
   if (!admission.isCurrent()) {
     return;
   }
-  if (!canCallGatewayMethod(context.gateway.snapshot, "o.chat", "operator.admin")) {
+  if (!canCallGatewayMethod(context.gateway.snapshot, "aurotrone.chat", "operator.admin")) {
     context.navigate("updates");
     return;
   }

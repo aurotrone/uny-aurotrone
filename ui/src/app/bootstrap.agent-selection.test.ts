@@ -66,10 +66,10 @@ afterEach(() => {
 });
 
 it.each([
-  ["global", "aurotrone", ["dummy", "aurotrone"], false, "/chat/o"],
+  ["global", "aurotrone", ["dummy", "aurotrone"], false, "/chat/aurotrone"],
   ["global", "removed", ["dummy"], false, "/chat/dummy"],
-  ["global", "aurotrone", ["dummy", "aurotrone"], true, "/chat/o"],
-  ["workspace", "aurotrone", ["dummy", "aurotrone"], true, "/chat/o/workspace"],
+  ["global", "aurotrone", ["dummy", "aurotrone"], true, "/chat/aurotrone"],
+  ["workspace", "aurotrone", ["dummy", "aurotrone"], true, "/chat/aurotrone/workspace"],
 ] as const)(
   "restores %s remembering %s from roster %j (cold: %s)",
   async (sessionKey, selectedAgentId, ids, cold, pathname) => {
@@ -158,7 +158,7 @@ it.each([
   { name: "unsaved target agent", selectedAgentId: undefined },
 ])("hydrates the $name during native Gateway handoff", ({ selectedAgentId }) => {
   const targetGatewayUrl = `wss://native-${selectedAgentId ?? "unset"}.example`;
-  const targetSettingsKey = `o.control.settings.v1:${gatewayOriginScope(targetGatewayUrl)}`;
+  const targetSettingsKey = `aurotrone.control.settings.v1:${gatewayOriginScope(targetGatewayUrl)}`;
 
   try {
     saveSelection("global", { gatewayUrl: targetGatewayUrl, selectedAgentId });

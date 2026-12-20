@@ -1,5 +1,5 @@
 //! Local CLI adapter only. The browser plugin owns setup policy and result state.
-use crate::cli::{CliError, OCli, SpawnCommand};
+use crate::cli::{CliError, AurotroneCli, SpawnCommand};
 use serde::Deserialize;
 use serde_json::Value;
 use std::process::Command;
@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
 const STORE_URL: &str =
-    "https://chromewebstore.google.com/detail/o/kcdjddhmeafeomebliikmbpblkmkfoig";
+    "https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig";
 type Job = Box<dyn FnOnce() + Send>;
 
 /// Startup, post-install, tray and admitted Dashboard actions share this one writer.
@@ -27,7 +27,7 @@ impl ChromeSetup {
         if sender.is_none() {
             let (tx, rx) = mpsc::channel::<Job>();
             thread::Builder::new()
-                .name("o-chrome-setup".into())
+                .name("aurotrone-chrome-setup".into())
                 .spawn(move || {
                     for job in rx {
                         job();
@@ -50,7 +50,7 @@ impl ChromeSetup {
         self.request(app, None, false);
     }
 
-    pub(crate) fn installed(&self, app: AppHandle, cli: OCli) {
+    pub(crate) fn installed(&self, app: AppHandle, cli: AurotroneCli) {
         self.request(app, Some(cli), false);
     }
 
@@ -58,7 +58,7 @@ impl ChromeSetup {
         self.request(app, None, true);
     }
 
-    fn request(&self, app: AppHandle, cli: Option<OCli>, open_store: bool) {
+    fn request(&self, app: AppHandle, cli: Option<AurotroneCli>, open_store: bool) {
         if crate::test_profile::enabled() {
             return;
         }
@@ -109,7 +109,7 @@ impl ChromeSetup {
 
 fn perform(
     app: &AppHandle,
-    cli: Option<OCli>,
+    cli: Option<AurotroneCli>,
     action: Action,
     document: Option<u64>,
 ) -> Result<Value, String> {
@@ -207,7 +207,7 @@ fn arguments(action: Action) -> [&'static str; 8] {
     ]
 }
 
-pub fn run(cli: &OCli, action: Action, spawn: &SpawnCommand<'_>) -> Result<Value, String> {
+pub fn run(cli: &AurotroneCli, action: Action, spawn: &SpawnCommand<'_>) -> Result<Value, String> {
     // Pending and blocked are successful canonical JSON results, not transport
     // failures. Do not infer readiness or bootstrap support from this platform.
     cli.bounded_json(&arguments(action), spawn)

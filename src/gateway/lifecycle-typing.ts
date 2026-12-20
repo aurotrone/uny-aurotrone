@@ -2,13 +2,13 @@ import { resolveAgentTimeoutMs } from "../agents/timeout.js";
 import { resolveTypingIntervalMs } from "../auto-reply/reply/typing.js";
 import type { ChannelHeartbeatAdapter } from "../channels/plugins/types.adapters.js";
 import { createTypingCallbacks, type TypingCallbacks } from "../channels/typing.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayLifecycleTypingParams } from "./server-instance-runtime.types.js";
 
 const MAX_CONSECUTIVE_TYPING_FAILURES = 5;
 
 type LifecycleTypingHolder = {
-  isCurrent: (cfg: OConfig) => boolean;
+  isCurrent: (cfg: AurotroneConfig) => boolean;
   onStop?: () => void;
 };
 
@@ -18,7 +18,7 @@ function notifyHolderStopped(holder: LifecycleTypingHolder) {
   } catch {}
 }
 
-function isHolderCurrent(holder: LifecycleTypingHolder, cfg: OConfig) {
+function isHolderCurrent(holder: LifecycleTypingHolder, cfg: AurotroneConfig) {
   try {
     return holder.isCurrent(cfg);
   } catch {
@@ -28,7 +28,7 @@ function isHolderCurrent(holder: LifecycleTypingHolder, cfg: OConfig) {
 
 export function createLifecycleTypingManager(options: {
   isAvailable: () => boolean;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   resolveAdapter: (channel: string) => Promise<ChannelHeartbeatAdapter | undefined>;
   onError?: (error: unknown) => void;
 }) {
@@ -86,7 +86,7 @@ export function createLifecycleTypingManager(options: {
           notifyHolderStopped(entry);
         }
       };
-      const holdersCurrent = (cfg: OConfig) => {
+      const holdersCurrent = (cfg: AurotroneConfig) => {
         for (const entry of holders) {
           if (!isHolderCurrent(entry, cfg)) {
             holders.delete(entry);
@@ -112,7 +112,7 @@ export function createLifecycleTypingManager(options: {
           return;
         }
         const sendTypingGuarded = adapter.sendTypingGuarded;
-        const typingEnabled = (cfg: OConfig) =>
+        const typingEnabled = (cfg: AurotroneConfig) =>
           (params.agentId
             ? (resolveAgentConfig(cfg, params.agentId)?.typingMode ??
               cfg.agents?.defaults?.typingMode)

@@ -1,19 +1,19 @@
 import type { Command } from "commander";
-import type { GatewayRpcOpts, NodeMatchCandidate } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayRpcOpts, NodeMatchCandidate } from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   buildNodeInvokeParams,
   getNodesTheme,
   nodesCallOpts,
   runNodesCommand,
-} from "o/plugin-sdk/node-cli-runtime";
+} from "aurotrone/plugin-sdk/node-cli-runtime";
 import {
   addTimerTimeoutGraceMs,
   clampPositiveTimerTimeoutMs,
   parseStrictFiniteNumber,
   parseStrictPositiveInteger,
-} from "o/plugin-sdk/number-runtime";
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type CanvasNodesRpcOpts = GatewayRpcOpts & {
   node?: string;
@@ -45,7 +45,7 @@ async function callGatewayCli(
   params: unknown,
   transportTimeoutMs?: number,
 ) {
-  const { callGatewayFromCli } = await import("o/plugin-sdk/gateway-runtime");
+  const { callGatewayFromCli } = await import("aurotrone/plugin-sdk/gateway-runtime");
   const timeout = String(transportTimeoutMs ?? opts.timeout ?? 10_000);
   return await callGatewayFromCli(method, { ...opts, timeout }, params, {
     progress: opts.json !== true,
@@ -66,7 +66,7 @@ async function runCanvasCommand(
     const timeoutMs =
       clampPositiveTimerTimeoutMs(invokeTimeoutMs ?? DEFAULT_CANVAS_NODE_INVOKE_TIMEOUT_MS) ??
       DEFAULT_CANVAS_NODE_INVOKE_TIMEOUT_MS;
-    const { resolveNodeFromNodeList } = await import("o/plugin-sdk/gateway-runtime");
+    const { resolveNodeFromNodeList } = await import("aurotrone/plugin-sdk/gateway-runtime");
     const raw = await callGatewayCli("node.list", opts, {});
     const payload = raw && typeof raw === "object" ? (raw as { nodes?: unknown }) : {};
     const list = Array.isArray(payload.nodes) ? payload.nodes : [];

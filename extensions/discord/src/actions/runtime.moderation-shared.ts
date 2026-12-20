@@ -1,5 +1,5 @@
 import { PermissionFlagsBits } from "discord-api-types/v10";
-import { readNonNegativeIntegerParam, readStringParam } from "o/plugin-sdk/channel-actions";
+import { readNonNegativeIntegerParam, readStringParam } from "aurotrone/plugin-sdk/channel-actions";
 
 export type DiscordModerationAction = keyof typeof moderationPermissions;
 

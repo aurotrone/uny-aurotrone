@@ -9,7 +9,7 @@ import { fixtureFiles } from "./script-fixture-files.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function makeFixture() {
-  const files = fixtureFiles(tempDirs.make("o-extension-memory-build-"));
+  const files = fixtureFiles(tempDirs.make("aurotrone-extension-memory-build-"));
   files.write("scripts/build-all.mts", "");
   return files;
 }
@@ -20,7 +20,7 @@ describe("ensure-extension-memory-build", () => {
     (entry) => {
       const { root, write } = makeFixture();
       write(entry, "export {};\n");
-      write("extensions/internal/o.plugin.json", '{"id":"internal"}');
+      write("extensions/internal/aurotrone.plugin.json", '{"id":"internal"}');
       write("extensions/internal/index.ts", "export {};\n");
       write("extensions/external/index.ts", 'throw new Error("source imported");');
 
@@ -67,7 +67,7 @@ describe("ensure-extension-memory-build", () => {
   it("requires all expected bundled entries by default even when local output exists", () => {
     const { root, write } = makeFixture();
     for (const id of ["internal-a", "internal-b", "external"]) {
-      write(`extensions/${id}/o.plugin.json`, JSON.stringify({ id }));
+      write(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
       write(`extensions/${id}/index.ts`, "export {};\n");
     }
     write(

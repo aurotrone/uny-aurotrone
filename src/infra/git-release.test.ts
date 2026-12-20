@@ -62,7 +62,7 @@ async function setup() {
 }
 
 const startGateway = (prefix: string, env: NodeJS.ProcessEnv = {}) =>
-  spawnSync(process.execPath, [path.join(prefix, "o-launcher.mjs"), "gateway"], {
+  spawnSync(process.execPath, [path.join(prefix, "aurotrone-launcher.mjs"), "gateway"], {
     encoding: "utf8",
     env: { ...process.env, ...env },
   });
@@ -337,7 +337,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
 
         const supervisor = spawnSync(
           process.execPath,
-          [path.join(prefix, "o-launcher.mjs"), "gateway", "--task-supervisor"],
+          [path.join(prefix, "aurotrone-launcher.mjs"), "gateway", "--task-supervisor"],
           { encoding: "utf8" },
         );
 
@@ -356,7 +356,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       const good = await release(prefix, "1.0.0", 'console.log("old " + process.argv[1]);\n');
       await publishGitRelease({ prefix, releaseRoot: good, trial: true });
       const bad = await release(prefix, "2.0.0", 'throw new Error("boot");\n');
-      const db = path.join(stateDir, "state", "o.sqlite");
+      const db = path.join(stateDir, "state", "aurotrone.sqlite");
       await fs.mkdir(path.dirname(db), { recursive: true });
       await publishGitRelease({ prefix, releaseRoot: bad, trial: true });
       await fs.writeFile(`${db}.pre-2.0.0`, "old schema");
@@ -413,7 +413,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
     it("resumes an interrupted rollback before the link moves", async () => {
       const { stateDir, prefix } = await setup();
       await publishFailingTrial(prefix, true);
-      const db = path.join(stateDir, "state", "o.sqlite");
+      const db = path.join(stateDir, "state", "aurotrone.sqlite");
       await fs.mkdir(db, { recursive: true });
       await fs.writeFile(path.join(db, "blocker"), "");
       await fs.writeFile(`${db}.pre-2.0.0`, "old schema");
@@ -438,7 +438,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
     it("keeps a family's restored WAL when a rollback resumes after partial progress", async () => {
       const { stateDir, prefix } = await setup();
       await publishFailingTrial(prefix, true);
-      const db = path.join(stateDir, "state", "o.sqlite");
+      const db = path.join(stateDir, "state", "aurotrone.sqlite");
       await fs.mkdir(path.dirname(db), { recursive: true });
       await fs.writeFile(`${db}-wal`, "old wal");
       await fs.writeFile(`${db}.pre-2.0.0`, "old schema");
@@ -541,7 +541,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       await expect(fs.access(trial)).rejects.toThrow();
     });
 
-    it.each(["aurotrone", "lib/node_modules/o"])(
+    it.each(["aurotrone", "lib/node_modules/aurotrone"])(
       "keeps the service on the release launcher for %s",
       async (relativeSlot) => {
         const { stateDir, prefix } = await setup();
@@ -552,7 +552,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         await fs.mkdir(path.dirname(slot), { recursive: true });
         await fs.symlink(path.relative(path.dirname(slot), root), slot);
         const entry = path.join(slot, "dist", "index.js");
-        const launcher = path.join(prefix, "o-launcher.mjs");
+        const launcher = path.join(prefix, "aurotrone-launcher.mjs");
         await fs.writeFile(launcher, "");
         const { resolveGatewayProgramArguments } = await import("../daemon/program-args.js");
         const service = await resolveGatewayProgramArguments({
@@ -570,7 +570,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         ]);
         expect(resolveGitReleaseLauncherForEntrypoint(entry)).toBe(launcher);
         expect(resolveGitReleaseEntrypointForLauncher(launcher)).toBe(entry);
-        expect(resolveGitReleaseLauncherForEntrypoint("/opt/o/dist/index.js")).toBeNull();
+        expect(resolveGitReleaseLauncherForEntrypoint("/opt/aurotrone/dist/index.js")).toBeNull();
         if (relativeSlot === "aurotrone") {
           expect(await writeGitReleaseLauncher(prefix)).toBe(launcher);
         }
@@ -594,7 +594,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         await import("../cli/update-cli/update-command-service-plan.js");
       const { prefix } = await setup();
       await publishFixture(prefix, "1.0.0", "", false);
-      const launcher = path.join(prefix, "o-launcher.mjs");
+      const launcher = path.join(prefix, "aurotrone-launcher.mjs");
       const verdict = await inspectManagedGatewayServiceBeforeUpdate({
         root: gitReleaseSlot(prefix),
         state: {
@@ -612,7 +612,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
 
     it.each([
       ["forwards dist/index.js to this launcher", "owned"],
-      ["forwards o.mjs to this launcher", "owned"],
+      ["forwards aurotrone.mjs to this launcher", "owned"],
       ["is a linked worktree forwarding to this launcher", "owned"],
       ["has no forwarding marker", "foreign"],
       ["forwards to a missing launcher", "foreign"],
@@ -645,24 +645,24 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
       );
       await fs.writeFile(path.join(checkout, "dist", "index.js"), "");
-      await fs.writeFile(path.join(checkout, "o.mjs"), "");
+      await fs.writeFile(path.join(checkout, "aurotrone.mjs"), "");
       if (layout !== "lacks the forwarder module") {
         await fs.writeFile(path.join(checkout, "release-launcher-forward.mjs"), "");
       }
       if (layout !== "has no forwarding marker") {
         const launcher =
           layout === "forwards to a missing launcher"
-            ? path.join(stateDir, "gone", "o-launcher.mjs")
-            : path.join(other?.prefix ?? prefix, "o-launcher.mjs");
+            ? path.join(stateDir, "gone", "aurotrone-launcher.mjs")
+            : path.join(other?.prefix ?? prefix, "aurotrone-launcher.mjs");
         const marker =
           linked || layout === "is a package forwarding to this launcher"
             ? path.join(checkout, ".aurotrone-launcher")
-            : path.join(checkout, ".git", "o-launcher");
+            : path.join(checkout, ".git", "aurotrone-launcher");
         await fs.writeFile(marker, `${launcher}\n`);
       }
       const entry = path.join(
         checkout,
-        layout === "forwards o.mjs to this launcher" ? "o.mjs" : "dist/index.js",
+        layout === "forwards aurotrone.mjs to this launcher" ? "aurotrone.mjs" : "dist/index.js",
       );
       const command = { programArguments: [process.execPath, entry, "gateway", "--port", "1"] };
       const verdict = await inspectManagedGatewayServiceBeforeUpdate({
@@ -718,7 +718,7 @@ describe.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
       const slot = gitReleaseSlot(prefix);
       await fs.symlink(
         path.relative(prefix, next),
-        path.join(prefix, ".o.release-link-1-1"),
+        path.join(prefix, ".aurotrone.release-link-1-1"),
       );
       await fs.unlink(slot);
 

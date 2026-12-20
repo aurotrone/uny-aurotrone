@@ -15,7 +15,7 @@ import {
 import { hasExactOwnKeys } from "./protocol-record.js";
 import { runWorkerCommand, type WorkerCommandLifetime } from "./worker-command.runtime.js";
 
-const WORKER_START_MESSAGE_TYPE = "o-worker-start-v1";
+const WORKER_START_MESSAGE_TYPE = "aurotrone-worker-start-v1";
 
 function parseWorkerStartMessage(
   value: unknown,

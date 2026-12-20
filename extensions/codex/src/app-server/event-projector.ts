@@ -5,8 +5,8 @@ import {
   type AgentMessage,
   type AgentHarnessUserInputQuestion,
   type BeforeToolCallFailureDisposition,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { persistCodexContextCompactionActivity } from "./context-compaction-activity.js";
 import {
   matchesCodexSnapshotTurn,

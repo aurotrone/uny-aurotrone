@@ -175,7 +175,7 @@ const fetchAnthropicOAuthUsage = async (token: string, options: FetchOptions = {
         Accept: "application/json",
         "anthropic-version": "2023-06-01",
         "anthropic-beta": "oauth-2025-04-20",
-        "User-Agent": "o-debug",
+        "User-Agent": "aurotrone-debug",
       },
     },
     options,

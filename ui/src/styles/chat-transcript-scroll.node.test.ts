@@ -33,7 +33,7 @@ for (const browserType of [chromium, firefox]) {
         ]) {
           await page.setContent(
             styleDocument(
-              `* { box-sizing: border-box; } :root { --o-corner-radius-scale: 1; }
+              `* { box-sizing: border-box; } :root { --aurotrone-corner-radius-scale: 1; }
               @property --chat-thread-inline-inset { syntax: "<length>"; inherits: true; initial-value: 0px; } ${css}`,
               `<main class="sidebar-region--desktop" style="width:${width}px;height:${height}px;--chat-details-space:${reserve}px">
               <div class="chat"><div class="chat-main__conversation-frame"><div class="chat-main__conversation">

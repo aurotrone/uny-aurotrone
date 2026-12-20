@@ -10,7 +10,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function audit(files: Record<string, unknown>, scanRoots = ["extensions"]) {
-  const repoRoot = tempDirs.make("o-root-deps-audit-");
+  const repoRoot = tempDirs.make("aurotrone-root-deps-audit-");
   for (const [relativePath, value] of Object.entries(files)) {
     const filePath = path.join(repoRoot, relativePath);
     mkdirSync(path.dirname(filePath), { recursive: true });
@@ -41,9 +41,9 @@ it("catches dependencies mirrored at root but only imported by one extension", (
 it("classifies root dependencies referenced through constant dynamic imports", () => {
   const records = audit(
     {
-      "package.json": { dependencies: { "@aurotrone/pdf": "^0.2.0", "sqlite-vec": "0.1.9" } },
+      "package.json": { dependencies: { auropdf: "^0.2.0", "sqlite-vec": "0.1.9" } },
       "src/media/pdf-extract.ts": `
-        const AUROPDF_MODULE = "@aurotrone/pdf";
+        const AUROPDF_MODULE = "auropdf";
         export async function loadPdf() {
           return import(AUROPDF_MODULE);
         }
@@ -59,7 +59,7 @@ it("classifies root dependencies referenced through constant dynamic imports", (
   );
 
   expect(records.map(({ depName, category }) => [depName, category])).toEqual([
-    ["@aurotrone/pdf", "core_runtime"],
+    ["auropdf", "core_runtime"],
     ["sqlite-vec", "core_runtime"],
   ]);
 });
@@ -82,7 +82,7 @@ it("allows runtime deps for bundled plugins that are still packaged in core", ()
       files: ["dist/", "!dist/extensions/externalized/**"],
     },
     "extensions/internal/package.json": { dependencies: { "vendor-sdk": "^1.0.0" } },
-    "extensions/internal/o.plugin.json": {},
+    "extensions/internal/aurotrone.plugin.json": {},
     "extensions/internal/src/setup.ts": 'const sdk = await import("vendor-sdk");\n',
   });
 

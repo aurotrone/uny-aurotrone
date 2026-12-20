@@ -52,10 +52,10 @@ it.each<[Partial<SessionCatalogSession>, "project" | "workspace", { branch?: str
   [{ pullRequest: { numbers: [125068], state: "open" } }, "project", {}],
 ])("projects catalog work context %j", (metadata, kind, extra) => {
   const row = findCatalogSessionHovercardRow({
-    catalogs: [catalog([session("thread", { cwd: "/work/o", ...metadata })])],
+    catalogs: [catalog([session("thread", { cwd: "/work/aurotrone", ...metadata })])],
     sessionKey: "catalog:codex:gateway%3Acodex:thread",
   });
-  expect(row?.workContext).toEqual({ kind, name: "aurotrone", path: "/work/o", ...extra });
+  expect(row?.workContext).toEqual({ kind, name: "aurotrone", path: "/work/aurotrone", ...extra });
 });
 
 it("reads native thread IDs only for catalog hovercard keys", () => {

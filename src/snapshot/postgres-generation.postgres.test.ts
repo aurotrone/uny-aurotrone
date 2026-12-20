@@ -4,7 +4,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { inspectPostgresGeneration } from "./postgres-generation.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("PostgreSQL generation row hashing", () => {
@@ -16,8 +16,8 @@ describe.skipIf(!connection)("PostgreSQL generation row hashing", () => {
     await client.connect();
     await client.query(`CREATE SCHEMA "${namespace}"`);
     await client.query(
-      `CREATE TABLE "${namespace}".o_schema_meta (store text, version integer, store_id text);
-       INSERT INTO "${namespace}".o_schema_meta VALUES ('state', 1, 'store-1');
+      `CREATE TABLE "${namespace}".aurotrone_schema_meta (store text, version integer, store_id text);
+       INSERT INTO "${namespace}".aurotrone_schema_meta VALUES ('state', 1, 'store-1');
        CREATE TABLE "${namespace}".rows (id integer, body text, amount numeric);
        CREATE TABLE "${namespace}".parts (id integer, body text) PARTITION BY LIST (id);
        CREATE TABLE "${namespace}".parts_a PARTITION OF "${namespace}".parts FOR VALUES IN (1);
@@ -68,7 +68,7 @@ describe.skipIf(!connection)("PostgreSQL generation row hashing", () => {
   const tidReads = (statements: string[], table: string) =>
     statements.filter((sql) => sql.includes(`."${table}" t`) && sql.includes("ctid = ANY"));
   const runCursors = (statements: string[]) =>
-    statements.filter((sql) => sql.startsWith("DECLARE o_generation_run "));
+    statements.filter((sql) => sql.startsWith("DECLARE aurotrone_generation_run "));
 
   it("hashes rows in the same order as a whole-row C sort on every path", async () => {
     const whole = await inspect();

@@ -19,7 +19,7 @@ import {
   mapPluginCatalogEntries,
 } from "./lib/bundled-plugin-build-entries.mjs";
 import { linkSourcePluginDependencies } from "./lib/bundled-plugin-dependency-links.mjs";
-import { ensureOExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
+import { ensureAurotroneExtensionAlias } from "./lib/bundled-plugin-sdk-alias.mjs";
 import { assertRealOutputRoot } from "./lib/output-root-guard.mjs";
 import {
   mergeGeneratedChannelConfigs,
@@ -311,7 +311,7 @@ function copyMetadata(params: CopyMetadataParams): void {
   }
   assertRealOutputRoot(path.join(repoRoot, "dist"));
   assertRealOutputRoot(distExtensionsRoot);
-  ensureOExtensionAlias({ repoRoot, distExtensionsRoot });
+  ensureAurotroneExtensionAlias({ repoRoot, distExtensionsRoot });
 
   const buildEntries = new Map(
     collectSourceCheckoutPluginBuildEntries({ cwd: repoRoot, env }).map((entry) => [
@@ -327,7 +327,7 @@ function copyMetadata(params: CopyMetadataParams): void {
     }
 
     const pluginDir = path.join(extensionsRoot, dirent.name);
-    const manifestPath = path.join(pluginDir, "o.plugin.json");
+    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
     const distPluginDir = path.join(distExtensionsRoot, dirent.name);
     assertRealOutputRoot(distPluginDir);
     const packageJsonPath = path.join(pluginDir, "package.json");
@@ -346,7 +346,7 @@ function copyMetadata(params: CopyMetadataParams): void {
     sourcePluginDirs.add(dirent.name);
     copyPresentationAsset(pluginDir, distPluginDir, "README.md");
 
-    const distManifestPath = path.join(distPluginDir, "o.plugin.json");
+    const distManifestPath = path.join(distPluginDir, "aurotrone.plugin.json");
     const distPackageJsonPath = path.join(distPluginDir, "package.json");
     assertRealOutputRoot(distManifestPath);
     assertRealOutputRoot(distPackageJsonPath);
@@ -441,7 +441,7 @@ function copyMetadata(params: CopyMetadataParams): void {
     }
     if (packageJson && isRecord(packageJson.aurotrone)) {
       const extension = buildEntry.runtimeExtension;
-      const channel = resolvePluginRuntimeChannelMetadata(packageJson.o.channel, {
+      const channel = resolvePluginRuntimeChannelMetadata(packageJson.aurotrone.channel, {
         pluginDir: dirent.name,
         runtimeBuildOutputs: rewritePackageExtensions(buildEntry.sourceEntries, extension) ?? [],
         runtimeRoot: ".",
@@ -449,9 +449,9 @@ function copyMetadata(params: CopyMetadataParams): void {
       packageJson.aurotrone = {
         ...packageJson.aurotrone,
         ...(channel ? { channel } : {}),
-        extensions: rewritePackageExtensions(packageJson.o.extensions, extension),
-        ...(typeof packageJson.o.setupEntry === "string"
-          ? { setupEntry: rewritePackageEntry(packageJson.o.setupEntry, extension) }
+        extensions: rewritePackageExtensions(packageJson.aurotrone.extensions, extension),
+        ...(typeof packageJson.aurotrone.setupEntry === "string"
+          ? { setupEntry: rewritePackageEntry(packageJson.aurotrone.setupEntry, extension) }
           : {}),
       };
     }

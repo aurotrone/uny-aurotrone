@@ -9,7 +9,7 @@ import {
 import { normalizeWindowsPathPreservingCase } from "../infra/path-guards.js";
 import { createPluginSourceValidationError } from "./plugin-instance-error.js";
 
-export const PLUGIN_SOURCE_CAPTURE_PREFIX = "o-plugin-build-";
+export const PLUGIN_SOURCE_CAPTURE_PREFIX = "aurotrone-plugin-build-";
 export const PLUGIN_SOURCE_SNAPSHOT_PREFIX = "snapshot-v1-";
 export const PLUGIN_SOURCE_SNAPSHOT_STAGING_PREFIX = `${PLUGIN_SOURCE_SNAPSHOT_PREFIX}staging-`;
 
@@ -19,19 +19,19 @@ export function resolvePluginSourceCapturesDirectory(stateDir: string): string {
 
 export function resolvePluginSourceCaptureFallbackPrefix(stateDir: string): string {
   const identity = resolveIdentityPathViaExistingAncestorSync(stateDir);
-  return `o-plugin-captures-${sha256HexPrefixCore(identity, 32)}-`;
+  return `aurotrone-plugin-captures-${sha256HexPrefixCore(identity, 32)}-`;
 }
 
 export async function resolvePluginSourceCaptureFallbackPrefixAsync(
   stateDir: string,
 ): Promise<string> {
   const identity = await resolveIdentityPathViaExistingAncestor(stateDir);
-  return `o-plugin-captures-${sha256HexPrefixCore(identity, 32)}-`;
+  return `aurotrone-plugin-captures-${sha256HexPrefixCore(identity, 32)}-`;
 }
 
 export function isLegacyPluginSourceCaptureName(name: string): boolean {
   return (
-    name.startsWith(PLUGIN_SOURCE_CAPTURE_PREFIX) || name.startsWith("o-model-catalog-")
+    name.startsWith(PLUGIN_SOURCE_CAPTURE_PREFIX) || name.startsWith("aurotrone-model-catalog-")
   );
 }
 

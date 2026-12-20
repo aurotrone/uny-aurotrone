@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import { linkedAuro } from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import { linkedAuro } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -25,12 +25,12 @@ describe("Aurotrone ID lifecycle with a stalled Discovery", () => {
           });
         }),
     );
-    let config: GatewayOIdConfig = {
+    let config: GatewayAurotroneIdConfig = {
       enabled: true,
       relayUrl: "https://relay.example.test",
       discoveryUrl: "https://discovery.example.test",
     };
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => config,
       getStateDir: () => auro.stateDir,
       getGatewayServer: () => undefined,

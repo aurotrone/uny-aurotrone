@@ -11,7 +11,7 @@ import { resolveAgentWorkspaceDir, tryResolveDefaultAgentId } from "../../../age
 import { resolveCliBackendConfig } from "../../../agents/cli-backends.js";
 import { resolveAgentHarnessPolicy } from "../../../agents/harness/policy.js";
 import { getRegisteredAgentHarness } from "../../../agents/harness/registry.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   buildGenericCliContextEngineHostSupport,
   CODEX_APP_SERVER_CONTEXT_ENGINE_HOST,
@@ -50,7 +50,7 @@ function normalizeRuntimeId(value: unknown): string | undefined {
   return normalized || undefined;
 }
 
-function collectConfiguredContextEngineAgentRunHosts(cfg: OConfig): HostCandidate[] {
+function collectConfiguredContextEngineAgentRunHosts(cfg: AurotroneConfig): HostCandidate[] {
   const runtimePaths = new Map<string, string[]>();
   const push = (runtimeId: string | undefined, path: string) => {
     if (!runtimeId) {
@@ -145,7 +145,7 @@ function collectConfiguredContextEngineAgentRunHosts(cfg: OConfig): HostCandidat
   }));
 }
 
-function resolveRuntimeHost(cfg: OConfig, runtimeId: string): ContextEngineHostSupport {
+function resolveRuntimeHost(cfg: AurotroneConfig, runtimeId: string): ContextEngineHostSupport {
   if (runtimeId === "aurotrone" || runtimeId === "auto") {
     return AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST;
   }
@@ -167,7 +167,7 @@ function resolveRuntimeHost(cfg: OConfig, runtimeId: string): ContextEngineHostS
   });
 }
 
-function selectedContextEngineSlotId(cfg: OConfig): string {
+function selectedContextEngineSlotId(cfg: AurotroneConfig): string {
   const slotValue = cfg.plugins?.slots?.contextEngine;
   return typeof slotValue === "string" && slotValue.trim()
     ? slotValue.trim()
@@ -175,7 +175,7 @@ function selectedContextEngineSlotId(cfg: OConfig): string {
 }
 
 function resolveInspectionPluginId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   engineId: string,
   env?: NodeJS.ProcessEnv,
 ): string {
@@ -190,7 +190,7 @@ function resolveInspectionPluginId(
 }
 
 async function resolveSelectedContextEngineInfo(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<ContextEngineInfoResult> {
   const engineId = selectedContextEngineSlotId(params.cfg);
@@ -327,7 +327,7 @@ function formatHostCapabilities(capabilities: readonly string[]): string {
 }
 
 type ContextEngineDoctorParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   doctorFixCommand: string;
   env?: NodeJS.ProcessEnv;
 };
@@ -363,7 +363,7 @@ export async function collectContextEngineHostCompatibilityWarnings(
 
 export async function maybeRepairContextEngineHostCompatibility(
   params: ContextEngineDoctorParams,
-): Promise<{ config: OConfig; changes: string[]; warnings?: string[] }> {
+): Promise<{ config: AurotroneConfig; changes: string[]; warnings?: string[] }> {
   const resolved = await inspectContextEngineHostCompatibility(params);
   if (!resolved.info || !resolved.incompatibleAllHosts) {
     return {

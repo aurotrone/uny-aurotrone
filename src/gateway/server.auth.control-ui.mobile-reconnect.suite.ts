@@ -2,9 +2,9 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import { WebSocket } from "ws";
 import {
-  closeOStateDatabaseForTest,
-  isOStateDatabaseOpen,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  isAurotroneStateDatabaseOpen,
+} from "../state/aurotrone-state-db.js";
 import {
   createOperatorIdentityFixture,
   REMOTE_BOOTSTRAP_HEADERS,
@@ -62,10 +62,10 @@ export function registerControlUiMobileReconnectSuite(): void {
         await import("../shared/device-bootstrap-profile.js");
       const { getPairedDevice, listDevicePairing } = await import("../infra/device-pairing.js");
       const { identityPath, identity } = await createOperatorIdentityFixture(
-        "o-mobile-reconnect-",
+        "aurotrone-mobile-reconnect-",
       );
       const nodeClient = {
-        id: "o-ios",
+        id: "aurotrone-ios",
         version: "2026.8.10",
         platform: "iOS 26.6.1",
         mode: "node" as const,
@@ -115,8 +115,8 @@ export function registerControlUiMobileReconnectSuite(): void {
       bootstrapWs = undefined;
       await bootstrapServer.close();
       bootstrapServer = undefined;
-      closeOStateDatabaseForTest();
-      expect(isOStateDatabaseOpen()).toBe(false);
+      closeAurotroneStateDatabaseForTest();
+      expect(isAurotroneStateDatabaseOpen()).toBe(false);
 
       restartedServer = await startTestGatewayServer(port, { controlUiEnabled: true });
 
@@ -205,7 +205,7 @@ export function registerControlUiMobileReconnectSuite(): void {
       bootstrapWs?.close();
       await restartedServer?.close();
       await bootstrapServer?.close();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       testState.gatewayAuth = previousAuth;
       restoreGatewayToken(previousToken);
       if (previousPassword === undefined) {

@@ -4,9 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { describe, expect, it, vi } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import type { CronJob } from "../../cron/types.js";
@@ -23,7 +23,7 @@ import type { GatewayCallOptions } from "./gateway.js";
 
 const callGatewayTool = gatewayModule.callGatewayTool;
 
-async function cliJson<T>(instance: OTestInstance, args: string[]): Promise<T> {
+async function cliJson<T>(instance: AurotroneTestInstance, args: string[]): Promise<T> {
   const result = await instance.cli(
     [...args, "--url", instance.url, "--token", instance.gatewayToken, "--json"],
     { timeoutMs: 30_000 },
@@ -74,7 +74,7 @@ async function waitForDead(pid: number): Promise<void> {
   throw new Error(`stream process ${pid} remained alive`);
 }
 
-function toolArgs(instance: OTestInstance) {
+function toolArgs(instance: AurotroneTestInstance) {
   return { gatewayUrl: instance.url, gatewayToken: instance.gatewayToken };
 }
 
@@ -108,8 +108,8 @@ async function withWeakManagementTool<T>(
   );
 }
 
-function seedRestartExhaustedStream(instance: OTestInstance, jobId: string): void {
-  const database = new DatabaseSync(path.join(instance.stateDir, "state", "o.sqlite"));
+function seedRestartExhaustedStream(instance: AurotroneTestInstance, jobId: string): void {
+  const database = new DatabaseSync(path.join(instance.stateDir, "state", "aurotrone.sqlite"));
   try {
     const row = database
       .prepare("SELECT job_json, state_json FROM cron_jobs WHERE job_id = ?")
@@ -140,7 +140,7 @@ describe("cron stream agent authority final effects", () => {
   it("proves allowed, forbidden, activation, and stale authority through a real Gateway process", async () => {
     await using provider = await createHostStreamApprovalProvider();
     const { model } = provider;
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "cron-stream-agent-authority",
       env: { AUROTRONE_SKIP_CRON: undefined },
       config: {

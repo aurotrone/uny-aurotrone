@@ -14,7 +14,7 @@ describe("worktree hot-path caching and O(1) inventory", () => {
   const createRepo = useManagedWorktreeTestRepository();
 
   beforeEach(() => {
-    const envRoot = tempDirs.make("o-hot-path-env-");
+    const envRoot = tempDirs.make("aurotrone-hot-path-env-");
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", path.join(envRoot, "gitconfig"));
@@ -27,8 +27,8 @@ describe("worktree hot-path caching and O(1) inventory", () => {
   });
 
   it("caches checkout policy across interleaved repositories and invalidates on config edit", async () => {
-    const repoA = await createRepo(tempDirs.make("o-hot-path-a-"));
-    const repoB = await createRepo(tempDirs.make("o-hot-path-b-"));
+    const repoA = await createRepo(tempDirs.make("aurotrone-hot-path-a-"));
+    const repoB = await createRepo(tempDirs.make("aurotrone-hot-path-b-"));
     await git(repoA, "config", "core.autocrlf", "false");
     await git(repoB, "config", "core.autocrlf", "true");
 
@@ -88,7 +88,7 @@ describe("worktree hot-path caching and O(1) inventory", () => {
   });
 
   it("shares the filter check for a commit but declines snapshots when a tracked file starts using it", async () => {
-    const repo = await createRepo(tempDirs.make("o-hot-path-filter-"));
+    const repo = await createRepo(tempDirs.make("aurotrone-hot-path-filter-"));
     await git(repo, "config", "filter.lfs.required", "false");
     await fs.mkdir(path.join(repo, "assets"));
     await fs.writeFile(path.join(repo, "assets/.gitattributes"), "*.bin filter=lfs\n");
@@ -119,8 +119,8 @@ describe("worktree hot-path caching and O(1) inventory", () => {
   });
 
   it("checks branch existence with O(1) show-ref without for-each-ref and memoizes lookups", async () => {
-    const repo = await createRepo(tempDirs.make("o-hot-path-inv-"));
-    await git(repo, "branch", "o/existing-branch");
+    const repo = await createRepo(tempDirs.make("aurotrone-hot-path-inv-"));
+    await git(repo, "branch", "aurotrone/existing-branch");
     const calls: string[][] = [];
     const realRun = commandRunner.runCommandWithTimeout;
     vi.spyOn(commandRunner, "runCommandWithTimeout").mockImplementation(async (argv, options) => {
@@ -129,23 +129,23 @@ describe("worktree hot-path caching and O(1) inventory", () => {
     });
 
     const named = await readWorktreeGitInventory(repo, "existing-branch");
-    expect(await named.hasBranch("refs/heads/o/existing-branch")).toBe(true);
-    expect(await named.hasBranch("refs/heads/o/existing-branch")).toBe(true);
+    expect(await named.hasBranch("refs/heads/aurotrone/existing-branch")).toBe(true);
+    expect(await named.hasBranch("refs/heads/aurotrone/existing-branch")).toBe(true);
     expect(calls.some((argv) => argv.includes("for-each-ref"))).toBe(false);
     expect(calls.some((argv) => argv.includes("worktree"))).toBe(false);
     expect(calls.filter((argv) => argv.includes("show-ref"))).toHaveLength(1);
 
     calls.length = 0;
     const generated = await readWorktreeGitInventory(repo);
-    expect(await generated.hasBranch("refs/heads/o/missing-branch")).toBe(false);
-    expect(await generated.hasBranch("refs/heads/o/missing-branch")).toBe(false);
+    expect(await generated.hasBranch("refs/heads/aurotrone/missing-branch")).toBe(false);
+    expect(await generated.hasBranch("refs/heads/aurotrone/missing-branch")).toBe(false);
     expect(calls.some((argv) => argv.includes("for-each-ref"))).toBe(false);
     expect(calls.filter((argv) => argv.includes("show-ref"))).toHaveLength(1);
     expect(await fs.stat(path.join(repo, ".git"))).toBeTruthy();
   });
 
   it("bypasses checkout policy cache when include.path is configured", async () => {
-    const repo = await createRepo(tempDirs.make("o-hot-path-include-"));
+    const repo = await createRepo(tempDirs.make("aurotrone-hot-path-include-"));
     const included = path.join(path.dirname(repo), "extra.gitconfig");
     await fs.writeFile(included, "[core]\n\tautocrlf = false\n");
     await git(repo, "config", "include.path", included);

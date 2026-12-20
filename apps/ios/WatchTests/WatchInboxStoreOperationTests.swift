@@ -1,11 +1,11 @@
 import Foundation
 import Observation
-import OKit
-import ONativeState
+import AurotroneKit
+import AurotroneNativeState
 import Testing
 import WatchConnectivity
 import XCTest
-@testable import OWatchApp
+@testable import AurotroneWatchApp
 
 @MainActor
 struct WatchInboxStoreOperationTests {
@@ -594,7 +594,7 @@ struct WatchInboxStoreOperationTests {
             #expect(!store.isAwaitingVoiceReply)
             try await store.reloadChatDeliveryEntries()
             #expect(store.appCommandStatus == timeout)
-            let admitted = OWatchChatDeliveryReceipt(
+            let admitted = AurotroneWatchChatDeliveryReceipt(
                 context: context, commandId: commandId, state: .admitted(atMs: now))
             #expect(try await store.recordChatDeliveryReceipt(admitted) == nil)
             #expect(store.appCommandStatus == timeout)
@@ -602,7 +602,7 @@ struct WatchInboxStoreOperationTests {
             let restored = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             try await restored.reloadChatDeliveryEntries()
             #expect(restored.appCommandStatus == timeout)
             #expect(try await restored.recordChatDeliveryReceipt(admitted) == nil)
@@ -616,9 +616,9 @@ struct WatchInboxStoreOperationTests {
                 #expect(restored.appCommandStatus?.code == .queued)
                 return
             }
-            let outcome: OWatchChatDeliveryOutcome = supersedingEvent == "reply"
+            let outcome: AurotroneWatchChatDeliveryOutcome = supersedingEvent == "reply"
                 ? .reply(text: "Kept on Watch") : .failed(code: "gateway_run_failed", message: "The run failed.")
-            let receipt = OWatchChatDeliveryReceipt(
+            let receipt = AurotroneWatchChatDeliveryReceipt(
                 context: context,
                 commandId: commandId,
                 state: .terminal(.init(
@@ -633,7 +633,7 @@ struct WatchInboxStoreOperationTests {
             let reopened = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             try await reopened.reloadChatDeliveryEntries()
             #expect(reopened.savedChatDeliveryReceipts == [receipt])
             #expect(reopened.appCommandStatus == restored.appCommandStatus)
@@ -659,7 +659,7 @@ struct WatchInboxStoreOperationTests {
                 _ = try await store.chatDeliveryJournal.record(.init(
                     context: context, commandId: id,
                     state: .terminal(.init(
-                        receiptId: OWatchChatDeliveryTerminal.makeReceiptID(isSideAnswer: isSideAnswer),
+                        receiptId: AurotroneWatchChatDeliveryTerminal.makeReceiptID(isSideAnswer: isSideAnswer),
                         outcome: .reply(text: reply), runId: id, completedAtMs: now))), nowMs: now)
             }
             try await store.reloadChatDeliveryEntries(nowMs: 1004)
@@ -713,7 +713,7 @@ struct WatchInboxStoreOperationTests {
             var snapshot = Self.snapshot(id: "selected-expiry-owner")
             snapshot.chatDeliveryContext = Self.deliveryContext()
             store.consume(appSnapshot: snapshot)
-            let command = OWatchChatDeliveryCommand(
+            let command = AurotroneWatchChatDeliveryCommand(
                 context: Self.deliveryContext(),
                 commandId: "expired",
                 submittedAtMs: 1000,
@@ -722,14 +722,14 @@ struct WatchInboxStoreOperationTests {
             var cutoff = command.expiresAtMs
             if newerFinalizedEntry {
                 let attempt = store.markAppCommandSending(.sendChat)
-                let completed = OWatchChatDeliveryCommand(
+                let completed = AurotroneWatchChatDeliveryCommand(
                     context: command.context,
                     commandId: attempt.uuidString,
                     submittedAtMs: 1001,
                     body: .chat(text: "A completed message"))
                 try await store.chatDeliveryJournal.enqueue(completed, nowMs: 1001)
                 #expect(store.markAppCommandResult(Self.result(.queued), command: .sendChat, attemptID: attempt))
-                let receipt = OWatchChatDeliveryReceipt(
+                let receipt = AurotroneWatchChatDeliveryReceipt(
                     context: completed.context,
                     commandId: completed.commandId,
                     state: .terminal(.init(
@@ -755,7 +755,7 @@ struct WatchInboxStoreOperationTests {
             let restored = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             #expect(restored.appCommandStatus == store.appCommandStatus)
             #expect(try await restored.chatDeliveryJournal.expiredEntries(nowMs: cutoff).isEmpty)
             #expect(try await restored.chatDeliveryJournal.entries(context: command.context, nowMs: 1000).isEmpty)
@@ -765,19 +765,19 @@ struct WatchInboxStoreOperationTests {
     @Test func `interactive receipt acknowledgment observes the committed SQLite admission`() async throws {
         try await Self.withJournalStore { store, _, url in
             let now = WatchVoiceTurnState.nowMs()
-            let command = OWatchChatDeliveryCommand(
+            let command = AurotroneWatchChatDeliveryCommand(
                 context: Self.deliveryContext(),
                 commandId: "ack-order",
                 submittedAtMs: now,
                 body: .chat(text: "Test admission"))
             try await store.chatDeliveryJournal.enqueue(command, nowMs: now)
-            let database = try ONativeStateSQLite(databaseURL: url, createIfMissing: false)
+            let database = try AurotroneNativeStateSQLite(databaseURL: url, createIfMissing: false)
             let receiver = WatchConnectivityReceiver(store: store, directNodeSetupHandler: { _, _ in })
-            let receipt = OWatchChatDeliveryReceipt(
+            let receipt = AurotroneWatchChatDeliveryReceipt(
                 context: command.context,
                 commandId: command.commandId,
                 state: .admitted(atMs: now))
-            let payload = try OWatchChatDeliveryCodec.encode(receipt)
+            let payload = try AurotroneWatchChatDeliveryCodec.encode(receipt)
             let committed: Bool = try await withCheckedThrowingContinuation { continuation in
                 receiver.session(WCSession.default, didReceiveMessage: payload) { reply in
                     do {
@@ -798,12 +798,12 @@ struct WatchInboxStoreOperationTests {
         try await Self.withJournalStore { store, _, url in
             let now = WatchVoiceTurnState.nowMs()
             let context = Self.deliveryContext()
-            let command = OWatchChatDeliveryCommand(
+            let command = AurotroneWatchChatDeliveryCommand(
                 context: context,
                 commandId: "replay-recovery",
                 submittedAtMs: now,
                 body: .chat(text: "Keep the saved reply"))
-            let receipt = OWatchChatDeliveryReceipt(
+            let receipt = AurotroneWatchChatDeliveryReceipt(
                 context: context,
                 commandId: command.commandId,
                 state: .terminal(.init(
@@ -812,10 +812,10 @@ struct WatchInboxStoreOperationTests {
                     runId: command.commandId,
                     completedAtMs: now)))
             let readyURL = url.appendingPathExtension("ready")
-            let readyJournal = OWatchChatDeliveryStore(databaseURL: readyURL)
+            let readyJournal = AurotroneWatchChatDeliveryStore(databaseURL: readyURL)
             try await readyJournal.enqueue(command, nowMs: now)
             _ = try await readyJournal.record(receipt, nowMs: now)
-            let readyDatabase = try ONativeStateSQLite(databaseURL: readyURL, createIfMissing: false)
+            let readyDatabase = try AurotroneNativeStateSQLite(databaseURL: readyURL, createIfMissing: false)
             try readyDatabase.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             let committedDatabase = try Data(contentsOf: readyURL)
             try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -880,7 +880,7 @@ struct WatchInboxStoreOperationTests {
             snapshot.chatDeliveryContext = context
             store.consume(appSnapshot: snapshot)
             let commandId = try #require(await store.enqueueChat(text: "Keep the result", spokenReply: true))
-            let rejection = OWatchChatDeliveryReceipt(
+            let rejection = AurotroneWatchChatDeliveryReceipt(
                 context: context,
                 commandId: commandId,
                 state: .rejected(code: "routing_changed", message: "Refresh the delivery target on iPhone."))
@@ -891,10 +891,10 @@ struct WatchInboxStoreOperationTests {
             let restored = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             try await restored.reloadChatDeliveryEntries()
             #expect(restored.savedChatDeliveryReceipts == [rejection])
-            let admitted = OWatchChatDeliveryReceipt(
+            let admitted = AurotroneWatchChatDeliveryReceipt(
                 context: context, commandId: commandId, state: .admitted(atMs: WatchVoiceTurnState.nowMs()))
             #expect(try await restored.recordChatDeliveryReceipt(admitted) == nil)
             restored.beginVoiceTurn(commandId: commandId)
@@ -910,13 +910,13 @@ struct WatchInboxStoreOperationTests {
             var snapshot = Self.snapshot(id: "selected-expiry-owner")
             snapshot.chatDeliveryContext = Self.deliveryContext()
             store.consume(appSnapshot: snapshot)
-            let command = OWatchChatDeliveryCommand(
+            let command = AurotroneWatchChatDeliveryCommand(
                 context: Self.deliveryContext(),
                 commandId: "typed-expiry",
                 submittedAtMs: 1000,
                 body: .chat(text: "A queued message"))
             try await store.chatDeliveryJournal.enqueue(command, nowMs: 1000)
-            let receipt = OWatchChatDeliveryReceipt(
+            let receipt = AurotroneWatchChatDeliveryReceipt(
                 context: command.context,
                 commandId: command.commandId,
                 state: .rejected(code: "expired", message: "This Watch message expired. Check Chat on iPhone."))
@@ -927,7 +927,7 @@ struct WatchInboxStoreOperationTests {
             let restored = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             #expect(restored.appCommandStatus == store.appCommandStatus)
         }
     }
@@ -951,13 +951,13 @@ struct WatchInboxStoreOperationTests {
                 let commandContext = scenario.hasPrefix("other") ? Self.deliveryContext(agent: "other") : context
                 // These IDs are canonically equal Strings but distinct opaque prompt identities.
                 let commandPromptID = scenario == "previousPrompt" ? "cafe\u{0301}" : currentPromptID
-                let body: OWatchChatDeliveryBody = isChat ? .chat(text: "Old saved chat") : .quickReply(
+                let body: AurotroneWatchChatDeliveryBody = isChat ? .chat(text: "Old saved chat") : .quickReply(
                     promptId: commandPromptID, actionId: action.id, actionLabel: "Saved action", note: nil)
                 let chatAttempt = store.markAppCommandSending(.sendChat)
                 let promptAttempt = try #require(store.markReplySending(
                     actionLabel: action.label,
                     commandId: "opaque-reply-command"))
-                let command = OWatchChatDeliveryCommand(
+                let command = AurotroneWatchChatDeliveryCommand(
                     context: commandContext,
                     commandId: affectsChat ? chatAttempt.uuidString :
                         "opaque-reply-command",
@@ -977,7 +977,7 @@ struct WatchInboxStoreOperationTests {
                 let message: String
                 if typedReceipt {
                     message = "The saved command expired on iPhone."
-                    let receipt = OWatchChatDeliveryReceipt(
+                    let receipt = AurotroneWatchChatDeliveryReceipt(
                         context: command.context,
                         commandId: command.commandId,
                         state: .rejected(code: "expired", message: message))
@@ -1015,7 +1015,7 @@ struct WatchInboxStoreOperationTests {
                 let restored = WatchInboxStore(
                     defaults: defaults,
                     requestNotificationAuthorization: false,
-                    chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                    chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
                 #expect(restored.appCommandStatus == store.appCommandStatus)
                 #expect(restored.replyStatus == store.replyStatus)
                 #expect(restored.promptId?.utf8.elementsEqual(currentPromptID.utf8) == true)
@@ -1040,14 +1040,14 @@ struct WatchInboxStoreOperationTests {
             let pending = try await store.chatDeliveryJournal.pendingCommands(nowMs: WatchVoiceTurnState.nowMs())
             let chat = try #require(pending.first { $0.commandId == chatID })
             let capturedReply = try #require(store.makeQuickReplyCommand(action: action))
-            let quickReply = OWatchChatDeliveryCommand(
+            let quickReply = AurotroneWatchChatDeliveryCommand(
                 context: capturedReply.context,
                 commandId: capturedReply.commandId,
                 submittedAtMs: chat.submittedAtMs + (quickReplyLater ? 1 : -1),
                 body: capturedReply.body)
             #expect(await store.enqueueQuickReply(quickReply))
             let now = max(chat.submittedAtMs, quickReply.submittedAtMs) + 1
-            let admitted = OWatchChatDeliveryReceipt(
+            let admitted = AurotroneWatchChatDeliveryReceipt(
                 context: context,
                 commandId: quickReply.commandId,
                 state: .admitted(atMs: now))
@@ -1055,7 +1055,7 @@ struct WatchInboxStoreOperationTests {
             #expect(store.appCommandStatus?.code == .queued)
             #expect(store.replyStatus?.code == .sent)
 
-            let chatRejection = OWatchChatDeliveryReceipt(
+            let chatRejection = AurotroneWatchChatDeliveryReceipt(
                 context: context,
                 commandId: chatID,
                 state: .rejected(code: "routing_changed", message: "Refresh the saved chat target on iPhone."))
@@ -1064,7 +1064,7 @@ struct WatchInboxStoreOperationTests {
             #expect(store.appCommandStatus?.detail == "Refresh the saved chat target on iPhone.")
             #expect(store.replyStatus?.code == .sent)
 
-            let forwarded = OWatchChatDeliveryReceipt(
+            let forwarded = AurotroneWatchChatDeliveryReceipt(
                 context: context,
                 commandId: quickReply.commandId,
                 state: .terminal(.init(
@@ -1073,7 +1073,7 @@ struct WatchInboxStoreOperationTests {
                     runId: "mixed-quick-reply-run",
                     completedAtMs: now)))
             let acknowledgment = try await store.recordChatDeliveryReceipt(forwarded, nowMs: now)
-            #expect(acknowledgment == OWatchChatDeliveryReceiptAck(
+            #expect(acknowledgment == AurotroneWatchChatDeliveryReceiptAck(
                 context: context,
                 commandId: quickReply.commandId,
                 receiptId: "mixed-quick-reply-result"))
@@ -1085,7 +1085,7 @@ struct WatchInboxStoreOperationTests {
             let restored = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             try await restored.reloadChatDeliveryEntries(nowMs: now)
             #expect(restored.appCommandStatus?.code == .failed)
             #expect(restored.savedChatDeliveryReceipts == [chatRejection])
@@ -1105,10 +1105,10 @@ struct WatchInboxStoreOperationTests {
             store.consume(appSnapshot: snapshot)
             let now = WatchVoiceTurnState.nowMs()
             let oldDeadline = now + (expiredBeforeAdmission ? -1 : 60000)
-            let oldCommand = OWatchChatDeliveryCommand(
+            let oldCommand = AurotroneWatchChatDeliveryCommand(
                 context: context,
                 commandId: "older-saved-chat",
-                submittedAtMs: oldDeadline - OWatchChatDeliveryCodec.lifetimeMs,
+                submittedAtMs: oldDeadline - AurotroneWatchChatDeliveryCodec.lifetimeMs,
                 body: .chat(text: "Older saved chat"))
             try await store.chatDeliveryJournal.enqueue(oldCommand, nowMs: oldCommand.submittedAtMs)
 
@@ -1135,7 +1135,7 @@ struct WatchInboxStoreOperationTests {
             let restored = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             #expect(restored.appCommandStatus?.code == .queued)
             #expect(try await restored.chatDeliveryJournal.pendingCommands(nowMs: now) == [fresh])
         }
@@ -1154,10 +1154,10 @@ struct WatchInboxStoreOperationTests {
             store.consume(message: prompt, transport: "test")
             let now = WatchVoiceTurnState.nowMs()
             let oldDeadline = now + (expiredBeforeAdmission ? -1 : 60000)
-            let oldCommand = OWatchChatDeliveryCommand(
+            let oldCommand = AurotroneWatchChatDeliveryCommand(
                 context: context,
                 commandId: "older-saved-reply",
-                submittedAtMs: oldDeadline - OWatchChatDeliveryCodec.lifetimeMs,
+                submittedAtMs: oldDeadline - AurotroneWatchChatDeliveryCodec.lifetimeMs,
                 body: .quickReply(
                     promptId: "same-prompt", actionId: action.id, actionLabel: "Older action", note: nil))
             try await store.chatDeliveryJournal.enqueue(oldCommand, nowMs: oldCommand.submittedAtMs)
@@ -1175,7 +1175,7 @@ struct WatchInboxStoreOperationTests {
             let restored = WatchInboxStore(
                 defaults: defaults,
                 requestNotificationAuthorization: false,
-                chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+                chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
             #expect(restored.replyStatus == store.replyStatus)
             #expect(try await restored.chatDeliveryJournal.pendingCommands(nowMs: now) == [fresh])
         }
@@ -1188,7 +1188,7 @@ struct WatchInboxStoreOperationTests {
             snapshot.chatDeliveryContext = context
             store.consume(appSnapshot: snapshot)
             let oldID = try #require(await store.enqueueChat(text: "Saved older message"))
-            let receipt = OWatchChatDeliveryReceipt(
+            let receipt = AurotroneWatchChatDeliveryReceipt(
                 context: context, commandId: oldID,
                 state: .admitted(atMs: WatchVoiceTurnState.nowMs()))
             #expect(try await store.recordChatDeliveryReceipt(receipt) == nil)
@@ -1218,12 +1218,12 @@ struct WatchInboxStoreOperationTests {
         let store = WatchInboxStore(
             defaults: defaults,
             requestNotificationAuthorization: false,
-            chatDeliveryJournal: OWatchChatDeliveryStore(databaseURL: url))
+            chatDeliveryJournal: AurotroneWatchChatDeliveryStore(databaseURL: url))
         try await body(store, defaults, url)
     }
 
-    private static func deliveryContext(agent: String = "main") -> OWatchChatDeliveryContext {
-        OWatchChatDeliveryContext(
+    private static func deliveryContext(agent: String = "main") -> AurotroneWatchChatDeliveryContext {
+        AurotroneWatchChatDeliveryContext(
             gatewayStableID: "watch-test-gateway",
             routeGeneration: "generation",
             agentId: agent,

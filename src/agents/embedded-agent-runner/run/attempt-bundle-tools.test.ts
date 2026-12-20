@@ -483,7 +483,7 @@ describe("prepareEmbeddedAttemptBundleTools", () => {
   );
 
   it("refreshes retained tools and capability captures from each schema projection", async () => {
-    await withStateDirEnv("o-bundle-tool-quarantine-", async () => {
+    await withStateDirEnv("aurotrone-bundle-tool-quarantine-", async () => {
       const { filterRuntimeCompatibleTools } = await vi.importActual<
         typeof import("../../tool-schema-projection.js")
       >("../../tool-schema-projection.js");
@@ -585,7 +585,7 @@ describe("prepareEmbeddedAttemptBundleTools", () => {
   }
 
   it("fences a delegated bundled MCP effect after root revocation", async () => {
-    return withStateDirEnv("o-delegation-snapshot-delegation-", async () => {
+    return withStateDirEnv("aurotrone-delegation-snapshot-delegation-", async () => {
       const { clearRuntimeConfigSnapshot, setAppliedRuntimeConfigSnapshot } =
         await import("../../../config/runtime-snapshot.js");
       const { config, input } = delegatedWorkerInput(["sessions_spawn", "server__effect", "write"]);
@@ -640,7 +640,7 @@ describe("prepareEmbeddedAttemptBundleTools", () => {
         delegatedToolDenyFloor: floor,
         inheritedToolAllowlist: allow,
         inheritedToolDenylist: deny,
-        includeOTools: true,
+        includeAurotroneTools: true,
         isMemoryFlushRun: false,
       });
       expect(floor?.requesterAllow).toContain("apply_patch");

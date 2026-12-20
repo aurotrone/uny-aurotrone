@@ -55,8 +55,8 @@ beforeEach(async (context) => {
     vi.importActual<typeof import("../src/sessions/session-upstream-links.js")>(
       "../src/sessions/session-upstream-links.js",
     ),
-    vi.importMock<typeof import("o/plugin-sdk/session-catalog")>(
-      "o/plugin-sdk/session-catalog",
+    vi.importMock<typeof import("aurotrone/plugin-sdk/session-catalog")>(
+      "aurotrone/plugin-sdk/session-catalog",
     ),
   ]);
   const upsert = vi
@@ -78,8 +78,8 @@ afterEach(() => {
 
 afterAll(async () => {
   const { drainAgentDatabaseResources } = await vi.importActual<
-    typeof import("../src/state/o-agent-db-resources.js")
-  >("../src/state/o-agent-db-resources.js");
+    typeof import("../src/state/aurotrone-agent-db-resources.js")
+  >("../src/state/aurotrone-agent-db-resources.js");
   await drainAgentDatabaseResources({}, async () => {
     const { drainGlobalSingletonLifecycleState } = await vi.importActual<
       typeof import("../src/shared/global-singleton.js")

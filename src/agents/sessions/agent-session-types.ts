@@ -17,15 +17,15 @@ import type { SettingsManager } from "./settings-manager.js";
 
 // Cold checkpoints read the deferred tool catalog the active transport will declare.
 export const agentSessionDeferredToolNames: unique symbol = Symbol(
-  "o.agent-session.deferred-tool-names",
+  "aurotrone.agent-session.deferred-tool-names",
 );
 
 export const agentSessionRunWarmCompaction: unique symbol = Symbol(
-  "o.agent-session.run-warm-compaction",
+  "aurotrone.agent-session.run-warm-compaction",
 );
 
 export const agentSessionRecoverPreparedCompaction: unique symbol = Symbol(
-  "o.agent-session.recover-prepared-compaction",
+  "aurotrone.agent-session.recover-prepared-compaction",
 );
 
 type AgentSessionCompactionOutcome =

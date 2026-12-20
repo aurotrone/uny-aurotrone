@@ -1,30 +1,30 @@
 import type {
   ChannelOutboundAdapter,
   ChannelOutboundContext,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import {
   createMessageReceiptFromOutboundResults,
   createReplyToFanout,
   resolveOutboundSendDep,
-} from "o/plugin-sdk/channel-outbound";
-import { attachChannelToResult } from "o/plugin-sdk/channel-send-result";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { attachChannelToResult } from "aurotrone/plugin-sdk/channel-send-result";
 import {
   renderPresentationForDelivery,
   renderMessagePresentationFallbackText,
   type MessagePresentation,
-} from "o/plugin-sdk/interactive-runtime";
-import { chunkMarkdownTextWithMode } from "o/plugin-sdk/reply-chunking";
+} from "aurotrone/plugin-sdk/interactive-runtime";
+import { chunkMarkdownTextWithMode } from "aurotrone/plugin-sdk/reply-chunking";
 import {
   resolveSendableOutboundReplyParts,
   sendPayloadMediaSequence,
-} from "o/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { sendMessageMatrix, sendPollMatrix } from "./matrix/send.js";
 import type { MatrixExtraContentFields } from "./matrix/send/types.js";
 import { matrixPresentationCapabilities } from "./presentation-capabilities.js";
 
-const MATRIX_AUROTRONE_PRESENTATION_KEY = "com.o.presentation" as const;
+const MATRIX_AUROTRONE_PRESENTATION_KEY = "com.aurotrone.presentation" as const;
 const MATRIX_AUROTRONE_PRESENTATION_TYPE = "message.presentation" as const;
 const MATRIX_EMPTY_PRESENTATION_FALLBACK_TEXT = "---";
 

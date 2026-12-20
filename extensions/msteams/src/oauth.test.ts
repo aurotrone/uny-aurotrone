@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // mock-isolation: Exercise OAuth against the supplied fetch fixture without external network access.
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: vi.fn(
     async (params: {
       url: string;

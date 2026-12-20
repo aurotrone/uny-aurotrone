@@ -1,12 +1,12 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { readConfigMachineStateRowInDatabase } from "./config-machine-state-row.js";
-import { isStateSchemaVersionAtLeast } from "./o-state-db-admission.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
+import { isStateSchemaVersionAtLeast } from "./aurotrone-state-db-admission.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
 import {
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-  withExistingOStateDatabaseReadOnly,
-} from "./o-state-db-readonly.js";
-import type { OStateReadCommand } from "./o-state-read.types.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateReadCommand } from "./aurotrone-state-read.types.js";
 
 export {
   getTtsMachinePathAdmission,
@@ -15,7 +15,7 @@ export {
 } from "./config-machine-state-row.js";
 
 type ConfigMachineStateReadCommand = Extract<
-  OStateReadCommand,
+  AurotroneStateReadCommand,
   {
     type:
       | "nodeHost.config"
@@ -29,7 +29,7 @@ type ConfigMachineStateReadCommand = Extract<
 >;
 
 export function isConfigMachineStateReadCommand(
-  command: OStateReadCommand,
+  command: AurotroneStateReadCommand,
 ): command is ConfigMachineStateReadCommand {
   return (
     command.type === "nodeHost.config" ||
@@ -58,7 +58,7 @@ export function readConfigMachineStateCommandInDatabase(
 // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Callers own the JSON shape for open-ended state keys.
 export function readConfigMachineState<T>(
   key: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   behavior: { artifactPreservingReadOnly?: boolean } = {},
 ): T | undefined {
   const read = ({ db: database }: { db: EngineConnection }) => {
@@ -67,6 +67,6 @@ export function readConfigMachineState<T>(
     return row ? (JSON.parse(row.value_json) as T) : undefined;
   };
   return behavior.artifactPreservingReadOnly
-    ? withExistingOStateDatabaseArtifactPreservingReadOnly(read, options)
-    : withExistingOStateDatabaseReadOnly(read, options);
+    ? withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(read, options)
+    : withExistingAurotroneStateDatabaseReadOnly(read, options);
 }

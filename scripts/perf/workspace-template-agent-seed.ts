@@ -19,7 +19,7 @@ export const morningSessionMaintenance = {
 };
 
 function inspect(stateDir: string, sessions: number) {
-  const databasePath = path.join(stateDir, "agents", "fixture", "agent", "o-agent.sqlite");
+  const databasePath = path.join(stateDir, "agents", "fixture", "agent", "aurotrone-agent.sqlite");
   using db = new DatabaseSync(databasePath, { readOnly: true });
   const count = (sql: string) => {
     const value = Object.values(db.prepare(sql).get() ?? {})[0];
@@ -118,16 +118,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const config = { session: { maintenance: morningSessionMaintenance } };
   setRuntimeConfigSnapshot(config, config);
   const { seedTeamShapeSessions } = await import("./team-shape-sessions.js");
-  const agentDb = await import("../../src/state/o-agent-db.js");
-  const stateDb = await import("../../src/state/o-state-db.js");
-  const { retainOStateDatabaseForIdle } =
-    await import("../../src/state/o-state-db-cache.js");
+  const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+  const stateDb = await import("../../src/state/aurotrone-state-db.js");
+  const { retainAurotroneStateDatabaseForIdle } =
+    await import("../../src/state/aurotrone-state-db-cache.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
   const started = performance.now();
-  const agent = agentDb.openOAgentDatabase({ agentId: "fixture" });
-  const state = stateDb.openOStateDatabase();
-  const releaseState = retainOStateDatabaseForIdle(state);
+  const agent = agentDb.openAurotroneAgentDatabase({ agentId: "fixture" });
+  const state = stateDb.openAurotroneStateDatabase();
+  const releaseState = retainAurotroneStateDatabaseForIdle(state);
   try {
     await agent.walMaintenance.stop();
     await state.walMaintenance.stop();
@@ -142,8 +142,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     });
   } finally {
     releaseState();
-    await agentDb.closeOAgentDatabasesAsync();
-    await stateDb.closeOStateDatabaseAsync();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
   }
   const evidence = inspect(stateDir, sessions);

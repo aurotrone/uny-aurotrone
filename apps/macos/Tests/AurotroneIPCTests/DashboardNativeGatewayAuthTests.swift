@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 struct DashboardNativeGatewayAuthTests {
     @Test(arguments: ["token", "password", "deviceToken"])
@@ -21,7 +21,7 @@ struct DashboardNativeGatewayAuthTests {
         }
         let json = try DashboardNativeGatewayAuth.sign(
             identity: identity, credential: credential, scopes: ["operator.read"], nonce: "challenge", signedAt: 123,
-            client: ["id": "o-macos", "mode": "ui"])
+            client: ["id": "aurotrone-macos", "mode": "ui"])
         let result = try #require(JSONSerialization.jsonObject(with: json) as? [String: Any])
         let device = try #require(result["device"] as? [String: Any])
         let rawSignature = try #require(device["signature"] as? String)
@@ -29,7 +29,7 @@ struct DashboardNativeGatewayAuthTests {
             .replacingOccurrences(of: "_", with: "/") + "=="
         let signature = try #require(Data(base64Encoded: padded))
         let tokenSlot = method == "password" ? "" : "accepted-secret"
-        let payload = "v2|\(identity.deviceId)|o-macos|ui|operator|operator.read|123|\(tokenSlot)|challenge"
+        let payload = "v2|\(identity.deviceId)|aurotrone-macos|ui|operator|operator.read|123|\(tokenSlot)|challenge"
         #expect(key.publicKey.isValidSignature(signature, for: Data(payload.utf8)))
         #expect(!key.publicKey.isValidSignature(signature, for: Data(payload.replacingOccurrences(
             of: "operator.read", with: "operator.admin").utf8)))

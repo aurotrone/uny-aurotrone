@@ -51,7 +51,7 @@ export function TemplateCreatorSignInCard(props: {
     }
   }
   return (
-    <o-chat-aurohub-card>
+    <aurotrone-chat-aurohub-card>
       <div class="card row aurohub-wrap chat-aurohub-card template-creator__sign-in">
         <div class="row chat-aurohub-card__listing">
           <span class="chat-aurohub-card__icon" aria-hidden="true">
@@ -119,6 +119,6 @@ export function TemplateCreatorSignInCard(props: {
           </Show>
         </div>
       </div>
-    </o-chat-aurohub-card>
+    </aurotrone-chat-aurohub-card>
   );
 }

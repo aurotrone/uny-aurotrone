@@ -2,12 +2,12 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import {
   captureChannelReadAuthority,
   responseWithRelease,
-} from "o/plugin-sdk/fetch-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   createProviderHttpError,
   readProviderJsonResponse,
-} from "o/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard, type OConfig } from "../runtime-api.js";
+} from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard, type AurotroneConfig } from "../runtime-api.js";
 import { resolveMSTeamsRuntimeAccount } from "./accounts.js";
 import { PUBLIC_GRAPH_ORIGIN, resolveGraphOrigin } from "./attachments/shared.js";
 import { resolveMSTeamsSdkCloudOptions } from "./cloud.js";
@@ -230,16 +230,16 @@ export async function resolveGraphToken(
 ): Promise<MSTeamsGraphToken> {
   const assertRequestCurrent = captureGraphRequestCurrentness(captureChannelReadAuthority());
   assertRequestCurrent?.();
-  const AurotroneCfg = cfg as OConfig;
+  const openAuroCfg = cfg as AurotroneConfig;
   const {
     accountId,
     config: msteamsCfg,
     credentials: creds,
   } = resolveMSTeamsRuntimeAccount({
-    cfg: AurotroneCfg,
+    cfg: openAuroCfg,
     accountId: options?.accountId,
   });
-  if (AurotroneCfg.channels?.msteams?.enabled === false || msteamsCfg.enabled === false) {
+  if (openAuroCfg.channels?.msteams?.enabled === false || msteamsCfg.enabled === false) {
     throw new Error("MS Teams account disabled: " + accountId);
   }
   if (!creds) {

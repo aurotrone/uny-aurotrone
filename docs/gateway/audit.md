@@ -25,7 +25,7 @@ attachments, filenames, URLs, command output, or raw error text.
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Run, tool, or message activity                         | [`aurotrone audit`](/cli/audit). `--run <id>` filters activity by run correlation, not by exact execution.                                                                                                                  |
 | Identity and decisions for one execution               | `aurotrone audit --run <id> --explain` to find executions, then `aurotrone audit --execution <id> --explain`. Or use the Control UI's [Run inspector](/web/control-ui/settings#activity-tab). Identity collection is opt-in. |
-| Administrative changes                                 | **Recent changes** on Ask Aurotrone ([Change history](/cli/o#change-history)), or the `o.changes.list` RPC (`operator.admin`).                                                                                |
+| Administrative changes                                 | **Recent changes** on Ask Aurotrone ([Change history](/cli/aurotrone#change-history)), or the `aurotrone.changes.list` RPC (`operator.admin`).                                                                                |
 | A terminal operator approval without an execution link | [Approval history](/gateway/protocol/rpc-devices-nodes-and-approvals#approval-families)                                                                                                                                    |
 
 An empty result means only that no matching evidence was retained. Check that you are
@@ -194,7 +194,7 @@ This is not a lossless compliance archive. If you need one, use an external syst
 
 ## Storage, retention, and migration
 
-By default, audit data lives in SQLite at `state/o.sqlite` under the state
+By default, audit data lives in SQLite at `state/aurotrone.sqlite` under the state
 directory. With a PostgreSQL `state` engine (`database.families.state.engine`, or
 `database.engine` if unset), PostgreSQL stores it and that path is only a
 [local anchor](/gateway/postgresql#what-stays-local).

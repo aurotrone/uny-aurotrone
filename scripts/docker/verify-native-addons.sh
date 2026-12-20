@@ -7,7 +7,7 @@ node scripts/docker/verify-fs-safe-native.mjs --package-root /app --mode require
 
 
 
-if grep -qx 'matrix' /tmp/o-selected-plugin-dirs; then
+if grep -qx 'matrix' /tmp/aurotrone-selected-plugin-dirs; then
   echo "==> Verifying matrix-sdk-crypto native addon..."
   for attempt in 1 2 3 4 5; do
     if find /app/node_modules -name "matrix-sdk-crypto*.node" 2>/dev/null | grep -q .; then

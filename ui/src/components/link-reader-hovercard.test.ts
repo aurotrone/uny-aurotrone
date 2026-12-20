@@ -12,7 +12,7 @@ import { i18n } from "../i18n/index.ts";
 import { createLinkHover } from "../test-helpers/link-reader.ts";
 import { LinkReaderHovercardProvider } from "./link-reader-hovercard.ts";
 
-const ELEMENT_NAME = "test-o-link-reader-hovercard-provider-" + crypto.randomUUID();
+const ELEMENT_NAME = "test-aurotrone-link-reader-hovercard-provider-" + crypto.randomUUID();
 customElements.define(ELEMENT_NAME, class extends LinkReaderHovercardProvider {});
 const github: ControlUiLinkReaderDescriptor = {
   pluginId: "github",
@@ -41,7 +41,7 @@ function preview(url = href): ControlUiLinkReaderPreview {
   return {
     url,
     title: "Keep previews compact",
-    subtitle: "o/o #99816",
+    subtitle: "aurotrone/aurotrone #99816",
     badge: { label: "Merged", tone: "accent" },
     author: "reviewer",
     createdAt: "2026-07-05T07:00:00Z",
@@ -82,7 +82,7 @@ function leave(anchor: HTMLAnchorElement) {
   );
 }
 
-describe("o-link-reader-hovercard-provider", () => {
+describe("aurotrone-link-reader-hovercard-provider", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-07-05T10:00:00Z"));
@@ -101,7 +101,7 @@ describe("o-link-reader-hovercard-provider", () => {
     const request = connect(provider);
     await hover(anchor);
     expect(card()?.textContent).toContain("Merged");
-    expect(card()?.textContent).toContain("o/o #99816");
+    expect(card()?.textContent).toContain("aurotrone/aurotrone #99816");
     expect(card()?.textContent).toContain("Keep previews compact");
     expect(card()?.textContent).toContain("reviewer");
     expect(card()?.textContent).toContain("+101");
@@ -268,7 +268,7 @@ describe("o-link-reader-hovercard-provider", () => {
     "https://github.com/aurotrone/aurotrone",
     "http://github.com/aurotrone/aurotrone/issues/99815",
     "https://user:secret@github.com/aurotrone/aurotrone/issues/99815",
-    "https://example.com/o/o/issues/99815",
+    "https://example.com/aurotrone/aurotrone/issues/99815",
     "javascript:alert(1)",
   ])("does not preview an unsupported or unsafe URL: %s", async (url) => {
     const { anchor, provider } = createLink(url);
@@ -281,13 +281,13 @@ describe("o-link-reader-hovercard-provider", () => {
   it.each([
     {
       url: href + "#issuecomment-123",
-      label: "PR o/o#99816",
+      label: "PR aurotrone/aurotrone#99816",
       reader: github,
       branded: true,
     },
     {
       url: "https://github.com/aurotrone/aurotrone/issues/99815",
-      label: "Issue o/o#99815",
+      label: "Issue aurotrone/aurotrone#99815",
       reader: github,
       branded: true,
     },

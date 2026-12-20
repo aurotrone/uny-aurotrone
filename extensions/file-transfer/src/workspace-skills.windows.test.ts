@@ -33,7 +33,7 @@ it.each(["discovery", "watch"] as const)(
         roots: [
           {
             dir: "C:\\gateway\\.agents\\skills",
-            source: "o-workspace",
+            source: "aurotrone-workspace",
             tier: "workspace",
           },
         ],

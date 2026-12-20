@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type { FaceTimeCallStatusEvent, AuthenticatedFaceTimeCaller } from "./call-events.js";
 import type { HelperActionResult } from "./helper-results.js";
 import type { FaceTimeHelperPeer } from "./helper-rpc.js";

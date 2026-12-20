@@ -1,4 +1,4 @@
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-send-result";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
 
 export const SLACK_ACTION_BLOCK_ELEMENTS_MAX = 25;
 export const SLACK_ACTION_LABEL_MAX = 75;

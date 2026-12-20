@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-types";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-types";
 import { describe, expect, it, vi } from "vitest";
 import { parseAnthropicModelRef } from "./claude-model-refs.js";
 import {
@@ -35,7 +35,7 @@ function createModel(id: string, name: string): ModelDefinitionConfig {
 }
 
 function apiKeyDefaults(
-  defaults: NonNullable<NonNullable<OConfig["agents"]>["defaults"]> = {},
+  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
   ordered = false,
 ) {
   return applyConfigDefaults({
@@ -147,9 +147,9 @@ describe("anthropic provider policy public artifact", () => {
     }
   });
 
-  const modelProfileId = "o/anthropic-opus-sonnet-5";
+  const modelProfileId = "aurotrone/anthropic-opus-sonnet-5";
   const opus55Default = {
-    modelProfileId: "o/anthropic-opus-5-5",
+    modelProfileId: "aurotrone/anthropic-opus-5-5",
     modelProfileDefaultThinkingLevel: "medium",
   } as const;
 
@@ -444,7 +444,7 @@ it.each([
   ["api_key", 1_800_000],
   ["oauth", 3_600_000],
 ] as const)("resolves %s proactive cadence without writing retired config", (mode, cadence) => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     auth: { profiles: { "anthropic:default": { provider: "anthropic", mode } } },
     agents: { defaults: {} },
   };

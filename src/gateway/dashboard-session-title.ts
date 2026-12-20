@@ -18,7 +18,7 @@ import {
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTimeout } from "../infra/fs-safe.js";
 import { parseAgentSessionKey } from "../sessions/session-key-utils.js";
 import {
@@ -103,7 +103,7 @@ export function buildDashboardSessionTitleSource(params: {
 }
 
 type SessionTitleParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   entry?: SessionEntry;
   sessionId: string;
@@ -228,7 +228,7 @@ function normalizeDashboardSessionTitle(raw: string): string | null {
 }
 
 async function prepareTitleSkillCommands(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   entry?: SessionEntry;
   sessionKey?: string;
@@ -248,7 +248,7 @@ async function prepareTitleSkillCommands(params: {
 }
 
 function runsChatsOnly(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   primary: { primaryProvider: string; primaryModelId: string },
   agentHarnessRuntimeOverride?: string,
@@ -272,7 +272,7 @@ function runsChatsOnly(
 }
 
 async function generateDashboardSessionTitle(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   entry?: DashboardSessionTitleModelEntry;
   sourceText: string;
@@ -357,7 +357,7 @@ async function generateDashboardSessionTitle(params: {
 }
 
 export async function prepareDashboardSessionTitle(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   entry?: DashboardSessionTitleModelEntry;
   userMessage: string;
@@ -392,7 +392,7 @@ export async function prepareDashboardSessionTitle(params: {
 }
 
 export async function generateAutomationName(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   message: string;
   abortSignal?: AbortSignal;

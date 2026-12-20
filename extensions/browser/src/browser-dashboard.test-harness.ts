@@ -1,14 +1,14 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, vi, type Mock } from "vitest";
 import { getBrowserStateRuntime } from "./browser-runtime-state.js";
 import type { BrowserOpenResult } from "./browser/client.types.js";
@@ -103,7 +103,7 @@ export function useBrowserDashboardTestHarness(
   beforeEach(async () => {
     vi.clearAllMocks();
     previousStateDir = process.env.AUROTRONE_STATE_DIR;
-    fixture.stateDir = tempDirs.make("o-browser-dashboard-");
+    fixture.stateDir = tempDirs.make("aurotrone-browser-dashboard-");
     process.env.AUROTRONE_STATE_DIR = fixture.stateDir;
     resetPluginStateStoreForTests();
     const config = { browser: { defaultProfile: "user" } };

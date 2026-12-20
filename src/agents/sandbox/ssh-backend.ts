@@ -43,7 +43,7 @@ async function runSshRuntimeManagement(
         action === "describe"
           ? 'if [ -d "$1" ]; then printf "1\\n"; else printf "0\\n"; fi'
           : 'rm -rf -- "$1"',
-        action === "describe" ? "o-sandbox-check" : "o-sandbox-remove",
+        action === "describe" ? "aurotrone-sandbox-check" : "aurotrone-sandbox-remove",
         runtimePaths.runtimeRootDir,
       ]),
       allowFailure: action === "remove",

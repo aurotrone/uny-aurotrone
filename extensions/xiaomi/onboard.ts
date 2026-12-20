@@ -1,7 +1,7 @@
 import {
   createDefaultModelsPresetAppliers,
   createDefaultModelsConnectionPresetAppliers,
-} from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-onboard";
 import {
   buildXiaomiProvider,
   buildXiaomiTokenPlanProvider,

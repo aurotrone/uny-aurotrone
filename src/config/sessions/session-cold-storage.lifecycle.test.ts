@@ -14,16 +14,16 @@ import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent
 import * as directoryDurability from "../../infra/directory-durability.js";
 import { createVerifiedSqliteSnapshot } from "../../infra/sqlite-snapshot.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
 import { setCanonicalUserPreferences } from "../../state/user-preferences.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { withEnvAsync } from "../../test-utils/env.js";
@@ -102,7 +102,7 @@ let seedStorePath: string | undefined;
 const seedDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
     if (seedStorePath) {
-      await closeOAgentDatabaseByPathAsync(seedStorePath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(seedStorePath, "main");
     }
     cleanup();
     seed = undefined;
@@ -123,14 +123,14 @@ afterEach(async () => {
   for (const storePath of stores.splice(0)) {
     await waitForSessionTranscriptIndexReconcile({ agentId: "main", path: storePath });
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   tempDirs.cleanup();
 });
 
 beforeAll(async () => {
-  const root = seedDirs.make("o-cold-lifecycle-seed-");
-  seedStorePath = path.join(root, "o-agent.sqlite");
+  const root = seedDirs.make("aurotrone-cold-lifecycle-seed-");
+  seedStorePath = path.join(root, "aurotrone-agent.sqlite");
   let fixture: Fixture;
   try {
     fixture = await createColdCurrentSession(seedStorePath);
@@ -138,12 +138,12 @@ beforeAll(async () => {
     try {
       await waitForSessionTranscriptIndexReconcile({ agentId: "main", path: seedStorePath });
     } finally {
-      await closeOAgentDatabaseByPathAsync(seedStorePath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(seedStorePath, "main");
     }
   }
   expect(fixture.descriptor.storage).toBe("file");
   setColdArchiveTime({ agentId: "main", path: seedStorePath }, 1);
-  await closeOAgentDatabaseByPathAsync(seedStorePath, "main");
+  await closeAurotroneAgentDatabaseByPathAsync(seedStorePath, "main");
   const snapshotPath = path.join(root, "seed.sqlite");
   await createVerifiedSqliteSnapshot({
     sourcePath: seedStorePath,
@@ -160,7 +160,7 @@ beforeAll(async () => {
 });
 
 async function createColdCurrentSession(
-  storePath = path.join(tempDirs.make("o-cold-lifecycle-"), "o-agent.sqlite"),
+  storePath = path.join(tempDirs.make("aurotrone-cold-lifecycle-"), "aurotrone-agent.sqlite"),
 ) {
   if (seed) {
     stores.push(storePath);
@@ -200,7 +200,7 @@ async function createColdCurrentSession(
       }),
     ).resolves.toMatchObject({ archivedTranscripts: 1 });
   }
-  const database = () => openOAgentDatabase(options).db;
+  const database = () => openAurotroneAgentDatabase(options).db;
   const descriptor = readSessionColdTranscript(database(), scope.sessionId);
   if (!descriptor) {
     throw new Error("Expected cold current transcript");
@@ -292,13 +292,13 @@ it.each<[string, string | undefined, Partial<SessionEntry>]>([
   ["initialization pending", "selected", { initializationPending: true }],
 ])("refuses memory compaction after %s", async (_change, selectedRevision, patch) => {
   const agentId = "main";
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-incognito-compact-authority-") };
+  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-incognito-compact-authority-") };
   const scope = {
     agentId,
     env,
     sessionId: "incognito-manual-compact",
     sessionKey: "agent:main:dashboard:incognito-manual-compact",
-    storePath: resolveIncognitoOAgentSqlitePath({ agentId, env }),
+    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
   };
   const initialEntry = {
     sessionId: scope.sessionId,
@@ -335,11 +335,11 @@ function createCompactAuthority(
   denied = false,
   selected: { lifecycleRevision?: string } = fixture.entry,
 ) {
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: fixture.scope.agentId,
     path: realpathSync(fixture.scope.storePath),
   });
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   const expected = { ...fixture.entry, label: denied ? "required grant" : undefined };
   let current = true;
   const refuse = (): never => {
@@ -457,7 +457,7 @@ async function runAction(action: Action, fixture: Fixture) {
     case "cross-store parent fork": {
       const targetStorePath =
         action === "cross-store parent fork"
-          ? path.join(tempDirs.make("o-cold-parent-target-"), "o-agent.sqlite")
+          ? path.join(tempDirs.make("aurotrone-cold-parent-target-"), "aurotrone-agent.sqlite")
           : undefined;
       if (targetStorePath) {
         stores.push(targetStorePath);
@@ -642,7 +642,7 @@ describe("cold current transcript lifecycle", () => {
         },
       ],
     });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (db) => retainSessionColdFilesForReset(db, descriptor, chunks),
       { agentId: scope.agentId, path: scope.storePath },
     );
@@ -708,7 +708,7 @@ describe("cold current transcript lifecycle", () => {
     await expect(runSessionColdStorageMaintenance({ config })).resolves.toMatchObject({
       archivedTranscripts: 0,
     });
-    const stateDir = tempDirs.make("o-detach-pins-");
+    const stateDir = tempDirs.make("aurotrone-detach-pins-");
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       try {
         const profile = ensureProfileForEmail("pin@example.test");
@@ -720,7 +720,7 @@ describe("cold current transcript lifecycle", () => {
         await expectDetachmentSkipped(enabled);
         expect(loadSessionEntry(scope)?.sessionId).toBe(scope.sessionId);
       } finally {
-        await closeOStateDatabaseByPathAsync(path.join(stateDir, "o.sqlite"));
+        await closeAurotroneStateDatabaseByPathAsync(path.join(stateDir, "aurotrone.sqlite"));
       }
     });
   });
@@ -1090,7 +1090,7 @@ describe("cold current transcript lifecycle", () => {
         identity,
         encoded: prepareConversationIdentities([identity]),
       }));
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         for (const { identity, encoded } of preparedConversations) {
           upsertConversationIdentities(database, encoded, 1);
           linkSessionConversation({
@@ -1115,7 +1115,7 @@ describe("cold current transcript lifecycle", () => {
       let changed = false;
       let inCommitGrant = false;
       const revokeBinding = () => {
-        runOAgentWriteTransaction((database) => {
+        runAurotroneAgentWriteTransaction((database) => {
           linkSessionConversation({
             database,
             sessionId: sourceScope.sessionId,
@@ -1252,7 +1252,7 @@ describe("cold current transcript lifecycle", () => {
       const archiveBefore = await fs.readFile(fixture.archivePath);
       const sourceScope = {
         ...fixture.scope,
-        storePath: path.join(tempDirs.make("o-compact-source-"), "o-agent.sqlite"),
+        storePath: path.join(tempDirs.make("aurotrone-compact-source-"), "aurotrone-agent.sqlite"),
       };
       stores.push(sourceScope.storePath);
       const sourceEntry = fixture.entry;

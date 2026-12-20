@@ -21,9 +21,9 @@ export function createHotSqliteRollbackJournal(params: {
           "PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL; " +
           "PRAGMA cache_size = 2; PRAGMA cache_spill = ON; BEGIN IMMEDIATE; " +
           process.argv[2] + "; " +
-          "CREATE TABLE o_hot_journal_pressure (id INTEGER PRIMARY KEY, payload BLOB NOT NULL) STRICT; " +
+          "CREATE TABLE aurotrone_hot_journal_pressure (id INTEGER PRIMARY KEY, payload BLOB NOT NULL) STRICT; " +
           "WITH RECURSIVE rows(id) AS (SELECT 1 UNION ALL SELECT id + 1 FROM rows WHERE id < 256) " +
-          "INSERT INTO o_hot_journal_pressure SELECT id, zeroblob(8192) FROM rows;"
+          "INSERT INTO aurotrone_hot_journal_pressure SELECT id, zeroblob(8192) FROM rows;"
         );
         process.kill(process.pid, "SIGKILL");
       `,

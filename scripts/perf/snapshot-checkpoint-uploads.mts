@@ -125,7 +125,7 @@ try {
       kind: "repository",
       url: pathToFileURL(origin).href,
       ref: "HEAD",
-      branch: "o/perf",
+      branch: "aurotrone/perf",
     },
   });
   assert(synced.mode === "repository");

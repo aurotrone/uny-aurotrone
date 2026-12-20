@@ -5,7 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build as esbuild } from "esbuild";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resolveOCompileCacheDirectory } from "../node-compile-cache.mjs";
+import { resolveAurotroneCompileCacheDirectory } from "../node-compile-cache.mjs";
 import {
   inspectManagedProcessGroup,
   terminateManagedChild,
@@ -13,7 +13,7 @@ import {
 } from "../scripts/lib/managed-child-process.mts";
 import { resolveTestNodeExecPath } from "../src/test-utils/node-process.js";
 import { createFixtureLifetime } from "./helpers/fixture-lifetime.js";
-import { stageLauncherFixture } from "./helpers/o-launcher-fixture.js";
+import { stageLauncherFixture } from "./helpers/aurotrone-launcher-fixture.js";
 
 const testNodeExecPath = resolveTestNodeExecPath();
 
@@ -157,7 +157,7 @@ describe("aurotrone launcher", () => {
     options: Partial<SpawnSyncOptionsWithStringEncoding> = {},
     execPath = process.execPath,
   ) {
-    return runNode([path.join(root, "o.mjs"), ...args], options, execPath);
+    return runNode([path.join(root, "aurotrone.mjs"), ...args], options, execPath);
   }
 
   function runNode(
@@ -183,7 +183,7 @@ describe("aurotrone launcher", () => {
       JSON.stringify({
         version,
         ...(cliEntry
-          ? { name: "aurotrone", type: "module", exports: { "./cli-entry": "./o.mjs" } }
+          ? { name: "aurotrone", type: "module", exports: { "./cli-entry": "./aurotrone.mjs" } }
           : {}),
       }),
     );
@@ -201,7 +201,7 @@ describe("aurotrone launcher", () => {
     execPath = testNodeExecPath,
   ) {
     return runNode(
-      [...(await writePreload("preload.mjs", source)), path.join(root, "o.mjs"), ...args],
+      [...(await writePreload("preload.mjs", source)), path.join(root, "aurotrone.mjs"), ...args],
       options,
       execPath,
     );
@@ -213,7 +213,7 @@ describe("aurotrone launcher", () => {
   }
 
   async function seedCache(cache: string) {
-    const directory = resolveOCompileCacheDirectory({
+    const directory = resolveAurotroneCompileCacheDirectory({
       installRoot: root,
       env: { NODE_COMPILE_CACHE: cache },
     });
@@ -230,7 +230,7 @@ describe("aurotrone launcher", () => {
   }
 
   async function addGitMarker(): Promise<void> {
-    await writeFixture(".git", "gitdir: .git/worktrees/o\n");
+    await writeFixture(".git", "gitdir: .git/worktrees/aurotrone\n");
   }
 
   async function addCompileCacheProbe(): Promise<void> {
@@ -245,7 +245,7 @@ describe("aurotrone launcher", () => {
   }
 
   beforeEach(async () => {
-    root = fixtures.createTempDir("o-launcher-");
+    root = fixtures.createTempDir("aurotrone-launcher-");
     await stageLauncherFixture(root);
   });
   afterEach(() => fixtures.cleanup());
@@ -265,7 +265,7 @@ describe("aurotrone launcher", () => {
       await addGitMarker();
       const ready = path.join(root, "child-info.json");
       await writeEntry(options.entry(ready));
-      const launcher = spawn(process.execPath, [path.join(root, "o.mjs")], {
+      const launcher = spawn(process.execPath, [path.join(root, "aurotrone.mjs")], {
         detached: true,
         cwd: root,
         env: launcherEnv({
@@ -307,14 +307,14 @@ describe("aurotrone launcher", () => {
       await fs.mkdir(path.dirname(native), { recursive: true });
       await fs.writeFile(native, 'setTimeout(() => process.stdout.write("native-frame"), 10);');
       await writeEntry('throw new Error("ordinary CLI must not load");');
-      await writeFixture(".o-lifecycle-pending", "pending");
+      await writeFixture(".aurotrone-lifecycle-pending", "pending");
       const child = runLauncher(["browser", "extension", "native-host"], {
         timeout: 20_000,
         env: { HOME: root, AUROTRONE_CONTAINER: "not-a-native-target" },
         cwd: process.cwd(),
       });
       expectOutput(child, "native-frame");
-      expect(await fs.readFile(path.join(root, ".o-lifecycle-pending"), "utf8")).toBe(
+      expect(await fs.readFile(path.join(root, ".aurotrone-lifecycle-pending"), "utf8")).toBe(
         "pending",
       );
     });
@@ -341,12 +341,12 @@ describe("aurotrone launcher", () => {
             : 'process.stdout.write("ordinary CLI");',
         );
         const child = runNode(
-          [...execArgv, path.join(root, "o.mjs"), "browser", "extension", "native-host"],
+          [...execArgv, path.join(root, "aurotrone.mjs"), "browser", "extension", "native-host"],
           { timeout: 20_000, env: { HOME: root }, cwd: process.cwd() },
         );
         expectOutput(child, "", 1);
         if (kind === "unsupported") {
-          await expectAbsent(path.join(root, ".o"));
+          await expectAbsent(path.join(root, ".aurotrone"));
         } else {
           expect(child.stderr).not.toContain("private native diagnostic");
         }
@@ -379,8 +379,8 @@ describe("aurotrone launcher", () => {
         pendingLifecycle?: boolean;
       } = {},
     ) {
-      const home = fixtures.createTempDir("o-launcher-home with spaces-");
-      const nodePath = path.join(home, ".o/tools/cli-node/tools/node/bin/node");
+      const home = fixtures.createTempDir("aurotrone-launcher-home with spaces-");
+      const nodePath = path.join(home, ".aurotrone/tools/cli-node/tools/node/bin/node");
       if (params.cached) {
         await fs.mkdir(path.dirname(nodePath), { recursive: true });
         await fs.symlink(testNodeExecPath, `${nodePath}.real`);
@@ -445,7 +445,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
       `,
       );
       if (params.pendingLifecycle) {
-        await writeFixture(".o-lifecycle-pending", "");
+        await writeFixture(".aurotrone-lifecycle-pending", "");
         await fs.mkdir(path.join(root, "dist", "infra"));
         await writeFixture(
           "dist/infra/package-lifecycle.js",
@@ -456,7 +456,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
         input: string,
         args = ["status"],
         env: NodeJS.ProcessEnv = {},
-        entry = "o.mjs",
+        entry = "aurotrone.mjs",
       ) =>
         spawnSync(
           testNodeExecPath,
@@ -563,7 +563,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
         const fixture = await prepareRecovery({ version: "26.15.0", cached: true });
         await writeFixture(
           "host.mjs",
-          'process.stdout.write("host\\n"); await import("./o.mjs"); process.stdout.write("\\nresumed");',
+          'process.stdout.write("host\\n"); await import("./aurotrone.mjs"); process.stdout.write("\\nresumed");',
         );
         await writeEntry("process.stdout.write(process.versions.node);");
         const result = fixture.run(
@@ -595,7 +595,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
         expect(result.status, result.stderr).toBe(0);
         expect(JSON.parse(result.stdout)).toEqual({
           cached: false,
-          workerCache: resolveOCompileCacheDirectory({
+          workerCache: resolveAurotroneCompileCacheDirectory({
             installRoot: root,
             env,
             foregroundGateway: true,
@@ -626,7 +626,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
           path.join(fixture.root, "scripts", "install-cli.sh"),
           "--node-only",
           "--prefix",
-          path.join(fixture.home, ".o", "tools", "cli-node"),
+          path.join(fixture.home, ".aurotrone", "tools", "cli-node"),
         ],
       });
     });
@@ -640,7 +640,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
         expect(result.stderr).toContain("Update NodeJS: Y/N");
         expect(result.stderr).toContain("nvm install");
         await expectAbsent(fixture.installLog);
-        await expectAbsent(path.join(fixture.home, ".o"));
+        await expectAbsent(path.join(fixture.home, ".aurotrone"));
       },
     );
 
@@ -702,7 +702,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
           const preload = path.join(fixture.root, "broken-sqlite.mjs");
           await fs.writeFile(
             preload,
-            'globalThis[Symbol.for("o.sqliteCapabilities")] = { available: true, version: "3.53.4", text: false, blob: true, json: true };',
+            'globalThis[Symbol.for("aurotrone.sqliteCapabilities")] = { available: true, version: "3.53.4", text: false, blob: true, json: true };',
           );
           env.NODE_OPTIONS = `--import=${pathToFileURL(preload).href}`;
         } else {
@@ -818,21 +818,21 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
     "reports the %s entry failure without masking its cause",
     async (kind) => {
       if (kind === "transitive") {
-        await writeEntry('import "missing-o-launcher-dep";\nexport {};\n');
+        await writeEntry('import "missing-aurotrone-launcher-dep";\nexport {};\n');
       } else if (kind === "unbuilt") {
         await addSourceTreeMarker();
       }
       const result = runLauncher(["--help"]);
       expect(result.status).not.toBe(0);
       if (kind === "transitive") {
-        expect(result.stderr).toContain("missing-o-launcher-dep");
+        expect(result.stderr).toContain("missing-aurotrone-launcher-dep");
         expect(result.stderr).not.toContain("missing dist/entry.(m)js");
       } else {
         expect(result.stderr).toContain("missing dist/entry.(m)js");
         if (kind === "unbuilt") {
           expect(result.stderr).toContain("unbuilt source tree or GitHub source archive");
           expect(result.stderr).toContain("pnpm install && pnpm build");
-          expect(result.stderr).toContain("github:o/o#<ref>");
+          expect(result.stderr).toContain("github:aurotrone/aurotrone#<ref>");
         }
       }
     },
@@ -957,12 +957,12 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
       const home = path.join(root, mode === "tilde" ? "home$&d" : "home");
       const configPath =
         mode === "home"
-          ? path.join(home, ".o", "o.json")
+          ? path.join(home, ".aurotrone", "aurotrone.json")
           : mode === "tilde"
-            ? path.join(home, "oc", ".o", "o.json")
+            ? path.join(home, "oc", ".aurotrone", "aurotrone.json")
             : mode === "legacy"
               ? path.join(home, ".aurotrone", "aurotrone.json")
-              : path.join(root, "o.json");
+              : path.join(root, "aurotrone.json");
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       await fs.writeFile(
         configPath,
@@ -991,8 +991,8 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
   );
 
   it("resolves an empty requested cache relative to the temporary root, not cwd", async () => {
-    const tmpRoot = fixtures.createTempDir("o-launcher-tmp-");
-    const cwd = fixtures.createTempDir("o-launcher-cwd-");
+    const tmpRoot = fixtures.createTempDir("aurotrone-launcher-tmp-");
+    const cwd = fixtures.createTempDir("aurotrone-launcher-cwd-");
     await writePackage("2026.4.29");
     await writeEntry(
       'import module from "node:module"; process.stdout.write(module.getCompileCacheDir?.() ?? "cache:disabled");',
@@ -1015,7 +1015,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
           entry: (childInfoPath) =>
             [
               'import { writeFileSync } from "node:fs";',
-              'process.title = "o-launcher-sigterm-test-child";',
+              'process.title = "aurotrone-launcher-sigterm-test-child";',
               mode === "cooperative"
                 ? `process.on("SIGTERM", () => { writeFileSync(${JSON.stringify(signalPath)}, "SIGTERM\\n"); process.exit(0); });`
                 : 'process.on("SIGTERM", () => {});',
@@ -1056,7 +1056,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
             [
               'import { writeFileSync } from "node:fs";',
               `process.stdout.write(${JSON.stringify(expectedOutput)}, () => writeFileSync(${JSON.stringify(childInfoPath)}, JSON.stringify({ pid: process.pid })));`,
-              'process.title = "o-launcher-default-signal-test-child";',
+              'process.title = "aurotrone-launcher-default-signal-test-child";',
               "setInterval(() => {}, 1000);",
               "",
             ].join("\n"),
@@ -1098,7 +1098,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
     async () => {
       await addGitMarker();
       await addCompileCacheProbe();
-      const linkParent = fixtures.createTempDir("o-launcher-link-");
+      const linkParent = fixtures.createTempDir("aurotrone-launcher-link-");
       await fs.appendFile(
         path.join(root, "dist", "entry.js"),
         '\nprocess.stdout.write("\\n" + process.argv[1]);\n',
@@ -1109,7 +1109,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
         await fs.mkdir(path.join(linkRoot, "bin"));
         await fs.symlink(root, path.join(linkRoot, "lib", "node_modules", "aurotrone"), "dir");
         await fs.symlink(
-          "../lib/node_modules/o/o.mjs",
+          "../lib/node_modules/aurotrone/aurotrone.mjs",
           path.join(linkRoot, "bin", "aurotrone"),
         );
       }
@@ -1161,17 +1161,17 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
           ? [
               'import fs from "node:fs";',
               `fs.appendFileSync(${JSON.stringify(hostMarker)}, "host\\n");`,
-              'await import("o/cli-entry");',
+              'await import("aurotrone/cli-entry");',
             ].join("\n")
-          : 'await import("o/cli-entry");',
+          : 'await import("aurotrone/cli-entry");',
       );
     }
     const args =
       invocation === "import"
         ? [host, "proof-argument"]
         : invocation === "preload-with-entry"
-          ? ["--import", "o/cli-entry", host, "proof-argument"]
-          : ["--import", "o/cli-entry"];
+          ? ["--import", "aurotrone/cli-entry", host, "proof-argument"]
+          : ["--import", "aurotrone/cli-entry"];
     const result = runNode(
       args,
       { env: { NODE_COMPILE_CACHE: path.join(root, ".node-compile-cache") } },
@@ -1181,7 +1181,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
     expect(result.status, result.stderr).toBe(0);
     expect(result.stderr).toBe("");
     expect(JSON.parse(result.stdout)).toEqual({
-      launcher: path.join(root, "o.mjs"),
+      launcher: path.join(root, "aurotrone.mjs"),
       args: invocation === "preload-without-entry" ? [] : ["proof-argument"],
       cache: kind === "source" ? "disabled" : "enabled",
       sourceRespawn: kind === "source" ? "1" : "0",
@@ -1249,7 +1249,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
           ...permissionArgs,
           "--import",
           pathToFileURL(preload).href,
-          path.join(root, "o.mjs"),
+          path.join(root, "aurotrone.mjs"),
         ],
         {
           env: {
@@ -1304,7 +1304,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
       const cache = path.join(root, "cache");
       const directory = await seedCache(cache);
       await fs.utimes(path.join(cache, "aurotrone"), new Date(0), new Date(0));
-      const preloads = ["--import", pathToFileURL(preload).href, "--import", "o/cli-entry"];
+      const preloads = ["--import", pathToFileURL(preload).href, "--import", "aurotrone/cli-entry"];
       const result = runNode(
         [...(source === "execArgv" ? preloads : []), host],
         {
@@ -1383,7 +1383,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
     );
     try {
       const result = runNode(
-        ["--import", pathToFileURL(preload).href, path.join(root, "o.mjs")],
+        ["--import", pathToFileURL(preload).href, path.join(root, "aurotrone.mjs")],
         {
           env: {
             NODE_OPTIONS: undefined,
@@ -1422,7 +1422,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
     "disabled-empty",
     "cache-empty",
   ])("keeps Gateway main uncached and shares the worker cache base: %s", async (mode) => {
-    const tmpRoot = fixtures.createTempDir("o-launcher-cache-");
+    const tmpRoot = fixtures.createTempDir("aurotrone-launcher-cache-");
     await writePackage("2026.9.6");
     if (mode === "source") {
       await addGitMarker();
@@ -1430,7 +1430,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
     for (const [entryPoint, name, exportName] of [
       ["src/infra/node-compile-cache-env.ts", "cache-a.mjs", "resolveNodeCompileCacheEnv"],
       ["src/infra/node-compile-cache-env.ts", "cache-b.mjs", "resolveNodeCompileCacheEnv"],
-      ["src/entry.compile-cache.ts", "cache-owner.mjs", "enableOCompileCache"],
+      ["src/entry.compile-cache.ts", "cache-owner.mjs", "enableAurotroneCompileCache"],
     ] as const) {
       await esbuild({
         bundle: true,
@@ -1453,10 +1453,10 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
          import { once } from "node:events";
          import { resolveNodeCompileCacheEnv as resolveA } from "./cache-a.mjs";
          import { resolveNodeCompileCacheEnv as resolveB } from "./cache-b.mjs";
-         import { enableOCompileCache } from "./cache-owner.mjs";
+         import { enableAurotroneCompileCache } from "./cache-owner.mjs";
          const before = { ...process.env };
          // Direct entry and launcher consumers share the same worker cache owner.
-         enableOCompileCache({ currentFile: ${JSON.stringify(path.join(root, mode === "source" ? "src/entry.ts" : "dist/entry.js"))}, installRoot: ${JSON.stringify(root)} });
+         enableAurotroneCompileCache({ currentFile: ${JSON.stringify(path.join(root, mode === "source" ? "src/entry.ts" : "dist/entry.js"))}, installRoot: ${JSON.stringify(root)} });
          const parentDirectory = getCompileCacheDir() ?? null;
          const a = resolveA();
          const b = resolveB();
@@ -1492,7 +1492,7 @@ exec "$0.real" --import 'data:text/javascript,Object.defineProperty(process.vers
          process.stdout.write("cache-base:verified");`,
     );
     const args = [
-      path.join(root, mode === "direct" ? "dist/entry.js" : "o.mjs"),
+      path.join(root, mode === "direct" ? "dist/entry.js" : "aurotrone.mjs"),
       ...(mode === "foreign" ? ["status"] : ["gateway", "run"]),
     ];
     if (mode === "foreign") {

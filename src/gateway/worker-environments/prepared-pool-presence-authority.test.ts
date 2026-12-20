@@ -104,7 +104,7 @@ async function fixture() {
   const clients = new GatewayClientRegistry();
   const { client } = makeClient("presence-browser", "operator", ["operator.sessions.write"]);
   client.connect.client = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "test",
     platform: "test",
     mode: "webchat",

@@ -1,9 +1,9 @@
 import { realpath } from "node:fs/promises";
 import {
   tempWorkspace,
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 
 export function createTempDirHarness(
   options: { beforeCleanup?: (canonicalRoot: string) => Promise<void> } = {},
@@ -23,7 +23,7 @@ export function createTempDirHarness(
     },
     makeTempDir: async (prefix: string) => {
       const dir = await tempWorkspace({
-        rootDir: resolvePreferredOTmpDir(),
+        rootDir: resolvePreferredAurotroneTmpDir(),
         prefix,
       });
       tempDirs.push(dir);

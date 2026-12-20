@@ -68,7 +68,7 @@ The private input directory contains:
 - `request.json`: version 1, `sourceSha256`, current canonical `profileId`, `agentId`, `sessionKey`, exact `sessionId`, `skillId`, `skillRevision`, and `workspaceId`.
 - `shared.sqlite`: a closed single-file current-schema capture, with no WAL, SHM, or journal companions.
 - `skill-revision/`: the selected immutable library tree, including `SKILL.md`.
-- `workspace.git/`: the selected checkpoint store with its original `refs/o/worker-results/...` ref.
+- `workspace.git/`: the selected checkpoint store with its original `refs/aurotrone/worker-results/...` ref.
 
 `--sha256` is the checksum of the request; `sourceSha256` is the checksum of the database capture. The command refuses the repair when:
 

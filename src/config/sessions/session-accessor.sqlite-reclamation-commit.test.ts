@@ -8,9 +8,9 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  runOAgentWorkerWrite,
-  runOAgentWriteAdmission,
-} from "../../state/o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite,
+  runAurotroneAgentWriteAdmission,
+} from "../../state/aurotrone-agent-write-admission.js";
 import {
   createSqliteReclamationCommitGate,
   revokeSqliteReclamationCommit,
@@ -27,7 +27,7 @@ type CommitOptions = {
   outcome?: "rollback" | "exit-before-commit";
 };
 function createCommitFixture(options: CommitOptions = {}) {
-  const directory = fs.realpathSync(tempDirs.make("o-reclamation-commit-"));
+  const directory = fs.realpathSync(tempDirs.make("aurotrone-reclamation-commit-"));
   const databasePath = path.join(directory, "proof.sqlite");
   const database = openNodeSqliteDatabase(databasePath);
   database.exec(
@@ -60,7 +60,7 @@ function createCommitFixture(options: CommitOptions = {}) {
     release,
     gateStateBeforeDecision: () => gateStateBeforeDecision,
     value: () => database.prepare("SELECT value FROM proof").get()?.value,
-    nextWrite: (run: () => void) => runOAgentWriteAdmission(databaseOptions, run),
+    nextWrite: (run: () => void) => runAurotroneAgentWriteAdmission(databaseOptions, run),
     run(assertCurrent: () => void = () => {}) {
       pending = withSqliteReclamationAuthorization(gate, database, assertCurrent, (authorize) =>
         runSqliteMutationWorkerRequest<boolean>({
@@ -77,7 +77,7 @@ function createCommitFixture(options: CommitOptions = {}) {
             accepted.resolve();
           },
           withWriteAdmission: async (run) => {
-            await runOAgentWorkerWrite(databaseOptions, run);
+            await runAurotroneAgentWorkerWrite(databaseOptions, run);
           },
         }),
       );

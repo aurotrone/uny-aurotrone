@@ -1,4 +1,4 @@
-import type { AgentHarnessV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { codexModel, createClientFactory } from "./bounded-turn.test-harness.js";
 import * as shared from "./shared-client.js";

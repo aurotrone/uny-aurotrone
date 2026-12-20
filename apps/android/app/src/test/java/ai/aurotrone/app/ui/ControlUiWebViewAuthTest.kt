@@ -1,14 +1,14 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AppearanceThemeMode
-import ai.o.app.NodeRuntime
-import ai.o.app.SecurePrefs
-import ai.o.app.gateway.DeviceAuthPayload
-import ai.o.app.gateway.DeviceAuthStore
-import ai.o.app.gateway.DeviceIdentityStore
-import ai.o.app.gateway.GatewayClientInfo
-import ai.o.app.gateway.NativeControlUiCredential
-import ai.o.app.gateway.buildNativeControlUiConnectAuth
+import ai.aurotrone.app.AppearanceThemeMode
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.gateway.DeviceAuthPayload
+import ai.aurotrone.app.gateway.DeviceAuthStore
+import ai.aurotrone.app.gateway.DeviceIdentityStore
+import ai.aurotrone.app.gateway.GatewayClientInfo
+import ai.aurotrone.app.gateway.NativeControlUiCredential
+import ai.aurotrone.app.gateway.buildNativeControlUiConnectAuth
 import android.content.Context
 import android.net.Uri
 import android.os.Looper
@@ -91,7 +91,7 @@ class ControlUiWebViewAuthTest {
 
   @Test
   fun pinnedGatewayDoesNotLoadOrExposeAuthWithoutSslErrorCallback() {
-    for (baseUrl in listOf("https://gateway.example:8443/o/", "https://127.0.0.1:8443/o/")) {
+    for (baseUrl in listOf("https://gateway.example:8443/aurotrone/", "https://127.0.0.1:8443/aurotrone/")) {
       for (legacy in listOf(false, true)) {
         if (legacy) ControlUiAuthFeatureShadow.unsupported.add(WebViewFeature.DOCUMENT_START_SCRIPT)
         var credentialReads = 0
@@ -140,7 +140,7 @@ class ControlUiWebViewAuthTest {
     val identity = identityStore.loadOrCreate()
     val tokens = DeviceAuthStore(prefs)
     val scopes = listOf("operator.read")
-    val client = GatewayClientInfo("o-android", null, "test-version", "android", "ui", "native-instance", "Android", null)
+    val client = GatewayClientInfo("aurotrone-android", null, "test-version", "android", "ui", "native-instance", "Android", null)
     tokens.saveToken("gateway", identity.deviceId, "operator", "first-device-token", scopes)
     val mounted =
       mount { nonce, signedAt ->
@@ -188,13 +188,13 @@ class ControlUiWebViewAuthTest {
   fun explicitDefaultPortAcceptsBrowserCanonicalOriginWithoutTrustingOtherOrigins() {
     var signed = 0
     val mounted =
-      mount(baseUrl = "https://gateway.example:443/o/") { _, _ ->
+      mount(baseUrl = "https://gateway.example:443/aurotrone/") { _, _ ->
         signed += 1
         JsonObject(emptyMap())
       }
     try {
       assertEquals(setOf("https://gateway.example:443"), mounted.registration.origins)
-      mounted.view.loadUrl("https://gateway.example/o/dashboard")
+      mounted.view.loadUrl("https://gateway.example/aurotrone/dashboard")
       assertTrue(mounted.request(origin = "https://gateway.example").containsKey("result"))
       assertEquals(1, signed)
       assertNull(mounted.deliver(origin = "https://gateway.example:444"))
@@ -214,7 +214,7 @@ class ControlUiWebViewAuthTest {
         JsonObject(emptyMap())
       }
     try {
-      for (path in listOf("aurotrone%2F..%2Fother/", "o/%2f..%2f..%2fother/", "o/%5c..%5c..%5cother/", "o/%2e%2e/other/", "o/../other/", "o-other/")) {
+      for (path in listOf("aurotrone%2F..%2Fother/", "aurotrone/%2f..%2f..%2fother/", "aurotrone/%5c..%5c..%5cother/", "aurotrone/%2e%2e/other/", "aurotrone/../other/", "aurotrone-other/")) {
         // The origin-wide platform listener is callable without our startup script.
         // Exercise it with the WebView's current URL, not a helper path predicate.
         mounted.view.loadUrl("https://gateway.example:8443/$path")
@@ -299,9 +299,9 @@ class ControlUiWebViewAuthTest {
           } else {
             null
           }
-        assertFalse(client.shouldOverrideUrlLoading(mounted.view, navigationRequest("https://gateway.example:8443/o/$path")))
+        assertFalse(client.shouldOverrideUrlLoading(mounted.view, navigationRequest("https://gateway.example:8443/aurotrone/$path")))
         assertFalse(client.shouldOverrideUrlLoading(mounted.view, navigationRequest(originalUrl)))
-        for (destination in listOf("https://foreign.example/", "https://gateway.example:8443/o/dashboard")) {
+        for (destination in listOf("https://foreign.example/", "https://gateway.example:8443/aurotrone/dashboard")) {
           assertTrue(client.shouldOverrideUrlLoading(mounted.view, navigationRequest(destination, gesture = false)))
           assertTrue(external.isEmpty())
           assertTrue(client.shouldOverrideUrlLoading(mounted.view, navigationRequest(destination)))
@@ -383,15 +383,15 @@ class ControlUiWebViewAuthTest {
       }
     try {
       val client = mounted.view.webViewClient
-      client.onPageStarted(mounted.view, "https://gateway.example:8443/o/dashboard", null)
+      client.onPageStarted(mounted.view, "https://gateway.example:8443/aurotrone/dashboard", null)
       mounted.request()
-      client.onPageStarted(mounted.view, "https://gateway.example:8443/o/terminal", null)
+      client.onPageStarted(mounted.view, "https://gateway.example:8443/aurotrone/terminal", null)
       assertNull(mounted.deliver())
       assertEquals(1, signed)
       assertFalse(ControlUiAuthCompatShadow.registrations.containsKey(mounted.view))
       client.shouldOverrideUrlLoading(
         mounted.view,
-        navigationRequest("https://gateway.example:8443/o/stale-dashboard"),
+        navigationRequest("https://gateway.example:8443/aurotrone/stale-dashboard"),
       )
       shadowOf(Looper.getMainLooper()).idle()
       val replacement =
@@ -403,7 +403,7 @@ class ControlUiWebViewAuthTest {
           ),
         )
       assertTrue(replacement !== mounted.view)
-      assertEquals("https://gateway.example:8443/o/terminal", replacement.url)
+      assertEquals("https://gateway.example:8443/aurotrone/terminal", replacement.url)
       assertTrue(ControlUiAuthCompatShadow.registrations.containsKey(replacement))
     } finally {
       mounted.close()
@@ -453,9 +453,9 @@ class ControlUiWebViewAuthTest {
         val uri = Uri.parse(requireNotNull(mounted.view.url))
         assertEquals("gateway.example", uri.host)
         val marker = Uri.parse("https://marker.invalid/?${uri.encodedFragment}")
-        assertEquals("wss://gateway.example:8443/o/", marker.getQueryParameter("nativeControlAuth"))
+        assertEquals("wss://gateway.example:8443/aurotrone/", marker.getQueryParameter("nativeControlAuth"))
         assertFalse(ControlUiAuthCompatShadow.registrations.containsKey(mounted.view))
-        assertNull(shadowOf(mounted.view).getJavascriptInterface("ONativeGatewayAuth"))
+        assertNull(shadowOf(mounted.view).getJavascriptInterface("AurotroneNativeGatewayAuth"))
         val platform = Shadow.extract<ControlUiAuthWebViewShadow>(mounted.view)
         assertTrue(platform.transfers.isEmpty())
         val client = mounted.view.webViewClient
@@ -466,7 +466,7 @@ class ControlUiWebViewAuthTest {
         val (message, targetOrigin) = platform.transfers.single()
         assertEquals("https://gateway.example:8443", targetOrigin.toString())
         assertEquals(
-          Json.parseToJsonElement("""{"type":"o.native-control-auth","gatewayUrl":"wss://gateway.example:8443/o/"}"""),
+          Json.parseToJsonElement("""{"type":"aurotrone.native-control-auth","gatewayUrl":"wss://gateway.example:8443/aurotrone/"}"""),
           Json.parseToJsonElement(requireNotNull(message.data)),
         )
         val browserPort = message.ports!!.single() as RoboWebMessagePort
@@ -493,7 +493,7 @@ class ControlUiWebViewAuthTest {
         // rather than relying only on the port's closed bit to drop stale requests.
         val nativePort = browserPort.connectedPort
         val queuedCallback = nativePort.webMessageCallback
-        client.onPageStarted(mounted.view, "https://gateway.example:8443/o/terminal", null)
+        client.onPageStarted(mounted.view, "https://gateway.example:8443/aurotrone/terminal", null)
         assertTrue(nativePort.isClosed)
         queuedCallback.onMessage(nativePort, WebMessage(REQUEST))
         client.onPageFinished(mounted.view, mounted.view.url)
@@ -520,7 +520,7 @@ class ControlUiWebViewAuthTest {
     try {
       val client = mounted.view.webViewClient
       client.onPageStarted(mounted.view, mounted.view.url, null)
-      for (url in listOf("https://foreign.example/", "https://gateway.example:8443/o%2F..%2Fother/", "https://gateway.example:8443/o/%2F..%2F..%2Fother/")) {
+      for (url in listOf("https://foreign.example/", "https://gateway.example:8443/aurotrone%2F..%2Fother/", "https://gateway.example:8443/aurotrone/%2F..%2F..%2Fother/")) {
         client.onPageFinished(mounted.view, url)
         assertTrue(url, platform.transfers.isEmpty())
       }
@@ -561,7 +561,7 @@ class ControlUiWebViewAuthTest {
     }
 
   private fun mount(
-    baseUrl: String = "https://gateway.example:8443/o/",
+    baseUrl: String = "https://gateway.example:8443/aurotrone/",
     path: String = "dashboard",
     onExternalLink: ((String) -> Unit)? = null,
     tlsFingerprintSha256: String? = null,
@@ -571,7 +571,7 @@ class ControlUiWebViewAuthTest {
     val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
     val page = NodeRuntime.GatewayControlPage(baseUrl, tlsFingerprintSha256, sign, legacyAuth = legacyAuth)
     controller.get().setContent {
-      OTheme(themeMode = AppearanceThemeMode.System) {
+      AurotroneTheme(themeMode = AppearanceThemeMode.System) {
         ControlUiWebView(page, "${page.baseUrl}$path", onExternalLink = onExternalLink)
       }
     }
@@ -673,7 +673,7 @@ class ControlUiAuthCompatShadow {
       origins: Set<String>,
       listener: WebViewCompat.WebMessageListener,
     ) {
-      assertEquals("ONativeGatewayAuth", name)
+      assertEquals("AurotroneNativeGatewayAuth", name)
       registrations[view] = ControlUiAuthRegistration(origins, listener)
     }
 

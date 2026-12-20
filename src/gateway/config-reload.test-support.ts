@@ -6,7 +6,7 @@ import { createTestConfigSnapshot } from "../commands/test-runtime-config-helper
 import type {
   ConfigFileSnapshot,
   ConfigWriteNotification,
-  OConfig,
+  AurotroneConfig,
 } from "../config/config.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import * as backoff from "../infra/backoff.js";
@@ -195,7 +195,7 @@ export async function flushReload(reloader: Pick<Reloader, "isReloading">, delay
   await waitForReloadState(() => !reloader.isReloading());
 }
 
-export function makeGatewayPortConfig(port: number): OConfig {
+export function makeGatewayPortConfig(port: number): AurotroneConfig {
   return { gateway: { reload: {}, port } };
 }
 
@@ -261,7 +261,7 @@ export function makeZeroDebounceHookWrite(persistedHash: string): ConfigWriteNot
 }
 
 export function makeWrite(
-  config: OConfig,
+  config: AurotroneConfig,
   hash: string,
   overrides: Partial<ConfigWriteNotification> = {},
 ): ConfigWriteNotification {
@@ -357,7 +357,7 @@ export async function flushWatcherChange(harness: ReloaderHarness) {
 
 function onlyReloadCall(
   callback: ReloaderHarness["onRestart"] | ReloaderHarness["onHotReload"],
-): [GatewayReloadPlan, OConfig] {
+): [GatewayReloadPlan, AurotroneConfig] {
   expect(callback).toHaveBeenCalledTimes(1);
   const call = callback.mock.calls[0];
   assert.isDefined(call);
@@ -391,11 +391,11 @@ export function registerReverseHotReloadTest() {
     const initialConfig = {
       gateway: { reload: {} },
       hooks: { enabled: true, token: "test-token", path: "/old" },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const configA = {
       ...initialConfig,
       hooks: { ...initialConfig.hooks, path: "/a" },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const readSnapshot = vi
       .fn<() => Promise<ConfigFileSnapshot>>()
       .mockResolvedValueOnce(makeSnapshot({ config: configA, hash: "post-commit-a" }))
@@ -405,7 +405,7 @@ export function registerReverseHotReloadTest() {
     const onHotReload = vi.fn(
       async (
         plan: GatewayReloadPlan,
-        nextConfig: OConfig,
+        nextConfig: AurotroneConfig,
         ownership: GatewayConfigReloadTransactionOwnership,
       ) => {
         ownership.markRuntimeCommitted(nextConfig, plan);

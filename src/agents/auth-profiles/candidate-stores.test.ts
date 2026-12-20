@@ -6,19 +6,19 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { readSqliteReaderDiagnosticsForPath } from "../../infra/sqlite-reader-lifecycle.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../../state/o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import {
   listCandidateAuthProfileStores as discover,
@@ -34,21 +34,21 @@ import { closeAuthProfileReadPool } from "./sqlite.js";
 import type { AuthProfileCredential as Credential } from "./types.js";
 
 const tempDirs = createTempDirTracker();
-const registrations: Parameters<typeof registerOAgentDatabase>[0][] = [];
+const registrations: Parameters<typeof registerAurotroneAgentDatabase>[0][] = [];
 const profileId = "fixture:manual";
 afterEach(async () => {
   for (const root of tempDirs.dirs) {
     closeAuthProfileReadPool({ kind: "root", rootPath: root });
   }
-  registrations.splice(0).forEach(unregisterOAgentDatabase);
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  registrations.splice(0).forEach(unregisterAurotroneAgentDatabase);
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
-async function freshCandidate(root = fs.realpathSync(tempDirs.make("o-auth-candidates-"))) {
+async function freshCandidate(root = fs.realpathSync(tempDirs.make("aurotrone-auth-candidates-"))) {
   const agentDir = path.join(root, "agents", "probe", "agent");
   const candidates = await discover({
     cfg: { agents: { entries: { probe: { agentDir } } } },
@@ -61,7 +61,7 @@ async function freshCandidate(root = fs.realpathSync(tempDirs.make("o-auth-candi
   return { root, candidate };
 }
 const open = ({ agentId, databasePath, env }: Candidate) =>
-  openOAgentDatabase({ agentId, path: databasePath, env });
+  openAurotroneAgentDatabase({ agentId, path: databasePath, env });
 const write = (candidate: Candidate, id: string, credential: Credential) =>
   update({
     candidate,
@@ -83,7 +83,7 @@ it.each(["async", "async-pending", "update"] as const)(
     if (pending) {
       expect(await pending).toBeNull();
     }
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     if (firstCheck === "async") {
       expect(await load(candidate)).toBeNull();
     }
@@ -100,7 +100,7 @@ it.skipIf(process.platform === "win32").each(["adopted", "existing"] as const)(
     const retained = `${candidate.databasePath}.retained`;
     try {
       open(candidate);
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       if (state === "existing") {
         candidate = (await freshCandidate(root)).candidate;
       } else {
@@ -127,12 +127,12 @@ it("fails closed when the state-root agent inventory cannot be read", async () =
   const error = Object.assign(new Error("permission denied"), { code: "EACCES" });
   vi.spyOn(fsPromises, "readdir").mockRejectedValueOnce(error);
   await expect(
-    discover({ cfg: {}, env: { AUROTRONE_STATE_DIR: tempDirs.make("o-auth-denied-") } }),
+    discover({ cfg: {}, env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-auth-denied-") } }),
   ).rejects.toBe(error);
 });
 
 it("dedupes configured, state-root, and registered custom database paths", async () => {
-  const root = tempDirs.make("o-auth-candidates-");
+  const root = tempDirs.make("aurotrone-auth-candidates-");
   const stateDir = path.join(root, "state");
   const configured = path.join(root, "configured-agent");
   const customPath = path.join(root, "custom", "credentials.sqlite");
@@ -145,13 +145,13 @@ it("dedupes configured, state-root, and registered custom database paths", async
     fs.mkdirSync(dir, { recursive: true });
   }
   registrations.push(
-    { agentId: "configured", path: path.join(configured, "o-agent.sqlite"), env },
+    { agentId: "configured", path: path.join(configured, "aurotrone-agent.sqlite"), env },
     { agentId: "custom", path: customPath, env },
   );
   for (const registration of registrations) {
-    registerOAgentDatabase(registration);
+    registerAurotroneAgentDatabase(registration);
   }
-  openOAgentDatabase({ agentId: "custom", path: customPath, env });
+  openAurotroneAgentDatabase({ agentId: "custom", path: customPath, env });
   const entries = {
     configured: { agentDir: configured },
     custom: { agentDir: path.join(root, "active-custom-agent") },
@@ -174,7 +174,7 @@ it("dedupes configured, state-root, and registered custom database paths", async
   } finally {
     sql.restore();
   }
-  await closeOAgentDatabaseByPathAsync(customPath, "custom");
+  await closeAurotroneAgentDatabaseByPathAsync(customPath, "custom");
   expect((await load(custom!))?.profiles["openai:default"]).toMatchObject({
     access: "custom-access",
     refresh: "custom-refresh",

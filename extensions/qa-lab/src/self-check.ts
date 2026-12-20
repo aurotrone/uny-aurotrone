@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { createQaArtifactRunId } from "./artifact-run-id.js";
 import type { QaBusState } from "./bus-state.js";
 import { createQaTransportAdapter, type QaTransportId } from "./qa-transport-registry.js";
@@ -32,7 +32,7 @@ function resolveQaSelfCheckOutputPath(params?: { outputPath?: string; repoRoot?:
 
 export async function runQaSelfCheckAgainstState(params: {
   state: QaBusState;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   transportId?: QaTransportId;
   outputPath?: string;
   repoRoot?: string;

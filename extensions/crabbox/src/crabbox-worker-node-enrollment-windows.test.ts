@@ -17,7 +17,7 @@ const defaultRuntimeDir = path.win32.join(
   "node-runtimes",
   "a".repeat(64),
 );
-const defaultCli = path.win32.join(defaultRuntimeDir, "node_modules", "aurotrone", "o.mjs");
+const defaultCli = path.win32.join(defaultRuntimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
 const launcher = path.win32.join(programFiles, "Crabbox/bin/Start-CrabboxDetachedProcess.ps1");
 const startTime = "2026-09-09T12:00:00.1234567Z";
 const session = { sessionId: 2, userSid: "S-1-5-21-1001" };
@@ -49,7 +49,7 @@ async function replay(options: ReplayOptions = {}) {
     "node-runtimes",
     "a".repeat(64),
   );
-  const cli = path.win32.join(runtimeDir, "node_modules", "aurotrone", "o.mjs");
+  const cli = path.win32.join(runtimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
   const legacyStateDir = path.win32.join(workerHome, ".aurotrone", "cloud-workers", workerLeaseId);
   let stateDir = legacyStateDir;
   const stateFile = (name: string) => path.win32.join(stateDir, name);
@@ -68,7 +68,7 @@ async function replay(options: ReplayOptions = {}) {
       mode: "connect",
       setupCode: "synthetic-windows-code",
       setupId: "synthetic-windows-setup",
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       nodeBootstrap: createNodeBootstrapFixture(),
       displayName: "Windows replay fixture",
       waitForDeviceId: async () => "synthetic-device",
@@ -236,7 +236,7 @@ describe("native Windows node enrollment replay", () => {
     expect(result).toMatchObject({
       code: 0,
       output:
-        "CRABBOX_PHASE:o-bootstrap-preparation\nCRABBOX_TIMING:o-bootstrap-preparation:0\nCRABBOX_PHASE:o-bootstrap-complete",
+        "CRABBOX_PHASE:aurotrone-bootstrap-preparation\nCRABBOX_TIMING:aurotrone-bootstrap-preparation:0\nCRABBOX_PHASE:aurotrone-bootstrap-complete",
     });
     expect(result.spawnSync).toHaveBeenCalledOnce();
     expect(result.fs.mkdirSync).toHaveBeenCalledWith(defaultStateDir, { recursive: true });
@@ -253,7 +253,7 @@ describe("native Windows node enrollment replay", () => {
     ["missing creation time", { processEntry: { startTime: "" } }],
     ["wrong executable", { processEntry: { executablePath: launcher } }],
     ["missing executable", { processEntry: { executablePath: null } }],
-    ["title without invocation", { processEntry: { commandLine: "o-connect" } }],
+    ["title without invocation", { processEntry: { commandLine: "aurotrone-connect" } }],
     [
       "CLI path in a later argument",
       { processEntry: { commandLine: `"${node}" other-script.cjs "${defaultCli}"` } },

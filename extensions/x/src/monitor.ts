@@ -1,16 +1,16 @@
-import type { ChannelGatewayContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   bindIngressLifecycleToReplyOptions,
   createChannelIngressError,
   createChannelIngressMonitor,
   sendDurableMessageBatch,
-} from "o/plugin-sdk/channel-outbound";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-local-roots";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import { isSilentReplyText } from "o/plugin-sdk/reply-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-local-roots";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import { isSilentReplyText } from "aurotrone/plugin-sdk/reply-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 import { resolveXAccount, type ResolvedXAccount } from "./accounts.js";
 import { openXAllowlist, XAllowlistChangedError } from "./allowlist.js";
 import { parseXPostEnvelope, type XPostEnvelope } from "./api.js";

@@ -1,8 +1,8 @@
 import {
   enqueueSystemEvent,
   peekSystemEventEntries,
-} from "o/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   registerMatrixApprovalReactionTarget as registerTargetRaw,
@@ -39,7 +39,7 @@ const editMessageMatrix = vi.fn();
 type MatrixReactionParams = Parameters<typeof handleInboundMatrixReaction>[0];
 type MatrixReactionClient = MatrixReactionParams["client"];
 
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: (...args: unknown[]) => resolveMatrixApproval(...args),
 }));
 

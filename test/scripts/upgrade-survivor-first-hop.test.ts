@@ -52,9 +52,9 @@ function processFixture(version = "2026.7.1-2", source = "") {
   const tmp = join(root, "tmp");
   const ipcRoot = join(tmp, `aurotrone${process.getuid ? `-${process.getuid()}` : ""}`);
   mkdirSync(ipcRoot, { recursive: true, mode: 0o700 });
-  const ipc = join(ipcRoot, "o-update-doctor-123-00000000-0000-4000-8000-000000000000.json");
+  const ipc = join(ipcRoot, "aurotrone-update-doctor-123-00000000-0000-4000-8000-000000000000.json");
   const manifest = join(root, "package.json");
-  const entrypoint = join(root, "o.mjs");
+  const entrypoint = join(root, "aurotrone.mjs");
   writeJson(manifest, { name: "aurotrone", version });
   writeFileSync(entrypoint, source);
   const env = { TMPDIR: tmp, TEMP: tmp, TMP: tmp, AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: root };
@@ -258,7 +258,7 @@ describe("upgrade survivor rollback publication", () => {
       const { publish, published } = await publishSuccess({
         ...summary,
         scenario: kind === "absent" ? "base" : "legacy-operator-state",
-        baseline: { spec: "o@2026.9.3", version: "2026.9.3" },
+        baseline: { spec: "aurotrone@2026.9.3", version: "2026.9.3" },
         backupRollback:
           kind === "not-applicable"
             ? {
@@ -359,7 +359,7 @@ function seedSessionMigration(root: string, issueCount = 1) {
   const manifest = prettyJson({
     runId,
     manifestVersion: 3,
-    AurotroneVersion: "2026.8.1",
+    openAuroVersion: "2026.8.1",
     startedAt: "2026-09-16T03:22:21.490Z",
     failureReports: { jsonPath: "/outside/do-not-read.json" },
     targets: [{ ...target, completedMoves: [], plannedMoves: [] }],
@@ -632,7 +632,7 @@ if (process.argv[2] === 'update') {
   ])("preserves Doctor exit when its IPC is %s", (kind) => {
     const fixture = processFixture("2026.9.4", "process.exitCode = 7;");
     const { root, ipcRoot } = fixture;
-    const ipcFilename = "o-update-doctor-123-00000000-0000-4000-8000-000000000000.json";
+    const ipcFilename = "aurotrone-update-doctor-123-00000000-0000-4000-8000-000000000000.json";
     const ipc =
       kind === "outside"
         ? join(root, ipcFilename)
@@ -729,7 +729,7 @@ it.each([
   })),
 ])("publishes $name", async ({ scenario, version, mode, logs }) => {
   const summary = rollbackSuccessSummary();
-  summary.baseline = { spec: `o@${version}`, version };
+  summary.baseline = { spec: `aurotrone@${version}`, version };
   summary.backupRollback.baselineVersion = version;
   summary.backupRollback.runtime.version = version;
   const publication = await publishSuccess(

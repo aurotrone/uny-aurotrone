@@ -80,7 +80,7 @@ describe("first-party mock export ratchet", () => {
   });
 
   it("blocks new exact sites and baseline expansion, honors the index, and only prunes debt", () => {
-    const root = temporary.make("o-mock-exports-");
+    const root = temporary.make("aurotrone-mock-exports-");
     const write = (file: string, text: string) => fs.writeFileSync(file, text);
     for (const dir of ["config", "src", "test"]) {
       fs.mkdirSync(path.join(root, dir));

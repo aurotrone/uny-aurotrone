@@ -15,7 +15,7 @@ function listExtensionManifests() {
     if (!entry.isDirectory()) {
       return [];
     }
-    const manifestPath = path.join(extensionsDir, entry.name, "o.plugin.json");
+    const manifestPath = path.join(extensionsDir, entry.name, "aurotrone.plugin.json");
     if (!fs.existsSync(manifestPath)) {
       return [];
     }
@@ -38,14 +38,14 @@ function expectEndpoints(
 ) {
   expect(
     catalog?.providerEndpoints,
-    `catalog must mirror extensions/${dirName}/o.plugin.json`,
+    `catalog must mirror extensions/${dirName}/aurotrone.plugin.json`,
   ).toEqual(manifest.providerEndpoints);
 }
 
 describe("official external provider endpoint catalog mirror", () => {
   const extensionManifests = listExtensionManifests();
   const catalogManifestsByPluginId = new Map<string, Record<string, unknown>>(
-    officialExternalProviderCatalog.entries.map(({ aurotrone }) => [o.plugin.id, aurotrone]),
+    officialExternalProviderCatalog.entries.map(({ aurotrone }) => [aurotrone.plugin.id, aurotrone]),
   );
 
   it("mirrors providerEndpoints for every dist-excluded plugin manifest that declares them", () => {

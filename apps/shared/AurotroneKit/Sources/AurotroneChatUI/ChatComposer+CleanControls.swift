@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     @ViewBuilder
     private var cleanAttachmentMenu: some View {
         #if os(macOS)
@@ -86,7 +86,7 @@ extension OChatComposer {
     }
 
     /// The level, stop (keep the words) and send. Send stops first and goes once the final words arrive.
-    private func dictationTrailingControls(_ control: OChatDictationControl) -> some View {
+    private func dictationTrailingControls(_ control: AurotroneChatDictationControl) -> some View {
         HStack(spacing: 0) {
             ChatDictationWaveform(control: control)
                 .frame(maxWidth: .infinity)
@@ -173,7 +173,7 @@ extension OChatComposer {
     @ViewBuilder
     var cleanContextUsageMenu: some View {
         if let usage = self.viewModel.contextUsage {
-            OChatContextUsageControl(
+            AurotroneChatContextUsageControl(
                 usage: usage,
                 canCompact: self.viewModel.canRequestSessionCompact,
                 controlSize: self.cleanControlHeight,
@@ -273,7 +273,7 @@ extension OChatComposer {
                 let sections = self.viewModel.modelPickerSections
                 if let target = self.viewModel.modelSelectionTargetDescription {
                     Text(target)
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .accessibilityIdentifier("chat-composer-model-selection-target")
                     Divider()
                 }
@@ -281,7 +281,7 @@ extension OChatComposer {
                     if self.viewModel.canSelectDefaultModel {
                         self.modelMenuOption(
                             self.viewModel.defaultModelLabel,
-                            selectionID: OChatViewModel.defaultModelSelectionID)
+                            selectionID: AurotroneChatViewModel.defaultModelSelectionID)
                     }
                     if !sections.pinned.isEmpty {
                         Section("Pinned") {
@@ -301,7 +301,7 @@ extension OChatComposer {
                 }
                 .disabled(self.viewModel.composerModelChoicesLocked)
                 #if os(macOS)
-                if self.viewModel.modelSelectionID != OChatViewModel.defaultModelSelectionID {
+                if self.viewModel.modelSelectionID != AurotroneChatViewModel.defaultModelSelectionID {
                     Divider()
                     Button {
                         self.viewModel.toggleSelectedModelPinned()
@@ -321,7 +321,7 @@ extension OChatComposer {
             self.cleanInlineModelLabel(compact: compact)
         }
         .menuIndicator(.hidden)
-        .tint(OChatTheme.muted)
+        .tint(AurotroneChatTheme.muted)
         #if os(macOS)
         // Mac session settings remain editable during a response; pinning is
         // local and stays available while a Gateway settings save is pending.
@@ -354,7 +354,7 @@ extension OChatComposer {
                 .font(.system(size: 9, weight: .semibold))
                 .accessibilityHidden(true)
         }
-        .font(OChatTypography.caption)
+        .font(AurotroneChatTypography.caption)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 6)
         .frame(width: compact ? 104 : 160, height: self.cleanControlHeight)
@@ -370,7 +370,7 @@ extension OChatComposer {
         #else
         if compact || self.dynamicTypeSize.isAccessibilitySize {
             Image(systemName: "cpu")
-                .font(.system(size: OChatTypography.scaled(16), weight: .semibold))
+                .font(.system(size: AurotroneChatTypography.scaled(16), weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(
                     width: CleanChatComposerMetrics.compactModelWidth,
@@ -378,7 +378,7 @@ extension OChatComposer {
                 .contentShape(Rectangle())
         } else {
             Text(self.viewModel.composerInlineModelLabel)
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -396,7 +396,7 @@ extension OChatComposer {
     #if os(iOS)
     private var cleanPhoneMenuChevron: some View {
         Image(systemName: "chevron.down")
-            .font(OChatTypography.composerChevronGlyph)
+            .font(AurotroneChatTypography.composerChevronGlyph)
             .opacity(0.8)
             .accessibilityHidden(true)
     }
@@ -404,12 +404,12 @@ extension OChatComposer {
 
     private var cleanInlineEffortMenu: some View {
         #if os(macOS)
-        OChatEffortControl(
+        AurotroneChatEffortControl(
             thinkingOptions: self.viewModel.showsThinkingPicker ? self.viewModel.thinkingLevelOptions : [],
             thinkingLevel: self.viewModel.thinkingLevel,
             thinkingIsInherited: self.viewModel.thinkingOverrideIsInherited,
             fastModeEnabled: self.viewModel.fastModeIsEnabled,
-            fastModeIsInherited: self.viewModel.fastModeSelectionID == OChatViewModel
+            fastModeIsInherited: self.viewModel.fastModeSelectionID == AurotroneChatViewModel
                 .inheritedThinkingSelectionID,
             showsFastMode: self.viewModel.showsFastModeControls,
             supportsFastMode: self.viewModel.selectedModelSupportsFastMode,
@@ -417,11 +417,11 @@ extension OChatComposer {
             controlHeight: self.cleanControlHeight,
             showsLabel: false,
             onSelectThinkingLevel: {
-                self.viewModel.selectThinkingLevel($0 ?? OChatViewModel.inheritedThinkingSelectionID)
+                self.viewModel.selectThinkingLevel($0 ?? AurotroneChatViewModel.inheritedThinkingSelectionID)
             },
             onSelectFastMode: {
                 self.viewModel.selectFastMode($0.map { $0 ? "on" : "off" }
-                    ?? OChatViewModel.inheritedThinkingSelectionID)
+                    ?? AurotroneChatViewModel.inheritedThinkingSelectionID)
             })
             .help(self.cleanInlineEffortDisabledHint ?? self.viewModel.composerInlineEffortLabel)
             .accessibilityHint(self.cleanInlineEffortDisabledHint ?? "")
@@ -479,7 +479,7 @@ extension OChatComposer {
                 .contentShape(Rectangle())
         }
         .menuIndicator(.hidden)
-        .tint(OChatTheme.muted)
+        .tint(AurotroneChatTheme.muted)
         .disabled(
             !self.viewModel.composerEffortMutationAvailable ||
                 self.viewModel.isUpdatingSessionSettings)
@@ -501,7 +501,7 @@ extension OChatComposer {
             Text(self.viewModel.selectedModelUnavailableReason == .authFailed
                 ? String(localized: "Sign in again")
                 : String(localized: "Sign in"))
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
         }
         .accessibilityIdentifier("chat-model-sign-in")
         #else
@@ -512,7 +512,7 @@ extension OChatComposer {
                 if self.modelSignInAction == .open {
                     ProgressView().controlSize(.small)
                 }
-                Text("Model sign-in").font(OChatTypography.caption)
+                Text("Model sign-in").font(AurotroneChatTypography.caption)
             }
         }
         .disabled(self.modelSignInAction != nil)
@@ -580,7 +580,7 @@ extension OChatComposer {
             self.talkControl?.toggleMicrophone != nil
         // Live Talk owns its microphone control in the activity strip, not the dictation slot.
         if !showsTalkMicrophone, self.dictationControl != nil || self.voiceNoteControl != nil {
-            OChatMicButton(
+            AurotroneChatMicButton(
                 dictationControl: self.dictationControl,
                 voiceNoteControl: self.voiceNoteControl,
                 isDictationPending: self.dictationTask != nil,
@@ -664,7 +664,7 @@ private struct CleanComposerModelChipLabel<Chevron: View>: View {
                 }
                 // One point under the other composer labels, so the name sits back next to the draft.
                 Text(self.name)
-                    .font(OChatTypography.body(size: 15, weight: .medium, relativeTo: .callout))
+                    .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .callout))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

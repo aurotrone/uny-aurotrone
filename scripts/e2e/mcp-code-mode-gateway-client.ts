@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as setNodeTimeout, clearTimeout as clearNodeTimeout } from "node:timers";
 import { pathToFileURL } from "node:url";
-import { getSessionEntry, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
+import { getSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { readBoundedResponseText } from "../lib/bounded-response.mjs";
 import { readPositiveIntEnv } from "./lib/env-limits.mjs";
 import { readMcpCodeModeDiagnostics } from "./lib/mcp-code-mode-diagnostics.ts";
@@ -98,7 +98,7 @@ async function main() {
   const gatewayUrl = process.env.GW_URL?.trim();
   const gatewayToken = process.env.GW_TOKEN?.trim();
   const stateDir = process.env.AUROTRONE_STATE_DIR?.trim();
-  const model = process.env.AUROTRONE_MCP_CODE_MODE_MODEL?.trim() || "o/main";
+  const model = process.env.AUROTRONE_MCP_CODE_MODE_MODEL?.trim() || "aurotrone/main";
   assert(gatewayUrl, "missing GW_URL");
   assert(gatewayToken, "missing GW_TOKEN");
   assert(stateDir, "missing AUROTRONE_STATE_DIR");
@@ -109,9 +109,9 @@ async function main() {
     headers: {
       authorization: `Bearer ${gatewayToken}`,
       "content-type": "application/json",
-      "x-o-agent": "main",
-      "x-o-session-key": MCP_CODE_MODE_SESSION_KEY,
-      "x-o-scopes": "operator.write",
+      "x-aurotrone-agent": "main",
+      "x-aurotrone-session-key": MCP_CODE_MODE_SESSION_KEY,
+      "x-aurotrone-scopes": "operator.write",
     },
     body: JSON.stringify({
       model,

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import crypto from "node:crypto";
 import { hasNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
-import { hasOutboundReplyContent } from "o/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
 import {
   assertAdmittedRunOperatorAuthority,
   type AdmittedRunContext,

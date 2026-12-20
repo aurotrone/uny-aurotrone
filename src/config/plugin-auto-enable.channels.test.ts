@@ -23,10 +23,10 @@ import {
   makeTempDir,
   resetPluginAutoEnableTestState,
 } from "./plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 type ManifestPlugin = Parameters<typeof makeRegistry>[0][number];
-function autoEnable(config: OConfig, ...plugins: ManifestPlugin[]) {
+function autoEnable(config: AurotroneConfig, ...plugins: ManifestPlugin[]) {
   return applyPluginAutoEnable({
     config,
     env: makeIsolatedEnv(),
@@ -34,7 +34,7 @@ function autoEnable(config: OConfig, ...plugins: ManifestPlugin[]) {
   });
 }
 function materialize(
-  config: OConfig,
+  config: AurotroneConfig,
   candidates: Parameters<typeof materializePluginAutoEnableCandidates>[0]["candidates"],
   ...plugins: ManifestPlugin[]
 ) {
@@ -51,8 +51,8 @@ function envEntries(stateDir: string) {
 function channelConfig(
   id: string,
   settings: Record<string, unknown>,
-  plugins?: OConfig["plugins"],
-): OConfig {
+  plugins?: AurotroneConfig["plugins"],
+): AurotroneConfig {
   return { channels: { [id]: settings }, ...(plugins ? { plugins } : {}) };
 }
 function preferredChannel(
@@ -243,7 +243,7 @@ describe("applyPluginAutoEnable channels", () => {
         "legacy-bundled-chat",
         { token: "legacy" },
         {
-          entries: { "o-modern-chat": { enabled: false } },
+          entries: { "aurotrone-modern-chat": { enabled: false } },
         },
       ),
       {
@@ -251,15 +251,15 @@ describe("applyPluginAutoEnable channels", () => {
         channels: ["legacy-bundled-chat"],
         origin: "bundled",
       },
-      preferredChannel("o-modern-chat", "legacy-bundled-chat"),
+      preferredChannel("aurotrone-modern-chat", "legacy-bundled-chat"),
     );
 
-    expect(result.config.plugins?.entries?.["o-modern-chat"]?.enabled).toBe(false);
+    expect(result.config.plugins?.entries?.["aurotrone-modern-chat"]?.enabled).toBe(false);
     expect(result.config.plugins?.entries?.["legacy-bundled-chat"]).toBeUndefined();
     expect(result.config.channels?.["legacy-bundled-chat"]?.enabled).toBe(true);
   });
 
-  it.each(["o-qqbot", "qqbot"])(
+  it.each(["aurotrone-qqbot", "qqbot"])(
     "preserves the explicitly selected channel owner %s",
     (selected) => {
       const result = autoEnable(
@@ -269,9 +269,9 @@ describe("applyPluginAutoEnable channels", () => {
           { entries: { [selected]: { enabled: true } } },
         ),
         ...(selected === "qqbot" ? [{ id: "qqbot", channels: ["qqbot"] }] : []),
-        preferredChannel("o-qqbot", "qqbot"),
+        preferredChannel("aurotrone-qqbot", "qqbot"),
       );
-      expect(result.config.plugins?.entries?.["o-qqbot"]?.enabled).toBe(true);
+      expect(result.config.plugins?.entries?.["aurotrone-qqbot"]?.enabled).toBe(true);
       if (selected === "qqbot") {
         expect(result.config.plugins?.entries?.qqbot?.enabled).toBe(true);
       } else {

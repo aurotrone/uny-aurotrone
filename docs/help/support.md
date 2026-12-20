@@ -7,7 +7,7 @@ read_when:
 title: "Get support"
 ---
 
-For official Aurotrone support, visit [community.o.ai](https://community.o.ai/).
+For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/).
 
 ## Start with self-service help
 

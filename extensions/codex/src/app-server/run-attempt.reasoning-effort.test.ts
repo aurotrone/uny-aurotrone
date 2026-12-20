@@ -2,14 +2,14 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import { stop as stopEsbuild } from "esbuild";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ModelCompatConfig } from "o/plugin-sdk/provider-model-types";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ModelCompatConfig } from "aurotrone/plugin-sdk/provider-model-types";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
   drainSessionDiskBudgetWorkers,
   getTrackedWorkerLifecycleSnapshot,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
@@ -54,8 +54,8 @@ beforeAll(() => {
       ).toEqual([]);
     } finally {
       await drainSessionDiskBudgetWorkers();
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   };
 });

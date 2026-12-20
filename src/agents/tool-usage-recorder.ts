@@ -1,15 +1,15 @@
 import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
 import type { AgentToolUsageAppend } from "../config/sessions/tool-usage.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { mergeToolUsage, type ToolUsageRow } from "./tool-usage.js";
 
 export type RunToolUsageRecorder = {
   record: (toolId: string) => void;
-  bindTranscript: (database?: Readonly<OAgentDatabaseOptions>) => Promise<void> | void;
+  bindTranscript: (database?: Readonly<AurotroneAgentDatabaseOptions>) => Promise<void> | void;
   takeAppend: () => AgentToolUsageAppend | undefined;
   committed: (generation: number) => void;
   settle: () => Promise<void>;
@@ -29,7 +29,7 @@ export function captureActiveAgentToolUsageRuns(agentId: string): string[] {
 }
 
 export function isToolUsageRecordingEnabled(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
 }): boolean {
   return (
@@ -41,7 +41,7 @@ export function isToolUsageRecordingEnabled(params: {
 export function createRunToolUsageRecorder(params: {
   agentId: string;
   runId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   log: { warn: (message: string) => void };
   now?: () => number;
@@ -76,8 +76,8 @@ export function createRunToolUsageRecorder(params: {
       coCommit =
         database !== undefined &&
         database.agentId === agentId &&
-        resolveOAgentSqlitePath(database) ===
-          resolveOAgentSqlitePath({ agentId, env: database.env });
+        resolveAurotroneAgentSqlitePath(database) ===
+          resolveAurotroneAgentSqlitePath({ agentId, env: database.env });
       if (coCommit) {
         return undefined;
       }

@@ -1,4 +1,4 @@
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import {
   readEventTimestamp,
@@ -58,7 +58,7 @@ export function prepareTranscriptIndexProjection(
 }
 
 export function prepareFullTranscriptSuffixMutation(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   expectedEvents: readonly TranscriptEvent[],
   nextEvents: readonly TranscriptEvent[],

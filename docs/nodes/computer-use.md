@@ -23,7 +23,7 @@ When you take control of a cloud environment in the Desktop panel, agent input p
 
 - A vision-capable agent model.
 - Tool policy that exposes `computer`. The `coding` profile excludes it; see [Authorization](#authorization).
-- **macOS:** **Allow Computer Control** enabled (the default), with **Accessibility** and **Screen Recording** granted to O. Peekaboo also needs Event Posting access. Development builds without the CUA driver show **driver not bundled**.
+- **macOS:** **Allow Computer Control** enabled (the default), with **Accessibility** and **Screen Recording** granted to Aurotrone. Peekaboo also needs Event Posting access. Development builds without the CUA driver show **driver not bundled**.
 - **Windows/Linux:** the bundled `cua-computer` plugin enabled on Windows x64/ARM64 or glibc-based Linux x64/ARM64, in the intended desktop session. You do not need a separate `cua-driver`, daemon, or MCP server.
 - **Paired node:** connected, advertising both `computer.act` and `screen.snapshot`, with the pairing update approved on the Gateway.
 
@@ -113,7 +113,7 @@ Computer control on these platforms is off until you enable the `cua-computer` p
 
 The Windows MSIX `aurotrone` alias runs in an **IsolationSession**, even from your terminal. `computer.act` and `screen.snapshot` then use an isolated agent desktop that you may not be able to see. The node host warns on stderr when this applies.
 
-[Windows Hub](/platforms/windows#alternative-windows-hub) is the supported node for your interactive Windows desktop, but **Hub does not currently implement `computer.act`**; see [o/o-windows-node#1871](https://github.com/aurotrone/aurotrone-windows-node/issues/1871). A separately installed npm CLI node running as the interactive user is an **unsupported workaround**.
+[Windows Hub](/platforms/windows#alternative-windows-hub) is the supported node for your interactive Windows desktop, but **Hub does not currently implement `computer.act`**; see [aurotrone/aurotrone-windows-node#1871](https://github.com/aurotrone/aurotrone-windows-node/issues/1871). A separately installed npm CLI node running as the interactive user is an **unsupported workaround**.
 
 #### Experimental SDK setup
 
@@ -226,7 +226,7 @@ For a dedicated Mac, enable [**Keep computer awake**](/platforms/mac/permissions
 
 **Dashboard → Settings → This Mac → Capabilities** checks Accessibility, Event Posting, and Screen Recording separately. Screen capture can work while input is denied.
 
-If the status says **Accessibility grant may be stale**, open **System Settings → Privacy & Security → Accessibility**, remove Aurotrone with **−**, re-add `/Applications/O.app`, then quit and reopen O.
+If the status says **Accessibility grant may be stale**, open **System Settings → Privacy & Security → Accessibility**, remove Aurotrone with **−**, re-add `/Applications/Aurotrone.app`, then quit and reopen Aurotrone.
 
 ## Relationship to other desktop-control paths
 

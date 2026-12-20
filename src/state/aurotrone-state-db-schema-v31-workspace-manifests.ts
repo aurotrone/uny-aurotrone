@@ -2,9 +2,9 @@ import type { DatabaseSync } from "node:sqlite";
 import { captureSqliteSchemaFacts } from "../infra/sqlite-schema-admission.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema, quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
-import { ensureColumn, readTableColumns, tableExists } from "./o-state-db-schema-helpers.js";
-import { withLegacyLocalWorkspaceCas } from "./o-state-db-schema-v35-workspace-cas.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { ensureColumn, readTableColumns, tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { withLegacyLocalWorkspaceCas } from "./aurotrone-state-db-schema-v35-workspace-cas.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const projectionTable = "local_workspace_projections";
 const nodeTable = "local_workspace_manifest_nodes";

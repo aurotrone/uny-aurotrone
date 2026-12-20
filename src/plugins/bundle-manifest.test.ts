@@ -15,7 +15,7 @@ const CURSOR_BUNDLE_MANIFEST_RELATIVE_PATH = ".cursor-plugin/plugin.json";
 const AGENT_BUNDLE_MANIFEST_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const clientMetadata = { name: "Sample.Bundle", description: "Bundle fixture", version: "1.2.3" };
 
-const makePluginDir = usePluginTempDir(afterEach, "o-bundle-manifest");
+const makePluginDir = usePluginTempDir(afterEach, "aurotrone-bundle-manifest");
 
 function expectLoadedManifest(
   rootDir: string,
@@ -62,9 +62,9 @@ function expectLoadError(rootDir: string, bundleFormat: "agent" | "codex", error
 }
 
 describe("bundle manifest parsing", () => {
-  it("does not treat o.bundle.json as a bundle manifest", () => {
+  it("does not treat aurotrone.bundle.json as a bundle manifest", () => {
     const rootDir = fixture({
-      "o.bundle.json": { name: "Not Real", skills: ["skills"] },
+      "aurotrone.bundle.json": { name: "Not Real", skills: ["skills"] },
     });
 
     expect(detectBundleManifestFormat(rootDir)).toBeNull();
@@ -223,7 +223,7 @@ describe("bundle manifest parsing", () => {
     const nativeRoot = agentFixture(
       {},
       {
-        "o.plugin.json": { id: "native", configSchema: { type: "object" } },
+        "aurotrone.plugin.json": { id: "native", configSchema: { type: "object" } },
       },
     );
     expect(detectBundleManifestFormat(nativeRoot)).toBeNull();

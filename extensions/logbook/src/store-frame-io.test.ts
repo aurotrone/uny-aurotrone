@@ -2,8 +2,8 @@ import * as fsSync from "node:fs";
 import * as fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { expect, it, vi } from "vitest";
 import { dayKeyFor } from "./day.js";
 import { LogbookStore } from "./store.js";
@@ -13,8 +13,8 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();
   return { ...actual, readFile: vi.fn(actual.readFile) };
 });
-vi.mock("o/plugin-sdk/sqlite-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/sqlite-runtime")>();
+vi.mock("aurotrone/plugin-sdk/sqlite-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/sqlite-runtime")>();
   return {
     ...actual,
     openNodeSqliteDatabase: vi.fn(() => {

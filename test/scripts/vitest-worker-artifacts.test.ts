@@ -108,7 +108,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             assert(native.ok,'source-host SDK must load natively: '+sdk);
             const imported=await import(sdk);
             assert.equal(native.moduleExport,imported,'source SDK must retain one module identity');
-            const alias='o/plugin-sdk/'+sdk.slice(sdk.lastIndexOf('/')+1,-3);
+            const alias='aurotrone/plugin-sdk/'+sdk.slice(sdk.lastIndexOf('/')+1,-3);
             assert.equal(await import(alias),imported,'source SDK aliases must retain native identity');
           }
           parentPort.postMessage('native-sdk-ready');
@@ -127,7 +127,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             const [probe,directory,root]=process.argv.slice(1);
             for(const entry of [
               'infra/sqlite-store.worker.js',
-              'state/o-state.worker.js',
+              'state/aurotrone-state.worker.js',
               'commands/doctor-database-engine-inspection.worker.js',
               'snapshot/database-backup.worker.js',
               'infra/database-engine/port-command.entry.worker.js',
@@ -761,8 +761,8 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
         const pluginRoot = path.join(bundled, "anthropic");
         writeFixture(
           pluginRoot,
-          "o.plugin.json",
-          fs.readFileSync(path.join(root, "extensions/anthropic/o.plugin.json"), "utf8"),
+          "aurotrone.plugin.json",
+          fs.readFileSync(path.join(root, "extensions/anthropic/aurotrone.plugin.json"), "utf8"),
         );
         writeFixture(
           pluginRoot,
@@ -808,7 +808,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             const pluginRoot = path.join(bundled, "fixture-hook");
             writeFixture(
               pluginRoot,
-              "o.plugin.json",
+              "aurotrone.plugin.json",
               JSON.stringify({
                 id: "fixture-hook",
                 providers: ["fixture-provider"],
@@ -842,7 +842,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             import {
               createEmptyPluginRegistry,getPluginRegistryState,withPluginRuntimeRegistryScope,
               clearActivePluginRegistry,setActivePluginRegistry,withPluginRuntimeGenerationScope,
-              createPluginMetadataSnapshot,loadOPlugins,getPluginRuntimeLoadContext,
+              createPluginMetadataSnapshot,loadAurotronePlugins,getPluginRuntimeLoadContext,
             } from ${JSON.stringify(
               pathToFileURL(
                 owner
@@ -879,7 +879,7 @@ describe.concurrent("fresh compiled subprocess invocation", () => {
             let scopedPreparationRecordCount = 0;
             if (${scope === "scoped"}) {
               const scopedHook = registry.providers[0].provider.classifyFailoverReason;
-              registry = loadOPlugins({config:{plugins:{allow:['fixture-hook'],entries:{'fixture-hook':{enabled:true}}}},onlyPluginIds:['fixture-hook'],activate:false});
+              registry = loadAurotronePlugins({config:{plugins:{allow:['fixture-hook'],entries:{'fixture-hook':{enabled:true}}}},onlyPluginIds:['fixture-hook'],activate:false});
               const loadedOwner = registry.providers.find(entry=>entry.pluginId==='fixture-hook');
               assert(loadedOwner, 'the real loader must establish the scoped provider owner');
               loadedOwner.provider.classifyFailoverReason = scopedHook;
@@ -1776,7 +1776,7 @@ export default class {
         const database = new DatabaseSync(databasePath);
         database.exec("CREATE TABLE probe(value TEXT); INSERT INTO probe VALUES ('native work');");
         database.close();
-        const childArgs = ["--o-sqlite-readonly-child", "async", databasePath];
+        const childArgs = ["--aurotrone-sqlite-readonly-child", "async", databasePath];
         const stale = await node([staleWorker, ...childArgs]);
         expect(stale.code, stale.stderr).toBe(0);
         fs.rmSync(path.dirname(JSON.parse(stale.stdout).location), { recursive: true });

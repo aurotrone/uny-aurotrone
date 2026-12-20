@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isControlCommandMessage } from "./command-detection.js";
 import {
   createCommandTurnContext,
@@ -14,7 +14,7 @@ import type { MsgContext } from "./templating.js";
 
 function detectCommandTurn(
   input: CommandTurnContextInput,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): CommandTurnContext {
   const turn = resolveCommandTurnContext(input);
   if (turn.kind !== "normal" || input.CommandAuthorized !== true) {
@@ -46,7 +46,7 @@ function detectCommandTurn(
 export function resolveDetectedCommandTurnContext(
   input: CommandTurnContextInput &
     Pick<MsgContext, "Surface" | "Provider" | "CommandInterpretationSuppressed">,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): CommandTurnContext {
   const turn = detectCommandTurn(input, cfg);
   if (
@@ -65,7 +65,7 @@ export function resolveDetectedCommandTurnContext(
 
 export function isExplicitCommandTurnContext(
   input: CommandTurnContextInput,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): boolean {
   return isExplicitCommandTurn(detectCommandTurn(input, cfg));
 }

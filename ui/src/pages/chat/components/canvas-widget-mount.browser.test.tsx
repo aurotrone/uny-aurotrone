@@ -94,7 +94,7 @@ it.each(["commit", "retirement"])(
       { container },
     );
     flush();
-    const widget = root.container.querySelector("o-canvas-widget-view")!;
+    const widget = root.container.querySelector("aurotrone-canvas-widget-view")!;
     expect(onElement).toHaveBeenLastCalledWith(widget);
     await vi.advanceTimersByTimeAsync(0);
     flush();
@@ -133,7 +133,7 @@ it.each(["commit", "retirement"])(
     setRow("committed");
     flush();
     expect(onElement.mock.calls).toEqual([[widget], [undefined], [widget]]);
-    expect(root.container.querySelector("o-canvas-widget-view")).toBe(widget);
+    expect(root.container.querySelector("aurotrone-canvas-widget-view")).toBe(widget);
     await vi.advanceTimersByTimeAsync(1_000);
     flush();
     expect(widget.documentHtml).toBe(documentView.html);

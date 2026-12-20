@@ -3,7 +3,7 @@ import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { expect, onTestFinished, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DecisionEvaluateOptionsV2 } from "../decisions/execution-types.js";
 import type { DecisionRuntimeV2 } from "../decisions/runtime-types.js";
 import type { DecisionBatchV2 } from "../decisions/types-v2.js";
@@ -23,7 +23,7 @@ import {
   createColdPluginHermeticEnv,
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir, resolveDefaultAgentId } from "./agent-scope.js";
-import { prepareOModelProfiles } from "./model-profile.js";
+import { prepareAurotroneModelProfiles } from "./model-profile.js";
 import type { PreparedTaskModelProfile } from "./model-profile.types.js";
 import { acquireAgentRunPreparedModelRuntime } from "./prepared-model-runtime.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
@@ -63,8 +63,8 @@ export function createDecisionConsumer(root: string, id: string, traceKey: symbo
 export function decisionConfig(
   root: string,
   decisionModel: string,
-  plugins: NonNullable<OConfig["plugins"]>,
-): OConfig {
+  plugins: NonNullable<AurotroneConfig["plugins"]>,
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -91,12 +91,12 @@ export function decisionEnv(
 }
 
 export async function activateDecisionRegistry(
-  config: OConfig,
+  config: AurotroneConfig,
   options: Omit<
     NonNullable<Parameters<typeof loadAndActivateRootPluginRegistry>[0]>,
     "config"
   > = {},
-  sourceConfig?: OConfig,
+  sourceConfig?: AurotroneConfig,
 ) {
   setRuntimeConfigSnapshot(config, sourceConfig);
   const registry = await loadAndActivateRootPluginRegistry({
@@ -110,7 +110,7 @@ export async function activateDecisionRegistry(
 
 export async function warmPreparedDecisionHttp(
   registry: Awaited<ReturnType<typeof activateDecisionRegistry>>,
-  config: OConfig,
+  config: AurotroneConfig,
   batch: DecisionBatchV2,
   options: DecisionEvaluateOptionsV2,
 ) {
@@ -181,7 +181,7 @@ export async function warmRegisteredDecisionProvider(
 }
 
 export function prepareDecisionRuntime(
-  config: OConfig,
+  config: AurotroneConfig,
   provider: string,
   modelId: string,
   agentId = resolveDefaultAgentId(config),
@@ -216,7 +216,7 @@ export function decisionProfiles(
     metadata: { namespace: "aurotrone", name: "base" },
     spec: { common: { behavior: { chat: { defaults: { reasoning: { level: "high" } } } } } },
   };
-  return prepareOModelProfiles(
+  return prepareAurotroneModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
@@ -224,7 +224,7 @@ export function decisionProfiles(
         {
           ...base,
           metadata: { namespace: "fixture", name: "defaults" },
-          extends: "o/base",
+          extends: "aurotrone/base",
           spec: { common: { behavior: { decision: behavior } } },
         },
         {
@@ -242,7 +242,7 @@ export function decisionProfiles(
       ],
       bindings: [{ selector: { canonicalModelId: modelId }, profileId: "fixture/decision" }],
     },
-    { fallbackProfileId: "o/base" },
+    { fallbackProfileId: "aurotrone/base" },
   );
 }
 

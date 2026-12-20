@@ -9,7 +9,7 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
   case "${BASH_SOURCE[0]:-}" in
     ""|bash|-bash|/dev/stdin)
 
-      AUROTRONE_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/o-installer.XXXXXX")" || exit 1
+      AUROTRONE_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-installer.XXXXXX")" || exit 1
       export AUROTRONE_INSTALLER_REEXEC_FILE
       trap 'rm -f -- "$AUROTRONE_INSTALLER_REEXEC_FILE"' EXIT
       { printf '#!/bin/bash\n'; cat; } > "$AUROTRONE_INSTALLER_REEXEC_FILE" || exit 1
@@ -49,7 +49,7 @@ installer_step() { run_quiet_step "$@"; }
 installer_error() { ui_error "$@"; }
 installer_npm_version_error() {
     echo "Unable to determine npm version from ${1}; no package changes were made." >&2
-    echo "Support: https://community.o.ai/" >&2
+    echo "Support: https://community.aurotrone.ai/" >&2
 }
 installer_clone_error() {
     ui_error "Could not publish the cloned checkout: ${1}"
@@ -71,7 +71,7 @@ ERROR='\033[38;2;230;57;70m'
 MUTED='\033[38;2;90;100;128m'
 NC='\033[0m'
 
-DEFAULT_TAGLINE="All your chats, one O."
+DEFAULT_TAGLINE="All your chats, one Aurotrone."
 NODE_DEFAULT_MAJOR=26
 
 
@@ -95,8 +95,8 @@ AUROTRONE_BIN_BACKUP_CANDIDATE=""
 AUROTRONE_BIN_BACKUP_DISCARD=0
 NPM_GATEWAY_RELEASE=""
 cleanup_tmpfiles() {
-    if [[ "$(type -t restore_o_bin_backup 2>/dev/null || true)" == "function" ]]; then
-        restore_o_bin_backup || true
+    if [[ "$(type -t restore_aurotrone_bin_backup 2>/dev/null || true)" == "function" ]]; then
+        restore_aurotrone_bin_backup || true
     fi
     local f
     for f in "${TMPFILES[@]:-}"; do
@@ -130,27 +130,27 @@ mktempfile() {
     printf -v "$output_var" '%s' "$f"
 }
 
-resolve_o_effective_home() {
-    local o_home="${AUROTRONE_HOME:-}"
-    if [[ -z "$o_home" ]]; then
+resolve_aurotrone_effective_home() {
+    local aurotrone_home="${AUROTRONE_HOME:-}"
+    if [[ -z "$aurotrone_home" ]]; then
         echo "$HOME"
         return
     fi
-    if [[ "$o_home" == "~" ]]; then
+    if [[ "$aurotrone_home" == "~" ]]; then
         echo "$HOME"
         return
     fi
-    if [[ "$o_home" == \~/* ]]; then
-        echo "${HOME}${o_home:1}"
+    if [[ "$aurotrone_home" == \~/* ]]; then
+        echo "${HOME}${aurotrone_home:1}"
         return
     fi
-    echo "$o_home"
+    echo "$aurotrone_home"
 }
 
-resolve_o_user_path() {
+resolve_aurotrone_user_path() {
     local input="$1"
     local effective_home
-    effective_home="$(resolve_o_effective_home)"
+    effective_home="$(resolve_aurotrone_effective_home)"
     if [[ "$input" == "~" ]]; then
         echo "$effective_home"
     elif [[ "$input" == \~/* ]]; then
@@ -452,7 +452,7 @@ detect_os_or_die() {
     if [[ "$OS" == "unknown" ]]; then
         ui_error "Unsupported operating system"
         echo "This installer supports macOS and Linux (including WSL)."
-        echo "For Windows, use: iwr -useb https://o.ai/install.ps1 | iex"
+        echo "For Windows, use: iwr -useb https://aurotrone.ai/install.ps1 | iex"
         exit 1
     fi
 
@@ -489,7 +489,7 @@ ui_success() {
 }
 
 ui_error() {
-    local msg="$*"$'\nSupport: https://community.o.ai/'
+    local msg="$*"$'\nSupport: https://community.aurotrone.ai/'
     if [[ -n "$GUM" ]]; then
         "$GUM" log --level error "$msg"
     else
@@ -572,15 +572,15 @@ show_install_plan() {
 }
 
 show_footer_links() {
-    local faq_url="https://docs.o.ai/help/faq"
+    local faq_url="https://docs.aurotrone.ai/help/faq"
     if [[ -n "$GUM" ]]; then
         local content
-        content="$(printf '%s\n%s\n%s' "Need help?" "FAQ: ${faq_url}" "Support: https://community.o.ai/")"
+        content="$(printf '%s\n%s\n%s' "Need help?" "FAQ: ${faq_url}" "Support: https://community.aurotrone.ai/")"
         ui_panel "$content"
     else
         echo ""
         echo -e "FAQ: ${INFO}${faq_url}${NC}"
-        echo "Support: https://community.o.ai/"
+        echo "Support: https://community.aurotrone.ai/"
     fi
 }
 
@@ -698,7 +698,7 @@ run_required_step() {
     exit 1
 }
 
-begin_o_bin_backup() {
+begin_aurotrone_bin_backup() {
     local target="$1" candidate="$2" discard="${3:-0}" backup=""
     [[ -z "$AUROTRONE_BIN_BACKUP_PATH" ]] || return 0
     [[ -e "$target" || -L "$target" ]] || return 0
@@ -717,30 +717,30 @@ begin_o_bin_backup() {
     fi
 }
 
-is_npm_o_shim() {
+is_npm_aurotrone_shim() {
     local target="$1" launcher="$2" staged_launcher="${3:-}"
     if [[ -L "$target" ]]; then
         local link_target=""
         link_target="$(readlink "$target" 2>/dev/null || true)"
         [[ "$link_target" == "$launcher" ]] && return 0
         if [[ -z "$staged_launcher" ]]; then
-            [[ "$link_target" == *"/node_modules/o/o.mjs" ]]
+            [[ "$link_target" == *"/node_modules/aurotrone/aurotrone.mjs" ]]
             return
         fi
         [[ "$link_target" == /* ]] || link_target="${target%/*}/$link_target"
-        [[ "$link_target" == */o/o.mjs &&
-            "${link_target%/o/o.mjs}" -ef "${launcher%/o/o.mjs}" ]]
+        [[ "$link_target" == */aurotrone/aurotrone.mjs &&
+            "${link_target%/aurotrone/aurotrone.mjs}" -ef "${launcher%/aurotrone/aurotrone.mjs}" ]]
         return
     fi
 
-    [[ -z "$staged_launcher" && -f "$target" ]] && grep -Fq "/node_modules/o/o.mjs" "$target"
+    [[ -z "$staged_launcher" && -f "$target" ]] && grep -Fq "/node_modules/aurotrone/aurotrone.mjs" "$target"
 }
 
-restore_o_bin_backup() {
+restore_aurotrone_bin_backup() {
     local target="$AUROTRONE_BIN_BACKUP_TARGET" backup="$AUROTRONE_BIN_BACKUP_PATH"
     [[ -n "$backup" && ( -e "$backup" || -L "$backup" ) ]] || return 0
     if [[ -e "$target" || -L "$target" ]]; then
-        is_npm_o_shim "$target" "$AUROTRONE_BIN_BACKUP_CANDIDATE" || return 1
+        is_npm_aurotrone_shim "$target" "$AUROTRONE_BIN_BACKUP_CANDIDATE" || return 1
         rm -f "$target" || return 1
     fi
     mv "$backup" "$target" || return 1
@@ -750,7 +750,7 @@ restore_o_bin_backup() {
     AUROTRONE_BIN_BACKUP_DISCARD=0
 }
 
-commit_o_bin_backup() {
+commit_aurotrone_bin_backup() {
     local backup="$AUROTRONE_BIN_BACKUP_PATH"
     [[ -n "$backup" ]] || return 0
     if [[ "$AUROTRONE_BIN_BACKUP_DISCARD" == "1" ]]; then
@@ -764,7 +764,7 @@ commit_o_bin_backup() {
     AUROTRONE_BIN_BACKUP_DISCARD=0
 }
 
-extract_o_conflict_path() {
+extract_aurotrone_conflict_path() {
     local log="$1"
     local path=""
     path="$(sed -n 's/.*File exists: //p' "$log" | head -n1)"
@@ -778,16 +778,16 @@ extract_o_conflict_path() {
     return 1
 }
 
-cleanup_o_bin_conflict() {
+cleanup_aurotrone_bin_conflict() {
     local bin_path="$1"
     if [[ -z "$bin_path" || ( ! -e "$bin_path" && ! -L "$bin_path" ) ]]; then
         return 1
     fi
     local npm_bin=""
     npm_bin="$(npm_global_bin_dir 2>/dev/null || true)"
-    if [[ -n "$npm_bin" && "$bin_path" != "$npm_bin/o" ]]; then
+    if [[ -n "$npm_bin" && "$bin_path" != "$npm_bin/aurotrone" ]]; then
         case "$bin_path" in
-            "/opt/homebrew/bin/o"|"/usr/local/bin/o")
+            "/opt/homebrew/bin/aurotrone"|"/usr/local/bin/aurotrone")
                 ;;
             *)
                 return 1
@@ -797,7 +797,7 @@ cleanup_o_bin_conflict() {
     local npm_root=""
     npm_root="$(npm root -g 2>/dev/null || true)"
     [[ -n "$npm_root" ]] || return 1
-    begin_o_bin_backup "$bin_path" "${npm_root%/}/o/o.mjs" 0 || return 1
+    begin_aurotrone_bin_backup "$bin_path" "${npm_root%/}/aurotrone/aurotrone.mjs" 0 || return 1
     ui_info "Moved existing aurotrone command aside for npm retry"
 }
 
@@ -965,7 +965,7 @@ verify_npm_lifecycle_completed() {
     shift
     npm_root="$("$npm_cmd" root -g "$@" 2>/dev/null | awk 'NF { value = $0 } END { print value }')" || true
     [[ -n "$npm_root" ]] || { echo "Unable to resolve npm global root after install." >&2; return 1; }
-    [[ ! -e "${npm_root%/}/o/.aurotrone-lifecycle-pending" && ! -e "${npm_root%/}/o/dist/o-install-guard" ]] || {
+    [[ ! -e "${npm_root%/}/aurotrone/.aurotrone-lifecycle-pending" && ! -e "${npm_root%/}/aurotrone/dist/aurotrone-install-guard" ]] || {
       echo "Aurotrone lifecycle scripts did not complete; refusing installer success." >&2
       return 1
     }
@@ -1022,7 +1022,7 @@ function run(paths) {
 
 
 
-    previous="$(mktemp -d "${live%/*}/.o.previous.XXXXXXXX")" || return 1
+    previous="$(mktemp -d "${live%/*}/.aurotrone.previous.XXXXXXXX")" || return 1
     if ! /usr/bin/osascript -l JavaScript -e '
 function run(paths) {
     const [candidate, live, previous, parent] = paths;
@@ -1039,9 +1039,9 @@ function run(paths) {
         moveIfAbsent(previous, live);
         throw Error("Could not publish the staged package");
     }
-}' "$candidate" "$live" "$previous/o" "${live%/*}"; then
-        if [[ -e "$previous/o" || -L "$previous/o" ]]; then
-            ui_error "Could not restore the previous Aurotrone package. It is at $previous/o"
+}' "$candidate" "$live" "$previous/aurotrone" "${live%/*}"; then
+        if [[ -e "$previous/aurotrone" || -L "$previous/aurotrone" ]]; then
+            ui_error "Could not restore the previous Aurotrone package. It is at $previous/aurotrone"
             exit 1
         fi
         rmdir "$previous"
@@ -1056,7 +1056,7 @@ run_verified_npm_global_install() {
     if [[ "${OS:-}" == macos ]]; then
         npm_root="$("$npm_cmd" root -g)" || return 1
         [[ "$npm_root" == /* ]] || return 1
-        live="${npm_root%/}/o"
+        live="${npm_root%/}/aurotrone"
     fi
     if [[ -z "$live" || ! -d "$live" ]]; then
         run_npm_global_install "$1" "$2" && verify_npm_lifecycle_completed "$npm_cmd"
@@ -1064,16 +1064,16 @@ run_verified_npm_global_install() {
     fi
 
     if [[ -z "${gateway_status_before:-}" ]]; then
-        capture_gateway_status_before_install "$live" "$live/o.mjs"
+        capture_gateway_status_before_install "$live" "$live/aurotrone.mjs"
     fi
 
 
 
-    stage="$(mktemp -d "${npm_root%/}/.o.install.XXXXXXXX")" || return 1
+    stage="$(mktemp -d "${npm_root%/}/.aurotrone.install.XXXXXXXX")" || return 1
     TMPFILES+=("$stage")
 
 
-    local probe_prefix=/o-npm-config-probe other_config owner_prefix
+    local probe_prefix=/aurotrone-npm-config-probe other_config owner_prefix
     globalconfig="$("$npm_cmd" config get globalconfig --global --prefix "$probe_prefix")" || return 1
     if [[ "$globalconfig" == "$probe_prefix/etc/npmrc" ]]; then
         other_config="$("$npm_cmd" config get globalconfig --global --prefix "$probe_prefix/other")" || return 1
@@ -1086,7 +1086,7 @@ run_verified_npm_global_install() {
     local -a destination=(--prefix "$stage" --globalconfig "$globalconfig")
     run_npm_global_install "$1" "$2" "${destination[@]}" || return 1
     verify_npm_lifecycle_completed "$npm_cmd" "${destination[@]}" || return 1
-    candidate="$stage/lib/node_modules/o"
+    candidate="$stage/lib/node_modules/aurotrone"
     if [[ -L "$candidate" ]]; then
 
         node -e 'const fs=require("node:fs"), path=require("node:path"), link=process.argv[1];
@@ -1099,7 +1099,7 @@ fs.unlinkSync(link); fs.symlinkSync(target, link);' "$candidate" || return 1
 
     node -e 'require("node:fs").symlinkSync(process.execPath, process.argv[1])' "$stage/node" || return 1
     env -i HOME="$stage/cli-home" TMPDIR="$stage/cli-home" PATH="$stage:$PATH" \
-        AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH=1 "$candidate/o.mjs" --help >/dev/null || return 1
+        AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH=1 "$candidate/aurotrone.mjs" --help >/dev/null || return 1
     local release=""
     if [[ -s "$gateway_status_before" ]]; then
         release="$(node -e '
@@ -1125,7 +1125,7 @@ if (service?.loaded && service.targetRole !== "diagnostic-only" && service.runti
   }
 }' "$gateway_status_before" "$live" "$candidate")" || return 1
     fi
-    ensure_o_bin_link "$candidate/o.mjs" || return 1
+    ensure_aurotrone_bin_link "$candidate/aurotrone.mjs" || return 1
     publish_macos_npm_package "$candidate" "$live" || return 1
     if [[ -n "$release" ]]; then
         NPM_GATEWAY_RELEASE="$release"
@@ -1212,7 +1212,7 @@ print_npm_failure_diagnostics() {
     fi
 }
 
-install_o_npm() {
+install_aurotrone_npm() {
     local spec="$1"
     local log
     mktempfile log
@@ -1249,8 +1249,8 @@ install_o_npm() {
         fi
         if grep -q "EEXIST" "$log"; then
             local conflict=""
-            conflict="$(extract_o_conflict_path "$log" || true)"
-            if [[ -n "$conflict" ]] && cleanup_o_bin_conflict "$conflict"; then
+            conflict="$(extract_aurotrone_conflict_path "$log" || true)"
+            if [[ -n "$conflict" ]] && cleanup_aurotrone_bin_conflict "$conflict"; then
                 if run_verified_npm_global_install "$spec" "$log"; then
                     ui_success "Aurotrone npm package installed"
                     return 0
@@ -1389,7 +1389,7 @@ INSTALL_RUNTIME=${AUROTRONE_RUNTIME:-node}
 BUN_PATH=${AUROTRONE_BUN_PATH:-}
 AUROTRONE_VERSION=${AUROTRONE_VERSION:-latest}
 USE_BETA=${AUROTRONE_BETA:-0}
-GIT_DIR=${AUROTRONE_GIT_DIR:-"$(resolve_o_effective_home)/o"}
+GIT_DIR=${AUROTRONE_GIT_DIR:-"$(resolve_aurotrone_effective_home)/aurotrone"}
 GIT_DIR_EXPLICIT=${AUROTRONE_GIT_DIR:+1}
 GIT_UPDATE=${AUROTRONE_GIT_UPDATE:-1}
 NPM_LOGLEVEL="${AUROTRONE_NPM_LOGLEVEL:-error}"
@@ -1404,11 +1404,11 @@ print_usage() {
     cat <<EOF
 Aurotrone installer (macOS + Linux)
 
-Support: https://community.o.ai/
-FAQ: https://docs.o.ai/help/faq
+Support: https://community.aurotrone.ai/
+FAQ: https://docs.aurotrone.ai/help/faq
 
 Usage:
-  curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- [options]
+  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- [options]
 
 Options:
   --install-method, --method npm|git   Install via npm (default) or from a git checkout
@@ -1418,7 +1418,7 @@ Options:
   --runtime node|bun                  Runtime (default: node); Bun uses the Aurotrone fork
   --bun-path <absolute path>          Use an existing Aurotrone Bun fork executable
   --beta                               Use beta if available, else latest
-  --git-dir, --dir <path>             Checkout directory (default: ~/o)
+  --git-dir, --dir <path>             Checkout directory (default: ~/aurotrone)
   --no-git-update                     Skip rebasing local main (Git fetches can still occur)
   --no-onboard                          Skip onboarding (non-interactive)
   --no-prompt                           Disable prompts (required in CI/automation)
@@ -1442,11 +1442,11 @@ Environment variables:
   AUROTRONE_VERBOSE=1
   AUROTRONE_NPM_LOGLEVEL=error|warn|notice  Default: error (hide npm deprecation noise)
 Examples:
-  curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash
-  curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --no-onboard
-  curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --no-onboard --verify
-  curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git --version main
-  curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git --no-onboard
+  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
+  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard
+  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard --verify
+  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main
+  curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --no-onboard
 EOF
 }
 
@@ -1607,7 +1607,7 @@ EOF
     return 1
 }
 
-detect_o_checkout() {
+detect_aurotrone_checkout() {
     local dir="$1"
     if [[ ! -f "$dir/package.json" ]]; then
         return 1
@@ -1643,7 +1643,7 @@ print_homebrew_admin_fix() {
     echo "  2) Ask an Administrator to grant admin rights, then sign out/in:"
     echo "     sudo dseditgroup -o edit -a ${current_user} -t user admin"
     echo "Then retry:"
-    echo "  curl -fsSL https://o.ai/install.sh | bash"
+    echo "  curl -fsSL https://aurotrone.ai/install.sh | bash"
 }
 
 install_homebrew() {
@@ -1794,7 +1794,7 @@ resolve_node_package_engine() {
             USE_BETA=0
         fi
         if can_resolve_registry_package_version "$AUROTRONE_VERSION"; then
-            if ! engine="$(bounded_probe_output 'package Node requirement' installer_npm_view "o@${AUROTRONE_VERSION}" engines.node --fetch-timeout=5000 --fetch-retries=0)"; then
+            if ! engine="$(bounded_probe_output 'package Node requirement' installer_npm_view "aurotrone@${AUROTRONE_VERSION}" engines.node --fetch-timeout=5000 --fetch-retries=0)"; then
                 engine=""
             fi
         fi
@@ -1882,7 +1882,7 @@ persist_shell_path_prepend() {
 
     local zsh_rc_dir="${ZDOTDIR:-$HOME}"
     local targets=()
-    local fish_rc="$HOME/.config/fish/conf.d/o.fish"
+    local fish_rc="$HOME/.config/fish/conf.d/aurotrone.fish"
     case "$shell_name" in
         bash)
             targets+=("bash:$HOME/.bashrc" "bash:$bash_login_rc")
@@ -2355,7 +2355,7 @@ install_node_with_user_prefix() {
 
     ui_info "Using a user-space Node.js runtime because the system Node.js links unsafe SQLite"
     run_required_step "Downloading user-space Node.js installer" \
-        download_validated_script "https://o.ai/install-cli.sh" "$cli_installer"
+        download_validated_script "https://aurotrone.ai/install-cli.sh" "$cli_installer"
 
     # shellcheck disable=SC2016
     run_required_step "Installing user-space Node.js" \
@@ -2364,7 +2364,7 @@ install_node_with_user_prefix() {
             set -euo pipefail
             source "$1"
             install_node "$(os_detect)" "$(arch_detect)"
-        ' o-install-node "$cli_installer"
+        ' aurotrone-install-node "$cli_installer"
 
     prepend_path_dir "$node_bin_dir"
     persist_shell_path_prepend "$node_bin_dir" "\$HOME/.aurotrone/tools/node/bin" || true
@@ -2559,7 +2559,7 @@ fix_npm_permissions() {
     ui_info "Configuring npm for user-local installs"
     mkdir -p "$HOME/.npm-global" || return 1
     npm config set prefix "$HOME/.npm-global" --location=user --no-update-notifier < /dev/null || return 1
-    ui_warn "Avoid sudo npm i -g for future Aurotrone updates; use npm i -g o@latest so npm keeps using this user prefix instead of a different global prefix."
+    ui_warn "Avoid sudo npm i -g for future Aurotrone updates; use npm i -g aurotrone@latest so npm keeps using this user prefix instead of a different global prefix."
 
     persist_shell_path_prepend "$HOME/.npm-global/bin" "\$HOME/.npm-global/bin" || true
 
@@ -2567,10 +2567,10 @@ fix_npm_permissions() {
     ui_success "npm configured for user installs"
 }
 
-ensure_o_bin_link() {
+ensure_aurotrone_bin_link() {
     local npm_root="" staged_launcher="${1:-}"
     npm_root="$(npm root -g 2>/dev/null || true)"
-    local launcher="${npm_root}/o/o.mjs"
+    local launcher="${npm_root}/aurotrone/aurotrone.mjs"
     local check_launcher="${staged_launcher:-$launcher}"
     if [[ -z "$npm_root" || ! -x "$check_launcher" ]] || ! "$check_launcher" --version >/dev/null 2>&1; then
         return 1
@@ -2581,10 +2581,10 @@ ensure_o_bin_link() {
         return 1
     fi
     mkdir -p "$npm_bin" || return 1
-    local target="${npm_bin}/o" temp=""
+    local target="${npm_bin}/aurotrone" temp=""
     if [[ ! -L "$target" || "$(readlink "$target")" != "$launcher" ]]; then
-        if [[ -e "$target" || -L "$target" ]] && ! is_npm_o_shim "$target" "$launcher" "$staged_launcher"; then
-            [[ -n "$staged_launcher" ]] && cleanup_o_bin_conflict "$target" || return 1
+        if [[ -e "$target" || -L "$target" ]] && ! is_npm_aurotrone_shim "$target" "$launcher" "$staged_launcher"; then
+            [[ -n "$staged_launcher" ]] && cleanup_aurotrone_bin_conflict "$target" || return 1
             [[ ! -e "$target" && ! -L "$target" ]] || return 1
         fi
         temp="$(mktemp "${npm_bin}/.aurotrone-link.XXXXXX")" || return 1
@@ -2599,7 +2599,7 @@ ensure_o_bin_link() {
 }
 
 
-check_existing_o() {
+check_existing_aurotrone() {
     if [[ -n "$(type -P aurotrone 2>/dev/null || true)" ]]; then
         ui_info "Existing Aurotrone installation detected, upgrading"
         return 0
@@ -2623,7 +2623,7 @@ ensure_pnpm() {
     [[ "$spec" == pnpm@* ]] || spec="pnpm@12.15.0"
     version="${spec#pnpm@}"
     version="${version%%+*}"
-    pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-pnpm.XXXXXX")" || return 1
+    pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")" || return 1
     TMPFILES+=("$pnpm_dir")
     corepack_cmd="$(command -v corepack || true)"
     if [[ -n "$corepack_cmd" ]]; then
@@ -2689,7 +2689,7 @@ canonicalize_dir() {
     (cd "$dir" 2>/dev/null && pwd -P) || return 1
 }
 
-o_package_version() {
+aurotrone_package_version() {
     local package_json="$1"
     if [[ ! -f "$package_json" ]]; then
         echo "unknown"
@@ -2713,7 +2713,7 @@ emit_npm_root_candidate() {
     fi
 }
 
-collect_o_npm_root_candidates() {
+collect_aurotrone_npm_root_candidates() {
     local root=""
     root="$(npm root -g 2>/dev/null || true)"
     emit_npm_root_candidate "$root"
@@ -2761,12 +2761,12 @@ collect_o_npm_root_candidates() {
     done
 }
 
-find_o_global_installs() {
+find_aurotrone_global_installs() {
     local seen="|"
     local npm_root=""
     while IFS= read -r npm_root; do
         [[ -n "$npm_root" ]] || continue
-        local package_dir="${npm_root%/}/o"
+        local package_dir="${npm_root%/}/aurotrone"
         local package_json="${package_dir}/package.json"
         [[ -f "$package_json" ]] || continue
 
@@ -2779,17 +2779,17 @@ find_o_global_installs() {
         seen="${seen}${real_package_dir}|"
 
         local version=""
-        version="$(o_package_version "$package_json")"
+        version="$(aurotrone_package_version "$package_json")"
         printf '%s\t%s\t%s\n' "$version" "$real_package_dir" "$npm_root"
-    done < <(collect_o_npm_root_candidates)
+    done < <(collect_aurotrone_npm_root_candidates)
 }
 
-warn_duplicate_o_global_installs() {
+warn_duplicate_aurotrone_global_installs() {
     local installs=()
     local line=""
     while IFS= read -r line; do
         [[ -n "$line" ]] && installs+=("$line")
-    done < <(find_o_global_installs)
+    done < <(find_aurotrone_global_installs)
 
     if [[ "${#installs[@]}" -le 1 ]]; then
         return 0
@@ -2798,16 +2798,16 @@ warn_duplicate_o_global_installs() {
     ui_warn "Multiple Aurotrone global installs detected"
     echo "  Different Node/npm environments can run different Aurotrone versions."
 
-    local active_node active_npm active_o
+    local active_node active_npm active_aurotrone
     active_node="$(command -v node 2>/dev/null || true)"
     active_npm="$(command -v npm 2>/dev/null || true)"
-    active_o="${AUROTRONE_BIN:-}"
-    if [[ -z "$active_o" ]]; then
-        active_o="$(type -P aurotrone 2>/dev/null || true)"
+    active_aurotrone="${AUROTRONE_BIN:-}"
+    if [[ -z "$active_aurotrone" ]]; then
+        active_aurotrone="$(type -P aurotrone 2>/dev/null || true)"
     fi
     echo -e "  Active node: ${INFO}${active_node:-none}${NC}"
     echo -e "  Active npm: ${INFO}${active_npm:-none}${NC}"
-    echo -e "  Active aurotrone: ${INFO}${active_o:-none}${NC}"
+    echo -e "  Active aurotrone: ${INFO}${active_aurotrone:-none}${NC}"
     echo ""
     echo "  Found installs:"
 
@@ -2901,7 +2901,7 @@ warn_shell_path_missing_dir() {
 
     local zsh_rc_dir="${ZDOTDIR:-$HOME}"
     local rc
-    for rc in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$zsh_rc_dir/.zshrc" "$zsh_rc_dir/.zprofile" "$HOME/.config/fish/conf.d/o.fish"; do
+    for rc in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$zsh_rc_dir/.zshrc" "$zsh_rc_dir/.zprofile" "$HOME/.config/fish/conf.d/aurotrone.fish"; do
         if [[ -f "$rc" ]] && {
             grep -Fq "$dir" "$rc" || grep -Fq "$dir_home_form" "$rc" ||
                 { [[ -n "$managed_node_bin" ]] && { grep -Fq "$managed_node_bin" "$rc" || grep -Fq "$managed_node_home_form" "$rc"; }; }
@@ -2912,7 +2912,7 @@ warn_shell_path_missing_dir() {
     done
 }
 
-o_command_for_user() {
+aurotrone_command_for_user() {
     local auro="${1:-}"
     if [[ -z "$auro" ]]; then
         echo "aurotrone"
@@ -2992,7 +2992,7 @@ bounded_probe_output() {
     return "$status"
 }
 
-warn_o_not_found() {
+warn_aurotrone_not_found() {
     ui_warn "Installed, but aurotrone is not discoverable on PATH in this shell"
     echo "  Try: hash -r (bash) or rehash (zsh), then retry."
     local t=""
@@ -3017,7 +3017,7 @@ warn_o_not_found() {
     fi
 }
 
-resolve_o_bin() {
+resolve_aurotrone_bin() {
     refresh_shell_command_cache
     local resolved=""
     resolved="$(type -P aurotrone 2>/dev/null || true)"
@@ -3036,8 +3036,8 @@ resolve_o_bin() {
 
     local npm_bin=""
     npm_bin="$(npm_global_bin_dir || true)"
-    if [[ -n "$npm_bin" && -x "${npm_bin}/o" ]]; then
-        echo "${npm_bin}/o"
+    if [[ -n "$npm_bin" && -x "${npm_bin}/aurotrone" ]]; then
+        echo "${npm_bin}/aurotrone"
         return 0
     fi
 
@@ -3049,8 +3049,8 @@ resolve_o_bin() {
         return 0
     fi
 
-    if [[ -n "$npm_bin" && -x "${npm_bin}/o" ]]; then
-        echo "${npm_bin}/o"
+    if [[ -n "$npm_bin" && -x "${npm_bin}/aurotrone" ]]; then
+        echo "${npm_bin}/aurotrone"
         return 0
     fi
 
@@ -3058,15 +3058,15 @@ resolve_o_bin() {
     return 1
 }
 
-resolve_installed_o_bin() {
+resolve_installed_aurotrone_bin() {
     local installed_bin=""
     if [[ "$INSTALL_METHOD" == "git" ]]; then
-        installed_bin="$HOME/.local/bin/o"
+        installed_bin="$HOME/.local/bin/aurotrone"
     elif [[ "$INSTALL_METHOD" == "npm" ]]; then
         local npm_bin=""
         npm_bin="$(npm_global_bin_dir || true)"
         if [[ -n "$npm_bin" ]]; then
-            installed_bin="${npm_bin}/o"
+            installed_bin="${npm_bin}/aurotrone"
         fi
     fi
 
@@ -3074,7 +3074,7 @@ resolve_installed_o_bin() {
         echo "$installed_bin"
         return 0
     fi
-    resolve_o_bin
+    resolve_aurotrone_bin
 }
 
 publish_executable_wrapper() {
@@ -3092,12 +3092,12 @@ protect_git_gateway_rollback() {
     local checkout="$1" entry prefix slot fallback phase trial marker launcher previous_prefix=""
     while IFS= read -r -d '' entry; do
         case "$entry" in
-            /*/git-install/o-launcher.mjs) prefix="${entry%/*}" ;;
+            /*/git-install/aurotrone-launcher.mjs) prefix="${entry%/*}" ;;
             list-failed) ui_error "Could not check Git worktrees for a Gateway rollback copy."; return 1 ;;
-            "worktree "*/git-install/releases/*/o)
+            "worktree "*/git-install/releases/*/aurotrone)
                 local release="${entry#worktree }"
                 prefix="${release%/releases/*}"
-                if [[ ! -s "${gateway_status_before:-}" && ( "$prefix/o" -ef "$release" || "$prefix/lib/node_modules/o" -ef "$release" ) ]]; then
+                if [[ ! -s "${gateway_status_before:-}" && ( "$prefix/aurotrone" -ef "$release" || "$prefix/lib/node_modules/aurotrone" -ef "$release" ) ]]; then
                     if [[ -z "${git_gateway_status_entry:-}" ]]; then git_gateway_status_entry="$release/dist/entry.js"; else git_gateway_status_entry=ambiguous; fi
                 fi
                 ;;
@@ -3115,7 +3115,7 @@ protect_git_gateway_rollback() {
                 pending|trial|restoring|"") fallback="$(/usr/bin/plutil -extract previous raw -o - "$trial" 2>/dev/null || true)" ;;
             esac
         fi
-        for slot in "$prefix/o" "$prefix/lib/node_modules/o"; do
+        for slot in "$prefix/aurotrone" "$prefix/lib/node_modules/aurotrone"; do
             local previous="$fallback"
             if [[ -n "$previous" && "$previous" != /* ]]; then
                 if [[ -n "$phase" ]]; then previous="$prefix/$previous"; else previous="${slot%/*}/$previous"; fi
@@ -3128,11 +3128,11 @@ protect_git_gateway_rollback() {
     done < <(
         if [[ -s "${gateway_status_before:-}" ]]; then
             launcher="$(/usr/bin/plutil -extract service.layout.entrypoint raw -o - "$gateway_status_before" 2>/dev/null || true)"
-            if [[ "$launcher" == */git-install/o-launcher.mjs || "$launcher" == */git-install/o/dist/* || "$launcher" == */git-install/lib/node_modules/o/dist/* ]]; then
-                printf '%s\0' "${launcher%/git-install/*}/git-install/o-launcher.mjs"
+            if [[ "$launcher" == */git-install/aurotrone-launcher.mjs || "$launcher" == */git-install/aurotrone/dist/* || "$launcher" == */git-install/lib/node_modules/aurotrone/dist/* ]]; then
+                printf '%s\0' "${launcher%/git-install/*}/git-install/aurotrone-launcher.mjs"
             fi
         fi
-        for marker in "$checkout/.git/o-launcher" "$checkout/.aurotrone-launcher"; do
+        for marker in "$checkout/.git/aurotrone-launcher" "$checkout/.aurotrone-launcher"; do
             if [[ -f "$marker" ]]; then
                 launcher=""; IFS= read -r launcher < "$marker" || true
                 printf '%s\0' "$launcher"
@@ -3143,7 +3143,7 @@ protect_git_gateway_rollback() {
     return 0
 }
 
-install_o_from_git() {
+install_aurotrone_from_git() {
     local repo_dir="$1" wrapper_node="" wrapper_entry="" ref_bin="" service_node="" launcher="" binding="" git_gateway_release_seen=false git_gateway_status_entry=""
     local repo_url="https://github.com/aurotrone/aurotrone.git"
 
@@ -3172,20 +3172,20 @@ install_o_from_git() {
 
         clone_git_checkout_transactionally "$repo_url" "$repo_dir" --filter=blob:none
     elif [[ "${OS:-}" == macos ]] && {
-        is_installer_git_wrapper "$HOME/.local/bin/o" wrapper_node wrapper_entry || [[ -f "$repo_dir/o.mjs" ]]
+        is_installer_git_wrapper "$HOME/.local/bin/aurotrone" wrapper_node wrapper_entry || [[ -f "$repo_dir/aurotrone.mjs" ]]
     }; then
         if [[ ! -x "$wrapper_node" ]]; then
             ensure_node "$repo_dir" || return 1
             wrapper_node="$(type -P node)" || return 1
         fi
         if [[ ! -f "$wrapper_entry" ]]; then
-            wrapper_entry="$repo_dir/o.mjs"
+            wrapper_entry="$repo_dir/aurotrone.mjs"
         fi
         capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$wrapper_entry"
-        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */dist/entry.js && -f "$repo_dir/o.mjs" ]]; then
-            capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$repo_dir/o.mjs"
+        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */dist/entry.js && -f "$repo_dir/aurotrone.mjs" ]]; then
+            capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$repo_dir/aurotrone.mjs"
         fi
-        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */git-install/o-launcher.mjs && -f "$repo_dir/dist/entry.js" ]]; then
+        if [[ ! -s "$gateway_status_before" && "$wrapper_entry" == */git-install/aurotrone-launcher.mjs && -f "$repo_dir/dist/entry.js" ]]; then
             AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1 capture_gateway_status_before_install "$repo_dir" "$wrapper_node" "$repo_dir/dist/entry.js"
         fi
     fi
@@ -3204,7 +3204,7 @@ install_o_from_git() {
             ui_error "This installer cannot safely switch the running Gateway. Run aurotrone update from the active installation."
             return 1
         elif [[ "$gateway_before_install" == "running-release "* || "$gateway_before_install" == "verify-release "* ]]; then
-            if [[ -L "$HOME/.local/bin/o" ]] || ! {
+            if [[ -L "$HOME/.local/bin/aurotrone" ]] || ! {
                 IFS= read -r -d '' service_node && IFS= read -r -d '' launcher && IFS= read -r -d '' binding
             } < <(
                 resolve_running_git_launcher "$wrapper_node" "${gateway_before_install#* }" "$repo_dir" < "$gateway_status_before"
@@ -3218,11 +3218,11 @@ install_o_from_git() {
     fi
 
     local git_ref
-    git_ref="$(PATH="$ref_bin$PATH" resolve_git_o_ref "$launcher")" || return 1
+    git_ref="$(PATH="$ref_bin$PATH" resolve_git_aurotrone_ref "$launcher")" || return 1
     classify_git_install_checkout "$repo_dir" "$git_ref" || return 1
     if [[ -z "$GIT_REF_KIND" ]]; then
         ui_info "Using git ref: ${git_ref}"
-        checkout_git_o_ref "$repo_dir" "$git_ref" "$service_node" "$launcher"
+        checkout_git_aurotrone_ref "$repo_dir" "$git_ref" "$service_node" "$launcher"
     elif [[ -n "$launcher" ]]; then
         ui_error "The checkout has local changes. Save them before reinstalling the running Gateway."
         return 1
@@ -3266,9 +3266,9 @@ install_o_from_git() {
         ui_error "Node.js runtime not found after build"
         return 1
     fi
-    activate_git_checkout_cli "$node_bin" "$repo_dir" prepare_stopped_git_gateway "$HOME/.local/bin/o" "$binding" || return $?
-    ui_success "Aurotrone wrapper installed to \$HOME/.local/bin/o"
-    ui_info "Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.o.ai/install/installer#source-build-toolchain"
+    activate_git_checkout_cli "$node_bin" "$repo_dir" prepare_stopped_git_gateway "$HOME/.local/bin/aurotrone" "$binding" || return $?
+    ui_success "Aurotrone wrapper installed to \$HOME/.local/bin/aurotrone"
+    ui_info "Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.aurotrone.ai/install/installer#source-build-toolchain"
 }
 
 git_gateway_service_js='
@@ -3311,7 +3311,7 @@ async function ownsCheckout(owner, checkout, env, prefix, entry) {
             if (!line.startsWith("worktree ")) continue;
             const tree = line.slice(9);
             const linked = fs.statSync(path.join(tree, ".git"), {throwIfNoEntry:false})?.isFile();
-            const marker = path.join(tree, linked ? ".aurotrone-launcher" : ".git/o-launcher");
+            const marker = path.join(tree, linked ? ".aurotrone-launcher" : ".git/aurotrone-launcher");
             if (!fs.lstatSync(marker, {throwIfNoEntry:false})?.isFile()) continue;
             const target = fs.readFileSync(marker, "utf8").trim();
             if (!path.isAbsolute(target) || !fs.existsSync(target) || fs.realpathSync(target) !== fs.realpathSync(entry)) continue;
@@ -3325,18 +3325,18 @@ async function ownsCheckout(owner, checkout, env, prefix, entry) {
         if (found !== checkout) return false;
     }
     const { importConfigMachineState } = await state("config-machine-state-write");
-    const { closeOStateDatabase } = await state("o-state-db");
+    const { closeAurotroneStateDatabase } = await state("aurotrone-state-db");
     try {
         return importConfigMachineState([[key, identity]], {env}).imported.includes(key);
     } finally {
-        closeOStateDatabase();
+        closeAurotroneStateDatabase();
     }
 }
 '
 
 resolve_running_git_launcher() {
     if [[ -n "${AUROTRONE_STATE_DIR:-}" ]]; then
-        AUROTRONE_STATE_DIR="$(resolve_o_user_path "$AUROTRONE_STATE_DIR")" || return 1
+        AUROTRONE_STATE_DIR="$(resolve_aurotrone_user_path "$AUROTRONE_STATE_DIR")" || return 1
     fi
     cd "$2" || return 1
     "$1" --import tsx --input-type=module -e '
@@ -3352,7 +3352,7 @@ const { service } = JSON.parse(fs.readFileSync(0, "utf8"));
 const command = await savedGatewayCommand(service.command);
 const runtime = resolveManagedServiceNodeRunner(command);
 const resolved = resolveServiceEntrypoint(command);
-const entry = path.resolve(resolvePrefix(), "o-launcher.mjs");
+const entry = path.resolve(resolvePrefix(), "aurotrone-launcher.mjs");
 if (!runtime || !path.isAbsolute(runtime) || !resolved ||
     resolveGitReleaseLauncherForEntrypoint(resolved) !== fs.realpathSync(entry)) process.exit(1);
 if (launcher.isManagedReleaseLauncher) {
@@ -3360,7 +3360,7 @@ if (launcher.isManagedReleaseLauncher) {
 } else {
   if (!(await hasReleaseUpdateOwner())) process.exit(1);
   const { readRegularFile } = await import("@aurotrone/fs-safe/advanced");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-launcher-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-launcher-"));
   try {
     const expected = fs.readFileSync(await launcher.writeLauncher(dir));
     const actual = await readRegularFile({filePath:entry, maxBytes:expected.length});
@@ -3423,7 +3423,7 @@ resolve_package_install_spec() {
     local normalized_value=""
     normalized_value="$(to_lowercase_ascii "$value")"
     if [[ "$normalized_value" == "main" ]]; then
-        echo "github:o/o#main"
+        echo "github:aurotrone/aurotrone#main"
         return 0
     fi
     if is_explicit_package_install_spec "$value"; then
@@ -3433,13 +3433,13 @@ resolve_package_install_spec() {
     echo "${package_name}@${value}"
 }
 
-install_o() {
+install_aurotrone() {
     local package_name="aurotrone"
     if [[ -z "${AUROTRONE_VERSION}" ]]; then
         AUROTRONE_VERSION="latest"
     fi
 
-    if is_o_source_package_install_spec "${AUROTRONE_VERSION}"; then
+    if is_aurotrone_source_package_install_spec "${AUROTRONE_VERSION}"; then
         ui_error "npm installs do not support Aurotrone GitHub source targets like '${AUROTRONE_VERSION}'."
         ui_info "Use --install-method git --version main for the moving main checkout, or use latest, beta, an exact version, or a built .tgz package."
         return 1
@@ -3457,11 +3457,11 @@ install_o() {
     local install_spec=""
     install_spec="$(resolve_package_install_spec "${package_name}" "${AUROTRONE_VERSION}")"
 
-    if ! install_o_npm "${install_spec}" || ! ensure_o_bin_link; then
+    if ! install_aurotrone_npm "${install_spec}" || ! ensure_aurotrone_bin_link; then
         ui_warn "npm install did not produce a usable Aurotrone package; retrying"
-        if ! install_o_npm "${install_spec}" || ! ensure_o_bin_link; then
+        if ! install_aurotrone_npm "${install_spec}" || ! ensure_aurotrone_bin_link; then
             ui_error "npm install did not produce a usable Aurotrone package"
-            restore_o_bin_backup || ui_error "Could not restore the previous aurotrone command"
+            restore_aurotrone_bin_backup || ui_error "Could not restore the previous aurotrone command"
             return 1
         fi
     fi
@@ -3473,11 +3473,11 @@ run_doctor() {
     ui_info "Running doctor to migrate settings"
     local auro="${AUROTRONE_BIN:-}"
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_o_bin || true)"
+        auro="$(resolve_aurotrone_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
         ui_info "Skipping doctor (aurotrone not on PATH yet)"
-        warn_o_not_found
+        warn_aurotrone_not_found
         return 0
     fi
     local doctor_exit=0
@@ -3494,7 +3494,7 @@ run_doctor() {
 maybe_open_dashboard() {
     local auro="${AUROTRONE_BIN:-}"
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_o_bin || true)"
+        auro="$(resolve_aurotrone_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
         return 0
@@ -3505,7 +3505,7 @@ maybe_open_dashboard() {
     run_with_safe_stdin "$auro" dashboard || true
 }
 
-has_o_config() {
+has_aurotrone_config() {
     local config_path state_dir
     config_path="$("$AUROTRONE_BIN" config file)" || return 1
     if [[ -n "${AUROTRONE_CONFIG_PATH:-}" ]]; then
@@ -3543,9 +3543,9 @@ load_install_version_helpers() {
 
 load_install_version_helpers
 
-if ! declare -F extract_o_semver >/dev/null 2>&1; then
+if ! declare -F extract_aurotrone_semver >/dev/null 2>&1; then
 
-extract_o_semver() {
+extract_aurotrone_semver() {
     local raw="${1:-}"
     raw="${raw//$'\r'/}"
     if [[ "$raw" =~ v?([0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?(\+[0-9A-Za-z.-]+)?) ]]; then
@@ -3554,7 +3554,7 @@ extract_o_semver() {
 }
 fi
 
-resolve_o_version() {
+resolve_aurotrone_version() {
     local version=""
     local raw_version_output=""
     local auro="${AUROTRONE_BIN:-}"
@@ -3565,7 +3565,7 @@ resolve_o_version() {
         raw_version_output=$("$auro" --version 2>/dev/null || true)
         raw_version_output="${raw_version_output%%$'\n'*}"
         raw_version_output="${raw_version_output//$'\r'/}"
-        version="$(extract_o_semver "$raw_version_output")"
+        version="$(extract_aurotrone_semver "$raw_version_output")"
         if [[ -z "$version" ]]; then
             version="$raw_version_output"
         fi
@@ -3573,8 +3573,8 @@ resolve_o_version() {
     if [[ -z "$version" ]]; then
         local npm_root=""
         npm_root=$(npm root -g 2>/dev/null || true)
-        if [[ -n "$npm_root" && -f "$npm_root/o/package.json" ]]; then
-            version=$(node -e "console.log(require('${npm_root}/o/package.json').version)" 2>/dev/null || true)
+        if [[ -n "$npm_root" && -f "$npm_root/aurotrone/package.json" ]]; then
+            version=$(node -e "console.log(require('${npm_root}/aurotrone/package.json').version)" 2>/dev/null || true)
         fi
     fi
     echo "$version"
@@ -3675,7 +3675,7 @@ if (trial && !["committed", "rolled-back"].includes(trial.phase)) {
 
 refresh_npm_gateway_release() {
     local auro="$1" mode="$2" port="$3" package_root expected preparation
-    package_root="$(npm root -g)/o"
+    package_root="$(npm root -g)/aurotrone"
     expected="$(node -e '
 const build = require(process.argv[1] + "/dist/build-info.json").buildId;
 const version = require(process.argv[1] + "/package.json").version;
@@ -3685,7 +3685,7 @@ process.stdout.write(JSON.stringify({buildId: build.trim(), version: version.tri
 ' "$package_root")" || return 1
     if ! preparation="$(npm_gateway_release_state "$auro" "$expected")"; then
         ui_error "Could not verify the installed release for the next Gateway start. The Gateway was left unchanged."
-        ui_info "Run: $(o_command_for_user "$auro") update status"
+        ui_info "Run: $(aurotrone_command_for_user "$auro") update status"
         return 1
     fi
     if [[ "$preparation" == current ]]; then
@@ -3697,7 +3697,7 @@ try { process.exit(JSON.parse(require("node:fs").readFileSync(0, "utf8")).reside
 catch { process.exit(1); }
 '; then
         ui_error "This Aurotrone version cannot prepare the installed package without starting the Gateway."
-        ui_info "The service was left unchanged. Run: $(o_command_for_user "$auro") update"
+        ui_info "The service was left unchanged. Run: $(aurotrone_command_for_user "$auro") update"
         return 1
     fi
     local -a args=(gateway install --force --stage-only)
@@ -3705,7 +3705,7 @@ catch { process.exit(1); }
     run_quiet_step "Preparing the next Gateway release" "$auro" "${args[@]}" || return 1
     if ! preparation="$(npm_gateway_release_state "$auro" "$expected")" || [[ "$preparation" == unprepared ]]; then
         ui_error "Could not verify the installed release for the next Gateway start."
-        ui_info "Run: $(o_command_for_user "$auro") update status"
+        ui_info "Run: $(aurotrone_command_for_user "$auro") update status"
         return 1
     fi
     NPM_GATEWAY_RELEASE="$expected"
@@ -3722,7 +3722,7 @@ catch { process.exit(1); }
 refresh_gateway_service_if_loaded() {
     local auro="${AUROTRONE_BIN:-}" refresh_output status
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_o_bin || true)"
+        auro="$(resolve_aurotrone_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
         return 0
@@ -3737,7 +3737,7 @@ refresh_gateway_service_if_loaded() {
         printf '%s\n' "$status" | node -e '
 const service = JSON.parse(require("node:fs").readFileSync(0, "utf8")).service;
 process.exit(service?.targetRole !== "diagnostic-only" &&
-  service?.command?.programArguments?.some(arg => arg.endsWith("/git-install/o-launcher.mjs")) ? 0 : 1);
+  service?.command?.programArguments?.some(arg => arg.endsWith("/git-install/aurotrone-launcher.mjs")) ? 0 : 1);
 '; then
         refresh_npm_gateway_release "$auro" "$mode" "$port" || return $?
         [[ "$verify_mode" == current ]] || return 0
@@ -3764,7 +3764,7 @@ process.exit(service?.targetRole !== "diagnostic-only" &&
             ui_warn "Code installed; gateway service definition left unchanged; ${refresh_output}"
             ui_info "Run aurotrone gateway status --deep, verify the installation owner, and restart it manually if needed."
         elif [[ "$mode" == stage ]]; then
-            ui_warn "Could not refresh the stopped Gateway's service files. Check them with: $(o_command_for_user "$auro") gateway status --deep"
+            ui_warn "Could not refresh the stopped Gateway's service files. Check them with: $(aurotrone_command_for_user "$auro") gateway status --deep"
         else
             ui_warn "Gateway service refresh failed; continuing"
         fi
@@ -3868,7 +3868,7 @@ if (!matches) {
     const quote = arg => "\"" + arg.replace(/["\\$\x60]/g, "\\$&") + "\"";
     const hasResidentLauncher = target && serving && service?.loaded && service.targetRole !== "diagnostic-only" &&
       typeof runtime === "string" && path.isAbsolute(runtime) && ["node", "bun"].includes(path.basename(runtime)) &&
-      typeof launcher === "string" && path.isAbsolute(launcher) && path.basename(launcher) === "o-launcher.mjs";
+      typeof launcher === "string" && path.isAbsolute(launcher) && path.basename(launcher) === "aurotrone-launcher.mjs";
     const cli = hasResidentLauncher ? quote(runtime) + " " + quote(launcher) : process.argv[2];
     const update = "Run " + cli + process.argv[4] + " update";
     const next = hasResidentLauncher
@@ -3899,11 +3899,11 @@ verify_installation() {
     ui_stage "Verifying installation"
     local auro="${AUROTRONE_BIN:-}"
     if [[ -z "$auro" ]]; then
-        auro="$(resolve_o_bin || true)"
+        auro="$(resolve_aurotrone_bin || true)"
     fi
     if [[ -z "$auro" ]]; then
         ui_error "Install verify failed: aurotrone not on PATH yet"
-        warn_o_not_found
+        warn_aurotrone_not_found
         return 1
     fi
 
@@ -3937,7 +3937,7 @@ verify_installation() {
         fi
         run_quiet_step "Checking gateway service" "${probe[@]}" || {
             local user_auro
-            user_auro="$(o_command_for_user "$auro")"
+            user_auro="$(aurotrone_command_for_user "$auro")"
             ui_error "Could not verify the running Gateway"
             ui_info "Run: ${user_auro}$(gateway_verification_profile_arg) gateway status --deep --require-rpc"
             return 1
@@ -3950,13 +3950,13 @@ verify_installation() {
 }
 
 retire_npm_owner_after_git_install() {
-    local wrapper="$HOME/.local/bin/o" npm_cmd="" npm_root="" npm_bin="" package_root="" package_name=""
+    local wrapper="$HOME/.local/bin/aurotrone" npm_cmd="" npm_root="" npm_bin="" package_root="" package_name=""
     if ! npm_cmd="$(npm_command_path npm)"; then
         ui_error "Could not retire the previous npm install: npm not found on PATH"
         return 1
     fi
     npm_root="$("$npm_cmd" root -g 2>/dev/null | awk 'NF { value = $0 } END { print value }')" || true
-    package_root="${npm_root%/}/o"
+    package_root="${npm_root%/}/aurotrone"
     [[ -n "$npm_root" && -f "$package_root/package.json" ]] || return 0
     package_name="$(node -e 'const p=require(process.argv[1]); process.stdout.write(String(p.name || ""))' "$package_root/package.json" 2>/dev/null || true)"
     if [[ "$package_name" != "aurotrone" ]]; then
@@ -3964,7 +3964,7 @@ retire_npm_owner_after_git_install() {
         return 1
     fi
     npm_bin="$(npm_global_bin_dir "$npm_cmd" || true)"
-    if [[ "${npm_bin%/}/o" == "$wrapper" ]]; then
+    if [[ "${npm_bin%/}/aurotrone" == "$wrapper" ]]; then
         if ! rm -rf "$package_root"; then
             ui_error "Could not retire the previous npm install: failed to remove ${package_root}"
             return 1
@@ -3979,14 +3979,14 @@ retire_npm_owner_after_git_install() {
 }
 
 is_installer_git_wrapper() {
-    local wrapper="${1:-$HOME/.local/bin/o}" first="" second="" third="" fourth=""
+    local wrapper="${1:-$HOME/.local/bin/aurotrone}" first="" second="" third="" fourth=""
     [[ -f "$wrapper" && ! -L "$wrapper" ]] || return 1
     IFS= read -r first < "$wrapper" || return 1
     second="$(sed -n '2p' "$wrapper")"; third="$(sed -n '3p' "$wrapper")"; fourth="$(sed -n '4p' "$wrapper")"
     [[ "$first" == "#!/usr/bin/env bash" && "$second" == "set -euo pipefail" && -z "$fourth" ]] || return 1
 
     case "$third" in
-        "exec "*"/dist/entry.js \"\$@\"" | "exec "*"/git-install/o-launcher.mjs \"\$@\"") ;;
+        "exec "*"/dist/entry.js \"\$@\"" | "exec "*"/git-install/aurotrone-launcher.mjs \"\$@\"") ;;
         *) return 1 ;;
     esac
     if [[ -n "${2:-}" ]]; then
@@ -4004,14 +4004,14 @@ prepare_git_wrapper_backup_for_npm() {
     npm_root="$("$npm_cmd" root -g 2>/dev/null || true)"
     npm_bin="$(npm_global_bin_dir "$npm_cmd" || true)"
     [[ -n "$npm_root" && -n "$npm_bin" ]] || return 0
-    target="${npm_bin%/}/o"
+    target="${npm_bin%/}/aurotrone"
     is_installer_git_wrapper "$target" || return 0
-    launcher="${npm_root%/}/o/o.mjs"
-    begin_o_bin_backup "$target" "$launcher" 1
+    launcher="${npm_root%/}/aurotrone/aurotrone.mjs"
+    begin_aurotrone_bin_backup "$target" "$launcher" 1
 }
 
 retire_git_wrapper_after_npm_install() {
-    local wrapper="$HOME/.local/bin/o"
+    local wrapper="$HOME/.local/bin/aurotrone"
     is_installer_git_wrapper "$wrapper" || return 0
     if ! rm -f "$wrapper"; then
         ui_error "Could not retire the previous git wrapper: failed to remove ${wrapper}"
@@ -4152,7 +4152,7 @@ stage_bun() {
     TMPFILES+=("$work")
     archive="$work/bun.zip"
     run_quiet_step "Downloading Aurotrone Bun" download_file \
-        "${AUROTRONE_INSTALL_BUN_RELEASE_BASE_URL:-https://github.com/o/bun/releases/download}/$BUN_TAG/$BUN_ASSET" "$archive"
+        "${AUROTRONE_INSTALL_BUN_RELEASE_BASE_URL:-https://github.com/aurotrone/bun/releases/download}/$BUN_TAG/$BUN_ASSET" "$archive"
     if [[ "$(bun_sha256 "$archive")" != "$BUN_ARCHIVE_SHA" ]]; then
         ui_error "Bun archive checksum mismatch; no binary was executed. Retry or choose another published version."
         return 1
@@ -4245,8 +4245,8 @@ capture_gateway_status_before_install() {
 macos_gateway_runtime_before_install() {
     [[ "${OS:-}" == macos ]] || return 0
     local auro="$1"
-    if [[ -z "$auro" && -n "${2:-}" ]]; then auro="$("$2" pm bin -g)/o"; fi
-    [[ -x "$auro" ]] || auro="$(resolve_o_bin || true)"
+    if [[ -z "$auro" && -n "${2:-}" ]]; then auro="$("$2" pm bin -g)/aurotrone"; fi
+    [[ -x "$auro" ]] || auro="$(resolve_aurotrone_bin || true)"
     if [[ ! -x "$auro" ]]; then echo unknown; return 0; fi
     gateway_service_status_json "$auro" | macos_gateway_runtime_from_status "${2:-node}"
 }
@@ -4272,8 +4272,8 @@ async function runtime() {
     const { systemLaunchDaemonShellProbe: systemProbe } = await import(
       require("node:url").pathToFileURL(require("node:path").resolve(process.argv[4], "../../src/daemon/launchd-system-probe.mjs"))
     );
-    const system = spawnSync("/bin/bash", ["-uc", systemProbe + "\ntest -z \"$o_system_launchd_conflict\""], {
-      ...options, env: {...process.env, o_system_launchd_label: label},
+    const system = spawnSync("/bin/bash", ["-uc", systemProbe + "\ntest -z \"$aurotrone_system_launchd_conflict\""], {
+      ...options, env: {...process.env, aurotrone_system_launchd_label: label},
     });
     if (system.error || system.status !== 0) process.exit(1);
     return "absent";
@@ -4291,7 +4291,7 @@ async function runtime() {
   }
   let root = layout?.packageRootReal;
   const entry = layout?.entrypoint;
-  if (before && !root && method === "git" && state !== "running" && entry?.endsWith("/git-install/o-launcher.mjs")) {
+  if (before && !root && method === "git" && state !== "running" && entry?.endsWith("/git-install/aurotrone-launcher.mjs")) {
     const prefix = require("node:path").dirname(entry);
     process.chdir(installRoot);
     const fromCheckout = require("node:module").createRequire(installRoot + "/package.json");
@@ -4306,10 +4306,10 @@ async function runtime() {
     {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]}).trimEnd());
   const release = /\/git-install\/releases\/[^/]+\/(?:lib\/node_modules\/)?aurotrone$/;
   if (method === "git" && state === "running" &&
-      (release.test(root) || service.command?.programArguments?.some(arg => arg.endsWith("/o-launcher.mjs")))) {
+      (release.test(root) || service.command?.programArguments?.some(arg => arg.endsWith("/aurotrone-launcher.mjs")))) {
     const path = require("node:path");
     try {
-      if (!release.test(root) || root.endsWith("/lib/node_modules/o") ||
+      if (!release.test(root) || root.endsWith("/lib/node_modules/aurotrone") ||
           release.test(installRoot) || config?.mismatch) return "blocked-release";
       const prefix = path.resolve(root, "../../..");
       const trial = JSON.parse(fs.readFileSync(path.join(prefix, "releases", ".trial"), "utf8"));
@@ -4344,8 +4344,8 @@ git_gateway_status_error() {
 prepare_stopped_git_gateway() {
     local node="$1" checkout="$2" current changes revision selection invocation_dir="$PWD"
     [[ -n "${gateway_status_before:-}" || "${git_gateway_release_seen:-false}" == true ]] || return 0
-    if [[ "${git_gateway_release_seen:-false}" != true && ! -f "$checkout/.git/o-launcher" && ! -f "$checkout/.aurotrone-launcher" ]] &&
-        ! grep -Fq '/git-install/o-launcher.mjs "$@"' "$HOME/.local/bin/o"; then return 0; fi
+    if [[ "${git_gateway_release_seen:-false}" != true && ! -f "$checkout/.git/aurotrone-launcher" && ! -f "$checkout/.aurotrone-launcher" ]] &&
+        ! grep -Fq '/git-install/aurotrone-launcher.mjs "$@"' "$HOME/.local/bin/aurotrone"; then return 0; fi
 
     if [[ -s "${gateway_status_before:-}" ]] && [[ "$(macos_gateway_runtime_from_status "$node" < "$gateway_status_before")" == running ]]; then
         return 0
@@ -4385,9 +4385,9 @@ prepare_stopped_git_gateway() {
             if (previous?.targetRole === "diagnostic-only") process.exit(0);
             const root = previous?.layout?.packageRootReal;
             if (root && root !== owner) throw new Error("The saved Gateway release changed. Check the service and retry.");
-            const script = command.programArguments?.find(arg => path.basename(arg) === "o-launcher.mjs");
+            const script = command.programArguments?.find(arg => path.basename(arg) === "aurotrone-launcher.mjs");
             const entry = script && path.resolve("/", command.workingDirectory || ".", script);
-            if (!entry || fs.realpathSync(entry) !== fs.realpathSync(path.join(prefix, "o-launcher.mjs"))) {
+            if (!entry || fs.realpathSync(entry) !== fs.realpathSync(path.join(prefix, "aurotrone-launcher.mjs"))) {
                 console.log("pinned");
                 process.exit(0);
             }
@@ -4411,7 +4411,7 @@ prepare_stopped_git_gateway() {
                         continue;
                     }
                     if (!module[writer]) continue;
-                    const dir = fs.mkdtempSync(path.join(tmpdir(), "o-launcher-"));
+                    const dir = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-launcher-"));
                     try {
                         if (saved.equals(fs.readFileSync(await module[writer](dir)))) return root;
                     } finally {
@@ -4599,7 +4599,7 @@ install_with_bun() {
         if [[ "$requested" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?(\+[a-zA-Z0-9.-]+)?)$ ]]; then
             resolved="${requested#v}"
         else
-            download_file "$registry/-/package/o/dist-tags" "$version" || {
+            download_file "$registry/-/package/aurotrone/dist-tags" "$version" || {
                 ui_error "Cannot resolve Aurotrone dist-tags. Check your registry connection."
                 return 1
             }
@@ -4617,7 +4617,7 @@ install_with_bun() {
             return 1
         fi
         AUROTRONE_VERSION="$resolved"
-        local pin_url="${AUROTRONE_INSTALL_BUN_PIN_URL:-https://raw.githubusercontent.com/o/o/v$resolved/scripts/lib/o-bun.json}"
+        local pin_url="${AUROTRONE_INSTALL_BUN_PIN_URL:-https://raw.githubusercontent.com/aurotrone/aurotrone/v$resolved/scripts/lib/aurotrone-bun.json}"
         pin_url="${pin_url//\{version\}/$resolved}"
         download_file "$pin_url" "$pin" || {
             ui_error "No Bun pin for Aurotrone ${resolved}. Choose a version with a published pin or use --runtime node."
@@ -4625,7 +4625,7 @@ install_with_bun() {
         }
         read_bun_pin "$pin"
     fi
-    target="$(resolve_o_user_path "$(resolve_o_effective_home)/.aurotrone/tools/bun-$BUN_TAG/bun")"
+    target="$(resolve_aurotrone_user_path "$(resolve_aurotrone_effective_home)/.aurotrone/tools/bun-$BUN_TAG/bun")"
     if [[ -n "$BUN_PATH" ]]; then
         validate_bun_path || return 1
         target="$BUN_PATH"
@@ -4660,12 +4660,12 @@ install_with_bun() {
         ui_error "Bun returned an invalid global bin directory. Check your Bun global install configuration."
         return 1
     fi
-    AUROTRONE_BIN="$bin_dir/o"
+    AUROTRONE_BIN="$bin_dir/aurotrone"
     if [[ -f "$AUROTRONE_BIN" && ! -L "$AUROTRONE_BIN" ]] && previous_entry="$("$BUN_PATH" -e '
         const fs = require("node:fs");
         const path = require("node:path");
         const content = fs.readFileSync(process.argv[1], "utf8");
-        const entry = /^#o-entry=(\/[^\r\n]+\/o\.mjs)$/m.exec(content)?.[1];
+        const entry = /^#aurotrone-entry=(\/[^\r\n]+\/aurotrone\.mjs)$/m.exec(content)?.[1];
         if (!entry) process.exit(1);
         const root = path.dirname(entry);
         if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).name !== "aurotrone") process.exit(1);
@@ -4674,19 +4674,19 @@ install_with_bun() {
         if (!owned) process.exit(1);
         process.stdout.write(owned.entryPath);
     ' "$AUROTRONE_BIN" 2>/dev/null)"; then
-        begin_o_bin_backup "$AUROTRONE_BIN" "$previous_entry" 1 || return 1
+        begin_aurotrone_bin_backup "$AUROTRONE_BIN" "$previous_entry" 1 || return 1
     fi
     run_quiet_step "Installing Aurotrone with Bun" env PATH="$BUN_PACKAGE_PATH" \
         AUROTRONE_PACKAGE_BUN_LAUNCHER="$BUN_PATH" "$BUN_PATH" add -g --trust \
         "$(resolve_package_install_spec aurotrone "$AUROTRONE_VERSION")"
 
 
-    if [[ -L "$AUROTRONE_BIN" ]] || ! grep -Fxq "#o-bun=$BUN_PATH" "$AUROTRONE_BIN"; then
+    if [[ -L "$AUROTRONE_BIN" ]] || ! grep -Fxq "#aurotrone-bun=$BUN_PATH" "$AUROTRONE_BIN"; then
         ui_error "Bun did not generate the expected launcher. Rerun with the matching fork and trusted package lifecycle scripts."
         return 1
     fi
-    package_root="$(sed -n 's/^#o-entry=\(.*\)\/o.mjs$/\1/p' "$AUROTRONE_BIN")"
-    installed_pin="$package_root/scripts/lib/o-bun.json"
+    package_root="$(sed -n 's/^#aurotrone-entry=\(.*\)\/aurotrone.mjs$/\1/p' "$AUROTRONE_BIN")"
+    installed_pin="$package_root/scripts/lib/aurotrone-bun.json"
     if [[ -f "$installed_pin" ]]; then
         if [[ "$custom_spec" == true ]]; then
             read_bun_pin "$installed_pin"
@@ -4702,18 +4702,18 @@ install_with_bun() {
             return 1
         fi
     elif [[ "$custom_spec" == true ]]; then
-        ui_error "Custom package lacks scripts/lib/o-bun.json. Include its matching Bun pin before installing."
+        ui_error "Custom package lacks scripts/lib/aurotrone-bun.json. Include its matching Bun pin before installing."
         return 1
     else
         ui_info "Package predates its bundled Bun pin; verified against the v${resolved} tag pin."
     fi
     local output
     output="$("$AUROTRONE_BIN" --version)"
-    if [[ "$custom_spec" != true && "$(extract_o_semver "$output")" != "$resolved" ]]; then
+    if [[ "$custom_spec" != true && "$(extract_aurotrone_semver "$output")" != "$resolved" ]]; then
         ui_error "Installed launcher returned an unexpected version: ${output}. Rerun the installer."
         return 1
     fi
-    commit_o_bin_backup || return 1
+    commit_aurotrone_bin_backup || return 1
     prepend_path_dir "$bin_dir"
     local escaped_bin="$bin_dir"
     escaped_bin="${escaped_bin//\\/\\\\}"
@@ -4760,7 +4760,7 @@ install_with_bun() {
                     report_unmanaged_gateway_service
                     mode=skipped
                 else
-                    ui_warn "Could not refresh the saved Gateway. Check it with: $(o_command_for_user "$AUROTRONE_BIN") gateway status --deep"
+                    ui_warn "Could not refresh the saved Gateway. Check it with: $(aurotrone_command_for_user "$AUROTRONE_BIN") gateway status --deep"
                     [[ "$mode" != resume ]] || return 1
                 fi
             fi
@@ -4790,9 +4790,9 @@ install_with_bun() {
     elif [[ "$mode" == unknown ]]; then
         ui_warn "Could not check whether the Gateway was running; leaving it unchanged"
         [[ "$gateway_before_install" != running ]] || return 1
-    elif [[ "$NO_ONBOARD" != 1 ]] && ! has_o_config; then
+    elif [[ "$NO_ONBOARD" != 1 ]] && ! has_aurotrone_config; then
         if [[ "$mode" != unloaded ]]; then
-            ui_info "Run: $(o_command_for_user "$AUROTRONE_BIN") onboard --skip-daemon"
+            ui_info "Run: $(aurotrone_command_for_user "$AUROTRONE_BIN") onboard --skip-daemon"
         elif is_promptable; then
             "$AUROTRONE_BIN" onboard --install-daemon --daemon-runtime bun <"$(controlling_tty_path)"
 
@@ -4806,7 +4806,7 @@ install_with_bun() {
         report_unmanaged_gateway_service
     fi
     ui_success "Aurotrone installed with Bun: ${output}"
-    [[ "$VERIFY_INSTALL" != 1 ]] || verify_installation "$([[ "$mode" == resume ]] || has_o_config && echo true || echo false)" "$mode" "$verify_package_root"
+    [[ "$VERIFY_INSTALL" != 1 ]] || verify_installation "$([[ "$mode" == resume ]] || has_aurotrone_config && echo true || echo false)" "$mode" "$verify_package_root"
 }
 
 
@@ -4839,7 +4839,7 @@ main() {
     fi
 
     local detected_checkout=""
-    detected_checkout="$(detect_o_checkout "$PWD" || true)"
+    detected_checkout="$(detect_aurotrone_checkout "$PWD" || true)"
 
     if [[ -z "$INSTALL_METHOD" && -n "$detected_checkout" ]]; then
         if ! is_promptable; then
@@ -4880,7 +4880,7 @@ main() {
 
 
     local is_upgrade=false gateway_status_before="" gateway_install_root="" gateway_before_install="" verify_mode=""
-    if check_existing_o; then
+    if check_existing_aurotrone; then
         is_upgrade=true
         VERIFY_INSTALL=1
     fi
@@ -4902,7 +4902,7 @@ main() {
         if [[ -z "$GIT_DIR_EXPLICIT" && -n "$detected_checkout" ]]; then
             final_git_dir="$detected_checkout"
         fi
-        install_o_from_git "$final_git_dir"
+        install_aurotrone_from_git "$final_git_dir"
         if npm list -g aurotrone &>/dev/null; then
             retire_npm_owner_after_git_install || return $?
         fi
@@ -4917,16 +4917,16 @@ main() {
 
 
         prepare_git_wrapper_backup_for_npm || return $?
-        install_o
+        install_aurotrone
         local npm_candidate=""
-        npm_candidate="$(resolve_installed_o_bin || true)"
+        npm_candidate="$(resolve_installed_aurotrone_bin || true)"
         if [[ -z "$npm_candidate" ]] || ! "$npm_candidate" --version >/dev/null 2>&1; then
             ui_error "npm replacement failed verification"
-            restore_o_bin_backup || ui_error "Could not restore the previous aurotrone command"
+            restore_aurotrone_bin_backup || ui_error "Could not restore the previous aurotrone command"
             return 1
         fi
-        if ! commit_o_bin_backup; then
-            restore_o_bin_backup || ui_error "Could not restore the previous aurotrone command"
+        if ! commit_aurotrone_bin_backup; then
+            restore_aurotrone_bin_backup || ui_error "Could not restore the previous aurotrone command"
             return 1
         fi
         ui_success "Aurotrone installed"
@@ -4942,8 +4942,8 @@ main() {
     configure_install_stage_total
     ui_stage "Finalizing setup"
 
-    AUROTRONE_BIN="$(resolve_installed_o_bin || true)"
-    warn_duplicate_o_global_installs || true
+    AUROTRONE_BIN="$(resolve_installed_aurotrone_bin || true)"
+    warn_duplicate_aurotrone_global_installs || true
 
     if [[ "$gateway_before_install" == running-release || "$gateway_before_install" == verify-release ]]; then
         ui_success "The Gateway is running the requested Git revision"
@@ -4954,7 +4954,7 @@ main() {
     local config_present=false defer_success=false
     if [[ "$verify_mode" == stopped ]]; then
         config_present=true
-    elif has_o_config; then
+    elif has_aurotrone_config; then
         config_present=true
         refresh_gateway_service_if_loaded || return $?
     fi
@@ -4969,11 +4969,11 @@ main() {
         if has_controlling_tty || [[ "$NO_ONBOARD" == "1" || "$NO_PROMPT" == "1" ]]; then
             local auro="${AUROTRONE_BIN:-}"
             if [[ -z "$auro" ]]; then
-                auro="$(resolve_installed_o_bin || true)"
+                auro="$(resolve_installed_aurotrone_bin || true)"
             fi
             if [[ -z "$auro" ]]; then
                 ui_info "Skipping doctor (aurotrone not on PATH yet)"
-                warn_o_not_found
+                warn_aurotrone_not_found
                 return 0
             fi
             local -a doctor_args=("--fix")
@@ -5001,7 +5001,7 @@ main() {
             AUROTRONE_UPDATE_IN_PROGRESS=1 AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=1 run_doctor || return $?
             should_open_dashboard=true
             local user_auro
-            user_auro="$(o_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
             ui_info "No TTY; run ${user_auro} plugins update --all manually"
         fi
     elif [[ "$verify_mode" != stopped && "$config_present" == "true" ]]; then
@@ -5014,7 +5014,7 @@ main() {
     if [[ "$config_present" == "true" && "$verify_mode" != stopped && "$verify_mode" != verify ]]; then
         local auro="${AUROTRONE_BIN:-}"
         if [[ -z "$auro" ]]; then
-            auro="$(resolve_installed_o_bin || true)"
+            auro="$(resolve_installed_aurotrone_bin || true)"
         fi
         local mode=unknown
         if [[ -n "$auro" ]]; then
@@ -5034,7 +5034,7 @@ main() {
             resume_macos_gateway "$auro" loaded || return 1
         elif [[ "$mode" == restart ]]; then
             local user_auro
-            user_auro="$(o_command_for_user "$auro")"
+            user_auro="$(aurotrone_command_for_user "$auro")"
             ui_info "Gateway daemon detected; restarting"
             if AUROTRONE_UPDATE_IN_PROGRESS=1 "$auro" daemon restart < /dev/null >/dev/null 2>&1; then
                 ui_success "Gateway restarted"
@@ -5047,7 +5047,7 @@ main() {
     if [[ "$defer_success" == "true" ]] && ! verify_installation "$config_present" "$verify_mode"; then
         if [[ "$config_present" != "true" && "$NO_ONBOARD" != "1" ]] && ! is_promptable; then
             local user_auro
-            user_auro="$(o_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
             ui_info "No TTY; run ${user_auro} onboard to finish setup"
         fi
         return 1
@@ -5063,7 +5063,7 @@ finish_install() {
     if [[ "$INSTALL_METHOD" == "npm" ]]; then
         shell_bin="$(npm_global_bin_dir || true)"
         shell_bin_label="npm global bin dir"
-    elif [[ -x "$HOME/.local/bin/o" ]]; then
+    elif [[ -x "$HOME/.local/bin/aurotrone" ]]; then
         shell_bin="$HOME/.local/bin"
         shell_bin_label="user-local bin dir (~/.local/bin)"
     fi
@@ -5073,7 +5073,7 @@ finish_install() {
     fi
 
     local installed_version="" staged_version=""
-    installed_version="$(resolve_o_version)"
+    installed_version="$(resolve_aurotrone_version)"
     if [[ "${verify_mode:-}" == stopped && -n "$NPM_GATEWAY_RELEASE" ]]; then
         staged_version="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).version)' "$NPM_GATEWAY_RELEASE")"
         installed_version="$staged_version"
@@ -5116,18 +5116,18 @@ finish_install() {
 
     if [[ "$INSTALL_METHOD" == "git" && -n "$final_git_dir" ]]; then
         local user_auro
-        user_auro="$(o_command_for_user "${AUROTRONE_BIN:-}")"
+        user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
         ui_section "Source install details"
         ui_kv "Checkout" "$final_git_dir"
-        ui_kv "Wrapper" "$HOME/.local/bin/o"
+        ui_kv "Wrapper" "$HOME/.local/bin/aurotrone"
         ui_kv "Update command" "${user_auro} update"
-        ui_kv "Switch to npm" "curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method npm"
+        ui_kv "Switch to npm" "curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method npm"
     fi
 
     if [[ "$config_present" != "true" ]]; then
         if [[ "$NO_ONBOARD" == "1" ]]; then
             local user_auro
-            user_auro="$(o_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
             ui_info "Skipping onboard (requested); run ${user_auro} onboard later"
         else
             ui_info "Starting setup"
@@ -5135,18 +5135,18 @@ finish_install() {
             if is_promptable; then
                 local auro="${AUROTRONE_BIN:-}"
                 if [[ -z "$auro" ]]; then
-                    auro="$(resolve_installed_o_bin || true)"
+                    auro="$(resolve_installed_aurotrone_bin || true)"
                 fi
                 if [[ -z "$auro" ]]; then
                     ui_info "Skipping onboarding (aurotrone not on PATH yet)"
-                    warn_o_not_found
+                    warn_aurotrone_not_found
                     return 0
                 fi
                 exec <"$(controlling_tty_path)"
                 exec "$auro" onboard
             fi
             local user_auro
-            user_auro="$(o_command_for_user "${AUROTRONE_BIN:-}")"
+            user_auro="$(aurotrone_command_for_user "${AUROTRONE_BIN:-}")"
             ui_info "No TTY; run ${user_auro} onboard to finish setup"
         fi
     fi

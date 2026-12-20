@@ -25,7 +25,7 @@ import uuid
 from urllib.parse import urlsplit, urlunsplit
 
 IMAGE = "node:24.24.0-trixie@sha256:a9ccfa0a937cdfbe4d6ffe4ed62802b88bdb2fcaf3d4ab7ac300e6d3f006c70d"
-LABEL = "org.o.native-candidate"
+LABEL = "org.aurotrone.native-candidate"
 DOCKER = shutil.which("docker") or "/usr/bin/docker"
 ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "C.UTF-8"}
 SPECIAL = ("0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
@@ -438,7 +438,7 @@ def runtime(args):
         exec_args = ["exec"]
         for key, value in env.items():
             exec_args += ["--env", key + "=" + value]
-        return stream(*exec_args, container, "node", "/candidate/source/o.mjs", *cli)
+        return stream(*exec_args, container, "node", "/candidate/source/aurotrone.mjs", *cli)
     finally:
         if owner:
             remove_container(container, data["owner"])

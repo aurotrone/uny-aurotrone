@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { readPositiveIntegerParam, readStringParam } from "o/plugin-sdk/param-readers";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { readPositiveIntegerParam, readStringParam } from "aurotrone/plugin-sdk/param-readers";
 import type {
   AnyAgentTool,
-  OPluginApi,
-  OPluginToolContext,
+  AurotronePluginApi,
+  AurotronePluginToolContext,
   WorkerMachineOption,
-} from "o/plugin-sdk/plugin-entry";
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 
 type CrabboxEnvironment = {
   id: string;
@@ -118,8 +118,8 @@ const CRABBOX_TOOL_PARAMETERS = {
 } as const;
 
 type CrabboxToolOptions = {
-  context: OPluginToolContext;
-  gateway: OPluginApi["runtime"]["gateway"];
+  context: AurotronePluginToolContext;
+  gateway: AurotronePluginApi["runtime"]["gateway"];
 };
 
 function operationId(

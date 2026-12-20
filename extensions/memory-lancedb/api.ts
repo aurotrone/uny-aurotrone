@@ -1,14 +1,14 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { resolveMemoryDbPath, resolveStorageOptions } from "./config.js";
 import { isRecallableMemoryText } from "./memory-policy.js";
 import { readMemoryTable } from "./memory-stats.js";
 
 export async function readMemoryImportPage(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   stateDir: string;
   resolvePath: (input: string) => string;
   agentId: string;
@@ -17,7 +17,7 @@ export async function readMemoryImportPage(params: {
 }) {
   const pluginConfig = asOptionalRecord(params.config.plugins?.entries?.["memory-lancedb"]?.config);
   const directory = await mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-memory-read-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-memory-read-"),
   );
   try {
     const result = await readMemoryTable(

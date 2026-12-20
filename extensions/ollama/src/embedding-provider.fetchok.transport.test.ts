@@ -1,8 +1,8 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { buffer as consumeBuffer } from "node:stream/consumers";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listenOnLoopback,

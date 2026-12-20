@@ -33,5 +33,5 @@ by `find` preserve the quoted index spelling.
 This is a file-editing interface; it does not replace higher-level configuration
 or memory management.
 
-See the [OC Path guide](https://docs.o.ai/plugins/oc-path) for addressing
+See the [OC Path guide](https://docs.aurotrone.ai/plugins/oc-path) for addressing
 syntax and worked examples.

@@ -22,11 +22,11 @@
   min-height: 0;
   overflow: hidden;
 
-  & > o-board-view[data-initial-loading] {
+  & > aurotrone-board-view[data-initial-loading] {
     overflow: hidden;
   }
 
-  & > o-board-view:defined + o-panel-loading-skeleton {
+  & > aurotrone-board-view:defined + aurotrone-panel-loading-skeleton {
     display: none;
   }
 }
@@ -82,7 +82,7 @@
 
 .board-session-surface:has(
     > :where(.board-session-surface__board)
-      > :where(o-board-view)
+      > :where(aurotrone-board-view)
       > :where(.board-view)
       > .board-tabs
   )

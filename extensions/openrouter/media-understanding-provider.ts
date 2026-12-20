@@ -1,12 +1,12 @@
 import path from "node:path";
-import { normalizeMimeType } from "o/plugin-sdk/media-mime";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
+import { normalizeMimeType } from "aurotrone/plugin-sdk/media-mime";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
 import {
   postJsonResponse,
   requireTranscriptionText,
   resolveProviderHttpRequestConfig,
-} from "o/plugin-sdk/provider-http";
-import { asFiniteNumber } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { asFiniteNumber } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OPENROUTER_BASE_URL } from "./provider-catalog.js";
 
 const DEFAULT_OPENROUTER_AUDIO_TRANSCRIPTION_MODEL = "openai/whisper-large-v3-turbo";

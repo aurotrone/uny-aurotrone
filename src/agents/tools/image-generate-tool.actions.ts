@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ImageGenerationProvider } from "../../image-generation/provider-types.js";
 import type { AuthProfileStore } from "../auth-profiles/types.js";
 import {
@@ -107,7 +107,7 @@ function summarizeImageGenerationCapabilities(provider: ImageGenerationProvider)
 }
 
 export async function createImageGenerateListActionResult(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providers: ImageGenerationProvider[];
   workspaceDir?: string;
   agentDir?: string;

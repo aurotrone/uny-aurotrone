@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { captureEnv } from "o/plugin-sdk/test-env";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { captureEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, vi } from "vitest";
 import { createSessionCatalogContinuationStore } from "../../test-support/session-catalog-continuation.test-support.js";
 import { registerPiSessionCatalog } from "./pi-session-catalog-plugin.js";
 
-type RegisteredSessionCatalogProvider = Parameters<OPluginApi["registerSessionCatalog"]>[0];
-type NodeCommand = Parameters<OPluginApi["registerNodeHostCommand"]>[0];
+type RegisteredSessionCatalogProvider = Parameters<AurotronePluginApi["registerSessionCatalog"]>[0];
+type NodeCommand = Parameters<AurotronePluginApi["registerNodeHostCommand"]>[0];
 export type TestSessionCatalogProvider = RegisteredSessionCatalogProvider;
 
 export const piSessionHeader = (overrides: Record<string, unknown> = {}) => ({
@@ -57,14 +57,14 @@ export function usePiFixtures() {
 
 export function capturePiCatalog(
   runtime: {
-    config?: Pick<OPluginApi["runtime"]["config"], "current">;
-    nodes: Partial<OPluginApi["runtime"]["nodes"]>;
-    agent?: { session: Partial<OPluginApi["runtime"]["agent"]["session"]> };
+    config?: Pick<AurotronePluginApi["runtime"]["config"], "current">;
+    nodes: Partial<AurotronePluginApi["runtime"]["nodes"]>;
+    agent?: { session: Partial<AurotronePluginApi["runtime"]["agent"]["session"]> };
   } = {
     config: { current: () => ({}) },
     nodes: { list: vi.fn().mockResolvedValue({ nodes: [] }) },
   },
-  context: Partial<Pick<OPluginApi, "id" | "config">> = {},
+  context: Partial<Pick<AurotronePluginApi, "id" | "config">> = {},
 ) {
   let provider: TestSessionCatalogProvider | undefined;
   const commands: NodeCommand[] = [];
@@ -77,7 +77,7 @@ export function capturePiCatalog(
     },
     registerNodeHostCommand: (command: NodeCommand) => commands.push(command),
     registerNodeInvokePolicy: vi.fn(),
-  } as unknown as OPluginApi);
+  } as unknown as AurotronePluginApi);
   return { provider: provider!, commands };
 }
 
@@ -107,7 +107,7 @@ export async function createPiStoreFixture(
   acpResolvable = false,
 ): Promise<string> {
   const root = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-pi-catalog-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-pi-catalog-"),
   );
   temporaryDirectories.push(root);
   const directory = acpResolvable ? path.join(root, "sessions", "project") : root;
@@ -167,7 +167,7 @@ async function installFakePiFixture(
   originalPath: string | undefined,
 ): Promise<string> {
   const directory = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-pi-cli-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-pi-cli-"),
   );
   temporaryDirectories.push(directory);
   const bareExecutable = path.join(directory, "pi");

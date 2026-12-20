@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createOCodingTools, type AnyAgentTool } from "o/plugin-sdk/agent-harness";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
+import { createAurotroneCodingTools, type AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, test } from "vitest";
 import { MxcFsBridge } from "../src/fs-bridge.js";
 
@@ -39,8 +39,8 @@ async function denyMutations(run: RunTool, file: string, oldText: string, error:
 
 test.each([true, false])("native tool paths (workspaceOnly=%s)", async (workspaceOnly) => {
   await using workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-mxc-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-mxc-",
   });
   const root = await fs.realpath(workspace.dir);
   const workspaceDir = path.join(root, "sandbox");
@@ -64,7 +64,7 @@ test.each([true, false])("native tool paths (workspaceOnly=%s)", async (workspac
     });
     const bridge = new MxcFsBridge(sandbox);
     sandbox.fsBridge = bridge;
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       sandbox,
       workspaceDir,
       cwd: workspaceDir,
@@ -73,7 +73,7 @@ test.each([true, false])("native tool paths (workspaceOnly=%s)", async (workspac
         includeBaseCodingTools: true,
         includeShellTools: true,
         includeChannelTools: false,
-        includeOTools: false,
+        includeAurotroneTools: false,
         includePluginTools: false,
       },
       config: {

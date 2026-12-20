@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { patchSessionEntryWithKey, type SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasOperatorToolGatewayAuthority } from "../../gateway/operator-invocation-authority.js";
 import { withSessionStatusModelPatchOrigin } from "../../gateway/session-model-patch-origin.js";
 import { triggerSessionPatchHook } from "../../gateway/session-patch-hooks.js";
@@ -27,7 +27,7 @@ import type { AgentToolGatewayRequestCaller } from "./in-process-gateway.js";
 import type { ResolvedStatusSessionEntry as ResolvedStatusSession } from "./session-status-session-resolve.js";
 
 export async function patchSessionStatusModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;

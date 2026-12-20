@@ -74,7 +74,7 @@ suite.define(() => {
           },
         },
       });
-      const toast = page.locator('o-toast-host [role="alert"]').filter({
+      const toast = page.locator('aurotrone-toast-host [role="alert"]').filter({
         hasText: "Couldn’t change this session’s execution permissions.",
       });
       await toast.waitFor();
@@ -124,12 +124,12 @@ suite.define(() => {
           await page.getByRole("button", { name: "Start session", exact: true }).click();
           const params = createParams(await gateway.waitForRequest("sessions.create"));
           await expect
-            .poll(() => page.locator("o-chat-page").count(), { timeout: 5_000 })
+            .poll(() => page.locator("aurotrone-chat-page").count(), { timeout: 5_000 })
             .toBe(1);
           await expect
             .poll(() => page.locator(".chat-thread").textContent())
             .toContain("start the synthetic thread");
-          expect(await page.locator("o-chat-pane").count()).toBe(0);
+          expect(await page.locator("aurotrone-chat-pane").count()).toBe(0);
           await captureUiProof(suite, page, `instant-${incognito}-pending-chrome.png`);
           const chrome = incognito ? ".chat-pane__header" : ".agent-chat__header--mobile";
           expect(await page.locator(chrome).isVisible()).toBe(true);
@@ -186,7 +186,7 @@ suite.define(() => {
           expect(params.incognito === true).toBe(incognito);
           const savedSettings = await page.evaluate(() =>
             Object.keys(localStorage)
-              .filter((key) => key.startsWith("o.control.settings.v1"))
+              .filter((key) => key.startsWith("aurotrone.control.settings.v1"))
               .map((key) => localStorage.getItem(key)),
           );
           expect(savedSettings.join("\n")).not.toContain(String(params.key));
@@ -214,7 +214,7 @@ suite.define(() => {
           await waitForCommittedChatRoute(page);
           expect(new URL(page.url()).pathname).toBe(controlUiSessionPath(confirmedKey));
           await gateway.waitForRequest("mcp.app.discover", { match: { sessionKey: confirmedKey } });
-          await expect.poll(() => page.locator("o-chat-pane").count()).toBe(1);
+          await expect.poll(() => page.locator("aurotrone-chat-pane").count()).toBe(1);
           await expect
             .poll(() => getInitialHistoryRequests(gateway))
             .toEqual(
@@ -380,7 +380,7 @@ suite.define(() => {
         await page.getByRole("button", { name: "Start session", exact: true }).click();
         const first = createParams(await gateway.waitForRequest("sessions.create"));
         expect(first.agentId).toBe(requestedAgent);
-        await expect.poll(() => page.locator("o-chat-page").count()).toBe(1);
+        await expect.poll(() => page.locator("aurotrone-chat-page").count()).toBe(1);
         const followUpComposer = page.locator(
           ".agent-chat__composer-combobox:visible textarea:not(.new-session-page__message)",
         );
@@ -396,7 +396,7 @@ suite.define(() => {
         });
         await expect.poll(() => composer.inputValue()).toBe("  preserve my full draft  ");
         await expect
-          .poll(() => page.locator("o-new-session-page").textContent())
+          .poll(() => page.locator("aurotrone-new-session-page").textContent())
           .toContain("Synthetic admission refused");
         expect(page.url()).toBe(originalUrl);
         expect(await page.evaluate(() => history.length)).toBe(historyLength);
@@ -480,7 +480,7 @@ suite.define(() => {
         }
         await page.getByRole("button", { name: "Start session", exact: true }).click();
         const first = createParams(await gateway.waitForRequest("sessions.create"));
-        await expect.poll(() => page.locator("o-chat-page").count()).toBe(1);
+        await expect.poll(() => page.locator("aurotrone-chat-page").count()).toBe(1);
         if (readiness) {
           await gateway.resolveDeferred("sessions.create", { key: first.key });
           await page.waitForFunction(
@@ -495,7 +495,7 @@ suite.define(() => {
           pathname: "/new",
           search: "?agent=main",
         });
-        await page.locator("o-new-session-page").evaluate(async (element) => {
+        await page.locator("aurotrone-new-session-page").evaluate(async (element) => {
           // SAFETY: This registered Solid bridge exposes its mount completion promise.
           await (element as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
         });
@@ -544,7 +544,7 @@ suite.define(() => {
       await gateway.deferNext("sessions.create");
       await page.getByRole("button", { name: "Start session", exact: true }).click();
       const first = createParams(await gateway.waitForRequest("sessions.create"));
-      await expect.poll(() => page.locator("o-chat-page").count()).toBe(1);
+      await expect.poll(() => page.locator("aurotrone-chat-page").count()).toBe(1);
       const followUpComposer = page.locator(
         ".agent-chat__composer-combobox:visible textarea:not(.new-session-page__message)",
       );
@@ -555,10 +555,10 @@ suite.define(() => {
       await gateway.setOnline(false);
       await captureUiProof(suite, page, "submitted-prompt-during-reconnect.png");
       await expect
-        .poll(() => page.locator("o-pending-session-create").textContent())
+        .poll(() => page.locator("aurotrone-pending-session-create").textContent())
         .toContain("resume exactly once");
       await expect
-        .poll(() => page.locator("o-pending-session-create").textContent())
+        .poll(() => page.locator("aurotrone-pending-session-create").textContent())
         .toContain("Reconnecting");
       await gateway.deferNext("sessions.create");
       await gateway.setOnline(true);
@@ -599,7 +599,7 @@ suite.define(() => {
         await gateway.deferNext("sessions.create");
         await page.getByRole("button", { name: "Start session", exact: true }).click();
         await gateway.waitForRequest("sessions.create");
-        await expect.poll(() => page.locator("o-chat-page").count()).toBe(1);
+        await expect.poll(() => page.locator("aurotrone-chat-page").count()).toBe(1);
         const followUpComposer = page.locator(
           ".agent-chat__composer-combobox:visible textarea:not(.new-session-page__message)",
         );
@@ -629,7 +629,7 @@ suite.define(() => {
           }
           await gateway.setOnline(false);
           if (change === "principal") {
-            expect(await page.locator("o-new-session-page").count()).toBe(0);
+            expect(await page.locator("aurotrone-new-session-page").count()).toBe(0);
           }
           await gateway.setOnline(true);
         }
@@ -655,14 +655,14 @@ suite.define(() => {
             expect(await page.locator("textarea:visible").count()).toBe(1);
           }
         } else {
-          await expect.poll(() => page.locator("o-new-session-page").count()).toBe(1);
+          await expect.poll(() => page.locator("aurotrone-new-session-page").count()).toBe(1);
           await expect.poll(() => composer.inputValue()).toBe("");
-          expect(await page.locator("o-new-session-page").textContent()).not.toContain(
+          expect(await page.locator("aurotrone-new-session-page").textContent()).not.toContain(
             message,
           );
         }
         if (change !== "boot") {
-          expect(await page.locator("o-new-session-page").textContent()).not.toContain(
+          expect(await page.locator("aurotrone-new-session-page").textContent()).not.toContain(
             "private staged follow-up",
           );
           expect(
@@ -722,7 +722,7 @@ suite.define(() => {
         const sessionKey = String(params.key);
         expect(sessionKeys.has(sessionKey)).toBe(false);
         sessionKeys.add(sessionKey);
-        await expect.poll(() => page.locator("o-chat-page").count()).toBe(1);
+        await expect.poll(() => page.locator("aurotrone-chat-page").count()).toBe(1);
         if (storageFailure) {
           await page.evaluate(() => {
             window.instantThreadBlockedWrites = 0;
@@ -797,7 +797,7 @@ suite.define(() => {
         await page.getByRole("button", { name: "Start session", exact: true }).click();
         const params = createParams(await gateway.waitForRequest("sessions.create"));
         if (stage === "committed") {
-          await expect.poll(() => page.locator("o-chat-page").count()).toBe(1);
+          await expect.poll(() => page.locator("aurotrone-chat-page").count()).toBe(1);
           await evaluateControlUiContext(page, (context) => {
             const original = context.navigateAndWait;
             Object.defineProperty(context, "navigateAndWait", {
@@ -815,7 +815,7 @@ suite.define(() => {
         await gateway.resolveDeferred("sessions.create", { key: params.key });
         if (stage === "committed") {
           await expect
-            .poll(() => page.locator("o-new-session-page").textContent())
+            .poll(() => page.locator("aurotrone-new-session-page").textContent())
             .toContain("Synthetic committed route failed");
           await captureUiProof(suite, page, "submitted-prompt-after-navigation-failure.png");
           await expect
@@ -857,7 +857,7 @@ suite.define(() => {
       await gateway.deferNext("sessions.create");
       await page.getByRole("button", { name: "Start session", exact: true }).click();
       await gateway.waitForRequest("sessions.create");
-      expect(await page.locator("o-chat-page").count()).toBe(0);
+      expect(await page.locator("aurotrone-chat-page").count()).toBe(0);
       await gateway.resolveDeferred("sessions.create", {
         key: "agent:main:dashboard:legacy-scope",
       });

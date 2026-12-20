@@ -7,12 +7,12 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { installSessionPlacementAdmissionProvider, withSessionPlacementTurnAdmission } from ${source("agents/session-placement-admission.ts")};
 import { setRuntimeConfigSnapshot } from ${source("config/runtime-snapshot.ts")};
-import { openOStateDatabase } from ${source("state/o-state-db.ts")};
+import { openAurotroneStateDatabase } from ${source("state/aurotrone-state-db.ts")};
 import { createWorkerSessionPlacementStore } from ${source("gateway/worker-environments/placement-store.ts")};
 import { createLauncher } from ${source("gateway/worker-environments/worker-turn-launcher-flow.test-support.ts")};
 setRuntimeConfigSnapshot({});
 const key = Symbol.for("fixture.placementGateway");
-const placements = createWorkerSessionPlacementStore({ database: openOStateDatabase({
+const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase({
   path: path.join(import.meta.dirname, path.basename(import.meta.filename) + ".sqlite"),
 }) });
 const install = () => installSessionPlacementAdmissionProvider(createLauncher({ placements }));

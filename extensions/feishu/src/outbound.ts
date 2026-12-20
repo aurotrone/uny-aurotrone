@@ -1,28 +1,28 @@
 import path from "node:path";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   createReplyToFanout,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   attachChannelToResult,
   createAttachedChannelResultAdapter,
-} from "o/plugin-sdk/channel-send-result";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { resolveChunkMode, resolveTextChunkLimit } from "o/plugin-sdk/reply-chunking";
+} from "aurotrone/plugin-sdk/channel-send-result";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { resolveChunkMode, resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
 import {
   getReplyPayloadTtsSupplement,
   resolvePayloadMediaUrls,
   sendPayloadMediaSequenceAndFinalize,
   sendTextMediaPayload,
-} from "o/plugin-sdk/reply-payload";
-import { statRegularFileSync } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { statRegularFileSync } from "aurotrone/plugin-sdk/security-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { convertMarkdownTables } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
 import type { ChannelOutboundAdapter } from "../runtime-api.js";
 import { resolveFeishuAccount } from "./accounts.js";
 import { sendCommentThreadReply } from "./comment-send.js";
@@ -69,7 +69,7 @@ import {
   type CardHeaderConfig,
 } from "./send.js";
 
-export const FEISHU_PROPAGATE_MEDIA_UPLOAD_FAILURE_MARKER = "__oPropagateMediaUploadFailure";
+export const FEISHU_PROPAGATE_MEDIA_UPLOAD_FAILURE_MARKER = "__aurotronePropagateMediaUploadFailure";
 const FEISHU_TEXT_CHUNK_LIMIT = 4000;
 
 export function normalizePossibleLocalImagePath(text: string | undefined): string | null {

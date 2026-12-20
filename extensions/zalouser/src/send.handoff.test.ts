@@ -1,4 +1,4 @@
-import { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
+import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForEffectPreparation } from "../../test-support/effect-preparation.test-support.js";
 import {
@@ -17,7 +17,7 @@ const effectGate = await vi.hoisted(async () =>
   ).createEffectPreparationGate(),
 );
 // mock-isolation: Share the export-preserving factory, but keep the preparation gate suite-local.
-vi.mock("o/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
 
 vi.mock("./session-state.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./session-state.js")>()),
@@ -27,7 +27,7 @@ vi.mock("./session-state.js", async (importOriginal) => ({
   saveStoredZaloCredentials: vi.fn(async () => {}),
 }));
 
-vi.mock("o/plugin-sdk/outbound-media", () => ({
+vi.mock("aurotrone/plugin-sdk/outbound-media", () => ({
   loadOutboundMediaFromUrl: vi.fn(),
 }));
 

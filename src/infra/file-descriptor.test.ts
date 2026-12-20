@@ -19,7 +19,7 @@ const bytes = Buffer.concat([Buffer.alloc(1024 * 1024, 0x61), Buffer.from("tail"
 const expectedHash = createHash("sha256").update(bytes).digest("hex");
 
 beforeEach(() => {
-  directory = tempDirs.make("o-file-descriptor-");
+  directory = tempDirs.make("aurotrone-file-descriptor-");
 });
 afterEach(() => vi.restoreAllMocks());
 

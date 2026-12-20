@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { updateAuthProfileStoreWithLock } from "../../agents/auth-profiles/store-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const PROBE_PROOF_MODEL = "gpt-probe-fixture";
 
@@ -16,7 +16,7 @@ export function createProbeProofConfig(params: {
   workspaceDir: string;
   sessionStorePath: string;
   endpoint: string;
-}): OConfig {
+}): AurotroneConfig {
   const model = PROBE_PROOF_MODEL;
   return {
     session: { store: params.sessionStorePath },

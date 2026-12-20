@@ -1,6 +1,6 @@
 import { normalizeControlUiBasePath } from "./control-ui-shared.js";
 
-export const CONTROL_UI_BUILD_ID_ATTRIBUTE = "data-o-control-ui-build-id";
+export const CONTROL_UI_BUILD_ID_ATTRIBUTE = "data-aurotrone-control-ui-build-id";
 
 export function controlUiPublicAssetVersion(buildId: string): string {
   return buildId.slice(-64);

@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { resolveNonEnvSecretRefApiKeyMarker } from "../secrets/provider-credential-values.js";
 import { appendConfigPathSegment } from "../shared/dot-path.js";
@@ -13,10 +13,10 @@ import {
 } from "./model-auth-markers.js";
 import { resolveAwsSdkEnvVarName } from "./model-auth-runtime-shared.js";
 
-type ModelsConfig = NonNullable<OConfig["models"]>;
+type ModelsConfig = NonNullable<AurotroneConfig["models"]>;
 export type ProviderConfig = NonNullable<ModelsConfig["providers"]>[string];
 
-export type SecretDefaults = NonNullable<NonNullable<OConfig["secrets"]>["defaults"]>;
+export type SecretDefaults = NonNullable<NonNullable<AurotroneConfig["secrets"]>["defaults"]>;
 
 type ProfileApiKeyResolution = {
   apiKey: string;
@@ -77,7 +77,7 @@ function resolveEnvAuthEvidenceApiKeyMarker(
 export function normalizeHeaderValues(params: {
   headers: ProviderConfig["headers"] | undefined;
   secretDefaults: SecretDefaults | undefined;
-  source?: { config: OConfig; providerKey: string };
+  source?: { config: AurotroneConfig; providerKey: string };
 }): { headers: ProviderConfig["headers"] | undefined; mutated: boolean } {
   const { headers } = params;
   if (!headers) {

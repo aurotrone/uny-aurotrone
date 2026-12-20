@@ -45,7 +45,7 @@ function makeParams(overrides: FixtureOptions = {}): Params {
         runId: "run:prompt-failure-test",
       } as Params["runInput"]["runParams"],
       globalLane: "test",
-      agentDir: "/tmp/o-prompt-failure-test",
+      agentDir: "/tmp/aurotrone-prompt-failure-test",
       suspendForFailure: vi.fn(),
       startedAtMs: 0,
       fallbackConfigured: overrides.fallbackConfigured ?? true,
@@ -269,7 +269,7 @@ describe("handleEmbeddedPromptFailure", () => {
 
   it("records local profile absence without an HTTP status in the fallback trace", async () => {
     const code = "selected_auth_profile_unavailable";
-    const message = 'Selected auth profile "openai:work" was not found in O.';
+    const message = 'Selected auth profile "openai:work" was not found in Aurotrone.';
     const params = makeParams({
       promptError: Object.assign(new Error(message), { code }),
       failover: {

@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatControlUiGitHubPreviewError } from "./github-api.js";
 import type { ControlUiGitHubPreviewIdentity } from "./preview-contract.js";
@@ -45,7 +45,7 @@ const delay = (ms: number) =>
 function fixtureResponse(url: string, overrides = {}, commits = coauthorTrailers(["Ada", 20])) {
   return url.includes("avatars.githubusercontent.com")
     ? pngResponse()
-    : url.endsWith("/repos/o/o")
+    : url.endsWith("/repos/aurotrone/aurotrone")
       ? publicRepository()
       : url.includes("/commits")
         ? githubJson(commits)
@@ -89,7 +89,7 @@ it("keeps different commit revisions separate", async () => {
     repo: "aurotrone",
     sha: "abcdef0123456789",
   } as const;
-  const url = "https://api.github.com/repos/o/o/commits/abcdef0123456789?per_page=1";
+  const url = "https://api.github.com/repos/aurotrone/aurotrone/commits/abcdef0123456789?per_page=1";
   const fetchMock = responses(
     githubJson({
       sha: "abcdef0123456789abcdef0123456789abcdef01",
@@ -131,7 +131,7 @@ it("keeps different commit revisions separate", async () => {
 
 describe("loadControlUiGitHubPreview", () => {
   it.each([
-    ["repository", /\/repos\/o\/o$/],
+    ["repository", /\/repos\/aurotrone\/aurotrone$/],
     ["body", /\/pulls\/930307$/],
     ["commits", /\/commits\?/],
     ["co-author avatar", /\/u\/20\?/],
@@ -180,7 +180,7 @@ describe("loadControlUiGitHubPreview", () => {
       expect(settled).toHaveBeenCalledExactlyOnceWith(
         ["repository", "body"].includes(stage)
           ? { error: expect.objectContaining({ retryable: true }) }
-          : { preview: expect.objectContaining({ login: "aarav" }) },
+          : { preview: expect.objectContaining({ login: "aurotrone" }) },
       );
       await pending;
       const calls = fetchMock.mock.calls.length;
@@ -205,7 +205,7 @@ describe("loadControlUiGitHubPreview", () => {
         if (changed) {
           dispatchesAfterChange.push(url);
         }
-        if (url.endsWith("/repos/o/o")) {
+        if (url.endsWith("/repos/aurotrone/aurotrone")) {
           repositoryReads += 1;
         }
         if (
@@ -215,7 +215,7 @@ describe("loadControlUiGitHubPreview", () => {
         ) {
           changed = true;
           if (stage !== "final visibility check") {
-            return githubRedirect(url.replace("/o/o", "/o/renamed"));
+            return githubRedirect(url.replace("/aurotrone/aurotrone", "/aurotrone/renamed"));
           }
         }
         return fixtureResponse(url, { user: { login: "octocat" } }, []);
@@ -295,7 +295,7 @@ describe("loadControlUiGitHubPreview", () => {
               : "other",
         );
         await delay(100);
-        if (url.endsWith("/repos/o/o")) {
+        if (url.endsWith("/repos/aurotrone/aurotrone")) {
           repositoryReads += 1;
           if (repositoryReads > 1 && !isPublic) {
             return githubJson({ private: true, visibility: "private" });
@@ -379,7 +379,7 @@ describe("loadControlUiGitHubPreview", () => {
       "Co-authored-by: Someone <someone@example.com>",
     ].map((message) => ({ commit: { message } }));
     messages.push(
-      ...coauthorTrailers(["Mira", 7], ["aarav", 58493], ["Alan", 31], ["Grace", 99]),
+      ...coauthorTrailers(["Mira", 7], ["aurotrone", 58493], ["Alan", 31], ["Grace", 99]),
     );
     const fetchMock = previewFetch((url) => fixtureResponse(url, {}, messages));
 
@@ -416,7 +416,7 @@ describe("loadControlUiGitHubPreview", () => {
     async (mode) => {
       const moved = mode !== "private";
       const allowed = mode === "renamed";
-      const destination = "https://api.github.com/repos/o/renamed";
+      const destination = "https://api.github.com/repos/aurotrone/renamed";
       const privateRepo = githubJson({ private: true, visibility: "private" });
       const fetchMock = responses(
         ...(moved ? [publicRepository(), githubRedirect(destination + "/issues/70007")] : []),
@@ -441,11 +441,11 @@ describe("loadControlUiGitHubPreview", () => {
     const identity = optionalIdentity();
     const visibilityChecks: string[] = [];
     const fetchMock = previewFetch(async (url) => {
-      if (url.endsWith("/repos/o/o")) {
+      if (url.endsWith("/repos/aurotrone/aurotrone")) {
         visibilityChecks.push(url);
         return publicRepository();
       }
-      if (url.endsWith("/repos/o/secret")) {
+      if (url.endsWith("/repos/aurotrone/secret")) {
         visibilityChecks.push(url);
         return githubJson({ private: true });
       }
@@ -453,7 +453,7 @@ describe("loadControlUiGitHubPreview", () => {
         return new Response("moved", {
           status: 301,
           headers: {
-            Location: "https://api.github.com/repos/o/secret/pulls/88201/commits",
+            Location: "https://api.github.com/repos/aurotrone/secret/pulls/88201/commits",
           },
         });
       }
@@ -462,12 +462,12 @@ describe("loadControlUiGitHubPreview", () => {
 
     const preview = await loadPreview(previewTarget(88201, "pull"), identity, fetchMock);
 
-    expect(preview.login).toBe("aarav");
+    expect(preview.login).toBe("aurotrone");
     expect(preview.coAuthors).toBeUndefined();
-    expect(visibilityChecks).toContain("https://api.github.com/repos/o/secret");
+    expect(visibilityChecks).toContain("https://api.github.com/repos/aurotrone/secret");
     expect(
       fetchMock.mock.calls.filter(([input]) =>
-        requestUrl(input).startsWith("https://api.github.com/repos/o/secret/pulls"),
+        requestUrl(input).startsWith("https://api.github.com/repos/aurotrone/secret/pulls"),
       ),
     ).toHaveLength(0);
   });
@@ -580,7 +580,7 @@ describe("GitHub preview decoration cache", () => {
       if (rejectAuth && authorization) {
         return githubJson({}, 401);
       }
-      if (url.endsWith("/repos/o/o")) {
+      if (url.endsWith("/repos/aurotrone/aurotrone")) {
         return publicRepository();
       }
       itemHeaders.push(headers.get("If-None-Match"));
@@ -650,7 +650,7 @@ describe("GitHub preview decoration cache", () => {
         await vi.advanceTimersByTimeAsync(0);
         deadlines[0]!.abort(new DOMException("Timed out", "TimeoutError"));
         const expired = await older;
-        expect(expired.login).toBe("aarav");
+        expect(expired.login).toBe("aurotrone");
         expect(expired.avatarDataUrl).toBeUndefined();
         expect(deadlines[1]!.signal.aborted).toBe(false);
         expect(avatarSignal).toHaveProperty("aborted", false);

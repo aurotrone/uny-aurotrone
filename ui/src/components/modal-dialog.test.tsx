@@ -15,7 +15,7 @@ import "./modal-dialog.tsx";
 
 let container: HTMLDivElement;
 let restoreDialogPolyfill: () => void;
-type Modal = HTMLElementTagNameMap["o-modal-dialog"];
+type Modal = HTMLElementTagNameMap["aurotrone-modal-dialog"];
 const commit = (element: { updateComplete: Promise<unknown> }) => element.updateComplete;
 const dialogFor = (modal: Modal) => modal.querySelector<HTMLDialogElement>("dialog")!;
 function expectClosed(modal: Modal) {
@@ -24,7 +24,7 @@ function expectClosed(modal: Modal) {
 }
 beforeEach(() => {
   restoreDialogPolyfill = installDialogPolyfill();
-  vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
   container = document.createElement("div");
   document.body.append(container);
 });
@@ -36,7 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 function mountModal(content: string, focus?: string) {
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   modal.label = "Fixture";
   modal.innerHTML = content;
   if (focus) {
@@ -57,7 +57,7 @@ function mountFocusModal(media = false) {
 }
 
 it.each(["initial", "reopened"])("rejects disconnected %s layers", async (state) => {
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   if (state === "reopened") {
     modal.open = false;
   }
@@ -71,11 +71,11 @@ it.each(["initial", "reopened"])("rejects disconnected %s layers", async (state)
   }
   await commit(modal);
   expect(modal.open).toBe(true);
-  expect(document.AurotroneModalLayers?.has(modal)).not.toBe(true);
+  expect(document.openAuroModalLayers?.has(modal)).not.toBe(true);
   container.append(modal);
   const { dialog } = await getRenderedModalDialog(container);
   expect(dialog.open).toBe(true);
-  expect(document.AurotroneModalLayers?.has(modal)).toBe(true);
+  expect(document.openAuroModalLayers?.has(modal)).toBe(true);
 });
 
 it("occludes native tabs through nesting, closing animations, and removal", async () => {
@@ -99,7 +99,7 @@ it("occludes native tabs through nesting, closing animations, and removal", asyn
   window.addEventListener("aurotrone:native-modal-state", onModalState);
   try {
     const { modal } = await renderModal();
-    const nested = document.createElement("o-modal-dialog");
+    const nested = document.createElement("aurotrone-modal-dialog");
     modal.getOverlayContainer()!.append(nested);
     await getRenderedModalDialog(modal);
     check([true], [false, true]);
@@ -129,7 +129,7 @@ it("occludes native tabs through nesting, closing animations, and removal", asyn
 });
 
 it.each([false, true])("publishes one reentrant close with veto correction (%s)", async (veto) => {
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   modal.open = false;
   const changes: boolean[] = [];
   let closeOnOpen = true;
@@ -216,7 +216,7 @@ it.each(["hide", "remove"] as const)(
   async (action) => {
     const shell = document.createElement("div");
     shell.className = "shell";
-    const appHost = document.createElement("o-toast-host");
+    const appHost = document.createElement("aurotrone-toast-host");
     shell.append(appHost);
     document.body.append(shell);
     try {

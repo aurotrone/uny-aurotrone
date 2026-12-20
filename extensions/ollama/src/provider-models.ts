@@ -1,21 +1,21 @@
 import { createHash } from "node:crypto";
-import { createStaleWhileRevalidateCache } from "o/plugin-sdk/collection-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
-import { LiveModelCatalogHttpError } from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogOutcome } from "o/plugin-sdk/provider-catalog-shared";
+import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import { LiveModelCatalogHttpError } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogOutcome } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   readProviderJsonResponse,
   resolveProviderRequestHeaders,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   isCloudModelRef,
   resolveDefaultModelMaxTokens,
   type ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-onboard";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   isHostedOllamaCloud,
   OLLAMA_CLOUD_DEFAULT_MODELS,

@@ -32,17 +32,17 @@ import {
   moveSqliteFilesAside,
 } from "../infra/sqlite-recovery-files.js";
 import { getCanonicalSqliteNamedIndexContracts } from "../infra/sqlite-schema-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
 import {
-  clearOAgentDatabaseOpenFailure,
-  resolveOAgentSqlitePath,
-  type OAgentDatabaseOptions,
-} from "../state/o-agent-db.js";
-import { AGENT_FTS_SCHEMAS } from "../state/o-agent-fts-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db.js";
-import type { OStateLeaseContext } from "../state/o-state-lease.js";
+  clearAurotroneAgentDatabaseOpenFailure,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabaseOptions,
+} from "../state/aurotrone-agent-db.js";
+import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
+import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
 import {
   readActiveSqliteTranscriptFiles,
   summarizeDoctorSessionSqliteReport,
@@ -219,7 +219,7 @@ export async function recoverDoctorSessionSqliteTargets(params: {
 function rebindRestoredLegacyRegistries(
   inventory: ReturnType<typeof collectRecoveryInventory> | undefined,
   targets: readonly SessionSqliteMigrationTargetInput[],
-  maintenance: OStateLeaseContext,
+  maintenance: AurotroneStateLeaseContext,
 ): void {
   for (const [archivePath, refs] of inventory?.references ?? []) {
     const first = refs[0]!;
@@ -302,13 +302,13 @@ function rebindRestoredLegacyRegistries(
 async function recoverCorruptSqliteTargets(
   targets: readonly SessionStoreTarget[],
   env: NodeJS.ProcessEnv,
-  maintenance: OStateLeaseContext,
+  maintenance: AurotroneStateLeaseContext,
 ): Promise<DoctorSessionSqliteTargetReport[]> {
   const reports: DoctorSessionSqliteTargetReport[] = [];
   for (const target of targets) {
     maintenance.assertOwned();
     const databaseOptions = resolveTargetSqliteOptions(target, env);
-    const sqlitePath = resolveOAgentSqlitePath(databaseOptions);
+    const sqlitePath = resolveAurotroneAgentSqlitePath(databaseOptions);
     let recoveryFiles: ReturnType<typeof inspectSqliteRecoveryFiles>;
     try {
       recoveryFiles = inspectSqliteRecoveryFiles(sqlitePath);
@@ -368,13 +368,13 @@ async function recoverCorruptSqliteTargets(
 }
 
 async function repairCanonicalIndexesForRecovery(
-  databaseOptions: OAgentDatabaseOptions,
+  databaseOptions: AurotroneAgentDatabaseOptions,
   sqlitePath: string,
-  maintenance: OStateLeaseContext,
+  maintenance: AurotroneStateLeaseContext,
 ): Promise<{ ok: true } | { error: unknown; ok: false }> {
   try {
     // Index drift (rows missing from an index) is only found and repaired by a full integrity check.
-    await migrateOAgentDatabaseForMaintenance(
+    await migrateAurotroneAgentDatabaseForMaintenance(
       { agentId: databaseOptions.agentId, pathname: sqlitePath, integrityCheck: "full" },
       maintenance,
     );
@@ -384,7 +384,7 @@ async function repairCanonicalIndexesForRecovery(
     if (!inspection.ok) {
       return inspection;
     }
-    if (!clearOAgentDatabaseOpenFailure(sqlitePath, { env: databaseOptions.env })) {
+    if (!clearAurotroneAgentDatabaseOpenFailure(sqlitePath, { env: databaseOptions.env })) {
       throw new Error(
         `Repaired SQLite indexes, but could not clear the quarantine for ${sqlitePath}.`,
       );
@@ -404,7 +404,7 @@ function inspectSqliteForRecovery(
   let inspectionError: unknown;
   let ftsOnly = false;
   try {
-    inspectionDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-sqlite-recovery-"));
+    inspectionDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sqlite-recovery-"));
     const inspectionPath = path.join(inspectionDir, path.basename(sqlitePath));
     for (const sourcePath of sourcePaths) {
       const suffix = sourcePath.slice(sqlitePath.length);

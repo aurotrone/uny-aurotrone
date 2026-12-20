@@ -33,14 +33,14 @@ enum DashboardFailurePage {
         let buttonClass = signingIn ? "" : "primary"
         var button = """
         <button type="button" class="\(buttonClass)" data-id="\(self.htmlEscape(signedOut.target.bridgeID))"
-          onclick="window.webkit.messageHandlers.oGateways
+          onclick="window.webkit.messageHandlers.aurotroneGateways
             .postMessage({type:'\(action)',id:this.dataset.id})">\(self.htmlEscape(label))</button>
         """
         if signingIn, let browserAttempt {
             let browserLabel = self.htmlEscape(String(localized: "Open browser"))
             button += "\n" + """
             <button type="button" class="primary" data-id="\(self.htmlEscape(signedOut.target.bridgeID))"
-              onclick="window.webkit.messageHandlers.oGateways
+              onclick="window.webkit.messageHandlers.aurotroneGateways
                 .postMessage({type:'reconnect-browser',id:this.dataset.id,
                   attempt:'\(browserAttempt.uuidString)'})">\(browserLabel)</button>
             """
@@ -54,11 +54,11 @@ enum DashboardFailurePage {
     }
 
     /// Starts a new Aurotrone ID sign-in for this Mac's auro; the native handler reconnects after it.
-    static var AurotroneIDSignInAgainButton: String {
+    static var openAuroIDSignInAgainButton: String {
         """
-        <button type="button" class="primary" id="o-id-sign-in-again"
-          onclick="window.webkit.messageHandlers.oGateways
-            .postMessage({type:'o-id-sign-in-again'})">\(self.htmlEscape(String(localized: "Sign In…")))</button>
+        <button type="button" class="primary" id="aurotrone-id-sign-in-again"
+          onclick="window.webkit.messageHandlers.aurotroneGateways
+            .postMessage({type:'aurotrone-id-sign-in-again'})">\(self.htmlEscape(String(localized: "Sign In…")))</button>
         """
     }
 
@@ -68,7 +68,7 @@ enum DashboardFailurePage {
         let primaryButton = primaryButton ?? """
         <button type="button" class="primary" id="dashboard-reload"
           onclick="if (this.getAttribute('aria-disabled') !== 'true') {
-            window.webkit.messageHandlers.oGateways.postMessage({type:'reload'});
+            window.webkit.messageHandlers.aurotroneGateways.postMessage({type:'reload'});
           }"><span>\(self.htmlEscape(String(localized: "Reload")))</span></button>
         <span id="dashboard-reload-status" role="status"
           data-label="\(self.htmlEscape(String(localized: "Connecting…")))"></span>
@@ -88,7 +88,7 @@ enum DashboardFailurePage {
         </head>
         <body onmousedown="if (event.button === 0 &amp;&amp; event.target === this) {
           event.preventDefault();
-          window.webkit.messageHandlers.oWindowDrag.postMessage({type:'window-drag'});
+          window.webkit.messageHandlers.aurotroneWindowDrag.postMessage({type:'window-drag'});
         }">
           <main>
             <div class="badge">!</div>
@@ -99,7 +99,7 @@ enum DashboardFailurePage {
             <div class="actions">
               \(primaryButton)
               <button type="button" class="\(primaryButton.isEmpty ? "" : "settings")"
-                onclick="window.webkit.messageHandlers.oDeviceSettings
+                onclick="window.webkit.messageHandlers.aurotroneDeviceSettings
                   .postMessage({type:'open',panel:'connection'})">\(connectionTitle)</button>
             </div>
           </main>
@@ -123,7 +123,7 @@ enum DashboardFailurePage {
         """
     }
 
-    static func html(removal: MacOIDRemoval, now: Date = Date()) -> String {
+    static func html(removal: MacAurotroneIDRemoval, now: Date = Date()) -> String {
         """
         <!doctype html>
         <html><head><meta charset="utf-8"><style>
@@ -143,11 +143,11 @@ enum DashboardFailurePage {
         <h1>\(self.htmlEscape(removal.title))</h1>
         <p>\(self.htmlEscape(removal.dashboardMessage(now: now)))</p>
         <div class="actions">
-          <button class="primary" onclick="window.webkit.messageHandlers.oGateways
-            .postMessage({type:'o-id-sign-in'})">Sign in with Aurotrone ID…</button>
-          <button class="settings" onclick="window.webkit.messageHandlers.oDeviceSettings
+          <button class="primary" onclick="window.webkit.messageHandlers.aurotroneGateways
+            .postMessage({type:'aurotrone-id-sign-in'})">Sign in with Aurotrone ID…</button>
+          <button class="settings" onclick="window.webkit.messageHandlers.aurotroneDeviceSettings
             .postMessage({type:'open',panel:'connection'})">Set up a different connection</button>
-          <button onclick="window.webkit.messageHandlers.oGateways
+          <button onclick="window.webkit.messageHandlers.aurotroneGateways
             .postMessage({type:'close-recovery'})">Close</button>
         </div></main></body></html>
         """

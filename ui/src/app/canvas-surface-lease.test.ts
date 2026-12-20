@@ -4,7 +4,7 @@ import { createDeferred as deferred } from "../../../test/helpers/promise.js";
 import { GatewayRequestError } from "../api/gateway-connect-errors.ts";
 import { createCanvasSurfaceLease } from "./canvas-surface-lease.runtime.ts";
 
-const url = (name: string) => `https://canvas.test/__o__/cap/${name}`;
+const url = (name: string) => `https://canvas.test/__aurotrone__/cap/${name}`;
 const helloUrl = url("one");
 type Request = (method: string, params: unknown) => Promise<unknown>;
 let request: ReturnType<typeof vi.fn<Request>>;

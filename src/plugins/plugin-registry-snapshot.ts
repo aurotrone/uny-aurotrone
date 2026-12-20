@@ -13,7 +13,7 @@ import {
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import {
   isBundledPluginInsideDevSourceRoot,
-  resolveODevSourceRoot,
+  resolveAurotroneDevSourceRoot,
 } from "./dev-source-root.js";
 import { isConfiguredPluginPathDiagnosticCode } from "./discovery-availability.js";
 import { discoverConfiguredPluginLoadPaths, type PluginDiscoveryResult } from "./discovery.js";
@@ -343,7 +343,7 @@ function requiresDerivedRegistryValidation(
     params.discovery !== undefined ||
     params.diagnostics !== undefined ||
     params.installRecords !== undefined ||
-    resolveODevSourceRoot(env) !== null ||
+    resolveAurotroneDevSourceRoot(env) !== null ||
     (bundledRoot !== undefined &&
       isBundledPluginInsideDevSourceRoot({ rootDir: bundledRoot, env })) ||
     normalizePluginsConfig(params.config?.plugins).loadPaths.length > 0 ||

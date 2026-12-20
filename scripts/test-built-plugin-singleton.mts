@@ -12,7 +12,7 @@ import { prepareBundledPluginRuntime } from "./stage-bundled-plugin-runtime.mts"
 installProcessWarningFilter();
 
 const repoRoot = resolveRepoRoot(import.meta.url);
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-build-smoke-"));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-build-smoke-"));
 const smokeEnv = createBuildSmokeEnv(tempRoot);
 Object.assign(process.env, smokeEnv);
 async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
@@ -25,7 +25,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
     clearPluginCommands,
     getPluginCommandSpecs,
     getPluginModuleLoaderStats,
-    loadOPlugins,
+    loadAurotronePlugins,
     matchPluginCommand,
     resolvePluginRuntimeLoadContext,
     setPluginRuntimeLoadContext,
@@ -33,7 +33,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
   } = await import(pathToFileURL(smokeEntryPath).href);
   signal.throwIfAborted();
 
-  assert.equal(typeof loadOPlugins, "function", "built loader export missing");
+  assert.equal(typeof loadAurotronePlugins, "function", "built loader export missing");
   assert.equal(typeof clearPluginCommands, "function", "clearPluginCommands missing");
   assert.equal(typeof getPluginCommandSpecs, "function", "getPluginCommandSpecs missing");
   assert.equal(typeof getPluginModuleLoaderStats, "function", "plugin loader stats missing");
@@ -69,7 +69,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
       "utf8",
     );
     fs.writeFileSync(
-      path.join(distPluginDir, "o.plugin.json"),
+      path.join(distPluginDir, "aurotrone.plugin.json"),
       JSON.stringify(
         {
           id: pluginId,
@@ -87,7 +87,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
     fs.writeFileSync(
       path.join(distPluginDir, "index.js"),
       [
-        "import { emptyPluginConfigSchema } from 'o/plugin-sdk/plugin-entry';",
+        "import { emptyPluginConfigSchema } from 'aurotrone/plugin-sdk/plugin-entry';",
         "",
         "export default {",
         `  id: ${JSON.stringify(pluginId)},`,
@@ -150,7 +150,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
     clearPluginCommands();
 
     const smsStatsBefore = getPluginModuleLoaderStats();
-    const smsRegistry = loadOPlugins(
+    const smsRegistry = loadAurotronePlugins(
       buildPluginRuntimeLoadOptions(
         resolvePluginRuntimeLoadContext({
           config: {
@@ -263,7 +263,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
       skills: [],
       hooks: [],
       contracts: { tools: ["artifact_probe"] },
-      manifestPath: path.join(artifactSourceRoot, "o.plugin.json"),
+      manifestPath: path.join(artifactSourceRoot, "aurotrone.plugin.json"),
       providerDiscoverySource: path.join(artifactSourceRoot, "provider-discovery.ts"),
       configSchema: { type: "object", properties: {}, additionalProperties: false },
       packageManifest: { extensions: ["./index.ts"], build: { bundledDist: false } },
@@ -286,7 +286,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
         const options = toolDiscovery
           ? buildPluginRuntimeLoadOptions(resolvePluginRuntimeLoadContext(values))
           : values;
-        const selected = loadOPlugins({
+        const selected = loadAurotronePlugins({
           ...options,
           cache: false,
           activate: false,
@@ -337,7 +337,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
         activate: false,
       };
       const registries = preferences.map((preferBuiltPluginArtifacts) => {
-        const selected = loadOPlugins({ ...options, preferBuiltPluginArtifacts });
+        const selected = loadAurotronePlugins({ ...options, preferBuiltPluginArtifacts });
         const label = preferBuiltPluginArtifacts ? "package-local" : "source";
         assert.equal(selected.plugins[0]?.status, "loaded", selected.plugins[0]?.error);
         assert.equal(
@@ -350,7 +350,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
       });
       for (const [index, preferBuiltPluginArtifacts] of preferences.entries()) {
         assert.equal(
-          loadOPlugins({ ...options, preferBuiltPluginArtifacts }),
+          loadAurotronePlugins({ ...options, preferBuiltPluginArtifacts }),
           registries[index],
           "repeated selection did not reuse its own cached registry",
         );
@@ -359,7 +359,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
 
     clearPluginCommands();
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: tempRoot,
       env: {
@@ -482,7 +482,7 @@ async function runBuiltPluginSingletonSmoke(signal: AbortSignal) {
       },
     };
     const modelPlan = buildAgentRuntimePlan(profileParams);
-    assert.equal(modelPlan.modelProfile?.resolved.profileId, "o/openai-gpt-5");
+    assert.equal(modelPlan.modelProfile?.resolved.profileId, "aurotrone/openai-gpt-5");
     const deferredPlan = buildAgentRuntimePlan({ ...profileParams, modelProfile: undefined });
     const promptContext = { provider: "openai", modelId: "gpt-5.4", promptMode: "full" };
     assert.equal(deferredPlan.modelProfile, undefined);

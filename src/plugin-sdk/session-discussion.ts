@@ -1,6 +1,6 @@
 import { buildControlUiSessionPath } from "../../packages/session-url-contract/src/index.js";
 import { parseControlUiSessionPath } from "../../packages/session-url-contract/src/parse.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 
 export type {
@@ -22,7 +22,7 @@ export async function prepareStoredSessionControlUiPathResolver() {
   }): string | undefined => {
     const { agentId, sessionKey } = params;
     // SAFETY: plugins hold the readonly runtime snapshot; the routing resolvers below only read it.
-    const cfg = params.config as OConfig;
+    const cfg = params.config as AurotroneConfig;
     try {
       const requested = resolveRequestedSessionAgentId(cfg, sessionKey, agentId, "read");
       if (!requested.ok) {

@@ -3,14 +3,14 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import {
   loadBundledEntryExportSync,
   type BundledEntryModuleLoadOptions,
-} from "o/plugin-sdk/channel-entry-contract";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { chunkMarkdownText } from "o/plugin-sdk/reply-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-entry-contract";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, aroundEach, beforeEach, expect, it, vi } from "vitest";
 import { waitForEffectPreparation } from "../../test-support/effect-preparation.test-support.js";
-import type { ChannelPlugin, OConfig, PluginRuntime, ReplyPayload } from "../api.js";
+import type { ChannelPlugin, AurotroneConfig, PluginRuntime, ReplyPayload } from "../api.js";
 import { linePlugin } from "../channel-plugin-api.js";
 import lineEntry from "../index.js";
 import { recordLineQuoteToken } from "./quote-tokens.js";
@@ -24,10 +24,10 @@ const effectGate = await vi.hoisted(async () =>
   ).createEffectPreparationGate(),
 );
 // mock-isolation: Share the export-preserving factory, but keep the preparation gate suite-local.
-vi.mock("o/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     async resolvePinnedHostnameWithPolicy(
@@ -51,7 +51,7 @@ const entryLoadOptions: BundledEntryModuleLoadOptions = {
   }) as never,
 };
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: { line: { channelAccessToken: "test-token", channelSecret: "test-secret" } },
 };
 const to = "U0123456789abcdef0123456789abcdef";
@@ -160,7 +160,7 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

@@ -3,7 +3,7 @@ import {
   matchesHostnameAllowlist,
   normalizeHostname,
   type SsrFPolicy,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 
 const discoveredCdpAuthorityChangeByPolicy = new WeakMap<SsrFPolicy, boolean>();
 

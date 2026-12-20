@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { build, type Plugin, type PluginOption, type UserConfig } from "vite";
 
-const virtualId = "virtual:o-reactive-graph";
+const virtualId = "virtual:aurotrone-reactive-graph";
 const resolvedId = `\0${virtualId}`;
 
 const { values } = parseArgs({ options: { "out-dir": { type: "string" } } });
@@ -45,7 +45,7 @@ const browserModule = fileURLToPath(
 );
 const mainModule = path.join(uiRoot, "src/main.ts");
 const probe: Plugin = {
-  name: "o-reactive-graph-benchmark",
+  name: "aurotrone-reactive-graph-benchmark",
   enforce: "pre",
   resolveId(source, importer) {
     if (source === virtualId) {
@@ -63,7 +63,7 @@ const probe: Plugin = {
     return `import { OBSERVE } from "@solidjs/signals";
 import { attribution } from "@solidjs/signals/attribution";
 import { installControlUiReactiveGraph } from ${JSON.stringify(browserModule)};
-globalThis.__oReactiveGraph = installControlUiReactiveGraph(OBSERVE, attribution);`;
+globalThis.__aurotroneReactiveGraph = installControlUiReactiveGraph(OBSERVE, attribution);`;
   },
   transform(source, id) {
     return id === mainModule ? `import ${JSON.stringify(virtualId)};\n${source}` : null;

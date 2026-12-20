@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { clearCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
@@ -12,12 +12,12 @@ import {
 } from "./config-reload.test-support.js";
 
 export function registerSkillsRefreshTests(refreshSkillsDiscoveryMock: ReturnType<typeof vi.fn>) {
-  const skillsConfig = (): OConfig => ({
+  const skillsConfig = (): AurotroneConfig => ({
     gateway: { reload: {} },
     skills: { allowBundled: ["gog"] },
   });
   async function reload(
-    config: OConfig,
+    config: AurotroneConfig,
     options?: Parameters<typeof createReloaderHarness>[1],
   ) {
     const harness = createReloaderHarness(
@@ -40,7 +40,7 @@ export function registerSkillsRefreshTests(refreshSkillsDiscoveryMock: ReturnTyp
       vi.restoreAllMocks();
     });
 
-    it.each<OConfig>([
+    it.each<AurotroneConfig>([
       skillsConfig(),
       { gateway: { reload: {} }, browser: { enabled: false } },
     ])(
@@ -80,7 +80,7 @@ export function registerSkillsRefreshTests(refreshSkillsDiscoveryMock: ReturnTyp
     });
 
     it("does not refresh skills for a config left unapplied by reload mode off", async () => {
-      const initialConfig: OConfig = { gateway: { reload: { mode: "off" } } };
+      const initialConfig: AurotroneConfig = { gateway: { reload: { mode: "off" } } };
       await reload({ ...skillsConfig(), ...initialConfig }, { initialConfig });
       expect(refreshSkillsDiscoveryMock).not.toHaveBeenCalled();
     });

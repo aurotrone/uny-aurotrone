@@ -32,18 +32,18 @@ if (overlay && overlay !== "-") {
   });
 }
 const {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  closeOStateDatabaseAsync,
-} = await import("../../src/state/o-state-db.ts");
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  closeAurotroneStateDatabaseAsync,
+} = await import("../../src/state/aurotrone-state-db.ts");
 const { bindSubagentRunRecord } =
   await import("../../src/agents/subagents/registry/subagent-registry.store.codec.ts");
 const { writeSubagentRunValuesInDatabase } =
   await import("../../src/agents/subagents/registry/subagent-registry.store.kernel.ts");
 const { mutateSubagentCompletionInDatabase } =
   await import("../../src/agents/subagents/completion/subagent-completion-mutation.kernel.ts");
-const { runOAgentWriteTransaction, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.ts");
+const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const { appendTranscriptEventsInTransaction } =
@@ -63,9 +63,9 @@ if (replacement) {
   await captureRuntimeConfigAsyncReader()();
 }
 const iteration = randomUUID();
-const database = openOStateDatabase();
+const database = openAurotroneStateDatabase();
 const summary = JSON.parse(readFileSync(path.join(fixture, "team-shape-summary.json"), "utf8"));
-assert(summary.format === "o-team-shape-v1");
+assert(summary.format === "aurotrone-team-shape-v1");
 const batches: import("../../src/agents/subagents/registry/subagent-registry.types.js").SubagentRunRecord[][] =
   Array.from({ length: 30 }, (_, i) => {
     const ids = (replacement ? [0, 1, 2] : [0, 1]).map((j) => `custody-measure-${i}-${j}`);
@@ -93,11 +93,11 @@ const batches: import("../../src/agents/subagents/registry/subagent-registry.typ
     }));
   });
 const transaction = <T,>(operation: () => T) =>
-  runOStateWriteTransaction(operation, { database });
+  runAurotroneStateWriteTransaction(operation, { database });
 transaction(() =>
   writeSubagentRunValuesInDatabase(database, batches.flat().map(bindSubagentRunRecord), []),
 );
-runOAgentWriteTransaction(
+runAurotroneAgentWriteTransaction(
   (agent) => {
     for (const batch of batches) {
       writeSessionEntry(agent, batch[0]!.requesterSessionKey, {
@@ -223,7 +223,7 @@ for (const [index, batch] of batches.entries()) {
         : {}),
     },
   });
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (agent) => {
       appendTranscriptEventsInTransaction(agent, scopes[index]!, [
         {
@@ -297,6 +297,6 @@ transaction(() =>
   ),
 );
 subagentRuns.clear();
-await closeOStateDatabaseAsync();
+await closeAurotroneStateDatabaseAsync();
 
-await closeOAgentDatabasesAsync();
+await closeAurotroneAgentDatabasesAsync();

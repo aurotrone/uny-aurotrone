@@ -13,12 +13,12 @@ import { loadInstalledPluginIndex } from "../plugins/installed-plugin-index.js";
 import { defaultRuntime } from "../runtime.js";
 import { withFetchPreconnect } from "../test-utils/fetch-mock.js";
 import { unstubGlobalsAndEnvs } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createNonExitingRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { resolveModelAsync } from "./embedded-agent-runner/model.js";
 import type { ModelCatalogEntry } from "./model-catalog.types.js";
 import { resetModelsJsonReadyCacheForTest } from "./models-config-state.test-support.js";
-import { ensureOModelsJson } from "./models-config.js";
+import { ensureAurotroneModelsJson } from "./models-config.js";
 import { loadPersistedPluginModelCatalogsReadOnly } from "./plugin-model-catalog.js";
 import { resetPreparedModelCatalogStateForTest } from "./prepared-model-runtime.test-support.js";
 
@@ -88,7 +88,7 @@ it.each([
 ])(
   "keeps healthy oMLX facts after setup: $name",
   async ({ flag, existing, sparse, different }) => {
-    await withOTestState({ applyEnv: true }, async (state) => {
+    await withAurotroneTestState({ applyEnv: true }, async (state) => {
       // Exercise real setup and cold catalog reads without indexing unrelated bundled plugins.
       const bundled = path.join(state.root, "extensions");
       await fs.cp(
@@ -145,7 +145,7 @@ it.each([
       const index = loadInstalledPluginIndex({ config: cold, env: process.env });
       expect(index.plugins.map((plugin) => plugin.pluginId)).toEqual(["omlx"]);
       await writePersistedInstalledPluginIndex(index, { env: process.env });
-      await ensureOModelsJson(cold, agentDir, { providerDiscoveryProviderIds: ["omlx"] });
+      await ensureAurotroneModelsJson(cold, agentDir, { providerDiscoveryProviderIds: ["omlx"] });
       expect(requests.length).toBeGreaterThan(setupRequests);
       const [entry] = loadPersistedPluginModelCatalogsReadOnly(agentDir, ["omlx"]);
       assert(entry?.pluginId === "omlx");

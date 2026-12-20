@@ -32,8 +32,8 @@ registerEnglishCatalog(registerCodeBlocksEnglish);
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-image-lightbox": HTMLAttributes<HTMLElementTagNameMap["o-image-lightbox"]> &
-        Properties<HTMLElementTagNameMap["o-image-lightbox"]> & {
+      "aurotrone-image-lightbox": HTMLAttributes<HTMLElementTagNameMap["aurotrone-image-lightbox"]> &
+        Properties<HTMLElementTagNameMap["aurotrone-image-lightbox"]> & {
           "onImage-lightbox-close"?: () => void;
         };
     }
@@ -240,7 +240,7 @@ function MermaidContent(props: MermaidProps, host: MermaidElement) {
           </pre>
         </Show>
         <Show when={expanded() && imageUrl()}>
-          <o-image-lightbox
+          <aurotrone-image-lightbox
             prop:src={imageUrl()}
             prop:imageTitle={imageTitle()}
             prop:imageDescription={imageDescription()}
@@ -343,7 +343,7 @@ function MermaidContent(props: MermaidProps, host: MermaidElement) {
   );
 }
 
-export const Mermaid = defineSolidBridge<MermaidProps>("o-mermaid", MermaidContent, {
+export const Mermaid = defineSolidBridge<MermaidProps>("aurotrone-mermaid", MermaidContent, {
   properties: { source: { default: "", attribute: false } },
 });
 
@@ -353,14 +353,14 @@ export function mountMermaidBlocks(root: Element): boolean {
     ? [root]
     : root.querySelectorAll(".markdown-mermaid");
   for (const block of blocks) {
-    if (block.querySelector("o-mermaid")) {
+    if (block.querySelector("aurotrone-mermaid")) {
       continue;
     }
     const code = block.querySelector("pre code");
     if (!code) {
       continue;
     }
-    const diagram = document.createElement("o-mermaid");
+    const diagram = document.createElement("aurotrone-mermaid");
     diagram.source = code.textContent ?? "";
     block.replaceChildren(diagram);
     mounted = true;
@@ -370,6 +370,6 @@ export function mountMermaidBlocks(root: Element): boolean {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-mermaid": MermaidElement;
+    "aurotrone-mermaid": MermaidElement;
   }
 }

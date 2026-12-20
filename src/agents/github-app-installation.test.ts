@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createNodeWorkerRepositoryPreparation } from "../gateway/worker-environments/node-worker-repository-preparation.js";
 import { NodeWorkerWorkspaceRuntime } from "../node-host/node-worker-workspace.js";
 import { runCommandWithTimeout } from "../process/exec.js";
@@ -33,7 +33,7 @@ const installation = {
   permissions,
 };
 let selected: GitHubAppSelection;
-let config: OConfig;
+let config: AurotroneConfig;
 async function prepare() {
   const { prepared, readToken } = await prepareAppGitHubIdentity(
     { config, agentId: "main", allowAppInstallation: true, assertCurrent() {} },

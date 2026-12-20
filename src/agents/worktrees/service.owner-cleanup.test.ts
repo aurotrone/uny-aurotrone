@@ -21,7 +21,7 @@ import {
   isSessionControllerWorkActive,
   isSessionMutationActive,
 } from "../../sessions/session-controller.lifecycle.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import * as checkoutGitOwner from "./checkout-git-config.js";
 import * as checkoutInspection from "./checkout-inspection.js";
@@ -67,7 +67,7 @@ beforeEach(async () => {
   stateDir = temps.make("worktree-owner-conditional-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   setRuntimeConfigSnapshot({});
-  placements = createWorkerSessionPlacementStore({ database: openOStateDatabase() });
+  placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
   const repoRoot = await initialize(stateDir);
   cutoff = Date.now() - 2 * day;
   service = new ManagedWorktreeService({ env: process.env, getConfig: () => ({}) });
@@ -98,7 +98,7 @@ const ownerEntry = (patch: Partial<SessionEntry> = {}) =>
 const registry = () => getRegistryWorktree(process.env, record.id);
 const noPendingRemoval = () =>
   expect(
-    git(record.repoRoot, "show-ref", "--verify", `refs/o/removals/${record.id}`),
+    git(record.repoRoot, "show-ref", "--verify", `refs/aurotrone/removals/${record.id}`),
   ).rejects.toThrow();
 const afterInspection = (run: () => Promise<unknown>, kind = "lossless") => {
   const inspect = checkoutInspection.inspectManagedWorktreeCheckout;

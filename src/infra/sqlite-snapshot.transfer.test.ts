@@ -187,9 +187,9 @@ it.each([
       const target = String(args[0]);
       if (
         phase !== "retirement" &&
-        target.includes("o-sqlite-readonly-v2-") &&
+        target.includes("aurotrone-sqlite-readonly-v2-") &&
         (phase === "directory"
-          ? path.basename(target).startsWith("o-sqlite-readonly-v2-")
+          ? path.basename(target).startsWith("aurotrone-sqlite-readonly-v2-")
           : path.basename(target) === "database.sqlite.partial")
       ) {
         injected = true;
@@ -203,7 +203,7 @@ it.each([
         if (phase === "payload") {
           const directory = fsSync
             .readdirSync(tempDir)
-            .find((name) => name.startsWith("o-sqlite-readonly-v2-"));
+            .find((name) => name.startsWith("aurotrone-sqlite-readonly-v2-"));
           assert(directory);
           fsSync.writeFileSync(
             path.join(tempDir, directory, "database.sqlite.partial"),

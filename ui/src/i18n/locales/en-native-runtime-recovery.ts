@@ -8,7 +8,7 @@ const catalog = {
       title: "Use {runtime}’s native permissions?",
       confirm: "Continue for this session",
       confirmMessage:
-        "{runtime} will run on the Gateway device under its own permissions. Aurotrone’s optional native tool and sandbox restrictions, including workspace-only restrictions, won’t be enforced for this harness. Only this session is changed; other sessions and global configuration stay unchanged. O-managed tools keep their own policy checks.",
+        "{runtime} will run on the Gateway device under its own permissions. Aurotrone’s optional native tool and sandbox restrictions, including workspace-only restrictions, won’t be enforced for this harness. Only this session is changed; other sessions and global configuration stay unchanged. Aurotrone-managed tools keep their own policy checks.",
       retryMessage: "Continue will retry the message you just sent.",
       chooseAnother: "Choose another model to keep this session’s current execution restrictions.",
       refreshFailed:

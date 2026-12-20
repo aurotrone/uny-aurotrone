@@ -39,7 +39,7 @@ import {
   getRemoteControlUiIngressContext,
   hasCurrentRemoteControlUiIngress,
 } from "../../ingress-attribution.js";
-import { isOIdTunnelPrincipalCurrent } from "../../o-id/tunnel-principal.js";
+import { isAurotroneIdTunnelPrincipalCurrent } from "../../aurotrone-id/tunnel-principal.js";
 import { resolveIdentityOperatorScopes } from "../../operator-identity-scopes.js";
 import type { OperatorScope } from "../../operator-scopes.js";
 import { checkGatewayWsBrowserOrigin, normalizeChromeExtensionOrigin } from "../../origin-check.js";
@@ -122,7 +122,7 @@ export function applyConnectionScopeCap(params: {
   scopes: string[];
   upgradeReq: IncomingMessage;
 }): string[] {
-  const header = params.upgradeReq.headers["x-o-scopes"];
+  const header = params.upgradeReq.headers["x-aurotrone-scopes"];
   const rawHeader = Array.isArray(header) ? header[0] : header;
   if (rawHeader === undefined) {
     return params.scopes;
@@ -192,9 +192,9 @@ export function resolveGatewayConnectPolicyFailure(
   state: AuthenticatedGatewayConnect &
     Pick<DeviceAuthorizedGatewayConnect, "isDeviceTokenSubjectCurrent">,
 ): { kind: "auth" } | { kind: "origin"; reason: string } | undefined {
-  const principal = state.authResult.oId;
+  const principal = state.authResult.aurotroneId;
   if (
-    (principal && !isOIdTunnelPrincipalCurrent(principal)) ||
+    (principal && !isAurotroneIdTunnelPrincipalCurrent(principal)) ||
     state.isDeviceTokenSubjectCurrent?.() === false
   ) {
     return { kind: "auth" };

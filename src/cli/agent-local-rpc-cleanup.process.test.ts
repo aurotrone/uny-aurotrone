@@ -75,7 +75,7 @@ it(
   "agent --local settles RPC cleanup and exposes collectible background commands",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("o-local-rpc-cleanup-");
+    const root = tempDirs.make("aurotrone-local-rpc-cleanup-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",

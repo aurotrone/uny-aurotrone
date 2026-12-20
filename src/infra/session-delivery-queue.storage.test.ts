@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import {
@@ -51,7 +51,7 @@ const imageBlocks = (artifactId: string) => [{ type: "image" as const, artifactI
 describe("session-delivery queue storage", () => {
   async function settleSessionDelivery(
     id: string,
-    queueContext: OStateWorkerContext,
+    queueContext: AurotroneStateWorkerContext,
   ): Promise<void> {
     const entry = await loadPending(id, queueContext);
     if (!entry) {
@@ -62,7 +62,7 @@ describe("session-delivery queue storage", () => {
   }
 
   function readSessionQueueStatus(tempDir: string, id: string): string | undefined {
-    const { db } = openOStateDatabase({
+    const { db } = openAurotroneStateDatabase({
       env: { ...process.env, AUROTRONE_STATE_DIR: tempDir },
     });
     const row = db

@@ -1,4 +1,4 @@
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
 import { crabboxCommandError, leaseRunArgs, runCrabboxCommand } from "./crabbox-worker-command.js";
 import { createCrabboxNodeResumeScript } from "./crabbox-worker-node-process.js";
 import { assertCrabboxLeaseId, parseCrabboxProfile } from "./crabbox-worker-profile.js";

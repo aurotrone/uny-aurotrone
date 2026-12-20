@@ -7,14 +7,14 @@ import { withPostgresConnection } from "../infra/database-engine/postgres-store-
 import { assertDatabasePortStartupAllowed } from "../infra/database-port-recovery.js";
 import { formatErrorMessageWithCode } from "../infra/errors.js";
 import { acquireStateDatabaseSchemaLease } from "../infra/gateway-state-owner.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { openExistingStatePostgresConnection } from "../state/o-state-db-engine.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { openExistingStatePostgresConnection } from "../state/aurotrone-state-db-engine.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { readConfigSnapshotForEngineSelection } from "./config-preflight-snapshot.js";
 
 class StatePreparationError extends Error {}
@@ -37,7 +37,7 @@ export async function prepareDatabaseState(options: {
         "Shared-state preparation requires valid PostgreSQL configuration.",
       );
     }
-    const pathname = resolveOStateSqlitePath(process.env);
+    const pathname = resolveAurotroneStateSqlitePath(process.env);
     assertDatabasePortStartupAllowed(resolveStateDir());
     if (
       postgresStoreNamespace(input.schemaPrefix, "state", expectedStoreId) !== expectedNamespace
@@ -52,7 +52,7 @@ export async function prepareDatabaseState(options: {
       ...acquired,
       async [Symbol.asyncDispose]() {
         try {
-          await closeOStateDatabaseByPathAsync(pathname);
+          await closeAurotroneStateDatabaseByPathAsync(pathname);
         } catch {
           throw new StatePreparationError(
             "Shared-state resources did not close; ownership remains retained.",
@@ -85,7 +85,7 @@ export async function prepareDatabaseState(options: {
     if (!exists) {
       phase = "writable-bootstrap";
       lease.run(() =>
-        withOStateStartupMigrationCheckpointDatabase(() => {}, {
+        withAurotroneStateStartupMigrationCheckpointDatabase(() => {}, {
           env: process.env,
           retireOnClose: true,
         }),

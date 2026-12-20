@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { markEmbeddedRunAuthProfileSuccess } from "../agents/embedded-agent-runner/run/auth-profile-success.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 
 const auth = vi.hoisted(() => ({ success: vi.fn() }));
 vi.mock("../agents/auth-profiles.js", () => ({ markAuthProfileSuccess: auth.success }));
@@ -11,7 +11,7 @@ it.each([false, true])(
   async (fails) => {
     const pending = createDeferredCore();
     auth.success.mockReturnValueOnce(pending.promise);
-    const resources = createODatabaseMaintenanceScope();
+    const resources = createAurotroneDatabaseMaintenanceScope();
     const retired = vi.fn();
     resources.own({}, "agent-handles", retired);
     const result = resources.run(() =>

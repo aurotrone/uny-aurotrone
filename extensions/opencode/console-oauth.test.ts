@@ -1,5 +1,5 @@
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loginOpencodeConsole, refreshOpencodeConsoleCredential } from "./console-oauth.js";
 
@@ -8,7 +8,7 @@ const { guardedFetch, release } = vi.hoisted(() => ({
   release: vi.fn(async () => {}),
 }));
 // mock-isolation: every Console request is answered here; the real guarded fetch would reach opencode.ai.
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
 
 const devicePayload = {
   device_code: "device-secret",

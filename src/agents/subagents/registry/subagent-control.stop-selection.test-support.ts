@@ -6,7 +6,7 @@ import { buildTestCtx } from "../../../auto-reply/reply/test-ctx.js";
 import { createAcpTestBindingRegistry } from "../../../auto-reply/reply/test-fixtures/acp-runtime.js";
 import { getRuntimeConfig } from "../../../config/config.js";
 import { loadSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   captureExecRequestOwners,
   withExecRequestOwners,
@@ -93,7 +93,7 @@ export function registerQueuedStopControlTests({
 }: {
   addRun: (overrides: SubagentRunRecordOverrides) => Promise<SubagentRunRecord>;
   controllerFor: (sessionKey?: string) => ResolvedSubagentController;
-  cfgWithSessionStore: (storePath: string) => OConfig;
+  cfgWithSessionStore: (storePath: string) => AurotroneConfig;
   setSubagentControlDepsForTest: (
     overrides: Partial<typeof import("./subagent-control.runtime.js")>,
   ) => void;

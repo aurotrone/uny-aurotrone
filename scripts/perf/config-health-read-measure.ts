@@ -38,13 +38,13 @@ const iterations = parseStrictIntegerOption({
 });
 const stateDir = path.resolve(values["state-dir"]);
 const configPath = path.resolve(values["config-path"]);
-const databasePath = path.join(stateDir, "state", "o.sqlite");
+const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
 const databaseBefore = statSync(databasePath);
 assert(statSync(configPath).isFile(), "Config fixture is not a file");
 process.env.AUROTRONE_STATE_DIR = stateDir;
 process.env.AUROTRONE_CONFIG_PATH = configPath;
 const ownerUrl = new URL("../../src/config/io.health-state.ts", import.meta.url).href;
-const readOwnerUrl = new URL("../../src/state/o-state-read-operation.ts", import.meta.url)
+const readOwnerUrl = new URL("../../src/state/aurotrone-state-read-operation.ts", import.meta.url)
   .href;
 const replacements = new Map(
   [
@@ -71,8 +71,8 @@ if (replacements.size) {
 const { captureConfigHealthStateStore } = await import("../../src/config/io.health-state.js");
 const { withArtifactPreservingStateReads } =
   await import("../../src/state/artifact-preserving-state-reads.js");
-const { closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db-cache.js");
+const { closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db-cache.js");
 const { initializeSqliteRuntime } = await import("../../src/infra/sqlite-runtime-initialize.js");
 await initializeSqliteRuntime();
 assert.equal(replaced.size, replacements.size, "Requested baseline source was not loaded");
@@ -202,7 +202,7 @@ try {
 } finally {
   inspector.disconnect();
   try {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   } finally {
     if (liveOwner) {
       if (liveOwner.connected) {

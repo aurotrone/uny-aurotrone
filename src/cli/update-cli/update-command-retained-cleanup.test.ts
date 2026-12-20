@@ -7,7 +7,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { getGatewayServiceUpdateNativeCommand } from "../../daemon/service-update-authority.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import * as processExec from "../../process/exec.js";
@@ -35,7 +35,7 @@ it.skipIf(process.platform === "win32").each(cases)(
     for (const dir of [a, b, control]) {
       fs.mkdirSync(dir);
     }
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     vi.spyOn(processExec, "runCommandWithTimeout").mockImplementation(async (_argv, options) => {
       const child = spawn(process.execPath, ["-e", "process.stdin.resume()"], {
         stdio: ["pipe", "ignore", "ignore"],

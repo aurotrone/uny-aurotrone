@@ -5,7 +5,7 @@ import { renderGatewayServiceStartHints } from "../cli/daemon-cli/shared.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
 import { resolveLaunchAgentLabel } from "../daemon/launchd-label.js";
 import { executeGitCommand } from "../infra/git-exec.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { resolveDiagnosticProcessEnv } from "../infra/process-env.js";
 import { resolveUpdateInstallKind } from "../infra/update-check.js";
 import { readWindowsProcessStartTimeSync } from "../infra/windows-process-start.js";
@@ -161,7 +161,7 @@ export async function resolveUpdateDoctorGitRecovery(
   }
   const root =
     params.root === undefined
-      ? await resolveOPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
+      ? await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
       : params.root;
   if (!root || (await resolveUpdateInstallKind(root).catch(() => "unknown")) !== "git") {
     return undefined;

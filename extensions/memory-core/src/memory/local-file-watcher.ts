@@ -2,14 +2,14 @@ import type { Worker } from "node:worker_threads";
 import {
   resolveWorkspaceWorkerExecArgv,
   resolveWorkspaceWorkerUrl,
-} from "o/plugin-sdk/agent-workspace-runtime";
-import { materializeErrorStack, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { materializeErrorStack, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createSubsystemLogger,
   resolveGlobalSingleton,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { createCpuTrackedWorker } from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { createCpuTrackedWorker } from "aurotrone/plugin-sdk/process-runtime";
 import type { MemoryFileWatcherOptions } from "./file-watcher.js";
 import type {
   LocalWatchCommand,
@@ -19,7 +19,7 @@ import type {
 
 const log = createSubsystemLogger("memory");
 const owner = resolveGlobalSingleton(
-  Symbol.for("o.memory.localWatchTransport"),
+  Symbol.for("aurotrone.memory.localWatchTransport"),
   (): { transport?: MemoryWatchTransport } => ({}),
 );
 

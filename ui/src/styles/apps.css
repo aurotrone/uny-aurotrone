@@ -1,4 +1,4 @@
-o-apps-page:not(.mcp-app-workspace) > .settings-workspace > .settings-workspace__body {
+aurotrone-apps-page:not(.mcp-app-workspace) > .settings-workspace > .settings-workspace__body {
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
@@ -27,7 +27,7 @@ o-apps-page:not(.mcp-app-workspace) > .settings-workspace > .settings-workspace_
   align-items: start;
 }
 
-.apps-card__body > o-native-chrome-setup:empty {
+.apps-card__body > aurotrone-native-chrome-setup:empty {
   display: none;
 }
 

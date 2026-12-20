@@ -1,20 +1,20 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 /// Settings › Coding: which pull request pills the chat shows, and where this device opens pull requests.
 struct NativeCodingSettingsScreen: View {
-    @AppStorage(OPullRequestPillFilter.defaultsKey)
-    private var pullRequestPills = OPullRequestPillFilter.all
-    @AppStorage(OPullRequestOpenTarget.defaultsKey)
-    private var openPullRequestsIn = OPullRequestOpenTarget.Aurotrone
+    @AppStorage(AurotronePullRequestPillFilter.defaultsKey)
+    private var pullRequestPills = AurotronePullRequestPillFilter.all
+    @AppStorage(AurotronePullRequestOpenTarget.defaultsKey)
+    private var openPullRequestsIn = AurotronePullRequestOpenTarget.openAuro
 
     var body: some View {
         Form {
             Section {
                 Picker(selection: self.$pullRequestPills) {
-                    Text("All").font(OType.body).tag(OPullRequestPillFilter.all)
-                    Text("Open and drafts").font(OType.body).tag(OPullRequestPillFilter.openAndDrafts)
-                    Text("None").font(OType.body).tag(OPullRequestPillFilter.none)
+                    Text("All").font(AurotroneType.body).tag(AurotronePullRequestPillFilter.all)
+                    Text("Open and drafts").font(AurotroneType.body).tag(AurotronePullRequestPillFilter.openAndDrafts)
+                    Text("None").font(AurotroneType.body).tag(AurotronePullRequestPillFilter.none)
                 } label: {
                     Text("Pull request pills").font(SettingsType.label)
                 }
@@ -22,8 +22,8 @@ struct NativeCodingSettingsScreen: View {
                 .accessibilityIdentifier("coding-pull-request-pills")
 
                 Picker(selection: self.$openPullRequestsIn) {
-                    Text("Aurotrone").font(OType.body).tag(OPullRequestOpenTarget.Aurotrone)
-                    Text("GitHub").font(OType.body).tag(OPullRequestOpenTarget.gitHub)
+                    Text("Aurotrone").font(AurotroneType.body).tag(AurotronePullRequestOpenTarget.openAuro)
+                    Text("GitHub").font(AurotroneType.body).tag(AurotronePullRequestOpenTarget.gitHub)
                 } label: {
                     Text("Open pull requests in").font(SettingsType.label)
                 }

@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodexAppInventoryCache } from "./app-inventory-cache.js";
 import { codexAppInventoryResponse } from "./app-inventory.test-helpers.js";
@@ -66,7 +66,7 @@ describe("Codex app inventory across physical process restart", () => {
   const processes: Array<{ close: () => void }> = [];
 
   beforeEach(() => {
-    tempDir = tempDirs.make("o-cold-app-inventory-");
+    tempDir = tempDirs.make("aurotrone-cold-app-inventory-");
   });
   afterEach(() => {
     for (const process of processes.splice(0)) {

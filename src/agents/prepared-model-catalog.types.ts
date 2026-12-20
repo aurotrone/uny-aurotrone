@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import type { PreparedAgentCredentialModes } from "./agent-auth-credential-modes.js";
@@ -10,8 +10,8 @@ export type PublishedModelCatalogOwnerCandidate = Readonly<{
   agentId?: string;
   agentDir: string;
   workspaceDir?: string;
-  config: OConfig;
-  observationConfig: OConfig;
+  config: AurotroneConfig;
+  observationConfig: AurotroneConfig;
   authModes: PreparedAgentCredentialModes;
   authStore?: AuthProfileStore;
   metadataSnapshot: PluginMetadataSnapshot;

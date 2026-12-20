@@ -10,7 +10,7 @@ const suite = createControlUiE2eSuite({ name: "Modal completion actions" });
 const exactButton = (host: Page | Locator, name: string) =>
   host.getByRole("button", { name, exact: true });
 const modalFor = (page: Page, label: string) =>
-  page.locator(`o-modal-dialog[label="${label}"]`);
+  page.locator(`aurotrone-modal-dialog[label="${label}"]`);
 async function inspectActions(page: Page, modal: Locator, selector: string) {
   const dialog = modal.getByRole("dialog");
   const footer = modal.locator(selector).last();
@@ -105,7 +105,7 @@ suite.define(() => {
             const bounds = element.getBoundingClientRect();
             const form = element.querySelector<HTMLFormElement>("form.workboard-card-draft")!;
             const actions = [
-              ...form.querySelectorAll<HTMLButtonElement>("o-modal-actions button"),
+              ...form.querySelectorAll<HTMLButtonElement>("aurotrone-modal-actions button"),
             ];
             return {
               count: actions.length,
@@ -124,7 +124,7 @@ suite.define(() => {
             };
           });
           expect(placement).toEqual({ count: 2, contained: true, submitOwned: true });
-          await exactButton(dialog.locator("o-modal-actions"), "Cancel").click();
+          await exactButton(dialog.locator("aurotrone-modal-actions"), "Cancel").click();
           await expect.poll(() => dialog.isVisible()).toBe(false);
         }
         expect(await gateway.getRequests("workboard.cards.create")).toHaveLength(0);
@@ -145,20 +145,20 @@ suite.define(() => {
         await gateway.emitGatewayEvent("update.available", { updateAvailable: available });
         await page.locator(".sidebar-issues-button:visible").click();
         const issue = page.locator(
-          'o-sidebar-update-card[data-attention-kind="updateAvailable"]',
+          'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
         );
         await issue.locator("summary").click();
         await issue.locator(".sidebar-update-card__action").click();
         const modal = modalFor(page, "Update and restart?");
         for (const width of [1440, 390, 320]) {
           await page.setViewportSize({ width, height: 1000 });
-          await inspectActions(page, modal, "o-modal-actions");
+          await inspectActions(page, modal, "aurotrone-modal-actions");
         }
         expect(await gateway.getRequests("update.run")).toHaveLength(0);
         await exactButton(modal, "Update and restart").click();
         await gateway.waitForRequest("update.run");
         await exactButton(modal, "Updating…").waitFor();
-        await inspectActions(page, modal, "o-modal-actions");
+        await inspectActions(page, modal, "aurotrone-modal-actions");
         expect(await gateway.getRequests("update.run")).toHaveLength(1);
       },
     ));

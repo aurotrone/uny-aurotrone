@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isSubagentSessionKey } from "../../../routing/session-key.js";
 import { joinPresentTextSegments } from "../../../shared/text/join-segments.js";
 import { buildSubagentStandingInstructions } from "./subagent-system-prompt.js";
@@ -6,7 +6,7 @@ import { buildSubagentStandingInstructions } from "./subagent-system-prompt.js";
 export async function withSubagentStandingInstructions(params: {
   sessionKey?: string;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   spawnDepth?: number;
   persistent?: string;
 }): Promise<string | undefined> {

@@ -6,11 +6,11 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { clearActivePluginRegistry } from "../plugins/runtime.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { bindSessionMcpRuntimeTestScheduler } from "./agent-bundle-mcp-manager.test-support.js";
 import { upsertAuthProfileAsync } from "./auth-profiles/profiles.js";
@@ -42,7 +42,7 @@ const model = "gpt-5.5";
 const profileId = "openai:default";
 const revisionInstruction = "Include the verification result in your answer.";
 
-function configWithModelName(base: OConfig, name: string): OConfig {
+function configWithModelName(base: AurotroneConfig, name: string): AurotroneConfig {
   const next = structuredClone(base);
   const openai = next.models?.providers?.openai;
   assert(openai);
@@ -57,7 +57,7 @@ async function runWithPublicationDuringPreparation(params: {
   modelOnlyPrompt?: string;
   publishDuringInPlaceRetry?: "silent-error" | "settled-tool" | "revision" | "provider-error";
 }) {
-  return await withOTestState({ label: "superseded-preparation" }, async (state) => {
+  return await withAurotroneTestState({ label: "superseded-preparation" }, async (state) => {
     await bindSessionMcpRuntimeTestScheduler();
     if (params.publishDuringInPlaceRetry === "provider-error") {
       await state.writeJson("agents/main/agent/settings.json", {
@@ -78,10 +78,10 @@ async function runWithPublicationDuringPreparation(params: {
       body: `module.exports = { id: "preparation-proof", register(api) {
         ${
           params.publishDuringInPlaceRetry === "revision"
-            ? `api.on("before_agent_finalize", () => { if (!globalThis.oPreparationRevisionRuns) { globalThis.oPreparationRevisionRuns = 1; return { action: "revise", reason: ${JSON.stringify(revisionInstruction)} }; } });`
+            ? `api.on("before_agent_finalize", () => { if (!globalThis.aurotronePreparationRevisionRuns) { globalThis.aurotronePreparationRevisionRuns = 1; return { action: "revise", reason: ${JSON.stringify(revisionInstruction)} }; } });`
             : ""
         }
-        api.registerTool({ name: "preparation_probe", label: "Preparation probe", description: "Return a synthetic record.", parameters: { type: "object", properties: {} }, execute: async () => { globalThis.oPreparationProbeRuns = (globalThis.oPreparationProbeRuns ?? 0) + 1; return { content: [{ type: "text", text: "synthetic tool result" }] }; } });
+        api.registerTool({ name: "preparation_probe", label: "Preparation probe", description: "Return a synthetic record.", parameters: { type: "object", properties: {} }, execute: async () => { globalThis.aurotronePreparationProbeRuns = (globalThis.aurotronePreparationProbeRuns ?? 0) + 1; return { content: [{ type: "text", text: "synthetic tool result" }] }; } });
       }};`,
     });
     const config = cacheRunnerConfig({
@@ -109,17 +109,17 @@ async function runWithPublicationDuringPreparation(params: {
       agentId: "main",
       sessionId,
       sessionKey: `agent:main:${sessionId}`,
-      storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
     const host = getAiTransportHost();
     const requests: Array<Record<string, unknown>> = [];
     const probe = globalThis as {
-      oPreparationProbeRuns?: number;
-      oPreparationRevisionRuns?: number;
+      aurotronePreparationProbeRuns?: number;
+      aurotronePreparationRevisionRuns?: number;
     };
-    probe.oPreparationProbeRuns = 0;
-    probe.oPreparationRevisionRuns = 0;
+    probe.aurotronePreparationProbeRuns = 0;
+    probe.aurotronePreparationRevisionRuns = 0;
     const publish = async (label: string) => {
       const next = configWithModelName(config, `GPT publication ${label}`);
       setRuntimeConfigSnapshot(next);
@@ -232,7 +232,7 @@ async function runWithPublicationDuringPreparation(params: {
         requests,
         preparations,
         attemptBootstraps,
-        toolRuns: probe.oPreparationProbeRuns,
+        toolRuns: probe.aurotronePreparationProbeRuns,
       };
     } finally {
       attemptPreparation.beforeSkills = undefined;

@@ -23,10 +23,10 @@ import {
 } from "../../scripts/publish-model-catalog.mts";
 import { prepareThinkingProfileFixture } from "../../src/agents/model-profile-thinking.test-support.js";
 import { resolveThinkingSelectionForModel } from "../../src/auto-reply/thinking.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../src/config/types.plugins.js";
 import { planEffectiveModelCatalogRows } from "../../src/model-catalog/index.js";
-import { discoverOPlugins } from "../../src/plugins/discovery.js";
+import { discoverAurotronePlugins } from "../../src/plugins/discovery.js";
 import { loadPluginManifestRegistryCore } from "../../src/plugins/manifest-registry.js";
 import { loadPluginManifest } from "../../src/plugins/manifest.js";
 import { createPluginCache, withPluginCache } from "../../src/plugins/plugin-cache.js";
@@ -76,7 +76,7 @@ export async function expectPublishedProfileDefaults(
   ) & { profileFile: string },
 ): Promise<void> {
   const root = path.join(repoRoot, "extensions", params.pluginDir);
-  const sourceBytes = fs.readFileSync(path.join(root, "o.plugin.json"), "utf8");
+  const sourceBytes = fs.readFileSync(path.join(root, "aurotrone.plugin.json"), "utf8");
   const raw: unknown = JSON.parse(sourceBytes);
   assert(isRecord(raw));
   const rawBefore = structuredClone(raw);
@@ -158,7 +158,7 @@ export async function expectPublishedProfileDefaults(
     if (bundled) {
       const pkg: unknown = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
       expect(pkg).toHaveProperty("private", true);
-      expect(pkg).not.toHaveProperty("o.build.bundledDist", false);
+      expect(pkg).not.toHaveProperty("aurotrone.build.bundledDist", false);
     }
     const packaged = bundled
       ? undefined
@@ -180,7 +180,7 @@ export async function expectPublishedProfileDefaults(
         { pluginId: manifest.id, manifestPath, manifest },
         {
           pluginId: "seeds",
-          manifestPath: "seeds/o.plugin.json",
+          manifestPath: "seeds/aurotrone.plugin.json",
           manifest: {
             modelCatalog: {
               providers: { anthropic: { models: seeds }, openai: { models: seeds } },
@@ -252,7 +252,7 @@ async function expectInstalledProfileDefault({
   const sourcePackageDir = path.join(repoRoot, "extensions", pluginDir);
   const sourcePlan = resolvePluginNpmRuntimeBuildPlan({ repoRoot, packageDir: sourcePackageDir });
   assert(sourcePlan);
-  expect(sourcePlan.packageJson.o?.build?.bundledDist).toBe(false);
+  expect(sourcePlan.packageJson.aurotrone?.build?.bundledDist).toBe(false);
   assert(typeof sourcePlan.rootPackageJson?.version === "string");
   const hostVersion = sourcePlan.rootPackageJson.version;
   const pluginId = sourcePlan.manifest.id;
@@ -261,7 +261,7 @@ async function expectInstalledProfileDefault({
   expect(pluginId).toBe(expectedPluginId ?? providerId);
   expect(sourcePlan.manifest.providers).toContain(providerId);
 
-  const root = tempDirs.make("o-installed-profile-defaults-");
+  const root = tempDirs.make("aurotrone-installed-profile-defaults-");
   const packageDir = path.join(root, "candidate", pluginDir);
   const installedRoot = path.join(root, "state/extensions", pluginId);
   const activationKey = `installed-profile-runtime:${root}`;
@@ -273,7 +273,7 @@ async function expectInstalledProfileDefault({
     version: hostVersion,
   });
   fs.mkdirSync(packageDir, { recursive: true });
-  for (const file of ["package.json", "o.plugin.json"]) {
+  for (const file of ["package.json", "aurotrone.plugin.json"]) {
     fs.copyFileSync(path.join(sourcePackageDir, file), path.join(packageDir, file));
   }
   for (const entry of sourcePlan.sourceEntries) {
@@ -290,7 +290,7 @@ async function expectInstalledProfileDefault({
   try {
     withAugmentedPluginNpmManifestForPackage(params, ({ packageDir: packedRoot }) => {
       fs.mkdirSync(installedRoot, { recursive: true });
-      for (const file of ["package.json", "o.plugin.json"]) {
+      for (const file of ["package.json", "aurotrone.plugin.json"]) {
         fs.copyFileSync(path.join(packedRoot, file), path.join(installedRoot, file));
       }
       fs.cpSync(path.join(packedRoot, "dist"), path.join(installedRoot, "dist"), {
@@ -313,7 +313,7 @@ async function expectInstalledProfileDefault({
       installPath: installedRoot,
     };
     const installRecords = { [pluginId]: installRecord };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: [pluginId], entries: { [pluginId]: { enabled: true } } },
       models: { catalogRefresh: { enabled: false } },
     };
@@ -324,7 +324,7 @@ async function expectInstalledProfileDefault({
       assert(source.ok && published.ok);
       expect(published.manifest.modelCatalog).toEqual(source.manifest.modelCatalog);
 
-      const discovery = discoverOPlugins({ env, installRecords });
+      const discovery = discoverAurotronePlugins({ env, installRecords });
       const registry = loadPluginManifestRegistryCore({ discovery, env, installRecords, config });
       expect(registry.plugins).toHaveLength(1);
       const [installed] = registry.plugins;

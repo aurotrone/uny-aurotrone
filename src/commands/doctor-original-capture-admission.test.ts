@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { createDoctorOriginalCaptureHook } from "./doctor-original-capture-admission.js";
 import * as originalCapture from "./doctor-original-capture.js";
 
@@ -21,7 +21,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     fs.chmodSync(store, 0o660);
     const before = [directory, store].map((file) => fs.lstatSync(file, { bigint: true }));
     let current = true;
-    const scope = createODatabaseMaintenanceScope({
+    const scope = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent() {
         if (!current) {

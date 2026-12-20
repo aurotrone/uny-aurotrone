@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import type { DatabaseSync } from "node:sqlite";
-import { encodeMemoryEmbedding } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { expect, it, vi } from "vitest";
 import {
   createManagerIndexFixture,

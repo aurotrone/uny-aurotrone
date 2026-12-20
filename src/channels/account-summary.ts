@@ -1,7 +1,7 @@
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildRuntimeAccountStatusSnapshot } from "../plugin-sdk/status-helpers.js";
 import { asBoolean } from "../utils/boolean.js";
 import { readChannelAccountConfigured } from "./account-configuration.js";
@@ -74,7 +74,7 @@ export function buildChannelAccountSnapshotFromInspection(params: {
 export async function buildChannelAccountSummary(params: {
   plugin: ChannelPlugin;
   account: unknown;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   enabled: boolean;
   configured: boolean;
@@ -91,7 +91,7 @@ export async function buildChannelAccountSummary(params: {
 
 export function formatChannelAllowFrom(params: {
   plugin: ChannelPlugin;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   allowFrom: Array<string | number>;
 }): string[] {
@@ -130,7 +130,7 @@ export function buildChannelAccountNotes(
 export async function resolveChannelAccountConfigured(params: {
   plugin: ChannelPlugin;
   account: unknown;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Promise<boolean> {
   return await readChannelAccountConfigured(params);
 }

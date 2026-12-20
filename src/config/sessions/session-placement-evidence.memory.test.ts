@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "./session-actor-storage-binding.js";
 import { readPlacementSessionIdentityEvidence } from "./session-placement-evidence.js";
@@ -22,7 +22,7 @@ it("resolves current and ambiguous memory identities without creating missing ow
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
   const location = {
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   const owner = memorySessionActorOwners.get(location);
   const keyFor = (name: string) => `agent:main:dashboard:incognito-${name}`;

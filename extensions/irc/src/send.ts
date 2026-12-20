@@ -2,15 +2,15 @@ import { randomUUID } from "node:crypto";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
-} from "o/plugin-sdk/channel-outbound";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { convertMarkdownTables, stripMarkdown } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { convertMarkdownTables, stripMarkdown } from "aurotrone/plugin-sdk/text-chunking";
 import { resolveIrcAccount } from "./accounts.js";
 import { connectIrcClient } from "./client.js";
 import { buildIrcConnectOptions } from "./connect-options.js";

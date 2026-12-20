@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   clearAgentHarnesses,
   listRegisteredAgentHarnesses,
@@ -59,7 +59,7 @@ describe("hasResolvedThinkingCatalogEntry", () => {
   );
 });
 
-function openAIConfig(runtime: string): OConfig {
+function openAIConfig(runtime: string): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -102,7 +102,7 @@ describe("resolveEffectiveAgentRuntime", () => {
           throw new Error("projection must not execute");
         },
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { store: "/synthetic/shared.sqlite" },
         agents: {
           ownership: "explicit",
@@ -148,7 +148,7 @@ describe("resolveEffectiveAgentRuntime", () => {
 
   it.each<{
     name: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionEntry?: Parameters<typeof resolveEffectiveAgentRuntime>[0]["sessionEntry"];
     expected: string;
   }>([
@@ -341,7 +341,7 @@ describe("resolveEffectiveAgentRuntime", () => {
   });
 
   it("re-evaluates every candidate from the immutable request so later support can upgrade", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           models: {

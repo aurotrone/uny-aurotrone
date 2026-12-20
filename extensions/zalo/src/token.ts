@@ -1,11 +1,11 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import type { BaseTokenResolution } from "o/plugin-sdk/channel-contract";
-import { resolveAccountEntry } from "o/plugin-sdk/routing";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import type { BaseTokenResolution } from "aurotrone/plugin-sdk/channel-contract";
+import { resolveAccountEntry } from "aurotrone/plugin-sdk/routing";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
 import {
   resolveSecretInputString,
   type SecretInputStringResolutionMode,
-} from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/secret-input";
 import type { ResolvedZaloAccount, ZaloConfig, ZaloTokenStatus } from "./types.js";
 
 type ZaloTokenResolution = BaseTokenResolution & {

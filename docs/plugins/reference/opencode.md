@@ -1,5 +1,5 @@
 ---
-summary: "Adds OpenCode model provider support to O."
+summary: "Adds OpenCode model provider support to Aurotrone."
 read_when:
   - You are installing, configuring, or auditing the opencode plugin
 title: "OpenCode plugin reference"
@@ -7,10 +7,10 @@ title: "OpenCode plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
-Adds OpenCode model provider support to O.
+Adds OpenCode model provider support to Aurotrone.
 
 ## Distribution
 
@@ -22,7 +22,7 @@ Adds OpenCode model provider support to O.
 - Providers: `opencode`
 - Contracts: `mediaUnderstandingProviders`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Native sessions
 
@@ -46,7 +46,7 @@ Failed CLI calls produce an `opencode/session-catalog` warning in Gateway logs.
 Turn **OpenCode Session Catalog** off under **Config > Plugins > OpenCode** to
 disable discovery. It is enabled by default.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->
 
 ## Related docs
 

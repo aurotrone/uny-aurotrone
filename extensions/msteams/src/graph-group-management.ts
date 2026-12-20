@@ -1,4 +1,4 @@
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { resolveGraphMessageContext } from "./graph-messages.js";
 import { deleteGraphRequest, escapeOData, fetchAllGraphPages, mutateGraphJson } from "./graph.js";
 
@@ -19,7 +19,7 @@ function resolveConversationMemberRoles(
 }
 
 export async function addParticipantMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   userId: string;
@@ -44,7 +44,7 @@ export async function addParticipantMSTeams(params: {
 }
 
 export async function removeParticipantMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   userId: string;
@@ -80,7 +80,7 @@ export async function removeParticipantMSTeams(params: {
 }
 
 export async function renameGroupMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   name: string;

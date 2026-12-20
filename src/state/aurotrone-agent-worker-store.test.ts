@@ -51,33 +51,33 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { killPidIfAlive } from "../test-utils/process-tree.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
-import { TRANSCRIPT_PLANNER_LEASE_PREFIX } from "./o-agent-db-contract.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import { openOAgentDatabaseReadOnly } from "./o-agent-db-readonly.js";
-import { revokeAgentDatabaseResources } from "./o-agent-db-resources.js";
-import { withOAgentDatabaseWrite } from "./o-agent-db-write.js";
+import { TRANSCRIPT_PLANNER_LEASE_PREFIX } from "./aurotrone-agent-db-contract.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly.js";
+import { revokeAgentDatabaseResources } from "./aurotrone-agent-db-resources.js";
+import { withAurotroneAgentDatabaseWrite } from "./aurotrone-agent-db-write.js";
 import {
-  openOAgentDatabase as openDatabase,
-  closeOAgentDatabasesForTest,
-} from "./o-agent-db.js";
-import type { OAgentDatabaseExecution } from "./o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecution as captureExecution } from "./o-agent-execution.js";
+  openAurotroneAgentDatabase as openDatabase,
+  closeAurotroneAgentDatabasesForTest,
+} from "./aurotrone-agent-db.js";
+import type { AurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecution as captureExecution } from "./aurotrone-agent-execution.js";
 import {
-  openOAgentSqliteWorkerStore as openWorkerStore,
-  openOAgentSqliteWorkerStoreV2 as openWorkerStoreV2,
-  type OAgentSqliteWorkerStore,
-  type OAgentSqliteWorkerStoreV2,
-} from "./o-agent-worker-store.js";
-import { agentWorkerStoreFixtureEntrypoint } from "./o-agent-worker-store.runtime.test-support.js";
+  openAurotroneAgentSqliteWorkerStore as openWorkerStore,
+  openAurotroneAgentSqliteWorkerStoreV2 as openWorkerStoreV2,
+  type AurotroneAgentSqliteWorkerStore,
+  type AurotroneAgentSqliteWorkerStoreV2,
+} from "./aurotrone-agent-worker-store.js";
+import { agentWorkerStoreFixtureEntrypoint } from "./aurotrone-agent-worker-store.runtime.test-support.js";
 import type {
   AgentWorkerFixtureOperations as AgentOperations,
   bindSqliteWorkerBackend,
-} from "./o-agent-worker-store.test-support.js";
-import { waitForFixtureEntry } from "./o-agent-worker-store.wait.test-support.js";
-import { runOAgentWorkerWrite as runWorkerWrite } from "./o-agent-write-admission.js";
-import { retainOStateDatabaseForIdle } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { createStateReadPool } from "./o-state-read-pool.js";
+} from "./aurotrone-agent-worker-store.test-support.js";
+import { waitForFixtureEntry } from "./aurotrone-agent-worker-store.wait.test-support.js";
+import { runAurotroneAgentWorkerWrite as runWorkerWrite } from "./aurotrone-agent-write-admission.js";
+import { retainAurotroneStateDatabaseForIdle } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { createStateReadPool } from "./aurotrone-state-read-pool.js";
 
 const allow = () => undefined;
 const append = (value: string, input: Omit<AgentOperations["append"]["input"], "value"> = {}) => ({
@@ -101,7 +101,7 @@ const expectValues = (db: { prepare(sql: string): { all(): unknown } }, values: 
   );
 
 const leaseReader =
-  (shared: ReturnType<typeof openOStateDatabase>, columns = "lease_id") =>
+  (shared: ReturnType<typeof openAurotroneStateDatabase>, columns = "lease_id") =>
   (pathname = options.path) =>
     shared.db
       .prepare(`SELECT ${columns} FROM agent_database_leases WHERE path = ? ORDER BY lease_id`)
@@ -136,15 +136,15 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       await Promise.all([...executions].map((execution) => execution.release()));
       executions.clear();
       vi.restoreAllMocks();
-      await closeOAgentDatabasesAsync(root);
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync(root);
+      closeAurotroneAgentDatabasesForTest();
     });
     await fixture.cleanup();
     cleanup();
   }),
 );
-const workers = new Set<OAgentSqliteWorkerStore<AgentOperations>>();
-const executions = new Set<OAgentDatabaseExecution>();
+const workers = new Set<AurotroneAgentSqliteWorkerStore<AgentOperations>>();
+const executions = new Set<AurotroneAgentDatabaseExecution>();
 let sourceMode: "borrowed" | "captured" = "borrowed";
 let receipts: FixtureReceiptChannel;
 beforeAll(async () => {
@@ -187,8 +187,8 @@ it.each([false, true])(
     if (execution) {
       executions.add(execution);
     }
-    const shared = openOStateDatabase();
-    const releaseState = retainOStateDatabaseForIdle(shared);
+    const shared = openAurotroneStateDatabase();
+    const releaseState = retainAurotroneStateDatabaseForIdle(shared);
     const readLeases = leaseReader(shared);
     const hostLeases = readLeases();
     let following = worker;
@@ -218,7 +218,7 @@ it.each([false, true])(
       expectValues(db, ["first", "second", "third", "cleanup"]);
       await following.close();
       await execution?.release();
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       await vi.waitFor(() => expect(db.isOpen).toBe(false));
       expect(readLeases()).toEqual([]);
       expect(walBytes(options.path)).toBe(0);
@@ -329,7 +329,7 @@ describe("pooled agent publication owner (captured source)", () => {
         await waitForFixtureEntry(receipts, transactionMarker, native, signal);
         const observed: string[] = [];
         const writes = ["first", "second"].map((value) =>
-          withOAgentDatabaseWrite(
+          withAurotroneAgentDatabaseWrite(
             options,
             () => {
               observed.push(value);
@@ -494,7 +494,7 @@ describe("pooled agent publication owner (captured source)", () => {
 
   it("retains failed lease cleanup for exact retry", async () => {
     const { db, worker } = await setup();
-    const shared = openOStateDatabase();
+    const shared = openAurotroneStateDatabase();
     const readLeases = leaseReader(shared, "*");
     const hostLeases = readLeases();
     expect(hostLeases).toHaveLength(1);
@@ -546,7 +546,7 @@ describe("pooled agent publication owner (captured source)", () => {
   });
 });
 
-type V2Worker = OAgentSqliteWorkerStoreV2<AgentOperations>;
+type V2Worker = AurotroneAgentSqliteWorkerStoreV2<AgentOperations>;
 
 async function openV2Worker(
   workerOptions: Partial<Parameters<typeof openWorkerStoreV2>[2]> = {},
@@ -570,7 +570,7 @@ it.each(["standalone", "pinned reader", "external reader"] as const)(
   "settles the last V2 worker before global drain: %s",
   async (scenario) => {
     const host = proofDatabase();
-    await closeOAgentDatabasesAsync(root);
+    await closeAurotroneAgentDatabasesAsync(root);
     expect(host.isOpen).toBe(false);
 
     using posts = vi.spyOn(Worker.prototype, "postMessage");
@@ -583,7 +583,7 @@ it.each(["standalone", "pinned reader", "external reader"] as const)(
     const opened =
       scenario === "standalone"
         ? undefined
-        : openOAgentDatabaseReadOnly(
+        : openAurotroneAgentDatabaseReadOnly(
             options,
             scenario === "pinned reader" ? { lifecycle: "agent" } : {},
           );
@@ -591,8 +591,8 @@ it.each(["standalone", "pinned reader", "external reader"] as const)(
       throw new Error("Missing agent reader");
     }
     const reader = opened?.database;
-    const shared = openOStateDatabase();
-    const releaseState = retainOStateDatabaseForIdle(shared);
+    const shared = openAurotroneStateDatabase();
+    const releaseState = retainAurotroneStateDatabaseForIdle(shared);
     const leases = leaseReader(shared);
     try {
       expect(leases()).toHaveLength(1);
@@ -612,7 +612,7 @@ it.each(["standalone", "pinned reader", "external reader"] as const)(
       if (reader) {
         expectValues(reader.db, ["before"]);
         expect(fs.statSync(`${options.path}-wal`).size).toBeGreaterThan(0);
-        await closeOAgentDatabasesAsync(root);
+        await closeAurotroneAgentDatabasesAsync(root);
         expect(leases()).toHaveLength(0);
         if (scenario === "external reader") {
           expectValues(reader.db, ["before"]);
@@ -638,7 +638,7 @@ describeSpawnTransports(
   () => {
     it("closes cleanly after the transcript planner releases its lease and supervised cleanup expires", async () => {
       proofDatabase();
-      await closeOAgentDatabasesAsync(root);
+      await closeAurotroneAgentDatabasesAsync(root);
       const writer = await openV2Worker();
       await writer.execute(append("committed"), allow);
       {
@@ -647,8 +647,8 @@ describeSpawnTransports(
           busy: 0,
         });
       }
-      const shared = openOStateDatabase();
-      const releaseState = retainOStateDatabaseForIdle(shared);
+      const shared = openAurotroneStateDatabase();
+      const releaseState = retainAurotroneStateDatabaseForIdle(shared);
       const leases = leaseReader(shared);
       const leaseId = `${TRANSCRIPT_PLANNER_LEASE_PREFIX}${randomUUID()}`;
       const planned = createDeferredCore();
@@ -715,7 +715,7 @@ describeSpawnTransports(
         );
         await supervisorShutdown;
         expect(descendantPid && isAlive(descendantPid)).toBe(true);
-        await closeOAgentDatabasesAsync(root);
+        await closeAurotroneAgentDatabasesAsync(root);
         expect(leases()).toEqual([]);
         expect(walBytes(options.path)).toBe(0);
       } finally {
@@ -739,10 +739,10 @@ it.each(["preparing", "replied"])("keeps the agent writer on read abort: %s", as
   const pool = createStateReadPool(readUrl);
   try {
     proofDatabase();
-    await closeOAgentDatabasesAsync(root);
+    await closeAurotroneAgentDatabasesAsync(root);
     const writer = await openV2Worker();
     const thread = await writer.execute(append("before abort"), allow);
-    const state = openOStateDatabase();
+    const state = openAurotroneStateDatabase();
     const request = {
       databasePath: state.path,
       location: state.path,
@@ -779,7 +779,7 @@ it.each(["preparing", "replied"])("keeps the agent writer on read abort: %s", as
     expect(sent).toBe(phase === "replied");
     expect(await writer.execute(append("after abort"), allow)).toBe(thread);
     await writer.close();
-    await closeOAgentDatabasesAsync(root);
+    await closeAurotroneAgentDatabasesAsync(root);
     expect(walBytes(options.path)).toBe(0);
   } finally {
     await pool.close();
@@ -943,7 +943,7 @@ it.for(["owner revocation", "crash", "exit", "resource revocation"] as const)(
 );
 
 it("attributes cold worker reservations to bounded commands and actual outer transactions", async () => {
-  const diagnostics = channel("o.agent-database.reservation");
+  const diagnostics = channel("aurotrone.agent-database.reservation");
   const observations: unknown[] = [];
   const observe = (message: unknown) => observations.push(message);
   diagnostics.subscribe(observe);

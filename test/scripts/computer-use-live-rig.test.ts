@@ -19,10 +19,10 @@ function writeExecutable(filePath: string, source: string): void {
 }
 
 function createRigRepository() {
-  const root = tempDirs.make("o-computer-use-rig-");
+  const root = tempDirs.make("aurotrone-computer-use-rig-");
   const scriptsDev = path.join(root, "scripts", "dev");
   const fakeBin = path.join(root, "fake-bin");
-  const app = path.join(root, "O.app");
+  const app = path.join(root, "Aurotrone.app");
   const appExecutable = path.join(app, "Contents", "MacOS", "Aurotrone");
   const dirs = [scriptsDev, fakeBin, path.dirname(appExecutable), path.join(root, "home")];
   for (const directory of dirs) {
@@ -55,7 +55,7 @@ console.log(JSON.stringify({
 
   runGit(root, "init", "-q");
   runGit(root, "config", "user.name", "Aurotrone Test");
-  runGit(root, "config", "user.email", "o-test@example.com");
+  runGit(root, "config", "user.email", "aurotrone-test@example.com");
   runGit(root, "add", "scripts");
   runGit(root, "commit", "-q", "-m", "fixture");
 
@@ -123,7 +123,7 @@ describe.each(["macos", "linux"] as const)("computer-use %s live rig auth", (pla
     expect(fs.readdirSync(path.join(rig.scratch, "cli-state"))).toEqual([]);
     const configPaths = [gatewayPath, clientPath];
     if (platform === "macos") {
-      const appConfig = path.join(rig.root, "home", `.o-${rig.profile}`, "o.json");
+      const appConfig = path.join(rig.root, "home", `.aurotrone-${rig.profile}`, "aurotrone.json");
       expect(fs.readFileSync(appConfig, "utf8") === fs.readFileSync(clientPath, "utf8")).toBe(true);
       expect(gateway.gateway.nodes.pairing).toBeUndefined();
       configPaths.push(appConfig);
@@ -144,7 +144,7 @@ describe.each(["macos", "linux"] as const)("computer-use %s live rig auth", (pla
     const rig = await prepareRig(platform);
     const gatewayState =
       platform === "macos"
-        ? path.join(rig.root, "home", `.o-${rig.profile}`)
+        ? path.join(rig.root, "home", `.aurotrone-${rig.profile}`)
         : path.join(rig.scratch, "gateway-state");
     for (const [command, state, extra] of [
       ["gateway", gatewayState, []],

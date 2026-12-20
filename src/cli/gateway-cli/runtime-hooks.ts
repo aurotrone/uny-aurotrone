@@ -1,10 +1,10 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export type GatewayRunRuntimeHooks = {
   startDebugProxyCapture?: () => Promise<void>;
   onProcessResourcesSettled?: (outcome: "drained" | "retained") => void;
   releaseManagedProxy?: () => Promise<void> | void;
-  refreshManagedProxy?: (config: OConfig["proxy"]) => Promise<void> | void;
+  refreshManagedProxy?: (config: AurotroneConfig["proxy"]) => Promise<void> | void;
 };
 
 let activeGatewayRunRuntimeHooks: GatewayRunRuntimeHooks = {};

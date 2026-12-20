@@ -119,7 +119,7 @@ async function captureSettled(page: Page, name: string, surface: Locator = page.
     const dir = createControlUiE2eArtifactDir(name);
     await writeFile(
       path.join(dir, "result.png"),
-      await takeControlUiViewportScreenshot(page, surface, [page.locator("o-plugins-page")]),
+      await takeControlUiViewportScreenshot(page, surface, [page.locator("aurotrone-plugins-page")]),
     );
   }
 }
@@ -231,7 +231,7 @@ suite.define(() => {
       expect(request.params).toEqual({ source: "aurohub", packageName: "beta" });
       await gateway.resolveDeferred("plugins.catalog.get", alpha);
       await captureSettled(page, "plugin-installing-ownership");
-      expect(await page.locator("o-modal-dialog").count()).toBe(0);
+      expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
       expect(await gateway.getRequests("plugins.install")).toHaveLength(1);
       await gateway.rejectDeferred("plugins.install", {
         code: "UNAVAILABLE",

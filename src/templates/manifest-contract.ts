@@ -74,7 +74,7 @@ export type TemplateDiagnostic = {
   mcpServerName?: string;
 };
 
-export type TemplateOAgentSettings = {
+export type TemplateAurotroneAgentSettings = {
   model?: string;
   groupChat?: {
     mentionPatterns?: string[];

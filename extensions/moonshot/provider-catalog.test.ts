@@ -1,23 +1,23 @@
 import assert from "node:assert/strict";
-import { calculateCost, type Model } from "o/plugin-sdk/llm";
+import { calculateCost, type Model } from "aurotrone/plugin-sdk/llm";
 import {
   registerSingleProviderPlugin,
   useProviderCatalogMetadata,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildMoonshotProvider, MOONSHOT_BASE_URL, MOONSHOT_CN_BASE_URL } from "./api.js";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import discovery from "./provider-discovery.js";
 
 const { fetchCatalog } = vi.hoisted(() => ({ fetchCatalog: vi.fn<LiveModelCatalogFetchGuard>() }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchCatalog,
 }));
 

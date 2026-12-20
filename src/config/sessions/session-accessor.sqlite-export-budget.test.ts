@@ -1,7 +1,7 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, expect, it, vi } from "vitest";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { loadTranscriptEventsSync } from "./session-accessor.sqlite-read.js";
@@ -12,7 +12,7 @@ vi.mock("../config.js", async () => ({
   getRuntimeConfig: vi.fn().mockReturnValue({}),
 }));
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-transcript-byte-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-transcript-byte-");
 
 it.each([
   { encoding: "UTF-16le" as const, payload: "a".repeat(200), label: "ascii" },
@@ -59,7 +59,7 @@ it.each([
     };
     expectByteBoundary();
     if (encoding !== "UTF-8") {
-      const { db } = openOAgentDatabase({ agentId: "main", path: storePath });
+      const { db } = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       db.prepare(
         "UPDATE transcript_events SET event_utf8_bytes = ? WHERE session_id = ? AND seq = 2",
       ).run(Buffer.byteLength(JSON.stringify(events[2]), "utf8"), sessionId);

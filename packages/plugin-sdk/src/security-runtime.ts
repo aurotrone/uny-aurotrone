@@ -36,7 +36,7 @@ export {
   resolveLocalPathFromRootsSync,
   resolvePinnedHostnameWithPolicy,
   resolvePinnedMainDmOwnerFromAllowlist,
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   resolveStrictExistingPathsWithinRoot,
   root,
   safeEqualSecret,

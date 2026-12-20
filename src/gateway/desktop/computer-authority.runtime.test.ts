@@ -20,7 +20,7 @@ import {
   createColdPluginFixture,
 } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import { createGatewayAuxHandlers } from "../server-aux-handlers.js";
 import { createGatewayAuxHandlerTestParams } from "../server-aux-handlers.test-support.js";
@@ -34,7 +34,7 @@ import { computerCapabilities } from "./computer.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createRuntimeFixture(pluginId: string, managed = false) {
-  const state = await createOTestState({ label: pluginId, applyEnv: managed });
+  const state = await createAurotroneTestState({ label: pluginId, applyEnv: managed });
   const pluginRoot = state.path("plugin");
   fs.mkdirSync(pluginRoot);
   const fixture = createColdPluginFixture({
@@ -128,7 +128,7 @@ it.each(["direct-run", "parent-closes-scope", "scope-closes"] as const)(
       `
 const fs = require("node:fs");
 const http = require("node:http");
-const { registerComputerUseProvider } = require("o/plugin-sdk/computer-use");
+const { registerComputerUseProvider } = require("aurotrone/plugin-sdk/computer-use");
 const record = (event) => fs.appendFileSync(${JSON.stringify(events)}, event + "\\n");
 const effects = ${JSON.stringify(effects)};
 const request = (route, signal) => new Promise((resolve, reject) => {
@@ -368,7 +368,7 @@ it.each(["sync", "async", "reject"] as const)(
       fixture.runtimeSource,
       `
 const { appendFileSync } = require("node:fs");
-const { registerComputerUseProvider } = require("o/plugin-sdk/computer-use");
+const { registerComputerUseProvider } = require("aurotrone/plugin-sdk/computer-use");
 const record = (event) => appendFileSync(${JSON.stringify(lifecycleFile)}, event + "\\n");
 process.once("exit", (code) => record("exit:" + code));
 record("runtime:" + process.execPath);

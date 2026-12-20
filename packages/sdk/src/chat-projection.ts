@@ -1,7 +1,7 @@
 import { asRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
 import { resolveSdkLifecycleEventType } from "./run-terminal.js";
-import type { OEvent } from "./types.js";
+import type { AurotroneEvent } from "./types.js";
 
 type ChatProjectionState = "delta" | "final" | "error" | "aborted";
 
@@ -10,7 +10,7 @@ type ChatProjection = {
   payload: Record<string, unknown>;
 };
 
-export function readChatProjection(event: OEvent): ChatProjection | undefined {
+export function readChatProjection(event: AurotroneEvent): ChatProjection | undefined {
   const raw = event.raw;
   if (event.type !== "raw" || raw?.event !== "chat") {
     return undefined;
@@ -38,13 +38,13 @@ export function readChatProjectionText(payload: Record<string, unknown>): string
   return texts.length > 0 ? texts.join("") : undefined;
 }
 
-export function isAssistantRunEvent(event: OEvent): boolean {
+export function isAssistantRunEvent(event: AurotroneEvent): boolean {
   return (
     Boolean(event.raw) && (event.type === "assistant.delta" || event.type === "assistant.message")
   );
 }
 
-export function isTerminalRunEvent(event: OEvent): boolean {
+export function isTerminalRunEvent(event: AurotroneEvent): boolean {
   return (
     event.type === "run.completed" ||
     event.type === "run.failed" ||
@@ -54,10 +54,10 @@ export function isTerminalRunEvent(event: OEvent): boolean {
 }
 
 export function normalizeChatProjectionEvent(
-  event: OEvent,
+  event: AurotroneEvent,
   projection: ChatProjection,
   previousText: string | undefined,
-): OEvent {
+): AurotroneEvent {
   const { payload, state } = projection;
   const text = readChatProjectionText(payload);
   if (state === "delta") {

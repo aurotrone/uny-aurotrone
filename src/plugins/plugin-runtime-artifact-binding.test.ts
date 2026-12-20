@@ -13,9 +13,9 @@ import { writeArtifacts } from "./public-surface.test-support.js";
 import { createPluginRecord } from "./status.test-helpers.js";
 
 const owner = vi.hoisted(() => ({ packageRoot: "" }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRootSync: () => owner.packageRoot,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRootSync: () => owner.packageRoot,
 }));
 let root: string;
 
@@ -99,7 +99,7 @@ it.each(["file", "directory", "symlink"] as const)(
         name: "@aurotrone/workboard",
         aurotrone: { extensions: ["./index.js"] },
       },
-      "o.plugin.json": { id: "workboard", configSchema: { type: "object" } },
+      "aurotrone.plugin.json": { id: "workboard", configSchema: { type: "object" } },
     });
     const alias = path.join(root, "linked-workboard");
     if (kind === "symlink") {

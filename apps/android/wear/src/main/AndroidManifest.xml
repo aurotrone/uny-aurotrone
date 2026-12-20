@@ -23,7 +23,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OWear">
+        android:theme="@style/Theme.AurotroneWear">
 
         <meta-data
             android:name="com.google.android.wearable.standalone"
@@ -34,7 +34,7 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=".main"
-            android:theme="@style/Theme.OWear.Starting">
+            android:theme="@style/Theme.AurotroneWear.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -55,19 +55,19 @@
                 <data
                     android:scheme="wear"
                     android:host="*"
-                    android:pathPrefix="/o/wear/v1/" />
+                    android:pathPrefix="/aurotrone/wear/v1/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
                 <data
                     android:scheme="wear"
                     android:host="*"
-                    android:path="/o_phone_proxy_v1" />
+                    android:path="/aurotrone_phone_proxy_v1" />
             </intent-filter>
         </service>
 
         <service
-            android:name=".OTileService"
+            android:name=".AurotroneTileService"
             android:description="@string/tile_description"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_foreground"

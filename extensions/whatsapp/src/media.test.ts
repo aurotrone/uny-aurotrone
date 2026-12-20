@@ -2,19 +2,19 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { captureEnv, mockPinnedHostnameResolution } from "o/plugin-sdk/test-env";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { captureEnv, mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
 import {
   createGrayscaleAlphaPngBuffer,
   createSolidPngBuffer,
-} from "o/plugin-sdk/test-fixtures";
-import { withMockedWindowsPlatform, withRestoredMocks } from "o/plugin-sdk/test-node-mocks";
+} from "aurotrone/plugin-sdk/test-fixtures";
+import { withMockedWindowsPlatform, withRestoredMocks } from "aurotrone/plugin-sdk/test-node-mocks";
 import {
   LocalMediaAccessError,
   loadWebMedia,
   loadWebMediaRaw,
-} from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/web-media";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 let fixtureRoot = "";
@@ -39,7 +39,7 @@ async function expectLocalMediaAccessCode(promise: Promise<unknown>, code: strin
 
 beforeAll(async () => {
   fixtureRoot = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-media-test-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-media-test-"),
   );
   largeJpegBuffer = await fs.readFile("test/fixtures/media/roof-camera-sky.jpg");
   largeJpegFile = await writeTempFile(largeJpegBuffer, ".jpg");
@@ -64,7 +64,7 @@ describe("web media loading", () => {
       path.parse(os.tmpdir()).root,
       "var",
       "lib",
-      "o-media-state-test",
+      "aurotrone-media-state-test",
     );
   });
 
@@ -158,7 +158,7 @@ describe("local media root guard", () => {
   ])("$name", async ({ persistent }) => {
     const file = await fs.realpath(tinyPngFile);
     const actualLstatSync = fsSync.lstatSync;
-    const realTmpRoot = resolvePreferredOTmpDir();
+    const realTmpRoot = resolvePreferredAurotroneTmpDir();
     let unknownInspections = 0;
 
     await withMockedWindowsPlatform(async () => {

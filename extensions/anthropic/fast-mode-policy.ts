@@ -3,8 +3,8 @@ import {
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
   supportsClaudeFastMode,
-} from "o/plugin-sdk/claude-model-runtime";
-import type { ProviderFastModePolicyContext } from "o/plugin-sdk/provider-model-types";
+} from "aurotrone/plugin-sdk/claude-model-runtime";
+import type { ProviderFastModePolicyContext } from "aurotrone/plugin-sdk/provider-model-types";
 import { CLAUDE_CLI_BACKEND_ID } from "./cli-constants.js";
 
 export type AnthropicServiceTier = "auto" | "standard_only";

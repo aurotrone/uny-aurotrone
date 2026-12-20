@@ -13,11 +13,11 @@ it("pipes the SQLite probe through stdin instead of Windows command-line quoting
   );
 });
 it("rejects source targets before installing an npm package", () => {
-  expect(body("Test-OSourcePackageInstallSpec")).toMatch(
-    /\$normalizedTag -eq "main"[^]*\^github:aurotrone\/o/,
+  expect(body("Test-AurotroneSourcePackageInstallSpec")).toMatch(
+    /\$normalizedTag -eq "main"[^]*\^github:aurotrone\/aurotrone/,
   );
-  expect(body("Install-O")).toMatch(
-    /if \(Test-OSourcePackageInstallSpec[^]*?return \$false[^]*?\$installSpec =/,
+  expect(body("Install-Aurotrone")).toMatch(
+    /if \(Test-AurotroneSourcePackageInstallSpec[^]*?return \$false[^]*?\$installSpec =/,
   );
 });
 it("does not read project npmrc when choosing global install freshness args", () => {
@@ -25,7 +25,7 @@ it("does not read project npmrc when choosing global install freshness args", ()
   expect(rawKeyBody).not.toContain("Get-Location");
 });
 it("preserves the min-release-age probe status before raw npmrc detection", () => {
-  const npmInstallBody = body("Install-O");
+  const npmInstallBody = body("Install-Aurotrone");
   const probeStatusCapture = npmInstallBody.indexOf("$minReleaseAgeStatus = $LASTEXITCODE");
   const rawKeyProbe = npmInstallBody.indexOf("Test-NpmConfigRawKey -Key");
   expect(probeStatusCapture).toBeGreaterThan(-1);
@@ -51,7 +51,7 @@ runWithPowerShell("runs the piped installer and validates optional Node versions
 runWithPowerShell.each(["file", "streamed"] as const)(
   "preserves handled failure and caller lifetime through the %s installer entrypoint",
   (mode) => {
-    const nodePrefix = join(harness.createTempDir("o-install-failure-"), "private-node");
+    const nodePrefix = join(harness.createTempDir("aurotrone-install-failure-"), "private-node");
     const scriptPath = join(process.cwd(), SCRIPT_PATH).replaceAll("'", "''");
     const result = runPowerShell(
       mode === "file"
@@ -71,7 +71,7 @@ Write-Output 'installer caller survived'`,
     expect(result.status, result.stdout + result.stderr).toBe(mode === "file" ? 2 : 0);
     expect(result.stderr).toBe("");
     expect(output).toContain("Error: -NodePrefix and -NodeVersion require -NodeOnly.");
-    expect(output.match(/Support: https:\/\/community\.o\.ai\//g)).toHaveLength(1);
+    expect(output.match(/Support: https:\/\/community\.aurotrone\.ai\//g)).toHaveLength(1);
     if (mode === "streamed") {
       expect(output).toContain("caught canonical failure\ninstaller caller survived\n");
     }
@@ -82,8 +82,8 @@ runWithPowerShell(
   () => {
     const result = runPowerShell(["-File", SCRIPT_PATH, "-Help"]);
     expect(result.status, result.stdout + result.stderr).toBe(0);
-    expect(result.stdout).toContain("Support: https://community.o.ai/");
-    expect(result.stdout).toContain("FAQ: https://docs.o.ai/help/faq");
+    expect(result.stdout).toContain("Support: https://community.aurotrone.ai/");
+    expect(result.stdout).toContain("FAQ: https://docs.aurotrone.ai/help/faq");
   },
 );
 runWithPowerShell.each(["valid", "missing-head", "broken-gitfile", "subdirectory"])(
@@ -95,7 +95,7 @@ runWithPowerShell.each(["valid", "missing-head", "broken-gitfile", "subdirectory
       "-InstallerPath",
       join(process.cwd(), SCRIPT_PATH),
       "-FixtureRoot",
-      join(harness.createTempDir("o-install-worktree-"), "fixture"),
+      join(harness.createTempDir("aurotrone-install-worktree-"), "fixture"),
       "-Scenario",
       scenario,
     ]);
@@ -109,7 +109,7 @@ const runHandoffFixture = (scenario: string) => {
     "-InstallerPath",
     join(process.cwd(), SCRIPT_PATH),
     "-FixtureRoot",
-    harness.createTempDir("o-install-handoff-"),
+    harness.createTempDir("aurotrone-install-handoff-"),
     "-Scenario",
     scenario,
   ]);
@@ -127,7 +127,7 @@ runWithWindowsPowerShell(
 );
 runWithWindowsPowerShell("resolves drive-root and linked Git checkout paths without Node", () => {
   const define = (name: string) => `function ${name} {\n${body(name)}}`;
-  const root = harness.createTempDir("o-install-path-");
+  const root = harness.createTempDir("aurotrone-install-path-");
   const physical = join(root, "physical");
   const result = runPowerShell([
     "-Command",
@@ -140,19 +140,19 @@ $physical = '${physical.replaceAll("'", "''")}'
 $alias = Join-Path '${root.replaceAll("'", "''")}' 'alias [checkout]'
 $null = New-Item -ItemType Directory -Path (Join-Path $physical 'nested')
 $null = New-Item -ItemType Junction -Path $alias -Target $physical
-Resolve-GitCheckoutPath -RepoDir "$env:SystemDrive\\o-drive-root-checkout"
+Resolve-GitCheckoutPath -RepoDir "$env:SystemDrive\\aurotrone-drive-root-checkout"
 Resolve-GitCheckoutPath -RepoDir (Join-Path $alias 'nested\\checkout')
 Resolve-GitCheckoutPath -RepoDir $alias`,
   ]);
   expect(result.status, result.stdout + result.stderr).toBe(0);
   const [driveRoot, nested, linked] = result.stdout.trim().toLowerCase().split(/\r?\n/);
-  expect(driveRoot).toMatch(/^[A-Za-z]:\\o-drive-root-checkout$/);
+  expect(driveRoot).toMatch(/^[A-Za-z]:\\aurotrone-drive-root-checkout$/);
   expect(nested).toBe(join(physical, "nested", "checkout").toLowerCase());
   expect(linked).toBe(physical.toLowerCase());
 });
 runWithPowerShell("replaces an existing command wrapper when reinstalling", () => {
   const define = (name: string) => `function ${name} {\n${body(name)}}`;
-  const wrapper = join(harness.createTempDir("o-install-wrapper-"), "o.cmd");
+  const wrapper = join(harness.createTempDir("aurotrone-install-wrapper-"), "aurotrone.cmd");
   const result = runPowerShell([
     "-Command",
     `$ErrorActionPreference = 'Stop'
@@ -172,7 +172,7 @@ runWithPowerShell("restores a conflicted pull before continuing a Git install", 
     "-InstallerPath",
     join(process.cwd(), SCRIPT_PATH),
     "-FixtureRoot",
-    join(harness.createTempDir("o-install-pull-"), "fixture"),
+    join(harness.createTempDir("aurotrone-install-pull-"), "fixture"),
   ]);
   expect(result.status, result.stdout + result.stderr).toBe(0);
 });

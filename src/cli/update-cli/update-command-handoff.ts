@@ -177,7 +177,7 @@ export async function handoffUpdateFromGateway(params: {
   }
   const supervisor =
     detectRespawnSupervisor(process.env, process.platform, {
-      includeLinuxOGatewayServiceMarker: true,
+      includeLinuxAurotroneGatewayServiceMarker: true,
     }) ?? (process.platform === "linux" ? "systemd" : "launchd");
   params.stopProgress();
   const env = resolveOwnedManagedUpdateEnv({

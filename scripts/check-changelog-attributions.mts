@@ -12,12 +12,12 @@ const FORBIDDEN_INTERNAL_THANKS_HANDLES = new Set([
   "hugin-bot",
   "aurotrone",
   "roboauro-bot",
-  "aarav-oai",
+  "aurotrone-oai",
   "tideauro-bot",
 ]);
 const CHANGELOG_THANKS_REQUIRE_HUMAN_CREDIT_HANDLES = new Set([
   "aurosweeper",
-  "o-aurosweeper",
+  "aurotrone-aurosweeper",
 ]);
 
 const THANKS_PATTERN = /\bThanks\b/iu;

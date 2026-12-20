@@ -13,7 +13,7 @@ vi.mock("../../scripts/lib/managed-child-process.mts", async (importOriginal) =>
   runManagedCommand: command,
 }));
 const temporary = useAutoCleanupTempDirTracker(afterAll);
-const stage = temporary.make("o-staging-users-");
+const stage = temporary.make("aurotrone-staging-users-");
 const slot = temporary.make("slôt-");
 const lock = join(slot, "lock");
 beforeAll(() => writeFileSync(lock, "held lock fixture"));

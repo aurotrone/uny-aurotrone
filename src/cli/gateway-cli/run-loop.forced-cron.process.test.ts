@@ -15,7 +15,7 @@ it.skipIf(process.platform === "win32").for([
   "settles admitted cron work before $signal $mode restart",
   { timeout: 60_000 },
   async ({ signal, mode }, { signal: testSignal }) => {
-    const root = fixtures.make("o-forced-cron-");
+    const root = fixtures.make("aurotrone-forced-cron-");
     const { child, observed } = fixtures.start(
       gatewayDirectStopEntrypoints.forcedCronFixture,
       root,

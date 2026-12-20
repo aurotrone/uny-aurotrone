@@ -19,7 +19,7 @@ import type { ConfigWriteOptions } from "./io.types.js";
 import type { ConfigFileWritePathSnapshot } from "./io.write-path.types.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
 import { resolveStateDir } from "./paths.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 import { createConfigWriteAuthorityGuard } from "./write-authority.js";
 
 export function assertConfigFileWritePathSnapshot(
@@ -616,7 +616,7 @@ export function resolveConfigSizeBaselineBytes(params: {
   }
   const canonical = JSON.stringify(
     stampConfigWriteMetadata(
-      parsed.parsed as OConfig,
+      parsed.parsed as AurotroneConfig,
       params.lastTouchedVersionOverride,
       undefined,
       params.env,

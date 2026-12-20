@@ -1,10 +1,10 @@
 import Darwin
 import Foundation
-import OMLXTTSProtocol
-import OMLXTTSRuntime
+import AurotroneMLXTTSProtocol
+import AurotroneMLXTTSRuntime
 
 @main
-enum OMLXTTSHelper {
+enum AurotroneMLXTTSHelper {
     static func main() async {
         do {
             let protocolOutput = try Self.makeProtocolOutput()
@@ -78,7 +78,7 @@ enum OMLXTTSHelper {
     }
 
     private static func log(_ message: String) {
-        FileHandle.standardError.write(Data("o-mlx-tts: \(message)\n".utf8))
+        FileHandle.standardError.write(Data("aurotrone-mlx-tts: \(message)\n".utf8))
     }
 }
 

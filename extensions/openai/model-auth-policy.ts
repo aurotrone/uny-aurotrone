@@ -1,7 +1,7 @@
 import type {
   ProviderModelAuthPolicyContext,
   ProviderModelAuthPolicy,
-} from "o/plugin-sdk/provider-model-types";
+} from "aurotrone/plugin-sdk/provider-model-types";
 import { classifyOpenAIBaseUrl } from "./base-url.js";
 import {
   IDENTITY_AUTH_FLOW,

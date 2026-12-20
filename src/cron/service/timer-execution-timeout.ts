@@ -1,6 +1,6 @@
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { normalizeAgentId, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { deliveryContextFromSession } from "../../utils/delivery-context.read.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import type { CronActiveJobMarker } from "../active-jobs.js";
@@ -35,7 +35,7 @@ export type TimedCronRunOutcome = CronJobExecutionResult & {
   isolatedAgentSetupTimeout?: IsolatedAgentSetupTimeoutSignal;
   activeJobMarker?: CronActiveJobMarker;
   runReceipt?: CronRunReceiptHandle;
-  runReceiptContext?: OStateWorkerContext;
+  runReceiptContext?: AurotroneStateWorkerContext;
   executionSettlement?: Promise<CronExecutionSettlement | void>;
   request?: {
     executionJob: CronJob;

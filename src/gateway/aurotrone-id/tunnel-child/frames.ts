@@ -3,7 +3,7 @@ import {
   MAX_FRAME_BYTES,
   MAX_HTTP_DATA_FRAME_BYTES,
   TunnelProtocolError,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import type { IrohRecvStream, IrohSendStream } from "./addon.js";
 
 const READ_CHUNK = 1 << 20;

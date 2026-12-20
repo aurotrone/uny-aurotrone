@@ -1,11 +1,11 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "O-Tauri AOT",
-  "identifier": "ai.o.tauri.aot",
+  "productName": "Aurotrone-Tauri AOT",
+  "identifier": "ai.aurotrone.tauri.aot",
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["o-aot"]
+        "schemes": ["aurotrone-aot"]
       }
     },
     "updater": {

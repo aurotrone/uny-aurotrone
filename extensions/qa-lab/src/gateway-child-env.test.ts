@@ -35,11 +35,11 @@ describe("QA child service identity", () => {
     async (source) => {
       const supervisorEnv = {
         AUROTRONE_SUPERVISOR_MODE: "external",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway",
-        LAUNCH_JOB_LABEL: "ai.o.gateway",
-        LAUNCH_JOB_NAME: "ai.o.gateway",
-        XPC_SERVICE_NAME: "ai.o.gateway",
-        AUROTRONE_SYSTEMD_UNIT: "o-gateway.service",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
+        LAUNCH_JOB_LABEL: "ai.aurotrone.gateway",
+        LAUNCH_JOB_NAME: "ai.aurotrone.gateway",
+        XPC_SERVICE_NAME: "ai.aurotrone.gateway",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
         INVOCATION_ID: "synthetic-parent-invocation",
         SYSTEMD_EXEC_PID: "1234",
         JOURNAL_STREAM: "8:1234",

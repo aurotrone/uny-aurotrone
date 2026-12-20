@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { findLegacyConfigIssues } from "../config/legacy.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type { LegacyHeartbeatConfig } from "../config/types.agent-defaults.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.js";
 import { readScratchStateFromDatabase } from "../cron/scratch-read.kernel.js";
@@ -34,15 +34,15 @@ import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { updateConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { prepareAutomaticHeartbeatRepair } from "./doctor-automatic-heartbeat-repair.js";
 import {
@@ -62,9 +62,9 @@ import {
 const NOW = Date.parse("2026-10-02T12:00:00Z");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -76,11 +76,11 @@ beforeEach(() => {
 });
 
 function fixture(heartbeat: LegacyHeartbeatConfig = { every: "15m" }) {
-  const root = tempDirs.make("o-heartbeat-cadence-");
+  const root = tempDirs.make("aurotrone-heartbeat-cadence-");
   const env = { ...process.env, HOME: path.join(root, "home"), AUROTRONE_STATE_DIR: root };
   vi.stubEnv("HOME", env.HOME);
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const cfg: OConfigWithLegacyRoster = {
+  const cfg: AurotroneConfigWithLegacyRoster = {
     agents: {
       defaults: { heartbeat },
       list: [{ id: "main", workspace: path.join(root, "workspace") }],
@@ -92,7 +92,7 @@ function fixture(heartbeat: LegacyHeartbeatConfig = { every: "15m" }) {
 type Fixture = ReturnType<typeof fixture>;
 
 function readState(f: Fixture) {
-  return withExistingOStateDatabaseReadOnly(
+  return withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       const rows = loadCronRows(db, storeKey);
@@ -113,7 +113,7 @@ function readState(f: Fixture) {
 }
 
 function writeJob(f: Fixture, job: CronStoredJob) {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       upsertCronJobRow(db, storeKey, job, 0);
@@ -124,7 +124,7 @@ function writeJob(f: Fixture, job: CronStoredJob) {
 }
 
 function deleteJob(f: Fixture, jobId: string) {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       executeSqliteQuerySync(
@@ -169,7 +169,7 @@ function seedLegacyMonitor(f: Fixture, overrides: Partial<Omit<DoctorCronJob, "p
       toolsAllowIsDefault: false,
     },
   };
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, f.storePath, f.env);
       upsertCronJobRow(db, storeKey, placeholder, 0);
@@ -215,7 +215,7 @@ describe("heartbeat cadence Doctor cutover", () => {
     const f = fixture();
     const monitors = await ensureHeartbeatMonitorJobs(f.cfg, f.storePath, f.env);
     const job = monitors.get("main")!;
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         updateConfigMachineStateInDatabase(
           db,
@@ -274,7 +274,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       await maybeMigrateHeartbeatCadenceToCron({ cfg: f.cfg, env: f.env, shouldRepair: false }),
     ).toMatchObject({ changes: [] });
     expect(f.cfg).toEqual(input);
-    await expect(fs.access(resolveOStateSqlitePath(f.env))).rejects.toMatchObject({
+    await expect(fs.access(resolveAurotroneStateSqlitePath(f.env))).rejects.toMatchObject({
       code: "ENOENT",
     });
     expect(await fs.readdir(f.root)).toEqual([]);
@@ -287,7 +287,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       version: 1,
       jobs: [createReloadCronJob({ id: "retained-job", agentId: "main" })],
     });
-    const db = openOStateDatabase({ env: f.env }).db;
+    const db = openAurotroneStateDatabase({ env: f.env }).db;
     db.prepare("DELETE FROM config_machine_state WHERE state_key = 'cron.defaultStoreKey'").run();
     const snapshot = () => ({
       jobs: db
@@ -325,7 +325,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       const f = fixture();
       const job = (await ensureHeartbeatMonitorJobs(f.cfg, f.storePath, f.env)).get("main")!;
       if (storedState === "invalid-legacy-row") {
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               "UPDATE cron_jobs SET payload_kind = 'heartbeat', job_json = '{' WHERE job_id = ?",
@@ -334,7 +334,7 @@ describe("heartbeat cadence Doctor cutover", () => {
           { env: f.env },
         );
       }
-      const config: OConfigWithLegacyRoster = {
+      const config: AurotroneConfigWithLegacyRoster = {
         agents: {
           ownership: "explicit",
           entries: { other: { workspace: path.join(f.root, "other") } },
@@ -353,7 +353,7 @@ describe("heartbeat cadence Doctor cutover", () => {
         AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
       };
       const readRows = () =>
-        withExistingOStateDatabaseReadOnly(
+        withExistingAurotroneStateDatabaseReadOnly(
           ({ db }) => loadCronRows(db, resolveCronStoreKeyInDatabase(db, f.storePath, f.env)),
           { env },
         );
@@ -395,7 +395,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       };
       const legacy = seedLegacyMonitor(f, { enabled, runtimeAuthority: authority });
       const previous = readState(f)!;
-      const scratch = withExistingOStateDatabaseReadOnly(
+      const scratch = withExistingAurotroneStateDatabaseReadOnly(
         ({ db }) =>
           readScratchStateFromDatabase(
             db,
@@ -433,8 +433,8 @@ describe("heartbeat cadence Doctor cutover", () => {
       const retired = await retireHeartbeatWithDoctor(f.cfg, f.env);
       expect(retired.agents?.defaults?.heartbeat).toBeUndefined();
       expect(f.cfg.agents?.defaults?.heartbeat).toEqual({ every: "15m" });
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       const reopened = readState(f)!;
       expect(reopened.receipt).toMatchObject({ jobId: legacy.id, phase: "complete" });
       expect(reopened.jobs).toEqual(converted.jobs);
@@ -774,7 +774,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       seedLegacyMonitor(f, { state: { nextRunAtMs: NOW + 123 } });
       const job = (await ensureHeartbeatMonitorJobs(f.cfg, f.storePath, f.env)).get("main")!;
       const pending = readState(f)!;
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           writeCronJobScratchInDatabase(db, {
             storeKey: resolveCronStoreKeyInDatabase(db, f.storePath, f.env),
@@ -950,7 +950,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       );
       const job = readState(f)!.jobs[0]!;
       expect(job.payload.kind).toBe("agentTurn");
-      vi.spyOn(process, "cwd").mockReturnValue(tempDirs.make("o-heartbeat-cwd-"));
+      vi.spyOn(process, "cwd").mockReturnValue(tempDirs.make("aurotrone-heartbeat-cwd-"));
       expect(await resolveHeartbeatSchedulerSeed(undefined, { env: f.env, readOnly: true })).toBe(
         seed,
       );
@@ -961,7 +961,7 @@ describe("heartbeat cadence Doctor cutover", () => {
 
   it("uses the supplied environment for scheduler identity and storage", async () => {
     const f = fixture();
-    const ambientRoot = tempDirs.make("o-heartbeat-ambient-");
+    const ambientRoot = tempDirs.make("aurotrone-heartbeat-ambient-");
     const ambientEnv = {
       ...f.env,
       HOME: path.join(ambientRoot, "home"),
@@ -987,7 +987,7 @@ describe("heartbeat cadence Doctor cutover", () => {
       anchorMs: phase(supplied.deviceId, agentId),
     });
     expect(
-      withExistingOStateDatabaseReadOnly(
+      withExistingAurotroneStateDatabaseReadOnly(
         ({ db }) => loadCronRows(db, resolveCronStoreKeyInDatabase(db, f.storePath, f.env)),
         { env: ambientEnv },
       ),

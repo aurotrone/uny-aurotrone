@@ -2,26 +2,26 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import {
   fetchLiveProviderModelRows,
   readLiveModelCatalogStringField,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import {
   buildManifestModelProviderConfig,
   getCachedLiveCatalogValue,
-} from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   type LookupFn,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   asSafeIntegerInRange,
   isRecord,
   normalizeBoundedOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export const NVIDIA_DEFAULT_MODEL_ID = "nvidia/nemotron-3-ultra-550b-a55b";
 const NVIDIA_MODELS_URL = "https://integrate.api.nvidia.com/v1/models";

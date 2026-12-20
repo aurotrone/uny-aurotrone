@@ -227,7 +227,7 @@ export async function compileStandaloneArtifacts({
     });
   }
   const id = createHash("sha256")
-    .update("o-standalone-build-v1\0")
+    .update("aurotrone-standalone-build-v1\0")
     .update(
       JSON.stringify({
         ...provenance,
@@ -339,14 +339,14 @@ export async function compileStandaloneArtifacts({
       }
       if (artifact.flavor === "support") {
         const bootstrap = `import { fileURLToPath } from "node:url";
-globalThis.__oStandaloneBuildInfo = Object.freeze(${JSON.stringify(buildInfo)});
+globalThis.__aurotroneStandaloneBuildInfo = Object.freeze(${JSON.stringify(buildInfo)});
 ${sqlite.path ? `if (!process.env.AUROTRONE_SQLITE_LIBRARY?.trim()) { process.env.AUROTRONE_SQLITE_LIBRARY = fileURLToPath(new URL(${JSON.stringify("./runtime/" + sqlite.path)}, import.meta.url)); }` : ""}
 `;
         fs.writeFileSync(path.join(artifact.outputRoot, "debug/bootstrap.mjs"), bootstrap);
         const entry = `import "./bootstrap.mjs";
 import { fileURLToPath } from "node:url";
 process.execArgv.push("--import", fileURLToPath(new URL("./bootstrap.mjs", import.meta.url)));
-const entry = new URL("./runtime/o.mjs", import.meta.url);
+const entry = new URL("./runtime/aurotrone.mjs", import.meta.url);
 process.argv[1] = fileURLToPath(entry);
 await import(entry.href);
 `;

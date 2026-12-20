@@ -129,7 +129,7 @@ api.registerProvider({
   },
   catalog: { order: "simple", async run(ctx) {
     require("node:fs").writeFileSync(${JSON.stringify(discoveryMarker)}, "");
-    const { resolveApiKeyForProvider } = require("o/plugin-sdk/provider-auth-runtime");
+    const { resolveApiKeyForProvider } = require("aurotrone/plugin-sdk/provider-auth-runtime");
     let auth;
     try {
       auth = await resolveApiKeyForProvider({
@@ -185,7 +185,7 @@ api.registerProvider({
             resourceLimits: { maxOldGenerationSizeMb: 512 },
             workerData: {
               kind: "gateway",
-              sourceCaptureDirectory: makeTempDir("o-catalog-oauth-captures-"),
+              sourceCaptureDirectory: makeTempDir("aurotrone-catalog-oauth-captures-"),
             },
             env,
           },

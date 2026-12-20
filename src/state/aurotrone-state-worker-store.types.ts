@@ -4,15 +4,15 @@ import type {
   getSqliteWorkerActorIdentity,
   SqliteWorkerStore,
 } from "../infra/sqlite-worker-store.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import type { OStateWorkerOperations } from "./o-state-worker-contract.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperations } from "./aurotrone-state-worker-contract.js";
 
-export type Store = SqliteWorkerStore<OStateWorkerOperations>;
-export type DomainScope = Pick<SqliteWorkerStore<OStateWorkerOperations>, "execute">;
+export type Store = SqliteWorkerStore<AurotroneStateWorkerOperations>;
+export type DomainScope = Pick<SqliteWorkerStore<AurotroneStateWorkerOperations>, "execute">;
 export type IdleTimer = ReturnType<typeof setTimeout> & { unref?: () => void };
 export type Entry = {
   source: ReturnType<typeof captureRuntimeWorkerSource>;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   opening: Promise<Store | undefined>;
   existingOnly: boolean;
   store?: Store;

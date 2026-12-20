@@ -68,7 +68,7 @@ These apply to docs and to help text longer than two sentences.
 
 - Link text names the destination: the page title, or the thing the reader gets there.
 - For errors, follow [destination rules](error-messages.md#link-to-the-fix) and [product text](product-text.md#settings-and-recovery-links) for channel formats.
-- Other product help may link to the relevant page on `https://docs.aurotrone.eu.cc`.
+- Other product help may link to the relevant page on `https://docs.aurotrone.ai`.
 - Inside docs, links follow the [published link rules](../../../../docs/AGENTS.md#published-link-rules).
 
 ## Local copy check

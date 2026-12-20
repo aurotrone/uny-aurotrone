@@ -1,5 +1,5 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { ChannelGroupContext } from "o/plugin-sdk/channel-contract";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { ChannelGroupContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
@@ -7,10 +7,10 @@ import {
   type GroupToolPolicyConfig,
   type ScopeNode,
   type ScopeTree,
-} from "o/plugin-sdk/channel-policy";
-import { buildChannelKeyCandidates } from "o/plugin-sdk/channel-targets";
-import { parseThreadSessionSuffix } from "o/plugin-sdk/routing";
-import { normalizeHyphenSlug } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/channel-policy";
+import { buildChannelKeyCandidates } from "aurotrone/plugin-sdk/channel-targets";
+import { parseThreadSessionSuffix } from "aurotrone/plugin-sdk/routing";
+import { normalizeHyphenSlug } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import {
   mergeSlackAccountConfig,
   resolveDefaultSlackAccountId,

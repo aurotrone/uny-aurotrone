@@ -8,7 +8,7 @@ export type SqliteReaderCounter = {
   values: BigUint64Array<SharedArrayBuffer>;
 };
 
-const metrics = resolveGlobalSingleton(Symbol.for("o.sqliteReaderMetrics"), () => ({
+const metrics = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteReaderMetrics"), () => ({
   counters: new Map<string, SqliteReaderCounter>(),
   listeners: new Set<(counter: SqliteReaderCounter) => void>(),
   workers: new Map<object, Map<string, SqliteReaderCounter>>(),

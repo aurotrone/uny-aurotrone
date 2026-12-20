@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import { startMSTeamsQaBotFrameworkServer } from "./bot-framework-server.js";
 
 type AdapterFactory = NonNullable<QaRunnerCliRegistration["adapterFactory"]>;
@@ -30,7 +30,7 @@ function nativeConversationId(logicalId: string) {
 
 function renderMSTeamsQaText(text: string) {
   const mentionText = "<at>aurotrone</at>";
-  const renderedText = text.replace(/@o\b/giu, mentionText);
+  const renderedText = text.replace(/@aurotrone\b/giu, mentionText);
   return {
     text: renderedText,
     ...(renderedText === text
@@ -130,7 +130,7 @@ export async function createMSTeamsQaTransportAdapter(
     await fs.writeFile(
       bootstrapPath,
       [
-        'const key = Symbol.for("o.msteams.privateQaRuntime");',
+        'const key = Symbol.for("aurotrone.msteams.privateQaRuntime");',
         `globalThis[key] = ${JSON.stringify({
           connectorUrl: connector.baseUrl,
           nonce,
@@ -247,7 +247,7 @@ export async function createMSTeamsQaTransportAdapter(
             legacyWebhook: false,
           },
         },
-      } satisfies Pick<OConfig, "channels" | "messages">;
+      } satisfies Pick<AurotroneConfig, "channels" | "messages">;
     },
     createRuntimeEnvPatch: () => ({
       AUROTRONE_BUILD_PRIVATE_QA: "1",

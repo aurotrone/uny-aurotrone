@@ -495,7 +495,7 @@ describe("bootstrap artifact download retries", () => {
         requests: [runtimeToken, workerToken],
         installations: [runtimeMinutes * 60_000],
       });
-      expect(result.output).toContain("CRABBOX_PHASE:o-bootstrap-complete");
+      expect(result.output).toContain("CRABBOX_PHASE:aurotrone-bootstrap-complete");
     },
   );
 

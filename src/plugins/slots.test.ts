@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { applyExclusiveSlotSelection, kindsEqual, resetPluginSlotsToDefaults } from "./slots.js";
 
 function selectEngine(overrides: Partial<Parameters<typeof applyExclusiveSlotSelection>[0]>) {
@@ -35,7 +35,7 @@ it.each([
   ["second-engine", undefined],
   ["vendor-plugin", "owner-a"],
 ])("preserves explicit choice %s with legacy owner %s", (choice, legacyContextEngineOwnerId) => {
-  const config: OConfig = { plugins: { slots: { contextEngine: choice } } };
+  const config: AurotroneConfig = { plugins: { slots: { contextEngine: choice } } };
   expect(
     selectEngine({ config, contextEngineIds: ["second-engine"], legacyContextEngineOwnerId }),
   ).toBe(config);
@@ -45,7 +45,7 @@ it.each([false, true])(
   "warns for multiple engines while selecting memory only when requested: %s",
   (memory) => {
     const warn = vi.fn();
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const result = selectEngine({
       config,
       selectedKind: memory ? ["memory", "context-engine"] : "context-engine",
@@ -70,7 +70,7 @@ it.each([
     "memory-core": { enabled: true },
     ...(previous ? { memory: { enabled: true } } : {}),
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { entries, ...(previous ? { slots: { memory: previous } } : {}) },
   };
   const result = applyExclusiveSlotSelection({ config, selectedId, selectedKind: "memory" });

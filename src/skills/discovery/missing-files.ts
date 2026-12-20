@@ -5,7 +5,7 @@ import { findMarkdownFileReferences } from "../../../packages/markdown-core/src/
 import { describeRootFileOpenFailure, openRootFileSync } from "../../infra/boundary-file-read.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 import { findGitRoot } from "../../infra/git-root.js";
-import { resolveOPackageRootsSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootsSync } from "../../infra/aurotrone-root.js";
 import type { Skill } from "../loading/skill-contract.js";
 
 export type MissingSkillFile = { skill: string; file: string; line: number; target: string };
@@ -82,7 +82,7 @@ export function findMissingSkillFiles(
   const skillDirs = new Map(catalog.map(({ skill, dir }) => [skill.name, dir]));
   const projectRoots = new Set([
     ...projectDirs.map((dir) => resolvePathViaExistingAncestorSync(path.resolve(dir))),
-    ...resolveOPackageRootsSync({
+    ...resolveAurotronePackageRootsSync({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: projectDirs[0],
@@ -117,7 +117,7 @@ export function findMissingSkillFiles(
     }
     const roots = new Set([
       ...projectRoots,
-      ...resolveOPackageRootsSync({ cwd: path.dirname(dir) }).map(
+      ...resolveAurotronePackageRootsSync({ cwd: path.dirname(dir) }).map(
         resolvePathViaExistingAncestorSync,
       ),
     ]);

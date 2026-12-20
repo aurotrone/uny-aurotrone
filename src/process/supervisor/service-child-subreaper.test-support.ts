@@ -89,7 +89,7 @@ const realtimeRoot = spawn(
   [
     "-e",
     `const { spawn } = require("node:child_process");
-     const child = spawn(process.execPath, ["-e", 'require("node:net").createServer().listen(String.fromCharCode(0) + "o-realtime-" + process.pid)'], {
+     const child = spawn(process.execPath, ["-e", 'require("node:net").createServer().listen(String.fromCharCode(0) + "aurotrone-realtime-" + process.pid)'], {
        stdio: ["ignore", "inherit", "inherit"],
      });
      process.stdout.write(String(child.pid) + "\\n");
@@ -127,7 +127,7 @@ receipts.push({ label: "realtime-signal", signalNumber: 35, extinct: true });
 
 const activeOwner = acquireLinuxChildSubreaper();
 const orphanSource =
-  'require("node:net").createServer().listen(String.fromCharCode(0) + "o-active-orphan-" + process.pid, () => process.stdout.write("ready"));';
+  'require("node:net").createServer().listen(String.fromCharCode(0) + "aurotrone-active-orphan-" + process.pid, () => process.stdout.write("ready"));';
 const intermediateSource = `const { spawn } = require("node:child_process");
   const child = spawn(process.execPath, ["-e", ${JSON.stringify(orphanSource)}], {
     stdio: ["ignore", "pipe", "inherit"],
@@ -181,7 +181,7 @@ try {
 receipts.push({ label: "active-root-orphan", code: 37, signal: null, extinct: true });
 
 const failed = await createServiceChildRelayAdapter({
-  command: "/o-missing-command-" + process.pid,
+  command: "/aurotrone-missing-command-" + process.pid,
   args: [],
   stdinMode: "pipe-closed",
   oomScoreWrapperSelected: false,

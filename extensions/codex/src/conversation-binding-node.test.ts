@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import {
   createCodexTestBindingStore,
@@ -16,7 +16,7 @@ const { readBinding, assertCurrent } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("o/plugin-sdk/conversation-binding-inspection-runtime"),
+  import("aurotrone/plugin-sdk/conversation-binding-inspection-runtime"),
   async (original) => ({
     ...(await original()),
     prepareConversationBindingInspections: (conversations) =>

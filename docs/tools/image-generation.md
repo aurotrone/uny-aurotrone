@@ -117,7 +117,7 @@ OpenAI supports `low` and `auto` moderation. On the CLI, pass `--openai-moderati
 
 ## Supported providers
 
-<!-- o-plugin-inventory:image-start -->
+<!-- aurotrone-plugin-inventory:image-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -140,7 +140,7 @@ Run `aurotrone infer image providers` to see providers on this host.
 | `vydra`             | [vydra](/plugins/reference/vydra)                         | [Install separately](/plugins/reference/vydra#distribution)     |
 | `xai`               | [xai](/plugins/reference/xai)                             | Included in Aurotrone                                            |
 
-<!-- o-plugin-inventory:image-end -->
+<!-- aurotrone-plugin-inventory:image-end -->
 
 Check `configured` before choosing a provider. The tool lists live models when available and examples
 otherwise. You can request any model the provider serves as `<provider>/<model id>`.

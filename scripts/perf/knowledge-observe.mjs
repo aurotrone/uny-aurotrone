@@ -15,7 +15,7 @@ const source = path.resolve(process.argv[2] || path.join(owner, "storage-base.ts
 const identitySource = path.resolve(process.argv[3] || path.join(owner, "identity-store.ts"));
 registerHooks({
   resolve(s, c, next) {
-    if (s.startsWith("o/plugin-sdk/")) {
+    if (s.startsWith("aurotrone/plugin-sdk/")) {
       return next(pathToFileURL(path.join(repo, "src/plugin-sdk", s.slice(20) + ".ts")).href, c);
     }
     if (s === "./identity-store.js" && c.parentURL === pathToFileURL(source).href) {
@@ -101,7 +101,7 @@ const samples = [];
 const observedStatements = { inside: 0, outside: 0 };
 let holding = false;
 if (process.env.PROFILE_SQL) {
-  channel("o.database.statement").subscribe(() => {
+  channel("aurotrone.database.statement").subscribe(() => {
     if (tracking) {
       observedStatements[holding ? "inside" : "outside"]++;
     }

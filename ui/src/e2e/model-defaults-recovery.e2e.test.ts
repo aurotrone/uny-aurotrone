@@ -55,7 +55,7 @@ suite.define(() => {
         await trigger.click();
         await primary.getByRole("option", { name: /GPT-4.1 mini/ }).click();
         await gateway.waitForRequest("config.patch");
-        const agentPicker = page.locator(".settings-sidebar o-agent-select");
+        const agentPicker = page.locator(".settings-sidebar aurotrone-agent-select");
         if (switchAgent) {
           await agentPicker.locator(".agent-select__trigger").click();
           await agentPicker.getByRole("option", { name: "QA Research", exact: true }).click();

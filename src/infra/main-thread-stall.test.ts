@@ -32,7 +32,7 @@ describe("main-thread stall attribution", () => {
   it.skipIf(Boolean(process.versions.bun))(
     "names a resumed fs-safe write without duplicating nested scopes",
     async () => {
-      const scoped = await root(tempDirs.make("o-stall-"));
+      const scoped = await root(tempDirs.make("aurotrone-stall-"));
       const { monitor, elapse } = fixture();
       monitor.setEventLoopSampling(true);
       let blocked = false;

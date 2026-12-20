@@ -14,7 +14,7 @@ import {
 import { capturePluginForcedRetirementObserver } from "../plugins/plugin-forced-retirement-observer.js";
 import { PluginInstance } from "../plugins/plugin-instance.js";
 import { createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   prepareConfigReloadTest,
   createReloaderHarness,
@@ -249,7 +249,7 @@ it.each(["typed", "raw", "undefined"] as const)(
 it.for([false, true])(
   "real config owner retries only a clean drain failure (cleanup failed=%s)",
   async (cleanupFailed, context) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       prepareConfigReloadTest(context);
       vi.useFakeTimers();
       const instance = new PluginInstance("codex");

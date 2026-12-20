@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { CUSTOM_LOCAL_AUTH_MARKER } from "../agents/model-auth-markers.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -77,7 +77,7 @@ async function checkAudioCase(params: AudioCase, expected: Expected) {
   const provider = params.remote ? "remote-audio" : "local-audio";
   const model = params.remote ? "remote-whisper" : "whisper-local";
   const requests: AudioTranscriptionRequest[] = [];
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...(params.remote ? { models: { providers: { [provider]: params.remote } } } : {}),
     tools: {
       media: {
@@ -86,9 +86,9 @@ async function checkAudioCase(params: AudioCase, expected: Expected) {
       },
     },
   };
-  await withTestDir({ prefix: "o-local-audio-auth-" }, async (agentDir) => {
+  await withTestDir({ prefix: "aurotrone-local-audio-auth-" }, async (agentDir) => {
     await withEnvAsync(AUTH_ENV, async () => {
-      const result = await runMediaFixture("audio", "o-audio-auth", {
+      const result = await runMediaFixture("audio", "aurotrone-audio-auth", {
         cfg,
         agentDir,
         providerRegistry: buildProviderRegistry({
@@ -157,8 +157,8 @@ it.each([
       requests.push({ apiKey, headers });
       return { text: "Media description." };
     };
-    await withTestDir({ prefix: "o-media-profile-" }, async (agentDir) => {
-      const result = await runMediaFixture(capability, "o-media-profile", {
+    await withTestDir({ prefix: "aurotrone-media-profile-" }, async (agentDir) => {
+      const result = await runMediaFixture(capability, "aurotrone-media-profile", {
         agentDir,
         cfg: {
           models: { providers: { google: { ...remoteProvider, apiKey: "provider-key" } } },

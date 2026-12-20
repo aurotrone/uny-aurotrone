@@ -1,16 +1,16 @@
 import { request, type IncomingMessage, type ServerResponse } from "node:http";
 import { connect, type Socket } from "node:net";
 import { text } from "node:stream/consumers";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   consumeChannelAdmissionEvidence,
   createChannelAdmissionAudit,
   createHostChannelInboundEventContextBuilder,
   createHostChannelIngressRuntime,
   readChannelContextAdmissionEvidence,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setMattermostRuntime } from "../runtime.js";
 import type { ResolvedMattermostAccount } from "./accounts.js";

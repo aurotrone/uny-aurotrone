@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { stubAuditChannelPlugin } from "./audit-channel-test-helpers.js";
 
 type CollectParams = Parameters<
@@ -27,7 +27,7 @@ const {
 
 // mock-isolation: Setup-fallback routing excludes unrelated plugin-contract and workspace flag discovery.
 vi.mock("./dangerous-config-flags.js", () => ({
-  collectEnabledInsecureOrDangerousFlags: (_configForTest: OConfig): string[] => [],
+  collectEnabledInsecureOrDangerousFlags: (_configForTest: AurotroneConfig): string[] => [],
 }));
 
 // mock-isolation: Audit fixtures control setup fallback without loading real channel accounts.
@@ -84,7 +84,7 @@ describe("security audit channel read-only setup fallback", () => {
       agents: { entries: { main: {} } },
       session: { dmScope: "main" },
       channels: { telegram: { enabled: true } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     hasConfiguredChannelsForReadOnlyScopeMock.mockReturnValue(true);
     listReadOnlyChannelPluginsForConfigMock.mockReturnValue([plugin]);

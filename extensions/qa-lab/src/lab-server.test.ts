@@ -3,13 +3,13 @@ import { request as httpRequest } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { QaLabRunSelection, QaLabRunnerSnapshot } from "../runner-contract.js";
 import {
@@ -43,7 +43,7 @@ vi.mock("./live-transports/cli.js", () => ({
   listLiveTransportQaAdapterFactories: liveTransportMock.listAdapterFactories,
 }));
 
-vi.mock("o/plugin-sdk/qa-channel", () => ({
+vi.mock("aurotrone/plugin-sdk/qa-channel", () => ({
   qaChannelPlugin: {
     config: {
       resolveAccount: qaChannelMock.resolveAccount,
@@ -60,7 +60,7 @@ const captureMock = await vi.hoisted(async () => {
   return createQaLabCaptureMock();
 });
 
-vi.mock("o/plugin-sdk/proxy-capture", () => ({
+vi.mock("aurotrone/plugin-sdk/proxy-capture", () => ({
   acquireDebugProxyCaptureStoreAsync: captureMock.acquire,
   resolveDebugProxySettings: () => ({
     proxyUrl: process.env.AUROTRONE_DEBUG_PROXY_URL ?? "",
@@ -299,7 +299,7 @@ async function writeEvidenceFixture(
   await writeFile(
     path.join(evidenceDir, "qa-evidence.json"),
     JSON.stringify({
-      kind: "o.qa.evidence-summary",
+      kind: "aurotrone.qa.evidence-summary",
       schemaVersion: 2,
       generatedAt: "2026-06-17T12:00:00.000Z",
       evidenceMode: "full",

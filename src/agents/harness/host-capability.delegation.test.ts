@@ -12,7 +12,7 @@ import { createSyntheticPluginRuntimeClient } from "../../gateway/server-plugin-
 import * as support from "../../gateway/worker-environments/service.test-support.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
 import { PluginInstance } from "../../plugins/plugin-instance.js";
-import { closeOAgentDatabases } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
 import { wrapToolWithBeforeToolCallHook } from "../agent-tools.before-tool-call.wrapper.js";
 import { createCodingToolsGatewayCaller } from "../agent-tools.caller.js";
 import { resolveConversationCapabilityProfile } from "../conversation-capability-profile.js";
@@ -171,7 +171,7 @@ describe("harness tool delegation through the catalog", () => {
         host.closeHost();
         host.closeAdmission();
         resetAgentRunRegistryForTest();
-        closeOAgentDatabases();
+        closeAurotroneAgentDatabases();
       }
     },
   );

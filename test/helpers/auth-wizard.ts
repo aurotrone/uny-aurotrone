@@ -5,7 +5,7 @@ import { loadPersistedAuthProfileStore } from "../../src/agents/auth-profiles/pe
 import { clearRuntimeAuthProfileStoreSnapshots } from "../../src/agents/auth-profiles/runtime-snapshots.js";
 import type { RuntimeEnv } from "../../src/runtime.js";
 import { captureEnv } from "../../src/test-utils/env.js";
-import { createOTestState } from "../../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import type { WizardPrompter } from "../../src/wizard/prompts.js";
 import { createWizardPrompter as createBaseWizardPrompter } from "./wizard-prompter.js";
 
@@ -33,11 +33,11 @@ type AuthTestEnv = {
 };
 
 export async function setupAuthTestEnv(
-  prefix = "o-auth-",
+  prefix = "aurotrone-auth-",
   options?: { agentSubdir?: string },
 ): Promise<AuthTestEnv> {
   clearRuntimeAuthProfileStoreSnapshots();
-  const state = await createOTestState({ prefix, layout: "state-only" });
+  const state = await createAurotroneTestState({ prefix, layout: "state-only" });
   try {
     const agentDir = path.join(state.stateDir, options?.agentSubdir ?? "agent");
     process.env.AUROTRONE_AGENT_DIR = agentDir;

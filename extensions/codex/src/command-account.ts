@@ -5,13 +5,13 @@ import {
   type AuthProfileCredential,
   type AuthProfileFailureReason,
   type AuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   findNormalizedProviderValue,
   resolveAuthProfileOrder,
-} from "o/plugin-sdk/provider-auth";
-import { normalizeUniqueStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { normalizeUniqueStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import type { CodexPluginConfig } from "./app-server/config-contracts.js";
 import type { JsonValue } from "./app-server/protocol.js";

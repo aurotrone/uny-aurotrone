@@ -1,5 +1,5 @@
 import type { Block, KnownBlock } from "@slack/web-api";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import {
   buildSlackNativeDataAccessibilityText,
   createSlackNativeDataBaseTextConsumer,

@@ -2,11 +2,11 @@ import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { canAccess } from "o/plugin-sdk/path-existence-runtime";
-import { writeExternalFileWithinRoot } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { chromium } from "playwright-core";
 import type { DiffRenderOptions, DiffTheme } from "./types.js";
 import {
@@ -38,9 +38,9 @@ type SharedBrowserState = {
 let sharedBrowserState: SharedBrowserState | null = null;
 
 export class PlaywrightDiffScreenshotter {
-  private readonly config: OConfig;
+  private readonly config: AurotroneConfig;
 
-  constructor(params: { config: OConfig }) {
+  constructor(params: { config: AurotroneConfig }) {
     this.config = params.config;
   }
 
@@ -110,10 +110,10 @@ export class PlaywrightDiffScreenshotter {
         await page.setContent(injectBaseHref(params.html), { waitUntil: "load" });
         await page.waitForFunction(
           () => {
-            if (document.documentElement.dataset.oDiffsReady === "true") {
+            if (document.documentElement.dataset.aurotroneDiffsReady === "true") {
               return true;
             }
-            return [...document.querySelectorAll("[data-o-diff-host]")].every((element) => {
+            return [...document.querySelectorAll("[data-aurotrone-diff-host]")].every((element) => {
               return (
                 element instanceof HTMLElement && element.shadowRoot?.querySelector("[data-diffs]")
               );
@@ -292,7 +292,7 @@ function injectBaseHref(html: string): string {
   return html.replace("<head>", `<head><base href="${LOCAL_VIEWER_BASE_HREF}" />`);
 }
 
-async function resolveBrowserExecutablePath(config: OConfig): Promise<string | undefined> {
+async function resolveBrowserExecutablePath(config: AurotroneConfig): Promise<string | undefined> {
   const configPath = config.browser?.executablePath?.trim();
   if (configPath) {
     await assertExecutable(configPath, "browser.executablePath");
@@ -327,7 +327,7 @@ async function resolveBrowserExecutablePath(config: OConfig): Promise<string | u
   return undefined;
 }
 
-async function acquireSharedBrowser(config: OConfig): Promise<BrowserLease> {
+async function acquireSharedBrowser(config: AurotroneConfig): Promise<BrowserLease> {
   if (!sharedBrowserState) {
     const browserPromise = resolveBrowserExecutablePath(config)
       .then((executablePath) =>

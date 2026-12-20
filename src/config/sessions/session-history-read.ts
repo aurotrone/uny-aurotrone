@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { listTranscriptArchivesFromDatabase } from "./session-accessor.sqlite-archive-metadata.js";
 import type {
@@ -35,7 +35,7 @@ export function listSessionTranscriptInstances(
   continuation?: CanonicalSessionReaderContinuation,
 ): SessionTranscriptInstance[] {
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       readWithCanonicalSessionReaderContinuation(database, continuation, () => {
         const currentEntries =
@@ -62,7 +62,7 @@ export function listSessionTranscriptInstances(
 
 function listTranscriptInstancesFromDatabase(params: {
   currentEntries?: Pick<ReadonlyMap<string, SessionEntry>, "get">;
-  database: Pick<OAgentDatabase, "agentId" | "db">;
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db">;
   options: SessionTranscriptInstanceListOptions;
   entryProjection?: SessionEntryProjection;
   includeParticipants?: boolean;
@@ -182,7 +182,7 @@ export function listSessionTranscriptArchivesReadOnly(scope: SessionArchiveInven
     return [];
   }
   const resolved = resolveSqliteReadScope(scope);
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       listTranscriptArchivesFromDatabase(
         database,

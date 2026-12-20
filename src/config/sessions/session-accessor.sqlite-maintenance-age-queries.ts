@@ -6,7 +6,7 @@ import {
   prepareSqliteQueryIterator,
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 
 export const readSessionMaintenanceAgeQueries = createSqliteQueryCache((database) => {
   const postgres = isPostgresSqlConnection(database);

@@ -1,5 +1,5 @@
 import type { CliDeps } from "../cli/deps.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronServiceDeps } from "../cron/service/state.js";
 import { executeScheduledPluginCommandDispatch } from "../plugins/plugin-command-runtime.js";
 import { listPluginCommandScheduleHosts } from "../plugins/plugin-command-schedule-hosts.js";
@@ -11,7 +11,7 @@ import type { GatewayContextResolver } from "./server-methods/types.js";
 type GatewayCronAgentParams = {
   deps: CliDeps;
   storePath: string;
-  resolveCronAgent: (requested?: string | null) => { agentId: string; cfg: OConfig };
+  resolveCronAgent: (requested?: string | null) => { agentId: string; cfg: AurotroneConfig };
   resolveGatewayContext?: GatewayContextResolver;
   resolvePluginRegistry?: () => PluginRegistry | undefined;
 };

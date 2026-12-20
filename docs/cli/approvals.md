@@ -359,7 +359,7 @@ For remote host approvals, use `aurotrone approvals set --gateway` or `aurotrone
 - The node host must advertise `system.execApprovals.get/set` (macOS app, headless node host, or Windows companion).
 - Generated grants became directory-bound in `2026.8.1`. After upgrading from `2026.7.1` or earlier, run `aurotrone doctor --fix` if the update did not already do so. Doctor removes only inactive generated grants; manual allowlist rules stay in place. Rerun affected workflows to approve them in the intended directory.
 - For SQLite, approvals are stored per host in
-  `$AUROTRONE_STATE_DIR/state/o.sqlite#exec_approvals_config`, or in the
+  `$AUROTRONE_STATE_DIR/state/aurotrone.sqlite#exec_approvals_config`, or in the
   active profile's state directory (`~/.aurotrone` or `~/.aurotrone-<profile>`) when
   the variable is unset. The suffix identifies the singleton SQLite row.
 

@@ -3,12 +3,12 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import {
   publishUserProfileAuthorityChange,
   stageUserProfileEmailBindingChange,
@@ -24,9 +24,9 @@ type UserProfileIdentityMigrationResult = {
 };
 
 export function migrateLegacyTailscaleProfileIdentities(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UserProfileIdentityMigrationResult {
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   if (!tableExists(database.db, "user_profile_emails")) {
     return { changes: [], warnings: [] };
   }
@@ -46,7 +46,7 @@ export function migrateLegacyTailscaleProfileIdentities(
   }
 
   ensureUserProfilesSchema(options);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const transactionKysely = getNodeSqliteKysely<UserProfilesDatabase>(db);
       let migrated = 0;

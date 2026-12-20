@@ -41,7 +41,7 @@ test("binds the direct local startup observation to the WebSocket hello boot ID"
   const { ws, hello } = await harness.openClient();
   try {
     const url = `http://127.0.0.1:${harness.port}/startupz`;
-    const headers = { "x-o-startup-boot-id": "1" };
+    const headers = { "x-aurotrone-startup-boot-id": "1" };
     const response = await readHttp(url, { headers, signal });
     expect(response.status).toBe(200);
     expect(response.headers["cache-control"]).toBe("no-store");

@@ -17,10 +17,10 @@ describe("createMemorySearchDeadlineControl", () => {
     const load = createJiti(import.meta.url, buildPluginLoaderJitiOptions(aliases));
     const embedding = await load.import<
       typeof import("../../../../src/plugin-sdk/embedding-providers.js")
-    >("o/plugin-sdk/embedding-providers");
+    >("aurotrone/plugin-sdk/embedding-providers");
     const memory = await load.import<
       typeof import("../../../../src/plugin-sdk/memory-core-host-engine-storage.js")
-    >("o/plugin-sdk/memory-core-host-engine-storage");
+    >("aurotrone/plugin-sdk/memory-core-host-engine-storage");
     expect(memory.MEMORY_SEARCH_DEADLINE_CONTROL).toBe(embedding.EMBEDDING_DEADLINE_CONTROL);
     expect(MEMORY_SEARCH_DEADLINE_CONTROL).toBe(embedding.EMBEDDING_DEADLINE_CONTROL);
     const control = createMemorySearchDeadlineControl();

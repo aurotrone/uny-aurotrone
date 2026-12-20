@@ -50,7 +50,7 @@ export function getPluginInstanceCodeIdentity(record: PluginRecord): string | un
   const digest = createHash("sha256")
     .update(
       JSON.stringify([
-        "o-bundled-plugin-code-v1",
+        "aurotrone-bundled-plugin-code-v1",
         build.buildId,
         build.version ?? null,
         build.commit ?? null,

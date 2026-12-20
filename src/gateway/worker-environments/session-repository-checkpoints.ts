@@ -8,7 +8,7 @@ import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { openCommandStdinFile } from "../../process/command-stdin-file.js";
 import { runExec } from "../../process/exec.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   getSessionRepositoryWorkspaceStore,
   type SessionRepositoryWorkspaceStore,
@@ -476,7 +476,7 @@ export async function stageRepositoryCheckpointArtifacts(
       "-c",
       "user.name=Aurotrone",
       "-c",
-      "user.email=o@localhost",
+      "user.email=aurotrone@localhost",
       "-c",
       "commit.gpgSign=false",
       "commit-tree",
@@ -490,8 +490,8 @@ export async function stageRepositoryCheckpointArtifacts(
         ...process.env,
         GIT_AUTHOR_NAME: "Aurotrone",
         GIT_COMMITTER_NAME: "Aurotrone",
-        GIT_AUTHOR_EMAIL: "o@localhost",
-        GIT_COMMITTER_EMAIL: "o@localhost",
+        GIT_AUTHOR_EMAIL: "aurotrone@localhost",
+        GIT_COMMITTER_EMAIL: "aurotrone@localhost",
         GIT_AUTHOR_DATE: "@0 +0000",
         GIT_COMMITTER_DATE: "@0 +0000",
       },
@@ -611,7 +611,7 @@ export async function forkSessionRepositoryWorkspace(params: {
   store?: SessionRepositoryWorkspaceStore;
 }): Promise<SessionRepositoryWorkspaceRecord> {
   const store = params.store ?? getSessionRepositoryWorkspaceStore();
-  const sourceContext = captureOStateWorkerContext({ path: store.path });
+  const sourceContext = captureAurotroneStateWorkerContext({ path: store.path });
   const source = (await owner({ workspaceId: params.sourceWorkspaceId, store })).workspace;
   if (source.diskAuthority && !params.diskExport) {
     throw new Error(

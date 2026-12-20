@@ -98,7 +98,7 @@ if (status === 0) {
     status = await runScript(script, {}, env.AUROTRONE_BUNDLED_PLUGIN_SWEEP_INDEX ?? "0");
   } else {
     const image =
-      env.AUROTRONE_PLUGINS_E2E_IMAGE || env.AUROTRONE_DOCKER_E2E_IMAGE || "o-plugins-e2e";
+      env.AUROTRONE_PLUGINS_E2E_IMAGE || env.AUROTRONE_DOCKER_E2E_IMAGE || "aurotrone-plugins-e2e";
     const results = await Promise.all(
       [0, 1].map((index) =>
         runScript(

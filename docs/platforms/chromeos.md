@@ -32,7 +32,7 @@ Run every command below inside that Terminal.
 1. Install via the installer script (it installs a supported Node for you):
 
    ```bash
-   curl -fsSL https://o.ai/install.sh | bash
+   curl -fsSL https://aurotrone.ai/install.sh | bash
    ```
 
 2. Onboard and install the service:
@@ -53,7 +53,7 @@ Full server guidance lives in the [Linux guide](/platforms/linux) and the
 ## Prefer the native install over Docker
 
 On a single user Chromebook, use the native npm install (the installer script,
-or `npm i -g o@latest --allow-scripts=aurotrone` on npm 12 or npm
+or `npm i -g aurotrone@latest --allow-scripts=aurotrone` on npm 12 or npm
 11.16+) rather than [Docker](/install/docker). On npm 11.15 and earlier, omit
 `--allow-scripts=aurotrone`.
 

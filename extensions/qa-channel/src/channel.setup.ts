@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import type { ResolvedQaChannelAccount } from "./accounts.js";
 import { createQaChannelPluginBase } from "./channel-base.js";
 

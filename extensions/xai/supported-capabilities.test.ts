@@ -1,4 +1,4 @@
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, expect, it } from "vitest";
 import { buildXaiCatalogModels, resolveXaiCatalogEntry } from "./model-definitions.js";
 import { buildLiveXaiOAuthProvider } from "./provider-catalog.js";

@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
-import { resetFileLockStateForTest } from "o/plugin-sdk/file-lock";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import type { PluginDoctorRecoveryCliContext } from "o/plugin-sdk/runtime-doctor-migrations";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { resetFileLockStateForTest } from "aurotrone/plugin-sdk/file-lock";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { PluginDoctorRecoveryCliContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { registerMatrixDoctorCommands } from "../cli-doctor.js";
 import { getMatrixRuntime } from "../runtime.js";
@@ -85,7 +85,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   resetFileLockStateForTest();
   await fs.rm(stateDir, { recursive: true, force: true });

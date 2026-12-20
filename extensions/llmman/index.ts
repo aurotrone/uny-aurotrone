@@ -1,5 +1,5 @@
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "llmman";
 const LLMMAN_DEFAULT_BASE_URL = "http://127.0.0.1:17434/v1";
@@ -30,12 +30,12 @@ export default defineSingleProviderPluginEntry({
       order: "late",
       run: async (ctx) => {
         const { discoverOpenAICompatibleLocalModels, discoverOpenAICompatibleSelfHostedProvider } =
-          await import("o/plugin-sdk/provider-setup");
+          await import("aurotrone/plugin-sdk/provider-setup");
         const {
           buildOpenAICompatibleLiveModels,
           LiveModelCatalogHttpError,
           runLiveProviderCatalog,
-        } = await import("o/plugin-sdk/provider-catalog-live-runtime");
+        } = await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
         const auth = ctx.resolveProviderApiKey(PROVIDER_ID);
         return await runLiveProviderCatalog({
           providerId: PROVIDER_ID,

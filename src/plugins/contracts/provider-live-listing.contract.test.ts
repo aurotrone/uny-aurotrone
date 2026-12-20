@@ -38,7 +38,7 @@ function collectHostedOpenAICompatibleProviders(): HostedProvider[] {
     throw new Error("unable to list bundled plugin files from git");
   }
   const hosted: HostedProvider[] = [];
-  for (const file of files.filter((f) => /^extensions\/[^/]+\/o\.plugin\.json$/.test(f))) {
+  for (const file of files.filter((f) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(f))) {
     const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8")) as Record<
       string,
       unknown

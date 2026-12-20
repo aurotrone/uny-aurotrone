@@ -22,7 +22,7 @@ import { revokeRequesterCronAuthority } from "../../agents/subagents/requester-c
 import { copyToolGrant } from "../../agents/tool-policy-shared.js";
 import { readChannelContextAdmissionEvidence } from "../../channels/message-access/admission-evidence.js";
 import { copyChildSessionPublication } from "../../channels/message-access/child-session-publication.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { conversationIdentityFromMsgContext } from "../../config/sessions/conversation-identity-inbound.js";
 import { resolveGroupSessionKey } from "../../config/sessions/group.js";
 import { getGatewayLocalUserIngress } from "../../gateway/local-user-ingress.js";
@@ -97,7 +97,7 @@ import {
 
 export async function executePreparedReplyRun(
   state: PreparedReplyRunAdmission,
-  readAdmissionConfig: () => OConfig,
+  readAdmissionConfig: () => AurotroneConfig,
 ) {
   const {
     context,

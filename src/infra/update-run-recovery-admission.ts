@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-} from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+} from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { pathEntryExists } from "./path-existence.js";
 import type { UpdateRecoveryAdmissionOptions } from "./update-run-recovery.js";
 
@@ -14,15 +14,15 @@ export async function assertUpdateRecoveryAdmission(
 ): Promise<void> {
   options.pluginCohort?.fence.assertCurrent();
   const databasePath = path.resolve(
-    options.path ?? resolveOStateSqlitePath(options.env ?? process.env),
+    options.path ?? resolveAurotroneStateSqlitePath(options.env ?? process.env),
   );
   await assertUpdateRecoveryDirectoryAdmission(databasePath);
   options.pluginCohort?.fence.assertCurrent();
 }
 
-export async function readUpdateRecoveryAdmissionFactsAsync(options: OStateDatabaseOptions) {
+export async function readUpdateRecoveryAdmissionFactsAsync(options: AurotroneStateDatabaseOptions) {
   const reply = await withArtifactPreservingStateReads(() =>
-    executeExistingOStateRead(
+    executeExistingAurotroneStateRead(
       options,
       { type: "updateRuns.recoveryAdmission" },
       { current: true },
@@ -45,7 +45,7 @@ export async function assertUpdateRecoveryDirectoryAdmission(
   const family = (await fs.readdir(parent)).find((name) => name.startsWith(".aurotrone-restore-"));
   if (family) {
     throw new InterruptedStateRestoreError(
-      `Interrupted shared-database publication left ${path.join(parent, family)}, which may hold the only copy of the original state database; update commands stay read-only. Keep that directory and see https://docs.o.ai/cli/update/repair-and-recovery#interrupted-state-restore.`,
+      `Interrupted shared-database publication left ${path.join(parent, family)}, which may hold the only copy of the original state database; update commands stay read-only. Keep that directory and see https://docs.aurotrone.ai/cli/update/repair-and-recovery#interrupted-state-restore.`,
     );
   }
   return true;

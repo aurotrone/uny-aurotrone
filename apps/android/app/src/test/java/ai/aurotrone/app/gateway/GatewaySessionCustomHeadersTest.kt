@@ -1,6 +1,6 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
-import ai.o.app.SecurePrefs
+import ai.aurotrone.app.SecurePrefs
 import android.content.Context
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -86,7 +86,7 @@ private const val CONNECT_CHALLENGE_FRAME =
   """{"type":"event","event":"connect.challenge","payload":{"nonce":"android-test-nonce","ts":1700000000123}}"""
 
 /** Substitute only CA discovery; the real builder enforces pins, chain trust, and hostnames. */
-@Implements(className = "ai.o.app.gateway.GatewayTlsKt", isInAndroidSdk = false)
+@Implements(className = "ai.aurotrone.app.gateway.GatewayTlsKt", isInAndroidSdk = false)
 class FixtureGatewayTls {
   companion object {
     var defaultTrust: X509TrustManager? = null
@@ -125,7 +125,7 @@ private class NoopDeviceAuthStore : DeviceAuthTokenStore {
 @Config(sdk = [34])
 class GatewaySessionCustomHeadersTest {
   @Test
-  @Config(instrumentedPackages = ["ai.o.app.gateway.GatewayTlsKt"], shadows = [FixtureGatewayTls::class])
+  @Config(instrumentedPackages = ["ai.aurotrone.app.gateway.GatewayTlsKt"], shadows = [FixtureGatewayTls::class])
   fun basicProxyKeepsGatewayAuthSeparateAndEnforcesTlsAndRedirectBoundaries() =
     runBlocking {
       val trusted = sourceFaviconTls()
@@ -225,7 +225,7 @@ class GatewaySessionCustomHeadersTest {
     }
 
   @Test
-  @Config(instrumentedPackages = ["ai.o.app.gateway.GatewayTlsKt"], shadows = [FixtureGatewayTls::class])
+  @Config(instrumentedPackages = ["ai.aurotrone.app.gateway.GatewayTlsKt"], shadows = [FixtureGatewayTls::class])
   fun basicProxyGatewayUnavailableKeepsAutomaticReconnect() =
     runBlocking {
       val tls = sourceFaviconTls()
@@ -273,9 +273,9 @@ class GatewaySessionCustomHeadersTest {
   fun sourceFaviconsPreserveNativeProxyMountsWithoutDuplicatingExplicitUiPaths() =
     runBlocking {
       for ((contextPath, basePath, encodedPath) in listOf(
-        Triple("/o", "", "/o"),
+        Triple("/aurotrone", "", "/aurotrone"),
         Triple("/tenant%20mount", "", "/tenant%20mount"),
-        Triple("/o", "/o", "/o"),
+        Triple("/aurotrone", "/aurotrone", "/aurotrone"),
         Triple("/socket", "/team space", "/team%20space"),
         Triple("/socket", "/知识", "/%E7%9F%A5%E8%AF%86"),
         Triple("/socket", "/team%20space", "/team%20space"),
@@ -362,9 +362,9 @@ class GatewaySessionCustomHeadersTest {
                 )
               }
               iconRequests.add(request)
-              if (request.path?.startsWith("$expectedBasePath/__o__/link-favicon/") != true) return MockResponse().setResponseCode(404)
+              if (request.path?.startsWith("$expectedBasePath/__aurotrone__/link-favicon/") != true) return MockResponse().setResponseCode(404)
               val authorization = request.getHeader("Authorization")
-              if (dualAuth && (authorization != proxyAuthorization || request.getHeader("X-O-Gateway-Authorization") != "Bearer shared-token")) return MockResponse().setResponseCode(401)
+              if (dualAuth && (authorization != proxyAuthorization || request.getHeader("X-Aurotrone-Gateway-Authorization") != "Bearer shared-token")) return MockResponse().setResponseCode(401)
               if (proxyAcceptsRead == true && authorization != proxyAuthorization) return MockResponse().setResponseCode(401)
               if (!dualAuth && proxyAcceptsRead != true && authorization != "Bearer shared-token") return MockResponse().setResponseCode(401)
               if (request.path?.endsWith("recover.example") == true && failFirstRecoveryRequest.getAndSet(false)) {
@@ -426,7 +426,7 @@ class GatewaySessionCustomHeadersTest {
             caps = emptyList(),
             commands = emptyList(),
             permissions = emptyMap(),
-            client = GatewayClientInfo("o-android-test", "Android Test", "1.0.0-test", "android", "ui", "source-test", "android", "test"),
+            client = GatewayClientInfo("aurotrone-android-test", "Android Test", "1.0.0-test", "android", "ui", "source-test", "android", "test"),
           ),
       )
       withTimeout(TEST_TIMEOUT_MS) { connected.await() }
@@ -439,8 +439,8 @@ class GatewaySessionCustomHeadersTest {
       assertTrue(iconRequests.isEmpty())
       assertArrayEquals(imageBytes, load("example.com")?.bytes)
       assertEquals(expectedAuthorization, iconRequests.map { it.getHeader("Authorization") })
-      if (dualAuth) assertEquals(listOf("Bearer issued-device-token", "Bearer shared-token"), iconRequests.map { it.getHeader("X-O-Gateway-Authorization") })
-      assertTrue(iconRequests.all { it.path == "$expectedBasePath/__o__/link-favicon/example.com" })
+      if (dualAuth) assertEquals(listOf("Bearer issued-device-token", "Bearer shared-token"), iconRequests.map { it.getHeader("X-Aurotrone-Gateway-Authorization") })
+      assertTrue(iconRequests.all { it.path == "$expectedBasePath/__aurotrone__/link-favicon/example.com" })
       if (tls != null) assertTrue(iconRequests.all { it.getHeader("X-Proxy-Route") == "source-proof" })
       assertArrayEquals(imageBytes, load("example.com")?.bytes)
       assertEquals(expectedAuthorization.size, iconRequests.size)
@@ -550,7 +550,7 @@ class GatewaySessionCustomHeadersTest {
               caps = emptyList(),
               commands = emptyList(),
               permissions = emptyMap(),
-              client = GatewayClientInfo("o-android-test", "Android Test", "1.0.0-test", "android", "ui", "sent-image-test", "android", "test"),
+              client = GatewayClientInfo("aurotrone-android-test", "Android Test", "1.0.0-test", "android", "ui", "sent-image-test", "android", "test"),
             ),
         )
         withTimeout(TEST_TIMEOUT_MS) { connected.await() }
@@ -560,13 +560,13 @@ class GatewaySessionCustomHeadersTest {
         assertArrayEquals(imageBytes, loaded?.bytes)
         assertEquals("image/jpeg", loaded?.mimeType)
         val request = requests.single()
-        assertEquals("/socket/__o__/assistant-media", request.requestUrl?.encodedPath)
+        assertEquals("/socket/__aurotrone__/assistant-media", request.requestUrl?.encodedPath)
         assertEquals(source, request.requestUrl?.queryParameter("source"))
         assertEquals("agent:main:node-1", request.requestUrl?.queryParameter("sessionKey"))
         assertEquals("main", request.requestUrl?.queryParameter("agentId"))
         assertEquals("image/*", request.getHeader("Accept"))
         assertArrayEquals(imageBytes, session.loadInboundImage(endpoint.stableId, "/ui", "main", null, source)?.bytes)
-        assertEquals("/ui/__o__/assistant-media", requests.last().requestUrl?.encodedPath)
+        assertEquals("/ui/__aurotrone__/assistant-media", requests.last().requestUrl?.encodedPath)
         assertNull(session.loadInboundImage(endpoint.stableId, null, "main", null, "media://inbound/large.jpg"))
         assertNull(session.loadInboundImage(endpoint.stableId, null, "main", null, "media://inbound/redirect.jpg"))
         assertEquals(0, trap.requestCount)
@@ -812,7 +812,7 @@ class GatewaySessionCustomHeadersTest {
               permissions = emptyMap(),
               client =
                 GatewayClientInfo(
-                  id = "o-android-test",
+                  id = "aurotrone-android-test",
                   displayName = "Android Test",
                   version = "1.0.0-test",
                   platform = "android",
@@ -1004,7 +1004,7 @@ class GatewaySessionCustomHeadersTest {
   fun tlsUpgradeRequest_carriesLatestSanitizedHeadersForOnlyThisGateway() {
     val app = RuntimeEnvironment.getApplication()
     val securePrefsBacking =
-      app.getSharedPreferences("o.node.secure.test.${UUID.randomUUID()}", Context.MODE_PRIVATE)
+      app.getSharedPreferences("aurotrone.node.secure.test.${UUID.randomUUID()}", Context.MODE_PRIVATE)
     val prefs = SecurePrefs(app, securePrefsOverride = securePrefsBacking)
     val stableId = "manual|gateway.example|443"
     val endpoint = GatewayEndpoint.manual(host = "gateway.example", port = 443)
@@ -1035,7 +1035,7 @@ class GatewaySessionCustomHeadersTest {
     runBlocking {
       val app = RuntimeEnvironment.getApplication()
       val securePrefsBacking =
-        app.getSharedPreferences("o.node.secure.test.${UUID.randomUUID()}", Context.MODE_PRIVATE)
+        app.getSharedPreferences("aurotrone.node.secure.test.${UUID.randomUUID()}", Context.MODE_PRIVATE)
       val prefs = SecurePrefs(app, securePrefsOverride = securePrefsBacking)
 
       val handshake = AtomicReference<RecordedRequest?>(null)
@@ -1087,7 +1087,7 @@ class GatewaySessionCustomHeadersTest {
               permissions = emptyMap(),
               client =
                 GatewayClientInfo(
-                  id = "o-android-test",
+                  id = "aurotrone-android-test",
                   displayName = "Android Test",
                   version = "1.0.0-test",
                   platform = "android",
@@ -1728,7 +1728,7 @@ class GatewaySessionCustomHeadersTest {
     }
 
   @Test
-  @Config(instrumentedPackages = ["ai.o.app.gateway.GatewayTlsKt"], shadows = [FixtureGatewayTls::class])
+  @Config(instrumentedPackages = ["ai.aurotrone.app.gateway.GatewayTlsKt"], shadows = [FixtureGatewayTls::class])
   fun pinMismatchNamesTheSetupCodeOnlyForSetupCodePins() =
     runBlocking {
       val served = sourceFaviconTls()
@@ -1799,7 +1799,7 @@ class GatewaySessionCustomHeadersTest {
           caps = emptyList(),
           commands = emptyList(),
           permissions = emptyMap(),
-          client = GatewayClientInfo("o-android-test", "Android Test", "test", "android", "node", "test", "android", "test"),
+          client = GatewayClientInfo("aurotrone-android-test", "Android Test", "test", "android", "node", "test", "android", "test"),
         ),
       tls = tls,
     )

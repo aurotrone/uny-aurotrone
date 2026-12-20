@@ -20,7 +20,7 @@ function setup(platform?: "linux" | "win32", tempRoot?: string) {
   if (platform) {
     mockProcessPlatform(platform);
   }
-  const root = tempDirs.make("o-binary-", tempRoot);
+  const root = tempDirs.make("aurotrone-binary-", tempRoot);
   vi.stubEnv("PATH", root);
   vi.stubEnv("PATHEXT", ".EXE;.CMD");
   return root;

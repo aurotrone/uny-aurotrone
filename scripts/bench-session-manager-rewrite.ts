@@ -8,9 +8,9 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../src/config/sessions/session-accessor.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
-await withOTestState({ label: "session-rewrite" }, async (state) => {
+await withAurotroneTestState({ label: "session-rewrite" }, async (state) => {
   const scope = {
     agentId: "main",
     sessionId: "rewrite",

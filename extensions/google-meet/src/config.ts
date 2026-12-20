@@ -2,12 +2,12 @@ import {
   buildMeetingConfigAudioCommands,
   resolveMeetingChromeConfig,
   resolveMeetingRealtimeConfig,
-} from "o/plugin-sdk/meeting-config";
+} from "aurotrone/plugin-sdk/meeting-config";
 import {
   addTimerTimeoutGraceMs,
   resolvePositiveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "aurotrone/plugin-sdk/realtime-voice";
 import {
   asBoolean,
   asRecord,
@@ -15,7 +15,7 @@ import {
   normalizeOptionalString,
   normalizeOptionalTrimmedStringList,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type GoogleMeetTransport = "chrome" | "chrome-node" | "twilio";
 export type GoogleMeetMode = "agent" | "bidi" | "transcribe";

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { mergeProcessEnv } from "../infra/process-env.js";
-import type { OPluginNodeHostCommandIo } from "../plugins/types.js";
+import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
 import { spawnTerminalPty } from "../process/terminal-pty.js";
 
 export type NodePtyCommandResult = { exitCode: number; signal?: number };
@@ -128,7 +128,7 @@ export async function runNodePtyCommand(
     cols: number;
     rows: number;
   },
-  io: OPluginNodeHostCommandIo,
+  io: AurotronePluginNodeHostCommandIo,
   spawn: typeof spawnTerminalPty = spawnTerminalPty,
 ): Promise<NodePtyCommandResult> {
   if (io.signal.aborted) {

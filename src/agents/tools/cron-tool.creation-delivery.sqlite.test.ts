@@ -1,15 +1,15 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { createCronTool } from "./cron-tool.js";
 import type { GatewayToolCaller } from "./cron-tool.types.js";
 import * as gatewayModule from "./gateway.js";
 
 it("infers cron creation delivery from the selected global session owner", async () => {
-  await withOTestState({ label: "cron-creation-delivery-owner" }, async (state) => {
+  await withAurotroneTestState({ label: "cron-creation-delivery-owner" }, async (state) => {
     const cfg = {
       agents: {
         ownership: "explicit",
@@ -17,7 +17,7 @@ it("infers cron creation delivery from the selected global session owner", async
         entries: { main: {}, ops: {} },
       },
       session: { scope: "global" },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     setRuntimeConfigSnapshot(cfg);
     const routes = {
       main: { channel: "telegram", to: "telegram:main", accountId: "main", threadId: "11" },

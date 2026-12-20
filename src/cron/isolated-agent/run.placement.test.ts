@@ -8,7 +8,7 @@ import {
 import type { AgentToolGatewayRequestCaller } from "../../agents/tools/in-process-gateway.js";
 import { createSessionsSendTool } from "../../agents/tools/sessions-send-tool.js";
 import { setRuntimeConfigSnapshot } from "../../config/io.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   cleanupWorkerTurnLauncherTest,
   createWorkerSessionTurnPlacementProvider,
@@ -57,7 +57,7 @@ describe("current-bound cron placement", () => {
     const environments = unusedEnvironments();
     const provider = createWorkerSessionTurnPlacementProvider({ placements, environments });
     const uninstall = installSessionPlacementAdmissionProvider(provider);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: sessionTarget.storePath },
       agents: { entries: { main: { workspace: root } } },
       tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },

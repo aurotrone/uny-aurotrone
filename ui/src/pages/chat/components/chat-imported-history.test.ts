@@ -41,7 +41,7 @@ function displayed(message: unknown) {
 const imported = (content: string, role = "assistant") => ({
   role,
   content,
-  __o: { idempotencyKey: importKey },
+  __aurotrone: { idempotencyKey: importKey },
 });
 function expectDisplay(message: unknown, text: string) {
   expect(extractText(message)).toBe(text);
@@ -68,7 +68,7 @@ it("localizes retained message copy labels, catalog truncation, and the open out
       ...projectPreservedCatalogMessageForDisplay({
         role: "assistant",
         content: [{ type: "text", text: catalogItemTextPrefix(item.type) + wrap(item.text) }],
-        __o: { catalogDisplay: catalogDisplayFacts(item) },
+        __aurotrone: { catalogDisplay: catalogDisplayFacts(item) },
       }),
     );
     if (item.type !== "toolResult") {
@@ -151,7 +151,7 @@ it.each(["user", "assistant"])(
       { content: wrapped },
       { content: [{ type: "text", text: wrapped }] },
     ]) {
-      const message = { role, ...shape, __o: { idempotencyKey: importKey } };
+      const message = { role, ...shape, __aurotrone: { idempotencyKey: importKey } };
       const original = structuredClone(message);
       expectDisplay(message, body);
       expect(extractTextCached(message)).toBe(body);
@@ -266,7 +266,7 @@ it.each([
     expect(
       projectPreservedCatalogMessageForDisplay({
         ...message,
-        __o: { catalogDisplay: { type: "agentMessage" } },
+        __aurotrone: { catalogDisplay: { type: "agentMessage" } },
       }),
     ).toMatchObject([{ content: [{ type: "text", text: content }] }]);
   }
@@ -283,7 +283,7 @@ it.each([
   ["no provenance", wrap("A literal wrapper example"), {}],
   ["ordinary provenance", wrap("A literal wrapper example"), { idempotencyKey: "ordinary:user" }],
 ] as const)("preserves %s framing", (_name, content, metadata) => {
-  expectDisplay({ role: "assistant", content, __o: metadata }, content);
+  expectDisplay({ role: "assistant", content, __aurotrone: metadata }, content);
 });
 
 it("strips only the outer frame, retaining nested examples", () => {

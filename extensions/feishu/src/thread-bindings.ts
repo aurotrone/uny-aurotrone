@@ -1,23 +1,23 @@
-import { resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isPluginOwnedSessionBindingRecord } from "o/plugin-sdk/conversation-binding-runtime";
+import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isPluginOwnedSessionBindingRecord } from "aurotrone/plugin-sdk/conversation-binding-runtime";
 import {
   resolveThreadBindingIdleTimeoutMsForChannel,
   resolveThreadBindingMaxAgeMsForChannel,
   unregisterSessionBindingAdapter,
   type BindingTargetKind,
   type SessionBindingRecord,
-} from "o/plugin-sdk/conversation-runtime";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { isFutureDateTimestampMs } from "o/plugin-sdk/number-runtime";
-import { normalizeAccountId } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import type { AccountScopedConversationBindingRecord } from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { isFutureDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AccountScopedConversationBindingRecord } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import {
   createAccountScopedBindingAdapterV2,
   projectThreadBindingRecord,
   registerSessionBindingAdapterV2,
-} from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 
 type FeishuBindingTargetKind = "subagent" | "acp";
 
@@ -50,7 +50,7 @@ type FeishuThreadBindingsState = {
   bindingsByAccountConversation: Map<string, FeishuThreadBindingRecord>;
 };
 
-const FEISHU_THREAD_BINDINGS_STATE_KEY = Symbol.for("o.feishuThreadBindingsState");
+const FEISHU_THREAD_BINDINGS_STATE_KEY = Symbol.for("aurotrone.feishuThreadBindingsState");
 let state: FeishuThreadBindingsState | undefined;
 
 function getState(): FeishuThreadBindingsState {
@@ -94,7 +94,7 @@ function toSessionBindingRecord(
 
 export function createFeishuThreadBindingManager(params: {
   accountId?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): FeishuThreadBindingManager {
   const accountId = normalizeAccountId(params.accountId);
   const { managersByAccountId, bindingsByAccountConversation } = getState();

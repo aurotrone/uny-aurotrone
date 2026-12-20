@@ -17,7 +17,7 @@ describe("listGitTrackedFiles", () => {
   });
 
   it("bounds Git inventory lookup and returns sorted existing files", async () => {
-    await withTempDir("o-repo-files-", async (repoRoot) => {
+    await withTempDir("aurotrone-repo-files-", async (repoRoot) => {
       await fs.writeFile(path.join(repoRoot, "z.ts"), "");
       await fs.writeFile(path.join(repoRoot, "a.ts"), "");
       spawnSyncMock.mockReturnValue({
@@ -39,7 +39,7 @@ describe("listGitTrackedFiles", () => {
   });
 
   it("caches a timed-out inventory lookup as unavailable", async () => {
-    await withTempDir("o-repo-files-timeout-", async (repoRoot) => {
+    await withTempDir("aurotrone-repo-files-timeout-", async (repoRoot) => {
       spawnSyncMock.mockReturnValue({
         error: Object.assign(new Error("spawnSync git ETIMEDOUT"), { code: "ETIMEDOUT" }),
         signal: "SIGKILL",

@@ -1,4 +1,4 @@
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getIMessageRuntime } from "../runtime.js";
 import {
@@ -102,7 +102,7 @@ async function expectCursorRowid(lastSeenRowid: number, lastSeenMs?: number) {
 
 describe("runIMessageCatchup", () => {
   beforeEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     installIMessageStateRuntimeForTest();
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-05-08T12:00:00Z"));
@@ -110,7 +110,7 @@ describe("runIMessageCatchup", () => {
 
   afterEach(async () => {
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   it("skips chats whose last_message_at is older than the catchup window", async () => {

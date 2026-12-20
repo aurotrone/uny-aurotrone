@@ -108,7 +108,7 @@ export function usePrefixStabilityJourney() {
     process.env.AUROTRONE_PROMPT_CACHE_ASSERT = assertSetting;
   });
   return async (api: Api) => {
-    const fixture = await createFixture(`o-prefix-stability-${api}-`, TOKEN, "0");
+    const fixture = await createFixture(`aurotrone-prefix-stability-${api}-`, TOKEN, "0");
     const targetRequests: WireRequest[] = [];
     const forkRequests: WireRequest[] = [];
     const hostedSearchRequests: WireRequest[] = [];

@@ -168,7 +168,7 @@ suite.define(() => {
             {
               role: "assistant",
               content: "Your museum itinerary is ready.",
-              __o: { id: "museum-note", seq: 1 },
+              __aurotrone: { id: "museum-note", seq: 1 },
             },
           ],
           deltaCursor: "museum-cursor",
@@ -200,7 +200,7 @@ suite.define(() => {
       await page.goto(
         controlUiSessionUrl(suite.server.baseUrl, rows[0]!.key) + "#token=test-token",
       );
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await waitForControlUiGatewayReady(page);
       await sidebar.getByText("Exhibit inventory", { exact: true }).waitFor();
       const account = sidebar.locator(".sidebar-identity-card");
@@ -247,7 +247,7 @@ suite.define(() => {
       await gateway.setOnline(false);
       await gateway.closeLatest(1001, "synthetic network interruption");
       await page.waitForFunction(
-        () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+        () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
       );
       expect.soft(await readChrome()).toEqual(connected);
       await waitForControlUiGatewayReconnecting(page);
@@ -267,14 +267,14 @@ suite.define(() => {
         .poll(() =>
           page.evaluate(() =>
             Object.keys(localStorage).some((key) =>
-              key.startsWith("o.control.bootRecord.v1:"),
+              key.startsWith("aurotrone.control.bootRecord.v1:"),
             ),
           ),
         )
         .toBe(true);
       await page.addInitScript(() => {
         const mockWindow: MockGatewayWindow = window;
-        mockWindow.oControlUiE2eGateway?.deferNext("connect");
+        mockWindow.aurotroneControlUiE2eGateway?.deferNext("connect");
       });
       await page.reload();
       await gateway.waitForRequest("connect");
@@ -305,7 +305,7 @@ suite.define(() => {
         name: "Web app build details",
         exact: true,
       });
-      const tooltip = sidebar.locator("o-sidebar-build-chip o-tooltip");
+      const tooltip = sidebar.locator("aurotrone-sidebar-build-chip aurotrone-tooltip");
       const surface = tooltip.locator(".tooltip-surface[popover]");
       await buildLink.hover();
       await expect

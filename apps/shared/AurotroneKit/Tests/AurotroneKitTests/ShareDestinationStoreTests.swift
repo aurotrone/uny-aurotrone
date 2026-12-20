@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SQLite3
 import Testing
 
@@ -81,7 +81,7 @@ struct ShareDestinationStoreTests {
     }
 
     @Test func `saving cleans legacy destinations once and clearing always cleans`() async throws {
-        let defaults = try #require(UserDefaults(suiteName: OAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
         let legacyKey = "share.gatewayRelay.recentDestinations.v1"
         let marker = Data("{}".utf8)
         let store = self.makeStore()

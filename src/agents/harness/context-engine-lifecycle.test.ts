@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { mainSessionTarget } from "../../../test/helpers/main-session-target.js";
 import { buildMemorySystemPromptAddition } from "../../context-engine/delegate.js";
@@ -460,7 +460,7 @@ describe("harness context engine lifecycle", () => {
       runtimeSettings?: ContextEngineRuntimeSettings;
       sessionTarget?: ContextEngineRuntimeContext["sessionTarget"];
     }> = [];
-    const sessionTarget = mainSessionTarget(sessionId, sessionKey, "/tmp/state/o.sqlite");
+    const sessionTarget = mainSessionTarget(sessionId, sessionKey, "/tmp/state/aurotrone.sqlite");
     const bootstrapRuntimeContext = {
       transcriptStorage: { kind: "sqlite" as const },
       sessionTarget,

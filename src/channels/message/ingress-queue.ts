@@ -3,10 +3,10 @@ import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
 import { diagnosticLogger } from "../../logging/diagnostic-runtime.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { retryIngressClaimWrite } from "./ingress-claim-writes.js";
 import { resolveChannelIngressStateEnv } from "./ingress-queue-client.js";
 import { invalidateChannelIngressHealth } from "./ingress-queue-health-cache.js";
@@ -72,7 +72,7 @@ export async function listChannelIngressQueueAccountIdsReadOnly(params: {
   channelId: string;
   stateDir?: string;
 }): Promise<string[]> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env: resolveChannelIngressStateEnv(params.stateDir) },
     {
       type: "channelIngress.accounts",
@@ -102,13 +102,13 @@ export function createChannelIngressQueue<
   const readOnly = options.access === "read-only";
   const clock = options.now;
   const now = clock ?? Date.now;
-  const assertQueueCurrent = (context: OStateWorkerContext) => {
+  const assertQueueCurrent = (context: AurotroneStateWorkerContext) => {
     context.admission.assertCurrent();
     assertCurrent?.();
   };
   const capture = () => {
     assertCurrent?.();
-    return captureOStateWorkerContext({ env });
+    return captureAurotroneStateWorkerContext({ env });
   };
   const execute = async <Key extends keyof ChannelIngressWorkerOperations>(
     type: Key,
@@ -129,7 +129,7 @@ export function createChannelIngressQueue<
       type === "channelIngress.enqueueAndClaim"
         ? clock
         : undefined;
-    const result = await runOStateWorkerOperation(
+    const result = await runAurotroneStateWorkerOperation(
       context,
       (worker) => worker.execute({ type, input }, { signal }),
       {
@@ -185,7 +185,7 @@ export function createChannelIngressQueue<
   };
   const readRows = async (input: Omit<ChannelIngressListInput, "queueName">) => {
     const context = capture();
-    const rows = await runOStateWorkerOperation(
+    const rows = await runAurotroneStateWorkerOperation(
       context,
       (worker) =>
         worker.execute({ type: "channelIngress.list", input: { ...input, queueName, readOnly } }),

@@ -87,7 +87,7 @@ function PersonReferenceContent(props: PersonReferenceProperties, host: HTMLElem
     }
     active.set(trigger.ownerDocument, { host, close, refresh: renderCard });
     const card = createPortaledHovercard(
-      "o-person-reference-" + ++nextCardId,
+      "aurotrone-person-reference-" + ++nextCardId,
       "session-progress-hovercard person-activity-hovercard",
     );
     portal.markTrigger(trigger);
@@ -216,7 +216,7 @@ function PersonReferenceContent(props: PersonReferenceProperties, host: HTMLElem
 
 type PersonReferenceProperties = { profileId: string; label: string };
 type PersonReferenceElement = SolidBridgeElement<PersonReferenceProperties>;
-defineSolidBridge<PersonReferenceProperties>("o-person-reference", PersonReferenceContent, {
+defineSolidBridge<PersonReferenceProperties>("aurotrone-person-reference", PersonReferenceContent, {
   properties: {
     profileId: { default: "", attribute: "profile-id" },
     label: { default: "" },
@@ -236,6 +236,6 @@ defineSolidBridge<PersonReferenceProperties>("o-person-reference", PersonReferen
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-person-reference": PersonReferenceElement;
+    "aurotrone-person-reference": PersonReferenceElement;
   }
 }

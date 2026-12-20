@@ -40,7 +40,7 @@ import {
   type GatewayLockHandle,
 } from "../infra/gateway-lock.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -148,7 +148,7 @@ describe("same-root local mutation routing", () => {
   const worktreePath = () => expect.stringContaining(path.join(root, "gateway-worktrees"));
 
   beforeAll(async () => {
-    root = roots.make("o-local-owner-online-");
+    root = roots.make("aurotrone-local-owner-online-");
     env = environment(root);
     repo = await initializeRepository(root);
     for (const file of ["alpha/a.txt", "beta/b.txt", "excluded/no.txt"]) {
@@ -284,7 +284,7 @@ describe("same-root local mutation routing", () => {
     await closeMinimalGatewayServer(server);
     await rpcLifetime.cleanup();
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await owner?.release();
     await claim.release();
     vi.unstubAllEnvs();
@@ -327,9 +327,9 @@ describe("same-root local mutation routing", () => {
       path: worktreePath(),
       ownerKind: "manual",
     });
-    expect(await git(repo, "branch", "--list", "o/routed")).toBe("+ o/routed");
+    expect(await git(repo, "branch", "--list", "aurotrone/routed")).toBe("+ aurotrone/routed");
     if (decoyRepo) {
-      expect(await git(decoyRepo, "branch", "--list", "o/routed")).toBe("");
+      expect(await git(decoyRepo, "branch", "--list", "aurotrone/routed")).toBe("");
     }
     if (process.platform !== "win32") {
       expect(await readText(record.path, "setup-proof.txt")).toBe("owner setup complete\n");
@@ -370,8 +370,8 @@ describe("same-root local mutation routing", () => {
       if (records[0]) {
         expect(records[0].path).toEqual(worktreePath());
       }
-      expect(await git(repo, "branch", "--list", `o/${scenario}`)).toBe(
-        scenario === "lost-reply" ? "+ o/lost-reply" : "",
+      expect(await git(repo, "branch", "--list", `aurotrone/${scenario}`)).toBe(
+        scenario === "lost-reply" ? "+ aurotrone/lost-reply" : "",
       );
       if (scenario === "lost-reply") {
         expect(result.stderr + result.stdout).not.toMatch(/fixture-(?:user|pass|secret)/u);
@@ -528,7 +528,7 @@ describe("same-root local mutation routing", () => {
       const prepared = await prepareOperation(kind);
       const before = methods.length;
       if (scenario === "offline") {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         await owner?.release();
         owner = null;
       }
@@ -611,7 +611,7 @@ describe("offline local mutation custody", () => {
   const initializeRepository = useManagedWorktreeTestRepository();
   afterEach(() => vi.unstubAllEnvs());
   async function fixture(prefix: string) {
-    const root = roots.make(`o-local-owner-${prefix}-`);
+    const root = roots.make(`aurotrone-local-owner-${prefix}-`);
     const env = environment(root);
     stubHome(env, root);
     const repo = await initializeRepository(root);
@@ -711,7 +711,7 @@ socket.on("data", () => {
       });
       expect(result.code, result.stderr).toBe(interrupt ? 143 : 0);
       expect(await readJson(root, "settlement.json")).toEqual({ databaseOpen: false });
-      expect(await git(repo, "branch", "--list", "o/settled")).toBe("+ o/settled");
+      expect(await git(repo, "branch", "--list", "aurotrone/settled")).toBe("+ aurotrone/settled");
       await expectSuccessor(env, 18789);
     },
   );

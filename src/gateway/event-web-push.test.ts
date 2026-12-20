@@ -4,17 +4,17 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { retainPreparedSessionSharingFacts } from "../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import { retainSessionEntryWorkerPublication } from "../config/sessions/session-accessor.sqlite-entry-worker-publication.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import type { BoundWebPushSubscription } from "../infra/push-web.js";
 import { readImageMetadataFromHeader } from "../media/image-header-metadata.js";
 import { encodePngRgba } from "../media/png-encode.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { HumanMentionNotification } from "./notification-intent.js";
 import { captureNotificationRunFacts } from "./notification-run-facts.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
@@ -195,7 +195,7 @@ function pairedOperator(deviceId: string, scopes = ["operator.read"], revokedAtM
 }
 
 function createDelivery(
-  getRuntimeConfig: () => OConfig = () => ({}),
+  getRuntimeConfig: () => AurotroneConfig = () => ({}),
   getSessionRowProjection: Parameters<typeof createEventWebPushDelivery>[2] = () => ({
     readCapabilityEntry: mocks.readCapabilityEntry,
   }),
@@ -234,7 +234,7 @@ function finishAgent(
   );
 }
 
-const gatewayConfig = (): OConfig => ({
+const gatewayConfig = (): AurotroneConfig => ({
   gateway: { publicOrigin: "https://gateway.example.test", controlUi: { basePath: "/operator" } },
 });
 
@@ -277,7 +277,7 @@ function createViewers(): Viewers {
         minProtocol: 1,
         maxProtocol: 1,
         role: "operator",
-        client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+        client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
         ...(deviceId
           ? {
               device: { id: deviceId, publicKey: "key", signature: "sig", signedAt: 1, nonce: "n" },
@@ -343,7 +343,7 @@ describe("event Web Push classification", () => {
     setRecipients(identified, privateTarget);
     const pixels = Buffer.alloc(64 * 64 * 4, Buffer.from([255, 150, 0, 255]));
     const avatar = `data:image/png;base64,${encodePngRgba(pixels, 64, 64).toString("base64")}`;
-    const cfg: OConfig = { agents: { entries: { research: { identity: { avatar } } } } };
+    const cfg: AurotroneConfig = { agents: { entries: { research: { identity: { avatar } } } } };
 
     const delivery = createDelivery(() => cfg);
     finishAgent(delivery, {}, researchContext);
@@ -420,7 +420,7 @@ describe("event Web Push classification", () => {
   );
 
   it("reads completion labels from resident metadata across renames and replacements", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const profiles = await vi.importActual<typeof import("../state/user-profile-list.js")>(
         "../state/user-profile-list.js",
       );
@@ -543,7 +543,7 @@ describe("event Web Push classification", () => {
   it("drops a prepared avatar when identity changes during recipient preparation", async () => {
     const avatar = `data:image/png;base64,${encodePngRgba(Buffer.from([255, 150, 0, 255]), 1, 1).toString("base64")}`;
     const identity = { avatar };
-    const cfg: OConfig = { agents: { entries: { research: { identity } } } };
+    const cfg: AurotroneConfig = { agents: { entries: { research: { identity } } } };
     mocks.preparePairing.mockImplementationOnce(async () => {
       identity.avatar = "🌱";
     });
@@ -722,7 +722,7 @@ describe("event Web Push classification", () => {
       pairedOperator("reader", ["operator.read"]),
     );
     createDelivery().handleEvent("question.requested", { id: "question\n1" });
-    await expectPayload({ tag: "o-question-question\\u{A}1" });
+    await expectPayload({ tag: "aurotrone-question-question\\u{A}1" });
     expectSend({ subscriptions: [admin, reviewer] });
   });
 
@@ -952,11 +952,11 @@ describe("event Web Push classification", () => {
         mocks.sessions.mockImplementation(sessions.prepareSessionMutationFacts);
         mocks.rolePolicy.mockImplementation(roles.resolveOperatorRolePolicyForAssignment);
         mocks.canReceive.mockImplementation(sharing.canReceiveSessionEvent);
-        await withOTestState({ scenario: "minimal" }, async () => {
+        await withAurotroneTestState({ scenario: "minimal" }, async () => {
           const owner = ensureProfileForEmail("draft-owner@example.test");
           const recipient = ensureProfileForEmail("draft-admin@example.test");
           setUserProfileRole(recipient.id, "admin");
-          let cfg: OConfig = {
+          let cfg: AurotroneConfig = {
             gateway: {
               roles: {
                 default: "reader",
@@ -979,8 +979,8 @@ describe("event Web Push classification", () => {
             },
           );
           if (scenario === "eligible admin") {
-            await closeOAgentDatabasesAsync();
-            await closeOStateDatabaseAsync();
+            await closeAurotroneAgentDatabasesAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
           const subscription = makeSubscription("admin-browser", recipient.id);
           setSubscriptions(subscription);
@@ -1046,7 +1046,7 @@ describe("event Web Push classification", () => {
               detailLevel === "private"
                 ? "Someone mentioned you in a conversation."
                 : "Al\\u{A}ice mentioned you.",
-            tag: expect.stringMatching(/^o-mention-[\w-]{43}$/u),
+            tag: expect.stringMatching(/^aurotrone-mention-[\w-]{43}$/u),
             renotify: false,
             url: "chat/research/thread%2E1#gatewayUrl=wss%3A%2F%2Fgateway.example.test%2Foperator",
           },

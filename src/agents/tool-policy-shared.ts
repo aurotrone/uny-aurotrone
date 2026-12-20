@@ -13,8 +13,8 @@ const TOOL_NAME_ALIASES = new Map<string, string>([
   ["cron", "automations"],
 ]);
 
-const TOOL_ALLOWLIST_INTERSECTION = Symbol.for("o.toolAllowlistIntersection");
-const TOOL_EXECUTION_ALLOWLIST = Symbol.for("o.toolExecutionAllowlist");
+const TOOL_ALLOWLIST_INTERSECTION = Symbol.for("aurotrone.toolAllowlistIntersection");
+const TOOL_EXECUTION_ALLOWLIST = Symbol.for("aurotrone.toolExecutionAllowlist");
 type ToolAllowlistWithIntersection = readonly string[] & {
   [TOOL_ALLOWLIST_INTERSECTION]?: readonly string[][];
   [TOOL_EXECUTION_ALLOWLIST]?: true;

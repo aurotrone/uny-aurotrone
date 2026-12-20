@@ -12,7 +12,7 @@ import {
 import { retainPreparedPluginGeneration } from "../../agents/prepared-model-runtime.plugin-lifetime.js";
 import { registerPreparedModelRuntimePublicationListener } from "../../agents/prepared-model-runtime.publication-events.js";
 import { getRuntimeConfig } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as updateStartup from "../../infra/update-startup-scheduler.js";
 import { redactSensitiveText } from "../../logging/redact.js";
 import * as bundledStamp from "../../model-catalog/bundled-catalog-stamp.js";
@@ -116,7 +116,7 @@ it.for([1, 2])(
           catalog: { order: "profile", async run(ctx) {
             const auth = ctx.resolveProviderAuth(${JSON.stringify(provider)});
             if (!auth.discoveryApiKey) return null;
-            const { buildLiveModelProviderConfig, clearLiveCatalogCacheForTests } = await import("o/plugin-sdk/provider-catalog-live-runtime");
+            const { buildLiveModelProviderConfig, clearLiveCatalogCacheForTests } = await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
             clearLiveCatalogCacheForTests();
             return { provider: await buildLiveModelProviderConfig({
               providerId: ${JSON.stringify(provider)}, discoveryMode: "strict", discoveryApiKey: auth.discoveryApiKey,
@@ -218,7 +218,7 @@ it.for([1, 2])(
             stop();
           }
         };
-        const price = async (config: OConfig, model = "remote-first") =>
+        const price = async (config: AurotroneConfig, model = "remote-first") =>
           (
             await resolveModelCostConfig({
               config,

@@ -1,5 +1,5 @@
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct TalkConfigParsingTests {
     @Test(arguments: [nil, "resolved-key"] as [String?])

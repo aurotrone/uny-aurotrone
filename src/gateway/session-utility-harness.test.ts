@@ -7,14 +7,14 @@ import { makeAssistantMessageFixture } from "../agents/test-helpers/assistant-me
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import * as utilityCompletion from "../agents/utility-completion.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginMetadataSnapshot } from "../plugins/plugin-metadata-empty.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { defaultCompleteModel, defaultPrepareModel } from "./session-observer-model.js";
 import {
   createHarness,
@@ -35,8 +35,8 @@ vi.mock("../agents/embedded-agent-runner/run/attempt.js", () => ({
 }));
 
 describe("utility completion with an unavailable implicit harness", () => {
-  let state: OTestState;
-  let config: OConfig;
+  let state: AurotroneTestState;
+  let config: AurotroneConfig;
   let dispose: (() => void | Promise<void>) | undefined;
   const completionPrompt = {
     systemPrompt: "Return a short reply.",
@@ -71,7 +71,7 @@ describe("utility completion with an unavailable implicit harness", () => {
   beforeEach(async () => {
     vi.spyOn(utilityCompletion, "hasAvailableUtilityCompletionAuth").mockResolvedValue(true);
     dispose = undefined;
-    state = await createOTestState({ scenario: "minimal" });
+    state = await createAurotroneTestState({ scenario: "minimal" });
     config = {
       agents: {
         defaults: { utilityModel: "openai/gpt-5.4-mini", workspace: state.workspaceDir },

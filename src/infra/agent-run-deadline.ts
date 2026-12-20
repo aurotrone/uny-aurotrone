@@ -4,7 +4,7 @@ type AgentRunDeadlineRenewer = () => boolean;
 
 function getRenewers(): Map<string, AgentRunDeadlineRenewer> {
   return resolveGlobalSingleton(
-    Symbol.for("o.agentRunDeadline.renewers"),
+    Symbol.for("aurotrone.agentRunDeadline.renewers"),
     () => new Map<string, AgentRunDeadlineRenewer>(),
   );
 }

@@ -10,7 +10,7 @@ import {
 } from "../src/channels/plugins/message-action-dispatch.js";
 import type { ChannelMessageActionContext } from "../src/channels/plugins/types.core.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
-import type { DiscordActionConfig, DiscordConfig, OConfig } from "../src/config/types.js";
+import type { DiscordActionConfig, DiscordConfig, AurotroneConfig } from "../src/config/types.js";
 import { runMessageAction } from "../src/infra/outbound/message-action-runner.js";
 import { resolveAndApplyOutboundReplyToId } from "../src/infra/outbound/message-action-threading.js";
 import { isDeliveredCurrentSourceReply } from "../src/infra/outbound/source-reply-mirror.js";
@@ -131,7 +131,7 @@ async function createFixture() {
     groupPolicy: "allowlist",
     guilds: { [guildId]: { channels: { "*": { enabled: true } } } },
   };
-  const cfg: OConfig = { channels: { discord } };
+  const cfg: AurotroneConfig = { channels: { discord } };
   const owner = createTestPluginRegistry();
   const record = createPluginRecord({
     id: "discord",

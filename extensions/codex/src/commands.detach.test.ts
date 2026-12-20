@@ -1,9 +1,9 @@
 import path from "node:path";
-import * as conversationBindingInspection from "o/plugin-sdk/conversation-binding-inspection-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import * as conversationBindingInspection from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import {
@@ -661,7 +661,7 @@ describe("Codex diagnostics confirmation", () => {
                 classification: "bug",
                 threadId: "thread-prepared-diagnostics",
                 includeLogs: true,
-                tags: { source: "o-diagnostics", channel: "test" },
+                tags: { source: "aurotrone-diagnostics", channel: "test" },
                 reason: "prepared note",
               },
             },
@@ -933,7 +933,7 @@ describe("Codex diagnostics confirmation", () => {
           threadId: target.threadId,
           includeLogs: true,
           reason,
-          tags: { source: "o-diagnostics", channel: "whatsapp" },
+          tags: { source: "aurotrone-diagnostics", channel: "whatsapp" },
         },
         {
           config: {},

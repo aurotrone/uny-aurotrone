@@ -5,15 +5,15 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { createAgentTeam } from "../agents/agent-team.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { defaultRuntime } from "../runtime.js";
 import { publishAgentDeletionJournalStatus } from "../state/agent-deletion-journal-status.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { agentsAddCommand } from "./agents.commands.add.js";
 import { agentsTeamCreateCommand } from "./agents.commands.team.js";
 import { ensureOnboardingAgent } from "./onboard-agent.js";
@@ -80,7 +80,7 @@ it.each([false, true])(
 
 let root: string, configPath: string;
 it.aroundEach(async (runTest) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", label: "agent-roles", env: { AUROTRONE_WORKSPACE_DIR: undefined } },
     async (state) => {
       root = state.stateDir;
@@ -96,13 +96,13 @@ it.aroundEach(async (runTest) => {
   );
 });
 
-async function readConfig(): Promise<OConfig> {
+async function readConfig(): Promise<AurotroneConfig> {
   const snapshot = await readConfigFileSnapshot();
   expect(snapshot.valid).toBe(true);
   return snapshot.sourceConfig ?? snapshot.config;
 }
 
-function existingFleet(): OConfig {
+function existingFleet(): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -255,14 +255,14 @@ it("rejects pending specialist deletion before publishing config or workspace", 
     sessionsDir: path.join(root, "agents", "reviewer", "sessions"),
     deleteFiles: false,
   });
-  const foreign = openNodeSqliteDatabase(resolveOStateSqlitePath());
+  const foreign = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath());
   let result: Awaited<ReturnType<typeof createAgentTeam>>;
   try {
     foreign.exec(
       "UPDATE agent_deletion_journal SET cleanup_completed = 1 WHERE agent_id = 'reviewer'",
     );
     publishAgentDeletionJournalStatus(foreign, "reviewer", "complete");
-    result = await withOStateDatabaseReadSnapshot(async () => {
+    result = await withAurotroneStateDatabaseReadSnapshot(async () => {
       foreign.exec(
         "UPDATE agent_deletion_journal SET cleanup_completed = 0 WHERE agent_id = 'reviewer'",
       );

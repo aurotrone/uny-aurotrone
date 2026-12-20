@@ -4,7 +4,7 @@ import type {
   MemberDeviceApprover,
   MemberRole,
   NodeDescription,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 
 export type OwnerDevice = {
   devicePub: string;

@@ -1,4 +1,4 @@
-import type { MemorySyncParams } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { MemorySyncParams } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
 import type { MemoryIndexWorkItem } from "./manager-sync-base.js";
 import { MemoryManagerSyncOps } from "./manager-sync-ops.js";
@@ -8,7 +8,7 @@ export abstract class MemorySyncTestHarness extends MemoryManagerSyncOps {
     throw new Error("Source sync harness does not acquire embedding providers");
   };
   protected readonly agentId = "main";
-  protected readonly workspaceDir: string = "/tmp/o-test-workspace";
+  protected readonly workspaceDir: string = "/tmp/aurotrone-test-workspace";
   protected readonly batch = {
     enabled: false,
     wait: false,

@@ -40,13 +40,13 @@ import {
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { isArtifactPreservingStateRead } from "./artifact-preserving-state-reads.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  AurotroneStateDatabaseCache,
-} from "./o-state-db-cache.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
-import { existingPathOrUndefined } from "./o-state-db.paths.js";
-import { recoverOStateRollbackJournal } from "./o-state-ownership.js";
-import { captureOStateReadWorkerContext } from "./o-state-worker-context.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  openAuroStateDatabaseCache,
+} from "./aurotrone-state-db-cache.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
+import { existingPathOrUndefined } from "./aurotrone-state-db.paths.js";
+import { recoverAurotroneStateRollbackJournal } from "./aurotrone-state-ownership.js";
+import { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
 
 const log = createSubsystemLogger("state/db");
 
@@ -56,7 +56,7 @@ export type StateReadSnapshotSource = {
   postgresSnapshot?: string;
 };
 
-export async function prepareOStateReadSnapshotSource({
+export async function prepareAurotroneStateReadSnapshotSource({
   pathname,
   env,
   postgres,
@@ -82,8 +82,8 @@ export async function prepareOStateReadSnapshotSource({
     : controller.signal;
   const artifactPreserving = isArtifactPreservingStateRead();
   const assertHostAdmission = () =>
-    AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
-  let admission: ReturnType<typeof captureOStateDatabaseReadAdmission> | undefined;
+    openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+  let admission: ReturnType<typeof captureAurotroneStateDatabaseReadAdmission> | undefined;
   let prepared: AsyncPreparedSqliteReadOnlyLocation | undefined;
   let source: StateReadSnapshotSource | undefined;
   let family: SqlitePrivateSnapshotFamily | undefined;
@@ -110,7 +110,7 @@ export async function prepareOStateReadSnapshotSource({
   const capture = () => {
     admissionSignal.throwIfAborted();
     assertHostAdmission();
-    return captureOStateDatabaseReadAdmission(pathname);
+    return captureAurotroneStateDatabaseReadAdmission(pathname);
   };
   const startLazySource = () => {
     if (!materialization && !prepared && existingPathOrUndefined(pathname)) {
@@ -175,9 +175,9 @@ export async function prepareOStateReadSnapshotSource({
       }
       if (postgres) {
         const { openPostgresStateReadSnapshot } =
-          await import("./o-state-postgres-snapshot.js");
+          await import("./aurotrone-state-postgres-snapshot.js");
         const retained = await openPostgresStateReadSnapshot(
-          captureOStateReadWorkerContext({ path: pathname, env }),
+          captureAurotroneStateReadWorkerContext({ path: pathname, env }),
           admissionSignal,
         );
         postgresSnapshot = retained.snapshot;
@@ -333,7 +333,7 @@ export async function prepareOStateReadSnapshotSource({
       if (!recoverySource || !prepared) {
         return;
       }
-      recoverOStateRollbackJournal(pathname, prepared.location, env, () => {
+      recoverAurotroneStateRollbackJournal(pathname, prepared.location, env, () => {
         admissionSignal.throwIfAborted();
         assertHostAdmission();
         admission?.assertCurrent();

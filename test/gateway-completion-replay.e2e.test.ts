@@ -7,9 +7,9 @@ import {
   isInternalRuntimeContextCarrierText,
 } from "../extensions/qa-lab/api.js";
 import { loadSubagentRegistryFromSqlite } from "../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
-import { closeOStateDatabaseForTest } from "../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
 import { writeRestartToolCalls } from "./gateway-restart.test-support.js";
 import {
   closeHttpServer,
@@ -21,14 +21,14 @@ import {
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 const SESSION_KEY = "agent:main:slack:channel:completion-replay";
 const CHILD_TASK = "Produce CHILD_REPLAY_RESULT.";
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 const servers: Array<Awaited<ReturnType<typeof startModel>>> = [];
 
 afterEach(async () => {
@@ -37,7 +37,7 @@ afterEach(async () => {
   }
   await Promise.allSettled(instances.splice(0).map((instance) => instance.cleanup()));
   await Promise.allSettled(servers.splice(0).map((server) => server.close()));
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("Gateway completed requester replay", () => {
@@ -49,7 +49,7 @@ describe("Gateway completed requester replay", () => {
     async () => {
       const model = await startModel();
       servers.push(model);
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "gateway-completion-replay",
         config: createConfig(model.url),
         env: { AUROTRONE_SKIP_PROVIDERS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
@@ -59,7 +59,7 @@ describe("Gateway completed requester replay", () => {
       await instance.startGateway();
       const effectPath = path.join(
         instance.homeDir,
-        ".o",
+        ".aurotrone",
         "workspace",
         "replay-effects.txt",
       );
@@ -113,9 +113,9 @@ describe("Gateway completed requester replay", () => {
       expect(before.execution.outcome).toMatchObject({ status: "ok" });
       expect(before.completion?.resultText).toBe("CHILD_REPLAY_RESULT");
       expect(before.requesterSettleWake).toBeUndefined();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(loadSubagentRegistryFromSqlite().get(before.runId)?.delivery).toEqual(before.delivery);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
 
       await instance.startGateway();
       const restoredClient = await connectProofClient(instance);
@@ -145,7 +145,7 @@ describe("Gateway completed requester replay", () => {
   );
 });
 
-function createConfig(url: string): OConfig {
+function createConfig(url: string): AurotroneConfig {
   const config = createOpenAiResponsesModelConfig({
     baseUrl: url,
     providerId: "completion-replay",

@@ -1,5 +1,5 @@
-import { missingTargetError } from "o/plugin-sdk/channel-feedback";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { missingTargetError } from "aurotrone/plugin-sdk/channel-feedback";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeWhatsAppTarget } from "./normalize-target.js";
 
 type WhatsAppOutboundTargetResolution = { ok: true; to: string } | { ok: false; error: Error };

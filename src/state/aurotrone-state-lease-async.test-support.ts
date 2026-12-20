@@ -7,12 +7,12 @@ import {
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createODatabaseMaintenanceScope,
-  getODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
-import { leaseHeartbeatState } from "./o-state-lease-heartbeat-shared.js";
-import type { WorkerLeaseScope } from "./o-state-lease-worker-owner.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  createAurotroneDatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import { leaseHeartbeatState } from "./aurotrone-state-lease-heartbeat-shared.js";
+import type { WorkerLeaseScope } from "./aurotrone-state-lease-worker-owner.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 export function observe<T>(promise: Promise<T>) {
   let settled = false;
@@ -39,18 +39,18 @@ export function waitUntil<T>(entered: Promise<T>, result: ReturnType<typeof obse
 }
 
 export function leaseTestContext() {
-  const maintenance = createODatabaseMaintenanceScope();
+  const maintenance = createAurotroneDatabaseMaintenanceScope();
   const databasePath = "/synthetic-state/lease.sqlite";
-  const context: OStateWorkerContext = {
+  const context: AurotroneStateWorkerContext = {
     environment: { AUROTRONE_STATE_DIR: "/synthetic-state" },
     maintenanceScope: maintenance,
     admission: {
       coordinationKey: "file:synthetic-state",
       databasePath,
       identity: { key: "file:synthetic-state", canonicalPath: databasePath },
-      isCurrent: () => getODatabaseMaintenanceScope() === maintenance,
+      isCurrent: () => getAurotroneDatabaseMaintenanceScope() === maintenance,
       assertCurrent() {
-        expect(getODatabaseMaintenanceScope()).toBe(maintenance);
+        expect(getAurotroneDatabaseMaintenanceScope()).toBe(maintenance);
       },
     },
   };

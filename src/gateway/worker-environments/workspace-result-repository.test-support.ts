@@ -8,12 +8,12 @@ import { requireGit } from "../../agents/worktrees/git.js";
 import { setRuntimeConfigSnapshot } from "../../config/io.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { createNodeWorkerWorkspaceActions } from "./node-worker-workspace-actions.js";
 import { createNodeWorkspaceTransferService } from "./node-workspace-transfer-service.js";
@@ -59,8 +59,8 @@ export function useRepositoryWorkspaceResultFixture() {
     }
   });
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   });
 
   const readArtifact = (workspaceId: string, previewPath: string) =>
@@ -104,13 +104,13 @@ export function useRepositoryWorkspaceResultFixture() {
       setWorkerTurnSessionTarget({
         ...sessionTarget,
         sessionKey: "agent:main:dashboard:incognito-editor",
-        storePath: resolveIncognitoOAgentSqlitePath({ agentId: sessionTarget.agentId }),
+        storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: sessionTarget.agentId }),
       });
     }
     setRuntimeConfigSnapshot({ session: { store: sessionTarget.storePath } });
     let seed = originSeeds.get(runSetupScript);
     if (!seed) {
-      seed = seedDirs.make("o-repository-result-seed-");
+      seed = seedDirs.make("aurotrone-repository-result-seed-");
       await initializeOriginSeed(seed, runSetupScript);
       originSeeds.set(runSetupScript, seed);
     }
@@ -263,7 +263,7 @@ export function useRepositoryWorkspaceResultFixture() {
     const operations = { placements, environments, resolveWorkspace, workspaceOperations };
     const mutations = createRepositoryWorkspaceMutationService(operations);
     async function bindDisk() {
-      const records = await createWorkerEnvironmentStore({ database: openOStateDatabase() });
+      const records = await createWorkerEnvironmentStore({ database: openAurotroneStateDatabase() });
       try {
         const allocated = records.get(ENVIRONMENT_ID)!;
         if (!allocated.leaseId) {

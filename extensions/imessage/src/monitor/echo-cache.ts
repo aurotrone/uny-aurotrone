@@ -1,4 +1,4 @@
-import type { MediaPlaceholderTextFact } from "o/plugin-sdk/channel-inbound";
+import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
 import { normalizeIMessageMessageId } from "../message-guid.js";
 import { resolveIMessageEchoMediaKey } from "../state-contract.js";
 import { normalizeIMessageEchoText } from "./echo-text-corruption.js";

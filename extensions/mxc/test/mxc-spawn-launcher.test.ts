@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { tempWorkspace } from "o/plugin-sdk/temp-path";
+import { tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { expect, it, vi } from "vitest";
 
 const { decodePayload, forwardSignals, launchSandbox, signalExitCode } = createRequire(

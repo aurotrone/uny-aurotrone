@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { QaChannelAccountConfig, QaChannelConfig } from "./config-schema.js";
 
 export type { QaChannelAccountConfig };
 
-export type CoreConfig = OConfig & {
+export type CoreConfig = AurotroneConfig & {
   channels?: {
     "qa-channel"?: QaChannelConfig;
   };

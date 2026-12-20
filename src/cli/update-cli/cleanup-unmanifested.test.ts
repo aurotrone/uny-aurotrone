@@ -10,7 +10,7 @@ import {
 } from "../../commands/doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "../../commands/doctor-session-sqlite-retirement.js";
 import { selectUnmanifestedRecovery } from "../../commands/update-cleanup-unmanifested.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { acquireGatewayLock } from "../../infra/gateway-lock.js";
 import { resolveUpdateCaptureRoot } from "../../infra/update-capture-paths.js";
 import {
@@ -26,9 +26,9 @@ import {
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
@@ -40,7 +40,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
   const handoff = fs.realpathSync(path.dirname(resolveManagedUpdateLeaseDatabasePath()));
   expect(handoff.startsWith(fs.realpathSync(os.tmpdir()) + path.sep)).toBe(true);
-  expect(handoff).not.toBe("/private/tmp/o");
+  expect(handoff).not.toBe("/private/tmp/aurotrone");
   vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
@@ -48,7 +48,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await cleanupSessionStateForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -57,8 +57,8 @@ function fixture() {
   const stateDir = path.join(home, ".aurotrone");
   const state = path.join(stateDir, "state");
   fs.mkdirSync(state, { recursive: true });
-  const original = path.join(state, "o.sqlite.pre-startup-migration-old.bak");
-  const other = path.join(state, "o.sqlite.pre-doctor-other.bak");
+  const original = path.join(state, "aurotrone.sqlite.pre-startup-migration-old.bak");
+  const other = path.join(state, "aurotrone.sqlite.pre-doctor-other.bak");
   fs.writeFileSync(original, "retained original");
   fs.writeFileSync(other, "other retained original");
   const env = {
@@ -153,7 +153,7 @@ function pendingRecovery(f: Fixture, manifestPath: string) {
   record.checkpoint = retainedCheckpointBinding(record);
   record.checkpoint.ref.manifestPath = manifestPath;
   storeRetainedUpdateRecovery(record, options);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   return runId;
 }
 
@@ -271,7 +271,7 @@ it.each([
     selected += "-wal";
     fs.writeFileSync(selected, "active WAL");
   } else if (kind === "live-database") {
-    selected = path.join(f.stateDir, "state", "o.sqlite");
+    selected = path.join(f.stateDir, "state", "aurotrone.sqlite");
   } else {
     const alias = path.join(f.home, "alias-state");
     fs.symlinkSync(path.dirname(selected), alias);
@@ -372,7 +372,7 @@ it.each(["file replacement", "configured live store"])(
     const f = fixture();
     const restoreTimestamp =
       change === "file replacement" ? preserveOriginalTimestamps(f.original) : undefined;
-    let cfg: OConfig = {};
+    let cfg: AurotroneConfig = {};
     const result = await retireSessionSqliteRecovery({
       env: f.env,
       preview: await preview(f, [f.original]),
@@ -434,10 +434,10 @@ it("retains a configured live store even when its name is classified as a recove
 it("refuses explicit retirement if stored recovery references cannot be decoded", async () => {
   const f = fixture();
   const runId = pendingRecovery(f, path.join(f.home, "unrelated", "manifest.json"));
-  openOStateDatabase({ env: f.env })
+  openAurotroneStateDatabase({ env: f.env })
     .db.prepare("UPDATE config_machine_state SET value_json=? WHERE state_key=?")
     .run("unreadable", "update.recovery." + runId);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await expect(preview(f, [f.original])).rejects.toThrow();
   expect(fs.readFileSync(f.original, "utf8")).toBe("retained original");
 });

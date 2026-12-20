@@ -1,12 +1,12 @@
 import type { Message } from "grammy/types";
-import { formatLocationText } from "o/plugin-sdk/channel-inbound";
+import { formatLocationText } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   deriveInboundMessageHookContext,
   fireAndForgetHook,
   toPluginMessageContext,
   toPluginMessageReceivedEvent,
-} from "o/plugin-sdk/hook-runtime";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
 import { extractTelegramLocation } from "./bot/body-helpers.js";
 import {
   buildTelegramGroupFrom,

@@ -18,7 +18,7 @@ function widget(url: string): BoardWidget {
 }
 
 async function mount(url: string, active = true) {
-  const element = document.createElement("o-website-widget");
+  const element = document.createElement("aurotrone-website-widget");
   element.widget = widget(url);
   element.active = active;
   document.body.append(element);

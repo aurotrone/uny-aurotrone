@@ -5,7 +5,7 @@ import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-su
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import * as preparedCatalog from "../../agents/prepared-model-catalog.js";
 import { bindPreparedModelRuntimeAuth } from "../../agents/prepared-model-runtime-auth.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { ProviderCatalogOutcome } from "../../plugins/provider-catalog-outcome.js";
@@ -35,9 +35,9 @@ const defaultCatalog: ModelCatalogEntry[] = [
   { ...openAIPlatformRoute, provider: "openai", id: "gpt-4.1-mini", name: "GPT-4.1 Mini" },
   { provider: "google", id: "gemini-2.0-flash", name: "Gemini Flash" },
 ];
-type AgentDefaults = NonNullable<OConfig["agents"]>["defaults"];
+type AgentDefaults = NonNullable<AurotroneConfig["agents"]>["defaults"];
 
-function configWithDefaults(defaults: AgentDefaults = {}): OConfig {
+function configWithDefaults(defaults: AgentDefaults = {}): AurotroneConfig {
   return {
     agents: { defaults: { model: { primary: "anthropic/claude-opus-4-5" }, ...defaults } },
   };

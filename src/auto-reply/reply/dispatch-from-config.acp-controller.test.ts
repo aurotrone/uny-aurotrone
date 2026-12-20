@@ -7,7 +7,7 @@ import {
   withinTest,
 } from "../../../test/helpers/promise.js";
 import { createTestAdmittedRunContext } from "../../agents/admitted-run-context.test-support.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { isEmbeddedMode, setEmbeddedMode } from "../../infra/embedded-mode.js";
 import {
   getEmbeddedQuestionBroker,
@@ -53,7 +53,7 @@ const store = sessionStoreMocks;
 const cfg = {
   acp: { enabled: true, dispatch: { enabled: true } },
   session: { sendPolicy: { default: "allow" } },
-} as OConfig;
+} as AurotroneConfig;
 
 function createGatedRuntime() {
   const started: string[] = [];

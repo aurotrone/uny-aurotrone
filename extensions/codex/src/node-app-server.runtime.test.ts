@@ -2,8 +2,8 @@ import { EventEmitter, once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import "o/plugin-sdk/compiled-subprocess-testing";
-import { withTempWorkspace, resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import { withTempWorkspace, resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCodexAppServerInitializeParams } from "./app-server/client-initialize.js";
 import { setManagedCodexPluginRoot } from "./app-server/managed-binary.js";
@@ -28,7 +28,7 @@ describe("Codex worker model process", () => {
     onTestFinished,
   }) => {
     await withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: "codex-worker-model-" },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "codex-worker-model-" },
       async ({ dir }) => {
         const root = await fs.realpath(dir);
         const requests: Array<{
@@ -269,14 +269,14 @@ describe("Codex worker model process", () => {
           expect(readSettled).toBe(false);
           await fs.writeFile(path.join(workspaceDir, "readiness-proof.txt"), "verified readiness");
           await expect(
-            request(21, "o/resources/settle", { status: "unknown" }),
+            request(21, "aurotrone/resources/settle", { status: "unknown" }),
           ).resolves.toMatchObject({ error: { code: -32001 } });
           expect(readSettled).toBe(false);
           await expect(
-            request(22, "o/resources/settle", { status: "ready" }),
+            request(22, "aurotrone/resources/settle", { status: "ready" }),
           ).resolves.toMatchObject({ result: {} });
           await expect(
-            request(23, "o/resources/settle", { status: "ready" }),
+            request(23, "aurotrone/resources/settle", { status: "ready" }),
           ).resolves.toMatchObject({ error: { code: -32001 } });
           await expect(pendingRead).resolves.toMatchObject({
             result: { dataBase64: Buffer.from("verified readiness").toString("base64") },
@@ -306,11 +306,11 @@ describe("Codex worker model process", () => {
             path: path.join(workspaceDir, "readiness-proof.txt"),
           });
           await expect(
-            request(21, "o/resources/settle", { status: "failed" }),
+            request(21, "aurotrone/resources/settle", { status: "failed" }),
           ).resolves.toMatchObject({ result: {} });
           await expect(read).resolves.toMatchObject({ error: { code: -32001 } });
           await expect(
-            request(22, "o/resources/settle", { status: "ready" }),
+            request(22, "aurotrone/resources/settle", { status: "ready" }),
           ).resolves.toMatchObject({ error: { code: -32001 } });
           const completed = waitNotification("turn/completed");
           await expect(

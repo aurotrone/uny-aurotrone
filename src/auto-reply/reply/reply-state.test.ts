@@ -31,7 +31,7 @@ import { CURRENT_MESSAGE_MARKER } from "./mentions.js";
 import { resolveContextTokens } from "./model-selection-context.js";
 import { incrementCompactionCount } from "./session-updates.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-compact-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-compact-");
 
 async function seedCompaction(storePath: string, sessionKey: string, entry: SessionEntry) {
   await fs.mkdir(path.dirname(storePath), { recursive: true });

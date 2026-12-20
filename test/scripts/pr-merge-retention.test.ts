@@ -57,7 +57,7 @@ describePosix("native merge resource retention", () => {
       expectExit(f.retain(), 1);
       const ref =
         resource === "binding"
-          ? "refs/o/pr-workflow-bindings/123"
+          ? "refs/aurotrone/pr-workflow-bindings/123"
           : resource === "checkout"
             ? "refs/heads/pr-123-prep"
             : "refs/heads/pr-123";
@@ -88,7 +88,7 @@ describePosix("native merge resource retention", () => {
     expect(existsSync(f.worktree)).toBe(true);
     expect(f.git(["rev-parse", "pr-123-prep"])).toBe(f.head);
     expect(f.git(["--git-dir=" + f.remote, "rev-parse", "topic"])).toBe(f.head);
-    const bindingRef = "refs/o/pr-workflow-bindings/123";
+    const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
     const binding = f.git(["rev-parse", bindingRef]);
     expectExit(f.run());
     expectExit(f.run(false, f.repo, "squash", f.git(["rev-parse", outcomeRef])));
@@ -396,7 +396,7 @@ describePosix("native merge resource retention", () => {
     expect(f.git(["--git-dir=" + f.remote, "rev-parse", "refs/heads/main"])).toBe(f.base);
     expect(f.captures()).toEqual([]);
     expect(f.git(["for-each-ref", "--format=%(refname)", outcomeRef])).toBe("");
-    const bindingRef = "refs/o/pr-workflow-bindings/123";
+    const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
     const binding = f.git(["rev-parse", bindingRef]);
     const expectResources = () => {
       expect(f.git(["-C", f.worktree, "rev-parse", "HEAD"])).toBe(f.head);

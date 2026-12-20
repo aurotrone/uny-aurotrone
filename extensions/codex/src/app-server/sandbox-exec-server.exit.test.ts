@@ -2,8 +2,8 @@ import type { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useIsolatedStateGuard } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const spawnObservers = vi.hoisted(() => new Map<string, (child: ChildProcess) => void>());

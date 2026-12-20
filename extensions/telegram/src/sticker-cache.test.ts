@@ -1,6 +1,6 @@
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { expect, it } from "vitest";
 import { useTelegramKeyedState } from "./keyed-state.test-support.js";
 import * as stickerCache from "./sticker-cache-store.js";

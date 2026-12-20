@@ -8,7 +8,7 @@ import * as fixtureIO from "./upgrade-survivor-shard.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sourceSha = "b".repeat(40);
 const signedTagObjectSha = "d".repeat(40);
-const workflow = parse(readFileSync(".github/workflows/o-release-publish.yml", "utf8")) as {
+const workflow = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8")) as {
   jobs: Record<string, { steps: { name?: string; run?: string }[] }>;
 };
 const finalizationSteps = (job: string) => workflow.jobs[job]!.steps;
@@ -70,7 +70,7 @@ for (const line of route[1]) console.log(line);
     RUNNER_TEMP: root,
     GITHUB_OUTPUT: outputPath,
     GITHUB_STEP_SUMMARY: join(root, "summary"),
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_REF_NAME: "main",
     GITHUB_REF: "refs/heads/main",
     GITHUB_WORKFLOW_SHA: "a".repeat(40),

@@ -8,7 +8,7 @@ import { text as readRequestBody } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import packageJson from "../package.json" with { type: "json" };
 
 const resolverPath = fileURLToPath(new URL("../vault-secret-ref-resolver.js", import.meta.url));
@@ -122,7 +122,7 @@ afterEach(async () => {
 });
 
 async function writeTempFile(value: string): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), "o-vault-test-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "aurotrone-vault-test-"));
   tempDirs.push(dir);
   const filePath = path.join(dir, "credential");
   await writeFile(filePath, value, "utf8");
@@ -226,7 +226,7 @@ it("declares the Vault resolver as a managed Node SecretRef preset", () => {
   expect(preset?.passEnv).not.toContain("AUROTRONE_VAULT_VALUES_JSON");
   expect(preset?.allowInsecurePath).toBeUndefined();
   for (const output of ["vault-secret-ref-resolver.js", "vault-secret-id.js"]) {
-    expect(packageJson.o.build.staticAssets).toContainEqual({
+    expect(packageJson.aurotrone.build.staticAssets).toContainEqual({
       source: `./${output}`,
       output,
     });

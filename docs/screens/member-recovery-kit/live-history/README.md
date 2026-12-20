@@ -32,7 +32,7 @@ Historical loader `fc880c29`: the cropped toast shows recovery-kit/browser-added
 
 ![Historical fc880c29 owner toast; cropped and identity line redacted](historical-fc880c29-02-owner-toast.redacted.png)
 
-**Inbox is a harness assertion, not a screenshot proof.** The historical `recover-fsn1.mjs` helper waited for `[data-attention-kind="AurotroneIdRecoveryUse"]` and recorded `inbox: true`. The summary exposes this as `ownerInboxScriptAssertion`. The source images named `owner-inbox` did not show an open/readable Inbox panel and are excluded.
+**Inbox is a harness assertion, not a screenshot proof.** The historical `recover-fsn1.mjs` helper waited for `[data-attention-kind="openAuroIdRecoveryUse"]` and recorded `inbox: true`. The summary exposes this as `ownerInboxScriptAssertion`. The source images named `owner-inbox` did not show an open/readable Inbox panel and are excluded.
 
 ## Retained history after member removal
 

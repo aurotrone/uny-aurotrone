@@ -37,7 +37,7 @@ suite.define(() => {
       );
       await page.goto(base + "chat/main");
       await selectChatLayoutAction(page, "Processes");
-      const panel = page.locator("o-chat-processes-panel:visible");
+      const panel = page.locator("aurotrone-chat-processes-panel:visible");
       const list = panel.locator(".chat-processes__list");
       const retry = panel.getByRole("button", { name: "Retry", exact: true });
       const focused = (element: Element) => element === element.ownerDocument.activeElement;
@@ -127,7 +127,7 @@ suite.define(() => {
             : route.abort(),
         );
         await page.goto(base + "chat/main");
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const group = pane.locator('[data-details-group="processes"]:visible');
         if (!(await group.isVisible())) {
           await pane
@@ -151,7 +151,7 @@ suite.define(() => {
         await violet.focus();
         const scrollTop = await scrollport.evaluate((el) => el.scrollTop);
         const url = page.url();
-        const panel = pane.locator("o-chat-processes-panel:visible");
+        const panel = pane.locator("aurotrone-chat-processes-panel:visible");
         const output = panel.locator("pre");
         const openViolet = async () => {
           await page.keyboard.press("Enter");
@@ -243,7 +243,7 @@ suite.define(() => {
           .locator(".chat-mobile-host:not([hidden])")
           .getByRole("button", { name: "Processes", exact: true })
           .click();
-        const panel = page.locator("o-chat-processes-panel:visible");
+        const panel = page.locator("aurotrone-chat-processes-panel:visible");
         await panel.getByRole("button", { name: /Finished/ }).tap();
         const open = panel.getByRole("button", { name, exact: true });
         await open.press("Enter");

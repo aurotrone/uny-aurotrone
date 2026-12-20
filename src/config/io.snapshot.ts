@@ -1,13 +1,13 @@
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { OStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
 import { isSqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
 import { findStartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { getProcessGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { preparePluginMetadataMachineStateAsync } from "../plugins/installed-plugin-index-record-state.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
 import {
   includeContributionOwnsAgentRoster,
   includeContributionOwnsBindings,
@@ -57,7 +57,7 @@ import { warnIfConfigFromFuture } from "./io.warnings.js";
 import { captureConfigFileWritePathProof } from "./io.write-safety.js";
 import { materializeRuntimeConfig } from "./materialize.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
-import type { ConfigFileSnapshot, LegacyConfigIssue, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, LegacyConfigIssue, AurotroneConfig } from "./types.js";
 import {
   composeConfigWriteAssertions,
   createConfigWriteAuthorityGuard,
@@ -73,8 +73,8 @@ type InternalReadOptions = {
   skipSuspiciousRecovery?: boolean;
   onSourceEnvApplied?: ConfigSnapshotReadOptions["onSourceEnvApplied"];
   allowSuspiciousRecovery?: (
-    candidate: OConfig,
-    current: OConfig,
+    candidate: AurotroneConfig,
+    current: AurotroneConfig,
   ) => boolean | Promise<boolean>;
 };
 
@@ -101,7 +101,7 @@ async function readConfigSnapshot(
   let restoreReadEnv: (() => void) | undefined;
   let fallbackRaw: string | null = null;
   let fallbackParsed: unknown = {};
-  let fallbackSourceConfig: OConfig = {};
+  let fallbackSourceConfig: AurotroneConfig = {};
   let fallbackHash = hashConfigRaw(null);
   let fallbackEnvSnapshotForRestore: Record<string, string | undefined> | undefined;
   const includeFileHashesForWrite: Record<string, string> = {};
@@ -112,7 +112,7 @@ async function readConfigSnapshot(
   let bindingsIncludeOwned = false;
   const invalidSourceSnapshot = (
     issue: ConfigFileSnapshot["issues"][number],
-    runtimeConfig: OConfig = fallbackSourceConfig,
+    runtimeConfig: AurotroneConfig = fallbackSourceConfig,
     readError?: ConfigFileSnapshot["readError"],
     cause?: unknown,
   ) => {
@@ -343,7 +343,7 @@ async function readConfigSnapshot(
       !containsConfigIncludeDirective(effectiveParsed)
     ) {
       const allowSuspiciousRecovery = options.allowSuspiciousRecovery;
-      let recoveryCandidate: OConfig | null = null;
+      let recoveryCandidate: AurotroneConfig | null = null;
       const recovery = await deps.measure("config.snapshot.read.recover-suspicious", () =>
         maybeRecoverSuspiciousConfigRead({
           deps,
@@ -414,7 +414,7 @@ async function readConfigSnapshot(
       findStartupMaintenanceRequiredError(error) ||
       collectNestedErrorCandidates(error).some(
         (failure) =>
-          failure instanceof OStateOwnershipError || isSqliteSchemaMismatchError(failure),
+          failure instanceof AurotroneStateOwnershipError || isSqliteSchemaMismatchError(failure),
       )
     ) {
       throw error;
@@ -631,7 +631,7 @@ export async function readBestEffortConfigSnapshotFromContext(
 
 export async function readSourceConfigBestEffortFromContext(
   context: ConfigIoContext,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const { deps, configPath } = context;
   maybeLoadDotEnvForConfig(deps.env);
   if (!deps.fs.existsSync(configPath)) {

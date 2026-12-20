@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
@@ -11,7 +11,7 @@ import { loadPluginManifest } from "../plugins/manifest.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import type { ProviderPrepareRuntimeAuthContextV2 } from "../plugins/provider-runtime.types.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createDecisionConsumer,
   decisionEnv,
@@ -22,7 +22,7 @@ import { createEnteredGate } from "./entered-gate.test-support.js";
 import { withPreparedModelInference } from "./prepared-model-inference.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
 
-const traceKey = Symbol.for("o.test.liquid-ai-decision-path");
+const traceKey = Symbol.for("aurotrone.test.liquid-ai-decision-path");
 afterEach(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
   clearRuntimeConfigSnapshot();
@@ -35,7 +35,7 @@ afterEach(async () => {
 it.each(["profile", "environment", "missing-native", "exchange", "foreign-profile"] as const)(
   "keeps Liquid AI %s auth isolated while dispatch authority changes",
   async (authSource) => {
-    const state = await createOTestState({ applyEnv: false });
+    const state = await createAurotroneTestState({ applyEnv: false });
     onTestFinished(async () => {
       await resetPreparedModelRuntimeSnapshotsForTest();
       await state.cleanup();
@@ -100,7 +100,7 @@ it.each(["profile", "environment", "missing-native", "exchange", "foreign-profil
           fs.writeFileSync(
             path.join(pluginRoot, "index.ts"),
             `import plugin from "./provider-entry.js";
-const trace = globalThis[Symbol.for("o.test.liquid-ai-decision-path")];
+const trace = globalThis[Symbol.for("aurotrone.test.liquid-ai-decision-path")];
 export default {
   ...plugin,
   register(api) {
@@ -124,8 +124,8 @@ export default {
           throw new Error("Missing Liquid model catalog");
         }
         catalog.baseUrl = baseUrl;
-        fs.writeFileSync(path.join(pluginRoot, "o.plugin.json"), JSON.stringify(declared));
-        const cfg: OConfig = {
+        fs.writeFileSync(path.join(pluginRoot, "aurotrone.plugin.json"), JSON.stringify(declared));
+        const cfg: AurotroneConfig = {
           agents: {
             defaults: {
               model: "liquid/liquid.auto",

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createPluginPackagingConfigIssues } from "../../commands/test-runtime-config-helpers.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/config.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/config.js";
 import {
   createGatewayServiceRunArgs as createServiceRunArgs,
   lifecycleTestRuntime,
@@ -54,7 +54,7 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 
 function setConfigSnapshot(
   params: Partial<Pick<ConfigFileSnapshot, "valid" | "issues" | "warnings">> = {},
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ) {
   readConfigFileSnapshotMock.mockResolvedValue({
     exists: true,

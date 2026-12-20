@@ -506,7 +506,7 @@ test.each(["generated key", "junction"])(
           ...(repository
             ? {
                 repositoryWorkspaceId: workspaceId,
-                repository: { ...repository, branch: `o/${workspaceId}` },
+                repository: { ...repository, branch: `aurotrone/${workspaceId}` },
               }
             : {}),
         };

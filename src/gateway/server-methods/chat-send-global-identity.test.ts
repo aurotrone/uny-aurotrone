@@ -14,17 +14,17 @@ import {
 import * as sessionAccessor from "../../config/sessions/session-accessor.js";
 import { readSessionPendingInputByKey } from "../../config/sessions/session-accessor.sqlite-pending-inputs.js";
 import { SessionPendingInputCustodyError } from "../../config/sessions/session-pending-input-custody-error.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
 import { captureSessionControllerSettlement } from "../../sessions/session-controller.lifecycle.js";
 import { getRpcSourceIdentity } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import * as sessionStores from "../session-utils-store.js";
 import { holdProjectedChatDispatch } from "./chat-send-authority.test-support.js";
@@ -63,7 +63,7 @@ const configChanges = [
   ],
   ["security", false, () => ({ tools: { fs: { workspaceOnly: true } } })],
   ["routing", false, (cfg) => ({ session: { ...cfg.session, mainKey: "changed-main" } })],
-] satisfies Array<[string, boolean, (cfg: OConfig) => OConfig]>;
+] satisfies Array<[string, boolean, (cfg: AurotroneConfig) => AurotroneConfig]>;
 
 type IdentityScenario = {
   name: string;
@@ -79,7 +79,7 @@ type IdentityScenario = {
   replaceDuringPersistence?: boolean;
   pendingReplacement?: boolean;
   switchStoreAfterAck?: boolean;
-  configDuringAdmission?: (cfg: OConfig) => OConfig;
+  configDuringAdmission?: (cfg: AurotroneConfig) => AurotroneConfig;
 };
 function identityScenario(name: string, overrides: Partial<IdentityScenario>): IdentityScenario {
   return {
@@ -130,7 +130,7 @@ it.each<IdentityScenario>([
     }),
   ),
 ])("binds chat.send to its stored global identity: $name", async (scenario) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await loadOrCreateProcessDeviceIdentityAsync();
     const storePath = state.path(
       scenario.shared
@@ -140,7 +140,7 @@ it.each<IdentityScenario>([
           : "research.json",
     );
     const physicalAgentId = scenario.shared ? "ops" : "research";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { research: {}, ops: {} },
@@ -203,7 +203,7 @@ it.each<IdentityScenario>([
         .map((row) => row.sessionKey)
         .toSorted();
     const copyDatabase = async (path: string, copyPath = path) => {
-      await closeOAgentDatabaseByPathAsync(path);
+      await closeAurotroneAgentDatabaseByPathAsync(path);
       fs.renameSync(path, originalPath);
       fs.copyFileSync(originalPath, copyPath);
     };
@@ -221,7 +221,7 @@ it.each<IdentityScenario>([
     });
     let before = await snapshot();
     if (scenario.replaceDatabase) {
-      await closeOAgentDatabasesAsync(state.root);
+      await closeAurotroneAgentDatabasesAsync(state.root);
     }
     const runId = `global-identity-${scenario.name}`;
     const message =
@@ -268,7 +268,7 @@ it.each<IdentityScenario>([
             if (scenario.replaceDatabase === "copy") {
               await copyDatabase(source.path);
             } else {
-              await closeOAgentDatabaseByPathAsync(source.path);
+              await closeAurotroneAgentDatabaseByPathAsync(source.path);
               fs.unlinkSync(storePath);
               fs.symlinkSync(replacementPath, storePath);
             }
@@ -395,7 +395,7 @@ it.each<IdentityScenario>([
         }
         const beforePersistence = await snapshot();
         const readPending = (databasePath: string) => {
-          const read = withOAgentDatabaseReadOnly(
+          const read = withAurotroneAgentDatabaseReadOnly(
             (database) => readSessionPendingInputByKey(database, selected, `${runId}:user`),
             { agentId: physicalAgentId, path: databasePath },
           );

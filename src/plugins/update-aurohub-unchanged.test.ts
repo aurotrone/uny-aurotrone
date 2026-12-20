@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as artifacts from "../infra/aurohub-artifacts.js";
 import * as packages from "../infra/aurohub-packages.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { auroHubSecurityResponse, auroHubVersionMetadata } from "./aurohub.test-fixtures.js";
 import {
   createAuroHubArchiveFactory,
@@ -30,7 +30,7 @@ function bundleEntries(version: string) {
   };
 }
 
-async function writeInstalledFiles(state: OTestState, entries: Record<string, string>) {
+async function writeInstalledFiles(state: AurotroneTestState, entries: Record<string, string>) {
   for (const [name, contents] of Object.entries(entries)) {
     await state.writeText(path.join("extensions", "demo", name), contents);
   }
@@ -79,7 +79,7 @@ async function mockRelease(
   return { integrity: archive.integrity, security };
 }
 
-async function prepareBundle(state: OTestState, latestVersion = "1.2.4") {
+async function prepareBundle(state: AurotroneTestState, latestVersion = "1.2.4") {
   const entries = bundleEntries("1.2.4");
   const installPath = await writeInstalledFiles(state, entries);
   const release = await mockRelease(bundleEntries(latestVersion), latestVersion, {

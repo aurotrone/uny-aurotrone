@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import * as tmpDirOwner from "../infra/tmp-o-dir.js";
+import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
 import {
   activateSecretsRuntimeSnapshot as activateSecrets,
   clearSecretsRuntimeSnapshot,
@@ -9,7 +9,7 @@ import {
   preflightActiveSecretsRuntimeSnapshotRefresh as preflightSecrets,
   refreshActiveSecretsRuntimeSnapshotForConfig as refreshSecrets,
 } from "../secrets/runtime.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withExecutor } from "./config-executor.test-support.js";
 import * as factory from "./io.factory.js";
@@ -41,7 +41,7 @@ async function activate(config: Parameters<typeof prepareSecrets>[0]["config"] =
 const roots = createSuiteTempRootTracker({ prefix: "config-authority-coordinator-" });
 beforeAll(async () => await roots.setup());
 beforeEach(async () => {
-  vi.spyOn(tmpDirOwner, "resolvePreferredOTmpDir").mockReturnValue(
+  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
     await roots.make("coordinator"),
   );
 });
@@ -51,7 +51,7 @@ afterEach(() => {
   clearSecretsRuntimeSnapshot();
   setRefreshHandler(null);
   clearRuntimeConfigSnapshot();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each(

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { withEnv, withStateDirEnv } from "o/plugin-sdk/test-env";
+import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withEnv, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { resolveA2aChannelAccount } from "./accounts.js";
 import { a2aChannelPlugin } from "./channel.js";

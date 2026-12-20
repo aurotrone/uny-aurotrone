@@ -31,7 +31,7 @@ describe("security audit synced folder findings", () => {
     "neither",
     "unrelocated",
   ] as const)("checks paths against the macOS account home (%s)", (synced) => {
-    const home = fs.realpathSync(tempDirs.make("o-audit-home-"));
+    const home = fs.realpathSync(tempDirs.make("aurotrone-audit-home-"));
     const relocatedHome = path.join(home, "relocated");
     const cloudDocs = ["Library", "Mobile Documents", "com~apple~CloudDocs", "x"];
     const icloud = path.join(home, ...cloudDocs);

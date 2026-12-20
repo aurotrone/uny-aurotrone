@@ -1,7 +1,7 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
-enum OProMetric {
+enum AurotroneProMetric {
     static let pagePadding: CGFloat = 16
     static let cardRadius: CGFloat = 16
     static let controlRadius: CGFloat = 12
@@ -10,11 +10,11 @@ enum OProMetric {
     static let bottomScrollInset: CGFloat = 96
 }
 
-enum ORadius {
+enum AurotroneRadius {
     static let xs: CGFloat = 8
 }
 
-enum OTextValue: ExpressibleByStringLiteral {
+enum AurotroneTextValue: ExpressibleByStringLiteral {
     case localized(LocalizedStringKey)
     case verbatim(String)
 
@@ -36,9 +36,9 @@ enum OTextValue: ExpressibleByStringLiteral {
     }
 }
 
-struct OProBackground: View {
+struct AurotroneProBackground: View {
     var body: some View {
-        OBrand.canvas
+        AurotroneBrand.canvas
             .ignoresSafeArea()
     }
 }
@@ -47,7 +47,7 @@ struct ProCard<Content: View>: View {
     var tint: Color?
     var isProminent: Bool = false
     var padding: CGFloat = 12
-    var radius: CGFloat = OProMetric.cardRadius
+    var radius: CGFloat = AurotroneProMetric.cardRadius
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -63,18 +63,18 @@ struct ProCard<Content: View>: View {
 
 extension View {
     @ViewBuilder
-    func AurotroneToolbarGlyphScale() -> some View {
+    func openAuroToolbarGlyphScale() -> some View {
         if #available(iOS 27.1, *) {
-            self.modifier(OVerticalToolbarGlyphScale())
+            self.modifier(AurotroneVerticalToolbarGlyphScale())
         } else {
             self
         }
     }
 
     @ViewBuilder
-    func AurotroneToolbarHitTarget(preservesIntrinsicWidth: Bool = false) -> some View {
+    func openAuroToolbarHitTarget(preservesIntrinsicWidth: Bool = false) -> some View {
         if #available(iOS 27.1, *) {
-            self.modifier(OToolbarHitTarget(preservesIntrinsicWidth: preservesIntrinsicWidth))
+            self.modifier(AurotroneToolbarHitTarget(preservesIntrinsicWidth: preservesIntrinsicWidth))
         } else if preservesIntrinsicWidth {
             self.frame(minHeight: 44)
         } else {
@@ -84,7 +84,7 @@ extension View {
 
     func proPanelSurface(
         tint: Color? = nil,
-        radius: CGFloat = OProMetric.cardRadius,
+        radius: CGFloat = AurotroneProMetric.cardRadius,
         isProminent: Bool = false) -> some View
     {
         modifier(ProPanelSurfaceModifier(
@@ -94,16 +94,16 @@ extension View {
     }
 
     @ViewBuilder
-    func AurotroneGlassButton(prominent: Bool = false, tint: Color? = nil) -> some View {
+    func openAuroGlassButton(prominent: Bool = false, tint: Color? = nil) -> some View {
         if prominent {
             self
-                .font(OType.subheadSemiBold)
+                .font(AurotroneType.subheadSemiBold)
                 .buttonStyle(.glassProminent)
-                .tint(tint ?? OBrand.prominentFill)
-                .foregroundStyle(OBrand.prominentForeground)
+                .tint(tint ?? AurotroneBrand.prominentFill)
+                .foregroundStyle(AurotroneBrand.prominentForeground)
         } else {
             self
-                .font(OType.subheadSemiBold)
+                .font(AurotroneType.subheadSemiBold)
                 .buttonStyle(.glass)
                 .tint(tint)
         }
@@ -111,18 +111,18 @@ extension View {
 }
 
 extension EnvironmentValues {
-    @Entry var AurotroneFloatingHeaderVerticalToolbar: Bool?
+    @Entry var openAuroFloatingHeaderVerticalToolbar: Bool?
 
-    var AurotroneHasVerticalToolbar: Bool {
-        if let override = self.AurotroneFloatingHeaderVerticalToolbar { return override }
+    var openAuroHasVerticalToolbar: Bool {
+        if let override = self.openAuroFloatingHeaderVerticalToolbar { return override }
         if #available(iOS 27.1, *) { return self.toolbarVerticalEdge != nil }
         return false
     }
 }
 
 @available(iOS 27.1, *)
-private struct OVerticalToolbarGlyphScale: ViewModifier {
-    @Environment(\.AurotroneHasVerticalToolbar) private var hasVerticalToolbar
+private struct AurotroneVerticalToolbarGlyphScale: ViewModifier {
+    @Environment(\.openAuroHasVerticalToolbar) private var hasVerticalToolbar
 
     func body(content: Content) -> some View {
         // Enlarge only the artwork inside its matching 52pt target. Follow
@@ -133,8 +133,8 @@ private struct OVerticalToolbarGlyphScale: ViewModifier {
 }
 
 @available(iOS 27.1, *)
-private struct OToolbarHitTarget: ViewModifier {
-    @Environment(\.AurotroneHasVerticalToolbar) private var hasVerticalToolbar
+private struct AurotroneToolbarHitTarget: ViewModifier {
+    @Environment(\.openAuroHasVerticalToolbar) private var hasVerticalToolbar
     let preservesIntrinsicWidth: Bool
 
     func body(content: Content) -> some View {
@@ -159,7 +159,7 @@ private struct ProPanelSurfaceModifier: ViewModifier {
             .background {
                 let shape = RoundedRectangle(cornerRadius: self.radius, style: .continuous)
                 shape
-                    .fill(OBrand.surfaceRaised)
+                    .fill(AurotroneBrand.surfaceRaised)
                     .overlay {
                         shape.strokeBorder(self.borderStyle, lineWidth: 1)
                     }
@@ -176,7 +176,7 @@ private struct ProPanelSurfaceModifier: ViewModifier {
         if let tint {
             return tint.opacity(self.isProminent ? 0.18 : 0.10)
         }
-        return OBrand.border
+        return AurotroneBrand.border
     }
 }
 
@@ -186,19 +186,19 @@ struct ProIconBadge: View {
 
     var body: some View {
         Image(systemName: self.systemName)
-            .font(OType.captionSemiBold)
+            .font(AurotroneType.captionSemiBold)
             .foregroundStyle(self.color)
             .frame(width: 30, height: 30)
             .background {
-                RoundedRectangle(cornerRadius: ORadius.xs, style: .continuous)
+                RoundedRectangle(cornerRadius: AurotroneRadius.xs, style: .continuous)
                     .fill(self.color.opacity(0.12))
             }
     }
 }
 
-struct OSidebarHeaderAction {
+struct AurotroneSidebarHeaderAction {
     let systemName: String
-    let accessibilityLabel: OTextValue
+    let accessibilityLabel: AurotroneTextValue
     var accessibilityIdentifier: String?
     /// The drawer's reveal control stays in its toolbar slot while the drawer covers it.
     /// Only the button observes this presentation.
@@ -213,9 +213,9 @@ struct OSidebarHeaderAction {
 }
 
 /// Builds `content` for a destination that owns the sidebar reveal control.
-struct OSidebarRevealContent<Content: View>: View {
-    let action: OSidebarHeaderAction?
-    @ViewBuilder let content: (OSidebarHeaderAction) -> Content
+struct AurotroneSidebarRevealContent<Content: View>: View {
+    let action: AurotroneSidebarHeaderAction?
+    @ViewBuilder let content: (AurotroneSidebarHeaderAction) -> Content
 
     var body: some View {
         if let action = self.action {
@@ -225,8 +225,8 @@ struct OSidebarRevealContent<Content: View>: View {
 }
 
 /// Keeps navigation bar visibility tied to the destination's header configuration.
-struct OSidebarRevealToolbarVisibility: ViewModifier {
-    let action: OSidebarHeaderAction?
+struct AurotroneSidebarRevealToolbarVisibility: ViewModifier {
+    let action: AurotroneSidebarHeaderAction?
     let visibility: (_ hasRevealControl: Bool) -> Visibility
 
     func body(content: Content) -> some View {
@@ -234,13 +234,13 @@ struct OSidebarRevealToolbarVisibility: ViewModifier {
     }
 }
 
-struct ORoundNavigationButton<Glyph: View>: View {
+struct AurotroneRoundNavigationButton<Glyph: View>: View {
     let action: () -> Void
     @ViewBuilder let glyph: () -> Glyph
 
     var body: some View {
         Button(action: self.action) {
-            self.glyph().AurotroneToolbarHitTarget().contentShape(Rectangle())
+            self.glyph().openAuroToolbarHitTarget().contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: Circle())
@@ -248,8 +248,8 @@ struct ORoundNavigationButton<Glyph: View>: View {
 }
 
 /// Every destination draws the sidebar control as the same interactive glass circle.
-struct OSidebarControlButton: View {
-    let action: OSidebarHeaderAction
+struct AurotroneSidebarControlButton: View {
+    let action: AurotroneSidebarHeaderAction
 
     private static let chatMenuGlyph = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 8)).image { _ in
         UIColor.black.setFill()
@@ -267,13 +267,13 @@ struct OSidebarControlButton: View {
         Button(action: self.action.action) {
             Label {
                 self.action.accessibilityLabel.text
-                    .font(OType.body)
+                    .font(AurotroneType.body)
             } icon: {
                 self.icon
             }
             .labelStyle(.iconOnly)
         }
-        .AurotroneToolbarHitTarget()
+        .openAuroToolbarHitTarget()
         .contentShape(Rectangle())
         .accessibilityLabel(self.action.accessibilityLabel.text)
         .accessibilityValue(self.action.hasApprovalAttention
@@ -285,12 +285,12 @@ struct OSidebarControlButton: View {
         Image(uiImage: Self.chatMenuGlyph)
             .renderingMode(.template)
             .foregroundStyle(Color(uiColor: .label))
-            .AurotroneToolbarGlyphScale()
-            .frame(width: OProMetric.compactControlSize, height: OProMetric.compactControlSize)
+            .openAuroToolbarGlyphScale()
+            .frame(width: AurotroneProMetric.compactControlSize, height: AurotroneProMetric.compactControlSize)
             .overlay(alignment: .topTrailing) {
                 if self.action.hasApprovalAttention {
                     Circle()
-                        .fill(OBrand.warn)
+                        .fill(AurotroneBrand.warn)
                         .frame(width: 7, height: 7)
                         .padding(7)
                         .allowsHitTesting(false)
@@ -309,8 +309,8 @@ struct OSidebarControlButton: View {
     }
 }
 
-struct OSidebarToolbarItem: ToolbarContent {
-    let action: OSidebarHeaderAction
+struct AurotroneSidebarToolbarItem: ToolbarContent {
+    let action: AurotroneSidebarHeaderAction
     let placement: ToolbarItemPlacement
 
     @ToolbarContentBuilder
@@ -324,14 +324,14 @@ struct OSidebarToolbarItem: ToolbarContent {
 
     private var item: some ToolbarContent {
         ToolbarItem(placement: self.placement) {
-            OSidebarControlButton(action: self.action)
+            AurotroneSidebarControlButton(action: self.action)
         }
         // The button owns its background; do not add a second one in the toolbar.
         .sharedBackgroundVisibility(.hidden)
     }
 }
 
-struct OGlassControlGroup<Content: View>: View {
+struct AurotroneGlassControlGroup<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -341,21 +341,21 @@ struct OGlassControlGroup<Content: View>: View {
     }
 }
 
-enum ONoticeDetail {
+enum AurotroneNoticeDetail {
     case accent(String)
     case requestID(String)
 }
 
-struct ONoticeBanner: View {
+struct AurotroneNoticeBanner: View {
     let icon: String
-    let title: OTextValue
-    let message: OTextValue
-    let ownerLabel: OTextValue
+    let title: AurotroneTextValue
+    let message: AurotroneTextValue
+    let ownerLabel: AurotroneTextValue
     let tint: Color
-    var detail: ONoticeDetail?
-    var primaryActionTitle: OTextValue?
+    var detail: AurotroneNoticeDetail?
+    var primaryActionTitle: AurotroneTextValue?
     var onPrimaryAction: (() -> Void)?
-    var secondaryActionTitle: OTextValue?
+    var secondaryActionTitle: AurotroneTextValue?
     var onSecondaryAction: (() -> Void)?
 
     var body: some View {
@@ -367,16 +367,16 @@ struct ONoticeBanner: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             self.title.text
-                                .font(OType.subheadSemiBold)
+                                .font(AurotroneType.subheadSemiBold)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             self.ownerLabel.text
-                                .font(OType.captionSemiBold)
+                                .font(AurotroneType.captionSemiBold)
                                 .foregroundStyle(.secondary)
                         }
 
                         self.message.text
-                            .font(OType.footnote)
+                            .font(AurotroneType.footnote)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -385,24 +385,24 @@ struct ONoticeBanner: View {
                 }
 
                 if self.onPrimaryAction != nil || self.onSecondaryAction != nil {
-                    OGlassControlGroup {
+                    AurotroneGlassControlGroup {
                         HStack(spacing: 10) {
                             if let primaryActionTitle, let onPrimaryAction {
                                 Button(action: onPrimaryAction) {
                                     primaryActionTitle.text
-                                        .font(OType.captionSemiBold)
+                                        .font(AurotroneType.captionSemiBold)
                                 }
-                                .font(OType.captionSemiBold)
-                                .AurotroneGlassButton(prominent: true)
+                                .font(AurotroneType.captionSemiBold)
+                                .openAuroGlassButton(prominent: true)
                                 .controlSize(.small)
                             }
                             if let secondaryActionTitle, let onSecondaryAction {
                                 Button(action: onSecondaryAction) {
                                     secondaryActionTitle.text
-                                        .font(OType.captionSemiBold)
+                                        .font(AurotroneType.captionSemiBold)
                                 }
-                                .font(OType.captionSemiBold)
-                                .AurotroneGlassButton()
+                                .font(AurotroneType.captionSemiBold)
+                                .openAuroGlassButton()
                                 .controlSize(.small)
                             }
                         }
@@ -418,14 +418,14 @@ struct ONoticeBanner: View {
             switch detail {
             case let .accent(value):
                 Text(value)
-                    .font(OType.captionMedium)
+                    .font(AurotroneType.captionMedium)
                     .foregroundStyle(self.tint)
                     .fixedSize(horizontal: false, vertical: true)
             case let .requestID(value):
                 Text(verbatim: String(
                     format: String(localized: "Request ID: %@"),
                     value))
-                    .font(OType.monoSmallMedium)
+                    .font(AurotroneType.monoSmallMedium)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
             }
@@ -433,11 +433,11 @@ struct ONoticeBanner: View {
     }
 }
 
-struct OAdaptiveHeaderRow<Leading: View, Accessory: View>: View {
-    let title: OTextValue
-    let subtitle: OTextValue?
-    var titleFont: Font = OType.title3SemiBold
-    var subtitleFont: Font = OType.subhead
+struct AurotroneAdaptiveHeaderRow<Leading: View, Accessory: View>: View {
+    let title: AurotroneTextValue
+    let subtitle: AurotroneTextValue?
+    var titleFont: Font = AurotroneType.title3SemiBold
+    var subtitleFont: Font = AurotroneType.subhead
     var subtitleLineLimit: Int? = 2
     @ViewBuilder let leading: Leading
     @ViewBuilder let accessory: Accessory
@@ -503,14 +503,14 @@ struct OAdaptiveHeaderRow<Leading: View, Accessory: View>: View {
 /// Shared switch indicator replacing the 3 duplicated capsule toggles.
 /// Native Toggle only hits the switch edge on iOS 26; this full-width button approach
 /// gives the whole row a tap target.
-struct OToggleIndicator: View {
+struct AurotroneToggleIndicator: View {
     let isOn: Bool
 
     var body: some View {
         // The native switch's footprint (63x28 on iOS 26), so a Settings row with this indicator
         // is as tall as one with a system Toggle.
         Capsule()
-            .fill(self.isOn ? OBrand.switchOn : Color.secondary.opacity(0.35))
+            .fill(self.isOn ? AurotroneBrand.switchOn : Color.secondary.opacity(0.35))
             .frame(width: 63, height: 28)
             .overlay(alignment: self.isOn ? .trailing : .leading) {
                 Circle()
@@ -522,7 +522,7 @@ struct OToggleIndicator: View {
     }
 }
 
-enum OStatusTone {
+enum AurotroneStatusTone {
     case ok
     case warn
     case accent
@@ -530,18 +530,18 @@ enum OStatusTone {
 
     var color: Color {
         switch self {
-        case .ok: OBrand.ok
-        case .warn: OBrand.warn
-        case .accent: OBrand.accent
-        case .muted: OBrand.textSecondary
+        case .ok: AurotroneBrand.ok
+        case .warn: AurotroneBrand.warn
+        case .accent: AurotroneBrand.accent
+        case .muted: AurotroneBrand.textSecondary
         }
     }
 }
 
-struct OStatusBadge: View {
+struct AurotroneStatusBadge: View {
     @Environment(\.colorScheme) private var colorScheme
-    let label: OTextValue
-    let tone: OStatusTone
+    let label: AurotroneTextValue
+    let tone: AurotroneStatusTone
 
     var body: some View {
         HStack(spacing: 6) {
@@ -550,7 +550,7 @@ struct OStatusBadge: View {
                 .frame(width: 7, height: 7)
                 .shadow(color: self.tone.color.opacity(0.55), radius: 3)
             self.label.text
-                .font(OType.caption2SemiBold)
+                .font(AurotroneType.caption2SemiBold)
                 .foregroundStyle(self.tone.color)
         }
         .padding(.horizontal, 8)
@@ -562,7 +562,7 @@ struct OStatusBadge: View {
     }
 }
 
-struct OProMark: View {
+struct AurotroneProMark: View {
     var size: CGFloat = 42
     var shadowRadius: CGFloat = 10
     /// Opt-in tap Easter eggs; leave off when the mark sits inside a control.
@@ -570,9 +570,9 @@ struct OProMark: View {
     var paused = false
 
     var body: some View {
-        OMascotView(interactive: self.interactive, paused: self.paused)
+        AurotroneMascotView(interactive: self.interactive, paused: self.paused)
             .frame(width: self.size, height: self.size)
-            .shadow(color: OBrand.accent.opacity(0.18), radius: self.shadowRadius, y: self.shadowRadius / 3)
+            .shadow(color: AurotroneBrand.accent.opacity(0.18), radius: self.shadowRadius, y: self.shadowRadius / 3)
             .accessibilityLabel("Aurotrone")
     }
 }

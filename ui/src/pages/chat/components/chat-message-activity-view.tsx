@@ -376,12 +376,12 @@ function ActivityGroupBody(props: {
               activityKeys: state().activityKeys,
             }).outcomes.map(({ label }) => label)}
           />{" "}
-          <o-chat-tool-review-outcome style={{ display: "contents" }}>
+          <aurotrone-chat-tool-review-outcome style={{ display: "contents" }}>
             <ToolReviewOutcome
               outcome={state().reviewOutcome}
               reviewer={state().approvalReviews[0]?.label}
             />
-          </o-chat-tool-review-outcome>
+          </aurotrone-chat-tool-review-outcome>
           <span class="chat-tool-row__chevron" aria-hidden="true">
             <Icon name="chevronRight" />
           </span>

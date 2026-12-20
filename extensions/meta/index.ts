@@ -1,12 +1,12 @@
-import { resolveOpenAIReasoningEffortMapping } from "o/plugin-sdk/llm";
-import type { ProviderThinkingProfile } from "o/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
+import { resolveOpenAIReasoningEffortMapping } from "aurotrone/plugin-sdk/llm";
+import type { ProviderThinkingProfile } from "aurotrone/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
 import { META_EMBEDDED_MAX_CAPABLE_DEFAULT_THINKING_LEVELS } from "./model-profiles/embedded-max-capable.generated.js";
 import { META_EMBEDDED_SPARK_STANDARD_DEFAULT_THINKING_LEVELS } from "./model-profiles/embedded-spark-standard.generated.js";
 import { runMuseLogin } from "./muse-login.js";
 import { applyMetaConnectionConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { META_MODEL_CATALOG } from "./provider-catalog.js";
 import { wrapMetaProviderStream } from "./stream.js";
 

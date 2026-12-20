@@ -25,7 +25,7 @@ it("loads published updater Node-runner bridges without the replaced dependency 
   if (!source) {
     throw new Error("Missing updater Node-runner entry");
   }
-  const root = fs.realpathSync(createTempDir("o-update-node-runner-build-"));
+  const root = fs.realpathSync(createTempDir("aurotrone-update-node-runner-build-"));
   const distDir = path.join(root, "dist");
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
   const buildOptions: InlineConfig = {

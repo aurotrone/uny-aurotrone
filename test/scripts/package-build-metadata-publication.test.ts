@@ -17,7 +17,7 @@ import {
   withTarball,
 } from "./package-tarball-fixture.js";
 
-const CHECK_SCRIPT = "scripts/check-o-package-tarball.mts";
+const CHECK_SCRIPT = "scripts/check-aurotrone-package-tarball.mts";
 
 function completeDeclaredFixtureFiles(root: string, sourceRoot: string, files: readonly string[]) {
   for (const declared of files) {

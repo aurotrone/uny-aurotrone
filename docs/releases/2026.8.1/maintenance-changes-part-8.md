@@ -560,7 +560,7 @@ Maintenance changes 5,265 to 6,016 of 6,016. See [Maintainer and Internal Change
 - test(release): expose Codex follow-through lifecycle phases [#132539](https://github.com/aurotrone/aurotrone/pull/132539)
 - test: align live CLI fixtures with runtime auth and session contracts [#132542](https://github.com/aurotrone/aurotrone/pull/132542)
 - improve(qa): shorten Gateway hard-kill recovery proof [#132543](https://github.com/aurotrone/aurotrone/pull/132543)
-- refactor(assistants): share extension provenance SQL params [#132549](https://github.com/aurotrone/aurotrone/pull/132549)
+- refactor(auros): share extension provenance SQL params [#132549](https://github.com/aurotrone/aurotrone/pull/132549)
 - refactor: unify context-engine host parameter projection [#132553](https://github.com/aurotrone/aurotrone/pull/132553)
 - improve(browser): speed document navigation coverage [#132561](https://github.com/aurotrone/aurotrone/pull/132561)
 - test(openshell): settle exec preparations before workspace teardown [#132562](https://github.com/aurotrone/aurotrone/pull/132562)

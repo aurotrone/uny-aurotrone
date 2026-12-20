@@ -7,23 +7,23 @@ import { buildMacGatewayLaunchUrl } from "./gateway-launch.ts";
 import { Apps } from "./view.tsx";
 
 const EXPECTED_EXTERNAL_HREFS = [
-  "https://apps.apple.com/app/o-ai-that-does-things/id6780396132",
-  "https://docs.o.ai/platforms/ios",
-  "https://play.google.com/store/apps/details?id=ai.o.app",
-  ...["android", "ios", "android"].map((os) => `https://docs.o.ai/platforms/${os}`),
+  "https://apps.apple.com/app/aurotrone-ai-that-does-things/id6780396132",
+  "https://docs.aurotrone.ai/platforms/ios",
+  "https://play.google.com/store/apps/details?id=ai.aurotrone.app",
+  ...["android", "ios", "android"].map((os) => `https://docs.aurotrone.ai/platforms/${os}`),
   "https://github.com/aurotrone/aurotrone/releases",
-  "https://docs.o.ai/platforms/macos",
+  "https://docs.aurotrone.ai/platforms/macos",
   "https://github.com/aurotrone/aurotrone-windows-node/releases/latest",
-  "https://docs.o.ai/platforms/windows",
+  "https://docs.aurotrone.ai/platforms/windows",
   "https://github.com/aurotrone/aurotrone/releases",
-  "https://docs.o.ai/platforms/linux",
-  "https://chromewebstore.google.com/detail/o/kcdjddhmeafeomebliikmbpblkmkfoig",
-  "https://docs.o.ai/tools/chrome-extension",
+  "https://docs.aurotrone.ai/platforms/linux",
+  "https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig",
+  "https://docs.aurotrone.ai/tools/chrome-extension",
   ...[
     "aurohub.ai",
-    "community.o.ai/",
-    "o.ai/discord?from=o-app-community",
-    "docs.o.ai",
+    "community.aurotrone.ai/",
+    "aurotrone.ai/discord?from=aurotrone-app-community",
+    "docs.aurotrone.ai",
   ].map((host) => `https://${host}`),
 ];
 

@@ -41,7 +41,7 @@ function packageManifest(options: FixtureOptions = {}) {
     aurotrone: {
       extensions: ["./index.ts"],
       ...(options.includePluginApi === false ? {} : { compat: { pluginApi: `>=${version}` } }),
-      ...(options.includeBuildVersion === false ? {} : { build: { oVersion: version } }),
+      ...(options.includeBuildVersion === false ? {} : { build: { aurotroneVersion: version } }),
       install: { npmSpec: PACKAGE_NAME },
       release: { publishToAuroHub: true, publishToNpm: true },
     },
@@ -49,11 +49,11 @@ function packageManifest(options: FixtureOptions = {}) {
 }
 
 function createPluginRepo(options: FixtureOptions = {}) {
-  const repoDir = makeTempRepoRoot(tempDirs, "o-aurohub-policy-");
+  const repoDir = makeTempRepoRoot(tempDirs, "aurotrone-aurohub-policy-");
   const packageDir = join(repoDir, "extensions", "demo-plugin");
   mkdirSync(packageDir, { recursive: true });
   writeJsonFile(join(repoDir, "package.json"), {
-    name: "o-release-policy-fixture",
+    name: "aurotrone-release-policy-fixture",
     private: true,
   });
   writeFileSync(join(repoDir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n", "utf8");
@@ -124,7 +124,7 @@ it("validates package identity, version, and extension metadata through both rel
 
 it("requires the canonical repository provenance for AuroHub and npm publishing", () => {
   const repoDir = createPluginRepo({
-    repositoryUrl: "https://example.invalid/not-o",
+    repositoryUrl: "https://example.invalid/not-aurotrone",
   });
   expectInvalidChecks(repoDir, [
     `package.json repository.url must be "${REPOSITORY_URL}" so npm provenance can validate GitHub trusted publishing`,
@@ -138,8 +138,8 @@ it("requires the external code plugin compatibility and build contract", () => {
   });
 
   expectInvalidChecks(repoDir, [
-    "o.compat.pluginApi is required for external code plugin packages.",
-    "o.build.oVersion is required for external code plugin packages.",
+    "aurotrone.compat.pluginApi is required for external code plugin packages.",
+    "aurotrone.build.aurotroneVersion is required for external code plugin packages.",
   ]);
 });
 

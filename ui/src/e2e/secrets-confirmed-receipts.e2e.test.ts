@@ -25,7 +25,7 @@ suite.define(() => {
       await page.goto(suite.server.baseUrl + "settings/secrets");
       await gateway.waitForRequest("secrets.store.list");
       await page.getByRole("button", { name: "Add", exact: true }).click();
-      const dialog = page.locator('o-modal-dialog[label="Add secret"]');
+      const dialog = page.locator('aurotrone-modal-dialog[label="Add secret"]');
       await dialog.locator('dialog[data-phase="open"]').waitFor();
       await dialog.getByLabel("Name", { exact: true }).fill(entry.name);
       await dialog.getByLabel("Value", { exact: true }).fill("synthetic-value-not-a-credential");
@@ -95,7 +95,7 @@ suite.define(() => {
       await row.hover();
       await row.getByRole("button", { name: "Actions: " + entry.name, exact: true }).click();
       await row.locator('.oc-menu-item[data-value="delete"]').click();
-      const confirmation = page.locator('o-modal-dialog[label="Delete AUDIT_API_KEY?"]');
+      const confirmation = page.locator('aurotrone-modal-dialog[label="Delete AUDIT_API_KEY?"]');
       await confirmation.locator('dialog[data-phase="open"]').waitFor();
       await gateway.deferNext("secrets.store.list");
       await confirmation.getByRole("button", { name: "Delete", exact: true }).click();
@@ -138,7 +138,7 @@ suite.define(() => {
       await page.goto(suite.server.baseUrl + "settings/secrets");
       await gateway.waitForRequest("secrets.store.list");
       await page.getByRole("button", { name: "Bulk add", exact: true }).click();
-      const dialog = page.locator('o-modal-dialog[label="Bulk add"]');
+      const dialog = page.locator('aurotrone-modal-dialog[label="Bulk add"]');
       await dialog.locator('dialog[data-phase="open"]').waitFor();
       await dialog
         .getByRole("textbox", { name: "Value", exact: true })

@@ -419,7 +419,7 @@ def main():
 
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, interrupted)
-    with tempfile.TemporaryDirectory(prefix="o-first-run-") as directory:
+    with tempfile.TemporaryDirectory(prefix="aurotrone-first-run-") as directory:
         root = Path(directory)
         # Allowlisting drops CLI/config overrides, credentials and existing desktop state.
         env = {

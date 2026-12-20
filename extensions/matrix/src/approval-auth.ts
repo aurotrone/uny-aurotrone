@@ -1,4 +1,4 @@
-import { createChannelApprovalAuth } from "o/plugin-sdk/approval-auth-runtime";
+import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import { normalizeMatrixApproverId } from "./approval-ids.js";
 import { resolveDefaultMatrixAccountId, resolveMatrixAccountConfig } from "./matrix/accounts.js";
 

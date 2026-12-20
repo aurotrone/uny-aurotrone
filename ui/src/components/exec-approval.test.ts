@@ -55,7 +55,7 @@ async function renderApproval(
     const view = mountSolid(ExecApproval, { props }, container);
     update = (next) => view.update(next);
   }
-  const approval = container.querySelector<ExecApprovalElement>("o-exec-approval");
+  const approval = container.querySelector<ExecApprovalElement>("aurotrone-exec-approval");
   if (!approval) {
     throw new Error("Expected exec approval");
   }
@@ -77,7 +77,7 @@ function chord(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
   return new KeyboardEvent("keydown", { key, metaKey: true, bubbles: true, ...init });
 }
 
-describe("o-exec-approval", () => {
+describe("aurotrone-exec-approval", () => {
   beforeEach(async () => {
     restoreDialogPolyfill = installDialogPolyfill();
     await i18n.setLocale("en");
@@ -358,7 +358,7 @@ describe("o-exec-approval", () => {
     container.append(opener);
     opener.focus();
     expect(approval.dialogOpen).toBe(false);
-    expect(container.querySelector("o-modal-dialog")).toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
 
     approval.show();
     await approval.updateComplete;
@@ -370,7 +370,7 @@ describe("o-exec-approval", () => {
     dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
     await approval.updateComplete;
     expect(approval.dialogOpen).toBe(false);
-    expect(container.querySelector("o-modal-dialog")).toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(document.activeElement).toBe(opener);
     expect(onDecision).not.toHaveBeenCalled();
 
@@ -384,16 +384,16 @@ describe("o-exec-approval", () => {
 
   it("closes and resets after the approval queue drains", async () => {
     await renderOpenedApproval();
-    expect(container.querySelector("o-modal-dialog")).not.toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).not.toBeNull();
 
     let rendered = await renderApproval([]);
     await rendered.approval.updateComplete;
-    expect(container.querySelector("o-modal-dialog")).toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
 
     rendered = await renderApproval();
     await rendered.approval.updateComplete;
 
-    expect(container.querySelector("o-modal-dialog")).toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it("returns focus to the supplied opener when focus moved before the dialog mounted", async () => {

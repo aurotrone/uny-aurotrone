@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readCodexMcpToolConnectorId } from "./mcp-tool-metadata.js";
 import { isJsonObject } from "./protocol.js";
 

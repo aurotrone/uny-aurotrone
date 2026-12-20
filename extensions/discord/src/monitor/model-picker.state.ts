@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { ModelsProviderData } from "o/plugin-sdk/models-provider-runtime";
-import { parseStrictInteger, parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { normalizeProviderId } from "o/plugin-sdk/provider-model-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { ModelsProviderData } from "aurotrone/plugin-sdk/models-provider-runtime";
+import { parseStrictInteger, parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-shared";
 import { decodeCustomIdComponent, encodeCustomIdComponent } from "../custom-id-codec.js";
 import type { ComponentData } from "../internal/discord.js";
 
@@ -103,7 +103,7 @@ type DiscordModelPickerBucketPage<T> = DiscordModelPickerPage<T> & {
 };
 
 const loadModelsProviderRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/models-provider-runtime"),
+  () => import("aurotrone/plugin-sdk/models-provider-runtime"),
 );
 
 function isPickerValue<T extends string>(value: string, values: readonly T[]): value is T {
@@ -135,13 +135,13 @@ function normalizeOptionalModelPickerIndex(value: number | undefined): number | 
 }
 
 export async function loadDiscordModelPickerData(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId?: string,
   options?: Parameters<
-    typeof import("o/plugin-sdk/models-provider-runtime").buildPreparedModelsProviderData
+    typeof import("aurotrone/plugin-sdk/models-provider-runtime").buildPreparedModelsProviderData
   >[2],
 ): ReturnType<
-  typeof import("o/plugin-sdk/models-provider-runtime").buildPreparedModelsProviderData
+  typeof import("aurotrone/plugin-sdk/models-provider-runtime").buildPreparedModelsProviderData
 > {
   const { buildPreparedModelsProviderData } = await loadModelsProviderRuntime();
   return buildPreparedModelsProviderData(cfg, agentId, options);

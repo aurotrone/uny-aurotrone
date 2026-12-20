@@ -18,7 +18,7 @@ it.each([
   { name: "backward clock step", fail: false, json: true, pending: true, clockOffset: -60_000 },
 ])("runs owned shutdown hooks after $name output", async (entry) => {
   const { fail, json, pending, clockOffset = 0 } = entry;
-  const root = tempDirs.make("o-message-cleanup-");
+  const root = tempDirs.make("aurotrone-message-cleanup-");
   const pluginDir = path.join(root, "plugin");
   const marker = path.join(root, "stopped.txt");
   const clockPreload = path.join(root, "clock-step.mjs");
@@ -48,7 +48,7 @@ Date.now = () => wallNow() + (fs.existsSync(${JSON.stringify(marker)}) ? ${clock
     type: "module",
     aurotrone: { extensions: ["./index.js"], setupEntry: "./index.js", channel: meta },
   });
-  await writeJson(path.join(pluginDir, "o.plugin.json"), {
+  await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
     id,
     channels: [id],
     configSchema: { type: "object" },

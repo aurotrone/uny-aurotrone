@@ -7,7 +7,7 @@ import CoreText
 import UIKit
 #endif
 
-public enum OChatTypography {
+public enum AurotroneChatTypography {
     /// Initials and overflow counts are artwork inside fixed-size discs, not Dynamic Type labels.
     public static func avatarMark(diameter: CGFloat, fraction: CGFloat = 0.4) -> Font {
         .system(size: diameter * fraction, weight: .semibold)
@@ -169,9 +169,9 @@ public enum OChatTypography {
 
     static var formControl: Font {
         #if os(macOS)
-        OChatTypography.body(size: 13, weight: .regular, relativeTo: .body)
+        AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body)
         #else
-        OChatTypography.body
+        AurotroneChatTypography.body
         #endif
     }
 
@@ -363,7 +363,7 @@ private struct ChatMenuSymbol: View {
 
 func chatActionLabel(_ title: Text, systemImage: String) -> some View {
     Label {
-        title.font(OChatTypography.body)
+        title.font(AurotroneChatTypography.body)
     } icon: {
         #if os(iOS)
         ChatMenuSymbol(name: systemImage)

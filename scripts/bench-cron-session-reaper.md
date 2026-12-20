@@ -53,7 +53,7 @@ operation or establish an improvement on every workload.
 
 ## Recorded result: September 9, 2026
 
-[Successful isolated GitHub Actions run](https://github.com/PollyBot13/o/actions/runs/34373216011)
+[Successful isolated GitHub Actions run](https://github.com/PollyBot13/aurotrone/actions/runs/34373216011)
 on Ubuntu 24.04, Node 24.21.0, Linux x64, four available CPUs. Source target:
 `47505f292c83b04f00d0d073ca95daad96ccd1c9`; CI carrier:
 `0a7d673dce9` (see the run for its full commit and execution recipe).

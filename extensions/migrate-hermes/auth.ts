@@ -1,16 +1,16 @@
-import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "o/plugin-sdk/agent-runtime";
-import { AuthStorage } from "o/plugin-sdk/agent-sessions";
+import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "aurotrone/plugin-sdk/agent-runtime";
+import { AuthStorage } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   createMigrationItem,
   createMigrationManualItem,
   markMigrationItemConflict,
   markMigrationItemError,
   markMigrationItemSkipped,
-} from "o/plugin-sdk/migration";
-import type { PlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { parseDateStringTimestampMs as readTimestamp } from "o/plugin-sdk/number-runtime";
-import type { MigrationItem, MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/migration";
+import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { parseDateStringTimestampMs as readTimestamp } from "aurotrone/plugin-sdk/number-runtime";
+import type { MigrationItem, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildOpenAICodexCredentialExtra,
   buildOauthProviderAuthResult,
@@ -20,14 +20,14 @@ import {
   updateAuthProfileStoreWithLock,
   type AuthProfileStore,
   type OAuthCredential,
-  type OConfig,
+  type AurotroneConfig,
   type ProviderAuthResult,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   applyAgentDefaultModelPrimary,
   resolveAgentModelPrimaryValue,
-} from "o/plugin-sdk/provider-onboard";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-onboard";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   applyAuthProfileConfigWithConflictCheck,
   hasAuthProfileConfigConflict,
@@ -160,7 +160,7 @@ async function buildReauthenticationItems(source: HermesSource): Promise<Migrati
       createMigrationManualItem({
         id: `manual:auth-reauthenticate:${targetProvider}`,
         source: sourcePath,
-        message: `Hermes ${sourceProvider} credentials cannot be reused safely by O.`,
+        message: `Hermes ${sourceProvider} credentials cannot be reused safely by Aurotrone.`,
         recommendation:
           targetProvider === "qwen"
             ? "Authenticate qwen with an API key after migration: aurotrone onboard --auth-choice qwen-api-key."
@@ -236,7 +236,7 @@ function buildAuthResult(
   });
 }
 
-function applyOAuthModelConfig(cfg: OConfig): OConfig {
+function applyOAuthModelConfig(cfg: AurotroneConfig): AurotroneConfig {
   return {
     ...cfg,
     agents: {

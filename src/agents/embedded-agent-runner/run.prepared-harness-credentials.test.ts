@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { completionConfig, completionModelDefinition } from "../simple-completion.test-support.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
 import {
@@ -11,7 +11,7 @@ import {
   createOverflowRunParams,
 } from "./run.overflow-compaction.harness.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let harness: Awaited<ReturnType<typeof loadRunOverflowCompactionHarness>>;
 beforeAll(async () => {
   harness = await loadRunOverflowCompactionHarness();
@@ -26,8 +26,8 @@ beforeAll(async () => {
   );
 });
 beforeEach(async () => {
-  const { createOTestState } = await import("../../test-utils/o-test-state.js");
-  state = await createOTestState({ label: "run.prepared-harness-credentials" });
+  const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
+  state = await createAurotroneTestState({ label: "run.prepared-harness-credentials" });
   harness.registerPreparedAgentHarness({
     id: "test-byok",
     label: "Test BYOK",
@@ -50,7 +50,7 @@ it.each([true, false, undefined])(
   "resolves prepared harness credentials with authHeader=%s (undefined: implicit auth)",
   async (authHeader) => {
     const explicit = authHeader !== undefined;
-    const config: OConfig | undefined = explicit
+    const config: AurotroneConfig | undefined = explicit
       ? completionConfig("custom-proof", {
           api: "openai-responses",
           baseUrl: "https://api.openai.com/v1",

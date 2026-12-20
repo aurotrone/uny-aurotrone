@@ -6,7 +6,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { CONFIG_BACKUP_COUNT } from "../config/backup-rotation.js";
 import { getRecord } from "../config/legacy.shared.js";
 import { isSameAuthoredSessionStoreConfig } from "../config/sessions/session-store-config.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 import { sanitizeDoctorNote } from "./doctor/emit-notes.js";
 import {
@@ -17,13 +17,13 @@ import {
 const OWNER_KEY = "agents.defaults.sessionStore.agentId";
 
 type SessionStoreOwnerRecovery = {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   warnings: string[];
 };
 
 export async function prepareSessionStoreOwnerRecovery(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   snapshot: Pick<ConfigFileSnapshot, "path" | "parsed" | "valid">;
   prompter?: Pick<DoctorPrompter, "confirmRuntimeRepair">;
 }): Promise<SessionStoreOwnerRecovery> {

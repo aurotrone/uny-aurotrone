@@ -13,13 +13,13 @@ import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
 import {
   executeCanonicalStateSchema,
   writeCurrentStateSchemaMetadata,
-} from "../state/o-state-db-maintenance.js";
+} from "../state/aurotrone-state-db-maintenance.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildBackupArchivePath } from "./backup-archive-path-policy.js";
 import { createBackupArchive } from "./backup-create.js";
 import {
@@ -67,11 +67,11 @@ function createIdentity(env: NodeJS.ProcessEnv, timestamp: number) {
 
 describe("whole-archive credential relocation", () => {
   it("preserves interrupted completion through rehearsal until the copied owner recovers", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "split", scenario: "external-service", label: "credential-rehearsal" },
       async (state) => {
         const identity = createIdentity(state.env, 23);
-        const sharedPath = state.statePath("state", "o.sqlite");
+        const sharedPath = state.statePath("state", "aurotrone.sqlite");
         fs.mkdirSync(path.dirname(sharedPath), { recursive: true, mode: 0o700 });
         {
           using source = openNodeSqliteDatabase(sharedPath);
@@ -148,7 +148,7 @@ describe("whole-archive credential relocation", () => {
             identity_key: "primary",
           });
         expect(readIdentity).toThrow("migration is incomplete or stale");
-        const copiedSharedPath = path.join(targetStateDir, "state", "o.sqlite");
+        const copiedSharedPath = path.join(targetStateDir, "state", "aurotrone.sqlite");
         {
           using copiedShared = openNodeSqliteDatabase(copiedSharedPath);
           recoverClientCredentialStore(copiedShared, {
@@ -168,17 +168,17 @@ describe("whole-archive credential relocation", () => {
   it.each([false, true])(
     "keeps old exports fenced and rebinds local companions without PostgreSQL contact (companion=%s)",
     async (companion) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "split", scenario: "external-service", label: "credential-pg-restore" },
         async (state) => {
           const device = createIdentity(state.env, 7);
-          const sharedPath = state.statePath("state", "o.sqlite");
+          const sharedPath = state.statePath("state", "aurotrone.sqlite");
           fs.mkdirSync(path.dirname(sharedPath), { recursive: true, mode: 0o700 });
           {
             using anchor = openNodeSqliteDatabase(sharedPath);
             anchor.exec(
-              "CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
-                "INSERT INTO o_engine_anchor VALUES ('b3046bb3-bca5-444e-a760-7e6190afc0fd', 'postgres', 'synthetic_state');",
+              "CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
+                "INSERT INTO aurotrone_engine_anchor VALUES ('b3046bb3-bca5-444e-a760-7e6190afc0fd', 'postgres', 'synthetic_state');",
             );
             runSqliteImmediateTransactionSync(anchor, () =>
               bindFreshClientCredentialStore(anchor, { path: sharedPath, env: state.env }),
@@ -281,7 +281,7 @@ describe("whole-archive credential relocation", () => {
             const promotedState = state.path("promoted-state");
             fs.renameSync(restoredStateDir, promotedState);
             const promotedEnv = { ...state.env, AUROTRONE_STATE_DIR: promotedState };
-            const promotedShared = path.join(promotedState, "state/o.sqlite");
+            const promotedShared = path.join(promotedState, "state/aurotrone.sqlite");
             const promotedFile = readClientCredentialFileIdentity(promotedShared);
             if (!promotedFile) {
               throw new Error("Promoted synthetic PostgreSQL anchor is missing");
@@ -334,11 +334,11 @@ describe("whole-archive credential relocation", () => {
   ])(
     "requires the matched archived shared identity (alias=$alias, mismatch=$mismatch)",
     async ({ alias, mismatch }) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "split", scenario: "external-service", label: "credential-restore" },
         async (state) => {
           const identity = generateStoredDeviceIdentity(41);
-          const sharedPath = state.statePath("state", "o.sqlite");
+          const sharedPath = state.statePath("state", "aurotrone.sqlite");
           const physicalSharedPath = alias
             ? state.statePath("state", "shared-source.sqlite")
             : sharedPath;
@@ -396,7 +396,7 @@ describe("whole-archive credential relocation", () => {
               device_id: identity.deviceId,
             });
             maintenance!.run(() => {
-              const scope = getODatabaseMaintenanceScope();
+              const scope = getAurotroneDatabaseMaintenanceScope();
               if (!scope) {
                 throw new Error("Expected captured fixture maintenance scope.");
               }
@@ -418,9 +418,9 @@ describe("whole-archive credential relocation", () => {
                 writeCurrentStateSchemaMetadata(source, 42);
               });
             });
-            maintenance!.run(() => openOStateDatabase({ env: state.env }));
+            maintenance!.run(() => openAurotroneStateDatabase({ env: state.env }));
           } finally {
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
             await maintenance!.releaseState();
             await maintenance!.release();
           }
@@ -481,7 +481,7 @@ describe("whole-archive credential relocation", () => {
             ...state.env,
             AUROTRONE_STATE_DIR: activatedStateDir,
           };
-          const activatedSharedPath = path.join(activatedStateDir, "state", "o.sqlite");
+          const activatedSharedPath = path.join(activatedStateDir, "state", "aurotrone.sqlite");
           {
             using shared = openNodeSqliteDatabase(activatedSharedPath);
             recoverClientCredentialStore(shared, { path: activatedSharedPath, env: restoredEnv });
@@ -505,7 +505,7 @@ describe("whole-archive credential relocation", () => {
           const restoredSharedPath = path.join(
             restoredEnv.AUROTRONE_STATE_DIR,
             "state",
-            "o.sqlite",
+            "aurotrone.sqlite",
           );
           const restoredIdentity = fs.statSync(restoredSharedPath, { bigint: true });
           expect(relocated.receipt.sharedFile).toEqual({

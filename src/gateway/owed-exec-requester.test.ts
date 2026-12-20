@@ -28,7 +28,7 @@ import {
   addSessionMember,
   setSessionMemberAccess,
 } from "../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { rotateAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import * as bootLifecycle from "../infra/gateway-boot-lifecycle.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
@@ -42,7 +42,7 @@ import { createAgentDatabaseStartupObservation } from "../state/agent-database-s
 import { ensureCanonicalGatewayOwnerProfile } from "../state/user-profile-writes.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { decideChannelOwnerPrincipal, readCommandSenderAdmission } from "./operator-admission.js";
 import {
@@ -126,8 +126,8 @@ async function exitAfterRestart(
 
 describe("restored process exit after a restart", () => {
   it("keeps the original read-scoped invitation for adopted and queued child completions", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
-      const config: OConfig = {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      const config: AurotroneConfig = {
         gateway: {
           roles: {
             default: "invited",
@@ -296,8 +296,8 @@ describe("restored process exit after a restart", () => {
     }));
 
   it("admits recovered exec work only in a target allowed by the requester's sandbox policy", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
-      const config: OConfig = {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      const config: AurotroneConfig = {
         gateway: {
           roles: {
             default: "writer",
@@ -335,7 +335,7 @@ describe("restored process exit after a restart", () => {
     }));
 
   it("keeps missing and explicitly unavailable requester custody from becoming the session owner", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       setRuntimeConfigSnapshot({});
       const requester = ensureProfileForEmail("unknown-exec@example.test");
       const exec = await recoveryFixture(stateDir, requester.id, { device: pairedOperator() });
@@ -365,7 +365,7 @@ describe("restored process exit after a restart", () => {
     },
     { requester: "admin", scopes: ["operator.admin"], sessionOwner: "person", owner: true },
   ])("wakes a $requester's job as that requester", (cell) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       setRuntimeConfigSnapshot({});
       const requester = ensureProfileForEmail("exec-requester@example.test");
       const exec = await recoveryFixture(stateDir, requester.id, {
@@ -391,7 +391,7 @@ describe("restored process exit after a restart", () => {
   );
 
   it("keeps the result visible with its cause when the requester lost session write", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       setRuntimeConfigSnapshot({});
       const requester = ensureProfileForEmail("exec-requester@example.test");
       const exec = await recoveryFixture(stateDir, requester.id, {
@@ -455,7 +455,7 @@ describe("configured channel owner's saved work after a restart", () => {
   }
 
   it("rechecks a waiting result after the earlier command settles", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const { exec, source, oweExec } = await ownerFixture(stateDir);
       await oweExec("exec:first", source);
       await oweExec("exec:waiting", source);
@@ -481,7 +481,7 @@ describe("configured channel owner's saved work after a restart", () => {
     }));
 
   it("keeps saved exits in order across authority and read retries, skipping withdrawals", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const { exec, source, oweExec } = await ownerFixture(stateDir);
       for (const id of ["exec:first", "exec:retry", "exec:withdrawn", "exec:last"]) {
         await oweExec(id, source);
@@ -554,7 +554,7 @@ describe("configured channel owner's saved work after a restart", () => {
   it("admits the next result on adoption without making an owned input block fresh sends", ({
     signal,
   }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const exec = await prepareSavedFollowup(stateDir);
       const first = Promise.withResolvers<void>();
       let pending: Promise<unknown> | undefined;
@@ -587,7 +587,7 @@ describe("configured channel owner's saved work after a restart", () => {
     }));
 
   it("keeps a saved request behind earlier results and ahead of a fresh send", ({ signal }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const exec = await prepareSavedFollowup(stateDir, ["exec:third"]);
       const first = Promise.withResolvers<void>();
       const second = Promise.withResolvers<void>();
@@ -676,7 +676,7 @@ describe("configured channel owner's saved work after a restart", () => {
     }));
 
   it("resumes unread results on the next send after startup and after a retry", ({ signal }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const { exec, source, oweExec } = await ownerFixture(stateDir);
       const ids = ["exec:first", "exec:second", "exec:third", "exec:last"];
       for (const id of ids) {
@@ -757,7 +757,7 @@ describe("configured channel owner's saved work after a restart", () => {
     }));
 
   it("shares restart permits across chats without holding them through delivery", ({ signal }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const { exec, source } = await ownerFixture(stateDir);
       for (let index = 0; index < 5; index++) {
         const target = {
@@ -853,7 +853,7 @@ describe("configured channel owner's saved work after a restart", () => {
     }));
 
   it("stops waiting without admitting the next requester on shutdown", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const { exec, source, oweExec } = await ownerFixture(stateDir);
       const held = Promise.withResolvers<void>();
       const abort = new AbortController();
@@ -874,7 +874,7 @@ describe("configured channel owner's saved work after a restart", () => {
     }));
 
   it("wakes the owner's result as the owner and saves missing-custody output without a turn", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const { exec, source, oweExec, replay } = await ownerFixture(stateDir);
       await oweExec("exec:owner-job", source);
       await oweExec("exec:member-job");
@@ -905,7 +905,7 @@ describe("configured channel owner's saved work after a restart", () => {
     }));
 
   it("refuses a removed owner's result visibly", () =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const { exec, source, oweExec, replay } = await ownerFixture(stateDir);
       await oweExec("exec:owner-job", source);
       exec.setConfig({ commands: { ownerAllowFrom: ["discord:999"] } });
@@ -919,10 +919,10 @@ describe("configured channel owner's saved work after a restart", () => {
 });
 
 it("recovers a local owner's process output only while local ownership remains configured", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const localProfile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
     const exec = await recoveryFixture(stateDir, localProfile.id, { device: pairedOperator() });
-    const cfg: OConfig = { gateway: { auth: { mode: "none" } } };
+    const cfg: AurotroneConfig = { gateway: { auth: { mode: "none" } } };
     exec.setConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const client = createOperatorClient({ profileId: localProfile.id, scopes: ["operator.write"] });

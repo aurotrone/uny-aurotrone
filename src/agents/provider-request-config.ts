@@ -623,10 +623,10 @@ export function resolveProviderRequestHeaders(params: {
 }
 
 const MODEL_PROVIDER_REQUEST_TRANSPORT_SYMBOL = Symbol.for(
-  "o.modelProviderRequestTransport",
+  "aurotrone.modelProviderRequestTransport",
 );
 const MODEL_PROVIDER_REQUEST_ROUTE_FACTS_SYMBOL = Symbol.for(
-  "o.modelProviderRequestRouteFacts",
+  "aurotrone.modelProviderRequestRouteFacts",
 );
 
 type ProviderRequestRouteFacts = {

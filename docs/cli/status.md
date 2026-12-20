@@ -200,7 +200,7 @@ Use the existing diagnostic timeline to locate time spent outside Gateway RPCs:
 
 ```bash
 AUROTRONE_DIAGNOSTICS=timeline \
-AUROTRONE_DIAGNOSTICS_TIMELINE_PATH=/tmp/o-status-timeline.jsonl \
+AUROTRONE_DIAGNOSTICS_TIMELINE_PATH=/tmp/aurotrone-status-timeline.jsonl \
   aurotrone status --json
 ```
 

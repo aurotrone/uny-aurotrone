@@ -40,7 +40,7 @@ function task(startTime: number, duration: number): PerformanceEntry {
 }
 
 afterEach(() => {
-  Reflect.deleteProperty(window, "oPageBenchmarkObserver");
+  Reflect.deleteProperty(window, "aurotronePageBenchmarkObserver");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });

@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type * as Announce from "../../agents/subagents/announce/subagent-announce.js";
 import type * as Wake from "../../agents/subagents/announce/subagent-announce.requester-settle-wake.js";
-import type * as StateStore from "../../state/o-state-worker-store.js";
+import type * as StateStore from "../../state/aurotrone-state-worker-store.js";
 import type { callGateway } from "../call.js";
 
 const subagentRegistryMocks = vi.hoisted(() => ({
@@ -19,14 +19,14 @@ vi.mock("../server-lifecycle-runtime-context.js", async (importOriginal) => ({
   bindGatewayLifecycleRequest: () => subagentRegistryMocks.registryCallGateway,
 }));
 
-vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
   const actual = await importOriginal<typeof StateStore>();
   return {
     ...actual,
-    runOStateWorkerOperation: (
-      ...[context, operation, options]: Parameters<typeof actual.runOStateWorkerOperation>
+    runAurotroneStateWorkerOperation: (
+      ...[context, operation, options]: Parameters<typeof actual.runAurotroneStateWorkerOperation>
     ) =>
-      actual.runOStateWorkerOperation(
+      actual.runAurotroneStateWorkerOperation(
         context,
         (scope) =>
           operation({

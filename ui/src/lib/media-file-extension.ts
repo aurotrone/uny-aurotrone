@@ -1,6 +1,6 @@
 const SAME_ORIGIN_MEDIA_ROUTE_MARKERS = [
-  "/__o__/assistant-media",
-  "/__o__/media/",
+  "/__aurotrone__/assistant-media",
+  "/__aurotrone__/media/",
   "/api/chat/media/outgoing/",
   "/media/inbound/",
 ];
@@ -21,7 +21,7 @@ function getMediaFileName(value: string, decodeInbound = false): string | undefi
     /^https?:\/\//i.test(trimmed) ||
     (decodeInbound && trimmed.startsWith(MANAGED_INBOUND_MEDIA_PREFIX)) ||
     isSameOriginMediaRoute(trimmed)
-      ? URL.parse(trimmed, "https://o.invalid")
+      ? URL.parse(trimmed, "https://aurotrone.invalid")
       : null;
   if (!url) {
     return (trimmed.split(/[\\/]/).pop() ?? trimmed) || undefined;

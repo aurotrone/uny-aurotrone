@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   capturePluginRegistration,
   createNonExitingRuntimeEnv,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   ensureAuthProfileStoreAsync: vi.fn(async () => ({ version: 1, profiles: {} })),
 }));
 

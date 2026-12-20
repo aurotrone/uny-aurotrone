@@ -27,12 +27,12 @@ read_when:
     | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
     | `$AUROTRONE_STATE_DIR/aurotrone.json`                                 | Main config (JSON5)                                                 |
     | `$AUROTRONE_STATE_DIR/credentials/oauth.json`                        | Legacy OAuth migration source for `aurotrone doctor --fix`           |
-    | `$AUROTRONE_STATE_DIR/state/o.sqlite`                         | Shared SQLite state, including shared auth profiles                 |
+    | `$AUROTRONE_STATE_DIR/state/aurotrone.sqlite`                         | Shared SQLite state, including shared auth profiles                 |
     | `$AUROTRONE_STATE_DIR/secrets.json`                                  | Optional file-backed secret payload for `file` SecretRef providers   |
     | `$AUROTRONE_STATE_DIR/agents/<agentId>/agent/auth.json`              | Legacy auth migration source for `aurotrone doctor --fix`             |
     | `$AUROTRONE_STATE_DIR/credentials/`                                  | Provider state (for example `whatsapp/<accountId>/creds.json`)      |
     | `$AUROTRONE_STATE_DIR/agents/`                                       | Per-agent state (agentDir + legacy/archive session artifacts)        |
-    | `$AUROTRONE_STATE_DIR/agents/<agentId>/agent/o-agent.sqlite`  | Per-agent SQLite state, including local auth profiles, sessions, and transcripts |
+    | `$AUROTRONE_STATE_DIR/agents/<agentId>/agent/aurotrone-agent.sqlite`  | Per-agent SQLite state, including local auth profiles, sessions, and transcripts |
     | `$AUROTRONE_STATE_DIR/agents/<agentId>/sessions/`                    | Legacy session migration sources and archive/support artifacts      |
 
     Legacy single-agent path `~/.aurotrone/agent/*` is migrated by `aurotrone doctor`.

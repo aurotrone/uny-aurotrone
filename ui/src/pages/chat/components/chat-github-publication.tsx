@@ -407,7 +407,7 @@ function PublicationRefresh(props: {
   const operation = createPublicationAction(() => props.publication);
   return (
     <Errored fallback={operation.error}>
-      <o-tooltip
+      <aurotrone-tooltip
         content={props.tooltip ?? ""}
         prop:disabled={props.hideTooltip || !props.tooltip}
       >
@@ -428,7 +428,7 @@ function PublicationRefresh(props: {
           </Loading>
           <Show when={props.labelled}>{t("githubPublication.refresh")}</Show>
         </button>
-      </o-tooltip>
+      </aurotrone-tooltip>
     </Errored>
   );
 }

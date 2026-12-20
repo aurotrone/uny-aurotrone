@@ -22,7 +22,7 @@ Then open **Knowledge** in the Control UI sidebar. Each agent gets its own store
 under `<state dir>/knowledge/`; configure shared stores, write access, and the
 maintenance schedule under `plugins.entries.knowledge.config`.
 
-See the [Knowledge guide](https://docs.o.ai/plugins/knowledge) for
+See the [Knowledge guide](https://docs.aurotrone.ai/plugins/knowledge) for
 configuration, stores and access, tools, bundled skills, and limits.
 
 ## Development

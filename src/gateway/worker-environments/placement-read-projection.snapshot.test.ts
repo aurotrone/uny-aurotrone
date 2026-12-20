@@ -2,13 +2,13 @@ import { expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as sqlite from "../../infra/kysely-sync.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readWorkerSessionPlacementProjectionInDatabase } from "./placement-read-projection.js";
 
 function seedPlacements() {
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const insert = database.db.prepare(`INSERT INTO worker_session_placements
     (session_id, agent_id, session_key, state, created_at_ms, updated_at_ms, state_changed_at_ms)
     VALUES (?, 'main', ?, 'local', 0, 0, 0)`);
@@ -19,7 +19,7 @@ function seedPlacements() {
 }
 
 it.each([1, 250])("reads a %s-id placement projection with one SQLite statement", async (size) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { db } = seedPlacements();
     const ids = ["first", ...Array.from({ length: size - 1 }, (_, i) => `absent-${i}`)];
     readWorkerSessionPlacementProjectionInDatabase(db, ids, []);
@@ -42,7 +42,7 @@ it.each([1, 250])("reads a %s-id placement projection with one SQLite statement"
 });
 
 it("keeps one placement snapshot across chunks when another connection commits", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const database = seedPlacements();
     const { DatabaseSync } = requireNodeSqlite();
     const foreign = new DatabaseSync(database.path);

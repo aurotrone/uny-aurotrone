@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import type { VideoGenerationProvider } from "../../video-generation/provider-types.js";
 import type { PreparedModelRuntimeSnapshot } from "../prepared-model-runtime.js";
@@ -11,13 +11,13 @@ import { createVideoGenerateTool } from "./video-generate-tool.js";
 
 const mp4 = Buffer.from("000000186674797069736f6d0000020069736f6d6d703431", "hex");
 
-function createConfig(primary: string, fallbacks: string[]): OConfig {
+function createConfig(primary: string, fallbacks: string[]): AurotroneConfig {
   return { agents: { defaults: { mediaModels: { video: { primary, fallbacks } } } } };
 }
 
 function generate(
   root: string,
-  config: OConfig,
+  config: AurotroneConfig,
   providers: VideoGenerationProvider[],
   args: Record<string, unknown>,
 ) {
@@ -54,7 +54,7 @@ describe("video generation invocation QA", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("skips an unsupported primary and forwards reference images and provider options", async () => {
-    const root = tempDirs.make("o-qa-video-invocation-");
+    const root = tempDirs.make("aurotrone-qa-video-invocation-");
     const referenceBytes = createSolidPngBuffer(2, 2, { r: 32, g: 112, b: 224 });
     const referencePath = path.join(root, "reference.png");
     await fs.writeFile(referencePath, referenceBytes);
@@ -122,7 +122,7 @@ describe("video generation invocation QA", () => {
   });
 
   it("preserves provider order through managed storage and URL fallback", async () => {
-    const root = tempDirs.make("o-qa-video-output-order-");
+    const root = tempDirs.make("aurotrone-qa-video-output-order-");
     const oversizedVideo = Buffer.concat([mp4, Buffer.from([0x00])]);
     const orderedProvider = provider("qa-ordered-video", "ordered-v1", {
       generateVideo: async () => ({

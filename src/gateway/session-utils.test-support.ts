@@ -4,15 +4,15 @@ import { afterEach, beforeEach } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { withStateDirEnv as withRawStateDirEnv } from "../test-helpers/state-dir-env.js";
 
 export function makeSession(sessionId: string, fields: Partial<InternalSessionEntry> = {}) {
@@ -21,8 +21,8 @@ export function makeSession(sessionId: string, fields: Partial<InternalSessionEn
 
 export function storeConfig(
   store: string,
-  entries: NonNullable<OConfig["agents"]>["entries"] = { main: {} },
-): OConfig {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = { main: {} },
+): AurotroneConfig {
   return { session: { mainKey: "main", store }, agents: { entries } };
 }
 
@@ -45,10 +45,10 @@ export function seedDeletedMainStores(stateDir: string, mainKey = "main") {
 }
 
 export async function closeSessionSqliteDatabasesForTest(): Promise<void> {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 export async function withStateDirEnv<T>(
@@ -83,7 +83,7 @@ export function seedSessionEntries(storePath: string, entries: Record<string, Se
   }
 }
 
-export function createSingleAgentAvatarConfig(workspace: string): OConfig {
+export function createSingleAgentAvatarConfig(workspace: string): AurotroneConfig {
   const main = { workspace, identity: { avatar: "avatar-link.png" } };
   return { session: { mainKey: "main" }, agents: { entries: { main } } };
 }
@@ -92,7 +92,7 @@ export function createModelDefaultsConfig(params: {
   primary: string;
   models?: Record<string, { agentRuntime?: { id: string } }>;
   agentRuntime?: { id: string };
-}): OConfig {
+}): AurotroneConfig {
   const { primary, models, agentRuntime } = params;
   const overrides = agentRuntime ? { [primary]: { agentRuntime } } : {};
   return { agents: { defaults: { model: { primary }, models: { ...models, ...overrides } } } };

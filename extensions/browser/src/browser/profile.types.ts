@@ -1,4 +1,4 @@
-import type { BrowserProfileConfig } from "o/plugin-sdk/config-contracts";
+import type { BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export type ManagedBrowserHeadlessSource = "request" | "env" | "profile" | "config" | "default";
 

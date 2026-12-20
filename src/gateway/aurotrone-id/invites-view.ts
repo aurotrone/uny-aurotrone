@@ -4,7 +4,7 @@ import {
   type InviteAudience,
   type InviteRecord,
   type MemberRole,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { AuthorityRefusal } from "./authority-result.js";
 import type { InviteReport, StoredAuro } from "./auro-store.js";
 import { isPendingExpired } from "./invite-expiry.js";

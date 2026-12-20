@@ -9,7 +9,7 @@ import {
   resetPluginStateStoreForTests,
 } from "../plugin-state/plugin-state-store.js";
 import { clearMemoryPluginState } from "../plugins/memory-state.test-fixtures.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { listMemoryHostPublicArtifacts } from "./memory-host-core.js";
 import { appendMemoryHostEvent } from "./memory-host-events.js";
 
@@ -87,7 +87,7 @@ describe("memory-host-core helpers", () => {
   }
   afterEach(async () => {
     clearMemoryPluginState();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -198,7 +198,7 @@ describe("memory-host-core helpers", () => {
       ownerPath,
       `${JSON.stringify({
         schemaVersion: 3,
-        kind: "o-memory-host-events-export",
+        kind: "aurotrone-memory-host-events-export",
         stateHash,
         workspaceHash,
         pendingContentSha256: createHash("sha256").update(expectedContent).digest("hex"),

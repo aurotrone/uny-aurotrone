@@ -1,7 +1,7 @@
 import { loadavg } from "node:os";
 import { PassThrough } from "node:stream";
 import { finished } from "node:stream/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type { DiscordAudioFrame } from "./audio-worker-protocol.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 

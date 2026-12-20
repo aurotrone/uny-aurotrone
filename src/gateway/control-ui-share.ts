@@ -50,7 +50,7 @@ export function serveControlUiShareDocument(
   const video = escapeHtml(`${origin}${basePath}/share/preview-v1.mp4`);
   const imageAlt = "Aurotrone lobster and creative ideas: Your ideas. In motion.";
   const title = session.namespace === "dashboard" ? "Aurotrone dashboard" : "Aurotrone session";
-  const description = "Open this shared link in O. Access to the session is required.";
+  const description = "Open this shared link in Aurotrone. Access to the session is required.";
   const body = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

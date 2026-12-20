@@ -2,13 +2,13 @@ import { describe, expect, it, vi, type TestContext } from "vitest";
 import { createTestOperatorAuthority } from "../agents/admitted-run-context.test-support.js";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginApprovalRequestPayload } from "../infra/plugin-approvals.js";
 import {
   withPluginRuntimeGatewayRequestScope,
   withPluginRuntimePluginScope,
 } from "../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createTestApprovalManager } from "./exec-approval-manager.test-support.js";
 import { withInProcessAgentRuntimeIdentity } from "./in-process-agent-runtime-identity.js";
 import { createPluginApprovalHandlers } from "./server-methods/plugin-approval.js";
@@ -39,7 +39,7 @@ const hookIdentity = {
 
 function writerConfig(
   scopes: GatewayOperatorRoleDefinition["scopes"] = ["operator.write"],
-): OConfig {
+): AurotroneConfig {
   const writer = { agents: "*" as const, scopes, sessions: { others: "write" as const } };
   return { gateway: { roles: { default: "writer", definitions: { writer } } } };
 }
@@ -82,7 +82,7 @@ function fixture(scopes = ["operator.write"]) {
 
 describe("trusted plugin approval requests", () => {
   it("respects the caller's write-only named role", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const cfg = writerConfig();
       f.context.getRuntimeConfig = () => cfg;
@@ -90,7 +90,7 @@ describe("trusted plugin approval requests", () => {
     }));
 
   it("lets a write-only tool caller request review without allowing it to resolve review", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       await expect(f.trusted()).resolves.toEqual(accepted);
       const client = f.request.mock.calls[0]?.[0].client;
@@ -107,7 +107,7 @@ describe("trusted plugin approval requests", () => {
     }));
 
   it("accepts a live signed hook owner without granting reviewer scope", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       f.context.validateAgentRuntimeApprovalAuthority = (candidate) => candidate === hookIdentity;
       await expect(f.scoped(f.hook)).resolves.toEqual(accepted);
@@ -120,7 +120,7 @@ describe("trusted plugin approval requests", () => {
     }));
 
   it("uses a retained write-only operator for a signed hook after the client scope ends", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const authority = createTestOperatorAuthority({
         profileId: f.caller.authenticatedUserProfile!.profileId,
@@ -156,7 +156,7 @@ describe("trusted plugin approval requests", () => {
     }));
 
   it("lets a retained write-only run await its own approval verdict", (testContext: TestContext) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const manager = createTestApprovalManager<PluginApprovalRequestPayload>(testContext, {
         approvalKind: "plugin",
         validateAgentRuntimeDelegatedAuthority: () => true,
@@ -241,12 +241,12 @@ describe("trusted plugin approval requests", () => {
     }));
 
   it("does not offer the bridge to a read-only caller", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       await expect(fixture(["operator.read"]).trusted()).rejects.toThrow(missingScope);
     }));
 
   it("does not offer the bridge to an untrusted plugin", () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       await expect(fixture().trusted("untrusted-probe", "config")).rejects.toThrow(
         /only available to bundled or trusted official plugins/,
       );

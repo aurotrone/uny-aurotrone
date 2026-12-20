@@ -66,7 +66,7 @@ export function createSessionStreamFn(
     const attributionHeaders = getAttributionHeaders(modelResult, settingsManager);
     const providerOptions = {
       ...optionsLocal,
-      oThinkingExplicit: thinkingExplicit,
+      aurotroneThinkingExplicit: thinkingExplicit,
       apiKey: auth.apiKey,
       timeoutMs: optionsLocal?.timeoutMs ?? providerRetrySettings.timeoutMs,
       maxRetryDelayMs: optionsLocal?.maxRetryDelayMs ?? providerRetrySettings.maxRetryDelayMs,

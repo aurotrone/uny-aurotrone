@@ -14,23 +14,23 @@ import {
   signStatement,
   type MembershipTarget,
   type StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { VERSION } from "../../version.js";
-import { oIdHandlers } from "../server-methods/o-id.js";
+import { aurotroneIdHandlers } from "../server-methods/aurotrone-id.js";
 import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import type { StoredAuro } from "./auro-store.js";
 import { applyMailboxMessage } from "./mailbox-reader.js";
-import { linkedAuro, nowSeconds, serviceFor } from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+import { linkedAuro, nowSeconds, serviceFor } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 
 async function nodeInvite() {
   const auro = await linkedAuro();
   const stored = auro.authority.current()!;
   const { nodes: _nodes, node_invites: _invites, ...legacy } = stored.authority!;
   await auro.store.write({ ...stored, authority: legacy } as StoredAuro);
-  auro.authority = createOIdAuthority(auro.store);
+  auro.authority = createAurotroneIdAuthority(auro.store);
   auro.sign = async (target: MembershipTarget, signer?: StatementSigner) =>
     signStatement(
       "MembershipChange",
@@ -86,14 +86,14 @@ describe("accountless node authority", () => {
     const { auro, cap, proofKey, redemption, approve, peerKey } = await nodeInvite();
     const { service } = serviceFor(auro.authority);
     const respond = vi.fn();
-    await oIdHandlers["oId.authority"]!({
+    await aurotroneIdHandlers["aurotroneId.authority"]!({
       params: { action: "register_node_invite", cap, proofKey: bytesToBase64url(proofKey) },
       client: { internal: { isLocalClient: true } },
       context: {
-        oIdService: service,
+        aurotroneIdService: service,
         getRuntimeConfig: () => ({
           gateway: {
-            oId: { enabled: true, discoveryUrl: "https://directory.example.test" },
+            aurotroneId: { enabled: true, discoveryUrl: "https://directory.example.test" },
           },
         }),
       },
@@ -133,7 +133,7 @@ describe("accountless node authority", () => {
     });
     try {
       const post = (peer: string) =>
-        fetch(`http://127.0.0.1:${reservation.claim.port}/_o-id/v1/node-invites`, {
+        fetch(`http://127.0.0.1:${reservation.claim.port}/_aurotrone-id/v1/node-invites`, {
           method: "POST",
           headers: { "x-test-peer": peer, "content-type": "application/json" },
           body: JSON.stringify({ cap: nextCap, proof_key: bytesToBase64url(proofKey) }),
@@ -170,7 +170,7 @@ describe("accountless node authority", () => {
           email: null,
           display_name: null,
           device_fp: `fp:${"c1".repeat(32)}`,
-          reported_by: "o-id",
+          reported_by: "aurotrone-id",
         },
         location_hint: null,
         payload: { kind: "node_redemption", redemption },
@@ -197,7 +197,7 @@ describe("accountless node authority", () => {
     );
     expect(pending?.node_invites[0]?.pending?.description).toEqual(redemption.body.description);
     expect(JSON.stringify(pending)).not.toContain(bytesToHex(proofKey));
-    const reloaded = createOIdAuthority(auro.store);
+    const reloaded = createAurotroneIdAuthority(auro.store);
     expect((await reloaded.ownerView(auro.w1))?.node_invites).toEqual(pending?.node_invites);
     expect(await auro.authority.submit(await approve(), "tunnel")).toMatchObject({ ok: true });
     expect(await impact()).toMatchObject({ openInvites: 0, pendingApprovals: 0, nodes: 1 });
@@ -267,11 +267,11 @@ it("reconciles after late effect binding even with Labs off, without retiring cu
   const principal = auro.authority.currentPeer(peerKey);
   assert(principal?.kind === "node" && principal.authority);
   const source = {
-    approvedVia: "o-id-node" as const,
+    approvedVia: "aurotrone-id-node" as const,
     peerKey,
     authority: principal.authority,
   };
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     getConfig: () => ({ enabled: false }),
     getStateDir: () => "/unused",
     getGatewayServer: () => undefined,

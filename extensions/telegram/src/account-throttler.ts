@@ -1,14 +1,14 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { ApiError } from "grammy/types";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
-import { parseStrictInteger } from "o/plugin-sdk/number-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import { parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   createSubsystemLogger,
   logVerbose,
   sleepWithAbort,
   waitForAbortSignal,
-} from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/runtime-env";
 import { TELEGRAM_SKIPPED_UPDATE_SUFFIX } from "./api-logging.js";
 import { apiThrottler } from "./bot.runtime.js";
 import {
@@ -575,7 +575,7 @@ class GroupRequestScheduler {
   }
 }
 
-const TELEGRAM_ACCOUNT_THROTTLERS_KEY = Symbol.for("o.telegram.accountThrottlers");
+const TELEGRAM_ACCOUNT_THROTTLERS_KEY = Symbol.for("aurotrone.telegram.accountThrottlers");
 
 function readPayload(payload: unknown): TelegramApiPayload | undefined {
   return payload && typeof payload === "object" ? (payload as TelegramApiPayload) : undefined;

@@ -3,18 +3,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_SECRET_FILE_MAX_BYTES } from "o/plugin-sdk/secret-file-runtime";
+import { DEFAULT_SECRET_FILE_MAX_BYTES } from "aurotrone/plugin-sdk/secret-file-runtime";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspaceSync,
   type TempWorkspaceSync,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { build } from "tsdown";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createStateSchemaInlinePlugin } from "../../../scripts/lib/state-schema-inline-plugin.mjs";
@@ -30,7 +30,7 @@ const sourceStaticAssetPaths = [
   fileURLToPath(new URL("../onepassword-op-path.js", import.meta.url)),
   fileURLToPath(new URL("../onepassword-secret-id.js", import.meta.url)),
 ];
-const manifestPath = fileURLToPath(new URL("../o.plugin.json", import.meta.url));
+const manifestPath = fileURLToPath(new URL("../aurotrone.plugin.json", import.meta.url));
 const packagePath = fileURLToPath(new URL("../package.json", import.meta.url));
 const rootTsconfigPath = path.resolve("tsconfig.json");
 const TEST_OP_READ_TIMEOUT_MS = process.platform === "win32" ? 5_000 : 1_500;
@@ -75,13 +75,13 @@ beforeAll(async () => {
     outExtensions: () => ({ js: ".js" }),
     dts: false,
     deps: {
-      alwaysBundle: [/^aurotrone\//, /^@o\/(?!fs-safe(?:\/|$))/],
+      alwaysBundle: [/^aurotrone\//, /^@aurotrone\/(?!fs-safe(?:\/|$))/],
     },
     plugins: [createStateSchemaInlinePlugin()],
   });
   resolverPath = path.join(compiledRoot, path.basename(resolverPath));
   timeoutResolverPath = path.join(compiledRoot, path.basename(timeoutResolverPath));
-  trustedNodeRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-1password-node-"));
+  trustedNodeRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-1password-node-"));
   trustedNodePath = createTrustedNodeFixture(trustedNodeRoot);
 });
 
@@ -185,8 +185,8 @@ function runResolver(params: {
 
 function workspace() {
   return tempWorkspaceSync({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-1password-test-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-1password-test-",
   });
 }
 
@@ -557,7 +557,7 @@ process.stdout.write("head");
       },
     ])(
       "preserves literal $ in HOME when expanding tilde $name",
-      async ({ directory, home: oHome, state, token }) => {
+      async ({ directory, home: aurotroneHome, state, token }) => {
         const home = path.join(fixtureWorkspace.dir, "home$&d");
         writeToken(path.join(home, directory), token);
         const result = await runOp(
@@ -566,7 +566,7 @@ process.stdout.write("head");
             env: {
               HOME: home,
               AUROTRONE_PROFILE: "",
-              AUROTRONE_HOME: oHome,
+              AUROTRONE_HOME: aurotroneHome,
               AUROTRONE_STATE_DIR: state,
             },
             token: null,

@@ -37,7 +37,7 @@ export function defineTypographyModuleBoundaryTests(
           const popupId = await trigger.evaluate(
             (element) =>
               element
-                .closest("o-tooltip")
+                .closest("aurotrone-tooltip")
                 ?.shadowRoot?.querySelector(".tooltip-surface[popover]")?.id,
           );
           expect(popupId).toBeTruthy();

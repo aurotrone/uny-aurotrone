@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 extension GatewayConnection {
     struct ConfiguredInferenceModels {
@@ -21,7 +21,7 @@ extension GatewayConnection {
         timeoutMs: Double = 15000) async throws -> ConfiguredInferenceModels
     {
         let data = try await request(
-            OChatGatewayRequests.agentsList(timeoutMs: timeoutMs),
+            AurotroneChatGatewayRequests.agentsList(timeoutMs: timeoutMs),
             ifCurrentRoute: route)
         guard await self.isCurrentRoute(route) else {
             throw CancellationError()

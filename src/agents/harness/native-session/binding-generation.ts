@@ -1,6 +1,6 @@
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
 import { loadSessionEntryReadOnly } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { warnPluginSdkDeprecation } from "../../../plugins/sdk-deprecation.js";
 
 /** @deprecated Use resolvePreparedNativeSessionBinding. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
@@ -126,7 +126,7 @@ type NativeSessionGenerationTarget = {
 
 export type NativeSessionGenerationParams = {
   target: NativeSessionGenerationTarget;
-  config?: OConfig;
+  config?: AurotroneConfig;
   storePath?: string;
   assertCurrent?: () => void;
   createSupersededError: (sessionId: string) => Error;
@@ -182,7 +182,7 @@ async function reclaimPreparedGeneration(
 
 function readOwnershipBinding<TBinding>(params: {
   target?: NativeSessionGenerationTarget;
-  config?: OConfig;
+  config?: AurotroneConfig;
   storePath?: string;
   readBinding: (sessionId?: string) => TBinding | undefined;
 }): TBinding | undefined {
@@ -198,7 +198,7 @@ function readOwnershipBinding<TBinding>(params: {
 
 function readBindingSessionEntry(params: {
   target: NativeSessionGenerationTarget;
-  config?: OConfig;
+  config?: AurotroneConfig;
   storePath?: string;
 }) {
   const { target } = params;

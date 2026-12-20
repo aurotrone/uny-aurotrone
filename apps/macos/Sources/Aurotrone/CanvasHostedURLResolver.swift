@@ -1,8 +1,8 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum CanvasHostedURLResolver {
-    private static let canvasPath = "/__o__/canvas"
+    private static let canvasPath = "/__aurotrone__/canvas"
 
     static func resolve(surfaceURL rawSurfaceURL: String?, target rawTarget: String) -> URL? {
         guard let target = relativeHostedTarget(rawTarget) else { return nil }

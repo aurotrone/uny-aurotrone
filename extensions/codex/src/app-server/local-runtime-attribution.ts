@@ -1,5 +1,5 @@
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { normalizeLowercaseStringOrEmpty as normalizeRuntimeId } from "o/plugin-sdk/string-coerce-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { normalizeLowercaseStringOrEmpty as normalizeRuntimeId } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type CodexLocalRuntimeAttributionParams = Pick<
   AgentHarnessAttemptParamsV2,

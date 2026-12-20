@@ -39,7 +39,7 @@ process.env = {
 };
 const { captureRuntimeConfigAsyncReader } = await import("../../src/config/io.runtime.js");
 await captureRuntimeConfigAsyncReader()();
-const owner = await import("../../src/state/o-agent-db.js");
+const owner = await import("../../src/state/aurotrone-agent-db.js");
 const { findTranscriptEvent } =
   await import("../../src/config/sessions/session-transcript-match.js");
 const { createCanvasDocument, readCanvasDocumentHtmlSource, resolveCanvasDocumentsDir } =
@@ -53,7 +53,7 @@ const scope = {
 const inspector = new Session();
 try {
   if (values.prepare) {
-    const database = owner.openOAgentDatabase(options);
+    const database = owner.openAurotroneAgentDatabase(options);
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
     const { appendTranscriptEventsInTransaction } =
@@ -64,7 +64,7 @@ try {
       html: "<p>Synthetic pruned widget</p>",
       cspSandbox: "scripts",
     });
-    owner.runOAgentWriteTransaction(() => {
+    owner.runAurotroneAgentWriteTransaction(() => {
       for (let index = 0; index < 10_000; index++) {
         writeSessionEntry(database, `agent:main:canvas-measure-${index}`, {
           sessionId: `canvas-measure-${index}`,
@@ -114,7 +114,7 @@ try {
       await import("../../src/config/sessions/session-transcript-match-read.js");
     const { readSessionMessagesPageWithStatsAsync } =
       await import("../../src/gateway/session-transcript-readers.js");
-    const nativeDatabase = values.native ? owner.openOAgentDatabase(options) : undefined;
+    const nativeDatabase = values.native ? owner.openAurotroneAgentDatabase(options) : undefined;
     let historyRequests = 0;
     let onHistoryRequest: (() => void) | undefined;
     const run = historyLane.pool.run;
@@ -232,7 +232,7 @@ try {
   }
 } finally {
   inspector.disconnect();
-  await owner.closeOAgentDatabasesAsync();
-  const state = await import("../../src/state/o-state-db.js");
-  await state.closeOStateDatabaseAsync();
+  await owner.closeAurotroneAgentDatabasesAsync();
+  const state = await import("../../src/state/aurotrone-state-db.js");
+  await state.closeAurotroneStateDatabaseAsync();
 }

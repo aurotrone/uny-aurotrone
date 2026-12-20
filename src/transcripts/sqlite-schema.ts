@@ -1,6 +1,6 @@
-import { createOStateSchemaEnsurer } from "../state/o-state-feature-schema-ensure.js";
+import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
 
-export const ensureMeetingTranscriptsSchema = createOStateSchemaEnsurer({
+export const ensureMeetingTranscriptsSchema = createAurotroneStateSchemaEnsurer({
   table: "meeting_transcript_sessions",
   additionalTables: ["meeting_transcript_utterances", "meeting_transcript_summaries"],
   indexes: [

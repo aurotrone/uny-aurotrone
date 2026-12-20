@@ -70,7 +70,7 @@ export const projection = {state: {revision: {}}, needsSelectionPreparation: () 
   onSelectionChange: listener => { changed = listener; },
   invalidate: () => { projection.state.revision = {}; changed(); }};
 export const getPreparedAgentDeletionDiscovery = () => undefined;
-export const resolveOStateSqlitePath = () => 'synthetic';
+export const resolveAurotroneStateSqlitePath = () => 'synthetic';
 export const listAgentIds = () => agentIds;
 export const normalizeAgentId = value => value.toLowerCase();
 export const prepareSessionRowSelection = (_projection, {agentId}) => ({entries: () => pairs.get(agentId)});

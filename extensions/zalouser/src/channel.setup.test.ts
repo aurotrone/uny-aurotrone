@@ -1,4 +1,4 @@
-import { createPluginSetupWizardStatus } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginSetupWizardStatus } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import "./zalo-js.test-mocks.js";
 import { zalouserSetupPlugin } from "../setup-plugin-api.js";

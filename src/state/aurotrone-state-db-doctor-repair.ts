@@ -3,24 +3,24 @@ import {
   withStateDatabaseSchemaMaintenance,
   withStateDatabaseSchemaMaintenanceAsync,
 } from "../infra/state-database-maintenance.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
-import { repairStateSchema, repairStateSchemaAsync } from "./o-state-db-repair.js";
-import { assertOStateSchemaRepairAllowed } from "./o-state-db-schema-policy.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
+import { repairStateSchema, repairStateSchemaAsync } from "./aurotrone-state-db-repair.js";
+import { assertAurotroneStateSchemaRepairAllowed } from "./aurotrone-state-db-schema-policy.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 
 type DoctorRepairScope = "doctor" | "indexes" | "readability" | "version";
-type DoctorRepairOptions = OStateDatabaseOptions & { integrityCheck?: "quick" | "full" };
+type DoctorRepairOptions = AurotroneStateDatabaseOptions & { integrityCheck?: "quick" | "full" };
 
 function resolveDoctorRepairTarget(options: DoctorRepairOptions, scope: DoctorRepairScope) {
   const env = options.env ?? process.env;
   const pathname = resolveDatabasePath(options);
-  assertOStateSchemaRepairAllowed(pathname);
+  assertAurotroneStateSchemaRepairAllowed(pathname);
   if (!existsSync(pathname)) {
     return undefined;
   }
   if (scope === "readability") {
-    AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+    openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
   }
   return { pathname, env };
 }

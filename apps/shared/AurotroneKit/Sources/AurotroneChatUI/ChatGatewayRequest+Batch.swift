@@ -1,10 +1,10 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
-extension OChatGatewayRequests {
+extension AurotroneChatGatewayRequests {
     static func sidebarBatchPatch(
-        _ rows: [OChatSessionEntry], patch: [String: AnyCodable]) -> OChatGatewayRequest
+        _ rows: [AurotroneChatSessionEntry], patch: [String: AnyCodable]) -> AurotroneChatGatewayRequest
     {
         let targets = rows.map { row in
             var target = self.sessionMenuTarget(row)
@@ -18,7 +18,7 @@ extension OChatGatewayRequests {
             timeoutMs: patch["archived"]?.value as? Bool == true ? 600_000 : 15000)
     }
 
-    static func sidebarBatchDelete(_ row: OChatSessionEntry) -> OChatGatewayRequest {
+    static func sidebarBatchDelete(_ row: AurotroneChatSessionEntry) -> AurotroneChatGatewayRequest {
         var params = self.sessionMenuTarget(row)
         params["deleteTranscript"] = .init(true)
         if let id = row.sessionId { params["expectedSessionId"] = .init(id) }

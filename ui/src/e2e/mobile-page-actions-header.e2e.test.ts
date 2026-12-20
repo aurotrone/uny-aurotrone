@@ -22,10 +22,10 @@ const PAGES = [
 
 function install(page: Page) {
   return installMockGateway(page, {
-    featureMethods: ["o.chat", "o.chat.history", "o.changes.list"],
+    featureMethods: ["aurotrone.chat", "aurotrone.chat.history", "aurotrone.changes.list"],
     methodResponses: {
-      "o.chat.history": { turns: [] },
-      "o.changes.list": { entries: [] },
+      "aurotrone.chat.history": { turns: [] },
+      "aurotrone.changes.list": { entries: [] },
     },
   });
 }

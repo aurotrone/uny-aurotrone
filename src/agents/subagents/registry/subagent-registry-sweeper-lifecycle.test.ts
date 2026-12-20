@@ -6,7 +6,7 @@ import {
   getActiveGatewayRootWorkCount,
   resetGatewayWorkAdmission,
 } from "../../../process/gateway-work-admission.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import * as completionStore from "../completion/subagent-completion-admission.store.js";
 import {
   createArchivedSubagentSweeperRun,
@@ -15,7 +15,7 @@ import {
 } from "./subagent-registry-sweeper.test-support.js";
 
 const withSweeperState = (run: () => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await run();
   });

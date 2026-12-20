@@ -33,7 +33,7 @@ export const expectPath = (page: Page, pathname: string) =>
 
 export function mockRequests(page: Page, method: string) {
   return page.evaluate((name) => {
-    const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+    const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
     if (!gateway) {
       throw new Error("Mock Gateway is not installed");
     }
@@ -48,7 +48,7 @@ export function installPreferenceServer(
 ) {
   return page.evaluate(
     ({ initial, storageKey }) => {
-      const mock = (window as MockGatewayWindow).oControlUiE2eGateway!;
+      const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
       const saved = storageKey ? sessionStorage.getItem(storageKey) : null;
       const values: Prefs = saved ? JSON.parse(saved) : initial;
       mock.setRequestHandler("users.prefs.get", ({ respond }) =>

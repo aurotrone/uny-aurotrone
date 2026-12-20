@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

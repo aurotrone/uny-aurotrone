@@ -4,10 +4,10 @@ import type {
   SessionMessageEntry,
 } from "../../agents/sessions/session-manager-types.js";
 import {
-  deferOAgentPostCommitPublication,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  deferAurotroneAgentPostCommitPublication,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import type {
   SessionTranscriptContextVersion,
   SessionTranscriptWriteScope,
@@ -57,7 +57,7 @@ export function prepareTranscriptRewriteSync(
   const fencedScope = withOwnedSessionTranscriptWriterFence(scope);
   const resolved = resolveSqliteTranscriptScope(fencedScope);
   const options = toDatabaseOptions(resolved);
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   if (database.db.isTransaction) {
     throw new Error(
       "Transcript rewrite must own its commit; run it outside the active transaction",
@@ -70,7 +70,7 @@ export function prepareTranscriptRewriteSync(
     throw conflict();
   }
   return (entries, sources, adopt) => {
-    if (openOAgentDatabase(options).db.isTransaction) {
+    if (openAurotroneAgentDatabase(options).db.isTransaction) {
       throw new Error(
         "Transcript rewrite must own its commit; run it outside the active transaction",
       );
@@ -83,10 +83,10 @@ export function prepareTranscriptRewriteSync(
       }
     }
     let committedVersion: SessionTranscriptContextVersion;
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (current) => {
         admit?.("transaction");
-        if (!deferOAgentPostCommitPublication(current, () => adopt(committedVersion))) {
+        if (!deferAurotroneAgentPostCommitPublication(current, () => adopt(committedVersion))) {
           throw new Error("Transcript rewrite requires a commit publication");
         }
         assertActive();

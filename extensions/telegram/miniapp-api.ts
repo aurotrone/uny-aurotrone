@@ -1,9 +1,9 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { registerTelegramMiniAppCommand } from "./src/miniapp/command.js";
 import { createTelegramMiniAppLaunchTickets } from "./src/miniapp/launch-ticket.js";
 import { registerTelegramMiniAppRoutes } from "./src/miniapp/routes.js";
 
-export function registerTelegramMiniApp(api: OPluginApi): void {
+export function registerTelegramMiniApp(api: AurotronePluginApi): void {
   const launchTickets = createTelegramMiniAppLaunchTickets();
   registerTelegramMiniAppRoutes(api, launchTickets);
   registerTelegramMiniAppCommand(api, launchTickets);

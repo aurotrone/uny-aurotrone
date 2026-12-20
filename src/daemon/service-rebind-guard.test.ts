@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { afterEach, expect, it, vi } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { resolveNodeService } from "./node-service.js";
 import {
@@ -52,7 +52,7 @@ it.each([
   ),
   { kind: "gateway" as const, scenario: "success" as const, platform: "win32" as const },
 ])("guards $platform $kind rebind: $scenario", async ({ kind, scenario, platform }) => {
-  await withOTestState({ layout: kind === "node" ? "split" : "home" }, async (state) => {
+  await withAurotroneTestState({ layout: kind === "node" ? "split" : "home" }, async (state) => {
     await seedCompletedRuntimePinMigration(state.env);
     mockProcessPlatform(platform);
     Object.assign(state.envVars, defaultIdentity);
@@ -60,7 +60,7 @@ it.each([
     mockSystemAccountHome();
     const env = { ...state.env, ...defaultIdentity };
     let current = true;
-    let command: GatewayServiceCommandConfig = { programArguments: ["/node", "/A/o.mjs"] };
+    let command: GatewayServiceCommandConfig = { programArguments: ["/node", "/A/aurotrone.mjs"] };
     const effective = () =>
       platform === "win32"
         ? {
@@ -88,7 +88,7 @@ it.each([
       const work = service.install({
         env,
         stdout: new PassThrough(),
-        programArguments: ["/node", "/B/o.mjs"],
+        programArguments: ["/node", "/B/aurotrone.mjs"],
         assertCurrent: () => {
           if (!current) {
             throw new Error("revoked");
@@ -137,7 +137,7 @@ it.each<[string, boolean, string?]>([
   ["compensated", true],
   ["final-revoked", false],
 ])("records admitted rebind evidence: %s (pinned=%s)", async (scenario, pinned, refusal) => {
-  const original = { programArguments: ["/nodeA", "/A/o.mjs"] };
+  const original = { programArguments: ["/nodeA", "/A/aurotrone.mjs"] };
   let command = original;
   const before = await fingerprint(original);
   const originalPin = "a".repeat(64);
@@ -156,7 +156,7 @@ it.each<[string, boolean, string?]>([
   const mutate = vi.fn(async () => {
     if (scenario !== "final-revoked") {
       if (scenario !== "pre-write") {
-        command = { programArguments: ["/nodeB", "/B/o.mjs"] };
+        command = { programArguments: ["/nodeB", "/B/aurotrone.mjs"] };
         pin = "b".repeat(64);
       }
       throw failure;

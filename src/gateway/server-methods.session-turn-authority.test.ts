@@ -5,11 +5,11 @@ import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execut
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { addSessionMember } from "../config/sessions/session-sharing-store.native.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { dispatchAuthorizationRequest } from "./server-methods.authorization.test-support.js";
 import { sessionsFilesHandlers } from "./server-methods/sessions-files.js";
@@ -24,7 +24,7 @@ afterEach(() => vi.restoreAllMocks());
 const target = { agentId: "main", sessionKey: "agent:main:file-turn", sessionId: "file-turn" };
 const fileContent = "<p>Private host file</p>";
 
-async function hostFile(state: OTestState) {
+async function hostFile(state: AurotroneTestState) {
   const filePath = state.path("outside.html");
   await fs.writeFile(filePath, fileContent);
   return { sessionRoot: state.workspaceDir, filePath };
@@ -35,7 +35,7 @@ function expectFile(payload: unknown, fields: Record<string, unknown> = {}) {
   expect(payload).not.toHaveProperty("file.hash");
 }
 
-async function fileGateway(cfg: OConfig, withPlacement = true) {
+async function fileGateway(cfg: AurotroneConfig, withPlacement = true) {
   const projection = await createSessionRowProjection({ cfg });
   const context = bindSessionRowProjection(
     createDirectChatContext({
@@ -80,7 +80,7 @@ function seedSession(
 }
 
 it("reads host files for a session writer and hides them from view-only callers", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     const { sessionRoot, filePath } = await hostFile(state);
@@ -123,7 +123,7 @@ it("reads host files for a session writer and hides them from view-only callers"
 });
 
 it("keeps solo and admin incognito reads inside prepared authorization without synchronous SQL", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     const { sessionRoot, filePath } = await hostFile(state);
@@ -171,7 +171,7 @@ it("keeps solo and admin incognito reads inside prepared authorization without s
 });
 
 it("rechecks scopes and the original session incarnation after file I/O", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     using rpc = await fileGateway(cfg, false);
@@ -208,7 +208,7 @@ it("rechecks scopes and the original session incarnation after file I/O", async 
 });
 
 it("never lends Full owner host-file authority to an invited participant", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();

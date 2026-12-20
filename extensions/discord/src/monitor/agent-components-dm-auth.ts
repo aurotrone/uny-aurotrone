@@ -1,8 +1,8 @@
-import { readChannelIngressStoreAllowFromForDmPolicy } from "o/plugin-sdk/channel-ingress-runtime";
-import { createChannelPairingChallengeIssuer } from "o/plugin-sdk/channel-pairing";
-import { upsertChannelPairingRequest } from "o/plugin-sdk/conversation-runtime";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { readChannelIngressStoreAllowFromForDmPolicy } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
+import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   replyUnavailableComponentInteraction,
   resolveComponentInteractionContext,

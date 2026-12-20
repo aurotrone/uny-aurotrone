@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { VOICE_WAV_HEADER_BYTES, writeVoiceWavFile } from "./audio.js";
 import type { DiscordVoiceIngressContext } from "./ingress.js";
 import type { DiscordVoiceAudioReceipt, DiscordVoiceSegmentOutcome } from "./recording-types.js";
@@ -48,7 +48,7 @@ export class DiscordVoiceRecording {
     private readonly params: {
       entry: VoiceSessionEntry;
       maxBytes: number;
-      readConfig: () => OConfig;
+      readConfig: () => AurotroneConfig;
       userId: string;
       isInputComplete: () => boolean;
       minimumSeconds: () => number;

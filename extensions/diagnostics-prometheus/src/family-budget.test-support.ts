@@ -8,7 +8,7 @@ export function familyBudgetPopulation(readerOperations = 121) {
     const row = rows.get(name);
     return {
       name,
-      labelSets: name.startsWith("o_sqlite_reader_")
+      labelSets: name.startsWith("aurotrone_sqlite_reader_")
         ? readerOperations
         : (row?.labelSets ?? 1),
       type:

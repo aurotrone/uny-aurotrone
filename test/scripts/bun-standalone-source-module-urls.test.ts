@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 function fixture() {
-  const root = tempDirs.make("o-module-urls-");
+  const root = tempDirs.make("aurotrone-module-urls-");
   const sourceRoot = path.join(root, "source");
   const write = (relative: string, contents: string) => {
     const filename = path.join(sourceRoot, relative);
@@ -126,7 +126,7 @@ function runRelocatedHelper(
     [
       "--input-type=module",
       "-e",
-      `globalThis.__oStandaloneRootUrl = ${JSON.stringify(pathToFileURL(`${runtimeRoot}${path.sep}`).href)};
+      `globalThis.__aurotroneStandaloneRootUrl = ${JSON.stringify(pathToFileURL(`${runtimeRoot}${path.sep}`).href)};
 const helper = await import(${JSON.stringify(pathToFileURL(executableHelper).href)});
 process.stdout.write(helper.readBuildInfo());`,
     ],
@@ -397,7 +397,7 @@ rewriteRootRuntimeImportsToStableAliases({ rootDir });`,
         aurotrone: { build: { staticAssets: [{ source: "./identity.js", output: "identity.js" }] } },
       }),
     );
-    write("extensions/plugin/o.plugin.json", '{"id":"plugin"}\n');
+    write("extensions/plugin/aurotrone.plugin.json", '{"id":"plugin"}\n');
     const config = {
       config: false,
       cwd: sourceRoot,
@@ -512,7 +512,7 @@ rewriteRootRuntimeImportsToStableAliases({ rootDir });`,
     );
     write(
       "extensions/plugin/setup-entry.ts",
-      `import { defineBundledChannelSetupEntry } from "o/plugin-sdk/channel-entry-contract";
+      `import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
 export default defineBundledChannelSetupEntry({ plugin: { specifier: "./channel-plugin-api.ts", exportName: "readBuildInfo" } });
 `,
     );
@@ -571,7 +571,7 @@ export default defineBundledChannelSetupEntry({ plugin: { specifier: "./channel-
       const leaf = reexport
         ? write("extensions/demo/leaf.js", "export const marker = 73;\n")
         : undefined;
-      const source = `import { defineBundledChannelSetupEntry } from "o/plugin-sdk/channel-entry-contract";
+      const source = `import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
 export default defineBundledChannelSetupEntry({ legacySessionSurface: { specifier: "./legacy-session-surface-api.js" } });`;
       const setup = write("extensions/demo/setup-entry.ts", source);
       const entry = { [setupName]: setup, ...(declared ? { [companionName]: companion } : {}) };
@@ -629,7 +629,7 @@ export default defineBundledChannelSetupEntry({ legacySessionSurface: { specifie
       const transformed = await adapter.transform({ filename: setup, contents: source, config });
       const sdk =
         "data:text/javascript,export const defineBundledChannelSetupEntry = value => value;";
-      const executable = `const globalThis = { __oStandaloneRootUrl: ${JSON.stringify(pathToFileURL(runtimeRoot + path.sep).href)} };\n${transformed.contents.replace('"o/plugin-sdk/channel-entry-contract"', JSON.stringify(sdk))}`;
+      const executable = `const globalThis = { __aurotroneStandaloneRootUrl: ${JSON.stringify(pathToFileURL(runtimeRoot + path.sep).href)} };\n${transformed.contents.replace('"aurotrone/plugin-sdk/channel-entry-contract"', JSON.stringify(sdk))}`;
       const declaration = (await import(`data:text/javascript,${encodeURIComponent(executable)}`))
         .default;
       const resolved = declaration.legacySessionSurface.specifier;
@@ -689,7 +689,7 @@ export default defineBundledChannelSetupEntry({ legacySessionSurface: { specifie
         release: { publishToNpm: true },
       },
     });
-    write("extensions/codex/o.plugin.json", JSON.stringify({ id: "codex" }));
+    write("extensions/codex/aurotrone.plugin.json", JSON.stringify({ id: "codex" }));
     for (const name of ["index", "setup-entry", "catalog-page.worker"]) {
       write(`extensions/codex/${name}.ts`, 'export { readBuildInfo } from "./src/identity.ts";\n');
     }

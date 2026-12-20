@@ -8,9 +8,9 @@ import type { MsgContext } from "../auto-reply/templating.js";
 import type {
   MediaUnderstandingCapabilityConfig,
   MediaUnderstandingModelConfig,
-  OConfig,
+  AurotroneConfig,
 } from "../config/types.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { MediaUnderstandingProvider } from "./provider-types.js";
 import { createSafeAudioFixtureBuffer } from "./runner.test-utils.js";
@@ -46,15 +46,15 @@ async function createTempMediaDir() {
   return dir;
 }
 
-function mediaConfig(media: NonNullable<OConfig["tools"]>["media"]): OConfig {
+function mediaConfig(media: NonNullable<AurotroneConfig["tools"]>["media"]): AurotroneConfig {
   return { tools: { media } };
 }
 
-function createImageConfig(): OConfig {
+function createImageConfig(): AurotroneConfig {
   return configuredMedia([{ provider: "openai", model: "gpt-5.4", capabilities: ["image"] }]);
 }
 
-function createGroqAudioConfig(audio: MediaUnderstandingCapabilityConfig = {}): OConfig {
+function createGroqAudioConfig(audio: MediaUnderstandingCapabilityConfig = {}): AurotroneConfig {
   return configuredMedia([{ provider: "groq", capabilities: ["audio"] }], {
     audio: { enabled: true, maxBytes: 1024 * 1024, ...audio },
   });
@@ -62,7 +62,7 @@ function createGroqAudioConfig(audio: MediaUnderstandingCapabilityConfig = {}): 
 
 function configuredMedia(
   models: MediaUnderstandingModelConfig[],
-  overrides: NonNullable<NonNullable<OConfig["tools"]>["media"]> = {},
+  overrides: NonNullable<NonNullable<AurotroneConfig["tools"]>["media"]> = {},
 ) {
   return mediaConfig({
     ...Object.fromEntries(
@@ -105,7 +105,7 @@ function expectTranscriptApplied(
   });
 }
 
-function createMediaDisabledConfig(): OConfig {
+function createMediaDisabledConfig(): AurotroneConfig {
   return mediaConfig({
     audio: { enabled: false },
     image: { enabled: false },
@@ -163,7 +163,7 @@ async function applyFile(
   }: {
     mediaType?: string;
     body?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
   } = {},
 ) {
   const ctx = mediaCtx(
@@ -240,9 +240,9 @@ describe("applyMediaUnderstanding", () => {
     });
     ({ applyMediaUnderstanding } = await import("./apply.js"));
 
-    const baseDir = resolvePreferredOTmpDir();
+    const baseDir = resolvePreferredAurotroneTmpDir();
     await fs.mkdir(baseDir, { recursive: true });
-    suiteTempMediaRootDir = await fs.mkdtemp(path.join(baseDir, "o-media-"));
+    suiteTempMediaRootDir = await fs.mkdtemp(path.join(baseDir, "aurotrone-media-"));
   });
 
   beforeEach(() => {
@@ -470,7 +470,7 @@ describe("applyMediaUnderstanding", () => {
       await applyMediaUnderstanding({
         ctx,
         cfg: createImageConfig(),
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         workspaceDir,
         providers: imageProviders(describeImage),
       });
@@ -480,7 +480,7 @@ describe("applyMediaUnderstanding", () => {
           heic
             ? { buffer: Buffer.from("jpeg-normalized"), fileName, mime: "image/jpeg" }
             : {
-                agentDir: "/tmp/o-agent",
+                agentDir: "/tmp/aurotrone-agent",
                 workspaceDir,
                 fileName,
                 provider: "openai",

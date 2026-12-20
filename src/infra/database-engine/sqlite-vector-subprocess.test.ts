@@ -20,7 +20,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 it.skipIf(process.platform === "win32")(
   "classifies a replaced runtime that cannot be executed before vector worker startup",
   async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-vector-runtime-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-vector-runtime-"));
     const executable = process.execPath;
     try {
       process.execPath = path.join(directory, "node");
@@ -114,7 +114,7 @@ it("forwards a discovered SQLite library through stdin without inheriting its en
 it.each(process.platform === "win32" || process.versions.bun ? [false] : [false, true])(
   "budgets the page cache without host forks when brokered=%s",
   async (brokered) => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-vector-knn-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-vector-knn-"));
     const databasePath = path.join(directory, "memory.sqlite");
     await fs.writeFile(databasePath, "");
     const rowShape = { cache_size: "number" } as const;

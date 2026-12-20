@@ -1,4 +1,4 @@
-import type { AgentHarnessSessionPreparationV1 } from "o/plugin-sdk/codex-mcp-projection";
+import type { AgentHarnessSessionPreparationV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexTestHostCapabilities } from "./host-capability.test-support.js";
 import { prepareCodexMcpAppSession } from "./mcp-app-session-preparation.js";
@@ -16,14 +16,14 @@ const mocks = vi.hoisted(() => ({
   retain: vi.fn(),
   rollback: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
   loadCodexBundleMcpThreadConfig: mocks.bundle,
   embeddedAgentLog: { warn: mocks.warn },
   formatErrorMessage: (error: unknown) => String(error),
 }));
 // mock-isolation: Thread preparation supplies a fixed user-MCP patch without live runtime setup.
-vi.mock("o/plugin-sdk/codex-mcp-projection", () => ({
+vi.mock("aurotrone/plugin-sdk/codex-mcp-projection", () => ({
   buildCodexUserMcpServersThreadConfigPatchForRuntime: async () => undefined,
 }));
 vi.mock("./auth-profile.js", () => ({
@@ -39,11 +39,11 @@ vi.mock("./binding-connection.js", () => ({
   }),
 }));
 vi.mock("./config-exec-approvals.js", () => ({
-  resolveOExecPolicyForCodexAppServer: () => ({}),
+  resolveAurotroneExecPolicyForCodexAppServer: () => ({}),
 }));
 vi.mock("./config-requirements.js", () => ({ readCodexRequirementsToml: () => undefined }));
 // mock-isolation: Native-thread handoff uses a fixed policy; approval database I/O is outside this fixture.
-vi.mock("o/plugin-sdk/exec-approvals-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", () => ({
   loadExecApprovalsReadOnlyAsync: async () => ({}),
 }));
 vi.mock("./client-runtime.js", () => ({ ensureCodexAppServerClientRuntime: mocks.ensure }));

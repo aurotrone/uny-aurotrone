@@ -169,7 +169,7 @@ it("keeps a failed continuation distinct from the project move outcome in saved 
           "--format=%(refname)",
           "refs/heads",
           "refs/remotes",
-          "refs/o/carry",
+          "refs/aurotrone/carry",
         ]);
       expect(await branchRefs()).toBe("");
       const destination = await sender.request<{ id: string }>(
@@ -334,7 +334,7 @@ it("keeps a failed continuation distinct from the project move outcome in saved 
           replyExpectation: "optional",
         });
         const marker = history.messages.filter(
-          (message) => message.customType === "o.project-move",
+          (message) => message.customType === "aurotrone.project-move",
         );
         if (outcome === "moved") {
           expect(marker).toEqual([
@@ -512,7 +512,7 @@ it("explains an active-run capacity refusal in saved chat without moving the con
         const refused = await readHistory();
         expect(refused.sessionId).toBe(sessionId);
         expect(
-          refused.messages.some((message) => message.customType === "o.project-move"),
+          refused.messages.some((message) => message.customType === "aurotrone.project-move"),
         ).toBe(false);
         expect(continuation).toHaveBeenCalledOnce();
         expect(continuation.mock.calls[0]?.[0]).toContain("Wait for active runs to finish");

@@ -12,7 +12,7 @@ const isSurvivorLane = (lane) =>
   survivorLanes.some((name) => lane === name || lane.startsWith(`${name}-`));
 
 async function probeBaseline(baseline) {
-  const root = mkdtempSync(path.join(tmpdir(), "o-baseline-check-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-baseline-check-"));
   const prefix = path.join(root, "prefix");
   const config = path.join(root, "aurotrone.json");
   const npmrc = path.join(root, "npmrc");
@@ -102,7 +102,7 @@ export async function checkUpgradeSurvivorBaselines(
       continue;
     }
     const specs = parseUpgradeSurvivorBaselineSpecs(
-      group.published_upgrade_survivor_baselines || baselines || baseline || "o@latest",
+      group.published_upgrade_survivor_baselines || baselines || baseline || "aurotrone@latest",
     );
     const requested = parseUpgradeSurvivorScenarios(
       group.published_upgrade_survivor_scenarios || scenarios || "base",

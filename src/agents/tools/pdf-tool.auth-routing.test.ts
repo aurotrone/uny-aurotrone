@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as llmStream from "../../llm/stream.js";
 import * as pdfExtract from "../../media/pdf-extract.js";
 import * as webMedia from "../../media/web-media.js";
@@ -26,7 +26,7 @@ afterEach(restoreMocksAndEnvs);
 
 async function preparePdfTool(
   agentDir: string,
-  config: OConfig,
+  config: AurotroneConfig,
   pluginId: "openai" | "anthropic",
   authMode: "api_key" | "token" = "api_key",
 ) {
@@ -88,7 +88,7 @@ it.each(["API key", "OAuth"])("routes %s PDF auth with Codex chat", async (mode)
     }
     const modelId = "gpt-5.6-luna";
     const model = { primary: `openai/${modelId}` };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { openai: { enabled: true }, codex: { enabled: true } } },
       agents: { defaults: { model, pdfModel: model } },
     };
@@ -137,7 +137,7 @@ it.each(["setup token", "provider-default setup token", "API key"] as const)(
         ],
       });
       const model = { primary: `anthropic/${modelId}` };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { entries: { anthropic: { enabled: true } } },
         auth: {
           profiles: { [profileId]: { provider: "anthropic", mode: oauth ? "token" : "api_key" } },

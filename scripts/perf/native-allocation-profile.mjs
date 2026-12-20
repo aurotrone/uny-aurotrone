@@ -84,7 +84,7 @@ function observe() {
   assert(output && path.isAbsolute(output), "absolute synthetic profile directory required");
   assert(addon && path.isAbsolute(addon), "absolute profiling addon path required");
   const { isMainThread, threadId } = threads;
-  const ancestryKey = "o.nativeAllocationProfile.ancestors";
+  const ancestryKey = "aurotrone.nativeAllocationProfile.ancestors";
   const ancestors = /** @type {number[]} */ (threads.getEnvironmentData(ancestryKey) ?? []);
   threads.setEnvironmentData(ancestryKey, [...ancestors, threadId]);
   const NativeWorker = threads.Worker;
@@ -204,7 +204,7 @@ async function launch(state, output, addon, jemalloc, port) {
   );
   assert.equal(
     read(path.join(state, "team-shape-summary.json")).format,
-    "o-team-shape-v1",
+    "aurotrone-team-shape-v1",
     "synthetic fixture required",
   );
   fs.mkdirSync(output);
@@ -225,8 +225,8 @@ async function launch(state, output, addon, jemalloc, port) {
         caseEnv: {
           AUROTRONE_STATE_DIR: state,
           AUROTRONE_PROFILE: `native-profile-${port}`,
-          AUROTRONE_SYSTEMD_UNIT: `o-gateway-native-profile-${port}`,
-          AUROTRONE_LAUNCHD_LABEL: `ai.o.native-profile-${port}`,
+          AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-native-profile-${port}`,
+          AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.native-profile-${port}`,
           TMPDIR: path.join(output, "tmp"),
           AUROTRONE_SKIP_CHANNELS: "1",
           LD_PRELOAD: jemalloc,

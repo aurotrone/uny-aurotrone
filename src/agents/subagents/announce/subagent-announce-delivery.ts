@@ -24,8 +24,8 @@ import {
 import { isCronSessionKey } from "../../../sessions/session-key-utils.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
 import type { UserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.types.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../../utils/message-channel.js";
 import { hasGeneratedMediaCompletionEvent } from "../../internal-event-contract.js";
 import {
@@ -109,7 +109,7 @@ async function deliverSubagentAnnouncementBound(
     isAgentMediatedCompletionSourceTool(params.sourceTool) &&
     hasGeneratedMediaCompletionEvent(params.internalEvents);
   let durableQueue:
-    | { id: string; claimed: boolean; context: OStateWorkerContext }
+    | { id: string; claimed: boolean; context: AurotroneStateWorkerContext }
     | undefined;
   if (durableGeneratedMediaHandoff) {
     try {
@@ -157,7 +157,7 @@ async function deliverSubagentAnnouncementBound(
         idempotencyKey: `${params.directIdempotencyKey}:agent-loop`,
         ...(params.preparedRequester ? { requesterBinding: params.preparedRequester.binding } : {}),
       } as const;
-      const queueContext = captureOStateWorkerContext();
+      const queueContext = captureAurotroneStateWorkerContext();
       const enqueueContext = {
         ...queueContext,
         admission: {

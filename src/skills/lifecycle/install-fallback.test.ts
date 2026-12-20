@@ -50,7 +50,7 @@ function makeSkillEntry(
       description: "test skill",
       filePath: path.join(skillDir, "SKILL.md"),
       baseDir: skillDir,
-      source: "o-workspace",
+      source: "aurotrone-workspace",
     } as SkillEntry["skill"],
     frontmatter: {},
     metadata: {
@@ -112,7 +112,7 @@ function completed(stdout = "ok", code = 0, stderr = "") {
   return { code, stdout, stderr, signal: null, killed: false };
 }
 
-const suiteTempDirs = createSuiteTempRootTracker({ prefix: "o-fallback-test-" });
+const suiteTempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-fallback-test-" });
 
 describe("skills-install fallback edge cases", () => {
   let workspaceDir: string;

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { reviewExecRequestWithConfiguredModel } from "o/plugin-sdk/agent-harness-exec-review-runtime";
+import { reviewExecRequestWithConfiguredModel } from "aurotrone/plugin-sdk/agent-harness-exec-review-runtime";
 import {
   embeddedAgentLog,
   hasNativeHookRelayInvocation,
@@ -8,10 +8,10 @@ import {
   resolveNativeHookRelayDeferredToolApproval,
   runBeforeToolCallHook,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { prepareSystemRunMutableFileApproval } from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { prepareSystemRunMutableFileApproval } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import { codexTestTurnIds } from "./codex-app-server.test-fixtures.js";
@@ -19,8 +19,8 @@ import { createCodexTestHostCapabilities } from "./host-capability.test-support.
 import { waitForPluginApprovalDecision } from "./plugin-approval-roundtrip.js";
 import type { JsonObject } from "./protocol.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
   hasNativeHookRelayInvocation: vi.fn(() => false),
   invokeNativeHookRelay: vi.fn(),
   resolveNativeHookRelayDeferredToolApproval: vi.fn(),
@@ -30,9 +30,9 @@ vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
   })),
 }));
 
-vi.mock("o/plugin-sdk/agent-harness-exec-review-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/agent-harness-exec-review-runtime", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("o/plugin-sdk/agent-harness-exec-review-runtime")
+    typeof import("aurotrone/plugin-sdk/agent-harness-exec-review-runtime")
   >()),
   reviewExecRequestWithConfiguredModel: vi.fn(),
 }));
@@ -148,7 +148,7 @@ let params: ReturnType<typeof createParams>;
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 async function createScript() {
-  const tempDir = tempDirs.make("o-codex-script-");
+  const tempDir = tempDirs.make("aurotrone-codex-script-");
   const scriptPath = path.join(tempDir, "script.sh");
   await fs.writeFile(scriptPath, "#!/bin/sh\necho approved\n");
   return { tempDir, scriptPath };
@@ -455,7 +455,7 @@ describe("Codex app-server approval bridge", () => {
           hook_event_name: "PreToolUse",
           tool_use_id: "cmd",
           tool_name: "Bash",
-          o_approval_mode: "report",
+          aurotrone_approval_mode: "report",
           cwd: "/workspace",
           session_id: "thread-1",
           turn_id: "turn-1",
@@ -785,7 +785,7 @@ describe("Codex app-server approval bridge", () => {
       "SYSTEM_RUN_DENIED: approval cannot safely bind this interpreter/runtime command";
     try {
       const result = await approve(
-        { command: "/bin/bash -c 'touch /tmp/o-probe && echo created'" },
+        { command: "/bin/bash -c 'touch /tmp/aurotrone-probe && echo created'" },
         { onNativeToolFailureDisposition },
       );
       expect(result).toEqual({ decision: "decline" });

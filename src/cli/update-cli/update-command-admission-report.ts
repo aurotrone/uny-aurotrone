@@ -92,7 +92,7 @@ async function assertReleaseUpdateAdmission(
 function assertReleaseOptions(opts: UpdateCommandOptions, firstDevSwitch = false) {
   if (opts.reapplyLocalOverrides && !firstDevSwitch) {
     throw new Error(
-      "--reapply-local-overrides is not supported by prepared-release updates. Save your local dist edits, update without this flag, then reapply the overrides by hand. See https://docs.o.ai/install/updating#local-packaged-code-overrides",
+      "--reapply-local-overrides is not supported by prepared-release updates. Save your local dist edits, update without this flag, then reapply the overrides by hand. See https://docs.aurotrone.ai/install/updating#local-packaged-code-overrides",
     );
   }
   if (opts.fullIntegrityCheck) {
@@ -111,7 +111,7 @@ function assertReleaseOptions(opts: UpdateCommandOptions, firstDevSwitch = false
 export function resolveReleasePackageTag(tag: string | null) {
   const requested = tag ?? "";
   const spec = resolveGlobalInstallSpec({ packageName: "aurotrone", tag: requested });
-  return spec === `o@${requested}` ? (tag ?? undefined) : spec;
+  return spec === `aurotrone@${requested}` ? (tag ?? undefined) : spec;
 }
 
 export async function tryRunReleaseUpdateCommand(

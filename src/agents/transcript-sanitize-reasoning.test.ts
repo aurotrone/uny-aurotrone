@@ -4,7 +4,7 @@ import { sanitizeTranscriptMessage } from "./transcript-sanitize.js";
 
 describe("Responses reasoning transcript preservation", () => {
   it.each([
-    ["github-copilot", "o-openai-responses-transport"],
+    ["github-copilot", "aurotrone-openai-responses-transport"],
     ["openai", "openai-responses"],
   ])("preserves opaque reasoning for %s / %s with 1024-character ids", (provider, api) => {
     const id = "A".repeat(1024);

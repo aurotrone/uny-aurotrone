@@ -1,10 +1,10 @@
-package ai.o.app.wear
+package ai.aurotrone.app.wear
 
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearProtocolCodec
-import ai.o.wear.shared.WearReplyText
-import ai.o.wear.shared.WearReplyTextStatus
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearProtocolCodec
+import ai.aurotrone.wear.shared.WearReplyText
+import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.aurotrone.wear.shared.WearRpcMethod
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -65,13 +65,13 @@ class WearReplyTextProjectionTest {
         put("role", "assistant")
         put("id", "not-the-lookup-id")
         put(
-          "__o",
+          "__aurotrone",
           buildJsonObject {
             put("id", id)
             truncated?.let { put("truncated", it) }
           },
         )
-        if (synthetic) put("oStreamFallback", buildJsonObject {})
+        if (synthetic) put("aurotroneStreamFallback", buildJsonObject {})
         put(
           "content",
           buildJsonArray {
@@ -198,7 +198,7 @@ class WearReplyTextProjectionTest {
                   add(
                     buildJsonObject {
                       put("role", "assistant")
-                      put("__o", buildJsonObject { put("id", "stable-entry") })
+                      put("__aurotrone", buildJsonObject { put("id", "stable-entry") })
                       put("content", full)
                     },
                   )
@@ -345,7 +345,7 @@ class WearReplyTextProjectionTest {
             "message",
             buildJsonObject {
               put("role", "assistant")
-              put("__o", buildJsonObject { put("id", "canonical") })
+              put("__aurotrone", buildJsonObject { put("id", "canonical") })
               content?.let { put("content", it) }
             },
           )

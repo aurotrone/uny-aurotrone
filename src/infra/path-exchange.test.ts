@@ -30,7 +30,7 @@ describe("path exchange", () => {
   it.runIf(expectedPathExchangeRoute)(
     "exchanges a directory and a link without replacing either",
     async () => {
-      const { directory, link } = directoryAndLink(tempDirs.make("o-path-exchange ünï 包-"));
+      const { directory, link } = directoryAndLink(tempDirs.make("aurotrone-path-exchange ünï 包-"));
       const before = { directory: identity(directory), link: identity(link) };
 
       const result = await exchangePaths(directory, link);
@@ -45,7 +45,7 @@ describe("path exchange", () => {
   it.runIf(expectedPathExchangeRoute)(
     "reports a refused exchange as unavailable and changes nothing",
     async () => {
-      const root = tempDirs.make("o-path-exchange-");
+      const root = tempDirs.make("aurotrone-path-exchange-");
       const parent = path.join(root, "parent");
       const descendant = path.join(parent, "descendant");
       fs.mkdirSync(descendant, { recursive: true });
@@ -64,7 +64,7 @@ describe("path exchange", () => {
   it.runIf(expectedPathExchangeRoute)(
     "throws when another writer replaced a path while the exchange ran",
     async () => {
-      const { directory, link } = directoryAndLink(tempDirs.make("o-path-exchange-"));
+      const { directory, link } = directoryAndLink(tempDirs.make("aurotrone-path-exchange-"));
       const packageIdentity = identity(directory);
       const lstat = fsp.lstat.bind(fsp);
       let reads = 0;
@@ -85,7 +85,7 @@ describe("path exchange", () => {
   );
 
   it("reports a missing path as unavailable and leaves the other in place", async () => {
-    const root = tempDirs.make("o-path-exchange-");
+    const root = tempDirs.make("aurotrone-path-exchange-");
     const directory = path.join(root, "package");
     fs.mkdirSync(directory);
     const before = identity(directory);

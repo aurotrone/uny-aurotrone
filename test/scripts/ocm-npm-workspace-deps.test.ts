@@ -12,7 +12,7 @@ import {
   rewriteWorkspaceDependencyVersions,
   runPreparedRuntimePack,
 } from "../../scripts/ocm-npm-workspace-deps.mts";
-import { restorePrepackArtifacts } from "../../scripts/o-postpack.mjs";
+import { restorePrepackArtifacts } from "../../scripts/aurotrone-postpack.mjs";
 import { preparePackageChangelog } from "../../scripts/package-changelog.mjs";
 import { preparePackageDocsMap } from "../../scripts/package-docs-map.mjs";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -23,7 +23,7 @@ const adapterPath = fileURLToPath(
 const packageDocsMapPath = fileURLToPath(
   new URL("../../scripts/package-docs-map.mjs", import.meta.url),
 );
-const postpackPath = fileURLToPath(new URL("../../scripts/o-postpack.mjs", import.meta.url));
+const postpackPath = fileURLToPath(new URL("../../scripts/aurotrone-postpack.mjs", import.meta.url));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtimeProfile = { AUROTRONE_OCM_RUNTIME_BUILD_PROFILE: "sourcePerformance" };
 const installFlags = ["--omit=dev", "--no-save", "--package-lock=false"];
@@ -101,7 +101,7 @@ it("pins one timestamp and commit across the prepared runtime pack", () => {
 });
 
 it("does not let a failed concurrent owner restore the active pack lifecycle", async () => {
-  const root = changelogFixture("o-ocm-pack-owner-");
+  const root = changelogFixture("aurotrone-ocm-pack-owner-");
   const mapPath = join(root, "docs", "docs_map.md");
   const receiptPath = join(root, ".artifacts", "package-docs-map", "receipt.json");
   const changelogBackupPath = join(
@@ -143,7 +143,7 @@ it("does not let a failed concurrent owner restore the active pack lifecycle", a
 });
 
 it("restores a prepared legacy source fixture through its changelog owner", () => {
-  const root = changelogFixture("o-ocm-historical-pack-");
+  const root = changelogFixture("aurotrone-ocm-historical-pack-");
   const scriptsDir = join(root, "scripts");
   mkdirSync(join(scriptsDir, "lib"), { recursive: true });
   for (const file of [
@@ -161,7 +161,7 @@ it("restores a prepared legacy source fixture through its changelog owner", () =
   }
   runNode(root, "scripts/package-changelog.mjs", "prepare");
   expect(readFileSync(join(root, "CHANGELOG.md"), "utf8")).not.toBe(sourceChangelog);
-  expect(existsSync(join(root, "scripts", "o-postpack.mjs"))).toBe(false);
+  expect(existsSync(join(root, "scripts", "aurotrone-postpack.mjs"))).toBe(false);
 
   restoreRuntimePack(process.env, root);
 
@@ -184,13 +184,13 @@ it("rejects package archives with an unconfigured workspace dependency", () => {
 });
 
 it("installs a packed root with transitive local workspace dependencies", () => {
-  const root = tempDirs.make("o-ocm-adapter-test-");
+  const root = tempDirs.make("aurotrone-ocm-adapter-test-");
   const archiveRoot = join(root, "archive");
   const packagedRoot = join(archiveRoot, "package");
   const workspaceDir = join(root, "ai");
   const transitiveWorkspaceDir = join(root, "normalization-core");
   const installDir = join(root, "install");
-  const rootArchive = join(root, "o.tgz");
+  const rootArchive = join(root, "aurotrone.tgz");
   packageFixture(packagedRoot, {
     name: "aurotrone",
     dependencies: { "@aurotrone/ai": "workspace:*" },
@@ -204,7 +204,7 @@ it("installs a packed root with transitive local workspace dependencies", () => 
 
   execFileSync(
     process.execPath,
-    [adapterPath, "install", "--prefix", "install", ...installFlags, "o.tgz"],
+    [adapterPath, "install", "--prefix", "install", ...installFlags, "aurotrone.tgz"],
     {
       cwd: root,
       env: {

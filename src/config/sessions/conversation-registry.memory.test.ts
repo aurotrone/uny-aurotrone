@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { assertConversationAuthority } from "./conversation-authority.js";
 import * as deliveryStore from "./conversation-delivery-store.js";
 import { conversationEntry, conversationRef } from "./conversation-delivery-store.test-support.js";
@@ -45,7 +45,7 @@ const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-conversation-registry" };
 const scope = {
   agentId: "main",
   env,
-  storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 };
 const sessionKey = "agent:main:dashboard:incognito-conversation-registry";
 const read = (ref: string) => registry.readConversation(scope, ref);

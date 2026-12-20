@@ -1,4 +1,4 @@
-import type { ControlUiLinkReaderPreview } from "o/plugin-sdk/control-ui-link-reader";
+import type { ControlUiLinkReaderPreview } from "aurotrone/plugin-sdk/control-ui-link-reader";
 import type { ControlUiGitHubPreview } from "./preview-contract.js";
 import { githubTargetUrl } from "./targets.js";
 

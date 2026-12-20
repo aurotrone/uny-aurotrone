@@ -77,7 +77,7 @@ extension GatewayLaunchAgentManager {
     }
 
     static func gatewayServiceAuthority(
-        stateDirectory: URL = OPaths.stateDirURL,
+        stateDirectory: URL = AurotronePaths.stateDirURL,
         profile: AppProfile = .current,
         homeDirectory: URL = LaunchAgentPlist.homeDirectoryURL) throws -> ServiceAuthority
     {
@@ -153,7 +153,7 @@ extension GatewayLaunchAgentManager {
 
     static func resumedServiceCLI(
         _ retained: InstalledServiceCLI,
-        stateDirectory: URL = OPaths.stateDirURL,
+        stateDirectory: URL = AurotronePaths.stateDirURL,
         profile: AppProfile = .current) throws -> InstalledServiceCLI
     {
         var cli = retained

@@ -18,13 +18,13 @@ import {
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
 import * as history from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as agentDb from "../state/o-agent-db.js";
+import * as agentDb from "../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   requestContext,
   sessionReadHandlers,
@@ -58,8 +58,8 @@ import * as rowInputs from "./session-utils-row.js";
 import type { SessionsListResult } from "./session-utils.types.js";
 
 const cfg = { agents: { entries: { main: {} } } };
-function withListState(run: () => Promise<void>, config: OConfig = cfg) {
-  return withOTestState({ scenario: "minimal" }, async () => {
+function withListState(run: () => Promise<void>, config: AurotroneConfig = cfg) {
+  return withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(config);
     await run();
   });
@@ -195,7 +195,7 @@ describe("list preparation", () => {
       );
       await sessions.applySessionEntryLifecycleMutation({
         agentId: "main",
-        storePath: agentDb.openOAgentDatabase({ agentId: "main" }).path,
+        storePath: agentDb.openAurotroneAgentDatabase({ agentId: "main" }).path,
         upserts: sessionKeys.map((sessionKey, index) => ({
           sessionKey,
           entry: { sessionId: `archive-${index}`, updatedAt: index + 1, archivedAt: 1 },
@@ -592,7 +592,7 @@ it("publishes group and participant facts without host membership SQL during col
     addSessionMember(scope, { identityId: "viewer", addedBy: "owner", addedAt: 1 });
     recordSessionParticipant(scope, { identity: { type: "agent", id: "research" }, promptedAt: 2 });
     recordSessionParticipant(scope, { identity: { type: "agent", id: "main" }, promptedAt: 1 });
-    const database = agentDb.openOAgentDatabase(scope);
+    const database = agentDb.openAurotroneAgentDatabase(scope);
     const prototype: StatementSync = Object.getPrototypeOf(database.db.prepare("SELECT 1"));
     const profiles = await prepareUserProfileCatalog();
     const admissionReads = observeHostDataSql();
@@ -666,7 +666,7 @@ it.each(["transaction", "worker"] as const)(
         addSessionMember(scope, { identityId: "old-viewer", addedBy: "owner" });
         recordSessionParticipant(scope, { ...participant("research"), promptedAt: 1 });
       }
-      const { path } = agentDb.openOAgentDatabase(scope);
+      const { path } = agentDb.openAurotroneAgentDatabase(scope);
       const replace = (sessionId: string, updatedAt: number) =>
         sessions.replaceSessionEntrySync(scope, { sessionId, updatedAt, category: sessionId });
       let projection: SessionRowProjection | undefined;
@@ -691,7 +691,7 @@ it.each(["transaction", "worker"] as const)(
         await projection.ensureMaterialized();
         observing = true;
         if (transaction) {
-          agentDb.runOAgentWriteTransaction(() => {
+          agentDb.runAurotroneAgentWriteTransaction(() => {
             replace("intermediate", 2);
             replace("current", 3);
             addSessionMember(scope, { identityId: "transient", addedBy: "owner" });
@@ -699,7 +699,7 @@ it.each(["transaction", "worker"] as const)(
             addSessionMember(scope, { identityId: "current-viewer", addedBy: "owner" });
             recordSessionParticipant(scope, { ...participant("reviewer"), promptedAt: 2 });
             expect(() =>
-              agentDb.runOAgentWriteTransaction(() => {
+              agentDb.runAurotroneAgentWriteTransaction(() => {
                 replace("rolled-back", 4);
                 addSessionMember(scope, { identityId: "rolled-back", addedBy: "owner" });
                 throw new Error("rollback savepoint");

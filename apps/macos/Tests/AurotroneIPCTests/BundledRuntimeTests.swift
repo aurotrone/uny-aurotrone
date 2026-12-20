@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -8,23 +8,23 @@ import Testing
 struct BundledRuntimeTests {
     private func makeBundle(at root: URL, builtAt: String, buildID: String? = nil, command: String) throws -> URL {
         let info: [String: Any] = [
-            "CFBundleIdentifier": "ai.o.mac.debug",
+            "CFBundleIdentifier": "ai.aurotrone.mac.debug",
             "CFBundleExecutable": "Aurotrone",
             "CFBundlePackageType": "APPL",
             "CFBundleShortVersionString": "2026.8.1",
             "CFBundleVersion": "1",
-            "OGitCommit": String(repeating: "a", count: 40),
-            "OBuildTimestamp": builtAt,
-            "ORuntimeBuildID": buildID ?? builtAt,
+            "AurotroneGitCommit": String(repeating: "a", count: 40),
+            "AurotroneBuildTimestamp": builtAt,
+            "AurotroneRuntimeBuildID": buildID ?? builtAt,
         ]
         try FileManager.default.createDirectory(
             at: root.appendingPathComponent("Contents/MacOS"),
             withIntermediateDirectories: true)
         try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
             .write(to: root.appendingPathComponent("Contents/Info.plist"))
-        try makeExecutableForTests(at: root.appendingPathComponent("Contents/MacOS/o-mac"))
+        try makeExecutableForTests(at: root.appendingPathComponent("Contents/MacOS/aurotrone-mac"))
         let runtime = root.appendingPathComponent("Contents/Resources/runtime")
-        let dist = runtime.appendingPathComponent("lib/node_modules/o/dist")
+        let dist = runtime.appendingPathComponent("lib/node_modules/aurotrone/dist")
         try FileManager.default.createDirectory(at: dist, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(
             at: runtime.appendingPathComponent("bin"),
@@ -48,7 +48,7 @@ struct BundledRuntimeTests {
             ofItemAtPath: runtime.appendingPathComponent("bin/bun").path)
         try Data().write(to: runtime.appendingPathComponent("lib/libsqlite3.dylib"))
         try "printf '%s\\n' \"$AUROTRONE_PROFILE\" \"$AUROTRONE_SQLITE_LIBRARY\" \"$@\"\n".write(
-            to: runtime.appendingPathComponent("lib/node_modules/o/o.mjs"),
+            to: runtime.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs"),
             atomically: true,
             encoding: .utf8)
         try JSONSerialization.data(withJSONObject: [
@@ -56,7 +56,7 @@ struct BundledRuntimeTests {
             "builtAt": builtAt, "buildId": buildID ?? builtAt,
         ]).write(to: dist.appendingPathComponent("build-info.json"))
         try """
-        runtime="${0%/lib/node_modules/o/dist/mac-node-worker.js}"
+        runtime="${0%/lib/node_modules/aurotrone/dist/mac-node-worker.js}"
         [ "${PATH%%:*}" = "$runtime/bin" ] || exit 91
         printf '{"type":"ready","version":"2026.8.1","manifest":{"caps":["system"],"commands":["\(
             command)"],"pathEnv":"%s"}}\\n' "$AUROTRONE_SQLITE_LIBRARY"
@@ -71,22 +71,22 @@ struct BundledRuntimeTests {
     @Test func `dirty same-SHA rebuild selects relocated worker over accepted external CLI`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let external = root.appendingPathComponent("external/o")
+        let external = root.appendingPathComponent("external/aurotrone")
         try makeExecutableForTests(at: external)
         let suiteName = "BundledRuntimeTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         defaults.set(external.path, forKey: cliValidatedExecutableKey)
         defaults.set("2026.8.1", forKey: cliValidatedVersionKey)
-        #expect(CommandResolver.validatedOExecutable(
+        #expect(CommandResolver.validatedAurotroneExecutable(
             defaults: defaults, fileManager: .default, requiredVersion: "2026.8.1") == external.path)
 
         let worker = MacNodeHostWorker(session: GatewayNodeSession())
         for (index, command) in ["worker.before", "worker.dirty"].enumerated() {
             let source = root.appendingPathComponent("source-\(index)")
-            let app = source.appendingPathComponent("O.app")
+            let app = source.appendingPathComponent("Aurotrone.app")
             _ = try self.makeBundle(at: app, builtAt: "2026-08-27T00:00:0\(index).000Z", command: command)
-            let relocated = root.appendingPathComponent("relocated-\(index)/O.app")
+            let relocated = root.appendingPathComponent("relocated-\(index)/Aurotrone.app")
             try FileManager.default.createDirectory(
                 at: relocated.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
@@ -115,7 +115,7 @@ struct BundledRuntimeTests {
     func `incomplete payload never falls back to development source`(failure: String) async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let app = root.appendingPathComponent("O.app")
+        let app = root.appendingPathComponent("Aurotrone.app")
         let dist = try makeBundle(at: app, builtAt: "2026-08-27T00:00:00.000Z", command: "unused")
         let info = dist.appendingPathComponent("build-info.json")
         if failure == "missing" {
@@ -140,7 +140,7 @@ struct BundledRuntimeTests {
     @Test func `browser setup uses relocated private runtime and the node profile without an external CLI`() throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let app = root.appendingPathComponent("O.app")
+        let app = root.appendingPathComponent("Aurotrone.app")
         _ = try self.makeBundle(at: app, builtAt: "2026-08-27T00:00:00.000Z", command: "unused")
         let relocated = root.appendingPathComponent("Moved.app")
         try FileManager.default.moveItem(at: app, to: relocated)
@@ -154,7 +154,7 @@ struct BundledRuntimeTests {
         #expect(worker.command[1].hasSuffix("/dist/mac-node-worker.js"))
         #expect(runtime.root == relocated.appendingPathComponent("Contents/Resources/runtime"))
         #expect(runtime.bun == runtime.root.appendingPathComponent("bin/bun"))
-        #expect(runtime.packageRoot == runtime.root.appendingPathComponent("lib/node_modules/o"))
+        #expect(runtime.packageRoot == runtime.root.appendingPathComponent("lib/node_modules/aurotrone"))
         #expect(setup.command[0] == runtime.bun.path)
         #expect(Array(setup.command.dropFirst(2)) == [
             "--action", "install", "--wait-ms", "1000",
@@ -202,7 +202,7 @@ struct BundledRuntimeTests {
             let readOnly = try #require(try BundledRuntime.seeded(profile: profile, homeDirectory: home))
             #expect(readOnly.cliCommand == seeded.cliCommand)
             let result = await ShellExecutor.runDetailed(
-                command: [state.appendingPathComponent("bin/o").path, "argument with spaces"],
+                command: [state.appendingPathComponent("bin/aurotrone").path, "argument with spaces"],
                 cwd: nil,
                 env: [:],
                 timeout: 5)
@@ -215,7 +215,7 @@ struct BundledRuntimeTests {
                 env: environment,
                 timeout: 5)
             #expect(discovered.success)
-            #expect(discovered.stdout == home.appendingPathComponent(".aurotrone/bin/o").path + "\n" + result
+            #expect(discovered.stdout == home.appendingPathComponent(".aurotrone/bin/aurotrone").path + "\n" + result
                 .stdout)
         }
         #expect(try FileManager.default.destinationOfSymbolicLink(
@@ -252,9 +252,9 @@ struct BundledRuntimeTests {
         defer { try? FileManager.default.removeItem(at: home) }
         let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "shim-fixture"])
         let state = profile.stateDirectoryURL(homeDirectory: home)
-        let cli = state.appendingPathComponent("bin/o")
+        let cli = state.appendingPathComponent("bin/aurotrone")
         try FileManager.default.createDirectory(at: cli.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let managedEntry = state.appendingPathComponent("tools/node-v24.16.0/lib/node_modules/o/dist/entry.js")
+        let managedEntry = state.appendingPathComponent("tools/node-v24.16.0/lib/node_modules/aurotrone/dist/entry.js")
         let managed = """
         #!/usr/bin/env bash
         set -euo pipefail
@@ -270,7 +270,7 @@ struct BundledRuntimeTests {
         let result = await ShellExecutor.runDetailed(command: [cli.path], cwd: nil, env: [:], timeout: 5)
         #expect(result.success)
         #expect(result.stdout == "shim-fixture\n\(state.path)/runtime/current/lib/libsqlite3.dylib\n")
-        let operatorScript = "#!/bin/sh\nexec /custom/o \"$@\"\n"
+        let operatorScript = "#!/bin/sh\nexec /custom/aurotrone \"$@\"\n"
         try operatorScript.write(to: cli, atomically: true, encoding: .utf8)
         _ = try await BundledRuntime.seed(bundle: bundle, profile: profile, homeDirectory: home, environment: [:])
         #expect(try String(contentsOf: cli, encoding: .utf8) == operatorScript)
@@ -301,7 +301,7 @@ struct BundledRuntimeTests {
         try FileManager.default.createDirectory(at: unsupportedProfile, withIntermediateDirectories: true)
         let profile = AppProfile(environment: [:])
         let state = profile.stateDirectoryURL(homeDirectory: home)
-        let macCLI = state.appendingPathComponent("bin/o-mac")
+        let macCLI = state.appendingPathComponent("bin/aurotrone-mac")
         try FileManager.default.createDirectory(
             at: macCLI.deletingLastPathComponent(),
             withIntermediateDirectories: true)
@@ -312,7 +312,7 @@ struct BundledRuntimeTests {
         let runtime = try await BundledRuntime.seed(
             bundle: #require(Bundle(url: app)), profile: profile, homeDirectory: home, environment: [:])
         #expect(runtime.root.path == state.appendingPathComponent("runtime/shell-build").path)
-        #expect(FileManager.default.isExecutableFile(atPath: state.appendingPathComponent("bin/o").path))
+        #expect(FileManager.default.isExecutableFile(atPath: state.appendingPathComponent("bin/aurotrone").path))
         #expect(try String(contentsOf: operatorSettings, encoding: .utf8) == "# operator settings\n")
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: zshrc.path) == operatorSettings.path)
         #expect(try String(contentsOf: macCLI, encoding: .utf8) == "operator command\n")
@@ -325,9 +325,9 @@ struct BundledRuntimeTests {
             timeout: 5)
         #expect(found.success)
         #expect(found.stdout.trimmingCharacters(in: .whitespacesAndNewlines) == state
-            .appendingPathComponent("bin/o").path)
+            .appendingPathComponent("bin/aurotrone").path)
         try FileManager.default.removeItem(at: macCLI)
-        let missingOperatorCLI = root.appendingPathComponent("Other.app/Contents/MacOS/o-mac")
+        let missingOperatorCLI = root.appendingPathComponent("Other.app/Contents/MacOS/aurotrone-mac")
         try FileManager.default.createSymbolicLink(at: macCLI, withDestinationURL: missingOperatorCLI)
         _ = try await BundledRuntime.seed(
             bundle: #require(Bundle(url: app)), profile: profile, homeDirectory: home, environment: [:])
@@ -353,12 +353,12 @@ struct BundledRuntimeTests {
             profile: profile,
             homeDirectory: home,
             environment: [:])
-        let link = state.appendingPathComponent("bin/o-mac")
+        let link = state.appendingPathComponent("bin/aurotrone-mac")
         let previousTarget = try FileManager.default.destinationOfSymbolicLink(atPath: link.path)
         if !existingLink { try FileManager.default.removeItem(at: link) }
-        let shim = state.appendingPathComponent("bin/o")
+        let shim = state.appendingPathComponent("bin/aurotrone")
         try FileManager.default.removeItem(at: shim)
-        let temporaryApp = home.appendingPathComponent("Downloads/O.app")
+        let temporaryApp = home.appendingPathComponent("Downloads/Aurotrone.app")
         _ = try self.makeBundle(
             at: temporaryApp, builtAt: "2026-08-27T00:00:01.000Z", buildID: "download-build", command: "unused")
         let temporaryBundle = try #require(Bundle(url: temporaryApp))
@@ -410,7 +410,7 @@ struct BundledRuntimeTests {
                 homeDirectory: home,
                 allowsPersistentIntegration: allowsPersistentIntegration,
                 environment: ["SHELL": "/bin/zsh", "PATH": "/usr/bin:/bin"])
-            #expect(FileManager.default.isExecutableFile(atPath: state.appendingPathComponent("bin/o").path))
+            #expect(FileManager.default.isExecutableFile(atPath: state.appendingPathComponent("bin/aurotrone").path))
             let shellText = try String(contentsOf: shellProfile, encoding: .utf8)
             if allowsPersistentIntegration {
                 #expect(shellText.hasPrefix("# existing settings\n"))
@@ -421,7 +421,7 @@ struct BundledRuntimeTests {
                     timeout: 5)
                 #expect(found.success)
                 #expect(found.stdout.trimmingCharacters(in: .whitespacesAndNewlines) == home
-                    .appendingPathComponent(".aurotrone/bin/o").path)
+                    .appendingPathComponent(".aurotrone/bin/aurotrone").path)
             } else {
                 #expect(shellText == "# existing settings\n")
                 #expect(try Set(FileManager.default.contentsOfDirectory(atPath: home.path)) ==
@@ -474,7 +474,7 @@ struct BundledRuntimeTests {
             #expect(result.stdout == "first\n\(sqlite)\nqr\n")
         }
         let override = await ShellExecutor.runDetailed(
-            command: [home.appendingPathComponent(".aurotrone/bin/o").path, "--profile", "default", "qr"],
+            command: [home.appendingPathComponent(".aurotrone/bin/aurotrone").path, "--profile", "default", "qr"],
             cwd: nil,
             env: ["AUROTRONE_PROFILE": "override"],
             timeout: 5)
@@ -501,7 +501,7 @@ struct BundledRuntimeTests {
             homeDirectory: home,
             allowsPersistentIntegration: true,
             environment: environment)
-        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".aurotrone/bin/o").path))
+        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".aurotrone/bin/aurotrone").path))
         let result = await ShellExecutor.runDetailed(
             command: ["/bin/zsh", "-ic", "aurotrone qr"], cwd: nil, env: environment, timeout: 5)
         #expect(result.success)
@@ -531,11 +531,11 @@ struct BundledRuntimeTests {
             homeDirectory: home,
             allowsPersistentIntegration: true,
             environment: ["SHELL": "/bin/zsh", "PATH": "/usr/bin:/bin"])
-        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".aurotrone/bin/o").path))
+        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".aurotrone/bin/aurotrone").path))
         #expect(try String(contentsOf: config, encoding: .utf8) == "{\"gateway\":{\"mode\":\"local\"}}")
         if name == "default" { return }
         let result = await ShellExecutor.runDetailed(
-            command: [home.appendingPathComponent(".aurotrone-new/bin/o").path, "qr"],
+            command: [home.appendingPathComponent(".aurotrone-new/bin/aurotrone").path, "qr"],
             cwd: nil,
             env: [:],
             timeout: 5)
@@ -563,9 +563,9 @@ struct BundledRuntimeTests {
             homeDirectory: home,
             allowsPersistentIntegration: true,
             environment: [:])
-        let command = state.appendingPathComponent("bin/o-mac")
+        let command = state.appendingPathComponent("bin/aurotrone-mac")
         try #require(FileManager.default.isExecutableFile(atPath: command.path))
-        let terminalCLI = state.appendingPathComponent("bin/o")
+        let terminalCLI = state.appendingPathComponent("bin/aurotrone")
         try FileManager.default.removeItem(at: terminalCLI)
 
         for name in ["Moved.app", "MovedAgain.app"] {
@@ -576,7 +576,7 @@ struct BundledRuntimeTests {
             BundledRuntime.refreshOwnedMacCLILink(
                 bundle: movedBundle, profile: profile, homeDirectory: home, allowsPersistentIntegration: true)
             #expect(try FileManager.default.destinationOfSymbolicLink(atPath: command.path) ==
-                movedBundle.bundleURL.appendingPathComponent("Contents/MacOS/o-mac").path)
+                movedBundle.bundleURL.appendingPathComponent("Contents/MacOS/aurotrone-mac").path)
             #expect(FileManager.default.isExecutableFile(atPath: command.path))
             #expect(!FileManager.default.fileExists(atPath: terminalCLI.path))
             #expect(!FileManager.default.fileExists(atPath: state.appendingPathComponent("runtime").path))
@@ -590,20 +590,20 @@ struct BundledRuntimeTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let home = root.appendingPathComponent("home")
         let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "operator-mac-cli"])
-        let command = profile.stateDirectoryURL(homeDirectory: home).appendingPathComponent("bin/o-mac")
+        let command = profile.stateDirectoryURL(homeDirectory: home).appendingPathComponent("bin/aurotrone-mac")
         let app = root.appendingPathComponent("Original.app")
         _ = try self.makeBundle(
             at: app, builtAt: "2026-08-27T00:00:00.000Z", buildID: "operator-build", command: "unused")
         let bundle = try #require(Bundle(url: app))
-        let originalTarget = bundle.bundleURL.appendingPathComponent("Contents/MacOS/o-mac").path
+        let originalTarget = bundle.bundleURL.appendingPathComponent("Contents/MacOS/aurotrone-mac").path
         try FileManager.default.createDirectory(
             at: command.deletingLastPathComponent(),
             withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(atPath: command.path, withDestinationPath: originalTarget)
         if mismatchedOwnership {
-            let metadata = Data("/different/app/o-mac".utf8)
+            let metadata = Data("/different/app/aurotrone-mac".utf8)
             let result = metadata.withUnsafeBytes {
-                setxattr(command.path, "ai.o.mac-cli-target", $0.baseAddress, metadata.count, 0, XATTR_NOFOLLOW)
+                setxattr(command.path, "ai.aurotrone.mac-cli-target", $0.baseAddress, metadata.count, 0, XATTR_NOFOLLOW)
             }
             try #require(result == 0)
         }
@@ -763,7 +763,7 @@ struct BundledRuntimeTests {
         #expect(cli(old.bun, old).matchesBundledRuntime(old))
         let entry = new.packageRoot.appendingPathComponent("dist/index.js").path
         #expect(BundledRuntime(serviceEntrypoint: entry)?.root.path == new.root.path)
-        #expect(BundledRuntime(serviceEntrypoint: "/operator/bin/o.mjs") == nil)
+        #expect(BundledRuntime(serviceEntrypoint: "/operator/bin/aurotrone.mjs") == nil)
     }
 
     @Test func `healthy collection retains a build a stable service Bun still runs`() async throws {

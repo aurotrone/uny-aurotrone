@@ -3,13 +3,13 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
 import type { PluginDiscoveryResult } from "./discovery.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 
 const applyPluginAutoEnableMock = vi.hoisted(() =>
-  vi.fn((params: { config?: OConfig }) => ({
+  vi.fn((params: { config?: AurotroneConfig }) => ({
     config: params.config,
     changes: [],
     autoEnabledReasons: {},
@@ -20,7 +20,7 @@ vi.mock("../config/plugin-auto-enable.js", () => ({
 }));
 // mock-isolation: keep activation input tests independent of bundled discovery.
 vi.mock("./bundled-compat.js", () => ({
-  withBundledPluginEnablementCompat: (params: { config?: OConfig }) => params.config,
+  withBundledPluginEnablementCompat: (params: { config?: AurotroneConfig }) => params.config,
 }));
 
 import {
@@ -28,8 +28,8 @@ import {
   withActivatedPluginIds,
 } from "./activation-context.js";
 
-const workspaceDir = "/tmp/o-activation-workspace";
-const configWithAllow = (...allow: string[]): OConfig => ({ plugins: { allow } });
+const workspaceDir = "/tmp/aurotrone-activation-workspace";
+const configWithAllow = (...allow: string[]): AurotroneConfig => ({ plugins: { allow } });
 const resolveActivation = (params: Partial<Parameters<typeof resolveInputs>[0]>) =>
   resolveInputs({
     applyAutoEnable: true,
@@ -41,7 +41,7 @@ afterEach(() => {
   applyPluginAutoEnableMock.mockClear();
 });
 
-it.each<[string[], NonNullable<OConfig["plugins"]>]>([
+it.each<[string[], NonNullable<AurotroneConfig["plugins"]>]>([
   [["owner"], { enabled: false, allow: ["owner"], entries: { owner: { enabled: false } } }],
   [
     ["openai", "blocked", "disabled"],

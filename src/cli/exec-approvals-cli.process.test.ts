@@ -7,7 +7,7 @@ import { getCliProcessTestTimeout, runCliProcessChild } from "./cli-process-chil
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function runApprovalsCliProcess(args: string[]) {
-  const root = tempDirs.make("o-approvals-process-");
+  const root = tempDirs.make("aurotrone-approvals-process-");
   const stateDir = path.join(root, "state");
   const configPath = path.join(stateDir, "aurotrone.json");
   const { mkdir } = await import("node:fs/promises");

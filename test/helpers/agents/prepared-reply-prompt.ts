@@ -7,14 +7,14 @@ import { prepareReplyConversation } from "../../../src/auto-reply/reply/prompt-s
 import { resolveRuntimePolicySessionKey } from "../../../src/auto-reply/reply/runtime-policy-session-key.js";
 import { createTypingController } from "../../../src/auto-reply/reply/typing.js";
 import type { TemplateContext } from "../../../src/auto-reply/templating.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 
 export async function preparePromptSnapshotReply(params: {
   ctx: TemplateContext;
   body: string;
   workspaceDir: string;
 }) {
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
   const { commandText, rawText } = finalizeInboundContextForSdk({ ...params.ctx });
   const sessionCtx = { ...params.ctx, commandText, rawText, agentText: params.body };
   const provider = "anthropic";

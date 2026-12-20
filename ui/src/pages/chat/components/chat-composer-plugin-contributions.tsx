@@ -31,7 +31,7 @@ export function ChatComposerPluginContributions(props: {
   };
   return (
     <Show when={application}>
-      <o-plugin-contributions
+      <aurotrone-plugin-contributions
         prop:kind={props.kind}
         prop:sessionKey={props.composer.sessionKey}
         prop:agentId={props.composer.currentAgentId}

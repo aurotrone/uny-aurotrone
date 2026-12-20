@@ -7,7 +7,7 @@ export const telegramBotInfoForTest = {
   id: 9_876_543_210,
   is_bot: true,
   first_name: "Aurotrone",
-  username: "o_bot",
+  username: "aurotrone_bot",
   can_join_groups: true,
   can_read_all_group_messages: false,
   can_manage_bots: false,
@@ -53,7 +53,7 @@ export function createChannelPostContext(params: {
       ...(params.mediaGroupId ? { media_group_id: params.mediaGroupId } : {}),
       ...(photoFileId ? { photo: photoRef(photoFileId) } : {}),
     },
-    me: { username: "o_bot" },
+    me: { username: "aurotrone_bot" },
     getFile: async () =>
       params.getFileResult ??
       (photoFileId ? fileRef(photoFileId, `photos/${photoFileId}.jpg`) : {}),
@@ -128,7 +128,7 @@ export function createTelegramPrivateMediaContext(params: {
         : { photo: photoRef(params.fileId) }),
       from: { id: 55, is_bot: false, first_name: "u" },
     },
-    me: { username: "o_bot" },
+    me: { username: "aurotrone_bot" },
     getFile: params.getFile ?? (async () => fileRef(params.fileId, `documents/${params.fileId}`)),
   };
 }
@@ -144,7 +144,7 @@ type RetryContextParams = {
 function middlewareContext(updateId: number | undefined, downloadable = false) {
   return {
     ...(updateId === undefined ? {} : { update: { update_id: updateId } }),
-    me: { username: "o_bot" },
+    me: { username: "aurotrone_bot" },
     getFile: async () => (downloadable ? { download: async () => new Uint8Array() } : {}),
   };
 }

@@ -21,7 +21,7 @@ const LONG_LANE_ORDER = [
   "update-first-hop-compat",
   "update-restart-auth",
   "plugin-update",
-  "acpx-o-tools-bridge",
+  "acpx-aurotrone-tools-bridge",
   "legacy-operator-state",
   "root-managed-vps-upgrade",
 ];
@@ -39,7 +39,7 @@ function splitTokens(raw) {
 function sanitizeLabel(value) {
   return (
     String(value)
-      .replace(/^o@/u, "")
+      .replace(/^aurotrone@/u, "")
       .replace(/[^A-Za-z0-9._-]+/g, "-")
       .replace(/^-+|-+$/g, "") || "targeted"
   );
@@ -89,11 +89,11 @@ export function planTargetedDockerLaneGroups({
   const hasExpandedSurvivorScenarios = splitTokens(upgradeSurvivorScenarios).length > 0;
   if (
     hasExpandedSurvivorScenarios &&
-    baselineSpecs.every((baseline) => parseReleaseVersion(baseline.replace(/^o@/u, "")))
+    baselineSpecs.every((baseline) => parseReleaseVersion(baseline.replace(/^aurotrone@/u, "")))
   ) {
     baselineSpecs.sort(
       (left, right) =>
-        compareReleaseVersions(right.replace(/^o@/u, ""), left.replace(/^o@/u, "")) ??
+        compareReleaseVersions(right.replace(/^aurotrone@/u, ""), left.replace(/^aurotrone@/u, "")) ??
         0,
     );
   }
@@ -109,7 +109,7 @@ export function planTargetedDockerLaneGroups({
     upgradeSurvivorBaselineScope === "legacy-operator-state" &&
     selectedLanes.some((lane) => BASELINE_SHARDED_LANES.has(lane))
   ) {
-    if (!predecessor || !/^o@\d{4}\.\d+\.\d+(?:-\d+)?$/u.test(predecessor)) {
+    if (!predecessor || !/^aurotrone@\d{4}\.\d+\.\d+(?:-\d+)?$/u.test(predecessor)) {
       throw new Error("Supported-line pairing requires an exact published predecessor.");
     }
     if (baselineSpecs.length === 0) {
@@ -257,7 +257,7 @@ export function planTargetedDockerLaneGroups({
             ? "update-first-hop-compat"
             : lane;
           const index =
-            family === "acpx-o-tools-bridge" && capacity !== 64
+            family === "acpx-aurotrone-tools-bridge" && capacity !== 64
               ? -1
               : LONG_LANE_ORDER.indexOf(family);
           return index < 0 ? LONG_LANE_ORDER.length : index;

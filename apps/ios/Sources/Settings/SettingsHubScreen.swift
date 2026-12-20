@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 import UIKit
 
@@ -12,7 +12,7 @@ struct SettingsHubScreen: View {
     @AppStorage("screen.preventSleep") private var preventSleep = true
     @State private var embedCompatibility = DashboardEmbedCompatibility()
     @Binding var navigationPath: [SettingsRoute]
-    var headerSidebarAction: OSidebarHeaderAction?
+    var headerSidebarAction: AurotroneSidebarHeaderAction?
     var onRouteChange: ((SettingsRoute?) -> Void)?
     var onClose: (() -> Void)?
     var onSelectPage: ((RootTabs.SidebarDestination) -> Void)?
@@ -53,7 +53,7 @@ struct SettingsHubScreen: View {
                 Toggle(isOn: self.$preventSleep) {
                     self.label("Keep screen awake", icon: "display")
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .accessibilityIdentifier("SettingsHub.KeepAwake")
                 self.link("Storage", icon: "internaldrive", route: .storage)
                     .accessibilityIdentifier("SettingsHub.Storage")
@@ -125,10 +125,10 @@ struct SettingsHubScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let headerSidebarAction {
-                OSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
+                AurotroneSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
             }
             if let onClose {
-                OSheetCloseItem(identifier: "SettingsHub.Close", action: onClose)
+                AurotroneSheetCloseItem(identifier: "SettingsHub.Close", action: onClose)
             }
         }
     }
@@ -262,9 +262,9 @@ struct SettingsHubScreen: View {
             get: { self.appearanceModel.preference },
             set: { self.appearanceModel.select($0) }))
         {
-            Text("System").font(OType.body).tag(AppAppearancePreference.system)
-            Text("Light").font(OType.body).tag(AppAppearancePreference.light)
-            Text("Dark").font(OType.body).tag(AppAppearancePreference.dark)
+            Text("System").font(AurotroneType.body).tag(AppAppearancePreference.system)
+            Text("Light").font(AurotroneType.body).tag(AppAppearancePreference.light)
+            Text("Dark").font(AurotroneType.body).tag(AppAppearancePreference.dark)
         } label: {
             self.label("Appearance", icon: "sun.max")
         }
@@ -349,7 +349,7 @@ struct SettingsHubScreen: View {
                 isOperatorConnected: self.appModel.isOperatorGatewayConnected,
                 hasOperatorAdminScope: self.appModel.hasOperatorAdminScope,
                 isDemoMode: self.appModel.isAppleReviewDemoModeEnabled,
-                isScreenshotMode: ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode")),
+                isScreenshotMode: ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode")),
                 let url = AuthenticatedControlUI.pageURL(
                     config: config,
                     path: DashboardRouteMap.settingsPath,
@@ -559,11 +559,11 @@ struct EmbeddedDashboardContent: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(
                 "The web app is unavailable with this Cloudflare session. Native chat and settings still work.")
-                .font(OType.body)
+                .font(AurotroneType.body)
             if let openGateway {
                 Button(action: openGateway) {
                     Text("Open Gateway settings")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
             }
         }
@@ -580,32 +580,32 @@ struct EmbeddedDashboardContent: View {
                     "This page requires a Gateway web app that supports native app sign-in. " +
                         "If it can’t connect, update the Gateway. " +
                         "Native chat and settings remain available.")
-                    .font(OType.footnote)
+                    .font(AurotroneType.footnote)
                     .accessibilityIdentifier("SettingsHub.NativeSignInGuidance")
                 if let openGateway {
                     Button(action: openGateway) {
                         Text("Open Gateway settings")
-                            .font(OType.subheadSemiBold)
+                            .font(AurotroneType.subheadSemiBold)
                     }
                     .accessibilityIdentifier("SettingsHub.NativeSignInGuidance.OpenGateway")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(OBrand.warn.opacity(0.12))
+            .background(AurotroneBrand.warn.opacity(0.12))
         }
     }
 
     private func loadErrorView(_ error: DashboardEmbedCompatibility.LoadError) -> some View {
         VStack(spacing: 12) {
             Text("Web app unavailable")
-                .font(OType.subheadSemiBold)
+                .font(AurotroneType.subheadSemiBold)
             if case let .http(statusCode) = error {
                 Text(String(
                     format: String(localized: "The Gateway returned HTTP %ld (%@)."),
                     statusCode,
                     HTTPURLResponse.localizedString(forStatusCode: statusCode).capitalized))
-                    .font(OType.caption)
+                    .font(AurotroneType.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -613,14 +613,14 @@ struct EmbeddedDashboardContent: View {
                 self.embedCompatibility?.reload()
             } label: {
                 Text("Try again")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
             }
-            .AurotroneProminentButton()
+            .openAuroProminentButton()
             .accessibilityIdentifier("SettingsHub.DashboardReload")
             if let openGateway {
                 Button(action: openGateway) {
                     Text("Open Gateway settings")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
             }
         }
@@ -633,17 +633,17 @@ struct EmbeddedDashboardContent: View {
         if let openGateway, self.embedCompatibility?.needsGatewayUpgrade == true {
             VStack(alignment: .leading, spacing: 8) {
                 Text("This Gateway’s web app is older than this app. Update the Gateway to manage settings here.")
-                    .font(OType.footnote)
+                    .font(AurotroneType.footnote)
                     .accessibilityIdentifier("SettingsHub.GatewayUpgradeWarning")
                 Button(action: openGateway) {
                     Text("Open Gateway settings")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
                 .accessibilityIdentifier("SettingsHub.UpgradeGateway")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(OBrand.warn.opacity(0.12))
+            .background(AurotroneBrand.warn.opacity(0.12))
         }
     }
 }
@@ -668,7 +668,7 @@ private struct NativeStorageSettingsScreen: View {
                     Text(failure).font(SettingsType.label).foregroundStyle(SettingsInk.secondary)
                     if self.bytes == nil {
                         Button { Task { await self.update() } } label: {
-                            Text("Try again").font(OType.body)
+                            Text("Try again").font(AurotroneType.body)
                         }
                     }
                 }
@@ -683,14 +683,14 @@ private struct NativeStorageSettingsScreen: View {
         .accessibilityIdentifier("Storage.Native")
         .task { await self.update() }
         .alert("Clear media cache?", isPresented: self.$confirmsClear) {
-            Button(role: .cancel) {} label: { Text("Cancel").font(OType.body) }
+            Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.body) }
             Button(role: .destructive) { Task { await self.update(clearing: true) } } label: {
-                Text("Clear").font(OType.body)
+                Text("Clear").font(AurotroneType.body)
             }
         } message: {
             (self.removedFromDevice + Text(verbatim: " ")
                 + Text("Conversations, drafts, and messages waiting to send are kept."))
-                .font(OType.body)
+                .font(AurotroneType.body)
         }
     }
 
@@ -757,7 +757,7 @@ struct SettingsAccount: Equatable {
         let isConnected: Bool
     }
 
-    typealias Profile = OCachedSettingsProfile
+    typealias Profile = AurotroneCachedSettingsProfile
 
     /// What one `users.self` read gave.
     enum Answer: Equatable {
@@ -889,7 +889,7 @@ private struct SettingsAccountHeader: View {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
                     Text(verbatim: AgentIdentityPresentation.initialsBadge(for: profile.name))
-                        .font(OType.avatar(size: 24))
+                        .font(AurotroneType.avatar(size: 24))
                         .foregroundStyle(.white)
                 }
             }
@@ -899,7 +899,7 @@ private struct SettingsAccountHeader: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: profile.name)
-                    .font(OType.title3SemiBold)
+                    .font(AurotroneType.title3SemiBold)
                     .foregroundStyle(.primary)
                 if let detail = profile.detail {
                     Text(verbatim: detail)
@@ -919,7 +919,7 @@ private struct SettingsAccountHeader: View {
                 .frame(width: self.avatarSize, height: self.avatarSize)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: " ")
-                    .font(OType.title3SemiBold)
+                    .font(AurotroneType.title3SemiBold)
                     .frame(width: self.placeholderWidth, alignment: .leading)
                     .background(Capsule().fill(Self.skeleton).padding(.vertical, 6))
                 if self.reservesDetail {

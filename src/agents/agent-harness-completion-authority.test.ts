@@ -45,9 +45,9 @@ import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as profileReader from "../state/user-profile-list.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   createTestAdmittedRunContext,
   createTestOperatorAuthority,
@@ -70,7 +70,7 @@ function gateway(sessionKey = requesterSessionKey) {
   const scope = makeScope({ requesterSessionKey: sessionKey, gatewayContextResolver: resolver });
   return { context, resolver, scope };
 }
-function requester(state: OTestState) {
+function requester(state: AurotroneTestState) {
   const target = {
     agentId: "main",
     sessionKey: requesterSessionKey,
@@ -154,7 +154,7 @@ it.each(["current", "missing-requester", "requester-closed", "connection-closed"
 it.each(["current", "requester-replaced", "preparation-failed"] as const)(
   "settles retained root work when pending custody preparation is %s",
   (outcome) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { capture } = operatorFixture("preparing-completion-owner");
       const replaceRequester = requester(state);
       await replaceRequester("original");
@@ -213,7 +213,7 @@ it.each(["current", "requester-replaced", "preparation-failed"] as const)(
 it.each(["release", "revoke", "gateway-close"] as const)(
   "retains the admitted operator ceiling with %s",
   (ending) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { context, resolver, client, scope, capture } = operatorFixture("completion-owner");
       const revoked = new AbortController();
       const source = (await prepareGatewayOperatorRunAuthority({
@@ -276,7 +276,7 @@ it.each(["release", "revoke", "gateway-close"] as const)(
 it.each(["retired-draining", "released", "requester-replaced", "uncaptured"] as const)(
   "delivers an owned child result when its spawning caller is %s",
   (callerState) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const childSessionKey = "native:child";
       const announceId = "native:parent:child:succeeded";
@@ -359,7 +359,7 @@ it.each(["retired-draining", "released", "requester-replaced", "uncaptured"] as 
 );
 
 it("continues the Goal parked behind an acknowledged native result", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = requesterSessionKey;
     const sessionId = "parent-session";
     const storePath = path.join(state.sessionsDir(), "sessions.json");

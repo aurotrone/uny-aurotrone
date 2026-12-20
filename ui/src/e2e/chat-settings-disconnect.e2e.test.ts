@@ -32,7 +32,7 @@ suite.define(() => {
               return;
             }
             window.removeEventListener("click", interrupt);
-            (window as MockGatewayWindow).oControlUiE2eGateway!.setOnline(false);
+            (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.setOnline(false);
           };
           window.addEventListener("click", interrupt);
         });

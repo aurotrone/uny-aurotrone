@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import { defineControlUiPlugin } from "o/plugin-sdk/control-ui";
+import { defineControlUiPlugin } from "aurotrone/plugin-sdk/control-ui";
 import { createResearchClient } from "./client.js";
 import { ResearchPane } from "./pane.js";
 import "./styles.css";

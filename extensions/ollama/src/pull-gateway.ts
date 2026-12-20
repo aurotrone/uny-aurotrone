@@ -1,6 +1,6 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { findNormalizedProviderKey } from "o/plugin-sdk/provider-model-metadata";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { findNormalizedProviderKey } from "aurotrone/plugin-sdk/provider-model-metadata";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 import { readProviderBaseUrl } from "./provider-base-url.js";
 import { resolveOllamaApiBase } from "./provider-models.js";
@@ -31,7 +31,7 @@ function invalid(message: string) {
   return { code: "INVALID_REQUEST", message } as const;
 }
 
-export function registerOllamaPullGatewayMethods(api: OPluginApi) {
+export function registerOllamaPullGatewayMethods(api: AurotronePluginApi) {
   const active = new Map<string, { controller: AbortController; connId: string | undefined }>();
 
   api.registerGatewayMethod(

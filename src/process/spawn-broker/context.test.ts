@@ -20,7 +20,7 @@ it
   "keeps Gateway child spawning in-process after %s admission",
   async (failure) => {
     const lowMemory = failure === "low-memory" || failure === "small-host";
-    const directory = tempDirs.make("o-broker-startup-fallback-");
+    const directory = tempDirs.make("aurotrone-broker-startup-fallback-");
     const marker = path.join(directory, "attempts");
     const preload = path.join(directory, "exit-before-ready.mjs");
     await writeFile(
@@ -36,7 +36,7 @@ it
     const serverUrl = resolveRuntimeWorkerUrl(spawnBrokerContextEntrypoints.server);
     const execUrl = resolveRuntimeWorkerUrl(spawnBrokerContextEntrypoints.exec).href;
     const contextUrl = resolveRuntimeWorkerUrl(spawnBrokerContextEntrypoints.context).href;
-    const stateKey = "o.spawn-broker-startup-test";
+    const stateKey = "aurotrone.spawn-broker-startup-test";
     const coreSource = `
       import {runExec} from ${JSON.stringify(execUrl)};
       import {getSpawnBroker} from ${JSON.stringify(contextUrl)};

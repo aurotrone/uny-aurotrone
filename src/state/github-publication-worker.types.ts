@@ -6,7 +6,7 @@ import type { WorkerSessionTurnClaim } from "../gateway/worker-environments/plac
 import type { GitHubPublicationRow } from "./github-publication-read.types.js";
 import type { GitHubPublicationAuthorityReceipt } from "./github-publication-receipts.js";
 import type { GitHubPublicationRequesterSnapshot } from "./github-publication-requester.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export type SharedGitHubPublicationInsert = {
   request: {

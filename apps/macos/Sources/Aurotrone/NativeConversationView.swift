@@ -1,29 +1,29 @@
 import AppKit
 import Observation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 import WebKit
 
 @MainActor
 @Observable
 final class NativeConversationController {
-    let owner: OWebConversation
-    private let viewModel: OChatViewModel
-    private var initialDraft: OWebConversation.InitialDraft?
-    private var loadedDraft: OWebConversation.InitialDraft?
+    let owner: AurotroneWebConversation
+    private let viewModel: AurotroneChatViewModel
+    private var initialDraft: AurotroneWebConversation.InitialDraft?
+    private var loadedDraft: AurotroneWebConversation.InitialDraft?
     private var loadedContext: NativeConversationContext?
     private var unboundInitialDraft: (sessionKey: String, text: String)?
     private let target: DashboardGatewayTarget
     private let connection: GatewayConnection
     private var ownershipID = UUID()
-    private var ownedScopes: Set<OChatSendOwnership.Scope> = []
+    private var ownedScopes: Set<AurotroneChatSendOwnership.Scope> = []
     @ObservationIgnored private var navigating = false
-    @ObservationIgnored private let webRoutes = OWebConversation.RouteReconciliation()
+    @ObservationIgnored private let webRoutes = AurotroneWebConversation.RouteReconciliation()
     private var isClosed = false
     private var didFallBack = false
     private var isRetiringDocument = false
-    private let outbox: (any OChatCommandOutbox)?
+    private let outbox: (any AurotroneChatCommandOutbox)?
     private(set) var bridge: NativeConversationBridge?
     private(set) var error: String?
     private var startTask: Task<Void, Never>?
@@ -35,11 +35,11 @@ final class NativeConversationController {
     private var active = false
 
     init(
-        owner: OWebConversation,
-        viewModel: OChatViewModel,
+        owner: AurotroneWebConversation,
+        viewModel: AurotroneChatViewModel,
         target: DashboardGatewayTarget,
         connection: GatewayConnection,
-        outbox: (any OChatCommandOutbox)?)
+        outbox: (any AurotroneChatCommandOutbox)?)
     {
         self.owner = owner
         self.viewModel = viewModel
@@ -239,7 +239,7 @@ final class NativeConversationController {
 
     private func navigate(
         _ context: NativeConversationContext,
-        source: OWebConversation.NavigationSource,
+        source: AurotroneWebConversation.NavigationSource,
         openSessionActions: Bool = false)
     {
         guard !self.isClosed, !self.didFallBack else { return }
@@ -286,7 +286,7 @@ final class NativeConversationController {
     private func reconcileWebRoute(
         _ bridge: NativeConversationBridge,
         documentID: String,
-        generation: UInt64) async -> OWebConversation.RouteReconciliation.Outcome
+        generation: UInt64) async -> AurotroneWebConversation.RouteReconciliation.Outcome
     {
         let isCurrent = {
             !self.isClosed && self.owner.ownsConversation && self.bridge === bridge &&
@@ -309,7 +309,7 @@ final class NativeConversationController {
             })
     }
 
-    private func finishWebReconciliation(_ outcome: OWebConversation.RouteReconciliation.Outcome) {
+    private func finishWebReconciliation(_ outcome: AurotroneWebConversation.RouteReconciliation.Outcome) {
         self.navigating = false
         if case let .unavailable(context) = outcome {
             self.viewModel.acceptWebRoute(context)
@@ -319,7 +319,7 @@ final class NativeConversationController {
 
     private func transition(
         to context: NativeConversationContext,
-        source: OWebConversation.NavigationSource,
+        source: AurotroneWebConversation.NavigationSource,
         generation: UInt64,
         openSessionActions: Bool) async
     {
@@ -431,7 +431,7 @@ final class NativeConversationController {
         // Each awaiting attempt owns its own claim. A stale completion must not
         // release another attempt's claim for the same conversation.
         let reservation = UUID()
-        let accepted: Bool = if let store = self.outbox as? OChatSQLiteTranscriptCache {
+        let accepted: Bool = if let store = self.outbox as? AurotroneChatSQLiteTranscriptCache {
             await store.reserveWebConversation(
                 scope: scope,
                 owner: reservation,

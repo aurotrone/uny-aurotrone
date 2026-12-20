@@ -12,7 +12,7 @@ vi.mock("../../process/exec.js", async (importOriginal) => ({
 }));
 
 const COMMIT = "a".repeat(40);
-const ORIGIN = "https://example.invalid/o.git";
+const ORIGIN = "https://example.invalid/aurotrone.git";
 const SEED_KEY = "f768fa4834ce38c2cc9d0050df323298de898870b2cf372c95da0a7965dad806";
 const MANIFEST_REF = `sha256:${"c".repeat(64)}`;
 const REMOTE_WORKSPACE = "/node/workspace";
@@ -63,7 +63,7 @@ function fixture(exec = vi.fn<WorkspaceExec>(originStdout)) {
   };
 }
 const seedStoreCommand = {
-  argv: ["o-internal-workspace-seed"],
+  argv: ["aurotrone-internal-workspace-seed"],
   seed: { action: "store", key: SEED_KEY, maxAgeMs: 6 * 60 * 60 * 1000 },
   timeoutMs: 180_000,
   transportRetry: "never",
@@ -171,7 +171,7 @@ describe("node worker workspace origin fallback", () => {
       const { sync } = fixture(exec);
       await expect(sync()).resolves.toEqual(synced(failure === "none"));
       expect(exec.mock.calls[0]?.[0]).toEqual({
-        argv: ["o-internal-workspace-seed"],
+        argv: ["aurotrone-internal-workspace-seed"],
         seed: { action: "apply", key: SEED_KEY },
         timeoutMs: 60_000,
         transportRetry: "never",

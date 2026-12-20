@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/routing";
-import { captureEnv } from "o/plugin-sdk/test-env";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
+import { captureEnv } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 
 it("resolves active-profile directories after import and preserves the legacy string export", async () => {
   const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_OAUTH_DIR"]);
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-wa-profile-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-wa-profile-"));
   try {
     delete process.env.AUROTRONE_STATE_DIR;
     delete process.env.AUROTRONE_OAUTH_DIR;

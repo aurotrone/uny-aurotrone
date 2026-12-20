@@ -67,7 +67,7 @@ suite.define(() => {
                 __AUROTRONE_NATIVE_DEVICE_SETTINGS__: settings,
                 chromeExtensionMessages: messages,
                 chromeExtensionEnabledProfiles: 1,
-                webkit: { messageHandlers: { oDeviceSettings: { postMessage } } },
+                webkit: { messageHandlers: { aurotroneDeviceSettings: { postMessage } } },
               });
             },
             { settings: snapshot, result: setupResult, version: appVersion },

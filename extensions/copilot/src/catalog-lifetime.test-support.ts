@@ -5,7 +5,7 @@ import {
   type CopilotClientOptions,
   RuntimeConnection,
 } from "@microsoft/copilot-sdk";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 
 type Request = { id: number; method: string; params: Record<string, unknown> };

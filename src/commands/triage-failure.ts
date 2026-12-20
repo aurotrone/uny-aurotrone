@@ -1,4 +1,4 @@
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { runUpdateFailureTriage } from "../infra/update-triage.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { TriageFailureContext } from "./triage-prompt.js";
@@ -16,7 +16,7 @@ export async function triageAfterFailure(
     },
     failure: { error: `${failure.phase}: ${failure.error}` },
     target: { root: failure.installationRoot, env: { ...process.env } },
-    resolveRoot: async () => (await resolveOPackageRoot({ argv1: process.argv[1] })) ?? "",
+    resolveRoot: async () => (await resolveAurotronePackageRoot({ argv1: process.argv[1] })) ?? "",
     signal,
   });
 }

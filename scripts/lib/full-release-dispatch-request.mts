@@ -27,11 +27,11 @@ import { readBoundedRegularFile } from "./actions-artifact-archive.mjs";
 import { isRecord as isJsonRecord } from "./record-shared.mjs";
 import { sleep } from "./sleep.mjs";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const TRUSTED_WORKFLOW_PATH = ".github/workflows/full-release-validation.yml";
-const ADMISSION_WORKFLOW = "o-release-prepare.yml";
-export const REQUEST_KIND = "o.full-release-dispatch/v1";
-export const CANDIDATE_REQUEST_KIND = "o.full-release-dispatch/v2";
+const ADMISSION_WORKFLOW = "aurotrone-release-prepare.yml";
+export const REQUEST_KIND = "aurotrone.full-release-dispatch/v1";
+export const CANDIDATE_REQUEST_KIND = "aurotrone.full-release-dispatch/v2";
 export const MAX_REQUEST_BYTES = 128 * 1024;
 const TRUSTED_WORKFLOW_TAG_PATTERN = /^release-publish\/([a-f0-9]{12})-[1-9][0-9]*$/u;
 const SHA_PATTERN = /^[a-f0-9]{40}$/u;
@@ -569,7 +569,7 @@ export async function qualifyAdmission(
       record = { ...record, admission };
       retain(record);
     }
-    const directory = mkdtempSync(join(tmpdir(), "o-qualification-request-"));
+    const directory = mkdtempSync(join(tmpdir(), "aurotrone-qualification-request-"));
     const path = join(directory, "dispatch.json");
     try {
       const inputs = {

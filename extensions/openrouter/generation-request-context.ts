@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import { OPENROUTER_BASE_URL } from "./provider-catalog.js";
 
 type OpenRouterAuthStore = Parameters<typeof resolveApiKeyForProvider>[0]["store"];
 
 export async function resolveOpenRouterGenerationRequestContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
   authStore?: OpenRouterAuthStore;
   capability: "audio" | "image" | "video";

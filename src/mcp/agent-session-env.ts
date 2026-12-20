@@ -5,13 +5,13 @@ export const AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY_ENV = "AUROTRONE_TOOLS_MCP_AG
 export function resolveToolsMcpAgentId(
   argv: readonly string[] = process.argv.slice(2),
 ): string | undefined {
-  const index = argv.indexOf("--o-agent-id");
+  const index = argv.indexOf("--aurotrone-agent-id");
   if (index < 0) {
     return undefined;
   }
   const value = argv[index + 1]?.trim();
-  if (!value || value.startsWith("--") || argv.includes("--o-agent-id", index + 1)) {
-    throw new Error("--o-agent-id requires one Aurotrone agent owner");
+  if (!value || value.startsWith("--") || argv.includes("--aurotrone-agent-id", index + 1)) {
+    throw new Error("--aurotrone-agent-id requires one Aurotrone agent owner");
   }
   return normalizeAgentId(value);
 }

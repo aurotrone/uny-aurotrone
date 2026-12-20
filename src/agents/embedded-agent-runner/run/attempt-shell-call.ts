@@ -7,7 +7,7 @@ import {
   isCurrentSessionControllerOperation,
 } from "../../../sessions/session-controller.identity.js";
 import { isIncognitoSessionKey } from "../../../shared/incognito-session-key.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../../../state/o-agent-db.paths.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../../../state/aurotrone-agent-db.paths.js";
 import {
   isDeliverableMessageChannel,
   normalizeMessageChannel,

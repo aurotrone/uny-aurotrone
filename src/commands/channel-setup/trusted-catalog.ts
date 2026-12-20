@@ -6,7 +6,7 @@ import {
   type ChannelPluginCatalogEntry,
 } from "../../channels/plugins/catalog.js";
 import { applyPluginAutoEnable } from "../../config/plugin-auto-enable.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   normalizePluginsConfig,
   resolveEffectivePluginActivationState,
@@ -21,7 +21,7 @@ import { listPluginContributionIds } from "../../plugins/plugin-registry.js";
 import type { ChannelChoice } from "../onboard-types.js";
 
 export function listManifestInstalledChannelIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   index?: InstalledPluginIndex;
@@ -48,7 +48,7 @@ type TrustedChannelCatalogOptions = Pick<
   NonNullable<Parameters<typeof getChannelPluginCatalogEntry>[1]>,
   "workspaceDir" | "env" | "discovery" | "installRecords"
 > & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 };
 
 const LOCAL_CHANNEL_PLUGIN_ORIGINS = ["workspace", "config", "global"] as const;
@@ -69,14 +69,14 @@ function isLocalChannelPluginOrigin(
   return origin !== undefined && LOCAL_CHANNEL_PLUGIN_ORIGIN_SET.has(origin);
 }
 
-function resolveTrustedCatalogExtraPaths(cfg: OConfig): string[] | undefined {
+function resolveTrustedCatalogExtraPaths(cfg: AurotroneConfig): string[] | undefined {
   const extraPaths = normalizePluginsConfig(cfg.plugins).loadPaths;
   return extraPaths.length > 0 ? extraPaths : undefined;
 }
 
 function isTrustedLocalChannelCatalogEntry(
   entry: ChannelPluginCatalogEntry | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): boolean {
   if (!isLocalChannelPluginOrigin(entry?.origin)) {

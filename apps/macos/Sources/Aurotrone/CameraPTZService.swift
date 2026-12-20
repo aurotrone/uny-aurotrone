@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 struct CameraPTZAxisStatus: Encodable, Equatable, Sendable {
     let current: Double
@@ -24,11 +24,11 @@ struct CameraPTZStatusResponse: Encodable, Equatable, Sendable {
     let canHome: Bool
 }
 
-typealias CameraPTZState = OCameraPTZAxisValues
+typealias CameraPTZState = AurotroneCameraPTZAxisValues
 
 struct CameraPTZControlResponse: Encodable, Equatable, Sendable {
     let deviceId: String
-    let operation: OCameraPTZOperation
+    let operation: AurotroneCameraPTZOperation
     let state: CameraPTZState
     let adjusted: [String]
 }
@@ -67,7 +67,7 @@ enum CameraPTZError: LocalizedError, Equatable {
 
 protocol CameraPTZServicing: Sendable {
     func status(deviceId: String) async throws -> CameraPTZStatusResponse
-    func control(_ params: OCameraPTZControlParams) async throws -> CameraPTZControlResponse
+    func control(_ params: AurotroneCameraPTZControlParams) async throws -> CameraPTZControlResponse
 }
 
 struct CameraPTZRawRange: Equatable, Sendable {
@@ -161,7 +161,7 @@ actor CameraPTZService: CameraPTZServicing {
         }
     }
 
-    func control(_ params: OCameraPTZControlParams) throws -> CameraPTZControlResponse {
+    func control(_ params: AurotroneCameraPTZControlParams) throws -> CameraPTZControlResponse {
         let deviceId = try self.resolveDeviceId(params.deviceId)
         let axes = try Self.validateControl(params)
         return try self.backend.withCaptureSession(deviceId: deviceId) {
@@ -219,14 +219,14 @@ actor CameraPTZService: CameraPTZServicing {
     }
 
     private static func validateControl(
-        _ params: OCameraPTZControlParams) throws -> OCameraPTZAxisValues
+        _ params: AurotroneCameraPTZControlParams) throws -> AurotroneCameraPTZAxisValues
     {
         switch params.operation {
         case .home:
             guard params.target == nil, params.delta == nil else {
                 throw CameraPTZError.invalidRequest("home does not accept target or delta")
             }
-            return OCameraPTZAxisValues()
+            return AurotroneCameraPTZAxisValues()
         case .set:
             guard let target = params.target, params.delta == nil else {
                 throw CameraPTZError.invalidRequest("set requires target and does not accept delta")
@@ -242,7 +242,7 @@ actor CameraPTZService: CameraPTZServicing {
         }
     }
 
-    private static func validateAxes(_ axes: OCameraPTZAxisValues) throws {
+    private static func validateAxes(_ axes: AurotroneCameraPTZAxisValues) throws {
         let values = [axes.panDegrees, axes.tiltDegrees, axes.zoomPercent].compactMap(\.self)
         guard !values.isEmpty else {
             throw CameraPTZError.invalidRequest("set and move require at least one axis")
@@ -254,8 +254,8 @@ actor CameraPTZService: CameraPTZServicing {
 
     private static func planMotion(
         status: CameraPTZRawStatus,
-        operation: OCameraPTZOperation,
-        axes: OCameraPTZAxisValues) throws -> WritePlan
+        operation: AurotroneCameraPTZOperation,
+        axes: AurotroneCameraPTZAxisValues) throws -> WritePlan
     {
         // Relative hardware flags are unreliable across UVC cameras. Match the
         // proven adapter behavior by reading current state and writing absolute values.
@@ -319,7 +319,7 @@ actor CameraPTZService: CameraPTZServicing {
         plan: WritePlan,
         controller: any CameraPTZControlling,
         deviceId: String,
-        operation: OCameraPTZOperation) throws -> CameraPTZControlResponse
+        operation: AurotroneCameraPTZOperation) throws -> CameraPTZControlResponse
     {
         // Cancellation owns admission only. Once the first physical write starts,
         // finish the preflighted sequence while route teardown awaits this task.

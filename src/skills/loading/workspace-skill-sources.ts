@@ -2,7 +2,7 @@ import path from "node:path";
 import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
 import { tryResolveAmbientOwnerAgentId } from "../../agents/agent-scope-config.js";
 import { isDefaultStateDir, resolveStateDir } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -72,7 +72,7 @@ export function splitSkillSourcePlan(
 }
 
 export function resolveCustodianSkillAgentId(
-  config?: OConfig,
+  config?: AurotroneConfig,
   agentId?: string,
   workspaceOnly = false,
 ) {
@@ -83,7 +83,7 @@ export function resolveCustodianSkillAgentId(
 }
 
 export type WorkspaceSkillSourcePlanOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   workspaceOnly?: boolean;
   managedSkillsDir?: string;
@@ -130,7 +130,7 @@ export function resolveWorkspaceSkillSourcePlan(
     roots.push(
       ...normalizeTrimmedStringList(opts?.config?.skills?.load?.extraDirs ?? []).map((dir) => ({
         dir: resolveUserPath(dir),
-        source: "o-extra",
+        source: "aurotrone-extra",
         tier: "extra" as const,
       })),
     );
@@ -142,14 +142,14 @@ export function resolveWorkspaceSkillSourcePlan(
         order -= 1;
       }
       previousContainer = container;
-      roots.push({ ...root, source: "o-extra", tier: "extra", order });
+      roots.push({ ...root, source: "aurotrone-extra", tier: "extra", order });
     }
     if (bundledSkillsDir) {
-      roots.push({ dir: bundledSkillsDir, source: "o-bundled", tier: "bundled" });
+      roots.push({ dir: bundledSkillsDir, source: "aurotrone-bundled", tier: "bundled" });
       if (resolveCustodianSkillAgentId(opts?.config, opts?.agentId)) {
         roots.push({
           dir: path.join(path.dirname(bundledSkillsDir), "custodian-skills"),
-          source: "o-custodian",
+          source: "aurotrone-custodian",
           tier: "bundled",
         });
       }
@@ -159,7 +159,7 @@ export function resolveWorkspaceSkillSourcePlan(
       for (const { dirName, pluginId, otherOwnerDirNames } of agentSkillsDirs) {
         roots.push({
           dir: resolveAgentSkillsRoot({ ...agentParams, dirName }),
-          source: "o-workshop",
+          source: "aurotrone-workshop",
           tier: "workshop",
           pluginId,
           ...(otherOwnerDirNames?.length
@@ -172,7 +172,7 @@ export function resolveWorkspaceSkillSourcePlan(
         });
       }
     }
-    roots.push({ dir: managedSkillsDir, source: "o-managed", tier: "managed" });
+    roots.push({ dir: managedSkillsDir, source: "aurotrone-managed", tier: "managed" });
     if (isDefaultStateDir()) {
       roots.push({
         dir: path.resolve(userHomeDir ?? ".", ".agents", "skills"),

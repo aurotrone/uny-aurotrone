@@ -1,13 +1,13 @@
 import type { CachePointBlock } from "@aws-sdk/client-bedrock-runtime";
-import { resolveClaudeModelIdentity } from "o/plugin-sdk/claude-model-runtime";
+import { resolveClaudeModelIdentity } from "aurotrone/plugin-sdk/claude-model-runtime";
 import type {
   CacheRetention,
   Model,
   ModelThinkingLevel,
   StreamOptions,
   ThinkingBudgets,
-} from "o/plugin-sdk/llm";
-import type { ProviderModelProfileClassesContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/llm";
+import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { AMAZON_BEDROCK_CLAUDE_CACHE_RETENTION } from "./model-profiles/claude.generated.js";
 import { matchesAmazonErgoProfile } from "./thinking-policy.js";
 

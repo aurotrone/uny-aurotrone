@@ -49,7 +49,7 @@ describe("Projects upgrade Doctor evidence", () => {
     { sqliteFamily: { main: "changed", "-wal": "wal" } },
     { sqliteFamily: { main: "database" } },
     { configHash: "rewritten" },
-    { retainedSnapshots: ["/fixture/cache/o-sqlite-readonly-retained"] },
+    { retainedSnapshots: ["/fixture/cache/aurotrone-sqlite-readonly-retained"] },
   ])("rejects Doctor mutation or incomplete snapshot disposal %#", (change) => {
     expect(() =>
       assertProjectsDoctorResult(clean, inventory, { ...inventory, ...change }),

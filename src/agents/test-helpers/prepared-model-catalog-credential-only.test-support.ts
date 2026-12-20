@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { threadId } from "node:worker_threads";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { saveAuthProfileStore } from "../auth-profiles/store-runtime.js";
 
 export const CREDENTIAL_ONLY_PROVIDER_ID = "worker-catalog-credential-only";
@@ -10,8 +10,8 @@ const CREDENTIAL_ONLY_TOKEN = "credential-only-token-not-real";
 export function addCredentialOnlyProviderFixture(fixture: {
   root: string;
   agentDir: string;
-  config: OConfig;
-}): OConfig {
+  config: AurotroneConfig;
+}): AurotroneConfig {
   const pluginDir = path.join(fixture.root, "credential-only-plugin");
   fs.mkdirSync(pluginDir, { recursive: true });
   const pluginFile = path.join(pluginDir, "index.cjs");
@@ -48,7 +48,7 @@ module.exports = {
     "utf8",
   );
   fs.writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: CREDENTIAL_ONLY_PROVIDER_ID,
       providers: [CREDENTIAL_ONLY_PROVIDER_ID],

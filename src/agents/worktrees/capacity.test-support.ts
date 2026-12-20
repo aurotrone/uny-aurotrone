@@ -2,11 +2,11 @@ import type { StatsFs } from "node:fs";
 import { vi } from "vitest";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { releaseOStateLeaseInTransaction } from "../../state/o-state-lease-store.js";
-import { withOStateLeasesWorkerAdmission } from "../../state/o-state-lease-worker-owner.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { releaseAurotroneStateLeaseInTransaction } from "../../state/aurotrone-state-lease-store.js";
+import { withAurotroneStateLeasesWorkerAdmission } from "../../state/aurotrone-state-lease-worker-owner.js";
 import { WORKTREE_CAPACITY_RESERVATION_SCOPE } from "./capacity-contract.js";
 import * as transport from "./capacity-store.js";
 import { reserveWorktreeCapacityInWorker } from "./capacity.worker.js";
@@ -26,7 +26,7 @@ export function createWorktreeCapacityStatfs(stats: StatsFs, availableBytes: num
 
 export function useInProcessWorktreeCapacityTransport() {
   vi.spyOn(transport, "reserveWorktreeCapacity").mockImplementation(async (params) =>
-    withOStateLeasesWorkerAdmission(
+    withAurotroneStateLeasesWorkerAdmission(
       params.leaseSet.leases,
       params.leaseSet.context,
       async (authority) => {
@@ -35,7 +35,7 @@ export function useInProcessWorktreeCapacityTransport() {
           path: params.leaseSet.context.admission.databasePath,
           env: params.leaseSet.context.environment,
         };
-        const database = openOStateDatabase(options);
+        const database = openAurotroneStateDatabase(options);
         const admission = vi
           .spyOn(workerAdmission, "requestSqliteWorkerOperationAdmission")
           .mockImplementation(() => {
@@ -55,10 +55,10 @@ export function useInProcessWorktreeCapacityTransport() {
     ),
   );
   vi.spyOn(transport, "releaseWorktreeCapacity").mockImplementation(async (params) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         params.assertCurrent();
-        releaseOStateLeaseInTransaction(db, {
+        releaseAurotroneStateLeaseInTransaction(db, {
           scope: WORKTREE_CAPACITY_RESERVATION_SCOPE,
           key: params.key,
           owner: params.key,

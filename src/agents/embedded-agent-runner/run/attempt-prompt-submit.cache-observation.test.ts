@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {

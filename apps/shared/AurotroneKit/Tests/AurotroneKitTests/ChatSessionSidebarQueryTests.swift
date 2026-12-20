@@ -1,31 +1,31 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-actor SidebarQueryTransport: OChatSidebarTransport {
+actor SidebarQueryTransport: AurotroneChatSidebarTransport {
     func loadSidebarAgentAvatar(_: String) async -> Data? {
         nil
     }
 
     struct Pending: Sendable {
-        let request: OChatGatewayRequest
+        let request: AurotroneChatGatewayRequest
         let reply: CheckedContinuation<Data, any Error>
     }
 
     private var pending: [String: [Pending]] = [:]
     private var waiting: [String: CheckedContinuation<Pending, Never>] = [:]
     private var automaticReply: Data?
-    private var responder: (@Sendable (OChatGatewayRequest) throws -> Data)?
+    private var responder: (@Sendable (AurotroneChatGatewayRequest) throws -> Data)?
     private var queuedReplies: [Data] = []
-    private(set) var requests: [OChatGatewayRequest] = []
+    private(set) var requests: [AurotroneChatGatewayRequest] = []
 
-    func acquireSidebarRequest() async throws -> @Sendable (OChatGatewayRequest) async throws -> Data {
+    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data {
         { try await self.send($0) }
     }
 
-    private func send(_ request: OChatGatewayRequest) async throws -> Data {
+    private func send(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         self.requests.append(request)
         if let responder { return try responder(request) }
         if !self.queuedReplies.isEmpty { return self.queuedReplies.removeFirst() }
@@ -53,23 +53,23 @@ actor SidebarQueryTransport: OChatSidebarTransport {
         self.queuedReplies = replies
     }
 
-    func replyUsing(_ responder: @escaping @Sendable (OChatGatewayRequest) throws -> Data) {
+    func replyUsing(_ responder: @escaping @Sendable (AurotroneChatGatewayRequest) throws -> Data) {
         self.responder = responder
     }
 
-    nonisolated func scoped(toAgentID _: String) -> (any OChatTransport)? {
+    nonisolated func scoped(toAgentID _: String) -> (any AurotroneChatTransport)? {
         self
     }
 
-    func acquireSessionSettingsRouteLease() async -> OChatSessionSettingsRouteLease? {
-        OChatSessionSettingsRouteLease { key, agentID, patch in
-            let response = try await self.send(OChatGatewayRequests.patchSessionSettings(
+    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
+        AurotroneChatSessionSettingsRouteLease { key, agentID, patch in
+            let response = try await self.send(AurotroneChatGatewayRequests.patchSessionSettings(
                 sessionKey: key, agentID: agentID, model: patch.model))
-            return try JSONDecoder().decode(OChatModelPatchResult.self, from: response)
+            return try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: response)
         }
     }
 
-    func requestHistory(sessionKey _: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey _: String) async throws -> AurotroneChatHistoryPayload {
         throw CancellationError()
     }
 
@@ -77,7 +77,7 @@ actor SidebarQueryTransport: OChatSidebarTransport {
         true
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 
@@ -86,7 +86,7 @@ actor SidebarQueryTransport: OChatSidebarTransport {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw CancellationError()
     }
@@ -168,9 +168,9 @@ struct ChatSessionSidebarQueryTests {
 
     func owner(
         _ transport: SidebarQueryTransport,
-        query: OChatSidebarQuery = .init(agentID: "main")) -> OChatSessionSidebarData
+        query: AurotroneChatSidebarQuery = .init(agentID: "main")) -> AurotroneChatSessionSidebarData
     {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         owner.configureQueries(transport: transport, query: query)
         return owner
     }
@@ -184,10 +184,10 @@ struct ChatSessionSidebarQueryTests {
     }
 
     func load(
-        _ owner: OChatSessionSidebarData,
+        _ owner: AurotroneChatSessionSidebarData,
         _ transport: SidebarQueryTransport,
         _ data: Data,
-        append: Bool = false) async -> OChatGatewayRequest
+        append: Bool = false) async -> AurotroneChatGatewayRequest
     {
         let task = Task { await owner.load(append: append) }
         let call = await transport.next()
@@ -205,7 +205,7 @@ struct ChatSessionSidebarQueryTests {
             #"{"key":"agent:main:expired","sessionId":"expired","snoozedUntil":99000}"#,
             #"{"key":"agent:main:archived","sessionId":"archived","archived":true,"snoozedUntil":102000}"#,
         ]))
-        let cases: [(OChatSidebarStatus, [String], [String])] = [
+        let cases: [(AurotroneChatSidebarStatus, [String], [String])] = [
             (.active, ["awake", "expired"], ["awake", "snoozed", "expired"]),
             (.snoozed, ["snoozed"], []),
             (.archived, ["archived"], ["archived"]),
@@ -228,18 +228,18 @@ struct ChatSessionSidebarQueryTests {
         #expect(owner.rows(at: Date(timeIntervalSince1970: 100)).isEmpty)
         #expect(!owner.setQuery(.init(agentID: "main", status: .snoozed)))
         #expect(owner.rows(at: Date(timeIntervalSince1970: 100)).map(\.sessionId) == ["snoozed"])
-        let snoozedRequest = OChatGatewayRequests.sidebarSessions(query: owner.query, limit: 100)
+        let snoozedRequest = AurotroneChatGatewayRequests.sidebarSessions(query: owner.query, limit: 100)
         #expect(activeRequest.params["archived"] == nil)
         #expect(snoozedRequest.params == activeRequest.params)
         #expect(await transport.requests.count == 1)
     }
 
     @Test func `selected rows cannot bypass snooze status or reappear as placeholders`() throws {
-        let sessions = try JSONDecoder().decode(OChatSessionsListResponse.self, from: self.page([
+        let sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: self.page([
             self.row("awake"),
             #"{"key":"agent:main:snoozed","sessionId":"snoozed","snoozedUntil":101000}"#,
         ])).sessions
-        let cases: [(OChatSidebarStatus, String, [String])] = [
+        let cases: [(AurotroneChatSidebarStatus, String, [String])] = [
             (.active, "snoozed", ["awake"]),
             (.snoozed, "awake", ["snoozed"]),
             (.snoozed, "missing", ["snoozed"]),
@@ -262,7 +262,7 @@ struct ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:thread",
             transport: transport,
             activeAgentId: "main",
@@ -273,7 +273,7 @@ struct ChatSessionSidebarQueryTests {
         #expect(owner.isQueryEnabled)
         #expect(owner.query.agentID == "main")
         let cached = try JSONDecoder().decode(
-            OChatSessionsListResponse.self, from: self.page([self.row("thread", label: "Needle plan")]))
+            AurotroneChatSessionsListResponse.self, from: self.page([self.row("thread", label: "Needle plan")]))
         owner.receive(cached.sessions, read: owner.beginRead(), replacingAgent: "main")
         vm.updateSidebarQuery(search: " needle ")
         #expect(owner.query.search == "needle")
@@ -282,14 +282,14 @@ struct ChatSessionSidebarQueryTests {
         #expect(await transport.requests.isEmpty)
         vm.updateSidebarQuery(showAutomation: true, showSystem: true)
         #expect(!owner.query.excludeCron && !owner.query.excludeSystem)
-        let visibleSearch = OChatGatewayRequests.sidebarSessions(query: owner.query, limit: 10)
+        let visibleSearch = AurotroneChatGatewayRequests.sidebarSessions(query: owner.query, limit: 10)
         #expect(visibleSearch.params["excludeCron"] == nil && visibleSearch.params["excludeSystem"] == nil)
         vm.updateSidebarQuery(search: "")
         vm.updateSidebarQuery(agentScope: .all)
         vm.healthOK = true
         await transport.replyAutomatically(with: self.page([]))
         for (scope, agentID, limit) in [
-            (OChatSidebarAgentScope.selected, Optional("main"), 100), (.all, nil, 100),
+            (AurotroneChatSidebarAgentScope.selected, Optional("main"), 100), (.all, nil, 100),
         ] {
             vm.updateSidebarQuery(agentScope: scope)
             let task = try #require(owner.refreshCoordinator.task)
@@ -307,7 +307,7 @@ struct ChatSessionSidebarQueryTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let transport = SidebarQueryTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:thread",
             transport: transport,
             activeAgentId: "main",
@@ -493,7 +493,7 @@ struct ChatSessionSidebarQueryTests {
         let transport = SidebarQueryTransport()
         let owner = self.owner(transport)
         let cached = try JSONDecoder().decode(
-            OChatSessionsListResponse.self,
+            AurotroneChatSessionsListResponse.self,
             from: self.page([self.row("local", label: "Old query")]))
         owner.receive(cached.sessions, read: owner.beginRead(), replacingAgent: "main")
         #expect(owner.rows.map(\.sessionId) == ["local"])
@@ -606,7 +606,7 @@ struct ChatSessionSidebarQueryTests {
     @Test(arguments: ["physical-123", "legacy heading"])
     func `instant offline search retains canonical session ID and display name matching`(query: String) throws {
         let owner = self.owner(SidebarQueryTransport())
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(#"""
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
         {"key":"agent:main:thread","sessionId":"physical-123","label":"New label","displayName":"Legacy heading"}
         """#.utf8))
         owner.receive([row], read: owner.beginRead(), replacingAgent: "main")
@@ -740,7 +740,7 @@ struct ChatSessionSidebarQueryTests {
          "activeRunIds":["run"],"observerDigest":{"runId":"run","revision":1,"updatedAt":10,\#
         "headline":"Working","health":"on-track"}}
         """#
-        let seed = try JSONDecoder().decode(OChatSessionsListResponse.self, from: self.page([original])).sessions
+        let seed = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: self.page([original])).sessions
         owner.receive(seed, read: owner.beginRead(), replacingAgent: "main")
         _ = await self.load(owner, transport, self.page([original]))
         let target = try #require(owner.rows.first)
@@ -778,7 +778,7 @@ struct ChatSessionSidebarQueryTests {
          "lastMessagePreview":"Preview before","updatedAt":10}
         """#]))
         let absent = self.page([#"{"key":"agent:main:thread","sessionId":"thread","label":"Renamed","updatedAt":20}"#])
-        let legacy = try JSONDecoder().decode(OChatSessionsListResponse.self, from: absent)
+        let legacy = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: absent)
         owner.receive(legacy.sessions, read: owner.beginRead())
         #expect(owner.rows.first?.derivedTitle == "Derived before")
         #expect(owner.rows.first?.lastMessagePreview == "Preview before")

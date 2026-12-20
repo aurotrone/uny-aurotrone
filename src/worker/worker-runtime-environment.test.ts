@@ -4,18 +4,18 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { redactRegisteredSecretValues } from "../logging/secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
-import { closeOStateDatabaseByPath } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createWorkerRuntimeEnvironment } from "./worker.runtime.js";
 
 it("closes the worker state database before removing its directory without closing other state", async () => {
-  const unrelatedRoot = await mkdtemp(path.join(tmpdir(), "o-worker-unrelated-"));
-  const unrelated = openOStateDatabase({
-    path: path.join(unrelatedRoot, "o.sqlite"),
+  const unrelatedRoot = await mkdtemp(path.join(tmpdir(), "aurotrone-worker-unrelated-"));
+  const unrelated = openAurotroneStateDatabase({
+    path: path.join(unrelatedRoot, "aurotrone.sqlite"),
   });
   const environment = await createWorkerRuntimeEnvironment("worker-state-cleanup");
-  const owned = openOStateDatabase();
+  const owned = openAurotroneStateDatabase();
   try {
     expect(owned.db.isOpen).toBe(true);
     expect(unrelated.db.isOpen).toBe(true);
@@ -28,8 +28,8 @@ it("closes the worker state database before removing its directory without closi
     await expect(stat(environment.stateDir)).rejects.toMatchObject({ code: "ENOENT" });
     await environment.close();
   } finally {
-    closeOStateDatabaseByPath(owned.path);
-    closeOStateDatabaseByPath(unrelated.path);
+    closeAurotroneStateDatabaseByPath(owned.path);
+    closeAurotroneStateDatabaseByPath(unrelated.path);
     await rm(environment.stateDir, { recursive: true, force: true });
     await rm(unrelatedRoot, { recursive: true, force: true });
   }

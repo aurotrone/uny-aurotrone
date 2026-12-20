@@ -18,7 +18,7 @@ aurotrone approvals allowlist add --node <id|name|ip> "/usr/bin/sw_vers"
 ```
 
 Approvals live on the node host in
-`~/.aurotrone/state/o.sqlite#exec_approvals_config`.
+`~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config`.
 
 ## Point exec at the node
 

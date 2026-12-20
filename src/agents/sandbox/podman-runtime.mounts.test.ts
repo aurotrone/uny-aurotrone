@@ -62,7 +62,7 @@ describe("Podman mount path identity", () => {
   it.runIf(process.platform !== "win32")(
     "checks the actual spaced source against the Machine home share",
     () => {
-      const root = tempDirs.make("o-podman-spaces-");
+      const root = tempDirs.make("aurotrone-podman-spaces-");
       const home = path.join(root, "home");
       const workspaceDir = path.join(home, "workspace");
       const outside = path.join(root, "outside");

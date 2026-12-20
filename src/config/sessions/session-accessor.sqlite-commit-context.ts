@@ -1,20 +1,20 @@
 import { createDeferredCore } from "../../shared/deferred.js";
 import { assertAgentDatabaseAdmitted } from "../../state/agent-database-admission.js";
-import { retainAgentDatabase } from "../../state/o-agent-db-borrower.js";
-import { isOAgentDatabasePathCurrent } from "../../state/o-agent-db-identity.js";
-import { agentDatabaseLifecycle } from "../../state/o-agent-db-lifecycle.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { getODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+import { retainAgentDatabase } from "../../state/aurotrone-agent-db-borrower.js";
+import { isAurotroneAgentDatabasePathCurrent } from "../../state/aurotrone-agent-db-identity.js";
+import { agentDatabaseLifecycle } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseAsyncResource,
-} from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { SessionEntryCommitContext } from "./session-accessor.types.js";
 
 export async function withNativeSessionCommitContext<T>(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   env: NodeJS.ProcessEnv,
   commit: (source?: SessionEntryCommitContext) => T,
   afterCommitted?: (context: SessionEntryCommitContext) => Promise<void>,
@@ -26,10 +26,10 @@ export async function withNativeSessionCommitContext<T>(
     throw new Error("Session commit follow-up requires an outer transaction");
   }
   const capturedEnv = Object.freeze({ ...env });
-  const state = captureOStateDatabaseReadAdmission(
-    resolveOStateSqlitePath(capturedEnv),
+  const state = captureAurotroneStateDatabaseReadAdmission(
+    resolveAurotroneStateSqlitePath(capturedEnv),
   );
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const completion = createDeferredCore();
   let active = true;
   const revoke = () => {
@@ -41,7 +41,7 @@ export async function withNativeSessionCommitContext<T>(
       if (
         !active ||
         agentDatabaseLifecycle.databases.get(database.path) !== database ||
-        !isOAgentDatabasePathCurrent(database)
+        !isAurotroneAgentDatabasePathCurrent(database)
       ) {
         throw new Error("Session commit owner is no longer current");
       }
@@ -58,13 +58,13 @@ export async function withNativeSessionCommitContext<T>(
   let unregisterAgent: (() => void) | undefined;
   let unregisterState: (() => void) | undefined;
   try {
-    unregisterAgent = registerOAgentDatabaseAsyncResource({
+    unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
       agentId: database.agentId,
       path: database.path,
       revoke,
       close: () => completion.promise,
     });
-    unregisterState = registerOStateDatabaseAsyncResource({
+    unregisterState = registerAurotroneStateDatabaseAsyncResource({
       admission: state,
       close: async () => {
         revoke();

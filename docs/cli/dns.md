@@ -2,7 +2,7 @@
 summary: "CLI reference for `aurotrone dns` (wide-area discovery helpers)"
 read_when:
   - You want wide-area discovery (DNS-SD) via Tailscale + CoreDNS
-  - You're setting up split DNS for a custom discovery domain (example: o.internal)
+  - You're setting up split DNS for a custom discovery domain (example: aurotrone.internal)
 title: "DNS"
 ---
 
@@ -22,13 +22,13 @@ Plan or apply CoreDNS setup for unicast DNS-SD discovery.
 
 ```bash
 aurotrone dns setup
-aurotrone dns setup --domain o.internal
+aurotrone dns setup --domain aurotrone.internal
 aurotrone dns setup --apply
 ```
 
 | Option              | Effect                                                                              |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| `--domain <domain>` | Wide-area discovery domain (for example `o.internal`).                       |
+| `--domain <domain>` | Wide-area discovery domain (for example `aurotrone.internal`).                       |
 | `--apply`           | Install/update CoreDNS config and (re)start the service. Requires sudo, macOS only. |
 
 Without `--domain`, Aurotrone uses `discovery.wideArea.domain` from config. Setting that domain enables wide-area discovery.

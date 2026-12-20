@@ -1,8 +1,8 @@
 import path from "node:path";
-import { listMemoryFiles } from "o/plugin-sdk/memory-core-host-engine-fs";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { parseUsageCountedSessionIdFromFileName } from "o/plugin-sdk/session-key-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { listMemoryFiles } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { parseUsageCountedSessionIdFromFileName } from "aurotrone/plugin-sdk/session-key-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   readMemoryCoreWorkspaceEntries,
   SESSION_BACKFILL_REWIND_NAMESPACE,

@@ -1,4 +1,4 @@
-import { normalizeChannelDmPolicy } from "o/plugin-sdk/channel-config-helpers";
+import { normalizeChannelDmPolicy } from "aurotrone/plugin-sdk/channel-config-helpers";
 import {
   buildMentionRegexes,
   formatMediaPlaceholderText,
@@ -15,26 +15,26 @@ import {
   type BuiltChannelInboundEventContext,
   type ChannelInboundMediaInput,
   type MediaPlaceholderTextFact,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   defineStableChannelIngressIdentity,
   type ChannelIngressContextBinding,
   type ChannelIngressIdentityDescriptor,
   type ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { resolveChannelGroupPolicy } from "o/plugin-sdk/channel-policy";
-import { hasControlCommand } from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveChannelContextVisibilityMode } from "o/plugin-sdk/context-visibility-runtime";
-import type { ConfiguredBindingRouteResult } from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { resolveChannelGroupPolicy } from "aurotrone/plugin-sdk/channel-policy";
+import { hasControlCommand } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
+import type { ConfiguredBindingRouteResult } from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   buildInboundHistoryFromEntries,
   createChannelHistoryWindow,
-} from "o/plugin-sdk/reply-history";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/reply-history";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveIMessageDirectChatService } from "../chat-context.js";
 import { resolveIMessageConversationRoute } from "../conversation-route.js";
 import { resolveIMessageGroupSystemPrompt } from "../group-policy.js";
@@ -292,7 +292,7 @@ type IMessageInboundDecision =
   | IMessageInboundDispatchDecision;
 
 export async function resolveIMessageInboundDecision(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   message: IMessagePayload;
   opts?: Pick<MonitorIMessageOpts, "requireMention">;
@@ -753,7 +753,7 @@ export async function resolveIMessageInboundDecision(params: {
 }
 
 export async function buildIMessageInboundContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountService: IMessageService | undefined;
   decision: IMessageInboundDispatchDecision;
   message: IMessagePayload;

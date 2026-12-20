@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { expect, it } from "vitest";
 import { CodexHistoryRejection } from "./history-rejection.js";
 import { projectVerifiedSettledCodexMessages } from "./settled-turn-evidence.js";

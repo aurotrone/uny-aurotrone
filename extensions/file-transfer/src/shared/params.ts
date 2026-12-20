@@ -1,5 +1,5 @@
-import { formatByteSize } from "o/plugin-sdk/number-runtime";
-import { readPositiveIntegerParam } from "o/plugin-sdk/param-readers";
+import { formatByteSize } from "aurotrone/plugin-sdk/number-runtime";
+import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
 
 export function readGatewayCallOptions(params: Record<string, unknown>): { timeoutMs?: number } {
   return { timeoutMs: readPositiveIntegerParam(params, "timeoutMs") };

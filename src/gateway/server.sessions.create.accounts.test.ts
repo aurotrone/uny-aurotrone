@@ -71,7 +71,7 @@ async function seedAccountSession(
 }
 const { createSessionStoreDir, withSessionTestState } = setupSessionCreateHandlerTestHarness(
   async (makeTempDir) => {
-    gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("o-session-git-template-"));
+    gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("aurotrone-session-git-template-"));
   },
 );
 
@@ -185,7 +185,7 @@ test.each([
         const { ensureAuthProfileStoreWithoutExternalProfiles } =
           await import("../agents/auth-profiles/store-runtime.js");
         const { storePath } = await createSessionStoreDir();
-        const inputConfig: import("../config/types.o.js").OConfig = {
+        const inputConfig: import("../config/types.aurotrone.js").AurotroneConfig = {
           plugins: { allow: ["arcee"] },
           agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
           session: { store: storePath },

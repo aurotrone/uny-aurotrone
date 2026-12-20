@@ -18,7 +18,7 @@ import { captureGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { setLoggerOverride } from "../../logging/logger.js";
 import { loggingState } from "../../logging/state.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 const mocks = vi.hoisted(() => ({ password: vi.fn() }));
 vi.mock("@clack/prompts", async (importOriginal) => ({
@@ -33,12 +33,12 @@ vi.mock("./auth-refresh.js", () => ({
 afterEach(() => vi.restoreAllMocks());
 
 it("keeps offline custody through credential input, writes, order changes, and removal", async () => {
-  await withOTestState({ label: "models-auth-offline" }, async (state) => {
+  await withAurotroneTestState({ label: "models-auth-offline" }, async (state) => {
     await state.writeConfig({
       agents: { entries: { main: { workspace: state.workspaceDir } } },
       plugins: { enabled: false },
     });
-    const databasePath = state.statePath("state", "o.sqlite");
+    const databasePath = state.statePath("state", "aurotrone.sqlite");
     const profileId = "synthetic:manual";
     mocks.password.mockImplementation(async () => {
       expect(captureGatewayStateOwner(databasePath)?.role).toBe("agent-embedded");
@@ -112,7 +112,7 @@ it("keeps offline custody through credential input, writes, order changes, and r
 });
 
 it("reports billing changes when the CLI sets or clears one agent's priority", async () => {
-  await withOTestState({ label: "model-auth-order-billing-cli" }, async (state) => {
+  await withAurotroneTestState({ label: "model-auth-order-billing-cli" }, async (state) => {
     await state.writeConfig({
       agents: {
         ownership: "explicit",

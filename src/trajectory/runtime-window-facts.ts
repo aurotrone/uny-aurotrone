@@ -3,7 +3,7 @@ import {
   sessionChanges,
   sessionChangeScopeAffectsStoredRows,
 } from "../sessions/session-row-changes.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../state/o-agent-execution-contract.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../state/aurotrone-agent-execution-contract.js";
 import type { TrajectoryRuntimeWindowFacts } from "./runtime-store.contract.js";
 
 const MAX_RETAINED_WINDOWS = 64;

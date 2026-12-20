@@ -116,9 +116,9 @@ it.each(["session", "owner", "target", "client", "reconnect"] as const)(
       paint({ ...row, key: "other-session" });
     }
 
-    expect(container.querySelector("o-modal-dialog")).toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
     paint(row);
-    expect(container.querySelector("o-modal-dialog")).toBeNull();
+    expect(container.querySelector("aurotrone-modal-dialog")).toBeNull();
   },
 );
 
@@ -130,7 +130,7 @@ it("disables terminal continuation with query-specific guidance", async () => {
   const row = directSession("main", "alpha");
   paint(row);
 
-  const menu = container.querySelector<HTMLElement>("o-chat-header-session-menu")!;
+  const menu = container.querySelector<HTMLElement>("aurotrone-chat-header-session-menu")!;
   await selectNativeMenu(menu, "submenu:open-in");
   const continuation = await waitForSolid(() => {
     const item = menu.querySelector<HTMLButtonElement>('[data-value="continue-in-terminal"]');

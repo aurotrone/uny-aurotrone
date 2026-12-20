@@ -2,11 +2,11 @@ import { expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { ensureExecutionOwnerLifecycleBindingSchema } from "../audit/execution-owner-lifecycle-binding-store.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { withOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { withAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { cronQuietTriggerDetail, cronRunLogEntryToDetail } from "./run-history-detail.js";
 import {
   projectCronRunHistoryPage,
@@ -48,13 +48,13 @@ function outcomeDetail(storeKey: string, fields: Partial<CronRunLogEntry>) {
   );
 }
 function withHistoryState(fn: (storeKey: string) => Promise<void>) {
-  return withOTestState({ layout: "state-only", prefix: "cron-history-" }, (state) =>
+  return withAurotroneTestState({ layout: "state-only", prefix: "cron-history-" }, (state) =>
     fn(cronStoreKey(state.statePath("cron/jobs.json"))),
   );
 }
 function withHistoryDatabase(fn: (db: EngineConnection, storeKey: string) => void) {
   return withHistoryState(async (storeKey) => {
-    runOStateWriteTransaction(({ db }) => fn(db, storeKey));
+    runAurotroneStateWriteTransaction(({ db }) => fn(db, storeKey));
   });
 }
 function trackHistoryReads(db: EngineConnection) {
@@ -219,7 +219,7 @@ it("retains history across worker reads, isolates stores, and recovers only an e
         expect(page.entries.map((entry) => entry.result)).toEqual([result]);
       }
     };
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       recordCronRunInDatabase(db, outcome(storeKey, "first"));
       recordCronRunInDatabase(db, outcome(storeKey, "second"));
       recordCronRunInDatabase(db, outcome(storeKey + "-other", "first"));
@@ -280,7 +280,7 @@ it("retains history across worker reads, isolates stores, and recovers only an e
 it("pages large history without reading off-page payloads or changing completion order", () =>
   withHistoryState(async (storeKey) => {
     const payload = "diagnostic-payload:" + "x".repeat(16 * 1024);
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const insert = db.prepare(
         "INSERT INTO task_runs (task_id, runtime, owner_key, scope_kind, task, delivery_status, notify_policy, source_id, created_at, started_at, ended_at, status, detail_json) VALUES (?, 'cron', '', 'system', 'job', 'not_applicable', 'silent', ?, ?, ?, ?, 'succeeded', ?)",
       );
@@ -319,7 +319,7 @@ it("pages large history without reading off-page payloads or changing completion
         );
       }
     });
-    withOStateDatabaseReadOnly(({ db }) => {
+    withAurotroneStateDatabaseReadOnly(({ db }) => {
       const reads = trackHistoryReads(db);
       try {
         const cases: [Partial<ReadCronRunHistoryPageOptions>, string[], number][] = [
@@ -460,9 +460,9 @@ it("retains history when worker pruning fails and retries after storage recovers
     await recordCronRun(outcome(storeKey, "worker"));
     const before = await readCronRunHistoryPage({ storeKey });
     expect(before.total).toBe(1);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const maintain = () => maintainCronRunHistory(context, context.admission.assertCurrent);
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       db.exec(`
           CREATE TRIGGER reject_cron_history_pruning
           BEFORE DELETE ON task_runs
@@ -475,7 +475,7 @@ it("retains history when worker pruning fails and retries after storage recovers
       await expect(maintain()).rejects.toThrow("Cron history pruning refused");
       expect(await readCronRunHistoryPage({ storeKey })).toEqual(before);
     } finally {
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         db.exec("DROP TRIGGER reject_cron_history_pruning");
       });
     }

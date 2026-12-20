@@ -57,9 +57,9 @@ export function mountThreadMenu(
                 </button>
               );
               return tooltip ? (
-                <o-tooltip prop:content={tooltip} class={className}>
+                <aurotrone-tooltip prop:content={tooltip} class={className}>
                   {button}
-                </o-tooltip>
+                </aurotrone-tooltip>
               ) : (
                 button
               );

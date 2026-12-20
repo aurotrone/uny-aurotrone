@@ -8,11 +8,11 @@ import {
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import "../../agents/test-helpers/fast-coding-tools.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createScheduledGatewayRunner } from "../../gateway/scheduled-run-gateway-context.js";
 import { withOperatorToolGatewayAuthority } from "../../gateway/server-plugin-in-process-dispatch.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import { admitScheduledOccurrence } from "../execution-context-admission.js";
 import {
   readCronRunHistoryPageForTests,
@@ -45,7 +45,7 @@ beforeEach(() => {
   mockRunCronFallbackPassthrough();
   getChannelPluginMock.mockReturnValue({
     config: {
-      listAccountIds: (cfg: OConfig) => [
+      listAccountIds: (cfg: AurotroneConfig) => [
         "default",
         ...Object.keys(cfg.channels?.whatsapp?.accounts ?? {}),
       ],
@@ -84,7 +84,7 @@ it.each<AccountCase>([
     const { storePath } = fixtures.makeStorePath();
     const sessionRoot = join(dirname(storePath), basename(storePath, ".jobs.json"));
     const sessionStorePath = join(sessionRoot, "sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: sessionStorePath },
       channels: { whatsapp: { accounts: { work: {} } } },
     };
@@ -189,7 +189,7 @@ it.each<AccountCase>([
       continuePayload.resolve();
       stop(state);
       await state.schedulerDrain;
-      await closeOAgentDatabasesAsync(sessionRoot);
+      await closeAurotroneAgentDatabasesAsync(sessionRoot);
     }
   },
 );

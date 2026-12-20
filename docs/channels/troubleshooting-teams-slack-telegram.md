@@ -156,7 +156,7 @@ Telegram allows about 20 sends or edits per minute in each group, shared by all 
 - Some hosts resolve `api.telegram.org` to IPv6 first; broken IPv6 egress causes intermittent failures.
 - `TypeError: fetch failed` or `Network request for 'getUpdates' failed!` are retried as recoverable network errors.
 - `Polling stall detected`: Aurotrone restarts polling after 120 seconds without long-poll liveness.
-- Bun logs `failed to persist update offset ... Telegram runtime not initialized`: update O. Clearing the checkpoint can replay received updates.
+- Bun logs `failed to persist update offset ... Telegram runtime not initialized`: update Aurotrone. Clearing the checkpoint can replay received updates.
 - `aurotrone channels status --probe` and `aurotrone doctor` warn when a polling account has not completed `getUpdates`, a webhook account has not completed `setWebhook`, or polling activity is stale.
 - Bot API calls honor `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and lowercase variants. `NO_PROXY` / `no_proxy` can bypass `api.telegram.org`. Without those, `AUROTRONE_PROXY_URL` is used.
 - Text works but attachments fail with `getaddrinfo EAI_AGAIN` or `ENOTFOUND`: set `channels.telegram.proxy` to a trusted HTTP(S) or SOCKS5 proxy so it resolves media hostnames, or configure a [managed network proxy](/security/network-proxy). The proxy endpoint must resolve locally. `dangerouslyAllowPrivateNetwork` does not fix missing DNS.

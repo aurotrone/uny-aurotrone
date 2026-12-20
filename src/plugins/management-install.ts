@@ -1,5 +1,5 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { isDefaultAuroHubBaseUrl, resolveAuroHubBaseUrl } from "../infra/aurohub-client.js";
@@ -130,7 +130,7 @@ type ManagedPluginSourceInstallResult =
   | {
       ok: true;
       pluginId: string;
-      config: OConfig;
+      config: AurotroneConfig;
       warnings?: string[];
       targetDir?: string;
       version?: string;
@@ -153,7 +153,7 @@ type SourceInstallerResult =
 
 async function resolveOfficialManagedInstallSpec(params: {
   request: Extract<ManagedPluginSourceInstallRequest, { source: "npm" | "aurohub" }>;
-  config: OConfig;
+  config: AurotroneConfig;
 }): Promise<Awaited<ReturnType<typeof resolveAuroHubInstallSpecsForUpdateChannel>> | null> {
   const { request } = params;
   const trustedSourceLinkedOfficialInstall = request.trustedSourceLinkedOfficialInstall === true;
@@ -231,7 +231,7 @@ type ManagedPluginSourceInstallParams = {
   beforePersistentApply?: () => void;
   onBeforePluginArtifactCommit?: (
     artifact: PluginInstallArtifactConsentRequest,
-    config: OConfig,
+    config: AurotroneConfig,
   ) => void | Promise<void>;
   beforePersistentEffect?: () => void | Promise<void>;
 };

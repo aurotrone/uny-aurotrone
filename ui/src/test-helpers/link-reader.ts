@@ -31,7 +31,7 @@ export function testLinkPreview(
   return {
     url: "https://github.com/aurotrone/aurotrone/issues/99815",
     title: "Keep hover previews reachable",
-    subtitle: "o/o #99815",
+    subtitle: "aurotrone/aurotrone #99815",
     author: "octocat",
     updatedAt: "2026-07-05T09:55:00Z",
     badge: { label: "Open", tone: "positive" },

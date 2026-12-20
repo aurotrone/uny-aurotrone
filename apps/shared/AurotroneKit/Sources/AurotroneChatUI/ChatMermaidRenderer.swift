@@ -8,7 +8,7 @@ import UIKit
 #endif
 
 struct ChatMermaidRenderedImage {
-    let image: OPlatformImage
+    let image: AurotronePlatformImage
     let svg: String
     let size: CGSize
     let byteCount: Int
@@ -184,7 +184,7 @@ final class ChatMermaidRenderer: NSObject, WKNavigationDelegate {
         self.trace("javascript-started", job: job)
         #if DEBUG
         // Return only an entry timestamp; keep the render promise's existing lifetime.
-        let functionBody = if ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode") {
+        let functionBody = if ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode") {
             "const enteredAtMs = Date.now(); void window.renderMermaid(job); return enteredAtMs;"
         } else {
             "void window.renderMermaid(job);"
@@ -274,7 +274,7 @@ final class ChatMermaidRenderer: NSObject, WKNavigationDelegate {
         }
     }
 
-    private func bitmapByteCount(_ image: OPlatformImage) -> Int? {
+    private func bitmapByteCount(_ image: AurotronePlatformImage) -> Int? {
         #if os(macOS)
         var proposed = CGRect(origin: .zero, size: image.size)
         guard let bitmap = image.cgImage(forProposedRect: &proposed, context: nil, hints: nil) else { return nil }
@@ -418,7 +418,7 @@ final class ChatMermaidRenderer: NSObject, WKNavigationDelegate {
         javascriptEnteredAtMs: Double? = nil)
     {
         #if DEBUG
-        guard ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode"),
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode"),
               let job = job ?? self.active
         else { return }
         var record: [String: Any] = [

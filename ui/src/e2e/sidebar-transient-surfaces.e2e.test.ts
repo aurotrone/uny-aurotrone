@@ -58,7 +58,7 @@ suite.define(() => {
           const root = page.locator("html");
           await expect.poll(() => root.getAttribute("data-theme")).toBe(resolvedTheme);
 
-          const session = page.locator(`o-app-sidebar [data-session-key="${sessionKey}"]`);
+          const session = page.locator(`aurotrone-app-sidebar [data-session-key="${sessionKey}"]`);
           await session.waitFor();
           await session.hover();
           await session.click({ button: "right" });
@@ -71,7 +71,7 @@ suite.define(() => {
           await evaluateControlUiContext(page, (context) => context.navigate("appearance"));
           await waitForControlUiSettingsTakeover(page);
           await expect.poll(() => root.getAttribute("data-theme")).toBe(resolvedTheme);
-          const languageSelect = page.locator("#settings-language o-select-picker");
+          const languageSelect = page.locator("#settings-language aurotrone-select-picker");
           await openPicker(languageSelect);
           const listbox = languageSelect.locator(".picker-select__menu");
           await listbox.waitFor({ state: "visible" });

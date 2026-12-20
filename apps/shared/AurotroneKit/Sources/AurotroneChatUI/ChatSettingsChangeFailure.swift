@@ -13,7 +13,7 @@ struct OptimisticSettingsLane {
     var hasUnappliedModelPatch = false
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// How long a send waits for a model or speed save in flight. The person's message is already on
     /// screen while it waits, and one save on a healthy connection takes well under this.
     static let settingsFlushBeforeSend: Duration = .milliseconds(1500)

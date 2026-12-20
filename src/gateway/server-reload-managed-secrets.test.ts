@@ -16,7 +16,7 @@ import {
   type RuntimeConfigWriteApplicationStatus,
 } from "../config/runtime-write-application.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { PluginRuntimeApplicationError } from "../plugins/lifecycle.js";
 import {
   activateSecretsRuntimeSnapshotStateIfCurrent,
@@ -78,15 +78,15 @@ function configPair(
         },
       },
     },
-  } satisfies OConfig;
-  const config: OConfig = structuredClone(source);
+  } satisfies AurotroneConfig;
+  const config: AurotroneConfig = structuredClone(source);
   for (const runtimeModel of config.models!.providers!.openai!.models) {
     runtimeModel.compat = { supportsStore: false };
   }
   return { source, config };
 }
 
-const prepare = (config: OConfig, env = {}) =>
+const prepare = (config: AurotroneConfig, env = {}) =>
   prepareSecretsRuntimeSnapshot({ config, includeAuthStoreRefs: false, env });
 const reloadActivation = { reason: "reload", activate: true } as const;
 type Activator = ReturnType<typeof createRuntimeSecretsActivator>;
@@ -112,13 +112,13 @@ function createActivator(
   return createRuntimeSecretsActivator({
     logSecrets: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
     emitStateEvent: vi.fn(),
-    prepareRuntimeSecretsSnapshot: ({ config }: { config: OConfig }) => prepare(config),
+    prepareRuntimeSecretsSnapshot: ({ config }: { config: AurotroneConfig }) => prepare(config),
     activateRuntimeSecretsSnapshot: activateSecretsRuntimeSnapshot,
     ...overrides,
   });
 }
 
-function expectAuthoredSource(source: OConfig) {
+function expectAuthoredSource(source: AurotroneConfig) {
   const config = getRuntimeConfigSnapshot();
   expect(config).not.toBeNull();
   expect(getRuntimeConfigSourceSnapshot()).toEqual(source);
@@ -180,8 +180,8 @@ async function prepareCandidates() {
 }
 
 function expectPublishedConfigs(
-  publication: ReturnType<typeof vi.fn<(config: OConfig | null) => Promise<void>>>,
-  ...configs: OConfig[]
+  publication: ReturnType<typeof vi.fn<(config: AurotroneConfig | null) => Promise<void>>>,
+  ...configs: AurotroneConfig[]
 ) {
   expect(publication.mock.calls.map(([config]) => config)).toEqual(configs);
   expect(getActiveSecretsRuntimeSnapshotState()?.config).toEqual(configs.at(-1));
@@ -261,9 +261,9 @@ async function createReload(
 describe("managed reload authored source", () => {
   it("preserves the materialized runtime when acknowledging a masked source edit", async () => {
     const pair = configPair("aurotrone");
-    const source: OConfig = { ...pair.source, logging: { level: "info" } };
-    const current: OConfig = { ...pair.config, logging: { level: "info" } };
-    const overlay = (config: OConfig): OConfig => ({
+    const source: AurotroneConfig = { ...pair.source, logging: { level: "info" } };
+    const current: AurotroneConfig = { ...pair.config, logging: { level: "info" } };
+    const overlay = (config: AurotroneConfig): AurotroneConfig => ({
       ...config,
       logging: { level: "info" },
     });
@@ -286,7 +286,7 @@ describe("managed reload authored source", () => {
     });
     await harness.reloader.ready;
     for (const level of ["debug", "warn"] as const) {
-      const written: OConfig = { ...source, logging: { level } };
+      const written: AurotroneConfig = { ...source, logging: { level } };
       const application = createRuntimeConfigWriteApplication();
       const settled: RuntimeConfigWriteApplicationStatus[] = [];
       void application.result.then((status) => settled.push(status));
@@ -303,7 +303,7 @@ describe("managed reload authored source", () => {
   });
 
   it("applies an empty approvals section before acknowledging the write", async () => {
-    const initial = { logging: { level: "info" } } satisfies OConfig;
+    const initial = { logging: { level: "info" } } satisfies AurotroneConfig;
     const config = { ...initial, approvals: {} };
     activateSecretsRuntimeSnapshotWithSource(await prepare(initial), initial);
     const handlers = createSecretHandlers(createActivator(), prepare);
@@ -343,8 +343,8 @@ describe("managed reload authored source", () => {
   });
 
   it("acknowledges a delayed managed write already applied by the watcher with resolved secrets", async () => {
-    const initial: OConfig = { gateway: { reload: {} } };
-    const source: OConfig = {
+    const initial: AurotroneConfig = { gateway: { reload: {} } };
+    const source: AurotroneConfig = {
       ...initial,
       models: {
         providers: {
@@ -356,7 +356,7 @@ describe("managed reload authored source", () => {
         },
       },
     };
-    const prepareSnapshot = (config: OConfig) =>
+    const prepareSnapshot = (config: AurotroneConfig) =>
       prepare(config, { RELOAD_KEY: "resolved-fixture-key" });
     activateSecretsRuntimeSnapshotWithSource(await prepareSnapshot(initial), initial);
     const activateRuntimeSecrets = createActivator({
@@ -403,7 +403,7 @@ describe("managed reload authored source", () => {
   });
 
   it("settles an unchanged activation write whose secrets are still unresolved", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           fixture: {
@@ -414,7 +414,7 @@ describe("managed reload authored source", () => {
         },
       },
     };
-    const prepareSnapshot = (next: OConfig) =>
+    const prepareSnapshot = (next: AurotroneConfig) =>
       prepare(next, { RELOAD_KEY: "resolved-fixture-key" });
     activateSecretsRuntimeSnapshotWithSource(await prepareSnapshot(config), config);
     const handlers = createSecretHandlers(
@@ -449,14 +449,14 @@ describe("managed reload authored source", () => {
   });
 
   it("publishes prepared secrets through a same-source watcher echo", async () => {
-    const initialConfig: OConfig = { gateway: { port: 18789 } };
-    const config: OConfig = { gateway: { port: 18790 } };
+    const initialConfig: AurotroneConfig = { gateway: { port: 18789 } };
+    const config: AurotroneConfig = { gateway: { port: 18790 } };
     activateSecretsRuntimeSnapshot(await prepare(initialConfig));
     const prepared = await prepare(config);
     const revision = getActiveSecretsRuntimeSnapshotRevision();
     const snapshot = makeSnapshot({ config, hash: "candidate" });
     const published = vi.fn();
-    const policies: Array<OConfig | null> = [];
+    const policies: Array<AurotroneConfig | null> = [];
     const activate = createActivator({
       beforeSnapshotPublication: async (policy) => {
         policies.push(policy);
@@ -506,7 +506,7 @@ describe("managed reload authored source", () => {
       const failure = new Error(
         publisherFails ? "snapshot publication failed" : "durable publication failed",
       );
-      const beforeSnapshotPublication = vi.fn(async (config: OConfig | null) => {
+      const beforeSnapshotPublication = vi.fn(async (config: AurotroneConfig | null) => {
         if (!publisherFails) {
           expect(getActiveSecretsRuntimeSnapshotState()?.config).toEqual(initial.config);
           if (config === candidate.config) {
@@ -541,7 +541,7 @@ describe("managed reload authored source", () => {
       const successor = await prepare({ gateway: { port: 18791 } });
       const entered = createDeferred();
       const release = createDeferred();
-      const beforeSnapshotPublication = vi.fn(async (config: OConfig | null) => {
+      const beforeSnapshotPublication = vi.fn(async (config: AurotroneConfig | null) => {
         if (config === candidate.config) {
           entered.resolve();
           await release.promise;
@@ -571,8 +571,8 @@ describe("managed reload authored source", () => {
     async (insideCallback) => {
       const [initial, candidate] = await prepareCandidates();
       const descendant = await prepare({ gateway: { port: 18790, bind: "lan" } });
-      const merged = { gateway: { port: 18789, bind: "lan" } } satisfies OConfig;
-      const beforeSnapshotPublication = vi.fn(async (config: OConfig | null) => {
+      const merged = { gateway: { port: 18789, bind: "lan" } } satisfies AurotroneConfig;
+      const beforeSnapshotPublication = vi.fn(async (config: AurotroneConfig | null) => {
         expect(getActiveSecretsRuntimeSnapshotState()?.config).toEqual(
           config === candidate.config ? initial.config : descendant.config,
         );

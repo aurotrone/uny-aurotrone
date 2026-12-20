@@ -4,7 +4,7 @@ import { sleepWithAbort } from "@aurotrone/retry";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createAbortError } from "../infra/abort-signal.js";
-import * as agentDatabase from "../state/o-agent-execution.js";
+import * as agentDatabase from "../state/aurotrone-agent-execution.js";
 import { createTestCheckpoint } from "./entered-gate.test-support.js";
 import {
   getPreparedModelRuntimeSnapshot,
@@ -40,7 +40,7 @@ it.each([
     const entered = createTestCheckpoint<AbortSignal>();
     let failure!: Error;
     using preparation = vi
-      .spyOn(agentDatabase, "prepareOAgentDatabaseExecution")
+      .spyOn(agentDatabase, "prepareAurotroneAgentDatabaseExecution")
       .mockImplementationOnce(async (options, _assertCurrent, signal) => {
         if (!signal) {
           throw new Error("Startup database preparation needs an abort signal");
@@ -110,9 +110,9 @@ it("applies an auth removal that retires an owner during config database prepara
   expect(initial.createStores().authStorage.getAll()).not.toEqual({});
   const entered = createTestCheckpoint();
   const release = createDeferred();
-  const prepareDatabase = agentDatabase.prepareOAgentDatabaseExecution;
+  const prepareDatabase = agentDatabase.prepareAurotroneAgentDatabaseExecution;
   using preparation = vi
-    .spyOn(agentDatabase, "prepareOAgentDatabaseExecution")
+    .spyOn(agentDatabase, "prepareAurotroneAgentDatabaseExecution")
     .mockImplementationOnce(async (options, assertCurrent, signal) => {
       entered.resolve();
       await release.promise;

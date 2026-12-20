@@ -154,7 +154,7 @@ export const readControlUiSourceCatalog = () =>
 `,
       );
       fs.symlinkSync(path.join(repo, "node_modules"), target("node_modules"), "junction");
-      put(template, "extensions/fixture/o.plugin.json", '{"id":"fixture"}\n');
+      put(template, "extensions/fixture/aurotrone.plugin.json", '{"id":"fixture"}\n');
       put(template, "extensions/fixture/i18n/.i18n/fixture.json", "{}\n");
       put(template, "extensions/fixture/i18n/locales/translated.json", "{}\n");
       put(template, ".gitignore", "node_modules/\n.artifacts/\n.isolated-state/\n");
@@ -215,7 +215,7 @@ export const readControlUiSourceCatalog = () =>
       };
       const context: Context = {
         eventName: scenario.eventName ?? "workflow_dispatch",
-        repository: scenario.repository ?? "o/o",
+        repository: scenario.repository ?? "aurotrone/aurotrone",
         ref: scenario.ref ?? "refs/heads/main",
         runAttempt: 1,
         runId: 123,

@@ -1,8 +1,8 @@
 import type {
   UnifiedModelCatalogEntry,
   UnifiedModelCatalogProviderContext,
-} from "o/plugin-sdk/plugin-entry";
-import type { VideoGenerationProviderCapabilities } from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { VideoGenerationProviderCapabilities } from "aurotrone/plugin-sdk/video-generation";
 import { DEEPINFRA_VIDEO_ASPECT_RATIOS, DEEPINFRA_VIDEO_DURATIONS } from "./media-models.js";
 import { discoverDeepInfraSurfaces } from "./provider-models.js";
 

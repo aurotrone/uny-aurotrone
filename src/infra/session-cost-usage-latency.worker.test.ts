@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readUsageLatencyInDatabase } from "./session-cost-usage-latency.worker.js";
 import { resolveZstdCodec } from "./zstd-codec.js";
 
@@ -10,8 +10,8 @@ const START = Date.UTC(2026, 10, 1);
 const END = START + 14 * DAY - 1;
 
 it("samples the range p95 from the most recently active sessions; rows stay exact", async () => {
-  await withOTestState({ label: "usage-latency-p95" }, async () => {
-    const { db } = openOAgentDatabase({ agentId: "main" });
+  await withAurotroneTestState({ label: "usage-latency-p95" }, async () => {
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const node = db.prepare(
       "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES (?, ?, '{}', ?)",
     );
@@ -113,8 +113,8 @@ it("samples the range p95 from the most recently active sessions; rows stay exac
 });
 
 it("never returns a whole compressed body from a SQL function", async () => {
-  await withOTestState({ label: "usage-latency-compressed" }, async () => {
-    const { db, path } = openOAgentDatabase({ agentId: "main" });
+  await withAurotroneTestState({ label: "usage-latency-compressed" }, async () => {
+    const { db, path } = openAurotroneAgentDatabase({ agentId: "main" });
     db.prepare(
       "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES ('agent:main:dashboard:big', 'big', '{}', ?)",
     ).run(END);
@@ -183,8 +183,8 @@ it("never returns a whole compressed body from a SQL function", async () => {
       register(name, { ...options, varargs: true }, (...args: unknown[]) => {
         const value = fn(...args);
         if (
-          name === "o_transcript_payload_field" ||
-          name === "o_transcript_payload_fields"
+          name === "aurotrone_transcript_payload_field" ||
+          name === "aurotrone_transcript_payload_fields"
         ) {
           payloadFieldCalls += 1;
         }
@@ -210,8 +210,8 @@ it("never returns a whole compressed body from a SQL function", async () => {
 });
 
 it.each([1, 101])("bounds compressed p95 decoding for %i sessions", async (count) => {
-  await withOTestState({ label: "usage-latency-compressed-sample" }, async () => {
-    const { db, path } = openOAgentDatabase({ agentId: "main" });
+  await withAurotroneTestState({ label: "usage-latency-compressed-sample" }, async () => {
+    const { db, path } = openAurotroneAgentDatabase({ agentId: "main" });
     const repliesPerSession = 10_100 / count;
     const sessionIds = Array.from(
       { length: count },
@@ -276,8 +276,8 @@ it.each([1, 101])("bounds compressed p95 decoding for %i sessions", async (count
       register(name, { ...options, varargs: true }, (...args: unknown[]) => {
         const value = fn(...args);
         if (
-          name === "o_transcript_payload_field" ||
-          name === "o_transcript_payload_fields"
+          name === "aurotrone_transcript_payload_field" ||
+          name === "aurotrone_transcript_payload_fields"
         ) {
           payloadFieldCalls += 1;
         }
@@ -301,8 +301,8 @@ it.each([1, 101])("bounds compressed p95 decoding for %i sessions", async (count
 });
 
 it("uses a compressed previous-user timestamp for an untimed compressed reply", async () => {
-  await withOTestState({ label: "usage-latency-compressed-fallback" }, async () => {
-    const { db } = openOAgentDatabase({ agentId: "main" });
+  await withAurotroneTestState({ label: "usage-latency-compressed-fallback" }, async () => {
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const sessionId = "compressed-fallback";
     const sessionKey = `agent:main:dashboard:${sessionId}`;
     db.prepare(

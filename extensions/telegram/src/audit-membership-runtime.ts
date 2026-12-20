@@ -1,9 +1,9 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { makeProxyFetch } from "o/plugin-sdk/fetch-runtime";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { fetchWithTimeout } from "o/plugin-sdk/text-utility-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { fetchWithTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type {
   AuditTelegramGroupMembershipParams,
   TelegramGroupMembershipAudit,

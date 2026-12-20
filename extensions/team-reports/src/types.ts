@@ -1,4 +1,4 @@
-import type { RuntimeLogger } from "o/plugin-sdk/core";
+import type { RuntimeLogger } from "aurotrone/plugin-sdk/core";
 import type { z } from "zod";
 import type { resolveTeamReportsConfig, TeamReportsConfig } from "./config.js";
 import type { reportDocumentSchema, summaryDocumentSchema } from "./store-schema.js";

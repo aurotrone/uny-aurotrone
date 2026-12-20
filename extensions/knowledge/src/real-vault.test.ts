@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { cp, mkdir, readFile, writeFile, rename, link, symlink, access } from "node:fs/promises";
 import path from "node:path";
-import type { FeatureOperation } from "o/plugin-sdk/feature-contract";
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
+import type { FeatureOperation } from "aurotrone/plugin-sdk/feature-contract";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
 import { Check } from "typebox/value";
 import { expect, it } from "vitest";
 import { contract } from "./contract.js";
@@ -344,7 +344,7 @@ it("unrelated/corrupt operational databases and database links fail closed witho
 
 it("build metadata retains the real-vault configuration contract", async () => {
   const { default: entry } = await import("./index.js");
-  const { getToolPluginMetadata } = await import("o/plugin-sdk/tool-plugin");
+  const { getToolPluginMetadata } = await import("aurotrone/plugin-sdk/tool-plugin");
   const properties = entry.configSchema.jsonSchema!.properties as Record<
     string,
     Record<string, unknown>

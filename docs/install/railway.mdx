@@ -40,7 +40,7 @@ Deploy Aurotrone on Railway with a one-click template and access it through the 
   <Step title="Connect">
     Find your public URL in **Railway -> your service -> Settings -> Domains** -- either a generated domain (often `https://<something>.up.railway.app`) or your attached custom domain.
 
-    Open `https://<your-railway-domain>/o` and connect using the configured shared secret. The template uses `AUROTRONE_GATEWAY_TOKEN` by default; if you replace it with password auth, use that password instead.
+    Open `https://<your-railway-domain>/aurotrone` and connect using the configured shared secret. The template uses `AUROTRONE_GATEWAY_TOKEN` by default; if you replace it with password auth, use that password instead.
 
   </Step>
 </Steps>
@@ -58,7 +58,7 @@ aurotrone doctor --json
 
 ## Connect a channel
 
-Use the Control UI at `/o` or run `aurotrone onboard` via Railway's shell for channel setup instructions:
+Use the Control UI at `/aurotrone` or run `aurotrone onboard` via Railway's shell for channel setup instructions:
 
 - [Discord](/channels/discord)
 - [Telegram](/channels/telegram) (fastest -- just a bot token)

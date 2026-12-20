@@ -695,7 +695,7 @@ mod tests {
         );
         assert_eq!(
             install_kind_from_appimage_env(
-                Some(OsString::from("/tmp/O.AppImage")),
+                Some(OsString::from("/tmp/Aurotrone.AppImage")),
                 Platform::Linux,
             ),
             InstallKind::SelfInstall

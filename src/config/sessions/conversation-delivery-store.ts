@@ -1,9 +1,9 @@
 import { err, ok } from "@aurotrone/normalization-core/result";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
 import {
-  runOAgentWorkerWrite,
-  runOAgentWriteAdmission,
-} from "../../state/o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite,
+  runAurotroneAgentWriteAdmission,
+} from "../../state/aurotrone-agent-write-admission.js";
 import {
   ConversationDeliveryInputError,
   ConversationDeliveryMissingError,
@@ -76,7 +76,7 @@ function readConversationDelivery(
   }
   const { options, scope: preparedScope } = pinConversationDatabaseScope(scope);
   return deliveryResult(() =>
-    runOAgentWriteAdmission(options, () =>
+    runAurotroneAgentWriteAdmission(options, () =>
       withSessionHistoryWorkerDatabase(
         options,
         (reader) => reader.readConversationDelivery({ lookup, env: preparedScope.env }),
@@ -172,13 +172,13 @@ function writeConversationDelivery(
     });
   }
   const { options } = pinConversationDatabaseScope(scope);
-  const captured = captureOAgentDatabaseExecutionAsync(options).then(
+  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
     (execution) => ok(execution),
     (error: unknown) => err<never, unknown>(error),
   );
   return deliveryResult(async () => {
     try {
-      const result = await runOAgentWorkerWrite(options, async () => {
+      const result = await runAurotroneAgentWorkerWrite(options, async () => {
         const acquired = await captured;
         if (!acquired.ok) {
           throw acquired.error;

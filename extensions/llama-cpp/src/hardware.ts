@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { runExec } from "o/plugin-sdk/process-runtime";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
 import { resolveLlamaCppDataDir } from "./defaults.js";
 
 const GIB = 1024 ** 3;

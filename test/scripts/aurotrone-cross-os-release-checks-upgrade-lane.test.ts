@@ -53,7 +53,7 @@ const mocks = vi.hoisted(() => ({
   runInstallerSmoke: vi.fn(),
   resolveInstallerTargetVersion: vi.fn(),
   runCommand: vi.fn(),
-  runO: vi.fn(),
+  runAurotrone: vi.fn(),
   startGateway: vi.fn(),
   stopGateway: vi.fn(),
   waitForGateway: vi.fn(),
@@ -84,7 +84,7 @@ vi.mock(import("../../scripts/lib/cross-os-release-checks/runtime.ts"), async (i
   runAgentTurn: mocks.runAgentTurn,
   runDashboardSmoke: mocks.runDashboardSmoke,
   runModelsSet: mocks.runModelsSet,
-  runO: mocks.runO,
+  runAurotrone: mocks.runAurotrone,
   startGateway: mocks.startGateway,
   waitForGateway: mocks.waitForGateway,
 }));
@@ -104,7 +104,7 @@ vi.mock(
     ensureDevUpdateGitInstall: mocks.ensureDevUpdateGitInstall,
     resolveInstallerTargetVersion: mocks.resolveInstallerTargetVersion,
     runInstalledAgentTurn: mocks.runAgentTurn,
-    runInstalledCli: mocks.runO,
+    runInstalledCli: mocks.runAurotrone,
     runInstalledModelsSet: mocks.runInstalledModelsSet,
     runInstallerSmoke: mocks.runInstallerSmoke,
     startManualGatewayFromInstalledCli: mocks.startGateway,
@@ -122,9 +122,9 @@ import {
 const { createTempDir, trackTempDir } = createScriptTestHarness();
 
 const candidate = {
-  candidateTgz: "/tmp/o-candidate.tgz",
+  candidateTgz: "/tmp/aurotrone-candidate.tgz",
   candidateVersion: "2026.8.28-beta.1",
-  candidateFileName: "o-candidate.tgz",
+  candidateFileName: "aurotrone-candidate.tgz",
   sourceDir: "/tmp/source",
   sourceSha: "abc123",
 };
@@ -174,7 +174,7 @@ function expectCalls(count: number, ...functions: Array<ReturnType<typeof vi.fn>
 }
 
 function expectUpdateEnv(env: NodeJS.ProcessEnv) {
-  expect(mocks.runO).toHaveBeenCalledWith(
+  expect(mocks.runAurotrone).toHaveBeenCalledWith(
     expect.objectContaining({
       args: expect.arrayContaining(["update", "--json"]),
       env: expect.objectContaining(env),
@@ -184,7 +184,7 @@ function expectUpdateEnv(env: NodeJS.ProcessEnv) {
 
 const updateTimeout = () =>
   new Error(
-    "Command timed out: C:\\prefix\\node_modules\\aurotrone\\o.mjs update --tag http://127.0.0.1:49951/o-candidate.tgz --yes --json --no-restart --timeout 1200",
+    "Command timed out: C:\\prefix\\node_modules\\aurotrone\\aurotrone.mjs update --tag http://127.0.0.1:49951/aurotrone-candidate.tgz --yes --json --no-restart --timeout 1200",
   );
 
 function expectPhases(
@@ -197,17 +197,17 @@ function expectPhases(
 }
 
 function cliCalls(command: string) {
-  return mocks.runO.mock.calls
+  return mocks.runAurotrone.mock.calls
     .map(([call]) => call)
     .filter((call) => call.args[0] === command);
 }
 
 function upgradeParams() {
   return {
-    baselineSpec: "o@2026.7.1",
+    baselineSpec: "aurotrone@2026.7.1",
     baselineTgz: "",
     build: candidate,
-    candidateUrl: "http://127.0.0.1:49951/o-candidate.tgz",
+    candidateUrl: "http://127.0.0.1:49951/aurotrone-candidate.tgz",
     ref: "main",
     sourceSha: candidate.sourceSha,
     runDiscordRoundtrip: false,
@@ -232,7 +232,7 @@ function arrangeSuccessfulLane() {
   installedVersion(candidate.candidateVersion);
   mocks.runBundledPluginPostinstall.mockResolvedValue(undefined);
   mocks.runCommand.mockResolvedValue(commandResult());
-  mocks.runO.mockResolvedValue(commandResult("{}"));
+  mocks.runAurotrone.mockResolvedValue(commandResult("{}"));
   mocks.resolveInstallerTargetVersion.mockResolvedValue("2026.7.1");
   mocks.runInstallerSmoke.mockImplementation(async ({ lane }) => trackTempDir(lane.rootDir));
   mocks.verifyFreshShellCommand.mockResolvedValue({ cliPath: join(logsDir, "aurotrone") });
@@ -246,7 +246,7 @@ function arrangeSuccessfulLane() {
 
 describe("cross-OS manual gateway lane evidence", () => {
   beforeEach(() => {
-    logsDir = createTempDir("o-upgrade-lane-test-");
+    logsDir = createTempDir("aurotrone-upgrade-lane-test-");
     mocks.ensureLocalNpmShim.mockImplementation(({ rootDir }) => trackTempDir(rootDir));
     vi.mocked(sleep).mockResolvedValue(undefined);
     arrangeSuccessfulLane();
@@ -394,7 +394,7 @@ describe("cross-OS manual gateway lane evidence", () => {
           phases.push("models-set");
           expect(await probeBind(port)).toBe("EADDRINUSE");
           if (_name === "fresh") {
-            writeFileSync(join(lane.stateDir, "o.json"), "{}\n", "utf8");
+            writeFileSync(join(lane.stateDir, "aurotrone.json"), "{}\n", "utf8");
           }
         });
         mocks.runInstalledModelsSet.mockImplementation(() =>
@@ -444,7 +444,7 @@ describe("cross-OS manual gateway lane evidence", () => {
       };
       let configPath = "";
       mocks.runModelsSet.mockImplementation(async ({ lane }) => {
-        configPath = join(lane.stateDir, "o.json");
+        configPath = join(lane.stateDir, "aurotrone.json");
         writeFileSync(configPath, JSON.stringify(authored), "utf8");
       });
       mocks.waitForGateway.mockImplementation(async () => {
@@ -455,14 +455,14 @@ describe("cross-OS manual gateway lane evidence", () => {
             ...authored.plugins,
             entries: {
               ...authored.plugins.entries,
-              wiki: { enabled: false, config: { store: { path: "~/.o/wiki" } } },
+              wiki: { enabled: false, config: { store: { path: "~/.aurotrone/wiki" } } },
             },
           },
         });
         if (outcome === "missing") {
           delete config.plugins.entries.wiki.config.store.path;
         } else if (outcome === "expanded") {
-          config.plugins.entries.wiki.config.store.path = "C:\\Users\\fixture\\.o\\wiki";
+          config.plugins.entries.wiki.config.store.path = "C:\\Users\\fixture\\.aurotrone\\wiki";
         }
         writeFileSync(configPath, JSON.stringify(config), "utf8");
       });
@@ -514,7 +514,7 @@ describe("cross-OS manual gateway lane evidence", () => {
         }
         return commandResult(args.includes("session-key") ? "agent:main:retained" : "{}");
       });
-      mocks.runO.mockImplementation(async ({ args }: { args: string[] }) => {
+      mocks.runAurotrone.mockImplementation(async ({ args }: { args: string[] }) => {
         if (args[0] === "update") {
           return jsonResult(
             { status: outcome === "pass" ? "ok" : outcome === "skipped" ? "skipped" : "error" },
@@ -600,7 +600,7 @@ describe("cross-OS manual gateway lane evidence", () => {
       });
       vi.spyOn(process, "kill").mockReturnValue(true);
       mocks.runCommand.mockImplementationOnce(realProcess.runCommand);
-      mocks.runO.mockImplementationOnce(realRuntime.runO);
+      mocks.runAurotrone.mockImplementationOnce(realRuntime.runAurotrone);
       const running = runUpgradeLane(upgradeParams());
       await vi.advanceTimersByTimeAsync(2_520_000);
       expect(spawnSync).toHaveBeenCalledWith(
@@ -640,7 +640,7 @@ describe("cross-OS manual gateway lane evidence", () => {
       "../../scripts/lib/cross-os-release-checks/install.ts",
     );
     windows();
-    mocks.runO.mockRejectedValueOnce(updateTimeout());
+    mocks.runAurotrone.mockRejectedValueOnce(updateTimeout());
     mocks.installPackageSpec
       .mockImplementationOnce(async () => {})
       .mockImplementationOnce(realInstall.installPackageSpec);
@@ -679,7 +679,7 @@ describe("cross-OS manual gateway lane evidence", () => {
 
   describe("prepared release-aware first hop", () => {
     function arrangePreparedUpdate(lastRun: Record<string, unknown>) {
-      mocks.runO.mockImplementation(async ({ args }) =>
+      mocks.runAurotrone.mockImplementation(async ({ args }) =>
         args[0] === "update" && args.includes("--tag")
           ? jsonResult({ runId: "run-1", phase: "activating", status: "running" })
           : commandResult("{}"),
@@ -715,8 +715,8 @@ describe("cross-OS manual gateway lane evidence", () => {
         }
         return settledStatus(command, args, options);
       });
-      const preparedCli = mocks.runO.getMockImplementation()!;
-      mocks.runO.mockImplementation(async (call) => {
+      const preparedCli = mocks.runAurotrone.getMockImplementation()!;
+      mocks.runAurotrone.mockImplementation(async (call) => {
         if (call.args[0] === "plugins") {
           expect(call.cliPath).toMatch(/[\\/]git-install[\\/]aurotrone[\\/]aurotrone\.mjs$/u);
           if (call.args.includes("npm-pack:/candidate-codex.tgz")) {
@@ -764,7 +764,7 @@ describe("cross-OS manual gateway lane evidence", () => {
     windows();
     let npmLogPath = "";
     let capturedBeforeFallback = false;
-    mocks.runO.mockImplementationOnce(async ({ env }) => {
+    mocks.runAurotrone.mockImplementationOnce(async ({ env }) => {
       const npmLogsDir = join(env.LOCALAPPDATA, "npm-cache", "_logs");
       mkdirSync(npmLogsDir, { recursive: true });
       npmLogPath = join(npmLogsDir, "2026-08-29T00_00_00_000Z-debug-0.log");
@@ -792,7 +792,7 @@ describe("cross-OS manual gateway lane evidence", () => {
 
   it("retains sanitized updater timings when a later upgrade phase fails", async () => {
     windows();
-    mocks.runO.mockResolvedValue(
+    mocks.runAurotrone.mockResolvedValue(
       jsonResult({
         durationMs: 622_000,
         root: String.raw`C:\npm-updater-private-fixture\aurotrone`,
@@ -831,14 +831,14 @@ describe("cross-OS manual gateway lane evidence", () => {
       windows();
       const params = {
         ...upgradeParams(),
-        baselineSpec: "o@latest",
+        baselineSpec: "aurotrone@latest",
         build: { ...candidate, candidateVersion: "2026.9.7" },
       };
       const unsettledExit = {
         exitCode: 13,
         stdout: "",
         stderr:
-          "Warning: Detected unsettled top-level await at file:///C:/prefix/node_modules/o/o.mjs:757",
+          "Warning: Detected unsettled top-level await at file:///C:/prefix/node_modules/aurotrone/aurotrone.mjs:757",
       };
       mocks.readInstalledVersion
         .mockReset()
@@ -847,7 +847,7 @@ describe("cross-OS manual gateway lane evidence", () => {
         .mockReturnValueOnce(retryOutcome === "switched install" ? "2026.9.7" : "2026.9.6")
         .mockReturnValue("2026.9.7");
       installedVersion("2026.9.7");
-      mocks.runO.mockResolvedValueOnce(unsettledExit).mockImplementationOnce(async () => {
+      mocks.runAurotrone.mockResolvedValueOnce(unsettledExit).mockImplementationOnce(async () => {
         if (retryOutcome === "timeout") {
           throw updateTimeout();
         }
@@ -869,7 +869,7 @@ describe("cross-OS manual gateway lane evidence", () => {
       expect(mocks.installPackageSpec).toHaveBeenCalledTimes(
         retryOutcome === "unsettled-exit" ? 2 : 1,
       );
-      expect(mocks.runO.mock.calls.some(([call]) => call.args[1] === "status")).toBe(
+      expect(mocks.runAurotrone.mock.calls.some(([call]) => call.args[1] === "status")).toBe(
         retryOutcome === "success",
       );
       expect(mocks.runAgentTurn).toHaveBeenCalledTimes(recovered ? 1 : 0);

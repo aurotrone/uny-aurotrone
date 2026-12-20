@@ -4,7 +4,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveAgentSkillsRoot } from "../../skills/loading/skill-paths.js";
 import { loadWorkspaceSkills } from "../../skills/loading/workspace-skill-loader.js";
 import { buildSkillSnapshot } from "../../skills/loading/workspace-skill-prompt.js";
@@ -19,7 +19,7 @@ import { createInstalledSkillTools } from "../tools/installed-skill-tools.js";
 import { registerAgentWorkspaceAccess } from "../workspace-access.js";
 import { prepareEmbeddedSkills } from "./skill-runtime.js";
 
-const resolveWorkshopSkillsDir = (config: OConfig, agentId: string) =>
+const resolveWorkshopSkillsDir = (config: AurotroneConfig, agentId: string) =>
   resolveAgentSkillsRoot({ config, agentId, dirName: "workshop-skills" });
 
 const libraryFixture = vi.hoisted(() => ({ entries: [] as SkillEntry[] }));

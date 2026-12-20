@@ -1,4 +1,4 @@
-import { sanitizeForPlainText } from "o/plugin-sdk/channel-outbound";
+import { sanitizeForPlainText } from "aurotrone/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 import {
   protectIMessageFencedRoleMarkers as protectRoles,

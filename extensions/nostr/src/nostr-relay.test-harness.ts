@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import type { Socket } from "node:net";
 import { verifyEvent, type Event } from "nostr-tools";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { WebSocketServer } from "ws";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 

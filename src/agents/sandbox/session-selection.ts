@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SkillSnapshot } from "../../skills/types.js";
 import { resolveSubagentSessionAttachmentRootDir } from "../subagents/subagent-attachment-paths.js";
 import { resolveSandboxConfigForAgent } from "./config.js";
@@ -8,7 +8,7 @@ import type { resolveSandboxRuntimeStatus } from "./runtime-status.js";
 
 export async function resolveSandboxSession(params: {
   skillsSnapshot?: Pick<SkillSnapshot, "librarySelections">;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   preparedRuntimeStatus: ReturnType<typeof resolveSandboxRuntimeStatus>;

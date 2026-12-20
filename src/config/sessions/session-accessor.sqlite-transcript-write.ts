@@ -1,9 +1,9 @@
 import { isMainThread } from "node:worker_threads";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import type {
   SessionTranscriptAccessScope,
   SessionTranscriptWriteScope,
@@ -78,7 +78,7 @@ export async function rewriteTranscriptEventRowsExact(
     return await runExclusiveSqliteSessionWrite(
       resolved,
       async () =>
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) => {
             const currentGeneration =
               readTranscriptGenerationInTransaction(database, resolved.sessionId) ?? null;
@@ -111,7 +111,7 @@ export async function appendTranscriptEvent(
   assertSqliteTranscriptWriteIdentity(scope);
   return withPreparedSqliteScope(scope, async (prepared) => {
     const resolved = { ...prepared, sessionId: scope.sessionId };
-    if (isMainThread && supportsOAgentDatabaseExecution(toDatabaseOptions(resolved))) {
+    if (isMainThread && supportsAurotroneAgentDatabaseExecution(toDatabaseOptions(resolved))) {
       if (options.beforeCommitInTransaction) {
         throw new Error(
           "Transcript transaction callbacks require worker-local execution; use a prepared transcript event",
@@ -129,7 +129,7 @@ export async function appendTranscriptEvent(
     return runExclusiveSqliteSessionWrite(
       resolved,
       async () => {
-        return runOAgentWriteTransaction(
+        return runAurotroneAgentWriteTransaction(
           (database) => {
             options.beforeCommitInTransaction?.();
             return (
@@ -207,7 +207,7 @@ async function withHostTranscriptWriteLock<T>(
   assertSqliteTranscriptWriteIdentity(fenced);
   return withPreparedSqliteScope(fenced, async (prepared) => {
     const resolved = { ...prepared, sessionId: fenced.sessionId };
-    if (!isMainThread || !supportsOAgentDatabaseExecution(toDatabaseOptions(resolved))) {
+    if (!isMainThread || !supportsAurotroneAgentDatabaseExecution(toDatabaseOptions(resolved))) {
       return runNativeTranscriptWriteLock(fenced, run);
     }
     const captured = captureLifecycleDatabaseScope(resolved);
@@ -249,20 +249,20 @@ async function runNativeTranscriptWriteLock<T>(
           await publishTranscriptUpdate(scope, update);
         },
         readEvents: async () => {
-          const database = openOAgentDatabase(databaseOptions);
+          const database = openAurotroneAgentDatabase(databaseOptions);
           const snapshot = readTranscriptSnapshot(database, resolved.sessionId);
           transcriptSnapshot = { kind: "current", digest: snapshot.digest };
           return snapshot.events;
         },
         readMessageFacts: async (params) =>
-          readTranscriptMirrorFacts(openOAgentDatabase(databaseOptions), resolved, params),
+          readTranscriptMirrorFacts(openAurotroneAgentDatabase(databaseOptions), resolved, params),
         replaceEvents: async (events) => {
           if (transcriptSnapshot?.kind === "stale") {
             throw new SqliteTranscriptMutationConflictError(resolved.sessionId);
           }
           const expectedDigest =
             transcriptSnapshot?.kind === "current" ? transcriptSnapshot.digest : undefined;
-          const nextDigest = runOAgentWriteTransaction(
+          const nextDigest = runAurotroneAgentWriteTransaction(
             (writeDatabase) => {
               assertLockedTranscriptWriteAllowed(writeDatabase, resolved, fencedScope);
               if (expectedDigest !== undefined) {
@@ -295,7 +295,7 @@ async function runNativeTranscriptWriteLock<T>(
           let result: TranscriptMessageAppendResult<unknown> | undefined;
           const snapshotState = transcriptSnapshot;
           let nextSnapshotState = snapshotState;
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             (writeDatabase) => {
               assertLockedTranscriptWriteAllowed(writeDatabase, resolved, fencedScope);
               const options = prepare?.(writeDatabase) ?? requested;
@@ -342,7 +342,7 @@ async function runNativeTranscriptWriteLock<T>(
           let result: TranscriptMessageAppendResult<unknown> | undefined;
           let lifecycleRevision: string | undefined;
           let messageSeq: number | undefined;
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             (writeDatabase) => {
               lifecycleRevision = assertLockedTranscriptWriteAllowed(
                 writeDatabase,

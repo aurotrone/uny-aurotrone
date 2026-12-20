@@ -20,7 +20,7 @@ import {
 
 const { fixture, reuseCompletedSetup, outcomeRef, describePosix } =
   createMergeOutcomeFixtureHarness();
-const bindingRef = "refs/o/pr-workflow-bindings/123";
+const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
 const wrapper = readFileSync("scripts/pr", "utf8");
 const gitOwner = wrapper.slice(
   wrapper.indexOf("pr_batch_wrapper_git() {"),

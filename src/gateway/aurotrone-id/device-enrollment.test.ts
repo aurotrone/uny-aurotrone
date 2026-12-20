@@ -4,7 +4,7 @@ import {
   formatIrohEndpointKey,
   randomBytes,
   type AuroBinding,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { EnrollRelay } from "./ceremony-relay.js";
 import type { ClientTrust, DeliveryHead } from "./client-trust.js";
 import { createDeviceEnrollment } from "./device-enrollment.js";

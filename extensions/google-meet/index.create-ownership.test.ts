@@ -1,6 +1,6 @@
-import * as gatewayRuntime from "o/plugin-sdk/gateway-runtime";
-import { createRequireRecord, useMeetingTestState } from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
+import { createRequireRecord, useMeetingTestState } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { MEET_URL, MEET_URL_EN } from "./src/test-support/fixtures.test-helpers.js";
@@ -39,7 +39,7 @@ function browserProxyPayload(result: unknown) {
 }
 
 describe("registered Google Meet create tab ownership", () => {
-  meetingTestState = useMeetingTestState(createOTestState);
+  meetingTestState = useMeetingTestState(createAurotroneTestState);
   afterEach(() => vi.restoreAllMocks());
 
   it("rejects invalid join choices before launching a browser or creating a space", async () => {

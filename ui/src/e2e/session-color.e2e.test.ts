@@ -20,7 +20,7 @@ const suite = createSessionManagementE2eSuite();
 const button = (scope: Page | Locator, name: string) =>
   scope.getByRole("button", { name, exact: true });
 const headerPanel = (page: Page) =>
-  page.locator("o-chat-header-session-menu .chat-header-session-menu__panel");
+  page.locator("aurotrone-chat-header-session-menu .chat-header-session-menu__panel");
 const expectFocused = (locator: Locator) =>
   expect
     .poll(() =>

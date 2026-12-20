@@ -14,7 +14,7 @@ const pluginPath = "/src/pages/plugin/session-navigation.test-fixture.html";
 const otherPluginPath = "/src/pages/plugin/other.html";
 const externalPath = "https://unrelated.example/panel";
 const sessionKey = "agent:writer:subagent:11111111-2222-4333-8444-555555555555";
-const message = { type: "o-plugin-session-open", sessionKey };
+const message = { type: "aurotrone-plugin-session-open", sessionKey };
 const dispose: Array<() => void> = [];
 
 beforeEach(() => {
@@ -125,7 +125,7 @@ it("routes a sandbox-frame click with the base path and selection order", async 
   );
   expect(navigate).toHaveBeenCalledExactlyOnceWith("chat", {
     pathname: "/console/chat/writer/subagent/11111111-2222-4333-8444-555555555555",
-    search: "?__oSessionFacePreference=1",
+    search: "?__aurotroneSessionFacePreference=1",
   });
 });
 
@@ -140,7 +140,7 @@ it("preserves the existing preferred face and explicit global owner", async () =
   expect(setSessionKey).toHaveBeenLastCalledWith("global");
   expect(navigate).toHaveBeenLastCalledWith("chat", {
     pathname: "/console/chat/research",
-    search: "?__oSessionFacePreference=1",
+    search: "?__aurotroneSessionFacePreference=1",
   });
 });
 
@@ -158,8 +158,8 @@ it("rejects other windows, wrong origins, response channels, and malformed reque
   for (const invalid of [
     null,
     [],
-    "o-plugin-session-open",
-    { ...message, type: "o-session-open" },
+    "aurotrone-plugin-session-open",
+    { ...message, type: "aurotrone-session-open" },
     { ...message, sessionKey: 1 },
     { ...message, sessionKey: "" },
     { ...message, sessionKey: " agent:writer:main" },

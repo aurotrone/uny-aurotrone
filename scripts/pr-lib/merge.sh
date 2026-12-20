@@ -154,7 +154,7 @@ mainline_drift_requires_sync() (
   fi
 
   local scratch
-  scratch=$(mktemp -d "${TMPDIR:-/tmp}/o-pr-drift.XXXXXX") || return 2
+  scratch=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-drift.XXXXXX") || return 2
   trap 'rm -rf -- "$scratch" || exit 2' EXIT
   local delta_file="$scratch/mainline"
   local prepared_files_file="$scratch/prepared"
@@ -421,8 +421,8 @@ merge_verify() {
     echo "No required checks configured for this PR."
   fi
   if [ "$github_pending" = true ] && ! printf '%s\n' "$checks_json" | jq -e \
-    'any(.[]; .name == "o/ci-gate")' >/dev/null; then
-    echo "Deferred GitHub gates require the enforced o/ci-gate context." >&2
+    'any(.[]; .name == "aurotrone/ci-gate")' >/dev/null; then
+    echo "Deferred GitHub gates require the enforced aurotrone/ci-gate context." >&2
     return 1
   fi
   printf '%s\n' "$checks_json" | jq -r '.[] | "\(.bucket)\t\(.name)\t\(.state)"' || return 1
@@ -433,9 +433,9 @@ merge_verify() {
   failed_required=$(printf '%s\n' "$checks_json" | jq --argjson deferred "$github_pending" '
     . as $checks | [.[] |
       select(.bucket != "pass" and .bucket != "pending") |
-      select(($deferred and .name == "o/ci-gate" and
+      select(($deferred and .name == "aurotrone/ci-gate" and
         .bucket == "skipping" and .state == "SKIPPED" and
-        any($checks[]; .name == "o/ci-gate" and
+        any($checks[]; .name == "aurotrone/ci-gate" and
           (.bucket == "pass" or .bucket == "pending"))) | not)
     ] | length
   ') || return 1
@@ -458,7 +458,7 @@ merge_verify() {
     # variant. Other checks and the original prior-green route stay strict.
     printf '%s\n%s\n' "$checks_json" "$MERGE_PRIOR_CI_PROOF" | jq -se '
       select(length == 2) | .[1] as $proof | .[0] | all(.[]; .bucket == "pass" or
-      (.name == "o/ci-gate" and
+      (.name == "aurotrone/ci-gate" and
         (if $proof.changeKind == "pre-existing-failure" then (.bucket == "fail" or .bucket == "cancel")
          else (.bucket == "pending" or .bucket == "skipping") end)))' >/dev/null || return 1
   elif [ "$failed_required" -gt 0 ]; then
@@ -1653,7 +1653,7 @@ merge_run() {
     crabbox_check_url=$(jq -r .crabboxCheckUrl .local/merge-crabbox-bypass.json)
     ci_gate_url=$(jq -r .ciGateUrl .local/merge-crabbox-bypass.json)
     printf -v comment_body \
-      '%s\n- Alternate gate: [o/crabbox-gate](%s)\n- Hosted CI infrastructure failure: [o/ci-gate](%s)\n- Landing parent audit: %s (expected `%s`, actual `%s`)' \
+      '%s\n- Alternate gate: [aurotrone/crabbox-gate](%s)\n- Hosted CI infrastructure failure: [aurotrone/ci-gate](%s)\n- Landing parent audit: %s (expected `%s`, actual `%s`)' \
       "$comment_body" \
       "$crabbox_check_url" \
       "$ci_gate_url" \

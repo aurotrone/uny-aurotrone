@@ -1,7 +1,7 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.InvokeResult
-import ai.o.app.hasPermission
+import ai.aurotrone.app.gateway.InvokeResult
+import ai.aurotrone.app.hasPermission
 import android.Manifest
 import android.content.Context
 import android.provider.CallLog

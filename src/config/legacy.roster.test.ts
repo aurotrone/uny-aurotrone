@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { configIncludeOwnsAgentRoster } from "./agent-roster-provenance.js";
 import { createConfigIO, readConfigFileSnapshot, resetConfigRuntimeState } from "./config.js";
 import { projectLegacyAgentRosterEntries } from "./legacy.roster.js";
-import type { ConfigFileSnapshot } from "./types.o.js";
+import type { ConfigFileSnapshot } from "./types.aurotrone.js";
 import { validateConfigObjectRaw } from "./validation.js";
 
 function readSnapshot() {
@@ -189,8 +189,8 @@ describe("persisted implicit-main roster migration", () => {
           expect(after.sourceConfig.agents?.entries?.first?.workspace).toBe(workspace);
           expect(await fs.readFile(`${configPath}.bak`, "utf8")).toBe(raw);
         } finally {
-          await closeOStateDatabaseByPathAsync(
-            resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: path.dirname(configPath) }),
+          await closeAurotroneStateDatabaseByPathAsync(
+            resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: path.dirname(configPath) }),
           );
         }
       });

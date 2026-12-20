@@ -11,14 +11,14 @@ import {
 
 const state = "/home/node/.aurotrone";
 const workspace = path.join(state, "workspace");
-const agentPath = path.join(state, "agents/main/agent/o-agent.sqlite");
-const sharedPath = path.join(state, "state/o.sqlite");
+const agentPath = path.join(state, "agents/main/agent/aurotrone-agent.sqlite");
+const sharedPath = path.join(state, "state/aurotrone.sqlite");
 const recordPath = path.join(state, "container-image-fixture.json");
 const corpusPath = "/proof/state-corpus/2026.9.2";
 const setup = { version: 1, setupCompletedAt: "2026-07-02T00:00:00.000Z" };
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
-const schemaVersions = readJson("/app/package.json").o.schemaVersions;
+const schemaVersions = readJson("/app/package.json").aurotrone.schemaVersions;
 function open(file, fn) {
   const db = new DatabaseSync(file, { readOnly: true });
   try {
@@ -94,7 +94,7 @@ function verifyBackup(file, expected) {
   return { path: matches[0], backupId, sha256: sha(fs.readFileSync(matches[0])) };
 }
 function verifyWorkspace(required) {
-  const legacy = path.join(workspace, "o-workspace-state.json");
+  const legacy = path.join(workspace, "aurotrone-workspace-state.json");
   if (!required && fs.existsSync(legacy)) {
     assert.deepEqual(readJson(legacy), setup);
     return { legacyPreserved: true };
@@ -102,7 +102,7 @@ function verifyWorkspace(required) {
   assert(!fs.existsSync(legacy), "Legacy workspace state was not retired");
   const archives = fs
     .readdirSync(workspace)
-    .filter((name) => name.startsWith("o-workspace-state.json.migrated."));
+    .filter((name) => name.startsWith("aurotrone-workspace-state.json.migrated."));
   assert.equal(archives.length, 1);
   assert.deepEqual(readJson(path.join(workspace, archives[0])), setup);
   open(sharedPath, (db) => {
@@ -118,9 +118,9 @@ function seed(unsafe) {
   assert(!fs.existsSync(sharedPath) && !fs.existsSync(agentPath));
   const corpusHashes = {
     "manifest.json": "4bea2b9a37d9fe9074be78ac7b671216acc75f436d06023ba184ba4ddc995e7d",
-    "state/state/o.sqlite":
+    "state/state/aurotrone.sqlite":
       "fb532c2017744b962ea20d28cf4c5db04a822050617e88d86c275da9de5f11b1",
-    "state/agents/main/agent/o-agent.sqlite":
+    "state/agents/main/agent/aurotrone-agent.sqlite":
       "b6a2acab9c22ab197a5e1e19787b3be59585fab7719f6553ab545113d21b5e55",
   };
   for (const [file, expected] of Object.entries(corpusHashes)) {
@@ -143,7 +143,7 @@ function seed(unsafe) {
     }
   }
   fs.mkdirSync(workspace, { recursive: true });
-  fs.writeFileSync(path.join(workspace, "o-workspace-state.json"), JSON.stringify(setup));
+  fs.writeFileSync(path.join(workspace, "aurotrone-workspace-state.json"), JSON.stringify(setup));
   const config = readJson(path.join(state, "aurotrone.json"));
   assert.equal(config.agents.defaults.workspace, "/home/fixture/workspace");
   assert.equal(config.agents.entries.main.workspace, "/home/fixture/workspace");
@@ -173,7 +173,7 @@ function seed(unsafe) {
     const rows = db.prepare("SELECT agent_id, path FROM agent_databases").all();
     assert.equal(rows.length, 1);
     assert.equal(rows[0].agent_id, "main");
-    assert.equal(rows[0].path, "agents/main/agent/o-agent.sqlite");
+    assert.equal(rows[0].path, "agents/main/agent/aurotrone-agent.sqlite");
     assert.equal(path.resolve(state, rows[0].path), agentPath);
   });
   fs.writeFileSync(recordPath, JSON.stringify(record, null, 2));
@@ -237,7 +237,7 @@ function rpc(method, params) {
   const result = spawnSync(
     process.execPath,
     [
-      "/app/o.mjs",
+      "/app/aurotrone.mjs",
       "gateway",
       "call",
       method,

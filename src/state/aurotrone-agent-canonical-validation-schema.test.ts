@@ -13,22 +13,22 @@ import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import { captureRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
 import type { RetainedNativeWorker } from "../infra/worker-native-lifecycle.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   assertCanonicalSessionValidationSchema as assertSchema,
   canonicalSessionValidationSchemaSql,
-} from "./o-agent-canonical-validation-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as currentVersion } from "./o-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease as withMaintenance } from "./o-agent-db-maintenance-lease.js";
-import { openOAgentDatabaseReadOnly } from "./o-agent-db-readonly-open.js";
-import { ensureOAgentDatabaseSchema } from "./o-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_V21_SQL } from "./o-agent-schema-v21.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./o-agent-schema-v24.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+} from "./aurotrone-agent-canonical-validation-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION as currentVersion } from "./aurotrone-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease as withMaintenance } from "./aurotrone-agent-db-maintenance-lease.js";
+import { openAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly-open.js";
+import { ensureAurotroneAgentDatabaseSchema } from "./aurotrone-agent-db-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_V21_SQL } from "./aurotrone-agent-schema-v21.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./aurotrone-agent-schema-v24.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import {
-  assertOMigrationWitnessPreserved as assertPreserved,
-  captureOMigrationWitness as captureWitness,
-} from "./o-migration-witness.js";
+  assertAurotroneMigrationWitnessPreserved as assertPreserved,
+  captureAurotroneMigrationWitness as captureWitness,
+} from "./aurotrone-migration-witness.js";
 
 const key = "agent:main:target";
 const sibling = "agent:main:sibling";
@@ -67,7 +67,7 @@ function withMigrationDatabase(
   version: 20 | 24,
   run: (fixture: MigrationFixture) => Promise<void>,
 ) {
-  return withOTestState({ scenario: "minimal" }, async (state) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const pathname = state.path("migration.sqlite");
     const db = new DatabaseSync(pathname);
     try {
@@ -83,7 +83,7 @@ function withMigrationDatabase(
         db,
         env: state.env,
         pathname,
-        migrate: () => ensureOAgentDatabaseSchema(db, options),
+        migrate: () => ensureAurotroneAgentDatabaseSchema(db, options),
       });
     } finally {
       db.setAuthorizer(null);
@@ -136,8 +136,8 @@ describe("canonical validation schema admission", () => {
     cause: expect.objectContaining({ message: expect.stringMatching(/missing or drifted/u) }),
   });
   it("avoids comparison SQL in fresh workers while forwarding runtime facts and detecting schema drift", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const factKey = "o.sqliteNativeRuntimeAdmission";
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const factKey = "aurotrone.sqliteNativeRuntimeAdmission";
       const originalFacts = getEnvironmentData(factKey);
       const installFacts = (value?: Parameters<typeof setEnvironmentData>[1]) =>
         setEnvironmentData(factKey, value);
@@ -210,7 +210,7 @@ describe("canonical validation schema admission", () => {
               schemaSql: AUROTRONE_AGENT_SCHEMA_SQL,
               loader: import.meta.resolve("tsx/esm/api"),
               native: new URL("../infra/node-sqlite.ts", import.meta.url).href,
-              canonical: new URL("./o-agent-canonical-validation-schema.ts", import.meta.url)
+              canonical: new URL("./aurotrone-agent-canonical-validation-schema.ts", import.meta.url)
                 .href,
             },
           },
@@ -271,7 +271,7 @@ describe("canonical validation schema admission", () => {
     });
   });
   it("refuses a drifted canonical trigger at read-only open", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const pathname = state.path("drifted.sqlite");
       const seed = new DatabaseSync(pathname);
       try {
@@ -284,7 +284,7 @@ describe("canonical validation schema admission", () => {
         seed.close();
       }
       expect(() => {
-        const opened = openOAgentDatabaseReadOnly({
+        const opened = openAurotroneAgentDatabaseReadOnly({
           agentId: "main",
           path: pathname,
           env: state.env,

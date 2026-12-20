@@ -3,7 +3,7 @@ import {
   type SqliteSessionFileMarker,
 } from "../config/sessions/legacy-sqlite-marker.js";
 import { createUsageCalendar } from "../shared/usage-calendar.js";
-import { hasSessionUsageTables } from "../state/o-agent-session-usage-schema.js";
+import { hasSessionUsageTables } from "../state/aurotrone-agent-session-usage-schema.js";
 import type { SessionCostUsageRollupRow } from "./session-cost-usage-cache.kernel.js";
 import {
   createUsageArchiveIndex,

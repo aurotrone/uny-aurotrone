@@ -6,7 +6,7 @@ import type { ModelCatalogCost } from "@aurotrone/model-catalog-core/model-catal
 import { normalizeProviderId } from "../agents/model-ref-shared.js";
 import { createStaticProviderModelIdNormalizer } from "../agents/model-selection-normalize.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createInstalledPluginEnabledPredicate } from "../plugins/installed-plugin-index.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { getPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
@@ -14,7 +14,7 @@ import {
   resolvePluginMetadataSnapshotAsync,
   type PluginMetadataSnapshot,
 } from "../plugins/plugin-metadata-snapshot.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { planEffectiveModelCatalogRows } from "./index.js";
 import type { RemoteModelCatalogPrice, RemoteModelCatalogUpstreamPrice } from "./remote-bundle.js";
 import { isRemoteModelCatalogRefreshEnabled } from "./remote-config.js";
@@ -32,7 +32,7 @@ type ExternalPricingPolicy = {
   priceAs?: string;
 };
 export type PricingContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   normalizeKey: (provider: string, model: string) => string;
   catalog: ReadonlyMap<string, PricingValue>;
   hosted: Readonly<Record<string, RemoteModelCatalogPrice>>;
@@ -43,14 +43,14 @@ export type PricingContext = {
   fingerprint: string;
 };
 
-const EMPTY_CONFIG: OConfig = {};
+const EMPTY_CONFIG: AurotroneConfig = {};
 const pricingContextByConfig = new WeakMap<
-  OConfig,
+  AurotroneConfig,
   { absent?: PricingContext; catalogs: WeakMap<ActiveRemoteModelCatalog, PricingContext> }
 >();
 
 function readPricingContext(
-  config: OConfig,
+  config: AurotroneConfig,
   catalog: ActiveRemoteModelCatalog | undefined,
 ): PricingContext | undefined {
   const contexts = pricingContextByConfig.get(config);
@@ -58,7 +58,7 @@ function readPricingContext(
 }
 
 function retainPricingContext(
-  config: OConfig,
+  config: AurotroneConfig,
   catalog: ActiveRemoteModelCatalog | undefined,
   context: PricingContext,
 ): void {
@@ -76,7 +76,7 @@ function retainPricingContext(
 
 function activeManifestRegistry(
   snapshot: PluginMetadataSnapshot,
-  config: OConfig,
+  config: AurotroneConfig,
 ): PluginManifestRegistry {
   if (config.plugins?.enabled === false) {
     return { plugins: [], diagnostics: [] };
@@ -100,7 +100,7 @@ function normalizedHostedKey(
 }
 
 function buildPricingContext(
-  config: OConfig,
+  config: AurotroneConfig,
   snapshot: PluginMetadataSnapshot | undefined,
 ): PricingContext {
   const registry = snapshot
@@ -213,7 +213,7 @@ function buildPricingContext(
 }
 
 export async function prepareModelPricingContext(
-  config: OConfig = EMPTY_CONFIG,
+  config: AurotroneConfig = EMPTY_CONFIG,
 ): Promise<PricingContext> {
   const existing = readPricingContext(config, getActiveRemoteModelCatalog(config));
   if (existing) {

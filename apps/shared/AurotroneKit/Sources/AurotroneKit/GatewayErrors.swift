@@ -1,16 +1,16 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
-func gatewayErrorDetails(_ error: ErrorShape?) -> [String: OProtocol.AnyCodable] {
-    var details = error?.details?.value as? [String: OProtocol.AnyCodable] ?? [:]
+func gatewayErrorDetails(_ error: ErrorShape?) -> [String: AurotroneProtocol.AnyCodable] {
+    var details = error?.details?.value as? [String: AurotroneProtocol.AnyCodable] ?? [:]
     if let error {
-        details[details["code"] == nil ? "code" : "errorCode"] = OProtocol.AnyCodable(error.code)
-        details["message"] = OProtocol.AnyCodable(error.message)
+        details[details["code"] == nil ? "code" : "errorCode"] = AurotroneProtocol.AnyCodable(error.code)
+        details["message"] = AurotroneProtocol.AnyCodable(error.message)
         if let retryable = error.retryable {
-            details["retryable"] = OProtocol.AnyCodable(retryable)
+            details["retryable"] = AurotroneProtocol.AnyCodable(retryable)
         }
         if let retryAfterMs = error.retryafterms {
-            details["retryAfterMs"] = OProtocol.AnyCodable(retryAfterMs)
+            details["retryAfterMs"] = AurotroneProtocol.AnyCodable(retryAfterMs)
         }
     }
     return details

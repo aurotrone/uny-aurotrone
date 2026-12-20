@@ -9,7 +9,7 @@ import * as doctorConfigFlow from "../commands/doctor-config-flow.js";
 import { mockDoctorServicePlatform } from "../commands/doctor-maintenance.state-owner.test-support.js";
 import { collectSecurityWarnings } from "../commands/doctor-security.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ServiceInspectionError } from "../daemon/service-inspection-error.js";
 import { seedCompletedRuntimePinMigration } from "../daemon/test-helpers/service-audit-runtime-pin.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
@@ -35,18 +35,18 @@ import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
-  assertNoOAgentDatabaseLeases,
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "../state/o-agent-db-lease.js";
+  assertNoAurotroneAgentDatabaseLeases,
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "../state/aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/o-agent-db.js";
-import { ensureSessionTranscriptArchiveSchema } from "../state/o-agent-session-transcript-archive-schema.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+} from "../state/aurotrone-agent-db.js";
+import { ensureSessionTranscriptArchiveSchema } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   createDoctorHealthContribution,
   renderStructuredHealthFindings,
@@ -138,7 +138,7 @@ async function runManagedRepair(
       main: { workspace: state.workspaceDir },
       research: { workspace: state.path("research") },
     };
-    const cfg: OConfig = { agents: { ownership: "explicit", entries } };
+    const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries } };
     const list = Object.entries(entries).map(([id, { workspace }]) => ({ id, workspace }));
     await state.writeConfig(current ? cfg : { agents: { list } });
     mocks.config.mockReturnValue(cfg);
@@ -159,7 +159,7 @@ async function runManagedRepair(
       fs.writeFileSync(approvalsPath, approvalsBefore);
       if (outcome === "approvals-conflicting") {
         writeExecApprovalsConfigRow({
-          db: openOStateDatabase({ env }).db,
+          db: openAurotroneStateDatabase({ env }).db,
           file: canonicalApprovals,
         });
       }
@@ -167,14 +167,14 @@ async function runManagedRepair(
     if (outcome === "workspace-cleanup-failed") {
       fs.mkdirSync(state.workspaceDir, { recursive: true });
       fs.writeFileSync(
-        path.join(state.workspaceDir, "o-workspace-state.json"),
+        path.join(state.workspaceDir, "aurotrone-workspace-state.json"),
         JSON.stringify({ version: 1, setupCompletedAt: "2026-07-15T00:00:00.000Z" }),
       );
     }
     if (current) {
       materializeCurrentAgentDatabases(env);
     }
-    const open = current ? openOAgentDatabase : openHistoricalAgentDatabase;
+    const open = current ? openAurotroneAgentDatabase : openHistoricalAgentDatabase;
     const initial = open({ agentId: "main", env });
     const secondary = open({ agentId: "research", env });
     if (archiveVerification) {
@@ -202,8 +202,8 @@ async function runManagedRepair(
       secondary.db.close();
       initial.db.close();
     }
-    closeOAgentDatabasesForTest();
-    const leaseId = claimOAgentDatabaseLease({ agentId: "main", path: initial.path, env });
+    closeAurotroneAgentDatabasesForTest();
+    const leaseId = claimAurotroneAgentDatabaseLease({ agentId: "main", path: initial.path, env });
     const agentBefore = fs.readFileSync(initial.path);
     const expectUnchanged = () => {
       expect(fs.readFileSync(state.configPath)).toEqual(configBefore);
@@ -222,7 +222,7 @@ async function runManagedRepair(
     }
     let running = !initiallyStopped;
     if (initiallyStopped) {
-      releaseOAgentDatabaseLease(leaseId, { env });
+      releaseAurotroneAgentDatabaseLease(leaseId, { env });
     }
     const pid = outcome === "ancestor-blocked" ? process.pid : process.pid + 1;
     if (legacyService) {
@@ -237,7 +237,7 @@ async function runManagedRepair(
     const packageRoot = process.cwd();
     mocks.packageRoot.mockReturnValue(packageRoot);
     const command = {
-      programArguments: [process.execPath, path.join(packageRoot, "o.mjs"), "gateway"],
+      programArguments: [process.execPath, path.join(packageRoot, "aurotrone.mjs"), "gateway"],
       environment: {
         AUROTRONE_STATE_DIR: state.stateDir,
         AUROTRONE_CONFIG_PATH: state.configPath,
@@ -247,7 +247,7 @@ async function runManagedRepair(
     const stop = vi.fn(async () => {
       events.push("stop");
       running = false;
-      releaseOAgentDatabaseLease(leaseId, { env });
+      releaseAurotroneAgentDatabaseLease(leaseId, { env });
     });
     const restart = vi.fn(async () => {
       if (outcome === "repair-cancelled") {
@@ -260,12 +260,12 @@ async function runManagedRepair(
       events.push("restart");
       if (is("ready", "interactive-ready")) {
         for (const agentId of ["main", "research"]) {
-          expect(() => assertNoOAgentDatabaseLeases(agentId, { env })).not.toThrow();
+          expect(() => assertNoAurotroneAgentDatabaseLeases(agentId, { env })).not.toThrow();
         }
       }
       if (!is("repair-failed", "repair-cancelled", "config-refused")) {
         for (const agentId of ["main", "research"]) {
-          const reopened = openOAgentDatabase({ agentId, env });
+          const reopened = openAurotroneAgentDatabase({ agentId, env });
           expect(reopened.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
             AUROTRONE_AGENT_SCHEMA_VERSION,
           );
@@ -371,8 +371,8 @@ async function runManagedRepair(
         await collectSecurityWarnings(ctx.cfg, state.env);
       }
       if (is("ready", "interactive-ready", "store-close-failed")) {
-        const reopened = openOAgentDatabase({ agentId: "main", env });
-        openOAgentDatabase({ agentId: "research", env });
+        const reopened = openAurotroneAgentDatabase({ agentId: "main", env });
+        openAurotroneAgentDatabase({ agentId: "research", env });
         if (outcome === "store-close-failed") {
           vi.spyOn(reopened.db, "close").mockImplementationOnce(() => {
             throw new Error("synthetic database close failure");
@@ -427,7 +427,7 @@ async function runManagedRepair(
           })
       : undefined;
     const expectProcessOwnerReleased = () => {
-      const owner = tryAcquireGatewayStateOwner(resolveOStateSqlitePath(state.env));
+      const owner = tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(state.env));
       expect(owner).not.toBeNull();
       owner?.release();
     };
@@ -598,7 +598,7 @@ async function runManagedRepair(
           expect(loadExecApprovalsReadOnly().defaults?.security).toBe("full");
         }
         if (outcome === "approvals-conflicting") {
-          expect(readExecApprovalsConfigRow(openOStateDatabase({ env }).db)?.raw_json).toBe(
+          expect(readExecApprovalsConfigRow(openAurotroneStateDatabase({ env }).db)?.raw_json).toBe(
             serializeExecApprovals(canonicalApprovals),
           );
         }
@@ -615,7 +615,7 @@ async function runManagedRepair(
       }
       archiveRepair?.mockRestore();
       archiveTransform?.mockRestore();
-      releaseOAgentDatabaseLease(leaseId, { env });
+      releaseAurotroneAgentDatabaseLease(leaseId, { env });
       if (linuxService || legacyService) {
         vi.restoreAllMocks();
       }

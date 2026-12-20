@@ -1,19 +1,19 @@
 import path from "node:path";
 import type { SessionEvent } from "@microsoft/copilot-sdk";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import type { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import type { TranscriptTurnAdmission } from "o/plugin-sdk/session-transcript-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { TranscriptTurnAdmission } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, vi, type Mock } from "vitest";
 import { makeUserMessage } from "../../test-support/message-fixtures.test-support.js";
 import { createAttemptTranscriptJournal } from "./attempt-transcript-journal.js";
 import type { AttemptParamsLike } from "./attempt-types.js";
 import { attachEventBridge, type SessionLike } from "./event-bridge.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-copilot-journal-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-copilot-journal-");
 
 export type FakeSession = SessionLike & {
   emit: (event: SessionEvent) => void;

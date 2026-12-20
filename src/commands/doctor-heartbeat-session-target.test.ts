@@ -4,17 +4,17 @@ import { afterAll, expect, it, vi } from "vitest";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { describeHeartbeatSessionTargetIssues } from "./doctor-heartbeat-session-target.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-heartbeat-doctor-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-heartbeat-doctor-");
 
 function cfgWithSession(
   session: string,
   heartbeat: AgentDefaultsConfig["heartbeat"] = { target: "slack" },
   sqlite = false,
-): OConfig {
+): AurotroneConfig {
   const file = sqlite ? "sessions.sqlite" : "sessions.json";
   return {
     session: {
@@ -25,7 +25,7 @@ function cfgWithSession(
   };
 }
 
-function writeStore(cfg: OConfig, entries: Record<string, unknown>) {
+function writeStore(cfg: AurotroneConfig, entries: Record<string, unknown>) {
   const storePath = resolveSessionStorePathCore(cfg.session?.store, { agentId: "ops" });
   fs.mkdirSync(path.dirname(storePath), { recursive: true });
   fs.writeFileSync(storePath, JSON.stringify(entries, null, 2));

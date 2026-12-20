@@ -6,7 +6,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import * as cronLifecycle from "../cron/service/ops-lifecycle.js";
 import { withGatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { startGatewayServer } from "./server.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
@@ -14,7 +14,7 @@ import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2
 it("applies agent creation after detached cron startup with CLI service facts", async ({
   signal,
 }) => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "config-service-context",
     env: {
       AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
@@ -51,7 +51,7 @@ it("applies agent creation after detached cron startup with CLI service facts", 
             root: path.join(state.home, "global-installation"),
             version: "2026.7.1",
             cliVersion: "2026.10.9",
-            databasePath: path.join(state.home, "global-state", "o.sqlite"),
+            databasePath: path.join(state.home, "global-state", "aurotrone.sqlite"),
           },
         },
         async () => {

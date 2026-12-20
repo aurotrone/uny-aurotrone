@@ -3,9 +3,9 @@ import path from "node:path";
 import { appendRegularFileSync } from "@aurotrone/fs-safe/advanced";
 import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
 import {
-  resolveExistingPreferredOTmpDir,
-  resolvePreferredOTmpDir,
-} from "../infra/tmp-o-dir.js";
+  resolveExistingPreferredAurotroneTmpDir,
+  resolvePreferredAurotroneTmpDir,
+} from "../infra/tmp-aurotrone-dir.js";
 import { LOG_SUFFIX, ROLLING_LOG_FILE_RE } from "./log-file-shared.js";
 
 const MAX_ROTATED_LOG_FILES = 5;
@@ -102,13 +102,13 @@ export function resolveExistingDefaultFileLogTarget(
   file: string,
   root: DefaultFileLogRoot,
 ): string | undefined {
-  const directory = resolveExistingPreferredOTmpDir(defaultFileLogRootOptions(root));
+  const directory = resolveExistingPreferredAurotroneTmpDir(defaultFileLogRootOptions(root));
   return directory ? path.join(directory, file) : undefined;
 }
 
 export function resolveDefaultFileLogTarget(file: string, root: DefaultFileLogRoot): string {
   ensureLogDirectorySync(root.stateDir, true, 0o700);
-  return path.join(resolvePreferredOTmpDir(defaultFileLogRootOptions(root)), file);
+  return path.join(resolvePreferredAurotroneTmpDir(defaultFileLogRootOptions(root)), file);
 }
 
 type FileLogBlock = {

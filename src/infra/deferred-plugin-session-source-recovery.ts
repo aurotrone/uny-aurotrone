@@ -6,8 +6,8 @@ import {
 } from "../config/sessions/artifacts.js";
 import { extractGeneratedTranscriptSessionId } from "../config/sessions/generated-transcript-session-id.js";
 import { readLegacySessionStoreEntries } from "../config/sessions/legacy-store-inspection.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { existingSessionSourcePaths } from "./deferred-plugin-session-artifacts.js";
 import type {
   DeferredPluginSessionImport,
@@ -239,8 +239,8 @@ export async function rebuildDeferredPluginSessionSourceIndex(
   if (isDeepStrictEqual(rebuilt, recorded)) {
     return false;
   }
-  const context = captureOStateWorkerContext({ env: params.env });
-  await runOStateWorkerOperation(
+  const context = captureAurotroneStateWorkerContext({ env: params.env });
+  await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({

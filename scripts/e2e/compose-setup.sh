@@ -9,11 +9,11 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-docker-e2e-functional:local")"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-docker-e2e-functional:local")"
 PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz compose-setup "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
 IDENTITY_PATH="${AUROTRONE_DOCKER_ARTIFACT_IDENTITY_PATH:-$ROOT_DIR/.artifacts/docker-tests/compose-setup-identities.json}"
-PROJECT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/o-compose-proof.XXXXXX")"
-PROJECT_NAME="o-compose-proof-$$"
+PROJECT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-compose-proof.XXXXXX")"
+PROJECT_NAME="aurotrone-compose-proof-$$"
 CLI_NAME="$PROJECT_NAME-cli-proof"
 TOKEN="compose-proof-$$-$(date +%s)"
 WRONG_TOKEN="$TOKEN-wrong"
@@ -84,7 +84,7 @@ const inspectPath = process.argv[4];
 const payload = JSON.parse(fs.readFileSync(inspectPath, "utf8"));
 const actual =
   kind === "compose"
-    ? payload?.services?.["o-gateway"]?.healthcheck?.test
+    ? payload?.services?.["aurotrone-gateway"]?.healthcheck?.test
     : payload?.[0]?.Config?.Healthcheck?.Test;
 const expected = ["CMD", "node", "dist/docker-healthcheck.js"];
 if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -110,14 +110,14 @@ wait_for_gateway_health() {
   done
   echo "Gateway health did not reach $expected (last state: $health)" >&2
   docker inspect --format '{{json .State.Health}}' "$GATEWAY_ID" >&2 || true
-  "${COMPOSE[@]}" logs --no-color o-gateway >&2 || true
+  "${COMPOSE[@]}" logs --no-color aurotrone-gateway >&2 || true
   return 1
 }
 
 assert_probe_endpoints() {
   local label="$1"
   local output_path="$2"
-  "${COMPOSE[@]}" exec -T o-gateway node - "$label" >"$output_path" <<'NODE'
+  "${COMPOSE[@]}" exec -T aurotrone-gateway node - "$label" >"$output_path" <<'NODE'
 const label = process.argv[2];
 const readJson = async (path) => {
   const response = await fetch(`http://127.0.0.1:18789${path}`);
@@ -207,7 +207,7 @@ cat >"$PROJECT_DIR/config/aurotrone.json" <<EOF
 EOF
 cat >"$HEALTH_OVERRIDE_PATH" <<'EOF'
 services:
-  o-gateway:
+  aurotrone-gateway:
     # The E2E runner defaults to appuser; documented Compose uses the node home.
     user: node
     healthcheck:
@@ -215,7 +215,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
-  o-cli:
+  aurotrone-cli:
     user: node
 EOF
 
@@ -249,10 +249,10 @@ assert_dockerfile_healthcheck
 assert_effective_healthcheck "resolved Compose service" compose "$PROJECT_DIR/compose-config.json"
 
 echo "Launching documented Docker Compose gateway topology..."
-"${COMPOSE[@]}" up -d --no-build o-gateway
-GATEWAY_ID="$("${COMPOSE[@]}" ps -q o-gateway)"
+"${COMPOSE[@]}" up -d --no-build aurotrone-gateway
+GATEWAY_ID="$("${COMPOSE[@]}" ps -q aurotrone-gateway)"
 if [ -z "$GATEWAY_ID" ]; then
-  echo "Compose did not create o-gateway" >&2
+  echo "Compose did not create aurotrone-gateway" >&2
   exit 1
 fi
 docker inspect "$GATEWAY_ID" >"$PROJECT_DIR/gateway-container.json"
@@ -263,22 +263,22 @@ docker inspect --format '{{json .State.Health}}' "$GATEWAY_ID" >"$PROJECT_DIR/he
 assert_health_state "initial healthy state" healthy "$PROJECT_DIR/health-initial.json"
 assert_probe_endpoints "initial probes" "$PROJECT_DIR/probes-initial.json"
 
-"${COMPOSE[@]}" exec -T o-gateway sh -lc 'node dist/index.js gateway health --token "$AUROTRONE_GATEWAY_TOKEN"'
+"${COMPOSE[@]}" exec -T aurotrone-gateway sh -lc 'node dist/index.js gateway health --token "$AUROTRONE_GATEWAY_TOKEN"'
 assert_auth_rejected \
   "gateway service" \
   "$PROJECT_DIR/gateway-wrong-token.json" \
   "$PROJECT_DIR/gateway-wrong-token.err" \
-  "${COMPOSE[@]}" exec -T o-gateway \
+  "${COMPOSE[@]}" exec -T aurotrone-gateway \
   node dist/index.js gateway health --token "$WRONG_TOKEN" --json
-"${COMPOSE[@]}" exec -T o-gateway node dist/index.js gateway health --token "$TOKEN" --json >"$PROJECT_DIR/gateway-health.json"
+"${COMPOSE[@]}" exec -T aurotrone-gateway node dist/index.js gateway health --token "$TOKEN" --json >"$PROJECT_DIR/gateway-health.json"
 assert_gateway_health_json "gateway service" "$PROJECT_DIR/gateway-health.json"
 assert_auth_rejected \
   "CLI sidecar" \
   "$PROJECT_DIR/cli-wrong-token.json" \
   "$PROJECT_DIR/cli-wrong-token.err" \
   "${COMPOSE[@]}" run -T --rm --no-deps \
-  o-cli gateway health --token "$WRONG_TOKEN" --json
-"${COMPOSE[@]}" run -T --no-deps --name "$CLI_NAME" o-cli gateway health --token "$TOKEN" --json >"$PROJECT_DIR/cli-health.json"
+  aurotrone-cli gateway health --token "$WRONG_TOKEN" --json
+"${COMPOSE[@]}" run -T --no-deps --name "$CLI_NAME" aurotrone-cli gateway health --token "$TOKEN" --json >"$PROJECT_DIR/cli-health.json"
 assert_gateway_health_json "CLI sidecar" "$PROJECT_DIR/cli-health.json"
 
 echo "Forcing the configured Docker healthcheck to fail..."
@@ -295,8 +295,8 @@ assert_health_state "recovered healthy state" healthy "$PROJECT_DIR/health-recov
 assert_probe_endpoints "recovered probes" "$PROJECT_DIR/probes-recovered.json"
 
 echo "Writing config through the CLI sidecar while the Gateway runs..."
-"${COMPOSE[@]}" run -T --rm --no-deps o-cli config set agents.defaults.sandbox.mode off
-CLI_WRITTEN_SANDBOX_MODE="$("${COMPOSE[@]}" exec -T o-gateway node dist/index.js config get agents.defaults.sandbox.mode)"
+"${COMPOSE[@]}" run -T --rm --no-deps aurotrone-cli config set agents.defaults.sandbox.mode off
+CLI_WRITTEN_SANDBOX_MODE="$("${COMPOSE[@]}" exec -T aurotrone-gateway node dist/index.js config get agents.defaults.sandbox.mode)"
 if [ "$CLI_WRITTEN_SANDBOX_MODE" != "off" ]; then
   echo "CLI sidecar config write was not visible to the Gateway: $CLI_WRITTEN_SANDBOX_MODE" >&2
   exit 1
@@ -304,7 +304,7 @@ fi
 wait_for_gateway_health healthy 60
 echo "CLI sidecar config write reached the running Gateway."
 
-"${COMPOSE[@]}" logs --no-color o-gateway >"$PROJECT_DIR/gateway-compose.log"
+"${COMPOSE[@]}" logs --no-color aurotrone-gateway >"$PROJECT_DIR/gateway-compose.log"
 if [ ! -s "$PROJECT_DIR/gateway-compose.log" ]; then
   echo "Compose gateway logs were empty" >&2
   exit 1
@@ -312,7 +312,7 @@ fi
 echo "Compose gateway log tail:"
 tail -n 40 "$PROJECT_DIR/gateway-compose.log"
 
-GATEWAY_VERSION="$("${COMPOSE[@]}" exec -T o-gateway node -p "require('./package.json').version")"
+GATEWAY_VERSION="$("${COMPOSE[@]}" exec -T aurotrone-gateway node -p "require('./package.json').version")"
 
 node --import tsx "$ROOT_DIR/scripts/e2e/lib/docker-artifact-proof/write-identities.ts" \
   --scenario compose-setup \
@@ -321,7 +321,7 @@ node --import tsx "$ROOT_DIR/scripts/e2e/lib/docker-artifact-proof/write-identit
   --package "$PACKAGE_TGZ" \
   --container "gateway=$GATEWAY_ID" \
   --container "cli=$CLI_NAME" \
-  --detail "gateway:oVersion=$GATEWAY_VERSION" \
+  --detail "gateway:aurotroneVersion=$GATEWAY_VERSION" \
   --detail "gateway:health=healthy" \
   --detail "gateway:dockerfileHealthcheckDefinition=passed" \
   --detail "gateway:composeHealthcheckResolved=passed" \

@@ -1,24 +1,24 @@
-import { voyageEmbeddingRequestFields } from "o/plugin-sdk/embedding-native-runtime";
+import { voyageEmbeddingRequestFields } from "aurotrone/plugin-sdk/embedding-native-runtime";
 import type {
   EmbeddingInput,
   EmbeddingProviderCallOptions,
   EmbeddingProviderCreateOptions,
-} from "o/plugin-sdk/embedding-providers";
+} from "aurotrone/plugin-sdk/embedding-providers";
 import {
   createRemoteEmbeddingProvider,
   embeddingProviderOwnsDestination,
   resolveRemoteEmbeddingClient,
   sanitizeEmbeddingCacheHeaders,
   type MemoryEmbeddingProviderAdapter,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   createProviderHttpError,
   fetchWithTimeoutGuarded,
   readProviderJsonObjectResponse,
-} from "o/plugin-sdk/provider-http";
-import { fetchWithRuntimeDispatcherOrMockedGlobal } from "o/plugin-sdk/runtime-fetch";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
-import { mergeSsrFPolicies } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithRuntimeDispatcherOrMockedGlobal } from "aurotrone/plugin-sdk/runtime-fetch";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import { mergeSsrFPolicies } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { normalizeAuroRouterApiBaseUrl } from "./base-url.js";
 import {
   fetchAuroRouterCapabilityOffers,

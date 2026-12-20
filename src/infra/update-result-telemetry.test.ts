@@ -5,8 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv, deleteTestEnvValue } from "../test-utils/env.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { buildUpdateResultPayload, type UpdateResultPayload } from "./update-result-payload.js";
@@ -38,7 +38,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     health.observe.mockReset();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -125,8 +125,8 @@ function interruptedCompletion(env: NodeJS.ProcessEnv) {
 }
 
 async function rejectBookkeepingWrites(env: NodeJS.ProcessEnv) {
-  await closeOStateDatabaseAsync();
-  const db = new DatabaseSync(resolveOStateSqlitePath(env));
+  await closeAurotroneStateDatabaseAsync();
+  const db = new DatabaseSync(resolveAurotroneStateSqlitePath(env));
   try {
     db.exec(`CREATE TRIGGER reject_update_result_bookkeeping
       BEFORE UPDATE ON config_machine_state WHEN NEW.state_key = 'telemetry.updateResults'
@@ -179,7 +179,7 @@ async function withReceiver(
 
 function capable(_request: IncomingMessage, response: ServerResponse) {
   response.writeHead(_request.method === "HEAD" ? 204 : 200, {
-    "O-Update-Results": "2",
+    "Aurotrone-Update-Results": "2",
   });
   response.end();
 }
@@ -574,7 +574,7 @@ describe("bounded transport", () => {
       expect(requests[0]?.body).toBe("");
       expect(requests[1]?.body).toBe(JSON.stringify(payload()));
       for (const request of requests) {
-        expect(request.headers["user-agent"]).toBe("o-update-result/1");
+        expect(request.headers["user-agent"]).toBe("aurotrone-update-result/1");
         expect(request.headers).not.toHaveProperty("cookie");
         expect(request.headers).not.toHaveProperty("authorization");
         expect(request.headers).not.toHaveProperty("referer");
@@ -595,7 +595,7 @@ describe("bounded transport", () => {
     await withReceiver(
       (_request, response) => {
         response.writeHead(status, {
-          ...(capability ? { "O-Update-Results": capability } : {}),
+          ...(capability ? { "Aurotrone-Update-Results": capability } : {}),
           ...(status === 302 ? { location: "/redirected" } : {}),
         });
         response.end();

@@ -6,17 +6,17 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isCronWithinActiveHours } from "../cron/active-hours.js";
 import { CronService } from "../cron/service.js";
 import { createNoopLogger } from "../cron/service.test-harness.js";
 import type { TemplateInstallEvent } from "../shared/template-install-notice.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { applyTemplateAddPlanStateless } from "./add-stateless.js";
 import { createTemplateCronGateway } from "./cron-gateway.js";
 import * as cronInstall from "./cron.js";
@@ -30,7 +30,7 @@ import type { TemplateManifest } from "./types.js";
 afterEach(() => clearRuntimeConfigSnapshot());
 afterEach(() => vi.unstubAllEnvs());
 afterEach(() => vi.restoreAllMocks());
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 
 const createTemplateCronAdapter = (cron: CronService) =>
   createTemplateCronGateway(
@@ -40,7 +40,7 @@ const createTemplateCronAdapter = (cron: CronService) =>
   );
 
 const checklist = "# Checklist\nCheck active incidents.\n";
-const baseConfig = (): OConfig => ({
+const baseConfig = (): AurotroneConfig => ({
   agents: { entries: { main: {} } },
   plugins: { enabled: false },
 });
@@ -48,7 +48,7 @@ const baseConfig = (): OConfig => ({
 it.each([false, undefined])(
   "installs an ordinary automation with enabled=%s and configures the same job before activation",
   async (enabled) => {
-    await withOTestState({ label: "template-paused-add" }, async (fixture) => {
+    await withAurotroneTestState({ label: "template-paused-add" }, async (fixture) => {
       const manifestPath = fixture.statePath("AURO.md");
       await writeFile(
         manifestPath,
@@ -162,7 +162,7 @@ it.each([false, undefined])(
 it.each(["main", "isolated"] as const)(
   "preserves the declared %s session for a last-channel automation without delivery",
   async (session) => {
-    await withOTestState({ label: "template-multi-channel-add" }, async (fixture) => {
+    await withAurotroneTestState({ label: "template-multi-channel-add" }, async (fixture) => {
       const manifestPath = fixture.statePath("AURO.md");
       await writeFile(
         manifestPath,
@@ -235,7 +235,7 @@ it.each(["main", "isolated"] as const)(
 );
 
 async function portableSource(
-  fixture: OTestState,
+  fixture: AurotroneTestState,
   manifest: Partial<TemplateManifest> = {},
 ) {
   const packageRoot = fixture.statePath("package");
@@ -262,7 +262,7 @@ it.each([false, true])(
   "preserves exactly declared routines with MCP environment ready=%s",
   async (ready) => {
     vi.stubEnv("TEMPLATE_ROUTINE_TEST_TOKEN", ready ? "synthetic-token" : undefined);
-    await withOTestState({ label: "template-routine-readiness" }, async (fixture) => {
+    await withAurotroneTestState({ label: "template-routine-readiness" }, async (fixture) => {
       const source = await portableSource(fixture, {
         agent: { id: "portable", name: "Portable", heartbeat: { every: "5m" } },
         mcpServers: {
@@ -400,7 +400,7 @@ it.each([
     const rollback = changed.startsWith("rollback-");
     const scratchChanged = changed.endsWith("scratch");
     const definitionChanged = changed.endsWith("definition");
-    await withOTestState({ label: "template-portable-add" }, async (fixture) => {
+    await withAurotroneTestState({ label: "template-portable-add" }, async (fixture) => {
       const source = await portableSource(fixture);
       let config = baseConfig();
       setRuntimeConfigSnapshot(config);
@@ -569,7 +569,7 @@ it.each(["retained", "rollback", "native conflict"])(
   async (mode) => {
     const retained = mode !== "rollback";
     const collision = mode === "native conflict";
-    await withOTestState({ label: "template-install-settlement" }, async (fixture) => {
+    await withAurotroneTestState({ label: "template-install-settlement" }, async (fixture) => {
       const ids = ["created", "existing", "unattempted"];
       const source = await portableSource(fixture, {
         workspace: undefined,
@@ -690,7 +690,7 @@ it.each([
 ] as const)(
   "preserves portable active-hours admission for %s",
   async (_name, activeHours, expectedHours, allowed) => {
-    await withOTestState({ label: "template-portable-active-hours" }, async (fixture) => {
+    await withAurotroneTestState({ label: "template-portable-active-hours" }, async (fixture) => {
       const source = await portableSource(fixture);
       const profile = parseTemplateManifest({
         ...source.manifest,

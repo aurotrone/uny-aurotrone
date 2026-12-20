@@ -2,14 +2,14 @@ import path from "node:path";
 import {
   embeddedAgentLog,
   type HarnessContextEngine as ContextEngine,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyCodexAppServerAuthProfile } from "./auth-bridge.js";
 import {
@@ -56,7 +56,7 @@ import type { CodexAppServerClientFactory } from "./shared-client.js";
 import * as threadOwnershipQueue from "./thread-ownership-queue.js";
 import { withCodexAppServerThreadMutation } from "./thread-ownership.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-codex-compact-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-compact-");
 
 let tempDir: string;
 let finishCompactionTestCleanup: ReturnType<typeof beginCompactionTestCleanup>;

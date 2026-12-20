@@ -3,7 +3,7 @@ import {
   sameGeneration,
   type AuthorityState,
   type SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { prepareCorePluginStateReplacement } from "../../plugin-state/plugin-state-store.js";
 import type { ClientTrust } from "./client-trust.js";
 import type { DeviceTokenBinding } from "./device-token-binding.js";
@@ -11,7 +11,7 @@ import type { PreparedMemberRole } from "./member-profile-role-contract.js";
 import type { MemberRecoveryUse } from "./member-recovery-use-contract.js";
 import { generationLineageSchema } from "./tunnel-principal-schema.js";
 
-export type OIdAccount = {
+export type AurotroneIdAccount = {
   sub: string;
   email: string | null;
   name: string | null;
@@ -113,7 +113,7 @@ export function assertStoredAuroText(value: unknown, field: string): void {
 }
 
 export function storedOwnerProfile(
-  account: OIdAccount,
+  account: AurotroneIdAccount,
 ): NonNullable<StoredAuro["owner_profile"]> {
   assertStoredAuroText(account.sub, "owner account ID");
   return {
@@ -158,7 +158,7 @@ type StoredTokenBindings = { v: 1; bindings: DeviceTokenBinding[] };
 
 function openStore() {
   return prepareCorePluginStateReplacement<AuroRow>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "auro",
     retention: "retained",
   });

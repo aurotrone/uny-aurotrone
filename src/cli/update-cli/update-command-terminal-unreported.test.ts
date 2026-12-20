@@ -10,8 +10,8 @@ import {
   recordUpdateRunPhase,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { expectMessages, expectNoCalls } from "./update-boundary.test-support.js";
 import { reportUnreportedUpdateAdmissionOutcome } from "./update-command-admission-report.js";
 import { snapshotUpdateFixtureTree } from "./update-command-filesystem-snapshot.test-support.js";
@@ -85,7 +85,7 @@ beforeEach(() => {
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -96,7 +96,7 @@ it.each([
   "does not borrow a nested Run for a detached $status refusal (captured before: $capturedBefore)",
   async ({ status, capturedBefore }) => {
     const { env, recorded, run } = createRun();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const before = snapshotUpdateFixtureTree(env.AUROTRONE_STATE_DIR);
     const output = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
     const refusal = new UnreportedUpdateAdmissionOutcome(
@@ -282,7 +282,7 @@ it.each(["lost-authority", "pending-publication", "completed-publication"] as co
     let { recorded } = fixture;
     if (condition === "pending-publication") {
       await fs.mkdir(
-        path.join(path.dirname(resolveOStateSqlitePath(env)), ".aurotrone-restore-fixture"),
+        path.join(path.dirname(resolveAurotroneStateSqlitePath(env)), ".aurotrone-restore-fixture"),
       );
     }
     const failure =

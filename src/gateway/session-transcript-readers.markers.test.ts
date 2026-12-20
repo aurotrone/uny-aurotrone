@@ -27,7 +27,7 @@ const tempDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "o-transcript-markers-",
+  "aurotrone-transcript-markers-",
 );
 const timestamp = "2026-08-11T18:00:00.000Z";
 
@@ -92,7 +92,7 @@ const middleTurn = [message("middle"), compaction("middle-summary", "middle")];
 const orphan = message("orphan-tool", "toolResult");
 
 function messageIds(messages: unknown[]) {
-  return messages.map((entry) => (entry as { __o: { id: string } })["__o"].id);
+  return messages.map((entry) => (entry as { __aurotrone: { id: string } })["__aurotrone"].id);
 }
 
 function historicalWindowIds(
@@ -131,7 +131,7 @@ function projectedMessage(entry: Event) {
   return {
     ...timed,
     role: "system",
-    __o: { kind: entry.type },
+    __aurotrone: { kind: entry.type },
     content: [{ type: "text", text: entry.type === "compaction" ? "Compaction" : "Reset" }],
   };
 }
@@ -191,7 +191,7 @@ describe("session transcript reader marker projection", () => {
         customMessage("missing-display", undefined),
         customMessage("numeric-display", 1),
         customMessage("string-display", "true"),
-        customMessage("runtime-context", true, "o.runtime-context"),
+        customMessage("runtime-context", true, "aurotrone.runtime-context"),
         compaction("summary", "user"),
         customMessage("after-summary", true),
       ],
@@ -292,7 +292,7 @@ describe("session transcript reader marker projection", () => {
             expect(anchored).toMatchObject({ found: false, messages: [] });
           } else {
             const historicalIds = historicalWindowIds(events, id, hiddenIds);
-            expect(byId).toMatchObject({ found: true, message: { __o: { id } } });
+            expect(byId).toMatchObject({ found: true, message: { __aurotrone: { id } } });
             expect(anchored).toMatchObject({ found: true, totalMessages: historicalIds.length });
             expect(messageIds(anchored.messages)).toEqual(historicalIds);
             expect(messageIds(anchored.messages)).not.toEqual(expectedIds);
@@ -308,12 +308,12 @@ describe("session transcript reader marker projection", () => {
         expect(byId).toMatchObject({
           found: true,
           seq: index + 1,
-          message: { __o: { id, seq: index + 1 } },
+          message: { __aurotrone: { id, seq: index + 1 } },
         });
         expect(byId.message).toMatchObject(projectedMessage(entry));
         if (entry.type === "compaction") {
           expect(full[index]).toMatchObject({
-            __o: { tokensBefore: 100, tokensAfter: 25 },
+            __aurotrone: { tokensBefore: 100, tokensAfter: 25 },
           });
         }
         expect(anchored).toMatchObject({ found: true, totalMessages: expectedIds.length });

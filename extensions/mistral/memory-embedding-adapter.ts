@@ -6,7 +6,7 @@ import {
   sanitizeEmbeddingCacheHeaders,
   type MemoryEmbeddingProviderAdapter,
   type MemoryEmbeddingProviderCreateOptions,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import { MISTRAL_BASE_URL } from "./model-definitions.js";
 
 const DEFAULT_MISTRAL_EMBEDDING_MODEL = "mistral-embed";

@@ -225,11 +225,11 @@ suite.define(() => {
       await expectBrowser(parent).toBeHidden();
       await sidebar.getByText(native.label, { exact: true }).click();
       await expect
-        .poll(() => page.evaluate(() => window.oControlUi?.snapshot().sessionKey))
+        .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey))
         .toBe(native.key);
       await page.goBack();
       await expect
-        .poll(() => page.evaluate(() => window.oControlUi?.snapshot().sessionKey))
+        .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey))
         .toBe(children[0]!.key);
       await expectBrowser(disclosure).toHaveAttribute("aria-expanded", "true");
       await expectBrowser(catalog.getByText(children[0]!.label, { exact: true })).toBeVisible();

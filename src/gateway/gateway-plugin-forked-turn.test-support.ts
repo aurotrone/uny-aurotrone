@@ -15,7 +15,7 @@ import { createReplyDispatcher } from "../auto-reply/reply/reply-dispatcher.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntry, loadTranscriptEventsSync } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import type { Deferred } from "../shared/deferred.js";
 import {
@@ -24,7 +24,7 @@ import {
   createDirectOutboundTestAdapter,
   createTestRegistry,
 } from "../test-utils/channel-plugins.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayClient } from "./client.js";
 import type { OperatorScope } from "./operator-scopes.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -160,7 +160,7 @@ async function writePlugin(root: string, id: string, tools: string[], source: st
     JSON.stringify({ name: id, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } }),
   );
   await fs.writeFile(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -243,13 +243,13 @@ export type Turn = {
 };
 
 export async function withForkGateway(
-  configure: (config: OConfig) => OConfig,
+  configure: (config: AurotroneConfig) => AurotroneConfig,
   run: (fixture: Fixture) => Promise<void>,
   options: { claimPlugin?: boolean; proxyScopes?: OperatorScope[] } = {},
 ) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     layout: "home",
-    prefix: "o-plugin-forked-turn-",
+    prefix: "aurotrone-plugin-forked-turn-",
     env: {
       AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
       AUROTRONE_SKIP_CHANNELS: "1",
@@ -409,7 +409,7 @@ export async function withForkGateway(
             auth,
             secure: true,
             tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,
-            clientName: "o-control-ui",
+            clientName: "aurotrone-control-ui",
             mode: "webchat",
             origin,
             scopes,

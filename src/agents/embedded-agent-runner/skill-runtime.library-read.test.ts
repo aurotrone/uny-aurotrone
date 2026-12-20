@@ -10,7 +10,7 @@ import {
   upsertSessionEntryCore,
   loadSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../../gateway/session-utils-store-worker.js";
 import {
   listSkillCommandsForWorkspace,
@@ -30,17 +30,17 @@ import {
   manualLibraryFiles as supporting,
 } from "../../skills/test-support/manual-library.test-support.js";
 import type { SkillSnapshot } from "../../skills/types.js";
-import { hasOAgentDatabaseAsyncResources } from "../../state/o-agent-db-resources.js";
+import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOCodingTools, createOCodingToolsInternal } from "../agent-tools.js";
+import { createAurotroneCodingTools, createAurotroneCodingToolsInternal } from "../agent-tools.js";
 import { createAdmittedHostCapabilityTestFixture } from "../harness/host-capability.test-support.js";
 import { createInitialSubagentSession } from "../subagents/spawn/subagent-spawn-session-patch.js";
 import { getTextContent } from "../test-helpers/agent-tools-fs-helpers.js";
@@ -56,14 +56,14 @@ const temps = useAutoCleanupTempDirTracker((cleanup) =>
       host.closeHost();
       host.closeAdmission();
     }
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     vi.unstubAllEnvs();
     expect(
-      hasOAgentDatabaseAsyncResources(),
+      hasAurotroneAgentDatabaseAsyncResources(),
       "fixture workers must settle before root deletion",
     ).toBe(false);
     cleanup();
@@ -79,11 +79,11 @@ describe("manual library resources through embedded and host-bound reads", () =>
     "reads the pinned revision whole through $toolOwner with a $reuse snapshot without expanding model visibility",
     async ({ toolOwner, reuse }) => {
       const createTools = async (
-        options: NonNullable<Parameters<typeof createOCodingToolsInternal>[0]>,
-        resources: Parameters<typeof createOCodingToolsInternal>[1],
+        options: NonNullable<Parameters<typeof createAurotroneCodingToolsInternal>[0]>,
+        resources: Parameters<typeof createAurotroneCodingToolsInternal>[1],
       ) => {
         if (toolOwner === "embedded") {
-          return createOCodingToolsInternal(options, resources);
+          return createAurotroneCodingToolsInternal(options, resources);
         }
         const hostSnapshot = structuredClone(options.skillsSnapshot);
         const host = await createAdmittedHostCapabilityTestFixture({
@@ -127,7 +127,7 @@ describe("manual library resources through embedded and host-bound reads", () =>
         "---\nname: visible\ndescription: Ordinary visible procedure\n---\n# Visible instructions\n";
       await fs.mkdir(path.dirname(visiblePath), { recursive: true });
       await fs.writeFile(visiblePath, visibleContent);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { workspace: workspaceDir } },
         plugins: { enabled: false },
         skills: { allowBundled: [], load: { watch: false, extraDirs: [visibleRoot] } },
@@ -402,7 +402,7 @@ describe("manual library resources through embedded and host-bound reads", () =>
             (skill) => skill.name === saved.entry.name,
           )!;
           expect(materialized.contentHash).toBe(saved.entry.revision);
-          const workerRead = createOCodingTools({
+          const workerRead = createAurotroneCodingTools({
             workspaceDir,
             config,
             skillsSnapshot: worker.snapshot,
@@ -460,7 +460,7 @@ async function setup(runId: string) {
   const workspaceDir = path.join(root, "workspace");
   await fs.mkdir(workspaceDir);
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { workspace: workspaceDir } },
     plugins: { enabled: false },
     tools: { fs: { workspaceOnly: true } },
@@ -481,7 +481,7 @@ describe("host skill resource construction boundaries", () => {
         includeBaseCodingTools: false,
         includeShellTools: false,
         includeChannelTools: false,
-        includeOTools: false,
+        includeAurotroneTools: false,
         includePluginTools: false,
       },
     });

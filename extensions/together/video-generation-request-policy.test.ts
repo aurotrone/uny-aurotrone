@@ -1,11 +1,11 @@
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import type {
   pollProviderOperationJson,
   postJsonResponse,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import {
   createModelProviderConfig,
@@ -18,13 +18,13 @@ const { postMock, pollMock } = vi.hoisted(() => ({
   pollMock: vi.fn<typeof pollProviderOperationJson>(),
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "synthetic-provider-key" }),
 }));
 
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   postJsonResponse: postMock,
   pollProviderOperationJson: pollMock,
 }));
@@ -73,8 +73,8 @@ it("preserves configured task headers and proxy through submission and polling",
 });
 
 it("denies private polling without needing a proxy override", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/provider-http")>(
-    "o/plugin-sdk/provider-http",
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-http")>(
+    "aurotrone/plugin-sdk/provider-http",
   );
   postMock.mockResolvedValue({ id: "synthetic-task" });
   pollMock.mockImplementation(actual.pollProviderOperationJson);

@@ -14,12 +14,12 @@ import {
   finishUpdateRun,
   recordUpdateRunStep,
 } from "../../infra/update-run-ledger.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { TranscriptsStore } from "../../transcripts/store.js";
 import { summarizeTranscripts } from "../../transcripts/summary.test-helpers.js";
@@ -74,14 +74,14 @@ async function runJson(...args: string[]) {
 
 describe("transcripts CLI", () => {
   beforeEach(() => {
-    const stateDir = tempDirs.make("o-transcripts-cli-");
+    const stateDir = tempDirs.make("aurotrone-transcripts-cli-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     store = new TranscriptsStore(path.join(stateDir, "transcripts"));
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     configGuardTestApi.resetConfigGuardStateForTests();
@@ -146,8 +146,8 @@ describe("transcripts CLI", () => {
     const jsonPath = path.join(sessionDir, "summary.json");
     const originalJson = await fs.readFile(jsonPath);
     const markdown = "# Old\n\n- x\ty\n- \u001b[2J\u001b[31mAPPROVED\u001b[0m";
-    const database = openOStateDatabase();
-    const db = getNodeSqliteKysely<OStateKyselyDatabase>(database.db);
+    const database = openAurotroneStateDatabase();
+    const db = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(database.db);
     executeSqliteQuerySync(
       database.db,
       db
@@ -188,7 +188,7 @@ describe("transcripts CLI", () => {
     await fs.rm(sessionDir, { recursive: true, force: true });
 
     const ownershipReads: string[] = [];
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     observeMainThreadSql({
       onStatement: (sql) => {
         if (

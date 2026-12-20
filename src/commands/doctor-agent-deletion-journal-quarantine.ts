@@ -26,20 +26,20 @@ import {
 } from "../state/agent-deletion-journal.js";
 import { parseAgentDeletionDatabasePaths } from "../state/agent-deletion-journal.read.js";
 import type { HeldAgentDatabase } from "../state/agent-deletion-journal.types.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { resolveOAgentDatabaseDiscoveryPaths } from "../state/o-agent-db-discovery-paths.js";
-import { createOAgentDatabasePathMatcher } from "../state/o-agent-db.paths.js";
-import { createAgentSchemaInspectionWorker } from "../state/o-agent-schema-inspection-worker.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentDatabaseDiscoveryPaths } from "../state/aurotrone-agent-db-discovery-paths.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
+import { createAgentSchemaInspectionWorker } from "../state/aurotrone-agent-schema-inspection-worker.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 
-type JournalDatabase = Pick<OStateDatabase, "db" | "path">;
+type JournalDatabase = Pick<AurotroneStateDatabase, "db" | "path">;
 
 export function readAgentDeletionJournalRecoverySource(database: JournalDatabase) {
   const db = database.db;
@@ -91,7 +91,7 @@ export async function quarantineAgentDeletionJournal(params: {
   const { env } = params;
   const signal = resolveSqliteInspectionSignal();
   signal?.throwIfAborted();
-  const source = (await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+  const source = (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
     readAgentDeletionJournalRecoverySource,
     { env },
   )) ?? {
@@ -105,7 +105,7 @@ export async function quarantineAgentDeletionJournal(params: {
   }
   let held = source.missing ? [...params.inventory] : [...source.held];
   if (source.missing && source.held.length === 0) {
-    const samePath = createOAgentDatabasePathMatcher();
+    const samePath = createAurotroneAgentDatabasePathMatcher();
     const remaining: HeldAgentDatabase[] = [];
     await using reader = createAgentSchemaInspectionWorker();
     for (const target of held) {
@@ -152,7 +152,7 @@ export async function quarantineAgentDeletionJournal(params: {
   }
   for (const row of source.invalid) {
     const paths = new Set([
-      ...resolveOAgentDatabaseDiscoveryPaths({
+      ...resolveAurotroneAgentDatabaseDiscoveryPaths({
         agentDir: row.agent_dir,
         agentId: row.agent_id,
         env,
@@ -184,7 +184,7 @@ export async function quarantineAgentDeletionJournal(params: {
         .map((pathname) => ({ agentId: row.agent_id, path: pathname })),
     );
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const assertCurrent = () => {
     signal?.throwIfAborted();
     maintenance?.assertAdmission();
@@ -206,7 +206,7 @@ export async function quarantineAgentDeletionJournal(params: {
         archive,
         JSON.stringify(
           {
-            source: resolveOStateSqlitePath(env),
+            source: resolveAurotroneStateSqlitePath(env),
             reason: source.missing ? "missing deletion journal" : "unusable deletion journal",
             journal: source.invalid.filter((row) => normalizeAgentId(row.agent_id) === agentId),
             held: held.filter((target) => normalizeAgentId(target.agentId) === agentId),
@@ -234,7 +234,7 @@ export async function quarantineAgentDeletionJournal(params: {
   if (warnings.length > 0) {
     held.push(...params.inventory);
   }
-  const remaining = runOStateWriteTransaction(
+  const remaining = runAurotroneStateWriteTransaction(
     (database) => {
       assertCurrent();
       if (!isDeepStrictEqual(readAgentDeletionJournalRecoverySource(database), source)) {

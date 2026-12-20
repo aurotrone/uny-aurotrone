@@ -51,7 +51,7 @@ export async function createInstanceConsumers(
     anchor: HTMLAnchorElement;
     label: string;
   }[] = [];
-  const panels: HTMLElementTagNameMap["o-link-reader-panel"][] = [];
+  const panels: HTMLElementTagNameMap["aurotrone-link-reader-panel"][] = [];
   const openPanel = (panel: (typeof panels)[number]) =>
     panel.handleToggleRequest(
       new CustomEvent(LINK_READER_PANEL_TOGGLE_EVENT, {
@@ -71,7 +71,7 @@ export async function createInstanceConsumers(
         const group = await context.group(label, count);
         const client = group.runtime.context.gateway.snapshot.client;
         assert(client, "Provider fixture has no admitted native client");
-        const panel = document.createElement("o-link-reader-panel");
+        const panel = document.createElement("aurotrone-link-reader-panel");
         Object.assign(panel, {
           client,
           available: true,
@@ -93,7 +93,7 @@ export async function createInstanceConsumers(
         context.probe?.sources.observeSource(group.runtime.context.gateway, `${label}.gateway`);
         context.capture(`${label}:before-consumers`);
         for (let index = 0; index < count; index++) {
-          const provider = document.createElement("o-link-reader-hovercard-provider");
+          const provider = document.createElement("aurotrone-link-reader-hovercard-provider");
           Object.assign(provider, {
             readers: [reader],
             client,

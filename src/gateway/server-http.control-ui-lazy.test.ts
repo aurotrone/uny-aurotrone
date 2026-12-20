@@ -19,12 +19,12 @@ describe("Control UI HTTP loading", () => {
     {
       basePath: "",
       method: "POST",
-      path: "/__o__/assistant-media/extra?meta=1&allow=1",
+      path: "/__aurotrone__/assistant-media/extra?meta=1&allow=1",
     },
     {
       basePath: "",
       method: "GET",
-      path: "/__o__/assistant-media?source=missing.png",
+      path: "/__aurotrone__/assistant-media?source=missing.png",
       rewritePath: "/api/unclaimed",
     },
   ])("keeps $method $path independent of the UI runtime", async (scenario) => {

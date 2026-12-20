@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { convertPcmToMulaw8k } from "o/plugin-sdk/realtime-voice";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { convertPcmToMulaw8k } from "aurotrone/plugin-sdk/realtime-voice";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import type { VoiceCallTtsConfig } from "./config.js";
 
 export type TelephonyTtsRuntime = Pick<
@@ -14,7 +14,7 @@ export type TelephonyTtsProvider = Awaited<ReturnType<typeof createTelephonyTtsP
 export const TELEPHONY_DEFAULT_TTS_TIMEOUT_MS = 8000;
 
 export async function createTelephonyTtsProvider(params: {
-  coreConfig: OConfig;
+  coreConfig: AurotroneConfig;
   ttsOverride?: VoiceCallTtsConfig;
   runtime: TelephonyTtsRuntime;
   logger?: {

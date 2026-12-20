@@ -1,6 +1,6 @@
 import type { TSchema } from "typebox";
 import type { AgentToolSurfacePresentation } from "../../packages/gateway-protocol/src/schema/worker-gateway-tool.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginToolMcpMeta } from "../plugins/tool-metadata.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import type { HookContext } from "./agent-tools.before-tool-call.js";
@@ -48,8 +48,8 @@ export type ToolSearchCatalogToolExecutor = (params: {
 export type ToolSearchToolContext = {
   pluginExecutionAuthority?: AdmittedRunOperatorAuthority;
   modelContextWindowTokens?: number;
-  config?: OConfig;
-  runtimeConfig?: OConfig;
+  config?: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig;
   toolSearchConfig?: ToolSearchConfig;
   agentId?: string;
   sessionKey?: string;
@@ -116,7 +116,7 @@ export type ToolSearchCatalogApplyResult = {
 };
 
 export type ToolSearchCatalogCompactionParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   tools: AnyAgentTool[];
   enabled: boolean;
   catalogRef?: ToolSearchCatalogRef;

@@ -1,5 +1,5 @@
 import AVFoundation
-import OKit
+import AurotroneKit
 import SwiftUI
 import VisionKit
 
@@ -144,7 +144,7 @@ struct QRScannerView: View {
             case .notDetermined:
                 ProgressView {
                     Text("Requesting camera access…")
-                        .font(OType.subhead)
+                        .font(AurotroneType.subhead)
                 }
             case .denied, .restricted:
                 self.cameraAccessUnavailable
@@ -170,7 +170,7 @@ struct QRScannerView: View {
         ContentUnavailableView {
             Label {
                 Text("Camera Access Needed")
-                    .font(OType.headline)
+                    .font(AurotroneType.headline)
             } icon: {
                 Image(systemName: "camera")
             }
@@ -178,7 +178,7 @@ struct QRScannerView: View {
             Text(self.cameraAuthorization == .restricted
                 ? "Camera access is restricted. Check Screen Time or device-management restrictions."
                 : "Allow camera access for Aurotrone in Settings to scan QR codes.")
-                .font(OType.subhead)
+                .font(AurotroneType.subhead)
         } actions: {
             if self.cameraAuthorization == .denied {
                 Button {
@@ -186,11 +186,11 @@ struct QRScannerView: View {
                     self.openURL(url)
                 } label: {
                     Text("Open Settings")
-                        .font(OType.body)
+                        .font(AurotroneType.body)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(OBrand.prominentFill)
-                .foregroundStyle(OBrand.prominentForeground)
+                .tint(AurotroneBrand.prominentFill)
+                .foregroundStyle(AurotroneBrand.prominentForeground)
             }
         }
     }

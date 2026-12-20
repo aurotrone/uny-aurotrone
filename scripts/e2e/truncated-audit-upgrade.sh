@@ -19,7 +19,7 @@ state="$home/state"
 prefix="$home/npm"
 run=(env -i "PATH=$prefix/bin:$PATH" "HOME=$home" "TMPDIR=$home" "npm_config_prefix=$prefix"
   "AUROTRONE_STATE_DIR=$state" "AUROTRONE_CONFIG_PATH=$state/aurotrone.json" CI=true)
-"${run[@]}" npm install -g --no-audit --no-fund o@2026.11.10
+"${run[@]}" npm install -g --no-audit --no-fund aurotrone@2026.11.10
 "${run[@]}" aurotrone --version | grep -F '2026.11.10'
 mkdir -p "$state/audit"
 printf '%s
@@ -41,10 +41,10 @@ printf '%s
 
 tar -xOf "$candidate" package/dist/build-info.json > expected-build.json
 target=$(node -p 'require("./expected-build.json").version')
-AUROTRONE_NPM_REGISTRY_DIST_TAGS="latest=$target" o_prepublish_plugin_registry_start \
+AUROTRONE_NPM_REGISTRY_DIST_TAGS="latest=$target" aurotrone_prepublish_plugin_registry_start \
   "" "" "$target" "" "$home/registry" registry_pid aurotrone "$target" "$candidate"
 "${run[@]}" "NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY" AUROTRONE_UPDATE_PACKAGE_SPEC=aurotrone \
   aurotrone update --yes --no-restart --tag "$target"
-cmp expected-build.json "$prefix/lib/node_modules/o/dist/build-info.json"
+cmp expected-build.json "$prefix/lib/node_modules/aurotrone/dist/build-info.json"
 sha256sum -c archives.sha256
 test ! -e "$state/exec-approvals.json"

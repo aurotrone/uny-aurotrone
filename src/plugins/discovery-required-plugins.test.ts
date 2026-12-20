@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { discoverOPlugins } from "./discovery.js";
+import { discoverAurotronePlugins } from "./discovery.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 
@@ -11,7 +11,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function writePlugin(root: string, id: string, requiresPlugins?: string[]): string {
   fs.mkdirSync(root, { recursive: true, mode: 0o755 });
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({ id, requiresPlugins, configSchema: { type: "object" } }),
   );
   fs.writeFileSync(
@@ -34,7 +34,7 @@ describe("required plugin discovery diagnostics", () => {
   ])(
     "matches $installedId -> $requiredId (explicit file: $explicitFile) without rewriting declared ids",
     ({ installedId, requiredId, explicitFile }) => {
-      const stateDir = tempDirs.make("o-required-plugins-");
+      const stateDir = tempDirs.make("aurotrone-required-plugins-");
       const env = discoveryEnv(stateDir);
       const coreEntry = writePlugin(
         path.join(stateDir, explicitFile ? "configured" : "extensions", "core"),
@@ -44,7 +44,7 @@ describe("required plugin discovery diagnostics", () => {
       const extraPaths = explicitFile ? [coreEntry] : [];
 
       withPluginCache(createPluginCache(), () => {
-        const discovery = discoverOPlugins({ env, extraPaths });
+        const discovery = discoverAurotronePlugins({ env, extraPaths });
         expect(discovery.candidates.map((candidate) => candidate.idHint).toSorted()).toEqual(
           [explicitFile ? "index" : installedId, "Addon"].toSorted(),
         );
@@ -64,12 +64,12 @@ describe("required plugin discovery diagnostics", () => {
   );
 
   it("keeps one actionable warning with the declared spelling for missing aliases", () => {
-    const stateDir = tempDirs.make("o-required-plugins-");
+    const stateDir = tempDirs.make("aurotrone-required-plugins-");
     const pluginDir = path.join(stateDir, "extensions", "addon");
     writePlugin(pluginDir, "Addon", ["Missing-Core", "missing-core"]);
 
     const result = withPluginCache(createPluginCache(), () =>
-      discoverOPlugins({ env: discoveryEnv(stateDir) }),
+      discoverAurotronePlugins({ env: discoveryEnv(stateDir) }),
     );
 
     expect(result.candidates.map((candidate) => candidate.idHint)).toEqual(["Addon"]);
@@ -77,7 +77,7 @@ describe("required plugin discovery diagnostics", () => {
       {
         level: "warn",
         pluginId: "Addon",
-        source: path.join(pluginDir, "o.plugin.json"),
+        source: path.join(pluginDir, "aurotrone.plugin.json"),
         message: 'plugin "Addon" requires plugin "Missing-Core"; install "Missing-Core" to use it',
       },
     ]);

@@ -1,18 +1,18 @@
 import type { AgentAcpBinding, AgentBinding, AgentRouteBinding } from "./types.agents.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export function isRouteBinding(binding: AgentBinding): binding is AgentRouteBinding {
   return binding.type !== "acp";
 }
 
-export function listConfiguredBindings(cfg: OConfig): AgentBinding[] {
+export function listConfiguredBindings(cfg: AurotroneConfig): AgentBinding[] {
   return Array.isArray(cfg.bindings) ? cfg.bindings : [];
 }
 
-export function listRouteBindings(cfg: OConfig): AgentRouteBinding[] {
+export function listRouteBindings(cfg: AurotroneConfig): AgentRouteBinding[] {
   return listConfiguredBindings(cfg).filter(isRouteBinding);
 }
 
-export function listAcpBindings(cfg: OConfig): AgentAcpBinding[] {
+export function listAcpBindings(cfg: AurotroneConfig): AgentAcpBinding[] {
   return listConfiguredBindings(cfg).filter((binding) => binding.type === "acp");
 }

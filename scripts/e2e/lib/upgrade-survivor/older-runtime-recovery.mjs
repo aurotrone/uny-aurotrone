@@ -171,7 +171,7 @@ async function main() {
   });
   const anchor = path.join(
     path.dirname(root),
-    `.o.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
+    `.aurotrone.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
   );
   const faultPath = path.join(artifacts, "package-activation-fault.json");
   const faultEvidence = path.join(artifacts, "package-activation-cut.json");
@@ -197,7 +197,7 @@ async function main() {
     parentPid,
     supervisor: "systemd",
     execPath: process.execPath,
-    argv1: path.join(root, "o.mjs"),
+    argv1: path.join(root, "aurotrone.mjs"),
     env,
     tag: tarball,
     timeoutMs: 900_000,

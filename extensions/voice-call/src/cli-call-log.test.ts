@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { Command } from "commander";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, it, type MockInstance, vi } from "vitest";
 import type * as Store from "./manager/store.js";
 const { sleepMock, historyMock } = vi.hoisted(() => ({ sleepMock: vi.fn(), historyMock: vi.fn() }));
@@ -24,7 +24,7 @@ beforeEach(async () => {
   previousExitCode = process.exitCode;
   process.exitCode = undefined;
   workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
+    rootDir: resolvePreferredAurotroneTmpDir(),
     prefix: "voice-call-log-",
   });
   file = await workspace.write("diagnostics.jsonl", "");

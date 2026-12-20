@@ -1,4 +1,4 @@
-import type { CliBackendExecuteContextV2 } from "o/plugin-sdk/cli-backend";
+import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
 
 const HOOK_CONTEXT_MAX_CHARS = 10_000;
 export const PROMPT_CONTEXT_HOOK_IDS = Array.from({ length: 128 }, (_, slot) =>

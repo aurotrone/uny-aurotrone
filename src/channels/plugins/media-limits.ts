@@ -1,11 +1,11 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAccountId } from "../../routing/session-key.js";
 
 const MB = 1024 * 1024;
 
 export function resolveChannelMediaMaxBytes(params: {
-  cfg: OConfig;
-  resolveChannelLimitMb: (params: { cfg: OConfig; accountId: string }) => number | undefined;
+  cfg: AurotroneConfig;
+  resolveChannelLimitMb: (params: { cfg: AurotroneConfig; accountId: string }) => number | undefined;
   accountId?: string | null;
 }): number | undefined {
   const accountId = normalizeAccountId(params.accountId);

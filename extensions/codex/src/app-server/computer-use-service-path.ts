@@ -5,8 +5,8 @@ import {
   readDirectoryIdentity,
   type DirectoryIdentity,
 } from "@aurotrone/fs-safe/advanced";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { assertNoSymlinkParents, pathScope } from "o/plugin-sdk/security-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { assertNoSymlinkParents, pathScope } from "aurotrone/plugin-sdk/security-runtime";
 
 type OwnedServiceParent = DirectoryIdentity & {
   logicalPath: string;

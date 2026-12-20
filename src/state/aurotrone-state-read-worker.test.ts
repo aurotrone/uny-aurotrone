@@ -1,5 +1,5 @@
 // oxfmt-ignore
-import { emptyReply, mock, queueTask, source, tempDirs } from "./o-state-read-worker.test-harness.js";
+import { emptyReply, mock, queueTask, source, tempDirs } from "./aurotrone-state-read-worker.test-harness.js";
 import fs from "node:fs";
 import path from "node:path";
 import { threadId } from "node:worker_threads";
@@ -9,30 +9,30 @@ import * as sqliteIdentity from "../infra/sqlite-worker-identity.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  registerOStateDatabaseAsyncResource,
-} from "./o-state-db-cache.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "./aurotrone-state-db-cache.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-  withDisposableOStateReads,
-} from "./o-state-db-readonly.js";
-import { withExistingOStateSchema } from "./o-state-db-schema-policy.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import * as statePaths from "./o-state-db.paths.js";
-import { captureOStateReadSource } from "./o-state-read-worker.js";
+  withDisposableAurotroneStateReads,
+} from "./aurotrone-state-db-readonly.js";
+import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import * as statePaths from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadSource } from "./aurotrone-state-read-worker.js";
 import type {
-  OStateReadCommand,
-  OStateReadReply,
-} from "./o-state-read.types.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { encodeOStateWorkerError } from "./o-state-worker-error.js";
+  AurotroneStateReadCommand,
+  AurotroneStateReadReply,
+} from "./aurotrone-state-read.types.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { encodeAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 
 it.each(["complete", "cancel", "revoke", "consumer-error", "worker-failure"] as const)(
   "joins asynchronous stream consumption before releasing its reader (%s)",
   async (finish) => {
     const { options } = source();
-    const context = captureOStateWorkerContext(options);
+    const context = captureAurotroneStateWorkerContext(options);
     const controller = new AbortController();
     const taskController = new AbortController();
     const failure = new Error(`stream ${finish}`);
@@ -60,9 +60,9 @@ it.each(["complete", "cancel", "revoke", "consumer-error", "worker-failure"] as 
       }
       await consumed.promise;
     });
-    const task = createDeferredCore<OStateReadReply>();
+    const task = createDeferredCore<AurotroneStateReadReply>();
     mock.runTask.mockReturnValueOnce({ result: task.promise, close: async () => {} });
-    const transport = captureOStateReadSource().createTransport(
+    const transport = captureAurotroneStateReadSource().createTransport(
       { type: "backup.runs" },
       undefined,
       onChunkAsync,
@@ -133,10 +133,10 @@ it.each([true, false])(
     const task = queueTask();
     const failure = new Error("inspection deadline reached");
     const read = () =>
-      scope.run(() => executeExistingOStateRead(options, { type: "backup.runs" }));
-    const reading = withExistingOStateSchema({ path: pathname }, () =>
+      scope.run(() => executeExistingAurotroneStateRead(options, { type: "backup.runs" }));
+    const reading = withExistingAurotroneStateSchema({ path: pathname }, () =>
       inspection
-        ? withDisposableOStateReads(pathname, () => withArtifactPreservingStateReads(read))
+        ? withDisposableAurotroneStateReads(pathname, () => withArtifactPreservingStateReads(read))
         : read(),
     );
     const outcome = inspection
@@ -171,8 +171,8 @@ it("captures queued read routing and schema facts without reading unrelated envi
   };
   const dispatch = createDeferredCore();
   const task = queueTask(dispatch.promise);
-  const result = withExistingOStateSchema({ path: pathname }, () =>
-    executeExistingOStateRead({ path: pathname, env }, { type: "backup.runs" }),
+  const result = withExistingAurotroneStateSchema({ path: pathname }, () =>
+    executeExistingAurotroneStateRead({ path: pathname, env }, { type: "backup.runs" }),
   );
   try {
     expect((await task.submitted).diagnosticOperation).toBe("backup.runs");
@@ -201,17 +201,17 @@ it("lets an active reader's host callback finish a nested read before the parent
   const { pathname, options } = source();
   if (threadId === 0) {
     fs.unlinkSync(pathname);
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
   }
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const location = { context, location: pathname, checkFreshAdmission: false };
   const controller = new AbortController();
   const authority = { signal: controller.signal, assertCurrent: context.admission.assertCurrent };
   const firstTask = queueTask();
   const nestedTask = queueTask();
-  const nestedTransport = captureOStateReadSource().createTransport({ type: "backup.runs" });
+  const nestedTransport = captureAurotroneStateReadSource().createTransport({ type: "backup.runs" });
   let nested: Promise<unknown> | undefined;
-  const transport = captureOStateReadSource().createTransport(
+  const transport = captureAurotroneStateReadSource().createTransport(
     { type: "backup.runs" },
     () => {
       nested = nestedTransport.startRead(location, authority);
@@ -245,15 +245,15 @@ it("retains the shared pool after a resource drain fails until canonical retry",
   const { options } = source();
   const warm = queueTask();
   warm.result.resolve(emptyReply);
-  await executeExistingOStateRead(options, { type: "backup.runs" });
+  await executeExistingAurotroneStateRead(options, { type: "backup.runs" });
   const failure = new Error("accepted resource cleanup failed");
   const close = vi.fn<() => Promise<void>>().mockRejectedValueOnce(failure).mockResolvedValue();
-  const unregister = registerOStateDatabaseAsyncResource({ close });
+  const unregister = registerAurotroneStateDatabaseAsyncResource({ close });
   try {
-    await expect(closeOStateDatabaseAsync()).rejects.toBe(failure);
+    await expect(closeAurotroneStateDatabaseAsync()).rejects.toBe(failure);
     expect(mock.closePool).not.toHaveBeenCalled();
-    captureOStateWorkerContext(options);
-    await closeOStateDatabaseAsync();
+    captureAurotroneStateWorkerContext(options);
+    await closeAurotroneStateDatabaseAsync();
     expect(close).toHaveBeenCalledTimes(2);
     expect(mock.closePool).toHaveBeenCalledOnce();
     expect(close.mock.invocationCallOrder[1]).toBeLessThan(
@@ -274,7 +274,7 @@ it.each(["task", "source"] as const)(
     const retryFailure = new Error("second worker stop failed");
     task.close.mockRejectedValueOnce(retirement);
     task.close.mockRejectedValueOnce(retryFailure);
-    const result = executeExistingOStateRead(options, { type: "backup.runs" });
+    const result = executeExistingAurotroneStateRead(options, { type: "backup.runs" });
     const outcome = result.catch((error: unknown) => error);
     await task.captured;
     if (origin === "task") {
@@ -284,7 +284,7 @@ it.each(["task", "source"] as const)(
         ok: false,
         sourceAdmitted: true,
         message: original.message,
-        error: encodeOStateWorkerError(original, { includeOrdinary: true }),
+        error: encodeAurotroneStateWorkerError(original, { includeOrdinary: true }),
         nativeCleanupFailure: { error: undefined },
       });
     }
@@ -305,11 +305,11 @@ it.each(["task", "source"] as const)(
     expect(task.close).toHaveBeenCalledExactlyOnceWith({ retire: true });
     expect(mock.closePool).not.toHaveBeenCalled();
 
-    await expect(closeOStateDatabaseByPathAsync(pathname)).rejects.toBe(retryFailure);
+    await expect(closeAurotroneStateDatabaseByPathAsync(pathname)).rejects.toBe(retryFailure);
     expect(task.close).toHaveBeenCalledTimes(2);
-    await closeOStateDatabaseByPathAsync(pathname);
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
     expect(task.close).toHaveBeenCalledTimes(3);
-    await closeOStateDatabaseByPathAsync(pathname);
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
     expect(task.close).toHaveBeenCalledTimes(3);
     expect(mock.closePool).not.toHaveBeenCalled();
     await expect(result).rejects.toBe(failure);
@@ -317,11 +317,11 @@ it.each(["task", "source"] as const)(
 );
 
 it("reads newly created state without blocking warm reads or allocating absent-source workers", async () => {
-  const root = tempDirs.make("o-read-first-creation-");
+  const root = tempDirs.make("aurotrone-read-first-creation-");
   const pathname = path.join(root, "source.sqlite");
   const options = { path: pathname, env: { AUROTRONE_STATE_DIR: root } };
   const command = { type: "backup.runs" } as const;
-  expect(await executeExistingOStateRead(options, command)).toBeUndefined();
+  expect(await executeExistingAurotroneStateRead(options, command)).toBeUndefined();
   expect(fs.existsSync(pathname)).toBe(false);
   expect(mock.create).not.toHaveBeenCalled();
   expect(mock.runTask).not.toHaveBeenCalled();
@@ -330,13 +330,13 @@ it("reads newly created state without blocking warm reads or allocating absent-s
   fs.writeFileSync(pathname, "mock worker source");
   const task = queueTask();
   task.result.resolve(emptyReply);
-  expect(await executeExistingOStateRead(options, command)).toEqual(emptyReply);
+  expect(await executeExistingAurotroneStateRead(options, command)).toEqual(emptyReply);
 
   const warmed = queueTask();
   void warmed.captured.then(() => warmed.result.resolve(emptyReply), warmed.result.reject);
   using existence = vi.spyOn(statePaths, "existingPathOrUndefined");
   using identity = vi.spyOn(sqliteIdentity, "assertExistingDatabaseIdentity");
-  expect(await executeExistingOStateRead(options, command)).toEqual(emptyReply);
+  expect(await executeExistingAurotroneStateRead(options, command)).toEqual(emptyReply);
   expect(existence).not.toHaveBeenCalled();
   expect(identity).not.toHaveBeenCalled();
 });
@@ -349,10 +349,10 @@ it("refuses an absent result when its owner closes during the filesystem probe",
     entered.resolve();
     return probing.promise;
   });
-  const reading = executeExistingOStateRead(options, { type: "backup.runs" });
+  const reading = executeExistingAurotroneStateRead(options, { type: "backup.runs" });
   void reading.catch(() => {});
   await entered.promise;
-  const closing = closeOStateDatabaseByPathAsync(pathname);
+  const closing = closeAurotroneStateDatabaseByPathAsync(pathname);
   try {
     expect(probe).toHaveBeenCalledExactlyOnceWith(pathname);
     probing.resolve(undefined);
@@ -373,11 +373,11 @@ it("retains successful read custody until native exit", async () => {
     stopping.resolve();
     return stopped.promise;
   });
-  const reply: OStateReadReply = {
+  const reply: AurotroneStateReadReply = {
     ...emptyReply,
     nativeCleanupFailure: { error: undefined },
   };
-  const result = executeExistingOStateRead(options, { type: "backup.runs" });
+  const result = executeExistingAurotroneStateRead(options, { type: "backup.runs" });
   const assertion = expect(result).resolves.toEqual(reply);
   let settled = false;
   const markSettled = () => {
@@ -403,18 +403,18 @@ it("closes one read path without aborting its sibling", async () => {
   const siblingSource = source("sibling.sqlite");
   const first = queueTask();
   const sibling = queueTask();
-  const firstRead = executeExistingOStateRead(firstSource.options, {
+  const firstRead = executeExistingAurotroneStateRead(firstSource.options, {
     type: "backup.runs",
   });
   const assertion = expect(firstRead).rejects.toThrow(/read admission (?:is )?closed/i);
   await first.captured;
-  const siblingRead = executeExistingOStateRead(siblingSource.options, {
+  const siblingRead = executeExistingAurotroneStateRead(siblingSource.options, {
     type: "backup.runs",
   });
   await sibling.captured;
   const firstOptions = await first.submitted;
   const siblingOptions = await sibling.submitted;
-  await closeOStateDatabaseByPathAsync(firstSource.pathname);
+  await closeAurotroneStateDatabaseByPathAsync(firstSource.pathname);
   await assertion;
   expect(firstOptions.signal?.aborted).toBe(true);
   expect(first.close).toHaveBeenCalledExactlyOnceWith({ retire: true });
@@ -423,13 +423,13 @@ it("closes one read path without aborting its sibling", async () => {
   expect(mock.closePool).not.toHaveBeenCalled();
   sibling.result.resolve(emptyReply);
   expect(await siblingRead).toEqual(emptyReply);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(mock.closePool).toHaveBeenCalledOnce();
 });
 
-function captureCase<T extends OStateReadCommand>(
+function captureCase<T extends AurotroneStateReadCommand>(
   command: T,
-  reply: OStateReadReply,
+  reply: AurotroneStateReadReply,
   bytes: number,
   options: {
     prepared?: boolean;
@@ -533,7 +533,7 @@ it.each(captures)(
     const { pathname, options } = source();
     const expected = structuredClone(fixture.command);
     const originalRoot = options.env.AUROTRONE_STATE_DIR;
-    const context = captureOStateWorkerContext(options);
+    const context = captureAurotroneStateWorkerContext(options);
     const location = {
       context,
       location: pathname,
@@ -544,21 +544,21 @@ it.each(captures)(
       assertCurrent: fixture.checkFreshAdmission ? context.admission.assertCurrent : () => {},
     };
     const transport = fixture.prepared
-      ? captureOStateReadSource().createTransport(fixture.command)
+      ? captureAurotroneStateReadSource().createTransport(fixture.command)
       : undefined;
     const baselineTransport = fixture.prepared
-      ? captureOStateReadSource().createTransport({ type: "backup.runs" })
+      ? captureAurotroneStateReadSource().createTransport({ type: "backup.runs" })
       : undefined;
     const dispatch = createDeferredCore();
     const baselineTask = queueTask(dispatch.promise);
     const task = queueTask(dispatch.promise);
     const baseline = baselineTransport
       ? baselineTransport.startRead(location, authority)
-      : executeExistingOStateRead(options, { type: "backup.runs" });
+      : executeExistingAurotroneStateRead(options, { type: "backup.runs" });
     await baselineTask.submitted;
     const result = transport
       ? transport.startRead(location, authority)
-      : executeExistingOStateRead(options, fixture.command);
+      : executeExistingAurotroneStateRead(options, fixture.command);
     try {
       const [baselineOptions, submitted] = await Promise.all([
         baselineTask.submitted,

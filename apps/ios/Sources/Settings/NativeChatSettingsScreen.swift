@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 struct NativeChatSettingsScreen: View {
@@ -10,7 +10,7 @@ struct NativeChatSettingsScreen: View {
     @AppStorage(ChatPreferences.keepsCommentaryKey) private var keepsCommentary = true
     @AppStorage(ChatPreferences.wrapCodeLinesKey) private var wrapsCodeLines = false
     @AppStorage(ChatPreferences.followUpModeKey) private var followUpMode = ""
-    @AppStorage(OChatTaskProgress.showKey) private var showsTaskProgress = true
+    @AppStorage(AurotroneChatTaskProgress.showKey) private var showsTaskProgress = true
     @AppStorage(ChatEndPullShortcut.storageKey) private var endPullShortcut = ChatEndPullShortcut.sessions.rawValue
     @AppStorage(ChatEndPullShortcut.enabledKey) private var endPullEnabled = false
     /// Read once per visit; a change through UserDefaults would skip the closing animation.
@@ -72,31 +72,31 @@ struct NativeChatSettingsScreen: View {
                     Text("Reasoning")
                         .font(SettingsType.label)
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .accessibilityIdentifier("chat-show-reasoning-toggle")
                 Toggle(isOn: self.binding(ChatPreferences.showsToolCallsKey)) {
                     Text("Tool calls")
                         .font(SettingsType.label)
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .accessibilityIdentifier("chat-show-tool-calls-toggle")
                 Toggle(isOn: self.binding(ChatPreferences.keepsCommentaryKey)) {
                     Text("Keep commentary")
                         .font(SettingsType.label)
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .accessibilityIdentifier("chat-keep-commentary-toggle")
                 Toggle(isOn: self.$wrapsCodeLines) {
                     Text("Wrap code lines")
                         .font(SettingsType.label)
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .accessibilityIdentifier("chat-wrap-code-lines")
                 Toggle(isOn: self.$showsTaskProgress) {
                     Text("Task progress")
                         .font(SettingsType.label)
                 }
-                .tint(OBrand.switchOn)
+                .tint(AurotroneBrand.switchOn)
                 .accessibilityIdentifier("chat-show-task-progress")
             } header: {
                 SettingsSectionTitle("Display")
@@ -104,9 +104,9 @@ struct NativeChatSettingsScreen: View {
 
             Section {
                 Picker(selection: self.$followUpMode) {
-                    Text("Automatic").font(OType.body).tag("")
-                    Text("Wait for reply").font(OType.body).tag("followup")
-                    Text("Send now").font(OType.body).tag("steer")
+                    Text("Automatic").font(AurotroneType.body).tag("")
+                    Text("Wait for reply").font(AurotroneType.body).tag("followup")
+                    Text("Send now").font(AurotroneType.body).tag("steer")
                 } label: {
                     Text("Follow-ups").font(SettingsType.label)
                 }
@@ -119,9 +119,9 @@ struct NativeChatSettingsScreen: View {
             Section {
                 if self.snapshot != nil {
                     Picker(selection: self.$verbosity) {
-                        Text("Off").font(OType.body).tag("off")
-                        Text("On").font(OType.body).tag("on")
-                        Text("Full").font(OType.body).tag("full")
+                        Text("Off").font(AurotroneType.body).tag("off")
+                        Text("On").font(AurotroneType.body).tag("on")
+                        Text("Full").font(AurotroneType.body).tag("full")
                     } label: {
                         Text("Verbosity").font(SettingsType.label)
                     }
@@ -178,7 +178,7 @@ struct NativeChatSettingsScreen: View {
                     isEnabled: self.endPullEnabled,
                     avatar: self.appModel.agentAvatarImage(for: self.appModel.chatAgentId),
                     userAccent: ColorHexSupport.color(fromHex: self.appModel.gatewayAccentColorHex) ??
-                        OBrand.accent)
+                        AurotroneBrand.accent)
                     .overlay(alignment: .topTrailing) {
                         SettingsFeaturePreviewCloseButton {
                             ChatEndPullShortcut.dismissPreview()
@@ -193,13 +193,13 @@ struct NativeChatSettingsScreen: View {
             Toggle(isOn: self.$endPullEnabled.animation()) {
                 Text("Swipe up shortcut").font(SettingsType.label)
             }
-            .tint(OBrand.switchOn)
+            .tint(AurotroneBrand.switchOn)
             .accessibilityIdentifier("chat-end-pull-enabled")
             .accessibilityFocused(self.$endPullToggleFocused)
             if self.endPullEnabled {
                 Picker(selection: self.endPullShortcutBinding) {
                     ForEach(ChatEndPullShortcut.allCases) { shortcut in
-                        Text(verbatim: shortcut.title).font(OType.body).tag(shortcut)
+                        Text(verbatim: shortcut.title).font(AurotroneType.body).tag(shortcut)
                     }
                 } label: {
                     Text("Opens").font(SettingsType.label)

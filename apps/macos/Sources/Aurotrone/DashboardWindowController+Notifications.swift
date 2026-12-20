@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import UserNotifications
 import WebKit
 
@@ -46,7 +46,7 @@ struct DashboardNotificationsSnapshot: Encodable, Equatable {
 }
 
 extension DashboardWindowController {
-    static let notificationsMessageHandlerName = "oNotifications"
+    static let notificationsMessageHandlerName = "aurotroneNotifications"
 
     static func notificationsRequest(from body: Any) -> DashboardNotificationsRequest? {
         guard let payload = body as? [String: Any],

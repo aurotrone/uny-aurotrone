@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct ChatSystemNoticeRow: View {
@@ -8,20 +8,20 @@ struct ChatSystemNoticeRow: View {
     @State private var isExpanded = false
 
     #if os(iOS)
-    @Environment(\.AurotroneAssistantIdentity) private var identity
+    @Environment(\.openAuroAssistantIdentity) private var identity
     private var column = ChatTranscriptIconColumn()
 
     var body: some View {
         if self.notice.collapsesBody {
             DisclosureGroup(isExpanded: self.$isExpanded) {
                 Text(verbatim: self.notice.body)
-                    .font(OChatTypography.callout)
+                    .font(AurotroneChatTypography.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, self.column.width + self.column.spacing)
                     .overlay(alignment: .leading) {
                         Rectangle()
-                            .fill(OChatTheme.divider)
+                            .fill(AurotroneChatTheme.divider)
                             .frame(width: 1)
                             .frame(width: self.column.width)
                             .accessibilityHidden(true)
@@ -54,7 +54,7 @@ struct ChatSystemNoticeRow: View {
         if self.notice.collapsesBody {
             DisclosureGroup(isExpanded: self.$isExpanded) {
                 Text(self.notice.body)
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 8)
             } label: {
@@ -79,7 +79,7 @@ struct ChatSystemNoticeRow: View {
                 label: self.notice.label,
                 metric: nil)
             Text(self.notice.body)
-                .font(OChatTypography.footnote)
+                .font(AurotroneChatTypography.footnote)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
@@ -126,7 +126,7 @@ struct ChatInlineDisclosureStyle: DisclosureGroupStyle {
 
 private struct ChatInlineDisclosure: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.AurotroneReadingPosition) private var readingPosition
+    @Environment(\.openAuroReadingPosition) private var readingPosition
     let configuration: DisclosureGroupStyleConfiguration
     let header: ChatInlineDisclosureStyle.Header
 
@@ -181,13 +181,13 @@ struct ChatHistoryDividerRow: View {
         case .modelFallback:
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Image(systemName: self.divider.systemImage)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .accessibilityHidden(true)
                 Text(verbatim: [self.divider.label, self.divider.metric].compactMap(\.self).joined(separator: " · "))
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(OChatTheme.muted)
+            .foregroundStyle(AurotroneChatTheme.muted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(self.accessibilityLabel)
@@ -195,7 +195,7 @@ struct ChatHistoryDividerRow: View {
             #if os(iOS)
             ChatSystemRules(spacing: 12, thickness: 0.5) {
                 Text(self.caption)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -213,8 +213,8 @@ struct ChatHistoryDividerRow: View {
     #if os(iOS)
     private var caption: AttributedString {
         var text = AttributedString(self.divider.label)
-        text.font = OChatTypography.caption.weight(.medium)
-        text.foregroundColor = OChatTheme.muted
+        text.font = AurotroneChatTypography.caption.weight(.medium)
+        text.foregroundColor = AurotroneChatTheme.muted
         if let metric = self.divider.metric {
             text.append(AttributedString(" · \(metric)"))
         }
@@ -231,7 +231,7 @@ struct ChatHistoryDividerRow: View {
                 keepsCase: self.divider.keepsCase)
             if let description = self.divider.description {
                 Text(description)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             }
@@ -307,12 +307,12 @@ struct ChatUserBubbleAccessories {
 /// wide as the column it grows inward instead. The menu lifts the bubble and its pill as one shape,
 /// like Messages lifts a bubble with its tapback: never the entire row.
 private struct ChatUserBubbleDecorations<Bubble: View>: View {
-    @Environment(\.AurotroneChatColumn) private var column
+    @Environment(\.openAuroChatColumn) private var column
     let bubble: Bubble
     let shape: ChatBubbleShape
     let accessories: ChatUserBubbleAccessories
     /// Another person's bubble leads, so its reactions hang off the trailing edge instead.
-    @Environment(\.AurotroneChatPeer) private var peer
+    @Environment(\.openAuroChatPeer) private var peer
     @State private var bubbleWidth: CGFloat = 0
     @State private var pill: CGSize = .zero
 
@@ -338,7 +338,7 @@ private struct ChatUserBubbleDecorations<Bubble: View>: View {
             .overlay(alignment: self.peer == nil ? .bottomLeading : .bottomTrailing) {
                 if let reactions {
                     reactions
-                        .environment(\.AurotroneReactionPillOnUserBubble, true)
+                        .environment(\.openAuroReactionPillOnUserBubble, true)
                         .fixedSize()
                         .onGeometryChange(for: CGSize.self, of: \.size) { self.pill = $0 }
                         .opacity(isReady ? 1 : 0)
@@ -381,7 +381,7 @@ private struct ChatUserBubbleMenu: ViewModifier {
                 Button("Rewind", role: .destructive, action: self.accessories.confirmRewind)
             } message: {
                 Text("It returns to the composer. Later messages leave this chat.")
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
             }
     }
 }
@@ -395,7 +395,7 @@ struct ChatAgentAvatar: View {
 
     var body: some View {
         Text(self.displayText)
-            .font(OChatTypography.avatar(size: self.fontSize))
+            .font(AurotroneChatTypography.avatar(size: self.fontSize))
             .foregroundStyle(.white)
             .minimumScaleFactor(0.6)
             .lineLimit(1)
@@ -405,7 +405,7 @@ struct ChatAgentAvatar: View {
                     .fill(
                         LinearGradient(
                             colors: [
-                                (self.tint ?? OChatTheme.accent).opacity(0.95),
+                                (self.tint ?? AurotroneChatTheme.accent).opacity(0.95),
                                 Color(red: 38 / 255.0, green: 40 / 255.0, blue: 43 / 255.0),
                             ],
                             startPoint: .topLeading,
@@ -413,7 +413,7 @@ struct ChatAgentAvatar: View {
             .overlay(
                 Circle()
                     .strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-            .shadow(color: (self.tint ?? OChatTheme.accent).opacity(0.18), radius: 8, y: 4)
+            .shadow(color: (self.tint ?? AurotroneChatTheme.accent).opacity(0.18), radius: 8, y: 4)
             .accessibilityLabel(self.name.map {
                 String(
                     format: String(localized: "%@ avatar"),
@@ -443,7 +443,7 @@ struct ChatAgentAvatar: View {
 /// The transcript's assistant avatar. It reads the identity itself, so a name or emoji that
 /// arrives from the Gateway redraws the avatars and not the rows around them.
 struct ChatAssistantAvatar: View {
-    @Environment(\.AurotroneAssistantIdentity) private var identity
+    @Environment(\.openAuroAssistantIdentity) private var identity
     var size: CGFloat = 30
 
     var body: some View {
@@ -465,10 +465,10 @@ struct ChatAssistantIdentity: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var AurotroneAssistantIdentity = ChatAssistantIdentity()
-    @Entry var AurotroneChatUserAccent: Color?
-    @Entry var AurotroneQueueContinues = false
-    @Entry var AurotroneChatGateway: ChatGatewayResources?
+    @Entry var openAuroAssistantIdentity = ChatAssistantIdentity()
+    @Entry var openAuroChatUserAccent: Color?
+    @Entry var openAuroQueueContinues = false
+    @Entry var openAuroChatGateway: ChatGatewayResources?
 }
 
 /// Gateway state and loaders that only media, widget and source-favicon leaves use. Rows reach it
@@ -477,25 +477,25 @@ extension EnvironmentValues {
 /// calls them from its body, so each leaf observes only what it reads.
 typealias ChatImageDisplay = @MainActor @Sendable (
     String,
-    OChatImageVariant,
-    @escaping @MainActor @Sendable (OChatImageUpdate) async -> Void) async -> Bool
+    AurotroneChatImageVariant,
+    @escaping @MainActor @Sendable (AurotroneChatImageUpdate) async -> Void) async -> Bool
 
 struct ChatGatewayResources: Equatable {
     let owner: ObjectIdentifier
     /// Media artifacts and widget resources resolve only over a healthy connection.
     let isResolverReady: @MainActor () -> Bool
     /// The source context while it allows favicon fetches; favicon loads restart when it changes.
-    let faviconContext: @MainActor () -> OChatSourceContext?
+    let faviconContext: @MainActor () -> AurotroneChatSourceContext?
     let loadFavicon: @MainActor @Sendable (String) async -> CGImage?
     let resolveWidgetResource: @MainActor @Sendable (
         String,
-        OChatWidgetResource?) async -> OChatWidgetResource?
+        AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
     let loadMedia: @MainActor @Sendable (
         String,
-        OChatMediaKind,
-        OChatPlaybackMode?) async throws -> OChatLoadedMedia?
+        AurotroneChatMediaKind,
+        AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
 
-    var loadImageThumbnail: @MainActor @Sendable (String) async throws -> OChatMediaData? = { _ in nil }
+    var loadImageThumbnail: @MainActor @Sendable (String) async throws -> AurotroneChatMediaData? = { _ in nil }
 
     var allowsYouTubePlayback: @MainActor @Sendable () async -> Bool = { false }
 
@@ -508,12 +508,12 @@ struct ChatGatewayResources: Equatable {
 
 /// Reads the accent itself, so a Gateway accent change repaints user bubbles without re-running them.
 private struct ChatUserBubbleSurface: View {
-    @Environment(\.AurotroneChatUserAccent) private var accent
-    @Environment(\.AurotroneChatPeer) private var peer
+    @Environment(\.openAuroChatUserAccent) private var accent
+    @Environment(\.openAuroChatPeer) private var peer
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        OChatTheme.userBubbleSurface(in: self.colorScheme, accent: self.accent, author: self.peer)
+        AurotroneChatTheme.userBubbleSurface(in: self.colorScheme, accent: self.accent, author: self.peer)
     }
 }
 
@@ -582,20 +582,20 @@ struct ChatBubbleShape: InsettableShape {
 
 @MainActor
 struct ChatMessageBubble: View, @MainActor Equatable {
-    @Environment(\.AurotroneChatColumn) private var column
-    @Environment(\.AurotroneAssistantRunContent) private var isRunContent
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroChatColumn) private var column
+    @Environment(\.openAuroAssistantRunContent) private var isRunContent
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     /// Another person wrote this message; it leads and takes their color.
-    @Environment(\.AurotroneChatPeer) var chatPeer
-    let message: OChatMessage
-    var liveToolCalls: [OChatPendingToolCall] = []
+    @Environment(\.openAuroChatPeer) var chatPeer
+    let message: AurotroneChatMessage
+    var liveToolCalls: [AurotroneChatPendingToolCall] = []
     var metadata: ChatMessageMetadata?
     var sourcePreviews: [ChatSourcePreview] = []
-    let style: OChatView.Style
+    let style: AurotroneChatView.Style
     let markdownVariant: ChatMarkdownVariant
-    let displayOptions: OChatDisplayOptions
+    let displayOptions: AurotroneChatDisplayOptions
     let showsAssistantAvatar: Bool
     let contextWindowTokens: Int?
     let userMessageExpanded: Bool
@@ -606,10 +606,10 @@ struct ChatMessageBubble: View, @MainActor Equatable {
     /// Compared by send phase only: SwiftUI diffs this Equatable view with `==` even without the
     /// render gate, so a phase left out of it would keep a confirmed message dimmed.
     var userBubbleAccessories: ChatUserBubbleAccessories?
-    @Environment(\.AurotroneQueueContinues) private var queueContinues
-    @Environment(\.AurotroneChatPluginTile) private var pluginTile
+    @Environment(\.openAuroQueueContinues) private var queueContinues
+    @Environment(\.openAuroChatPluginTile) private var pluginTile
     @Environment(\.chatInlineVideos) private var inlineVideos
-    @Environment(\.AurotroneReadingPosition) private var readingPosition
+    @Environment(\.openAuroReadingPosition) private var readingPosition
     @Environment(\.locale) private var locale
     @Environment(\.timeZone) private var timeZone
 
@@ -650,7 +650,7 @@ struct ChatMessageBubble: View, @MainActor Equatable {
             lhs.inlineWidgetScope == rhs.inlineWidgetScope
     }
 
-    private static func styleValue(_ style: OChatView.Style) -> UInt8 {
+    private static func styleValue(_ style: AurotroneChatView.Style) -> UInt8 {
         switch style {
         case .standard: 0
         case .onboarding: 1
@@ -750,14 +750,14 @@ private struct ChatPluginReceiptRow: View {
                             .accessibilityHidden(true)
                         Text("Failed")
                     }
-                    .font(OChatTypography.footnoteSemiBold)
-                    .foregroundStyle(OChatTheme.danger)
+                    .font(AurotroneChatTypography.footnoteSemiBold)
+                    .foregroundStyle(AurotroneChatTheme.danger)
                     .layoutPriority(1)
                 }
             }
             if self.failed, let reason {
                 Text(verbatim: reason)
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, self.column.width + self.column.spacing)
@@ -935,10 +935,10 @@ extension ChatMessageBubble {
 
     private var textColor: Color {
         if self.isDesktopLayout {
-            return OChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
+            return AurotroneChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
         }
         // The user bubble is a quiet accent tint, so both roles read in the label ink.
-        return OChatTheme.assistantText
+        return AurotroneChatTheme.assistantText
     }
 
     private func messageContent(text: String, textColor: Color) -> some View {
@@ -988,7 +988,7 @@ extension ChatMessageBubble {
 
             if omittedImageAttachmentCount > 0 {
                 Text(ChatUIConstants.imagesNotShown(omittedImageAttachmentCount))
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .foregroundStyle(.secondary)
             }
 
@@ -1113,7 +1113,7 @@ extension ChatMessageBubble {
                         .imageScale(.small)
                         .fontWeight(.semibold)
                 }
-                .font(OChatTypography.footnote)
+                .font(AurotroneChatTypography.footnote)
                 .foregroundStyle(.secondary)
                 .padding(EdgeInsets(top: 18, leading: 0, bottom: 10, trailing: 0))
                 .contentShape(Rectangle())
@@ -1170,11 +1170,11 @@ extension ChatMessageBubble {
             includeThinking: self.displayOptions.contains(.reasoning))
     }
 
-    private var inlineAttachments: [OChatMessageContent] {
+    private var inlineAttachments: [AurotroneChatMessageContent] {
         self.message.content.filter(\.isInlineAttachment)
     }
 
-    private var visibleInlineAttachments: [OChatMessageContent] {
+    private var visibleInlineAttachments: [AurotroneChatMessageContent] {
         var imageCount = 0
         return self.inlineAttachments.filter { attachment in
             guard attachment.mediaKind == .image else { return true }
@@ -1187,7 +1187,7 @@ extension ChatMessageBubble {
         max(0, self.inlineAttachments.filter { $0.mediaKind == .image }.count - 4)
     }
 
-    private var inlineWidgets: [OChatCanvasPreview] {
+    private var inlineWidgets: [AurotroneChatCanvasPreview] {
         guard self.message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "assistant"
         else { return [] }
         return self.message.content.compactMap { content in
@@ -1231,7 +1231,7 @@ extension ChatMessageBubble {
     /// The bubble's text. An attachment-only send from an older build carries its wire fallback,
     /// which the person did not write, so it draws no bubble.
     fileprivate func userBubbleText(_ text: String) -> String {
-        OChatViewModel.isLegacyAttachmentOnlyText(text, in: self.message) ? "" : text
+        AurotroneChatViewModel.isLegacyAttachmentOnlyText(text, in: self.message) ? "" : text
     }
 
     fileprivate var userAttachmentsToTextSpacing: CGFloat {
@@ -1264,7 +1264,7 @@ extension ChatMessageBubble {
     }
 
     /// A photo still preparing in a message on its way out has no bytes yet; it takes a photo's place.
-    private func rendersUserImage(_ att: OChatMessageContent) -> Bool {
+    private func rendersUserImage(_ att: AurotroneChatMessageContent) -> Bool {
         AttachmentRow.rendersImage(att) || self.userBubbleAccessories?.send != nil && att.mediaKind == .image
     }
 
@@ -1296,13 +1296,13 @@ extension ChatMessageBubble {
             }
             if album == nil, self.omittedImageAttachmentCount > 0 {
                 Text(ChatUIConstants.imagesNotShown(self.omittedImageAttachmentCount))
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .foregroundStyle(.secondary)
             }
         }
     }
 
-    private func sentVideo(in attachments: [OChatMessageContent], at index: Int) -> OPendingAttachment? {
+    private func sentVideo(in attachments: [AurotroneChatMessageContent], at index: Int) -> AurotronePendingAttachment? {
         guard attachments[index].mediaKind == .video else { return nil }
         return self.inlineVideos?.attachment(
             messageKey: self.message.idempotencyKey,
@@ -1311,7 +1311,7 @@ extension ChatMessageBubble {
 
     /// Three tiles to a row, two for two or four images; the last row keeps to the trailing edge.
     /// The rows fit the text bubble's measure, as every attachment above the bubble does.
-    private func userImageTiles(_ images: [OChatMessageContent]) -> some View {
+    private func userImageTiles(_ images: [AurotroneChatMessageContent]) -> some View {
         let gap = ChatColumnLayout.userImageTileGap
         let columns = images.count == 2 || images.count == 4 ? 2 : 3
         let side = self.column.userImageTileSide
@@ -1332,7 +1332,7 @@ extension ChatMessageBubble {
     }
 
     private func userAttachmentRow(
-        _ att: OChatMessageContent, tileSide: CGFloat? = nil, localVideo: OPendingAttachment? = nil)
+        _ att: AurotroneChatMessageContent, tileSide: CGFloat? = nil, localVideo: AurotronePendingAttachment? = nil)
         -> some View
     {
         let send = self.userBubbleAccessories?.send
@@ -1361,27 +1361,27 @@ extension ChatMessageBubble {
 /// The media leaf: it reads resolver readiness from the Gateway resources, so a health flip
 /// updates attachments and not the row that holds them.
 private struct AttachmentRow: View {
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
-    @Environment(\.AurotroneChatColumn) private var column
-    @Environment(\.AurotroneChatGateway) private var gateway
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroChatColumn) private var column
+    @Environment(\.openAuroChatGateway) private var gateway
 
-    let att: OChatMessageContent
+    let att: AurotroneChatMessageContent
     let imageGallery: [ChatImageViewerItem]
     let isUser: Bool
     let textColor: Color
     let playbackAllowed: @MainActor @Sendable () -> Bool
     var imageTileSide: CGFloat?
     /// A user message's attachments, so the viewer can load any of its sent photos, not only this one.
-    var messageAttachments: [OChatMessageContent] = []
+    var messageAttachments: [AurotroneChatMessageContent] = []
     #if os(iOS)
-    var localVideo: OPendingAttachment?
+    var localVideo: AurotronePendingAttachment?
     /// The message is on its way out, so a photo without bytes is still preparing.
     var isSending = false
     #endif
 
     /// Whether a user's attachment draws as an image (a managed artifact, or a sent photo) rather
     /// than a card.
-    static func rendersImage(_ att: OChatMessageContent, sentPhotos: Bool = true) -> Bool {
+    static func rendersImage(_ att: AurotroneChatMessageContent, sentPhotos: Bool = true) -> Bool {
         #if os(iOS)
         if sentPhotos, ChatUserImageSource.isRenderable(att) { return true }
         #endif
@@ -1397,7 +1397,7 @@ private struct AttachmentRow: View {
                 EmptyView()
             } trailing: {
                 Text(reason)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .lineLimit(1)
                     .layoutPriority(1)
             }
@@ -1486,7 +1486,7 @@ private struct AttachmentRow: View {
 
     @ViewBuilder private func fileRow(artifactID: String?) -> some View {
         #if os(iOS)
-        let inbound = self.isUser ? OChatInboundMedia.canonicalSource(self.att.url) : nil
+        let inbound = self.isUser ? AurotroneChatInboundMedia.canonicalSource(self.att.url) : nil
         let source: ChatDocumentAttachment.Source? = if self.isUser, let bytes = self.att.content?.stringValue {
             .inline(bytes)
         } else {
@@ -1567,8 +1567,8 @@ private struct AttachmentRow: View {
 
     private func loadMedia(
         _ artifactId: String,
-        _ kind: OChatMediaKind,
-        _ playback: OChatPlaybackMode?) async throws -> OChatLoadedMedia?
+        _ kind: AurotroneChatMediaKind,
+        _ playback: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
     {
         guard let gateway else { return nil }
         return try await gateway.loadMedia(artifactId, kind, playback)
@@ -1576,28 +1576,28 @@ private struct AttachmentRow: View {
 
     private var fallbackRow: some View {
         HStack(spacing: 8) {
-            OChatPickerAttachmentMetadata.glyph(
+            AurotroneChatPickerAttachmentMetadata.glyph(
                 mimeType: self.att.mimeType ?? "",
                 fileName: self.att.fileName ?? "")
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(self.isAudio && self.att.durationSeconds != nil && self.att.url == nil
                     ? String(localized: "Voice note") : self.attachmentLabel)
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .foregroundStyle(self.textColor)
                 if let reason = self.att.attachmentFailureReason {
-                    Text(reason).font(OChatTypography.caption)
+                    Text(reason).font(AurotroneChatTypography.caption)
                 } else if let sizeBytes = self.att.sizeBytes {
                     Text(ByteCountFormatter.string(fromByteCount: Int64(sizeBytes), countStyle: .file))
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(self.textColor.opacity(self.isDesktopLayout ? 0.9 : 0.72))
                 }
             }
             if self.isAudio, let durationSeconds = self.att.durationSeconds {
-                Text(AurotroneVoiceNoteDurationLabel(durationSeconds))
-                    .font(OChatTypography.footnote)
+                Text(openAuroVoiceNoteDurationLabel(durationSeconds))
+                    .font(AurotroneChatTypography.footnote)
                     .foregroundStyle(self.textColor.opacity(self.isDesktopLayout ? 0.9 : 0.72))
             }
             Spacer()
@@ -1612,7 +1612,7 @@ private struct AttachmentRow: View {
     private var fallbackRowSurface: Color {
         #if os(iOS)
         // A user's cards sit on the canvas above the bubble, in the image placeholder's ink.
-        if self.isUser { return OChatTheme.assistantText.opacity(0.07) }
+        if self.isUser { return AurotroneChatTheme.assistantText.opacity(0.07) }
         #endif
         return self.isUser
             ? Color.white.opacity(self.isDesktopLayout ? 0.04 : 0.2)
@@ -1623,7 +1623,7 @@ private struct AttachmentRow: View {
         self.att.mediaKind == .audio
     }
 
-    private static func fetchableArtifactId(_ att: OChatMessageContent) -> String? {
+    private static func fetchableArtifactId(_ att: AurotroneChatMessageContent) -> String? {
         guard let kind = att.mediaKind else { return nil }
         let value = att.artifactId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return !value.isEmpty && kind.acceptsManagedArtifactID(value) ? value : nil
@@ -1658,12 +1658,12 @@ struct ChatSpeechStatusChip: View {
                     Text(status)
                 }
             }
-            .font(OChatTypography.callout)
-            .foregroundStyle(OChatTheme.muted)
+            .font(AurotroneChatTypography.callout)
+            .foregroundStyle(AurotroneChatTheme.muted)
             .accessibilityHidden(true)
             Button(action: self.onStop) {
                 Text(self.isPreparing ? String(localized: "Cancel") : String(localized: "Stop"))
-                    .font(OChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
+                    .font(AurotroneChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
                     .foregroundStyle(.primary)
                     .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
@@ -1680,10 +1680,10 @@ struct ChatSpeechStatusChip: View {
                     .font(.system(size: 10, weight: .semibold))
                 if self.isPreparing {
                     Text("Preparing audio…")
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                 } else {
                     Text("Speaking…")
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                 }
             }
             .foregroundStyle(.secondary)
@@ -1707,8 +1707,8 @@ struct ChatOutboxStatusLabel: View {
     static let isShownUnderMessages = true
     #endif
 
-    let state: OChatOutboxMessageState
-    var queueMode: OChatQueueMode?
+    let state: AurotroneChatOutboxMessageState
+    var queueMode: AurotroneChatQueueMode?
 
     var body: some View {
         let presentation = self.presentation
@@ -1717,19 +1717,19 @@ struct ChatOutboxStatusLabel: View {
                 .font(.system(size: 10, weight: .semibold))
             if let modeTitle {
                 Text(modeTitle)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                 Text("·")
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .accessibilityHidden(true)
             }
             Text(presentation.title)
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
         }
-        .foregroundStyle(self.state.isFailed ? AnyShapeStyle(OChatTheme.danger) : AnyShapeStyle(.secondary))
+        .foregroundStyle(self.state.isFailed ? AnyShapeStyle(AurotroneChatTheme.danger) : AnyShapeStyle(.secondary))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             Text(presentation.accessibilityText)
-                .font(OChatTypography.caption))
+                .font(AurotroneChatTypography.caption))
         .accessibilityValue(Text(self.modeTitle ?? LocalizedStringResource("")))
     }
 
@@ -1753,7 +1753,7 @@ struct ChatOutboxStatusLabel: View {
             ("Sending…", "arrow.up.circle", "Sending")
         case .confirming:
             ("Confirming…", "checkmark.circle", "Sent, waiting for chat history confirmation")
-        case let .failed(reason) where reason == OChatSQLiteTranscriptCache.outboxUnconfirmedError:
+        case let .failed(reason) where reason == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError:
             ("Delivery unknown", "questionmark.circle", "Delivery unconfirmed, touch and hold to retry or delete")
         case .failed:
             ("Not sent", "exclamationmark.circle", "Not sent, touch and hold to retry or delete")
@@ -1794,8 +1794,8 @@ struct ChatStreamingAssistantText {
 @MainActor
 struct ChatStreamingAssistantBubble: View {
     @State private var markdownPreparation = ChatStreamingAssistantTextBody.MarkdownPreparation()
-    @Environment(\.AurotroneAssistantRunContent) private var isRunContent
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroAssistantRunContent) private var isRunContent
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     let text: ChatStreamingAssistantText
@@ -1816,8 +1816,8 @@ struct ChatStreamingAssistantBubble: View {
                     text: self.text,
                     markdownVariant: self.markdownVariant,
                     textColor: self.isDesktopLayout
-                        ? OChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
-                        : OChatTheme.assistantText,
+                        ? AurotroneChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
+                        : AurotroneChatTheme.assistantText,
                     preparation: self.markdownPreparation)
             }
             .padding(.vertical, 5)
@@ -1853,13 +1853,13 @@ extension AssistantTextSegment.Kind {
 #if os(iOS)
 extension EnvironmentValues {
     /// Set inside an opened Worked row, which is already the one tap that reveals its reasoning.
-    @Entry var AurotroneChatReasoningInline = false
+    @Entry var openAuroChatReasoningInline = false
 }
 
 private struct ChatReasoningDisclosure<Content: View>: View {
     let defaultColor: Color
     @ViewBuilder let content: (Color) -> Content
-    @Environment(\.AurotroneChatReasoningInline) private var inline
+    @Environment(\.openAuroChatReasoningInline) private var inline
     private var iconColumn = ChatTranscriptIconColumn()
 
     init(defaultColor: Color, @ViewBuilder content: @escaping (Color) -> Content) {
@@ -2159,7 +2159,7 @@ extension View {
 
 /// Reads the assistant's name itself, so a name change relabels the container without re-running it.
 private struct ChatAssistantSpeakerLabel: ViewModifier {
-    @Environment(\.AurotroneAssistantIdentity) private var identity
+    @Environment(\.openAuroAssistantIdentity) private var identity
     let avatarHidden: Bool
 
     func body(content: Content) -> some View {

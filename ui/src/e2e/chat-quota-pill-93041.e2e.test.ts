@@ -196,7 +196,7 @@ function expectTextExcludes(text: string, ...excluded: string[]) {
   }
 }
 
-const visiblePaneSelector = "o-chat-pane.chat-pane-cache__pane--visible";
+const visiblePaneSelector = "aurotrone-chat-pane.chat-pane-cache__pane--visible";
 type ChatPane = HTMLElement & {
   state?: {
     assistantAgentId?: string | null;
@@ -211,7 +211,7 @@ type ChatPane = HTMLElement & {
 };
 
 async function setSelectedAgent(page: Page, name: string): Promise<void> {
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   await sidebar.getByRole("button", { name: /Switch agent/ }).click();
   await sidebar.getByRole("menuitem", { name, exact: true }).click();
 }
@@ -378,7 +378,7 @@ suite.define(() => {
         const contextRing = page.locator(".context-ring");
         await contextRing.waitFor({ state: "visible" });
         await page.waitForFunction(() => {
-          const pane = document.querySelector<ChatPane>("o-chat-pane");
+          const pane = document.querySelector<ChatPane>("aurotrone-chat-pane");
           return Array.isArray(pane?.state?.modelAuthStatusResult?.providers);
         });
         await contextRing.click();

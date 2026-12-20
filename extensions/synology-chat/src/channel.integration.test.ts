@@ -254,7 +254,7 @@ describe("Synology channel wiring integration", () => {
     for (const method of ["GET", "HEAD"]) {
       await registered.handler(
         makeReq(method, "", {
-          url: "/webhook/synology?__o_synology_media_token_id=token",
+          url: "/webhook/synology?__aurotrone_synology_media_token_id=token",
         }),
         makeRes(),
       );

@@ -1,5 +1,5 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   authorizeConfigWriteShared,
   canBypassConfigWritePolicyShared,
@@ -14,7 +14,7 @@ import {
 export type ConfigWriteTarget = ConfigWriteTargetLike;
 
 export const authorizeConfigWrite: (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   origin?: ConfigWriteScopeLike;
   target?: ConfigWriteTarget;
   allowBypass?: boolean;

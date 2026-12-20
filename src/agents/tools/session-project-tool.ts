@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureExecRequestOwners } from "../../infra/exec-request-context.js";
 import { resolveReplyRunForCurrentSessionId } from "../../sessions/session-controller.identity.js";
 import { findSessionControllerOperationByRunId } from "../../sessions/session-controller.queries.js";
@@ -41,7 +41,7 @@ function currentOperator() {
   return resolveGatewayToolOperatorSelection().operatorAuthority;
 }
 
-async function currentProjectRequester(cfg: OConfig) {
+async function currentProjectRequester(cfg: AurotroneConfig) {
   const { resolveRunProjectRequester } = await import("../../gateway/project-access.js");
   return resolveRunProjectRequester(cfg, { operatorAuthority: currentOperator() });
 }
@@ -53,7 +53,7 @@ export function createSessionProjectTool(
     runId?: string;
     onYield?: SessionsYieldCallback;
   },
-  offeredTo?: { config: OConfig; agentId: string; sessionKey: string },
+  offeredTo?: { config: AurotroneConfig; agentId: string; sessionKey: string },
 ): AnyAgentTool {
   const listOnly =
     offeredTo && isHomeProjectSession(offeredTo.config, offeredTo.agentId, offeredTo.sessionKey);

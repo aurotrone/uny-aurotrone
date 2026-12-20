@@ -19,7 +19,7 @@ describe("live model policy configuration", () => {
   });
 
   it("selects a scoped plugin's modern models under Vitest", () => {
-    const rootDir = makeTrackedTempDir("o-live-model-policy", tempDirs);
+    const rootDir = makeTrackedTempDir("aurotrone-live-model-policy", tempDirs);
     const fixture = createColdPluginFixture({ rootDir });
     fs.writeFileSync(
       fixture.runtimeSource,
@@ -36,7 +36,7 @@ describe("live model policy configuration", () => {
       };`,
     );
     const env = createColdPluginHermeticEnv(rootDir, {
-      bundledPluginsDir: makeTrackedTempDir("o-live-model-empty-bundles", tempDirs),
+      bundledPluginsDir: makeTrackedTempDir("aurotrone-live-model-empty-bundles", tempDirs),
     });
     const config = createColdPluginConfig(rootDir, fixture.pluginId);
     const ref = { provider: fixture.providerId, id: "current-model", env };

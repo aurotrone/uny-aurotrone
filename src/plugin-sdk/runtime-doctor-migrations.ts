@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { asObjectRecord } from "../config/channel-compat-normalization.js";
 import type { CompatMutationResult } from "../config/channel-compat-normalization.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { decodeUtf8Input, Utf8InputError } from "../infra/utf8-input.js";
 import type { OpenKeyedStoreOptions } from "../plugin-state/plugin-state-store.js";
@@ -83,7 +83,7 @@ type KeyMoveChangeContext = {
 };
 
 export function collectChannelAccountScopes(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
 }): Array<{
   prefix: string;
@@ -308,14 +308,14 @@ export function defineStrayPluginEntryConfigMigration(params: {
     message: string;
     match: (value: unknown) => boolean;
   };
-  normalizeConfig: (params: { cfg: OConfig }) => {
-    config: OConfig;
+  normalizeConfig: (params: { cfg: AurotroneConfig }) => {
+    config: AurotroneConfig;
     changes: string[];
   };
 } {
   const { pluginId, channelId } = params;
   const entryConfigPath = `plugins.entries.${pluginId}.config`;
-  const readStrayEntryConfig = (cfg: OConfig): Record<string, unknown> | null => {
+  const readStrayEntryConfig = (cfg: AurotroneConfig): Record<string, unknown> | null => {
     const entries = asObjectRecord(asObjectRecord(cfg.plugins)?.entries);
     const config = asObjectRecord(asObjectRecord(entries?.[pluginId])?.config);
     return config && Object.keys(config).length > 0 ? config : null;

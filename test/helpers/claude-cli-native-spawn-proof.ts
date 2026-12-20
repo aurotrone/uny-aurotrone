@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { hasErrnoCode } from "../../src/infra/errno.js";
 import { runUtf8CommandWithTimeout } from "../../src/process/exec.js";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 
 const CLAUDE_CLI_FIXTURE_VERSION = "2.1.299";
 
@@ -182,7 +182,7 @@ export async function runClaudeCliNativeSpawnProof(
       .filter((key) => !Object.hasOwn(PROCESS_ENV, key.toUpperCase()))
       .map((key) => [key, undefined]),
   );
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: `claude-cli-spawn-${kind}`,
     env: {
       ...env,

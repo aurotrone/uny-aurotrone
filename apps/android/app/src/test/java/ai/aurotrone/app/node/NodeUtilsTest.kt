@@ -1,7 +1,7 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.AppearanceThemeFamily
-import ai.o.app.AppearanceThemeMode
+import ai.aurotrone.app.AppearanceThemeFamily
+import ai.aurotrone.app.AppearanceThemeMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

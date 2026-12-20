@@ -1,23 +1,23 @@
-import { coerceErrorMessage, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { captureEffectAuthority, resolveFetch } from "o/plugin-sdk/fetch-runtime";
+import { coerceErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { captureEffectAuthority, resolveFetch } from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   detectMime,
   extractOriginalFilename,
   parseMediaContentLength,
-} from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
   parseStrictNonNegativeInteger,
   resolvePositiveTimerTimeoutMs,
   resolveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import {
   readResponseTextPrefix,
   readResponseWithLimit,
-} from "o/plugin-sdk/response-limit-runtime";
-import { readRegularFile } from "o/plugin-sdk/security-runtime";
-import { startWebSocketKeepalive, WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/response-limit-runtime";
+import { readRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { startWebSocketKeepalive, WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { SignalRpcOptions } from "./client-types.js";
 import type { SignalReceivePayload } from "./monitor/event-handler.types.js";
 

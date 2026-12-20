@@ -1,8 +1,8 @@
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { writeCronJobScratchInDatabase } from "../scratch-write.kernel.js";
 import { loadedCronStoreFromRows, loadCronRows } from "./row-codec.js";
@@ -10,10 +10,10 @@ import type { CronRuntimeWorkerOperations } from "./runtime-worker.types.js";
 import { CronJobsStoreChangedError } from "./save-error.js";
 
 export function writeCronScratchInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.writeScratch"]["input"],
 ): CronRuntimeWorkerOperations["cron.writeScratch"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const job = loadedCronStoreFromRows(
         loadCronRows(db, input.storeKey, new Set([input.jobId])),

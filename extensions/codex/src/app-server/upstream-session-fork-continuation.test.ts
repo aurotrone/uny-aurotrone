@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "o/plugin-sdk/session-transcript-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, expect, it, vi } from "vitest";
 import { createCodexCatalogHomeResolver } from "../session-catalog-homes.js";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
@@ -29,7 +29,7 @@ import {
   codexForkTurn,
 } from "./upstream-session-fork.test-support.js";
 
-vi.mock("o/plugin-sdk/session-catalog", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-catalog", async (importOriginal) => ({
   ...(await importOriginal()),
   deleteSessionUpstreamLinkAsync: vi.fn(),
   upsertSessionUpstreamLinkAsync: vi.fn(() => true),
@@ -48,12 +48,12 @@ it("continues a persistent upstream fork on its secondary home and native model 
     supervision: { enabled: true },
     appServer: { approvalsReviewer: "user" },
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { agentDir }, source: { agentDir: sourceAgentDir } },
     },
-    session: { store: path.join(root, "o-agent.sqlite") },
+    session: { store: path.join(root, "aurotrone-agent.sqlite") },
   };
   const params = forkParams();
   const retained = codexForkTurn("turn-1", "one");

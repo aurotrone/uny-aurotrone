@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { wrapToolWithBeforeToolCallHook } from "o/plugin-sdk/agent-harness-runtime";
+import { wrapToolWithBeforeToolCallHook } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createTerminalPresentationContractTool,
   textToolResult,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import {
   AuthStorage,
   createEventBus,
@@ -12,7 +12,7 @@ import {
   loadExtensionFromFactory,
   ModelRegistry,
   SessionManager,
-} from "o/plugin-sdk/agent-sessions";
+} from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   AgentToolResultMiddleware,
@@ -168,7 +168,7 @@ describe("buildEmbeddedExtensionFactories", () => {
 
     expect(first).toEqual(textToolResult("compacted 1", {}));
     expect(second).toEqual(textToolResult("compacted 2", {}));
-    const generatedId = expect.stringMatching(/^o-/);
+    const generatedId = expect.stringMatching(/^aurotrone-/);
     expect(seenToolCallIds).toEqual([generatedId, generatedId]);
     expect(seenToolCallIds[0]).not.toBe(seenToolCallIds[1]);
   });

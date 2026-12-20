@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { WebSocketServer } from "ws";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   closeMinimalGatewayServer,
   parseMinimalGatewayRequestFrame,
@@ -22,7 +22,7 @@ import {
   restoreConsoleSnapshot,
 } from "../logging/test-helpers/console-snapshot.js";
 import type { ConsoleStyle } from "../logging/types.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { expectText } from "../test-utils/text-assertions.js";
 import { checkGatewayHealth } from "./doctor-gateway-health.js";
@@ -31,13 +31,13 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 describe("Doctor Gateway close note output", { concurrent: false }, () => {
   let server: WebSocketServer | undefined;
   let portClaim: TestPortClaim | undefined;
-  let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
-  let cfg: OConfig;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+  let cfg: AurotroneConfig;
   let closeReason = "";
   let testLogging = { ...loggingState };
 
   beforeAll(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "doctor-close-output-two",
       env: {
         AUROTRONE_GATEWAY_URL: undefined,

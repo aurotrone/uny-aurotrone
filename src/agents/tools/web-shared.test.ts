@@ -51,7 +51,7 @@ function expectRead(response: Response, maxBytes: number | undefined, text: stri
 
 describe("web shared helpers", () => {
   it("trims cache-key framing without changing case-sensitive request components", () => {
-    const key = "fetch:https://example.com/get?marker=OCase";
+    const key = "fetch:https://example.com/get?marker=AurotroneCase";
     expect(normalizeCacheKey(` ${key} `)).toBe(key);
     expect(normalizeCacheKey(key.toLowerCase())).toBe(key.toLowerCase());
     expect(normalizeCacheKey(key)).not.toBe(normalizeCacheKey(key.toLowerCase()));

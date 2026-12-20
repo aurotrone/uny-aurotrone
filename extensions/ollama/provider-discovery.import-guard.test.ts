@@ -21,7 +21,7 @@ describe("ollama provider discovery import surface", () => {
       "./src/embedding-provider",
       "./src/memory-embedding-adapter",
       "./src/web-search-provider",
-      "o/plugin-sdk/plugin-entry",
+      "aurotrone/plugin-sdk/plugin-entry",
     ]) {
       expect(source, `provider discovery must not import ${forbidden}`).not.toContain(forbidden);
     }

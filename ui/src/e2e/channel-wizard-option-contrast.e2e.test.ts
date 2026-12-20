@@ -64,7 +64,7 @@ suite.define(() => {
         await page.locator(".channels-detail").getByRole("button", { name: "Run setup" }).click();
 
         const wizard = page.locator(".channels-wizard");
-        const picker = wizard.locator("o-select-picker");
+        const picker = wizard.locator("aurotrone-select-picker");
         await picker.locator(".picker-select__trigger").click();
         await expect
           .poll(() => picker.locator(".picker-select__trigger").getAttribute("aria-expanded"))

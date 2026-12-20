@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import nodeModule from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import type { PostCorePluginUpdateResult } from "./update-command-plugins.js";
 
@@ -18,7 +18,7 @@ export type LeaseScenario = {
   completeDeferredPluginMigration?: string;
   readinessFailure?: "finding" | "execution";
   hostVersion?: string;
-  writerConfig?: OConfig;
+  writerConfig?: AurotroneConfig;
   writerRecords?: Record<string, PluginInstallRecord>;
   runtimeRoot?: string;
   verifyRepairOwner?: boolean;
@@ -85,9 +85,9 @@ async function runUpdateLeaseChildWithCleanup(progress?: (phase: string) => void
     await runUpdateLeaseScenario(progress);
   } finally {
     progress?.("state-close:start");
-    const { closeOStateDatabaseAsync } =
-      await import("../../state/o-state-db-cache.js");
-    await closeOStateDatabaseAsync();
+    const { closeAurotroneStateDatabaseAsync } =
+      await import("../../state/aurotrone-state-db-cache.js");
+    await closeAurotroneStateDatabaseAsync();
     progress?.("state-close:done");
     progress?.("native-close:start");
     const { closeDefaultRetainedNativeWorkerSource } =
@@ -126,7 +126,7 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
     const metadata = JSON.parse(await fs.readFile(path.join(runtimeRoot, "package.json"), "utf8"));
     const sdk = await import(
       pathToFileURL(
-        path.join(scenario.runtimeRoot, "dist/extensions/node_modules/o/plugin-sdk/demo.js"),
+        path.join(scenario.runtimeRoot, "dist/extensions/node_modules/aurotrone/plugin-sdk/demo.js"),
       ).href
     );
     assert.equal(runtime.generation, "candidate");
@@ -232,11 +232,11 @@ async function runUpdateLeaseScenario(progress?: (phase: string) => void): Promi
       const { requireNodeSqlite } = await import("../../infra/node-sqlite.js");
       const { DatabaseSync } = requireNodeSqlite();
       const { readUpdateRunRecord } = await import("../../infra/update-run-read.kernel.js");
-      const { resolveOStateSqlitePath } =
-        await import("../../state/o-state-db.paths.js");
+      const { resolveAurotroneStateSqlitePath } =
+        await import("../../state/aurotrone-state-db.paths.js");
       const { inspectUpdateRepairDriverAdmission } =
         await import("../../infra/update-repair-driver-admission.js");
-      const database = new DatabaseSync(resolveOStateSqlitePath(), { readOnly: true });
+      const database = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
       const run = (() => {
         try {
           return readUpdateRunRecord(database, runId);

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as agentHandlerHelpers from "../agent-turn/agent-handler-helpers.js";
 import { waitForAcceptedRunDispatch } from "./agent-clock.test-helpers.js";
 import { sessionParams } from "./agent.session-fixtures.test-support.js";
@@ -44,8 +44,8 @@ describe("gateway accepted dispatch clock", () => {
     }
   });
   it("keeps accepted native dispatch alive when preparation settles on the last fixture pump", async () => {
-    await withOTestState(
-      { prefix: "o-gateway-native-dispatch-boundary-", layout: "state-only" },
+    await withAurotroneTestState(
+      { prefix: "aurotrone-gateway-native-dispatch-boundary-", layout: "state-only" },
       async (state) => {
         const root = state.stateDir;
         useTestStateDir(root);

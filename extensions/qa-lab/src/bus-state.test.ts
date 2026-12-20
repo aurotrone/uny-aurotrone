@@ -2,7 +2,7 @@ import type {
   QaBusInboundMessageInput,
   QaBusOutboundMessageInput,
   QaBusSearchMessagesInput,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 

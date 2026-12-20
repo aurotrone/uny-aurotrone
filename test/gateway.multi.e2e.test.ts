@@ -24,7 +24,7 @@ import {
   startOpenAiResponsesModelServer,
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { waitForFile } from "./helpers/process-wait.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -107,7 +107,7 @@ describe("gateway multi-instance e2e", () => {
       });
       modelCleanups.push(model.close);
       const spawnOwnedGateway = async (name: string) => {
-        const inst = await createOTestInstance({
+        const inst = await createAurotroneTestInstance({
           name,
           config: createOpenAiResponsesModelConfig({
             baseUrl: model.baseUrl,
@@ -130,7 +130,7 @@ describe("gateway multi-instance e2e", () => {
           postJson(
             `http://127.0.0.1:${gateway.port}/hooks/wake`,
             { text: `wake ${index === 0 ? "a" : "b"}`, mode: "now" },
-            { "x-o-token": gateway.hookToken },
+            { "x-aurotrone-token": gateway.hookToken },
           ),
         ),
       );
@@ -161,7 +161,7 @@ describe("gateway multi-instance e2e", () => {
     async () => {
       const model = buildMockOpenAiResponsesProvider("http://127.0.0.1:9/v1", "scheduler-canary");
       const profileId = `${model.providerId}:cron-passive-manager`;
-      const manager = await createOTestInstance({
+      const manager = await createAurotroneTestInstance({
         name: "cron-passive-manager",
         config: {
           cron: { enabled: false },
@@ -288,7 +288,7 @@ try {
     "keeps a real node.invoke timeout stable across a gateway wall-clock change",
     { timeout: E2E_TIMEOUT_MS },
     async () => {
-      const proofRoot = await mkdtemp(path.join(os.tmpdir(), "o-node-invoke-proof-"));
+      const proofRoot = await mkdtemp(path.join(os.tmpdir(), "aurotrone-node-invoke-proof-"));
       const shiftPath = path.join(proofRoot, "shift");
       const shiftReadyPath = path.join(proofRoot, "shift-ready");
       const preloadPath = path.join(proofRoot, "clock-shift.mjs");
@@ -299,7 +299,7 @@ try {
       await runQaGatewayFixture(
         async () => {
           await writeFile(preloadPath, CLOCK_SHIFT_PRELOAD, "utf8");
-          instance = await createOTestInstance({
+          instance = await createAurotroneTestInstance({
             name: "node-invoke-clock",
             gatewayCommandPrefix: [process.execPath, "--import", pathToFileURL(preloadPath).href],
             env: {

@@ -10,7 +10,7 @@ import type { CommandProcessIdentity } from "../process/command-process-custody.
 import { spawnCommand, withCommandProcessScope } from "../process/exec-spawn.js";
 import * as birthIdentity from "../shared/pid-alive.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import * as packageRoot from "./o-root.js";
+import * as packageRoot from "./aurotrone-root.js";
 import {
   createUpdateDoctorProcessCustody,
   retainUpdateDoctorProcesses,
@@ -31,7 +31,7 @@ function doctorFixture() {
   const { databasePath } = installPrivateUpdateHandoffStore(privateTmp);
   const resultPath = path.join(root, "result.json");
   vi.stubEnv(UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV, resultPath);
-  vi.spyOn(packageRoot, "resolveOPackageRoot").mockResolvedValue(root);
+  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
   return { root, privateTmp, databasePath, resultPath, receiptPath: `${resultPath}.processes` };
 }
 
@@ -242,7 +242,7 @@ it.each(["unavailable root", "missing bound database", "inaccessible command sto
     const { root, privateTmp, databasePath, receiptPath } = doctorFixture();
     const effect = path.join(root, "writer-effect");
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    vi.mocked(packageRoot.resolveOPackageRoot).mockResolvedValue(
+    vi.mocked(packageRoot.resolveAurotronePackageRoot).mockResolvedValue(
       failure === "unavailable root" ? null : root,
     );
     if (failure === "missing bound database") {

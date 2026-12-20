@@ -51,7 +51,7 @@ it("stages compiled process entries and retains genuinely static launchers", () 
     for (const file of [
       asset.src,
       `extensions/${entry.plugin}/package.json`,
-      `extensions/${entry.plugin}/o.plugin.json`,
+      `extensions/${entry.plugin}/aurotrone.plugin.json`,
     ]) {
       fs.mkdirSync(path.dirname(path.join(rootDir, file)), { recursive: true });
       fs.copyFileSync(path.join(checkoutRoot, file), path.join(rootDir, file));

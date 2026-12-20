@@ -11,15 +11,15 @@ import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { runWithSqliteBusyTimeout } from "../infra/sqlite-busy-timeout.js";
 import * as admissions from "../infra/sqlite-database-admission.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createTranscriptCaptureAppends } from "./capture-appends.js";
@@ -44,16 +44,16 @@ function databaseOptions(stateDir = suiteStateDir) {
 }
 
 async function closeDatabase() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 function stateDatabase() {
-  return openOStateDatabase(databaseOptions()).db;
+  return openAurotroneStateDatabase(databaseOptions()).db;
 }
 
 function writeTransaction(write: (database: ReturnType<typeof stateDatabase>) => void) {
-  runOStateWriteTransaction(({ db }) => write(db), databaseOptions(), {
+  runAurotroneStateWriteTransaction(({ db }) => write(db), databaseOptions(), {
     operationLabel: "test.transcripts.write",
   });
 }
@@ -136,7 +136,7 @@ function writeLegacyArtifact(directory: string, text = "legacy\n", name = "trans
 const readText = (file: string) => fs.readFileSync(file, "utf8");
 
 beforeAll(() => {
-  suiteStateDir = tempDirs.make("o-transcript-test-");
+  suiteStateDir = tempDirs.make("aurotrone-transcript-test-");
 });
 
 beforeEach(() => {
@@ -152,7 +152,7 @@ function createStore(stateDir = suiteStateDir) {
 }
 
 async function probeExclusiveDatabaseAccess(databasePath: string): Promise<void> {
-  await closeOStateDatabaseByPathAsync(databasePath);
+  await closeAurotroneStateDatabaseByPathAsync(databasePath);
   const database = new DatabaseSync(databasePath);
   try {
     database.exec("PRAGMA busy_timeout=0; PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE;");
@@ -191,9 +191,9 @@ it("lists summary presence by complete session identity", async () => {
 it("admits a cold list through its worker before retaining its write token", async () => {
   const target = { ...session("cold-list"), title: "Initial title" };
   await admit(target);
-  const original = openOStateDatabase(databaseOptions()).path;
+  const original = openAurotroneStateDatabase(databaseOptions()).path;
   await closeDatabase();
-  const root = tempDirs.make("o-transcript-cold-list-");
+  const root = tempDirs.make("aurotrone-transcript-cold-list-");
   const pathname = path.join(root, "state.sqlite");
   fs.copyFileSync(original, pathname);
   const cold = new TranscriptsStore(path.join(root, "transcripts"), { path: pathname });
@@ -211,8 +211,8 @@ it("admits a cold list through its worker before retaining its write token", asy
         tokenFilesystemCalls += filesystem.count() - before;
       }
     });
-  using reads = vi.spyOn(stateWorker, "runOStateWorkerOperation");
-  using currentReads = vi.spyOn(stateReads, "executeExistingOStateRead");
+  using reads = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
+  using currentReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   const options = { limit: 50, projection: "public" as const };
   const page = () => cold.listReadEntries(options);
   expect((await page()).entries).toMatchObject([{ title: "Initial title" }]);
@@ -240,7 +240,7 @@ it("lists and gets meeting transcripts while a state write waits for the databas
   const selector = transcriptSessionSelector(target);
   const settlesWithin = <T>(promise: Promise<T>, ms: number) =>
     Promise.race([promise.then((value) => ({ value })), delay(ms, "pending" as const)]);
-  const writer = new DatabaseSync(openOStateDatabase(databaseOptions()).path);
+  const writer = new DatabaseSync(openAurotroneStateDatabase(databaseOptions()).path);
   writer.exec("BEGIN IMMEDIATE");
   let blocked: Promise<unknown> | undefined;
   try {
@@ -397,7 +397,7 @@ it.each(["cancel", "consumer-error"] as const)("releases snapshots after %s", as
   );
   await expect(reading).rejects.toThrow("consumer stopped reading");
   await expect(
-    probeExclusiveDatabaseAccess(path.join(suiteStateDir, "state", "o.sqlite")),
+    probeExclusiveDatabaseAccess(path.join(suiteStateDir, "state", "aurotrone.sqlite")),
   ).resolves.toBeUndefined();
   await expectTexts(target, ["first", "second"]);
 });
@@ -406,7 +406,7 @@ it.each(["rewrite", "reset"] as const)(
   "isolates export snapshots from %s and appends",
   async (change) => {
     const target = await admit({ ...session(), title: "Original meeting" });
-    const database = openOStateDatabase(databaseOptions());
+    const database = openAurotroneStateDatabase(databaseOptions());
     writeTransaction((db) => {
       for (let index = 0; index < 130; index++) {
         appendMeetingTranscriptUtterance({
@@ -525,7 +525,7 @@ it("retains admitted ID origins across updates, reopen, and Doctor restoration",
 
 it("retries a busy begin in order, with the original speech and no utterance ID", async () => {
   const target = await admit(session("busy"));
-  const database = openOStateDatabase(databaseOptions());
+  const database = openAurotroneStateDatabase(databaseOptions());
   const { db } = database;
   if (isPostgresSqlConnection(db)) {
     throw new Error("Expected a SQLite test database");
@@ -548,7 +548,7 @@ it("retries a busy begin in order, with the original speech and no utterance ID"
   writer.exec("ROLLBACK");
   const appends = createTranscriptCaptureAppends(vi.fn());
   using calls = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockResolvedValueOnce(busy);
   const queue = (utterance: typeof speech) =>
     appends.run((schedule) => store.appendUtteranceForSession(target, utterance, schedule));
@@ -561,7 +561,7 @@ it("retries a busy begin in order, with the original speech and no utterance ID"
 
 it("propagates a busy commit admission after the write without a retry", async () => {
   const target = await admit(session("commit"));
-  const database = openOStateDatabase(databaseOptions());
+  const database = openAurotroneStateDatabase(databaseOptions());
   const error = Object.assign(new Error("busy at commit"), { errcode: 5 });
   using gates = vi
     .spyOn(workerAdmission, "requestSqliteWorkerOperationAdmission")
@@ -588,7 +588,7 @@ it("propagates a busy commit admission after the write without a retry", async (
 it("honors a revoked capture when dispatching the retry", async () => {
   const target = await admit(session("revoked"));
   using calls = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockResolvedValueOnce("busy");
   await expect(
     store.appendUtteranceForSession(target, { text: "No write" }, (write) =>
@@ -777,7 +777,7 @@ it("refuses read-only artifact export before committing lease state", async () =
     ...databaseOptions(),
     readOnly: true,
   });
-  using reader = new DatabaseSync(openOStateDatabase(databaseOptions()).path, {
+  using reader = new DatabaseSync(openAurotroneStateDatabase(databaseOptions()).path, {
     readOnly: true,
   });
   const revision = reader.prepare("PRAGMA data_version").get();
@@ -790,7 +790,7 @@ it("refuses read-only artifact export before committing lease state", async () =
 
 it("exports artifacts without host ownership filesystem checks or SQLite work", async () => {
   const owner = acquireGatewayStateOwner({
-    databasePath: openOStateDatabase(databaseOptions()).path,
+    databasePath: openAurotroneStateDatabase(databaseOptions()).path,
     payload: {
       role: "gateway",
       pid: process.pid,
@@ -825,7 +825,7 @@ it("exports artifacts without host ownership filesystem checks or SQLite work", 
 
 it("refuses artifact publication when ownership changes during staging", async () => {
   const owner = acquireGatewayStateOwner({
-    databasePath: openOStateDatabase(databaseOptions()).path,
+    databasePath: openAurotroneStateDatabase(databaseOptions()).path,
     payload: {
       role: "gateway",
       pid: process.pid,

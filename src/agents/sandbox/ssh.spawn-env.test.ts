@@ -17,8 +17,8 @@ const { spawnMock, spawnCommandMock } = vi.hoisted(() => ({
 
 const session = {
   command: "ssh",
-  configPath: "/tmp/o-test-ssh-config",
-  host: "o-sandbox",
+  configPath: "/tmp/aurotrone-test-ssh-config",
+  host: "aurotrone-sandbox",
 };
 
 type MockChildProcess = EventEmitter & {
@@ -206,7 +206,7 @@ describe("ssh subprocess env sanitization", () => {
     const cleanupArgv = spawnCommandMock.mock.calls[1]?.[0] as string[];
     expect(uploadArgv.join(" ")).not.toContain(sentinel);
     expect(uploadOptions.input).toContain(sentinel);
-    expect(cleanupArgv.at(-1)).toContain("o-sandbox-exec-cleanup");
+    expect(cleanupArgv.at(-1)).toContain("aurotrone-sandbox-exec-cleanup");
     expect(cleanupArgv.join(" ")).not.toContain(sentinel);
   });
 
@@ -234,7 +234,7 @@ describe("ssh subprocess env sanitization", () => {
     async (reason) => {
       let current = true;
       const controller = new AbortController();
-      const localDir = ownedDirs.make("o-ssh-upload-admission-");
+      const localDir = ownedDirs.make("aurotrone-ssh-upload-admission-");
       await fs.writeFile(path.join(localDir, "payload.txt"), "synthetic payload");
       spawnMock.mockImplementation(() => {
         throw new Error("unexpected native spawn");
@@ -273,7 +273,7 @@ describe("ssh subprocess env sanitization", () => {
 
     process.env.ANTHROPIC_API_KEY = "x";
     process.env.NODE_ENV = "test";
-    const localDir = ownedDirs.make("o-ssh-upload-env-");
+    const localDir = ownedDirs.make("aurotrone-ssh-upload-env-");
 
     await uploadDirectoryToSshTarget({
       session,
@@ -291,7 +291,7 @@ describe("ssh subprocess env sanitization", () => {
     async () => {
       mockSuccessfulSpawnCalls(2);
 
-      const localDir = ownedDirs.make("o-ssh-upload-safe-");
+      const localDir = ownedDirs.make("aurotrone-ssh-upload-safe-");
       await fs.mkdir(path.join(localDir, "real"), { recursive: true });
       await fs.writeFile(path.join(localDir, "real", "payload.txt"), "ok\n", "utf8");
       await fs.symlink("real", path.join(localDir, "linked-dir"));
@@ -311,7 +311,7 @@ describe("SSH sandbox stream errors", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterAll);
   let localDir: string;
   beforeAll(() => {
-    localDir = tempDirs.make("o-ssh-stream-test-");
+    localDir = tempDirs.make("aurotrone-ssh-stream-test-");
   });
   beforeEach(() => spawnMock.mockReset());
   it.each([

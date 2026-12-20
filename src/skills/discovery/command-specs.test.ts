@@ -87,7 +87,7 @@ describe("buildWorkspaceSkillCommandSpecs", () => {
 
   it("preserves bundle command descriptions for provider-specific limits", async () => {
     const description = `${"a".repeat(98)}😀 extra text beyond the limit`;
-    const workspaceDir = tempDirs.make("o-command-specs-");
+    const workspaceDir = tempDirs.make("aurotrone-command-specs-");
     const pluginRoot = path.join(workspaceDir, "bundle-plugin");
     const files = [
       [".claude-plugin/plugin.json", JSON.stringify({ name: "bundle-plugin" })],

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { parseSqliteSessionFileMarker } from "../../config/sessions/legacy-sqlite-marker.js";
 import {
   deleteSessionEntryLifecycle,
@@ -11,7 +11,7 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import { registerPluginCommandInRegistry } from "../../plugins/command-registration.js";
-import { loadOPlugins } from "../../plugins/loader.js";
+import { loadAurotronePlugins } from "../../plugins/loader.js";
 import { waitForPluginCacheRetirement } from "../../plugins/plugin-cache.js";
 import {
   PLUGIN_COMMAND_DISPATCH,
@@ -26,7 +26,7 @@ import {
 } from "../../plugins/runtime.js";
 import type { PluginCommandContext, PluginCommandResult } from "../../plugins/types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { createChannelCommandSource, projectChannelCommandText } from "../command-source.js";
@@ -46,7 +46,7 @@ vi.mock("./commands-compact.runtime.js", async (importOriginal) => ({
 
 await import("./commands-compact.runtime.js");
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-plugin-compact-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-plugin-compact-");
 
 type CompactCurrent = NonNullable<
   NonNullable<PluginCommandContext["runtimeContext"]>["compactCurrent"]
@@ -73,8 +73,8 @@ function firstCommandContext(handler: ReturnType<typeof registerTestCommand>) {
 }
 
 const sessionKey = "agent:main:whatsapp:direct:test-user";
-const commandConfig: OConfig = { commands: { text: true } };
-const channelConfig: OConfig = {
+const commandConfig: AurotroneConfig = { commands: { text: true } };
+const channelConfig: AurotroneConfig = {
   ...commandConfig,
   channels: { whatsapp: { allowFrom: ["*"] } },
 };
@@ -103,12 +103,12 @@ async function expectSessionChanged(params: HandleCommandsParams) {
 
 function buildPluginParams(
   commandBodyNormalized: string,
-  cfg: OConfig = channelConfig,
+  cfg: AurotroneConfig = channelConfig,
 ): HandleCommandsParams {
   const params = buildPluginsCommandParams({
     commandBodyNormalized,
     cfg,
-    workspaceDir: "/tmp/o-plugin-command",
+    workspaceDir: "/tmp/aurotrone-plugin-command",
   });
   params.command.senderIsOwner = false;
   return Object.assign(params, {
@@ -120,7 +120,7 @@ function buildPluginParams(
   });
 }
 
-function selectPluginCommand(body: string, cfg: OConfig) {
+function selectPluginCommand(body: string, cfg: AurotroneConfig) {
   const opts: NonNullable<HandleCommandsParams["opts"]> & PluginCommandExecutionReplyOptions = {};
   const ctx = finalizeInboundContext({
     Body: body,
@@ -134,13 +134,13 @@ function selectPluginCommand(body: string, cfg: OConfig) {
   return opts;
 }
 
-async function withDeclaredCommandPlugin(run: (cfg: OConfig) => Promise<void>) {
+async function withDeclaredCommandPlugin(run: (cfg: AurotroneConfig) => Promise<void>) {
   const tempDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-command-availability-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-command-availability-")),
   );
   const pluginId = "recovery-controls";
   const pluginFile = path.join(tempDir, "index.cjs");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: tempDir } },
     commands: { text: true },
     plugins: {
@@ -151,7 +151,7 @@ async function withDeclaredCommandPlugin(run: (cfg: OConfig) => Promise<void>) {
   };
   try {
     await fs.writeFile(
-      path.join(tempDir, "o.plugin.json"),
+      path.join(tempDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: pluginId,
         configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -175,7 +175,7 @@ async function withDeclaredCommandPlugin(run: (cfg: OConfig) => Promise<void>) {
         AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
       },
       async () => {
-        registry = loadOPlugins({
+        registry = loadAurotronePlugins({
           config: cfg,
           workspaceDir: tempDir,
           cache: false,
@@ -435,7 +435,7 @@ it.each(["incognito", "global"] as const)("resolves the %s command session store
   await handlePluginCommand(params, true);
   const context = firstCommandContext(handler);
   if (mode === "incognito") {
-    const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
     expect(context.sessionTarget?.storePath).toBe(storePath);
     expect(parseSqliteSessionFileMarker(context.sessionFile)?.storePath).toBe(storePath);
   } else {

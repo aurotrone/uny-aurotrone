@@ -5,7 +5,7 @@ import { runEmbeddedAgent } from "../agents/embedded-agent.js";
 import { modelDefinition, providerEntry } from "../agents/model-auth.fixtures.test-support.js";
 import type { loadManifestModelCatalog } from "../agents/model-catalog.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { MODEL_SELECTION_LOCKED_MESSAGE } from "../sessions/model-overrides.js";
 import { readSessionStore, writeSessionStoreSeed } from "./agent-session.test-support.js";
@@ -23,8 +23,8 @@ export function registerAgentStoredOverrideTests({
   mockConfig: (
     home: string,
     storePath: string,
-    agentOverrides?: Partial<NonNullable<NonNullable<OConfig["agents"]>["defaults"]>>,
-  ) => OConfig;
+    agentOverrides?: Partial<NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>>,
+  ) => AurotroneConfig;
   mockModelCatalogOnce: (entries: ReturnType<typeof loadManifestModelCatalog>) => void;
   expectLastRunProviderModel: (provider: string, model: string) => void;
   expectModelAttempts: (expected: Array<{ provider: string; model: string }>) => void;

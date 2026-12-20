@@ -141,7 +141,7 @@ export function createAgentsPage(context: ApplicationContext, routeData?: Agents
   let state!: ReturnType<typeof createAgentsPageState>;
   const mounted = mountSolid(() => {
     state = createAgentsPageState(context, routeData);
-    return document.createElement("o-agents-page");
+    return document.createElement("aurotrone-agents-page");
   });
   flush();
   const dispose = () => {

@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import type { OConfig } from "../runtime-api.js";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { resolveDefaultMSTeamsAccountId } from "./accounts.js";
 import { createMSTeamsConversationStoreState } from "./conversation-store-state.js";
 import {
@@ -27,7 +27,7 @@ function stripTargetPrefix(raw: string): string {
 
 export async function resolveGraphConversationId(
   to: string,
-  options?: { accountId?: string | null; cfg?: OConfig },
+  options?: { accountId?: string | null; cfg?: AurotroneConfig },
 ): Promise<string> {
   const trimmed = to.trim();
   const isUserTarget = /^user:/i.test(trimmed);
@@ -82,7 +82,7 @@ export function resolveConversationPath(to: string): {
 }
 
 type MSTeamsMessageTarget = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   messageId: string;
@@ -157,7 +157,7 @@ export async function pinMessageMSTeams(
 }
 
 export async function unpinMessageMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   pinnedMessageId: string;
@@ -171,7 +171,7 @@ export async function unpinMessageMSTeams(params: {
 const LIST_PINS_MAX_PAGES = 10;
 
 export async function listPinsMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
 }) {
@@ -296,7 +296,7 @@ function matchesSearchSender(message: GraphMessage, from: string | undefined): b
 }
 
 export async function searchMessagesMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   query: string;

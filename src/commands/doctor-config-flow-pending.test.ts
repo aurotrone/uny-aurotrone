@@ -14,13 +14,13 @@ import { migrateHistoricalTranscriptDirectives } from "../infra/state-migrations
 import { interruptedRunFixture } from "../infra/update-run-fixture.test-support.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import * as storeFiles from "../test-utils/store-snapshot.test-support.js";
 import {
   traceConfigFlowPendingInputs,
@@ -50,8 +50,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     for (const handle of handles.splice(0)) {
       handle.close();
     }
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -69,8 +69,8 @@ function makeInstall(config: Record<string, unknown> = {}) {
 }
 
 async function createStateDatabase(env: NodeJS.ProcessEnv) {
-  const databasePath = openOStateDatabase({ env }).path;
-  await closeOStateDatabaseAsync();
+  const databasePath = openAurotroneStateDatabase({ env }).path;
+  await closeAurotroneStateDatabaseAsync();
   storeFiles.removeEmptySqliteSidecars(env.AUROTRONE_STATE_DIR!);
   return databasePath;
 }
@@ -245,7 +245,7 @@ describe("doctor config-flow pending", () => {
     const { stateDir, env } = makeInstall();
     await createStateDatabase(env);
     const agentDatabaseMigrationDiscovery = await prepareDoctorAgentDatabaseDiscovery({}, env);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     storeFiles.removeEmptySqliteSidecars(stateDir);
     const expectUnchanged = trackStore(stateDir);
     const params = { env, integrityCheck: "quick" as const, agentDatabaseMigrationDiscovery };
@@ -271,7 +271,7 @@ describe("doctor config-flow pending", () => {
   describe("legacy state steps", () => {
     async function heldParams(env: NodeJS.ProcessEnv): Promise<DoctorConfigFlowPendingParams> {
       await releaseStores(env);
-      holdOpen(path.join(env.AUROTRONE_STATE_DIR!, "state", "o.sqlite"));
+      holdOpen(path.join(env.AUROTRONE_STATE_DIR!, "state", "aurotrone.sqlite"));
       const agentDatabaseMigrationDiscovery = await prepareDoctorAgentDatabaseDiscovery({}, env);
       for (const target of agentDatabaseMigrationDiscovery.discovery.targets) {
         holdOpen(target.path);
@@ -283,8 +283,8 @@ describe("doctor config-flow pending", () => {
       for (const handle of handles.splice(0)) {
         handle.close();
       }
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       storeFiles.removeEmptySqliteSidecars(env.AUROTRONE_STATE_DIR!);
     }
 
@@ -300,7 +300,7 @@ describe("doctor config-flow pending", () => {
       const { stateDir, env } = makeInstall();
       await createStateDatabase(env);
       expect(await decideStep("config-machine-state", env)).toBe("work");
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect(await migrateDaemonRuntimePins(env)).toEqual({ changes: [], warnings: [] });
       expect(await decideStep("config-machine-state", env)).toBe("none");
       fs.writeFileSync(
@@ -313,10 +313,10 @@ describe("doctor config-flow pending", () => {
     it("decides transcript directives per agent database without inspecting leases", async () => {
       const { env } = makeInstall();
       await createStateDatabase(env);
-      openOAgentDatabase({ agentId: "main", env });
+      openAurotroneAgentDatabase({ agentId: "main", env });
       expect(await decideStep("transcript-directives", env)).toBe("work");
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect((await migrateHistoricalTranscriptDirectives({ env })).warnings).toEqual([]);
       expect(await decideStep("transcript-directives", env)).toBe("none");
     });
@@ -342,7 +342,7 @@ describe("doctor config-flow pending", () => {
       const { stateDir, env } = makeInstall();
       await createStateDatabase(env);
       expect(await decideStep("shared-auth-store", env)).toBe("work");
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const detected = await detectLegacyStateMigrations({
         cfg: { gateway: { mode: "local" } },
         env,
@@ -350,7 +350,7 @@ describe("doctor config-flow pending", () => {
         legacySessionSurfaces: EMPTY_LEGACY_SESSION_SURFACES,
       });
       await migrateSharedAuthStore({ detected: detected.sharedAuthStore, stateDir, env });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect(await decideStep("shared-auth-store", env)).toBe("none");
     });
 
@@ -392,11 +392,11 @@ describe("doctor config-flow pending", () => {
       await createStateDatabase(env);
       const config = { agents: { entries: { main: {} } } };
       expect(await decideStep("skill-workshop", env)).toBe("none");
-      openOStateDatabase({ env }).db.exec(
+      openAurotroneStateDatabase({ env }).db.exec(
         "CREATE TABLE skill_workshop_collection_reviews (review_id TEXT NOT NULL PRIMARY KEY) STRICT",
       );
       expect(await decideStep("skill-workshop", env)).toBe("work");
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect((await retireSkillWorkshopProposals({ config, env })).changes).toEqual([
         "Retired the Skill Workshop proposal tables.",
       ]);
@@ -431,7 +431,7 @@ describe("doctor config-flow pending", () => {
         }),
       );
       expect(await decideStep("acp-session-metadata", env)).toBe("work");
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const migrated = await migrateLegacyAcpSessionMetadata({
         cfg,
         env,

@@ -1,8 +1,8 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.ui.design.OMascot
-import ai.o.app.ui.design.TalkWaveform
-import ai.o.app.ui.design.TalkWaveformPhase
+import ai.aurotrone.app.ui.design.AurotroneMascot
+import ai.aurotrone.app.ui.design.TalkWaveform
+import ai.aurotrone.app.ui.design.TalkWaveformPhase
 import android.os.Looper
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -107,7 +107,7 @@ class SystemAnimationsTest {
 
     try {
       controller.get().setContent {
-        OMascot()
+        AurotroneMascot()
         TalkWaveform(phase = TalkWaveformPhase.Idle)
       }
       composeRule.waitForIdle()

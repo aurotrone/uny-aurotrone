@@ -1,4 +1,4 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { isAuthorizedBrowserRequest } from "./http-auth.js";
 import { getBrowserTestFetch } from "./test-support/fetch.js";
@@ -9,7 +9,7 @@ it.each(["token", "password"] as const)(
     const auth: { token?: string; password?: string } = { [mode]: "fixture-secret" };
     const headers = {
       token: { Authorization: "Bearer fixture-secret" },
-      password: { "x-o-password": "fixture-secret" },
+      password: { "x-aurotrone-password": "fixture-secret" },
     };
     await withServer(
       (req, res) => {

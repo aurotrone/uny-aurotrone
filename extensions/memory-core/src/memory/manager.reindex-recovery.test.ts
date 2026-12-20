@@ -3,30 +3,30 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import type { EmbeddingInput } from "o/plugin-sdk/embedding-providers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import type { EmbeddingInput } from "aurotrone/plugin-sdk/embedding-providers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   resolveSessionTranscriptsDirForAgent,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { encodeMemoryEmbedding } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { registerEmbeddingProvider } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { registerEmbeddingProvider } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveOAgentSqlitePath } from "o/plugin-sdk/sqlite-runtime";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-  openOAgentDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneAgentDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./test-runtime-mocks.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -130,7 +130,7 @@ describe("memory manager reindex recovery", () => {
         }),
       });
     }
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-mem-reindex-recovery-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mem-reindex-recovery-"));
     workspaceDir = path.join(fixtureRoot, "workspace");
     memoryDir = path.join(workspaceDir, "memory");
     await fs.mkdir(memoryDir, { recursive: true });
@@ -146,9 +146,9 @@ describe("memory manager reindex recovery", () => {
     }
     const { closeAllMemorySearchManagers } = await import("./index.js");
     await closeAllMemorySearchManagers();
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
     resetPluginStateStoreForTests();
     await fs.rm(fixtureRoot, { recursive: true, force: true });
@@ -159,7 +159,7 @@ describe("memory manager reindex recovery", () => {
     sources?: Array<"memory" | "sessions">;
     cacheEnabled?: boolean;
     batchEnabled?: boolean;
-  }): OConfig {
+  }): AurotroneConfig {
     return isolateMemoryManagerTestConfig({
       memory: {
         search: {
@@ -177,7 +177,7 @@ describe("memory manager reindex recovery", () => {
   }
 
   async function openManager(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     signal?: AbortSignal,
   ): Promise<MemoryIndexManager> {
     setRuntimeConfigSnapshot(cfg);
@@ -207,7 +207,7 @@ describe("memory manager reindex recovery", () => {
       const memoryManager = await openManager(cfg, controller.signal);
       await memoryManager.sync({ reason: "cli", force: true });
       const harness = memoryManager as unknown as ReindexHarness;
-      const indexPath = resolveOAgentSqlitePath({ agentId: "main" });
+      const indexPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       using published = new DatabaseSync(indexPath, { readOnly: true });
       const snapshot = () => queryRows(published, "SELECT * FROM memory_index_chunks ORDER BY id");
       const original = snapshot();
@@ -238,8 +238,8 @@ describe("memory manager reindex recovery", () => {
           publishing = true;
           return publish(...args);
         });
-        const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
-        vi.spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2").mockImplementation(
+        const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+        vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2").mockImplementation(
           async (options, authority, worker) => {
             const store = await open(options, authority, {
               ...worker,
@@ -461,7 +461,7 @@ describe("memory manager reindex recovery", () => {
       path.join(memoryDir, "large.md"),
       `${"first ".repeat(3500)}\n${"second ".repeat(3500)}`,
     );
-    openOAgentDatabase({ agentId: "main" })
+    openAurotroneAgentDatabase({ agentId: "main" })
       .db.prepare(`INSERT INTO memory_embedding_cache
       (provider, model, provider_key, hash, embedding, dims, updated_at)
       VALUES ('unrelated', 'unrelated', 'unrelated', 'keep', ?, 2, 1)`)
@@ -530,8 +530,8 @@ describe("memory manager reindex recovery", () => {
       const cacheRows = () =>
         queryRows(publishedDb, "SELECT hash, dims FROM memory_embedding_cache ORDER BY hash");
       const fullCacheRows = () => publishedCacheRows(publishedDb);
-      const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
-      vi.spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2").mockImplementation(
+      const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+      vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2").mockImplementation(
         async (...args) => {
           const [options, source, workerInput] = args;
           if (
@@ -670,7 +670,7 @@ describe("memory manager reindex recovery", () => {
     await fs.writeFile(path.join(memoryDir, "alpha.md"), "New reusable alpha memory.");
     vi.spyOn(harness.provider, "embedBatch").mockImplementationOnce(async (inputs) => {
       reservation = await reservePublishedWriter(() => {
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
       });
       return inputs.map(() => [0, 1, 0]);
     });
@@ -684,8 +684,8 @@ describe("memory manager reindex recovery", () => {
         /^Agent database execution admission is closed$/,
       );
       const failure: unknown = await sync.catch((error: unknown) => error);
-      await closeOAgentDatabasesAsync();
-      const reopenedDb = sqliteRuntime.openOAgentDatabase({ agentId: "main" }).db;
+      await closeAurotroneAgentDatabasesAsync();
+      const reopenedDb = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" }).db;
       expect(reopenedDb.prepare("SELECT hash FROM memory_embedding_cache").all()).toEqual([]);
       expect(terminalSignals.size).toBe(1);
       const [terminalSignal] = terminalSignals;
@@ -892,7 +892,7 @@ describe("memory manager reindex recovery", () => {
     await fs.writeFile(path.join(memoryDir, "alpha.md"), "published alpha");
     await memoryManager.sync({ reason: "cli", force: true });
     const harness = memoryManager as unknown as ReindexHarness;
-    const insert = openOAgentDatabase({ agentId: "main" }).db.prepare(`
+    const insert = openAurotroneAgentDatabase({ agentId: "main" }).db.prepare(`
       INSERT INTO memory_embedding_cache
         (provider, model, provider_key, hash, embedding, dims, updated_at)
       VALUES ('previous-provider', 'previous-model', 'previous-key', ?, ?, 3, 1)
@@ -943,7 +943,7 @@ describe("memory manager reindex recovery", () => {
 
   it("waits for an active reindex beyond the reset lock budget", async () => {
     const memoryManager = await openManager(createCfg({ provider: "none", sources: ["memory"] }));
-    const databasePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const lock = await waitForMemoryReindexLock(databasePath);
 
     let settled = false;
@@ -972,10 +972,10 @@ describe("memory manager reindex recovery", () => {
     if (!provider) {
       throw new Error("expected the test embedding provider");
     }
-    const databasePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const reset = () =>
       resetMemoryDatabase({
-        targetDb: requireNativeSqliteDatabase(openOAgentDatabase({ agentId: "main" }).db),
+        targetDb: requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db),
         dbPath: databasePath,
         workspaceDir,
       });
@@ -1072,7 +1072,7 @@ describe("memory manager reindex recovery", () => {
     expect(harness).toMatchObject({ sessionsDirty: false, sessionsFullRetryDirty: false });
   });
   function cacheWriter() {
-    return openOAgentDatabase({ agentId: "main" }).db;
+    return openAurotroneAgentDatabase({ agentId: "main" }).db;
   }
 
   function insertCacheRow(

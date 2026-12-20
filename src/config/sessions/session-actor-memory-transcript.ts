@@ -10,7 +10,7 @@ import {
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
 import { extractAssistantPhaseText } from "../../shared/chat-message-content.js";
-import type { OStateWorkerErrorPayload } from "../../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../../state/aurotrone-state-worker-error.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type { TranscriptMessageAppendResult } from "./session-accessor.types.js";
 import type { SessionActorAppend, SessionActorAppendCommitted } from "./session-actor-contract.js";
@@ -156,7 +156,7 @@ export function createSessionActorMemoryTranscript(options: {
       try {
         value.reload = { ok: true, value: readSessionActorMemoryHistory(state, input.view.limits) };
       } catch (error) {
-        const reloadError: OStateWorkerErrorPayload | undefined =
+        const reloadError: AurotroneStateWorkerErrorPayload | undefined =
           error instanceof Error
             ? {
                 version: 1,

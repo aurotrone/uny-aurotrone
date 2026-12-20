@@ -4,8 +4,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import { resolveConfigWidePluginMetadataSnapshot } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
 import { listChannelCatalogEntries } from "./channel-catalog-registry.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { resolveInstalledPluginIndexStorePath } from "./installed-plugin-index-store-path.js";
@@ -19,18 +19,18 @@ afterEach(async () => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
   for (const databasePath of databasePaths) {
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
   }
   databasePaths.clear();
   tempDirs.cleanup();
 });
 
 it("keeps the published install generation across ledger writes until restart", async () => {
-  const root = tempDirs.make("o-channel-ledger-");
+  const root = tempDirs.make("aurotrone-channel-ledger-");
   const env = { HOME: root, AUROTRONE_STATE_DIR: root, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
   const initialRoot = path.join(root, "initial");
   const replacementRoot = path.join(root, "replacement");
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   for (const rootDir of [initialRoot, replacementRoot]) {
     writeChannelPlugin(rootDir, "managed-channel");
   }
@@ -53,7 +53,7 @@ it("keeps the published install generation across ledger writes until restart", 
 
   await install(replacementRoot);
   expect(read()).toEqual([initialRoot]);
-  const foreign = tempDirs.make("o-channel-foreign-ledger-");
+  const foreign = tempDirs.make("aurotrone-channel-foreign-ledger-");
   const foreignEnv = { ...env, HOME: foreign, AUROTRONE_STATE_DIR: foreign };
   await install(replacementRoot, foreignEnv);
   expect(listChannelCatalogEntries({ env: foreignEnv }).map((entry) => entry.rootDir)).toEqual([
@@ -66,7 +66,7 @@ it("keeps the published install generation across ledger writes until restart", 
 function writeChannelPlugin(rootDir: string, id: string): void {
   fs.mkdirSync(rootDir, { recursive: true });
   fs.writeFileSync(path.join(rootDir, "index.js"), "export default { register() {} };\n");
-  writeJsonFile(path.join(rootDir, "o.plugin.json"), {
+  writeJsonFile(path.join(rootDir, "aurotrone.plugin.json"), {
     id,
     channels: [id],
     configSchema: { type: "object", properties: {} },
@@ -82,7 +82,7 @@ function writeChannelPlugin(rootDir: string, id: string): void {
 }
 
 it("keeps channel catalog workspace and load-path scopes after Gateway publication", () => {
-  const root = tempDirs.make("o-channel-catalog-");
+  const root = tempDirs.make("aurotrone-channel-catalog-");
   const env = { HOME: root, AUROTRONE_STATE_DIR: root, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
   const alpha = path.join(root, "alpha");
   const beta = path.join(root, "beta");
@@ -90,7 +90,7 @@ it("keeps channel catalog workspace and load-path scopes after Gateway publicati
   writeChannelPlugin(path.join(alpha, ".aurotrone/extensions/alpha-channel"), "alpha-channel");
   writeChannelPlugin(path.join(beta, ".aurotrone/extensions/beta-channel"), "beta-channel");
   writeChannelPlugin(extra, "extra-channel");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: { alpha: { workspace: alpha }, beta: { workspace: beta } } },
     plugins: { load: { paths: [extra] } },
   };
@@ -137,7 +137,7 @@ it("keeps channel catalog workspace and load-path scopes after Gateway publicati
 });
 
 it("retains raw workspace shadows for catalog trust filtering after publication", () => {
-  const root = tempDirs.make("o-channel-shadow-");
+  const root = tempDirs.make("aurotrone-channel-shadow-");
   const env = { HOME: root, AUROTRONE_STATE_DIR: root, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
   const workspaceDir = path.join(root, "workspace");
   writeChannelPlugin(path.join(root, "extensions/shadow-channel"), "shadow-channel");
@@ -145,7 +145,7 @@ it("retains raw workspace shadows for catalog trust filtering after publication"
     path.join(workspaceDir, ".aurotrone/extensions/shadow-channel"),
     "shadow-channel",
   );
-  const config: OConfig = { agents: { entries: { alpha: { workspace: workspaceDir } } } };
+  const config: AurotroneConfig = { agents: { entries: { alpha: { workspace: workspaceDir } } } };
   const read = () =>
     listChannelCatalogEntries({ workspaceDir, env }).map(({ pluginId, origin }) => ({
       pluginId,

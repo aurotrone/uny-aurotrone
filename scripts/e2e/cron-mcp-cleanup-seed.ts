@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { upsertAuthProfileAsync } from "../../dist/plugin-sdk/provider-auth.js";
-import { applyDockerOpenAiProviderConfig, type OConfig } from "./docker-openai-seed.ts";
+import { applyDockerOpenAiProviderConfig, type AurotroneConfig } from "./docker-openai-seed.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -23,7 +23,7 @@ import fsp from "node:fs/promises";
 import { McpServer } from ${JSON.stringify(sdkMcpServerPath)};
 import { StdioServerTransport } from ${JSON.stringify(sdkStdioServerPath)};
 
-process.title = "o-cron-mcp-cleanup-probe";
+process.title = "aurotrone-cron-mcp-cleanup-probe";
 await fsp.mkdir(${JSON.stringify(path.dirname(params.pidPath))}, { recursive: true });
 await fsp.appendFile(${JSON.stringify(params.pidsPath)}, String(process.pid) + "\\n", "utf8");
 process.once("exit", () => {
@@ -114,7 +114,7 @@ async function main() {
           },
         },
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     "sk-docker-cron-mcp-cleanup-test",
   );
 

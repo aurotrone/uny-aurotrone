@@ -14,13 +14,13 @@ import {
   type MascotPose,
 } from "./mascot-pose.ts";
 import { ThemeBrandIcon } from "./theme-brand-icon.tsx";
-import "./o-mascot.css";
+import "./aurotrone-mascot.css";
 
 type Props = { mood: MascotMood; size: number; tease: boolean };
 const moods = new Set<MascotMood>(MASCOT_MOODS);
 
 defineSolidBridge<Props>(
-  "o-mascot",
+  "aurotrone-mascot",
   (props, host) => {
     host.setAttribute("aria-hidden", "true");
     const branding = themeBrandingProjection;
@@ -126,7 +126,7 @@ defineSolidBridge<Props>(
           const time = performance.now() / 1_000;
           animator?.setMood(currentMood, time);
           animator?.setTease(tease, time);
-          host.style.setProperty("--o-mascot-size", `${currentSize}px`);
+          host.style.setProperty("--aurotrone-mascot-size", `${currentSize}px`);
           draw(time);
         }
         syncPlayback();
@@ -157,7 +157,7 @@ defineSolidBridge<Props>(
         {branding.read().brandIcon === "auro" ? (
           <canvas ref={(element) => (canvas = element)} />
         ) : (
-          <span class="o-mascot--neutral">
+          <span class="aurotrone-mascot--neutral">
             <ThemeBrandIcon branding={branding.read()} />
           </span>
         )}

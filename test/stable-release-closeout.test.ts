@@ -12,21 +12,21 @@ const release = {
   isDraft: false,
   isPrerelease: false,
   assets: [
-    { name: "O-2026.6.8.zip", digest: `sha256:${"a".repeat(64)}` },
-    { name: "O-2026.6.8.dmg", digest: `sha256:${"b".repeat(64)}` },
-    { name: "O-2026.6.8.dSYM.zip", digest: `sha256:${"c".repeat(64)}` },
+    { name: "Aurotrone-2026.6.8.zip", digest: `sha256:${"a".repeat(64)}` },
+    { name: "Aurotrone-2026.6.8.dmg", digest: `sha256:${"b".repeat(64)}` },
+    { name: "Aurotrone-2026.6.8.dSYM.zip", digest: `sha256:${"c".repeat(64)}` },
   ],
 };
 const releaseAssets = (names: string[]) =>
   names.map((name, index) => ({ name, digest: `sha256:${index.toString(16).repeat(64)}` }));
 const macAssetNames = (version: string, suffix = "") =>
-  ["zip", "dmg", "dSYM.zip"].map((extension) => `O-${version}${suffix}.${extension}`);
+  ["zip", "dmg", "dSYM.zip"].map((extension) => `Aurotrone-${version}${suffix}.${extension}`);
 const remainingAppAssets = [
-  "O-Android-SHA256SUMS.txt",
-  "O-Android.apk",
-  "OCompanion-SHA256SUMS.txt",
-  "OCompanion-Setup-arm64.exe",
-  "OCompanion-Setup-x64.exe",
+  "Aurotrone-Android-SHA256SUMS.txt",
+  "Aurotrone-Android.apk",
+  "AurotroneCompanion-SHA256SUMS.txt",
+  "AurotroneCompanion-Setup-arm64.exe",
+  "AurotroneCompanion-Setup-x64.exe",
 ];
 const completeAppAssets = [
   ...release.assets,
@@ -41,7 +41,7 @@ const validCloseoutParams = {
   mainChangelog: changelog,
   tagChangelog: changelog,
   mainAppcast:
-    "https://github.com/aurotrone/aurotrone/releases/download/v2026.6.8/O-2026.6.8.zip\n",
+    "https://github.com/aurotrone/aurotrone/releases/download/v2026.6.8/Aurotrone-2026.6.8.zip\n",
   release,
   releaseTagSha: "tag-sha",
   mainSha: "main-sha",
@@ -59,8 +59,8 @@ const changelogError =
 const errors = {
   attempt: "full release validation run attempt is invalid: <missing>.",
   calendar: "rollback drill date is invalid: 2026-02-31.",
-  appcast: "main appcast.xml does not point at O-2026.6.8.zip from v2026.6.8.",
-  intel: "main appcast-x86_64.xml does not point at O-2026.9.6-x86_64.zip from v2026.9.6.",
+  appcast: "main appcast.xml does not point at Aurotrone-2026.6.8.zip from v2026.6.8.",
+  intel: "main appcast-x86_64.xml does not point at Aurotrone-2026.9.6-x86_64.zip from v2026.9.6.",
   platform: "Recorded app platform states do not match canonical release asset digests.",
   accounting:
     "main changelog 2026.6.8 frozen contribution record does not match the shipped release accounting.",
@@ -102,7 +102,7 @@ type CloseoutOverrides = Partial<typeof validCloseoutParams> & {
 const thinVersion = "2026.9.6";
 const thinTag = `v${thinVersion}`;
 const thinFeed = (suffix = "") =>
-  `https://github.com/aurotrone/aurotrone/releases/download/${thinTag}/O-${thinVersion}${suffix}.zip`;
+  `https://github.com/aurotrone/aurotrone/releases/download/${thinTag}/Aurotrone-${thinVersion}${suffix}.zip`;
 const thinChangelog = `# Changelog\n\n## ${thinVersion}\n\n- Shipped thin macOS releases.\n`;
 const thinCloseoutParams = {
   ...validCloseoutParams,
@@ -128,7 +128,7 @@ function shippedReplayFixture(version: string, mainVersion: string, complete: bo
   const tag = `v${version}`;
   const changelogSection = `## ${version}\n\n- Shipped release.`;
   const replayChangelog = `# Changelog\n\n${changelogSection}`;
-  const mainAppcast = `https://github.com/aurotrone/aurotrone/releases/download/${tag}/O-${version}.zip\n`;
+  const mainAppcast = `https://github.com/aurotrone/aurotrone/releases/download/${tag}/Aurotrone-${version}.zip\n`;
   const githubReleaseAssets = releaseAssets([
     ...macAssetNames(version),
     ...(complete ? remainingAppAssets : []),
@@ -205,7 +205,7 @@ describe("stable release closeout", () => {
             name: asset.name.replaceAll("2026.6.8", version),
           })),
         },
-        mainAppcast: `https://github.com/aurotrone/aurotrone/releases/download/${tag}/O-${version}.zip\n`,
+        mainAppcast: `https://github.com/aurotrone/aurotrone/releases/download/${tag}/Aurotrone-${version}.zip\n`,
       }),
     ).toMatchObject({
       errors: [],
@@ -233,7 +233,7 @@ describe("stable release closeout", () => {
       {
         mainAppcast: "<rss>stale main feed</rss>",
         publishedAppcast:
-          "https://github.com/aurotrone/aurotrone/releases/download/v2026.6.8/O-2026.6.8.zip",
+          "https://github.com/aurotrone/aurotrone/releases/download/v2026.6.8/Aurotrone-2026.6.8.zip",
       },
       errors.appcast,
     ],
@@ -269,7 +269,7 @@ describe("stable release closeout", () => {
         assets: [
           ...release.assets,
           ...["d", "e"].map((digit, index) => ({
-            name: `o-2026.6.8-stable-main-closeout.json${index === 0 ? "" : ".sha256"}`,
+            name: `aurotrone-2026.6.8-stable-main-closeout.json${index === 0 ? "" : ".sha256"}`,
             digest: `sha256:${digit.repeat(64)}`,
           })),
         ],
@@ -295,7 +295,7 @@ describe("stable release closeout", () => {
     });
 
     expect(first?.githubReleaseAssets[0]).toEqual({
-      name: "O-2026.6.8.zip",
+      name: "Aurotrone-2026.6.8.zip",
       digest: null,
     });
     expect(replay).toEqual(first);
@@ -364,7 +364,7 @@ describe("stable release closeout", () => {
       });
 
       expect(result.errors).toEqual([
-        `main appcast.xml does not point at O-${version}.zip from ${tag}.`,
+        `main appcast.xml does not point at Aurotrone-${version}.zip from ${tag}.`,
       ]);
       expect(result.manifest).toBeNull();
     });
@@ -416,10 +416,10 @@ describe("stable release closeout", () => {
   });
 
   it.each([
-    ["O-2026.6.8.zip", null, "macos", "pending"],
-    ["O-Android.apk", `sha256:${"D".repeat(64)}`, "android", "verified"],
-    ["OCompanion-Setup-x64.exe", `sha256:${"d".repeat(63)}`, "windows", "verified"],
-    ["OCompanion-SHA256SUMS.txt", `sha256:${"d".repeat(64)}\n`, "windows", "verified"],
+    ["Aurotrone-2026.6.8.zip", null, "macos", "pending"],
+    ["Aurotrone-Android.apk", `sha256:${"D".repeat(64)}`, "android", "verified"],
+    ["AurotroneCompanion-Setup-x64.exe", `sha256:${"d".repeat(63)}`, "windows", "verified"],
+    ["AurotroneCompanion-SHA256SUMS.txt", `sha256:${"d".repeat(64)}\n`, "windows", "verified"],
   ])("keeps noncanonical %s evidence pending", (assetName, digest, platform, appcast) => {
     const assets = completeAppAssets.map((asset) =>
       asset.name === assetName ? { name: asset.name, digest } : asset,
@@ -434,7 +434,7 @@ describe("stable release closeout", () => {
   it("rejects replay when recorded attached state lacks canonical digests", () => {
     const first = verify({ release: { ...release, assets: completeAppAssets } });
     const invalidAssets = completeAppAssets.map((asset) =>
-      asset.name === "O-Android.apk"
+      asset.name === "Aurotrone-Android.apk"
         ? { name: asset.name, digest: asset.digest.toUpperCase() }
         : asset,
     );

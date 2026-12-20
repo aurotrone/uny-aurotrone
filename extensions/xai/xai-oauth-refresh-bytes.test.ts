@@ -1,4 +1,4 @@
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createClosedChunkStream } from "../test-support/streaming-error-response.js";
 import { refreshXaiOAuthCredential } from "./xai-oauth.js";

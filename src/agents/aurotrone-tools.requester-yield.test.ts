@@ -12,7 +12,7 @@ import {
 } from "vitest";
 import { acknowledgeInternalToolResult } from "../../packages/agent-core/src/internal-hooks.js";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
-import { captureRuntimeConfigAsyncReader, type OConfig } from "../config/config.js";
+import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../config/config.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { derivePersistedSessionLifecyclePatch } from "../config/sessions/session-run-lifecycle-projection.js";
 import { bindScheduledExecutionContext } from "../cron/execution-context-registry.js";
@@ -20,10 +20,10 @@ import type { ScheduledExecutionContext } from "../cron/scheduled-occurrence.js"
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import {
   addSession,
   appendOutput,
@@ -38,7 +38,7 @@ import {
 } from "./bash-process-registry.js";
 import { createProcessSessionFixture } from "./bash-process-registry.test-helpers.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
-import { createRequesterYieldCallback } from "./o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "./aurotrone-tools.requester-yield.js";
 import { prepareParticipationTestRun } from "./participation-ceiling.test-support.js";
 import { settleRequesterRun } from "./requester-run-settlement.js";
 import * as persistence from "./subagents/registry/subagent-registry-persistence.js";
@@ -100,7 +100,7 @@ function sessionConfig() {
       agents: { entries: { main: { workspace } } },
       session: { store: storePath },
       tools: { profile: "coding" },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
   };
 }
 
@@ -196,28 +196,28 @@ function backgroundProcess(sessionKey: string, scopeKey = sessionKey) {
   return process;
 }
 
-function requireTool(tools: ReturnType<typeof createTestOTools>, name: string) {
+function requireTool(tools: ReturnType<typeof createTestAurotroneTools>, name: string) {
   const tool = tools.find((candidate) => candidate.name === name);
   assert.isDefined(tool);
   return tool;
 }
 
-function createTestOTools(
-  options: NonNullable<Parameters<typeof createOCodingTools>[0]> = {},
+function createTestAurotroneTools(
+  options: NonNullable<Parameters<typeof createAurotroneCodingTools>[0]> = {},
 ) {
-  return createOCodingTools({
+  return createAurotroneCodingTools({
     ...options,
     config: {
       ...options.config,
       agents: options.config?.agents ?? { entries: { main: {} } },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     wrapBeforeToolCallHook: false,
   });
 }
 
-function watcherTool(options: NonNullable<Parameters<typeof createOCodingTools>[0]> = {}) {
+function watcherTool(options: NonNullable<Parameters<typeof createAurotroneCodingTools>[0]> = {}) {
   return requireTool(
-    createTestOTools({
+    createTestAurotroneTools({
       sessionKey: "agent:main:subagent:watcher",
       sessionId: "watcher-session",
       runId: "run-watcher",
@@ -358,7 +358,7 @@ describe("requester yield ownership", () => {
       });
     }
     const onYield = vi.fn();
-    const tools = createTestOTools({
+    const tools = createTestAurotroneTools({
       config,
       sessionKey,
       sessionId: "envelope-session",
@@ -458,7 +458,7 @@ describe("requester yield ownership", () => {
       entered.resolve();
       await release.promise;
     };
-    const runWorker = stateWorker.runOStateWorkerOperation;
+    const runWorker = stateWorker.runAurotroneStateWorkerOperation;
     const mutate = persistence.mutateSubagentRuns;
     const barrier = quiet
       ? vi.spyOn(persistence, "mutateSubagentRuns").mockImplementation(async (...args) => {
@@ -475,7 +475,7 @@ describe("requester yield ownership", () => {
           return result;
         })
       : vi
-          .spyOn(stateWorker, "runOStateWorkerOperation")
+          .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
           .mockImplementation((context, run, options) =>
             runWorker(
               context,
@@ -558,7 +558,7 @@ describe("requester yield ownership", () => {
         onTestFinished(bindScheduledExecutionContext(admission.operationalRunInstance, context));
       }
       const onYield = vi.fn();
-      const tools = createTestOTools({
+      const tools = createTestAurotroneTools({
         sessionKey: "agent:main:telegram:default:direct:1234",
         runSessionKey,
         sessionId: "cron-requester-session",
@@ -623,7 +623,7 @@ describe("requester yield ownership", () => {
         onTestFinished(bindScheduledExecutionContext(admission.operationalRunInstance, context));
       }
       const onYield = vi.fn();
-      const tools = createTestOTools({
+      const tools = createTestAurotroneTools({
         sessionKey:
           placement === "interactive"
             ? "agent:main:main"
@@ -668,7 +668,7 @@ describe("requester yield ownership", () => {
       },
     });
     const onYield = vi.fn();
-    const tools = createTestOTools({
+    const tools = createTestAurotroneTools({
       sessionKey: "agent:main:telegram:default:direct:1234",
       runSessionKey,
       sessionId: "cron-requester-session",
@@ -711,7 +711,7 @@ describe("requester yield ownership", () => {
       const process = backgroundProcess(sessionKey, scopeKey);
       process.agentId = "main";
       const onYield = vi.fn();
-      const tools = createTestOTools({
+      const tools = createTestAurotroneTools({
         sessionKey: controllerKey,
         runSessionKey: runKey,
         exec: { scopeKey },
@@ -1038,7 +1038,7 @@ describe("requester yield ownership", () => {
     async ({ policy, runtime, allowed }) => {
       const { config, storePath } = sessionConfig();
       const inheritedToolAllowlistRef: string[] = [];
-      const parent = createTestOTools({
+      const parent = createTestAurotroneTools({
         config: { ...config, tools: policy },
         sessionKey: CRON_RUN_KEY,
         inheritedToolAllowlistRef,
@@ -1059,7 +1059,7 @@ describe("requester yield ownership", () => {
           inheritedToolAllow: inheritedToolAllowlistRef,
         },
       );
-      const child = createTestOTools({
+      const child = createTestAurotroneTools({
         config: { ...config, tools: { profile: "coding" } },
         sessionKey: childSessionKey,
       });

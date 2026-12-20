@@ -23,7 +23,7 @@ const authorityPath = ".local/correction-review.json";
 const oid = (bytes: Buffer) =>
   createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
 const expectClean = () =>
-  expect(readdirSync(scratch).filter((name) => name.startsWith("o-pr-hash-"))).toEqual([]);
+  expect(readdirSync(scratch).filter((name) => name.startsWith("aurotrone-pr-hash-"))).toEqual([]);
 
 function invocation(bytes: Buffer) {
   writeFileSync(join(root, authorityPath), bytes);

@@ -5,7 +5,7 @@ export type MediaCleanupStopResult = "drained" | "timed-out";
 export const MEDIA_CLEANUP_STOP_TIMEOUT_MS = 5_000;
 
 const mediaCleanupDrains = resolveGlobalSingleton(
-  Symbol.for("o.gateway.mediaCleanupDrains"),
+  Symbol.for("aurotrone.gateway.mediaCleanupDrains"),
   () => new Set<Promise<void>>(),
 );
 

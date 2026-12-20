@@ -244,7 +244,7 @@ it.each(["HTTP", "WebSocket", "terminated"])("finalizes after %s failure", async
     );
     expect(attempt).toMatchObject({
       terminal: { kind: "ok" },
-      settledTurnFinalizationContext: { source: "o-transcript" },
+      settledTurnFinalizationContext: { source: "aurotrone-transcript" },
     });
     const input = createSettledFinalizationTestInput(attempt, await admission.admit("embedded"));
     const modelIdentity = { provider: model.provider, model: model.id };

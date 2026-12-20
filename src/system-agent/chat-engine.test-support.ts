@@ -8,7 +8,7 @@ import {
 import * as harnessRegistry from "../agents/harness/registry.js";
 import { committedConfigFiles as hostedConfigFiles } from "../commands/committed-config.test-support.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { runSetupMemoryImportStep } from "../wizard/setup.memory-import.js";
 import { runSystemAgentTurn as runTurn } from "./agent-turn.js";
 import {
@@ -96,7 +96,7 @@ export const sharedVerifiedInferenceConfig = {
   agents: {
     entries: {
       main: {
-        agentDir: "/tmp/o-o-chat-engine-agent",
+        agentDir: "/tmp/aurotrone-aurotrone-chat-engine-agent",
         model: "openai/gpt-5.5",
       },
     },
@@ -111,14 +111,14 @@ export const sharedVerifiedInferenceConfig = {
       },
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 let sharedFixture: Awaited<ReturnType<typeof makeFixtureImpl>>;
 let pluginMetadataSnapshot: SystemAgentPluginMetadataTestSnapshot | undefined;
 
 function scoped<Args extends unknown[], Result>(
   run: (...args: Args) => Result,
-  config?: (args: Args) => OConfig,
+  config?: (args: Args) => AurotroneConfig,
 ) {
   return (...args: Args) => pluginMetadataSnapshot!.run(() => run(...args), config?.(args));
 }
@@ -131,12 +131,12 @@ export const runSystemAgentTurn = scoped(runTurn);
 export { makeFixture as createSystemAgentVerifiedInferenceTestFixture };
 
 export function useTempStateDir(): string {
-  const dir = tempDirs.make("o-engine-");
+  const dir = tempDirs.make("aurotrone-engine-");
   vi.stubEnv("AUROTRONE_STATE_DIR", dir);
   return dir;
 }
 
-export function configSnapshot(config: OConfig): ConfigFileSnapshot {
+export function configSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
   return {
     ...createTestConfigSnapshot(config),
     hash: "h",
@@ -187,7 +187,7 @@ function testHarnessBinding(route: SystemAgentConfiguredRoute) {
 type ProfileCredential = Parameters<typeof fingerprintAuthProfileCredential>[0]["credential"];
 
 async function createVerifiedBinding(
-  config: OConfig,
+  config: AurotroneConfig,
   credential?: ProfileCredential,
   snapshot?: SystemAgentConfigSnapshot,
 ) {
@@ -220,12 +220,12 @@ async function createVerifiedBinding(
 }
 
 export const createAmbientVerifiedBinding = (
-  config: OConfig,
+  config: AurotroneConfig,
   snapshot?: SystemAgentConfigSnapshot,
 ) => createVerifiedBinding(config, undefined, snapshot);
 
 export const createOAuthVerifiedBinding = (
-  config: OConfig,
+  config: AurotroneConfig,
   credential: ProfileCredential,
   snapshot?: SystemAgentConfigSnapshot,
 ) => createVerifiedBinding(config, credential, snapshot);
@@ -264,7 +264,7 @@ export function createChatEngine(options: TestSystemAgentChatEngineOptions = {},
   return engine;
 }
 
-export function inferenceConfig(model = "openai/gpt-5.5"): OConfig {
+export function inferenceConfig(model = "openai/gpt-5.5"): AurotroneConfig {
   return {
     agents: { defaults: { model } },
     models: { providers: structuredClone(sharedVerifiedInferenceConfig.models.providers) },
@@ -343,14 +343,14 @@ export const fakeOverviewLoader =
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "local", reachable: false },
     references: {
-      docsUrl: "https://docs.o.ai",
+      docsUrl: "https://docs.aurotrone.ai",
       sourceUrl: "https://github.com/aurotrone/aurotrone",
     },
   });
 
 export { expectDefined } from "@aurotrone/normalization-core";
 export { hashSystemAgentOperation } from "./operator-approval.js";
-export type { OConfig };
+export type { AurotroneConfig };
 export type { WizardPrompter } from "../wizard/prompts.js";
 export { SystemAgentWizardAnswerError } from "./chat-engine.js";
 export type { SystemAgentChatEngineOptions } from "./chat-engine.js";

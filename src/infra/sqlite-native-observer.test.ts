@@ -201,7 +201,7 @@ it("settles a failing step and closes only the connection whose cursor it owns",
 });
 
 it("keeps an opaque batch fenced without treating its tentative tail as committed coverage", () => {
-  const filename = path.join(tempDirs.make("o-raw-settlement-"), "state.sqlite");
+  const filename = path.join(tempDirs.make("aurotrone-raw-settlement-"), "state.sqlite");
   using writer = open(filename);
   writer.exec("PRAGMA journal_mode = WAL; CREATE TABLE entries (id TEXT PRIMARY KEY)");
   using reader = open(filename);

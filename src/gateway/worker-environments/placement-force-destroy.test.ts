@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { summarizeWorkerEnvironment } from "./environment-summary.js";
 import {
@@ -28,12 +28,12 @@ import { createWorkerWorkspaceOperationCoordinator } from "./workspace-operation
 
 describe("forced worker environment destruction", () => {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let placementStore: PlacementStore;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-force-destroy-"));
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-force-destroy-"));
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     placementStore = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   });
 

@@ -142,10 +142,10 @@ async function preparePrStateSchema(
   assertCurrent: () => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const { preflightODatabaseSchemas } =
-    await import("../../src/state/o-database-preflight.js");
+  const { preflightAurotroneDatabaseSchemas } =
+    await import("../../src/state/aurotrone-database-preflight.js");
   assertCurrent();
-  const preflight = await preflightODatabaseSchemas({
+  const preflight = await preflightAurotroneDatabaseSchemas({
     env,
     signal,
     scope: "state",
@@ -162,19 +162,19 @@ async function preparePrStateSchema(
     return;
   }
   const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.js");
-  const { createODatabaseMaintenanceScope } =
-    await import("../../src/state/o-state-db-async-lifecycle.js");
+  const { createAurotroneDatabaseMaintenanceScope } =
+    await import("../../src/state/aurotrone-state-db-async-lifecycle.js");
   const { runWithDoctorMigrationBackup } =
     await import("../../src/infra/update-doctor-migration-attribution.js");
   const { captureFreshDoctorMigrationTables } =
     await import("../../src/commands/doctor-migration-backup.js");
   const { completeDoctorMigrationBackups } =
     await import("../../src/commands/doctor-migration-backup-artifacts.js");
-  const { prepareOStateDatabaseSchema } =
-    await import("../../src/state/o-state-db.js");
+  const { prepareAurotroneStateDatabaseSchema } =
+    await import("../../src/state/aurotrone-state-db.js");
   assertCurrent();
   const owner = acquireGatewayStateOwner({ databasePath: migration.path });
-  const resources = createODatabaseMaintenanceScope({
+  const resources = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {
       owner.assertCurrent();
@@ -185,7 +185,7 @@ async function preparePrStateSchema(
   try {
     await resources.run(() =>
       runWithDoctorMigrationBackup(captureFreshDoctorMigrationTables, async () => {
-        const result = await prepareOStateDatabaseSchema({ env }, "doctor-preparation");
+        const result = await prepareAurotroneStateDatabaseSchema({ env }, "doctor-preparation");
         assertCurrent();
         if (result.warnings.length) {
           throw new Error(result.warnings.join("\n"));
@@ -208,7 +208,7 @@ async function provisionPrWorktree(params: ProvisionParams): Promise<void> {
     !/^[1-9][0-9]*$/.test(params.pr) ||
     !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(params.seed) ||
     !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(params.ownerOid) ||
-    params.lockRef !== `refs/o/pr-operation-locks/${params.pr}`
+    params.lockRef !== `refs/aurotrone/pr-operation-locks/${params.pr}`
   ) {
     throw new Error("Invalid native PR provisioning identity.");
   }

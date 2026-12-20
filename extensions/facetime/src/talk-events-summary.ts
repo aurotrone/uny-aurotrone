@@ -1,9 +1,9 @@
-import type { TalkEvent } from "o/plugin-sdk/realtime-voice";
+import type { TalkEvent } from "aurotrone/plugin-sdk/realtime-voice";
 import {
   asFiniteNumber,
   asRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function summarizeRecentTalkEvents(events: readonly TalkEvent[]) {
   return events.slice(-12).map((event) => {

@@ -16,7 +16,7 @@ import {
   respondJson,
 } from "./helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { readBody } from "./telegram-http.test-support.js";
 
@@ -138,7 +138,7 @@ it.skipIf(process.platform === "win32")(
     const apiRoot = await listenLoopback(botApi);
     const model = buildMockOpenAiResponsesProvider(`${origin}/v1`);
     const base = restartModelConfig(model, undefined);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "telegram-restart-shell-chain",
       signal,
       startTimeoutMs: 90_000,

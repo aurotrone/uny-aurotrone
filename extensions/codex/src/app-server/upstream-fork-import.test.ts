@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { getSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "o/plugin-sdk/session-transcript-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { getSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { toGenericTranscriptItem } from "../session-catalog-transcript-item.js";
 import type { CodexSessionCatalogControl } from "../session-catalog-types.js";
@@ -21,7 +21,7 @@ import {
   forkResponse,
 } from "./upstream-session-fork.test-support.js";
 
-vi.mock("o/plugin-sdk/session-catalog", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-catalog", async (importOriginal) => ({
   ...(await importOriginal()),
   deleteSessionUpstreamLinkAsync: vi.fn(),
   upsertSessionUpstreamLinkAsync: vi.fn(() => true),
@@ -31,7 +31,7 @@ const roots: string[] = [];
 
 afterEach(async () => {
   for (const root of roots.splice(0)) {
-    await closeOAgentDatabasesAsync(root);
+    await closeAurotroneAgentDatabasesAsync(root);
     await fs.rm(root, { recursive: true, force: true });
   }
 });
@@ -57,7 +57,7 @@ async function importHistory(turns: CodexTurn[], name?: string) {
     agentId: "main",
     sessionId: "imported-session",
     sessionKey: "agent:main:imported-session",
-    storePath: path.join(root, "o-agent.sqlite"),
+    storePath: path.join(root, "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({
     ...target,

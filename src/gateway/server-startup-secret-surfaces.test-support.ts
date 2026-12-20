@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayStartupSourceConfig } from "./server-startup-secret-surfaces.js";
 
-function channelConfig(): OConfig {
+function channelConfig(): AurotroneConfig {
   return {
     channels: {
       telegram: {

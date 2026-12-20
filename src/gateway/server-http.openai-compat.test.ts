@@ -8,7 +8,7 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { agentCommandFromGatewayIngress } from "../commands/agent.js";
 import { setRuntimeConfigSnapshot } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { fetchWithRuntimeDispatcher } from "../infra/net/runtime-fetch.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -46,7 +46,7 @@ function mediaBody(path: string, urls: string[], stream?: boolean, kind: Kind = 
         },
   );
   return {
-    model: "o/main",
+    model: "aurotrone/main",
     ...(stream === undefined ? {} : { stream }),
     ...(path === "/v1/chat/completions"
       ? { messages: [{ role: "user", content }] }
@@ -59,7 +59,7 @@ const requestHeaders = {
   "content-type": "application/json",
 };
 
-const publishConfig = (config: OConfig) => setRuntimeConfigSnapshot(config, config);
+const publishConfig = (config: AurotroneConfig) => setRuntimeConfigSnapshot(config, config);
 
 it.each(endpoints)("hot reloads %s routes on the same server", async (endpoint) => {
   const path = routes[endpoint];
@@ -80,13 +80,13 @@ it.each(endpoints)("hot reloads %s routes on the same server", async (endpoint) 
 
         for (const requestPath of [
           "/v1/models",
-          "/v1/models/o",
+          "/v1/models/aurotrone",
           "/v1/embeddings",
           ...Object.values(routes),
         ]) {
           const { res } = await sendRequest(server, {
             path: requestPath,
-            headers: { "x-o-scopes": "operator.read" },
+            headers: { "x-aurotrone-scopes": "operator.read" },
           });
           const isModels = requestPath.startsWith("/v1/models");
           const isEnabled =
@@ -206,7 +206,7 @@ it.each(
           chatCompletions: { images: { allowUrl: true } },
           responses: { images: { allowUrl: true }, files: { allowUrl: true } },
         };
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: { entries: { main: {} } },
           gateway: { http: { endpoints: mediaEndpoints } },
         };

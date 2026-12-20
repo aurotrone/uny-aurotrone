@@ -1,5 +1,5 @@
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayContextResolver } from "../gateway/server-methods/types.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { admitScheduledOccurrence } from "./execution-context-admission.js";
@@ -34,7 +34,7 @@ export function seedScheduledSessions() {
 }
 
 export async function prepareScheduledTestRun(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   job: CronStoredJob;
   sessionKey: string;
   toolsAllow: string[];

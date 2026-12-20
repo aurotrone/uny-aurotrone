@@ -172,10 +172,10 @@ it.each([
       });
     }
     const transport = {
-      prefix: ["/fixture/sudo", "-u", "o-sut", "--"],
+      prefix: ["/fixture/sudo", "-u", "aurotrone-sut", "--"],
       binary: "/candidate/node",
       cwd: root,
-      env: { HOME: "/home/o-sut", PATH: "/candidate/bin" },
+      env: { HOME: "/home/aurotrone-sut", PATH: "/candidate/bin" },
       gatewayProxy: ["/trusted/proxy", "gateway"],
       cleanupProxy: ["/trusted/proxy", "cleanup"],
     };
@@ -196,7 +196,7 @@ it.each([
       }),
     );
     for (const name of [
-      "o.mjs",
+      "aurotrone.mjs",
       "scripts/profile-extension-memory.mts",
       "scripts/bench-sqlite-state.ts",
     ]) {
@@ -270,7 +270,7 @@ it.each([
       if (args[0] === "test:sqlite:perf:smoke") {
         await write(path.join(root, ".artifacts/sqlite-perf/smoke.json"));
       }
-      if (args.some((arg) => arg.endsWith("/o-performance-source-summary.mts"))) {
+      if (args.some((arg) => arg.endsWith("/aurotrone-performance-source-summary.mts"))) {
         expect(command).toBe(process.execPath);
         await write(
           path.join(output, "source-details.md"),

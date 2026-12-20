@@ -42,7 +42,7 @@ export function buildChannelAccountKey(params: { channel: string; accountId: str
   return `${normalizeLowercaseStringOrEmpty(params.channel)}:${normalizeAccountId(params.accountId)}`;
 }
 
-const INSPECTED_CONVERSATION = Symbol.for("o.sessionBinding.inspectedConversation");
+const INSPECTED_CONVERSATION = Symbol.for("aurotrone.sessionBinding.inspectedConversation");
 type ScopedBindingInspection = {
   status: "available" | "unavailable";
   [INSPECTED_CONVERSATION]?: Readonly<ConversationRef>;

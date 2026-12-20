@@ -22,16 +22,16 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../src/infra/runtime-worker-url.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../src/state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import { withinTest } from "../helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { toolingTsEntrypoints } from "./tooling-ts-runtime.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const makeRoot = () => tempDirs.make("o-sqlite-reliability-test-");
+const makeRoot = () => tempDirs.make("aurotrone-sqlite-reliability-test-");
 const nodeExecutable = resolveTestNodeExecPath();
 const nodeArgs = resolveNodeCompilerArgs();
 const RELIABILITY_PROOF_TIMEOUT_MS = process.platform === "win32" ? 480_000 : 240_000;
@@ -133,18 +133,18 @@ describe("scripts/bench-sqlite-reliability", () => {
     fs.mkdirSync(previousSyncedRepository, { recursive: true, mode: 0o700 });
     fs.writeFileSync(previousArtifact, "retained");
 
-    const existingDatabase = openOStateDatabase({
+    const existingDatabase = openAurotroneStateDatabase({
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
     });
     try {
       existingDatabase.db.exec(STRESS_TABLE_SQL);
       existingDatabase.db
         .prepare(
-          "INSERT INTO o_reliability_entries (batch, ordinal, payload) VALUES (?, ?, ?)",
+          "INSERT INTO aurotrone_reliability_entries (batch, ordinal, payload) VALUES (?, ?, ?)",
         )
         .run(999_999, 0, "stale-profile-row");
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
 
     const output = path.join(stateDir, "report.json");
@@ -200,7 +200,7 @@ if (isMainThread && !process.execArgv.includes("--no-concurrent-sparkplug")) {
     const database = openNodeSqliteDatabase(firstReport.paths.sourceDatabase, { readOnly: true });
     try {
       const staleRows = database
-        .prepare("SELECT COUNT(*) AS rows FROM o_reliability_entries WHERE batch = ?")
+        .prepare("SELECT COUNT(*) AS rows FROM aurotrone_reliability_entries WHERE batch = ?")
         .get(999_999) as { rows?: unknown };
       expect(Number(staleRows.rows)).toBe(0);
     } finally {

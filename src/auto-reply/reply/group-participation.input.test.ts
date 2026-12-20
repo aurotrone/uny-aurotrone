@@ -26,7 +26,7 @@ it("budgets rendered user evidence while retaining tool receipts and the current
       role: "user",
       content: "Original user text",
       timestamp: 1,
-      __o: {
+      __aurotrone: {
         upstreamUserText: "Storage-only native prompt. ".repeat(2000),
         modelPromptProjection: { version: 1, text: "Rendered group and user evidence" },
         senderId: "alice-42",

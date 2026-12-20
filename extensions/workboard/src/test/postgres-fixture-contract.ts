@@ -1,6 +1,6 @@
 import type { SQLInputValue } from "node:sqlite";
 import type { WorkboardCard } from "@aurotrone/workboard-contract";
-import type { DatabaseEngineInput } from "o/plugin-sdk/database-engine-runtime";
+import type { DatabaseEngineInput } from "aurotrone/plugin-sdk/database-engine-runtime";
 import type { WorkboardSqliteResult } from "../sqlite-store-errors.js";
 
 export type PostgresFixtureInput = { dbPath: string; postgresInput: DatabaseEngineInput };

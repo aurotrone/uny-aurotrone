@@ -35,143 +35,143 @@ import { isArtifactPreservingStateRead } from "./artifact-preserving-state-reads
 import {
   getStateSchemaVersionAdmission,
   readPublishedStateSchemaVersion,
-} from "./o-state-db-admission.js";
+} from "./aurotrone-state-db-admission.js";
 import {
-  getODatabaseMaintenanceScope,
-  observeODatabaseMaintenanceResource,
-} from "./o-state-db-async-lifecycle.js";
+  getAurotroneDatabaseMaintenanceScope,
+  observeAurotroneDatabaseMaintenanceResource,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  AurotroneStateDatabaseCache as stateDbCache,
-  recordOStateDatabaseOpenFailure,
-} from "./o-state-db-cache.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAuroStateDatabaseCache as stateDbCache,
+  recordAurotroneStateDatabaseOpenFailure,
+} from "./aurotrone-state-db-cache.js";
 import {
   AUROTRONE_DATABASE_SCHEMA_DOCS_URL,
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-  type OStateDatabase,
-  type OStateDatabaseOptions,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
   type StateWriteTransactionOptions,
-} from "./o-state-db-contract.js";
+} from "./aurotrone-state-db-contract.js";
 import {
   repairDoctorStateSchema,
   repairDoctorStateSchemaAsync,
-} from "./o-state-db-doctor-repair.js";
-import { openDoctorStateSchemaReadAdmission } from "./o-state-db-doctor-schema.js";
-import { assertStateFileSnapshotAllowed, isStatePostgres } from "./o-state-db-engine.js";
-import { assertStateDatabaseSchemaAdmission } from "./o-state-db-existing-schema.js";
-import { needsOStateDatabaseSchemaRepair } from "./o-state-db-fast-path.js";
+} from "./aurotrone-state-db-doctor-repair.js";
+import { openDoctorStateSchemaReadAdmission } from "./aurotrone-state-db-doctor-schema.js";
+import { assertStateFileSnapshotAllowed, isStatePostgres } from "./aurotrone-state-db-engine.js";
+import { assertStateDatabaseSchemaAdmission } from "./aurotrone-state-db-existing-schema.js";
+import { needsAurotroneStateDatabaseSchemaRepair } from "./aurotrone-state-db-fast-path.js";
 import {
-  assertOStateDatabaseForMaintenance,
+  assertAurotroneStateDatabaseForMaintenance,
   markCurrentStateSchemaVersion,
-} from "./o-state-db-maintenance.js";
+} from "./aurotrone-state-db-maintenance.js";
 import {
   openUnpublishedStateDatabase,
   openUnpublishedStateDatabaseAsync,
   runStateOpenSteps,
   runStateOpenStepsAsync,
-} from "./o-state-db-open.js";
-import { ensureOStatePermissions } from "./o-state-db-permissions.js";
-import { readOnlyStateDatabase } from "./o-state-db-read-connection.js";
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import { repairStateSchema, repairStateSchemaAsync } from "./o-state-db-repair.js";
+} from "./aurotrone-state-db-open.js";
+import { ensureAurotroneStatePermissions } from "./aurotrone-state-db-permissions.js";
+import { readOnlyStateDatabase } from "./aurotrone-state-db-read-connection.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { repairStateSchema, repairStateSchemaAsync } from "./aurotrone-state-db-repair.js";
 import {
-  assertOStateSchemaRepairAllowed,
-  isExistingOStateSchema,
-  recordExistingOStateSchemaDatabase,
-} from "./o-state-db-schema-policy.js";
-import { ensureOStateRuntimeSchema as ensureSchema } from "./o-state-db-schema-runtime.js";
+  assertAurotroneStateSchemaRepairAllowed,
+  isExistingAurotroneStateSchema,
+  recordExistingAurotroneStateSchemaDatabase,
+} from "./aurotrone-state-db-schema-policy.js";
+import { ensureAurotroneStateRuntimeSchema as ensureSchema } from "./aurotrone-state-db-schema-runtime.js";
 import {
   admitStateSchemaFacts,
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-schema-version.js";
 import {
-  initializeNativeOStateConnection,
-  withOStateStartupCheckpointConnection,
-} from "./o-state-db-startup-checkpoint.js";
-import { runManagedStateTransaction } from "./o-state-db-transaction.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "./o-state-ownership-preflight.js";
+  initializeNativeAurotroneStateConnection,
+  withAurotroneStateStartupCheckpointConnection,
+} from "./aurotrone-state-db-startup-checkpoint.js";
+import { runManagedStateTransaction } from "./aurotrone-state-db-transaction.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "./aurotrone-state-ownership-preflight.js";
 import {
-  assertOStateWriteAllowed,
-  isOStateWriteContentionError,
-} from "./o-state-ownership.js";
-import { withPostgresSchemaAdmissionRetry } from "./o-state-postgres-admission.js";
+  assertAurotroneStateWriteAllowed,
+  isAurotroneStateWriteContentionError,
+} from "./aurotrone-state-ownership.js";
+import { withPostgresSchemaAdmissionRetry } from "./aurotrone-state-postgres-admission.js";
 import {
   readStateSchemaPublicationBlocker,
   type StateSchemaPublicationBlocker,
-} from "./o-state-schema-publication.js";
+} from "./aurotrone-state-schema-publication.js";
 
-export { registerOStateDatabaseLifecycleListener } from "./o-state-db-cache.js";
+export { registerAurotroneStateDatabaseLifecycleListener } from "./aurotrone-state-db-cache.js";
 
 export { AUROTRONE_DATABASE_SCHEMA_DOCS_URL, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS };
 export type {
-  OStateDatabase,
-  OStateDatabaseOptions,
-  OStateDatabaseSchemaMigration,
-} from "./o-state-db-contract.js";
-export { assertOStateDatabaseForMaintenance } from "./o-state-db-maintenance.js";
-export { ensureOStatePermissions } from "./o-state-db-permissions.js";
-export { detectOStateDatabaseSchemaMigrations } from "./o-state-db-schema-discovery.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseOptions,
+  AurotroneStateDatabaseSchemaMigration,
+} from "./aurotrone-state-db-contract.js";
+export { assertAurotroneStateDatabaseForMaintenance } from "./aurotrone-state-db-maintenance.js";
+export { ensureAurotroneStatePermissions } from "./aurotrone-state-db-permissions.js";
+export { detectAurotroneStateDatabaseSchemaMigrations } from "./aurotrone-state-db-schema-discovery.js";
 
 const deferredStateDatabases = new WeakSet<EngineConnection>();
 
 type StateSchemaRepairResult = { changes: string[]; warnings: string[]; failure?: unknown };
 
-export function repairOStateDatabaseSchema(
-  options: OStateDatabaseOptions & {
+export function repairAurotroneStateDatabaseSchema(
+  options: AurotroneStateDatabaseOptions & {
     versionMigrationOnly?: boolean;
     integrityCheck?: "quick" | "full";
   } = {},
 ): StateSchemaRepairResult {
   if (isStatePostgres()) {
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
     return { changes: [], warnings: [] };
   }
   return repairDoctorStateSchema(options, options.versionMigrationOnly ? "version" : "doctor");
 }
 
-export async function repairOStateDatabaseIndexesForDoctor(
-  options: OStateDatabaseOptions & { integrityCheck?: "quick" | "full" } = {},
+export async function repairAurotroneStateDatabaseIndexesForDoctor(
+  options: AurotroneStateDatabaseOptions & { integrityCheck?: "quick" | "full" } = {},
 ): Promise<StateSchemaRepairResult> {
   if (isStatePostgres()) {
-    await openOStateDatabaseForDoctor(options);
+    await openAurotroneStateDatabaseForDoctor(options);
     return { changes: [], warnings: [] };
   }
   return repairDoctorStateSchemaAsync(options, "indexes");
 }
 
-export async function repairOStateDatabaseReadabilityForDoctor(
-  options: OStateDatabaseOptions & { integrityCheck?: "quick" | "full" } = {},
+export async function repairAurotroneStateDatabaseReadabilityForDoctor(
+  options: AurotroneStateDatabaseOptions & { integrityCheck?: "quick" | "full" } = {},
 ): Promise<StateSchemaRepairResult> {
   if (isStatePostgres()) {
-    await openOStateDatabaseForDoctor(options);
+    await openAurotroneStateDatabaseForDoctor(options);
     return { changes: [], warnings: [] };
   }
   return repairDoctorStateSchemaAsync(options, "readability");
 }
 
-export async function prepareOStateDatabaseSchema(
-  options: OStateDatabaseOptions & {
+export async function prepareAurotroneStateDatabaseSchema(
+  options: AurotroneStateDatabaseOptions & {
     integrityCheck?: "quick" | "full";
     legacyCronDefaultStoreKey?: string;
   } = {},
   mode: "automatic" | "doctor-preparation" | "doctor" = "automatic",
 ): Promise<StateSchemaRepairResult> {
   if (isStatePostgres()) {
-    await openOStateDatabaseForDoctor(options);
+    await openAurotroneStateDatabaseForDoctor(options);
     return { changes: [], warnings: [] };
   }
   const env = options.env ?? process.env;
   const pathname = resolveDatabasePath(options);
-  assertOStateSchemaRepairAllowed(pathname);
+  assertAurotroneStateSchemaRepairAllowed(pathname);
   if (!existsSync(pathname)) {
     return { changes: [], warnings: [] };
   }
 
   const scope = mode === "automatic" ? "automatic" : "doctor";
-  await assertOStateWriteAllowedAtPath({
+  await assertAurotroneStateWriteAllowedAtPath({
     databasePath: pathname,
     env,
     recoverOrphanedSidecars: false,
@@ -185,27 +185,27 @@ export async function prepareOStateDatabaseSchema(
       mode === "doctor" &&
       (
         await (
-          await import("./o-state-db-doctor-repair-plan.js")
-        ).planOStateDatabaseDoctorRepair({ env, integrityCheck: options.integrityCheck })
+          await import("./aurotrone-state-db-doctor-repair-plan.js")
+        ).planAurotroneStateDatabaseDoctorRepair({ env, integrityCheck: options.integrityCheck })
       ).decision !== "none";
     if (mode === "doctor" && !needsRepair) {
       return { changes: [], warnings: [] };
     }
     if (mode === "doctor-preparation") {
       try {
-        stateDbCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+        stateDbCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
       } catch {
         needsRepair = true;
       }
     }
     if (
       !needsRepair &&
-      !(await needsOStateDatabaseSchemaRepair(pathname, scope, options.integrityCheck))
+      !(await needsAurotroneStateDatabaseSchemaRepair(pathname, scope, options.integrityCheck))
     ) {
       return { changes: [], warnings: [] };
     }
     repairStarted = true;
-    await closeOStateDatabaseByPathAsync(pathname);
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
     const repairArgs: Parameters<typeof repairStateSchema> = [
       pathname,
       env,
@@ -222,33 +222,33 @@ export async function prepareOStateDatabaseSchema(
         );
   } finally {
     if (repairStarted) {
-      await closeOStateDatabaseByPathAsync(pathname);
+      await closeAurotroneStateDatabaseByPathAsync(pathname);
     }
   }
 }
 
-export function withOStateStartupMigrationCheckpointDatabase<T>(
+export function withAurotroneStateStartupMigrationCheckpointDatabase<T>(
   callback: (db: EngineConnection) => T,
-  options: OStateDatabaseOptions & {
+  options: AurotroneStateDatabaseOptions & {
     atomic?: boolean;
     retireOnClose?: boolean;
     singleStatement?: true;
   } = {},
 ): T {
-  assertOStateSchemaRepairAllowed(resolveDatabasePath(options));
+  assertAurotroneStateSchemaRepairAllowed(resolveDatabasePath(options));
   if (isStatePostgres()) {
     return withEngineStoreAdmission(() => {
-      const database = openOStateDatabase(options);
+      const database = openAurotroneStateDatabase(options);
       try {
-        return runOStateWriteTransaction(({ db }) => callback(db), { ...options, database });
+        return runAurotroneStateWriteTransaction(({ db }) => callback(db), { ...options, database });
       } finally {
         if (options.retireOnClose) {
-          stateDbCache.retireOStateDatabaseByPath(database.path);
+          stateDbCache.retireAurotroneStateDatabaseByPath(database.path);
         }
       }
     });
   }
-  const database = getOStateDatabaseIfOpen(options);
+  const database = getAurotroneStateDatabaseIfOpen(options);
   if (database && isPostgresSqlConnection(database.db)) {
     requireNativeDatabaseFile("postgres", "repair");
   }
@@ -256,7 +256,7 @@ export function withOStateStartupMigrationCheckpointDatabase<T>(
     database &&
     getAdmittedSqliteSchemaFacts(database.db)?.userVersion === AUROTRONE_STATE_SCHEMA_VERSION
   ) {
-    const result = runOStateWriteTransaction(
+    const result = runAurotroneStateWriteTransaction(
       ({ db }) => {
         if (isPostgresSqlConnection(db)) {
           requireNativeDatabaseFile("postgres", "repair");
@@ -270,44 +270,44 @@ export function withOStateStartupMigrationCheckpointDatabase<T>(
       },
     );
     if (options.retireOnClose) {
-      stateDbCache.retireOStateDatabaseByPath(database.path);
+      stateDbCache.retireAurotroneStateDatabaseByPath(database.path);
     }
     return result;
   }
-  return withOStateStartupCheckpointConnection(callback, options, ensureSchema);
+  return withAurotroneStateStartupCheckpointConnection(callback, options, ensureSchema);
 }
 
-export function initializeNativeOStateDatabase(
-  options: OStateDatabaseOptions = {},
+export function initializeNativeAurotroneStateDatabase(
+  options: AurotroneStateDatabaseOptions = {},
 ): void {
   if (isStatePostgres()) {
     requireNativeDatabaseFile("postgres", "repair");
   }
-  initializeNativeOStateConnection(options, (db, pathname, env, initialization) =>
+  initializeNativeAurotroneStateConnection(options, (db, pathname, env, initialization) =>
     ensureSchema(db, pathname, env, initialization, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS, true),
   );
 }
 
-export { openExistingOStateDatabaseReadOnly } from "./o-state-db-read-connection.js";
+export { openExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-read-connection.js";
 
 type StateDatabaseOpenStep = {
-  run(): OStateDatabase;
-  runAsync(): Promise<OStateDatabase>;
+  run(): AurotroneStateDatabase;
+  runAsync(): Promise<AurotroneStateDatabase>;
 };
 
-function openOStateDatabaseWithBusyTimeout(
+function openAurotroneStateDatabaseWithBusyTimeout(
   ...args: Parameters<typeof openStateDatabaseSteps>
-): OStateDatabase {
+): AurotroneStateDatabase {
   return runStateOpenSteps(openStateDatabaseSteps(...args));
 }
 
-type DoctorStateDatabaseOpenOptions = OStateDatabaseOptions & {
+type DoctorStateDatabaseOpenOptions = AurotroneStateDatabaseOptions & {
   clientCredentialMigrationFromVersion?: number;
 };
 
-export async function openOStateDatabaseForDoctor(
+export async function openAurotroneStateDatabaseForDoctor(
   options: DoctorStateDatabaseOpenOptions = {},
-): Promise<OStateDatabase> {
+): Promise<AurotroneStateDatabase> {
   const signal = resolveSqliteInspectionSignal(getAsyncWorkSignal());
   await prepareArtifactPreservingSqliteRead(
     options.database?.path ?? resolveDatabasePath(options),
@@ -321,13 +321,13 @@ function* openStateDatabaseSteps(
   busyTimeoutMs = AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   lockFailureReporting: SqliteLockFailureReporting = "report",
   remainingColdAdmissionTimeout?: () => number,
-): Generator<StateDatabaseOpenStep, OStateDatabase, OStateDatabase> {
-  getODatabaseMaintenanceScope()?.assertAdmission();
+): Generator<StateDatabaseOpenStep, AurotroneStateDatabase, AurotroneStateDatabase> {
+  getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
   const env = options.env ?? process.env;
   const pathname = options.database?.path ?? resolveDatabasePath(options);
   if (isArtifactPreservingStateRead("agent", pathname)) {
     assertStateFileSnapshotAllowed();
-    stateDbCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+    stateDbCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
     const db = openSqliteReadOnlyDatabase(pathname, { timeout: busyTimeoutMs });
     assertSupportedStateSchemaVersion(db, pathname);
     return readOnlyStateDatabase({ db, path: pathname }, () => {
@@ -335,24 +335,24 @@ function* openStateDatabaseSteps(
       return true;
     });
   }
-  const existingSchema = !options.database && isExistingOStateSchema(pathname);
-  const cached = options.database ?? stateDbCache.getCachedOStateDatabase(pathname);
+  const existingSchema = !options.database && isExistingAurotroneStateSchema(pathname);
+  const cached = options.database ?? stateDbCache.getCachedAurotroneStateDatabase(pathname);
   if (cached && (options.database || cached.db.isOpen)) {
     if (!options.database) {
-      stateDbCache.assertOStateDatabaseOpenAllowed(pathname);
+      stateDbCache.assertAurotroneStateDatabaseOpenAllowed(pathname);
     }
     assertStateDatabaseSchemaAdmission(cached);
-    assertOStateWriteAllowed({
+    assertAurotroneStateWriteAllowed({
       database: cached.db,
       databasePath: pathname,
       env,
-      schemaReady: stateDbCache.isOStateDatabaseSchemaReady(cached),
+      schemaReady: stateDbCache.isAurotroneStateDatabaseSchemaReady(cached),
     });
-    observeODatabaseMaintenanceResource(cached.db);
+    observeAurotroneDatabaseMaintenanceResource(cached.db);
     if (options.database) {
       stateDbCache.touchStateDatabase(cached);
     } else if (!existingSchema && deferredStateDatabases.has(cached.db)) {
-      reconcileOStateSchemaPublication(options);
+      reconcileAurotroneStateSchemaPublication(options);
       if (
         getStateSchemaVersionAdmission(cached.db)?.userVersion === AUROTRONE_STATE_SCHEMA_VERSION
       ) {
@@ -361,17 +361,17 @@ function* openStateDatabaseSteps(
     }
     return cached;
   }
-  let unpublished: OStateDatabase | undefined;
+  let unpublished: AurotroneStateDatabase | undefined;
   try {
     const open = <T>(
       remaining: () => number,
       acquire: (params: Parameters<typeof openUnpublishedStateDatabase>[0]) => T,
     ) => {
-      getODatabaseMaintenanceScope()?.assertAdmission();
-      stateDbCache.assertOStateDatabaseOpenAllowed(pathname);
-      stateDbCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+      getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
+      stateDbCache.assertAurotroneStateDatabaseOpenAllowed(pathname);
+      stateDbCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
       if (cached) {
-        stateDbCache.closeStaleCachedOStateDatabase(cached);
+        stateDbCache.closeStaleCachedAurotroneStateDatabase(cached);
       }
       return acquire({
         pathname,
@@ -392,7 +392,7 @@ function* openStateDatabaseSteps(
             undefined,
             credentialCustody,
           ),
-        recordOpenFailure: recordOStateDatabaseOpenFailure,
+        recordOpenFailure: recordAurotroneStateDatabaseOpenFailure,
       });
     };
     const acquire = <T>(read: (params: Parameters<typeof openUnpublishedStateDatabase>[0]) => T) =>
@@ -410,16 +410,16 @@ function* openStateDatabaseSteps(
       },
     };
     resolveSqliteInspectionSignal(getAsyncWorkSignal())?.throwIfAborted();
-    getODatabaseMaintenanceScope()?.assertAdmission();
+    getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
     if (!isPostgresSqlConnection(unpublished.db)) {
       setSqliteBusyTimeout(unpublished.db, busyTimeoutMs);
     }
   } catch (error) {
-    if (lockFailureReporting === "report" || !isOStateWriteContentionError(error)) {
-      stateDbCache.recordOStateDatabaseLifecycleOpenError(pathname, error);
+    if (lockFailureReporting === "report" || !isAurotroneStateWriteContentionError(error)) {
+      stateDbCache.recordAurotroneStateDatabaseLifecycleOpenError(pathname, error);
     }
     if (unpublished) {
-      const errors = stateDbCache.closeUnpublishedOStateDatabaseHandle(unpublished);
+      const errors = stateDbCache.closeUnpublishedAurotroneStateDatabaseHandle(unpublished);
       if (errors.length > 0) {
         throw createSqliteLifecycleAggregateError(
           [error, ...errors],
@@ -431,16 +431,16 @@ function* openStateDatabaseSteps(
     throw error;
   }
   if (existingSchema) {
-    recordExistingOStateSchemaDatabase(unpublished.db, pathname);
+    recordExistingAurotroneStateSchemaDatabase(unpublished.db, pathname);
   }
-  const database = stateDbCache.publishOStateDatabase(unpublished, env);
+  const database = stateDbCache.publishAurotroneStateDatabase(unpublished, env);
   try {
     if (
       !existingSchema &&
       readPublishedStateSchemaVersion(database.db) < AUROTRONE_STATE_SCHEMA_VERSION
     ) {
       deferredStateDatabases.add(database.db);
-      reconcileOStateSchemaPublication(options);
+      reconcileAurotroneStateSchemaPublication(options);
     }
     return database;
   } catch (error) {
@@ -451,19 +451,19 @@ function* openStateDatabaseSteps(
   }
 }
 
-export function openOStateDatabase(
-  options: OStateDatabaseOptions = {},
-): OStateDatabase {
-  return openOStateDatabaseWithBusyTimeout(options);
+export function openAurotroneStateDatabase(
+  options: AurotroneStateDatabaseOptions = {},
+): AurotroneStateDatabase {
+  return openAurotroneStateDatabaseWithBusyTimeout(options);
 }
 
-export function reconcileOStateSchemaPublication(
-  options: OStateDatabaseOptions = {},
+export function reconcileAurotroneStateSchemaPublication(
+  options: AurotroneStateDatabaseOptions = {},
 ): StateSchemaPublicationBlocker | undefined {
-  if (isExistingOStateSchema(options.database?.path ?? resolveDatabasePath(options))) {
+  if (isExistingAurotroneStateSchema(options.database?.path ?? resolveDatabasePath(options))) {
     return undefined;
   }
-  const pending = withExistingOStateDatabaseReadOnly(({ db }) => {
+  const pending = withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
     if (
       readPublishedStateSchemaVersion(db) >= AUROTRONE_STATE_SCHEMA_VERSION ||
       readStateSchemaContentVersion(db) < AUROTRONE_STATE_SCHEMA_VERSION
@@ -481,7 +481,7 @@ export function reconcileOStateSchemaPublication(
   const pathname = resolveDatabasePath(options);
   try {
     return withStateDatabaseSchemaMaintenance({ databasePath: pathname }, () =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           if (isPostgresSqlConnection(db)) {
             requireNativeDatabaseFile("postgres", "repair");
@@ -490,7 +490,7 @@ export function reconcileOStateSchemaPublication(
           if (blocker) {
             return blocker;
           }
-          assertOStateDatabaseForMaintenance(db, { pathname });
+          assertAurotroneStateDatabaseForMaintenance(db, { pathname });
           markCurrentStateSchemaVersion(db);
           return undefined;
         },
@@ -506,23 +506,23 @@ export function reconcileOStateSchemaPublication(
   }
 }
 
-export function runWithOStateBusyTimeout<T>(
-  operation: (database: OStateDatabase) => T,
-  options: OStateDatabaseOptions,
+export function runWithAurotroneStateBusyTimeout<T>(
+  operation: (database: AurotroneStateDatabase) => T,
+  options: AurotroneStateDatabaseOptions,
   busyTimeoutMs: number,
 ): T {
   if (
     isArtifactPreservingStateRead("agent", options.database?.path ?? resolveDatabasePath(options))
   ) {
-    return operation(openOStateDatabaseWithBusyTimeout(options, busyTimeoutMs));
+    return operation(openAurotroneStateDatabaseWithBusyTimeout(options, busyTimeoutMs));
   }
-  getODatabaseMaintenanceScope()?.assertAdmission();
+  getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
   const normalizedTimeoutMs = normalizeSqliteNonNegativeInteger(busyTimeoutMs, "busyTimeoutMs");
-  const existing = options.database ?? getOStateDatabaseIfOpen(options);
+  const existing = options.database ?? getAurotroneStateDatabaseIfOpen(options);
   if (existing) {
     assertStateDatabaseSchemaAdmission(existing);
     const execute = () => {
-      observeODatabaseMaintenanceResource(existing.db);
+      observeAurotroneDatabaseMaintenanceResource(existing.db);
       stateDbCache.touchStateDatabase(existing);
       return operation(existing);
     };
@@ -533,7 +533,7 @@ export function runWithOStateBusyTimeout<T>(
       lockFailureReporting: "suppress",
     });
   }
-  const opened = openOStateDatabaseWithBusyTimeout(options, normalizedTimeoutMs, "suppress");
+  const opened = openAurotroneStateDatabaseWithBusyTimeout(options, normalizedTimeoutMs, "suppress");
   try {
     if (isPostgresSqlConnection(opened.db)) {
       return operation(opened);
@@ -548,9 +548,9 @@ export function runWithOStateBusyTimeout<T>(
   }
 }
 
-export function runOStateWriteTransaction<T>(
-  operation: (database: OStateDatabase) => T,
-  options: OStateDatabaseOptions = {},
+export function runAurotroneStateWriteTransaction<T>(
+  operation: (database: AurotroneStateDatabase) => T,
+  options: AurotroneStateDatabaseOptions = {},
   transactionOptions: StateWriteTransactionOptions = {},
 ): T {
   if (
@@ -558,21 +558,21 @@ export function runOStateWriteTransaction<T>(
   ) {
     throw new Error("Programming error: shared-state write during artifact-preserving inspection.");
   }
-  getODatabaseMaintenanceScope()?.assertAdmission();
-  const existing = options.database ?? getOStateDatabaseIfOpen(options);
+  getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
+  const existing = options.database ?? getAurotroneStateDatabaseIfOpen(options);
   if (existing) {
-    isExistingOStateSchema(existing.path, existing.db);
+    isExistingAurotroneStateSchema(existing.path, existing.db);
     if (options.database) {
       assertStateDatabaseAccessAllowed(existing.path);
     }
   }
   let database = existing;
   let callbackEntered = false;
-  let committed: { database: OStateDatabase; value: T };
+  let committed: { database: AurotroneStateDatabase; value: T };
   const execute = (remaining?: () => number) => {
     const acquired =
       database ??
-      openOStateDatabaseWithBusyTimeout(
+      openAurotroneStateDatabaseWithBusyTimeout(
         options,
         AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
         "report",
@@ -588,15 +588,15 @@ export function runOStateWriteTransaction<T>(
           }
           assertStateDatabaseSchemaAdmission(acquired);
           if (!options.database) {
-            getOStateDatabaseIfOpen(options);
+            getAurotroneStateDatabaseIfOpen(options);
           }
-          assertOStateWriteAllowed({
+          assertAurotroneStateWriteAllowed({
             database: acquired.db,
             databasePath: acquired.path,
             env: options.env ?? process.env,
-            schemaReady: stateDbCache.isOStateDatabaseSchemaReady(acquired),
+            schemaReady: stateDbCache.isAurotroneStateDatabaseSchemaReady(acquired),
           });
-          observeODatabaseMaintenanceResource(acquired.db);
+          observeAurotroneDatabaseMaintenanceResource(acquired.db);
           if (options.database) {
             stateDbCache.touchStateDatabase(acquired);
           }
@@ -637,7 +637,7 @@ export function runOStateWriteTransaction<T>(
                 if (!isPostgresSqlConnection(database.db)) {
                   invalidateSqliteSchemaFacts(database.db);
                 }
-                stateDbCache.closeOStateDatabaseByPath(database.path);
+                stateDbCache.closeAurotroneStateDatabaseByPath(database.path);
                 database = undefined;
               }
               return true;
@@ -647,35 +647,35 @@ export function runOStateWriteTransaction<T>(
         );
   } catch (error) {
     if (database) {
-      stateDbCache.evictOStateDatabaseAfterCorruption(database, error);
+      stateDbCache.evictAurotroneStateDatabaseAfterCorruption(database, error);
     }
     throw error;
   }
   try {
-    if (!isExistingOStateSchema(committed.database.path, committed.database.db)) {
-      ensureOStatePermissions(committed.database.path, options.env ?? process.env);
+    if (!isExistingAurotroneStateSchema(committed.database.path, committed.database.db)) {
+      ensureAurotroneStatePermissions(committed.database.path, options.env ?? process.env);
     }
   } catch {}
   return committed.value;
 }
 
-function getOStateDatabaseIfOpen(
-  options: OStateDatabaseOptions = {},
-): OStateDatabase | undefined {
+function getAurotroneStateDatabaseIfOpen(
+  options: AurotroneStateDatabaseOptions = {},
+): AurotroneStateDatabase | undefined {
   const pathname = resolveDatabasePath(options);
-  isExistingOStateSchema(pathname);
-  const cached = stateDbCache.getCachedOStateDatabase(pathname);
+  isExistingAurotroneStateSchema(pathname);
+  const cached = stateDbCache.getCachedAurotroneStateDatabase(pathname);
   if (cached?.db.isOpen) {
-    isExistingOStateSchema(cached.path, cached.db);
+    isExistingAurotroneStateSchema(cached.path, cached.db);
   }
   return cached?.db.isOpen ? cached : undefined;
 }
 
 export {
-  clearOStateDatabaseOpenFailure,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabase,
-  closeOStateDatabaseAsync,
-  isOStateDatabaseOpen,
-  closeOStateDatabaseForTest,
-} from "./o-state-db-cache.js";
+  clearAurotroneStateDatabaseOpenFailure,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+  isAurotroneStateDatabaseOpen,
+  closeAurotroneStateDatabaseForTest,
+} from "./aurotrone-state-db-cache.js";

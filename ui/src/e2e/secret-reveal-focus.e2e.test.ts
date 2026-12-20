@@ -48,7 +48,7 @@ suite.define(() => {
         expect(focused).not.toEqual(resting);
         expect(await secret.getAttribute("type")).toBe("password");
         if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
-          const section = page.locator("o-connection-page .settings-section").first();
+          const section = page.locator("aurotrone-connection-page .settings-section").first();
           const frame = await takeControlUiScreenshotFrame(page, section, [secret, toggle], {
             animations: "disabled",
             elements: [section],

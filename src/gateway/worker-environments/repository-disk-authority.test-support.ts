@@ -1,4 +1,4 @@
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import type { SessionRepositoryWorkspaceRecord } from "../../state/session-repository-workspaces.types.js";
 import { createWorkerSessionPlacementStore } from "./placement-store.js";
@@ -10,7 +10,7 @@ export async function bindRepositoryDiskForTest(
   sessionId: string,
   pathname?: string,
 ) {
-  const database = openOStateDatabase(pathname ? { path: pathname } : {});
+  const database = openAurotroneStateDatabase(pathname ? { path: pathname } : {});
   const placements = createWorkerSessionPlacementStore({ database });
   const active = await advancePlacementFixtureToActive(placements, database, {
     sessionId,

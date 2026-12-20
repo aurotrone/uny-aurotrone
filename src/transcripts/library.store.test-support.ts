@@ -1,5 +1,5 @@
 import path from "node:path";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { TranscriptsStore } from "./store.js";
 import type { TranscriptSessionDescriptor } from "./types.js";
 
@@ -8,7 +8,7 @@ export function createTranscriptLibraryStoreFixture(stateDir: string) {
   return {
     stateDir,
     store: new TranscriptsStore(path.join(stateDir, "transcripts"), options),
-    database: () => openOStateDatabase(options).db,
+    database: () => openAurotroneStateDatabase(options).db,
   };
 }
 

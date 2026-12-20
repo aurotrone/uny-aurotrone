@@ -22,7 +22,7 @@
     },
     configurable: true,
   });
-  Object.defineProperty(window, "ONativeGatewayAuth", {
+  Object.defineProperty(window, "AurotroneNativeGatewayAuth", {
     value: {
       async postMessage(raw) {
         const challenge = JSON.parse(raw);

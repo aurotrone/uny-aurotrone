@@ -9,9 +9,9 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setRpcSourceProjectSessionActive } from "../../sessions/session-controller.rpc-sources.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as terminalLifecycle from "../chat-abort-lifecycle-internal.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
@@ -29,7 +29,7 @@ beforeEach(() => complete.mockReset().mockResolvedValue("What should I try next?
 
 async function fixture(enabled: boolean) {
   const feature = { enabled };
-  const cfg: OConfig = rolePolicyConfig();
+  const cfg: AurotroneConfig = rolePolicyConfig();
   cfg.gateway = {
     ...cfg.gateway,
     controlUi: { experimental: { composerPredictions: feature } },
@@ -84,7 +84,7 @@ async function withPredictionTest(
   run: (f: Awaited<ReturnType<typeof fixture>>) => Promise<void>,
   enabled = true,
 ) {
-  await withOTestState(testState, async () => {
+  await withAurotroneTestState(testState, async () => {
     try {
       await run(await fixture(enabled));
     } finally {

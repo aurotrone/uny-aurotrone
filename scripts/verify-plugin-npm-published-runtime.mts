@@ -105,23 +105,23 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
   const errors: string[] = [];
   const extensionsResult = readPackageStringList(
     packageLabel,
-    "o.extensions",
-    o.extensions,
+    "aurotrone.extensions",
+    aurotrone.extensions,
   );
   const runtimeExtensionsResult = readPackageStringList(
     packageLabel,
-    "o.runtimeExtensions",
-    o.runtimeExtensions,
+    "aurotrone.runtimeExtensions",
+    aurotrone.runtimeExtensions,
   );
   const setupEntryResult = readOptionalPackageString(
     packageLabel,
-    "o.setupEntry",
-    o.setupEntry,
+    "aurotrone.setupEntry",
+    aurotrone.setupEntry,
   );
   const runtimeSetupEntryResult = readOptionalPackageString(
     packageLabel,
-    "o.runtimeSetupEntry",
-    o.runtimeSetupEntry,
+    "aurotrone.runtimeSetupEntry",
+    aurotrone.runtimeSetupEntry,
   );
   errors.push(
     ...extensionsResult.errors,
@@ -132,8 +132,8 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
   if (errors.length > 0) {
     return errors;
   }
-  if (!hasPackedFile(packageFiles, "o.plugin.json")) {
-    errors.push(`${packageLabel} plugin npm package must include o.plugin.json`);
+  if (!hasPackedFile(packageFiles, "aurotrone.plugin.json")) {
+    errors.push(`${packageLabel} plugin npm package must include aurotrone.plugin.json`);
     return errors;
   }
   const testFixturePaths = [...packageFiles].filter(isPluginTestFixturePath).toSorted();
@@ -149,7 +149,7 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
 
   if (runtimeExtensions.length > 0 && runtimeExtensions.length !== extensions.length) {
     errors.push(
-      `${packageLabel} package.json o.runtimeExtensions length (${runtimeExtensions.length}) must match o.extensions length (${extensions.length})`,
+      `${packageLabel} package.json aurotrone.runtimeExtensions length (${runtimeExtensions.length}) must match aurotrone.extensions length (${extensions.length})`,
     );
     return errors;
   }
@@ -173,7 +173,7 @@ export function collectPluginNpmPublishedRuntimeErrors(params: {
 
   if (runtimeSetupEntry && !setupEntry) {
     errors.push(
-      `${packageLabel} package.json o.runtimeSetupEntry requires o.setupEntry`,
+      `${packageLabel} package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry`,
     );
     return errors;
   }
@@ -362,7 +362,7 @@ export function parseVerifyPublishedPluginRuntimeArgs(argv: string[]) {
 }
 
 async function verifyPublishedPluginRuntime(spec: string) {
-  const workingDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-npm-runtime."));
+  const workingDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-npm-runtime."));
   try {
     const tarballPath = await packPublishedPackage(spec, workingDir);
     const extractDir = path.join(workingDir, "extract");

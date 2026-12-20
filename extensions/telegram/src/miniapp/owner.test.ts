@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { isTelegramMiniAppOwner } from "./owner.js";
 
@@ -23,7 +23,7 @@ describe("isTelegramMiniAppOwner", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await expect(
       isTelegramMiniAppOwner({ cfg, accountId: "default", userId: "100" }),
@@ -40,7 +40,7 @@ describe("isTelegramMiniAppOwner", () => {
     const cfg = {
       commands: { ownerAllowFrom: ["*", "telegram:owner"] },
       channels: { telegram: { allowFrom: ["*"] } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await expect(
       isTelegramMiniAppOwner({ cfg, accountId: "default", userId: "100" }),

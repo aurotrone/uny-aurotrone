@@ -113,7 +113,7 @@ not board storage.
 
 Further reading:
 
-- [Control UI](https://docs.aurotrone.eu.cc/web/control-ui)
-- [Session Dashboards](https://docs.aurotrone.eu.cc/web/dashboards)
-- [Tailscale](https://docs.aurotrone.eu.cc/gateway/tailscale)
-- [MCP Apps](https://docs.aurotrone.eu.cc/cli/mcp/apps) (MCP Apps sandbox listener)
+- [Control UI](https://docs.aurotrone.ai/web/control-ui)
+- [Session Dashboards](https://docs.aurotrone.ai/web/dashboards)
+- [Tailscale](https://docs.aurotrone.ai/gateway/tailscale)
+- [MCP Apps](https://docs.aurotrone.ai/cli/mcp/apps) (MCP Apps sandbox listener)

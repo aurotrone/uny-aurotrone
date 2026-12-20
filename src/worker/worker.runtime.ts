@@ -20,7 +20,7 @@ import { isPathInside } from "../infra/path-guards.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import { supportsNodeWorkerProcessOwner } from "../process/supervisor/service-child-protocol.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { WorkerBrowserRuntime } from "./browser-runtime.js";
 import { createWorkerTurnSteeringSource } from "./embedded-agent-steering.js";
 import { prepareWorkerGitHubEnvironment } from "./github-binding.runtime.js";
@@ -71,7 +71,7 @@ export async function createWorkerRuntimeEnvironment(sessionId: string) {
   if (process.env.IDENTITY_HEADER) {
     registerSecretValueForRedaction(process.env.IDENTITY_HEADER);
   }
-  const stateDir = await mkdtemp(path.join(tmpdir(), "o-worker-"));
+  const stateDir = await mkdtemp(path.join(tmpdir(), "aurotrone-worker-"));
   await chmod(stateDir, 0o700);
   const previousStateDir = process.env.AUROTRONE_STATE_DIR;
   const previousConfigPath = process.env.AUROTRONE_CONFIG_PATH;
@@ -96,10 +96,10 @@ export async function createWorkerRuntimeEnvironment(sessionId: string) {
         if (failed?.status === "rejected") {
           throw failed.reason;
         }
-        const { closeOStateDatabaseByPathAsync } =
-          await import("../state/o-state-db-cache.js");
-        await closeOStateDatabaseByPathAsync(
-          resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+        const { closeAurotroneStateDatabaseByPathAsync } =
+          await import("../state/aurotrone-state-db-cache.js");
+        await closeAurotroneStateDatabaseByPathAsync(
+          resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
         );
         if (previousStateDir === undefined) {
           delete process.env.AUROTRONE_STATE_DIR;

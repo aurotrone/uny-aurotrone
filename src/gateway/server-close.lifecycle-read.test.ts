@@ -5,7 +5,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
 import * as sessionReader from "./session-utils-store-worker.js";
 
@@ -21,7 +21,7 @@ it("joins accepted lifecycle preparation after the close prelude aborts its sche
       env: race.fixture.state.env,
     };
     await upsertSessionEntryCore(target, { sessionId: "lifecycle-close", updatedAt: 1 });
-    const database = openOAgentDatabase({ agentId: "main", env: target.env }).db;
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: target.env }).db;
     const load = sessionReader.loadGatewaySessionEntryReadOnlyInWorker;
     let reads = 0;
     const reader = vi

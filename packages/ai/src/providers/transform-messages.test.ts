@@ -73,7 +73,7 @@ it("replays missing synchronous and delayed asynchronous results with their orig
 
 it.each([
   makeAssistant([text("Earlier answer stays intact.")], "error", {
-    errorCode: "o_repetitive_output",
+    errorCode: "aurotrone_repetitive_output",
   }),
   makeAssistant(
     [{ type: "thinking", thinking: "partial reasoning", thinkingSignature: "signed-reasoning" }],
@@ -132,7 +132,7 @@ it.each<[ProviderModel, ModelInputContent[]]>([
 
 it.each([
   "openai-responses",
-  "o-openai-responses-transport",
+  "aurotrone-openai-responses-transport",
   "openai-completions",
   "google-interactions",
 ])("projects audio only on admitted %s routes", (api) => {
@@ -141,7 +141,7 @@ it.each([
   const messages = [
     { role: "user", content: [text("before"), audio, text("after")], timestamp: 1 },
   ] satisfies ProviderMessage[];
-  const supported = api === "openai-responses" || api === "o-openai-responses-transport";
+  const supported = api === "openai-responses" || api === "aurotrone-openai-responses-transport";
   for (const declared of [true, false]) {
     const target: ProviderModel = { ...model, api, input: declared ? ["text", "audio"] : ["text"] };
     expect(transformProviderMessages(messages, target)[0]?.content).toEqual([

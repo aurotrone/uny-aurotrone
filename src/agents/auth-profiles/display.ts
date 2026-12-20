@@ -1,9 +1,9 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveAuthProfileMetadata } from "./identity.js";
 import type { AuthProfileStore } from "./types.js";
 
 export function resolveAuthProfileDisplayLabel(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: AuthProfileStore;
   profileId: string;
 }): string {

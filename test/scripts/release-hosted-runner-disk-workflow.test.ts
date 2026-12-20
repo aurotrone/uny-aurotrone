@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { parse } from "yaml";
 
 const workflow = parse(
-  readFileSync(".github/workflows/o-live-and-e2e-checks-reusable.yml", "utf8"),
+  readFileSync(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml", "utf8"),
 ) as { jobs: Record<string, { steps: { name?: string; if?: string; uses?: string }[] }> };
 
 it.each([

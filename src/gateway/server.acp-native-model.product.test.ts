@@ -5,11 +5,11 @@ import { readRequestText, respondJson } from "../../test/helpers/gateway-integra
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { getAcpSessionManager } from "../acp/control-plane/manager.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { flushLogger, setLoggerOverride } from "../logging/logger.js";
 import { parseLogLine } from "../logging/parse-log-line.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { createGatewayBackgroundTestEnv } from "./test-helpers.env.js";
@@ -35,7 +35,7 @@ type ChatEvent = {
 };
 
 it("preserves ACP across native policy, overrides and failures", { timeout: 120_000 }, async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "acp-native-model",
     env: {
       ...createGatewayBackgroundTestEnv(TOKEN),
@@ -100,7 +100,7 @@ it("preserves ACP across native policy, overrides and failures", { timeout: 120_
     peerDependencies: { aurotrone: ">=2026.9.5" },
     aurotrone: { extensions: ["./index.cjs"] },
   });
-  await state.writeJson("acp-plugin/o.plugin.json", {
+  await state.writeJson("acp-plugin/aurotrone.plugin.json", {
     id: BACKEND_ID,
     activation: { onStartup: true },
     configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -111,7 +111,7 @@ it("preserves ACP across native policy, overrides and failures", { timeout: 120_
   registerAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
   tryDispatchAcpReplyHook,
-} = require("o/plugin-sdk/acp-runtime");
+} = require("aurotrone/plugin-sdk/acp-runtime");
 module.exports = {
   id: ${JSON.stringify(BACKEND_ID)},
   register(api) {
@@ -179,7 +179,7 @@ module.exports = {
     params: { transport: "sse", openaiWsWarmup: false },
   };
   const acpRuntime = { type: "acp", acp: { agent: "cursor", backend: BACKEND_ID } } as const;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: {

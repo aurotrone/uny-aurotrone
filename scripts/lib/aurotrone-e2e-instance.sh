@@ -8,7 +8,7 @@ else
 fi
 AUROTRONE_E2E_INSTANCE_LIB_DIR="$(cd "$AUROTRONE_E2E_INSTANCE_LIB_DIR" && pwd)"
 
-o_e2e_eval_test_state_from_b64() {
+aurotrone_e2e_eval_test_state_from_b64() {
   local encoded="${1:?missing Aurotrone test-state script}"
   local decoded
   if ! decoded="$(printf '%s' "$encoded" | base64 -d)"; then
@@ -21,7 +21,7 @@ o_e2e_eval_test_state_from_b64() {
   fi
   eval "$decoded"
 }
-o_e2e_read_positive_int_env() {
+aurotrone_e2e_read_positive_int_env() {
   local name="${1:?missing environment variable name}"
   local fallback="${2:?missing fallback value}"
   local value="${!name-}"
@@ -34,7 +34,7 @@ o_e2e_read_positive_int_env() {
   fi
   printf '%s\n' "$value"
 }
-o_e2e_read_nonnegative_int_env() {
+aurotrone_e2e_read_nonnegative_int_env() {
   local name="${1:?missing environment variable name}"
   local fallback="${2:?missing fallback value}"
   local value="${!name-}"
@@ -47,7 +47,7 @@ o_e2e_read_nonnegative_int_env() {
   fi
   printf '%s\n' "$value"
 }
-o_e2e_resolve_entrypoint() {
+aurotrone_e2e_resolve_entrypoint() {
   local entry
   for entry in dist/index.mjs dist/index.js; do
     [ -f "$entry" ] && { printf '%s\n' "$entry"; return 0; }
@@ -55,7 +55,7 @@ o_e2e_resolve_entrypoint() {
   echo "Aurotrone entrypoint not found under dist/" >&2
   return 1
 }
-o_e2e_run_script_entrypoint() {
+aurotrone_e2e_run_script_entrypoint() {
   local stem="${1:?missing Aurotrone E2E script stem}"
   shift
   if [ -f "$stem.mts" ]; then
@@ -69,15 +69,15 @@ o_e2e_run_script_entrypoint() {
   echo "Aurotrone E2E script entrypoint not found: $stem.{mts,mjs}" >&2
   return 1
 }
-o_e2e_package_root() {
+aurotrone_e2e_package_root() {
   local prefix="${1:-}"
   if [ -n "$prefix" ]; then
-    printf '%s/lib/node_modules/o\n' "$prefix"
+    printf '%s/lib/node_modules/aurotrone\n' "$prefix"
     return 0
   fi
-  printf '%s/o\n' "$(npm root -g)"
+  printf '%s/aurotrone\n' "$(npm root -g)"
 }
-o_e2e_package_entrypoint() {
+aurotrone_e2e_package_entrypoint() {
   local root="${1:?missing package root}"
   local entry
   for entry in "$root/dist/index.mjs" "$root/dist/index.js"; do
@@ -86,7 +86,7 @@ o_e2e_package_entrypoint() {
   echo "Aurotrone package entrypoint not found under $root/dist/" >&2
   return 1
 }
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   local timeout_value="$1"
   shift
   if [ -z "$timeout_value" ] || [ "$timeout_value" = "0" ]; then
@@ -122,15 +122,15 @@ o_e2e_maybe_timeout() {
     "$timeout_bin" "$timeout_value" "$@"
   fi
 }
-o_e2e_print_log() {
+aurotrone_e2e_print_log() {
   local path="$1"
   local max_bytes max_lines redactor_module
-  max_bytes="$(o_e2e_read_nonnegative_int_env AUROTRONE_E2E_LOG_TAIL_BYTES 262144)" || return $?
-  max_lines="$(o_e2e_read_nonnegative_int_env AUROTRONE_E2E_LOG_TAIL_LINES 120)" || return $?
+  max_bytes="$(aurotrone_e2e_read_nonnegative_int_env AUROTRONE_E2E_LOG_TAIL_BYTES 262144)" || return $?
+  max_lines="$(aurotrone_e2e_read_nonnegative_int_env AUROTRONE_E2E_LOG_TAIL_LINES 120)" || return $?
   [ -f "$path" ] || return 0
   echo "--- $path ---"
   [ -s "$path" ] || return 0
-  redactor_module="${AUROTRONE_E2E_REDACTOR_MODULE:-$(o_e2e_package_root)/dist/plugin-sdk/logging-core.js}"
+  redactor_module="${AUROTRONE_E2E_REDACTOR_MODULE:-$(aurotrone_e2e_package_root)/dist/plugin-sdk/logging-core.js}"
   [ -f "$redactor_module" ] || redactor_module="$PWD/dist/plugin-sdk/logging-core.js"
   if [ ! -f "$redactor_module" ]; then
     echo "[failure log omitted: canonical redactor unavailable]"
@@ -146,14 +146,14 @@ o_e2e_print_log() {
     echo "[failure log omitted: canonical redaction failed]"
   fi
 }
-o_e2e_enable_failure_diagnostics() {
+aurotrone_e2e_enable_failure_diagnostics() {
 
 
   exec 4>&2
   set -E
   trap 'status=$?; dump_debug_logs "$status" "$BASH_COMMAND" >&4 2>&4; exit "$status"' ERR
 }
-o_e2e_install_package() {
+aurotrone_e2e_install_package() {
   local log_file="$1"
   local label="${2:-mounted Aurotrone package}"
   local prefix="${3:-}"
@@ -164,7 +164,7 @@ o_e2e_install_package() {
     args+=("--prefix" "$prefix")
   fi
   echo "Installing $label..."
-  if o_e2e_maybe_timeout "$timeout_value" npm install "${args[@]}" "$package_tgz" --no-fund --no-audit >"$log_file" 2>&1; then
+  if aurotrone_e2e_maybe_timeout "$timeout_value" npm install "${args[@]}" "$package_tgz" --no-fund --no-audit >"$log_file" 2>&1; then
     echo "Installed $label."
     return 0
   else
@@ -174,37 +174,37 @@ o_e2e_install_package() {
     fi
     echo "npm install failed for $label" >&2
     if [ -f "$log_file" ]; then
-      o_e2e_print_log "$log_file" >&2
+      aurotrone_e2e_print_log "$log_file" >&2
     fi
     return "$install_status"
   fi
 }
-o_e2e_find_dep_package() {
+aurotrone_e2e_find_dep_package() {
   local dep_path="$1"
   shift
   find "$@" -path "*/node_modules/$dep_path/package.json" -print -quit 2>/dev/null || true
 }
-o_e2e_assert_dep_absent() {
+aurotrone_e2e_assert_dep_absent() {
   local dep_path="$1"
   shift
-  if [ -n "$(o_e2e_find_dep_package "$dep_path" "$@")" ]; then
+  if [ -n "$(aurotrone_e2e_find_dep_package "$dep_path" "$@")" ]; then
     echo "$dep_path should not be installed" >&2
     find "$@" -path "*/node_modules/$dep_path/package.json" -print 2>/dev/null >&2 || true
     exit 1
   fi
 }
-o_e2e_assert_dep_present() {
+aurotrone_e2e_assert_dep_present() {
   local dep_path="$1"
   shift
-  if [ -n "$(o_e2e_find_dep_package "$dep_path" "$@")" ]; then
+  if [ -n "$(aurotrone_e2e_find_dep_package "$dep_path" "$@")" ]; then
     return 0
   fi
   echo "$dep_path was not installed on demand" >&2
   find "$@" -maxdepth 6 -type d -name node_modules -print 2>/dev/null >&2 || true
   exit 1
 }
-o_e2e_write_state_env() {
-  local target="${1:-/tmp/o-test-state-env}"
+aurotrone_e2e_write_state_env() {
+  local target="${1:-/tmp/aurotrone-test-state-env}"
   {
     printf 'export HOME=%q\n' "$HOME"
     printf 'export AUROTRONE_HOME=%q\n' "$AUROTRONE_HOME"
@@ -213,13 +213,13 @@ o_e2e_write_state_env() {
     printf 'export AUROTRONE_AGENT_DIR=%q\n' "${AUROTRONE_AGENT_DIR-}"
   } >"$target"
 }
-o_e2e_install_trash_shim() {
+aurotrone_e2e_install_trash_shim() {
   local shim_dir="${AUROTRONE_E2E_BIN_DIR:-}"
   if [ -z "$shim_dir" ]; then
     if [ -n "${AUROTRONE_STATE_DIR:-}" ]; then
       shim_dir="$AUROTRONE_STATE_DIR/e2e-bin"
     else
-      shim_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-bin.XXXXXX")"
+      shim_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-bin.XXXXXX")"
     fi
     AUROTRONE_E2E_BIN_DIR="$shim_dir"
     export AUROTRONE_E2E_BIN_DIR
@@ -244,19 +244,19 @@ done
 TRASH
   chmod +x "$shim_dir/trash"
 }
-o_e2e_run_script_with_pty() {
+aurotrone_e2e_run_script_with_pty() {
   local command="$1"
   local log_path="$2"
   local timeout_value="${AUROTRONE_E2E_COMMAND_TIMEOUT:-300s}"
   if script --version >/dev/null 2>&1; then
-    o_e2e_maybe_timeout "$timeout_value" script -q -f -c "$command" "$log_path"
+    aurotrone_e2e_maybe_timeout "$timeout_value" script -q -f -c "$command" "$log_path"
   elif node -e 'import("@lydell/node-pty")' >/dev/null 2>&1; then
-    o_e2e_maybe_timeout "$timeout_value" node scripts/e2e/lib/run-with-pty.mjs "$log_path" /bin/bash -lc "$command"
+    aurotrone_e2e_maybe_timeout "$timeout_value" node scripts/e2e/lib/run-with-pty.mjs "$log_path" /bin/bash -lc "$command"
   else
-    o_e2e_maybe_timeout "$timeout_value" script -q -F "$log_path" /bin/bash -lc "$command"
+    aurotrone_e2e_maybe_timeout "$timeout_value" script -q -F "$log_path" /bin/bash -lc "$command"
   fi
 }
-o_e2e_start_tracked_process() {
+aurotrone_e2e_start_tracked_process() {
   local log_path="${1:?missing Aurotrone E2E process log path}"
   shift
   if command -v setsid >/dev/null 2>&1; then
@@ -284,7 +284,7 @@ child.unref();
 console.log(child.pid);
 NODE
 }
-o_e2e_signal_process() {
+aurotrone_e2e_signal_process() {
   local pid="${1:-}" signal="${2:-TERM}"
   [ -n "$pid" ] || return 0
   if kill -0 -- "-$pid" >/dev/null 2>&1; then
@@ -293,27 +293,27 @@ o_e2e_signal_process() {
   fi
   kill "-$signal" "$pid" >/dev/null 2>&1 || true
 }
-o_e2e_process_alive() {
+aurotrone_e2e_process_alive() {
   local pid="${1:-}"
   [ -n "$pid" ] || return 1
   kill -0 "$pid" >/dev/null 2>&1 || kill -0 -- "-$pid" >/dev/null 2>&1
 }
-o_e2e_stop_process() {
+aurotrone_e2e_stop_process() {
   local pid="${1:-}" _
   [ -n "$pid" ] || return 0
-  o_e2e_signal_process "$pid" TERM
+  aurotrone_e2e_signal_process "$pid" TERM
   for _ in $(seq 1 40); do
-    ! o_e2e_process_alive "$pid" && { wait "$pid" >/dev/null 2>&1 || true; return 0; }
+    ! aurotrone_e2e_process_alive "$pid" && { wait "$pid" >/dev/null 2>&1 || true; return 0; }
     sleep 0.25
   done
-  o_e2e_signal_process "$pid" KILL
+  aurotrone_e2e_signal_process "$pid" KILL
   wait "$pid" >/dev/null 2>&1 || true
 }
-o_e2e_terminate_gateways() {
-  o_e2e_stop_process "${1:-}"
+aurotrone_e2e_terminate_gateways() {
+  aurotrone_e2e_stop_process "${1:-}"
 }
-o_e2e_start_mock_openai() { o_e2e_start_tracked_process "$2" env "MOCK_PORT=$1" node scripts/e2e/mock-openai-server.mjs; }
-o_e2e_wait_mock_openai() {
+aurotrone_e2e_start_mock_openai() { aurotrone_e2e_start_tracked_process "$2" env "MOCK_PORT=$1" node scripts/e2e/mock-openai-server.mjs; }
+aurotrone_e2e_wait_mock_openai() {
 
   local port="$1" attempts="${2:-80}" timeout_ms="${3:-400}" _
   local base_url="${4:-}" pid="${5:-}" log="${6:-}" ready_port="$port" line
@@ -325,7 +325,7 @@ o_e2e_wait_mock_openai() {
     if [ "$port" = "0" ]; then
 
 
-      o_e2e_process_alive "$pid" || break
+      aurotrone_e2e_process_alive "$pid" || break
       ready_port=""
       while IFS= read -r line; do
         if [[ "$line" =~ ^mock-openai\ listening\ on\ ([1-9][0-9]{0,4})$ ]] && [ "${BASH_REMATCH[1]}" -le 65535 ]; then
@@ -334,9 +334,9 @@ o_e2e_wait_mock_openai() {
         fi
       done < <(head -c 65536 "$log" 2>/dev/null)
     fi
-    if [ -n "$ready_port" ] && o_e2e_probe_http "${base_url:-http://127.0.0.1:${ready_port}}/health" ok "$timeout_ms"; then
+    if [ -n "$ready_port" ] && aurotrone_e2e_probe_http "${base_url:-http://127.0.0.1:${ready_port}}/health" ok "$timeout_ms"; then
       if [ "$port" = "0" ]; then
-        o_e2e_process_alive "$pid" || break
+        aurotrone_e2e_process_alive "$pid" || break
         printf '%s\n' "$ready_port"
       fi
       return 0
@@ -344,18 +344,18 @@ o_e2e_wait_mock_openai() {
     sleep 0.1
   done
   if [ "$port" = "0" ]; then
-    o_e2e_print_log "$log" >&2
+    aurotrone_e2e_print_log "$log" >&2
     echo "Mock OpenAI did not publish a live listener." >&2
     return 1
   fi
-  o_e2e_probe_http "${base_url:-http://127.0.0.1:${port}}/health" ok "$timeout_ms"
+  aurotrone_e2e_probe_http "${base_url:-http://127.0.0.1:${port}}/health" ok "$timeout_ms"
 }
-o_e2e_start_gateway() { o_e2e_start_tracked_process "$3" node "$1" gateway --port "$2" --bind loopback --allow-unconfigured; }
-o_e2e_exec_gateway() { exec node "$1" gateway --port "$2" --bind "${3:-loopback}" --allow-unconfigured >"$4" 2>&1; }
-o_e2e_gateway_log_port_from_text() {
+aurotrone_e2e_start_gateway() { aurotrone_e2e_start_tracked_process "$3" node "$1" gateway --port "$2" --bind loopback --allow-unconfigured; }
+aurotrone_e2e_exec_gateway() { exec node "$1" gateway --port "$2" --bind "${3:-loopback}" --allow-unconfigured >"$4" 2>&1; }
+aurotrone_e2e_gateway_log_port_from_text() {
   sed -nE 's/.*(127\.0\.0\.1|localhost):([0-9]+).*/\2/p' | tail -n 1
 }
-o_e2e_wait_gateway_ready() {
+aurotrone_e2e_wait_gateway_ready() {
   local pid="$1" log="$2" attempts="${3:-300}" ready_port="${4:-}" readiness_mode="${5:-strict}" _ saw_ready_log=false
   local ready_scan_offset=0 ready_scan_carry="" ready_scan_carry_chars=256
   local ready_log_pattern='\[gateway\] (ready|http server listening)'
@@ -395,7 +395,7 @@ o_e2e_wait_gateway_ready() {
         ready_log_lines="$(printf "%s" "$scan_text" | grep -E "$ready_log_pattern" || true)"
         if [ -n "$ready_log_lines" ]; then
           saw_ready_log=true
-          [ -n "$ready_port" ] || ready_port="$(printf "%s" "$ready_log_lines" | o_e2e_gateway_log_port_from_text)"
+          [ -n "$ready_port" ] || ready_port="$(printf "%s" "$ready_log_lines" | aurotrone_e2e_gateway_log_port_from_text)"
         fi
       fi
     fi
@@ -403,11 +403,11 @@ o_e2e_wait_gateway_ready() {
       [ -n "$ready_port" ] || ready_port="${AUROTRONE_E2E_GATEWAY_READY_PORT:-18789}"
     fi
     if [ "$readiness_mode" = "legacy-ready-log-ok" ]; then
-      [ "$saw_ready_log" = "true" ] && o_e2e_probe_tcp 127.0.0.1 "$ready_port" 400 && return 0
+      [ "$saw_ready_log" = "true" ] && aurotrone_e2e_probe_tcp 127.0.0.1 "$ready_port" 400 && return 0
     elif [ -n "$ready_port" ]; then
 
 
-      o_e2e_probe_http "http://127.0.0.1:${ready_port}/readyz" gateway-ready 400 && return 0
+      aurotrone_e2e_probe_http "http://127.0.0.1:${ready_port}/readyz" gateway-ready 400 && return 0
     fi
     sleep 0.25
   done
@@ -423,7 +423,7 @@ o_e2e_wait_gateway_ready() {
   tail -n 120 "$log" 2>/dev/null || true
   return 1
 }
-o_e2e_probe_tcp() {
+aurotrone_e2e_probe_tcp() {
   node --input-type=module -e '
     import net from "node:net";
     const socket = net.createConnection({ host: process.argv[1], port: Number(process.argv[2]) });
@@ -432,7 +432,7 @@ o_e2e_probe_tcp() {
     socket.on("error", () => { clearTimeout(timeout); process.exit(1); });
   ' "$1" "$2" "${3:-400}"
 }
-o_e2e_probe_http() {
+aurotrone_e2e_probe_http() {
   node --input-type=module -e '
     const expected = process.argv[2] ?? "ok";
     const timeoutMs = Number(process.argv[3] ?? 400);
@@ -455,30 +455,30 @@ o_e2e_probe_http() {
     process.exit(exitCode);
   ' "$1" "${2:-ok}" "${3:-400}"
 }
-o_e2e_probe_http_status() {
-  o_e2e_probe_http "$1" "${2:-200}" "${3:-400}"
+aurotrone_e2e_probe_http_status() {
+  aurotrone_e2e_probe_http "$1" "${2:-200}" "${3:-400}"
 }
-o_e2e_assert_file() { [ -f "$1" ] || { echo "Missing file: $1"; exit 1; }; }
-o_e2e_assert_dir() { [ -d "$1" ] || { echo "Missing dir: $1"; exit 1; }; }
-o_e2e_assert_log_not_contains() {
+aurotrone_e2e_assert_file() { [ -f "$1" ] || { echo "Missing file: $1"; exit 1; }; }
+aurotrone_e2e_assert_dir() { [ -d "$1" ] || { echo "Missing dir: $1"; exit 1; }; }
+aurotrone_e2e_assert_log_not_contains() {
   ! grep -q "$2" "$1" || { echo "Unexpected log output: $2"; exit 1; }
 }
-o_e2e_run_logged() {
+aurotrone_e2e_run_logged() {
   local label="$1" log_root="${AUROTRONE_E2E_LOG_DIR:-${TMPDIR:-/tmp}}" log_path safe_label
   shift
   safe_label="${label//[^A-Za-z0-9_.-]/-}"
   [ -n "$safe_label" ] || safe_label="command"
   mkdir -p "$log_root"
-  log_path="$(mktemp "$log_root/o-${safe_label}.XXXXXX.log")"
+  log_path="$(mktemp "$log_root/aurotrone-${safe_label}.XXXXXX.log")"
   AUROTRONE_E2E_LAST_LOG_PATH="$log_path"
   export AUROTRONE_E2E_LAST_LOG_PATH
-  o_e2e_run_command "$@" >"$log_path" 2>&1 || { o_e2e_print_log "$log_path"; exit 1; }
+  aurotrone_e2e_run_command "$@" >"$log_path" 2>&1 || { aurotrone_e2e_print_log "$log_path"; exit 1; }
 }
-o_e2e_run_command() {
+aurotrone_e2e_run_command() {
   local timeout_value="${AUROTRONE_E2E_COMMAND_TIMEOUT:-300s}"
-  o_e2e_maybe_timeout "$timeout_value" "$@"
+  aurotrone_e2e_maybe_timeout "$timeout_value" "$@"
 }
-o_e2e_fixture_plugin_command() {
+aurotrone_e2e_fixture_plugin_command() {
   local runner=()
   while [[ "${1:-}" != "--" && "$#" -gt 0 ]]; do
     runner+=("$1")
@@ -504,7 +504,7 @@ o_e2e_fixture_plugin_command() {
   fi
   "${runner[@]}" "$@"
 }
-o_e2e_enable_o_cli_timeout() {
+aurotrone_e2e_enable_aurotrone_cli_timeout() {
   AUROTRONE_E2E_CLI_BIN="$(type -P aurotrone)"
   if [ -z "$AUROTRONE_E2E_CLI_BIN" ]; then
     echo "Aurotrone CLI binary not found on PATH" >&2
@@ -512,12 +512,12 @@ o_e2e_enable_o_cli_timeout() {
   fi
   export AUROTRONE_E2E_CLI_BIN
   aurotrone() {
-    o_e2e_run_command "$AUROTRONE_E2E_CLI_BIN" "$@"
+    aurotrone_e2e_run_command "$AUROTRONE_E2E_CLI_BIN" "$@"
   }
 }
-o_e2e_dump_logs() {
+aurotrone_e2e_dump_logs() {
   local path
   for path in "$@"; do
-    o_e2e_print_log "$path"
+    aurotrone_e2e_print_log "$path"
   done
 }

@@ -1,12 +1,12 @@
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getGatewayNativeApprovalRuntime } from "../../infra/approval-gateway-runtime-context.js";
 import { hasActiveNativeApprovalRoute } from "../../infra/approval-native-route-coordinator.js";
 import { getChannelPlugin, normalizeChannelId } from "./registry.js";
 
 export async function shouldSuppressLocalExecApprovalPromptAsync(params: {
   channel?: string | null;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   payload: ReplyPayload;
 }): Promise<boolean> {

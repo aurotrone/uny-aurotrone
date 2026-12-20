@@ -1,19 +1,19 @@
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/core";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/core";
 import type {
   PluginStateKeyedStore,
   PluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type {
   createPluginStateKeyedStore,
   createPluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-store-runtime";
-import type { SessionBindingService } from "o/plugin-sdk/session-binding-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-store-runtime";
+import type { SessionBindingService } from "aurotrone/plugin-sdk/session-binding-runtime";
 import type {
   AccountScopedConversationBindingManager,
   AccountScopedConversationBindingRecord,
   SessionBindingAdapter,
   SessionBindingRecord,
-} from "o/plugin-sdk/thread-bindings-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-runtime";
 import { expectTypeOf } from "vitest";
 
 type Value = { count: number };

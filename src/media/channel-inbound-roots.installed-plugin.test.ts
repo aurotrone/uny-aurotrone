@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
@@ -14,7 +14,7 @@ import {
 } from "./channel-inbound-roots.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const enabledCfg: OConfig = { channels: { imessage: { enabled: true } } };
+const enabledCfg: AurotroneConfig = { channels: { imessage: { enabled: true } } };
 const ctx: MsgContext = { Provider: "imessage", AccountId: "work" };
 let pluginDir: string;
 let bundledPluginsDir: string;
@@ -47,7 +47,7 @@ function installSnapshot(cfg = enabledCfg, trustedOfficialInstall = true) {
   setCurrentPluginMetadataSnapshot(snapshot, { config: cfg });
 }
 
-function resolveRoots(cfg: OConfig) {
+function resolveRoots(cfg: AurotroneConfig) {
   return {
     remote: resolveChannelRemoteInboundAttachmentRoots({ cfg, ctx }),
     local: resolveChannelInboundAttachmentRootsForChannel({
@@ -59,8 +59,8 @@ function resolveRoots(cfg: OConfig) {
 }
 
 beforeEach(() => {
-  pluginDir = writePlugin(tempDirs.make("o-media-installed-"), "/installed");
-  bundledPluginsDir = tempDirs.make("o-media-bundled-");
+  pluginDir = writePlugin(tempDirs.make("aurotrone-media-installed-"), "/installed");
+  bundledPluginsDir = tempDirs.make("aurotrone-media-bundled-");
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
   vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
   vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
@@ -85,13 +85,13 @@ describe("channel media contract resolution for installed plugins", () => {
       local: ["/installed/local"],
     });
     clearPluginMetadataLifecycleCaches();
-    const deniedCfg: OConfig = { ...enabledCfg, plugins: { deny: ["imessage"] } };
+    const deniedCfg: AurotroneConfig = { ...enabledCfg, plugins: { deny: ["imessage"] } };
     installSnapshot(deniedCfg);
     expect(resolveRoots(deniedCfg)).toEqual({ remote: undefined, local: undefined });
   });
 
   it("revokes attachment-root authority when plugins are globally disabled", () => {
-    const cfg: OConfig = { ...enabledCfg, plugins: { enabled: false } };
+    const cfg: AurotroneConfig = { ...enabledCfg, plugins: { enabled: false } };
     installSnapshot(cfg);
     expect(resolveRoots(cfg)).toEqual({ remote: undefined, local: undefined });
   });

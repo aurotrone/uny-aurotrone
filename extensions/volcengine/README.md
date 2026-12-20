@@ -10,4 +10,4 @@ aurotrone plugins install @aurotrone/volcengine-provider
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/volcengine> for model and speech setup.
+See <https://docs.aurotrone.ai/providers/volcengine> for model and speech setup.

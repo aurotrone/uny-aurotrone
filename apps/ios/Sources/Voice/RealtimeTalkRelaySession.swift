@@ -1,6 +1,6 @@
 import AVFAudio
 import Foundation
-import OKit
+import AurotroneKit
 
 private func makeRealtimeAudioTapBlock(
     inputSampleRate: Double,

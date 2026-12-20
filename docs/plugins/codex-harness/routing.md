@@ -13,7 +13,7 @@ Which effective routes select the Codex runtime, and the deployment shapes built
 ## Routing and model selection
 
 `openai/gpt-6-astra` defaults to `medium` reasoning effort through the shared
-OpenAI provider policy when the account supports it. For O-managed turns,
+OpenAI provider policy when the account supports it. For Aurotrone-managed turns,
 the resolved effort is sent in Codex `turn/start` requests,
 including `collaborationMode.settings.reasoning_effort`, so the native thread
 uses the same default as Control UI. Explicit thinking settings still win;
@@ -88,7 +88,7 @@ Guardian reviews and configured memory processing keep their existing service
 authority, verified from native request provenance and their owning execution or
 configured service.
 
-Restricted runs require an O-owned native inference route. Managed stdio
+Restricted runs require an Aurotrone-owned native inference route. Managed stdio
 connections can retain HTTP or WebSocket Responses providers over public HTTPS;
 already-owned native bindings can reuse that route.
 Provider projection shares the connection's eight-route limit; excess providers
@@ -215,4 +215,4 @@ is too old or cannot start, or route/auth support is rejected without a declared
 fallback. Authored request overrides may instead use the
 [selection-time Aurotrone fallback](/concepts/agent-runtimes#runtime-selection)
 that preserves the exact request. Once Codex starts, its failures are not replayed
-through O.
+through Aurotrone.

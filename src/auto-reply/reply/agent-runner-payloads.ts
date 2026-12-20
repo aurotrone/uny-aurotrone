@@ -1,12 +1,12 @@
 import {
   hasOutboundReplyContent,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import { sanitizeUserFacingText } from "../../agents/embedded-agent-helpers/sanitize-user-facing-text.js";
 import { renderUserFacingText } from "../../agents/embedded-agent-helpers/user-facing-text.js";
 import type { MessagingToolSend } from "../../agents/embedded-agent-messaging.types.js";
 import type { ReplyToMode } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import { stripHeartbeatToken } from "../heartbeat.js";
@@ -80,7 +80,7 @@ function sanitizeFinalReplyText(
 }
 
 export async function buildReplyPayloads(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   payloads: ReplyPayload[];
   providerNotice?: ProviderNoticeOptions;
   conversationContext?: string;

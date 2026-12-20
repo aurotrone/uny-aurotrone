@@ -16,7 +16,7 @@ export const primaryScope: SessionProjectionScope = {
 
 type Metadata = Record<string, unknown>;
 function makeMessage(role: "user" | "assistant", text: string, metadata?: Metadata) {
-  return { role, content: [{ type: "text", text }], ...(metadata ? { __o: metadata } : {}) };
+  return { role, content: [{ type: "text", text }], ...(metadata ? { __aurotrone: metadata } : {}) };
 }
 
 export const user = (text: string, metadata?: Metadata) => makeMessage("user", text, metadata);

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   flushDiagnosticsTimeline,
   measureDiagnosticsTimelineSpan,
@@ -16,7 +16,7 @@ import { buildTestConfigSnapshot } from "./test-helpers.config-snapshots.js";
 const autoCleanupTempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function gatewaySecretRefSnapshot() {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     secrets: { providers: { default: { source: "env" } } },
     gateway: {
       auth: {
@@ -26,7 +26,7 @@ function gatewaySecretRefSnapshot() {
     },
   };
   return buildTestConfigSnapshot({
-    path: "/tmp/o-startup-secrets-test.json",
+    path: "/tmp/aurotrone-startup-secrets-test.json",
     exists: true,
     raw: `${JSON.stringify(config, null, 2)}\n`,
     parsed: config,
@@ -47,7 +47,7 @@ function readTimelineEvents(filePath: string): Array<Record<string, unknown>> {
 }
 
 function installDiagnosticsTimelineEnv() {
-  const root = autoCleanupTempDirs.make("o-startup-secrets-timeline-");
+  const root = autoCleanupTempDirs.make("aurotrone-startup-secrets-timeline-");
   const timelinePath = path.join(root, "timeline.jsonl");
   const env = captureEnv(["AUROTRONE_DIAGNOSTICS", "AUROTRONE_DIAGNOSTICS_TIMELINE_PATH"]);
   process.env.AUROTRONE_DIAGNOSTICS = "timeline";

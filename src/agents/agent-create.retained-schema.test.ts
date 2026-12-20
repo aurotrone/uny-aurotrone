@@ -8,12 +8,12 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { readAgentDeletionRecoveryHoldsInWorker } from "../state/agent-deletion-journal.read.js";
 import { completeDeletion } from "../state/agent-deletion-journal.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { stampAgentSchemaForTest } from "../state/o-agent-db.test-support.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { stampAgentSchemaForTest } from "../state/aurotrone-agent-db.test-support.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   createAgentTestState,
   prepareRecoveryHolds,
@@ -22,7 +22,7 @@ import { createAgent } from "./agent-create.js";
 
 function acquireOwner(state: Awaited<ReturnType<typeof createAgentTestState>>) {
   return acquireGatewayStateOwner({
-    databasePath: resolveOStateSqlitePath(state.env),
+    databasePath: resolveAurotroneStateSqlitePath(state.env),
     payload: {
       pid: process.pid,
       role: "gateway",
@@ -47,13 +47,13 @@ it("keeps current-schema held agents unavailable until explicit live restoration
   await state.writeConfig(cfg);
   const recovery = await prepareRecoveryHolds(state, "retired", [
     { agentId: "retired", path: heldPath },
-    { agentId: "retired", path: state.path("parked", "o-agent.sqlite") },
-    { agentId: "kept", path: path.join(state.agentDir("kept"), "o-agent.sqlite") },
+    { agentId: "retired", path: state.path("parked", "aurotrone-agent.sqlite") },
+    { agentId: "kept", path: path.join(state.agentDir("kept"), "aurotrone-agent.sqlite") },
   ]);
   const owner = acquireOwner(state);
   try {
     await owner.run(async () => {
-      await assertODatabasesReady({
+      await assertAurotroneDatabasesReady({
         env: state.env,
         config: cfg,
         operation: "gateway-startup",
@@ -66,7 +66,7 @@ it("keeps current-schema held agents unavailable until explicit live restoration
         "agent-database-held",
       );
       expect(() =>
-        openOAgentDatabase({ agentId: "retired", path: heldPath, env: state.env }),
+        openAurotroneAgentDatabase({ agentId: "retired", path: heldPath, env: state.env }),
       ).toThrow("held for explicit restoration");
       expect(await recovery.readBytes()).toEqual(recovery.bytes);
       await expect(
@@ -76,9 +76,9 @@ it("keeps current-schema held agents unavailable until explicit live restoration
       expect(readAgentDatabaseAdmissionRefusal("main", { env: state.env })).toBeUndefined();
       expect(recovery.readHolds()).toEqual(recovery.held.slice(1));
       expect(
-        openOAgentDatabase({ agentId: "retired", path: heldPath, env: state.env }).path,
+        openAurotroneAgentDatabase({ agentId: "retired", path: heldPath, env: state.env }).path,
       ).toBe(recovery.held[0]!.path);
-      expect(() => openOAgentDatabase({ agentId: "kept", env: state.env })).toThrow(
+      expect(() => openAurotroneAgentDatabase({ agentId: "kept", env: state.env })).toThrow(
         "held for explicit restoration",
       );
       expect(readAgentDatabaseAdmissionRefusal("kept", { env: state.env })?.code).toBe(
@@ -95,7 +95,7 @@ it.each(["recovery-hold", "retained-deletion"] as const)(
   async (kind) => {
     const state = await createAgentTestState(`restore-schema-${kind}`);
     const agentId = "retired";
-    const pathname = path.join(state.agentDir(agentId), "o-agent.sqlite");
+    const pathname = path.join(state.agentDir(agentId), "aurotrone-agent.sqlite");
     const target = { agentId, path: pathname };
     await state.writeConfig({
       agents:
@@ -120,7 +120,7 @@ it.each(["recovery-hold", "retained-deletion"] as const)(
       expect(await readAgentDeletionRecoveryHoldsInWorker()).toEqual([target]);
     }
     if (kind === "retained-deletion") {
-      runOStateWriteTransaction((database) => {
+      runAurotroneStateWriteTransaction((database) => {
         database.db.exec(
           "DELETE FROM migration_sources WHERE source_key = 'agent-deletion-journal-reconstruction'",
         );

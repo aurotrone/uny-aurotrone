@@ -13,7 +13,7 @@ import {
 } from "../../../../src/config/runtime-snapshot.js";
 import { GatewayClient } from "../../../../src/gateway/client.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
-import { closeOStateDatabaseForTest } from "../../../../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../../../src/state/aurotrone-state-db.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { writeJsonFile } from "../../../helpers/temp-repo.js";
@@ -41,7 +41,7 @@ it(
   { timeout: TEST_TIMEOUT_MS },
   async ({ signal }) => {
     const repoRoot = process.cwd();
-    const root = tempDirs.make("o-node-exec-routing-");
+    const root = tempDirs.make("aurotrone-node-exec-routing-");
     const owner = createQaGatewayChild();
     const children: CapturedChild[] = [];
     const canvasClients: GatewayClient[] = [];
@@ -69,7 +69,7 @@ it(
       const home = path.join(nodeRoot, "home");
       const state = path.join(nodeRoot, "state");
       const tmp = path.join(nodeRoot, "tmp");
-      const config = path.join(nodeRoot, "o.json");
+      const config = path.join(nodeRoot, "aurotrone.json");
       await Promise.all([home, state, tmp].map((dir) => fs.mkdir(dir, { recursive: true })));
       writeJsonFile(config, {
         gateway: { mode: "local" },
@@ -135,7 +135,7 @@ it(
         });
         const callerHome = path.join(root, "caller");
         const callerState = path.join(callerHome, "state");
-        const callerConfig = path.join(callerHome, "o.json");
+        const callerConfig = path.join(callerHome, "aurotrone.json");
         await fs.mkdir(callerState, { recursive: true });
         writeJsonFile(callerConfig, gateway.cfg);
         vi.stubEnv("HOME", callerHome);
@@ -283,7 +283,7 @@ it(
       },
       () => stopQaGatewayFixture(owner),
       () => requests.mockRestore(),
-      () => closeOStateDatabaseForTest(),
+      () => closeAurotroneStateDatabaseForTest(),
       () => clearRuntimeConfigSnapshot(),
       () => vi.unstubAllEnvs(),
     );

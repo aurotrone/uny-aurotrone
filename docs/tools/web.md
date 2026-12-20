@@ -28,7 +28,7 @@ specific URL. For JS-heavy sites or logins, use the [Web Browser](/tools/browser
     aurotrone configure --section web
     ```
     You can instead set the provider's env var (for example `BRAVE_API_KEY`), or
-    say `configure web search` to [Aurotrone](/cli/o) in `aurotrone setup` or
+    say `configure web search` to [Aurotrone](/cli/aurotrone) in `aurotrone setup` or
     **Settings → Ask Aurotrone**.
 
   </Step>
@@ -79,7 +79,7 @@ Each guide covers authentication and options.
 
 ### Provider comparison
 
-<!-- o-plugin-inventory:web-start -->
+<!-- aurotrone-plugin-inventory:web-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -107,7 +107,7 @@ Run `aurotrone infer web providers` to see providers on this host.
 | `searxng`        | [searxng](/plugins/reference/searxng)       | [Install separately](/plugins/reference/searxng#distribution)    |
 | `tavily`         | [tavily](/plugins/reference/tavily)         | [Install separately](/plugins/reference/tavily#distribution)     |
 
-<!-- o-plugin-inventory:web-end -->
+<!-- aurotrone-plugin-inventory:web-end -->
 
 ## Result shape
 

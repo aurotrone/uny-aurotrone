@@ -2,7 +2,7 @@ import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/numbe
 import {
   hasOutboundReplyContent,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import { logVerbose } from "../../globals.js";
 import { runAbortableTimeout } from "../../node-host/with-timeout.js";
 import {

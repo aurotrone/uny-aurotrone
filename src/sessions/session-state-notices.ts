@@ -45,7 +45,7 @@ function noticeKey(notice: PendingNotice): string {
 }
 
 const notices = resolveGlobalSingleton(
-  Symbol.for("o.sessionStateNotices"),
+  Symbol.for("aurotrone.sessionStateNotices"),
   () => {
     const pendingNotices = new Set<PendingNotice>();
     const debouncer = createInboundDebouncer<PendingNotice>({

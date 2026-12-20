@@ -1,16 +1,16 @@
 import Darwin
 import Foundation
-import OKit
+import AurotroneKit
 import OSLog
 
 /// Route-scoped, owner-private Unix HTTP/WS bridge. The coordinator owns start/shutdown;
 /// this owner never closes the shared tunnel and never receives or serializes W.
-actor MacNodeOIDBridge {
+actor MacNodeAurotroneIDBridge {
     /// A handler owns bounded framing, upstream upgrade and cancellation, and must
     /// finish all descriptor operations before returning. Production uses the shared
     /// transport's dedicated worker admission path, never the node/operator factory.
     typealias WorkerWebSocketHandler = @Sendable (
-        MacNodeOIDBridgeRequest, MacNodeOIDBridgeReader, MacNodeOIDBridgeIO) async throws -> Void
+        MacNodeAurotroneIDBridgeRequest, MacNodeAurotroneIDBridgeReader, MacNodeAurotroneIDBridgeIO) async throws -> Void
 
     nonisolated let socketPath: String
     /// Existing Bun transfer and worker endpoint owners already understand ws+unix.
@@ -20,11 +20,11 @@ actor MacNodeOIDBridge {
 
     private let directory: String
     private let server: LocalSocketServer
-    private let tunnel: OIDNodeTunnel
+    private let tunnel: AurotroneIDNodeTunnel
     private let workerWebSocket: WorkerWebSocketHandler
     private var stopping: Task<Void, Never>?
 
-    private init(directory: String, tunnel: OIDNodeTunnel, workerWebSocket: @escaping WorkerWebSocketHandler) {
+    private init(directory: String, tunnel: AurotroneIDNodeTunnel, workerWebSocket: @escaping WorkerWebSocketHandler) {
         self.directory = directory
         self.socketPath = directory + "/gateway.sock"
         self.server = LocalSocketServer(
@@ -37,24 +37,24 @@ actor MacNodeOIDBridge {
     /// Creates a short random 0700 directory before binding. LocalSocketServer owns
     /// socket hardening (0600), accepted clients, shutdown and inode-checked unlink.
     static func start(
-        tunnel: OIDNodeTunnel,
+        tunnel: AurotroneIDNodeTunnel,
         logicalOrigin: URL,
         workerWebSocket: WorkerWebSocketHandler? = nil,
-        onUnexpectedStop: @escaping @Sendable () -> Void) async throws -> MacNodeOIDBridge
+        onUnexpectedStop: @escaping @Sendable () -> Void) async throws -> MacNodeAurotroneIDBridge
     {
-        let session = OIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: logicalOrigin)
+        let session = AurotroneIDNodeWebSocketSession(tunnel: tunnel, logicalOrigin: logicalOrigin)
         let handler: WorkerWebSocketHandler = workerWebSocket ?? { request, reader, io in
-            try await MacNodeOIDBridgeWebSocket.serve(request: request, reader: reader, io: io) {
+            try await MacNodeAurotroneIDBridgeWebSocket.serve(request: request, reader: reader, io: io) {
                 try await session.prepareWorkerWebSocket()
             }
         }
         var template = Array("/tmp/oc-node-XXXXXX".utf8CString)
-        guard let path = mkdtemp(&template) else { throw MacNodeOIDBridgeError.unavailable }
+        guard let path = mkdtemp(&template) else { throw MacNodeAurotroneIDBridgeError.unavailable }
         let directory = String(cString: path)
-        let bridge = MacNodeOIDBridge(directory: directory, tunnel: tunnel, workerWebSocket: handler)
+        let bridge = MacNodeAurotroneIDBridge(directory: directory, tunnel: tunnel, workerWebSocket: handler)
         guard chmod(directory, 0o700) == 0 else {
             try? FileManager.default.removeItem(atPath: directory)
-            throw MacNodeOIDBridgeError.unavailable
+            throw MacNodeAurotroneIDBridgeError.unavailable
         }
         let ready = await bridge.server.start(handler: { [weak bridge] handle in
             await bridge?.serve(handle)
@@ -64,7 +64,7 @@ actor MacNodeOIDBridge {
         })
         guard ready, !Task.isCancelled else {
             await bridge.shutdown()
-            throw MacNodeOIDBridgeError.unavailable
+            throw MacNodeAurotroneIDBridgeError.unavailable
         }
         return bridge
     }
@@ -88,23 +88,23 @@ actor MacNodeOIDBridge {
         // The tunnel's stream credit owns admission and queueing for this private
         // listener; local handlers only refuse new work during route retirement.
         guard self.stopping == nil else { return }
-        guard let io = try? MacNodeOIDBridgeIO(handle: handle) else { return }
-        let reader = MacNodeOIDBridgeReader(io: io)
+        guard let io = try? MacNodeAurotroneIDBridgeIO(handle: handle) else { return }
+        let reader = MacNodeAurotroneIDBridgeReader(io: io)
         do {
             try await withTaskCancellationHandler {
                 let bytes = try await reader.through(
-                    Data([13, 10, 13, 10]), limit: MacNodeOIDBridgeRequest.maximumHeadBytes)
-                let request = try MacNodeOIDBridgeRequest.parse(bytes)
+                    Data([13, 10, 13, 10]), limit: MacNodeAurotroneIDBridgeRequest.maximumHeadBytes)
+                let request = try MacNodeAurotroneIDBridgeRequest.parse(bytes)
                 try Task.checkCancellation()
                 if request.isWebSocket {
-                    guard request.path == "/__o__/worker" else {
+                    guard request.path == "/__aurotrone__/worker" else {
                         try await io.write(Data(
                             "HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n".utf8))
                         return
                     }
                     try await self.workerWebSocket(request, reader, io)
                 } else {
-                    try await MacNodeOIDBridgeHTTP.serve(
+                    try await MacNodeAurotroneIDBridgeHTTP.serve(
                         request: request, reader: reader, io: io, tunnel: self.tunnel)
                 }
             } onCancel: { io.interrupt() }

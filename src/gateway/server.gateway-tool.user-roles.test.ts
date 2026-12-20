@@ -2,12 +2,12 @@ import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { expect, it } from "vitest";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import { createGatewayTool } from "../agents/tools/gateway-tool.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createCoreGatewayMethodDescriptors,
   createGatewayMethodRegistry,
@@ -31,8 +31,8 @@ it("looks up, assigns and clears a profile role under the original operator", as
         },
       },
     },
-  } satisfies OConfig;
-  await withOTestState(
+  } satisfies AurotroneConfig;
+  await withAurotroneTestState(
     { label: "gateway-tool-user-roles", prepareProfileCatalog: true },
     async (state) => {
       await state.writeConfig(config);

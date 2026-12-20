@@ -117,7 +117,7 @@ describe("runDaemonInstall", () => {
   it.each([true, false])(
     "attests pre-write service holds only from native refusal facts (%s)",
     async (typed) => {
-      const message = "Service is masked. Run `systemctl --user unmask o-gateway.service`.";
+      const message = "Service is masked. Run `systemctl --user unmask aurotrone-gateway.service`.";
       service.readCommand.mockRejectedValueOnce(
         typed ? new ServiceStartRefusalError({ reason: "masked", message }) : new Error(message),
       );
@@ -145,12 +145,12 @@ describe("runDaemonInstall", () => {
       definition: expected.definition,
     });
     function recoveryFixture(runtime: "node" | "bun" | "standalone" = "node") {
-      const root = tempDirs.make("o-restore-cli-");
+      const root = tempDirs.make("aurotrone-restore-cli-");
       const executable = path.join(
         root,
         runtime === "node" && process.platform === "win32" ? "node.exe" : runtime,
       );
-      const entrypoint = path.join(root, "o.mjs");
+      const entrypoint = path.join(root, "aurotrone.mjs");
       const sqliteLibrary = path.join(root, "libsqlite3.dylib");
       for (const file of [executable, entrypoint, sqliteLibrary]) {
         fs.writeFileSync(file, "", { mode: 0o755 });
@@ -413,7 +413,7 @@ describe("runDaemonInstall", () => {
     "refuses runtime repair on $failure without claiming success",
     async ({ failure, message }) => {
       const oldNode = failure === "probe" ? resolveTestNodeExecPath() : "/opt/old/bin/node";
-      loadedService({ programArguments: [oldNode, "/opt/o/dist/index.js", "gateway"] });
+      loadedService({ programArguments: [oldNode, "/opt/aurotrone/dist/index.js", "gateway"] });
       runExecMock.mockImplementation(async () => {
         if (failure === "probe") {
           throw new Error("runtime probe timed out");
@@ -433,7 +433,7 @@ describe("runDaemonInstall", () => {
         "/usr/bin/node",
         "--max-old-space-size=24576",
         "--require=/tmp/service-preload.js",
-        "/usr/local/bin/o",
+        "/usr/local/bin/aurotrone",
         "gateway",
       ],
       environment: { AUROTRONE_GATEWAY_TOKEN: "stale-service-token" },
@@ -454,14 +454,14 @@ describe("runDaemonInstall", () => {
   });
 
   it("rejects an unsupported --runtime bun before replacing the durable copy a service runs", async () => {
-    const root = tempDirs.make("o-npx-bun-");
+    const root = tempDirs.make("aurotrone-npx-bun-");
     const npxPackage = path.join(root, ".npm", "_npx", "abc", "node_modules", "aurotrone");
     fs.mkdirSync(npxPackage, { recursive: true });
     fs.writeFileSync(
       path.join(npxPackage, "package.json"),
       '{"name":"aurotrone","version":"1.2.3"}',
     );
-    fs.writeFileSync(path.join(npxPackage, "o.mjs"), "");
+    fs.writeFileSync(path.join(npxPackage, "aurotrone.mjs"), "");
     fs.mkdirSync(path.join(npxPackage, "dist"));
     fs.writeFileSync(path.join(npxPackage, "dist", "index.js"), "");
     const durablePackage = path.join(
@@ -471,13 +471,13 @@ describe("runDaemonInstall", () => {
     fs.mkdirSync(durablePackage, { recursive: true });
     const durableManifest = path.join(durablePackage, "package.json");
     fs.writeFileSync(durableManifest, '{"name":"aurotrone","version":"1.0.0"}');
-    fs.writeFileSync(path.join(durablePackage, "o.mjs"), "");
+    fs.writeFileSync(path.join(durablePackage, "aurotrone.mjs"), "");
     process.env.HOME = root;
     delete process.env.AUROTRONE_STATE_DIR;
     process.env.PATH = path.join(root, "no-bun");
     vi.spyOn(process, "argv", "get").mockReturnValue([
       process.execPath,
-      path.join(npxPackage, "o.mjs"),
+      path.join(npxPackage, "aurotrone.mjs"),
       "gateway",
       "install",
     ]);
@@ -502,7 +502,7 @@ describe("runDaemonInstall", () => {
     loadedService({
       programArguments: [
         "/usr/bin/node",
-        path.join(npxPackage, "aurotrone", "o.mjs"),
+        path.join(npxPackage, "aurotrone", "aurotrone.mjs"),
         "gateway",
         "--port",
         "18789",
@@ -542,11 +542,11 @@ describe("runDaemonInstall", () => {
 
   it("reinstalls when wrapper command matches but wrapper env is missing", async () => {
     loadedService({
-      programArguments: ["/usr/local/bin/o-doppler", "gateway", "run"],
+      programArguments: ["/usr/local/bin/aurotrone-doppler", "gateway", "run"],
       environment: {},
     });
 
-    await expectReinstall({ wrapper: "/usr/local/bin/o-doppler" });
+    await expectReinstall({ wrapper: "/usr/local/bin/aurotrone-doppler" });
     expect(actionState.warnings).toContain(
       "Gateway service AUROTRONE_WRAPPER differs from the current wrapper install plan; refreshing the install.",
     );
@@ -575,12 +575,12 @@ describe("runDaemonInstall", () => {
       .spyOn(await import("./lifecycle.js"), "tryAdoptManagedGatewayPackage")
       .mockResolvedValue(undefined);
     const { resolvePrefix } = await import("../../update/store.js");
-    const wrapper = "/usr/local/bin/o-doppler";
+    const wrapper = "/usr/local/bin/aurotrone-doppler";
     process.env.AUROTRONE_WRAPPER = wrapper;
     loadedService({
       programArguments: [
         resolveTestNodeExecPath(),
-        path.join(resolvePrefix(), "o-launcher.mjs"),
+        path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
         "gateway",
       ],
     });
@@ -646,8 +646,8 @@ describe("runDaemonInstall", () => {
   it("does not reuse stale service control env during forced reinstall", async () => {
     loadedService({
       environment: {
-        AUROTRONE_STATE_DIR: "/tmp/o-doctor-manual",
-        AUROTRONE_CONFIG_PATH: "/tmp/o-doctor-manual/aurotrone.json",
+        AUROTRONE_STATE_DIR: "/tmp/aurotrone-doctor-manual",
+        AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-doctor-manual/aurotrone.json",
         AUROTRONE_GATEWAY_TOKEN: "stale-service-token",
         PATH: "/tmp/doctor-bin:/usr/bin",
         NODE_OPTIONS: "--require /tmp/evil.js",

@@ -38,7 +38,7 @@ import { resolveLegacyInheritedAuthAgentId } from "../../agents/legacy-inherited
 import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
 import { resolveProviderDisplayName } from "../../agents/provider-display-name.js";
 import { signInNeedsApiKeyForVoice } from "../../agents/voice-sign-in-policy.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveUsageProviderId } from "../../infra/provider-usage.shared.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -47,7 +47,7 @@ import { getActivePluginRegistry } from "../../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { refreshActiveProviderAuthRuntimeSnapshot } from "../../secrets/runtime.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { listUserProfileAuthLinksAsync } from "../../state/user-model-accounts.js";
 import { createChatAbortOps } from "../chat-abort-ops.js";
 import { abortChatRunsForProvider } from "../chat-abort.js";
@@ -141,7 +141,7 @@ function projectOAuthAccountActions(
   };
 }
 
-function resolveAuthRefreshScope(cfg: OConfig): {
+function resolveAuthRefreshScope(cfg: AurotroneConfig): {
   providerIds: string[];
   profileIds?: string[];
 } {
@@ -258,7 +258,7 @@ async function readPersonalAccountStatus(options: GatewayRequestHandlerOptions, 
   const action = await prepareUserModelAccountAction(options, undefined, READ_SCOPE);
   const { profiles } = await readPersonalCatalogProfiles(
     { requesterProfileId: action.owner },
-    captureOStateReadWorkerContext(),
+    captureAurotroneStateReadWorkerContext(),
   );
   action.assertCurrent();
   let catalog: ReturnType<typeof context.modelAccountConnectService.catalog> | undefined;
@@ -492,7 +492,7 @@ export const modelsAuthStatusHandlers: GatewayRequestHandlers = {
     const now = Date.now();
     const refreshRequested = Boolean(params.refresh);
     const includeProfileIdentity = hasGatewayAdminScope(client);
-    const resolveScope = (cfg: OConfig) =>
+    const resolveScope = (cfg: AurotroneConfig) =>
       resolveModelAuthAgentScope(
         cfg,
         params.agentId === undefined || params.agentId === ""

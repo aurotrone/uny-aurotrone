@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
@@ -21,12 +21,12 @@ const workspaceContext = {
 };
 function runWorkspaceAction(
   input: Omit<Parameters<typeof runMessageAction>[0], "cfg"> & {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
   },
 ) {
   return runMessageAction({ cfg: workspaceConfig, dryRun: false, ...input });
 }
-const crossProviderRestrictedConfig: OConfig = {
+const crossProviderRestrictedConfig: AurotroneConfig = {
   ...workspaceConfig,
   tools: { message: { crossContext: { allowAcrossProviders: false } } },
 };
@@ -39,7 +39,7 @@ describe("runMessageAction context isolation", () => {
       cfg: {
         channels: { slackdm: {} },
         tools: { message: { crossContext: { allowWithinProvider: false } } },
-      } as OConfig,
+      } as AurotroneConfig,
       actionParams: { channel: "slackdm", target: "user:U123", message: "hi" },
       toolContext: {
         currentChannelId: "D123",
@@ -68,7 +68,7 @@ describe("runMessageAction context isolation", () => {
       cfg: {
         ...workspaceConfig,
         tools: { message: { crossContext: { allowWithinProvider: false } } },
-      } as OConfig,
+      } as AurotroneConfig,
       actionParams: {
         channel: "workspace",
         target: "channel:C99999999",
@@ -89,7 +89,7 @@ describe("runMessageAction context isolation", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       agentId: "sandbox",
       actionParams: { channel: "workspace", channelId: "C12345678" },
       message: 'Message action "channel-info" is disabled for this agent.',
@@ -123,7 +123,7 @@ describe("runMessageAction context isolation", () => {
           cfg: {
             channels: { threadchat: {} },
             tools: { message: { crossContext: { allowWithinProvider } } },
-          } as OConfig,
+          } as AurotroneConfig,
           action,
           actionParams: {
             channel: "threadchat",
@@ -157,7 +157,7 @@ describe("runMessageAction context isolation", () => {
         cfg: {
           channels: { threadchat: {} },
           tools: { message: { crossContext: { allowWithinProvider: false } } },
-        } as OConfig,
+        } as AurotroneConfig,
         action: "thread-create",
         actionParams: { channel: "threadchat", threadName: "topic", ...actionParams },
         toolContext: { currentChannelId: "T1", currentChannelProvider: "threadchat" },
@@ -194,7 +194,7 @@ describe("runMessageAction context isolation", () => {
         cfg: {
           channels: { telegram: { botToken: "123:abc" } },
           tools: { message: { crossContext: { allowWithinProvider } } },
-        } as OConfig,
+        } as AurotroneConfig,
         action,
         params: { channel: "telegram", name: "Deploys", threadId: 5, ...actionParams },
         toolContext: {

@@ -1,4 +1,4 @@
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
 
 export async function runBeamDoctor(
   options: { json?: boolean },

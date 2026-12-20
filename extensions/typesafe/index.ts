@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { ConfigSchema } from "./src/config.js";
 import { resolveRuntimeConfig } from "./src/credentials.js";
 import { createPreparedDecisionProvider } from "./src/decisions.js";

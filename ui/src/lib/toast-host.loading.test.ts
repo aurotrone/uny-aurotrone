@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 it("can retry a failed toast import and dismiss the recovered notice", async () => {
-  const host = document.createElement("o-toast-host");
+  const host = document.createElement("aurotrone-toast-host");
   document.body.append(host);
   const dismissed = vi.fn();
   showToast({

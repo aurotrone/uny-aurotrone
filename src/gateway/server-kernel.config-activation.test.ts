@@ -11,7 +11,7 @@ import {
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
 import * as runtimeSnapshots from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { closeKernelFixture, createKernelFixture } from "./server-kernel.fixture-test-support.js";
 import { createGatewayKernel } from "./server-kernel.js";
 
@@ -47,8 +47,8 @@ it.each(["explicit token", "auth none", "generated token", "tailscale only"] as 
           : undefined;
     let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;
     const beforePublication = new Map<
-      OConfig,
-      { runtime: OConfig | null; source: OConfig | null }
+      AurotroneConfig,
+      { runtime: AurotroneConfig | null; source: AurotroneConfig | null }
     >();
     const publish = runtimeSnapshots.setAppliedRuntimeConfigSnapshot;
     using _ = vi
@@ -98,13 +98,13 @@ it.each(["explicit token", "auth none", "generated token", "tailscale only"] as 
           telegram: { botToken: "source-bot-token" },
         },
         logging: { ...previousSourceConfig.logging, level: "debug" },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const originalSource = structuredClone(sourceConfig);
       const runtimeConfig = {
         ...sourceConfig,
         channels: { ...sourceConfig.channels, telegram: { botToken: "materialized-bot-token" } },
         logging: { ...sourceConfig.logging, consoleLevel: "error" },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const persistedBefore = await fs.readFile(state.configPath, "utf8");
       const candidate = await kernel.prepareReloadCandidate({
         runtimeConfig,

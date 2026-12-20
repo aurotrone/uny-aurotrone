@@ -6,7 +6,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, vi, type MockInstance } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { readRunExecutionGrant } from "../agents/admitted-run-context.js";
-import { createOCodingTools } from "../agents/agent-tools.js";
+import { createAurotroneCodingTools } from "../agents/agent-tools.js";
 import { createHostWorkspaceWriteTool } from "../agents/agent-tools.read.js";
 import { createExecTool } from "../agents/bash-tools.js";
 import { applyEmbeddedToolGrant } from "../agents/embedded-agent-runner/run/attempt-tool-grant.js";
@@ -123,7 +123,7 @@ export async function runTalkCallerReplay({
     const socket = await harness.openWs({ origin });
     sockets.push(socket);
     const connected = await connectReq(socket, {
-      client: { id: "o-control-ui", mode: "webchat", version: "test", platform: "test" },
+      client: { id: "aurotrone-control-ui", mode: "webchat", version: "test", platform: "test" },
       scopes,
       caps: ["exec-approvals"],
       deviceIdentityPath: identities[who].identityPath,
@@ -206,7 +206,7 @@ export async function runTalkCallerReplay({
     try {
       const tools = host.capabilities.bindToolSurface(
         applyEmbeddedToolGrant(
-          createOCodingTools({
+          createAurotroneCodingTools({
             ...execution,
             sessionPermissionPolicy: {
               root: params.workspaceDir,

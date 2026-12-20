@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { BrowserProfileConfig, OConfig } from "o/plugin-sdk/config-contracts";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { BrowserProfileConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
-import { resolveOUserDataDir } from "./chrome.js";
+import { resolveAurotroneUserDataDir } from "./chrome.js";
 import type { BrowserRouteContext, BrowserServerState } from "./server-context.js";
 import {
   enqueueProfileStart,
@@ -19,10 +19,10 @@ import { movePathToTrash } from "./trash.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const configMocks = vi.hoisted(() => ({
-  getRuntimeConfig: vi.fn<() => OConfig>(),
-  getRuntimeConfigSourceSnapshot: vi.fn<() => OConfig | null>(() => null),
-  writeConfigFile: vi.fn<(cfg: OConfig) => Promise<void>>(async (_cfg) => {}),
-  mutateConfigFile: vi.fn(async (params: { mutate: (draft: OConfig) => unknown }) => {
+  getRuntimeConfig: vi.fn<() => AurotroneConfig>(),
+  getRuntimeConfigSourceSnapshot: vi.fn<() => AurotroneConfig | null>(() => null),
+  writeConfigFile: vi.fn<(cfg: AurotroneConfig) => Promise<void>>(async (_cfg) => {}),
+  mutateConfigFile: vi.fn(async (params: { mutate: (draft: AurotroneConfig) => unknown }) => {
     const draft = structuredClone(configMocks.getRuntimeConfig());
     const result = await params.mutate(draft);
     await configMocks.writeConfigFile(draft);
@@ -32,20 +32,20 @@ const configMocks = vi.hoisted(() => ({
 const writeConfigFile = configMocks.writeConfigFile;
 const lifecycleMocks = vi.hoisted(() => ({
   closeChromeMcpSession: vi.fn(async () => false),
-  stopOChrome: vi.fn(async () => {}),
-  stopOwnedOChrome: vi.fn<typeof import("./chrome.js").stopOwnedOChrome>(),
+  stopAurotroneChrome: vi.fn(async () => {}),
+  stopOwnedAurotroneChrome: vi.fn<typeof import("./chrome.js").stopOwnedAurotroneChrome>(),
 }));
 
-vi.mock("o/plugin-sdk/config-mutation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/config-mutation")>()),
-  replaceConfigFile: vi.fn(async ({ nextConfig }: { nextConfig: OConfig }) => {
+vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/config-mutation")>()),
+  replaceConfigFile: vi.fn(async ({ nextConfig }: { nextConfig: AurotroneConfig }) => {
     await configMocks.writeConfigFile(nextConfig);
   }),
   mutateConfigFile: configMocks.mutateConfigFile,
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: configMocks.getRuntimeConfig,
   getRuntimeConfigSourceSnapshot: configMocks.getRuntimeConfigSourceSnapshot,
 }));
@@ -64,9 +64,9 @@ vi.mock("./pw-ai-module.js", () => ({
 }));
 
 vi.mock("./chrome.js", () => ({
-  resolveOUserDataDir: vi.fn(() => "/tmp/o-test/o/user-data"),
-  stopOChrome: lifecycleMocks.stopOChrome,
-  stopOwnedOChrome: lifecycleMocks.stopOwnedOChrome,
+  resolveAurotroneUserDataDir: vi.fn(() => "/tmp/aurotrone-test/aurotrone/user-data"),
+  stopAurotroneChrome: lifecycleMocks.stopAurotroneChrome,
+  stopOwnedAurotroneChrome: lifecycleMocks.stopOwnedAurotroneChrome,
 }));
 
 const [
@@ -116,7 +116,7 @@ const WORK_PROFILE = { cdpPort: 18801, color: "#0066CC" };
 function profileConfig(
   profiles: Record<string, BrowserProfileConfig>,
   defaultProfile = "aurotrone",
-): OConfig {
+): AurotroneConfig {
   return { browser: { defaultProfile, profiles: { aurotrone: AUROTRONE_PROFILE, ...profiles } } };
 }
 
@@ -150,7 +150,7 @@ async function pendingStart(
 function localUserDataDir(prefix: string, createUserData = true) {
   const userDataDir = path.join(tempDirs.make(prefix), "work", "user-data");
   fs.mkdirSync(createUserData ? userDataDir : path.dirname(userDataDir), { recursive: true });
-  vi.mocked(resolveOUserDataDir).mockReturnValue(userDataDir);
+  vi.mocked(resolveAurotroneUserDataDir).mockReturnValue(userDataDir);
   return userDataDir;
 }
 
@@ -169,7 +169,7 @@ describe("BrowserProfilesService", () => {
   beforeEach(() => {
     getChromeMcpModule.clear();
     vi.resetAllMocks();
-    lifecycleMocks.stopOwnedOChrome.mockResolvedValue({ status: "not-running" });
+    lifecycleMocks.stopOwnedAurotroneChrome.mockResolvedValue({ status: "not-running" });
     vi.mocked(getRuntimeConfig).mockReturnValue({ browser: { profiles: {} } });
   });
 
@@ -294,7 +294,7 @@ describe("BrowserProfilesService", () => {
     );
     await expect(service.deleteProfile("chrome-live")).resolves.toMatchObject({ deleted: false });
     expect(ctx.forProfile).not.toHaveBeenCalled();
-    expect(resolveOUserDataDir).not.toHaveBeenCalled();
+    expect(resolveAurotroneUserDataDir).not.toHaveBeenCalled();
     expect(movePathToTrash).not.toHaveBeenCalled();
   });
 
@@ -316,7 +316,7 @@ describe("BrowserProfilesService", () => {
 
   it("preserves profile config and data when a live browser cannot be safely stopped", async () => {
     const { service, state } = createDeletionFixture();
-    lifecycleMocks.stopOwnedOChrome.mockResolvedValueOnce({
+    lifecycleMocks.stopOwnedAurotroneChrome.mockResolvedValueOnce({
       status: "unverified",
       reason: "managed process identity changed",
     });
@@ -332,7 +332,7 @@ describe("BrowserProfilesService", () => {
 
   it("keeps local data and reports deleted=false when Trash rejects", async () => {
     const { service, state } = createDeletionFixture();
-    const userDataDir = localUserDataDir("o-trash-failure-", false);
+    const userDataDir = localUserDataDir("aurotrone-trash-failure-", false);
     vi.mocked(movePathToTrash).mockRejectedValueOnce(new Error("Trash unavailable"));
 
     await expect(service.deleteProfile("work")).resolves.toMatchObject({ deleted: false });
@@ -344,7 +344,7 @@ describe("BrowserProfilesService", () => {
   it("cleans a pending managed start before persisting deletion", async () => {
     const { service, state } = createDeletionFixture();
     const runtime = profileRuntime(state);
-    const userDataDir = localUserDataDir("o-delete-race-");
+    const userDataDir = localUserDataDir("aurotrone-delete-race-");
     const launch = Promise.withResolvers<void>();
     const running = {
       pid: 42,
@@ -359,7 +359,7 @@ describe("BrowserProfilesService", () => {
       runtime.running = running;
     });
     const order: string[] = [];
-    lifecycleMocks.stopOChrome.mockImplementationOnce(async () => {
+    lifecycleMocks.stopAurotroneChrome.mockImplementationOnce(async () => {
       order.push("stop");
     });
     configMocks.writeConfigFile.mockImplementationOnce(async () => {

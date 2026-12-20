@@ -19,19 +19,19 @@ Any HTTPS reverse proxy or tunnel works. A named Cloudflare Tunnel provides a st
 
 ```yaml
 # ~/.cloudflared/config.yml
-tunnel: o-discord
+tunnel: aurotrone-discord
 credentials-file: /home/you/.cloudflared/TUNNEL-ID.json
 ingress:
-  - hostname: o.example.com
+  - hostname: aurotrone.example.com
     service: http://127.0.0.1:18789
   - service: http_status:404
 ```
 
 ```bash
 cloudflared tunnel login
-cloudflared tunnel create o-discord
-cloudflared tunnel route dns o-discord o.example.com
-cloudflared tunnel run o-discord
+cloudflared tunnel create aurotrone-discord
+cloudflared tunnel route dns aurotrone-discord aurotrone.example.com
+cloudflared tunnel run aurotrone-discord
 ```
 
 Keep normal gateway authentication enabled. Only the Activity prefix is public, and the plugin validates OAuth, Activity instance membership, channel binding, sessions, and one-time document capabilities itself.
@@ -40,14 +40,14 @@ Keep normal gateway authentication enabled. Only the Activity prefix is public, 
 
 <Steps>
   <Step title="Expose the gateway over HTTPS">
-    Start your tunnel or reverse proxy and verify that `https://o.example.com/discord/activity/` reaches the gateway after Activities configuration is added. Replace the example hostname with your own.
+    Start your tunnel or reverse proxy and verify that `https://aurotrone.example.com/discord/activity/` reaches the gateway after Activities configuration is added. Replace the example hostname with your own.
   </Step>
 
   <Step title="Enable Activities in Discord">
     Open the existing bot application in the [Discord Developer Portal](https://discord.com/developers/applications). Open **Activities**, enable Activities, and create a URL mapping:
 
     - prefix: `ROOT` (`/`)
-    - target: `o.example.com/discord/activity`
+    - target: `aurotrone.example.com/discord/activity`
 
     The target is the public hostname plus `/discord/activity`, without a trailing slash.
 

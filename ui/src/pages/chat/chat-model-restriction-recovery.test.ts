@@ -206,7 +206,7 @@ const selectionChanges = {
 
 async function dialog() {
   await waitForConfirmDialogActions();
-  const modal = document.querySelector("o-modal-dialog");
+  const modal = document.querySelector("aurotrone-modal-dialog");
   if (!modal) {
     throw new Error("Expected native runtime confirmation");
   }
@@ -286,7 +286,7 @@ it.each([
   async ({ sessionKey, rememberedAgentId }) => {
     const { host, select } = fixture({ remembered: true, sessionKey, rememberedAgentId });
     await expect(select()).resolves.toBe(true);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     const patches = requestCalls(host.request, "sessions.patch");
     expect(patches[1]?.[1]).toMatchObject({
       key: sessionKey,
@@ -312,7 +312,7 @@ it.each([
   async (reason, text) => {
     const { host, selection, modal } = await selecting({ details: { reason } });
     expect(modal.textContent).toContain(text);
-    expect(modal.textContent).toContain("O-managed tools keep their own policy checks.");
+    expect(modal.textContent).toContain("Aurotrone-managed tools keep their own policy checks.");
     click(modal, "Cancel");
     await expect(selection).resolves.toBe(false);
     expect(host.chatError).toBe(
@@ -331,7 +331,7 @@ it("explains remote execution configuration without offering native permission r
   expect(host.chatError).toContain(
     "This session is configured to run commands on a remote device. OpenCode runs only on the computer running the Gateway.",
   );
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expectRequestCounts(host.request, { "sessions.patch": 1, "config.get": 0, "chat.send": 0 });
 });
 
@@ -362,7 +362,7 @@ it.each([
 ])("does not offer a bypass for $name", async (options) => {
   const { host, select } = fixture(options);
   await expect(select()).resolves.toBe(false);
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(host.chatError).toContain("Choose another model");
   expect(requestCalls(host.request, "sessions.patch")).toHaveLength(1);
 });
@@ -381,7 +381,7 @@ it.each([
   const { host, selection, modal } = await selecting();
   await selectionChanges[change](host);
   if (change === "newer-selection" || change === "retired") {
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   } else {
     click(modal, change === "cancel" ? "Cancel" : "Continue for this session");
   }
@@ -424,7 +424,7 @@ it("does not open a late refusal on a replacement connection", async () => {
   host.connectionEpoch = (host.connectionEpoch ?? 0) + 1;
   response.reject(restrictionError(restrictionDetails));
   await expect(selection).resolves.toBe(false);
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(host.chatError ?? null).toBeNull();
   expect(requestCalls(host.request, "sessions.patch")).toHaveLength(1);
 });
@@ -459,7 +459,7 @@ it.each(["repeated refusal", "newer draft", "unbound session"] as const)(
     const patches = requestCalls(host.request, "sessions.patch");
     expect(patches).toHaveLength(1);
     if (scenario === "repeated refusal") {
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
       expect(host.chatMessage).toBe("Keep this draft; never replay it");
     } else {
       expect(sends[1]?.[1]).toMatchObject({ message: "Keep this draft; never replay it" });
@@ -507,6 +507,6 @@ it("does not adopt an unrelated incarnation after a first-send refusal", async (
     materializedSessionId: "unrelated-incarnation",
   });
   await handleSendChat(host);
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expectRequestCounts(host.request, { "chat.send": 1, "sessions.patch": 0 });
 });

@@ -35,7 +35,7 @@ import {
 import { GATEWAY_SERVER_CAPS } from "../../packages/gateway-protocol/src/server-capabilities.js";
 import { isRetryableGatewayStartupUnavailableError } from "../../packages/gateway-protocol/src/startup-unavailable.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { assertExplicitGatewayAuthModeWhenBothConfigured } from "../gateway/auth-mode-policy.js";
 import { buildGatewayConnectionDetails } from "../gateway/call.js";
 import {
@@ -168,7 +168,7 @@ export class GatewayChatClient implements TuiBackend {
       tlsFingerprint: connection.tlsFingerprint,
       preauthHandshakeTimeoutMs: connection.preauthHandshakeTimeoutMs,
       clientName: GATEWAY_CLIENT_NAMES.TUI,
-      clientDisplayName: "o-tui",
+      clientDisplayName: "aurotrone-tui",
       clientVersion: VERSION,
       mode: GATEWAY_CLIENT_MODES.UI,
       scopes: connection.scopes ?? resolveTuiOperatorScopes(),
@@ -227,7 +227,7 @@ export class GatewayChatClient implements TuiBackend {
   }
 
   static async connectBound(
-    opts: TuiBoundGateway & { config: OConfig },
+    opts: TuiBoundGateway & { config: AurotroneConfig },
   ): Promise<GatewayChatClient> {
     return new GatewayChatClient(await resolveBoundGatewayConnection(opts));
   }
@@ -325,7 +325,7 @@ export class GatewayChatClient implements TuiBackend {
 
   async startFirstRunWelcome(sessionKey: string) {
     return this.requests.write({ sessionKey }, (request) =>
-      request<{ started: boolean }>("o.setup.welcome.start", { sessionKey }),
+      request<{ started: boolean }>("aurotrone.setup.welcome.start", { sessionKey }),
     );
   }
 
@@ -629,7 +629,7 @@ export class GatewayChatClient implements TuiBackend {
 }
 
 function resolveTuiEdgeAuthHeaders(
-  config: OConfig,
+  config: AurotroneConfig,
   targetUrl: string,
   env: NodeJS.ProcessEnv,
 ) {
@@ -642,7 +642,7 @@ function resolveTuiEdgeAuthHeaders(
 }
 
 async function resolveBoundGatewayConnection(
-  opts: TuiBoundGateway & { config: OConfig },
+  opts: TuiBoundGateway & { config: AurotroneConfig },
 ): Promise<ResolvedGatewayConnection> {
   const url = buildGatewayConnectionDetails({
     config: opts.config,

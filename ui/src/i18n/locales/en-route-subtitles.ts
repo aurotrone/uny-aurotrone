@@ -38,7 +38,7 @@ const enRouteSubtitles = {
     appearance: "Theme and UI settings.",
     lobsterdex: "Every lobster palette that has visited this browser.",
     automation: "Commands, hooks, bindings, and automations.",
-    mcp: "Connect and manage MCP servers that provide tools to O.",
+    mcp: "Connect and manage MCP servers that provide tools to Aurotrone.",
     memory: "Choose how Aurotrone stores, searches, and maintains agent memory.",
     search: "Choose how agents search the web and check provider health.",
     talk: "Voice conversations",

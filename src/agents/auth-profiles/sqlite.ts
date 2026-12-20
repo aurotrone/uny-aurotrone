@@ -12,27 +12,27 @@ import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
 import { openSqliteReadOnlyDatabase } from "../../infra/sqlite-snapshot-source.js";
 import type { DatabaseFileIdentity } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
-import { openAgentEngineStore } from "../../state/o-agent-db-engine.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { agentDatabaseLifecycle } from "../../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { openAgentEngineStore } from "../../state/aurotrone-agent-db-engine.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { agentDatabaseLifecycle } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
   assertExistingAgentSchemaOwner,
   readExistingAgentSchemaMeta,
-} from "../../state/o-agent-db-schema-helpers.js";
+} from "../../state/aurotrone-agent-db-schema-helpers.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { AurotroneStateDatabaseCache } from "../../state/o-state-db-cache.js";
-import { readTrackedStateDatabaseIdentity } from "../../state/o-state-db-handle.js";
-import { withExistingOStateDatabaseReadOnly } from "../../state/o-state-db-readonly.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { openAuroStateDatabaseCache } from "../../state/aurotrone-state-db-cache.js";
+import { readTrackedStateDatabaseIdentity } from "../../state/aurotrone-state-db-handle.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveUserPath } from "../../utils.js";
 import {
   resolveRegisteredAgentIdForDir,
@@ -82,13 +82,13 @@ import type {
 
 export { closeAuthProfileReadPool };
 
-export type AuthProfileDatabase = OAgentDatabase | OStateDatabase;
+export type AuthProfileDatabase = AurotroneAgentDatabase | AurotroneStateDatabase;
 
 function readNativeAuthProfileIdentity(database: AuthProfileDatabase) {
   if (!("agentId" in database)) {
     return readTrackedStateDatabaseIdentity(database.db);
   }
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   return {
     key: `file:${identity.identity}`,
     canonicalPath: identity.canonicalPath,
@@ -171,7 +171,7 @@ function resolveAuthProfileDatabaseOptions(
 
 export function resolveAuthProfileDatabasePath(agentDir: string): string {
   return agentDir
-    ? path.join(resolveUserPath(agentDir), "o-agent.sqlite")
+    ? path.join(resolveUserPath(agentDir), "aurotrone-agent.sqlite")
     : resolveSharedAuthStorePath();
 }
 
@@ -215,7 +215,7 @@ function resolveAuthProfileDatabaseKind(
 export function assertAuthProfileStoreAgentOwner(agentDir: string, agentId: string): void {
   const pathname = resolveAuthProfileDatabasePath(agentDir);
   if (getDatabaseEngineInput("agent")) {
-    const opened = openOAgentDatabaseReadOnly({ agentId, path: pathname });
+    const opened = openAurotroneAgentDatabaseReadOnly({ agentId, path: pathname });
     if (opened.found) {
       opened.database.close();
     }
@@ -273,7 +273,7 @@ function readAuthProfileDatabaseReadOnly<T>(
   if (databaseTarget.kind === "shared-state") {
     try {
       return (
-        withExistingOStateDatabaseReadOnly(({ db }) => reader.read(db, "shared-state"), {
+        withExistingAurotroneStateDatabaseReadOnly(({ db }) => reader.read(db, "shared-state"), {
           path: databaseTarget.path,
           ...(databaseTarget.env ? { env: databaseTarget.env } : {}),
         }) ?? reader.unavailable({ status: "missing", reason: "database" })
@@ -328,7 +328,7 @@ export function readAuthProfileStateJsonTextReadOnly(
   target: Pick<AuthProfileDatabaseTarget, "kind" | "path"> & { env?: NodeJS.ProcessEnv },
 ): string | undefined {
   if (target.kind === "shared-state") {
-    return withExistingOStateDatabaseReadOnly(
+    return withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) => readAuthProfileJsonCellText(db, "state", "shared-state"),
       { path: target.path, ...(target.env ? { env: target.env } : {}) },
     );
@@ -617,12 +617,12 @@ function getCachedAuthProfileWriteConnection(
   ) {
     const ownership = getPreparedSharedAuthStoreOwnership(env);
     if (!ownership || ownership.location === "state-db") {
-      return AurotroneStateDatabaseCache.peekOStateDatabaseConnection(
-        resolveOStateSqlitePath(env),
+      return openAuroStateDatabaseCache.peekAurotroneStateDatabaseConnection(
+        resolveAurotroneStateSqlitePath(env),
       );
     }
     return agentDatabaseLifecycle.databases.get(
-      path.resolve(resolveSharedMainAuthAgentDir(env), "o-agent.sqlite"),
+      path.resolve(resolveSharedMainAuthAgentDir(env), "aurotrone-agent.sqlite"),
     )?.db;
   }
   return agentDatabaseLifecycle.databases.get(
@@ -639,7 +639,7 @@ export function runAuthProfileWriteTransaction<T>(
   const env = existing?.env ?? prepareAuthProfileWriteEnvironment(options);
   const cachedDatabase = getCachedAuthProfileWriteConnection(agentDir, options, env);
   return withAuthProfileCredentialOwner(
-    resolveOStateSqlitePath(env),
+    resolveAurotroneStateSqlitePath(env),
     (retain) => {
       const { databaseTarget, sharedOwner } = existing
         ? { databaseTarget: existing, sharedOwner: prepareAuthProfileSharedOwner(env) }
@@ -662,7 +662,7 @@ export function runAuthProfileWriteTransaction<T>(
         }
       };
       if (databaseTarget.kind === "agent") {
-        return runOAgentWriteTransaction(run, databaseTarget, {
+        return runAurotroneAgentWriteTransaction(run, databaseTarget, {
           operationLabel: "auth-profiles.write",
           ...(existing
             ? {
@@ -675,8 +675,8 @@ export function runAuthProfileWriteTransaction<T>(
             : {}),
         });
       }
-      const database = openOStateDatabase({ env, path: databaseTarget.path });
-      return runOStateWriteTransaction(run, { env, database });
+      const database = openAurotroneStateDatabase({ env, path: databaseTarget.path });
+      return runAurotroneStateWriteTransaction(run, { env, database });
     },
     cachedDatabase,
   );

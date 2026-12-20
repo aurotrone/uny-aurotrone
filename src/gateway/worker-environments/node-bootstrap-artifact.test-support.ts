@@ -133,7 +133,7 @@ export function useNodeBootstrapArtifactFixtures() {
       version,
       type: "module",
       files: [
-        "o.mjs",
+        "aurotrone.mjs",
         "node-version.mjs",
         "node-sqlite.mjs",
         "node-runtime-update.mjs",
@@ -163,7 +163,7 @@ export function useNodeBootstrapArtifactFixtures() {
     };
     await write(packageRoot, "package.json", sourcePackage);
     await fs.writeFile(
-      path.join(packageRoot, "o.mjs"),
+      path.join(packageRoot, "aurotrone.mjs"),
       'import "./cli-invocation.mjs"; import "./dist/entry.js";',
       { mode: 0o755 },
     );
@@ -195,7 +195,7 @@ export function useNodeBootstrapArtifactFixtures() {
       "dist/worker-artifacts/fixture.tgz": "separate-worker-archive",
       "dist/build-info.json": { version, buildId },
       "dist/extensions/remote-runtime/package.json": pluginPackage,
-      "dist/extensions/remote-runtime/o.plugin.json": { id: "remote-runtime" },
+      "dist/extensions/remote-runtime/aurotrone.plugin.json": { id: "remote-runtime" },
       "dist/extensions/remote-runtime/index.js": 'export { answer } from "../../shared.js";',
       "dist/extensions/remote-runtime/node_modules/native-runtime/vendor/host-native":
         "do-not-transfer-native",
@@ -247,7 +247,7 @@ export function useNodeBootstrapArtifactFixtures() {
           ...pluginPackage,
           aurotrone: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
         },
-        "o.plugin.json": { id: "remote-runtime" },
+        "aurotrone.plugin.json": { id: "remote-runtime" },
         "dist/index.js": 'export const answer = "cloud-ready";',
         ".env": "FAKE_PRIVATE_VALUE=do-not-transfer",
         "node_modules/native-runtime/vendor/host-native": "do-not-transfer-native",

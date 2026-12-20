@@ -4,15 +4,15 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createConfigIO, resetConfigRuntimeState } from "../../../config/io.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../../../config/legacy.default-agent-owner.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { makeCronJob } from "../../../cron/delivery.test-helpers.js";
 import { cronStoreKey } from "../../../cron/store/key.js";
 import { replaceCronRows } from "../../../cron/store/row-codec.js";
 import { writeConfigMachineState } from "../../../state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../../state/aurotrone-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../../../test-utils/config-roster.js";
 
 const roots: string[] = [];
@@ -32,7 +32,7 @@ async function setupConfig(
   envOverrides: NodeJS.ProcessEnv = {},
   files: Record<string, string> = {},
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-default-roles-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-default-roles-"));
   roots.push(root);
   const configPath = path.join(root, "aurotrone.json");
   const env: NodeJS.ProcessEnv = { HOME: root, AUROTRONE_TEST_FAST: "1", ...envOverrides };
@@ -45,7 +45,7 @@ async function setupConfig(
 }
 
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   resetConfigRuntimeState();
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
 });
@@ -85,7 +85,7 @@ describe("default role materialization authored writes", () => {
       explicitSetValueSource: doctorCandidate,
     });
 
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf-8")) as OConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf-8")) as AurotroneConfig;
     expect(persisted.agents?.defaults?.model).toBe("${DEFAULT_MODEL}");
     expect(persisted.agents?.entries?.ops?.workspace).toBe("/srv/ops");
     expect(persisted.agents?.ownership).toBe("explicit");
@@ -144,7 +144,7 @@ describe("default role materialization authored writes", () => {
       { baseSnapshot: snapshot, allowedAgentRosterRemovals: ["ops"] },
     );
 
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
     expect(persisted.agents?.entries?.research?.workspace).toBe("/srv/fleet/research");
   });
 
@@ -176,7 +176,7 @@ describe("default role materialization authored writes", () => {
     env.AUROTRONE_STATE_DIR = root;
     writeConfigMachineState("cron.store", storePath, { env });
     const storeKey = cronStoreKey(storePath);
-    const database = openOStateDatabase({ env }).db;
+    const database = openAurotroneStateDatabase({ env }).db;
     replaceCronRows(database, storeKey, {
       version: 1,
       jobs: [makeCronJob({ id: "ownerless" }), makeCronJob({ id: "owned", agentId: "research" })],
@@ -188,7 +188,7 @@ describe("default role materialization authored writes", () => {
     });
     const beforeConfig = await fs.readFile(configPath, "utf8");
     const readRows = () =>
-      openOStateDatabase({ env })
+      openAurotroneStateDatabase({ env })
         .db.prepare(
           "SELECT * FROM cron_jobs WHERE store_key IN (?, ?) ORDER BY store_key, sort_order, job_id",
         )
@@ -258,7 +258,7 @@ describe("default role materialization authored writes", () => {
       { baseSnapshot: canonical, explicitSetPaths: [["gateway", "port"]] },
     );
 
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
     expect(persisted.gateway?.port).toBe(19001);
     expect(persisted.agents?.ownership).toBe("explicit");
     expect(persisted.agents?.entries?.research).not.toHaveProperty("default");

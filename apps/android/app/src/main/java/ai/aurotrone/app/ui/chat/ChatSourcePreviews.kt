@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatRecordedSource
-import ai.o.app.takeUtf16Safe
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatRecordedSource
+import ai.aurotrone.app.takeUtf16Safe
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.commonmark.node.Code

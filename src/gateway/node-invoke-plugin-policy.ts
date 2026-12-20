@@ -10,9 +10,9 @@ import type { PluginRegistry } from "../plugins/registry-types.js";
 import { getActivePluginGatewayNodePolicyRegistry } from "../plugins/runtime-state.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import type {
-  OPluginNodeInvokePolicyContext,
-  OPluginNodeInvokePolicyResult,
-  OPluginNodeInvokeTransportResult,
+  AurotronePluginNodeInvokePolicyContext,
+  AurotronePluginNodeInvokePolicyResult,
+  AurotronePluginNodeInvokeTransportResult,
 } from "../plugins/types.js";
 import type { AgentRuntimeIdentity } from "./agent-runtime-identity-token.js";
 import { ApprovalObserverClosedError } from "./exec-approval-lifecycle.js";
@@ -53,8 +53,8 @@ function findDangerousPluginNodeCommand(registry: PluginRegistry | null, command
 }
 
 function validateRiskClassification(
-  value: NonNullable<OPluginNodeInvokePolicyContext["risk"]>,
-): NonNullable<OPluginNodeInvokePolicyContext["risk"]> | null {
+  value: NonNullable<AurotronePluginNodeInvokePolicyContext["risk"]>,
+): NonNullable<AurotronePluginNodeInvokePolicyContext["risk"]> | null {
   const family = normalizeOptionalString(value?.family);
   if (
     (value?.level !== "ordinary" && value?.level !== "high") ||
@@ -112,7 +112,7 @@ export async function applyPluginNodeInvokePolicy(params: {
   isApprovalAuthorityActive?: () => boolean;
   privateTransport?: PluginNodeInvokePrivateTransport;
   agentRuntimeIdentity?: AgentRuntimeIdentity;
-}): Promise<OPluginNodeInvokePolicyResult | null> {
+}): Promise<AurotronePluginNodeInvokePolicyResult | null> {
   const registry = getActivePluginGatewayNodePolicyRegistry();
   const callerIdentity =
     params.agentRuntimeIdentity ?? params.client?.internal?.agentRuntimeIdentity;
@@ -183,7 +183,7 @@ export async function applyPluginNodeInvokePolicy(params: {
     return null;
   }
 
-  let risk: OPluginNodeInvokePolicyContext["risk"];
+  let risk: AurotronePluginNodeInvokePolicyContext["risk"];
   if (entry.policy.classifyRisk) {
     try {
       risk =
@@ -224,13 +224,13 @@ export async function applyPluginNodeInvokePolicy(params: {
         pluginRecord.enabled &&
         pluginRecord.status === "loaded"));
   const dispatchNode = async (
-    override: Parameters<OPluginNodeInvokePolicyContext["invokeNode"]>[0] = {},
+    override: Parameters<AurotronePluginNodeInvokePolicyContext["invokeNode"]>[0] = {},
     sessionAuthority?: { assertCurrent: () => void; signal: AbortSignal },
-  ): Promise<OPluginNodeInvokeTransportResult> => {
+  ): Promise<AurotronePluginNodeInvokeTransportResult> => {
     const deny = (
       reasonCode: string,
-      error: Omit<Extract<OPluginNodeInvokeTransportResult, { ok: false }>, "ok">,
-    ): OPluginNodeInvokeTransportResult => {
+      error: Omit<Extract<AurotronePluginNodeInvokeTransportResult, { ok: false }>, "ok">,
+    ): AurotronePluginNodeInvokeTransportResult => {
       nodeGateDecisionRecorded = true;
       recordNodeDecision({
         pluginId: entry.pluginId,
@@ -460,7 +460,7 @@ export async function applyPluginNodeInvokePolicy(params: {
       : undefined;
   const invokeOwned = (
     source: "human-approved" | "session-full",
-    override: NonNullable<Parameters<OPluginNodeInvokePolicyContext["invokeNode"]>[0]>,
+    override: NonNullable<Parameters<AurotronePluginNodeInvokePolicyContext["invokeNode"]>[0]>,
     createParams?: () => unknown,
   ) =>
     ownedInvocation && override.workspace
@@ -483,7 +483,7 @@ export async function applyPluginNodeInvokePolicy(params: {
           },
         )
       : undefined;
-  const invokeNode: OPluginNodeInvokePolicyContext["invokeNode"] = async (override = {}) => {
+  const invokeNode: AurotronePluginNodeInvokePolicyContext["invokeNode"] = async (override = {}) => {
     if (!ownedInvocation || !override.workspace) {
       return await dispatchNode(override);
     }
@@ -494,7 +494,7 @@ export async function applyPluginNodeInvokePolicy(params: {
     return result;
   };
 
-  let result: OPluginNodeInvokePolicyResult;
+  let result: AurotronePluginNodeInvokePolicyResult;
   try {
     result = await entry.policy.handle({
       ...(callerIdentity ? { runId: callerIdentity.operationalRunInstance.runId } : {}),

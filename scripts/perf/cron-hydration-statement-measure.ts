@@ -50,7 +50,7 @@ if (values.revision || values["owner-revision"] || values["owner-source"]) {
     ...[
       "src/infra/sqlite-transaction.ts",
       "src/infra/database-engine/observation.ts",
-      "src/state/o-agent-db-readonly-open.ts",
+      "src/state/aurotrone-agent-db-readonly-open.ts",
     ].map((file) => ({ file, revision: values.revision })),
     {
       file: "src/config/sessions/session-accessor.sqlite-active-context.ts",
@@ -82,13 +82,13 @@ if (values.revision || values["owner-revision"] || values["owner-source"]) {
   });
 }
 const { isPostgresSqlConnection } = await import("../../src/infra/sql-connection.js");
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { prepareTranscriptPayload } =
   await import("../../src/config/sessions/transcript-payload.js");
-const { openOAgentDatabaseReadOnly } =
-  await import("../../src/state/o-agent-db-readonly.js");
+const { openAurotroneAgentDatabaseReadOnly } =
+  await import("../../src/state/aurotrone-agent-db-readonly.js");
 const { runSqliteReadSnapshotSync } = await import("../../src/infra/sqlite-transaction.js");
 const { readSessionTranscriptBoundedActiveContextCore } =
   await import("../../src/config/sessions/session-accessor.sqlite-active-context.js");
@@ -104,7 +104,7 @@ const now = 1_793_528_460_000;
 if (values.prepare) {
   assert(!existsSync(root), "Refusing to replace an existing fixture");
   mkdirSync(root, { recursive: true });
-  const database = openOAgentDatabase({ agentId: "main", env: process.env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env: process.env });
   const db = database.db;
   const node = db.prepare(
     "INSERT INTO session_nodes(session_key,current_session_id,entry_json,entry_valid,updated_at) VALUES(?,?,?,1,?)",
@@ -159,7 +159,7 @@ if (values.prepare) {
               ...(placement
                 ? {
                     type: "custom",
-                    customType: "o.background-result-placement",
+                    customType: "aurotrone.background-result-placement",
                     data: {
                       afterEntryId: `event-${seq - 2}`,
                       resultEntryIds: [`event-${seq - 1}`],
@@ -185,7 +185,7 @@ if (values.prepare) {
                               provider: "aurotrone",
                               model: "automation-result",
                               excludeFromContext: true,
-                              oModelPlacement: "pending",
+                              aurotroneModelPlacement: "pending",
                             }
                           : {}),
                       },
@@ -227,14 +227,14 @@ if (values.prepare) {
     manifestPath,
     JSON.stringify({ databasePath: database.path, histories, sessions: 5_000, bodyBytes }),
   );
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   console.log(JSON.stringify({ prepared: true, databaseBytes: statSync(database.path).size }));
   process.exit(0);
 }
 const fixture = JSON.parse(readFileSync(manifestPath, "utf8")) as { databasePath: string };
 assert(path.resolve(fixture.databasePath).startsWith(root + path.sep));
-const opened = openOAgentDatabaseReadOnly(
+const opened = openAurotroneAgentDatabaseReadOnly(
   { agentId: "main", path: fixture.databasePath },
   { allowExtension: values.sql },
 );
@@ -267,13 +267,13 @@ static void misses(sqlite3_context *ctx, int argc, sqlite3_value **argv) {
 }
 int sqlite3_extension_init(sqlite3 *db, char **error, const sqlite3_api_routines *api) {
   functions = api;
-  return functions->create_function(db, "o_pager_misses", 0, SQLITE_UTF8 | SQLITE_DIRECTONLY, 0, misses, 0, 0);
+  return functions->create_function(db, "aurotrone_pager_misses", 0, SQLITE_UTF8 | SQLITE_DIRECTONLY, 0, misses, 0, 0);
 }
 `,
   );
   execFileSync("cc", ["-shared", "-fPIC", extensionSource, "-o", extensionPath]);
   db.loadExtension(extensionPath);
-  const counter = db.prepare("SELECT o_pager_misses() AS misses");
+  const counter = db.prepare("SELECT aurotrone_pager_misses() AS misses");
   const misses = () => Number(counter.get()!.misses);
   pagerMisses = misses;
   const prepare = db.prepare.bind(db);
@@ -396,8 +396,8 @@ if (values.proof) {
   assert.equal(phases[1]!.callbackGcMs, 0, "next callback must exclude previous GC");
   console.log(JSON.stringify({ hydration, forcedGc: samples[0], next: samples[1] }));
   opened.database.close();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   process.exit(0);
 }
 for (const index of selected) {
@@ -414,7 +414,7 @@ for (let pair = 0; pair < Number(values.pairs); pair++) {
       const timings: { sql?: string; durationMs: number }[] = [];
       const subscriber = (message: unknown) => timings.push(message as (typeof timings)[number]);
       if (!values["no-observe"]) {
-        channel("o.database.statement").subscribe(subscriber);
+        channel("aurotrone.database.statement").subscribe(subscriber);
       }
       global.gc?.();
       if (values.cold || values.sql) {
@@ -440,7 +440,7 @@ for (let pair = 0; pair < Number(values.pairs); pair++) {
       const pagerAfter = pagerMisses?.();
       capturing = false;
       if (!values["no-observe"]) {
-        channel("o.database.statement").unsubscribe(subscriber);
+        channel("aurotrone.database.statement").unsubscribe(subscriber);
       }
       const allocatedBytes = values.allocation
         ? sumSampledHeapBytes((await inspector.post("HeapProfiler.stopSampling")).profile.head)
@@ -539,5 +539,5 @@ if (values.profile) {
   inspector.disconnect();
 }
 opened.database.close();
-await closeOAgentDatabasesAsync();
-await closeOStateDatabaseAsync();
+await closeAurotroneAgentDatabasesAsync();
+await closeAurotroneStateDatabaseAsync();

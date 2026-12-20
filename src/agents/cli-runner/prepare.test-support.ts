@@ -33,7 +33,7 @@ const installSpies = {
   resolveCliMcpMemoryAudience: () => vi.spyOn(memoryAudience, "resolveCliMcpMemoryAudience"),
   resolveMcpLoopbackPolicyTools: () => vi.spyOn(mcpTools, "resolveMcpLoopbackPolicyTools"),
   resolveMcpLoopbackScopedTools: () => vi.spyOn(mcpTools, "resolveMcpLoopbackScopedTools"),
-  resolveOReferencePaths: () => vi.spyOn(referencePaths, "resolveOReferencePaths"),
+  resolveAurotroneReferencePaths: () => vi.spyOn(referencePaths, "resolveAurotroneReferencePaths"),
   prepareClaudeCliSkillsPlugin: () => vi.spyOn(skills, "prepareClaudeCliSkillsPlugin"),
   claudeCliSessionTranscriptHasContent: () =>
     vi.spyOn(transcript, "claudeCliSessionTranscriptHasContent"),

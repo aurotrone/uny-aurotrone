@@ -42,7 +42,7 @@ export function readDeliveredMessageText(result: unknown): string | undefined {
     : undefined;
 }
 
-const sentPostKey = Symbol.for("o.messageAction.sentPost");
+const sentPostKey = Symbol.for("aurotrone.messageAction.sentPost");
 
 function confirmedMessagePost(
   result: Extract<MessageActionResult, { kind: "send" | "action" }>,

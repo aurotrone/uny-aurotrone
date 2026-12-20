@@ -14,10 +14,10 @@ import {
 } from "./config-machine-state-write.js";
 import { readConfigMachineState } from "./config-machine-state.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   captureAuthProfileCredentialAuthority,
@@ -42,7 +42,7 @@ const store = (key: string) => ({ version: 1, profiles: { [profileId]: credentia
 
 function credentialFixture() {
   const options = { env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("machine-auth-") } };
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   leases.push(
     acquireGatewayStateOwner({
       databasePath: database.path,
@@ -56,7 +56,7 @@ function credentialFixture() {
     }),
   );
   writeConfigMachineState(authKey, store("original"), options);
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const capture = () =>
     captureAuthProfileCredentialAuthority(
       context,
@@ -93,7 +93,7 @@ function credentialFixture() {
   };
 }
 
-function watchCommits(database: ReturnType<typeof openOStateDatabase>, check: () => void) {
+function watchCommits(database: ReturnType<typeof openAurotroneStateDatabase>, check: () => void) {
   const exec = database.db.exec.bind(database.db);
   vi.spyOn(database.db, "exec").mockImplementation((sql) => {
     if (sql === "COMMIT") {
@@ -114,7 +114,7 @@ it.each(["write", "update", "delete", "update-delete"] as const)(
     });
     const expected = operation.includes("delete") ? undefined : credential("updated");
     let observed: ReturnType<typeof credential> | undefined;
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       mutate[operation]();
       deferSqlitePostCommitPublication(db, () => {
         expect(readAuthority()).toEqual(expected);
@@ -148,7 +148,7 @@ it("publishes the serialized durable value and preserves it against an overtaken
 it("keeps the original facts after rollback and unrelated writes leave authority available", () => {
   const { options, database, read, readAuthority } = credentialFixture();
   expect(() =>
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       writeConfigMachineState(authKey, store("rolled-back"), options);
       expect(readAuthority).toThrow("authority is unavailable");
       throw new Error("cancel mutation");
@@ -199,7 +199,7 @@ it("keeps an unknown worker publication denied even after a later successful wri
 
 it("keeps shared auth discovery warm and observes machine-state worker writes", async () => {
   const { options, read, readAuthority, writeAsync, remove, importKeys } = credentialFixture();
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const rows = () => readSharedAuthProfileRows(context);
   const first = await rows();
   expect(first.store).toMatchObject({ status: "readable", raw: store("original") });
@@ -218,7 +218,7 @@ it("keeps shared auth discovery warm and observes machine-state worker writes", 
   expect(readAuthority()).toEqual(credential("changed"));
 
   expect(() =>
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       remove();
       throw new Error("rollback");
     }, options),

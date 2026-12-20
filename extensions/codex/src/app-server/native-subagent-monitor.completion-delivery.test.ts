@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createAdmittedHostCapabilityTestFixture } from "o/plugin-sdk/plugin-test-runtime";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   ensureCodexAppServerClientRuntime,

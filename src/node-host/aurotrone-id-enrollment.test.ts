@@ -15,11 +15,11 @@ import {
   type GetNodeDescriptorResponse,
   type NodeDescription,
   type SendNodeMailRequest,
-} from "../../packages/o-id-protocol/src/index.js";
-import { buildWorld } from "../../packages/o-id-protocol/src/testing/world.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { buildWorld } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
 import { sleepWithAbort } from "../../packages/retry/src/index.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
-import { enrollNode } from "./o-id-enrollment.js";
+import { enrollNode } from "./aurotrone-id-enrollment.js";
 
 vi.mock("../../packages/retry/src/index.js", async (original) => ({
   ...(await original<typeof import("../../packages/retry/src/index.js")>()),
@@ -63,7 +63,7 @@ beforeAll(async () => {
           const body = Buffer.concat(chunks);
           const signature = await verifyDiscoveryRequest(
             { method: req.method!, path: req.url!, body },
-            String(req.headers["o-signature"]),
+            String(req.headers["aurotrone-signature"]),
             Math.floor(Date.now() / 1000),
           );
           if (!signature.ok || signature.keyid !== world.invitee.pub || req.headers.authorization) {

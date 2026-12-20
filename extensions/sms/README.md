@@ -10,4 +10,4 @@ aurotrone plugins install @aurotrone/sms
 
 ## Docs
 
-See `docs/channels/sms.md` in the Aurotrone repository, or the published docs at `https://docs.o.ai/channels/sms`.
+See `docs/channels/sms.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/channels/sms`.

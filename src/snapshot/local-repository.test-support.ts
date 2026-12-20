@@ -109,7 +109,7 @@ export function useLocalRepositoryFixtures(
   const tempDirs = useAutoCleanupTempDirTracker(registerCleanup);
 
   async function createTempDir(): Promise<string> {
-    let tempDir = tempDirs.make("o-snapshot-repository-");
+    let tempDir = tempDirs.make("aurotrone-snapshot-repository-");
     if (process.platform === "win32") {
       tempDir = path.join(tempDir, "private");
       await createPrivateSqliteDirectory(tempDir);

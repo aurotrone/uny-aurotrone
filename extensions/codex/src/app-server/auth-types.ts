@@ -1,4 +1,4 @@
-import type { AuthProfileStore } from "o/plugin-sdk/agent-runtime";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
 import type { CodexLoginAccountParams } from "./protocol.js";
 
 export type CodexAppServerPreparedAuthProfileSnapshot = {

@@ -19,7 +19,7 @@ import { parseArgs } from "node:util";
 import { startQaBusServer, createQaBusState } from "../extensions/qa-lab/bus-api.ts";
 import type { AnyAgentTool } from "../src/agents/agent-tools.types.js";
 import type { ToolHandlerContext } from "../src/agents/embedded-agent-subscribe.handlers.types.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "./lib/gateway-bench-child.ts";
 import { getFreePort } from "./lib/gateway-bench-probes.ts";
@@ -260,7 +260,7 @@ try {
   evidence.ports = { port, mockPort };
   const state = createQaBusState();
   bus = await startQaBusServer({ state });
-  const cfg: OConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+  const cfg: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
   cfg.tools = { codeMode: false };
   const mcpAddress = mcp?.address();
   if (mcpAddress && typeof mcpAddress !== "string") {

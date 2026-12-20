@@ -1,7 +1,7 @@
 import type { Command } from "commander";
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { shortenHomePath } from "o/plugin-sdk/text-utility-runtime";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shortenHomePath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   BROWSER_TAB_REFERENCE_HELP,
   parseBrowserPositiveIntegerOption,

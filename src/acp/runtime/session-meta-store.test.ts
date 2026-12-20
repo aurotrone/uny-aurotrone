@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   IncognitoSessionEndedError,
   IncognitoSessionSyncAccessError,
@@ -20,7 +20,7 @@ vi.mock("../../config/sessions/paths.js", () => ({
 
 const { readSessionEntryFromStore } = await import("./session-meta-store.js");
 
-function explicitFleet(owner?: string): OConfig {
+function explicitFleet(owner?: string): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -32,7 +32,7 @@ function explicitFleet(owner?: string): OConfig {
 }
 
 const selectionError = expect.objectContaining({ code: "AGENT_SELECTION_REQUIRED" });
-const read = (cfg: OConfig, agentId?: string, sessionKey = "global") =>
+const read = (cfg: AurotroneConfig, agentId?: string, sessionKey = "global") =>
   readSessionEntryFromStore({ cfg, agentId, sessionKey });
 
 beforeEach(() => {
@@ -68,7 +68,7 @@ it.each(["persisted", "sole"] as const)("reads the %s owner's global session", (
       : ({
           session: { store: "/stores/shared.sqlite" },
           agents: { ownership: "explicit", entries: { ops: {} } },
-        } satisfies OConfig);
+        } satisfies AurotroneConfig);
   mocks.loadSessionEntryReadOnly.mockReturnValue({ sessionId: "ops-session" });
 
   expect(read(cfg)).toMatchObject({

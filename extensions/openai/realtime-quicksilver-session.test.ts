@@ -1,5 +1,5 @@
-import type { RealtimeVoiceGatewayControl } from "o/plugin-sdk/realtime-voice";
-import { findSourceImportBackedges } from "o/plugin-sdk/test-fixtures";
+import type { RealtimeVoiceGatewayControl } from "aurotrone/plugin-sdk/realtime-voice";
+import { findSourceImportBackedges } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { OPENAI_QUICKSILVER_OFFER_PATH } from "./realtime-quicksilver-session.js";
 import {

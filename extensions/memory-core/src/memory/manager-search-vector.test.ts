@@ -7,14 +7,14 @@ import {
   ensureSqliteLibrarySelected,
   openNodeSqliteDatabase,
   truncateUtf16Safe,
-} from "o/plugin-sdk/memory-core-host-engine-knn";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
 import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
   requireNodeSqlite,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runVectorKnnQuery, vectorToBlob } from "./manager-search-knn.test-support.js";
 import { createEmbeddingScorer } from "./manager-search-scorer.js";

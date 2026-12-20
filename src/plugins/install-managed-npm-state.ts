@@ -11,10 +11,10 @@ import {
 } from "./install-paths.js";
 import { loadPluginInstallRuntime, resolveEffectiveInstallMode } from "./install-shared.js";
 import { hasRetainedManagedNpmInstallMarker } from "./managed-npm-retention.js";
-import type { OPackageManifest } from "./manifest.js";
+import type { AurotronePackageManifest } from "./manifest.js";
 import { listNpmPackageDirs } from "./npm-package-dirs.js";
 
-const MANAGED_NPM_PROJECT_QUARANTINE_DIR = "_o-quarantined-npm-projects";
+const MANAGED_NPM_PROJECT_QUARANTINE_DIR = "_aurotrone-quarantined-npm-projects";
 const MANAGED_NPM_PROJECT_REBUILD_ARTIFACTS = [
   "node_modules",
   "package-lock.json",
@@ -30,7 +30,7 @@ export async function copyManagedNpmProjectInputs(params: {
     "package-lock.json",
     "npm-shrinkwrap.json",
     ".npmrc",
-    "_o-pack-archives",
+    "_aurotrone-pack-archives",
   ]) {
     try {
       await fs.cp(path.join(params.npmRoot, name), path.join(params.stageDir, name), {
@@ -261,7 +261,7 @@ export async function resolveManagedNpmInstallPlan(params: {
 }
 
 export function resolveRequiredPlatformPackageNames(
-  packageMetadata?: OPackageManifest,
+  packageMetadata?: AurotronePackageManifest,
 ): { ok: true; packageNames: string[] } | { ok: false; error: string } {
   const raw = packageMetadata?.install?.requiredPlatformPackages as unknown;
   if (raw === undefined) {
@@ -270,7 +270,7 @@ export function resolveRequiredPlatformPackageNames(
   if (!Array.isArray(raw)) {
     return {
       ok: false,
-      error: "package.json o.install.requiredPlatformPackages must be an array",
+      error: "package.json aurotrone.install.requiredPlatformPackages must be an array",
     };
   }
   const packageNames = new Set<string>();
@@ -279,14 +279,14 @@ export function resolveRequiredPlatformPackageNames(
       return {
         ok: false,
         error:
-          "package.json o.install.requiredPlatformPackages must contain only npm package names",
+          "package.json aurotrone.install.requiredPlatformPackages must contain only npm package names",
       };
     }
     const parsed = parseRegistryNpmSpec(value);
     if (!parsed || parsed.selectorKind !== "none") {
       return {
         ok: false,
-        error: `package.json o.install.requiredPlatformPackages contains invalid package name: ${value}`,
+        error: `package.json aurotrone.install.requiredPlatformPackages contains invalid package name: ${value}`,
       };
     }
     packageNames.add(parsed.name);

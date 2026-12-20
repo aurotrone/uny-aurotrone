@@ -4,17 +4,17 @@ import path from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  isOAgentDatabaseOpen,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { readSessionTranscriptWatermark, type TranscriptEvent } from "./session-accessor.js";
@@ -39,6 +39,7 @@ import {
   reconcileSessionTranscriptIndexes,
   waitForSessionTranscriptIndexReconcile,
 } from "./session-transcript-reconcile.js";
+import { SESSION_SEARCH_SCAN_WINDOW } from "./session-transcript-search-policy.js";
 import { searchSessionTranscripts as searchSessionTranscriptsAsync } from "./session-transcript-search.js";
 import type { SessionTranscriptSearchParams } from "./session-transcript-search.types.js";
 import {
@@ -58,7 +59,7 @@ let paths: TestPaths;
 
 beforeEach(() => {
   setRuntimeConfigSnapshot({});
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-session-search-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-session-search-"));
   paths = {
     stateDir: path.join(tempDir, "state"),
     tempDir,
@@ -89,14 +90,19 @@ function searchSessionTranscripts(params: SessionTranscriptSearchParams) {
   const indexing =
     found &&
     listSessionsNeedingTranscriptIndexReconcile(
-      openOAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(params))).db,
+      openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(params))).db,
     ).length > 0;
   return { ...result, indexing };
 }
 
 function search(
   query: string,
-  options: { limit?: number; sessionKeys?: string[]; match?: "prefix" } = {},
+  options: {
+    limit?: number;
+    sessionKeys?: string[];
+    match?: "prefix";
+    recentWindow?: boolean;
+  } = {},
 ) {
   return searchSessionTranscripts({
     agentId: "main",
@@ -105,6 +111,7 @@ function search(
     ...(options.limit !== undefined ? { limit: options.limit } : {}),
     ...(options.sessionKeys ? { sessionKeys: options.sessionKeys } : {}),
     ...(options.match ? { match: options.match } : {}),
+    ...(options.recentWindow ? { recentWindow: true } : {}),
   });
 }
 
@@ -119,17 +126,17 @@ async function waitForSearchReconcile(query: string): Promise<void> {
 
 afterEach(async () => {
   await waitForSearchReconcile("cleanup-probe");
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   fs.rmSync(paths.tempDir, { recursive: true, force: true });
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
 
 function agentDatabase() {
-  return openOAgentDatabase({ agentId: "main", env: env() }).db;
+  return openAurotroneAgentDatabase({ agentId: "main", env: env() }).db;
 }
 
 describe("searchSessionTranscripts", () => {
@@ -254,27 +261,27 @@ describe("searchSessionTranscripts", () => {
       const sessionKey = `agent:${agentId}:main`;
       const storePath = shared ? path.join(paths.tempDir, "shared.sqlite") : undefined;
       if (shared) {
-        openOAgentDatabase({ agentId: "alpha", env: env(), path: storePath });
+        openAurotroneAgentDatabase({ agentId: "alpha", env: env(), path: storePath });
       }
       await appendTranscriptMessage(
         { agentId, env: env(), sessionId: "session-1", sessionKey, storePath },
         { message: { role: "user", content: [{ type: "text", text: "readonly search needle" }] } },
       );
-      const databasePath = storePath ?? resolveOAgentSqlitePath({ agentId, env: env() });
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      const databasePath = storePath ?? resolveAurotroneAgentSqlitePath({ agentId, env: env() });
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
 
       expect(
         searchSessionTranscriptsReadOnlySync({ agentId, env: env(), query: "needle", storePath })
           .hits,
       ).toEqual([expect.objectContaining({ sessionKey, sessionId: "session-1" })]);
-      expect(isOAgentDatabaseOpen(databasePath)).toBe(false);
+      expect(isAurotroneAgentDatabaseOpen(databasePath)).toBe(false);
     },
   );
 
   it("scopes omitted filters to a logical namespace in a shared database", async () => {
     const storePath = path.join(paths.tempDir, "shared.sqlite");
-    openOAgentDatabase({ agentId: "owner", env: env(), path: storePath });
+    openAurotroneAgentDatabase({ agentId: "owner", env: env(), path: storePath });
     const sessions = [
       ["work_team", "agent:work_team:main"],
       ["workxteam", "agent:workxteam:main"],
@@ -316,14 +323,14 @@ describe("searchSessionTranscripts", () => {
   });
 
   it("returns empty results without creating a missing database", async () => {
-    const databasePath = resolveOAgentSqlitePath({ agentId: "main", env: env() });
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: env() });
 
     expect(search("missing")).toEqual({ hits: [], indexing: false, truncated: false });
     expect(
       await searchSessionTranscriptsAsync({ agentId: "main", env: env(), query: "missing" }),
     ).toEqual({ hits: [], indexing: false, truncated: false });
     expect(fs.existsSync(databasePath)).toBe(false);
-    expect(isOAgentDatabaseOpen(databasePath)).toBe(false);
+    expect(isAurotroneAgentDatabaseOpen(databasePath)).toBe(false);
   });
 
   it("reports archived search exclusions within the requested scope and searches again after restore", async () => {
@@ -333,7 +340,7 @@ describe("searchSessionTranscripts", () => {
     await appendUserMessage("old", sessionKey, "archived needle");
     await replaceSessionEntry(scope, { sessionId: "current", updatedAt: Date.now() });
     const options = { agentId: "main", env: env() };
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       db.prepare(
         "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
       ).run(scope.sessionId);
@@ -345,7 +352,7 @@ describe("searchSessionTranscripts", () => {
           config: {
             agents: { entries: { main: {} } },
             session: {
-              store: resolveOAgentSqlitePath(options),
+              store: resolveAurotroneAgentSqlitePath(options),
               maintenance: { coldStorage: { enabled: true, afterDays: 30 } },
             },
           },
@@ -440,7 +447,7 @@ describe("searchSessionTranscripts", () => {
     ] as const) {
       await appendUserMessage(id, key, "anchor");
     }
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) => {
         for (const id of ["permitted", "generation", "dirty", "excluded"]) {
           const insert = createSessionTranscriptFtsInserter(db, id);
@@ -563,9 +570,11 @@ describe("searchSessionTranscripts", () => {
             expect.stringContaining("MATERIALIZE hits"),
             expect.stringMatching(/SEARCH mapped USING INTEGER PRIMARY KEY/),
             expect.stringMatching(/session_windows.*\(session_id=\?\)/),
-            expect.stringMatching(/VIRTUAL TABLE INDEX .*:=M5/),
+            expect.stringMatching(/VIRTUAL TABLE INDEX .*:M5></),
+            expect.stringMatching(/SEARCH hits USING AUTOMATIC COVERING INDEX \(fts_rowid=\?\)/),
           ]),
         );
+        expect(plan.filter((line) => /VIRTUAL TABLE INDEX .*:=M5/.test(line))).toEqual([]);
         expect(plan.filter((line) => /VIRTUAL TABLE INDEX .*:M5$/.test(line))).toHaveLength(1);
         const bytecode = prepare.call(db, `EXPLAIN ${query}`).all(...bindings);
         const matchScan = bytecode.find((row) => row.opcode === "VFilter" && row.p4 === "M5")!;
@@ -664,7 +673,7 @@ describe("searchSessionTranscripts", () => {
     const options = { agentId: "main", env: env() };
     await appendUserMessage("off", "agent:main:off", "anchor");
     await appendUserMessage("on", "agent:main:on", "anchor");
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       createSessionTranscriptFtsInserter(
         db,
         "off",
@@ -712,7 +721,7 @@ describe("searchSessionTranscripts", () => {
     const params = { ...options, query: "needle" };
     const before = searchSessionTranscriptsReadOnlySync(params);
     expect(before.hits[0]?.snippet).toBe("original needle");
-    using writer = new DatabaseSync(openOAgentDatabase(options).path);
+    using writer = new DatabaseSync(openAurotroneAgentDatabase(options).path);
     const result = await searchSessionTranscriptsFiltered(
       params,
       options,
@@ -752,6 +761,81 @@ describe("searchSessionTranscripts", () => {
       hits: [{ sessionId: "current", snippet: expect.stringContaining("visible needle") }],
       indexing: false,
     });
+  });
+
+  it("ranks and scans only the newest window of visible transcript rows", async () => {
+    const filler = "routine status update ".repeat(40);
+    await replaceTranscriptEvents(transcriptScope("archive", "agent:main:archive"), [
+      messageEvent("best", null, {
+        role: "user",
+        content: [{ type: "text", text: "needle needle 明天开会" }],
+      }),
+    ] as unknown as TranscriptEvent[]);
+    await replaceTranscriptEvents(
+      transcriptScope("recent", "agent:main:recent"),
+      Array.from({ length: SESSION_SEARCH_SCAN_WINDOW }, (_, index) =>
+        messageEvent(`m${index}`, index === 0 ? null : `m${index - 1}`, {
+          role: "user",
+          content: [{ type: "text", text: `${filler} needle ${index}` }],
+        }),
+      ) as unknown as TranscriptEvent[],
+    );
+    await waitForSearchReconcile("needle");
+    const sessionKeys = ["agent:main:archive", "agent:main:recent"];
+    const recentWindow = true;
+
+    const ranked = search("needl", { match: "prefix", limit: 25, sessionKeys, recentWindow });
+    expect(ranked.hits).toHaveLength(25);
+    expect(ranked.hits.every((hit) => hit.sessionKey === "agent:main:recent")).toBe(true);
+    expect(ranked.truncated).toBe(true);
+    expect(
+      search("needl", { match: "prefix", sessionKeys: ["agent:main:archive"], recentWindow }).hits,
+    ).toEqual([expect.objectContaining({ messageId: "best" })]);
+
+    const substring = search("开会", { sessionKeys, recentWindow });
+    expect(substring.hits).toEqual([]);
+    expect(substring.truncated).toBe(true);
+    expect(search("开会", { sessionKeys: ["agent:main:archive"], recentWindow }).hits).toEqual([
+      expect.objectContaining({ messageId: "best" }),
+    ]);
+
+    expect(search("needl", { match: "prefix", limit: 25, sessionKeys }).hits[0]).toEqual(
+      expect.objectContaining({ messageId: "best" }),
+    );
+    expect(search("开会", { sessionKeys }).hits).toEqual([
+      expect.objectContaining({ messageId: "best" }),
+    ]);
+    expect(search("needle 开会", { sessionKeys, recentWindow })).toEqual(
+      expect.objectContaining({ hits: [], truncated: true }),
+    );
+  });
+
+  it("reaches an older substring match through an indexed word in the same conversation", async () => {
+    await replaceTranscriptEvents(transcriptScope("chat", "agent:main:chat"), [
+      messageEvent("best", null, {
+        role: "user",
+        content: [{ type: "text", text: "projectalpha 明天开会" }],
+      }),
+      ...Array.from({ length: SESSION_SEARCH_SCAN_WINDOW }, (_, index) =>
+        messageEvent(`m${index}`, index === 0 ? "best" : `m${index - 1}`, {
+          role: "user",
+          content: [{ type: "text", text: `routine status update ${index}` }],
+        }),
+      ),
+    ] as unknown as TranscriptEvent[]);
+    await waitForSearchReconcile("projectalpha");
+    const sessionKeys = ["agent:main:chat"];
+    const recentWindow = true;
+
+    expect(search("开会", { sessionKeys, recentWindow })).toEqual(
+      expect.objectContaining({ hits: [], truncated: true }),
+    );
+    expect(search("projectalpha 开会", { sessionKeys, recentWindow }).hits).toEqual([
+      expect.objectContaining({ messageId: "best" }),
+    ]);
+    expect(search("projectalpha 开会", { recentWindow }).hits).toEqual([
+      expect.objectContaining({ messageId: "best" }),
+    ]);
   });
 
   it("rejects empty and oversized queries", () => {
@@ -897,7 +981,7 @@ describe("searchSessionTranscripts", () => {
         .get("active-ghost"),
     ).toBeUndefined();
 
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) =>
         createSessionTranscriptFtsInserter(
           database.db,

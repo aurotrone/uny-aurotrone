@@ -142,7 +142,7 @@ function main([command, artifacts, ...args]) {
       );
     const anchor = path.join(
       path.dirname(root),
-      `.o.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
+      `.aurotrone.package-activation-${createHash("sha256").update(root).digest("hex").slice(0, 24)}`,
     );
     const candidate = {
       version: packed("package.json").version,

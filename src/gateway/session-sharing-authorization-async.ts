@@ -187,7 +187,7 @@ export async function prepareSessionPrincipalRunAuthority(
         memberOnly:
           !params.preserveRecordedSource &&
           isOperatorRoleEnforcedFor(getConfig(), subject) &&
-          !subject.oIdMember,
+          !subject.aurotroneIdMember,
         assertCurrent,
       });
     }
@@ -204,7 +204,7 @@ export async function prepareSessionPrincipalRunAuthority(
         await prepareOperatorAdmission(facts, params.context),
       );
     }
-    const { scopes, oIdPrincipal } = admitted.authority;
+    const { scopes, aurotroneIdPrincipal } = admitted.authority;
     const ceiling = params.participationCeiling;
     const delegatedTarget =
       Boolean(params.preserveRecordedSource && ceiling) &&
@@ -233,7 +233,7 @@ export async function prepareSessionPrincipalRunAuthority(
       internal: {
         syntheticClient: true,
         operatorRoleActor: { kind: "operator", profileId: params.profileId },
-        oIdPrincipal,
+        aurotroneIdPrincipal,
         ...(delegatedTarget ? { operatorRunAuthority: admitted.authority } : {}),
       },
     };

@@ -287,7 +287,7 @@ describe("runCronIsolatedAgentTurn session identity", () => {
     await runCronTurn(home, {
       jobPayload: {
         kind: "agentTurn",
-        message: "cd /srv/o && ./scripts/nightly-report.sh",
+        message: "cd /srv/aurotrone && ./scripts/nightly-report.sh",
       },
     });
 

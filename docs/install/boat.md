@@ -48,7 +48,7 @@ boat ssh bx_23456789
 Inside the Boat SSH shell, use the standard Aurotrone installer and onboarding:
 
 ```bash
-curl -fsSL https://o.ai/install.sh | bash -s -- --no-onboard
+curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --no-onboard
 aurotrone onboard --install-daemon
 aurotrone gateway status
 ```
@@ -115,7 +115,7 @@ the aliases advertised by Crabbox for OS and machine discovery; it does not
 maintain a second vendor catalog.
 
 Configure the supported Crabbox CLI and Boat credentials for the OS user running
-the Gateway. Follow the [Crabbox Boat guide](https://github.com/o/crabbox/blob/main/docs/providers/ascii-box.md):
+the Gateway. Follow the [Crabbox Boat guide](https://github.com/aurotrone/crabbox/blob/main/docs/providers/ascii-box.md):
 the adapter retains legacy `ASCII_BOX_API_KEY` / `CRABBOX_ASCII_BOX_API_KEY`,
 `asciiBox` configuration, and endpoint names. A standalone `boat login` or
 `BOAT_API_KEY` alone is not the documented Crabbox authentication contract.

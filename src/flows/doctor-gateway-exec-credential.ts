@@ -1,7 +1,7 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export async function hasActiveGatewayExecCredential(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   targetUrl?: string;
 }): Promise<boolean> {

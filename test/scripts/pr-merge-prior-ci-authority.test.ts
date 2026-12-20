@@ -9,7 +9,7 @@ const rule = {
   parameters: {
     strict_required_status_checks_policy: false,
     do_not_enforce_on_create: false,
-    required_status_checks: [{ context: "o/ci-gate", integration_id: 15368 }],
+    required_status_checks: [{ context: "aurotrone/ci-gate", integration_id: 15368 }],
   },
 };
 
@@ -116,7 +116,7 @@ describe("prior-CI delegated writer authority", () => {
 
   it.each(
     [
-      [{ context: "o/ci-gate", integration_id: 999 }],
+      [{ context: "aurotrone/ci-gate", integration_id: 999 }],
       [
         ...rule.parameters.required_status_checks,
         { context: "Security Review", integration_id: 15368 },

@@ -7,7 +7,7 @@ import {
   resolveChannelAccountEnabled,
 } from "../../channels/account-summary.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { asBoolean } from "../../utils/boolean.js";
 
@@ -41,7 +41,7 @@ export function buildNonSensitiveProbeFailure(
 
 export async function resolveHealthAccountContext(params: {
   plugin: ChannelPlugin;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
 }): Promise<{
   probeAccount: unknown;

@@ -18,7 +18,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("process-owned output fi
     "keeps stdout out of the host and refuses overwrite (bounded=%s)",
     async (bounded) => {
       const broker = await startBroker();
-      const directory = directories.make("o-broker-output-");
+      const directory = directories.make("aurotrone-broker-output-");
       const outputPath = path.join(directory, "output");
       const prefix = `${broker!.pid}:${!bounded}:`;
       const payload = Buffer.from(`${prefix}${"x".repeat(256 * 1024)}`);
@@ -56,7 +56,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("process-owned output fi
 
   it("rejects an oversized chunk before writing it and closes the file", async () => {
     const broker = await startBroker();
-    const outputPath = path.join(directories.make("o-broker-output-limit-"), "output");
+    const outputPath = path.join(directories.make("aurotrone-broker-output-limit-"), "output");
     const run = await runWithSpawnBroker(broker, () =>
       spawnProcessToFile(
         process.execPath,
@@ -76,7 +76,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("process-owned output fi
 
   it("checks launch authority after opening the destination", async () => {
     const broker = await startBroker();
-    const outputPath = path.join(directories.make("o-broker-output-refuse-"), "output");
+    const outputPath = path.join(directories.make("aurotrone-broker-output-refuse-"), "output");
     let checked = false;
     const run = await runWithSpawnBroker(broker, () =>
       spawnProcessToFile(
@@ -100,7 +100,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("process-owned output fi
     "settles writer custody after %s",
     async (action) => {
       const broker = await startBroker();
-      const outputPath = path.join(directories.make("o-broker-output-stop-"), "output");
+      const outputPath = path.join(directories.make("aurotrone-broker-output-stop-"), "output");
       const run = await runWithSpawnBroker(broker, () =>
         spawnProcessToFile(
           process.execPath,
@@ -140,7 +140,7 @@ describe.skipIf(!supportsSpawnBrokerCommandTransport())("process-owned output fi
 it.each([undefined, 16])(
   "preserves native failed-launch errors with output limit %s",
   async (maxBytes) => {
-    const directory = directories.make("o-file-output-spawn-error-");
+    const directory = directories.make("aurotrone-file-output-spawn-error-");
     const outputPath = path.join(directory, "output");
     const run = await spawnProcessToFile(
       path.join(directory, "missing-command"),

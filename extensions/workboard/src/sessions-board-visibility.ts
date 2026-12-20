@@ -1,10 +1,10 @@
 import type { WorkboardSessionFacts } from "@aurotrone/workboard-contract";
-import { resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import { createSessionHistoryVisibilityGuard } from "o/plugin-sdk/session-visibility";
+import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createSessionHistoryVisibilityGuard } from "aurotrone/plugin-sdk/session-visibility";
 
 export async function resolveSessionsBoardToolReader(
-  context: OPluginToolContext,
+  context: AurotronePluginToolContext,
 ): Promise<(row: WorkboardSessionFacts) => Promise<boolean>> {
   const config = context.getRuntimeConfig?.() ?? context.runtimeConfig ?? context.config;
   const requesterSessionKey = context.sessionKey?.trim();

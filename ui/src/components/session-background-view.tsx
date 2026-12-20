@@ -27,7 +27,7 @@ export function SessionBackgroundView(props: Props) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-session-background": HTMLAttributes<SessionBackground> & {
+      "aurotrone-session-background": HTMLAttributes<SessionBackground> & {
         "prop:context"?: ApplicationContext;
         "prop:surface"?: SessionBackground["surface"];
         "prop:presented"?: boolean;

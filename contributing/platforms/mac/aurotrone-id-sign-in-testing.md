@@ -15,7 +15,7 @@ Chrome, or passing browser-only tests is not sufficient.
 The Mac host presents a separate, unprivileged login window and returns the
 matching callback to the requesting dashboard document. The Gateway still starts
 PKCE and redeems the code; the Control UI still stores the resulting account.
-This is separate from native onboarding's sign-in to discover and join assistants.
+This is separate from native onboarding's sign-in to discover and join auros.
 Ordinary browser popup behavior and Gateway authorization rules are unchanged.
 
 The app and an external browser remain separate clients. This does not import
@@ -34,7 +34,7 @@ into the guest. Keep its ordinary system temporary-directory configuration.
 
 Record the checkout SHA, macOS version, Xcode version, and app build before each
 run. Do the synthetic tests before signing into the live issuer. Use a disposable
-test account and assistant for the later live flow.
+test account and auro for the later live flow.
 
 Inside the guest, from the repository root:
 
@@ -151,11 +151,11 @@ open dist/Aurotrone.app
 Use the normal signing identity. For an otherwise credentialless disposable VM,
 the documented development-only alternative is
 `ALLOW_ADHOC_SIGNING=1 scripts/package-mac-app.sh`; this is not evidence of
-production signing or TCC persistence. See [signing](https://docs.aurotrone.eu.cc/platforms/mac/signing).
+production signing or TCC persistence. See [signing](https://docs.aurotrone.ai/platforms/mac/signing).
 
 Use **This Mac**, its test Gateway, and the Aurotrone ID Labs configuration already
 known to work in the browser. If using a separate source Gateway, also follow
-[the native transport build instructions](https://docs.aurotrone.eu.cc/gateway/remote#aurotrone-id-from-a-source-checkout).
+[the native transport build instructions](https://docs.aurotrone.ai/gateway/remote#aurotrone-id-from-a-source-checkout).
 Verify the app is connected to that Gateway, rather than a host-machine Gateway
 or an older installed app. Never paste tokens into the test report.
 
@@ -164,7 +164,7 @@ Exercise these scenarios through the **actual account menu**:
 1. **Fresh app sign-in:** click Sign in with Aurotrone ID. A usable login window
    appears; complete the real issuer's authentication. It closes, and reopening
    the original account menu shows the account and Sign out. The original chat
-   stays open. Check account-specific actions appropriate to this test assistant.
+   stays open. Check account-specific actions appropriate to this test auro.
 2. **Browser already signed in:** sign into the same loopback Gateway in the
    guest's external browser first. Then start sign-in from the app. Complete any
    app-local authentication; the app must now show its signed-in account too.
@@ -204,14 +204,14 @@ results are collected; browser-only green tests cannot close that gap.
 
 ## Isolated v2 owner recovery
 
-Use a synthetic owner with a published v2 assistant, an enrolled browser, and the
+Use a synthetic owner with a published v2 auro, an enrolled browser, and the
 native iroh build. Point the app's `AurotroneIDIssuer`, `AurotroneIDClientID`,
 `AurotroneIDDiscoveryURL` and `AurotroneIDRelayURL` bundle values at the isolated
 services. Use a fresh app profile for each method. The Mac gets chat and
 dashboard access, not permission to run tools.
 
-1. Sign in with Aurotrone ID and choose the assistant. Check that the Mac lists the
-   owner's assistants from `/v2/account/assistants` and verifies the signed route. It
+1. Sign in with Aurotrone ID and choose the auro. Check that the Mac lists the
+   owner's auros from `/v2/account/auros` and verifies the signed route. It
    should not ask for an approval file, a route file, or a relay ID.
 2. Choose **Request access**. Open the request in the Control UI on the Gateway
    or an enrolled owner device. Compare both groups of four characters (for
@@ -220,7 +220,7 @@ dashboard access, not permission to run tools.
    Once the request expires, request access again. Confirm **The codes match**
    only when both displays agree, then approve in the Control UI. Check that
    the device proof binds the Mac's own relay peer and the approval method.
-3. With another fresh profile, sign in and select the same assistant. Choose **Use
+3. With another fresh profile, sign in and select the same auro. Choose **Use
    your recovery kit** and select the kit file. Check that Discovery receives
    the device and recovery signatures, never the kit. Neither method should
    require anyone to register the Mac's relay peer manually.
@@ -231,7 +231,7 @@ dashboard access, not permission to run tools.
    reopen the app and verify the same device reconnects. Disconnect the
    Gateway and check that the status clears.
 5. With the Mac connected and signed in, publish a new signed server route.
-   The next probe or dial should pick it up from `/v2/account/assistants` without
+   The next probe or dial should pick it up from `/v2/account/auros` without
    asking for a file or another approval. Make Discovery unavailable and
    check that the live tunnel keeps using the last verified route. Confirm
    that a new connection still requires mutual channel proof.

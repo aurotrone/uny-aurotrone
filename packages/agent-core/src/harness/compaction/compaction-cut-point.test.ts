@@ -64,7 +64,7 @@ it("keeps occurrence cuts and pending budgets after releasing the source payload
       ...toolResultText("synthetic", 4),
       toolCallId: "repeat",
       isError: true,
-      details: { oSyntheticMissingToolResult: true },
+      details: { aurotroneSyntheticMissingToolResult: true },
     },
     callingAssistant("read", "other"),
     { ...toolResultText("late real result", 5), toolCallId: "repeat" },
@@ -178,7 +178,7 @@ describe("findCutPoint", () => {
     messages.splice(2, 0, {
       ...toolResultText("Missing result.", 2),
       isError: true,
-      details: { oSyntheticMissingToolResult: true },
+      details: { aurotroneSyntheticMissingToolResult: true },
     });
     const entries = messages.map(messageEntry);
 

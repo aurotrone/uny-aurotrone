@@ -30,7 +30,7 @@ function repository(): string {
   const root = tempDirs.make("session-diff-fingerprints-");
   git(root, "init", "-q", "-b", "main");
   git(root, "config", "user.name", "Test");
-  git(root, "config", "user.email", "test@o.test");
+  git(root, "config", "user.email", "test@aurotrone.test");
   git(root, "config", "commit.gpgsign", "false");
   return root;
 }

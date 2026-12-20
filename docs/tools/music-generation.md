@@ -118,7 +118,7 @@ new work.
 
 ## Supported providers
 
-<!-- o-plugin-inventory:music-start -->
+<!-- aurotrone-plugin-inventory:music-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -134,7 +134,7 @@ Run `aurotrone infer music providers` to see providers on this host.
 | `minimax-portal` | [minimax](/plugins/reference/minimax)       | Included in Aurotrone                                        |
 | `openrouter`     | [openrouter](/plugins/reference/openrouter) | Included in Aurotrone                                        |
 
-<!-- o-plugin-inventory:music-end -->
+<!-- aurotrone-plugin-inventory:music-end -->
 
 MiniMax registers two provider ids sharing the same models: `minimax` for
 API-key auth and `minimax-portal` for OAuth. Model refs follow the auth path

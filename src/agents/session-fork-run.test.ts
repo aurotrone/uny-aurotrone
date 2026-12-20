@@ -4,14 +4,14 @@ import { setReplyPayloadMetadata } from "../auto-reply/reply-payload.js";
 import * as conversationRegistry from "../config/sessions/conversation-registry.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import * as contextReader from "../config/sessions/session-transcript-read-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { readRunExecutionGrant } from "./admitted-run-context.js";
 import { modelConfig } from "./context-config.test-support.js";
 import { listSessionForkTools } from "./embedded-agent-runner/session-fork-request.js";
@@ -23,15 +23,15 @@ import { withSessionState } from "./sessions/session-manager-fixtures.test-suppo
 import { SessionManager } from "./sessions/session-manager.js";
 import { createMcpStubTool, createStubTool } from "./test-helpers/agent-tool-stubs.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 const model = { provider: "openai", model: "gpt-test" };
 const tools = ["skill_workshop"];
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
 });
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await state.cleanup();
 });
 
@@ -49,13 +49,13 @@ async function groupSession() {
   return source;
 }
 
-const groupTools = (deny: string[]): OConfig => ({
+const groupTools = (deny: string[]): AurotroneConfig => ({
   channels: { whatsapp: { groups: { team: { tools: { deny } } } } },
 });
 
 it("admits a fork only when the source group's policy exposes every fork tool", async () => {
   const source = await groupSession();
-  const fork = (config: OConfig) =>
+  const fork = (config: AurotroneConfig) =>
     prepareSessionFork({ config, source, tools, model, workspaceDir: state.workspaceDir });
 
   await expect(fork(groupTools(["exec"]))).resolves.toEqual({
@@ -82,7 +82,7 @@ it("adds only the optional tools the source policy allows", async () => {
 
 it("applies wildcard sender restrictions although a fork has no sender", async () => {
   const source = await groupSession();
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     tools: { toolsBySender: { "*": { deny: ["skill_workshop"] } } },
   };
 
@@ -102,7 +102,7 @@ it("refuses a model only a plugin agent runtime serves, and keeps provider model
       provider === "acp-antigravity" ? { supported: true, priority: 100 } : { supported: false },
     runAttempt: vi.fn(),
   });
-  const fork = (forkModel: { provider: string; model: string }, config: OConfig = {}) =>
+  const fork = (forkModel: { provider: string; model: string }, config: AurotroneConfig = {}) =>
     prepareSessionFork({
       config,
       source,
@@ -335,7 +335,7 @@ describe("settled fork cache identity and fastMode propagation", () => {
         });
       }
       const manager = SessionManager.open(scope);
-      await manager.appendCustomEntryAsync("o.system-prompt", {
+      await manager.appendCustomEntryAsync("aurotrone.system-prompt", {
         routeKey: JSON.stringify(["openai", "gpt-5.6"]),
         historyId: null,
         boundaryCount: params.boundaryCount,
@@ -527,7 +527,7 @@ describe("fork history bound", () => {
     let call: Parameters<typeof embeddedAgent.runEmbeddedAgent>[0] | undefined;
     await withSessionState(`bounded-${params.resultChars}`, async ({ scope, state: fixture }) => {
       const manager = SessionManager.open(scope);
-      await manager.appendCustomEntryAsync("o.system-prompt", {
+      await manager.appendCustomEntryAsync("aurotrone.system-prompt", {
         routeKey: JSON.stringify(["openai", "gpt-test"]),
         historyId: null,
         boundaryCount: 1,

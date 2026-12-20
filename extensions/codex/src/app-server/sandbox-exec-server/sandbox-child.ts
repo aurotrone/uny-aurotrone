@@ -1,13 +1,13 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { once } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   signalProcessTree,
   spawnTerminalPty,
   type TerminalPtyHandle,
-} from "o/plugin-sdk/process-runtime";
-import type { SandboxContext } from "o/plugin-sdk/sandbox";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 const SANDBOX_CHILD_TERM_GRACE_MS = 1_000;
 const SANDBOX_CHILD_REAP_TIMEOUT_MS = 4_500;

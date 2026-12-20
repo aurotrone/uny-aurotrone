@@ -106,15 +106,15 @@ export function candidatePublicationFixture(
       ? JSON.stringify(options.qualificationBaselines)
       : extended
         ? JSON.stringify({
-            upgradeBaseline: "o@2026.7.33",
-            upgradeSurvivorBaselines: ["o@2026.7.33", "o@2026.8.28"],
+            upgradeBaseline: "aurotrone@2026.7.33",
+            upgradeSurvivorBaselines: ["aurotrone@2026.7.33", "aurotrone@2026.8.28"],
           })
         : qualificationBaselinesJson,
   };
   const selection: PublicationSelection = {
     route: options.publicationRoute ?? (extended ? "extended-stable" : "normal"),
     npmDistTag: extended ? "extended-stable" : beta ? "beta" : "latest",
-    publishAurotroneNpm: true,
+    publishOpenauroNpm: true,
     pluginPublishScope: "all-publishable",
     plugins: [],
   };
@@ -433,7 +433,7 @@ export function candidatePublicationFixture(
   const parent = Object.assign(mapped(fixture.parentRun), {
     name: "Full Release Validation",
     head_repository: { full_name: repository },
-    referenced_workflows: ["docker-release-prepare", "o-npm-preflight"].map((name) => ({
+    referenced_workflows: ["docker-release-prepare", "aurotrone-npm-preflight"].map((name) => ({
       path: `${repository}/${workflowPath(name)}@${q}`,
       sha: q,
       ref: tooling.fullRef,
@@ -555,7 +555,7 @@ export function candidatePublicationFixture(
   };
   const npmProducer = {
     ...producer,
-    producerWorkflowPath: workflowPath("o-npm-preflight"),
+    producerWorkflowPath: workflowPath("aurotrone-npm-preflight"),
     jobId: "780",
     jobName: "Qualify prepared npm package",
   };
@@ -572,11 +572,11 @@ export function candidatePublicationFixture(
       : {}),
     releaseSha: c,
     releaseTag: `v${version}`,
-    tarballName: "o.tgz",
+    tarballName: "aurotrone.tgz",
     tarballSha256: hash(npmBytes),
     producer: npmProducer,
     preparedBundle: {
-      schema: "o.prepared-npm-bundle/v1",
+      schema: "aurotrone.prepared-npm-bundle/v1",
       source: { sha: c },
       package: { sha256: hash(npmBytes) },
       producer: { repository, workflowSha: q },
@@ -585,7 +585,7 @@ export function candidatePublicationFixture(
   const npmManifestBytes = JSON.stringify(npmManifest);
   const npmArchive = makeStoredZip({
     "preflight-manifest.json": npmManifestBytes,
-    "o.tgz": npmBytes,
+    "aurotrone.tgz": npmBytes,
   });
   const artifact = (id: number, name: string, bytes: string | Uint8Array) => ({
     id,
@@ -596,14 +596,14 @@ export function candidatePublicationFixture(
     workflow_run: { id: Number(runId), head_sha: q },
   });
   const npmArtifact = {
-    ...artifact(781, `o-npm-preflight-v${version}`, npmArchive),
+    ...artifact(781, `aurotrone-npm-preflight-v${version}`, npmArchive),
     expires_at: "2099-01-01T00:00:00Z",
   };
   const npmQualified = {
     schema:
       options.rerunGroup === "build-only"
-        ? "o.sealed-npm-preflight/v1"
-        : "o.qualified-npm-preflight/v1",
+        ? "aurotrone.sealed-npm-preflight/v1"
+        : "aurotrone.qualified-npm-preflight/v1",
     source: { sha: c },
     producer: npmProducer,
     manifestSha256: hash(npmManifestBytes),

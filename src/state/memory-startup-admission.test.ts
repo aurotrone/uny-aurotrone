@@ -16,11 +16,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createGatewayRequestContext } from "../gateway/server-request-context.js";
 import { makeContextParams } from "../gateway/server-request-context.test-support.js";
 import { registerAgentWorkspaceAccess } from "../plugin-sdk/agent-workspace-runtime.js";
-import type { OPluginApi, OPluginDefinition } from "../plugin-sdk/plugin-entry.js";
+import type { AurotronePluginApi, AurotronePluginDefinition } from "../plugin-sdk/plugin-entry.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { cleanupSessionLifecycleArtifacts } from "../plugin-sdk/session-store-runtime.js";
 import {
@@ -34,20 +34,20 @@ import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { recordAgentDatabaseAdmissions } from "./agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "./agent-database-startup.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 
 type StartupAdmission = Parameters<Parameters<typeof withAgentDatabaseStartupAdmission>[0]>[0];
 
 const { default: memoryCore } = await loadBundledPluginFacade<{
-  default: OPluginDefinition;
+  default: AurotronePluginDefinition;
 }>({ pluginId: "memory-core", artifactBasename: "index.js" });
 
 const cleanupParams = {
@@ -61,16 +61,16 @@ const cleanupParams = {
 const emptyCleanup = { removedEntries: 0, archivedTranscriptArtifacts: 0 };
 const makeLogger = () => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() });
 
-function memoryConfig(workspace: string, memory?: OConfig["memory"]): OConfig {
+function memoryConfig(workspace: string, memory?: AurotroneConfig["memory"]): AurotroneConfig {
   return { cron: { enabled: false }, agents: { entries: { main: { workspace } } }, memory };
 }
 
-function publishConfig(config: OConfig) {
+function publishConfig(config: AurotroneConfig) {
   setRuntimeConfigSnapshot(config, config);
   onTestFinished(clearRuntimeConfigSnapshot);
 }
 
-function createManagedMemoryCore(config: OConfig, logger: OPluginApi["logger"]) {
+function createManagedMemoryCore(config: AurotroneConfig, logger: AurotronePluginApi["logger"]) {
   const runtime = createTestPluginApi().runtime;
   const resourceHost = new LegacyPluginSdkResourceHost();
   onTestFinished(() => resourceHost.close());
@@ -98,17 +98,17 @@ function createManagedMemoryCore(config: OConfig, logger: OPluginApi["logger"]) 
   };
 }
 
-function withState(label: string, run: (state: OTestState) => Promise<void>) {
-  return withOTestState({ label, layout: "state-only" }, run);
+function withState(label: string, run: (state: AurotroneTestState) => Promise<void>) {
+  return withAurotroneTestState({ label, layout: "state-only" }, run);
 }
 
 async function withPendingPreparation(
-  state: OTestState,
+  state: AurotroneTestState,
   run: (admission: StartupAdmission, activate: (prepare?: () => void) => void) => Promise<void>,
   phase: "inspection" | "preparation" = "inspection",
 ) {
-  const pathname = openOAgentDatabase({ agentId: "main" }).path;
-  await closeOAgentDatabasesAsync(state.stateDir);
+  const pathname = openAurotroneAgentDatabase({ agentId: "main" }).path;
+  await closeAurotroneAgentDatabasesAsync(state.stateDir);
   await withAgentDatabaseStartupAdmission(async (admission) => {
     const inspection = createDeferredCore<{ incompatible: []; indeterminate: [] }>();
     recordAgentDatabaseAdmissions(
@@ -126,7 +126,7 @@ async function withPendingPreparation(
       isCurrent: () => true,
       preparationReady: preparationReady.promise,
       openAgent: async () => {
-        openOAgentDatabase({ agentId: "main" });
+        openAurotroneAgentDatabase({ agentId: "main" });
         prepare?.();
       },
       migrateAgent: async () => {},
@@ -156,7 +156,7 @@ it("captures a store created during preparation only after admission completes",
       const cleanup = cleanupSessionLifecycleArtifacts({ ...cleanupParams, storePath });
       const outcome = expect(cleanup).resolves.toEqual(emptyCleanup);
       activate(() => {
-        openOAgentDatabase({ agentId: "main", path: storePath });
+        openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       });
       await outcome;
       expect(fs.existsSync(storePath)).toBe(true);
@@ -166,7 +166,7 @@ it("captures a store created during preparation only after admission completes",
 
 it("does not wait for unrelated pending agents when the selected agent is prepared", async () => {
   await withState("cleanup-prepared", async (state) => {
-    openOAgentDatabase({ agentId: "healthy" });
+    openAurotroneAgentDatabase({ agentId: "healthy" });
     await withPendingPreparation(state, async (admission) => {
       expect(admission.waitForAgentPreparation("healthy", { env: state.env })).toBeUndefined();
       await expect(
@@ -204,13 +204,13 @@ it.each(["failed", "stopped"] as const)("rejects cleanup when startup is %s", as
 
 it("keeps the identity guard when an existing database is replaced", async () => {
   await withState("cleanup-owner-change", async (state) => {
-    const databasePath = openOAgentDatabase({ agentId: "main" }).path;
-    await closeOAgentDatabasesAsync(state.stateDir);
+    const databasePath = openAurotroneAgentDatabase({ agentId: "main" }).path;
+    await closeAurotroneAgentDatabasesAsync(state.stateDir);
     const cleanup = cleanupSessionLifecycleArtifacts(cleanupParams);
     fs.renameSync(databasePath, `${databasePath}.previous`);
-    openOAgentDatabase({ agentId: "main" });
+    openAurotroneAgentDatabase({ agentId: "main" });
     await expect(cleanup).rejects.toThrow("SQLite lifecycle cleanup database owner changed");
-    await closeOAgentDatabasesAsync(state.stateDir);
+    await closeAurotroneAgentDatabasesAsync(state.stateDir);
     await expect(cleanupSessionLifecycleArtifacts(cleanupParams)).resolves.toEqual(emptyCleanup);
   });
 });

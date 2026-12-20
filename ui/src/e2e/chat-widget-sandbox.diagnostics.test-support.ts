@@ -5,7 +5,7 @@ import type { BrowserContext, Page } from "playwright";
 export async function installWidgetPromptDiagnostics(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {
     const events: unknown[] = [];
-    Object.defineProperty(window, "oSyntheticWidgetTimeline", { value: events });
+    Object.defineProperty(window, "aurotroneSyntheticWidgetTimeline", { value: events });
     const element = (value: EventTarget | null) =>
       value instanceof Element ? { tag: value.tagName, id: value.id.slice(0, 32) } : null;
     const record = (kind: string, detail: Record<string, unknown> = {}) => {
@@ -57,7 +57,7 @@ export async function installWidgetPromptDiagnostics(context: BrowserContext): P
         }
       }
     });
-    document.addEventListener("o-widget-prompt", () => record("prompt-dispatched"), true);
+    document.addEventListener("aurotrone-widget-prompt", () => record("prompt-dispatched"), true);
   });
 }
 
@@ -67,8 +67,8 @@ export async function retainWidgetPromptFailure(page: Page, artifactDir: string)
     try {
       const events = await frame.evaluate(
         () =>
-          (window as Window & { oSyntheticWidgetTimeline?: unknown[] })
-            .oSyntheticWidgetTimeline ?? [],
+          (window as Window & { aurotroneSyntheticWidgetTimeline?: unknown[] })
+            .aurotroneSyntheticWidgetTimeline ?? [],
       );
       frames.push({ index, events });
     } catch {

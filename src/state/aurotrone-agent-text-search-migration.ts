@@ -18,7 +18,7 @@ const trigger = template(
   postgresSearchTextTriggerSql({ table: "__TABLE__", field: "__FIELD__", sync: "__SYNC__" }),
 );
 const backfill = template(
-  `UPDATE __TABLE__ SET o_search = ${postgresSearchVectorSql("__CONFIG__", "__FIELD__", 2)}`,
+  `UPDATE __TABLE__ SET aurotrone_search = ${postgresSearchVectorSql("__CONFIG__", "__FIELD__", 2)}`,
 );
 
 function migrateAgentTextIndexes(statements: string, includeTranscript = true): string {
@@ -26,11 +26,11 @@ function migrateAgentTextIndexes(statements: string, includeTranscript = true): 
     UNION ALL`;
   return `DO $migration$
 DECLARE text_index jsonb; tbl text; fld text; sync text;
-  config text := format('%I.%I', current_schema(), 'o_simple_unaccent');
+  config text := format('%I.%I', current_schema(), 'aurotrone_simple_unaccent');
 BEGIN
   FOR text_index IN
     ${includeTranscript ? transcript : ""}
-    SELECT indexes.value FROM o_schema_meta meta,
+    SELECT indexes.value FROM aurotrone_schema_meta meta,
       jsonb_each(coalesce((to_jsonb(meta)->>'search_extensions')::jsonb, '{}'::jsonb)) extensions,
       jsonb_each(coalesce(extensions.value->'text', '{}'::jsonb)) indexes
     WHERE meta.store = 'agent'
@@ -45,7 +45,7 @@ END $migration$;`;
 }
 
 export const AGENT_TEXT_SEARCH_POSTGRES_SQL = migrateAgentTextIndexes(
-  `EXECUTE format('ALTER TABLE %s ALTER COLUMN o_search DROP EXPRESSION', tbl);
+  `EXECUTE format('ALTER TABLE %s ALTER COLUMN aurotrone_search DROP EXPRESSION', tbl);
     EXECUTE format('${trigger}', tbl, fld, sync);
     EXECUTE format('${backfill}', tbl, fld, sync, config);`,
 );

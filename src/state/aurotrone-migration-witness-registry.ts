@@ -1,9 +1,9 @@
-import type { OMigrationWitness } from "./o-migration-witness.schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-schema-versions.js";
+import type { AurotroneMigrationWitness } from "./aurotrone-migration-witness.schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 
 export function assertMigrationWitnessRegistryPreserved(
-  original: OMigrationWitness,
-  current: OMigrationWitness,
+  original: AurotroneMigrationWitness,
+  current: AurotroneMigrationWitness,
 ): void {
   if (!current.registryMigrationBinding) {
     return;

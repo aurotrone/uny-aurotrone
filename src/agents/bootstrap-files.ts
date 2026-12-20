@@ -3,7 +3,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import type { ChatType } from "../channels/chat-type.js";
 import { prepareSessionTranscriptHydration } from "../config/sessions/session-transcript-hydration.js";
 import type { AgentContextInjection } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentBootstrapHookContext } from "../hooks/internal-hook-types.js";
 import { createInternalHookEvent, triggerInternalHook } from "../hooks/internal-hooks.js";
 import { rememberBoundedKey } from "../infra/dedupe.js";
@@ -50,7 +50,7 @@ const BOOTSTRAP_WARNING_DEDUPE_LIMIT = 1024;
 const seenBootstrapWarnings = new Set<string>();
 
 export function resolveContextInjectionMode(
-  config?: OConfig,
+  config?: AurotroneConfig,
   agentId?: string | null,
 ): AgentContextInjection {
   const agentMode =
@@ -145,7 +145,7 @@ type BootstrapFileResolutionParams = {
   bootstrapUserProfileId?: string;
   workspaceDir: string;
   executionWorkspaceDir?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sessionId?: string;
   chatType?: ChatType;

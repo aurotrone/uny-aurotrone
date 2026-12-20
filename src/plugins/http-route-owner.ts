@@ -19,15 +19,15 @@ import { withPluginRuntimeGenerationRegistryScope } from "./runtime/generation-s
 type RouteViews = Set<WeakRef<PluginRegistry>>;
 type RouteOwner = PluginInstanceResource | string | undefined;
 const registryViews = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRouteOwners"),
+  Symbol.for("aurotrone.pluginHttpRouteOwners"),
   () => new WeakMap<PluginRegistry, Map<RouteOwner, RouteViews>>(),
 );
 const entryViews = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRouteEntryOwners"),
+  Symbol.for("aurotrone.pluginHttpRouteEntryOwners"),
   () => new WeakMap<PluginHttpRouteRegistration, { owner: RouteOwner; views: RouteViews }>(),
 );
 export const pluginHttpRouteChanges = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRouteChangeListeners"),
+  Symbol.for("aurotrone.pluginHttpRouteChangeListeners"),
   (): { onChange?: () => void } => ({}),
 );
 

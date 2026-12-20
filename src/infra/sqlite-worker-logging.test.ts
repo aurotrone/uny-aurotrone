@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 it("persists worker diagnostics through backend close without contaminating JSON stdout", async () => {
-  const root = tempDirs.make("o-worker-logging-");
+  const root = tempDirs.make("aurotrone-worker-logging-");
   const databasePath = path.join(root, "fixture.sqlite");
   await fs.writeFile(databasePath, "");
   vi.stubEnv("AUROTRONE_LOG_LEVEL", "debug");

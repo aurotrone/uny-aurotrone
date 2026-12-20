@@ -349,7 +349,7 @@ it.each(["flat array", "inherited object"])(
 it("keeps supplied-env managed TLS on the HTTPS proxy hop", () =>
   withProxyFixture(async (fixture) => {
     const { httpsProxy, connections, certificate } = fixture;
-    const dir = tempDirs.make("o-socks-ca-");
+    const dir = tempDirs.make("aurotrone-socks-ca-");
     const caFile = path.join(dir, "ca.pem");
     await writeFile(caFile, certificate);
     const dispatcher = envProxy(fixture, { httpsProxy }, undefined, {

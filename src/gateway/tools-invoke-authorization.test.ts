@@ -15,17 +15,17 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { linkOIdUserProfile } from "../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import type * as GatewayCall from "./call.js";
 import { STARTUP_UNAVAILABLE_GATEWAY_METHODS } from "./methods/core-method-policy.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+} from "./aurotrone-id/tunnel-principal.js";
 import { expectRpcFailure, expectRpcSuccess } from "./rpc-frame.test-support.js";
 import {
   createDispatchTestHarness,
@@ -45,7 +45,7 @@ type FixtureTool = Pick<AnyAgentTool, "name" | "parameters"> &
 const runtime = vi.hoisted(() => {
   const execute = vi.fn(async () => ({ ok: true }));
   return {
-    cfg: {} as OConfig,
+    cfg: {} as AurotroneConfig,
     authorize: vi.fn(),
     beforeHook: vi.fn(async ({ params }: { params: Record<string, unknown> }) => ({
       blocked: false as const,
@@ -72,7 +72,7 @@ vi.mock("./call.js", async (importOriginal) => ({
 }));
 vi.mock("./auth.js", () => ({ authorizeHttpGatewayConnect: runtime.authorize }));
 // mock-isolation: Keep execution inert while exercising HTTP and WebSocket authorization.
-vi.mock("../agents/o-tools.js", () => ({ createOToolsAsync: runtime.createTools }));
+vi.mock("../agents/aurotrone-tools.js", () => ({ createAurotroneToolsAsync: runtime.createTools }));
 vi.mock("../agents/agent-tools.before-tool-call.js", () => ({
   runBeforeToolCallHook: runtime.beforeHook,
 }));
@@ -97,7 +97,7 @@ beforeEach(() => {
 const postToolsInvoke = async (body: Record<string, unknown>, scopes = "operator.write") =>
   await fetch(`http://127.0.0.1:${sharedPort}/tools/invoke`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-o-scopes": scopes },
+    headers: { "content-type": "application/json", "x-aurotrone-scopes": scopes },
     body: JSON.stringify(body),
   });
 
@@ -520,14 +520,14 @@ it.each([false, true])(
           accountId: "required-admin",
           role: "display-only",
         };
-        linkOIdUserProfile(
+        linkAurotroneIdUserProfile(
           { profileId: profile.id, accountId: principal.accountId, email: null },
           {},
         );
-        setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+        setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
         runtime.cfg = {
           gateway: {
-            oId: { enabled: true },
+            aurotroneId: { enabled: true },
             roles: {
               definitions: {
                 isolated: {
@@ -541,7 +541,7 @@ it.each([false, true])(
           },
         };
         setRuntimeConfigSnapshot(runtime.cfg);
-        setOIdTunnelPrincipalLookup(() => principal);
+        setAurotroneIdTunnelPrincipalLookup(() => principal);
         try {
           const sessionKey = "agent:main:host-tool-target";
           if (stored) {
@@ -553,7 +553,7 @@ it.each([false, true])(
           const result = await invokeGatewayTool({
             cfg: runtime.cfg,
             input: { name: "session_status", sessionKey },
-            oIdPrincipal: principal,
+            aurotroneIdPrincipal: principal,
             operatorRoleActor: { kind: "operator", profileId: profile.id },
             operatorScopes: ["operator.admin"],
             senderIsOwner: true,
@@ -563,8 +563,8 @@ it.each([false, true])(
           expect(JSON.stringify(result)).toContain("requires a sandboxed session");
           expect(runtime.execute).not.toHaveBeenCalled();
         } finally {
-          setOIdTunnelPrincipalLookup(undefined);
-          setOIdMemberAccountLookup(undefined);
+          setAurotroneIdTunnelPrincipalLookup(undefined);
+          setAurotroneIdMemberAccountLookup(undefined);
         }
       },
     );

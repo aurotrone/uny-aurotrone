@@ -9,13 +9,13 @@ const SHOWN_AT = Date.UTC(2026, 11, 2, 10, 0, 0);
 function mirror(text: string, marker: Record<string, unknown>, timestamp = SHOWN_AT) {
   return {
     role: "assistant",
-    api: "o-transcript",
+    api: "aurotrone-transcript",
     provider: "aurotrone",
     model: "delivery-mirror",
     content: [{ type: "text", text }],
     stopReason: "stop",
     timestamp,
-    oDeliveryMirror: marker,
+    aurotroneDeliveryMirror: marker,
   };
 }
 
@@ -42,13 +42,13 @@ const reply = (text: string) => ({
 
 const injectedNote = (text: string) => ({
   ...reply(text),
-  api: "o-transcript",
+  api: "aurotrone-transcript",
   provider: "aurotrone",
   model: "gateway-injected",
 });
 const stoppedPartial = () => ({
   ...injectedNote("STOPPED_PARTIAL"),
-  oAbort: { aborted: true },
+  aurotroneAbort: { aborted: true },
 });
 
 function renderedText(messages: readonly unknown[]): string[] {

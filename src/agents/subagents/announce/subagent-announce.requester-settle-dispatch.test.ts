@@ -24,7 +24,7 @@ import { getExistingSessionControllerMailbox } from "../../../sessions/session-c
 import { markReplyOperationExecutionStarted } from "../../../sessions/session-controller.state.js";
 import { rpcSourceTesting } from "../../../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createAdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { createCodingToolsGatewayCaller } from "../../agent-tools.caller.js";
 import { resolveConversationCapabilityProfile } from "../../conversation-capability-profile.js";
@@ -107,7 +107,7 @@ describe("requester settle dispatch deadline", () => {
   beforeEach(() => setRuntimeConfigSnapshot({}));
 
   it.each(["host", "sandbox"] as const)("resumes a yielded %s requester in its cwd", (kind) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const context = createContext();
       const source = await retainedOperatorFixture("settle-cwd-owner", context);
       const { child, params } = dispatchFixture();
@@ -210,7 +210,7 @@ describe("requester settle dispatch deadline", () => {
   it.each([false, true])(
     "delivers overlapping completions under their own invocations (frozen=%s)",
     (frozen) =>
-      withOTestState({ scenario: "minimal" }, async () => {
+      withAurotroneTestState({ scenario: "minimal" }, async () => {
         const context = createContext();
         const source = await retainedOperatorFixture("settle-owner", context);
         const children = ["first", "second"].map((name) => {

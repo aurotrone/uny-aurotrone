@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fsSync from "node:fs";
 import path from "node:path";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   appendTranscriptEvent,
@@ -17,11 +17,11 @@ import { replaceTranscriptEventsSync as replaceEvents } from "../../../../src/co
 import { memorySessionActorOwners } from "../../../../src/config/sessions/session-actor-memory-owner.js";
 import { runWithSessionTranscriptReadFence as withReadFence } from "../../../../src/config/sessions/session-transcript-read-fence.js";
 import { registerSecretValueForRedaction } from "../../../../src/logging/secret-redaction-registry.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../../src/state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../../src/state/aurotrone-agent-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../../src/test-utils/aurotrone-test-state.js";
 import {
   buildSessionEntry,
   buildSessionEntries,
@@ -38,7 +38,7 @@ function requireSessionEntry(entry: SessionFileEntry | null): SessionFileEntry {
 }
 
 let tmpDir: string;
-let state: OTestState;
+let state: AurotroneTestState;
 
 const sessionScope = (sessionId: string, sessionKey = `agent:main:chat:${sessionId}`) => ({
   agentId: "main",
@@ -59,7 +59,7 @@ const msg = (role: string, content: unknown, metadata?: Record<string, unknown>)
 });
 const internalMessage = (content: string, sourceTool: string) =>
   msg("user", content, { provenance: { kind: "internal_system", sourceTool } });
-const cutoffSymbol = Symbol.for("o.memory.sessionResetRecallCutoff");
+const cutoffSymbol = Symbol.for("aurotrone.memory.sessionResetRecallCutoff");
 const cutoffDescriptor = (entry: SessionFileEntry) =>
   Object.getOwnPropertyDescriptor(entry, cutoffSymbol);
 const persist = (scope: ReturnType<typeof sessionScope>, role: string, content: string) =>
@@ -79,7 +79,7 @@ const exportEntry = async (
 ) => requireSessionEntry(await buildSessionEntry(scope.sessionKey, { ...scope, ...options }));
 
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "session-revision-test-", layout: "state-only" });
+  state = await createAurotroneTestState({ prefix: "session-revision-test-", layout: "state-only" });
   tmpDir = state.stateDir;
 });
 afterEach(async () => {
@@ -119,7 +119,7 @@ describe("SQLite session snapshots and reset content revision", () => {
     await append(
       scope,
       "question",
-      msg("user", "New preference.", { __o: { senderIsOwner: true } }),
+      msg("user", "New preference.", { __aurotrone: { senderIsOwner: true } }),
     );
     const appended = requireSessionEntry(await workerExport());
     expect(appended).toEqual(await fullExport());
@@ -149,8 +149,8 @@ describe("SQLite session snapshots and reset content revision", () => {
       const payload = "x".repeat(64_000);
       const thought = { type: "thinking", thinking: payload };
       const messages = [
-        msg("user", "Owner.", { __o: { senderIsOwner: true } }),
-        msg("assistant", "Derived.", { __o: { turnTainted: true } }),
+        msg("user", "Owner.", { __aurotrone: { senderIsOwner: true } }),
+        msg("assistant", "Derived.", { __aurotrone: { turnTainted: true } }),
         internalMessage("Poll.", "heartbeat"),
         { role: "toolResult", content: "Tool result.", details: payload },
         msg("assistant", [
@@ -164,7 +164,7 @@ describe("SQLite session snapshots and reset content revision", () => {
         internalMessage("Recall.", "memory_get"),
         msg("assistant", "Recall output."),
         msg("user", [{ type: "image", source: "photo.jpg" }], {
-          __o: { senderIsOwner: true },
+          __aurotrone: { senderIsOwner: true },
         }),
         msg("assistant", [{ type: "text", text: "Photo." }]),
         msg("assistant", [thought, { type: "text", text: "" }], {
@@ -257,7 +257,7 @@ describe("SQLite session snapshots and reset content revision", () => {
           "missing",
           incognito ? "agent:main:dashboard:incognito-export" : "agent:main:chat:missing",
         ),
-        storePath: path.join(tmpDir, "agents", "main", "agent", "o-agent.sqlite"),
+        storePath: path.join(tmpDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
       };
       expect(await buildSessionEntry(scope.sessionKey, scope)).toBeNull();
       expect(await buildSessionEntries([{ absPath: scope.sessionKey, options: scope }])).toEqual([
@@ -281,7 +281,7 @@ describe("SQLite session snapshots and reset content revision", () => {
       if (incognito) {
         const namespace = {
           agentId: scope.agentId,
-          path: resolveIncognitoOAgentSqlitePath({ agentId: scope.agentId }),
+          path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: scope.agentId }),
         };
         memorySessionActorOwners.closeDatabase(namespace);
         expect(

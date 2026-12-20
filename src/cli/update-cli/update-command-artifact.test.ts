@@ -10,7 +10,7 @@ import {
 } from "../../infra/package-update-steps.test-support.js";
 import type { PackageUpdateTransaction } from "../../infra/package-update-swap-contract.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { resolveGlobalInstallTarget } from "../../infra/update-global.js";
 import { packToArchive } from "../../plugins/test-helpers/archive-fixtures.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
@@ -64,8 +64,8 @@ it.each([
     await fs.mkdir(canonicalState, { mode: 0o700 });
     await fs.mkdir(canonicalTmp);
     await fs.mkdir(control, { mode: 0o700 });
-    const resolveTempRoot = tempRoot.resolvePreferredOTmpDir;
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockImplementation(() =>
+    const resolveTempRoot = tempRoot.resolvePreferredAurotroneTmpDir;
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockImplementation(() =>
       action === "unsafe-temp"
         ? resolveTempRoot({ preferredDir: path.join(control, "aurotrone"), tmpdir: () => control })
         : control,
@@ -115,7 +115,7 @@ it.each([
       fs.mkdirSync(process.env.AUROTRONE_STATE_DIR,{recursive:true});
       fs.writeFileSync(path.join(process.env.AUROTRONE_STATE_DIR,'lifecycle'),'private');
       fs.writeFileSync(path.join(os.tmpdir(),'lifecycle'),'private');
-      fs.writeFileSync('lifecycle-paths.json',JSON.stringify({home:process.env.HOME,oHome:process.env.AUROTRONE_HOME,state:process.env.AUROTRONE_STATE_DIR,tmp:os.tmpdir()}));
+      fs.writeFileSync('lifecycle-paths.json',JSON.stringify({home:process.env.HOME,aurotroneHome:process.env.AUROTRONE_HOME,state:process.env.AUROTRONE_STATE_DIR,tmp:os.tmpdir()}));
       for(const key of ['STATE_DIRECTORY','AUROTRONE_AGENT_DIR','NODE_COMPILE_CACHE']) {
         if(process.env[key]) fs.writeFileSync(path.join(process.env[key],'leaked'),'bad');
       }
@@ -177,7 +177,7 @@ it.each([
             await runFreshUpdateArtifact({initialization,stageParams:()=>params,json:true},async()=>{
               const stage=initialization.stagedPackage;
               const paths=JSON.parse(fs.readFileSync(path.join(stage.root,'lifecycle-paths.json'),'utf8'));
-              const identity=fs.statSync(paths.oHome,{bigint:true});
+              const identity=fs.statSync(paths.aurotroneHome,{bigint:true});
               observed={paths,stageRoot:stage.root,dev:String(identity.dev),ino:String(identity.ino)};
               try {
                 await stage.run({...params,nodeRunner:process.execPath,validateCandidate:async()=>[],beforeActivate:async()=>{throw new CommandProcessCleanupError();},onTransaction:()=>{throw new Error('Unexpected publication');}});
@@ -186,7 +186,7 @@ it.each([
             throw new Error('Expected canonical cleanup uncertainty');
           } catch(error) { assert(hasCommandProcessCleanupError(error)); }
           assert(observed);
-          observed.retainedBeforeExit=fs.existsSync(observed.paths.oHome);
+          observed.retainedBeforeExit=fs.existsSync(observed.paths.aurotroneHome);
           fs.writeFileSync(${JSON.stringify(receipt)},JSON.stringify(observed));
           process.exit(0);`;
       try {
@@ -207,7 +207,7 @@ it.each([
       }
       const observed = JSON.parse(await fs.readFile(receipt, "utf8"));
       expect(observed.retainedBeforeExit).toBe(true);
-      expect(await fs.stat(observed.paths.oHome, { bigint: true })).toMatchObject({
+      expect(await fs.stat(observed.paths.aurotroneHome, { bigint: true })).toMatchObject({
         dev: BigInt(observed.dev),
         ino: BigInt(observed.ino),
       });
@@ -258,10 +258,10 @@ it.each([
         const paths = JSON.parse(
           await fs.readFile(path.join(stage.root, "lifecycle-paths.json"), "utf8"),
         );
-        isolatedHome = paths.oHome;
+        isolatedHome = paths.aurotroneHome;
         if (action === "unsafe-temp") {
-          expect(path.relative(canonicalState, paths.oHome).split(path.sep)[0]).toBe("tmp");
-          expect((await fs.stat(paths.oHome)).mode & 0o7777).toBe(0o700);
+          expect(path.relative(canonicalState, paths.aurotroneHome).split(path.sep)[0]).toBe("tmp");
+          expect((await fs.stat(paths.aurotroneHome)).mode & 0o7777).toBe(0o700);
         }
         expect(paths.home).toBe(home);
         expect(paths.state).not.toBe(canonicalState);
@@ -274,9 +274,9 @@ it.each([
         expect(await fs.readdir(canonicalTmp)).toEqual([]);
         expect(await fs.readFile(canonicalConfig, "utf8")).toBe("{}\n");
         if (action === "replace-workspace") {
-          await fs.rename(paths.oHome, `${paths.oHome}.displaced`);
-          await fs.mkdir(paths.oHome, { mode: 0o700 });
-          await fs.writeFile(path.join(paths.oHome, "replacement"), "must remain");
+          await fs.rename(paths.aurotroneHome, `${paths.aurotroneHome}.displaced`);
+          await fs.mkdir(paths.aurotroneHome, { mode: 0o700 });
+          await fs.writeFile(path.join(paths.aurotroneHome, "replacement"), "must remain");
           return;
         }
         if (action === "refuse") {
@@ -352,7 +352,7 @@ it("preserves an artifact refusal when private workspace cleanup also fails", as
   await withTestDir({ prefix: "artifact-cleanup-refusal-" }, async (base) => {
     const control = path.join(base, "control");
     await fs.mkdir(control, { mode: 0o700 });
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     const root = path.join(base, "candidate");
     await writePackageRoot(root, "1.0.1");
     await writeFixtureJson(path.join(root, "package.json"), {

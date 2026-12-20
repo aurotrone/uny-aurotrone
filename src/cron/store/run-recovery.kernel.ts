@@ -1,5 +1,5 @@
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { STARTUP_INTERRUPTED_ERROR } from "../execution-error-constants.js";
 import { cronRunLogEntryToDetail } from "../run-history-detail.js";
@@ -83,7 +83,7 @@ export function recoverCronJobInDatabase(
   params: {
     state: CronJobPolicyContext;
     storeKey: string;
-    database: OStateDatabase;
+    database: AurotroneStateDatabase;
     receiptSchema: CronRunReceiptWriteSchema;
     notifications: DeferredCronNotifications;
   } & ({ job: CronJob; receipt?: CronRunReceipt } | { job?: undefined; receipt: CronRunReceipt }),

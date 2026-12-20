@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatToolActivity
-import ai.o.app.i18n.nativeString
-import ai.o.app.nonBlankString
+import ai.aurotrone.app.chat.ChatToolActivity
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.nonBlankString
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 

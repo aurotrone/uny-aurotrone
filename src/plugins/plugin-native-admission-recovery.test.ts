@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "./plugin-cache.js";
 import {
   nativeAdmissionStateFor,
@@ -11,7 +11,7 @@ import {
 import { createPluginNativeAdmission } from "./plugin-native-admission.js";
 
 it("puts a published namespace back in the shared map after a prune", async () => {
-  await withOTestState({ label: "native-republish-prune" }, async (state) => {
+  await withAurotroneTestState({ label: "native-republish-prune" }, async (state) => {
     const root = state.path("plugin");
     const capture = state.path("capture");
     fs.mkdirSync(root);
@@ -56,7 +56,7 @@ it("puts a published namespace back in the shared map after a prune", async () =
 });
 
 it("keeps a recovered namespace resolvable after a newer receipt prunes the shared map", async () => {
-  await withOTestState({ label: "native-recovery-prune" }, async (state) => {
+  await withAurotroneTestState({ label: "native-recovery-prune" }, async (state) => {
     const root = state.path("plugin");
     const capture = state.path("capture");
     fs.mkdirSync(root);

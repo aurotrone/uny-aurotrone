@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolvePathViaExistingAncestorSync, safeRealpathSync } from "../../infra/boundary-path.js";
 import { isMissingPathError } from "../../infra/errors.js";
 import { walkDirectorySync } from "../../infra/fs-safe.js";
@@ -55,7 +55,7 @@ type SkillDiscoveryBudget = {
   truncated: boolean;
 };
 
-export function resolveSkillDiscoveryLimits(config?: OConfig): ResolvedSkillDiscoveryLimits {
+export function resolveSkillDiscoveryLimits(config?: AurotroneConfig): ResolvedSkillDiscoveryLimits {
   const limits = config?.skills?.limits;
   return {
     maxCandidatesPerRoot: limits?.maxCandidatesPerRoot ?? DEFAULT_MAX_CANDIDATES_PER_ROOT,
@@ -266,7 +266,7 @@ function warnEscapedSkillPath(params: {
       ? ""
       : ` rootResolved=${compactRootRealPath}`;
   const candidateIsSymlink = isSymlinkPath(params.candidatePath);
-  const bundled = params.source === "o-bundled";
+  const bundled = params.source === "aurotrone-bundled";
   const reason = bundled
     ? candidateIsSymlink
       ? "bundled-symlink-escape"
@@ -366,13 +366,13 @@ function resolveNestedSkillsRoot(
 }
 
 function shouldEnforceConfiguredSkillRootContainment(source: string): boolean {
-  return source !== "o-managed" && source !== "agents-skills-personal";
+  return source !== "aurotrone-managed" && source !== "agents-skills-personal";
 }
 
 function shouldUseConfiguredSymlinkTargets(source: string): boolean {
   return (
-    source === "o-workspace" ||
-    source === "o-extra" ||
+    source === "aurotrone-workspace" ||
+    source === "aurotrone-extra" ||
     source === "agents-skills-project"
   );
 }
@@ -420,7 +420,7 @@ export function discoverSkillCandidates(params: {
   let tracking: ReturnType<typeof readAuroHubSkillsLockfileStatusSync> | undefined;
   const legacyMarker = (dir: string) => {
     if (
-      (params.source !== "o-managed" && params.source !== "o-workspace") ||
+      (params.source !== "aurotrone-managed" && params.source !== "aurotrone-workspace") ||
       path.dirname(dir) !== rootDir
     ) {
       return undefined;
@@ -433,7 +433,7 @@ export function discoverSkillCandidates(params: {
       ? marker
       : undefined;
   };
-  const rootIsContainer = params.source === "o-workshop" || Boolean(acceptDirectChild);
+  const rootIsContainer = params.source === "aurotrone-workshop" || Boolean(acceptDirectChild);
   const baseDir = rootIsContainer
     ? rootDir
     : resolveNestedSkillsRoot(rootDir, params.limits.maxCandidatesPerRoot, legacyMarker);
@@ -474,7 +474,7 @@ export function discoverSkillCandidates(params: {
     };
     const candidatePath = path.join(skillDir, fileName ?? "SKILL.md");
     if (
-      source === "o-extra" &&
+      source === "aurotrone-extra" &&
       process.platform !== "win32" &&
       skillFileStat?.isFile() &&
       safeRealpathSync(candidatePath) === path.join(skillDirRealPath, "SKILL.md")
@@ -619,7 +619,7 @@ export function discoverSkillCandidates(params: {
     }
     const candidatePath = path.resolve(candidate.skillDir);
     const maxGroupedDepth =
-      params.source === "o-extra" &&
+      params.source === "aurotrone-extra" &&
       !baseDirIsNestedSkillsRoot &&
       !baseDirLooksLikeSkillsRoot &&
       candidatePath !== nestedSkillsRootPath &&

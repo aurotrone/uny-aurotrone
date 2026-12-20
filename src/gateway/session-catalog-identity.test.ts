@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import * as nativeProfiles from "../state/user-profile-list.native.js";
 import { linkEmail, syncGitHubIdentity } from "../state/user-profile-writes.worker.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   resolveSessionCatalogProfileRelation,
   prepareSessionCatalogRelationIdentity,
@@ -28,7 +28,7 @@ const profile = (accountId: number, login: string, name?: string) =>
   });
 
 it("projects lazy, merged and refreshed identities through legacy and prepared readers", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const primary = profile(101, "primary", "One Person");
     const secondary = profile(102, "secondary");
     const primaryActor = { type: "human", source: "profile", id: primary.id } as const;
@@ -46,7 +46,7 @@ it("projects lazy, merged and refreshed identities through legacy and prepared r
     });
     expect(nativeReads).toHaveBeenCalledTimes(2);
     nativeReads.mockRestore();
-    const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const remote = remoteParticipant("remote", "profile");
     const unlinked = await prepareLinker({ participants: [remote] });
     expect(unlinked.linkParticipant(remote)).toBe(remote);
@@ -60,7 +60,7 @@ it("projects lazy, merged and refreshed identities through legacy and prepared r
       expect(linker.linkParticipant(remoteParticipant(id)).identity).toEqual(linkedIdentity);
     }
     expect(linker.resolveOwner("github:secondary")?.id).toBe(primary.id);
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const prepare = database.db.prepare.bind(database.db);
     const hostSql = vi.spyOn(database.db, "prepare").mockImplementation((sql: string) => {
       if (/user_profiles|user_profile_identities/.test(sql)) {
@@ -113,7 +113,7 @@ it("projects lazy, merged and refreshed identities through legacy and prepared r
 });
 
 it("resolves me through verified numeric identity and rejects an unknown source target", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const person = profile(5151, "relation-person");
     const query = { relationship: "involving", target: { type: "me" } } as const;
     await expect(resolveSessionCatalogProfileRelation(query)).rejects.toThrow(

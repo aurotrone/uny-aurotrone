@@ -33,7 +33,7 @@ struct BoundedProcessTests {
     @Test(arguments: ["exit", "timeout", "cancel"])
     func `retained browser actions stop with their exact helper`(_ terminal: String) async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-handoff-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-handoff-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: directory) }
         let release = directory.appendingPathComponent("release")
@@ -149,7 +149,7 @@ struct BoundedProcessTests {
 
     @Test func `captures parallel script exits during monitor registration`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-bounded-process-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-bounded-process-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let script = directory.appendingPathComponent("instant-exit")
@@ -174,7 +174,7 @@ struct BoundedProcessTests {
 
     @Test func `times out and reaps a TERM-resistant process group`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-bounded-process-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-bounded-process-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let parentPIDFile = directory.appendingPathComponent("parent.pid")
@@ -224,7 +224,7 @@ struct BoundedProcessTests {
 
     @Test func `cancellation reaps the process group`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-bounded-process-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-bounded-process-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let parentPIDFile = directory.appendingPathComponent("parent.pid")
@@ -276,7 +276,7 @@ struct BoundedProcessTests {
 
     @Test func `rejects excessive output and reaps the producer`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-bounded-process-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-bounded-process-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let pidFile = directory.appendingPathComponent("producer.pid")

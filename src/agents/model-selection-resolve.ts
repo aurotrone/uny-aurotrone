@@ -2,7 +2,7 @@ import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveAgentModelFallbacksOverride,
   resolveSubagentSpawnModelFallbacksOverride,
@@ -58,7 +58,7 @@ export function resolveModelAliasFromPair(
 }
 
 export function resolveConfiguredModelFallbacks(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
 }): string[] {
   if (params.agentId) {
@@ -81,7 +81,7 @@ export function resolveAllowedModelRefCore(
 }
 
 export function resolveImageModelSelection(
-  params: { cfg: OConfig | undefined } & ModelManifestNormalizationContext,
+  params: { cfg: AurotroneConfig | undefined } & ModelManifestNormalizationContext,
 ) {
   const primary = resolveAgentModelPrimaryValue(params.cfg?.agents?.defaults?.imageModel);
   let defaultProvider = DEFAULT_PROVIDER;
@@ -110,7 +110,7 @@ export function resolveImageModelSelection(
 
 export function resolveFallbackModelSelection(
   params: {
-    cfg: OConfig | undefined;
+    cfg: AurotroneConfig | undefined;
     agentId?: string;
     allowPluginNormalization?: boolean;
   } & ModelManifestNormalizationContext,
@@ -137,7 +137,7 @@ export function resolveFallbackModelSelection(
   return { primary, defaultProvider, allowPluginModelAliases, aliasIndex };
 }
 
-export function resolvePreparedModelFallbackInputs(cfg: OConfig, agentId?: string) {
+export function resolvePreparedModelFallbackInputs(cfg: AurotroneConfig, agentId?: string) {
   const subagent = cfg.agents?.defaults?.subagents?.model;
   const primary = agentId
     ? resolveSubagentConfiguredModelSelection({ cfg, agentId, includeAgentPrimary: false })

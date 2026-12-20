@@ -1,14 +1,14 @@
-import type { CreateSandboxBackendParams } from "o/plugin-sdk/sandbox";
+import type { CreateSandboxBackendParams } from "aurotrone/plugin-sdk/sandbox";
 import {
   createSandboxBrowserConfig,
   createSandboxPruneConfig,
   createSandboxSshConfig,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 
 export function trustedOpenShellRuntimeOutput(phase = "Ready"): string {
   return JSON.stringify({
     phase,
-    annotations: { "o.ai/creation-source": `v1:${"1".repeat(64)}` },
+    annotations: { "aurotrone.ai/creation-source": `v1:${"1".repeat(64)}` },
   });
 }
 
@@ -18,11 +18,11 @@ export function createOpenShellBackendSandboxConfig(): CreateSandboxBackendParam
     backend: "openshell",
     scope: "session",
     workspaceAccess: "rw",
-    workspaceRoot: "/tmp/o-sandboxes",
+    workspaceRoot: "/tmp/aurotrone-sandboxes",
     dockerTmpfsSource: "configured",
     docker: {
-      image: "o-sandbox:bookworm-slim",
-      containerPrefix: "o-sbx-",
+      image: "aurotrone-sandbox:bookworm-slim",
+      containerPrefix: "aurotrone-sbx-",
       workdir: "/workspace",
       readOnlyRoot: false,
       tmpfs: [],
@@ -31,7 +31,7 @@ export function createOpenShellBackendSandboxConfig(): CreateSandboxBackendParam
       binds: [],
       env: {},
     },
-    ssh: createSandboxSshConfig("/tmp/o-sandboxes"),
+    ssh: createSandboxSshConfig("/tmp/aurotrone-sandboxes"),
     browser: createSandboxBrowserConfig(),
     tools: { allow: ["*"], deny: [] },
     prune: createSandboxPruneConfig(),

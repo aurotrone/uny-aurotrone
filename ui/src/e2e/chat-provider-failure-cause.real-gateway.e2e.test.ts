@@ -4,7 +4,7 @@ import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { buildControlUiSessionEntryUrl } from "../../../src/gateway/control-ui-session-entry-path.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.js";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.js";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
 import {
@@ -16,7 +16,7 @@ import { pairFixture } from "./chat-lifecycle.test-support.ts";
 import { callGateway, createChatGatewayInstance } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let upstreamRequests = 0;
 let blankToolStream = false;
 const opaqueDiagnostic = "Private provider diagnostic fixture-marker /fixture/internal";
@@ -324,7 +324,7 @@ suite.define(() => {
         const { messages } = JSON.parse(
           await callGateway(instance, "chat.history", { sessionKey }),
         ) as {
-          messages: Array<{ oRunError?: { cause?: unknown } }>;
+          messages: Array<{ aurotroneRunError?: { cause?: unknown } }>;
         };
         const cause = {
           provider: "route-fixture",
@@ -333,7 +333,7 @@ suite.define(() => {
         };
         expect({
           terminalDetails,
-          savedCauses: messages.flatMap((message) => message.oRunError?.cause ?? []),
+          savedCauses: messages.flatMap((message) => message.aurotroneRunError?.cause ?? []),
         }).toEqual({ terminalDetails: [expect.objectContaining(cause)], savedCauses: [cause] });
         const choose = notice.getByRole("button", { name: "Choose another model", exact: true });
         await choose.waitFor();
@@ -589,10 +589,10 @@ suite.define(() => {
             await callGateway(instance, "chat.history", { sessionKey }),
           ) as {
             messages: Array<{
-              oRunError?: { cause?: unknown; presentation?: { description?: string } };
+              aurotroneRunError?: { cause?: unknown; presentation?: { description?: string } };
             }>;
           };
-          const failures = messages.flatMap((message) => message.oRunError ?? []);
+          const failures = messages.flatMap((message) => message.aurotroneRunError ?? []);
           expect(failures.map((failure) => failure.cause)).toEqual([
             { provider: "rate-limit-unknown", model: "current", failoverReason: "rate_limit" },
           ]);

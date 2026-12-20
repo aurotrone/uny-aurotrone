@@ -43,11 +43,11 @@ vi.mock("./provider-manifest-defaults.generated.js", async (importOriginal) => {
   };
 });
 
-const makeTempDir = usePluginTempDir(afterEach, "o-manifest-registry", () => {
+const makeTempDir = usePluginTempDir(afterEach, "aurotrone-manifest-registry", () => {
   vi.restoreAllMocks();
 });
 
-function makeODevSourceRoot() {
+function makeAurotroneDevSourceRoot() {
   const root = makeTempDir();
   writeTextFile(root, "package.json", { name: "aurotrone" });
   writeTextFile(root, "pnpm-workspace.yaml", "packages: [extensions/*]\n");
@@ -57,7 +57,7 @@ function makeODevSourceRoot() {
 }
 
 function writeManifest(dir: string, manifest: Record<string, unknown>) {
-  writeTextFile(dir, "o.plugin.json", { configSchema: { type: "object" }, ...manifest });
+  writeTextFile(dir, "aurotrone.plugin.json", { configSchema: { type: "object" }, ...manifest });
 }
 
 function writeTextFile(rootDir: string, relativePath: string, value: string | object) {
@@ -269,7 +269,7 @@ describe("loadPluginManifestRegistry", () => {
       name: "@aurotrone/cached-manifest",
       aurotrone: { extensions: ["./index.js"] },
     });
-    const manifestPath = path.join(pluginDir, "o.plugin.json");
+    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
     writeManifest(pluginDir, { id: "cached-manifest", name: "Before" });
     writeTextFile(pluginDir, "assets/activity/before.svg", "before activity");
     const env = hermeticEnv({ AUROTRONE_STATE_DIR: stateDir });
@@ -499,7 +499,7 @@ describe("loadPluginManifestRegistry", () => {
     const candidates = ["first", "second"].map((parent) => {
       const rootDir = path.join(root, parent, "plugin");
       mkdirSafe(rootDir);
-      fs.writeFileSync(path.join(rootDir, "o.plugin.json"), '{"id":', "utf-8");
+      fs.writeFileSync(path.join(rootDir, "aurotrone.plugin.json"), '{"id":', "utf-8");
       writeTextFile(rootDir, "index.js", "export default {};");
       return createPluginCandidate("index", rootDir, "config", { sourceName: "index.js" });
     });
@@ -511,7 +511,7 @@ describe("loadPluginManifestRegistry", () => {
         expect.objectContaining({
           level: "error",
           pluginId: "index",
-          source: path.join(candidate.rootDir, "o.plugin.json"),
+          source: path.join(candidate.rootDir, "aurotrone.plugin.json"),
         }),
       ),
     );
@@ -536,7 +536,7 @@ describe("loadPluginManifestRegistry", () => {
   );
 
   it("prefers dev dist-runtime plugins over installed globals with the same id", () => {
-    const devSourceRoot = makeODevSourceRoot();
+    const devSourceRoot = makeAurotroneDevSourceRoot();
     const bundledDir = path.join(devSourceRoot, "dist-runtime/extensions/codex");
     const globalDir = makePluginDir("codex");
     mkdirSafe(bundledDir);
@@ -826,9 +826,9 @@ describe("loadPluginManifestRegistry", () => {
       undefined,
     ],
     [
-      "wecom-o-plugin",
+      "wecom-aurotrone-plugin",
       "wecom",
-      "@wecom/wecom-o-plugin",
+      "@wecom/wecom-aurotrone-plugin",
       "WeCom",
       "Enterprise WeChat conversation channel.",
       { type: "object", additionalProperties: false, properties: { corpId: { type: "string" } } },
@@ -903,7 +903,7 @@ describe("loadPluginManifestRegistry", () => {
       expectDiagnosticFields(registry, {
         level: "warn",
         pluginId: "static-provider",
-        source: path.join(dir, "o.plugin.json"),
+        source: path.join(dir, "aurotrone.plugin.json"),
         messageIncludes: "providerCatalogEntry must resolve inside the plugin root",
       });
     },
@@ -964,7 +964,7 @@ describe("loadPluginManifestRegistry", () => {
     expectDiagnosticFields(registry, {
       level: "warn",
       pluginId: "boundary-provider",
-      source: path.join(dir, "o.plugin.json"),
+      source: path.join(dir, "aurotrone.plugin.json"),
       messageIncludes: "providerCatalogEntry must resolve inside the plugin root",
     });
   });
@@ -1062,7 +1062,7 @@ describe("loadPluginManifestRegistry", () => {
   const invalidHostDiagnostic: CompatibilityDiagnostic = {
     level: "error",
     message:
-      'plugin manifest invalid | o.install.minHostVersion must use a semver floor in the form ">=x.y.z[-prerelease][+build]"',
+      'plugin manifest invalid | aurotrone.install.minHostVersion must use a semver floor in the form ">=x.y.z[-prerelease][+build]"',
   };
   it.each<[string, CompatibilityCase, CompatibilityDiagnostic?]>([
     [
@@ -1118,7 +1118,7 @@ describe("loadPluginManifestRegistry", () => {
       {
         level: "error",
         message:
-          "plugin manifest invalid | package.json o.compat.pluginApi must be a string",
+          "plugin manifest invalid | package.json aurotrone.compat.pluginApi must be a string",
       },
     ],
     ["beta on API floor", { pluginApi: ">=2026.5.27", version: "2026.5.27-beta.1" }],
@@ -1324,8 +1324,8 @@ describe("loadPluginManifestRegistry", () => {
       if (
         !linkFile(
           mode,
-          path.join(outsideDir, "o.plugin.json"),
-          path.join(rootDir, "o.plugin.json"),
+          path.join(outsideDir, "aurotrone.plugin.json"),
+          path.join(rootDir, "aurotrone.plugin.json"),
         )
       ) {
         return;

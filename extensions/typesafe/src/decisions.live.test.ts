@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { validateDecisionResultV2, type DecisionBatchV2 } from "o/plugin-sdk/decisions";
-import { createSolidPngBuffer } from "o/plugin-sdk/test-fixtures";
+import { validateDecisionResultV2, type DecisionBatchV2 } from "aurotrone/plugin-sdk/decisions";
+import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 import { registeredPreparedDecisionProvider } from "./transport.test-support.js";
 

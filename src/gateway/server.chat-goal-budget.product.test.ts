@@ -40,7 +40,7 @@ it(
     await fs.mkdir(state.workspaceDir, { recursive: true });
     await fs.writeFile(poemFile, "A synthetic poem for the Goal budget regression.\n");
     let needsRead = true;
-    const storePath = state.path("agent", "o-agent.sqlite");
+    const storePath = state.path("agent", "aurotrone-agent.sqlite");
     const scope = { storePath, sessionKey: "" };
     const provider = productProvider(errors, (text, response) => {
       if (text.includes("conversationLabelSource")) {

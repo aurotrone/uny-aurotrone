@@ -5,7 +5,7 @@ import { dispatchGatewayMethodInProcess } from "../../../gateway/server-plugin-i
 import { createContext as createGatewayContext } from "../../../gateway/server-plugin-in-process-dispatch.test-support.js";
 import * as rootWork from "../../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { getOStateWorkerOwner } from "../../../state/o-state-worker-owner.js";
+import { getAurotroneStateWorkerOwner } from "../../../state/aurotrone-state-worker-owner.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import { createRequesterTranscriptWriter } from "../../test-helpers/requester-transcript-writer.test-support.js";
 import { withGatewayToolCallerIdentity } from "../../tools/gateway-caller-context.js";
@@ -322,7 +322,7 @@ export function registerDeliveryRetryOwnerTests({
   helperMocks: { safeRemoveAttachmentsDir: Mock<() => Promise<void>> };
 }) {
   async function useRetryTimers() {
-    await getOStateWorkerOwner().close();
+    await getAurotroneStateWorkerOwner().close();
     vi.useFakeTimers();
   }
 

@@ -19,7 +19,7 @@ import {
   hasPluginLifecycleLease,
   withPluginLifecycleLease,
 } from "../plugins/plugin-lifecycle-lease.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createStatelessTemplatePackageReceipt } from "./package-stateless-receipt.js";
@@ -49,7 +49,7 @@ vi.mock("../plugins/management-mutations.js", () => ({
 }));
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 const integrity = `sha256:${"a".repeat(64)}`;
 type InstallOptions = NonNullable<Parameters<typeof installTemplatePackagesCore>[1]>;
 const realPreflightPluginInstall = preflightPluginInstall;
@@ -314,7 +314,7 @@ describe("Template committed plugin requirement handoff", () => {
   it.each([false, true])(
     "applies retained writes once after lease release (late failure=%s)",
     async (lateFailure) => {
-      const { root, env } = await runtimeEnv("o-template-runtime-");
+      const { root, env } = await runtimeEnv("aurotrone-template-runtime-");
       Object.assign(env, { AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled") });
       const workerEnv = { ...env };
       await withEnvAsync(env, async () => {

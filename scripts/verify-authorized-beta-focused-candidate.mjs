@@ -47,7 +47,7 @@ function main() {
     policy === null ||
     typeof policy !== "object" ||
     Array.isArray(policy) ||
-    policy.schema !== "o.authorized-beta-focused-policy.v1" ||
+    policy.schema !== "aurotrone.authorized-beta-focused-policy.v1" ||
     policy.mode !== "authorized-beta-focused-v1" ||
     ![policy.candidateSha, policy.baseCandidateSha, policy.reviewedHeadSha].every(
       (sha) => typeof sha === "string" && /^[a-f0-9]{40}$/u.test(sha),

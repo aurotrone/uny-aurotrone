@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension OChatView {
+extension AurotroneChatView {
     enum Layout {
         static let newTurnAnchor = UnitPoint(x: 0.5, y: ChatReadingPolicy.turnAnchor)
         static let liveEdgeThreshold: CGFloat = 48
@@ -22,9 +22,9 @@ extension OChatView {
     }
 }
 
-extension OChatView {
+extension AurotroneChatView {
     func speechChipIsPreparing(
-        _ speech: OChatSpeechController,
+        _ speech: AurotroneChatSpeechController,
         messageID: UUID) -> Bool?
     {
         switch speech.phase {
@@ -51,7 +51,7 @@ extension OChatView {
                         self.runPart(part, metadata: transcript.metadata, inputs: inputs)
                     }
                     Label(String(localized: "Interrupted"), systemImage: "stop.circle")
-                        .font(OChatTypography.transcriptBody)
+                        .font(AurotroneChatTypography.transcriptBody)
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("chat-interrupted")
                 }
@@ -95,14 +95,14 @@ extension OChatView {
 struct ChatRowPassInputs {
     let contextWindowTokens: Int?
     /// Each row looks up its own run instead of filtering every live call.
-    let liveToolCalls: [String: [OChatPendingToolCall]]
+    let liveToolCalls: [String: [AurotroneChatPendingToolCall]]
     /// Messages other people wrote in a shared chat, by row.
     var peers: [UUID: ChatPeerPlacement] = [:]
     /// "↩ name" lines by the row that shows them.
     var replyLines: [UUID: ChatReplyLine] = [:]
 
     @MainActor
-    func tools(for message: OChatMessage, model: OChatViewModel) -> [OChatPendingToolCall] {
+    func tools(for message: AurotroneChatMessage, model: AurotroneChatViewModel) -> [AurotroneChatPendingToolCall] {
         guard let run = message.workRunID, let calls = self.liveToolCalls[run] else { return [] }
         #if os(iOS)
         if message.content.contains(where: \.isToolCall) {
@@ -116,8 +116,8 @@ struct ChatRowPassInputs {
         return calls
     }
 
-    static func liveToolCallsByRun(_ calls: [OChatPendingToolCall]) -> [String: [OChatPendingToolCall]] {
-        var byRun: [String: [OChatPendingToolCall]] = [:]
+    static func liveToolCallsByRun(_ calls: [AurotroneChatPendingToolCall]) -> [String: [AurotroneChatPendingToolCall]] {
+        var byRun: [String: [AurotroneChatPendingToolCall]] = [:]
         for call in calls {
             guard let runID = call.runID else { continue }
             byRun[runID, default: []].append(call)
@@ -137,7 +137,7 @@ struct ChatRunStatusContent<Content: View>: View {
 
 #if os(iOS)
 struct ChatTimelineChange: ViewModifier {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let action: (UInt64, UInt64) -> Void
 
     func body(content: Content) -> some View {
@@ -166,7 +166,7 @@ struct ChatWorkingLineExit: ViewModifier {
 
 /// Owns the observation of the paced words; its parent only observes live-content shape.
 struct ChatLiveAssistantText<Content: View>: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     @ViewBuilder var content: (String) -> Content
 
     var body: some View {

@@ -23,12 +23,12 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../../config/runtime-snapshot.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resetGatewayWorkAdmission } from "../../../process/gateway-work-admission.js";
 import { prepareUserProfileSelectionAuthority } from "../../../state/user-channel-identity-operations.js";
 import { prepareUserProfileCatalog } from "../../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "../../auth-policy.js";
 import {
   acceptGatewayDeviceSourceAuthority,
@@ -61,7 +61,7 @@ function createGeneration(current?: string) {
   return new SharedGatewaySessionGenerationState({ current, required: null });
 }
 function createCaptureFixture(params: {
-  config: () => OConfig;
+  config: () => AurotroneConfig;
   profileId: string;
   method: string;
   policy?: Parameters<typeof captureGatewayAuthPolicy>[1];
@@ -130,9 +130,9 @@ afterEach(() => clearRuntimeConfigSnapshot());
 
 describe("authenticated request mutation custody", () => {
   it("retains the committed grant after revocation while refusing the next request", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const email = "retained-policy@example.test";
-      let committedConfig: OConfig = {
+      let committedConfig: AurotroneConfig = {
         gateway: { auth: { identityScopes: { [email]: ["operator.admin"] } } },
       };
       setRuntimeConfigSnapshot(committedConfig);
@@ -194,7 +194,7 @@ describe("authenticated request mutation custody", () => {
   });
 
   it("preserves wildcard ceilings while admitting queued work against current model restrictions", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const profile = ensureProfileForEmail("queued-model-ceiling@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const modelA = { provider: "fixture", model: "family-a" };
@@ -205,7 +205,7 @@ describe("authenticated request mutation custody", () => {
         scopes: ["operator.admin" as const],
         modelPolicy: { allow: ["fixture/family-*"] },
       };
-      let committedConfig: OConfig = {
+      let committedConfig: AurotroneConfig = {
         agents: { defaults: { model: "fixture/family-a" } },
         gateway: { roles: { default: "guest", definitions: { guest } } },
       };
@@ -323,8 +323,8 @@ describe("authenticated request mutation custody", () => {
     "fences new requests during tentative transport changes through %s",
     async (outcome) => {
       const generation = createGeneration("generation-a");
-      let committedConfig: OConfig = { gateway: { auth: { allowTailscale: true } } };
-      const nextConfig: OConfig = { gateway: { auth: { allowTailscale: false } } };
+      let committedConfig: AurotroneConfig = { gateway: { auth: { allowTailscale: true } } };
+      const nextConfig: AurotroneConfig = { gateway: { auth: { allowTailscale: false } } };
       const changesPolicy = outcome === "policy commit" || outcome === "policy rollback";
       setRuntimeConfigSnapshot(committedConfig);
       const connection = new AbortController();

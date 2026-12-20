@@ -13,11 +13,11 @@ import {
 } from "../config/sessions/session-entry-provenance.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import {
-  executeExistingOStateRead,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+  executeExistingAurotroneStateRead,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type {
   UserProfileCatalogIdentityInput,
   UserProfileCatalogIdentityRead,
@@ -35,8 +35,8 @@ async function prepareIdentityFacts(
   input: UserProfileCatalogIdentityInput,
   options: { env?: NodeJS.ProcessEnv } = {},
 ) {
-  const context = captureOStateReadWorkerContext(options);
-  const reply = await executeExistingOStateRead(
+  const context = captureAurotroneStateReadWorkerContext(options);
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userProfiles.catalogIdentity", input },
     { context, current: true },
@@ -63,7 +63,7 @@ function sourceLabel(value: string | null | undefined): string | undefined {
 }
 
 function verifiedGitHubIdentities(profileIds?: readonly string[]) {
-  return withExistingOStateDatabaseReadOnly(({ db }) =>
+  return withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
     tableExists(db, "user_profile_identities")
       ? selectStoredGitHubIdentities(db, profileIds)
       : undefined,
@@ -388,7 +388,7 @@ export async function prepareSessionCatalogRelationIdentity(
   query: SessionCatalogSourceProfileRelation,
   options: { env?: NodeJS.ProcessEnv } = {},
 ) {
-  const context = captureOStateReadWorkerContext(options);
+  const context = captureAurotroneStateReadWorkerContext(options);
   const authority = await captureUserProfileAuthorityRead(context.admission);
   const target = query.target;
   const facts = await prepareIdentityFacts(

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveTrustedOnePasswordCli } from "../onepassword-op-path.js";
 import type { AuditRow } from "./broker.js";
@@ -31,7 +31,7 @@ const brokerConfig = parseOnePasswordConfig({
   },
 });
 beforeEach(async () => {
-  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-onepassword-cli-"));
+  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onepassword-cli-"));
   tokenFile = path.join(tempDir, "token");
   vi.stubEnv("PATH", "");
   vi.stubEnv("AURO_1PASSWORD_OP", undefined);
@@ -43,7 +43,7 @@ beforeEach(async () => {
   });
 });
 
-async function run(args: string[], config: OConfig = {}): Promise<string> {
+async function run(args: string[], config: AurotroneConfig = {}): Promise<string> {
   output = "";
   const program = new Command().exitOverride();
   registerOnePasswordCommands({
@@ -58,11 +58,11 @@ async function run(args: string[], config: OConfig = {}): Promise<string> {
   return output;
 }
 
-const runJson = async (args: string[], config?: OConfig) =>
+const runJson = async (args: string[], config?: AurotroneConfig) =>
   JSON.parse(await run(args, config)) as Record<string, unknown>;
-const runStatus = (config: OConfig) => runJson(["secretref", "status", "--json"], config);
+const runStatus = (config: AurotroneConfig) => runJson(["secretref", "status", "--json"], config);
 
-const runSetup = (planPath: string, args = ["--openai-id", "op://o/OpenAI/credential"]) =>
+const runSetup = (planPath: string, args = ["--openai-id", "op://aurotrone/OpenAI/credential"]) =>
   run(["secretref", "setup", "--plan-out", planPath, ...args]);
 
 afterEach(async () => {
@@ -86,9 +86,9 @@ it.each(process.platform === "win32" ? [false] : [false, true])(
     expect(
       await runSetup(path.join(directory, "plan.json"), [
         "--openrouter-id",
-        "o/OpenRouter/credential",
+        "aurotrone/OpenRouter/credential",
         "--provider-key",
-        "xai=op://o/xAI/credential",
+        "xai=op://aurotrone/xAI/credential",
       ]),
     ).toContain(`Plan written to ${planPath}`);
     const plan: unknown = JSON.parse(await fs.readFile(planPath, "utf8"));
@@ -102,7 +102,7 @@ it.each(process.platform === "win32" ? [false] : [false, true])(
           ref: {
             source: "exec",
             provider: "onepassword",
-            id: "o/OpenRouter/credential",
+            id: "aurotrone/OpenRouter/credential",
           },
         },
         { providerId: "xai" },
@@ -111,7 +111,7 @@ it.each(process.platform === "win32" ? [false] : [false, true])(
   },
 );
 
-it.each(["op://o/../credential", "op://o\\OpenAI\\credential", "op://vault/clé"])(
+it.each(["op://aurotrone/../credential", "op://aurotrone\\OpenAI\\credential", "op://vault/clé"])(
   "rejects invalid 1Password ref %s",
   async (id) => {
     await expect(

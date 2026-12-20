@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { bundledPluginFile } from "o/plugin-sdk/test-fixtures";
+import { bundledPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, describe, expect, it } from "vitest";
 import { withEnv } from "../test-utils/env.js";
 import { buildPluginLoaderAliasMap } from "./sdk-alias.js";
 import { createPluginSdkAliasFixtureFactory, writePluginEntry } from "./sdk-alias.test-fixtures.js";
 import { createSyncSuiteTempRootTracker, mkdirSafeDir } from "./test-helpers/fs-fixtures.js";
 
-const temp = createSyncSuiteTempRootTracker("o-workspace-alias");
+const temp = createSyncSuiteTempRootTracker("aurotrone-workspace-alias");
 const createPluginSdkAliasFixture = createPluginSdkAliasFixtureFactory(temp.makeTempDir);
 afterAll(() => temp.cleanup());
 

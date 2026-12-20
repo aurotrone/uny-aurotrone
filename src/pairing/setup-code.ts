@@ -13,7 +13,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeTlsFingerprint } from "../../packages/gateway-client/src/client-address-utils.js";
 import { resolveGatewayPort } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { normalizeSecretInputString, resolveSecretInputRef } from "../config/types.secrets.js";
 import { materializeGatewayAuthSecretRefs } from "../gateway/auth-config-utils.js";
 import { assertExplicitGatewayAuthModeWhenBothConfigured } from "../gateway/auth-mode-policy.js";
@@ -62,7 +62,7 @@ type PairingSetupCommandRunner = (
 
 type PairingPublicOriginPreference = "fallback" | "prefer" | "mobile";
 
-export function resolveConfiguredPairingPublicUrl(config: OConfig): string | undefined {
+export function resolveConfiguredPairingPublicUrl(config: AurotroneConfig): string | undefined {
   const value = config.plugins?.entries?.["device-pair"]?.config?.["publicUrl"];
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
@@ -184,7 +184,7 @@ function validateMobilePairingUrl(url: string, source?: string): string | null {
 type ResolveAuthLabelResult = { label: "token" | "password" | "trusted-proxy" } | { error: string };
 
 function resolvePairingSetupAuthLabel(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): ResolveAuthLabelResult {
   const mode = cfg.gateway?.auth?.mode;
@@ -229,7 +229,7 @@ function resolvePairingSetupAuthLabel(
 }
 
 export async function resolvePairingGatewayUrl(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: {
     env: NodeJS.ProcessEnv;
     publicUrl?: string;
@@ -332,7 +332,7 @@ export async function resolvePairingGatewayUrl(
 }
 
 export async function resolvePairingSetupFromConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: {
     env?: NodeJS.ProcessEnv;
     publicUrl?: string;

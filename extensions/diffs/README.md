@@ -124,7 +124,7 @@ Explicit tool parameters still win over these defaults.
 
 ## Docs
 
-- https://docs.o.ai/tools/diffs
+- https://docs.aurotrone.ai/tools/diffs
 
 ## Package
 
@@ -147,7 +147,7 @@ Example:
       diffs: {
         enabled: true,
         config: {
-          viewerBaseUrl: "https://gateway.example.com/o",
+          viewerBaseUrl: "https://gateway.example.com/aurotrone",
         },
       },
     },
@@ -224,7 +224,7 @@ diff --git a/src/example.ts b/src/example.ts
 - Rendered PNG/PDF files keep the per-file header counts but omit the interactive view toggles.
 - The viewer is hosted locally through the gateway under `/plugins/diffs/...`.
 - Viewer HTML and metadata are ephemeral SQLite plugin blobs. The URL token is returned to the caller while SQLite stores only its SHA-256 hash.
-- Rendered PNG/PDF files remain temporary materializations in `$TMPDIR/o-diffs` because delivery APIs require a file path. No JSON metadata sidecars are written or imported.
+- Rendered PNG/PDF files remain temporary materializations in `$TMPDIR/aurotrone-diffs` because delivery APIs require a file path. No JSON metadata sidecars are written or imported.
 - Default viewer URLs use `gateway.publicOrigin` when configured, then the existing bind-aware Gateway fallback. Plugin `viewerBaseUrl` and per-call `baseUrl` take precedence.
 - If `gateway.trustedProxies` includes loopback for a same-host proxy (for example Tailscale Serve), raw `127.0.0.1` viewer requests without forwarded client-IP headers are rejected by design.
 - In that topology, prefer `mode=file` / `mode=both` for attachments, or intentionally enable remote viewers and set plugin `viewerBaseUrl` (or pass a proxy/public `baseUrl`) when you need a shareable viewer URL.

@@ -43,7 +43,7 @@ function MobileFileButton(props: {
   ref?: (element: HTMLButtonElement) => void;
 }) {
   return (
-    <o-tooltip prop:content={props.tooltip === false ? "" : props.label}>
+    <aurotrone-tooltip prop:content={props.tooltip === false ? "" : props.label}>
       <button
         type="button"
         class="sidebar-file-mobile__button"
@@ -54,7 +54,7 @@ function MobileFileButton(props: {
       >
         <Icon name={props.icon} />
       </button>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }
 

@@ -1,5 +1,5 @@
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
-import { asOptionalRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import { asOptionalRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   TelegramAmbientTranscriptWatermark,
   TelegramPromptContextEntry,

@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { GoogleChatConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { GoogleChatConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   googleChatApprovalCapability,
@@ -27,8 +27,8 @@ const GOOGLE_CHAT_APPROVAL_ACCOUNT = {
 
 function approvalConfig(
   googlechat: GoogleChatConfig = GOOGLE_CHAT_APPROVAL_ACCOUNT,
-  approvals: OConfig["approvals"] = { exec: { enabled: true } },
-): OConfig {
+  approvals: AurotroneConfig["approvals"] = { exec: { enabled: true } },
+): AurotroneConfig {
   return { approvals, channels: { googlechat } };
 }
 
@@ -41,7 +41,7 @@ const approvalRequest = {
   },
 };
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-googlechat-approval-native-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-googlechat-approval-native-");
 
 describe("googleChatApprovalCapability", () => {
   it("directs exec approval recovery to the Web UI and account setup", () => {

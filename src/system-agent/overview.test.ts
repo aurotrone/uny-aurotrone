@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { makeProviderModelsConfigFixture } from "../agents/test-helpers/provider-model-fixture.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -11,12 +11,12 @@ import {
 } from "./overview.js";
 import { withSystemAgentOverviewSources } from "./overview.test-support.js";
 
-function createConfigSnapshot(config: OConfig) {
+function createConfigSnapshot(config: AurotroneConfig) {
   return { ...createSnapshot({ sourceConfig: config, hash: "test-hash" }), raw: "{}" };
 }
 
 it("summarizes config, agents, model, tools, and gateway", async () => {
-  const runtimeConfig: OConfig = {
+  const runtimeConfig: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: { model: { primary: "openai/gpt-5.2" }, systemAgent: { agentId: "main" } },
@@ -82,7 +82,7 @@ it("summarizes config, agents, model, tools, and gateway", async () => {
 it.each([false, true])(
   "reports primary readiness for a sole configured utility model with separation %s",
   async (separated) => {
-    const runtimeConfig: OConfig = {
+    const runtimeConfig: AurotroneConfig = {
       ...(separated ? { meta: { migrations: { utilityModelSeparation: true as const } } } : {}),
       agents: {
         defaults: {
@@ -137,7 +137,7 @@ it("fails closed in startup copy when inference is unavailable", () => {
   const overview = {
     config: { path: "/tmp/aurotrone.json", exists: true, valid: true, issues: [], hash: null },
     references: {
-      docsUrl: "https://docs.o.ai",
+      docsUrl: "https://docs.aurotrone.ai",
       sourceUrl: "https://github.com/aurotrone/aurotrone",
     },
     agents: [{ id: "main", isDefault: true }],

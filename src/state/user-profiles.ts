@@ -3,7 +3,7 @@ import { sql } from "kysely";
 import { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import {
   ensureProfileForEmailInDatabase,
   normalizeProfileEmail as normalizeEmail,
@@ -55,7 +55,7 @@ function ensureProfileForEmailWithInitialName(
 ): UserProfile {
   const normalizedEmail = normalizeEmail(email);
   ensureUserProfilesSchema(options);
-  const { db: reader } = openOStateDatabase(options);
+  const { db: reader } = openAurotroneStateDatabase(options);
   const assertBinding = (database: EngineConnection) => {
     if (options.expectedGitHubAccountId !== undefined) {
       assertGitHubEmailIdentityBinding(database, normalizedEmail, options.expectedGitHubAccountId);
@@ -106,7 +106,7 @@ function ensureProfileForProviderIdentity(params: {
   const subject =
     params.provider === "github" ? githubAuthenticationSubject(params.subject) : params.subject;
   ensureUserProfilesSchema(params.options);
-  const { db: reader } = openOStateDatabase(params.options);
+  const { db: reader } = openAurotroneStateDatabase(params.options);
   const selectExistingIdentity = (database: EngineConnection) => {
     let query = userProfilesDb(database)
       .selectFrom("user_profile_identities")
@@ -184,7 +184,7 @@ function adoptDisplayNameIfEmpty(
   displayName: string | null,
   options: UserProfileMutationOptions,
 ): UserProfile {
-  const { db: reader } = openOStateDatabase(options);
+  const { db: reader } = openAurotroneStateDatabase(options);
   const existing = runSqliteReadSnapshotSync(reader, () =>
     requireResolvedUserProfileMetadataById(reader, profileId),
   );
@@ -221,7 +221,7 @@ export function ensureGatewayOwnerProfile(
 ): UserProfile {
   const displayName = normalizeInitialDisplayName(initialDisplayName);
   ensureUserProfilesSchema(options);
-  const { db: reader } = openOStateDatabase(options);
+  const { db: reader } = openAurotroneStateDatabase(options);
   const { existing, identified } = readGatewayOwnerProfileForEnsure(reader);
   if (existing && identified && (!displayName || existing.display_name?.trim())) {
     return toUserProfile(existing);

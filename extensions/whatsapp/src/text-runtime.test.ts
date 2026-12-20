@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertWebChannel,
@@ -15,7 +15,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function tempDir(mappings: Record<string, string> = {}) {
-  const dir = tempDirs.make("o-text-");
+  const dir = tempDirs.make("aurotrone-text-");
   for (const [key, value] of Object.entries(mappings)) {
     writeMapping(dir, key, value);
   }

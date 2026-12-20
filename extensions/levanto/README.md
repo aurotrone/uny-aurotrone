@@ -28,7 +28,7 @@ account's allowance. The adapter supports inline images for supported operations
 but does not enable grounding or perform implicit web searches. It retains
 abstentions, partial batch errors, and reported usage without inventing cost.
 
-See the [Levanto Sage guide](https://docs.o.ai/providers/levanto) for
+See the [Levanto Sage guide](https://docs.aurotrone.ai/providers/levanto) for
 configuration, operation limits, billing, and result semantics.
 
 ## Live adapter test

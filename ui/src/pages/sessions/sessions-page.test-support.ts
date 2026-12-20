@@ -348,7 +348,7 @@ export async function openRowMenu(page: TestSessionsPage, target: GatewaySession
   page.openSessionMenu(target, { x: 10, y: 20 }, document.createElement("button"));
   await page.updateComplete;
   const menu =
-    page.querySelector<HTMLElementTagNameMap["o-session-menu"]>("o-session-menu")!;
+    page.querySelector<HTMLElementTagNameMap["aurotrone-session-menu"]>("aurotrone-session-menu")!;
   expect(menu).not.toBeNull();
   await settleSessionMenu(menu);
   return menu;

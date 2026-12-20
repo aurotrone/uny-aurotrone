@@ -1,10 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { createPluginSecretRefSetupCli } from "o/plugin-sdk/secret-ref-runtime";
-import { pathExists } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { createPluginSecretRefSetupCli } from "aurotrone/plugin-sdk/secret-ref-runtime";
+import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { parseVaultSecretId } from "../vault-secret-id.js";
 
 const VAULT_PROVIDER_ALIAS = "vault";
@@ -23,14 +23,14 @@ const vaultSecretRefSetupCli = createPluginSecretRefSetupCli({
     return value;
   },
   defaultPlanPath: () =>
-    path.join(resolvePreferredOTmpDir(), `o-vault-secrets-${process.pid}.json`),
+    path.join(resolvePreferredAurotroneTmpDir(), `aurotrone-vault-secrets-${process.pid}.json`),
 });
 
 type CommandLike = Parameters<typeof vaultSecretRefSetupCli.registerSetupCommand>[0];
 
 type RegisterVaultCommandsParams = {
   program: CommandLike;
-  config: OConfig;
+  config: AurotroneConfig;
 };
 
 type StatusOptions = {

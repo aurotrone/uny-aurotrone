@@ -3,13 +3,13 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import { encodeTarEntry as encodeEntry } from "./backup-tar.test-support.js";
 import { verifyBackupArchive } from "./backup-verify.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
-const ARCHIVE_ROOT = "2026-05-04T00-00-00.000Z-o-backup";
+const ARCHIVE_ROOT = "2026-05-04T00-00-00.000Z-aurotrone-backup";
 const ASSET_ROOT = `${ARCHIVE_ROOT}/payload/posix/home/operator/.aurotrone`;
 const CONTENTS = "A retained recovery copy must restore both names to the same original bytes.\n";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -50,7 +50,7 @@ async function writeArchive(entries: Parameters<typeof encodeEntry>[0][]): Promi
 
 describe("legacy backup hardlinks", () => {
   it("verifies and restores cwd-relative hardlinks from older backups", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "backup-native-legacy-link-", scenario: "minimal" },
       async (state) => {
         const archivePath = await writeArchive([file("state/a.bin"), link()]);

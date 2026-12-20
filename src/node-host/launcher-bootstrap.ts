@@ -3,9 +3,9 @@ import { applyCliProfileEnv, parseCliProfileArgs } from "../cli/profile.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import { loadGlobalRuntimeDotEnvFilesCore } from "../infra/dotenv-global-core.js";
 
-export { compareOReleaseVersions } from "../infra/npm-registry-spec.js";
+export { compareAurotroneReleaseVersions } from "../infra/npm-registry-spec.js";
 export { holdPackageReleaseLease } from "../infra/package-release-lease.js";
-export { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+export { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 export { watchNodeHostParentStdin } from "./launcher-client.js";
 
 export function resolveNodeHostLauncherStateDir(

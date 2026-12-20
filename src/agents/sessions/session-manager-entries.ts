@@ -60,7 +60,7 @@ export class SessionManagerEntries extends SessionManagerAppend {
     tokensBefore: number,
     details?: unknown,
     fromHook?: boolean,
-    metadata?: CompactionEntry["__o"],
+    metadata?: CompactionEntry["__aurotrone"],
     tokensAfter?: number,
     entryId?: string,
   ): Promise<string> {
@@ -88,7 +88,7 @@ export class SessionManagerEntries extends SessionManagerAppend {
     tokensBefore: number,
     details?: unknown,
     fromHook?: boolean,
-    metadata?: CompactionEntry["__o"],
+    metadata?: CompactionEntry["__aurotrone"],
     tokensAfter?: number,
   ): string {
     prepareSessionManagerSync("appendCompaction", this.persistenceTarget, this);

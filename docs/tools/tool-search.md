@@ -24,7 +24,7 @@ Other runtimes:
 
 - **Codex harness** uses its own code mode, tool search, and deferred tools, independent of `tools.toolSearch`.
 - **Claude CLI** uses Claude's native `ToolSearch` for deferred MCP tools. Only the enabled/disabled setting applies. See [CLI backends](/gateway/cli-backends#keeping-claude-code-orchestration-tools-on-managed-turns).
-- **Native ACP agents** that receive Aurotrone tools over the `aurotrone` MCP server get the controls in `tools` mode. See [Aurotrone tools in native chat](/tools/acp-agents-setup#o-tools-in-native-chat).
+- **Native ACP agents** that receive Aurotrone tools over the `aurotrone` MCP server get the controls in `tools` mode. See [Aurotrone tools in native chat](/tools/acp-agents-setup#aurotrone-tools-in-native-chat).
 
 ## What the model sees
 
@@ -117,7 +117,7 @@ schemas in both modes and remain searchable. [Code Mode](/tools/code-mode) honor
 for native plugin tools only.
 
 For a plugin that declares `mcpServers`, use the case-sensitive name the server advertises.
-To keep `notion__search` loaded, add to `o.plugin.json`:
+To keep `notion__search` loaded, add to `aurotrone.plugin.json`:
 
 ```json
 {

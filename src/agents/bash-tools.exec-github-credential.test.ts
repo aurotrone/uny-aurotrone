@@ -10,7 +10,7 @@ import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import {
   clearGatewayAgentCliShim,
   prepareGatewayAgentCliShim,
-} from "../infra/o-cli-shim.js";
+} from "../infra/aurotrone-cli-shim.js";
 import { runExec } from "../process/exec.js";
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
 import type { SpawnInput } from "../process/supervisor/types.js";

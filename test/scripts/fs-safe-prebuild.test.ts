@@ -24,7 +24,7 @@ async function expectAbsent(file: string) {
 }
 
 async function createFixture() {
-  const packageRoot = await createTempDirAsync("o-prebuild-");
+  const packageRoot = await createTempDirAsync("aurotrone-prebuild-");
   const local = (file: string) => path.join(packageRoot, file);
   const fsSafeRoot = local("node_modules/@aurotrone/fs-safe");
   const script = local("scripts/postinstall-bundled-plugins.mjs");
@@ -45,7 +45,7 @@ async function createFixture() {
     type: "module",
     dependencies: { "@aurotrone/fs-safe": "1.2.3" },
   });
-  await write(local(".o-lifecycle-pending"), "pending\n");
+  await write(local(".aurotrone-lifecycle-pending"), "pending\n");
   await write(path.join(fsSafeRoot, "package.json"), {
     name: "@aurotrone/fs-safe",
     type: "module",
@@ -124,9 +124,9 @@ async function createFixture() {
     });
     expect(result.status, result.stderr).toBe(0);
     if (completed) {
-      await expectAbsent(local(".o-lifecycle-pending"));
+      await expectAbsent(local(".aurotrone-lifecycle-pending"));
       expect(
-        (await fs.readdir(packageRoot)).filter((entry) => entry.startsWith(".o-prebuild-")),
+        (await fs.readdir(packageRoot)).filter((entry) => entry.startsWith(".aurotrone-prebuild-")),
       ).toEqual([]);
     }
     return result;
@@ -277,7 +277,7 @@ it.skipIf(process.platform === "win32").each([
 it.each(["dependency", "node_modules"])(
   "does not repair through a symlinked %s owner",
   async (owner) => {
-    const externalRoot = await createTempDirAsync("o-prebuild-other-owner-");
+    const externalRoot = await createTempDirAsync("aurotrone-prebuild-other-owner-");
     const externalDependency = path.join(externalRoot, "fs-safe");
     const linkPath =
       owner === "dependency" ? fixture.fsSafeRoot : path.join(fixture.fsSafeRoot, "node_modules");

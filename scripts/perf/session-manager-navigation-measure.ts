@@ -50,8 +50,8 @@ const { SessionEntryNavigation } =
 const { freezeTranscriptSnapshot } =
   await import("../../src/config/sessions/transcript-snapshot.js");
 const { readDatabasePathIdentitySync } = await import("../../src/infra/sqlite-worker-identity.js");
-const { openOAgentDatabase, closeOAgentDatabaseByPathAsync } =
-  await import("../../src/state/o-agent-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabaseByPathAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
 assert(!values.baseline || replacements.every((loaded) => loaded()));
 assert(Number.isInteger(count) && count > 1 && Number.isInteger(samples) && samples > 0);
 const timestamp = "2026-12-17T00:00:00.000Z";
@@ -60,9 +60,9 @@ const target = {
   agentId: "main",
   sessionKey: "agent:main:synthetic",
   sessionId: "synthetic",
-  storePath: path.join(directory, "o-agent.sqlite"),
+  storePath: path.join(directory, "aurotrone-agent.sqlite"),
 };
-const database = openOAgentDatabase({ path: target.storePath, agentId: target.agentId });
+const database = openAurotroneAgentDatabase({ path: target.storePath, agentId: target.agentId });
 const identity = readDatabasePathIdentitySync(database.path);
 const actorTarget = {
   sessionKey: target.sessionKey,
@@ -338,6 +338,6 @@ try {
   console.log(JSON.stringify({ count, node: process.version, load: loadavg(), results }));
 } finally {
   replica.close();
-  await closeOAgentDatabaseByPathAsync(database.path);
+  await closeAurotroneAgentDatabaseByPathAsync(database.path);
   rmSync(directory, { recursive: true, force: true });
 }

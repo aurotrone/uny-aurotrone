@@ -51,7 +51,7 @@ const resetProfiles = (
       "check-docs",
       "Checkout AuroHub docs source",
       "+refs/heads/main:refs/remotes/origin/checkout",
-      "o/aurohub",
+      "aurotrone/aurohub",
     ],
   ] as const
 ).map(([job, step, target, remote]) => ({ job, step, target, remote }));
@@ -503,7 +503,7 @@ posixIt.for([
 );
 
 const newer = "d".repeat(40);
-const sourceObject = "refs/remotes/origin/main:.o-sync/source.json";
+const sourceObject = "refs/remotes/origin/main:.aurotrone-sync/source.json";
 const rebase = command("rebase -X theirs origin/main");
 const abort = command("rebase --abort");
 const dependencyReads = [
@@ -552,7 +552,7 @@ posixIt.for(["directory", "file", "symlink"] as const)(
     expect(gitArgs(report)).toEqual(
       [1, 2].map(() => [
         "clone",
-        "https://x-access-token:fixture-docs-token@github.com/o/docs.git",
+        "https://x-access-token:fixture-docs-token@github.com/aurotrone/docs.git",
         path.join(report.workspace, "publish"),
       ]),
     );
@@ -751,7 +751,7 @@ posixIt.for([0, 23, "cleanup-failure"] satisfies FetchResult[])(
       ...command(`--source-repo fixture/checkout --source-sha ${candidate}`),
       "--aurohub-repo",
       path.join(report.workspace, "aurohub-source"),
-      ...command(`--aurohub-source-repo o/aurohub --aurohub-source-sha ${candidate}`),
+      ...command(`--aurohub-source-repo aurotrone/aurohub --aurohub-source-sha ${candidate}`),
     ];
     expect(toolArgs(report, "node")).toEqual(revParseResult === 0 ? [syncCommand] : []);
   },

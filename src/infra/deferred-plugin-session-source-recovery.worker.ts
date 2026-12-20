@@ -1,6 +1,6 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import type { DeferredPluginSessionImport } from "./deferred-plugin-session-import-schema.js";
 import { databaseIdentity } from "./deferred-plugin-session-source-read.js";

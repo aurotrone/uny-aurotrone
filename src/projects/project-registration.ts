@@ -1,7 +1,7 @@
 import path from "node:path";
 import { runGit } from "../agents/worktrees/git.js";
-import type { OStateAsyncLeaseContext } from "../state/o-state-lease.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { ProjectCheckoutError, resolveProjectCheckout } from "./project-checkout.js";
 import type { ProjectRegistryRecord } from "./project-registry.types.js";
 
@@ -33,8 +33,8 @@ export async function prepareProjectRegistration(input: ProjectRegistrationInput
 
 export async function registerPreparedProjectRegistry(
   prepared: PreparedProjectRegistration,
-  leases: readonly [OStateAsyncLeaseContext, ...OStateAsyncLeaseContext[]],
-  context: OStateWorkerContext,
+  leases: readonly [AurotroneStateAsyncLeaseContext, ...AurotroneStateAsyncLeaseContext[]],
+  context: AurotroneStateWorkerContext,
   onRegistered?: () => void,
   assertCurrent?: () => void,
 ): Promise<ProjectRegistryRecord> {
@@ -44,9 +44,9 @@ export async function registerPreparedProjectRegistry(
       `project checkout changed while registering: ${prepared.requestedPath}`,
     );
   }
-  const { runWithOStateLeasesWorker } =
-    await import("../state/o-state-lease-worker-operation.js");
-  return await runWithOStateLeasesWorker(
+  const { runWithAurotroneStateLeasesWorker } =
+    await import("../state/aurotrone-state-lease-worker-operation.js");
+  return await runWithAurotroneStateLeasesWorker(
     leases,
     context,
     async (scope, identities) => {

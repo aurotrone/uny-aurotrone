@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ProviderPlugin } from "../provider-model-shared.js";
 import type { WebFetchProviderPlugin } from "../provider-web-fetch-contract.js";
 import type { WebSearchProviderPlugin } from "../provider-web-search-contract.js";
@@ -114,13 +114,13 @@ export function installWebFetchProviderContractSuite(params: {
     }
 
     if (provider.setConfiguredCredentialValue && provider.getConfiguredCredentialValue) {
-      const configTarget = {} as OConfig;
+      const configTarget = {} as AurotroneConfig;
       provider.setConfiguredCredentialValue(configTarget, credentialValue);
       expect(provider.getConfiguredCredentialValue(configTarget)).toEqual(credentialValue);
     }
 
     if (provider.applySelectionConfig && params.pluginId) {
-      const applied = provider.applySelectionConfig({} as OConfig);
+      const applied = provider.applySelectionConfig({} as AurotroneConfig);
       expect(applied.plugins?.entries?.[params.pluginId]?.enabled).toBe(true);
     }
   });

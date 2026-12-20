@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { LookupFn } from "o/plugin-sdk/ssrf-runtime";
-import { jsonResponse, withFetchPreconnect } from "o/plugin-sdk/test-env";
+import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { jsonResponse, withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { readRequestBody, stripDispatcher, writeOversizedJson } from "./http.test-support.js";

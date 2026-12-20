@@ -107,4 +107,4 @@ do not repeat completion hooks or active-plan restoration.
 
 Because Codex owns the native thread, `tool_result_persist` does
 not rewrite Codex-native tool result records. It only applies when Aurotrone
-writes an O-owned session transcript tool result.
+writes an Aurotrone-owned session transcript tool result.

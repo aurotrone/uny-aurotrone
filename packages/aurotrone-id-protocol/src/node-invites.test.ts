@@ -89,7 +89,7 @@ describe("node join link and proof", () => {
       valid.replace("join#", "join/path#"),
       valid.replace("join#", "join?i=secret#"),
       valid.replace("//join", "//user@join"),
-      valid.replace("o-node:", "https:"),
+      valid.replace("aurotrone-node:", "https:"),
       valid.replace("https%3A%2F%2Frelay", "http%3A%2F%2Frelay"),
       valid.replace(/&r=[^&]+/, "&r=garbage"),
       valid.replace(/#i=[^&]+/, "#i=" + "00".repeat(16) + ".AA"),

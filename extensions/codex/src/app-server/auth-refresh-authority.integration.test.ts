@@ -10,10 +10,10 @@ import {
   type AuthProfileCredential,
   type AuthProfileStore,
   type OAuthCredential,
-} from "o/plugin-sdk/agent-runtime";
-import { AsyncWorkScope } from "o/plugin-sdk/concurrency-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseForTest } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createPluginRegistry,
   createPluginRecord,
@@ -22,9 +22,9 @@ import {
   loadPluginManifestRegistryCore,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { upsertAuthProfileAsync } from "o/plugin-sdk/provider-auth";
-import { withEnvAsync, withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { withEnvAsync, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi, type Mock } from "vitest";
 import { fingerprintTokenAuthProfileCacheKey } from "./auth-cache-key.js";
 import {
@@ -135,13 +135,13 @@ async function withAuthRefreshHarness(
   createHarness: () => Harness = createClientHarness,
 ): Promise<void> {
   const refreshOAuth = vi.fn<RefreshOAuth>(async (profile) => oauthProfile("rotated", profile));
-  await withStateDirEnv("o-codex-auth-refresh-authority-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-codex-auth-refresh-authority-", async ({ stateDir }) => {
     const bundledRoot = path.join(stateDir, "bundled");
     for (const id of ["openai", "anthropic"]) {
       const rootDir = path.join(bundledRoot, id);
       fs.mkdirSync(rootDir, { recursive: true });
       fs.writeFileSync(
-        path.join(rootDir, "o.plugin.json"),
+        path.join(rootDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id,
           providers: [id],
@@ -227,7 +227,7 @@ async function withAuthRefreshHarness(
         } finally {
           await harness.client.closeAndWait();
           clearRuntimeAuthProfileStoreSnapshots();
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
           if (previousRegistry) {
             setActivePluginRegistry(previousRegistry);
           } else {

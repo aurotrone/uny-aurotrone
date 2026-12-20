@@ -13,8 +13,8 @@ import {
   getCanonicalUserPreferences,
   setCanonicalUserPreferences,
 } from "../../state/user-preferences.js";
-import { setDeviceTokenBindingOwner } from "../o-id/device-token-binding.js";
-import { setOIdTunnelPrincipalLookup } from "../o-id/tunnel-principal.js";
+import { setDeviceTokenBindingOwner } from "../aurotrone-id/device-token-binding.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { pushHandlers } from "./push.js";
 import { holdPushStorage, pushClient, pushSubscription } from "./push.test-support.js";
@@ -169,7 +169,7 @@ beforeEach(() => {
 describe("Web Push request authority across asynchronous storage", () => {
   afterEach(() => {
     setDeviceTokenBindingOwner(undefined);
-    setOIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
   });
 
   it.each(["bound", "unbound", "changed before commit"] as const)(
@@ -178,8 +178,8 @@ describe("Web Push request authority across asynchronous storage", () => {
       const invocation = createInvocation("push.web.subscribe");
       const peerKey = `iroh:${"a".repeat(64)}`;
       const principal = { kind: "owner", peerKey } as const;
-      invocation.client.internal = { oIdPrincipal: principal };
-      setOIdTunnelPrincipalLookup(() => principal);
+      invocation.client.internal = { aurotroneIdPrincipal: principal };
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       let boundPeer = binding === "unbound" ? undefined : peerKey;
       setDeviceTokenBindingOwner({
         lookup: () => boundPeer,

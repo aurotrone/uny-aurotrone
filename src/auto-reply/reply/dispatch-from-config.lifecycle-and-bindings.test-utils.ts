@@ -6,7 +6,7 @@ import {
   createDeferred,
   withinTest,
 } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { waitForAbortSignal } from "../../infra/abort-signal.js";
 import { registerPluginCommand } from "../../plugins/commands.js";
 import type { PluginTargetedInboundClaimOutcome } from "../../plugins/hooks.test-fixtures.js";
@@ -109,7 +109,7 @@ function createPluginBindingData() {
     kind: "codex-app-server-session",
     version: 1,
     sessionFile: "/tmp/session.jsonl",
-    workspaceDir: "/workspace/o",
+    workspaceDir: "/workspace/aurotrone",
   };
 }
 
@@ -530,7 +530,7 @@ describe("dispatchReplyFromConfig", () => {
   });
 
   it("emits diagnostics when enabled", async () => {
-    const cfg = { diagnostics: { enabled: true } } as OConfig;
+    const cfg = { diagnostics: { enabled: true } } as AurotroneConfig;
     const dispatcher = createDispatcher();
     const ctx = createDiagnosticSlackContext();
 
@@ -569,7 +569,7 @@ describe("dispatchReplyFromConfig", () => {
     sessionStoreMocks.currentEntry = {
       sessionId: "test-uuid-1234",
     };
-    const cfg = { diagnostics: { enabled: true } } as OConfig;
+    const cfg = { diagnostics: { enabled: true } } as AurotroneConfig;
     const dispatcher = createDispatcher();
     const ctx = createDiagnosticSlackContext();
 
@@ -595,7 +595,7 @@ describe("dispatchReplyFromConfig", () => {
     sessionStoreMocks.currentEntry = {
       sessionId: "target-session-uuid-9999",
     };
-    const cfg = { diagnostics: { enabled: true } } as OConfig;
+    const cfg = { diagnostics: { enabled: true } } as AurotroneConfig;
     const dispatcher = createDispatcher();
     const ctx = buildTestCtx({
       Provider: "slack",
@@ -619,7 +619,7 @@ describe("dispatchReplyFromConfig", () => {
   });
 
   it("marks diagnostic progress for real reply events but not reply start callbacks", async () => {
-    const cfg = { diagnostics: { enabled: true } } as OConfig;
+    const cfg = { diagnostics: { enabled: true } } as AurotroneConfig;
     const dispatcher = createDispatcher();
     const ctx = buildTestCtx({
       Provider: "slack",
@@ -660,7 +660,7 @@ describe("dispatchReplyFromConfig", () => {
           verboseDefault: "on",
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const dispatcher = createDispatcher();
     const ctx = buildTestCtx({
       Provider: "discord",
@@ -733,7 +733,7 @@ describe("dispatchReplyFromConfig", () => {
     mockPluginBoundDiscordBinding({
       bindingId: "binding-1",
       targetSessionKey: "plugin-binding:codex:abc123",
-      pluginRoot: "/Users/huntharo/github/o-app-server",
+      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
       data: createPluginBindingData(),
     });
     const cfg = emptyConfig;
@@ -775,7 +775,7 @@ describe("dispatchReplyFromConfig", () => {
         ]
       | undefined;
     expect(resolveCalls).toBe(1);
-    expect(inboundClaimCall?.[0]).toBe("o-codex-app-server");
+    expect(inboundClaimCall?.[0]).toBe("aurotrone-codex-app-server");
     expect(inboundClaimCall?.[1]?.channel).toBe("discord");
     expect(inboundClaimCall?.[1]?.accountId).toBe("default");
     expect(inboundClaimCall?.[1]?.conversationId).toBe("conversation-1");
@@ -1402,7 +1402,7 @@ describe("dispatchReplyFromConfig", () => {
     const order: string[] = [];
     const rawPath = "/Users/demo/Library/Messages/Attachments/ab/cd/photo.jpg";
     const stagedPath =
-      "/tmp/o-proof/.aurotrone/media/remote-cache/agent-main-imessage/photo.jpg";
+      "/tmp/aurotrone-proof/.aurotrone/media/remote-cache/agent-main-imessage/photo.jpg";
     stageSandboxMediaMocks.stageSandboxMedia.mockImplementationOnce(async (paramsUnknown) => {
       order.push("stage");
       const params = paramsUnknown as {
@@ -1423,7 +1423,7 @@ describe("dispatchReplyFromConfig", () => {
       ((hookName?: string) =>
         hookName === "inbound_claim" || hookName === "message_received") as () => boolean,
     );
-    hookMocks.registry.plugins = [{ id: "o-codex-app-server", status: "loaded" }];
+    hookMocks.registry.plugins = [{ id: "aurotrone-codex-app-server", status: "loaded" }];
     hookMocks.runner.runInboundClaimForPluginOutcome.mockImplementationOnce(
       async (_plugin, event) => {
         order.push("claim");
@@ -1445,7 +1445,7 @@ describe("dispatchReplyFromConfig", () => {
         accountId: "default",
         conversationId: "chat:abc",
       },
-      pluginRoot: "/plugins/o-codex-app-server",
+      pluginRoot: "/plugins/aurotrone-codex-app-server",
       data: createPluginBindingData(),
     });
     const cfg = emptyConfig;
@@ -1633,7 +1633,7 @@ describe("dispatchReplyFromConfig", () => {
                 conversationId: "1510164477642014740",
                 parentConversationId: "channel:1510164477642014999",
               },
-              pluginRoot: "/plugins/o-codex-app-server",
+              pluginRoot: "/plugins/aurotrone-codex-app-server",
             })
           : null,
     );
@@ -1663,7 +1663,7 @@ describe("dispatchReplyFromConfig", () => {
       }),
     );
     expect(hookMocks.runner.runInboundClaimForPluginOutcome).toHaveBeenCalledWith(
-      "o-codex-app-server",
+      "aurotrone-codex-app-server",
       expect.objectContaining({
         channel: "discord",
         conversationId: "1510164477642014740",
@@ -1686,7 +1686,7 @@ describe("dispatchReplyFromConfig", () => {
     mockPluginBoundDiscordBinding({
       bindingId: "binding-aborted-1",
       targetSessionKey: "plugin-binding:codex:abc123",
-      pluginRoot: "/workspace/o-app-server",
+      pluginRoot: "/workspace/aurotrone-app-server",
       data: createPluginBindingData(),
     });
     const abortController = new AbortController();
@@ -1734,7 +1734,7 @@ describe("dispatchReplyFromConfig", () => {
     mockPluginBoundDiscordBinding({
       bindingId: "binding-command-escape-1",
       targetSessionKey: "plugin-binding:codex:abc123",
-      pluginRoot: "/Users/huntharo/github/o-app-server",
+      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
       detachHint: "/codex detach",
       data: createPluginBindingData(),
     });
@@ -1777,7 +1777,7 @@ describe("dispatchReplyFromConfig", () => {
     mockPluginBoundDiscordBinding({
       bindingId: "binding-command-unknown-slash",
       targetSessionKey: "plugin-binding:codex:abc123",
-      pluginRoot: "/Users/huntharo/github/o-app-server",
+      pluginRoot: "/Users/huntharo/github/aurotrone-app-server",
     });
     const cfg = emptyConfig;
     const dispatcher = createDispatcher();
@@ -1799,7 +1799,7 @@ describe("dispatchReplyFromConfig", () => {
       expect.objectContaining({ channel: "discord", accountId: "default" }),
     );
     expect(hookMocks.runner.runInboundClaimForPluginOutcome).toHaveBeenCalledWith(
-      "o-codex-app-server",
+      "aurotrone-codex-app-server",
       expect.objectContaining({ content: "/notes keep this with the bound plugin" }),
       expect.objectContaining({
         pluginBinding: expect.objectContaining({ bindingId: "binding-command-unknown-slash" }),

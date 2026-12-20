@@ -1,5 +1,5 @@
 import path from "node:path";
-import { ensureOCliOnPath } from "../infra/path-env.js";
+import { ensureAurotroneCliOnPath } from "../infra/path-env.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 
 try {
@@ -8,7 +8,7 @@ try {
     throw new Error("Skills worker requires workspace, home, and operation");
   }
   console.log = console.info = (...values: unknown[]) => console.error(...values);
-  ensureOCliOnPath();
+  ensureAurotroneCliOnPath();
   const { serveWorkspaceSkills } = await import("../skills/runtime/workspace-worker.js");
   await serveWorkspaceSkills({
     workspace: path.resolve(workspace),

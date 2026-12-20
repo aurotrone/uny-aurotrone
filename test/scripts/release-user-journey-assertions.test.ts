@@ -24,7 +24,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
 
 function fixture() {
-  const root = tempDirs.make("o-release-user-assertions-");
+  const root = tempDirs.make("aurotrone-release-user-assertions-");
   return { root, home: path.join(root, "home") };
 }
 
@@ -169,7 +169,7 @@ describe("release user journey assertions", () => {
 
   it("bounds oversized JSON artifact diagnostics", () => {
     const { home } = fixture();
-    const file = path.join(home, ".o/o.json");
+    const file = path.join(home, ".aurotrone/aurotrone.json");
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, `DO_NOT_DUMP_OLD_JSON${"x".repeat(2 * 1024 * 1024)}\nrecent json tail`);
     const result = runAssertion(home, ["configure-mock-model", "18080"]);
@@ -205,13 +205,13 @@ describe("release user journey assertions", () => {
   it("fails when uninstall leaves the managed plugin directory behind", () => {
     const { root, home } = fixture();
     const pluginId = "journey-plugin-a";
-    const installPath = path.join(home, ".o", "extensions", pluginId);
+    const installPath = path.join(home, ".aurotrone", "extensions", pluginId);
     const installPathFile = path.join(root, "install-path.txt");
 
-    writeJson(path.join(home, ".o", "o.json"), {
+    writeJson(path.join(home, ".aurotrone", "aurotrone.json"), {
       plugins: { entries: { [pluginId]: { enabled: false } }, allow: [], deny: [] },
     });
-    writeJson(path.join(home, ".o", "plugins", "installs.json"), { installRecords: {} });
+    writeJson(path.join(home, ".aurotrone", "plugins", "installs.json"), { installRecords: {} });
     mkdirSync(installPath, { recursive: true });
     writeFileSync(installPathFile, installPath, "utf8");
 
@@ -285,7 +285,7 @@ describe("release user journey assertions", () => {
     type Registration = { plugin: { status: { buildAccountSnapshot: Snapshot } } };
     type Api = { registerChannel: (registration: Registration) => void };
 
-    const pluginDir = path.join(tempDirs.make("o-release-clickclack-plugin-"), "plugin");
+    const pluginDir = path.join(tempDirs.make("aurotrone-release-clickclack-plugin-"), "plugin");
     const writer = spawnSync(testNodeExecPath, [CLICKCLACK_PLUGIN_WRITER_SCRIPT, pluginDir], {
       encoding: "utf8",
     });

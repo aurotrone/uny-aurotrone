@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withClientCredentialStore } from "./client-credential-store.test-support.js";
 import * as tokens from "./device-auth-store.js";
 import { observeDeviceAuthHostSql } from "./device-auth-store.sql.test-support.js";
@@ -11,7 +11,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("local device token cache", () => {
   it("isolates device, role, and Gateway origin even with a surplus scope on unscoped calls", async () => {
-    await withOTestState({ label: "credential-token-scopes" }, async ({ env }) => {
+    await withAurotroneTestState({ label: "credential-token-scopes" }, async ({ env }) => {
       const lookup = {
         env,
         deviceId: "device-one",
@@ -73,7 +73,7 @@ describe("local device token cache", () => {
   it.each([false, true])(
     "does not overwrite or remove a newer observed token (origin=%s)",
     async (origin) => {
-      await withOTestState({ label: "credential-token-cas" }, async ({ env }) => {
+      await withAurotroneTestState({ label: "credential-token-cas" }, async ({ env }) => {
         const lookup = {
           env,
           deviceId: "device",
@@ -103,7 +103,7 @@ describe("local device token cache", () => {
   );
 
   it("fails closed on malformed scope metadata while retaining the raw token observation", async () => {
-    await withOTestState({ label: "credential-token-malformed" }, async ({ env }) => {
+    await withAurotroneTestState({ label: "credential-token-malformed" }, async ({ env }) => {
       await tokens.storeDeviceAuthToken({
         env,
         deviceId: "device",
@@ -125,7 +125,7 @@ describe("local device token cache", () => {
   });
 
   it("keeps token work off the main thread and never opens selected shared state", async () => {
-    await withOTestState({ label: "credential-token-worker" }, async (state) => {
+    await withAurotroneTestState({ label: "credential-token-worker" }, async (state) => {
       const lookup = { env: state.env, deviceId: "device", role: "operator" };
       const databasePath = state.statePath("client", "credentials.sqlite");
       const sql = observeDeviceAuthHostSql(databasePath);
@@ -137,7 +137,7 @@ describe("local device token cache", () => {
         expect(await tokens.loadDeviceAuthToken(lookup)).toMatchObject({ token: "two" });
         expect(await tokens.clearDeviceAuthToken(lookup)).toBe(true);
         expect(await tokens.loadDeviceAuthToken(lookup)).toBeNull();
-        expect(fs.existsSync(state.statePath("state", "o.sqlite"))).toBe(false);
+        expect(fs.existsSync(state.statePath("state", "aurotrone.sqlite"))).toBe(false);
         expect(Object.values(sql.counts().data)).toEqual(Array(7).fill(0));
         expect(Object.values(sql.counts().unknown)).toEqual(Array(7).fill(0));
       } finally {
@@ -149,7 +149,7 @@ describe("local device token cache", () => {
   it.each(["transaction", "commit"] as const)(
     "preserves the stored token when mutation authority ends before worker %s admission",
     async (stage) => {
-      await withOTestState({ label: "credential-token-authority" }, async ({ env }) => {
+      await withAurotroneTestState({ label: "credential-token-authority" }, async ({ env }) => {
         const lookup = { env, deviceId: "device", role: "operator" };
         const original = await tokens.storeDeviceAuthToken({ ...lookup, token: "original" });
         let retired = false;
@@ -178,7 +178,7 @@ describe("local device token cache", () => {
   );
 
   it("does not publish a token snapshot after caller cancellation", async () => {
-    await withOTestState({ label: "credential-token-cancel" }, async ({ env }) => {
+    await withAurotroneTestState({ label: "credential-token-cancel" }, async ({ env }) => {
       const controller = new AbortController();
       const onSnapshot = vi.fn();
       const reading = tokens.loadDeviceAuthToken({

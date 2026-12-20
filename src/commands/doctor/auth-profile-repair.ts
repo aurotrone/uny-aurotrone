@@ -1,5 +1,5 @@
 import { copyConfigResolutionFactsThroughRewrite } from "../../config/resolution-facts.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   collectOpenAICodexAuthProfileStoreIdMap,
   maybeMigrateAuthProfileJsonStoresToSqlite,
@@ -9,7 +9,7 @@ import {
 import type { DoctorPrompter } from "../doctor-prompter.js";
 
 export async function repairAuthProfileMigration(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   prompter: Pick<DoctorPrompter, "shouldRepair" | "confirmAutoFix">;
   profileIdMap?: ReadonlyMap<string, string>;

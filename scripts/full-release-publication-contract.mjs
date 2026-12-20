@@ -163,7 +163,7 @@ export function publicationSourceRequest(env) {
 
 export function createPublicationSourceFact(request, inventory, projection) {
   const fact = {
-    kind: "o.full-release-source-admission/v1",
+    kind: "aurotrone.full-release-source-admission/v1",
     contract: FULL_RELEASE_SOURCE_ADMISSION_CONTRACT,
     ...request,
     status: request.validationPurpose === "publish" ? "source-admitted" : "not-applicable",
@@ -200,9 +200,9 @@ function validatePublicationSourceFact(value, expected = {}) {
     "source admission fact",
   );
   if (
-    value.kind !== "o.full-release-source-admission/v1" ||
+    value.kind !== "aurotrone.full-release-source-admission/v1" ||
     value.contract !== FULL_RELEASE_SOURCE_ADMISSION_CONTRACT ||
-    value.repository !== "o/o" ||
+    value.repository !== "aurotrone/aurotrone" ||
     !sha.test(value.candidateSha) ||
     !/^[1-9][0-9]*$/u.test(value.runId) ||
     !Number.isSafeInteger(value.runAttempt) ||
@@ -686,7 +686,7 @@ function validatePublicationObservations(source, value) {
     "publication observations",
   );
   if (
-    value.kind !== "o.full-release-publication-observations/v1" ||
+    value.kind !== "aurotrone.full-release-publication-observations/v1" ||
     value.contract !== FULL_RELEASE_PUBLICATION_ADMISSION_CONTRACT ||
     value.sourceDigest !== source.digest
   ) {
@@ -878,7 +878,7 @@ function validatePublicationObservations(source, value) {
 
 export function createPublicationObservations(source, observations) {
   return validatePublicationObservations(source, {
-    kind: "o.full-release-publication-observations/v1",
+    kind: "aurotrone.full-release-publication-observations/v1",
     contract: FULL_RELEASE_PUBLICATION_ADMISSION_CONTRACT,
     ...observations,
   });
@@ -902,7 +902,7 @@ export function createPublicationAdmission(
   const admission = {
     observations,
     binding: {
-      kind: "o.full-release-publication-admission/v1",
+      kind: "aurotrone.full-release-publication-admission/v1",
       contract: FULL_RELEASE_PUBLICATION_ADMISSION_CONTRACT,
       repository: source.repository,
       parentRunId: source.runId,
@@ -982,7 +982,7 @@ export function validatePublicationAdmissionBinding(record, expected = {}) {
   );
   closedObject(binding.workflow, ["path", "event", "ref", "sha"], "publication workflow");
   if (
-    binding.kind !== "o.full-release-publication-admission/v1" ||
+    binding.kind !== "aurotrone.full-release-publication-admission/v1" ||
     binding.contract !== contract ||
     binding.status !== "admitted-for-validation" ||
     binding.repository !== source.repository ||

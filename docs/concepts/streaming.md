@@ -136,7 +136,7 @@ the existing tag handling, including tags split across provider chunks.
 Answers containing only whitespace or invisible formatting characters stay empty,
 including when a character is split across provider chunks.
 
-Provider plugins should omit `oDelivery.textPhaseRequiresTerminal`.
+Provider plugins should omit `aurotroneDelivery.textPhaseRequiresTerminal`.
 This field, shipped in `v2026.10.1`, is now ignored. Its optional SDK type remains
 source-compatible until the next Plugin SDK major; removal also requires explicit
 breaking-release approval. It cannot enable retroactive phase inference.

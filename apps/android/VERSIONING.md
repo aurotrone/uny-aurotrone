@@ -260,13 +260,13 @@ Successful Play build uploads create a non-tag Git ref that records the source
 commit for the uploaded store build:
 
 ```text
-refs/o/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>
+refs/aurotrone/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>
 ```
 
 Example:
 
 ```text
-refs/o/mobile-releases/android/v2/2026.9.4/0/1/2026090452-2026090453
+refs/aurotrone/mobile-releases/android/v2/2026.9.4/0/1/2026090452-2026090453
 ```
 
 These refs are intentionally outside `refs/tags/*` and `refs/heads/*`. They do
@@ -276,7 +276,7 @@ core Aurotrone release machinery.
 Before the first new-format upload, the lane creates one marker:
 
 ```text
-refs/o/mobile-releases/android/cutover-v2/<legacyMaxCode>
+refs/aurotrone/mobile-releases/android/cutover-v2/<legacyMaxCode>
 ```
 
 The marker records the highest legacy uploaded code, or `0` if there are no

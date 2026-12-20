@@ -291,7 +291,7 @@
       "activation": ["tools.codeMode.executor.quickjs"],
       "risk": ["wasm", "sandboxed-js"]
     },
-    "@aurotrone/pdf": {
+    "auropdf": {
       "owner": "plugin:document-extract",
       "class": "plugin-runtime",
       "activation": ["input_file.application_pdf", "plugins.entries.document-extract.enabled"],

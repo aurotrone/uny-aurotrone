@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { resolveInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
 import {
   parseInstalledPluginIndexRow,
@@ -15,7 +15,7 @@ import type { InstalledPluginIndex } from "./installed-plugin-index-types.js";
 
 export function updateInstalledPluginSourceSnapshotsInDatabase(
   changes: InstalledPluginIndexWriteOperations["plugins.metadata.index.sourceSnapshots"]["input"]["changes"],
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   lease: InstalledPluginIndexWriteLease,
 ): (InstalledPluginIndexWriteReceipt & { index: InstalledPluginIndex }) | null {
   if (
@@ -26,7 +26,7 @@ export function updateInstalledPluginSourceSnapshotsInDatabase(
   ) {
     return null;
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       lease.assertOwnedInTransaction(db);
       const stored = parseInstalledPluginIndexRow(readInstalledPluginIndexRow(db));

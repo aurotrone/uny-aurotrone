@@ -12,7 +12,7 @@ const createClient = useHandshakeHarness(webcrypto);
 it("signs credential-free ingress connects and reconnects without reading or storing device tokens", async () => {
   vi.stubGlobal("document", {
     documentElement: {
-      getAttribute: (name: string) => (name === "data-o-remote-ingress" ? "true" : null),
+      getAttribute: (name: string) => (name === "data-aurotrone-remote-ingress" ? "true" : null),
     },
   });
   nodes.storeDeviceAuthToken({

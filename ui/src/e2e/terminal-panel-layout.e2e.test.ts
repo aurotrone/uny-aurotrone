@@ -38,7 +38,7 @@ suite.define(() => {
           data: "ready",
         });
 
-        const panel = page.locator("o-terminal-panel");
+        const panel = page.locator("aurotrone-terminal-panel");
         const surface = panel.locator(".tp");
         const fill = panel.getByRole("button", { name: "Fill main content area" });
         const expectDock = (dock: string) =>

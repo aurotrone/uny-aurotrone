@@ -7,8 +7,8 @@ import {
 } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { clearAgentRunContext } from "../infra/agent-run-registry.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import type { admitWorkerStopChat } from "./server-worker-placement.test-harness.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-worker.js";
@@ -48,7 +48,7 @@ export function sessionRuntime(storePath: string, worktreePath?: string) {
 export function useReclaimFixtures() {
   const tempDirs = createTempDirTracker();
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     await closeStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     tempDirs.cleanup();
@@ -63,7 +63,7 @@ export function useReclaimFixtures() {
         now?: () => number;
       } = {},
     ) {
-      const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+      const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
       const placements = createWorkerSessionPlacementStore({ database, now: options.now });
       const storePath = path.join(root, "sessions.sqlite");
       setRuntimeConfigSnapshot({ session: { store: storePath } });

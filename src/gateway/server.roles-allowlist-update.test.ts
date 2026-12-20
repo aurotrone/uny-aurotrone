@@ -364,7 +364,7 @@ test("an authorized client starts a package release update and observes its reco
         import("../update/run.js"),
         import("../update/store.js"),
       ]);
-      const root = updateDirs.make("o-update-role-");
+      const root = updateDirs.make("aurotrone-update-role-");
       const installation = vi
         .spyOn(installStatus, "resolveStartupInstallStatus")
         .mockResolvedValue({

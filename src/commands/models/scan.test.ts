@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelScanResult } from "../../agents/model-scan.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { createCapturingTestRuntime } from "../test-runtime-config-helpers.js";
 
 const mocks = vi.hoisted(() => ({
@@ -157,14 +157,14 @@ describe("models scan command", () => {
     mocks.scanOpenRouterModels.mockResolvedValue([
       scanResult({ tool: { ok: true, latencyMs: 5, skipped: false } }),
     ]);
-    const before: OConfig = {
+    const before: AurotroneConfig = {
       agents: {
         defaults: { model: { primary: "anthropic/primary", fallbacks: ["anthropic/backup"] } },
       },
     };
-    let after: OConfig | undefined;
+    let after: AurotroneConfig | undefined;
     mocks.updateConfig.mockImplementation(
-      async (mutate: (cfg: OConfig) => OConfig) => (after = mutate(before)),
+      async (mutate: (cfg: AurotroneConfig) => AurotroneConfig) => (after = mutate(before)),
     );
 
     await scan({ ...opts, yes: true, json: true });
@@ -194,7 +194,7 @@ describe("models scan command", () => {
         }),
       ),
     );
-    mocks.updateConfig.mockImplementation(async (mutate: (cfg: OConfig) => OConfig) =>
+    mocks.updateConfig.mockImplementation(async (mutate: (cfg: AurotroneConfig) => AurotroneConfig) =>
       mutate({}),
     );
 

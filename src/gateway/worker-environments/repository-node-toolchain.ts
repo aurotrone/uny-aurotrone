@@ -62,7 +62,7 @@ export const PREPARE_REPOSITORY_NODE_JS = `async (workspaceDir, homeDir, machine
     const digest = sums.split("\\n").map((line) => line.trim().split(/\\s+/)).find((entry) => entry[1] === filename)?.[0];
     if (!digest || !/^[a-f0-9]{64}$/.test(digest)) throw new Error("Node.js release SHA-256 is missing; check nodejs.org connectivity and retry preparation");
     const installed = spawnSync("sh", ["-s", "--", version, digest], {
-      input: ${JSON.stringify(`${NODE_TOOLCHAIN_INSTALL_SH}\no_install_node "$1" "$2"\n`)},
+      input: ${JSON.stringify(`${NODE_TOOLCHAIN_INSTALL_SH}\naurotrone_install_node "$1" "$2"\n`)},
       env: { PATH: process.env.PATH, HOME: machineHome }, encoding: "utf8", timeout: 660000,
     });
     if (installed.status !== 0) throw new Error("Repository Node installation failed; check nodejs.org access, disk space and image prerequisites, then retry: " + (installed.stderr || installed.error?.message || installed.status));
@@ -78,7 +78,7 @@ export const PREPARE_REPOSITORY_NODE_JS = `async (workspaceDir, homeDir, machine
     try { corepack = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")); } catch { return launcher; }
     const engines = corepack.name === "corepack" ? corepack.engines?.node : undefined;
     if (!version || !engines || semver.satisfies(version, engines)) return launcher;
-    const copy = path.join(homeDir, ".local", "lib", "o-corepack");
+    const copy = path.join(homeDir, ".local", "lib", "aurotrone-corepack");
     fs.rmSync(copy, { recursive: true, force: true });
     fs.cpSync(root, copy, { recursive: true });
     // System packages are read-only; cpSync keeps their modes, which would block these rewrites and the next refresh.

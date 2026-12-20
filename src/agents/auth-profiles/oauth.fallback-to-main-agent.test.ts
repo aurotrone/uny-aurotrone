@@ -8,7 +8,7 @@ import {
   FILE_LOCK_TIMEOUT_ERROR_CODE,
   resetFileLockStateForTest,
 } from "../../plugin-sdk/file-lock.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";
@@ -125,7 +125,7 @@ describe("resolveApiKeyForProfile fallback to main agent", () => {
     resetFileLockStateForTest();
     clearRuntimeAuthProfileStoreSnapshots();
     await cleanupSessionStateForTest({ stateDir: tmpDir });
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     vi.unstubAllGlobals();
 
     envSnapshot.restore();

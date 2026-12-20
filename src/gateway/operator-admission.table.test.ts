@@ -3,9 +3,9 @@ import "./server-start.js";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { TurnGrant } from "../agents/admitted-run-operator-authority.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ensureCanonicalGatewayOwnerProfile } from "../state/user-profile-writes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import type { LiveAdmissionKind, Mode, Row } from "./operator-admission.contracts.test-support.js";
@@ -272,11 +272,11 @@ describe.each(["token", "password", "trusted-proxy"] as const)("saved admission:
 });
 
 it("keeps a local-owner's admitted scopes across equivalent saved starts", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const owner = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
     const catalog = await prepareUserProfileCatalogForTest();
     using _ = { [Symbol.dispose]: catalog.release };
-    let cfg: OConfig = { gateway: { auth: { mode: "none" } } };
+    let cfg: AurotroneConfig = { gateway: { auth: { mode: "none" } } };
     const context = createContext([], () => cfg);
     const client = createOperatorClient({ profileId: owner.id, scopes: ["operator.write"] });
     client.internal = { isLocalClient: true };

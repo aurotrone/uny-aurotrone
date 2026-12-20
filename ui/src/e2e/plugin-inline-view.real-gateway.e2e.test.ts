@@ -14,9 +14,9 @@ import type { ControlUiHost } from "../../../src/plugin-sdk/control-ui.js";
 import { createDeferredCore } from "../../../src/shared/deferred.js";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -30,7 +30,7 @@ const sessionKey = "agent:main:inline-authority";
 const sessionId = "inline-authority-session";
 const toolCallId = "saved-incident-call";
 const requireRecord = createRequireRecord("record", "expected-object-value");
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const builds = useAutoCleanupTempDirTracker(afterAll);
 
 type MountProbe = {
@@ -84,7 +84,7 @@ const suite = createControlUiE2eSuite({
   name: "Restored native inline view authority through a real Gateway",
   startServerBeforeBrowser: true,
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "inline-authority",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
       config: {
@@ -104,7 +104,7 @@ const suite = createControlUiE2eSuite({
         "control-ui.ts",
         "control-ui.css",
         "package.json",
-        "o.plugin.json",
+        "aurotrone.plugin.json",
       ]) {
         await fs.copyFile(path.join(exampleRoot, name), path.join(buildRoot, name));
       }
@@ -114,7 +114,7 @@ const suite = createControlUiE2eSuite({
         source: "./authority-probe.ts",
       });
       const manifest = requireRecord(
-        JSON.parse(await fs.readFile(path.join(buildRoot, "o.plugin.json"), "utf8")),
+        JSON.parse(await fs.readFile(path.join(buildRoot, "aurotrone.plugin.json"), "utf8")),
       );
       await writePluginBuildManifest(buildRoot, { ...manifest, controlUi });
       await fs.cp(buildRoot, rootDir, { recursive: true });
@@ -160,7 +160,7 @@ const suite = createControlUiE2eSuite({
                 toolCallId,
               },
             },
-            __o: { runId: "saved-incident-run" },
+            __aurotrone: { runId: "saved-incident-run" },
           },
         },
       );

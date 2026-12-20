@@ -142,7 +142,7 @@ describe("WhatsApp admission and command authorization", () => {
     await checkBoth(true, { accountId: "default" }, true);
   });
   it("resolves owner LIDs via authDir for group commands (#77755)", async () => {
-    const authDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-wa-lid-77755-"));
+    const authDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-wa-lid-77755-"));
     try {
       fs.writeFileSync(
         path.join(authDir, "lid-mapping-9876543210_reverse.json"),

@@ -53,7 +53,7 @@ it("replaces optional welcome actions with plugin starters and keeps them unsent
   const request = requestWithAnswer("This plugin adds useful capabilities.");
   const { page, store, query } = await mountPluginHelp(request);
   expect(page.textContent).not.toContain(greeting.reply);
-  expect(query("o-option-card")).toBeNull();
+  expect(query("aurotrone-option-card")).toBeNull();
   expect(query(".custodian__plugin-intro")?.textContent).toContain(plugin.name);
   const starters = page.querySelectorAll<HTMLButtonElement>(".custodian__plugin-starters button");
   const labels = ["What does it do?", "What tools does it have?", "How do I set it up?"];
@@ -85,7 +85,7 @@ it("replaces optional welcome actions with plugin starters and keeps them unsent
   expect(query(".custodian__plugin-intro")).toBeNull();
   expect(page.textContent).toContain("This plugin adds useful capabilities.");
   expect(page.textContent).not.toContain(greeting.reply);
-  expect(query("o-option-card")).toBeNull();
+  expect(query("aurotrone-option-card")).toBeNull();
   await waitForFast(() => expect(reveal).toHaveBeenLastCalledWith({ block: "nearest" }));
 });
 

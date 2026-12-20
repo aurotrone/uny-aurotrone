@@ -29,7 +29,7 @@ it.skipIf(process.platform === "win32")(
     vi.mocked(maybeWrapCommandWithShellSnapshot).mockImplementation(
       actual.maybeWrapCommandWithShellSnapshot,
     );
-    const home = tempDirs.make("o-snapshot-priority-");
+    const home = tempDirs.make("aurotrone-snapshot-priority-");
     const bin = path.join(home, "bin");
     fs.mkdirSync(bin);
     fs.writeFileSync(

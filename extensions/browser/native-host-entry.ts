@@ -18,7 +18,7 @@ async function main(): Promise<void> {
   if (import.meta.url.includes("/releases/")) {
     try {
       const { holdPackageReleaseLeaseForModule } =
-        await import("o/plugin-sdk/process-runtime");
+        await import("aurotrone/plugin-sdk/process-runtime");
       holdPackageReleaseLeaseForModule(import.meta.url);
     } catch {}
   }
@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     },
     ensureRelay: async (port) => {
       const { createPluginRuntimeProcessEntrypoint, resolveRuntimeWorkerUrl } =
-        await import("o/plugin-sdk/process-runtime");
+        await import("aurotrone/plugin-sdk/process-runtime");
       const { ensureBrowserNativeRelay } =
         await import("./src/browser/extension-native-host.runtime.js");
       return await ensureBrowserNativeRelay(

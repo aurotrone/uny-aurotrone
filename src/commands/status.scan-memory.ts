@@ -1,6 +1,6 @@
 import { resolveMemorySearchConfig } from "../agents/memory-search.js";
-import type { OConfig } from "../config/types.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import type { AurotroneConfig } from "../config/types.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import type { MemoryPluginStatus } from "../status/memory-plugin.js";
 import type { AgentLocalStatusesResult } from "./status.agent-local.js";
 import {
@@ -9,11 +9,11 @@ import {
 } from "./status.scan.shared.js";
 
 export function resolveDefaultMemoryDatabasePath(agentId: string): string {
-  return resolveOAgentSqlitePath({ agentId });
+  return resolveAurotroneAgentSqlitePath({ agentId });
 }
 
 export async function resolveStatusMemoryStatusSnapshot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentStatus: Pick<AgentLocalStatusesResult, "defaultId">;
   memoryPlugin: MemoryPluginStatus;
   requireDefaultDatabasePath?: (agentId: string) => string;

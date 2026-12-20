@@ -54,7 +54,7 @@ function input(testedBaseSha = baseSha) {
           details_url: `https://github.com/aurotrone/aurotrone/actions/runs/${ciRunId}/job/${ciGateJobId}`,
           head_sha: headSha,
           id: 20,
-          name: "o/ci-gate",
+          name: "aurotrone/ci-gate",
           status: "completed",
         },
         {
@@ -63,7 +63,7 @@ function input(testedBaseSha = baseSha) {
           details_url: "https://github.com/aurotrone/aurotrone/actions/runs/8001",
           head_sha: headSha,
           id: 21,
-          name: "o/crabbox-gate",
+          name: "aurotrone/crabbox-gate",
           output: {
             summary: formatCrabboxGateCheckSummary({
               baseSha: testedBaseSha,
@@ -88,7 +88,7 @@ function input(testedBaseSha = baseSha) {
         {
           conclusion: "skipped",
           id: ciGateJobId,
-          name: "o/ci-gate",
+          name: "aurotrone/ci-gate",
           status: "completed",
         },
         {
@@ -117,9 +117,9 @@ function input(testedBaseSha = baseSha) {
     },
     mainRef: { object: { sha: mainSha }, ref: "refs/heads/main" },
     pullRequest: {
-      base: { ref: "main", repo: { full_name: "o/o" }, sha: mainSha },
+      base: { ref: "main", repo: { full_name: "aurotrone/aurotrone" }, sha: mainSha },
       draft: false,
-      head: { repo: { full_name: "o/o" }, sha: headSha },
+      head: { repo: { full_name: "aurotrone/aurotrone" }, sha: headSha },
       number: 131091,
       state: "open",
     },
@@ -134,7 +134,7 @@ function input(testedBaseSha = baseSha) {
       path: ".github/workflows/pr-crabbox-gate-publisher.yml",
       status: "completed",
     },
-    requiredChecks: [{ bucket: "skipping", name: "o/ci-gate", state: "SKIPPED" }],
+    requiredChecks: [{ bucket: "skipping", name: "aurotrone/ci-gate", state: "SKIPPED" }],
     workflowRun: {
       conclusion: "failure",
       event: "pull_request",
@@ -455,27 +455,27 @@ if (args[0] === "fixture-sleep") {
 const apiOut = (data) => out(args.includes("--jq")
   ? cp.execFileSync("jq", ["-r", args[args.indexOf("--jq") + 1]], {input:JSON.stringify(data),encoding:"utf8"}).trim()
   : data);
-const repo = {id:123,nameWithOwner:"o/o",url:"https://github.com/aurotrone/aurotrone"};
+const repo = {id:123,nameWithOwner:"aurotrone/aurotrone",url:"https://github.com/aurotrone/aurotrone"};
 const repoNodeId = "fixture-repo";
 const restRepo = {id:repo.id,node_id:repoNodeId,name:"aurotrone",full_name:repo.nameWithOwner,html_url:repo.url,owner:{login:"aurotrone"}};
-const headRepo = ${contributorFork} ? {...restRepo,id:456,node_id:"fixture-fork",full_name:"fixture-contributor/o",
-  html_url:"https://github.com/fixture-contributor/o",owner:{login:"fixture-contributor"},fork:true} : restRepo;
+const headRepo = ${contributorFork} ? {...restRepo,id:456,node_id:"fixture-fork",full_name:"fixture-contributor/aurotrone",
+  html_url:"https://github.com/fixture-contributor/aurotrone",owner:{login:"fixture-contributor"},fork:true} : restRepo;
 const pr = {id:"fixture-pr",number:131091,url:repo.url+"/pull/131091",state:"OPEN",isDraft:false,
   headRefOid:value.headSha,headRefName:"topic",baseRefName:"main",baseRefOid:value.currentMainSha,
   headRepository:{id:headRepo.node_id,name:headRepo.name,nameWithOwner:headRepo.full_name,url:headRepo.html_url},headRepositoryOwner:headRepo.owner,
   isCrossRepository:headRepo.id !== restRepo.id,mergeable:"MERGEABLE",mergeStateStatus:"BLOCKED",mergeCommit:null,
   autoMergeRequest:null,isInMergeQueue:false,isMergeQueueEnabled:false};
 if (args.some(arg => /\\{(?:owner|repo)\\}/u.test(arg))) fail("unresolved repository placeholder");
-const repositoryLocatorRequest = JSON.stringify(args) === JSON.stringify(["api", "--hostname", "github.com", "repos/o/o"]);
+const repositoryLocatorRequest = JSON.stringify(args) === JSON.stringify(["api", "--hostname", "github.com", "repos/aurotrone/aurotrone"]);
 if (repositoryLocatorRequest) {
-  if (process.env.FAKE_DENIED === "repos/o/o") fail("protected refusal");
+  if (process.env.FAKE_DENIED === "repos/aurotrone/aurotrone") fail("protected refusal");
   // Locator metadata cannot satisfy the separate authoritative ID binding.
   apiOut({full_name:repo.nameWithOwner,html_url:repo.url});
   process.exit(0);
 }
 const endpoint = args.find(arg => /^(?:repos\\/|orgs\\/|user$|graphql$)/u.test(arg));
-if (args[0] === "api" && args.includes("repos/o/o") &&
-    JSON.stringify(args) !== JSON.stringify(["api", "--hostname", "github.com", "repos/o/o", "-H", "Cache-Control: max-age=0"])) fail("unexpected repository authority request");
+if (args[0] === "api" && args.includes("repos/aurotrone/aurotrone") &&
+    JSON.stringify(args) !== JSON.stringify(["api", "--hostname", "github.com", "repos/aurotrone/aurotrone", "-H", "Cache-Control: max-age=0"])) fail("unexpected repository authority request");
 if (endpoint && endpoint === process.env.FAKE_DENIED) fail("protected refusal");
 if (args[0] === "browse") out(repo.url);
 else if (args[0] === "pr" && args[1] === "checks" && args.includes("--required")) {
@@ -502,18 +502,18 @@ else if (endpoint === "graphql" && args.some(arg => arg.includes("repository(own
   // PR metadata reads replace the old gh view requests. Authorization
   // reads below retain their explicit freshness-header and pagination checks.
   const cacheableMetadata = [
-    ["api", "--hostname", "github.com", "repos/o/o/pulls/131091"],
-    ["api", "repos/o/o/pulls/131091", "--jq", ".head.sha"],
+    ["api", "--hostname", "github.com", "repos/aurotrone/aurotrone/pulls/131091"],
+    ["api", "repos/aurotrone/aurotrone/pulls/131091", "--jq", ".head.sha"],
   ].some((request) => JSON.stringify(args) === JSON.stringify(request));
-  const immutableCommitList = /^repos\\/o\\/o\\/commits\\?sha=[a-f0-9]{40}&per_page=1$/u.test(endpoint);
+  const immutableCommitList = /^repos\\/aurotrone\\/aurotrone\\/commits\\?sha=[a-f0-9]{40}&per_page=1$/u.test(endpoint);
   const mutable = endpoint.startsWith("orgs/") ||
     (!process.env.FAKE_DISPATCH && !cacheableMetadata && !immutableCommitList && !/\\/compare\\/|\\/commits\\/[a-f0-9]{40}$/u.test(endpoint));
   if (mutable && !args.some((arg,i) => ["-H", "--header"].includes(arg) && args[i+1] === "Cache-Control: max-age=0")) fail("missing live header", 18);
   if (endpoint.includes("/check-runs?") || endpoint.includes("/jobs?") || endpoint.includes("/issues/131091/comments?")) {
     if (!args.includes("--paginate") || !args.includes("--slurp")) fail("missing pagination");
   }
-  const prefix = "repos/o/o/";
-  if (endpoint === "repos/o/o") {
+  const prefix = "repos/aurotrone/aurotrone/";
+  if (endpoint === "repos/aurotrone/aurotrone") {
     apiOut(restRepo);
   }
   else if (endpoint === prefix + "pulls/131091") apiOut({...value.pullRequest,node_id:pr.id,html_url:pr.url,
@@ -525,12 +525,12 @@ else if (endpoint === "graphql" && args.some(arg => arg.includes("repository(own
   else if (endpoint === prefix + "actions/runs/8001") out({...value.publisherRun,html_url:repo.url+"/actions/runs/8001"});
   else if (endpoint === prefix + "actions/runs/7001") out(value.workflowRun);
   else if (endpoint === prefix + "actions/runs/7001/jobs?filter=latest&per_page=100") out(value.jobs.jobs.map(job => ({jobs:[job]})));
-  else if (endpoint === "orgs/o/memberships/maintainer") {
+  else if (endpoint === "orgs/aurotrone/memberships/maintainer") {
     value.membershipReads = (value.membershipReads || 0) + 1;
     if (process.env.FAKE_REVOKE && value.membershipReads === 2) value.membership.role = "member";
     save(); out(value.membership);
   }
-  else if (endpoint === "orgs/o/memberships/relay-reader") out({role:"admin",state:"active",user:{login:"relay-reader"}});
+  else if (endpoint === "orgs/aurotrone/memberships/relay-reader") out({role:"admin",state:"active",user:{login:"relay-reader"}});
   else if (endpoint === prefix + "git/ref/heads/main") {
     value.mainReads = (value.mainReads || 0) + 1;
     if (process.env.FAKE_REQUALIFICATION && value.mainReads === 3) {
@@ -680,7 +680,7 @@ describe("Crabbox protected gh request producers", () => {
       workflowSha,
       ciRunId,
     });
-    expect(result.calls.at(-1)).toContain("orgs/o/memberships/maintainer");
+    expect(result.calls.at(-1)).toContain("orgs/aurotrone/memberships/maintainer");
     expect(result.calls.filter((args) => args.includes("--paginate"))).toHaveLength(2);
     expect(
       result.calls
@@ -688,8 +688,8 @@ describe("Crabbox protected gh request producers", () => {
         .filter(Boolean)
         .slice(-2),
     ).toEqual([
-      `repos/o/o/compare/${mainSha}...${advancedMainSha}`,
-      `repos/o/o/compare/${workflowSha}...${advancedMainSha}`,
+      `repos/aurotrone/aurotrone/compare/${mainSha}...${advancedMainSha}`,
+      `repos/aurotrone/aurotrone/compare/${workflowSha}...${advancedMainSha}`,
     ]);
   });
 
@@ -776,7 +776,7 @@ finalize_remote_crabbox_aws_gate 131091 ${headSha}`,
     expect(result.status, result.stdout + result.stderr).toBe(role === "admin" ? 0 : 1);
     const writer = result.calls.findIndex((args) => args.includes("user"));
     const membership = result.calls.findIndex((args) =>
-      args.includes("orgs/o/memberships/maintainer"),
+      args.includes("orgs/aurotrone/memberships/maintainer"),
     );
     const dispatches = result.calls.filter((args) => args[0] === "workflow" && args[1] === "run");
     expect(writer).toBeGreaterThanOrEqual(0);
@@ -821,7 +821,7 @@ finalize_remote_crabbox_aws_gate 131091 ${headSha}`,
       expect(result.status, output).toBe(1);
       const writers = result.calls.filter((args) => args.includes("user"));
       const memberships = result.calls.filter((args) =>
-        args.includes("orgs/o/memberships/maintainer"),
+        args.includes("orgs/aurotrone/memberships/maintainer"),
       );
       const requests = result.calls.filter((args) => args[0] === "pr" && args[1] === "merge");
       expect(writers, output).toEqual(
@@ -888,7 +888,7 @@ finalize_remote_crabbox_aws_gate 131091 ${headSha}`,
           : args[0] === "fixture-sleep",
       );
       const finalMembership = result.calls.findLastIndex((args) =>
-        args.includes("orgs/o/memberships/maintainer"),
+        args.includes("orgs/aurotrone/memberships/maintainer"),
       );
       const requests = result.calls.filter((args) => args[0] === "pr" && args[1] === "merge");
       expect(boundary, output).toBeGreaterThan(-1);

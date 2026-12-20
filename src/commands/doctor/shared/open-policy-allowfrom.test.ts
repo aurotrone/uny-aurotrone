@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { GoogleChatConfigSchema } from "../../../config/zod-schema.providers-googlechat.js";
 import {
   collectOpenPolicyAllowFromWarnings,
@@ -53,7 +53,7 @@ describe("doctor open-policy allowFrom repair", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     const first = maybeRepairOpenPolicyAllowFrom(config);
     const second = maybeRepairOpenPolicyAllowFrom(first.config);

@@ -1,4 +1,4 @@
-import type { OConfig, SlackAccountConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig, SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   assertEnterpriseSlackBindingsAreWorkspaceQualified,
@@ -9,16 +9,16 @@ import {
 const expectPolicy = (config: SlackAccountConfig) =>
   expect(() => assertEnterpriseSlackPolicyConfig({ accountId: "org", config }));
 const bindingConfig = (
-  bindings: OConfig["bindings"],
+  bindings: AurotroneConfig["bindings"],
   defaultAccount = "org",
   accounts: Record<string, SlackAccountConfig> = { org: {} },
-): OConfig => ({
+): AurotroneConfig => ({
   channels: { slack: { defaultAccount, accounts } },
   bindings,
 });
 
 const binding = (
-  match: NonNullable<OConfig["bindings"]>[number]["match"],
+  match: NonNullable<AurotroneConfig["bindings"]>[number]["match"],
   agentId = "channel",
 ) => ({ match, agentId });
 const scopedChannel = "team:T01234567:channel:C01234567";
@@ -111,7 +111,7 @@ describe("assertEnterpriseSlackPolicyConfig", () => {
 });
 
 describe("assertEnterpriseSlackBindingsAreWorkspaceQualified", () => {
-  const expectBindings = (cfg: OConfig, accountId = "org") =>
+  const expectBindings = (cfg: AurotroneConfig, accountId = "org") =>
     expect(() => assertEnterpriseSlackBindingsAreWorkspaceQualified({ cfg, accountId }));
   it("canonicalizes binding account IDs the same way as runtime routing", () => {
     const cfg = bindingConfig(

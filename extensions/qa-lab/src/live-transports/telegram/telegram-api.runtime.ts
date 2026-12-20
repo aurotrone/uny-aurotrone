@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { waitForLiveQaChannelAccount } from "../shared/live-channel-status.js";
 
 type TelegramGatewayClient = {
@@ -17,7 +17,7 @@ export function buildTelegramQaConfig(params: {
   sutAccountId: string;
   sutToken: string;
   testerUserId: string;
-}): OConfig {
+}): AurotroneConfig {
   const testerUserIds = [params.testerUserId, ...(params.additionalTesterUserIds ?? [])];
   return {
     agents: {

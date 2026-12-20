@@ -1,5 +1,5 @@
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SsrFPolicy } from "../infra/net/ssrf.js";
 import type { ImageGenerationSourceImage } from "./asset-types.js";
 import type {
@@ -13,7 +13,7 @@ import type {
 } from "./types.js";
 
 export type ImageGenerationProviderConfiguredContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
 };
 
@@ -21,7 +21,7 @@ export type ImageGenerationRequest = {
   provider: string;
   model: string;
   prompt: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agent?: { id: string; primary?: string; fallbacks: string[] };
   agentDir?: string;
   authStore?: AuthProfileStore;

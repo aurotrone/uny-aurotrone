@@ -14,7 +14,7 @@ const dispatchSource = stripNodeTypeScriptTypes(
 const candidate = "a".repeat(40);
 const publisher = "b".repeat(40);
 const options = {
-  repo: "o/o",
+  repo: "aurotrone/aurotrone",
   tag: "v2026.9.1",
   outputDir: "/private/request with spaces",
   provider: "openai",
@@ -26,10 +26,10 @@ const options = {
 
 describe("candidate checklist retained dispatch recovery", () => {
   it.each([
-    ["o.full-release-dispatch/v2", "prepared", "intended"],
-    ["o.full-release-dispatch/v2", "prepared", "uncertain"],
-    ["o.full-release-dispatch/v2", "attempted", "created"],
-    ["o.full-release-dispatch/v1", "prepared", "intended"],
+    ["aurotrone.full-release-dispatch/v2", "prepared", "intended"],
+    ["aurotrone.full-release-dispatch/v2", "prepared", "uncertain"],
+    ["aurotrone.full-release-dispatch/v2", "attempted", "created"],
+    ["aurotrone.full-release-dispatch/v1", "prepared", "intended"],
   ] as const)(
     "offers only the canonical recovery command for %s/%s/%s",
     (kind, phase, workflow) => {
@@ -42,7 +42,7 @@ describe("candidate checklist retained dispatch recovery", () => {
         run: null,
       };
       const dispatch = runInNewContext(dispatchSource, {
-        DEFAULT_REPO: "o/o",
+        DEFAULT_REPO: "aurotrone/aurotrone",
         TOOLING_ROOT: "/trusted/publisher",
         process: { execPath: "/runtime/node" },
         existsSync: () => true,

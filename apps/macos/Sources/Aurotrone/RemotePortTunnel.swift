@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Network
-import OKit
+import AurotroneKit
 import OSLog
 import Subprocess
 
@@ -72,7 +72,7 @@ final class RemotePortTunnel: @unchecked Sendable {
         else {
             return GatewayEnvironment.resolvedGatewayPort(
                 environment: environment,
-                configPort: OConfigFile.gatewayPort(root: root),
+                configPort: AurotroneConfigFile.gatewayPort(root: root),
                 storedPort: legacyPort ?? GatewayEnvironment.gatewayPort(root: root),
                 profile: .current)
         }
@@ -94,7 +94,7 @@ final class RemotePortTunnel: @unchecked Sendable {
     }
 
     static func configuration() throws -> Configuration {
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         let settings = CommandResolver.connectionSettings(configRoot: root)
         guard settings.mode == .remote,
               GatewayRemoteConfig.resolveTransportResolution(root: root).transport == .ssh,
@@ -317,8 +317,8 @@ final class RemotePortTunnel: @unchecked Sendable {
         if LoopbackHost.isLoopbackHost(host) {
             return port == defaultRemotePort ? nil : port
         }
-        guard let sshKey = OConfigFile.canonicalHostForComparison(sshHost),
-              let urlKey = OConfigFile.canonicalHostForComparison(host)
+        guard let sshKey = AurotroneConfigFile.canonicalHostForComparison(sshHost),
+              let urlKey = AurotroneConfigFile.canonicalHostForComparison(host)
         else {
             return nil
         }
@@ -400,7 +400,7 @@ final class RemotePortTunnel: @unchecked Sendable {
         if self.portIsFree(preferred) { return preferred }
 
         return try await withCheckedThrowingContinuation { cont in
-            let queue = DispatchQueue(label: "ai.o.remote.tunnel.port", qos: .utility)
+            let queue = DispatchQueue(label: "ai.aurotrone.remote.tunnel.port", qos: .utility)
             do {
                 let listener = try NWListener(using: .tcp, on: .any)
                 listener.newConnectionHandler = { connection in connection.cancel() }

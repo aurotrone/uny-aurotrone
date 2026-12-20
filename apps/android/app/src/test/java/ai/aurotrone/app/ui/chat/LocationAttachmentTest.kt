@@ -1,6 +1,6 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.Manifest
 import android.content.Context
 import android.location.Location
@@ -33,7 +33,7 @@ class LocationAttachmentTest {
   @Test
   fun cachedAttachmentHonorsDisabledPrecisionWithRetainedFineGrant() {
     val app = RuntimeEnvironment.getApplication()
-    (app as ai.o.app.NodeApp).prefs.setLocationPreciseEnabled(false)
+    (app as ai.aurotrone.app.NodeApp).prefs.setLocationPreciseEnabled(false)
     shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
     val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     shadowOf(manager).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
@@ -60,7 +60,7 @@ class LocationAttachmentTest {
 
   @Test
   fun pendingAttachmentRechecksPrecisionAndNeverUpgradesApproximateCapture() {
-    val app = RuntimeEnvironment.getApplication() as ai.o.app.NodeApp
+    val app = RuntimeEnvironment.getApplication() as ai.aurotrone.app.NodeApp
     shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
     val manager = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     val provider = shadowOf(manager)

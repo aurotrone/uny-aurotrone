@@ -1,7 +1,7 @@
 import path from "node:path";
 import { createRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
 import { describe, expect, it, vi } from "vitest";
-import { reviveAgentDatabases } from "../state/o-agent-db-readers.js";
+import { reviveAgentDatabases } from "../state/aurotrone-agent-db-readers.js";
 import {
   applyAgentDatabaseReaderRequest as applyRequest,
   decodeAgentDatabaseReaderRequest as decodeRequest,
@@ -15,7 +15,7 @@ import {
 import { liveWorkerTaskPools } from "./worker-task-pool-registry.js";
 
 const agentDir = path.resolve("/state/agents/alpha/agent");
-const databasePath = path.join(agentDir, "o-agent.sqlite");
+const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
 const candidates = [{ path: databasePath }];
 const close = { kind: "close", candidates, deleted: false } satisfies AgentDatabaseReaderRequest;
 const decode = (value: unknown) => decodeRequest(JSON.stringify(value));
@@ -37,9 +37,9 @@ function completedClose(error?: Error) {
 
 describe("agent database reader requests", () => {
   it.each([
-    { scope: undefined, target: "o-agent.sqlite", matches: true },
-    { scope: undefined, target: "o-agent.memory.sqlite", matches: false },
-    { scope: "sibling-family", target: "o-agent.memory.sqlite", matches: true },
+    { scope: undefined, target: "aurotrone-agent.sqlite", matches: true },
+    { scope: undefined, target: "aurotrone-agent.memory.sqlite", matches: false },
+    { scope: "sibling-family", target: "aurotrone-agent.memory.sqlite", matches: true },
     { scope: "sibling-family", target: "unrelated.sqlite", matches: false },
   ] as const)("matches=$matches for $target with scope=$scope", ({ scope, target, matches }) => {
     expect(

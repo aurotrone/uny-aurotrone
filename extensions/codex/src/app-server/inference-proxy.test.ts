@@ -1,13 +1,13 @@
 import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
 import { once } from "node:events";
 import { Agent, createServer, request, type IncomingHttpHeaders } from "node:http";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { expectCollected } from "o/plugin-sdk/test-env";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { expectCollected } from "aurotrone/plugin-sdk/test-env";
 import {
   type ClientOptions,
   WebSocket,
   WebSocketServer,
-} from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { withCacheRoute } from "./inference-cache-route.js";
@@ -30,19 +30,19 @@ const transport = vi.hoisted(() => {
     wsAgents,
   };
 });
-vi.mock("o/plugin-sdk/fetch-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", () => ({
   createNodeProxyAgent: transport.proxyAgent,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     fetchWithSsrFGuard: transport.fetch,
     isBlockedHostnameOrIp: actual.isBlockedHostnameOrIp,
     resolvePinnedHostnameWithPolicy: transport.resolve,
   };
 });
-vi.mock("o/plugin-sdk/websocket-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/websocket-runtime")>();
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
   return {
     ...actual,
     WebSocket: class extends actual.WebSocket {
@@ -200,8 +200,8 @@ const providerDnsCases = [
 it.each(providerDnsCases)(
   "routes HTTP provider DNS $address with allowed=$allowed",
   async ({ address, family, allowed }) => {
-    const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-      "o/plugin-sdk/ssrf-runtime",
+    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+      "aurotrone/plugin-sdk/ssrf-runtime",
     );
     const fetchImpl = vi.fn<typeof fetch>(async (_url, init) => {
       await new Response(init?.body).arrayBuffer();
@@ -371,7 +371,7 @@ it("routes a thread URL's cache key per account from the startup prewarm handsha
   });
   proxies.push(proxy);
   const controller = new AbortController();
-  const cron = withCacheRoute(proxy.baseUrl, "o-cron-job");
+  const cron = withCacheRoute(proxy.baseUrl, "aurotrone-cron-job");
   expect(cron.endsWith("/backend-api/codex")).toBe(true);
   const turn = async (threadId: string) => ({
     model: "synthetic",
@@ -417,7 +417,7 @@ it("routes a thread URL's cache key per account from the startup prewarm handsha
   };
   expect(await routedHttp(cron, "cron-run-2")).toBe(first);
   expect(await routedHttp(cron, "cron-run-2", "account-b")).not.toBe(first);
-  const otherAgent = withCacheRoute(proxy.baseUrl, "o-cron-job-agent-b");
+  const otherAgent = withCacheRoute(proxy.baseUrl, "aurotrone-cron-job-agent-b");
   expect(await routedHttp(otherAgent, "cron-run-3")).not.toBe(first);
   expect(await routedHttp(proxy.baseUrl, "chat")).toBe("chat");
   expect(await routedHttp(cron, "cron-run-2", "")).toBe("cron-run-2");
@@ -674,8 +674,8 @@ describe("private inference WebSocket relay", () => {
   it.each(providerDnsCases)(
     "routes direct WebSocket provider DNS $address with allowed=$allowed",
     async ({ address, family, allowed }) => {
-      const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-        "o/plugin-sdk/ssrf-runtime",
+      const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+        "aurotrone/plugin-sdk/ssrf-runtime",
       );
       const lookupFn = async () => [{ address, family }];
       transport.resolve.mockImplementation(

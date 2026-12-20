@@ -1,5 +1,5 @@
 {
-  "allowBundled": ["memory", "o-testing"],
+  "allowBundled": ["memory", "aurotrone-testing"],
   "limits": {
     "maxSkillsInPrompt": 8,
     "maxSkillsPromptChars": 30000

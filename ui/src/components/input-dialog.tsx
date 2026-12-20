@@ -123,7 +123,7 @@ function renderInputDialog(
     }
   }
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       prop:initialFocus={() => input}
       label={options.title}
       description={options.label ?? options.title}
@@ -186,7 +186,7 @@ function renderInputDialog(
             </Errored>
           </Show>
         </div>
-        <o-modal-actions class="oc-dialog__footer">
+        <aurotrone-modal-actions class="oc-dialog__footer">
           <button type="button" class="btn" disabled={saving()} onClick={() => finish(null)}>
             {options.cancelLabel ?? t("common.cancel")}
           </button>
@@ -197,8 +197,8 @@ function renderInputDialog(
           >
             {options.submitLabel ?? t("common.save")}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </form>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

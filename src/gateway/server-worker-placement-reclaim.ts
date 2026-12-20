@@ -12,7 +12,7 @@ import {
   SESSION_CONTROLLER_DRAIN_TIMEOUT_MS,
   startSessionControllerInterruption,
 } from "../sessions/session-controller.lifecycle.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import type { WorkerPlacementSessionWorkCancellation } from "./server-worker-placement-cancel.js";
 import {
   resolveWorkerPlacementSessionStoreTarget,
@@ -89,7 +89,7 @@ export function createGatewayWorkerPlacementReclaimBarriers(
           sessionKey: selectedKey,
           entry: preparedEntry,
         });
-        unregister = registerOAgentDatabaseAsyncResource({
+        unregister = registerAurotroneAgentDatabaseAsyncResource({
           agentId: source.agentId,
           path: source.path,
           revoke: release,

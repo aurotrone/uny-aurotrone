@@ -1,9 +1,9 @@
 import { EventEmitter } from "node:events";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeVoiceBridgeCallbacks,
   RealtimeVoiceGatewayControl,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { vi } from "vitest";
 import type { ClientOptions } from "ws";
 import { openAIRealtimeHost } from "./realtime-host.js";

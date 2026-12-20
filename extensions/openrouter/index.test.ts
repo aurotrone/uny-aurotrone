@@ -1,15 +1,15 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import {
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { expectPassthroughReplayPolicy } from "o/plugin-sdk/provider-test-contracts";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
-import { createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectPassthroughReplayPolicy } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 it("declares the provider transport so decision rows survive openai-completions routes", () => {
   const provider = manifest.modelCatalog.providers.openrouter;
@@ -34,9 +34,9 @@ vi.mock("./model-profiles/deepseek-v4.generated.js", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/provider-stream-family", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/provider-stream-family", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/provider-stream-family")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/provider-stream-family")>();
   return {
     ...actual,
     getLoadedOpenRouterModelCapabilities: loadedCapabilities,
@@ -800,7 +800,7 @@ describe("openrouter provider hooks", () => {
 
   function deepSeekModel(compat: Parameters<StreamFn>[0]["compat"] = {}): Parameters<StreamFn>[0] {
     return runtimeModel(DEEPSEEK, {
-      api: "o-provider-simple:synthetic",
+      api: "aurotrone-provider-simple:synthetic",
       input: ["text"],
       compat,
       contextWindow: 100_000,
@@ -921,7 +921,7 @@ describe("openrouter provider hooks", () => {
       "omits automatic reasoning injection for %s standalone completions",
       async (modelId) => {
         const model = runtimeModel(modelId, {
-          api: "o-provider-simple:synthetic",
+          api: "aurotrone-provider-simple:synthetic",
           reasoning: false,
         });
         const { requests, send } = standalone(model, "high");
@@ -1039,7 +1039,7 @@ describe("openrouter provider hooks", () => {
     );
   });
 
-  function resolveContribution(agents: OConfig["agents"], agentId?: string) {
+  function resolveContribution(agents: AurotroneConfig["agents"], agentId?: string) {
     return provider.resolveSystemPromptContribution?.({
       provider: "openrouter",
       modelId: "openrouter/fusion",

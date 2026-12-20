@@ -1,5 +1,5 @@
 import { BedrockRuntimeClient, ConverseStreamCommand } from "@aws-sdk/client-bedrock-runtime";
-import type { Context, Model, ToolResultMessage, UserMessage } from "o/plugin-sdk/llm";
+import type { Context, Model, ToolResultMessage, UserMessage } from "aurotrone/plugin-sdk/llm";
 import { expect, vi } from "vitest";
 import type { BedrockOptions } from "./bedrock-options.js";
 import { streamSimpleBedrock } from "./stream.runtime.js";

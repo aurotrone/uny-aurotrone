@@ -347,7 +347,7 @@ function retainChatInputOrder(
       !next &&
       active &&
       retained?.pending &&
-      retained.message["__o"].state === undefined
+      retained.message["__aurotrone"].state === undefined
     ) {
       next = `send:${active}`;
     }
@@ -513,14 +513,14 @@ export function setActiveChatRun(owner: ChatSessionProjectionOwner, runId: strin
       continue;
     }
     entries ??= current.entries.slice();
-    if (submission.message["__o"].state !== "sending") {
+    if (submission.message["__aurotrone"].state !== "sending") {
       continue;
     }
     submission.requestOrder.targetRunId = runId;
     const message = submission.message;
     submission.message = {
       ...message,
-      __o: { ...message["__o"], steerTargetRunId: runId },
+      __aurotrone: { ...message["__aurotrone"], steerTargetRunId: runId },
     };
     entries[index] = { ...entry, message: submission.message };
   }
@@ -795,10 +795,10 @@ export function clearConsumedSendStatus(submission: RetainedChatSubmission | und
   if (submission?.kind !== "delivered" || !submission.pending) {
     return;
   }
-  const pending = submission.message["__o"];
+  const pending = submission.message["__aurotrone"];
   if (pending?.kind === "pending-send" && pending.state) {
     const { state: _state, ...metadata } = pending;
-    submission.message = { ...submission.message, __o: metadata };
+    submission.message = { ...submission.message, __aurotrone: metadata };
   }
 }
 

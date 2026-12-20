@@ -6,7 +6,7 @@ import {
   type SessionRowFacts,
 } from "../../sessions/session-row-changes.js";
 import { resolveGlobalSet, resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
   readSessionEntryCreationIdentity,
   projectSessionSharingEntry,
@@ -39,15 +39,15 @@ import type { SessionEntryProjection } from "./session-entry-snapshot-values.js"
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export const preparedSharingReads = resolveGlobalSingleton(
-  Symbol.for("o.preparedSessionSharingReads"),
+  Symbol.for("aurotrone.preparedSessionSharingReads"),
   () => new Map<string, Set<PreparedSessionSharingRead>>(),
 );
 export const pendingSessionEntryPublications = resolveGlobalSingleton(
-  Symbol.for("o.pendingSessionEntryPublications"),
+  Symbol.for("aurotrone.pendingSessionEntryPublications"),
   () => new Map<string, Set<PendingSessionEntryPublication>>(),
 );
 const unknownSharingAuthorities = resolveGlobalSet<string>(
-  Symbol.for("o.unknownSessionSharingAuthorities"),
+  Symbol.for("aurotrone.unknownSessionSharingAuthorities"),
   "close-and-restart",
 );
 
@@ -96,7 +96,7 @@ export function markSessionSharingAuthorityUnknown(
   sessionKey: string,
 ): void {
   const identity =
-    typeof database === "string" ? database : findOAgentDatabaseIdentity(database)?.identity;
+    typeof database === "string" ? database : findAurotroneAgentDatabaseIdentity(database)?.identity;
   if (typeof identity === "string") {
     unknownSharingAuthorities.add(`file:${identity}\0${sessionKey}`);
   }
@@ -143,7 +143,7 @@ export function recordCommittedSessionEntryPublication(
   before?: PendingSessionEntryPublication,
 ): void {
   const identity =
-    typeof database === "string" ? database : findOAgentDatabaseIdentity(database)?.identity;
+    typeof database === "string" ? database : findAurotroneAgentDatabaseIdentity(database)?.identity;
   if (typeof identity !== "string") {
     return;
   }
@@ -587,7 +587,7 @@ export function retainedSharingReads(
   sessionKey: string,
 ) {
   const identity =
-    typeof database === "string" ? database : findOAgentDatabaseIdentity(database)?.identity;
+    typeof database === "string" ? database : findAurotroneAgentDatabaseIdentity(database)?.identity;
   return typeof identity === "string"
     ? preparedSharingReads.get(`file:${identity}\0${sessionKey}`)
     : undefined;
@@ -600,7 +600,7 @@ type PreparedSharingChangeRegistry = {
 };
 
 export const preparedSharingChanges: PreparedSharingChangeRegistry = resolveGlobalSingleton(
-  Symbol.for("o.preparedSessionSharingChanges"),
+  Symbol.for("aurotrone.preparedSessionSharingChanges"),
   () => ({
     changes: new WeakMap<object, SessionEntryPublicationRecord>(),
     operations: new WeakMap<SessionEntryCreationOperation, CreationRecord>(),

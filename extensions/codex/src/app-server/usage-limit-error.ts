@@ -3,9 +3,9 @@ import {
   AgentHarnessRuntimeUpdateRequiredError,
   embeddedAgentLog,
   formatErrorMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { markAuthProfileBlockedUntil } from "o/plugin-sdk/agent-runtime";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { markAuthProfileBlockedUntil } from "aurotrone/plugin-sdk/agent-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { CODEX_CONTROL_METHODS } from "./capabilities.js";
 import type { CodexAppServerClient } from "./client.js";

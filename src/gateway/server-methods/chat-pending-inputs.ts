@@ -64,7 +64,7 @@ export function projectPendingInputMessage(
       content: [],
       display: false,
       timestamp: input.acceptedAt,
-      __o: { id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
+      __aurotrone: { id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
     };
   }
   const projected = projectChatDisplayMessage(input.message, { maxChars, resolveCronJobName });
@@ -72,14 +72,14 @@ export function projectPendingInputMessage(
   if (!message) {
     return undefined;
   }
-  const metadata = { ...asOptionalRecord(message["__o"]) };
+  const metadata = { ...asOptionalRecord(message["__aurotrone"]) };
   delete metadata.idempotencyKey;
   delete metadata.runId;
   return {
     ...message,
     timestamp: input.acceptedAt,
     idempotencyKey: undefined,
-    __o: { ...metadata, id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
+    __aurotrone: { ...metadata, id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
   };
 }
 

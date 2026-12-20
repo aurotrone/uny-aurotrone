@@ -8,8 +8,8 @@ import { verifyBackupArchive } from "./backup-verify.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createArchive(runtimeVersion: Buffer) {
-  const root = tempDirs.make("o-backup-manifest-utf8-");
-  const archiveRoot = "2026-10-09T00-00-00.000Z-o-backup";
+  const root = tempDirs.make("aurotrone-backup-manifest-utf8-");
+  const archiveRoot = "2026-10-09T00-00-00.000Z-aurotrone-backup";
   const payload = `${archiveRoot}/payload/posix/tmp/.aurotrone/payload.txt`;
   await fs.mkdir(path.join(root, path.dirname(payload)), { recursive: true });
   await fs.writeFile(path.join(root, payload), "synthetic payload\n");

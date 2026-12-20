@@ -8,12 +8,12 @@ import { resolveManagedUpdateLeaseDatabasePath } from "../../infra/update-manage
 import { flushLogger, getLogger, resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { hasOAgentDatabaseAsyncResources } from "../../state/o-agent-db-resources.js";
+import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { createLeaseDiagnostics } from "./session-delivery-generation-diagnostics.js";
 import {
@@ -48,11 +48,11 @@ it.aroundEach(async (run) => {
   const logDir = fs.mkdtempSync(path.join(os.tmpdir(), "generation-diagnostics-"));
   setLoggerOverride({ level: "warn", file: path.join(logDir, "lease-diagnostics.log") });
   try {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const handoff = resolveManagedUpdateLeaseDatabasePath();
       const canonical = path.join(fs.realpathSync(path.dirname(handoff)), path.basename(handoff));
-      expect(canonical).not.toBe("/private/tmp/o/managed-update-handoffs.sqlite");
-      expect(canonical).not.toBe("/tmp/o/managed-update-handoffs.sqlite");
+      expect(canonical).not.toBe("/private/tmp/aurotrone/managed-update-handoffs.sqlite");
+      expect(canonical).not.toBe("/tmp/aurotrone/managed-update-handoffs.sqlite");
       expect(canonical.startsWith(fs.realpathSync(process.env.TMPDIR!) + path.sep)).toBe(true);
       try {
         await run();
@@ -80,7 +80,7 @@ function records() {
   return seen;
 }
 async function fixture(cron = false, onRevoked?: (reason: unknown) => void) {
-  const database = openOAgentDatabase({ agentId: "agent-canary" });
+  const database = openAurotroneAgentDatabase({ agentId: "agent-canary" });
   const scope = {
     agentId: "agent-canary",
     storePath: database.path,
@@ -234,9 +234,9 @@ it("records an untagged prepare failure before cleanup and preserves its cause",
     state: { active: true, invalidated: false, revoked: false },
     flip: { kind: "none", captured: false, notCapturedReason: "no-flip" },
   });
-  await closeOAgentDatabaseByPathAsync(storePath);
+  await closeAurotroneAgentDatabaseByPathAsync(storePath);
   expect(callback).not.toHaveBeenCalled();
-  expect(hasOAgentDatabaseAsyncResources({ path: storePath })).toBe(false);
+  expect(hasAurotroneAgentDatabaseAsyncResources({ path: storePath })).toBe(false);
   expect(fs.readFileSync(storePath, "utf8")).toBe("MALFORMED_DATABASE_CANARY");
   expect(JSON.stringify(seen)).not.toContain("MALFORMED_DATABASE_CANARY");
 });
@@ -277,7 +277,7 @@ it.each([false, true])(
           throw new Error("LOGGER_CANARY");
         })
       : undefined;
-    await closeOAgentDatabaseByPathAsync(database.path, "agent-canary");
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, "agent-canary");
     const callsAfterClose = callback.mock.calls.length;
     expect(callsAfterClose).toBe(2);
     expect(seen).toHaveLength(0);

@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import type { AllMiddlewareArgs } from "@slack/bolt";
-import { getSessionBindingService } from "o/plugin-sdk/conversation-binding-runtime";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
 import {
   parseAgentSessionKey,
   parseThreadSessionSuffix,
   resolveAgentIdFromSessionKey,
-} from "o/plugin-sdk/routing";
-import { normalizeSessionKeyForComparison } from "o/plugin-sdk/session-key-runtime";
+} from "aurotrone/plugin-sdk/routing";
+import { normalizeSessionKeyForComparison } from "aurotrone/plugin-sdk/session-key-runtime";
 import {
   dispatchSlackPluginInteractiveHandler,
   type SlackInteractiveHandlerResult,

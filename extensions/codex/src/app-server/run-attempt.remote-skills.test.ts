@@ -1,5 +1,5 @@
 import path from "node:path";
-import { formatSkillsForPrompt } from "o/plugin-sdk/agent-sessions";
+import { formatSkillsForPrompt } from "aurotrone/plugin-sdk/agent-sessions";
 import { expect, it } from "vitest";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
 import {
@@ -31,7 +31,7 @@ it.each([
   });
   const library = skill(
     "release-guide",
-    "o-library",
+    "aurotrone-library",
     delivered
       ? "/remote/.skills/0"
       : path.join(tempDir, "state", "skill-library", "id-1", "revisions", "rev-1"),
@@ -39,7 +39,7 @@ it.each([
   const shownLibraryPath = delivered
     ? library.filePath
     : "~/.aurotrone/skill-library/id-1/revisions/rev-1/SKILL.md";
-  const workspace = skill("lint-guide", "o-workspace", "/remote/workspace/skills/lint");
+  const workspace = skill("lint-guide", "aurotrone-workspace", "/remote/workspace/skills/lint");
   const params = createParams(path.join(tempDir, "session.jsonl"), path.join(tempDir, "ws"));
   setCodexTestModelSupportsTools(params, true);
   setCodexTestToolFactory(params, () => (read ? [createRuntimeDynamicTool("skills_read")] : []));

@@ -20,13 +20,13 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
-import { withFreshOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { readSessionActivitySummary } from "./activity-summary.js";
@@ -135,7 +135,7 @@ export async function readExactSessionEntriesWithLifecycleAsync(
       assertOriginal();
       snapshot.assertCurrent?.();
       const read = withArtifactPreservingStateReads(() =>
-        withFreshOAgentDatabaseReadOnly(
+        withFreshAurotroneAgentDatabaseReadOnly(
           (database) => {
             assertCanonicalSqliteSessionKeysCurrent(database);
             return readExactSessionEntriesWithLifecycle(
@@ -179,7 +179,7 @@ export async function readExactSessionEntriesWithLifecycleAsync(
 
 export function readExactSessionEntriesWithLifecycle(
   request: SessionExactEntriesWorkerInput,
-  capturedDatabase?: OAgentReadOnlyDatabase,
+  capturedDatabase?: AurotroneAgentReadOnlyDatabase,
 ): SessionExactEntriesWorkerResult {
   if (request.preserveSourceArtifacts) {
     throw new Error("Artifact-preserving session inspection requires async preparation");
@@ -227,7 +227,7 @@ export function readExactSessionEntriesWithLifecycle(
       (database) => {
         const read = () => {
           const source = captureSessionEntryReadSource(database, request.expectedIdentity);
-          const identity = readOAgentDatabaseIdentity(database);
+          const identity = readAurotroneAgentDatabaseIdentity(database);
           const facts = readExactSessionEntryFactsInDatabase(
             database,
             request.sessionKeys,
@@ -367,7 +367,7 @@ export function readExactSessionEntriesWithLifecycle(
                 };
               }
               if (request.projection === "creation") {
-                const { identity, canonicalPath } = readOAgentDatabaseIdentity(database);
+                const { identity, canonicalPath } = readAurotroneAgentDatabaseIdentity(database);
                 const sessionKey = request.sessionKeys[0];
                 if (
                   typeof identity !== "string" ||
@@ -394,7 +394,7 @@ export function readExactSessionEntriesWithLifecycle(
                 };
               }
               if (request.projection === "replacement") {
-                const identity = readOAgentDatabaseIdentity(database).identity;
+                const identity = readAurotroneAgentDatabaseIdentity(database).identity;
                 if (typeof identity !== "string" || !request.replacementSelection) {
                   throw new Error(
                     "Session replacement snapshot requires its durable owner and selection",
@@ -460,9 +460,9 @@ export function readExactSessionEntriesWithLifecycle(
                 }
               }
               if (request.projection === "sharing") {
-                const source = readOAgentDatabaseIdentity(database);
+                const source = readAurotroneAgentDatabaseIdentity(database);
                 const { identity } = source;
-                if (typeof identity !== "string" || !isOAgentDatabasePathCurrent(database)) {
+                if (typeof identity !== "string" || !isAurotroneAgentDatabasePathCurrent(database)) {
                   throw new Error("Private session facts require their process-held owner");
                 }
                 const presentKeys = new Set(selected.value.map(({ sessionKey }) => sessionKey));
@@ -472,7 +472,7 @@ export function readExactSessionEntriesWithLifecycle(
                 const placeholders = missingKeys.length
                   ? executeSqliteQuerySync(
                       database.db,
-                      getNodeSqliteKysely<OAgentKyselyDatabase>(database.db)
+                      getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
                         .selectFrom("session_nodes as node")
                         .leftJoin("session_windows as window", (join) =>
                           join
@@ -524,12 +524,12 @@ export function readExactSessionEntriesWithLifecycle(
                 ({ sessionKey }) => sessionKey === request.lifecycleSessionKey,
               )?.entry;
               const identity = request.includeAuthorization
-                ? readOAgentDatabaseIdentity(database)
+                ? readAurotroneAgentDatabaseIdentity(database)
                 : undefined;
               if (
                 identity &&
                 (typeof identity.identity !== "string" ||
-                  !isOAgentDatabasePathCurrent(database))
+                  !isAurotroneAgentDatabasePathCurrent(database))
               ) {
                 throw new Error("Session database physical identity changed");
               }
@@ -604,7 +604,7 @@ export function readSessionRowDatabaseFacts(
   }
   const env = cloneEnvWithPlatformSemantics(request.env);
   const transcriptScope = { agentId: request.database.agentId, storePath: request.database.path };
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       readWithCanonicalSessionReaderContinuation(database, request.continuation, () => {
         const read = () => {

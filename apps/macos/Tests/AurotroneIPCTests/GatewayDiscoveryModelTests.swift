@@ -1,6 +1,6 @@
 import Synchronization
 import Testing
-@testable import ODiscovery
+@testable import AurotroneDiscovery
 
 @MainActor
 struct GatewayDiscoveryModelTests {
@@ -90,7 +90,7 @@ struct GatewayDiscoveryModelTests {
 
     @Test func `service name does not false positive on substring host token`() {
         let local = GatewayDiscoveryModel.LocalIdentity(
-            hostTokens: ["aarav"],
+            hostTokens: ["aurotrone"],
             displayTokens: [])
         #expect(!GatewayDiscoveryModel.isLocalGateway(
             lanHost: nil,
@@ -102,7 +102,7 @@ struct GatewayDiscoveryModelTests {
             lanHost: nil,
             tailnetDns: nil,
             displayName: nil,
-            serviceName: "aarav (Aurotrone)",
+            serviceName: "aurotrone (Aurotrone)",
             local: local))
     }
 
@@ -114,7 +114,7 @@ struct GatewayDiscoveryModelTests {
             "gatewayPort": " 18799 ",
             "gatewayTls": " yes ",
             "gatewayDirectReachable": " true ",
-            "cliPath": " /opt/o ",
+            "cliPath": " /opt/aurotrone ",
         ])
         #expect(parsed.lanHost == "studio.local")
         #expect(parsed.tailnetDns == "peters-mac-studio-1.ts.net")
@@ -122,7 +122,7 @@ struct GatewayDiscoveryModelTests {
         #expect(parsed.gatewayPort == 18799)
         #expect(parsed.gatewayTls)
         #expect(parsed.gatewayDirectReachable)
-        #expect(parsed.cliPath == "/opt/o")
+        #expect(parsed.cliPath == "/opt/aurotrone")
 
         let portCases: [(String, Int?)] = [
             ("", nil), (" \t\n", nil), ("0", nil), ("-1", nil), ("nope", nil), ("1.5", nil),
@@ -237,7 +237,7 @@ struct GatewayDiscoveryModelTests {
             sshPort: 22,
             gatewayPort: 443,
             cliPath: nil,
-            stableID: "wide-area|o.internal.|gateway-host",
+            stableID: "wide-area|aurotrone.internal.|gateway-host",
             debugID: "wide-area",
             isLocal: false)
         let serve = GatewayDiscoveryModel.DiscoveredGateway(

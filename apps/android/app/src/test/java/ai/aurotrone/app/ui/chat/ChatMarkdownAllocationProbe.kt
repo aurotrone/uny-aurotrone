@@ -1,4 +1,4 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
 import com.sun.management.ThreadMXBean
 import org.commonmark.node.FencedCodeBlock

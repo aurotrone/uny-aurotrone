@@ -54,7 +54,7 @@ import { getAgentWorkspaceAccess } from "../../workspace-access.js";
 import { log } from "../logger.js";
 import {
   mediaFactToImageRef,
-  isOCliImageCachePath,
+  isAurotroneCliImageCachePath,
   resolveMediaFactLocalRef,
   type MediaFileRef,
   type MediaImageRef,
@@ -133,7 +133,7 @@ export function detectImageReferences(prompt: string): MediaFileRef[] {
       resolved = resolveUserPath(trimmed);
     }
     const dedupeKey = normalizeRefForDedupe(resolved);
-    if (seen.has(dedupeKey) || isOCliImageCachePath(resolved)) {
+    if (seen.has(dedupeKey) || isAurotroneCliImageCachePath(resolved)) {
       return;
     }
     seen.add(dedupeKey);
@@ -692,7 +692,7 @@ async function materializePromptMediaMessages(
       continue;
     }
     const runtimeMedia = readRuntimePromptMediaFacts(message);
-    const meta = Reflect.get(message, "__o");
+    const meta = Reflect.get(message, "__aurotrone");
     const resolvedMedia = runtimeMedia ?? readPersistedMediaFacts(message) ?? [];
     const mediaImageLayout = readPersistedMediaImageLayout(message);
     if (!resolvedMedia.length) {
@@ -817,9 +817,9 @@ async function materializePromptMediaMessages(
       content: projectedContent,
     } as AgentMessage;
     if (Object.keys(nextMeta).length > 0) {
-      Reflect.set(hydratedMessage, "__o", nextMeta);
+      Reflect.set(hydratedMessage, "__aurotrone", nextMeta);
     } else {
-      Reflect.deleteProperty(hydratedMessage, "__o");
+      Reflect.deleteProperty(hydratedMessage, "__aurotrone");
     }
     hydrated[index] = hydratedMessage;
   }

@@ -5,7 +5,7 @@ import { readCodeModeSkill, resolveCodeModeSkills } from "../../agents/code-mode
 import { prepareRuntimeSkillEntries } from "../../agents/embedded-agent-runner/skills-prompt.js";
 import { readInstalledSkill, searchInstalledSkills } from "../../agents/installed-skill-catalog.js";
 import { prepareInstalledSkillCatalog } from "../../agents/installed-skill-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withEnvAsync, createPathResolutionEnv } from "../../test-utils/env.js";
 import { createFixtureSuite } from "../../test-utils/fixture-suite.js";
 import { createTempHomeEnv, type TempHomeEnv } from "../../test-utils/temp-home.js";
@@ -20,14 +20,14 @@ import {
 } from "../test-support/home-env.test-support.js";
 import { buildSkillSnapshot } from "./workspace-skill-prompt.js";
 
-const fixtureSuite = createFixtureSuite("o-skills-snapshot-suite-");
+const fixtureSuite = createFixtureSuite("aurotrone-skills-snapshot-suite-");
 const directorySymlinkType = process.platform === "win32" ? "junction" : "dir";
 let tempHome: TempHomeEnv | null = null;
 let skillsHomeEnv: SkillsHomeEnvSnapshot | null = null;
 
 beforeAll(async () => {
   await fixtureSuite.setup();
-  tempHome = await createTempHomeEnv("o-skills-snapshot-home-");
+  tempHome = await createTempHomeEnv("aurotrone-skills-snapshot-home-");
   skillsHomeEnv = setMockSkillsHomeEnv(tempHome.home);
 });
 
@@ -175,7 +175,7 @@ describe("buildSkillSnapshot", () => {
     for (const name of CUSTODIAN_SKILL_NAMES) {
       await write(path.join(workspaceDir, "custodian-skills"), name, `Custodian ${name}`);
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       agents: {
         defaults: { systemAgent: { agentId: "ops" } },
@@ -198,7 +198,7 @@ describe("buildSkillSnapshot", () => {
 
     expect(firstCustodianSnapshot.skills.map((skill) => skill.name)).toEqual(CUSTODIAN_SKILL_NAMES);
     expect(firstCustodianSnapshot.resolvedSkills?.map((skill) => skill.source)).toEqual(
-      CUSTODIAN_SKILL_NAMES.map(() => "o-custodian"),
+      CUSTODIAN_SKILL_NAMES.map(() => "aurotrone-custodian"),
     );
     expect(secondCustodianSnapshot.skills).toEqual(firstCustodianSnapshot.skills);
     expect(secondCustodianSnapshot.prompt).toBe(firstCustodianSnapshot.prompt);
@@ -206,10 +206,10 @@ describe("buildSkillSnapshot", () => {
     expect(writerSnapshot.prompt).toBe("");
     expect(
       custodianStatus.skills
-        .filter((skill) => skill.source === "o-custodian")
+        .filter((skill) => skill.source === "aurotrone-custodian")
         .map((skill) => skill.name),
     ).toEqual(CUSTODIAN_SKILL_NAMES);
-    expect(writerStatus.skills.filter((skill) => skill.source === "o-custodian")).toEqual(
+    expect(writerStatus.skills.filter((skill) => skill.source === "aurotrone-custodian")).toEqual(
       [],
     );
   });

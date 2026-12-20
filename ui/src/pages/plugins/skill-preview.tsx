@@ -156,15 +156,15 @@ export function PluginSkillPreview(props: {
         };
         const close = () => props.preview.close();
         return (
-          <o-modal-dialog
+          <aurotrone-modal-dialog
             label={state().request.skillName}
-            style={{ "--o-modal-width": "680px" }}
+            style={{ "--aurotrone-modal-width": "680px" }}
             onModal-cancel={close}
           >
             <div
               class="oc-dialog"
               style={{
-                height: "min(660px, 82dvh, var(--o-modal-height-limit))",
+                height: "min(660px, 82dvh, var(--aurotrone-modal-height-limit))",
                 "overflow-wrap": "anywhere",
                 "grid-template-rows": "auto minmax(min(8rem, 25%), 1fr) auto",
               }}
@@ -224,14 +224,14 @@ export function PluginSkillPreview(props: {
                 </Show>
               </div>
               <Show when={error()?.retryable}>
-                <o-modal-actions class="oc-dialog__footer">
+                <aurotrone-modal-actions class="oc-dialog__footer">
                   <button type="button" class="btn" onClick={() => props.preview.retry()}>
                     {t("common.retry")}
                   </button>
-                </o-modal-actions>
+                </aurotrone-modal-actions>
               </Show>
             </div>
-          </o-modal-dialog>
+          </aurotrone-modal-dialog>
         );
       }}
     </Show>

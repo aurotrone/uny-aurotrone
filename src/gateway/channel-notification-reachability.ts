@@ -1,5 +1,5 @@
 import { getLoadedChannelPlugin } from "../channels/plugins/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { channelNotificationAccountKey } from "../infra/notification-channel-preferences.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import type { UserChannelIdentity } from "../state/user-profiles.types.js";
@@ -31,7 +31,7 @@ export function noteChannelNotificationReachability(
 }
 
 export function resolveChannelNotificationDirectTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   identity: UserChannelIdentity,
 ) {
   const messaging = getLoadedChannelPlugin(identity.channelId)?.messaging;
@@ -46,7 +46,7 @@ export function resolveChannelNotificationDirectTarget(
 }
 
 export function readChannelNotificationUnreachableReason(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   identity: UserChannelIdentity,
 ): string | undefined {
   const { messaging, resolution } = resolveChannelNotificationDirectTarget(cfg, identity);

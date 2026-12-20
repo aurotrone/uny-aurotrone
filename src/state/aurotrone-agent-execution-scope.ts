@@ -7,27 +7,27 @@ import {
 } from "../infra/sqlite-worker-identity.js";
 import { getAgentDeletionDatabaseCleanup } from "./agent-deletion-cleanup.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "./o-agent-db-identity.js";
-import { hasAgentDatabaseMaintenanceAuthority } from "./o-agent-db-lease.js";
-import { agentDatabaseLifecycle } from "./o-agent-db-lifecycle.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "./aurotrone-agent-db-identity.js";
+import { hasAgentDatabaseMaintenanceAuthority } from "./aurotrone-agent-db-lease.js";
+import { agentDatabaseLifecycle } from "./aurotrone-agent-db-lifecycle.js";
 import {
-  isIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import type { AgentDatabaseExecutionFileIdentity } from "./o-agent-execution-contract.js";
+  isIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import type { AgentDatabaseExecutionFileIdentity } from "./aurotrone-agent-execution-contract.js";
 import {
-  getODatabaseMaintenanceScope,
-  isODatabaseMaintenanceWorkerAccess,
-} from "./o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { captureOStateReadContext } from "./o-state-worker-context.js";
+  getAurotroneDatabaseMaintenanceScope,
+  isAurotroneDatabaseMaintenanceWorkerAccess,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "./aurotrone-state-worker-context.js";
 
 export type AgentDatabaseExecutionCaptureConstraints = {
   expectedIdentity?: AgentDatabaseExecutionFileIdentity;
@@ -61,14 +61,14 @@ export type AgentDatabaseExecutionPreparedTarget = {
 };
 
 export function assertAgentDatabaseExecutionSharedState(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   sharedDatabaseKey: string,
 ): void {
   const env =
     process.platform === "win32"
       ? cloneEnvWithPlatformSemantics(options.env ?? process.env)
       : options.env;
-  const state = captureOStateReadContext(resolveOStateSqlitePath(env));
+  const state = captureAurotroneStateReadContext(resolveAurotroneStateSqlitePath(env));
   if (sharedDatabaseKey !== state.admission.identity.key) {
     throw new Error(
       "Agent database execution belongs to another shared-state database; drain its existing resources before changing the state directory.",
@@ -77,42 +77,42 @@ export function assertAgentDatabaseExecutionSharedState(
 }
 
 export function supportsAgentDatabaseExecutionScope(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
 ): boolean {
   const cleanup = getAgentDeletionDatabaseCleanup(options);
   return (
-    (isODatabaseMaintenanceWorkerAccess() ||
-      (getODatabaseMaintenanceScope()?.ownsSchemaMaintenance !== true &&
+    (isAurotroneDatabaseMaintenanceWorkerAccess() ||
+      (getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance !== true &&
         !hasAgentDatabaseMaintenanceAuthority())) &&
     (!cleanup || cleanup.worker !== undefined)
   );
 }
 
-export function supportsOAgentDatabaseExecution(
-  options: OAgentDatabaseOptions,
+export function supportsAurotroneAgentDatabaseExecution(
+  options: AurotroneAgentDatabaseOptions,
 ): boolean {
   return (
-    !isIncognitoOAgentSqlitePath(resolveOAgentSqlitePath(options), options) &&
+    !isIncognitoAurotroneAgentSqlitePath(resolveAurotroneAgentSqlitePath(options), options) &&
     supportsAgentDatabaseExecutionScope(options)
   );
 }
 
 export function captureNativeAgentDatabaseExecutionIdentity(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   agentId: string,
   canonicalPath: string,
   assertBorrowed: () => void,
 ) {
   assertBorrowed();
-  const native = readOAgentDatabaseIdentity(database);
+  const native = readAurotroneAgentDatabaseIdentity(database);
   const assertCurrent = () => {
     assertBorrowed();
     if (
       database.agentId !== agentId ||
       agentDatabaseLifecycle.databases.get(database.path) !== database ||
-      readOAgentDatabaseIdentity(database) !== native ||
+      readAurotroneAgentDatabaseIdentity(database) !== native ||
       native.canonicalPath !== canonicalPath ||
-      !isOAgentDatabasePathCurrent(database)
+      !isAurotroneAgentDatabasePathCurrent(database)
     ) {
       throw new Error("Agent execution cannot adopt a different native database owner");
     }

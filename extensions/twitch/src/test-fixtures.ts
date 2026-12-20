@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 
 export const BASE_TWITCH_TEST_ACCOUNT = {
   username: "testbot",
@@ -11,10 +11,10 @@ export function makeTwitchChannelTestConfig<T>(twitch: T) {
   return { channels: { twitch } };
 }
 
-export function makeTwitchTestConfig(account: Record<string, unknown>): OConfig {
+export function makeTwitchTestConfig(account: Record<string, unknown>): AurotroneConfig {
   return makeTwitchChannelTestConfig({
     accounts: { default: account },
-  }) as unknown as OConfig;
+  }) as unknown as AurotroneConfig;
 }
 
 export function installTwitchTestHooks() {

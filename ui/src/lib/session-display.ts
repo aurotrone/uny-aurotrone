@@ -33,7 +33,7 @@ export function shortenOpaqueIdRuns(text: string): string {
   return text.replace(OPAQUE_ID_RUN_RE, (match) => `…${match.slice(-4)}`);
 }
 
-const WORKTREE_BRANCH_PREFIX = "o/";
+const WORKTREE_BRANCH_PREFIX = "aurotrone/";
 
 const CHANNEL_SESSION_KEY_RE =
   /^agent:[^:]+:([^:]+)(?:(?::[^:]+)?:(?:direct|dm)|:(?:group|channel)):/;

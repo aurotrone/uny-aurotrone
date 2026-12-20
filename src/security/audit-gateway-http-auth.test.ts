@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   collectGatewayHttpNoAuthFindings,
   collectGatewayHttpSessionKeyOverrideFindings,
@@ -8,10 +8,10 @@ import {
 const chat = { chatCompletions: { enabled: true } };
 const responses = { responses: { enabled: true } };
 function config(
-  auth: NonNullable<OConfig["gateway"]>["auth"],
-  endpoints: NonNullable<NonNullable<OConfig["gateway"]>["http"]>["endpoints"] = chat,
+  auth: NonNullable<AurotroneConfig["gateway"]>["auth"],
+  endpoints: NonNullable<NonNullable<AurotroneConfig["gateway"]>["http"]>["endpoints"] = chat,
   bind: "loopback" | "lan" = "loopback",
-): OConfig {
+): AurotroneConfig {
   return { gateway: { bind, auth, http: { endpoints } } };
 }
 
@@ -28,7 +28,7 @@ describe("security audit gateway HTTP auth findings", () => {
       cfg: {
         ...config({ mode: "none" }, responses, "lan"),
         plugins: { entries: { "admin-http-rpc": { enabled: true } } },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       expectedFinding: { checkId: "gateway.http.no_auth", severity: "critical" as const },
       detailIncludes: ["/api/v1/admin/rpc"],
     },
@@ -41,7 +41,7 @@ describe("security audit gateway HTTP auth findings", () => {
           tailscale: { mode: "serve" },
           auth: { mode: "none" },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       expectedFinding: { checkId: "gateway.http.no_auth", severity: "critical" as const },
     },
     {

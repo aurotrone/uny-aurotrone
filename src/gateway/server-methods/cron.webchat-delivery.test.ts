@@ -5,7 +5,7 @@ import { createCronTool } from "../../agents/tools/cron-tool.js";
 import * as gatewayModule from "../../agents/tools/gateway.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CronService } from "../../cron/service.js";
 import type { CronDelivery } from "../../cron/types.js";
 import { releaseAgentRunDelegatedAuthority } from "../../infra/agent-run-registry.js";
@@ -16,7 +16,7 @@ import {
   createDirectOutboundTestAdapter,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { isRecord } from "../../utils.js";
 import {
   normalizeSessionDeliveryState,
@@ -41,9 +41,9 @@ async function withWebchatTool(
   storedContext: DeliveryContext = { channel: "webchat", to: sessionKey },
   channelsEnabled = true,
 ) {
-  await withOTestState({ layout: "home" }, async (state) => {
+  await withAurotroneTestState({ layout: "home" }, async (state) => {
     const sessionStorePath = path.join(state.sessionsDir(), "sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: { workspace: state.workspaceDir } },
         defaults: { model: "openai/gpt-4.1" },

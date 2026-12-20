@@ -6,8 +6,8 @@ describe("formatExtraPaths", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("prints evergreen policy with and without a glob pattern", () => {
-    vi.stubEnv("AUROTRONE_HOME", path.resolve("o-home-fixture"));
-    const workspaceDir = path.resolve("o-format-fixture");
+    vi.stubEnv("AUROTRONE_HOME", path.resolve("aurotrone-home-fixture"));
+    const workspaceDir = path.resolve("aurotrone-format-fixture");
     expect(
       formatExtraPaths(workspaceDir, [
         { path: "reference", evergreen: true },

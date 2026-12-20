@@ -254,7 +254,7 @@ describe("ci workflow guards", () => {
           {
             eventName,
             runnerBackend: "boat",
-            headRepository: "o/o",
+            headRepository: "aurotrone/aurotrone",
             additionalNeeds: {
               "check-plan": { outputs: routed.checkPlanOutputs, result: "success" },
               "build-artifacts": {
@@ -281,7 +281,7 @@ describe("ci workflow guards", () => {
         for (const row of rows) {
           const context = {
             ...planningContext("pull_request", admitted.outputs),
-            headRepository: "o/o",
+            headRepository: "aurotrone/aurotrone",
             matrix: row,
           };
           const physical = evaluateWorkflowExpression(job["runs-on"], context);
@@ -292,7 +292,7 @@ describe("ci workflow guards", () => {
           expect(
             evaluateWorkflowExpression(job["runs-on"], {
               ...context,
-              headRepository: "fork/o",
+              headRepository: "fork/aurotrone",
             }),
           ).toBe("ubuntu-24.04");
           expect(
@@ -359,14 +359,14 @@ describe("ci workflow guards", () => {
       const forkProfile = runRunnerProfileFixture({
         configuredProfile: "hybrid",
         eventName,
-        headRepository: "contributor/o",
+        headRepository: "contributor/aurotrone",
         targetSupportsContract: true,
       });
       expect(forkProfile.status, forkProfile.output).toBe(0);
       const fork = manifestWithHostedNodeRows(nodeRows, {
         ...options,
         scopeEnv: {
-          AUROTRONE_CI_HEAD_REPOSITORY: "contributor/o",
+          AUROTRONE_CI_HEAD_REPOSITORY: "contributor/aurotrone",
           AUROTRONE_CI_RUNNER_BACKEND: expectDefined(
             forkProfile.outputs.placement_runner_backend,
             "fork placement backend",
@@ -389,7 +389,7 @@ describe("ci workflow guards", () => {
         { ...fork.outputs, ...forkProfile.outputs },
         {
           eventName,
-          headRepository: "contributor/o",
+          headRepository: "contributor/aurotrone",
         },
       );
       expect(fork.outputs).toMatchObject({
@@ -414,7 +414,7 @@ describe("ci workflow guards", () => {
       const step = readCiWorkflow().jobs.preflight.steps.find(
         (candidate: WorkflowStep) => candidate.id === "hosted_health",
       );
-      const root = tempDirs.make("o-hosted-health-step-");
+      const root = tempDirs.make("aurotrone-hosted-health-step-");
       const helper = "scripts/lib/ci-hybrid-hosted-health.mts";
       mkdirSync(path.join(root, "scripts/lib"), { recursive: true });
       copyFileSync(helper, path.join(root, helper));
@@ -425,7 +425,7 @@ describe("ci workflow guards", () => {
         env: {
           GITHUB_OUTPUT: output,
           GITHUB_STEP_SUMMARY: summary,
-          GITHUB_REPOSITORY: "o/o",
+          GITHUB_REPOSITORY: "aurotrone/aurotrone",
           GITHUB_RUN_ID: "1",
           GH_TOKEN: "",
         },
@@ -688,9 +688,9 @@ describe("ci workflow guards", () => {
   );
 
   it.each([
-    { repository: "o/o", ref: "refs/heads/main", expected: true },
-    { repository: "o/o", ref: "refs/heads/feature", expected: false },
-    { repository: "fork/o", ref: "refs/heads/main", expected: false },
+    { repository: "aurotrone/aurotrone", ref: "refs/heads/main", expected: true },
+    { repository: "aurotrone/aurotrone", ref: "refs/heads/feature", expected: false },
+    { repository: "fork/aurotrone", ref: "refs/heads/main", expected: false },
   ])(
     "gates only canonical main pushes admitted by CI ($repository $ref)",
     ({ repository, ref, expected }) => {
@@ -757,7 +757,7 @@ describe("ci workflow guards", () => {
       performance: true,
     },
   ])("selects owner/release coverage for $eventName $changedPaths", (fixture) => {
-    const performanceRoot = tempDirs.make("o-ci-performance-owner-");
+    const performanceRoot = tempDirs.make("aurotrone-ci-performance-owner-");
     mkdirSync(path.join(performanceRoot, "ui"));
     mkdirSync(path.join(performanceRoot, "src/gateway"), { recursive: true });
     writeFileSync(
@@ -834,7 +834,7 @@ describe("ci workflow guards", () => {
     const workflow = readCiWorkflow();
     const context = {
       ...fixture,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       preflightOutputs: manifest.outputs,
       steps: {
@@ -970,7 +970,7 @@ describe("ci workflow guards", () => {
       "test/scripts/dist-artifact-ownership.test.ts",
       "test/scripts/write-plugin-sdk-entry-dts.test.ts",
       "test/scripts/write-unified-entry-dts.test.ts",
-      "test/scripts/check-o-package-tarball.test.ts",
+      "test/scripts/check-aurotrone-package-tarball.test.ts",
     ].map((file) => ({ file, output: null, build: true })),
   ])("admits only selected artifact owners for $file", (scenario) => {
     const { file, output, build } = scenario;
@@ -1339,7 +1339,7 @@ describe("ci workflow guards", () => {
       buildImpact: true,
       uiE2e: true,
       distRequired: false,
-      nativePaths: ["apps/shared/OKit/Sources/OKit/Example.swift"],
+      nativePaths: ["apps/shared/AurotroneKit/Sources/AurotroneKit/Example.swift"],
       nativeChecks: { macos: true, ios: true, android: false },
     },
     {
@@ -1493,7 +1493,7 @@ describe("ci workflow guards", () => {
   it("resolves event-aware check and Node profiles independently of the author", () => {
     type ProfileOptions = Parameters<typeof runRunnerProfileFixture>[0];
     const currentPr = { eventName: "pull_request", targetSupportsContract: true } as const;
-    const fork = { ...currentPr, headRepository: "contributor/o" };
+    const fork = { ...currentPr, headRepository: "contributor/aurotrone" };
     const blacksmith = { configuredProfile: "blacksmith", targetSupportsContract: true };
     const manual = { ...blacksmith, eventName: "workflow_dispatch" } as const;
     function profile(name: string, expected: string, options: ProfileOptions) {
@@ -1553,7 +1553,7 @@ describe("ci workflow guards", () => {
       profile("noncanonical repository is hosted", "github", {
         ...blacksmith,
         eventName: "push",
-        repository: "fork/o",
+        repository: "fork/aurotrone",
       }),
       profile("frozen target without the marker keeps legacy dispatch behavior", "blacksmith", {
         ...manual,
@@ -1565,12 +1565,12 @@ describe("ci workflow guards", () => {
         {
           name: "returning-contributor fork",
           expected: "github",
-          headRepository: "fork/o",
+          headRepository: "fork/aurotrone",
         },
         {
           name: "returning-contributor fork retry",
           expected: "github",
-          headRepository: "fork/o",
+          headRepository: "fork/aurotrone",
           runAttempt: 2,
         },
         {
@@ -1579,7 +1579,7 @@ describe("ci workflow guards", () => {
           expectedNode: "runson",
           authorAssociation: "NONE",
         },
-        { name: "noncanonical repository", expected: "github", repository: "fork/o" },
+        { name: "noncanonical repository", expected: "github", repository: "fork/aurotrone" },
         { name: "push", expected: "hybrid", eventName: "push" as const },
         { name: "ordinary dispatch", expected: "github", eventName: "workflow_dispatch" as const },
         { name: "target without RunsOn contract", expected: "hybrid", targetSupportsRunson: false },
@@ -1687,7 +1687,7 @@ describe("ci workflow guards", () => {
         workflowRevision: "b".repeat(40),
         admitted: false,
       },
-      { ...main, name: "main fork", repository: "fork/o", admitted: false },
+      { ...main, name: "main fork", repository: "fork/aurotrone", admitted: false },
       { ...main, name: "main reader", permission: "read", admitted: false },
       { ...main, name: "main permission failure", apiFailure: "permission", admitted: false },
       { ...main, name: "main historical", historicalTag: "v2026.8.1", admitted: false },
@@ -1710,7 +1710,7 @@ describe("ci workflow guards", () => {
       {
         name: "Boat fork",
         requestedProfile: "boat",
-        prRepository: "fork/o",
+        prRepository: "fork/aurotrone",
         admitted: false,
       },
       {
@@ -1723,7 +1723,7 @@ describe("ci workflow guards", () => {
       { name: "different checkout", githubSha: "b".repeat(40), admitted: false },
       { name: "different PR branch", prBranch: "other-branch", admitted: false },
       { name: "different base branch", prBase: "release", admitted: false },
-      { name: "different base repository", baseRepository: "fork/o", admitted: false },
+      { name: "different base repository", baseRepository: "fork/aurotrone", admitted: false },
       { name: "release scope", releaseScope: "npm-beta", admitted: false },
       { name: "historical target", historicalTag: "v2026.8.1", admitted: false },
       { name: "unsupported shape", ciShape: "other", admitted: false },
@@ -1731,24 +1731,24 @@ describe("ci workflow guards", () => {
       { name: "reader", permission: "read", admitted: false },
       { name: "closed PR", prState: "closed", admitted: false },
       { name: "moved PR head", prHead: "b".repeat(40), admitted: false },
-      { name: "fork PR", prRepository: "fork/o", admitted: false },
+      { name: "fork PR", prRepository: "fork/aurotrone", admitted: false },
       { name: "different workflow revision", workflowRevision: "b".repeat(40), admitted: false },
       { name: "ordinary dispatch", releaseGate: false, admitted: false },
-      { name: "noncanonical repository", repository: "fork/o", admitted: false },
+      { name: "noncanonical repository", repository: "fork/aurotrone", admitted: false },
       { name: "permission API failure", apiFailure: "permission", admitted: false },
       { name: "PR API failure", apiFailure: "pr", admitted: false },
     ];
-    const root = tempDirs.make("o-runson-dispatch-");
+    const root = tempDirs.make("aurotrone-runson-dispatch-");
     const bin = path.join(root, "bin");
     mkdirSync(bin);
     writeExecutable(path.join(bin, "gh"), [
       "#!/bin/sh",
       '[ "$1" = api ] || exit 64',
       'case "$2" in',
-      "  repos/o/o/collaborators/maintainer/permission)",
+      "  repos/aurotrone/aurotrone/collaborators/maintainer/permission)",
       '    [ "$MOCK_API_FAILURE" != permission ] || exit 1',
       '    printf "%s\\n" "$MOCK_PERMISSION" ;;',
-      "  repos/o/o/pulls/123)",
+      "  repos/aurotrone/aurotrone/pulls/123)",
       '    [ "$MOCK_API_FAILURE" != pr ] || exit 1',
       '    printf "%s\\n" "$MOCK_PR" ;;',
       "  *) exit 64 ;;",
@@ -1784,7 +1784,7 @@ describe("ci workflow guards", () => {
           HISTORICAL_TARGET_TAG: scenario.historicalTag ?? "",
           RELEASE_CANDIDATE_REF: scenario.candidateRef,
           TARGET_CONTEXT_REF: scenario.contextRef,
-          GITHUB_REPOSITORY: scenario.repository ?? "o/o",
+          GITHUB_REPOSITORY: scenario.repository ?? "aurotrone/aurotrone",
           GITHUB_OUTPUT: output,
           RUNNER_TEMP: root,
           RELEASE_GATE: String(scenario.releaseGate ?? true),
@@ -1796,10 +1796,10 @@ describe("ci workflow guards", () => {
           MOCK_PR: JSON.stringify({
             state: scenario.prState ?? "open",
             head: scenario.prHead ?? sha,
-            repository: scenario.prRepository ?? "o/o",
+            repository: scenario.prRepository ?? "aurotrone/aurotrone",
             branch: scenario.prBranch ?? "qualification-branch",
             base: scenario.prBase ?? "main",
-            baseRepository: scenario.baseRepository ?? "o/o",
+            baseRepository: scenario.baseRepository ?? "aurotrone/aurotrone",
             fullUi: "fullUi" in scenario && scenario.fullUi === true,
           }),
         },
@@ -1872,13 +1872,13 @@ describe("ci workflow guards", () => {
       eventName: "pull_request_target" as const,
       admitted: false,
     },
-    { repository: "contributor/o", admitted: false },
-    { repository: "o-other/o", admitted: false },
+    { repository: "contributor/aurotrone", admitted: false },
+    { repository: "aurotrone-other/aurotrone", admitted: false },
     { author: "vincentkoc", starter: "vincentkoc", runAttempt: 2, admitted: false },
     {
       author: "vincentkoc",
       starter: "vincentkoc",
-      headRepository: "fork/o",
+      headRepository: "fork/aurotrone",
       admitted: false,
     },
     { eventName: "workflow_dispatch" as const, admitted: false },
@@ -1953,7 +1953,7 @@ describe("ci workflow guards", () => {
     const workflow = readCiWorkflow();
     const context = {
       ...planningContext("pull_request"),
-      headRepository: "o/o",
+      headRepository: "aurotrone/aurotrone",
       runnerBackend: "boat" as const,
       runnerEnvironment: "self-hosted" as const,
       preflightOutputs: {
@@ -2128,7 +2128,7 @@ describe("ci workflow guards", () => {
       for (const releaseRunnerGroup of ["", "fixture-group"]) {
         const context = {
           eventName: "workflow_dispatch" as const,
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           dispatchId: "full-release-validation-fixture",
           releaseRunnerGroup,
           runAttempt,
@@ -2153,7 +2153,7 @@ describe("ci workflow guards", () => {
     const reporter = readCiWorkflow().jobs["pr-failure-report"];
     const context = {
       ...planningContext("pull_request"),
-      headRepository: "o/o",
+      headRepository: "aurotrone/aurotrone",
       runnerBackend: "boat" as const,
       preflightResult: "failure",
       preflightOutputs: {
@@ -2183,7 +2183,7 @@ describe("ci workflow guards", () => {
     const manifest = requiredWorkflowStep(workflow.jobs.preflight.steps, "Build CI manifest");
     const context = {
       eventName: "workflow_dispatch" as const,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runnerBackend: "hybrid" as const,
       requestedRunnerBackend: "boat" as const,
       ciShape: "main" as const,
@@ -2218,7 +2218,7 @@ describe("ci workflow guards", () => {
       runnerBackend: backend,
       nodeRunnerBackend: backend,
       changedPaths: [".github/workflows/ci.yml"],
-      targetFiles: ["apps/macos/Sources/O/NativeExecPolicyOwner.swift"],
+      targetFiles: ["apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift"],
       publishedDriverUpdateCapability: true,
       scopeEnv: {
         AUROTRONE_CI_QUALIFICATION: "true",
@@ -2421,7 +2421,7 @@ describe("ci workflow guards", () => {
       "docs scope owner",
     );
     expect(evaluateWorkflowCondition(docsStep.if, context)).toBe(true);
-    const root = tempDirs.make("o-qualification-docs-");
+    const root = tempDirs.make("aurotrone-qualification-docs-");
     runGit(root, ["init", "--quiet"]);
     runGit(root, ["config", "user.name", "CI Fixture"]);
     runGit(root, ["config", "user.email", "ci-fixture@example.invalid"]);
@@ -2664,7 +2664,7 @@ describe("ci workflow guards", () => {
         const profile = runRunnerProfileFixture({
           configuredProfile: runnerBackend,
           eventName: "pull_request",
-          headRepository: "contributor/o",
+          headRepository: "contributor/aurotrone",
           runAttempt,
           targetSupportsContract: true,
         });
@@ -2679,7 +2679,7 @@ describe("ci workflow guards", () => {
           ...plannerContext,
           runnerBackend,
           runAttempt,
-          headRepository: "contributor/o",
+          headRepository: "contributor/aurotrone",
           preflightOutputs: profile.outputs,
         };
         for (const name of [
@@ -3025,7 +3025,7 @@ describe("ci workflow guards", () => {
     const poolStep = readCiWorkflow().jobs["checks-node-core-test-nondist-shard"].steps.find(
       (step: WorkflowStep) => step.id === "node-test-groups",
     );
-    const outputPath = path.join(tempDirs.make("o-node-group-pool-"), "output");
+    const outputPath = path.join(tempDirs.make("aurotrone-node-group-pool-"), "output");
     writeFileSync(outputPath, "");
     const pool = encodeNodeTestGroups(groups);
     const context = {
@@ -3399,7 +3399,7 @@ describe("ci workflow guards", () => {
           return true;
         });
         try {
-          const scratchDir = tempDirs.make("o-direct-volume-");
+          const scratchDir = tempDirs.make("aurotrone-direct-volume-");
           const runChild = vi
             .fn<NonNullable<NonNullable<Parameters<typeof runShardPlans>[1]>["runChild"]>>()
             .mockResolvedValue(0);
@@ -3670,7 +3670,7 @@ describe("ci workflow guards", () => {
           }
           const code = await runShardPlans(admittedPlans, {
             concurrency: 1,
-            scratchDir: tempDirs.make("o-volume-runtime-"),
+            scratchDir: tempDirs.make("aurotrone-volume-runtime-"),
             env: {
               ...process.env,
               ...normalEnv,

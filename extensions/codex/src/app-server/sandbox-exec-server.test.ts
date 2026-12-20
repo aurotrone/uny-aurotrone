@@ -1,4 +1,4 @@
-import { useIsolatedStateGuard, withEnvAsync } from "o/plugin-sdk/test-env";
+import { useIsolatedStateGuard, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { sandboxExecServerRegistry } from "./sandbox-exec-server-registry.js";
 import {
@@ -108,7 +108,7 @@ it("reports target shell, encoded workdir, and readiness", async () => {
   sandbox.containerWorkdir = "/workspace/space #project";
   const { client, environment, socket } = await registeredSocket(sandbox);
   expect(environment).toEqual({
-    environmentId: expect.stringMatching(/^o-sandbox-/),
+    environmentId: expect.stringMatching(/^aurotrone-sandbox-/),
     cwd: sandbox.containerWorkdir,
   });
   expect(execServerUrlFromClient(client)).toMatch(/^ws:\/\/127\.0\.0\.1:/);
@@ -365,7 +365,7 @@ it("distinguishes unsupported exec methods from missing filesystem resources", a
 it("rejects WebSocket clients that do not know the exec-server capability path", async () => {
   const client = createClient();
   await register(createSandboxContext({}), client);
-  const unauthorizedUrl = execServerUrlFromClient(client).replace(/\/o-[^/?#]+/u, "/wrong");
+  const unauthorizedUrl = execServerUrlFromClient(client).replace(/\/aurotrone-[^/?#]+/u, "/wrong");
   await expect(openSocket(unauthorizedUrl)).rejects.toThrow("Unexpected server response: 401");
 });
 
@@ -398,7 +398,7 @@ it.runIf(process.platform !== "win32")(
         }),
         finalizeExec,
       });
-      sandbox.runtimeId = `o-test-runtime-${cleanup}`;
+      sandbox.runtimeId = `aurotrone-test-runtime-${cleanup}`;
       const { client, socket } = await registeredSocket(sandbox);
       let pid: number | undefined;
       try {
@@ -450,7 +450,7 @@ it("selects a new environment after its physical client exits", async () => {
   await vi.waitFor(() => expect(sandboxExecServerRegistry.servers.has(sandbox)).toBe(false));
   const nextClient = createClient();
   const second = await register(sandbox, nextClient);
-  expect(second?.environmentId).toMatch(/^o-sandbox-/u);
+  expect(second?.environmentId).toMatch(/^aurotrone-sandbox-/u);
   expect(second?.environmentId).not.toBe(first?.environmentId);
   const socket = await openSocket(execServerUrlFromClient(nextClient));
   await expect(rpc(socket, "initialize", { clientName: "test" })).resolves.toEqual({

@@ -18,7 +18,7 @@ type Resolution = Parameters<typeof resolvePackageRuntimeExtensionSources>[0] &
   Parameters<typeof validatePackageExtensionEntriesForInstall>[0];
 
 function fixture(ext: string, outputs: readonly string[], includeSource = true) {
-  const packageDir = temp.make("o-package-runtime-entry-");
+  const packageDir = temp.make("aurotrone-package-runtime-entry-");
   const sourceEntry = `./src/entry${ext}`;
   const entries = [...outputs, ...(includeSource ? [sourceEntry] : [])];
   writeTree(

@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_SECONDS } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_SECONDS } from "aurotrone/plugin-sdk/number-runtime";
 import { describe, expect, test } from "vitest";
 import { createMxcPluginConfigSchema, resolveConfig } from "../src/config.js";
 
@@ -33,7 +33,7 @@ describe("resolveConfig", () => {
       debug: true,
       mxcPolicyPaths: [
         "  C:\\ProgramData\\aurotrone\\mxc-machine-policy.json  ",
-        "  /opt/o/mxc-user-policy.json  ",
+        "  /opt/aurotrone/mxc-user-policy.json  ",
       ],
     });
 
@@ -46,7 +46,7 @@ describe("resolveConfig", () => {
       debug: true,
       mxcPolicyPaths: [
         "C:\\ProgramData\\aurotrone\\mxc-machine-policy.json",
-        "/opt/o/mxc-user-policy.json",
+        "/opt/aurotrone/mxc-user-policy.json",
       ],
     });
   });

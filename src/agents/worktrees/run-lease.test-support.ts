@@ -1,12 +1,12 @@
 import "./run-lease.js";
 import { getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../../state/o-state-db-readonly.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import { collectLiveRunLeases, worktreeRunLeaseScope } from "./run-lease-owner.js";
 
 export function hasLiveWorktreeRunLease(env: NodeJS.ProcessEnv, worktreeId: string): boolean {
   return (
-    withExistingOStateDatabaseCurrentReadOnly(
+    withExistingAurotroneStateDatabaseCurrentReadOnly(
       ({ db }) =>
         collectLiveRunLeases(
           db,
@@ -30,7 +30,7 @@ type WorktreeRunLeaseTestApi = {
 
 function getTestApi(): WorktreeRunLeaseTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.worktreeRunLeaseTestApi")
+    Symbol.for("aurotrone.worktreeRunLeaseTestApi")
   ] as WorktreeRunLeaseTestApi;
 }
 

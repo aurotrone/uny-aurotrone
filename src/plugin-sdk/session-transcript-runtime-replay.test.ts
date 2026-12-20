@@ -15,7 +15,7 @@ import { isIndexedSessionEntry } from "../config/sessions/session-entry-codec.js
 import { readSessionTranscriptModelContextAsync } from "../config/sessions/session-transcript-context-read.js";
 import { reconcileSessionTranscriptIndexInTransaction } from "../config/sessions/session-transcript-index.js";
 import { runWithSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { readSessionTranscriptReplayGroups } from "./context-engine-transcript-runtime.js";
 import {
@@ -23,7 +23,7 @@ import {
   withSessionTranscriptWriteLock,
 } from "./session-transcript-runtime.js";
 
-const dirs = useSessionStoreTempDirs(afterAll, "o-sdk-replay-");
+const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-replay-");
 
 async function fixture(name: string) {
   const scope = {
@@ -50,7 +50,7 @@ describe("canonical transcript replay groups", () => {
         sourceTool: "subagent_settle",
       },
       inputProvenance: { kind: "inter_session" },
-      __o: {
+      __aurotrone: {
         modelPromptProjection: { content: "recorded input" },
         media: [{ path: "/synthetic/attachment.png" }],
       },
@@ -60,13 +60,13 @@ describe("canonical transcript replay groups", () => {
     const carriers = [
       {
         id: "runtime",
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "runtime facts",
-        details: { source: "o-runtime-context", runtimeContextCarrier: true },
+        details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
       },
       {
         id: "system",
-        customType: "o.system-update",
+        customType: "aurotrone.system-update",
         content: "operator facts",
         details: { kind: "runtime-context" },
       },
@@ -157,7 +157,7 @@ describe("canonical transcript replay groups", () => {
         type: "custom_message",
         id: "abandoned-carrier",
         parentId: abandoned!.messageId,
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "wrong branch",
         display: false,
         timestamp: new Date(1000).toISOString(),
@@ -171,7 +171,7 @@ describe("canonical transcript replay groups", () => {
           model: "automation-result",
           content: "Background result",
           excludeFromContext: true,
-          oModelPlacement: "pending",
+          aurotroneModelPlacement: "pending",
         },
       });
       const branch = { messageId: "selected-user" };
@@ -192,7 +192,7 @@ describe("canonical transcript replay groups", () => {
           type: "custom",
           id: assistant.messageId,
           parentId: branch.messageId,
-          customType: "o.background-result-placement",
+          customType: "aurotrone.background-result-placement",
           data: { afterEntryId: branch.messageId, resultEntryIds: ["pending"] },
           timestamp: new Date(1000).toISOString(),
         });
@@ -201,13 +201,13 @@ describe("canonical transcript replay groups", () => {
         type: "custom_message",
         id: "after-assistant",
         parentId: assistant!.messageId,
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "not attached to user",
         display: false,
         timestamp: new Date(1000).toISOString(),
       });
       const databaseOptions = toDatabaseOptions(resolveSqliteTranscriptReadScope(scope));
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => reconcileSessionTranscriptIndexInTransaction(database.db, scope.sessionId),
         databaseOptions,
       );
@@ -239,7 +239,7 @@ describe("canonical transcript replay groups", () => {
       type: "custom_message",
       id: "before-fence",
       parentId: prior!.messageId,
-      customType: "o.runtime-context",
+      customType: "aurotrone.runtime-context",
       content: "prior facts",
       display: false,
       timestamp: new Date(1000).toISOString(),
@@ -252,7 +252,7 @@ describe("canonical transcript replay groups", () => {
       type: "custom_message",
       id: "after-fence",
       parentId: admitted!.messageId,
-      customType: "o.runtime-context",
+      customType: "aurotrone.runtime-context",
       content: "current facts",
       display: false,
       timestamp: new Date(2000).toISOString(),
@@ -301,7 +301,7 @@ describe("canonical transcript replay groups", () => {
           type: "custom_message",
           id: kind,
           parentId,
-          customType: "o.system-update",
+          customType: "aurotrone.system-update",
           content: kind === "prompt-update" ? "x".repeat(20_000) : kind,
           details: { kind, turnScoped: false },
           display: false,
@@ -318,7 +318,7 @@ describe("canonical transcript replay groups", () => {
       ).rejects.toThrow("exceeds maxBytes");
       await appendTranscriptEvent(scope, {
         ...(boundary === "restart"
-          ? { type: "custom", customType: "o.system-prompt", data: { restart: true } }
+          ? { type: "custom", customType: "aurotrone.system-prompt", data: { restart: true } }
           : {
               type: boundary,
               reason: "reset",
@@ -366,7 +366,7 @@ describe("canonical transcript replay groups", () => {
       type: "custom_message",
       id: "large-carrier",
       parentId: large!.messageId,
-      customType: "o.runtime-context",
+      customType: "aurotrone.runtime-context",
       content: "x".repeat(20_000),
       display: false,
       timestamp: new Date(1000).toISOString(),

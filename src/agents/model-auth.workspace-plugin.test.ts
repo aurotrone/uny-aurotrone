@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { AuthProfileStore } from "./auth-profiles.js";
 import { resolveEnvApiKey } from "./model-auth-env.js";
@@ -26,7 +26,7 @@ async function writeWorkspaceAuthEvidencePlugin(workspaceDir: string) {
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(path.join(pluginDir, "index.ts"), "export default {}\n", "utf8");
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "workspace-cloud",
       configSchema: { type: "object" },
@@ -37,7 +37,7 @@ async function writeWorkspaceAuthEvidencePlugin(workspaceDir: string) {
 }
 
 it("uses trusted workspace plugin auth evidence across runtime and picker auth checks", async () => {
-  const tempRoot = tempDirs.make("o-workspace-auth-");
+  const tempRoot = tempDirs.make("aurotrone-workspace-auth-");
   const workspaceDir = path.join(tempRoot, "workspace");
   const bundledDir = path.join(tempRoot, "bundled");
   const stateDir = path.join(tempRoot, "state");
@@ -47,7 +47,7 @@ it("uses trusted workspace plugin auth evidence across runtime and picker auth c
   await fs.writeFile(credentialsPath, "{}", "utf8");
   await writeWorkspaceAuthEvidencePlugin(workspaceDir);
 
-  const cfg: OConfig = { plugins: { allow: ["workspace-cloud"] } };
+  const cfg: AurotroneConfig = { plugins: { allow: ["workspace-cloud"] } };
   const store: AuthProfileStore = { version: 1, profiles: {} };
   const request = { provider: "workspace-cloud", cfg, workspaceDir, store };
   const expected = { apiKey: evidence.credentialMarker, source: evidence.source };

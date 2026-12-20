@@ -195,7 +195,7 @@ export function renderSidebarSessionIndicators(
       <>
         {" "}
         <span class="sidebar-recent-session__details-endcap">
-          <o-viewer-facepile
+          <aurotrone-viewer-facepile
             prop:presencePayload={host().sessionData.presencePayload}
             prop:selfUser={selfUser()}
             prop:selfInstanceId={host().sessionData.presenceInstanceId}

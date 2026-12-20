@@ -1,5 +1,5 @@
-import type { CliBackendPlugin } from "o/plugin-sdk/cli-backend";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import type { CliBackendPlugin } from "aurotrone/plugin-sdk/cli-backend";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { parseClaudeCodeVersion } from "./cli-shared.js";
 
 export const assertClaudeManagedRuntimeSupported: NonNullable<

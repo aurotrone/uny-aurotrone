@@ -18,13 +18,13 @@ import {
 } from "../../src/test-utils/plugin-registration.js";
 import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-provider-builders.js";
 
-const mimo25 = { modelId: "mimo-v2.5", profileId: "o/xiaomi-mimo-2-5" };
-const mimo25Pro = { modelId: "mimo-v2.5-pro", profileId: "o/xiaomi-mimo-2-5-pro" };
-const pro = { modelId: "mimo-v2.6-pro", profileId: "o/xiaomi-mimo-2-6-pro" };
-const flash = { modelId: "mimo-v2.6-flash", profileId: "o/xiaomi-mimo-2-6-flash" };
+const mimo25 = { modelId: "mimo-v2.5", profileId: "aurotrone/xiaomi-mimo-2-5" };
+const mimo25Pro = { modelId: "mimo-v2.5-pro", profileId: "aurotrone/xiaomi-mimo-2-5-pro" };
+const pro = { modelId: "mimo-v2.6-pro", profileId: "aurotrone/xiaomi-mimo-2-6-pro" };
+const flash = { modelId: "mimo-v2.6-flash", profileId: "aurotrone/xiaomi-mimo-2-6-flash" };
 const ultraSpeed = {
   modelId: "mimo-v2.6-pro-ultraspeed",
-  profileId: "o/xiaomi-mimo-2-6-pro-ultraspeed",
+  profileId: "aurotrone/xiaomi-mimo-2-6-pro-ultraspeed",
 };
 const routes = ["xiaomi", "xiaomi-token-plan"].flatMap((provider) => [
   { provider, ...mimo25, sibling: pro },
@@ -41,14 +41,14 @@ it.each(routes)("binds $provider/$modelId and inherits base tools", (scenario) =
   const { resolved, codeMode, toolSearch } = previous.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
-  const base = { profileId: "o/base", inherited: true };
+  const base = { profileId: "aurotrone/base", inherited: true };
   expect(codeMode?.origins.enabled).toMatchObject(base);
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject(base);
   const switched = prepareCandidateModelProfile({ ...route, previous, modelId: sibling.modelId });
@@ -70,10 +70,10 @@ it.each(routes)("binds $provider/$modelId and inherits base tools", (scenario) =
     { modelId: "MIMO-V2.6-PRO" },
     { modelId: "MIMO-V2.6-FLASH" },
     { runtime: "fixture-native" },
-    { config: { agents: { defaults: { modelProfile: "o/base" } } } },
+    { config: { agents: { defaults: { modelProfile: "aurotrone/base" } } } },
   ]) {
     const next = prepareCandidateModelProfile({ ...route, previous, ...change });
-    expect(next.modelProfile.resolved.profileId).toBe("o/base");
+    expect(next.modelProfile.resolved.profileId).toBe("aurotrone/base");
   }
 });
 

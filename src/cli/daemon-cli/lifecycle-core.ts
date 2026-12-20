@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resolveIsNixMode } from "../../config/paths.js";
 import { checkManagedServiceEnvDrift, checkTokenDrift } from "../../daemon/service-audit.js";
 import { readGatewayServiceLoadState } from "../../daemon/service-load-state.js";
@@ -500,7 +500,7 @@ export async function runServiceRestart(params: {
   renderStartHints: () => string[];
   opts?: ServiceLifecycleOptions;
   readDriftContext?: () => {
-    config: OConfig;
+    config: AurotroneConfig;
     command: GatewayServiceState["command"] | undefined;
   };
   expectedPort?: number;

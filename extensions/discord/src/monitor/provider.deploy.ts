@@ -1,5 +1,5 @@
-import { warn, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import { warn, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import type { Client } from "../internal/discord.js";
 import {
   formatDiscordDeployErrorDetails,

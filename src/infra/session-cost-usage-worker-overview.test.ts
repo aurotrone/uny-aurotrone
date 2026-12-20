@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
 import {
   createUsageTranscriptEntry,
@@ -24,7 +24,7 @@ const transcript = (events: Array<[string, number, string]>) =>
     .join("\n") + "\n";
 
 it("keeps untimed usage out of the recorded-turn totals in the same quarter", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-overview-timing";
     const sessionsDir = state.sessionsDir(agentId);
     await fs.mkdir(sessionsDir, { recursive: true });
@@ -65,7 +65,7 @@ it("keeps untimed usage out of the recorded-turn totals in the same quarter", as
 });
 
 it("folds committed quarter rows per report calendar without reading transcripts", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-overview-quarters";
     const sessionsDir = state.sessionsDir(agentId);
     await fs.mkdir(sessionsDir, { recursive: true });
@@ -189,7 +189,7 @@ it("folds committed quarter rows per report calendar without reading transcripts
 });
 
 it("sums usage.cost from report rows exactly like the stored quarter rows", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-cost-rows";
     const sessionsDir = state.sessionsDir(agentId);
     await fs.mkdir(sessionsDir, { recursive: true });

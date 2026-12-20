@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription

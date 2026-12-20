@@ -16,7 +16,7 @@ const { values } = parseArgs({
 assert(values.root);
 const root = await fs.realpath(values.root);
 const summary = JSON.parse(await fs.readFile(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(summary.format, "o-team-shape-v1");
+assert.equal(summary.format, "aurotrone-team-shape-v1");
 const count = (value: string) => {
   const n = Number(value);
   assert(Number.isSafeInteger(n) && n >= 0 && n <= 100000);
@@ -94,7 +94,7 @@ await fs.writeFile(
   { mode: 0o700 },
 );
 const fixture = {
-  format: "o-checkout-picker-v1",
+  format: "aurotrone-checkout-picker-v1",
   files,
   logicalBytes: files * fileBytes,
   refs,

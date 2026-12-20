@@ -1,9 +1,9 @@
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 
 const openKeyedStore = vi.hoisted(() => vi.fn((_options: OpenKeyedStoreOptions) => ({})));
@@ -16,7 +16,7 @@ import { openDiscordPresenceCooldownStore } from "./presence-cooldown-store.js";
 
 describe("openDiscordPresenceCooldownStore", () => {
   it("persists worker-backed cooldown claims across reopen and conditionally rolls them back", async () => {
-    await withOTestState({ label: "discord-presence-cooldown" }, async () => {
+    await withAurotroneTestState({ label: "discord-presence-cooldown" }, async () => {
       openKeyedStore.mockImplementation((options) =>
         createPluginStateKeyedStoreForTests<number>("discord", options),
       );

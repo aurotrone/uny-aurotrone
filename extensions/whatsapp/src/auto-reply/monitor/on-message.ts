@@ -1,27 +1,27 @@
-import { normalizeE164 } from "o/plugin-sdk/account-core";
-import type { AckReactionHandle } from "o/plugin-sdk/channel-feedback";
+import { normalizeE164 } from "aurotrone/plugin-sdk/account-core";
+import type { AckReactionHandle } from "aurotrone/plugin-sdk/channel-feedback";
 import {
   type buildChannelInboundEventContext,
   type ChannelInboundTurnPlan,
   resolveGroupThreadConfig,
   resolveGroupThreadMentionFacts,
   runGroupThread,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   implicitMentionKindWhen,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-mention-gating";
-import { hasControlCommand } from "o/plugin-sdk/command-detection";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-mention-gating";
+import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   ensureConfiguredBindingRouteReady,
   resolveConfiguredBindingRoute,
-} from "o/plugin-sdk/conversation-binding-runtime";
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import { parseActivationCommand } from "o/plugin-sdk/group-activation";
-import { formatAudioTranscriptForAgent } from "o/plugin-sdk/media-understanding-runtime";
-import { createChannelHistoryWindow } from "o/plugin-sdk/reply-history";
-import type { getReplyFromConfig, MsgContext } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { parseActivationCommand } from "aurotrone/plugin-sdk/group-activation";
+import { formatAudioTranscriptForAgent } from "aurotrone/plugin-sdk/media-understanding-runtime";
+import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
+import type { getReplyFromConfig, MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   resolveAgentRoute,
   buildGroupHistoryKey,
@@ -29,8 +29,8 @@ import {
   deriveLastRoutePolicy,
   buildAgentMainSessionKey,
   DEFAULT_MAIN_KEY,
-} from "o/plugin-sdk/routing";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/routing";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveWhatsAppAccount } from "../../accounts.js";
 import { resolveWhatsAppGroupsConfigPath } from "../../group-config-path.js";
 import { resolveWhatsAppGroupSessionRoute } from "../../group-session-key.js";
@@ -91,8 +91,8 @@ const groupDropWarned = createDedupeCache({
 });
 
 export function createWebOnMessageHandler(params: {
-  cfg: OConfig;
-  loadConfig?: () => OConfig;
+  cfg: AurotroneConfig;
+  loadConfig?: () => AurotroneConfig;
   verbose: boolean;
   connectionId: string;
   maxMediaBytes: number;
@@ -101,7 +101,7 @@ export function createWebOnMessageHandler(params: {
   groupMemberNames: Map<string, Map<string, string>>;
   backgroundTasks: Set<Promise<unknown>>;
   replyResolver: typeof getReplyFromConfig;
-  replyLogger: ReturnType<(typeof import("o/plugin-sdk/runtime-env"))["getChildLogger"]>;
+  replyLogger: ReturnType<(typeof import("aurotrone/plugin-sdk/runtime-env"))["getChildLogger"]>;
   buildContext: typeof buildChannelInboundEventContext;
   dispatchReplyFromConfig?: NonNullable<ChannelInboundTurnPlan["dispatchReplyFromConfig"]>;
   onDirectDispatch?: () => void;
@@ -134,7 +134,7 @@ export function createWebOnMessageHandler(params: {
   };
 
   const processForRoute = async (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     msg: AdmittedWebInboundMessage,
     route: ReturnType<typeof resolveAgentRoute>,
     groupHistoryKey: string,
@@ -204,7 +204,7 @@ export function createWebOnMessageHandler(params: {
           })
         : route.sessionKey;
 
-    const resolveGroupAccess = (config: OConfig) => {
+    const resolveGroupAccess = (config: AurotroneConfig) => {
       const self = getSelfIdentity(msg, account.authDir);
       const inboundPolicy = resolveWhatsAppInboundPolicy({
         cfg: config,

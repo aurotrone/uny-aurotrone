@@ -18,9 +18,9 @@ import {
 import { initializeRepository } from "../../../gateway/server-methods/projects.test-support.js";
 import * as sessionProjectSource from "../../../gateway/session-project-source.js";
 import { registerProjectRegistry } from "../../../projects/project-registry.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { resolveAgentWorkspaceDir } from "../../agent-scope-config.js";
 import * as cliBackends from "../../cli-backends.js";
 import { readLiveCliForkRequester } from "../../cli-fork-requester.js";
@@ -70,14 +70,14 @@ it.each([
   { source: "an inherited agent-workspace worktree", refusal: undefined },
   { source: "an inherited role-granted private project checkout", refusal: undefined },
 ] as const)("bounds a guest background spawn of $source", async ({ source, refusal }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const repo = await initializeRepository(
       state.root,
       "org-private",
       "https://github.com/aurotrone/aurotroneorg.git",
     );
     const project = await registerProjectRegistry({ path: repo, name: "Org private" });
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     await upsertSessionEntryCore(
       { agentId: "main", storePath, sessionKey },
       { sessionId: "project-parent", projectId: project.id, sessionRoot: repo, spawnedCwd: repo },
@@ -142,8 +142,8 @@ it.each([
 it.each(["disabled", "disabled during preparation"])(
   "keeps an existing Draft usable without creating a child when Draft creation is %s",
   async (policy) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const parent = { agentId: "main", storePath, sessionKey };
       await upsertSessionEntryCore(parent, {
         sessionId: "draft-parent",
@@ -185,10 +185,10 @@ it.each(["disabled", "disabled during preparation"])(
 it.each(["creation", "fork"] as const)(
   "keeps the selected physical store when its alias changes before child %s",
   async (operation) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "main";
       const openDatabase = (name: string) =>
-        openOAgentDatabase({
+        openAurotroneAgentDatabase({
           agentId,
           path: state.statePath(name, "store.sqlite"),
         });
@@ -343,8 +343,8 @@ it.each(["creation", "fork"] as const)(
   },
 );
 it("rejects replaced parent incarnations and never retains a reused child grant", async () => {
-  await withOTestState({ label: "spawn-parent-identity" }, async () => {
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+  await withAurotroneTestState({ label: "spawn-parent-identity" }, async () => {
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const scope = { storePath, sessionKey };
     const child = () => readEntry(storePath, childSessionKey);
     await upsertSessionEntryCore(scope, {
@@ -370,8 +370,8 @@ it("rejects replaced parent incarnations and never retains a reused child grant"
 });
 
 it("inherits admitted skill pins without overwriting a parent refresh", async () => {
-  await withOTestState({ label: "spawn-parent-skill-refresh" }, async () => {
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+  await withAurotroneTestState({ label: "spawn-parent-skill-refresh" }, async () => {
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const scope = { storePath, sessionKey };
     const skillLibrarySelections = [
       {
@@ -422,8 +422,8 @@ it("inherits admitted skill pins without overwriting a parent refresh", async ()
 });
 
 it("spawns from a parent without a stored row, as before lineage receipts", async () => {
-  await withOTestState({ label: "spawn-rowless-parent" }, async () => {
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+  await withAurotroneTestState({ label: "spawn-rowless-parent" }, async () => {
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     expect(
       await spawn({
         expectedParentSessionId: "turn-session",
@@ -440,7 +440,7 @@ it("spawns from a parent without a stored row, as before lineage receipts", asyn
 it.each(["sqlite", "json"] as const)(
   "creates the child in its configured %s store independently of the parent's history",
   async (extension) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const historical = state.statePath("history", "store.sqlite");
       const configured = state.statePath("current", `store.${extension}`);
       await upsertSessionEntryCore(
@@ -454,7 +454,7 @@ it.each(["sqlite", "json"] as const)(
         projection: "full",
       });
       if (extension === "json") {
-        openOAgentDatabase({
+        openAurotroneAgentDatabase({
           agentId: "other",
           path: state.statePath("current", "store.sqlite"),
         });
@@ -479,9 +479,9 @@ it.each(["sqlite", "json"] as const)(
 );
 
 it("commits group and delivery facts with creation for one host-bound admission", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const groupSessionKey = "agent:main:discord:channel:group-one";
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const group = { groupId: "group-one", groupChannel: "discord", space: "workspace-one" };
     const context = { channel: "discord", to: "channel:group-one", accountId: "default" };
     await upsertSessionEntryCore(
@@ -528,7 +528,7 @@ it("commits group and delivery facts with creation for one host-bound admission"
 });
 
 it("persists the entire admitted delegated source and keeps ordinary children unbound", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const participationCeiling = {
       kind: "send" as const,
       profileId: "participant",
@@ -556,7 +556,7 @@ it("persists the entire admitted delegated source and keeps ordinary children un
       sessionPermissionPolicy: { root: "/synthetic/root", mode: "guarded" },
     });
     expect(constrained).toMatchObject({ status: "ok" });
-    const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     expect(readEntry(storePath, childSessionKey)?.delegatedOperatorSource).toEqual({
       kind: "gateway",
       snapshot,

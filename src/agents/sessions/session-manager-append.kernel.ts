@@ -11,7 +11,7 @@ import type { SessionMetadataOperations } from "../../config/sessions/session-ma
 import { SqliteTranscriptMutationConflictError } from "../../config/sessions/session-mutation-conflict-error.js";
 import { prepareTranscriptPayloadForReuse } from "../../config/sessions/transcript-payload.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import { decodeMetadataAppendEvent } from "./session-manager-append-codec.js";
 import type {
   SessionHeader,
@@ -50,7 +50,7 @@ export function prepareSessionMetadataAppend(
 }
 
 export function applySessionMetadataAppendInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionMetadataOperations["session.metadata.append"]["input"],
   beforeFreshMessageCommit: () => void,
   preparation?: PreparedSessionManagerAppend,
@@ -152,7 +152,7 @@ export function applySessionMetadataAppendInTransaction(
 }
 
 export function applySessionDirectMessageInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionMetadataOperations["session.transcript.appendMessage"]["input"],
   beforeFreshMessageCommit?: () => void,
 ): SessionMetadataOperations["session.transcript.appendMessage"]["output"] {

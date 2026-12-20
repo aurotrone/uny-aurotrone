@@ -1,10 +1,10 @@
-import { listAgentIds, resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   isRecord,
   normalizeOptionalLowercaseString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function listContainsBrowser(value: unknown): boolean {
   return (
@@ -19,7 +19,7 @@ function toolPolicyReferencesBrowser(value: unknown): boolean {
   );
 }
 
-function hasBrowserToolReference(config: OConfig): boolean {
+function hasBrowserToolReference(config: AurotroneConfig): boolean {
   if (toolPolicyReferencesBrowser(config.tools)) {
     return true;
   }

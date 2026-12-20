@@ -45,7 +45,7 @@ if [[
   "$hosted_runner_profile_contract" == "true" &&
   (
     "$GITHUB_EVENT_NAME" == "workflow_dispatch" ||
-    "$GITHUB_REPOSITORY" != "o/o" ||
+    "$GITHUB_REPOSITORY" != "aurotrone/aurotrone" ||
     "$fork_pull_request" == "true"
   )
 ]]; then
@@ -59,7 +59,7 @@ if [[ "$ci_qualification" == "true" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]]; the
   qualification_runner_backend="$qualified_runner_profile"
 fi
 
-if [[ "$runson_requested" == "true" && "$GITHUB_REPOSITORY" == "o/o" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
+if [[ "$runson_requested" == "true" && "$GITHUB_REPOSITORY" == "aurotrone/aurotrone" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
   grep -Fq "runson-runner-profile-contract-v1" .github/workflows/ci.yml &&
   [[ ( "$GITHUB_EVENT_NAME" == "pull_request" && "$HEAD_REPOSITORY" == "$GITHUB_REPOSITORY" ) || "$ci_qualification" == "true" ]]; then
   runner_profile=hybrid
@@ -72,7 +72,7 @@ if [[ "$ci_qualification" == "true" ]]; then
   [[ "${GITHUB_RUN_ATTEMPT:-1}" != "1" ]] || effective_runner_backend="$qualification_runner_backend"
 fi
 if [[ "$boat_requested" == "true" ]]; then
-  if [[ "$GITHUB_REPOSITORY" == "o/o" && "$fork_pull_request" == "false" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
+  if [[ "$GITHUB_REPOSITORY" == "aurotrone/aurotrone" && "$fork_pull_request" == "false" && "${GITHUB_RUN_ATTEMPT:-1}" == "1" ]] &&
     [[ "$GITHUB_EVENT_NAME" == "push" || "$GITHUB_EVENT_NAME" == "pull_request" || "$ci_qualification" == "true" ]]; then
     runner_profile=hybrid
     node_runner_backend=boat
@@ -112,7 +112,7 @@ JS
   fi
 fi
 
-if [[ "$fork_pull_request" == "true" && "$GITHUB_REPOSITORY" == "o/o" ]]; then
+if [[ "$fork_pull_request" == "true" && "$GITHUB_REPOSITORY" == "aurotrone/aurotrone" ]]; then
   runner_profile=github
   node_runner_backend=github
   effective_runner_backend=github

@@ -2,7 +2,7 @@ import { findNormalizedProviderKey } from "@aurotrone/model-catalog-core/provide
 import { normalizeConfiguredProviderCatalogModelId } from "../agents/model-selection-normalize.js";
 import { resolveProviderRequestCapabilities } from "../agents/provider-attribution.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ModelProviderConfig } from "./provider-model-shared.js";
 
 export { normalizeOpenRouterModelReasoning } from "@aurotrone/model-catalog-core/model-catalog-normalize";
@@ -42,7 +42,7 @@ export type ConfiguredProviderCatalogEntry = {
 };
 
 function resolveConfiguredProviderModels(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   providerId: string,
 ): ModelDefinitionConfig[] {
   const providers = config?.models?.providers;
@@ -57,7 +57,7 @@ function resolveConfiguredProviderModels(
 }
 
 export function readConfiguredProviderCatalogEntries(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   providerId: string;
   publishedProviderId?: string;
 }): ConfiguredProviderCatalogEntry[] {

@@ -1,8 +1,8 @@
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { unregisterMatrixApprovalReactionTarget } from "./approval-reactions.js";
 import { matrixPlugin } from "./channel.js";
@@ -14,7 +14,7 @@ import { installMatrixTestRuntime } from "./test-runtime.js";
 import type { CoreConfig, MatrixAccountConfig } from "./types.js";
 
 const gateway = vi.hoisted(() => ({ resolve: vi.fn(), edit: vi.fn() }));
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: gateway.resolve,
 }));
 vi.mock("./matrix/send.js", async (importOriginal) => ({
@@ -49,7 +49,7 @@ const selectionCases: [string, ApprovalKind, string | null | undefined, MatrixCo
 ];
 
 async function expectNoHostSql(run: () => void | Promise<void>) {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const observation = observeHostDataSql();
   try {
     await run();
@@ -63,7 +63,7 @@ async function expectNoHostSql(run: () => void | Promise<void>) {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -102,7 +102,7 @@ afterEach(async () => {
   for (const client of clients.splice(0)) {
     await client.stopWithoutPersist();
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 async function expectPolicy(

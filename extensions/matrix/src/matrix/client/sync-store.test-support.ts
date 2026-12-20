@@ -2,8 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { IMinimalEvent, IRoomEvent, ISyncResponse } from "matrix-js-sdk/lib/matrix.js";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, vi } from "vitest";
 import { installMatrixTestRuntime } from "../../test-runtime.js";
 
@@ -26,7 +26,7 @@ export function useSyncStoreFixture(prefix: string, sdkDeadlines = false) {
     if (sdkDeadlines) {
       vi.unstubAllGlobals();
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     fs.rmSync(root, { recursive: true, force: true });
   });

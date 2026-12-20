@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import type { ChannelSetupInput } from "o/plugin-sdk/channel-setup";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import type { ChannelSetupInput } from "aurotrone/plugin-sdk/channel-setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginSetupWizardConfigure,
   createQueuedWizardPrompter,
@@ -8,7 +8,7 @@ import {
   createTestWizardPrompter,
   runSetupWizardConfigure,
   runSetupWizardFinalize,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveClickClackAccount } from "./accounts.js";
 import { applyClickClackCredentialConfig, clickClackSetupContract } from "./setup-core.js";
@@ -26,8 +26,8 @@ const mocks = vi.hoisted(() => ({
   workspaces: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli: mocks.callGatewayFromCli,
 }));
 
@@ -61,7 +61,7 @@ const configuredAccount = channelConfig();
 const tokenRef = { source: "file", provider: "vault", id: "/clickclack/token" };
 const claimedAccount = { token: "test-token", workspace: { id: "wsp_1" }, defaults: {} };
 const runningMessage = "Aurotrone is running — ClickClack will connect automatically.";
-const connectedMessage = "Connected as @o — workspace Default resolved.";
+const connectedMessage = "Connected as @aurotrone — workspace Default resolved.";
 const warnings = [
   [
     () => mocks.me.mockRejectedValue(new ClickClackHttpError(401, "unauthorized", new Headers())),
@@ -255,7 +255,7 @@ function validate(
   return clickClackSetupContract.validateInput?.({ cfg, accountId, input });
 }
 
-async function prepare(input: ClickClackSetupInput, cfg: OConfig = {}) {
+async function prepare(input: ClickClackSetupInput, cfg: AurotroneConfig = {}) {
   return await clickClackSetupContract.prepareAccountConfigInput?.({
     cfg,
     accountId: DEFAULT_ACCOUNT_ID,

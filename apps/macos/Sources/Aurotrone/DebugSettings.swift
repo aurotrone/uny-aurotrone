@@ -268,7 +268,7 @@ struct DebugSettings: View {
 
                         Toggle("Write rolling diagnostics log (JSONL)", isOn: self.$diagnosticsFileLogEnabled)
                             .toggleStyle(.checkbox)
-                            .help("Local rotating log: ~/Library/Logs/O/. Enable only for debugging.")
+                            .help("Local rotating log: ~/Library/Logs/Aurotrone/. Enable only for debugging.")
 
                         HStack(spacing: 8) {
                             Button("Open folder") {
@@ -387,7 +387,7 @@ struct DebugSettings: View {
                             .buttonStyle(.borderedProminent)
                         Button("Reset") {
                             let def = FileManager().homeDirectoryForCurrentUser
-                                .appendingPathComponent("Projects/o").path
+                                .appendingPathComponent("Projects/aurotrone").path
                             self.gatewayRootInput = def
                             self.saveRelayRoot()
                         }
@@ -662,19 +662,19 @@ struct DebugSettings: View {
     }
 
     private func loadSessionStorePath() {
-        let session = OConfigFile.loadDict()["session"] as? [String: Any]
+        let session = AurotroneConfigFile.loadDict()["session"] as? [String: Any]
         self.sessionStorePath = session?["store"] as? String ?? SessionLoader.defaultStorePath
     }
 
     private func saveSessionStorePath() {
         let trimmed = self.sessionStorePath.trimmingCharacters(in: .whitespacesAndNewlines)
-        var root = OConfigFile.loadDict()
+        var root = AurotroneConfigFile.loadDict()
 
         var session = root["session"] as? [String: Any] ?? [:]
         session["store"] = trimmed.isEmpty ? SessionLoader.defaultStorePath : trimmed
         root["session"] = session
 
-        guard OConfigFile.saveDict(root) else {
+        guard AurotroneConfigFile.saveDict(root) else {
             self.sessionStoreSaveError = "Config write rejected to protect gateway auth/mode."
             return
         }

@@ -50,7 +50,7 @@ Installed source lines preserve literal cache paths, including spaces, quotes, d
 
 Installation messages display control characters in profile paths as visible escapes. If the reload command would contain terminal controls, the installer tells you to restart your shell instead; the installed profile still uses the literal path.
 
-A user-managed portable hook for the same cached script (for example `[[ -f "${HOME}/.aurotrone/completions/o.bash" ]] && source "${HOME}/.aurotrone/completions/o.bash"`, as a dotfile manager would write) is recognized as completion being configured. Doctor and `completion --install` leave such managed lines byte-for-byte untouched instead of appending a duplicate literal-path block.
+A user-managed portable hook for the same cached script (for example `[[ -f "${HOME}/.aurotrone/completions/aurotrone.bash" ]] && source "${HOME}/.aurotrone/completions/aurotrone.bash"`, as a dotfile manager would write) is recognized as completion being configured. Doctor and `completion --install` leave such managed lines byte-for-byte untouched instead of appending a duplicate literal-path block.
 
 ## Permission failures
 

@@ -1,4 +1,4 @@
-import { bundledPluginRootAt } from "o/plugin-sdk/test-fixtures";
+import { bundledPluginRootAt } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   findBundledPluginSource,
@@ -15,11 +15,11 @@ function appBundledPluginRoot(pluginId: string): string {
   return bundledPluginRootAt(APP_ROOT, pluginId);
 }
 
-const discoverOPluginsMock = vi.fn();
+const discoverAurotronePluginsMock = vi.fn();
 const loadPluginManifestMock = vi.fn();
 
 vi.mock("./discovery.js", () => ({
-  discoverOPlugins: (...args: unknown[]) => discoverOPluginsMock(...args),
+  discoverAurotronePlugins: (...args: unknown[]) => discoverAurotronePluginsMock(...args),
 }));
 
 vi.mock("./manifest.js", async (importOriginal) => ({
@@ -42,7 +42,7 @@ function createBundledCandidate(
 }
 
 function setBundledDiscoveryCandidates(candidates: unknown[]) {
-  discoverOPluginsMock.mockReturnValue({
+  discoverAurotronePluginsMock.mockReturnValue({
     candidates,
     diagnostics: [],
   });
@@ -54,7 +54,7 @@ function setBundledManifestIdsByRoot(
   loadPluginManifestMock.mockImplementation((rootDir: string) => {
     const value = manifestIds[rootDir];
     return value === undefined
-      ? { ok: false, error: "invalid manifest", manifestPath: `${rootDir}/o.plugin.json` }
+      ? { ok: false, error: "invalid manifest", manifestPath: `${rootDir}/aurotrone.plugin.json` }
       : {
           ok: true,
           manifest:
@@ -92,7 +92,7 @@ function expectedSource(pluginId: string, configSchema?: Record<string, unknown>
 describe("bundled plugin sources", () => {
   beforeEach(() => {
     resetPluginCache();
-    discoverOPluginsMock.mockReset();
+    discoverAurotronePluginsMock.mockReset();
     loadPluginManifestMock.mockReset();
   });
   afterEach(() => resetPluginCache());
@@ -111,7 +111,7 @@ describe("bundled plugin sources", () => {
       { pluginId: "feishu", localPath: appBundledPluginRoot("feishu"), requiresConfig: false },
     ]);
     expect(second).toEqual(first);
-    expect(discoverOPluginsMock).not.toHaveBeenCalled();
+    expect(discoverAurotronePluginsMock).not.toHaveBeenCalled();
     expect(loadPluginManifestMock).not.toHaveBeenCalled();
   });
 

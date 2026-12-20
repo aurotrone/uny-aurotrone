@@ -10,17 +10,17 @@ import type {
 import type { SessionEntryWritePostimages } from "../config/sessions/session-entry-write-postimage.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { deferSqliteWorkerCommitReceipt } from "../infra/sqlite-worker-operation-admission.js";
-import type { createAgentDatabaseMaintenanceOwner } from "./o-agent-execution-maintenance.js";
-import { loadAgentToolUsageOperations } from "./o-agent-execution-tool-usage.worker.js";
+import type { createAgentDatabaseMaintenanceOwner } from "./aurotrone-agent-execution-maintenance.js";
+import { loadAgentToolUsageOperations } from "./aurotrone-agent-execution-tool-usage.worker.js";
 import {
   initializeReplacementTranscript,
   loadAgentTranscriptOperations,
   loadAgentTranscriptReadOperations,
   type TranscriptInitialization,
-} from "./o-agent-execution-transcript.worker.js";
-import { loadUsageCacheOperations } from "./o-agent-execution-usage.worker.js";
-import { loadAgentVoiceSessionOperations } from "./o-agent-execution-voice-operations.js";
-import type { AgentWorkerOperationContext } from "./o-agent-operation-context.js";
+} from "./aurotrone-agent-execution-transcript.worker.js";
+import { loadUsageCacheOperations } from "./aurotrone-agent-execution-usage.worker.js";
+import { loadAgentVoiceSessionOperations } from "./aurotrone-agent-execution-voice-operations.js";
+import type { AgentWorkerOperationContext } from "./aurotrone-agent-operation-context.js";
 import type {
   WorkerOperationHandlers,
   WorkerOperationsFromLoaders,

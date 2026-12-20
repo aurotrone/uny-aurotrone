@@ -37,10 +37,10 @@ import {
 } from "../../../sessions/session-controller.rpc-sources.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../../state/aurotrone-agent-db.js";
 import {
   registerClientVoiceConsultRun,
   resolveClientVoiceRunBinding,
@@ -71,7 +71,7 @@ import { withRegisteredNativeEmbeddedRun } from "./client-native-run.test-suppor
 import { flushNativeTranscript } from "./client-native-transcript.test-support.js";
 
 function rawTranscriptRows() {
-  return readTranscriptEventRows(openOAgentDatabase({ agentId: AGENT_ID }), SESSION_ID);
+  return readTranscriptEventRows(openAurotroneAgentDatabase({ agentId: AGENT_ID }), SESSION_ID);
 }
 
 function transcriptScope() {
@@ -79,7 +79,7 @@ function transcriptScope() {
     agentId: AGENT_ID,
     sessionId: SESSION_ID,
     sessionKey: SESSION_KEY,
-    storePath: resolveOAgentSqlitePath({ agentId: AGENT_ID }),
+    storePath: resolveAurotroneAgentSqlitePath({ agentId: AGENT_ID }),
   };
 }
 
@@ -278,19 +278,19 @@ describe("native Talk action ownership through public plugin registration", () =
             ? [event.message]
             : [],
         );
-        expect(assistantRecords[0]).not.toHaveProperty("__o.voiceTranscript");
+        expect(assistantRecords[0]).not.toHaveProperty("__aurotrone.voiceTranscript");
         expect(assistantRecords.slice(1)).toEqual(
           [readback, dialogue].map((text) =>
             expect.objectContaining({
               api: "realtime",
               content: [{ type: "text", text }],
-              __o: expect.objectContaining({ voiceTranscript: "provider-owned" }),
+              __aurotrone: expect.objectContaining({ voiceTranscript: "provider-owned" }),
             }),
           ),
         );
         await fixture.invoke("talk.client.close", { voiceSessionId: result.voiceSessionId });
         const rawCompleted = rawTranscriptRows();
-        expect(await closeOAgentDatabaseByPathAsync(scope.storePath)).toBe(true);
+        expect(await closeAurotroneAgentDatabaseByPathAsync(scope.storePath)).toBe(true);
         const reconnected = await connectNativeSession(fixture);
         activeVoiceSessionId = requireString(reconnected.result, "voiceSessionId");
         const session = await nativeCallSession();
@@ -344,7 +344,7 @@ describe("native Talk action ownership through public plugin registration", () =
       });
       const sessionEntry = loadExactSessionEntry(scope)?.entry;
       expect(sessionEntry?.sessionId).toBe(SESSION_ID);
-      await closeOAgentDatabaseByPathAsync(scope.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
       const sql = observeMainThreadSql();
       try {
         const context = await readSessionPreviewItemsFromTranscriptAsync(

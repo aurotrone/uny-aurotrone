@@ -16,11 +16,11 @@ import * as snapshotSource from "../../infra/sqlite-snapshot-source.js";
 import { inspectDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
-import * as resources from "../../state/o-agent-db-resources.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import { openTrackedStateDatabase } from "../../state/o-state-db-handle.js";
-import * as rootContext from "../../state/o-state-worker-context.js";
-import * as sharedWorker from "../../state/o-state-worker-store.js";
+import * as resources from "../../state/aurotrone-agent-db-resources.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openTrackedStateDatabase } from "../../state/aurotrone-state-db-handle.js";
+import * as rootContext from "../../state/aurotrone-state-worker-context.js";
+import * as sharedWorker from "../../state/aurotrone-state-worker-store.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { authProfileFileChanges } from "./file-state.js";
 import { runtimeAuthProfileRowsCache } from "./runtime-persisted-rows.js";
@@ -76,7 +76,7 @@ beforeEach(() => {
   rootCurrent = true;
   databasePath = path.join(tempDirs.make("auth-row-identity-"), "auth.sqlite");
   fs.writeFileSync(databasePath, "synthetic auth database");
-  vi.spyOn(rootContext, "captureOStateWorkerContext").mockReturnValue({
+  vi.spyOn(rootContext, "captureAurotroneStateWorkerContext").mockReturnValue({
     environment: { AUROTRONE_STATE_DIR: "/fixture" },
     admission: {
       coordinationKey: "file:root",
@@ -97,7 +97,7 @@ afterEach(async () => {
   authProfileFileChanges.onChange = publishFileChange;
   await Promise.all([...readers].map((reader) => reader.dispose()));
   readers.clear();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   runtimeAuthProfileRowsCache.clear();
   vi.restoreAllMocks();
   syncBuiltinESMExports();
@@ -117,10 +117,10 @@ describe("prepared auth profile row reads", () => {
           "CREATE TABLE config_machine_state (state_key TEXT PRIMARY KEY, value_json TEXT, updated_at_ms INTEGER)",
       );
       const identity = expectDefined(inspectDatabasePathIdentitySync(databasePath), "identity");
-      const context = rootContext.captureOStateWorkerContext();
+      const context = rootContext.captureAurotroneStateWorkerContext();
       context.admission = { ...context.admission, databasePath, identity };
       const sharedRead = vi
-        .spyOn(sharedWorker, "runOStateWorkerOperation")
+        .spyOn(sharedWorker, "runAurotroneStateWorkerOperation")
         .mockImplementation(async (_context, operation, options) => {
           const { admission } = expectDefined(
             options?.createAdmission?.({ settled: Promise.resolve({ kind: "completed" }) }),
@@ -408,7 +408,7 @@ describe("prepared auth profile row reads", () => {
   it("retains revocable read authority even when persisted rows come from a cache", async () => {
     const reader = await prepare();
     reader.assertCurrent();
-    expect(resources.hasOAgentDatabaseAsyncResources()).toBe(true);
+    expect(resources.hasAurotroneAgentDatabaseAsyncResources()).toBe(true);
     await Promise.all(resources.revokeAgentDatabaseResources({ path: databasePath }));
     expect(() => reader.assertCurrent()).toThrow("Auth profile read owner was revoked");
     expect(child.read).not.toHaveBeenCalled();
@@ -484,7 +484,7 @@ describe("prepared auth profile row reads", () => {
   });
 
   it("captures environment and retains the agent owner through child settlement", async () => {
-    const registration = vi.spyOn(resources, "registerOAgentDatabaseAsyncResource");
+    const registration = vi.spyOn(resources, "registerAurotroneAgentDatabaseAsyncResource");
     const env = { AUROTRONE_STATE_DIR: "/fixture/original" };
     const reader = await prepare(env);
     env.AUROTRONE_STATE_DIR = "/fixture/replaced";

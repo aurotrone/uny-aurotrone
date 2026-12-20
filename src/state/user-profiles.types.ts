@@ -4,7 +4,7 @@ import type { UserProfile as UserProfileListItem } from "../../packages/gateway-
 import type { GatewayConfig } from "../config/types.gateway.js";
 import type { GatewayAccessGrantRef } from "../plugins/gateway-access-policy.types.js";
 import type { USER_PROFILE_AVATAR_MIME_TYPES } from "../shared/avatar-limits.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export const MAX_USER_PROFILE_DISPLAY_NAME_LENGTH = 256;
 
@@ -32,7 +32,7 @@ export type UserProfileDisplay = Pick<
 
 type UserProfileAuthority = {
   profileId: string;
-  oIdAccountIds?: readonly string[];
+  aurotroneIdAccountIds?: readonly string[];
   role: string | null;
   githubLogin?: string | null;
   aliases: string[];
@@ -41,7 +41,7 @@ type UserProfileAuthority = {
 
 export type UserProfileRoleAuthority = Pick<
   UserProfileAuthority,
-  "profileId" | "role" | "githubLogin" | "oIdAccountIds"
+  "profileId" | "role" | "githubLogin" | "aurotroneIdAccountIds"
 >;
 
 export type CachedGitHubIdentity = { profileId: string; updatedAt: number };
@@ -88,7 +88,7 @@ export type UserChannelIdentitySelector =
 export type UserChannelIdentityLink = { profileId: string; identity: UserChannelIdentity };
 export type UserChannelIdentityAuthorityFacts = {
   identity: UserChannelIdentity;
-  oIdAccountIds?: readonly string[];
+  aurotroneIdAccountIds?: readonly string[];
   authorization?: UserChannelAuthorization;
   profileId: string;
   displayName: string | null;
@@ -133,8 +133,8 @@ export type UserProfileEmailBinding = {
 
 export type UserProfileAccessFacts = Readonly<{
   profileId: string;
-  hasOIdIdentity?: boolean;
-  oIdAccountIds?: readonly string[];
+  hasAurotroneIdIdentity?: boolean;
+  aurotroneIdAccountIds?: readonly string[];
   emails: readonly string[];
   githubAccountIds?: readonly number[];
   enterpriseGitHubAccounts?: ReadonlyArray<Readonly<{ host: string; accountId: number }>>;
@@ -154,7 +154,7 @@ export type PreparedUserProfileIdentity = {
     requiredGithubAccountIds?: readonly number[],
   ): Pick<
     UserProfileAccessFacts,
-    "profileId" | "assignedRole" | "githubLogin" | "oIdAccountIds"
+    "profileId" | "assignedRole" | "githubLogin" | "aurotroneIdAccountIds"
   >;
   readonly emailBindingIds: readonly string[];
   readCurrentFacts(
@@ -204,9 +204,9 @@ export type ProfileDisplayRow = Pick<
   | "role"
 > & {
   has_avatar: SqlBool;
-  hasOIdIdentity?: boolean;
+  hasAurotroneIdIdentity?: boolean;
   invitePlaceholder?: boolean;
-  oIdAccountIds?: readonly string[];
+  aurotroneIdAccountIds?: readonly string[];
   githubAccountIds?: readonly number[];
   enterpriseGitHubAccounts?: ReadonlyArray<Readonly<{ host: string; accountId: number }>>;
   githubLogin?: string | null;

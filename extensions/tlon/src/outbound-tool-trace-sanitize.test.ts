@@ -2,14 +2,14 @@ import { once } from "node:events";
 import http from "node:http";
 import { text as readBody } from "node:stream/consumers";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { tlonPlugin } from "./channel.js";
 
 const uploadImageFromUrl = vi.hoisted(() => vi.fn(async () => "https://media.example/image.png"));
@@ -100,7 +100,7 @@ it("sanitizes DM, group, and media-caption text before the Urbit poke", async ()
         network: { dangerouslyAllowPrivateNetwork: true },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 
   const send = async (to: string, text: string, mediaUrl?: string) => {
     const result = await sendDurableMessageBatch({

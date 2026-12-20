@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { createHostIoPressureProbe } from "../infra/host-io-pressure.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
@@ -46,7 +46,7 @@ vi.mock("./server-methods/session-change-event.js", () => ({ emitSessionsChanged
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 let scheduler: GatewayScheduler;
 let maintenance: ReturnType<typeof startSessionColdStorageMaintenance>;
-let config: OConfig;
+let config: AurotroneConfig;
 const getRuntimeConfig = () => config;
 const onError = vi.fn();
 beforeEach(() => {

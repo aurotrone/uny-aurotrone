@@ -1,7 +1,7 @@
 import Vision
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testHistoryReloadDoesNotDuplicateTheWorkingTools() throws {
         try self.assertImportedTools()
     }
@@ -15,9 +15,9 @@ extension OSnapshotUITests {
     }
 
     private func assertImportedTools(reconnect: Bool = false, finishedOffline: Bool = false) throws {
-        var arguments = ["--o-tool-run-fixture", "--o-imported-tool-fixture"]
-        if reconnect { arguments.append("--o-reconnect-tool-fixture") }
-        if finishedOffline { arguments.append("--o-finish-tool-offline") }
+        var arguments = ["--aurotrone-tool-run-fixture", "--aurotrone-imported-tool-fixture"]
+        if reconnect { arguments.append("--aurotrone-reconnect-tool-fixture") }
+        if finishedOffline { arguments.append("--aurotrone-finish-tool-offline") }
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: arguments)
         let app = try XCTUnwrap(self.app)
         let note = app.staticTexts["Checking the sample shelves."]
@@ -60,7 +60,7 @@ extension OSnapshotUITests {
 
     func testWorkingAuroNarratesTheOnlyActiveToolRow() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-tool-run-fixture", "--o-tool-run-interval-ms", "3000",
+            "--aurotrone-tool-run-fixture", "--aurotrone-tool-run-interval-ms", "3000",
         ])
         let app = try XCTUnwrap(self.app)
         let auro = app.buttons["chat-working-status"]
@@ -81,9 +81,9 @@ extension OSnapshotUITests {
 
     func testOpenWorkingAuroListKeepsCallsAcrossCommentary() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-tool-run-fixture", "--o-tool-run-interval-ms", "3000",
+            "--aurotrone-tool-run-fixture", "--aurotrone-tool-run-interval-ms", "3000",
             // Let the app reach the foreground before the fixture starts its live calls.
-            "--o-tool-run-start-delay-ms", "12000",
+            "--aurotrone-tool-run-start-delay-ms", "12000",
         ])
         let app = try XCTUnwrap(self.app)
         // The commentary stays in the transcript after the first call; the working label keeps changing.
@@ -100,7 +100,7 @@ extension OSnapshotUITests {
     func testSettledSingleCallOpensDetailAndBackFindsItInTheTurn() throws {
         self.launchApp(
             for: Self.chatScreenshotTarget,
-            additionalArguments: ["--o-tool-run-fixture", "--o-tool-run-interval-ms", "80"])
+            additionalArguments: ["--aurotrone-tool-run-fixture", "--aurotrone-tool-run-interval-ms", "80"])
         let app = try XCTUnwrap(self.app)
         XCTAssertTrue(app.staticTexts["All checks passed."].waitForExistence(timeout: 12))
         XCTAssertFalse(app.buttons["chat-working-status"].exists)
@@ -124,7 +124,7 @@ extension OSnapshotUITests {
     }
 
     func testSentMessageShowsOnlyTheTargetOnOneLine() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-sent-messages-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-sent-messages-fixture"])
         let app = try XCTUnwrap(self.app)
         let named = app.buttons["chat-tool-activity-named-send"]
         let unnamed = app.buttons["chat-tool-activity-unnamed-send"]
@@ -155,7 +155,7 @@ extension OSnapshotUITests {
 
     func testLoneFinishedCommandOpensDetailDirectly() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-single-command-fixture",
+            "--aurotrone-single-command-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let command = app.buttons["chat-tool-activity-width"]
@@ -172,7 +172,7 @@ extension OSnapshotUITests {
     }
 
     func testQuietReactionNamesItsActionAndOpensTheToolSheet() throws {
-        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--o-reaction-tool-fixture"])
+        self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: ["--aurotrone-reaction-tool-fixture"])
         let app = try XCTUnwrap(self.app)
         let row = app.buttons["chat-tool-activity-reaction"]
         XCTAssertTrue(row.waitForExistence(timeout: 8))
@@ -193,7 +193,7 @@ extension OSnapshotUITests {
         self.launchApp(
             for: Self.chatScreenshotTarget,
             appearance: "light",
-            additionalArguments: ["--o-tool-failures-fixture"])
+            additionalArguments: ["--aurotrone-tool-failures-fixture"])
         let app = try XCTUnwrap(self.app)
         let row = { (id: String) in app.buttons["chat-tool-activity-" + id] }
 

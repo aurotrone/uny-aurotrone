@@ -20,8 +20,8 @@ import { PluginLoadFailureError } from "./loader-shared.js";
 import {
   clearPluginRegistryLoadCache,
   loadAndActivateRootPluginRegistry,
-  loadOPluginCliRegistry,
-  loadOPlugins,
+  loadAurotronePluginCliRegistry,
+  loadAurotronePlugins,
   loadPluginRegistryHandle,
 } from "./loader.js";
 import {
@@ -99,11 +99,11 @@ it("keeps host config/state/system/model policy ownership across broad runtime l
     id: "state-cli",
     dir: path.join(bundledDir, "state-cli"),
     filename: "index.ts",
-    body: `import fs from "node:fs"; import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store"; export default ${registration}`,
+    body: `import fs from "node:fs"; import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store"; export default ${registration}`,
   });
   fs.writeFileSync(
     path.join(plugin.dir, "cli-metadata.cjs"),
-    `const fs = require("node:fs"); const { createPluginRuntimeStore } = require("o/plugin-sdk/runtime-store"); module.exports = ${registration}`,
+    `const fs = require("node:fs"); const { createPluginRuntimeStore } = require("aurotrone/plugin-sdk/runtime-store"); module.exports = ${registration}`,
   );
   await withEnvAsync(
     {
@@ -151,7 +151,7 @@ it("keeps host config/state/system/model policy ownership across broad runtime l
           plugins: { entries: { [plugin.id]: { enabled: true } } },
         };
         setRuntimeConfigSnapshot(config);
-        const metadata = await loadOPluginCliRegistry({
+        const metadata = await loadAurotronePluginCliRegistry({
           config,
           pluginSdkResolution: "src",
         });
@@ -185,7 +185,7 @@ it("keeps host config/state/system/model policy ownership across broad runtime l
           llmAcquireType: "function",
           config,
         });
-        expect(fs.existsSync(path.join(root, "state", "state", "o.sqlite"))).toBe(false);
+        expect(fs.existsSync(path.join(root, "state", "state", "aurotrone.sqlite"))).toBe(false);
         expect(resolveRuntime).not.toHaveBeenCalled();
         const runtime = getPluginRegistryRuntime(registry)!;
         const configApi = runtime.config;
@@ -523,7 +523,7 @@ describe("cached plugin load failures", () => {
         state: "configured-unavailable",
         diagnostic: {
           kind: "plugin-verification",
-          reason: "missing-o-peer-link",
+          reason: "missing-aurotrone-peer-link",
           detail:
             'Plugin declares peerDependency "aurotrone", but its host peer link is missing or invalid.',
           installPath: broken.dir,
@@ -532,7 +532,7 @@ describe("cached plugin load failures", () => {
     ]);
     const previous = loadPluginRegistryHandle(options);
     const previousError = previous.plugins.find((entry) => entry.id === broken.id)?.error;
-    expect(previousError).toContain("missing-o-peer-link");
+    expect(previousError).toContain("missing-aurotrone-peer-link");
 
     const replacement = loadPluginRegistryHandle({
       ...options,
@@ -625,7 +625,7 @@ describe("clearPluginRegistryLoadCache", () => {
         };`,
       });
       writeFileSync(
-        path.join(plugin.dir, "o.plugin.json"),
+        path.join(plugin.dir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: plugin.id,
           configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -635,31 +635,31 @@ describe("clearPluginRegistryLoadCache", () => {
       const options = {
         config: pluginFixtureConfig(plugin),
       };
-      const resolveTool = (registry: ReturnType<typeof loadOPlugins>) => {
+      const resolveTool = (registry: ReturnType<typeof loadAurotronePlugins>) => {
         const tool = registry.tools[0]!.factory({ config: options.config });
         if (!tool || Array.isArray(tool)) {
           throw new Error("expected one lifetime probe tool");
         }
         return tool;
       };
-      const read = async (registry: ReturnType<typeof loadOPlugins>) =>
+      const read = async (registry: ReturnType<typeof loadAurotronePlugins>) =>
         await resolveTool(registry).execute("probe", {});
-      const original = loadOPlugins(options);
+      const original = loadAurotronePlugins(options);
       const retainedTool = resolveTool(original);
       const cache = getPluginLoaderCacheState();
       const originalKey = resolvePluginLoadCacheContext(options).cacheKey;
-      expect(loadOPlugins(options)).toBe(original);
+      expect(loadAurotronePlugins(options)).toBe(original);
       expect(await read(original)).toMatchObject({ content: [{ text: "live" }] });
 
       if (retirement === "clear") {
         await clearActivePluginRegistry();
       } else {
         const replacementOptions = { ...options, workspaceDir: makePluginLoaderTempDir() };
-        const replacement = loadOPlugins(replacementOptions);
+        const replacement = loadAurotronePlugins(replacementOptions);
         expect(replacement).not.toBe(original);
         expect(await read(replacement)).toMatchObject({ content: [{ text: "live" }] });
         await vi.waitFor(() => expect(cleanup).toHaveBeenCalledTimes(1));
-        expect(loadOPlugins(replacementOptions)).toBe(replacement);
+        expect(loadAurotronePlugins(replacementOptions)).toBe(replacement);
         expect(cache.get(resolvePluginLoadCacheContext(replacementOptions).cacheKey)).toBe(
           replacement,
         );
@@ -669,10 +669,10 @@ describe("clearPluginRegistryLoadCache", () => {
       expect(cleanup).toHaveBeenCalledTimes(1);
       await expect(read(original)).rejects.toThrow(/reloaded or disabled/);
       expect(() => retainedTool.execute("probe", {})).toThrow(/reloaded or disabled/);
-      const reloaded = loadOPlugins(options);
+      const reloaded = loadAurotronePlugins(options);
       expect(await read(reloaded)).toMatchObject({ content: [{ text: "live" }] });
       expect(reloaded).not.toBe(original);
-      expect(loadOPlugins(options)).toBe(reloaded);
+      expect(loadAurotronePlugins(options)).toBe(reloaded);
     },
   );
 });

@@ -1,4 +1,4 @@
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import {
   preflightDiscordMessageMock,
@@ -10,15 +10,15 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { APIMessage } from "discord-api-types/v10";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import type { ChannelIngressQueue } from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createMockPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/plugin-test-runtime";
-import * as sqliteRuntimeTesting from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAsyncGate } from "../../../test-support/async-gate.test-support.js";
 import { useIngressFixtureCleanup } from "../../../test-support/ingress-fixture-cleanup.test-support.js";
@@ -59,7 +59,7 @@ let queue: ChannelIngressQueue<DiscordIngressPayload>;
 const monitors = new Set<ReturnType<typeof createDiscordIngressMonitor>>();
 beforeEach(async () => {
   stateDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-discord-ingress-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-discord-ingress-")),
   );
   queue = createChannelIngressQueueForTests({
     channelId: "discord",
@@ -84,8 +84,8 @@ afterEach(async () => {
     errors.push(error);
   }
   try {
-    await sqliteRuntimeTesting.closeOStateDatabaseByPathAsync(
-      path.join(stateDir, "state", "o.sqlite"),
+    await sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync(
+      path.join(stateDir, "state", "aurotrone.sqlite"),
     );
     await fs.rm(stateDir, { recursive: true, force: true });
   } catch (error) {

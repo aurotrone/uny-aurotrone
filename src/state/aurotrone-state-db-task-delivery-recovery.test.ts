@@ -8,7 +8,7 @@ import * as snapshotStaging from "../infra/sqlite-snapshot-staging.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { withStateDatabaseSchemaMaintenanceAsync } from "../infra/state-database-maintenance.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import { prepareOrphanTaskDeliveryRecovery } from "./o-state-db-task-delivery-recovery.js";
+import { prepareOrphanTaskDeliveryRecovery } from "./aurotrone-state-db-task-delivery-recovery.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
 afterEach(restoreMocksAndEnvs);
@@ -69,7 +69,7 @@ it.each(["unchanged", "payload changed", "shape changed", "preservation failed"]
         vi.spyOn(privateDirectory, "createPrivateSqliteTempDirectory").mockImplementation(
           async (...args) => {
             const recovery = await create(...args);
-            if (args[1].startsWith("o-task-delivery-recovery-")) {
+            if (args[1].startsWith("aurotrone-task-delivery-recovery-")) {
               fs.writeFileSync(path.join(recovery, "database.sqlite"), "incomplete fixture output");
             }
             return recovery;
@@ -83,7 +83,7 @@ it.each(["unchanged", "payload changed", "shape changed", "preservation failed"]
         expect(
           fs
             .readdirSync(directory)
-            .filter((name) => name.startsWith("o-task-delivery-recovery-")),
+            .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-")),
         ).toEqual([]);
         expectSnapshotsReleased();
         return;
@@ -93,7 +93,7 @@ it.each(["unchanged", "payload changed", "shape changed", "preservation failed"]
       expect(row()).toEqual(before);
       const recoveries = fs
         .readdirSync(directory)
-        .filter((name) => name.startsWith("o-task-delivery-recovery-"));
+        .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-"));
       expect(recoveries).toHaveLength(1);
       const recovery = path.join(directory, recoveries[0]!);
       expect(

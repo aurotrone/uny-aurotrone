@@ -9,7 +9,7 @@ import { createScriptTestHarness } from "./test-helpers.js";
 const { createTempDir } = createScriptTestHarness();
 
 function collectFixture(files: Record<string, string> = {}) {
-  const repoRoot = createTempDir("o-test-skip-inventory-");
+  const repoRoot = createTempDir("aurotrone-test-skip-inventory-");
   const { write } = fixtureFiles(repoRoot);
   for (const [file, source] of Object.entries(files)) {
     write(file, source);

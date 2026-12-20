@@ -21,7 +21,7 @@ const tempDirs = createTempDirTracker();
 
 function writeManifest(directory: string, managesOwnAvailability: unknown) {
   writeArtifacts(directory, {
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: "installed",
       providers: ["local"],
       managesOwnAvailability,
@@ -56,14 +56,14 @@ it.each(["openrouter", "kilocode"])(
 );
 
 it.each([false, "true"])("rejects non-enabled availability declaration %s", (value) => {
-  const dir = tempDirs.make("o-provider-availability-");
+  const dir = tempDirs.make("aurotrone-provider-availability-");
   writeManifest(dir, value);
   const loaded = loadPluginManifest(dir, false);
   expect(loaded.ok && loaded.manifest.managesOwnAvailability).toBeUndefined();
 });
 
 it("uses cold third-party metadata and the same pinned runtime generation without executing the plugin", () => {
-  const stateDir = tempDirs.make("o-provider-availability-");
+  const stateDir = tempDirs.make("aurotrone-provider-availability-");
   const pluginDir = path.join(stateDir, "extensions", "installed");
   writeArtifacts(pluginDir, {
     "index.js": "throw new Error('provider runtime must remain cold');",

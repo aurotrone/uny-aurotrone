@@ -10,8 +10,8 @@ import {
   writeSync,
 } from "node:fs";
 import { join } from "node:path";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import plugin from "../index.js";

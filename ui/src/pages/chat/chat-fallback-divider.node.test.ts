@@ -6,13 +6,13 @@ import { buildItems } from "./chat-thread.test-support.ts";
 const notice = {
   role: "assistant",
   content: [{ type: "text", text: "Trying a fallback model." }],
-  api: "o-transcript",
+  api: "aurotrone-transcript",
   provider: "aurotrone",
   model: "delivery-mirror",
   stopReason: "stop",
   timestamp: 2000,
-  __o: { id: "switch-1", runId: "run-1", seq: 2 },
-  oDeliveryMirror: {
+  __aurotrone: { id: "switch-1", runId: "run-1", seq: 2 },
+  aurotroneDeliveryMirror: {
     kind: "model-fallback",
     runId: "run-1",
     fromModel: "primary/model-a",
@@ -32,13 +32,13 @@ describe("model fallback transcript dividers", () => {
         {
           type: "text",
           text: "A transport-specific status notice.",
-          oStatusNotice: true,
-          oFallback: true,
+          aurotroneStatusNotice: true,
+          aurotroneFallback: true,
         },
         ...(!separateAnswer ? [answer, media] : []),
       ],
       timestamp: 2500,
-      __o: { id: "status-1", replyToId: "input-1" },
+      __aurotrone: { id: "status-1", replyToId: "input-1" },
     };
     const messages = [
       notice,
@@ -85,13 +85,13 @@ describe("model fallback transcript dividers", () => {
   it("shows a different fallback, restoration and later reuse of the same fallback", () => {
     const requestedSpeedNotice = {
       ...notice,
-      oDeliveryMirror: { ...notice.oDeliveryMirror, requestedFastMode: false },
+      aurotroneDeliveryMirror: { ...notice.aurotroneDeliveryMirror, requestedFastMode: false },
     };
     const restored = {
       ...notice,
       timestamp: 4000,
-      __o: { id: "restore-1", runId: "run-2", seq: 4 },
-      oDeliveryMirror: {
+      __aurotrone: { id: "restore-1", runId: "run-2", seq: 4 },
+      aurotroneDeliveryMirror: {
         kind: "model-fallback",
         phase: "restored",
         requestedFastMode: "ultrafast",
@@ -103,9 +103,9 @@ describe("model fallback transcript dividers", () => {
     const other = {
       ...notice,
       timestamp: 3000,
-      __o: { id: "switch-2", runId: "run-1", seq: 3 },
-      oDeliveryMirror: {
-        ...notice.oDeliveryMirror,
+      __aurotrone: { id: "switch-2", runId: "run-1", seq: 3 },
+      aurotroneDeliveryMirror: {
+        ...notice.aurotroneDeliveryMirror,
         toModel: "secondary/model-c",
         requestedFastMode: "ultrafast",
         reason: undefined,
@@ -114,7 +114,7 @@ describe("model fallback transcript dividers", () => {
     const again = {
       ...notice,
       timestamp: 5000,
-      __o: { id: "switch-3", runId: "run-3", seq: 5 },
+      __aurotrone: { id: "switch-3", runId: "run-3", seq: 5 },
     };
     const history = [requestedSpeedNotice, other, restored, again];
     const items = buildItems({ messages: structuredClone(history) });
@@ -144,13 +144,13 @@ describe("model fallback transcript dividers", () => {
   it("does not repeat a fallback whose only change is the requested speed", () => {
     const standard = {
       ...notice,
-      oDeliveryMirror: { ...notice.oDeliveryMirror, requestedFastMode: false },
+      aurotroneDeliveryMirror: { ...notice.aurotroneDeliveryMirror, requestedFastMode: false },
     };
     const ultrafast = {
       ...notice,
       timestamp: 3000,
-      __o: { id: "switch-2", runId: "run-1", seq: 3 },
-      oDeliveryMirror: { ...notice.oDeliveryMirror, requestedFastMode: "ultrafast" },
+      __aurotrone: { id: "switch-2", runId: "run-1", seq: 3 },
+      aurotroneDeliveryMirror: { ...notice.aurotroneDeliveryMirror, requestedFastMode: "ultrafast" },
     };
     const items = buildItems({ messages: [standard, ultrafast] });
     expect(items.filter((item) => item.kind === "divider")).toEqual([
@@ -163,7 +163,7 @@ describe("model fallback transcript dividers", () => {
       messages: [
         {
           ...notice,
-          oDeliveryMirror: { ...notice.oDeliveryMirror, phase: "started" },
+          aurotroneDeliveryMirror: { ...notice.aurotroneDeliveryMirror, phase: "started" },
         },
       ],
     });
@@ -178,13 +178,13 @@ describe("model fallback transcript dividers", () => {
       content: [{ type: "text", text: `Answer from ${model}` }],
       stopReason: "stop",
       timestamp,
-      __o: { id: `reply-${timestamp}`, ...(contextHandoff ? { contextHandoff } : {}) },
+      __aurotrone: { id: `reply-${timestamp}`, ...(contextHandoff ? { contextHandoff } : {}) },
     });
     const switchTo = (model: string, previous: string, timestamp: number) => ({
       role: "user",
       content: "Keep going",
       timestamp,
-      __o: {
+      __aurotrone: {
         id: `input-${timestamp}`,
         modelSelection: {
           provider: "fixture",
@@ -196,14 +196,14 @@ describe("model fallback transcript dividers", () => {
     const fallback = (timestamp: number, fromModel: string, toModel: string) => ({
       ...notice,
       timestamp,
-      __o: { id: `fallback-${timestamp}`, runId: `run-${timestamp}` },
-      oDeliveryMirror: { ...notice.oDeliveryMirror, fromModel, toModel },
+      __aurotrone: { id: `fallback-${timestamp}`, runId: `run-${timestamp}` },
+      aurotroneDeliveryMirror: { ...notice.aurotroneDeliveryMirror, fromModel, toModel },
     });
     const userTurn = (timestamp: number, steerTargetRunId?: string) => ({
       role: "user",
       content: "Next",
       timestamp,
-      __o: { id: `input-${timestamp}`, ...(steerTargetRunId ? { steerTargetRunId } : {}) },
+      __aurotrone: { id: `input-${timestamp}`, ...(steerTargetRunId ? { steerTargetRunId } : {}) },
     });
     const transitions = (messages: unknown[]) =>
       buildItems({ messages }).flatMap((item) =>
@@ -260,7 +260,7 @@ describe("model fallback transcript dividers", () => {
       const idle = { omitted: 221, idle: true, promptTokensBefore: 271_090 };
       const items = transitions([
         prompt(reply("a", 1000), 271_090),
-        { ...notice, timestamp: 1500, oDeliveryMirror: undefined, usage: zero },
+        { ...notice, timestamp: 1500, aurotroneDeliveryMirror: undefined, usage: zero },
         userTurn(2000),
         prompt(reply("a", 3000, idle), 77_938),
       ]);
@@ -428,7 +428,7 @@ describe("model fallback transcript dividers", () => {
   it("does not interpret a malformed marker as a switch", () => {
     const malformed = {
       ...notice,
-      oDeliveryMirror: { ...notice.oDeliveryMirror, toModel: 42 },
+      aurotroneDeliveryMirror: { ...notice.aurotroneDeliveryMirror, toModel: 42 },
     };
     const items = buildItems({ messages: [malformed] });
     expect(items.some((item) => item.kind === "divider")).toBe(false);

@@ -30,7 +30,7 @@ describe("managed service update handoff", () => {
       expect(parentSignal).toBeNull();
       expect(commands.filter((command) => command.includes("reset-failed"))).toHaveLength(0);
       expect(
-        commands.filter((command) => command.includes("start o-gateway.service")),
+        commands.filter((command) => command.includes("start aurotrone-gateway.service")),
       ).toHaveLength(1);
       expect(state).toMatchObject({ parked: true, ...expectedState });
       expect(state.triageCalls).toBe(1);
@@ -59,14 +59,14 @@ describe("managed service update handoff", () => {
     const restart = verbs.findIndex((verb) => verb === "bootstrap" || verb === "kickstart");
 
     expect(disable).toBeGreaterThan(0);
-    expect(commands[0]).toBe("print gui/501/ai.o.gateway");
+    expect(commands[0]).toBe("print gui/501/ai.aurotrone.gateway");
     expect(bootout).toBeGreaterThan(disable);
     expect(enable).toBeGreaterThan(bootout);
     expect(verbs.slice(bootout + 1, enable)).toContain("print");
     expect(restart).toBeGreaterThan(enable);
     expect(verbs.lastIndexOf("print")).toBeGreaterThan(restart);
-    expect(commands[disable]).toBe("disable gui/501/ai.o.gateway");
-    expect(commands[bootout]).toBe("bootout gui/501/ai.o.gateway");
+    expect(commands[disable]).toBe("disable gui/501/ai.aurotrone.gateway");
+    expect(commands[bootout]).toBe("bootout gui/501/ai.aurotrone.gateway");
     expect(commands.every((command) => !command.includes("kickstart -k"))).toBe(true);
     expect(state).toMatchObject({ disabled: false, parked: true, restored: true });
     expect(sentinel).toMatchObject({
@@ -91,7 +91,7 @@ describe("managed service update handoff", () => {
         replaceLaunchdLeaseAfterInspection: true,
       });
 
-      expect(commands).toEqual(["print gui/501/ai.o.gateway"]);
+      expect(commands).toEqual(["print gui/501/ai.aurotrone.gateway"]);
       expect(parentSignal).toBeNull();
       expect(state).toEqual({});
     },

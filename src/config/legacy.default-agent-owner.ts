@@ -4,7 +4,7 @@ import {
   getRetainedLegacyDefaultAgentId,
   setRetainedLegacyDefaultAgentId,
 } from "./legacy.default-agent-owner-state.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export function retainLegacyDefaultAgentId<T extends object>(
   config: T,
@@ -25,7 +25,7 @@ export function tryGetLegacyDefaultAgentId(config: unknown): string | undefined 
 }
 export { tryResolveLegacyCompatibilityAgentId } from "../agents/agent-scope-config.js";
 
-export function resolveSessionStoreCompatibilityAgentId(config: OConfig): string {
+export function resolveSessionStoreCompatibilityAgentId(config: AurotroneConfig): string {
   const persistedAgentId = config.agents?.defaults?.sessionStore?.agentId?.trim();
   return persistedAgentId
     ? normalizeAgentId(persistedAgentId)

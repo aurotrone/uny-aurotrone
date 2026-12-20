@@ -1,5 +1,5 @@
 import http from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 
 export type SignalRpcEnvelope = {
@@ -21,7 +21,7 @@ type TransportKind = "external-native" | "container";
 
 export function signalAccountConfig(kind: TransportKind, url: string, accountId = "default") {
   const account = { transport: { kind, url }, account: "+15550001111" };
-  return { channels: { signal: { accounts: { [accountId]: account } } } } satisfies OConfig;
+  return { channels: { signal: { accounts: { [accountId]: account } } } } satisfies AurotroneConfig;
 }
 
 export function signalJsonServer(

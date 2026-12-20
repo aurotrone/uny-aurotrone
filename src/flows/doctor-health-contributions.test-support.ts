@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { maybeRepairGatewayServiceConfig } from "../commands/doctor-gateway-services.js";
-import type { OConfig, OConfigInput } from "../config/config.js";
+import type { AurotroneConfig, AurotroneConfigInput } from "../config/config.js";
 import type {
   DoctorHealthContribution,
   DoctorHealthFlowContext as Context,
@@ -21,8 +21,8 @@ type TestApi = {
 
 type DoctorLintContext = Parameters<typeof runDoctorLintChecks>[0];
 
-export function createDoctorConfigFixture(input: OConfigInput): OConfig {
-  return input as OConfig;
+export function createDoctorConfigFixture(input: AurotroneConfigInput): AurotroneConfig {
+  return input as AurotroneConfig;
 }
 
 export function createDoctorLintContext(
@@ -33,7 +33,7 @@ export function createDoctorLintContext(
 
 function getTestApi(): TestApi {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.doctorHealthContributionsTestApi")
+    Symbol.for("aurotrone.doctorHealthContributionsTestApi")
   ];
   if (!api) {
     throw new Error("doctor health contributions test API is unavailable");
@@ -50,7 +50,7 @@ export const runDoctorHealthContributionList: RunContributions = async (...args)
 };
 
 export function createGatewayWriterFixture(token: string) {
-  const config: OConfig = { gateway: { auth: { mode: "token", token } } };
+  const config: AurotroneConfig = { gateway: { auth: { mode: "token", token } } };
   const repair: typeof maybeRepairGatewayServiceConfig = async (...args) =>
     args[4].writeConfig(config);
   return { config, repair };
@@ -67,7 +67,7 @@ export function doctorRuntimeProjectedPath(directory: string, source: string): s
 }
 
 export function createDoctorRuntimeProjection(root: string, packageRoot: string, suffix: string) {
-  const directory = path.join(root, `o-update-runtime-${suffix}`);
+  const directory = path.join(root, `aurotrone-update-runtime-${suffix}`);
   const projectedRoot = doctorRuntimeProjectedPath(directory, packageRoot);
   fs.mkdirSync(projectedRoot, { recursive: true });
   fs.copyFileSync(path.join(packageRoot, "package.json"), path.join(projectedRoot, "package.json"));

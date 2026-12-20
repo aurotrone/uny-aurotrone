@@ -95,7 +95,7 @@ export function readMessageWorkContext(
   if (entry?.role !== "user") {
     return undefined;
   }
-  const attached = asOptionalRecord(asOptionalRecord(entry["__o"])?.workContext);
+  const attached = asOptionalRecord(asOptionalRecord(entry["__aurotrone"])?.workContext);
   const snapshot = readChatWorkContext(attached?.snapshot);
   return snapshot
     ? { snapshot, ...(typeof attached?.text === "string" ? { text: attached.text } : {}) }
@@ -111,8 +111,8 @@ export function projectChatWorkContextForDisplay(message: unknown): unknown {
   const original = message as Record<string, unknown>;
   const entry: Record<string, unknown> = {
     ...original,
-    __o: {
-      ...asOptionalRecord(original["__o"]),
+    __aurotrone: {
+      ...asOptionalRecord(original["__aurotrone"]),
       workContext: { snapshot: attached.snapshot },
     },
   };

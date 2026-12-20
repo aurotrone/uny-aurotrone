@@ -244,7 +244,7 @@ describe("statusAllCommand report data", () => {
 
   it("renders the system agent's unfiltered readiness and refreshes installed binaries", async () => {
     const workspaceDir = tempDirs.make("status-readiness-beta-");
-    const missingBin = "o-readiness-fixture-bin";
+    const missingBin = "aurotrone-readiness-fixture-bin";
     for (const name of ["ready", "missing"]) {
       await writeSkill({
         dir: path.join(workspaceDir, "skills", name),
@@ -449,6 +449,6 @@ describe("statusAllCommand report data", () => {
     expect(output.indexOf("Diagnosis (read-only)")).toBeLessThan(
       output.indexOf("Gateway connection details:"),
     );
-    expect(output).toContain("Support: https://community.o.ai/");
+    expect(output).toContain("Support: https://community.aurotrone.ai/");
   });
 });

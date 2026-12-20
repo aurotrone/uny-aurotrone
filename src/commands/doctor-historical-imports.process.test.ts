@@ -3,16 +3,16 @@ import path from "node:path";
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
 import { expect, it, onTestFinished } from "vitest";
 import { getCliProcessTestTimeout } from "../cli/cli-process-child.test-helpers.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/o-agent-schema-v24.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
 import {
   preparation,
   original,
   stateV21Schema,
   seedHistoricalPlacements,
-} from "../state/o-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+} from "../state/aurotrone-historical-imports.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import {
   createBuiltRuntime,
@@ -26,13 +26,13 @@ it(
   async () => {
     const port = await acquireTestPortBlock({ offsets: [0] });
     onTestFinished(port.release);
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await state.writeConfig({
         gateway: { mode: "local", port: port.port, controlUi: { enabled: false } },
         agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
         plugins: { enabled: false },
       });
-      const sharedPath = state.statePath("state", "o.sqlite");
+      const sharedPath = state.statePath("state", "aurotrone.sqlite");
       fs.mkdirSync(path.dirname(sharedPath), { recursive: true });
       let originalPlacements: Record<string, SQLOutputValue>[];
       {
@@ -50,7 +50,7 @@ it(
         originalPlacements = seedHistoricalPlacements(db);
         db.exec("COMMIT;");
       }
-      const agentPath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+      const agentPath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
       fs.mkdirSync(path.dirname(agentPath), { recursive: true });
       let originalInputs: Record<string, SQLOutputValue>[];
       let expectedInputs: Record<string, SQLOutputValue>[];

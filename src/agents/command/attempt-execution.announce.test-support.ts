@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { attachToolAllowlistIntersection } from "../tool-policy.js";
 import type { AgentCommandOpts } from "./types.js";
 
@@ -47,7 +47,7 @@ export function createCompletionHandoff(
 export function createSubagentAnnounceConfig(
   { operatorTools, sandboxMode }: SubagentAnnounceDeliveryCase,
   storePath: string,
-): OConfig {
+): AurotroneConfig {
   return {
     session: { store: storePath },
     ...(operatorTools ? { tools: operatorTools } : {}),
@@ -84,7 +84,7 @@ export type SubagentAnnounceDeliveryCase = AnnounceToolOptions & {
   disableMessageTool: boolean;
   inheritedToolAllow?: readonly string[];
   inheritedToolDeny?: readonly string[];
-  operatorTools?: OConfig["tools"];
+  operatorTools?: AurotroneConfig["tools"];
   sandboxMode?: "off" | "non-main" | "all";
   expectedDisableTools: boolean;
   expectedToolsAllow?: readonly string[];

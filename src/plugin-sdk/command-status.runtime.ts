@@ -8,11 +8,11 @@ import { resolveCurrentDirectiveLevels } from "../auto-reply/reply/directive-han
 import { createModelSelectionState } from "../auto-reply/reply/model-selection.js";
 import type { ReplyPayload } from "../auto-reply/types.js";
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "../gateway/session-utils-store-worker.js";
 
 export type ResolveDirectStatusReplyForSessionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   channel: string;
   senderId?: string;

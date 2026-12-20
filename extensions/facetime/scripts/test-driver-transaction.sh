@@ -1,13 +1,13 @@
 #!/bin/sh
 set -eu
 
-root=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/o-driver-transaction-test.XXXXXX")
+root=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/aurotrone-driver-transaction-test.XXXXXX")
 cleanup() {
   /bin/rm -rf "$root"
 }
 trap cleanup EXIT
 
-target="$root/OBridge.driver"
+target="$root/AurotroneBridge.driver"
 stage="$root/stage.driver"
 /bin/mkdir -p "$target" "$stage"
 /usr/bin/touch "$target/previous"
@@ -19,7 +19,7 @@ fi
 test -f "$target/previous"
 
 if /bin/sh -c '
-  /usr/bin/touch "$1/.OBridge.driver.rollback.$$"
+  /usr/bin/touch "$1/.AurotroneBridge.driver.rollback.$$"
   exec /bin/sh "$2" "$3" "$4" /usr/bin/true
 ' sh "$root" "$(dirname "$0")/commit-driver-transaction.sh" "$stage" "$target"; then
   echo "failed backup unexpectedly committed" >&2

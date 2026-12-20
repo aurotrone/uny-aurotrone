@@ -4,7 +4,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import {
   appendTranscriptMessageSync,
@@ -108,7 +108,7 @@ function attempt(
 }
 
 async function transcriptFixture(agentId = "main", sessionKey = "session-key", sessionId = "s1") {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-tts-latest-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-tts-latest-"));
   const storePath = path.join(tempDir, "sessions.json");
   const sessionEntry: SessionEntry = { sessionId, updatedAt: 1 };
   const scope = {
@@ -157,7 +157,7 @@ describe("handleTtsCommands status fallback reporting", () => {
   });
 
   it("replies with repair guidance without overwriting malformed preferences", async () => {
-    const prefsPath = path.join(tempDirs.make("o-tts-command-prefs-"), "tts.json");
+    const prefsPath = path.join(tempDirs.make("aurotrone-tts-command-prefs-"), "tts.json");
     const malformed = '{"tts":{"provider":"custom",';
     fs.writeFileSync(prefsPath, malformed);
     ttsMocks.resolveTtsPrefsPathAsync.mockResolvedValue(prefsPath);
@@ -245,7 +245,7 @@ describe("handleTtsCommands status fallback reporting", () => {
     mockAudio("/tmp/reader.ogg");
     const cfg = {
       agents: { entries: { reader: { tts: { provider: PRIMARY_TTS_PROVIDER } } } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     await reply("/tts audio hello", { cfg, agentId: "reader", ctx: { AccountId: "feishu-main" } });
     const speechCall = ttsMocks.textToSpeech.mock.lastCall?.[0];

@@ -1,5 +1,5 @@
 import { MessageReferenceType, MessageType } from "discord-api-types/v10";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { getChannelMessage, Message, type Client } from "../internal/discord.js";
 import { resolveDiscordMessageStickers } from "./message-forwarded.js";
 import { resolveDiscordMessageText } from "./message-text.js";

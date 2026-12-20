@@ -8,7 +8,7 @@ import {
 import { areRuntimeModelRefsEquivalent } from "../agents/model-runtime-aliases.js";
 import { isSyntheticSourceReplyTurn } from "../agents/reply-completion.js";
 import { normalizeChatType } from "../channels/chat-type.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatRawAssistantErrorForUi } from "../shared/assistant-error-format.js";
 import { isProviderErrorDetailsEnabled } from "../shared/provider-run-failure-presentation.js";
 import type { FallbackNoticeState } from "../status/fallback-notice-state.js";
@@ -18,7 +18,7 @@ import type {
 } from "./reply/agent-runner-execution.types.js";
 
 export function resolveFallbackNoticeAudience(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   { followupRun, sessionCtx }: Pick<ReplyAgentTurnContext, "followupRun" | "sessionCtx">,
 ) {
   const chatType = normalizeChatType(sessionCtx.ChatType);
@@ -125,7 +125,7 @@ export function buildFallbackNotice(params: {
   activeProvider: string;
   activeModel: string;
   attempts: RuntimeFallbackAttempt[];
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   includeErrorDetails?: boolean;
 }): string | null {
   const selected = buildModelCatalogRef(params.selectedProvider, params.selectedModel);
@@ -140,7 +140,7 @@ export function buildFallbackNotice(params: {
 export function buildProviderPolicyRetryNotice(params: {
   provider: string;
   model: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): string {
   const target = buildModelCatalogRef(params.provider, params.model);
   const label = areRuntimeModelRefsEquivalent(target, "openai/gpt-daybreak-blue-latest", {

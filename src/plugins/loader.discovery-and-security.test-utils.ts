@@ -5,7 +5,7 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { warnWhenAllowlistIsOpen } from "./loader-provenance.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   clearPluginLoaderCache,
   EMPTY_PLUGIN_SCHEMA,
@@ -24,7 +24,7 @@ import {
   updatePluginManifest,
   memoryPluginBody,
   writeBundledPlugin,
-  makeODevSourceRoot,
+  makeAurotroneDevSourceRoot,
   writeWorkspacePlugin,
   withStateDir,
   loadRegistryFromSinglePlugin,
@@ -66,7 +66,7 @@ async function loadInstalledGlobalPluginFixture(stateDir: string, pluginId: stri
     },
   });
 
-  return loadOPlugins({
+  return loadAurotronePlugins({
     cache: false,
     config: {
       plugins: {
@@ -82,14 +82,14 @@ async function loadInstalledGlobalPluginFixture(stateDir: string, pluginId: stri
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadOPlugins", () => {
+describe("loadAurotronePlugins", () => {
   it("loads every entry in a multi-entry package pack under its derived id", () => {
     useNoBundledPlugins();
     const stateDir = makePluginLoaderTempDir();
     withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
       writeMultiEntryPluginPack(path.join(stateDir, "extensions", "pack"));
 
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         cache: false,
         config: {
           plugins: {
@@ -179,7 +179,7 @@ describe("loadOPlugins", () => {
               AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
             },
             () =>
-              loadOPlugins({
+              loadAurotronePlugins({
                 cache: false,
                 config: {
                   plugins: {
@@ -190,7 +190,7 @@ describe("loadOPlugins", () => {
               }),
           );
         },
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const a = registry.plugins.find((entry) => entry.id === "memory-a");
           const b = registry.plugins.find((entry) => entry.id === "memory-b");
           expect(b?.status).toBe("loaded");
@@ -221,7 +221,7 @@ describe("loadOPlugins", () => {
           updatePluginManifest({ dir: memoryBDir }, { kind: "memory" });
           process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
 
-          return loadOPlugins({
+          return loadAurotronePlugins({
             cache: false,
             config: {
               plugins: {
@@ -235,7 +235,7 @@ describe("loadOPlugins", () => {
             },
           });
         },
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const a = registry.plugins.find((entry) => entry.id === "memory-a");
           const b = registry.plugins.find((entry) => entry.id === "memory-b");
           expect(a?.status).toBe("disabled");
@@ -257,7 +257,7 @@ describe("loadOPlugins", () => {
               AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
             },
             () =>
-              loadOPlugins({
+              loadAurotronePlugins({
                 cache: false,
                 config: {
                   plugins: {
@@ -268,7 +268,7 @@ describe("loadOPlugins", () => {
               }),
           );
         },
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const entry = registry.plugins.find((item) => item.id === "memory-off");
           expect(entry?.status).toBe("disabled");
         },
@@ -283,7 +283,7 @@ describe("loadOPlugins", () => {
     const runtimePluginBody = (id: string, includeRecall: boolean, direct: boolean) => `
       const trace = (line) => require("node:fs").appendFileSync(${JSON.stringify(tracePath)}, line + "\\n");
       const id = ${JSON.stringify(id)};
-      ${direct ? 'const { registerMemoryCapability } = require("o/plugin-sdk/memory-host-core");' : ""}
+      ${direct ? 'const { registerMemoryCapability } = require("aurotrone/plugin-sdk/memory-host-core");' : ""}
       module.exports = {
         id,
         kind: "memory",
@@ -342,7 +342,7 @@ describe("loadOPlugins", () => {
         },
       },
     };
-    const registry = loadOPlugins({ cache: false, config });
+    const registry = loadAurotronePlugins({ cache: false, config });
     const resolved = resolveMemoryCapabilityRegistration(registry.memoryCapabilities);
     const acquired = await getActiveMemorySearchManagerCore({
       cfg: config,
@@ -377,7 +377,7 @@ describe("loadOPlugins", () => {
 
           const override = writeSimplePlugin("shadow");
 
-          return loadOPlugins({
+          return loadAurotronePlugins({
             cache: false,
             config: {
               plugins: {
@@ -417,7 +417,7 @@ describe("loadOPlugins", () => {
               filename: "index.cjs",
             });
 
-            return loadOPlugins({
+            return loadAurotronePlugins({
               cache: false,
               config: {
                 plugins: {
@@ -458,7 +458,7 @@ describe("loadOPlugins", () => {
         label: "dev source bundled beats installed global duplicate",
         pluginId: "demo-dev-source-duplicate",
         loadRegistry: () => {
-          const devSourceRoot = makeODevSourceRoot();
+          const devSourceRoot = makeAurotroneDevSourceRoot();
           const bundledPluginsDir = path.join(devSourceRoot, "extensions");
           writeBundledPlugin({
             id: "demo-dev-source-duplicate",
@@ -486,7 +486,7 @@ describe("loadOPlugins", () => {
             body: memoryPluginBody("memory-lancedb"),
           });
           return withStateDir((stateDir) => {
-            const globalDir = path.join(stateDir, "node_modules", "@o", "memory-lancedb");
+            const globalDir = path.join(stateDir, "node_modules", "@aurotrone", "memory-lancedb");
             mkdirSafe(globalDir);
             const globalPlugin = writePlugin({
               id: "memory-lancedb",
@@ -523,7 +523,7 @@ describe("loadOPlugins", () => {
               "utf-8",
             );
 
-            return loadOPlugins({
+            return loadAurotronePlugins({
               cache: false,
               config: {
                 plugins: {
@@ -579,7 +579,7 @@ describe("loadOPlugins", () => {
         expectedWarnings: 0,
         loadRegistry: (warnings: string[]) => {
           const plugin = writeSimplePlugin("warn-open-allow-config");
-          return loadOPlugins({
+          return loadAurotronePlugins({
             cache: false,
             logger: createWarningLogger(warnings),
             config: {
@@ -600,7 +600,7 @@ describe("loadOPlugins", () => {
             id: "warn-open-allow-workspace",
           });
           return (warnings: string[]) =>
-            loadOPlugins({
+            loadAurotronePlugins({
               cache: false,
               workspaceDir,
               logger: createWarningLogger(warnings),
@@ -637,7 +637,7 @@ describe("loadOPlugins", () => {
       id: "warn-explicitly-enabled-plugin",
     });
     const warnings: string[] = [];
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -659,7 +659,7 @@ describe("loadOPlugins", () => {
       id: "warn-mismatch-allow-plugin",
     });
     const warnings: string[] = [];
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -688,7 +688,7 @@ describe("loadOPlugins", () => {
       id: "warn-partial-allow-plugin",
     });
     const warnings: string[] = [];
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -720,7 +720,7 @@ describe("loadOPlugins", () => {
       id: "warn-noise-workspace-plugin",
     });
     const warnings: string[] = [];
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       workspaceDir,
       logger: createWarningLogger(warnings),
@@ -757,7 +757,7 @@ describe("loadOPlugins", () => {
       const config = {
         plugins: { entries: { "bundled-helper": { enabled: true } } },
       };
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config,
@@ -778,7 +778,7 @@ describe("loadOPlugins", () => {
       expect(openAllowWarning).toContain("aurotrone plugins inspect warn-open-allow-remediation");
 
       warnings.length = 0;
-      const explicitlyEnabledRegistry = loadOPlugins({
+      const explicitlyEnabledRegistry = loadAurotronePlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config: {
@@ -822,7 +822,7 @@ describe("loadOPlugins", () => {
       });
 
       const warnings: string[] = [];
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config: {
@@ -906,7 +906,7 @@ describe("loadOPlugins", () => {
             id: "workspace-helper",
           });
 
-          return loadOPlugins({
+          return loadAurotronePlugins({
             cache: false,
             workspaceDir,
             config: {
@@ -916,7 +916,7 @@ describe("loadOPlugins", () => {
             },
           });
         },
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expectPluginOriginAndStatus({
             registry,
             pluginId: "workspace-helper",
@@ -935,7 +935,7 @@ describe("loadOPlugins", () => {
             id: "workspace-helper",
           });
 
-          return loadOPlugins({
+          return loadAurotronePlugins({
             cache: false,
             workspaceDir,
             config: {
@@ -946,7 +946,7 @@ describe("loadOPlugins", () => {
             },
           });
         },
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expectPluginOriginAndStatus({
             registry,
             pluginId: "workspace-helper",
@@ -970,7 +970,7 @@ describe("loadOPlugins", () => {
             id: "shadowed",
           });
 
-          return loadOPlugins({
+          return loadAurotronePlugins({
             cache: false,
             workspaceDir,
             config: {
@@ -1004,13 +1004,13 @@ describe("loadOPlugins", () => {
       id: "profile-aware",
       body: simplePluginBody("profile-aware"),
     });
-    writeFixtureJson(plugin.dir, "o.plugin.json", {
+    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
       id: "profile-aware",
       enabledByDefault: true,
       configSchema: EMPTY_PLUGIN_SCHEMA,
     });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: bundledDir,
       config: {
@@ -1038,7 +1038,7 @@ describe("loadOPlugins", () => {
       filename: "unscoped.cjs",
     });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -1070,7 +1070,7 @@ describe("loadOPlugins", () => {
             });
 
             const warnings: string[] = [];
-            const registry = loadOPlugins({
+            const registry = loadAurotronePlugins({
               cache: false,
               logger: createWarningLogger(warnings),
               config: {
@@ -1099,7 +1099,7 @@ describe("loadOPlugins", () => {
             });
 
             const warnings: string[] = [];
-            const registry = loadOPlugins({
+            const registry = loadAurotronePlugins({
               cache: false,
               logger: createWarningLogger(warnings),
               config: {
@@ -1118,7 +1118,7 @@ describe("loadOPlugins", () => {
         loadRegistry: () => {
           const { plugin, env } = createEnvResolvedPluginFixture("tracked-load-path");
           const warnings: string[] = [];
-          const registry = loadOPlugins({
+          const registry = loadAurotronePlugins({
             cache: false,
             logger: createWarningLogger(warnings),
             env,
@@ -1144,7 +1144,7 @@ describe("loadOPlugins", () => {
         loadRegistry: () => {
           const { plugin, env } = createEnvResolvedPluginFixture("tracked-install-path");
           const warnings: string[] = [];
-          const registry = loadOPlugins({
+          const registry = loadAurotronePlugins({
             cache: false,
             logger: createWarningLogger(warnings),
             env,
@@ -1223,7 +1223,7 @@ describe("loadOPlugins", () => {
       setRuntimeConfigSnapshot(runtimeConfig, sourceConfig);
 
       const warnings: string[] = [];
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         cache: false,
         logger: createWarningLogger(warnings),
         config: runtimeConfig,
@@ -1301,7 +1301,7 @@ describe("loadOPlugins", () => {
     }
 
     process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: bundledDir,
       config: {
@@ -1363,7 +1363,7 @@ describe("loadOPlugins", () => {
       });
 
       const warnings: string[] = [];
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         activate: false,
         cache: false,
         logger: createWarningLogger(warnings),
@@ -1408,7 +1408,7 @@ describe("loadOPlugins", () => {
       "utf-8",
     );
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir: plugin.dir,
       config: {

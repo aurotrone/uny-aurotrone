@@ -1,9 +1,9 @@
 import http from "node:http";
-import { createStartAccountContext } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { defaultRuntime } from "o/plugin-sdk/runtime";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { generateIdentity, seal, signReceipt } from "../protocol/index.js";
@@ -32,7 +32,7 @@ import type { InboxEntry } from "./types.js";
 
 const dispatchInbound = vi.hoisted(() => vi.fn(async (_params: unknown) => {}));
 // mock-isolation: A released dispatcher ignores host hooks; Reef must guard its own handoff.
-vi.mock("o/plugin-sdk/channel-inbound", () => ({
+vi.mock("aurotrone/plugin-sdk/channel-inbound", () => ({
   dispatchInboundDirectDm: dispatchInbound,
   recordChannelBotPairLoopAndCheckSuppression: () => ({ suppressed: false }),
 }));

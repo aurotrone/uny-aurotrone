@@ -339,7 +339,7 @@ it("filters dashboard cards, sorts them by title, and groups them by last update
   const { container } = await mountDashboard(undefined, data);
   flush();
 
-  const element = container.querySelector<HTMLElement>("o-dashboards-page")!;
+  const element = container.querySelector<HTMLElement>("aurotrone-dashboards-page")!;
   expect(cardTitles(element)).toEqual(["Zulu monitor", "Alpha signals"]);
   expect(element.querySelector(".dashboard-preview")?.hasAttribute("inert")).toBe(true);
 

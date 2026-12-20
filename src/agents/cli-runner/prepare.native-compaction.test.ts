@@ -11,7 +11,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { CliHistoryBoundary } from "../../config/sessions/cli-history-boundary.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { McpLoopbackRequestContext } from "../../gateway/mcp-grant-store.js";
 import {
   resolveMcpLoopbackPolicyTools,
@@ -135,7 +135,7 @@ beforeEach(() => {
     revokeMintedMcpLoopbackClientGrant: () => true,
     resolveMcpLoopbackPolicyTools,
     resolveMcpLoopbackScopedTools,
-    resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     getCliLiveSessionGeneration: () => undefined,
     loadManifestModelCatalog: () => [],
   });
@@ -152,7 +152,7 @@ afterEach(async () => {
 });
 
 async function run(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: Parameters<typeof fixture.prepare>[0],
   onPromptPrepared?: () => void,
 ) {
@@ -175,7 +175,7 @@ async function run(
 }
 
 it("reuses the selected reply's prompt and context window only on its model", async () => {
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   setRuntimeConfigSnapshot(config);
   await run(config, {
     model: "opus",
@@ -244,7 +244,7 @@ it("restores saved screenshots in fresh and retried plugin forks", async ({ onTe
   const append = (text: string, id: string) => {
     const message = {
       ...makeUserMessage(text, 1),
-      __o: {
+      __aurotrone: {
         media: [{ kind: "image", url: `media://inbound/${id}` }],
         mediaImageLayout: { slots: [{ kind: "inline", factIndex: 0 }] },
       },
@@ -268,7 +268,7 @@ it("restores saved screenshots in fresh and retried plugin forks", async ({ onTe
     const context = await fixture.prepare({
       provider: "claude-cli",
       model: "opus",
-      cliToolAvailability: { native: [], Aurotrone: [] },
+      cliToolAvailability: { native: [], openAuro: [] },
       sessionManager: manager,
       cliForkHistorySource: { sessionId, cliHistoryBoundary },
       ...overrides,
@@ -280,7 +280,7 @@ it("restores saved screenshots in fresh and retried plugin forks", async ({ onTe
   expect(selected.forkImages).toEqual([
     { type: "image", data: png.toString("base64"), mimeType: "image/png" },
   ]);
-  expect(selected.AurotroneHistoryPrompt).toMatch(
+  expect(selected.openAuroHistoryPrompt).toMatch(
     /User: Earlier text only\.[\s\S]*User: \[Image attachment\]/u,
   );
   await expect(
@@ -364,8 +364,8 @@ it("restores saved screenshots in fresh and retried plugin forks", async ({ onTe
 it("compacts on a paired node through stdin without replaying a local prefix", async ({
   onTestFinished,
 }) => {
-  const config: OConfig = {
-    agents: { defaults: { modelProfile: "o/gpt-5" } },
+  const config: AurotroneConfig = {
+    agents: { defaults: { modelProfile: "aurotrone/gpt-5" } },
     plugins: { enabled: false },
   };
   setRuntimeConfigSnapshot(config);
@@ -421,7 +421,7 @@ it("compacts on a paired node through stdin without replaying a local prefix", a
 });
 
 async function runCompaction(
-  config: OConfig,
+  config: AurotroneConfig,
   sessionId = nativeSessionId,
   onPromptPrepared?: () => void,
 ) {
@@ -456,7 +456,7 @@ async function runCompaction(
 }
 
 it("compacts with the last delivered prefix after a failed profile change", async () => {
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   setRuntimeConfigSnapshot(config);
   await run(config, { prompt: "first", extraSystemPrompt: "ACCEPTED-GUIDANCE" });
   onExecute.mockRejectedValueOnce(new Error("Test launch failed"));
@@ -469,7 +469,7 @@ it("compacts with the last delivered prefix after a failed profile change", asyn
 });
 
 it("keeps the delivered prefix if the stream fails after assistant output", async () => {
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   setRuntimeConfigSnapshot(config);
   await run(config, { prompt: "first", extraSystemPrompt: "EARLIER-GUIDANCE" });
   afterAssistant.mockImplementationOnce(() => {
@@ -483,7 +483,7 @@ it("keeps the delivered prefix if the stream fails after assistant output", asyn
 });
 
 it("reads the accepted prefix when a queued compaction reaches the session", async () => {
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   setRuntimeConfigSnapshot(config);
   await run(config, { prompt: "first", extraSystemPrompt: "EARLIER-GUIDANCE" });
   const ready = Promise.withResolvers<void>();
@@ -498,7 +498,7 @@ it("reads the accepted prefix when a queued compaction reaches the session", asy
 });
 
 it("keeps the parent prefix when a fork never reports a successor", async () => {
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   setRuntimeConfigSnapshot(config);
   await run(config, { prompt: "parent", extraSystemPrompt: "PARENT-GUIDANCE" });
   forkSessionId.mockReturnValueOnce(nativeSessionId);
@@ -517,7 +517,7 @@ it("keeps the parent prefix when a fork never reports a successor", async () => 
 });
 
 it("keeps a fork's prefix separate from the resumed parent", async () => {
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   setRuntimeConfigSnapshot(config);
   await run(config, { prompt: "parent", extraSystemPrompt: "PARENT-GUIDANCE" });
   const persist = vi.fn(async () => undefined);
@@ -542,8 +542,8 @@ it.each([
   async (_name, workspaceOnly) => {
     const { dir, sessionTarget } = fixture.session;
     const managedNativeTools = { default: ["Agent"] };
-    const config: OConfig = {
-      agents: { defaults: { workspace: dir, modelProfile: "o/gpt-5" } },
+    const config: AurotroneConfig = {
+      agents: { defaults: { workspace: dir, modelProfile: "aurotrone/gpt-5" } },
       session: { store: sessionTarget.storePath },
       plugins: workspaceOnly
         ? { enabled: false, entries: { anthropic: { config: { managedNativeTools } } } }

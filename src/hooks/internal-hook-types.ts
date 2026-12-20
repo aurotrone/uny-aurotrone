@@ -2,7 +2,7 @@ import type { SessionsPatchParams } from "../../packages/gateway-protocol/src/sc
 import type { WorkspaceBootstrapFile } from "../agents/workspace.js";
 import type { CliDeps } from "../cli/outbound-send-deps.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MessageHookMediaFact } from "./message-hook-media.js";
 
 export type InternalHookEventType = "command" | "session" | "agent" | "gateway" | "message";
@@ -54,7 +54,7 @@ export type InternalHookHandler = (event: InternalHookEvent) => Promise<void> | 
 export type AgentBootstrapHookContext = {
   workspaceDir: string;
   bootstrapFiles: WorkspaceBootstrapFile[];
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -67,7 +67,7 @@ export type AgentBootstrapHookEvent = InternalHookEvent & {
 };
 
 type GatewayStartupHookContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   deps?: CliDeps;
   workspaceDir?: string;
 };
@@ -141,7 +141,7 @@ export type MessagePreprocessedHookContext = MessageEnrichedBodyHookContext & {
 export type SessionPatchHookContext = {
   sessionEntry: SessionEntry;
   patch: SessionsPatchParams;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 };
 
 export type SessionPatchHookEvent = InternalHookEvent & {

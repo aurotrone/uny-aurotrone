@@ -1,29 +1,29 @@
 import {
   isChannelExecApprovalClientEnabledFromConfig,
   matchesApprovalRequestFilters,
-} from "o/plugin-sdk/approval-client-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+} from "aurotrone/plugin-sdk/approval-client-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   createNativeApprovalChannelRouteGatesAsync,
   doesApprovalRequestSelectChannelAccountAsync,
   resolveApprovalKind,
   resolveApprovalRequestSessionConversation,
-} from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
-import type { ChannelApprovalCapability } from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
 import {
   channelRouteTargetsMatchExact,
   stringifyRouteThreadId,
-} from "o/plugin-sdk/channel-route";
-import { normalizeMessageChannel } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/channel-route";
+import { normalizeMessageChannel } from "aurotrone/plugin-sdk/routing";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isSlackPluginAccountConfigured } from "./account-configured.js";
 import {
   listSlackAccountIds,

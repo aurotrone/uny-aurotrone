@@ -249,10 +249,10 @@ export async function createSnapshotRecord(
       if (value === projected.messages) {
         return projected.messages.map((message) => {
           const record = asOptionalRecord(message);
-          if (!record || !Object.hasOwn(record, "oResponsesInputReplay")) {
+          if (!record || !Object.hasOwn(record, "aurotroneResponsesInputReplay")) {
             return message;
           }
-          const { oResponsesInputReplay: _replay, ...display } = record;
+          const { aurotroneResponsesInputReplay: _replay, ...display } = record;
           return display;
         });
       }

@@ -5,7 +5,7 @@ import { prepareConfigWriteTopology } from "../config/io.write-topology.js";
 import { applyMergePatch, createMergePatch } from "../config/merge-patch.js";
 import { collectBaseArrayPaths, formatConfigPatchPath } from "../config/patch-replace-paths.js";
 import { resolveConfigPath } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resolveIdentityPathViaExistingAncestorSync as identity } from "../infra/path-existence.js";
 import { isPlainObject } from "../infra/plain-object.js";
@@ -73,24 +73,24 @@ function collectReplacePaths(patch: unknown, bases: unknown[], parentPath?: stri
   });
 }
 
-function createOwnerMergePatch(previous: OConfig, next: OConfig, gateway?: unknown) {
+function createOwnerMergePatch(previous: AurotroneConfig, next: AurotroneConfig, gateway?: unknown) {
   const patch = createMergePatch(previous, next);
   const replacePaths = collectReplacePaths(patch, [previous, gateway]);
-  const apply = (base: OConfig): OConfig => {
+  const apply = (base: AurotroneConfig): AurotroneConfig => {
     const merged = applyMergePatch(base, patch, {
       mergeObjectArraysById: true,
       replaceArrayPaths: new Set(replacePaths),
     });
     // SAFETY: a patch between validated configs over a validated config models the Gateway's merge; the Gateway validates the real result.
-    return merged as OConfig;
+    return merged as AurotroneConfig;
   };
   return { patch, replacePaths, apply };
 }
 
 export async function prepareConfigOwnerChange(
   params: ReadConfigFileSnapshotWithPluginMetadataResult & {
-    previous: OConfig;
-    next: OConfig;
+    previous: AurotroneConfig;
+    next: AurotroneConfig;
     explicitSetPaths: readonly (readonly string[])[];
     unsetPaths: readonly (readonly string[])[];
     env: NodeJS.ProcessEnv;
@@ -129,7 +129,7 @@ export async function prepareConfigOwnerChange(
 }
 
 function buildConfigOwnerPatch(
-  change: { previous: OConfig; next: OConfig },
+  change: { previous: AurotroneConfig; next: AurotroneConfig },
   owner: { hash?: unknown; config?: unknown },
   replaceObjectPaths: string[][],
 ) {
@@ -177,7 +177,7 @@ export async function bindConfigOwner(requestOwner: OwnerRequest, env: NodeJS.Pr
     await readConfigSnapshotForEngineSelection();
   }
   return async (
-    change: { previous: OConfig; next: OConfig },
+    change: { previous: AurotroneConfig; next: AurotroneConfig },
     replaceObjectPaths: string[][] = [],
   ) => {
     const patch = buildConfigOwnerPatch(change, current, replaceObjectPaths);

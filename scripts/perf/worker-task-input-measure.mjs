@@ -45,7 +45,7 @@ export function prepareWorkerTaskInput(...args: Parameters<typeof prepareWorkerT
         name: "task-input-owner",
         setup(builder) {
           builder.onResolve(
-            { filter: /^@o\/normalization-core\// },
+            { filter: /^@aurotrone\/normalization-core\// },
             ({ path: specifier }) => ({
               path: path.resolve(
                 "packages/normalization-core/src",

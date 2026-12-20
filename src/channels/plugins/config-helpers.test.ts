@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   clearAccountEntryFields,
   clearAccountFieldsFromConfigSection,
@@ -64,7 +64,7 @@ describe("public account config writers", () => {
 
 const sibling = { token: "keep" };
 const clearArgs = { sectionKey: "sample", accountId: "default", fields: ["token", "secret"] };
-function config(sample: object): OConfig {
+function config(sample: object): AurotroneConfig {
   return { channels: { sample } };
 }
 

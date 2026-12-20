@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readPluginDoctorContracts } from "../../plugins/doctor-contract-registry.js";
 import type { AgentMessage } from "../runtime/index.js";
 import { getHistoryLimitFromSessionKey, limitHistoryTurns } from "./history.js";
@@ -14,7 +14,7 @@ function transcript(turns: number): AgentMessage[] {
   }));
 }
 
-function retained(cfg: OConfig, key: string, messages: AgentMessage[], accountId?: string) {
+function retained(cfg: AurotroneConfig, key: string, messages: AgentMessage[], accountId?: string) {
   return limitHistoryTurns(messages, getHistoryLimitFromSessionKey(key, cfg, { accountId }));
 }
 
@@ -28,7 +28,7 @@ describe("Doctor preserves independent session transcript limits", () => {
           accounts: { work: { includeGroupHistoryContext: "recent" } },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const messages = transcript(76);
     const key = "agent:main:telegram:group:-100";
     const before = retained(cfg, key, messages, "work");

@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolveChannelConfigWrites } from "o/plugin-sdk/channel-config-writes";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { normalizeAccountId, resolveAgentRoute } from "o/plugin-sdk/routing";
-import type { OConfig, PluginRuntime } from "../runtime-api.js";
+import { resolveChannelConfigWrites } from "aurotrone/plugin-sdk/channel-config-writes";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { normalizeAccountId, resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
 import { resolveFeishuAccount } from "./accounts.js";
 import type { DynamicAgentCreationConfig } from "./types.js";
 
@@ -13,13 +13,13 @@ type DynamicAgentMutationResult = {
 };
 
 class DynamicAgentMutationSkipped extends Error {
-  constructor(readonly cfg: OConfig) {
+  constructor(readonly cfg: AurotroneConfig) {
     super("dynamic agent mutation skipped");
   }
 }
 
 function hasDefaultDirectRoute(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   senderOpenId: string,
 ): boolean {
@@ -34,14 +34,14 @@ function hasDefaultDirectRoute(
 }
 
 function resolveDynamicAgentConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
 ): DynamicAgentCreationConfig | undefined {
   return resolveFeishuAccount({ cfg, accountId }).config.dynamicAgentCreation;
 }
 
 function isAtDynamicAgentLimit(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   dynamicCfg: DynamicAgentCreationConfig,
 ): boolean {
   if (dynamicCfg.maxAgents === undefined) {
@@ -62,11 +62,11 @@ function resolveDynamicAgentId(accountId: string, senderOpenId: string): string 
 }
 
 export async function maybeCreateDynamicAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: PluginRuntime;
   accountId: string;
   senderOpenId: string;
-  canCreateForConfig: (cfg: OConfig) => Promise<boolean>;
+  canCreateForConfig: (cfg: AurotroneConfig) => Promise<boolean>;
   log: (msg: string) => void;
 }) {
   const { cfg, runtime, senderOpenId, canCreateForConfig, log } = params;
@@ -76,7 +76,7 @@ export async function maybeCreateDynamicAgent(params: {
     return { created: false, updatedCfg: cfg };
   }
 
-  const currentCfg = runtime.config.current() as OConfig;
+  const currentCfg = runtime.config.current() as AurotroneConfig;
   if (!hasDefaultDirectRoute(currentCfg, accountId, senderOpenId)) {
     return { created: false, updatedCfg: currentCfg };
   }
@@ -101,7 +101,7 @@ export async function maybeCreateDynamicAgent(params: {
     return { created: false, updatedCfg: currentCfg };
   }
 
-  let skippedCfg: OConfig | undefined;
+  let skippedCfg: AurotroneConfig | undefined;
   const committed = await runtime.config
     .mutateConfigFile<DynamicAgentMutationResult>({
       base: "runtime",
@@ -180,7 +180,7 @@ export async function maybeCreateDynamicAgent(params: {
 
   return {
     created: committed.result?.created ?? false,
-    updatedCfg: runtime.config.current() as OConfig,
+    updatedCfg: runtime.config.current() as AurotroneConfig,
   };
 }
 

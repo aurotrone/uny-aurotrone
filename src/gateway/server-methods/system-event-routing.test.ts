@@ -13,7 +13,7 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { acquireSessionActorStorage } from "../../config/sessions/session-actor-storage-acquisition.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   enqueueSystemEventWithReceipt,
   peekSystemEventEntries,
@@ -23,11 +23,11 @@ import {
 } from "../../infra/system-events.js";
 import { listSystemPresence } from "../../infra/system-presence.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { gatewayRequest } from "../request-frame.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
@@ -45,8 +45,8 @@ vi.mock("../../auto-reply/reply/session-event-handoff.js", () => ({
 import { systemHandlers } from "./system.js";
 
 const systemEvent = expectDefined(systemHandlers["system-event"], "system-event handler");
-let state: OTestState;
-let mainConfig: OConfig;
+let state: AurotroneTestState;
+let mainConfig: AurotroneConfig;
 
 function createRequest(params: Record<string, unknown>, cfg = mainConfig) {
   const respond = vi.fn();
@@ -61,7 +61,7 @@ function createRequest(params: Record<string, unknown>, cfg = mainConfig) {
 }
 
 beforeAll(async () => {
-  state = await createOTestState({ label: "system-event-routing", layout: "state-only" });
+  state = await createAurotroneTestState({ label: "system-event-routing", layout: "state-only" });
   mainConfig = { agents: { entries: { main: {} } } };
   setRuntimeConfigSnapshot(mainConfig);
   await replaceSessionEntry(
@@ -160,7 +160,7 @@ describe("system-event routing", () => {
         agentId: "main",
         sessionKey,
         env,
-        storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+        storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
       },
       { authority, lifetime: { assertCurrent() {}, assertReadable() {} }, create: true },
     );
@@ -365,18 +365,18 @@ describe("system-event routing", () => {
   });
 
   it.each([
-    { kind: "macOS beacon", clientId: "o-macos", text: "Node: Operator Mac", own: true },
+    { kind: "macOS beacon", clientId: "aurotrone-macos", text: "Node: Operator Mac", own: true },
     {
       kind: "explicit device",
-      clientId: "o-macos",
+      clientId: "aurotrone-macos",
       text: "Node: Other Mac",
       explicit: true,
     },
-    { kind: "ordinary event", clientId: "o-macos", text: "Update complete" },
+    { kind: "ordinary event", clientId: "aurotrone-macos", text: "Update complete" },
     { kind: "other client", clientId: "cli", text: "Node: Other Mac" },
     {
       kind: "device-less client",
-      clientId: "o-macos",
+      clientId: "aurotrone-macos",
       text: "Node: Operator Mac",
       noDevice: true,
     },

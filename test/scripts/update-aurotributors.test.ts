@@ -5,11 +5,11 @@ import { afterEach, expect, it, vi } from "vitest";
 const originalCwd = process.cwd();
 const contributorsArgs = [
   "api",
-  "repos/o/o/contributors?per_page=100&anon=1",
+  "repos/aurotrone/aurotrone/contributors?per_page=100&anon=1",
   "--paginate",
 ];
 const mergedAuthorsArgs =
-  "pr list -R o/o --state merged --limit 5000 --json author --jq .[].author.login".split(
+  "pr list -R aurotrone/aurotrone --state merged --limit 5000 --json author --jq .[].author.login".split(
     " ",
   );
 const avatar = (alt: string) =>

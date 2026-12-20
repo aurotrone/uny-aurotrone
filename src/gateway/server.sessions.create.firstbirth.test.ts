@@ -12,9 +12,9 @@ import { resolveStateDir } from "../config/state-dir.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { hasSqliteDatabaseSchemaAdmissionForPath } from "../infra/sqlite-database-admission.js";
 import type { SqliteWorkerOperations } from "../infra/sqlite-worker-store.js";
-import { openOAgentSqliteWorkerStoreV2 } from "../state/o-agent-worker-store.js";
-import { agentWorkerStoreFixtureEntrypoint } from "../state/o-agent-worker-store.runtime.test-support.js";
-import type { AgentWorkerFixtureOperations } from "../state/o-agent-worker-store.test-support.js";
+import { openAurotroneAgentSqliteWorkerStoreV2 } from "../state/aurotrone-agent-worker-store.js";
+import { agentWorkerStoreFixtureEntrypoint } from "../state/aurotrone-agent-worker-store.runtime.test-support.js";
+import type { AgentWorkerFixtureOperations } from "../state/aurotrone-agent-worker-store.test-support.js";
 import { setupSessionCreateTestHarness } from "./server.sessions.create.test-support.js";
 import { loadGatewayTestConfig } from "./test-helpers.config-runtime.js";
 import { onceMessage, type rpcReq, testState } from "./test-helpers.js";
@@ -68,7 +68,7 @@ test.for(["new database", "interrupted empty database"])(
     const storeAt = (id: string) => path.join(stateDir, "agents", id, "sessions", "sessions.json");
     const storePath = storeAt(agentId);
     const databaseAt = (root: string) =>
-      path.join(root, "agents", agentId, "agent", "o-agent.sqlite");
+      path.join(root, "agents", agentId, "agent", "aurotrone-agent.sqlite");
     const configuredDatabasePath = databaseAt(stateDir);
     const databasePath = databaseAt(await fs.realpath(stateDir));
     const { ws } = await openClient();
@@ -83,7 +83,7 @@ test.for(["new database", "interrupted empty database"])(
     const gate = worker.gate!;
     gate.arm(databasePath);
     worker.databasePath = databasePath;
-    const nativeWorker = await openOAgentSqliteWorkerStoreV2<AgentWorkerFixtureOperations>(
+    const nativeWorker = await openAurotroneAgentSqliteWorkerStoreV2<AgentWorkerFixtureOperations>(
       { agentId, path: databasePath },
       { version: 2, assertCurrent() {} },
       { moduleUrl: resolveRuntimeWorkerUrl(agentWorkerStoreFixtureEntrypoint), input: undefined },

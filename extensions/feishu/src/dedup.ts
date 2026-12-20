@@ -1,4 +1,4 @@
-import type { ChannelReplayClaimHandle } from "o/plugin-sdk/persistent-dedupe";
+import type { ChannelReplayClaimHandle } from "aurotrone/plugin-sdk/persistent-dedupe";
 import { feishuDedupeState } from "./dedup-state.js";
 
 type FeishuDedupeLog = (...args: unknown[]) => void;

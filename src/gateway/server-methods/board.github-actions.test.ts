@@ -21,15 +21,15 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import * as processExec from "../../process/exec.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import * as lazyPromise from "../../shared/lazy-promise.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { toRequestUrl } from "../../test-utils/provider-usage-fetch.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { gitHubPublicApi } from "../github-public-api.js";
@@ -96,10 +96,10 @@ function observeSharedReadAdmission() {
 }
 
 describe("board authenticated GitHub Actions", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let boardStore: ReturnType<typeof createTestBoardStore>;
   let caseNumber = 0;
-  let config: OConfig;
+  let config: AurotroneConfig;
   let actions: () => Response | Promise<Response>;
   let http: Mock<typeof fetch>;
   const account = vi.fn(async () => accountResponse());
@@ -116,7 +116,7 @@ describe("board authenticated GitHub Actions", () => {
   });
 
   beforeAll(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       prefix: "board-github-",
       env: { GH_TOKEN: undefined, GITHUB_TOKEN: undefined },
     });
@@ -173,11 +173,11 @@ describe("board authenticated GitHub Actions", () => {
       trackExecution: (execute) => work.track(execute),
     });
   }
-  function publishConfig(next: OConfig) {
+  function publishConfig(next: AurotroneConfig) {
     config = next;
     setRuntimeConfigSnapshot(config);
   }
-  function publishAgents(entries: NonNullable<OConfig["agents"]>["entries"]) {
+  function publishAgents(entries: NonNullable<AurotroneConfig["agents"]>["entries"]) {
     publishConfig({ ...config, agents: { ...config.agents, entries } });
   }
   afterEach(async () => {

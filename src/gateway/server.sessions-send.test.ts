@@ -10,7 +10,7 @@ import {
   patchSessionEntryCore,
   persistSessionTranscriptTurn,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { getGatewayContextResolver } from "../plugins/runtime/gateway-context-binding.js";
@@ -36,7 +36,7 @@ import {
 import { releaseGatewaySessionStoreFixture } from "./test/server-sessions-resources.test-helpers.js";
 import * as toolInvocation from "./tools-invoke-shared.js";
 
-const { createOTools } = await import("../agents/o-tools.js");
+const { createAurotroneTools } = await import("../agents/aurotrone-tools.js");
 
 installGatewayTestHooks({ scope: "suite" });
 
@@ -56,9 +56,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 const SESSION_SEND_E2E_TIMEOUT_MS = 10_000;
 const SESSION_SEND_DM_ROUTING_E2E_TIMEOUT_MS = 30_000;
-const allSessions: OConfig = { tools: { sessions: { visibility: "all" } } };
+const allSessions: AurotroneConfig = { tools: { sessions: { visibility: "all" } } };
 
-function withSessionStore(config: OConfig): OConfig {
+function withSessionStore(config: AurotroneConfig): AurotroneConfig {
   return { ...config, session: { ...config.session, store: testState.sessionStorePath } };
 }
 
@@ -70,10 +70,10 @@ function loadSession(sessionKey: string) {
   return loadSessionEntry({ sessionKey, storePath: testState.sessionStorePath });
 }
 
-function getSessionsSendTool(options?: Parameters<typeof createOTools>[0]) {
+function getSessionsSendTool(options?: Parameters<typeof createAurotroneTools>[0]) {
   const config = options?.config;
   return expectDefined(
-    createOTools(config ? { ...options, config: withSessionStore(config) } : options).find(
+    createAurotroneTools(config ? { ...options, config: withSessionStore(config) } : options).find(
       (candidate) => candidate.name === "sessions_send",
     ),
     "missing sessions_send tool",
@@ -97,7 +97,7 @@ function send(
   return getSessionsSendTool(options).execute("send-proof", { ...target, message, timeoutSeconds });
 }
 
-async function writeConfig(config: OConfig) {
+async function writeConfig(config: AurotroneConfig) {
   const configPath = process.env.AUROTRONE_CONFIG_PATH;
   if (!configPath) {
     throw new Error("AUROTRONE_CONFIG_PATH missing in gateway test environment");
@@ -179,7 +179,7 @@ beforeAll(async () => {
   const pending = await requestDevicePairing({
     deviceId: identity.deviceId,
     publicKey: publicKeyRawBase64UrlFromPem(identity.publicKeyPem),
-    clientId: "o-cli",
+    clientId: "aurotrone-cli",
     clientMode: "cli",
     role: "operator",
     scopes: ["operator.admin", "operator.read", "operator.write", "operator.approvals"],
@@ -208,7 +208,7 @@ beforeEach(async () => {
   process.env.AUROTRONE_GATEWAY_PORT = String(gatewayPort);
   process.env.AUROTRONE_GATEWAY_TOKEN = gatewayToken;
   testState.sessionStorePath = path.join(
-    tempDirs.make("o-sessions-send-case-"),
+    tempDirs.make("aurotrone-sessions-send-case-"),
     "sessions.json",
   );
   await writeSessionStore({ entries: {} });
@@ -291,7 +291,7 @@ it(
   { timeout: SESSION_SEND_DM_ROUTING_E2E_TIMEOUT_MS },
   async () => {
     await runDirectSessionReplyScenario({
-      dir: tempDirs.make("o-direct-reply-"),
+      dir: tempDirs.make("aurotrone-direct-reply-"),
       resolveGatewayContext,
       sessionKey: "agent:main:feishu:work:dm:ou_reply_recipient",
       expectedAccountId: "work",
@@ -319,7 +319,7 @@ it(
   },
 );
 const sendDenied = "tools.agentToAgent.send";
-it.each<[string, OConfig["tools"], string[] | undefined, string | undefined]>([
+it.each<[string, AurotroneConfig["tools"], string[] | undefined, string | undefined]>([
   ["default cross-agent access", undefined, undefined, undefined],
   ["send-only, agent-scoped reads", { sessions: { visibility: "agent" } }, ["orion"], undefined],
   ["empty send list, broad reads", allSessions.tools, [], sendDenied],
@@ -339,7 +339,7 @@ it.each<[string, OConfig["tools"], string[] | undefined, string | undefined]>([
 ])(
   "sessions_send enforces %s when targeting a configured agent main session by agentId",
   async (_name, tools, sendAllow, error) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...(tools ? { tools } : {}),
       agents: {
         ownership: "explicit",
@@ -430,7 +430,7 @@ it.each(["native", "owned", "foreign", "unowned", "replaced"] as const)(
       ownership === "unowned" ? undefined : ownership === "replaced" ? "plugin-b" : "plugin-a";
     const requester = "agent:main:main";
     const child = `agent:main:dashboard:plugin-followup-${ownership}`;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...allSessions,
       gateway: { tools: { allow: ["sessions_send"] } },
     };

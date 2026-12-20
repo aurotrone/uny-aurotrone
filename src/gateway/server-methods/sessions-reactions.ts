@@ -60,7 +60,7 @@ function resolveMirrorTransport(
       },
     };
   }
-  const transport = asOptionalRecord(asOptionalRecord(message["__o"])?.transport);
+  const transport = asOptionalRecord(asOptionalRecord(message["__aurotrone"])?.transport);
   if (
     typeof transport?.channel !== "string" ||
     typeof transport.conversationRef !== "string" ||
@@ -181,7 +181,7 @@ export const sessionReactionHandlers: GatewayRequestHandlers = {
             return;
           }
           const action = params.remove ? "removed" : "added";
-          const metadata = asOptionalRecord(message["__o"]);
+          const metadata = asOptionalRecord(message["__aurotrone"]);
           const author =
             message.role === "assistant"
               ? "assistant"

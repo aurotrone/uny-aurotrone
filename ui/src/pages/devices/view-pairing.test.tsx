@@ -210,11 +210,11 @@ describe("device pairing dialog", () => {
   it.each([
     {
       access: "full" as const,
-      href: "https://docs.o.ai/channels/pairing#pair-from-the-control-ui-recommended",
+      href: "https://docs.aurotrone.ai/channels/pairing#pair-from-the-control-ui-recommended",
     },
     {
       access: "node" as const,
-      href: "https://docs.o.ai/gateway/pairing#one-paste-node-pairing",
+      href: "https://docs.aurotrone.ai/gateway/pairing#one-paste-node-pairing",
     },
   ])("links $access setup help to the matching workflow", ({ access, href }) => {
     const { container } = mountSolid(() => <Pairing lifecycle={{ phase: "selection", access }} />);
@@ -296,7 +296,7 @@ describe("device pairing dialog", () => {
       "This setup link expires in 1:00.",
     );
     expect(container.querySelector<HTMLAnchorElement>(".device-pair-setup__help")?.href).toBe(
-      "https://docs.o.ai/gateway/pairing#one-paste-node-pairing",
+      "https://docs.aurotrone.ai/gateway/pairing#one-paste-node-pairing",
     );
     const waiting = "Run the command on the device, then review its pairing request here.";
     const status = view.getByRole("status");

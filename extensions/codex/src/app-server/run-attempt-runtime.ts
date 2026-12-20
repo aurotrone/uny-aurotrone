@@ -4,8 +4,8 @@ import {
   embeddedAgentLog,
   loadCodexBundleMcpThreadConfig,
   supportsModelTools,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveCodexMcpToolOverridesForAgent } from "o/plugin-sdk/codex-mcp-projection";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveCodexMcpToolOverridesForAgent } from "aurotrone/plugin-sdk/codex-mcp-projection";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { prepareCodexAppServerAuthBinding } from "./auth-binding.js";
 import { resolveCodexAppServerAuthAccountCacheKey } from "./auth-bridge.js";

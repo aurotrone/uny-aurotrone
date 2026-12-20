@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { getSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { getSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   legacyConfigRules,
@@ -88,7 +88,7 @@ async function bindingFixture(
     threadId?: string;
   } = {},
 ) {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-doctor-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-doctor-"));
   fixtureDirs.push(stateDir);
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const sessionsDir =
@@ -155,9 +155,9 @@ async function bindingFixture(
 }
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
   resetPluginStateStoreForTests();
   for (const stateDir of fixtureDirs.splice(0)) {
     await fs.rm(stateDir, { recursive: true, force: true });
@@ -665,7 +665,7 @@ describe("codex doctor contract", () => {
     },
   ])("retains binding sidecars for an indeterminate $label index", async ({ contents, detail }) => {
     const fixture = await bindingFixture("unknown-owner");
-    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-store-"));
+    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-store-"));
     fixtureDirs.push(externalDir);
     const externalStore = path.join(externalDir, "sessions.json");
     await fs.writeFile(externalStore, contents, "utf8");
@@ -705,7 +705,7 @@ describe("codex doctor contract", () => {
 
   it("reports malformed UTF-8 external indexes when no sidecar can be discovered", async () => {
     const fixture = await bindingFixture("utf8-external-index");
-    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-external-"));
+    const externalDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-external-"));
     fixtureDirs.push(externalDir);
     const externalStore = path.join(externalDir, "sessions.json");
     const externalSidecar = path.join(externalDir, path.basename(fixture.sidecarPath));
@@ -733,8 +733,8 @@ describe("codex doctor contract", () => {
   });
 
   it("does not scan above stateDir or follow escaped external store locators", async () => {
-    const outerDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-doctor-outer-"));
-    const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-doctor-outside-"));
+    const outerDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-doctor-outer-"));
+    const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-doctor-outside-"));
     fixtureDirs.push(outerDir, outsideDir);
     const stateDir = path.join(outerDir, "state");
     await fs.mkdir(stateDir, { recursive: true });
@@ -773,7 +773,7 @@ describe("codex doctor contract", () => {
       allow_destructive_actions,
     });
     const original = codexConfig({
-      codexDynamicToolsProfile: "o-compat",
+      codexDynamicToolsProfile: "aurotrone-compat",
       codexPlugins: {
         ...policy("on-request"),
         plugins: { "google-calendar": policy("on-request"), slack: policy(false) },

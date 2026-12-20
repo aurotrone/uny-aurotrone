@@ -3,7 +3,7 @@ import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { loadDeviceAuthTokens } from "../infra/device-auth-store.js";
 import { loadDeviceIdentityIfPresentAsync } from "../infra/device-identity-async.js";
@@ -58,7 +58,7 @@ function normalizeLocalPairedDevice(device: PairedDevice): DoctorPairedDevice {
 }
 
 async function loadDoctorPairingSnapshot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   healthOk: boolean;
 }): Promise<DoctorPairingSnapshot | null> {
   if (params.healthOk) {
@@ -136,7 +136,7 @@ function collectPendingPairingFindings(snapshot: DoctorPairingSnapshot): HealthF
       checkId: DEVICE_PAIRING_CHECK_ID,
       severity: "warning" as const,
       category: "fix-now" as const,
-      docsUrl: "https://docs.o.ai/cli/devices",
+      docsUrl: "https://docs.aurotrone.ai/cli/devices",
       path: "devices.pending",
       target: `${pending.deviceId}:${pending.requestId}`,
       fixHint,
@@ -208,7 +208,7 @@ function collectPairedRecordFindings(snapshot: DoctorPairingSnapshot): HealthFin
       checkId: DEVICE_PAIRING_CHECK_ID,
       severity: "warning" as const,
       category: "fix-now" as const,
-      docsUrl: "https://docs.o.ai/cli/devices",
+      docsUrl: "https://docs.aurotrone.ai/cli/devices",
       path: "devices.paired",
       target: device.deviceId,
     };
@@ -263,7 +263,7 @@ function describeLocalDeviceAuthReadFailure(subject: string, error: unknown): He
     checkId: DEVICE_PAIRING_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.o.ai/cli/devices",
+    docsUrl: "https://docs.aurotrone.ai/cli/devices",
     path: "identity.device-auth",
     requirement: "local-device-auth-unreadable",
     message: `Could not read ${subject}, so local device token scopes were not checked: ${sanitizeTerminalText(shortenHomeInString(formatErrorMessage(error)))}`,
@@ -308,7 +308,7 @@ async function collectLocalDeviceAuthFindings(
       checkId: DEVICE_PAIRING_CHECK_ID,
       severity: "warning" as const,
       category: "fix-now" as const,
-      docsUrl: "https://docs.o.ai/cli/devices",
+      docsUrl: "https://docs.aurotrone.ai/cli/devices",
       path: "identity.device-auth",
       target: `${paired.deviceId}:${role}`,
     };
@@ -350,7 +350,7 @@ async function collectLocalDeviceAuthFindings(
   return findings;
 }
 
-async function collectLegacyPairingStoreFindings(cfg: OConfig): Promise<HealthFinding[]> {
+async function collectLegacyPairingStoreFindings(cfg: AurotroneConfig): Promise<HealthFinding[]> {
   if (cfg.gateway?.mode === "remote") {
     return [];
   }
@@ -359,7 +359,7 @@ async function collectLegacyPairingStoreFindings(cfg: OConfig): Promise<HealthFi
     checkId: DEVICE_PAIRING_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.o.ai/cli/devices",
+    docsUrl: "https://docs.aurotrone.ai/cli/devices",
     message: `Legacy pairing store ${filePath} has not been imported into SQLite. Stop the Gateway and run aurotrone doctor --fix. Unreadable sources remain in place for repair.`,
     path: "devices.legacy-store",
     requirement: "pairing-store-legacy-file",
@@ -369,7 +369,7 @@ async function collectLegacyPairingStoreFindings(cfg: OConfig): Promise<HealthFi
 }
 
 export async function collectDevicePairingHealthFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   healthOk?: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<HealthFinding[]> {
@@ -386,7 +386,7 @@ export async function collectDevicePairingHealthFindings(params: {
         checkId: DEVICE_PAIRING_CHECK_ID,
         severity: "warning",
         category: "fix-now",
-        docsUrl: "https://docs.o.ai/cli/devices",
+        docsUrl: "https://docs.aurotrone.ai/cli/devices",
         message: `Legacy device auth store ${sanitizeTerminalText(deviceAuth.sourcePath)} is still present and local credentials require migration or repair. ${fixHint}`,
         path: "identity.device-auth",
         requirement: "device-auth-store-legacy-file",

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resolveNodeHostExecutable } from "o/plugin-sdk/node-host";
-import { readDirectoryEntriesSync } from "o/plugin-sdk/path-existence-runtime";
+import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
+import { readDirectoryEntriesSync } from "aurotrone/plugin-sdk/path-existence-runtime";
 import { resolveClaudeCatalogHomeDir } from "./session-catalog-home.js";
 
 const BROKEN_NPM_SHIM_MARKER = "Error: claude native binary not installed.";

@@ -13,11 +13,11 @@ import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as lifecycle from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import { resolveSessionMutationAuthorization } from "../session-sharing.js";
 import { initializeSessionReadContext } from "./sessions-read-cache.test-support.js";
@@ -30,7 +30,7 @@ afterEach(() => vi.restoreAllMocks());
 type PatchAction = "visibility" | "publicShare";
 
 function withFixture(run: (value: Awaited<ReturnType<typeof fixture>>) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, async () => run(await fixture()));
+  return withAurotroneTestState({ scenario: "minimal" }, async () => run(await fixture()));
 }
 
 async function fixture() {
@@ -42,7 +42,7 @@ async function fixture() {
     updatedAt: 1,
     createdActor: { type: "human", source: "profile", id: "owner" },
   });
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   const client = identifiedClient("owner");
   const context = sessionSharingTestContext(vi.fn());
   await initializeSessionReadContext(context);
@@ -147,7 +147,7 @@ it.each(["revoked grant", "deleted row", "replaced generation"] as const)(
         expect(committed?.sessionId).toBe(f.sessionId);
         acknowledgedShareId = committed?.id;
         if (revoked === "deleted row") {
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             (database) => deleteSessionEntryRows(database, f.scope.sessionKey),
             f.scope,
           );

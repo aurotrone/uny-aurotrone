@@ -6,14 +6,14 @@ import type {
   RunMediaUnderstandingFileResult,
   StructuredExtractionResult,
 } from "../../packages/media-understanding-common/src/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { StructuredExtractionRequest } from "./provider-types.js";
 
 export type RunMediaUnderstandingFileParams = {
   capability: "image" | "audio" | "video";
   filePath: string;
   mediaUrl?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -78,7 +78,7 @@ export type TranscribeAudioFileParams = DescribeVideoFileParams & {
 
 export type MediaUnderstandingRuntime = {
   resolveAudioInputBudget: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   }) => Promise<{ enabled: false } | { enabled: true; maxBytes: number }>;
   runMediaUnderstandingFile: (
     params: RunMediaUnderstandingFileParams,

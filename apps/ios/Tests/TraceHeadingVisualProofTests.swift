@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class TraceHeadingVisualProofTests: XCTestCase {
@@ -12,14 +12,14 @@ final class TraceHeadingVisualProofTests: XCTestCase {
             context: .assistant,
             variant: .standard,
             typography: .response,
-            textColor: OChatTheme.assistantText)
+            textColor: AurotroneChatTheme.assistantText)
             .environment(\.dynamicTypeSize, .accessibility2)
         let thinkingHeading = ChatMarkdownRenderer(
             text: "# Internal plan",
             context: .assistant,
             variant: .standard,
             typography: .thinking,
-            textColor: OChatTheme.assistantText)
+            textColor: AurotroneChatTheme.assistantText)
             .environment(\.dynamicTypeSize, .accessibility2)
         let responseHeight = UIHostingController(rootView: responseHeading)
             .sizeThatFits(in: CGSize(width: 393, height: 1000)).height
@@ -30,33 +30,33 @@ final class TraceHeadingVisualProofTests: XCTestCase {
 
         let root = VStack(alignment: .leading, spacing: 18) {
             Text(verbatim: "Before: thinking rendered as response")
-                .font(OType.captionSemiBold)
+                .font(AurotroneType.captionSemiBold)
             ChatMarkdownRenderer(
                 text: "# Internal plan",
                 context: .assistant,
                 variant: .standard,
                 typography: .response,
-                textColor: OChatTheme.assistantText)
+                textColor: AurotroneChatTheme.assistantText)
 
             Divider()
 
             Text(verbatim: "After: thinking profile")
-                .font(OType.captionSemiBold)
+                .font(AurotroneType.captionSemiBold)
             ChatMarkdownRenderer(
                 text: "# Internal plan",
                 context: .assistant,
                 variant: .standard,
                 typography: .thinking,
-                textColor: OChatTheme.assistantText)
+                textColor: AurotroneChatTheme.assistantText)
 
             Text(verbatim: "Final response")
-                .font(OType.captionSemiBold)
+                .font(AurotroneType.captionSemiBold)
             ChatMarkdownRenderer(
                 text: "# Final answer",
                 context: .assistant,
                 variant: .standard,
                 typography: .response,
-                textColor: OChatTheme.assistantText)
+                textColor: AurotroneChatTheme.assistantText)
         }
         .padding(24)
         .frame(width: 393, alignment: .leading)

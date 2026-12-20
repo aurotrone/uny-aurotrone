@@ -89,7 +89,7 @@ describe("standalone worker source types", () => {
       {
         "worker.ts": transformed,
         "globals.d.ts": createStandaloneSourceGlobals(),
-        "consumer.ts": `import {installWorkerSdkResolver} from "./worker.js"; installWorkerSdkResolver({"o/plugin-sdk/example": "file:///runtime/example.js"});`,
+        "consumer.ts": `import {installWorkerSdkResolver} from "./worker.js"; installWorkerSdkResolver({"aurotrone/plugin-sdk/example": "file:///runtime/example.js"});`,
       },
       {},
       { files: ["worker.ts", "globals.d.ts", "consumer.ts"] },

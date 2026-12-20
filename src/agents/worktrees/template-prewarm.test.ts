@@ -9,7 +9,7 @@ import {
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareSessionWorktree } from "../../gateway/session-worktree-preparation.js";
 import { prewarmLocalWorkspaceTemplates } from "../../gateway/worker-environments/local-workspace-prewarm.js";
 import { withDiagnosticsTimelineObserver } from "../../infra/diagnostics-timeline.js";
@@ -39,7 +39,7 @@ const initializeRepository = useManagedWorktreeTestRepository();
 const roots = useWorktreeStateRoots();
 
 async function fixture() {
-  const root = roots.make("o-template-prewarm-");
+  const root = roots.make("aurotrone-template-prewarm-");
   const repo = await initializeRepository(root);
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
   await fs.mkdir(path.join(root, "state"), { recursive: true });
@@ -47,7 +47,7 @@ async function fixture() {
   vi.stubEnv("GIT_ATTR_NOSYSTEM", "1");
   await git(repo, "config", "maintenance.auto", "false");
   await git(repo, "config", "gc.auto", "0");
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   setRuntimeConfigSnapshot(config, config);
   const backend = createCopyWorktreeBackend();
   vi.mocked(detectWorktreeFilesystemBackend).mockResolvedValue(backend);
@@ -312,7 +312,7 @@ it("uses a push from another clone before background refresh advances the templa
   const other = path.join(f.root, "other");
   await git(f.root, "clone", "--quiet", await git(f.repo, "remote", "get-url", "origin"), other);
   await git(other, "config", "user.name", "Aurotrone Test");
-  await git(other, "config", "user.email", "o-test@example.invalid");
+  await git(other, "config", "user.email", "aurotrone-test@example.invalid");
   const tip = await advanceLocal(other, "ahead\n");
   await git(other, "push", "origin", "main");
   f.tick(31_000);
@@ -604,7 +604,7 @@ it("skips idle discovery for a sandbox-writable source until the config makes it
       discovered.push(commit);
     }
   });
-  const writable: OConfig = {
+  const writable: AurotroneConfig = {
     ...f.config,
     agents: {
       ...f.config.agents,

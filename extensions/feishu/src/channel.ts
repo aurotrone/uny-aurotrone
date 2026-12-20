@@ -1,48 +1,48 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-resolution";
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import { formatAllowFromLowercase } from "o/plugin-sdk/allow-from";
-import { ToolAuthorizationError } from "o/plugin-sdk/channel-actions";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-resolution";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
+import { ToolAuthorizationError } from "aurotrone/plugin-sdk/channel-actions";
 import {
   adaptScopedAccountAccessor,
   createHybridChannelConfigAdapter,
-} from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
 import type {
   ChannelMessageActionContext,
   ChannelOutboundAdapter,
-} from "o/plugin-sdk/channel-contract";
-import { createChatChannelPlugin } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { createChatChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   createChannelMessageAdapterFromOutbound,
   createRuntimeOutboundDelegates,
-} from "o/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "o/plugin-sdk/channel-pairing";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   createAllowlistProviderGroupPolicyWarningCollector,
   createConditionalWarningCollector,
-} from "o/plugin-sdk/channel-policy";
-import { PAIRING_APPROVED_MESSAGE } from "o/plugin-sdk/channel-status";
+} from "aurotrone/plugin-sdk/channel-policy";
+import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
 import {
   createChannelDirectoryAdapter,
   createRuntimeDirectoryLiveAdapter,
-} from "o/plugin-sdk/directory-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { resolveLegacyInteractiveTextFallback } from "o/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeNamedExport } from "o/plugin-sdk/lazy-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { patchTopLevelChannelConfigSection } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/directory-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveLegacyInteractiveTextFallback } from "aurotrone/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
 import {
   buildProbeChannelStatusSummary,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
-import { jsonResult as jsonActionResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+import { jsonResult as jsonActionResult } from "aurotrone/plugin-sdk/tool-results";
 import type { ChannelMeta, ChannelPlugin, AurotroneConfig } from "../runtime-api.js";
 import {
   listFeishuAccountIds,
@@ -1415,8 +1415,8 @@ export const feishuPlugin: ChannelPlugin<ResolvedFeishuAccount, FeishuProbeResul
       },
       auth: {
         login: async ({ cfg }) => {
-          const { createClackPrompter } = await import("o/plugin-sdk/setup-runtime");
-          const { replaceConfigFile } = await import("o/plugin-sdk/config-mutation");
+          const { createClackPrompter } = await import("aurotrone/plugin-sdk/setup-runtime");
+          const { replaceConfigFile } = await import("aurotrone/plugin-sdk/config-mutation");
           const prompter = createClackPrompter();
           const nextCfg = await runFeishuLogin({ cfg, prompter });
           if (nextCfg !== cfg) {

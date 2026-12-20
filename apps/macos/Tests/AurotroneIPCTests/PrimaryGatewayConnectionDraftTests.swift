@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -31,7 +31,7 @@ struct PrimaryGatewayConnectionDraftTests {
             ]
             if let localPort { gateway["port"] = localPort }
             let root: [String: Any] = ["gateway": gateway]
-            #expect(OConfigFile.saveDict(root))
+            #expect(AurotroneConfigFile.saveDict(root))
             let state = AppState(preview: true)
             state._testEnableGatewayConfigSync()
             try await body(state, root)
@@ -55,7 +55,7 @@ struct PrimaryGatewayConnectionDraftTests {
             #expect(draft.password.isEmpty)
             #expect(state.remoteUrl == self.savedURL)
             #expect(state.remoteToken == "saved-test-token")
-            #expect(NSDictionary(dictionary: OConfigFile.loadDict()["gateway"] as? [String: Any] ?? [:])
+            #expect(NSDictionary(dictionary: AurotroneConfigFile.loadDict()["gateway"] as? [String: Any] ?? [:])
                 .isEqual(to: root["gateway"] as? [String: Any] ?? [:]))
         }
     }
@@ -79,7 +79,7 @@ struct PrimaryGatewayConnectionDraftTests {
 
             try draft.save()
 
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveUrlString(root: root) == "wss://new.example.test:19876/gateway")
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == (auth == "token" ? "new-test-token" : nil))
             #expect(GatewayRemoteConfig.resolvePasswordString(root: root) ==
@@ -93,7 +93,7 @@ struct PrimaryGatewayConnectionDraftTests {
             let before = GatewayDiscoveryPreferences.deviceAuthGatewayID(root: root)
             let draft = PrimaryGatewayConnectionDraft(state: state)
             try draft.save()
-            let after = OConfigFile.loadDict()
+            let after = AurotroneConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveUrlString(root: after) == self.savedURL)
             #expect(GatewayDiscoveryPreferences.deviceAuthGatewayID(root: after) == before)
             #expect(GatewayRemoteConfig.resolveTokenString(root: after) == "saved-test-token")
@@ -112,7 +112,7 @@ struct PrimaryGatewayConnectionDraftTests {
             #expect(draft.remotePort == "29876")
             draft.token = "replacement-test-token"
             try draft.save()
-            let after = OConfigFile.loadDict()
+            let after = AurotroneConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveRemotePort(root: after) == 29876)
             #expect(GatewayDiscoveryPreferences.deviceAuthGatewayID(root: after) == before)
         }
@@ -129,7 +129,7 @@ struct PrimaryGatewayConnectionDraftTests {
             draft.password = "discarded-edit"
             draft.password = ""
             try draft.save()
-            let gateway = OConfigFile.loadDict()["gateway"] as? [String: Any]
+            let gateway = AurotroneConfigFile.loadDict()["gateway"] as? [String: Any]
             let remote = gateway?["remote"] as? [String: Any]
             #expect(remote?["sshIdentity"] as? String == draft.identity)
             #expect(remote?["password"] as? [String: String] == reference)
@@ -148,7 +148,7 @@ struct PrimaryGatewayConnectionDraftTests {
         try await self.withSavedConnection(remote: remote) { state, root in
             let draft = PrimaryGatewayConnectionDraft(state: state)
             #expect(throws: Error.self) { try draft.save() }
-            #expect(NSDictionary(dictionary: OConfigFile.loadDict()["gateway"] as? [String: Any] ?? [:])
+            #expect(NSDictionary(dictionary: AurotroneConfigFile.loadDict()["gateway"] as? [String: Any] ?? [:])
                 .isEqual(to: root["gateway"] as? [String: Any] ?? [:]))
         }
     }
@@ -167,8 +167,8 @@ struct PrimaryGatewayConnectionDraftTests {
 
             try draft.save()
 
-            let root = OConfigFile.loadDict()
-            #expect(OConfigFile.gatewayPort(root: root) == localGatewayPort)
+            let root = AurotroneConfigFile.loadDict()
+            #expect(AurotroneConfigFile.gatewayPort(root: root) == localGatewayPort)
             #expect(GatewayRemoteConfig.resolveUrlString(root: root) == "ws://127.0.0.1:29876")
             #expect(GatewayRemoteConfig.resolveRemotePort(root: root) == 18789)
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == "replacement-test-token")
@@ -188,9 +188,9 @@ struct PrimaryGatewayConnectionDraftTests {
 
             try draft.save()
 
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             #expect(state.hostsLocalGatewayWithRemotePrimary)
-            #expect(OConfigFile.gatewayPort(root: root) == localGatewayPort)
+            #expect(AurotroneConfigFile.gatewayPort(root: root) == localGatewayPort)
             #expect(RemotePortTunnel.localPort(root: root) != localGatewayPort)
             #expect(GatewayRemoteConfig.resolveRemotePort(root: root) == 18789)
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == "new-test-token")
@@ -208,14 +208,14 @@ struct PrimaryGatewayConnectionDraftTests {
             draft.transport = .direct
             #expect(draft.input.isEmpty)
             #expect(throws: Error.self) { try draft.save() }
-            #expect(NSDictionary(dictionary: OConfigFile.loadDict()["gateway"] as? [String: Any] ?? [:])
+            #expect(NSDictionary(dictionary: AurotroneConfigFile.loadDict()["gateway"] as? [String: Any] ?? [:])
                 .isEqual(to: before["gateway"] as? [String: Any] ?? [:]))
 
             draft.input = "wss://new.example.test/"
             draft.token = "new-test-token"
             try draft.save()
 
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             #expect(GatewayRemoteConfig.resolveTransport(root: root) == .direct)
             #expect(GatewayRemoteConfig.resolveUrlString(root: root) == "wss://new.example.test")
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == "new-test-token")
@@ -232,7 +232,7 @@ struct PrimaryGatewayConnectionDraftTests {
             if changesTarget { draft.sshTarget = "user@new.example.test:2222" }
             else { draft.remotePort = "29876" }
             try draft.save()
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             #expect(CommandResolver.connectionSettings(configRoot: root).sshHostKeyPolicy ==
                 (changesTarget ? .strict : .openssh))
             #expect(GatewayRemoteConfig.resolveTokenString(root: root) == nil)
@@ -241,13 +241,13 @@ struct PrimaryGatewayConnectionDraftTests {
 
     @Test func `opening after a file edit reads one complete canonical destination and auth bundle`() async throws {
         try await self.withSavedConnection { state, _ in
-            var edited = OConfigFile.loadDict()
+            var edited = AurotroneConfigFile.loadDict()
             edited["gateway"] = ["mode": "remote", "remote": [
                 "transport": "direct", "url": "wss://other.example.test/",
                 "token": "other-test-token", "password": "other-test-password",
                 "tlsFingerprint": String(repeating: "b", count: 64),
             ]]
-            try #require(OConfigFile.saveDict(edited))
+            try #require(AurotroneConfigFile.saveDict(edited))
             #expect(state.remoteUrl == self.savedURL)
             let draft = PrimaryGatewayConnectionDraft(state: state)
             #expect(draft.input == "wss://other.example.test/")
@@ -255,7 +255,7 @@ struct PrimaryGatewayConnectionDraftTests {
             #expect(draft.password == "other-test-password")
             try draft.save()
             #expect(state.remoteUrl == "wss://other.example.test/")
-            #expect(GatewayRemoteConfig.resolveTLSFingerprint(root: OConfigFile.loadDict()) ==
+            #expect(GatewayRemoteConfig.resolveTLSFingerprint(root: AurotroneConfigFile.loadDict()) ==
                 String(repeating: "b", count: 64))
         }
     }

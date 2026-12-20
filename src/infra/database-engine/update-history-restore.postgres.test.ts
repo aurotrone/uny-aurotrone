@@ -13,14 +13,14 @@ import {
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../../state/config-machine-state.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createUpdateRun } from "../update-run-ledger.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { withDatabaseEngineSelection } from "./context.js";
@@ -28,7 +28,7 @@ import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import * as portWorker from "./port.worker.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("PostgreSQL update rollback of update history", () => {
@@ -70,13 +70,13 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
     };
   }
 
-  async function fixture(state: OTestState, url: string, opened: Set<string>) {
+  async function fixture(state: AurotroneTestState, url: string, opened: Set<string>) {
     const { config } = settings(url);
-    const sourcePath = resolveOStateSqlitePath(state.env);
+    const sourcePath = resolveAurotroneStateSqlitePath(state.env);
     opened.add(sourcePath);
     const admitted = <T>(run: () => T) => withEngineStoreAdmission(run);
     const facts = admitted(() =>
-      getPostgresPhysicalFacts(openOStateDatabase({ env: state.env }).db),
+      getPostgresPhysicalFacts(openAurotroneStateDatabase({ env: state.env }).db),
     );
     if (!facts) {
       throw new Error("Fixture did not open the canonical PostgreSQL state owner");
@@ -85,10 +85,10 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
     admitted(() =>
       writeConfigMachineState("history.fixture", { written: "before-capture" }, { env: state.env }),
     );
-    await closeOStateDatabaseByPathAsync(sourcePath);
+    await closeAurotroneStateDatabaseByPathAsync(sourcePath);
     const record = async () => {
       const { runId } = admitted(() => createUpdateRun({ trigger: "cli" }, { env: state.env }));
-      await closeOStateDatabaseByPathAsync(sourcePath);
+      await closeAurotroneStateDatabaseByPathAsync(sourcePath);
       return runId;
     };
     const capture = async (name: string, carrier?: "postgres-schema") => {
@@ -104,7 +104,7 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
       return { directory, manifest };
     };
     type Capture = Awaited<ReturnType<typeof capture>>;
-    const anchor = (name: string) => state.path(name, "state", "o.sqlite");
+    const anchor = (name: string) => state.path(name, "state", "aurotrone.sqlite");
     const restore = async (name: string, image: Capture, restoreUrl = url) => {
       const anchorPath = anchor(name);
       opened.add(anchorPath);
@@ -152,7 +152,7 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
       throw new Error("PostgreSQL conformance connection is required");
     }
     const { config, selection } = settings(url);
-    await withOTestState({ label: "history-postgres-restore" }, async (state) => {
+    await withAurotroneTestState({ label: "history-postgres-restore" }, async (state) => {
       await state.writeConfig(config);
       const opened = new Set<string>();
       try {
@@ -161,7 +161,7 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
         });
       } finally {
         for (const pathname of opened) {
-          await closeOStateDatabaseByPathAsync(pathname);
+          await closeAurotroneStateDatabaseByPathAsync(pathname);
         }
       }
     });
@@ -181,7 +181,7 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
       const restored = await restore("restored", await capture("no-history"));
       const options = { env: state.env, path: restored.anchorPath };
       expect(
-        admitted(() => getPostgresPhysicalFacts(openOStateDatabase(options).db))?.namespace,
+        admitted(() => getPostgresPhysicalFacts(openAurotroneStateDatabase(options).db))?.namespace,
       ).toBe(restored.result.namespace);
       expect(admitted(() => readConfigMachineState("history.fixture", options))).toEqual({
         written: "before-capture",
@@ -261,9 +261,9 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
       await client.query(`ALTER SCHEMA "${namespace}" RENAME TO "${namespace}_moved"`);
       await refuse("missing-schema", image, "missing namespace");
       await client.query(`ALTER SCHEMA "${namespace}_moved" RENAME TO "${namespace}"`);
-      await client.query(`UPDATE "${namespace}".o_schema_meta SET store = 'agent'`);
+      await client.query(`UPDATE "${namespace}".aurotrone_schema_meta SET store = 'agent'`);
       await refuse("different-family", image, "requires its original state store");
-      await client.query(`UPDATE "${namespace}".o_schema_meta SET store = 'state'`);
+      await client.query(`UPDATE "${namespace}".aurotrone_schema_meta SET store = 'state'`);
       await client.query(`CREATE VIEW "${frozen}".update_runs AS SELECT 1 AS marker`);
       await refuse("captured-view", image, "ordinary table");
       await client.query(`DROP VIEW "${frozen}".update_runs`);
@@ -284,11 +284,11 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
         await sibling.connect();
         await sibling.query(
           `CREATE SCHEMA "${namespace}";
-           CREATE TABLE "${namespace}".o_schema_meta (store TEXT, version BIGINT, store_id TEXT)`,
+           CREATE TABLE "${namespace}".aurotrone_schema_meta (store TEXT, version BIGINT, store_id TEXT)`,
         );
         const otherId = randomUUID();
         await sibling.query(
-          `INSERT INTO "${namespace}".o_schema_meta VALUES ('state', 1, $1)`,
+          `INSERT INTO "${namespace}".aurotrone_schema_meta VALUES ('state', 1, $1)`,
           [otherId],
         );
         await refuse(
@@ -299,7 +299,7 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
           sibling,
         );
         expect(
-          (await sibling.query(`SELECT store_id FROM "${namespace}".o_schema_meta`)).rows,
+          (await sibling.query(`SELECT store_id FROM "${namespace}".aurotrone_schema_meta`)).rows,
         ).toEqual([{ store_id: otherId }]);
       } finally {
         await sibling.end();
@@ -334,7 +334,7 @@ describe.skipIf(!connection)("PostgreSQL update rollback of update history", () 
         );
         await client.query(
           `GRANT USAGE ON SCHEMA "${namespace}" TO "${role}";
-           GRANT SELECT ON "${namespace}".o_schema_meta TO "${role}"`,
+           GRANT SELECT ON "${namespace}".aurotrone_schema_meta TO "${role}"`,
         );
         await refuse(
           "select-denied",

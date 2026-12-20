@@ -1,5 +1,5 @@
 import { Routes } from "discord-api-types/v10";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { parseApplicationIdFromToken } from "../probe.js";
 import { RequestClient } from "./rest.js";

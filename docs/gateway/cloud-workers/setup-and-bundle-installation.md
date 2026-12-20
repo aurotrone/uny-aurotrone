@@ -99,7 +99,7 @@ Each explicit npm runtime archive also gets a best-effort npm project lock, gene
 
 Once the runtime archive is ready, machine allocation and boot overlap lock generation. The Gateway waits for the lock only when preparing runtime installation or enrollment.
 
-Successful worker starts log the `o-bootstrap-*` phase durations at info level in the Gateway log, including download, installation, and verification. The installation phase can overlap the independent worker-bundle download. Unlocked-install fallback warnings also appear in the Gateway log.
+Successful worker starts log the `aurotrone-bootstrap-*` phase durations at info level in the Gateway log, including download, installation, and verification. The installation phase can overlap the independent worker-bundle download. Unlocked-install fallback warnings also appear in the Gateway log.
 
 The node log separates worker-bundle acquisition, extraction and verification, and first-turn compile-cache prewarm durations.
 
@@ -120,7 +120,7 @@ Cross-platform Gateway installations prepare additional dependency inputs under 
 Linux and macOS deployment images can retain an already prepared node runtime archive as `node-runtime.tgz` in the running Aurotrone package root, beside `package.json`. During image preparation, copy the producer's archive there before closing the producer:
 
 ```bash
-cp /path/to/prepared/node-runtime.tgz /path/to/o/node-runtime.tgz
+cp /path/to/prepared/node-runtime.tgz /path/to/aurotrone/node-runtime.tgz
 ```
 
 On Linux and macOS Gateways, the first preparation after restart verifies the retained archive against the running distribution, selected plugins, dependency pins, and imports. A match skips compression; a missing, unsafe, corrupt, or mismatched archive uses the normal builder. Different execution modes can require different archives. Windows Gateways use the normal builder.
@@ -133,13 +133,13 @@ Automatic cloud bootstrap does not require a manually published package. For a s
 
 ```bash
 source_sha="$(git rev-parse HEAD)"
-node scripts/package-o-for-docker.mjs \
+node scripts/package-aurotrone-for-docker.mjs \
   --bundle-plugin codex \
   --pnpm-pack \
   --allow-unreleased-changelog \
   --output-dir .artifacts/cloud-node \
-  --output-name "o-cloud-${source_sha}.tgz"
-shasum -a 256 ".artifacts/cloud-node/o-cloud-${source_sha}.tgz"
+  --output-name "aurotrone-cloud-${source_sha}.tgz"
+shasum -a 256 ".artifacts/cloud-node/aurotrone-cloud-${source_sha}.tgz"
 ```
 
 Run this in a clean, trusted checkout with dependencies installed. The builder compiles the runtime, includes the selected plugin's built entrypoints and import closure, and regenerates the installation inventory. It temporarily adds the plugin's exact runtime dependency pins to the distribution manifest, rejecting conflicting or unpinned dependencies, and marks the selected plugin as distribution-owned. Source manifests and inventory are restored after packaging. Repeat `--bundle-plugin <id>` for additional source plugins. Without that option, the ordinary core package and external plugin publication contracts are unchanged.
@@ -151,10 +151,10 @@ Deliver the resulting archive through your existing immutable artifact path and 
 After verifying the downloaded archive, install it with the mask scoped to the root command, then verify the version as the user who will run it:
 
 ```bash
-sudo sh -c 'umask 022 && npm install -g /tmp/o-cloud.tgz'
+sudo sh -c 'umask 022 && npm install -g /tmp/aurotrone-cloud.tgz'
 aurotrone --version
 ```
 
-Use the path of your verified archive in place of `/tmp/o-cloud.tgz`. Changing the install mask does not repair existing root-only parent directories; if an earlier install was inaccessible, correct access to that package and its parent directories before retrying enrollment.
+Use the path of your verified archive in place of `/tmp/aurotrone-cloud.tgz`. Changing the install mask does not repair existing root-only parent directories; if an earlier install was inaccessible, correct access to that package and its parent directories before retrying enrollment.
 
 Native dependencies are declared at the distribution root and installed for the target operating system and CPU; the archive does not copy the build host's plugin `node_modules`. Target installation still needs registry access and is not an offline dependency bundle. Verify each target architecture you deploy. Use `--skip-build` only when reusing a complete build from that same source revision with all selected plugin outputs present.

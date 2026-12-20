@@ -3,7 +3,7 @@ import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { readGatewayLockProcessCmdline } from "./gateway-lock-process.js";
 import { readGatewayOwnerLease, readGatewayOwnerLeaseAsync } from "./gateway-owner-lease.js";
 import type { GatewayOwnerLeaseIdentity } from "./gateway-owner-lease.types.js";
-import { classifyOArgv } from "./gateway-process-argv.js";
+import { classifyAurotroneArgv } from "./gateway-process-argv.js";
 import { findGatewayPidsOnPortSync as findUnixGatewayPidsOnPortSync } from "./restart-stale-pids.js";
 import { resolveSqliteInspectionSignal } from "./sqlite-readonly-worker-context.js";
 import { readWindowsListeningPidsOnPortSync } from "./windows-port-pids.js";
@@ -12,7 +12,7 @@ type GatewayProcessContext = { env?: NodeJS.ProcessEnv; port?: number };
 
 function inspectGatewayProcessArgv(pid: number, context: GatewayProcessContext) {
   const options = { ...context, pid, command: "gateway" };
-  const identity = classifyOArgv(
+  const identity = classifyAurotroneArgv(
     readGatewayLockProcessCmdline(pid, process.platform, 1000, undefined, context.env) ?? [],
     options,
   );
@@ -20,7 +20,7 @@ function inspectGatewayProcessArgv(pid: number, context: GatewayProcessContext) 
     identity,
     requiresLease: identity.kind !== "aurotrone" && process.platform === "win32",
     withOwner: (owner: GatewayOwnerLeaseIdentity | undefined) =>
-      classifyOArgv([], { ...options, owner }),
+      classifyAurotroneArgv([], { ...options, owner }),
   };
 }
 

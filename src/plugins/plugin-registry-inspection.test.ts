@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hermeticEnv } from "../commands/doctor-plugin-registry.test-support.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import type { PluginCandidate } from "./discovery.js";
 import {
@@ -43,11 +43,11 @@ afterEach(async () => {
 });
 
 function makeTempDir(): string {
-  return makeTrackedTempDir("o-plugin-registry-inspection", tempDirs);
+  return makeTrackedTempDir("aurotrone-plugin-registry-inspection", tempDirs);
 }
 
 function writeManifest(rootDir: string, manifest: Record<string, unknown> = {}) {
-  writeJson(path.join(rootDir, "o.plugin.json"), {
+  writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
     id: "demo",
     name: "Demo",
     configSchema: { type: "object" },
@@ -176,7 +176,7 @@ describe("plugin registry inspection", () => {
           (diagnostic) => diagnostic.code === warning.code && diagnostic.source === loadPath,
         );
       for (let inspectionNumber = 0; inspectionNumber < 2; inspectionNumber += 1) {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         clearPluginMetadataLifecycleCaches();
         const inspection = await inspectPluginRegistry({ stateDir, config, env });
         expect(inspection.persisted?.diagnostics).toContainEqual(expect.objectContaining(warning));
@@ -304,7 +304,7 @@ describe("plugin registry inspection", () => {
     const copiedStateDir = path.join(makeTempDir(), "copied-state");
     const externalDir = makeTempDir();
     createPackagedCandidate(externalDir);
-    const packageName = "o-copied-managed";
+    const packageName = "aurotrone-copied-managed";
     const sourceManagedPath = writeManagedNpmPlugin({
       stateDir: sourceStateDir,
       packageName,
@@ -328,7 +328,7 @@ describe("plugin registry inspection", () => {
         demo: pathInstall(externalDir),
       },
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     clearPluginMetadataLifecycleCaches();
     fs.cpSync(sourceStateDir, copiedStateDir, { recursive: true });
 

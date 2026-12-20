@@ -1,6 +1,6 @@
 import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
 import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Api, Model } from "../../llm/types.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { normalizeModelCompat } from "../../plugins/provider-model-compat.js";
@@ -102,7 +102,7 @@ function withVendorModelFacts<T extends Model & ProviderRuntimeModel>(model: T):
 export function normalizeResolvedModel(params: {
   provider: string;
   model: Model;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   runtimeHooks?: ProviderRuntimeHooks;

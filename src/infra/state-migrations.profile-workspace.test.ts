@@ -3,10 +3,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveInstallAgentDir } from "../agents/install-agent-dir.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { snapshotFiles } from "./state-migrations.caller-mode.test-helpers.js";
 import { resolveLegacyProfileMigrationExceptions } from "./state-migrations.profile-scope.js";
 import {
@@ -16,15 +16,15 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
     vi.restoreAllMocks();
   }),
 );
 
 async function makeFixture() {
-  const root = tempDirs.make("o-profile-workspace-");
+  const root = tempDirs.make("aurotrone-profile-workspace-");
   const bundledRoot = path.join(root, "extensions");
   fs.mkdirSync(bundledRoot);
   const fixture = createMigrationFixture(root, { bundledPluginsDir: bundledRoot });
@@ -34,7 +34,7 @@ async function makeFixture() {
     ...fixture,
     source: path.join(homeDir, ".aurotrone", "workspace-work"),
     target: path.join(homeDir, ".aurotrone-work", "workspace"),
-    writeConfig: (cfg: OConfigWithLegacyRoster) =>
+    writeConfig: (cfg: AurotroneConfigWithLegacyRoster) =>
       fs.writeFileSync(configPath, JSON.stringify(cfg)),
     plan: async () => {
       const before = snapshotFiles(root);
@@ -66,7 +66,7 @@ describe("configured profile workspace preservation", () => {
       }
       const ownAgent = path.join(fixture.stateDir, "agent");
       writeFixtureFile(path.join(ownAgent, "settings.json"), "own SDK settings");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { systemAgent: { agentId: "work" } }, entries: { work: {} } },
         plugins: { enabled: false },
       };
@@ -142,7 +142,7 @@ describe("configured profile workspace preservation", () => {
           fs.symlinkSync(aliasPath, workspace, linkType);
         }
       }
-      const agents: OConfigWithLegacyRoster["agents"] =
+      const agents: AurotroneConfigWithLegacyRoster["agents"] =
         roster === "defaults"
           ? { defaults: { workspace } }
           : roster === "entries"
@@ -181,9 +181,9 @@ describe("configured profile workspace preservation", () => {
     const caseInsensitive = fs.existsSync(
       path.join(fixture.homeDir, ".AUROTRONE", "WORKSPACE-WORK"),
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
-        defaults: { workspace: path.join(fixture.homeDir, ".O-work", "workspace") },
+        defaults: { workspace: path.join(fixture.homeDir, ".Aurotrone-work", "workspace") },
       },
     };
     fixture.writeConfig(cfg);

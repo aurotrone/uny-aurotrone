@@ -2,18 +2,18 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { format } from "node:util";
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   callGatewayFromCli,
   isGatewayClientRequestError,
   isGatewayTransportError,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   clampTimerTimeoutMs,
   parseStrictPositiveInteger,
-} from "o/plugin-sdk/number-runtime";
-import { replaceFileAtomic } from "o/plugin-sdk/security-runtime";
-import { formatDurationCompact } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
+import { formatDurationCompact } from "aurotrone/plugin-sdk/time-runtime";
 import { parseGoogleMeetJoinRoute, parseGoogleMeetTransport } from "./join-options.js";
 import type { GoogleMeetRuntime } from "./runtime.js";
 

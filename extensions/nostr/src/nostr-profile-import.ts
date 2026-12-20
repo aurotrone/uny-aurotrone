@@ -1,5 +1,5 @@
 import { SimplePool, type Event } from "nostr-tools";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { type NostrProfile, NostrProfileSchema } from "./config-schema.js";
 import { contentToProfile, type ProfileContent } from "./nostr-profile-core.js";
 import { validateUrlSafety } from "./nostr-profile-url-safety.js";

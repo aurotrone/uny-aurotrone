@@ -25,7 +25,7 @@ import {
 } from "../../../sessions/session-controller.mailbox.js";
 import { resolvePendingInputEndCause } from "../../../sessions/user-turn-transcript-processing.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { isInternalMessageChannel } from "../../../utils/message-channel.js";
 import { wrapPromptDataBlock } from "../../sanitize-for-prompt.js";
 import { reserveSubagentControllerSource } from "../announce/subagent-announce-controller-source.js";
@@ -72,7 +72,7 @@ async function updateLateExecCompletion(
   update: (entry: SubagentRunRecord) => SubagentRunRecord["lateExecCompletion"],
   assertCurrent: () => void,
 ) {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   return mutateSubagentRuns(
     [observed.runId],
     (rows) => {
@@ -120,7 +120,7 @@ export async function bindLateExecCompletion(params: {
     return undefined;
   }
 
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const startedAt = Date.now();
   const current = () => getCurrentSubagentRunOwner(subagentRuns, source);
   const deadline = () => (current()?.execution.endedAt ?? startedAt) + SESSION_DELIVERY_DEADLINE_MS;
@@ -298,7 +298,7 @@ export async function deliverLateExecCompletion(
   if (!gateway) {
     return;
   }
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   delivering.add(observed.runId);
   let parentCurrent: TranscriptLease | undefined;
   let childCurrent: TranscriptLease | undefined;

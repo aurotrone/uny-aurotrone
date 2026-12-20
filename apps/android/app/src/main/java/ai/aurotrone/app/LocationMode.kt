@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 /**
  * Persisted location capture mode advertised to the gateway.

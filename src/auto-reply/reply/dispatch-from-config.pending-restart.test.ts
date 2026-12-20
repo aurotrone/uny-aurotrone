@@ -16,7 +16,7 @@ import {
 import { prepareSessionPendingInputDedupeRecovery } from "../../config/sessions/session-accessor.pending-inputs.js";
 import { prepareSqliteScope } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { captureSessionQueuedInputsForRestart } from "../../config/sessions/session-pending-input-history.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { continueSessionQueuedInputs } from "../../gateway/queued-chat-inputs.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
@@ -25,9 +25,9 @@ import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-trans
 import { buildChannelUserTurnSender } from "../../sessions/user-turn-transcript.metadata.js";
 import type { UserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.types.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { dispatchReplyFromConfig } from "./dispatch-from-config.js";
 import { claimInboundDedupe, resetInboundDedupe } from "./inbound-dedupe.js";
 import { createReplyDispatcher } from "./reply-dispatcher.js";
@@ -42,7 +42,7 @@ async function cancel(...recorders: (Recorder | undefined)[]) {
     await recorder?.waitForPendingInputSettlement?.();
   }
 }
-async function configureRestart(state: OTestState, tools?: OConfig["tools"]) {
+async function configureRestart(state: AurotroneTestState, tools?: AurotroneConfig["tools"]) {
   const cfg = {
     agents: {
       ownership: "explicit" as const,
@@ -84,7 +84,7 @@ async function seedSource(
 }
 
 it("dispatches an explicitly retried input despite its prior inbound dedupe receipt", async () => {
-  await withOTestState({ label: "pending-input-live-retry" }, async (state) => {
+  await withAurotroneTestState({ label: "pending-input-live-retry" }, async (state) => {
     const cfg = await configureRestart(state);
     const sessionKey = "agent:main:pending-restart";
     const sessionId = "pending-restart-session";
@@ -162,7 +162,7 @@ it.each([
 ] as const)(
   "keeps completed inbound receipts bound to one exact live retry source (%s)",
   async (control) => {
-    await withOTestState({ label: "pending-input-dedupe-controls" }, async () => {
+    await withAurotroneTestState({ label: "pending-input-dedupe-controls" }, async () => {
       setRuntimeConfigSnapshot({});
       onTestFinished(() => clearRuntimeConfigSnapshot());
       const target = {
@@ -273,7 +273,7 @@ it.each([
 );
 
 it("answers a queued channel message that Gateway restart replay could not restore (#203464)", async () => {
-  await withOTestState({ label: "pending-input-channel-restart" }, async (state) => {
+  await withAurotroneTestState({ label: "pending-input-channel-restart" }, async (state) => {
     const cfg = await configureRestart(state);
     const sessionKey = "agent:main:discord:channel:restart";
     const target = {
@@ -377,7 +377,7 @@ const signalOrigin = {
 const aliasedSignalOrigin = { ...signalOrigin, senderAliases: [`uuid:${deniedUuid}`] };
 
 async function redeliverInputAfterRestart(
-  state: OTestState,
+  state: AurotroneTestState,
   queuedOrigin: RequesterOrigin,
   redeliveredOrigin: RequesterOrigin,
 ) {
@@ -423,7 +423,7 @@ async function redeliverInputAfterRestart(
 }
 
 it("continues an input queued before sender aliases existed when it is redelivered with aliases", async () => {
-  await withOTestState({ label: "sender-alias-upgrade" }, async (state) => {
+  await withAurotroneTestState({ label: "sender-alias-upgrade" }, async (state) => {
     const { saved } = await redeliverInputAfterRestart(state, signalOrigin, aliasedSignalOrigin);
 
     expect(JSON.stringify(saved?.message)).not.toContain("senderAliases");
@@ -431,7 +431,7 @@ it("continues an input queued before sender aliases existed when it is redeliver
 });
 
 it("continues a WhatsApp group input from a LID sender when redelivered with its phone alias", async () => {
-  await withOTestState({ label: "sender-alias-whatsapp-lid" }, async (state) => {
+  await withAurotroneTestState({ label: "sender-alias-whatsapp-lid" }, async (state) => {
     // Main records the unmapped LID as the sender; this build keeps it and adds the phone alias.
     const queued = {
       sessionKey: "agent:main:whatsapp:group:123@g.us",
@@ -450,7 +450,7 @@ it("continues a WhatsApp group input from a LID sender when redelivered with its
 });
 
 it("matches tool policy for an input queued without sender aliases on the main sender id only", async () => {
-  await withOTestState({ label: "sender-alias-legacy-row" }, async (state) => {
+  await withAurotroneTestState({ label: "sender-alias-legacy-row" }, async (state) => {
     const { cfg, saved, origin } = await redeliverInputAfterRestart(
       state,
       signalOrigin,
@@ -472,7 +472,7 @@ it("matches tool policy for an input queued without sender aliases on the main s
 });
 
 it("keeps a UUID deny for an aliased input redelivered after a restart", async () => {
-  await withOTestState({ label: "sender-alias-restart" }, async (state) => {
+  await withAurotroneTestState({ label: "sender-alias-restart" }, async (state) => {
     const { cfg, origin } = await redeliverInputAfterRestart(
       state,
       aliasedSignalOrigin,

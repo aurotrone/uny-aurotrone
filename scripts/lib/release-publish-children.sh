@@ -2,9 +2,9 @@
 
 set -euo pipefail
 
-o_npm_expected_workflow_ref="${GITHUB_REF}"
-o_npm_expected_workflow_sha="${PARENT_WORKFLOW_SHA}"
-o_npm_run_attempt=""
+aurotrone_npm_expected_workflow_ref="${GITHUB_REF}"
+aurotrone_npm_expected_workflow_sha="${PARENT_WORKFLOW_SHA}"
+aurotrone_npm_run_attempt=""
 
 if [[ "${RELEASE_TAG:-}" == *-alpha.* || "${RELEASE_NPM_DIST_TAG:-}" == alpha || "${GITHUB_REF}" == *tideauro/alpha/* ]]; then
   echo "Alpha releases are retired; use a beta prerelease." >&2
@@ -44,7 +44,7 @@ record_postpublish_diagnostics() {
   CHILD_PLUGIN_NPM_RUN_ID="${plugin_npm_run_id:-${CHILD_PLUGIN_NPM_RUN_ID:-}}" \
     CHILD_PLUGIN_AUROHUB_RUN_ID="${plugin_aurohub_run_id:-${CHILD_PLUGIN_AUROHUB_RUN_ID:-}}" \
     CHILD_PLUGIN_AUROHUB_BOOTSTRAP_RUN_ID="${plugin_aurohub_bootstrap_run_id:-${CHILD_PLUGIN_AUROHUB_BOOTSTRAP_RUN_ID:-}}" \
-    CHILD_AUROTRONE_NPM_RUN_ID="${o_npm_run_id:-${CHILD_AUROTRONE_NPM_RUN_ID:-}}" \
+    CHILD_AUROTRONE_NPM_RUN_ID="${aurotrone_npm_run_id:-${CHILD_AUROTRONE_NPM_RUN_ID:-}}" \
     node --import "${GITHUB_WORKSPACE}/.release-harness/scripts/tsx.mjs" \
       "${GITHUB_WORKSPACE}/.release-harness/scripts/lib/release-beta-verifier.ts" "$1" \
     || echo "Warning: postpublish diagnostics unavailable; primary result unchanged." >&2
@@ -55,18 +55,18 @@ print_release_resume_command() {
   inputs_json="$(jq -ce '.inputs | select(type == "object")' "$GITHUB_EVENT_PATH")" || return 1
   guidance="Prepared button releases recover through a new Release Button run with the same prepared artifact. For direct publication, reconcile any dispatched core child's outcome before retrying. Use these frozen inputs only after confirming no publisher accepted the package."
   if [[ -z "$(jq -r '.prepared_plugins // empty' <<< "$inputs_json")" ]]; then
-    accepted_run="${accepted_run:-$(jq -r '.o_npm_resume_run_id // empty' <<< "$inputs_json")}"
+    accepted_run="${accepted_run:-$(jq -r '.aurotrone_npm_resume_run_id // empty' <<< "$inputs_json")}"
     if [[ -n "$accepted_run" ]]; then
-      inputs_json="$(jq -c --arg run "$accepted_run" '.o_npm_resume_run_id = $run' <<< "$inputs_json")" || return 1
+      inputs_json="$(jq -c --arg run "$accepted_run" '.aurotrone_npm_resume_run_id = $run' <<< "$inputs_json")" || return 1
       release_version="$(jq -er '.tag | ltrimstr("v")' <<< "$inputs_json")" || return 1
       guidance="Resume from original core npm run ${accepted_run}. Until the exact version is visible, the command only reads npm. Retry the read after propagation; do not start a new publish."
     fi
   fi
-  printf -v command 'printf %%s %q | gh workflow run o-release-publish.yml --repo %q --ref %q --json' \
+  printf -v command 'printf %%s %q | gh workflow run aurotrone-release-publish.yml --repo %q --ref %q --json' \
     "$inputs_json" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
   if [[ -n "${release_version:-}" ]]; then
     printf -v command 'npm view --prefer-online --registry=https://registry.npmjs.org %q version && %s' \
-      "o@${release_version}" "$command"
+      "aurotrone@${release_version}" "$command"
   fi
   printf 'Release recovery command:\n%s\n' "$command"
   {
@@ -198,7 +198,7 @@ sweep_superseded_children() {
 
 
     for run_state in requested action_required waiting pending queued in_progress; do
-      runs="$(gh_read run list --repo "$GITHUB_REPOSITORY" --workflow o-release-publish.yml \
+      runs="$(gh_read run list --repo "$GITHUB_REPOSITORY" --workflow aurotrone-release-publish.yml \
         --status "$run_state" --limit 1000 --json databaseId,displayTitle,headBranch)" || return 1
       if jq -e --arg id "$GITHUB_RUN_ID" '
         length >= 1000 or any(.[]; (.databaseId | tostring) != $id and
@@ -250,7 +250,7 @@ sweep_superseded_children() {
         jq -e --arg repo "$GITHUB_REPOSITORY" --arg id "$parent_id" --argjson attempt "$parent_attempt" \
           --arg current "$GITHUB_RUN_ID" --argjson current_attempt "$GITHUB_RUN_ATTEMPT" '
           (.id | tostring) == $id and .repository.full_name == $repo and .head_repository.full_name == $repo and
-          .event == "workflow_dispatch" and (.path | split("@")[0]) == ".github/workflows/o-release-publish.yml" and
+          .event == "workflow_dispatch" and (.path | split("@")[0]) == ".github/workflows/aurotrone-release-publish.yml" and
           (if $id == $current then .run_attempt == $current_attempt and $attempt < $current_attempt
            else .run_attempt == $attempt and .status == "completed" and
              (.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") end)
@@ -268,7 +268,7 @@ sweep_superseded_children() {
           echo "- ${hint}" >> "$GITHUB_STEP_SUMMARY"
 
 
-          if [[ "$workflow" != o-npm-release.yml ]]; then
+          if [[ "$workflow" != aurotrone-npm-release.yml ]]; then
             echo "Publisher slot for ${workflow} remains occupied; refusing before child dispatch." >&2
             return 1
           fi
@@ -307,7 +307,7 @@ require_aurohub_dispatch_available() {
 
 report_child_dispatch_unknown() {
   local workflow="$1" workflow_ref="$2" reason="$3" message
-  message="Child dispatch acceptance unknown (${reason}): parent=${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}, parent_workflow=o-release-publish.yml, parent_ref=${GITHUB_REF}, workflow=${workflow}, ref=${workflow_ref}. Hold publication and manually reconcile the original parent attempt and workflow dispatch before any retry; do not blindly redispatch."
+  message="Child dispatch acceptance unknown (${reason}): parent=${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}, parent_workflow=aurotrone-release-publish.yml, parent_ref=${GITHUB_REF}, workflow=${workflow}, ref=${workflow_ref}. Hold publication and manually reconcile the original parent attempt and workflow dispatch before any retry; do not blindly redispatch."
   echo "::error::${message}" >&2
   echo "- ${message}" >> "$GITHUB_STEP_SUMMARY"
 }
@@ -353,7 +353,7 @@ dispatch_workflow_at_ref() {
 
 
   case "$workflow" in
-    o-release-publish.yml|o-npm-release.yml|plugin-npm-release.yml|plugin-aurohub-release.yml|plugin-aurohub-new.yml|plugin-aurohub-recovery.yml)
+    aurotrone-release-publish.yml|aurotrone-npm-release.yml|plugin-npm-release.yml|plugin-aurohub-release.yml|plugin-aurohub-new.yml|plugin-aurohub-recovery.yml)
       if [[ -n "${FAST_TRACK_REQUEST_JSON:-}" ]]; then
         inputs_json="$(jq -ce --arg approval "$FAST_TRACK_REQUEST_JSON" '
           if has("fast_track_request") and .fast_track_request != $approval then
@@ -403,12 +403,12 @@ dispatch_workflow_at_ref() {
 
   local output_key="" env_key=""
   case "$workflow" in
-    o-release-publish.yml) output_key=detached_aurohub_run_id; env_key=RELEASE_DETACHED_AUROHUB_RUN_ID ;;
+    aurotrone-release-publish.yml) output_key=detached_aurohub_run_id; env_key=RELEASE_DETACHED_AUROHUB_RUN_ID ;;
     plugin-npm-release.yml) output_key=plugin_npm_run_id; env_key=CHILD_PLUGIN_NPM_RUN_ID ;;
     plugin-aurohub-release.yml) output_key=plugin_aurohub_run_id; env_key=RELEASE_AUROHUB_RUN_ID ;;
     plugin-aurohub-recovery.yml) output_key=aurohub_recovery_run_id; env_key=CHILD_AUROHUB_RECOVERY_RUN_ID ;;
     plugin-aurohub-new.yml) output_key=plugin_aurohub_bootstrap_run_id; env_key=RELEASE_AUROHUB_BOOTSTRAP_RUN_ID ;;
-    o-npm-release.yml) output_key=o_npm_run_id; env_key=CHILD_AUROTRONE_NPM_RUN_ID ;;
+    aurotrone-npm-release.yml) output_key=aurotrone_npm_run_id; env_key=CHILD_AUROTRONE_NPM_RUN_ID ;;
   esac
   if [[ -n "$output_key" && -n "${GITHUB_OUTPUT:-}" ]]; then
     echo "${output_key}=${run_id}" >> "$GITHUB_OUTPUT" || return 1
@@ -560,7 +560,7 @@ wait_for_run() {
 
     failed_json="$(jq -c --arg workflow "$workflow" '
       [.[] | select(.status == "completed" and .conclusion != "success" and .conclusion != "skipped")
-        | select(($workflow == "o-npm-release.yml" and
+        | select(($workflow == "aurotrone-npm-release.yml" and
           .name == "Notify Windows of published Gateway packages" and
           (.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled")) | not)]
     ' <<< "${jobs_json}")" || return 1
@@ -688,19 +688,19 @@ guard_existing_public_release() {
   echo "- GitHub release: resuming canonical public page; evidence will be verified and completed" >> "$GITHUB_STEP_SUMMARY"
 }
 
-resolve_o_npm_publish_state() {
+resolve_aurotrone_npm_publish_state() {
   local artifact_name manifest_dir manifest_path manifest_sha manifest_tarball_sha published_sha published_tarball_path published_tarball_url release_version
   local resume_state resume_url provenance_path published_sha512
 
-  o_npm_already_published="false"
+  aurotrone_npm_already_published="false"
   if [[ "${PUBLISH_AUROTRONE_NPM}" != "true" ]]; then
     return 0
   fi
 
   release_version="${RELEASE_TAG#v}"
-  if ! npm view --prefer-online "o@${release_version}" version >/dev/null 2>&1; then
+  if ! npm view --prefer-online "aurotrone@${release_version}" version >/dev/null 2>&1; then
     if [[ -n "${AUROTRONE_NPM_RESUME_RUN_ID:-}" ]]; then
-      echo "Cannot read o@${release_version} from npm yet; original run ${AUROTRONE_NPM_RESUME_RUN_ID} is pinned. Wait for verified registry readback before resuming; do not start a new publish." >&2
+      echo "Cannot read aurotrone@${release_version} from npm yet; original run ${AUROTRONE_NPM_RESUME_RUN_ID} is pinned. Wait for verified registry readback before resuming; do not start a new publish." >&2
       return 1
     fi
     return 0
@@ -710,8 +710,8 @@ resolve_o_npm_publish_state() {
 
 
 
-  artifact_name="${PREFLIGHT_ARTIFACT_NAME:-o-npm-preflight-${RELEASE_TAG}}"
-  manifest_dir="${RUNNER_TEMP}/o-npm-resume-preflight"
+  artifact_name="${PREFLIGHT_ARTIFACT_NAME:-aurotrone-npm-preflight-${RELEASE_TAG}}"
+  manifest_dir="${RUNNER_TEMP}/aurotrone-npm-resume-preflight"
   rm -rf "${manifest_dir}"
   mkdir -p "${manifest_dir}"
   gh run download "${PREFLIGHT_ARTIFACT_RUN_ID}" \
@@ -722,10 +722,10 @@ resolve_o_npm_publish_state() {
   manifest_sha="$(jq -er '.releaseSha' "${manifest_path}")"
   manifest_tarball_sha="$(jq -er '.tarballSha256' "${manifest_path}")"
   if [[ "${manifest_sha}" != "${TARGET_SHA}" ]]; then
-    echo "o@${release_version} is already on npm but preflight ${PREFLIGHT_ARTIFACT_RUN_ID} was built from ${manifest_sha}, not ${TARGET_SHA}; refusing to resume." >&2
+    echo "aurotrone@${release_version} is already on npm but preflight ${PREFLIGHT_ARTIFACT_RUN_ID} was built from ${manifest_sha}, not ${TARGET_SHA}; refusing to resume." >&2
     exit 1
   fi
-  published_tarball_url="$(npm view "o@${release_version}" dist.tarball)"
+  published_tarball_url="$(npm view "aurotrone@${release_version}" dist.tarball)"
   published_tarball_path="${manifest_dir}/published.tgz"
 
 
@@ -738,7 +738,7 @@ resolve_o_npm_publish_state() {
   published_sha="$(sha256sum "${published_tarball_path}" | awk '{print $1}')"
   if [[ "${published_sha}" != "${manifest_tarball_sha}" ]]; then
     {
-      echo "o@${release_version} is already published on npm but its tarball does not match this tag's preflight artifact."
+      echo "aurotrone@${release_version} is already published on npm but its tarball does not match this tag's preflight artifact."
       echo "Published sha256: ${published_sha}"
       echo "Preflight tarballSha256: ${manifest_tarball_sha}"
       echo "Cut a correction tag instead of resuming this publish."
@@ -748,25 +748,25 @@ resolve_o_npm_publish_state() {
 
   provenance_path="${manifest_dir}/npm-provenance.json"
   curl -fsSL --connect-timeout 10 --max-time 60 --max-filesize 4194304 \
-    "https://registry.npmjs.org/-/npm/v1/attestations/o@${release_version}" \
+    "https://registry.npmjs.org/-/npm/v1/attestations/aurotrone@${release_version}" \
     -o "${provenance_path}"
   published_sha512="$(sha512sum "${published_tarball_path}" | awk '{print $1}')"
-  resume_state="$(node --import "${GITHUB_WORKSPACE}/.release-harness/scripts/tsx.mjs" "${GITHUB_WORKSPACE}/.release-harness/scripts/o-npm-resume-run.mts" \
+  resume_state="$(node --import "${GITHUB_WORKSPACE}/.release-harness/scripts/tsx.mjs" "${GITHUB_WORKSPACE}/.release-harness/scripts/aurotrone-npm-resume-run.mts" \
     --repo "${GITHUB_REPOSITORY}" \
     --run-id "${AUROTRONE_NPM_RESUME_RUN_ID}" \
     --version "${release_version}" \
     --tarball-sha512 "${published_sha512}" \
     --provenance-file "${provenance_path}")"
   AUROTRONE_NPM_RESUME_RUN_ID="$(printf '%s' "${resume_state}" | jq -er '.runId')"
-  echo "o_npm_resume_run_id=${AUROTRONE_NPM_RESUME_RUN_ID}" >> "$GITHUB_OUTPUT"
-  o_npm_run_attempt="$(printf '%s' "${resume_state}" | jq -er '.runAttempt')"
-  echo "o_npm_resume_run_attempt=${o_npm_run_attempt}" >> "$GITHUB_OUTPUT"
+  echo "aurotrone_npm_resume_run_id=${AUROTRONE_NPM_RESUME_RUN_ID}" >> "$GITHUB_OUTPUT"
+  aurotrone_npm_run_attempt="$(printf '%s' "${resume_state}" | jq -er '.runAttempt')"
+  echo "aurotrone_npm_resume_run_attempt=${aurotrone_npm_run_attempt}" >> "$GITHUB_OUTPUT"
   resume_url="$(printf '%s' "${resume_state}" | jq -er '.url')"
-  o_npm_expected_workflow_ref="$(printf '%s' "${resume_state}" | jq -er '.workflowRef')"
-  o_npm_expected_workflow_sha="$(printf '%s' "${resume_state}" | jq -er '.workflowSha')"
+  aurotrone_npm_expected_workflow_ref="$(printf '%s' "${resume_state}" | jq -er '.workflowRef')"
+  aurotrone_npm_expected_workflow_sha="$(printf '%s' "${resume_state}" | jq -er '.workflowSha')"
 
-  o_npm_already_published="true"
-  echo "o@${release_version} is already published on npm with this tag's preflight tarball; resuming from ${resume_url}."
+  aurotrone_npm_already_published="true"
+  echo "aurotrone@${release_version} is already published on npm with this tag's preflight tarball; resuming from ${resume_url}."
 }
 
 resolve_aurohub_release_plan() {
@@ -900,7 +900,7 @@ canonical_release_body_matches() {
 }
 
 assert_initial_release_body() {
-  if [[ "$1" == *'<!-- o-release-publication:docs-v1 -->'* ]]; then
+  if [[ "$1" == *'<!-- aurotrone-release-publication:docs-v1 -->'* ]]; then
     echo "Release body belongs to post-docs publication; the initial publisher cannot overwrite it." >&2
     return 1
   fi
@@ -969,39 +969,39 @@ create_or_update_github_release() {
 verify_android_release_asset_contract() {
   local actual_android_assets actual_digest expected_android_assets expected_digest expected_hash release_json verify_dir
   local -a required_assets=(
-    "O-Android.apk"
-    "O-Android-SHA256SUMS.txt"
+    "Aurotrone-Android.apk"
+    "Aurotrone-Android-SHA256SUMS.txt"
   )
 
   release_json="$(gh_read release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json assets,url)" || return 1
   expected_android_assets="$(printf '%s\n' "${required_assets[@]}" | jq -R . | jq -sc 'sort')"
   actual_android_assets="$(printf '%s' "${release_json}" | jq -c '
-    [.assets[]? | select(.name | startswith("O-Android")) | .name] | sort
+    [.assets[]? | select(.name | startswith("Aurotrone-Android")) | .name] | sort
   ')"
   if [[ "${actual_android_assets}" != "${expected_android_assets}" ]]; then
     echo "Stable release Android asset names do not match the canonical contract." >&2
     return 1
   fi
 
-  verify_dir="${RUNNER_TEMP}/o-android-release-contract"
+  verify_dir="${RUNNER_TEMP}/aurotrone-android-release-contract"
   rm -rf "${verify_dir}"
   mkdir -p "${verify_dir}"
   gh release download "${RELEASE_TAG}" \
     --repo "${GITHUB_REPOSITORY}" \
-    --pattern "O-Android.apk" \
-    --pattern "O-Android-SHA256SUMS.txt" \
+    --pattern "Aurotrone-Android.apk" \
+    --pattern "Aurotrone-Android-SHA256SUMS.txt" \
     --dir "${verify_dir}" || return 1
   (
     cd "${verify_dir}"
-    sha256sum --strict --check O-Android-SHA256SUMS.txt
+    sha256sum --strict --check Aurotrone-Android-SHA256SUMS.txt
   ) || return 1
-  expected_hash="$(awk '$2 == "O-Android.apk" { print $1 }' "${verify_dir}/O-Android-SHA256SUMS.txt")"
+  expected_hash="$(awk '$2 == "Aurotrone-Android.apk" { print $1 }' "${verify_dir}/Aurotrone-Android-SHA256SUMS.txt")"
   if [[ ! "${expected_hash}" =~ ^[a-f0-9]{64}$ ]]; then
     echo "Android checksum manifest does not contain the canonical APK entry." >&2
     return 1
   fi
   expected_digest="sha256:${expected_hash}"
-  actual_digest="$(printf '%s' "${release_json}" | jq -r '.assets[]? | select(.name == "O-Android.apk") | .digest // empty')"
+  actual_digest="$(printf '%s' "${release_json}" | jq -r '.assets[]? | select(.name == "Aurotrone-Android.apk") | .digest // empty')"
   if [[ "${actual_digest}" != "${expected_digest}" ]]; then
     echo "Android release APK digest does not match its checksum manifest." >&2
     return 1
@@ -1009,7 +1009,7 @@ verify_android_release_asset_contract() {
 
 
 
-  gh attestation verify "${verify_dir}/O-Android.apk" \
+  gh attestation verify "${verify_dir}/Aurotrone-Android.apk" \
     --repo "${GITHUB_REPOSITORY}" \
     --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/android-release.yml" \
     --source-ref "refs/tags/${RELEASE_TAG}" \
@@ -1135,7 +1135,7 @@ promote_android_release_asset() {
 
 
   if verify_android_release_asset_contract >/dev/null 2>&1; then
-    android_release_note="- Android APK: previously published assets verified; https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/O-Android.apk"
+    android_release_note="- Android APK: previously published assets verified; https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/Aurotrone-Android.apk"
     echo "${android_release_note}" >> "${GITHUB_STEP_SUMMARY}"
     return 0
   fi
@@ -1156,10 +1156,10 @@ promote_android_release_asset() {
 upload_dependency_evidence_release_asset() {
   local release_version download_dir asset_path asset_name artifact_name
   release_version="${RELEASE_TAG#v}"
-  download_dir="${RUNNER_TEMP}/o-release-dependency-evidence-asset"
-  asset_name="o-${release_version}-dependency-evidence.zip"
+  download_dir="${RUNNER_TEMP}/aurotrone-release-dependency-evidence-asset"
+  asset_name="aurotrone-${release_version}-dependency-evidence.zip"
   asset_path="${RUNNER_TEMP}/${asset_name}"
-  artifact_name="${PREFLIGHT_ARTIFACT_NAME:-o-npm-preflight-${RELEASE_TAG}}"
+  artifact_name="${PREFLIGHT_ARTIFACT_NAME:-aurotrone-npm-preflight-${RELEASE_TAG}}"
 
   rm -rf "${download_dir}" "${asset_path}"
   mkdir -p "${download_dir}"
@@ -1217,7 +1217,7 @@ attach_or_verify_release_asset() {
   local source_path="$1"
   local asset_name="$2"
   local comparison_mode="${3:-exact}"
-  local existing_dir="${RUNNER_TEMP}/o-release-existing-assets/${asset_name}"
+  local existing_dir="${RUNNER_TEMP}/aurotrone-release-existing-assets/${asset_name}"
   local existing_path="${existing_dir}/${asset_name}"
 
   case "${comparison_mode}" in
@@ -1264,14 +1264,14 @@ upload_release_evidence_assets() {
   local release_version manifest_path evidence_path manifest_asset evidence_asset
   release_version="${RELEASE_TAG#v}"
   evidence_path="${POSTPUBLISH_EVIDENCE_DIR}/release-postpublish-evidence.json"
-  evidence_asset="o-${release_version}-postpublish-evidence.json"
+  evidence_asset="aurotrone-${release_version}-postpublish-evidence.json"
 
   if [[ "${RELEASE_EVIDENCE_MODE}" == "authorized-beta-focused-v1" ]]; then
     manifest_path="${FOCUSED_RELEASE_EVIDENCE_DIR}/evidence.json"
-    manifest_asset="o-${release_version}-authorized-focused-evidence.json"
+    manifest_asset="aurotrone-${release_version}-authorized-focused-evidence.json"
   else
     manifest_path="${FULL_RELEASE_VALIDATION_MANIFEST_DIR}/full-release-validation-manifest.json"
-    manifest_asset="o-${release_version}-release-manifest.json"
+    manifest_asset="aurotrone-${release_version}-release-manifest.json"
   fi
   if [[ ! -f "${manifest_path}" ]]; then
     echo "Release evidence is missing for mode ${RELEASE_EVIDENCE_MODE}: ${manifest_path}." >&2
@@ -1283,7 +1283,7 @@ upload_release_evidence_assets() {
   fi
 
   if [[ -n "${FAST_TRACK_REQUEST_JSON:-}" ]]; then
-    local approval_asset="o-${release_version}-fast-track-approval.json"
+    local approval_asset="aurotrone-${release_version}-fast-track-approval.json"
     printf '%s\n' "$FAST_TRACK_REQUEST_JSON" > "${RUNNER_TEMP}/${approval_asset}"
     (cd "${RUNNER_TEMP}" && sha256sum "$approval_asset" > "${approval_asset}.sha256")
     attach_or_verify_release_asset "${RUNNER_TEMP}/${approval_asset}" "$approval_asset"
@@ -1314,12 +1314,12 @@ upload_release_evidence_assets() {
 
 wait_for_core_npm_visibility() {
   local version="${RELEASE_TAG#v}" selector="${RELEASE_NPM_DIST_TAG}" started=$SECONDS
-  local tarball="https://registry.npmjs.org/o/-/o-${version}.tgz" status
+  local tarball="https://registry.npmjs.org/aurotrone/-/aurotrone-${version}.tgz" status
   local deadline=$((SECONDS + ${RELEASE_NPM_VISIBILITY_TIMEOUT_SECONDS:-3600})) document state last_state=""
   while true; do
     state="registry unavailable"
     if document="$(curl -fsSL --connect-timeout 10 --max-time 60 \
-      -H 'Accept: application/vnd.npm.install-v1+json' -H 'Cache-Control: no-cache' https://registry.npmjs.org/o)"; then
+      -H 'Accept: application/vnd.npm.install-v1+json' -H 'Cache-Control: no-cache' https://registry.npmjs.org/aurotrone)"; then
       state="$(jq -cr --arg version "$version" --arg selector "$selector" \
         '{versionVisible: (.versions[$version] != null), selectorVersion: (."dist-tags"[$selector] // null)}' <<< "$document" 2>/dev/null)" || state="invalid registry document"
       if jq -e --arg version "$version" '.versionVisible == true and .selectorVersion == $version' <<< "$state" >/dev/null 2>&1; then
@@ -1328,7 +1328,7 @@ wait_for_core_npm_visibility() {
           -H 'Cache-Control: no-cache' --output /dev/null --write-out '%{http_code}' "$tarball")"; then
           case "$status" in
             200|206)
-              echo "- npm registry: o@${version} visible under ${selector}, tarball readable after $((SECONDS - started))s" >> "$GITHUB_STEP_SUMMARY"
+              echo "- npm registry: aurotrone@${version} visible under ${selector}, tarball readable after $((SECONDS - started))s" >> "$GITHUB_STEP_SUMMARY"
               return 0
               ;;
             404|408|425|429|5??) state="metadata visible, tarball HTTP ${status}" ;;
@@ -1340,11 +1340,11 @@ wait_for_core_npm_visibility() {
       fi
     fi
     if [[ "$state" != "$last_state" ]]; then
-      echo "Waiting for o@${version} under ${selector}: ${state}" >&2
+      echo "Waiting for aurotrone@${version} under ${selector}: ${state}" >&2
       last_state="$state"
     fi
     if (( SECONDS >= deadline )); then
-      echo "npm visibility deadline exhausted for o@${version} under ${selector}: ${state}" >&2
+      echo "npm visibility deadline exhausted for aurotrone@${version} under ${selector}: ${state}" >&2
       return 1
     fi
     sleep 15
@@ -1353,15 +1353,15 @@ wait_for_core_npm_visibility() {
 
 sync_npm_beta_floor() {
   [[ "${RELEASE_NPM_DIST_TAG}" == latest ]] || return 0
-  local repo="${RELEASE_LEDGER_REPOSITORY:-o/releases}" response run_id run_url reason
+  local repo="${RELEASE_LEDGER_REPOSITORY:-aurotrone/releases}" response run_id run_url reason
   local started=$SECONDS last_progress=$SECONDS last_status="" status
   local deadline=$((SECONDS + ${RELEASE_NPM_DIST_TAG_SYNC_TIMEOUT_SECONDS:-3000}))
-  local manual="run gh workflow run o-npm-dist-tags.yml --repo ${RELEASE_LEDGER_REPOSITORY:-o/releases} --ref main -f mode=sync_beta_to_stable before verification"
+  local manual="run gh workflow run aurotrone-npm-dist-tags.yml --repo ${RELEASE_LEDGER_REPOSITORY:-aurotrone/releases} --ref main -f mode=sync_beta_to_stable before verification"
   reason="release-ledger token unavailable"
   if [[ -n "${RELEASE_LEDGER_TOKEN:-}" ]]; then
     reason="release-ledger dispatch failed"
     if response="$(GH_TOKEN="$RELEASE_LEDGER_TOKEN" gh api --method POST \
-      -H 'X-GitHub-Api-Version: 2026-03-10' "repos/${repo}/actions/workflows/o-npm-dist-tags.yml/dispatches" \
+      -H 'X-GitHub-Api-Version: 2026-03-10' "repos/${repo}/actions/workflows/aurotrone-npm-dist-tags.yml/dispatches" \
       --input - <<< '{"ref":"main","inputs":{"mode":"sync_beta_to_stable"}}')" &&
       run_id="$(jq -er '.workflow_run_id | tostring | select(test("^[1-9][0-9]*$"))' <<< "$response")"; then
       run_url="https://github.com/${repo}/actions/runs/${run_id}"
@@ -1428,8 +1428,8 @@ verify_published_release() {
   )
 
 
-  if [[ -n "${o_npm_run_id// }" ]]; then
-    verify_args+=(--o-npm-run "${o_npm_run_id}")
+  if [[ -n "${aurotrone_npm_run_id// }" ]]; then
+    verify_args+=(--aurotrone-npm-run "${aurotrone_npm_run_id}")
   fi
   if [[ -n "${PLUGINS// }" ]]; then
     verify_args+=(--plugins "${PLUGINS}")
@@ -1447,13 +1447,13 @@ verify_published_release() {
     verifier="release-verify-publish.ts"
     verify_args+=(
       --postpublish-verifier
-      "${GITHUB_WORKSPACE}/.release-harness/scripts/o-npm-postpublish-verify.ts"
+      "${GITHUB_WORKSPACE}/.release-harness/scripts/aurotrone-npm-postpublish-verify.ts"
     )
   fi
 
-  AUROTRONE_NPM_EXPECTED_WORKFLOW_REF="${o_npm_expected_workflow_ref}" \
-    AUROTRONE_NPM_EXPECTED_WORKFLOW_SHA="${o_npm_expected_workflow_sha}" \
-    AUROTRONE_NPM_EXPECTED_RUN_ATTEMPT="${o_npm_run_attempt}" \
+  AUROTRONE_NPM_EXPECTED_WORKFLOW_REF="${aurotrone_npm_expected_workflow_ref}" \
+    AUROTRONE_NPM_EXPECTED_WORKFLOW_SHA="${aurotrone_npm_expected_workflow_sha}" \
+    AUROTRONE_NPM_EXPECTED_RUN_ATTEMPT="${aurotrone_npm_run_attempt}" \
     node --import "${GITHUB_WORKSPACE}/.release-harness/scripts/tsx.mjs" \
       "${GITHUB_WORKSPACE}/.release-harness/scripts/${verifier}" \
       "${verify_args[@]}"
@@ -1545,8 +1545,8 @@ append_release_proof_to_github_release() {
   notes_file="${RUNNER_TEMP}/release-notes-with-proof.md"
   metadata_file="${RUNNER_TEMP}/release-notes-with-proof.json"
   evidence_path="${POSTPUBLISH_EVIDENCE_DIR}/release-postpublish-evidence.json"
-  tarball="$(jq -er '.oNpmTarball | select(type == "string" and length > 0)' "${evidence_path}")"
-  integrity="$(jq -er '.oNpmIntegrity | select(type == "string" and length > 0)' "${evidence_path}")"
+  tarball="$(jq -er '.aurotroneNpmTarball | select(type == "string" and length > 0)' "${evidence_path}")"
+  integrity="$(jq -er '.aurotroneNpmIntegrity | select(type == "string" and length > 0)' "${evidence_path}")"
 
   if [[ -n "${NPM_TELEGRAM_RUN_ID// }" ]]; then
     telegram_line="- npm Telegram beta E2E: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${NPM_TELEGRAM_RUN_ID}"
@@ -1577,8 +1577,8 @@ append_release_proof_to_github_release() {
     RELEASE_VALIDATION_LABEL="${proof_label}" \
     RELEASE_VALIDATION_RUN_ID="${proof_run_id}" \
     PLUGIN_NPM_RUN_ID="${plugin_npm_run_id}" \
-    AUROTRONE_NPM_RUN_ID="${o_npm_run_id}" \
-    AUROTRONE_NPM_RUN_ATTEMPT="${o_npm_run_attempt}" \
+    AUROTRONE_NPM_RUN_ID="${aurotrone_npm_run_id}" \
+    AUROTRONE_NPM_RUN_ATTEMPT="${aurotrone_npm_run_attempt}" \
     AUROHUB_LINE="${aurohub_line}" \
     TELEGRAM_LINE="${telegram_line}" \
     ANDROID_LINE="${android_line}" \
@@ -1593,11 +1593,11 @@ if (!proofFile) {
 const section = [
   "### Release verification",
   "",
-  `- npm package: https://www.npmjs.com/package/o/v/${process.env.RELEASE_VERSION}`,
+  `- npm package: https://www.npmjs.com/package/aurotrone/v/${process.env.RELEASE_VERSION}`,
   `- registry tarball: ${process.env.RELEASE_TARBALL}`,
   `- integrity: \`${process.env.RELEASE_INTEGRITY}\``,
   `- release SHA: \`${process.env.RELEASE_SHA}\``,
-  `- full release CI report: https://github.com/o/releases/blob/main/evidence/${process.env.RELEASE_VERSION}/release-evidence.md`,
+  `- full release CI report: https://github.com/aurotrone/releases/blob/main/evidence/${process.env.RELEASE_VERSION}/release-evidence.md`,
   `- release publish: https://github.com/${process.env.RELEASE_REPO}/actions/runs/${process.env.RELEASE_PUBLISH_RUN_ID}`,
   `- npm preflight: https://github.com/${process.env.RELEASE_REPO}/actions/runs/${process.env.PREFLIGHT_ARTIFACT_RUN_ID}`,
   `- ${process.env.RELEASE_VALIDATION_LABEL}: https://github.com/${process.env.RELEASE_REPO}/actions/runs/${process.env.RELEASE_VALIDATION_RUN_ID}`,

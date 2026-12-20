@@ -205,10 +205,10 @@ try {
     values.present ? base : target,
   ]);
   const retainedFetchedRefs = [...readRefs().keys()].filter((ref) =>
-    ref.startsWith("refs/o/fetched/"),
+    ref.startsWith("refs/aurotrone/fetched/"),
   );
   if (sequential && !values["base-file"]) {
-    assert.equal(readRefs().get(`refs/o/fetched/${target}`), target);
+    assert.equal(readRefs().get(`refs/aurotrone/fetched/${target}`), target);
     assert(packet.includes(`fetch> have ${sequential.first}`));
   }
   if (values.contents) {

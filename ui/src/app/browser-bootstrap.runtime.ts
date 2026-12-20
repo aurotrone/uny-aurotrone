@@ -4,7 +4,7 @@ import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/
 import { readResponseTextWithLimit } from "../lib/response-body.ts";
 import type { ApplicationGateway, ApplicationGatewaySnapshot } from "./gateway.ts";
 
-const BROWSER_BOOTSTRAP_PATH = "/.well-known/o/browser-bootstrap";
+const BROWSER_BOOTSTRAP_PATH = "/.well-known/aurotrone/browser-bootstrap";
 const BROWSER_BOOTSTRAP_TIMEOUT_MS = 45_000;
 
 export function startBrowserBootstrapRecovery(

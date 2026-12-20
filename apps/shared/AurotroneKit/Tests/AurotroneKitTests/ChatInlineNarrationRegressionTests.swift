@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatInlineNarrationRegressionTests {
     @Test func `completed narration folds with its work into one disclosure above the answer`() {
@@ -31,7 +31,7 @@ struct ChatInlineNarrationRegressionTests {
         #expect(before.compactMap(Self.workID) == after.compactMap(Self.workID))
     }
 
-    private static func project(_ messages: [OChatMessage]) -> [ChatTranscriptRow] {
+    private static func project(_ messages: [AurotroneChatMessage]) -> [ChatTranscriptRow] {
         ChatTranscriptRow.collapseCompletedWork(
             ChatTranscriptRow.build(from: ChatTranscriptRow.mergeToolResults(in: messages).answeredByOpenAI()),
             runWorking: false)
@@ -42,16 +42,12 @@ struct ChatInlineNarrationRegressionTests {
         return nil
     }
 
-    private static func message(_ text: String, phase: String) -> OChatMessage {
-        OChatMessage(
-            role: "assistant",
-            content: [.init(type: "text", text: text)],
-            timestamp: nil,
-            phase: phase)
+    private static func message(_ text: String, phase: String) -> AurotroneChatMessage {
+        testChatText(role: "assistant", text: text, at: nil, phase: phase)
     }
 
-    private static func work(_ id: String) -> OChatMessage {
-        OChatMessage(
+    private static func work(_ id: String) -> AurotroneChatMessage {
+        AurotroneChatMessage(
             role: "assistant",
             content: [
                 .init(type: "toolCall", id: id, name: "read"),

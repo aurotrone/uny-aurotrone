@@ -1,16 +1,16 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.appearanceAccentPalette
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.gateway.GatewayMethod
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroPrimaryButton
-import ai.o.app.ui.design.AuroTextField
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.appearanceAccentPalette
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.gateway.GatewayMethod
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroPrimaryButton
+import ai.aurotrone.app.ui.design.AuroTextField
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -738,7 +738,7 @@ class SettingsDetailInsetsTest {
   private fun verifyAppearanceSwatches() {
     val app = RuntimeEnvironment.getApplication() as NodeApp
     app
-      .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -984,7 +984,7 @@ class SettingsDetailInsetsTest {
       val originalRequester =
         ReflectionHelpers.getField<Lazy<(String, String?) -> String>>(runtime, "screenshotRequester\$delegate").value
       val requester: (String, String?) -> String = { method, params ->
-        if (method != GatewayMethod.AurotroneChat.rawValue) {
+        if (method != GatewayMethod.OpenauroChat.rawValue) {
           originalRequester(method, params)
         } else {
           val index = fixture.requests.size

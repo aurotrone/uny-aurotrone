@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -6,14 +6,14 @@ import {
   readProviderJsonResponse,
   resolveProviderHttpRequestConfigWithOriginTrust,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
-import { mergeSsrFPolicies, type SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+import { mergeSsrFPolicies, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeAuroRouterApiBaseUrl } from "./base-url.js";
 
 export type AuroRouterCapabilityOffer = {
@@ -40,7 +40,7 @@ const UNIFIED_ROUTES: Record<string, string> = {
 };
 
 export function resolveAuroRouterCapabilityHttpContext(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   apiKey: string,
   capability: Parameters<
     typeof resolveProviderHttpRequestConfigWithOriginTrust

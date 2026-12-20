@@ -21,7 +21,7 @@ type Creation = {
   committed?: { jobId: string; deadlineAtMs: number; maxRuns: number; survivesRestart: boolean };
 };
 const creationScope = resolveGlobalSingleton(
-  Symbol.for("o.pluginCommandScheduleCreation"),
+  Symbol.for("aurotrone.pluginCommandScheduleCreation"),
   () => new AsyncLocalStorage<Creation>(),
 );
 

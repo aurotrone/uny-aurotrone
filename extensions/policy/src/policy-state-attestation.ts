@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { PolicyAttestation, PolicyEvidence } from "./policy-state-types.js";
 
 export function policyDocumentHash(policy: unknown): string {

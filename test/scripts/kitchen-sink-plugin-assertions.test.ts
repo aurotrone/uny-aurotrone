@@ -50,7 +50,7 @@ const SYNCHRONIZED_FULL_DIAGNOSTICS = [
   WORKER_PROBE_DIAGNOSTIC,
 ];
 
-function fullSurfaceInspectPayload(pluginId = "o-kitchen-sink-fixture") {
+function fullSurfaceInspectPayload(pluginId = "aurotrone-kitchen-sink-fixture") {
   const diagnostics: Array<{ level: string; message: string }> = [];
   return {
     commands: ["kitchen"],
@@ -124,13 +124,13 @@ function runAssertInstalled({
 } = {}) {
   const { parent, home, scratchRoot } = scanFixture();
   const label = "installed";
-  const pluginId = "o-kitchen-sink-fixture";
+  const pluginId = "aurotrone-kitchen-sink-fixture";
   const spec = "@aurotrone/kitchen-sink@latest";
   const installPath =
     source === "npm"
       ? path.join(parent, "install")
-      : home + path.sep + (installPathRelative ?? path.join(".o", "extensions", pluginId));
-  mkdirSync(path.join(home, ".o", "extensions"), { recursive: true });
+      : home + path.sep + (installPathRelative ?? path.join(".aurotrone", "extensions", pluginId));
+  mkdirSync(path.join(home, ".aurotrone", "extensions"), { recursive: true });
   mkdirSync(installPath, { recursive: true });
   const expectedHostRoot = path.join(parent, "standalone", "runtime");
   if (standaloneHost) {
@@ -148,7 +148,7 @@ function runAssertInstalled({
   writeReport("plugins", { diagnostics, plugins: [{ id: pluginId, status: "loaded" }] });
   writeReport("inspect", payload);
   writeReport("inspect-all", allInspectPayload ?? [payload]);
-  writeJson(path.join(home, ".o", "plugins", "installs.json"), {
+  writeJson(path.join(home, ".aurotrone", "plugins", "installs.json"), {
     installRecords: {
       [pluginId]: {
         installPath,
@@ -185,8 +185,8 @@ function runAssertInstalled({
     AUROTRONE_E2E_HOST_ROOT: standaloneHost ? expectedHostRoot : "",
     ...env,
     HOME: home,
-    AUROTRONE_STATE_DIR: path.join(home, ".o"),
-    AUROTRONE_CONFIG_PATH: path.join(home, ".o", "o.json"),
+    AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
+    AUROTRONE_CONFIG_PATH: path.join(home, ".aurotrone", "aurotrone.json"),
     KITCHEN_SINK_ID: pluginId,
     KITCHEN_SINK_LABEL: label,
     KITCHEN_SINK_SOURCE: source,
@@ -281,7 +281,7 @@ function serverFixture(parent: string) {
 }
 
 function scanFixture() {
-  const parent = tempDirs.make("o-kitchen-sink-scan-");
+  const parent = tempDirs.make("aurotrone-kitchen-sink-scan-");
   const home = path.join(parent, "home");
   const scratchRoot = path.join(parent, "scratch");
   mkdirSync(home, { recursive: true });
@@ -297,7 +297,7 @@ function scanFixture() {
 }
 
 it("bounds expected-failure output before matching failure diagnostics", () => {
-  const scratchRoot = tempDirs.make("o-kitchen-sink-failure-cap-");
+  const scratchRoot = tempDirs.make("aurotrone-kitchen-sink-failure-cap-");
   const outputPath = path.join(scratchRoot, "expected-failure.log");
   writeFileSync(outputPath, "x".repeat(128));
 
@@ -390,7 +390,7 @@ it.each(rejections)("rejects installed plugin reports: %s", (_name, options, mes
 });
 
 it("retains bounded redacted inspection failure details without dumping config", () => {
-  const redactor = path.join(tempDirs.make("o-inspection-redactor-"), "redactor.mjs");
+  const redactor = path.join(tempDirs.make("aurotrone-inspection-redactor-"), "redactor.mjs");
   const secret = `FIXTURE_SECRET_${"x".repeat(5000)}_END`;
   writeFileSync(
     redactor,
@@ -430,7 +430,7 @@ it("retains bounded redacted inspection failure details without dumping config",
 });
 
 it("keeps inspection failure details private when the canonical redactor fails", () => {
-  const redactor = path.join(tempDirs.make("o-inspection-redactor-"), "redactor.mjs");
+  const redactor = path.join(tempDirs.make("aurotrone-inspection-redactor-"), "redactor.mjs");
   writeFileSync(redactor, 'throw new Error("DO_NOT_DUMP_REDACTOR_ERROR");\n');
   const result = runAssertInstalled({
     allInspectPayload: [
@@ -451,7 +451,7 @@ it("rejects AuroHub kitchen-sink install paths that resolve outside managed exte
   const result = runAssertInstalled({
     source: "aurohub",
     surfaceMode: "basic",
-    installPathRelative: [".o", "extensions", "..", "escaped-kitchen-sink"].join(path.sep),
+    installPathRelative: [".aurotrone", "extensions", "..", "escaped-kitchen-sink"].join(path.sep),
   });
 
   expectFailure(result, "kitchen-sink AuroHub install path resolved outside", "stderr");
@@ -485,7 +485,7 @@ it("bounds irrelevant Aurotrone home traversal during log scans", () => {
   const { home, log, scan } = scanFixture();
   log("scenario.log", "0 errors\n");
   for (let index = 0; index < 20; index += 1) {
-    const dir = path.join(home, ".o", `cache-${index}`);
+    const dir = path.join(home, ".aurotrone", `cache-${index}`);
     mkdirSync(dir, { recursive: true });
     writeFileSync(path.join(dir, "state.txt"), "not a log\n");
   }
@@ -541,14 +541,14 @@ it.each(logCases)(
 );
 
 it("rejects kitchen-sink log scans without an isolated scratch root", () => {
-  const parent = tempDirs.make("o-kitchen-sink-scan-");
+  const parent = tempDirs.make("aurotrone-kitchen-sink-scan-");
   const result = runAssertions("scan-logs", { HOME: parent, KITCHEN_SINK_TMP_DIR: undefined });
 
   expectFailure(result, "KITCHEN_SINK_TMP_DIR is required");
 });
 
 it("cleans the default kitchen-sink scratch root", () => {
-  const parent = tempDirs.make("o-kitchen-sink-cleanup-");
+  const parent = tempDirs.make("aurotrone-kitchen-sink-cleanup-");
   const marker = path.join(parent, "scratch-path.txt");
   const result = runSweepShell(
     `
@@ -563,7 +563,7 @@ test ! -e "$KITCHEN_SINK_TMP_DIR"
 
   expect(result).toMatchObject({ stdout: "", stderr: "", status: 0 });
   const scratchRoot = readFileSync(marker, "utf8").trim();
-  expect(scratchRoot).toContain("/tmp/o-kitchen-sink.");
+  expect(scratchRoot).toContain("/tmp/aurotrone-kitchen-sink.");
   expect(existsSync(scratchRoot)).toBe(false);
 });
 
@@ -589,7 +589,7 @@ node scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs scan-logs
 });
 
 it("cleans a AuroHub fixture server that times out before readiness", () => {
-  const parent = tempDirs.make("o-kitchen-sink-aurohub-");
+  const parent = tempDirs.make("aurotrone-kitchen-sink-aurohub-");
   const env = serverFixture(parent);
   writeExecutable(path.join(env.FAKE_BIN, "node"), "#!/usr/bin/env bash\nsleep 30\n");
 
@@ -621,7 +621,7 @@ test -d "$SCRATCH_ROOT"
 });
 
 it("bounds AuroHub fixture server logs on startup timeout", async ({ signal, onTestFinished }) => {
-  const parent = mkdtempSync(path.join(tmpdir(), "o-kitchen-sink-aurohub-log-"));
+  const parent = mkdtempSync(path.join(tmpdir(), "aurotrone-kitchen-sink-aurohub-log-"));
   const env = serverFixture(parent);
   const fixtureReadyPath = path.join(parent, "fixture-log-ready");
   let command: ReturnType<typeof runManagedSweep> | undefined;

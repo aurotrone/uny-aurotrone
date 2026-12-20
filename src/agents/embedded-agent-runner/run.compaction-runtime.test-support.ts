@@ -5,9 +5,9 @@ import { expect, vi } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { PreparedAgentRunAdmission } from "../admitted-run-context.js";
 import { serializeAgentEventCallback } from "../embedded-agent-subscribe.callback.js";
 import type { EmbeddedRunCompactionRecoveryInput } from "./run/compaction-runtime.js";
@@ -27,14 +27,14 @@ type FixtureOptions = {
 };
 export type RecoveryFixture = Awaited<ReturnType<typeof createRecoveryFixture>>;
 
-async function createRecoveryFixture(state: OTestState, options: FixtureOptions) {
+async function createRecoveryFixture(state: AurotroneTestState, options: FixtureOptions) {
   const { workspaceDir } = state;
   const { appendTranscriptMessage, loadTranscriptEvents, loadSessionEntry, replaceSessionEntry } =
     await import("../../config/sessions/session-accessor.js");
   const { waitForSessionTranscriptIndexReconcile } =
     await import("../../config/sessions/session-transcript-reconcile.js");
-  const { closeOAgentDatabaseByPathAsync } =
-    await import("../../state/o-agent-db.js");
+  const { closeAurotroneAgentDatabaseByPathAsync } =
+    await import("../../state/aurotrone-agent-db.js");
   const { SessionManager } = await import("../sessions/session-manager.js");
   const { makeAgentAssistantMessage, makeAgentUserMessage } =
     await import("../test-helpers/agent-message-fixtures.js");
@@ -71,7 +71,7 @@ async function createRecoveryFixture(state: OTestState, options: FixtureOptions)
   };
   const target = {
     ...identity,
-    storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
   };
   const toolResult = makeTextToolResult(
     "fixture-call",
@@ -164,7 +164,7 @@ async function createRecoveryFixture(state: OTestState, options: FixtureOptions)
       unsubscribe();
       forgetActiveSessionForShutdown(target.sessionId);
       forgetCommittedSuccessor();
-      await closeOAgentDatabaseByPathAsync(target.storePath, target.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(target.storePath, target.agentId);
     }
   };
   try {
@@ -339,7 +339,7 @@ async function createRecoveryFixture(state: OTestState, options: FixtureOptions)
     };
     const snapshot = async () => {
       await drain();
-      await closeOAgentDatabaseByPathAsync(target.storePath, target.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(target.storePath, target.agentId);
       const manager = memoryManager ?? (await SessionManager.openAsync(target, workspaceDir));
       const events = memoryManager
         ? memoryManager.getEntries()
@@ -462,7 +462,7 @@ export async function withRecoveryFixture(
   options: FixtureOptions,
   body: (fixture: RecoveryFixture) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "compaction-recovery", scenario: "minimal" },
     async (state) => {
       const fixture = await createRecoveryFixture(state, options);

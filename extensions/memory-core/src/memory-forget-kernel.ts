@@ -1,14 +1,14 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   isPostgresSqlConnection,
   readMemoryEntryOriginsInDatabase,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   sqliteStringSet,
   tableExists,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import {
   selectedMemoryLineageIdentity,
   type MemoryEntryOriginOperations,

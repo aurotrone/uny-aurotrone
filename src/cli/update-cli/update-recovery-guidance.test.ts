@@ -29,7 +29,7 @@ const redeploy = "recreate or redeploy the container";
 const permissionDetail =
   "Package update cannot write /usr/lib/node_modules (EPERM; owner UID 0 (root), GID 0). Run the package update as the directory's owning account, keeping the Gateway's existing state/configuration.";
 const foreignDetail =
-  "Selected npm destination /other is occupied by an unclaimed Aurotrone installation; launcher /other/bin/o. Switch the runtime back and retry through the original absolute launcher.";
+  "Selected npm destination /other is occupied by an unclaimed Aurotrone installation; launcher /other/bin/aurotrone. Switch the runtime back and retry through the original absolute launcher.";
 function createRun(options: { profile?: string } = {}) {
   const state = dirs.make("update-recovery-guidance-");
   const env = {
@@ -242,7 +242,7 @@ it.each([true, false])(
         verificationFailure: "readyz-unhealthy",
       },
     );
-    expect(output).toContain("https://docs.o.ai/cli/update#runtime-retention-failures");
+    expect(output).toContain("https://docs.aurotrone.ai/cli/update#runtime-retention-failures");
     expect(output).toContain("Do not skip runtime retention");
     if (healthy) {
       expect(output).toContain("Your Gateway is still serving 2026.9.6; nothing to restore.");

@@ -1,5 +1,5 @@
-import type { MediaUnderstandingProviderPlugin } from "o/plugin-sdk/plugin-entry";
-import { transcribeOpenAiCompatibleAudio } from "o/plugin-sdk/provider-http";
+import type { MediaUnderstandingProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import { transcribeOpenAiCompatibleAudio } from "aurotrone/plugin-sdk/provider-http";
 
 const DEFAULT_SENSEAUDIO_AUDIO_BASE_URL = "https://api.senseaudio.cn/v1";
 const DEFAULT_SENSEAUDIO_AUDIO_MODEL = "senseaudio-asr-pro-1.5-260319";

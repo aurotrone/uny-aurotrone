@@ -15,7 +15,7 @@ import { listReadOnlyChannelPluginsForConfigAsync } from "../../../channels/plug
 import { formatCliCommand } from "../../../cli/command-format.js";
 import { listCronDefaultDestinationChannels } from "../../../config/cron-default-destinations.js";
 import { resolveAgentModelPrimaryValue } from "../../../config/model-input.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveCronDeliveryPlan } from "../../../cron/delivery-plan.js";
 import type { CronJob } from "../../../cron/types.js";
 import { resolveUpdateRehearsalRoot } from "../../../infra/update-rehearsal-paths.js";
@@ -47,7 +47,7 @@ function addJobExample(examples: string[], job: Record<string, unknown>, target:
 }
 
 export function noteCronModelOverrides(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   jobs: Array<Record<string, unknown>>;
 }) {
   const defaultModel = resolveAgentModelPrimaryValue(params.cfg.agents?.defaults?.model);
@@ -125,7 +125,7 @@ function canonicalChannelKey(value: string): string {
 }
 
 async function collectCronDeliveryTargetAdvisory(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   jobs: Array<Record<string, unknown>>;
 }): Promise<string | null> {
   const concreteTargets: Array<{ channel: string; job: Record<string, unknown> }> = [];
@@ -199,7 +199,7 @@ async function collectCronDeliveryTargetAdvisory(params: {
 }
 
 export async function noteCronDeliveryTargetAdvisory(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   jobs: Array<Record<string, unknown>>;
 }): Promise<void> {
   let advisory: string | null;

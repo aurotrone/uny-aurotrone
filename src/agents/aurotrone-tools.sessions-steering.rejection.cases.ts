@@ -4,7 +4,7 @@ import {
   activeRun,
   withTestRequester,
   type SessionsSendSteeringFixtures,
-} from "./o-tools.sessions-steering.test-support.js";
+} from "./aurotrone-tools.sessions-steering.test-support.js";
 
 export function registerSessionsSendRejectedSteeringTests({
   getSessionTool: createSessionTool,

@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
 import { resolveWhatsAppGroupsConfigPath } from "../../group-config-path.js";
 
 const MAX_GROUP_DROP_WARNINGS = 100;
@@ -9,7 +9,7 @@ const groupDropWarned = createDedupeCache({
 });
 
 export function warnWhatsAppGroupNotRegistered(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   conversationId: string;
   warn: (context: Record<string, unknown>, message: string) => void;

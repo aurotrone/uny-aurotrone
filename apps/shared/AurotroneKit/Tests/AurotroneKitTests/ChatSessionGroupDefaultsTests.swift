@@ -1,8 +1,8 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionGroupDefaultsTests {
@@ -10,13 +10,13 @@ struct ChatSessionGroupDefaultsTests {
         .utf8)
 
     private func model(
-        request: ((OChatGatewayRequest) async throws -> Data)? = nil,
+        request: ((AurotroneChatGatewayRequest) async throws -> Data)? = nil,
         list: @escaping (String?) async throws -> FsListDirResult = { _ in throw URLError(.cannotFindHost) },
         inspect: @escaping (String) async throws -> WorktreeRepositoryStatus = { _ in .git }) throws
         -> ChatSessionGroupDefaultsModel
     {
         var connection = try sidebarMenuConnection(request: request ?? { _ in self.defaults })
-        connection.groupDefaultsBrowser = OGroupDefaultsBrowser(listDirectory: list, inspectRepository: inspect)
+        connection.groupDefaultsBrowser = AurotroneGroupDefaultsBrowser(listDirectory: list, inspectRepository: inspect)
         return ChatSessionGroupDefaultsModel(
             name: "Research",
             connection: connection,
@@ -75,7 +75,7 @@ struct ChatSessionGroupDefaultsTests {
 
     @Test func `save failure retains selections and empty cwd clears the Gateway default`() async throws {
         var failing = true
-        var sent: [OChatGatewayRequest] = []
+        var sent: [AurotroneChatGatewayRequest] = []
         let model = try self.model(request: { request in
             if request.method == "sessions.groups.defaults" { return self.defaults }
             sent.append(request)
@@ -201,17 +201,17 @@ struct ChatSessionGroupDefaultsTests {
     }
 
     @Test func `folder RPC builders preserve remote paths and request repository status`() throws {
-        let directory = OChatGatewayRequests.groupDefaultsDirectory(nil)
+        let directory = AurotroneChatGatewayRequests.groupDefaultsDirectory(nil)
         #expect(directory.method == "fs.listDir")
         #expect(directory.params.isEmpty)
-        let request = OChatGatewayRequests.groupDefaultsRepository("C:\\work\\repo")
+        let request = AurotroneChatGatewayRequests.groupDefaultsRepository("C:\\work\\repo")
         #expect(request.method == "worktrees.branches")
         let payload = try JSONSerialization.jsonObject(with: JSONEncoder().encode(request.params)) as? NSDictionary
         #expect(payload == ["repoRoot": "C:\\work\\repo", "includeRepositoryStatus": true] as NSDictionary)
     }
 
     @Test func `agent catalog keeps Gateway workspace through identity enrichment`() throws {
-        let catalog = try OChatGatewayPayloadCodec
+        let catalog = try AurotroneChatGatewayPayloadCodec
             .decodeAgentsList(
                 Data(
                     #"{"defaultId":"research","mainKey":"main","scope":"per-sender","agents":[{"id":"research","name":"Research","workspace":"/work/research","workspaceGit":true}]}"#

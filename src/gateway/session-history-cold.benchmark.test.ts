@@ -12,8 +12,8 @@ import { readRestoredSessionTranscript } from "../config/sessions/session-cold-s
 import { readSessionColdTranscript } from "../config/sessions/session-cold-storage-state.js";
 import { runSessionColdStorageMaintenance } from "../config/sessions/session-cold-storage.js";
 import { maintenanceConfig } from "../config/sessions/session-cold-storage.test-support.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { chatHistoryHandlers } from "./server-methods/chat-history-handler.js";
 import { createHistoryReadContext } from "./server-methods/chat-history.test-helpers.js";
 import { identifiedClient } from "./server-methods/sessions-read-cache.test-support.js";
@@ -28,9 +28,9 @@ import { readSessionMessagesMatchingIdAsync } from "./session-transcript-readers
 it.runIf(process.env.AUROTRONE_HISTORY_COLD_BENCH === "1")(
   "measures cold chat.history and repeated exact message lookup caller CPU",
   () =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       await captureRuntimeConfigAsyncReader()();
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const scope = {
         agentId: "main",
         sessionKey: "agent:main:cold-bench",

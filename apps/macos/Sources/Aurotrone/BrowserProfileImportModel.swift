@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 
 struct BrowserSystemProfile: Codable, Equatable {
     let browser: String

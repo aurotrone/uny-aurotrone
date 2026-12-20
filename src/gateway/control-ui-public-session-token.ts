@@ -18,19 +18,19 @@ const PUBLIC_SESSION_TOKEN_CIPHER = "aes-256-gcm";
 const PUBLIC_SESSION_TOKEN_NONCE_BYTES = 12;
 const PUBLIC_SESSION_TOKEN_TAG_BYTES = 16;
 const PUBLIC_SESSION_TOKEN_AAD = Buffer.from(
-  "o.public-session-share-locator.aad.v1",
+  "aurotrone.public-session-share-locator.aad.v1",
   "utf8",
 );
 const PUBLIC_SESSION_WIDGET_TOKEN_AAD = Buffer.from(
-  "o.public-session-widget-locator.aad.v1",
+  "aurotrone.public-session-widget-locator.aad.v1",
   "utf8",
 );
 const PUBLIC_SESSION_TOKEN_KEY_SALT = Buffer.from(
-  "o.public-session-share-locator.salt.v1",
+  "aurotrone.public-session-share-locator.salt.v1",
   "utf8",
 );
 const PUBLIC_SESSION_TOKEN_KEY_INFO = Buffer.from(
-  "o.public-session-share-locator.key.v1",
+  "aurotrone.public-session-share-locator.key.v1",
   "utf8",
 );
 const PUBLIC_SESSION_TOKEN_MAX_PLAINTEXT_BYTES = 5_000;

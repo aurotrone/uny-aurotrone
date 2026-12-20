@@ -16,7 +16,7 @@ const pageOptions = {
   serviceWorkers: "block",
 } as const;
 const id = "northstar/workspace";
-const artUrl = "/__o__/plugin-theme-art/northstar/workspace/icon/compass?v=1";
+const artUrl = "/__aurotrone__/plugin-theme-art/northstar/workspace/icon/compass?v=1";
 const artwork = { icons: { compass: { url: artUrl } } };
 const definition: ThemeDefinition = {
   name: "Northstar",
@@ -58,14 +58,14 @@ async function setTheme(gateway: MockGatewayControls, value: ThemeDefinition, ge
 suite.define(() => {
   it("applies plugin branding, hides collection entry points, and hot reloads without losing preferences", async () => {
     await suite.withPage(pageOptions, async ({ page }) => {
-      await page.route("**/__o__/plugin-theme-art/**", (route) =>
+      await page.route("**/__aurotrone__/plugin-theme-art/**", (route) =>
         route.fulfill({
           contentType: "image/svg+xml",
           body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#207d82"/><path d="M50 12 60 40 88 50 60 60 50 88 40 60 12 50 40 40Z" fill="#ffffff"/></svg>',
         }),
       );
       const gatewayUrl = controlUiBundledGatewayUrl(suite.server.baseUrl);
-      const settingsKey = `o.control.settings.v1:${gatewayUrl}`;
+      const settingsKey = `aurotrone.control.settings.v1:${gatewayUrl}`;
       const settings = { gatewayUrl, theme: id, themeMode: "light", tabIcon: "lobster:crimson" };
       await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
         key: settingsKey,
@@ -82,9 +82,9 @@ suite.define(() => {
       const name = page.locator(".about-identity__name");
       await expect.poll(() => name.textContent()).toBe("Northstar");
       const identity = page.locator(".about-identity");
-      await identity.locator("o-theme-brand-icon img").waitFor();
+      await identity.locator("aurotrone-theme-brand-icon img").waitFor();
       expect(await identity.locator(".about-identity__aurod").count()).toBe(0);
-      expect(await page.locator("o-about-page nav").count()).toBe(0);
+      expect(await page.locator("aurotrone-about-page nav").count()).toBe(0);
       expect(await page.title()).toBe("About — Northstar");
       await page.getByRole("link", { name: "Ask Northstar", exact: true }).waitFor();
       await page.goto(suite.server.baseUrl + "settings/appearance");
@@ -99,7 +99,7 @@ suite.define(() => {
         ),
       ).toBe("lobster:crimson");
       await page.goto(suite.server.baseUrl + "settings/lobsterdex");
-      await page.locator("o-lobsterdex-page section[role=status]").waitFor();
+      await page.locator("aurotrone-lobsterdex-page section[role=status]").waitFor();
       expect(await page.locator(".lobsterdex-page__card").count()).toBe(0);
       const restored = { ...definition, brandName: "Northstar Lab", lobsterdex: true };
       await setTheme(gateway, restored, 2);
@@ -122,7 +122,7 @@ suite.define(() => {
       const indicator = page.locator(".chat-reading-indicator");
       await indicator.locator("svg").waitFor();
       await setTheme(gateway, definition, 3);
-      const workingImage = indicator.locator("o-theme-brand-icon img");
+      const workingImage = indicator.locator("aurotrone-theme-brand-icon img");
       await workingImage.waitFor();
       const bounds = await workingImage.boundingBox();
       expect(bounds?.width).toBeGreaterThan(0);

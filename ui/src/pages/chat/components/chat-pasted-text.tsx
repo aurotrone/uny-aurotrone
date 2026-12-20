@@ -54,7 +54,7 @@ export function ChatPastedText(props: {
   });
   const label = () => excerpt()() || t("chat.attachments.pastedText");
   return (
-    <o-chat-pasted-text style={{ display: "contents" }}>
+    <aurotrone-chat-pasted-text style={{ display: "contents" }}>
       <Show
         when={props.composerAction}
         fallback={
@@ -77,14 +77,14 @@ export function ChatPastedText(props: {
           {props.composerRemoveAction}
         </div>
       </Show>
-    </o-chat-pasted-text>
+    </aurotrone-chat-pasted-text>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-pasted-text": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-pasted-text": HTMLAttributes<HTMLElement>;
     }
   }
 }

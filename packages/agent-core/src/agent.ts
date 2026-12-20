@@ -18,7 +18,7 @@ import {
   getInternalToolTurnCompletion,
   setInternalBeforeRequest,
 } from "./internal-hooks.js";
-import { isOSystemUpdateMessage } from "./operator-messages.js";
+import { isAurotroneSystemUpdateMessage } from "./operator-messages.js";
 import { PendingMessageQueue } from "./pending-message-queue.js";
 import { resolveAgentReasoningOption } from "./reasoning.js";
 import { type AgentCoreStreamRuntimeDeps, resolveAgentCoreStreamFn } from "./runtime-deps.js";
@@ -187,7 +187,7 @@ export class Agent {
     this.followUpQueue = new PendingMessageQueue(options.followUpMode ?? "one-at-a-time");
     this.steeringQueue.subscribe((message, timing) => {
       if (
-        !isOSystemUpdateMessage(message) &&
+        !isAurotroneSystemUpdateMessage(message) &&
         this.steeringQueue.hasPending((pending) => pending === message)
       ) {
         this.toolInterruptions.interrupt(timing);

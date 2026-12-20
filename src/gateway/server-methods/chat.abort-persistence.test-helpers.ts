@@ -68,6 +68,6 @@ export function expectPersistedAbortMessage(
   expect(expectRecord(message, "persisted abort message")).toMatchObject({
     idempotencyKey: expected.idempotencyKey,
     ...(expected.stopReason ? { stopReason: expected.stopReason } : {}),
-    oAbort: { aborted: true, origin: expected.origin, runId: expected.runId },
+    aurotroneAbort: { aborted: true, origin: expected.origin, runId: expected.runId },
   });
 }

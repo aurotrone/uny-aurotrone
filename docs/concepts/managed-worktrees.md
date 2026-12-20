@@ -4,7 +4,7 @@ read_when:
   - You want an isolated branch and checkout for an agent task
   - You are configuring Workboard cards with worktree workspaces
   - You want to store managed worktrees on another disk or in a custom folder
-  - You need to restore or clean up an O-managed worktree
+  - You need to restore or clean up an Aurotrone-managed worktree
 title: "Managed worktrees"
 ---
 
@@ -32,7 +32,7 @@ Registration waits at most 30 seconds for another Git operation on the same repo
 
 ## Existing folders on devices
 
-An existing folder on a device is separate from a managed worktree. A compatible paired session host can run a session directly in an absolute folder on that device. Aurotrone does not clone, snapshot, transfer, reconcile, or remove that folder. Choose **New workspace** or a repository source for an isolated, O-managed workspace instead. See [session hosting](/nodes/session-hosting#work-in-an-existing-device-folder).
+An existing folder on a device is separate from a managed worktree. A compatible paired session host can run a session directly in an absolute folder on that device. Aurotrone does not clone, snapshot, transfer, reconcile, or remove that folder. Choose **New workspace** or a repository source for an isolated, Aurotrone-managed workspace instead. See [session hosting](/nodes/session-hosting#work-in-an-existing-device-folder).
 
 ## Sandboxed sessions
 
@@ -48,11 +48,11 @@ This storage format requires [shared-state schema 35](/reference/database-schema
 
 ## Choose where worktrees are stored
 
-By default, Aurotrone stores managed checkouts under `<o-state-dir>/worktrees`. Set the global `worktreeRoot` option in `aurotrone.json` to use another folder or disk:
+By default, Aurotrone stores managed checkouts under `<aurotrone-state-dir>/worktrees`. Set the global `worktreeRoot` option in `aurotrone.json` to use another folder or disk:
 
 ```json5
 {
-  worktreeRoot: "/mnt/workspaces/o-worktrees",
+  worktreeRoot: "/mnt/workspaces/aurotrone-worktrees",
 }
 ```
 
@@ -145,7 +145,7 @@ Each worktree lives at:
 
 The fingerprint is the first 16 hex characters of a SHA-256 over the Git common directory and origin URL. A supplied name must match `[a-z0-9][a-z0-9-]{0,63}` and is used as given; only a supplied name reuses or restores an existing record. Otherwise Aurotrone generates a crustacean-themed name such as `brisk-lobster-3f9a1c`, with part of the worktree ID so it is unlikely to collide with old GitHub branches. Names taken locally get a numeric suffix.
 
-Aurotrone creates branch `o/<name>` from the base ref:
+Aurotrone creates branch `aurotrone/<name>` from the base ref:
 
 | Base ref                                            | Start point                                                                                                                                           |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -262,7 +262,7 @@ Visible and hidden `sessions_spawn` children skip host setup.
 
 The first turn waits for checkout. `cleanup: "delete"` snapshots and removes it. `"keep"` allows idle and archive cleanup. `projectId`, `worktreeName` and `worktreeBaseRef` require `worktree: true`. `projectId` excludes `cwd`. Only visible children accept `group`, `projectGitUrl` or cloud placement. ACP rejects [worktree parameters](/tools/subagents/tool-reference#tool-parameters). Same-agent children without `cwd` get separate worktrees from the parent’s repository or project.
 
-For **New workspace** on paired devices or cloud, `sessions.create` uses `worktree: true` and `worktreeSource: "empty"` for a private repository under `<o-state-dir>/worktree-sources/empty`. Omit `cwd`, project, repository, external catalog, `execNode` and `worktreeBaseRef`.
+For **New workspace** on paired devices or cloud, `sessions.create` uses `worktree: true` and `worktreeSource: "empty"` for a private repository under `<aurotrone-state-dir>/worktree-sources/empty`. Omit `cwd`, project, repository, external catalog, `execNode` and `worktreeBaseRef`.
 
 ### Start from the apps
 
@@ -287,10 +287,10 @@ All runs share the session worktree, preserving repository-relative subdirectori
 | `cwd`                       | Absolute Gateway folder. Inside an agent workspace with `operator.write`; elsewhere needs `operator.admin`.                                |
 | `worktree`                  | `true` creates a managed worktree from `cwd` or the workspace.                                                                             |
 | `worktreeBaseRef`           | Base ref; must resolve to a commit and stays pinned across retries.                                                                        |
-| `worktreeName`              | Branch becomes `o/<name>`. Default: label or generated title (40 characters max) plus a six-character ID, or a crustacean fallback. |
+| `worktreeName`              | Branch becomes `aurotrone/<name>`. Default: label or generated title (40 characters max) plus a six-character ID, or a crustacean fallback. |
 | `repository: { url, ref? }` | Remote-owned repository session without a Gateway path.                                                                                    |
 
-Outside incognito, fallback names publish to `o/<label or title>-<worktree ID suffix>`. With initial input, creation returns early. Chat shows progress. Session rows store `worktree: { id, branch, repoRoot }`.
+Outside incognito, fallback names publish to `aurotrone/<label or title>-<worktree ID suffix>`. With initial input, creation returns early. Chat shows progress. Session rows store `worktree: { id, branch, repoRoot }`.
 
 ### Reset, archive, and delete
 
@@ -322,7 +322,7 @@ An automation targeting the conversation (`--session session:<key>`) records "Bo
 
 A signal or nonzero exit alone is not a timeout; read the `fatal:` or `error:` detail.
 
-A failed creation may leave its checkout and branch. Before retrying, inspect `git -C <repo-root> worktree list` and `git -C <repo-root> branch --list 'o/*'`, and check for work before deleting anything.
+A failed creation may leave its checkout and branch. Before retrying, inspect `git -C <repo-root> worktree list` and `git -C <repo-root> branch --list 'aurotrone/*'`, and check for work before deleting anything.
 
 If a checkout's `.git` link points to missing metadata, Aurotrone keeps the files and refuses to reuse it. Restore the original repository metadata before `git worktree repair`; another clone cannot recover the index or unpushed history.
 
@@ -332,8 +332,8 @@ Preparation logs (`managed worktree preparation`) include `errorClass`, `errorPh
 
 Before ordinary removal, Aurotrone saves a recovery point:
 
-- Dirty worktrees: a snapshot commit at `refs/o/snapshots/<id>`.
-- Clean worktrees: HEAD pinned at `refs/o/snapshots/clean-v1/<id>`.
+- Dirty worktrees: a snapshot commit at `refs/aurotrone/snapshots/<id>`.
+- Clean worktrees: HEAD pinned at `refs/aurotrone/snapshots/clean-v1/<id>`.
 - Provisioned ignored files (except `node_modules`) and accepted sandbox files are stored with the snapshot.
 
 If the snapshot fails, removal stops unless `--force` allows losing it. Ordinary removal is still a forced Git removal after the snapshot; for a non-force removal that keeps dirty or unpushed work, use `aurotrone worktrees remove <id> --if-lossless` (not with `--force`). If removal reports a pending integration, finish the `github_publish prepare_pr` or `refresh_base` action first.
@@ -375,7 +375,7 @@ If a checkout's Git metadata is gone, cleanup retires the record but keeps the f
 
 ### Interrupted removal
 
-An interrupted deletion keeps its capture at `refs/o/removals/<id>`. Keep the files, branch, refs, and state database, and do not force or prune. For an interrupted **ordinary clean snapshot** removal:
+An interrupted deletion keeps its capture at `refs/aurotrone/removals/<id>`. Keep the files, branch, refs, and state database, and do not force or prune. For an interrupted **ordinary clean snapshot** removal:
 
 ```bash
 aurotrone worktrees recover-removal <id> --snapshot <pending-commit> --json
@@ -385,7 +385,7 @@ It restores missing files from the capture, repairs the Git link, and finishes t
 
 ### Restore
 
-Restore recreates `o/<name>` at the original commit and reapplies saved changes as unstaged edits and untracked files. If a later shallow fetch hides the snapshot's parent, restore keeps the snapshot and suggests `git fetch --unshallow`. If it is still shallow, recover the parent from the original repository.
+Restore recreates `aurotrone/<name>` at the original commit and reapplies saved changes as unstaged edits and untracked files. If a later shallow fetch hides the snapshot's parent, restore keeps the snapshot and suggests `git fetch --unshallow`. If it is still shallow, recover the parent from the original repository.
 
 ## Retire an already removed snapshot early
 
@@ -393,12 +393,12 @@ Use this only when the snapshot is redundant with a retained branch or remote-tr
 
 ```bash
 aurotrone worktrees retire-snapshot <id> \
-  --expected-ref refs/o/snapshots/<id> --expected-oid <snapshot-commit> \
+  --expected-ref refs/aurotrone/snapshots/<id> --expected-oid <snapshot-commit> \
   --removed-at <milliseconds> \
   --retained-ref refs/heads/<retained-branch> --retained-oid <source-commit> --json
 ```
 
-The retained ref must be a branch outside `o/*` or a remote-tracking ref with an identical tree. Only ordinary snapshots qualify. It refuses if the checkout returns, is still in use, has provisioned files, or has a sandbox projection. It deletes only the snapshot ref and does not report freed bytes. Success is `{ "retired": true, "id": "<id>" }`; the record can no longer be restored. Not available in the Control UI.
+The retained ref must be a branch outside `aurotrone/*` or a remote-tracking ref with an identical tree. Only ordinary snapshots qualify. It refuses if the checkout returns, is still in use, has provisioned files, or has a sandbox projection. It deletes only the snapshot ref and does not report freed bytes. Success is `{ "retired": true, "id": "<id>" }`; the record can no longer be restored. Not available in the Control UI.
 
 ## Exact-state detached retirement
 
@@ -425,7 +425,7 @@ Fill the request with real values from `worktrees list --json`, the HEAD and bra
 
 Omit `ownerId` for a manual record. Not combinable with `--force` or `--if-lossless`. Any change, live run, or foreign lock keeps the worktree. It requires a full, non-sparse checkout with Git file refs.
 
-The snapshot (`refs/o/snapshots/exact-v1/<id>`, 30-day retention) keeps HEAD, branch tip, index, and files. **Exact retirement is archival, not immediate disk reclamation:** the checkout moves to a private recovery path (`recoveryPath`, `recoveryRetainedUntil`), so do not work there. Restore moves it back, or rebuilds it from Git if it is gone, and refuses if HEAD or index changed. If restore or registry finalization is interrupted:
+The snapshot (`refs/aurotrone/snapshots/exact-v1/<id>`, 30-day retention) keeps HEAD, branch tip, index, and files. **Exact retirement is archival, not immediate disk reclamation:** the checkout moves to a private recovery path (`recoveryPath`, `recoveryRetainedUntil`), so do not work there. Restore moves it back, or rebuilds it from Git if it is gone, and refuses if HEAD or index changed. If restore or registry finalization is interrupted:
 
 ```bash
 aurotrone worktrees restore <id> --recover-exact-state /path/to/retirement.json --json
@@ -451,7 +451,7 @@ If a Gateway owns the local state directory, mutations go through it with `opera
 - `remove` on a preserved worktree exits 1 with `{ "removed": false, "preserved": { ... } }`. After fixing it, add `--retry-preserved` (works with `--force` or `--exact-state`, not `--if-lossless`).
 - `--if-lossless --json` returns `removed` and `cleanup`; a kept worktree is `removed: false`. `--owner-terminal-before` also returns this attempt's outcome and any caller-only retention `reason`. Cancellation or failure never confirms deletion; reconcile unknown outcomes before retrying.
 - `gc` queues cleanup and prints `aurotrone worktrees gc --job <id>` for progress. Only the latest job is kept until restart. Offline, `gc` runs synchronously and exits nonzero on partial cleanup.
-- `gc` deletes orphaned `o/*` branches unused by worktrees, records, or pending creations.
+- `gc` deletes orphaned `aurotrone/*` branches unused by worktrees, records, or pending creations.
 - `gc --retry-deferred` rechecks deferred worktrees. If ordinary cleanup is underway, retry when it finishes. For [eligible partial clones](#git-maintenance), it fetches up to 4,096 missing index objects per run.
 
 An empty or offline `--job` value or an unreadable exact-state file exits 1.

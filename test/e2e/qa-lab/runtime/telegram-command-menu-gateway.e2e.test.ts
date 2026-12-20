@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import {
   createQaGatewayChild,
@@ -47,7 +47,7 @@ async function writeLocalizedCommandPlugin(params: { repoRoot: string; workspace
     type: "module",
     aurotrone: { extensions: ["./index.js"] },
   });
-  await writePluginJson("o.plugin.json", {
+  await writePluginJson("aurotrone.plugin.json", {
     id: LOCALIZED_PLUGIN_ID,
     name: "Telegram Menu Localization E2E",
     description: "Provides localized command-menu fixtures for Gateway proof.",
@@ -121,7 +121,7 @@ test("registers pressure-prioritized Telegram menus through a real Gateway", asy
       void handleRequest(req, res);
     },
     async (apiRoot) =>
-      await withTempDir("o-telegram-menu-", async (workspace) => {
+      await withTempDir("aurotrone-telegram-menu-", async (workspace) => {
         let mock: Awaited<ReturnType<typeof startQaMockOpenAiServer>> | undefined;
         const gatewayOwner = createQaGatewayChild();
         try {

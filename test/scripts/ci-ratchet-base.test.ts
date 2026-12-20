@@ -24,7 +24,7 @@ const [expectedBase, expectedCandidate, merge, fork] = ["a", "b", "c", "d"].map(
   digit.repeat(40),
 );
 function compare(gh: string, merged = false) {
-  const root = tempDirs.make("o-ci-ratchet-base-");
+  const root = tempDirs.make("aurotrone-ci-ratchet-base-");
   const output = path.join(root, "output");
   const apiLog = path.join(root, "api");
   const run = runWorkflowShellScript(
@@ -34,7 +34,7 @@ function compare(gh: string, merged = false) {
       env: {
         ...process.env,
         GITHUB_OUTPUT: output,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         BASE_SHA: expectedBase,
         CHECKOUT_SHA: merged ? merge : expectedCandidate,
         DIFF_HEAD_SHA: merge,
@@ -58,7 +58,7 @@ it.each([false, true])("resolves the actual checkout comparison (merge tree=%s)"
     expect(fs.existsSync(apiLog)).toBe(false);
   } else {
     expect(fs.readFileSync(apiLog, "utf8")).toBe(
-      `api --method GET repos/o/o/compare/${expectedBase}...${expectedCandidate} --jq .merge_base_commit.sha\n`,
+      `api --method GET repos/aurotrone/aurotrone/compare/${expectedBase}...${expectedCandidate} --jq .merge_base_commit.sha\n`,
     );
   }
 });
@@ -72,7 +72,7 @@ it("refuses an unavailable API ancestor without publishing a fallback", () => {
 it.skipIf(process.platform === "win32").each([false, true])(
   "admits an ordinary depth-one merge with its target parser (historical=%s)",
   (historical) => {
-    const source = tempDirs.make("o-ci-ratchet-history-");
+    const source = tempDirs.make("aurotrone-ci-ratchet-history-");
     const git = (cwd: string, ...args: string[]) =>
       execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args], {
         cwd,
@@ -87,7 +87,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     git(source, "commit", "--allow-empty", "-m", "candidate");
     git(source, "checkout", "main");
     git(source, "merge", "--no-ff", "candidate", "-m", "merge");
-    const root = tempDirs.make("o-ci-ratchet-shallow-");
+    const root = tempDirs.make("aurotrone-ci-ratchet-shallow-");
     git(root, "clone", "--depth=1", pathToFileURL(source).href, ".");
     git(root, "fetch", "--depth=1", "origin", `${base}:refs/remotes/origin/ci-ratchet-base`);
     expect(spawnSync("git", ["merge-base", "HEAD", base], { cwd: root }).status).not.toBe(0);

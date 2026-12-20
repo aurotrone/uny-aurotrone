@@ -9,7 +9,7 @@ import { BoardValidationError } from "./board-layout.js";
 export const GITHUB_ACTIONS_BINDING_ID = "github.actions.runs";
 export const GITHUB_ACTIONS_GRANT_PREFIX = `${GITHUB_ACTIONS_BINDING_ID}:`;
 export const GITHUB_ACTIONS_AUTHOR_GUIDANCE =
-  'Saved Actions summaries: use session:report. Live refresh: declare capabilities.queries with name, bindingId:"github.actions.runs", complete params (repository, workflow, branch, status, created, perPage:1..30, excludePullRequests), and selected fields; explicit null means all/no filter. Call o.data.query(name). Approval shares selected private and future results using agent credentials with session readers. Query edits require renewed approval. Repository-only grants/data.read do not authorize session-only readers. Needs usable agent GitHub identity; reconnect in Settings if unavailable. No netOrigins.';
+  'Saved Actions summaries: use session:report. Live refresh: declare capabilities.queries with name, bindingId:"github.actions.runs", complete params (repository, workflow, branch, status, created, perPage:1..30, excludePullRequests), and selected fields; explicit null means all/no filter. Call aurotrone.data.query(name). Approval shares selected private and future results using agent credentials with session readers. Query edits require renewed approval. Repository-only grants/data.read do not authorize session-only readers. Needs usable agent GitHub identity; reconnect in Settings if unavailable. No netOrigins.';
 
 const repositorySchema = z
   .string()

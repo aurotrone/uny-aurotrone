@@ -28,7 +28,7 @@ function runCase(
 ) {
   return fixture.run(async () => {
     const handshake = mode === "handshake-failure";
-    const dir = fixture.createTempDir("o-acp-client-process-test-");
+    const dir = fixture.createTempDir("aurotrone-acp-client-process-test-");
     const pidFile = path.join(dir, "server.pid");
     const termFile = path.join(dir, "server.term");
     const promptFile = path.join(dir, "server.prompt");
@@ -144,7 +144,7 @@ setInterval(() => {}, 60_000);
       const error = JSON.parse(stdout.text().match(/ACP_CLIENT_ERROR:(.*)/)?.[1] ?? "null");
       expect(error).toMatchObject({ name: "RequestError", ...handshakeError, serverAlive: false });
     } else if (signal) {
-      expect(stdout.text()).not.toMatch(/O ACP client|> /);
+      expect(stdout.text()).not.toMatch(/Aurotrone ACP client|> /);
     } else {
       expect(await readFile(promptFile, "utf8")).toBe("status marker");
       expect(stdout.text()).toContain(`Agent exited with ${diagnostic}`);

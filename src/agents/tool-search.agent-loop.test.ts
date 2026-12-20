@@ -14,7 +14,7 @@ import type { AnyAgentTool } from "./tools/common.js";
 import { memoryRecallResult } from "./tools/tool-results.js";
 
 function metadata(message: AgentMessage | undefined): unknown {
-  return message ? Reflect.get(message, "__o") : undefined;
+  return message ? Reflect.get(message, "__aurotrone") : undefined;
 }
 
 async function callThroughToolSearch(target: AnyAgentTool) {

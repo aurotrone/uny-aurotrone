@@ -95,7 +95,7 @@ describe("session workspace recovery controls", () => {
     const error = h.recoveryError("replacement-session");
     h.remove.mockReset().mockRejectedValue(error);
     await expect(h.run()).rejects.toBe(error);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(h.request).not.toHaveBeenCalledWith("sessions.move", expect.anything());
   });
 
@@ -112,7 +112,7 @@ describe("session workspace recovery controls", () => {
     h.move.resolve();
     await expect(operation).resolves.toBeUndefined();
     expect(h.remove).toHaveBeenCalledOnce();
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     if (stage === "dialog") {
       expect(h.request).not.toHaveBeenCalledWith("sessions.move", expect.anything());
     }
@@ -148,7 +148,7 @@ describe("session workspace recovery controls", () => {
       await expect(operation).rejects.toBe(error);
       expect(h.remove).toHaveBeenCalledTimes(stage === "move" ? 1 : 2);
       expect(h.request.mock.calls.filter(([method]) => method === "sessions.move")).toHaveLength(1);
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     },
   );
 });

@@ -13,8 +13,8 @@ public struct ArtifactBuildInfo: Equatable, Sendable {
     {
         self.version = versionKeys.lazy.compactMap { (infoDictionary[$0] as? String)?.trimmedNonEmpty }.first ?? "dev"
         self.build = (infoDictionary["CFBundleVersion"] as? String)?.trimmedNonEmpty ?? ""
-        self.gitCommit = Self.validGitCommit((infoDictionary["OGitCommit"] as? String)?.trimmedNonEmpty)
-        let buildTimestamp = (infoDictionary["OBuildTimestamp"] as? String)?.trimmedNonEmpty
+        self.gitCommit = Self.validGitCommit((infoDictionary["AurotroneGitCommit"] as? String)?.trimmedNonEmpty)
+        let buildTimestamp = (infoDictionary["AurotroneBuildTimestamp"] as? String)?.trimmedNonEmpty
         self.builtAt = buildTimestamp.flatMap(Self.parseBuildTimestamp)
         self.buildTimestamp = self.builtAt == nil ? nil : buildTimestamp
     }

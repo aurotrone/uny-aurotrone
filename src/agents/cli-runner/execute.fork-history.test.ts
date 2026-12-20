@@ -14,7 +14,7 @@ import { appendInjectedAssistantMessageToTranscript } from "../../gateway/server
 import { saveMediaBuffer } from "../../media/store.js";
 import type { CliBackendExecuteContextV2 } from "../../plugins/cli-backend.types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-o-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { rememberCliForkRequester, readLiveCliForkRequester } from "../cli-fork-requester.js";
 import { requireArgAfter } from "../cli-runner.test-helpers.js";
@@ -66,7 +66,7 @@ const forkAt = it.for([
 forkAt("replays the stopped turn after a pinned %s", async (scenario, { onTestFinished }) => {
   const captioned = scenario === "reply with caption";
   const checkpoint = captioned ? "reply" : scenario;
-  const dir = useSessionStoreTempDirs(onTestFinished, "o-fork-history-").make();
+  const dir = useSessionStoreTempDirs(onTestFinished, "aurotrone-fork-history-").make();
   vi.stubEnv("AUROTRONE_STATE_DIR", dir);
   onTestFinished(() => {
     vi.unstubAllEnvs();
@@ -82,7 +82,7 @@ forkAt("replays the stopped turn after a pinned %s", async (scenario, { onTestFi
     agentId: "main",
     sessionKey: "agent:main:parent",
     sessionId: "parent",
-    storePath: path.join(dir, "o-agent.sqlite"),
+    storePath: path.join(dir, "aurotrone-agent.sqlite"),
   };
   let parentEntry: InternalSessionEntry = {
     sessionId: parent.sessionId,
@@ -157,12 +157,12 @@ forkAt("replays the stopped turn after a pinned %s", async (scenario, { onTestFi
   if (middle && saved) {
     const message = {
       ...makeUserMessage(captioned ? openingRequest : "", Date.now()),
-      __o: screenshotMedia(captioned ? [saved.id, middle.id] : [saved.id]),
+      __aurotrone: screenshotMedia(captioned ? [saved.id, middle.id] : [saved.id]),
     };
     requesterId = await SessionManager.appendMessageToTranscriptAsync(parent, message);
     const correction = {
       ...makeUserMessage("Use only the screenshot immediately before this message", Date.now()),
-      __o: { steerTargetRunId: context.params.runId },
+      __aurotrone: { steerTargetRunId: context.params.runId },
     };
     await SessionManager.appendMessageToTranscriptAsync(parent, correction);
   }
@@ -248,7 +248,7 @@ forkAt("replays the stopped turn after a pinned %s", async (scenario, { onTestFi
     expect.soft(quoted).toContain('using "other-cli/other-model"');
     expect
       .soft(quoted)
-      .toContain(`mcp__o__sessions_history(${JSON.stringify({ sessionKey, limit: 100 })})`);
+      .toContain(`mcp__aurotrone__sessions_history(${JSON.stringify({ sessionKey, limit: 100 })})`);
   }
   expect(quoted).not.toMatch(/other model (question|answer)/u);
   expect(request.promptContext?.prependContext).not.toMatch(
@@ -419,11 +419,11 @@ forkAt("replays the stopped turn after a pinned %s", async (scenario, { onTestFi
     }
     await Promise.all([writeFile(saved.path, png), writeFile(middle.path, middlePng)]);
     assert(rejected.freshForkImageContext);
-    context.AurotroneHistoryPrompt = rejected.freshForkImageContext;
+    context.openAuroHistoryPrompt = rejected.freshForkImageContext;
     context.beforeModelRequest = async ({ prompt }) => ({ prompt });
     await retry();
     expect(execute.mock.calls.at(-1)?.[0].promptContext?.forkInputImages).toBeUndefined();
-    context.AurotroneHistoryPrompt = undefined;
+    context.openAuroHistoryPrompt = undefined;
     context.reusableCliSession = { mode: "none" };
     context.params.cliSessionResumeAt = undefined;
     context.resumeContext = opening.resumeContext;
@@ -450,7 +450,7 @@ forkAt("replays the stopped turn after a pinned %s", async (scenario, { onTestFi
       );
       const message = {
         ...makeUserMessage("Look at this screenshot " + "```x".repeat(4_000), Date.now()),
-        __o: {
+        __aurotrone: {
           steerTargetRunId,
           ...screenshotMedia(
             !captioned && steerTargetRunId === run.runId
@@ -463,7 +463,7 @@ forkAt("replays the stopped turn after a pinned %s", async (scenario, { onTestFi
     }
     const correction = {
       ...makeUserMessage("Use the revised design", Date.now()),
-      __o: { steerTargetRunId: run.runId },
+      __aurotrone: { steerTargetRunId: run.runId },
     };
     await SessionManager.appendMessageToTranscriptAsync(target, correction);
     const leafKey = "agent:main:leaf";

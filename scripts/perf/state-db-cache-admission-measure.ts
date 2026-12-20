@@ -5,11 +5,11 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../src/state/o-state-db.js";
-import { resolveLeaseDatabasePath } from "../../src/state/o-state-lease-storage.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../src/state/aurotrone-state-db.js";
+import { resolveLeaseDatabasePath } from "../../src/state/aurotrone-state-lease-storage.js";
 import { sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -34,7 +34,7 @@ const options = { env: { AUROTRONE_STATE_DIR: root } };
 const inspector = new Session();
 inspector.connect();
 try {
-  let database = openOStateDatabase(options);
+  let database = openAurotroneStateDatabase(options);
   const scope = "synthetic-state-cache-benchmark";
   const rows = 10_000;
   const existing = database.db
@@ -42,7 +42,7 @@ try {
     .get(scope)?.count;
   if (existing !== rows) {
     const payload = JSON.stringify({ synthetic: "x".repeat(payloadKiB * 1024) });
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const insert = db.prepare(
         "INSERT OR REPLACE INTO diagnostic_events (scope, event_key, payload_json, created_at) VALUES (?, ?, ?, ?)",
       );
@@ -50,8 +50,8 @@ try {
         insert.run(scope, `session-${index}`, payload, index);
       }
     }, options);
-    await closeOStateDatabaseAsync();
-    database = openOStateDatabase(options);
+    await closeAurotroneStateDatabaseAsync();
+    database = openAurotroneStateDatabase(options);
   }
   const lease = { scope: "shared" as const, options };
   const run = (count: number) => {
@@ -80,7 +80,7 @@ try {
     run(iterations);
     const { profile } = await inspector.post("HeapProfiler.stopSampling");
     const allocatedBytes = sumSampledHeapBytes(profile.head);
-    assert.equal(openOStateDatabase(options), database);
+    assert.equal(openAurotroneStateDatabase(options), database);
     console.log(
       JSON.stringify({
         round,
@@ -94,5 +94,5 @@ try {
   }
 } finally {
   inspector.disconnect();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

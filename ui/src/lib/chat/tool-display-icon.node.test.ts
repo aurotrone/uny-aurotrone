@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { expect, it } from "vitest";
-import SHARED_TOOL_DISPLAY_JSON from "../../../../apps/shared/OKit/Sources/OKit/Resources/tool-display.json" with { type: "json" };
+import SHARED_TOOL_DISPLAY_JSON from "../../../../apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json" with { type: "json" };
 import { iconData } from "../../components/icon-data.ts";
 
 it("can render every shared tool icon, including the fallback", () => {

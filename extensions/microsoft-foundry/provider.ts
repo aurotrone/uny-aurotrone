@@ -1,14 +1,14 @@
-import type { ProviderNormalizeResolvedModelContext } from "o/plugin-sdk/core";
-import { applyAuthProfileConfig } from "o/plugin-sdk/provider-auth";
+import type { ProviderNormalizeResolvedModelContext } from "aurotrone/plugin-sdk/core";
+import { applyAuthProfileConfig } from "aurotrone/plugin-sdk/provider-auth";
 import {
   resolveClaudeThinkingProfile,
   supportsClaudeNativeMaxEffort,
   type ModelDefinitionConfig,
   type ModelProviderConfig,
   type ProviderPlugin,
-} from "o/plugin-sdk/provider-model-shared";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { apiKeyAuthMethod, entraIdAuthMethod } from "./auth.js";
 import { resolveFoundryBackingModel, resolveModelProfileClasses } from "./provider-policy-api.js";
 import { prepareFoundryRuntimeAuth } from "./runtime.js";

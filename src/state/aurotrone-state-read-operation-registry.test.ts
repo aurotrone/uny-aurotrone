@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { collectStronglyConnectedComponents } from "../../scripts/lib/import-cycle-graph.js";
 import { createRuntimeImportGraph } from "../../scripts/lib/runtime-import-closure.mjs";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { stateReadRegistry } from "./o-state-read-operation-registry.js";
+import { stateReadRegistry } from "./aurotrone-state-read-operation-registry.js";
 
 // mock-isolation: A ledger read must not evaluate migration writers or their runtime.
 vi.mock("../infra/deferred-plugin-migrations.js", () => {
@@ -12,7 +12,7 @@ vi.mock("../infra/deferred-plugin-migrations.js", () => {
 
 it("keeps the state read registry's static contracts acyclic, including type imports", () => {
   const root = path.resolve(import.meta.dirname, "../..");
-  const entry = "src/state/o-state-read-operation-registry.ts";
+  const entry = "src/state/aurotrone-state-read-operation-registry.ts";
   using imports = createRuntimeImportGraph(root, [entry], {
     sourceImports: true,
     includeTypeOnlyImports: true,

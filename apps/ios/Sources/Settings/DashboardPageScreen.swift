@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// Dashboard pages share the Settings hub's authority gate, bridge, and native fallback.
@@ -11,7 +11,7 @@ struct DashboardPageScreen: View {
     let path: String
     let title: String
     var queryItems: [URLQueryItem] = []
-    var headerSidebarAction: OSidebarHeaderAction?
+    var headerSidebarAction: AurotroneSidebarHeaderAction?
     var onClose: (() -> Void)?
     var onRouteChange: ((SettingsRoute?) -> Void)?
     var onApprovalNotificationsRoute: ((String?) -> Void)?
@@ -24,7 +24,7 @@ struct DashboardPageScreen: View {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button(action: onClose) {
                                 Text("Done")
-                                    .font(OType.subheadSemiBold)
+                                    .font(AurotroneType.subheadSemiBold)
                             }
                             .accessibilityIdentifier("DashboardPage.Close")
                         }
@@ -48,7 +48,7 @@ struct DashboardPageScreen: View {
             isOperatorConnected: self.appModel.isOperatorGatewayConnected,
             hasOperatorAdminScope: self.appModel.hasOperatorAdminScope,
             isDemoMode: self.appModel.isAppleReviewDemoModeEnabled,
-            isScreenshotMode: ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode")),
+            isScreenshotMode: ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode")),
             let url = AuthenticatedControlUI.pageURL(config: config, path: self.path, queryItems: self.queryItems)
         {
             EmbeddedDashboardContent(
@@ -68,7 +68,7 @@ struct DashboardPageScreen: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     if let headerSidebarAction {
-                        OSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
+                        AurotroneSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
                     }
                 }
         } else {

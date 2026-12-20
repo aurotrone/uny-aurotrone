@@ -113,14 +113,14 @@ export function setupSidebarTest() {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     vi.resetConfig();
-    const sidebars = document.body.querySelectorAll<AppSidebarElement>("o-app-sidebar");
+    const sidebars = document.body.querySelectorAll<AppSidebarElement>("aurotrone-app-sidebar");
     for (const sidebar of sidebars) {
       if (sidebar.matches(":defined")) {
         sidebar.dismissTransientMenus();
       }
     }
     await vi.dynamicImportSettled();
-    for (const modal of document.body.querySelectorAll("o-modal-dialog")) {
+    for (const modal of document.body.querySelectorAll("aurotrone-modal-dialog")) {
       modal.dispatchEvent(new CustomEvent("modal-cancel", { cancelable: true }));
     }
     await vi.dynamicImportSettled();
@@ -177,7 +177,7 @@ export function seedSidebarEveryonePreference(gateway: ApplicationGateway): void
     return;
   }
   const gatewayUrl = gateway.connection.gatewayUrl;
-  const key = `o.control.sidebarSessionOwnerFilter.v1:${gatewayOriginScope(gatewayUrl)}:${encodeURIComponent(selfUserId)}`;
+  const key = `aurotrone.control.sidebarSessionOwnerFilter.v1:${gatewayOriginScope(gatewayUrl)}:${encodeURIComponent(selfUserId)}`;
   if (localStorage.getItem(key) === null) {
     storeSidebarSessionOwnerFilter(gatewayUrl, selfUserId, { ownerId: null, involvingMe: false });
   }

@@ -1,19 +1,19 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const failurePaths = resolveGlobalSingleton(
-  Symbol.for("o.stateDatabaseFailurePaths"),
+  Symbol.for("aurotrone.stateDatabaseFailurePaths"),
   () => new WeakMap<Error, string>(),
 );
 
-export function markOStateDatabaseFailure(error: Error, pathname: string): void {
+export function markAurotroneStateDatabaseFailure(error: Error, pathname: string): void {
   failurePaths.set(error, pathname);
 }
 
-export function readOStateDatabaseFailurePath(error: Error): string | undefined {
+export function readAurotroneStateDatabaseFailurePath(error: Error): string | undefined {
   return failurePaths.get(error);
 }
 
-export function findOStateDatabaseFailure(
+export function findAurotroneStateDatabaseFailure(
   error: unknown,
   pathname: string,
 ): Error | undefined {

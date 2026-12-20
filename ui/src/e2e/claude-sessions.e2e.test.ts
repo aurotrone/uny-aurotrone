@@ -122,7 +122,7 @@ async function triggerClaudeCatalogTerminal(page: Page, options: { force?: boole
   });
   await row.click({ button: "right", force: options.force });
   await page
-    .locator("o-catalog-session-menu")
+    .locator("aurotrone-catalog-session-menu")
     .getByRole("menuitem", { name: "Open in terminal", exact: true })
     .click({ force: options.force });
 }
@@ -312,7 +312,7 @@ suite.define(() => {
       });
       await page.getByRole("status", { name: "Connecting to session…" }).waitFor();
       await page
-        .locator("o-terminal-panel .tabstrip-tab", {
+        .locator("aurotrone-terminal-panel .tabstrip-tab", {
           hasText: "claude --resume claude-termi…",
         })
         .waitFor();
@@ -326,7 +326,7 @@ suite.define(() => {
         .waitFor();
       const close = await gateway.waitForRequest("terminal.close");
       expect(close.params).toEqual({ sessionId: "claude-terminal-timeout" });
-      expect(await page.locator("o-terminal-panel .tabstrip-tab").count()).toBe(0);
+      expect(await page.locator("aurotrone-terminal-panel .tabstrip-tab").count()).toBe(0);
     });
   });
 
@@ -455,7 +455,7 @@ suite.define(() => {
     await page.locator(".session-progress-hovercard").waitFor();
     await remote.click();
     await expect.poll(() => page.getByText("newer answer", { exact: true }).count()).toBe(1);
-    const catalogPane = page.locator('o-chat-pane[aria-hidden="false"]');
+    const catalogPane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
     const thread = catalogPane.locator(".chat-thread");
     await expect
       .poll(() => thread.evaluate((element) => element.scrollHeight > element.clientHeight + 100))
@@ -534,7 +534,7 @@ suite.define(() => {
   it("keeps the earlier-history action vertically stable while loading and preserves the reader after retry", async () => {
     const page = await suite.browser.newPage({ viewport: { width: 1280, height: 800 } });
     const historyMessage = (seq: number, prefix: string) => ({
-      __o: { seq },
+      __aurotrone: { seq },
       content: textContent(`${prefix} ${seq}\n${"transcript detail line\n".repeat(3)}`),
       role: seq % 2 === 0 ? "assistant" : "user",
       timestamp: Date.now() + seq,
@@ -618,7 +618,7 @@ suite.define(() => {
       await expect
         .poll(() =>
           page
-            .locator("o-chat-pane")
+            .locator("aurotrone-chat-pane")
             .evaluate(
               (element) =>
                 (element as HTMLElement & { state: { chatMessages: unknown[] } }).state.chatMessages

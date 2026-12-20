@@ -15,15 +15,15 @@ import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import type { SqliteWorkerExecutionAuthority } from "../../infra/sqlite-worker-contract.js";
 import { assertDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import {
-  retainOAgentDatabaseReadOnly,
-  withOAgentDatabaseReadOnly,
-} from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+  retainAurotroneAgentDatabaseReadOnly,
+  withAurotroneAgentDatabaseReadOnly,
+} from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { ensureSessionTranscriptColdCleanupMarksSchema } from "../../state/o-agent-session-transcript-archive-schema.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { ensureSessionTranscriptColdCleanupMarksSchema } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
 import type {
   SessionColdArchive,
   SessionColdCleanupMarkVerdict,
@@ -149,7 +149,7 @@ export function assertSessionColdSourceCurrent(pathname: string, source: Session
 export async function prepareSessionColdRestoreInWorker(
   plan: Extract<SessionColdMutationPlan, { kind: "cold-restore" }>,
 ): Promise<() => Generator<SessionColdWriteRecord>> {
-  const opened = withOAgentDatabaseReadOnly(
+  const opened = withAurotroneAgentDatabaseReadOnly(
     (database) => readSessionColdTranscript(database.db, plan.sessionId),
     plan.databaseOptions,
   );
@@ -161,7 +161,7 @@ export async function prepareSessionColdRestoreInWorker(
     throw new Error("Cold transcript changed before restoration");
   }
   const archive = opened.value;
-  const verify = withOAgentDatabaseReadOnly(
+  const verify = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(
         database.db,
@@ -182,7 +182,7 @@ export async function prepareSessionColdRestoreInWorker(
     throw new Error("Cold transcript disappeared before restoration");
   }
   return function* () {
-    const retained = retainOAgentDatabaseReadOnly(plan.databaseOptions);
+    const retained = retainAurotroneAgentDatabaseReadOnly(plan.databaseOptions);
     if (!retained.found) {
       throw new Error("Cold transcript disappeared before restoration");
     }
@@ -237,7 +237,7 @@ export async function prepareSessionColdRestoreInWorker(
 }
 
 export function sweepSessionColdInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: { sessionId: string; afterSeq?: number; maxRows: number },
   preparedNavigation?: PreparedColdNavigationSlice,
 ): { rows: number; afterSeq?: number; phaseComplete?: true } {
@@ -294,7 +294,7 @@ export function sweepSessionColdInTransaction(
 }
 
 function writeSessionColdCleanupMarksInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   verdicts: readonly SessionColdCleanupMarkVerdict[],
 ): void {
   if (isPostgresSqlConnection(database.db)) {
@@ -360,7 +360,7 @@ function writeSessionColdCleanupMarksInTransaction(
 type ColdBatch = Extract<SessionColdMutationPlan, { kind: "cold-batch" }>;
 
 function readColdBatchProtection(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   plan: ColdBatch,
   assertCurrent?: () => void,
 ) {
@@ -398,14 +398,14 @@ export function prepareColdBatchCommit(plan: ColdBatch, assertCurrent?: () => vo
   const opened =
     token === undefined
       ? undefined
-      : withOAgentDatabaseReadOnly(
+      : withAurotroneAgentDatabaseReadOnly(
           (database) =>
             runSqliteReadSnapshotSync(database.db, () =>
               readColdBatchProtection(database, plan, assertCurrent),
             ),
           plan.databaseOptions,
         );
-  return (database: OAgentDatabase) => {
+  return (database: AurotroneAgentDatabase) => {
     const protectedIds =
       opened?.found &&
       token !== undefined &&
@@ -422,10 +422,10 @@ export function prepareColdBatchCommit(plan: ColdBatch, assertCurrent?: () => vo
 }
 
 export function prepareColdSweepNavigationInDatabase(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   input: { sessionId: string; afterSeq?: number; maxRows: number },
   assertCurrent?: () => void,
-): ((current: OAgentDatabase) => PreparedColdNavigationSlice | undefined) | undefined {
+): ((current: AurotroneAgentDatabase) => PreparedColdNavigationSlice | undefined) | undefined {
   assertCurrent?.();
   if (input.afterSeq === undefined) {
     return undefined;
@@ -454,19 +454,19 @@ export function prepareColdSweepNavigationInDatabase(
   if (!prepared) {
     return undefined;
   }
-  return (current: OAgentDatabase) =>
+  return (current: AurotroneAgentDatabase) =>
     token === readSqliteDatabaseScopedWriteTokenForPath(current.path, scope) ? prepared : undefined;
 }
 
 export function prepareColdSweepNavigation(
   plan: Extract<SessionColdMutationPlan, { kind: "cold-sweep" }>,
   assertCurrent?: () => void,
-): ((database: OAgentDatabase) => PreparedColdNavigationSlice | undefined) | undefined {
+): ((database: AurotroneAgentDatabase) => PreparedColdNavigationSlice | undefined) | undefined {
   assertCurrent?.();
   if (plan.afterSeq === undefined) {
     return undefined;
   }
-  const opened = withOAgentDatabaseReadOnly(
+  const opened = withAurotroneAgentDatabaseReadOnly(
     (database) => prepareColdSweepNavigationInDatabase(database, plan, assertCurrent),
     plan.databaseOptions,
   );
@@ -479,7 +479,7 @@ export function mutateSessionColdTranscriptInWorker(
     | { phase: "clear" | "complete" }
     | { phase: "rows"; records: readonly SessionColdWriteRecord[] }
     | undefined,
-  onCommit: (database: OAgentDatabase, validation?: SessionSourceValidation) => void,
+  onCommit: (database: AurotroneAgentDatabase, validation?: SessionSourceValidation) => void,
   sourceGuard?: ReturnType<typeof prepareSessionColdSourceGuard>,
   preparedDetach?: PreparedColdDetachment,
   batch = plan.kind === "cold-batch" ? prepareColdBatchCommit(plan) : undefined,
@@ -490,7 +490,7 @@ export function mutateSessionColdTranscriptInWorker(
 ): SessionColdMutationResult {
   assertCurrent?.();
   const startedAt = performance.now();
-  const completed = runOAgentWriteTransaction(
+  const completed = runAurotroneAgentWriteTransaction(
     (database) => {
       const db = getNodeSqliteKysely<DB>(database.db);
       const result: SessionColdMutationResult = {

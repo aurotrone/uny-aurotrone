@@ -8,7 +8,7 @@ import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 export const RELEASE = "2026.9.6";
 export const CUT_SHA = "a".repeat(40);
 export const TOOLING_SHA = "b".repeat(40);
-export const REPOSITORY = "o/o";
+export const REPOSITORY = "aurotrone/aurotrone";
 export const PHASES = [
   "cut",
   "validate",
@@ -92,7 +92,7 @@ export function phaseState(phase: ReleasePhase): ReleaseState {
     tag: `v${RELEASE}`,
     branch: `release/${RELEASE}`,
     repo: REPOSITORY,
-    releasesRepo: "o/releases",
+    releasesRepo: "aurotrone/releases",
     startedAt: date,
     operator: {
       name: "release-test",
@@ -171,8 +171,8 @@ export const githubRelease = (draft: boolean) =>
   });
 
 export const macosWait = (id: number, conclusion = "success", attempt = 1): FakeStep[] => [
-  pendingGates(id, [], "o/releases"),
-  actionRun("o/releases", id, conclusion, attempt),
+  pendingGates(id, [], "aurotrone/releases"),
+  actionRun("aurotrone/releases", id, conclusion, attempt),
 ];
 
 export const closeoutMain = (version = RELEASE, notes = `## ${RELEASE}\n`): FakeStep[] => [
@@ -184,17 +184,17 @@ export const closeoutMain = (version = RELEASE, notes = `## ${RELEASE}\n`): Fake
 ];
 
 export const CANDIDATE_COMMAND =
-  String.raw`gh workflow run o-release-publish.yml --repo o/o --ref release-publish/bbbbbbbbbbbb-123 \
+  String.raw`gh workflow run aurotrone-release-publish.yml --repo aurotrone/aurotrone --ref release-publish/bbbbbbbbbbbb-123 \
   -f tag=v2026.9.6 \
   -f full_release_validation_run_id=101 \
   -f full_release_validation_run_attempt=3 \
   -f npm_dist_tag=latest \
   -f plugin_publish_scope=all-publishable \
-  -f publish_o_npm=true \
+  -f publish_aurotrone_npm=true \
   -f finalize_release_before_docker=true`.replaceAll("\\`", "`");
 
 export const publishParentRun = () => ({
-  ...workflowRun("o-release-publish.yml", 301, `Publish v${RELEASE}`),
+  ...workflowRun("aurotrone-release-publish.yml", 301, `Publish v${RELEASE}`),
   head_branch: "release-publish/bbbbbbbbbbbb-123",
 });
 
@@ -267,7 +267,7 @@ export const gateApproval = (id: number, environment: number, repo = REPOSITORY)
 export const npmVisibility = (visible = true, shape: "string" | "array" = "string"): FakeStep =>
   step(
     "npm",
-    ["view", `o@${RELEASE}`, "version", "--json", "--prefer-online"],
+    ["view", `aurotrone@${RELEASE}`, "version", "--json", "--prefer-online"],
     visible ? JSON.stringify(shape === "array" ? [RELEASE] : RELEASE) : "",
     visible ? {} : { exit: 1, stderr: "E404 not published yet" },
   );

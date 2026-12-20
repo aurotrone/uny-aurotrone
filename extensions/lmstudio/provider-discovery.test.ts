@@ -1,7 +1,7 @@
-import { CUSTOM_LOCAL_AUTH_MARKER } from "o/plugin-sdk/provider-auth";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import { expect, it } from "vitest";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 it("provides local auth through its manifest entry before runtime activation", async () => {
   const metadata: { id: string; providerCatalogEntry?: string } = manifest;

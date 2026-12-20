@@ -56,7 +56,7 @@ function pathsEqualForProbe(actual, expected) {
   return normalizePathForProbe(actual) === normalizePathForProbe(expected);
 }
 
-function resolveOEntry() {
+function resolveAurotroneEntry() {
   if (process.env.AUROTRONE_ENTRY) {
     return process.env.AUROTRONE_ENTRY;
   }
@@ -69,7 +69,7 @@ function resolveOEntry() {
 }
 
 function readPluginsList() {
-  const entry = resolveOEntry();
+  const entry = resolveAurotroneEntry();
   const timeoutMs = readPositiveIntEnv(
     "AUROTRONE_BUNDLED_PLUGIN_LIST_TIMEOUT_MS",
     DEFAULT_PLUGIN_LIST_TIMEOUT_MS,
@@ -137,7 +137,7 @@ function parseJsonValue(text) {
 }
 
 function pluginRequiresConfig(pluginDir) {
-  const manifestPath = path.join(pluginDir, "o.plugin.json");
+  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     throw new Error(`missing bundled plugin manifest: ${manifestPath}`);
   }

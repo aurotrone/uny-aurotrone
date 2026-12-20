@@ -11,7 +11,7 @@ import { nativeProcessTestEntrypoints } from "../infra/native-process-runtime.te
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = createTempDirTracker();
 const DSN_ENV = "AUROTRONE_TEST_TOOLS_SERVE_DSN";
@@ -92,12 +92,12 @@ async function bootstrapPostgresState(env: NodeJS.ProcessEnv) {
 }
 
 async function listServeTools(
-  entry: "pluginToolsServe" | "oToolsServe",
+  entry: "pluginToolsServe" | "aurotroneToolsServe",
   env: NodeJS.ProcessEnv,
 ) {
   const argv = [
     ...resolveRuntimeWorkerArgv(resolveRuntimeProcessEntrypointUrl(entry)),
-    "--o-agent-id",
+    "--aurotrone-agent-id",
     "scoped",
   ];
   const { child, stderr } = runNode(argv, {
@@ -132,12 +132,12 @@ async function listServeTools(
 }
 
 describe.skipIf(!connection)("tool MCP serves select the configured database engine", () => {
-  it.each(["pluginToolsServe", "oToolsServe"] as const)(
+  it.each(["pluginToolsServe", "aurotroneToolsServe"] as const)(
     "%s serves an allowlisted agent the same tools from PostgreSQL as from SQLite",
     async (entry) => {
       const sqlite = await listServeTools(entry, writeState("sqlite"));
       expect(sqlite.tools, sqlite.stderr).toBeDefined();
-      if (entry === "oToolsServe") {
+      if (entry === "aurotroneToolsServe") {
         expect(sqlite.tools).toEqual(["automations"]);
       }
       const env = writeState("postgres");

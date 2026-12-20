@@ -1,7 +1,7 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDefaultPluginExtensionsDir } from "./install-paths.js";
 import { attachPluginInstallOwnerMigrations } from "./install-transaction.js";
-import { repairInstalledOHostLinks } from "./plugin-peer-link.js";
+import { repairInstalledAurotroneHostLinks } from "./plugin-peer-link.js";
 import type {
   PluginUpdateLogger,
   PluginUpdateOutcome,
@@ -9,7 +9,7 @@ import type {
 } from "./update-source.js";
 
 export async function finalizePluginUpdateSummary(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   changed: boolean;
   outcomes: PluginUpdateOutcome[];
   ranNpmInstaller: boolean;
@@ -20,7 +20,7 @@ export async function finalizePluginUpdateSummary(params: {
 }): Promise<PluginUpdateSummary> {
   let changed = params.changed;
   if (params.ranNpmInstaller) {
-    const repaired = await repairInstalledOHostLinks({
+    const repaired = await repairInstalledAurotroneHostLinks({
       managedNpmRoots: [],
       installRecords: params.config.plugins?.installs ?? {},
       extensionsDir: resolveDefaultPluginExtensionsDir(),

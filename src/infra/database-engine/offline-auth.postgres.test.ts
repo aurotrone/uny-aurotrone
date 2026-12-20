@@ -42,11 +42,11 @@ import {
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import {
   withArtifactPreservingStateReads,
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-} from "../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+} from "../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { installDatabaseProcessRole, withEngineStoreAdmission } from "./admission-scope.js";
 import { installDatabaseEngineSelection } from "./context.js";
@@ -54,7 +54,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const password = vi.hoisted(() => vi.fn(async () => "sk-synthetic-offline-cli-key"));
 vi.mock("@clack/prompts", async (importOriginal) => ({
@@ -101,7 +101,7 @@ async function withDatabase(
 describe.skipIf(!connection)("offline CLI on PostgreSQL", () => {
   it("repairs a stale auth order only for the current PostgreSQL agent owner", async () => {
     await withDatabase("doctor_order", async (client, prefix) => {
-      await withOTestState({ label: "postgres-doctor-order" }, async (state) => {
+      await withAurotroneTestState({ label: "postgres-doctor-order" }, async (state) => {
         installDatabaseProcessRole("cli-oneshot");
         installDatabaseEngineSelection({
           effectiveEngines: resolveDatabaseFamilyEngines({
@@ -123,7 +123,7 @@ describe.skipIf(!connection)("offline CLI on PostgreSQL", () => {
         expect((await maybeRepairStaleConfiguredAuthOrders(params)).config.auth?.order).toEqual({});
 
         using anchor = openNodeSqliteDatabase(databasePath, { readOnly: true });
-        const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get();
+        const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
         const schema = String(row?.schema).replaceAll('"', '""');
         await client.query(
           `UPDATE "${schema}".schema_meta SET agent_id = 'replacement' WHERE meta_key = 'primary'`,
@@ -137,7 +137,7 @@ describe.skipIf(!connection)("offline CLI on PostgreSQL", () => {
 
   it("selects PostgreSQL before auth, persists a key, and leaves Gateway admission usable", async () => {
     await withDatabase("cli", async (client, prefix) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "postgres-offline-auth", env: { AUROTRONE_TEST_AUTH_DSN: connection } },
         async (state) => {
           await state.writeConfig({
@@ -244,7 +244,7 @@ describe.skipIf(!connection)("offline CLI on PostgreSQL", () => {
               (await health.read())?.state.entries?.[state.configPath]
                 ?.lastObservedSuspiciousSignature,
             ).toBe("synthetic-observation");
-            using anchor = openNodeSqliteDatabase(resolveOStateSqlitePath(state.env), {
+            using anchor = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(state.env), {
               readOnly: true,
             });
             expect(
@@ -255,7 +255,7 @@ describe.skipIf(!connection)("offline CLI on PostgreSQL", () => {
                 .all(),
             ).toEqual([]);
             const identity = anchor
-              .prepare("SELECT engine, schema FROM o_engine_anchor")
+              .prepare("SELECT engine, schema FROM aurotrone_engine_anchor")
               .get();
             expect(identity?.engine).toBe("postgres");
             const schema = String(identity?.schema).replaceAll('"', '""');
@@ -282,7 +282,7 @@ describe.skipIf(!connection)("offline CLI on PostgreSQL", () => {
 describe.skipIf(!connection)("PostgreSQL cron read-only owner", () => {
   it("loads jobs and Doctor inventory through PostgreSQL while retaining an anchor-only local store", async () => {
     await withDatabase("cron_read", async (_client, prefix) => {
-      await withOTestState({ label: "postgres-cron-read-only" }, async (state) => {
+      await withAurotroneTestState({ label: "postgres-cron-read-only" }, async (state) => {
         installDatabaseEngineSelection({
           effectiveEngines: resolveDatabaseFamilyEngines({
             database: { engine: "sqlite", families: { state: { engine: "postgres" } } },
@@ -304,7 +304,7 @@ describe.skipIf(!connection)("PostgreSQL cron read-only owner", () => {
         await closeStateDatabaseForTest();
         await assertCronStateSchemaSupportedAsync(state.env);
         const ownerRows = withEngineStoreAdmission(() => {
-          return withExistingOStateDatabaseArtifactPreservingReadOnly(
+          return withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
             ({ db }) => inspectCronOwnerRowsForDoctor(db, cronStoreKey(storePath)),
             { env: state.env },
           );
@@ -322,12 +322,12 @@ describe.skipIf(!connection)("PostgreSQL cron read-only owner", () => {
         expect(await inspectCronJobsReadOnly(state.env)).toEqual([
           expect.objectContaining({ id: "postgres-read-only", definition: expect.any(Object) }),
         ]);
-        using anchor = openNodeSqliteDatabase(resolveOStateSqlitePath(state.env), {
+        using anchor = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(state.env), {
           readOnly: true,
         });
         expect(
           anchor.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all(),
-        ).toEqual([{ name: "o_engine_anchor" }]);
+        ).toEqual([{ name: "aurotrone_engine_anchor" }]);
       });
     });
   });

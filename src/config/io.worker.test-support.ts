@@ -1,6 +1,6 @@
 import path from "node:path";
 import { openSqliteWorkerStore, type SqliteWorkerStore } from "../infra/sqlite-worker-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import type { WorkerFixtureOperations } from "./io.worker-backend.test-support.js";
 
 export function createConfigIoWorkerFixture() {
@@ -29,7 +29,7 @@ export function createConfigIoWorkerFixture() {
       throw new Error("Config fixture did not reach the shared SQLite worker pool");
     },
     async close() {
-      const results = await Promise.allSettled([closeOStateDatabaseAsync()]);
+      const results = await Promise.allSettled([closeAurotroneStateDatabaseAsync()]);
       results.push(...(await Promise.allSettled(stores.map((store) => store.close()))));
       const errors = results.flatMap((result) =>
         result.status === "rejected" ? [result.reason] : [],

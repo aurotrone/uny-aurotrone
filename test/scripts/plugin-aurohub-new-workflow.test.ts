@@ -164,17 +164,17 @@ esac
           WORKFLOW_SHA: head,
         });
 
-      const recovery = run("aarav", approved);
+      const recovery = run("aurotrone", approved);
       expect(recovery.status, recovery.stderr).toBe(0);
       const parentDispatch = run("github-actions[bot]", head);
       expect(parentDispatch.status, parentDispatch.stderr).toBe(0);
       expect(run("github-actions[bot]", approved).stderr).toContain(
         "does not match the parent-approved trusted-main SHA",
       );
-      expect(run("aarav", "f".repeat(40)).stderr).toContain(
+      expect(run("aurotrone", "f".repeat(40)).stderr).toContain(
         "requires trusted main to contain the parent-approved SHA",
       );
-      expect(run("aarav", approved, "refs/heads/release/2026.9.6").stderr).toContain(
+      expect(run("aurotrone", approved, "refs/heads/release/2026.9.6").stderr).toContain(
         "requires trusted main or the protected SHA-pinned release-publish tag",
       );
     } finally {

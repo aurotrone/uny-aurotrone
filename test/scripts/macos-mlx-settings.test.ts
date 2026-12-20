@@ -23,7 +23,7 @@ it("restricts the real settings test target through one manifest insertion", () 
   expect(() => projectMlxSettingsManifest(projected)).toThrow(/Unsupported/);
   expect(() => projectMlxSettingsManifest(original + original)).toThrow(/Ambiguous/);
   expect(() =>
-    projectMlxSettingsManifest(original.replace("OIPCTests", "OtherTests")),
+    projectMlxSettingsManifest(original.replace("AurotroneIPCTests", "OtherTests")),
   ).toThrow(/Ambiguous/);
 });
 
@@ -34,12 +34,12 @@ const packageDump = () => ({
   ],
   products: [{ name: "Aurotrone", targets: ["Aurotrone"], type: { executable: null } }],
   targets: [
-    { name: "Aurotrone", type: "executable", dependencies: ["OKit"], settings: ["strict"] },
+    { name: "Aurotrone", type: "executable", dependencies: ["AurotroneKit"], settings: ["strict"] },
     {
-      name: "OIPCTests",
+      name: "AurotroneIPCTests",
       type: "test",
-      dependencies: ["Aurotrone", "OKit"],
-      path: "Tests/OIPCTests",
+      dependencies: ["Aurotrone", "AurotroneKit"],
+      path: "Tests/AurotroneIPCTests",
       sources: null as string[] | null,
       settings: ["strict", "SwiftTesting"],
       resources: [{ rule: "copy", path: "fixture.json" }],
@@ -381,7 +381,7 @@ it.each([
   "scripts/lib/macos-mlx-settings-manifest.mts",
   "scripts/test-macos-native.mts",
   "test/helpers/macos-mlx-settings-producer.ts",
-  "apps/macos/Tests/OIPCTests/MLXSettingsUpgradeTests.swift",
+  "apps/macos/Tests/AurotroneIPCTests/MLXSettingsUpgradeTests.swift",
 ])("selects the native proof owner for %s without a new public flag", (file) => {
   expect(hasMlxNativeProofInputs([file])).toBe(true);
 });

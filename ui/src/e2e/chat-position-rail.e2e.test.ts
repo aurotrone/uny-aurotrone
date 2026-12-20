@@ -78,7 +78,7 @@ async function trackReader(page: Page) {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   const messages = Array.from({ length: 240 }, (_, index) => ({
-    __o: { id: `position-rail-${index}`, seq: index + 1 },
+    __aurotrone: { id: `position-rail-${index}`, seq: index + 1 },
     content:
       index === 0
         ? [
@@ -549,7 +549,7 @@ async function trackReader(page: Page) {
     {
       role: "assistant",
       content: [{ type: "text", text: "A new checkpoint arrived." }],
-      __o: { id: "incoming-checkpoint", seq: 241, runId: "incoming-rail-run" },
+      __aurotrone: { id: "incoming-checkpoint", seq: 241, runId: "incoming-rail-run" },
     },
   ]);
   await gateway.emitChatFinal({

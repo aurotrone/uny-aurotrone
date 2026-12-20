@@ -4,7 +4,7 @@ installDiscordIngressTestRuntime();
 import {
   testing as sessionBindingTesting,
   registerSessionBindingAdapter,
-} from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChannelType } from "../internal/discord.js";
 import { preflightDiscordMessage } from "./message-handler.preflight.js";

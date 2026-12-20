@@ -2,14 +2,14 @@ import { X509Certificate } from "node:crypto";
 import { once } from "node:events";
 import https from "node:https";
 import tls from "node:tls";
-import { loadGatewayReaderIdentityV1 } from "o/plugin-sdk/gateway-runtime";
-import * as transcript from "o/plugin-sdk/session-transcript-runtime";
+import { loadGatewayReaderIdentityV1 } from "aurotrone/plugin-sdk/gateway-runtime";
+import * as transcript from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import sessionShare from "../../extensions/session-share/index.js";
 import { captureRuntimeConfigAsyncReader } from "../../src/config/config.js";
 import { setRuntimeConfigSnapshot } from "../../src/config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayRequestHandlerOptions } from "../../src/gateway/server-methods/types.js";
 import { startGatewayServerCore } from "../../src/gateway/server-start.js";
 import { createProductState } from "../../src/gateway/server.chat-product.test-support.js";
@@ -33,7 +33,7 @@ import { createPluginRecord } from "../../src/plugins/loader-records.js";
 import { createRuntimeTestRegistry } from "../../src/plugins/registry-runtime.test-helpers.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
 import { createDeferredCore } from "../../src/shared/deferred.js";
-import { openOStateDatabase } from "../../src/state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
 import { mergeCanonicalUserProfiles } from "../../src/state/user-profile-writes.js";
 import { syncGitHubIdentity } from "../../src/state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../src/state/user-profiles.js";
@@ -97,7 +97,7 @@ it.each([false, true])(
       gatewayDeviceIds: [device.identity.deviceId],
     };
     const tlsConfig = { cert: TEST_TLS_CERT_PEM, key: TEST_TLS_KEY_PEM };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: state.workspaceDir, skipBootstrap: true } },
       plugins: {
         entries: { "session-share": { enabled: true, config: { share } } },
@@ -440,7 +440,7 @@ it.each([false, true])(
     expect(
       (await fresh.request<{ sessions: unknown[] }>("session-share.list", {})).sessions,
     ).toHaveLength(1);
-    openOStateDatabase().db.prepare("DELETE FROM user_profiles WHERE id = ?").run(person.id);
+    openAurotroneStateDatabase().db.prepare("DELETE FROM user_profiles WHERE id = ?").run(person.id);
     await expect(
       fresh.request("session-share.read", { threadId: "agent:main:shared" }),
     ).rejects.toThrow("Session Share request denied or source unavailable");

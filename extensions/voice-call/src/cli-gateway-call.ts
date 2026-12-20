@@ -1,17 +1,17 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   callGatewayFromCli,
   isGatewayClientRequestError,
   isGatewayTransportError,
   redactSensitiveUrlLikeString,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   addTimerTimeoutGraceMs,
   clampTimerTimeoutMs,
   MAX_TIMER_TIMEOUT_MS,
-} from "o/plugin-sdk/number-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CallBrief } from "./call-brief.js";
 import { writeCliJson } from "./cli-command-io.js";
 import type { VoiceCallConfig } from "./config.js";

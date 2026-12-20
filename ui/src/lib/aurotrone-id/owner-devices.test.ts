@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import {
   formatEd25519PublicKey,
   generateEd25519Signer,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { loadOwnerDeviceSigner } from "./device-key.ts";
 import { approverOf, devicesApprovedBy, signOwnerDeviceRevocation } from "./owner-devices.ts";
-import type { OIdOwnerDevice, OIdPeopleLink } from "./types.ts";
+import type { AurotroneIdOwnerDevice, AurotroneIdPeopleLink } from "./types.ts";
 
 // mock-isolation: the owner device key comes from each test instead of browser storage.
 vi.mock("./device-key.ts", () => ({ loadOwnerDeviceSigner: vi.fn() }));
 
-function device(name: string, approvedBy: string): OIdOwnerDevice {
+function device(name: string, approvedBy: string): AurotroneIdOwnerDevice {
   return {
     devicePub: `ed25519:${name}`,
     deviceFp: `fp:${name}`,
@@ -18,7 +18,7 @@ function device(name: string, approvedBy: string): OIdOwnerDevice {
     peerKeys: [],
     approvedBy: approvedBy === "root" ? "root" : `fp:${approvedBy}`,
     lastSeen: 0,
-    cert: {} as OIdOwnerDevice["cert"],
+    cert: {} as AurotroneIdOwnerDevice["cert"],
   };
 }
 
@@ -51,9 +51,9 @@ describe("owner device revocation", () => {
     const targetKey = formatEd25519PublicKey((await generateEd25519Signer()).publicKey);
     const target = { ...device("laptop", "own"), devicePub: targetKey };
     const link = { auroId: "c".repeat(32), seq: 7, ownerDevices: [own, target] };
-    const signed = await signOwnerDeviceRevocation(link as OIdPeopleLink, target);
+    const signed = await signOwnerDeviceRevocation(link as AurotroneIdPeopleLink, target);
     expect(signed.body).toMatchObject({ auro_id: "c".repeat(32), seq: 7 });
-    const stale = { ...link, seq: undefined } as OIdPeopleLink;
+    const stale = { ...link, seq: undefined } as AurotroneIdPeopleLink;
     await expect(signOwnerDeviceRevocation(stale, target)).rejects.toThrow("not an owner device");
   });
 });

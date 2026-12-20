@@ -66,7 +66,7 @@ it.skipIf(process.platform === "win32").each<IdentityCase>([
   mkdirSync(artifacts);
   mkdirSync(path.join(root, "runtime"));
   writeJson(path.join(candidate, "package.json"), { name: "aurotrone", version });
-  writeFileSync(path.join(candidate, "o.mjs"), "export {};\n");
+  writeFileSync(path.join(candidate, "aurotrone.mjs"), "export {};\n");
   writeJson(path.join(candidate, "dist/build-info.json"), { version, commit: selectedSha });
   writeFileSync(path.join(candidate, "dist/entry.mjs"), "export const payload = 'candidate';\n");
   cpSync(candidate, installed, { recursive: true });
@@ -118,7 +118,7 @@ ${section("prepare_worker_cell_package() {\n", "\nassert_worker_cell_update() {"
 package_root() { printf '%s\\n' "$UNIT_ROOT/installed"; }
 companion_survivor_scenario() { return 1; }
 run_plugin_fixture_phase() { :; }
-o_e2e_stop_process() { :; }
+aurotrone_e2e_stop_process() { :; }
 run_missing_load_path_fixture() {
   [ "$1" != post-update ] || printf 'following-phase\\n'
 }
@@ -129,7 +129,7 @@ update_candidate_for_install_mode() {
   case "$UNIT_CHANGE" in
     tarball-changed) printf '\\n' >> "$CANDIDATE_SPEC" ;;
     tarball-missing) rm "$CANDIDATE_SPEC" ;;
-    entrypoint-missing) rm "$UNIT_ROOT/installed/o.mjs" ;;
+    entrypoint-missing) rm "$UNIT_ROOT/installed/aurotrone.mjs" ;;
   esac
 }
 phase() {

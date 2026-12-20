@@ -2,7 +2,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import JSON5 from "json5";
 import { normalizeChatChannelId } from "../channels/ids.js";
 import { CONFIG_BACKUP_COUNT } from "../config/backup-rotation.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCommandOwnerChannelResolver } from "./doctor-command-owner.js";
 import {
   resolveLegacyHeartbeatAgents,
@@ -20,11 +20,11 @@ function withoutLegacyOwnerKind(entry: unknown): unknown {
 }
 
 export function recoverCommandOwnerTargetKinds(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   snapshot: Pick<ConfigFileSnapshot, "path" | "parsed">;
-}): { config: OConfig; changes: string[]; warnings: string[] } {
+}): { config: AurotroneConfig; changes: string[]; warnings: string[] } {
   const { config, snapshot } = params;
-  const result: { config: OConfig; changes: string[]; warnings: string[] } = {
+  const result: { config: AurotroneConfig; changes: string[]; warnings: string[] } = {
     config,
     changes: [],
     warnings: [],

@@ -1,24 +1,24 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createFileSessionStore } from "@aurotrone/acpx-cli/runtime";
+import { createFileSessionStore } from "acpx/runtime";
 import type {
   AgentHarnessAttemptParamsV2,
   AgentHarnessV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createPluginRuntimeMock,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentityStrict } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentityStrict } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   appendSqliteSessionTranscriptEventForTest,
   withNativeSessionMutationForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 import { createEmptyAcpxKeyedStore } from "./src/empty-keyed-store.test-support.js";
@@ -52,7 +52,7 @@ async function withAcpxHarnessFixture(
     ) => Promise<{ entryId: string; nativeSessionId: string; history: string[] }>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ label, applyEnv: true }, async (state) => {
+  await withAurotroneTestState({ label, applyEnv: true }, async (state) => {
     const peerDir = path.join(state.root, "peer");
     await fs.mkdir(peerDir, { recursive: true });
     const pluginConfig = {
@@ -60,7 +60,7 @@ async function withAcpxHarnessFixture(
       permissionMode: "deny-all" as const,
       nonInteractivePermissions: "fail" as const,
       pluginToolsMcpBridge: false,
-      AurotroneToolsMcpBridge: false,
+      openAuroToolsMcpBridge: false,
       timeoutSeconds: 15,
       agents: {
         pi: { command: process.execPath, args: [ownerAgentScript, peerDir, "--model-controls"] },

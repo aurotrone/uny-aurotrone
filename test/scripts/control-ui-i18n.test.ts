@@ -131,7 +131,7 @@ describe("translation provider privacy and fallback", () => {
 
   it("translates native artifacts without Gateway state or Control UI catalogs", async () => {
     const temp = createTempDirTracker();
-    const stateDir = path.join(temp.make("o-translation-runtime-"), "state");
+    const stateDir = path.join(temp.make("aurotrone-translation-runtime-"), "state");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     try {
       const scriptUrl = pathToFileURL(path.resolve("scripts/native-app-i18n.ts")).href;
@@ -237,7 +237,7 @@ describe("translation provider privacy and fallback", () => {
     const contextualEntries = entries.slice(0, 2).map((entry) => ({
       id: entry.id,
       source: entry.source,
-      sourcePath: "apps/android/app/src/main/java/ai/o/app/ui/CronJobManagementPanel.kt",
+      sourcePath: "apps/android/app/src/main/java/ai/aurotrone/app/ui/CronJobManagementPanel.kt",
       sourceContext: "Button(enabled = !runPending) ".repeat(6),
     }));
 
@@ -375,7 +375,7 @@ describe("control-ui-i18n generated ownership", () => {
   it("admits plugin bundle repairs only from the trusted locale publisher", () => {
     const memory = generated("fr.tm.jsonl");
     const bundle = "extensions/example/src/i18n/locales/translated.json";
-    const manifest = "extensions/example/o.plugin.json";
+    const manifest = "extensions/example/aurotrone.plugin.json";
     const branch = "automation/control-ui-locale-refresh";
     const trusted = allowedBranch(
       { GITHUB_ACTIONS: "true", AUROTRONE_ALLOW_RELEASE_GENERATED_MIX: "true" },

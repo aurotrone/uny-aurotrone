@@ -25,7 +25,7 @@ Need to install Node? See [Node setup](/install/node).
 ## Try it in one command
 
 ```bash
-npx o@latest
+npx aurotrone@latest
 ```
 
 On a fresh install, choose **Quick start** after a one-line pointer to the
@@ -53,7 +53,7 @@ is ready. Run `aurotrone` for the TUI or
     <Tabs>
       <Tab title="macOS / Linux">
         ```bash
-        curl -fsSL https://o.ai/install.sh | bash
+        curl -fsSL https://aurotrone.ai/install.sh | bash
         ```
         <img
   src="/assets/install-script.svg"
@@ -63,7 +63,7 @@ is ready. Run `aurotrone` for the TUI or
       </Tab>
       <Tab title="Windows (PowerShell)">
         ```powershell
-        iwr -useb https://o.ai/install.ps1 | iex
+        iwr -useb https://aurotrone.ai/install.ps1 | iex
         ```
       </Tab>
     </Tabs>
@@ -222,7 +222,7 @@ Full reference: [Environment variables](/help/environment).
 - [Install overview](/install)
 - [Channels overview](/channels)
 - [Setup](/start/setup)
-- [Personal assistant setup](/start/o) - end-to-end guide to a dedicated number that behaves like an always-on assistant
+- [Personal assistant setup](/start/aurotrone) - end-to-end guide to a dedicated number that behaves like an always-on assistant
 - [Agents and Templates](/concepts/agents-and-templates) - when to give a job its own agent and how to share that agent as a Template
 - [Triage](/cli/triage)
 - [Troubleshooting](/help/troubleshooting)

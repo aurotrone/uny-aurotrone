@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { bundledPluginFile, bundledPluginRoot } from "o/plugin-sdk/test-fixtures";
+import { bundledPluginFile, bundledPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   collectBundledPluginBuildEntries,
@@ -30,7 +30,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 
 const tempDirs: string[] = [];
 const version = "2026.4.10";
-const makeRepo = () => makeTempRepoRoot(tempDirs, "o-plugin-npm-release-");
+const makeRepo = () => makeTempRepoRoot(tempDirs, "aurotrone-plugin-npm-release-");
 const makePlugin = (extensionId: string): PublishablePluginPackage => ({
   extensionId,
   packageDir: bundledPluginRoot(extensionId),
@@ -47,7 +47,7 @@ const isExternal = (pluginId: string, packageJson: PluginPackageJson) =>
   isExternallyDistributedPlugin({
     pluginId,
     packageName: packageJson.name,
-    packageBuild: packageJson.o?.build,
+    packageBuild: packageJson.aurotrone?.build,
   });
 
 afterEach(() => {
@@ -64,8 +64,8 @@ it("requires the external plugin package compatibility contract for npm publish"
     publishTo: "npm",
   });
   const packageJson = readPackage(packageDir);
-  delete packageJson.o?.compat;
-  delete packageJson.o?.build;
+  delete packageJson.aurotrone?.compat;
+  delete packageJson.aurotrone?.build;
   const errors = collectPublishablePluginPackageErrors({
     extensionId,
     packageDir,
@@ -73,8 +73,8 @@ it("requires the external plugin package compatibility contract for npm publish"
     packageJson,
   });
   expect(errors).toEqual([
-    "o.compat.pluginApi is required for external code plugin packages.",
-    "o.build.oVersion is required for external code plugin packages.",
+    "aurotrone.compat.pluginApi is required for external code plugin packages.",
+    "aurotrone.build.aurotroneVersion is required for external code plugin packages.",
   ]);
 });
 

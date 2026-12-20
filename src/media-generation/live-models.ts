@@ -6,7 +6,7 @@ import {
   createProviderApiKeyResolver,
   createProviderAuthResolver,
 } from "../agents/models-config.providers.secrets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolvePluginCapabilityProviders } from "../plugins/capability-provider-runtime.js";
@@ -23,7 +23,7 @@ const REGISTRY_KEYS = {
 const LIVE_CATALOG_TIMEOUT_MS = 10_000;
 
 export async function listLiveGenerationModels(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   kind: MediaGenerationCatalogKind;
   provider: string;
   authStore?: AuthProfileStore;

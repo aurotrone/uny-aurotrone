@@ -3,9 +3,9 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import * as snapshots from "../../infra/sqlite-snapshot-source.js";
 import { createUpdateRun, recordUpdateRunPhase } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as reads from "../../state/o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import * as reads from "../../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createUpdateProgress } from "./progress.js";
 import { createUnregisteredStateOwner } from "./unregistered-state-owner.test-support.js";
 
@@ -14,17 +14,17 @@ let presentation: ReturnType<typeof createUpdateProgress> | undefined;
 afterEach(async () => {
   presentation?.dispose();
   presentation = undefined;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 async function observation() {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("update-progress-observation-") };
-  const filename = resolveOStateSqlitePath(env);
+  const filename = resolveAurotroneStateSqlitePath(env);
   const run = createUpdateRun({ trigger: "cli" }, { env });
-  await closeOStateDatabaseAsync();
-  const read = vi.spyOn(reads, "executeExistingOStateRead");
+  await closeAurotroneStateDatabaseAsync();
+  const read = vi.spyOn(reads, "executeExistingAurotroneStateRead");
   const log = vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});
   const settle = async (ms = 0, contention = false) => {
     if (ms) {

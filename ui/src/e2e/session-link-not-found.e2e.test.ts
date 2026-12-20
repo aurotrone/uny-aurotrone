@@ -40,7 +40,7 @@ suite.define(() => {
       expect(await subtitle.textContent()).toBe("Aurotrone couldn’t find a session for this link.");
       expect(await subtitle.evaluate((el) => getComputedStyle(el).textWrap)).toBe("balance");
       const suppressed =
-        "o-chat-page, .agent-chat__input textarea, o-toast-host .app-toast";
+        "aurotrone-chat-page, .agent-chat__input textarea, aurotrone-toast-host .app-toast";
       expect(await page.locator(suppressed).count()).toBe(0);
       expect(await gateway.getRequests("chat.startup")).toHaveLength(0);
       expect(await gateway.getRequests("sessions.messages.subscribe")).toHaveLength(0);
@@ -52,7 +52,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}${attemptedPath.slice(1)}`);
       await page.getByRole("button", { name: "View sessions" }).click();
       await expect.poll(() => new URL(page.url()).pathname).toBe("/sessions");
-      const sessionsHeader = page.locator("o-sessions-page .sessions-hub-header");
+      const sessionsHeader = page.locator("aurotrone-sessions-page .sessions-hub-header");
       await sessionsHeader.waitFor({ state: "visible" });
     });
   });

@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
 import { decodeInviteProfile, decodeInviteProofKey } from "./invites-view.js";
 
-const TUNNEL_API_PREFIX = "/_o-id/v1/";
+const TUNNEL_API_PREFIX = "/_aurotrone-id/v1/";
 
 const MAX_BODY_BYTES = 64 * 1024;
 

@@ -12,11 +12,11 @@ import {
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as sqliteWorkerStore from "../../infra/sqlite-worker-store.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import * as executions from "../../state/o-agent-execution.js";
-import * as workerPublications from "../../state/o-agent-worker-store.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import * as executions from "../../state/aurotrone-agent-execution.js";
+import * as workerPublications from "../../state/aurotrone-agent-worker-store.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   captureAuthProfileCredentialAuthority,
@@ -27,7 +27,7 @@ import {
 } from "../../state/user-model-accounts.js";
 import { ensureGatewayOwnerProfile } from "../../state/user-profiles.js";
 import { withEnv } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import { noteCommittedSharedAuthStoreOwnership } from "./path-resolve.js";
 import { loadPersistedAuthProfileStore as readPersistedStore } from "./persisted.js";
@@ -100,11 +100,11 @@ function seedSnapshot(current: AuthProfileStore, agentDir?: string, inherited?: 
     agentDir,
   );
 }
-const withState = (run: Parameters<typeof withOTestState>[1]) =>
-  withOTestState({ scenario: "minimal" }, run);
+const withState = (run: Parameters<typeof withAurotroneTestState>[1]) =>
+  withAurotroneTestState({ scenario: "minimal" }, run);
 
 async function prepareCredentialReader(env: NodeJS.ProcessEnv, agentDir?: string) {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const reader = agentDir
     ? await sqliteRead.prepareAgentAuthProfileRowsRead({
         databasePath: resolveAuthProfileDatabasePath(agentDir),
@@ -145,7 +145,7 @@ it("updates a cold auth owner without synchronous legacy-source probes", async (
   await withState(async (state) => {
     const agentDir = state.agentDir("child");
     save(makeStore({ selected: "synthetic-before" }), agentDir);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const exists = vi.spyOn(fs, "existsSync");
     expect(await update({ profiles: { selected: "synthetic-after" } }, agentDir)).toMatchObject({
       profiles: { selected: credential("synthetic-after") },
@@ -378,14 +378,14 @@ it.for(["local", "legacy-shared"] as const)(
         },
         { env: state.env },
       );
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       const databasePath = resolveAuthProfileDatabasePath(agentDir);
       const reservation = reserveAuthProfileUsagePreparation([
-        resolveOStateSqlitePath(state.env),
+        resolveAurotroneStateSqlitePath(state.env),
       ]);
       const captured = createTestCheckpoint();
-      const capture = executions.captureOAgentDatabaseExecutionAsync;
-      vi.spyOn(executions, "captureOAgentDatabaseExecutionAsync").mockImplementation(
+      const capture = executions.captureAurotroneAgentDatabaseExecutionAsync;
+      vi.spyOn(executions, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
         async (...args) => {
           const execution = await capture(...args);
           captured.resolve();
@@ -421,16 +421,16 @@ it.each(["stale", "newer-write", "rebound-owner"])(
     await withState(async (state) => {
       const agentDir = state.agentDir("child");
       seedSnapshot(makeStore({ selected: "synthetic-before" }), agentDir);
-      const capture = executions.captureOAgentDatabaseExecutionAsync;
+      const capture = executions.captureAurotroneAgentDatabaseExecutionAsync;
       let execution: Awaited<ReturnType<typeof capture>> | undefined;
-      vi.spyOn(executions, "captureOAgentDatabaseExecutionAsync").mockImplementation(
+      vi.spyOn(executions, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
         async (...args) => {
           execution = await capture(...args);
           return execution;
         },
       );
-      const publish = workerPublications.executeOAgentWorkerPublication;
-      vi.spyOn(workerPublications, "executeOAgentWorkerPublication").mockImplementation(
+      const publish = workerPublications.executeAurotroneAgentWorkerPublication;
+      vi.spyOn(workerPublications, "executeAurotroneAgentWorkerPublication").mockImplementation(
         async (...args) => {
           await publish(...args);
           if (scenario === "newer-write") {

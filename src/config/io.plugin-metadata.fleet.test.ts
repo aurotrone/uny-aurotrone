@@ -87,7 +87,7 @@ it.each(["sync", "async"] as const)(
         ),
       },
     };
-    await withTempDir("o-metadata-fleet-", async (stateDir) =>
+    await withTempDir("aurotrone-metadata-fleet-", async (stateDir) =>
       withPluginCache(createPluginCache(), async () => {
         const params = {
           config,

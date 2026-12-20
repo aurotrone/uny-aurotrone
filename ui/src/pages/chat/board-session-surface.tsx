@@ -15,7 +15,7 @@ export const BoardView = lazy(() => import("../../components/board/board-view.ts
 });
 
 export type BoardSessionSurfaceProps = {
-  onViewRef?: (element: HTMLElementTagNameMap["o-board-view"]) => void | (() => void);
+  onViewRef?: (element: HTMLElementTagNameMap["aurotrone-board-view"]) => void | (() => void);
   controls?: Element;
   active: PresentationValue;
   session: BoardGetParams;
@@ -34,7 +34,7 @@ export function BoardSessionSurface(props: BoardSessionSurfaceProps) {
     equals: (previous, next) =>
       previous.sessionKey === next.sessionKey && previous.agentId === next.agentId,
   });
-  const boardRef = elementRef((element: HTMLElementTagNameMap["o-board-view"]) =>
+  const boardRef = elementRef((element: HTMLElementTagNameMap["aurotrone-board-view"]) =>
     props.onViewRef?.(element),
   );
   return (

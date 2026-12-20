@@ -1,5 +1,5 @@
 import { isCommandFlagEnabled } from "../config/commands.flags.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SkillCommandSpec } from "../skills/types.js";
 import { getChatCommands } from "./commands-registry.data.js";
 import type { ChatCommandDefinition } from "./commands-registry.types.js";
@@ -27,7 +27,7 @@ export function listChatCommands(params?: {
   return commands;
 }
 
-export function isCommandEnabled(cfg: OConfig, commandKey: string): boolean {
+export function isCommandEnabled(cfg: AurotroneConfig, commandKey: string): boolean {
   return commandKey === "config" ||
     commandKey === "mcp" ||
     commandKey === "plugins" ||
@@ -38,7 +38,7 @@ export function isCommandEnabled(cfg: OConfig, commandKey: string): boolean {
 }
 
 export function listChatCommandsForConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params?: { skillCommands?: SkillCommandSpec[] },
 ): ChatCommandDefinition[] {
   return listChatCommands(params).filter((command) => isCommandEnabled(cfg, command.key));

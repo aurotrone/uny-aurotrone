@@ -3,22 +3,22 @@ import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import * as writerQueue from "../../shared/store-writer-queue.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntry, patchSessionEntryCore } from "./session-accessor.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import * as targetWorker from "./session-transcript-read-worker-runtime.js";
 
-function sharedStore(state: OTestState, key: string, sessionId: string) {
+function sharedStore(state: AurotroneTestState, key: string, sessionId: string) {
   const storePath = state.statePath("shared.sqlite");
   const database = { agentId: "main", env: state.env, path: storePath };
-  openOAgentDatabase(database);
+  openAurotroneAgentDatabase(database);
   const scope = {
     env: state.env,
     storePath,
@@ -34,7 +34,7 @@ function withStore(
   sessionId: string,
   run: (store: ReturnType<typeof sharedStore>) => Promise<void>,
 ) {
-  return withOTestState({ scenario: "minimal" }, (state) =>
+  return withAurotroneTestState({ scenario: "minimal" }, (state) =>
     run(sharedStore(state, key, sessionId)),
   );
 }
@@ -144,7 +144,7 @@ it("completes a shared-store patch inside its existing foreground writer", () =>
     let nested: ReturnType<typeof patchSessionEntryCore> | undefined;
     try {
       await expect(
-        runOAgentWriteAdmission(database, async () => {
+        runAurotroneAgentWriteAdmission(database, async () => {
           observeNested = true;
           nested = patchSessionEntryCore(scope, () => ({ label: "nested commit" }), {
             skipMaintenance: true,
@@ -169,7 +169,7 @@ it("completes a shared-store patch inside its existing foreground writer", () =>
 
 it("rejects a shared-store replacement during discovery before invoking the updater", () =>
   withStore("replaced", "original", async ({ state, storePath, scope }) => {
-    await closeOAgentDatabaseByPathAsync(storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(storePath);
     const { entered, release, observation } = pauseDiscovery(false);
     const update = vi.fn(() => ({ label: "must not commit" }));
     const pending = patchSessionEntryCore(scope, update, { skipMaintenance: true });

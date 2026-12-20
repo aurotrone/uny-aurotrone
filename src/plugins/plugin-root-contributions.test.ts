@@ -11,7 +11,7 @@ function plugin(id: string, overrides: Partial<PluginManifestRecord> = {}): Plug
     origin: "global",
     rootDir: `/plugins/${id}`,
     source: `/plugins/${id}/index.js`,
-    manifestPath: `/plugins/${id}/o.plugin.json`,
+    manifestPath: `/plugins/${id}/aurotrone.plugin.json`,
     ...overrides,
   });
 }

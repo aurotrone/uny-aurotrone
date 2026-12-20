@@ -4,19 +4,19 @@ import { afterEach, aroundEach, beforeAll, beforeEach, vi } from "vitest";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { withSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/o-agent-db.test-support.js";
-import { seedOAgentSchemaV21 } from "../state/o-agent-schema-v21.test-support.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
+import { seedAurotroneAgentSchemaV21 } from "../state/aurotrone-agent-schema-v21.test-support.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureFullEnv } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { mocks } from "./doctor-health.test-support.js";
 
 export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) {
@@ -26,14 +26,14 @@ export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) 
 
   function materializeCurrentAgentDatabases(env: NodeJS.ProcessEnv) {
     for (const [agentId, bytes] of currentAgentTemplates) {
-      const databasePath = resolveOAgentSqlitePath({ agentId, env });
+      const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env });
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       fs.writeFileSync(databasePath, bytes, { flag: "wx" });
     }
   }
 
   function materializeSharedStateDatabase(env: NodeJS.ProcessEnv) {
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     if (!fs.existsSync(databasePath)) {
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       fs.writeFileSync(databasePath, sharedStateTemplate, { flag: "wx" });
@@ -46,11 +46,11 @@ export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) 
     path?: string;
   }) {
     materializeSharedStateDatabase(options.env);
-    openOStateDatabase({ env: options.env });
-    const databasePath = resolveOAgentSqlitePath(options);
+    openAurotroneStateDatabase({ env: options.env });
+    const databasePath = resolveAurotroneAgentSqlitePath(options);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const db = openNodeSqliteDatabase(databasePath);
-    seedOAgentSchemaV21(db, options.agentId);
+    seedAurotroneAgentSchemaV21(db, options.agentId);
     removeCanonicalValidationFromHistoricalAgentFixture(db);
     db.exec(
       "DROP TABLE session_participants; PRAGMA user_version = 17; UPDATE schema_meta SET schema_version = 17;",
@@ -65,14 +65,14 @@ export function useDoctorHealthFixture(currentAgentIds: readonly string[] = []) 
   });
 
   beforeAll(async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       mocks.runtimeTmpDir.mockReturnValue(state.path("runtime"));
-      const database = openOStateDatabase({ env: state.env });
-      await closeOStateDatabaseByPathAsync(database.path);
+      const database = openAurotroneStateDatabase({ env: state.env });
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
       sharedStateTemplate = fs.readFileSync(database.path);
       for (const agentId of currentAgentIds) {
-        const agent = openOAgentDatabase({ agentId, env: state.env });
-        await closeOAgentDatabaseByPathAsync(agent.path, agentId);
+        const agent = openAurotroneAgentDatabase({ agentId, env: state.env });
+        await closeAurotroneAgentDatabaseByPathAsync(agent.path, agentId);
         currentAgentTemplates.set(agentId, fs.readFileSync(agent.path));
       }
     });

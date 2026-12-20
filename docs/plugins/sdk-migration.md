@@ -18,11 +18,11 @@ These broad import surfaces are removed. Plugins that import them no longer load
 
 | Removed                                                                              | Use instead                                                                                                                 |
 | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `o/plugin-sdk`, `o/plugin-sdk/compat`                                  | A documented subpath                                                                                                        |
-| `o/plugin-sdk/infra-runtime`                                                  | [Focused imports](/plugins/sdk-migration/how-to-migrate#replace-broad-infra-runtime-imports)                                |
-| `o/plugin-sdk/config-runtime`, including `loadConfig` and `writeConfigFile`   | [Runtime config helpers](/plugins/sdk-migration/how-to-migrate#migrate-runtime-config-load%2Fwrite-helpers)                 |
-| `o/plugin-sdk/channel-lifecycle`, `channel-message`, `channel-reply-pipeline` | Focused outbound and inbound contracts                                                                                      |
-| `o/extension-api`                                                             | `api.runtime`                                                                                                               |
+| `aurotrone/plugin-sdk`, `aurotrone/plugin-sdk/compat`                                  | A documented subpath                                                                                                        |
+| `aurotrone/plugin-sdk/infra-runtime`                                                  | [Focused imports](/plugins/sdk-migration/how-to-migrate#replace-broad-infra-runtime-imports)                                |
+| `aurotrone/plugin-sdk/config-runtime`, including `loadConfig` and `writeConfigFile`   | [Runtime config helpers](/plugins/sdk-migration/how-to-migrate#migrate-runtime-config-load%2Fwrite-helpers)                 |
+| `aurotrone/plugin-sdk/channel-lifecycle`, `channel-message`, `channel-reply-pipeline` | Focused outbound and inbound contracts                                                                                      |
+| `aurotrone/extension-api`                                                             | `api.runtime`                                                                                                               |
 | `api.registerEmbeddedExtensionFactory(...)`                                          | [Agent tool-result middleware](/plugins/sdk-migration/how-to-migrate#migrate-embedded-tool-result-extensions-to-middleware) |
 | Channel-branded provider helpers                                                     | Generic SDK subpaths. Bundled plugins keep provider helpers in their own `api.ts`, `contract-api.ts`, or `runtime-api.ts`   |
 
@@ -32,10 +32,10 @@ Documented plugin behavior normally changes through a compatibility adapter, dia
 
 ## Audio input in provider plugins
 
-`ProviderModel["input"]` and user content in `ProviderContext` from `o/plugin-sdk/llm` include `"audio"` alongside `"text"`, `"image"`, and `"video"`. The standard `Model` and `Context` types are unchanged. Add an `audio` case to a `switch` or lookup table, even if the transport cannot send audio:
+`ProviderModel["input"]` and user content in `ProviderContext` from `aurotrone/plugin-sdk/llm` include `"audio"` alongside `"text"`, `"image"`, and `"video"`. The standard `Model` and `Context` types are unchanged. Add an `audio` case to a `switch` or lookup table, even if the transport cannot send audio:
 
 ```ts
-import type { ProviderModel } from "o/plugin-sdk/llm";
+import type { ProviderModel } from "aurotrone/plugin-sdk/llm";
 
 const supported: Record<ProviderModel["input"][number], boolean> = {
   text: true,
@@ -67,7 +67,7 @@ Both hooks accept `prependContext` and `appendContext`. Ordinary `before_prompt_
 
 The plugin boundary keeps MCP SDK v1 result shapes for one stable release: the first that contains this migration. The following stable release replaces them with v2 types. No date is assigned yet.
 
-This affects `SessionMcpRuntime.callTool`, `listTools`, `listResourceTemplates`, and `getPrompt` from `o/plugin-sdk/agent-harness-runtime`, its `prepareHarnessNativeMcpAppPreview.toolResult` input, and the runtime accepted by `o/plugin-sdk/codex-mcp-projection`. Keep the v1 types in these adapters during the window. Plugins that only register tools or MCP connection resolvers need no new dependency.
+This affects `SessionMcpRuntime.callTool`, `listTools`, `listResourceTemplates`, and `getPrompt` from `aurotrone/plugin-sdk/agent-harness-runtime`, its `prepareHarnessNativeMcpAppPreview.toolResult` input, and the runtime accepted by `aurotrone/plugin-sdk/codex-mcp-projection`. Keep the v1 types in these adapters during the window. Plugins that only register tools or MCP connection resolvers need no new dependency.
 
 A result that v1 cannot represent throws an error with `code: "MCP_SDK_RESULT_UNREPRESENTABLE"` and the MCP method name. Examples are non-object `structuredContent`, output schemas without `type: "object"`, non-object `properties` or non-string-array `required` in an output schema, and scalar or null values in schema `properties`.
 
@@ -97,7 +97,7 @@ Registration accepts only the five public identity arguments and returns a clean
 
 `GatewayRequestHandlerOptions.context` no longer exposes `chatAbortControllers` or `chatQueuedTurns`. Reading either fails with code `PLUGIN_CAPABILITY_REMOVED` and the capability name.
 
-Keep `api.registerGatewayMethod(...)` for plugin methods. To call session operations from an authenticated handler, declare `contracts: { gatewayMethodDispatch: ["authenticated-request"] }` in the manifest and import `dispatchGatewayMethod` from `o/plugin-sdk/gateway-method-runtime`. The declaration grants no additional scopes.
+Keep `api.registerGatewayMethod(...)` for plugin methods. To call session operations from an authenticated handler, declare `contracts: { gatewayMethodDispatch: ["authenticated-request"] }` in the manifest and import `dispatchGatewayMethod` from `aurotrone/plugin-sdk/gateway-method-runtime`. The declaration grants no additional scopes.
 
 | Goal              | Method                                                |
 | ----------------- | ----------------------------------------------------- |
@@ -128,30 +128,30 @@ Await these instead of their synchronous counterparts. Missing entries are `unde
 
 | Need                          | Use                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Session reads                 | `getSessionEntryAsync`, `readSessionUpdatedAtAsync`, `getConversationSessionAsync`, `readAmbientTranscriptWatermarkAsync`, `loadTranscriptEvents`, `readTranscriptStatsAsync` from `o/plugin-sdk/session-store-runtime`, or `api.runtime.agent.session.getSessionEntryAsync` |
+| Session reads                 | `getSessionEntryAsync`, `readSessionUpdatedAtAsync`, `getConversationSessionAsync`, `readAmbientTranscriptWatermarkAsync`, `loadTranscriptEvents`, `readTranscriptStatsAsync` from `aurotrone/plugin-sdk/session-store-runtime`, or `api.runtime.agent.session.getSessionEntryAsync` |
 | Settle accepted input         | `UserTurnTranscriptRecorder.completeProcessingAsync(outcome)` instead of `completeProcessing`                                                                                                                                                                                       |
-| Catalog titles (bundled only) | `readSessionTranscriptCatalogTitleAsync` from the private-local `o/plugin-sdk/session-transcript-runtime`                                                                                                                                                                    |
-| Native commands               | `resolveStoredModelOverrideAsync`, `resolveCommandArgMenuAsync` from `o/plugin-sdk/command-auth-native`. The menu helper is also in `o/plugin-sdk/native-command-registry`                                                                                            |
-| Cross-session store view      | `loadCombinedSessionStoreForGatewayAsync` from `o/plugin-sdk/session-transcript-hit`. It excludes incognito sessions                                                                                                                                                         |
+| Catalog titles (bundled only) | `readSessionTranscriptCatalogTitleAsync` from the private-local `aurotrone/plugin-sdk/session-transcript-runtime`                                                                                                                                                                    |
+| Native commands               | `resolveStoredModelOverrideAsync`, `resolveCommandArgMenuAsync` from `aurotrone/plugin-sdk/command-auth-native`. The menu helper is also in `aurotrone/plugin-sdk/native-command-registry`                                                                                            |
+| Cross-session store view      | `loadCombinedSessionStoreForGatewayAsync` from `aurotrone/plugin-sdk/session-transcript-hit`. It excludes incognito sessions                                                                                                                                                         |
 | Publish auth snapshots        | `replaceRuntimeAuthProfileStoreSnapshotsAsync` from `agent-runtime`                                                                                                                                                                                                                 |
 
 ### ACP sessions (bundled integrations)
 
-`o/plugin-sdk/acp-runtime` is a JavaScript compatibility facade, not typed public SDK. Await `readAcpSessionEntryAsync` and `getAcpSessionManager().resolveSessionAsync()`. The synchronous `readAcpSessionEntry` and `resolveSession()` still work for durable sessions through 2026-12-31 and are removed in the first January 2027 stable release.
+`aurotrone/plugin-sdk/acp-runtime` is a JavaScript compatibility facade, not typed public SDK. Await `readAcpSessionEntryAsync` and `getAcpSessionManager().resolveSessionAsync()`. The synchronous `readAcpSessionEntry` and `resolveSession()` still work for durable sessions through 2026-12-31 and are removed in the first January 2027 stable release.
 
 - `storeReadFailed` means the store was unreadable, not that the session is missing. Keep bindings when it is set. Do not treat worker failures as an absent session.
 - Incognito targets reject synchronous access with `IncognitoSessionSyncAccessError`. Let it and `IncognitoSessionEndedError` propagate: call `rethrowIncognitoSessionError(error)` before you handle other failures. For incognito startup cleanup, use `prepareAcpSessionEntryRead`.
-- `resolveThreadBindingTargetKind` from `o/plugin-sdk/thread-bindings-session-runtime` returns the stored `"subagent"`, `"session"`, or `"acp"` kind. Pass the config, optional agent owner, channel display name, and a required `assertCurrent`. Recheck authority when you create and commit the binding.
+- `resolveThreadBindingTargetKind` from `aurotrone/plugin-sdk/thread-bindings-session-runtime` returns the stored `"subagent"`, `"session"`, or `"acp"` kind. Pass the config, optional agent owner, channel display name, and a required `assertCurrent`. Recheck authority when you create and commit the binding.
 
 ### Native session lineage
 
-Use `resolvePreparedNativeSessionBinding` or `retainNativeSessionGenerationAuthority` from `o/plugin-sdk/agent-harness-session-runtime`. Call `release()` on the returned capture in `finally`, after the last effect and cleanup. `authority.withLiveness(assertCurrent)` borrows the capture for cleanup and does not extend it. Use `createNativeSessionBindingScope` when there is no stored lineage.
+Use `resolvePreparedNativeSessionBinding` or `retainNativeSessionGenerationAuthority` from `aurotrone/plugin-sdk/agent-harness-session-runtime`. Call `release()` on the returned capture in `finally`, after the last effect and cleanup. `authority.withLiveness(assertCurrent)` borrows the capture for cleanup and does not extend it. Use `createNativeSessionBindingScope` when there is no stored lineage.
 
 Deprecated: `createNativeSessionBindingAuthority`, `combineNativeSessionBindingAuthority`, `prepareNativeSessionGenerationAuthority`, and `resolveNativeSessionBindingWithAuthority`.
 
 ### Exec approval reads
 
-Use `o/plugin-sdk/exec-approvals-runtime`. The synchronous `loadExecApprovals` and `readExecApprovalsSnapshot` are supported through 2026-12-31 and removed in the first January 2027 stable release.
+Use `aurotrone/plugin-sdk/exec-approvals-runtime`. The synchronous `loadExecApprovals` and `readExecApprovalsSnapshot` are supported through 2026-12-31 and removed in the first January 2027 stable release.
 
 | Replacement                      | Result                                                                           |
 | -------------------------------- | -------------------------------------------------------------------------------- |
@@ -162,7 +162,7 @@ Keeping a snapshot does not keep execution authority. Current policy is checked 
 
 ### Durable-send destination history
 
-Remove `mirror` from calls to `sendDurableMessageBatch` and `withDurableMessageSendContext` in `o/plugin-sdk/channel-outbound`. Confirmed sends are recorded automatically in the destination conversation.
+Remove `mirror` from calls to `sendDurableMessageBatch` and `withDurableMessageSendContext` in `aurotrone/plugin-sdk/channel-outbound`. Confirmed sends are recorded automatically in the destination conversation.
 
 `session.key` names the conversation whose turn produced the send; a send back to it is not recorded twice. For proactive or scheduled sends with no producing turn, pass the destination as `session.policyKey` (for example with `buildOutboundSessionContext({ policySessionKey })`). Otherwise the send adds no history row.
 
@@ -229,7 +229,7 @@ Await `runtime.channel.session.resolveEntryResetFreshnessAsync(...)` to decide w
 - <a id="removed-session-and-transcript-file-apis" />[Removed session and transcript file APIs](/plugins/sdk-migration/removed-surfaces#removed-session-and-transcript-file-apis)
 - <a id="agent" />[Agent harness attempt params -> V2 host-capability contract](/plugins/sdk-migration/removed-surfaces#agent-harness-attempt-params-v2-host-capability-contract)
 - <a id="embedded" />[Embedded extension factories -> agent tool-result middleware](/plugins/sdk-migration/removed-surfaces#embedded-extension-factories-agent-tool-result-middleware)
-- <a id="oschematype" />[`OSchemaType` alias -> `OConfig`](/plugins/sdk-migration/removed-surfaces#oschematype-alias-oconfig)
+- <a id="aurotroneschematype" />[`AurotroneSchemaType` alias -> `AurotroneConfig`](/plugins/sdk-migration/removed-surfaces#aurotroneschematype-alias-aurotroneconfig)
 
 ### Talk and voice
 

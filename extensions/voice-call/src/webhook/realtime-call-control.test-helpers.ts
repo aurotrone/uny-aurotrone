@@ -1,8 +1,8 @@
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceProviderPlugin,
-} from "o/plugin-sdk/realtime-voice";
-import type { InternalRealtimeVoiceProviderCapabilities } from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import type { InternalRealtimeVoiceProviderCapabilities } from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { onTestFinished, vi } from "vitest";
 import type { CallManager } from "../manager.js";
 import { createVoiceCallBaseConfig } from "../test-fixtures.js";

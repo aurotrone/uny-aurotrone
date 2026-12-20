@@ -328,7 +328,7 @@ registry-owned managed base, the existing migration is `aurotrone doctor --fix`:
 it fetches full commit history with `blob:none` under the project checkout
 lifecycle lease, skipping busy clones. The operator must own that repair; do not
 manually deepen a live managed base or run a broad Doctor repair outside task
-authority. See [project clone repair](https://docs.aurotrone.eu.cc/gateway/doctor/gateway-and-services#11e-project-clone-shape).
+authority. See [project clone repair](https://docs.aurotrone.ai/gateway/doctor/gateway-and-services#11e-project-clone-shape).
 
 For a task-owned ordinary shallow clone, acquire only the required range before
 workflow admission (or after the failed command has exited and its native lock

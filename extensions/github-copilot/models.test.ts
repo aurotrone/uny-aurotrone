@@ -12,8 +12,8 @@ const catalogTransport = vi.hoisted(() => ({
   releases: [] as Array<() => Promise<void>>,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: vi.fn(async (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) => {
@@ -28,7 +28,7 @@ vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   };
 });
 
-import type { ProviderResolveDynamicModelContext } from "o/plugin-sdk/core";
+import type { ProviderResolveDynamicModelContext } from "aurotrone/plugin-sdk/core";
 import {
   COPILOT_MODELS_LIST_DEFAULT_TIMEOUT_MS,
   fetchCopilotModelCatalog,

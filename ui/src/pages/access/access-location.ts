@@ -25,7 +25,7 @@ export function retiredAccessPluginLocation(
   basePath: string,
 ): RouteLocation | null {
   const search = new URLSearchParams(location.search);
-  if (search.get("plugin") !== "o-id-access" || search.get("id") !== "access") {
+  if (search.get("plugin") !== "aurotrone-id-access" || search.get("id") !== "access") {
     return null;
   }
   const params: AccessParams = {};

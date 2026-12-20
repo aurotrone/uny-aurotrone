@@ -291,7 +291,7 @@ export const SkillsSecurityVerdictsParamsSchema = closedObject({
 });
 
 export const SkillsSecurityVerdictsResultSchema = closedObject({
-  schema: Type.Literal("o.skills.security-verdicts.v1"),
+  schema: Type.Literal("aurotrone.skills.security-verdicts.v1"),
   items: Type.Array(
     closedObject({
       registry: NonEmptyString,
@@ -339,7 +339,7 @@ export const SkillsSkillCardParamsSchema = closedObject({
 });
 
 export const SkillsSkillCardResultSchema = closedObject({
-  schema: Type.Literal("o.skills.skill-card.v1"),
+  schema: Type.Literal("aurotrone.skills.skill-card.v1"),
   skillKey: NonEmptyString,
   path: NonEmptyString,
   sizeBytes: Type.Integer({ minimum: 0 }),

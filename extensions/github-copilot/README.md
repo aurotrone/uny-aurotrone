@@ -1,6 +1,6 @@
 # GitHub Copilot
 
-Use models available to your GitHub Copilot account in O. This plugin
+Use models available to your GitHub Copilot account in Aurotrone. This plugin
 provides account login, model discovery, and embeddings. Model access depends on
 your Copilot plan and organization policy.
 
@@ -17,5 +17,5 @@ select one for your agent. Enterprise accounts can use the dedicated Enterprise
 login option.
 
 This is the model provider; the separate Copilot SDK harness plugin runs native
-Copilot agent sessions. See the [GitHub Copilot guide](https://docs.o.ai/providers/github-copilot)
+Copilot agent sessions. See the [GitHub Copilot guide](https://docs.aurotrone.ai/providers/github-copilot)
 for both options and account requirements.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isMainThread, parentPort, workerData } from "node:worker_threads";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import {
   assertEngineStoreExecutionAllowed,
   installDatabaseProcessRole,
@@ -32,7 +32,7 @@ function probe(role?: DatabaseProcessRole) {
 async function probeMaintenance() {
   assert.throws(assertEngineStoreExecutionAllowed, /must run in a worker/);
   let ownerChecks = 0;
-  const scope = createODatabaseMaintenanceScope({
+  const scope = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {
       ownerChecks += 1;
@@ -46,7 +46,7 @@ async function probeMaintenance() {
   });
   await scope.close();
   assert.throws(() => captured(assertEngineStoreExecutionAllowed), /scope is closed/);
-  const configOnly = createODatabaseMaintenanceScope({ schemaMaintenance: false });
+  const configOnly = createAurotroneDatabaseMaintenanceScope({ schemaMaintenance: false });
   try {
     configOnly.run(() => assert.throws(assertEngineStoreExecutionAllowed, /must run in a worker/));
   } finally {

@@ -1,22 +1,22 @@
 import type { Selectable } from "kysely";
 import type { PreparedSessionHistoryReadTarget } from "../../gateway/session-history-read.types.js";
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import type { SessionLifecycleArchivedTranscript } from "./session-accessor.lifecycle-types.js";
 import type { SessionStateDeleteSnapshot } from "./session-accessor.sqlite-delete-snapshot.types.js";
 import type { TranscriptEvent } from "./session-accessor.types.js";
 import type { SessionColdSource } from "./session-cold-storage.types.js";
 import type { SessionArchivePruningRead } from "./session-history-archive-pruning.types.js";
 
-export const SQLITE_COLD_PREPARATION_CHILD = "--o-sqlite-cold-preparation";
+export const SQLITE_COLD_PREPARATION_CHILD = "--aurotrone-sqlite-cold-preparation";
 
 export type SessionColdArchive = Selectable<DB["session_transcript_cold_archives"]>;
 type SessionColdChunk = Selectable<DB["session_transcript_cold_archive_chunks"]>;
 export type SessionColdChunkMetadata = Omit<SessionColdChunk, "archive_blob">;
 
 export type SessionColdPlan = {
-  databaseOptions: OAgentDatabaseOptions & { path: string };
+  databaseOptions: AurotroneAgentDatabaseOptions & { path: string };
   sessionId: string;
   snapshot: SessionStateDeleteSnapshot;
 };
@@ -48,7 +48,7 @@ export type SessionColdBatchInput = {
   detachCursor?: import("./session-cold-storage-selection.js").SessionDetachmentCursor;
   cleanupCursor?: SessionColdCleanupCursor;
   cleanupIdleFingerprint?: string;
-  databaseOptions: OAgentDatabaseOptions & { path: string };
+  databaseOptions: AurotroneAgentDatabaseOptions & { path: string };
   admissionIdentities: string[];
   liveSessionKeys: string[];
   cooledSessionIds: string[];

@@ -4,7 +4,7 @@ import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest"
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { writeJsonFile } from "../../../test/helpers/temp-repo.js";
 import { resolveThinkingSelectionForModel } from "../../auto-reply/thinking.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-state.js";
 import { makePluginMetadataIndex } from "../../plugins/current-plugin-metadata.test-support.js";
 import { writePersistedInstalledPluginIndex } from "../../plugins/installed-plugin-index-store-write.js";
@@ -48,10 +48,10 @@ const lookup = { provider: "fixture", modelId: "model" };
 beforeEach(clearPluginMetadataLifecycleCaches);
 
 function fixture(rawDefault?: "high") {
-  const root = tempDirs.make("o-cold-catalog-");
+  const root = tempDirs.make("aurotrone-cold-catalog-");
   const bundledRoot = path.join(root, "bundled");
   const pluginRoot = path.join(bundledRoot, "fixture");
-  const manifestPath = path.join(pluginRoot, "o.plugin.json");
+  const manifestPath = path.join(pluginRoot, "aurotrone.plugin.json");
   const model = {
     id: "model",
     name: "Bundled model",
@@ -140,7 +140,7 @@ describe("cold bundled profile defaults", () => {
     (level) => {
       const { env } = fixture();
       useProcessEnvironment(env);
-      const cfg: OConfig = providerConfig("fixture", {
+      const cfg: AurotroneConfig = providerConfig("fixture", {
         api: "openai-completions",
         baseUrl: "https://models.example/v1",
         models: [
@@ -167,7 +167,7 @@ describe("cold bundled profile defaults", () => {
     { entries: { fixture: { enabled: false } } },
     { deny: ["fixture"] },
     { allow: ["other"] },
-  ] satisfies NonNullable<OConfig["plugins"]>[])(
+  ] satisfies NonNullable<AurotroneConfig["plugins"]>[])(
     "keeps configured plugin policy authoritative: %j",
     (plugins) => {
       const { env } = fixture();
@@ -180,7 +180,7 @@ describe("cold bundled profile defaults", () => {
   it("does not let a persisted same-id external plugin replace the bundled fallback", async () => {
     const { root, env, manifestPath } = fixture("high");
     const externalRoot = path.join(root, "external", "fixture");
-    writeJsonFile(path.join(externalRoot, "o.plugin.json"), {
+    writeJsonFile(path.join(externalRoot, "aurotrone.plugin.json"), {
       id: "fixture",
       configSchema: { type: "object" },
       modelCatalog: {
@@ -196,7 +196,7 @@ describe("cold bundled profile defaults", () => {
     const index = makePluginMetadataIndex("fixture");
     Object.assign(index.plugins[0]!, {
       rootDir: externalRoot,
-      manifestPath: path.join(externalRoot, "o.plugin.json"),
+      manifestPath: path.join(externalRoot, "aurotrone.plugin.json"),
     });
     await writePersistedInstalledPluginIndex(index, { env });
     const row = createBundledStaticCatalogModelResolver({ env })(lookup);

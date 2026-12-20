@@ -71,7 +71,7 @@ import { clearSessionQueues } from "./queue/cleanup.js";
 import { getExistingFollowupQueue } from "./queue/state.js";
 import { buildTestCtx } from "./test-ctx.js";
 
-const dirs = createSuiteTempRootTracker({ prefix: "o-stop-owner-" });
+const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-stop-owner-" });
 const sessionKey = "agent:main:slack:group:g12345678";
 
 beforeAll(() => dirs.setup());

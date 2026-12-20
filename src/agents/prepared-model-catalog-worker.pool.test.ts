@@ -8,7 +8,7 @@ import {
   closeDefaultRetainedNativeWorkerSource,
 } from "../infra/worker-native-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { CatalogWorkerTaskPool } from "./prepared-model-catalog-worker.pool.js";
 
 afterEach(async () => {
@@ -24,7 +24,7 @@ it.for([
 ])(
   "joins catalog root preparation after %s without invoking the cancelled input",
   async ({ mode, message }, { signal }) => {
-    await withOTestState({ label: "catalog-root-preparation" }, async (state) => {
+    await withAurotroneTestState({ label: "catalog-root-preparation" }, async (state) => {
       const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
       const create = source.captureIndependentResource.bind(source);
       const entered = createDeferredCore();

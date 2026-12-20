@@ -33,7 +33,7 @@ type Props = {
 };
 
 defineSolidBridge<Props>(
-  "o-app-topbar",
+  "aurotrone-app-topbar",
   (props, host) => {
     host.style.display = "contents";
     const floatingNotice = () =>
@@ -54,7 +54,7 @@ defineSolidBridge<Props>(
           <Show
             when={props.floating && props.onBack}
             fallback={
-              <o-tooltip>
+              <aurotrone-tooltip>
                 <span slot="content">
                   <ShortcutHint
                     label={props.navDrawerOpen ? t("nav.collapse") : t("nav.expand")}
@@ -67,7 +67,7 @@ defineSolidBridge<Props>(
                   status={props.floating ? undefined : props.gatewayStatus?.kind}
                   onToggle={(trigger) => props.onToggleDrawer?.(trigger)}
                 />
-              </o-tooltip>
+              </aurotrone-tooltip>
             }
           >
             <button
@@ -138,7 +138,7 @@ defineSolidBridge<Props>(
               />
             </Show>
             {props.newSessionAction?.()}
-            <o-tooltip prop:content={t("chat.commandPaletteTitle")}>
+            <aurotrone-tooltip prop:content={t("chat.commandPaletteTitle")}>
               <span slot="content">
                 <ShortcutText
                   fallback={t("chat.openCommandPalette")}
@@ -153,7 +153,7 @@ defineSolidBridge<Props>(
               >
                 <Icon name="search" />
               </button>
-            </o-tooltip>
+            </aurotrone-tooltip>
           </div>
         </div>
         {}

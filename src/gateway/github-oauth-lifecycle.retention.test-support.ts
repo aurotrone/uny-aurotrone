@@ -10,7 +10,7 @@ import {
   hashRuntimeConfigValue,
   notifyRuntimeConfigWriteListeners,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -20,7 +20,7 @@ import {
 } from "../plugins/runtime/gateway-request-scope.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { getPluginRuntimeGenerationRegistry } from "../plugins/runtime/generation-state.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import type { createGatewaySchedulerClock } from "../test-utils/gateway-scheduler-clock.js";
 import { expectCollected } from "../test-utils/retention.js";
 import type { createGitHubOAuthLifecycle } from "./github-oauth-lifecycle.js";
@@ -44,7 +44,7 @@ export function registerGitHubOAuthMaintenanceRetentionTests(params: {
   ) => Promise<{ configured: GitHubToolIdentityConfig; lifecycle: GitHubOAuthLifecycle }>;
   createLifecycle: () => GitHubOAuthLifecycle;
   getContext: () => {
-    currentConfig: OConfig;
+    currentConfig: AurotroneConfig;
     time: ReturnType<typeof createGatewaySchedulerClock>;
     refreshedTokens: string[];
   };
@@ -173,7 +173,7 @@ export function registerGitHubOAuthMaintenanceRetentionTests(params: {
     await time.wake();
     expect(mocks.refreshToken).toHaveBeenCalledOnce();
     await lifecycle.stop();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     time.setTime(NOW + 10 * 3_600_000);
     const restarted = createLifecycle();
     restarted.start();

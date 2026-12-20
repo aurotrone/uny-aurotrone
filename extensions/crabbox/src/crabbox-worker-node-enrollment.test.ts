@@ -10,12 +10,12 @@ import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
   useAutoCleanupTempDirTracker,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import {
   openFixtureReceiptChannel,
   type FixtureReceiptChannel,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import * as processRunner from "./crabbox-process.js";
 import { crabboxState } from "./crabbox-state.test-support.js";
@@ -212,7 +212,7 @@ async function serveArtifact(
       response.end();
       return;
     }
-    if (request.headers["x-o-artifact"]) {
+    if (request.headers["x-aurotrone-artifact"]) {
       void runtimeDeltaFixtureResponse(
         archive,
         request,
@@ -222,7 +222,7 @@ async function serveArtifact(
         .then((body) => {
           response.writeHead(200, {
             "content-length": body.length,
-            "x-o-content-sha256": createHash("sha256").update(body).digest("hex"),
+            "x-aurotrone-content-sha256": createHash("sha256").update(body).digest("hex"),
           });
           response.end(body);
         })
@@ -360,7 +360,7 @@ echo 123
           mode: "connect",
           setupCode,
           setupId: "bootstrap-test",
-          oVersion: "2026.8.1",
+          aurotroneVersion: "2026.8.1",
           nodeBootstrap,
           displayName: "Bootstrap test",
           waitForDeviceId: async () => "device-test",
@@ -658,7 +658,7 @@ exit ${testCase.status}`,
           lockfileVersion: 3,
           packages: {
             "": { dependencies: { aurotrone: "file:../node-runtime.tgz" } },
-            "node_modules/o": {
+            "node_modules/aurotrone": {
               name: "aurotrone",
               version: "2026.8.1",
               resolved: "file:../node-runtime.tgz",
@@ -827,7 +827,7 @@ exit ${testCase.status}`,
       expect(
         execFileSync(
           process.execPath,
-          [path.join(runtimePackage(home, rollback), "o.mjs"), "--version"],
+          [path.join(runtimePackage(home, rollback), "aurotrone.mjs"), "--version"],
           { encoding: "utf8" },
         ).trim(),
       ).toBe("Aurotrone 2026.8.1");
@@ -847,7 +847,7 @@ exit ${testCase.status}`,
               requires: true,
               packages: {
                 "": { dependencies: { aurotrone: "file:../node-runtime.tgz" } },
-                "node_modules/o": {
+                "node_modules/aurotrone": {
                   version: "2026.8.1",
                   resolved: "file:../node-runtime.tgz",
                   integrity: "sha512-" + createHash("sha512").update(bytes).digest("base64"),
@@ -881,11 +881,11 @@ exit ${testCase.status}`,
         expect(readText(calls).trim().split("\n")).toEqual(
           mode === "present" ? ["ci"] : mode === "rejected" ? ["ci", "install"] : ["install"],
         );
-        expect(result.output.includes("CRABBOX_WARNING:o-bootstrap-unlocked-install:")).toBe(
+        expect(result.output.includes("CRABBOX_WARNING:aurotrone-bootstrap-unlocked-install:")).toBe(
           mode !== "present",
         );
         expect(result.output).toMatch(
-          /CRABBOX_TIMING:o-bootstrap-installation-and-worker-download:\d+/,
+          /CRABBOX_TIMING:aurotrone-bootstrap-installation-and-worker-download:\d+/,
         );
         expect(result.output).not.toContain(served.nodeBootstrap.token);
       }
@@ -982,7 +982,7 @@ exit ${testCase.status}`,
       const phases = await expectSetupPhases(
         enroll(homeFor(current.id), artifact.nodeBootstrap, undefined, true),
       );
-      expect(phases.includes("o-bootstrap-installation")).toBe(index !== 2);
+      expect(phases.includes("aurotrone-bootstrap-installation")).toBe(index !== 2);
       expect(hasRuntime(current.id, artifact.nodeBootstrap.sha256)).toBe(true);
       if (index !== 2) {
         await manager.markEnrolled(current.id);
@@ -1340,7 +1340,7 @@ echo "$pid" >> "$AUROTRONE_STATE_DIR/desktop-pids"
       const desktop = { enabled: true, setup: `${setup}exit ${exitCode}\n` };
       const first = await enroll(home, nodeBootstrap, desktop, false, undefined, { signal });
       expect(first.code).toBe(exitCode === 0 ? 0 : 1);
-      expect(first.output.includes("CRABBOX_PHASE:o-bootstrap-complete")).toBe(
+      expect(first.output.includes("CRABBOX_PHASE:aurotrone-bootstrap-complete")).toBe(
         exitCode === 0,
       );
       if (exitCode !== 0) {

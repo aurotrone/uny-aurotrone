@@ -43,7 +43,7 @@ suite.define(() => {
         methodResponses: { "sessions.catalog.list": { catalogs: [catalog] } },
       });
       await page.goto(`${suite.server.baseUrl}chat`);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const heldRow = sidebar.getByText("Paired node release review", { exact: true });
       await heldRow.waitFor();
       const pendingCatalog = {

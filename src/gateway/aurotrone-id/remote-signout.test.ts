@@ -1,7 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import type { IrohEndpointKey } from "../../../packages/o-id-protocol/src/index.js";
+import type { IrohEndpointKey } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -13,10 +13,10 @@ import { getPairedDevice } from "../../infra/device-pairing.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { MEMBER_ROLE_PRESETS } from "./member-role-presets.test-support.js";
-import { linkedAuro } from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+import { linkedAuro } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 
-const roots = createSuiteTempRootTracker({ prefix: "o-remote-signout-" });
+const roots = createSuiteTempRootTracker({ prefix: "aurotrone-remote-signout-" });
 let baseDir: string;
 beforeAll(async () => {
   setRuntimeConfigSnapshot({
@@ -53,7 +53,7 @@ it.each(["owner", "operator", "viewer", "guest", "unconfigured-role"])(
     }
     const captureConnections = vi.fn(() => ["browser-rpc"]);
     const closeConnections = vi.fn();
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => ({ enabled: true }),
       getStateDir: () => baseDir,
       getGatewayServer: () => undefined,
@@ -99,7 +99,7 @@ it.each(["owner", "operator", "viewer", "guest", "unconfigured-role"])(
     await new Promise<void>((resolve) => {
       server.listen(0, "127.0.0.1", resolve);
     });
-    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/_o-id/v1/signout`;
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/_aurotrone-id/v1/signout`;
     try {
       expect((await fetch(url)).status).toBe(405);
       const response = await fetch(url, {

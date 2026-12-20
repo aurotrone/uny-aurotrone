@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ModelCompatConfig } from "../config/zod-schema.model-compat.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { filterLocalModelLeanTools } from "./local-model-lean.js";
@@ -9,7 +9,7 @@ import type { WebSearchToolPolicyParams } from "./web-search-tool-policy.js";
 export function applyModelProviderToolPolicy(
   toolsInput: AnyAgentTool[],
   params?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     modelProvider?: string;
     modelApi?: string;
     modelBaseUrl?: string;

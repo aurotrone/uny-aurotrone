@@ -11,8 +11,8 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { buildGatewaySessionSnapshot } from "./session-event-payload.js";
@@ -48,7 +48,7 @@ function collector(index: number, overrides: Partial<SubagentRunRecord> = {}): S
 async function withCollectors(
   runs: SubagentRunRecord[],
   run: () => Promise<void>,
-  config: OConfig = cfg,
+  config: AurotroneConfig = cfg,
 ) {
   await withStateDirEnv("session-swarm-summary-", async () => {
     await withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
@@ -60,7 +60,7 @@ async function withCollectors(
 }
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearSubagentRunsReadCacheForTest();
   clearRuntimeConfigSnapshot();
 });

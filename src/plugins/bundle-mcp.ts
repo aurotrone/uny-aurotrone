@@ -4,10 +4,10 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { resolveMcpTransportConfig } from "../agents/mcp-transport-config.js";
 import {
   resolveConfiguredMcpTransport,
-  resolveOMcpTransportAlias,
+  resolveAurotroneMcpTransportAlias,
 } from "../config/mcp-config-normalize.js";
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { isRecord } from "../utils.js";
 import {
@@ -67,7 +67,7 @@ function normalizeImportedMcpServers(servers: Record<string, BundleMcpServerConf
   return Object.fromEntries(
     Object.entries(servers).map(([name, server]) => {
       const type = normalizeLowercaseStringOrEmpty(server.type);
-      const importedTransport = type === "stdio" ? "stdio" : resolveOMcpTransportAlias(type);
+      const importedTransport = type === "stdio" ? "stdio" : resolveAurotroneMcpTransportAlias(type);
       if (!importedTransport) {
         return [
           name,
@@ -526,7 +526,7 @@ function inspectMcpServerRuntimeSupport(loaded: {
 
 export function loadEnabledBundleMcpConfig(params: {
   workspaceDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
 }): EnabledBundleMcpConfigResult {
   const loaded = loadEnabledBundleConfig({

@@ -4,14 +4,14 @@ import { aroundEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveLegacyAuthProfilesPath as resolveAuthStorePath } from "../../commands/doctor-auth-legacy-paths.js";
 import { AuthStorage } from "../../plugin-sdk/agent-sessions.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import * as agentDb from "../../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import * as agentDb from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { withEnv } from "../../test-utils/env.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import {
   createApiKeyCredential,
@@ -29,9 +29,9 @@ import * as sqliteRead from "./sqlite-read.js";
 import { closeAuthProfileReadPool } from "./sqlite.js";
 import * as sqlite from "./sqlite.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 aroundEach((runTest) =>
-  withOTestState({ scenario: "minimal" }, async (current) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (current) => {
     state = current;
     try {
       await runTest();
@@ -51,27 +51,27 @@ it.each([
   ["tilde", false],
 ] as const)("prepares the canonical display source without host SQL (%s)", async (mode, local) => {
   const agentId = "display";
-  const agentDir = mode === "tilde" ? "~fake-o-no-expand" : state.agentDir(agentId);
+  const agentDir = mode === "tilde" ? "~fake-aurotrone-no-expand" : state.agentDir(agentId);
   const env = { ...state.env, ...(mode === "relocated" ? { AUROTRONE_AGENT_DIR: agentDir } : {}) };
   if (mode === "relocated") {
     withEnv({ AUROTRONE_AGENT_DIR: agentDir }, () => {
       expect(path.dirname(resolveAuthStorePath())).toBe(agentDir);
-      expect(resolveAuthStorePathForDisplay()).toBe(path.join(agentDir, "o-agent.sqlite"));
+      expect(resolveAuthStorePathForDisplay()).toBe(path.join(agentDir, "aurotrone-agent.sqlite"));
     });
   } else if (mode === "tilde") {
     const resolved = resolveAuthStorePathForDisplay(agentDir);
     expect(resolved).toBe(resolveSharedAuthStorePath());
   }
-  const databasePath = path.join(agentDir, "o-agent.sqlite");
+  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
   if (mode === "missing-row") {
-    agentDb.openOAgentDatabase({ agentId, env: state.env });
+    agentDb.openAurotroneAgentDatabase({ agentId, env: state.env });
   } else if (local) {
     const profiles = {
       "fixture:display": createApiKeyCredential("fixture", "synthetic-display"),
     };
     await state.writeAuthProfiles({ version: 1, profiles }, agentId);
   }
-  await agentDb.closeOAgentDatabasesAsync(state.stateDir);
+  await agentDb.closeAurotroneAgentDatabasesAsync(state.stateDir);
   closeAuthProfileReadPool();
   if (mode === "unreadable") {
     fs.writeFileSync(databasePath, "not a SQLite database");
@@ -93,7 +93,7 @@ it.each([
 
 it("does not invoke a withdrawn model build after its display worker read", async () => {
   await state.writeAuthProfiles({ version: 1, profiles: {} });
-  await agentDb.closeOAgentDatabasesAsync(state.stateDir);
+  await agentDb.closeAurotroneAgentDatabasesAsync(state.stateDir);
   closeAuthProfileReadPool();
   const enteredGate = createEnteredGate();
   const original = sqliteRead.prepareAgentAuthProfileRowsRead;
@@ -151,7 +151,7 @@ describe("shared store ownership", () => {
   it("pins legacy ownership until an explicit commit and shares that commit across imports", async () => {
     const env = state.env;
     const legacyDir = (await import("./shared-main-dir.js")).resolveSharedMainAuthAgentDir(env);
-    const expectedPath = path.join(legacyDir, "o-agent.sqlite");
+    const expectedPath = path.join(legacyDir, "aurotrone-agent.sqlite");
 
     expect(() => paths.resolveSharedAuthStoreOwnership(env)).toThrow("ownership is not prepared");
     await asyncPaths.prepareSharedAuthStoreOwnership(env);
@@ -170,13 +170,13 @@ describe("shared store ownership", () => {
     expect(resolveAuthStatePathForDisplay(legacyDir)).toBe(expectedPath);
     const committedOwner = { location: "state-db" } as const;
     paths.noteCommittedSharedAuthStoreOwnership(committedOwner, env);
-    expect(paths.resolveSharedAuthStorePath(env)).toBe(resolveOStateSqlitePath(env));
+    expect(paths.resolveSharedAuthStorePath(env)).toBe(resolveAurotroneStateSqlitePath(env));
     expect(await asyncPaths.prepareSharedAuthStoreOwnership(env)).toBe(committedOwner);
     const nativePaths = await import("./path-resolve.native.js");
     expect(nativePaths.prepareSharedAuthStoreOwnershipForNative(env)).toBe(committedOwner);
     vi.resetModules();
     const sdkPaths = await import("./path-resolve.js");
-    expect(sdkPaths.resolveSharedAuthStorePath(env)).toBe(resolveOStateSqlitePath(env));
+    expect(sdkPaths.resolveSharedAuthStorePath(env)).toBe(resolveAurotroneStateSqlitePath(env));
     expect(sdkPaths.getPreparedSharedAuthStoreOwnership(env)).toBe(committedOwner);
   });
 
@@ -193,15 +193,15 @@ describe("shared store ownership", () => {
 
     expect(hasLocalAuthProfileStoreSource(agentDir)).toBe(true);
     expect(sqlite.inspectPersistedAuthProfileStoreRaw(agentDir).status).toBe("missing");
-    expect(resolveAuthStorePathForDisplay(agentDir)).toBe(resolveOStateSqlitePath(env));
-    expect(resolveAuthStatePathForDisplay(agentDir)).toBe(resolveOStateSqlitePath(env));
+    expect(resolveAuthStorePathForDisplay(agentDir)).toBe(resolveAurotroneStateSqlitePath(env));
+    expect(resolveAuthStatePathForDisplay(agentDir)).toBe(resolveAurotroneStateSqlitePath(env));
   });
 
   it("caches ownership independently for each canonical state root", async () => {
     const env = state.env;
     await asyncPaths.prepareSharedAuthStoreOwnership(env);
     expect(paths.resolveSharedAuthStoreOwnership(env)).toEqual({ location: "legacy-main" });
-    await withOTestState({ layout: "state-only", applyEnv: false }, async (second) => {
+    await withAurotroneTestState({ layout: "state-only", applyEnv: false }, async (second) => {
       writeConfigMachineState(
         "auth.sharedStore",
         { location: "legacy-main", extra: true },

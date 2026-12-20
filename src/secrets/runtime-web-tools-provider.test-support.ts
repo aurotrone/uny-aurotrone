@@ -1,5 +1,5 @@
 import { ensureRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type {
   PluginWebFetchProviderEntry,
   PluginWebSearchProviderEntry,
@@ -27,7 +27,7 @@ export function providerPluginId(provider: ProviderUnderTest): string {
   return aliases[provider] ?? provider;
 }
 
-function fallback(config: OConfig | undefined, path: string[]) {
+function fallback(config: AurotroneConfig | undefined, path: string[]) {
   const value = getPath(config, path);
   return value === undefined ? undefined : { path: path.join("."), value };
 }
@@ -49,9 +49,9 @@ function baseProvider(id: string, pluginId: string, order: number, surface: Surf
     setCredentialValue: (config: Record<string, unknown>, value: unknown) => {
       config.apiKey = value;
     },
-    getConfiguredCredentialValue: (config?: OConfig) =>
+    getConfiguredCredentialValue: (config?: AurotroneConfig) =>
       getPath(config, ["plugins", "entries", pluginId, "config", surface, "apiKey"]),
-    setConfiguredCredentialValue: (config: OConfig, value: unknown) => {
+    setConfiguredCredentialValue: (config: AurotroneConfig, value: unknown) => {
       const plugins = ensureRecord(config as Record<string, unknown>, "plugins");
       const entries = ensureRecord(plugins, "entries");
       const entry = ensureRecord(entries, pluginId);

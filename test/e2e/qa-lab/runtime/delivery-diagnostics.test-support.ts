@@ -4,7 +4,7 @@ import {
 } from "../../../../src/infra/delivery-queue-sqlite-bound.js";
 import { resolveDeliveryQueueAttemptCount } from "../../../../src/infra/delivery-queue-sqlite.types.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../../src/infra/kysely-sync.js";
-import { withOStateDatabaseReadOnly } from "../../../../src/state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadOnly } from "../../../../src/state/aurotrone-state-db-readonly.js";
 
 export function deliveryErrorCode(error: string | null | undefined) {
   if (!error) {
@@ -30,7 +30,7 @@ function readQueue(env: NodeJS.ProcessEnv, sessionKeys: string[], ids: string[])
     return "unavailable";
   }
   try {
-    return withOStateDatabaseReadOnly(
+    return withAurotroneStateDatabaseReadOnly(
       ({ db }) =>
         executeSqliteQuerySync(
           db,

@@ -1,29 +1,29 @@
 import Observation
-import OKit
+import AurotroneKit
 import Synchronization
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("iOS source preview observation")
 @MainActor
 struct ChatSourcePreviewObservationTests {
     @Test func `cardless transcript changes leave source preview readers unchanged`() {
         let url = "https://example.com/article"
-        let answer = OChatMessage(
+        let answer = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "[Source](\(url))")],
             timestamp: 2,
             transcriptRunID: "source-run",
             stopReason: "stop",
             phase: "final_answer")
-        let cardless = OChatMessage(
+        let cardless = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "[Other](https://example.org/other)")],
             timestamp: 3,
             transcriptRunID: "source-run",
             stopReason: "stop",
             phase: "final_answer")
-        let search = OChatMessage(
+        let search = AurotroneChatMessage(
             role: "toolResult",
             content: [],
             timestamp: 1,
@@ -35,7 +35,7 @@ struct ChatSourcePreviewObservationTests {
                 "externalContent": ["source": "web_search", "untrusted": true, "wrapped": true],
                 "results": [["url": url, "title": "Recorded source", "snippet": "Recorded excerpt"]],
             ]))
-        let steps: [(name: String, messages: [OChatMessage], notifies: Bool, hasCard: Bool)] = [
+        let steps: [(name: String, messages: [AurotroneChatMessage], notifies: Bool, hasCard: Bool)] = [
             ("insert cardless", [answer], false, false),
             ("append cardless", [answer, cardless], false, false),
             ("remove cardless", [cardless], false, false),

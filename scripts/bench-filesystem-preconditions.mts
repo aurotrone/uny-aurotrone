@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const root = await mkdtemp(path.join(tmpdir(), "o-fs-preconditions-"));
+const root = await mkdtemp(path.join(tmpdir(), "aurotrone-fs-preconditions-"));
 const workspace = path.join(root, "workspace");
 const state = path.join(root, "state");
 const fixture = path.join(workspace, "fixture.md");

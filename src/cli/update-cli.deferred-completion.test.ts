@@ -2,7 +2,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { listUpdateRuns } from "../infra/update-run-ledger.js";
 import * as cli from "./update-cli.deferred-completion.test-support.js";
@@ -100,12 +100,12 @@ describe("update-cli child-owned deferred completion", () => {
   );
 
   it("reports a completed missing-payload repair instead of the later bulk skip", async () => {
-    const installPath = f.createCaseDir("o-repaired-plugin-summary");
+    const installPath = f.createCaseDir("aurotrone-repaired-plugin-summary");
     fsSync.mkdirSync(installPath, { recursive: true });
     const records = {
       demo: { source: "npm", spec: "@example/demo", installPath, version: "1.0.0" },
     } satisfies Record<string, PluginInstallRecord>;
-    const config = { plugins: { entries: { demo: { enabled: true } } } } satisfies OConfig;
+    const config = { plugins: { entries: { demo: { enabled: true } } } } satisfies AurotroneConfig;
     vi.mocked(cli.readConfigFileSnapshot).mockResolvedValue(f.configSnapshot(config));
     cli.loadInstalledPluginIndexInstallRecords.mockResolvedValue(records);
     f.mockFileBackedPathExists();
@@ -134,7 +134,7 @@ describe("update-cli child-owned deferred completion", () => {
           version: "1.0.0",
           aurotrone: { extensions: ["./index.js"] },
         }),
-        "o.plugin.json": JSON.stringify({ id: "demo", configSchema: { type: "object" } }),
+        "aurotrone.plugin.json": JSON.stringify({ id: "demo", configSchema: { type: "object" } }),
         "index.js": "module.exports = {};\n",
       };
       for (const [file, source] of Object.entries(payload)) {
@@ -161,12 +161,12 @@ describe("update-cli child-owned deferred completion", () => {
       const expired = kind === "expired";
       const ageMs = expired ? 7 * 60 * 60 * 1000 : kind === "pre-attempt" ? 60_000 : 0;
       const startedAgoMs = expired ? 8 * 60 * 60 * 1000 : 0;
-      const snapshot: OConfig = expired
+      const snapshot: AurotroneConfig = expired
         ? { channels: { whatsapp: { enabled: true } } }
         : kind === "channel-less"
           ? f.stableConfig()
           : f.stableWhatsAppConfig();
-      const tempDir = f.createCaseDir("o-update");
+      const tempDir = f.createCaseDir("aurotrone-update");
       const configPath = path.join(tempDir, "aurotrone.json");
       const postDoctorConfig = f.stableConfig();
       await fs.mkdir(tempDir, { recursive: true });

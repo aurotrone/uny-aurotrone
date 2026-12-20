@@ -1,9 +1,9 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The activity row's push events: the progress card and the chat's PRs.
-    func handleActivityEvent(_ evt: OChatTransportEvent) -> Task<Void, Never>? {
+    func handleActivityEvent(_ evt: AurotroneChatTransportEvent) -> Task<Void, Never>? {
         switch evt {
         case let .progressCardChanged(event):
             return self.handleProgressCardChanged(event)
@@ -48,7 +48,7 @@ extension OChatViewModel {
         self.watchSessionPullRequests()
     }
 
-    func handleSessionPullRequestsChanged(_ event: OSessionPullRequestsChangedEvent) {
+    func handleSessionPullRequestsChanged(_ event: AurotroneSessionPullRequestsChangedEvent) {
         // Another owner on this connection (the Mac's hover cards) may watch other keys.
         guard let watched = self.pullRequestWatch.key, watched == self.sessionKey else { return }
         guard let snapshot = event.sessions.first(where: { incoming, _ in
@@ -63,13 +63,13 @@ extension OChatViewModel {
     }
 
     /// Only a route change clears the roster; a reconnect or a sequence gap keeps it.
-    func forgetActivityChildrenOnRouteChange(_ evt: OChatTransportEvent) {
+    func forgetActivityChildrenOnRouteChange(_ evt: AurotroneChatTransportEvent) {
         if case .routeChanged = evt {
             self.activityChildren = ChatActivityChildren()
         }
     }
 
-    func observeActivityChildChange(_ change: OChatSessionsChangedEvent) {
+    func observeActivityChildChange(_ change: AurotroneChatSessionsChangedEvent) {
         guard let key = change.sessionKey ?? change.session?.key, key != self.activityParentKey else { return }
         let row = self.activityChildren.rows[key]
         let parent = change.parentSessionKey ?? change.spawnedBy ??
@@ -150,7 +150,7 @@ extension OChatViewModel {
 }
 
 struct ChatGoalActivity {
-    var operation: OChatGoalMutation?
+    var operation: AurotroneChatGoalMutation?
     var pending = false
 }
 

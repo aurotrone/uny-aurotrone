@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
-import { normalizeAccountId } from "o/plugin-sdk/account-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import { resolveDefaultTelegramAccountId } from "./accounts.js";
 import { getTelegramRuntime } from "./runtime.js";
 
 const TELEGRAM_TOPIC_NAME_CACHE_MAX_ENTRIES = 2_048;
 const STORE_NAMESPACE_PREFIX = "telegram.topic-name-cache";
-const TOPIC_NAME_CACHE_STATE_KEY = Symbol.for("o.telegramTopicNameCacheState");
+const TOPIC_NAME_CACHE_STATE_KEY = Symbol.for("aurotrone.telegramTopicNameCacheState");
 const DEFAULT_TOPIC_NAME_CACHE_SCOPE = "default";
 
 type TopicEntry = {
@@ -44,7 +44,7 @@ export function resolveTelegramDirectTopicNameCacheScope(scope: string, accountI
 }
 
 export function resolveTelegramTopicNameCacheScope(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   direct: boolean;
 }): string {

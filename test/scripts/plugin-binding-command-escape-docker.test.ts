@@ -15,7 +15,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function runParser(log: string, maxReadBytes = Infinity) {
   assert(parser, `failed to extract embedded log parser from ${SCRIPT_PATH}`);
-  const logPath = join(tempDirs.make("o-plugin-binding-log-proof-"), "vitest.log");
+  const logPath = join(tempDirs.make("aurotrone-plugin-binding-log-proof-"), "vitest.log");
   const errors: string[] = [];
   const readSizes: number[] = [];
   const exit = Object.assign(new Error("simulated process exit"), { status: 0 });

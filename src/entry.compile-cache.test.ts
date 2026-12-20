@@ -47,9 +47,9 @@ vi.mock("node:child_process", async (importOriginal) => {
 vi.mock("./process/child-process-bridge.js", () => ({ attachChildProcessBridge }));
 
 import {
-  enableOCompileCache,
+  enableAurotroneCompileCache,
   resolveEntryInstallRoot,
-  respawnWithoutOCompileCacheIfNeeded as respawnCompileCache,
+  respawnWithoutAurotroneCompileCacheIfNeeded as respawnCompileCache,
 } from "./entry.compile-cache.js";
 import { resolveNodeCompileCacheEnv } from "./infra/node-compile-cache-env.js";
 
@@ -66,7 +66,7 @@ describe("entry compile cache", () => {
   const pending: Array<Promise<boolean>> = [];
   let writeStderr: MockInstance<typeof process.stderr.write>;
   beforeEach(() => {
-    root = tempDirs.make("o-compile-cache-");
+    root = tempDirs.make("aurotrone-compile-cache-");
     entryFile = path.join(root, "dist", "entry.js");
     argv = [process.execPath, entryFile, "status", "--json"];
     vi.stubEnv("NODE_COMPILE_CACHE", path.join(root, ".node-cache"));
@@ -127,13 +127,13 @@ describe("entry compile cache", () => {
 
   function enableCache(env: NodeJS.ProcessEnv = {}) {
     vi.stubEnv("NODE_COMPILE_CACHE", env.NODE_COMPILE_CACHE);
-    enableOCompileCache({ currentFile: entryFile, installRoot: root });
+    enableAurotroneCompileCache({ currentFile: entryFile, installRoot: root });
   }
 
   it("resolves install roots from source and dist entry paths", () => {
-    expect(resolveEntryInstallRoot("/repo/o/src/entry.ts")).toBe("/repo/o");
-    expect(resolveEntryInstallRoot("/repo/o/dist/entry.js")).toBe("/repo/o");
-    expect(resolveEntryInstallRoot("/pkg/o/entry.js")).toBe("/pkg/o");
+    expect(resolveEntryInstallRoot("/repo/aurotrone/src/entry.ts")).toBe("/repo/aurotrone");
+    expect(resolveEntryInstallRoot("/repo/aurotrone/dist/entry.js")).toBe("/repo/aurotrone");
+    expect(resolveEntryInstallRoot("/pkg/aurotrone/entry.js")).toBe("/pkg/aurotrone");
   });
 
   it("activates compiled worker cache unless explicitly disabled", () => {
@@ -141,7 +141,7 @@ describe("entry compile cache", () => {
     enableCache();
     expect(enableCompileCache).toHaveBeenCalledTimes(1);
     vi.stubEnv("NODE_DISABLE_COMPILE_CACHE", "1");
-    enableOCompileCache({ currentFile: entryFile, installRoot: root });
+    enableAurotroneCompileCache({ currentFile: entryFile, installRoot: root });
     expect(enableCompileCache).toHaveBeenCalledTimes(1);
   });
 
@@ -205,7 +205,7 @@ describe("entry compile cache", () => {
     }
     const standalone = mode === "standalone";
     if (standalone) {
-      vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${root}/`).href);
+      vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${root}/`).href);
     }
     const { completion } = await startRespawn();
     expect(spawn).toHaveBeenCalledOnce();
@@ -351,7 +351,7 @@ it("loads packaged startup without the optional compile-cache export", async () 
   });
   const entry = await import("./entry.compile-cache.js");
   await expect(
-    entry.respawnWithoutOCompileCacheIfNeeded({
+    entry.respawnWithoutAurotroneCompileCacheIfNeeded({
       currentFile: "/fixture/dist/entry.js",
       env: {},
     }),

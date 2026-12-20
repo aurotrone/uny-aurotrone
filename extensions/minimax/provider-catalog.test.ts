@@ -2,9 +2,9 @@ import {
   registerProviderPlugin,
   requireRegisteredProvider,
   runProviderCatalog,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { MINIMAX_OAUTH_MARKER } from "o/plugin-sdk/provider-auth";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { MINIMAX_OAUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import minimaxPlugin from "./index.js";
 

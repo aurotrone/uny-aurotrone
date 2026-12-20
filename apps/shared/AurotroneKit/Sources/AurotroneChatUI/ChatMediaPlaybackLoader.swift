@@ -5,14 +5,14 @@ enum ChatMediaPlaybackLoader {
     /// gives transcoding time to finish without leaving a card pending forever.
     private static let retryDelays: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)]
         + Array(repeating: .seconds(15), count: 7)
-    typealias Load = @MainActor @Sendable () async throws -> OChatLoadedMedia?
+    typealias Load = @MainActor @Sendable () async throws -> AurotroneChatLoadedMedia?
     typealias Sleep = @MainActor @Sendable (Duration) async throws -> Void
 
     @MainActor
     static func load(
         request: Load,
         onPreparing: @MainActor @Sendable () -> Void,
-        sleep: Sleep = { try await Task.sleep(for: $0) }) async throws -> OChatLoadedMedia?
+        sleep: Sleep = { try await Task.sleep(for: $0) }) async throws -> AurotroneChatLoadedMedia?
     {
         var delays = self.retryDelays.makeIterator()
         while true {

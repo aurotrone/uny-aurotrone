@@ -1,7 +1,7 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { ErrorShape } from "../../packages/gateway-protocol/src/index.js";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/schema/error-codes.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
 
 export class SessionMutationAuthorizationChangedError extends Error {
   readonly error: ErrorShape;
@@ -39,9 +39,9 @@ export function isSessionAccessRefreshingError(error: unknown): boolean {
 }
 
 export class SessionSharingProfileFactsChangedError extends SessionMutationAuthorizationChangedError {
-  readonly readSource: () => OStateDatabaseOptions;
+  readonly readSource: () => AurotroneStateDatabaseOptions;
 
-  constructor(error: ErrorShape, readSource: () => OStateDatabaseOptions) {
+  constructor(error: ErrorShape, readSource: () => AurotroneStateDatabaseOptions) {
     super(error);
     this.readSource = readSource;
   }

@@ -214,11 +214,11 @@ Use array entries for values containing embedded quotes, such as
 forms below pass the same path to Codex:
 
 ```json5 validate=false
-args: "app-server --listen stdio:// -c log_dir=/tmp/o\\logs"
+args: "app-server --listen stdio:// -c log_dir=/tmp/aurotrone\\logs"
 ```
 
 ```json5 validate=false
-args: ["app-server", "--listen", "stdio://", "-c", "log_dir=/tmp/o\\logs"]
+args: ["app-server", "--listen", "stdio://", "-c", "log_dir=/tmp/aurotrone\\logs"]
 ```
 
 The `\\` in JSON5 encodes one backslash. Array entries preserve embedded quotes
@@ -228,7 +228,7 @@ before converting existing strings to arrays.
 
 `appServer.serviceTier` is used only when no shared Fast-mode run control is
 supplied. On Codex harness turns, shared Fast on starts from `priority`, Fast off
-sends `null` to clear the O-owned tier, and auto decides for each model
+sends `null` to clear the Aurotrone-owned tier, and auto decides for each model
 call. `/codex fast off` is separate: it persists `flex` in the bound native
 conversation preference for later conversation-bound turns and does not change
 the shared Aurotrone session policy. These values describe native configuration
@@ -261,7 +261,7 @@ Standard (`false`) and inactive Auto remain off.
 contract. When enabled, Aurotrone also sets `features.network_proxy.enabled` and
 `default_permissions` in the Codex thread config so the generated permission
 profile can start Codex-managed networking. Aurotrone generates a
-collision-resistant `o-network-<fingerprint>` profile name from the
+collision-resistant `aurotrone-network-<fingerprint>` profile name from the
 profile body by default; use `profileName` only when a stable local name is
 required.
 

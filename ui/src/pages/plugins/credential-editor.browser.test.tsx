@@ -51,7 +51,7 @@ const retiredGateway = () =>
   }) as unknown as GatewayPageBinding;
 const dialogInputs = (editor: Element) =>
   editor.querySelectorAll<HTMLInputElement>(".plugin-credential__dialog input");
-const modal = (editor: Element) => editor.querySelector("o-modal-dialog");
+const modal = (editor: Element) => editor.querySelector("aurotrone-modal-dialog");
 const revealButton = (editor: Element, action = "Show") =>
   editor.querySelector<HTMLButtonElement>(`[aria-label="${action} API key: Example API key"]`)!;
 
@@ -96,15 +96,15 @@ async function mount(state: PluginCredentialInspection = { kind: "literal" }, wi
   const [props, setProps] = createSignal({ field: { ...field }, context: { ...context } });
   const { container } = mountSolid(() => (
     <>
-      <o-toast-host />
+      <aurotrone-toast-host />
       <p id={field.descriptionId}>Provider-owned credential help.</p>
       <div style={{ padding: "16px", "box-sizing": "border-box", width: "100%" }}>
         <PluginCredentialEditor {...props()} descriptor={descriptor} />
       </div>
     </>
   ));
-  const editor = container.querySelector<HTMLElement>("o-plugin-credential-editor")!;
-  const toastHost = container.querySelector("o-toast-host")!;
+  const editor = container.querySelector<HTMLElement>("aurotrone-plugin-credential-editor")!;
+  const toastHost = container.querySelector("aurotrone-toast-host")!;
   const update = async (
     contextChanges: Partial<Context> = {},
     fieldChanges: Partial<typeof field> = {},

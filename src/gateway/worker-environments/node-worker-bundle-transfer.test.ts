@@ -20,7 +20,7 @@ import { createNodeWorkerBundleTransferService } from "./node-worker-bundle-tran
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("streams despite observer errors and rejects revoked downloads", async ({ onTestFinished }) => {
-  const root = tempDirs.make("o-bundle-wire-");
+  const root = tempDirs.make("aurotrone-bundle-wire-");
   const { archive, input } = await buildBundleFixture(root, {
     workerSource: `/*${randomBytes(128 * 1024).toString("hex")}*/\nexport {};\n`,
   });

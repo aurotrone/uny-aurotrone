@@ -9,12 +9,12 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
 import { EXECUTION_OWNER_LIFECYCLE_BINDING_TABLE } from "./execution-owner-lifecycle-binding-store.js";
 
 type OwnerLifecycleDatabase = {
-  cron_run_receipts: OStateDatabase["cron_run_receipts"];
-  execution_owner_lifecycle_bindings: OStateDatabase["execution_owner_lifecycle_bindings"];
+  cron_run_receipts: AurotroneStateDatabase["cron_run_receipts"];
+  execution_owner_lifecycle_bindings: AurotroneStateDatabase["execution_owner_lifecycle_bindings"];
 };
 export type OwnerLifecycleSchemaFacts = Readonly<{
   cronRunReceipts: boolean;

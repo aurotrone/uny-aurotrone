@@ -1,7 +1,7 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { createPayloadPatchStreamWrapper } from "o/plugin-sdk/provider-stream-shared";
-import { filterStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createPayloadPatchStreamWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const META_REASONING_ENCRYPTED_CONTENT_INCLUDE = "reasoning.encrypted_content";
 

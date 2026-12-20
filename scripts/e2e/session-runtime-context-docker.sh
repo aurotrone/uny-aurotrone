@@ -8,12 +8,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-o_resolve_frozen_runtime_context_contract "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
-o_resolve_frozen_session_cold_storage_contract "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+aurotrone_resolve_frozen_runtime_context_contract "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+aurotrone_resolve_frozen_session_cold_storage_contract "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-session-runtime-context-e2e" AUROTRONE_SESSION_RUNTIME_CONTEXT_E2E_IMAGE)"
-CONTAINER_NAME="o-session-runtime-context-e2e-$$"
-RUN_LOG="$(mktemp -t o-session-runtime-context-log.XXXXXX)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-session-runtime-context-e2e" AUROTRONE_SESSION_RUNTIME_CONTEXT_E2E_IMAGE)"
+CONTAINER_NAME="aurotrone-session-runtime-context-e2e-$$"
+RUN_LOG="$(mktemp -t aurotrone-session-runtime-context-log.XXXXXX)"
 
 trap 'docker_e2e_cleanup_container_run "$CONTAINER_NAME" "$RUN_LOG"' EXIT
 

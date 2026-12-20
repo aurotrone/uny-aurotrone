@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runWithBrowserObservationSource } from "./cdp-observation-source.js";
 import { responseBodyViaPlaywright } from "./pw-tools-core.responses.js";

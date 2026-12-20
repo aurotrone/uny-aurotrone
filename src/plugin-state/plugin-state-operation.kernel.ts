@@ -1,6 +1,6 @@
 import { toUSVString } from "node:util";
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { hasOStateTablesBeyondStartupCheckpoint } from "../state/o-state-db-schema-helpers.js";
+import { hasAurotroneStateTablesBeyondStartupCheckpoint } from "../state/aurotrone-state-db-schema-helpers.js";
 import type {
   PluginStateOperationInput,
   PluginStateOperationResult,
@@ -55,7 +55,7 @@ export function executePluginStateOperation(
       if (
         writable.size === 0 &&
         isMissingPluginStateTableError(error) &&
-        !hasOStateTablesBeyondStartupCheckpoint(store.db)
+        !hasAurotroneStateTablesBeyondStartupCheckpoint(store.db)
       ) {
         store = undefined;
         return empty();

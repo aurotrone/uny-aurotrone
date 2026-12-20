@@ -1,17 +1,17 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.GatewayWireTestServer
-import ai.o.app.SecurePrefs
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.gateway.DeviceAuthStore
-import ai.o.app.gateway.GatewayClientInfo
-import ai.o.app.gateway.GatewayConnectOptions
-import ai.o.app.gateway.GatewayLoadedMedia
-import ai.o.app.gateway.GatewayMediaKind
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.gateway.testDeviceIdentityStore
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.GatewayWireTestServer
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.gateway.DeviceAuthStore
+import ai.aurotrone.app.gateway.GatewayClientInfo
+import ai.aurotrone.app.gateway.GatewayConnectOptions
+import ai.aurotrone.app.gateway.GatewayLoadedMedia
+import ai.aurotrone.app.gateway.GatewayMediaKind
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.gateway.testDeviceIdentityStore
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.AudioTrack
@@ -272,7 +272,7 @@ class ChatMediaPlayerTest {
             caps = emptyList(),
             commands = emptyList(),
             permissions = emptyMap(),
-            client = GatewayClientInfo("o-android-test", "Android Test", "test", "android", "ui", "buffered-media-test", "android", "test"),
+            client = GatewayClientInfo("aurotrone-android-test", "Android Test", "test", "android", "ui", "buffered-media-test", "android", "test"),
           ),
         tls = null,
       )

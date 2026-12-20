@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { ModelProviderConfig, OConfig } from "../config/types.js";
+import type { ModelProviderConfig, AurotroneConfig } from "../config/types.js";
 import * as currentPluginMetadata from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { connectUserModelAccount } from "../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createApiKeyCredential as keyCredential,
   createAuthProfileStoreFixture as authStore,
@@ -53,11 +53,11 @@ import {
 } from "./model-auth.js";
 
 function withAuthState(
-  run: Parameters<typeof withOTestState>[1],
-  options: Partial<Parameters<typeof withOTestState>[0]> = {},
+  run: Parameters<typeof withAurotroneTestState>[1],
+  options: Partial<Parameters<typeof withAurotroneTestState>[0]> = {},
 ) {
-  return withOTestState(
-    { layout: "state-only", prefix: "o-auth-", agentEnv: "main", ...options },
+  return withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-auth-", agentEnv: "main", ...options },
     run,
   );
 }
@@ -210,7 +210,7 @@ const BEDROCK_PROVIDER_CFG_WITH_PROFILE = {
       },
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 describe("explicit profile provider binding", () => {
   it.each([
@@ -472,7 +472,7 @@ describe("getApiKeyForModelCore", () => {
       async (state) => {
         await state.writeAuthProfiles(cooldownStore("demo-local"), "configured");
 
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           ...buildDemoLocalProviderCfg("DEMO_LOCAL_API_KEY"),
           agents: { entries: { configured: { agentDir: state.agentDir("configured") } } },
         };
@@ -621,7 +621,7 @@ describe("getApiKeyForModelCore", () => {
   });
 
   it.each([false, true])("honors the explicit ADC path (missing: %s)", async (missing) => {
-    const homeDir = tempDirs.make("o-google-adc-");
+    const homeDir = tempDirs.make("aurotrone-google-adc-");
     const credentialsPath = path.join(homeDir, missing ? "missing-adc.json" : "認証情報-adc.json");
     if (missing) {
       const fallbackDir = path.join(homeDir, ".config", "gcloud");
@@ -681,7 +681,7 @@ describe("resolveApiKeyForProviderCore — per-entry apiKey as profile ID refere
             ...(snapshot === "both" ? [{ store: authStore({}) }] : []),
             ...(snapshot === "both" ? [{ agentDir, store: authStore({}) }] : []),
           ]);
-          const cfg: OConfig = configForProviders({
+          const cfg: AurotroneConfig = configForProviders({
             litellm: providerEntry("https://litellm.example.test/v1", {
               apiKey: "litellm-key",
             }),

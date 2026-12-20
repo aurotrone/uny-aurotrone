@@ -261,7 +261,7 @@ const fail = (message) => { process.stderr.write(`${message}\n`); process.exit(1
 if (!parsed) fail("Unable to determine npm version; no package changes were made.");
 if (+parsed[1] < 12 && (+parsed[1] !== 11 || +parsed[2] < 16)) process.exit(0);
 const normalized = spec.trim();
-const unaliased = normalized.toLowerCase().startsWith("o@") ? normalized.slice(9).trim() : normalized;
+const unaliased = normalized.toLowerCase().startsWith("aurotrone@") ? normalized.slice(9).trim() : normalized;
 const explicit = (value) => /\.(?:tgz|tar\.gz)$/i.test(value) || value.includes("://") || value.includes("#") || /^(?:file|github|git\+(?:ssh|https|http|file)|npm):/i.test(value);
 let identity = !normalized || explicit(normalized) || explicit(unaliased) || /^\.{1,2}(?:[\\/]|$)/.test(unaliased) || path.isAbsolute(normalized) || path.isAbsolute(unaliased) ? unaliased : "aurotrone";
 const alias = /^npm:/i.test(identity);
@@ -336,7 +336,7 @@ is_published_npm_version() {
     [[ ! "$(to_lowercase_ascii "$value")" =~ \.(tgz|tar|tar\.gz)$ ]]
 }
 
-resolve_git_o_ref() {
+resolve_git_aurotrone_ref() {
     local requested="${AUROTRONE_VERSION:-latest}"
     local resolved_version=""
 
@@ -420,7 +420,7 @@ select_git_install_revision() {
     fi
 }
 
-checkout_git_o_ref() {
+checkout_git_aurotrone_ref() {
     local repo_dir="$1" ref="$2"
     local original_head="" original_status="" branch_worktree=""
     local namespaces=(heads tags)
@@ -583,7 +583,7 @@ activate_git_checkout_cli() {
     [[ "${5:-}" != forwarding ]] || return 0
     rm -f "$repo_dir/.aurotrone-launcher" || return $?
     if [[ -d "$repo_dir/.git" ]]; then
-        rm -f "$repo_dir/.git/o-launcher" || return $?
+        rm -f "$repo_dir/.git/aurotrone-launcher" || return $?
     fi
 }
 
@@ -692,20 +692,20 @@ to_lowercase_ascii() {
     printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]'
 }
 
-is_o_source_package_install_spec() {
+is_aurotrone_source_package_install_spec() {
     local value="${1:-}"
     local normalized_value=""
     normalized_value="$(to_lowercase_ascii "$value")"
-    normalized_value="${normalized_value#o@}"
+    normalized_value="${normalized_value#aurotrone@}"
 
     [[ "$normalized_value" == "main" ]] && return 0
-    [[ "$normalized_value" =~ ^github:o/o($|[#/]) ]] && return 0
+    [[ "$normalized_value" =~ ^github:aurotrone/aurotrone($|[#/]) ]] && return 0
 
     normalized_value="${normalized_value#git+}"
-    [[ "$normalized_value" =~ ^https?://github\.com/o/o(\.git)?($|[?#]) ]] && return 0
-    [[ "$normalized_value" =~ ^ssh://git@github\.com[:/]o/o(\.git)?($|[?#]) ]] && return 0
-    [[ "$normalized_value" =~ ^git://github\.com/o/o(\.git)?($|[?#]) ]] && return 0
-    [[ "$normalized_value" =~ ^git@github\.com:o/o(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^https?://github\.com/aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^ssh://git@github\.com[:/]aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^git://github\.com/aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
+    [[ "$normalized_value" =~ ^git@github\.com:aurotrone/aurotrone(\.git)?($|[?#]) ]] && return 0
     return 1
 }
 

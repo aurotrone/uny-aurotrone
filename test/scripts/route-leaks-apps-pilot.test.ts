@@ -60,7 +60,7 @@ it("observes each mock request and its own reply without changing socket contrac
   expect(window.WebSocket.CLOSED).toBe(gatewaySocket.CLOSED);
 
   const probeWindow = window as unknown as ProbeWindow;
-  const gateway = probeWindow.oControlUiE2eGateway;
+  const gateway = probeWindow.aurotroneControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Mock Gateway was not installed");
   }

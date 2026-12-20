@@ -1,6 +1,6 @@
 import type { CliSessionBinding, SessionEntry } from "../config/sessions.js";
 import { getCliSessionBinding } from "../config/sessions/cli-session-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import {
   isManifestPluginAvailableForControlPlane,
@@ -49,7 +49,7 @@ export function resolvePersistedSessionRuntimeId(
 export function resolveCompatibleAgentRuntimeForProvider(params: {
   provider?: string | null;
   runtime?: string | null;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): string | undefined {
   const runtime = normalizeOptionalAgentRuntimeId(params.runtime);
   if (runtime === "aurotrone") {
@@ -93,7 +93,7 @@ export function resolveCompatibleAgentRuntimeForProvider(params: {
 export function resolveSessionRuntimeOverrideForProvider(params: {
   provider?: string | null;
   entry?: SessionRuntimeCompatEntry;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): string | undefined {
   const lockedHarness = resolveSessionPinnedHarnessId(params.entry);
   if (lockedHarness && !isDefaultAgentRuntimeId(lockedHarness)) {
@@ -110,7 +110,7 @@ export function resolveSessionRuntimeOverrideForProvider(params: {
 export function resolveManualCompactionCliTarget(params: {
   provider?: string | null;
   entry?: ManualCompactionRuntimeEntry;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): ManualCompactionCliTarget {
   const runtimeOverride = normalizeOptionalAgentRuntimeId(params.entry?.agentRuntimeOverride);
   const runtimeConfig =

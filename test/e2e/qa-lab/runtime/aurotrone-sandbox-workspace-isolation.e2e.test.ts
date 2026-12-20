@@ -13,7 +13,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../../../src/config/runtime-snapshot.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import * as gateway from "../../../../src/infra/outbound/message.gateway.runtime.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -29,7 +29,7 @@ type WorkspaceAccess = "none" | "ro" | "rw";
 type SandboxContext = NonNullable<Awaited<ReturnType<typeof resolveSandboxContext>>>;
 
 async function createFixture(name: string, prefix: string) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), `o-${name}-isolation-`));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-${name}-isolation-`));
   const env = captureEnv(["AUROTRONE_STATE_DIR"]);
   const runtimes: string[] = [];
   const stateDir = path.join(root, "state");
@@ -37,8 +37,8 @@ async function createFixture(name: string, prefix: string) {
   setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
   return {
     root,
-    config(access: WorkspaceAccess, scope: "agent" | "session" = "session"): OConfig {
-      const config: OConfig = {
+    config(access: WorkspaceAccess, scope: "agent" | "session" = "session"): AurotroneConfig {
+      const config: AurotroneConfig = {
         agents: {
           defaults: {
             skipBootstrap: true,
@@ -49,7 +49,7 @@ async function createFixture(name: string, prefix: string) {
               workspaceAccess: access,
               workspaceRoot: path.join(root, "sandboxes"),
               docker: {
-                image: process.env.AUROTRONE_SANDBOX_TEST_IMAGE ?? "o-sandbox:trixie-slim",
+                image: process.env.AUROTRONE_SANDBOX_TEST_IMAGE ?? "aurotrone-sandbox:trixie-slim",
                 containerPrefix: `${prefix}${process.pid}-`,
               },
               browser: { enabled: false },
@@ -61,7 +61,7 @@ async function createFixture(name: string, prefix: string) {
       return config;
     },
     async resolve(
-      config: OConfig,
+      config: AurotroneConfig,
       sessionKey: string,
       workspaceDir: string,
       agentId?: string,
@@ -149,7 +149,7 @@ test("Docker enforces none, read-only, and read-write workspace isolation", asyn
       const hostSentinel = path.join(hostWorkspace, "host-sentinel.txt");
       await fs.mkdir(hostWorkspace, { recursive: true });
       if (access === "rw") {
-        await fs.mkdir(path.join(hostWorkspace, ".o", "sandbox-skills", "skills"), {
+        await fs.mkdir(path.join(hostWorkspace, ".aurotrone", "sandbox-skills", "skills"), {
           recursive: true,
         });
       }
@@ -304,7 +304,7 @@ test("Docker confines subagent attachments to the authorized session", async () 
     expect(sibling?.backend).toBeDefined();
     expect(attached.runtimeId).not.toBe(sibling.runtimeId);
 
-    const exposedPath = `/o/attachments/${attachmentId}/proof.txt`;
+    const exposedPath = `/aurotrone/attachments/${attachmentId}/proof.txt`;
     await expectOk(attached, 'test "$(cat "$1")" = authorized', [exposedPath]);
     const mutation = await run(attached, 'printf denied > "$1"', [exposedPath], true);
     expect(mutation.code).not.toBe(0);

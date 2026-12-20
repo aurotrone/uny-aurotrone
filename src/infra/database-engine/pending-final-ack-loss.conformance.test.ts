@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 import { resolvePendingFinalDeliveryCompletion } from "../../auto-reply/reply/pending-final-delivery.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { loadDeliveryQueueEntries } from "../delivery-queue-sqlite.js";
 import { getDeliveryQueueEntryStatus } from "../delivery-queue-sqlite.test-support.js";
 import {
@@ -38,7 +38,7 @@ describe(`${engine} pending-final acknowledgement loss`, () => {
   it("retains the delivered receipt across committed ACK reply loss without resending", async () => {
     installQueueTestPlugin();
     const options = { agentId: "main" };
-    const database = withEngineStoreAdmission(() => openOAgentDatabase(options));
+    const database = withEngineStoreAdmission(() => openAurotroneAgentDatabase(options));
     const scope = {
       ...options,
       sessionKey: "agent:main:pending-final-ack-loss",
@@ -100,13 +100,13 @@ describe(`${engine} pending-final acknowledgement loss`, () => {
       await outcome;
     }
 
-    await closeOAgentDatabasesAsync(pair.root);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync(pair.root);
+    await closeAurotroneStateDatabaseAsync();
     expect(receipt()).toMatchObject(expected);
     withEngineStoreAdmission(() => {
-      const agent = openOAgentDatabase(options);
+      const agent = openAurotroneAgentDatabase(options);
       expect(isPostgresSqlConnection(agent.db)).toBe(engine === "postgres");
-      expect(isPostgresSqlConnection(openOStateDatabase().db)).toBe(engine === "postgres");
+      expect(isPostgresSqlConnection(openAurotroneStateDatabase().db)).toBe(engine === "postgres");
       expect(
         getDeliveryQueueEntryStatus(OUTBOUND_DELIVERY_QUEUE_NAME, completion.deliveryId, pair.root),
       ).toBeUndefined();

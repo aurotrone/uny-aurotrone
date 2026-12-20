@@ -16,9 +16,9 @@ afterEach(() => vi.useRealTimers());
 describe("security audit sandbox browser findings", () => {
   it("reports missing labels, stale epochs, and exposed ports across browser containers", async () => {
     const labels = new Map([
-      ["o-sbx-browser-old", "abc123\tepoch-v0\n"],
-      ["o-sbx-browser-missing", "<no value>\t<no value>\n"],
-      ["o-sbx-browser-exposed", "hash123\t2026-02-21-novnc-auth-default\n"],
+      ["aurotrone-sbx-browser-old", "abc123\tepoch-v0\n"],
+      ["aurotrone-sbx-browser-missing", "<no value>\t<no value>\n"],
+      ["aurotrone-sbx-browser-exposed", "hash123\t2026-02-21-novnc-auth-default\n"],
     ]);
     const findings = await collectSandboxBrowserHashLabelFindings({
       execDockerRawFn: async (args) => {
@@ -42,7 +42,7 @@ describe("security audit sandbox browser findings", () => {
     expect(findings).toContainEqual(finding("hash_label_missing"));
     expect(findings).toContainEqual(
       finding("hash_epoch_stale", "warn", {
-        detail: expect.stringContaining("o-sbx-browser-old"),
+        detail: expect.stringContaining("aurotrone-sbx-browser-old"),
       }),
     );
     expect(findings).toContainEqual(finding("non_loopback_publish", "critical"));
@@ -73,7 +73,7 @@ describe("security audit sandbox browser findings", () => {
         execDockerRawFn: async (args, opts) => {
           calls.push(`${args[0] ?? ""}:${args.at(-1) ?? ""}`);
           if (args[0] === "ps" && hangAt === "inspect") {
-            return dockerResult("o-sbx-browser-hung\no-sbx-browser-next\n");
+            return dockerResult("aurotrone-sbx-browser-hung\naurotrone-sbx-browser-next\n");
           }
           probeSignal = opts?.signal;
           markStarted();
@@ -91,7 +91,7 @@ describe("security audit sandbox browser findings", () => {
       expect(calls).toEqual(
         hangAt === "ps"
           ? ["ps:{{.Names}}"]
-          : ["ps:{{.Names}}", "inspect:o-sbx-browser-hung"],
+          : ["ps:{{.Names}}", "inspect:aurotrone-sbx-browser-hung"],
       );
     },
   );

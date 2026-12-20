@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, expect, it, vi } from "vitest";
 import { withConnectedDaemon } from "./extension-relay/relay-coexistence.test-support.js";
 import { runBrowserExtensionSetup } from "./extension-setup.js";

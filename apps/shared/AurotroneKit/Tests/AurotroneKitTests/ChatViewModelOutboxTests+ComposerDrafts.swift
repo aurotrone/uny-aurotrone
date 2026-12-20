@@ -1,20 +1,20 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Waits for the draft load and every draft write started so far.
 @MainActor
-func settleComposerDraft(_ vm: OChatViewModel) async {
+func settleComposerDraft(_ vm: AurotroneChatViewModel) async {
     await vm.composerDraftSync.load?.value
     await vm.composerDraftWrites?.value
 }
 
 @MainActor
 private func composerDraftModel(
-    _ outbox: OChatSQLiteTranscriptCache,
+    _ outbox: AurotroneChatSQLiteTranscriptCache,
     healthy: Bool = false,
     activeAgentID: String? = "main",
-    sessionRoutingContract: String? = "per-sender|main|main") async -> OChatViewModel
+    sessionRoutingContract: String? = "per-sender|main|main") async -> AurotroneChatViewModel
 {
     await makeOutboxViewModel(
         transport: OutboxTestTransport(healthy: healthy),
@@ -24,7 +24,7 @@ private func composerDraftModel(
 }
 
 @MainActor
-private func saveDraftThroughComposer(_ text: String, in store: OChatSQLiteTranscriptCache) async {
+private func saveDraftThroughComposer(_ text: String, in store: AurotroneChatSQLiteTranscriptCache) async {
     let writer = await composerDraftModel(store)
     await settleComposerDraft(writer)
     writer.input = text
@@ -33,7 +33,7 @@ private func saveDraftThroughComposer(_ text: String, in store: OChatSQLiteTrans
 }
 
 /// SQLite rejects inserts into `table` on the store's own connection until the trigger is dropped.
-private func setDraftWritesFail(_ fail: Bool, table: String, in databases: OClientDatabases) async throws {
+private func setDraftWritesFail(_ fail: Bool, table: String, in databases: AurotroneClientDatabases) async throws {
     try await databases.stateQueue.write { db in
         try db.execute(sql: fail
             ? """
@@ -44,7 +44,7 @@ private func setDraftWritesFail(_ fail: Bool, table: String, in databases: OClie
     }
 }
 
-private actor ReconnectingDraftTransport: OChatTransport {
+private actor ReconnectingDraftTransport: AurotroneChatTransport {
     let healthGate = OutboxTestGate()
     private(set) var sent: [String] = []
 
@@ -58,17 +58,17 @@ private actor ReconnectingDraftTransport: OChatTransport {
         message: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         self.sent.append(message)
-        return OChatSendResponse(runId: idempotencyKey, status: "ok")
+        return AurotroneChatSendResponse(runId: idempotencyKey, status: "ok")
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        OChatHistoryPayload(sessionKey: sessionKey, sessionId: "session", messages: [], thinkingLevel: "off")
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        AurotroneChatHistoryPayload(sessionKey: sessionKey, sessionId: "session", messages: [], thinkingLevel: "off")
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
@@ -81,13 +81,13 @@ extension ChatViewModelOutboxTests {
         let first = await composerDraftModel(store)
         await settleComposerDraft(first)
         first.input = "half-written thought"
-        first.attachments.append(OPendingAttachment(
+        first.attachments.append(AurotronePendingAttachment(
             url: nil, data: bytes, fileName: "photo.png", mimeType: "image/png", preview: nil))
         first.detachTransport()
         await settleComposerDraft(first)
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: databaseDirectory)
+        let reopened = try AurotroneClientDatabases(directoryURL: databaseDirectory)
         defer { try? reopened.close() }
         let second = await composerDraftModel(reopened.store(gatewayID: store.gatewayID))
         defer { second.detachTransport() }
@@ -153,7 +153,7 @@ extension ChatViewModelOutboxTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let key = "agent:main:main"
         let transport = ReconnectingDraftTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: key,
             transport: transport,
             activeAgentId: "main",
@@ -181,7 +181,7 @@ extension ChatViewModelOutboxTests {
         await settleComposerDraft(vm)
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let reopenedStore = reopened.store(gatewayID: store.gatewayID)
         #expect(await reopenedStore.loadComposerDraft(key: key) == edited)
@@ -230,7 +230,7 @@ extension ChatViewModelOutboxTests {
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         let vm = await composerDraftModel(store, activeAgentID: nil, sessionRoutingContract: nil)
         defer { vm.detachTransport() }
-        vm.agentCatalog = OChatAgentsListResponse(
+        vm.agentCatalog = AurotroneChatAgentsListResponse(
             defaultId: "main", agents: [], sessionRoutingContract: "per-sender|main|main")
         vm.syncComposerDraftKey()
         await settleComposerDraft(vm)
@@ -252,7 +252,7 @@ extension ChatViewModelOutboxTests {
         defer { try? FileManager.default.removeItem(at: databaseDirectory) }
         let first = await composerDraftModel(store)
         await settleComposerDraft(first)
-        first.attachments.append(OPendingAttachment(
+        first.attachments.append(AurotronePendingAttachment(
             url: nil, data: Data([7]), fileName: "photo.png", mimeType: "image/png", preview: nil))
         first.input = "typed just before the rebuild"
         first.detachTransport()
@@ -308,7 +308,7 @@ extension ChatViewModelOutboxTests {
         await settleComposerDraft(vm)
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let rebuilt = await composerDraftModel(reopened.store(gatewayID: store.gatewayID))
         defer { rebuilt.detachTransport() }
@@ -350,7 +350,7 @@ extension ChatViewModelOutboxTests {
         await settleComposerDraft(vm)
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let restored = await composerDraftModel(reopened.store(gatewayID: store.gatewayID))
         defer { restored.detachTransport() }
@@ -386,7 +386,7 @@ extension ChatViewModelOutboxTests {
         let (store, databases, directory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: directory) }
         let transport = ReconnectingDraftTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:main:main",
             transport: transport,
             activeAgentId: "main",
@@ -423,7 +423,7 @@ extension ChatViewModelOutboxTests {
         await settleComposerDraft(vm)
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let restored = await composerDraftModel(reopened.store(gatewayID: store.gatewayID))
         defer { restored.detachTransport() }
@@ -438,7 +438,7 @@ extension ChatViewModelOutboxTests {
         defer { vm.detachTransport() }
         await settleComposerDraft(vm)
         vm.input = "caption for main"
-        vm.attachments.append(OPendingAttachment(
+        vm.attachments.append(AurotronePendingAttachment(
             url: nil, data: Data([1, 2]), fileName: "main.png", mimeType: "image/png", preview: nil))
         await settleComposerDraft(vm)
 
@@ -565,7 +565,7 @@ extension ChatViewModelOutboxTests {
         defer { vm.detachTransport() }
         await settleComposerDraft(vm)
         try await setDraftWritesFail(true, table: "composer_draft_attachments", in: databases)
-        vm.attachments.append(OPendingAttachment(
+        vm.attachments.append(AurotronePendingAttachment(
             url: nil, data: Data([3]), fileName: "photo.png", mimeType: "image/png", preview: nil))
         await settleComposerDraft(vm)
         #expect(vm.errorText == "Couldn’t save photo.png with this draft. Send or remove it before switching chats.")

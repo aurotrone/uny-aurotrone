@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import type { PluginStateSyncKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { PluginStateSyncKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "./harness.js";
 import {

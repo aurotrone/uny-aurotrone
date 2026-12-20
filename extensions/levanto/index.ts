@@ -1,6 +1,6 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
 import type { SageImageProbe } from "./sage-validation.js";
 
 const loadRuntime = createLazyRuntimeModule(() => import("./decision-provider.runtime.js"));

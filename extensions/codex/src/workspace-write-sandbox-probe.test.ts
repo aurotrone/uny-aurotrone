@@ -1,24 +1,24 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/health";
-import { runUtf8CommandWithTimeout, type SpawnResult } from "o/plugin-sdk/process-runtime";
-import type { SessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/health";
+import { runUtf8CommandWithTimeout, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { resolveManagedCodexAppServerStartOptions } from "./app-server/managed-binary.js";
 import { probeCodexWorkspaceWriteSandbox } from "./workspace-write-sandbox-probe.js";
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runUtf8CommandWithTimeout: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/exec-approvals-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/exec-approvals-runtime")>()),
   loadExecApprovalsReadOnlyAsync: () => Promise.resolve({ version: 1 }),
 }));
-vi.mock("o/plugin-sdk/temp-path", () => ({ resolvePreferredOTmpDir: vi.fn() }));
+vi.mock("aurotrone/plugin-sdk/temp-path", () => ({ resolvePreferredAurotroneTmpDir: vi.fn() }));
 vi.mock("./app-server/managed-binary.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./app-server/managed-binary.js")>()),
   resolveManagedCodexAppServerStartOptions: vi.fn(),
@@ -38,7 +38,7 @@ const args = [
 ];
 const success: SpawnResult = commandResult();
 
-function config(appServer: Record<string, unknown> = {}, codex = true): OConfig {
+function config(appServer: Record<string, unknown> = {}, codex = true): AurotroneConfig {
   const model = codex ? "openai/gpt-5.6-sol" : "anthropic/claude-opus-4-7";
   return {
     agents: {
@@ -56,8 +56,8 @@ describe("Codex workspace-write sandbox probe", () => {
   let root: string;
   beforeEach(() => {
     vi.clearAllMocks();
-    root = tempDirs.make("o-codex-probe-test-");
-    vi.mocked(resolvePreferredOTmpDir).mockReturnValue(root);
+    root = tempDirs.make("aurotrone-codex-probe-test-");
+    vi.mocked(resolvePreferredAurotroneTmpDir).mockReturnValue(root);
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     resolveStart.mockImplementation(async (start) =>
       start.commandSource === "managed"
@@ -279,7 +279,7 @@ describe("Codex workspace-write sandbox probe", () => {
     ["non-linux", config()],
     ["no-runtime", config({}, false)],
     ["desktop", config()],
-  ] satisfies [string, OConfig][])("skips %s", async (kind, cfg) => {
+  ] satisfies [string, AurotroneConfig][])("skips %s", async (kind, cfg) => {
     if (kind === "non-linux") {
       vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
     } else if (kind === "desktop") {

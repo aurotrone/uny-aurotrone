@@ -20,7 +20,7 @@ import type { CliDeps } from "../cli/deps.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../config/config.js";
 import type * as deliveryTarget from "../cron/isolated-agent/delivery-target.js";
 import { CronService } from "../cron/service.js";
@@ -41,7 +41,7 @@ import {
   tryBeginGatewaySuspendAdmission,
 } from "../process/gateway-work-admission.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
-import * as stateWorkerStore from "../state/o-state-worker-store.js";
+import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -235,13 +235,13 @@ function buildGatewayCronService(
   });
 }
 
-function createCronConfig(name: string, overrides: OConfig = {}): OConfig {
+function createCronConfig(name: string, overrides: AurotroneConfig = {}): AurotroneConfig {
   const tmpDir = path.join(os.tmpdir(), `${name}-${Date.now()}`);
   return {
     session: { mainKey: "main" },
     cron: { store: path.join(tmpDir, "cron.json") },
     ...overrides,
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function createTriggerConfig(name: string) {
@@ -260,7 +260,7 @@ type CronServiceOverrides = Partial<
   Omit<Parameters<typeof buildGatewayCronService>[0], "cfg" | "deps">
 >;
 
-function createCronService(cfg: OConfig, overrides: CronServiceOverrides = {}) {
+function createCronService(cfg: AurotroneConfig, overrides: CronServiceOverrides = {}) {
   setRuntimeConfigSnapshot(cfg);
   return buildGatewayCronService({
     cfg,
@@ -271,7 +271,7 @@ function createCronService(cfg: OConfig, overrides: CronServiceOverrides = {}) {
   });
 }
 
-function loadCronService(cfg: OConfig, overrides: CronServiceOverrides = {}) {
+function loadCronService(cfg: AurotroneConfig, overrides: CronServiceOverrides = {}) {
   mocks.config.mockReturnValue(cfg);
   return createCronService(cfg, overrides);
 }
@@ -304,7 +304,7 @@ function getConcreteCron(service: CronServiceFixture): CronService {
 }
 
 async function withCronService(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   run: (state: CronServiceFixture) => void | Promise<void>,
   overrides: CronServiceOverrides = {},
 ) {
@@ -699,7 +699,7 @@ describe("buildGatewayCronService", () => {
           defaults: { systemAgent: { agentId: "main" } },
           entries: { main: {}, helper: {} },
         },
-      } satisfies OConfig);
+      } satisfies AurotroneConfig);
 
       vi.setSystemTime(new Date("2026-08-14T12:01:00.000Z"));
       clock.setTime(Date.now());
@@ -1075,10 +1075,10 @@ describe("buildGatewayCronService", () => {
         }
         if (command === "echo rearmed" && exitTiming === "before") {
           await payloadFinished.promise;
-          const execute = stateWorkerStore.executeOStateWorker;
+          const execute = stateWorkerStore.executeAurotroneStateWorker;
           let heldReceipt = false;
           const finalization = vi
-            .spyOn(stateWorkerStore, "executeOStateWorker")
+            .spyOn(stateWorkerStore, "executeAurotroneStateWorker")
             .mockImplementation(async (context, workerCommand) => {
               if (!heldReceipt && workerCommand.type === "cron.finalizeRuns") {
                 heldReceipt = true;
@@ -2164,7 +2164,7 @@ describe("buildGatewayCronService", () => {
   it.each<
     [
       string,
-      NonNullable<OConfig["cron"]>["webhookSsrfPolicy"],
+      NonNullable<AurotroneConfig["cron"]>["webhookSsrfPolicy"],
       0 | 1,
       "not-delivered" | "delivered",
     ]
@@ -2234,7 +2234,7 @@ describe("buildGatewayCronService", () => {
         ...(uncertain ? {} : { defaults: { workspace: path.join(tmpDir, "workspace") } }),
         entries: { main: {}, yinze: {}, other: {} },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     await withCronService(cfg, async (state) => {
       const removedNames = uncertain ? ["deleted"] : ["deleted-one", "deleted-two"];
       for (const name of [...removedNames, "kept"]) {
@@ -2266,11 +2266,11 @@ describe("buildGatewayCronService", () => {
     const startupCfg = {
       cron: { store: path.join(tmpDir, "cron.json") },
       agents: { entries: { yinze: {} } },
-    } as OConfig;
+    } as AurotroneConfig;
     const runtimeCfg = {
       ...startupCfg,
       agents: { entries: { other: {} } },
-    } as OConfig;
+    } as AurotroneConfig;
     await withCronService(startupCfg, async (state) => {
       await addAgentTurnJob(state, "follows-runtime-default", "keep", {
         schedule: { kind: "at", at: new Date(Date.now() + 3_600_000).toISOString() },
@@ -2303,11 +2303,11 @@ describe("buildGatewayCronService", () => {
         defaults: { workspace: path.join(tmpDir, "workspace") },
         entries: { main: {}, yinze: {} },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const deletedCfg = {
       ...cfg,
       agents: { ...cfg.agents, entries: { main: {} } },
-    } as OConfig;
+    } as AurotroneConfig;
     const state = loadCronService(cfg);
     const commitStartedGate = createEnteredGate();
     try {

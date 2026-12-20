@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../../runtime.js";
 
 export type ChannelPairingAdapter = {
@@ -9,7 +9,7 @@ export type ChannelPairingAdapter = {
     meta?: Record<string, string>;
   }) => string | null | undefined;
   notifyApproval?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     id: string;
     accountId?: string;
     meta?: Record<string, string>;

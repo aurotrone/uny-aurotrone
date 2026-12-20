@@ -4,7 +4,7 @@ import {
   writeRestartSentinel,
   type RestartSentinelPayload,
 } from "../infra/restart-sentinel.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   getLatestUpdateRestartSentinel,
   recordLatestUpdateRestartSentinel,
@@ -29,7 +29,7 @@ it("shares immutable reads while detaching recorded caller input", () => {
 });
 
 it("shares immutable pending and finalized snapshots during status refresh", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "restart-snapshot", layout: "state-only" },
     async (state) => {
       const env = { AUROTRONE_STATE_DIR: state.stateDir };

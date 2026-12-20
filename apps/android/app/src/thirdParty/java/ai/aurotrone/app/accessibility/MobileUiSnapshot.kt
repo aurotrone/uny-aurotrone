@@ -1,4 +1,4 @@
-package ai.o.app.accessibility
+package ai.aurotrone.app.accessibility
 
 import android.graphics.Rect
 

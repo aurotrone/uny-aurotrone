@@ -1,6 +1,6 @@
 import { normalizeRelayQuery } from "./relay-url.js";
 
-export const RELAY_AUTH_LABEL = "o.browser-relay.auth";
+export const RELAY_AUTH_LABEL = "aurotrone.browser-relay.auth";
 export const RELAY_AUTH_VERSION = 2;
 
 const RELAY_KEY_PATTERN = /^[0-9a-f]{64}$/;

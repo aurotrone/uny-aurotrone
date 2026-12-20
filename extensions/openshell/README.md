@@ -1,6 +1,6 @@
 # @aurotrone/openshell-sandbox
 
-Official NVIDIA OpenShell sandbox backend for O.
+Official NVIDIA OpenShell sandbox backend for Aurotrone.
 
 This plugin lets Aurotrone use OpenShell-managed local or remote sandboxes with
 SSH command execution. Choose `mirror` mode for a synchronized local workspace
@@ -47,7 +47,7 @@ path to avoid resolving it relative to an agent workspace.
 
 Use the OpenShell docs for credentials, workspace mirroring, runtime selection, and troubleshooting:
 
-- https://docs.o.ai/gateway/openshell
+- https://docs.aurotrone.ai/gateway/openshell
 
 ## Brokered worker inference
 
@@ -56,7 +56,7 @@ The optional `worker` configuration adds `aurotrone openshell worker create`,
 OpenShell sandbox after credential-provider readiness, then binds the existing
 paired-device worker-inference profile. Docker and Podman use the same OpenShell
 gateway contract; OCE and Kubernetes are not required. Sandbox-only behavior is
-unchanged. See https://docs.o.ai/gateway/openshell-workers for setup,
+unchanged. See https://docs.aurotrone.ai/gateway/openshell-workers for setup,
 credential custody, image requirements, and live-proof limitations.
 
 ## Package

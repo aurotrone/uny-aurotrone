@@ -3,15 +3,15 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   dispatchGatewayMethod,
   type GatewayMethodDispatchError,
-} from "o/plugin-sdk/gateway-method-runtime";
-import { sendJsonNoStore as sendJson } from "o/plugin-sdk/http-response-runtime";
-import { getPluginRuntimeGatewayRequestScope } from "o/plugin-sdk/plugin-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/gateway-method-runtime";
+import { sendJsonNoStore as sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
+import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   readJsonBodyWithLimit,
   sendHttpRequestRejection,
   WEBHOOK_BODY_READ_DEFAULTS,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 
 const ADMIN_HTTP_RPC_ALLOWED_METHOD_GROUPS = {
   gateway: [

@@ -43,7 +43,7 @@ function user(content: string, timestamp?: number, key?: string, target?: string
     ...(key === undefined
       ? {}
       : {
-          __o: { idempotencyKey: key, ...(target ? { steerTargetRunId: target } : {}) },
+          __aurotrone: { idempotencyKey: key, ...(target ? { steerTargetRunId: target } : {}) },
         }),
   };
 }
@@ -162,8 +162,8 @@ it("retains commentary boundaries with a paged input", () => {
 it("preserves reused commentary from another run before the user boundary loads", () => {
   const persisted = {
     ...assistant("Saved commentary", 1),
-    __o: { id: "saved", seq: 1, runId: "run-other" },
-    oStreamFallback: { itemId: "shared-item", source: "segment" },
+    __aurotrone: { id: "saved", seq: 1, runId: "run-other" },
+    aurotroneStreamFallback: { itemId: "shared-item", source: "segment" },
   };
   const segment = streamSegment("Current commentary", 2, {
     itemId: "shared-item",
@@ -188,7 +188,7 @@ it("does not replay a keyed preamble across a same-run steer boundary", () => {
     user("original ask", 1, "active-run:user"),
     {
       ...assistant("already visible", 2),
-      oStreamFallback: {
+      aurotroneStreamFallback: {
         itemId: "preamble-1",
         runId: "active-run",
         replacementText: "already visible",

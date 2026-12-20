@@ -1,16 +1,16 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const sourceAcquisitionFailures = resolveGlobalSingleton(
-  Symbol.for("o.pluginSourceAcquisitionFailures"),
+  Symbol.for("aurotrone.pluginSourceAcquisitionFailures"),
   () => new WeakSet<object>(),
 );
 const sourcePreparationOperations = resolveGlobalSingleton(
-  Symbol.for("o.pluginSourcePreparationOperations"),
+  Symbol.for("aurotrone.pluginSourcePreparationOperations"),
   () => new WeakSet<object>(),
 );
 
 const toolsRefusedBeforeEntry = resolveGlobalSingleton(
-  Symbol.for("o.pluginToolsRefusedBeforeEntry"),
+  Symbol.for("aurotrone.pluginToolsRefusedBeforeEntry"),
   () => new WeakMap<object, string>(),
 );
 
@@ -90,7 +90,7 @@ export class PluginInstanceUnavailableError extends Error {
 }
 
 export const PluginInventoryRetiredError = resolveGlobalSingleton(
-  Symbol.for("o.pluginInventoryRetiredError"),
+  Symbol.for("aurotrone.pluginInventoryRetiredError"),
   () =>
     class InventoryRetiredError extends Error {
       constructor() {
@@ -101,7 +101,7 @@ export const PluginInventoryRetiredError = resolveGlobalSingleton(
 );
 
 export const PluginSourceRecoveryUnavailableError = resolveGlobalSingleton(
-  Symbol.for("o.pluginSourceRecoveryUnavailableError"),
+  Symbol.for("aurotrone.pluginSourceRecoveryUnavailableError"),
   () =>
     class SourceRecoveryUnavailableError extends Error {
       constructor(cause: unknown) {
@@ -114,7 +114,7 @@ export const PluginSourceRecoveryUnavailableError = resolveGlobalSingleton(
 );
 
 export const PluginInstanceDrainTimeoutError = resolveGlobalSingleton(
-  Symbol.for("o.pluginInstanceDrainTimeoutError"),
+  Symbol.for("aurotrone.pluginInstanceDrainTimeoutError"),
   () =>
     class DrainTimeoutError extends Error {
       constructor(

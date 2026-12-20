@@ -8,7 +8,7 @@ import {
 } from "../../test/helpers/openai-responses-sse.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resetSubagentRegistryForTests } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import {
@@ -93,7 +93,7 @@ afterEach(() => resetSubagentRegistryForTests({ persist: false }));
 describe("visible sessions_spawn start failure through the Gateway", () => {
   it("returns the start error to a write-only operator and leaves no child", async () => {
     resetGatewayTestState();
-    const home = await setupGatewayTempHome({ prefix: "o-spawn-start-failure-" });
+    const home = await setupGatewayTempHome({ prefix: "aurotrone-spawn-start-failure-" });
     let provider: Awaited<ReturnType<typeof startSpawningProvider>> | undefined;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     await runQaGatewayFixture(
@@ -101,7 +101,7 @@ describe("visible sessions_spawn start failure through the Gateway", () => {
         provider = await startSpawningProvider();
         const token = randomUUID();
         setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             defaults: {
               workspace: home.workspaceDir,

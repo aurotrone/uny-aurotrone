@@ -20,9 +20,9 @@ import {
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.native.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as checkoutDiff from "../../sessions/session-diff.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { startExactAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
@@ -35,10 +35,10 @@ import {
 } from "./sessions-files.test-support.js";
 
 it("keeps real guest file requests in their session's private sandbox", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...rolePolicyConfig(),
         agents: {
           defaults: { sandbox: { workspaceRoot: state.path("sandboxes") } },
@@ -461,10 +461,10 @@ it("keeps real guest file requests in their session's private sandbox", async ()
 });
 
 it("lets opted-in sandbox-required members read only their invited owner's workspace", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...rolePolicyConfig(),
         agents: { entries: { main: { workspace: state.workspaceDir } } },
       };

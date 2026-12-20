@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { collectConfiguredSpeechProviderIds } from "./gateway-startup-speech-providers.js";
 
 it("bounds fleet roster traversal and observes later speech configuration changes", () => {
   const agentCount = 64;
-  const entries: NonNullable<NonNullable<OConfig["agents"]>["entries"]> = Object.fromEntries(
+  const entries: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]> = Object.fromEntries(
     Array.from({ length: agentCount }, (_, index) => [
       `agent-${index}`,
       { tts: { provider: "blocked", persona: "narrator" } },
@@ -13,7 +13,7 @@ it("bounds fleet roster traversal and observes later speech configuration change
   const lastAgent = `agent-${agentCount - 1}`;
   entries[lastAgent] = { tts: { provider: "agent-provider", persona: "narrator" } };
   let rosterTraversals = 0;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       entries: new Proxy(entries, {
         ownKeys(target) {

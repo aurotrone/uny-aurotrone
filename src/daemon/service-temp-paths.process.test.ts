@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 function createTempDir() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-daemon-temp-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-daemon-temp-")));
   tempDirs.add(root);
   return root;
 }

@@ -1,10 +1,10 @@
 import OpenAI from "openai";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import { streamSimple } from "o/plugin-sdk/llm";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { makeUserMessage } from "../test-support/message-fixtures.test-support.js";
 import plugin from "./index.js";

@@ -4,7 +4,7 @@ import {
   compileSqliteQueryBindings,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import {
   jsonValue,
   type CARD_CHILD_TABLES,

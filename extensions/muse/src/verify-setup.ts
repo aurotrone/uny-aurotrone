@@ -1,6 +1,6 @@
-import type { AgentHarness } from "o/plugin-sdk/agent-harness";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import type { AgentHarness } from "aurotrone/plugin-sdk/agent-harness";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { MusePool, type MuseRuntime } from "./runtime.js";
 
 type AgentHarnessSetupVerificationContext = Parameters<NonNullable<AgentHarness["verifySetup"]>>[0];

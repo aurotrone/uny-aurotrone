@@ -2,7 +2,7 @@ import { isRouteId, type RouteId } from "../app-routes.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
 import { isNativeWebChromeHost } from "./native-web-chrome.ts";
 
-const NATIVE_LAST_ROUTE_KEY = "o.native.lastRoute";
+const NATIVE_LAST_ROUTE_KEY = "aurotrone.native.lastRoute";
 
 type StoredNativeRoute = {
   routeId: RouteId;

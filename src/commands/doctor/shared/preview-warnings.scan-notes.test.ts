@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import { collectDoctorPreviewNotes } from "./preview-warnings.js";
 import * as staleOAuthProfileShadows from "./stale-oauth-profile-shadows.js";
 
@@ -87,7 +87,7 @@ it.each<[string, string[], string[], string[], string[]]>([
     const collect = vi
       .spyOn(staleOAuthProfileShadows, "collectStaleOAuthProfileShadowWarnings")
       .mockReturnValue(lines);
-    const cfg: OConfig = { plugins: { load: { paths: ["legacy-one", "legacy-two"] } } };
+    const cfg: AurotroneConfig = { plugins: { load: { paths: ["legacy-one", "legacy-two"] } } };
     const original = structuredClone(cfg);
     const result = await collectDoctorPreviewNotes({
       cfg,

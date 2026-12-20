@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { prepareWhatsAppInboundContext } from "./auto-reply/monitor/inbound-dispatch.js";
 import type { WebInboundMessage } from "./inbound/types.js";
@@ -116,10 +116,10 @@ describe("web monitor inbox", () => {
   it.each([false, true])(
     "uses current DM access when a queued row starts a turn (revoked=%s)",
     async (revoked) => {
-      const allowedConfig: OConfig = {
+      const allowedConfig: AurotroneConfig = {
         channels: { whatsapp: { dmPolicy: "allowlist", allowFrom: ["+999"] } },
       };
-      const revokedConfig: OConfig = {
+      const revokedConfig: AurotroneConfig = {
         channels: { whatsapp: { dmPolicy: "allowlist", allowFrom: ["+111"] } },
       };
       let currentConfig = allowedConfig;

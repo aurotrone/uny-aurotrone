@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 
 export const zoomMeetingStatusPrelude: Parameters<
   typeof MeetingPlatformAdapter.createPageScripts
@@ -107,7 +107,7 @@ ${sources.preservedIdentity}
   }
   if (canMutateSession && !inCall && !identityAwaitingRerender) retireOwnedAudioBridges();
   if (canMutateSession && (identityVerifiedBeforeCall || identityPreservedInCall)) {
-    window.__oZoomMeeting = {
+    window.__aurotroneZoomMeeting = {
       ...(priorMeeting?.identity === expectedIdentity && !meetingOwnerConflict ? priorMeeting : {}),
       identity: expectedIdentity,
       sessionId: sessionId || priorMeeting?.sessionId,
@@ -126,7 +126,7 @@ ${sources.preservedIdentity}
       (priorMeeting.awaitingAdmission !== true && markerAgeMs >= identityRetentionMs)
     )
   ) {
-    delete window.__oZoomMeeting;
+    delete window.__aurotroneZoomMeeting;
   }
   const microphone = first(selectors.microphone) || findTextButton(/mute|unmute|microphone/i);
   let microphoneState = identityVerified ? (toggleState(microphone, "microphone") || (devicesDisabled ? "off" : undefined)) : undefined;
@@ -182,7 +182,7 @@ ${sources.preservedIdentity}
     controlManualAction = manualActionFor("zoom-camera-required", inCall ? "Turn the Zoom camera off and verify the in-call camera control shows it is off." : "Turn the Zoom camera off and verify the camera control shows it is off, then retry joining.");
   }
 ${sources.virtualAudioInput({
-  beforeEnumerationSource: `    const preparedInput = window.__oZoomMeeting;
+  beforeEnumerationSource: `    const preparedInput = window.__aurotroneZoomMeeting;
     if (preparedInput?.identity === expectedIdentity && (!sessionId || preparedInput?.sessionId === sessionId)) {
       delete preparedInput.audioInputDeviceId;
     }

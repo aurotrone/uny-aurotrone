@@ -6,7 +6,7 @@ import { normalizeModelCatalogProviderRows } from "../../packages/model-catalog-
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import { loadPluginManifest } from "../plugins/manifest.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as harness from "./decision-inference.test-support.js";
 import { modelCatalogRowToEntry } from "./model-catalog-entry.js";
 import { buildAllowedModelSet } from "./model-selection-shared.js";
@@ -22,7 +22,7 @@ function readOpenRouterManifest() {
   return structuredClone(result.manifest);
 }
 
-const traceKey = Symbol.for("o.test.openrouter-decision-path");
+const traceKey = Symbol.for("aurotrone.test.openrouter-decision-path");
 const modelId = "typesafe/jev-1.13";
 const modelRef = `openrouter/${modelId}`;
 const resolvedModel = "typesafe/jev-1.13-20260917";
@@ -37,7 +37,7 @@ it.each([
 ] as const)(
   "runs the actual OpenRouter plugin through prepared auth and native HTTP ($route, $auth)",
   async ({ route, auth }) => {
-    const state = await createOTestState({ applyEnv: false });
+    const state = await createAurotroneTestState({ applyEnv: false });
     onTestFinished(async () => {
       await resetPreparedModelRuntimeSnapshotsForTest();
       await state.cleanup();
@@ -104,7 +104,7 @@ it.each([
             model.baseUrl = baseUrl;
           }
           fs.writeFileSync(
-            path.join(fixtureRoot, "o.plugin.json"),
+            path.join(fixtureRoot, "aurotrone.plugin.json"),
             JSON.stringify(declared),
           );
           pluginRoot = fixtureRoot;

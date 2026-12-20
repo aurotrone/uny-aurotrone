@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
-import type { OPluginDefinition } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotronePluginDefinition } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import {
@@ -15,7 +15,7 @@ import {
   loadBundledPluginFacade,
   resolveBundledPluginPublicModulePath,
 } from "../../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   createAutoCompactionSettings,
   testModel,
@@ -42,7 +42,7 @@ describe("embedded native provider authority", () => {
     async ({ key, rotate }) => {
       const artifact = { pluginId: "amazon-bedrock", artifactBasename: "index.ts" };
       const { default: plugin } = await loadBundledPluginFacade<{
-        default: OPluginDefinition;
+        default: AurotronePluginDefinition;
       }>(artifact);
       if (!plugin.register) {
         throw new Error("expected Bedrock provider registration");
@@ -76,13 +76,13 @@ describe("embedded native provider authority", () => {
           yield { messageStop: { stopReason: "end_turn" } };
         })(),
       });
-      await withOTestState({ label: "cron-root-native-fence" }, async (testState) => {
+      await withAurotroneTestState({ label: "cron-root-native-fence" }, async (testState) => {
         const fixture = await createFixture({ exerciseTerminalMerges: false });
         const target = {
           agentId: "main",
           sessionKey: key,
           sessionId: "native-run-1",
-          storePath: path.join(testState.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(testState.agentDir(), "aurotrone-agent.sqlite"),
         };
         const original = {
           sessionId: target.sessionId,

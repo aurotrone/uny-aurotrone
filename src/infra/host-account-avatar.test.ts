@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readImageMetadataFromHeader } from "../media/image-header-metadata.js";
 

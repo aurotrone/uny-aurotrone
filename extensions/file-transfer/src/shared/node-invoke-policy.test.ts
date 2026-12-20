@@ -2,13 +2,13 @@ import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractArchive } from "o/plugin-sdk/archive";
-import type { OPluginNodeInvokePolicyContext } from "o/plugin-sdk/plugin-entry";
+import { extractArchive } from "aurotrone/plugin-sdk/archive";
+import type { AurotronePluginNodeInvokePolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleDirFetch } from "../node-host/dir-fetch.js";
 import { appendFileTransferAudit } from "./audit.js";
@@ -300,7 +300,7 @@ describe("file-transfer node invoke policy", () => {
   ])("fails closed for decision %s", async (decision, code, reason) => {
     const approvals = {
       request: vi.fn(async () => ({ id: "approval-1", decision })),
-    } as unknown as NonNullable<OPluginNodeInvokePolicyContext["approvals"]>;
+    } as unknown as NonNullable<AurotronePluginNodeInvokePolicyContext["approvals"]>;
     const { ctx, invokeNode } = createCtx({
       params: { path: "/tmp/new.txt" },
       pluginConfig: nodeConfig({ ask: "on-miss", allowReadPaths: ["/allowed/**"] }),
@@ -326,7 +326,7 @@ describe("file-transfer node invoke policy", () => {
   ])("prompt title %s", async (_case, requested, shown) => {
     const approvals = {
       request: vi.fn(async () => ({ id: "approval-1", decision: "deny" })),
-    } as unknown as NonNullable<OPluginNodeInvokePolicyContext["approvals"]>;
+    } as unknown as NonNullable<AurotronePluginNodeInvokePolicyContext["approvals"]>;
     const { ctx } = createCtx({
       params: { path: requested },
       pluginConfig: nodeConfig({ ask: "on-miss", allowReadPaths: ["/allowed/**"] }),

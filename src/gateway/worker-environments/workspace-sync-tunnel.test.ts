@@ -40,10 +40,10 @@ import {
 
 const tempDirs = createTempDirTracker();
 const RECEIVER_CLEANUP_MS = 10_000;
-const attachmentDirectory = "o-inbound-12345678-1234-4234-8234-123456789abc";
+const attachmentDirectory = "aurotrone-inbound-12345678-1234-4234-8234-123456789abc";
 const userDirectories = [
-  "o-inbound-project",
-  "o-inbound-12345678-1234-4234-8234-123456789ab-",
+  "aurotrone-inbound-project",
+  "aurotrone-inbound-12345678-1234-4234-8234-123456789ab-",
 ];
 type TunnelHandle = Awaited<ReturnType<typeof startConnectedTunnel>>["handle"];
 type SyncRequest = Parameters<TunnelHandle["syncWorkspace"]>[0];
@@ -167,7 +167,7 @@ describe("worker tunnel manager", () => {
     });
 
     await expect(
-      sync(handle, tempDirs.make("o-worker-sync-failure-"), "two", 2),
+      sync(handle, tempDirs.make("aurotrone-worker-sync-failure-"), "two", 2),
     ).rejects.toThrow("Worker workspace sync failed: transfer denied");
     expect(hasCommand(fake, "worker workspace symlink escapes")).toBe(false);
     const rsyncCalls = fake.runs.filter((entry) => entry.argv[0] === "rsync");
@@ -177,7 +177,7 @@ describe("worker tunnel manager", () => {
   });
 
   it("rejects an unrelated setup path before transfer", async () => {
-    const unrelated = await fs.realpath(tempDirs.make("o-worker-unrelated-"));
+    const unrelated = await fs.realpath(tempDirs.make("aurotrone-worker-unrelated-"));
     const attackerWorkspace = workspaceSetup(
       unrelated,
       "worker:malformed-setup",
@@ -187,13 +187,13 @@ describe("worker tunnel manager", () => {
     await fs.mkdir(attackerWorkspace, { recursive: true });
     const sentinel = path.join(attackerWorkspace, "sentinel.txt");
     await fs.writeFile(sentinel, "keep\n");
-    const localPath = tempDirs.make("o-worker-malformed-setup-");
+    const localPath = tempDirs.make("aurotrone-worker-malformed-setup-");
     await fs.writeFile(path.join(localPath, "local.txt"), "local\n");
     const fake = fakeRunner((_argv, options) =>
       isSetup(options.input)
         ? success(
             `${JSON.stringify({
-              tag: "o-workspace-setup-v1",
+              tag: "aurotrone-workspace-setup-v1",
               canonicalHome: "/home/worker",
               canonicalWorkspace: attackerWorkspace,
             })}\n`,
@@ -513,7 +513,7 @@ describe("worker tunnel manager", () => {
   ])(
     "does not downgrade an operational $probe probe failure to plain sync",
     async ({ failedArg, message }) => {
-      const localPath = tempDirs.make("o-worker-probe-");
+      const localPath = tempDirs.make("aurotrone-worker-probe-");
       await fs.mkdir(path.join(localPath, ".git"));
       const fake = plainRunner("worker:probe-failure", "probe", 1, (argv) => {
         if (argv.includes(failedArg)) {
@@ -537,7 +537,7 @@ describe("worker tunnel manager", () => {
   );
 
   it("mirrors plain workspaces and rejects escaping symlinks in a git overlay", async () => {
-    const root = tempDirs.make("o-worker-sync-modes-");
+    const root = tempDirs.make("aurotrone-worker-sync-modes-");
     const plainPath = path.join(root, "plain");
     const gitPath = path.join(root, "git");
     const remoteHome = path.join(root, "remote-home");
@@ -581,7 +581,7 @@ describe("worker tunnel manager", () => {
 });
 
 it("reclaims an empty worker commit even when the file manifest is unchanged", async () => {
-  const { localPath, remoteHome } = await localWorkspace("o-worker-empty-commit-");
+  const { localPath, remoteHome } = await localWorkspace("aurotrone-worker-empty-commit-");
   await writeFiles(localPath, { "tracked.txt": "base\n" });
   await initializeGit(localPath, ".");
   const baseCommit = await git(localPath, "rev-parse", "HEAD");
@@ -614,10 +614,10 @@ it("reclaims an empty worker commit even when the file manifest is unchanged", a
 });
 
 it("materializes a large dirty git workspace as a credential-free commit-capable clone", async () => {
-  const { localPath, remoteHome } = await localWorkspace("o-worker-git-sync-");
+  const { localPath, remoteHome } = await localWorkspace("aurotrone-worker-git-sync-");
   await fs.mkdir(path.join(localPath, "generated"));
   await writeFiles(localPath, {
-    ".gitignore": "cache/**\nprivate/**\nmedia/inbound/o-staged-*/\n",
+    ".gitignore": "cache/**\nprivate/**\nmedia/inbound/aurotrone-staged-*/\n",
     ".worktreeinclude": "cache/*.txt\n",
     "gone.txt": "delete me\n",
     "rename-old.txt": "rename me\n",

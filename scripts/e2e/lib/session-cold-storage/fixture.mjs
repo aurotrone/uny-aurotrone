@@ -119,7 +119,7 @@ export async function gatewayCall(context, method, params, { timeoutMs = 30_000 
 }
 
 export function databasePath(stateDir) {
-  return path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  return path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
 }
 
 function readDatabase(stateDir, read) {

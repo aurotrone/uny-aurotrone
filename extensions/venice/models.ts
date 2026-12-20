@@ -1,14 +1,14 @@
-import { floorPositiveFiniteNumber } from "o/plugin-sdk/number-runtime";
+import { floorPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
 import {
   buildManifestModelProviderConfig,
   readManifestProviderDefaultModelRef,
-} from "o/plugin-sdk/provider-catalog-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { parseVeniceModelPricing } from "./pricing-api.js";
 
 const VENICE_MANIFEST_CATALOG = manifest.modelCatalog.providers.venice;

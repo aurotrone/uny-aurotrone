@@ -29,10 +29,10 @@ it("loads a missing hook from the selected plugin owner rather than its provider
   loadPolicy.mockReturnValue(policy);
   expect(
     resolveProviderModelProfilePolicy({
-      provider: "o_token_sharing",
+      provider: "aurotrone_token_sharing",
       runtimeHandle: {
-        provider: "o_token_sharing",
-        plugin: { id: "o_token_sharing", pluginId: "openai", label: "OpenAI", auth: [] },
+        provider: "aurotrone_token_sharing",
+        plugin: { id: "aurotrone_token_sharing", pluginId: "openai", label: "OpenAI", auth: [] },
       },
     }),
   ).toBe(policy);

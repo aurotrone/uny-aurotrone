@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { mattermostPlugin } from "./channel.js";
 import { resolveMattermostPresentation } from "./normalize.js";
 
-function hintsFor(cfg: OConfig, accountId?: string) {
+function hintsFor(cfg: AurotroneConfig, accountId?: string) {
   return mattermostPlugin.agentPrompt!.messageToolHints!({ cfg, accountId });
 }
 
 describe("mattermostAgentPrompt message tool hints", () => {
   it("teaches a button shape that Mattermost renders as a control", () => {
-    const cfg = { channels: { mattermost: { capabilities: ["inlineButtons"] } } } as OConfig;
+    const cfg = { channels: { mattermost: { capabilities: ["inlineButtons"] } } } as AurotroneConfig;
     const [hint] = hintsFor(cfg);
 
     const presentation = /presentation=(\{.*\})`/.exec(hint ?? "")?.[1];
@@ -23,7 +23,7 @@ describe("mattermostAgentPrompt message tool hints", () => {
   });
 
   it("omits button instructions when buttons are off", () => {
-    expect(hintsFor({ channels: { mattermost: {} } } as OConfig)).toEqual([]);
+    expect(hintsFor({ channels: { mattermost: {} } } as AurotroneConfig)).toEqual([]);
   });
 
   it("lets an account turn buttons on", () => {
@@ -31,7 +31,7 @@ describe("mattermostAgentPrompt message tool hints", () => {
       channels: {
         mattermost: { accounts: { work: { capabilities: ["inlineButtons"] } } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(hintsFor(cfg, "work")[0]).toContain("`send`");
     expect(hintsFor(cfg, "other")).toEqual([]);

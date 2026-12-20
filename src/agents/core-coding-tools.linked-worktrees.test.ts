@@ -20,7 +20,7 @@ const repository = (parent: string, name: string) =>
   initializeGitFixture(parent, name, "seed.txt", "fixture\n");
 
 it("contains participant file tools to the invited worktree and read-only session attachments", async () => {
-  const fixture = await fs.realpath(tempDirs.make("o-participant-worktrees-"));
+  const fixture = await fs.realpath(tempDirs.make("aurotrone-participant-worktrees-"));
   const repo = await repository(fixture, "repo");
   const invited = path.join(fixture, "invited");
   const unrelated = path.join(fixture, "unrelated");
@@ -167,7 +167,7 @@ function fileTools(
 }
 
 it("writes and patches workspace files without inspecting Git metadata on the host", async () => {
-  const fixture = await fs.realpath(tempDirs.make("o-workspace-file-effects-"));
+  const fixture = await fs.realpath(tempDirs.make("aurotrone-workspace-file-effects-"));
   const root = await repository(fixture, "repo");
   const target = path.join(root, "seed.txt");
   const execute = fileTools(root);
@@ -182,7 +182,7 @@ it("writes and patches workspace files without inspecting Git metadata on the ho
 });
 
 it("explains how to bind file tools before accessing another repository's linked worktree", async () => {
-  const fixture = await fs.realpath(tempDirs.make("o-worker-worktree-"));
+  const fixture = await fs.realpath(tempDirs.make("aurotrone-worker-worktree-"));
   const workspace = await repository(fixture, "coordinator");
   const repo = await repository(fixture, "repo");
   const linked = path.join(fixture, "repo-wt", "worker");
@@ -223,7 +223,7 @@ it("explains how to bind file tools before accessing another repository's linked
 });
 
 it("edits a registered checkout by its canonical path through a workspace alias", async () => {
-  const fixture = tempDirs.make("o-worktree-alias-");
+  const fixture = tempDirs.make("aurotrone-worktree-alias-");
   const repo = await repository(fixture, "repo");
   const checkout = path.join(fixture, "checkout");
   const alias = path.join(fixture, "workspace");
@@ -242,7 +242,7 @@ it("edits a registered checkout by its canonical path through a workspace alias"
 });
 
 it("uses newly registered linked worktrees for host file tools and observes unregistration", async () => {
-  const fixture = await fs.realpath(tempDirs.make("o-linked-worktrees-"));
+  const fixture = await fs.realpath(tempDirs.make("aurotrone-linked-worktrees-"));
   const root = await repository(fixture, "repo");
   const attachmentReadRoot = path.join(fixture, "attachments");
   using exists = vi.spyOn(syncFs, "existsSync");
@@ -335,7 +335,7 @@ async function expectMutationsDenied(
 it.each(["directory", "broken symlink", "looping symlink"])(
   "allows README edits under a stale Git pointer when objects is a %s",
   async (layout) => {
-    const root = tempDirs.make("o-workspace-stale-marker-");
+    const root = tempDirs.make("aurotrone-workspace-stale-marker-");
     const project = path.join(root, "project");
     const objects = path.join(project, "objects");
     await fs.mkdir(project);
@@ -360,7 +360,7 @@ it.each(["directory", "broken symlink", "looping symlink"])(
 );
 
 it("edits the README but protects Git files when a stale commondir names the workspace", async () => {
-  const root = tempDirs.make("o-workspace-stale-common-");
+  const root = tempDirs.make("aurotrone-workspace-stale-common-");
   const admin = path.join(root, "admin", "old");
   const marker = path.join(root, ".git");
   await fs.mkdir(admin, { recursive: true });
@@ -378,7 +378,7 @@ it("edits the README but protects Git files when a stale commondir names the wor
 });
 
 async function createEnclosingWorkspace() {
-  const parent = await fs.realpath(tempDirs.make("o-enclosing-worktree-"));
+  const parent = await fs.realpath(tempDirs.make("aurotrone-enclosing-worktree-"));
   const root = path.join(parent, "workspace");
   const storage = path.join(root, "repo.git");
   const checkout = path.join(storage, "checkout");
@@ -437,7 +437,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 async function createNestedCheckout(layout: string) {
-  const parent = await fs.realpath(tempDirs.make("o-workspace-enclosing-storage-"));
+  const parent = await fs.realpath(tempDirs.make("aurotrone-workspace-enclosing-storage-"));
   const fixture = path.join(parent, "workspace");
   await fs.mkdir(fixture);
   const storage = path.join(fixture, "repo.git");
@@ -561,7 +561,7 @@ it.each([
 it.each(["separate directory", "directory symlink", "gitfile symlink"])(
   "keeps Git metadata read-only through a %s while ordinary workspace names stay writable",
   async (layout) => {
-    const root = tempDirs.make("o-workspace-metadata-");
+    const root = tempDirs.make("aurotrone-workspace-metadata-");
     const metadata = path.join(root, "storage");
     const execute = fileTools(root);
     if (layout === "separate directory") {
@@ -598,7 +598,7 @@ it.each(["separate directory", "directory symlink", "gitfile symlink"])(
 );
 
 it("refuses forged registrations, foreign worktrees, Git metadata, and linked-worktree escapes", async () => {
-  const fixture = await fs.realpath(tempDirs.make("o-linked-worktree-denials-"));
+  const fixture = await fs.realpath(tempDirs.make("aurotrone-linked-worktree-denials-"));
   const root = await repository(fixture, "repo");
   const linked = path.join(fixture, "linked");
   await git(root, "worktree", "add", "--quiet", "--detach", linked);

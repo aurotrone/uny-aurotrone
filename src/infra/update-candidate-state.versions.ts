@@ -2,7 +2,7 @@ import path from "node:path";
 import { z } from "zod";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
 import { DAEMON_RUNTIME_PIN_SCHEMA_VERSION } from "../daemon/runtime-pin-store.js";
-import type { OSchemaVersions } from "../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import { CLIENT_CREDENTIAL_SCHEMA_VERSION } from "./client-credential-schema.js";
 import { resolveUserPath } from "./home-dir.js";
@@ -20,7 +20,7 @@ export const UpdateStateSchemaVersionsSchema = z.array(
 export type UpdateStateSchemaVersion = z.infer<typeof UpdateStateSchemaVersionsSchema>[number];
 export function resolveAgentDirOverrideDatabasePaths(env: NodeJS.ProcessEnv | undefined): string[] {
   return [env?.AUROTRONE_AGENT_DIR, env?.PI_CODING_AGENT_DIR].flatMap((directory) =>
-    directory?.trim() ? [path.join(resolveUserPath(directory, env), "o-agent.sqlite")] : [],
+    directory?.trim() ? [path.join(resolveUserPath(directory, env), "aurotrone-agent.sqlite")] : [],
   );
 }
 
@@ -65,7 +65,7 @@ export function resolveUpdateStateContentVersion(entry: UpdateStateSchemaVersion
 
 export function resolveUpdateStateTargetVersion(
   databasePath: string,
-  params: { sharedPath: string; candidateSchemaVersions?: OSchemaVersions },
+  params: { sharedPath: string; candidateSchemaVersions?: AurotroneSchemaVersions },
 ): number | undefined {
   const env = { AUROTRONE_STATE_DIR: path.dirname(path.dirname(params.sharedPath)) };
   if (databasePath === resolveClientCredentialStorePath(env)) {
@@ -80,7 +80,7 @@ export function resolveUpdateStateTargetVersion(
 export function updateStateSchemaVersionsMatch(
   before: readonly UpdateStateSchemaVersion[],
   after: readonly UpdateStateSchemaVersion[],
-  params: { sharedPath: string; candidateSchemaVersions?: OSchemaVersions },
+  params: { sharedPath: string; candidateSchemaVersions?: AurotroneSchemaVersions },
 ): boolean {
   const clientPath = resolveClientCredentialStorePath({
     AUROTRONE_STATE_DIR: path.dirname(path.dirname(params.sharedPath)),
@@ -137,7 +137,7 @@ export function listIncompleteUpdateMigrations(
   params: {
     sharedPath: string;
     agentPaths: ReadonlySet<string>;
-    candidateSchemaVersions: OSchemaVersions;
+    candidateSchemaVersions: AurotroneSchemaVersions;
   },
 ): Array<{ path: string; expected: number; found: number | null }> {
   const { sharedPath, agentPaths, candidateSchemaVersions } = params;

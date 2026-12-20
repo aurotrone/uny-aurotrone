@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUTPUT_DIR="$ROOT_DIR/apps/macos/Sources/O/Resources/AppIcons"
+OUTPUT_DIR="$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/AppIcons"
 MODE="${1:---write}"
 if [[ "$MODE" != "--write" && "$MODE" != "--check" ]]; then
   echo "Usage: /bin/bash scripts/generate-mac-app-icons.sh [--write|--check]" >&2
@@ -64,7 +64,7 @@ for style in paper-light paper-dark heritage-light heritage-dark auromark-light 
 done
 
 if [[ "$MODE" == "--check" ]]; then
-  cmp "$OUTPUT_DIR/paper-light.icns" "$OUTPUT_DIR/../O.icns"
+  cmp "$OUTPUT_DIR/paper-light.icns" "$OUTPUT_DIR/../Aurotrone.icns"
 else
-  cp "$OUTPUT_DIR/paper-light.icns" "$OUTPUT_DIR/../O.icns"
+  cp "$OUTPUT_DIR/paper-light.icns" "$OUTPUT_DIR/../Aurotrone.icns"
 fi

@@ -17,7 +17,7 @@ function testDocumentWithOutlet(animate = vi.fn()) {
     ],
   });
   void router.navigate("chat", undefined);
-  const outlet = Object.assign(document.createElement("o-router-outlet"), {
+  const outlet = Object.assign(document.createElement("aurotrone-router-outlet"), {
     presentationSettled: true,
     settlePresentation: async () => true,
   }) satisfies ControlUiReadinessOutlet;

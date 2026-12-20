@@ -1,5 +1,5 @@
 import { copyConfigResolutionFactsExcept } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export const GATEWAY_AUTH_SURFACE_PATHS = [
   "gateway.auth.token",
@@ -21,7 +21,7 @@ export function isSupportedGatewaySecretInputPath(
 }
 
 export function readGatewaySecretInputValue(
-  config: OConfig,
+  config: AurotroneConfig,
   path: SupportedGatewaySecretInputPath,
 ): unknown {
   if (path === "gateway.auth.token") {
@@ -37,7 +37,7 @@ export function readGatewaySecretInputValue(
 }
 
 export function assignResolvedGatewaySecretInput(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   path: SupportedGatewaySecretInputPath;
   value: string | undefined;
 }): void {

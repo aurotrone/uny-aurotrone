@@ -1,8 +1,8 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.ui.SessionFilter
-import ai.o.app.ui.resolveSessionBrowserEntries
-import ai.o.app.ui.sidebarSessionPresentation
+import ai.aurotrone.app.ui.SessionFilter
+import ai.aurotrone.app.ui.resolveSessionBrowserEntries
+import ai.aurotrone.app.ui.sidebarSessionPresentation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

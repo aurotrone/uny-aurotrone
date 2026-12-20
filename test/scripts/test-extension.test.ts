@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { bundledPluginRoot } from "o/plugin-sdk/test-fixtures";
+import { bundledPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { parseCLI } from "vitest/node";
 import {
@@ -27,7 +27,7 @@ import {
   resolveExtensionTestPlan,
 } from "../../scripts/lib/extension-test-plan.mts";
 import { relativizeExtensionVitestArgs } from "../../scripts/lib/extension-vitest-paths.mts";
-import bunPin from "../../scripts/lib/o-bun.json" with { type: "json" };
+import bunPin from "../../scripts/lib/aurotrone-bun.json" with { type: "json" };
 import type { VitestBatchRunParams } from "../../scripts/lib/vitest-batch-runner.mts";
 import {
   prepareVitestRuntime,
@@ -209,7 +209,7 @@ it("splits the IRC batch between persistence and channel owners without double c
 });
 
 posixIt("preserves newline and leading-space tokens in the tracked Git inventory", () => {
-  const root = tempDirs.make("o-extension-git-paths-");
+  const root = tempDirs.make("aurotrone-extension-git-paths-");
   const trackedPaths = [" extensions/example.test.ts", "extensions/example\npath.test.ts"];
   expect(spawnSync("git", ["init", "-q", "--initial-branch=main"], { cwd: root }).status).toBe(0);
   for (const trackedPath of trackedPaths) {
@@ -262,7 +262,7 @@ it("maps only exact tracked extension paths without reading extension directorie
 
 it("can fail safe to all extensions when the base revision is unavailable", () => {
   const extensionIds = listChangedExtensionIds({
-    base: "refs/heads/o-test-missing-base",
+    base: "refs/heads/aurotrone-test-missing-base",
     unavailableBaseBehavior: "all",
   });
 
@@ -350,14 +350,14 @@ it.each([0, 7])("runs bounded parallel groups and stops admission after exit %s"
 });
 
 posixIt("shares workers and reports both native batch outcomes", () => {
-  const root = realpathSync(tempDirs.make("o-batch-evidence-"));
+  const root = realpathSync(tempDirs.make("aurotrone-batch-evidence-"));
   const files = scriptFiles(root);
   files.linkModules();
   mkdirSync(path.join(root, "test"));
   const config = path.join(root, "vitest.config.mjs");
   writeFileSync(
     config,
-    `console.log("worker generation:", process[Symbol.for("o.vitest.compiled-subprocess-descriptor")].directory);
+    `console.log("worker generation:", process[Symbol.for("aurotrone.vitest.compiled-subprocess-descriptor")].directory);
 export default {root:${JSON.stringify(root)},test:{include:["test/*.test.mjs"],pool:"forks",maxWorkers:1,fileParallelism:false,fsModuleCache:false}};`,
   );
   for (const [name, body] of [
@@ -459,7 +459,7 @@ it.each([
 ])(
   "runs installed Vitest without pnpm (pool: $pool, Maglev: $enableMaglev, owner-authorized real home: $realHomeReplay)",
   ({ enableMaglev, realHomeReplay, pool }) => {
-    const root = realpathSync(tempDirs.make("o-test-extension-native-"));
+    const root = realpathSync(tempDirs.make("aurotrone-test-extension-native-"));
     const files = scriptFiles(root);
     const home = path.join(root, "home");
     const bin = path.join(root, "bin");
@@ -593,7 +593,7 @@ posixIt(
   "preserves wrapper termination when native Vitest exits cleanly after SIGTERM",
   ({ signal }) =>
     fixture.run(async () => {
-      const root = tempDirs.make("o-test-extension-signal-");
+      const root = tempDirs.make("aurotrone-test-extension-signal-");
       const config = path.join(root, "vitest.config.mjs");
       const entry = path.join(root, "batch.mts");
       const childPidPath = path.join(root, "child.pid");
@@ -868,7 +868,7 @@ it("keeps Matrix extension batch glob exclusions in one process", async () => {
 
 it("prepares the selected Telegram leaves before the aggregate", async () => {
   const include = "extensions/telegram/src/sticker-cache.selection.test.ts";
-  const includeFile = path.join(tempDirs.make("o-extension-selection-"), "include.json");
+  const includeFile = path.join(tempDirs.make("aurotrone-extension-selection-"), "include.json");
   writeFileSync(includeFile, JSON.stringify([include]));
   vi.mocked(prepareVitestRuntime).mockClear();
   const env = { AUROTRONE_VITEST_INCLUDE_FILE: includeFile };

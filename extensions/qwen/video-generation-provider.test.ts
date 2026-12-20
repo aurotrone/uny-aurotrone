@@ -1,13 +1,13 @@
-import { clearRuntimeAuthProfileStoreSnapshots } from "o/plugin-sdk/agent-runtime";
+import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import {
   expectDashscopeVideoTaskPoll,
   expectSuccessfulDashscopeVideoResult,
   mockSuccessfulDashscopeVideoTask,
-} from "o/plugin-sdk/provider-test-contracts";
+} from "aurotrone/plugin-sdk/provider-test-contracts";
 import { afterEach, assert, beforeAll, expect, it, vi } from "vitest";
 
 const { postJsonRequestMock, fetchWithTimeoutMock } = getProviderHttpMocks();

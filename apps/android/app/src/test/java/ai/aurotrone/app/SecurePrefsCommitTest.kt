@@ -1,10 +1,10 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.DeviceAuthStore
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayExternalAuthorizationException
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.GatewayProxySaveResult
+import ai.aurotrone.app.gateway.DeviceAuthStore
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayExternalAuthorizationException
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.GatewayProxySaveResult
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.runBlocking

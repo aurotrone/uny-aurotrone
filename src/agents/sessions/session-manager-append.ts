@@ -25,7 +25,7 @@ import type { Message } from "../../llm/types.js";
 import { readOwnNestedToolActivity } from "../../sessions/nested-tool-activity.js";
 import { readUserTurnMentionInvitation } from "../../sessions/user-turn-transcript-admission.js";
 import type { PreparedModelPromptProjection } from "../../sessions/user-turn-transcript.types.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import { recordModelFallbackStop } from "../model-fallback-stop.js";
 import type { BashExecutionMessage, CustomMessage } from "./messages.js";
 import { getSessionCompactionPersistenceAsync } from "./session-compaction-persistence.js";
@@ -272,7 +272,7 @@ export class SessionManagerAppend extends SessionManagerSuffixPersistence {
         timestamp: canonicalEntry.timestamp,
       };
       const eventJson = `${JSON.stringify(envelope).slice(0, -1)},"message":${preparedMessage.messageJson}}`;
-      const physical = withOAgentDatabaseReadOnly(
+      const physical = withAurotroneAgentDatabaseReadOnly(
         ({ db }) =>
           prepareTranscriptPayloadForReuse(db, eventJson, {
             ...envelope,

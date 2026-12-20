@@ -42,14 +42,14 @@ export function gatewayKeyId(publicKey: string) {
 }
 
 export async function hashBinding(binding: AuroBinding) {
-  return bytesToBase64url(await sha256(utf8(`o/auro-binding/v2\0${canonicalize(binding)}`)));
+  return bytesToBase64url(await sha256(utf8(`aurotrone/auro-binding/v2\0${canonicalize(binding)}`)));
 }
 
 export function signingPair(keys: BindingKeys, input: OwnershipChallenge) {
   const owner = Object.freeze(input);
   const { intent, bindingDigest, audience, challenge } = owner;
   const successorDigest = intent === "upgrade-signing-keys" ? owner.successorDigest : undefined;
-  const gateway = `o/gateway-binding/v2\0${canonicalize({ v: 2, profile: "ML-DSA-87", role: "gateway", intent, bindingDigest, successorDigest, audience, challenge })}`;
+  const gateway = `aurotrone/gateway-binding/v2\0${canonicalize({ v: 2, profile: "ML-DSA-87", role: "gateway", intent, bindingDigest, successorDigest, audience, challenge })}`;
   async function verify(ownerProof: string, gatewayProof: string, verifier: MlDsa87Verifier) {
     return (
       (await verifyOwnership(owner, keys.ownerKey, ownerProof, verifier)) &&

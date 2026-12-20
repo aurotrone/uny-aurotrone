@@ -9,9 +9,9 @@ import {
   captureExternalSessionCommitGuard,
   composeSessionSourceAssertion,
 } from "../../../config/sessions/session-source-authority.js";
-import { closeOAgentDatabasesAsync } from "../../../state/o-agent-db-lifecycle.js";
-import { getOAgentDatabaseIfOpen } from "../../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db-lifecycle.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import * as voiceWriters from "../../../talk/client-voice-session-write.js";
 import * as voiceSessions from "../../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
@@ -45,7 +45,7 @@ export function registerClientCreateSourceAuthorityTests(harness: SourceAuthorit
         );
       }
       const fixture = browser("created-source-voice", key);
-      const sourcePath = resolveOAgentSqlitePath({ agentId: "main" });
+      const sourcePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const displacedPath = `${sourcePath}.committed`;
       const ensure = voiceWriters.ensureClientVoiceAgentSessionEntry;
       let successorBytes: Buffer | undefined;
@@ -53,7 +53,7 @@ export function registerClientCreateSourceAuthorityTests(harness: SourceAuthorit
         .spyOn(voiceWriters, "ensureClientVoiceAgentSessionEntry")
         .mockImplementationOnce(async (params) => {
           const ensuredId = await ensure(params);
-          await closeOAgentDatabasesAsync(harness.tempDir());
+          await closeAurotroneAgentDatabasesAsync(harness.tempDir());
           renameSync(sourcePath, displacedPath);
           copyFileSync(displacedPath, sourcePath);
           successorBytes = readFileSync(sourcePath);
@@ -65,10 +65,10 @@ export function registerClientCreateSourceAuthorityTests(harness: SourceAuthorit
         expect(ensureSpy).toHaveBeenCalledOnce();
         expect(fixture.reply?.[0]).toBe(false);
         expect(fixture.cancelBrowserSession).toHaveBeenCalledOnce();
-        await closeOAgentDatabasesAsync(harness.tempDir());
+        await closeAurotroneAgentDatabasesAsync(harness.tempDir());
         expect(readFileSync(sourcePath)).toEqual(successorBytes);
       } finally {
-        await closeOAgentDatabasesAsync(harness.tempDir());
+        await closeAurotroneAgentDatabasesAsync(harness.tempDir());
         if (successorBytes) {
           unlinkSync(sourcePath);
           renameSync(displacedPath, sourcePath);
@@ -167,7 +167,7 @@ export function registerClientCreateSourceAuthorityTests(harness: SourceAuthorit
         expect(loadSessionEntry({ agentId: "main", sessionKey })?.sessionId).toBe(sessionId);
         if (
           voiceSessionId &&
-          getOAgentDatabaseIfOpen({ agentId: "main" })?.db.isTransaction &&
+          getAurotroneAgentDatabaseIfOpen({ agentId: "main" })?.db.isTransaction &&
           clientVoiceSessionTesting.readRecord("main", voiceSessionId)
         ) {
           nativeCommitGuard = true;

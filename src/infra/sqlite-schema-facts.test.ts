@@ -5,11 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { hasSqliteSessionOwnerColumns } from "../config/sessions/session-accessor.sqlite-owner-projection.js";
 import { participantRecordsBySessionKey } from "../config/sessions/session-accessor.sqlite-participant-projection.js";
-import { assertCanonicalSessionValidationSchema } from "../state/o-agent-canonical-validation-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { assertSupportedAgentSchemaVersion } from "../state/o-agent-db-schema-read.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { assertCanonicalSessionValidationSchema } from "../state/aurotrone-agent-canonical-validation-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { assertSupportedAgentSchemaVersion } from "../state/aurotrone-agent-db-schema-read.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import { registerNodeSqliteDisposeCallback } from "./kysely-sync-cache-state.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import {
@@ -59,7 +59,7 @@ describe("admitted SQLite schema facts", () => {
   const { tempDirs, openDatabase, databases } = useSqliteSchemaTestFixture();
   const databaseFile = (label: string) => path.join(tempDirs.make(label), "state.sqlite");
   function openFile(schema?: string, admitted = true, wal = false) {
-    const filename = databaseFile("o-schema-");
+    const filename = databaseFile("aurotrone-schema-");
     const database = openDatabase(schema, admitted, filename);
     if (wal) {
       database.exec("PRAGMA journal_mode=WAL");
@@ -87,7 +87,7 @@ describe("admitted SQLite schema facts", () => {
     const database = openDatabase();
     const before = readSqliteDatabaseWriteRevision(database);
     database
-      .prepare("SELECT 'o.system-update', 'it''s DELETE', 1 AS [INSERT] /* REPLACE */")
+      .prepare("SELECT 'aurotrone.system-update', 'it''s DELETE', 1 AS [INSERT] /* REPLACE */")
       .get();
     expect(database.prepare("SELECT replace('a:b', ':', '') AS text").get()?.text).toBe("ab");
     expect(readSqliteDatabaseWriteRevision(database)).toBe(before);
@@ -228,7 +228,7 @@ describe("admitted SQLite schema facts", () => {
   );
 
   it("shares physical validation across handles and admits replacement files", () => {
-    const root = tempDirs.make("o-schema-process-");
+    const root = tempDirs.make("aurotrone-schema-process-");
     const filename = path.join(root, "state.sqlite");
     const first = openDatabase(undefined, true, filename);
     using observation = observeReads();
@@ -264,7 +264,7 @@ describe("admitted SQLite schema facts", () => {
   });
 
   it("keeps a catalog capture private when a sibling publishes DDL before it returns", () => {
-    const filename = databaseFile("o-schema-capture-race-");
+    const filename = databaseFile("aurotrone-schema-capture-race-");
     using source = new DatabaseSync(filename);
     source.exec("PRAGMA journal_mode=WAL; CREATE TABLE original(id); PRAGMA user_version=1");
     const reader = openDatabase("", false, filename);
@@ -298,7 +298,7 @@ describe("admitted SQLite schema facts", () => {
   it.each(["existing", "missing"])(
     "does not bind an %s native open to a replacement's admitted identity",
     (initial) => {
-      const root = tempDirs.make("o-schema-open-race-");
+      const root = tempDirs.make("aurotrone-schema-open-race-");
       const filename = path.join(root, "state.sqlite");
       const replacementPath = path.join(root, "replacement.sqlite");
       if (initial === "existing") {
@@ -324,7 +324,7 @@ describe("admitted SQLite schema facts", () => {
   );
 
   it("preserves native creation permissions and refuses missing read-only or existing-only sources", () => {
-    const root = tempDirs.make("o-schema-creation-options-");
+    const root = tempDirs.make("aurotrone-schema-creation-options-");
     const previous = process.umask(0);
     try {
       const baseline = path.join(root, "native.sqlite");
@@ -350,7 +350,7 @@ describe("admitted SQLite schema facts", () => {
   });
 
   it("binds the replacement file when the same native handle is reopened", () => {
-    const root = tempDirs.make("o-schema-native-reopen-");
+    const root = tempDirs.make("aurotrone-schema-native-reopen-");
     const filename = path.join(root, "state.sqlite");
     const replacementPath = path.join(root, "replacement.sqlite");
     const database = openDatabase(undefined, true, filename);

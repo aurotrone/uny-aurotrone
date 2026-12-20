@@ -18,7 +18,7 @@ import {
   type SessionEntry,
 } from "./session-store-runtime.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-sdk-session-recovery-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-session-recovery-");
 const publicPendingProjectIsPrivate: "pendingProjectGitUrl" extends keyof SessionEntry
   ? false
   : true = true;
@@ -94,7 +94,7 @@ describe("session-store-runtime recovery boundary", () => {
   it("rejects private shutdown state from runtime-escaped creation inputs", async () => {
     const injected = {
       resumeAfterRestart: {},
-      pendingProjectGitUrl: "https://github.com/o/injected.git",
+      pendingProjectGitUrl: "https://github.com/aurotrone/injected.git",
       sessionId: "created",
       updatedAt: 10,
     } satisfies InternalSessionEntry;

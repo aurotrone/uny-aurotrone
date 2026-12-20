@@ -1,18 +1,18 @@
 ---
 summary: "PeekabooBridge integration for macOS UI automation"
 read_when:
-  - Hosting PeekabooBridge in O.app
+  - Hosting PeekabooBridge in Aurotrone.app
   - Integrating Peekaboo via Swift Package Manager
   - Changing PeekabooBridge protocol/paths
   - Deciding between PeekabooBridge, Codex Computer Use, and cua-driver MCP
 title: "Peekaboo bridge"
 ---
 
-Aurotrone can host **PeekabooBridge** as a local, permission-aware UI automation broker (`PeekabooBridgeHostCoordinator`, backed by the `o/Peekaboo` Swift package). This lets the `peekaboo` CLI drive UI automation while reusing the macOS app's TCC permissions.
+Aurotrone can host **PeekabooBridge** as a local, permission-aware UI automation broker (`PeekabooBridgeHostCoordinator`, backed by the `aurotrone/Peekaboo` Swift package). This lets the `peekaboo` CLI drive UI automation while reusing the macOS app's TCC permissions.
 
 ## What this is (and is not)
 
-- **Host**: O.app can act as a PeekabooBridge host.
+- **Host**: Aurotrone.app can act as a PeekabooBridge host.
 - **Client**: the `peekaboo` CLI, installed from [peekaboo.sh](https://peekaboo.sh/) (there is no separate `aurotrone ui ...` surface).
 - **UI**: visual overlays stay in Peekaboo.app. Aurotrone is a thin broker host.
 
@@ -20,18 +20,18 @@ Aurotrone can host **PeekabooBridge** as a local, permission-aware UI automation
 
 Aurotrone has four desktop-control paths that intentionally stay separate:
 
-- **PeekabooBridge host**: O.app hosts the local PeekabooBridge socket. The `peekaboo` CLI is the client and uses O.app's macOS permissions for screenshots, clicks, menus, dialogs, Dock actions, and window management.
+- **PeekabooBridge host**: Aurotrone.app hosts the local PeekabooBridge socket. The `peekaboo` CLI is the client and uses Aurotrone.app's macOS permissions for screenshots, clicks, menus, dialogs, Dock actions, and window management.
 - **Agent-driven computer use (`computer.act`)**: the gateway agent's built-in `computer` tool captures screenshots via `screen.snapshot`. It drives the pointer and keyboard through the dangerous `computer.act` node command. A macOS node fulfills `computer.act` in-process. It uses the embedded Peekaboo automation services this bridge exposes, plus narrow CoreGraphics primitives. It does not go through the PeekabooBridge socket or the `peekaboo` CLI. See [Computer use](/nodes/computer-use).
 - **Codex Computer Use**: the bundled `codex` plugin checks and can install Codex's `computer-use` MCP plugin (`extensions/codex/src/app-server/computer-use.ts`). Codex then owns native desktop-control tool calls during Codex-mode turns. Aurotrone does not proxy those actions through PeekabooBridge.
 - **Direct `cua-driver` MCP**: Aurotrone can register TryCua's upstream `cua-driver mcp` server as a normal MCP server. This gives agents the CUA driver's own schemas and pid/window/element-index workflow. It does not route through the Codex marketplace or the PeekabooBridge socket.
 
-Use Peekaboo for the broad macOS automation surface via O.app's permission-aware bridge host. Use agent-driven computer use when the gateway agent should see and control the desktop. It does this through a uniform `computer.act` node command that any vision model can drive. Use Codex Computer Use when a Codex-mode agent should rely on Codex's native plugin. Use direct `cua-driver mcp` to expose the CUA driver to any O-managed runtime as a normal MCP server.
+Use Peekaboo for the broad macOS automation surface via Aurotrone.app's permission-aware bridge host. Use agent-driven computer use when the gateway agent should see and control the desktop. It does this through a uniform `computer.act` node command that any vision model can drive. Use Codex Computer Use when a Codex-mode agent should rely on Codex's native plugin. Use direct `cua-driver mcp` to expose the CUA driver to any Aurotrone-managed runtime as a normal MCP server.
 
 ## Enable the bridge
 
 In the macOS app, open **Dashboard → Settings → This Mac → Capabilities** and enable **Peekaboo Bridge**. The bridge requires **Computer Control** to be on, since both grant local UI automation. With Computer Control off, the host does not run. To drive Peekaboo without Computer Control, run Peekaboo's own Mac app as the host instead.
 
-When enabled (and Computer Control is on), Aurotrone starts a local UNIX socket server at `~/Library/Application Support/O/<socket-name>`. If disabled, the host stops and `peekaboo` falls back to other available hosts. The `aurotrone`, `aurodis`, and `aurobot` socket links in Application Support point at the same socket.
+When enabled (and Computer Control is on), Aurotrone starts a local UNIX socket server at `~/Library/Application Support/Aurotrone/<socket-name>`. If disabled, the host stops and `peekaboo` falls back to other available hosts. The `aurotrone`, `aurodis`, and `moltbot` socket links in Application Support point at the same socket.
 
 For a one-off unattended run, `--attach-only --background-only` suppresses automatic windows and GUI-owned Keychain
 loading. The persistent elevation host is a managed-deployment path for Aurotrone Foundation release operators. Its
@@ -41,7 +41,7 @@ authorized release operator:
 
 ```bash
 cd /path/to/elevation-artifact-set
-export PREFIX="O-<full-o-sha>-Peekaboo-<full-peekaboo-sha>-stable"
+export PREFIX="Aurotrone-<full-aurotrone-sha>-Peekaboo-<full-peekaboo-sha>-stable"
 export INSTALLER_SHA256="<authenticated-installer-sha256>"
 export RECEIPT_SHA256="<authenticated-receipt-sha256>"
 [[ "$(shasum -a 256 "$PREFIX-installer.sh" | awk '{print $1}')" == "$INSTALLER_SHA256" ]] || exit 1
@@ -52,12 +52,12 @@ shasum -a 256 -c "$PREFIX-installer.sh.sha256"
   --receipt "$PREFIX.json" \
   --receipt-sha256 "$RECEIPT_SHA256"
 ./"$PREFIX-installer.sh" migration-plan \
-  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.o.node.plist"
+  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.aurotrone.node.plist"
 ./"$PREFIX-installer.sh" install \
   --archive "$PREFIX.zip" \
   --receipt "$PREFIX.json" \
   --receipt-sha256 "$RECEIPT_SHA256" \
-  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.o.node.plist"
+  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.aurotrone.node.plist"
 ./"$PREFIX-installer.sh" status --state-dir "<existing-state-dir>"
 ```
 
@@ -72,7 +72,7 @@ Elevation artifacts require universal shared app code and one private runtime un
 `Contents/Resources/runtime/`. Its `bin/bun` and `lib/libsqlite3.dylib` must contain both `arm64` and `x86_64`
 Mach-O slices. `verify` checks both regardless of the target Mac's architecture. The runtime shares the full
 Aurotrone package between architectures, including the CLI, worker, browser setup, and Control UI entrypoints.
-Package build metadata must match the app's version, source commit, build timestamp, and `ORuntimeBuildID`.
+Package build metadata must match the app's version, source commit, build timestamp, and `AurotroneRuntimeBuildID`.
 Native dependencies, including addons, static archives, and libraries without executable permission bits, must
 support arm64 or x86_64; architecture-specific Darwin packages coexist in the shared tree. Foreign-platform native
 code and any Node executable in the app are rejected.
@@ -99,7 +99,7 @@ and rejects `DISABLE_LIBRARY_VALIDATION=1`. Its private Bun executable has the
 The managed elevation workflow upgrades an already paired Mac. Its selected state and config must define an
 app-readable direct remote Gateway route with string token or password auth, and the selected macOS node identity must
 already be paired. `migration-plan` performs those checks without changing the app, process, LaunchAgent, state, or
-Gateway. It recognizes the standard CLI-managed `ai.o.node` job and app-backed background LaunchAgents. If the
+Gateway. It recognizes the standard CLI-managed `ai.aurotrone.node` job and app-backed background LaunchAgents. If the
 old app is running in background mode without a LaunchAgent, use `--adopt-running-app` instead of
 `--migrate-launch-agent` and pass its state/config paths explicitly when they are not the defaults.
 
@@ -108,12 +108,12 @@ connectivity, and termination handling active while disabling automatic windows,
 pairing and exec-approval presenters, Quick Chat hotkeys, voice and cookie services, and GUI-owned Keychain reads.
 `status` reports missing Screen Recording, Accessibility, or Event Synthesizing. The host never opens System
 Settings to grant it. Installation succeeds once the launchd-owned process is Bridge-ready even if those grants are
-still incomplete, but it commits only after the exact paired node identity reconnects as `o-macos/node` with the
+still incomplete, but it commits only after the exact paired node identity reconnects as `aurotrone-macos/node` with the
 new app version, `computer` capability, `screen.snapshot`, `computer.act`, and a computer-use descriptor. The installer
 copies no Gateway credentials or interactive `PATH`. It carries only the verified state/config ownership paths and
 uses the config's existing route and auth. `status` rechecks Bridge, Gateway node, and TCC readiness. The installer
-uses the separate `ai.o.mac.elevation-host` job and refuses to race or rewrite ordinary **Launch at login**
-(`ai.o.mac`).
+uses the separate `ai.aurotrone.mac.elevation-host` job and refuses to race or rewrite ordinary **Launch at login**
+(`ai.aurotrone.mac`).
 
 Cutover is transactional: the installer snapshots the exact app and source plist, stops the prior owner, installs the
 replacement, and automatically restores the original bytes and loaded state if launchd, Bridge, or Gateway node
@@ -123,7 +123,7 @@ evidence directory, restores the prior receipt, and refuses to overwrite a sourc
 owner.
 
 The elevation archive is Foundation-signed, notarized, stapled, named by the full Aurotrone and Peekaboo source
-commits, and contains exactly `O.app`. Its receipt binds the archive and portable-installer names and digests,
+commits, and contains exactly `Aurotrone.app`. Its receipt binds the archive and portable-installer names and digests,
 Aurotrone and Peekaboo source revisions, signer, per-architecture CDHashes, architectures, entitlement digests, and Apple notarization
 submission ID. No AppleScript or Apple Events entitlement is part of this workflow.
 
@@ -133,7 +133,7 @@ Peekaboo clients typically try hosts in this order:
 
 1. Peekaboo.app (full UX)
 2. Claude.app (if installed)
-3. O.app (thin broker)
+3. Aurotrone.app (thin broker)
 
 Use `peekaboo bridge status --verbose` to see which host is active and which socket path is in use. Override with:
 
@@ -157,9 +157,9 @@ export PEEKABOO_BRIDGE_SOCKET=/path/to/bridge.sock
 
 ## Troubleshooting
 
-- Update O.app to pick up embedded automation fixes, including crashes when closing the host's own windows. Updating only the `peekaboo` CLI does not replace the bridge host's window automation code.
+- Update Aurotrone.app to pick up embedded automation fixes, including crashes when closing the host's own windows. Updating only the `peekaboo` CLI does not replace the bridge host's window automation code.
 - If `peekaboo` reports "bridge client is not authorized", check that the client is properly signed. As an alternative, run the host with `PEEKABOO_ALLOW_UNSIGNED_SOCKET_CLIENTS=1` in **debug** mode only.
-- If no hosts are found, open one of the host apps (Peekaboo.app or O.app). Then check that permissions are granted.
+- If no hosts are found, open one of the host apps (Peekaboo.app or Aurotrone.app). Then check that permissions are granted.
 
 ## Related
 

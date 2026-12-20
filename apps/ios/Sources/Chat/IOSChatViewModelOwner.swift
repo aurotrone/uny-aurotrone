@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import UIKit
 
 @MainActor
@@ -13,7 +13,7 @@ final class IOSChatViewModelOwner {
             let title: String?
             let project: String?
 
-            init(_ entry: OChatSessionEntry) {
+            init(_ entry: AurotroneChatSessionEntry) {
                 self.isMain = entry.isMain == true
                 self.title = SessionPresentation.title(entry, includesRoutingFallback: false)
                 self.project = ChatSessionSidebarModel.projectName(for: entry)
@@ -25,14 +25,14 @@ final class IOSChatViewModelOwner {
             let branch: String?
         }
 
-        let target: OChatSessionTarget
+        let target: AurotroneChatSessionTarget
         let isMain: Bool
         let reasoningVisible: Bool
         let header: Header?
         let checkout: Checkout?
 
         @MainActor
-        init(_ model: OChatViewModel) {
+        init(_ model: AurotroneChatViewModel) {
             let current = model.currentSessionEntry()
             let active = current ?? model.activeSessionEntry()
             self.target = model.currentSessionTarget
@@ -57,7 +57,7 @@ final class IOSChatViewModelOwner {
         return facts
     }
 
-    private(set) var viewModel: OChatViewModel?
+    private(set) var viewModel: AurotroneChatViewModel?
     private(set) var presentationID = UUID()
     private(set) var ownerID = ""
     private(set) var presentationAgentID = "main"
@@ -85,7 +85,7 @@ final class IOSChatViewModelOwner {
     }
 
     private var wasConnected = false
-    @ObservationIgnored private var hydratedComposerModel: (@MainActor () -> OChatViewModel?)?
+    @ObservationIgnored private var hydratedComposerModel: (@MainActor () -> AurotroneChatViewModel?)?
     @ObservationIgnored private var controlUIInputs: GatewayConnectConfig.ControlUIInputs?
     @ObservationIgnored private var isObservingPendingSend = false
 
@@ -156,7 +156,7 @@ final class IOSChatViewModelOwner {
         self.capturePresentationIdentity(appModel: appModel)
         let offlineStore = appModel.makeChatOfflineStore()
         let voiceNoteRecorder = appModel.voiceNoteRecorder
-        let viewModel = OChatViewModel(
+        let viewModel = AurotroneChatViewModel(
             sessionKey: appModel.chatSessionKey,
             transport: appModel.makeChatTransport(outboxGatewayID: offlineStore?.gatewayID),
             activeAgentId: appModel.chatDeliveryAgentId,
@@ -191,7 +191,7 @@ final class IOSChatViewModelOwner {
 
     /// Keep roster changes out of the view's observation dependencies. One-shot tracking reads the
     /// settled session state after each change without keeping the old model or owner alive.
-    private func observeActiveSessionPresentation(_ model: OChatViewModel) {
+    private func observeActiveSessionPresentation(_ model: AurotroneChatViewModel) {
         let next = withObservationTracking {
             ActiveSessionPresentation(model)
         } onChange: { [weak self, weak model] in
@@ -219,7 +219,7 @@ final class IOSChatViewModelOwner {
         }
     }
 
-    func composerModelResolver() -> @MainActor () -> OChatViewModel? {
+    func composerModelResolver() -> @MainActor () -> AurotroneChatViewModel? {
         guard let viewModel else { return { nil } }
         let presentationID = self.presentationID
         let modelID = ObjectIdentifier(viewModel)

@@ -10,7 +10,7 @@ import {
   switchSessionBranch,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   cleanupManagedOutgoingMediaRecords,
   MANAGED_OUTGOING_IMAGE_ARTIFACT_ID_PREFIX,
@@ -38,7 +38,7 @@ vi.mock("./session-transcript-readers.js", async (importOriginal) => {
 });
 
 const timestamp = "2026-09-04T00:00:00.000Z";
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 
 function message(id: string, parentId: string | null, content: unknown, role = "assistant") {
   return { type: "message", id, parentId, timestamp, message: { role, content } };
@@ -54,7 +54,7 @@ function chain(prefix: string, count: number, fields: Record<string, unknown>) {
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ label: "managed-branch-retention" });
+  state = await createAurotroneTestState({ label: "managed-branch-retention" });
   setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
 });
 

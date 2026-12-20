@@ -1,4 +1,4 @@
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { normalizeBrowserRequestPath } from "../request-policy.js";
 import type { BrowserRouteContext } from "../server-context.js";
 import { registerBrowserRoutes } from "./index.js";

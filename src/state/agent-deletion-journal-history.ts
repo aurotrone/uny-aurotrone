@@ -1,9 +1,9 @@
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
-import type { DB } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export function hasPreJournalStateSchema(database: EngineConnection): boolean {
   if (isPostgresSqlConnection(database)) {

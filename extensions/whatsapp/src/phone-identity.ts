@@ -1,4 +1,4 @@
-import { normalizeE164 } from "o/plugin-sdk/text-utility-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 const BRAZIL_NINTH_DIGIT_MOBILE_RE = /^\+55(\d{2})9([6-9]\d{7})$/;
 const WHATSAPP_LID_RE = /@(lid|hosted\.lid)$/i;

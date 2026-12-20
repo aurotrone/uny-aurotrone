@@ -22,7 +22,7 @@ export function createConfigIO() { return { loadConfig: snapshot${factory ? ", r
 export async function readConfigFileSnapshot() { return snapshot(); }
 export function readCurrentConfigForPolicyCheck() { return snapshot(); }`;
 async function candidateFixture(code: string, files: Record<string, string> = {}, nestedPath = "") {
-  const root = path.join(tempDirs.make("o-update-config-"), nestedPath);
+  const root = path.join(tempDirs.make("aurotrone-update-config-"), nestedPath);
   const dist = path.join(root, "dist");
   for (const [name, contents] of Object.entries({
     "package.json": '{"type":"module"}',
@@ -83,7 +83,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 } });
 const parent = await import(${moduleUrl(parentAlias)});
 process.env.AUROTRONE_CONFIG_READ_CHILD = "1";
-const reader = await import(${moduleUrl(alias, "?o-config-read=1")});
+const reader = await import(${moduleUrl(alias, "?aurotrone-config-read=1")});
 assert.deepEqual(await reader.readConfigFileSnapshot(), { valid: true });
 assert.deepEqual(reader.createConfigIO().loadConfig(), { valid: true });
 assert.deepEqual(reader.readCurrentConfigForPolicyCheck(), { valid: true });

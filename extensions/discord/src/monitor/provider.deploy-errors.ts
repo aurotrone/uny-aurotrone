@@ -1,11 +1,11 @@
 import { inspect } from "node:util";
-import { formatDurationSeconds } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import { formatDurationSeconds } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   parseFiniteNumber as readFiniteNumber,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { DiscordError, RateLimitError } from "../internal/rest.js";
 
 const DISCORD_DEPLOY_REJECTED_ENTRY_LIMIT = 3;

@@ -13,7 +13,7 @@ import { cloneEnvWithPlatformSemantics } from "../../config/env-vars.js";
 import { createConfigIO } from "../../config/io.js";
 import { resolveStateDir } from "../../config/paths.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
-import { compareOVersions, normalizeOVersionBase } from "../../config/version.js";
+import { compareAurotroneVersions, normalizeAurotroneVersionBase } from "../../config/version.js";
 import { resolveCronJobsStorePathFromConfig } from "../../cron/store/paths.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { resolveDatabaseEngineSelection } from "../../infra/database-engine/config.js";
@@ -23,7 +23,7 @@ import { readDeferredPluginMigrationsAsync } from "../../infra/deferred-plugin-m
 import { readActiveGatewayLockIdentity } from "../../infra/gateway-lock.js";
 import { tryReadJson } from "../../infra/json-files.js";
 import { parseRegistryNpmSpec } from "../../infra/npm-registry-spec.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { readPackageVersion } from "../../infra/package-json.js";
 import { getSelfAndAncestorPidsSync } from "../../infra/restart-stale-pids.js";
 import { nodeVersionSatisfiesEngine } from "../../infra/runtime-guard.js";
@@ -58,9 +58,9 @@ import { assertPluginStateRetention } from "../../plugins/doctor-migration-resou
 import { loadInstalledPluginIndexInstallRecordsSync } from "../../plugins/installed-plugin-index-record-reader.js";
 import { resolveLegacyInstalledPluginIndexStorePath } from "../../plugins/installed-plugin-index-store-path.js";
 import { defaultRuntime } from "../../runtime.js";
-import { parsePackageOSchemaVersions } from "../../state/o-schema-versions.js";
-import { withArtifactPreservingStateReads } from "../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { parsePackageAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import { withArtifactPreservingStateReads } from "../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { quoteCliArg } from "../quote-cli-arg.js";
 import {
   captureTargetDatabaseSchemaContext,
@@ -113,7 +113,7 @@ async function inspectUpdateAdmission(
       throw new Error("Candidate admission requires an explicit package or Git installation root.");
     }
     const root = await resolveUpdateRoot({ root: context.installation.root });
-    const candidateRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+    const candidateRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
     if (!candidateRoot) {
       throw new Error("Candidate package root is unavailable.");
     }
@@ -124,7 +124,7 @@ async function inspectUpdateAdmission(
       throw new Error("Candidate package version is unavailable.");
     }
     const candidateVersion = manifest.version;
-    const schemaVersions = parsePackageOSchemaVersions(manifest);
+    const schemaVersions = parsePackageAurotroneSchemaVersions(manifest);
     if (!schemaVersions) {
       throw new Error("Candidate package schema declarations are unavailable.");
     }
@@ -180,8 +180,8 @@ async function inspectUpdateAdmission(
         checks.set(name, { status: "refuse", detail: message });
         reasons.push({ code, message, ...(nextAction ? { nextAction } : {}) });
       };
-      const supervisorComparison = compareOVersions(
-        normalizeOVersionBase(context.supervisor.version),
+      const supervisorComparison = compareAurotroneVersions(
+        normalizeAurotroneVersionBase(context.supervisor.version),
         "2026.9.8",
       );
       if (
@@ -192,10 +192,10 @@ async function inspectUpdateAdmission(
         const requested = context.target.spec.trim();
         const manualSpec = parseRegistryNpmSpec(
           !requested || requested === "aurotrone"
-            ? `o@${context.target.tag?.trim() || channelToNpmTag(context.target.channel)}`
+            ? `aurotrone@${context.target.tag?.trim() || channelToNpmTag(context.target.channel)}`
             : requested.includes("@")
               ? requested
-              : `o@${requested}`,
+              : `aurotrone@${requested}`,
         );
         refuse(
           "candidate-tree-size",
@@ -418,14 +418,14 @@ async function inspectUpdateAdmission(
         resolveDatabaseFamilyEngines(databaseContext.config).state === "sqlite"
       ) {
         const pid = await findMacAppStateReader(
-          resolveOStateSqlitePath(databaseContext.env),
+          resolveAurotroneStateSqlitePath(databaseContext.env),
         );
         if (pid) {
           refuse(
             "database-schema",
             "database-migration-owner-live",
-            `O.app's node worker (PID ${pid}) still has the Gateway's state database open.`,
-            "Quit O.app, retry the Gateway update, then reopen the app.",
+            `Aurotrone.app's node worker (PID ${pid}) still has the Gateway's state database open.`,
+            "Quit Aurotrone.app, retry the Gateway update, then reopen the app.",
           );
           schemasAccepted = false;
         }

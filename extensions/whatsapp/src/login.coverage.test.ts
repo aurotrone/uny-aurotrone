@@ -1,8 +1,8 @@
 import { rmSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { sanitizeTerminalText } from "o/plugin-sdk/test-fixtures";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loginWeb } from "./login.js";
 import { renderQrTerminal } from "./qr-terminal.js";
@@ -10,17 +10,17 @@ import { createWaSocket, formatError, waitForWaConnection } from "./session.js";
 
 const rmMock = vi.spyOn(fs, "rm");
 const testState = vi.hoisted(() => ({
-  authDir: `${(process.env.TMPDIR ?? "/tmp").replace(/\/+$/, "")}/o-wa-creds-${process.pid}-${Math.random().toString(16).slice(2)}`,
+  authDir: `${(process.env.TMPDIR ?? "/tmp").replace(/\/+$/, "")}/aurotrone-wa-creds-${process.pid}-${Math.random().toString(16).slice(2)}`,
 }));
 
 function resolveTestAuthDir() {
   return testState.authDir;
 }
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/runtime-config-snapshot")
-  >("o/plugin-sdk/runtime-config-snapshot");
+    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
+  >("aurotrone/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     captureRuntimeConfigAsyncReader: () => async () => ({

@@ -45,7 +45,7 @@ const readers: ControlUiLinkReaderDescriptor[] = [
 const issue = {
   url: issueUrl,
   title: "Read GitHub without leaving the conversation",
-  subtitle: "o/o · #42",
+  subtitle: "aurotrone/aurotrone · #42",
   author: "octocat",
   badge: { label: "Open", tone: "positive" },
   createdAt: "2026-09-13T10:00:00Z",
@@ -72,7 +72,7 @@ const pull = {
   ...issue,
   url: pullUrl,
   title: "feat(ui): open GitHub links in a side panel",
-  subtitle: "o/o · #43",
+  subtitle: "aurotrone/aurotrone · #43",
   body: "A native reader with **browser-style navigation**, discussion, and file diffs.",
   badge: { label: "Merged", tone: "accent" },
   comments: [
@@ -91,7 +91,7 @@ const pull = {
     truncated: true,
     items: [
       { name: "checks-node-changed-10", state: "failure" },
-      { name: "o/ci-gate", state: "failure" },
+      { name: "aurotrone/ci-gate", state: "failure" },
     ],
     url: pullUrl + "/checks",
   },
@@ -99,7 +99,7 @@ const pull = {
 const commit = {
   url: commitUrl,
   title: "Render GitHub documents beside chat",
-  subtitle: "o/o · " + sha.slice(0, 12),
+  subtitle: "aurotrone/aurotrone · " + sha.slice(0, 12),
   author: "octocat",
   createdAt: timestamp,
   badge: { label: "Commit", tone: "neutral" },
@@ -266,7 +266,7 @@ suite.define(() => {
           });
         });
         await issueLink.click();
-        const panel = page.locator("o-link-reader-panel");
+        const panel = page.locator("aurotrone-link-reader-panel");
         const panelHeader = page.locator('[data-region-header="side"]');
         const active = panel.locator(".lr-content:not([hidden])");
         await heading(panel, issue.title);
@@ -439,7 +439,7 @@ suite.define(() => {
       });
       await page.goto(suite.server.baseUrl + "chat");
       await named(page, "link", "pull request").click();
-      const panel = page.locator("o-link-reader-panel");
+      const panel = page.locator("aurotrone-link-reader-panel");
       const disclosure = panel.locator(".lr-checks");
       const summary = disclosure.locator(".lr-checks-summary");
       await waitText(summary, "Checks unavailable");
@@ -487,7 +487,7 @@ suite.define(() => {
       });
       await page.goto(suite.server.baseUrl + "chat");
       await page.getByRole("link", { name: "Image security fixture", exact: true }).click();
-      const panel = page.locator("o-link-reader-panel");
+      const panel = page.locator("aurotrone-link-reader-panel");
       await heading(panel, issue.title);
       await expect.poll(() => panel.locator(".lr-image-caption").count()).toBe(sources.length);
       expect(await panel.locator(".lr-markdown img").count()).toBe(0);

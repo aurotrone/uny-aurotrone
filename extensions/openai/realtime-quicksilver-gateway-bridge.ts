@@ -1,13 +1,13 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeVoiceAudioOutputPort,
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceCloseDisposition,
   RealtimeVoiceCloseOptions,
-} from "o/plugin-sdk/realtime-voice";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import {
   assertOpenAIQuicksilverPcmOutput,

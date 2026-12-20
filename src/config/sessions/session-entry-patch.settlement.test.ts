@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   applySessionEntryOperation,
   applySessionEntryTargetOperation,
@@ -19,8 +19,8 @@ import { executeSessionMessageRewriteOperation } from "./session-message-rewrite
 import type { SessionTranscriptEventCommitted } from "./session-transcript-mutation.types.js";
 
 it("patches an admitted store without copying unrelated environment values", () =>
-  withOTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openOAgentDatabase({ agentId: "main", env });
+  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openAurotroneAgentDatabase({ agentId: "main", env });
     const key = "agent:main:env-capture";
     const scope = { agentId: "main", sessionKey: key, storePath: database.path, env };
     replaceSessionEntrySync(scope, { sessionId: "env-capture", updatedAt: 1 });
@@ -74,8 +74,8 @@ it("patches an admitted store without copying unrelated environment values", () 
   }));
 
 it("acknowledges each independent commit in one retained worker operation", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openOAgentDatabase({ agentId: "main", env });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openAurotroneAgentDatabase({ agentId: "main", env });
     const target = {
       agentId: "main",
       sessionId: "multi-commit",

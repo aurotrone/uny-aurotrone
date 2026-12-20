@@ -1,5 +1,5 @@
 import { deserialize, serialize } from "node:v8";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   encodeWorkboardSqliteFailure,
@@ -8,7 +8,7 @@ import {
 } from "./sqlite-store-errors.js";
 
 const { openEngineWorkerStore } = vi.hoisted(() => ({ openEngineWorkerStore: vi.fn() }));
-vi.mock(import("o/plugin-sdk/database-engine-runtime"), async (importOriginal) => ({
+vi.mock(import("aurotrone/plugin-sdk/database-engine-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   openEngineWorkerStore,
 }));

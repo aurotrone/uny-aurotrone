@@ -6,7 +6,7 @@ struct ChatStreamPacing {
     var scheduledID: UUID?
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// First output and clearing are immediate. Growing text waits for the default run-loop mode,
     /// which leaves touch tracking free to scroll rather than laying out every arriving word.
     func scheduleStreamingAssistantDisplay(_ text: String?) {

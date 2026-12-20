@@ -12,7 +12,7 @@ import {
 } from "./engine-store.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const schema: StoreSchema = {
@@ -38,7 +38,7 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
         ).toThrow(/Missing PostgreSQL anchor/);
         expect(
           anchor
-            .prepare("SELECT name FROM sqlite_schema WHERE name = 'o_engine_anchor'")
+            .prepare("SELECT name FROM sqlite_schema WHERE name = 'aurotrone_engine_anchor'")
             .all(),
         ).toEqual([]);
       } finally {
@@ -56,9 +56,9 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
         schema,
       });
       const writer = fixture.open();
-      writer.exec("UPDATE o_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
+      writer.exec("UPDATE aurotrone_schema_meta SET fingerprint = NULL, ddl_hash = NULL");
       fixture.invalidate();
-      const before = writer.prepare("SELECT * FROM o_schema_meta").all();
+      const before = writer.prepare("SELECT * FROM aurotrone_schema_meta").all();
       expect(() =>
         openPostgresEngineTestStore({
           anchor: writer.anchor,
@@ -66,7 +66,7 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
           input: { connection: connection!, schemaPrefix: "readonly", readOnly: true },
         }),
       ).toThrow(/seal/i);
-      expect(writer.prepare("SELECT * FROM o_schema_meta").all()).toEqual(before);
+      expect(writer.prepare("SELECT * FROM aurotrone_schema_meta").all()).toEqual(before);
     });
   });
   it("refuses cached unsealed inspection facts without modifying metadata", () => {
@@ -79,13 +79,13 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
       });
       const writer = fixture.open();
       writer.exec(
-        "UPDATE o_schema_meta SET fingerprint = NULL, ddl_hash = NULL, server_major = NULL",
+        "UPDATE aurotrone_schema_meta SET fingerprint = NULL, ddl_hash = NULL, server_major = NULL",
       );
       fixture.invalidate();
       const inspection = fixture.open(schema, true);
       expect(getPostgresPhysicalFacts(inspection)).toBeDefined();
       expect(getPostgresPhysicalFacts(writer)).toBeDefined();
-      const metadata = writer.prepare("SELECT * FROM o_schema_meta").all();
+      const metadata = writer.prepare("SELECT * FROM aurotrone_schema_meta").all();
       expect(metadata[0]?.ddl_hash).toBeNull();
       let reader: ReturnType<typeof openPostgresEngineTestStore> | undefined;
       try {
@@ -96,7 +96,7 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
             input: { connection: connection!, schemaPrefix: "readonly", readOnly: true },
           });
         }).toThrow(/matching schema seal/);
-        expect(writer.prepare("SELECT * FROM o_schema_meta").all()).toEqual(metadata);
+        expect(writer.prepare("SELECT * FROM aurotrone_schema_meta").all()).toEqual(metadata);
       } finally {
         reader?.close();
       }
@@ -113,7 +113,7 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
       });
       const writer = fixture.open();
       writer.exec("INSERT INTO items VALUES (1, 'before')");
-      const metadata = writer.prepare("SELECT * FROM o_schema_meta").all();
+      const metadata = writer.prepare("SELECT * FROM aurotrone_schema_meta").all();
       const reader = openPostgresEngineTestStore({
         anchor: writer.anchor,
         schema,
@@ -144,7 +144,7 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
         expect(writer.prepare("SELECT * FROM items").all()).toEqual([{ id: 1, value: "before" }]);
         writer.exec("UPDATE items SET value = 'after' WHERE id = 1");
         expect(reader.prepare("SELECT * FROM items").all()).toEqual([{ id: 1, value: "after" }]);
-        expect(writer.prepare("SELECT * FROM o_schema_meta").all()).toEqual(metadata);
+        expect(writer.prepare("SELECT * FROM aurotrone_schema_meta").all()).toEqual(metadata);
       } finally {
         reader.close();
       }
@@ -214,7 +214,7 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
         schema,
       });
       const writer = fixture.open();
-      const metadata = writer.prepare("SELECT * FROM o_schema_meta").all();
+      const metadata = writer.prepare("SELECT * FROM aurotrone_schema_meta").all();
       expect(() =>
         openPostgresEngineTestStore({
           anchor: writer.anchor,
@@ -246,7 +246,7 @@ describe.skipIf(!connection)("read-only PostgreSQL admission", () => {
           input: { connection: connection!, schemaPrefix: "readonly", readOnly: true },
         }),
       ).toThrow(/version mismatch/i);
-      expect(writer.prepare("SELECT * FROM o_schema_meta").all()).toEqual(metadata);
+      expect(writer.prepare("SELECT * FROM aurotrone_schema_meta").all()).toEqual(metadata);
       expect(
         writer
           .prepare(

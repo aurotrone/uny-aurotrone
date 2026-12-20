@@ -7,8 +7,8 @@ title: "Advisor plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Reviews ongoing agent work on the session's own model and offers one short correction.
 
@@ -21,7 +21,7 @@ Reviews ongoing agent work on the session's own model and offers one short corre
 
 This plugin declares no channels, providers, commands, or contracts.
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## How Advisor works
 
@@ -133,4 +133,4 @@ by one short correction. There is no second verification pass: a well-formed
 `CORRECTION` steers the active run directly, and any other reply delivers
 nothing. If the run already ended, the correction is dropped.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->

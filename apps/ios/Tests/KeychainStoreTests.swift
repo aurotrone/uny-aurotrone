@@ -1,11 +1,11 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
 struct KeychainStoreTests {
     @Test func `save load update delete round trip`() {
-        let service = "ai.ofoundation.app.tests.\(UUID().uuidString)"
+        let service = "ai.aurotronefoundation.app.tests.\(UUID().uuidString)"
         let account = "value"
 
         #expect(GenericPasswordKeychainStore.delete(service: service, account: account))

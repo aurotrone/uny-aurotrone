@@ -53,7 +53,7 @@ switch (scenario) {
   case "local-password":
     assertLocalWizard();
     expectEqual("gateway.auth.mode", cfg?.gateway?.auth?.mode, "password");
-    if (cfg?.gateway?.auth?.password !== "o-onboard-password-e2e") {
+    if (cfg?.gateway?.auth?.password !== "aurotrone-onboard-password-e2e") {
       errors.push("gateway.auth.password mismatch");
     }
     break;
@@ -68,12 +68,12 @@ switch (scenario) {
     expectEqual(
       "agents.entries.main.workspace",
       cfg?.agents?.entries?.main?.workspace,
-      "/tmp/o-main-workspace",
+      "/tmp/aurotrone-main-workspace",
     );
     expectEqual(
       "agents.entries.ops.workspace",
       cfg?.agents?.entries?.ops?.workspace,
-      "/tmp/o-ops-workspace",
+      "/tmp/aurotrone-ops-workspace",
     );
     break;
   case "remote-non-interactive":

@@ -15,8 +15,8 @@ import type { ChannelOnboardingPostWriteHook } from "../channels/plugins/setup-w
 import { formatCliCommand } from "../cli/command-format.js";
 import { defaultRuntime } from "../runtime.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createQueuedWizardPrompter } from "../test-utils/plugin-setup-wizard.js";
@@ -145,7 +145,7 @@ function expectUnused(...mocks: Array<{ mock: { calls: unknown[] } }>) {
   }
 }
 
-const suiteTempDirs = createSuiteTempRootTracker({ prefix: "o-agents-add-" });
+const suiteTempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-agents-add-" });
 const it = baseIt.extend<{ state: { root: string; workspaceDir: string; agentDir: string } }>({
   state: async ({ task: _task }, use) => {
     const root = await suiteTempDirs.make("auth");
@@ -162,8 +162,8 @@ describe("agents add command", () => {
   beforeAll(() => suiteTempDirs.setup());
 
   afterAll(async () => {
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     await suiteTempDirs.cleanup();
     vi.restoreAllMocks();
   });

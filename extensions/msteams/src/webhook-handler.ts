@@ -1,6 +1,6 @@
 import type { RequestListener, ServerResponse } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { MSTEAMS_REQUEST_TIMEOUT_MS } from "./request-timeout.js";
 
 export function createMSTeamsWebhookHandler(

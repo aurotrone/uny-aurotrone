@@ -1,10 +1,10 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.gateway.GatewayTlsParams
-import ai.o.app.gateway.GatewayTlsTestObservation
-import ai.o.app.gateway.closeGatewayTlsTestClients
-import ai.o.app.gateway.gatewayTlsTestFixture
-import ai.o.app.gateway.tlsTestCauses
+import ai.aurotrone.app.gateway.GatewayTlsParams
+import ai.aurotrone.app.gateway.GatewayTlsTestObservation
+import ai.aurotrone.app.gateway.closeGatewayTlsTestClients
+import ai.aurotrone.app.gateway.gatewayTlsTestFixture
+import ai.aurotrone.app.gateway.tlsTestCauses
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.mockwebserver.MockResponse

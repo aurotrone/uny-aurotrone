@@ -40,10 +40,10 @@ function skipNamespaceEntry(id: string, name: string, installed: boolean) {
     id === ".worktrees" ||
     id === ".tmp" ||
     id === ".aurotrone/tmp" ||
-    id === ".cache/o-pnpm-store" ||
+    id === ".cache/aurotrone-pnpm-store" ||
     id === ".cache/vitest" ||
-    id === ".cache/o-vitest-fs-cache" ||
-    id === ".cache/o-node-compile-cache" ||
+    id === ".cache/aurotrone-vitest-fs-cache" ||
+    id === ".cache/aurotrone-node-compile-cache" ||
     id === "apps/macos/.build" ||
     id === "apps/macos/.build-local" ||
     id === "apps/macos-mlx-tts/.build" ||

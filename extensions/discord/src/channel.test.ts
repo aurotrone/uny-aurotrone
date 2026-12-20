@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { ChannelType, PermissionFlagsBits } from "discord-api-types/v10";
-import type { ChannelMessageActionName } from "o/plugin-sdk/channel-contract";
-import { createStartAccountContext } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+import type { ChannelMessageActionName } from "aurotrone/plugin-sdk/channel-contract";
+import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 import {
@@ -30,9 +30,9 @@ const probeDiscordMock = vi.hoisted(() => vi.fn());
 const monitorDiscordProviderMock = vi.hoisted(() => vi.fn());
 const sleepWithAbortMock = vi.hoisted(() => vi.fn(async () => undefined));
 
-vi.mock("o/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/runtime-env")>(
-    "o/plugin-sdk/runtime-env",
+vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
+    "aurotrone/plugin-sdk/runtime-env",
   );
   return { ...actual, sleepWithAbort: sleepWithAbortMock };
 });
@@ -44,10 +44,10 @@ vi.mock("./monitor/provider.runtime.js", () => ({
   monitorDiscordProvider: monitorDiscordProviderMock,
 }));
 
-type DiscordConfig = NonNullable<OConfig["channels"]>["discord"];
+type DiscordConfig = NonNullable<AurotroneConfig["channels"]>["discord"];
 function createCfg(
   discord: DiscordConfig = { enabled: true, token: "discord-token" },
-): OConfig {
+): AurotroneConfig {
   return { channels: { discord } };
 }
 
@@ -62,12 +62,12 @@ function resolveTarget(input: string, normalized: string, options: Partial<Targe
   return resolve({ cfg: createCfg(), accountId: "default", input, normalized, ...options });
 }
 
-function resolveAccount(cfg: OConfig, accountId = "default"): ResolvedDiscordAccount {
+function resolveAccount(cfg: AurotroneConfig, accountId = "default"): ResolvedDiscordAccount {
   return discordPlugin.config.resolveAccount(cfg, accountId);
 }
 
 function accountContext(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId = "default",
   statusPatchSink?: Parameters<typeof createStartAccountContext>[0]["statusPatchSink"],
 ) {
@@ -77,7 +77,7 @@ function accountContext(
   };
 }
 
-function startDiscordAccount(cfg: OConfig, accountId = "default") {
+function startDiscordAccount(cfg: AurotroneConfig, accountId = "default") {
   return discordPlugin.gateway!.startAccount!(accountContext(cfg, accountId));
 }
 
@@ -100,7 +100,7 @@ function prepareDiscordStartupMocks() {
 }
 
 async function expectDiscordStartupDelay(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   expectedMs: number,
 ) {
@@ -257,7 +257,7 @@ it.each([
 ] as const)("discordPlugin matches configured binding %s", (configuredId, expected) => {
   const provider = discordPlugin.bindings;
   assert(provider);
-  const binding: NonNullable<OConfig["bindings"]>[number] = {
+  const binding: NonNullable<AurotroneConfig["bindings"]>[number] = {
     type: "acp",
     agentId: "main",
     match: { channel: "discord", peer: { kind: "channel", id: configuredId } },
@@ -978,7 +978,7 @@ describe("discordPlugin groups", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       discordPlugin.groups?.resolveRequireMention?.({

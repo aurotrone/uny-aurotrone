@@ -7,7 +7,7 @@ import {
   type ChannelProgressDraftLine,
   compactChannelProgressDraftLine,
   selectPlanChecklistSteps,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import { SLACK_MAX_BLOCKS } from "./blocks-input.js";
 import { normalizeSlackOutboundText } from "./format.js";
 import { escapeSlackMrkdwn } from "./monitor/mrkdwn.js";
@@ -24,8 +24,8 @@ const SLACK_PROGRESS_TASK_TITLE_MAX = 120;
 const SLACK_PROGRESS_REASONING_TITLE_MAX = 250;
 const SLACK_PROGRESS_PLAN_FALLBACK_TITLE = "Thinking";
 const SLACK_PROGRESS_LINE_DELTA_RE = /(?:^|\s)\+(\d+)\s+[−-](\d+)(?=\s|$)/u;
-const SLACK_ATTENTION_TASK_PREFIX = "o-attention-";
-export const SLACK_SUMMARY_TASK_ID = "o_summary";
+const SLACK_ATTENTION_TASK_PREFIX = "aurotrone-attention-";
+export const SLACK_SUMMARY_TASK_ID = "aurotrone_summary";
 
 type SlackPlanTaskStatus = TaskUpdateChunk["status"];
 type SlackPlanTask = Pick<TaskUpdateChunk, "id" | "title" | "status" | "details" | "output">;
@@ -387,7 +387,7 @@ export function buildSlackProgressStreamChunks(params: {
     params.finalInProgressStatus === "error" &&
     !tasks.some((task) => task.status === "in_progress" || task.status === "error")
   ) {
-    tasks.push({ id: "o_attention", title: "Failed", status: "error" });
+    tasks.push({ id: "aurotrone_attention", title: "Failed", status: "error" });
   }
   if (!headline && tasks.length === 0) {
     return undefined;

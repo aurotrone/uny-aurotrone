@@ -2,7 +2,7 @@
 
 
 
-o_e2e_external_package_transition() (
+aurotrone_e2e_external_package_transition() (
   local baseline_version="$1" candidate_version="$2" evidence_dir="$3" stopped_pid="${4:-}"
   if [ -n "$stopped_pid" ] && kill -0 "$stopped_pid" 2>/dev/null; then
     echo "external package transition requires its Gateway owner to finish stopping" >&2
@@ -10,7 +10,7 @@ o_e2e_external_package_transition() (
   fi
   mkdir -p "$evidence_dir" || return "$?"
   local backup_dir
-  backup_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-transition-backup.XXXXXX")" || return "$?"
+  backup_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-transition-backup.XXXXXX")" || return "$?"
   trap 'rm -rf "$backup_dir"' EXIT
   chmod 700 "$backup_dir" || return "$?"
   aurotrone backup create --verify --output "$backup_dir/before.tar.gz" --json \
@@ -21,7 +21,7 @@ o_e2e_external_package_transition() (
       >"$evidence_dir/schema-before.json" || return "$?"
   fi
 
-  o_e2e_install_package "$evidence_dir/install.log" "external candidate installation" || return "$?"
+  aurotrone_e2e_install_package "$evidence_dir/install.log" "external candidate installation" || return "$?"
   aurotrone doctor --fix --non-interactive \
     >"$evidence_dir/doctor.log" 2>&1 || return "$?"
   if { [ "$baseline_version" = "2026.8.2" ] || [ "$baseline_version" = "2026.9.2" ]; } && [ "$candidate_version" = "2026.9.3" ]; then

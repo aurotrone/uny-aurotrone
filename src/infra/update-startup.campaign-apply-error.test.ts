@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { UpdateCheckLifecycle } from "./update-check-lifecycle.js";
 import {
   closeUpdateFixtureDatabases,
@@ -16,7 +16,7 @@ import {
 let machineState = await import("../state/config-machine-state-async.js");
 let { createGatewaySchedulerClock, createTestGatewayScheduler } =
   await import("../test-utils/gateway-scheduler-clock.js");
-let { createOTestState } = await import("../test-utils/o-test-state.js");
+let { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
 let sentinel = await import("./restart-sentinel.js");
 let { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");
 let { checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js");
@@ -29,7 +29,7 @@ async function importUpdateFixtureModules() {
   machineState = await import("../state/config-machine-state-async.js");
   ({ createGatewaySchedulerClock, createTestGatewayScheduler } =
     await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ createOTestState } = await import("../test-utils/o-test-state.js"));
+  ({ createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
   sentinel = await import("./restart-sentinel.js");
   ({ createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js"));
   ({ checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js"));
@@ -39,9 +39,9 @@ async function importUpdateFixtureModules() {
   ({ getUpdateAvailable, getUpdateSchedule } = await import("./update-status-state.js"));
 }
 
-vi.mock("./o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-root.js")>()),
-  resolveOPackageRoot: vi.fn(async () => "/opt/o"),
+vi.mock("./aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: vi.fn(async () => "/opt/aurotrone"),
 }));
 
 vi.mock("./update-check.js", async (importOriginal) => ({
@@ -61,11 +61,11 @@ vi.mock("../model-catalog/remote-refresh.js", async (original) => ({
 }));
 
 describe("scheduled update discovery and application", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   let clock: ReturnType<typeof createGatewaySchedulerClock>;
   let lifecycle: UpdateCheckLifecycle;
   let check: ReturnType<typeof createGatewayUpdateCheck>;
-  let config: OConfig;
+  let config: AurotroneConfig;
   const info = vi.fn();
 
   const createCheck = () =>
@@ -84,9 +84,9 @@ describe("scheduled update discovery and application", () => {
     clock = createGatewaySchedulerClock(Date.parse("2026-01-17T10:00:00Z"));
     vi.spyOn(Date, "now").mockImplementation(clock.clock.now);
     lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler(clock.clock));
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-update-campaign-apply-",
+      prefix: "aurotrone-update-campaign-apply-",
       env: {
         AUROTRONE_PROFILE: undefined,
         AUROTRONE_NO_AUTO_UPDATE: undefined,
@@ -237,7 +237,7 @@ describe("scheduled update discovery and application", () => {
       const tag = channel === "stable" ? "latest" : channel;
       config = { update: { channel, auto: { enabled: true } } };
       vi.mocked(checkUpdateStatus).mockResolvedValue({
-        root: "/opt/o",
+        root: "/opt/aurotrone",
         installKind: "package",
         packageManager: "npm",
       });

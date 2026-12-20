@@ -1,8 +1,8 @@
 import {
   definePluginEntry,
-  type OPluginServiceContextV2,
-} from "o/plugin-sdk/plugin-entry";
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotronePluginServiceContextV2,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMcpEventSourceOptions, resolveMcpEventsConfig } from "./src/config.js";
 import { createCallbackHandler } from "./src/http.js";
 import { CALLBACK_PREFIX, MCP_EVENTS_PROFILE } from "./src/protocol.js";
@@ -19,7 +19,7 @@ const McpEventsParameters = {
   additionalProperties: false,
 };
 
-function currentCron(context: OPluginServiceContextV2): EventCron {
+function currentCron(context: AurotronePluginServiceContextV2): EventCron {
   const cron = context.getCron?.();
   if (!cron?.readEventSources || !cron.runEvent) {
     throw new Error("MCP Events requires Gateway event-driven automation admission");
@@ -143,7 +143,7 @@ export default definePluginEntry({
       validateCronEventOptions(options) {
         resolveMcpEventSourceOptions(options);
       },
-      async start(context: OPluginServiceContextV2) {
+      async start(context: AurotronePluginServiceContextV2) {
         const config = resolveMcpEventsConfig(
           context.config.plugins?.entries?.["mcp-events"]?.config,
         );

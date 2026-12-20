@@ -1,14 +1,14 @@
-import { parseBrowserHttpUrl } from "o/plugin-sdk/browser-cdp";
-import { extractErrorCode, formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { formatCliCommand } from "o/plugin-sdk/setup-tools";
-import { fetchWithSsrFGuard, isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
+import { parseBrowserHttpUrl } from "aurotrone/plugin-sdk/browser-cdp";
+import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
+import { fetchWithSsrFGuard, isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   normalizeOptionalString,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { withTimeout } from "../sdk-node-runtime.js";
 import { getBridgeAuthForPort } from "./bridge-auth-registry.js";
 import { resolveBrowserConfig, resolveProfile } from "./config.js";
@@ -70,7 +70,7 @@ function withLoopbackBrowserAuth(
   const headers = new Headers(init?.headers ?? {});
   if (
     headers.has("authorization") ||
-    headers.has("x-o-password") ||
+    headers.has("x-aurotrone-password") ||
     !isLoopbackHost(URL.parse(url)?.hostname ?? "")
   ) {
     return { ...init, headers };
@@ -85,7 +85,7 @@ function withLoopbackBrowserAuth(
       if (auth?.token) {
         headers.set("Authorization", `Bearer ${auth.token}`);
       } else if (auth?.password) {
-        headers.set("x-o-password", auth.password);
+        headers.set("x-aurotrone-password", auth.password);
       } else {
         continue;
       }

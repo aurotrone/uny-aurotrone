@@ -1,11 +1,11 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   collectErrorGraphCandidates,
   formatErrorMessage,
   PlatformMessageNotDispatchedError,
   readErrorName,
-} from "o/plugin-sdk/error-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { TelegramMessageDispatchReplayForgetError } from "./message-dispatch-dedupe.js";
 import { isTelegramMessageTooLongError } from "./send-error-predicates.js";
 import { TelegramIngressPayloadError } from "./telegram-ingress-spool.payload.js";

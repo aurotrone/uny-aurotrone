@@ -1,21 +1,21 @@
 import type {
   ChannelGatewayContext,
   ChannelOutboundAdapter,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import {
   bindIngressLifecycleToReplyOptions,
   runPassiveAccountLifecycle,
-} from "o/plugin-sdk/channel-outbound";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-import { attachChannelToResult } from "o/plugin-sdk/channel-send-result";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import { attachChannelToResult } from "aurotrone/plugin-sdk/channel-send-result";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   chunkTextForOutbound,
   sanitizeAssistantVisibleText,
   stripMarkdown,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { normalizeNostrAllowEntry, nostrIngressIdentity } from "./ingress-identity.js";
 import { startNostrBus, type NostrBusHandle } from "./nostr-bus.js";
 import { normalizePubkey } from "./nostr-key-utils.js";
@@ -28,7 +28,7 @@ function normalizeRelayLifecycleKey(relay: string): string {
   return new URL(relay).toString();
 }
 
-function projectNostrText(text: string, cfg: OConfig, accountId?: string | null): string {
+function projectNostrText(text: string, cfg: AurotroneConfig, accountId?: string | null): string {
   const core = getNostrRuntime();
   const tableMode = core.channel.text.resolveMarkdownTableMode({
     cfg,
@@ -88,7 +88,7 @@ export async function startNostrGatewayAccount(
   const resolveInboundAccess = async (
     senderPubkey: string,
     rawBody: string,
-    contextBinding?: import("o/plugin-sdk/channel-ingress-runtime").ChannelIngressContextBinding,
+    contextBinding?: import("aurotrone/plugin-sdk/channel-ingress-runtime").ChannelIngressContextBinding,
   ) =>
     await channelRuntime.inbound.ingress.resolveStable({
       channelId: "nostr",
@@ -165,7 +165,7 @@ export async function startNostrGatewayAccount(
             return;
           }
 
-          const { dispatchInboundDirectDm } = await import("o/plugin-sdk/channel-inbound");
+          const { dispatchInboundDirectDm } = await import("aurotrone/plugin-sdk/channel-inbound");
           await dispatchInboundDirectDm({
             channelRuntime,
             resolveChannelIngress: async (contextBinding) => {
@@ -279,7 +279,7 @@ export const nostrPairingTextAdapter = {
     message,
     accountId,
   }: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     id: string;
     message: string;
     accountId?: string;

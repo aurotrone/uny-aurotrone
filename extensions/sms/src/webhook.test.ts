@@ -1,9 +1,9 @@
 import type { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { Readable } from "node:stream";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createFixtureLifetime } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SmsDeliveryRecorder } from "./delivery-observations.js";
 import { createSmsWebhookHandler, type SmsWebhookHandlerParams } from "./webhook.js";
@@ -85,7 +85,7 @@ function streamRequest(read: () => void): IncomingMessage {
 
 function expectDurable(res: ReturnType<typeof createResponse>) {
   expect(res.statusCode).toBe(200);
-  expect(res.setHeaderMock).toHaveBeenCalledWith("x-o-delivery-accepted", "durable");
+  expect(res.setHeaderMock).toHaveBeenCalledWith("x-aurotrone-delivery-accepted", "durable");
 }
 
 const heldCommits: Array<{ retire: () => void; drain: () => Promise<void> }> = [];
@@ -219,7 +219,7 @@ describe("createSmsWebhookHandler", () => {
         );
         expect(res.endMock).not.toHaveBeenCalled();
         expect(res.setHeaderMock).not.toHaveBeenCalledWith(
-          "x-o-delivery-accepted",
+          "x-aurotrone-delivery-accepted",
           "durable",
         );
         commit.resolve();
@@ -239,7 +239,7 @@ describe("createSmsWebhookHandler", () => {
     const res = await f.post(f.statusForm({ AccountSid: "AC-other", MessageStatus: "failed" }));
     expect(f.delivery.record).not.toHaveBeenCalled();
     expect(enqueueSmsIngress).not.toHaveBeenCalled();
-    expect(res.setHeaderMock).not.toHaveBeenCalledWith("x-o-delivery-accepted", "durable");
+    expect(res.setHeaderMock).not.toHaveBeenCalledWith("x-aurotrone-delivery-accepted", "durable");
   });
 
   it.each(["delivery", "ingress"] as const)(
@@ -261,7 +261,7 @@ describe("createSmsWebhookHandler", () => {
         failure,
       );
       expect(res.endMock).not.toHaveBeenCalled();
-      expect(res.setHeaderMock).not.toHaveBeenCalledWith("x-o-delivery-accepted", "durable");
+      expect(res.setHeaderMock).not.toHaveBeenCalledWith("x-aurotrone-delivery-accepted", "durable");
       if (kind === "delivery") {
         expect(enqueueSmsIngress).not.toHaveBeenCalled();
       }

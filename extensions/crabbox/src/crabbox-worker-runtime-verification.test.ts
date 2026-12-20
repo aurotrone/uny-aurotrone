@@ -10,7 +10,7 @@ const expected: CrabboxRuntimeInstallationIdentity = {
     bytes: 123,
     manifestSha256: "b".repeat(64),
     buildId: "fixture-build",
-    oVersion: "2026.8.1",
+    aurotroneVersion: "2026.8.1",
     enabledPluginIds: ["fixture"],
   },
   workerBundle: {
@@ -20,12 +20,12 @@ const expected: CrabboxRuntimeInstallationIdentity = {
   },
 };
 const receipt = {
-  schema: "o.runtime-installation.v1",
+  schema: "aurotrone.runtime-installation.v1",
   installationVerified: true,
   disposition: "installed",
   ...expected,
 };
-const line = (value: unknown) => `o.runtime-installed:${JSON.stringify(value)}`;
+const line = (value: unknown) => `aurotrone.runtime-installed:${JSON.stringify(value)}`;
 
 describe("native runtime installation receipts", () => {
   it.each(["installed", "existing-verified"])(

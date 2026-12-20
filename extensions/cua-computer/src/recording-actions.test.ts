@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, onTestFinished } from "vitest";
 import { driver, execution } from "./commands.test-helpers.js";
 import {
@@ -66,7 +66,7 @@ it("maps each recording tool while projecting only opaque resource handles", asy
 });
 
 it("rejects malformed, absolute, traversal, and symlink-escaped replay resources", async () => {
-  const outside = await fs.mkdtemp(path.join(os.tmpdir(), "o-cua-resource-outside-"));
+  const outside = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cua-resource-outside-"));
   onTestFinished(() => fs.rm(outside, { recursive: true, force: true }));
   const active = await createRecording();
 

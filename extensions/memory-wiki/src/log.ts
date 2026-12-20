@@ -2,8 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
-import { appendRegularFile } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { appendRegularFile } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listMemoryWikiPagePaths } from "./bounded-walk.js";
 
 type MemoryWikiLogEntry = {

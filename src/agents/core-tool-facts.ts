@@ -24,7 +24,7 @@ export type CoreToolDefinition = CoreToolFacts & {
   profiles: ToolProfileId[];
   executionLocation?: "placement" | "gateway";
   includeInSectionGroup?: boolean;
-  includeInOGroup?: boolean;
+  includeInAurotroneGroup?: boolean;
   alsoInGroups?: string[];
 };
 
@@ -45,7 +45,7 @@ function coreTools<const Id extends string>(
 }
 
 export const CORE_TOOL_DEFINITIONS = [
-  ...coreTools("agents", { profiles: ["coding", "messaging"], includeInOGroup: true }, [
+  ...coreTools("agents", { profiles: ["coding", "messaging"], includeInAurotroneGroup: true }, [
     ["decision_evaluate"],
   ]),
   ...coreTools(
@@ -64,13 +64,13 @@ export const CORE_TOOL_DEFINITIONS = [
     ["process", { executionLocation: "placement", factoryFamily: "shell" }],
     [
       "code_execution",
-      { includeInOGroup: true, factoryFamily: undefined, pluginBuilt: true },
+      { includeInAurotroneGroup: true, factoryFamily: undefined, pluginBuilt: true },
     ],
     [
       "secrets",
       {
         profiles: ["coding", "messaging"],
-        includeInOGroup: true,
+        includeInAurotroneGroup: true,
       },
     ],
   ]),
@@ -78,21 +78,21 @@ export const CORE_TOOL_DEFINITIONS = [
     "web",
     {
       profiles: ["coding"],
-      includeInOGroup: true,
+      includeInAurotroneGroup: true,
       replay: "both",
     },
     [["web_search"], ["web_fetch"], ["x_search", { factoryFamily: undefined, pluginBuilt: true }]],
   ),
   ...coreTools(
     "memory",
-    { profiles: ["coding"], includeInOGroup: true, factoryFamily: undefined },
+    { profiles: ["coding"], includeInAurotroneGroup: true, factoryFamily: undefined },
     [
       ["memory_search", { pluginBuilt: true }],
       ["memory_get", { replay: "both", pluginBuilt: true }],
       ["personal_instructions", { profiles: ["coding", "messaging"], factoryFamily: "aurotrone" }],
     ],
   ),
-  ...coreTools("sessions", { profiles: ["coding", "messaging"], includeInOGroup: true }, [
+  ...coreTools("sessions", { profiles: ["coding", "messaging"], includeInAurotroneGroup: true }, [
     ["presence", { executionLocation: "gateway", profiles: ["minimal", "coding", "messaging"] }],
     ["sessions"],
     ["sessions_create", { factoryFamily: undefined }],
@@ -114,10 +114,10 @@ export const CORE_TOOL_DEFINITIONS = [
   ]),
   ...coreTools(
     "github",
-    { profiles: ["coding"], includeInOGroup: true, alsoInGroups: ["sessions"] },
+    { profiles: ["coding"], includeInAurotroneGroup: true, alsoInGroups: ["sessions"] },
     [["github_identity_status"], ["github_publish"]],
   ),
-  ...coreTools("ui", { profiles: ["coding"], includeInOGroup: true }, [
+  ...coreTools("ui", { profiles: ["coding"], includeInAurotroneGroup: true }, [
     [
       "browser",
       { executionLocation: "placement", profiles: [], factoryFamily: undefined, pluginBuilt: true },
@@ -129,25 +129,25 @@ export const CORE_TOOL_DEFINITIONS = [
     ["portal", { executionLocation: "gateway" }],
     [
       "canvas",
-      { profiles: [], includeInOGroup: false, factoryFamily: undefined, pluginBuilt: true },
+      { profiles: [], includeInAurotroneGroup: false, factoryFamily: undefined, pluginBuilt: true },
     ],
     ["show_widget", { profiles: [] }],
   ]),
-  ...coreTools("messaging", { profiles: ["messaging"], includeInOGroup: true }, [
+  ...coreTools("messaging", { profiles: ["messaging"], includeInAurotroneGroup: true }, [
     ["message"],
   ]),
-  ...coreTools("automation", { profiles: [], includeInOGroup: true }, [
+  ...coreTools("automation", { profiles: [], includeInAurotroneGroup: true }, [
     [AUTOMATIONS_TOOL_NAME, { profiles: ["coding"] }],
     ["gateway", { profiles: ["minimal", "coding", "messaging"] }],
     ["plugins", { profiles: ["coding"] }],
     ["aurotrone"],
   ]),
-  ...coreTools("nodes", { profiles: [], includeInOGroup: true }, [
+  ...coreTools("nodes", { profiles: [], includeInAurotroneGroup: true }, [
     ["nodes"],
     ["computer", { executionLocation: "placement" }],
     ["mobile_ui"],
   ]),
-  ...coreTools("agents", { profiles: ["coding"], includeInOGroup: true }, [
+  ...coreTools("agents", { profiles: ["coding"], includeInAurotroneGroup: true }, [
     ["agents_list", { profiles: [], replay: "both" }],
     ["get_goal", { replay: "both" }],
     ["create_goal"],
@@ -162,12 +162,12 @@ export const CORE_TOOL_DEFINITIONS = [
     ["skills_search", { replay: "blind" }],
     ["skills_read", { replay: "blind" }],
   ]),
-  ...coreTools("media", { profiles: ["coding"], includeInOGroup: true }, [
+  ...coreTools("media", { profiles: ["coding"], includeInAurotroneGroup: true }, [
     ["view_image", { replay: "both" }],
     ["image_generate"],
     ["music_generate"],
     ["video_generate"],
-    ["transcripts", { profiles: [], includeInSectionGroup: false, includeInOGroup: false }],
+    ["transcripts", { profiles: [], includeInSectionGroup: false, includeInAurotroneGroup: false }],
     ["tts", { profiles: [] }],
     ["pdf", { profiles: [], replay: "recorded" }],
   ]),
@@ -199,11 +199,11 @@ export function listReadOnlyCoreToolIds(): string[] {
     .map(([id]) => id);
 }
 
-export type OCodingToolConstructionPlan = {
+export type AurotroneCodingToolConstructionPlan = {
   includeBaseCodingTools: boolean;
   includeShellTools: boolean;
   includeChannelTools: boolean;
-  includeOTools: boolean;
+  includeAurotroneTools: boolean;
   includePluginTools: boolean;
 };
 
@@ -269,11 +269,11 @@ function buildCoreToolGroupMap() {
       sectionToolMap.set(groupId, list);
     }
   }
-  const oTools = CORE_TOOL_DEFINITIONS.filter((tool) => tool.includeInOGroup).map(
+  const aurotroneTools = CORE_TOOL_DEFINITIONS.filter((tool) => tool.includeInAurotroneGroup).map(
     (tool) => tool.id,
   );
   return {
-    "group:aurotrone": oTools,
+    "group:aurotrone": aurotroneTools,
     ...Object.fromEntries(sectionToolMap.entries()),
   };
 }

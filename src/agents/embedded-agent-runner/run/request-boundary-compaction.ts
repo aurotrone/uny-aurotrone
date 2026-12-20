@@ -336,8 +336,8 @@ export function createRequestBoundaryCompaction(params: {
         assembledView?.isCurrent(manager, (id) => {
           const entry = manager[sessionManagerReadTranscriptEntry](id);
           return entry?.type === "custom" &&
-            (entry.customType === "o.system-prompt" ||
-              entry.customType === "o.cache-ttl")
+            (entry.customType === "aurotrone.system-prompt" ||
+              entry.customType === "aurotrone.cache-ttl")
             ? entry.parentId
             : undefined;
         });

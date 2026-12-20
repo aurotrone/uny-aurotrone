@@ -3,13 +3,13 @@ import {
   GatewayRequestError,
   resolveGatewayErrorDetailCode,
 } from "../../api/gateway-connect-errors.ts";
-import { auroNameFromHostname } from "../../components/o-id/auro-name.ts";
+import { auroNameFromHostname } from "../../components/aurotrone-id/auro-name.ts";
 import { RetryAction, SettingsRow, SettingsStatus } from "../../components/solid/settings-ui.tsx";
 import { registerProfileEnglish } from "../../i18n/locales/en-profile.ts";
 import { formatUiError } from "../../lib/format-error.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
-import { linkOIdToProfile } from "../../lib/o-id/link-profile.ts";
-import type { OIdStatusResult } from "../../lib/o-id/types.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import { linkAurotroneIdToProfile } from "../../lib/aurotrone-id/link-profile.ts";
+import type { AurotroneIdStatusResult } from "../../lib/aurotrone-id/types.ts";
 import { useApplication } from "../../lib/reactive/context.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 
@@ -23,27 +23,27 @@ type RowState =
   | { kind: "failed" }
   | { kind: "ready"; links: Link[]; auro: string | null; canLink: boolean };
 
-export function OIdIdentity() {
+export function AurotroneIdIdentity() {
   const context = useApplication();
   const [state, setState] = createSignal<RowState>(
-    AurotroneIdFeatureSignal().aborted ? { kind: "off" } : { kind: "loading" },
+    openAuroIdFeatureSignal().aborted ? { kind: "off" } : { kind: "loading" },
   );
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   const client = () => context.gateway.snapshot.client;
   const load = async () => {
     const current = client();
-    if (!current || AurotroneIdFeatureSignal().aborted) {
+    if (!current || openAuroIdFeatureSignal().aborted) {
       setState({ kind: "off" });
       return;
     }
-    const status = await current.request<OIdStatusResult>("oId.status", {});
+    const status = await current.request<AurotroneIdStatusResult>("aurotroneId.status", {});
     if (status.status.state === "off") {
       setState({ kind: "off" });
       return;
     }
     const canLink = status.accountSignIn === "device";
-    const { linked } = await current.request<{ linked: Link[] }>("oId.account", {
+    const { linked } = await current.request<{ linked: Link[] }>("aurotroneId.account", {
       action: "link_status",
     });
     if (!canLink && linked.length === 0) {
@@ -77,7 +77,7 @@ export function OIdIdentity() {
       await load();
     } catch (cause) {
       setError(
-        formatUiError(cause instanceof Error ? cause.message : t("profilePage.oId.failed")),
+        formatUiError(cause instanceof Error ? cause.message : t("profilePage.aurotroneId.failed")),
       );
     } finally {
       setBusy(false);
@@ -89,24 +89,24 @@ export function OIdIdentity() {
       if (!current) {
         return;
       }
-      const outcome = await linkOIdToProfile(current);
+      const outcome = await linkAurotroneIdToProfile(current);
       if (outcome === "linked_elsewhere") {
-        setError(t("profilePage.oId.linkedElsewhere"));
+        setError(t("profilePage.aurotroneId.linkedElsewhere"));
       } else if (outcome === "link_approval_required") {
-        setError(t("profilePage.oId.approvalRequired"));
+        setError(t("profilePage.aurotroneId.approvalRequired"));
       } else if (outcome === "profile_linked") {
-        setError(t("profilePage.oId.profileLinked"));
+        setError(t("profilePage.aurotroneId.profileLinked"));
       } else if (outcome === "owner_profile" || outcome === "profile_changed") {
-        setError(t("profilePage.oId.failed"));
+        setError(t("profilePage.aurotroneId.failed"));
       }
     });
   const unlink = () =>
     run(async () => {
-      await client()?.request("oId.account", { action: "unlink" });
+      await client()?.request("aurotroneId.account", { action: "unlink" });
     });
   const label = (linked: Link, auro: string | null) => {
-    const email = linked.email ?? t("profilePage.oId.title");
-    return linked.owner && auro ? t("profilePage.oId.ownerOf", { email, auro }) : email;
+    const email = linked.email ?? t("profilePage.aurotroneId.title");
+    return linked.owner && auro ? t("profilePage.aurotroneId.ownerOf", { email, auro }) : email;
   };
   const ready = () => {
     const current = state();
@@ -117,27 +117,27 @@ export function OIdIdentity() {
     <button
       class="btn btn--sm"
       disabled={disabled}
-      aria-label={t("profilePage.oId.link")}
+      aria-label={t("profilePage.aurotroneId.link")}
       onClick={() => void link()}
     >
-      {t("profilePage.oId.linkShort")}
+      {t("profilePage.aurotroneId.linkShort")}
     </button>
   );
   return (
     <Show when={state().kind !== "off"}>
       <SettingsRow
-        setting="profile.oId"
-        title={t("profilePage.oId.title")}
+        setting="profile.aurotroneId"
+        title={t("profilePage.aurotroneId.title")}
         description={
           <Switch>
             <Match when={state().kind === "loading"}>
               <SettingsStatus kind="muted" label={t("common.loading")} />
             </Match>
             <Match when={state().kind === "unavailable"}>
-              <SettingsStatus kind="muted" label={t("profilePage.oId.unavailable")} />
+              <SettingsStatus kind="muted" label={t("profilePage.aurotroneId.unavailable")} />
             </Match>
             <Match when={state().kind === "failed"}>
-              <SettingsStatus kind="danger" label={t("profilePage.oId.loadFailed")} />
+              <SettingsStatus kind="danger" label={t("profilePage.aurotroneId.loadFailed")} />
             </Match>
             <Match when={ready()}>
               {(current) => (
@@ -145,8 +145,8 @@ export function OIdIdentity() {
                   when={current().links.length > 0}
                   fallback={
                     <>
-                      <SettingsStatus kind="muted" label={t("profilePage.oId.notLinked")} />
-                      <span> {t("profilePage.oId.notLinkedHelp")}</span>
+                      <SettingsStatus kind="muted" label={t("profilePage.aurotroneId.notLinked")} />
+                      <span> {t("profilePage.aurotroneId.notLinkedHelp")}</span>
                     </>
                   }
                 >
@@ -173,7 +173,7 @@ export function OIdIdentity() {
                 <Show when={current().canLink}>
                   <Show when={current().links.length > 0} fallback={linkButton(busy())}>
                     <button class="btn btn--sm" disabled={busy()} onClick={() => void unlink()}>
-                      {t("profilePage.oId.unlink")}
+                      {t("profilePage.aurotroneId.unlink")}
                     </button>
                   </Show>
                 </Show>

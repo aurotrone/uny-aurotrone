@@ -6,7 +6,7 @@ import { readResolvedSessionStoreTargetsInWorker } from "../../config/sessions/s
 import type { ResolvedSessionEntryStoreTarget } from "../../config/sessions/session-accessor.types.js";
 import { getSessionMaintenanceActivityAt } from "../../config/sessions/store-maintenance-activity.js";
 import { isTerminalSessionStatus, type SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveSessionWorkerPlacementContext,
   type SessionWorkerPlacementContext,
@@ -22,8 +22,8 @@ import {
   sessionChanges,
   sessionChangeScopeAffectsStoredRows,
 } from "../../sessions/session-row-changes.js";
-import { captureOStateDatabaseReadAdmission } from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { captureAurotroneStateDatabaseReadAdmission } from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { WorktreeRemovalLockError } from "./removal-errors.js";
 import { IDLE_GC_MS } from "./retention.js";
 import type {
@@ -35,18 +35,18 @@ import type {
 export type WorktreeOwnerCleanup = { terminalBefore: number };
 
 function prepareConditionalPlacements(statePath: string, env?: NodeJS.ProcessEnv) {
-  const admission = captureOStateDatabaseReadAdmission(statePath);
+  const admission = captureAurotroneStateDatabaseReadAdmission(statePath);
   const matches = (path: string) => {
     if (path === statePath) {
       return true;
     }
-    const identity = captureOStateDatabaseReadAdmission(path).identity;
+    const identity = captureAurotroneStateDatabaseReadAdmission(path).identity;
     return (
       identity.key === admission.identity.key && identity.birthtime === admission.identity.birthtime
     );
   };
   const scopeChanged = () =>
-    !matches(resolveOStateSqlitePath()) || !matches(resolveOStateSqlitePath(env));
+    !matches(resolveAurotroneStateSqlitePath()) || !matches(resolveAurotroneStateSqlitePath(env));
   if (scopeChanged()) {
     throw new WorktreeRemovalLockError("busy", "worker placement state directory differs");
   }
@@ -63,13 +63,13 @@ function prepareConditionalPlacements(statePath: string, env?: NodeJS.ProcessEnv
 }
 
 export function createManagedWorktreeOwnerPolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   conditional?: WorktreeOwnerCleanup,
   env?: NodeJS.ProcessEnv,
 ): Required<
   Pick<WorktreeCleanupOwnerPolicy, "prepareOwners" | "readOwnerState" | "withOwnerCleanup">
 > {
-  const statePath = conditional ? resolveOStateSqlitePath(env) : undefined;
+  const statePath = conditional ? resolveAurotroneStateSqlitePath(env) : undefined;
   type PlacementFacts = {
     context: SessionWorkerPlacementContext;
     current: (target: ResolvedSessionEntryStoreTarget) => Iterable<WorkerSessionPlacementRecord>;

@@ -1,26 +1,26 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type {
   AgentHarnessAttemptParamsV2,
   AnyAgentTool,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   copyAgentToolMetadata,
   gateAgentToolExecution,
   markAgentToolExecutionUnavailable,
   resolveTurnToolSurface,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createAgentHarnessHostCapabilitiesForTest,
   createMockPluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { wrapExternalContent } from "o/plugin-sdk/security-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { wrapExternalContent } from "aurotrone/plugin-sdk/security-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { Type } from "typebox";
 import { afterEach, assert, describe, expect, it, vi, type Mock } from "vitest";
 import { createAttemptParams } from "./agentsapi-attempt.test-helpers.js";
@@ -344,7 +344,7 @@ async function withFixtureTool(
   messageToolFinalByDefault?: boolean,
   contextTokenBudget?: number,
 ) {
-  await withOTestState({ label: "agentsapi-tool-results" }, async (state) => {
+  await withAurotroneTestState({ label: "agentsapi-tool-results" }, async (state) => {
     const attempt = createAttemptParams({
       workspaceDir: state.workspaceDir,
       agentDir: state.agentDir(),
@@ -413,7 +413,7 @@ it.each([
   ["guarded", false],
   ["full", true],
 ] as const)("applies %s PDF access with recordedRoot=%s", async (permissionMode, recordedRoot) => {
-  await withOTestState({ label: "agentsapi-gateway-permissions" }, async (state) => {
+  await withAurotroneTestState({ label: "agentsapi-gateway-permissions" }, async (state) => {
     const sessionRoot = recordedRoot
       ? path.join(state.workspaceDir, "project")
       : state.workspaceDir;

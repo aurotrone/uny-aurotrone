@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/af42b39f7aa22bd10c0b305d8bc039d4014a2821/extensions/qwen/index.ts
       revision: af42b39f7aa22bd10c0b305d8bc039d4014a2821
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [qwen]
   runtimes: [embedded]

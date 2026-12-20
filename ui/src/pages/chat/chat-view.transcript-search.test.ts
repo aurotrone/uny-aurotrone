@@ -87,7 +87,7 @@ it("closes from the search button after its tooltip and restores focus without c
     "search control",
   );
   target.focus();
-  const tooltip = expectDefined(target.closest("o-tooltip"), "search tooltip");
+  const tooltip = expectDefined(target.closest("aurotrone-tooltip"), "search tooltip");
   await tooltip.updateComplete;
   expect(tooltip.hasAttribute("open")).toBe(true);
   target.dispatchEvent(escape());

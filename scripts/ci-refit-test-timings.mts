@@ -83,7 +83,7 @@ async function main() {
     options: {
       runs: { type: "string", default: "5" },
       "tooling-run": { type: "string", multiple: true },
-      repo: { type: "string", default: "o/o" },
+      repo: { type: "string", default: "aurotrone/aurotrone" },
       "dry-run": { type: "boolean", default: false },
       capture: { type: "string" },
       replay: { type: "string" },
@@ -672,8 +672,8 @@ async function main() {
     await sampleWorkflow("ci.yml", "main");
     validateContributors();
     for (const workflow of [
-      "o-release-checks.yml",
-      "o-live-and-e2e-checks-reusable.yml",
+      "aurotrone-release-checks.yml",
+      "aurotrone-live-and-e2e-checks-reusable.yml",
     ]) {
       await sampleWorkflow(workflow, "release");
     }

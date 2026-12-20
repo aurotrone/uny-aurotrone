@@ -18,7 +18,7 @@ import { captureRuntimeStateEnvironment } from "../../config/paths.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { withSessionEntriesFromStoresInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { captureSessionEntryMetadataRead } from "../../config/sessions/session-entry-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareBundledDiscoveryMode } from "../../plugins/bundled-discovery-state.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { resolvePluginMetadataSnapshotAsync } from "../../plugins/plugin-metadata-snapshot.js";
@@ -28,7 +28,7 @@ import { isIncognitoSessionKey, parseAgentSessionKey } from "../../routing/sessi
 import { resolveSessionPinnedHarnessId } from "../../sessions/agent-harness-session-key.js";
 import { resolveStoredModelOverrideAsync } from "../../sessions/stored-model-overrides.js";
 import type { GatewayAgentRuntime } from "../../shared/session-types.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { resolveStoredSessionKeyForAgentStore } from "../session-store-key.js";
 import { resolveSessionSelectedModelRef } from "../session-utils-model-selection.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
@@ -39,7 +39,7 @@ import type { WorkerPlacementExecutionMode } from "./placement-record.js";
 export { resolveWorkerPlacementCapabilities } from "./placement-capabilities.js";
 
 export function resolveWorkerPlacementSessionRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: SessionEntry;
   agentId: string;
   sessionKey: string;
@@ -84,7 +84,7 @@ export async function resolveWorkerPlacementSessionRuntimeAsync(
     }),
     prepareBundledDiscoveryMode(preparedEnvironment),
     resolveSharedAuthStoreOwnershipAsync(
-      captureOStateReadWorkerContext({ env: preparedEnvironment }),
+      captureAurotroneStateReadWorkerContext({ env: preparedEnvironment }),
     ),
   ]);
   params.assertCurrent?.();
@@ -288,7 +288,7 @@ export function resolveWorkerPlacementExecutionMode(
 }
 
 export function resolveDefaultWorkerPlacementExecutionMode(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): WorkerPlacementExecutionMode | undefined {
   const defaultModel = resolveDefaultModelForAgent(params);

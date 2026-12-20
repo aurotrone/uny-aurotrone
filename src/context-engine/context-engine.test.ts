@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createContextEngineLogicalTurnLease as createLease } from "../agents/harness/context-engine-logical-turn.js";
@@ -10,7 +10,7 @@ import {
   runWithSessionTranscriptReadFence,
   SessionTranscriptReadFenceError,
 } from "../config/sessions/session-transcript-read-fence.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   clearMemoryPluginState,
   registerMemoryPromptPreparation,
@@ -71,7 +71,7 @@ let sequence = 0;
 let id: string;
 let raw: ContextEngine;
 const owned = new Set<ContextEngine>();
-const config = (engineId = id): OConfig => ({
+const config = (engineId = id): AurotroneConfig => ({
   plugins: { slots: { contextEngine: engineId }, allow: ["fixture"] },
 });
 const engine = () => resolve(config());
@@ -131,7 +131,7 @@ async function expectFallback(value: ContextEngine, operation: string, reason: s
 }
 
 it("delegates compaction with caller identity overriding runtime context", async () => {
-  const sessionTarget = { ...target, storePath: "/tmp/o-agent.sqlite" };
+  const sessionTarget = { ...target, storePath: "/tmp/aurotrone-agent.sqlite" };
   const result = {
     ok: true,
     compacted: false,

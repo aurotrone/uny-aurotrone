@@ -141,7 +141,7 @@ async function prepareManifest(cwd, runtimeOnly) {
   } catch (error) {
     if (error?.code === "EEXIST") {
       throw new Error(
-        `Another package preparation owns ${PACKAGE_JSON_PATH}; wait for it to finish or run \`node scripts/o-postpack.mjs\` after an interrupted pack.`,
+        `Another package preparation owns ${PACKAGE_JSON_PATH}; wait for it to finish or run \`node scripts/aurotrone-postpack.mjs\` after an interrupted pack.`,
         { cause: error },
       );
     }

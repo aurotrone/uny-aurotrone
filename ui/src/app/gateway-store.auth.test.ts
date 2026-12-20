@@ -25,7 +25,7 @@ import {
 import { loadSettings, persistSessionToken, saveSettings } from "./settings.ts";
 import { resolveApplicationStartupSettings } from "./startup-settings.ts";
 
-const RELOAD_GUARD_KEY = "o.controlUi.staleChunkReloadBuildId";
+const RELOAD_GUARD_KEY = "aurotrone.controlUi.staleChunkReloadBuildId";
 
 function stubBuildReloadDocument(href = "http://127.0.0.1:18789/chat/main") {
   const replace = vi.fn<(url: string) => void>();
@@ -268,7 +268,7 @@ describe("createApplicationGateway authentication diagnostics", () => {
       }
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(
-        new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("X-O-Reachability-Probe"),
+        new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get("X-Aurotrone-Reachability-Probe"),
       ).toBe("1");
       probe.resolve(new Response(null, { status: 200 }));
       if (handoff === "retired") {
@@ -545,7 +545,7 @@ describe("createApplicationGateway authentication diagnostics", () => {
       groups: [],
       sectionOrder: [],
     };
-    const peerBootKey = "o.control.bootRecord.v1:" + settings.gatewayUrl;
+    const peerBootKey = "aurotrone.control.bootRecord.v1:" + settings.gatewayUrl;
     ({ gateway, current } = createStore({ settings }));
     try {
       gateway.connect();
@@ -564,8 +564,8 @@ describe("createApplicationGateway authentication diagnostics", () => {
       await clearStoredChatSnapshots();
     }
   });
-  const helloUrl = "https://canvas.test/__o__/cap/hello";
-  const refreshedUrl = "https://canvas.test/__o__/cap/refreshed";
+  const helloUrl = "https://canvas.test/__aurotrone__/cap/hello";
+  const refreshedUrl = "https://canvas.test/__aurotrone__/cap/refreshed";
   const acceptCanvas = (scopes?: string[]) =>
     accept({
       ...HELLO,

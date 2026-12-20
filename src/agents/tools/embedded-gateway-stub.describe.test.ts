@@ -6,7 +6,7 @@ import {
   holdForeground,
   seedRow,
 } from "../../gateway/session-row-projection.read-fixture.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   bindEmbeddedSessionRowProjection,
   createEmbeddedCallGateway,
@@ -14,7 +14,7 @@ import {
 import { createSessionsListTool } from "./sessions-list-tool.js";
 
 it("keeps embedded inventory unranked by shared pins and global descriptions bound to their agent", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {}, work: {} } } };
     setRuntimeConfigSnapshot(cfg);
     for (const agentId of ["main", "work"]) {

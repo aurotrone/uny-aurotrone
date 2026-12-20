@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { flushDiagnosticsTimeline } from "../infra/diagnostics-timeline.js";
 import { expectPartialCall } from "../test-utils/expect-partial-call.js";
+import { expectText } from "../test-utils/text-assertions.js";
 import { ExpectedCliError, formatCliJsonFailure } from "./failure-output.js";
 import { registerPluginsCli } from "./plugins-cli.js";
 import {
@@ -67,7 +68,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtime = mocks.defaultRuntime;
 const loadFeed = mocks.loadConfiguredHostedOfficialExternalPluginCatalogEntries;
 const output = () => runtime.log.mock.calls.map(([value]) => String(value)).join("\n");
-const privateUrl = "https://user:secret@packages.acme.example/o/feed?token=leak#frag";
+const privateUrl = "https://user:secret@packages.acme.example/aurotrone/feed?token=leak#frag";
 const calendar = {
   name: "@acme/calendar",
   aurotrone: { plugin: { id: "acme-calendar", label: "Acme Calendar" } },
@@ -93,7 +94,7 @@ afterEach(() => {
 });
 
 function timeline(): string {
-  const filename = path.join(tempDirs.make("o-marketplace-"), "timeline.jsonl");
+  const filename = path.join(tempDirs.make("aurotrone-marketplace-"), "timeline.jsonl");
   vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", filename);
   return filename;
 }
@@ -258,7 +259,7 @@ describe("plugins marketplace refresh", () => {
     await refresh({
       expectedSha256: "feed-sha",
       feedProfile: "acme",
-      feedUrl: "https://override.example/o/feed?token=override-leak",
+      feedUrl: "https://override.example/aurotrone/feed?token=override-leak",
     });
     expect(output()).toContain("Marketplace catalog saved for the next Gateway start.");
     expect(output()).toContain("signed by acme-root-2026 (1/1)");
@@ -402,12 +403,8 @@ describe("plugins marketplace list", () => {
     }));
     await list(source, { json: false });
     const human = runtime.log.mock.calls.map(([line]) => String(line)).join("\n");
-    expect(human).not.toContain("\u001b");
-    expect(human).not.toContain("\u0007");
-    expect(human).toContain("Marketplace");
-    expect(human).toContain("red-plugin");
-    expect(human).toContain("v1.2.3");
-    expect(human).toContain("drops \\r\\nbell and  clear");
+    expectText(human, [], ["\u001b", "\u0007"]);
+    expectText(human, ["Marketplace", "red-plugin", "v1.2.3", "drops \\r\\nbell and  clear"]);
   });
 
   it("hands quiet failures to the canonical JSON error renderer", async () => {

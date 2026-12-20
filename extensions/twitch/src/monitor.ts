@@ -1,12 +1,12 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { createChannelInboundEnvelopeBuilderAsync } from "o/plugin-sdk/channel-inbound";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { createChannelInboundEnvelopeBuilderAsync } from "aurotrone/plugin-sdk/channel-inbound";
 import type {
   ChannelIngressContextBinding,
   ChannelIngressIdentitySubjectInput,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveOutboundMediaUrls } from "o/plugin-sdk/reply-payload";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveOutboundMediaUrls } from "aurotrone/plugin-sdk/reply-payload";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getOrCreateClientManager } from "./client-manager-registry.js";
 import { resolveTwitchGroupAccess } from "./config.js";
 import { twitchRoleIdentity, twitchUserIdentity } from "./ingress-identity.js";
@@ -46,7 +46,7 @@ export async function monitorTwitchProvider(options: {
   account: TwitchAccountConfig;
   accountId: string;
   channelRuntime: ReturnType<typeof getTwitchRuntime>["channel"];
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: {
     log?: (message: string) => void;
     error?: (message: string) => void;

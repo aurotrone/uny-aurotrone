@@ -4,12 +4,12 @@ set -euo pipefail
 
 fixture_source="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$fixture_source/../../../../.." && pwd)"
-fixture_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-connection-mode.XXXXXX")"
+fixture_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-connection-mode.XXXXXX")"
 trap 'rm -rf -- "$fixture_dir"' EXIT
 
 xcrun swiftc -swift-version 6 -parse-as-library \
-  "$repo_root/apps/macos/Sources/O/ConnectionModeCoordinator.swift" \
-  "$repo_root/apps/macos/Sources/O/GatewayAutostartPolicy.swift" \
+  "$repo_root/apps/macos/Sources/Aurotrone/ConnectionModeCoordinator.swift" \
+  "$repo_root/apps/macos/Sources/Aurotrone/GatewayAutostartPolicy.swift" \
   "$fixture_source/Fixture.swift" \
   -o "$fixture_dir/connection-mode-tests"
 "$fixture_dir/connection-mode-tests"

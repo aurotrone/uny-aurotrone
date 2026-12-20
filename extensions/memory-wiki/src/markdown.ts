@@ -7,8 +7,8 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeSingleOrTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
 import YAML from "yaml";
 import { FRONTMATTER_PATTERN, renderWikiFrontmatter } from "./frontmatter-source.js";
 import { extractWikiLinks, maskMarkdownCode } from "./markdown-links.js";

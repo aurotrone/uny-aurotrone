@@ -2,8 +2,8 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import {
   buildChannelProgressDraftLine,
   createStructuredOutboundPayloadPlan,
-} from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import {
   createBot,

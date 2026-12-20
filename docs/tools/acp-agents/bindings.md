@@ -132,7 +132,7 @@ through ACP, and those turns do not need `agents.defaults.model`.
 Configured bindings also forward the owning agent's explicit model and thinking
 policy. For an agent with `runtime.type: "acp"`, `agents.entries.*.model.primary`
 selects the ACP harness model, even when its value also looks like a native
-`provider/model` reference. O-side calls, such as `/btw` and internal
+`provider/model` reference. Aurotrone-side calls, such as `/btw` and internal
 utilities, use `agents.defaults.model` as their native default. Explicit native
 session overrides and dedicated utility or subagent model settings still apply.
 The selected native provider needs its own credentials; an ACP harness login
@@ -184,7 +184,7 @@ its current reasoning effort or conversation.
             agent: "codex",
             backend: "acpx",
             mode: "persistent",
-            cwd: "/workspace/o",
+            cwd: "/workspace/aurotrone",
           },
         },
       },

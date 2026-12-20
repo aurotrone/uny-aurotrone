@@ -98,7 +98,7 @@ Cancellation is always explicit. Ask the agent to cancel a specific intent; the 
 | `cancelled` | Explicitly cancelled             |
 | `expired`   | Expiry reached                   |
 
-Standing intents live in `agents/<agentId>/agent/o-agent.sqlite`. They add no configuration keys and create no sidecar files.
+Standing intents live in `agents/<agentId>/agent/aurotrone-agent.sqlite`. They add no configuration keys and create no sidecar files.
 
 ## Related
 

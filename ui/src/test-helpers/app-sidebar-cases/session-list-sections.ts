@@ -214,7 +214,7 @@ describe("AppSidebar session section visibility", () => {
     await sidebar.updateComplete;
 
     expect(sidebar.querySelectorAll(".sidebar-recent-session")).toHaveLength(0);
-    expect(sidebar.querySelector("o-sidebar-agent-card")).not.toBeNull();
+    expect(sidebar.querySelector("aurotrone-sidebar-agent-card")).not.toBeNull();
   });
 
   it("keeps a selected child reachable when its parent is outside the loaded window", async () => {

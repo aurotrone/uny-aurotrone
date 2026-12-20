@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import http from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
-import { WebSocket, WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createClosedChunkStream } from "../../test-support/streaming-error-response.js";
@@ -16,14 +16,14 @@ import { createClient, ts } from "./transport.test-helpers.js";
 import type { RelayFriend } from "./types.js";
 
 type EffectAuthority = ReturnType<
-  typeof import("o/plugin-sdk/fetch-runtime").captureEffectAuthority
+  typeof import("aurotrone/plugin-sdk/fetch-runtime").captureEffectAuthority
 >;
 const effectInput = vi.hoisted(() => ({
   captureFailure: undefined as Error | undefined,
   current: undefined as EffectAuthority | undefined,
 }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   return {
     ...actual,
     captureEffectAuthority() {
@@ -251,7 +251,7 @@ it("binds friendship responses to the exact listed peer key snapshot", async () 
 
 it.each([
   [400, "invalid_request", "reef-relay"],
-  [409, "client_upgrade_required", "o-client"],
+  [409, "client_upgrade_required", "aurotrone-client"],
 ] as const)(
   "diagnoses HTTP %i compatibility failure without retrying or downgrading",
   async (status, code, upgradeRequired) => {

@@ -33,9 +33,9 @@ vi.mock("./update-command-runtime-preflight.js", async (original) => ({
 vi.mock("./update-command-plugin-preflight.js", () => ({
   preflightConfiguredNpmPluginTargets: async () => [],
 }));
-vi.mock("../../state/o-state-ownership-preflight.js", async (original) => ({
-  ...(await original<typeof import("../../state/o-state-ownership-preflight.js")>()),
-  assertOStateWriteAllowedAtPath: async () => {},
+vi.mock("../../state/aurotrone-state-ownership-preflight.js", async (original) => ({
+  ...(await original<typeof import("../../state/aurotrone-state-ownership-preflight.js")>()),
+  assertAurotroneStateWriteAllowedAtPath: async () => {},
 }));
 vi.mock("./update-command-service.js", async () => {
   const { UpdateCommandAbort } = await import("./update-command-windows-task.js");
@@ -139,7 +139,7 @@ it.each([
     v: 2,
     runId: "trial",
     phase: "pending",
-    target: "releases/staged/o",
+    target: "releases/staged/aurotrone",
     previous: root,
     version: "2026.9.6",
     createdAt: 0,

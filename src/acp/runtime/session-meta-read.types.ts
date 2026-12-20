@@ -1,9 +1,9 @@
 import type { Selectable } from "kysely";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 
-export type AcpSessionsTable = OStateKyselyDatabase["acp_sessions"];
+export type AcpSessionsTable = AurotroneStateKyselyDatabase["acp_sessions"];
 export type AcpSessionRow = Selectable<AcpSessionsTable>;
 export type AcpSessionEntryBinding = Pick<SessionEntry, "lifecycleRevision"> &
   Partial<Pick<SessionEntry, "sessionId" | "sessionStartedAt">>;
@@ -36,7 +36,7 @@ export type AcpSessionReadResult =
   | { type: "acpSessions.resume"; rows: AcpResumeSessionRow[] };
 
 export type AcpSessionStoreEntry = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   storePath: string;
   sessionKey: string;
@@ -47,7 +47,7 @@ export type AcpSessionStoreEntry = {
 };
 
 export type AcpSessionReadContextInput = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   databasePath?: string;
   assertCurrent?: () => void;

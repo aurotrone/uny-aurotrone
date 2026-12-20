@@ -18,7 +18,7 @@ vi.mock("node:fs", async (importOriginal) => {
 afterEach(() => files.clear());
 
 const root = new URL("../../", import.meta.url);
-const manifestPath = "extensions/fixture/o.plugin.json";
+const manifestPath = "extensions/fixture/aurotrone.plugin.json";
 const packageUrl = new URL("extensions/fixture/package.json", root).href;
 const groupSource = "extensions/fixture/model-profiles/group.yml";
 const otherSource = "extensions/fixture/model-profiles/other.yml";
@@ -55,7 +55,7 @@ function fixture(laterLevel = "medium") {
         apiVersion: "agentprofiles.io/v2",
         kind: "AgentProfile",
         metadata: { namespace: "fixture", name },
-        extends: "o/base",
+        extends: "aurotrone/base",
         spec: { common: { behavior: { chat: { defaults: { reasoning: { level } } } } } },
       }),
     );

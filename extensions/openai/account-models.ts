@@ -1,4 +1,4 @@
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { isOpenAISubscriptionOnlyRouteModelId } from "./model-route-contract.js";
 
 export const OPENAI_UNKNOWN_MODEL_COST = {

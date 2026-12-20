@@ -86,7 +86,7 @@ it.each(["loading", "open"] as const)(
       mounted.getByRole<HTMLButtonElement>("button", { name: "Update and restart" });
     const confirmButton = () =>
       document.body.querySelector<HTMLButtonElement>(
-        "o-modal-dialog o-modal-actions .btn.danger",
+        "aurotrone-modal-dialog aurotrone-modal-actions .btn.danger",
       );
     const updateCalls = (calls: typeof requestA.mock.calls) =>
       calls.filter(([method]) => method === "update.run");
@@ -104,7 +104,7 @@ it.each(["loading", "open"] as const)(
       confirmButton()?.click();
       await vi.dynamicImportSettled();
       expect([requestA, requestB].map((rpc) => updateCalls(rpc.mock.calls))).toEqual([[], []]);
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
 
       await overlays.refreshUpdateStatus();
       flush();

@@ -32,31 +32,31 @@ const env = {
   NODE_ENV: "production",
 };
 
-const BUNDLED_GRAPHEME_SDK_IMPORT = "o/plugin-sdk/text-grapheme";
-const QA_PROTOCOL_SDK_IMPORT = "o/plugin-sdk/qa-channel-protocol";
+const BUNDLED_GRAPHEME_SDK_IMPORT = "aurotrone/plugin-sdk/text-grapheme";
+const QA_PROTOCOL_SDK_IMPORT = "aurotrone/plugin-sdk/qa-channel-protocol";
 
 const BUNDLED_SDK_EXPORTS: Record<string, Record<string, string[]>> = {
-  "o/plugin-sdk/runtime-doctor-migrations": {
+  "aurotrone/plugin-sdk/runtime-doctor-migrations": {
     "src/plugin-sdk/legacy-webhook-listener-migration.ts": [
       "createLegacyWebhookListenerDoctorContract",
     ],
   },
-  "o/plugin-sdk/gateway-config-runtime": {
+  "aurotrone/plugin-sdk/gateway-config-runtime": {
     "src/gateway/gateway-http-route-contracts.ts": ["classifyGatewayProbePath"],
     "src/gateway/server/plugins-http/path-context.ts": [
       "resolvePluginRoutePathContext",
       "isProtectedPluginRoutePathFromContext",
     ],
   },
-  "o/plugin-sdk/provider-http": {
+  "aurotrone/plugin-sdk/provider-http": {
     "packages/ai/src/providers/google-vertex-endpoint.ts": ["resolveGoogleVertexOrigin"],
   },
-  "o/plugin-sdk/channel-mention-gating": {
+  "aurotrone/plugin-sdk/channel-mention-gating": {
     "src/channels/mention-gating.ts": ["resolveBotThreadMentionPolicy"],
   },
 };
-const BUNDLED_SDK_PREFIX = "\0o:bundled-sdk:";
-const HOST_SDK_PREFIX = "\0o:host-sdk:";
+const BUNDLED_SDK_PREFIX = "\0aurotrone:bundled-sdk:";
+const HOST_SDK_PREFIX = "\0aurotrone:host-sdk:";
 
 function collectNamedSourceExports(source: string) {
   const names = new Set<string>();
@@ -126,7 +126,7 @@ function createBundledSdkExportsPlugin(
         path.resolve(importer) ===
           path.join(repoRoot, "src/channels/turn/partial-delivery-error.ts")
       ) {
-        return { id: "o/plugin-sdk/error-runtime", external: true };
+        return { id: "aurotrone/plugin-sdk/error-runtime", external: true };
       }
       if (Object.hasOwn(bundledSdkExports, id)) {
         return `${BUNDLED_SDK_PREFIX}${id}`;
@@ -167,7 +167,7 @@ export type PluginPackageJson = JsonRecord & {
     assetScripts?: { build?: unknown };
     build?: {
       bundledDist?: unknown;
-      oVersion?: unknown;
+      aurotroneVersion?: unknown;
       runtimeFormat?: unknown;
       workerEntries?: unknown;
     };
@@ -233,7 +233,7 @@ function createNeverBundleDependencyMatcher(
     if (bundledSdkImports.has(id)) {
       return false;
     }
-    if (id === "aurotrone" || id.startsWith("o/")) {
+    if (id === "aurotrone" || id.startsWith("aurotrone/")) {
       return true;
     }
     for (const dependency of externalDependencies) {
@@ -286,7 +286,7 @@ export function listMissingPluginNpmRuntimeHostExports(plan: { repoRoot: string;
   const hostPackageJson = readJsonFile(path.join(plan.repoRoot, "package.json"));
   const hostExports = new Set(Object.keys(hostPackageJson.exports ?? {}));
   return [...hostImports]
-    .filter((specifier) => !hostExports.has(specifier.replace(/^o/u, ".")))
+    .filter((specifier) => !hostExports.has(specifier.replace(/^aurotrone/u, ".")))
     .toSorted((left, right) => left.localeCompare(right));
 }
 
@@ -387,7 +387,7 @@ function resolvePluginNpmRuntimePackageFiles(plan: {
   );
   merged.add("dist/**");
   for (const file of [
-    "o.plugin.json",
+    "aurotrone.plugin.json",
     "README.md",
     "SKILL.md",
     PORTABLE_PLUGIN_ICON_PATH,
@@ -409,7 +409,7 @@ function resolvePluginNpmRuntimePackageFiles(plan: {
   return [...merged];
 }
 
-function normalizeOPeerRange(value: unknown) {
+function normalizeAurotronePeerRange(value: unknown) {
   const normalized = normalizePackageEntry(value);
   if (!normalized) {
     return "";
@@ -419,16 +419,16 @@ function normalizeOPeerRange(value: unknown) {
     : `>=${normalized}`;
 }
 
-function resolveOPeerRange(
+function resolveAurotronePeerRange(
   packageJson: PluginPackageJson,
   rootPackageJson: PluginPackageJson | undefined,
 ) {
   return (
-    normalizeOPeerRange(packageJson.aurotrone?.compat?.pluginApi) ||
-    normalizeOPeerRange(packageJson.peerDependencies?.aurotrone) ||
-    normalizeOPeerRange(packageJson.aurotrone?.build?.oVersion) ||
-    normalizeOPeerRange(rootPackageJson?.version) ||
-    normalizeOPeerRange(packageJson.version)
+    normalizeAurotronePeerRange(packageJson.aurotrone?.compat?.pluginApi) ||
+    normalizeAurotronePeerRange(packageJson.peerDependencies?.aurotrone) ||
+    normalizeAurotronePeerRange(packageJson.aurotrone?.build?.aurotroneVersion) ||
+    normalizeAurotronePeerRange(rootPackageJson?.version) ||
+    normalizeAurotronePeerRange(packageJson.version)
   );
 }
 
@@ -437,28 +437,28 @@ function resolvePluginNpmRuntimePackagePeerMetadata(plan: {
   rootPackageJson: PluginPackageJson | undefined;
   pluginDir: string;
 }) {
-  const oPeerRange = resolveOPeerRange(plan.packageJson, plan.rootPackageJson);
-  if (!oPeerRange) {
+  const aurotronePeerRange = resolveAurotronePeerRange(plan.packageJson, plan.rootPackageJson);
+  if (!aurotronePeerRange) {
     throw new Error(
-      `cannot infer aurotrone peerDependency range for ${plan.pluginDir}; set o.compat.pluginApi or package version`,
+      `cannot infer aurotrone peerDependency range for ${plan.pluginDir}; set aurotrone.compat.pluginApi or package version`,
     );
   }
   const existingPeerDependencies = getStringRecord(plan.packageJson.peerDependencies);
   const existingPeerDependenciesMeta = isRecord(plan.packageJson.peerDependenciesMeta)
     ? plan.packageJson.peerDependenciesMeta
     : {};
-  const existingOMeta = isRecord(existingPeerDependenciesMeta.aurotrone)
+  const existingAurotroneMeta = isRecord(existingPeerDependenciesMeta.aurotrone)
     ? existingPeerDependenciesMeta.aurotrone
     : {};
   return {
     peerDependencies: {
       ...existingPeerDependencies,
-      aurotrone: oPeerRange,
+      aurotrone: aurotronePeerRange,
     },
     peerDependenciesMeta: {
       ...existingPeerDependenciesMeta,
       aurotrone: {
-        ...existingOMeta,
+        ...existingAurotroneMeta,
         optional: true,
       },
     },
@@ -513,7 +513,7 @@ function projectQaGatewayFixture(
     packageJson: {
       ...metadata,
       dependencies,
-      files: ["dist/**", "o.plugin.json"],
+      files: ["dist/**", "aurotrone.plugin.json"],
       aurotrone: { ...aurotrone, extensions: [entry], ...(setupEntry ? { setupEntry } : {}) },
     },
     manifest: gatewayManifest,
@@ -543,7 +543,7 @@ export function resolvePluginNpmRuntimeBuildPlan(params: PluginNpmRuntimeBuildPa
     return null;
   }
 
-  const manifestPath = path.join(packageDir, "o.plugin.json");
+  const manifestPath = path.join(packageDir, "aurotrone.plugin.json");
   const sourceManifest = fs.existsSync(manifestPath) ? readJsonFile(manifestPath) : {};
   const projection =
     params.profile === "qa-gateway-fixture"
@@ -581,7 +581,7 @@ export function resolvePluginNpmRuntimeBuildPlan(params: PluginNpmRuntimeBuildPa
     ...BUNDLED_SDK_EXPORTS,
     ...(bundleTelegramLifecycle
       ? {
-          "o/plugin-sdk/channel-outbound": {
+          "aurotrone/plugin-sdk/channel-outbound": {
             "src/channels/message/live.ts": ["createLivePreviewLifecycle"],
           },
         }
@@ -619,7 +619,7 @@ export function resolvePluginNpmRuntimeBuildPlan(params: PluginNpmRuntimeBuildPa
       ),
     ],
     runtimeExtensions: (Array.isArray(packageJson.aurotrone?.extensions)
-      ? packageJson.o.extensions
+      ? packageJson.aurotrone.extensions
       : []
     )
       .map(normalizePackageEntry)
@@ -686,8 +686,8 @@ export function createPluginNpmRuntimeBuildOptions(
         ],
         outputOptions: {
           paths: {
-            "o/plugin-sdk/media-ffmpeg": "o/plugin-sdk/media-runtime",
-            "o/plugin-sdk/realtime-voice-playback": "o/plugin-sdk/realtime-voice",
+            "aurotrone/plugin-sdk/media-ffmpeg": "aurotrone/plugin-sdk/media-runtime",
+            "aurotrone/plugin-sdk/realtime-voice-playback": "aurotrone/plugin-sdk/realtime-voice",
           },
           chunkFileNames: `.setup/[name]-[hash]${plan.runtimeFormat === "cjs" ? ".cjs" : ".mjs"}`,
           entryFileNames: (chunk) =>
@@ -720,7 +720,7 @@ export async function buildPluginNpmRuntime(params: PluginNpmRuntimeBuildParams)
   assertRealOutputRoot(plan.outDir);
   if (params.controlUiAssetsPrepared && fs.existsSync(plan.outDir)) {
     for (const entry of fs.readdirSync(plan.outDir)) {
-      if (entry !== "control-ui" && entry !== "o.plugin.json") {
+      if (entry !== "control-ui" && entry !== "aurotrone.plugin.json") {
         fs.rmSync(path.join(plan.outDir, entry), { recursive: true, force: true });
       }
     }
@@ -751,7 +751,7 @@ export async function buildPluginNpmRuntime(params: PluginNpmRuntimeBuildParams)
 
 async function preparePluginNativeImport(params: PluginNpmRuntimeBuildParams) {
   const { readRootJsonObjectSync } = await import("../../src/infra/json-files.js");
-  const { linkOPeerDependencies, resolveOHostDependency } =
+  const { linkAurotronePeerDependencies, resolveAurotroneHostDependency } =
     await import("../../src/plugins/plugin-peer-link.js");
   const { isSourceCheckoutRoot } = await import("../postinstall-bundled-plugins.mjs");
   const repoRoot = fs.realpathSync(params.repoRoot ?? ".");
@@ -787,7 +787,7 @@ async function preparePluginNativeImport(params: PluginNpmRuntimeBuildParams) {
       `Could not safely read ${packageDir}/package.json; use a regular file containing a JSON object.`,
     );
   }
-  const dependency = resolveOHostDependency(manifest.value);
+  const dependency = resolveAurotroneHostDependency(manifest.value);
   if (!dependency) {
     throw new Error(
       `${params.packageDir} does not declare aurotrone in peerDependencies, optionalDependencies, or dependencies; no host link to prepare.`,
@@ -814,7 +814,7 @@ async function preparePluginNativeImport(params: PluginNpmRuntimeBuildParams) {
       );
     }
   }
-  const result = await linkOPeerDependencies({
+  const result = await linkAurotronePeerDependencies({
     installedDir: packageDir,
     hostRoot: repoRoot,
     peerDependencies: { aurotrone: dependency.spec },
@@ -822,7 +822,7 @@ async function preparePluginNativeImport(params: PluginNpmRuntimeBuildParams) {
   });
   if (result.skipped > 0) {
     throw new Error(
-      `Could not prepare ${params.packageDir}: inspect node_modules/o and the warning above; move conflicting paths aside and rerun --prepare-native-import.`,
+      `Could not prepare ${params.packageDir}: inspect node_modules/aurotrone and the warning above; move conflicting paths aside and rerun --prepare-native-import.`,
     );
   }
   console.error(

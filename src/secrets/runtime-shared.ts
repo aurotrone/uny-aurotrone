@@ -1,5 +1,5 @@
 import { resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   coerceSecretRef,
   isLegacySecretRefWithoutProvider,
@@ -77,7 +77,7 @@ export type SecretAssignmentOwner = Pick<
 };
 
 export type ResolverContext = {
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   cache: SecretRefResolveCache;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
@@ -87,10 +87,10 @@ export type ResolverContext = {
   assignments: SecretAssignment[];
 };
 
-export type SecretDefaults = NonNullable<OConfig["secrets"]>["defaults"];
+export type SecretDefaults = NonNullable<AurotroneConfig["secrets"]>["defaults"];
 
 export function createResolverContext(params: {
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
 }): ResolverContext {

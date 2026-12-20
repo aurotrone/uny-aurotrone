@@ -1,7 +1,7 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
-public enum OChatMediaArtifactLoader {
+public enum AurotroneChatMediaArtifactLoader {
     public enum LoadError: Error, Equatable {
         case invalidSource
         case invalidResponse
@@ -15,11 +15,11 @@ public enum OChatMediaArtifactLoader {
 
     public static func load(
         response: ArtifactsDownloadResult,
-        kind: OChatMediaKind,
-        playback: OChatPlaybackMode?,
+        kind: AurotroneChatMediaKind,
+        playback: AurotroneChatPlaybackMode?,
         ifNoneMatch: String? = nil,
         identifyBufferedMedia: (@Sendable (Data) -> String?)? = nil,
-        source: @Sendable (String) async throws -> Source) async throws -> OChatLoadedMedia
+        source: @Sendable (String) async throws -> Source) async throws -> AurotroneChatLoadedMedia
     {
         let declaredMIME = response.artifact.mimetype?.lowercased()
         if playback != .transcode,
@@ -32,14 +32,14 @@ public enum OChatMediaArtifactLoader {
                   let data = Data(base64Encoded: encoded)
             else { throw LoadError.invalidResponse }
             guard data.count <= kind.maximumDownloadBytes else { throw LoadError.payloadTooLarge }
-            return .data(OChatMediaData(data: data, mimeType: declaredMIME))
+            return .data(AurotroneChatMediaData(data: data, mimeType: declaredMIME))
         }
 
         let source = try await source(response.url?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
         let canStream = source.allowsStreaming && kind == .video &&
             source.url.scheme?.lowercased() == "https" && declaredMIME.map(kind.acceptsMIMEType) == true
         if canStream, playback != .transcode, let declaredMIME {
-            return .stream(OChatMediaStream(
+            return .stream(AurotroneChatMediaStream(
                 url: source.url, mimeType: declaredMIME, sizeBytes: response.artifact.sizebytes))
         }
 
@@ -68,11 +68,11 @@ public enum OChatMediaArtifactLoader {
             mimeType = declared
         }
         if canStream {
-            return .stream(OChatMediaStream(
+            return .stream(AurotroneChatMediaStream(
                 url: source.url, mimeType: mimeType, sizeBytes: response.artifact.sizebytes))
         }
         guard data.count <= kind.maximumDownloadBytes else { throw LoadError.payloadTooLarge }
-        return .data(OChatMediaData(
+        return .data(AurotroneChatMediaData(
             data: data,
             mimeType: mimeType,
             etag: http.value(forHTTPHeaderField: "ETag")))

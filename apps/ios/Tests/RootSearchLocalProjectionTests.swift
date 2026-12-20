@@ -1,5 +1,5 @@
 import Observation
-import OChatUI
+import AurotroneChatUI
 import XCTest
 @testable import Aurotrone
 
@@ -51,9 +51,9 @@ final class RootSearchLocalProjectionTests: XCTestCase {
 
     func testRecentsResolveCurrentRowsInCapturedKeyOrder() {
         let model = RootSidebarModel()
-        let a = OChatSessionEntry(key: "agent:main:a", updatedAt: 1, label: "A")
-        let b = OChatSessionEntry(key: "agent:main:b", updatedAt: 2, label: "B")
-        let duplicate = OChatSessionEntry(key: a.key, updatedAt: 3, label: "A2")
+        let a = AurotroneChatSessionEntry(key: "agent:main:a", updatedAt: 1, label: "A")
+        let b = AurotroneChatSessionEntry(key: "agent:main:b", updatedAt: 2, label: "B")
+        let duplicate = AurotroneChatSessionEntry(key: a.key, updatedAt: 3, label: "A2")
         model.applyRoster(.init(sessions: [a, duplicate, b], isCached: false, isComplete: true))
         let keys = [b.key, "missing", a.key]
         let expected = keys.compactMap { key in model.sessions.first(where: { $0.key == key })?.label }
@@ -66,12 +66,12 @@ final class RootSearchLocalProjectionTests: XCTestCase {
     func testCachedSessionLookupFollowsRosterReplacement() {
         let model = RootSidebarModel()
         let key = "agent:main:work"
-        let first = OChatSessionEntry(key: key, updatedAt: 1, label: "First")
-        let duplicate = OChatSessionEntry(key: key, updatedAt: 2, label: "Duplicate")
+        let first = AurotroneChatSessionEntry(key: key, updatedAt: 1, label: "First")
+        let duplicate = AurotroneChatSessionEntry(key: key, updatedAt: 2, label: "Duplicate")
         model.applyRoster(.init(sessions: [first, duplicate], isCached: false, isComplete: true))
         XCTAssertEqual(model.sessionsByKey[key]?.label, model.sessions.first(where: { $0.key == key })?.label)
         XCTAssertNotNil(model.sessionsByKey[key])
-        let renamed = OChatSessionEntry(key: key, updatedAt: 3, label: "Renamed")
+        let renamed = AurotroneChatSessionEntry(key: key, updatedAt: 3, label: "Renamed")
         model.applyRoster(.init(sessions: [renamed], isCached: false, isComplete: true))
         XCTAssertEqual(model.sessionsByKey[key]?.label, "Renamed")
         model.applyRoster(.init(sessions: [], isCached: false, isComplete: true))

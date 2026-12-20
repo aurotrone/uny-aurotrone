@@ -1,5 +1,5 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { textResult } from "o/plugin-sdk/tool-results";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { parseGitHubSearchParams } from "./src/search-params.js";
 import {
   GITHUB_COMMIT_PATH_PATTERN,
@@ -51,7 +51,7 @@ async function wrappedGitHubResult(
   context: { assertInvocationCurrent: () => void },
   signal?: AbortSignal,
 ) {
-  const { wrapExternalContent } = await import("o/plugin-sdk/security-runtime");
+  const { wrapExternalContent } = await import("aurotrone/plugin-sdk/security-runtime");
   context.assertInvocationCurrent();
   signal?.throwIfAborted();
   return textResult(

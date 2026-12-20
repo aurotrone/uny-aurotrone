@@ -10,7 +10,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { gitNullConfigPath } from "../infra/git-exec.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
@@ -52,7 +52,7 @@ import { workerWorkspaceResultRef } from "./worker-environments/workspace-result
 export function createRepositoryGatewayMovePreparation(options: {
   placements: WorkerSessionPlacementStore;
   environments: Parameters<typeof captureRepositoryDiskCheckpoint>[0]["environments"];
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
 }): NonNullable<PlacementRecoveryDeps["prepareGatewayMove"]> {
   return (identity) =>
     options.placements.withWorkspaceExclusion(identity.sessionId, async (assertOwned) =>
@@ -98,7 +98,7 @@ export function createRepositoryGatewayMovePreparation(options: {
 }
 
 async function materializeSessionRepositoryWorkspaceOnGateway(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionId: string;
   sessionKey: string;
   agentId: string;
@@ -394,7 +394,7 @@ async function materializeCapturedRepositoryWorkspace(
       ancestor.code !== 0 ||
       tree !== published.workspace_tree ||
       parent !== (published.previous_head_commit ?? repository.baseCommit) ||
-      !message.includes(`O-Publication: ${published.request_id}`)
+      !message.includes(`Aurotrone-Publication: ${published.request_id}`)
     ) {
       throw new Error(
         "Recorded repository publication commit could not be verified; review publication before retrying the Gateway move",

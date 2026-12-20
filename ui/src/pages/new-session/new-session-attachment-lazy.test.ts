@@ -48,17 +48,17 @@ async function pasteAttachment(page: NewSessionElement, text: string) {
   await vi.dynamicImportSettled();
   await waitForSolid(() =>
     expect(
-      page.querySelector("o-chat-pasted-text .chat-attachment-file__open"),
+      page.querySelector("aurotrone-chat-pasted-text .chat-attachment-file__open"),
     ).not.toBeNull(),
   );
-  page.querySelector<HTMLElement>("o-chat-pasted-text .chat-attachment-file__open")!.click();
+  page.querySelector<HTMLElement>("aurotrone-chat-pasted-text .chat-attachment-file__open")!.click();
 }
 
 afterEach(async () => {
   detailImport.first.resolve();
   detailImport.ready.resolve();
   detailImport.recovery.resolve();
-  document.querySelectorAll("o-new-session-page").forEach((element) => element.remove());
+  document.querySelectorAll("aurotrone-new-session-page").forEach((element) => element.remove());
   await vi.dynamicImportSettled();
   vi.unstubAllGlobals();
   sessionStorage.clear();
@@ -79,7 +79,7 @@ it("keeps the draft usable through a cold preview retry and retires it before th
       return false;
     },
   );
-  const page = document.createElement("o-new-session-page") as NewSessionElement;
+  const page = document.createElement("aurotrone-new-session-page") as NewSessionElement;
   page.data = routeData("research");
   document.body.append(page);
   await page.updateComplete;
@@ -115,10 +115,10 @@ it("keeps the draft usable through a cold preview retry and retires it before th
   expect(detailImport.canReload()).toBe(false);
   detailImport.ready.resolve();
   await vi.dynamicImportSettled();
-  expect(page.querySelector("o-chat-detail-panel")).toBeNull();
+  expect(page.querySelector("aurotrone-chat-detail-panel")).toBeNull();
 
   await pasteAttachment(page, original);
   await waitForSolid(() =>
-    expect(page.querySelector("o-chat-detail-panel pre")?.textContent).toBe(original),
+    expect(page.querySelector("aurotrone-chat-detail-panel pre")?.textContent).toBe(original),
   );
 });

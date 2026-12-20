@@ -133,7 +133,7 @@ export function createRemoteShellSandboxSession(
           );
         }
       }
-      const remoteDir = `/tmp/o-sandbox-exec-${randomUUID()}`;
+      const remoteDir = `/tmp/aurotrone-sandbox-exec-${randomUUID()}`;
       const remoteScript = `${remoteDir}/exec.sh`;
       const script = [
         "#!/bin/sh",
@@ -150,7 +150,7 @@ export function createRemoteShellSandboxSession(
               "/bin/sh",
               "-c",
               'rm -rf -- "$1"',
-              "o-sandbox-exec-cleanup",
+              "aurotrone-sandbox-exec-cleanup",
               remoteDir,
             ]),
             allowFailure: true,
@@ -164,7 +164,7 @@ export function createRemoteShellSandboxSession(
             "/bin/sh",
             "-c",
             'umask 077 && mkdir -- "$1" && cat > "$1/exec.sh" && chmod 700 "$1/exec.sh"',
-            "o-sandbox-exec-stage",
+            "aurotrone-sandbox-exec-stage",
             remoteDir,
           ]),
           stdin: script,
@@ -194,7 +194,7 @@ async function uploadDirectoryToRemoteCommand(
     "/bin/sh",
     "-c",
     `${ENSURE_REMOTE_REAL_DIRECTORY_SCRIPT}\ntar -xf - -C "$1" && cat >/dev/null`,
-    "o-sandbox-upload",
+    "aurotrone-sandbox-upload",
     params.remoteDir,
     params.remoteRootDir ?? params.remoteDir,
   ]);

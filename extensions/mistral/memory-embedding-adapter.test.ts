@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { IncomingHttpHeaders } from "node:http";
-import type { MemoryEmbeddingProviderCreateOptions } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { MemoryEmbeddingProviderCreateOptions } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { mistralMemoryEmbeddingProviderAdapter } from "./memory-embedding-adapter.js";
 

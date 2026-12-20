@@ -5,12 +5,12 @@ import type { SessionEntry } from "../../config/sessions/types.js";
 import type { CronCreatorAuthorityCapability } from "../../gateway/cron-creator-authority-grant.types.js";
 import * as agentRuns from "../../infra/agent-run-registry.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createTestAdmittedRunContext } from "../admitted-run-context.test-support.js";
 import * as cronContext from "../cron-creator-authority-context.js";
-import { createRequesterYieldCallback } from "../o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../aurotrone-tools.requester-yield.js";
 import {
   getGatewayToolCallerIdentity,
   withGatewayToolCallerIdentity,
@@ -68,9 +68,9 @@ const identity = { ...callerIdentity, sessionId: "requester-session" };
 type Batch = SubagentRunRecord[];
 type Scope = CronCreatorAuthorityCapability;
 const runs = new Map<string, SubagentRunRecord>();
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(() => state.cleanup());
 

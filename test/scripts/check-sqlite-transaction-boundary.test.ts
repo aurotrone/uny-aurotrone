@@ -35,11 +35,11 @@ function removedPrimitive(line: number, action: string, name: string) {
 it("rejects removed async transaction primitives", () => {
   check(`
         import { runSqliteImmediateTransactionAsync } from "./sqlite-transaction.js";
-        export async function runOAgentWriteTransactionAsync() {}
+        export async function runAurotroneAgentWriteTransactionAsync() {}
         await database.runSqliteImmediateTransactionAsync(async () => undefined);
       `).toEqual([
     removedPrimitive(2, "imports", "runSqliteImmediateTransactionAsync"),
-    removedPrimitive(3, "declares", "runOAgentWriteTransactionAsync"),
+    removedPrimitive(3, "declares", "runAurotroneAgentWriteTransactionAsync"),
     removedPrimitive(4, "calls", "runSqliteImmediateTransactionAsync"),
   ]);
 });
@@ -47,14 +47,14 @@ it("rejects removed async transaction primitives", () => {
 it("rejects inline async callbacks passed to synchronous transaction helpers", () => {
   check(`
         runSqliteImmediateTransactionSync(db, async () => await prepare());
-        runOAgentWriteTransaction(async (database) => await write(database), options);
-        runOStateWriteTransaction(async (database) => await write(database));
-        await runOAgentWriteWithYieldingAdmission(async (database) => await write(database), options);
+        runAurotroneAgentWriteTransaction(async (database) => await write(database), options);
+        runAurotroneStateWriteTransaction(async (database) => await write(database));
+        await runAurotroneAgentWriteWithYieldingAdmission(async (database) => await write(database), options);
       `).toEqual([
     asyncCallback(2, "runSqliteImmediateTransactionSync"),
-    asyncCallback(3, "runOAgentWriteTransaction"),
-    asyncCallback(4, "runOStateWriteTransaction"),
-    asyncCallback(5, "runOAgentWriteWithYieldingAdmission"),
+    asyncCallback(3, "runAurotroneAgentWriteTransaction"),
+    asyncCallback(4, "runAurotroneStateWriteTransaction"),
+    asyncCallback(5, "runAurotroneAgentWriteWithYieldingAdmission"),
   ]);
 });
 
@@ -63,10 +63,10 @@ it("rejects local async function references passed as callbacks", () => {
         async function writeRows() {}
         const writeAgentRows = async () => undefined;
         runSqliteImmediateTransactionSync(db, writeRows);
-        runOAgentWriteTransaction(writeAgentRows, options);
+        runAurotroneAgentWriteTransaction(writeAgentRows, options);
       `).toEqual([
     asyncCallback(4, "runSqliteImmediateTransactionSync"),
-    asyncCallback(5, "runOAgentWriteTransaction"),
+    asyncCallback(5, "runAurotroneAgentWriteTransaction"),
   ]);
 });
 
@@ -133,11 +133,11 @@ it("allows asynchronous preparation followed by a synchronous commit callback", 
   check(`
         const prepared = await prepareMutation();
         await runSqliteImmediateTransaction(db, async () => () => apply(prepared));
-        runOAgentWriteTransaction((database) => {
+        runAurotroneAgentWriteTransaction((database) => {
           validate(database, prepared.expected);
           apply(database, prepared.patch);
         }, options);
-        await runOAgentWriteWithYieldingAdmission((database) => {
+        await runAurotroneAgentWriteWithYieldingAdmission((database) => {
           validate(database, prepared.expected);
           apply(database, prepared.patch);
         }, options);

@@ -52,14 +52,14 @@ export async function createInterruptedPackagePublication(
     type: "module",
     main: "dist/index.js",
     exports: { ".": { import: "./dist/index.js", default: ["./dist/index.js", null] } },
-    bin: { aurotrone: "o.mjs" },
+    bin: { aurotrone: "aurotrone.mjs" },
   });
-  write("o.mjs", 'import "./dist/index.js";\n');
+  write("aurotrone.mjs", 'import "./dist/index.js";\n');
   write("dist/scoped/package.json", { type: "module" });
   write("dist/build-info.json", { version: "2.0.0" });
   const stagedLauncher = path.join(f.params.stage.layout.binDir, "aurotrone");
   fs.unlinkSync(stagedLauncher);
-  fs.symlinkSync("../lib/node_modules/o/o.mjs", stagedLauncher);
+  fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", stagedLauncher);
   for (const dependency of ["dep-a", "@scope/dep-b", "dep-a/node_modules/dep-c"]) {
     write(`node_modules/${dependency}/package.json`, { type: "commonjs" });
   }
@@ -71,7 +71,7 @@ export async function createInterruptedPackagePublication(
       fs.renameSync(f.packageRoot, path.join(anchor, "previous"));
       fs.renameSync(path.join(anchor, "candidate"), f.packageRoot);
       fs.unlinkSync(f.launcher);
-      fs.symlinkSync(fs.readlinkSync(path.join(anchor, "launchers/o")), f.launcher);
+      fs.symlinkSync(fs.readlinkSync(path.join(anchor, "launchers/aurotrone")), f.launcher);
       return preparation;
     }
     const rename = fsp.rename.bind(fsp);

@@ -1,10 +1,10 @@
 import { type EventTemplate, finalizeEvent, Relay, type VerifiedEvent } from "nostr-tools";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 
 const AUTH_CHALLENGE_TIMEOUT_MS = 20_000;
 const AUTH_CHALLENGE_POLL_MS = 25;

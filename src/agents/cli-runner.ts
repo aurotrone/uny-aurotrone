@@ -403,7 +403,7 @@ async function runPreparedCliAgentOwned(
       const reseedReceipt = buildCliReseedReceipt({
         runParams: params,
         output,
-        usedHistoryPrompt: context.AurotroneHistoryPrompt !== undefined,
+        usedHistoryPrompt: context.openAuroHistoryPrompt !== undefined,
         userTurnHandled,
       });
       await params.persistStoppedFirstCliSession(
@@ -586,7 +586,7 @@ async function runPreparedCliAgentOwned(
       nativeReplies,
       sourceReplyWasDelivered: sourceReplyMirror.delivered,
       usedHistoryPrompt:
-        cliSessionIdToUse === undefined && context.AurotroneHistoryPrompt !== undefined,
+        cliSessionIdToUse === undefined && context.openAuroHistoryPrompt !== undefined,
     };
   };
 
@@ -819,7 +819,7 @@ async function runPreparedCliAgentOwned(
       if (forkImages?.length && (hasBeforeAgentRunHooks || hasLlmInputHooks)) {
         const prompt = resolveCliSessionId(context.reusableCliSession)
           ? params.prompt
-          : (context.AurotroneHistoryPrompt ?? params.prompt);
+          : (context.openAuroHistoryPrompt ?? params.prompt);
         inspectedForkImages = selectCliForkImages(prompt, promptImages, forkImages);
       }
     }

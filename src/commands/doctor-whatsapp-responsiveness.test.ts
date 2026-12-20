@@ -1,11 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayEventLoopHealth } from "../gateway/server/event-loop-health.js";
 
 const spawnSyncMock = vi.hoisted(() => vi.fn());
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeChildProcessSpawnSync } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeChildProcessSpawnSync } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeChildProcessSpawnSync(spawnSyncMock, () =>
     vi.importActual<typeof import("node:child_process")>("node:child_process"),
   );
@@ -14,7 +14,7 @@ vi.mock("node:child_process", async () => {
 const { collectWhatsappResponsivenessHealthFindings } =
   await import("./doctor-whatsapp-responsiveness.js");
 
-const cfg: OConfig = { channels: { whatsapp: { enabled: true } } };
+const cfg: AurotroneConfig = { channels: { whatsapp: { enabled: true } } };
 const cpuPressure: GatewayEventLoopHealth = {
   degraded: true,
   degradedSinceMs: 0,
@@ -25,7 +25,7 @@ const cpuPressure: GatewayEventLoopHealth = {
   utilization: 0.04,
   cpuCoreRatio: 2,
 };
-const localTuis = () => [{ pid: 101, command: "o-tui --profile another-profile" }];
+const localTuis = () => [{ pid: 101, command: "aurotrone-tui --profile another-profile" }];
 const pressured = { cfg, status: { eventLoop: cpuPressure }, listLocalTuiProcesses: localTuis };
 
 beforeEach(() => vi.clearAllMocks());
@@ -34,13 +34,13 @@ it("detects local TUI commands through the advisory finding", () => {
   spawnSyncMock.mockReturnValue({
     status: 0,
     stdout: [
-      " 101 o-tui",
-      " 102 /usr/bin/node /usr/lib/node_modules/o/dist/index.js gateway --port 18789",
+      " 101 aurotrone-tui",
+      " 102 /usr/bin/node /usr/lib/node_modules/aurotrone/dist/index.js gateway --port 18789",
       " 103 aurotrone channels",
       " 104 aurotrone tui --local",
-      " 105 /usr/bin/o chat",
+      " 105 /usr/bin/aurotrone chat",
       " 106 helper --note 'aurotrone tui'",
-      " 107 o-helper aurotrone terminal",
+      " 107 aurotrone-helper aurotrone terminal",
       " 108 aurotrone --flag tui",
     ].join("\n"),
   });

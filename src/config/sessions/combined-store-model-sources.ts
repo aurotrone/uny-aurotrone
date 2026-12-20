@@ -2,7 +2,7 @@ import { selectStoredSessionLineage } from "../../gateway/session-store-key.js";
 import type { GatewaySessionModelSource } from "../../gateway/session-utils-contracts.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../../state/agent-database-admission.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { storeTargetKey } from "./combined-store-paths.js";
 import type { SessionStoreTarget } from "./targets.js";
 import type { SessionEntry } from "./types.js";
@@ -22,7 +22,7 @@ export type GatewaySessionLineageReader = {
 };
 
 export function createSessionModelSources(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   diagnostics: string[],
   preparedAgentIds: ReadonlySet<string> | undefined,
   readQualifiedParent: GatewaySessionLineageReader | undefined,

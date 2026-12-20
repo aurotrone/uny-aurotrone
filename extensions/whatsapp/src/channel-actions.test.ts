@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { whatsappPlugin } from "./channel.js";
 
 const { agentPrompt, actions } = whatsappPlugin;
 
-function config(whatsapp: NonNullable<OConfig["channels"]>["whatsapp"]): OConfig {
+function config(whatsapp: NonNullable<AurotroneConfig["channels"]>["whatsapp"]): AurotroneConfig {
   return { channels: { whatsapp: { allowFrom: ["*"], ...whatsapp } } };
 }
 

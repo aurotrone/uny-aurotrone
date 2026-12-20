@@ -40,7 +40,7 @@ suite.define(() => {
                     index === 1
                       ? "Reply preview.\n...(truncated)..."
                       : `Conversation ${index + 1} reply.`,
-                  __o: {
+                  __aurotrone: {
                     id: index === 1 ? messageId : `reply-${index}`,
                     seq: 1,
                     ...(index === 1 ? { truncated: true, reason: "display-cap" } : {}),
@@ -54,7 +54,7 @@ suite.define(() => {
           "chat.message.get": { ok: true, message: { role: "assistant", content: fullReply } },
         },
       });
-      const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+      const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, keys[0]));
       await activePane.getByText("Conversation 1 reply.", { exact: true }).waitFor();
       const select = async (key: string) => {
@@ -73,9 +73,9 @@ suite.define(() => {
       await select(keys[3]);
       await activePane.getByText("Conversation 4 reply.", { exact: true }).waitFor();
 
-      expect(await page.locator("o-chat-pane").count()).toBe(3);
+      expect(await page.locator("aurotrone-chat-pane").count()).toBe(3);
       expect(
-        await page.locator(`o-chat-pane[data-mcp-app-owner-key*="${keys[0]}"]`).count(),
+        await page.locator(`aurotrone-chat-pane[data-mcp-app-owner-key*="${keys[0]}"]`).count(),
       ).toBe(0);
       await select(keys[1]);
       await activePane.getByText(fullReply, { exact: true }).waitFor();

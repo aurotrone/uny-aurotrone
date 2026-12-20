@@ -1,55 +1,55 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct WatchChatDeliveryStoreTests {
     @Test func `command receipt and ack use a closed bounded wire family`() throws {
         let command = Self.command(body: .quickReply(
             promptId: "prompt", actionId: "yes", actionLabel: "Yes", note: "A note"))
-        let payload = try OWatchChatDeliveryCodec.encode(command)
-        #expect(try OWatchChatDeliveryCodec.decodeCommandStructure(payload) == command)
+        let payload = try AurotroneWatchChatDeliveryCodec.encode(command)
+        #expect(try AurotroneWatchChatDeliveryCodec.decodeCommandStructure(payload) == command)
         #expect(command
             .text == "Watch reply: Yes\npromptId=prompt\nactionId=yes\nreplyId=command\nsentAtMs=1000\nnote=A note")
         let receipt = Self.terminal(command)
-        let receiptPayload = try OWatchChatDeliveryCodec.encode(receipt)
-        #expect(try OWatchChatDeliveryCodec.decodeReceipt(receiptPayload) == receipt)
-        let ack = OWatchChatDeliveryReceiptAck(
+        let receiptPayload = try AurotroneWatchChatDeliveryCodec.encode(receipt)
+        #expect(try AurotroneWatchChatDeliveryCodec.decodeReceipt(receiptPayload) == receipt)
+        let ack = AurotroneWatchChatDeliveryReceiptAck(
             context: command.context, commandId: command.commandId, receiptId: "receipt")
-        #expect(try OWatchChatDeliveryCodec.decodeReceiptAck(
-            OWatchChatDeliveryCodec.encode(ack)) == ack)
+        #expect(try AurotroneWatchChatDeliveryCodec.decodeReceiptAck(
+            AurotroneWatchChatDeliveryCodec.encode(ack)) == ack)
         let rejected = Self.rejection(command, code: "routing_changed")
-        #expect(try OWatchChatDeliveryCodec.decodeReceipt(
-            OWatchChatDeliveryCodec.encode(rejected)) == rejected)
+        #expect(try AurotroneWatchChatDeliveryCodec.decodeReceipt(
+            AurotroneWatchChatDeliveryCodec.encode(rejected)) == rejected)
         #expect(rejected.isFinal && rejected.terminal == nil)
-        #expect(throws: OWatchChatDeliveryError.self) {
-            try OWatchChatDeliveryCodec.validateReceipt(Self.rejection(command, code: "capacity"))
+        #expect(throws: AurotroneWatchChatDeliveryError.self) {
+            try AurotroneWatchChatDeliveryCodec.validateReceipt(Self.rejection(command, code: "capacity"))
         }
 
         var extraField = payload
         extraField["transport"] = "sendMessage"
-        #expect(throws: OWatchChatDeliveryError.self) {
-            try OWatchChatDeliveryCodec.decodeCommandStructure(extraField)
+        #expect(throws: AurotroneWatchChatDeliveryError.self) {
+            try AurotroneWatchChatDeliveryCodec.decodeCommandStructure(extraField)
         }
         var mixedBody = payload
         var body = try #require(payload["body"] as? [String: Any])
         body["chat"] = ["text": "another command"]
         mixedBody["body"] = body
-        #expect(throws: OWatchChatDeliveryError.self) {
-            try OWatchChatDeliveryCodec.decodeCommandStructure(mixedBody)
+        #expect(throws: AurotroneWatchChatDeliveryError.self) {
+            try AurotroneWatchChatDeliveryCodec.decodeCommandStructure(mixedBody)
         }
     }
 
     @Test(arguments: [String(repeating: "a", count: 4001), String(repeating: "👨‍👩‍👧‍👦", count: 1000)])
     func `oversize commands reject while replies keep a bounded grapheme safe ellipsis`(text: String) throws {
-        #expect(throws: OWatchChatDeliveryError.self) {
-            try OWatchChatDeliveryCodec.validateCommand(Self.command(body: .chat(text: text)), nowMs: 1000)
+        #expect(throws: AurotroneWatchChatDeliveryError.self) {
+            try AurotroneWatchChatDeliveryCodec.validateCommand(Self.command(body: .chat(text: text)), nowMs: 1000)
         }
-        let bounded = OWatchChatDeliveryCodec.boundedReplyText(text)
+        let bounded = AurotroneWatchChatDeliveryCodec.boundedReplyText(text)
         #expect(bounded.hasSuffix("…"))
         #expect(bounded.count <= 4000)
         #expect(bounded.utf8.count <= 16384)
         #expect(text.hasPrefix(String(bounded.dropLast())))
-        try OWatchChatDeliveryCodec.validateReceipt(Self.terminal(Self.command(), text: bounded))
+        try AurotroneWatchChatDeliveryCodec.validateReceipt(Self.terminal(Self.command(), text: bounded))
     }
 
     @Test func `opaque contexts and command identities remain byte exact`() {
@@ -67,15 +67,15 @@ struct WatchChatDeliveryStoreTests {
     @Test func `reopen keeps unsent commands and terminal receipt precedes durable acknowledgment`() async throws {
         try await Self.withDatabase { url in
             let command = Self.command()
-            let writer = OWatchChatDeliveryStore(databaseURL: url)
+            let writer = AurotroneWatchChatDeliveryStore(databaseURL: url)
             try await writer.enqueue(command, nowMs: 1000)
-            let reopened = OWatchChatDeliveryStore(databaseURL: url)
+            let reopened = AurotroneWatchChatDeliveryStore(databaseURL: url)
             #expect(try await reopened.pendingCommands(nowMs: 1001) == [command])
             try await reopened.enqueue(command, nowMs: 1001)
             let terminal = Self.terminal(command)
             let acknowledgment = try #require(await reopened.record(terminal, nowMs: 1002))
 
-            let afterAck = OWatchChatDeliveryStore(databaseURL: url)
+            let afterAck = AurotroneWatchChatDeliveryStore(databaseURL: url)
             #expect(try await afterAck.entries(context: command.context, nowMs: 1003).map(\.receipt) == [terminal])
             #expect(try await afterAck.pendingCommands(nowMs: 1003).isEmpty)
             #expect(try await afterAck.record(terminal, nowMs: 1003) == acknowledgment)
@@ -83,7 +83,7 @@ struct WatchChatDeliveryStoreTests {
                 context: command.context, commandId: command.commandId, state: .admitted(atMs: 1001)), nowMs: 1003) ==
                 nil)
             #expect(try await afterAck.entries(context: command.context, nowMs: 1003).first?.receipt == terminal)
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await afterAck.record(Self.terminal(command, text: "Different result"), nowMs: 1003)
             }
         }
@@ -92,23 +92,23 @@ struct WatchChatDeliveryStoreTests {
     @Test func `admission stops command replay and terminal receipts survive a second reopen`() async throws {
         try await Self.withDatabase { url in
             let command = Self.command()
-            let store = OWatchChatDeliveryStore(databaseURL: url)
+            let store = AurotroneWatchChatDeliveryStore(databaseURL: url)
             try await store.enqueue(command, nowMs: 1000)
             #expect(try await store.record(.init(
                 context: command.context, commandId: command.commandId, state: .admitted(atMs: 1001)), nowMs: 1001) ==
                 nil)
-            let reopened = OWatchChatDeliveryStore(databaseURL: url)
+            let reopened = AurotroneWatchChatDeliveryStore(databaseURL: url)
             #expect(try await reopened.pendingCommands(nowMs: 1002).isEmpty)
             let terminal = Self.terminal(command)
             #expect(try await reopened.record(terminal, nowMs: 1002)?.receiptId == "receipt")
-            let restored = OWatchChatDeliveryStore(databaseURL: url)
+            let restored = AurotroneWatchChatDeliveryStore(databaseURL: url)
             #expect(try await restored.entries(context: command.context, nowMs: 1003).first?.receipt == terminal)
         }
     }
 
     @Test func `different global agent or Unicode gateway cannot adopt a command receipt`() async throws {
         try await Self.withDatabase { url in
-            let store = OWatchChatDeliveryStore(databaseURL: url)
+            let store = AurotroneWatchChatDeliveryStore(databaseURL: url)
             let command = Self.command(context: Self.context(gateway: "caf\u{00E9}"))
             try await store.enqueue(command, nowMs: 1000)
             for context in [
@@ -116,7 +116,7 @@ struct WatchChatDeliveryStoreTests {
                 Self.context(gateway: "caf\u{00E9}", agent: "other"),
                 Self.context(gateway: "caf\u{00E9}", generation: "replacement"),
             ] {
-                await #expect(throws: OWatchChatDeliveryError.self) {
+                await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                     try await store.record(Self.terminal(Self.command(context: context)), nowMs: 1001)
                 }
             }
@@ -129,7 +129,7 @@ struct WatchChatDeliveryStoreTests {
 
     @Test func `only a held stale route receipt purges its generation`() async throws {
         try await Self.withDatabase { url in
-            let store = OWatchChatDeliveryStore(databaseURL: url)
+            let store = AurotroneWatchChatDeliveryStore(databaseURL: url)
             let old = Self.command()
             let sibling = Self.command(id: "sibling", context: Self.context(agent: "other"))
             let replacement = Self.command(id: "new", context: Self.context(generation: "new"))
@@ -138,7 +138,7 @@ struct WatchChatDeliveryStoreTests {
                 try await store.enqueue(command, nowMs: 1000)
             }
             let unknown = Self.command(id: "unknown")
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await store.record(Self.staleReceipt(unknown), nowMs: 1001)
             }
             #expect(try await store.pendingCommands(nowMs: 1001).count == 4)
@@ -152,17 +152,17 @@ struct WatchChatDeliveryStoreTests {
 
     @Test func `expiry retains original time and saved outcomes without reopening admission`() async throws {
         try await Self.withDatabase { url in
-            let store = OWatchChatDeliveryStore(databaseURL: url)
+            let store = AurotroneWatchChatDeliveryStore(databaseURL: url)
             let command = Self.command()
             try await store.enqueue(command, nowMs: 1000)
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await store.enqueue(Self.command(submittedAtMs: 1001), nowMs: 1001)
             }
             let completed = Self.command(id: "newer-finalized", submittedAtMs: 1001)
             let terminal = Self.terminal(completed)
             try await store.enqueue(completed, nowMs: 1001)
             #expect(try await store.record(terminal, nowMs: 1002)?.receiptId == "receipt")
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await store.record(.init(
                     context: command.context,
                     commandId: command.commandId,
@@ -177,7 +177,7 @@ struct WatchChatDeliveryStoreTests {
             #expect(expired.map(\.command) == [command, completed])
             #expect(expired.last?.receipt == terminal)
             #expect(try await store.pruneExpired(nowMs: completed.expiresAtMs) == 2)
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await store.enqueue(command, nowMs: command.expiresAtMs)
             }
             #expect(try await store.pendingCommands(nowMs: command.expiresAtMs).isEmpty)
@@ -186,23 +186,23 @@ struct WatchChatDeliveryStoreTests {
 
     @Test func `permanent rejection reopens without custody or a renewed deadline`() async throws {
         try await Self.withDatabase { url in
-            let store = OWatchChatDeliveryStore(databaseURL: url)
+            let store = AurotroneWatchChatDeliveryStore(databaseURL: url)
             let command = Self.command()
             let rejection = Self.rejection(command, code: "routing_changed")
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await store.record(rejection, nowMs: 1000)
             }
             #expect(try await store.pendingCommands(nowMs: 1000).isEmpty)
             try await store.enqueue(command, nowMs: 1000)
             #expect(try await store.record(rejection, nowMs: 1001) == nil)
-            let restored = OWatchChatDeliveryStore(databaseURL: url)
+            let restored = AurotroneWatchChatDeliveryStore(databaseURL: url)
             #expect(try await restored.pendingCommands(nowMs: 1002).isEmpty)
             let entry = try #require(try await restored.entries(context: command.context, nowMs: 1002).first)
             #expect(entry.command == command)
             #expect(entry.receipt == rejection)
             #expect(entry.receipt?.terminal == nil)
             #expect(try await restored.record(rejection, nowMs: 1003) == nil)
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await restored.record(Self.rejection(command, code: "clock_error"), nowMs: 1003)
             }
             #expect(try await restored.pruneExpired(nowMs: command.expiresAtMs) == 1)
@@ -212,12 +212,12 @@ struct WatchChatDeliveryStoreTests {
     @Test(arguments: [false, true])
     func `actual custody outranks a retransmission denial in either arrival order`(rejectionFirst: Bool) async throws {
         try await Self.withDatabase { url in
-            let store = OWatchChatDeliveryStore(databaseURL: url)
+            let store = AurotroneWatchChatDeliveryStore(databaseURL: url)
             for isTerminal in [false, true] {
                 let command = Self.command(id: isTerminal ? "terminal" : "admitted")
                 try await store.enqueue(command, nowMs: 1000)
                 let rejection = Self.rejection(command, code: "identity_conflict")
-                let custody = isTerminal ? Self.terminal(command) : OWatchChatDeliveryReceipt(
+                let custody = isTerminal ? Self.terminal(command) : AurotroneWatchChatDeliveryReceipt(
                     context: command.context, commandId: command.commandId, state: .admitted(atMs: 1001))
                 for receipt in rejectionFirst ? [rejection, custody] : [custody, rejection] {
                     _ = try await store.record(receipt, nowMs: 1002)
@@ -232,15 +232,15 @@ struct WatchChatDeliveryStoreTests {
 
     @Test(arguments: [Int64(-1), Int64.max, Int64(301_001)])
     func `invalid or future submission time cannot be admitted`(time: Int64) throws {
-        #expect(throws: OWatchChatDeliveryError.self) {
-            try OWatchChatDeliveryCodec.validateCommand(Self.command(submittedAtMs: time), nowMs: 1000)
+        #expect(throws: AurotroneWatchChatDeliveryError.self) {
+            try AurotroneWatchChatDeliveryCodec.validateCommand(Self.command(submittedAtMs: time), nowMs: 1000)
         }
     }
 
     @Test(arguments: [false, true])
     func `capacity bounds pending and all unexpired commands without evicting input`(admitted: Bool) async throws {
         try await Self.withDatabase { url in
-            let store = OWatchChatDeliveryStore(databaseURL: url)
+            let store = AurotroneWatchChatDeliveryStore(databaseURL: url)
             let limit = admitted ? 1024 : 128
             for index in 0..<limit {
                 let command = Self.command(id: "command-\(index)")
@@ -252,7 +252,7 @@ struct WatchChatDeliveryStoreTests {
                         state: .admitted(atMs: 1001)), nowMs: 1001)
                 }
             }
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 try await store.enqueue(Self.command(id: "overflow"), nowMs: 1001)
             }
             #expect(try await store.entries(context: Self.context(), nowMs: 1001).count == limit)
@@ -269,9 +269,9 @@ struct WatchChatDeliveryStoreTests {
         gateway: String = "gateway",
         generation: String = "generation",
         agent: String = "main")
-        -> OWatchChatDeliveryContext
+        -> AurotroneWatchChatDeliveryContext
     {
-        OWatchChatDeliveryContext(
+        AurotroneWatchChatDeliveryContext(
             gatewayStableID: gateway,
             routeGeneration: generation,
             agentId: agent,
@@ -282,18 +282,18 @@ struct WatchChatDeliveryStoreTests {
 
     private static func command(
         id: String = "command",
-        context: OWatchChatDeliveryContext = Self.context(),
+        context: AurotroneWatchChatDeliveryContext = Self.context(),
         submittedAtMs: Int64 = 1000,
-        body: OWatchChatDeliveryBody = .chat(text: "Hello"))
-        -> OWatchChatDeliveryCommand
+        body: AurotroneWatchChatDeliveryBody = .chat(text: "Hello"))
+        -> AurotroneWatchChatDeliveryCommand
     {
-        OWatchChatDeliveryCommand(context: context, commandId: id, submittedAtMs: submittedAtMs, body: body)
+        AurotroneWatchChatDeliveryCommand(context: context, commandId: id, submittedAtMs: submittedAtMs, body: body)
     }
 
-    private static func terminal(_ command: OWatchChatDeliveryCommand, text: String = "A saved reply")
-        -> OWatchChatDeliveryReceipt
+    private static func terminal(_ command: AurotroneWatchChatDeliveryCommand, text: String = "A saved reply")
+        -> AurotroneWatchChatDeliveryReceipt
     {
-        OWatchChatDeliveryReceipt(
+        AurotroneWatchChatDeliveryReceipt(
             context: command.context,
             commandId: command.commandId,
             state: .terminal(.init(
@@ -303,14 +303,14 @@ struct WatchChatDeliveryStoreTests {
                 completedAtMs: 1002)))
     }
 
-    private static func staleReceipt(_ command: OWatchChatDeliveryCommand) -> OWatchChatDeliveryReceipt {
-        self.rejection(command, code: OWatchChatDeliveryCodec.staleRouteCode)
+    private static func staleReceipt(_ command: AurotroneWatchChatDeliveryCommand) -> AurotroneWatchChatDeliveryReceipt {
+        self.rejection(command, code: AurotroneWatchChatDeliveryCodec.staleRouteCode)
     }
 
-    private static func rejection(_ command: OWatchChatDeliveryCommand, code: String)
-        -> OWatchChatDeliveryReceipt
+    private static func rejection(_ command: AurotroneWatchChatDeliveryCommand, code: String)
+        -> AurotroneWatchChatDeliveryReceipt
     {
-        OWatchChatDeliveryReceipt(
+        AurotroneWatchChatDeliveryReceipt(
             context: command.context,
             commandId: command.commandId,
             state: .rejected(code: code, message: "Review this message on iPhone."))

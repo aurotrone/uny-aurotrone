@@ -94,7 +94,7 @@ export function probeSqliteDatabaseHeaders(
         timedOut
           ? `SQLite header probe timed out after ${SQLITE_HEADER_PROBE_TIMEOUT_MS} ms while checking ${paths.length} backup paths. ` +
               "For a blocked update, preserve a verified backup and follow the manual package-manager hop: " +
-              "https://docs.o.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun"
+              "https://docs.aurotrone.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun"
           : `Could not determine whether backup files are SQLite databases.${hint}`,
         { cause },
       ),

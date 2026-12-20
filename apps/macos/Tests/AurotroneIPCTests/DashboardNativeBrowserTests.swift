@@ -735,13 +735,13 @@ struct DashboardNativeBrowserFaviconTests {
         let dashboardStillDark = try await controller.webView.evaluateJavaScript(
             "matchMedia('(prefers-color-scheme: dark)').matches")
         #expect(dashboardStillDark as? Bool == true)
-        _ = try await webView.evaluateJavaScript("window.oFixtureLoaded = true")
+        _ = try await webView.evaluateJavaScript("window.aurotroneFixtureLoaded = true")
 
         _ = try await controller.webView.evaluateJavaScript("document.documentElement.dataset.themeMode = 'dark'")
         try await TestWait.state("dark favicon after a dashboard theme change") {
             browser.state.tabs.first?.favicon == dark
         }
-        let sameDocument = try await webView.evaluateJavaScript("window.oFixtureLoaded === true")
+        let sameDocument = try await webView.evaluateJavaScript("window.aurotroneFixtureLoaded === true")
         #expect(sameDocument as? Bool == true)
 
         let requestReceived = AsyncTestGate()
@@ -760,7 +760,7 @@ struct DashboardNativeBrowserFaviconTests {
         try await TestWait.state("the retained page gets the new favicon when navigation stops") {
             !webView.isLoading && browser.state.tabs.first?.favicon == light
         }
-        let retainedDocument = try await webView.evaluateJavaScript("window.oFixtureLoaded === true")
+        let retainedDocument = try await webView.evaluateJavaScript("window.aurotroneFixtureLoaded === true")
         #expect(retainedDocument as? Bool == true)
 
         controller.hideForExperience()
@@ -768,7 +768,7 @@ struct DashboardNativeBrowserFaviconTests {
         let closeAllowed = try await controller.webView.callAsyncJavaScript(
             """
             document.documentElement.dataset.themeMode = 'dark';
-            const reply = await window.webkit.messageHandlers.oBrowser
+            const reply = await window.webkit.messageHandlers.aurotroneBrowser
               .postMessage({type: 'close', tabId: 'mac-theme'});
             return reply.ok;
             """,
@@ -785,7 +785,7 @@ struct DashboardNativeBrowserFaviconTests {
                 "window.__AUROTRONE_NATIVE_BROWSER__?.tabs.find(tab => tab.id === 'mac-theme')?.favicon ?? null")
             return favicon as? String == dark
         }
-        let reopenedDocument = try await webView.evaluateJavaScript("window.oFixtureLoaded === true")
+        let reopenedDocument = try await webView.evaluateJavaScript("window.aurotroneFixtureLoaded === true")
         #expect(reopenedDocument as? Bool == true)
     }
 

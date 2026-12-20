@@ -1,9 +1,9 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.MainViewModel
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.AppAlertDialog
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.AppAlertDialog
 import android.Manifest
 import android.app.Activity
 import android.content.Intent

@@ -34,14 +34,14 @@ import {
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import * as personalPublicationLifecycle from "../../state/github-personal-publication-lifecycle.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import {
@@ -72,7 +72,7 @@ const artifactDeletionFault = useSqliteWorkerFault([
   },
 ]);
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-session-deletion-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-deletion-");
 
 describe("session deletion and native owner state", () => {
   let tempDir: string;
@@ -91,7 +91,7 @@ describe("session deletion and native owner state", () => {
 
   afterEach(async () => {
     try {
-      await closeOAgentDatabasesAsync(tempDir);
+      await closeAurotroneAgentDatabasesAsync(tempDir);
     } finally {
       vi.restoreAllMocks();
       vi.unstubAllEnvs();
@@ -189,12 +189,12 @@ describe("session deletion and native owner state", () => {
     repositories.create({
       agentId,
       sessionKey: key,
-      url: "https://github.com/o/fixture.git",
+      url: "https://github.com/aurotrone/fixture.git",
       assertCurrent: () => {},
     });
 
   const writeSpill = (id: string) =>
-    writePrivateTempFile("o-tool-result", `output of ${id}`, {
+    writePrivateTempFile("aurotrone-tool-result", `output of ${id}`, {
       owner: { agentId: "main", sessionId: id },
     });
   const removeWithTranscript = (key = sessionKey) =>
@@ -273,7 +273,7 @@ describe("session deletion and native owner state", () => {
     await fs.mkdir(ambientArtifactRoot, { recursive: true });
     await fs.writeFile(ambientArtifact, "ambient checkpoint");
 
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "repository-cleanup-explicit-env", applyEnv: false },
       async (state) => {
         expect(state.env.AUROTRONE_STATE_DIR).not.toBe(process.env.AUROTRONE_STATE_DIR);
@@ -313,7 +313,7 @@ describe("session deletion and native owner state", () => {
   });
 
   it("cleans a logical global owner's repository in a shared physical store and preserves its sibling", async () => {
-    await withOTestState({ label: "repository-cleanup-shared-owner" }, async (state) => {
+    await withAurotroneTestState({ label: "repository-cleanup-shared-owner" }, async (state) => {
       const sharedStorePath = state.statePath("shared.sqlite");
       await state.writeConfig({
         agents: {
@@ -323,7 +323,7 @@ describe("session deletion and native owner state", () => {
         },
         session: { scope: "global", store: sharedStorePath },
       });
-      openOAgentDatabase({ agentId: "main", path: sharedStorePath, env: state.env });
+      openAurotroneAgentDatabase({ agentId: "main", path: sharedStorePath, env: state.env });
       const repositories = createSessionRepositoryWorkspaceStore({ env: state.env });
       const scope = {
         agentId: "ops",
@@ -392,7 +392,7 @@ describe("session deletion and native owner state", () => {
           { sessionId: "unrelated-artifacts", updatedAt: Date.now() },
         );
         const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" });
-        const database = openOAgentDatabase({ agentId: "main", path: target.path });
+        const database = openAurotroneAgentDatabase({ agentId: "main", path: target.path });
         for (const key of [sessionKey, otherKey]) {
           recordSessionParticipant(
             { sessionKey: key, storePath },
@@ -534,9 +534,9 @@ describe("session deletion and native owner state", () => {
       };
       if (sparse) {
         const schemaOwner = acquireGatewayStateOwner({
-          databasePath: resolveOStateSqlitePath(),
+          databasePath: resolveAurotroneStateSqlitePath(),
         });
-        const maintenance = createODatabaseMaintenanceScope({
+        const maintenance = createAurotroneDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: schemaOwner.assertCurrent,
           assertDatabaseAccess: schemaOwner.assertDatabaseAccess,

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
 import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveOCliRespawn } from "../cli-invocation.mjs";
+import { resolveAurotroneCliRespawn } from "../cli-invocation.mjs";
 import { resolveNodeStartupTlsEnvironment } from "./bootstrap/node-startup-env.js";
 import {
   isTerminalInteractiveRespawnArgv,
@@ -57,7 +57,7 @@ export function buildCliRespawnPlan(
   const normalizedArgv =
     platform === "win32" ? normalizeWindowsArgv(argv, { platform, execPath }) : argv;
   const invocation = (runtimeArgs: string[]) =>
-    resolveOCliRespawn({
+    resolveAurotroneCliRespawn({
       execPath: resolveCliRespawnCommand({ execPath, platform }),
       entryPath: normalizedArgv[1],
       args: normalizedArgv.slice(2),

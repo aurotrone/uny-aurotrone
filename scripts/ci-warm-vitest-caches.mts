@@ -15,7 +15,7 @@ const ui = groups.find((group) => group.shard_name === "cache-warm:ui-package");
 if (!ui?.includePatterns) {
   throw new Error("Missing UI cache seed");
 }
-const scratch = mkdtempSync(join(tmpdir(), "o-cache-warm-"));
+const scratch = mkdtempSync(join(tmpdir(), "aurotrone-cache-warm-"));
 const collectionArgs = ["--testNamePattern=(?!)"];
 const baseEnv: NodeJS.ProcessEnv = {
   ...process.env,

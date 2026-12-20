@@ -541,7 +541,7 @@ export function resolveDefaultTrajectoryExportDir(params: {
     params.workspaceDir,
     ".aurotrone",
     "trajectory-exports",
-    `o-trajectory-${sessionFileName.slice(0, 8)}-${timestamp}`,
+    `aurotrone-trajectory-${sessionFileName.slice(0, 8)}-${timestamp}`,
   );
 }
 
@@ -593,7 +593,7 @@ export async function exportTrajectoryBundle(params: BuildTrajectoryBundleParams
         timestamp: string | number = entry.timestamp,
       ) => {
         events.push({
-          traceSchema: "o-trajectory",
+          traceSchema: "aurotrone-trajectory",
           schemaVersion: 1,
           traceId: sessionId,
           source: "transcript",
@@ -695,7 +695,7 @@ export async function exportTrajectoryBundle(params: BuildTrajectoryBundleParams
     (event) => redactTrajectoryExportValue(event, redaction) as TrajectoryEvent,
   );
   const manifest: TrajectoryBundleManifest = {
-    traceSchema: "o-trajectory",
+    traceSchema: "aurotrone-trajectory",
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     traceId: params.sessionId,
@@ -725,7 +725,7 @@ export async function exportTrajectoryBundle(params: BuildTrajectoryBundleParams
   const files: DiagnosticSupportBundleFile[] = [];
   const supplementalFiles: string[] = [];
   const captureHeader = () => ({
-    traceSchema: "o-trajectory",
+    traceSchema: "aurotrone-trajectory",
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     traceId: manifest.traceId,

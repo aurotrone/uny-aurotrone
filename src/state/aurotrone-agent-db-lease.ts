@@ -28,48 +28,48 @@ import {
 import {
   TRANSCRIPT_PLANNER_LEASE_PREFIX,
   type AgentLeaseRowIdentity,
-  type OAgentDatabase,
-} from "./o-agent-db-contract.js";
-import { withExistingAgentLeaseWrite } from "./o-agent-db-existing-write.js";
+  type AurotroneAgentDatabase,
+} from "./aurotrone-agent-db-contract.js";
+import { withExistingAgentLeaseWrite } from "./aurotrone-agent-db-existing-write.js";
 import {
   createAgentDatabaseLeaseStaleReasonReader,
   mayShareAgentDatabaseFile,
   readAgentDatabaseLeaseProvenance,
-} from "./o-agent-db-lease-provenance.js";
+} from "./aurotrone-agent-db-lease-provenance.js";
 import {
   clearAgentDatabaseLeaseVerifications,
   readAgentDatabaseLeases,
-} from "./o-agent-db-lease-rows.js";
-import { agentDatabaseMaintenanceAuthority as maintenanceAuthority } from "./o-agent-db-maintenance-authority.js";
+} from "./aurotrone-agent-db-lease-rows.js";
+import { agentDatabaseMaintenanceAuthority as maintenanceAuthority } from "./aurotrone-agent-db-maintenance-authority.js";
 import {
-  invalidateOAgentDatabaseValidation,
-  type OAgentDatabaseValidation,
-} from "./o-agent-db-validation-cache.js";
-import { ensureOQuarantineStore } from "./o-quarantine-store.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { requireOStateDatabaseIdentity } from "./o-state-db-cache.js";
+  invalidateAurotroneAgentDatabaseValidation,
+  type AurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
+import { ensureAurotroneQuarantineStore } from "./aurotrone-quarantine-store.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { requireAurotroneStateDatabaseIdentity } from "./aurotrone-state-db-cache.js";
 import type {
-  OStateDatabase,
-  OStateDatabaseOptions,
-} from "./o-state-db-contract.js";
-import { ensureAgentDatabaseLeaseSchema } from "./o-state-db-schema-additive.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db-contract.js";
+import { ensureAgentDatabaseLeaseSchema } from "./aurotrone-state-db-schema-additive.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import type { OStateLeaseContext } from "./o-state-lease-context.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import type { AurotroneStateLeaseContext } from "./aurotrone-state-lease-context.js";
 
 const log = createSubsystemLogger("state/agent-db");
 const closeReceipts = resolveGlobalSingleton(
-  Symbol.for("o.agentDatabaseCloseReceipts"),
+  Symbol.for("aurotrone.agentDatabaseCloseReceipts"),
   () => new LruCache<{ agentId: string; receipt: string; blockingLeaseId?: string }>(128),
   (receipts) => receipts.clear(),
 );
 
 type AgentDatabaseLeaseDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "agent_database_leases" | "agent_deletion_journal" | "state_leases"
 >;
 
@@ -78,13 +78,13 @@ export const AGENT_DATABASE_MAINTENANCE_LEASE = {
   key: "global",
 } as const;
 
-export class OAgentDatabaseLeaseActiveError extends Error {
+export class AurotroneAgentDatabaseLeaseActiveError extends Error {
   constructor(
     message: string,
     readonly ownerPids: readonly number[] = [],
   ) {
     super(message);
-    this.name = "OAgentDatabaseLeaseActiveError";
+    this.name = "AurotroneAgentDatabaseLeaseActiveError";
   }
 }
 
@@ -93,11 +93,11 @@ export function hasAgentDatabaseMaintenanceAuthority(): boolean {
 }
 
 export function runWithAgentDatabaseMaintenanceAuthority<T>(
-  authority: OStateLeaseContext,
+  authority: AurotroneStateLeaseContext,
   databasePath: string,
   run: () => Promise<T>,
 ): Promise<T> {
-  const scope = getODatabaseMaintenanceScope();
+  const scope = getAurotroneDatabaseMaintenanceScope();
   return maintenanceAuthority.run(
     {
       authority,
@@ -113,12 +113,12 @@ export function assertAgentDatabaseMaintenanceAuthorityIfPresent(): void {
   maintenanceAuthority.getStore()?.authority.assertOwned();
 }
 
-export function invalidateOAgentDatabaseIntegrityBeforeMutation(
+export function invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(
   pathname: string,
   options?: { keepFullVerification?: boolean },
 ): void {
   maintenanceAuthority.getStore()?.authority.assertOwned();
-  invalidateOAgentDatabaseValidation(pathname, "a maintenance write");
+  invalidateAurotroneAgentDatabaseValidation(pathname, "a maintenance write");
   revokeSqliteDatabaseAdmissionsForPath(pathname, options);
 }
 
@@ -133,15 +133,15 @@ export function renewAgentDatabaseMaintenanceAuthorityIfPresent(): void {
   authority.renew();
 }
 
-export type OAgentIntegrityVerificationReceiver = (
+export type AurotroneAgentIntegrityVerificationReceiver = (
   canReuseRuntimeIntegrity: boolean,
   liveOwnerProvenance?: string,
 ) => void;
 
-export function claimOAgentDatabaseLease(
+export function claimAurotroneAgentDatabaseLease(
   params: { agentId: string; path: string; env?: NodeJS.ProcessEnv },
   leaseId: string = randomUUID(),
-  onVerification?: OAgentIntegrityVerificationReceiver,
+  onVerification?: AurotroneAgentIntegrityVerificationReceiver,
 ): string {
   const agentId = normalizeAgentId(params.agentId);
   const deletionFence = prepareAgentDeletionPathFence(
@@ -149,7 +149,7 @@ export function claimOAgentDatabaseLease(
     { env: params.env },
   );
   const ownerStartTime = getFileLockProcessStartTime(process.pid);
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) =>
       claimAgentDatabaseLeaseInDatabase(
         database,
@@ -170,10 +170,10 @@ export function claimOAgentDatabaseLease(
 }
 
 function claimAgentDatabaseLeaseInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   owner: AgentLeaseRowIdentity & { provenance: string | null },
   deletionFence: ReturnType<typeof prepareAgentDeletionPathFence>,
-  onVerification?: OAgentIntegrityVerificationReceiver,
+  onVerification?: AurotroneAgentIntegrityVerificationReceiver,
 ): void {
   ensureAgentDatabaseLeaseSchema(database.db);
   const db = getNodeSqliteKysely<AgentDatabaseLeaseDatabase>(database.db);
@@ -249,11 +249,11 @@ function claimAgentDatabaseLeaseInDatabase(
   );
 }
 
-export function releaseOAgentDatabaseLease(
+export function releaseAurotroneAgentDatabaseLease(
   leaseId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   closeOutcome?: { path: string } | "read-only" | "uncheckpointed" | "postgres-closed",
-  timing?: OAgentDatabase["closeTiming"],
+  timing?: AurotroneAgentDatabase["closeTiming"],
 ): string {
   const leaseStartedAt = performance.now();
   const release = (database: EngineConnection) => {
@@ -366,13 +366,13 @@ export function releaseOAgentDatabaseLease(
   };
   const maintenance = maintenanceAuthority.getStore();
   const databasePath = path.resolve(
-    options.database?.path ?? options.path ?? resolveOStateSqlitePath(options.env),
+    options.database?.path ?? options.path ?? resolveAurotroneStateSqlitePath(options.env),
   );
   if (maintenance?.databasePath === databasePath) {
     return withExistingAgentLeaseWrite(maintenance.authority, options, release);
   }
   return withEngineStoreAdmission(() =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       (database) => {
         ensureAgentDatabaseLeaseSchema(database.db);
         return release(database.db);
@@ -396,13 +396,13 @@ function findAgentDatabasePathLease(database: EngineConnection, pathname: string
   );
 }
 
-export function recordOAgentDatabaseAdmission(
+export function recordAurotroneAgentDatabaseAdmission(
   leaseId: string,
   params: { agentId: string; path: string; env?: NodeJS.ProcessEnv },
 ): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
-      ensureOQuarantineStore(params.env ?? process.env);
+      ensureAurotroneQuarantineStore(params.env ?? process.env);
       const completed = executeSqliteQuerySync(
         database.db,
         getNodeSqliteKysely<AgentDatabaseLeaseDatabase>(database.db)
@@ -422,19 +422,19 @@ export function recordOAgentDatabaseAdmission(
   );
 }
 
-export function assertOAgentDatabaseLease(
+export function assertAurotroneAgentDatabaseLease(
   leaseId: string,
   params: { agentId: string; path: string; env?: NodeJS.ProcessEnv },
 ): void {
-  readOAgentDatabaseLeaseClaim(leaseId, params);
+  readAurotroneAgentDatabaseLeaseClaim(leaseId, params);
 }
 
-function readOAgentDatabaseLeaseClaim(
+function readAurotroneAgentDatabaseLeaseClaim(
   leaseId: string,
   params: { agentId: string; path: string; env?: NodeJS.ProcessEnv },
 ) {
   const ownerStartTime = getFileLockProcessStartTime(process.pid);
-  const database = openOStateDatabase({
+  const database = openAurotroneStateDatabase({
     env: params.env,
     initializationAgentPaths: [params.path],
   });
@@ -453,26 +453,26 @@ function readOAgentDatabaseLeaseClaim(
   return { database, held };
 }
 
-export type OAgentDatabaseWorkerLeaseReceipt = ReturnType<
-  typeof readOAgentDatabaseWorkerLeaseReceiptFromClaim
+export type AurotroneAgentDatabaseWorkerLeaseReceipt = ReturnType<
+  typeof readAurotroneAgentDatabaseWorkerLeaseReceiptFromClaim
 >;
 
-export function prepareOAgentDatabaseWorkerLease(
+export function prepareAurotroneAgentDatabaseWorkerLease(
   params: { agentId: string; path: string; env?: NodeJS.ProcessEnv },
-  sharedDatabase: OStateDatabase,
+  sharedDatabase: AurotroneStateDatabase,
   leaseId: string,
 ): {
-  receipt: OAgentDatabaseWorkerLeaseReceipt;
+  receipt: AurotroneAgentDatabaseWorkerLeaseReceipt;
   provenance: string | null;
-  validation?: OAgentDatabaseValidation;
+  validation?: AurotroneAgentDatabaseValidation;
   existingIdentity?: DatabaseFileIdentity;
   integrityRevoked?: boolean;
-  claim(onVerification?: OAgentIntegrityVerificationReceiver): string;
+  claim(onVerification?: AurotroneAgentIntegrityVerificationReceiver): string;
 } {
   const database = { ...sharedDatabase };
-  const identity = requireOStateDatabaseIdentity(database);
+  const identity = requireAurotroneStateDatabaseIdentity(database);
   const assertCurrent = () => {
-    if (!database.db.isOpen || requireOStateDatabaseIdentity(database) !== identity) {
+    if (!database.db.isOpen || requireAurotroneStateDatabaseIdentity(database) !== identity) {
       throw new Error("Prepared agent database lease lost its original shared owner");
     }
   };
@@ -503,7 +503,7 @@ export function prepareOAgentDatabaseWorkerLease(
         options,
       );
       try {
-        runOStateWriteTransaction((current) => {
+        runAurotroneStateWriteTransaction((current) => {
           assertCurrent();
           claimAgentDatabaseLeaseInDatabase(
             current,
@@ -523,11 +523,11 @@ export function prepareOAgentDatabaseWorkerLease(
   };
 }
 
-export function readOAgentDatabaseWorkerLeaseReceiptFromClaim(
+export function readAurotroneAgentDatabaseWorkerLeaseReceiptFromClaim(
   leaseId: string,
   params: { agentId: string; path: string; env?: NodeJS.ProcessEnv },
 ) {
-  const { database, held } = readOAgentDatabaseLeaseClaim(leaseId, params);
+  const { database, held } = readAurotroneAgentDatabaseLeaseClaim(leaseId, params);
   return {
     leaseId,
     agentId: held.agent_id,
@@ -554,9 +554,9 @@ function reportPriorBootLeaseRelease(
   }
 }
 
-export function assertNoOAgentDatabaseLeases(
-  agentIdRaw: string | OStateLeaseContext,
-  options: OStateDatabaseOptions & { schemaPolicy?: "existing" } = {},
+export function assertNoAurotroneAgentDatabaseLeases(
+  agentIdRaw: string | AurotroneStateLeaseContext,
+  options: AurotroneStateDatabaseOptions & { schemaPolicy?: "existing" } = {},
 ): void {
   if (options.schemaPolicy === "existing") {
     if (typeof agentIdRaw === "string") {
@@ -566,7 +566,7 @@ export function assertNoOAgentDatabaseLeases(
   }
   const maintenance = typeof agentIdRaw === "string" ? undefined : agentIdRaw;
   const agentId = typeof agentIdRaw === "string" ? normalizeAgentId(agentIdRaw) : undefined;
-  runOStateWriteTransaction((database) => {
+  runAurotroneStateWriteTransaction((database) => {
     maintenance?.assertOwnedInTransaction(database.db);
     ensureAgentDatabaseLeaseSchema(database.db);
     const db = getNodeSqliteKysely<AgentDatabaseLeaseDatabase>(database.db);
@@ -583,7 +583,7 @@ export function assertNoOAgentDatabaseLeases(
         continue;
       }
       if (!agentId || row.agent_id === agentId) {
-        throw new OAgentDatabaseLeaseActiveError(
+        throw new AurotroneAgentDatabaseLeaseActiveError(
           `Agent ${row.agent_id} database is still open in another process; stop the Gateway and other Aurotrone processes, or reboot, then rerun aurotrone doctor --fix.`,
         );
       }
@@ -599,8 +599,8 @@ export function assertNoOAgentDatabaseLeases(
 }
 
 function assertNoExistingAgentDatabaseLeases(
-  maintenance: OStateLeaseContext,
-  options: OStateDatabaseOptions,
+  maintenance: AurotroneStateLeaseContext,
+  options: AurotroneStateDatabaseOptions,
 ): void {
   withExistingAgentLeaseWrite(maintenance, options, (db) => {
     const query = getNodeSqliteKysely<AgentDatabaseLeaseDatabase>(db);
@@ -615,7 +615,7 @@ function assertNoExistingAgentDatabaseLeases(
         );
         reportPriorBootLeaseRelease(db, row.lease_id, staleReason);
       } else {
-        throw new OAgentDatabaseLeaseActiveError(
+        throw new AurotroneAgentDatabaseLeaseActiveError(
           `Agent ${row.agent_id} database is still open in another process; stop the Gateway and other Aurotrone processes, or reboot, then rerun aurotrone doctor --fix.`,
         );
       }

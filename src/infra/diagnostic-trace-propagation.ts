@@ -22,7 +22,7 @@ type DiagnosticTracePropagationState = {
 };
 
 const DIAGNOSTIC_TRACE_PROPAGATION_STATE_KEY = Symbol.for(
-  "o.diagnosticTracePropagation.state.v1",
+  "aurotrone.diagnosticTracePropagation.state.v1",
 );
 
 const tracePropagationState = resolveGlobalSingleton<DiagnosticTracePropagationState>(

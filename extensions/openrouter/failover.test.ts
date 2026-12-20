@@ -1,4 +1,4 @@
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeAll, describe, expect, it } from "vitest";
 import openrouterPlugin from "./index.js";
 

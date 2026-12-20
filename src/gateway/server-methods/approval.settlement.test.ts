@@ -7,10 +7,10 @@ import {
 } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { invalidateGatewayDeviceRevocation } from "../device-revocation.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
 import { installTestApprovalClock } from "../exec-approval-manager.test-support.js";
@@ -50,15 +50,15 @@ vi.mock("../../infra/sqlite-worker-operation-admission.js", async (importOrigina
     },
   };
 });
-vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../state/o-state-worker-store.js")>();
+    await importOriginal<typeof import("../../state/aurotrone-state-worker-store.js")>();
   return {
     ...actual,
-    runOStateWorkerOperation: (
-      ...[context, operation, options]: Parameters<typeof actual.runOStateWorkerOperation>
+    runAurotroneStateWorkerOperation: (
+      ...[context, operation, options]: Parameters<typeof actual.runAurotroneStateWorkerOperation>
     ) =>
-      actual.runOStateWorkerOperation(
+      actual.runAurotroneStateWorkerOperation(
         context,
         (scope) =>
           operation({
@@ -82,9 +82,9 @@ vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
   };
 });
 
-let sharedState: Awaited<ReturnType<typeof createOTestState>> | undefined;
+let sharedState: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
 beforeAll(async () => {
-  sharedState = await createOTestState({ label: "approval-uncertain-settlement" });
+  sharedState = await createAurotroneTestState({ label: "approval-uncertain-settlement" });
 });
 beforeEach(() => sharedState?.applyEnv());
 afterEach(() => {
@@ -151,7 +151,7 @@ async function createFixture(
     record,
     decision,
     settlement,
-    databasePath: resolveOStateSqlitePath(state.env),
+    databasePath: resolveAurotroneStateSqlitePath(state.env),
     read: (nowMs?: number) => getOperatorApproval({ id: record.id, databaseOptions, nowMs }),
     get,
     resolveInvocation: (operation: "resolve" | "deny", signal?: AbortSignal) => {
@@ -213,7 +213,7 @@ function loseResolveReply(afterWrite: () => void | Promise<void>, committed = tr
 
 async function replaceDatabase(databasePath: string) {
   const original = await stat(databasePath);
-  await closeOStateDatabaseByPathAsync(databasePath);
+  await closeAurotroneStateDatabaseByPathAsync(databasePath);
   const replacement = `${databasePath}.replacement`;
   await copyFile(databasePath, replacement);
   await rename(replacement, databasePath);

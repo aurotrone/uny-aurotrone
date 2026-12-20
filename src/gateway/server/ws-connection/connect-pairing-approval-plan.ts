@@ -17,9 +17,9 @@ import {
 import { intersectOperatorScopes, roleScopesAllow } from "../../../shared/operator-scope-compat.js";
 import { shouldAutoApproveNodePairingFromTrustedCidrs } from "../../node-pairing-auto-approve.js";
 import {
-  oIdTunnelRolePolicy,
-  type OIdTunnelPrincipal,
-} from "../../o-id/tunnel-principal.js";
+  aurotroneIdTunnelRolePolicy,
+  type AurotroneIdTunnelPrincipal,
+} from "../../aurotrone-id/tunnel-principal.js";
 import { isPublicationTransportScope } from "../../publication-reader.js";
 import {
   resolvePairedAccessScopes,
@@ -64,11 +64,11 @@ function resolveTrustedProxyDeviceAutoApproveScopes(params: {
   ]).filter((scope) => configuredScopes.includes(scope));
 }
 
-function resolveOIdPairingScopes(
+function resolveAurotroneIdPairingScopes(
   requestedScopes: string[],
-  principal: OIdTunnelPrincipal | undefined,
+  principal: AurotroneIdTunnelPrincipal | undefined,
 ): string[] {
-  const policy = oIdTunnelRolePolicy(principal);
+  const policy = aurotroneIdTunnelRolePolicy(principal);
   return policy ? intersectOperatorScopes(requestedScopes, policy.scopes) : requestedScopes;
 }
 
@@ -144,7 +144,7 @@ export function resolveLocalPairingApproval(
 ): PairingApprovalPlan["localApproval"] {
   const { reason, existingPairedDevice, state, configSnapshot, scopes } = params;
   const { role, isControlUi, isWebchat, isNativeAppUi, authMethod, pairingLocality } = state;
-  if (state.authResult.oId) {
+  if (state.authResult.aurotroneId) {
     return null;
   }
   const addingLocalNodeRole =
@@ -207,13 +207,13 @@ export async function resolvePairingApprovalPlan(
   const trustedProxyUser = authResult.user?.trim();
   const isSameKeyScopeUpgrade =
     reason === "scope-upgrade" && existingPairedDevice?.publicKey === params.devicePublicKey;
-  const oIdPrincipal = authMethod === "trusted-proxy" ? authResult.oId : undefined;
-  const oIdPairing =
-    oIdPrincipal !== undefined && (isBrowserOperatorUi || isWebchat || isNativeAppUi);
+  const aurotroneIdPrincipal = authMethod === "trusted-proxy" ? authResult.aurotroneId : undefined;
+  const aurotroneIdPairing =
+    aurotroneIdPrincipal !== undefined && (isBrowserOperatorUi || isWebchat || isNativeAppUi);
   const operatorApprovalKind =
     authMethod === "remote-ingress" && state.remoteIngressPrincipal
       ? "remote-ingress"
-      : oIdPairing
+      : aurotroneIdPairing
         ? "trusted-proxy"
         : authMethod === "trusted-proxy" &&
             (isBrowserOperatorUi || isWebchat || isNativeAppUi) &&
@@ -222,7 +222,7 @@ export async function resolvePairingApprovalPlan(
           ? "trusted-proxy"
           : null;
   const isSameKeyApprovedRoleReissue =
-    oIdPairing &&
+    aurotroneIdPairing &&
     reason === "role-upgrade" &&
     existingPairedDevice?.publicKey === params.devicePublicKey &&
     listApprovedPairedDeviceRoles(existingPairedDevice).includes(role);
@@ -235,8 +235,8 @@ export async function resolvePairingApprovalPlan(
       ? params.connectionScopeCap(
           operatorApprovalKind === "remote-ingress"
             ? scopes
-            : oIdPairing
-              ? resolveOIdPairingScopes(scopes, oIdPrincipal)
+            : aurotroneIdPairing
+              ? resolveAurotroneIdPairingScopes(scopes, aurotroneIdPrincipal)
               : resolveTrustedProxyDeviceAutoApproveScopes({
                   requestedScopes: scopes,
                   hasRequestedScopes: params.hasRequestedScopes,
@@ -247,7 +247,7 @@ export async function resolvePairingApprovalPlan(
   const restoresApprovedAccess =
     isSameKeyApprovedRoleReissue &&
     laneOperatorScopes !== null &&
-    (oIdPrincipal?.kind === "member" ||
+    (aurotroneIdPrincipal?.kind === "member" ||
       roleScopesAllow({
         role,
         requestedScopes: laneOperatorScopes,

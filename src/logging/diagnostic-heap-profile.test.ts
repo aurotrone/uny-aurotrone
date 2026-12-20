@@ -31,9 +31,9 @@ vi.mock("node:timers/promises", async (original) => ({
   setTimeout: native.wait,
 }));
 vi.mock("node:trace_events", () => ({ getEnabledCategories: () => undefined }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: native.resolveRoot,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: native.resolveRoot,
 }));
 vi.mock("node:inspector/promises", () => ({
   url: () => undefined,
@@ -48,7 +48,7 @@ function frame(functionName = "allocateRows") {
   return {
     functionName,
     scriptId: "2",
-    url: "/fixture/o/src/rows.js",
+    url: "/fixture/aurotrone/src/rows.js",
     lineNumber: 1,
     columnNumber: 2,
   };
@@ -93,7 +93,7 @@ beforeEach(() => {
   vi.stubEnv("BUN_INSPECT_CONNECT_TO", "");
   native.wait.mockResolvedValue(undefined);
   native.heapSpaces.mockReturnValue([]);
-  native.resolveRoot.mockResolvedValue("/fixture/o");
+  native.resolveRoot.mockResolvedValue("/fixture/aurotrone");
   native.post.mockImplementation(async (method) =>
     method === "HeapProfiler.stopSampling" ? { profile: profile() } : {},
   );
@@ -186,8 +186,8 @@ describe("diagnostic heap profile owner", () => {
   it("attributes dependency and native frames without exposing private paths or symbols", async () => {
     const dependencies: [string, string, string?][] = [
       ["/fixture/node_modules/ws/lib/buffer-util.js", "ws"],
-      ["/fixture/o/node_modules/undici/lib/core/util.js", "undici"],
-      ["/fixture/o/src/node_modules/undici/lib/core/util.js", "undici"],
+      ["/fixture/aurotrone/node_modules/undici/lib/core/util.js", "undici"],
+      ["/fixture/aurotrone/src/node_modules/undici/lib/core/util.js", "undici"],
       ["file:///fixture/node_modules/.pnpm/ws@8.18.0/node_modules/ws/lib/buffer-util.js", "ws"],
       ["/fixture/node_modules/@scope/pkg/lib/private.js", "@scope/pkg"],
       [
@@ -223,11 +223,11 @@ describe("diagnostic heap profile owner", () => {
       [{ scriptId: "0", url: "/private/user/secret.js", lineNumber: -1 }, "[redacted]"],
       [{ url: "/private/user/secret.js" }, "[redacted]"],
       [{ url: "/private/plugins/packages/ai/dist/secret.mjs" }, "[redacted]"],
-      [{ url: "/fixture/o-other/packages/ai/dist/secret.mjs" }, "[redacted]"],
-      [{ url: "/fixture/o/packages/ai/private/secret.js" }, "[redacted]"],
-      [{ url: "/fixture/o/packages/private package/dist/secret.js" }, "[redacted]"],
-      [{ url: "/fixture/o/packages/ai/dist/secret.mjs?private=query" }, "[redacted]"],
-      [{ url: "file:///fixture/o/packages/ai/dist/secret.mjs#private" }, "[redacted]"],
+      [{ url: "/fixture/aurotrone-other/packages/ai/dist/secret.mjs" }, "[redacted]"],
+      [{ url: "/fixture/aurotrone/packages/ai/private/secret.js" }, "[redacted]"],
+      [{ url: "/fixture/aurotrone/packages/private package/dist/secret.js" }, "[redacted]"],
+      [{ url: "/fixture/aurotrone/packages/ai/dist/secret.mjs?private=query" }, "[redacted]"],
+      [{ url: "file:///fixture/aurotrone/packages/ai/dist/secret.mjs#private" }, "[redacted]"],
       [{ url: "https://private.example/node_modules/ws/secret.js" }, "[redacted]"],
       [
         { url: "/private/user/secret.js?next=/../node_modules/suffix-only/secret.js" },
@@ -235,7 +235,7 @@ describe("diagnostic heap profile owner", () => {
       ],
       [{ url: "/private/user/secret.js#next=/node_modules/suffix-only/secret.js" }, "[redacted]"],
       [
-        { url: "/fixture/o/src/node_modules/ws/secret.js?next=/../suffix-only/secret.js" },
+        { url: "/fixture/aurotrone/src/node_modules/ws/secret.js?next=/../suffix-only/secret.js" },
         "[redacted]",
       ],
       [{ url: "file:///private/node_modules/ws/secret.js?private=query" }, "[redacted]"],
@@ -283,7 +283,7 @@ describe("diagnostic heap profile owner", () => {
     ["packages/ai/src/providers/openai.ts", "allocateRows", "allocateRows"],
     ["packages/ai/src/providers/openai.js", "private payload", "[redacted]"],
   ])("attributes workspace package %s with safe symbols", async (relative, name, expectedName) => {
-    const root = "/fixture/node_modules/o";
+    const root = "/fixture/node_modules/aurotrone";
     native.resolveRoot.mockResolvedValue(root);
     native.post.mockResolvedValue({
       profile: profile({ ...frame(name), url: `file://${root}/${relative}` }),
@@ -305,8 +305,8 @@ describe("diagnostic heap profile owner", () => {
   });
 
   it.each([
-    "/fixture/node_modules/o",
-    "/fixture/node_modules/.pnpm/o@1.0.0/node_modules/o",
+    "/fixture/node_modules/aurotrone",
+    "/fixture/node_modules/.pnpm/aurotrone@1.0.0/node_modules/aurotrone",
   ])("preserves Aurotrone code attribution when installed at %s", async (root) => {
     native.resolveRoot.mockResolvedValue(root);
     const value = profile({ ...frame(), url: `${root}/dist/rows.js` }, `${root}/private/secret.js`);
@@ -630,8 +630,8 @@ describe("diagnostic heap profile owner", () => {
             ...frame(name),
             url:
               index < 2
-                ? "/fixture/o/dist/schemas.js"
-                : "/fixture/o/node_modules/@aurotrone/json-schema/index.js",
+                ? "/fixture/aurotrone/dist/schemas.js"
+                : "/fixture/aurotrone/node_modules/@aurotrone/json-schema/index.js",
           },
           children: [],
         };

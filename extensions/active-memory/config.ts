@@ -1,18 +1,18 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   parseStrictPositiveInteger,
   resolveIntegerOption,
-} from "o/plugin-sdk/number-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/number-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   normalizeStringEntries,
   normalizeTrimmedStringList,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   ACTIVE_MEMORY_RESERVED_TOOLS_ALLOW,
   DEFAULT_ACTIVE_MEMORY_TOOLS_ALLOW,
@@ -83,7 +83,7 @@ function normalizeConfiguredToolsAllow(value: unknown): string[] | undefined {
 }
 
 function resolveDefaultToolsAllow(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   recallToolNames: readonly string[] | undefined,
 ): string[] {
   const providerTools = normalizeIdentifierList(recallToolNames);
@@ -114,7 +114,7 @@ export function resolveSafeTranscriptDir(baseSessionsDir: string, transcriptDir:
 }
 
 export function resolvePersistentTranscriptBaseDir(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   agentId: string,
 ): string {
   return path.join(
@@ -148,7 +148,7 @@ export function isMissingRegisteredMemoryToolsError(
 
 export function normalizePluginConfig(
   pluginConfig: unknown,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   recallToolNames?: readonly string[],
 ): ResolvedActiveRecallPluginConfig {
   const raw = (
@@ -248,9 +248,9 @@ export function normalizePluginConfig(
   };
 }
 
-export function readActiveMemoryConfig(api: OPluginApi): OConfig {
+export function readActiveMemoryConfig(api: AurotronePluginApi): AurotroneConfig {
   try {
-    return api.runtime.config.current() as OConfig;
+    return api.runtime.config.current() as AurotroneConfig;
   } catch {
     return api.config;
   }

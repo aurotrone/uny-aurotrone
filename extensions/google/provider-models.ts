@@ -1,13 +1,13 @@
 import type {
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
-import { resolveMergedModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
-import { resolveFamilyForwardCompatModel } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { resolveFamilyForwardCompatModel } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   normalizeOptionalLowercaseString,
   normalizeUniqueTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeGoogleModelId, stripGoogleProviderPrefix } from "./model-id.js";
 import { GOOGLE_GEMINI_TEXT_MODEL_IDS } from "./provider-catalog.js";
 import { isOfficialGoogleAiStudioBaseUrl } from "./src/google-api-base-url.js";

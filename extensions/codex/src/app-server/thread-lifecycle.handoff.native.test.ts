@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { ensureCodexAppServerClientRuntime } from "./client-runtime.js";
 import { wasCodexAppServerThreadClosed } from "./client-thread-closure.js";
@@ -48,7 +48,7 @@ it.for(["stop", "timeout"] as const)(
   async (mode, context) => {
     const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       context.onTestFinished(async () => {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         cleanup();
       }),
     );
@@ -336,7 +336,7 @@ it.for(["retained", "missed close", "missed both", "cancelled"] as const)(
   async (mode, context) => {
     const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       context.onTestFinished(async () => {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         cleanup();
       }),
     );

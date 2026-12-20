@@ -4,7 +4,7 @@ import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coer
 import type { NodeRuntimeInstallCommand } from "../../../node-runtime-recovery.mjs";
 import { parseNodeReleaseVersion } from "../../../node-version.mjs";
 import { readResponseWithLimit } from "../../infra/http-response-body.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { nodeVersionSatisfiesEngine } from "../../infra/runtime-guard.js";
 
 export type PackageRuntimeRecovery = {
@@ -17,7 +17,7 @@ export async function resolveTargetNodeRuntime(params: {
   recovery: PackageRuntimeRecovery;
   timeoutMs?: number;
 }): Promise<string | undefined> {
-  const driverRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const driverRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!driverRoot) {
     return undefined;
   }

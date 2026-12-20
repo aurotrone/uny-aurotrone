@@ -131,7 +131,7 @@ it("prepares detached source indexes with reset retention, exact usage and uncha
       id: "invalid",
       parentId: null,
       timestamp: new Date(0).toISOString(),
-      customType: "o.background-result-placement",
+      customType: "aurotrone.background-result-placement",
       data: {},
     },
     messageEntry(user("old request"), 0),

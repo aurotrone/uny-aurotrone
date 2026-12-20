@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { chunkDiscordTextWithMode } from "./chunk.js";
 import { maybeSendBindingMessage } from "./monitor/thread-bindings.discord-api.js";
@@ -61,7 +61,7 @@ async function withWebhookServer(
   );
 }
 
-const config = (mentionAliases?: Record<string, string>): OConfig => ({
+const config = (mentionAliases?: Record<string, string>): AurotroneConfig => ({
   channels: { discord: { token: "Bot test-token", mentionAliases } },
 });
 const cfg = config();

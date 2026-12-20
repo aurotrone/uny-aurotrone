@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import type { ModelAuthAvailabilityEvaluation } from "../../src/agents/model-auth-availability.types.js";
 import type { ModelServiceTierObservation } from "../../src/agents/prepared-model-runtime-auth.js";
-import type { OConfig, ModelProviderConfig } from "../../src/config/types.js";
+import type { AurotroneConfig, ModelProviderConfig } from "../../src/config/types.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 import { registerPerfOwnerReplacement } from "../lib/perf-owner-replacement.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -102,9 +102,9 @@ try {
       },
     ]),
   );
-  const config: OConfig = { models: { providers: entries } };
+  const config: AurotroneConfig = { models: { providers: entries } };
   setRuntimeConfigSnapshot(config, structuredClone(config));
-  const remote: OConfig = {
+  const remote: AurotroneConfig = {
     models: {
       providers: Object.fromEntries(
         Object.entries(entries).map(([provider, entry]) => [

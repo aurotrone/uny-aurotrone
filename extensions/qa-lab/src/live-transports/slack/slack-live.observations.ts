@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { sleep } from "o/plugin-sdk/runtime-env";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { countSlackNativeDataBlocks, instrumentSlackPostMessage } from "./slack-live.config.js";
 import {
   SLACK_QA_NATIVE_CHART,

@@ -4,7 +4,7 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { MAX_SESSION_ROW_FACTS_KEYS } from "../config/sessions/session-transcript-worker.types.js";
 import { DEFAULT_WORKER_PENDING_TASKS } from "../infra/worker-task-capacity.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { SessionRowFactsPending, withReadySessionRows } from "./session-row-prepared-read.js";
 import { writeRow } from "./session-row-projection-read-fixtures.test-support.js";
 import {
@@ -29,7 +29,7 @@ afterEach(async () => {
 const cfg = { agents: { entries: { main: {} } } };
 
 function withCategoryState(run: () => Promise<void>) {
-  return fixtureLifetime.run(() => withOTestState({ scenario: "minimal" }, run));
+  return fixtureLifetime.run(() => withAurotroneTestState({ scenario: "minimal" }, run));
 }
 
 function invalidateCategories(queries: readonly { key: string }[]) {

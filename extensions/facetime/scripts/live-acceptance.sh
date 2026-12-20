@@ -42,7 +42,7 @@ if ! [[ "$wait_seconds" =~ ^[0-9]+$ ]] || [[ "$wait_seconds" -lt 1 ]]; then
   exit 2
 fi
 
-log_dir="${TMPDIR:-/tmp}/o-facetime-acceptance"
+log_dir="${TMPDIR:-/tmp}/aurotrone-facetime-acceptance"
 mkdir -p "$log_dir"
 log_file="${log_dir}/$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee "$log_file") 2>&1
@@ -91,8 +91,8 @@ status_has_ready_paired_call() {
       return call.audioReady === true
         && call.realtimeActive === true
         && transport
-        && transport.feedDevice === "O-Feed"
-        && transport.microphoneDevice === "O-Mic"
+        && transport.feedDevice === "Aurotrone-Feed"
+        && transport.microphoneDevice === "Aurotrone-Mic"
         && transport.processInputVerified === true
         && transport.processOutputSuppressed === true;
     });
@@ -137,7 +137,7 @@ require_yes() {
 
 echo "Log: $log_file"
 echo
-echo "The native capture helper will verify O-Mic against the actual call process before answer."
+echo "The native capture helper will verify Aurotrone-Mic against the actual call process before answer."
 
 echo
 echo "== Preflight =="
@@ -164,7 +164,7 @@ pgrep -fl 'facetime-audio-capture|caffeinate -d -i -w' || true
 
 echo
 echo "Place the configured owner-handle FaceTime call from the iPhone now."
-echo "Select O-Mic as the FaceTime microphone if the app has not retained it."
+echo "Select Aurotrone-Mic as the FaceTime microphone if the app has not retained it."
 echo "This script will wait up to ${wait_seconds}s for a paired-device realtime session."
 deadline=$((SECONDS + wait_seconds))
 call_seen=false
@@ -194,7 +194,7 @@ done
 echo
 echo "== Active call status =="
 printf '%s\n' "$status_json"
-echo "Internal stages are ready: process tap, native player, O-Feed, O-Mic, and local suppression."
+echo "Internal stages are ready: process tap, native player, Aurotrone-Feed, Aurotrone-Mic, and local suppression."
 require_yes "Did the iPhone hear an actual model response clearly?"
 
 echo
@@ -228,7 +228,7 @@ printf '%s\n' "$status_json"
 require_yes "Did the agent stop speaking promptly when interrupted?"
 
 echo
-echo "The script can now hang up through O."
+echo "The script can now hang up through Aurotrone."
 read -r -p "Hang up the active FaceTime call through Aurotrone? [Y/n] " hangup_answer
 case "$hangup_answer" in
   ""|y|Y|yes|YES)

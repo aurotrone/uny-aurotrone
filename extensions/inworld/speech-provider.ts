@@ -1,19 +1,19 @@
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderOverrides,
   SpeechProviderPlugin,
-} from "o/plugin-sdk/speech-core";
+} from "aurotrone/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asFiniteNumberInRange,
   asOptionalRecord,
   filterStringRecord,
   normalizeOptionalString as trimToUndefined,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_INWORLD_AUDIO_ENCODING,
   DEFAULT_INWORLD_MODEL_ID,

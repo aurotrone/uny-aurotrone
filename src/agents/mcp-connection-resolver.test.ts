@@ -5,7 +5,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as httpFixtures from "../../test/helpers/gateway-integration-fixtures.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
 import { createGatewayCronReconciliation } from "../gateway/server-cron-reconciled.js";
 import {
@@ -19,7 +19,7 @@ import { isSecretValueRegisteredForRedaction } from "../logging/secret-redaction
 import { isPluginRegistryRetired } from "../plugins/registry-lifecycle.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
-import type { OPluginMcpServerConnectionResolver } from "../plugins/types.js";
+import type { AurotronePluginMcpServerConnectionResolver } from "../plugins/types.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { setSessionMcpRuntimeScheduler } from "./agent-bundle-mcp-manager-api.js";
 import { getOrCreateSessionMcpRuntime } from "./agent-bundle-mcp-manager.test-support.js";
@@ -38,7 +38,7 @@ import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runt
 type RegisterResolver = (
   pluginId: string,
   serverName: string,
-  resolve: OPluginMcpServerConnectionResolver["resolve"],
+  resolve: AurotronePluginMcpServerConnectionResolver["resolve"],
 ) => void;
 function withResolvers<T>(run: (register: RegisterResolver) => T): T {
   const proof = createMcpProofPluginRegistry();
@@ -57,7 +57,7 @@ function resolverRegistry(
   proof.apiFor(pluginId).registerMcpServerConnectionResolver({ serverName, resolve });
   return proof;
 }
-function remoteConfig(name: string): OConfig {
+function remoteConfig(name: string): AurotroneConfig {
   return {
     mcp: {
       servers: {
@@ -69,7 +69,7 @@ function remoteConfig(name: string): OConfig {
 function requesterScope(sessionId: string, requesterSenderId: string) {
   return { sessionId, requesterSenderId, agentAccountId: "proof-bot", messageChannel: "telegram" };
 }
-function sessionRuntime(scope: ReturnType<typeof requesterScope>, cfg: OConfig) {
+function sessionRuntime(scope: ReturnType<typeof requesterScope>, cfg: AurotroneConfig) {
   return getOrCreateSessionMcpRuntime({
     ...scope,
     cfg,
@@ -86,7 +86,7 @@ function connection({ url, authorization }: { url: string; authorization: string
 
 async function startAuthenticatedMcpProofServer() {
   const addEndpoint = async (owner: string, authorization: string) => {
-    const server = new McpServer({ name: `o-${owner}-proof`, version: "1.0.0" });
+    const server = new McpServer({ name: `aurotrone-${owner}-proof`, version: "1.0.0" });
     const transport = new NodeStreamableHTTPServerTransport({ sessionIdGenerator: randomUUID });
     const endpoint = {
       owner,
@@ -250,12 +250,12 @@ describe("mcp connection resolver helpers", () => {
         hooksConfig: null,
         hookClientIpConfig: { trustedProxies: undefined, allowRealIpFallback: false },
         cronState: createTestCronState({
-          storePath: "/tmp/o-mcp-gateway-reload-proof-cron",
+          storePath: "/tmp/aurotrone-mcp-gateway-reload-proof-cron",
         }),
       });
       const reloadLog = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
       const requestRecoveryRestart = vi.fn(() => ({ status: "failed" as const }));
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         ...remoteConfig("user-drive"),
         plugins: {
           entries: {

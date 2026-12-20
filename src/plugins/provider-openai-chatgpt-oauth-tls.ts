@@ -1,11 +1,11 @@
 import path from "node:path";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runHttpTlsPreflight, type HttpTlsPreflightResult } from "../infra/http-tls-preflight.js";
 
 const OPENAI_AUTH_PROBE_URL =
-  "https://auth.openai.com/oauth/authorize?response_type=code&client_id=o-preflight&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email";
+  "https://auth.openai.com/oauth/authorize?response_type=code&client_id=aurotrone-preflight&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email";
 const OPENAI_PROVIDER_ID = "openai";
 
 function resolveHomebrewPrefixFromExecPath(execPath: string): string | null {
@@ -19,7 +19,7 @@ function resolveHomebrewPrefixFromExecPath(execPath: string): string | null {
 }
 
 export function shouldRunOpenAIOAuthTlsPrerequisites(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deep?: boolean;
 }): boolean {
   return (
@@ -58,7 +58,7 @@ export function formatOpenAIOAuthTlsPreflightFix(
 }
 
 export async function noteOpenAIOAuthTlsPrerequisites(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deep?: boolean;
 }): Promise<void> {
   if (!shouldRunOpenAIOAuthTlsPrerequisites(params)) {

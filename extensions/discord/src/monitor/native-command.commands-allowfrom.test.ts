@@ -1,14 +1,14 @@
 import { ChannelType } from "discord-api-types/v10";
-import * as channelInbound from "o/plugin-sdk/channel-inbound";
-import type { NativeCommandSpec } from "o/plugin-sdk/command-auth-native";
-import type { OConfig, DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import { matchPluginCommand } from "o/plugin-sdk/plugin-runtime";
-import * as dispatcherModule from "o/plugin-sdk/reply-dispatch-runtime";
+import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
+import type { NativeCommandSpec } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig, DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { matchPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
+import * as dispatcherModule from "aurotrone/plugin-sdk/reply-dispatch-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import { createDiscordNativeCommand } from "./native-command.js";
 
-vi.mock("o/plugin-sdk/plugin-runtime", { spy: true });
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", { spy: true });
 import {
   forwardNativeCommand,
   nativeCommandContext,
@@ -39,7 +39,7 @@ function createInteraction(params?: { userId?: string }): MockCommandInteraction
   });
 }
 
-function createConfig(channelUsers?: string[]): OConfig {
+function createConfig(channelUsers?: string[]): AurotroneConfig {
   return {
     commands: { allowFrom: { discord: [ownerUser] } },
     channels: {
@@ -58,11 +58,11 @@ function createConfig(channelUsers?: string[]): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function createCommand(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   discordConfig?: DiscordAccountConfig,
   commandSpec: NativeCommandSpec = { name: "ping", description: "Ping", acceptsArgs: false },
 ) {
@@ -101,8 +101,8 @@ function firstDispatchReplyCall(): Parameters<
 async function runGuildSlashCommand(params?: {
   userId?: string;
   channelUsers?: string[];
-  commands?: OConfig["commands"];
-  mutateConfig?: (cfg: OConfig) => void;
+  commands?: AurotroneConfig["commands"];
+  mutateConfig?: (cfg: AurotroneConfig) => void;
   runtimeDiscordConfig?: DiscordAccountConfig;
   commandSpec?: NativeCommandSpec;
   optionValues?: Record<string, string>;

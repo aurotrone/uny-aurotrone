@@ -1,8 +1,8 @@
 import { InteractionResponseType } from "discord-api-types/v10";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as loggingCore from "o/plugin-sdk/logging-core";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as loggingCore from "aurotrone/plugin-sdk/logging-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BaseComponentInteraction } from "../internal/discord.js";
 import { createInteraction } from "../internal/interactions.js";

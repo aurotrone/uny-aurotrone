@@ -30,7 +30,7 @@ describe("a stage child that fails", () => {
     "rejects the step on %s",
     async (mode) => {
       children.mode = mode;
-      await expect(stageEndpointKey("/nonexistent/o-id-stage")).rejects.toThrow(
+      await expect(stageEndpointKey("/nonexistent/aurotrone-id-stage")).rejects.toThrow(
         "could not stage the next endpoint key",
       );
     },

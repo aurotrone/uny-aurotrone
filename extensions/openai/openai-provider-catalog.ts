@@ -1,21 +1,21 @@
-import { isNonSecretApiKeyMarker } from "o/plugin-sdk/provider-auth-markers";
-import type { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth-markers";
+import type { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   DEFAULT_CONTEXT_TOKENS,
   findCatalogTemplate,
   matchesExactOrPrefix,
   normalizeProviderId,
-} from "o/plugin-sdk/provider-model-metadata";
+} from "aurotrone/plugin-sdk/provider-model-metadata";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
   ProviderPlugin,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OPENAI_UNKNOWN_MODEL_COST } from "./account-models.js";
 import {
   isOpenAIApiBaseUrl,
@@ -211,8 +211,8 @@ async function buildOpenAICodexLiveProviderConfig(params: {
   discoveryApiKey: string;
   accountId?: string;
 }): Promise<OpenAILiveProviderCatalog> {
-  const catalogRuntime = await import("o/plugin-sdk/provider-catalog-live-runtime");
-  const { getCachedLiveCatalogValue } = await import("o/plugin-sdk/provider-catalog-shared");
+  const catalogRuntime = await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
+  const { getCachedLiveCatalogValue } = await import("aurotrone/plugin-sdk/provider-catalog-shared");
   const { fetchLiveProviderModelRows, LiveModelCatalogHttpError } = catalogRuntime;
   const endpoint = await resolveOpenAICodexModelsEndpoint();
   try {
@@ -306,7 +306,7 @@ async function applyPlatformModelDefaults(
     return provider;
   }
   const { applyProviderManifestModelDefaults } =
-    await import("o/plugin-sdk/provider-catalog-shared");
+    await import("aurotrone/plugin-sdk/provider-catalog-shared");
   return applyProviderManifestModelDefaults(provider, { models });
 }
 
@@ -337,7 +337,7 @@ export function buildOpenAIProviderCatalog(): Pick<
         let runtimeAuth: Awaited<ReturnType<typeof resolveApiKeyForProvider>> | undefined;
         if (auth.profileId || auth.mode === "none") {
           const { resolveApiKeyForProvider } =
-            await import("o/plugin-sdk/provider-auth-runtime");
+            await import("aurotrone/plugin-sdk/provider-auth-runtime");
           try {
             runtimeAuth = await resolveApiKeyForProvider({
               provider: PROVIDER_ID,
@@ -357,7 +357,7 @@ export function buildOpenAIProviderCatalog(): Pick<
         }
         if (runtimeAuth && isCodexCatalogAuthMode(runtimeAuth.mode) && runtimeAuth.apiKey) {
           const { resolveProviderAuthProfileMetadataAsync } =
-            await import("o/plugin-sdk/provider-auth-runtime");
+            await import("aurotrone/plugin-sdk/provider-auth-runtime");
           const metadata = await resolveProviderAuthProfileMetadataAsync({
             provider: PROVIDER_ID,
             cfg: ctx.config,

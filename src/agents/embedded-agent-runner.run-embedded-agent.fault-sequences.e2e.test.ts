@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, assert, beforeAll, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { makeTextToolResult } from "../../test/helpers/text-tool-result.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { ContextEngine } from "../context-engine/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
@@ -46,7 +46,7 @@ type AttemptObservation = {
 
 type ScenarioOutcome = Awaited<ReturnType<typeof runScenario>>;
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-fault-sequences-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-fault-sequences-");
 const runEmbeddedAttemptMock =
   vi.fn<(params: EmbeddedRunAttemptParams) => Promise<EmbeddedRunAttemptResult>>();
 const { sleepWithAbortMock } = vi.hoisted(() => ({
@@ -55,7 +55,7 @@ const { sleepWithAbortMock } = vi.hoisted(() => ({
 
 vi.mock("./models-config.js", async () => {
   const actual = await vi.importActual<typeof import("./models-config.js")>("./models-config.js");
-  return { ...actual, ensureOModelsJson: vi.fn(async () => ({ wrote: false })) };
+  return { ...actual, ensureAurotroneModelsJson: vi.fn(async () => ({ wrote: false })) };
 });
 
 type ProductionRunEmbeddedAgent = typeof import("./embedded-agent-runner/run.js").runEmbeddedAgent;
@@ -65,7 +65,7 @@ let captureRoutingDecisionWork: typeof import("./test-helpers/model-routing-deci
 let createModelRoutingTestAdmission: typeof import("./test-helpers/model-routing-decision-e2e-fixtures.js").createModelRoutingTestAdmission;
 let ensureAuthProfileStore: typeof import("./auth-profiles/store-runtime.js").ensureAuthProfileStore;
 let saveAuthProfileStore: typeof import("./auth-profiles/store-runtime.js").saveAuthProfileStore;
-let createODatabaseMaintenanceScope: typeof import("../state/o-state-db-async-lifecycle.js").createODatabaseMaintenanceScope;
+let createAurotroneDatabaseMaintenanceScope: typeof import("../state/aurotrone-state-db-async-lifecycle.js").createAurotroneDatabaseMaintenanceScope;
 let setRuntimeConfigSnapshot: typeof import("../config/config.js").setRuntimeConfigSnapshot;
 
 beforeAll(async () => {
@@ -78,8 +78,8 @@ beforeAll(async () => {
     },
   });
 
-  ({ createODatabaseMaintenanceScope } =
-    await import("../state/o-state-db-async-lifecycle.js"));
+  ({ createAurotroneDatabaseMaintenanceScope } =
+    await import("../state/aurotrone-state-db-async-lifecycle.js"));
   ({ setRuntimeConfigSnapshot } = await import("../config/config.js"));
   runEmbeddedAgentWithPreparedAdmission = (await import("./embedded-agent-runner/run.js"))
     .runEmbeddedAgent;
@@ -96,7 +96,7 @@ beforeEach(() => {
   sleepWithAbortMock.mockClear();
 });
 
-function makeProviderConfig(fallbacks: string[]): OConfig {
+function makeProviderConfig(fallbacks: string[]): AurotroneConfig {
   const provider = (modelIds: string[]) => ({
     api: "openai-responses" as const,
     apiKey: "test-key",
@@ -134,7 +134,7 @@ async function withScenarioWorkspace<T>(
     return await run({ agentDir, workspaceDir });
   } finally {
     random.mockRestore();
-    await drainScenarioDatabase(path.join(agentDir, "o-agent.sqlite"));
+    await drainScenarioDatabase(path.join(agentDir, "aurotrone-agent.sqlite"));
   }
 }
 
@@ -257,7 +257,7 @@ function installFaultScript(faults: ProviderFault[], observations: AttemptObserv
 async function runScenario(params: {
   agentDir: string;
   workspaceDir: string;
-  config: OConfig;
+  config: AurotroneConfig;
   runId: string;
 }) {
   const { replaceSessionEntry } = await import("../config/sessions/session-accessor.js");
@@ -265,7 +265,7 @@ async function runScenario(params: {
     agentId: "test",
     sessionId: `session:${params.runId}`,
     sessionKey: `agent:test:${params.runId}`,
-    storePath: path.join(params.agentDir, "o-agent.sqlite"),
+    storePath: path.join(params.agentDir, "aurotrone-agent.sqlite"),
   };
   const preparedRunAdmission = createModelRoutingTestAdmission({
     cfg: params.config,
@@ -273,7 +273,7 @@ async function runScenario(params: {
     agentId: sessionTarget.agentId,
     boundary: "provider-fault-sequence",
   });
-  const maintenance = createODatabaseMaintenanceScope();
+  const maintenance = createAurotroneDatabaseMaintenanceScope();
   try {
     await replaceSessionEntry(sessionTarget, {
       sessionId: sessionTarget.sessionId,
@@ -702,7 +702,7 @@ it("continues recorded writes after provider overflow", async () => {
       agentId: "test",
       sessionId: `session:${runId}`,
       sessionKey: `agent:test:${runId}`,
-      storePath: path.join(agentDir, "o-agent.sqlite"),
+      storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
     };
     const user = { role: "user" as const, content: "hello", timestamp: 1 };
     const writeBatch = (id: string, text: string, timestamp: number) =>
@@ -839,7 +839,7 @@ it.each([
         agentId: "test",
         sessionId: `session:${runId}`,
         sessionKey: `agent:test:${runId}`,
-        storePath: path.join(agentDir, "o-agent.sqlite"),
+        storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
       };
       const user = { role: "user" as const, content: "hello", timestamp: 1 };
       const exec = buildEmbeddedRunnerAssistant({

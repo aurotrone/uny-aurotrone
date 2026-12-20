@@ -33,11 +33,11 @@ import { resolveSessionStorePathForScope } from "../../config/sessions/session-s
 import { withSessionHistoryWorkerDatabase } from "../../config/sessions/session-transcript-worker-runtime.js";
 import { mergeSessionEntry, type SessionEntry } from "../../config/sessions/types.js";
 import { resolveStateDir } from "../../config/state-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveAgentRoute, type RoutePeer } from "../../routing/resolve-route.js";
 import { normalizeAgentId, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { isGatewayExternallySupervised } from "../gateway-supervision.js";
 import { buildOutboundBaseSessionKey } from "./base-session-key.js";
 import {
@@ -59,7 +59,7 @@ export type OutboundSessionRoute = {
 };
 
 export type ResolveOutboundSessionRouteParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   plugin?: ChannelPlugin;
   agentId: string;
@@ -222,7 +222,7 @@ export async function resolveOutboundSessionRoute(
 }
 
 type OutboundSessionEntryParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   accountId?: string | null;
   route: OutboundSessionRoute;
@@ -242,7 +242,7 @@ type PreparedOutboundSessionBinding = Omit<CapturedOutboundSessionBinding, "sour
 };
 
 export function captureOutboundSessionBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   scope: CapturedOutboundSessionBinding["destination"];
   sourceSessionKey?: string;
 }): CapturedOutboundSessionBinding {
@@ -287,7 +287,7 @@ export function prepareOutboundSessionBinding(
     source: {
       ...source,
       databaseAgentId: target.agentId,
-      storePath: resolveOAgentSqlitePath(target),
+      storePath: resolveAurotroneAgentSqlitePath(target),
     },
   };
 }

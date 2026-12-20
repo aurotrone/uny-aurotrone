@@ -51,8 +51,8 @@ vi.mock("../config/config.js", () => ({
   captureRuntimeConfigAsyncReader: () => async () => ({}),
 }));
 vi.mock("../infra/net/proxy/proxy-validation.js", () => ({ runProxyValidation: vi.fn() }));
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateWorkerContext: () => ({ environment: {} }),
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateWorkerContext: () => ({ environment: {} }),
 }));
 vi.mock("../proxy-capture/env.js", () => ({
   resolveDebugProxySettings: () => ({

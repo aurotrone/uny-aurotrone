@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { CaptureSavedView } from "./ui-render.js";
 
 const MAX_SAVED_VIEWS = 12;

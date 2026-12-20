@@ -24,8 +24,8 @@ import {
 import { updatePluginStateEntry } from "../../plugin-state/plugin-state-store.mutations.js";
 import { replacePluginStateNamespace } from "../../plugin-state/plugin-state-store.replacement.worker.js";
 import { prepareRegisterParams } from "../../plugin-state/plugin-state-store.validation.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { CronAgentDeletionBlockedError } from "../agent-availability.js";
 import { captureCronJobConfigRevision, resolveCronJobConfigRevision } from "../config-revision.js";
 import {
@@ -70,7 +70,7 @@ import type { CronAdmittedStoreTransactionHooks } from "./transaction-hooks.type
 type MutationInput = CronRuntimeWorkerOperations["cron.mutateJobs"]["input"];
 
 function applyDeferredNoticeMutation(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronDeferredNoticeMutation,
   job: CronStoredJob,
 ) {
@@ -194,7 +194,7 @@ function reconcileChangedCronRuns(
       cronSchedulingInputsEqual({ ...previous, enabled: true }, current);
     const keepsSchedule =
       current &&
-      !current.AurotroneIdSuspension &&
+      !current.openAuroIdSuspension &&
       (cronSchedulingInputsEqual(previous, current) || rearmedExit);
     if (keepsSchedule && !resume) {
       continue;
@@ -288,7 +288,7 @@ function reconcileChangedCronRuns(
 }
 
 export function mutateCronJobsInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: MutationInput,
 ): CronRuntimeWorkerOperations["cron.mutateJobs"]["output"] {
   const scheduler = input.snapshot.scheduler
@@ -303,12 +303,12 @@ export function mutateCronJobsInWorker(
     : undefined;
   let transactionRefusal: CronJobsStoreChangedError | undefined;
   try {
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         try {
           const requiresAdmission =
-            input.jobMutation.kind === "suspend-o-id" ||
-            input.jobMutation.kind === "reauthorize-o-id";
+            input.jobMutation.kind === "suspend-aurotrone-id" ||
+            input.jobMutation.kind === "reauthorize-aurotrone-id";
           if (requiresAdmission) {
             requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
           }
@@ -316,7 +316,7 @@ export function mutateCronJobsInWorker(
           const inventory = loadCronStoreForChanges(db, input.storeKey);
           const previous = inventory.store;
           if (
-            input.jobMutation.kind === "suspend-o-id" &&
+            input.jobMutation.kind === "suspend-aurotrone-id" &&
             previous.jobs.length !== inventory.rows.length
           ) {
             throw new Error(
@@ -394,7 +394,7 @@ export function mutateCronJobsInWorker(
             hooks: {
               beforeWrite: () => {
                 applyCronReceiptMutation(db, input, changes);
-                if (input.jobMutation.kind === "suspend-o-id") {
+                if (input.jobMutation.kind === "suspend-aurotrone-id") {
                   for (const id of changes.changedIds) {
                     const next = changes.nextById.get(id);
                     if (next?.state.runningAtMs !== undefined) {
@@ -421,10 +421,10 @@ export function mutateCronJobsInWorker(
             hooks,
           );
           reconcileChangedCronRuns(db, input, changes, previous.jobs, store, receiptSchema);
-          if (input.jobMutation.kind === "suspend-o-id") {
+          if (input.jobMutation.kind === "suspend-aurotrone-id") {
             const grants = operatorStandingGrantPublication.capture(db, () => {
               for (const id of changes.changedIds) {
-                revokeCronJobStandingGrants(db, id, "o-id-reset");
+                revokeCronJobStandingGrants(db, id, "aurotrone-id-reset");
               }
             });
             deferSqliteWorkerCommitReceipt(

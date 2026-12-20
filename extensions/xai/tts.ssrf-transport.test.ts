@@ -1,5 +1,5 @@
-import { SsrFBlockedError } from "o/plugin-sdk/ssrf-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { listXaiTtsVoices, xaiTTS } from "./tts.js";
 

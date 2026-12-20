@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getContextWindowCaches, replaceDiscoveredContextTokenCache } from "./context-cache.js";
 import { modelConfig } from "./context-config.test-support.js";
 import { CONTEXT_WINDOW_RUNTIME_STATE } from "./context-runtime-state.js";
@@ -8,15 +8,15 @@ import {
   type ContextWindowCatalogFixture,
   resetContextWindowCacheForTest,
 } from "./context.test-support.js";
-type Owner = { config: OConfig; modelCatalog: ContextWindowCatalogFixture };
+type Owner = { config: AurotroneConfig; modelCatalog: ContextWindowCatalogFixture };
 
 const state = vi.hoisted(() => {
-  const initialConfig: OConfig = {};
+  const initialConfig: AurotroneConfig = {};
   const catalog: ContextWindowCatalogFixture = { entries: [], staticEntries: [] };
   return {
     config: initialConfig,
     catalog,
-    loadConfig: vi.fn<() => OConfig | null>(),
+    loadConfig: vi.fn<() => AurotroneConfig | null>(),
     loadOwner: vi.fn<(_params: unknown) => Promise<Pick<Owner, "modelCatalog">>>(),
     publishedOwner: vi.fn<(_params: unknown) => Owner | undefined>(),
   };
@@ -27,7 +27,7 @@ vi.mock("../config/config.js", async (importOriginal) => ({
   getRuntimeConfigSnapshot: state.loadConfig,
 }));
 vi.mock("../config/runtime-source-projection.js", () => ({
-  projectConfigOntoRuntimeSourceSnapshot: (snapshot: OConfig) => snapshot,
+  projectConfigOntoRuntimeSourceSnapshot: (snapshot: AurotroneConfig) => snapshot,
 }));
 vi.mock("./prepared-model-catalog.js", () => ({
   loadProviderScopedThinkingCatalog: vi.fn(async () => []),

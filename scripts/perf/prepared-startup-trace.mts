@@ -22,7 +22,7 @@ export function createPreparedStartupTrace() {
       span.elapsedMs = performance.now() - origin - span.startMs;
     }
   };
-  const git = channel("o.git.operation");
+  const git = channel("aurotrone.git.operation");
   const onGit = (message: unknown) => {
     const event = message as { operation: string; elapsedMs: number };
     const span = start(event.operation);

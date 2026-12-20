@@ -1243,7 +1243,7 @@ describe("CronService failure alerts", () => {
 
           await runJob(job, 1);
           expect(alertCallArg(sendCronFailureAlert).text).toBe(
-            `Automation "closed detail alert" failed\n${expected}\nO couldn't confirm whether a message was delivered.`,
+            `Automation "closed detail alert" failed\n${expected}\nAurotrone couldn't confirm whether a message was delivered.`,
           );
         },
         {

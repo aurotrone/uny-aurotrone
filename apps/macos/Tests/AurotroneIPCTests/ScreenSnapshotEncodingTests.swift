@@ -1,12 +1,12 @@
 import AppKit
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
 @MainActor
 struct ScreenSnapshotEncodingTests {
-    @Test(arguments: [OScreenSnapshotFormat.jpeg, .png])
-    func `captured frame preserves format and metadata`(format: OScreenSnapshotFormat) throws {
+    @Test(arguments: [AurotroneScreenSnapshotFormat.jpeg, .png])
+    func `captured frame preserves format and metadata`(format: AurotroneScreenSnapshotFormat) throws {
         let context = try #require(CGContext(
             data: nil,
             width: 6,

@@ -1,10 +1,10 @@
-import type { Context, Model } from "o/plugin-sdk/llm";
-import * as transport from "o/plugin-sdk/provider-transport-runtime";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import * as transport from "aurotrone/plugin-sdk/provider-transport-runtime";
 import { expect, it, vi } from "vitest";
 import type { GoogleTransportOptions } from "./transport-stream-types.js";
 import { buildGoogleGenerativeAiParams } from "./transport-stream.js";
 
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
 }));
 

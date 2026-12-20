@@ -28,7 +28,7 @@ public final nonisolated class RealtimePCMStreamingAudioPlayer: PCMStreamingAudi
     @unchecked Sendable
 {
     private let lock = NSLock()
-    private let backendQueue = DispatchQueue(label: "ai.o.realtime-playback", qos: .userInitiated)
+    private let backendQueue = DispatchQueue(label: "ai.aurotrone.realtime-playback", qos: .userInitiated)
     static let frameDurationSeconds = 0.020
     static let maxScheduledBuffers = 3000
 

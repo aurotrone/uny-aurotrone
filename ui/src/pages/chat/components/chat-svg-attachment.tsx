@@ -33,7 +33,7 @@ type SvgAttachmentProps = {
 type ChatSvgAttachmentElement = SolidBridgeElement<SvgAttachmentProps>;
 
 export const ChatSvgAttachment = defineSolidBridge<SvgAttachmentProps>(
-  "o-chat-svg-attachment",
+  "aurotrone-chat-svg-attachment",
   (props, host) => {
     const loadKey = createMemo(() => [props.src, props.sourceIdentity, props.sizeBytes] as const, {
       equals: (previous, next) => previous.every((value, index) => Object.is(value, next[index])),
@@ -236,6 +236,6 @@ export const ChatSvgAttachment = defineSolidBridge<SvgAttachmentProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-svg-attachment": ChatSvgAttachmentElement;
+    "aurotrone-chat-svg-attachment": ChatSvgAttachmentElement;
   }
 }

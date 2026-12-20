@@ -11,7 +11,7 @@ import {
   GPT5_FRIENDLY_CHAT_PROMPT_OVERLAY,
 } from "./gpt5-prompt-overlay.js";
 import { prepareModelProfilePrompt, resolveModelProfilePrompt } from "./model-profile-prompt.js";
-import { prepareOModelProfiles } from "./model-profile.js";
+import { prepareAurotroneModelProfiles } from "./model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "./model-profiles/base.generated.js";
 import { resolveBuiltInModelProfile } from "./model-profiles/built-in.js";
 import { GPT5_MODEL_PROFILE } from "./model-profiles/gpt-5.generated.js";
@@ -30,7 +30,7 @@ const context = {
 const offConfig = { plugins: { entries: { openai: { config: { personality: "off" } } } } };
 
 function resolveAuthoredPrompt(prompt: Record<string, unknown>) {
-  return prepareOModelProfiles(
+  return prepareAurotroneModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
@@ -40,13 +40,13 @@ function resolveAuthoredPrompt(prompt: Record<string, unknown>) {
           apiVersion: "agentprofiles.io/v2",
           kind: "AgentProfile",
           metadata: { namespace: "test", name: "authored" },
-          extends: "o/gpt-5",
+          extends: "aurotrone/gpt-5",
           spec: { common: { behavior: { chat: { prompt } } } },
         },
       ],
       bindings: [],
     },
-    { fallbackProfileId: "o/base" },
+    { fallbackProfileId: "aurotrone/base" },
   )(context, { agent: "test/authored" });
 }
 
@@ -94,24 +94,24 @@ describe("model profile prompt projection", () => {
       prepareAgentProfileRegistryV2({ schemaVersion: 2, profiles, bindings: [] }),
       { ...context, runtime: "foreign" },
       {
-        fallbackProfileId: "o/base",
-        explicit: { profileId: "o/gpt-5", source: "agent-explicit" },
+        fallbackProfileId: "aurotrone/base",
+        explicit: { profileId: "aurotrone/gpt-5", source: "agent-explicit" },
       },
     );
     expect(resolved.ancestry.map(({ profileId }) => profileId)).toEqual([
-      "o/base",
-      "o/gpt-5",
+      "aurotrone/base",
+      "aurotrone/gpt-5",
     ]);
     expect(resolved.requiredOwners).toEqual([]);
     expect(resolved.ownerSections).toMatchObject([
-      { profileId: "o/base", namespace: "o.ai", origin: { kind: "base" } },
+      { profileId: "aurotrone/base", namespace: "aurotrone.ai", origin: { kind: "base" } },
     ]);
     expect(resolved.common?.behavior?.chat?.prompt).toEqual({
       instructions: { text: GPT5_BEHAVIOR_CONTRACT },
       sectionReplacements: { interaction_style: { text: GPT5_FRIENDLY_CHAT_PROMPT_OVERLAY } },
     });
     expect(resolved.origins["/behavior/chat/prompt/instructions"]).toMatchObject({
-      profileId: "o/gpt-5",
+      profileId: "aurotrone/gpt-5",
       inherited: false,
     });
     expect(profiles).toEqual(original);
@@ -137,7 +137,7 @@ describe("model profile prompt projection", () => {
         canonicalModelId,
         runtime,
       });
-      expect(profile.resolved.profileId).toBe(matches ? "o/gpt-5" : "o/base");
+      expect(profile.resolved.profileId).toBe(matches ? "aurotrone/gpt-5" : "aurotrone/base");
       expect(prepareModelProfilePrompt(profile.resolved).contribution?.stablePrefix).toBe(
         matches ? GPT5_BEHAVIOR_CONTRACT : undefined,
       );
@@ -154,8 +154,8 @@ describe("model profile prompt projection", () => {
       maxSearchLimit: 20,
     });
     expect(prompt.origins).toEqual({
-      instructions: "o/gpt-5",
-      sectionReplacements: { interaction_style: "o/gpt-5" },
+      instructions: "aurotrone/gpt-5",
+      sectionReplacements: { interaction_style: "aurotrone/gpt-5" },
     });
     const rendered = buildAgentHarnessBasePrompt({
       toolNames: [],
@@ -182,7 +182,7 @@ describe("model profile prompt projection", () => {
     expect(resolveModelProfilePrompt(authored, offConfig, "openai")?.sectionOverrides).toEqual({
       interaction_style: "Authored style.",
     });
-    expect(authored.origins.instructions).toBe("o/gpt-5");
+    expect(authored.origins.instructions).toBe("aurotrone/gpt-5");
     expect(authored.origins.sectionReplacements?.interaction_style).toBe("test/authored");
   });
 

@@ -5,7 +5,7 @@ import type {
   PluginManifest,
   PluginManifestBackupResource,
 } from "./manifest-types.js";
-import type { OPackageManifest, PackageManifest } from "./package-manifest.types.js";
+import type { AurotronePackageManifest, PackageManifest } from "./package-manifest.types.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
 import type { PluginDependencySpecMap } from "./status-dependencies.types.js";
 
@@ -26,7 +26,7 @@ export type PluginCandidate = {
   packageVersion?: string;
   packageDescription?: string;
   packageDir?: string;
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
   packageDependencies?: PluginDependencySpecMap;
   packageOptionalDependencies?: PluginDependencySpecMap;
   bundledManifestId?: string;

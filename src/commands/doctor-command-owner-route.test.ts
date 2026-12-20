@@ -5,8 +5,8 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveCommandAuthorization } from "../auto-reply/command-auth.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { resolveProactiveDeliveryTargetWithSessionRoute } from "../infra/outbound/targets.js";
 import {
@@ -34,14 +34,14 @@ const registry = createTestRegistry([
 ]);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-const heartbeat = (cfg: OConfig) =>
+const heartbeat = (cfg: AurotroneConfig) =>
   resolveProactiveDeliveryTargetWithSessionRoute({ cfg, agentId: "main" });
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 const owner = "100000000000000001";
 const typedOwner = `discord:user:${owner}`;
 const bareOwner = `discord:${owner}`;
 const directRoute = { channel: "discord", to: `user:${owner}`, chatType: "direct" };
-function config(ownerEntry = typedOwner, plugins?: OConfig["plugins"]): OConfig {
+function config(ownerEntry = typedOwner, plugins?: AurotroneConfig["plugins"]): AurotroneConfig {
   return {
     agents: { entries: { main: {} } },
     channels: { discord: { token: "test-token" } },
@@ -49,14 +49,14 @@ function config(ownerEntry = typedOwner, plugins?: OConfig["plugins"]): OConfig 
     ...(plugins ? { plugins } : {}),
   };
 }
-const recover = (cfg: OConfig, file: string) =>
+const recover = (cfg: AurotroneConfig, file: string) =>
   recoverCommandOwnerTargetKinds({ config: cfg, snapshot: { path: file, parsed: cfg } });
 
 it.each([false, true])("Doctor reports or repairs a stripped owner (history: %s)", (history) =>
   withDoctorConfigPreflightHome(async (home) => {
     vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
     const cfg = config(bareOwner, { enabled: false });
-    const configPath = await writeOConfig(home, cfg);
+    const configPath = await writeAurotroneConfig(home, cfg);
     if (history) {
       await writeJson(`${configPath}.bak`, cfg);
       await writeJson(`${configPath}.bak.1`, config());
@@ -95,7 +95,7 @@ it("recovers an installed channel's owner kind without a runtime registry", asyn
       channel: { id: "discord" },
     },
   });
-  await writeJson(path.join(pluginDir, "o.plugin.json"), {
+  await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
     id: "discord",
     channels: ["discord"],
     configSchema: { type: "object", properties: {} },

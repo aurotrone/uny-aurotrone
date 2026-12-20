@@ -122,7 +122,7 @@ type CiManifestFixtureOptions = {
 };
 
 export function runCiManifestFixture(options: CiManifestFixtureOptions, compilerTempDir?: string) {
-  const root = mkdtempSync(path.join(tmpdir(), "o-ci-manifest-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-manifest-"));
   try {
     const scriptsDir = path.join(root, "scripts", "lib");
     const writeFixture = (file: string, content: string | Buffer = "export {};\n") => {
@@ -447,14 +447,14 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
             if (selectedRows) return selectedRows;
             if (options.runnerBackend === "runson") return [runsonRow()];
             if (changedPaths.includes("src/focused.ts") ||
-                changedPaths.includes("scripts/o-release-ready.mjs") ||
+                changedPaths.includes("scripts/aurotrone-release-ready.mjs") ||
                 changedPaths.includes("test/scripts/sqlite-sessions-transcripts-flip-proof.built-cli.e2e.test.ts")) {
               return [nodeRow("changed-node-plan", {
                 configs: [],
                 targets: changedPaths.includes("src/focused.ts")
                   ? ["src/focused.test.ts"]
-                  : changedPaths.includes("scripts/o-release-ready.mjs")
-                    ? ["test/scripts/o-release-ready.test.ts"]
+                  : changedPaths.includes("scripts/aurotrone-release-ready.mjs")
+                    ? ["test/scripts/aurotrone-release-ready.test.ts"]
                     : ["test/scripts/sqlite-sessions-transcripts-flip-proof.built-cli.e2e.test.ts"],
               })];
             }
@@ -563,8 +563,8 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
     }
     if (options.androidAccessNativeCapability ?? options.bundledPlanner) {
       writeFixture(
-        "apps/android/app/src/androidTest/java/ai/o/app/gateway/CloudflareAccessNativeTest.kt",
-        "package ai.o.app.gateway\n\nclass CloudflareAccessNativeTest\n",
+        "apps/android/app/src/androidTest/java/ai/aurotrone/app/gateway/CloudflareAccessNativeTest.kt",
+        "package ai.aurotrone.app.gateway\n\nclass CloudflareAccessNativeTest\n",
       );
     }
     writeFixture(
@@ -576,7 +576,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
           `AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: ${readCiWorkflow().jobs["checks-ui"].steps.find((step: WorkflowStep) => step.name === "Test Control UI")?.env?.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON ?? ""}`,
         ],
         [options.androidCiCapabilities, "android-ci-contract-v2"],
-        [options.bundledPlanner, "okit-tests-contract-v1"],
+        [options.bundledPlanner, "aurotronekit-tests-contract-v1"],
         [options.bundledPlanner, "docker-seed-e2e-contract-v1"],
         [options.publishedDriverUpdateCapability, "published-driver-update-contract-v1"],
         [options.bundledPlanner, "hosted-runner-profile-contract-v1"],
@@ -629,7 +629,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
         const [command, endpoint, queryFlag, query] = process.argv.slice(2);
         const baseRef = ${JSON.stringify(`refs/tags/v${options.packageVersion}`)};
         if (process.env.GH_TOKEN !== "test-token" || command !== "api" ||
-            endpoint !== "repos/o/o/commits/" + encodeURIComponent(baseRef) ||
+            endpoint !== "repos/aurotrone/aurotrone/commits/" + encodeURIComponent(baseRef) ||
             queryFlag !== "--jq" || query !== ".sha") {
           throw new Error("Expected authenticated, fully qualified correction base lookup");
         }
@@ -661,7 +661,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
         env: {
           PATH: `${fixtureBin}${path.delimiter}${process.env.PATH ?? ""}`,
           GH_TOKEN: correctionStep.env?.GH_TOKEN === "${{ github.token }}" ? "test-token" : "",
-          GITHUB_REPOSITORY: "o/o",
+          GITHUB_REPOSITORY: "aurotrone/aurotrone",
           GITHUB_OUTPUT: correctionOutput,
           TARGET_CONTEXT_REF:
             options.scopeEnv?.AUROTRONE_CI_TARGET_CONTEXT_TARGET === "true"
@@ -724,7 +724,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
           options.releaseCandidateCompatibility === true ? "true" : "false",
         AUROTRONE_CI_TARGET_CONTEXT_TARGET:
           options.targetContextCompatibility === true ? "true" : "false",
-        AUROTRONE_CI_REPOSITORY: options.repository ?? "o/o",
+        AUROTRONE_CI_REPOSITORY: options.repository ?? "aurotrone/aurotrone",
         AUROTRONE_CI_RUN_ANDROID: "true",
         AUROTRONE_CI_RUN_CONTROL_UI_I18N: "true",
         AUROTRONE_CI_RUN_IOS_BUILD: "true",
@@ -738,7 +738,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
         ),
         GITHUB_REF: "refs/heads/main",
         AUROTRONE_CI_HOSTED_HEALTHY: "",
-        AUROTRONE_CI_HEAD_REPOSITORY: options.repository ?? "o/o",
+        AUROTRONE_CI_HEAD_REPOSITORY: options.repository ?? "aurotrone/aurotrone",
         AUROTRONE_CI_RUNNER_BACKEND: options.runnerBackend ?? options.runnerProfile ?? "",
         AUROTRONE_CI_RUNNER_PROFILE: options.runnerProfile ?? options.runnerBackend ?? "blacksmith",
         AUROTRONE_CI_NODE_RUNNER_BACKEND: options.nodeRunnerBackend ?? "",
@@ -761,7 +761,7 @@ export function runCiManifestFixture(options: CiManifestFixtureOptions, compiler
       writeFileSync(checkPlanOutputPath, "");
       const context: Parameters<typeof evaluateWorkflowExpression>[1] = {
         eventName: options.eventName ?? "workflow_dispatch",
-        repository: options.repository ?? "o/o",
+        repository: options.repository ?? "aurotrone/aurotrone",
         runAttempt: 1,
         preflightOutputs: outputs,
       };

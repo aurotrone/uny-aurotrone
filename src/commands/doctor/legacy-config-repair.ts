@@ -2,7 +2,7 @@ import { readConfigFileSnapshot, replaceConfigFile } from "../../config/config.j
 import { getDeferredPluginMigrationConfigFacts } from "../../config/deferred-plugin-migration-config.js";
 import type { ConfigWriteOptions } from "../../config/io.types.js";
 import { resolveConfigIncludeWriteBoundary } from "../../config/mutate.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ValidateConfigWithPluginsParams } from "../../config/validation-plugin-rules.js";
 import { validateConfigObjectRawWithPlugins } from "../../config/validation.js";
 import {
@@ -27,8 +27,8 @@ export const planLegacyConfigForUpdateChannel = (planWithSynchronousDoctorContra
 
 export type LegacyConfigUpdatePlan = {
   snapshot: ConfigSnapshot;
-  config: OConfig;
-  nextConfig: OConfig;
+  config: AurotroneConfig;
+  nextConfig: AurotroneConfig;
   changes: string[];
   warnings?: string[];
   includeIdentity: Pick<

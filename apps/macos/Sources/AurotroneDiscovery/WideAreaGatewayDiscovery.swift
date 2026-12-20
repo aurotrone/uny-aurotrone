@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 struct WideAreaGatewayBeacon: Equatable {
     var instanceName: String
@@ -44,7 +44,7 @@ enum WideAreaGatewayDiscovery {
 
         guard let statusJson = await context.tailscaleStatus(),
               hasTailnetIPv4(statusJson: statusJson),
-              let domain = OBonjour.wideAreaGatewayServiceDomain
+              let domain = AurotroneBonjour.wideAreaGatewayServiceDomain
         else { return [] }
 
         let domainTrimmed = domain.trimmingCharacters(in: CharacterSet(charactersIn: "."))
@@ -52,7 +52,7 @@ enum WideAreaGatewayDiscovery {
         let budget = max(0, remaining())
         guard budget > 0,
               let ptrRecords = await context.dig(
-                  ["+short", "+time=1", "+tries=1", "@\(nameserver)", "_o-gw._tcp.\(domainTrimmed)", "PTR"],
+                  ["+short", "+time=1", "+tries=1", "@\(nameserver)", "_aurotrone-gw._tcp.\(domainTrimmed)", "PTR"],
                   min(defaultTimeoutSeconds, budget))
         else { return [] }
 
@@ -61,7 +61,7 @@ enum WideAreaGatewayDiscovery {
             let ptr = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             if ptr.isEmpty { continue }
             let ptrName = ptr.hasSuffix(".") ? String(ptr.dropLast()) : ptr
-            let suffix = "._o-gw._tcp.\(domainTrimmed)"
+            let suffix = "._aurotrone-gw._tcp.\(domainTrimmed)"
             let rawInstanceName = ptrName.hasSuffix(suffix)
                 ? String(ptrName.dropLast(suffix.count))
                 : ptrName

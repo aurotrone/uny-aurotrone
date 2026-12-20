@@ -177,7 +177,7 @@ async function compileVitestWorkerArtifacts(
         : preservedModuleBuildAssets;
   const outDir = path.join(directory, "dist");
   const shouldBundleWorkspaceDependency = (id: string) =>
-    (id.startsWith("@aurotrone/") || id.startsWith("o/")) &&
+    (id.startsWith("@aurotrone/") || id.startsWith("aurotrone/")) &&
     id !== "@aurotrone/fs-safe" &&
     !id.startsWith("@aurotrone/fs-safe/") &&
     id !== "@aurotrone/proc-safe" &&

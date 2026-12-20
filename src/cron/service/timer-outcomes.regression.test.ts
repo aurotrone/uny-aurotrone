@@ -17,7 +17,7 @@ import {
 import type { RestartRecoveryOperatorSource } from "../../gateway/operator-run-recovery-source.codec.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { runCronCommandJob } from "../command-runner.js";
 import { buildScheduledExecutionContext } from "../execution-context.js";
 import { CronOperatorSourceError } from "../operator-source-error.js";
@@ -904,7 +904,7 @@ it.each(["timer maintenance", "startup catch-up"] as const)(
 
     const order: string[] = [];
     const enqueueSessionEvent = vi.fn(() => {
-      const persisted = openOStateDatabase()
+      const persisted = openAurotroneStateDatabase()
         .db.prepare("SELECT enabled FROM cron_jobs WHERE store_key = ? AND job_id = ?")
         .get(cronStoreKey(store.storePath), malformed.id) as { enabled: number };
       expect(persisted.enabled).toBe(0);
@@ -1049,7 +1049,7 @@ it("replaces the retained end when a manual failure schedules a retry", () => {
 
 it.each([
   { failure: "command exited with code 1", argv: [process.execPath, "-e", "process.exit(1)"] },
-  { failure: "ENOENT", argv: ["o-command-that-does-not-exist"] },
+  { failure: "ENOENT", argv: ["aurotrone-command-that-does-not-exist"] },
 ])("rearms a source-bound one-shot on Enable after $failure", async ({ argv, failure }) => {
   const { job, apply } = outcomeFixture(startedAt, {
     schedule: { kind: "at", at: new Date(startedAt).toISOString() },

@@ -1,8 +1,8 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "o/plugin-sdk/channel-contract";
-import { buildRuntimeAccountStatusSnapshot } from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { buildRuntimeAccountStatusSnapshot } from "aurotrone/plugin-sdk/status-helpers";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { collectWhatsAppStatusIssues } from "./status-issues.js";
 

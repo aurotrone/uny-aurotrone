@@ -4,21 +4,21 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createSqliteWalReclamationResult } from "../infra/sqlite-wal-reclamation.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   });
 });
 
 it("keeps a raw handle to a cached database on conservative ownership admission", () => {
   const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("state-injected-admission-") } };
-  const pathname = openOStateDatabase(options).path;
+  const pathname = openAurotroneStateDatabase(options).path;
   const { constants, DatabaseSync } = requireNodeSqlite();
   const db = new DatabaseSync(pathname);
   let schemaReads = 0;
@@ -31,7 +31,7 @@ it("keeps a raw handle to a cached database on conservative ownership admission"
 
   const reads = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
   try {
-    runOStateWriteTransaction(() => undefined, {
+    runAurotroneStateWriteTransaction(() => undefined, {
       ...options,
       database: {
         db,

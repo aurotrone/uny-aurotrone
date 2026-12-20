@@ -7,7 +7,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import type { CronDeliveryPreview, CronJob } from "../src/cron/types.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild, type StopChildResult } from "./lib/gateway-bench-child.ts";
@@ -152,7 +152,7 @@ try {
     `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.resolve("scripts/perf/bench-ingress-bridge.mjs"))} "$@"\n`,
     { mode: 0o755 },
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...structuredClone(BASE_GATEWAY_BENCH_CONFIG),
     gateway: {
       ...BASE_GATEWAY_BENCH_CONFIG.gateway,

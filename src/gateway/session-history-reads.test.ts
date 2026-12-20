@@ -15,7 +15,7 @@ import type {
 } from "../config/sessions/session-history-types.js";
 import { reconcileSessionTranscriptIndexInTransaction } from "../config/sessions/session-transcript-index.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { resolveCurrentUserProfileDisplay } from "./current-user-profile-display.js";
 import { readActivitySummarySource } from "./session-activity-summary-source.js";
 import {
@@ -67,7 +67,7 @@ describe("session history snapshot reads", () => {
       ]);
       const newest = await readSnapshot({ target, limit: 1 });
       expect(newest.history.messages).toMatchObject([
-        { content: textContent("Done."), __o: { seq: 3 } },
+        { content: textContent("Done."), __aurotrone: { seq: 3 } },
       ]);
       expect(newest.history.nextCursor).toBe("3");
 
@@ -79,8 +79,8 @@ describe("session history snapshot reads", () => {
       expect(middle.history.messages).toMatchObject([
         {
           content: textContent("Checking the workspace before answering."),
-          oStreamFallback: { itemId: "msg_commentary" },
-          __o: { seq: 2 },
+          aurotroneStreamFallback: { itemId: "msg_commentary" },
+          __aurotrone: { seq: 2 },
         },
       ]);
       expect(middle.history).toMatchObject({ hasMore: true, nextCursor: "2" });
@@ -97,7 +97,7 @@ describe("session history snapshot reads", () => {
         cursor: middle.history.nextCursor,
       });
       expect(oldest.history.messages).toMatchObject([
-        { content: textContent("check the workspace"), __o: { seq: 1 } },
+        { content: textContent("check the workspace"), __aurotrone: { seq: 1 } },
       ]);
       expect(oldest.history.hasMore).toBe(false);
       expect(oldest.history.nextCursor).toBeUndefined();
@@ -117,7 +117,7 @@ describe("session history snapshot reads", () => {
         role: "assistant",
         content: [],
         stopReason: "error",
-        __o: { runId: "run-pending" },
+        __aurotrone: { runId: "run-pending" },
       },
       turnBoundaryPending: false,
       assistantErrorPending: true,
@@ -194,7 +194,7 @@ describe("session history snapshot reads", () => {
               : [
                   {
                     content: textContent(`Message ${expectedSeq}`),
-                    __o: { id: `row-${expectedSeq}`, seq: expectedSeq },
+                    __aurotrone: { id: `row-${expectedSeq}`, seq: expectedSeq },
                   },
                 ],
           );
@@ -287,20 +287,20 @@ describe("session history snapshot reads", () => {
           }
           changedPrefix = true;
           expect(page.messages).toMatchObject(
-            fixture.selectedIds.map((id) => ({ __o: { id } })),
+            fixture.selectedIds.map((id) => ({ __aurotrone: { id } })),
           );
 
           await appendTranscriptEvent(target, fixture.change);
           await waitForSessionTranscriptProjection(target);
           if (fixture.change.type === "leaf") {
-            const { db } = openOAgentDatabase({ agentId: target.agentId, env: state.env });
+            const { db } = openAurotroneAgentDatabase({ agentId: target.agentId, env: state.env });
             runSqliteImmediateTransactionSync(db, () =>
               reconcileSessionTranscriptIndexInTransaction(db, target.sessionId),
             );
           }
           const changed = await readPage(target, { offset: 0, maxMessages: 10 });
           expect(changed.messages).toMatchObject(
-            fixture.changedIds.map((id) => ({ __o: { id } })),
+            fixture.changedIds.map((id) => ({ __aurotrone: { id } })),
           );
           expect(page.displaySource).toEqual(expect.any(String));
           expect(changed.displaySource).toBe(page.displaySource);
@@ -310,7 +310,7 @@ describe("session history snapshot reads", () => {
             const changedAnchor = changed.messages.find(matchesAnchor);
             expect(changedAnchor).toEqual(page.messages.find(matchesAnchor));
             expect(changedAnchor).toMatchObject({
-              __o: { id: "M5", seq: 4 },
+              __aurotrone: { id: "M5", seq: 4 },
             });
           }
           return page;
@@ -395,13 +395,13 @@ describe("session history snapshot reads", () => {
           expect(refreshed.messages).toMatchObject([
             {
               content: textContent("First visible reply."),
-              oStreamFallback: { itemId: "commentary-0" },
-              __o: { seq: 3 },
+              aurotroneStreamFallback: { itemId: "commentary-0" },
+              __aurotrone: { seq: 3 },
             },
             {
               content: textContent("Second visible reply."),
-              oStreamFallback: { itemId: "commentary-1" },
-              __o: { seq: 3 },
+              aurotroneStreamFallback: { itemId: "commentary-1" },
+              __aurotrone: { seq: 3 },
             },
           ]);
           expect(refreshed.nextCursor).toBe("3");
@@ -414,8 +414,8 @@ describe("session history snapshot reads", () => {
           allowResetArchiveFallback: true,
         });
         expect(older.messages).toMatchObject([
-          { __o: { seq: 1 } },
-          { __o: { seq: 2 } },
+          { __aurotrone: { seq: 1 } },
+          { __aurotrone: { seq: 2 } },
         ]);
         if (source === "reset-archive") {
           const readPage = sessionTranscriptReaders.readSessionMessagesPageWithStatsAsync;

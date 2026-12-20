@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterAll, expect, it } from "vitest";
 import { memoryTextSearchSchema } from "../../../packages/memory-host-sdk/src/host/memory-search-schema.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as currentVersion } from "../../state/o-agent-db-contract.js";
-import { seedOAgentSchemaV21 } from "../../state/o-agent-schema-v21.test-support.js";
-import { repairSessionWindowOrphans } from "../../state/o-agent-session-window-repair.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION as currentVersion } from "../../state/aurotrone-agent-db-contract.js";
+import { seedAurotroneAgentSchemaV21 } from "../../state/aurotrone-agent-schema-v21.test-support.js";
+import { repairSessionWindowOrphans } from "../../state/aurotrone-agent-session-window-repair.js";
 import { seedAgentV30Schema } from "../../state/schema-migration.test-support.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import {
@@ -174,7 +174,7 @@ it.each([21, currentVersion])(
     {
       using db = openNodeSqliteDatabase(source);
       if (historical) {
-        seedOAgentSchemaV21(db);
+        seedAurotroneAgentSchemaV21(db);
       } else {
         db.exec(`${descriptor.sqlite}
       PRAGMA user_version = ${currentVersion};
@@ -220,7 +220,7 @@ it("migrates v42 user endings on the private port copy", async () => {
   const message = JSON.stringify({
     role: "user",
     content: "Stopped before upgrade",
-    __o: { pendingInputCancelledByUser: true },
+    __aurotrone: { pendingInputCancelledByUser: true },
   });
   {
     using db = openNodeSqliteDatabase(source);

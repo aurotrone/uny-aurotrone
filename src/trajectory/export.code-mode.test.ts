@@ -5,9 +5,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { createNestedToolActivity } from "../sessions/nested-tool-activity.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { exportTrajectoryBundle } from "./export.js";
 import {
@@ -21,8 +21,8 @@ import {
 const tempDirs: string[] = [];
 
 afterAll(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   for (const dir of tempDirs) {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -31,7 +31,7 @@ afterAll(async () => {
 
 describe("exportTrajectoryBundle Code Mode evidence", () => {
   it("keeps whole Code Mode output and nested tool calls while redacting credentials", async () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-trajectory-code-mode-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-trajectory-code-mode-"));
     tempDirs.push(tmpDir);
     const outputDir = path.join(tmpDir, "bundle");
     const sessionTarget = {

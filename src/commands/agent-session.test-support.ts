@@ -7,7 +7,7 @@ import { buildOutboundBaseSessionKey } from "../infra/outbound/base-session-key.
 import { withTempHomeCore } from "../plugin-sdk/test-helpers/temp-home.js";
 
 export async function withAgentCommandTestHome<T>(fn: (home: string) => Promise<T>): Promise<T> {
-  return withTempHomeCore(fn, { prefix: "o-agent-" });
+  return withTempHomeCore(fn, { prefix: "aurotrone-agent-" });
 }
 
 export function createDefaultAgentResult(params?: {

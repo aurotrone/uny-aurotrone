@@ -8,21 +8,21 @@ import {
   bindSessionControllerTarget,
   captureSessionTarget,
 } from "../../sessions/session-controller.lifecycle.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { createAgentAccountingPersistenceFixture } from "./agent-runner-result-accounting.persistence.test-support.js";
 
 export function useAccountingFixture(prefix: string) {
   const database = { root: "", storePath: "" };
   beforeAll(() => {
-    // o-temp-dir: allow suite database root drains before removal
+    // aurotrone-temp-dir: allow suite database root drains before removal
     database.root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), prefix));
-    database.storePath = path.join(database.root, "o-agent.sqlite");
+    database.storePath = path.join(database.root, "aurotrone-agent.sqlite");
   });
   afterAll(async () => {
     await drainSessionStoreWriterQueuesForTest();
-    await disposeOAgentDatabaseByPath(database.storePath);
-    await closeOAgentDatabasesAsync(database.root);
+    await disposeAurotroneAgentDatabaseByPath(database.storePath);
+    await closeAurotroneAgentDatabasesAsync(database.root);
     fs.rmSync(database.root, { recursive: true, force: true });
   });
   const operations: ReplyOperation[] = [];

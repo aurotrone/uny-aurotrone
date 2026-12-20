@@ -70,7 +70,7 @@ export function reportDocument(
 type WorkerReads = { enabled: boolean; calls: number; bytes: number };
 
 export function trackWorkerReads(
-  actual: typeof import("o/plugin-sdk/database-engine-runtime"),
+  actual: typeof import("aurotrone/plugin-sdk/database-engine-runtime"),
   reads: WorkerReads,
 ): typeof actual.runEngineStoreOperation {
   return async (...args) => {

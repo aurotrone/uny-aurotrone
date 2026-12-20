@@ -2,24 +2,24 @@ import type { ConversationRecallContext } from "../agents/conversation-recall.ty
 import type { ToolFsPolicy } from "../agents/tool-fs-policy.types.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import type { ConversationReadInvocationOrigin } from "../channels/plugins/conversation-read-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HookEntry } from "../hooks/types.js";
 import type { InputProvenance } from "../sessions/input-provenance.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
 import type { MemoryAudience } from "./memory-provider-types.js";
 import type { PluginRequesterModels } from "./model-catalog.types.js";
 
-export type OPluginActiveModelContext = {
+export type AurotronePluginActiveModelContext = {
   provider?: string;
   modelId?: string;
   modelRef?: string;
 };
 
-export type OPluginToolDelivery = {
+export type AurotronePluginToolDelivery = {
   send: (params: { text?: string; mediaUrl?: string }) => Promise<void>;
 };
 
-export type OPluginToolSandbox = {
+export type AurotronePluginToolSandbox = {
   workspaceDir: string;
   installedSkillRoots: Readonly<Record<string, string>>;
   run: (params: {
@@ -30,7 +30,7 @@ export type OPluginToolSandbox = {
   }) => Promise<{ stdout: string; stderr: string; code: number }>;
 };
 
-export type OPluginToolModelExecution = {
+export type AurotronePluginToolModelExecution = {
   readonly cliEntryPath: string;
   run: <T>(
     selection: { model: string | null; explicit: boolean },
@@ -44,14 +44,14 @@ export type OPluginToolModelExecution = {
   ) => Promise<T>;
 };
 
-export type OPluginToolAuthQuery = {
+export type AurotronePluginToolAuthQuery = {
   credentialType?: "api_key" | "oauth" | "token";
 };
 
-type OPluginToolContextBase = {
-  config?: OConfig;
-  runtimeConfig?: OConfig;
-  getRuntimeConfig?: () => OConfig | undefined;
+type AurotronePluginToolContextBase = {
+  config?: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig;
+  getRuntimeConfig?: () => AurotroneConfig | undefined;
   fsPolicy?: ToolFsPolicy;
   workspaceDir?: string;
   agentDir?: string;
@@ -65,7 +65,7 @@ type OPluginToolContextBase = {
   toolBindings?: Readonly<Record<string, unknown>>;
   activeProjectKeys?: readonly string[];
   conversationRecall?: ConversationRecallContext;
-  activeModel?: OPluginActiveModelContext;
+  activeModel?: AurotronePluginActiveModelContext;
   browser?: {
     sandboxBridgeUrl?: string;
     allowHostControl?: boolean;
@@ -74,13 +74,13 @@ type OPluginToolContextBase = {
   };
   messageChannel?: string;
   agentAccountId?: string;
-  hasAuthForProvider?: (providerId: string, query?: OPluginToolAuthQuery) => boolean;
+  hasAuthForProvider?: (providerId: string, query?: AurotronePluginToolAuthQuery) => boolean;
   resolveApiKeyForProvider?: (
     providerId: string,
-    query?: OPluginToolAuthQuery,
+    query?: AurotronePluginToolAuthQuery,
   ) => Promise<string | undefined>;
   deliveryContext?: DeliveryContext;
-  delivery?: OPluginToolDelivery;
+  delivery?: AurotronePluginToolDelivery;
   nativeChannelId?: string;
   requesterSenderId?: string;
   requesterProfile?: Readonly<{ id: string }>;
@@ -94,13 +94,13 @@ type OPluginToolContextBase = {
   conversationReadOrigin?: ConversationReadInvocationOrigin;
   sandboxed?: boolean;
   assertCompleteResult?: (text: string) => void;
-  sandbox?: OPluginToolSandbox;
-  modelExecution?: OPluginToolModelExecution;
+  sandbox?: AurotronePluginToolSandbox;
+  modelExecution?: AurotronePluginToolModelExecution;
   oneShotCliRun?: boolean;
 };
 
-export type OPluginToolContext<Version extends 1 | 2 = 1> = Version extends 2
-  ? OPluginToolContextBase & {
+export type AurotronePluginToolContext<Version extends 1 | 2 = 1> = Version extends 2
+  ? AurotronePluginToolContextBase & {
       assertInvocationCurrent: () => void;
       sessionExec?: (input: {
         argv: readonly string[];
@@ -109,16 +109,16 @@ export type OPluginToolContext<Version extends 1 | 2 = 1> = Version extends 2
       }) => ReturnType<AnyAgentTool["execute"]>;
       runtimeContext?: { models?: PluginRequesterModels };
     }
-  : OPluginToolContextBase;
+  : AurotronePluginToolContextBase;
 
-export type OPluginToolFactory<Version extends 1 | 2 = 1> = Version extends 2
+export type AurotronePluginToolFactory<Version extends 1 | 2 = 1> = Version extends 2
   ? {
       contextVersion: 2;
-      create: (ctx: OPluginToolContext<2>) => ReturnType<OPluginToolFactory>;
+      create: (ctx: AurotronePluginToolContext<2>) => ReturnType<AurotronePluginToolFactory>;
     }
-  : (ctx: OPluginToolContext) => AnyAgentTool | AnyAgentTool[] | null | undefined;
+  : (ctx: AurotronePluginToolContext) => AnyAgentTool | AnyAgentTool[] | null | undefined;
 
-export type OPluginToolOptions = {
+export type AurotronePluginToolOptions = {
   name?: string;
   names?: string[];
   optional?: boolean;
@@ -127,7 +127,7 @@ export type OPluginToolOptions = {
   promptGuidance?: string;
 };
 
-export type OPluginHookOptions = {
+export type AurotronePluginHookOptions = {
   entry?: HookEntry;
   name?: string;
   description?: string;

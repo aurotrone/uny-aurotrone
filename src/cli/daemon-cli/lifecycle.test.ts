@@ -279,7 +279,7 @@ describe("runDaemonRestart health checks", () => {
   it("refuses an explicit legacy profile name before uninstalling a Gateway", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     process.env.AUROTRONE_PROFILE = "work";
-    process.env.AUROTRONE_SYSTEMD_UNIT = "o-work.service";
+    process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-work.service";
     await expect(runDaemonUninstall({ json: true })).rejects.toMatchObject({
       humanOutput: expect.stringContaining("cannot override AUROTRONE_SYSTEMD_UNIT"),
     });
@@ -307,7 +307,7 @@ describe("runDaemonRestart health checks", () => {
     await runDaemonRestart({ json: true });
 
     const restartParams = requireMockCallArg(runServiceRestart, "runServiceRestart");
-    process.env.AUROTRONE_STATE_DIR = "/tmp/o-non-default-service-state";
+    process.env.AUROTRONE_STATE_DIR = "/tmp/aurotrone-non-default-service-state";
     expect(() => (restartParams.beforeServiceMutation as () => void)()).toThrow(
       expect.objectContaining({
         humanOutput: expect.stringMatching(/^Gateway restart blocked: service management skipped/),
@@ -320,10 +320,10 @@ describe("runDaemonRestart health checks", () => {
     createConfigIO.mockImplementation(({ env }: { env?: NodeJS.ProcessEnv } = {}) => ({
       readBestEffortConfig: async () => ({ gateway: { auth: { token: env?.AUROTRONE_STATE_DIR } } }),
     }));
-    process.env.AUROTRONE_STATE_DIR = "/tmp/o-caller-state";
-    process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway-maintenance.service";
+    process.env.AUROTRONE_STATE_DIR = "/tmp/aurotrone-caller-state";
+    process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway-maintenance.service";
     service.readCommand.mockResolvedValue(
-      gatewayCommand(18789, { AUROTRONE_STATE_DIR: "/tmp/o-stale-state" }),
+      gatewayCommand(18789, { AUROTRONE_STATE_DIR: "/tmp/aurotrone-stale-state" }),
     );
     repairLoadedGatewayServiceForStart.mockImplementation(async () => {
       service.readCommand.mockRejectedValue(new Error("Command custody was handed off."));
@@ -339,20 +339,20 @@ describe("runDaemonRestart health checks", () => {
         loaded: true,
         lifecycle: {
           command: gatewayCommand(19001, {
-            AUROTRONE_STATE_DIR: "/tmp/o-repaired-state",
-            AUROTRONE_SYSTEMD_UNIT: "o-gateway.service",
+            AUROTRONE_STATE_DIR: "/tmp/aurotrone-repaired-state",
+            AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
           }),
           env: {
-            AUROTRONE_STATE_DIR: "/tmp/o-repaired-state",
-            AUROTRONE_SYSTEMD_UNIT: "o-gateway-maintenance.service",
+            AUROTRONE_STATE_DIR: "/tmp/aurotrone-repaired-state",
+            AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-maintenance.service",
           },
-          config: { gateway: { auth: { token: "/tmp/o-repaired-state" } } },
+          config: { gateway: { auth: { token: "/tmp/aurotrone-repaired-state" } } },
         },
       };
     });
     waitForGatewayHealthyRestart.mockImplementation(async ({ service: observer }) => {
       expect((await observer.readCommand(process.env))?.environment).toMatchObject({
-        AUROTRONE_STATE_DIR: "/tmp/o-repaired-state",
+        AUROTRONE_STATE_DIR: "/tmp/aurotrone-repaired-state",
       });
       return createHealthyRestartSnapshot();
     });
@@ -364,8 +364,8 @@ describe("runDaemonRestart health checks", () => {
         issues: [],
       });
       expect(params.readDriftContext?.()).toMatchObject({
-        config: { gateway: { auth: { token: "/tmp/o-repaired-state" } } },
-        command: { environment: { AUROTRONE_STATE_DIR: "/tmp/o-repaired-state" } },
+        config: { gateway: { auth: { token: "/tmp/aurotrone-repaired-state" } } },
+        command: { environment: { AUROTRONE_STATE_DIR: "/tmp/aurotrone-repaired-state" } },
       });
       await runRestartPostCheck(params, false);
       return true;
@@ -376,10 +376,10 @@ describe("runDaemonRestart health checks", () => {
     expect(requireMockCallArg(runServiceRestart, "runServiceRestart").expectedPort).toBeUndefined();
     expectPartialCall(waitForGatewayHealthyRestart, {
       port: 19_001,
-      config: { gateway: { auth: { token: "/tmp/o-repaired-state" } } },
+      config: { gateway: { auth: { token: "/tmp/aurotrone-repaired-state" } } },
       env: expect.objectContaining({
-        AUROTRONE_STATE_DIR: "/tmp/o-repaired-state",
-        AUROTRONE_SYSTEMD_UNIT: "o-gateway-maintenance.service",
+        AUROTRONE_STATE_DIR: "/tmp/aurotrone-repaired-state",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-maintenance.service",
       }),
     });
   });
@@ -599,7 +599,7 @@ describe("runDaemonRestart health checks", () => {
 
   it("preserves SIGUSR1 restart delivery for a verified pre-upgrade gateway lock", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    process.env.AUROTRONE_STATE_DIR = "/tmp/o-non-default-service-state";
+    process.env.AUROTRONE_STATE_DIR = "/tmp/aurotrone-non-default-service-state";
     readActiveGatewayLockIdentity.mockResolvedValue(
       createGatewayLockIdentity({ ownerId: undefined }),
     );
@@ -631,7 +631,7 @@ describe("runDaemonRestart health checks", () => {
 
   it("rejects denied Darwin recovery when no unmanaged listener exists", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-    process.env.AUROTRONE_STATE_DIR = "/tmp/o-non-default-service-state";
+    process.env.AUROTRONE_STATE_DIR = "/tmp/aurotrone-non-default-service-state";
     mockUnmanagedRestart();
 
     await expect(runDaemonRestart({ json: true })).rejects.toThrow(/non-default state dir/);
@@ -726,7 +726,7 @@ describe("runDaemonRestart health checks", () => {
   });
 
   it("fails unmanaged restart when multiple gateway listeners are present", async () => {
-    process.env.AUROTRONE_STATE_DIR = "/tmp/o-non-default-service-state";
+    process.env.AUROTRONE_STATE_DIR = "/tmp/aurotrone-non-default-service-state";
     findVerifiedGatewayListenerPidsOnPortSync.mockReturnValue([4200, 4300]);
     mockUnmanagedRestart();
 
@@ -761,10 +761,10 @@ describe("runDaemonRestart health checks", () => {
   it.each([true, false])(
     "handles system-scope restart with root=%s (aurotrone#87577)",
     async (root) => {
-      mockSystemdScope("o.service");
+      mockSystemdScope("aurotrone.service");
       if (!root) {
         restartSystemdService.mockRejectedValue(
-          new Error("run `sudo systemctl restart o.service`"),
+          new Error("run `sudo systemctl restart aurotrone.service`"),
         );
       }
       mockUnmanagedRestart();
@@ -780,7 +780,7 @@ describe("runDaemonRestart health checks", () => {
   );
 
   it("delegates system-scope stop to systemctl without unmanaged signaling when root (aurotrone#87577)", async () => {
-    mockSystemdScope("o-gateway.service");
+    mockSystemdScope("aurotrone-gateway.service");
     await expect(runDaemonStop({ json: true })).resolves.toEqual(
       expect.objectContaining({ result: "stopped" }),
     );

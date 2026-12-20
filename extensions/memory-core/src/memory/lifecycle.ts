@@ -1,7 +1,7 @@
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import type { MemoryEmbeddingProviderAdapter } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import type { MemoryPluginRuntime } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import type { MemoryEmbeddingProviderAdapter } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryPluginRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 
 type ReloadChange = Parameters<NonNullable<MemoryPluginRuntime["prepareReload"]>>[0];
 type ReloadHandle = ReturnType<NonNullable<MemoryPluginRuntime["prepareReload"]>>;
@@ -20,7 +20,7 @@ const lifecycleStore = createPluginRuntimeStore<MemoryManagerLifecycle>({
 });
 
 const liveIndexing = resolveGlobalSingleton(
-  Symbol.for("o.memoryCore.liveIndexing"),
+  Symbol.for("aurotrone.memoryCore.liveIndexing"),
   () => new Set<string>(),
   (state) => {
     state.clear();

@@ -1,9 +1,9 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.MainViewModel
-import ai.o.app.ui.chat.ChatScreen
-import ai.o.app.ui.chat.rememberChatRealtimeTalkLauncher
-import ai.o.app.ui.design.AuroScaffold
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.ui.chat.ChatScreen
+import ai.aurotrone.app.ui.chat.rememberChatRealtimeTalkLauncher
+import ai.aurotrone.app.ui.design.AuroScaffold
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing

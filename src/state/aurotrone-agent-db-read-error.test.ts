@@ -1,26 +1,26 @@
 import { expect, it, vi } from "vitest";
 import * as sqlite from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { withFreshOAgentDatabaseReadOnly } from "./o-agent-db-readonly-open.js";
-import { withOAgentDatabaseReadOnly } from "./o-agent-db-readonly.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly-open.js";
+import { withAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 
 it("preserves programming failures when required tables remain available", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const options = { agentId: "main", env: state.env };
-    openOAgentDatabase(options);
+    openAurotroneAgentDatabase(options);
     const failure = new TypeError("invalid reader operation");
     expect(() =>
-      withOAgentDatabaseReadOnly(() => {
+      withAurotroneAgentDatabaseReadOnly(() => {
         throw failure;
       }, options),
     ).toThrow(failure);
     expect(() =>
-      withOAgentDatabaseReadOnly(
+      withAurotroneAgentDatabaseReadOnly(
         ({ db }) => db.prepare("SELECT * FROM missing_readonly_table").all(),
         options,
       ),
@@ -31,9 +31,9 @@ it("preserves programming failures when required tables remain available", async
 it.each([false, true])(
   "classifies missing tables before and after close (%s)",
   async (freshOnly) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const options = { agentId: "main", env: state.env };
-      const owner = openOAgentDatabase(options);
+      const owner = openAurotroneAgentDatabase(options);
       owner.db.exec("DROP TABLE session_canonical_validation_pending;");
       let readDb: EngineConnection = owner.db;
       const nativeOpen = sqlite.openNodeSqliteDatabase;
@@ -45,8 +45,8 @@ it.each([false, true])(
         return database;
       });
       const readOnly = freshOnly
-        ? withFreshOAgentDatabaseReadOnly
-        : withOAgentDatabaseReadOnly;
+        ? withFreshAurotroneAgentDatabaseReadOnly
+        : withAurotroneAgentDatabaseReadOnly;
       const operation = vi.fn(({ db }: { db: EngineConnection }) =>
         db.prepare("SELECT * FROM session_canonical_validation_pending").all(),
       );
@@ -71,7 +71,7 @@ it.each([false, true])(
         expect(readDb === owner.db).toBe(!freshOnly);
         expect(readDb.isOpen).toBe(!freshOnly);
         expect(owner.db.isOpen).toBe(true);
-        expect(closeOAgentDatabaseByPath(owner.path)).toBe(true);
+        expect(closeAurotroneAgentDatabaseByPath(owner.path)).toBe(true);
         expect(read).toThrow(
           expect.objectContaining({
             ...unavailable,

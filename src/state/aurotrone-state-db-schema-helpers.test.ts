@@ -11,7 +11,7 @@ import {
   tableExists,
   tableHasColumn,
   tablePrimaryKeyColumns,
-} from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-state-db-schema-helpers.js";
 
 const { tempDirs, openDatabase } = useSqliteSchemaTestFixture();
 

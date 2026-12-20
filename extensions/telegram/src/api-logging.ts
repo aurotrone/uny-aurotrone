@@ -3,9 +3,9 @@ import {
   collectErrorGraphCandidates,
   extractErrorCode,
   formatErrorMessage,
-} from "o/plugin-sdk/error-runtime";
-import { createSubsystemLogger, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type TelegramApiLoggingParams<T> = {
   operation: string;

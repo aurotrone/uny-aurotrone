@@ -16,7 +16,7 @@ families](/plugins/sdk-provider-plugins/hook-families) for the shared builders.
 ## Model route policy
 
 The `provider-policy-api` artifact resolves model routes through `resolveModelRoutes`. Its types come from
-`o/plugin-sdk/provider-model-types`.
+`aurotrone/plugin-sdk/provider-model-types`.
 
 | Field                                           | Contract                                                                                                                                                                                                                                                                                                          |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,16 +26,16 @@ The `provider-policy-api` artifact resolves model routes through `resolveModelRo
 | `capability: "decision"`                        | Requests the route for decision execution. Return exactly one candidate. A missing hook or null result keeps the existing provider preparation.                                                                                                                                                                   |
 | Candidate `inference`                           | Capability facts for that exact route. Replaces the previous decision claim, including when `inference.decision` is omitted. Required when the physical route changes. Do not copy chat costs or credentials into it.                                                                                             |
 
-Use `normalizeModelCatalog` from `o/plugin-sdk/provider-model-metadata` once, with raw manifest data and an
+Use `normalizeModelCatalog` from `aurotrone/plugin-sdk/provider-model-metadata` once, with raw manifest data and an
 `ownedProviders` set, to validate static route metadata.
 
 ## Credential lookup cancellation
 
-Pass your request's `signal` to `resolveApiKeyForProvider` from `o/plugin-sdk/provider-auth-runtime`. It ends
+Pass your request's `signal` to `resolveApiKeyForProvider` from `aurotrone/plugin-sdk/provider-auth-runtime`. It ends
 your wait, not a refresh already in progress. Keep authentication errors distinct from a missing API key. Both it and
 `getRuntimeAuthForModel` load the auth runtime lazily.
 
-`buildTimeoutAbortSignal` from `o/plugin-sdk/extension-shared` combines a caller signal with a timeout. Start it
+`buildTimeoutAbortSignal` from `aurotrone/plugin-sdk/extension-shared` combines a caller signal with a timeout. Start it
 before credential preparation when auth shares the request budget, and call its `cleanup` in `finally`.
 
 ## OAuth refresh configuration
@@ -93,7 +93,7 @@ pass it to token requests and release resources when it aborts.
 
     Headers accept `string | null`. Preserve `null` when merging: it removes a default header. Saved provider config and
     catalog headers are string-only. For direct HTTP clients, use `omitNullRequestHeaders` from
-    `o/plugin-sdk/provider-request-headers` after the final merge.
+    `aurotrone/plugin-sdk/provider-request-headers` after the final merge.
 
     The `maxRetries` stream option is deprecated and ignored by built-in text transports. Omit it in new wrappers. It
     stays in the types until a separately announced stable release.
@@ -175,14 +175,14 @@ directly or through a Promise.
 
 | Registration flag                         | Set only when                                                                                                                                                                                                                                                                                      |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `supportsSystemPromptCacheBoundary: true` | Your `createStreamFn` transport handles the stable/dynamic prompt marker. Split it with `splitSystemPromptCacheBoundary` from `o/plugin-sdk/provider-transport-runtime`, or `stripSystemPromptCacheBoundary` when caching is off, and never send the marker. By default Aurotrone strips it. |
+| `supportsSystemPromptCacheBoundary: true` | Your `createStreamFn` transport handles the stable/dynamic prompt marker. Split it with `splitSystemPromptCacheBoundary` from `aurotrone/plugin-sdk/provider-transport-runtime`, or `stripSystemPromptCacheBoundary` when caching is off, and never send the marker. By default Aurotrone strips it. |
 | `transportIgnoresBaseUrl: true`           | Your transport never dials `baseUrl` (native IPC or a local SDK). Cron preflight then skips its reachability probe. Leave it unset for HTTP-backed transports such as ollama or LM Studio.                                                                                                         |
 
 Google-family transports can use `buildGoogleSimpleThinking` and `buildGoogleGenerationConfig` from
-`o/plugin-sdk/provider-transport-runtime`. Pass the caller's original `maxTokens` once, before serializing.
+`aurotrone/plugin-sdk/provider-transport-runtime`. Pass the caller's original `maxTokens` once, before serializing.
 
 Transports that accumulate JSON tool arguments should call `createToolArgumentPreviewSchedule()` from
-`o/plugin-sdk/llm` once per tool call, and pass the accumulated length to it before `parseStreamingJson`. Keep
+`aurotrone/plugin-sdk/llm` once per tool call, and pass the accumulated length to it before `parseStreamingJson`. Keep
 emitting every raw delta and validate the complete arguments at the end.
 
 <Accordion title="Common provider hooks">
@@ -293,25 +293,25 @@ preserves the limit and window.
 
 ### HTTP helpers
 
-The private `o/plugin-sdk/provider-http` entrypoint gives bundled adapters `createProviderHttpError` and
+The private `aurotrone/plugin-sdk/provider-http` entrypoint gives bundled adapters `createProviderHttpError` and
 `ProviderHttpError(message, { status })`. Keep the error instance when you change its message, so status and retry metadata
 survive. `runHttpTlsPreflight(url, options)` probes reachability without redirects and separates certificate failures. Any
 HTTP status means reachable; it does not check credentials.
 
 ### Thinking helpers
 
-`resolveEffortThinkingProfile(compat?.supportedReasoningEfforts)` from `o/plugin-sdk/provider-thinking-runtime`
+`resolveEffortThinkingProfile(compat?.supportedReasoningEfforts)` from `aurotrone/plugin-sdk/provider-thinking-runtime`
 (private, for bundled and official plugins) exposes exactly the advertised efforts. It accepts `off`, `minimal`, `low`,
 `medium`, `high`, `xhigh`, and `max`, maps `none` to `off`, and prepends `off`. The default preference is `medium`, `high`,
 `low`, then `off`. Missing metadata returns `undefined`; a list with no supported values returns an off-only profile.
 
-`resolveOpenAIRequestReasoning(model, level)` from `o/plugin-sdk/llm` returns `effort` and `thinkingEnabled` for stream
+`resolveOpenAIRequestReasoning(model, level)` from `aurotrone/plugin-sdk/llm` returns `effort` and `thinkingEnabled` for stream
 adapters. Read the level from each call's options before the wrapper context.
 
 ### Policy artifact hooks
 
 Bundled and official plugins can export these from `provider-policy-api`. Context types come from
-`o/plugin-sdk/provider-model-types`. Share each policy with your request builder. None of them grants access or tool permissions.
+`aurotrone/plugin-sdk/provider-model-types`. Share each policy with your request builder. None of them grants access or tool permissions.
 
 | Hook                          | Return                                                                                                                                                                                                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

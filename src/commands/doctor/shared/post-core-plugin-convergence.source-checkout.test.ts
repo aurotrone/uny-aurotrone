@@ -6,7 +6,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { runPluginUpdateCommand } from "../../../cli/plugins-update-command.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { isPrereleaseSemverVersion } from "../../../infra/npm-registry-spec.js";
 import { filterRecordsToActive } from "../../../plugins/active-payload-verification.js";
@@ -17,8 +17,8 @@ import { createPluginCache, withPluginCache } from "../../../plugins/plugin-cach
 import { writeArtifact as writeText } from "../../../plugins/public-surface.test-support.js";
 import { seedInstalledPluginIndex } from "../../../plugins/test-helpers/installed-plugin-index.js";
 import { convergePluginReleaseCohort } from "../../../plugins/update-cohort.js";
-import { closeOStateDatabaseByPathAsync } from "../../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import {
   detectConfiguredPluginInstallHealthIssues,
   repairMissingConfiguredPluginInstalls,
@@ -27,7 +27,7 @@ import { runPostCorePluginConvergence } from "./post-core-plugin-convergence.js"
 
 const mocks = vi.hoisted(() => ({
   hostRoot: "",
-  getRuntimeConfig: vi.fn<() => OConfig>(),
+  getRuntimeConfig: vi.fn<() => AurotroneConfig>(),
   log: vi.fn(),
   error: vi.fn(),
   resolveNpmSpecMetadata:
@@ -51,10 +51,10 @@ vi.mock("../../../runtime.js", () => ({
   },
 }));
 
-vi.mock("../../../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../infra/o-root.js")>()),
-  resolveOPackageRootSync: () => mocks.hostRoot,
-  resolveOPackageRoot: async () => mocks.hostRoot,
+vi.mock("../../../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRootSync: () => mocks.hostRoot,
+  resolveAurotronePackageRoot: async () => mocks.hostRoot,
 }));
 
 vi.mock("../../../infra/install-source-utils.js", async (importOriginal) => ({
@@ -84,17 +84,17 @@ function writeCodexPackage(root: string, sdkExport: string, version = HOST_VERSI
       extensions: ["./dist/index.js"],
       install: { npmSpec: "@aurotrone/codex", defaultChoice: "npm" },
       compat: { pluginApi: ">=2026.9.4" },
-      build: { oVersion: HOST_VERSION },
+      build: { aurotroneVersion: HOST_VERSION },
     },
   });
-  writeJson(path.join(root, "o.plugin.json"), {
+  writeJson(path.join(root, "aurotrone.plugin.json"), {
     id: "codex",
     version,
     configSchema: { type: "object" },
   });
   const entry = writeText(
     path.join(root, "dist", "index.js"),
-    `import { ${sdkExport} } from "o/${SDK}";
+    `import { ${sdkExport} } from "aurotrone/${SDK}";
 export function runTurn() { return ${sdkExport}(); }
 export default { id: "codex", register() {} };
 `,
@@ -129,7 +129,7 @@ it.each([
 ] as const)(
   "keeps the rebuilt plugin for %s (npm=%s, selector=%s, corrupt=%s, packaged=%s)",
   async (flow, version, selector, corrupt, packaged) => {
-    const root = tempDirs.make("o-source-convergence-");
+    const root = tempDirs.make("aurotrone-source-convergence-");
     const hostRoot = path.join(root, "host");
     const stateDir = path.join(root, "state");
     const bundledDir = path.join(hostRoot, "dist", "extensions", "codex");
@@ -163,7 +163,7 @@ it.each([
     writeJson(path.join(npmRoot, "package.json"), {
       dependencies: { "@aurotrone/codex": version },
     });
-    const npmDir = path.join(npmRoot, "node_modules", "@o", "codex");
+    const npmDir = path.join(npmRoot, "node_modules", "@aurotrone", "codex");
     const npmPackage = path.join(npmDir, "package.json");
     const npmEntry = writeCodexPackage(npmDir, OLD_EXPORT, version);
     const env: NodeJS.ProcessEnv = {
@@ -180,7 +180,7 @@ it.each([
     for (const [key, value] of Object.entries(env)) {
       vi.stubEnv(key, value);
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       update: { channel: "dev" },
       plugins: { allow: ["codex"], entries: { codex: { enabled: true } } },
     };
@@ -257,7 +257,7 @@ it.each([
         if (version === HOST_VERSION && !selector && !corrupt) {
           const override = path.join(root, "selected-plugin");
           fs.symlinkSync(npmDir, override, LINK_TYPE);
-          const selectedConfig: OConfig = {
+          const selectedConfig: AurotroneConfig = {
             ...cfg,
             plugins: { ...cfg.plugins, load: { paths: [override] } },
           };
@@ -265,7 +265,7 @@ it.each([
         }
       });
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
   },
 );
@@ -277,7 +277,7 @@ const discordInstallSpec = isPrereleaseSemverVersion(discordPackageVersion)
   ? `@aurotrone/discord@${discordPackageVersion}`
   : "@aurotrone/discord";
 const DISCORD_CORE_VERSION = "2026.9.6";
-const DISCORD_CONFIG: OConfig = { channels: { discord: { enabled: true, token: "x" } } };
+const DISCORD_CONFIG: AurotroneConfig = { channels: { discord: { enabled: true, token: "x" } } };
 
 function writeDiscordPackage(root: string, version: string): void {
   writeJson(path.join(root, "package.json"), {
@@ -286,7 +286,7 @@ function writeDiscordPackage(root: string, version: string): void {
     type: "module",
     aurotrone: { extensions: ["./index.js"] },
   });
-  writeJson(path.join(root, "o.plugin.json"), {
+  writeJson(path.join(root, "aurotrone.plugin.json"), {
     id: "discord",
     version,
     channels: ["discord"],
@@ -298,13 +298,13 @@ function writeDiscordPackage(root: string, version: string): void {
 
 describe("retired source-checkout plugin path records", () => {
   async function seedRetiredCheckout(options: { coreBundlesDiscord?: boolean } = {}) {
-    const root = tempDirs.make("o-retired-checkout-");
+    const root = tempDirs.make("aurotrone-retired-checkout-");
     const hostRoot = path.join(root, "host");
     const checkout = path.join(root, "checkout");
     const stateDir = path.join(root, "state");
     const bundledDir = path.join(hostRoot, "dist", "extensions");
     const checkoutPluginDir = path.join(checkout, "extensions", "discord");
-    const npmDir = path.join(stateDir, "npm", "node_modules", "@o", "discord");
+    const npmDir = path.join(stateDir, "npm", "node_modules", "@aurotrone", "discord");
     mocks.hostRoot = hostRoot;
     writeJson(path.join(hostRoot, "package.json"), {
       name: "aurotrone",
@@ -372,7 +372,7 @@ describe("retired source-checkout plugin path records", () => {
     return { env, records, checkout, checkoutPluginDir, npmDir };
   }
 
-  const converge = (cfg: OConfig, env: NodeJS.ProcessEnv) =>
+  const converge = (cfg: AurotroneConfig, env: NodeJS.ProcessEnv) =>
     withPluginCache(createPluginCache(), () =>
       runPostCorePluginConvergence({ cfg, env, compatibilityHostVersion: DISCORD_CORE_VERSION }),
     );
@@ -405,14 +405,14 @@ describe("retired source-checkout plugin path records", () => {
         'Replaced source-checkout copy of plugin "discord"',
       );
       expect((await readRecords({ env }))?.discord?.source).toBe("npm");
-      expect(fs.existsSync(path.join(checkoutPluginDir, "o.plugin.json"))).toBe(true);
+      expect(fs.existsSync(path.join(checkoutPluginDir, "aurotrone.plugin.json"))).toBe(true);
 
       const again = await converge(DISCORD_CONFIG, env);
       expect(mocks.installPluginFromNpmSpec).toHaveBeenCalledTimes(1);
       expect(again.repairedPluginIds).toBeUndefined();
       expect(again.installRecords.discord).toMatchObject({ source: "npm", installPath: npmDir });
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
   });
 
@@ -444,7 +444,7 @@ describe("retired source-checkout plugin path records", () => {
       fs.mkdirSync(path.join(checkout, ".git"), { recursive: true });
       expect((await converge(DISCORD_CONFIG, env)).repairedPluginIds).toEqual(["discord"]);
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
   });
 
@@ -456,7 +456,7 @@ describe("retired source-checkout plugin path records", () => {
       expect((await readRecords({ env }))?.discord).toEqual(records.discord);
       expect(result.changes.join("\n")).not.toContain("source-checkout");
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
   });
 
@@ -478,7 +478,7 @@ describe("retired source-checkout plugin path records", () => {
         `Plugin "discord" still uses the Aurotrone source-checkout copy at ${checkoutPluginDir}. Run aurotrone plugins install ${discordInstallSpec} --force to replace it.`,
       );
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
   });
 
@@ -500,7 +500,7 @@ describe("retired source-checkout plugin path records", () => {
       expect((await readRecords({ env }))?.discord).toEqual(records.discord);
       expect((await converge(DISCORD_CONFIG, env)).repairedPluginIds).toEqual(["discord"]);
     } finally {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
   });
 });

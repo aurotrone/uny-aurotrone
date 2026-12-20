@@ -1,23 +1,23 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { ErrorCodes, errorShape } from "o/plugin-sdk/gateway-runtime";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import { normalizeAgentId, parseAgentSessionKey } from "o/plugin-sdk/routing";
-import { resolvePluginServiceScheduler } from "o/plugin-sdk/runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { ErrorCodes, errorShape } from "aurotrone/plugin-sdk/gateway-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { resolvePluginServiceScheduler } from "aurotrone/plugin-sdk/runtime";
 import {
   asNonArrayRecord as asParamRecord,
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { jsonResult as json } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { jsonResult as json } from "aurotrone/plugin-sdk/tool-results";
 import {
   definePluginEntry,
   type GatewayRequestHandlerOptions,
-  type OPluginApi,
+  type AurotronePluginApi,
 } from "./api.js";
 import { VOICE_CALL_CLI_DESCRIPTOR } from "./cli-output-mode.js";
 import { createVoiceCallRuntime, type VoiceCallRuntime } from "./runtime-entry.js";
@@ -59,13 +59,13 @@ function isCliOnlyProcess(): boolean {
   return process.env.AUROTRONE_CLI === "1" && !process.argv.slice(2).includes("gateway");
 }
 
-const VOICE_CALL_RUNTIME_COORDINATOR_KEY = Symbol.for("o.voice-call.runtimeCoordinator");
+const VOICE_CALL_RUNTIME_COORDINATOR_KEY = Symbol.for("aurotrone.voice-call.runtimeCoordinator");
 
 type VoiceCallRuntimeRegistration = {
   scheduler?: PluginServiceSchedulerV1;
   runInServiceContext?: <T>(run: () => T) => T;
   serviceHealth?: Parameters<
-    Parameters<OPluginApi["registerService"]>[0]["start"]
+    Parameters<AurotronePluginApi["registerService"]>[0]["start"]
   >[0]["serviceHealth"];
   ensureRuntime: () => Promise<VoiceCallRuntime>;
 };
@@ -81,7 +81,7 @@ export default definePluginEntry({
   name: "Voice Call",
   description: "Voice-call plugin with Telnyx/Twilio/Plivo providers",
   configSchema: voiceCallConfigSchema,
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     const config = resolveVoiceCallConfig(voiceCallConfigSchema.parse(api.pluginConfig));
     const validation = validateProviderConfig(config);
 

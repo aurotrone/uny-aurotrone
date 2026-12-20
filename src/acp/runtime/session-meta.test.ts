@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import {
   loadExactSessionEntry,
@@ -10,17 +10,17 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import type { SessionAcpMeta, SessionEntry } from "../../config/sessions/types.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { claimOStateOwnership } from "../../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { buildAcpDatabaseSessionKey, selectAcpSessionRow } from "./session-meta-keys.js";
 import { readAcpSessionMetaForEntry } from "./session-meta-readonly.js";
 import {
@@ -75,20 +75,20 @@ function readStoredAcpSessionEntry(params: {
 }
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 describe("ACP session metadata SQLite store", () => {
   it("reads metadata under external state ownership without write admission", async () => {
-    await withTestDir({ prefix: "o-acp-read-only-owner-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-acp-read-only-owner-" }, async (dir) => {
       const env = { AUROTRONE_STATE_DIR: dir };
       const externalEnv = { ...env, AUROTRONE_SUPERVISOR_MODE: "external" };
       const cfg = {
         agents: { ownership: "explicit", entries: { main: {} } },
-      } satisfies OConfig;
-      const databasePath = path.join(dir, "state", "o.sqlite");
-      const storePath = path.join(dir, "agents", "main", "agent", "o-agent.sqlite");
+      } satisfies AurotroneConfig;
+      const databasePath = path.join(dir, "state", "aurotrone.sqlite");
+      const storePath = path.join(dir, "agents", "main", "agent", "aurotrone-agent.sqlite");
       const sessionKey = "agent:main:proof";
       await replaceSessionEntry(
         { agentId: "main", storePath, sessionKey, env },
@@ -101,10 +101,10 @@ describe("ACP session metadata SQLite store", () => {
         sessionKey,
         mutate: () => createMeta("proof-runtime", { lastActivityAt: 100 }),
       });
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
-      claimOStateOwnership("test-supervisor", { env: externalEnv });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
+      claimAurotroneStateOwnership("test-supervisor", { env: externalEnv });
+      await closeAurotroneStateDatabaseAsync();
       const before = fs.readFileSync(databasePath);
 
       expect(readAcpSessionEntry({ cfg, databasePath, env, sessionKey })?.acp).toMatchObject({
@@ -115,13 +115,13 @@ describe("ACP session metadata SQLite store", () => {
   });
 
   it("keeps identical bare keys isolated by explicit agent owner", async () => {
-    await withTestDir({ prefix: "o-acp-pair-owner-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-acp-pair-owner-" }, async (dir) => {
       const storePath = path.join(dir, "sessions.json");
-      const databasePath = path.join(dir, "state", "o.sqlite");
+      const databasePath = path.join(dir, "state", "aurotrone.sqlite");
       const cfg = {
         session: { store: storePath },
         agents: { ownership: "explicit", entries: { research: {}, ops: {} } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       for (const agentId of ["research", "ops"]) {
         await replaceSessionEntry(
           { agentId, storePath, sessionKey: "global" },
@@ -160,10 +160,10 @@ describe("ACP session metadata SQLite store", () => {
   });
 
   it("creates a session-store row for new SQLite ACP sessions without embedding ACP metadata", async () => {
-    await withTestDir({ prefix: "o-acp-meta-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-acp-meta-" }, async (dir) => {
       const storePath = path.join(dir, "sessions.json");
-      const databasePath = path.join(dir, "state", "o.sqlite");
-      const cfg = { session: { store: storePath } } as OConfig;
+      const databasePath = path.join(dir, "state", "aurotrone.sqlite");
+      const cfg = { session: { store: storePath } } as AurotroneConfig;
       const sessionKey = "agent:codex:acp:new-session";
 
       const result = await upsertAcpSessionMeta({
@@ -192,10 +192,10 @@ describe("ACP session metadata SQLite store", () => {
   });
 
   it("binds ACP metadata to the final accessor-selected entry for alias writes", async () => {
-    await withTestDir({ prefix: "o-acp-meta-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-acp-meta-" }, async (dir) => {
       const storePath = path.join(dir, "sessions.json");
-      const databasePath = path.join(dir, "state", "o.sqlite");
-      const cfg = { session: { store: storePath } } as OConfig;
+      const databasePath = path.join(dir, "state", "aurotrone.sqlite");
+      const cfg = { session: { store: storePath } } as AurotroneConfig;
       const canonicalSessionKey = "agent:codex:acp:alias-runtime";
       const legacyStoreSessionKey = "agent:CODEX:acp:alias-runtime";
       await seedAcpSessionEntry({
@@ -239,10 +239,10 @@ describe("ACP session metadata SQLite store", () => {
   });
 
   it("ignores SQLite ACP metadata rows from an older lifecycle revision", async () => {
-    await withTestDir({ prefix: "o-acp-meta-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-acp-meta-" }, async (dir) => {
       const storePath = path.join(dir, "sessions.json");
-      const databasePath = path.join(dir, "state", "o.sqlite");
-      const cfg = { session: { store: storePath } } as OConfig;
+      const databasePath = path.join(dir, "state", "aurotrone.sqlite");
+      const cfg = { session: { store: storePath } } as AurotroneConfig;
       const sessionKey = "agent:codex:acp:binding:discord:default:feedface";
       await seedAcpSessionEntry({
         storePath,
@@ -279,8 +279,8 @@ describe("ACP session metadata SQLite store", () => {
   });
 
   it("keeps a session-id fence when ACP metadata is written before a lifecycle revision", async () => {
-    await withTestDir({ prefix: "o-acp-meta-" }, async (dir) => {
-      const databasePath = path.join(dir, "state", "o.sqlite");
+    await withTestDir({ prefix: "aurotrone-acp-meta-" }, async (dir) => {
+      const databasePath = path.join(dir, "state", "aurotrone.sqlite");
       const sessionKey = "agent:codex:acp:pre-revision";
       writeAcpSessionMetaForMigration({
         databasePath,
@@ -320,8 +320,8 @@ describe("ACP session metadata SQLite store", () => {
   it.each(["agent:codex:ordinary", "acp:bare"])(
     "does not case-fold metadata outside free ACP keys: %s",
     async (sessionKey) => {
-      await withTestDir({ prefix: "o-acp-case-boundary-" }, async (dir) => {
-        const databasePath = path.join(dir, "state", "o.sqlite");
+      await withTestDir({ prefix: "aurotrone-acp-case-boundary-" }, async (dir) => {
+        const databasePath = path.join(dir, "state", "aurotrone.sqlite");
         const entry = {
           sessionId: "case-boundary",
           lifecycleRevision: "case-revision",
@@ -356,8 +356,8 @@ const CANONICAL_META: SessionAcpMeta = {
   lastActivityAt: 100,
 };
 
-async function seedCanonicalSession(state: OTestState, sessionKey = SESSION_KEY) {
-  const cfg: OConfig = {
+async function seedCanonicalSession(state: AurotroneTestState, sessionKey = SESSION_KEY) {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { main: {} } },
   };
   await state.writeConfig(cfg);
@@ -382,7 +382,7 @@ async function seedCanonicalSession(state: OTestState, sessionKey = SESSION_KEY)
     now: () => 100,
   });
   const snapshot = () => {
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     return {
       rows: db.prepare("SELECT * FROM acp_sessions ORDER BY session_key").all(),
       sources: db.prepare("SELECT * FROM migration_sources ORDER BY source_key").all(),
@@ -392,7 +392,7 @@ async function seedCanonicalSession(state: OTestState, sessionKey = SESSION_KEY)
   return { scope, snapshot };
 }
 
-async function seedAliases(state: OTestState) {
+async function seedAliases(state: AurotroneTestState) {
   const fixture = await seedCanonicalSession(state);
   const aliases = [
     { key: SESSION_KEY.toUpperCase(), binding: "alias-revision", updatedAt: 100 },
@@ -420,7 +420,7 @@ describe("ACP raw alias lifecycle", () => {
   it.each(["keep", "revoked-update"] as const)(
     "%s preserves rows, receipts, entry, and events without replaying the callback",
     async (operation) => {
-      await withOTestState({ label: `acp-alias-${operation}` }, async (state) => {
+      await withAurotroneTestState({ label: `acp-alias-${operation}` }, async (state) => {
         const fixture = await seedAliases(state);
         const before = fixture.snapshot();
         const entryBefore = loadExactSessionEntry(fixture.scope);
@@ -468,8 +468,8 @@ it.each([
     targets: [{ agentId: "ops", sessionKey: "global" }],
   },
 ])("publishes only canonical ACP identities after commit for $databaseKey", async (fixture) => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
-    const { db } = openOStateDatabase({ env });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    const { db } = openAurotroneStateDatabase({ env });
     const observed: Array<{ change: SessionRowChange; transaction: boolean; row: unknown }> = [];
     const unsubscribe = sessionChanges.subscribe((change) => {
       observed.push({
@@ -493,7 +493,7 @@ it.each([
       });
     try {
       expect(() =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           () => {
             write();
             expect(observed).toEqual([]);
@@ -518,7 +518,7 @@ it.each([
 });
 
 it("persists bare global metadata under a configured fixed-store owner", async () => {
-  await withTestDir({ prefix: "o-acp-global-owner-" }, async (dir) => {
+  await withTestDir({ prefix: "aurotrone-acp-global-owner-" }, async (dir) => {
     const storePath = path.join(dir, "sessions.json");
     const cfg = {
       session: { scope: "global", store: storePath },
@@ -527,8 +527,8 @@ it("persists bare global metadata under a configured fixed-store owner", async (
         defaults: { sessionStore: { agentId: "ops" } },
         entries: { ops: {}, research: {} },
       },
-    } satisfies OConfig;
-    const databasePath = path.join(dir, "state", "o.sqlite");
+    } satisfies AurotroneConfig;
+    const databasePath = path.join(dir, "state", "aurotrone.sqlite");
     await replaceSessionEntry(
       {
         agentId: "ops",
@@ -584,7 +584,7 @@ it("persists bare global metadata under a configured fixed-store owner", async (
       const ownerlessCfg = {
         ...cfg,
         agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const ownerlessMutate = vi.fn(mutate);
       await expect(
         upsertAcpSessionMeta({

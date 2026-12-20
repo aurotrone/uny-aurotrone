@@ -1,19 +1,19 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private final class HapticRecorder: @unchecked Sendable {
     private let lock = NSLock()
-    private var recordedEvents: [OChatHaptics.Event] = []
+    private var recordedEvents: [AurotroneChatHaptics.Event] = []
 
-    var events: [OChatHaptics.Event] {
+    var events: [AurotroneChatHaptics.Event] {
         self.lock.lock()
         defer { self.lock.unlock() }
         return self.recordedEvents
     }
 
-    func record(_ event: OChatHaptics.Event) {
+    func record(_ event: AurotroneChatHaptics.Event) {
         self.lock.lock()
         defer { self.lock.unlock() }
         self.recordedEvents.append(event)
@@ -21,7 +21,7 @@ private final class HapticRecorder: @unchecked Sendable {
 }
 
 private final class HapticsTestTransport: @unchecked Sendable, ChatTransportStub {
-    private let response: OChatSendResponse
+    private let response: AurotroneChatSendResponse
     // History rows are built per fetch so fixtures can stamp timestamps at
     // request time; every fetch in the send flow happens after the optimistic
     // user echo exists, which keeps fixture rows ordered after the user turn
@@ -29,12 +29,12 @@ private final class HapticsTestTransport: @unchecked Sendable, ChatTransportStub
     private let historyMessages: @Sendable () -> [AnyCodable]
 
     init(status: String, historyMessages: @escaping @Sendable () -> [AnyCodable] = { [] }) {
-        self.response = OChatSendResponse(runId: "run-1", status: status)
+        self.response = AurotroneChatSendResponse(runId: "run-1", status: status)
         self.historyMessages = historyMessages
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        OChatHistoryPayload(
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "session-1",
             messages: self.historyMessages(),
@@ -46,7 +46,7 @@ private final class HapticsTestTransport: @unchecked Sendable, ChatTransportStub
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         self.response
     }
@@ -55,19 +55,19 @@ private final class HapticsTestTransport: @unchecked Sendable, ChatTransportStub
 private func makeHapticsViewModel(
     status: String,
     historyMessages: @escaping @Sendable () -> [AnyCodable] = { [] }) async -> (
-    OChatViewModel,
+    AurotroneChatViewModel,
     HapticRecorder)
 {
     let transport = HapticsTestTransport(status: status, historyMessages: historyMessages)
     let recorder = HapticRecorder()
-    let haptics = OChatHaptics(performer: recorder.record)
+    let haptics = AurotroneChatHaptics(performer: recorder.record)
     let viewModel = await MainActor.run {
-        OChatViewModel(sessionKey: "main", transport: transport, haptics: haptics)
+        AurotroneChatViewModel(sessionKey: "main", transport: transport, haptics: haptics)
     }
     return (viewModel, recorder)
 }
 
-private func sendHapticsTestMessage(_ viewModel: OChatViewModel) async throws {
+private func sendHapticsTestMessage(_ viewModel: AurotroneChatViewModel) async throws {
     let send = await MainActor.run {
         viewModel.input = "hello"
         return viewModel.send()
@@ -81,7 +81,7 @@ struct ChatHapticsTests {
         try await sendHapticsTestMessage(viewModel)
         #expect(recorder.events == [.messageSent])
 
-        let final = OChatTransportEvent.chat(OChatEventPayload(
+        let final = AurotroneChatTransportEvent.chat(AurotroneChatEventPayload(
             runId: "run-1",
             sessionKey: "main",
             state: "final",

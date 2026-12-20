@@ -6,13 +6,13 @@ import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js"
 import * as admission from "../../infra/update-run-recovery-admission.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { withUpdateCommandTerminalResult } from "./update-command-terminal.js";
 import { withUpdateCommandRecoveryUnwind } from "./update-command-unwind.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 

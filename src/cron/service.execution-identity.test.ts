@@ -7,12 +7,12 @@ import {
   type ExecutionIdentityAdmissionWork,
 } from "../audit/execution-identity-admission.js";
 import { processExecutionIdentityAdmissionWorkInDatabase } from "../audit/execution-identity-context.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-journal.read.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareCronRunAdmission } from "./run-admission.js";
 import { TEST_SCHEDULED_EXECUTION } from "./scheduled-occurrence.test-support.js";
 import { cronTestInput } from "./service.fixture-builders.test-support.js";
@@ -24,10 +24,10 @@ it.each([
   { name: "enabled", cfg: { logging: { audit: { executionIdentity: true } } }, enabled: true },
   { name: "disabled", cfg: { logging: { audit: { executionIdentity: false } } }, enabled: false },
   { name: "default", cfg: {}, enabled: false },
-] satisfies { name: string; cfg: OConfig; enabled: boolean }[])(
+] satisfies { name: string; cfg: AurotroneConfig; enabled: boolean }[])(
   "keeps terminal receipt inspection linked only when collection is $name",
   async ({ cfg, enabled }) => {
-    const fixture = await createOTestState({ label: "cron-execution-identity" });
+    const fixture = await createAurotroneTestState({ label: "cron-execution-identity" });
     let stop = async () => {};
     let clearSink = () => {};
     onTestFinished(async () => {
@@ -88,7 +88,7 @@ it.each([
     expect(peerDeletionChecks).toEqual([false, false]);
     expect((await cron.readJob(job.id))?.state.lastRunStatus).toBe("ok");
 
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const bindingTable = tableExists(database.db, "execution_owner_lifecycle_bindings");
     expect(bindingTable).toBe(enabled);
     if (!enabled) {

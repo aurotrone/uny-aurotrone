@@ -6,11 +6,11 @@ const RETURN_PATH_QUERY_VALIDATORS = new Map<string, (value: string) => boolean>
   ["draft", () => true],
   ["message", (value) => Boolean(value.trim()) && !containsAsciiControlCharacter(value)],
   ["transcript", (value) => Boolean(value.trim()) && !containsAsciiControlCharacter(value)],
-  ["o_mount_recovery", (value) => /^[0-9]+$/u.test(value)],
-  ["__oSessionFacePreference", (value) => value === "1"],
-  ["__oComposerFocus", (value) => value === "1"],
+  ["aurotrone_mount_recovery", (value) => /^[0-9]+$/u.test(value)],
+  ["__aurotroneSessionFacePreference", (value) => value === "1"],
+  ["__aurotroneComposerFocus", (value) => value === "1"],
   [
-    "__oSessionKey",
+    "__aurotroneSessionKey",
     (value) => Boolean(value.trim()) && !containsAsciiControlCharacter(value),
   ],
 ]);
@@ -20,7 +20,7 @@ export function isControlUiSessionReturnPathQueryKey(key: string): boolean {
 }
 
 export function controlUiSessionEntryPath(basePath: string): string {
-  return `${basePath}/__o__/session-entry`;
+  return `${basePath}/__aurotrone__/session-entry`;
 }
 
 export function parseControlUiSessionReturnPath(value: string, basePath: string) {

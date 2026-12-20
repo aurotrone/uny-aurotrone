@@ -7,7 +7,7 @@
     <key>CFBundleExecutable</key>
     <string>Aurotrone</string>
     <key>CFBundleIdentifier</key>
-    <string>ai.o.mac</string>
+    <string>ai.aurotrone.mac</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -26,7 +26,7 @@
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>ai.o.mac.deeplink</string>
+            <string>ai.aurotrone.mac.deeplink</string>
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>aurotrone</string>
@@ -38,13 +38,13 @@
     <key>LSUIElement</key>
     <true/>
 
-    <key>OBuildTimestamp</key>
+    <key>AurotroneBuildTimestamp</key>
     <string></string>
-    <key>OGitCommit</key>
+    <key>AurotroneGitCommit</key>
     <string></string>
     <key>PeekabooSourceCommit</key>
     <string></string>
-    <key>OPortGuardianStorageVersion</key>
+    <key>AurotronePortGuardianStorageVersion</key>
     <integer>2</integer>
 
     <key>NSUserNotificationUsageDescription</key>

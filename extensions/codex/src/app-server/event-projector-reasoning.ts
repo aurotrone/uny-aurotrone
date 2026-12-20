@@ -1,5 +1,5 @@
-import type { AgentPlanStep, AgentPlanStepStatus } from "o/plugin-sdk/channel-outbound";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AgentPlanStep, AgentPlanStepStatus } from "aurotrone/plugin-sdk/channel-outbound";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { createAssistantReasoningMessage } from "./event-projector-assistant-message.js";
 import { readNullableString } from "./event-projector-values.js";

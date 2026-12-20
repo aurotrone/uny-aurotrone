@@ -36,7 +36,7 @@ enum ChatReplyAttribution {
             }
         }
         var lines: [UUID: ChatReplyLine] = [:]
-        var prompt: OChatMessage?
+        var prompt: AurotroneChatMessage?
         var answered = true
         for case let .message(message) in rows {
             if let id = message.sourceMetadata?.replyToId,
@@ -64,8 +64,8 @@ enum ChatReplyAttribution {
     }
 
     private static func explicitLine(
-        for message: OChatMessage,
-        original: OChatMessage?) -> ChatReplyLine?
+        for message: AurotroneChatMessage,
+        original: AurotroneChatMessage?) -> ChatReplyLine?
     {
         let recorded = ChatPayloadDecoding.trimmedNonEmptyString(message.sourceMetadata?.replyToPreview?.senderLabel)
         guard let name = recorded ?? original?.chatSender?.name else { return nil }
@@ -75,7 +75,7 @@ enum ChatReplyAttribution {
 
 /// The reply line itself, when the row has one. With its original loaded, tapping it shows that message.
 struct ChatReplyAttributionLine: View {
-    @Environment(\.AurotroneAssistantRunContent) private var isRunContent
+    @Environment(\.openAuroAssistantRunContent) private var isRunContent
     let line: ChatReplyLine?
     let showsAssistantAvatar: Bool
     let isAssistant: Bool
@@ -104,14 +104,14 @@ struct ChatReplyAttributionLine: View {
         HStack(spacing: 5) {
             Image(systemName: "arrow.turn.up.left")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(OChatTheme.muted)
+                .foregroundStyle(AurotroneChatTheme.muted)
             Text(verbatim: String(line.name.prefix(1)).uppercased())
-                .font(OChatTypography.avatar(size: 9))
+                .font(AurotroneChatTypography.avatar(size: 9))
                 .foregroundStyle(.white)
                 .frame(width: 16, height: 16)
-                .background(Circle().fill(OChatTheme.muted))
+                .background(Circle().fill(AurotroneChatTheme.muted))
             Text(verbatim: line.name)
-                .font(OChatTypography.footnoteSemiBold)
+                .font(AurotroneChatTypography.footnoteSemiBold)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .truncationMode(.tail)

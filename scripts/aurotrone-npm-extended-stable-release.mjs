@@ -106,13 +106,13 @@ export function validateNpmPreflightDistTag({ manifest, npmDistTag }) {
     resolveNpmPreflightSdkSelectors(manifest.packageVersion, manifest.npmDistTag).length === 2 &&
     ["beta", "latest"].includes(npmDistTag) &&
     [
-      "o.plugin-sdk-api-release-evidence-set/v1",
-      "o.plugin-sdk-api-release-evidence-set/v2",
+      "aurotrone.plugin-sdk-api-release-evidence-set/v1",
+      "aurotrone.plugin-sdk-api-release-evidence-set/v2",
     ].includes(pluginSdkApi?.schema) &&
     selectors &&
     Object.keys(selectors).length === 2 &&
     ["beta", "latest"].every(
-      (selector) => selectors[selector]?.schema === "o.plugin-sdk-api-release-evidence/v1",
+      (selector) => selectors[selector]?.schema === "aurotrone.plugin-sdk-api-release-evidence/v1",
     )
   ) {
     return;
@@ -623,7 +623,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     await main();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`o-npm-extended-stable-release: ${message}`);
+    console.error(`aurotrone-npm-extended-stable-release: ${message}`);
     process.exit(1);
   }
 }

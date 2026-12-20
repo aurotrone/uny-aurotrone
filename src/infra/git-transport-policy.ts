@@ -4,7 +4,7 @@ import { appendGitConfig } from "./git-maintenance-env.js";
 import { gitCommandName } from "./git-network-retry.js";
 
 const localOnly = resolveGlobalSingleton(
-  Symbol.for("o.gitTransport.localOnly"),
+  Symbol.for("aurotrone.gitTransport.localOnly"),
   () => new AsyncLocalStorage<true>(),
 );
 

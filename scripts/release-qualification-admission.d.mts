@@ -1,4 +1,4 @@
-export const QUALIFICATION_ADMISSION_WORKFLOW: ".github/workflows/o-release-prepare.yml";
+export const QUALIFICATION_ADMISSION_WORKFLOW: ".github/workflows/aurotrone-release-prepare.yml";
 export const QUALIFICATION_WORKFLOW: ".github/workflows/full-release-validation.yml";
 export const QUALIFICATION_ADMISSION_FILE: "qualification-admission.json";
 export const QUALIFICATION_ADMISSION_JOB: "Admit frozen candidate qualification";
@@ -12,7 +12,7 @@ export type QualificationRequestInputs = SemanticQualificationInputs & {
   expected_sha: string;
 };
 export type QualificationAdmissionRequest = {
-  kind: "o.release-qualification-request/v1";
+  kind: "aurotrone.release-qualification-request/v1";
   repository: string;
   candidateSha: string;
   qualificationSha: string;
@@ -38,7 +38,7 @@ export type QualificationAdmissionDescriptor = QualificationAdmissionProducer & 
   artifactSizeBytes: number;
 };
 export type QualificationCoverage = {
-  schema: "o.release-qualification-coverage/v1";
+  schema: "aurotrone.release-qualification-coverage/v1";
   profile: "beta" | "stable" | "full";
   children: Array<{
     key: string;
@@ -53,7 +53,7 @@ export type QualificationCoverage = {
   exemptions?: import("./lib/release-validation-waivers.mjs").QualificationExemption[];
 };
 export type QualificationAdmission = {
-  kind: "o.release-qualification-admission/v1";
+  kind: "aurotrone.release-qualification-admission/v1";
   request: QualificationAdmissionRequest;
   producer: QualificationAdmissionProducer;
   operator: { id: number; login: string };

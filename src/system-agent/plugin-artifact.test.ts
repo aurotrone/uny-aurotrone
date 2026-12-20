@@ -67,7 +67,7 @@ describe("exact system-agent plugin artifacts", () => {
     fs.writeFile(path.join(dir, name), JSON.stringify(value));
 
   beforeEach(async () => {
-    fixture = await fs.mkdtemp(path.join(os.tmpdir(), "o-artifact-test-"));
+    fixture = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-artifact-test-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(fixture, "state"));
     mocks.install.mockReset();
     mocks.audit.mockReset();
@@ -90,7 +90,7 @@ describe("exact system-agent plugin artifacts", () => {
       aurotrone: { extensions: ["./dist/index.js"] },
       ...packageFields,
     });
-    await writeJson(pkgDir, "o.plugin.json", {
+    await writeJson(pkgDir, "aurotrone.plugin.json", {
       id: pluginId,
       configSchema: { type: "object", properties: {} },
       controlUi: { entry: "dist/control-ui/index.js" },

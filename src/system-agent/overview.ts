@@ -3,7 +3,7 @@ import { listAgentEntries } from "../agents/agent-scope.js";
 import {
   AUROTRONE_DOCS_URL,
   AUROTRONE_SOURCE_URL,
-  resolveOReferencePaths,
+  resolveAurotroneReferencePaths,
 } from "../agents/docs-path.js";
 import { readUtilityModelSetting } from "../agents/utility-model-setting.js";
 import {
@@ -14,7 +14,7 @@ import {
   readConfigFileSnapshot,
   resolveConfigPath,
   resolveGatewayPort,
-  type OConfig,
+  type AurotroneConfig,
 } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -67,7 +67,7 @@ export type SystemAgentOverview = {
   };
 };
 
-function buildAgentSummaries(cfg: OConfig, defaultAgentId: string): SystemAgentSummary[] {
+function buildAgentSummaries(cfg: AurotroneConfig, defaultAgentId: string): SystemAgentSummary[] {
   const entries = listAgentEntries(cfg);
   if (entries.length === 0) {
     const utility = readUtilityModelSetting(cfg, defaultAgentId);
@@ -137,7 +137,7 @@ export async function loadSystemAgentOverview(
     probeLocalCommand("claude"),
     probeLocalCommand("gemini"),
     probeGatewayUrl(gatewayUrl),
-    resolveOReferencePaths({
+    resolveAurotroneReferencePaths({
       argv1: process.argv[1],
       cwd: process.cwd(),
       moduleUrl: import.meta.url,

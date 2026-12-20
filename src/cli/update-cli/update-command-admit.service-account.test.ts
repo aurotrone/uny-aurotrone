@@ -49,8 +49,8 @@ let contextPath: string;
 let stdout: string;
 const unit: SystemdServiceReadTarget = {
   scope: "system",
-  unitName: "o-gateway.service",
-  unitPath: "/etc/systemd/system/o-gateway.service",
+  unitName: "aurotrone-gateway.service",
+  unitPath: "/etc/systemd/system/aurotrone-gateway.service",
 };
 
 const account = (username: string, uid: number) => ({
@@ -60,7 +60,7 @@ const account = (username: string, uid: number) => ({
   homedir: `/home/${username}`,
   shell: "/bin/sh",
 });
-const otherInstall = ["/usr/bin/node", "/opt/other/o/dist/index.js"];
+const otherInstall = ["/usr/bin/node", "/opt/other/aurotrone/dist/index.js"];
 
 function mismatch(overrides: Partial<SystemdServiceAccountMismatch> = {}) {
   return new SystemdServiceAccountRefusalError({
@@ -111,7 +111,7 @@ beforeEach(() => {
       installKind: "package",
       packageManager: "npm",
     },
-    target: { spec: "o@latest", version: null, source: "registry", channel: "stable" },
+    target: { spec: "aurotrone@latest", version: null, source: "registry", channel: "stable" },
     request: { yes: true, noRestart: false, acceptCapabilities: false, json: false },
     run: { id: "service-account-admission-fixture" },
     supervisor: { version: "2026.11.10", host: "fixture", pid: process.pid },
@@ -157,10 +157,10 @@ describe("candidate admission for a system unit run by another account", () => {
     expect(verdict.reasons[0]?.code).toBe("service-account-mismatch");
     expect(verdict.reasons[0]?.message).toContain(`this update runs as ${username}`);
     expect(verdict.reasons[0]?.message).toContain(
-      `sudo systemctl stop o-gateway.service && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home, "prefix")} o@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed o-gateway.service || true) && sudo systemctl start o-gateway.service`,
+      `sudo systemctl stop aurotrone-gateway.service && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home, "prefix")} aurotrone@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed aurotrone-gateway.service || true) && sudo systemctl start aurotrone-gateway.service`,
     );
     expect(verdict.reasons[0]?.message).toContain(
-      "https://docs.o.ai/install/updating#linux-system-service-run-by-another-account",
+      "https://docs.aurotrone.ai/install/updating#linux-system-service-run-by-another-account",
     );
     expect(verdict.reasons[0]?.nextAction).toBeTruthy();
     expect(verdict.reasons[0]?.message).toContain(verdict.reasons[0]?.nextAction);
@@ -181,7 +181,7 @@ describe("candidate admission for a system unit run by another account", () => {
     });
     const verdict = await admit();
     expect(verdict.reasons[0]?.message).toContain(
-      `sudo systemctl stop company-gateway.service && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home, "prefix")} o@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed company-gateway.service || true) && sudo systemctl start company-gateway.service`,
+      `sudo systemctl stop company-gateway.service && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home, "prefix")} aurotrone@latest --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed company-gateway.service || true) && sudo systemctl start company-gateway.service`,
     );
     expect(verdict.verdict).toBe("refuse");
   });
@@ -190,30 +190,30 @@ describe("candidate admission for a system unit run by another account", () => {
     {
       name: "npm's conventional prefix",
       manager: "npm",
-      packagePath: "usr/local/lib/node_modules/o",
+      packagePath: "usr/local/lib/node_modules/aurotrone",
       globalPath: "usr/local/lib/node_modules",
       install: (base: string) =>
-        `sudo npm i -g --allow-scripts=aurotrone --prefix ${base}/usr/local o@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
+        `sudo npm i -g --allow-scripts=aurotrone --prefix ${base}/usr/local aurotrone@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
     },
     {
       name: "a custom npm prefix",
       manager: "npm",
-      packagePath: "custom prefix/lib/node_modules/o",
+      packagePath: "custom prefix/lib/node_modules/aurotrone",
       globalPath: "custom prefix/lib/node_modules",
       install: (base: string) =>
-        `sudo npm i -g --allow-scripts=aurotrone --prefix '${base}/custom prefix' o@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
+        `sudo npm i -g --allow-scripts=aurotrone --prefix '${base}/custom prefix' aurotrone@2026.11.12 --no-fund --no-audit --loglevel=error --min-release-age=0`,
     },
     {
       name: "pnpm's global project",
       manager: "pnpm",
-      packagePath: "pnpm/global/5/node_modules/o",
+      packagePath: "pnpm/global/5/node_modules/aurotrone",
       globalPath: "pnpm/global/5/node_modules",
       install: undefined,
     },
     {
       name: "Bun's global project",
       manager: "bun",
-      packagePath: "bun/install/global/node_modules/o",
+      packagePath: "bun/install/global/node_modules/aurotrone",
       globalPath: "bun/install/global/node_modules",
       install: undefined,
     },
@@ -227,7 +227,7 @@ describe("candidate admission for a system unit run by another account", () => {
     context.installation.canonicalRoot = fs.realpathSync(root);
     context.installation.packageManager = row.manager;
     context.installation.globalRoot = path.join(home, row.globalPath);
-    context.target.spec = "o@2026.11.12";
+    context.target.spec = "aurotrone@2026.11.12";
     fs.writeFileSync(contextPath, JSON.stringify(context));
     systemd.readCommand.mockRejectedValue(mismatch());
 
@@ -237,14 +237,14 @@ describe("candidate admission for a system unit run by another account", () => {
     const message = verdict.reasons[0]?.message;
     if (row.install) {
       expect(message).toContain(
-        `sudo systemctl stop o-gateway.service && ${row.install(home)} && (sudo systemctl reset-failed o-gateway.service || true) && sudo systemctl start o-gateway.service`,
+        `sudo systemctl stop aurotrone-gateway.service && ${row.install(home)} && (sudo systemctl reset-failed aurotrone-gateway.service || true) && sudo systemctl start aurotrone-gateway.service`,
       );
     } else {
-      expect(message).toContain("sudo systemctl stop o-gateway.service");
+      expect(message).toContain("sudo systemctl stop aurotrone-gateway.service");
       expect(message).toContain(
-        "https://docs.o.ai/install/updating#linux-system-service-run-by-another-account",
+        "https://docs.aurotrone.ai/install/updating#linux-system-service-run-by-another-account",
       );
-      expect(message).toContain("sudo systemctl start o-gateway.service");
+      expect(message).toContain("sudo systemctl start aurotrone-gateway.service");
       expect(message).not.toContain(`sudo ${row.manager}`);
       expect(message).not.toContain("sudo env");
     }
@@ -259,7 +259,7 @@ describe("candidate admission for a system unit run by another account", () => {
     const verdict = await admit();
 
     expect(verdict.reasons[0]?.message).toContain(
-      `sudo systemctl stop o-gateway.service && sudo npm i -g '--allow-scripts=${requestedArchive}' --prefix ${path.join(home, "prefix")} '${requestedArchive}' --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed o-gateway.service || true) && sudo systemctl start o-gateway.service`,
+      `sudo systemctl stop aurotrone-gateway.service && sudo npm i -g '--allow-scripts=${requestedArchive}' --prefix ${path.join(home, "prefix")} '${requestedArchive}' --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed aurotrone-gateway.service || true) && sudo systemctl start aurotrone-gateway.service`,
     );
   });
 
@@ -289,11 +289,11 @@ describe("candidate admission for a system unit run by another account", () => {
     const message = verdict.reasons[0]?.message;
 
     expect(process.exitCode).toBe(3);
-    expect(message).toContain("sudo systemctl stop o-gateway.service");
+    expect(message).toContain("sudo systemctl stop aurotrone-gateway.service");
     expect(message).toContain(
-      "https://docs.o.ai/install/updating#linux-system-service-run-by-another-account",
+      "https://docs.aurotrone.ai/install/updating#linux-system-service-run-by-another-account",
     );
-    expect(message).toContain("sudo systemctl start o-gateway.service");
+    expect(message).toContain("sudo systemctl start aurotrone-gateway.service");
     expect(message).not.toContain("sudo npm");
   });
 

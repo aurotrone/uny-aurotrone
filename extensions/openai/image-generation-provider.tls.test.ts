@@ -2,20 +2,20 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer, type Server } from "node:https";
 import { TLSSocket, getCACertificates, setDefaultCACertificates } from "node:tls";
-import "o/plugin-sdk/image-generation";
-import "o/plugin-sdk/media-generation-runtime";
-import "o/plugin-sdk/provider-http";
+import "aurotrone/plugin-sdk/image-generation";
+import "aurotrone/plugin-sdk/media-generation-runtime";
+import "aurotrone/plugin-sdk/provider-http";
 import {
   acquireTestPortBlock,
   PROXY_FIXTURE_CERTIFICATE as cert,
   PROXY_FIXTURE_KEY as key,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 import { openAIImageConfig } from "./image-generation-provider.test-support.js";
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "endpoint-key", mode: "api-key" }),
 }));
 

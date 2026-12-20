@@ -6,8 +6,8 @@ import {
   prepareSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import { assertConversationAuthority } from "./conversation-authority.js";
 import {
   assertConversationDeliveryInput,
@@ -26,7 +26,7 @@ import { readSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope-helpers.js";
 
 type ConversationDeliveryRow = Selectable<
-  OAgentKyselyDatabase["conversation_deliveries"]
+  AurotroneAgentKyselyDatabase["conversation_deliveries"]
 > & {
   channel: string;
 };
@@ -103,7 +103,7 @@ const operationQuery = createSqliteQueryCache((database: EngineConnection) => {
 });
 
 function selectOperation(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   operationId: string,
 ): ConversationDeliveryRecord | undefined {
   const row = operationQuery(database.db)(operationId).rows[0];
@@ -111,7 +111,7 @@ function selectOperation(
 }
 
 export function readConversationDeliveryInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   lookup: ConversationDeliveryLookup,
 ): ConversationDeliveryRecord | undefined {
   if (!("operationId" in lookup)) {
@@ -126,7 +126,7 @@ export function readConversationDeliveryInDatabase(
 }
 
 export function beginConversationDeliveryInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   params: ConversationDeliveryBegin,
 ): { created: boolean; record: ConversationDeliveryRecord } {
   if (params.authority) {
@@ -175,7 +175,7 @@ export function beginConversationDeliveryInDatabase(
 }
 
 export function transitionConversationDeliveryInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   params: ConversationDeliveryTransition,
 ): ConversationDeliveryRecord {
   if (params.session) {
@@ -228,7 +228,7 @@ export function transitionConversationDeliveryInDatabase(
 }
 
 function findConversationTurnDeliveryInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   params: { conversationRef: string; replyToId: string },
 ): ConversationDeliveryRecord | undefined {
   const db = getSessionKysely(database.db);

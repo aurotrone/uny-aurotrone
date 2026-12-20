@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
-import { isRecord, readStringValue } from "o/plugin-sdk/string-coerce-runtime";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { GatewayRequest } from "./gateway-request.js";
 import { RelayError, truncateText } from "./protocol.js";
 
@@ -74,7 +74,7 @@ function title(session: Session): string {
 
 function sessionRow(value: unknown): Session {
   if (!isRecord(value) || typeof value.key !== "string" || typeof value.agentId !== "string") {
-    throw new RelayError("unavailable", "Conversation details are unavailable. Retry in O.");
+    throw new RelayError("unavailable", "Conversation details are unavailable. Retry in Aurotrone.");
   }
   return {
     key: value.key,
@@ -95,13 +95,13 @@ function sessionRow(value: unknown): Session {
 async function listAgents(request: GatewayRequest) {
   const result = await request("agents.list", {});
   if (!isRecord(result) || !Array.isArray(result.agents)) {
-    throw new RelayError("unavailable", "Agent status is unavailable. Retry in O.");
+    throw new RelayError("unavailable", "Agent status is unavailable. Retry in Aurotrone.");
   }
   return {
     defaultId: readStringValue(result.defaultId),
     agents: result.agents.map((agent: unknown) => {
       if (!isRecord(agent) || typeof agent.id !== "string") {
-        throw new RelayError("unavailable", "Agent status is unavailable. Retry in O.");
+        throw new RelayError("unavailable", "Agent status is unavailable. Retry in Aurotrone.");
       }
       return { id: agent.id, name: truncateText(readStringValue(agent.name) ?? agent.id) };
     }),
@@ -112,7 +112,7 @@ function messageId(value: unknown): string | undefined {
   if (!isRecord(value)) {
     return undefined;
   }
-  const metadata = isRecord(value["__o"]) ? value["__o"] : undefined;
+  const metadata = isRecord(value["__aurotrone"]) ? value["__aurotrone"] : undefined;
   return typeof metadata?.id === "string"
     ? metadata.id
     : typeof value.id === "string"
@@ -124,7 +124,7 @@ function conversationMessage(value: unknown): HistoryMessage | undefined {
   if (!isRecord(value) || (value.role !== "user" && value.role !== "assistant")) {
     return undefined;
   }
-  const metadata = isRecord(value["__o"]) ? value["__o"] : undefined;
+  const metadata = isRecord(value["__aurotrone"]) ? value["__aurotrone"] : undefined;
   const text =
     typeof value.content === "string"
       ? value.content
@@ -203,7 +203,7 @@ export function createOperations({
         includeDerivedTitles: true,
       });
     } catch (error) {
-      const { isGatewayClientRequestError } = await import("o/plugin-sdk/gateway-runtime");
+      const { isGatewayClientRequestError } = await import("aurotrone/plugin-sdk/gateway-runtime");
       if (
         !isGatewayClientRequestError(error) ||
         !["FORBIDDEN", "INVALID_REQUEST"].includes(error.gatewayCode)
@@ -267,7 +267,7 @@ export function createOperations({
       if (!isRecord(result)) {
         throw new RelayError(
           "unavailable",
-          "Run status is unavailable. Open the conversation in O.",
+          "Run status is unavailable. Open the conversation in Aurotrone.",
         );
       }
       const terminalTimeout =
@@ -294,7 +294,7 @@ export function createOperations({
       if (result.status !== "ok") {
         throw new RelayError(
           "unavailable",
-          "Run status is unavailable. Open the conversation in O.",
+          "Run status is unavailable. Open the conversation in Aurotrone.",
         );
       }
       const terminal = isRecord(result.terminalReply) ? result.terminalReply : undefined;
@@ -351,7 +351,7 @@ export function createOperations({
         if (!isRecord(result) || !Array.isArray(result.sessions)) {
           throw new RelayError(
             "unavailable",
-            "Conversation listing is unavailable. Retry in O.",
+            "Conversation listing is unavailable. Retry in Aurotrone.",
           );
         }
         return {

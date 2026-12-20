@@ -6,8 +6,8 @@ import type {
   SkillsLibraryListResult,
   SkillsLibraryReadResult,
 } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
-import type { OConfig } from "../../config/types.o.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 
 export type SkillLibraryWorkerAuthority = {
   roleSubject?: import("../../gateway/operator-role-enforcement.js").OperatorRoleSubject;
@@ -15,7 +15,7 @@ export type SkillLibraryWorkerAuthority = {
   namespace?: "personal";
   scopes: readonly string[];
   ownerDevice?: boolean;
-  config: OConfig;
+  config: AurotroneConfig;
 };
 export type SkillLibraryReadQueries = {
   profile: { input: undefined; output: string };

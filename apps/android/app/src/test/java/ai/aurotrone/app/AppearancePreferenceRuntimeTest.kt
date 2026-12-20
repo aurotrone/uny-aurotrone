@@ -1,13 +1,13 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.ChatSessionPatch
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.node.ConnectionManager
-import ai.o.app.ui.nextSessionPin
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatSessionPatch
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.node.ConnectionManager
+import ai.aurotrone.app.ui.nextSessionPin
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
@@ -988,7 +988,7 @@ private class AppearanceGatewayFixture(
   private var connected = false
 
   init {
-    app.getSharedPreferences("o.node", Context.MODE_PRIVATE).edit().apply {
+    app.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE).edit().apply {
       clear()
       legacyThemeMode?.let { putString("appearance.themeMode", it.rawValue) }
       commit()

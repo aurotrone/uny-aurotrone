@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const { probeClaudeCliAuthStatus, discoverClaudeCliModels } = vi.hoisted(() => ({

@@ -38,7 +38,7 @@ export function createControlUiRemountAudit() {
           ? "composer"
           : element.matches(".chat-thread")
             ? "transcript"
-            : /^o-.*-page$/.test(element.localName) || element.matches(".settings-page")
+            : /^aurotrone-.*-page$/.test(element.localName) || element.matches(".settings-page")
               ? "page"
               : undefined;
     return kind ? { id: identity(element), kind, label: label(element) } : undefined;
@@ -303,7 +303,7 @@ export type ControlUiRemountAudit = ReturnType<
 
 declare global {
   interface Window {
-    oRemountAudit?: ReturnType<typeof createControlUiRemountAudit>;
-    oCreateRemountAudit?: typeof createControlUiRemountAudit;
+    aurotroneRemountAudit?: ReturnType<typeof createControlUiRemountAudit>;
+    aurotroneCreateRemountAudit?: typeof createControlUiRemountAudit;
   }
 }

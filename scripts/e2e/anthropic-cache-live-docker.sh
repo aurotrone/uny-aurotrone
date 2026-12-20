@@ -17,7 +17,7 @@ if [[ "${1:-}" != "--mock" && -z "${ANTHROPIC_API_KEY:-}" ]]; then
   exit 1
 fi
 
-IMAGE_NAME="$(docker_e2e_resolve_image o-anthropic-cache-live-e2e AUROTRONE_ANTHROPIC_CACHE_LIVE_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image aurotrone-anthropic-cache-live-e2e AUROTRONE_ANTHROPIC_CACHE_LIVE_IMAGE)"
 docker_e2e_build_or_reuse "$IMAGE_NAME" anthropic-cache-live
 
 

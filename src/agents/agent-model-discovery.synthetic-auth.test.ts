@@ -45,7 +45,7 @@ vi.mock("./model-auth-env-vars.js", async (importOriginal) => ({
 }));
 
 async function withAgentDir(run: (agentDir: string) => Promise<void>): Promise<void> {
-  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-agent-synthetic-auth-"));
+  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-synthetic-auth-"));
   try {
     await run(agentDir);
   } finally {

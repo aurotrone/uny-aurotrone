@@ -117,8 +117,8 @@ async function seedBaselinePluginState(packageRoot) {
   const sdkUrl = pathToFileURL(
     installedRequire.resolve(
       storeExport
-        ? "o/plugin-sdk/plugin-state-store-runtime"
-        : "o/plugin-sdk/runtime-doctor",
+        ? "aurotrone/plugin-sdk/plugin-state-store-runtime"
+        : "aurotrone/plugin-sdk/runtime-doctor",
     ),
   );
   const { createPluginStateSyncKeyedStore } = await import(sdkUrl.href);
@@ -145,7 +145,7 @@ async function seedBaselinePluginState(packageRoot) {
       );
     }
   }
-  const snapshot = readDatabase(path.join(stateDir, "state", "o.sqlite"), (db) => {
+  const snapshot = readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
     assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
     assert.equal(db.prepare("PRAGMA foreign_key_check").all().length, 0);
     const schema = sharedSchemaSnapshot(db);
@@ -176,7 +176,7 @@ function assertVolumePluginState(stateDir, stage) {
     snapshot.pluginRows.length,
     VOLUME_PLUGIN_NAMESPACES.length * VOLUME_PLUGIN_ENTRIES_PER_NAMESPACE,
   );
-  readDatabase(path.join(stateDir, "state", "o.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
     if (stage === "baseline") {
       assertJsonEqual(
         sharedSchemaSnapshot(db),
@@ -253,7 +253,7 @@ function assertUpgradeVolumePairing(stateDir, stage) {
   if (stage === "baseline") {
     return;
   }
-  readDatabase(path.join(stateDir, "state", "o.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
     const rows = db
       .prepare(
         "SELECT account_id, request_id, code, created_at, last_seen_at, meta_json FROM channel_pairing_requests WHERE channel_key = 'discord' ORDER BY account_id",

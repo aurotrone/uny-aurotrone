@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { mockSystemAccountHome } from "../../daemon/service.test-helpers.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import * as candidateState from "../../infra/update-candidate-state.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
-import type { ODatabaseSchemaPreflight } from "../../state/o-database-preflight.js";
+import type { AurotroneDatabaseSchemaPreflight } from "../../state/aurotrone-database-preflight.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -40,7 +40,7 @@ async function execute(params = executionParams("package")) {
   return executeMutableUpdate(await bindExecutionGuards(params));
 }
 
-function schemaRefusal(supportedVersion: number): ODatabaseSchemaPreflight {
+function schemaRefusal(supportedVersion: number): AurotroneDatabaseSchemaPreflight {
   return {
     incompatible: [
       {
@@ -74,7 +74,7 @@ function serviceState(
 async function runParams(root: string, kind: "package" | "git", state = root) {
   const control = path.join(root, "leases");
   await fs.mkdir(control);
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   const env = { AUROTRONE_STATE_DIR: state };
   const params = { ...executionParams(kind), root };
   const run: NonNullable<UpdateCommandOptions["run"]> = {
@@ -213,7 +213,7 @@ describe("mutable update execution", () => {
     ));
 
   it("retains registry schema admission when staged metadata is missing", async () => {
-    await withTestDir({ prefix: "o-staged-schema-retention-" }, async (stage) => {
+    await withTestDir({ prefix: "aurotrone-staged-schema-retention-" }, async (stage) => {
       await writeFixtureJson(path.join(stage, "package.json"), {
         name: "aurotrone",
         version: "2026.9.2",
@@ -226,7 +226,7 @@ describe("mutable update execution", () => {
       const execution = await execute({
         ...executionParams("package"),
         tag: "2026.9.2",
-        packageInstallSpec: "o@2026.9.2",
+        packageInstallSpec: "aurotrone@2026.9.2",
         packageTargetVersion: "2026.9.2",
       });
 
@@ -251,7 +251,7 @@ describe("mutable update execution", () => {
     async ({ migrating, owner, retained, owned }) => {
       await withTestDir({ prefix: "migration-owner-" }, async (state) => {
         vi.stubEnv("AUROTRONE_STATE_DIR", state);
-        const external = path.join(state, "..", "archive-data", "o-agent.sqlite");
+        const external = path.join(state, "..", "archive-data", "aurotrone-agent.sqlite");
         const read = vi
           .spyOn(candidateState, "readUpdateStateSchemaVersions")
           .mockImplementation(async ({ onInventory }) => {
@@ -260,7 +260,7 @@ describe("mutable update execution", () => {
             );
             return [
               {
-                path: path.join(state, "state", "o.sqlite"),
+                path: path.join(state, "state", "aurotrone.sqlite"),
                 userVersion: 15,
                 ...(retained ? { retainedAgentPaths: [external] } : {}),
               },
@@ -323,7 +323,7 @@ describe("mutable update execution", () => {
         await fs.symlink(state, alias);
         const nodeStateDir = { same: state, alias, other: path.join(state, "other") };
         mocks.nodeServiceCommand.mockResolvedValue({
-          programArguments: ["node", "o.mjs", "node", "run"],
+          programArguments: ["node", "aurotrone.mjs", "node", "run"],
           environment: {
             AUROTRONE_SERVICE_KIND: "node",
             ...(nodeState === "default" ? {} : { AUROTRONE_STATE_DIR: nodeStateDir[nodeState] }),

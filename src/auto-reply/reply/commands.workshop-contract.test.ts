@@ -2,19 +2,19 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { closeSkillsWatchers } from "../../skills/runtime/refresh.js";
 import { activateWorkshopPluginForTest } from "../../skills/test-support/workshop-plugin.test-support.js";
 import { historicalWorkshopChangesSchema } from "../../skills/test-support/workshop-schema.test-support.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import "../../test-utils/prepare-compiled-subprocesses.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel.js";
@@ -31,12 +31,12 @@ const ORIGINAL =
 const UPDATED = ORIGINAL.replace("staging checks", "staging checks and smoke tests");
 const CREATED = "---\nname: release\ndescription: Release builds\n---\n\nPublish the build.\n";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let registry: PluginRegistry;
 let resetPlugins: (() => void) | undefined;
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "home" });
+  state = await createAurotroneTestState({ layout: "home" });
   ({ registry, reset: resetPlugins } = await activateWorkshopPluginForTest());
 });
 
@@ -48,7 +48,7 @@ afterEach(async () => {
 });
 
 function paramsFor(body: string): CommandDispatchParams {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     commands: { text: true },
     agents: {
       defaults: { workspace: state.workspaceDir },
@@ -156,7 +156,7 @@ async function withRawDatabase<T>(read: (db: DatabaseSync) => T): Promise<T> {
   await closeSkillsWatchers(true);
   await cleanupSessionStateForTest({ stateDir: state.stateDir, rootPath: state.root });
   await closeStateDatabaseForTest();
-  const db = new DatabaseSync(resolveOStateSqlitePath());
+  const db = new DatabaseSync(resolveAurotroneStateSqlitePath());
   try {
     db.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
     return read(db);
@@ -172,7 +172,7 @@ async function seedReview() {
     `agents/main/agent/workshop-skills/.archive/deploy/${SAVED_VERSION}/SKILL.md`,
     ORIGINAL,
   );
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   await withRawDatabase((db) => {
     db.exec(historicalWorkshopChangesSchema);
     const insert = db.prepare(

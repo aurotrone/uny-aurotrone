@@ -18,7 +18,7 @@ import { resolveConfigPath } from "../config/paths.js";
 import { REDACTED_SENTINEL, restoreRedactedValues } from "../config/redact-snapshot.js";
 import type { ConfigSchemaResponse } from "../config/schema.js";
 import { findSkillWorkshopPolicyWriteRefusal } from "../config/skill-workshop-plugin-migration.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { visitConfigValueTree } from "../config/value-tree.js";
 import { diffConfigPaths } from "../gateway/config-diff.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
@@ -119,7 +119,7 @@ export async function runConfigOperations(params: {
   beforePersistentApply?: () => void;
   databaseOnly?: true;
   commit?: (
-    change: { previous: OConfig; next: OConfig },
+    change: { previous: AurotroneConfig; next: AurotroneConfig },
     replaceObjectPaths: PathSegment[][],
   ) => Promise<{ hint?: string; warnings: readonly string[] }>;
 }) {

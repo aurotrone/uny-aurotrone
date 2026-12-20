@@ -10,7 +10,7 @@ vi.mock("./llama-server-install.js", async (importOriginal) => ({
   ensureLlamaServerInstalled: install,
 }));
 
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { buildLlamaCppModel } from "./defaults.js";
 import { selectLlamaServerAsset } from "./llama-server-assets.js";
 import {

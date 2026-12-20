@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import type { CodexAppServerClient } from "./client.js";
 import { readCodexEffectiveConfig } from "./config-layer-policy.js";
 import { isJsonObject, type JsonObject } from "./protocol.js";

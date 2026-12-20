@@ -349,7 +349,7 @@ describe("matrix message actions", () => {
     const result = await readThread(client);
     expect(result.messages.map((event) => event.eventId)).toEqual(["$thread-root"]);
     expect(result.nextBatch).toEqual(
-      expect.stringContaining("o.matrix.thread-relations-start:"),
+      expect.stringContaining("aurotrone.matrix.thread-relations-start:"),
     );
     const next = await readThread(client, result.nextBatch ?? undefined);
     expect(next.messages.map((event) => event.eventId)).toEqual(["$thread-reply"]);

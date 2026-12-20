@@ -1,11 +1,11 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { readPositiveIntegerParam, readStringParam } from "o/plugin-sdk/param-readers";
-import type { SearchConfigRecord } from "o/plugin-sdk/provider-web-search";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { readPositiveIntegerParam, readStringParam } from "aurotrone/plugin-sdk/param-readers";
+import type { SearchConfigRecord } from "aurotrone/plugin-sdk/provider-web-search";
 import {
   createWebSearchProviderContractFields,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search-contract";
+} from "aurotrone/plugin-sdk/provider-web-search-contract";
 
 const loadDuckDuckGoClientModule = createLazyRuntimeModule(() => import("./ddg-client.js"));
 
@@ -35,7 +35,7 @@ export function createDuckDuckGoWebSearchProvider(): WebSearchProviderPlugin {
     envVars: [],
     placeholder: "(no key needed)",
     signupUrl: "https://duckduckgo.com/",
-    docsUrl: "https://docs.o.ai/tools/web",
+    docsUrl: "https://docs.aurotrone.ai/tools/web",
     autoDetectOrder: 100,
     credentialPath: "",
     ...createWebSearchProviderContractFields({

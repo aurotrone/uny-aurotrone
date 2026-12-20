@@ -1,10 +1,10 @@
 import AppKit
 import CoreGraphics
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.testWaitLimit)
 @MainActor
@@ -224,7 +224,7 @@ struct QuickChatCatalogPresentationTests {
                 #expect(!menu.items.contains { $0.title == "Session default" })
                 #expect(model.displayedModelSelectionID == nil)
             }
-            model.selectModel(OChatViewModel.defaultModelSelectionID)
+            model.selectModel(AurotroneChatViewModel.defaultModelSelectionID)
             #expect(!model.isUpdatingModel, "An old reset action cannot bypass a null permitted default")
             try await TestWait.observed("settled model controls") {
                 !model.isUpdatingModel && !model.isLoadingModelControls

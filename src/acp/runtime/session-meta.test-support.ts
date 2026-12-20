@@ -1,5 +1,5 @@
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 
 export async function withAcpSessionTestDir<T>(
@@ -10,8 +10,8 @@ export async function withAcpSessionTestDir<T>(
     try {
       return await run(dir);
     } finally {
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 }

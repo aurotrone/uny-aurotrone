@@ -1,5 +1,5 @@
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { Check } from "typebox/schema";
 import { beforeAll, expect, it } from "vitest";
 import openrouterPlugin from "./index.js";

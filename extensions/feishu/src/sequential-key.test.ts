@@ -1,4 +1,4 @@
-import { isControlCommandMessage } from "o/plugin-sdk/command-detection";
+import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
 import { describe, expect, it } from "vitest";
 import type { FeishuMessageEvent } from "./bot.js";
 import { createFeishuTestEvent } from "./bot.test-support.js";

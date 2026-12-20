@@ -288,20 +288,20 @@ mod tests {
             ),
             (
                 "aurotrone://dashboard",
-                "o-aot",
+                "aurotrone-aot",
                 DeepLinkRoute::FocusOnly,
             ),
             (
-                "o-aot://dashboard",
-                "o-aot",
+                "aurotrone-aot://dashboard",
+                "aurotrone-aot",
                 DeepLinkRoute::Dashboard,
             ),
         ] {
             assert_eq!(route(&Url::parse(input).unwrap(), scheme), expected);
         }
-        let url = Url::parse("o-aot://plugins/install?name=tool").unwrap();
+        let url = Url::parse("aurotrone-aot://plugins/install?name=tool").unwrap();
         assert!(matches!(
-            route(&url, "o-aot"),
+            route(&url, "aurotrone-aot"),
             DeepLinkRoute::Review(_)
         ));
         assert_eq!(route(&url, "aurotrone"), DeepLinkRoute::FocusOnly);

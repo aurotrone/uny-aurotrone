@@ -432,7 +432,7 @@ async function materialize(source, baseline, resolutions, manifestPath) {
   );
   const readInputs = mergeInputReader(plans, supplied);
   const retained = [];
-  const directory = fs.mkdtempSync(join(tmpdir(), "o-pr-baseline-"));
+  const directory = fs.mkdtempSync(join(tmpdir(), "aurotrone-pr-baseline-"));
   const env = { ...process.env, GIT_INDEX_FILE: join(directory, "index") };
   const indexGit = (args, options = {}) => git(args, { env, ...options });
   const indexUpdates = [];

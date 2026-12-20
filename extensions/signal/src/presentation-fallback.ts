@@ -1,11 +1,11 @@
-import { getExecApprovalReplyMetadata } from "o/plugin-sdk/approval-reply-runtime";
+import { getExecApprovalReplyMetadata } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import {
   isMessagePresentationInteractiveBlock,
   normalizeMessagePresentation,
   renderMessagePresentationFallbackText,
   type MessagePresentation,
-} from "o/plugin-sdk/interactive-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 
 export function materializeSignalPresentationFallback(
   payload: ReplyPayload,

@@ -1,6 +1,6 @@
 import Network
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 /// What the chat's status strip says about the connection. Nothing while connected: the strip never
@@ -118,18 +118,18 @@ enum ChatConnectionStatus: Equatable {
         waitBeforeShowing: Duration,
         isFirstConnect: Bool = false,
         recovery: GatewayProblemRecovery?,
-        retry: @escaping @MainActor @Sendable () async -> Void) -> OChatStatus
+        retry: @escaping @MainActor @Sendable () async -> Void) -> AurotroneChatStatus
     {
         func status(
             _ priority: Int,
             _ text: String,
             compactText: String? = nil,
-            tone: OChatStatus.Tone,
+            tone: AurotroneChatStatus.Tone,
             systemImage: String? = nil,
-            action: OChatStatus.Action? = nil,
-            delay: Duration = .zero) -> OChatStatus
+            action: AurotroneChatStatus.Action? = nil,
+            delay: Duration = .zero) -> AurotroneChatStatus
         {
-            OChatStatus(
+            AurotroneChatStatus(
                 id: Self.stripID,
                 priority: priority,
                 text: text,
@@ -140,38 +140,38 @@ enum ChatConnectionStatus: Equatable {
                 scope: .app,
                 appearDelay: delay)
         }
-        let tryAgain = OChatStatus.Action(title: String(localized: "Try again"), perform: retry)
+        let tryAgain = AurotroneChatStatus.Action(title: String(localized: "Try again"), perform: retry)
         switch self {
         case .unreachable:
             // An approval answer failed while the app is still reconnecting: nothing to press, the card stays.
             return status(
-                OChatStatusPriority.unreachable,
+                AurotroneChatStatusPriority.unreachable,
                 String(localized: "Can’t reach Aurotrone"),
                 tone: .info)
         case .notConnected:
             // The app stopped trying; this is where the retry belongs.
             return status(
-                OChatStatusPriority.notConnected,
+                AurotroneChatStatusPriority.notConnected,
                 String(localized: "Not connected to Aurotrone"),
                 tone: .error,
                 action: tryAgain,
                 delay: waitBeforeShowing)
         case .reconnecting:
             return status(
-                OChatStatusPriority.reconnecting,
+                AurotroneChatStatusPriority.reconnecting,
                 isFirstConnect ? String(localized: "Connecting…") : String(localized: "Reconnecting…"),
                 tone: .progress,
                 delay: waitBeforeShowing)
         case let .signIn(problem):
             return status(
-                OChatStatusPriority.unreachable,
+                AurotroneChatStatusPriority.unreachable,
                 String(localized: "Sign-in needed"),
                 tone: .error,
                 systemImage: Self.symbol(for: problem),
                 action: recovery?.action(for: problem, retry: tryAgain))
         case let .pairing(problem):
             return status(
-                OChatStatusPriority.unreachable,
+                AurotroneChatStatusPriority.unreachable,
                 UIDevice.current.userInterfaceIdiom == .pad
                     ? String(localized: "Approve this iPad")
                     : String(localized: "Approve this iPhone"),
@@ -180,7 +180,7 @@ enum ChatConnectionStatus: Equatable {
                 action: recovery?.action(for: problem, retry: tryAgain))
         case let .certificate(problem):
             return status(
-                OChatStatusPriority.unreachable,
+                AurotroneChatStatusPriority.unreachable,
                 problem.kind == .tlsPinMismatch
                     ? String(localized: "Certificate changed")
                     : String(localized: "Certificate not trusted"),
@@ -189,7 +189,7 @@ enum ChatConnectionStatus: Equatable {
                 action: recovery?.action(for: problem, retry: tryAgain))
         case let .problem(problem):
             return status(
-                OChatStatusPriority.unreachable,
+                AurotroneChatStatusPriority.unreachable,
                 problem.localizedTitle,
                 compactText: String(localized: "Connection problem"),
                 tone: .error,
@@ -217,10 +217,10 @@ struct GatewayProblemRecovery {
     @MainActor
     func action(
         for problem: GatewayConnectionProblem,
-        retry: OChatStatus.Action) -> OChatStatus.Action?
+        retry: AurotroneChatStatus.Action) -> AurotroneChatStatus.Action?
     {
         if problem.needsPairingApproval {
-            return OChatStatus.Action(title: String(localized: "Show steps")) { self.showDetails() }
+            return AurotroneChatStatus.Action(title: String(localized: "Show steps")) { self.showDetails() }
         }
         let title: String
         switch GatewayProblemPrimaryAction.route(for: problem) {
@@ -229,12 +229,12 @@ struct GatewayProblemRecovery {
         case .trustCertificate: title = String(localized: "Trust")
         case .openSettings: title = String(localized: "Settings")
         }
-        return OChatStatus.Action(title: title) { self.perform(problem) }
+        return AurotroneChatStatus.Action(title: title) { self.perform(problem) }
     }
 
     @MainActor
-    var details: OChatStatus.Action {
-        OChatStatus.Action(title: String(localized: "Details")) { self.showDetails() }
+    var details: AurotroneChatStatus.Action {
+        AurotroneChatStatus.Action(title: String(localized: "Details")) { self.showDetails() }
     }
 }
 
@@ -248,7 +248,7 @@ struct ChatConnectionStrip: ViewModifier {
     @Environment(GatewayConnectionController.self) private var gatewayController
     @Environment(\.gatewayProblemRecovery) private var recovery
     @Environment(\.scenePhase) private var scenePhase
-    let strip: OChatStatusStrip
+    let strip: AurotroneChatStatusStrip
     let input: ChatConnectionStatus.Input
     /// Until the chat has connected once, the app is still making its first connection.
     @State private var hasConnected = false

@@ -1,4 +1,4 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
 import android.graphics.Bitmap
 import android.graphics.Matrix

@@ -1,7 +1,7 @@
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveBrewExecutable } from "../infra/brew.js";
 import { isContainerEnvironment } from "../infra/container-environment.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -56,7 +56,7 @@ const SKIP_REASON_LABELS = {
 } satisfies Record<SkillInstallSkipReason, string>;
 
 export async function setupSkills(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspaceDir: string,
   runtime: RuntimeEnv,
   prompter: WizardPrompter,
@@ -64,7 +64,7 @@ export async function setupSkills(
     nodeManager?: NodeManagerChoice;
     beforePersistentEffect?: () => Promise<void>;
   } = {},
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const report = buildWorkspaceSkillStatus(workspaceDir, { config: cfg });
   const eligible = report.skills.filter((s) => s.eligible);
   const unsupportedOs = report.skills.filter(
@@ -90,7 +90,7 @@ export async function setupSkills(
       skill.install.length > 0 &&
       skill.missing.bins.length > 0 &&
       skill.bundled &&
-      skill.source === "o-bundled",
+      skill.source === "aurotrone-bundled",
   );
   const readinessByKind = new Map<string, SkillInstallReadiness>();
   const resolveKindReadinessOnce = async (kind: string) => {
@@ -121,7 +121,7 @@ export async function setupSkills(
     }
   }
   const candidateInstallable = installable;
-  let next: OConfig = cfg;
+  let next: AurotroneConfig = cfg;
   if (candidateInstallable.length === 0 && missing.length === 0) {
     await prompter.note(
       [

@@ -1,7 +1,7 @@
 import { Command } from "commander";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { describe, expect, it, vi } from "vitest";
-import type { OPluginApi } from "./api.js";
+import type { AurotronePluginApi } from "./api.js";
 import * as wikiConfig from "./src/config.js";
 
 const mocks = vi.hoisted(() => ({ registerWikiCli: vi.fn() }));
@@ -13,7 +13,7 @@ import plugin from "./cli-metadata.js";
 
 describe("memory-wiki cli metadata entry", () => {
   it("uses the registrar context config instead of reloading global config", async () => {
-    const registerCli = vi.fn<OPluginApi["registerCli"]>();
+    const registerCli = vi.fn<AurotronePluginApi["registerCli"]>();
     const api = createTestPluginApi({
       id: "memory-wiki",
       name: "Memory Wiki",
@@ -34,7 +34,7 @@ describe("memory-wiki cli metadata entry", () => {
       program,
       parentPath: [],
       config: appConfig,
-      workspaceDir: "/tmp/o",
+      workspaceDir: "/tmp/aurotrone",
       logger: api.logger,
     });
 

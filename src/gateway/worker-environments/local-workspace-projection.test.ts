@@ -20,9 +20,9 @@ import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import * as fsSafe from "../../infra/fs-safe.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { decodeLocalWorkspaceTree } from "./local-workspace-cas.js";
 import { readLocalWorkspaceTree } from "./local-workspace-cas.kernel.js";
@@ -248,14 +248,14 @@ it("delivers a private workspace notice through the actor selected at preparatio
     await import("../../config/sessions/session-actor-storage-binding.js");
   const { memoryStorage } =
     await import("../../config/sessions/session-actor-memory-publication.test-support.js");
-  const { resolveIncognitoOAgentSqlitePath } =
-    await import("../../state/o-agent-db.paths.js");
+  const { resolveIncognitoAurotroneAgentSqlitePath } =
+    await import("../../state/aurotrone-agent-db.paths.js");
   const { agentId, sessionId, worktree } = owner;
   const sessionKey = `agent:main:dashboard:incognito-${sessionId}`;
   owner.sessionKey = sessionKey;
   worktree.ownerId = sessionKey;
   await archiveFixture();
-  const location = { agentId, path: resolveIncognitoOAgentSqlitePath({ agentId }) };
+  const location = { agentId, path: resolveIncognitoAurotroneAgentSqlitePath({ agentId }) };
   const memory = createMemorySessionActorOwner(location);
   const actor = await memory.acquire(
     { database: memory.identity, sessionKey },
@@ -416,13 +416,13 @@ it("installs additive owner state without changing the database version", async 
     { extractSqliteTableSchema },
     { assertSqliteSchemaContains },
   ] = await Promise.all([
-    import("../../state/o-state-db-schema-helpers.js"),
-    import("../../state/o-state-schema.js"),
-    import("../../state/o-state-db-contract.js"),
+    import("../../state/aurotrone-state-db-schema-helpers.js"),
+    import("../../state/aurotrone-state-schema.js"),
+    import("../../state/aurotrone-state-db-contract.js"),
     import("../../infra/sqlite-schema-sql.js"),
     import("../../infra/sqlite-schema-contract.test-support.js"),
   ]);
-  const db = openOStateDatabase().db;
+  const db = openAurotroneStateDatabase().db;
   const version = db
     .prepare("SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'")
     .get();
@@ -440,7 +440,7 @@ it("installs additive owner state without changing the database version", async 
       allowedMissingTables: FIRST_USE_STATE_TABLES,
     }),
   ).not.toThrow();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect((await readProjection())?.session_id).toBe(owner.sessionId);
 });
 
@@ -496,7 +496,7 @@ it("never admits nested host secrets after guest de-ignore", async () => {
   await fs.writeFile(path.join(projection, ignore), "");
   await synchronize();
   await fs.writeFile(path.join(canonical, prefix + ".env.later"), "new synthetic provisioning");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await prepare();
   for (const name of [".env.local", ".env.later"]) {
     await expectMissing(projection, prefix + name);
@@ -518,7 +518,7 @@ it("keeps de-ignored host bytes outside guest and publication admission after ar
   expect(removed.snapshotRef).toBeTruthy();
   const tree = removed.snapshotRef!;
   await service.restore({ id: owner.worktree.id });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await expectText(canonical, ".env.local", "host-only-secret");
   await expectText(canonical, "source.txt", "retained guest edit\n");
   expect(await prepare()).toBe(projection);
@@ -648,7 +648,7 @@ registerLocalWorkspaceReconciliationTests(() => ({ owner, root, repo, canonical 
 it("replaces rejected v31 storage when a full rescan matches the unchanged accepted root", async () => {
   const projection = await prepare();
   const accepted = (await readProjection())!;
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const records = decodeLocalWorkspaceTree(readLocalWorkspaceTree(db, accepted.tree_root_digest!));
   for (const record of records.values()) {
     db.prepare(
@@ -915,7 +915,7 @@ it("reports successful native eviction and restores accepted workspace contents"
   expect(removed?.removedAt).toBeTypeOf("number");
   expect(removed?.snapshotRef).toBeTruthy();
   await expectMissing(canonical);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await service.restore({ id: owner.worktree.id });
   await prepare();
   await expectText(canonical, "source.txt", authored);
@@ -1018,7 +1018,7 @@ it.each([
       owner.worktree.id,
     ))!;
     expect(legacyState).toEqual([{ path: ".env.allowed", mode: expect.any(Number), chunks: 1 }]);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     if (
       mode === "retention" ||
       mode === "legacy retention" ||
@@ -1136,7 +1136,7 @@ it.each([
         lastActiveAt: Date.now(),
         provisionedPaths: legacyState.map((entry) => entry.path),
       });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     } else {
       let injected = false;
       const acknowledgement = observeAcknowledgedUpdate((row) => {

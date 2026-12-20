@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 import WebKit
 @testable import Aurotrone
@@ -129,7 +129,7 @@ struct DashboardWindowSmokeTests {
         let server = try await DashboardHTTPFixture.start()
         defer { server.stop() }
         let url = server.url("/control/#token=device-token")
-        let windowAutosaveName = "ODashboardWindow-Test-\(UUID().uuidString)"
+        let windowAutosaveName = "AurotroneDashboardWindow-Test-\(UUID().uuidString)"
         defer { NSWindow.removeFrame(usingName: windowAutosaveName) }
         let controller = DashboardWindowController(
             url: url,
@@ -161,7 +161,7 @@ struct DashboardWindowSmokeTests {
         let window = try #require(controller.window)
         let greenButton = try #require(window.standardWindowButton(.zoomButton))
         let readInset = """
-        parseFloat(document.documentElement.style.getPropertyValue('--o-native-controls-inset')) || 0
+        parseFloat(document.documentElement.style.getPropertyValue('--aurotrone-native-controls-inset')) || 0
         """
         try await TestWait.state("native titlebar clearance") {
             try await (controller.webView.evaluateJavaScript(readInset) as? Double ?? 0) > 0
@@ -334,7 +334,7 @@ struct DashboardWindowSmokeTests {
             dashboardURL: dashboard,
             isMainFrame: true))
         #expect(try !ControlUIDocumentHost.shouldAllowNavigation(
-            to: #require(URL(string: "https://docs.o.ai/")),
+            to: #require(URL(string: "https://docs.aurotrone.ai/")),
             dashboardURL: dashboard,
             isMainFrame: true))
         #expect(!ControlUIDocumentHost.shouldAllowNavigation(
@@ -617,10 +617,10 @@ struct DashboardWindowSmokeTests {
     @Test func `dashboard parses only bounded native link requests`() throws {
         let request = DashboardWindowController.linkRequest(from: [
             "type": "open-link",
-            "url": "https://docs.o.ai/platforms/macos",
+            "url": "https://docs.aurotrone.ai/platforms/macos",
             "target": "inline",
         ])
-        #expect(try request == #require(URL(string: "https://docs.o.ai/platforms/macos")))
+        #expect(try request == #require(URL(string: "https://docs.aurotrone.ai/platforms/macos")))
 
         #expect(DashboardWindowController.linkRequest(from: [
             "type": "open-link",
@@ -629,12 +629,12 @@ struct DashboardWindowSmokeTests {
         ]) == nil)
         #expect(DashboardWindowController.linkRequest(from: [
             "type": "open-link",
-            "url": "https://docs.o.ai/",
+            "url": "https://docs.aurotrone.ai/",
             "target": "unknown",
         ]) == nil)
         #expect(DashboardWindowController.linkRequest(from: [
             "type": "other",
-            "url": "https://docs.o.ai/",
+            "url": "https://docs.aurotrone.ai/",
             "target": "external",
         ]) == nil)
         #expect(try DashboardWindowController.linkRequest(from: [
@@ -697,7 +697,7 @@ struct DashboardWindowSmokeTests {
 
 extension DashboardWindowSmokeTests {
     @Test func `external pointer fallback rejects synthetic link activation`() throws {
-        let webURL = try #require(URL(string: "https://docs.o.ai/"))
+        let webURL = try #require(URL(string: "https://docs.aurotrone.ai/"))
         let mailURL = try #require(URL(string: "mailto:hello@example.com"))
         #expect(ControlUIDocumentHost.shouldOpenExternalDashboardNavigation(
             webURL,
@@ -770,14 +770,14 @@ extension DashboardWindowSmokeTests {
         """) as? [String]
         #expect(padding == ["40px", "40px"])
         #expect(try await controller.webView.evaluateJavaScript(
-            "document.documentElement.classList.contains('o-native-web-chrome')") as? Bool == true)
+            "document.documentElement.classList.contains('aurotrone-native-web-chrome')") as? Bool == true)
     }
 
     @Test func `dashboard refresh scopes document-start titlebar chrome to its new endpoint and mount`() async throws {
         let html = """
         <html><head><script>
         window.initialTitlebar = getComputedStyle(document.documentElement)
-          .getPropertyValue('--o-native-titlebar-height').trim();
+          .getPropertyValue('--aurotrone-native-titlebar-height').trim();
         </script></head></html>
         """
         let server = try await DashboardHTTPFixture.start(

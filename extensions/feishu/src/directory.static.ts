@@ -4,7 +4,7 @@ import {
   listDirectoryUserEntriesFromAllowFrom,
   listDirectoryUserEntriesFromAllowFromAndMapKeys,
   type DirectoryConfigParams,
-} from "o/plugin-sdk/directory-runtime";
+} from "aurotrone/plugin-sdk/directory-runtime";
 import { resolveFeishuAccount } from "./accounts.js";
 import { isFeishuGroupReadAllowed } from "./read-policy.js";
 import { normalizeFeishuTarget } from "./targets.js";

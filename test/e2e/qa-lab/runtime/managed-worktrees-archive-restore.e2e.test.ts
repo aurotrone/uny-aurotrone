@@ -31,8 +31,8 @@ it(
   "distinguishes restoring an archived worktree from selecting another clone",
   { timeout: 90_000 },
   async () => {
-    const home = await fs.realpath(tempDirs.make("o-archive-restore-"));
-    await fs.mkdir(path.join(home, ".o"), { mode: 0o700 });
+    const home = await fs.realpath(tempDirs.make("aurotrone-archive-restore-"));
+    await fs.mkdir(path.join(home, ".aurotrone"), { mode: 0o700 });
     const { repo: upstream, baseCommit } = await initializeRepository(home, async (repo) => {
       await fs.writeFile(path.join(repo, ".gitignore"), "input.local\n");
       await fs.writeFile(path.join(repo, ".worktreeinclude"), "input.local\n");

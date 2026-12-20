@@ -150,7 +150,7 @@ Order in these tables is not selection order.
 
 ### Audio
 
-<!-- o-plugin-inventory:audio-start -->
+<!-- aurotrone-plugin-inventory:audio-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -170,11 +170,11 @@ Run `aurotrone infer audio providers` to see providers on this host.
 | `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in Aurotrone                                            | `openai/whisper-large-v3-turbo` |
 | `xai`        | [xai](/plugins/reference/xai)               | Included in Aurotrone                                            | Not declared                    |
 
-<!-- o-plugin-inventory:audio-end -->
+<!-- aurotrone-plugin-inventory:audio-end -->
 
 ### Image
 
-<!-- o-plugin-inventory:image-understanding-start -->
+<!-- aurotrone-plugin-inventory:image-understanding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -196,13 +196,13 @@ These repository plugins serve image understanding, and availability on your hos
 | `qwen`           | [qwen](/plugins/reference/qwen)               | [Install separately](/plugins/reference/qwen#distribution)      | `qwen3.6-plus`           |
 | `zai`            | [zai](/plugins/reference/zai)                 | [Install separately](/plugins/reference/zai#distribution)       | `glm-4.6v`               |
 
-<!-- o-plugin-inventory:image-understanding-end -->
+<!-- aurotrone-plugin-inventory:image-understanding-end -->
 
 `aurotrone infer image providers` lists image-generation providers, not image-understanding providers.
 
 ### Video
 
-<!-- o-plugin-inventory:video-understanding-start -->
+<!-- aurotrone-plugin-inventory:video-understanding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -215,11 +215,11 @@ Run `aurotrone infer video providers` to see providers on this host.
 | `moonshot`  | [moonshot](/plugins/reference/moonshot) | [Install separately](/plugins/reference/moonshot#distribution) | `kimi-k2.6`              |
 | `qwen`      | [qwen](/plugins/reference/qwen)         | [Install separately](/plugins/reference/qwen#distribution)     | `qwen3.6-plus`           |
 
-<!-- o-plugin-inventory:video-understanding-end -->
+<!-- aurotrone-plugin-inventory:video-understanding-end -->
 
 ### Media types not declared
 
-<!-- o-plugin-inventory:unspecified-understanding-start -->
+<!-- aurotrone-plugin-inventory:unspecified-understanding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -230,7 +230,7 @@ These repository plugins serve media understanding without manifest-declared med
 | `llama-cpp`  | [llama-cpp](/plugins/llama-cpp)             | Included in Aurotrone |
 | `senseaudio` | [senseaudio](/plugins/reference/senseaudio) | Included in Aurotrone |
 
-<!-- o-plugin-inventory:unspecified-understanding-end -->
+<!-- aurotrone-plugin-inventory:unspecified-understanding-end -->
 
 ## Model selection guidance
 

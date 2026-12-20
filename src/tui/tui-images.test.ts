@@ -23,7 +23,7 @@ const image = { type: "image", data: png, mimeType: "image/png" };
 const makeMessage = (role: string, content: unknown, metadata = {}) => ({
   role,
   content,
-  __o: metadata,
+  __aurotrone: metadata,
 });
 const assistantImage = makeMessage("assistant", [image]);
 const cleanups: Array<() => void> = [];
@@ -333,7 +333,7 @@ describe("TUI attachment failure presentation", () => {
         [
           {
             ...assistant(streamed ? [caption, ...content] : content),
-            __o: { id: "assistant-1", seq: 1, runId: event.runId },
+            __aurotrone: { id: "assistant-1", seq: 1, runId: event.runId },
           },
         ],
       ]) {

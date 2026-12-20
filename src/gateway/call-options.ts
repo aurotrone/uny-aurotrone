@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayCallDeviceAuthOptions } from "./call-device-auth.js";
 import type { GatewayClientOptions, GatewayClientRequestOptions } from "./client.js";
 import type { OperatorScope } from "./method-scopes.js";
@@ -17,7 +17,7 @@ export type CallGatewayBaseOptions = Pick<GatewayClientOptions, "caps" | "onEven
     password?: string;
     tlsFingerprint?: string;
     preauthHandshakeTimeoutMs?: number;
-    config?: OConfig;
+    config?: AurotroneConfig;
     method: string;
     params?: unknown;
     expectFinal?: boolean;

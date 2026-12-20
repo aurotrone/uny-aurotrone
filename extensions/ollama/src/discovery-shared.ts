@@ -1,16 +1,16 @@
 import { isIPv4 } from "node:net";
-import type { ProviderCatalogResult } from "o/plugin-sdk/plugin-entry";
-import { runLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogResult } from "aurotrone/plugin-sdk/plugin-entry";
+import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ModelProviderConfig,
   ProviderPlugin,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   coerceSecretRef,
   normalizeResolvedSecretInputString,
-} from "o/plugin-sdk/secret-input";
-import { isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isHostedOllamaCloud,
   OLLAMA_DEFAULT_API_KEY,

@@ -6,7 +6,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGardenKeeperDesign } from "./avatar-design.test-support.js";
 import { GatewayClient, type GatewayClientOptions } from "./client.js";
 import { pairOperatorDeviceFixture } from "./paired-device.test-support.js";
@@ -52,7 +52,7 @@ it(
   "generates through authenticated RPC and provider I/O, rejecting read-only and revoked callers",
   { timeout: 120_000 },
   async ({ signal }) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "avatar-generation-e2e",
       env: {
         AUROTRONE_GATEWAY_TOKEN: undefined,

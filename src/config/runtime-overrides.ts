@@ -3,7 +3,7 @@ import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { isPlainObject } from "../utils.js";
 import { attachAgentListProjection } from "./agent-list-projection.js";
 import { parseConfigPath, setConfigValueAtPath, unsetConfigValueAtPath } from "./config-paths.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 type OverrideTree = Record<string, unknown>;
 
@@ -45,8 +45,8 @@ function mergeOverrides(base: unknown, override: unknown): unknown {
   return next;
 }
 
-function applyOverrideTree(cfg: OConfig, overrideTree: OverrideTree): OConfig {
-  const next = mergeOverrides(cfg, overrideTree) as OConfig;
+function applyOverrideTree(cfg: AurotroneConfig, overrideTree: OverrideTree): AurotroneConfig {
+  const next = mergeOverrides(cfg, overrideTree) as AurotroneConfig;
   if (next.agents === cfg.agents) {
     return next;
   }
@@ -78,14 +78,14 @@ export function unsetConfigOverride(pathRaw: string): Result<boolean, string> {
   return ok(unsetConfigValueAtPath(overrides, parsed.path));
 }
 
-export function applyConfigOverrides(cfg: OConfig): OConfig {
+export function applyConfigOverrides(cfg: AurotroneConfig): AurotroneConfig {
   if (Object.keys(overrides).length === 0) {
     return cfg;
   }
   return applyOverrideTree(cfg, overrides);
 }
 
-export function captureConfigOverrideApplier(): (cfg: OConfig) => OConfig {
+export function captureConfigOverrideApplier(): (cfg: AurotroneConfig) => AurotroneConfig {
   const capturedOverrides = structuredClone(overrides);
   if (Object.keys(capturedOverrides).length === 0) {
     return (cfg) => cfg;

@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import android.Manifest
 import android.app.Notification
@@ -153,7 +153,7 @@ class ConversationNotificationsTest {
   @Test
   fun privateTrampolineRejectsAlteredTargetIdentity() {
     val intent = conversationNotificationLaunchIntent(context, target)
-    val forged = Intent(intent).putExtra("ai.o.app.extra.CONVERSATION_RUN_ID", "forged-run")
+    val forged = Intent(intent).putExtra("ai.aurotrone.app.extra.CONVERSATION_RUN_ID", "forged-run")
 
     assertEquals(target, parseConversationNotificationTrampolineIntent(intent))
     assertNull(parseConversationNotificationTrampolineIntent(forged))
@@ -311,7 +311,7 @@ class ConversationNotificationsTest {
     val delivered =
       Intent(originalIntent).apply {
         fillIn(
-          Intent().setData(newerIntent.data).putExtra("ai.o.app.extra.CONVERSATION_PUBLICATION_GENERATION", newerReply.generation),
+          Intent().setData(newerIntent.data).putExtra("ai.aurotrone.app.extra.CONVERSATION_PUBLICATION_GENERATION", newerReply.generation),
           pendingReply.flags,
         )
       }

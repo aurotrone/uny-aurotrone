@@ -5,9 +5,9 @@ import { afterEach, expect, it as baseIt, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { MsgContext } from "../auto-reply/templating.js";
 import { toInboundMediaFacts } from "../channels/inbound-event/media.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import * as fsSafe from "../infra/fs-safe.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import * as logger from "../logger.js";
 import { saveMediaBuffer } from "../media/store.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
@@ -31,11 +31,11 @@ vi.mock("../media/fetch.js", async () => {
   };
 });
 
-vi.mock("../infra/tmp-o-dir.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../infra/tmp-o-dir.js")>();
+vi.mock("../infra/tmp-aurotrone-dir.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../infra/tmp-aurotrone-dir.js")>();
   return {
     ...actual,
-    resolvePreferredOTmpDir: vi.fn(actual.resolvePreferredOTmpDir),
+    resolvePreferredAurotroneTmpDir: vi.fn(actual.resolvePreferredAurotroneTmpDir),
   };
 });
 
@@ -54,7 +54,7 @@ const it = baseIt.extend<{
   realFetch: void;
 }>({
   base: async ({ task: _task }, use) => {
-    await withTestDir({ prefix: "o-media-cache-" }, use);
+    await withTestDir({ prefix: "aurotrone-media-cache-" }, use);
   },
   stateDir: async ({ base }, use) => {
     await withEnvAsync({ AUROTRONE_STATE_DIR: base, PATH: "" }, () => use(base));
@@ -82,7 +82,7 @@ function localCache(file: string, root: string, url?: string) {
   });
 }
 function mockRemote(base: string, fileName = "photo.png") {
-  vi.mocked(resolvePreferredOTmpDir).mockReturnValue(base);
+  vi.mocked(resolvePreferredAurotroneTmpDir).mockReturnValue(base);
   readRemoteMediaBufferMock.mockResolvedValue({ buffer: PNG_1X1, fileName });
 }
 async function mediaFile(base: string, name: string, content: Buffer | string = PNG_1X1) {
@@ -130,7 +130,7 @@ const storeRequest = { ...request, maxBytes: 4096 };
 function storedCache(saved: { id: string; path: string }, sourcePath: string) {
   return localCache(sourcePath, path.dirname(saved.path), `media://inbound/${saved.id}`);
 }
-const urlDisabledFileCfg: OConfig = {
+const urlDisabledFileCfg: AurotroneConfig = {
   plugins: { enabled: false },
   tools: {
     media: { audio: { enabled: false }, image: { enabled: false }, video: { enabled: false } },
@@ -266,7 +266,7 @@ it.for([
   });
   if (method === "getPath") {
     const result = await cache.getPath(request);
-    expect(path.dirname(result)).toBe(resolvePreferredOTmpDir());
+    expect(path.dirname(result)).toBe(resolvePreferredAurotroneTmpDir());
     expect(path.extname(result)).toBe(".jpg");
     await expect(fs.readFile(result, "utf8")).resolves.toBe("fallback-buffer");
   } else {
@@ -285,7 +285,7 @@ it.for([
 it.for(["getBuffer", "getPath"] as const)(
   "cancels a pending remote %s without poisoning later reads",
   async (method, { base, realFetch: _realFetch }) => {
-    vi.mocked(resolvePreferredOTmpDir).mockReturnValue(base);
+    vi.mocked(resolvePreferredAurotroneTmpDir).mockReturnValue(base);
     const admitted = createDeferred();
     const finish = createDeferred<Response>();
     const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
@@ -352,7 +352,7 @@ it.for([true, false])(
   "resolves cwd/state collisions with cwd allowed: %s",
   async (allowedCwd, { base }) => {
     const stateDir = path.join(base, "state");
-    await withTestDir({ prefix: "o-media-cwd-", parentDir: process.cwd() }, async (cwd) => {
+    await withTestDir({ prefix: "aurotrone-media-cwd-", parentDir: process.cwd() }, async (cwd) => {
       const cwdFile = await mediaFile(cwd, "media/inbound/photo.jpg", "cwd-media");
       const relativePath = path.relative(process.cwd(), cwdFile);
       const stateFile = await mediaFile(stateDir, relativePath, "state-media");
@@ -466,7 +466,7 @@ afterEach(async () => {
     await cache.cleanup();
   }
   vi.restoreAllMocks();
-  vi.mocked(resolvePreferredOTmpDir).mockReset();
+  vi.mocked(resolvePreferredAurotroneTmpDir).mockReset();
   readRemoteMediaBufferMock.mockReset();
 });
 
@@ -547,7 +547,7 @@ test.for([
 );
 
 it("keeps local access lazy and borrowed bytes alive across cleanup", async ({ base }) => {
-  vi.mocked(resolvePreferredOTmpDir).mockReturnValue(base);
+  vi.mocked(resolvePreferredAurotroneTmpDir).mockReturnValue(base);
   const localPath = await mediaFile(base, "photo.png");
   readRemoteMediaBufferMock.mockResolvedValue({
     buffer: PNG_1X1,
@@ -571,7 +571,7 @@ it("keeps local access lazy and borrowed bytes alive across cleanup", async ({ b
   }
   await cache.cleanup();
   expect(await fs.readdir(base)).toEqual(["photo.png"]);
-  expect(resolvePreferredOTmpDir).not.toHaveBeenCalled();
+  expect(resolvePreferredAurotroneTmpDir).not.toHaveBeenCalled();
   expect(await cache.getBuffer(request)).toBe(borrowed);
   cache.releaseBuffer(0);
   expect(await cache.getBuffer(request)).not.toBe(borrowed);
@@ -615,13 +615,13 @@ it.skipIf(process.platform === "win32")(
     await fs.writeFile(preferredDir, "unavailable preferred directory");
     await fs.mkdir(fallbackParent);
     await fs.chmod(fallbackParent, 0o770);
-    const actual = await vi.importActual<typeof import("../infra/tmp-o-dir.js")>(
-      "../infra/tmp-o-dir.js",
+    const actual = await vi.importActual<typeof import("../infra/tmp-aurotrone-dir.js")>(
+      "../infra/tmp-aurotrone-dir.js",
     );
-    vi.mocked(resolvePreferredOTmpDir).mockImplementation(() =>
-      actual.resolvePreferredOTmpDir({ preferredDir, tmpdir: () => fallbackParent }),
+    vi.mocked(resolvePreferredAurotroneTmpDir).mockImplementation(() =>
+      actual.resolvePreferredAurotroneTmpDir({ preferredDir, tmpdir: () => fallbackParent }),
     );
-    const selectedRoot = resolvePreferredOTmpDir();
+    const selectedRoot = resolvePreferredAurotroneTmpDir();
     await fs.writeFile(path.join(selectedRoot, "unrelated.txt"), "keep");
     readRemoteMediaBufferMock.mockResolvedValue({ buffer: PNG_1X1, fileName: "photo.png" });
     const cache = createCache([remoteAttachment], { includeDefaultLocalPathRoots: false });

@@ -1,7 +1,7 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { action, createMemo, createOptimistic, createSignal, Errored, Loading } from "solid-js";
 import { isGatewayRequestError } from "./api/gateway.ts";
 import { t } from "./i18n/index.ts";
@@ -102,7 +102,7 @@ export function deleteWorkboardBoard(
               {completed()}
             </Errored>
           </Loading>
-          <o-modal-actions class="exec-approval-actions">
+          <aurotrone-modal-actions class="exec-approval-actions">
             <button
               class="btn danger"
               type="button"
@@ -114,7 +114,7 @@ export function deleteWorkboardBoard(
             <button class="btn" type="button" autofocus disabled={saving()} onClick={finish}>
               {t("common.cancel")}
             </button>
-          </o-modal-actions>
+          </aurotrone-modal-actions>
         </div>
       );
     }, content);

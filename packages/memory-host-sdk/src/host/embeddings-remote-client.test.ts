@@ -1,4 +1,4 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { createServer } from "node:http";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchWithSsrFGuard } from "../../../../src/infra/net/fetch-guard.js";
@@ -277,7 +277,7 @@ describe("resolveRemoteEmbeddingBearerClient", () => {
       "X-Provider-Tenant": "provider-a",
       originator: "aurotrone",
       version: "2026.3.22",
-      "User-Agent": "o/2026.3.22",
+      "User-Agent": "aurotrone/2026.3.22",
     });
   });
 

@@ -1,9 +1,9 @@
 import { realpathSync } from "node:fs";
 import path from "node:path";
-import * as agentHarnessRuntime from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { formatSqliteSessionFileMarker } from "o/plugin-sdk/sqlite-runtime-testing";
+import * as agentHarnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { formatSqliteSessionFileMarker } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
 import {

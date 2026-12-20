@@ -1,5 +1,5 @@
-import { createChannelApprovalAuth } from "o/plugin-sdk/approval-auth-runtime";
-import type { ChannelApprovalCapability } from "o/plugin-sdk/channel-contract";
+import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
+import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { resolveWhatsAppInboundPolicy, resolveWhatsAppIngressAccess } from "./inbound-policy.js";
 import { isWhatsAppGroupJid, normalizeWhatsAppTarget } from "./normalize-target.js";

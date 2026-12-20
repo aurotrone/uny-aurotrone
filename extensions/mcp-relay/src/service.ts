@@ -1,9 +1,9 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import type { GatewayControlUiIngressFactoryV2 } from "o/plugin-sdk/gateway-ingress";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { WebSocket, type RawData } from "o/plugin-sdk/websocket-runtime";
+import type { GatewayControlUiIngressFactoryV2 } from "aurotrone/plugin-sdk/gateway-ingress";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { WebSocket, type RawData } from "aurotrone/plugin-sdk/websocket-runtime";
 import { ownsGrant, relayPrincipalForDisplay, type RelayCaller } from "./caller.js";
 import type { GatewayRequest } from "./gateway-request.js";
 import {

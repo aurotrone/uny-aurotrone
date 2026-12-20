@@ -59,7 +59,7 @@ describe("scripts/pr prepare mode preflight", () => {
   itPosix(
     "rejects invalid gate modes before prepare observations, locks, or evidence retirement",
     () => {
-      const root = tempDirs.make("o-pr-gate-preflight-");
+      const root = tempDirs.make("aurotrone-pr-gate-preflight-");
       const components = copyPrWrapperSources(root);
       linkPrWrapperDependencies(root);
       const bin = join(root, "bin");
@@ -115,7 +115,7 @@ describe("scripts/pr prepare mode preflight", () => {
         expect(existsSync(ghCalls)).toBe(false);
         expect(readFileSync(evidence, "utf8")).toBe("previous exact-head proof\n");
         expect(readdirSync(evidenceRoot)).toEqual(originalArtifacts);
-        expect(git("for-each-ref", "--format=%(refname)", "refs/o/pr-operation-locks")).toBe(
+        expect(git("for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks")).toBe(
           "",
         );
       };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveSessionStoreCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import {
   resolveAgentWorkspaceDir,
@@ -11,7 +11,7 @@ import { resolveLegacyInheritedAuthAgentId } from "./legacy-inherited-auth-dir.j
 
 describe("legacy inherited auth ownership", () => {
   it("uses the raw legacy marker owner for direct config inputs", () => {
-    const cfg: OConfigWithLegacyRoster = {
+    const cfg: AurotroneConfigWithLegacyRoster = {
       agents: { entries: { main: {}, ops: { default: true } } },
     };
 
@@ -40,7 +40,7 @@ describe("legacy inherited auth ownership", () => {
   );
 
   it("keeps unpinned legacy data locators independent of explicit runtime selection", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { workspace: "/srv/shared", systemAgent: { agentId: "research" } },

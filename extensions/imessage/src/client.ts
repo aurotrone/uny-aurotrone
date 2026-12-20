@@ -1,17 +1,17 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   captureChannelReadAuthority,
   captureEffectAuthority,
-} from "o/plugin-sdk/fetch-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { recoverIMessageBridge } from "./bridge-recovery.js";
 import { expandIMessageUserPath } from "./cli-path.js";
 import { DEFAULT_IMESSAGE_PROBE_TIMEOUT_MS } from "./constants.js";

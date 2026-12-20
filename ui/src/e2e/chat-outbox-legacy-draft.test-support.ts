@@ -11,7 +11,7 @@ type LegacyDraft = {
 
 export async function seedLegacyComposerDraft(page: Page, draft: LegacyDraft): Promise<number> {
   return page.evaluate(async ({ attachment, revision, ...fields }) => {
-    const request = indexedDB.open("o-control-ui", 1);
+    const request = indexedDB.open("aurotrone-control-ui", 1);
     request.onupgradeneeded = () => {
       request.result
         .createObjectStore("composerDrafts", { keyPath: "key" })

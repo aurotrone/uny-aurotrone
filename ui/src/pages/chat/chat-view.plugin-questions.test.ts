@@ -166,7 +166,7 @@ it.each([
         {
           role: "assistant",
           content: "Which audience?",
-          oAsyncDelivery: {
+          aurotroneAsyncDelivery: {
             itemId: "audience",
             questions: [{ title: "Which audience?", options: ["Engineers", "Everyone"] }],
           },
@@ -177,7 +177,7 @@ it.each([
     selectReplacement();
     await questionPanelIn(provider);
     await waitForSolid(() => {
-      expect(count("o-chat-question-panel")).toBe(1);
+      expect(count("aurotrone-chat-question-panel")).toBe(1);
       expect(count('textarea[aria-label="Custom draft"]')).toBe(mode === "nondelegating" ? 1 : 0);
       expect(count(".agent-chat__composer-combobox textarea")).toBe(
         mode === "nondelegating" ? 0 : 1,
@@ -203,7 +203,7 @@ it.each([
       } else {
         expect(submit).not.toHaveBeenCalled();
       }
-      expect(provider.querySelector("o-chat-question-panel")).toBeNull();
+      expect(provider.querySelector("aurotrone-chat-question-panel")).toBeNull();
       expect(count(".agent-chat__composer-combobox textarea")).toBe(
         mode === "nondelegating" ? 0 : 1,
       );

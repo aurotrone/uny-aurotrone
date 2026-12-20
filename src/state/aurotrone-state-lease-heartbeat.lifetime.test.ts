@@ -6,13 +6,13 @@ import {
   type LeaseHeartbeatRequest,
   type LeaseHeartbeatParentMessage,
   type LeaseHeartbeatWorkerData,
-} from "./o-state-lease-heartbeat-shared.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
 import {
-  startOStateLeaseHeartbeat,
-  startOStateLeaseTimer,
+  startAurotroneStateLeaseHeartbeat,
+  startAurotroneStateLeaseTimer,
   type LeaseHeartbeatCleanup,
-} from "./o-state-lease-heartbeat.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+} from "./aurotrone-state-lease-heartbeat.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 type ControlledWorker = EventEmitter & {
   data: LeaseHeartbeatWorkerData;
@@ -56,9 +56,9 @@ vi.mock("../infra/runtime-worker-url.js", () => ({
   resolveRuntimeWorkerThreadExecArgv: () => [],
 }));
 
-vi.mock("./o-state-worker-error.js", () => ({
-  hydrateOStateWorkerError: (error: unknown) => error,
-  retainOStateWorkerErrorPayload() {},
+vi.mock("./aurotrone-state-worker-error.js", () => ({
+  hydrateAurotroneStateWorkerError: (error: unknown) => error,
+  retainAurotroneStateWorkerErrorPayload() {},
 }));
 
 vi.mock("node:worker_threads", async (importOriginal) => {
@@ -121,7 +121,7 @@ beforeEach(() => {
 
 const startupRenewals: ReturnType<typeof createDeferredCore<number>>[] = [];
 
-let activeHeartbeat: ReturnType<typeof startOStateLeaseHeartbeat> | undefined;
+let activeHeartbeat: ReturnType<typeof startAurotroneStateLeaseHeartbeat> | undefined;
 
 afterEach(async () => {
   for (const renewal of startupRenewals.splice(0)) {
@@ -145,7 +145,7 @@ function startupRenewal() {
 
 function options() {
   const databasePath = "/synthetic/state.sqlite";
-  const startupContext: OStateWorkerContext = {
+  const startupContext: AurotroneStateWorkerContext = {
     admission: {
       coordinationKey: "file:12:34",
       databasePath,
@@ -172,8 +172,8 @@ function options() {
   };
 }
 
-function start(params: Parameters<typeof startOStateLeaseHeartbeat>[0]) {
-  return (activeHeartbeat = startOStateLeaseHeartbeat(params));
+function start(params: Parameters<typeof startAurotroneStateLeaseHeartbeat>[0]) {
+  return (activeHeartbeat = startAurotroneStateLeaseHeartbeat(params));
 }
 
 async function readyHeartbeat(
@@ -226,7 +226,7 @@ describe("state lease heartbeat lifetime", () => {
     });
     const onLost = vi.fn();
     const onRenewError = vi.fn();
-    const timer = startOStateLeaseTimer({
+    const timer = startAurotroneStateLeaseTimer({
       identity: { scope: "core:test", key: "workspace" },
       observation,
       leaseMs: 1_000,
@@ -342,7 +342,7 @@ describe("state lease heartbeat lifetime", () => {
     controls.constructorError = startupError;
     let cleanup: LeaseHeartbeatCleanup | undefined;
     expect(() =>
-      startOStateLeaseHeartbeat({
+      startAurotroneStateLeaseHeartbeat({
         ...options(),
         retainCleanup(value) {
           cleanup = value;

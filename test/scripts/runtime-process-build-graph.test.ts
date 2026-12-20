@@ -134,11 +134,11 @@ describe("standalone runtime process build graph", () => {
   });
 
   const lazyWorkers = [
-    ...["state/o-state-lease-heartbeat.worker", "cron/store/read-only.worker"].map(
+    ...["state/aurotrone-state-lease-heartbeat.worker", "cron/store/read-only.worker"].map(
       (name) => ({
         name,
         optional: [
-          "src/state/o-state-db-engine.ts",
+          "src/state/aurotrone-state-db-engine.ts",
           "src/state/postgres-schema.generated/runtime.ts",
         ],
       }),

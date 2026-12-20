@@ -1,7 +1,7 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AppearanceTextScale
-import ai.o.app.AppearanceThemeMode
+import ai.aurotrone.app.AppearanceTextScale
+import ai.aurotrone.app.AppearanceThemeMode
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +24,7 @@ internal val LocalResolvedAppearanceIsDark = staticCompositionLocalOf { false }
  * App theme wrapper that resolves the requested appearance for system surfaces and child themes.
  */
 @Composable
-fun OTheme(
+fun AurotroneTheme(
   themeMode: AppearanceThemeMode = AppearanceThemeMode.Dark,
   textScale: AppearanceTextScale = AppearanceTextScale.Standard,
   content: @Composable () -> Unit,
@@ -40,7 +40,7 @@ fun OTheme(
       if (textScale == AppearanceTextScale.Standard) systemDensity else Density(systemDensity.density, systemDensity.fontScale * textScale.factor)
     }
 
-  OSystemBarAppearance(lightAppearance = !isDark)
+  AurotroneSystemBarAppearance(lightAppearance = !isDark)
 
   CompositionLocalProvider(
     LocalResolvedAppearanceIsDark provides isDark,
@@ -51,7 +51,7 @@ fun OTheme(
 }
 
 @Composable
-internal fun OSystemBarAppearance(lightAppearance: Boolean) {
+internal fun AurotroneSystemBarAppearance(lightAppearance: Boolean) {
   val view = LocalView.current
   if (!view.isInEditMode) {
     SideEffect {

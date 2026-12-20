@@ -4,12 +4,12 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { readAgentDatabaseDeletionSnapshot } from "../../state/agent-deletion-journal.read.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
-import { createCurrentOAgentDatabaseFixtures } from "../../state/o-agent-db.test-support.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { createCurrentAurotroneAgentDatabaseFixtures } from "../../state/aurotrone-agent-db.test-support.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   closeSessionTranscriptReconcileWorkerPool,
   getSessionTranscriptReconcileWorkerPoolSnapshot,
@@ -19,7 +19,7 @@ import { acquireReconcileGatewayOwner } from "./session-transcript-reconcile.fix
 import { observeReconcileHostSqlite } from "./session-transcript-reconcile.sql-observer.test-support.js";
 import type { SessionTranscriptReconcileWorkerMessage } from "./session-transcript-reconcile.worker.js";
 
-function runDiskTask(context: OStateWorkerContext, pathname: string) {
+function runDiskTask(context: AurotroneStateWorkerContext, pathname: string) {
   return runSessionTranscriptReconcileOperation(
     async (operation) => {
       const task = await operation.startTask({
@@ -54,7 +54,7 @@ function runDiskTask(context: OStateWorkerContext, pathname: string) {
   );
 }
 
-function observe(context: OStateWorkerContext, agentPath: string) {
+function observe(context: AurotroneStateWorkerContext, agentPath: string) {
   return observeReconcileHostSqlite({
     data: [context.admission.databasePath, agentPath],
   });
@@ -63,15 +63,15 @@ function observe(context: OStateWorkerContext, agentPath: string) {
 it.each([false, true])(
   "initializes runtime without inventing deletion history for a custom agent, serving Gateway owner=%s",
   async (owned) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "external-service", label: "reconcile-first-creation" },
       async (state) => {
         const agentPath = state.path("agent", "agent.sqlite");
-        createCurrentOAgentDatabaseFixtures(state.path("template.sqlite"), [
+        createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
           { agentId: "main", path: agentPath },
         ]);
         const originalBytes = fs.readFileSync(agentPath);
-        const context = captureOStateWorkerContext();
+        const context = captureAurotroneStateWorkerContext();
         expect(context.admission.identity.key).toMatch(/^path:/u);
         expect(fs.existsSync(context.admission.databasePath)).toBe(false);
         const parent = acquireReconcileGatewayOwner(context, state, owned);
@@ -104,20 +104,20 @@ it.each([false, true])(
 );
 
 it("refuses an agent replacement during canonical first creation", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "external-service", label: "reconcile-creation-replacement" },
     async (state) => {
       const agentPath = state.path("agent", "agent.sqlite");
       const retainedPath = state.path("retained-agent.sqlite");
-      createCurrentOAgentDatabaseFixtures(state.path("template.sqlite"), [
+      createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
         { agentId: "main", path: agentPath },
       ]);
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const original = readDatabasePathIdentitySync(agentPath);
-      const prepare = stateWorker.runOStateWorkerOperation;
+      const prepare = stateWorker.runAurotroneStateWorkerOperation;
       let replaced = false;
       const creation = vi
-        .spyOn(stateWorker, "runOStateWorkerOperation")
+        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
         .mockImplementation(async (...args) => {
           const result = await prepare(...args);
           fs.renameSync(agentPath, retainedPath);
@@ -149,19 +149,19 @@ it("refuses an agent replacement during canonical first creation", async () => {
 });
 
 it("joins revocation before first creation without dispatching a planner or cleanup task", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "external-service", label: "reconcile-creation-revocation" },
     async (state) => {
       const agentPath = state.path("agent", "agent.sqlite");
-      createCurrentOAgentDatabaseFixtures(state.path("template.sqlite"), [
+      createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
         { agentId: "main", path: agentPath },
       ]);
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const entered = createDeferred();
       const resume = createDeferred();
-      const prepare = stateWorker.runOStateWorkerOperation;
+      const prepare = stateWorker.runAurotroneStateWorkerOperation;
       const creation = vi
-        .spyOn(stateWorker, "runOStateWorkerOperation")
+        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
         .mockImplementation(async (...args) => {
           entered.resolve();
           await resume.promise;
@@ -172,7 +172,7 @@ it("joins revocation before first creation without dispatching a planner or clea
       void task.catch(() => {});
       try {
         await entered.promise;
-        const closing = closeOAgentDatabaseByPathAsync(agentPath);
+        const closing = closeAurotroneAgentDatabaseByPathAsync(agentPath);
         resume.resolve();
         await expect(task).rejects.toThrow("reconciliation was revoked");
         await closing;

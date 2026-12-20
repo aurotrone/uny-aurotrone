@@ -12,7 +12,7 @@ The entry helper for plugins that only add agent tools. Part of the
 
 ## `defineToolPlugin`
 
-**Import:** `o/plugin-sdk/tool-plugin`
+**Import:** `aurotrone/plugin-sdk/tool-plugin`
 
 For plugins that only add agent tools. Keeps the source small, infers config
 and tool-parameter types from TypeBox schemas, wraps plain return values in
@@ -21,7 +21,7 @@ the Aurotrone tool-result format, and exposes static metadata that
 `configSchema`).
 
 ```typescript
-import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 import { Type } from "typebox";
 
 export default defineToolPlugin({
@@ -60,18 +60,18 @@ export default defineToolPlugin({
 - `outputSchema` optionally describes that original `details` value for Code
   Mode and Tool Search. Catalog calls reject an invalid schema before execution
   and validate the final value before returning it.
-- For custom tool results, `o/plugin-sdk/tool-results` exports
+- For custom tool results, `aurotrone/plugin-sdk/tool-results` exports
   `textResult` and `jsonResult`. `jsonResult` sends the payload to the model
   as compact JSON text and keeps it unchanged as `details`.
 - Tool names are static, so `aurotrone plugins build` derives
   `contracts.tools` from the declared tools without hand-duplicated names.
 - Runtime loading stays strict: installed plugins still need
-  `o.plugin.json` and `package.json` `o.extensions`. Aurotrone
+  `aurotrone.plugin.json` and `package.json` `aurotrone.extensions`. Aurotrone
   never executes plugin code to infer missing manifest data.
 
 ## Dictionary schemas and preparation validation
 
-The same `o/plugin-sdk/tool-plugin` entry point exports:
+The same `aurotrone/plugin-sdk/tool-plugin` entry point exports:
 
 - `openRecord(description)`: an explicitly open dictionary schema that preserves
   arbitrary JSON keys through native OpenAI compatibility normalization.
@@ -84,7 +84,7 @@ for provider differences, diagnostic surfaces, and examples.
 ## Input-dependent output schemas
 
 The existing `outputSchema` field supports action-specific Code Mode results
-through the versioned `x-o-input-discriminator` JSON Schema annotation.
+through the versioned `x-aurotrone-input-discriminator` JSON Schema annotation.
 Construct the union and mapping from the same local variants using standard
 TypeBox APIs:
 
@@ -96,7 +96,7 @@ const variants = Object.entries({
 const outputSchema = Type.Union(
   variants.map(([, schema]) => schema),
   {
-    "x-o-input-discriminator": {
+    "x-aurotrone-input-discriminator": {
       version: 1,
       inputProperty: "action",
       mapping: Object.fromEntries(variants.map(([value], index) => [value, index])),

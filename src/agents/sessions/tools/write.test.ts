@@ -26,7 +26,7 @@ describe("write tool", () => {
   });
 
   async function createTempPath(name = "demo.txt", original?: string | Buffer) {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-write-tool-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-write-tool-"));
     tool = createWriteTool(tmpDir);
     const filePath = path.join(tmpDir, name);
     if (original !== undefined) {

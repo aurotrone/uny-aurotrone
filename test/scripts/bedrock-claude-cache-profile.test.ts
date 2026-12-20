@@ -1,16 +1,16 @@
-import { withEnvAsync } from "o/plugin-sdk/test-env";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyExtraParamsToAgent,
   resolvePreparedExtraParams,
 } from "../../src/agents/embedded-agent-runner/extra-params.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
-import { prepareOModelProfiles } from "../../src/agents/model-profile.js";
+import { prepareAurotroneModelProfiles } from "../../src/agents/model-profile.js";
 import type { PreparedCandidateModelProfile } from "../../src/agents/model-profile.types.js";
 import { buildAgentRuntimePlan } from "../../src/agents/runtime-plan/build.js";
 import type { StreamFn } from "../../src/agents/runtime/index.js";
 import { makeProviderModelFixture } from "../../src/agents/test-helpers/provider-model-fixture.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { Model, StreamOptions } from "../../src/llm/types.js";
 import { createAssistantMessageEventStream } from "../../src/llm/utils/event-stream.js";
 import { attachModelProviderRuntimePluginHandle } from "../../src/plugins/provider-hook-runtime.js";
@@ -19,7 +19,7 @@ import { registerSingleProviderPlugin } from "../../src/test-utils/plugin-regist
 import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-provider-builders.js";
 
 const provider = "amazon-bedrock";
-const profileId = "o/amazon-bedrock-claude-cache";
+const profileId = "aurotrone/amazon-bedrock-claude-cache";
 const classId = "aurotrone:amazon-bedrock-claude-cache";
 const sonnet = "anthropic.claude-sonnet-5";
 const dottedOpus = [
@@ -38,7 +38,7 @@ function bedrockTarget(
   modelId: string,
   wireModelId: string,
   canonicalModelId: string | undefined,
-  config: OConfig,
+  config: AurotroneConfig,
 ) {
   const handle = { provider, modelId, plugin, config, prepared: true } as const;
   const model = attachModelProviderRuntimePluginHandle(
@@ -66,7 +66,7 @@ function prepare({
   modelId?: string;
   wireModelId?: string;
   canonicalModelId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   override?: Record<string, unknown>;
   previous?: PreparedCandidateModelProfile;
   runtime?: string;
@@ -136,12 +136,12 @@ describe("Bedrock Claude chat cache profile", () => {
         },
       });
       expect(resolved?.ancestry.map((entry) => entry.profileId)).toEqual([
-        "o/base",
+        "aurotrone/base",
         profileId,
       ]);
       expect(cachePreference).toEqual({
         retention: "short",
-        origin: { profileId, kind: "profile", packIdentity: "o/built-in", inherited: false },
+        origin: { profileId, kind: "profile", packIdentity: "aurotrone/built-in", inherited: false },
       });
       expect(plan.transport.extraParams).not.toHaveProperty("cacheRetention");
       expect(plan.transport.extraParams).not.toHaveProperty("cacheRetentionDefault");
@@ -171,7 +171,7 @@ describe("Bedrock Claude chat cache profile", () => {
   });
 
   it("forwards an alternate prepared long preference without making it explicit", async () => {
-    const resolve = prepareOModelProfiles(
+    const resolve = prepareAurotroneModelProfiles(
       {
         schemaVersion: 2,
         profiles: [
@@ -235,7 +235,7 @@ describe("Bedrock Claude chat cache profile", () => {
         { AUROTRONE_CACHE_RETENTION: undefined, AWS_BEDROCK_SKIP_AUTH: "1" },
         async () => {
           const alternateId = "fixture/alternate-cache";
-          const resolve = prepareOModelProfiles(
+          const resolve = prepareAurotroneModelProfiles(
             {
               schemaVersion: 2,
               profiles: [
@@ -362,7 +362,7 @@ describe("Bedrock Claude chat cache profile", () => {
     { modelId: `arn:aws:bedrock:us-east-1::foundation-model/${sonnet}` },
   ])("leaves $modelId outside the cache class", async (route) => {
     const { plan, cachePreference, capture } = prepare(route);
-    expect(plan.modelProfile?.resolved.profileId).toBe("o/base");
+    expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/base");
     expect(cachePreference).toBeUndefined();
     expect(await capture()).not.toHaveProperty("cacheRetentionDefault");
   });
@@ -388,7 +388,7 @@ describe("Bedrock Claude chat cache profile", () => {
     },
   ])("rejects explicit and automatic cache selection for %j", (route) => {
     const { plan, cachePreference } = prepare(route);
-    expect(plan.modelProfile?.resolved.profileId).toBe("o/base");
+    expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/base");
     expect(cachePreference).toBeUndefined();
     const config = { agents: { defaults: { modelProfile: profileId } } };
     expect(() => prepare({ ...route, config })).toThrow("Explicit profile does not apply");
@@ -399,7 +399,7 @@ describe("Bedrock Claude chat cache profile", () => {
       modelId: `${sonnet}-v1:0/gpt-5.4`,
       canonicalModelId: "claude-sonnet-5",
     });
-    expect(plan.modelProfile?.resolved.profileId).toBe("o/gpt-5");
+    expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/gpt-5");
     expect(cachePreference).toBeUndefined();
     expect(await capture()).not.toHaveProperty("cacheRetentionDefault");
   });
@@ -415,10 +415,10 @@ describe("Bedrock Claude chat cache profile", () => {
     expect(previous.modelProfile.resolved.profileId).toBe(profileId);
     for (const route of [
       { canonicalModelId: shortOnly },
-      { config: { agents: { defaults: { modelProfile: "o/base" } } } },
+      { config: { agents: { defaults: { modelProfile: "aurotrone/base" } } } },
     ]) {
       const { plan, cachePreference, capture } = prepare({ previous, ...route });
-      expect(plan.modelProfile?.resolved.profileId).toBe("o/base");
+      expect(plan.modelProfile?.resolved.profileId).toBe("aurotrone/base");
       expect(cachePreference).toBeUndefined();
       expect(await capture()).not.toHaveProperty("cacheRetentionDefault");
     }

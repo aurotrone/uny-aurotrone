@@ -89,7 +89,7 @@ function createPublisherGit(repoDir: string) {
 }
 
 function createPublisherRepo(tempDirs: PublisherTempDirs) {
-  const root = tempDirs.make("o-pr-publication-template-");
+  const root = tempDirs.make("aurotrone-pr-publication-template-");
   const repoDir = join(root, "repo");
   const remote = join(root, "remote.git");
   mkdirSync(repoDir);
@@ -170,7 +170,7 @@ export function createPublisherRepoFactory(dirs: {
   let template: ReturnType<typeof createPublisherRepo> | undefined;
   return () => {
     template ??= createPublisherRepo(dirs.templates);
-    const root = dirs.cases.make("o-pr-publication-");
+    const root = dirs.cases.make("aurotrone-pr-publication-");
     const repoDir = join(root, "repo");
     const remote = join(root, "remote.git");
     const copyOptions = { recursive: true, mode: fsConstants.COPYFILE_FICLONE };

@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-public struct OIDNodeEnrollmentHTTPResponse: Sendable {
+public struct AurotroneIDNodeEnrollmentHTTPResponse: Sendable {
     public let status: Int
     public let body: Data
     public init(status: Int, body: Data) {
@@ -10,14 +10,14 @@ public struct OIDNodeEnrollmentHTTPResponse: Sendable {
     }
 }
 
-public protocol OIDNodeEnrollmentHTTP: Sendable {
-    func send(_ request: URLRequest) async throws -> OIDNodeEnrollmentHTTPResponse
+public protocol AurotroneIDNodeEnrollmentHTTP: Sendable {
+    func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse
 }
 
-public struct OIDNodeEnrollmentURLSession: OIDNodeEnrollmentHTTP {
+public struct AurotroneIDNodeEnrollmentURLSession: AurotroneIDNodeEnrollmentHTTP {
     public init() {}
 
-    public func send(_ request: URLRequest) async throws -> OIDNodeEnrollmentHTTPResponse {
+    public func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
@@ -28,13 +28,13 @@ public struct OIDNodeEnrollmentURLSession: OIDNodeEnrollmentHTTP {
         let session = URLSession(configuration: configuration, delegate: RedirectRefusal(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         let (bytes, response) = try await session.bytes(for: request)
-        guard let http = response as? HTTPURLResponse else { throw OIDNodeEnrollmentError.unavailable }
-        guard !(300...399).contains(http.statusCode) else { throw OIDNodeEnrollmentError.redirect }
-        guard response.expectedContentLength <= 1_048_576 else { throw OIDNodeEnrollmentError.responseTooLarge }
+        guard let http = response as? HTTPURLResponse else { throw AurotroneIDNodeEnrollmentError.unavailable }
+        guard !(300...399).contains(http.statusCode) else { throw AurotroneIDNodeEnrollmentError.redirect }
+        guard response.expectedContentLength <= 1_048_576 else { throw AurotroneIDNodeEnrollmentError.responseTooLarge }
         var data = Data()
         for try await byte in bytes {
             try Task.checkCancellation()
-            guard data.count < 1_048_576 else { throw OIDNodeEnrollmentError.responseTooLarge }
+            guard data.count < 1_048_576 else { throw AurotroneIDNodeEnrollmentError.responseTooLarge }
             data.append(byte)
         }
         return .init(status: http.statusCode, body: data)
@@ -53,15 +53,15 @@ public struct OIDNodeEnrollmentURLSession: OIDNodeEnrollmentHTTP {
     }
 }
 
-public struct OIDNodeEnrollmentClient: Sendable {
-    private let http: any OIDNodeEnrollmentHTTP
-    private let trustStore: any OIDNodeTrustStore
+public struct AurotroneIDNodeEnrollmentClient: Sendable {
+    private let http: any AurotroneIDNodeEnrollmentHTTP
+    private let trustStore: any AurotroneIDNodeTrustStore
     private let now: @Sendable () -> Int64
     private let sleep: @Sendable (UInt64) async throws -> Void
 
     public init(
-        http: any OIDNodeEnrollmentHTTP = OIDNodeEnrollmentURLSession(),
-        trustStore: any OIDNodeTrustStore,
+        http: any AurotroneIDNodeEnrollmentHTTP = AurotroneIDNodeEnrollmentURLSession(),
+        trustStore: any AurotroneIDNodeTrustStore,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
         sleep: @escaping @Sendable (UInt64) async throws -> Void = { try await Task.sleep(nanoseconds: $0) })
     {
@@ -74,12 +74,12 @@ public struct OIDNodeEnrollmentClient: Sendable {
     public func enroll(
         joinLink: String,
         discoveryOrigin: String,
-        identity: OIDNodeIdentity,
-        description: OIDNodeEnrollmentDescription,
+        identity: AurotroneIDNodeIdentity,
+        description: AurotroneIDNodeEnrollmentDescription,
         onVerificationCode: @escaping @Sendable (String) async -> Void) async throws
-    -> OIDNodeTrustTarget {
-        let origin = try OIDNodeEnrollmentLink.discoveryOrigin(discoveryOrigin)
-        return try await withThrowingTaskGroup(of: OIDNodeTrustTarget.self) { group in
+    -> AurotroneIDNodeTrustTarget {
+        let origin = try AurotroneIDNodeEnrollmentLink.discoveryOrigin(discoveryOrigin)
+        return try await withThrowingTaskGroup(of: AurotroneIDNodeTrustTarget.self) { group in
             group.addTask {
                 try await self.run(
                     joinLink: joinLink,
@@ -90,23 +90,23 @@ public struct OIDNodeEnrollmentClient: Sendable {
             }
             group.addTask {
                 try await Task.sleep(for: .seconds(3600))
-                throw OIDNodeEnrollmentError.timeout
+                throw AurotroneIDNodeEnrollmentError.timeout
             }
             defer { group.cancelAll() }
-            guard let result = try await group.next() else { throw OIDNodeEnrollmentError.unavailable }
+            guard let result = try await group.next() else { throw AurotroneIDNodeEnrollmentError.unavailable }
             return result
         }
     }
 
     public func refresh(
         hostname: String,
-        enrollment: OIDNodeSavedEnrollment,
-        identity: OIDNodeIdentity) async throws -> OIDNodeTrustTarget
+        enrollment: AurotroneIDNodeSavedEnrollment,
+        identity: AurotroneIDNodeIdentity) async throws -> AurotroneIDNodeTrustTarget
     {
         try Task.checkCancellation()
-        guard identity.peerKey == enrollment.peerKey else { throw OIDNodeEnrollmentError.invalidIdentity }
+        guard identity.peerKey == enrollment.peerKey else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
         guard let previous = try await trustStore.load(hostname: hostname) else {
-            throw OIDNodeEnrollmentError.notAdmitted
+            throw AurotroneIDNodeEnrollmentError.notAdmitted
         }
         let response = try await call(
             origin: enrollment.discoveryOrigin,
@@ -114,9 +114,9 @@ public struct OIDNodeEnrollmentClient: Sendable {
             identity: identity,
             mail: nil)
         guard (200...299).contains(response.status) else {
-            throw OIDNodeEnrollmentError.discoveryRejected(response.status)
+            throw AurotroneIDNodeEnrollmentError.discoveryRejected(response.status)
         }
-        let assessment = try OIDNodeTrust.assessRefresh(
+        let assessment = try AurotroneIDNodeTrust.assessRefresh(
             response: response.body,
             hostname: hostname,
             discoveryOrigin: enrollment.discoveryOrigin,
@@ -126,8 +126,8 @@ public struct OIDNodeEnrollmentClient: Sendable {
         return try await self.persist(assessment, hostname: hostname)
     }
 
-    private func persist(_ assessment: OIDNodeTrustAssessment, hostname: String) async throws
-    -> OIDNodeTrustTarget {
+    private func persist(_ assessment: AurotroneIDNodeTrustAssessment, hostname: String) async throws
+    -> AurotroneIDNodeTrustTarget {
         try Task.checkCancellation()
         if let observation = assessment.observation {
             try await self.trustStore.observe(hostname: hostname, state: observation)
@@ -142,15 +142,15 @@ public struct OIDNodeEnrollmentClient: Sendable {
     private func run(
         joinLink: String,
         origin: URL,
-        identity: OIDNodeIdentity,
-        description: OIDNodeEnrollmentDescription,
-        onVerificationCode: @Sendable (String) async -> Void) async throws -> OIDNodeTrustTarget
+        identity: AurotroneIDNodeIdentity,
+        description: AurotroneIDNodeEnrollmentDescription,
+        onVerificationCode: @Sendable (String) async -> Void) async throws -> AurotroneIDNodeTrustTarget
     {
-        var link = try OIDNodeEnrollmentLink(joinLink)
+        var link = try AurotroneIDNodeEnrollmentLink(joinLink)
         try Task.checkCancellation()
         let redemption = try Self.redemption(link: &link, identity: identity, description: description, now: self.now())
         await onVerificationCode(Self.verificationCode(link: link, peerKey: identity.peerKey, description: description))
-        let body = OIDCanonicalJSON.object([
+        let body = AurotroneIDCanonicalJSON.object([
             "to": .string("gateway"),
             "payload": .object(["kind": .string("node_redemption"), "redemption": redemption]),
         ]).encoded
@@ -159,7 +159,7 @@ public struct OIDNodeEnrollmentClient: Sendable {
         let started = self.now()
         while true {
             try Task.checkCancellation()
-            guard self.now() - started < 3600 else { throw OIDNodeEnrollmentError.timeout }
+            guard self.now() - started < 3600 else { throw AurotroneIDNodeEnrollmentError.timeout }
             let response = try await call(origin: origin, auroID: link.auroID, identity: identity, mail: nil)
             if (200...299).contains(response.status) {
                 try await self.trustStore.prepareEnrollment(.init(
@@ -170,7 +170,7 @@ public struct OIDNodeEnrollmentClient: Sendable {
                     response: response.body,
                     now: self.now()))
                 let previous = try await self.trustStore.load(hostname: link.hostname)
-                let assessment = try OIDNodeTrust.assess(
+                let assessment = try AurotroneIDNodeTrust.assess(
                     response: response.body,
                     link: link,
                     discoveryOrigin: origin,
@@ -180,12 +180,12 @@ public struct OIDNodeEnrollmentClient: Sendable {
                 return try await self.persist(assessment, hostname: link.hostname)
             }
             guard [403, 404, 429, 503].contains(response.status) else {
-                throw OIDNodeEnrollmentError.discoveryRejected(response.status)
+                throw AurotroneIDNodeEnrollmentError.discoveryRejected(response.status)
             }
             let retry = Self.retryAfter(response.body)
             let wait = max(delay, retry)
             guard wait < 3600, self.now() - started + Int64(wait) < 3600 else {
-                throw OIDNodeEnrollmentError.timeout
+                throw AurotroneIDNodeEnrollmentError.timeout
             }
             try await self.sleep(wait * 1_000_000_000)
             delay = min(delay * 2, 15)
@@ -196,7 +196,7 @@ public struct OIDNodeEnrollmentClient: Sendable {
         _ body: Data,
         origin: URL,
         auroID: String,
-        identity: OIDNodeIdentity) async throws
+        identity: AurotroneIDNodeIdentity) async throws
     {
         var delay: UInt64 = 1
         for attempt in 0..<5 {
@@ -205,7 +205,7 @@ public struct OIDNodeEnrollmentClient: Sendable {
                 let response = try await call(origin: origin, auroID: auroID, identity: identity, mail: body)
                 if (200...299).contains(response.status) { return }
                 guard [429, 503].contains(response.status), attempt < 4 else {
-                    throw OIDNodeEnrollmentError.discoveryRejected(response.status)
+                    throw AurotroneIDNodeEnrollmentError.discoveryRejected(response.status)
                 }
                 retry = Self.retryAfter(response.body)
             } catch let error as URLError {
@@ -221,17 +221,17 @@ public struct OIDNodeEnrollmentClient: Sendable {
             }
             try Task.checkCancellation()
             let wait = max(delay, retry)
-            guard wait < 3600 else { throw OIDNodeEnrollmentError.timeout }
+            guard wait < 3600 else { throw AurotroneIDNodeEnrollmentError.timeout }
             try await self.sleep(wait * 1_000_000_000)
             delay *= 2
         }
     }
 
-    private func call(origin: URL, auroID: String, identity: OIDNodeIdentity, mail: Data?) async throws
-    -> OIDNodeEnrollmentHTTPResponse {
+    private func call(origin: URL, auroID: String, identity: AurotroneIDNodeIdentity, mail: Data?) async throws
+    -> AurotroneIDNodeEnrollmentHTTPResponse {
         let path = "/v1/auros/\(auroID)/" + (mail == nil ? "node/descriptor" : "mailbox/node")
         guard let url = URL(string: path, relativeTo: origin)?.absoluteURL else {
-            throw OIDNodeEnrollmentError.invalidLink
+            throw AurotroneIDNodeEnrollmentError.invalidLink
         }
         let method = mail == nil ? "GET" : "POST"
         let body = mail ?? Data()
@@ -241,22 +241,22 @@ public struct OIDNodeEnrollmentClient: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         try request.setValue(
             Self.discoverySignature(identity: identity, method: method, path: path, body: body, now: self.now()),
-            forHTTPHeaderField: "o-signature")
+            forHTTPHeaderField: "aurotrone-signature")
         try Task.checkCancellation()
         let result = try await http.send(request)
         try Task.checkCancellation()
-        guard result.body.count <= 1_048_576 else { throw OIDNodeEnrollmentError.responseTooLarge }
-        guard !(300...399).contains(result.status) else { throw OIDNodeEnrollmentError.redirect }
+        guard result.body.count <= 1_048_576 else { throw AurotroneIDNodeEnrollmentError.responseTooLarge }
+        guard !(300...399).contains(result.status) else { throw AurotroneIDNodeEnrollmentError.redirect }
         return result
     }
 
     static func redemption(
-        link: inout OIDNodeEnrollmentLink,
-        identity: OIDNodeIdentity,
-        description: OIDNodeEnrollmentDescription,
-        now: Int64) throws -> OIDCanonicalJSON
+        link: inout AurotroneIDNodeEnrollmentLink,
+        identity: AurotroneIDNodeIdentity,
+        description: AurotroneIDNodeEnrollmentDescription,
+        now: Int64) throws -> AurotroneIDCanonicalJSON
     {
-        let parts: [String: OIDCanonicalJSON] = [
+        let parts: [String: AurotroneIDCanonicalJSON] = [
             "auro_id": .string(link.auroID),
             "invite_id": .string(link.inviteID),
             "peer_key": .string(identity.peerKey),
@@ -264,61 +264,61 @@ public struct OIDNodeEnrollmentClient: Sendable {
         let proofKey = link.consumeSecret { secret in
             HKDF<SHA256>.deriveKey(
                 inputKeyMaterial: SymmetricKey(data: secret),
-                salt: Data("o/invite/v1".utf8),
+                salt: Data("aurotrone/invite/v1".utf8),
                 info: Data("proof-key".utf8),
                 outputByteCount: 32)
         }
         let proof = HMAC<SHA256>.authenticationCode(
-            for: Data("o/node-invite-proof/v1\0".utf8) +
-                OIDCanonicalJSON.object(parts).encoded,
+            for: Data("aurotrone/node-invite-proof/v1\0".utf8) +
+                AurotroneIDCanonicalJSON.object(parts).encoded,
             using: proofKey)
         var fields = parts
-        fields["proof"] = .string(OIDNodeIdentity.hex(proof))
+        fields["proof"] = .string(AurotroneIDNodeIdentity.hex(proof))
         fields["description"] = description.json
         fields["requested_at"] = .integer(now)
-        let body = OIDCanonicalJSON.object(fields)
-        let signature = try identity.sign(Data("o/NodeRedemption/v1\0".utf8) + body.encoded)
+        let body = AurotroneIDCanonicalJSON.object(fields)
+        let signature = try identity.sign(Data("aurotrone/NodeRedemption/v1\0".utf8) + body.encoded)
         return .object([
             "v": .integer(1),
             "type": .string("NodeRedemption"),
             "body": body,
             "signer": .string(identity.signingKey),
             "alg": .string("ed25519"),
-            "sig": .string(OIDNodeIdentity.base64URL(signature)),
+            "sig": .string(AurotroneIDNodeIdentity.base64URL(signature)),
         ])
     }
 
     static func verificationCode(
-        link: OIDNodeEnrollmentLink,
+        link: AurotroneIDNodeEnrollmentLink,
         peerKey: String,
-        description: OIDNodeEnrollmentDescription) -> String
+        description: AurotroneIDNodeEnrollmentDescription) -> String
     {
-        let parts = OIDCanonicalJSON.object([
+        let parts = AurotroneIDCanonicalJSON.object([
             "auro_id": .string(link.auroID),
             "invite_id": .string(link.inviteID),
             "peer_key": .string(peerKey),
             "description": description.json,
         ])
-        let digest = SHA256.hash(data: Data("o/node-verification-code/v1\0".utf8) + parts.encoded)
+        let digest = SHA256.hash(data: Data("aurotrone/node-verification-code/v1\0".utf8) + parts.encoded)
         let number = digest.prefix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
         return String(format: "%06u", number % 1_000_000)
     }
 
     static func discoverySignature(
-        identity: OIDNodeIdentity,
+        identity: AurotroneIDNodeIdentity,
         method: String,
         path: String,
         body: Data,
         now: Int64) throws -> String
     {
-        let parts = OIDCanonicalJSON.object([
-            "body_sha256": .string(OIDNodeIdentity.hex(SHA256.hash(data: body))),
+        let parts = AurotroneIDCanonicalJSON.object([
+            "body_sha256": .string(AurotroneIDNodeIdentity.hex(SHA256.hash(data: body))),
             "method": .string(method.uppercased()),
             "path": .string(path),
             "ts": .integer(now),
         ])
-        let signature = try identity.sign(Data("o/discovery-request/v1\0".utf8) + parts.encoded)
-        return "keyid=\(identity.signingKey),ts=\(now),sig=\(OIDNodeIdentity.base64URL(signature))"
+        let signature = try identity.sign(Data("aurotrone/discovery-request/v1\0".utf8) + parts.encoded)
+        return "keyid=\(identity.signingKey),ts=\(now),sig=\(AurotroneIDNodeIdentity.base64URL(signature))"
     }
 
     private static func retryAfter(_ data: Data) -> UInt64 {

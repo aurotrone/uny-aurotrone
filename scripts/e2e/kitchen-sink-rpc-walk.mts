@@ -53,7 +53,7 @@ type KitchenSinkEnv = {
 type CapturedOutput = { text: string; truncatedChars: number };
 type CommandChild = ChildProcess;
 type ProcessTreeTarget = Pick<CommandChild, "exitCode" | "kill" | "pid" | "signalCode">;
-type ORunner =
+type AurotroneRunner =
   | { baseArgs: string[]; command: string; label?: string; pnpm?: never }
   | { baseArgs: string[]; label?: string; pnpm: true; command?: never };
 type TaskkillRunner = (
@@ -110,7 +110,7 @@ type RpcCallOptions = {
   commandResourceOptions?: RunCommandOptions;
   env: KitchenSinkEnv;
   port: number;
-  runner: ORunner;
+  runner: AurotroneRunner;
 };
 type GatewayChild = {
   exitCode?: number | null;
@@ -137,7 +137,7 @@ type PosixProcessRow = {
 type MalformedProcessRow = { pidRaw: string; ppidRaw: string };
 
 const PLUGIN_SPEC = resolveKitchenSinkNpmSpec();
-const PLUGIN_ID = process.env.AUROTRONE_KITCHEN_SINK_PLUGIN_ID || "o-kitchen-sink-fixture";
+const PLUGIN_ID = process.env.AUROTRONE_KITCHEN_SINK_PLUGIN_ID || "aurotrone-kitchen-sink-fixture";
 const CHANNEL_ID = "kitchen-sink-channel";
 const CHANNEL_ACCOUNT_ID = "local";
 const TOKEN = "kitchen-sink-rpc-token";
@@ -229,7 +229,7 @@ Runs the external Kitchen Sink plugin RPC walk against a built Aurotrone entry.
 Environment:
   AUROTRONE_ENTRY                         Built Aurotrone entrypoint. Defaults to dist/index.mjs or dist/index.js.
   AUROTRONE_KITCHEN_SINK_NPM_SPEC         Plugin package spec. Default: branch-recorded npm version.
-  AUROTRONE_KITCHEN_SINK_PLUGIN_ID        Plugin id. Default: o-kitchen-sink-fixture.
+  AUROTRONE_KITCHEN_SINK_PLUGIN_ID        Plugin id. Default: aurotrone-kitchen-sink-fixture.
   AUROTRONE_KITCHEN_SINK_PERSONALITY      Plugin fixture personality. Default: conformance.
   AUROTRONE_KITCHEN_SINK_RPC_PORT         Gateway loopback port. Default: OS-selected free port.
   AUROTRONE_KITCHEN_SINK_RPC_READY_MS     Gateway readiness timeout.
@@ -379,7 +379,7 @@ export async function resolveKitchenSinkRpcPort(
   return await (options.findAvailablePort ?? findAvailableLoopbackPort)();
 }
 
-function resolveORunner(): ORunner {
+function resolveAurotroneRunner(): AurotroneRunner {
   if (process.env.AUROTRONE_ENTRY) {
     return {
       command: process.execPath,
@@ -397,7 +397,7 @@ function resolveORunner(): ORunner {
 }
 
 export function makeEnv(baseEnv: ProcessEnv = process.env) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-kitchen-sink-rpc-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-kitchen-sink-rpc-"));
   const home = path.join(root, "home");
   const stateDir = path.join(home, ".aurotrone");
   fs.mkdirSync(stateDir, { recursive: true });
@@ -764,8 +764,8 @@ export function signalProcessGroup(
   });
 }
 
-async function runO(
-  runner: ORunner,
+async function runAurotrone(
+  runner: AurotroneRunner,
   args: string[],
   env: ProcessEnv,
   options: Pick<
@@ -779,7 +779,7 @@ async function runO(
   > = {},
 ) {
   const config = resolveKitchenSinkRpcConfig(env);
-  const command = await resolveOCommand(runner, args, env, {
+  const command = await resolveAurotroneCommand(runner, args, env, {
     stdio: ["ignore", "pipe", "pipe"],
   });
   return runCommand(command.command, command.args, {
@@ -791,8 +791,8 @@ async function runO(
   });
 }
 
-async function resolveOCommand(
-  runner: ORunner,
+async function resolveAurotroneCommand(
+  runner: AurotroneRunner,
   args: string[],
   env: ProcessEnv,
   options: { stdio?: StdioOptions } = {},
@@ -978,8 +978,8 @@ async function rpcCall(method: string, params: unknown, options: RpcCallOptions)
   return unwrapRpcPayload(payload);
 }
 
-async function loadCallGatewayModule(runner: ORunner) {
-  if (!usesBuiltOEntry(runner)) {
+async function loadCallGatewayModule(runner: AurotroneRunner) {
+  if (!usesBuiltAurotroneEntry(runner)) {
     return null;
   }
   callGatewayModulePromise ??= importCallGatewayModule();
@@ -1002,7 +1002,7 @@ async function rpcCallViaCli(method: string, params: unknown, options: RpcCallOp
   const config = resolveKitchenSinkRpcConfig(options.env);
   let stdout;
   try {
-    ({ stdout } = await runO(
+    ({ stdout } = await runAurotrone(
       options.runner,
       [
         "gateway",
@@ -1049,8 +1049,8 @@ export function findDistCallGatewayModuleFiles(cwd = process.cwd()) {
     : [];
 }
 
-export function usesBuiltOEntry(
-  runner: ORunner,
+export function usesBuiltAurotroneEntry(
+  runner: AurotroneRunner,
   cwd = process.cwd(),
   env: ProcessEnv = process.env,
 ) {
@@ -1295,14 +1295,14 @@ export function configureKitchenSink(env: KitchenSinkEnv, port: number) {
 }
 
 async function startGateway(
-  runner: ORunner,
+  runner: AurotroneRunner,
   port: number,
   env: ProcessEnv,
   logPath: string,
   profileResources = false,
 ) {
   const log = fs.openSync(logPath, "w");
-  const command = await resolveOCommand(
+  const command = await resolveAurotroneCommand(
     runner,
     ["gateway", "--port", String(port), "--bind", "loopback", "--allow-unconfigured"],
     env,
@@ -2029,7 +2029,7 @@ async function samplePosixProcess(
   const commandMatches = descendants.filter(matchesCommandNeedles);
   const rootCommandMatches = matchesCommandNeedles(rootRow) ? [rootRow] : [];
   const gatewayTitleMatches = descendants.filter((row) =>
-    row.command.toLowerCase().includes("o-gateway"),
+    row.command.toLowerCase().includes("aurotrone-gateway"),
   );
   const selected = selectPeakRssProcess(
     commandMatches.length > 0
@@ -2601,8 +2601,8 @@ export function resolveResourceGatewayRuntime() {
       "Resource comparison requires Linux Node with process.threadCpuUsage; normal RPC walks also support Bun",
     );
   }
-  const runner = resolveORunner();
-  const allowedEntries = ["o.mjs", "dist/index.mjs", "dist/index.js"].map((entry) =>
+  const runner = resolveAurotroneRunner();
+  const allowedEntries = ["aurotrone.mjs", "dist/index.mjs", "dist/index.js"].map((entry) =>
     path.resolve(entry),
   );
   if (runner.pnpm || !allowedEntries.includes(path.resolve(runner.baseArgs[0] ?? ""))) {
@@ -2725,11 +2725,11 @@ export async function runResourceGatewayCase(options: {
         ) {
           throw new Error("Resource fixture must be a local archive matching its SHA-256");
         }
-        const help = await runO(runner, ["plugins", "install", "--help"], env);
+        const help = await runAurotrone(runner, ["plugins", "install", "--help"], env);
         if (help.stdoutTruncatedChars) {
           throw new Error("Plugin fixture help probe output was truncated");
         }
-        await runO(
+        await runAurotrone(
           runner,
           [
             "plugins",
@@ -2977,7 +2977,7 @@ async function main(resourceReport?: string) {
     return;
   }
   const config = resolveKitchenSinkRpcConfig();
-  let runner = resolveORunner();
+  let runner = resolveAurotroneRunner();
   const port = await resolveKitchenSinkRpcPort();
   const { root, env } = makeEnv();
   const logPath = path.join(root, "gateway.log");
@@ -2998,11 +2998,11 @@ async function main(resourceReport?: string) {
   let sampleTimer: ReturnType<typeof setInterval> | undefined;
   try {
     console.log(`Kitchen Sink RPC walk using ${PLUGIN_SPEC} via ${runner.label}`);
-    const installHelp = await runO(runner, ["plugins", "install", "--help"], env);
+    const installHelp = await runAurotrone(runner, ["plugins", "install", "--help"], env);
     if (installHelp.stdoutTruncatedChars > 0) {
       throw new Error("Plugin fixture help probe output was truncated");
     }
-    await runO(
+    await runAurotrone(
       runner,
       [
         "plugins",
@@ -3019,17 +3019,17 @@ async function main(resourceReport?: string) {
         timeoutMs: config.installTimeoutMs,
       },
     );
-    runner = resolveORunner();
+    runner = resolveAurotroneRunner();
     console.log(`Kitchen Sink RPC runtime runner: ${runner.label}`);
     configureKitchenSink(env, port);
-    await runO(runner, ["plugins", "enable", PLUGIN_ID], env, {
+    await runAurotrone(runner, ["plugins", "enable", PLUGIN_ID], env, {
       ...commandResourceOptions,
       resourceLabel: "plugins enable",
       timeoutMs: 60000,
     });
     const inspect = parseJsonOutput(
       (
-        await runO(runner, ["plugins", "inspect", PLUGIN_ID, "--runtime", "--json"], env, {
+        await runAurotrone(runner, ["plugins", "inspect", PLUGIN_ID, "--runtime", "--json"], env, {
           ...commandResourceOptions,
           resourceLabel: "plugins inspect",
         })

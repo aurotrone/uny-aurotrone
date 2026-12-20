@@ -1,7 +1,7 @@
 import {
   emitTrustedDiagnosticEvent,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import { expect, test } from "vitest";
 import {
   collectTestMetrics,
@@ -29,30 +29,30 @@ test.each(["available", "unavailable"] as const)(
     await waitForDiagnosticEventsDrained();
     const spans = sdk.exporter
       .getFinishedSpans()
-      .filter((span) => span.name === "o.model.usage");
+      .filter((span) => span.name === "aurotrone.model.usage");
     expect(spans).toHaveLength(1);
     const attrs = spans[0]!.attributes;
-    expect.soft(attrs).toMatchObject({ "o.usage.state": state });
+    expect.soft(attrs).toMatchObject({ "aurotrone.usage.state": state });
     if (state === "available") {
       expect(attrs).toMatchObject({
-        "o.tokens.input": 0,
-        "o.tokens.output": 0,
-        "o.tokens.total": 0,
+        "aurotrone.tokens.input": 0,
+        "aurotrone.tokens.output": 0,
+        "aurotrone.tokens.total": 0,
       });
     } else {
       expect(
         Object.keys(attrs).filter(
-          (key) => key.startsWith("o.tokens.") || key.startsWith("gen_ai.usage."),
+          (key) => key.startsWith("aurotrone.tokens.") || key.startsWith("gen_ai.usage."),
         ),
       ).toEqual([]);
     }
-    const metrics = await collectTestMetrics(reader, "o.");
-    expect(metrics.find((metric) => metric.descriptor.name === "o.tokens")).toBeUndefined();
+    const metrics = await collectTestMetrics(reader, "aurotrone.");
+    expect(metrics.find((metric) => metric.descriptor.name === "aurotrone.tokens")).toBeUndefined();
     expect(
-      metrics.find((metric) => metric.descriptor.name === "o.cost.usd"),
+      metrics.find((metric) => metric.descriptor.name === "aurotrone.cost.usd"),
     ).toBeUndefined();
     expect(
-      metrics.find((metric) => metric.descriptor.name === "o.run.duration_ms")?.dataPoints,
+      metrics.find((metric) => metric.descriptor.name === "aurotrone.run.duration_ms")?.dataPoints,
     ).toMatchObject([{ value: { count: 1, sum: 25 } }]);
   },
 );

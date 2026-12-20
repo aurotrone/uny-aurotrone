@@ -1,16 +1,16 @@
-import { describeOpenAiCompatibleVideo } from "o/plugin-sdk/media-understanding";
+import { describeOpenAiCompatibleVideo } from "aurotrone/plugin-sdk/media-understanding";
 import type {
   ProviderCatalogContext,
   ProviderDefaultThinkingPolicyContext,
-} from "o/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
-import { buildOpenAICompatibleLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import {
   defineSingleProviderPluginEntry,
   type SingleProviderPluginApiKeyAuthOptions,
-} from "o/plugin-sdk/provider-entry";
-import { createProviderConnectionPresetAppliers } from "o/plugin-sdk/provider-onboard";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-entry";
+import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { classifyQwenFailoverReason } from "./failover.js";
 import {
   isQwen38ModelId,

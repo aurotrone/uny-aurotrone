@@ -1,5 +1,5 @@
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
-import { normalizeTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import { normalizeTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { browserSessionTabRouteKey, type BrowserSessionTabRoute } from "./session-tab-route.js";
 
 type AliasIdentity = {
@@ -84,8 +84,8 @@ function createTabAliasIndex<T>(
 }
 
 const durableAliases = createTabAliasIndex(
-  "o.browser.session-tabs.interaction-storage-keys",
-  "o.browser.session-tabs.exact-interaction-storage-keys",
+  "aurotrone.browser.session-tabs.interaction-storage-keys",
+  "aurotrone.browser.session-tabs.exact-interaction-storage-keys",
   (storageKey: string) => storageKey,
 );
 
@@ -99,8 +99,8 @@ function volatileAliasTargetKey(target: { sessionKey: string; tabKey: string }):
 }
 
 const volatileAliases = createTabAliasIndex(
-  "o.browser.session-tabs.volatile-aliases",
-  "o.browser.session-tabs.exact-volatile-aliases",
+  "aurotrone.browser.session-tabs.volatile-aliases",
+  "aurotrone.browser.session-tabs.exact-volatile-aliases",
   volatileAliasTargetKey,
 );
 

@@ -52,9 +52,9 @@ it.each(["stable", "dev"] as const)(
   "keeps immutable preparation outside automatic activation on %s",
   async (channel) => {
     const immutable = {
-      root: "/opt/o",
+      root: "/opt/aurotrone",
       currentSha: "a".repeat(40),
-      currentPath: `/opt/o/releases/${"a".repeat(40)}`,
+      currentPath: `/opt/aurotrone/releases/${"a".repeat(40)}`,
     };
     lifecycle.installStatus = {
       root: immutable.currentPath,

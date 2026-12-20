@@ -9,7 +9,7 @@ import {
 } from "../agents/workspace-access.js";
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
 import { createReplyMediaPathNormalizer } from "../auto-reply/reply/reply-media-paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { GroupToolPolicyBySenderConfig } from "../config/types.tools.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { buildOutboundMediaLoadOptions } from "./load-options.js";
@@ -119,7 +119,7 @@ describe("registered workspace outbound media", () => {
       allowed: true,
     },
   ])("applies $name before staging reply workspace bytes", async ({ global, policy, allowed }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: global ? policy : undefined,
       agents: {
         entries: { writer: { workspace: f.workspace, tools: global ? undefined : policy } },

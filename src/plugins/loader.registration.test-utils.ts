@@ -30,7 +30,7 @@ import {
   memoryCapabilityFixtureSource,
   memoryPublicArtifactsFixtureSource,
 } from "./loader-fixture-builders.test-support.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   makePluginLoaderTempDir,
   mkdirSafe,
@@ -78,7 +78,7 @@ import {
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadOPlugins", () => {
+describe("loadAurotronePlugins", () => {
   it("rejects a repeated named legacy hook before adding another executable handler", () => {
     useNoBundledPlugins();
     const plugin = writePlugin({
@@ -178,7 +178,7 @@ describe("loadOPlugins", () => {
       );`,
     });
     for (const plugin of [first, second]) {
-      writeFixtureJson(plugin.dir, "o.plugin.json", {
+      writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
         id: plugin.id,
         configSchema: { type: "object" },
       });
@@ -186,7 +186,7 @@ describe("loadOPlugins", () => {
 
     clearInternalHooks();
 
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       workspaceDir: first.dir,
       onlyPluginIds: ["hook-context-first", "hook-context-second"],
@@ -356,7 +356,7 @@ describe("loadOPlugins", () => {
         },
       },
       onlyPluginIds: ["activation-replacement"],
-    } satisfies Parameters<typeof loadOPlugins>[0];
+    } satisfies Parameters<typeof loadAurotronePlugins>[0];
     const hookInit = vi
       .spyOn(hookRunnerGlobal, "initializeGlobalHookRunner")
       .mockImplementationOnce(() => {
@@ -364,7 +364,7 @@ describe("loadOPlugins", () => {
       });
 
     try {
-      expect(() => loadOPlugins(replacementOptions)).toThrow("hook activation failed");
+      expect(() => loadAurotronePlugins(replacementOptions)).toThrow("hook activation failed");
     } finally {
       hookInit.mockRestore();
     }
@@ -378,7 +378,7 @@ describe("loadOPlugins", () => {
     expect(getPluginCommandSpecs().map((command) => command.name)).toEqual(["prior"]);
     expect(priorAuthority!()).toBe(true);
 
-    const activated = loadOPlugins(replacementOptions);
+    const activated = loadAurotronePlugins(replacementOptions);
     expect(activated.commands.map((entry) => entry.command.name)).toEqual(["replacement"]);
     expect(getPluginCommandSpecs().map((command) => command.name)).toEqual(["replacement"]);
     expect(priorAuthority!()).toBe(false);
@@ -487,7 +487,7 @@ describe("loadOPlugins", () => {
     process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
     delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
 
-    const scoped = loadOPlugins({
+    const scoped = loadAurotronePlugins({
       cache: false,
       activate: false,
       config: {
@@ -529,7 +529,7 @@ describe("loadOPlugins", () => {
     process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
     delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
 
-    const bundledRegistry = loadOPlugins({
+    const bundledRegistry = loadAurotronePlugins({
       cache: false,
       config: { plugins: { allow: ["notify-host"] } },
       onlyPluginIds: ["notify-host"],
@@ -546,7 +546,7 @@ describe("loadOPlugins", () => {
         handle: async () => "{}",
       });`,
     });
-    const externalRegistry = loadOPlugins({
+    const externalRegistry = loadAurotronePlugins({
       cache: false,
       workspaceDir: external.dir,
       config: {
@@ -797,15 +797,15 @@ describe("loadOPlugins", () => {
         },
       },
       onlyPluginIds: ["cached-legacy-hook"],
-    } satisfies Parameters<typeof loadOPlugins>[0];
+    } satisfies Parameters<typeof loadAurotronePlugins>[0];
 
-    loadOPlugins(loadOptions);
+    loadAurotronePlugins(loadOptions);
     const firstEvent = createInternalHookEvent("gateway", "startup", "gateway:startup");
     await triggerInternalHook(firstEvent);
     expect(firstEvent.messages).toEqual(["cached-hook-fired"]);
 
     setActivePluginRegistry(createEmptyPluginRegistry());
-    loadOPlugins(loadOptions);
+    loadAurotronePlugins(loadOptions);
 
     const cachedEvent = createInternalHookEvent("gateway", "startup", "gateway:startup");
     await triggerInternalHook(cachedEvent);
@@ -837,9 +837,9 @@ describe("loadOPlugins", () => {
         },
       },
       onlyPluginIds: ["cached-command-interactive"],
-    } satisfies Parameters<typeof loadOPlugins>[0];
+    } satisfies Parameters<typeof loadAurotronePlugins>[0];
 
-    const registry = loadOPlugins(loadOptions);
+    const registry = loadAurotronePlugins(loadOptions);
     expect(getPluginCommandSpecs()).toEqual([
       { name: "hue", description: "Control Hue lights", acceptsArgs: false },
     ]);
@@ -863,7 +863,7 @@ describe("loadOPlugins", () => {
     commitPluginInteractiveCallbackDedupe(dedupeKey, 1_000);
     expect(claimPluginInteractiveCallbackDedupe(dedupeKey, 1_001)).toBe(false);
 
-    loadOPlugins(loadOptions);
+    loadAurotronePlugins(loadOptions);
     expect(claimPluginInteractiveCallbackDedupe(dedupeKey, 1_002)).toBe(false);
 
     setActivePluginRegistry(createEmptyPluginRegistry());
@@ -876,7 +876,7 @@ describe("loadOPlugins", () => {
       ),
     ).toBeNull();
 
-    loadOPlugins(loadOptions);
+    loadAurotronePlugins(loadOptions);
 
     expect(getPluginCommandSpecs()).toEqual([
       { name: "hue", description: "Control Hue lights", acceptsArgs: false },
@@ -931,16 +931,16 @@ describe("loadOPlugins", () => {
       },
     ];
 
-    const first = loadOPlugins(options);
+    const first = loadAurotronePlugins(options);
     await expect(listActiveMemoryPublicArtifacts({ cfg: {} as never })).resolves.toEqual(
       expectedArtifacts,
     );
 
     setActivePluginRegistry(createEmptyPluginRegistry());
 
-    const second = loadOPlugins(options);
+    const second = loadAurotronePlugins(options);
     expect(second === first).toBe(false);
-    expect(loadOPlugins(options) === second).toBe(true);
+    expect(loadAurotronePlugins(options) === second).toBe(true);
     await expect(listActiveMemoryPublicArtifacts({ cfg: {} as never })).resolves.toEqual(
       expectedArtifacts,
     );
@@ -976,7 +976,7 @@ describe("loadOPlugins", () => {
         slots: { memory: "capability-survives-memory" },
       },
     };
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       workspaceDir: memoryPlugin.dir,
       config: activateConfig,
@@ -997,7 +997,7 @@ describe("loadOPlugins", () => {
       expectedArtifacts,
     );
 
-    loadOPlugins({
+    loadAurotronePlugins({
       cache: false,
       activate: false,
       workspaceDir: memoryPlugin.dir,
@@ -1029,7 +1029,7 @@ describe("loadOPlugins", () => {
       },
     };
 
-    const snapshot = loadOPlugins({
+    const snapshot = loadAurotronePlugins({
       activate: false,
       cache: false,
       workspaceDir: plugin.dir,
@@ -1039,7 +1039,7 @@ describe("loadOPlugins", () => {
     expect(snapshot.providers.map((entry) => entry.provider.id)).toEqual(["discovery-provider"]);
     expect(snapshot.tools.flatMap((entry) => entry.names)).toContain("discovery_tool");
 
-    const active = loadOPlugins({
+    const active = loadAurotronePlugins({
       cache: false,
       workspaceDir: plugin.dir,
       config,
@@ -1162,15 +1162,15 @@ describe("loadOPlugins", () => {
       logger: { info: register, warn: vi.fn(), error: vi.fn() },
     };
 
-    const first = loadOPlugins(options);
-    const second = loadOPlugins(options);
+    const first = loadAurotronePlugins(options);
+    const second = loadAurotronePlugins(options);
 
     expect(second).toBe(first);
     expect(register).toHaveBeenCalledExactlyOnceWith("registered");
     expect(first.commands.map((entry) => entry.command.name)).toEqual(["snapshot-command"]);
     expect(getPluginCommandSpecs()).toStrictEqual([]);
 
-    const active = loadOPlugins({
+    const active = loadAurotronePlugins({
       workspaceDir: plugin.dir,
       config: options.config,
       onlyPluginIds: ["snapshot-cache"],
@@ -1201,13 +1201,13 @@ describe("loadOPlugins", () => {
       },
     };
 
-    const first = loadOPlugins(options);
+    const first = loadAurotronePlugins(options);
     expectGlobalHookRunner(getGlobalHookRunner());
 
     resetGlobalHookRunner();
     expect(getGlobalHookRunner()).toBeNull();
 
-    const second = loadOPlugins(options);
+    const second = loadAurotronePlugins(options);
     expect(second).toBe(first);
     expectGlobalHookRunner(getGlobalHookRunner());
 
@@ -1225,7 +1225,7 @@ describe("loadOPlugins", () => {
       registration: `api.on("message_sent", () => undefined);`,
     });
 
-    loadOPlugins({
+    loadAurotronePlugins({
       workspaceDir: firstPlugin.dir,
       config: {
         plugins: {
@@ -1237,7 +1237,7 @@ describe("loadOPlugins", () => {
     });
     expect(expectGlobalHookRunner(getGlobalHookRunner()).hasHooks("subagent_ended")).toBe(true);
 
-    loadOPlugins({
+    loadAurotronePlugins({
       workspaceDir: secondPlugin.dir,
       config: {
         plugins: {
@@ -1287,7 +1287,7 @@ describe("loadOPlugins", () => {
           expectedFirstSource: pluginA.file,
           expectedSecondSource: pluginB.file,
           loadFirst: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               env: {
                 ...process.env,
@@ -1295,7 +1295,7 @@ describe("loadOPlugins", () => {
               },
             }),
           loadSecond: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               env: {
                 ...process.env,
@@ -1344,7 +1344,7 @@ describe("loadOPlugins", () => {
           expectedFirstSource: pluginA.file,
           expectedSecondSource: pluginB.file,
           loadFirst: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               env: {
                 ...process.env,
@@ -1355,7 +1355,7 @@ describe("loadOPlugins", () => {
               },
             }),
           loadSecond: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               env: {
                 ...process.env,

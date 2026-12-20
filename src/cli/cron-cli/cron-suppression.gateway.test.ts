@@ -23,7 +23,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { ExitError } from "../../runtime.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 const mocks = await vi.hoisted(async () => ({
   runtime: vi.mocked(
@@ -102,8 +102,8 @@ describe("cron CLI delivery suppression readback", () => {
   it("distinguishes intentional silence from failures across repeated runs of one stored job", async ({
     signal,
   }) => {
-    await withOTestState(
-      { layout: "home", prefix: "o-cron-cli-suppression-" },
+    await withAurotroneTestState(
+      { layout: "home", prefix: "aurotrone-cron-cli-suppression-" },
       async (state) => {
         await state.writeConfig({});
         const storePath = state.statePath("cron", "jobs.json");

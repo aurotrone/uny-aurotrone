@@ -31,7 +31,7 @@ struct ChatTranscriptLoadingPlaceholder: View {
 
 extension View {
     /// Brings the transcript in after the skeleton on iOS; a no-op elsewhere.
-    func chatTranscriptReveal(isWaiting: Bool, session: OChatSessionTarget, isCached: Bool) -> some View {
+    func chatTranscriptReveal(isWaiting: Bool, session: AurotroneChatSessionTarget, isCached: Bool) -> some View {
         #if os(iOS)
         self.modifier(ChatTranscriptReveal(state: .init(isWaiting: isWaiting, session: session, isCached: isCached)))
         #else
@@ -58,7 +58,7 @@ struct ChatTranscriptSkeleton: View {
         let scale = self.bodyLine / 17
         let rows = Self.rows(scale: scale)
         Canvas { context, size in
-            let ink = GraphicsContext.Shading.color(OChatTheme.assistantText.opacity(0.07))
+            let ink = GraphicsContext.Shading.color(AurotroneChatTheme.assistantText.opacity(0.07))
             for row in rows {
                 let width = row.isBubble
                     ? min(row.width * scale, size.width * 0.8)
@@ -89,8 +89,8 @@ struct ChatTranscriptSkeleton: View {
     /// one prose line plus its 10 pt padding, agent prose 5 pt into its row at the reading line
     /// height, and 18 pt wherever the author changes.
     private static func rows(scale: CGFloat) -> [Bar] {
-        let size = OChatTypography.transcriptBodySize * scale
-        let reading = OChatTypography.Reading.self
+        let size = AurotroneChatTypography.transcriptBodySize * scale
+        let reading = AurotroneChatTypography.Reading.self
         let line = size * reading.proseNaturalLineHeight, pitch = size * reading.lineHeight, bar = 8 * scale
         let bubble = line + 20, proseInset: CGFloat = 5, authorGap: CGFloat = 18
         var top: CGFloat = 6 + ChatRowSpacing.firstTop
@@ -125,7 +125,7 @@ struct ChatTranscriptReveal: ViewModifier {
 
     struct Phase: Equatable {
         let isWaiting: Bool
-        let session: OChatSessionTarget
+        let session: AurotroneChatSessionTarget
         let isCached: Bool
     }
 

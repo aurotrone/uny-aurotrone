@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { resolveBundledPluginsDir } from "../plugins/bundled-dir.js";
 import type { PluginPackageChannel } from "../plugins/manifest.js";
 import { BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES } from "../plugins/official-external-plugin-bundled-catalogs.js";
@@ -41,7 +41,7 @@ function readBundledExtensionCatalogEntriesSync(
 
 function readOfficialCatalogFileSync(): ChannelCatalogEntryLike[] {
   const bundledExternalEntries = [...BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES];
-  const packageRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (packageRoot) {
     const candidate = path.join(packageRoot, OFFICIAL_CHANNEL_CATALOG_RELATIVE_PATH);
     const payload = readPluginCacheJsonFile(candidate);

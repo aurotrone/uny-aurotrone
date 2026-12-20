@@ -1,7 +1,7 @@
 import {
   expectProviderOnboardMergedLegacyConfig,
   expectProviderOnboardPrimaryAndFallbacks,
-} from "o/plugin-sdk/provider-test-contracts";
+} from "aurotrone/plugin-sdk/provider-test-contracts";
 import { describe, expect, it } from "vitest";
 import { MISTRAL_DEFAULT_MODEL_REF } from "./model-definitions.js";
 import { applyMistralConfig, applyMistralProviderConfig } from "./onboard.js";

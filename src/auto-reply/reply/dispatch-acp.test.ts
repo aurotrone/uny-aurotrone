@@ -2,7 +2,7 @@ import path from "node:path";
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
 import type { AcpElicitationHandler } from "@aurotrone/acp-core/runtime/types";
 import { detectMime } from "@aurotrone/media-core/mime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { DecisionReceiptV1 } from "../../../packages/gateway-protocol/src/index.js";
 import { MediaUnderstandingSkipError } from "../../../packages/media-understanding-common/src/errors.js";
@@ -18,7 +18,7 @@ import { buildChannelInboundEventContext } from "../../channels/inbound-event/co
 import { createHostChannelInboundEventContextBuilder } from "../../channels/inbound-event/host-context-builder.js";
 import { createChannelAdmissionAudit } from "../../channels/message-access/admission-evidence.js";
 import { createHostChannelIngressRuntime } from "../../channels/message-access/runtime.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -36,7 +36,7 @@ import type { ApplyMediaUnderstandingResult } from "../../media-understanding/ap
 import type { MediaAttachment } from "../../media-understanding/types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { withFetchPreconnect } from "../../test-utils/fetch-mock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { ReplyDispatchRun } from "../get-reply-options.types.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import type { ReplyPayload } from "../types.js";
@@ -72,8 +72,8 @@ const auditMocks = vi.hoisted(() => ({
 }));
 
 const policyMocks = vi.hoisted(() => ({
-  resolveAcpDispatchPolicyError: vi.fn<(cfg: OConfig) => AcpRuntimeError | null>(() => null),
-  resolveAcpAgentPolicyError: vi.fn<(cfg: OConfig, agent: string) => AcpRuntimeError | null>(
+  resolveAcpDispatchPolicyError: vi.fn<(cfg: AurotroneConfig) => AcpRuntimeError | null>(() => null),
+  resolveAcpAgentPolicyError: vi.fn<(cfg: AurotroneConfig, agent: string) => AcpRuntimeError | null>(
     () => null,
   ),
 }));
@@ -141,7 +141,7 @@ const diagnosticMocks = vi.hoisted(() => ({
 
 const sessionMetaMocks = vi.hoisted(() => ({
   readAcpSessionEntry: vi.fn<
-    (params: { sessionKey: string; cfg?: OConfig }) => AcpSessionStoreEntry | null
+    (params: { sessionKey: string; cfg?: AurotroneConfig }) => AcpSessionStoreEntry | null
   >(() => null),
 }));
 
@@ -158,7 +158,7 @@ vi.mock("../../infra/outbound/session-binding-service.js", () => bindingServiceM
 vi.mock("./dispatch-acp-manager.runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./dispatch-acp-manager.runtime.js")>()),
   getAcpSessionManager: () => managerMocks,
-  readAcpSessionEntryAsync: async (params: { sessionKey: string; cfg?: OConfig }) =>
+  readAcpSessionEntryAsync: async (params: { sessionKey: string; cfg?: AurotroneConfig }) =>
     sessionMetaMocks.readAcpSessionEntry(params),
 }));
 
@@ -175,9 +175,9 @@ vi.mock("../../agents/command/acp-lifecycle.js", async (importOriginal) => {
 });
 
 vi.mock("../../acp/policy.js", () => ({
-  resolveAcpDispatchPolicyError: (cfg: OConfig) =>
+  resolveAcpDispatchPolicyError: (cfg: AurotroneConfig) =>
     policyMocks.resolveAcpDispatchPolicyError(cfg),
-  resolveAcpAgentPolicyError: (cfg: OConfig, agent: string) =>
+  resolveAcpAgentPolicyError: (cfg: AurotroneConfig, agent: string) =>
     policyMocks.resolveAcpAgentPolicyError(cfg, agent),
 }));
 
@@ -308,7 +308,7 @@ function imageHistory(
   };
 }
 
-function liveConfig(tts: OConfig["tts"]) {
+function liveConfig(tts: AurotroneConfig["tts"]) {
   return createAcpTestConfig({
     acp: { enabled: true, stream: { deliveryMode: "live" } },
     tts,
@@ -349,7 +349,7 @@ function mockVisibleTextTurn(text = "visible") {
 }
 
 function mockCaptionedTts(text: string) {
-  const mediaUrl = "/tmp/o-media/acp-tts.ogg";
+  const mediaUrl = "/tmp/aurotrone-media/acp-tts.ogg";
   ttsCapabilityMocks.captionedFinalText = true;
   ttsMocks.maybeApplyTtsToPayload.mockResolvedValueOnce({
     text,
@@ -876,7 +876,7 @@ describe("tryDispatchAcpReplyCore", () => {
   });
 
   it("keeps settled ACP completion aligned with transcript persistence during caller cancellation", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const target = {
         agentId: "codex-acp",
         sessionId: "acp-cancel-during-transcript",
@@ -1004,8 +1004,8 @@ describe("tryDispatchAcpReplyCore", () => {
   });
 
   it("never forwards PNG bytes or substitutes history for unknown media with PDF MIME", async () => {
-    const documentPath = "/tmp/o-acp-document.png";
-    const historyPath = "/tmp/o-acp-unrelated-history.png";
+    const documentPath = "/tmp/aurotrone-acp-document.png";
+    const historyPath = "/tmp/aurotrone-acp-unrelated-history.png";
     acpAttachmentBuffers.set(documentPath, ACP_PNG_IMAGE_BYTES);
     acpAttachmentBuffers.set(historyPath, ACP_PNG_IMAGE_BYTES);
     await runDispatch({
@@ -1023,8 +1023,8 @@ describe("tryDispatchAcpReplyCore", () => {
   });
 
   it("falls back to bounded, ordered, deduplicated history images when current image bytes are unusable", async () => {
-    const currentPath = "/tmp/o-acp-current-spoofed.bin";
-    const historyPath = "/tmp/o-acp-history-valid.bin";
+    const currentPath = "/tmp/aurotrone-acp-current-spoofed.bin";
+    const historyPath = "/tmp/aurotrone-acp-history-valid.bin";
     const stickerPath = "C:\\Users\\Alice\\Pictures\\sticker";
     const earlierPaths = Array.from({ length: 3 }, (_, index) => `/tmp/earlier-image-${index}.png`);
     for (const earlierPath of earlierPaths) {
@@ -1066,8 +1066,8 @@ describe("tryDispatchAcpReplyCore", () => {
   });
 
   it("omits described images while retaining first-read undescribed attachment bytes", async () => {
-    const describedPath = "/tmp/o-described-current.png";
-    const undescribedPath = "/tmp/o-undescribed-current.jpg";
+    const describedPath = "/tmp/aurotrone-described-current.png";
+    const undescribedPath = "/tmp/aurotrone-undescribed-current.jpg";
     const pdfPage = {
       type: "image" as const,
       mimeType: "image/png",
@@ -1108,8 +1108,8 @@ describe("tryDispatchAcpReplyCore", () => {
   });
 
   it("drops history when an unreadable current image was already described", async () => {
-    const currentPath = "/tmp/o-described-history-current.png";
-    const historyPath = "/tmp/o-described-history-previous.jpg";
+    const currentPath = "/tmp/aurotrone-described-history-current.png";
+    const historyPath = "/tmp/aurotrone-described-history-previous.jpg";
     acpAttachmentBuffers.set(historyPath, ACP_JPEG_IMAGE_BYTES);
     const description = {
       kind: "image.description" as const,
@@ -1140,7 +1140,7 @@ describe("tryDispatchAcpReplyCore", () => {
       mimeType: "image/png",
       data: Buffer.from("inline-image").toString("base64"),
     };
-    const historyPath = "/tmp/o-history-inline.png";
+    const historyPath = "/tmp/aurotrone-history-inline.png";
     acpAttachmentBuffers.set(historyPath, Buffer.from("history-image"));
 
     await runDispatch({
@@ -1329,11 +1329,11 @@ describe("tryDispatchAcpReplyCore", () => {
       targetSessionKey === canonicalSessionKey ? [sessionBinding(canonicalSessionKey, "work")] : [],
     );
     sessionMetaMocks.readAcpSessionEntry.mockImplementation(
-      (params: { sessionKey: string; cfg?: OConfig }) =>
+      (params: { sessionKey: string; cfg?: AurotroneConfig }) =>
         params.sessionKey === canonicalSessionKey
           ? {
               cfg: params.cfg ?? createAcpTestConfig(),
-              storePath: "/tmp/o-session-store.json",
+              storePath: "/tmp/aurotrone-session-store.json",
               sessionKey: canonicalSessionKey,
               storeSessionKey: canonicalSessionKey,
               acp: createAcpSessionMeta({
@@ -1466,7 +1466,7 @@ describe("tryDispatchAcpReplyCore", () => {
     async ({ captioned, stage }) => {
       ttsCapabilityMocks.captionedFinalText = captioned;
       mockVisibleTextTurn("Spoken answer.");
-      const mediaUrl = "/tmp/o-media/acp-tts.ogg";
+      const mediaUrl = "/tmp/aurotrone-media/acp-tts.ogg";
       ttsMocks.maybeApplyTtsToPayload.mockResolvedValueOnce({
         mediaUrl,
         audioAsVoice: true,

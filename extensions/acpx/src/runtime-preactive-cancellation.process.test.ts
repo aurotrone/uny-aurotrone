@@ -6,9 +6,9 @@ import {
   unregisterAcpRuntimeBackend,
   testing,
   tryDispatchAcpReplyHook,
-} from "o/plugin-sdk/acp-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createReplyDispatcher, getReplyFromConfig } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/acp-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createReplyDispatcher, getReplyFromConfig } from "aurotrone/plugin-sdk/reply-runtime";
 import { expect, it, vi } from "vitest";
 import { createTestGate, withProcessRuntime } from "./runtime-process.test-support.js";
 

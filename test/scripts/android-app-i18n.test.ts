@@ -155,7 +155,7 @@ function parseStringValues(source: string) {
 function findings(source: string, file = "ui/Example.kt", flavor = "main") {
   return findUnlocalizedAndroidUiLiterals(
     source,
-    `apps/android/app/src/${flavor}/java/ai/o/app/${file}`,
+    `apps/android/app/src/${flavor}/java/ai/aurotrone/app/${file}`,
   ).map((finding) => finding.source);
 }
 
@@ -165,7 +165,7 @@ const sortedMatches = (source: string, pattern: RegExp, group = 0) =>
 describe("Android app i18n resources", () => {
   it("verifies source coverage without translations and keeps strict artifact readers", async () => {
     const shellPath = path.resolve(
-      "apps/android/app/src/main/java/ai/o/app/ui/ShellScreen.kt",
+      "apps/android/app/src/main/java/ai/aurotrone/app/ui/ShellScreen.kt",
     );
     const missingArtifact = Object.assign(new Error("synthetic fixture omits fr"), {
       code: "ENOENT",
@@ -423,7 +423,7 @@ describe("Android app i18n resources", () => {
 
   it("preserves the existing Swedish app name", async () => {
     const strings = await readFile("apps/android/app/src/main/res/values-sv/strings.xml", "utf8");
-    expect(strings).toContain('<string name="app_name">O-nod</string>');
+    expect(strings).toContain('<string name="app_name">Aurotrone-nod</string>');
   });
 
   it.each<[string, string[], string]>([

@@ -11,7 +11,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { materializeDatabasePort } from "../infra/database-engine/port.worker.js";
 import { statePortProvider } from "../infra/database-engine/state-port.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import { pruneGenerations } from "../state/state-upgrade-restore.js";
 import {
   clonePostgresUpgrade,
@@ -21,7 +21,7 @@ import {
   retirePostgresUpgrade,
 } from "./database-backup.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 
@@ -64,20 +64,20 @@ describe.skipIf(!connection)("protected PostgreSQL upgrade carrier", () => {
     try {
       await client.query(
         `CREATE SCHEMA "${namespace}" AUTHORIZATION "${role}";
-         CREATE TABLE "${namespace}".o_schema_meta (store TEXT, version BIGINT, store_id TEXT);
-         GRANT SELECT ON "${namespace}".o_schema_meta TO "${role}"`,
+         CREATE TABLE "${namespace}".aurotrone_schema_meta (store TEXT, version BIGINT, store_id TEXT);
+         GRANT SELECT ON "${namespace}".aurotrone_schema_meta TO "${role}"`,
       );
       await client.query(
-        `INSERT INTO "${namespace}".o_schema_meta VALUES ('state', $1, $2)`,
+        `INSERT INTO "${namespace}".aurotrone_schema_meta VALUES ('state', $1, $2)`,
         [AUROTRONE_STATE_SCHEMA_VERSION, storeId],
       );
       {
         using anchor = openNodeSqliteDatabase(anchorPath);
         anchor.exec(
-          "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+          "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
         );
         anchor
-          .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+          .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
           .run(storeId, namespace);
       }
       const restricted = new URL(connection!);
@@ -188,7 +188,7 @@ describe.skipIf(!connection)("protected PostgreSQL upgrade carrier", () => {
         });
       }
       await runtimeClient.query(
-        `ALTER TABLE "${namespace}".o_schema_meta
+        `ALTER TABLE "${namespace}".aurotrone_schema_meta
            ADD COLUMN fingerprint TEXT,
            ADD COLUMN ddl_hash TEXT,
            ADD COLUMN server_major BIGINT,
@@ -197,7 +197,7 @@ describe.skipIf(!connection)("protected PostgreSQL upgrade carrier", () => {
       await runtimeClient.query(
         `GRANT USAGE ON SCHEMA "${namespace}" TO "${reader}", ${columnReaderIdentifier};
        GRANT SELECT ON "${namespace}".agent_deletion_journal TO "${reader}" WITH GRANT OPTION;
-       GRANT SELECT ON "${namespace}".o_schema_meta TO "${reader}";
+       GRANT SELECT ON "${namespace}".aurotrone_schema_meta TO "${reader}";
        ALTER DEFAULT PRIVILEGES IN SCHEMA "${namespace}" GRANT SELECT ON TABLES TO "${reader}"`,
       );
       await asRole(reader, () =>
@@ -209,7 +209,7 @@ describe.skipIf(!connection)("protected PostgreSQL upgrade carrier", () => {
            acl.grantee::regrole::text AS grantee, acl.privilege_type, acl.is_grantable
          FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace,
               LATERAL aclexplode(c.relacl) acl
-         WHERE n.nspname = $1 AND c.relname = 'o_schema_meta'
+         WHERE n.nspname = $1 AND c.relname = 'aurotrone_schema_meta'
          ORDER BY grantor, grantee, acl.privilege_type`;
       const originalMetadataAcl = (await runtimeClient.query(metadataAclQuery, [namespace])).rows;
       const sourceAclQuery = `SELECT 'schema' AS object, nspname AS name, nspacl::text AS acl
@@ -234,10 +234,10 @@ describe.skipIf(!connection)("protected PostgreSQL upgrade carrier", () => {
       {
         using anchor = openNodeSqliteDatabase(sourcePath);
         anchor.exec(
-          "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+          "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
         );
         anchor
-          .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+          .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
           .run(storeId, namespace);
       }
       const config = {
@@ -271,7 +271,7 @@ describe.skipIf(!connection)("protected PostgreSQL upgrade carrier", () => {
         expect(
           (
             await runtimeClient.query(
-              `SELECT store_id FROM "${clone.namespace}".o_schema_meta`,
+              `SELECT store_id FROM "${clone.namespace}".aurotrone_schema_meta`,
             )
           ).rows,
         ).toEqual([{ store_id: storeId }]);
@@ -363,7 +363,7 @@ describe.skipIf(!connection)("protected PostgreSQL upgrade carrier", () => {
       await fs.copyFile(sourcePath, foreignAnchor);
       {
         using anchor = openNodeSqliteDatabase(foreignAnchor);
-        anchor.prepare("UPDATE o_engine_anchor SET store_id = ?").run(randomUUID());
+        anchor.prepare("UPDATE aurotrone_engine_anchor SET store_id = ?").run(randomUUID());
       }
       await expect(retirePostgresUpgrade(foreignAnchor, config, [shadowPath])).rejects.toThrow(
         "store metadata",

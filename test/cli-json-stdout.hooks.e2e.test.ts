@@ -1,7 +1,7 @@
 import "../src/test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
@@ -113,7 +113,7 @@ describe("cli json stdout contract", () => {
     await withTempHome(
       async (tempHome) => {
         const stateDir = path.join(tempHome, "isolated-state");
-        const configPath = path.join(tempHome, "missing-o.json");
+        const configPath = path.join(tempHome, "missing-aurotrone.json");
         const workspaceHooksDir = path.join(stateDir, "workspace", "hooks");
         if ("remoteMissing" in testCase) {
           await fs.writeFile(configPath, JSON.stringify({ gateway: { mode: "remote" } }));
@@ -208,7 +208,7 @@ describe("cli json stdout contract", () => {
           await expect(fs.stat(configPath)).rejects.toMatchObject({ code: "ENOENT" });
         }
       },
-      { prefix: "o-hooks-json-failure-e2e-" },
+      { prefix: "aurotrone-hooks-json-failure-e2e-" },
     );
   });
 
@@ -216,7 +216,7 @@ describe("cli json stdout contract", () => {
     await withTempHome(
       async (tempHome) => {
         const result = runBuiltCli(tempHome, ["hooks", "--json", "list"], {
-          AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-o.json"),
+          AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
           AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
           AUROTRONE_GATEWAY_PORT: "1",
           AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
@@ -228,7 +228,7 @@ describe("cli json stdout contract", () => {
         );
         expect(result.stderr).toBe("");
       },
-      { prefix: "o-hooks-json-success-e2e-" },
+      { prefix: "aurotrone-hooks-json-success-e2e-" },
     );
   });
 });

@@ -84,7 +84,7 @@ it.each([
 );
 
 it.each(["codex", "openai"])("labels %s CLI auth before environment auth", async (provider) => {
-  const codexHome = provider === "openai" ? "/tmp/o-agent/codex-home" : undefined;
+  const codexHome = provider === "openai" ? "/tmp/aurotrone-agent/codex-home" : undefined;
   m.cli.mockReturnValue(createOAuthRefreshCredential());
   if (codexHome) {
     m.env.mockReturnValue({ apiKey: "env-key-placeholder", source: "env: OPENAI_API_KEY" });

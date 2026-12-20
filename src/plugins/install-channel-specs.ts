@@ -3,7 +3,7 @@ import {
   isExactSemverVersion,
   isPrereleaseSemverVersion,
   parseRegistryNpmSpec,
-  resolveOReleaseCohortVersion,
+  resolveAurotroneReleaseCohortVersion,
   type NpmSpecResolution,
   type ParsedRegistryNpmSpec,
 } from "../infra/npm-registry-spec.js";
@@ -154,7 +154,7 @@ function resolveCoreBoundNpmSpec(
         );
       }
       const installVersion = params.versionBoundToCore
-        ? resolveOReleaseCohortVersion(coreVersion)
+        ? resolveAurotroneReleaseCohortVersion(coreVersion)
         : coreVersion;
       return `${target.name}@${installVersion}`;
     }
@@ -175,7 +175,7 @@ export async function resolveNpmInstallSpecsForUpdateChannel(
     return {
       installSpec: result.ok ? installSpec : params.spec,
       recordSpec: params.spec,
-      minimumStableVersion: resolveOReleaseCohortVersion(params.coreVersion!),
+      minimumStableVersion: resolveAurotroneReleaseCohortVersion(params.coreVersion!),
       ...(result.ok ? { npmResolution: result.metadata } : {}),
     };
   }
@@ -265,13 +265,13 @@ async function resolveNewestCompatibleBetaChannelVersion(params: {
       findNewestCompatibleNpmResolution,
       resolvePrereleaseChannel,
     },
-    { validateOPackageInstallCompatibility },
+    { validateAurotronePackageInstallCompatibility },
   ] = await Promise.all([import("./install-npm-metadata.js"), import("./package-compat.js")]);
   const validate = (resolution: NpmSpecResolution) =>
-    validateOPackageInstallCompatibility({
+    validateAurotronePackageInstallCompatibility({
       currentHostVersion: hostVersion,
       pluginId: params.packageName,
-      packageMetadata: resolution.packageO,
+      packageMetadata: resolution.packageAurotrone,
     });
   const selectedError = validate(params.selected);
   if (!selectedError || !canResolveAroundCompatibilityError(selectedError)) {
@@ -326,7 +326,7 @@ export async function resolveAuroHubInstallSpecsForUpdateChannel(params: {
       installSpec,
       recordSpec: params.spec,
       ...(params.followStableChannel
-        ? { minimumStableVersion: resolveOReleaseCohortVersion(params.coreVersion!) }
+        ? { minimumStableVersion: resolveAurotroneReleaseCohortVersion(params.coreVersion!) }
         : {}),
       ...(npmSpec &&
       params.updateChannel === "stable" &&

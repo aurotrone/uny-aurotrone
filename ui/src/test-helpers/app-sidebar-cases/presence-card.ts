@@ -59,9 +59,9 @@ it("AppSidebar person activity card projects authorized facts and keeps links st
     ["iPad", "MacIntel", "webchat"],
     ["Mac", "MacARM64", "webchat"],
     ["Windows", "win32", "webchat"],
-    ["Mac", "macos", "ui", "o-tui", "o-macos"],
-    ["Mac", "macos", "ui", "o-macos", "o-tui"],
-    [undefined, "linux", "ui", undefined, "o-tui"],
+    ["Mac", "macos", "ui", "aurotrone-tui", "aurotrone-macos"],
+    ["Mac", "macos", "ui", "aurotrone-macos", "aurotrone-tui"],
+    [undefined, "linux", "ui", undefined, "aurotrone-tui"],
     [undefined, "freebsd", "cli"],
   ];
   gateway.publishEvent("presence", {
@@ -109,8 +109,8 @@ it("AppSidebar person activity card projects authorized facts and keeps links st
     "secret-title",
     "private-tab",
     "internal-host",
-    "o-tui",
-    "o-macos",
+    "aurotrone-tui",
+    "aurotrone-macos",
     "192.0.2.12",
     "Research global",
     "Visible 2",

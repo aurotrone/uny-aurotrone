@@ -7,7 +7,7 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { listSessionStateEventsSince } from "../../sessions/session-state-events.js";
 import * as terminalState from "../../sessions/subagent-terminal-state.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { withStateDirEnv } from "../../test-helpers/state-dir-env.js";
 import { holdStateDatabaseWriteTransaction } from "../../test-utils/state-database-contention.js";
 import { ACPX_STALE_HANDLE, AcpRuntimeError } from "../runtime/errors.js";
@@ -57,7 +57,7 @@ describe("ACP terminal state signals", () => {
   }
 
   it("records parented ACP turns only for human provenance", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const childSessionKey = "agent:main:acp:child-state";
       const { runtimeState, manager, input } = setupParentedTurn(childSessionKey);
 
@@ -143,7 +143,7 @@ describe("ACP terminal state signals", () => {
   );
 
   it("leaves a same-id predecessor's terminal outcome to it when a queued duplicate is cancelled", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const childSessionKey = "agent:main:acp:same-id-duplicate";
       const { runtimeState, manager, input } = setupParentedTurn(childSessionKey);
       const entered = createDeferred();
@@ -182,11 +182,11 @@ describe("ACP terminal state signals", () => {
   });
 
   it("keeps Stop joined to a finishing ACP turn's physical terminal writer", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const childSessionKey = "agent:main:acp:contended-terminal";
       const { manager, input, runtimeState } = setupParentedTurn(childSessionKey);
       await manager.runTurn({ ...input, requestId: "warm-terminal-worker" });
-      const databasePath = resolveOStateSqlitePath();
+      const databasePath = resolveAurotroneStateSqlitePath();
       let holder: ReturnType<typeof holdStateDatabaseWriteTransaction> | undefined;
       const entered = createDeferred();
       const record = terminalState.recordSubagentTerminalState;

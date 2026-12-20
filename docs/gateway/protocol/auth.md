@@ -48,7 +48,7 @@ Owner page: [Gateway authentication](/gateway/authentication) — auth modes, to
   reads, not browser administration or standalone file access. Use the returned
   personal device credential for the browser's approved permissions. Paired native
   apps signed in through a trusted proxy use this credential to load plugin icons.
-  The `x-o-scopes` header can narrow ambient reads but cannot expand them.
+  The `x-aurotrone-scopes` header can narrow ambient reads but cannot expand them.
   Direct trusted-proxy HTTP APIs retain their documented scope-header contract.
 - `hello-ok.auth.scopes` is the current socket's live authority and matches the
   scopes enforced by RPC dispatch.

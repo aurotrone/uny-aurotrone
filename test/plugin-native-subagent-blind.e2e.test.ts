@@ -19,7 +19,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 const PLUGIN_ID = "blind-proof";
 const PROVIDER = "blindproof";
@@ -189,7 +189,7 @@ it.skipIf(process.platform === "win32")(
     const pluginDir = path.join(root, "plugins", PLUGIN_ID);
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },
@@ -227,7 +227,7 @@ it.skipIf(process.platform === "win32")(
       codeMode: false,
       toolSearch: false,
     };
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "native-blind-proof",
       config,
       env: { AUROTRONE_SKIP_PROVIDERS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },

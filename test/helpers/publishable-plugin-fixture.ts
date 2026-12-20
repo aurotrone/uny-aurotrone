@@ -49,7 +49,7 @@ export function writePublishablePluginFixture(
       extensions: ["./index.ts"],
       compat: { pluginApi: `>=${options.version}` },
       build: {
-        oVersion: options.version,
+        aurotroneVersion: options.version,
         ...(options.bundledDist ? { bundledDist: true } : {}),
       },
       install: { npmSpec: packageName },
@@ -72,7 +72,7 @@ export function writePublicRuntimeSurfacePluginFixture(repoDir: string) {
   for (const entry of ["api.ts", "runtime-api.ts"]) {
     writeFileSync(join(packageDir, entry), "export {};\n");
   }
-  writeJsonFile(join(packageDir, "o.plugin.json"), { id: extensionId });
+  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), { id: extensionId });
   mkdirSync(join(packageDir, "assets"));
   writeFileSync(join(packageDir, "assets", "icon.png"), "");
   writeFileSync(

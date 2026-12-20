@@ -10,7 +10,7 @@ const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 describePosix("native prepare-gates comparison base", () => {
   it("accepts inherited growth at the captured fork but rejects new candidate growth", () => {
-    const f = createMainRefreshFixture(tempDirs.make("o-pr-gate-base-"));
+    const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-gate-base-"));
     const quote = (value: string) => `'${value.replace(/'/gu, `'\\''`)}'`;
     const loader = quote(join(process.cwd(), "scripts/tsx.mjs"));
     const node = quote(process.execPath);

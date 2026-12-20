@@ -15,7 +15,7 @@ beforeEach(() => {
   root = dirs.make("session-entry-document-");
   fs.writeFileSync(
     path.join(root, "index.html"),
-    '<!doctype html><html><head><script type="module" src="./assets/app.js"></script></head><body><o-app></o-app></body></html>',
+    '<!doctype html><html><head><script type="module" src="./assets/app.js"></script></head><body><aurotrone-app></aurotrone-app></body></html>',
   );
 });
 afterEach(() => clearRuntimeConfigSnapshot());
@@ -40,7 +40,7 @@ it.each(["token", "password", "trusted-proxy"] as const)(
   "opts only proxy-authenticated app documents into direct chat navigation: %s",
   async (mode) => {
     const response = await document({ auth: { mode, allowTailscale: false } });
-    expect(response.getBody().includes('data-o-proxy-session-entry="true"')).toBe(
+    expect(response.getBody().includes('data-aurotrone-proxy-session-entry="true"')).toBe(
       mode === "trusted-proxy",
     );
   },
@@ -55,6 +55,6 @@ it("withholds mounted and ordinary app documents after authority changes", async
   for (const denied of [revoked, plain]) {
     expect(denied.res.statusCode).toBe(403);
     expect(denied.setHeader).not.toHaveBeenCalledWith("Location", expect.anything());
-    expect(denied.getBody()).not.toContain("o-app");
+    expect(denied.getBody()).not.toContain("aurotrone-app");
   }
 });

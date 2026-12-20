@@ -1,31 +1,31 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { inspect } from "node:util";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { resetGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { runInHarnessToolAuthorityForTest } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { appendSqliteSessionTranscriptEventForTest } from "o/plugin-sdk/sqlite-runtime-testing";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resetGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { runInHarnessToolAuthorityForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { appendSqliteSessionTranscriptEventForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runAcpHarnessAttempt } from "./harness-attempt.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 
 const streamMock = vi.hoisted(() => ({ consume: vi.fn() }));
-vi.mock("o/plugin-sdk/acp-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/acp-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>()),
   consumeAcpTurnStream: streamMock.consume,
 }));
 const transcriptMock = vi.hoisted(() => ({ appendStrict: vi.fn() }));
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/session-transcript-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>()),
   appendSessionTranscriptMessageByIdentityStrict: transcriptMock.appendStrict,
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "acpx-replay-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "acpx-replay-", applyEnv: true });
   resetGlobalHookRunner();
   streamMock.consume
     .mockReset()
@@ -77,7 +77,7 @@ function messageFor(
       content: step.text,
       timestamp,
       idempotencyKey: `${step.runId}:user`,
-      ...(step.steerTargetRunId ? { __o: { steerTargetRunId: step.steerTargetRunId } } : {}),
+      ...(step.steerTargetRunId ? { __aurotrone: { steerTargetRunId: step.steerTargetRunId } } : {}),
     };
   }
   return {

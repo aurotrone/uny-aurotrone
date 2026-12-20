@@ -1,14 +1,14 @@
 import { vi } from "vitest";
 import type { ChannelGatewayContext } from "../../channels/plugins/types.adapters.js";
 import type { ChannelAccountSnapshot } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { createRuntimeEnv } from "../../test-utils/plugin-runtime-env.js";
 
 export function createStartAccountContext<TAccount extends { accountId: string }>(params: {
   account: TAccount;
   abortSignal?: AbortSignal;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   runtime?: RuntimeEnv;
   statusPatchSink?: (next: ChannelAccountSnapshot) => void;
 }): ChannelGatewayContext<TAccount> {
@@ -21,7 +21,7 @@ export function createStartAccountContext<TAccount extends { accountId: string }
   return {
     accountId: params.account.accountId,
     account: params.account,
-    cfg: params.cfg ?? ({} as OConfig),
+    cfg: params.cfg ?? ({} as AurotroneConfig),
     runtime: params.runtime ?? createRuntimeEnv(),
     abortSignal: params.abortSignal ?? new AbortController().signal,
     log: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },

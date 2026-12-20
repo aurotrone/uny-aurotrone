@@ -430,7 +430,7 @@ async function sample(arm: Arm, stage: string, index: number, action: (typeof ac
   const requestCount = () =>
     arm.page.evaluate(
       (method) =>
-        (window as MockGatewayWindow).oControlUiE2eGateway!.requests.reduce(
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests.reduce(
           (n, r) => n + Number(r.method === method),
           0,
         ),

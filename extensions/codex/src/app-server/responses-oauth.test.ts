@@ -1,4 +1,4 @@
-import type { AuthProfileCredential, AuthProfileStore } from "o/plugin-sdk/agent-runtime";
+import type { AuthProfileCredential, AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   createCodexResponsesOAuth,
@@ -10,8 +10,8 @@ const owner = vi.hoisted(() => ({
   resolve: vi.fn(),
   readCurrent: vi.fn<() => AuthProfileCredential | undefined>(),
 }));
-vi.mock("o/plugin-sdk/agent-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/agent-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/agent-runtime")>()),
   findPersistedAuthProfileCredentialAsync: async () => owner.credential,
   resolveApiKeyForProfile: owner.resolve,
 }));
@@ -105,9 +105,9 @@ function pendingFence() {
   return {
     ...rest,
     access:
-      "o-oauth-refresh-fence:v1:0123456789abcdef0123456789abcdef:access:37a0fe0429d128e8102d651fb8c78266739a4cee85cb5f6f492ebd0994b2a013",
+      "aurotrone-oauth-refresh-fence:v1:0123456789abcdef0123456789abcdef:access:37a0fe0429d128e8102d651fb8c78266739a4cee85cb5f6f492ebd0994b2a013",
     refresh:
-      "o-oauth-refresh-fence:v1:0123456789abcdef0123456789abcdef:refresh:9414cbfe06eb993dafcd4864c92b06108e31361731dbabe2f382ef2d5124209a",
+      "aurotrone-oauth-refresh-fence:v1:0123456789abcdef0123456789abcdef:refresh:9414cbfe06eb993dafcd4864c92b06108e31361731dbabe2f382ef2d5124209a",
   };
 }
 

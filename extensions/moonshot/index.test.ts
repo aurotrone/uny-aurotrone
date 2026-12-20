@@ -1,27 +1,27 @@
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { attachModelProviderRequestTransport } from "o/plugin-sdk/agent-harness-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { attachModelProviderRequestTransport } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createAssistantMessageEventStream,
   type Context,
   type Model,
   type ProviderContext,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import {
   createRuntimeEnv,
   registerSingleProviderPlugin,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   resolveAgentModelPrimaryValue,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
-import { createCapturedThinkingConfigStream } from "o/plugin-sdk/provider-test-contracts";
-import { withServer } from "o/plugin-sdk/test-env";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
+import { createCapturedThinkingConfigStream } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { wrapMoonshotStream } from "./native-video.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   buildMoonshotProvider,
   MOONSHOT_BASE_URL,
@@ -35,7 +35,7 @@ beforeAll(async () => {
   provider = await registerSingleProviderPlugin(plugin);
 });
 
-async function applyConfig(methodId: string, config: OConfig) {
+async function applyConfig(methodId: string, config: AurotroneConfig) {
   const runNonInteractive = provider.auth.find(
     (method) => method.id === methodId,
   )!.runNonInteractive!;
@@ -360,7 +360,7 @@ it("sends ordered video_url content through the real Chat Completions transport"
       });
       await stream.result();
       const body = JSON.stringify(callerPayload);
-      expect(body).not.toMatch(/__o|\/private\//u);
+      expect(body).not.toMatch(/__aurotrone|\/private\//u);
       expect(body).toContain(MP4_A);
       expect(requestBody).toHaveProperty("reasoning_effort", "max");
       expect(requestBody).not.toHaveProperty("thinking");

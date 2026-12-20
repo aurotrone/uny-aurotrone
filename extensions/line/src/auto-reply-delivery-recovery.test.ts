@@ -1,5 +1,5 @@
 import { HTTPFetchError, type messagingApi } from "@line/bot-sdk";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createDeps,

@@ -40,8 +40,8 @@
     "scripts/tsconfig.json",
     "src/tsconfig.json",
     "src/gateway/tsconfig.json",
-    "src/state/o-state-schema.sql",
-    "src/state/o-agent-schema.sql"
+    "src/state/aurotrone-state-schema.sql",
+    "src/state/aurotrone-agent-schema.sql"
   ],
   "directories": [
     "packages/gateway-protocol/src",

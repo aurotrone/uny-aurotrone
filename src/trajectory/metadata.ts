@@ -2,7 +2,7 @@ import { omitUndefinedFields } from "@aurotrone/normalization-core/record-coerce
 import { resolveStateDir } from "../config/paths.js";
 import { redactConfigObject } from "../config/redact-snapshot.js";
 import type { SessionSystemPromptReport } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCommitHash } from "../infra/git-commit.js";
 import { resolveOsSummary } from "../infra/os-summary.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
@@ -21,13 +21,13 @@ import { memoizeFrozenPlainDataProjection } from "../shared/immutable-data.js";
 import type { SkillSnapshot } from "../skills/types.js";
 import { VERSION } from "../version.js";
 
-const redactTrajectoryConfig = memoizeFrozenPlainDataProjection((config: OConfig) =>
+const redactTrajectoryConfig = memoizeFrozenPlainDataProjection((config: AurotroneConfig) =>
   redactConfigObject(config),
 );
 
 type BuildTrajectoryRunMetadataParams = {
   env?: NodeJS.ProcessEnv;
-  config?: OConfig;
+  config?: AurotroneConfig;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   workspaceDir: string;
   sessionFile?: string;
@@ -146,7 +146,7 @@ function buildPluginsFromActiveRegistry() {
 }
 
 function buildPluginsFromManifest(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;

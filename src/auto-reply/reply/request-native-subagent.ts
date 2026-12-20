@@ -8,7 +8,7 @@ import { resolvePreparedSandboxRuntimeStatus } from "../../agents/sandbox/runtim
 import { resolveSessionModelRef } from "../../agents/session-model-ref.js";
 import { resolveStoredSessionPermissionPolicy } from "../../agents/tool-fs-policy.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   bindGatewayContextResolver,
   getPluginRuntimeGatewayRequestScope,
@@ -64,7 +64,7 @@ async function resolveCommandNativeSubagentEligibility(params: {
 
 export async function withRequesterNativeSubagents<T>(
   state: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionAgentId: string;
     sessionKey: string | undefined;
     entry: SessionEntry | undefined;
@@ -78,7 +78,7 @@ export async function withRequesterNativeSubagents<T>(
     assertCurrent: () => void;
     commitTurn: (assertCurrent: () => void) => Promise<boolean>;
     prepareAdmission?: (params: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       runId: string;
       agentId: string;
       operatorAuthority: AdmittedRunOperatorAuthority;
@@ -157,7 +157,7 @@ export async function withRequesterNativeSubagents<T>(
         const { createRequestNativeSubagentRuntime } =
           await import("../../agents/plugin-native-subagent.js");
         assertCurrent();
-        const prepareCurrentCapabilityProfile = async (config: OConfig) => {
+        const prepareCurrentCapabilityProfile = async (config: AurotroneConfig) => {
           assertCurrent();
           owner.assertOwnerCurrent?.();
           const sandbox = resolvePreparedSandboxRuntimeStatus({

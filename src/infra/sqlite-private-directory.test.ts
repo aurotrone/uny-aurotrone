@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { isPrivateDirectoryCreationRefused } from "./private-directory-creation.js";
 import { resolvePrivateSqliteSnapshotStagingRoot } from "./sqlite-private-directory.js";
-import * as tmpODir from "./tmp-o-dir.js";
+import * as tmpAurotroneDir from "./tmp-aurotrone-dir.js";
 import {
   createPrivateWindowsDirectory,
   createPrivateWindowsFile,
@@ -32,7 +32,7 @@ it.each([
     const base = selectionDirs.make("sqlite-cache-selection-");
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     const resolveTempRoot = vi
-      .spyOn(tmpODir, "resolvePreferredOTmpDir")
+      .spyOn(tmpAurotroneDir, "resolvePreferredAurotroneTmpDir")
       .mockImplementation((options) => options?.preferredDir ?? "");
 
     const resolveRoot = (root: string | undefined) =>
@@ -76,11 +76,11 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
     const first = resolve(path.join(root, "first"));
     const cache = path.dirname(first);
     const copy = [
-      "o-sqlite-readonly-v2-aB3dE6",
-      "o-sqlite-readonly-v2-fG7hI9",
+      "aurotrone-sqlite-readonly-v2-aB3dE6",
+      "aurotrone-sqlite-readonly-v2-fG7hI9",
     ] as const;
-    expect(resolve(path.join(first, ...copy, "o-state"))).toBe(first);
-    const others = [first, path.join(cache, copy[0], "o-state")].map(resolve);
+    expect(resolve(path.join(first, ...copy, "aurotrone-state"))).toBe(first);
+    const others = [first, path.join(cache, copy[0], "aurotrone-state")].map(resolve);
     for (const other of others) {
       expect(path.dirname(other)).toBe(cache);
       expect(path.basename(other)).toMatch(/^sqlite-[a-f0-9]{24}$/u);
@@ -94,7 +94,7 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
   it.each(["parent-file", "existing-directory"] as const)(
     "preserves the semantic %s error and records a confirmed refusal",
     (kind) => {
-      const root = tempDirs.make("o-private-preflight-");
+      const root = tempDirs.make("aurotrone-private-preflight-");
       const parent = path.join(root, "parent");
       const directory = kind === "parent-file" ? path.join(parent, "child") : parent;
       if (kind === "parent-file") {
@@ -116,7 +116,7 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
   );
 
   it("does not call a failed dispatched creation a confirmed refusal", () => {
-    const root = tempDirs.make("o-private-dispatched-");
+    const root = tempDirs.make("aurotrone-private-dispatched-");
     const directory = path.join(root, "created");
     const failure = new Error("creation lost its completion receipt");
     const mkdir = fs.mkdirSync;
@@ -134,7 +134,7 @@ describe.skipIf(process.platform === "win32")("private creation adapter on the n
   });
 
   it("returns an owned private descriptor and preserves an existing file", () => {
-    const root = tempDirs.make("o-private-owner-");
+    const root = tempDirs.make("aurotrone-private-owner-");
     const file = path.join(root, "private");
     const owner = createPrivateWindowsFile(file);
     try {

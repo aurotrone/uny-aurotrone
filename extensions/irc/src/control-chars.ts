@@ -1,4 +1,4 @@
-export { containsAsciiControlCharacter as hasIrcControlChars } from "o/plugin-sdk/string-normalization-runtime";
+export { containsAsciiControlCharacter as hasIrcControlChars } from "aurotrone/plugin-sdk/string-normalization-runtime";
 
 function isIrcControlChar(charCode: number): boolean {
   return charCode <= 0x1f || charCode === 0x7f;

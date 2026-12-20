@@ -10,7 +10,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { loadGitHubDetail } from "../../extensions/github/api.js";
 import type { ControlUiGitHubPreviewIdentity } from "../../extensions/github/src/preview-contract.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 
 const samples = Number(process.argv[2] ?? 1_000);
 const concurrency = Number(process.argv[3] ?? 2);
@@ -150,7 +150,7 @@ try {
     fixtureDir = await fs.mkdtemp(path.join(fixtureRoot, "github-reader-measure-"));
     const env = { AUROTRONE_STATE_DIR: fixtureDir };
     const profileId = `ghp_${"1".repeat(32)}`;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: { github: { profileId } },
       agents: {
         entries: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`agent-${i}`, {}])),

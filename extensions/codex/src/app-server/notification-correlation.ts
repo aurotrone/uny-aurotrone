@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type JsonObject, type JsonValue } from "./protocol.js";
 
 export function isCodexNotificationForTurn(

@@ -15,7 +15,7 @@ afterEach(() => {
 async function withState(
   run: (params: { agentDir: string; configPath: string }) => Promise<void>,
 ): Promise<void> {
-  await withTestDir({ prefix: "o-lifecycle-action-preflight-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-lifecycle-action-preflight-" }, async (root) => {
     const stateDir = path.join(root, "state");
     const configPath = path.join(root, "aurotrone.json");
     const agentDir = path.join(stateDir, "agents", "main", "agent");
@@ -26,7 +26,7 @@ async function withState(
     vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
     resetConfigRuntimeState();
     await run({ agentDir, configPath });
-    await expect(fs.access(path.join(stateDir, "state", "o.sqlite"))).rejects.toMatchObject({
+    await expect(fs.access(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
@@ -69,7 +69,7 @@ it("validates plugins only for actions that start the service", async () => {
     const pluginRoot = path.join(path.dirname(configPath), "migration-fixture");
     await fs.mkdir(pluginRoot);
     await fs.writeFile(path.join(pluginRoot, "index.js"), "export default {};\n");
-    await writeJson(path.join(pluginRoot, "o.plugin.json"), {
+    await writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
       id: "migration-fixture",
       configSchema: {
         type: "object",

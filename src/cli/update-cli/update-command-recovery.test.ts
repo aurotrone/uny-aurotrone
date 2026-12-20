@@ -24,10 +24,10 @@ import {
   UpdateRecoveryRequiredError,
 } from "../../infra/update-run-recovery.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { cleanupUpdateCommandTest } from "./update-command-cleanup.test-support.js";
 import { snapshotUpdateFixtureTree } from "./update-command-filesystem-snapshot.test-support.js";
@@ -55,7 +55,7 @@ describe("package finalization recovery targets", () => {
     const params: Parameters<typeof assertUpdateCommandPackageFinalization>[0] & {
       root: string;
     } = { root, opts: { run }, result: resultFixture(undefined) };
-    return { run, params, databasePath: resolveOStateSqlitePath(env) };
+    return { run, params, databasePath: resolveAurotroneStateSqlitePath(env) };
   }
 
   it.each(
@@ -73,7 +73,7 @@ describe("package finalization recovery targets", () => {
     } else if (kind === "distinct-target") {
       first.params.ownedManagedUpdateEnv = other!.run.env;
     }
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const read = vi.spyOn(fs, "readdir");
     const prepare = vi.spyOn(snapshots, "prepareSqliteReadOnlyLocationSync");
     if (kind === "retargeted") {
@@ -98,7 +98,7 @@ describe("package finalization recovery targets", () => {
       recoveryPaths.map((databasePath) => path.dirname(databasePath)),
     );
     expect(prepare.mock.calls.map(([pathname]) => pathname)).toEqual(
-      phase === "settlement" ? [resolveOStateSqlitePath(first.run.env)] : [],
+      phase === "settlement" ? [resolveAurotroneStateSqlitePath(first.run.env)] : [],
     );
   });
 
@@ -118,7 +118,7 @@ describe("package finalization recovery targets", () => {
           }
         },
       };
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       observeStat(path.dirname(first.databasePath), () => {
         current = false;
       });
@@ -176,7 +176,7 @@ it("refuses to serialize live authority into a legacy migrated worker", async ()
       [],
     ),
   ).rejects.toMatchObject({ name: "UpdateCommandRecoveryPendingError" });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect(loadUpdateRecovery(f.run.runId, f.options)?.terminal).toBeUndefined();
 });
 
@@ -195,11 +195,11 @@ describe("historical terminal completion diagnostics", () => {
       );
     }
     const saved = JSON.stringify(legacyRecord(f.record), null, 2);
-    const source = openOStateDatabase(f.options);
+    const source = openAurotroneStateDatabase(f.options);
     source.db
       .prepare("UPDATE config_machine_state SET value_json=? WHERE state_key=?")
       .run(saved, "update.recovery." + f.run.runId);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const { dir: directory, base: basename } = path.parse(source.path);
     const family = async () =>
       Promise.all(

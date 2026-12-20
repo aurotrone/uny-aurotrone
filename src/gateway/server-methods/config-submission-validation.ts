@@ -2,7 +2,7 @@ import { normalizeStringEntries } from "@aurotrone/normalization-core/string-nor
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { formatConfigIssueLines } from "../../config/issue-format.js";
 import { normalizeSubmittedConfigModelRefs } from "../../config/model-input-normalization.js";
-import type { ConfigValidationIssue, OConfig } from "../../config/types.o.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   validateConfigObjectRawWithPlugins,
   validateConfigObjectWithPlugins,
@@ -32,9 +32,9 @@ export function validateSubmittedConfigOrRespond(params: {
   candidate: unknown;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   respond: RespondFn;
-}): { validationCandidate: OConfig; config: OConfig } | null {
+}): { validationCandidate: AurotroneConfig; config: AurotroneConfig } | null {
   // SAFETY: normalization is shape-preserving; the raw validator below remains authoritative.
-  const normalizationCandidate = params.candidate as OConfig;
+  const normalizationCandidate = params.candidate as AurotroneConfig;
   const validationCandidate = normalizeSubmittedConfigModelRefs(
     normalizationCandidate,
     params.pluginMetadataSnapshot?.owners.modelIdNormalizationPolicies,

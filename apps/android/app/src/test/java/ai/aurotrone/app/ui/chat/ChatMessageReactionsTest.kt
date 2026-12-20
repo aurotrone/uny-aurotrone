@@ -1,9 +1,9 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatReactionSummary
-import ai.o.app.gateway.MessageReactionSummaryIdentitiesItem
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatReactionSummary
+import ai.aurotrone.app.gateway.MessageReactionSummaryIdentitiesItem
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf

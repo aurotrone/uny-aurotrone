@@ -36,7 +36,7 @@ export async function invokePluginArtifactInstallMock<
   ) {
     return result;
   }
-  return await withTempDir("o-plugin-staged-", async (dir) => {
+  return await withTempDir("aurotrone-plugin-staged-", async (dir) => {
     const rootDir = fs.realpathSync(dir);
     const { manifest } = fixture ?? {};
     createColdPluginFixture({ rootDir, pluginId, packageVersion: version || undefined, manifest });
@@ -123,14 +123,14 @@ export function createCapabilityConsentPackageFactory(
       },
       "index.js": "export default () => {};\n",
       "children/addon/addon.js": "export default () => {};\n",
-      "o.plugin.json": {
+      "aurotrone.plugin.json": {
         id: params.pluginId,
         name: "Consent fixture",
         version: params.version,
         providers: ["root-provider"],
         configSchema: { type: "object" },
       },
-      "children/addon/o.plugin.json": {
+      "children/addon/aurotrone.plugin.json": {
         id: `${params.pluginId}-addon`,
         providers: params.childProviders,
         configSchema: { type: "object" },

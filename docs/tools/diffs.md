@@ -28,7 +28,7 @@ The [Control UI](/web/control-ui) already highlights inline tool diffs and sessi
     on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
 
     `diffs` and its language pack ship as separate packages rather than with
-    O. The package name selects AuroHub by default. Use
+    Aurotrone. The package name selects AuroHub by default. Use
     `npm:@aurotrone/diffs` to install directly from npm.
 
   </Step>
@@ -273,7 +273,7 @@ Supported `defaults` keys: `fontFamily`, `fontSize`, `lineSpacing`, `layout`, `s
       diffs: {
         enabled: true,
         config: {
-          viewerBaseUrl: "https://gateway.example.com/o",
+          viewerBaseUrl: "https://gateway.example.com/aurotrone",
         },
       },
     },
@@ -306,8 +306,8 @@ Supported `defaults` keys: `fontFamily`, `fontSize`, `lineSpacing`, `layout`, `s
 
 ## Artifact lifecycle and storage
 
-- Viewer HTML and metadata live in the shared `state/o.sqlite` database under the Diffs plugin blob namespace. HTML is gzip-compressed. SQLite stores only a SHA-256 hash of the random URL token, not the token itself.
-- Rendered PNG/PDF files remain temporary materializations under `$TMPDIR/o-diffs` because channel delivery requires a file path. SQLite owns their expiry metadata. Aurotrone writes no JSON sidecars.
+- Viewer HTML and metadata live in the shared `state/aurotrone.sqlite` database under the Diffs plugin blob namespace. HTML is gzip-compressed. SQLite stores only a SHA-256 hash of the random URL token, not the token itself.
+- Rendered PNG/PDF files remain temporary materializations under `$TMPDIR/aurotrone-diffs` because channel delivery requires a file path. SQLite owns their expiry metadata. Aurotrone writes no JSON sidecars.
 - Default artifact TTL: 30 minutes. Maximum accepted TTL: 6 hours.
 - Cleanup runs opportunistically after each artifact create call. Expired SQLite rows are deleted first, followed by any corresponding PNG/PDF directory.
 - A fallback sweep removes rowless temporary folders older than 24 hours. Legacy `meta.json`, `file-meta.json`, and `viewer.html` caches are not imported or read.

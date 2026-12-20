@@ -47,7 +47,7 @@ function expectExit(
   }
 }
 function writeTarballs(root: string, names: string[], version: string) {
-  const files = names.map((name) => `o-${name}-${version}.tgz`);
+  const files = names.map((name) => `aurotrone-${name}-${version}.tgz`);
   writeFiles(root, Object.fromEntries(files.map((file) => [file, "fixture"])));
   return files.map((file) => join(root, file));
 }
@@ -74,7 +74,7 @@ const nodeEnv = (root: string) => ({
 });
 
 function createPackedTargetFixture(command: CommandFixture) {
-  const root = command.createTempDir("o-release-check-target-");
+  const root = command.createTempDir("aurotrone-release-check-target-");
   const packageJson = JSON.stringify(packageManifest);
   const packedRoot = join(root, "package");
   const packedFiles = {
@@ -135,7 +135,7 @@ describe("release-check", () => {
     await command.lifetime.run(async () => {
       const { root, packedRoot } = createPackedTargetFixture(command);
       const toolingRoot = join(root, "tooling");
-      const workflow = parse(readText(".github/workflows/o-npm-preflight.yml"));
+      const workflow = parse(readText(".github/workflows/aurotrone-npm-preflight.yml"));
       const checkout = workflow.jobs.check_contents_npm.steps.find(
         (step: { name?: string }) => step.name === "Checkout trusted Plugin SDK API tooling",
       );
@@ -386,7 +386,7 @@ console.log(JSON.stringify({
   });
 
   it.for([true, false])("resolves core tarballs (AI=%s)", (requiresAi, { command }) => {
-    const root = command.createTempDir("o-release-check-tarball-test-");
+    const root = command.createTempDir("aurotrone-release-check-tarball-test-");
     const names = requiresAi
       ? ["ai", "gateway-client", "gateway-protocol"]
       : ["gateway-protocol", "gateway-client"];
@@ -399,38 +399,38 @@ console.log(JSON.stringify({
   });
 
   it("writes a gateway-only project when the root does not require AI", ({ command }) => {
-    const root = command.createTempDir("o-release-check-install-test-");
+    const root = command.createTempDir("aurotrone-release-check-install-test-");
     writeInstallManifest(
       root,
-      "/tmp/o.tgz",
-      ["/tmp/o-gateway-client.tgz", "/tmp/o-gateway-protocol.tgz"],
+      "/tmp/aurotrone.tgz",
+      ["/tmp/aurotrone-gateway-client.tgz", "/tmp/aurotrone-gateway-protocol.tgz"],
       false,
     );
     expect(JSON.parse(readText(root, "package.json"))).toEqual({
       private: true,
       dependencies: {
-        "@aurotrone/gateway-client": "file:///tmp/o-gateway-client.tgz",
-        "@aurotrone/gateway-protocol": "file:///tmp/o-gateway-protocol.tgz",
-        aurotrone: "file:///tmp/o.tgz",
+        "@aurotrone/gateway-client": "file:///tmp/aurotrone-gateway-client.tgz",
+        "@aurotrone/gateway-protocol": "file:///tmp/aurotrone-gateway-protocol.tgz",
+        aurotrone: "file:///tmp/aurotrone.tgz",
       },
     });
   });
 
   it("packs the local AI workspace when no prepared tarball is supplied", ({ command }) => {
-    const root = command.createTempDir("o-release-check-ai-pack-test-");
+    const root = command.createTempDir("aurotrone-release-check-ai-pack-test-");
     const tarballs = prepareTarballs({
       tmpRoot: root,
       packLocalAi: (packDestination) => {
-        const filename = "o-ai-2026.7.1-beta.3.tgz";
+        const filename = "aurotrone-ai-2026.7.1-beta.3.tgz";
         writeFileSync(join(packDestination, filename), "fixture");
         return [{ filename }];
       },
     });
-    expect(tarballs).toEqual([join(root, "ai-pack", "o-ai-2026.7.1-beta.3.tgz")]);
+    expect(tarballs).toEqual([join(root, "ai-pack", "aurotrone-ai-2026.7.1-beta.3.tgz")]);
   });
 
   it("prefers prepared core package tarballs over packing the AI workspace", ({ command }) => {
-    const root = command.createTempDir("o-release-check-ai-pack-test-");
+    const root = command.createTempDir("aurotrone-release-check-ai-pack-test-");
     const preparedDir = join(root, "prepared");
     const prepared = writeTarballs(
       preparedDir,
@@ -448,16 +448,16 @@ console.log(JSON.stringify({
   });
 
   it("rejects a packed install without the local AI tarball", ({ command }) => {
-    const root = command.createTempDir("o-release-check-install-test-");
-    for (const tarballs of [[], ["/tmp/o-ai-one.tgz", "/tmp/o-ai-two.tgz"]]) {
-      expect(() => writeInstallManifest(root, "/tmp/o.tgz", tarballs)).toThrow(
+    const root = command.createTempDir("aurotrone-release-check-install-test-");
+    for (const tarballs of [[], ["/tmp/aurotrone-ai-one.tgz", "/tmp/aurotrone-ai-two.tgz"]]) {
+      expect(() => writeInstallManifest(root, "/tmp/aurotrone.tgz", tarballs)).toThrow(
         "requires exactly one @aurotrone/ai tarball",
       );
     }
   });
 
   it("rejects missing, incomplete, or ambiguous tarball directories", ({ command }) => {
-    const root = command.createTempDir("o-release-check-tarball-test-");
+    const root = command.createTempDir("aurotrone-release-check-tarball-test-");
     expect(() => resolveTarballs(join(root, "missing"))).toThrow(
       RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR_ENV,
     );

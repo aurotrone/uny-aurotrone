@@ -173,12 +173,12 @@ async function collectViolations(): Promise<PluginSdkViolation[]> {
 async function main(): Promise<void> {
   const violations = await collectViolations();
   if (violations.length === 0) {
-    console.log("OK: all referenced o/plugin-sdk/<subpath> imports are exported.");
+    console.log("OK: all referenced aurotrone/plugin-sdk/<subpath> imports are exported.");
     return;
   }
 
   console.error(
-    "Rule: every referenced o/plugin-sdk/<subpath> must be public or use its required private boundary.",
+    "Rule: every referenced aurotrone/plugin-sdk/<subpath> must be public or use its required private boundary.",
   );
   for (const violation of violations) {
     console.error(

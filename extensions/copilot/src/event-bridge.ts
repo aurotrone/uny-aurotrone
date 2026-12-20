@@ -2,18 +2,18 @@ import type { MessageOptions, SessionEvent, SessionEventType } from "@microsoft/
 import {
   emitAgentEvent,
   projectAgentToolActivity,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type {
   AgentHarnessAttemptResult,
   AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   withToolResultContentSource,
   type getInternalToolResultContentSource,
-} from "o/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   buildAssistantMessage,
   buildAssistantProjectionGroup,
@@ -157,7 +157,7 @@ export function attachEventBridge(session: SessionLike, options: EventBridgeOpti
     const source = readNonEmptyString(event.data.source);
     const transformedContent =
       typeof event.data.transformedContent === "string" ? event.data.transformedContent : undefined;
-    const AurotroneMeta = projectSdkUserMetadata(event.data.attachments, source);
+    const openAuroMeta = projectSdkUserMetadata(event.data.attachments, source);
     const idempotencyKey = `copilot-sdk:${options.getSdkSessionId() ?? "unknown"}:${event.id}`;
     const hidden = event.data.isAutopilotContinuation === true || source === "skill-pdf";
     projection.journal.recordSdkUser({
@@ -174,7 +174,7 @@ export function attachEventBridge(session: SessionLike, options: EventBridgeOpti
         timestamp: resolveEventTimestamp(event.timestamp, projection.now),
         idempotencyKey,
         ...(hidden ? { display: false } : {}),
-        ...(AurotroneMeta ? { __o: AurotroneMeta } : {}),
+        ...(openAuroMeta ? { __aurotrone: openAuroMeta } : {}),
       } as Extract<AgentMessage, { role: "user" }>,
     });
   });

@@ -1,6 +1,6 @@
 import { dirname } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MemorySearchResult } from "../../memory-host-sdk/host/types.js";
 import type {
   MemoryPluginRuntime,
@@ -22,7 +22,7 @@ import type { GatewayRequestHandlerOptions } from "./types.js";
 
 type Client = NonNullable<Parameters<typeof handleGatewayRequest>[0]["client"]>;
 
-const providerConfig: OConfig = { agents: { entries: { main: {} } } };
+const providerConfig: AurotroneConfig = { agents: { entries: { main: {} } } };
 let config = providerConfig;
 const reference = { providerId: "records", id: "claim:42", revision: "r3" };
 const searchPage = {
@@ -185,7 +185,7 @@ describe("a role's agent list on agent-target requests", () => {
           definitions: { member: { ...role, sessions: { others: "none" } } },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
   });
 
   it.each([

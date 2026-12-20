@@ -1,12 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { waitForBrowserStartup } from "../sdk-node-runtime.js";
 import { getChromeMcpModule } from "./chrome-mcp.runtime.js";
 import type { RunningChrome } from "./chrome.js";
-import { stopOChrome, stopOwnedOChrome } from "./chrome.js";
+import { stopAurotroneChrome, stopOwnedAurotroneChrome } from "./chrome.js";
 import { withChromeProfileLifecycleLock } from "./chrome.profile-lifecycle-lock.js";
 import {
   isLocalManagedProfile,
@@ -468,7 +468,7 @@ export function beginProfileTransition(
         }
         for (const running of managedHandles) {
           try {
-            await stopOChrome(running);
+            await stopAurotroneChrome(running);
             releaseProfileHandle(runtime, running);
             stopped = true;
           } catch (err) {
@@ -515,7 +515,7 @@ export function beginProfileTransition(
         }
         if (managedChrome) {
           const { mode, profile, resolved } = managedChrome;
-          const result = await stopOwnedOChrome(resolved, profile);
+          const result = await stopOwnedAurotroneChrome(resolved, profile);
           if (result.status === "unverified") {
             const operation =
               mode === "stop"

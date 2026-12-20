@@ -1,18 +1,18 @@
-import { resolveAgentDir } from "o/plugin-sdk/agent-scope-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import {
   isProviderAuthProfileConfigured,
   isProviderApiKeyConfiguredAsync,
   isProviderAuthProfileConfiguredAsync,
-} from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { createRealtimeTranscriptionWebSocketSession } from "o/plugin-sdk/realtime-transcription-session";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeCreateRequest,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { beforeEach, vi } from "vitest";
 
-vi.mock("o/plugin-sdk/agent-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => {
   throw new Error("Lazy capability metadata must not load the broad agent runtime");
 });
 

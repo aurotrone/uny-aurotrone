@@ -38,8 +38,8 @@ it("lists approvals without loading chat or config redaction", async () => {
     expiresAtMs: Number.MAX_SAFE_INTEGER,
   } satisfies SystemAgentApprovalRequest;
   listApprovals.mockResolvedValue([approval]);
-  await coreGatewayHandlers["o.approval.list"]!({
-    req: { type: "req", id: "list", method: "o.approval.list" },
+  await coreGatewayHandlers["aurotrone.approval.list"]!({
+    req: { type: "req", id: "list", method: "aurotrone.approval.list" },
     params: {},
     respond,
     context: { systemAgentApprovalManager: {}, getRuntimeConfig: () => ({}) } as never,

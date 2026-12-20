@@ -3,10 +3,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { hasErrnoCode } from "../infra/errno.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginInstallRoots, withPluginInstallRoots } from "./install-root-context.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -25,7 +25,7 @@ import {
   preparePluginNativeAdmissions,
   settlePluginNativeAdmissions,
 } from "./plugin-native-admission-state.js";
-import { linkOPeerDependencies } from "./plugin-peer-link.js";
+import { linkAurotronePeerDependencies } from "./plugin-peer-link.js";
 import { withPluginSourceCaptureStorage } from "./plugin-source-capture-context.js";
 import { writeArtifacts as writeTree } from "./public-surface.test-support.js";
 
@@ -48,11 +48,11 @@ function nativeInode(artifact: Artifact, source: string) {
 }
 
 it("records a native host mismatch while preserving unrelated channel accounts", async () => {
-  await withOTestState({ label: "native-host-load-failure" }, async (state) => {
+  await withAurotroneTestState({ label: "native-host-load-failure" }, async (state) => {
     const fixture = createFixture(state.path("installed"), true);
     const wrongHost = state.path("wrong-host");
     fs.mkdirSync(wrongHost);
-    await linkOPeerDependencies({
+    await linkAurotronePeerDependencies({
       installedDir: fixture.installRoot,
       peerDependencies: { aurotrone: "*" },
       hostRoot: wrongHost,
@@ -60,7 +60,7 @@ it("records a native host mismatch while preserving unrelated channel accounts",
     });
     const healthy = state.path("healthy");
     writeTree(healthy, {
-      "o.plugin.json": {
+      "aurotrone.plugin.json": {
         id: "healthy",
         channels: ["healthy-chat"],
         configSchema: { type: "object" },
@@ -125,7 +125,7 @@ it("records a native host mismatch while preserving unrelated channel accounts",
 });
 
 it.each(["hardlink", "copy"] as const)("validates %s placements through recovery", async (kind) => {
-  await withOTestState({ label: "native-reference-verdict" }, async (state) => {
+  await withAurotroneTestState({ label: "native-reference-verdict" }, async (state) => {
     const root = state.path("plugin");
     writeTree(root, {
       "package.json": '{"name":"native-reference-fixture"}',
@@ -211,7 +211,7 @@ it.each([
 ] as const)(
   "handles cross-device $source native artifacts (hoisted: $hoisted, aliased: $aliased)",
   async ({ source, hoisted, aliased }) => {
-    await withOTestState({ label: `native-link-${source}` }, async (state) => {
+    await withAurotroneTestState({ label: `native-link-${source}` }, async (state) => {
       const fixture = createFixture(state.path("installed"), true);
       fixture.index.installRecords = {
         "fixture-package": { source, installPath: fixture.installRoot },
@@ -237,7 +237,7 @@ it.each([
         });
       }
       writeTree(fixture.root, {
-        "child.cjs": "module.exports = require('o/plugin-sdk/identity');",
+        "child.cjs": "module.exports = require('aurotrone/plugin-sdk/identity');",
       });
       const hosts = ["first", "second"].map((id) =>
         createSdkHost(state.path(`fallback-host-${id}`), id),
@@ -249,7 +249,7 @@ it.each([
           peerDependencies: { aurotrone: "*" },
         },
       });
-      await linkOPeerDependencies({
+      await linkAurotronePeerDependencies({
         installedDir: fixture.installRoot,
         peerDependencies: { aurotrone: "*" },
         hostRoot: hosts[0],
@@ -299,13 +299,13 @@ it.each([
 );
 
 it("captures native companions into state on another filesystem", async ({ skip }) => {
-  await withOTestState({ label: "native-cross-device" }, async (state) => {
+  await withAurotroneTestState({ label: "native-cross-device" }, async (state) => {
     const fixture = createFixture(state.path("image"), true);
     let captureState: string | undefined;
     for (const parent of ["/dev/shm", "/tmp", "/var/tmp"]) {
       try {
         if (fs.statSync(parent).dev !== fs.statSync(fixture.root).dev) {
-          captureState = fs.mkdtempSync(path.join(parent, "o-native-state-"));
+          captureState = fs.mkdtempSync(path.join(parent, "aurotrone-native-state-"));
           break;
         }
       } catch (error) {
@@ -352,7 +352,7 @@ it("captures native companions into state on another filesystem", async ({ skip 
 });
 
 it("keeps temporary native inspections from hardlinking rehearsal companions", async () => {
-  await withOTestState({ label: "native-rehearsal-companions" }, async (state) => {
+  await withAurotroneTestState({ label: "native-rehearsal-companions" }, async (state) => {
     const fixture = createFixture(state.path("installed"), true);
     const companion = path.join(fixture.root, "versions.json");
     fs.writeFileSync(companion, '{"vips":"fixture"}');
@@ -388,7 +388,7 @@ it.each([
 ] as const)(
   "keeps native admission in its selected %s within one cache",
   async (change, persistedCaptureIndexes) => {
-    await withOTestState({ label: "native-admission-storage" }, async (state) => {
+    await withAurotroneTestState({ label: "native-admission-storage" }, async (state) => {
       const runtimeTemp = state.path("capture-temp");
       fs.mkdirSync(runtimeTemp);
       await withEnvAsync({ TMPDIR: runtimeTemp, TMP: runtimeTemp, TEMP: runtimeTemp }, async () => {
@@ -455,8 +455,8 @@ it.each([
           expectBytes(capturedPaths[0]!, fixture.bytes);
         } finally {
           for (const stateDir of publicationRoots) {
-            await closeOStateDatabaseByPathAsync(
-              resolveOStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: stateDir }),
+            await closeAurotroneStateDatabaseByPathAsync(
+              resolveAurotroneStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: stateDir }),
             );
           }
         }

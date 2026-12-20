@@ -6,12 +6,12 @@ import {
   resolveThreadBindingIdleTimeoutMsForChannel,
   resolveThreadBindingMaxAgeMsForChannel,
 } from "../../../channels/thread-bindings-policy.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { SessionBindingBindInput } from "../../../infra/outbound/session-binding-service.js";
 import type { PreparedSpawnThreadBinding } from "../../spawn-plan.js";
 
 export function buildSpawnThreadBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   targetKind: "session" | "subagent";
   agentId: string;

@@ -134,7 +134,7 @@ function decorateMarkdownAnchor(node: Element): void {
       node.removeAttribute("target");
       node.setAttribute("data-app-route", "");
       if (node.dataset.templatePackage) {
-        const art = node.ownerDocument.createElement("o-template-artwork");
+        const art = node.ownerDocument.createElement("aurotrone-template-artwork");
         art.dataset.templatePackage = node.dataset.templatePackage;
         node.prepend(art);
         void ensureCustomElementDefined(

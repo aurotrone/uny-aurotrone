@@ -1,5 +1,5 @@
-import { useProviderCatalogMetadata } from "o/plugin-sdk/plugin-test-runtime";
-import { buildOpenAICompatibleLiveModelProviderConfig } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { useProviderCatalogMetadata } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { buildOpenAICompatibleLiveModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { expect, it } from "vitest";
 import {
   buildQwenProvider,
@@ -13,7 +13,7 @@ import {
   QWEN_TOKEN_PLAN_DEFAULT_MODEL_ID,
   QWEN_TOKEN_PLAN_GLOBAL_BASE_URL,
 } from "./api.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 useProviderCatalogMetadata(new URL(".", import.meta.url));
 

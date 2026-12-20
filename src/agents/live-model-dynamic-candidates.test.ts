@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import { configFor } from "./model-auth.fixtures.test-support.js";
 
@@ -39,10 +39,10 @@ function model(provider: string, id: string): Model {
   });
 }
 
-const config: OConfig = configFor(DYNAMIC_PROVIDER, "https://configured.example/v1", {
+const config: AurotroneConfig = configFor(DYNAMIC_PROVIDER, "https://configured.example/v1", {
   api: "openai-completions",
 });
-const agentDir = "/tmp/o-agent";
+const agentDir = "/tmp/aurotrone-agent";
 const ref = { provider: DYNAMIC_PROVIDER, id: "glm-5" };
 function candidates(overrides: Partial<CandidateOptions>) {
   return appendLiveModelCandidates({
@@ -114,7 +114,7 @@ describe("appendLiveModelCandidates", () => {
         );
       }
       const options =
-        mode === "prepared" ? {} : { config, workspaceDir: "/tmp/o-workspace" };
+        mode === "prepared" ? {} : { config, workspaceDir: "/tmp/aurotrone-workspace" };
       const result = await candidates(options);
       expect(result.added).toEqual([
         { ...preparedModel, name: `Normalized ${preparedModel.name}` },

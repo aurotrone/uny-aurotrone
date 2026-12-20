@@ -9,7 +9,7 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 describe("mixed-engine archive backup", () => {
   it("retains authored family choices through archive capture and staging restore", async () => {
     await withIsolatedBackupState(
-      { layout: "state-only", prefix: "o-backup-mixed-", scenario: "minimal" },
+      { layout: "state-only", prefix: "aurotrone-backup-mixed-", scenario: "minimal" },
       async (state) => {
         await state.writeConfig({
           database: {

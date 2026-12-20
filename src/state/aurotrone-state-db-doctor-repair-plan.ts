@@ -16,18 +16,18 @@ import { readMainTableList } from "../infra/sqlite-strict.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import { hasLegacyCronRunLogs } from "../infra/state-legacy-cron-presence.js";
 import { hasPreJournalStateSchema } from "./agent-deletion-journal-history.js";
-import { hasODatabaseQuarantineClearWork } from "./o-quarantine-store.js";
-import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "./o-state-db-additive-columns.js";
-import { hasCanonicalAuditEventsSchema } from "./o-state-db-audit-migration.js";
+import { hasAurotroneDatabaseQuarantineClearWork } from "./aurotrone-quarantine-store.js";
+import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "./aurotrone-state-db-additive-columns.js";
+import { hasCanonicalAuditEventsSchema } from "./aurotrone-state-db-audit-migration.js";
 import {
   DOCTOR_OWNED_STATE_TABLES,
   LAZY_ADDITIVE_STATE_TABLES,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
-import { hasDanglingSkillWorkshopCollectionReviewIndex } from "./o-state-db-doctor-schema.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
-import { assertCurrentStateRuntimeSchema } from "./o-state-db-fast-path.js";
-import { hasHistoricalImageReserveSnapshots } from "./o-state-db-image-snapshot-migration.js";
+} from "./aurotrone-state-db-contract.js";
+import { hasDanglingSkillWorkshopCollectionReviewIndex } from "./aurotrone-state-db-doctor-schema.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
+import { assertCurrentStateRuntimeSchema } from "./aurotrone-state-db-fast-path.js";
+import { hasHistoricalImageReserveSnapshots } from "./aurotrone-state-db-image-snapshot-migration.js";
 import {
   hasAcpReplayEstimatedBytesWork,
   hasCronJobProjectionWork,
@@ -35,29 +35,29 @@ import {
   hasLegacySubagentExecutionPayloadWork,
   hasLegacySubagentRetainedResultWork,
   hasOperatorApprovalResolutionRefWork,
-} from "./o-state-db-legacy-backfills.js";
-import { resolveOStateCanonicalSchema } from "./o-state-db-maintenance.js";
-import { detectOperatorApprovalSchemaMigration } from "./o-state-db-operator-approval-migration.js";
-import { hasOStatePermissionDrift } from "./o-state-db-permissions.js";
+} from "./aurotrone-state-db-legacy-backfills.js";
+import { resolveAurotroneStateCanonicalSchema } from "./aurotrone-state-db-maintenance.js";
+import { detectOperatorApprovalSchemaMigration } from "./aurotrone-state-db-operator-approval-migration.js";
+import { hasAurotroneStatePermissionDrift } from "./aurotrone-state-db-permissions.js";
 import {
   classifyStateDatabaseIntegrity,
   hasRecordedStateDatabaseDamage,
-} from "./o-state-db-repair-pending.js";
-import { hasAdditiveStateSchemaRepairWork } from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-state-db-repair-pending.js";
+import { hasAdditiveStateSchemaRepairWork } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
   assertCanonicalAgentDatabasesPrimaryKey,
   assertCanonicalStateSchemaShape,
   LEGACY_STATE_TABLES,
-} from "./o-state-db-schema-repair.js";
-import { needsPublicationDraftMigration } from "./o-state-db-schema-v28-publication.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
-import { needsSessionWatchCursorProvenanceMigration } from "./o-state-db-session-watch-migration.js";
-import { hasOrphanTaskDeliveryRows } from "./o-state-db-task-delivery-recovery-preservation.js";
-import { resolveDatabasePath, resolveQuarantineStorePath } from "./o-state-db.paths.js";
-import { hasCurrentStateSchemaVersionWork } from "./o-state-schema-publication.js";
-import { getOStateRuntimeSchema } from "./o-state-schema-runtime.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-db-schema-repair.js";
+import { needsPublicationDraftMigration } from "./aurotrone-state-db-schema-v28-publication.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
+import { needsSessionWatchCursorProvenanceMigration } from "./aurotrone-state-db-session-watch-migration.js";
+import { hasOrphanTaskDeliveryRows } from "./aurotrone-state-db-task-delivery-recovery-preservation.js";
+import { resolveDatabasePath, resolveQuarantineStorePath } from "./aurotrone-state-db.paths.js";
+import { hasCurrentStateSchemaVersionWork } from "./aurotrone-state-schema-publication.js";
+import { getAurotroneStateRuntimeSchema } from "./aurotrone-state-schema-runtime.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import { resolveSchemaMigrationIntegrityCheck } from "./schema-migration-backup-scope.js";
 
 type PlanRead = {
@@ -113,7 +113,7 @@ const STATE_SCHEMA_REPAIR_CONDITIONS: ReadonlyArray<{
   },
   {
     id: "quarantine-store",
-    work: ({ pathname, env }) => hasODatabaseQuarantineClearWork(pathname, env),
+    work: ({ pathname, env }) => hasAurotroneDatabaseQuarantineClearWork(pathname, env),
   },
   { id: "orphan-task-delivery", work: ({ db }) => hasOrphanTaskDeliveryRows(db) },
   {
@@ -161,7 +161,7 @@ const STATE_SCHEMA_REPAIR_CONDITIONS: ReadonlyArray<{
   {
     id: "canonical-catalog",
     work: ({ db }) => {
-      const runtimeSchema = getOStateRuntimeSchema({
+      const runtimeSchema = getAurotroneStateRuntimeSchema({
         includeVersionLazyAdditiveTables: false,
         includeAgentDeletionJournal: true,
       });
@@ -174,7 +174,7 @@ const STATE_SCHEMA_REPAIR_CONDITIONS: ReadonlyArray<{
             ? Number(table.strict) !== 1
             : !(journalOptional && DOCTOR_OWNED_STATE_TABLES.some((owned) => owned === name));
         }) ||
-        collectSqliteSchemaIssues(db, resolveOStateCanonicalSchema(db), {
+        collectSqliteSchemaIssues(db, resolveAurotroneStateCanonicalSchema(db), {
           allowedMissingTables: [
             ...LAZY_ADDITIVE_STATE_TABLES,
             ...(journalOptional ? DOCTOR_OWNED_STATE_TABLES : []),
@@ -193,7 +193,7 @@ const STATE_SCHEMA_REPAIR_CONDITIONS: ReadonlyArray<{
       const refused = refuses(() => {
         drifted =
           findCanonicalSqliteIndexDrift(
-            resolveOStateCanonicalSchema(db),
+            resolveAurotroneStateCanonicalSchema(db),
             pathname,
             createSqliteTableContractReader(db),
           ).length > 0;
@@ -207,14 +207,14 @@ const STATE_SCHEMA_REPAIR_CONDITIONS: ReadonlyArray<{
   },
 ];
 
-export type OStateSchemaRepairPlan = {
+export type AurotroneStateSchemaRepairPlan = {
   decision: DoctorMaintenancePending;
   conditions: Readonly<Record<string, DoctorMaintenancePending>>;
 };
 
-export async function planOStateDatabaseDoctorRepair(
+export async function planAurotroneStateDatabaseDoctorRepair(
   options: Parameters<typeof planRepair>[0],
-): Promise<OStateSchemaRepairPlan> {
+): Promise<AurotroneStateSchemaRepairPlan> {
   try {
     return await planRepair(options);
   } catch {
@@ -226,7 +226,7 @@ async function planRepair(options: {
   env: NodeJS.ProcessEnv;
   integrityCheck?: "quick" | "full";
   now?: number;
-}): Promise<OStateSchemaRepairPlan> {
+}): Promise<AurotroneStateSchemaRepairPlan> {
   if (isStatePostgres()) {
     return { decision: "undecidable", conditions: {} };
   }
@@ -235,7 +235,7 @@ async function planRepair(options: {
   if (!existsSync(pathname)) {
     return { decision: "none", conditions: {} };
   }
-  if (hasOStatePermissionDrift(pathname, env)) {
+  if (hasAurotroneStatePermissionDrift(pathname, env)) {
     return { decision: "work", conditions: { permissions: "work" } };
   }
   const conditions: Record<string, DoctorMaintenancePending> = { permissions: "none" };

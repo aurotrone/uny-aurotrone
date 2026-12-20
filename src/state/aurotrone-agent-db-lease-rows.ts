@@ -2,10 +2,10 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../infra/sqlite-database-admission.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import type { AgentLeaseRowIdentity } from "./o-agent-db-contract.js";
-import { mayShareAgentDatabaseFile } from "./o-agent-db-lease-provenance.js";
-import { invalidateOAgentDatabaseValidation } from "./o-agent-db-validation-cache.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { AgentLeaseRowIdentity } from "./aurotrone-agent-db-contract.js";
+import { mayShareAgentDatabaseFile } from "./aurotrone-agent-db-lease-provenance.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 const log = createSubsystemLogger("state/agent-db");
 
@@ -35,7 +35,7 @@ export function clearAgentDatabaseLeaseVerifications(
 ): void {
   for (const held of new Set([pathname, ...agentDatabaseLeasePaths(database)])) {
     if (mayShareAgentDatabaseFile(held, pathname)) {
-      invalidateOAgentDatabaseValidation(held, "a lease release without a confirmed close");
+      invalidateAurotroneAgentDatabaseValidation(held, "a lease release without a confirmed close");
       revokeSqliteDatabaseAdmissionsForPath(held, { keepFullVerification: owner === "exited" });
       if (owner === "unhealthy-close") {
         log.warn(
@@ -46,7 +46,7 @@ export function clearAgentDatabaseLeaseVerifications(
   }
 }
 
-export function releaseExitedOAgentDatabaseLeaseInDatabase(
+export function releaseExitedAurotroneAgentDatabaseLeaseInDatabase(
   database: EngineConnection,
   receipt: AgentLeaseRowIdentity,
   outcome: "refused-before-open" | "unknown",

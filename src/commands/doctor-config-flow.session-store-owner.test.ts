@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import {
   runInitialConfigWriteHealth,
   runWriteConfigHealth,
 } from "../flows/doctor-health-contribution-runners.config.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { setTestEnvValue, withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -19,7 +19,7 @@ const readText = (file: string) => fs.readFile(file, "utf8");
 async function expectBytes(file: string, expected: string) {
   await expect(fs.readFile(file, "utf8")).resolves.toBe(expected);
 }
-const writeBackup = (file: string, cfg: OConfig | string, suffix = "") =>
+const writeBackup = (file: string, cfg: AurotroneConfig | string, suffix = "") =>
   fs.writeFile(`${file}.bak${suffix}`, typeof cfg === "string" ? cfg : JSON.stringify(cfg));
 function repairConfirmation(effect: () => Promise<boolean>) {
   return vi.fn(async ({ message }: { message: string }) => {
@@ -33,7 +33,7 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note }));
 const withDoctorConfigPreflightHome = useDoctorConfigPreflightHome();
 afterEach(() => {
   note.mockClear();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -46,7 +46,7 @@ function warningMessages(fragment = "") {
     .map(([message]) => message);
 }
 
-function fixture(owner?: string, store?: string): OConfig {
+function fixture(owner?: string, store?: string): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -76,7 +76,7 @@ it.each(["accepted", "declined", "noninteractive update"] as const)(
   "recovers the backed-up owner only with current consent: %s",
   (scenario) =>
     withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, fixture());
+      const configPath = await writeAurotroneConfig(home, fixture());
       const original = await readText(configPath);
       const reviewingHistory = scenario === "accepted" || scenario === "declined";
       await writeBackup(configPath, reviewingHistory ? original : fixture("ops"));
@@ -127,7 +127,7 @@ it.each(["accepted", "declined", "noninteractive update"] as const)(
 
 it.each(["store-roundtrip", "retired-agent"])("never invents ownership from %s", (scenario) =>
   withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeOConfig(home, fixture());
+    const configPath = await writeAurotroneConfig(home, fixture());
     const retired = scenario === "retired-agent";
     await writeBackup(
       configPath,
@@ -182,7 +182,7 @@ it.each([
 ] as const)("preserves saved settings when %s", (_name, saveEdit, accept, switchPath) =>
   withDoctorConfigPreflightHome(async (home) => {
     const config = createRepairableConfig(home);
-    const configPath = await writeOConfig(home, config);
+    const configPath = await writeAurotroneConfig(home, config);
     const original = await readText(configPath);
     const edited = JSON.stringify({ ...config, logging: { ...config.logging, level: "debug" } });
     const otherPath = path.join(path.dirname(configPath), "other.json");
@@ -252,7 +252,7 @@ it.each<ActivationCase>([
   ["a restrictive allowlist without Codex", enabledEntry, ["anthropic"], false, bothProviders],
 ])("preserves plugin choices and reports %s", (_name, entry, allow, warning, persistedAllow) =>
   withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeOConfig(home, {
+    const configPath = await writeAurotroneConfig(home, {
       meta: { migrations: { skillWorkshopPlugin: true } },
       gateway: { mode: "local" },
       agents: { defaults: { model: "anthropic/claude-sonnet-4-6" } },

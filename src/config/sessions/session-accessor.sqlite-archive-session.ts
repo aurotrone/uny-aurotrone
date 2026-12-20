@@ -14,14 +14,14 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseAsyncResource,
-} from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveStateDir } from "../paths.js";
 import { hasPendingSqliteArchiveWork } from "./session-accessor.sqlite-archive-queue.js";
 import type {
@@ -55,7 +55,7 @@ type ArchiveConnection = {
   retiring?: Promise<void>;
 };
 
-const memoryPressure = diagnosticsChannel("o.memory.critical");
+const memoryPressure = diagnosticsChannel("aurotrone.memory.critical");
 
 function clearArchiveIdle(connection: ArchiveConnection) {
   connection.idle.clear(connection);
@@ -68,12 +68,12 @@ function clearArchiveIdle(connection: ArchiveConnection) {
 const sessions = resolveGlobalSingleton<{
   context: AsyncLocalStorage<ArchiveSession>;
   warm?: ArchiveSession;
-}>(Symbol.for("o.sqliteArchiveSessions"), () => ({
+}>(Symbol.for("aurotrone.sqliteArchiveSessions"), () => ({
   context: new AsyncLocalStorage<ArchiveSession>(),
 }));
 
 export async function withSqliteTranscriptArchiveSession<T>(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   run: () => Promise<T>,
 ): Promise<T> {
   const current = sessions.context.getStore();
@@ -136,18 +136,18 @@ class ArchiveSession {
   private revoked = false;
   private released = false;
 
-  constructor(options: OAgentDatabaseOptions) {
+  constructor(options: AurotroneAgentDatabaseOptions) {
     const env = { ...(options.env ?? process.env) };
     env.AUROTRONE_STATE_DIR = resolveStateDir(env);
     this.options = {
       agentId: normalizeAgentId(options.agentId),
       env: { AUROTRONE_STATE_DIR: env.AUROTRONE_STATE_DIR },
-      path: resolveOAgentSqlitePath({ ...options, env }),
+      path: resolveAurotroneAgentSqlitePath({ ...options, env }),
     };
-    this.state = captureOStateDatabaseReadAdmission(
-      options.database?.path ?? resolveOStateSqlitePath(env),
+    this.state = captureAurotroneStateDatabaseReadAdmission(
+      options.database?.path ?? resolveAurotroneStateSqlitePath(env),
     );
-    this.unregisterAgent = registerOAgentDatabaseAsyncResource({
+    this.unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
       agentId: this.options.agentId,
       path: this.options.path,
       revoke: () => {
@@ -156,7 +156,7 @@ class ArchiveSession {
       close: () => this.close(),
     });
     try {
-      this.unregisterState = registerOStateDatabaseAsyncResource({
+      this.unregisterState = registerAurotroneStateDatabaseAsyncResource({
         admission: this.state,
         close: () => this.close(),
       });
@@ -166,14 +166,14 @@ class ArchiveSession {
     }
   }
 
-  matches(options: OAgentDatabaseOptions): boolean {
+  matches(options: AurotroneAgentDatabaseOptions): boolean {
     return (
       !this.revoked &&
       !this.released &&
       this.options.agentId === normalizeAgentId(options.agentId) &&
-      this.options.path === resolveOAgentSqlitePath(options) &&
+      this.options.path === resolveAurotroneAgentSqlitePath(options) &&
       this.state.databasePath ===
-        path.resolve(options.database?.path ?? resolveOStateSqlitePath(options.env))
+        path.resolve(options.database?.path ?? resolveAurotroneStateSqlitePath(options.env))
     );
   }
 

@@ -1,7 +1,7 @@
 import {
   buildOpenAICompatibleLiveModelProviderConfig,
   clearLiveCatalogCacheForTests,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { VENICE_BASE_URL, VENICE_MODEL_CATALOG, VENICE_MODEL_DISCOVERY_OPTIONS } from "./models.js";
 

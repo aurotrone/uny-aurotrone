@@ -9,11 +9,11 @@ import {
 } from "@aurotrone/ai";
 import { prepareModelForSimpleCompletion } from "@aurotrone/ai/transports";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { getApiProvider, streamSimple, type Model } from "o/plugin-sdk/llm";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { buildOpenAICompatibleLiveModels } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { getApiProvider, streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { buildOpenAICompatibleLiveModels } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildMetaProvider } from "./api.js";
 import plugin from "./index.js";
@@ -48,7 +48,7 @@ function resolveCatalogModel(modelId: string): Model<"openai-responses"> {
 function projectedModel(): Model {
   return {
     ...resolveCatalogModel(CATALOG_CAP_MODEL_ID),
-    api: "o-provider-stream:meta:muse-spark-1.3",
+    api: "aurotrone-provider-stream:meta:muse-spark-1.3",
   } as Model;
 }
 
@@ -260,7 +260,7 @@ describe("meta provider", () => {
     });
 
     const preparedModel = prepareModelForSimpleCompletion({ apiRegistry: registry, model: base });
-    expect(preparedModel.api).toMatch(/^o-provider-simple:/);
+    expect(preparedModel.api).toMatch(/^aurotrone-provider-simple:/);
 
     const result = await runtime.completeSimple(
       preparedModel,

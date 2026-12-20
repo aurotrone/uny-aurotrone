@@ -49,7 +49,7 @@ suite.define(() => {
     const revision = pluginControlUiRevision(controlUi, uiCapabilities, build.assets);
     const pkg = JSON.parse(await fs.readFile(path.join(pluginRoot, "package.json"), "utf8"));
     const gatewayUrl = "ws://gateway.example/ws";
-    const gatewayPrefix = `http://gateway.example/__o__/plugins/control-ui/workboard/${revision}/`;
+    const gatewayPrefix = `http://gateway.example/__aurotrone__/plugins/control-ui/workboard/${revision}/`;
     const board = { id: "ops", name: "Operations", total: 0, active: 0, archived: 0, byStatus: {} };
     await suite.withPage({ viewport: { width: 1280, height: 900 } }, async ({ page }) => {
       const errors: string[] = [];
@@ -95,7 +95,7 @@ suite.define(() => {
       expect(errors).toEqual([]);
       const confirmation = await waitForConfirmModal(
         page,
-        page.locator("o-modal-dialog").filter({ has: page.locator(".gateway-switch") }),
+        page.locator("aurotrone-modal-dialog").filter({ has: page.locator(".gateway-switch") }),
       );
       await confirmation
         .getByRole("button", { name: "Switch to gateway.example", exact: true })

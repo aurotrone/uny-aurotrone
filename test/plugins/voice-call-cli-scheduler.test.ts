@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => ({ createRuntime: vi.fn(), callGateway: vi.fn() }
 vi.mock("../../extensions/voice-call/runtime-entry.js", () => ({
   createVoiceCallRuntime: mocks.createRuntime,
 }));
-vi.mock("o/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli: mocks.callGateway,
 }));
 
@@ -28,7 +28,7 @@ afterEach(() => {
   mocks.createRuntime.mockReset();
   mocks.callGateway.mockReset();
   delete (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.voice-call.runtimeCoordinator")
+    Symbol.for("aurotrone.voice-call.runtimeCoordinator")
   ];
 });
 

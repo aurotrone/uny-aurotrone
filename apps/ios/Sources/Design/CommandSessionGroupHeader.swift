@@ -1,5 +1,5 @@
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import SwiftUI
 
 /// A user-made group's header: the same fold control as Needs you, Working, Pinned and Recent, with the group's
@@ -7,7 +7,7 @@ import SwiftUI
 struct CommandSessionGroupHeader<Accessory: View>: View {
     @Environment(NodeAppModel.self) private var appModel
     let name: String
-    let sessions: [OChatSessionEntry]
+    let sessions: [AurotroneChatSessionEntry]
     let refresh: () async -> Void
     let openSession: (String) -> Void
     @ViewBuilder let accessory: () -> Accessory
@@ -59,25 +59,25 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
                 self.editor == .create ? String(localized: "New Group") : String(localized: "Rename Group"),
                 isPresented: Binding(get: { self.editor != nil }, set: { if !$0 { self.editor = nil } }))
             {
-                TextField("Group name", text: self.$draft).font(OType.body)
+                TextField("Group name", text: self.$draft).font(AurotroneType.body)
                 Button { self.commitEditor() } label: {
                     Text(self.editor == .create ? LocalizedStringKey("Create") : LocalizedStringKey("Save"))
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
                 Button(role: .cancel) { self.editor = nil } label: {
-                    Text("Cancel").font(OType.subheadSemiBold)
+                    Text("Cancel").font(AurotroneType.subheadSemiBold)
                 }
             }
             .alert("Delete Group?", isPresented: self.$confirmsDelete) {
                     Button(role: .destructive) { self.deleteGroup() } label: {
-                        Text("Delete Group").font(OType.subheadSemiBold)
+                        Text("Delete Group").font(AurotroneType.subheadSemiBold)
                     }
-                    Button(role: .cancel) {} label: { Text("Cancel").font(OType.subheadSemiBold) }
+                    Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.subheadSemiBold) }
                 } message: {
                     Text(verbatim: String(
                         format: String(localized: "Sessions in “%@” move back to Ungrouped."),
                         self.name))
-                        .font(OType.caption)
+                        .font(AurotroneType.caption)
                 }
                 .sheet(item: self.$defaultsModel) { model in
                     ChatSessionGroupDefaultsSheet(model: model)
@@ -87,7 +87,7 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
     @ViewBuilder
     private var menu: some View {
         Button { self.newSession() } label: {
-            Label("New Session in This Group", systemImage: "plus.bubble").font(OType.subhead)
+            Label("New Session in This Group", systemImage: "plus.bubble").font(AurotroneType.subhead)
         }.disabled(!self.enabled || self.groups.connection == nil || self.busy || self.groups.submitting ||
             (self.groups.usesCatalog && !self.groups.allows("sessions.create")))
         Button {
@@ -97,27 +97,27 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
                 connection: connection,
                 agentWorkspace: self.appModel.gatewayAgents.first { $0.id == self.appModel.chatAgentId }?.workspace)
         } label: {
-            Label("New Session Defaults…", systemImage: "slider.horizontal.3").font(OType.subhead)
+            Label("New Session Defaults…", systemImage: "slider.horizontal.3").font(AurotroneType.subhead)
         }.disabled(!self.groups.allows("sessions.groups.update") ||
             self.groups.connection?.allows("sessions.groups.defaults", scope: "operator.read") != true)
         Button { self.draft = self.name
             self.editor = .rename
         } label: {
-            Label("Rename Group…", systemImage: "pencil").font(OType.subhead)
+            Label("Rename Group…", systemImage: "pencil").font(AurotroneType.subhead)
         }.disabled(!self.canMutate("sessions.groups.rename"))
         Button { self.draft = ""
             self.editor = .create
         } label: {
-            Label("New Group…", systemImage: "folder.badge.plus").font(OType.subhead)
+            Label("New Group…", systemImage: "folder.badge.plus").font(AurotroneType.subhead)
         }.disabled(!self.canMutate("sessions.groups.put"))
         Button { self.move(-1) } label: {
-            Label("Move Up", systemImage: "arrow.up").font(OType.subhead)
+            Label("Move Up", systemImage: "arrow.up").font(AurotroneType.subhead)
         }.disabled(!self.canMutate("sessions.groups.put") || self.names.first == self.name)
         Button { self.move(1) } label: {
-            Label("Move Down", systemImage: "arrow.down").font(OType.subhead)
+            Label("Move Down", systemImage: "arrow.down").font(AurotroneType.subhead)
         }.disabled(!self.canMutate("sessions.groups.put") || self.names.last == self.name)
         Button(role: .destructive) { self.confirmsDelete = true } label: {
-            Label("Delete Group…", systemImage: "trash").font(OType.subhead)
+            Label("Delete Group…", systemImage: "trash").font(AurotroneType.subhead)
         }.disabled(!self.canMutate("sessions.groups.delete"))
     }
 
@@ -133,8 +133,8 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
         guard !value.isEmpty else { return }
         let names = self.names
         let request = editor == .create
-            ? OChatGatewayRequests.sessionGroupsPut(names: SessionGroupStore.adding(names, value))
-            : OChatGatewayRequests.sessionGroupsRename(name: self.name, to: value)
+            ? AurotroneChatGatewayRequests.sessionGroupsPut(names: SessionGroupStore.adding(names, value))
+            : AurotroneChatGatewayRequests.sessionGroupsRename(name: self.name, to: value)
         Task {
             guard !self.busy else { return }
             self.busy = true
@@ -162,7 +162,7 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
             self.busy = true
             defer { self.busy = false }
             await self.groups.mutate(
-                appModel: self.appModel, request: OChatGatewayRequests.sessionGroupsDelete(name: self.name))
+                appModel: self.appModel, request: AurotroneChatGatewayRequests.sessionGroupsDelete(name: self.name))
             { connection in
                 try await self.patchMembers(connection, category: nil)
                 SessionGroupStore.save(SessionGroupStore.removing(names, self.name))
@@ -173,36 +173,36 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
     }
 
     private func move(_ offset: Int) {
-        let names = OChatSessionGroupCatalog.moving(self.name, by: offset, in: self.names)
+        let names = AurotroneChatSessionGroupCatalog.moving(self.name, by: offset, in: self.names)
         Task {
             guard !self.busy else { return }
             self.busy = true
             defer { self.busy = false }
             await self.groups.mutate(
                 appModel: self.appModel,
-                request: OChatGatewayRequests.sessionGroupsPut(names: names),
+                request: AurotroneChatGatewayRequests.sessionGroupsPut(names: names),
                 sessions: self.sessions,
-                catalogNames: { OChatSessionGroupCatalog.moving(self.name, by: offset, in: $0) },
+                catalogNames: { AurotroneChatSessionGroupCatalog.moving(self.name, by: offset, in: $0) },
                 fallback: { _ in SessionGroupStore.save(names) })
             await self.refresh()
         }
     }
 
-    private func patchMembers(_ connection: OSessionMenuConnection, category: String?) async throws {
+    private func patchMembers(_ connection: AurotroneSessionMenuConnection, category: String?) async throws {
         // Keep legacy membership reads and patches on the same captured Gateway route as catalog operations.
         let agent = self.appModel.chatAgentId
-        let active = try await OChatGatewayPayloadCodec.decodeSessionsList(
-            connection.request(OChatGatewayRequests.sessionsList(
+        let active = try await AurotroneChatGatewayPayloadCodec.decodeSessionsList(
+            connection.request(AurotroneChatGatewayRequests.sessionsList(
                 limit: 10000, search: nil, archived: false, agentID: agent)), agentID: agent)
-        let archived = try await OChatGatewayPayloadCodec.decodeSessionsList(
-            connection.request(OChatGatewayRequests.sessionsList(
+        let archived = try await AurotroneChatGatewayPayloadCodec.decodeSessionsList(
+            connection.request(AurotroneChatGatewayRequests.sessionsList(
                 limit: 10000, search: nil, archived: true, agentID: agent)), agentID: agent)
         var firstError: (any Error)?
         for member in CommandSessionGrouping.members(of: self.name, in: [active.sessions, archived.sessions]) {
             do {
-                try await connection.request(OChatGatewayRequests.patchSession(
+                try await connection.request(AurotroneChatGatewayRequests.patchSession(
                     sessionKey: member.key,
-                    agentID: OChatSessionKey.agentID(from: member.key) ?? agent,
+                    agentID: AurotroneChatSessionKey.agentID(from: member.key) ?? agent,
                     label: nil,
                     category: .some(category),
                     pinned: nil,
@@ -220,7 +220,7 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
         Task {
             do {
                 let key = "agent:\(agent):dashboard:\(UUID().uuidString.lowercased())"
-                let response: OChatCreateSessionResponse
+                let response: AurotroneChatCreateSessionResponse
                 if self.groups.usesCatalog {
                     var cwd: String?
                     var worktree: Bool?
@@ -231,7 +231,7 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
                         cwd = defaults?.cwd
                         worktree = defaults?.worktree
                     }
-                    let request = OChatGatewayRequests.createSession(
+                    let request = AurotroneChatGatewayRequests.createSession(
                         key: key,
                         agentID: agent,
                         label: nil,
@@ -240,17 +240,17 @@ struct CommandSessionGroupHeader<Accessory: View>: View {
                         category: self.name,
                         cwd: cwd)
                     response = try await JSONDecoder().decode(
-                        OChatCreateSessionResponse.self, from: connection.request(request))
+                        AurotroneChatCreateSessionResponse.self, from: connection.request(request))
                 } else {
                     response = try await JSONDecoder().decode(
-                        OChatCreateSessionResponse.self,
-                        from: connection.request(OChatGatewayRequests.createSession(
+                        AurotroneChatCreateSessionResponse.self,
+                        from: connection.request(AurotroneChatGatewayRequests.createSession(
                             key: key,
                             agentID: agent,
                             label: nil,
                             parentSessionKey: nil,
                             worktree: nil)))
-                    try await connection.request(OChatGatewayRequests.patchSession(
+                    try await connection.request(AurotroneChatGatewayRequests.patchSession(
                         sessionKey: response.key,
                         agentID: agent,
                         expectedSessionID: response.sessionId,

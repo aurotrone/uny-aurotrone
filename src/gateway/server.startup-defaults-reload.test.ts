@@ -3,9 +3,9 @@ import { expect, it } from "vitest";
 import { loadPublishedGatewayReplyDispatchRuntime } from "../agents/prepared-model-runtime.js";
 import { writeConfigFile } from "../config/config.js";
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getActivePluginRegistry } from "../plugins/runtime.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { startGatewayServerCore } from "./server-start.js";
 import { captureGatewayKernel } from "./server.capture-kernel.test-support.js";
@@ -13,11 +13,11 @@ import { createPluginEnabledGatewayTestEnv } from "./test-helpers.env.js";
 
 it("preserves computed defaults from cold startup through a live config reload", async () => {
   const token = "provider-defaults-startup-token";
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "provider-defaults-reload",
     env: createPluginEnabledGatewayTestEnv(),
   });
-  const sourceConfig: OConfig = {
+  const sourceConfig: AurotroneConfig = {
     agents: {
       entries: { main: {} },
       defaults: { model: { primary: "anthropic/claude-sonnet-4-6" } },
@@ -64,7 +64,7 @@ it("preserves computed defaults from cold startup through a live config reload",
     expect(initialConfig.models?.providers?.anthropic?.models).toEqual([]);
     expect(JSON.parse(await fs.readFile(state.configPath, "utf8"))).toEqual(sourceConfig);
 
-    const nextSourceConfig: OConfig = { ...sourceConfig, logging: { level: "warn" } };
+    const nextSourceConfig: AurotroneConfig = { ...sourceConfig, logging: { level: "warn" } };
     await state.writeConfig(nextSourceConfig);
     await expect.poll(() => getRuntimeConfig().logging?.level, { timeout: 30_000 }).toBe("warn");
     await expect

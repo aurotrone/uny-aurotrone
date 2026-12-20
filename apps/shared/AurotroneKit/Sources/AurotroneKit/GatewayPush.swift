@@ -1,4 +1,4 @@
-import OProtocol
+import AurotroneProtocol
 
 public enum GatewayServerCapability: String, CaseIterable, Sendable {
     case gatewayHTTPAuthorization = "gateway-http-authorization-v1"
@@ -16,7 +16,7 @@ public enum GatewayServerCapability: String, CaseIterable, Sendable {
     case sessionSettingsContract = "session-settings-contract"
     case sessionSettingsCAS = "session-settings-cas-v1"
     case progressCardAgentScope = "progress-card-agent-scope-v1"
-    case systemAgentSetupModelRef = "o-setup-model-ref"
+    case systemAgentSetupModelRef = "aurotrone-setup-model-ref"
     case nodePermissionErrors = "node-permission-errors"
     case talkChatSettings = "talk-chat-settings"
     case talkSessionCloseDisposition = "talk-session-close-disposition"

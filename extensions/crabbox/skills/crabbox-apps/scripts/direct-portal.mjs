@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 
 const [provider, id] = process.argv.slice(2);
 if (

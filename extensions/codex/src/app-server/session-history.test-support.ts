@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { CURRENT_SESSION_VERSION } from "o/plugin-sdk/agent-sessions";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { CURRENT_SESSION_VERSION } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { deleteSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach } from "vitest";
 import { assistantMessage } from "./test-support.js";
 import { attachCodexMirrorIdentity, attachUpstreamUserText } from "./upstream-prompt-provenance.js";
@@ -23,7 +23,7 @@ export function setupSessionHistoryFixtures() {
       await deleteSessionEntry(session);
     }
     for (const dir of tempDirs.splice(0)) {
-      await closeOAgentDatabasesAsync(dir);
+      await closeAurotroneAgentDatabasesAsync(dir);
       await fs.rm(dir, { recursive: true, force: true });
     }
     clearRuntimeConfigSnapshot();
@@ -33,7 +33,7 @@ export function setupSessionHistoryFixtures() {
     records: unknown[],
     headerOverrides: Record<string, unknown> = {},
   ): Promise<string> {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-session-history-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-session-history-"));
     tempDirs.push(dir);
     const sessionFile = path.join(dir, "session.jsonl");
     const header = {
@@ -55,12 +55,12 @@ export function setupSessionHistoryFixtures() {
     params: { storedSessionFile?: string; incognito?: boolean; sessionKey?: string } = {},
   ) {
     await captureRuntimeConfigAsyncReader()();
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-session-history-sqlite-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-session-history-sqlite-"));
     tempDirs.push(dir);
     const env = params.incognito ? { AUROTRONE_STATE_DIR: dir } : undefined;
     const storePath = params.incognito
-      ? path.join(dir, "agents", "main", "agent", "incognito-o-agent.sqlite")
-      : path.join(dir, "o-agent.sqlite");
+      ? path.join(dir, "agents", "main", "agent", "incognito-aurotrone-agent.sqlite")
+      : path.join(dir, "aurotrone-agent.sqlite");
     const sessionId = params.incognito
       ? `codex-sqlite-${path.basename(dir)}`
       : "codex-sqlite-session";

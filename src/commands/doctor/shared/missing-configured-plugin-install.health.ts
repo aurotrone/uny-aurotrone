@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import type { HealthFinding, HealthRepairEffect } from "../../../flows/health-checks.js";
 import { resolvePluginInstallSources } from "../../../plugins/install-channel-specs.js";
@@ -52,7 +52,7 @@ function recordedInstallIdentity(record: PluginInstallRecord | undefined) {
 }
 
 export async function detectConfiguredPluginInstallHealthIssues(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<ConfiguredPluginInstallHealthIssue[]> {
   const env = params.env ?? process.env;

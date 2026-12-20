@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerExecApprovalsCli } from "./exec-approvals-cli.js";
 
@@ -228,7 +228,7 @@ describe("exec approvals pending and resolve CLI", () => {
           pendingEntry("plugin:blank", { title: " ", description: "\t" }, 3_500, 54_000),
         ];
       }
-      if (method === "o.approval.list") {
+      if (method === "aurotrone.approval.list") {
         return [
           pendingEntry(
             "system-agent:1",
@@ -252,7 +252,7 @@ describe("exec approvals pending and resolve CLI", () => {
     expect(callGatewayFromCli.mock.calls.map((call) => call[0])).toEqual([
       "exec.approval.list",
       "plugin.approval.list",
-      "o.approval.list",
+      "aurotrone.approval.list",
     ]);
     for (const call of callGatewayFromCli.mock.calls) {
       expect(call[3]).toEqual({ scopes: ["operator.admin"] });
@@ -308,7 +308,7 @@ describe("exec approvals pending and resolve CLI", () => {
       process.env.AUROTRONE_HOME = "/home/qa";
       const description = `set config mcp.servers.docs to ${JSON.stringify({ command })}`;
       callGatewayFromCli.mockImplementation(async (method: string) => {
-        if (method === "o.approval.list") {
+        if (method === "aurotrone.approval.list") {
           return [pendingEntry("system-agent:json", { description }, 1_000)];
         }
         if (method === "exec.approval.list") {
@@ -341,7 +341,7 @@ describe("exec approvals pending and resolve CLI", () => {
 
   it("escapes raw terminal controls in system-agent request text", async () => {
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "o.approval.list"
+      method === "aurotrone.approval.list"
         ? [
             pendingEntry(
               "system-agent:control",
@@ -363,7 +363,7 @@ describe("exec approvals pending and resolve CLI", () => {
     const prefix = "set config mcp.servers['docs\"'].command to ";
     const description = `${prefix}${JSON.stringify(command)}`;
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "o.approval.list"
+      method === "aurotrone.approval.list"
         ? [pendingEntry("system-agent:quoted", { title: "Aurotrone change", description }, 1_000)]
         : [],
     );
@@ -379,7 +379,7 @@ describe("exec approvals pending and resolve CLI", () => {
     const description = `set config x to ${JSON.stringify({ command })}`;
     const visible = 'set config x to {"command":"x\\u009b\\u202e"}';
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "o.approval.list"
+      method === "aurotrone.approval.list"
         ? [pendingEntry("system-agent:json-control", { description }, 1_000)]
         : [],
     );
@@ -393,7 +393,7 @@ describe("exec approvals pending and resolve CLI", () => {
 
   it("preserves the Gateway's distinct encodings of literal text and controls", async () => {
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "o.approval.list"
+      method === "aurotrone.approval.list"
         ? [
             pendingEntry("system-agent:literal", { description: "literal \\\\u{1B}" }, 2_000),
             pendingEntry("system-agent:raw", { description: "literal \\u{1B}" }, 1_000),

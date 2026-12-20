@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 struct SessionTokenStats {
     let total: Int
@@ -31,7 +31,7 @@ struct SessionRow: Identifiable {
 enum SessionKind: String {
     case cron, direct, group, global, unknown
 
-    static func from(_ entry: OChatSessionEntry) -> SessionKind {
+    static func from(_ entry: AurotroneChatSessionEntry) -> SessionKind {
         if entry.classification == cron.rawValue { return .cron }
         return entry.kind.flatMap(Self.init(rawValue:)) ?? .unknown
     }
@@ -68,7 +68,7 @@ enum SessionLoader {
     static let fallbackModel = "claude-opus-4-6"
     static let fallbackContextTokens = 200_000
 
-    static let defaultStorePath = (OPaths.stateDirURL
+    static let defaultStorePath = (AurotronePaths.stateDirURL
         .appendingPathComponent("sessions/sessions.json").path as NSString)
         .expandingTildeInPath.replacingOccurrences(of: "//", with: "/")
 
@@ -78,7 +78,7 @@ enum SessionLoader {
     {
         let data: Data
         do {
-            let request = OChatGatewayRequests.sessionsList(
+            let request = AurotroneChatGatewayRequests.sessionsList(
                 limit: limit,
                 search: nil,
                 archived: false,
@@ -93,9 +93,9 @@ enum SessionLoader {
             throw SessionLoadError.gatewayUnavailable(msg)
         }
 
-        let decoded: OChatSessionsListResponse
+        let decoded: AurotroneChatSessionsListResponse
         do {
-            decoded = try JSONDecoder().decode(OChatSessionsListResponse.self, from: data)
+            decoded = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
         } catch {
             throw SessionLoadError.decodeFailed(error.localizedDescription)
         }

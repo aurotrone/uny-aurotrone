@@ -1,5 +1,5 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
-import type { SqliteWorkerCommand } from "o/plugin-sdk/sqlite-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import type { SqliteWorkerCommand } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { loadMemoryEmbeddingCache } from "./manager-embedding-cache.js";
 import type { MemoryPublicationOperations } from "./manager-publication-task.js";
 import { loadMemoryRebuildEmbeddings } from "./manager-rebuild-embeddings.js";

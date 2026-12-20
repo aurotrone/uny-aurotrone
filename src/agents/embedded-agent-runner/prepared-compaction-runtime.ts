@@ -13,7 +13,7 @@ import { isReasoningTagProvider } from "../../utils/provider-utils.js";
 import { createBundleLspToolRuntime } from "../agent-bundle-lsp-runtime.js";
 import { createBundleMcpToolRuntime } from "../agent-bundle-mcp-tools.js";
 import { isAgentToolExecutionAvailable } from "../agent-tool-availability.js";
-import { createOCodingToolsInternalAsync } from "../agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "../agent-tools.async.js";
 import { ensureAuthProfileStoreWithoutExternalProfilesAsync } from "../auth-profiles/store-runtime.js";
 import { listActiveProcessSessionReferences } from "../bash-process-references.js";
 import { resolveProcessToolScopeKey } from "../bash-process-scope.js";
@@ -28,7 +28,7 @@ import {
   resolveContextInjectionMode,
 } from "../bootstrap-files.js";
 import { prepareConversationCapabilityProfile } from "../conversation-capability-profile.js";
-import { resolveOReferencePaths } from "../docs-path.js";
+import { resolveAurotroneReferencePaths } from "../docs-path.js";
 import { prepareBootstrapProfileBudget } from "../embedded-agent-helpers/bootstrap.js";
 import { resolveExecConfigState } from "../exec-defaults.js";
 import { prepareAgentMemoryPrompt } from "../memory-prompt-prepare.js";
@@ -337,7 +337,7 @@ export async function buildPreparedCompactionRuntime(
     params.abortSignal?.throwIfAborted();
     const skillInstructionDeliveryCache = new Map<string, Promise<boolean>>();
     const toolsRaw = toolsEnabled
-      ? await createOCodingToolsInternalAsync(
+      ? await createAurotroneCodingToolsInternalAsync(
           {
             ...conversationContext,
             authProfileStore,
@@ -527,7 +527,7 @@ export async function buildPreparedCompactionRuntime(
     const nativeCommandGuidanceLines = listRegisteredPluginAgentPromptGuidance({
       surface: promptSurface,
     });
-    const AurotroneReferences = await resolveOReferencePaths({
+    const openAuroReferences = await resolveAurotroneReferencePaths({
       sandbox,
       workspaceDir: effectiveWorkspace,
       argv1: process.argv[1],
@@ -582,8 +582,8 @@ export async function buildPreparedCompactionRuntime(
         ownerNumbers: params.ownerNumbers,
         reasoningTagHint,
         skillsPrompt: promptPolicyRestricted ? undefined : skillsPrompt,
-        docsPath: AurotroneReferences.docsPath ?? undefined,
-        sourcePath: AurotroneReferences.sourcePath ?? undefined,
+        docsPath: openAuroReferences.docsPath ?? undefined,
+        sourcePath: openAuroReferences.sourcePath ?? undefined,
         promptMode,
         promptSurface,
         sourceReplyDeliveryMode: params.sourceReplyDeliveryMode,

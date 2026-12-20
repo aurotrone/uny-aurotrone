@@ -8,13 +8,13 @@ import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import { readMainTableList } from "../infra/sqlite-strict.js";
 import { readActiveUpdateRun } from "../infra/update-run-read.kernel.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { assertOStateDatabaseForMaintenance } from "./o-state-db-maintenance.js";
-import type { AgentDatabases, DB } from "./o-state-db.generated.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "./aurotrone-state-db-maintenance.js";
+import type { AgentDatabases, DB } from "./aurotrone-state-db.generated.js";
 import {
-  resolveOAgentDatabaseStoredPath,
-  resolveORegisteredAgentDatabasePath,
-} from "./o-state-db.paths.js";
+  resolveAurotroneAgentDatabaseStoredPath,
+  resolveAurotroneRegisteredAgentDatabasePath,
+} from "./aurotrone-state-db.paths.js";
 
 type AgentDatabasePathRepair = {
   stored: string;
@@ -24,15 +24,15 @@ type AgentDatabasePathRepair = {
   sentinel: boolean;
 };
 
-export function planOAgentDatabasePathRepairs(
+export function planAurotroneAgentDatabasePathRepairs(
   pathname: string,
   rows: readonly AgentDatabases[],
 ): { repairs: AgentDatabasePathRepair[]; pending: number } {
   const agents = new Map<string, { stored: string; aliases: AgentDatabases[] }>();
   for (const row of rows) {
-    const stored = resolveOAgentDatabaseStoredPath(
+    const stored = resolveAurotroneAgentDatabaseStoredPath(
       pathname,
-      resolveORegisteredAgentDatabasePath(pathname, row.path),
+      resolveAurotroneRegisteredAgentDatabasePath(pathname, row.path),
     );
     const key = `${row.agent_id}\0${stored}`;
     const group = agents.get(key) ?? { stored, aliases: [] };
@@ -41,7 +41,7 @@ export function planOAgentDatabasePathRepairs(
   }
   const repairs = [...agents.values()].flatMap(({ stored, aliases }) => {
     const newest = aliases[0]!;
-    const registeredPath = resolveORegisteredAgentDatabasePath(pathname, newest.path);
+    const registeredPath = resolveAurotroneRegisteredAgentDatabasePath(pathname, newest.path);
     const name = path.basename(registeredPath).replace(/\.\d+(?=\.sqlite$)/, "");
     const sentinel =
       name === "(multiple).sqlite" || name === `(multiple).${newest.agent_id}.sqlite`;
@@ -58,18 +58,18 @@ export function planOAgentDatabasePathRepairs(
   return { repairs, pending };
 }
 
-export function repairOAgentDatabasePaths(
-  database: Pick<OStateDatabase, "db" | "path">,
+export function repairAurotroneAgentDatabasePaths(
+  database: Pick<AurotroneStateDatabase, "db" | "path">,
   updateDoctor = false,
 ): { repaired: number; warnings: string[] } {
   const { db } = database;
   const postgres = isPostgresSqlConnection(db);
   if (!postgres && !updateDoctor) {
-    assertOStateDatabaseForMaintenance(db, { pathname: database.path });
+    assertAurotroneStateDatabaseForMaintenance(db, { pathname: database.path });
   }
 
   const queries = getNodeSqliteKysely<Pick<DB, "agent_databases">>(db);
-  const { repairs, pending } = planOAgentDatabasePathRepairs(
+  const { repairs, pending } = planAurotroneAgentDatabasePathRepairs(
     database.path,
     executeSqliteQuerySync(
       db,

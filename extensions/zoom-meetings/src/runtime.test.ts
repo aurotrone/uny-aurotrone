@@ -2,13 +2,13 @@ import {
   createMeetingBrowserFixture,
   defineMeetingSessionFlowTests,
   useMeetingTestState,
-} from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 import { zoomMeetingsPlugin } from "../index.js";
 
 const resolveZoomMeetingsConfig = zoomMeetingsPlugin.config.resolveConfig;
-const testState = useMeetingTestState(createOTestState);
+const testState = useMeetingTestState(createAurotroneTestState);
 
 const URL = "https://zoom.us/j/12345678904?pwd=runtime";
 const urlWithPasscode = (passcode: string) => URL.replace("runtime", passcode);

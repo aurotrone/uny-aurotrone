@@ -218,7 +218,7 @@ export async function installPackedSdkConsumer(packages: PackedPackage[], root: 
 export async function createPackedSdkConsumer() {
   const repoRoot = process.cwd();
   const packages = await collectWorkspacePackages(repoRoot);
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-sdk-consumer-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sdk-consumer-"));
   try {
     const packedPackages: PackedPackage[] = [];
     const buildLockTarget = path.join(repoRoot, ".artifacts", "sdk-package-e2e-build");

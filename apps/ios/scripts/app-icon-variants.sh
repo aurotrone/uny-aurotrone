@@ -176,7 +176,7 @@ case "${1:-check}" in
     preflight
     check_manifests
     check_artwork
-    temp_dir="$(mktemp -d /tmp/o-app-icon-variants.XXXXXX)"
+    temp_dir="$(mktemp -d /tmp/aurotrone-app-icon-variants.XXXXXX)"
     trap 'rm -rf "$temp_dir"' EXIT
     render_all "$temp_dir"
     for name in "${icon_sets[@]}"; do
@@ -188,7 +188,7 @@ case "${1:-check}" in
     preflight
     check_manifests
     check_artwork
-    temp_dir="$(mktemp -d /tmp/o-app-icon-variants.XXXXXX)"
+    temp_dir="$(mktemp -d /tmp/aurotrone-app-icon-variants.XXXXXX)"
     trap 'rm -rf "$temp_dir"' EXIT
     render_all "$temp_dir"
     for name in "${icon_sets[@]}"; do

@@ -1,6 +1,6 @@
 import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { resolveNativeModelPrimary } from "./agent-scope.js";
@@ -27,7 +27,7 @@ type OfferedModels = {
 } & Pick<ModelCatalogSnapshot, "authoritative" | "providerOutcomes">;
 
 export type AutomaticUtilityModelParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   primaryProvider: string;
   primaryModelRef?: string;
   primaryModelId?: string;
@@ -39,7 +39,7 @@ export type AutomaticUtilityModelParams = {
 };
 
 export type UtilityModelSelectionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   primaryProvider?: string;
   primaryModelRef?: string;
@@ -222,7 +222,7 @@ export function resolveAutomaticUtilityModel(
 }
 
 function resolveUtilityRefs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   raws: readonly string[];
   plugins: Pick<PluginMetadataSnapshot, "plugins">["plugins"] | undefined;
@@ -256,7 +256,7 @@ function resolveUtilityRefs(params: {
 }
 
 export function utilitySelectionInputs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string | undefined,
   setting: ReturnType<typeof readUtilityModelSetting>,
   providerFallback: string,
@@ -285,7 +285,7 @@ export function utilitySelectionInputs(
 }
 
 export function declaredUtilityTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ids: readonly (string | undefined)[],
   plugins: PluginMetadataSnapshot["plugins"] | undefined,
 ) {

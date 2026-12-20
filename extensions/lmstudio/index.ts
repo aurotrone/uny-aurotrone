@@ -1,20 +1,20 @@
-import { sanitizeEmbeddingCacheHeaders } from "o/plugin-sdk/embedding-provider-adapter";
+import { sanitizeEmbeddingCacheHeaders } from "aurotrone/plugin-sdk/embedding-provider-adapter";
 import {
   createLazyRuntimeMethodBinder,
   createLazyRuntimeModule,
-} from "o/plugin-sdk/lazy-runtime";
-import type { MemoryEmbeddingProviderAdapter } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/lazy-runtime";
+import type { MemoryEmbeddingProviderAdapter } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   definePluginEntry,
-  type OPluginApi,
+  type AurotronePluginApi,
   type ProviderAuthContext,
   type ProviderAuthResult,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   CUSTOM_LOCAL_AUTH_MARKER,
   normalizeOptionalSecretInput,
-} from "o/plugin-sdk/provider-auth";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
 import lmstudioProviderDiscovery from "./provider-discovery.js";
 import { createLmstudioChatStream, resolveLmstudioReplyLimit } from "./src/chat.js";
 import { LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER, LMSTUDIO_PROVIDER_LABEL } from "./src/defaults.js";
@@ -79,7 +79,7 @@ export default definePluginEntry({
   id: PROVIDER_ID,
   name: "LM Studio Provider",
   description: "Bundled LM Studio provider plugin",
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     api.registerEmbeddingProvider(lmstudioMemoryEmbeddingProviderAdapter);
     api.registerProvider({
       ...lmstudioProviderDiscovery,

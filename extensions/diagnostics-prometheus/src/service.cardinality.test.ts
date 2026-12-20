@@ -3,7 +3,7 @@ import { cardinalityEvents } from "./label-cardinality.test-support.js";
 import { createMetricsHarness } from "./service.test-helpers.js";
 
 // mock-isolation: isolate request authority when scraping metric cardinality.
-vi.mock("o/plugin-sdk/gateway-request-authority", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-request-authority", () => ({
   getGatewayRequestAuthorityV1: () => ({ scopes: ["operator.read"] }),
 }));
 
@@ -15,17 +15,17 @@ it("keeps queue labels closed across distinct sessions, jobs and custom lanes", 
     }
   }
   const body = metrics.render();
-  const sizes = body.split("\n").filter((line) => line.startsWith("o_queue_lane_size{"));
+  const sizes = body.split("\n").filter((line) => line.startsWith("aurotrone_queue_lane_size{"));
   expect(new Set(sizes.map((line) => line.match(/lane="([^"]+)"/)?.[1]))).toEqual(
     new Set(["active-memory", "background", "cron", "session", "subagent", "unknown"]),
   );
   expect(sizes.every((line) => line.endsWith(" 0"))).toBe(true);
   const waits = body
     .split("\n")
-    .filter((line) => line.startsWith("o_queue_lane_wait_seconds_count{"));
+    .filter((line) => line.startsWith("aurotrone_queue_lane_wait_seconds_count{"));
   expect(waits).toHaveLength(6);
   expect(waits.every((line) => line.endsWith(" 1000"))).toBe(true);
-  expect(body).not.toContain("o_prometheus_series_dropped_total");
+  expect(body).not.toContain("aurotrone_prometheus_series_dropped_total");
 });
 
 it("counts every model and cron request shape within the unchanged family budgets", () => {
@@ -40,9 +40,9 @@ it("counts every model and cron request shape within the unchanged family budget
   ] as const) {
     const lines = body
       .split("\n")
-      .filter((line) => line.startsWith(`o_${family}_list_requests_total{`));
+      .filter((line) => line.startsWith(`aurotrone_${family}_list_requests_total{`));
     expect(lines).toHaveLength(series);
     expect(lines.reduce((sum, line) => sum + Number(line.split(" ").at(-1)), 0)).toBe(total);
   }
-  expect(body).not.toContain("o_prometheus_series_dropped_total");
+  expect(body).not.toContain("aurotrone_prometheus_series_dropped_total");
 });

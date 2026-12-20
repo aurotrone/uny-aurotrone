@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { resolveGatewayTaskScriptPath } from "../daemon/paths.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import {
@@ -39,7 +39,7 @@ import {
   updateGitRelease,
 } from "./update-cli-modules.test-support.js";
 import { registerFailureSelectorTests } from "./update-cli/update-cli-failure-recovery.test-support.js";
-import { writeOPackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
 import { registerWindowsTaskAdmissionTests } from "./update-cli/update-command-windows-preflight.test-support.js";
 
 await vi.hoisted(() => import("./update-cli-mocks.test-support.js"));
@@ -114,7 +114,7 @@ describe("update-cli", () => {
     const envKey = "AUROTRONE_WINDOWS_TASK_NAME";
     const value = "Aurotrone Gateway";
     vi.spyOn(process, "platform", "get").mockReturnValue(platform);
-    const tempDir = fixture.tempDirs.make(`o-update-${platform}-selector-`);
+    const tempDir = fixture.tempDirs.make(`aurotrone-update-${platform}-selector-`);
     const home = path.join(tempDir, "home");
     const stateDir = path.join(home, ".aurotrone-work");
     const { nodeModules, pkgRoot: root } = await fixture.setupInstalledPackageRoot(tempDir);
@@ -159,7 +159,7 @@ describe("update-cli", () => {
     expect(fetchNpmPackageTargetStatus).not.toHaveBeenCalled();
     for (const candidateState of [stateDir, path.join(home, ".aurotrone")]) {
       expect(
-        fsSync.existsSync(resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: candidateState })),
+        fsSync.existsSync(resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: candidateState })),
       ).toBe(false);
     }
   });
@@ -226,7 +226,7 @@ describe("update-cli", () => {
     );
     serviceStop.mockImplementationOnce(async () => {
       fixture.primeServiceCommand(
-        [nodeExecutable, "/another-install/o.mjs", "gateway", "run"],
+        [nodeExecutable, "/another-install/aurotrone.mjs", "gateway", "run"],
         undefined,
         resolveGatewayTaskScriptPath(process.env),
       );
@@ -248,9 +248,9 @@ describe("update-cli", () => {
 
   it("leaves a foreign Windows task untouched when offline inspection fails", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    const updateRoot = fixture.tempDirs.make("o-update-foreign-task-");
-    const foreignRoot = fixture.tempDirs.make("o-update-foreign-task-owner-");
-    const foreignEntrypoint = await writeOPackageFixture(foreignRoot, "2026.4.21", {
+    const updateRoot = fixture.tempDirs.make("aurotrone-update-foreign-task-");
+    const foreignRoot = fixture.tempDirs.make("aurotrone-update-foreign-task-owner-");
+    const foreignEntrypoint = await writeAurotronePackageFixture(foreignRoot, "2026.4.21", {
       entrySource: "export {};\n",
     });
     await Promise.all(

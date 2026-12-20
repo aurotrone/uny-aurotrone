@@ -57,7 +57,7 @@ import {
   assertRemoteControlUiIngressCurrent,
   getRemoteControlUiIngressContext,
   isManagedTailscaleServeRequest,
-  isOIdBrowserChannelRequest,
+  isAurotroneIdBrowserChannelRequest,
   markGatewayIngressTransport,
   prepareGatewayIngressAttribution,
   readGatewayIngressTransport,
@@ -165,7 +165,7 @@ export function createGatewayHttpRequestHandler(
     expectation?: "continue" | "reject",
   ): Promise<"failed" | undefined> {
     const { options, controlUiRouteBasePath, pluginAssetRoot, publicSessionRoute } =
-      tunnelUi && isOIdBrowserChannelRequest(req) ? tunnelUi : configuredUi;
+      tunnelUi && isAurotroneIdBrowserChannelRequest(req) ? tunnelUi : configuredUi;
     const { controlUiBasePath } = options;
     const remoteIngress = getRemoteControlUiIngressContext(req);
     assertRemoteControlUiIngressCurrent(remoteIngress);
@@ -389,7 +389,7 @@ export function createGatewayHttpRequestHandler(
         clientIp: ingressAttribution.rateLimit.subject.key,
         rateLimiter: joinRateLimiter,
       };
-      addAdmittedStage(scopedRequestPath.startsWith("/__o__/native-hook"), async () =>
+      addAdmittedStage(scopedRequestPath.startsWith("/__aurotrone__/native-hook"), async () =>
         (await getNativeHookRelayModule()).handleNativeHookRelayHttpRequest(transferRequest),
       );
       addAdmittedStage(
@@ -507,7 +507,7 @@ export function createGatewayHttpRequestHandler(
         }),
       );
       addAdmittedStage(
-        scopedRequestPath.startsWith("/__o__/board/"),
+        scopedRequestPath.startsWith("/__aurotrone__/board/"),
         async () =>
           (await getBoardHttpModule()).handleBoardHttpRequest(req, res, {
             resolveGatewayContext: opts.getGatewayRequestContext?.()?.resolveGatewayContext,

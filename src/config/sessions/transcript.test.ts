@@ -11,8 +11,8 @@ import * as transcriptEvents from "../../sessions/transcript-events.js";
 import {
   CRON_DIRECT_DELIVERY_CONTEXT_KIND,
   AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-  isTranscriptOnlyOAssistantMessage,
-} from "../../shared/transcript-only-o-assistant.js";
+  isTranscriptOnlyAurotroneAssistantMessage,
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -249,7 +249,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
       textMessage("assistant", "Sign in at [login URL redacted]\nCode: [login code redacted]"),
       textMessage("assistant", "Login complete."),
     ]);
-    expect(messages.some(isTranscriptOnlyOAssistantMessage)).toBe(false);
+    expect(messages.some(isTranscriptOnlyAurotroneAssistantMessage)).toBe(false);
     expect(JSON.stringify(after)).not.toContain("EXAMPLE-CODE");
     expect(JSON.stringify(after)).not.toContain("secret-state");
   });
@@ -294,7 +294,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
       '/debug set models.providers.local.headers.X-Service-Access="__AUROTRONE_REDACTED__"',
     ],
     [
-      '/config@OBot: set models.providers.local.headers.X-Service-Access="q7m2n9v4p6r8x5"',
+      '/config@AurotroneBot: set models.providers.local.headers.X-Service-Access="q7m2n9v4p6r8x5"',
       '/config set models.providers.local.headers.X-Service-Access="__AUROTRONE_REDACTED__"',
     ],
     ['/debug set logging.level="debug"', '/debug set logging.level="debug"'],
@@ -313,7 +313,7 @@ describe("appendAssistantMessageToSessionTranscript", () => {
     expect(JSON.stringify(events)).not.toContain("q7m2n9v4p6r8x5");
   });
 
-  it.each(["/btw hello", "/side hello", "/btw: hello", "/side@OBot: hello"])(
+  it.each(["/btw hello", "/side hello", "/btw: hello", "/side@AurotroneBot: hello"])(
     "keeps %s ephemeral",
     async (commandText) => {
       await writeTranscriptStore();
@@ -481,9 +481,9 @@ describe("appendAssistantMessageToSessionTranscript", () => {
     assertOk(nextTurn);
     expect(replay.messageId).toBe(first.messageId);
     expect(nextTurn.messageId).not.toBe(first.messageId);
-    const messages = (await storedMessages()) as Array<{ oDeliveryMirror?: unknown }>;
+    const messages = (await storedMessages()) as Array<{ aurotroneDeliveryMirror?: unknown }>;
     expect(messages).toHaveLength(2);
-    expect(messages[0]?.oDeliveryMirror).toEqual({
+    expect(messages[0]?.aurotroneDeliveryMirror).toEqual({
       kind: "channel-final",
       sourceMessageId: "message-1",
     });

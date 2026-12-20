@@ -1,7 +1,7 @@
 import type { WebClient as SlackWebClient } from "@slack/web-api";
-import { createStaleWhileRevalidateCache } from "o/plugin-sdk/collection-runtime";
-import { logVerbose, shouldLogVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString as normalizeThreadTs } from "o/plugin-sdk/string-coerce-runtime";
+import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
+import { logVerbose, shouldLogVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString as normalizeThreadTs } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { formatSlackError } from "../errors.js";
 import type { SlackMessageEvent } from "../types.js";
 import type { SlackIngressTurnLifecycle } from "./ingress.types.js";

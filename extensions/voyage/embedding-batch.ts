@@ -1,4 +1,4 @@
-import { voyageEmbeddingRequestFields } from "o/plugin-sdk/embedding-native-runtime";
+import { voyageEmbeddingRequestFields } from "aurotrone/plugin-sdk/embedding-native-runtime";
 import {
   buildBatchHeaders,
   buildEmbeddingBatchGroupOptions,
@@ -16,16 +16,16 @@ import {
   uploadBatchJsonlFile,
   waitForEmbeddingBatch,
   withRemoteHttpResponse,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   assertOkOrThrowProviderError,
   createProviderOperationDeadline,
   readProviderJsonResponse,
   resolveProviderOperationTimeoutMs,
   waitProviderOperationPollInterval,
-} from "o/plugin-sdk/provider-http";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type VoyageBatchRequest = {
   custom_id: string;

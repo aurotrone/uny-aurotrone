@@ -9,7 +9,7 @@ import type { DoctorSessionSqliteIssue } from "../../infra/session-sqlite-migrat
 import { decodeUtf8Input } from "../../infra/utf8-input.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../legacy.default-agent-owner.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { isPrimarySessionTranscriptFileName } from "./artifacts.js";
 import { parseSqliteSessionFileMarker } from "./legacy-sqlite-marker.js";
 import { resolveSessionFilePathCore } from "./paths.js";
@@ -120,7 +120,7 @@ export function readLegacySessionStoreEntries(
 }
 
 export function isLegacySessionRecordOwnedByTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   target: LegacySessionStoreTarget,
   sessionKey: string,
 ): boolean {

@@ -1,25 +1,25 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 // NOTE: keep this file lightweight; decode must be resilient to varying transcript formats.
 
 #if canImport(AppKit)
 import AppKit
 
-public typealias OPlatformImage = NSImage
+public typealias AurotronePlatformImage = NSImage
 #elseif canImport(UIKit)
 import UIKit
 
-public typealias OPlatformImage = UIImage
+public typealias AurotronePlatformImage = UIImage
 #endif
 
-public enum OChatCommandFilter: String, CaseIterable, Sendable {
+public enum AurotroneChatCommandFilter: String, CaseIterable, Sendable {
     case all = "All"
     case commands = "Commands"
     case skills = "Skills"
 }
 
-public struct OChatCommandChoice: Identifiable, Hashable, Sendable {
+public struct AurotroneChatCommandChoice: Identifiable, Hashable, Sendable {
     public enum Source: String, Sendable {
         case command
         case skill
@@ -60,7 +60,7 @@ public struct OChatCommandChoice: Identifiable, Hashable, Sendable {
     }
 }
 
-public struct OChatUsageCost: Codable, Hashable, Sendable {
+public struct AurotroneChatUsageCost: Codable, Hashable, Sendable {
     public let input: Double?
     public let output: Double?
     public let cacheRead: Double?
@@ -70,7 +70,7 @@ public struct OChatUsageCost: Codable, Hashable, Sendable {
 
 /// Latest model call's context snapshot. Only an available marker decodes; an
 /// unavailable or unknown state reads as no marker.
-public struct OChatUsageContextSnapshot: Codable, Hashable, Sendable {
+public struct AurotroneChatUsageContextSnapshot: Codable, Hashable, Sendable {
     public enum State: String, Codable, Sendable {
         case available
     }
@@ -80,15 +80,15 @@ public struct OChatUsageContextSnapshot: Codable, Hashable, Sendable {
     public let totalTokens: Int
 }
 
-public struct OChatUsage: Codable, Hashable, Sendable {
+public struct AurotroneChatUsage: Codable, Hashable, Sendable {
     public let input: Int?
     public let output: Int?
     public let cacheRead: Int?
     public let cacheWrite: Int?
-    public let cost: OChatUsageCost?
+    public let cost: AurotroneChatUsageCost?
     public let total: Int?
     /// Counters can cover a whole multi-call turn; context readers size the window from this.
-    public let contextUsage: OChatUsageContextSnapshot?
+    public let contextUsage: AurotroneChatUsageContextSnapshot?
 
     private enum DecodingKeys: String, CodingKey {
         case input
@@ -107,23 +107,23 @@ public struct OChatUsage: Codable, Hashable, Sendable {
         self.output = try container.decodeIfPresent(Int.self, forKey: .output)
         self.cacheRead = try container.decodeIfPresent(Int.self, forKey: .cacheRead)
         self.cacheWrite = try container.decodeIfPresent(Int.self, forKey: .cacheWrite)
-        self.cost = try container.decodeIfPresent(OChatUsageCost.self, forKey: .cost)
+        self.cost = try container.decodeIfPresent(AurotroneChatUsageCost.self, forKey: .cost)
         self.total =
             try container.decodeIfPresent(Int.self, forKey: .total) ??
             container.decodeIfPresent(Int.self, forKey: .totalTokens)
         // A malformed marker must not fail the message; readers fall back to the counters.
         self.contextUsage = try? container.decodeIfPresent(
-            OChatUsageContextSnapshot.self,
+            AurotroneChatUsageContextSnapshot.self,
             forKey: .contextUsage)
     }
 }
 
-public enum OChatPlaybackMode: String, Codable, Hashable, Sendable {
+public enum AurotroneChatPlaybackMode: String, Codable, Hashable, Sendable {
     case native
     case transcode
 }
 
-public struct OChatMessageContent: Codable, Hashable, Sendable {
+public struct AurotroneChatMessageContent: Codable, Hashable, Sendable {
     public let type: String?
     public internal(set) var text: String?
     public let textSignature: String?
@@ -140,7 +140,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
     public let height: Int?
     public let sizeBytes: Int?
     public internal(set) var durationSeconds: Double?
-    public internal(set) var playback: OChatPlaybackMode?
+    public internal(set) var playback: AurotroneChatPlaybackMode?
     #if os(iOS)
     private(set) var pluginId: String?
     private(set) var packageName: String?
@@ -154,7 +154,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
         set { self.payload = newValue.map(ContentPayload.wire) }
     }
 
-    public internal(set) var preview: OChatCanvasPreview?
+    public internal(set) var preview: AurotroneChatCanvasPreview?
 
     private enum ContentPayload: Encodable, Hashable, Sendable {
         case wire(AnyCodable)
@@ -211,7 +211,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
     }
 
     fileprivate mutating func prepareLocalImage() {
-        guard self.mediaKind == .image, OChatInboundMedia.canonicalSource(self.url) == nil,
+        guard self.mediaKind == .image, AurotroneChatInboundMedia.canonicalSource(self.url) == nil,
               case let .wire(value) = self.payload, let text = value.stringValue, !text.isEmpty,
               let bytes = Data(base64Encoded: text)
         else { return }
@@ -220,7 +220,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
     #endif
 
     mutating func restorePendingImage(from photo: Self) {
-        if OChatInboundMedia.canonicalSource(self.url) == nil {
+        if AurotroneChatInboundMedia.canonicalSource(self.url) == nil {
             self = photo
         } else if self.payload == nil {
             self.payload = photo.payload
@@ -260,7 +260,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
     public let isError: Bool?
     /// Exec outcome from the block's own `exitCode`/`exit_code`, else its `details` (web `tool-cards.ts:132-141`).
     public internal(set) var exitCode: Int?
-    /// The dispatcher call a nested tool row carries (`o.nested-tool.v1`): both record one invocation.
+    /// The dispatcher call a nested tool row carries (`aurotrone.nested-tool.v1`): both record one invocation.
     public internal(set) var parentToolCallId: String?
 
     private var kind: String?
@@ -307,7 +307,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
         }
     }
 
-    var mediaKind: OChatMediaKind? {
+    var mediaKind: AurotroneChatMediaKind? {
         let normalizedType = self.type?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if normalizedType == "attachment_error" { return nil }
         switch normalizedType {
@@ -339,9 +339,9 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
         height: Int? = nil,
         sizeBytes: Int? = nil,
         durationSeconds: Double? = nil,
-        playback: OChatPlaybackMode? = nil,
+        playback: AurotroneChatPlaybackMode? = nil,
         content: AnyCodable? = nil,
-        preview: OChatCanvasPreview? = nil,
+        preview: AurotroneChatCanvasPreview? = nil,
         id: String? = nil,
         name: String? = nil,
         arguments: AnyCodable? = nil,
@@ -469,7 +469,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
         self.sizeBytes = try container.decodeIfPresent(Int.self, forKey: .sizeBytes) ?? attachment?.sizeBytes
         self.durationSeconds = try container.decodeIfPresent(Double.self, forKey: .durationSeconds)
             ?? container.decodeIfPresent(Double.self, forKey: .durationMs).map { $0 / 1000 }
-        self.playback = try container.decodeIfPresent(OChatPlaybackMode.self, forKey: .playback)
+        self.playback = try container.decodeIfPresent(AurotroneChatPlaybackMode.self, forKey: .playback)
         self.runId = try container.decodeIfPresent(String.self, forKey: .runId)
         self.id = try [DecodingKeys.id, .tool_call_id, .toolCallId, .tool_use_id, .toolUseId]
             .compactMap { key in
@@ -487,7 +487,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
         self.exitCode = (try? container.decodeIfPresent(AnyCodable.self, forKey: .exitCode))?.intValue
             ?? (try? container.decodeIfPresent(AnyCodable.self, forKey: .exit_code))?.intValue
             ?? Self.exitCode(in: self.details)
-        self.preview = try container.decodeIfPresent(OChatCanvasPreview.self, forKey: .preview)
+        self.preview = try container.decodeIfPresent(AurotroneChatCanvasPreview.self, forKey: .preview)
         self.parentToolCallId = ChatPayloadDecoding.trimmedNonEmptyString(
             try? container.decodeIfPresent(String.self, forKey: .parentToolCallId))
 
@@ -559,7 +559,7 @@ public struct OChatMessageContent: Codable, Hashable, Sendable {
     }
 }
 
-public struct OChatCanvasPreview: Codable, Hashable, Sendable {
+public struct AurotroneChatCanvasPreview: Codable, Hashable, Sendable {
     public let kind: String?
     public let surface: String?
     public let render: String?
@@ -576,7 +576,7 @@ public struct OChatCanvasPreview: Codable, Hashable, Sendable {
               self.render == "url",
               self.sandbox == "scripts" || self.sandbox == "strict",
               let url = self.url?.trimmingCharacters(in: .whitespacesAndNewlines),
-              OChatWidgetURLResolver.supportsTarget(url)
+              AurotroneChatWidgetURLResolver.supportsTarget(url)
         else { return nil }
         return url
     }
@@ -586,7 +586,7 @@ public struct OChatCanvasPreview: Codable, Hashable, Sendable {
     }
 }
 
-public struct OChatInputProvenance: Codable, Hashable, Sendable {
+public struct AurotroneChatInputProvenance: Codable, Hashable, Sendable {
     public let kind: String
     public let originSessionId: String?
     public let sourceSessionKey: String?
@@ -615,7 +615,7 @@ public struct OChatInputProvenance: Codable, Hashable, Sendable {
     }
 }
 
-public struct OChatHistoryMarker: Codable, Hashable, Sendable {
+public struct AurotroneChatHistoryMarker: Codable, Hashable, Sendable {
     public let kind: String
     public let id: String?
     public let tokensBefore: Double?
@@ -629,7 +629,7 @@ public struct OChatHistoryMarker: Codable, Hashable, Sendable {
     }
 }
 
-public struct OChatStreamFallback: Codable, Hashable, Sendable {
+public struct AurotroneChatStreamFallback: Codable, Hashable, Sendable {
     public let source: String?
     public let itemId: String?
     public let runId: String?
@@ -648,7 +648,7 @@ public struct OChatStreamFallback: Codable, Hashable, Sendable {
     }
 }
 
-public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
+public struct AurotroneChatMessage: Codable, Hashable, Identifiable, Sendable {
     struct MediaFact: Codable, Hashable, Sendable {
         let path: String?
         let url: String?
@@ -660,9 +660,9 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         let width: Int?
         let height: Int?
 
-        var attachment: OChatMessageContent? {
+        var attachment: AurotroneChatMessageContent? {
             guard let source = self.path ?? self.url, !source.isEmpty else { return nil }
-            return OChatMessageContent(
+            return AurotroneChatMessageContent(
                 type: ["image", "audio", "video"].contains(self.kind ?? "") ? self.kind : "file",
                 mimeType: self.contentType,
                 fileName: self.fileName ?? URL(string: source)?.lastPathComponent,
@@ -683,7 +683,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         let slots: [Slot]
     }
 
-    struct OMetadata: Codable, Hashable, Sendable {
+    struct AurotroneMetadata: Codable, Hashable, Sendable {
         let kind: String?
         let id: String?
         let runId: String?
@@ -717,7 +717,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         /// What woke a row that resumes this session's own work (web `chat-turn-boundary.ts:91-99`).
         var continuation: Continuation?
         /// People this message names, as the sender picked them (`chat.send` `mentions`).
-        var humanMentions: [OChatHumanMention]?
+        var humanMentions: [AurotroneChatHumanMention]?
         var appContext: [AppContextItem]?
 
         struct AppContextItem: Codable, Hashable, Sendable {
@@ -742,9 +742,9 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
 
     @dynamicMemberLookup
     indirect enum SourceMetadata: Hashable, Sendable {
-        case fields(OMetadata)
+        case fields(AurotroneMetadata)
 
-        subscript<Value>(dynamicMember path: KeyPath<OMetadata, Value>) -> Value {
+        subscript<Value>(dynamicMember path: KeyPath<AurotroneMetadata, Value>) -> Value {
             switch self {
             case let .fields(metadata): metadata[keyPath: path]
             }
@@ -769,7 +769,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         let runId: String
     }
 
-    private(set) var oAutomation: Automation?
+    private(set) var aurotroneAutomation: Automation?
     public internal(set) var model: String?
     /// Which provider and served model answered, as the Gateway recorded them (web isRecordedOpenAIModel).
     var provider: String?
@@ -777,7 +777,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     private(set) var modelFallback: ChatModelFallback?
 
     /// Connection-owned display. Encoding always uses the canonical redacted content.
-    var privateCommandRedactedContent: [OChatMessageContent]?
+    var privateCommandRedactedContent: [AurotroneChatMessageContent]?
 
     var retiringPrivateCommandDisplay: Self {
         guard let canonical = self.privateCommandRedactedContent else { return self }
@@ -792,12 +792,12 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     var presentationBlockIndex: Int?
     var presentationOwnsFooter = true
     var presentationCompletedReply: Bool?
-    var presentationRecordedToolResults: [OChatMessageContent] = []
+    var presentationRecordedToolResults: [AurotroneChatMessageContent] = []
     /// Saved text an older Gateway's stop repeated and this row leaves out.
     var removedSavedText: [String]?
     public var id: UUID = .init()
     public var transcriptMessageID: String?
-    public var activity: [OAgentActivityItem]?
+    public var activity: [AurotroneAgentActivityItem]?
     public internal(set) var transcriptRunID: String?
     /// Children a settle receipt recorded as finished (top-level `subagentCompletions`).
     var subagentCompletions: [ChatSubagentCompletion]?
@@ -805,7 +805,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     public internal(set) var role: String
     #if os(iOS)
     var installerAutomationReceipt: ChatAutomationReceipt?
-    var createdAutomations: [OCreatedAutomation]?
+    var createdAutomations: [AurotroneCreatedAutomation]?
     var presentationMCPConnectActions: [ChatMCPConnectAction] = []
     private var decodedNestedToolActivity = false
     #endif
@@ -821,13 +821,13 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     public let phase: String?
     public internal(set) var turnBoundary: Bool?
     public let steerTargetRunID: String?
-    public let streamFallback: OChatStreamFallback?
-    public internal(set) var content: [OChatMessageContent]
+    public let streamFallback: AurotroneChatStreamFallback?
+    public internal(set) var content: [AurotroneChatMessageContent]
     public internal(set) var timestamp: Double?
     public internal(set) var idempotencyKey: String?
     public internal(set) var toolCallId: String?
     public internal(set) var toolName: String?
-    public let usage: OChatUsage?
+    public let usage: AurotroneChatUsage?
     public let stopReason: String?
     public let errorMessage: String?
     public internal(set) var details: AnyCodable?
@@ -844,11 +844,11 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     }
     #endif
     public internal(set) var isError: Bool?
-    public internal(set) var provenance: OChatInputProvenance?
-    public internal(set) var historyMarker: OChatHistoryMarker?
+    public internal(set) var provenance: AurotroneChatInputProvenance?
+    public internal(set) var historyMarker: AurotroneChatHistoryMarker?
     /// Top-level marker of `role: "custom"` rows, e.g. `run-failed-before-reply`.
     public internal(set) var customType: String?
-    /// The owner stopped this reply: top-level `oAbort.aborted == true` (web `chat-assistant-reply.ts:35-44`).
+    /// The owner stopped this reply: top-level `aurotroneAbort.aborted == true` (web `chat-assistant-reply.ts:35-44`).
     public internal(set) var isOwnerAborted = false
 
     var isToolResult: Bool {
@@ -887,7 +887,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     }
 
     private struct PrivateCommandDisplay: Decodable {
-        let content: [OChatMessageContent]
+        let content: [AurotroneChatMessageContent]
     }
 
     enum CodingKeys: String, CodingKey {
@@ -897,16 +897,16 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         case responseModel
         case senderLabel
         case senderSession
-        case oAutomation
+        case aurotroneAutomation
         case subagentCompletions
         case phase
         case activity
-        case streamFallback = "oStreamFallback"
-        case privateCommand = "oPrivateCommand"
+        case streamFallback = "aurotroneStreamFallback"
+        case privateCommand = "aurotronePrivateCommand"
         case content
         case timestamp
         case idempotencyKey
-        case Aurotrone = "__o"
+        case openAuro = "__aurotrone"
         case provenance
         case toolCallId
         case tool_call_id
@@ -916,12 +916,12 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         case stopReason
         case errorMessage
         case details
-        case runFailureNotice = "oRunError"
+        case runFailureNotice = "aurotroneRunError"
         case isError
         case is_error
         case customType
-        case oAbort
-        case oDeliveryMirror
+        case aurotroneAbort
+        case aurotroneDeliveryMirror
         case mediaPath = "MediaPath"
         case mediaPaths = "MediaPaths"
         case mediaType = "MediaType"
@@ -931,7 +931,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     public init(
         id: UUID = .init(),
         role: String,
-        content: [OChatMessageContent],
+        content: [AurotroneChatMessageContent],
         timestamp: Double?,
         transcriptMessageID: String? = nil,
         transcriptRunID: String? = nil,
@@ -939,19 +939,19 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         idempotencyKey: String? = nil,
         toolCallId: String? = nil,
         toolName: String? = nil,
-        usage: OChatUsage? = nil,
+        usage: AurotroneChatUsage? = nil,
         model: String? = nil,
         stopReason: String? = nil,
         errorMessage: String? = nil,
         details: AnyCodable? = nil,
         isError: Bool? = nil,
-        provenance: OChatInputProvenance? = nil,
-        historyMarker: OChatHistoryMarker? = nil,
+        provenance: AurotroneChatInputProvenance? = nil,
+        historyMarker: AurotroneChatHistoryMarker? = nil,
         phase: String? = nil,
         turnBoundary: Bool? = nil,
         steerTargetRunID: String? = nil,
-        streamFallback: OChatStreamFallback? = nil,
-        activity: [OAgentActivityItem]? = nil,
+        streamFallback: AurotroneChatStreamFallback? = nil,
+        activity: [AurotroneAgentActivityItem]? = nil,
         customType: String? = nil)
     {
         self.id = id
@@ -988,11 +988,11 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
             PrivateCommandDisplay.self, forKey: .privateCommand)?.content
         let wireCustomType = try? container.decodeIfPresent(String.self, forKey: .customType)
         #if os(iOS)
-        self.decodedNestedToolActivity = self.role == "custom" && wireCustomType == "o.nested-tool.v1"
+        self.decodedNestedToolActivity = self.role == "custom" && wireCustomType == "aurotrone.nested-tool.v1"
         #endif
         self.timestamp = try container.decodeIfPresent(Double.self, forKey: .timestamp)
-        let decodedO = try container.decodeIfPresent(OMetadata.self, forKey: .Aurotrone)
-        self.idempotencyKey = try decodedO?.idempotencyKey ??
+        let decodedAurotrone = try container.decodeIfPresent(AurotroneMetadata.self, forKey: .openAuro)
+        self.idempotencyKey = try decodedAurotrone?.idempotencyKey ??
             container.decodeIfPresent(String.self, forKey: .idempotencyKey)
         self.toolCallId =
             try container.decodeIfPresent(String.self, forKey: .toolCallId) ??
@@ -1000,7 +1000,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         self.toolName =
             try container.decodeIfPresent(String.self, forKey: .toolName) ??
             container.decodeIfPresent(String.self, forKey: .tool_name)
-        self.usage = try container.decodeIfPresent(OChatUsage.self, forKey: .usage)
+        self.usage = try container.decodeIfPresent(AurotroneChatUsage.self, forKey: .usage)
         self.stopReason = try container.decodeIfPresent(String.self, forKey: .stopReason)
         self.errorMessage = try container.decodeIfPresent(String.self, forKey: .errorMessage)
         self.details = try container.decodeIfPresent(AnyCodable.self, forKey: .details)
@@ -1008,7 +1008,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         self.isError = try container.decodeIfPresent(Bool.self, forKey: .isError) ??
             container.decodeIfPresent(Bool.self, forKey: .is_error)
         self.provenance = try? container.decodeIfPresent(
-            OChatInputProvenance.self,
+            AurotroneChatInputProvenance.self,
             forKey: .provenance)
 
         self.model = try? container.decodeIfPresent(String.self, forKey: .model)
@@ -1016,44 +1016,44 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         self.responseModel = try? container.decodeIfPresent(String.self, forKey: .responseModel)
         self.senderLabel = try? container.decodeIfPresent(String.self, forKey: .senderLabel)
         self.senderSession = try? container.decode(AnyCodable.self, forKey: .senderSession)
-        self.oAutomation = try? container.decode(Automation.self, forKey: .oAutomation)
-        self.sourceMetadata = decodedO.map(SourceMetadata.fields)
+        self.aurotroneAutomation = try? container.decode(Automation.self, forKey: .aurotroneAutomation)
+        self.sourceMetadata = decodedAurotrone.map(SourceMetadata.fields)
         self.phase = try container.decodeIfPresent(String.self, forKey: .phase)
         self.customType = ChatPayloadDecoding.trimmedNonEmptyString(wireCustomType)
-        let abort = try? container.nestedContainer(keyedBy: AbortKeys.self, forKey: .oAbort)
+        let abort = try? container.nestedContainer(keyedBy: AbortKeys.self, forKey: .aurotroneAbort)
         self.isOwnerAborted = (try? abort?.decode(Bool.self, forKey: .aborted)) == true
-        self.activity = try? container.decodeIfPresent([OAgentActivityItem].self, forKey: .activity)
+        self.activity = try? container.decodeIfPresent([AurotroneAgentActivityItem].self, forKey: .activity)
         let completions = (try? container.decodeIfPresent(
             [ChatLossySubagentCompletion].self,
             forKey: .subagentCompletions))?.compactMap(\.value)
         self.subagentCompletions = completions?.isEmpty == false ? completions : nil
-        self.turnBoundary = decodedO?.turnBoundary
-        self.steerTargetRunID = decodedO?.steerTargetRunId
-        self.streamFallback = try? container.decodeIfPresent(OChatStreamFallback.self, forKey: .streamFallback)
-        self.transcriptMessageID = decodedO?.id
-        self.transcriptRunID = decodedO?.runId
+        self.turnBoundary = decodedAurotrone?.turnBoundary
+        self.steerTargetRunID = decodedAurotrone?.steerTargetRunId
+        self.streamFallback = try? container.decodeIfPresent(AurotroneChatStreamFallback.self, forKey: .streamFallback)
+        self.transcriptMessageID = decodedAurotrone?.id
+        self.transcriptRunID = decodedAurotrone?.runId
         #if os(iOS)
         if self.transcriptRunID == nil, self.isOwnerAborted {
             self.transcriptRunID = try? abort?.decode(String.self, forKey: .runId)
         }
         #endif
-        self.historyMarker = decodedO?.kind.map {
-            OChatHistoryMarker(
+        self.historyMarker = decodedAurotrone?.kind.map {
+            AurotroneChatHistoryMarker(
                 kind: $0,
-                id: decodedO?.id,
-                tokensBefore: decodedO?.tokensBefore,
-                tokensAfter: decodedO?.tokensAfter)
+                id: decodedAurotrone?.id,
+                tokensBefore: decodedAurotrone?.tokensBefore,
+                tokensAfter: decodedAurotrone?.tokensAfter)
         }
 
-        let decodedContent: [OChatMessageContent] = if let decoded = try? container.decode(
-            [OChatMessageContent].self,
+        let decodedContent: [AurotroneChatMessageContent] = if let decoded = try? container.decode(
+            [AurotroneChatMessageContent].self,
             forKey: .content)
         {
             decoded
         } else if let text = try? container.decode(String.self, forKey: .content) {
             // Some session log formats store `content` as a plain string.
             [
-                OChatMessageContent(type: "text", text: text),
+                AurotroneChatMessageContent(type: "text", text: text),
             ]
         } else {
             []
@@ -1071,9 +1071,9 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         let inlineImageCount = decodedContent.filter { $0.mediaKind == .image && $0.url == nil }.count
         // Inline image blocks and media facts describe the same uploads. Their
         // persisted slots identify which facts already have a content row.
-        let inlineFactIndexes = Set((decodedO?.mediaImageLayout?.slots ?? [])
+        let inlineFactIndexes = Set((decodedAurotrone?.mediaImageLayout?.slots ?? [])
             .filter { $0.kind == "inline" }.prefix(inlineImageCount).compactMap(\.factIndex))
-        let mediaAttachments: [OChatMessageContent] = (decodedO?.media ?? []).enumerated()
+        let mediaAttachments: [AurotroneChatMessageContent] = (decodedAurotrone?.media ?? []).enumerated()
             .compactMap { index, fact in
                 guard !inlineFactIndexes.contains(index),
                       let attachment = fact?.attachment,
@@ -1084,13 +1084,13 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         let alreadyContainsAudio = (decodedContent + mediaAttachments).contains { content in
             content.mimeType?.lowercased().hasPrefix("audio/") == true
         }
-        let audioAttachments: [OChatMessageContent] = alreadyContainsAudio ? [] : mediaPaths
+        let audioAttachments: [AurotroneChatMessageContent] = alreadyContainsAudio ? [] : mediaPaths
             .enumerated()
             .compactMap { index, mediaPath in
                 guard mediaTypes.indices.contains(index) else { return nil }
                 let mimeType = mediaTypes[index].trimmingCharacters(in: .whitespacesAndNewlines)
                 guard mimeType.lowercased().hasPrefix("audio/") else { return nil }
-                return OChatMessageContent(
+                return AurotroneChatMessageContent(
                     type: "file",
                     mimeType: mimeType,
                     fileName: (mediaPath as NSString).lastPathComponent)
@@ -1107,19 +1107,19 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         self.content = Self.preparingLocalImages(decodedContent + mediaAttachments + audioAttachments, for: self.role)
         #if os(iOS)
         if self.role == "assistant", self.content.count == 1, self.content.first?.type == "text",
-           let notice = try? container.decodeIfPresent(ChatModelFallback.self, forKey: .oDeliveryMirror),
+           let notice = try? container.decodeIfPresent(ChatModelFallback.self, forKey: .aurotroneDeliveryMirror),
            notice.isValid, self.transcriptRunID == nil || self.transcriptRunID == notice.runId
         {
             self.modelFallback = notice
         }
         #endif
-        self.isTruncated = decodedO?.truncated == true || decodedContent.contains { content in
+        self.isTruncated = decodedAurotrone?.truncated == true || decodedContent.contains { content in
             content.text?.contains(Self.transcriptTruncationMarker) == true
         }
     }
 
     private static func preparingLocalImages(
-        _ content: [OChatMessageContent], for role: String) -> [OChatMessageContent]
+        _ content: [AurotroneChatMessageContent], for role: String) -> [AurotroneChatMessageContent]
     {
         #if os(iOS)
         if role.lowercased() == "user" {
@@ -1213,10 +1213,10 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         try container.encodeIfPresent(self.model, forKey: .model)
         try container.encodeIfPresent(self.provider, forKey: .provider)
         try container.encodeIfPresent(self.responseModel, forKey: .responseModel)
-        try container.encodeIfPresent(self.modelFallback, forKey: .oDeliveryMirror)
+        try container.encodeIfPresent(self.modelFallback, forKey: .aurotroneDeliveryMirror)
         try container.encodeIfPresent(self.senderLabel, forKey: .senderLabel)
         try container.encodeIfPresent(self.senderSession, forKey: .senderSession)
-        try container.encodeIfPresent(self.oAutomation, forKey: .oAutomation)
+        try container.encodeIfPresent(self.aurotroneAutomation, forKey: .aurotroneAutomation)
         try container.encodeIfPresent(self.subagentCompletions, forKey: .subagentCompletions)
         try container.encodeIfPresent(self.phase, forKey: .phase)
         try container.encodeIfPresent(self.activity, forKey: .activity)
@@ -1227,7 +1227,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
             .sourceMetadata != nil
         {
             try container.encode(
-                OMetadata(
+                AurotroneMetadata(
                     kind: self.historyMarker?.kind,
                     id: self.historyMarker?.id ?? self.transcriptMessageID,
                     runId: self.transcriptRunID,
@@ -1254,7 +1254,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
                     appContext: self.sourceMetadata?.appContext,
                     replyToId: self.sourceMetadata?.replyToId,
                     replyToPreview: self.sourceMetadata?.replyToPreview),
-                forKey: .Aurotrone)
+                forKey: .openAuro)
         }
         try container.encodeIfPresent(self.provenance, forKey: .provenance)
         try container.encodeIfPresent(self.idempotencyKey, forKey: .idempotencyKey)
@@ -1267,15 +1267,15 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
         try container.encodeIfPresent(self.runFailureNotice, forKey: .runFailureNotice)
         try container.encodeIfPresent(self.isError, forKey: .isError)
         if self.isNestedToolActivity {
-            try container.encode("o.nested-tool.v1", forKey: .customType)
+            try container.encode("aurotrone.nested-tool.v1", forKey: .customType)
         } else if self.role == "custom",
-                  ["run-failed-before-reply", "o.project-move", ChatWorkspaceConflict.customType]
+                  ["run-failed-before-reply", "aurotrone.project-move", ChatWorkspaceConflict.customType]
                       .contains(self.customType)
         {
             try container.encodeIfPresent(self.customType, forKey: .customType)
         }
         if self.isOwnerAborted {
-            var abort = container.nestedContainer(keyedBy: AbortKeys.self, forKey: .oAbort)
+            var abort = container.nestedContainer(keyedBy: AbortKeys.self, forKey: .aurotroneAbort)
             try abort.encode(true, forKey: .aborted)
         }
         #if os(iOS)
@@ -1292,7 +1292,7 @@ public struct OChatMessage: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-extension OChatMessage.OMetadata {
+extension AurotroneChatMessage.AurotroneMetadata {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.kind = try container.decodeIfPresent(String.self, forKey: .kind)
@@ -1318,16 +1318,16 @@ extension OChatMessage.OMetadata {
         // Optional media must not invalidate a history/cache row. Keep nil holes
         // so inline-image layout indices still identify the original media facts.
         self.media = (try? container.decodeIfPresent([AnyCodable].self, forKey: .media))?.map {
-            try? GatewayPayloadDecoding.decode($0, as: OChatMessage.MediaFact.self)
+            try? GatewayPayloadDecoding.decode($0, as: AurotroneChatMessage.MediaFact.self)
         }
         self.mediaImageLayout = try? container.decodeIfPresent(
-            OChatMessage.MediaImageLayout.self,
+            AurotroneChatMessage.MediaImageLayout.self,
             forKey: .mediaImageLayout)
         self.seq = (try? container.decodeIfPresent(AnyCodable.self, forKey: .seq))?.intValue
         self.recordTimestampMs = (try? container.decodeIfPresent(AnyCodable.self, forKey: .recordTimestampMs))?
             .doubleValue
         self.continuation = try? container.decodeIfPresent(Continuation.self, forKey: .continuation)
-        self.humanMentions = try? container.decodeIfPresent([OChatHumanMention].self, forKey: .humanMentions)
+        self.humanMentions = try? container.decodeIfPresent([AurotroneChatHumanMention].self, forKey: .humanMentions)
         if let items = try? container.decodeIfPresent([AppContextItem].self, forKey: .appContext),
            (1...16).contains(items.count),
            items.allSatisfy({
@@ -1343,20 +1343,20 @@ extension OChatMessage.OMetadata {
     }
 }
 
-public struct OChatInFlightRun: Codable, Sendable {
+public struct AurotroneChatInFlightRun: Codable, Sendable {
     public let runId: String
     public let text: String
-    public let events: [OAgentEventPayload]?
+    public let events: [AurotroneAgentEventPayload]?
 
     // periphery:ignore - package tests construct history fixtures; app consumers decode this payload.
-    public init(runId: String, text: String, events: [OAgentEventPayload]? = nil) {
+    public init(runId: String, text: String, events: [AurotroneAgentEventPayload]? = nil) {
         self.runId = runId
         self.text = text
         self.events = events
     }
 }
 
-public struct OChatSessionInfo: Codable, Sendable {
+public struct AurotroneChatSessionInfo: Codable, Sendable {
     public let key: String?
     public let agentId: String?
     public let hasActiveRun: Bool?
@@ -1372,7 +1372,7 @@ public struct OChatSessionInfo: Codable, Sendable {
         self.reasoningLevel = nil
     }
 
-    fileprivate init(sessionRow: OChatSessionEntry) {
+    fileprivate init(sessionRow: AurotroneChatSessionEntry) {
         self.key = sessionRow.key
         self.agentId = sessionRow.agentId
         self.hasActiveRun = sessionRow.hasActiveRun
@@ -1381,7 +1381,7 @@ public struct OChatSessionInfo: Codable, Sendable {
     }
 }
 
-public struct OAgentActivityItem: Codable, Hashable, Sendable {
+public struct AurotroneAgentActivityItem: Codable, Hashable, Sendable {
     public let itemId: String
     public let toolCallId: String?
     public let kind: String
@@ -1397,18 +1397,18 @@ public struct OAgentActivityItem: Codable, Hashable, Sendable {
     }
 
     /// The Gateway's title, unless it is the fallback for a call whose outcome it never saw: that one
-    /// names only the raw tool ("Mcp Aurotrone Exec — outcome unknown") and says less than the call itself.
+    /// names only the raw tool ("Mcp Openauro Exec — outcome unknown") and says less than the call itself.
     var preparedTitle: String? {
         self.phase == "end" && self.status == nil ? nil : self.title
     }
 }
 
-public struct OChatHistoryActivity: Codable, Sendable {
+public struct AurotroneChatHistoryActivity: Codable, Sendable {
     public let messageId: String
-    public let items: [OAgentActivityItem]
+    public let items: [AurotroneAgentActivityItem]
 }
 
-public struct OChatHistoryPayload: Codable, Sendable {
+public struct AurotroneChatHistoryPayload: Codable, Sendable {
     private struct PendingInput: Codable, Sendable {
         let runId: String?
         let state: String
@@ -1444,12 +1444,12 @@ public struct OChatHistoryPayload: Codable, Sendable {
     public let sessionId: String?
     public let messages: [AnyCodable]?
     public let thinkingLevel: String?
-    public let sessionInfo: OChatSessionInfo?
+    public let sessionInfo: AurotroneChatSessionInfo?
     /// The same `sessionInfo` object read as a full row, so a chat outside the capped roster keeps its title.
-    public let sessionRow: OChatSessionEntry?
-    public let inFlightRun: OChatInFlightRun?
+    public let sessionRow: AurotroneChatSessionEntry?
+    public let inFlightRun: AurotroneChatInFlightRun?
     public let inputConsumptions: [InputConsumption]?
-    public let activity: [OChatHistoryActivity]?
+    public let activity: [AurotroneChatHistoryActivity]?
     public let kind: String?
     public let deltaCursor: String?
     /// Page cursor for the rows before this page; absent once the session start is loaded.
@@ -1462,10 +1462,10 @@ public struct OChatHistoryPayload: Codable, Sendable {
         sessionId: String?,
         messages: [AnyCodable]?,
         thinkingLevel: String?,
-        sessionInfo: OChatSessionInfo? = nil,
-        inFlightRun: OChatInFlightRun? = nil,
+        sessionInfo: AurotroneChatSessionInfo? = nil,
+        inFlightRun: AurotroneChatInFlightRun? = nil,
         inputConsumptions: [InputConsumption]? = nil,
-        activity: [OChatHistoryActivity]? = nil,
+        activity: [AurotroneChatHistoryActivity]? = nil,
         kind: String? = nil,
         deltaCursor: String? = nil,
         olderCursor: String? = nil,
@@ -1499,17 +1499,17 @@ public struct OChatHistoryPayload: Codable, Sendable {
         self.sessionId = try values.decodeIfPresent(String.self, forKey: .sessionId)
         self.messages = try values.decodeIfPresent([AnyCodable].self, forKey: .messages)
         self.thinkingLevel = try values.decodeIfPresent(String.self, forKey: .thinkingLevel)
-        self.sessionRow = try? values.decodeIfPresent(OChatSessionEntry.self, forKey: .sessionInfo)
+        self.sessionRow = try? values.decodeIfPresent(AurotroneChatSessionEntry.self, forKey: .sessionInfo)
         self.sessionInfo = if let sessionRow = self.sessionRow {
-            OChatSessionInfo(sessionRow: sessionRow)
+            AurotroneChatSessionInfo(sessionRow: sessionRow)
         } else {
-            try values.decodeIfPresent(OChatSessionInfo.self, forKey: .sessionInfo)
+            try values.decodeIfPresent(AurotroneChatSessionInfo.self, forKey: .sessionInfo)
         }
-        self.inFlightRun = try values.decodeIfPresent(OChatInFlightRun.self, forKey: .inFlightRun)
+        self.inFlightRun = try values.decodeIfPresent(AurotroneChatInFlightRun.self, forKey: .inFlightRun)
         self.inputConsumptions = try values.decodeIfPresent([InputConsumption].self, forKey: .inputConsumptions)
         self.pendingInputs = try? values.decode(PendingInputs.self, forKey: .pendingInputs)
         self.inputReceipts = try? values.decode([PendingInput].self, forKey: .inputReceipts)
-        self.activity = try values.decodeIfPresent([OChatHistoryActivity].self, forKey: .activity)
+        self.activity = try values.decodeIfPresent([AurotroneChatHistoryActivity].self, forKey: .activity)
         self.deltaCursor = try values.decodeIfPresent(String.self, forKey: .deltaCursor)
         self.olderCursor = ChatPayloadDecoding.trimmedNonEmptyString(
             try? values.decode(String.self, forKey: .olderCursor))
@@ -1523,28 +1523,28 @@ public struct OChatHistoryPayload: Codable, Sendable {
     }
 }
 
-public struct OSessionPreviewItem: Codable, Hashable, Sendable {
+public struct AurotroneSessionPreviewItem: Codable, Hashable, Sendable {
     public let role: String
     public let text: String
 }
 
-public struct OSessionPreviewEntry: Codable, Sendable {
+public struct AurotroneSessionPreviewEntry: Codable, Sendable {
     public let key: String
     public let status: String
-    public let items: [OSessionPreviewItem]
+    public let items: [AurotroneSessionPreviewItem]
 }
 
-public struct OSessionsPreviewPayload: Codable, Sendable {
+public struct AurotroneSessionsPreviewPayload: Codable, Sendable {
     public let ts: Int
-    public let previews: [OSessionPreviewEntry]
+    public let previews: [AurotroneSessionPreviewEntry]
 
-    public init(ts: Int, previews: [OSessionPreviewEntry]) {
+    public init(ts: Int, previews: [AurotroneSessionPreviewEntry]) {
         self.ts = ts
         self.previews = previews
     }
 }
 
-public struct OChatSendResponse: Codable, Sendable {
+public struct AurotroneChatSendResponse: Codable, Sendable {
     public let runId: String
     public let status: String
 
@@ -1554,7 +1554,7 @@ public struct OChatSendResponse: Codable, Sendable {
     }
 }
 
-public struct OChatCreateSessionResponse: Codable, Sendable {
+public struct AurotroneChatCreateSessionResponse: Codable, Sendable {
     public let ok: Bool?
     public let key: String
     public let sessionId: String?
@@ -1566,26 +1566,26 @@ public struct OChatCreateSessionResponse: Codable, Sendable {
     }
 }
 
-public struct OChatEditorAttachment: Codable, Sendable {
+public struct AurotroneChatEditorAttachment: Codable, Sendable {
     public let mimeType: String
     public let data: String
     public var fileName: String?
 }
 
-public struct OChatRewindResponse: Codable, Sendable {
+public struct AurotroneChatRewindResponse: Codable, Sendable {
     public let editorText: String?
-    public let editorAttachments: [OChatEditorAttachment]?
+    public let editorAttachments: [AurotroneChatEditorAttachment]?
     public var editorAttachmentsIncomplete: Bool?
 }
 
-public struct OChatForkAtMessageResponse: Codable, Sendable {
+public struct AurotroneChatForkAtMessageResponse: Codable, Sendable {
     public let sessionKey: String
     public let editorText: String?
-    public let editorAttachments: [OChatEditorAttachment]?
+    public let editorAttachments: [AurotroneChatEditorAttachment]?
     public var editorAttachmentsIncomplete: Bool?
 }
 
-public struct OChatSessionBranch: Codable, Sendable, Equatable, Identifiable {
+public struct AurotroneChatSessionBranch: Codable, Sendable, Equatable, Identifiable {
     public let leafEntryId: String
     public let headline: String
     public let messageCount: Int
@@ -1612,16 +1612,16 @@ public struct OChatSessionBranch: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-public struct OChatSessionBranchesResponse: Codable, Sendable {
-    public let branches: [OChatSessionBranch]
+public struct AurotroneChatSessionBranchesResponse: Codable, Sendable {
+    public let branches: [AurotroneChatSessionBranch]
 
     // periphery:ignore - package tests construct branch fixtures; app consumers decode them.
-    public init(branches: [OChatSessionBranch]) {
+    public init(branches: [AurotroneChatSessionBranch]) {
         self.branches = branches
     }
 }
 
-public struct OChatEventPayload: Codable, Sendable {
+public struct AurotroneChatEventPayload: Codable, Sendable {
     public let runId: String?
     public let sessionKey: String?
     public let agentId: String?
@@ -1668,10 +1668,10 @@ public struct OChatEventPayload: Codable, Sendable {
     }
 }
 
-public struct OSessionMessageEventPayload: Codable, Sendable {
+public struct AurotroneSessionMessageEventPayload: Codable, Sendable {
     public let sessionKey: String?
     public let agentId: String?
-    public let message: OChatMessage?
+    public let message: AurotroneChatMessage?
     public let messageId: String?
     public let messageSeq: Int?
     public let hasActiveRun: Bool?
@@ -1682,7 +1682,7 @@ public struct OSessionMessageEventPayload: Codable, Sendable {
     public init(
         sessionKey: String?,
         agentId: String? = nil,
-        message: OChatMessage?,
+        message: AurotroneChatMessage?,
         messageId: String?,
         messageSeq: Int?,
         hasActiveRun: Bool? = nil,
@@ -1712,7 +1712,7 @@ public struct OSessionMessageEventPayload: Codable, Sendable {
 
         self.sessionKey = try decode(String.self, forKey: .sessionKey)
         self.agentId = try decode(String.self, forKey: .agentId)
-        self.message = try container.decodeIfPresent(OChatMessage.self, forKey: .message)
+        self.message = try container.decodeIfPresent(AurotroneChatMessage.self, forKey: .message)
         self.messageId = try container.decodeIfPresent(String.self, forKey: .messageId)
         self.messageSeq = try container.decodeIfPresent(Int.self, forKey: .messageSeq)
         self.hasActiveRun = try decode(Bool.self, forKey: .hasActiveRun)
@@ -1746,14 +1746,14 @@ public struct OSessionMessageEventPayload: Codable, Sendable {
 }
 
 /// The existing Gateway refresh receipt, including the authoritative pre-refresh baseline.
-public struct OChatProgressCardRefreshResult: Decodable, Sendable {
+public struct AurotroneChatProgressCardRefreshResult: Decodable, Sendable {
     private enum Status: String, Decodable, Sendable { case accepted }
     public let runId: String
     public let revision: Int
     private let status: Status
 }
 
-public struct OAgentEventPayload: Codable, Sendable, Identifiable {
+public struct AurotroneAgentEventPayload: Codable, Sendable, Identifiable {
     public var id: String {
         "\(self.runId)-\(self.seq ?? -1)"
     }
@@ -1765,7 +1765,7 @@ public struct OAgentEventPayload: Codable, Sendable, Identifiable {
     public let data: [String: AnyCodable]
 }
 
-public struct OChatPendingToolCall: Identifiable, Hashable, Sendable {
+public struct AurotroneChatPendingToolCall: Identifiable, Hashable, Sendable {
     public var id: String {
         self.toolCallId
     }
@@ -1782,24 +1782,24 @@ public struct OChatPendingToolCall: Identifiable, Hashable, Sendable {
     var diffStat: ChatToolDiffStat?
     var result: AnyCodable?
     var approvalReviews: [ChatToolReview] = []
-    var activity: OAgentActivityItem?
+    var activity: AurotroneAgentActivityItem?
     var isComplete: Bool = false
     var runID: String?
     var parentToolCallID: String?
 }
 
-public struct OGatewayHealthOK: Codable, Sendable {
+public struct AurotroneGatewayHealthOK: Codable, Sendable {
     public let ok: Bool?
 }
 
-public struct OPendingAttachment: Identifiable {
+public struct AurotronePendingAttachment: Identifiable {
     public let id: UUID
     public let url: URL?
     public let data: Data
     public let fileName: String
     public let mimeType: String
     public let type: String
-    public let preview: OPlatformImage?
+    public let preview: AurotronePlatformImage?
     public let durationSeconds: Double?
     var videoPixelSize: CGSize?
 
@@ -1809,7 +1809,7 @@ public struct OPendingAttachment: Identifiable {
         fileName: String,
         mimeType: String,
         type: String = "file",
-        preview: OPlatformImage?,
+        preview: AurotronePlatformImage?,
         durationSeconds: Double? = nil,
         id: UUID = UUID())
     {
@@ -1827,11 +1827,11 @@ public struct OPendingAttachment: Identifiable {
 /// A picked item the composer is still reading or processing. Its tile shows a spinner until the staged
 /// attachment, which takes the same id, replaces it in place; a failure stays on the tile until it is
 /// retried or removed.
-public struct OPreparingAttachment: Identifiable {
+public struct AurotronePreparingAttachment: Identifiable {
     public let id: UUID
     public let fileName: String
     public let mimeType: String
-    public let preview: OPlatformImage?
+    public let preview: AurotronePlatformImage?
     public let durationSeconds: Double?
     public internal(set) var failure: String?
     var failureIsTransient = false
@@ -1844,7 +1844,7 @@ public struct OPreparingAttachment: Identifiable {
     }
 }
 
-public struct OChatAttachmentPayload: Codable, Sendable, Hashable {
+public struct AurotroneChatAttachmentPayload: Codable, Sendable, Hashable {
     public let type: String
     public let mimeType: String
     public let fileName: String

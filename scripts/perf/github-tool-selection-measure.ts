@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import type { PreparedGitHubPublicationIdentity } from "../../src/agents/github-tool-identity.types.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import { freezeTrustedJsonSnapshot } from "../../src/shared/immutable-data.ts";
 
 const iterations = Number(process.argv[2] ?? 100_000);
@@ -23,7 +23,7 @@ const identity: PreparedGitHubPublicationIdentity = {
   account: { accountId: 123, login: "synthetic-selection", avatarUrl: null },
   env: {},
 };
-const config: OConfig = {
+const config: AurotroneConfig = {
   tools: { github: { profileId } },
   agents: {
     entries: Object.fromEntries(

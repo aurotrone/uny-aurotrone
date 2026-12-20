@@ -428,7 +428,7 @@ export function FileAction(props: {
   disabled?: boolean;
 }) {
   return (
-    <o-tooltip prop:content={props.tooltip === false ? "" : props.label}>
+    <aurotrone-tooltip prop:content={props.tooltip === false ? "" : props.label}>
       <button
         class={["btn btn--sm sidebar-file-view__action session-panel-rail__button", props.class]}
         data-accent={props.accent === undefined ? undefined : String(props.accent)}
@@ -441,7 +441,7 @@ export function FileAction(props: {
       >
         <Icon name={props.icon} />
       </button>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }
 

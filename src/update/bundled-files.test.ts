@@ -17,7 +17,7 @@ const NATIVE_BYTES = "export const patched = true;\n";
 let root: string;
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "o-bundled-files-"));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bundled-files-"));
   await fs.writeFile(
     path.join(root, "package.json"),
     JSON.stringify({ bundleDependencies: ["dep"] }),

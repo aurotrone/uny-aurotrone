@@ -27,7 +27,7 @@ function resetMessage(id: string) {
   return {
     role: "system",
     timestamp: 2_000,
-    __o: { kind: "reset", id },
+    __aurotrone: { kind: "reset", id },
   };
 }
 
@@ -56,8 +56,8 @@ describe("distinct tool invocations", () => {
       {
         runId: "run-a",
         toolCallId: id,
-        __oToolStreamLive: true,
-        __oToolStreamResultReceived: completed,
+        __aurotroneToolStreamLive: true,
+        __aurotroneToolStreamResultReceived: completed,
       },
     );
   const cardsFor = (messages: unknown[], toolMessages: unknown[] = []) =>
@@ -65,13 +65,13 @@ describe("distinct tool invocations", () => {
 
   it("joins a reopened native call to its live echo without merging identical sibling calls", () => {
     const name = "swatches__read_cobalt";
-    const native = "mcp__o__" + name;
+    const native = "mcp__aurotrone__" + name;
     const args = { swatch: "cobalt" };
     const cards = cardsIn(
       messageGroups({
         runId: "run-a",
         messages: [
-          user("Read twice", 1, { __o: { idempotencyKey: "run-a:user" } }),
+          user("Read twice", 1, { __aurotrone: { idempotencyKey: "run-a:user" } }),
           assistant(
             [
               toolCall("first", native, args),
@@ -85,7 +85,7 @@ describe("distinct tool invocations", () => {
           assistant([toolCall(undefined, name, args)], 20, {
             runId: "run-a",
             toolCallId: "second",
-            __oToolStreamLive: true,
+            __aurotroneToolStreamLive: true,
           }),
         ],
       }),
@@ -140,7 +140,7 @@ describe("distinct tool invocations", () => {
         textBlock("After calls"),
       ],
       10,
-      { runId: "run-a", __o: { id: "transcript-call" } },
+      { runId: "run-a", __aurotrone: { id: "transcript-call" } },
     );
     const terminal = result("a", "failed");
     terminal.content = [textBlock("failed"), attachment];
@@ -187,7 +187,7 @@ describe("distinct tool invocations", () => {
           10,
         ),
         { ...result("a"), messageId: "a-result" },
-        { ...result("b"), __o: { id: "b-result" } },
+        { ...result("b"), __aurotrone: { id: "b-result" } },
       ],
     });
     const content = groups.flatMap((group) =>
@@ -234,8 +234,8 @@ describe("distinct tool invocations", () => {
         Object.assign(
           snapshot(id, false),
           mode === "diffs"
-            ? { __oToolStreamDiffStat: { added: index + 1, removed: 0 } }
-            : { __oToolStreamLiveOutput: { text: `tail ${id}`, omittedChars: 12_000 } },
+            ? { __aurotroneToolStreamDiffStat: { added: index + 1, removed: 0 } }
+            : { __aurotroneToolStreamLiveOutput: { text: `tail ${id}`, omittedChars: 12_000 } },
         ),
       );
       const cards = cardsFor(

@@ -4,7 +4,7 @@ import {
   applyPluginAutoEnableAsync,
   materializePluginAutoEnableCandidates,
 } from "../../config/plugin-auto-enable.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { HealthFinding } from "../../flows/health-checks.js";
 import {
   DEFERRED_UPDATE_MODEL_RETIREMENT_WARNING,
@@ -26,7 +26,7 @@ import {
   collectOpenAICodexAuthProfileStoreIdMap,
   maybeRepairLegacyAuthProfileStores,
 } from "../doctor-auth-flat-profiles.js";
-import { maybeRepairPluginOHostLinks } from "../doctor-plugin-host-links.js";
+import { maybeRepairPluginAurotroneHostLinks } from "../doctor-plugin-host-links.js";
 import { maybeRepairStaleManagedNpmBundledPlugins } from "../doctor-plugin-registry.js";
 import { repairAuthProfileMigration } from "./auth-profile-repair.js";
 import { maybeRepairGroupAllowFromFallback } from "./shared/allowfrom-fallback-migration.js";
@@ -94,7 +94,7 @@ export async function runDoctorRepairSequence(params: {
   modelRetirementRepairRan: boolean;
   modelRetirementBlockers: string[];
   openAICodexAuthProfileIdMap?: ReadonlyMap<string, string>;
-  retiredModelRefConfig?: Pick<OConfig, "agents" | "models">;
+  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   installedPluginIdRecovery: InstalledPluginIdRecovery;
 }> {
@@ -112,7 +112,7 @@ export async function runDoctorRepairSequence(params: {
   );
   let modelRetirementRepairRan = false;
   const modelRetirementBlockers: string[] = [];
-  let retiredModelRefConfig: Pick<OConfig, "agents" | "models"> | undefined;
+  let retiredModelRefConfig: Pick<AurotroneConfig, "agents" | "models"> | undefined;
   const resolveCurrentPluginMetadataScope = () => {
     const config = state.candidate;
     const soleAgentId = tryResolveSoleAgentId(config);
@@ -187,7 +187,7 @@ export async function runDoctorRepairSequence(params: {
     env,
     prompter: { shouldRepair: true },
   });
-  const repairedPluginOHostLinks = await maybeRepairPluginOHostLinks({
+  const repairedPluginAurotroneHostLinks = await maybeRepairPluginAurotroneHostLinks({
     env,
     prompter: { shouldRepair: true },
   });
@@ -245,7 +245,7 @@ export async function runDoctorRepairSequence(params: {
   const repairedPluginIds = missingConfiguredPluginInstallRepair.repairedPluginIds ?? [];
   if (
     staleManagedNpmBundledPluginRepair ||
-    repairedPluginOHostLinks ||
+    repairedPluginAurotroneHostLinks ||
     missingConfiguredPluginInstallRepair.pluginInventoryChanged
   ) {
     pluginMetadataSnapshotState.inventoryChanged = true;
@@ -316,7 +316,7 @@ export async function runDoctorRepairSequence(params: {
   const packageSwapInProgress = isUpdatePackageSwapInProgress(env);
   const pluginInstallRepairConverged =
     !packageSwapInProgress && failedPluginIds.length === 0 && !hasUnscopedInstallRepairWarnings;
-  const repairStalePluginConfig = (candidate: OConfig) =>
+  const repairStalePluginConfig = (candidate: AurotroneConfig) =>
     runWithCurrentPluginMetadata(() =>
       maybeRepairStalePluginConfig(candidate, env, {
         preservePluginIds: [...failedPluginIds, ...installedPluginRecovery.preservePluginIds],
@@ -462,14 +462,14 @@ export async function runDoctorRepairSequence(params: {
 }
 
 async function hasRepairsAwaitingPluginConvergence(params: {
-  candidate: OConfig;
+  candidate: AurotroneConfig;
   blocked: boolean;
   installRepair: Pick<
     Awaited<ReturnType<typeof repairMissingConfiguredPluginInstalls>>,
     "changes" | "warnings" | "notices" | "records"
   >;
-  repairStalePluginConfig: (candidate: OConfig) => {
-    config: OConfig;
+  repairStalePluginConfig: (candidate: AurotroneConfig) => {
+    config: AurotroneConfig;
     changes: string[];
     warnings?: string[];
   };
@@ -488,9 +488,9 @@ async function hasRepairsAwaitingPluginConvergence(params: {
     return true;
   }
   const steps = [
-    (cfg: OConfig) => params.repairStalePluginConfig(cfg),
-    (cfg: OConfig) => preserveImplicitOpenAIPrimary(cfg, { env: params.env }),
-    (cfg: OConfig) =>
+    (cfg: AurotroneConfig) => params.repairStalePluginConfig(cfg),
+    (cfg: AurotroneConfig) => preserveImplicitOpenAIPrimary(cfg, { env: params.env }),
+    (cfg: AurotroneConfig) =>
       params.runWithCurrentPluginMetadata(() =>
         repairStaleAgentModelRefs(cfg, {
           env: params.env,
@@ -500,7 +500,7 @@ async function hasRepairsAwaitingPluginConvergence(params: {
   ];
   let candidate = structuredClone(params.candidate);
   for (const step of steps) {
-    const result: { config: OConfig; changes: string[]; warnings?: string[] } =
+    const result: { config: AurotroneConfig; changes: string[]; warnings?: string[] } =
       await step(candidate);
     if (result.changes.length > 0 || (result.warnings?.length ?? 0) > 0) {
       return true;

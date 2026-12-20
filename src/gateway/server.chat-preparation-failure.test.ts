@@ -56,7 +56,7 @@ test.each(["direct", "queued"] as const)(
   "retains a %s failure returned before the agent run started",
   async (path_) => {
     const storePath = path.join(
-      temporaryDirectories.make(`o-chat-preparation-failure-${path_}-`),
+      temporaryDirectories.make(`aurotrone-chat-preparation-failure-${path_}-`),
       "sessions.json",
     );
     testState.sessionStorePath = storePath;
@@ -134,11 +134,11 @@ test.each(["direct", "queued"] as const)(
 test.each(["clean", "ownership failure"] as const)(
   "prepares the same session's Worktree with %s",
   async (scenario) => {
-    const root = await fs.realpath(temporaryDirectories.make("o-chat-worktree-retry-"));
+    const root = await fs.realpath(temporaryDirectories.make("aurotrone-chat-worktree-retry-"));
     const workspace = await initializeGitFixture(root, "repo", "README.md", "seed\n");
     const baseCommit = await git(workspace, "rev-parse", "HEAD");
     const name = "chat-worktree-retry";
-    const branch = `o/${name}`;
+    const branch = `aurotrone/${name}`;
     const storePath = path.join(root, "sessions.json");
     testState.sessionStorePath = storePath;
     const sessionId = scenario === "clean" ? "worktree-clean-session" : "worktree-retry-session";

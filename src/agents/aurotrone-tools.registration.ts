@@ -1,6 +1,6 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveEffectiveToolPolicy } from "./agent-tools.policy.js";
 import { wrapToolWorkspaceRootGuardWithOptions } from "./agent-tools.read.js";
 import { isPrimaryBootstrapRun } from "./bootstrap-routing.js";
@@ -8,8 +8,8 @@ import type { resolveConversationQuestionInputMode } from "./conversation-capabi
 import {
   isToolExplicitlyAllowedByFactoryPolicy,
   mergeFactoryPolicyList,
-} from "./o-tools.media-factory-plan.js";
-import type { OToolsOptions } from "./o-tools.types.js";
+} from "./aurotrone-tools.media-factory-plan.js";
+import type { AurotroneToolsOptions } from "./aurotrone-tools.types.js";
 import { resolveRequesterToolPolicies } from "./requester-tool-policy.js";
 import { withPreparedSessionCapabilityRead } from "./subagents/spawn/subagent-session-store.js";
 import type { ToolFsPolicy } from "./tool-fs-policy.js";
@@ -64,7 +64,7 @@ type ProgressCardToolRegistrationParams = {
   agentId?: string;
   sandboxAgentId?: string;
   agentSessionKey?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   modelId?: string;
   modelProvider?: string;
   pluginToolDenylist?: string[];
@@ -72,15 +72,15 @@ type ProgressCardToolRegistrationParams = {
   fixedToolListing?: boolean;
 };
 
-export function prepareProgressCardToolForOTools(
+export function prepareProgressCardToolForAurotroneTools(
   params: ProgressCardToolRegistrationParams,
 ) {
   return withPreparedSessionCapabilityRead(() =>
-    shouldIncludeProgressCardToolForOTools(params),
+    shouldIncludeProgressCardToolForAurotroneTools(params),
   );
 }
 
-export function shouldIncludeProgressCardToolForOTools(
+export function shouldIncludeProgressCardToolForAurotroneTools(
   params: ProgressCardToolRegistrationParams,
 ): boolean {
   if (params.config?.tools?.updatePlan === false) {
@@ -130,7 +130,7 @@ export function shouldIncludeProgressCardToolForOTools(
 }
 
 export function resolveOptionalToolRegistrationPolicy(
-  options: OToolsOptions | undefined,
+  options: AurotroneToolsOptions | undefined,
   embedded: boolean,
 ): { includeMessageTool: boolean; scheduledWidgetExplicitlyAllowed: boolean } {
   const denylist = mergeFactoryPolicyList(
@@ -159,7 +159,7 @@ export function resolveOptionalToolRegistrationPolicy(
 }
 
 type PrimarySessionToolRegistrationParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentSessionKey?: string;
   pluginToolDenylist?: string[];
 };
@@ -175,7 +175,7 @@ export function resolveAskUserTurnRefusal(params: {
     : undefined;
 }
 
-export function shouldIncludePrimarySessionToolForOTools(
+export function shouldIncludePrimarySessionToolForAurotroneTools(
   toolName: "ask_user" | "secrets",
   params: PrimarySessionToolRegistrationParams,
 ): boolean {

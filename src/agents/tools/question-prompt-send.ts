@@ -1,7 +1,7 @@
 import type { QuestionRequestQuestion } from "../../../packages/gateway-protocol/src/index.js";
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import { resolveControlUiSessionLinkBase } from "../../config/control-ui-link-base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runWithQuestionChannelDeliveries } from "../../infra/question-channel-runtime.js";
 import { buildAgentHarnessQuestionPromptPayload } from "../harness/user-input-bridge.js";
 
@@ -23,7 +23,7 @@ export async function sendQuestionToolPrompt(params: {
   toolName: QuestionPromptToolName;
   questionId: string;
   questions: readonly QuestionRequestQuestion[];
-  config?: OConfig;
+  config?: AurotroneConfig;
   send: QuestionPromptSend;
   signal?: AbortSignal;
 }): Promise<void> {

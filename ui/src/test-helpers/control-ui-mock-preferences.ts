@@ -19,7 +19,7 @@ export function createControlUiMockPreferences<Socket extends PreferenceConnecti
   isRecord: (value: unknown) => value is Record<string, unknown>,
 ) {
   const hasOwn = (record: Record<string, unknown>, key: string) => Object.hasOwn(record, key);
-  const userPreferencesStorageKey = "o.control-ui-e2e.user-preferences.v1";
+  const userPreferencesStorageKey = "aurotrone.control-ui-e2e.user-preferences.v1";
   const userPreferences = new Map<string, Record<string, unknown>>();
   try {
     const stored = window.sessionStorage.getItem(userPreferencesStorageKey);

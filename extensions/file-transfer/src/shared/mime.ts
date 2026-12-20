@@ -1,4 +1,4 @@
-import { mimeTypeFromFilePath } from "o/plugin-sdk/media-mime";
+import { mimeTypeFromFilePath } from "aurotrone/plugin-sdk/media-mime";
 
 export const IMAGE_MIME_INLINE_SET = new Set([
   "image/png",

@@ -5,12 +5,12 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
-import { createOStateSchemaEnsurer } from "./o-state-feature-schema-ensure.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
+import { createAurotroneStateSchemaEnsurer } from "./aurotrone-state-feature-schema-ensure.js";
 
 type BackgroundDatabase = Pick<DB, "user_background_images">;
-export const ensureUserBackgroundSchema = createOStateSchemaEnsurer({
+export const ensureUserBackgroundSchema = createAurotroneStateSchemaEnsurer({
   table: "user_background_images",
   operationLabel: "users.background.schema.ensure",
 });

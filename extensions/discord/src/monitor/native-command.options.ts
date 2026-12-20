@@ -2,14 +2,14 @@ import { ApplicationCommandOptionType } from "discord-api-types/v10";
 import {
   getPreparedModelCatalogSnapshot,
   resolveAgentDir,
-} from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveCommandArgChoices,
   type ChatCommandDefinition,
-} from "o/plugin-sdk/native-command-registry";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/native-command-registry";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { AutocompleteInteraction, CommandOptions } from "../internal/discord.js";
 
 const DISCORD_COMMAND_DESCRIPTION_MAX = 100;
@@ -41,8 +41,8 @@ function buildDiscordChoiceOptions(choices: ReturnType<typeof resolveCommandArgC
 
 export function buildDiscordCommandOptions(params: {
   command: ChatCommandDefinition;
-  cfg: OConfig;
-  resolveConfig?: () => OConfig;
+  cfg: AurotroneConfig;
+  resolveConfig?: () => AurotroneConfig;
   authorizeChoiceContext?: (interaction: AutocompleteInteraction) => Promise<boolean>;
   resolveChoiceContext?: (interaction: AutocompleteInteraction) => Promise<{
     provider?: string;

@@ -1,5 +1,5 @@
 import { finished } from "node:stream/promises";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { expect, it, vi } from "vitest";
 import { useClientHarnesses } from "./client-harness.test-support.js";
 

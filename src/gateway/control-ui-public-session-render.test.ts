@@ -2,6 +2,7 @@ import { JSDOM } from "jsdom";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { applyLoggingConfig, resetLogger } from "../logging/logger.js";
 import { createNestedToolActivity } from "../sessions/nested-tool-activity.js";
+import { expectText } from "../test-utils/text-assertions.js";
 import { computeInlineScriptHashes } from "./control-ui-csp.js";
 import {
   PUBLIC_SESSION_CONTENT_SECURITY_POLICY,
@@ -12,7 +13,7 @@ function message(role: string, content: unknown, fields: Record<string, unknown>
   return { role, content, ...fields };
 }
 function media(role: string, id: string, content: unknown[]) {
-  return message(role, content, { __o: { id } });
+  return message(role, content, { __aurotrone: { id } });
 }
 const text = (value: string, phase?: string) => ({
   type: "text",
@@ -56,7 +57,7 @@ describe("public session document", () => {
       preferredHeight: 600,
       sandbox: "scripts",
     },
-    view: { id: "cv_timeline", url: "/__o__/canvas/documents/cv_timeline/index.html" },
+    view: { id: "cv_timeline", url: "/__aurotrone__/canvas/documents/cv_timeline/index.html" },
   };
   const widgetReceipt = message("toolResult", [], {
     toolName: "show_widget",
@@ -121,7 +122,7 @@ describe("public session document", () => {
         nestedReceipt,
         message(
           "assistant",
-          '[embed url="/__o__/canvas/documents/cv_timeline/index.html" /]',
+          '[embed url="/__aurotrone__/canvas/documents/cv_timeline/index.html" /]',
         ),
       ],
       widgetOptions,
@@ -158,11 +159,11 @@ describe("public session document", () => {
           [
             'Watch [embed url="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42" title="A & B" /] now.',
             '[embed url="https://example.test/page"]ignored body[/embed]',
-            '[embed url="/__o__/canvas/game/index.html" title="Private" /]',
+            '[embed url="/__aurotrone__/canvas/game/index.html" title="Private" /]',
             '[embed url="javascript:alert(1)" /][embed url="https://user:pw@example.test/" /]',
           ].join("\n\n"),
         ),
-        message("assistant", '[embed url="/__o__/canvas/" /]'),
+        message("assistant", '[embed url="/__aurotrone__/canvas/" /]'),
       ],
       widgetOptions,
     );
@@ -204,7 +205,7 @@ describe("public session document", () => {
     expect(fragment(messages).querySelector("iframe")).toBeNull();
   });
   it("adds only a protected login handoff, including unavailable conversations", () => {
-    const entryUrl = "/control/__o__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
+    const entryUrl = "/control/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
     const html = render([], { entryUrl });
     expect(html).toContain(`href="${entryUrl}"`);
     expect(html).toContain("Log in");
@@ -224,7 +225,7 @@ describe("public session document", () => {
     expect(unavailable).not.toContain('http-equiv="refresh"');
   });
   it("keeps access-check decorations inert and provides status and recovery", () => {
-    const entryUrl = "/control/__o__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
+    const entryUrl = "/control/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
     const pending = fragment([], {
       entryUrl,
       title: "Conversation unavailable",
@@ -251,7 +252,7 @@ describe("public session document", () => {
     );
     expect(reader.querySelectorAll(`a[href="${entryUrl}"]`)).toHaveLength(1);
     expect(reader.querySelector(".reader-topbar .brand")?.getAttribute("href")).toBe(
-      "https://o.ai",
+      "https://aurotrone.ai",
     );
     expect(
       fragment([], { title: "Conversation unavailable", unavailable: true }).querySelector(
@@ -299,7 +300,7 @@ describe("public session document", () => {
           ],
           {
             provenance: { kind: "external_user" },
-            __o: { senderIdentity: "private sender identity" },
+            __aurotrone: { senderIdentity: "private sender identity" },
           },
         ),
         assistant([
@@ -328,8 +329,7 @@ describe("public session document", () => {
     expect(html).not.toMatch(
       /private|Private|AUROTRONE_INTERNAL_CONTEXT|hidden user input|internal handoff|unknown source|NO_REPLY|HEARTBEAT_OK|heartbeat poll/,
     );
-    expect(html).toContain("Visible user request");
-    expect(html).toContain("Visible response");
+    expectText(html, ["Visible user request", "Visible response"]);
     expect(html).toContain(token);
     expect(html).toContain(operatorSecret);
     expect(html).toContain(`<title>Shared ${token} ${operatorSecret} · Aurotrone</title>`);
@@ -354,12 +354,9 @@ describe("public session document", () => {
       message("assistant", "The cause is clear.", { phase: "commentary" }),
       message("assistant", "Fixed the issue.", { phase: "final_answer" }),
     ]);
-    expect(html).toContain("Checking the files.");
-    expect(html).toContain("The cause is clear.");
-    expect(html).toContain("Fixed the issue.");
+    expectText(html, ["Checking the files.", "The cause is clear.", "Fixed the issue."]);
     expect(html.match(/<details class="tools" data-public-item=/g)).toHaveLength(1);
-    expect(html).toContain("Ran 2 tools");
-    expect(html).toContain("src/example.ts");
+    expectText(html, ["Ran 2 tools", "src/example.ts"]);
     expect(html).not.toMatch(/RESULT_BODY_MUST_STAY_PRIVATE|THOUGHT_MUST_STAY_PRIVATE|TAIL_MARKER/);
     expect(html).toContain(secret);
     expect(html).not.toContain('<details class="tools" open');
@@ -442,8 +439,7 @@ describe("public session document", () => {
         "```text\nMEDIA:./example.png\n```",
       ].join("\n"),
     );
-    expect(html).toContain("Visible response");
-    expect(html).toContain("MEDIA:./example.png");
+    expectText(html, ["Visible response", "MEDIA:./example.png"]);
     expect(html).not.toContain(relativePath);
     expect(html).not.toContain(signedUrl);
   });
@@ -494,9 +490,7 @@ describe("public session document", () => {
     });
     const html = render(messages);
     expect(html).not.toContain("Message number 0.");
-    expect(html).toContain("Message number 104.");
-    expect(html).toContain("Long message");
-    expect(html).not.toContain("private-overflow-marker");
+    expectText(html, ["Message number 104.", "Long message"], ["private-overflow-marker"]);
     expect(html).toContain("Some messages or long text are omitted");
     expect(html).toContain("Message shortened for this public view");
     expect(html.indexOf("Message number 104.")).toBeLessThan(html.indexOf("Long message"));

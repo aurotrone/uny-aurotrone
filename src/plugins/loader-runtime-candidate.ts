@@ -75,7 +75,7 @@ import {
 import { recordImportedPluginId } from "./runtime.js";
 import { hasKind, kindsEqual } from "./slots.js";
 import { encodeStartupTraceSegment } from "./startup-trace-segment.js";
-import type { OPluginModule, PluginLogger } from "./types.js";
+import type { AurotronePluginModule, PluginLogger } from "./types.js";
 
 type PluginRegistryBuilder = ReturnType<typeof createPluginRegistry>;
 
@@ -235,7 +235,7 @@ export function* loadRuntimePluginCandidate(params: {
   if (
     enableState.enabled &&
     candidate.origin !== "bundled" &&
-    runtimePackage?.versionBoundToO &&
+    runtimePackage?.versionBoundToAurotrone &&
     minimumCompatibleVersion &&
     manifestRecord.packageName === runtimePackage.npmSpec &&
     packageVersion &&
@@ -537,7 +537,7 @@ export function* loadRuntimePluginCandidate(params: {
     const mod = withProfile(
       { pluginId: record.id, source: safeSource },
       registrationPlan.mode,
-      () => traceRun(() => loadPluginModule(safeSource) as OPluginModule),
+      () => traceRun(() => loadPluginModule(safeSource) as AurotronePluginModule),
     );
     moduleLoadMs = performance.now() - beforeModuleLoad;
     const instance = getPluginInstance(record);

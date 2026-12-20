@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import type * as Decisions from "o/plugin-sdk/decisions";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { getPreparedPluginSecretInput } from "o/plugin-sdk/secret-input-runtime";
+import type * as Decisions from "aurotrone/plugin-sdk/decisions";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { getPreparedPluginSecretInput } from "aurotrone/plugin-sdk/secret-input-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 
 // mock-isolation: Transport fixtures supply prepared credentials without opening host secret state.
-vi.mock("o/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
   getPreparedPluginSecretInput: vi.fn(),
 }));
 const legend = { "0": "Low", "1": { impact: "High" } };

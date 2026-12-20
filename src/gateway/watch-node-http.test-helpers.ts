@@ -16,7 +16,7 @@ import {
   readRequestText,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { issueDevicePairSetupBootstrapToken } from "../infra/device-bootstrap.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -30,8 +30,8 @@ import {
   NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
   type DeviceBootstrapProfile,
 } from "../shared/device-bootstrap-profile.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import type { AuthRateLimiter } from "./auth-rate-limit.js";
 import { NodeRegistry } from "./node-registry.js";
@@ -59,7 +59,7 @@ export function registerWatchNodeFixtureCleanup(): void {
     }
     await withDevicePairingLock(async () => {});
     for (const databasePath of databasePaths) {
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
     }
     await tempDirs.cleanup();
     cleanups.length = 0;
@@ -71,7 +71,7 @@ export function registerWatchNodeFixtureCleanup(): void {
 export async function makeWatchNodeDir(prefix: string): Promise<string> {
   const baseDir = await tempDirs.make(prefix);
   databasePaths.add(
-    resolveOStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: baseDir }),
+    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: baseDir }),
   );
   return baseDir;
 }
@@ -104,7 +104,7 @@ export async function startWatchNodeHttpRuntime(
   options?: {
     rateLimiter?: AuthRateLimiter;
     abortConnectResponse?: boolean;
-    config?: OConfig;
+    config?: AurotroneConfig;
     now?: () => number;
     onConnectResponseStart?: () => void;
     onPollReady?: (response: ServerResponse) => void;

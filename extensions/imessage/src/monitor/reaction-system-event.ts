@@ -1,5 +1,5 @@
-import { logVerbose, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+import { logVerbose, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 
 export function enqueueIMessageReactionSystemEvent(params: {
   decision: {

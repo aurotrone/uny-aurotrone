@@ -19,7 +19,7 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { prepareUserModelAccountAuthority } from "../../state/user-model-account-operations.js";
@@ -67,7 +67,7 @@ async function resolveStoredNumericProfileModelDirective(
 
 export async function resolveModelSelectionFromDirective(params: {
   directives: InlineDirectives;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   defaultProvider: string;
   defaultModel: string | undefined;

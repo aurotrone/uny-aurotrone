@@ -50,7 +50,7 @@ it("lists versions in the session menu only when the session has them", async ()
     hasVersions: false,
     branches: [branch("only", "Only path", true, 1)],
   });
-  const menu = header.container.querySelector("o-chat-header-session-menu")!;
+  const menu = header.container.querySelector("aurotrone-chat-header-session-menu")!;
   await openNativeMenu(menu, "submenu:view");
   expect(menu.querySelector('[data-value="submenu:versions"]')).toBeNull();
 
@@ -85,7 +85,7 @@ it.each([false, true])("keeps version choices live with merged chrome %s", async
     branches: [active, { ...active, leafEntryId: "before", active: false }],
     onBranchSelect: first,
   });
-  const menu = container.querySelector("o-chat-header-session-menu")!;
+  const menu = container.querySelector("aurotrone-chat-header-session-menu")!;
   await selectNativeMenu(menu, "submenu:versions");
   update({
     branches: [active, { ...active, leafEntryId: "after", headline: "Updated", active: false }],

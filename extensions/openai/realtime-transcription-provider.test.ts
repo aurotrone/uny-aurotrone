@@ -46,13 +46,13 @@ vi.mock("../../packages/gateway-client/src/websocket.js", () => ({
 }));
 
 // mock-isolation: Transcription transport tests supply synthetic credentials without opening host auth storage.
-vi.mock("o/plugin-sdk/provider-auth", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
   isProviderAuthProfileConfigured: providerAuthMocks.isProviderAuthProfileConfigured,
   isProviderAuthProfileConfiguredAsync: providerAuthMocks.isProviderAuthProfileConfiguredAsync,
   resolveProviderAuthProfileApiKey: providerAuthMocks.resolveProviderAuthProfileApiKey,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: ssrfMocks.fetchWithSsrFGuard,
 }));
 

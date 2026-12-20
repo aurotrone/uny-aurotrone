@@ -1,4 +1,4 @@
-import { createAgentRegistry } from "@aurotrone/acpx-cli/agent-registry";
+import { createAgentRegistry } from "acpx/agent-registry";
 
 type NativeCliLaunch = {
   argv: readonly string[];

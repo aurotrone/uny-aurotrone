@@ -103,7 +103,7 @@ function fixture(content = "") {
   const seal = sealPlan();
   const snapshot = () => ({
     head: git(["rev-parse", "HEAD"], worktree),
-    binding: git(["rev-parse", "refs/o/pr-workflow-bindings/42"]),
+    binding: git(["rev-parse", "refs/aurotrone/pr-workflow-bindings/42"]),
     index: sha(readFileSync(index)),
     journal: readFileSync(journal),
     file: readFileSync(join(worktree, "tracked.txt")),
@@ -208,7 +208,7 @@ describe.skipIf(process.platform === "win32")("explicit review-transition file s
       expect(replay.status, replay.stdout + replay.stderr).toBe(0);
       expect(f.git(["rev-parse", "HEAD"], f.worktree)).toBe(f.target);
       expect(readFileSync(join(f.worktree, "tracked.txt"), "utf8")).toBe("target bytes\n");
-      expect(f.git(["rev-parse", "refs/o/pr-workflow-bindings/42"])).toBe(f.binding);
+      expect(f.git(["rev-parse", "refs/aurotrone/pr-workflow-bindings/42"])).toBe(f.binding);
       expect(readFileSync(join(backup, "worktree.before"), "utf8")).toBe(content);
     },
   );
@@ -238,11 +238,11 @@ describe.skipIf(process.platform === "win32")("explicit review-transition file s
       f.git(["checkout", "--detach", f.source], f.worktree);
     }
     if (fault === "binding") {
-      f.git(["update-ref", "refs/o/pr-workflow-bindings/42", f.source]);
+      f.git(["update-ref", "refs/aurotrone/pr-workflow-bindings/42", f.source]);
     }
     if (fault === "symbolic binding") {
       f.git(["update-ref", "refs/other/binding", f.binding]);
-      f.git(["symbolic-ref", "refs/o/pr-workflow-bindings/42", "refs/other/binding"]);
+      f.git(["symbolic-ref", "refs/aurotrone/pr-workflow-bindings/42", "refs/other/binding"]);
     }
     let seal = f.seal;
     if (fault === "path") {

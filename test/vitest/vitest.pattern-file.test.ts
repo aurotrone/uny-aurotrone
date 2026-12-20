@@ -82,7 +82,7 @@ it.each([
 });
 
 it("plans Node CI test ownership before dependencies are installed", () => {
-  const root = tempDirs.make("o-selection-preflight-");
+  const root = tempDirs.make("aurotrone-selection-preflight-");
   for (const relative of [
     "test/vitest/vitest.pattern-file.ts",
     "test/vitest/vitest.include-patterns.ts",

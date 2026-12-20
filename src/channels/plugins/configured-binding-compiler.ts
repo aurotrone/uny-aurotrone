@@ -8,14 +8,14 @@ import {
   toConfiguredAcpBindingRecord,
 } from "../../acp/persistent-bindings.types.js";
 import { listConfiguredBindings } from "../../config/bindings.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getPluginRegistryForContext } from "../../plugins/runtime/gateway-request-scope.js";
 import { pickFirstExistingAgentId } from "../../routing/resolve-route.js";
 import type { CompiledConfiguredBinding } from "./binding-types.js";
 import { getLoadedChannelPluginEntryById } from "./registry-loaded.js";
 import type { ChannelId } from "./types.public.js";
 
-export function resolveCompiledBindingRegistry(cfg: OConfig) {
+export function resolveCompiledBindingRegistry(cfg: AurotroneConfig) {
   const rulesByChannel = new Map<ChannelId, CompiledConfiguredBinding[]>();
 
   for (const binding of listConfiguredBindings(cfg)) {

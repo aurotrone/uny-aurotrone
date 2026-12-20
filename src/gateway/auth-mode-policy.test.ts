@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   assertExplicitGatewayAuthModeWhenBothConfigured,
   hasAmbiguousGatewayAuthModeConfig,
@@ -7,7 +7,7 @@ import {
 
 describe("gateway auth mode policy", () => {
   it("does not flag config when auth mode is explicit", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           mode: "token",
@@ -20,7 +20,7 @@ describe("gateway auth mode policy", () => {
   });
 
   it("does not flag config when only one auth credential is configured", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           token: "token-value",
@@ -31,7 +31,7 @@ describe("gateway auth mode policy", () => {
   });
 
   it("flags config when both token/password SecretRefs are configured and mode is unset", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           token: { source: "env", provider: "default", id: "GW_TOKEN" },
@@ -48,7 +48,7 @@ describe("gateway auth mode policy", () => {
   });
 
   it("throws the shared explicit-mode error for ambiguous dual auth config", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           token: "token-value",

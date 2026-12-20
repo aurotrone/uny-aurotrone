@@ -81,7 +81,7 @@ function exitedDriver(): UpdateRunDriver {
 }
 
 beforeEach(() => {
-  options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-update-abandonment-") } };
+  options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-abandonment-") } };
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
   vi.setSystemTime(new Date("2026-09-07T12:00:00Z"));
 });

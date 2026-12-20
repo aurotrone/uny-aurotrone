@@ -1,9 +1,9 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
-import { acquireTestPortBlock, stopChildProcess, withServer } from "o/plugin-sdk/test-env";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { acquireTestPortBlock, stopChildProcess, withServer } from "aurotrone/plugin-sdk/test-env";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, onTestFinished, vi } from "vitest";
 
 const STARTUP_TIMEOUT_MS = 60_000;
@@ -49,7 +49,7 @@ it.each(CASES)(
         response.once("close", () => clearInterval(timer));
       },
       async (baseUrl) => {
-        const state = await createOTestState({
+        const state = await createAurotroneTestState({
           label: `${provider}-pull-${stop}-e2e`,
           layout: "home",
         });

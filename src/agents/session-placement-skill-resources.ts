@@ -9,7 +9,7 @@ type ResourceContext = {
   assertCurrent: () => void;
 };
 const resources = resolveGlobalSingleton(
-  Symbol.for("o.sessionSkillResources"),
+  Symbol.for("aurotrone.sessionSkillResources"),
   () => new AsyncLocalStorage<ResourceContext>(),
 );
 

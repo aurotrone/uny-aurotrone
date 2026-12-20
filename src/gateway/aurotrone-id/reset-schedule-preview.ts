@@ -1,5 +1,5 @@
 import { isJobEnabled } from "../../cron/service/jobs-scheduling.js";
-import type { ResetImpact } from "../../shared/o-id-reset.js";
+import type { ResetImpact } from "../../shared/aurotrone-id-reset.js";
 
 export function resetSchedulePreview(
   counts: { enabled: number; disabled: number } | null,

@@ -3,7 +3,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeAnyChannelId } from "../../channels/registry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CommandAuthorization } from "../command-auth.js";
 import { projectChannelCommandText, readChannelCommandSource } from "../command-source.js";
 import { normalizeCommandBody } from "../commands-registry-normalize.js";
@@ -18,7 +18,7 @@ export function resolveCommandChannel(ctx: MsgContext): string {
 export function resolveOriginalCommandInvocation(
   ctx: MsgContext,
   commandBody: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId?: string,
 ): string {
   if (ctx.CommandSource === "native" || ctx.CommandTurn?.kind === "native") {
@@ -72,7 +72,7 @@ export function buildPluginCommandContext(params: HandleCommandsParams) {
 export function buildCommandContext(
   params: {
     ctx: MsgContext;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId?: string;
     sessionKey?: string;
     isGroup: boolean;

@@ -1,7 +1,7 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
-import ai.o.app.asJsonStringOrNull
-import ai.o.app.node.parseJsonParamsObject
+import ai.aurotrone.app.asJsonStringOrNull
+import ai.aurotrone.app.node.parseJsonParamsObject
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -558,8 +558,8 @@ internal class RealtimeAgentCoordinator(
 
   private companion object {
     const val TAG = "RealtimeAgent"
-    const val AGENT_CONSULT_TOOL = "o_agent_consult"
-    const val AGENT_CONTROL_TOOL = "o_agent_control"
+    const val AGENT_CONSULT_TOOL = "aurotrone_agent_consult"
+    const val AGENT_CONTROL_TOOL = "aurotrone_agent_control"
     const val TOOL_CALL_TIMEOUT_MILLIS = 15_000L
     const val MAX_CACHED_COMPLETIONS = 128
     val TERMINAL_STATES = setOf("final", "aborted", "error")

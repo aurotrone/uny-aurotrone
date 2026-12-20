@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -22,7 +22,7 @@ import type {
 } from "./state-migrations.types.js";
 import { decodeUtf8Input, Utf8InputError } from "./utf8-input.js";
 
-type TuiLastSessionMigrationDatabase = Pick<OStateKyselyDatabase, "config_machine_state">;
+type TuiLastSessionMigrationDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
 
 type LegacyTuiLastSession = {
   scopeKey: string;
@@ -158,7 +158,7 @@ export function migrateLegacyTuiLastSessions(params: {
   let supersededCount = 0;
   try {
     assertLegacySourceUnchanged(params.detected.sourcePath, snapshot);
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const tuiDb = getNodeSqliteKysely<TuiLastSessionMigrationDatabase>(db);
         for (const record of activeRecords) {

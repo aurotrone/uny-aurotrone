@@ -4,7 +4,7 @@ import type { CoreConfig, MatrixConfig } from "../types.js";
 import { withAuthorizedMatrixReadTarget } from "./read-policy.js";
 import type { MatrixClient } from "./sdk.js";
 
-vi.mock("o/plugin-sdk/plugin-state-store-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/plugin-state-store-runtime", () => ({
   createPluginStateSyncKeyedStore: () => {
     throw new Error("read policy must not read credential storage");
   },

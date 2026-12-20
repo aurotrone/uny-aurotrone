@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createConfigRuntimeEnv } from "../config/env-vars.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -75,7 +75,7 @@ async function generate(params: Partial<Parameters<typeof planModelsJsonForTest>
   vi.spyOn(authProfileStoreRuntime, "ensureAuthProfileStoreAsync").mockResolvedValue(authStore);
   const plan = await planModelsJsonForTest({
     cfg: { models: { providers: {} } },
-    agentDir: "/tmp/o-models-config-env-vars-test",
+    agentDir: "/tmp/aurotrone-models-config-env-vars-test",
     env: {},
     authStore,
     ...params,
@@ -151,7 +151,7 @@ describe("models-config planning", () => {
         expect(plan.providers[id]).not.toHaveProperty("apiKey");
       }
       const auth = AuthStorage.inMemory();
-      const registry = ModelRegistry.create(auth, "/tmp/o-keyless-catalog/models.json", {
+      const registry = ModelRegistry.create(auth, "/tmp/aurotrone-keyless-catalog/models.json", {
         includePluginCatalogs: false,
         modelsJsonContents: plan.contents,
       });
@@ -182,7 +182,7 @@ describe("models-config planning", () => {
     ]);
     const registry = ModelRegistry.create(
       AuthStorage.inMemory(),
-      "/tmp/o-skipped-provider/models.json",
+      "/tmp/aurotrone-skipped-provider/models.json",
       { includePluginCatalogs: false, modelsJsonContents: plan.contents },
     );
     expect(registry.getError()).toBeUndefined();
@@ -225,7 +225,7 @@ describe("models-config planning", () => {
   });
 
   it("keeps static catalog rows when an auth profile supplies the key", async () => {
-    const agentDir = "/tmp/o-google-vertex-models-profile";
+    const agentDir = "/tmp/aurotrone-google-vertex-models-profile";
     const vertex = provider({
       baseUrl: "https://{location}-aiplatform.googleapis.com",
       api: "google-vertex",
@@ -263,7 +263,7 @@ describe("models-config planning", () => {
         }),
       });
       await withEnvAsync({ OPENROUTER_API_KEY: hostValue }, async () => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           models: { providers: {} },
           env: { vars: { OPENROUTER_API_KEY: "from-config" } },
         };

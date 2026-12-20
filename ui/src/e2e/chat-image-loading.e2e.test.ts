@@ -28,7 +28,7 @@ suite.define(() => {
             return canvas.toDataURL("image/png").split(",")[1]!;
           });
           const { promise: imageReady, resolve: releaseImage } = createDeferred();
-          await page.route("**/__o__/assistant-media?**", async (route) => {
+          await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
             if (new URL(route.request().url()).searchParams.get("meta") === "1") {
               metadataRequested.resolve();
               await metadataReady.promise;
@@ -48,7 +48,7 @@ suite.define(() => {
               role: index % 2 ? "assistant" : "user",
               content: index === 2 ? "Delayed image." : `Image fixture message ${index}.`,
               timestamp: index + 1,
-              __o: {
+              __aurotrone: {
                 id: `image-message-${index}`,
                 seq: index + 1,
                 ...(index === 2
@@ -188,7 +188,7 @@ suite.define(() => {
                       ]
                     : "Image conversation message " + index + ".",
                 timestamp: index + 1,
-                __o: { id: "shimmer-message-" + index, seq: index + 1 },
+                __aurotrone: { id: "shimmer-message-" + index, seq: index + 1 },
               })),
             });
             await page.goto(suite.server.baseUrl + "chat");

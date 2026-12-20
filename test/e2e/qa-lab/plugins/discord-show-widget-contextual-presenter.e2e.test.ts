@@ -9,12 +9,12 @@ import {
 } from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { resolveOCrablineChannelDriverSelection } from "@aurotrone/crabline";
+import { resolveAurotroneCrablineChannelDriverSelection } from "@aurotrone/crabline";
 import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
 import {
   GatewayClient,
   startGatewayClientWhenEventLoopReady,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import {
@@ -285,9 +285,9 @@ async function invokeTool(
     headers: {
       authorization: `Bearer ${gateway.token}`,
       "content-type": "application/json",
-      "x-o-account-id": context.accountId,
-      "x-o-message-channel": context.messageChannel,
-      "x-o-message-to": context.messageTo,
+      "x-aurotrone-account-id": context.accountId,
+      "x-aurotrone-message-channel": context.messageChannel,
+      "x-aurotrone-message-to": context.messageTo,
     },
     body: JSON.stringify({ tool, sessionKey: DISCORD_SESSION_KEY, args }),
   });
@@ -362,10 +362,10 @@ describe("Discord show_widget contextual presenter process proof", () => {
 
   beforeAll(async () => {
     const startedAt = performance.now();
-    const scratch = tempDirs.make("o-discord-attachment-e2e-");
+    const scratch = tempDirs.make("aurotrone-discord-attachment-e2e-");
     const discordTransport = await createQaCrablineTransportAdapter({
       outputDir: scratch,
-      selection: resolveOCrablineChannelDriverSelection({ channel: "discord" }),
+      selection: resolveAurotroneCrablineChannelDriverSelection({ channel: "discord" }),
     });
     cleanups.push(() => discordTransport.cleanupAfterGatewayStop());
     const transportEnv = discordTransport.createRuntimeEnvPatch();
@@ -721,7 +721,7 @@ describe("Discord show_widget contextual presenter process proof", () => {
           details: {
             kind: "canvas",
             presentation: { target: "assistant_message" },
-            view: { url: expect.stringContaining("/__o__/canvas/documents/") },
+            view: { url: expect.stringContaining("/__aurotrone__/canvas/documents/") },
           },
         },
       });

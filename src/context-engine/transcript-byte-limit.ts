@@ -1,10 +1,10 @@
 import { parseNonNegativeByteSize } from "../config/byte-size.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export const BOUNDED_CONTEXT_NOTICE =
   "⚠️ Continuing with bounded recent context. Older history outside that window is omitted for this turn; resend any earlier details needed for your request. Full history remains saved.";
 
-export function resolveMaxActiveTranscriptBytes(cfg?: OConfig): number | undefined {
+export function resolveMaxActiveTranscriptBytes(cfg?: AurotroneConfig): number | undefined {
   const parsed = parseNonNegativeByteSize(
     cfg?.agents?.defaults?.compaction?.maxActiveTranscriptBytes,
   );

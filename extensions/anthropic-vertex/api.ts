@@ -1,5 +1,5 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type { AnthropicVertexStreamDeps } from "./stream-runtime.js";
 
 export {

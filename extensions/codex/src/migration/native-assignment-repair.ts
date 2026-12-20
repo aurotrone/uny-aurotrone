@@ -1,11 +1,11 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { codexNativeSubagentRunId } from "../app-server/native-subagent-assignment.js";
 import { codexNativeSubagentHistoryConnectionFingerprint } from "../app-server/native-subagent-history-owner.js";
 import { normalizeNativePendingAssignments } from "../app-server/native-subagent-pending-assignments.js";
@@ -15,7 +15,7 @@ import { readStoredCodexAppServerBinding } from "../app-server/session-binding-r
 
 const loadSessionStoreRuntime = createLazyRuntimeModule(async () => {
   const { getSessionEntryByIdAsync, resolveStorePath } =
-    await import("o/plugin-sdk/session-store-runtime");
+    await import("aurotrone/plugin-sdk/session-store-runtime");
   return { getSessionEntryByIdAsync, resolveStorePath };
 });
 const loadSessionBindingRecord = createLazyRuntimeModule(

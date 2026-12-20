@@ -4,7 +4,7 @@ import {
   GATEWAY_CLIENT_MODES,
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createCoreGatewayMethodDescriptors } from "./methods/core-method-policy.js";
@@ -28,7 +28,7 @@ function createReadHarness(
   method = "models.list",
   broadcast: GatewayRequestContext["broadcast"] = vi.fn(),
 ) {
-  let config: OConfig = {};
+  let config: AurotroneConfig = {};
   let runnerRevision = 0;
   const context = {
     getRuntimeConfig: () => config,
@@ -53,7 +53,7 @@ function createReadHarness(
       : createCoreGatewayMethodDescriptors({ [method]: handler }),
   );
   return {
-    setConfig: (next: OConfig) => {
+    setConfig: (next: AurotroneConfig) => {
       config = next;
     },
     invalidate: (event?: string) => invalidateSharedReadResponses(context.broadcast, event),
@@ -197,7 +197,7 @@ describe("shared read response dispatch", () => {
   it("does not certify a pending response against a replacement config", async () => {
     const entered = createTestCheckpoint();
     const release = createDeferredCore();
-    const produce = vi.fn(async (config: OConfig, respond: RespondFn) => {
+    const produce = vi.fn(async (config: AurotroneConfig, respond: RespondFn) => {
       entered.resolve();
       await release.promise;
       respond(true, { port: config.gateway?.port });

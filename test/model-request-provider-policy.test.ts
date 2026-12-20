@@ -23,8 +23,8 @@ import { freezeJsonSnapshot } from "../src/shared/immutable-data.js";
 type PluginHookBeforeModelRequestEvent = Parameters<ModelRequestHooks["before_model_request"]>[0];
 
 const { wire } = vi.hoisted(() => ({ wire: vi.fn<typeof fetch>() }));
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/provider-transport-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/provider-transport-runtime")>()),
   buildGuardedModelFetch: () => wire,
 }));
 const originalHost = getAiTransportHost();
@@ -95,7 +95,7 @@ it.each([
       normalizeMessagesForLlmBoundary([
         freezeJsonSnapshot({
           role: "custom",
-          customType: "o.system-update",
+          customType: "aurotrone.system-update",
           display: false,
           content,
           timestamp: 0,

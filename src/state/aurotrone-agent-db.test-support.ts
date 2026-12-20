@@ -3,13 +3,13 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { canonicalSessionValidationSchemaSql } from "./o-agent-canonical-validation-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { agentDatabaseLifecycle as cache } from "./o-agent-db-lifecycle.js";
-import { persistAgentSchemaMetadata } from "./o-agent-db-metadata-write.js";
-import { AUROTRONE_AGENT_SCHEMA_V21_SQL } from "./o-agent-schema-v21.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { agentReaderFloor } from "./o-schema-versions.js";
+import { canonicalSessionValidationSchemaSql } from "./aurotrone-agent-canonical-validation-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { agentDatabaseLifecycle as cache } from "./aurotrone-agent-db-lifecycle.js";
+import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
+import { AUROTRONE_AGENT_SCHEMA_V21_SQL } from "./aurotrone-agent-schema-v21.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { agentReaderFloor } from "./aurotrone-schema-versions.js";
 
 export function stampAgentSchemaForTest(
   database: DatabaseSync,
@@ -23,7 +23,7 @@ export function stampAgentSchemaForTest(
   });
 }
 
-export function createCurrentOAgentDatabaseFixtures(
+export function createCurrentAurotroneAgentDatabaseFixtures(
   templatePath: string,
   fixtures: ReadonlyArray<{ path: string; agentId: string }>,
 ): void {
@@ -82,7 +82,7 @@ export function seedSchema19SessionKeyRepairFixture(database: DatabaseSync): voi
   `);
 }
 
-export function listOAgentDatabasesForTest(): Array<{ agentId: string; path: string }> {
+export function listAurotroneAgentDatabasesForTest(): Array<{ agentId: string; path: string }> {
   return [...cache.databases.values()]
     .filter((database) => database.db.isOpen)
     .map((database) => ({ agentId: database.agentId, path: database.path }))
@@ -91,7 +91,7 @@ export function listOAgentDatabasesForTest(): Array<{ agentId: string; path: str
 
 export function seedLegacyAgentFixture(database: DatabaseSync, agentId = "keeper"): void {
   const source = new URL(
-    "../../test/fixtures/sqlite/o-agent-v2026.9.9.sql",
+    "../../test/fixtures/sqlite/aurotrone-agent-v2026.9.9.sql",
     import.meta.url,
   );
   database.exec(fs.readFileSync(source, "utf8").replaceAll("keeper", agentId));

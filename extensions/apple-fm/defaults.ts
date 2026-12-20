@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import type { AppleFmFacts } from "./native.js";
 
 export const APPLE_FM_PROVIDER_ID = "apple-fm";

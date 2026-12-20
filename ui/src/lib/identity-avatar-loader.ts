@@ -16,7 +16,7 @@ import { listen } from "./reactive/listener.ts";
 const IDENTITY_AVATAR_CACHE_MAX_ENTRIES = 128;
 const IDENTITY_AVATAR_FETCH_TIMEOUT_MS = 30_000;
 const IDENTITY_AVATAR_FAILURE_TTL_MS = 60_000;
-const KNOWN_AVATAR_STORAGE_PREFIX = "o.identityAvatars.v1:";
+const KNOWN_AVATAR_STORAGE_PREFIX = "aurotrone.identityAvatars.v1:";
 const KNOWN_AVATAR_STORAGE_MAX_BYTES = 64 * 1024;
 
 type CachedIdentityAvatar = {

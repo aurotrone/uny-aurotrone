@@ -3,7 +3,7 @@ import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@aurotrone/f
 import { FsSafeError } from "@aurotrone/fs-safe/errors";
 import { root as fsRoot, type Root } from "@aurotrone/fs-safe/root";
 import { isManagedGitHubProfileId } from "../config/github-identity-profile-id.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import {
   resolveManagedGitHubAgentKey,
@@ -104,7 +104,7 @@ async function cleanupProfileRoot(params: {
   }
 }
 
-async function readPreservedProfiles(config: OConfig) {
+async function readPreservedProfiles(config: AurotroneConfig) {
   const { listAgentIds, resolveAgentConfig } = await import("./agent-scope-config.js");
   const { listGitHubOAuthRecords } = await import("./github-oauth-records.js");
   const systemProfiles = new Set(
@@ -133,7 +133,7 @@ async function readPreservedProfiles(config: OConfig) {
 }
 
 export async function cleanupRetiredManagedGitHubProfiles(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<GitHubProfileCleanupResult> {
   const warnings: string[] = [];

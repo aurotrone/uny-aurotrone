@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ReplyPayload } from "../types.js";
 import {
   blockReplyOpts,
@@ -17,11 +17,11 @@ vi.mock("../../gateway/model-auth-refresh.js", () => ({
   refreshModelAuthStateAfterMutation: refreshAuthRuntime,
 }));
 
-const { withOTestState } = await import("../../test-utils/o-test-state.js");
+const { withAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
 
 function buildOwnerParams(
   body: string,
-  config: OConfig,
+  config: AurotroneConfig,
   opts: ReturnType<typeof blockReplyOpts> = {},
 ) {
   const params = buildLoginParams(body, {
@@ -49,13 +49,13 @@ it.each([
 ])(
   "dispatches the manifest menu for $provider without shadowing reserved commands",
   async ({ provider, label }) => {
-    await withOTestState({ label: "login-reserved-provider" }, async (state) => {
+    await withAurotroneTestState({ label: "login-reserved-provider" }, async (state) => {
       const pluginId = "reserved-login";
       const pluginFile = await state.writeText(
         `${pluginId}/index.cjs`,
         "module.exports = { register() {} };\n",
       );
-      await state.writeJson(`${pluginId}/o.plugin.json`, {
+      await state.writeJson(`${pluginId}/aurotrone.plugin.json`, {
         id: pluginId,
         configSchema: { type: "object", additionalProperties: false, properties: {} },
         providers: ["refresh", "access"],
@@ -73,7 +73,7 @@ it.each([
           })),
         ),
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...buildLoginParams("/login").cfg,
         plugins: {
           allow: [pluginId],

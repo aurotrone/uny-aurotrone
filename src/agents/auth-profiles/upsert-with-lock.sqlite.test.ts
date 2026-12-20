@@ -6,11 +6,11 @@ import { useSqliteWorkerFault } from "../../../test/helpers/sqlite-worker-fault.
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { retainPersistedCredential } from "./credential-authority.test-support.js";
@@ -61,8 +61,8 @@ afterEach(async () => {
     closeAuthProfileReadPool({ kind: "root", rootPath: stateDir });
     await cleanupSessionStateForTest({ stateDir });
   }
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   clearAuthProfileMigrationDiagnostics();
 });
 
@@ -103,7 +103,7 @@ function rotate(agentDir: string, profileId: string, credential: OAuthCredential
   });
 }
 async function withPeers(run: (root: string, main: string, peer: string) => Promise<void>) {
-  const root = tempDirs.make("o-auth-peers-");
+  const root = tempDirs.make("aurotrone-auth-peers-");
   const main = path.join(root, "agents", "main", "agent");
   const peer = path.join(root, "agents", "peer", "agent");
   [main, peer].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
@@ -113,7 +113,7 @@ async function withPeers(run: (root: string, main: string, peer: string) => Prom
 }
 
 async function withAgentDir(run: (agentDir: string) => Promise<void>): Promise<void> {
-  const root = tempDirs.make("o-auth-batch-");
+  const root = tempDirs.make("aurotrone-auth-batch-");
   const agentDir = path.join(root, "agents", "work", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
   await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => await run(agentDir));
@@ -173,7 +173,7 @@ it.each([
       }
       const release = createDeferredCore();
       const entered = createDeferredCore();
-      const predecessor = runOAgentWriteAdmission(
+      const predecessor = runAurotroneAgentWriteAdmission(
         { agentId: "work", path: resolveAuthProfileDatabasePath(agentDir) },
         async () => {
           await release.promise;
@@ -346,8 +346,8 @@ it.each(["rotated", "appeared", "unrelated"] as const)(
 it.each(["upsert", "batch"] as const)(
   "compares a scoped %s OAuth refresh against the store it writes",
   async (writer) => {
-    const processRoot = tempDirs.make("o-auth-process-root-");
-    const scopedRoot = tempDirs.make("o-auth-scoped-root-");
+    const processRoot = tempDirs.make("aurotrone-auth-process-root-");
+    const scopedRoot = tempDirs.make("aurotrone-auth-scoped-root-");
     const agentDir = path.join(scopedRoot, "agents", "work", "agent");
     fs.mkdirSync(agentDir, { recursive: true });
     const profileId = "openai:default";
@@ -621,7 +621,7 @@ it.each(["migration", "schema"] as const)(
           profileId: "openai:existing",
           credential: apiKey("sk-existing"),
         });
-        openOAgentDatabase({
+        openAurotroneAgentDatabase({
           agentId: "work",
           path: resolveAuthProfileDatabasePath(agentDir),
         }).db.exec("ALTER TABLE auth_profile_store DROP COLUMN updated_at");

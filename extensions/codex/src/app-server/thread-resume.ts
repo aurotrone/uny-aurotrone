@@ -1,4 +1,4 @@
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import { publishCodexCatalogResume } from "../session-catalog-events.js";
 import {
   assertCodexThreadResumeSubscription,

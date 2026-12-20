@@ -1,6 +1,6 @@
 import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasAvatarUriScheme,
   isAvatarDataUrl,
@@ -62,7 +62,7 @@ export function resolvePublicAgentAvatarSource(
   return isSafeRelativeAvatarSource(source) ? source : undefined;
 }
 
-export function resolveAgentAvatar(cfg: OConfig, agentId: string): AgentAvatarResolution {
+export function resolveAgentAvatar(cfg: AurotroneConfig, agentId: string): AgentAvatarResolution {
   const source =
     normalizeOptionalString(resolveAgentIdentity(cfg, agentId)?.avatar) ??
     normalizeOptionalString(

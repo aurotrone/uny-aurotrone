@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import KeyboardShortcuts
-import OKit
+import AurotroneKit
 import QuartzCore
 import SwiftUI
 
@@ -259,9 +259,9 @@ final class StatusMenuRenderer: NSObject {
 
     private func configureAction(_ item: NSMenuItem, action: StatusMenuDescriptor.Action) {
         let (title, symbol) = switch action {
-        case .AurotroneIDSignIn:
+        case .openAuroIDSignIn:
             (String(localized: "Sign in with Aurotrone ID…"), "person.crop.circle")
-        case .AurotroneIDSignInAgain:
+        case .openAuroIDSignInAgain:
             (String(localized: "Sign In to Reconnect…"), "person.crop.circle.badge.exclamationmark")
         case .dashboard:
             (String(localized: "Open Aurotrone"), "gauge")
@@ -326,14 +326,14 @@ final class StatusMenuRenderer: NSObject {
         else { return }
 
         switch action {
-        case .AurotroneIDSignIn:
-            MacOIDSignInPresenter.shared.present()
-        case .AurotroneIDSignInAgain:
+        case .openAuroIDSignIn:
+            MacAurotroneIDSignInPresenter.shared.present()
+        case .openAuroIDSignInAgain:
             Task { @MainActor in
                 do {
-                    try await MacOIDDeviceStore.shared.signInAgain()
+                    try await MacAurotroneIDDeviceStore.shared.signInAgain()
                 } catch {
-                    guard let message = MacOIDConnectionIssue.signInFailure(error) else { return }
+                    guard let message = MacAurotroneIDConnectionIssue.signInFailure(error) else { return }
                     let alert = NSAlert()
                     alert.messageText = String(localized: "Couldn’t Sign In")
                     alert.informativeText = message

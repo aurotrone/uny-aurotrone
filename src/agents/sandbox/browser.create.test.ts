@@ -215,7 +215,7 @@ function reuseCreatedBrowser() {
   registryMocks.readBrowserRegistry.mockResolvedValue({ entries: [entry] });
 }
 
-const browserName = "o-sbx-browser-session-test-0661d10a";
+const browserName = "aurotrone-sbx-browser-session-test-0661d10a";
 function seedExistingBrowser(
   hash: string | null = null,
   token: string | null = null,
@@ -259,7 +259,7 @@ function latestBridgeResolved(): Record<string, unknown> {
 }
 
 beforeEach(() => {
-  testWorkspaceDir = tempDirs.make("o-browser-workspace-");
+  testWorkspaceDir = tempDirs.make("aurotrone-browser-workspace-");
   vi.restoreAllMocks();
   BROWSER_BRIDGES.clear();
   namespaceMocks.resolveDockerSourceNamespace.mockResolvedValue(undefined);
@@ -329,7 +329,7 @@ describe("sandbox browser lifecycle", () => {
       stdout: "<no value>\n",
       stderr: "",
       code: 0,
-      error: "Sandbox browser image o-sandbox-browser:trixie-slim is stale or incompatible",
+      error: "Sandbox browser image aurotrone-sandbox-browser:trixie-slim is stale or incompatible",
     },
     {
       stdout: "",
@@ -369,7 +369,7 @@ describe("sandbox browser lifecycle", () => {
 
       const createArgs = requireDockerCreateArgs();
       expect(createArgs.filter((arg) => arg === "--init")).toHaveLength(1);
-      expect(createArgs).toContain(`o.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`);
+      expect(createArgs).toContain(`aurotrone.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`);
 
       expect(createArgs.some((arg) => arg.includes(configuredSentinel))).toBe(false);
       expect(createArgs).toContain("127.0.0.1::6080");
@@ -390,7 +390,7 @@ describe("sandbox browser lifecycle", () => {
         expect(envEntries).toContain(`AUROTRONE_BROWSER_CDP_SOURCE_RANGE=${cdpSourceRange}`);
       }
       expect(latestBridgeResolved().profiles).toMatchObject({
-        aurotrone: { cdpPort: 49100, cdpUrl: `http://o:${cdpAuthToken}@127.0.0.1:49100` },
+        aurotrone: { cdpPort: 49100, cdpUrl: `http://aurotrone:${cdpAuthToken}@127.0.0.1:49100` },
       });
       expect(result?.noVncUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/sandbox\/novnc\?token=/);
       expect(result?.noVncUrl).not.toContain("password=");
@@ -423,7 +423,7 @@ describe("sandbox browser lifecycle", () => {
           "docker create environment file",
         );
         cdpAuthToken = envValue("AUROTRONE_BROWSER_CDP_AUTH_TOKEN", envEntries);
-        configHash = envValue("o.configHash", collectDockerFlagValues(args, "--label"));
+        configHash = envValue("aurotrone.configHash", collectDockerFlagValues(args, "--label"));
       }
       return { stdout: "", stderr: "", code: 0 };
     });
@@ -590,7 +590,7 @@ describe("sandbox browser lifecycle", () => {
             `within ${cfg.browser.autoStartTimeoutMs}ms. The hung container has been forcefully removed.`,
           );
           expect(dockerMocks.execDocker).toHaveBeenCalledWith(
-            ["rm", "-f", "o-sbx-browser-session-test-0661d10a"],
+            ["rm", "-f", "aurotrone-sbx-browser-session-test-0661d10a"],
             { allowFailure: true },
           );
           await withinTest(responseClosed.promise, signal);
@@ -662,7 +662,7 @@ describe("sandbox browser lifecycle", () => {
   });
 
   it("restarts a stopped browser only while its bind sources pass the creation check", async () => {
-    const outside = tempDirs.make("o-browser-outside-");
+    const outside = tempDirs.make("aurotrone-browser-outside-");
     const source = path.join(testWorkspaceDir, "cache");
     mkdirSync(source);
     const cfg = buildConfig(false);
@@ -683,8 +683,8 @@ describe("sandbox browser lifecycle", () => {
   });
 
   it("skips browser user binds that conflict with protected skill overlay container paths", async () => {
-    const workspaceDir = tempDirs.make("o-browser-mounts-");
-    const customRoot = tempDirs.make("o-browser-mounts-");
+    const workspaceDir = tempDirs.make("aurotrone-browser-mounts-");
+    const customRoot = tempDirs.make("aurotrone-browser-mounts-");
     mkdirSync(path.join(workspaceDir, "skills", "demo"), { recursive: true });
     const cfg = buildConfig(false);
     cfg.workspaceAccess = "rw";

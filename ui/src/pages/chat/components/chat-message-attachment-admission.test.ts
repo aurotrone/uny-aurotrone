@@ -113,7 +113,7 @@ function localAttachment(
 ): AttachmentItem {
   return {
     type: "attachment",
-    attachment: { kind, label, url: `/tmp/o/${crypto.randomUUID()}/${label}`, ...overrides },
+    attachment: { kind, label, url: `/tmp/aurotrone/${crypto.randomUUID()}/${label}`, ...overrides },
   };
 }
 
@@ -267,7 +267,7 @@ async function settleText(container: HTMLElement) {
     await Promise.all(
       Array.from(
         container.querySelectorAll<HTMLElement & { updateComplete?: Promise<unknown> }>(
-          "o-chat-pasted-text",
+          "aurotrone-chat-pasted-text",
         ),
       ).flatMap((element) => (element.updateComplete ? [element.updateComplete] : [])),
     );

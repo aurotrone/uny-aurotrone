@@ -102,7 +102,7 @@ describe("reference source candidate preparation", () => {
     root = await fs.realpath(temporary.make("reference-source-preflight-"));
     await git(root, "init", "--initial-branch=main");
     await git(root, "config", "user.name", "Aurotrone Test");
-    await git(root, "config", "user.email", "o@example.com");
+    await git(root, "config", "user.email", "aurotrone@example.com");
     await git(root, "config", "commit.gpgsign", "false");
     await writeFixtureFiles(root, {
       ".gitignore": "dist/\nnode_modules/\n.artifacts/\n.fixture-env\n",

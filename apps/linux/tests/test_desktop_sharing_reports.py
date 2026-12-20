@@ -12,7 +12,7 @@ const vm = require('node:vm');
 const requests = [];
 const elements = new Map();
 const window = {
-  webkit: {messageHandlers: {oDeviceSettings: {postMessage: () => new Promise(() => {})}}},
+  webkit: {messageHandlers: {aurotroneDeviceSettings: {postMessage: () => new Promise(() => {})}}},
   addEventListener() {},
 };
 const context = vm.createContext({

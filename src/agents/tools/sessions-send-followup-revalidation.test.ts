@@ -17,9 +17,9 @@ import {
   retireSessionControllerInput,
 } from "../../sessions/session-controller.mailbox.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestAdmittedRunContext } from "../admitted-run-context.test-support.js";
 import {
   createCronCreatorAuthorityCapability,
@@ -41,7 +41,7 @@ it.each([
   "unchanged while blocked",
   "revision while blocked",
 ] as const)("revalidates a retained requester completion after %s", async (change) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = { commands: { ownerAllowFrom: ["telegram:synthetic-owner"] } };
     setRuntimeConfigSnapshot(cfg);
     const requesterSessionKey = "agent:main:requester-authority-retry";
@@ -132,8 +132,8 @@ it.each([
         });
         using _ = { [Symbol.dispose]: sharing.release };
         const child = sharing.readCurrent(cfg).target.entry!;
-        const database = openOAgentDatabase({ agentId: "main" });
-        const { identity } = readOAgentDatabaseIdentity(database);
+        const database = openAurotroneAgentDatabase({ agentId: "main" });
+        const { identity } = readAurotroneAgentDatabaseIdentity(database);
         if (typeof identity !== "string") {
           throw new Error("Expected a file-backed child session");
         }

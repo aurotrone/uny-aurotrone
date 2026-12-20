@@ -46,7 +46,7 @@ extension GatewayNodeSession {
                 })) ?? BridgeInvokeResponse(
                 id: request.id,
                 ok: false,
-                error: ONodeError(
+                error: AurotroneNodeError(
                     code: .unavailable,
                     message: "node invoke timed out"))
         }.value

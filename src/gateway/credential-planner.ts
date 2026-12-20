@@ -5,7 +5,7 @@ import {
   getConfigResolutionFacts,
   hasUnresolvedConfigPath,
 } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasConfiguredSecretInput, resolveSecretInputRef } from "../config/types.secrets.js";
 import type { SupportedGatewaySecretInputPath } from "./secret-input-paths.js";
 
@@ -22,9 +22,9 @@ export function trimCredentialToUndefined(value: unknown): string | undefined {
 }
 
 export function createGatewayCredentialPlan(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
-  defaults?: NonNullable<OConfig["secrets"]>["defaults"];
+  defaults?: NonNullable<AurotroneConfig["secrets"]>["defaults"];
 }) {
   const env = params.env ?? process.env;
   const gateway = params.config.gateway;

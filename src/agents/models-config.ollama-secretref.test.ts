@@ -1,12 +1,12 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeAll, expect, it as baseIt, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { clearLiveCatalogCacheForTests } from "../plugin-sdk/provider-catalog-shared.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { captureProviderCatalogExpiries } from "../plugins/provider-catalog-expiry.js";
-import type { OPluginDefinition, ProviderPlugin } from "../plugins/types.js";
+import type { AurotronePluginDefinition, ProviderPlugin } from "../plugins/types.js";
 import { NON_ENV_SECRETREF_MARKER } from "../secrets/provider-credential-values.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -26,11 +26,11 @@ vi.mock("../plugins/provider-discovery.runtime.js", () => ({
 const modelDefaults = { reasoning: false, contextWindow: 8192, maxTokens: 2048 };
 const modelFor = (id: string, name = id) => modelDefinition(id, { ...modelDefaults, name });
 async function catalogPlan(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentDir: string,
   options: {
     authStore?: AuthProfileStore;
-    discoveryAuthConfig?: OConfig;
+    discoveryAuthConfig?: AurotroneConfig;
     previous?: string;
   } = {},
 ) {
@@ -63,7 +63,7 @@ const it = baseIt.extend<{ agentDir: string }>({
 });
 beforeAll(async () => {
   const { default: plugin } = await loadBundledPluginFacade<{
-    default: OPluginDefinition;
+    default: AurotronePluginDefinition;
   }>({ pluginId: "ollama", artifactBasename: "index.js" });
   const register = expectDefined(plugin.register, "Ollama public register");
   register(
@@ -116,7 +116,7 @@ it.for([
       ...provider,
       ...(owner === "config" ? { apiKey: ref } : {}),
     });
-    const discoveryAuthConfig: OConfig =
+    const discoveryAuthConfig: AurotroneConfig =
       owner === "config" ? providerConfig("ollama", { ...provider, apiKey: runtimeKey }) : cfg;
     const authorization: Array<string | null> = [];
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {

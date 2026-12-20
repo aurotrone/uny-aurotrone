@@ -15,8 +15,8 @@ import {
 } from "../../infra/sqlite-database-admission.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-number.js";
 import { getSqliteReadScopeRevision } from "../../infra/sqlite-schema-facts.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionTranscriptContextVersion } from "./session-accessor.sqlite-contract.js";
 import {
   preserveSessionEntryCacheAcrossWrite,
@@ -119,7 +119,7 @@ const transcriptContextVersionQuery = createSqliteQueryCache((database: EngineCo
   );
 });
 
-function readContextState(database: Pick<OAgentDatabase, "db">, sessionId: string) {
+function readContextState(database: Pick<AurotroneAgentDatabase, "db">, sessionId: string) {
   const revision = getSqliteReadScopeRevision(database.db);
   const { cold, ...version } = transcriptContextVersionQuery(database.db)(sessionId)!;
   retainTranscriptContextFacts(database, sessionId, version, revision, Boolean(cold));
@@ -127,7 +127,7 @@ function readContextState(database: Pick<OAgentDatabase, "db">, sessionId: strin
 }
 
 export function readTranscriptContextVersionInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
 ) {
   const actor = readSessionActorTransactionState(database, { sessionId });
@@ -141,7 +141,7 @@ export function readTranscriptContextVersionInTransaction(
 }
 
 export function readTranscriptContextStateInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
 ) {
   const actor = readSessionActorTransactionState(database, { sessionId });
@@ -164,7 +164,7 @@ function createTranscriptGeneration(): string {
 }
 
 export function readTranscriptGenerationInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
 ): string | undefined {
   const actor = readSessionActorTransactionState(database, { sessionId });
@@ -182,7 +182,7 @@ export function readTranscriptGenerationInTransaction(
 }
 
 export function ensureTranscriptGenerationInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
 ): void {
   const actor = readSessionActorTransactionState(database, { sessionId });
@@ -197,7 +197,7 @@ export function ensureTranscriptGenerationInTransaction(
 }
 
 export function rotateTranscriptGenerationInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
 ): string {
   const generation = writeTranscriptGeneration(database, sessionId, true);
@@ -210,7 +210,7 @@ export function rotateTranscriptGenerationInTransaction(
 }
 
 function writeTranscriptGeneration(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   rotate: boolean,
 ): string {
@@ -233,7 +233,7 @@ function writeTranscriptGeneration(
 }
 
 export function readTranscriptAppendStateInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   withLatestIdentity = false,
 ) {
@@ -271,7 +271,7 @@ export function readTranscriptAppendStateInTransaction(
 }
 
 export function ensureTranscriptSessionRoot(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   updatedAt: number,
   options: {
@@ -414,7 +414,7 @@ export function ensureTranscriptSessionRoot(
   );
 }
 
-export function readNextTranscriptSeq(database: OAgentDatabase, sessionId: string): number {
+export function readNextTranscriptSeq(database: AurotroneAgentDatabase, sessionId: string): number {
   const actor = readSessionActorTransactionState(database, { sessionId });
   if (actor) {
     if (actor.transcript.coldArchive) {
@@ -449,7 +449,7 @@ export function readNextTranscriptSeq(database: OAgentDatabase, sessionId: strin
 }
 
 export function readTranscriptMutationStateInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
 ): { observedAt: number | null; updatedAt: number | null } {
   const actor = readSessionActorTransactionState(database, { sessionId });
@@ -467,7 +467,7 @@ export function readTranscriptMutationStateInTransaction(
 }
 
 export function advanceTranscriptMutationAtInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   value: number,
   options: TranscriptMutationOptions = {},
@@ -517,7 +517,7 @@ export function advanceTranscriptMutationAtInTransaction(
         };
       })
       .where("session_id", "=", sessionId);
-    if (!findOAgentDatabaseIdentity(database)) {
+    if (!findAurotroneAgentDatabaseIdentity(database)) {
       executeSqliteQuerySync(database.db, update);
       return undefined;
     }
@@ -587,7 +587,7 @@ export function advanceTranscriptMutationAtInTransaction(
 }
 
 export function touchTranscriptMutationInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   options: Omit<TranscriptMutationOptions, "strictly" | "steps" | "publicationAssistant"> = {},
   logicalAdvance?: TranscriptMutationAdvance,
@@ -606,7 +606,7 @@ export function touchTranscriptMutationInTransaction(
 }
 
 export function deleteTranscriptEventsInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
 ): boolean {
   return withSqliteDatabaseWriteScope(database.db, [sqliteSessionIdWriteScope(sessionId)], () => {
@@ -621,7 +621,7 @@ export function deleteTranscriptEventsInTransaction(
 }
 
 export function pruneTranscriptReactionsInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   removedEventIds?: readonly string[],
 ): void {
@@ -660,7 +660,7 @@ export function pruneTranscriptReactionsInTransaction(
 }
 
 export function touchTranscriptWindowRecency(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   updatedAt: number,
   cursor: { updateWindow?: (createdAt: number) => unknown },
@@ -682,7 +682,7 @@ export function touchTranscriptWindowRecency(
 }
 
 export function recordTranscriptReplacementMutation(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   preservedUpdatedAt: number | null | undefined,
   options: { projectionReady?: boolean; destructiveRewrite?: boolean } = {},

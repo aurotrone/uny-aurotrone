@@ -100,7 +100,7 @@ const hooks =
     : undefined;
 
 const [database, store, publication, reads, pairing] = await Promise.all([
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/infra/device-pairing-store.js"),
   import("../../src/infra/device-pairing-publication.js"),
   import("../../src/infra/device-pairing-store-readonly.js"),
@@ -126,7 +126,7 @@ const devices: PairedDevice[] = Array.from({ length: deviceCount }, (_, index) =
   createdAtMs: 1,
   approvedAtMs: index + 1,
 }));
-const db = database.openOStateDatabase();
+const db = database.openAurotroneStateDatabase();
 store.persistDevicePairingStoreState(
   { pendingById: {}, pairedByDeviceId: Object.fromEntries(devices.map((d) => [d.deviceId, d])) },
   stateDir,
@@ -392,6 +392,6 @@ try {
   inspector.disconnect();
   observer.disconnect();
   loop.disable();
-  await database.closeOStateDatabaseAsync();
+  await database.closeAurotroneStateDatabaseAsync();
   hooks?.deregister();
 }

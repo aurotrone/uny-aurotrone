@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MessageActionResult } from "../infra/outbound/message-action-contracts.js";
 import { conversation } from "./conversation-delivery.test-support.js";
 
@@ -27,7 +27,7 @@ export const sentTurnResult = (messageId?: string) => ({
   deliveredText: "hello auro",
 });
 
-export function reassignedConfig(config: OConfig): OConfig {
+export function reassignedConfig(config: AurotroneConfig): AurotroneConfig {
   return {
     ...config,
     agents: { entries: { main: {}, finance: {} } },

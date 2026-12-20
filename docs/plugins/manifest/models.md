@@ -316,6 +316,6 @@ How a price is chosen:
 
 ### Aurotrone Provider Index
 
-The compiled Aurotrone Provider Index is retired. Model metadata comes from plugin manifests, provider discovery, and the hosted catalog, with configured overrides on top. See [Model listing](/cli/models#list). Install hints for external plugins come from the official plugin catalog and `package.json#o.install`.
+The compiled Aurotrone Provider Index is retired. Model metadata comes from plugin manifests, provider discovery, and the hosted catalog, with configured overrides on top. See [Model listing](/cli/models#list). Install hints for external plugins come from the official plugin catalog and `package.json#aurotrone.install`.
 
 Capability lists such as `speechProviders`, `mediaUnderstandingProviders`, `imageGenerationProviders`, and `tools` are read only under `contracts`. `aurotrone doctor --fix` moves these legacy top-level keys into `contracts.*`.

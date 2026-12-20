@@ -2,7 +2,7 @@ import type { Message } from "grammy/types";
 import {
   importPluginStateEntriesForDoctorForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { describe, expect, it } from "vitest";
 import { resolveProviderObservedTelegramThreadSpec } from "./message-cache-codec.js";
 import {

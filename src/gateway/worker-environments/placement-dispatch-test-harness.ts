@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import type { MintedWorkerCredential } from "./credential.js";
 import type {
   WorkerDispatchEnvironmentService,
@@ -48,7 +48,7 @@ import {
 type DispatchOptions = Parameters<typeof createWorkerPlacementDispatchService>[0];
 
 export async function createHarness(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   placementStore: PlacementStore,
   options: {
     environmentService?: WorkerEnvironmentService;

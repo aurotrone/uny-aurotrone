@@ -5,25 +5,25 @@ import {
   FIRST_USE_STATE_TABLES,
   LAZY_ADDITIVE_STATE_INDEXES,
   LAZY_ADDITIVE_STATE_TABLES,
-} from "./o-state-db-contract.js";
-import { withLegacyStateHeadLayout } from "./o-state-db-schema-v26-layout.js";
-import { withLegacyStateWriteIndexes } from "./o-state-db-schema-v27-indexes.js";
-import { withLegacyLocalWorkspaceManifests } from "./o-state-db-schema-v31-workspace-manifests.js";
-import { withLegacyLocalWorkspaceCas } from "./o-state-db-schema-v35-workspace-cas.js";
-import { withLegacyTemplateStateSchema } from "./o-state-db-schema-v36-template-names.js";
-import { withLegacyWorkerResourceReceipts } from "./o-state-db-schema-v37-resource-receipts.js";
-import { withLegacyRepositoryDiskAuthority } from "./o-state-db-schema-v38-repository-disk.js";
-import { withLegacyWorkerRetention } from "./o-state-db-schema-v39-worker-retention.js";
-import { withLegacyStateV40Additions } from "./o-state-db-schema-v40-lazy-additions.js";
-import { withLegacyWorkerProvisionSource } from "./o-state-db-schema-v40-worker-provision-source.js";
-import { withLegacyApprovalProfile } from "./o-state-db-schema-v41-approval-profile.js";
-import { withLegacyWorkerLossRecovery } from "./o-state-db-schema-v42-worker-loss-recovery.js";
-import { withLegacySubagentMaintenanceProtected } from "./o-state-schema-legacy.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-db-contract.js";
+import { withLegacyStateHeadLayout } from "./aurotrone-state-db-schema-v26-layout.js";
+import { withLegacyStateWriteIndexes } from "./aurotrone-state-db-schema-v27-indexes.js";
+import { withLegacyLocalWorkspaceManifests } from "./aurotrone-state-db-schema-v31-workspace-manifests.js";
+import { withLegacyLocalWorkspaceCas } from "./aurotrone-state-db-schema-v35-workspace-cas.js";
+import { withLegacyTemplateStateSchema } from "./aurotrone-state-db-schema-v36-template-names.js";
+import { withLegacyWorkerResourceReceipts } from "./aurotrone-state-db-schema-v37-resource-receipts.js";
+import { withLegacyRepositoryDiskAuthority } from "./aurotrone-state-db-schema-v38-repository-disk.js";
+import { withLegacyWorkerRetention } from "./aurotrone-state-db-schema-v39-worker-retention.js";
+import { withLegacyStateV40Additions } from "./aurotrone-state-db-schema-v40-lazy-additions.js";
+import { withLegacyWorkerProvisionSource } from "./aurotrone-state-db-schema-v40-worker-provision-source.js";
+import { withLegacyApprovalProfile } from "./aurotrone-state-db-schema-v41-approval-profile.js";
+import { withLegacyWorkerLossRecovery } from "./aurotrone-state-db-schema-v42-worker-loss-recovery.js";
+import { withLegacySubagentMaintenanceProtected } from "./aurotrone-state-schema-legacy.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const runtimeSchemaCache = new Map<string, string>();
 
-export function getOStateRuntimeSchema(
+export function getAurotroneStateRuntimeSchema(
   options: {
     includeVersionLazyAdditiveTables: boolean;
     includeAgentDeletionJournal?: boolean;
@@ -79,7 +79,7 @@ export function withLegacyWorkshopActivity(schema: string): string {
   return schema.replace(`${activityTable}\n\n`, "");
 }
 
-export { withLegacySubagentMaintenanceProtected } from "./o-state-schema-legacy.js";
+export { withLegacySubagentMaintenanceProtected } from "./aurotrone-state-schema-legacy.js";
 
 export function withLegacySessionInbox(schema: string): string {
   const inbox = extractSqliteTableSchema(schema, "session_inbox", {
@@ -88,7 +88,7 @@ export function withLegacySessionInbox(schema: string): string {
   return schema.replace(`${inbox}\n\n`, "");
 }
 
-export function getOStatePredecessorSchema(version: number): string {
+export function getAurotroneStatePredecessorSchema(version: number): string {
   let schema = AUROTRONE_STATE_SCHEMA_SQL;
   for (const [introduced, transform] of [
     [42, withLegacySubagentMaintenanceProtected],

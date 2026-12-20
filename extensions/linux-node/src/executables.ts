@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { canAccessSync } from "o/plugin-sdk/path-existence-runtime";
+import { canAccessSync } from "aurotrone/plugin-sdk/path-existence-runtime";
 
 export function resolveExecutable(
   command: string,

@@ -9,12 +9,12 @@ import type { CommandContext } from "../auto-reply/reply/commands-types.js";
 import { runDaemonRestart, runDaemonStart, runDaemonStop } from "../cli/daemon-cli/lifecycle.js";
 import { runPluginsListCommand } from "../cli/plugins-list-command.js";
 import { runPluginsSearchCommand } from "../cli/plugins-search-command.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createCorePluginStateSyncKeyedStore,
   resetPluginStateStoreForTests,
 } from "../plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { runTui } from "../tui/tui.js";
 import { listSystemAgentAuditEntriesForTests } from "./audit.test-support.js";
 import { extractSystemAgentRescueMessage, runSystemAgentRescueMessage } from "./rescue-message.js";
@@ -138,8 +138,8 @@ function commandContext(overrides: Partial<CommandContext> = {}): CommandContext
     senderIsOwner: true,
     isAuthorizedSender: true,
     senderId: "user:owner",
-    rawBodyNormalized: "/o models",
-    commandBodyNormalized: "/o models",
+    rawBodyNormalized: "/aurotrone models",
+    commandBodyNormalized: "/aurotrone models",
     from: "user:owner",
     to: "account:default",
     ...overrides,
@@ -155,7 +155,7 @@ function openRescuePendingTestStore() {
   });
 }
 
-async function runRescue(commandBody: string, cfg: OConfig = {}, ctx = commandContext()) {
+async function runRescue(commandBody: string, cfg: AurotroneConfig = {}, ctx = commandContext()) {
   return await runSystemAgentRescueMessage({
     cfg,
     command: { ...ctx, commandBodyNormalized: commandBody },
@@ -205,7 +205,7 @@ describe("Aurotrone rescue message", () => {
   afterEach(async () => {
     vi.useRealTimers();
     try {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     } finally {
       resetPluginStateStoreForTests();
       vi.unstubAllEnvs();
@@ -213,8 +213,8 @@ describe("Aurotrone rescue message", () => {
   });
 
   it("recognizes the Aurotrone rescue command", () => {
-    expect(extractSystemAgentRescueMessage("/o status")).toBe("status");
-    expect(extractSystemAgentRescueMessage("/o")).toBe("");
+    expect(extractSystemAgentRescueMessage("/aurotrone status")).toBe("status");
+    expect(extractSystemAgentRescueMessage("/aurotrone")).toBe("");
     expect(extractSystemAgentRescueMessage("/status")).toBeNull();
   });
 
@@ -223,21 +223,21 @@ describe("Aurotrone rescue message", () => {
     ["chat", "cannot open the local TUI", runTui],
     ["connect telegram", "cannot host the interactive channel setup", undefined],
     [
-      "plugin install aurohub:o-demo",
+      "plugin install aurohub:aurotrone-demo",
       "cannot install plugins from a message channel",
       runPluginInstallCommandMock,
     ],
   ] as const)("refuses remote %s", async (command, reason, effect) => {
-    await expectReply(`/o ${command}`, reason);
+    await expectReply(`/aurotrone ${command}`, reason);
     if (effect) {
       expect(effect).not.toHaveBeenCalled();
     }
   });
 
   it("rejects natural language instead of guessing an operation", async () => {
-    await expectReply("/o why did my gateway stop", "I can run doctor/status/health");
+    await expectReply("/aurotrone why did my gateway stop", "I can run doctor/status/health");
     await expectReply(
-      "/o explain how restart gateway works",
+      "/aurotrone explain how restart gateway works",
       "I can run doctor/status/health",
     );
     expect(runDaemonStop).not.toHaveBeenCalled();
@@ -245,11 +245,11 @@ describe("Aurotrone rescue message", () => {
   });
 
   it("refuses doctor repairs without creating a pending approval", async () => {
-    const reply = await runRescue("/o doctor fix", {});
+    const reply = await runRescue("/aurotrone doctor fix", {});
     expect(reply).toContain("machine running Aurotrone");
     expect(reply).toContain("with Aurotrone stopped");
     expect(reply).toContain("run `aurotrone doctor --fix`");
-    await expectReply("/o yes", noPending, true);
+    await expectReply("/aurotrone yes", noPending, true);
   });
 
   it("refuses config deletion without creating a pending approval or writing config", async () => {
@@ -257,19 +257,19 @@ describe("Aurotrone rescue message", () => {
     mockConfig.mutateConfigFile.mockClear();
 
     await expectReply(
-      "/o config unset agents.defaults.fastModeDefault",
+      "/aurotrone config unset agents.defaults.fastModeDefault",
       "cannot remove configuration settings",
     );
-    await expectReply("/o yes", noPending, true);
+    await expectReply("/aurotrone yes", noPending, true);
     expect(mockConfig.mutateConfigFile).not.toHaveBeenCalled();
     expect(mockConfig.currentConfig()).toEqual(before);
     expect(listSystemAgentAuditEntriesForTests()).toEqual([]);
   });
 
   it("drops a pending rescue change on decline", async () => {
-    await expectReply("/o restart gateway", "Reply /o yes to apply");
-    await expectReply("/o no", "Dropped the pending Aurotrone rescue change");
-    await expectReply("/o yes", noPending, true);
+    await expectReply("/aurotrone restart gateway", "Reply /aurotrone yes to apply");
+    await expectReply("/aurotrone no", "Dropped the pending Aurotrone rescue change");
+    await expectReply("/aurotrone yes", noPending, true);
     expect(runDaemonRestart).not.toHaveBeenCalled();
   });
 
@@ -278,9 +278,9 @@ describe("Aurotrone rescue message", () => {
       runtime?.log("plugin rows"),
     );
 
-    await expectReply("/o restart gateway", "Reply /o yes to apply");
-    await expectReply("/o plugins list", "plugin rows", true);
-    await expectReply("/o yes", noPending, true);
+    await expectReply("/aurotrone restart gateway", "Reply /aurotrone yes to apply");
+    await expectReply("/aurotrone plugins list", "plugin rows", true);
+    await expectReply("/aurotrone yes", noPending, true);
     expect(runDaemonRestart).not.toHaveBeenCalled();
   });
 
@@ -291,17 +291,17 @@ describe("Aurotrone rescue message", () => {
     });
 
     await expectReply(
-      "/o plugins list",
-      "warning finding\n\nO operation exited with code 1.",
+      "/aurotrone plugins list",
+      "warning finding\n\nAurotrone operation exited with code 1.",
       true,
     );
   });
 
   it("consumes a pending approval at most once under concurrent approvals", async () => {
-    await runRescue("/o restart gateway", {});
+    await runRescue("/aurotrone restart gateway", {});
     const replies = await Promise.all([
-      runRescue("/o yes", {}),
-      runRescue("/o yes", {}),
+      runRescue("/aurotrone yes", {}),
+      runRescue("/aurotrone yes", {}),
     ]);
 
     expect(runDaemonRestart).toHaveBeenCalledTimes(1);
@@ -314,9 +314,9 @@ describe("Aurotrone rescue message", () => {
       throw new Error("restart failed");
     });
 
-    await runRescue("/o restart gateway", {});
-    await expect(runRescue("/o yes", {})).rejects.toThrow("restart failed");
-    await expectReply("/o yes", noPending, true);
+    await runRescue("/aurotrone restart gateway", {});
+    await expect(runRescue("/aurotrone yes", {})).rejects.toThrow("restart failed");
+    await expectReply("/aurotrone yes", noPending, true);
     expect(runDaemonRestart).toHaveBeenCalledTimes(1);
   });
 
@@ -329,23 +329,23 @@ describe("Aurotrone rescue message", () => {
       return true;
     });
 
-    await runRescue("/o restart gateway", {});
-    const approval = runRescue("/o yes", {});
+    await runRescue("/aurotrone restart gateway", {});
+    const approval = runRescue("/aurotrone yes", {});
     await entered.promise;
-    await runRescue("/o start gateway", {});
+    await runRescue("/aurotrone start gateway", {});
     gate.resolve();
     await expect(approval).resolves.toContain("[aurotrone] done: gateway.restart");
-    await expectReply("/o yes", "[aurotrone] done: gateway.start");
+    await expectReply("/aurotrone yes", "[aurotrone] done: gateway.start");
     expect(runDaemonRestart).toHaveBeenCalledTimes(1);
     expect(runDaemonStart).toHaveBeenCalledTimes(1);
   });
 
   it("publishes concurrently invoked persistent plans in call order", async () => {
-    const olderPlan = runRescue("/o restart gateway", {});
-    const newerPlan = runRescue("/o start gateway", {});
+    const olderPlan = runRescue("/aurotrone restart gateway", {});
+    const newerPlan = runRescue("/aurotrone start gateway", {});
     await expect(olderPlan).resolves.toContain("restart the Gateway");
     await expect(newerPlan).resolves.toContain("start the Gateway");
-    await expectReply("/o yes", "[aurotrone] done: gateway.start");
+    await expectReply("/aurotrone yes", "[aurotrone] done: gateway.start");
     expect(runDaemonRestart).not.toHaveBeenCalled();
     expect(runDaemonStart).toHaveBeenCalledTimes(1);
   });
@@ -353,13 +353,13 @@ describe("Aurotrone rescue message", () => {
   it("revokes an invalid replacement through the worker without caller-thread SQL", async () => {
     const sql = observeHostDataSql();
     try {
-      await runRescue("/o restart gateway", {});
+      await runRescue("/aurotrone restart gateway", {});
       await expect(
-        runRescue(`/o config set example ${"x".repeat(1_100_000)}`, {}),
+        runRescue(`/aurotrone config set example ${"x".repeat(1_100_000)}`, {}),
       ).rejects.toThrow(/plugin state value/i);
-      await expectReply("/o yes", "No pending Aurotrone rescue change");
-      await runRescue("/o restart gateway", {});
-      await expectReply("/o no", "Dropped the pending");
+      await expectReply("/aurotrone yes", "No pending Aurotrone rescue change");
+      await runRescue("/aurotrone restart gateway", {});
+      await expectReply("/aurotrone no", "Dropped the pending");
       expect(sql.queries).toEqual([]);
       expect(runDaemonRestart).not.toHaveBeenCalled();
     } finally {
@@ -368,10 +368,10 @@ describe("Aurotrone rescue message", () => {
   });
 
   it("persists a pending approval only in SQLite across store reopen", async () => {
-    await runRescue("/o restart gateway", {});
+    await runRescue("/aurotrone restart gateway", {});
     resetPluginStateStoreForTests();
 
-    await expectReply("/o yes", "[aurotrone] done: gateway.restart");
+    await expectReply("/aurotrone yes", "[aurotrone] done: gateway.restart");
     expect(runDaemonRestart).toHaveBeenCalledTimes(1);
     await expect(fs.access(path.join(stateDir, "aurotrone", "rescue-pending"))).rejects.toThrow(
       /ENOENT/,
@@ -389,9 +389,9 @@ describe("Aurotrone rescue message", () => {
     ],
   ] as const)("isolates pending approvals by %s", async (_scope, base, other) => {
     const original = commandContext(base);
-    await runRescue("/o restart gateway", {}, original);
-    await expectReply("/o yes", noPending, true, commandContext(other));
-    await expectReply("/o yes", "[aurotrone] done: gateway.restart", false, original);
+    await runRescue("/aurotrone restart gateway", {}, original);
+    await expectReply("/aurotrone yes", noPending, true, commandContext(other));
+    await expectReply("/aurotrone yes", "[aurotrone] done: gateway.restart", false, original);
     expect(runDaemonRestart).toHaveBeenCalledTimes(1);
   });
 
@@ -403,8 +403,8 @@ describe("Aurotrone rescue message", () => {
       runtime?.log(`search rows: ${String(query)}`);
     });
 
-    await expectReply("/o plugins list", "plugin rows");
-    await expectReply("/o plugins search calendar", "search rows: calendar");
+    await expectReply("/aurotrone plugins list", "plugin rows");
+    await expectReply("/aurotrone plugins search calendar", "search rows: calendar");
     expect(runPluginsListCommand).toHaveBeenCalledTimes(1);
     expect(runPluginsSearchCommand).toHaveBeenCalledTimes(1);
     const [searchQuery, , searchRuntime] = vi.mocked(runPluginsSearchCommand).mock.calls[0]!;
@@ -429,16 +429,16 @@ describe("Aurotrone rescue message", () => {
       }));
       await expect(
         runRescue(
-          `/o set default model openai/gpt-5.2${agentId ? ` for agent ${agentId}` : ""}`,
+          `/aurotrone set default model openai/gpt-5.2${agentId ? ` for agent ${agentId}` : ""}`,
           {},
           commandContext(),
         ),
-      ).resolves.toContain("Reply /o yes to apply");
-      await expect(runRescue("/o yes", {})).resolves.toContain(
+      ).resolves.toContain("Reply /aurotrone yes to apply");
+      await expect(runRescue("/aurotrone yes", {})).resolves.toContain(
         agentId ? `Agent ${agentId} model: openai/gpt-5.2` : "Default model: openai/gpt-5.2",
       );
 
-      const currentConfig = mockConfig.currentConfig() as OConfig;
+      const currentConfig = mockConfig.currentConfig() as AurotroneConfig;
       const model = agentId
         ? currentConfig.agents?.entries?.[agentId]?.model
         : currentConfig.agents?.defaults?.model;
@@ -461,7 +461,7 @@ describe("Aurotrone rescue message", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(8_640_000_000_000_000));
     try {
-      await expectReply("/o restart gateway", "expiry clock is invalid");
+      await expectReply("/aurotrone restart gateway", "expiry clock is invalid");
 
       await expect(fs.readdir(path.join(stateDir, "aurotrone", "rescue-pending"))).rejects.toThrow(
         /ENOENT/,
@@ -472,7 +472,7 @@ describe("Aurotrone rescue message", () => {
   });
 
   it("expires pending approvals through the SQLite row TTL", async () => {
-    await runRescue("/o restart gateway", {});
+    await runRescue("/aurotrone restart gateway", {});
     const store = openRescuePendingTestStore();
     const [entry] = store.entries();
     assert(entry, "expected pending rescue row");
@@ -482,12 +482,12 @@ describe("Aurotrone rescue message", () => {
     store.register(entry.key, entry.value, { ttlMs: 15 * 60_000 });
     vi.useRealTimers();
 
-    await expectReply("/o yes", noPending, true);
+    await expectReply("/aurotrone yes", noPending, true);
     expect(runDaemonRestart).not.toHaveBeenCalled();
   });
 
   it("consumes malformed pending rows without executing them", async () => {
-    await runRescue("/o restart gateway", {});
+    await runRescue("/aurotrone restart gateway", {});
     const store = openRescuePendingTestStore();
     const [entry] = store.entries();
     assert(entry, "expected pending rescue row");
@@ -497,8 +497,8 @@ describe("Aurotrone rescue message", () => {
       { ttlMs: 60_000 },
     );
 
-    await expectReply("/o yes", noPending, true);
-    await expectReply("/o yes", noPending, true);
+    await expectReply("/aurotrone yes", noPending, true);
+    await expectReply("/aurotrone yes", noPending, true);
     expect(runDaemonRestart).not.toHaveBeenCalled();
   });
 
@@ -522,15 +522,15 @@ describe("Aurotrone rescue message", () => {
 
       await expect(
         runRescue(
-          `/o create agent work${name ? ` name ${JSON.stringify(name)}` : ""}${role ? ` role ${role}` : ""}${purpose ? ` purpose ${JSON.stringify(purpose)}` : ""} workspace /tmp/work`,
+          `/aurotrone create agent work${name ? ` name ${JSON.stringify(name)}` : ""}${role ? ` role ${role}` : ""}${purpose ? ` purpose ${JSON.stringify(purpose)}` : ""} workspace /tmp/work`,
           {},
           commandContext(),
         ),
       ).resolves.toBe(
-        `Plan: create agent work with workspace /tmp/work${name ? `, name: ${JSON.stringify(name)}` : ""}${purpose ? `, purpose: ${JSON.stringify(purpose)}` : ""}${role ? ", role: Writer" : ""}. Reply /o yes to apply.`,
+        `Plan: create agent work with workspace /tmp/work${name ? `, name: ${JSON.stringify(name)}` : ""}${purpose ? `, purpose: ${JSON.stringify(purpose)}` : ""}${role ? ", role: Writer" : ""}. Reply /aurotrone yes to apply.`,
       );
       expect(createAgent).not.toHaveBeenCalled();
-      await expectReply("/o yes", "[aurotrone] done: agents.create");
+      await expectReply("/aurotrone yes", "[aurotrone] done: agents.create");
 
       expect(createAgent).toHaveBeenCalledTimes(1);
       expect(createAgent).toHaveBeenCalledWith({

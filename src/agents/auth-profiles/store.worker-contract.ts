@@ -1,6 +1,6 @@
 import type { SqliteAuthSchema } from "../../infra/sqlite-readonly-auth-schema.js";
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
-import type { OStateWorkerErrorPayload } from "../../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../../state/aurotrone-state-worker-error.js";
 import type {
   AuthProfileCredential,
   AuthProfileStore,
@@ -60,7 +60,7 @@ export function createAuthProfileUsageReceipt(store: AuthProfileStore): AuthProf
 
 export type AuthProfileUsageResult =
   | { ok: true; receipt: AuthProfileUsageReceipt }
-  | { ok: false; error: OStateWorkerErrorPayload };
+  | { ok: false; error: AurotroneStateWorkerErrorPayload };
 
 export type AuthStoreUpdateInput = {
   owner: AuthProfileStoreOwner;

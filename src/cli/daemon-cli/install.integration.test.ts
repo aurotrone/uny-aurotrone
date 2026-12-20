@@ -19,7 +19,7 @@ import { buildSystemdUnit, parseSystemdExecStart } from "../../daemon/systemd-un
 import { systemdManagerVersionProbe } from "../../daemon/systemd-user-bus.test-support.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../../state/config-machine-state.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { makeTempWorkspace } from "../../test-helpers/workspace.js";
 import { captureFullEnv, withEnvAsync } from "../../test-utils/env.js";
 import { expectText } from "../../test-utils/text-assertions.js";
@@ -167,14 +167,14 @@ describe("runDaemonInstall integration", () => {
     vi.restoreAllMocks();
     envSnapshot.restore();
     clearRuntimeConfigSnapshot();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(accountHome, { recursive: true, force: true });
   });
 
   beforeEach(async () => {
     originalArgv = process.argv;
     envSnapshot = captureFullEnv();
-    accountHome = await makeTempWorkspace("o-daemon-install-int-");
+    accountHome = await makeTempWorkspace("aurotrone-daemon-install-int-");
     tempHome = path.join(accountHome, ".aurotrone");
     await fs.mkdir(tempHome, { mode: 0o700 });
     configPath = path.join(tempHome, "aurotrone.json");
@@ -205,9 +205,9 @@ describe("runDaemonInstall integration", () => {
     const identity = ["gateway", "linux", resolveSystemdServiceName(process.env), configPath];
     const key = `daemon-runtime-pin:${createHash("sha256").update(JSON.stringify(identity)).digest("hex")}`;
     writeConfigMachineState(key, { version: 99 });
-    const command = { programArguments: [process.execPath, "/fixture/o.mjs", "gateway"] };
+    const command = { programArguments: [process.execPath, "/fixture/aurotrone.mjs", "gateway"] };
     serviceMock.readCommand.mockResolvedValue(command);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     serviceMock.isLoaded.mockResolvedValue(true);
     serviceMock.readRuntime.mockResolvedValueOnce({ status: "running", pid: 42 });
     const owners = await import("../../infra/gateway-state-owner.js");
@@ -372,9 +372,9 @@ describe("runDaemonInstall integration", () => {
     await fs.chmod(ancestor, 0o777);
     await writeConfig(config);
     busctl.mockResolvedValue(
-      nativeResult("", 1, "Call failed: Unit o-gateway.service not found."),
+      nativeResult("", 1, "Call failed: Unit aurotrone-gateway.service not found."),
     );
-    const env = { ...process.env, HOME: fixture, AUROTRONE_SYSTEMD_UNIT: "o-gateway" };
+    const env = { ...process.env, HOME: fixture, AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway" };
     serviceMock.readCommand.mockImplementation((_env, options) =>
       readUserSystemdServiceExecStart(env, options),
     );
@@ -414,7 +414,7 @@ describe("runDaemonInstall integration", () => {
   });
 
   it("names an unreadable Linux unit without changing config or replacing it", async () => {
-    const unit = path.join(accountHome, ".config/systemd/user/o-gateway.service");
+    const unit = path.join(accountHome, ".config/systemd/user/aurotrone-gateway.service");
     const readFile = fs.readFile.bind(fs);
     vi.spyOn(fs, "readFile").mockImplementation(async (...args) => {
       if (args[0] === unit) {
@@ -435,7 +435,7 @@ describe("runDaemonInstall integration", () => {
     const fixture = await fs.realpath(await fs.mkdtemp(path.join(tempHome, "planned-owner-")));
     const plannedState = path.join(fixture, ".aurotrone");
     const effectiveState = path.join(fixture, "effective");
-    const unit = path.join(fixture, ".config/systemd/user/o-gateway.service");
+    const unit = path.join(fixture, ".config/systemd/user/aurotrone-gateway.service");
     const dropIn = `${unit}.d/override.conf`;
     const plannedFile = path.join(plannedState, "gateway.systemd.env");
     const effectiveFile = path.join(effectiveState, "gateway.systemd.env");
@@ -581,7 +581,7 @@ describe("runDaemonInstall integration", () => {
           await runDaemonInstall({ json: true, force: true, runtimePath: node });
         },
       );
-      const output = execFileSync(path.join(accountHome, ".aurotrone/bin/o"), ["qr"], {
+      const output = execFileSync(path.join(accountHome, ".aurotrone/bin/aurotrone"), ["qr"], {
         env: { HOME: accountHome, PATH: "/usr/bin:/bin" },
         encoding: "utf8",
       });
@@ -626,7 +626,7 @@ describe("runDaemonInstall integration", () => {
       async (failure) => {
         const runtimePath = path.join(tempHome, "missing", "node");
         serviceMock.readCommand.mockResolvedValue({
-          programArguments: [runtimePath, "/opt/o/o.mjs", "gateway"],
+          programArguments: [runtimePath, "/opt/aurotrone/aurotrone.mjs", "gateway"],
         });
         const readRuntimePin = runtimePinState.readDaemonRuntimePinForInstall;
         const pinRead = vi.spyOn(runtimePinState, "readDaemonRuntimePinForInstall");

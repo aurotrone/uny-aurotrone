@@ -6,13 +6,13 @@ import {
 import { withinTest } from "../../test/helpers/promise.js";
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateReads from "./o-state-db-readonly.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "./o-state-db.js";
-import { captureOStateReadWorkerContext } from "./o-state-worker-context.js";
-import * as stateWorker from "./o-state-worker-store.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
+import * as stateWorker from "./aurotrone-state-worker-store.js";
 import { beginUserPreferenceMutation } from "./user-preferences-publication.js";
 import { preparePersonalSessionPins } from "./user-preferences-session-pins.js";
 import { readProfileSidebarOrder, setCanonicalUserPreferences } from "./user-preferences.js";
@@ -22,13 +22,13 @@ import { mergeCanonicalUserProfiles } from "./user-profile-writes.js";
 import { ensureProfileForEmail } from "./user-profiles.js";
 import { useUserStateFixture } from "./user-state.test-support.js";
 
-const stateOptions = useUserStateFixture("o-personal-pin-retention-");
+const stateOptions = useUserStateFixture("aurotrone-personal-pin-retention-");
 
 it("selects the union until the last profile removes its personal reference", () => {
   const options = stateOptions();
   const alice = ensureProfileForEmail("alice@example.test", options).id;
   const bob = ensureProfileForEmail("bob@example.test", options).id;
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const key = "agent:main:dashboard:keep";
   const pin = `session:${key}`;
   const read = () => selectPersonalPinnedSessionKeys(db);
@@ -74,7 +74,7 @@ it("shares one worker refresh after a preference change and retires a closed rea
     { [UI_RAIL_SHORTCUTS_PREFERENCE_KEY]: ["session:agent:main:first"] },
     options,
   );
-  const read = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   const first = await preparePersonalSessionPins(options);
   setUserPreferences(
     profile,
@@ -88,12 +88,12 @@ it("shares one worker refresh after a preference change and retires a closed rea
   for (const value of refreshed) {
     expect(value.sessionKeys).toEqual(["agent:main:second"]);
   }
-  await closeOStateDatabaseByPathAsync(options.path);
+  await closeAurotroneStateDatabaseByPathAsync(options.path);
   expect(() => first.isCurrent()).toThrow();
   const reopened = await preparePersonalSessionPins(options);
   expect(reopened.sessionKeys).toEqual(["agent:main:second"]);
   expect(read).toHaveBeenCalledTimes(3);
-  await closeOStateDatabaseByPathAsync(options.path);
+  await closeAurotroneStateDatabaseByPathAsync(options.path);
   const reopenedReadOnly = await preparePersonalSessionPins(options);
   expect(reopenedReadOnly.sessionKeys).toEqual(["agent:main:second"]);
   expect(read).toHaveBeenCalledTimes(4);
@@ -107,7 +107,7 @@ it("reads only one profile and key, stays SQL-free across other saves, and refre
   const save = (id: string, key: string, value: unknown) =>
     expect(setUserPreferences(id, { [key]: value }, options).ok).toBe(true);
   save(alice, pref, ["session:one", "session-rail:two"]);
-  const reader = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const reader = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   const read = () => readProfileSidebarOrder(alice, new Set([alice]), options);
   expect(await read()).toEqual(["one"]);
   expect(reader.mock.calls.map(([, op]) => op)).toEqual([
@@ -131,7 +131,7 @@ it("reads a sidebar order while another profile's preference write is pending", 
   const bob = ensureProfileForEmail("other-writer@example.test", options).id;
   const key = UI_RAIL_SHORTCUTS_PREFERENCE_KEY;
   setUserPreferences(alice, { [key]: ["session:one"] }, options);
-  const { admission } = captureOStateReadWorkerContext(options);
+  const { admission } = captureAurotroneStateReadWorkerContext(options);
   const finish = beginUserPreferenceMutation(admission, { profileId: bob, keys: [key] });
   const reading = readProfileSidebarOrder(alice, new Set([alice]), options);
   try {
@@ -157,7 +157,7 @@ it.each([
     const nativeStopped = createDeferredCore();
     pins.retainOperation({ settled: settled.promise, nativeStopped: nativeStopped.promise });
     const broker = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockResolvedValueOnce(undefined);
     const writer = setCanonicalUserPreferences(
       profile,
@@ -195,7 +195,7 @@ it("invalidates cleanup before a profile merge waits for its read custody", asyn
   const settled = createDeferredCore<SqliteWorkerOperationSettlement>();
   pins.retainOperation({ settled: settled.promise });
   const broker = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockResolvedValueOnce({ ok: true, value: undefined });
   const merging = mergeCanonicalUserProfiles(source, target, options);
   expect(pins.isCurrent()).toBe(false);

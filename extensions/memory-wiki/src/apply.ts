@@ -2,15 +2,15 @@ import path from "node:path";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "o/plugin-sdk/memory-host-markdown";
-import { readFiniteNumberParam } from "o/plugin-sdk/param-readers";
-import { root as fsRoot } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/memory-host-markdown";
+import { readFiniteNumberParam } from "aurotrone/plugin-sdk/param-readers";
+import { root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asNonArrayRecord,
   normalizeSingleOrTrimmedStringList,
   normalizeStringEntries,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { compileMemoryWikiVault, type CompileMemoryWikiResult } from "./compile.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import {

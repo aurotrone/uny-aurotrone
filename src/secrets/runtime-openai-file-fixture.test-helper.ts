@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect } from "vitest";
 import type { AuthProfileStore } from "../agents/auth-profiles.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginOrigin } from "../plugins/plugin-origin.types.js";
 import type { captureEnv } from "../test-utils/env.js";
 import { getActiveSecretsRuntimeSnapshot } from "./runtime.js";
@@ -23,8 +23,8 @@ export const OPENAI_FILE_KEY_REF = {
 export const EMPTY_LOADABLE_PLUGIN_ORIGINS: ReadonlyMap<string, PluginOrigin> = new Map();
 export type SecretsRuntimeEnvSnapshot = ReturnType<typeof captureEnv>;
 
-export function asConfig(value: unknown): OConfig {
-  return value as OConfig;
+export function asConfig(value: unknown): AurotroneConfig {
+  return value as AurotroneConfig;
 }
 
 export function loadAuthStoreWithProfiles(
@@ -75,7 +75,7 @@ export async function createOpenAIFileRuntimeFixture(home: string) {
   };
 }
 
-export function createOpenAIFileRuntimeConfig(secretFile: string): OConfig {
+export function createOpenAIFileRuntimeConfig(secretFile: string): AurotroneConfig {
   return asConfig({
     secrets: {
       providers: {

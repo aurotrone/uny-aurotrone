@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { writeSync } from "node:fs";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import type { MemoryPublicationOperations } from "./manager-publication-task.js";
 import { bindSqliteWorkerBackend } from "./manager-publication.worker.js";
 

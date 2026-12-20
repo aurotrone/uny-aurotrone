@@ -21,15 +21,15 @@ import {
 import { resolveSqliteTargetFromSessionStorePath } from "../../config/sessions/session-sqlite-target.js";
 import { listSessionSuggestions } from "../../config/sessions/session-suggestion-store.read.js";
 import { sessionStoreLane } from "../../config/sessions/session-transcript-worker-resources.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { observeSqliteWalPeriodicWork } from "../../infra/sqlite-wal-scheduler.test-support.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import * as agentWriteAdmission from "../../state/o-agent-write-admission.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import * as agentWriteAdmission from "../../state/aurotrone-agent-write-admission.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import type { OperatorScope } from "../operator-scopes.js";
@@ -71,7 +71,7 @@ function addMember(identityId: string, key = sessionKey, expectedSessionId = "se
 function roleConfig(
   others: "none" | "view" | "suggest" | "write",
   scopes: OperatorScope[] = ["operator.read", "operator.write"],
-): OConfig {
+): AurotroneConfig {
   return {
     gateway: {
       roles: {
@@ -321,7 +321,7 @@ it.each([
       ? "agent:ops:dashboard:incognito-suggestions-binding"
       : "agent:ops:aliased-suggestions";
     const physicalStorePath = incognito
-      ? resolveIncognitoOAgentSqlitePath({ agentId, env: state.env })
+      ? resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: state.env })
       : state.statePath("original", "session.sqlite");
     const scope = { agentId, sessionKey: key, storePath: physicalStorePath, env: state.env };
     const sessionId = "session-store-binding";
@@ -344,13 +344,13 @@ it.each([
     });
     if (!incognito) {
       const nativeTarget = resolveSqliteTargetFromSessionStorePath(physicalStorePath, scope);
-      await closeOAgentDatabaseByPathAsync(nativeTarget.path, nativeTarget.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(nativeTarget.path, nativeTarget.agentId);
       symlinkSync(state.statePath("original"), state.statePath("selected"), "junction");
       const aliasTarget = resolveSqliteTargetFromSessionStorePath(aliasStorePath, scope);
       if (!aliasTarget.agentId) {
         throw new Error("expected the seeded alias database owner");
       }
-      openOAgentDatabase({
+      openAurotroneAgentDatabase({
         agentId: aliasTarget.agentId,
         path: aliasTarget.path,
         env: state.env,
@@ -400,11 +400,11 @@ it.for(["add", "edit", "dismiss", "queue"] as const)(
         wait(awaitGateBeforeSettlement(gate, operation, "operation settled before queuing"));
       const metadataWrites = await import("../../config/sessions/session-metadata-write.async.js");
       const scope = { agentId: "main", sessionKey, env: state.env };
-      openOStateDatabase({ env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
       const scheduled = observeSqliteWalPeriodicWork();
       const database = (() => {
         try {
-          return openOAgentDatabase(scope);
+          return openAurotroneAgentDatabase(scope);
         } finally {
           scheduled.restore();
         }
@@ -435,16 +435,16 @@ it.for(["add", "edit", "dismiss", "queue"] as const)(
       };
       const queueReviewBeforeNextWrite = async () => {
         const entered = createDeferred();
-        blocker = agentWriteAdmission.runOAgentWorkerWrite(options, async () => {
+        blocker = agentWriteAdmission.runAurotroneAgentWorkerWrite(options, async () => {
           entered.resolve();
           await release.promise;
         });
         await wait(entered.promise);
         const reviewQueued = createDeferred();
         const reviewScope = new AsyncLocalStorage<boolean>();
-        const enqueueWrite = agentWriteAdmission.runOAgentWorkerWrite;
+        const enqueueWrite = agentWriteAdmission.runAurotroneAgentWorkerWrite;
         const observeReview = vi
-          .spyOn(agentWriteAdmission, "runOAgentWorkerWrite")
+          .spyOn(agentWriteAdmission, "runAurotroneAgentWorkerWrite")
           .mockImplementation((...args) => {
             const pending = enqueueWrite(...args);
             if (reviewScope.getStore()) {
@@ -552,7 +552,7 @@ it.for(["add", "edit", "dismiss", "queue"] as const)(
 
 it("uses stored invited levels for suggestions and typing independent of public visibility", () =>
   withState(async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         roles: {
           default: "guest",

@@ -38,7 +38,7 @@ enum GatewayDiscoveryPreferences {
         remoteTransport: AppState.RemoteTransport,
         remoteURL: String,
         remoteTarget: String,
-        root: [String: Any] = OConfigFile.loadDict()) -> String?
+        root: [String: Any] = AurotroneConfigFile.loadDict()) -> String?
     {
         guard connectionMode == .remote else { return nil }
         let sshRemotePort: Int = if remoteTransport == .ssh {
@@ -80,7 +80,7 @@ enum GatewayDiscoveryPreferences {
         remoteTransport: AppState.RemoteTransport,
         remoteURL: String,
         remoteTarget: String,
-        root: [String: Any] = OConfigFile.loadDict()) -> String?
+        root: [String: Any] = AurotroneConfigFile.loadDict()) -> String?
     {
         if connectionMode == .remote {
             return self.routeBinding(

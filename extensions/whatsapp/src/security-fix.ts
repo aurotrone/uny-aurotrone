@@ -1,12 +1,12 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import type { ChannelDoctorConfigMutation } from "o/plugin-sdk/channel-contract";
-import { readChannelAllowFromStore } from "o/plugin-sdk/channel-pairing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { collectChannelAccountScopes } from "o/plugin-sdk/runtime-doctor-migrations";
-import { normalizeUniqueStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import type { ChannelDoctorConfigMutation } from "aurotrone/plugin-sdk/channel-contract";
+import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/channel-pairing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { collectChannelAccountScopes } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { normalizeUniqueStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export async function applyWhatsAppSecurityConfigFixes(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<ChannelDoctorConfigMutation> {
   const fromStore = await readChannelAllowFromStore(

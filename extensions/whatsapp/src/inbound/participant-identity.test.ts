@@ -2,8 +2,8 @@ import {
   consumeChannelAdmissionEvidence,
   readChannelContextAdmissionEvidence,
   withRegisteredChannelIngress,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { prepareWhatsAppInboundContext } from "../auto-reply/monitor/inbound-dispatch.js";
 import { whatsappPlugin } from "../channel.js";
@@ -12,7 +12,7 @@ import { normalizeTestWhatsAppMessage } from "./message-normalization.test-helpe
 import { createTestWebInboundMessage } from "./test-message.test-helper.js";
 
 const sender = "+15550000001";
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     whatsapp: {
       dmPolicy: "allowlist",
@@ -25,7 +25,7 @@ const cfg: OConfig = {
 
 describe("WhatsApp participant admission", () => {
   it("preserves an unmapped group LID through host context finalization", async () => {
-    const openGroupConfig: OConfig = { channels: { whatsapp: { groupPolicy: "open" } } };
+    const openGroupConfig: AurotroneConfig = { channels: { whatsapp: { groupPolicy: "open" } } };
     const conversationId = "120363000000000000@g.us";
     const senderJid = "88000000001@lid";
     await withRegisteredChannelIngress(

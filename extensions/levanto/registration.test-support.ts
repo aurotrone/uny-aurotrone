@@ -1,12 +1,12 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { vi } from "vitest";
 import plugin from "./index.js";
 
 export function registerLevantoTestProvider(
-  getImageMetadata: OPluginApi["runtime"]["media"]["getImageMetadata"],
+  getImageMetadata: AurotronePluginApi["runtime"]["media"]["getImageMetadata"],
 ) {
-  const registerDecisionProvider = vi.fn<OPluginApi["registerDecisionProvider"]>();
+  const registerDecisionProvider = vi.fn<AurotronePluginApi["registerDecisionProvider"]>();
   const api = createTestPluginApi({ id: "levanto", registerDecisionProvider });
   api.runtime.media = {
     getImageMetadata,

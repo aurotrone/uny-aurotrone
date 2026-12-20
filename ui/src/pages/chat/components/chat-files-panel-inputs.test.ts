@@ -4,7 +4,7 @@ import { i18n } from "../../../i18n/index.ts";
 import "./chat-files-panel.tsx";
 
 function mountPanel() {
-  const panel = document.createElement("o-chat-files-panel");
+  const panel = document.createElement("aurotrone-chat-files-panel");
   panel.activeId = "notes";
   panel.previews = [
     { id: "notes", label: "notes.md", content: { kind: "markdown", content: "Notes" } },

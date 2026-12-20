@@ -18,7 +18,7 @@ const mentionMessage = (...profileIds: string[]) => ({
   role: "user",
   content: text,
   timestamp: 1,
-  __o: {
+  __aurotrone: {
     id: "mention-message",
     humanMentions: profileIds.map((profileId, index) => ({
       profileId,
@@ -92,7 +92,7 @@ const guestWelcome = {
       role: "assistant",
       content: welcomeText,
       timestamp: 1,
-      __o: {
+      __aurotrone: {
         id: "welcome-message",
         humanMentions: [
           { profileId: "profile-josh", start: 0, end: 5 },
@@ -359,7 +359,7 @@ suite.define(() => {
               role: "assistant",
               content: welcome,
               timestamp: 1,
-              __o: {
+              __aurotrone: {
                 id: "guest-welcome",
                 humanMentions: [{ profileId: "profile-avery", start: 27, end: 38 }],
               },
@@ -368,7 +368,7 @@ suite.define(() => {
               role: "assistant",
               content: "@Avery Chen can also help with your review.",
               timestamp: 2,
-              __o: {
+              __aurotrone: {
                 id: kind,
                 humanMentions: [{ profileId: "profile-" + kind, start: 0, end: 11 }],
               },
@@ -533,7 +533,7 @@ suite.define(() => {
       expect(await avatar.locator("img").isVisible()).toBe(false);
       await reference.focus();
       await expect.poll(() => card.textContent()).toContain("Couldn’t load people");
-      expect(await card.locator("a, o-viewer-avatar").count()).toBe(0);
+      expect(await card.locator("a, aurotrone-viewer-avatar").count()).toBe(0);
       await composer.click();
       await card.waitFor({ state: "detached" });
     }));

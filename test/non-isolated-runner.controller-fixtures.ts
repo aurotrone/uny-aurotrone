@@ -13,7 +13,7 @@ const owner = mailbox.getSessionControllerMailbox(key);
 Reflect.set(globalThis, Symbol.for("fixture.controllerMailbox"), { mailbox, key });
 it("allocates a real mailbox without loading the Stop owner", () => {
   expect(mailbox.getExistingSessionControllerMailbox(key)).toBe(owner);
-  expect(Reflect.get(globalThis, Symbol.for("o.sessionControllerTestApi"))?.drainSessionControllerOwnersForTest).toBeUndefined();
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.sessionControllerTestApi"))?.drainSessionControllerOwnersForTest).toBeUndefined();
 });
 `,
     "05-d-mailbox-retirement.test.ts": `
@@ -79,15 +79,15 @@ vi.mock(${source("sessions/session-controller.stop.ts")}, () => ({ fixture: "moc
 const stop = await import(${source("sessions/session-controller.stop.ts")});
 it("does not evaluate storage behind a mock-only Stop import", () => {
   expect(stop.fixture).toBe("mock-only");
-  expect(Object.hasOwn(globalThis, Symbol.for("o.sessionControllerTestApi"))).toBe(false);
-  expect(Reflect.get(globalThis, Symbol.for("o.sessionControllers"))?.controllers.size ?? 0).toBe(0);
+  expect(Object.hasOwn(globalThis, Symbol.for("aurotrone.sessionControllerTestApi"))).toBe(false);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.sessionControllers"))?.controllers.size ?? 0).toBe(0);
 });
 `,
     "05-h-controller-mock-retired.test.ts": `
 import { expect, it } from "vitest";
 it("keeps mock-only cleanup from allocating a controller or Stop publication", () => {
-  expect(Object.hasOwn(globalThis, Symbol.for("o.sessionControllerTestApi"))).toBe(false);
-  expect(Reflect.get(globalThis, Symbol.for("o.sessionControllers"))?.controllers.size ?? 0).toBe(0);
+  expect(Object.hasOwn(globalThis, Symbol.for("aurotrone.sessionControllerTestApi"))).toBe(false);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.sessionControllers"))?.controllers.size ?? 0).toBe(0);
 });
 `,
     "96-a-controller-write-failure.test.ts": `
@@ -97,8 +97,8 @@ import { expect, it } from "vitest";
 const mailbox = await import(${source("sessions/session-controller.mailbox.ts")});
 const rpc = await import(${source("sessions/session-controller.rpc-sources.ts")});
 const state = await import(${source("sessions/session-controller.state.ts")});
-const databaseOwner = await import(${source("state/o-state-db.ts")});
-const database = databaseOwner.openOStateDatabase({ env: { AUROTRONE_STATE_DIR: path.join(import.meta.dirname, "controller-retained-state") } });
+const databaseOwner = await import(${source("state/aurotrone-state-db.ts")});
+const database = databaseOwner.openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: path.join(import.meta.dirname, "controller-retained-state") } });
 const location = path.join(import.meta.dirname, "controller-readonly.sqlite");
 const setup = new DatabaseSync(location);
 setup.exec("CREATE TABLE completed (value TEXT NOT NULL)");
@@ -134,10 +134,10 @@ it("retains the original controller module and SQLite custody after a real write
     // Failed sources retire normally; unrelated original storage must survive the failed file drain.
     expect(state.findSessionControllerEntry(prior.retainedKey)).toBe(prior.retainedMailbox.owner);
     expect(prior.database.db.isOpen).toBe(true);
-    expect(Reflect.get(globalThis, Symbol.for("o.sqliteTestRetainedCustody"))?.sqlite).toBe(true);
+    expect(Reflect.get(globalThis, Symbol.for("aurotrone.sqliteTestRetainedCustody"))?.sqlite).toBe(true);
   } finally {
     prior.writer.close();
-    await prior.databaseOwner.closeOStateDatabaseAsync();
+    await prior.databaseOwner.closeAurotroneStateDatabaseAsync();
     Reflect.deleteProperty(globalThis, key);
   }
 });

@@ -105,7 +105,7 @@ function settledAttempt(failed = true): EmbeddedRunAttemptWithReceiptEvidence {
     currentAttemptReplayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
     replayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
     settledTurnFinalizationContext: {
-      source: "o-transcript",
+      source: "aurotrone-transcript",
       messages: batch.messagesSnapshot,
     },
     lastToolError: failed
@@ -164,7 +164,7 @@ describe("prepareTerminalWithSettledTurnFinalization", () => {
       ];
       const attempt = makeAttempt({
         messagesSnapshot: messages,
-        settledTurnFinalizationContext: { source: "o-transcript", messages },
+        settledTurnFinalizationContext: { source: "aurotrone-transcript", messages },
         assistantTexts: finalText ? [finalText] : [],
         lastAssistant: assistant,
         currentAttemptAssistant: assistant,
@@ -1098,7 +1098,7 @@ it.each([
       currentAttemptAssistant: assistant,
       currentAttemptCompletedAssistant: assistant,
       settledTurnFinalizationContext: {
-        source: "o-transcript",
+        source: "aurotrone-transcript",
         messages: Object.freeze([...messages]),
       },
     });

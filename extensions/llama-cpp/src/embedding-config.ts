@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { LEGACY_LLAMA_CPP_EMBEDDING_MODEL, resolveLlamaCppPresetPath } from "./defaults.js";
 
-type MemorySearch = NonNullable<NonNullable<OConfig["memory"]>["search"]>;
+type MemorySearch = NonNullable<NonNullable<AurotroneConfig["memory"]>["search"]>;
 
 export function usesLocalEmbeddings(search?: MemorySearch, defaults?: MemorySearch): boolean {
   const provider = normalizeOptionalLowercaseString(search?.provider ?? defaults?.provider);
@@ -13,17 +13,17 @@ export function usesLocalEmbeddings(search?: MemorySearch, defaults?: MemorySear
   );
 }
 
-export function preserveLlamaCppEmbeddingModel(cfg: OConfig): OConfig {
+export function preserveLlamaCppEmbeddingModel(cfg: AurotroneConfig): AurotroneConfig {
   return resolveLlamaCppPresetPath(cfg.models?.providers?.["llama-cpp"]?.localService)
     ? pinImplicitLlamaCppEmbeddingModel(cfg, LEGACY_LLAMA_CPP_EMBEDDING_MODEL.source)
     : cfg;
 }
 
 export function pinImplicitLlamaCppEmbeddingModel(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   modelPath: string,
   initializeDefault = false,
-): OConfig {
+): AurotroneConfig {
   const defaults = cfg.memory?.search;
   let next = cfg;
   if ((initializeDefault || usesLocalEmbeddings(defaults)) && !defaults?.local?.modelPath?.trim()) {

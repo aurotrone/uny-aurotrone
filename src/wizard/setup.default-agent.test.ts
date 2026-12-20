@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { OnboardOptions } from "../commands/onboard-types.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { WizardPrompter } from "./prompts.js";
 import { agentConfig, createEmptyWizardPrompter } from "./setup.credentials.test-support.js";
 
@@ -34,7 +34,7 @@ vi.mock("./setup.shared.js", async (importOriginal) => {
     readSetupConfigAuthority: mocks.readAuthority,
     readSetupConfigFileSnapshot: mocks.readSnapshot,
     readValidSetupConfigFile: vi.fn(),
-    requireRiskAcknowledgement: async ({ config }: { config: OConfig }) => config,
+    requireRiskAcknowledgement: async ({ config }: { config: AurotroneConfig }) => config,
     resolveQuickstartGatewayDefaults: () => ({
       hasExisting: false,
       port: 18789,
@@ -70,7 +70,7 @@ vi.mock("./setup.secret-input.js", () => ({
 
 // mock-isolation: isolate wizard routing from gateway configuration prompts.
 vi.mock("./setup.gateway-config.js", () => ({
-  configureGatewayForSetup: async ({ nextConfig }: { nextConfig: OConfig }) => ({
+  configureGatewayForSetup: async ({ nextConfig }: { nextConfig: AurotroneConfig }) => ({
     nextConfig,
     settings: { port: 18789, bind: "loopback", authMode: "token", gatewayToken: "test-token" },
   }),
@@ -95,7 +95,7 @@ vi.mock("./setup.finalize.js", () => ({ finalizeSetupWizard: mocks.finalizeSetup
 
 vi.mock("../commands/onboard-helpers.js", () => ({
   DEFAULT_WORKSPACE: "/tmp/default-workspace",
-  applyWizardMetadata: (config: OConfig) => config,
+  applyWizardMetadata: (config: AurotroneConfig) => config,
   ensureWorkspaceAndSessions: mocks.ensureWorkspaceAndSessions,
   printWizardHeader: vi.fn(),
   probeGatewayReachable: vi.fn(async () => ({ ok: false })),
@@ -118,9 +118,9 @@ import { runSetupWizard } from "./setup.js";
 
 const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 const prompter = createEmptyWizardPrompter();
-const unchangedConfig = async (config: OConfig) => config;
-const unchangedParams = async ({ config }: { config: OConfig }) => config;
-const snapshot = (config: OConfig) => ({
+const unchangedConfig = async (config: AurotroneConfig) => config;
+const unchangedParams = async ({ config }: { config: AurotroneConfig }) => config;
+const snapshot = (config: AurotroneConfig) => ({
   exists: true,
   valid: true,
   config,
@@ -159,7 +159,7 @@ describe("runSetupWizard default-agent ownership", () => {
     }));
     mocks.modelAuth
       .mockReset()
-      .mockImplementation(async ({ config }: { config: OConfig }) => ({
+      .mockImplementation(async ({ config }: { config: AurotroneConfig }) => ({
         config,
         authProfiles: [],
         persistAuthProfiles: async () => {},
@@ -167,16 +167,16 @@ describe("runSetupWizard default-agent ownership", () => {
     const config = {
       ...agentConfig(),
       wizard: { securityAcknowledgedAt: "2026-07-01T00:00:00.000Z" },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     mocks.readSnapshot.mockResolvedValue(snapshot(config));
-    mocks.writeConfig.mockImplementation(async (nextConfig: OConfig) => ({
+    mocks.writeConfig.mockImplementation(async (nextConfig: AurotroneConfig) => ({
       path: "/tmp/aurotrone.json",
       nextConfig,
     }));
     mocks.setupSkills.mockImplementation(unchangedConfig);
     mocks.setupOfficialPlugins.mockImplementation(unchangedParams);
     mocks.setupRecommendations.mockImplementation(
-      async ({ config: nextConfig }: { config: OConfig }) => ({
+      async ({ config: nextConfig }: { config: AurotroneConfig }) => ({
         config: nextConfig,
         commitResult: async () => undefined,
       }),
@@ -186,8 +186,8 @@ describe("runSetupWizard default-agent ownership", () => {
   });
 
   it("revokes provider requests when config changes during an earlier setup prompt", async () => {
-    await withOTestState({ label: "setup-parent-authority" }, async (state) => {
-      const configForEndpoint = (endpoint: string): OConfig => ({
+    await withAurotroneTestState({ label: "setup-parent-authority" }, async (state) => {
+      const configForEndpoint = (endpoint: string): AurotroneConfig => ({
         agents: { entries: { main: {} } },
         models: {
           providers: {
@@ -228,12 +228,12 @@ describe("runSetupWizard default-agent ownership", () => {
     const config = {
       gateway: { mode: "local", port: 18789 },
       agents: { entries: { main: {} } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const current = { ...config, gateway: { ...config.gateway, port: 24444 } };
     mocks.readSnapshot.mockResolvedValueOnce(snapshot(config)).mockResolvedValue(snapshot(current));
     vi.mocked(prompter.select).mockResolvedValue(false);
-    let persisted: OConfig | undefined;
-    mocks.writeConfig.mockImplementation(async (nextConfig: OConfig) => {
+    let persisted: AurotroneConfig | undefined;
+    mocks.writeConfig.mockImplementation(async (nextConfig: AurotroneConfig) => {
       persisted = nextConfig;
       return { path: "/tmp/aurotrone.json", nextConfig };
     });
@@ -248,8 +248,8 @@ describe("runSetupWizard default-agent ownership", () => {
     "checks first-agent authority by authored revision (changed=%s)",
     async (changed) => {
       const onboarding = await import("../commands/onboard-agent.js");
-      const config: OConfig = { agents: { entries: { main: {} } } };
-      const runtimeConfig: OConfig = {
+      const config: AurotroneConfig = { agents: { entries: { main: {} } } };
+      const runtimeConfig: AurotroneConfig = {
         ...config,
         plugins: { entries: { litellm: { enabled: true } } },
       };
@@ -299,7 +299,7 @@ describe("runSetupWizard default-agent ownership", () => {
       return commit.promise;
     });
     mocks.setupRecommendations.mockImplementation(
-      async ({ config }: { config: OConfig }) => ({ config, commitResult }),
+      async ({ config }: { config: AurotroneConfig }) => ({ config, commitResult }),
     );
     const outcome = runWizard({ workspace: "/tmp/global-workspace" }).then(
       () => undefined,

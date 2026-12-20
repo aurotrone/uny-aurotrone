@@ -1,13 +1,13 @@
 import { assert, expect, it } from "vitest";
 import { loseFirstCronMutationReply } from "../../test/helpers/cron/runtime-mutation.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   writeConfigMachineState,
   writeConfigMachineStateInDatabase,
 } from "../state/config-machine-state-write.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { expectNoMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createDefaultProactiveJob,
   provisionDefaultProactiveJob,
@@ -21,7 +21,7 @@ import {
 import { getCronJobsStoreRevision, loadCronJobsStore, saveCronJobsStore } from "./store.js";
 import { resolveCronStoreKeyInDatabase } from "./store/paths.js";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -34,7 +34,7 @@ const provision = (agent = "main", cfg = config, cadenceMs = 60_000) =>
 const readJobs = async (storePath: string) => (await loadCronJobsStore(storePath)).jobs;
 
 it("invalidates retained summaries when provisioning commits but its reply is lost", async () => {
-  await withOTestState({ label: "proactive-provision-lost-reply" }, async (state) => {
+  await withAurotroneTestState({ label: "proactive-provision-lost-reply" }, async (state) => {
     const storePath = state.statePath("selected", "jobs.json");
     writeConfigMachineState("cron.store", storePath);
     await saveCronJobsStore(storePath, { version: 1, jobs: [] });
@@ -53,7 +53,7 @@ it("invalidates retained summaries when provisioning commits but its reply is lo
 });
 
 it("provisions only the ambient owner once in the selected partition without host SQL", async () => {
-  await withOTestState({ label: "proactive-provision" }, async (state) => {
+  await withAurotroneTestState({ label: "proactive-provision" }, async (state) => {
     const storePath = state.statePath("selected", "jobs.json");
     writeConfigMachineState("cron.store", storePath);
     await expectNoMainThreadSql(async () => {
@@ -105,9 +105,9 @@ it.each([
 ])(
   "refuses provisioning for a $phase cutover without recreating jobs",
   async ({ phase, expected }) => {
-    await withOTestState({ label: "proactive-cutover-refusal" }, async (state) => {
+    await withAurotroneTestState({ label: "proactive-cutover-refusal" }, async (state) => {
       const storePath = state.statePath("cron", "jobs.json");
-      runOStateWriteTransaction(({ db }) => {
+      runAurotroneStateWriteTransaction(({ db }) => {
         const storeKey = resolveCronStoreKeyInDatabase(db, storePath);
         writeConfigMachineStateInDatabase(db, `automation-default:${storeKey}:main`, {
           jobId: "recorded-job",
@@ -122,13 +122,13 @@ it.each([
 );
 
 it("reports complete receipt jobs primary-first while excluding incomplete cutovers", async () => {
-  await withOTestState({ label: "proactive-receipt-jobs" }, async (state) => {
+  await withAurotroneTestState({ label: "proactive-receipt-jobs" }, async (state) => {
     const storePath = state.statePath("cron", "jobs.json");
     const primary = createDefaultProactiveJob(config, "main", 1);
     const converted = { ...createDefaultProactiveJob(config, "main", 2), name: "Converted task" };
     const pending = createDefaultProactiveJob(config, "helper", 3);
     await saveCronJobsStore(storePath, { version: 1, jobs: [converted, pending, primary] });
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const storeKey = resolveCronStoreKeyInDatabase(db, storePath);
       recordDefaultProactiveJobInDatabase(db, storeKey, "main", primary.id, 1);
       recordConvertedProactiveJobInDatabase(db, storeKey, "main", converted.id);

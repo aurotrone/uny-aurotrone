@@ -240,7 +240,7 @@ Groups (shared behavior: [Groups](/channels/groups)):
   },
   messages: {
     groupChat: {
-      mentionPatterns: ["\\bo\\b"],
+      mentionPatterns: ["\\baurotrone\\b"],
     },
   },
 }
@@ -370,7 +370,7 @@ Keys live under `channels.signal`; most also work per account under `channels.si
 | `sendReadReceipts`                                            | boolean                                          |                  | Forward read receipts for allowed DMs                                                               |
 | `dmPolicy`                                                    | `pairing \| allowlist \| open \| disabled`       | `pairing`        | DM access                                                                                           |
 | `allowFrom`                                                   | E.164 or `uuid:<id>`                             |                  | DM allowlist; `open` requires `"*"`                                                                 |
-| `aliases`                                                     | map                                              |                  | O-side target aliases                                                                        |
+| `aliases`                                                     | map                                              |                  | Aurotrone-side target aliases                                                                        |
 | `groupPolicy`                                                 | `open \| allowlist \| disabled`                  | `allowlist`      | Group access                                                                                        |
 | `groupAllowFrom`                                              | group IDs, E.164, `uuid:<id>`                    |                  | Group allowlist                                                                                     |
 | `groups`                                                      | map by group ID or `"*"`                         |                  | `requireMention`, `tools`, `toolsBySender`, `ingest`, `includeOtherMembersHistoryImages` (exact ID) |

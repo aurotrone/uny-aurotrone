@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resolveGatewayTokenForDriftCheck } from "./gateway-token-drift.js";
 
 describe("resolveGatewayTokenForDriftCheck", () => {
@@ -12,7 +12,7 @@ describe("resolveGatewayTokenForDriftCheck", () => {
             token: "config-token",
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       env: {
         AUROTRONE_GATEWAY_TOKEN: "env-token",
       } as NodeJS.ProcessEnv,
@@ -35,7 +35,7 @@ describe("resolveGatewayTokenForDriftCheck", () => {
             token: { source: "env", provider: "default", id: "MISSING_LOCAL_TOKEN" },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       env: {} as NodeJS.ProcessEnv,
     });
     expect(token).toBeUndefined();
@@ -49,7 +49,7 @@ describe("resolveGatewayTokenForDriftCheck", () => {
             password: "config-password",
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       env: {
         AUROTRONE_GATEWAY_PASSWORD: "env-password",
       } as NodeJS.ProcessEnv,
@@ -72,7 +72,7 @@ describe("resolveGatewayTokenForDriftCheck", () => {
               token: { source: "env", provider: "default", id: "MISSING_LOCAL_TOKEN" },
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
         env: {
           AUROTRONE_GATEWAY_PASSWORD: "env-password",
         } as NodeJS.ProcessEnv,

@@ -2,10 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createCliRunnerPrepareFixture } from "./cli-runner.test-helpers.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
 
@@ -17,11 +17,11 @@ it("drains owned agent resources before removing preparation directories and pre
   const sessions = [first, fixture.createSession()];
   const ownedState = sessions.map(({ dir }) => ({
     dir,
-    database: openOStateDatabase({ env: { AUROTRONE_STATE_DIR: dir } }),
+    database: openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: dir } }),
   }));
   const gate = createEnteredGate();
   let resourceClosed = false;
-  const unregister = registerOAgentDatabaseAsyncResource({
+  const unregister = registerAurotroneAgentDatabaseAsyncResource({
     agentId: "main",
     path: first.sessionTarget.storePath,
     revoke() {},
@@ -31,9 +31,9 @@ it("drains owned agent resources before removing preparation directories and pre
     },
   });
   const unrelatedDir = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "o-cli-unrelated-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-unrelated-")),
   );
-  const unrelated = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: unrelatedDir } });
+  const unrelated = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: unrelatedDir } });
   const removed: string[] = [];
   const remove = fs.rmSync;
   const removal = vi.spyOn(fs, "rmSync").mockImplementation((target, options) => {
@@ -66,14 +66,14 @@ it("drains owned agent resources before removing preparation directories and pre
     await Promise.allSettled([cleanup]);
     removal.mockRestore();
     for (const { sessionTarget } of sessions) {
-      await closeOAgentDatabaseByPathAsync(sessionTarget.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(sessionTarget.storePath);
     }
     unregister();
     for (const { database } of ownedState) {
-      await closeOStateDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
     }
     await fixture.cleanup();
-    await closeOStateDatabaseByPathAsync(unrelated.path);
+    await closeAurotroneStateDatabaseByPathAsync(unrelated.path);
     fs.rmSync(unrelatedDir, { recursive: true, force: true });
   }
 });

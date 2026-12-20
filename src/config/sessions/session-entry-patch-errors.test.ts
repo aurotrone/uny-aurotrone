@@ -4,7 +4,7 @@ import { renderAssistantRequestFailureCopy } from "../../agents/failover/assista
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnostics.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { patchSessionEntryCore as patchInternalSessionEntry } from "./session-accessor.sqlite-entry.js";
 import { createSessionCompoundWorkerFixture as fixture } from "./session-compound-worker.test-support.js";
 
@@ -13,7 +13,7 @@ const { getSessionEntryPatchDelivery, observeCommitAdmission } =
 const delivery = getSessionEntryPatchDelivery();
 
 it("retains the storage failure when unknown patch publication also fails", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const storageFailure = Object.assign(new Error("database or disk is full"), {
       code: "SQLITE_FULL",

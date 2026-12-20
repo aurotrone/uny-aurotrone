@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   buildCapabilityProviderIndex,
   normalizeCapabilityProviderId as normalizeSpeechProviderId,
@@ -7,8 +7,8 @@ import type { SpeechProviderPlugin } from "../plugins/types.js";
 import type { SpeechProviderId } from "./tts-runtime-types.js";
 
 export type SpeechProviderRegistryResolver = {
-  getProvider: (providerId: string, cfg?: OConfig) => SpeechProviderPlugin | undefined;
-  listProviders: (cfg?: OConfig) => SpeechProviderPlugin[];
+  getProvider: (providerId: string, cfg?: AurotroneConfig) => SpeechProviderPlugin | undefined;
+  listProviders: (cfg?: AurotroneConfig) => SpeechProviderPlugin[];
 };
 
 export { normalizeSpeechProviderId };
@@ -28,7 +28,7 @@ export function compareSpeechProviderOrder(
 export function createSpeechProviderRegistry(resolver: SpeechProviderRegistryResolver) {
   const getProvider = (
     providerId: string | undefined,
-    cfg?: OConfig,
+    cfg?: AurotroneConfig,
   ): SpeechProviderPlugin | undefined => {
     const normalized = normalizeSpeechProviderId(providerId);
     if (!normalized) {
@@ -43,13 +43,13 @@ export function createSpeechProviderRegistry(resolver: SpeechProviderRegistryRes
   return {
     canonicalizeSpeechProviderId: (
       providerId: string | undefined,
-      cfg?: OConfig,
+      cfg?: AurotroneConfig,
     ): SpeechProviderId | undefined => {
       const normalized = normalizeSpeechProviderId(providerId);
       return normalized ? (getProvider(normalized, cfg)?.id ?? normalized) : undefined;
     },
     getSpeechProvider: getProvider,
-    listSpeechProviders: (cfg?: OConfig): SpeechProviderPlugin[] => [
+    listSpeechProviders: (cfg?: AurotroneConfig): SpeechProviderPlugin[] => [
       ...buildCapabilityProviderIndex(resolver.listProviders(cfg), "canonical").values(),
     ],
   };

@@ -1,16 +1,16 @@
 import { existsSync } from "node:fs";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import type { PluginDoctorStateMigrationContext } from "../plugins/doctor-contract-module.js";
 import { loadBundledPluginPublicArtifactModuleFromCandidatesSync } from "../plugins/public-surface-loader.js";
-import { stateEngineInput } from "../state/o-state-db-engine-input.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type { DoctorStartupMigration } from "./doctor-startup-migrations.js";
 
 type Result = { changes: string[]; warnings: string[] };
 type RetiredMemoryContract = {
   planRetiredMemoryState(input: {
-    config: OConfig;
+    config: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     context: PluginDoctorStateMigrationContext;
   }): Promise<{
@@ -23,10 +23,10 @@ type RetiredMemoryContract = {
 };
 
 export async function planRetiredMemoryStartup(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<DoctorStartupMigration | undefined> {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const contract = loadBundledPluginPublicArtifactModuleFromCandidatesSync<RetiredMemoryContract>({
     dirName: "memory-core",
     artifactCandidates: ["doctor-contract-api.js"],

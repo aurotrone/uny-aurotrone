@@ -1,4 +1,4 @@
-import type { OPluginNodeHostCommandIo } from "o/plugin-sdk/node-host";
+import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexNodeExecServerCommand } from "./node-exec-server.js";
 
@@ -14,7 +14,7 @@ function invocation() {
   const owner = new AbortController();
   const lease = { workspaceDir: "/synthetic/workspace", release: vi.fn() };
   const acquire = vi.fn(async () => lease);
-  const io: OPluginNodeHostCommandIo = {
+  const io: AurotronePluginNodeHostCommandIo = {
     signal: frames.signal,
     emitChunk: async () => {},
     onInput: () => {},
@@ -79,7 +79,7 @@ describe("Codex workspace handoff", () => {
     const finished = Promise.withResolvers<string>();
     const stopped = vi.fn();
     mock.run.mockImplementation(
-      async (params: { io: OPluginNodeHostCommandIo; workspace: typeof fixture.lease }) => {
+      async (params: { io: AurotronePluginNodeHostCommandIo; workspace: typeof fixture.lease }) => {
         params.io.signal.addEventListener("abort", stopped);
         entered.resolve();
         try {

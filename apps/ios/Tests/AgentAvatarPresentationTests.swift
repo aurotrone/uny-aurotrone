@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import Testing
 import UIKit
 @testable import Aurotrone
@@ -155,14 +155,14 @@ struct AgentAvatarPresentationTests {
         previousLaunch.connectedGatewayID = gatewayID
         let store = try #require(await previousLaunch.prepareChatOfflineStore())
         await store.storeAgentIdentities([
-            OChatCachedAgentIdentity(
+            AurotroneChatCachedAgentIdentity(
                 agentID: "main",
                 rosterName: "main",
                 identityName: "Auro",
                 emoji: nil,
                 isDefault: true,
                 avatar: portrait),
-            OChatCachedAgentIdentity(
+            AurotroneChatCachedAgentIdentity(
                 agentID: "ops",
                 rosterName: "Operations",
                 identityName: nil,
@@ -199,7 +199,7 @@ struct AgentAvatarPresentationTests {
             context.fill(CGRect(x: 0, y: 0, width: 48, height: 48))
         }
         await store.storeAgentIdentities((0..<30).map { index in
-            OChatCachedAgentIdentity(
+            AurotroneChatCachedAgentIdentity(
                 agentID: "agent-\(index)",
                 rosterName: "Agent \(index)",
                 identityName: "Agent \(index)",

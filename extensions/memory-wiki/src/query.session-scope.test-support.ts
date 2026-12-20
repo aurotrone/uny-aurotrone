@@ -1,5 +1,5 @@
 import { expect, it, type Mock } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import type { MemoryWikiPluginConfig, ResolvedMemoryWikiConfig } from "./config.js";
 import type { searchMemoryWiki } from "./query.js";
 
@@ -8,7 +8,7 @@ type SessionScopeTestParams = {
     initialize: true;
     config: MemoryWikiPluginConfig;
   }) => Promise<{ config: ResolvedMemoryWikiConfig }>;
-  createAppConfig: () => OConfig;
+  createAppConfig: () => AurotroneConfig;
   createMemoryManager: (overrides: {
     searchResults: Array<{
       path: string;
@@ -36,12 +36,12 @@ export function registerSessionlessAgentScopeQueryTests(params: SessionScopeTest
         "agent:secondary:visible-session": {
           sessionId: "visible-session",
           updatedAt: 1,
-          sessionFile: "/tmp/o/visible-session.jsonl",
+          sessionFile: "/tmp/aurotrone/visible-session.jsonl",
         },
         "agent:main:main-private": {
           sessionId: "main-private",
           updatedAt: 2,
-          sessionFile: "/tmp/o/main-private.jsonl",
+          sessionFile: "/tmp/aurotrone/main-private.jsonl",
         },
       },
     });

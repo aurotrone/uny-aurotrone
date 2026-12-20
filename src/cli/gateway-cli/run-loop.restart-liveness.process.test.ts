@@ -92,7 +92,7 @@ function startFixture(
   persistMs = "",
   blockAfterCustody = "",
 ) {
-  const directory = fixtures.make("o-restart-liveness-");
+  const directory = fixtures.make("aurotrone-restart-liveness-");
   const home = fs.mkdtempSync(path.join(directory, "home-"));
   const pendingClose = closeFailure === "pending" || closeFailure === "retained";
   const bin = pendingClose ? fs.mkdtempSync(path.join(directory, "bin-")) : "";
@@ -131,7 +131,7 @@ function startFixture(
         AUROTRONE_STATE_DIR: stateDir,
         AUROTRONE_CONFIG_PATH: configPath,
         AUROTRONE_NO_RESPAWN: "1",
-        ...(pendingClose ? { AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway.test" } : {}),
+        ...(pendingClose ? { AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway.test" } : {}),
         NODE_DISABLE_COMPILE_CACHE: "1",
         TSX_DISABLE_CACHE: "1",
         ESBUILD_WORKER_THREADS: "0",
@@ -311,7 +311,7 @@ describe("gateway run stop before the run loop owns signals", { timeout: 60_000 
   posixIt.each(["SIGTERM", "SIGINT", "SIGHUP"] as const)(
     "releases startup custody and exits with the %s status",
     async (signal) => {
-      const directory = fixtures.make("o-startup-stop-");
+      const directory = fixtures.make("aurotrone-startup-stop-");
       const configPath = path.join(directory, "aurotrone.json");
       fs.writeFileSync(configPath, "{}");
       const env = {

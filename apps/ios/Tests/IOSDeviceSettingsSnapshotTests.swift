@@ -3,7 +3,7 @@ import Contacts
 import CoreLocation
 import EventKit
 import Foundation
-import OKit
+import AurotroneKit
 import Photos
 import Speech
 import Testing
@@ -156,15 +156,15 @@ private final class SnapshotLocationService: LocationServicing {
     }
 
     func ensureAuthorization(
-        mode _: OLocationMode,
+        mode _: AurotroneLocationMode,
         isCurrent _: @MainActor () -> Bool) async -> CLAuthorizationStatus
     {
         self.authorizationStatus()
     }
 
     func currentLocation(
-        params _: OLocationGetParams,
-        desiredAccuracy _: OLocationAccuracy,
+        params _: AurotroneLocationGetParams,
+        desiredAccuracy _: AurotroneLocationAccuracy,
         maxAgeMs _: Int?,
         timeoutMs _: Int?) async throws -> CLLocation
     {

@@ -15,7 +15,7 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
       [
         "--no-install",
         "--no-addons",
-        "--conditions=o-custom",
+        "--conditions=aurotrone-custom",
         fileURLToPath(
           new URL("./workspace-filesystem.native-policy.test-support.ts", import.meta.url),
         ),

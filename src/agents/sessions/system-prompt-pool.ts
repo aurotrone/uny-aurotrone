@@ -5,7 +5,7 @@ import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import type { FileEntry } from "./session-manager-types.js";
 
 const prefixes = resolveGlobalSingleton(
-  Symbol.for("o.systemPromptPrefixes"),
+  Symbol.for("aurotrone.systemPromptPrefixes"),
   () => new LruCache<string>(128, { maxBytes: 32 * 1024 ** 2, sizeOf: (text) => text.length * 2 }),
   (cache) => cache.clear(),
 );
@@ -25,7 +25,7 @@ export function shareSystemPromptPrefix(text: string): string {
 }
 
 export function shareSessionSystemPrompt<T extends FileEntry>(entry: T): T {
-  if (entry.type !== "custom" || entry.customType !== "o.system-prompt") {
+  if (entry.type !== "custom" || entry.customType !== "aurotrone.system-prompt") {
     return entry;
   }
   const data = entry.data;

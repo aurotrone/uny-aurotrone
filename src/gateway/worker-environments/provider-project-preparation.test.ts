@@ -244,7 +244,7 @@ describe("worker provider project preparation ownership", () => {
         mode: "resume",
         deviceId: "runtime-node",
         displayName: "Runtime node",
-        oVersion: support.NODE_BOOTSTRAP.oVersion,
+        aurotroneVersion: support.NODE_BOOTSTRAP.aurotroneVersion,
         nodeBootstrap: changedBootstrap,
         waitForDeviceId: async () => "runtime-node",
       };

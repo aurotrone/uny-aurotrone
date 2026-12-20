@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import * as runtimeBackends from "../plugins/cli-backends.runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { wrapRunWithTestPreparedAdmission } from "./admitted-run-context.test-support.js";
 import { runCliAgent } from "./cli-runner.js";
@@ -16,7 +16,7 @@ afterEach(() => vi.restoreAllMocks());
 it.for(["allowed root", "reassigned root", "ordinary session"] as const)(
   "CLI cron-root authority after process start: %s controls the real child's next external effect",
   (scenario, { signal }) =>
-    withOTestState({ label: "cli-cron-root-abort" }, async (state) => {
+    withAurotroneTestState({ label: "cli-cron-root-abort" }, async (state) => {
       const ready = createDeferred<Socket>();
       const childClosed = createDeferred();
       const sockets = new Set<Socket>();
@@ -81,7 +81,7 @@ socket.on("data", (chunk) => {
         const root = {
           agentId: "main",
           sessionKey: "agent:main:cron:cli-abort",
-          storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         };
         const rootEntry = {
           sessionId: "cron-run-1",

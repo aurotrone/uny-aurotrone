@@ -2,7 +2,7 @@ import { sql, type Compilable, type RawBuilder } from "kysely";
 import { iterateSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { assertSqliteJsonlReadBudget } from "../../infra/sqlite-jsonl-budget.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope-helpers.js";
 import { transcriptEventUtf8BytesSql, type TranscriptPayloadAlias } from "./transcript-payload.js";
 
@@ -99,7 +99,7 @@ export function* iterateTranscriptPayloadRows<Row extends { seq: number; payload
 }
 
 export function assertTranscriptEventReadBudget(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   options: {
     beforeEventSeq?: number;

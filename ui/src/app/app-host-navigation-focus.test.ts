@@ -80,7 +80,7 @@ it("wraps Tab across composed drawer controls using the modal focus order", () =
 it("selects live registered drawer toggles in visible DOM order", () => {
   const root = document.body.appendChild(document.createElement("main"));
   const elements = new RouteElements();
-  root.addEventListener("o-route-element", (event) =>
+  root.addEventListener("aurotrone-route-element", (event) =>
     elements.register(event as RouteElementEvent),
   );
   const topbar = root.appendChild(document.createElement("button"));

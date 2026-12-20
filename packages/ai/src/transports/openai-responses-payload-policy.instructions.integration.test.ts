@@ -45,7 +45,7 @@ async function runOnce(compat?: Record<string, boolean>) {
         ...(compat ? { compat } : {}),
       }),
       {
-        [Symbol.for("o.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
+        [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
       },
     );
     const stream = await createOpenAIResponsesTransportStreamFn()(model, context, {

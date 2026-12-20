@@ -99,7 +99,7 @@ export async function tryRunImmutableUpdateCommand(opts: UpdateCommandOptions): 
   if (!opts.dryRun && (await hasReleaseUpdateOwner())) {
     const command = [
       process.execPath,
-      path.join(resolvePrefix(), "o-launcher.mjs"),
+      path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
       "update",
     ]
       .map(quoteCliArg)

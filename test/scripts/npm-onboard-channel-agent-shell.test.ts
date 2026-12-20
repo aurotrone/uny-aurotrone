@@ -41,7 +41,7 @@ function installArgs(id: string, source: boolean) {
 }
 
 function runScenario(scenario: Scenario = {}) {
-  const root = tempDirs.make("o-onboard-shell-");
+  const root = tempDirs.make("aurotrone-onboard-shell-");
   const home = join(root, "home");
   const bin = join(root, "bin");
   const packageRoot = join(root, "package");
@@ -49,9 +49,9 @@ function runScenario(scenario: Scenario = {}) {
   const redactorPath = join(root, "redactor.mjs");
   const channel = scenario.channel ?? "telegram";
   const bundled = scenario.bundled ?? channel === "telegram";
-  mkdirSync(join(home, ".o"), { recursive: true });
+  mkdirSync(join(home, ".aurotrone"), { recursive: true });
   if (scenario.dirtyState) {
-    writeFixture(join(home, ".o", "existing-state"), "unrelated fixture state");
+    writeFixture(join(home, ".aurotrone", "existing-state"), "unrelated fixture state");
   }
   mkdirSync(packageRoot);
   writeFixture(eventsPath, "");
@@ -63,7 +63,7 @@ function runScenario(scenario: Scenario = {}) {
     mkdirSync(join(packageRoot, "dist/extensions", channel), { recursive: true });
   }
   const cli = join(bin, "aurotrone");
-  const cliModule = join(bin, "o.mjs");
+  const cliModule = join(bin, "aurotrone.mjs");
   writeFixture(
     cli,
     `#!/bin/bash
@@ -116,7 +116,7 @@ if (args.includes("--help")) {
 }
 function dependencyPath() {
   const dep = { telegram: "grammy", discord: "discord-api-types", slack: "@slack/bolt" }[env.AUROTRONE_NPM_ONBOARD_CHANNEL];
-  return path.join(env.HOME, ".o/node_modules", dep, "package.json");
+  return path.join(env.HOME, ".aurotrone/node_modules", dep, "package.json");
 }
 function installChannelDependency() {
   const file = dependencyPath();
@@ -151,20 +151,20 @@ exec "$REAL_NODE" "$@"
   }
   const testState = `
 AUROTRONE_TEST_STATE_HOME="$HOME"
-export AUROTRONE_STATE_DIR="$HOME/.o"
-export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/o.json"
-o_e2e_install_package() { mkdir -p "$HOME/.o"; }
-o_e2e_package_root() { printf '%s' "$PACKAGE_ROOT"; }
-o_e2e_package_entrypoint() { printf '%s/o.mjs' "$PACKAGE_ROOT"; }
+export AUROTRONE_STATE_DIR="$HOME/.aurotrone"
+export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
+aurotrone_e2e_install_package() { mkdir -p "$HOME/.aurotrone"; }
+aurotrone_e2e_package_root() { printf '%s' "$PACKAGE_ROOT"; }
+aurotrone_e2e_package_entrypoint() { printf '%s/aurotrone.mjs' "$PACKAGE_ROOT"; }
 ${
   scenario.realMock
     ? ""
-    : `o_e2e_start_mock_openai() { :; }
-o_e2e_wait_mock_openai() { printf '%s' 44080; }`
+    : `aurotrone_e2e_start_mock_openai() { :; }
+aurotrone_e2e_wait_mock_openai() { printf '%s' 44080; }`
 }
-o_e2e_start_gateway() { "$FIXTURE_CLI" gateway-start; printf '%s' fixture-gateway; }
-o_e2e_wait_gateway_ready() { :; }
-o_e2e_stop_process() {
+aurotrone_e2e_start_gateway() { "$FIXTURE_CLI" gateway-start; printf '%s' fixture-gateway; }
+aurotrone_e2e_wait_gateway_ready() { :; }
+aurotrone_e2e_stop_process() {
   if [ "$1" = fixture-gateway ]; then
     "$FIXTURE_CLI" gateway-stop
   elif [ -n "$1" ]; then
@@ -212,7 +212,7 @@ o_e2e_stop_process() {
     .map((line) => JSON.parse(line) as string[]);
   const installs = events.filter((args) => args[0] === "plugins" && !args.includes("--help"));
   const logs = readdirSync(root)
-    .filter((file) => file.startsWith("o-") && file.endsWith(".log"))
+    .filter((file) => file.startsWith("aurotrone-") && file.endsWith(".log"))
     .map((file) => readFileSync(join(root, file), "utf8"))
     .join("\n");
   const detail = `${result.stdout}\n${result.stderr}\n${logs}`;
@@ -229,7 +229,7 @@ it("publishes redirected Doctor diagnostics with its exit status", () => {
 });
 
 it("does not load the redactor for empty failure logs", () => {
-  const root = tempDirs.make("o-onboard-empty-log-");
+  const root = tempDirs.make("aurotrone-onboard-empty-log-");
   const logPath = join(root, "onboard.json");
   const redactorPath = join(root, "redactor.mjs");
   writeFixture(logPath, "");
@@ -238,9 +238,9 @@ it("does not load the redactor for empty failure logs", () => {
     "/bin/bash",
     [
       "-c",
-      'source "$1"; o_e2e_print_log "$2"',
+      'source "$1"; aurotrone_e2e_print_log "$2"',
       "fixture",
-      "scripts/lib/o-e2e-instance.sh",
+      "scripts/lib/aurotrone-e2e-instance.sh",
       logPath,
     ],
     { encoding: "utf8", env: { ...process.env, AUROTRONE_E2E_REDACTOR_MODULE: redactorPath } },

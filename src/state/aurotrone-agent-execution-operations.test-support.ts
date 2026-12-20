@@ -1,6 +1,6 @@
-import { createAgentDatabaseMaintenanceOwner } from "./o-agent-execution-maintenance.js";
-import { createAgentWorkerOperationLoaders } from "./o-agent-execution-operations.js";
-import type { AgentWorkerOperationContext } from "./o-agent-operation-context.js";
+import { createAgentDatabaseMaintenanceOwner } from "./aurotrone-agent-execution-maintenance.js";
+import { createAgentWorkerOperationLoaders } from "./aurotrone-agent-execution-operations.js";
+import type { AgentWorkerOperationContext } from "./aurotrone-agent-operation-context.js";
 
 export function createAgentWorkerTestLoaders(
   context: Pick<AgentWorkerOperationContext, "options" | "open" | "admit">,

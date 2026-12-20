@@ -10,9 +10,9 @@ import { hasUnjoinedWork, runManagedCommand } from "../lib/managed-child-process
 
 assert.equal(process.platform, "linux", "Run the Docker lifecycle regression on a Linux host");
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-published-driver-lifecycle-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-published-driver-lifecycle-"));
 const id = randomUUID();
-const image = `o-driver-lifecycle-${id}`;
+const image = `aurotrone-driver-lifecycle-${id}`;
 const base = process.env.AUROTRONE_DOCKER_E2E_IMAGE || `${image}-base`;
 const env = { ...process.env, TMPDIR: path.join(root, "tmp") };
 fs.mkdirSync(env.TMPDIR);

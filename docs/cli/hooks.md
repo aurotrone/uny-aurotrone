@@ -189,7 +189,7 @@ aurotrone plugins update <id> --dry-run
 aurotrone plugins update <id>
 ```
 
-A pack declares hook directories in `package.json` under `o.hooks`.
+A pack declares hook directories in `package.json` under `aurotrone.hooks`.
 A local directory without `package.json` can contain a single `HOOK.md` and
 handler. Copied hook packs are installed into `<stateDir>/hooks/<id>`. Their
 hooks are enabled in config and install provenance is recorded in shared SQLite
@@ -230,7 +230,7 @@ either acknowledgement.
 <Warning>
 A linked hook runs directly from the supplied path. Linking does not copy it
 or create a symlink. A single-hook root loads its own `HOOK.md` and handler.
-A pack loads only the hook directories listed in `o.hooks`, including
+A pack loads only the hook directories listed in `aurotrone.hooks`, including
 nested paths such as `./hooks/my-hook`. Declared paths must stay inside the
 pack and point directly to hooks. Discovery does not recurse into nested packs
 or collections, or scan unlisted children, even when all declared paths are rejected.

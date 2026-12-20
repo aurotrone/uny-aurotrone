@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const timestamp = "2026-07-10T12:34:56.000Z";
 function createPackage() {
-  const rootDir = tempDirs.make("o-build-info-");
+  const rootDir = tempDirs.make("aurotrone-build-info-");
   fs.writeFileSync(path.join(rootDir, "package.json"), '{"version":"2026.7.10"}\n');
   return rootDir;
 }
@@ -98,11 +98,11 @@ function commitAt(rootDir: string, file: string, date: string) {
 it("stamps the model catalog with its last manifest change, not the build time", () => {
   const rootDir = createPackage();
   runCommand("git", ["init", "-q"], { cwd: rootDir });
-  commitAt(rootDir, "extensions/anthropic/o.plugin.json", "2026-07-08T00:00:00Z");
+  commitAt(rootDir, "extensions/anthropic/aurotrone.plugin.json", "2026-07-08T00:00:00Z");
   commitAt(rootDir, "src/index.ts", "2026-07-09T00:00:00Z");
   const build = () => resolveBuildInfo({ rootDir, env: {}, now: () => new Date(timestamp) });
   expect(build().modelCatalogUpdatedAt).toBe("2026-07-08T00:00:00.000Z");
 
-  fs.writeFileSync(path.join(rootDir, "extensions/anthropic/o.plugin.json"), "{}\n");
+  fs.writeFileSync(path.join(rootDir, "extensions/anthropic/aurotrone.plugin.json"), "{}\n");
   expect(build().modelCatalogUpdatedAt).toBe(timestamp);
 });

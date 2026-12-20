@@ -2,8 +2,8 @@ import {
   isAcpSessionKey,
   isCronSessionKey,
   isSubagentSessionKey,
-} from "o/plugin-sdk/routing";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/routing";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   resolveBrowserConfig,
   type ResolvedBrowserConfig,

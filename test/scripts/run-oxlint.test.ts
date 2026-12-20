@@ -102,7 +102,7 @@ async function rescueChild(file: string, signal: AbortSignal) {
 }
 
 async function runParentTerminationScenario(signal: AbortSignal) {
-  const tempDir = createTempDir("o-oxlint-signal-");
+  const tempDir = createTempDir("aurotrone-oxlint-signal-");
   const runner = join(tempDir, "signal-runner.mjs");
   const harness = join(tempDir, "signal-harness.mjs");
   const readyFile = join(tempDir, "ready");
@@ -167,7 +167,7 @@ function oxlintShard(
 const PLUGIN_FIXTURE_DIRECTORIES = "zeta alpha beta gamma delta epsilon eta theta iota".split(" ");
 
 function createSourceTree(root: "src" | "extensions", directories: string[], files: string[]) {
-  const cwd = createTempDir("o-oxlint-");
+  const cwd = createTempDir("aurotrone-oxlint-");
   for (const directory of directories) {
     mkdirSync(join(cwd, root, directory), { recursive: true });
   }
@@ -269,7 +269,7 @@ describe("run-oxlint", () => {
   it.runIf(process.platform !== "win32")(
     "maps a joined compiler timeout to exit 124",
     async ({ signal }) => {
-      const tempDir = createTempDir("o-oxlint-timeout-group-");
+      const tempDir = createTempDir("aurotrone-oxlint-timeout-group-");
       const runner = join(tempDir, "timeout-runner.mjs");
       const childPidPath = join(tempDir, "child.pid");
       writeModule(runner, [
@@ -902,7 +902,7 @@ describe("run-oxlint", () => {
   it.each([["--only"], ["--only=wat"]])(
     "rejects invalid shard CLI input before starting work: %s",
     (...args) => {
-      const tempDir = createTempDir("o-oxlint-selector-");
+      const tempDir = createTempDir("aurotrone-oxlint-selector-");
       const result = spawnSync(process.execPath, [fileURLToPath(RUN_OXLINT_SHARDS_URL), ...args], {
         cwd: tempDir,
         encoding: "utf8",

@@ -1,4 +1,4 @@
-import type { AuthProfileStore } from "o/plugin-sdk/agent-runtime";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
 import { expect, it, vi } from "vitest";
 import {
   applyCodexAppServerAuthProfile,
@@ -6,7 +6,7 @@ import {
 } from "./auth-bridge.js";
 import type { CodexAppServerHomeScope as Home } from "./config-contracts.js";
 
-const AGENT_DIR = "/tmp/o-codex-auth-matrix";
+const AGENT_DIR = "/tmp/aurotrone-codex-auth-matrix";
 const SUBSCRIPTION_REQUIRED_ERROR = "subscription profile required";
 const MISSING_KEY_ERROR = "Prepared Codex API-key route is missing its resolved API key.";
 

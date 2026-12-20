@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryFileWatcher, type MemoryFileWatcherOptions } from "./file-watcher.js";
 import { MemoryWatchPolicy } from "./watch-policy.js";
@@ -12,8 +12,8 @@ const observer = await vi.hoisted(async () => {
   const { createMemoryObservationHarness } = await import("./watcher-test-support.js");
   return createMemoryObservationHarness();
 });
-vi.mock("o/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/file-access-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 const warnings = vi.hoisted(() => vi.fn());
@@ -23,8 +23,8 @@ const calls = (...spies: { mock: { calls: unknown[] } }[]) =>
 function unavailable(entry: Observation, operation: "scan" | "watch", error: Error, code?: string) {
   entry.health({ state: "unavailable", failure: { operation, error, code } });
 }
-vi.mock("o/plugin-sdk/diagnostic-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/diagnostic-runtime")>();
+vi.mock("aurotrone/plugin-sdk/diagnostic-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/diagnostic-runtime")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => ({
@@ -35,14 +35,14 @@ vi.mock("o/plugin-sdk/diagnostic-runtime", async (original) => {
 });
 
 describe("Memory observation lifecycle", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   const owners: MemoryFileWatcher[] = [];
   beforeEach(async () => {
     observer.reset();
     warnings.mockClear();
     vi.stubEnv("CHOKIDAR_USEPOLLING", "false");
     vi.stubEnv("CHOKIDAR_INTERVAL", undefined);
-    state = await createOTestState({ label: "memory-observation" });
+    state = await createAurotroneTestState({ label: "memory-observation" });
     await fs.mkdir(path.join(state.workspaceDir, "memory"));
     vi.useFakeTimers();
   });

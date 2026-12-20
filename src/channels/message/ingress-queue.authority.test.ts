@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createChannelIngressQueue } from "./ingress-queue.js";
 
 describe("source-authorized ingress enqueue", () => {
@@ -12,7 +12,7 @@ describe("source-authorized ingress enqueue", () => {
   ] as const)(
     "refuses a source retired at %s (batch=%s) without revoking its shared account queue",
     async (stage, batch) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", label: "event-enqueue-authority", applyEnv: false },
         async ({ stateDir }) => {
           const queue = createChannelIngressQueue<{ text: string }>({

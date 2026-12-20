@@ -29,12 +29,12 @@ export async function installMockGatewayScript(
   const handlers = options.requestHandlers;
   let content = script + (options.afterInitScript ?? "");
   if (handlers) {
-    const binding = `__oMockRequest${++mockRequestBindingSequence}`;
+    const binding = `__aurotroneMockRequest${++mockRequestBindingSequence}`;
     await page.exposeBinding(binding, (_source, method: string, params: unknown) =>
       handlers[method]!(params),
     );
     content += `;for (const method of ${JSON.stringify(Object.keys(handlers))}) {
-      window.oControlUiE2eGateway.setRequestHandler(method, ({ params, respond }) => {
+      window.aurotroneControlUiE2eGateway.setRequestHandler(method, ({ params, respond }) => {
         window[${JSON.stringify(binding)}](method, params).then(respond, (error) => respond({
           __mockError: { code: "MOCK_REQUEST_HANDLER_FAILED", message: String(error) }
         }));
@@ -56,7 +56,7 @@ export function createMockGatewayControls(
   ): Promise<void> => {
     const operation: { method: GatewayMutation; args: unknown[] } = { method, args };
     await page.evaluate(({ method: targetMethod, args: values }) => {
-      const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("Mock Gateway is not installed");
       }
@@ -73,7 +73,7 @@ export function createMockGatewayControls(
   ) =>
     page.evaluate(
       ({ targetMethod, requestMatch, requestOptions }) => {
-        const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+        const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
         return gateway?.findRequests(targetMethod, requestMatch, requestOptions) ?? [];
       },
       { targetMethod: method, requestMatch: match, requestOptions: options },
@@ -85,7 +85,7 @@ export function createMockGatewayControls(
     async deferNext(method, match, options) {
       return await page.evaluate(
         ({ targetMethod, requestMatch, requestOptions }) => {
-          const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+          const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
           if (!gateway) {
             throw new Error("Mock Gateway is not installed");
           }
@@ -110,7 +110,7 @@ export function createMockGatewayControls(
     getRequests,
     async getSessionRow(key) {
       return page.evaluate((sessionKey) => {
-        const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+        const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
         if (!gateway) {
           throw new Error("Mock Gateway is not installed");
         }
@@ -120,11 +120,11 @@ export function createMockGatewayControls(
     setSessionRow: (...args) => mutate("setSessionRow", ...args),
     getSocketCount: () =>
       page.evaluate(
-        () => (window as MockGatewayWindow).oControlUiE2eGateway?.socketCount() ?? 0,
+        () => (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.socketCount() ?? 0,
       ),
     getSocketUrls: () =>
       page.evaluate(
-        () => (window as MockGatewayWindow).oControlUiE2eGateway?.socketUrls() ?? [],
+        () => (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.socketUrls() ?? [],
       ),
     rejectDeferred: (...args) => mutate("rejectDeferred", ...args),
     resolveDeferred: (...args) => mutate("resolveDeferred", ...args),
@@ -148,7 +148,7 @@ export function createMockGatewayControls(
         try {
           await page.waitForFunction(
             ({ targetMethod, priorCount, requestMatch, requestOptions }) => {
-              const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+              const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
               const matching =
                 gateway?.findRequests(targetMethod, requestMatch, requestOptions) ?? [];
               return matching.length > priorCount;
@@ -163,7 +163,7 @@ export function createMockGatewayControls(
           );
           const request = await page.evaluate(
             ({ targetMethod, requestMatch, requestOptions, index }) => {
-              const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+              const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
               const matching =
                 gateway?.findRequests(targetMethod, requestMatch, requestOptions) ?? [];
               return matching.at(index ?? -1);

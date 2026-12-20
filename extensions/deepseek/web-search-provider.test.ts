@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { describeWebSearchProviderContracts } from "o/plugin-sdk/provider-test-contracts";
-import { jsonResponse, mockPinnedHostnameResolution } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { describeWebSearchProviderContracts } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { jsonResponse, mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEEPSEEK_MODEL_CATALOG } from "./models.js";
 import { createDeepSeekWebSearchProvider } from "./web-search-provider.js";
@@ -15,14 +15,14 @@ function requestBody(index = 0) {
   }
   return JSON.parse(body);
 }
-function modelKey(baseUrl?: string, modelBaseUrl?: string): OConfig {
+function modelKey(baseUrl?: string, modelBaseUrl?: string): AurotroneConfig {
   const model = expectDefined(DEEPSEEK_MODEL_CATALOG[0], "Expected a bundled DeepSeek model");
   const deepseek = {
     apiKey: "model-key",
     models: modelBaseUrl ? [{ ...model, baseUrl: modelBaseUrl }] : [],
     ...(baseUrl === undefined ? {} : { baseUrl }),
   };
-  return { models: { providers: { deepseek } } } as OConfig;
+  return { models: { providers: { deepseek } } } as AurotroneConfig;
 }
 const CHAT_PROXY = "https://chat-proxy.example/v1";
 const CHAT_ROUTES = [
@@ -46,16 +46,16 @@ const CHAT_ROUTES = [
   [undefined, CHAT_PROXY, false],
   ["https://api.deepseek.com", CHAT_PROXY, false],
 ] as const;
-function searchTool(config: OConfig = {}, searchConfig: Record<string, unknown> = {}) {
+function searchTool(config: AurotroneConfig = {}, searchConfig: Record<string, unknown> = {}) {
   return expectDefined(
     createDeepSeekWebSearchProvider().createTool({ config, searchConfig }),
     "Expected DeepSeek search tool",
   );
 }
-function configKey(apiKey: unknown): OConfig {
+function configKey(apiKey: unknown): AurotroneConfig {
   return { plugins: { entries: { deepseek: { config: { webSearch: { apiKey } } } } } };
 }
-const response = (results: object[] = [{ url: "https://docs.o.ai/" }]) =>
+const response = (results: object[] = [{ url: "https://docs.aurotrone.ai/" }]) =>
   jsonResponse({ results });
 async function failedSearch(failureResponse: Response, query: string) {
   fetch.mockResolvedValueOnce(failureResponse).mockResolvedValueOnce(response());

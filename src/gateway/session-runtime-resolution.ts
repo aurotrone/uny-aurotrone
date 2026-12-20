@@ -6,7 +6,7 @@ import { resolveAutoAgentHarnessId } from "../agents/harness/support.js";
 import type { CliRuntimeAuthDirectories } from "../agents/model-runtime-aliases.js";
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { projectWorkerPlacementAgentRuntime } from "./worker-environments/placement-session-runtime.js";
 
 type RuntimeSelection = {
@@ -30,7 +30,7 @@ function selectionKey(params: RuntimeSelection) {
 
 export function resolveSessionProjectedAutoRuntime(
   params: Pick<RuntimeSelection, "agentId" | "provider" | "model"> & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey?: string;
   },
 ): string {
@@ -45,7 +45,7 @@ export function resolveSessionProjectedAutoRuntime(
   );
 }
 
-export function createSessionRuntimeResolution(cfg: OConfig) {
+export function createSessionRuntimeResolution(cfg: AurotroneConfig) {
   const metadata = new Map<string, ReturnType<typeof resolveCurrentSessionAgentRuntimeMetadata>>();
   const effective = new Map<string, string>();
   const placement = new Map<string, ReturnType<typeof projectWorkerPlacementAgentRuntime>>();

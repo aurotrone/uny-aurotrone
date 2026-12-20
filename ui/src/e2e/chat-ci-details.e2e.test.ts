@@ -238,7 +238,7 @@ async function setup(
 
 async function expandLinuxJob(page: Page) {
   const job = page
-    .locator("o-chat-ci-details details")
+    .locator("aurotrone-chat-ci-details details")
     .filter({ visible: true })
     .filter({ has: page.locator("summary", { hasText: "Tests — Linux" }) })
     .first();
@@ -369,7 +369,7 @@ suite.define(() => {
     const menu = await openDesktopPullRequestPage(row, "monitoring");
     await gateway.waitForRequest("cron.list", { match });
 
-    const monitoring = menu.locator("o-chat-ci-automation");
+    const monitoring = menu.locator("aurotrone-chat-ci-automation");
     const loading = monitoring.getByRole("status").filter({ hasText: /^Loading…$/ });
     const switches = monitoring.getByRole("switch");
     const shimmering = monitoring.locator(".chat-ci__automation-label.text-shimmer");
@@ -549,7 +549,7 @@ suite.define(() => {
     const jobLink = linuxJob.locator(".chat-ci__job-link");
     await jobLink.click({ trial: true });
     await jobLink.focus();
-    await polledCount(page.locator("o-tooltip[open]")).toBe(0);
+    await polledCount(page.locator("aurotrone-tooltip[open]")).toBe(0);
     if (mobile) {
       await page
         .locator(".chat-mobile-host__header")

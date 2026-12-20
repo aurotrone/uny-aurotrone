@@ -90,18 +90,18 @@ const { createAgentRunDirectAbortError, createAgentRunRestartAbortError } =
 const { runExecProcess } = await import("../../src/agents/bash-tools.exec-runtime.js");
 const { shutdownProcessSupervisor } = await import("../../src/process/supervisor/index.js");
 const {
-  borrowOAgentDatabase,
-  openOAgentDatabase,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  borrowAurotroneAgentDatabase,
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 assert(!values.source || sourceLoaded, "Requested baseline owner was not loaded");
 const options = { agentId: "synthetic", env: process.env };
-const database = openOAgentDatabase(options);
-const borrowed = borrowOAgentDatabase(options);
+const database = openAurotroneAgentDatabase(options);
+const borrowed = borrowAurotroneAgentDatabase(options);
 const childFile = path.join(root, "command.cjs");
 const readyFile = path.join(root, "ready");
 const termFile = path.join(root, "term");
@@ -145,7 +145,7 @@ process.stdout.write('durable-command-output\\n');
       onSettledBeforeNotify(outcome) {
         assert(borrowed.db.isOpen, "Accepted finalizer lost its native database");
         assert(outcome.aggregated.includes("durable-command-output"));
-        runOAgentWriteTransaction((opened) => {
+        runAurotroneAgentWriteTransaction((opened) => {
           writeSessionEntry(opened, "agent:synthetic:finalizer", {
             sessionId: "finalizer-write",
             updatedAt: Date.now(),
@@ -188,7 +188,7 @@ process.stdout.write('durable-command-output\\n');
   const supervisorEndMs = performance.now() - start;
   await active.promise;
   assert.equal(database.db.prepare("SELECT count(*) AS n FROM session_nodes").get()?.n, 1);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   const sealMs = performance.now() - start;
   const used = process.cpuUsage(cpu);
   const after = process.memoryUsage();
@@ -236,10 +236,10 @@ process.stdout.write('durable-command-output\\n');
   await Promise.allSettled([execution?.promise]);
   borrowed.release();
   try {
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
   } finally {
     try {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     } finally {
       inspector.disconnect();
       hooks.deregister();

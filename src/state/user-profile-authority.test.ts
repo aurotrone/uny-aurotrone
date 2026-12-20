@@ -3,15 +3,15 @@ import { expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { assertExistingOStateRuntimeSchema as assertRuntimeSchema } from "./o-state-db-existing-schema.js";
-import * as stateReads from "./o-state-db-readonly.js";
-import { ensureSecretStoreSchema } from "./o-state-db-schema-additive.js";
+import { assertExistingAurotroneStateRuntimeSchema as assertRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
+import * as stateReads from "./aurotrone-state-db-readonly.js";
+import { ensureSecretStoreSchema } from "./aurotrone-state-db-schema-additive.js";
 import {
-  closeOStateDatabaseByPathAsync as closeDatabase,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext as captureContext } from "./o-state-worker-context.js";
+  closeAurotroneStateDatabaseByPathAsync as closeDatabase,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext as captureContext } from "./aurotrone-state-worker-context.js";
 import {
   prepareProfileAuthorityRead,
   readProfileAuthority as readAuthority,
@@ -36,7 +36,7 @@ async function fixture(validateSchema = false) {
   const other = ensureProfileForEmail("other@example.test", options);
   const context = captureContext(options);
   if (validateSchema) {
-    const native = requireNativeSqliteDatabase(openOStateDatabase(options).db);
+    const native = requireNativeSqliteDatabase(openAurotroneStateDatabase(options).db);
     assertRuntimeSchema(native, options.path, context.stateIntegrity);
   }
   const authority = await captureAuthority(context.admission);
@@ -68,9 +68,9 @@ async function fixture(validateSchema = false) {
 
 it("preserves profile authority through unrelated feature schema admission", async () => {
   const { options, profile, check } = await fixture(true);
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const checkSchema = () => {
-    runOStateWriteTransaction(() => ensureSecretStoreSchema(db), options);
+    runAurotroneStateWriteTransaction(() => ensureSecretStoreSchema(db), options);
     check("current", "current");
   };
   checkSchema();
@@ -95,7 +95,7 @@ it.each([false, true])(
   "fences transferred readers before native COMMIT (rollback=%s)",
   async (rollback) => {
     const { options, profile, check } = await fixture();
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const execute = db.exec.bind(db);
     let commits = 0;
     vi.spyOn(db, "exec").mockImplementation((sql) => {
@@ -109,7 +109,7 @@ it.each([false, true])(
       return execute(sql);
     });
     const mutate = () =>
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         setUserProfileRole(profile.id, "member", options);
         check("current", "current");
       }, options);
@@ -125,7 +125,7 @@ it.each([false, true])(
 
 it("keeps unknown native COMMIT authority closed before disposing the connection", async () => {
   const { options, profile, bound, settled } = await fixture();
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const execute = db.exec.bind(db);
   const close = db.close.bind(db);
   let beforeClose: Status | undefined;
@@ -174,7 +174,7 @@ it("rejects late registration after retirement and never revives a previous stor
   await closeDatabase(options.path);
   const late = structuredClone(bound.transferable);
   expectRetired(late, settled);
-  openOStateDatabase(options);
+  openAurotroneStateDatabase(options);
   const replacement = await captureAuthority(captureContext(options).admission);
   const current = replacement.bind(profile.id)!;
   expect(readAuthority(current.transferable)).toBe("current");
@@ -209,9 +209,9 @@ it("prepares current canonical aliases outside an inherited snapshot without hos
   const options = stateOptions();
   const person = ensureProfileForEmail("person@example.test", options);
   const alias = ensureProfileForEmail("alias@example.test", options);
-  await stateReads.withOStateDatabaseReadSnapshot(async () => {
+  await stateReads.withAurotroneStateDatabaseReadSnapshot(async () => {
     mergeProfiles(alias.id, person.id, options);
-    const old = await stateReads.executeExistingOStateRead(options, {
+    const old = await stateReads.executeExistingAurotroneStateRead(options, {
       type: "userProfiles.identity",
       profileId: person.id,
     });
@@ -234,8 +234,8 @@ it("rejects a local identity mutation after the worker snapshot but before bindi
   const alias = ensureProfileForEmail("alias@example.test", options);
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const read = stateReads.executeExistingOStateRead;
-  const held = vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation((async (
+  const read = stateReads.executeExistingAurotroneStateRead;
+  const held = vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation((async (
     ...args: Parameters<typeof read>
   ) => {
     const result = await read(...args);

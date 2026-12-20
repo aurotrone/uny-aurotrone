@@ -522,7 +522,7 @@ export async function runGlobalPackageUpdateSteps(params: {
     }
     const blockingVerificationErrors = verificationErrors.filter(
       (error) =>
-        params.installSpec !== "o@2026.8.1" ||
+        params.installSpec !== "aurotrone@2026.8.1" ||
         error !== `unexpected packaged dist file ${LEGACY_PACKAGE_INSTALL_GUARD_RELATIVE_PATH}`,
     );
     if (blockingVerificationErrors.length === 0) {

@@ -3,12 +3,12 @@ import path from "node:path";
 import {
   readRuntimeConfig as getRuntimeConfig,
   getRuntimeConfigSourceSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { formatErrorMessage } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { assertCdpEndpointAllowed, redactCdpUrl } from "./cdp.helpers.js";
-import { resolveOUserDataDir } from "./chrome.js";
+import { resolveAurotroneUserDataDir } from "./chrome.js";
 import type { BrowserCreateProfileResult, BrowserDeleteProfileResult } from "./client.js";
 import {
   createBrowserProfileConfig,
@@ -225,7 +225,7 @@ export function createBrowserProfilesService(ctx: BrowserRouteContext) {
       delete state.resolved.profiles[name];
       try {
         if (resolved?.cdpIsLoopback && resolved.driver === "aurotrone" && !resolved.attachOnly) {
-          const userDataDir = resolveOUserDataDir(name);
+          const userDataDir = resolveAurotroneUserDataDir(name);
           const profileDir = path.dirname(userDataDir);
           if (fs.existsSync(profileDir)) {
             try {

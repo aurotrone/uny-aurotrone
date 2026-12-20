@@ -51,7 +51,7 @@ export function registerWorkerGitHubFailureTests({ setup, sessionId }: GitHubFai
     launch.assignment.github = {
       token: "worker-profile-write-fixture-token",
       login: "worker-fixture",
-      branch: "o/session-fixture",
+      branch: "aurotrone/session-fixture",
     };
     const environment = await createWorkerRuntimeEnvironment(sessionId);
     try {

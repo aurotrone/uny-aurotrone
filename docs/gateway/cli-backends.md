@@ -178,11 +178,11 @@ Managed Claude CLI turns use Aurotrone's `exec` and `process` for shell work; na
 
 Aurotrone talks directly to the installed Claude Code executable. Claude Code owns its login and subscription. Agent turns never read, save, refresh, or forward native tokens (usage polling is separate; see [Usage tracking](/concepts/usage-tracking)).
 
-- **Version.** O-managed Claude runs require Claude Code 2.1.299 or newer. Run `claude --version` and `claude update` on the execution host, then restart the Gateway.
+- **Version.** Aurotrone-managed Claude runs require Claude Code 2.1.299 or newer. Run `claude --version` and `claude update` on the execution host, then restart the Gateway.
 - **Memory.** Before starting another warm process, Aurotrone needs 1024 MiB of available host memory and closes idle processes if needed. On a small VPS, set `agents.defaults.cliLiveSessionMinFreeMiB` to a lower whole number such as `512`, or `0` to skip the check. Lower values increase out-of-memory risk. At most 16 sessions stay warm.
 - **Restarts.** A changed model, system prompt, or tool surface starts a new subprocess. The saved Claude session keeps the conversation.
 - **Stop hooks.** If a Claude Code Stop hook rejects a reply, channels that deliver one final reply get only the accepted rewrite.
-- **Tool names.** Claude Code sees Aurotrone tools as `mcp__o__<name>` and can load a deferred one with `select:mcp__o__<name>`.
+- **Tool names.** Claude Code sees Aurotrone tools as `mcp__aurotrone__<name>` and can load a deferred one with `select:mcp__aurotrone__<name>`.
 - **Permissions.** Aurotrone always uses Claude Code's default permission mode and checks that each native tool is available to the run, even when Claude settings would preapprove it. Aurotrone's exec policy does not gate Claude's own tools or third-party MCP tools Claude calls.
 - **Questions.** `AskUserQuestion` uses Aurotrone's `ask_user` flow. If the user skips a question, Claude continues with its best judgment.
 - **Skills.** Selected skills stay in the system prompt, or load as a temporary plugin (`--plugin-dir`) where native plugins are kept.
@@ -302,7 +302,7 @@ The bundled Anthropic plugin registers for `claude-cli`:
 | Key                   | Value                                                                                                                                                                                                                  |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `command`             | `claude`                                                                                                                                                                                                               |
-| `args`                | `-p --output-format stream-json --include-partial-messages --verbose --setting-sources user --allowedTools mcp__o__* --disallowedTools ScheduleWakeup,CronCreate,CronList,Bash(run_in_background:true),Monitor` |
+| `args`                | `-p --output-format stream-json --include-partial-messages --verbose --setting-sources user --allowedTools mcp__aurotrone__* --disallowedTools ScheduleWakeup,CronCreate,CronList,Bash(run_in_background:true),Monitor` |
 | `output` / `input`    | `jsonl` / `stdin`                                                                                                                                                                                                      |
 | `liveSession`         | `claude-stdio`                                                                                                                                                                                                         |
 | `modelArg`            | `--model`                                                                                                                                                                                                              |
@@ -383,7 +383,7 @@ Add `manualCompaction` only when its command compacts the resumed session in pla
 With `bundleMcp: true`, Aurotrone starts a loopback HTTP MCP server for the CLI process and merges enabled bundle-MCP servers into the backend's MCP config. A per-run grant (`AUROTRONE_MCP_TOKEN`) limits access to the current attempt, session, account, and channel. The config is strict even when no MCP servers are enabled.
 
 - `claude-cli` uses a generated MCP config file. If Claude Code reports the `aurotrone` server as not connected during startup, the turn fails. Failed optional servers do not cause this.
-- `google-gemini-cli` uses a generated system settings file. Gemini CLI 0.60.0 and later ignore one not owned by root, so non-root runs on macOS or Linux that use an O-staged Gemini home carry the servers in user settings. A run with an exact tool list denies every other tool. It ignores `GEMINI_CLI_TRUST_WORKSPACE`, so workspace `.gemini/settings.json` hooks do not run.
+- `google-gemini-cli` uses a generated system settings file. Gemini CLI 0.60.0 and later ignore one not owned by root, so non-root runs on macOS or Linux that use an Aurotrone-staged Gemini home carry the servers in user settings. A run with an exact tool list denies every other tool. It ignores `GEMINI_CLI_TRUST_WORKSPACE`, so workspace `.gemini/settings.json` hooks do not run.
 
 **Messages.** Channel-origin turns can use the `message` tool for permitted reads and same-conversation actions, including reactions, until the turn ends.
 

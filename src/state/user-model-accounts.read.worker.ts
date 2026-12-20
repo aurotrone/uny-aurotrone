@@ -1,6 +1,6 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
-import type { OStateReadCommand } from "./o-state-read.types.js";
+import type { AurotroneStateReadCommand } from "./aurotrone-state-read.types.js";
 import {
   listUserProfileAuthLinksInDatabase,
   readPersonalAuthProfileAuthorizationInDatabase,
@@ -18,7 +18,7 @@ type UserModelAccountReadType =
 
 export function readUserModelAccountCommand(
   db: EngineConnection,
-  command: Extract<OStateReadCommand, { type: UserModelAccountReadType }>,
+  command: Extract<AurotroneStateReadCommand, { type: UserModelAccountReadType }>,
 ) {
   if (command.type === "userModelAccounts.authorization") {
     return {

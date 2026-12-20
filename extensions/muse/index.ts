@@ -1,6 +1,6 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createMuseAgentHarness, type MuseSessionBinding } from "./harness.js";
 
 export default definePluginEntry({

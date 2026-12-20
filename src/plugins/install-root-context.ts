@@ -5,7 +5,7 @@ import { resolveStateDir } from "../config/state-dir.js";
 import { resolveConfigDir } from "../infra/config-dir.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const PLUGIN_INSTALL_ROOT_CONTEXT_KEY = Symbol.for("o.pluginInstallRootContext");
+const PLUGIN_INSTALL_ROOT_CONTEXT_KEY = Symbol.for("aurotrone.pluginInstallRootContext");
 
 export type PluginInstallRoots = ReturnType<typeof resolvePluginInstallRoots>;
 

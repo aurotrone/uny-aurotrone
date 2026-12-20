@@ -6,7 +6,7 @@ import {
   replaceSessionEntrySync,
 } from "../../src/config/sessions/session-accessor.js";
 import { promptReport } from "../../src/config/sessions/system-prompt-report.test-support.js";
-import { createOTestState } from "../../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 
 type Setup = { uiRoot: string; sessions: number; port: number; endDate: string };
 export type UsageBenchFixture = {
@@ -35,7 +35,7 @@ const send = (value: object) =>
   new Promise<void>((resolve, reject) => {
     process.send!(value, (error) => (error ? reject(error) : resolve()));
   });
-const state = await createOTestState({
+const state = await createAurotroneTestState({
   label: "usage-model-cohort-volume",
   env: {
     AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",

@@ -10,7 +10,7 @@ import {
 import { readToolValidationErrorSummary } from "../agents/tool-error-summary.js";
 import type { QueueSettings } from "../auto-reply/reply/queue/types.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   reserveAgentTerminalEvent,
   getAgentEventLifecycleGeneration,
@@ -323,7 +323,7 @@ export type ChatAbortOps = {
     sessionKey?: string,
   ) => { sessionKey: string; agentId?: string; clientRunId: string } | undefined;
   agentRunSeq: Map<string, number>;
-  getRuntimeConfig?: () => OConfig;
+  getRuntimeConfig?: () => AurotroneConfig;
   broadcast: GatewayBroadcastFn;
   nodeSendToSession: (sessionKey: string, event: string, payload: unknown) => void;
   onRunAborted?: (runId: string) => void;
@@ -605,7 +605,7 @@ export function updateChatRunProvider(params: {
 export function abortChatRunsForProvider(
   ops: ChatAbortOps,
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     providerId: string;
     agentId?: string;
   },

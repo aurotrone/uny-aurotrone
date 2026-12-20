@@ -2,7 +2,7 @@ import path from "node:path";
 import { omitGatewayCredentialEnv } from "../infra/host-env-security.js";
 import { prependShellPath } from "../infra/login-shell-path-carrier.js";
 import { runWithMainThreadTask } from "../infra/main-thread-stall.js";
-import { getGatewayAgentGitHubBinDir } from "../infra/o-cli-shim.js";
+import { getGatewayAgentGitHubBinDir } from "../infra/aurotrone-cli-shim.js";
 import { findPathKey, removePathPrepend } from "../infra/path-prepend.js";
 import { carryShellScript } from "../infra/shell-script-carrier.js";
 import { buildGitHubExecLaunchArgv } from "./github-exec-launch.js";

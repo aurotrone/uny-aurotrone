@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Command } from "commander";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   mutateConfigFile,
   readConfigFileSnapshotForWrite,
-} from "o/plugin-sdk/config-mutation";
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/config-mutation";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { z } from "zod";
 import { buildOpenShellBaseArgv } from "./cli.js";
 import { resolveOpenShellPluginConfig } from "./config.js";
@@ -26,7 +26,7 @@ type WorkerOptions = {
   apply?: boolean;
 };
 
-function requireWorker(config: OConfig) {
+function requireWorker(config: AurotroneConfig) {
   const plugin = resolveOpenShellPluginConfig(config.plugins?.entries?.openshell?.config);
   if (!plugin.worker || plugin.providers.length === 0) {
     throw new Error(
@@ -67,7 +67,7 @@ async function readPairingTarget(file: string | undefined): Promise<string | und
   }
 }
 
-async function runOpenShellWorker(config: OConfig, sandbox: string, options: WorkerOptions) {
+async function runOpenShellWorker(config: AurotroneConfig, sandbox: string, options: WorkerOptions) {
   const { plugin, worker } = requireWorker(config);
   requireName(sandbox);
   const target = await readPairingTarget(options.targetFile);
@@ -320,7 +320,7 @@ async function configureWorkerProfile(sandbox: string, options: WorkerOptions) {
   );
 }
 
-export function registerOpenShellWorkerCli(program: Command, config: OConfig) {
+export function registerOpenShellWorkerCli(program: Command, config: AurotroneConfig) {
   const worker = program
     .command("openshell")
     .description("Manage OpenShell brokered workers")

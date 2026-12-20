@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/core";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setReefRuntime } from "./runtime.js";
 import { reefSetupWizard } from "./setup.js";
@@ -34,7 +34,7 @@ function createPrompter(handle = "auro", complete: boolean | "oauth" = false, ac
   };
 }
 
-function configure(cfg: OConfig = {}, prompter = createPrompter()) {
+function configure(cfg: AurotroneConfig = {}, prompter = createPrompter()) {
   return reefSetupWizard.configureInteractive({ cfg, prompter: prompter as never });
 }
 
@@ -43,7 +43,7 @@ function modelRuntime(id: RuntimeId) {
   return { "openai/gpt-5.6-terra": { agentRuntime: { id } } };
 }
 
-function explicitRuntime(main: RuntimeId, owner: RuntimeId, shared = false): OConfig {
+function explicitRuntime(main: RuntimeId, owner: RuntimeId, shared = false): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -63,7 +63,7 @@ let stateDir = "";
 
 beforeEach(() => {
   resetPluginStateStoreForTests();
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-reef-setup-"));
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reef-setup-"));
 });
 
 afterEach(() => {
@@ -105,7 +105,7 @@ it("rejects a different handle before reusing the stored identity keys", async (
 
 const runtimeCases: Array<{
   name: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   outcome: "default" | "preserve" | "reject" | "confirm";
   rejection?: string;
 }> = [

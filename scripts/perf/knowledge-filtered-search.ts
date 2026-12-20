@@ -49,7 +49,7 @@ registerHooks({
     if (context.parentURL === source.href && specifier.startsWith(".")) {
       return nextResolve(new URL(specifier, owner).href, context);
     }
-    const prefix = "o/plugin-sdk/";
+    const prefix = "aurotrone/plugin-sdk/";
     return nextResolve(
       specifier.startsWith(prefix)
         ? pathToFileURL(path.join(repo, "src/plugin-sdk", `${specifier.slice(prefix.length)}.ts`))

@@ -7,7 +7,7 @@ import { expect, it, vi } from "vitest";
 import type { SqliteWorkerRequest } from "../infra/sqlite-worker-contract.js";
 import { reserveSqliteWorkerInputPreparation as reserveInput } from "../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { captureWsEventAsync, finalizeDebugProxyCaptureAsync } from "./runtime.js";
 import { acquireDebugProxyCaptureStoreAsync } from "./store.async.js";
@@ -57,7 +57,7 @@ function holdCaptureReply(boundary: "cold" | "write") {
 }
 
 it.each(["cold", "write"] as const)("reserves bytes during %s admission", async (boundary) =>
-  withOTestState(
+  withAurotroneTestState(
     { scenario: "external-service", label: "capture-input-admission" },
     async (state) => {
       const settings = resolveDebugProxySettings(state.env);

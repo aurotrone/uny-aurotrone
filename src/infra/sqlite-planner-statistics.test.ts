@@ -135,7 +135,7 @@ describe("SQLite planner maintenance", () => {
   it.runIf(optimizeAllTables)(
     "answers read-only exactly when optimize would refresh statistics",
     () => {
-      const pathname = path.join(makeTempDir(tempDirs, "o-planner-"), "store.sqlite");
+      const pathname = path.join(makeTempDir(tempDirs, "aurotrone-planner-"), "store.sqlite");
       const writer = openNodeSqliteDatabase(pathname);
       const observations: Array<{ step: string; readOnly: boolean; sqlite: boolean }> = [];
       const observe = (step: string, change: string) => {

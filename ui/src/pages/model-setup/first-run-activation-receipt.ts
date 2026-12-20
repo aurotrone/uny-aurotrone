@@ -7,8 +7,8 @@ import { listen } from "../../lib/reactive/listener.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import { activationTimeoutForKind, type ModelSetupWizardRecovery } from "./state.ts";
 
-const FIRST_RUN_ACTIVATION_RECEIPT_KEY = "o.modelSetup.pendingActivation.v1";
-const DEVICE_IDENTITY_KEY = "o-device-identity-v1";
+const FIRST_RUN_ACTIVATION_RECEIPT_KEY = "aurotrone.modelSetup.pendingActivation.v1";
+const DEVICE_IDENTITY_KEY = "aurotrone-device-identity-v1";
 const ACTIVATION_DEADLINE_SAFETY_MS = 5_000;
 const receiptClearedListeners = new Set<(receipt: string) => void>();
 

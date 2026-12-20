@@ -25,7 +25,7 @@ type SessionRowSelectionMetric = {
 };
 
 const rowSelections = resolveGlobalSingleton(
-  Symbol.for("o.sessionRowSelectionMetrics"),
+  Symbol.for("aurotrone.sessionRowSelectionMetrics"),
   () => {
     const sampledFirstDifferences: Record<string, number> = {};
     return {
@@ -165,7 +165,7 @@ const state = resolveGlobalSingleton<{
   snapshot: GatewayWorkMetricsSnapshot | undefined;
   listeners: Set<Listener>;
   demand: { onChanged: () => void };
-}>(Symbol.for("o.gatewayWorkMetrics"), () => ({
+}>(Symbol.for("aurotrone.gatewayWorkMetrics"), () => ({
   snapshot: undefined,
   listeners: new Set<Listener>(),
   demand: { onChanged: () => {} },

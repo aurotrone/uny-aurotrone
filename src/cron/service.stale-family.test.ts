@@ -5,12 +5,12 @@ import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statem
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { cronTestDeps, cronTestJob } from "./service.fixture-builders.test-support.js";
 import { CronService } from "./service.js";
 import { deleteStaleCronJobFamilyRows, type CronJobFamilyIdentity } from "./store/row-codec.js";
@@ -27,14 +27,14 @@ function makeJob(id: string, fields: Partial<CronStoredJob> = {}): CronStoredJob
 }
 
 const durableTables = ["cron_jobs", "cron_job_scratch", "cron_job_runtime_authorities"];
-const readDurableRows = (db: EngineConnection = openOStateDatabase().db) =>
+const readDurableRows = (db: EngineConnection = openAurotroneStateDatabase().db) =>
   durableTables.map((table) =>
     db.prepare(`SELECT * FROM ${table} ORDER BY store_key, job_id`).all(),
   );
 
 async function expectPersisted(expected: ReturnType<typeof readDurableRows>) {
   expect(readDurableRows()).toEqual(expected);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(readDurableRows()).toEqual(expected);
 }
 
@@ -47,7 +47,7 @@ async function withFamilyStore(
   }) => Promise<void>,
   workload = { unrelatedCount: 3, descriptionBytes: 32 },
 ) {
-  await withOTestState({ label: "cron-stale-family" }, async (state) => {
+  await withAurotroneTestState({ label: "cron-stale-family" }, async (state) => {
     const activeStore = state.statePath("cron", "jobs.json");
     const staleStore = state.statePath("obsolete", "cron", "jobs.json");
     const ownedFields = { name: family.name, description: family.ownerPluginTag };
@@ -69,7 +69,7 @@ async function withFamilyStore(
     ];
     seedCronStoreInCurrentDatabase(activeStore, { version: 1, jobs: [active] });
     seedCronStoreInCurrentDatabase(staleStore, { version: 1, jobs: stale });
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const insert = db.prepare(
         "INSERT INTO cron_job_scratch (store_key, job_id, content, revision, updated_at_ms) VALUES (?, ?, ?, 1, 1800000000000)",
       );
@@ -87,10 +87,10 @@ async function withFamilyStore(
       await cron.list({ includeDisabled: true });
       await run({
         cron,
-        db: requireNativeSqliteDatabase(openOStateDatabase().db),
+        db: requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
         staleStore,
         removeFamilyNative: async (identity) =>
-          runOStateWriteTransaction(({ db }) =>
+          runAurotroneStateWriteTransaction(({ db }) =>
             deleteStaleCronJobFamilyRows(db, activeStore, identity),
           ),
       });

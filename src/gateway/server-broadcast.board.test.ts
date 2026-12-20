@@ -11,12 +11,12 @@ import {
   deleteSessionEntryLifecycle,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { boardStore } from "./board-store.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { progressCardStore } from "./progress-card-store.js";
@@ -52,7 +52,7 @@ const registry = (peers: Peer[]) => new GatewayClientRegistry(peers.map(({ clien
 const frames = (peer: Peer) =>
   peer.socket.send.mock.calls.map(([wire]) => JSON.parse(String(wire)));
 const withBoardState = (run: () => Promise<void>) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
 const humanActor = (id: string) => ({ type: "human" as const, source: "profile" as const, id });
 function scopedPeers(names: string[], keys: string[]) {
   const peers = names.map(readPeer);
@@ -90,7 +90,7 @@ describe("board and progress event session ownership", () => {
     "delivers $feature events only to the canonical draft owner in $scope mode",
     async ({ scope, feature }) => {
       await withBoardState(async () => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           ...rolePolicyConfig(),
           agents: {
             ownership: "explicit",
@@ -267,7 +267,7 @@ describe("collaboration event scope guards", () => {
     { event: "board.command", scope: "operator.sessions.write" },
   ])("filters $event after creator replacement ($scope)", async ({ event, scope }) => {
     await withBoardState(async () => {
-      const cfg: OConfig = {};
+      const cfg: AurotroneConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const sessionKey = "agent:main:draft-owner-filter";
       const ownerActor = humanActor("profile-owner");
@@ -542,7 +542,7 @@ describe("collaboration event scope guards", () => {
 
 it("delivers committed collector updates to a parent-only cross-agent viewer", async () => {
   await withBoardState(async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...rolePolicyConfig(),
       agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
     };

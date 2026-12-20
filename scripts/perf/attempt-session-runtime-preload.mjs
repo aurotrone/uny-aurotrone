@@ -27,7 +27,7 @@ if (isMainThread) {
   );
   assert(records.size === 1, "Expected one measured-build duration observer");
   const [record] = records;
-  channel("o.agent-database.reservation").subscribe((event) => {
+  channel("aurotrone.agent-database.reservation").subscribe((event) => {
     if (event.caller === "history.hydration" || event.caller === "history.model-context") {
       record(`${event.caller}.queue`, event.queueWaitMs);
       record(`${event.caller}.execution`, event.writerExecutionMs);

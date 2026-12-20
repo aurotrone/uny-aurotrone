@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { modelKey } from "../../shared/model-key.js";
 import { normalizePluginsConfig } from "../config-state.js";
@@ -171,7 +171,7 @@ export function resolvePluginPolicyId(
 }
 
 export function resolvePluginLlmPolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   pluginId: string | undefined,
 ): RuntimeLlmPolicy | undefined {
   if (!pluginId) {

@@ -1,7 +1,7 @@
-import { reportChannelRoomJoin } from "o/plugin-sdk/channel-join-intro-runtime";
-import type { PluginRuntime, RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { normalizeOptionalString, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
+import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CoreConfig, MatrixRoomConfig } from "../../types.js";
 import { readMatrixMessages } from "../actions/messages.js";
 import { getMatrixRoomInfo } from "../actions/room.js";

@@ -28,7 +28,7 @@ const {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function makeTempDir(prefix = "o-install-scan-") {
+function makeTempDir(prefix = "aurotrone-install-scan-") {
   return tempDirs.make(prefix);
 }
 
@@ -110,11 +110,11 @@ function scanSkill(bundled: boolean) {
     installId: "node",
     logger: {},
     skillName,
-    origin: { type: bundled ? "o-bundled" : "workspace", skillName, installId: "node" },
+    origin: { type: bundled ? "aurotrone-bundled" : "workspace", skillName, installId: "node" },
     source: bundled
       ? { kind: "bundled", authority: "aurotrone", mutable: false, network: false }
       : { kind: "workspace", authority: "user", mutable: true, network: false },
-    sourceDir: bundled ? "/tmp/o-bundled-skill/peekaboo" : "/tmp/local-skill",
+    sourceDir: bundled ? "/tmp/aurotrone-bundled-skill/peekaboo" : "/tmp/local-skill",
   });
 }
 
@@ -141,7 +141,7 @@ async function hostLinkFixture() {
 }
 
 async function addEscapingDependencyLink(rootDir: string) {
-  const outsideRoot = makeTempDir("o-install-outside-");
+  const outsideRoot = makeTempDir("aurotrone-install-outside-");
   const dependencyLink = path.join(rootDir, "node_modules", "outside-package");
   await fs.mkdir(path.dirname(dependencyLink), { recursive: true });
   await fs.symlink(outsideRoot, dependencyLink, "junction");
@@ -184,7 +184,7 @@ describe("install security scan official bypass", () => {
       packageName: "@aurotrone/matrix",
       requestedSpecifier: "@aurotrone/matrix@latest",
       source: officialSource,
-      sourcePath: "/tmp/o-official-npm",
+      sourcePath: "/tmp/aurotrone-official-npm",
     });
   it.each([
     ["bundled skill", () => scanSkill(true), false, true],
@@ -244,7 +244,7 @@ describe("installed dependency tree scan", () => {
 
   it("rejects an aurotrone dependency symlink that does not target the trusted host", async () => {
     const { hostLink, request } = await hostLinkFixture();
-    const outsideRoot = makeTempDir("o-install-outside-");
+    const outsideRoot = makeTempDir("aurotrone-install-outside-");
     await fs.writeFile(path.join(outsideRoot, "package.json"), '{"name":"aurotrone"}', "utf8");
     await fs.symlink(outsideRoot, hostLink, "junction");
 
@@ -475,7 +475,7 @@ describe("plugin install policy warnings", () => {
 
 describe("installed plugin runtime compatibility", () => {
   it("warns for resolved transitive runtime dependencies without blocking trusted installs", async () => {
-    const root = makeTempDir("o-install-runtime-compatibility-");
+    const root = makeTempDir("aurotrone-install-runtime-compatibility-");
     const writePackage = async (
       name: string,
       source: string,

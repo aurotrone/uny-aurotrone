@@ -10,10 +10,10 @@ import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js"
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { openOAgentSqliteWorkerStore } from "../../state/o-agent-worker-store.js";
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
 import { openMemoryContextEngineTurnOutboxStore } from "./context-engine-turn-outbox-memory.js";
 import type {
   ContextEngineTurnOutboxWorkerStore,
@@ -34,12 +34,12 @@ async function runContextEngineTurnOutboxCommand(
   const options = {
     agentId: target.agentId,
     env,
-    path: resolveOAgentSqlitePath({ agentId: target.agentId, env, path: target.path }),
+    path: resolveAurotroneAgentSqlitePath({ agentId: target.agentId, env, path: target.path }),
   };
-  const execution = await captureOAgentDatabaseExecutionAsync(options);
+  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
   try {
     const worker =
-      await openOAgentSqliteWorkerStore<ContextEngineTurnOutboxWorkerOperations>(
+      await openAurotroneAgentSqliteWorkerStore<ContextEngineTurnOutboxWorkerOperations>(
         options,
         { execution },
         {

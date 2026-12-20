@@ -10,7 +10,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readImageMetadataFromHeader } from "../media/image-header-metadata.js";
 import * as imageOps from "../media/image-ops.js";
 import { encodePngRgba } from "../media/png-encode.js";
@@ -97,25 +97,25 @@ it("reports pinned-read rejection instead of claiming the avatar is local", asyn
   });
 });
 
-it.each(["/avatar/main", "/o/avatar/main"])(
+it.each(["/avatar/main", "/aurotrone/avatar/main"])(
   "preserves same-origin route %s",
   async (avatar) => {
     const { cfg } = avatarFixture();
-    cfg.gateway = { controlUi: { basePath: "/o" } };
+    cfg.gateway = { controlUi: { basePath: "/aurotrone" } };
 
     expect(await projectSelected(avatar, cfg)).toEqual({
-      avatar: "/o/avatar/main",
+      avatar: "/aurotrone/avatar/main",
       resolution: null,
     });
   },
 );
 
 function avatarFixture(basePath = "", initialIdentity: { avatar?: string; emoji?: string } = {}) {
-  const workspace = tempRoots.make("o-avatar-");
-  const entries: NonNullable<OConfig["agents"]>["entries"] = {
+  const workspace = tempRoots.make("aurotrone-avatar-");
+  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {
     main: { workspace, identity: initialIdentity },
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...(basePath ? { gateway: { controlUi: { basePath } } } : {}),
     agents: { entries },
   };

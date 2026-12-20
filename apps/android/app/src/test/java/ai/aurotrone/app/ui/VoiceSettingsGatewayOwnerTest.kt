@@ -1,15 +1,15 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayTalkSetupState
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeGatewayTestFixture
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.drainWithMainLooper
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.GatewayTalkSetupState
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.drainWithMainLooper
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.content.Context
 import android.speech.SpeechRecognizer
 import androidx.compose.runtime.mutableStateOf

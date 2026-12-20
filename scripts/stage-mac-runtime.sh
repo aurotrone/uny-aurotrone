@@ -14,14 +14,14 @@ case "${AUROTRONE_MAC_SIGNING_VARIANT:-standard}" in
 esac
 
 
-SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/o-mac-runtime.XXXXXX")"
+SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-mac-runtime.XXXXXX")"
 trap 'rm -rf "$SCRATCH"' EXIT
 mkdir -p "$(dirname "$DESTINATION")"
 STAGE="$(cd "$(dirname "$DESTINATION")" && mktemp -d "$PWD/.aurotrone-mac-runtime.XXXXXX")"
 trap 'rm -rf "$STAGE" "$SCRATCH"' EXIT
 mkdir -p "$SCRATCH/home" "$SCRATCH/package"
 node "$ROOT_DIR/scripts/lib/desktop-runtime-plugins.mjs" plan "$ROOT_DIR" > "$SCRATCH/plugins.json"
-PACKAGE_ARGS=(--skip-build --pnpm-pack --runtime-only --allow-unreleased-changelog --output-dir "$SCRATCH/package" --output-name o.tgz)
+PACKAGE_ARGS=(--skip-build --pnpm-pack --runtime-only --allow-unreleased-changelog --output-dir "$SCRATCH/package" --output-name aurotrone.tgz)
 while IFS= read -r plugin; do
   [[ -z "$plugin" ]] || PACKAGE_ARGS+=(--bundle-plugin "$plugin")
 done < <(node -e 'for (const id of require(process.argv[1]).pluginIds) console.log(id)' "$SCRATCH/plugins.json")
@@ -35,7 +35,7 @@ TARBALL="$(env -i HOME="$SCRATCH/home" PATH="$PATH" TMPDIR="$SCRATCH" \
   AUROTRONE_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS="${AUROTRONE_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS:-}" \
   AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS="${AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS:-}" \
   AUROTRONE_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS="${AUROTRONE_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS:-}" \
-  node "$ROOT_DIR/scripts/package-o-for-docker.mjs" \
+  node "$ROOT_DIR/scripts/package-aurotrone-for-docker.mjs" \
   "${PACKAGE_ARGS[@]}")"
 [[ -f "$TARBALL" ]] || { echo "ERROR: Canonical runtime package missing" >&2; exit 1; }
 
@@ -62,16 +62,16 @@ env -i HOME="$SCRATCH/home" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
       export npm_config_cpu="${arch/x86_64/x64}"
       install_node darwin "$npm_config_cpu"
       export PATH="$(node_dir)/bin:$tools_path"
-      install_o
+      install_aurotrone
       mkdir -p "$stage/installed-$arch/lib/node_modules"
-      mv "$(node_dir)/lib/node_modules/o" "$stage/installed-$arch/lib/node_modules/o"
+      mv "$(node_dir)/lib/node_modules/aurotrone" "$stage/installed-$arch/lib/node_modules/aurotrone"
     done
   ' bash "$ROOT_DIR" "$SCRATCH" "$TARBALL" "$STAGE" "$@"
 
 for arch in "$@"; do
 node "$ROOT_DIR/scripts/lib/desktop-runtime-plugins.mjs" stamp \
-  "$STAGE/installed-$arch/lib/node_modules/o" "$SCRATCH/plugins.json"
-node - "$STAGE/installed-$arch/lib/node_modules/o" "$arch" "$SCRATCH/plugins.json" <<'JS'
+  "$STAGE/installed-$arch/lib/node_modules/aurotrone" "$SCRATCH/plugins.json"
+node - "$STAGE/installed-$arch/lib/node_modules/aurotrone" "$arch" "$SCRATCH/plugins.json" <<'JS'
 const fs = require("node:fs");
 const path = require("node:path");
 const [root, arch, planFile] = process.argv.slice(2);
@@ -137,13 +137,13 @@ JS
   fi
 done
 
-cat > "$STAGE/runtime/lib/node_modules/o/o-install-owner.json" <<'JSON'
-{"schemaVersion":1,"owner":"macos-app","displayName":"O.app","updateHint":"Update O.app to update this Gateway."}
+cat > "$STAGE/runtime/lib/node_modules/aurotrone/aurotrone-install-owner.json" <<'JSON'
+{"schemaVersion":1,"owner":"macos-app","displayName":"Aurotrone.app","updateHint":"Update Aurotrone.app to update this Gateway."}
 JSON
 
 bun_archs=()
 for arch in "$@"; do bun_archs+=("${arch/x86_64/x64}"); done
-/bin/bash "$ROOT_DIR/scripts/stage-o-bun.sh" "$STAGE/runtime" darwin "${bun_archs[@]}"
+/bin/bash "$ROOT_DIR/scripts/stage-aurotrone-bun.sh" "$STAGE/runtime" darwin "${bun_archs[@]}"
 sqlite_arch="$1"
 [[ "$#" -eq 1 ]] || sqlite_arch=universal
 /bin/bash "$ROOT_DIR/scripts/build-mac-sqlite.sh" "$sqlite_arch" "$STAGE/runtime"

@@ -49,7 +49,7 @@ export function configurePrepareGitHooks(params = {}) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  if (existsSync(join(DEFAULT_PACKAGE_ROOT, "src/state/o-state-schema.sql"))) {
+  if (existsSync(join(DEFAULT_PACKAGE_ROOT, "src/state/aurotrone-state-schema.sql"))) {
     const generated = spawnSync(
       process.execPath,
       [fileURLToPath(resolveRuntimeBootstrapToolingEntrypointUrl("kyselyTypes"))],

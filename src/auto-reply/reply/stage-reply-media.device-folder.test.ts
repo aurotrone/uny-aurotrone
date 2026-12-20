@@ -6,7 +6,7 @@ import { detectAndLoadPromptImages } from "../../agents/embedded-agent-runner/ru
 import { createParticipationTestAuthority } from "../../agents/participation-ceiling.test-support.js";
 import { prepareCoreToolPolicy } from "../../agents/prepared-tool-surface.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { TINY_PNG_BASE64 } from "../../gateway/server-methods/chat-message.test-fixtures.js";
 import { cleanOldMedia } from "../../media/store.js";
 import {
@@ -25,7 +25,7 @@ async function stage(
     image = false,
   }: {
     sessionKey?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     run?: Parameters<typeof stageReplyMedia>[0]["run"];
     image?: boolean;
   } = {},

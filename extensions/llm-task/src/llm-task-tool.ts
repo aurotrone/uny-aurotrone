@@ -1,19 +1,19 @@
-import { buildModelAliasIndex, resolveModelRefFromString } from "o/plugin-sdk/agent-runtime";
+import { buildModelAliasIndex, resolveModelRefFromString } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   type JsonSchemaObject,
   validateJsonSchemaValue,
-} from "o/plugin-sdk/json-schema-runtime";
-import { readFiniteNumberParam, readPositiveIntegerParam } from "o/plugin-sdk/param-readers";
-import type { AnyAgentTool, OPluginApi } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
+import { readFiniteNumberParam, readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
+import type { AnyAgentTool, AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asPositiveSafeInteger,
   normalizeOptionalString,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { llmTaskToolDefinition } from "./llm-task-tool-definition.js";
 
-export function createLlmTaskTool(api: OPluginApi) {
+export function createLlmTaskTool(api: AurotronePluginApi) {
   return {
     ...llmTaskToolDefinition,
 

@@ -2,7 +2,7 @@ import {
   isIrohEndpointKey,
   type ClientRecoveryRequest,
   type BrowserDeviceKeys,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { EnrollmentSelection } from "./client-recovery.js";
 import type { JoinMail, JoinResult } from "./live-membership.js";
 import type { CeremonyRelay } from "./reset-relay.js";
@@ -53,7 +53,7 @@ export type EnrollRelay = {
   ): Promise<void>;
 };
 
-const HOLDER_HEADER = "x-o-registration-holder";
+const HOLDER_HEADER = "x-aurotrone-registration-holder";
 
 /** Discovery's v2 ceremony routes over fetch. Responses are parsed, never trusted beyond shape. */
 export function createCeremonyRelay(

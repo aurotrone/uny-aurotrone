@@ -43,7 +43,7 @@ const arms = [
 ];
 for (let sample = 1; sample <= runs; sample++) {
   for (const { arm, entry, pluginRoot } of arms) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-registration-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-registration-"));
     try {
       for (const name of ["home", "state", "tmp", "workspace"]) {
         fs.mkdirSync(path.join(root, name));

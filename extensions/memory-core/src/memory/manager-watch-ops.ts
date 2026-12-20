@@ -1,6 +1,6 @@
-import { materializeErrorStack } from "o/plugin-sdk/error-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import type { MemorySyncParams } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { MemorySyncParams } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { LocalMemoryFileWatcher } from "./local-file-watcher.js";
 import { MemoryManagerSyncBase } from "./manager-sync-base.js";
 

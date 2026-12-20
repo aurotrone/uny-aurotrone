@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -22,7 +22,7 @@ it(
   "names a session-controller interrupt of an isolated cron run, not a restart",
   { timeout: 180_000 },
   async ({ signal }) => {
-    await withOTestState(kernelGatewayTestStateOptions("cron-operator-abort"), async () => {
+    await withAurotroneTestState(kernelGatewayTestStateOptions("cron-operator-abort"), async () => {
       let jobId = "";
       let held = createDeferredCore();
       let release = createDeferredCore();

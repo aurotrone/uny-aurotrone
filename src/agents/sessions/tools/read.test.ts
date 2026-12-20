@@ -57,7 +57,7 @@ function memoryRead(content: string | Buffer, detectImageMimeType?: () => Promis
 }
 
 async function fileFixture(name: string, content: string | Buffer, options?: ReadToolOptions) {
-  const tempDir = tempDirs.make("o-read-");
+  const tempDir = tempDirs.make("aurotrone-read-");
   const filePath = path.join(tempDir, name);
   await fs.writeFile(filePath, content);
   return { tempDir, filePath, tool: createReadToolDefinition(tempDir, options) };
@@ -158,7 +158,7 @@ console.log("headless-read-ok");`,
   });
 
   it("reads managed inbound media refs as image files", async () => {
-    const stateDir = tempDirs.make("o-read-media-");
+    const stateDir = tempDirs.make("aurotrone-read-media-");
     const mediaId = `read-tool-${Date.now()}-${Math.random().toString(36).slice(2)}.png`;
     const mediaPath = path.join(stateDir, "media", "inbound", mediaId);
     await fs.mkdir(path.dirname(mediaPath), { recursive: true });
@@ -196,7 +196,7 @@ console.log("headless-read-ok");`,
   });
 
   it("explains that directory paths must be listed before reading a file", async () => {
-    const tempDir = tempDirs.make("o-read-directory-");
+    const tempDir = tempDirs.make("aurotrone-read-directory-");
     const tool = createReadToolDefinition(tempDir);
     await expect(executeRead(tool, { path: ".", optional: true })).rejects.toThrow(
       "Read requires a file path, but . is a directory. List the directory, then read a specific file.",
@@ -226,7 +226,7 @@ console.log("headless-read-ok");`,
   });
 
   it.runIf(process.platform !== "win32")("rejects FIFOs without a writer", async () => {
-    const tempDir = tempDirs.make("o-read-fifo-");
+    const tempDir = tempDirs.make("aurotrone-read-fifo-");
     const fifoPath = path.join(tempDir, "live.pipe");
     expect(spawnSync("mkfifo", [fifoPath]).status).toBe(0);
     const tool = createReadToolDefinition(tempDir);
@@ -248,7 +248,7 @@ console.log("headless-read-ok");`,
     if (outcome.kind === "timeout") {
       const writer = spawn(
         "/bin/sh",
-        ["-c", 'while :; do printf x > "$1"; done', "o-read-fifo", fifoPath],
+        ["-c", 'while :; do printf x > "$1"; done', "aurotrone-read-fifo", fifoPath],
         { stdio: "ignore" },
       );
       const writerExit = once(writer, "exit");
@@ -639,7 +639,7 @@ console.log("headless-read-ok");`,
   });
 
   it("waits for an aliased queued write before reading the same new file", async () => {
-    const tempDir = tempDirs.make("o-read-write-order-");
+    const tempDir = tempDirs.make("aurotrone-read-write-order-");
     const realDir = path.join(tempDir, "real");
     const aliasDir = path.join(tempDir, "alias");
     await fs.mkdir(realDir);
@@ -652,7 +652,7 @@ console.log("headless-read-ok");`,
   });
 
   it("queues every accepted Unicode spelling before reading a new file", async () => {
-    const tempDir = tempDirs.make("o-read-unicode-order-");
+    const tempDir = tempDirs.make("aurotrone-read-unicode-order-");
     const writePath = path.join(tempDir, "caf\u00e9.txt");
     const readPath = path.join(tempDir, "cafe\u0301.txt");
     const { result, readAccess } = await queuedRead(

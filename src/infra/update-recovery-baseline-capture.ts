@@ -16,8 +16,8 @@ import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { ensurePrivateSnapshotRepositoryRoot } from "../snapshot/local-repository.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import { resolveBackupConfigCapture } from "./backup-config-capture.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
@@ -221,7 +221,7 @@ export function captureUpdateRecoveryBaseline(params: {
     const collectResources = () =>
       resolveDatabaseFamilyEngines(snapshot.sourceConfig).state === "postgres"
         ? collect()
-        : withOStateDatabaseReadSnapshot(collect, { env });
+        : withAurotroneStateDatabaseReadSnapshot(collect, { env });
     const declared = await collectResources();
     assertCurrent();
     for (const resource of declared) {

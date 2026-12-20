@@ -30,7 +30,7 @@ export function registerSharedClientInferenceTests(
 ): void {
   it.each<[string, Partial<CodexAppServerStartOptions>, boolean]>([
     ["managed Desktop", {}, true],
-    ["generation-bound package", { command: "/cache/o/codex" }, true],
+    ["generation-bound package", { command: "/cache/aurotrone/codex" }, true],
     ["explicit Desktop override", { commandSource: "config" }, false],
     [
       "managed Desktop proxy",
@@ -68,7 +68,7 @@ export function registerSharedClientInferenceTests(
     const client = await getLeasedSharedCodexAppServerClient({
       config: {},
       pluginConfig: { computerUse: { enabled: true, autoInstall: false } },
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       startOptions: options,
     });
     onTestFinished(async () => {
@@ -102,7 +102,7 @@ export function registerSharedClientInferenceTests(
         "x-codex-turn-metadata": JSON.stringify({
           thread_id: "parent",
           request_kind: "turn",
-          o_inference_generation: registration.generation,
+          aurotrone_inference_generation: registration.generation,
         }),
       },
     };
@@ -123,10 +123,10 @@ export function registerSharedClientInferenceTests(
     const clientPromise = getLeasedSharedCodexAppServerClient({
       config: {},
       pluginConfig: { computerUse: { enabled: false } },
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       startOptions: { ...startOptions, commandSource: "config" },
     });
-    await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
     const client = await clientPromise;
 
     expect(readCodexAppServerClientDesktopGeneration(client)).toEqual(generation);

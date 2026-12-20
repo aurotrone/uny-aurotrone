@@ -52,7 +52,7 @@ export function GatewayStatus(params: GatewayStatusProps & { row?: boolean }): J
   );
   return (
     <Show when={params.kind}>
-      <o-tooltip
+      <aurotrone-tooltip
         class="gateway-status-tooltip"
         prop:content={params.lastError ? redactLoginFailureError(params.lastError) : ""}
         prop:descriptionTarget={canRetry() ? () => retry ?? null : undefined}
@@ -82,7 +82,7 @@ export function GatewayStatus(params: GatewayStatusProps & { row?: boolean }): J
             <Show when={!params.row}>{content()}</Show>
           )}
         </span>
-      </o-tooltip>
+      </aurotrone-tooltip>
     </Show>
   );
 }

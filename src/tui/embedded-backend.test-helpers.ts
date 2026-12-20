@@ -51,7 +51,7 @@ export function localSessionEntry(
     cfg: {},
     agentId: opts?.agentId ?? parseAgentSessionKey(sessionKey)?.agentId ?? "main",
     canonicalKey: sessionKey,
-    storePath: "/tmp/o-sessions.json",
+    storePath: "/tmp/aurotrone-sessions.json",
     store: {},
     entry: {},
     ...overrides,

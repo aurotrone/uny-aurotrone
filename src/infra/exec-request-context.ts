@@ -69,11 +69,11 @@ type ExecRequestTurn = {
   continues: boolean;
 };
 
-const state = resolveGlobalSingleton(Symbol.for("o.execRequestContext"), () => ({
-  context: new AsyncContext<ExecRequestTurn>(Symbol.for("o.execRequestContext.turn")),
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.execRequestContext"), () => ({
+  context: new AsyncContext<ExecRequestTurn>(Symbol.for("aurotrone.execRequestContext.turn")),
   turns: new Set<ExecRequestTurn>(),
 }));
-const EVENT_OWNERS = Symbol.for("o.execRequestEventOwners");
+const EVENT_OWNERS = Symbol.for("aurotrone.execRequestEventOwners");
 type OwnedEvent = { [EVENT_OWNERS]?: readonly ExecRequestOwner[] };
 
 export type ExecRequestOwnerRef = Readonly<{

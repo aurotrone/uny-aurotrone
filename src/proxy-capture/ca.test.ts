@@ -42,7 +42,7 @@ function generatePair(marker: string, afterWrite?: (args: string[]) => void): vo
 }
 
 async function makeCertPaths(stale?: string) {
-  const certDir = await tempDirs.make("o-proxy-ca-");
+  const certDir = await tempDirs.make("aurotrone-proxy-ca-");
   const certPath = path.join(certDir, "root-ca.pem");
   const keyPath = path.join(certDir, "root-ca-key.pem");
   if (stale) {

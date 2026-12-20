@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import type {
   PluginHookInboundClaimEvent,
   PluginHookMediaFact,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type { CodexUserInput } from "./app-server/protocol.js";
 
 const IMAGE_EXTENSIONS = new Set([".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"]);

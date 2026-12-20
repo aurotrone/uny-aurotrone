@@ -1,10 +1,10 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { readAcpResumeSessionOwner } from "./session-meta-resume.js";
 
 type AcpResumeSessionOwnership = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ownerAgentId: string;
   runtimeAgentId: string;
   backendId?: string;

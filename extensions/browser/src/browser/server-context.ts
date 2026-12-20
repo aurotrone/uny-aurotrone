@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { resolveCdpControlPolicy } from "./cdp-reachability-policy.js";
 import { usesFastLoopbackCdpProbeClass } from "./cdp-timeouts.js";
 import { redactCdpUrl } from "./cdp.helpers.js";
-import { resolveOUserDataDir } from "./chrome.js";
+import { resolveAurotroneUserDataDir } from "./chrome.js";
 import { getOwnBrowserProfile, resolveProfile, type ResolvedBrowserProfile } from "./config.js";
 import {
   BrowserProfileNotFoundError,
@@ -184,7 +184,7 @@ function createProfileContext(
           `reset-profile is only supported for local profiles (profile "${profile.name}" is remote).`,
         );
       }
-      const userDataDir = resolveOUserDataDir(profile.name);
+      const userDataDir = resolveAurotroneUserDataDir(profile.name);
       assertProfileLifecycleContext({ state: state(), runtime: profileState });
       profileState.managedLaunchFailure = undefined;
       let result: Awaited<ReturnType<ProfileContext["resetProfile"]>> = {

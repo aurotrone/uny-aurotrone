@@ -89,12 +89,12 @@ export function createWorkerDeployChunking(): {
         },
         {
           name: "sqlite-schema",
-          test: /(?:^|[\\/])src[\\/]state[\\/]o-state-db\.ts$/u,
+          test: /(?:^|[\\/])src[\\/]state[\\/]aurotrone-state-db\.ts$/u,
           includeDependenciesRecursively: false,
         },
         {
           name: "sqlite-backend",
-          test: /(?:^|[\\/])src[\\/]state[\\/]o-state\.worker\.ts$/u,
+          test: /(?:^|[\\/])src[\\/]state[\\/]aurotrone-state\.worker\.ts$/u,
           includeDependenciesRecursively: false,
         },
         {

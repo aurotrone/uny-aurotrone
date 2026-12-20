@@ -22,25 +22,25 @@ import {
   saveAuthProfileStore,
 } from "../agents/auth-profiles/store-runtime.js";
 import { upsertAuthProfileWithLockOrThrow } from "../agents/auth-profiles/upsert-with-lock.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
-import * as stateDb from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { captureAuthProfileCredentialAuthority } from "../state/user-model-account-authority.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { readMainDatabasePosixLocks } from "./sqlite-posix-locks.test-support.js";
 import { extractSqliteTableSchema } from "./sqlite-schema-sql.js";
@@ -62,7 +62,7 @@ async function inspectCopy(fixture: Awaited<ReturnType<typeof createEmptyFixture
   });
 }
 
-function detectLegacy(env: NodeJS.ProcessEnv, homedir?: () => string, config?: OConfig) {
+function detectLegacy(env: NodeJS.ProcessEnv, homedir?: () => string, config?: AurotroneConfig) {
   return doctor.detectLegacyStateMigrations({
     cfg: { ...config, plugins: { enabled: false } },
     env,
@@ -124,7 +124,7 @@ function sharedAuth(env: NodeJS.ProcessEnv) {
 const NO_CHANGES = { changes: [], warnings: [] };
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const ownerStates: OTestState[] = [];
+const ownerStates: AurotroneTestState[] = [];
 let ownerFixtureRun: Promise<void> | undefined;
 let unregisterAfterClose: (() => void) | undefined;
 
@@ -140,12 +140,12 @@ afterEach(async () => {
   ownerFixtureRun = undefined;
   vi.restoreAllMocks();
   sqlite.closeAuthProfileReadPool();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   unregisterAfterClose?.();
   unregisterAfterClose = undefined;
-  closeOAgentDatabasesForTest();
-  await stateDb.closeOStateDatabaseAsync();
-  stateDb.closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  await stateDb.closeAurotroneStateDatabaseAsync();
+  stateDb.closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   for (const state of ownerStates.splice(0).toReversed()) {
     await state.cleanup();
@@ -173,12 +173,12 @@ async function createFixture() {
 
 async function createEmptyFixture(createSourceDatabase: boolean, isolated = false) {
   const owner = isolated
-    ? await createOTestState({ prefix: "o-shared-auth-" })
+    ? await createAurotroneTestState({ prefix: "aurotrone-shared-auth-" })
     : undefined;
   if (owner) {
     ownerStates.push(owner);
   }
-  const stateDir = owner?.stateDir ?? tempDirs.make("o-shared-auth-empty-");
+  const stateDir = owner?.stateDir ?? tempDirs.make("aurotrone-shared-auth-empty-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_AGENT_DIR", "");
   const env: NodeJS.ProcessEnv = owner?.env ?? {
@@ -217,8 +217,8 @@ it.each(["legacy-main", "state-db"])(
   "preserves copied auth SQLite artifacts during %s inspection",
   async (location) => {
     const fixture = await createEmptyFixture(false);
-    const statePath = resolveOStateSqlitePath(fixture.env);
-    const seedPath = path.join(tempDirs.make("o-auth-wal-seed-"), "seed.sqlite");
+    const statePath = resolveAurotroneStateSqlitePath(fixture.env);
+    const seedPath = path.join(tempDirs.make("aurotrone-auth-wal-seed-"), "seed.sqlite");
     for (const target of [fixture.sourcePath, statePath]) {
       fs.mkdirSync(path.dirname(target), { recursive: true });
       using seed = new DatabaseSync(seedPath);
@@ -281,7 +281,7 @@ describe("shared auth relocation lifecycle", () => {
   const store = { version: 1, profiles: { "openai:default": credential } };
   const rotation = { version: 1, order: { openai: ["openai:default"] } };
   function registerSourceClose(sourcePath: string, close: () => Promise<void>) {
-    unregisterAfterClose = registerOAgentDatabaseAsyncResource({
+    unregisterAfterClose = registerAurotroneAgentDatabaseAsyncResource({
       agentId: "main",
       path: sourcePath,
       revoke: () => {},
@@ -330,7 +330,7 @@ describe("shared auth relocation lifecycle", () => {
       } else {
         expect(result.warnings).toEqual([]);
         expect(
-          await readSharedAuthProfileRows(captureOStateWorkerContext({ env: state.env })),
+          await readSharedAuthProfileRows(captureAurotroneStateWorkerContext({ env: state.env })),
         ).toMatchObject({
           store: { status: "readable", raw: store },
           state: { status: "readable", raw: rotation },
@@ -371,8 +371,8 @@ describe("shared auth relocation lifecycle", () => {
 
   it("revokes the source credential authority before relocation and cold-loads the shared credential", async () => {
     sqlite.writePersistedAuthProfileStoreRaw(store, state.agentDir());
-    stateDb.openOStateDatabase({ env: state.env });
-    await stateDb.closeOStateDatabaseAsync();
+    stateDb.openAurotroneStateDatabase({ env: state.env });
+    await stateDb.closeAurotroneStateDatabaseAsync();
     const syncPreparation = vi.spyOn(snapshots, "prepareSqliteReadOnlyLocationSync");
     const { sourcePath } = state;
     const reader = await prepareAgentAuthProfileRowsRead({
@@ -393,7 +393,7 @@ describe("shared auth relocation lifecycle", () => {
     expect(syncPreparation).not.toHaveBeenCalled();
     expect(deniedBeforeSourceRelease).toBe(true);
     expect(() => authority.readCurrentCredential()).toThrow();
-    const context = captureOStateWorkerContext({ env: state.env });
+    const context = captureAurotroneStateWorkerContext({ env: state.env });
     const identity = `${context.admission.identity.key}:${context.admission.identity.birthtime ?? ""}`;
     const current = captureAuthProfileCredentialAuthority(
       context,
@@ -412,8 +412,8 @@ describe("shared auth relocation lifecycle", () => {
   it("rechecks retained ownership after the source read before publishing shared credentials", async () => {
     sqlite.writePersistedAuthProfileStoreRaw(store, state.agentDir());
     const { sourcePath } = state;
-    stateDb.openOStateDatabase({ env: state.env });
-    await stateDb.closeOStateDatabaseAsync();
+    stateDb.openAurotroneStateDatabase({ env: state.env });
+    await stateDb.closeAurotroneStateDatabaseAsync();
     let retained = false;
     registerSourceClose(sourcePath, async () => {
       await setImmediate();
@@ -441,7 +441,7 @@ describe("shared auth relocation lifecycle", () => {
       outcome: "skipped",
       warnings: [expect.stringContaining("store held for agent main")],
     });
-    const target = stateDb.openOStateDatabase({ env: state.env });
+    const target = stateDb.openAurotroneStateDatabase({ env: state.env });
     expect(machineRow(target.db, "authProfiles.store")).toBeUndefined();
     expect(ownership.resolveSharedAuthStoreOwnership(state.env)).toEqual({
       location: "legacy-main",
@@ -457,7 +457,7 @@ describe("shared auth relocation lifecycle", () => {
 it("does not pin runtime auth ownership during copied inspection", async () => {
   const fixture = await createEmptyFixture(false);
   await inspectCopy(fixture);
-  const statePath = resolveOStateSqlitePath(fixture.env);
+  const statePath = resolveAurotroneStateSqlitePath(fixture.env);
   expect(fs.existsSync(statePath)).toBe(false);
   expect(ownership.getPreparedSharedAuthStoreOwnership(fixture.env)).toBeUndefined();
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
@@ -475,7 +475,7 @@ it.runIf(process.platform === "linux")(
   "preserves the live auth source's POSIX locks during copied inspection",
   async () => {
     const fixture = await createEmptyFixture(false);
-    stateDb.openOStateDatabase({ env: fixture.env });
+    stateDb.openAurotroneStateDatabase({ env: fixture.env });
     fs.mkdirSync(path.dirname(fixture.sourcePath), { recursive: true });
     using writer = new DatabaseSync(fixture.sourcePath);
     writer.exec(`
@@ -524,7 +524,7 @@ it.each(["custom", "main override"] as const)(
     const fixture = await createEmptyFixture(false);
     const ownerDir = path.join(fixture.stateDir, "custom-owner");
     const peerDir = path.join(fixture.stateDir, "agents/dev/agent");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { authInheritance: { agentId: "ops" } },
@@ -551,13 +551,13 @@ it.each(["custom", "main override"] as const)(
       ...inherited.profiles,
       ...privateStore.profiles,
     });
-    const db = stateDb.openOStateDatabase({ env: fixture.env }).db;
+    const db = stateDb.openAurotroneStateDatabase({ env: fixture.env }).db;
     expect(
       rows(
         db,
         "SELECT DISTINCT source_path FROM migration_sources WHERE migration_kind = 'shared-auth-store-state-db'",
       ),
-    ).toEqual([{ source_path: path.join(ownerDir, "o-agent.sqlite") }]);
+    ).toEqual([{ source_path: path.join(ownerDir, "aurotrone-agent.sqlite") }]);
     expect((await detectLegacy(fixture.env, undefined, config)).sharedAuthStore.hasLegacy).toBe(
       false,
     );
@@ -672,7 +672,7 @@ it.each([
   const fixture = await createFixture();
   const sourcePath = sqlite.resolveAuthProfileDatabasePath(fixture.mainAgentDir);
   using source = new DatabaseSync(sourcePath);
-  const target = stateDb.openOStateDatabase({ env: fixture.env }).db;
+  const target = stateDb.openAurotroneStateDatabase({ env: fixture.env }).db;
   const sourceStore =
     scenario === "empty subset" ? { version: 1, profiles: {} } : fixture.sharedStore;
   const escapedProfileId = 'a"\nprofile';
@@ -721,7 +721,7 @@ it.each([
 
   const detected = await fixture.detect();
   const result = await fixture.migrate(detected);
-  const migratedTarget = stateDb.openOStateDatabase({ env: fixture.env }).db;
+  const migratedTarget = stateDb.openAurotroneStateDatabase({ env: fixture.env }).db;
   const converges = scenario.endsWith("subset");
   expect(result.warnings).toEqual(converges ? [] : [expect.stringMatching(/conflict.*Back up/)]);
   if (!converges) {
@@ -738,7 +738,7 @@ it.each([
     for (const guidance of [
       "aurotrone doctor --fix",
       sourcePath,
-      path.join(fixture.stateDir, "state", "o.sqlite"),
+      path.join(fixture.stateDir, "state", "aurotrone.sqlite"),
     ]) {
       expect(warning).toContain(guidance);
     }
@@ -768,15 +768,15 @@ it.each(["absolute", "tilde"] as const)(
   (pathStyle) =>
     (ownerFixtureRun = (async () => {
       const createOwner = async (label: string, lastUsed: number) => {
-        const owner = await createOTestState({
-          prefix: "o-shared-auth-source-owner-",
+        const owner = await createAurotroneTestState({
+          prefix: "aurotrone-shared-auth-source-owner-",
           layout: "split",
           applyEnv: false,
           env: {
             AUROTRONE_AGENT_DIR: undefined,
             PI_CODING_AGENT_DIR: undefined,
             AUROTRONE_OAUTH_DIR: undefined,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: tempDirs.make("o-shared-auth-bundled-"),
+            AUROTRONE_BUNDLED_PLUGINS_DIR: tempDirs.make("aurotrone-shared-auth-bundled-"),
           },
         });
         ownerStates.push(owner);
@@ -832,7 +832,7 @@ it.each(["absolute", "tilde"] as const)(
           ambient: { store: ambient.store, state: ambient.state },
         });
       const receipts = rows(
-        stateDb.openOStateDatabase({ env: selected.env }).db,
+        stateDb.openAurotroneStateDatabase({ env: selected.env }).db,
         "SELECT source_path, status, removed_source FROM migration_sources",
       );
       const receipt = { source_path: selectedSourcePath, status: "completed", removed_source: 1 };
@@ -842,7 +842,7 @@ it.each(["absolute", "tilde"] as const)(
 
 it("defers shared auth inspection while the selected state schema needs repair", async () => {
   const fixture = await createEmptyFixture(false);
-  const stateDatabasePath = resolveOStateSqlitePath(fixture.env);
+  const stateDatabasePath = resolveAurotroneStateSqlitePath(fixture.env);
   fs.mkdirSync(path.dirname(stateDatabasePath), { recursive: true });
   {
     using legacyDatabase = new DatabaseSync(stateDatabasePath);
@@ -858,7 +858,7 @@ it("defers shared auth inspection while the selected state schema needs repair",
   const sourceBytes = "not a SQLite database";
   fs.mkdirSync(path.dirname(fixture.sourcePath), { recursive: true });
   fs.writeFileSync(fixture.sourcePath, sourceBytes);
-  const ambientStateDir = tempDirs.make("o-shared-auth-pending-ambient-");
+  const ambientStateDir = tempDirs.make("aurotrone-shared-auth-pending-ambient-");
   vi.stubEnv("AUROTRONE_STATE_DIR", ambientStateDir);
   vi.stubEnv("AUROTRONE_AGENT_DIR", path.join(ambientStateDir, "relocated-auth"));
 
@@ -871,7 +871,7 @@ it("defers shared auth inspection while the selected state schema needs repair",
   expect(detected.sharedAuthStore).toEqual({ sourcePath: fixture.sourcePath, hasLegacy: false });
   expect(fs.readFileSync(fixture.sourcePath, "utf8")).toBe(sourceBytes);
   expect(fs.readFileSync(stateDatabasePath)).toEqual(stateBytes);
-  expect(fs.existsSync(resolveOStateSqlitePath())).toBe(false);
+  expect(fs.existsSync(resolveAurotroneStateSqlitePath())).toBe(false);
 });
 
 for (const crashState of [
@@ -886,7 +886,7 @@ for (const crashState of [
     const source = new DatabaseSync(sourcePath);
     const store = readSource(source, "store") as { store_json: string; updated_at: number };
     const state = readSource(source, "state") as { state_json: string; updated_at: number };
-    const target = stateDb.openOStateDatabase({ env: fixture.env }).db;
+    const target = stateDb.openAurotroneStateDatabase({ env: fixture.env }).db;
     const targetStoreJson =
       crashState === "flipped-cleaned-not-finalized"
         ? JSON.stringify({
@@ -934,7 +934,7 @@ for (const crashState of [
     const first = await fixture.migrate(detected);
     const retryDetected = await fixture.detect();
     const retry = await fixture.migrate(retryDetected);
-    const migratedTarget = stateDb.openOStateDatabase({ env: fixture.env }).db;
+    const migratedTarget = stateDb.openAurotroneStateDatabase({ env: fixture.env }).db;
 
     expect(first.warnings).toEqual([]);
     expect(retryDetected).toMatchObject({ hasLegacy: false });
@@ -966,7 +966,7 @@ it.each(["dangling symlink", "unreadable file"] as const)(
     const fixture = await createFixture();
     const sourcePath = fixture.sourcePath;
     if (scenario === "dangling symlink") {
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       fs.unlinkSync(sourcePath);
       fs.symlinkSync(`${sourcePath}.missing`, sourcePath);
     } else {
@@ -991,14 +991,14 @@ it.each(["dangling symlink", "unreadable file"] as const)(
       }),
     );
     expect(
-      machineRow(stateDb.openOStateDatabase({ env: fixture.env }).db, "auth.sharedStore"),
+      machineRow(stateDb.openAurotroneStateDatabase({ env: fixture.env }).db, "auth.sharedStore"),
     ).toBeUndefined();
   },
 );
 
 it("keeps shared auth detection strict unless Gateway start opts into skipping a corrupt store", async () => {
   const fixture = await createEmptyFixture(true);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   fs.writeFileSync(fixture.sourcePath, Buffer.alloc(4096, "X"));
   const before = fs.readFileSync(fixture.sourcePath);
   await expect(fixture.detect()).rejects.toThrowError(

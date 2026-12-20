@@ -1,6 +1,6 @@
 import "./tools.session-catalog.test-mocks.js";
-import type { MemorySearchResult } from "o/plugin-sdk/memory-core-host-runtime-files";
-import { clearMemoryPluginState } from "o/plugin-sdk/memory-host-core";
+import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+import { clearMemoryPluginState } from "aurotrone/plugin-sdk/memory-host-core";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemoryToolOptions } from "./memory-tool-contract.js";

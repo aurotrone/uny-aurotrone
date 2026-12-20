@@ -11,7 +11,7 @@ Prepares local App Store release inputs without touching local signing overrides
 - writes apps/ios/build/AppStoreRelease.xcconfig with canonical bundle IDs
 - configures the release build for relay-backed APNs registration
 - configures manual App Store distribution signing with pinned provisioning profiles
-- regenerates apps/ios/O.xcodeproj via xcodegen
+- regenerates apps/ios/Aurotrone.xcodeproj via xcodegen
 EOF
 }
 
@@ -99,7 +99,7 @@ if [[ -n "${AUROTRONE_PUSH_RELAY_BASE_URL:-}" || -n "${IOS_PUSH_RELAY_BASE_URL:-
 fi
 
 source "${ROOT_DIR}/scripts/lib/build-metadata.sh"
-RELEASE_GIT_COMMIT="$(AUROTRONE_REQUIRE_BUILD_METADATA=1 o_resolve_git_commit "${ROOT_DIR}")"
+RELEASE_GIT_COMMIT="$(AUROTRONE_REQUIRE_BUILD_METADATA=1 aurotrone_resolve_git_commit "${ROOT_DIR}")"
 /bin/bash "${RELEASE_SOURCE_HELPER}" --root "${ROOT_DIR}" --expected-commit "${RELEASE_GIT_COMMIT}"
 export GIT_COMMIT="${RELEASE_GIT_COMMIT}"
 
@@ -133,11 +133,11 @@ write_generated_file "${RELEASE_XCCONFIG}" <<EOF
 ${RELEASE_SIGNING_XCCONFIG}
 AUROTRONE_DEVELOPMENT_TEAM = ${TEAM_ID}
 AUROTRONE_IOS_SELECTED_TEAM = ${TEAM_ID}
-AUROTRONE_APP_BUNDLE_ID = ai.ofoundation.app
-AUROTRONE_SHARE_BUNDLE_ID = ai.ofoundation.app.share
-AUROTRONE_ACTIVITY_WIDGET_BUNDLE_ID = ai.ofoundation.app.activitywidget
-AUROTRONE_WATCH_APP_BUNDLE_ID = ai.ofoundation.app.watchkitapp
-AUROTRONE_CODE_SIGN_ENTITLEMENTS = Sources/OAppAttest.entitlements
+AUROTRONE_APP_BUNDLE_ID = ai.aurotronefoundation.app
+AUROTRONE_SHARE_BUNDLE_ID = ai.aurotronefoundation.app.share
+AUROTRONE_ACTIVITY_WIDGET_BUNDLE_ID = ai.aurotronefoundation.app.activitywidget
+AUROTRONE_WATCH_APP_BUNDLE_ID = ai.aurotronefoundation.app.watchkitapp
+AUROTRONE_CODE_SIGN_ENTITLEMENTS = Sources/AurotroneAppAttest.entitlements
 AUROTRONE_APNS_ENTITLEMENT_ENVIRONMENT = production
 AUROTRONE_APP_ATTEST_ENVIRONMENT = production
 AUROTRONE_PUSH_MODE = appStore

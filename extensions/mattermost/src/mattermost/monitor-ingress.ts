@@ -4,10 +4,10 @@ import {
   type ChannelIngressQueue,
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
-} from "o/plugin-sdk/channel-outbound";
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { getMattermostRuntime } from "../runtime.js";
 import type { MattermostPost } from "./client.js";
 import {

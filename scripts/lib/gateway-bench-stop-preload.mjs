@@ -5,7 +5,7 @@ if (
   process.argv[1] === owner.searchParams.get("entry")
 ) {
   process.on("message", function stop(message) {
-    if (message !== "o-startup-benchmark:stop") {
+    if (message !== "aurotrone-startup-benchmark:stop") {
       return;
     }
     process.off("message", stop);
@@ -14,7 +14,7 @@ if (
     void import("node:module").then(({ getCompileCacheDir }) => {
       process.send(
         {
-          type: "o-startup-benchmark:stopping",
+          type: "aurotrone-startup-benchmark:stopping",
           accepted,
           compileCacheDir: getCompileCacheDir() ?? null,
         },

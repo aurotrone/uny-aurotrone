@@ -1,7 +1,7 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixAuthContext } from "./matrix/client.js";
 
 type MatrixVerificationRequest = Pick<GatewayRequestHandlerOptions, "params" | "respond"> & {

@@ -28,7 +28,7 @@ suite.define(() => {
         },
       });
       await page.goto(suite.server.baseUrl + "settings/mcp");
-      const card = page.locator("o-mcp-servers-card");
+      const card = page.locator("aurotrone-mcp-servers-card");
       await card.getByRole("button", { name: /^docs /u }).click();
       const toggle = card.getByRole("switch", { name: "docs", exact: true });
       const signIn = card.getByRole("button", { name: "Sign in to docs" });
@@ -70,7 +70,7 @@ suite.define(() => {
         },
       });
       await page.goto(suite.server.baseUrl + "settings/mcp");
-      const card = page.locator("o-mcp-servers-card");
+      const card = page.locator("aurotrone-mcp-servers-card");
       await card.getByRole("button", { name: /^archive /u }).press("Enter");
       const editor = card.locator(".mcp-server-editor");
       const commandInput = editor.getByRole("textbox", { name: "Command", exact: true });
@@ -113,7 +113,7 @@ suite.define(() => {
             await page.getByRole("button", { name: "Add server", exact: true }).tap();
           } else {
             await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-            const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+            const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
             await pane.getByRole("button", { name: "Add attachment", exact: true }).tap();
             const menu = pane.locator(".agent-chat__capability-menu");
             await menu.getByRole("menuitem", { name: /^Plugins/u }).tap();

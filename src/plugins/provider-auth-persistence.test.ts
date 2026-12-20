@@ -17,8 +17,8 @@ import {
   readSecretStoreValue,
   updateSecretStoreAllowedHosts,
 } from "../secrets/store/secret-store.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   persistProviderAuthProfileBatch,
@@ -30,8 +30,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 describe("provider auth protected persistence", () => {

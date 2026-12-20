@@ -14,7 +14,7 @@ describe("resolveRepoRoot", () => {
   });
 
   it("resolves an unpacked workspace without git metadata", () => {
-    const root = mkdtempSync(path.join(tmpdir(), "o-repo-root-"));
+    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-repo-root-"));
     try {
       mkdirSync(path.join(root, "scripts", "nested"), { recursive: true });
       writeFileSync(path.join(root, "package.json"), '{"name":"aurotrone"}\n');

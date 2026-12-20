@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Update } from "grammy/types";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, vi } from "vitest";
 
 export type TestTelegramMessageUpdate = Update & {

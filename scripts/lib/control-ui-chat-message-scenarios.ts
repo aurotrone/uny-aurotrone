@@ -24,7 +24,7 @@ function message(role: string, content: unknown, index: number) {
     role,
     content,
     timestamp: 1_800_000_000_000 + index * 1_000,
-    __o: { id: `interaction-0-${index}`, seq: index + 1 },
+    __aurotrone: { id: `interaction-0-${index}`, seq: index + 1 },
   };
 }
 

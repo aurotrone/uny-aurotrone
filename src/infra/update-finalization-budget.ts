@@ -1,4 +1,4 @@
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolvePrivateSqliteSnapshotStagingRoot } from "./sqlite-private-directory.js";
 import { resolveAggregateSqliteInspectionTimeoutMs } from "./sqlite-readonly-worker.js";
 import { readUpdateStateDatabaseSizes } from "./update-candidate-state.sizes.js";
@@ -17,7 +17,7 @@ export async function resolveUpdateFinalizationTimeoutMs(
 ): Promise<number> {
   const env = options.env ?? process.env;
   const files = new Set([
-    resolveOStateSqlitePath(env),
+    resolveAurotroneStateSqlitePath(env),
     ...(options.databases ?? []).map((database) => database.path),
   ]);
   const stateBudgetMs = resolveAggregateSqliteInspectionTimeoutMs(

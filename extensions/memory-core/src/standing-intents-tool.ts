@@ -1,9 +1,9 @@
-import { jsonResult } from "o/plugin-sdk/memory-core-host-runtime-core";
+import { jsonResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
-} from "o/plugin-sdk/param-readers";
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/param-readers";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   cancelStandingIntent,
   createStandingIntent,

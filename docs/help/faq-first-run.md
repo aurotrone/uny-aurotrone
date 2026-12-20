@@ -3,7 +3,7 @@ summary: "FAQ: quick-start and first-run setup — install, onboard, auth, subsc
 read_when:
   - New install, onboarding stuck, or first-run errors
   - Choosing auth and provider subscriptions
-  - Cannot access docs.o.ai, cannot open dashboard, install stuck
+  - Cannot access docs.aurotrone.ai, cannot open dashboard, install stuck
 title: "FAQ: first-run setup"
 sidebarTitle: "First-run FAQ"
 ---
@@ -29,7 +29,7 @@ still resolves. Each entry points at the page that now holds the content.
 - <a id="quick-start-and-first-run-setup" />[Quick start and first-run setup](/help/faq-first-run/quick-start#quick-start-and-first-run-setup)
 - <a id="i-am-stuck" />[I am stuck](/help/faq-first-run/quick-start#i-am-stuck)
 - <a id="why-am-i-seeing-http-429-ratelimiterror-from-anthropic" />[Why am I seeing HTTP 429 rate_limit_error from Anthropic?](/help/faq-first-run/providers-and-hosting#why-am-i-seeing-http-429-ratelimiterror-from-anthropic)
-- <a id="recommended-way-to-install-and-set-up-o" />[Recommended way to install and set up Aurotrone](/help/faq-first-run/quick-start#recommended-way-to-install-and-set-up-o)
+- <a id="recommended-way-to-install-and-set-up-aurotrone" />[Recommended way to install and set up Aurotrone](/help/faq-first-run/quick-start#recommended-way-to-install-and-set-up-aurotrone)
 - <a id="i-am-stuck-fastest-way-to-get-unstuck" />[I am stuck, fastest way to get unstuck](/help/faq-first-run/quick-start#i-am-stuck-fastest-way-to-get-unstuck)
 - <a id="how-do-i-open-the-dashboard-after-onboarding" />[How do I open the dashboard after onboarding?](/help/faq-first-run/quick-start#how-do-i-open-the-dashboard-after-onboarding)
 - <a id="how-do-i-authenticate-the-dashboard-on-localhost-vs-remote" />[How do I authenticate the dashboard on localhost vs remote?](/help/faq-first-run/quick-start#how-do-i-authenticate-the-dashboard-on-localhost-vs-remote)
@@ -41,19 +41,19 @@ still resolves. Each entry points at the page that now holds the content.
 - <a id="it-is-stuck-on-wake-up-my-friend-onboarding-will-not-hatch-what-now" />[It is stuck on wake up my friend / onboarding will not hatch. What now?](/help/faq-first-run/quick-start#it-is-stuck-on-wake-up-my-friend-onboarding-will-not-hatch-what-now)
 - <a id="can-i-migrate-my-setup-to-a-new-machine-without-redoing-onboarding" />[Can I migrate my setup to a new machine without redoing onboarding?](/help/faq-first-run/quick-start#can-i-migrate-my-setup-to-a-new-machine-without-redoing-onboarding)
 - <a id="where-do-i-see-what-is-new-in-the-latest-version" />[Where do I see what is new in the latest version?](/help/faq-first-run/quick-start#where-do-i-see-what-is-new-in-the-latest-version)
-- <a id="cannot-access-docs-o-ai-ssl-error" />[Cannot access docs.o.ai (SSL error)](/help/faq-first-run/quick-start#cannot-access-docs-o-ai-ssl-error)
+- <a id="cannot-access-docs-aurotrone-ai-ssl-error" />[Cannot access docs.aurotrone.ai (SSL error)](/help/faq-first-run/quick-start#cannot-access-docs-aurotrone-ai-ssl-error)
 - <a id="difference-between-stable-and-beta" />[Difference between stable and beta](/help/faq-first-run/quick-start#difference-between-stable-and-beta)
 - <a id="how-do-i-install-the-beta-version-and-what-is-the-difference-between-beta-and-dev" />[How do I install the beta version and what is the difference between beta and dev?](/help/faq-first-run/quick-start#how-do-i-install-the-beta-version-and-what-is-the-difference-between-beta-and-dev)
 - <a id="how-do-i-try-the-latest-bits" />[How do I try the latest bits?](/help/faq-first-run/quick-start#how-do-i-try-the-latest-bits)
 - <a id="how-long-does-install-and-onboarding-usually-take" />[How long does install and onboarding usually take?](/help/faq-first-run/quick-start#how-long-does-install-and-onboarding-usually-take)
 - <a id="installer-stuck-how-do-i-get-more-feedback" />[Installer stuck? How do I get more feedback?](/help/faq-first-run/quick-start#installer-stuck-how-do-i-get-more-feedback)
-- <a id="windows-install-says-git-not-found-or-o-not-recognized" />[Windows install says git not found or aurotrone not recognized](/help/faq-first-run/quick-start#windows-install-says-git-not-found-or-o-not-recognized)
+- <a id="windows-install-says-git-not-found-or-aurotrone-not-recognized" />[Windows install says git not found or aurotrone not recognized](/help/faq-first-run/quick-start#windows-install-says-git-not-found-or-aurotrone-not-recognized)
 - <a id="windows-exec-output-shows-garbled-chinese-text-what-should-i-do" />[Windows exec output shows garbled Chinese text - what should I do?](/help/faq-first-run/quick-start#windows-exec-output-shows-garbled-chinese-text-what-should-i-do)
 - <a id="the-docs-did-not-answer-my-question-how-do-i-get-a-better-answer" />[The docs did not answer my question - how do I get a better answer?](/help/faq-first-run/quick-start#the-docs-did-not-answer-my-question-how-do-i-get-a-better-answer)
-- <a id="how-do-i-install-o-on-linux" />[How do I install Aurotrone on Linux?](/help/faq-first-run/quick-start#how-do-i-install-o-on-linux)
-- <a id="how-do-i-install-o-on-a-vps" />[How do I install Aurotrone on a VPS?](/help/faq-first-run/quick-start#how-do-i-install-o-on-a-vps)
+- <a id="how-do-i-install-aurotrone-on-linux" />[How do I install Aurotrone on Linux?](/help/faq-first-run/quick-start#how-do-i-install-aurotrone-on-linux)
+- <a id="how-do-i-install-aurotrone-on-a-vps" />[How do I install Aurotrone on a VPS?](/help/faq-first-run/quick-start#how-do-i-install-aurotrone-on-a-vps)
 - <a id="where-are-the-cloud-vps-install-guides" />[Where are the cloud/VPS install guides?](/help/faq-first-run/quick-start#where-are-the-cloud-vps-install-guides)
-- <a id="can-i-ask-o-to-update-itself" />[Can I ask Aurotrone to update itself?](/help/faq-first-run/quick-start#can-i-ask-o-to-update-itself)
+- <a id="can-i-ask-aurotrone-to-update-itself" />[Can I ask Aurotrone to update itself?](/help/faq-first-run/quick-start#can-i-ask-aurotrone-to-update-itself)
 - <a id="what-does-onboarding-actually-do" />[What does onboarding actually do?](/help/faq-first-run/quick-start#what-does-onboarding-actually-do)
 - <a id="do-i-need-a-claude-or-openai-subscription-to-run-this" />[Do I need a Claude or OpenAI subscription to run this?](/help/faq-first-run/quick-start#do-i-need-a-claude-or-openai-subscription-to-run-this)
 - <a id="can-i-use-claude-max-subscription-without-an-api-key" />[Can I use Claude Max subscription without an API key?](/help/faq-first-run/quick-start#can-i-use-claude-max-subscription-without-an-api-key)
@@ -61,7 +61,7 @@ still resolves. Each entry points at the page that now holds the content.
 - <a id="why-am-i-seeing-http-429-rate-limit-error-from-anthropic" />[Why am I seeing HTTP 429 rate_limit_error from Anthropic?](/help/faq-first-run/providers-and-hosting#why-am-i-seeing-http-429-rate-limit-error-from-anthropic)
 - <a id="is-aws-bedrock-supported" />[Is AWS Bedrock supported?](/help/faq-first-run/providers-and-hosting#is-aws-bedrock-supported)
 - <a id="how-does-codex-auth-work" />[How does Codex auth work?](/help/faq-first-run/providers-and-hosting#how-does-codex-auth-work)
-- <a id="why-does-o-still-mention-legacy-openai-codex-prefix" />[Why does Aurotrone still mention legacy OpenAI Codex prefix?](/help/faq-first-run/providers-and-hosting#why-does-o-still-mention-legacy-openai-codex-prefix)
+- <a id="why-does-aurotrone-still-mention-legacy-openai-codex-prefix" />[Why does Aurotrone still mention legacy OpenAI Codex prefix?](/help/faq-first-run/providers-and-hosting#why-does-aurotrone-still-mention-legacy-openai-codex-prefix)
 - <a id="why-can-codex-oauth-limits-differ-from-chatgpt-web" />[Why can Codex OAuth limits differ from ChatGPT web?](/help/faq-first-run/providers-and-hosting#why-can-codex-oauth-limits-differ-from-chatgpt-web)
 - <a id="do-you-support-openai-subscription-auth-codex-oauth" />[Do you support OpenAI subscription auth (Codex OAuth)?](/help/faq-first-run/providers-and-hosting#do-you-support-openai-subscription-auth-codex-oauth)
 - <a id="can-i-use-gemini-cli-or-antigravity-oauth" />[Can I use Gemini CLI or Antigravity OAuth?](/help/faq-first-run/providers-and-hosting#can-i-use-gemini-cli-or-antigravity-oauth)
@@ -69,18 +69,18 @@ still resolves. Each entry points at the page that now holds the content.
 - <a id="how-do-i-keep-hosted-model-traffic-in-a-specific-region" />[How do I keep hosted model traffic in a specific region?](/help/faq-first-run/providers-and-hosting#how-do-i-keep-hosted-model-traffic-in-a-specific-region)
 - <a id="do-i-have-to-buy-a-mac-mini-to-install-this" />[Do I have to buy a Mac Mini to install this?](/help/faq-first-run/providers-and-hosting#do-i-have-to-buy-a-mac-mini-to-install-this)
 - <a id="do-i-need-a-mac-mini-for-imessage-support" />[Do I need a Mac mini for iMessage support?](/help/faq-first-run/providers-and-hosting#do-i-need-a-mac-mini-for-imessage-support)
-- <a id="if-i-buy-a-mac-mini-to-run-o-can-i-connect-it-to-my-macbook-pro" />[If I buy a Mac mini to run Aurotrone, can I connect it to my MacBook Pro?](/help/faq-first-run/providers-and-hosting#if-i-buy-a-mac-mini-to-run-o-can-i-connect-it-to-my-macbook-pro)
+- <a id="if-i-buy-a-mac-mini-to-run-aurotrone-can-i-connect-it-to-my-macbook-pro" />[If I buy a Mac mini to run Aurotrone, can I connect it to my MacBook Pro?](/help/faq-first-run/providers-and-hosting#if-i-buy-a-mac-mini-to-run-aurotrone-can-i-connect-it-to-my-macbook-pro)
 - <a id="can-i-use-bun" />[Can I use Bun?](/help/faq-first-run/providers-and-hosting#can-i-use-bun)
 - <a id="telegram-what-goes-in-allowfrom" />[Telegram: what goes in allowFrom?](/help/faq-first-run/providers-and-hosting#telegram-what-goes-in-allowfrom)
-- <a id="can-multiple-people-use-one-whatsapp-number-with-different-o-instances" />[Can multiple people use one WhatsApp number with different Aurotrone instances?](/help/faq-first-run/providers-and-hosting#can-multiple-people-use-one-whatsapp-number-with-different-o-instances)
+- <a id="can-multiple-people-use-one-whatsapp-number-with-different-aurotrone-instances" />[Can multiple people use one WhatsApp number with different Aurotrone instances?](/help/faq-first-run/providers-and-hosting#can-multiple-people-use-one-whatsapp-number-with-different-aurotrone-instances)
 - <a id="can-i-run-a-fast-chat-agent-and-an-opus-for-coding-agent" />[Can I run a "fast chat" agent and an "Opus for coding" agent?](/help/faq-first-run/providers-and-hosting#can-i-run-a-fast-chat-agent-and-an-opus-for-coding-agent)
 - <a id="does-homebrew-work-on-linux" />[Does Homebrew work on Linux?](/help/faq-first-run/providers-and-hosting#does-homebrew-work-on-linux)
 - <a id="difference-between-the-hackable-git-install-and-npm-install" />[Difference between the hackable git install and npm install](/help/faq-first-run/providers-and-hosting#difference-between-the-hackable-git-install-and-npm-install)
 - <a id="can-i-switch-between-npm-and-git-installs-later" />[Can I switch between npm and git installs later?](/help/faq-first-run/providers-and-hosting#can-i-switch-between-npm-and-git-installs-later)
 - <a id="should-i-run-the-gateway-on-my-laptop-or-a-vps" />[Should I run the Gateway on my laptop or a VPS?](/help/faq-first-run/providers-and-hosting#should-i-run-the-gateway-on-my-laptop-or-a-vps)
-- <a id="how-important-is-it-to-run-o-on-a-dedicated-machine" />[How important is it to run Aurotrone on a dedicated machine?](/help/faq-first-run/providers-and-hosting#how-important-is-it-to-run-o-on-a-dedicated-machine)
+- <a id="how-important-is-it-to-run-aurotrone-on-a-dedicated-machine" />[How important is it to run Aurotrone on a dedicated machine?](/help/faq-first-run/providers-and-hosting#how-important-is-it-to-run-aurotrone-on-a-dedicated-machine)
 - <a id="what-are-the-minimum-vps-requirements-and-recommended-os" />[What are the minimum VPS requirements and recommended OS?](/help/faq-first-run/providers-and-hosting#what-are-the-minimum-vps-requirements-and-recommended-os)
-- <a id="can-i-run-o-in-a-vm-and-what-are-the-requirements" />[Can I run Aurotrone in a VM and what are the requirements?](/help/faq-first-run/providers-and-hosting#can-i-run-o-in-a-vm-and-what-are-the-requirements)
+- <a id="can-i-run-aurotrone-in-a-vm-and-what-are-the-requirements" />[Can I run Aurotrone in a VM and what are the requirements?](/help/faq-first-run/providers-and-hosting#can-i-run-aurotrone-in-a-vm-and-what-are-the-requirements)
 
 ## Related
 

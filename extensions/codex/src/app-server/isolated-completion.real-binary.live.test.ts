@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runBoundedCodexAppServerTurn } from "./bounded-turn.js";
 import type { CodexModelListResponse } from "./protocol.js";
@@ -16,7 +16,7 @@ afterEach(() => {
 
 describeLive("Codex isolated completion real-binary structured output", () => {
   it("accepts a native schema and recovers from a rejected native dialect", async () => {
-    await withTempDir("o-codex-output-schema-", async (root) => {
+    await withTempDir("aurotrone-codex-output-schema-", async (root) => {
       vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
       const workspace = path.join(root, "workspace");
       await fs.mkdir(workspace, { recursive: true });

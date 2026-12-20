@@ -14,7 +14,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // Setup grants never reach disk; only the runner's temporary CA files can remain.
   for (const tmpRoot of new Set(["/tmp", os.tmpdir()])) {
     for (const name of fs.readdirSync(tmpRoot)) {
-      if (!name.startsWith("o-setup-egress.")) continue;
+      if (!name.startsWith("aurotrone-setup-egress.")) continue;
       const staging = path.join(tmpRoot, name);
       const stat = fs.lstatSync(staging);
       if (stat.isDirectory() && stat.uid === process.getuid()) fs.rmSync(staging, { recursive: true });

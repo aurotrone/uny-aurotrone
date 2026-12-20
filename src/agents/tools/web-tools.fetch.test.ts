@@ -758,7 +758,7 @@ describe("web_fetch SSRF protection", () => {
   });
 
   it.each([
-    ["https:// docs.o.ai", "https://docs.o.ai", "https://docs.o.ai/"],
+    ["https:// docs.aurotrone.ai", "https://docs.aurotrone.ai", "https://docs.aurotrone.ai/"],
     ["\u00a0\ufeffhttps://example.com", "https://example.com", "https://example.com/"],
     ["https://example.com\n", "https://example.com", "https://example.com/"],
     ["https://example.com/a\u00a0", "https://example.com/a\u00a0", "https://example.com/a%C2%A0"],

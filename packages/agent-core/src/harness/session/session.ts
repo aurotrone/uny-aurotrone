@@ -1,5 +1,5 @@
 import {
-  getOSystemUpdateKind,
+  getAurotroneSystemUpdateKind,
   isSystemPromptUpdateBoundary,
   retireRuntimeContextPromptUpdate,
 } from "../../operator-messages.js";
@@ -19,7 +19,7 @@ import { selectResetKeptMessageFacts, type ToolPairingMessageFact } from "./tool
 import { collectToolPairingMessageFact, selectResetKeptEntries } from "./tool-result-pairing.js";
 import { isTranscriptArtifactProvider } from "./transcript-model.js";
 
-const SESSION_HISTORY_PRELUDE = Symbol.for("o.sessionHistoryPrelude");
+const SESSION_HISTORY_PRELUDE = Symbol.for("aurotrone.sessionHistoryPrelude");
 
 function isExcludedCustomMessage(entry: Extract<SessionTreeEntry, { type: "custom_message" }>) {
   return entry.excludeFromContext === true || entry.customType === "run-failed-before-reply";
@@ -103,7 +103,7 @@ export function collectSessionContextEntryFact(entry: SessionTreeEntry): Session
             message && "excludeFromContext" in message && message.excludeFromContext === true,
           ),
     promptBoundary: isSystemPromptUpdateBoundary(entry),
-    promptUpdate: getOSystemUpdateKind(entry) === "prompt-update",
+    promptUpdate: getAurotroneSystemUpdateKind(entry) === "prompt-update",
     placementResultIds,
   };
 }
@@ -146,7 +146,7 @@ export function* iterateSessionContextEntries<T extends SessionTreeEntry>(
     placement: (entry) => readBackgroundResultPlacement(entry)?.resultEntryIds,
     pending: (entry) => entry.type === "message" && isPendingBackgroundResultMessage(entry.message),
     resetKept: (entries) => new Set(selectResetKeptEntries(entries)),
-    promptUpdate: (entry) => getOSystemUpdateKind(entry) === "prompt-update",
+    promptUpdate: (entry) => getAurotroneSystemUpdateKind(entry) === "prompt-update",
     excluded: (entry) =>
       entry.type === "custom_message"
         ? isExcludedCustomMessage(entry)

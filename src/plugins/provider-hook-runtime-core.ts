@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { attachModelProviderLocalServiceReconciler } from "../agents/provider-local-service-reconcile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataRegistryView } from "./plugin-metadata-snapshot.types.js";
 import { pluginProviderAuthUnavailable, resolveProviderAuthScope } from "./provider-auth-scope.js";
 import {
@@ -24,7 +24,7 @@ type ProviderRuntimePluginLookupParams = {
   provider: string;
   providerOwner?: string;
   modelId?: string | null;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   applyAutoEnable?: boolean;
@@ -36,7 +36,7 @@ export type ProviderRuntimePluginHandle = ProviderRuntimePluginLookupParams & {
 };
 
 const MODEL_PROVIDER_RUNTIME_PLUGIN_HANDLE_SYMBOL = Symbol.for(
-  "o.modelProviderRuntimePluginHandle",
+  "aurotrone.modelProviderRuntimePluginHandle",
 );
 
 type ModelWithProviderRuntimePluginHandle = {
@@ -49,7 +49,7 @@ type ProviderRuntimePluginHandleParams = ProviderRuntimePluginLookupParams & {
 
 type ProviderHookParams<TContext> = {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   runtimeHandle?: ProviderRuntimePluginHandle;
@@ -86,7 +86,7 @@ export function createProviderHookRuntime(
   }
 
   function resolveLoadedProviderPluginsForHooks(params: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     env?: NodeJS.ProcessEnv;
     onlyPluginIds?: string[];
@@ -219,7 +219,7 @@ export function createProviderHookRuntime(
   function resolveProviderHookPlugin(params: {
     provider: string;
     modelId?: string | null;
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     env?: NodeJS.ProcessEnv;
     runtimeHandle?: ProviderRuntimePluginHandle;

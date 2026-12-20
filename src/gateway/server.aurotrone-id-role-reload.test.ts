@@ -9,9 +9,9 @@ import {
   formatIrohEndpointKey,
   generateEd25519Signer,
   signStatement,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { withinTest } from "../../test/helpers/promise.js";
-import { getRuntimeConfig, writeConfigFile, type OConfig } from "../config/config.js";
+import { getRuntimeConfig, writeConfigFile, type AurotroneConfig } from "../config/config.js";
 import {
   getRuntimeConfigSnapshot,
   hasManagedRuntimeConfigWriteOwner,
@@ -23,16 +23,16 @@ import {
 import { listDevicePairing } from "../infra/device-pairing.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
-import { readStoredAuro, writeStoredAuro } from "./o-id/auro-store.js";
-import * as presetActivation from "./o-id/member-role-presets.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
-import { linkedAuro } from "./o-id/o-id.test-support.js";
-import { isOIdTunnelPrincipalAdmitted } from "./o-id/tunnel-principal.js";
+import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
+import * as presetActivation from "./aurotrone-id/member-role-presets.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
+import { isAurotroneIdTunnelPrincipalAdmitted } from "./aurotrone-id/tunnel-principal.js";
 import { startGatewayServerCore } from "./server-start.js";
-import { observeOIdPeers } from "./server.aurotrone-id-peers.test-support.js";
+import { observeAurotroneIdPeers } from "./server.aurotrone-id-peers.test-support.js";
 import { expectNonAdminMemberProfileActions } from "./server.aurotrone-id-role-reload.test-support.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
@@ -40,7 +40,7 @@ import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 it("activates presets without breaking device-token reconnect, and reloads a member's custom definition", async ({
   signal,
 }) => {
-  const state = await createOTestState(kernelGatewayTestStateOptions("member-role-reload"));
+  const state = await createAurotroneTestState(kernelGatewayTestStateOptions("member-role-reload"));
   const clients: Array<Awaited<ReturnType<typeof connectGatewayClient>>> = [];
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   const requestRecoveryRestart = vi.fn();
@@ -50,8 +50,8 @@ it("activates presets without breaking device-token reconnect, and reloads a mem
   const memberOrigin = "http://member.test";
   const memberSigner = await generateEd25519Signer();
   const peer = formatIrohEndpointKey(memberSigner.publicKey);
-  const intercepted = observeOIdPeers(new Map([[memberOrigin, peer]]));
-  const apply = async (config: OConfig) => {
+  const intercepted = observeAurotroneIdPeers(new Map([[memberOrigin, peer]]));
+  const apply = async (config: AurotroneConfig) => {
     const application = createRuntimeConfigWriteApplication();
     await writeConfigFile(config, attachRuntimeConfigWriteApplication({}, application));
     expect(await withinTest(application.result, signal)).toBe("applied");
@@ -97,13 +97,13 @@ it("activates presets without breaking device-token reconnect, and reloads a mem
     });
     clients.push(owner);
     const initialUi = await owner.request<PluginsUiDescriptorsResult>("plugins.uiDescriptors", {});
-    expect(ownerHello?.features.methods).not.toContain("oId.status");
-    expect(initialUi.methods).not.toContain("oId.status");
+    expect(ownerHello?.features.methods).not.toContain("aurotroneId.status");
+    expect(initialUi.methods).not.toContain("aurotroneId.status");
     const deviceToken = ownerHello?.auth.deviceToken;
     expect(deviceToken).toBeTruthy();
     await owner.stopAndWait();
     const initial = getRuntimeConfig();
-    await apply({ ...initial, gateway: { ...initial.gateway, oId: { enabled: true } } });
+    await apply({ ...initial, gateway: { ...initial.gateway, aurotroneId: { enabled: true } } });
     await expect
       .poll(() => getRuntimeConfig().gateway?.roles?.definitions.operator)
       .toEqual(MEMBER_ROLE_PRESETS.operator);
@@ -149,7 +149,7 @@ it("activates presets without breaking device-token reconnect, and reloads a mem
     expect(firstViewer.hello?.auth.scopes).toEqual(["operator.sessions.read"]);
     expect(firstViewer.hello?.auth.deviceToken).toBeUndefined();
     const changeRole = async (role: string) => {
-      const { link } = await reconnect.request<{ link: { seq: number } }>("oId.people", {});
+      const { link } = await reconnect.request<{ link: { seq: number } }>("aurotroneId.people", {});
       const statement = await signStatement(
         "MembershipChange",
         {
@@ -160,7 +160,7 @@ it("activates presets without breaking device-token reconnect, and reloads a mem
         },
         auro.device,
       );
-      await reconnect.request("oId.authority", { action: "submit", statement });
+      await reconnect.request("aurotroneId.authority", { action: "submit", statement });
     };
     await changeRole("guest");
     expect(await withinTest(firstViewer.closed.promise, signal)).toBe(4001);
@@ -233,7 +233,7 @@ it("activates presets without breaking device-token reconnect, and reloads a mem
       );
       expect.soft(result, method).toBe("allowed");
     }
-    const { link } = await reconnect.request<{ link: { seq: number } }>("oId.people", {});
+    const { link } = await reconnect.request<{ link: { seq: number } }>("aurotroneId.people", {});
     const forged = await signStatement(
       "MembershipChange",
       {
@@ -245,11 +245,11 @@ it("activates presets without breaking device-token reconnect, and reloads a mem
       memberSigner,
     );
     await expect(
-      administrator.client.request("oId.authority", { action: "submit", statement: forged }),
+      administrator.client.request("aurotroneId.authority", { action: "submit", statement: forged }),
     ).rejects.toMatchObject({ details: { code: "not_an_owner" } });
     for (const action of ["prepare", "rebind_prepare"]) {
       await expect(
-        administrator.client.request("oId.authority", { action }),
+        administrator.client.request("aurotroneId.authority", { action }),
       ).rejects.toMatchObject({ details: { code: "not_local_operator" } });
     }
     await changeRole("operator");
@@ -272,7 +272,7 @@ it("activates presets without breaking device-token reconnect, and reloads a mem
 it("orders delayed startup presets before live policy and reports reload-off activation", async ({
   signal,
 }) => {
-  const state = await createOTestState(
+  const state = await createAurotroneTestState(
     kernelGatewayTestStateOptions("member-role-startup-off"),
   );
   const entered = createDeferredCore();
@@ -297,7 +297,7 @@ it("orders delayed startup presets before live policy and reports reload-off act
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   const requestRecoveryRestart = vi.fn();
   let owner: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
-  const apply = async (config: OConfig) => {
+  const apply = async (config: AurotroneConfig) => {
     const application = createRuntimeConfigWriteApplication();
     await writeConfigFile(config, attachRuntimeConfigWriteApplication({}, application));
     return withinTest(application.result, signal);
@@ -311,7 +311,7 @@ it("orders delayed startup presets before live policy and reports reload-off act
         bind: "loopback",
         auth: { mode: "token", token },
         reload: { mode: "off" },
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
       },
     });
     starting = startGatewayServerCore(port, {
@@ -320,7 +320,7 @@ it("orders delayed startup presets before live policy and reports reload-off act
       hotReloadRecovery: requestRecoveryRestart,
     });
     await withinTest(entered.promise, signal);
-    const publishedBeforePresets = getRuntimeConfigSnapshot()?.gateway?.oId?.enabled;
+    const publishedBeforePresets = getRuntimeConfigSnapshot()?.gateway?.aurotroneId?.enabled;
     const managedBeforePresets = hasManagedRuntimeConfigWriteOwner(state.configPath);
     release.resolve();
     server = await starting;
@@ -331,7 +331,7 @@ it("orders delayed startup presets before live policy and reports reload-off act
       JSON.parse(await fs.readFile(state.configPath, "utf8")).gateway.roles.definitions,
     ).toEqual(MEMBER_ROLE_PRESETS);
     expect(
-      isOIdTunnelPrincipalAdmitted({
+      isAurotroneIdTunnelPrincipalAdmitted({
         kind: "member",
         peerKey: `iroh:${"ab".repeat(32)}`,
         accountId: "existing",
@@ -345,30 +345,30 @@ it("orders delayed startup presets before live policy and reports reload-off act
       signal,
     });
     const enabledUi = await owner.request<PluginsUiDescriptorsResult>("plugins.uiDescriptors", {});
-    expect(enabledUi.methods).toContain("oId.status");
+    expect(enabledUi.methods).toContain("aurotroneId.status");
     const config = structuredClone(getRuntimeConfig());
-    config.gateway!.oId = { enabled: false };
+    config.gateway!.aurotroneId = { enabled: false };
     config.gateway!.reload = { mode: "hybrid" };
     expect(await apply(config)).toBe("applied");
     const disabledUi = await owner.request<PluginsUiDescriptorsResult>("plugins.uiDescriptors", {});
     expect(disabledUi.methods).toContain("plugins.uiDescriptors");
-    expect(disabledUi.methods).not.toContainEqual(expect.stringMatching(/^oId\./));
+    expect(disabledUi.methods).not.toContainEqual(expect.stringMatching(/^aurotroneId\./));
     const disabled = structuredClone(getRuntimeConfig());
     expect(
       await apply({
         ...disabled,
-        gateway: { ...disabled.gateway, reload: { mode: "off" }, oId: { enabled: true } },
+        gateway: { ...disabled.gateway, reload: { mode: "off" }, aurotroneId: { enabled: true } },
       }),
     ).toBe("failed");
-    expect(getRuntimeConfig().gateway?.oId?.enabled).toBe(false);
-    expect(await owner.request("oId.status", {})).toMatchObject({
+    expect(getRuntimeConfig().gateway?.aurotroneId?.enabled).toBe(false);
+    expect(await owner.request("aurotroneId.status", {})).toMatchObject({
       status: {
         state: "failed",
         reason: expect.stringContaining("Restart the Gateway to finish turning on"),
       },
     });
     expect(await apply(disabled)).toBe("applied");
-    expect(await owner.request("oId.status", {})).toMatchObject({
+    expect(await owner.request("aurotroneId.status", {})).toMatchObject({
       status: { state: "off" },
     });
     expect(requestRecoveryRestart).not.toHaveBeenCalled();

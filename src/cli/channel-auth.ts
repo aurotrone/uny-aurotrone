@@ -12,7 +12,7 @@ import { resolveInstallableChannelPlugin } from "../commands/channel-setup/chann
 import { parseAccountSelector } from "../commands/channels/account-selector.js";
 import { parseChannelSelector } from "../commands/channels/channel-selector.js";
 import { requireValidConfigForWrite } from "../commands/config-validation.js";
-import { captureRuntimeConfigAsyncReader, type OConfig } from "../config/config.js";
+import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../config/config.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
 import { callGateway } from "../gateway/call.js";
 import type { ChannelAccountStartOutcome } from "../gateway/server-channel-runtime.types.js";
@@ -51,7 +51,7 @@ function supportsChannelAuthMode(plugin: ChannelPlugin, mode: ChannelAuthMode): 
 
 async function isConfiguredAuthPlugin(
   plugin: ChannelPlugin,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<boolean> {
   const key = plugin.id;
   if (isBlockedObjectKey(key)) {

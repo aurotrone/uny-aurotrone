@@ -4,7 +4,7 @@ type AcpActiveTurnState = {
   activeTurnKeys: Map<string, symbol>;
 };
 
-const ACP_ACTIVE_TURN_STATE_KEY = Symbol.for("o.acp.activeTurns");
+const ACP_ACTIVE_TURN_STATE_KEY = Symbol.for("aurotrone.acp.activeTurns");
 
 export function resetAcpActiveTurnsForTests(): void {
   resolveGlobalSingleton<AcpActiveTurnState>(ACP_ACTIVE_TURN_STATE_KEY, () => ({

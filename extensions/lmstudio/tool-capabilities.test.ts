@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -8,12 +8,12 @@ function augmentConfiguredLmstudioCompat(compat: Record<string, unknown>) {
   const model = { id: "qwen3-8b-instruct", compat };
   const config = {
     models: { providers: { lmstudio: { models: [model] } } },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 
   expect(provider?.id).toBe("lmstudio");
   return provider?.augmentModelCatalog?.({
     config,
-    agentDir: "/tmp/o",
+    agentDir: "/tmp/aurotrone",
     env: {},
     entries: [],
   });

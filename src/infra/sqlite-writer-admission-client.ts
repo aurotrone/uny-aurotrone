@@ -1,6 +1,6 @@
 import { MessagePort, type Transferable } from "node:worker_threads";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readAgentDatabaseExecutionAuthority } from "../state/o-agent-execution-authority.js";
+import { readAgentDatabaseExecutionAuthority } from "../state/aurotrone-agent-execution-authority.js";
 import { StateDatabaseAdmissionPendingError } from "./gateway-state-owner-errors.js";
 import { currentSqliteOperationTiming } from "./sqlite-reader-lifecycle.js";
 import {

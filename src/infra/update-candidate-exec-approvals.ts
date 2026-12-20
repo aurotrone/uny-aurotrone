@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { root } from "@aurotrone/fs-safe";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { ignoreMissingPath as ignoreMissingUpdateCandidateFile } from "./errno.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import {

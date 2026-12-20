@@ -10,7 +10,7 @@ import { monitorEventLoopDelay, PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as immediate } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 
 const { values } = parseArgs({
   options: {
@@ -89,7 +89,7 @@ if (values["owner-dir"]) {
   });
 }
 
-const { withOTestState } = await import("../../src/test-utils/o-test-state.js");
+const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
 const { loadOrCreateProcessDeviceIdentityAsync } =
   await import("../../src/infra/device-identity-async.js");
 const { normalizeChatSendRequest } =
@@ -186,8 +186,8 @@ const summarize = (samples: number[]) => {
   };
 };
 
-await withOTestState({ label: "attachment-measure" }, async (state) => {
-  const cfg: OConfig = {
+await withAurotroneTestState({ label: "attachment-measure" }, async (state) => {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { workspace: state.workspaceDir } },
@@ -312,7 +312,7 @@ await withOTestState({ label: "attachment-measure" }, async (state) => {
       const resolved = fact.workspaceDir ? path.resolve(fact.workspaceDir, fact.path) : fact.path;
       assert.equal(digest(await fs.readFile(resolved)), expected.get(fact.fileName!));
       if (fact.workspaceDir) {
-        assert(path.basename(path.dirname(resolved)).startsWith("o-staged-"));
+        assert(path.basename(path.dirname(resolved)).startsWith("aurotrone-staged-"));
         stagedDirectories.add(path.dirname(resolved));
       } else {
         assert(

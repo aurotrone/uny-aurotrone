@@ -20,7 +20,7 @@ const operatorConfig = {
 
 function approvals(hash: string) {
   return {
-    path: "/tmp/o-e2e/exec-approvals.json",
+    path: "/tmp/aurotrone-e2e/exec-approvals.json",
     exists: true,
     hash,
     file: {
@@ -117,7 +117,7 @@ suite.define(() => {
       const { gateway, section, hostSelect } = await openApprovals(page);
       const saveButton = section.getByRole("button", { name: "Save", exact: true });
       const security = section.getByRole("combobox", { name: "Security" }).first();
-      const dialog = page.locator("o-modal-dialog").last();
+      const dialog = page.locator("aurotrone-modal-dialog").last();
       const switchHost = async (value: string, decision: string) => {
         await hostSelect.selectOption(value);
         await dialog.waitFor();
@@ -159,7 +159,7 @@ suite.define(() => {
 
       await hostSelect.selectOption("node-alpha");
       await expect.poll(() => hostSelect.inputValue()).toBe("node-alpha");
-      expect(await page.locator("o-modal-dialog").count()).toBe(0);
+      expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
     }));
 
   it("saves an allowlist edit and keeps the row open", async () =>

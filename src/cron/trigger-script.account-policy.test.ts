@@ -1,11 +1,11 @@
 import { expect, it, vi } from "vitest";
-import "../agents/o-tools.js";
+import "../agents/aurotrone-tools.js";
 import type {
   ChannelMessageActionContext,
   ChannelPlugin,
 } from "../channels/plugins/types.public.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../gateway/agent-runtime-approval-authority.js";
 import { createGatewayMethodRegistry } from "../gateway/methods/registry.js";
 import type { OperatorRunRecoverySnapshot } from "../gateway/operator-run-recovery-source.codec.js";
@@ -32,7 +32,7 @@ it.each(["trigger", "payload"] as const)(
     await withCronStore("cron-account-policy", async (state) => {
       const registrySnapshot = plugins.captureActivePluginRegistrySnapshot();
       try {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: { defaults: { workspace: state.workspaceDir, skipBootstrap: true } },
           tools: { allow: ["message"] },
           channels: {
@@ -181,7 +181,7 @@ it("uses the current account or cloner grant for scheduled writes across warm ca
       const target = "123";
       const messageId = "message-a";
       const accounts = { [accountId]: { botToken: "synthetic-account-token" } };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir, skipBootstrap: true } },
         tools: {
           allow: ["exec", "message"],
@@ -428,7 +428,7 @@ it("flags reauthorization exactly when script preparation reaches the missing-ch
   await withCronStore("cron-script-reauthorization", async (state) => {
     const registrySnapshot = plugins.captureActivePluginRegistrySnapshot();
     try {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir, skipBootstrap: true } },
       };
       configSnapshot.setRuntimeConfigSnapshot(config, config);

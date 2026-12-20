@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
-import type { LookupFn } from "o/plugin-sdk/ssrf-runtime";
+import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { claimClickClackSetupCode } from "./setup-claim.js";

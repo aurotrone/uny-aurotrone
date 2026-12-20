@@ -1,5 +1,5 @@
-import type { SessionCatalogTranscriptItem } from "o/plugin-sdk/session-catalog";
-import { sessionCatalogPaging } from "o/plugin-sdk/session-catalog-paging";
+import type { SessionCatalogTranscriptItem } from "aurotrone/plugin-sdk/session-catalog";
+import { sessionCatalogPaging } from "aurotrone/plugin-sdk/session-catalog-paging";
 import { z } from "zod";
 import { readItem } from "./app-server/event-projector-values.js";
 import { jsonObjectSchema } from "./app-server/json-schema.js";

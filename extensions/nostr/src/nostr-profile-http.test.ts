@@ -9,9 +9,9 @@ type NostrProfileHttpContext = Parameters<typeof createNostrProfileHttpHandler>[
 const runtimeScopeMock = vi.hoisted(() => vi.fn());
 const clearProfileRateLimiterMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
   const webhookIngress =
-    await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>();
   return {
     ...webhookIngress,
     createFixedWindowRateLimiter: (
@@ -24,8 +24,8 @@ vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
   getPluginRuntimeGatewayRequestScope: runtimeScopeMock,
 }));
 

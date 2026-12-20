@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 final class VoiceOwnerLog: @unchecked Sendable {
     private let lock = NSLock()

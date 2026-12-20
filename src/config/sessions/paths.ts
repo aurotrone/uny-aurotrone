@@ -11,8 +11,8 @@ import {
 } from "../../routing/session-key.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
 import { resolveStateDir } from "../state-dir.js";
 import { isCompactionCheckpointTranscriptFileName } from "./artifacts.js";
 import { MULTI_STORE_PATH_SENTINEL } from "./session-sqlite-target-paths.js";
@@ -39,7 +39,7 @@ export function resolveExplicitSessionStorePathForScope(
     return explicit.path;
   }
   if (isIncognitoSessionKey(scope.sessionKey)) {
-    return resolveIncognitoOAgentSqlitePath({
+    return resolveIncognitoAurotroneAgentSqlitePath({
       agentId: resolveAgentIdFromSessionKey(scope.sessionKey),
       env: scope.env,
     });

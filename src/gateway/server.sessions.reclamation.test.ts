@@ -8,7 +8,7 @@ import { createSessionTranscriptFtsInserter } from "../config/sessions/session-t
 import { listSessionsNeedingTranscriptIndexReconcile } from "../config/sessions/session-transcript-index.js";
 import { createTranscriptEventInserter } from "../config/sessions/transcript-payload.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { rpcReq, writeSessionStore } from "./test-helpers.js";
 import {
   sessionStoreEntry,
@@ -24,7 +24,7 @@ const UNRELATED_SESSION_KEY = "discord:group:phase3-reclamation-unrelated";
 const { createSessionStoreDir, openClient } = setupGatewaySessionsTestHarness();
 
 function countRows(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   table: string,
   sessionId: string,
   column = "session_id",
@@ -40,7 +40,7 @@ function openDatabase(storePath: string) {
   if (!target.path) {
     throw new Error("expected SQLite database path");
   }
-  return openOAgentDatabase({ agentId: "main", path: target.path });
+  return openAurotroneAgentDatabase({ agentId: "main", path: target.path });
 }
 
 function seedTranscriptState(storePath: string): void {
@@ -110,7 +110,7 @@ test("sessions.delete reclaims a large session off the Gateway thread", async ()
   seedTranscriptState(storePath);
 
   const { ws } = await openClient();
-  const diagnostics = channel("o.session.write");
+  const diagnostics = channel("aurotrone.session.write");
   const reclamations: Record<string, unknown>[] = [];
   const recordReclamation = (message: unknown) => {
     if (

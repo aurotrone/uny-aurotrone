@@ -1,4 +1,4 @@
-import type { WorkerProvider, WorkerRetentionPolicy } from "o/plugin-sdk/plugin-entry";
+import type { WorkerProvider, WorkerRetentionPolicy } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildCrabboxAllocationArgs,
   type resolveCrabboxProvisionProfile,

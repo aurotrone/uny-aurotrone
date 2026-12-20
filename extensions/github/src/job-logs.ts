@@ -1,6 +1,6 @@
-import type { ControlUiLinkReaderDocument } from "o/plugin-sdk/control-ui-link-reader";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import type { ControlUiLinkReaderDocument } from "aurotrone/plugin-sdk/control-ui-link-reader";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   ControlUiGitHubError,
   discardResponse,

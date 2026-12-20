@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 function mountDocument(props: BoardDocumentProps, parent: HTMLElement = document.body) {
-  const element = document.createElement("o-board-document");
+  const element = document.createElement("aurotrone-board-document");
   Object.assign(element, props);
   mounted.push(parent === document.body ? element : parent);
   parent.append(element);
@@ -66,11 +66,11 @@ function connected(
 const preparedSession = { sessionKey: "agent:main:test", agentId: "main" };
 const waitForView = (element: HTMLElement, revision = 1) =>
   waitForSolid(() => {
-    const view = element.querySelector("o-board-view");
+    const view = element.querySelector("aurotrone-board-view");
     expect(view?.snapshot?.revision).toBe(revision);
     return view!;
   });
-const selectOps = async (view: HTMLElementTagNameMap["o-board-view"]) => {
+const selectOps = async (view: HTMLElementTagNameMap["aurotrone-board-view"]) => {
   view.querySelector<HTMLButtonElement>('[data-board-tab-id="ops"]')!.click();
   await waitForSolid(() => expect(view.activeTabId).toBe("ops"));
 };
@@ -113,7 +113,7 @@ it("binds an acknowledged conversation only while the dashboard document is moun
     }),
   );
   await element.updateComplete;
-  expect(element.querySelector("o-board-view")).not.toBeNull();
+  expect(element.querySelector("aurotrone-board-view")).not.toBeNull();
   element.gatewaySnapshot = {
     ...gatewaySnapshot,
     hello: { ...gatewaySnapshot.hello!, features: { methods: ["board.get"] } },
@@ -175,7 +175,7 @@ it("retains the board and selected tab across transport loss but retires them fo
 
   element.gatewaySnapshot = { ...online, phase: "reconnecting", hello: null };
   await element.updateComplete;
-  expect(element.querySelector("o-board-view")).toBe(view);
+  expect(element.querySelector("aurotrone-board-view")).toBe(view);
   expect(view.activeTabId).toBe("ops");
   expect(view.snapshot?.revision).toBe(1);
   expect(view.canMutate).toBe(false);
@@ -184,7 +184,7 @@ it("retains the board and selected tab across transport loss but retires them fo
 
   element.gatewaySnapshot = online;
   await waitForSolid(() => expect(request).toHaveBeenCalledTimes(2));
-  expect(element.querySelector("o-board-view")).toBe(view);
+  expect(element.querySelector("aurotrone-board-view")).toBe(view);
   expect(view.activeTabId).toBe("ops");
   refreshed.resolve({ ...initial, revision: 2 });
   await waitForSolid(() => expect(view.snapshot?.revision).toBe(2));
@@ -193,10 +193,10 @@ it("retains the board and selected tab across transport loss but retires them fo
   const nextClient = createTestGatewayClient(() => replacement.promise);
   element.gatewaySnapshot = { ...online, client: nextClient };
   await element.updateComplete;
-  expect(element.querySelector("o-board-view")).toBeNull();
+  expect(element.querySelector("aurotrone-board-view")).toBeNull();
   replacement.resolve(initial);
   const nextView = await waitForSolid(() => {
-    const current = element.querySelector("o-board-view");
+    const current = element.querySelector("aurotrone-board-view");
     expect(current).not.toBeNull();
     expect(current).not.toBe(view);
     return current!;
@@ -209,7 +209,7 @@ it("retains the board and selected tab across transport loss but retires them fo
     hello: { ...hello, auth: { role: "operator", scopes: [] } },
   };
   await element.updateComplete;
-  expect(element.querySelector("o-board-view")).toBeNull();
+  expect(element.querySelector("aurotrone-board-view")).toBeNull();
 });
 
 it("replaces a dashboard that no longer exists with its error and recovers on reconnect", async () => {
@@ -238,7 +238,7 @@ it("replaces a dashboard that no longer exists with its error and recovers on re
       "Session was not found.",
     ),
   );
-  expect(element.querySelector("o-board-view")).toBeNull();
+  expect(element.querySelector("aurotrone-board-view")).toBeNull();
   await reconnect();
   await waitForView(element, 2);
   expect(request).toHaveBeenCalledTimes(3);
@@ -277,10 +277,10 @@ it.each(["account", "recovery"] as const)(
     });
     element.gatewaySnapshot = source.gateway.snapshot;
     await element.updateComplete;
-    expect(element.querySelector("o-board-view")).toBeNull();
+    expect(element.querySelector("aurotrone-board-view")).toBeNull();
     replacement.resolve({ ...initial, revision: 2 });
     await waitForSolid(() => {
-      const current = element.querySelector("o-board-view");
+      const current = element.querySelector("aurotrone-board-view");
       expect(current?.snapshot?.revision).toBe(2);
       expect(current).not.toBe(view);
       expect(current?.activeTabId).toBe("main");
@@ -344,7 +344,7 @@ it("retains failed Remove feedback after automatic unchanged dashboard reconcili
   await waitForSolid(() => expect(view.snapshot).not.toBe(previousSnapshot));
   await settleCells(view);
   expect(view.snapshot?.revision).toBe(1);
-  expect(view.querySelectorAll("o-board-widget-cell")).toHaveLength(1);
+  expect(view.querySelectorAll("aurotrone-board-widget-cell")).toHaveLength(1);
   expect(errors()).toEqual(beforeRefresh);
 
   await openBoardMenu(view);
@@ -353,7 +353,7 @@ it("retains failed Remove feedback after automatic unchanged dashboard reconcili
   await settleCells(view);
   expect(writes).toBe(2);
   expect(view.snapshot?.revision).toBe(2);
-  expect(view.querySelectorAll("o-board-widget-cell")).toHaveLength(0);
+  expect(view.querySelectorAll("aurotrone-board-widget-cell")).toHaveLength(0);
   expect(errors()).toEqual({ board: null, widget: null });
 });
 
@@ -444,7 +444,7 @@ it.each([
         },
       });
       await waitForSolid(() => {
-        const replacement = element.querySelector("o-board-view");
+        const replacement = element.querySelector("aurotrone-board-view");
         expect(replacement?.canMutate).toBe(true);
         expect(replacement?.snapshot?.widgets).toHaveLength(0);
       });
@@ -454,7 +454,7 @@ it.each([
       hello: { ...hello, auth: { role: "operator", scopes: [] } },
     };
     await element.updateComplete;
-    expect(element.querySelector("o-board-view")).toBeNull();
+    expect(element.querySelector("aurotrone-board-view")).toBeNull();
   },
 );
 
@@ -507,7 +507,7 @@ it.each(["missing", "revoked"])(
             },
     });
     await waitForSolid(() => expect(element.querySelector('[role="status"]')).not.toBeNull());
-    expect(element.querySelector("o-board-view")).toBeNull();
+    expect(element.querySelector("aurotrone-board-view")).toBeNull();
     expect(request).toHaveBeenCalledOnce();
   },
 );
@@ -555,7 +555,7 @@ it.each(["operator.read", "operator.sessions.read", "operator.sessions.write"])(
     });
 
     const view = await vi.waitFor(() => {
-      const current = element.querySelector("o-board-view");
+      const current = element.querySelector("aurotrone-board-view");
       expect(current).not.toBeNull();
       return current!;
     });

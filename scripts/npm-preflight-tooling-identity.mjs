@@ -71,7 +71,7 @@ export function validateNpmPreflightProducer({
   workflowSha,
   runId,
   runAttempt,
-  workflowPath = ".github/workflows/o-npm-release.yml",
+  workflowPath = ".github/workflows/aurotrone-npm-release.yml",
   fullReleaseManifest,
   fullReleaseRunId,
   fullReleaseRunAttempt,
@@ -101,10 +101,10 @@ export function validateNpmPreflightProducer({
     !/^[a-f0-9]{40}$/u.test(workflowSha ?? "") ||
     !/^[1-9][0-9]*$/u.test(String(runId ?? "")) ||
     !/^[1-9][0-9]*$/u.test(String(runAttempt ?? "")) ||
-    ![".github/workflows/o-npm-release.yml", ...QUALIFIED_WORKFLOWS].includes(
+    ![".github/workflows/aurotrone-npm-release.yml", ...QUALIFIED_WORKFLOWS].includes(
       workflowPath,
     ) ||
-    (manifest.version === 2 && workflowPath !== ".github/workflows/o-npm-release.yml")
+    (manifest.version === 2 && workflowPath !== ".github/workflows/aurotrone-npm-release.yml")
   ) {
     throw new Error("npm preflight expected producer identity is invalid.");
   }
@@ -116,7 +116,7 @@ export function validateNpmPreflightProducer({
     runAttempt: String(runAttempt),
     ...([3, 4].includes(manifest.version)
       ? {
-          producerWorkflowPath: ".github/workflows/o-npm-preflight.yml",
+          producerWorkflowPath: ".github/workflows/aurotrone-npm-preflight.yml",
           jobId: manifest.producer.jobId,
           jobName: manifest.producer.jobName,
         }
@@ -127,7 +127,7 @@ export function validateNpmPreflightProducer({
     (!/^[1-9][0-9]*$/u.test(manifest.producer.jobId ?? "") ||
       typeof manifest.producer.jobName !== "string" ||
       !/(?:^| \/ )Qualify prepared npm package$/u.test(manifest.producer.jobName) ||
-      manifest.preparedBundle?.schema !== "o.prepared-npm-bundle/v1" ||
+      manifest.preparedBundle?.schema !== "aurotrone.prepared-npm-bundle/v1" ||
       manifest.preparedBundle.source?.sha !== manifest.releaseSha ||
       manifest.preparedBundle.package?.sha256 !== manifest.tarballSha256 ||
       manifest.preparedBundle.producer?.repository !== repository ||
@@ -238,12 +238,12 @@ export function validateFullReleaseNpmPreflight({
     qualified?.schema !==
       (manifest.rerunGroup === "build-only"
         ? SEALED_NPM_PREFLIGHT_SCHEMA
-        : "o.qualified-npm-preflight/v1") ||
+        : "aurotrone.qualified-npm-preflight/v1") ||
     qualified.source?.sha !== sourceSha ||
     !/^[a-f0-9]{64}$/u.test(qualified.manifestSha256 ?? "") ||
     !/^[1-9][0-9]*$/u.test(qualified.artifact?.id ?? "") ||
     !/^[a-f0-9]{64}$/u.test(qualified.artifact?.digest ?? "") ||
-    !/^o-npm-preflight-[A-Za-z0-9_.-]+$/u.test(qualified.artifact?.name ?? "") ||
+    !/^aurotrone-npm-preflight-[A-Za-z0-9_.-]+$/u.test(qualified.artifact?.name ?? "") ||
     !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(producerRepository ?? "") ||
     producer?.repository !== producerRepository ||
     !/^[1-9][0-9]*$/u.test(producer?.runId ?? "") ||

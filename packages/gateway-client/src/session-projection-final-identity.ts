@@ -103,7 +103,7 @@ export function readFinalContentIdentity(message: unknown): string | null {
   }
   const identity = readSessionMessageIdentity(message);
   const record = readRecord(terminalMessage);
-  const metadata = readRecord(record?.["__o"]);
+  const metadata = readRecord(record?.["__aurotrone"]);
   const hash = sha256.create();
   try {
     writeStableStringify(
@@ -237,7 +237,7 @@ export function findUniqueSnapshotTerminalMatch(
     );
   };
   const durableTerminalMatches = matches.filter((entry) => {
-    const metadata = readRecord(readRecord(entry.message)?.["__o"]);
+    const metadata = readRecord(readRecord(entry.message)?.["__aurotrone"]);
     return (
       (metadata?.runTerminal === true ||
         (entry.identity?.runId === current.identity?.runId &&
@@ -252,7 +252,7 @@ export function findUniqueSnapshotTerminalMatch(
   if (!entry) {
     return null;
   }
-  const metadata = readRecord(readRecord(entry.message)?.["__o"]);
+  const metadata = readRecord(readRecord(entry.message)?.["__aurotrone"]);
   return {
     entry,
     inferred: metadata?.runTerminal !== true && !hasTerminalStopReason(entry.message),

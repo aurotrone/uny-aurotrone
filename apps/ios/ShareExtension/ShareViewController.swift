@@ -2,8 +2,8 @@ import Foundation
 import ImageIO
 import Intents
 import LinkPresentation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import os
 import PDFKit
 import UIKit
@@ -34,7 +34,7 @@ final class ShareViewController: UIViewController {
         var attachmentError: ShareImageProcessor.ProcessError?
     }
 
-    private let logger = Logger(subsystem: "ai.ofoundation.app", category: "ShareExtension")
+    private let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "ShareExtension")
     private let composeView = ShareComposeView()
     private var draftTask: Task<Void, Never>?
     private var isSending = false
@@ -257,7 +257,7 @@ final class ShareViewController: UIViewController {
         }
         guard config.requiresForegroundSignIn != true else {
             throw NSError(
-                domain: "OShare",
+                domain: "AurotroneShare",
                 code: 12,
                 userInfo: [NSLocalizedDescriptionKey: NSLocalizedString(
                     "This gateway uses Cloudflare Access. Open Aurotrone and send from the app; your share stays here.",
@@ -290,7 +290,7 @@ final class ShareViewController: UIViewController {
                 BridgeInvokeResponse(
                     id: req.id,
                     ok: false,
-                    error: ONodeError(
+                    error: AurotroneNodeError(
                         code: .invalidRequest,
                         message: "share extension does not support node invoke"))
             })
@@ -359,7 +359,7 @@ final class ShareViewController: UIViewController {
     }
 
     private static func gatewayError(_ code: Int, message: String) -> NSError {
-        NSError(domain: "OShare", code: code, userInfo: [NSLocalizedDescriptionKey: message])
+        NSError(domain: "AurotroneShare", code: code, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
     private func extractSharedContent() async -> ExtractedShareContent {

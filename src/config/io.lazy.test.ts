@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reads a valid config without loading Doctor migrations", async () => {
   const { createConfigIO } = await import("./io.factory.js");
-  const root = tempDirs.make("o-config-lazy-");
+  const root = tempDirs.make("aurotrone-config-lazy-");
   const configPath = path.join(root, "aurotrone.json");
   const raw = '{"gateway":{"mode":"local"}}';
   fs.writeFileSync(configPath, raw);

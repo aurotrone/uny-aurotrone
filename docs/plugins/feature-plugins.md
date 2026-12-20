@@ -81,15 +81,15 @@ use the built-in workspace.
 
 | Import                                 | Purpose                                                                                          |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `o/plugin-sdk/feature-contract` | Shared operation schemas, typed clients, and event subscriptions; browser safe.                  |
-| `o/plugin-sdk/feature-plugin`   | Register backend implementations as session actions, optional agent tools, and command adapters. |
-| `o/plugin-sdk/control-ui`       | Native browser activation, host capabilities, contribution types, and component mounts.          |
+| `aurotrone/plugin-sdk/feature-contract` | Shared operation schemas, typed clients, and event subscriptions; browser safe.                  |
+| `aurotrone/plugin-sdk/feature-plugin`   | Register backend implementations as session actions, optional agent tools, and command adapters. |
+| `aurotrone/plugin-sdk/control-ui`       | Native browser activation, host capabilities, contribution types, and component mounts.          |
 
 Browser code owns its DOM and bundles its framework dependencies. It does not
 import Control UI internals or return the host framework's templates.
 
 For plugin-owned messages, `translateControlUiMessage(messages, locale, key, params?)`
-from `o/plugin-sdk/control-ui` does synchronous dotted-key lookup and
+from `aurotrone/plugin-sdk/control-ui` does synchronous dotted-key lookup and
 `{name}` interpolation. `messages` returns the nested string dictionary for a
 locale, or `undefined`. Missing keys fall back to `en`, and non-string results
 return the key. Your plugin loads catalogs and selects the locale.
@@ -135,7 +135,7 @@ For a large contract, keep schemas out of the browser bundle with a small
 descriptor that includes `pluginId` and every operation's `kind`:
 
 ```typescript
-import type { FeatureClientContract } from "o/plugin-sdk/feature-contract";
+import type { FeatureClientContract } from "aurotrone/plugin-sdk/feature-contract";
 import type { contract } from "./contract.js";
 
 const browserContract = {
@@ -525,10 +525,10 @@ See the runnable [incident example](https://github.com/aurotrone/aurotrone/tree/
 `aurotrone plugins build` bundles that source with the plugin's `esbuild` dev
 dependency. It writes immutable JavaScript and CSS under
 `dist/control-ui/<content-hash>/`, then publishes their paths in
-`o.plugin.json.controlUi`. A failed build leaves the previous manifest and
+`aurotrone.plugin.json.controlUi`. A failed build leaves the previous manifest and
 assets usable. `plugins validate` and `plugins build --check` detect stale source,
 assets, or generated metadata. Bundled host builds publish the declaration in
-`dist/o.plugin.json` and leave the root manifest unchanged.
+`dist/aurotrone.plugin.json` and leave the root manifest unchanged.
 
 After browser-only edits, rebuild and open **Plugins → Advanced → Customize UI →
 Reload plugin UI** as an administrator. Loading or activation failures appear there,
@@ -554,7 +554,7 @@ Solid 2 is supported for native plugin views:
 
 ```tsx
 import { render } from "@solidjs/web";
-import type { ControlUiView } from "o/plugin-sdk/control-ui";
+import type { ControlUiView } from "aurotrone/plugin-sdk/control-ui";
 /** @jsxImportSource @solidjs/web */
 import { createSignal } from "solid-js";
 
@@ -630,7 +630,7 @@ two and every declared ID to be drawn exactly once.
 
 The browser module exports `pluginId` and a `settingsViews` array of
 `ControlUiSettingsView` (or `ControlUiChannelSettingsView` for a channel) from
-`o/plugin-sdk/control-ui`. Each view declares its `placement` and a
+`aurotrone/plugin-sdk/control-ui`. Each view declares its `placement` and a
 `mount(container, context)` that returns `update(snapshot)` and `dispose()`.
 
 The host supplies the selected agent, engine ID, availability, connection state,
@@ -670,8 +670,8 @@ presentations. Restart the dev server after editing their sources.
 - Imports must be analyzable by esbuild: literal paths and supported glob imports work. Unresolved dynamic imports, indirect `require` calls, and `require.resolve` are rejected.
 - Each asset is limited to 4 MiB, with an 8 MiB and 128-asset limit for the whole plugin browser build.
 
-Plugins with prebuilt browser bundles can omit `package.json.o.controlUi`
-and declare the built entry and styles in `o.plugin.json.controlUi`. Keep all
+Plugins with prebuilt browser bundles can omit `package.json.aurotrone.controlUi`
+and declare the built entry and styles in `aurotrone.plugin.json.controlUi`. Keep all
 browser dependencies inside the entry's directory; traversal is limited to eight
 nested levels and 128 entries, counting files and directories. TypeScript sources,
 source maps, and hidden files are excluded.

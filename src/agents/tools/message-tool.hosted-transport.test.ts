@@ -6,7 +6,7 @@ import { createDeferred, withTestTimeout } from "../../../test/helpers/promise.j
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import * as commandSecretGateway from "../../cli/command-secret-gateway.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as cron from "../../cron/active-jobs.js";
 import { prepareCronRunAdmission } from "../../cron/run-admission.js";
 import { TEST_SCHEDULED_EXECUTION } from "../../cron/scheduled-occurrence.test-support.js";
@@ -20,7 +20,7 @@ import * as plugins from "../../plugins/runtime.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../plugins/status.test-fixtures.js";
 import * as fixtures from "../../test-utils/channel-plugins.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createOperationalRunInstanceRef } from "../admitted-run-context.js";
 import { resolveConversationCapabilityProfile } from "../conversation-capability-profile.js";
 import { createEmbeddedMessageInvocationPolicy } from "../scheduled-message-invocation.js";
@@ -33,10 +33,10 @@ import {
   stubMessageSecrets,
 } from "./message-tool-execution.test-support.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let registry: ReturnType<typeof plugins.captureActivePluginRegistrySnapshot>;
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     env: { AUROTRONE_GATEWAY_URL: undefined, AUROTRONE_GATEWAY_TOKEN: undefined },
   });
   registry = plugins.captureActivePluginRegistrySnapshot();
@@ -48,7 +48,7 @@ afterEach(async () => {
   await state.cleanup();
 });
 
-function hostedConfig(overrides: Partial<OConfig> = {}): OConfig {
+function hostedConfig(overrides: Partial<AurotroneConfig> = {}): AurotroneConfig {
   return {
     agents: { entries: { ops: {} }, defaults: { workspace: state.workspaceDir } },
     channels: { gatewaychat: { enabled: true } },
@@ -202,7 +202,7 @@ it("retains scheduled invocation config through bound Gateway dispatch after pre
   const run = { agentId: "ops", runId, sessionId };
   const policy = { version: 1, mode: "trusted" } as const;
   const marker = cron.markCronJobActive(jobId);
-  const entered = createDeferred<OConfig>();
+  const entered = createDeferred<AurotroneConfig>();
   const release = createDeferred();
   let promptAdmission: ReturnType<typeof prepareCronRunAdmission> | undefined;
   let pending: ReturnType<ReturnType<typeof createMessageTool>["execute"]> | undefined;

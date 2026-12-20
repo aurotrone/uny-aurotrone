@@ -11,7 +11,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("plugin extension import boundary inventory", () => {
   it("rejects retired core web-search ownership paths", () => {
-    const root = tempDirs.make("o-retired-web-search-");
+    const root = tempDirs.make("aurotrone-retired-web-search-");
     const relativeFile = "src/plugins/web-search-providers.mjs";
     const filePath = path.join(root, relativeFile);
     mkdirSync(path.dirname(filePath), { recursive: true });
@@ -26,7 +26,7 @@ describe("plugin extension import boundary inventory", () => {
   });
 
   it("rejects restored core Skill Workshop modules", () => {
-    const root = tempDirs.make("o-retired-skill-workshop-");
+    const root = tempDirs.make("aurotrone-retired-skill-workshop-");
     const relativeFile = "src/skills/workshop/library.ts";
     mkdirSync(path.dirname(path.join(root, relativeFile)), { recursive: true });
     writeFileSync(path.join(root, relativeFile), "export {};\n", "utf8");

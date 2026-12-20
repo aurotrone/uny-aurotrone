@@ -100,10 +100,10 @@ const enDevices = {
       olderPairing: "{count} older pairing of {name}",
       olderPairings: "{count} older pairings of {name}",
       autoPaired: "auto-paired",
-      oIdLabel: "Access",
-      oIdManaged:
+      aurotroneIdLabel: "Access",
+      aurotroneIdManaged:
         "Connects through Aurotrone ID. Manage people on the Access page, and your own browsers under Signed-in devices in the account menu.",
-      oIdOpen: "Open Access",
+      aurotroneIdOpen: "Open Access",
       versionDrift: "Version drift",
       versionDriftTitle:
         "Device {nodeVersion}; Gateway {gatewayVersion}. Update the older version to match.",

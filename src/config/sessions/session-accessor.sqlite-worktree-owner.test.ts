@@ -1,9 +1,9 @@
 import { afterAll, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { resolveSqliteScope } from "./session-accessor.sqlite-scope.js";
@@ -12,7 +12,7 @@ import { readSessionWorktreeOwnerFactsInDatabase } from "./session-accessor.sqli
 import { markCanonicalSessionValidationPending } from "./session-canonical-key.js";
 import { readExactSessionEntriesWithLifecycle } from "./session-entry-read.worker.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-worktree-owner-facts-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-worktree-owner-facts-");
 
 function ownerFixture(
   sessionId = "owner",
@@ -24,7 +24,7 @@ function ownerFixture(
     sessionKey: `agent:main:${sessionId}`,
   };
   replaceSessionEntrySync(scope, { sessionId, updatedAt: 100, ...overrides });
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const update = (column: string, value: string | number) =>
     database.db
       .prepare(`UPDATE session_nodes SET ${column} = ? WHERE session_key = ?`)
@@ -34,7 +34,7 @@ function ownerFixture(
     database,
     update,
     read: () => readSessionWorktreeOwnerFactsInDatabase(database, [scope.sessionKey]),
-    write: (run: () => void) => runOAgentWriteTransaction(run, scope),
+    write: (run: () => void) => runAurotroneAgentWriteTransaction(run, scope),
   };
 }
 
@@ -65,14 +65,14 @@ it("reads GC owner facts without parsing unrelated session payloads", () => {
     );
   }
   const retainedKey = "agent:main:retained";
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     ensureTranscriptSessionRoot(
       database,
       { ...resolveSqliteScope({ ...scope, sessionKey: retainedKey }), sessionId: "retained" },
       1,
     );
   }, scope);
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const parseJson = JSON.parse;
   using parse = vi.spyOn(JSON, "parse");
   parse.mockImplementation((text, reviver) => {

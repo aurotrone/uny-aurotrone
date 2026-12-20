@@ -12,7 +12,7 @@ import {
 } from "../../infra/legacy-acp-migration-source.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type { AcpSessionControlBinding } from "./session-meta-control.types.js";
 import { assertAcpSessionMutationEntry } from "./session-meta-entry.kernel.js";
 import { selectAcpSessionRowForStoreEntry } from "./session-meta-keys.js";
@@ -69,7 +69,7 @@ export async function upsertAcpSessionMetaForMaintenance(
   let nextMeta: SessionAcpMeta | null | undefined;
   let preparedEntry: SessionEntry | undefined;
   const updatedAt = params.now?.() ?? Date.now();
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       params.assertCommitAllowed?.();
       const fresh = readLegacyAcpMigrationContext({
@@ -108,7 +108,7 @@ export async function upsertAcpSessionMetaForMaintenance(
     publishedEntry: SessionEntry | undefined,
     decision: AcpSessionMutationCommit["decision"],
   ) => {
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       (database) => {
         params.assertCommitAllowed?.();
         consumeLegacyAcpMigrationSources({

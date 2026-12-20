@@ -78,10 +78,10 @@ describe("LaTeX", () => {
     const html = toSanitizedMarkdownHtml(`${input} \\(<img src=x onerror=alert(1)>\\)`);
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;img");
-    expect(htmlFragment(html).querySelectorAll("o-markdown-math")).toHaveLength(200);
+    expect(htmlFragment(html).querySelectorAll("aurotrone-markdown-math")).toHaveLength(200);
     expect(
       htmlFragment(toSanitizedMarkdownHtml("\\(fresh\\)")).querySelectorAll(
-        "o-markdown-math",
+        "aurotrone-markdown-math",
       ),
     ).toHaveLength(1);
   });
@@ -178,7 +178,7 @@ function renderMath(source: string): HTMLElement {
 
 function mathFragment(html: string): HTMLElement {
   const host = htmlFragment(html);
-  for (const leaf of host.querySelectorAll<HTMLElement>("o-markdown-math")) {
+  for (const leaf of host.querySelectorAll<HTMLElement>("aurotrone-markdown-math")) {
     const display = leaf.dataset.display === "true";
     leaf.replaceChildren(renderMarkdownMath((leaf.textContent ?? "").slice(2, -2), display));
   }

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveCodexAppServerRuntimeOptions } from "./config.js";
 import { setManagedCodexPluginRoot } from "./managed-binary.js";
@@ -28,7 +28,7 @@ describeLive("Codex restricted MCP real-binary lifecycle", () => {
   });
 
   it("starts with inherited MCP disabled and exposes no tools", async () => {
-    await withTempDir("o-codex-restricted-mcp-", async (root) => {
+    await withTempDir("aurotrone-codex-restricted-mcp-", async (root) => {
       const agentDir = path.join(root, "agent");
       const workspace = path.join(root, "workspace");
       const launchMarker = path.join(root, "mcp-launched");

@@ -29,7 +29,7 @@ export function publicationSelectionFixture(): PublicationSelection {
   return {
     route: "normal",
     npmDistTag: "latest",
-    publishAurotroneNpm: true,
+    publishOpenauroNpm: true,
     pluginPublishScope: "all-publishable",
     plugins: [],
   };
@@ -53,7 +53,7 @@ export function publicationSourceEnv(
     PUBLICATION_TARGET_CONTEXT: "release/2026.9.9",
     PUBLICATION_TOOLING_JSON: JSON.stringify(TRUSTED_MAIN),
     PUBLICATION_TARGET_SHA: TARGET_SHA,
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_REF: "refs/heads/release-ci/tooling",
     GITHUB_SHA: SHA,
     GITHUB_RUN_ID: "77",
@@ -66,7 +66,7 @@ export function collectorEnv(overrides: NodeJS.ProcessEnv) {
   return {
     ...process.env,
     GITHUB_REF_NAME: "release-ci/tooling",
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_RUN_ATTEMPT: "2",
     GITHUB_RUN_ID: "77",
     GITHUB_SHA: SHA,
@@ -89,7 +89,7 @@ export function candidateRequestInput(overrides: Record<string, unknown> = {}) {
   return fullReleaseCandidateRequestInput({
     targetSha: TARGET_SHA,
     toolingSha: SHA,
-    upgradeSurvivorBaseline: "o@latest",
+    upgradeSurvivorBaseline: "aurotrone@latest",
     ...overrides,
   });
 }
@@ -173,7 +173,7 @@ export function githubRun(
     head_sha: planned.workflowSha,
     id: 101,
     path: ".github/workflows/ci.yml",
-    repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
     run_attempt: 1,
     status: "completed",
     triggering_actor: { login: "github-actions[bot]" },
@@ -219,7 +219,7 @@ export function executionPlan(
   const expected = {
     parentRunAttempt: 1,
     parentRunId: "77",
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     targetSha: TARGET_SHA,
     ...WORKFLOW,
     ...(candidateRequest === undefined ? {} : { candidateRequest }),

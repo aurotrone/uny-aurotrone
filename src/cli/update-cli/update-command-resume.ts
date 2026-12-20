@@ -3,7 +3,7 @@ import type { DoctorMaintenanceParams } from "../../commands/doctor-maintenance-
 import { readConfigFileSnapshot } from "../../config/config.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { formatErrorMessage } from "../../infra/errors.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { normalizeUpdateChannel, type UpdateChannel } from "../../infra/update-channels.js";
 import {
   UPDATE_RUN_ID_ENV,
@@ -46,7 +46,7 @@ import { pluginIndexWriteLeaseOptions } from "../../plugins/plugin-lifecycle-lea
 import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
-import { isUnfencedUpdateDriver } from "../../state/o-state-schema-publication.js";
+import { isUnfencedUpdateDriver } from "../../state/aurotrone-state-schema-publication.js";
 import { VERSION } from "../../version.js";
 import { parseUpdateTimeoutMs, readPackageVersion, type UpdateCommandOptions } from "./shared.js";
 import { createUpdateCommandAuthority } from "./update-command-authority.js";
@@ -131,7 +131,7 @@ export async function resumePostCoreUpdate(params: ResumePostCoreUpdateParams): 
           "in_progress";
       const root = resolveUpdateInstallRoot(params.root);
       const executingRoot = legacyPackageBridge
-        ? resolveOPackageRootSync({ moduleUrl: import.meta.url })
+        ? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url })
         : null;
       if (
         legacyPackageBridge &&

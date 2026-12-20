@@ -13,11 +13,11 @@ import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sql
 import * as usageCacheSqlite from "../infra/session-cost-usage-cache.sqlite.js";
 import { USAGE_COST_ROLLUP_SCOPE } from "../infra/session-cost-usage-rollup-codec.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   changedStoreFiles,
   listSqliteSidecars,
@@ -38,13 +38,13 @@ const tempDirs = createTempDirTracker();
 afterEach(async () => {
   vi.restoreAllMocks();
   note.mockReset();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   tempDirs.cleanup();
 });
 
 async function uploadFixture() {
-  const root = tempDirs.make("o-skill-upload-doctor-");
+  const root = tempDirs.make("aurotrone-skill-upload-doctor-");
   const uploadRoot = path.join(root, "tmp", "skill-uploads");
   const metadataPath = path.join(uploadRoot, "sample", "metadata.json");
   await fs.mkdir(path.dirname(metadataPath), { recursive: true });
@@ -61,7 +61,7 @@ const noted = (message: string | RegExp, title: string) =>
     title,
   );
 const current = { value_json: '{"current":true}', blob: Uint8Array.of(0, 17, 255) };
-type CacheDatabase = ReturnType<typeof openOAgentDatabase>["db"];
+type CacheDatabase = ReturnType<typeof openAurotroneAgentDatabase>["db"];
 
 function seedCacheRows(db: CacheDatabase, unrelated = false) {
   const insert = db.prepare(
@@ -91,7 +91,7 @@ const retainedRows = [
 
 describe("legacy usage-cost cache cleanup", () => {
   it("reports the obsolete Control UI cache and removes only that cache on repair, recording failures", async () => {
-    const stateDir = tempDirs.make("o-control-ui-cache-doctor-");
+    const stateDir = tempDirs.make("aurotrone-control-ui-cache-doctor-");
     const cacheRoot = path.join(stateDir, "cache", "control-ui-assets");
     const cachedAsset = path.join(cacheRoot, "old-build", "assets", "index-old.js");
     const unrelatedCache = path.join(stateDir, "cache", "keep.txt");
@@ -116,7 +116,7 @@ describe("legacy usage-cost cache cleanup", () => {
     await expect(maybeRepairLegacyRuntimeFiles(true, env)).resolves.toEqual([]);
   });
   it("removes only rebuildable usage-cost cache sidecars", async () => {
-    const root = tempDirs.make("o-usage-cost-doctor-");
+    const root = tempDirs.make("aurotrone-usage-cost-doctor-");
     const sessionsDir = path.join(root, "agents", "main", "sessions");
     await fs.mkdir(sessionsDir, { recursive: true });
     const paths = (...names: string[]) => names.map((name) => path.join(sessionsDir, name));
@@ -166,7 +166,7 @@ describe("legacy usage-cost cache cleanup", () => {
   });
   const symlinkTest = process.platform === "win32" ? it.skip : it;
   symlinkTest("removes a legacy staging symlink without touching its target", async () => {
-    const root = tempDirs.make("o-skill-upload-link-");
+    const root = tempDirs.make("aurotrone-skill-upload-link-");
     const uploadRoot = path.join(root, "tmp", "skill-uploads");
     const external = path.join(root, "external");
     await fs.mkdir(path.dirname(uploadRoot), { recursive: true });
@@ -178,7 +178,7 @@ describe("legacy usage-cost cache cleanup", () => {
     await contents(path.join(external, "keep.txt"), "keep");
   });
   it("cleans obsolete rows under real Doctor custody without warning on clean stores", async () => {
-    await withOTestState({ scenario: "external-service" }, async (state) => {
+    await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const scope = {
         agentId: "main",
@@ -189,15 +189,15 @@ describe("legacy usage-cost cache cleanup", () => {
       const events = [{ type: "message", message: { role: "user", content: "Keep history." } }];
       await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 123 });
       await replaceTranscriptEvents(scope, events);
-      seedCacheRows(openOAgentDatabase(scope).db);
-      await closeOAgentDatabasesAsync();
+      seedCacheRows(openAurotroneAgentDatabase(scope).db);
+      await closeAurotroneAgentDatabasesAsync();
       const maintenance = await beginDoctorRepair({ env: state.env });
       expect(maintenance).toBeDefined();
       try {
         await maintenance!.run(async () => {
           await maybeRepairLegacyRuntimeFiles(true, state.env);
           expect(note).not.toHaveBeenCalledWith(expect.anything(), "Doctor warnings");
-          expect(cacheRows(openOAgentDatabase(scope).db)).toEqual(retainedRows);
+          expect(cacheRows(openAurotroneAgentDatabase(scope).db)).toEqual(retainedRows);
           expect(loadExactSessionEntryReadOnly(scope)?.entry).toMatchObject({
             sessionId: scope.sessionId,
             updatedAt: 123,
@@ -214,10 +214,10 @@ describe("legacy usage-cost cache cleanup", () => {
   it.each(["write", "inspection"] as const)(
     "continues retired-row cleanup after an agent failure (failure=%s)",
     async (failure) => {
-      const root = tempDirs.make("o-usage-cost-sqlite-doctor-");
+      const root = tempDirs.make("aurotrone-usage-cost-sqlite-doctor-");
       const env = { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv;
-      const firstDatabase = openOAgentDatabase({ agentId: "main", env });
-      const secondDatabase = openOAgentDatabase({ agentId: "worker", env });
+      const firstDatabase = openAurotroneAgentDatabase({ agentId: "main", env });
+      const secondDatabase = openAurotroneAgentDatabase({ agentId: "worker", env });
       const databases = [firstDatabase, secondDatabase];
       for (const database of databases) {
         seedCacheRows(database.db, true);
@@ -246,7 +246,7 @@ describe("legacy usage-cost cache cleanup", () => {
     ["missing agent root", "root", "readdir", "ENOENT", true, false],
     ["disappearing temp entry", "entry", "stat", "ENOENT", true, false],
   ] as const)("%s", async (_name, scope, operation, code, shouldRepair, diagnostic) => {
-    const root = tempDirs.make(`o-usage-cost-${scope}-fault-`);
+    const root = tempDirs.make(`aurotrone-usage-cost-${scope}-fault-`);
     const agentsDir = path.join(root, "agents");
     const sessionsDir =
       scope === "root" ? path.join(root, "sessions") : path.join(agentsDir, "main", "sessions");
@@ -298,7 +298,7 @@ describe("legacy usage-cost cache cleanup", () => {
 describe("legacy runtime file pending check", () => {
   const preRedactorAudit = `${JSON.stringify({
     ts: "2026-05-02T00:03:48.471Z",
-    argv: ["node", "o.mjs", "config", "set", "x", "xoxb-bad-token-1234567890abcdef"],
+    argv: ["node", "aurotrone.mjs", "config", "set", "x", "xoxb-bad-token-1234567890abcdef"],
     execArgv: [],
   })}\n`;
 
@@ -315,12 +315,12 @@ describe("legacy runtime file pending check", () => {
     ["legacy skill-upload staging", "tmp/skill-uploads/upload/metadata.json"],
     ["the obsolete Control UI cache", "cache/control-ui-assets/build/index.js"],
   ])("reports %s as work without writing, and none once repaired", async (_name, seeded) => {
-    const root = tempDirs.make("o-legacy-runtime-pending-");
+    const root = tempDirs.make("aurotrone-legacy-runtime-pending-");
     const env = { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv;
-    const agent = openOAgentDatabase({ agentId: "worker", env });
+    const agent = openAurotroneAgentDatabase({ agentId: "worker", env });
     seedCacheRows(agent.db, true);
     await maybeRepairLegacyRuntimeFiles(true, env);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const cleanHolder = holdStore(agent.path);
     try {
       await expect(checkLegacyRuntimeFilesPending(env)).resolves.toBe("none");
@@ -329,12 +329,12 @@ describe("legacy runtime file pending check", () => {
     }
 
     if (seeded === "rows") {
-      openOAgentDatabase({ agentId: "worker", env })
+      openAurotroneAgentDatabase({ agentId: "worker", env })
         .db.prepare(
           "INSERT INTO cache_entries (scope, key, value_json, updated_at) VALUES ('session-cost-usage-rollup-v1', 'retired', '{}', 1)",
         )
         .run();
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
     } else {
       await fs.mkdir(path.dirname(path.join(root, seeded)), { recursive: true });
       await fs.writeFile(
@@ -356,12 +356,12 @@ describe("legacy runtime file pending check", () => {
   });
 
   it("leaves an agent database no connection holds unopened, and the cleanup still owns it", async () => {
-    const root = tempDirs.make("o-legacy-runtime-unheld-");
+    const root = tempDirs.make("aurotrone-legacy-runtime-unheld-");
     const env = { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv;
-    const agent = openOAgentDatabase({ agentId: "worker", env });
+    const agent = openAurotroneAgentDatabase({ agentId: "worker", env });
     seedCacheRows(agent.db, true);
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(listSqliteSidecars(root)).toEqual([]);
     const before = snapshotStoreFiles(root);
 
@@ -371,7 +371,7 @@ describe("legacy runtime file pending check", () => {
     const agentSidecars = () =>
       listSqliteSidecars(root).filter((file) => file.startsWith("agents/"));
     await maybeRepairLegacyRuntimeFiles(true, env);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect(agentSidecars()).toEqual([]);
     {
       using database = new DatabaseSync(agent.path);
@@ -382,15 +382,15 @@ describe("legacy runtime file pending check", () => {
     }
     expect(agentSidecars()).toEqual([]);
     await maybeRepairLegacyRuntimeFiles(true, env);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect(agentSidecars()).toEqual([]);
   });
 
   it("leaves clean agent databases unopened for writing, so a held write lock is not waited on", async () => {
-    const root = tempDirs.make("o-legacy-runtime-locked-");
+    const root = tempDirs.make("aurotrone-legacy-runtime-locked-");
     const env = { AUROTRONE_STATE_DIR: root } as NodeJS.ProcessEnv;
-    const { path: databasePath } = openOAgentDatabase({ agentId: "main", env });
-    await closeOAgentDatabasesAsync();
+    const { path: databasePath } = openAurotroneAgentDatabase({ agentId: "main", env });
+    await closeAurotroneAgentDatabasesAsync();
     const holder = new DatabaseSync(databasePath);
     holder.exec("BEGIN IMMEDIATE");
     try {

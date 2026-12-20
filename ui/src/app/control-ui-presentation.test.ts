@@ -46,7 +46,7 @@ describe("Control UI accent presentation", () => {
     const shell = document.body.appendChild(document.createElement("div"));
     const metas = ["light", "dark"].map((mode) => {
       const meta = document.createElement("meta");
-      Object.assign(meta, { id: `o-theme-color-${mode}`, name: "theme-color" });
+      Object.assign(meta, { id: `aurotrone-theme-color-${mode}`, name: "theme-color" });
       meta.media = `(prefers-color-scheme: ${mode})`;
       return meta;
     });

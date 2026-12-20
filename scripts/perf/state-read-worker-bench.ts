@@ -9,7 +9,7 @@ import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import { WorkerTaskPoolCore } from "@aurotrone/worker-runtime";
 import type { AcpSessionReadCommand } from "../../src/acp/runtime/session-meta-read.types.js";
-import type { OStateReadCommand } from "../../src/state/o-state-read.types.js";
+import type { AurotroneStateReadCommand } from "../../src/state/aurotrone-state-read.types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -91,21 +91,21 @@ const { disposeSqliteStatement } = await import("../../src/infra/kysely-sync-cac
 const { updateConfigMachineStateInDatabase } =
   await import("../../src/state/config-machine-state-write.js");
 const { extractSqliteTableSchema } = await import("../../src/infra/sqlite-schema-sql.js");
-const { captureOStateReadSource } =
-  await import("../../src/state/o-state-read-worker.js");
-const { executeExistingOStateRead } =
-  await import("../../src/state/o-state-db-readonly.js");
-const { withExistingOStateSchema } =
-  await import("../../src/state/o-state-db-schema-policy.js");
+const { captureAurotroneStateReadSource } =
+  await import("../../src/state/aurotrone-state-read-worker.js");
+const { executeExistingAurotroneStateRead } =
+  await import("../../src/state/aurotrone-state-db-readonly.js");
+const { withExistingAurotroneStateSchema } =
+  await import("../../src/state/aurotrone-state-db-schema-policy.js");
 const { installDatabaseProcessRole } =
   await import("../../src/infra/database-engine/admission-scope.js");
 if (values.readonly) {
   installDatabaseProcessRole("gateway");
 }
-const stateCache = await import("../../src/state/o-state-db-cache.js");
+const stateCache = await import("../../src/state/aurotrone-state-db-cache.js");
 const metrics = await import("../../src/infra/worker-cpu.js");
-const { requestBytes } = await import("../../src/state/o-state-read-request.js");
-const requestOwnerPath = "src/state/o-state-read-request.ts";
+const { requestBytes } = await import("../../src/state/aurotrone-state-read-request.js");
+const requestOwnerPath = "src/state/aurotrone-state-read-request.ts";
 const replacementRequest =
   values["owner-dir"] && path.resolve(values["owner-dir"], requestOwnerPath);
 const requestOwnerSourceSha256 = createHash("sha256")
@@ -144,7 +144,7 @@ const ownerSource =
     ? replacementOwner
     : new URL(`../../${ownerPath}`, import.meta.url);
 const ownerSourceSha256 = createHash("sha256").update(fs.readFileSync(ownerSource)).digest("hex");
-const readConnectionPath = "src/state/o-state-db-read-connection.ts";
+const readConnectionPath = "src/state/aurotrone-state-db-read-connection.ts";
 const replacementConnection =
   values["owner-dir"] && path.resolve(values["owner-dir"], readConnectionPath);
 const readConnectionSourceSha256 = createHash("sha256")
@@ -177,9 +177,9 @@ const acpCommands: Extract<AcpSessionReadCommand, { type: "acpSessions.metadata"
     })),
   }),
 );
-const commands: OStateReadCommand[] =
+const commands: AurotroneStateReadCommand[] =
   values.kind === "mixed"
-    ? acpCommands.flatMap((command): OStateReadCommand[] => [
+    ? acpCommands.flatMap((command): AurotroneStateReadCommand[] => [
         { type: "sessionRows.sharedFacts", entries: command.entries.map((acp) => ({ acp })) },
         {
           type: "cron.jobNames",
@@ -217,13 +217,13 @@ const pluginPayload = JSON.stringify({
 });
 const filename = path.join(environment.AUROTRONE_STATE_DIR, "state.sqlite");
 if (values.readonly) {
-  const { openOStateDatabase } = await import("../../src/state/o-state-db.js");
-  openOStateDatabase({ path: filename, env: environment });
+  const { openAurotroneStateDatabase } = await import("../../src/state/aurotrone-state-db.js");
+  openAurotroneStateDatabase({ path: filename, env: environment });
 }
 {
   using db = openNodeSqliteDatabase(filename);
   const schema = fs.readFileSync(
-    new URL("../../src/state/o-state-schema.sql", import.meta.url),
+    new URL("../../src/state/aurotrone-state-schema.sql", import.meta.url),
     "utf8",
   );
   const tables = [
@@ -311,7 +311,7 @@ async function sample(name: string, operation: "start" | "stop" | "collect" | "s
       script: string;
       commandPath: string;
     };
-    return identity.script === "o-state-read.worker.ts" ? [identity] : [];
+    return identity.script === "aurotrone-state-read.worker.ts" ? [identity] : [];
   });
   assert.equal(ready.length, 1, "Serial workload must retain exactly one measured state reader");
   const commandPath = ready[0]!.commandPath;
@@ -330,7 +330,7 @@ async function sample(name: string, operation: "start" | "stop" | "collect" | "s
 function census() {
   const snapshot = metrics.getTrackedWorkerLifecycleSnapshot();
   const worker = snapshot.workerTaskMetrics.filter(
-    (entry) => entry.script === "o-state-read.worker.js",
+    (entry) => entry.script === "aurotrone-state-read.worker.js",
   );
   return {
     snapshot,
@@ -399,16 +399,16 @@ if (values["accounting-only"]) {
   };
   fs.writeFileSync(path.join(root, "result.json"), JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
-  await stateCache.closeOStateDatabaseAsync();
+  await stateCache.closeAurotroneStateDatabaseAsync();
   process.exit(0);
 }
 metrics.setTrackedWorkerGcObserver(() => {});
-const source = captureOStateReadSource();
+const source = captureAurotroneStateReadSource();
 const signal = new AbortController().signal;
 async function read(command: (typeof commands)[number]) {
   const admission = values.readonly
     ? undefined
-    : stateCache.captureOStateDatabaseReadAdmission(filename);
+    : stateCache.captureAurotroneStateDatabaseReadAdmission(filename);
   const transport = values.readonly ? undefined : source.createTransport(command);
   try {
     const outcome =
@@ -418,8 +418,8 @@ async function read(command: (typeof commands)[number]) {
             { signal, assertCurrent: admission.assertCurrent },
           )
         : {
-            value: await withExistingOStateSchema({ path: filename }, () =>
-              executeExistingOStateRead({ path: filename, env: environment }, command, {
+            value: await withExistingAurotroneStateSchema({ path: filename }, () =>
+              executeExistingAurotroneStateRead({ path: filename, env: environment }, command, {
                 current: true,
                 live: true,
               }),
@@ -589,7 +589,7 @@ try {
   console.log(JSON.stringify(result));
 } finally {
   try {
-    await stateCache.closeOStateDatabaseAsync();
+    await stateCache.closeAurotroneStateDatabaseAsync();
   } finally {
     metrics.setTrackedWorkerGcObserver(undefined);
   }

@@ -1,6 +1,6 @@
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { projectBundleMcpServerCatalog } from "./agent-bundle-mcp-catalog-projection.js";
 import { buildBundleMcpToolsFromCatalog } from "./agent-bundle-mcp-materialize.js";
@@ -36,7 +36,7 @@ function nativeTool(name: string, description = "Trusted native tool.") {
 const MCP_HEADING = "Deferred MCP tools.";
 
 function mcpDirectory(
-  config: OConfig,
+  config: AurotroneConfig,
   catalogRef: ToolSearchCatalogRef,
   usageRanking?: ToolUsageRankingSnapshot,
 ) {
@@ -48,7 +48,7 @@ function mcpDirectory(
 function apply(
   tools: AnyAgentTool[],
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     catalogRef?: ToolSearchCatalogRef;
     directToolNames?: string[];
   } = {},
@@ -451,7 +451,7 @@ describe("MCP directory in the system prompt", () => {
   });
 
   it("lists only what selectors defer to the catalog", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: {
         toolSearch: {
           mode: "tools",

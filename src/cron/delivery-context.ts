@@ -1,6 +1,6 @@
 import { requesterCreatorProfileId, type RequesterOrigin } from "../agents/requester-origin.js";
 import { extractDeliveryInfo } from "../config/sessions/delivery-info.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   normalizeDeliveryContext,
   type DeliveryContext,
@@ -47,7 +47,7 @@ function cronDeliveryFromContext(context?: DeliveryContext): CronDelivery | null
 }
 
 export async function resolveCronStoredDeliveryContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
 }): Promise<DeliveryContext | undefined> {
@@ -66,7 +66,7 @@ export async function resolveCronStoredDeliveryContext(params: {
 }
 
 export async function resolveCronCreationDelivery(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   job?: { agentId?: unknown; delivery?: Record<string, unknown> };
   requesterOrigin?: RequesterOrigin;

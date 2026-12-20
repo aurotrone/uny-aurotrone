@@ -55,7 +55,7 @@ it("keeps desktop viewers at three plus overflow with native activity targets", 
   const view = mountSolid(() => (
     <PaneHeaderPresence staticUsers={users} personActivity={{ basePath: "", navigate }} />
   ));
-  await view.container.querySelector("o-viewer-facepile")!.updateComplete;
+  await view.container.querySelector("aurotrone-viewer-facepile")!.updateComplete;
   await expect.poll(() => view.container.querySelectorAll("[data-viewer-id]").length).toBe(3);
   expect(view.getByText("+2")).toBeDefined();
   const link = view.getByRole("link", { name: "Alex" });

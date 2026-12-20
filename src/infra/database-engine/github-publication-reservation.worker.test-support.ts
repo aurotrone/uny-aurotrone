@@ -3,13 +3,13 @@ import { getEnvironmentData } from "node:worker_threads";
 import {
   createSqliteWorkerBackend as createBackend,
   openExistingSqliteWorkerBackend as openBackend,
-} from "../../state/o-state.worker.js";
+} from "../../state/aurotrone-state.worker.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { isSqliteLockError } from "../sqlite-error-diagnostics.js";
 import { SQLITE_WORKER_SOURCE_FENCE } from "../sqlite-source-fence-contract.js";
 import { SQLITE_WORKER_OPERATION_CLEANUP } from "../sqlite-worker-contract.js";
 
-const PUBLICATION_RETRY_BARRIER = "o.test.publicationSourceRetry";
+const PUBLICATION_RETRY_BARRIER = "aurotrone.test.publicationSourceRetry";
 
 function observeRetries(backend: ReturnType<typeof createBackend>) {
   const shared: unknown = getEnvironmentData(PUBLICATION_RETRY_BARRIER);

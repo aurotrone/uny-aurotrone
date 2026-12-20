@@ -1,17 +1,17 @@
-import { resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
-import { logTypingFailure } from "o/plugin-sdk/channel-feedback";
+import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
 import {
   readAgentRunTerminalOutcome,
   runChannelInboundEvent,
   type ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createChannelMessageReplyPipeline,
   resolveChannelStreamingPreviewToolProgress,
-} from "o/plugin-sdk/channel-outbound";
-import { PLUGIN_COMMAND_DISPATCH } from "o/plugin-sdk/plugin-command-runtime";
-import { isFastModeAutoProgressPayload } from "o/plugin-sdk/reply-payload";
-import { logVerbose, warn } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { PLUGIN_COMMAND_DISPATCH } from "aurotrone/plugin-sdk/plugin-command-runtime";
+import { isFastModeAutoProgressPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { logVerbose, warn } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveTelegramBotLoopProtection } from "./bot-loop-protection.js";
 import { sendPayload } from "./bot-message-dispatch-delivery.js";
 import {
@@ -370,7 +370,7 @@ function createTelegramDispatchReplyOptions(
         if (!text) {
           return false;
         }
-        const progressId = payload.channelData?.oToolProgressId;
+        const progressId = payload.channelData?.aurotroneToolProgressId;
         const updatedDraft = await pushToolProgress(turn, text, {
           startImmediately: true,
           id: typeof progressId === "string" ? progressId : undefined,

@@ -42,16 +42,16 @@ describe("runCommand", () => {
   it.runIf(process.platform === "linux")(
     "restores the service PATH after login startup and resolves service-only tools",
     async () => {
-      const home = tempDirs.make("o-node-service-path-");
+      const home = tempDirs.make("aurotrone-node-service-path-");
       fs.writeFileSync(path.join(home, ".profile"), "export PATH=/usr/bin:/bin\n");
       const serviceBin = path.join(home, "service bin");
       fs.mkdirSync(serviceBin);
-      fs.writeFileSync(path.join(serviceBin, "o-path-probe"), "#!/bin/sh\nprintf service", {
+      fs.writeFileSync(path.join(serviceBin, "aurotrone-path-probe"), "#!/bin/sh\nprintf service", {
         mode: 0o755,
       });
       const servicePath = `${serviceBin}:/usr/bin:/bin`;
       const result = await runCommand(
-        buildNodeShellCommand('printf "%s\\n" "$PATH"; o-path-probe', "linux"),
+        buildNodeShellCommand('printf "%s\\n" "$PATH"; aurotrone-path-probe', "linux"),
         undefined,
         { HOME: home, PATH: servicePath, AUROTRONE_PREPEND_PATH: "/request-override" },
         undefined,
@@ -173,7 +173,7 @@ describe("runCommand", () => {
     const errno = (message: string, code = "ENOENT") => Object.assign(new Error(message), { code });
 
     it.each(["is not a directory", "does not exist"])("clarifies a cwd that %s", async (reason) => {
-      const cwd = path.join(tempDirs.make("o-node-cwd-"), "cwd");
+      const cwd = path.join(tempDirs.make("aurotrone-node-cwd-"), "cwd");
       if (reason === "is not a directory") {
         fs.writeFileSync(cwd, "x");
       }

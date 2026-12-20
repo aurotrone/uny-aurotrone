@@ -15,7 +15,7 @@ import {
   captureBillingRoutesBeforeAuthStoreWrite,
   reportCommittedBillingRouteChanges,
 } from "../../config/mutate.billing-route.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ModelAuthStatusResult } from "../../gateway/server-methods/models-auth-status.types.js";
 import { type RuntimeEnv, writeRuntimeJson } from "../../runtime.js";
 import { shortenHomePath } from "../../utils.js";
@@ -23,7 +23,7 @@ import { refreshRunningGatewayAuthState } from "./auth-refresh.js";
 import { loadModelsConfig } from "./load-config.js";
 import { resolveModelsTargetAgent } from "./shared.js";
 
-function describeOrder(store: AuthProfileStore, provider: string, cfg: OConfig): string[] {
+function describeOrder(store: AuthProfileStore, provider: string, cfg: AurotroneConfig): string[] {
   const authProvider = resolveProviderIdForAuth(provider, { config: cfg });
   const canonical = findNormalizedProviderValue(store.order, authProvider);
   if (canonical !== undefined) {
@@ -36,7 +36,7 @@ function describeOrder(store: AuthProfileStore, provider: string, cfg: OConfig):
   );
 }
 
-function describeEffectiveOrder(store: AuthProfileStore, cfg: OConfig, provider: string) {
+function describeEffectiveOrder(store: AuthProfileStore, cfg: AurotroneConfig, provider: string) {
   const order = resolveAuthProfileOrder({ cfg, store, provider, readinessMode: "read-only" });
   return `effective order: ${order.length > 0 ? order.join(", ") : "none"}`;
 }
@@ -140,7 +140,7 @@ export function renderGatewayModelsAuthOrderGet(
 }
 
 export async function saveModelAuthProfileOrder(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   provider: string;
   order: string[] | null;

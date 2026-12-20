@@ -3,19 +3,19 @@ import { buildBackupArchivePath } from "./backup-archive-path-policy.js";
 
 describe("Windows namespace backup archive paths", () => {
   const agent =
-    "root/payload/windows/C/Users/Eric/.aurotrone/agents/main/agent/o-agent.sqlite";
+    "root/payload/windows/C/Users/Eric/.aurotrone/agents/main/agent/aurotrone-agent.sqlite";
 
   it.each([
-    [String.raw`C:\Users\Eric\.aurotrone\agents\main\agent\o-agent.sqlite`, agent],
-    [String.raw`\\?\C:\Users\Eric\.aurotrone\agents\main\agent\o-agent.sqlite`, agent],
-    ["//./C:/Users/Eric/.aurotrone/agents/main/agent/o-agent.sqlite", agent],
+    [String.raw`C:\Users\Eric\.aurotrone\agents\main\agent\aurotrone-agent.sqlite`, agent],
+    [String.raw`\\?\C:\Users\Eric\.aurotrone\agents\main\agent\aurotrone-agent.sqlite`, agent],
+    ["//./C:/Users/Eric/.aurotrone/agents/main/agent/aurotrone-agent.sqlite", agent],
     [
-      String.raw`\\?\UNC\server\share\o-agent.sqlite`,
-      "root/payload/posix/server/share/o-agent.sqlite",
+      String.raw`\\?\UNC\server\share\aurotrone-agent.sqlite`,
+      "root/payload/posix/server/share/aurotrone-agent.sqlite",
     ],
     [
-      String.raw`\\server\share\o-agent.sqlite`,
-      "root/payload/posix/server/share/o-agent.sqlite",
+      String.raw`\\server\share\aurotrone-agent.sqlite`,
+      "root/payload/posix/server/share/aurotrone-agent.sqlite",
     ],
     [
       String.raw`\\?\Volume{00000000-0000-0000-0000-000000000001}\agent.sqlite`,

@@ -20,7 +20,7 @@ const responseMethods = [
   "chat.startup",
   "models.authStatus",
   "models.list",
-  "o.setup.welcome.start",
+  "aurotrone.setup.welcome.start",
   "sessions.describe",
   "sessions.list",
   "sessions.patch",
@@ -85,7 +85,7 @@ export function createMountedPanes(
     const pane = (panes.length === 0
       ? fixture.pane
       : createPaneTestHost(
-          "o-chat-runtime-test",
+          "aurotrone-chat-runtime-test",
           ChatPaneRuntime,
         )) as unknown as typeof fixture.pane;
     Object.defineProperty(pane, "isConnected", { configurable: true, value: false });

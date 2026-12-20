@@ -1,5 +1,5 @@
 #if os(iOS)
-import OKit
+import AurotroneKit
 import SwiftUI
 
 public struct ChatResourceTile<Lead: View, Detail: View, Trailing: View>: View {
@@ -31,35 +31,35 @@ public struct ChatResourceTile<Lead: View, Detail: View, Trailing: View>: View {
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         HStack(spacing: 10) {
             self.lead
-                .foregroundStyle(Color(uiColor: OIOSBrand.secondaryText))
+                .foregroundStyle(Color(uiColor: AurotroneIOSBrand.secondaryText))
                 .frame(width: self.leadSide, height: self.leadSide)
                 .background(
-                    OChatTheme.assistantText.opacity(0.07),
+                    AurotroneChatTheme.assistantText.opacity(0.07),
                     in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(verbatim: self.name).lineLimit(self.nameLineLimit)
                     if self.official {
                         Image(systemName: "checkmark.seal.fill")
-                            .foregroundStyle(OChatTheme.accent)
+                            .foregroundStyle(AurotroneChatTheme.accent)
                             .accessibilityLabel("Official")
                     }
                 }
-                .font(OChatTypography.body(size: 13, weight: .medium, relativeTo: .footnote))
-                .foregroundStyle(OChatTheme.assistantText)
+                .font(AurotroneChatTypography.body(size: 13, weight: .medium, relativeTo: .footnote))
+                .foregroundStyle(AurotroneChatTheme.assistantText)
                 self.detail
-                    .font(OChatTypography.caption)
-                    .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                    .font(AurotroneChatTypography.caption)
+                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             self.trailing
-                .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
         }
         .padding(.vertical, 9)
         .padding(.leading, 9)
         .padding(.trailing, 12)
-        .background(Color(uiColor: OIOSBrand.raisedSurface), in: shape)
-        .overlay(shape.strokeBorder(Color(uiColor: OIOSBrand.border), lineWidth: 1))
+        .background(Color(uiColor: AurotroneIOSBrand.raisedSurface), in: shape)
+        .overlay(shape.strokeBorder(Color(uiColor: AurotroneIOSBrand.border), lineWidth: 1))
         .contentShape(shape)
     }
 }

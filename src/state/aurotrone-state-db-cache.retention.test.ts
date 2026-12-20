@@ -7,28 +7,28 @@ import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-sup
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("releases closed shared database wrappers after path and global retirement", () => {
-  const stateDir = tempDirs.make("o-state-retention-");
+  const stateDir = tempDirs.make("aurotrone-state-retention-");
   const moduleUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase);
   const cacheModuleUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabaseCache);
   const script = `
     import assert from "node:assert/strict";
     import {
-      closeOStateDatabase,
-      openOStateDatabase,
+      closeAurotroneStateDatabase,
+      openAurotroneStateDatabase,
     } from ${JSON.stringify(moduleUrl.href)};
-    import { closeOStateDatabaseByPath } from ${JSON.stringify(cacheModuleUrl.href)};
+    import { closeAurotroneStateDatabaseByPath } from ${JSON.stringify(cacheModuleUrl.href)};
 
     const control = new WeakRef({ uncached: true });
     function retire(byPath) {
-      let owner = openOStateDatabase();
+      let owner = openAurotroneStateDatabase();
       const ref = new WeakRef(owner.db);
       for (let i = 0; i < 3; i++) {
-        assert.equal(openOStateDatabase(), owner);
+        assert.equal(openAurotroneStateDatabase(), owner);
       }
       if (byPath) {
-        assert.equal(closeOStateDatabaseByPath(owner.path), true);
+        assert.equal(closeAurotroneStateDatabaseByPath(owner.path), true);
       } else {
-        closeOStateDatabase();
+        closeAurotroneStateDatabase();
       }
       assert.equal(owner.db.isOpen, false);
       owner = undefined;

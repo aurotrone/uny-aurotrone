@@ -9,10 +9,10 @@ import {
 } from "../agents/tools/system-agent-tool.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as agentProvenance from "../state/agent-provenance.js";
 import { readAgentProvenance } from "../test-utils/agent-provenance.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { listSystemAgentAuditEntriesForTests } from "./audit.test-support.js";
 import {
   describeSystemAgentPersistentOperation,
@@ -47,7 +47,7 @@ type State = ReturnType<typeof createSystemAgentTestRuntime> & {
   original: string;
 };
 function withState(run: (state: State) => Promise<void>): Promise<void> {
-  return withOTestState(
+  return withAurotroneTestState(
     { label: "custodian-roles", layout: "state-only", applyEnv: false },
     async (state) => {
       const root = state.stateDir;
@@ -66,7 +66,7 @@ function withState(run: (state: State) => Promise<void>): Promise<void> {
   );
 }
 
-async function readConfig(): Promise<OConfig> {
+async function readConfig(): Promise<AurotroneConfig> {
   const snapshot = await readConfigFileSnapshot();
   expect(snapshot.valid).toBe(true);
   return snapshot.sourceConfig ?? snapshot.config;

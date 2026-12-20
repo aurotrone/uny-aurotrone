@@ -2,7 +2,7 @@ import { PassThrough } from "node:stream";
 import { setImmediate } from "node:timers/promises";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { NODE_DESKTOP_STREAM_COMMAND } from "../../shared/node-desktop-stream.js";
 import { NodeRegistry } from "../node-registry.js";
 import { createWorkerSupervisorNodeClient } from "../server-methods/nodes.runner-inventory.test-support.js";
@@ -30,7 +30,7 @@ function createRequester() {
 const rejected = (promise: Promise<unknown>) => promise.then(() => false).catch(() => true);
 
 function createFixture(boundary: "activation" | "pairing" | "attachment") {
-  let config: OConfig = {};
+  let config: AurotroneConfig = {};
   const gate = { reached: createDeferred(), release: createDeferred() };
   const hold = async <T>(value: T) => {
     gate.reached.resolve();

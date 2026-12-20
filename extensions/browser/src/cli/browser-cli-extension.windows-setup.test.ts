@@ -1,5 +1,5 @@
 import "../browser/extension-install-fixture.test-support.js";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InstallFixture } from "../browser/extension-install-fixture.test-support.js";
 import { useExtensionInstallFixture } from "../browser/extension-install.test-support.js";
@@ -17,10 +17,10 @@ const boundary = vi.hoisted(() => ({
   deps: undefined as InstallFixture | undefined,
   connect: vi.fn(),
   readToken: vi.fn(),
-  config: vi.fn<() => OConfig>(),
+  config: vi.fn<() => AurotroneConfig>(),
 }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   captureRuntimeConfigAsyncReader: () => async () => boundary.config(),
 }));
 vi.mock("../browser/extension-install.js", async (original) => {

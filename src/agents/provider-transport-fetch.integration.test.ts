@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createServer } from "node:http";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as httpFixtures from "../../test/helpers/gateway-integration-fixtures.js";
 import { withModelTransportContext } from "../llm/model-transport-context.js";

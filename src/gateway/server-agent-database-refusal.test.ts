@@ -19,11 +19,11 @@ import {
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createTrialPending, resolvePrefix, writeTrial } from "../update/store.js";
@@ -43,8 +43,8 @@ afterEach(() => {
 });
 
 async function closeDatabases() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 }
 
@@ -61,11 +61,11 @@ it.each([false, true])(
     const cfg = loadGatewayTestConfig();
     setRuntimeConfigSnapshot(cfg);
     const paths = [
-      openOAgentDatabase({ agentId: "main", env }).path,
-      openOAgentDatabase({ agentId: "b", env }).path,
-      openOAgentDatabase({
+      openAurotroneAgentDatabase({ agentId: "main", env }).path,
+      openAurotroneAgentDatabase({ agentId: "b", env }).path,
+      openAurotroneAgentDatabase({
         agentId: "b",
-        path: path.join(agentDir, "o-agent.sqlite"),
+        path: path.join(agentDir, "aurotrone-agent.sqlite"),
         env,
       }).path,
     ];
@@ -106,7 +106,7 @@ it.each([false, true])(
     vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", "0");
     let preparation: Promise<unknown> | undefined;
     const startup = withAgentDatabaseStartupAdmission(async (admission) => {
-      await assertODatabasesReady({ env, operation: "gateway-startup", config: cfg });
+      await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
       preparation = admission.pendingPreparation;
       return startConnectedServerWithClient();
     });

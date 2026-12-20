@@ -76,7 +76,7 @@ export class PostgresSyncConnection implements PostgresSqlConnection {
   ) {
     assertEngineStoreExecutionAllowed();
     this.admissionReadOnly = options?.readOnly === true;
-    Object.defineProperty(this, Symbol.for("o.postgres-sync-connection"), { value: true });
+    Object.defineProperty(this, Symbol.for("aurotrone.postgres-sync-connection"), { value: true });
     this.advisoryLockKey = createHash("sha256").update(storeId).digest().readBigInt64BE();
     this.bridgeParameters = { url, schema, storeId, ...options };
     this.reuseKey = options?.reuse ? postgresBridgeReuseKey(this.bridgeParameters) : undefined;

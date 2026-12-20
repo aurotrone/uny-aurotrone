@@ -20,12 +20,12 @@ export function createDoctorOriginalCaptureHook(
   },
 ): NonNullable<DoctorMaintenanceParams["beforeStateMutation"]> {
   return async ({ env, signal }) => {
-    const [{ preserveDoctorOriginalState }, { getODatabaseMaintenanceScope }] =
+    const [{ preserveDoctorOriginalState }, { getAurotroneDatabaseMaintenanceScope }] =
       await Promise.all([
         import("./doctor-original-capture.js"),
-        import("../state/o-state-db-async-lifecycle.js"),
+        import("../state/aurotrone-state-db-async-lifecycle.js"),
       ]);
-    const scope = getODatabaseMaintenanceScope();
+    const scope = getAurotroneDatabaseMaintenanceScope();
     if (!scope) {
       throw new Error("Original state capture requires Doctor's admitted maintenance scope.");
     }
@@ -60,7 +60,7 @@ export function createDoctorOriginalCaptureHook(
       }
     }
     const { restorePrivateStateStoreModes } =
-      await import("../state/o-state-db-permissions.js");
+      await import("../state/aurotrone-state-db-permissions.js");
     signal.throwIfAborted();
     scope.assertOwnerCurrent();
     restorePrivateStateStoreModes(env);

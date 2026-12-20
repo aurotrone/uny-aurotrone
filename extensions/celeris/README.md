@@ -19,6 +19,6 @@ This initial adapter accepts text and JSON evidence, not image state or chat.
 Decision evaluations send supplied evidence to the provider and incur its normal
 usage charges. No live-provider proof has been performed for this candidate.
 
-See the [Celeris setup and API contract guide](https://docs.o.ai/providers/celeris)
-and [Decision model documentation](https://docs.o.ai/concepts/decision-models)
+See the [Celeris setup and API contract guide](https://docs.aurotrone.ai/providers/celeris)
+and [Decision model documentation](https://docs.aurotrone.ai/concepts/decision-models)
 for installation, limits, credential handling, and result semantics.

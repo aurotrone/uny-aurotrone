@@ -1,9 +1,9 @@
 import { getSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import { assertAgentDeletionRecoveryHoldPredicate } from "../state/agent-deletion-journal-recovery.kernel.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   readDefaultProactiveJobReceiptInDatabase,
   recordDefaultProactiveJobInDatabase,
@@ -15,11 +15,11 @@ import type {
 } from "./store/runtime-worker.types.js";
 
 export function provisionDefaultProactiveJobInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.provisionDefaultProactive"]["input"],
 ): CronRuntimeWorkerOperations["cron.provisionDefaultProactive"]["output"] {
   const env = getSqliteWorkerStateContext().environment;
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (writer) => {
       const { db } = writer;
       const storeKey = input.storeKey;

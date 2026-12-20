@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 const fixture = vi.hoisted(() => ({ open: vi.fn(), close: vi.fn() }));
 vi.mock("../infra/runtime-process-url.js", async (importOriginal) => ({
@@ -25,33 +25,33 @@ vi.mock("../shared/global-singleton.js", async (importOriginal) => ({
   resolveGlobalSingleton: (_key: unknown, f: () => unknown) => f(),
 }));
 // mock-isolation: Keep the process-wide database cache and lifecycle registrations outside this owner-only fixture.
-vi.mock("./o-state-db-cache.js", () => ({
-  publishOStateDatabaseWorkerAdmission: () => {},
-  assertPublishedOStateDatabaseLifecycle: () => {},
-  registerOStateDatabaseAsyncResource: () => {},
-  registerOStateDatabaseLifecycleListener: () => {},
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  publishAurotroneStateDatabaseWorkerAdmission: () => {},
+  assertPublishedAurotroneStateDatabaseLifecycle: () => {},
+  registerAurotroneStateDatabaseAsyncResource: () => {},
+  registerAurotroneStateDatabaseLifecycleListener: () => {},
 }));
-vi.mock("./o-state-worker-memory-pressure.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-worker-memory-pressure.js")>()),
+vi.mock("./aurotrone-state-worker-memory-pressure.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-worker-memory-pressure.js")>()),
   createStateWorkerMemoryPressureSubscription: () => () => {},
 }));
-vi.mock("./o-state-worker-operation.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-worker-operation.js")>()),
-  assertOStateWorkerActorPath: () => {},
-  assertOStateWorkerSchemaContext: () => {},
-  captureOStateWorkerOpeningGuard: () => ({
+vi.mock("./aurotrone-state-worker-operation.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-worker-operation.js")>()),
+  assertAurotroneStateWorkerActorPath: () => {},
+  assertAurotroneStateWorkerSchemaContext: () => {},
+  captureAurotroneStateWorkerOpeningGuard: () => ({
     run: (f: () => unknown) => f(),
     assertCurrent: () => {},
   }),
 }));
-import { getOStateWorkerOwner } from "./o-state-worker-owner.js";
+import { getAurotroneStateWorkerOwner } from "./aurotrone-state-worker-owner.js";
 const installation = {
   root: "/old",
   version: "2026.10.5",
   cliVersion: "2026.10.8",
   databasePath: "/fixture.db",
 };
-function context(policy: typeof installation | undefined): OStateWorkerContext {
+function context(policy: typeof installation | undefined): AurotroneStateWorkerContext {
   return {
     gatewayServiceInstallation: policy,
     admission: {
@@ -74,7 +74,7 @@ describe("worker policy owner comparisons", () => {
     fixture.close.mockResolvedValue(undefined);
   });
   it("reuses a live actor for equivalent cloned installation facts", async () => {
-    const owner = getOStateWorkerOwner();
+    const owner = getAurotroneStateWorkerOwner();
     const store = (await owner.open(context(installation)))!;
     const release = owner.retainOperation(store);
     try {
@@ -89,7 +89,7 @@ describe("worker policy owner comparisons", () => {
   it.each(["root", "version", "cliVersion", "databasePath"] as const)(
     "refuses changed %s while actor is retained, without joining close",
     async (field) => {
-      const owner = getOStateWorkerOwner();
+      const owner = getAurotroneStateWorkerOwner();
       const store = (await owner.open(context(installation)))!;
       const release = owner.retainOperation(store);
       try {
@@ -106,7 +106,7 @@ describe("worker policy owner comparisons", () => {
   it.each([false, true])(
     "refuses missing/present policy transitions with a retained actor (%s)",
     async (reverse) => {
-      const owner = getOStateWorkerOwner();
+      const owner = getAurotroneStateWorkerOwner();
       const store = (await owner.open(context(reverse ? installation : undefined)))!;
       const release = owner.retainOperation(store);
       try {
@@ -128,7 +128,7 @@ describe("worker policy owner comparisons", () => {
           settleClose = resolve;
         }),
     );
-    const owner = getOStateWorkerOwner();
+    const owner = getAurotroneStateWorkerOwner();
     const store = (await owner.open(context(installation)))!;
     const release = owner.retainOperation(store);
     const closing = owner.close();

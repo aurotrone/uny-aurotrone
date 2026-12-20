@@ -33,7 +33,7 @@ export function renderFallbackIndicatorSolid(status: FallbackStatus | null | und
     .join(speed === undefined ? " • " : " · ");
   const message = t("chat.composer.fallbackCleared", { model: status.selected });
   return (
-    <o-tooltip prop:content={details}>
+    <aurotrone-tooltip prop:content={details}>
       <div
         class="compaction-indicator compaction-indicator--fallback-cleared"
         role="status"
@@ -42,6 +42,6 @@ export function renderFallbackIndicatorSolid(status: FallbackStatus | null | und
       >
         <Icon name="check" /> {[message, speed].filter(Boolean).join(" · ")}
       </div>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }

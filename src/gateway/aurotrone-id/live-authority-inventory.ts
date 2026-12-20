@@ -18,8 +18,8 @@ import {
   MAX_OWNER_DEVICES,
   type GrantInventory,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { checkPinnedBinding } from "../../../packages/o-id-protocol/src/v2/grant-publication.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { checkPinnedBinding } from "../../../packages/aurotrone-id-protocol/src/v2/grant-publication.js";
 import { CONTROL_UI_OWNER_BOOTSTRAP_OPERATOR_SCOPES } from "../../shared/device-bootstrap-profile.js";
 import { recoveryMembership } from "./client-recovery-operations.js";
 import type { ClientTrust, Subject } from "./client-trust.js";

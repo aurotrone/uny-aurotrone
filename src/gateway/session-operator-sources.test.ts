@@ -7,18 +7,18 @@ import { installSessionActorMemoryEntry } from "../config/sessions/session-actor
 import { createSessionActorMemoryState } from "../config/sessions/session-actor-memory-state.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { registerInternalHook, unregisterInternalHook } from "../hooks/internal-hooks.js";
-import { linkOIdUserProfile } from "../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+} from "./aurotrone-id/tunnel-principal.js";
 import { authorizeGatewaySessionCreation } from "./operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
 import {
@@ -53,7 +53,7 @@ async function recordedFixture(stateDir: string, scopes: string[]) {
 }
 
 it("admits an untiered person's session work only through their recorded, current source", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const { admit, record } = await recordedFixture(stateDir, ["operator.write"]);
     await expect(admit()).rejects.toThrow("Your role on this Gateway does not allow it");
 
@@ -70,14 +70,14 @@ it("admits an untiered person's session work only through their recorded, curren
   }));
 
 it("admits a restart wake for a Tailscale Control UI person whose browser key was never paired", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const profile = ensureProfileForEmail("tailscale-principal@example.test");
     const fixture = await recoveryFixture(stateDir, profile.id, {
       device: pairedOperator(),
       tokenlessDevice: true,
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { auth: { mode: "token", token: "fixture-token", allowTailscale: true } },
     };
     fixture.setConfig(config);
@@ -123,7 +123,7 @@ it("admits a restart wake for a Tailscale Control UI person whose browser key wa
   }));
 
 it("keeps recorded sources across transcript rotation and defers to configured roles", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const { profile, fixture, record } = await recordedFixture(stateDir, ["operator.admin"]);
     await record();
     await patchSessionEntryCore(fixture.target, () => ({ sessionId: "compacted-session" }), {
@@ -133,7 +133,7 @@ it("keeps recorded sources across transcript rotation and defers to configured r
     expect(rotated?.sessionId).toBe("compacted-session");
     expect(rotated?.operatorSources?.[profile.id]?.scopes).toEqual(["operator.admin"]);
 
-    const reader: OConfig = {
+    const reader: AurotroneConfig = {
       gateway: {
         roles: {
           default: "reader",
@@ -234,7 +234,7 @@ it.each([
 ])(
   "retains member agent and session authority for session turns ($enforced, $preserve)",
   ({ enforced, preserve }) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const profile = ensureProfileForEmail("member-source@example.test");
       const principal = {
         kind: "member" as const,
@@ -243,9 +243,9 @@ it.each([
         role: "limited",
         authority: { auroId: "auro", rootPub: "root", listedSeq: 1 },
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: {
-          oId: { enabled: true },
+          aurotroneId: { enabled: true },
           roles: {
             ...(enforced ? { default: "reader" } : {}),
             definitions: {
@@ -260,18 +260,18 @@ it.each([
         },
       };
       setUserProfileRole(profile.id, "limited");
-      linkOIdUserProfile(
+      linkAurotroneIdUserProfile(
         { profileId: profile.id, accountId: principal.accountId, email: null },
         {},
       );
-      setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+      setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
       setRuntimeConfigSnapshot(config);
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       try {
         const fixture = await recoveryFixture(stateDir, profile.id, {
           config,
           scopes: ["operator.read", "operator.write"],
-          oIdPrincipal: principal,
+          aurotroneIdPrincipal: principal,
         });
         await recordSessionOperatorSource({
           ...fixture.target,
@@ -295,13 +295,13 @@ it.each([
             authorizeGatewaySessionCreation({ cfg: config, client, agentId: "foreign" }),
           ).toMatchObject({ code: "FORBIDDEN" });
           expect(admitted.authority.rolePolicy?.sessionAccessCap).toBe("none");
-          expect(admitted.authority.oIdPrincipal).toEqual(principal);
+          expect(admitted.authority.aurotroneIdPrincipal).toEqual(principal);
         } finally {
           admitted.release();
         }
       } finally {
-        setOIdTunnelPrincipalLookup(undefined);
-        setOIdMemberAccountLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdMemberAccountLookup(undefined);
       }
     }),
 );

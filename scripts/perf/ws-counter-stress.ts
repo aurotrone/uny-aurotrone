@@ -66,7 +66,7 @@ const active = integer("active");
 assert(active <= clientCount && clientCount <= 128);
 const root = path.resolve(values["state-dir"]);
 const summary = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert(summary.format === "o-team-shape-v1", "requires synthetic team-shape fixture");
+assert(summary.format === "aurotrone-team-shape-v1", "requires synthetic team-shape fixture");
 assert(
   summary.sessionCount >= 10000 && summary.projects >= active,
   "fixture needs >=10000 sessions and one project worktree per active client",

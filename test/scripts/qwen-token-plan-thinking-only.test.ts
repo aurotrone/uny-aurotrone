@@ -18,7 +18,7 @@ import {
 import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-provider-builders.js";
 
 const provider = "qwen-token-plan";
-const profileId = "o/qwen-token-plan-thinking-only";
+const profileId = "aurotrone/qwen-token-plan-thinking-only";
 const classId = "aurotrone:qwen-token-plan-thinking-only";
 const globalUrl = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1";
 const chinaUrl = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1";
@@ -226,11 +226,11 @@ it.each(hooks.flatMap((hook) => routes.map((route) => ({ hook, route }))))(
       runtime: "embedded",
       task: "chat",
     });
-    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "low" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
     expect(select(candidate, modelId, undefined, requested)).toEqual({
@@ -278,7 +278,7 @@ it.each(["off", "high"] as const)("ignores an incompatible %s profile default", 
 it.each(["kimi-k2.7-code:gpt-5.4", "kimi-k2.7-code/gpt-5"])(
   "preserves shared prompt selection for the nested route %s",
   (id) => {
-    expect(prepare(model(id)).modelProfile.resolved.profileId).toBe("o/gpt-5");
+    expect(prepare(model(id)).modelProfile.resolved.profileId).toBe("aurotrone/gpt-5");
   },
 );
 
@@ -286,19 +286,19 @@ it.each(["MiniMax-M2.5-preview", "kimi-k2.7", "deployment"])(
   "does not derive the leaf from unrelated or backing-only identity %s",
   (id) => {
     const candidate = model(id, { params: { canonicalModelId: "MiniMax-M2.5" } });
-    expect(prepare(candidate).modelProfile.resolved.profileId).toBe("o/base");
+    expect(prepare(candidate).modelProfile.resolved.profileId).toBe("aurotrone/base");
   },
 );
 
 it.each(["qwen", "bailian-token-plan", "openai"])("does not select the leaf for %s", (owner) => {
   const candidate = model("MiniMax-M2.5", { provider: owner });
-  expect(prepare(candidate).modelProfile.resolved.profileId).toBe("o/base");
+  expect(prepare(candidate).modelProfile.resolved.profileId).toBe("aurotrone/base");
 });
 
 it("keeps native and incompatible API routes on their existing policy", () => {
   const candidate = model("MiniMax-M2.5");
   const native = prepare(candidate, candidate.id, "claude-cli");
-  expect(native.modelProfile.resolved.profileId).toBe("o/base");
+  expect(native.modelProfile.resolved.profileId).toBe("aurotrone/base");
   expect(select(candidate, candidate.id, native, undefined, "claude-cli")).not.toHaveProperty(
     "requestedProfileDefault",
   );

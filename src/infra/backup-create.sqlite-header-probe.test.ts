@@ -2,7 +2,7 @@ import childProcess from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { shortenHomePath } from "../utils.js";
 import { createBackupArchive } from "./backup-create.js";
 import { probeSqliteDatabaseHeaders } from "./sqlite-header-probe.js";
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 it("refuses capture with the busy path and errno before publishing or changing the source", async () => {
-  await withOTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
     const candidate = state.statePath("unreadable-candidate.db");
     await fs.writeFile(candidate, "retained source bytes");
     await injectHeaderReadFailure(state.root, candidate, "EBUSY", 100);
@@ -29,7 +29,7 @@ it("refuses capture with the busy path and errno before publishing or changing t
 });
 
 it("probes a batch through a declared worker using the current runtime without eval", async () => {
-  await withOTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
     const sqlitePath = state.path("candidate.db");
     const plainPath = state.path("plain.db");
     await fs.writeFile(sqlitePath, "SQLite format 3\0");
@@ -53,10 +53,10 @@ describe("createBackupArchive SQLite header probe failure", () => {
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "refuses to publish an archive when the header probe cannot read a retained candidate",
     async () => {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           layout: "state-only",
-          prefix: "o-backup-probe-failure-",
+          prefix: "aurotrone-backup-probe-failure-",
           scenario: "minimal",
         },
         async (state) => {

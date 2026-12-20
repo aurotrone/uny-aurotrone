@@ -2,7 +2,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import type { ManagedGatewayUpdateVerdict } from "../cli/update-cli/update-command-service-context-types.js";
 import type { PreManagedServiceStop } from "../cli/update-cli/update-command-service-maintenance.js";
 import { isManagedGatewayServiceOffline } from "../cli/update-cli/update-command-service-publication.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   ServiceInspectionError,
   findServiceOwnershipRefusal,
@@ -20,7 +20,7 @@ import { DoctorMaintenanceRefusalError, UpdateDoctorError } from "../infra/updat
 import { createUpdateFailureFact, type UpdateFailureFact } from "../infra/update-failure-facts.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { traceDoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import type { createDoctorMaintenanceState } from "./doctor-maintenance-state.js";
 import type { DoctorOptions } from "./doctor-prompter.js";
@@ -40,10 +40,10 @@ export async function finishDoctorGatewayMaintenance(params: {
     "env" | "owner" | "resources"
   >;
   stopped: boolean;
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   assertCustody?: () => void;
   release: (assertCurrent: () => void) => Promise<Error | undefined>;
-  restore: (config: OConfig, assertCurrent: () => void) => Promise<void>;
+  restore: (config: AurotroneConfig, assertCurrent: () => void) => Promise<void>;
   isCleanupUncertain: () => boolean;
 }) {
   let cfg = params.config;
@@ -51,7 +51,7 @@ export async function finishDoctorGatewayMaintenance(params: {
   const owner = state.owner;
   const restoration =
     params.stopped && owner
-      ? reserveGatewayStateRestoration(resolveOStateSqlitePath(state.env), () =>
+      ? reserveGatewayStateRestoration(resolveAurotroneStateSqlitePath(state.env), () =>
           owner.assertCurrent(),
         )
       : undefined;
@@ -137,8 +137,8 @@ export async function restoreDoctorGatewayService(params: {
   serviceEnv: NodeJS.ProcessEnv;
   root: string;
   env: NodeJS.ProcessEnv;
-  cfg: OConfig;
-  writeConfig?: (nextConfig: OConfig) => Promise<OConfig>;
+  cfg: AurotroneConfig;
+  writeConfig?: (nextConfig: AurotroneConfig) => Promise<AurotroneConfig>;
   options: DoctorOptions;
   runtime: RuntimeEnv;
   signal: AbortSignal;

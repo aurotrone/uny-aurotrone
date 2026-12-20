@@ -9,7 +9,7 @@ import { resolveModelRefWithConfiguredAliases } from "../agents/model-selection-
 import { resolveSessionConfiguredDefault } from "../agents/session-model-ref.js";
 import { resolveChannelModelOverride } from "../channels/model-overrides.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isModelSelectionLocked } from "../sessions/model-overrides.js";
 import {
   resolveStoredModelOverrideCore,
@@ -23,7 +23,7 @@ import type {
 
 function resolveSessionChannelModelRef(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     entry: SessionEntry | undefined;
     defaultProvider: string;
@@ -65,7 +65,7 @@ function resolveSessionChannelModelRef(
 
 export function resolveSessionSelectedModelRef(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     source: GatewaySessionModelSource;
     agentId: string;
     sessionKey?: string;

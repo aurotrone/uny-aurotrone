@@ -3,7 +3,7 @@ import * as proof from "./update-cli-assertions.test-support.js";
 import { createUpdateCliFixture } from "./update-cli-fixture.test-support.js";
 import * as mocks from "./update-cli-mocks.test-support.js";
 import * as modules from "./update-cli-modules.test-support.js";
-import { writeOPackageFixture } from "./update-cli/update-cli-package.test-support.js";
+import { writeAurotronePackageFixture } from "./update-cli/update-cli-package.test-support.js";
 
 await vi.hoisted(() => import("./update-cli-mocks.test-support.js"));
 
@@ -17,8 +17,8 @@ describe("update-cli", () => {
   ])(
     "plans service Node selection independently of database admission ($scenario)",
     async ({ command, selected }) => {
-      const root = setup.createCaseDir("o-same-root");
-      const entrypoint = await writeOPackageFixture(root, "2026.5.18");
+      const root = setup.createCaseDir("aurotrone-same-root");
+      const entrypoint = await writeAurotronePackageFixture(root, "2026.5.18");
       const serviceNode = "/opt/other-node/bin/node";
       setup.mockPackageInstallStatus(root);
       setup.primeServiceCommand([serviceNode, "--import", "tsx", entrypoint, command]);

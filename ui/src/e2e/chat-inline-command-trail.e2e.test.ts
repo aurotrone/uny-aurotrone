@@ -21,7 +21,7 @@ const textContent = (text: string) => [{ type: "text", text }];
 async function toggleInline(pane: Locator, enabled: boolean) {
   const trigger = pane.locator(".chat-header-session-menu__trigger");
   await trigger.click();
-  const menu = pane.locator("o-chat-header-session-menu > .chat-header-session-menu");
+  const menu = pane.locator("aurotrone-chat-header-session-menu > .chat-header-session-menu");
   await menu.getByRole("menuitem", { name: "View", exact: true }).hover();
   const option = menu.getByRole("menuitemcheckbox", {
     name: "Inline command trail (this browser)",
@@ -66,7 +66,7 @@ async function startRun(page: Page, bubbles = false, grouped = false) {
     );
   }
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-  const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+  const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
   await pane.locator(".agent-chat__composer-combobox textarea").fill("Run the evidence commands.");
   await pane.getByRole("button", { name: "Send message" }).click();
   const send = await gateway.waitForRequest("chat.send");
@@ -382,7 +382,7 @@ suite.define(() => {
               role: "user",
               content: "Run the evidence commands.",
               timestamp: now - 1,
-              __o: { id: "saved-user", runId },
+              __aurotrone: { id: "saved-user", runId },
             },
             ...[
               { id: "first", shellCommand: firstCommand, text: output, isError: false },
@@ -400,7 +400,7 @@ suite.define(() => {
                   { type: "toolCall", id, name: "exec", arguments: { command: shellCommand } },
                 ],
                 timestamp: now + index * 10,
-                __o: { id: `call-${id}`, runId },
+                __aurotrone: { id: `call-${id}`, runId },
               },
               {
                 role: "toolResult",
@@ -421,7 +421,7 @@ suite.define(() => {
                   },
                 ],
                 timestamp: now + index * 10 + 1,
-                __o: { id: `result-${id}`, runId },
+                __aurotrone: { id: `result-${id}`, runId },
               },
             ]),
             {
@@ -429,7 +429,7 @@ suite.define(() => {
               ...openAiAuthor,
               content: textContent("The evidence commands finished."),
               timestamp: now + 50,
-              __o: { id: "saved-answer", runId },
+              __aurotrone: { id: "saved-answer", runId },
             },
           ],
         };
@@ -532,7 +532,7 @@ suite.define(() => {
             role: "user",
             content: "Run the evidence commands.",
             timestamp: now - 1,
-            __o: { id: "recovery-user", runId },
+            __aurotrone: { id: "recovery-user", runId },
           },
           {
             role: "assistant",
@@ -545,7 +545,7 @@ suite.define(() => {
               },
             ],
             timestamp: now,
-            __o: { id: "call-recovery-complete", runId },
+            __aurotrone: { id: "call-recovery-complete", runId },
           },
           {
             role: "toolResult",
@@ -553,7 +553,7 @@ suite.define(() => {
             toolName: "exec",
             content: textContent("Completed check."),
             timestamp: now + 1,
-            __o: { id: "result-recovery-complete", runId },
+            __aurotrone: { id: "result-recovery-complete", runId },
           },
           {
             role: "assistant",
@@ -566,7 +566,7 @@ suite.define(() => {
               },
             ],
             timestamp: now + 2,
-            __o: { id: "call-recovery-record", runId },
+            __aurotrone: { id: "call-recovery-record", runId },
           },
           {
             role: "toolResult",
@@ -574,7 +574,7 @@ suite.define(() => {
             toolName: "lookup_record",
             content: textContent("Recovery record checked."),
             timestamp: now + 3,
-            __o: { id: "result-recovery-record", runId },
+            __aurotrone: { id: "result-recovery-record", runId },
           },
           {
             role: "assistant",
@@ -587,7 +587,7 @@ suite.define(() => {
               },
             ],
             timestamp: now + 10,
-            __o: { id: "call-recovery-running", runId },
+            __aurotrone: { id: "call-recovery-running", runId },
           },
         ];
         const replay = events.filter(

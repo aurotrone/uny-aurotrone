@@ -1,18 +1,18 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-shared";
-import { resolveProviderHttpRequestConfigWithOriginTrust } from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { resolveProviderHttpRequestConfigWithOriginTrust } from "aurotrone/plugin-sdk/provider-http";
 import {
   getProviderHttpMocks,
   requireFirstPostJsonRecordRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { expectUnifiedModelCatalogEntries } from "o/plugin-sdk/provider-test-contracts";
-import { createRequireRecord, oversizedJsonResponse } from "o/plugin-sdk/test-fixtures";
-import type { VideoGenerationRequest } from "o/plugin-sdk/video-generation";
-import { generateVideo as generateRuntimeVideo } from "o/plugin-sdk/video-generation-runtime";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { expectUnifiedModelCatalogEntries } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { createRequireRecord, oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
+import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
+import { generateVideo as generateRuntimeVideo } from "aurotrone/plugin-sdk/video-generation-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import openrouterPlugin from "./index.js";
 import {
@@ -20,7 +20,7 @@ import {
   listOpenRouterVideoModelCatalog,
 } from "./video-generation-provider.js";
 
-const SUPPORTED_DURATIONS_HINT = Symbol.for("o.videoGeneration.supportedDurations");
+const SUPPORTED_DURATIONS_HINT = Symbol.for("aurotrone.videoGeneration.supportedDurations");
 const CUSTOM_BASE = "https://custom.openrouter.test/openrouter/api/v1";
 const LEGACY_BASE = "https://custom.openrouter.test/api/v1";
 

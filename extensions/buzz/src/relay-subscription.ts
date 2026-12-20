@@ -1,5 +1,5 @@
 import type { Event, Filter, Relay } from "nostr-tools";
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { BUZZ_RELAY_MAX_CONCURRENT_QUERY_SUBSCRIPTIONS } from "./subscription-budget.js";
 
 const snapshotQueries = new WeakMap<Relay, ReturnType<typeof createPermitPool>>();

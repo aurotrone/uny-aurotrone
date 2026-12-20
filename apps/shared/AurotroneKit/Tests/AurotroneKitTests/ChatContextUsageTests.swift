@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ContextUsageTestTransport: @unchecked Sendable, CancellingChatTransportStub {
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
@@ -11,12 +11,12 @@ final class ContextUsageTestTransport: @unchecked Sendable, CancellingChatTransp
 struct ChatContextUsageTests {
     private func message(
         role: String = "assistant",
-        usage: OChatUsage? = nil) -> OChatMessage
+        usage: AurotroneChatUsage? = nil) -> AurotroneChatMessage
     {
-        OChatMessage(
+        AurotroneChatMessage(
             id: UUID(),
             role: role,
-            content: [OChatMessageContent(type: "text", text: "hi")],
+            content: [AurotroneChatMessageContent(type: "text", text: "hi")],
             timestamp: nil,
             usage: usage)
     }
@@ -28,7 +28,7 @@ struct ChatContextUsageTests {
         cacheWrite: Int? = nil,
         total: Int? = nil,
         costTotal: Double? = nil,
-        contextUsage: [String: Any]? = nil) throws -> OChatUsage
+        contextUsage: [String: Any]? = nil) throws -> AurotroneChatUsage
     {
         var payload: [String: Any] = [:]
         payload["input"] = input
@@ -41,11 +41,11 @@ struct ChatContextUsageTests {
             payload["cost"] = ["total": costTotal]
         }
         let data = try JSONSerialization.data(withJSONObject: payload.compactMapValues { $0 })
-        return try JSONDecoder().decode(OChatUsage.self, from: data)
+        return try JSONDecoder().decode(AurotroneChatUsage.self, from: data)
     }
 
     /// Counters summed over a multi-call turn, far larger than the latest call's prompt.
-    private func wholeTurnUsage(contextUsage: [String: Any]? = nil) throws -> OChatUsage {
+    private func wholeTurnUsage(contextUsage: [String: Any]? = nil) throws -> AurotroneChatUsage {
         try self.usage(
             input: 100,
             output: 2000,
@@ -97,7 +97,7 @@ struct ChatContextUsageTests {
         #expect(results[0]?.percentUsed == 50)
         #expect(results[1]?.usedTokens == 149_000)
         // The transcript cache re-decodes its own encoding; the marker must survive it.
-        let restored = try JSONDecoder().decode(OChatUsage.self, from: JSONEncoder().encode(marked))
+        let restored = try JSONDecoder().decode(AurotroneChatUsage.self, from: JSONEncoder().encode(marked))
         #expect(restored == marked)
     }
 
@@ -108,7 +108,7 @@ struct ChatContextUsageTests {
         #""available""#,
     ])
     func `unusable context marker decodes to nil and keeps the counters`(marker: String) throws {
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data("""
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
         {"role":"assistant","content":"hi","usage":{"input":700,"output":100,"cacheRead":200,"contextUsage":\(marker)}}
         """.utf8))
         let result = ChatContextUsageCalculator.usage(
@@ -125,7 +125,7 @@ struct ChatContextUsageTests {
     }
 
     @Test func `falls back to session totals without message usage`() {
-        let entry = OChatSessionEntry(key: "main", totalTokens: 5000, contextTokens: 10000)
+        let entry = AurotroneChatSessionEntry(key: "main", totalTokens: 5000, contextTokens: 10000)
         let result = ChatContextUsageCalculator.usage(
             messages: [self.message()],
             sessionEntry: entry,
@@ -137,7 +137,7 @@ struct ChatContextUsageTests {
     }
 
     @Test func `ignores stale session totals without message usage`() {
-        let entry = OChatSessionEntry(
+        let entry = AurotroneChatSessionEntry(
             key: "main",
             totalTokens: 5000,
             totalTokensFresh: false,
@@ -173,12 +173,12 @@ struct ChatContextUsageTests {
     }
 
     @Test @MainActor func `view model resolves context totals through a selected global alias`() {
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "agent:ops:main",
             transport: ContextUsageTestTransport(),
             activeAgentId: "main",
             sessionRoutingContract: "global|main|main")
-        vm.sessions = [OChatSessionEntry(
+        vm.sessions = [AurotroneChatSessionEntry(
             key: "global",
             agentId: "ops",
             totalTokens: 5000,
@@ -189,19 +189,19 @@ struct ChatContextUsageTests {
     }
 
     @Test func `over budget label and ring`() {
-        let usage = OChatContextUsage(usedTokens: 718_852, contextWindowTokens: 600_000, totalCost: nil)
+        let usage = AurotroneChatContextUsage(usedTokens: 718_852, contextWindowTokens: 600_000, totalCost: nil)
         #expect(usage.percentUsed == 120)
         #expect(usage.fractionUsed == 1)
     }
 
     @Test @MainActor func `older chat uses its own window`() throws {
         let key = "agent:main:older-chat"
-        let vm = OChatViewModel(sessionKey: key, transport: ContextUsageTestTransport())
-        vm.sessionDefaults = OChatSessionsDefaults(model: "default-model", contextTokens: 600_000)
+        let vm = AurotroneChatViewModel(sessionKey: key, transport: ContextUsageTestTransport())
+        vm.sessionDefaults = AurotroneChatSessionsDefaults(model: "default-model", contextTokens: 600_000)
         vm.messages = try [self.message(usage: self.usage(total: 718_852))]
         // The recent roster omits this chat. Until history supplies its row, the window is unknown.
         #expect(vm.contextUsage?.contextWindowTokens == nil)
-        vm.retainedActiveSession = OChatSessionEntry(key: key, model: "session-model", contextTokens: 1_000_000)
+        vm.retainedActiveSession = AurotroneChatSessionEntry(key: key, model: "session-model", contextTokens: 1_000_000)
         #expect(vm.contextUsage?.usedTokens == 718_852)
         #expect(vm.contextUsage?.percentUsed == 72)
     }
@@ -251,7 +251,7 @@ struct ChatContextUsageTests {
     @Test func `usage footer belongs to the reply a run ends on, not its tool steps`() throws {
         let usage = #""usage":{"input":59,"output":13}"#
         for (reason, shows) in [("toolUse", false), ("tool_use", false), ("tool_calls", false), ("stop", true)] {
-            let message = try JSONDecoder().decode(OChatMessage.self, from: Data("""
+            let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
             {"role":"assistant","content":[{"type":"text","text":"Reply"}],"timestamp":1,
              "stopReason":"\(reason)",\(usage)}
             """.utf8))

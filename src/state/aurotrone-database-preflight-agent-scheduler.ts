@@ -6,12 +6,12 @@ import {
 } from "../infra/sqlite-readonly-worker.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import type { AgentDatabaseAdmissionRefusal } from "./agent-database-admission.js";
-import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "./o-agent-db-contract.js";
-import { createAgentSchemaInspectionWorker } from "./o-agent-schema-inspection-worker.js";
+import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "./aurotrone-agent-db-contract.js";
+import { createAgentSchemaInspectionWorker } from "./aurotrone-agent-schema-inspection-worker.js";
 import type {
   AgentDatabasePreflightStats,
-  ODatabaseSchemaPreflight,
-} from "./o-database-preflight.types.js";
+  AurotroneDatabaseSchemaPreflight,
+} from "./aurotrone-database-preflight.types.js";
 
 const AGENT_DATABASE_STARTUP_WAIT_MS = 5_000;
 
@@ -19,18 +19,18 @@ export async function preflightAgentDatabasesBounded<T>(
   targets: readonly T[],
   inspect: (
     target: T,
-    inspection: ODatabaseSchemaPreflight,
+    inspection: AurotroneDatabaseSchemaPreflight,
     claimAgentTarget: (realPath: string, agentId: string | undefined) => boolean,
     inspectSchema: ReturnType<typeof createAgentSchemaInspectionWorker>["inspect"],
   ) => Promise<"defer" | void>,
-  result: ODatabaseSchemaPreflight,
+  result: AurotroneDatabaseSchemaPreflight,
   signal?: AbortSignal,
   startup?: {
     signal: AbortSignal;
     canDefer: (target: T) => boolean;
     track: (work: Promise<unknown>) => void;
     defer: (
-      inspections: { target: T; result: Promise<ODatabaseSchemaPreflight> }[],
+      inspections: { target: T; result: Promise<AurotroneDatabaseSchemaPreflight> }[],
       reason: string,
     ) => AgentDatabaseAdmissionRefusal[];
   },
@@ -51,12 +51,12 @@ export async function preflightAgentDatabasesBounded<T>(
     return true;
   };
 
-  const inspections: Array<ODatabaseSchemaPreflight | undefined> = [];
+  const inspections: Array<AurotroneDatabaseSchemaPreflight | undefined> = [];
   const failures = new Map<number, unknown>();
   let nextInspectionIndex = 0;
   const readers: ReturnType<typeof createAgentSchemaInspectionWorker>[] = [];
   const foreground = createDeferredCore();
-  const completions = targets.map(() => createDeferredCore<ODatabaseSchemaPreflight>());
+  const completions = targets.map(() => createDeferredCore<AurotroneDatabaseSchemaPreflight>());
   for (const completion of completions) {
     void completion.promise.catch(() => {});
   }
@@ -113,7 +113,7 @@ export async function preflightAgentDatabasesBounded<T>(
         continue;
       }
 
-      const inspection: ODatabaseSchemaPreflight = {
+      const inspection: AurotroneDatabaseSchemaPreflight = {
         incompatible: [],
         indeterminate: [],
       };

@@ -20,7 +20,7 @@ import {
 const suite = createControlUiE2eSuite({ name: "Control UI immediate agent creation" });
 const creationStatus = "Creating new agent";
 const previousMessage = "Synthetic Harbor conversation before agent creation.";
-const pendingSelector = 'o-pending-session-create[aria-hidden="false"]';
+const pendingSelector = 'aurotrone-pending-session-create[aria-hidden="false"]';
 const pageOptions = {
   locale: "en-US",
   serviceWorkers: "block" as const,
@@ -30,7 +30,7 @@ const pageOptions = {
 async function openCreationDialog(page: Page) {
   await page.goto(`${suite.server.baseUrl}chat`);
   await waitForControlUiRoute(page, { routeId: "chat" });
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   await sidebar.locator(".sidebar-agent-card__main").click();
   await sidebar.locator('[data-value="command:new-agent"]').click();
   const dialog = page.locator(".agent-create-dialog");
@@ -164,11 +164,11 @@ suite.define(() => {
       );
       await page.goto(`${suite.server.baseUrl}chat`);
       await waitForControlUiRoute(page, { routeId: "chat" });
-      const originalPane = page.locator('o-chat-pane[aria-hidden="false"]');
+      const originalPane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
       await originalPane.getByText(previousMessage, { exact: true }).waitFor();
       const originalUrl = page.url();
       const historySubscriptions = await getInitialHistoryRequests(gateway);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const selectorButton = sidebar.locator(".sidebar-agent-card__main");
       await selectorButton.click();
       await renderer.request;
@@ -209,7 +209,7 @@ suite.define(() => {
                   resolve({
                     elapsedMs: presented ? elapsedMs : -1,
                     previousPanePresented:
-                      document.querySelector('o-chat-pane[aria-hidden="false"]') !== null,
+                      document.querySelector('aurotrone-chat-pane[aria-hidden="false"]') !== null,
                   });
                   return;
                 }
@@ -268,7 +268,7 @@ suite.define(() => {
       });
       await expect.poll(() => page.url()).toBe(originalUrl);
       await originalPane.getByText(previousMessage, { exact: true }).waitFor();
-      expect(await page.locator("o-pending-session-create").count()).toBe(0);
+      expect(await page.locator("aurotrone-pending-session-create").count()).toBe(0);
       expect(await gateway.getRequests("chat.send")).toHaveLength(0);
       expect(await getInitialHistoryRequests(gateway)).toEqual(historySubscriptions);
       await selectorButton.click();

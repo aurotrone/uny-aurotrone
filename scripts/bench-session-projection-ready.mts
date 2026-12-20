@@ -11,7 +11,7 @@ import { buildDeviceAuthPayloadV3 } from "../packages/gateway-client/src/device-
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../packages/normalization-core/src/record-coerce.ts";
 import type { TranscriptEvent } from "../src/config/sessions/session-accessor.sqlite-contract.ts";
-import type { OConfig } from "../src/config/types.o.ts";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.ts";
 import type { OperatorScope } from "../src/gateway/operator-scopes.ts";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
@@ -73,9 +73,9 @@ async function seed() {
     await import("../src/config/sessions/session-transcript-reconcile.js");
   const { markSessionTranscriptIndexDirtyInTransaction } =
     await import("../src/config/sessions/session-transcript-index.js");
-  const { runOAgentWriteTransaction, closeOAgentDatabasesAsync } =
-    await import("../src/state/o-agent-db.js");
-  const { closeOStateDatabaseAsync } = await import("../src/state/o-state-db.js");
+  const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
+    await import("../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../src/state/aurotrone-state-db.js");
   setRuntimeConfigSnapshot(JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8")));
   const storePath = path.join(fixture, "state", "agents", "main", "sessions", "sessions.json");
   let databasePath = "";
@@ -104,7 +104,7 @@ async function seed() {
       await waitForSessionTranscriptIndexReconcile({ agentId: "main" });
       databasePath = resolveSessionTranscriptDatabasePath(scope);
     }
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < sessions; index++) {
           markSessionTranscriptIndexDirtyInTransaction(database.db, sessionId(index));
@@ -114,8 +114,8 @@ async function seed() {
     );
     writeFileSync(seedFile, JSON.stringify({ databasePath, sessions, messages, payloadBytes }));
   } finally {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }
 
@@ -124,7 +124,7 @@ if (values["seed-only"]) {
 } else {
   mkdirSync(output);
   mkdirSync(path.join(fixture, "workspace"), { recursive: true });
-  const config: OConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
+  const config: AurotroneConfig = structuredClone(BASE_GATEWAY_BENCH_CONFIG);
   config.agents = { defaults: { skipBootstrap: true } };
   const origin = "https://projection-measure.example.invalid";
   const scopes: OperatorScope[] = ["operator.read", "operator.admin"];
@@ -288,7 +288,7 @@ if (values["seed-only"]) {
     );
     const { nonce, ts } = await challenge.promise.finally(() => clearTimeout(timeout));
     const identity = {
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       version: "1.0.0",
       platform: process.platform,
       mode: "ui",

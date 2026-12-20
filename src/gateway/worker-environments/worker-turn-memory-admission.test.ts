@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { memoryStorage } from "../../config/sessions/session-actor-memory-publication.test-support.js";
 import { runWithSessionActorStorage } from "../../config/sessions/session-actor-storage-binding.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   captureWorkerTurnTranscriptSource,
   resolveWorkerTurnTranscriptTarget,
@@ -25,7 +25,7 @@ async function fixture() {
     agentId: "main",
     sessionKey: "agent:main:dashboard:incognito-memory-worker",
     sessionId: "memory-worker",
-    storePath: resolveIncognitoOAgentSqlitePath({
+    storePath: resolveIncognitoAurotroneAgentSqlitePath({
       agentId: "main",
       env: { AUROTRONE_STATE_DIR: "/synthetic/incognito-worker" },
     }),

@@ -4,7 +4,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { isUnconfiguredConfigSource } from "../cli/fresh-install-config.js";
 import { hasResolvedRosterBeforeMigrations } from "../config/agent-roster-provenance.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatUserCliCommand } from "../daemon/durable-service-entrypoint.js";
 import { withConsoleSubsystemsSuppressed } from "../logging/console.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -36,7 +36,7 @@ import type { OnboardOptions } from "./onboard-types.js";
 export type GuidedOnboardingDeps = GuidedOnboardingHandoffDeps & {
   detect?: typeof import("../system-agent/setup-inference.js").detectSetupInference;
   activate?: typeof import("../system-agent/setup-inference.js").activateSetupInference;
-  persistRiskAcknowledgement?: (config: OConfig) => Promise<string | void>;
+  persistRiskAcknowledgement?: (config: AurotroneConfig) => Promise<string | void>;
   persistAccessMode?: (mode: GuidedAccessMode) => Promise<void>;
   handoffMode?: "hatch" | "chat";
   runSetupMemoryImportStep?: typeof import("../wizard/setup.memory-import.js").runSetupMemoryImportStep;
@@ -154,7 +154,7 @@ async function runGuidedOnboardingFlow(
       "Another onboarding run owns a different workspace. Retry onboarding with its approved workspace.",
     );
   }
-  const assertLocalSetupOwner = (config: OConfig) => {
+  const assertLocalSetupOwner = (config: AurotroneConfig) => {
     if (
       localSetup?.status === "pending" &&
       localOnboarding?.readLocalOnboardingStateForConfig(snapshot.path, config)?.runId !==
@@ -228,7 +228,7 @@ async function runGuidedOnboardingFlow(
   const detect =
     deps.detect ?? (await import("../system-agent/setup-inference.js")).detectSetupInference;
   let detection: SetupInferenceDetection | undefined;
-  const claimLocalSetup = (sourceConfig: OConfig) => {
+  const claimLocalSetup = (sourceConfig: AurotroneConfig) => {
     if (!localOnboarding) {
       return;
     }

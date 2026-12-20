@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// Settings owns the drafts; the session owns exactly one device connection.
@@ -111,7 +111,7 @@ struct ESPDeviceSetupScreen: View {
                 ProgressView { Text("Connecting securely…").font(SettingsType.label) }
             }
             if !session.comparison.isEmpty {
-                Text(verbatim: session.comparison).font(OType.title1)
+                Text(verbatim: session.comparison).font(AurotroneType.title1)
                     .accessibilityLabel("Device comparison code")
             }
             if session.phase == .comparing {
@@ -253,7 +253,7 @@ struct ESPDeviceSetupScreen: View {
                         Button {
                             self.scanner.cancel()
                             self.showScanner = false
-                        } label: { Text("Cancel").font(OType.subheadSemiBold) }
+                        } label: { Text("Cancel").font(AurotroneType.subheadSemiBold) }
                     }
                 }
         }

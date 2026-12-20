@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { inspectEmbeddingProviderSetup } from "./provider-policy-api.js";
 import { buildLlamaCppProviderConfig } from "./src/defaults.js";
@@ -25,7 +25,7 @@ describe("llama.cpp embedding setup policy", () => {
         args: ["--models-preset", "/managed/models.ini"],
       },
     });
-    const config: OConfig = { models: { providers: { "llama-cpp": provider } } };
+    const config: AurotroneConfig = { models: { providers: { "llama-cpp": provider } } };
     const configBefore = JSON.stringify(config);
 
     expect(

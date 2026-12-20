@@ -1,5 +1,5 @@
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import type { CurrentTranscriptProjection } from "./session-accessor.sqlite-projection-read.js";
 import type { SessionHistoryTranscriptBinding } from "./session-history-types.js";
 import { resolveSqliteSessionTranscriptReadFence } from "./session-transcript-read-fence.js";

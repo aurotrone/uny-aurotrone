@@ -1,8 +1,8 @@
 import {
   readResponseTextPrefix,
   readResponseWithLimit,
-} from "o/plugin-sdk/response-limit-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/response-limit-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 import { fetchWithSsrFGuard } from "../../../api.js";
 const VOICE_CALL_PROVIDER_API_TIMEOUT_MS = 30_000;
 const PROVIDER_JSON_RESPONSE_MAX_BYTES = 1 * 1024 * 1024;

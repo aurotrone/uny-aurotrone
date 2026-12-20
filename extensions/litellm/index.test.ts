@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ProviderAuthMethodNonInteractiveContext } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ProviderAuthMethodNonInteractiveContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
   runProviderCatalog,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-onboard";
 import { afterEach, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../test-support/runtime-spies.js";
 import plugin from "./index.js";
@@ -41,13 +41,13 @@ function authored(baseUrl = PROXY_URL, apiKey = "  old-key  "): ModelProviderCon
 function config(
   providers: Record<string, ModelProviderConfig>,
   mode: "merge" | "replace" = "merge",
-): OConfig {
+): AurotroneConfig {
   return { models: { providers, mode } };
 }
 const provider = () =>
   requireRegisteredProvider(capturePluginRegistration(plugin).providers, "litellm");
 async function authenticate(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: ProviderAuthMethodNonInteractiveContext["opts"] = {},
 ) {
   return provider().auth[0]?.runNonInteractive?.({

@@ -88,7 +88,7 @@ import {
   runDashboardSmoke,
   runModelsSet,
   runOnboard,
-  runO,
+  runAurotrone,
   startGateway,
   waitForGateway,
 } from "./runtime.ts";
@@ -262,7 +262,7 @@ export async function runUpgradeLane(
     );
     const runUpdate = () =>
       withNpmDiagnostics(lane.homeDir, updateLogPath, updateEnv, () =>
-        runO({
+        runAurotrone({
           lane,
           env: updateEnv,
           args: updateArgs,
@@ -370,7 +370,7 @@ export async function runUpgradeLane(
       })
     ) {
       await runTimedLanePhase(lane, "update-status", () =>
-        runO({
+        runAurotrone({
           lane,
           env: updateEnv,
           args: ["update", "status", "--json"],
@@ -475,7 +475,7 @@ async function verifyPreparedReleaseActivation(params: {
     }
     const status = await runCommand(
       process.execPath,
-      [join(residentRoot, "o.mjs"), "update", "status", "--json"],
+      [join(residentRoot, "aurotrone.mjs"), "update", "status", "--json"],
       {
         cwd: params.lane.homeDir,
         env: params.env,
@@ -506,7 +506,7 @@ async function verifyPreparedReleaseActivation(params: {
   const packageRoot = realpathSync(residentRoot);
   return {
     ...readInstalledMetadataFromPackageRoot(packageRoot),
-    cliPath: join(packageRoot, "o.mjs"),
+    cliPath: join(packageRoot, "aurotrone.mjs"),
   };
 }
 
@@ -988,7 +988,7 @@ async function runInstalledGatewaySmoke(
 }
 
 function createLaneState(name: string): LaneState {
-  const createdRootDir = mkdtempSync(join(tmpdir(), `o-${name}-`));
+  const createdRootDir = mkdtempSync(join(tmpdir(), `aurotrone-${name}-`));
   const rootDir =
     process.platform === "darwin" || process.platform === "win32"
       ? realpathSync.native(createdRootDir)

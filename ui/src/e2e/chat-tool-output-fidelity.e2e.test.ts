@@ -25,7 +25,7 @@ const result = {
   isError: false,
   timestamp: timestamp + 2,
   content: [{ type: "text", text: fullOutput }],
-  __o: {
+  __aurotrone: {
     id: "output-result",
     toolOutput: { source: "provider-response", modelInput: "unverified" },
   },
@@ -41,13 +41,13 @@ const history = prepareChatHistoryFixture([
   {
     role: "assistant",
     timestamp: timestamp + 1,
-    __o: { id: "output-request" },
+    __aurotrone: { id: "output-request" },
     content: [toolCall({ command: "printf 'capture output'", title: "Capture command output" })],
   },
   {
     ...result,
     content: [{ type: "text", text: fullOutput.slice(0, 2_000) }],
-    __o: { ...result["__o"], truncated: true, reason: "display-cap" },
+    __aurotrone: { ...result["__aurotrone"], truncated: true, reason: "display-cap" },
   },
   { role: "assistant", content: "Output is ready for inspection.", timestamp: timestamp + 3 },
 ]);
@@ -84,7 +84,7 @@ suite.define(() => {
           role: "user",
           content: prompt,
           timestamp: Date.now(),
-          __o: { id: "opening", seq: 1, idempotencyKey: runId + ":user" },
+          __aurotrone: { id: "opening", seq: 1, idempotencyKey: runId + ":user" },
         };
         await gateway.emitGatewayEvent("session.message", {
           sessionKey,
@@ -156,12 +156,12 @@ suite.define(() => {
         await page.goto(suite.server.baseUrl + "chat");
         await expandGroups(page, "The image is ready.");
         await page.locator('.chat-tool-msg-summary[aria-expanded="false"]').first().click();
-        await page.locator('o-chat-tool-card .chat-tool-row[aria-expanded="false"]').click();
+        await page.locator('aurotrone-chat-tool-card .chat-tool-row[aria-expanded="false"]').click();
         await page
           .getByRole("button", { name: "Open tool details in side panel", exact: true })
           .click();
         await gateway.waitForRequest("chat.message.get");
-        const panel = page.locator("o-chat-tool-output");
+        const panel = page.locator("aurotrone-chat-tool-output");
         await panel.locator('.chat-tool-output[aria-busy="false"]').waitFor();
         if (captureUiProof) {
           await capture(page, suite.artifactDir, "tool-output-header");
@@ -199,7 +199,7 @@ suite.define(() => {
         await page.locator('.chat-tool-msg-summary[aria-expanded="false"]').first().click();
         await page.getByRole("button", { name: "Show full output", exact: true }).click();
         await gateway.waitForRequest("chat.message.get");
-        const panel = page.locator("o-chat-tool-output");
+        const panel = page.locator("aurotrone-chat-tool-output");
         const warning = panel.getByText(
           "Full output unavailable. Only the captured output is shown.",
           { exact: true },
@@ -342,7 +342,7 @@ suite.define(() => {
         );
         const output = page.locator(".chat-tool-output__text");
         await expect.poll(() => output.textContent()).toBe(fullOutput);
-        expect(await page.locator("o-chat-tool-output").textContent()).not.toContain(
+        expect(await page.locator("aurotrone-chat-tool-output").textContent()).not.toContain(
           "Captured before context processing",
         );
         await capture(page, artifacts, "02-full-output");
@@ -356,7 +356,7 @@ suite.define(() => {
         const downloadedPath = path.join(artifacts, "captured-tool-output.txt");
         await download.saveAs(downloadedPath);
         expect(await readFile(downloadedPath, "utf8")).toBe(fullOutput);
-        await page.locator("o-chat-tool-output").evaluate((element) => {
+        await page.locator("aurotrone-chat-tool-output").evaluate((element) => {
           element.scrollTop = element.scrollHeight;
         });
         await capture(page, artifacts, "03-full-output-tail");

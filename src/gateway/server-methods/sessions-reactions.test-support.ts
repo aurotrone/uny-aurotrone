@@ -4,9 +4,9 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.s
 import { appendTranscriptMessage } from "../../config/sessions/session-accessor.sqlite-transcript-write.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as projectionAccess from "../session-row-projection-access.js";
 import { createSessionRowProjection } from "../session-row-projection.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -47,7 +47,7 @@ export function client(profileId: string, displayName = profileId, admin = false
   };
 }
 
-export function context(config: OConfig = {}): GatewayRequestContext {
+export function context(config: AurotroneConfig = {}): GatewayRequestContext {
   setRuntimeConfigSnapshot(config);
   return {
     getRuntimeConfig: () => config,
@@ -59,7 +59,7 @@ export function context(config: OConfig = {}): GatewayRequestContext {
 let reactionProjection: ReturnType<typeof createSessionRowProjection> | undefined;
 
 export const withReactionState = (consume: () => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     try {
       await consume();
@@ -93,7 +93,7 @@ export async function call(
   return respond.mock.calls[0]!;
 }
 
-export function roleConfig(others: "none" | "view" | "suggest" | "write"): OConfig {
+export function roleConfig(others: "none" | "view" | "suggest" | "write"): AurotroneConfig {
   const role: GatewayOperatorRoleDefinition = {
     sessions: { others },
     agents: "*" as const,
@@ -133,7 +133,7 @@ export const appendMessage = async (
   message: Record<string, unknown> = {
     role: "user",
     content: [{ type: "text", text: "Riley's persisted prompt" }],
-    __o: { senderName: "Riley", senderUsername: "riley", senderId: "peer-riley" },
+    __aurotrone: { senderName: "Riley", senderUsername: "riley", senderId: "peer-riley" },
   },
   scope = transcriptScope,
 ) => (await appendTranscriptMessage(scope, { message })).messageId;

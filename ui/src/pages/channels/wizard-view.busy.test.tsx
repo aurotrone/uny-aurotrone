@@ -87,7 +87,7 @@ describe("ChannelWizard busy controls", () => {
   it("disables select choices while a step is running", async () => {
     const select = renderChoices("select", "select", "Pick one");
     await updatePickers(select.container);
-    const group = select.container.querySelector("o-select-picker .picker-select__trigger");
+    const group = select.container.querySelector("aurotrone-select-picker .picker-select__trigger");
     expect(group?.hasAttribute("disabled")).toBe(true);
     expect(group?.getAttribute("aria-label")).toBe("Pick one");
   });
@@ -141,7 +141,7 @@ describe("ChannelWizard busy controls", () => {
       false,
     );
     await updatePickers(select.container);
-    const picker = select.container.querySelector("o-select-picker .picker-select__trigger");
+    const picker = select.container.querySelector("aurotrone-select-picker .picker-select__trigger");
     expect(picker?.hasAttribute("disabled")).toBe(false);
   });
 });

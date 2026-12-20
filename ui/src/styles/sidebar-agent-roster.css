@@ -1,4 +1,4 @@
-o-sidebar-agent-roster {
+aurotrone-sidebar-agent-roster {
   --team-slot-gap: 4px;
   --roster-avatar-size: 28px;
   width: 100%;
@@ -70,10 +70,10 @@ o-sidebar-agent-roster {
   .sidebar-recent-session__details-endcap {
   padding-inline-end: 4px;
 }
-.sidebar-recent-session--team o-viewer-facepile:not(:has(.viewer-facepile)),
+.sidebar-recent-session--team aurotrone-viewer-facepile:not(:has(.viewer-facepile)),
 .sidebar-recent-session--team
   .sidebar-recent-session__details-endcap:not(
-    :has(> :not(o-viewer-facepile), .viewer-facepile)
+    :has(> :not(aurotrone-viewer-facepile), .viewer-facepile)
   ) {
   display: none;
 }

@@ -37,7 +37,7 @@ function reject<T extends RunResult>(result: T) {
 }
 
 function expectNoSnapshotScratch(probe: ReturnType<typeof createCapturedHashProbe>) {
-  expect(readdirSync(probe.scratch).filter((name) => name.startsWith("o-pr-hash-"))).toEqual(
+  expect(readdirSync(probe.scratch).filter((name) => name.startsWith("aurotrone-pr-hash-"))).toEqual(
     [],
   );
 }
@@ -75,7 +75,7 @@ function fixture(
     sourceContent = "corrected\n";
     baselineContent = "upstream edit\n";
   }
-  const f = createCorrectionFixture(cases.make("o-pr-baseline-"), baseContent);
+  const f = createCorrectionFixture(cases.make("aurotrone-pr-baseline-"), baseContent);
   const read = (path: string) => readFileSync(join(f.root, path));
   const json = (path: string) => JSON.parse(read(path).toString());
   const commitTree = (tree: string, parents: string[], message: string, signed = true) =>
@@ -149,7 +149,7 @@ function fixture(
         "repo_root() { pwd; }",
         "mark_pr_operation_side_effects_started() { :; }",
         `PR_MAIN_SHA=${baseline}`,
-        "PR_OPERATION_LOCK_REF=refs/o/pr-operation-locks/42",
+        "PR_OPERATION_LOCK_REF=refs/aurotrone/pr-operation-locks/42",
         `PR_OPERATION_LOCK_OWNER_OID=${f.incoming}`,
         'git update-ref "$PR_OPERATION_LOCK_REF" "$PR_OPERATION_LOCK_OWNER_OID"',
         setup,
@@ -240,7 +240,7 @@ function driftAfterSigning(command: string, change: string, oid: string) {
 
 describePosix("native correction baseline refresh", () => {
   beforeAll(() => {
-    const root = keys.make("o-pr-baseline-key-");
+    const root = keys.make("aurotrone-pr-baseline-key-");
     key = join(root, "key");
     pass(spawnSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", key]));
     signers = join(root, "allowed-signers");
@@ -414,7 +414,7 @@ describePosix("native correction baseline refresh", () => {
 import { syncBuiltinESMExports } from 'node:module';
 const create = fs.mkdtempSync;
 fs.mkdtempSync = function(prefix, ...options) {
-  if (String(prefix).includes('o-pr-hash-')) throw new Error('Captured hashes must not spill to disk');
+  if (String(prefix).includes('aurotrone-pr-hash-')) throw new Error('Captured hashes must not spill to disk');
   return create.call(this, prefix, ...options);
 };
 syncBuiltinESMExports();
@@ -590,7 +590,7 @@ syncBuiltinESMExports();
     },
   );
   it("rejects mismatched successor review and selected main without changing authority", () => {
-    const f = createBaselineFixture(cases.make("o-pr-successor-authority-"), 1);
+    const f = createBaselineFixture(cases.make("aurotrone-pr-successor-authority-"), 1);
     f.pass("prepare-baseline-refresh", f.manifest(f.advanceMain("initial upstream")));
     f.approve();
     f.publish();

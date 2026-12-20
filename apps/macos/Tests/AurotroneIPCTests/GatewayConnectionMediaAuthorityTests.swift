@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor
@@ -190,7 +190,7 @@ struct GatewayConnectionMediaAuthorityTests {
                     #expect(!requestStarted)
                     #expect(requests.isEmpty)
                     #expect(cancelled || (error as? GatewayBrowserSessionError) == .expired ||
-                        error is OChatTransportSendError)
+                        error is AurotroneChatTransportSendError)
                 } else {
                     #expect(cancelled)
                 }
@@ -268,7 +268,7 @@ struct GatewayConnectionMediaAuthorityTests {
 
     private static func load(
         _ connection: GatewayConnection,
-        lease: GatewayConnection.ServerLease) async throws -> OChatLoadedMedia?
+        lease: GatewayConnection.ServerLease) async throws -> AurotroneChatLoadedMedia?
     {
         try await connection.loadMediaArtifact(
             sessionKey: "agent:main:media",

@@ -7,11 +7,11 @@ import type {
   WAVersion,
   proto,
 } from "baileys";
-import { formatCliCommand, VERSION } from "o/plugin-sdk/cli-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createNodeProxyAgent } from "o/plugin-sdk/fetch-runtime";
-import { danger, success, getChildLogger, toPinoLikeLogger } from "o/plugin-sdk/runtime-env";
-import { ensureDir, resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+import { formatCliCommand, VERSION } from "aurotrone/plugin-sdk/cli-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createNodeProxyAgent } from "aurotrone/plugin-sdk/fetch-runtime";
+import { danger, success, getChildLogger, toPinoLikeLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { ensureDir, resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   readCredsJsonRaw,
   restoreCredsFromBackupIfNeeded,

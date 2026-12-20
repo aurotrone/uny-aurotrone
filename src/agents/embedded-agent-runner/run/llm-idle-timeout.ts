@@ -12,7 +12,7 @@ import {
   clampTimerTimeoutMs,
   MAX_TIMER_TIMEOUT_MS,
 } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { areDiagnosticsEnabledForProcess } from "../../../infra/diagnostic-events.js";
 import { toErrorObject } from "../../../infra/errors.js";
 import type { AssistantMessageEvent } from "../../../llm/types.js";
@@ -43,7 +43,7 @@ const LOCAL_LLM_FIRST_EVENT_TIMEOUT_MS = 300_000;
 const CRON_LLM_IDLE_TIMEOUT_MS = 60_000;
 
 function findConfiguredProviderConfig(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string | undefined,
 ) {
   const normalizedProvider = provider?.trim().toLowerCase();
@@ -57,7 +57,7 @@ function findConfiguredProviderConfig(
 }
 
 type LlmTimeoutParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   runTimeoutMs?: number;
   modelRequestTimeoutMs?: number;
   model?: { baseUrl?: string; id?: string; provider?: string };

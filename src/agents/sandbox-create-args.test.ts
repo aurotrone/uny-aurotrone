@@ -13,8 +13,8 @@ describe("buildSandboxCreateArgs", () => {
 
   function createSandboxConfig(overrides: Partial<SandboxDockerConfig>): SandboxDockerConfig {
     return {
-      image: "o-sandbox:trixie-slim",
-      containerPrefix: "o-sbx-",
+      image: "aurotrone-sandbox:trixie-slim",
+      containerPrefix: "aurotrone-sbx-",
       workdir: "/workspace",
       readOnlyRoot: false,
       tmpfs: [],
@@ -30,7 +30,7 @@ describe("buildSandboxCreateArgs", () => {
     labels?: Record<string, string>,
   ) {
     return buildSandboxCreateArgs({
-      name: "o-sbx-test",
+      name: "aurotrone-sbx-test",
       cfg,
       scopeKey: "main",
       bindSourceRoots,
@@ -75,17 +75,17 @@ describe("buildSandboxCreateArgs", () => {
       env: { LANG: "C.UTF-8" },
     });
 
-    const { argv: args, env } = build(cfg, undefined, { "o.sandboxBrowser": "1" });
+    const { argv: args, env } = build(cfg, undefined, { "aurotrone.sandboxBrowser": "1" });
 
     expect(args[0]).toBe("create");
     expectFlags(args, {
-      "--name": ["o-sbx-test"],
+      "--name": ["aurotrone-sbx-test"],
       "--label": [
-        "o.sandbox=1",
-        "o.sessionKey=main",
-        "o.createdAtMs=1700000000000",
-        `o.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`,
-        "o.sandboxBrowser=1",
+        "aurotrone.sandbox=1",
+        "aurotrone.sessionKey=main",
+        "aurotrone.createdAtMs=1700000000000",
+        `aurotrone.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`,
+        "aurotrone.sandboxBrowser=1",
       ],
       "--network": ["none"],
       "--security-opt": ["no-new-privileges"],
@@ -105,7 +105,7 @@ describe("buildSandboxCreateArgs", () => {
     [{ cpus: 1.5 }, "--cpus", ["1.5"]],
     [{ gpus: "device=GPU-123" }, "--gpus", ["device=GPU-123"]],
     [{ seccompProfile: "/tmp/seccomp.json" }, "--security-opt", ["seccomp=/tmp/seccomp.json"]],
-    [{ apparmorProfile: "o-sandbox" }, "--security-opt", ["apparmor=o-sandbox"]],
+    [{ apparmorProfile: "aurotrone-sandbox" }, "--security-opt", ["apparmor=aurotrone-sandbox"]],
     [{ dns: ["1.1.1.1"] }, "--dns", ["1.1.1.1"]],
     [{ extraHosts: ["internal.service:10.0.0.5"] }, "--add-host", ["internal.service:10.0.0.5"]],
     [

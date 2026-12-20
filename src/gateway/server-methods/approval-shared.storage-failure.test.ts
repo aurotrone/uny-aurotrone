@@ -3,9 +3,9 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
 import { registerPendingApprovalRecord } from "./approval-registration.js";
@@ -18,7 +18,7 @@ vi.mock("../../infra/approval-turn-source.js", () => ({ hasApprovalTurnSourceRou
 it.for(["register", "no-route", "resolve"] as const)(
   "sanitizes %s storage failure",
   async (operation, { onTestFinished }) => {
-    const dir = useAutoCleanupTempDirTracker(onTestFinished).make("o-approval-failure-");
+    const dir = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-approval-failure-");
     const databasePath = path.join(dir, "state.sqlite");
     const manager = new ExecApprovalManager({
       scheduler: createTestGatewayScheduler(),
@@ -38,8 +38,8 @@ it.for(["register", "no-route", "resolve"] as const)(
     } as unknown as GatewayRequestContext;
     const options = { manager, record, respond, context };
     const close = async () => {
-      await closeOStateDatabaseByPathAsync(databasePath);
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      closeAurotroneStateDatabaseForTest();
     };
     try {
       const decision =

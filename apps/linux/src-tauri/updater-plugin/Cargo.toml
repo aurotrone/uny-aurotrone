@@ -1,4 +1,4 @@
-# Vendored from aarav/plugins-workspace 63e8185eb184cf0af6b665f631e2314c7b14d9c6.
+# Vendored from aurotrone/plugins-workspace 63e8185eb184cf0af6b665f631e2314c7b14d9c6.
 # That revision runs Windows exit cleanup only after the installer launches.
 # Workspace keys are expanded so this crate builds outside that workspace.
 # The only dependency change is Windows zip 4 to 9.0.5 (CVE-2026-115905 and

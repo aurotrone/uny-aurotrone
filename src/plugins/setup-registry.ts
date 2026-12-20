@@ -2,7 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -48,7 +48,7 @@ import { resolvePluginRootArtifactPath } from "./root-artifact-path.js";
 import { listSetupCliBackendIds, listSetupProviderIds } from "./setup-descriptors.js";
 import type {
   CliBackendPlugin,
-  OPluginModule,
+  AurotronePluginModule,
   PluginConfigMigration,
   PluginLogger,
   PluginSetupAutoEnableProbe,
@@ -184,7 +184,7 @@ function resolveSetupApiPath(
 }
 
 type PluginSetupConfigParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 };
@@ -228,7 +228,7 @@ function resolveLoadableSetupRuntimeSource(
 }
 
 function resolveSetupRegistryCacheKey(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -251,7 +251,7 @@ function resolveSetupRegistryCacheKey(params?: {
 }
 
 function loadSetupManifestRecords(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -346,7 +346,7 @@ function registerSetupRecord(record: PluginManifestRecord): SetupRecordRegistrat
         pluginId: record.id,
         code: "setup-descriptor-runtime-disabled",
         message:
-          "setup.requiresRuntime is false, so Aurotrone ignored the plugin setup runtime entry. Remove setup-api/o.setupEntry or set requiresRuntime true if setup lookup still needs plugin code.",
+          "setup.requiresRuntime is false, so Aurotrone ignored the plugin setup runtime entry. Remove setup-api/aurotrone.setupEntry or set requiresRuntime true if setup lookup still needs plugin code.",
       });
     }
     return registration;
@@ -356,11 +356,11 @@ function registerSetupRecord(record: PluginManifestRecord): SetupRecordRegistrat
     return registration;
   }
   const setupSource = setupArtifact.source;
-  let mod: OPluginModule;
+  let mod: AurotronePluginModule;
   let moduleLoader: ReturnType<typeof getPluginSetupModuleLoader>;
   try {
     moduleLoader = getPluginSetupModuleLoader(record, setupSource, setupArtifact.rootDir);
-    mod = moduleLoader(setupSource) as OPluginModule;
+    mod = moduleLoader(setupSource) as AurotronePluginModule;
   } catch (error) {
     if (error instanceof PluginSetupPreparationRequiredError) {
       throw error;
@@ -600,7 +600,7 @@ export const resolvePluginSetupRegistry = withPluginSetupCache(function (
 
 export const resolvePluginSetupProviderCore = withPluginSetupCache(function (params: {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -625,7 +625,7 @@ export const resolvePluginSetupProviderCore = withPluginSetupCache(function (par
 
 export const resolvePluginSetupCliBackend = withPluginSetupCache(function (params: {
   backend: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -683,7 +683,7 @@ export const resolvePluginSetupRegistryAsync = withPluginSetupCache(async functi
 export const runPluginSetupConfigMigrations = withPluginSetupCache(async function (
   params: PluginSetupConfigParams,
 ): Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   warnings?: string[];
 }> {

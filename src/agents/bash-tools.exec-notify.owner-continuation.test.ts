@@ -8,15 +8,15 @@ import { withinTest } from "../../test/helpers/promise.js";
 import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetSystemEventsForTest } from "../infra/system-events.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
-import { createOCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
 import { waitForExecScope } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
@@ -41,19 +41,19 @@ await Promise.all([
   ),
 ]);
 
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 const receipts: sessionEvents.SessionEventReceipt[] = [];
 const enqueue = sessionEvents.enqueueSessionEventForHost;
 
 beforeAll(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "exec-wake-owner",
     env: { AUROTRONE_TEST_FAST: "0" },
   });
   config = completionConfig(state.workspaceDir);
   await state.writeConfig(config);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
 });
 
 beforeEach(() => {
@@ -132,7 +132,7 @@ test.for([
     });
     model.mockImplementation(async (params) => {
       await admitModelTurn(params);
-      const tools = await createOCodingToolsInternalAsync({
+      const tools = await createAurotroneCodingToolsInternalAsync({
         config: params.config,
         agentId: "main",
         sessionKey: params.sessionKey,

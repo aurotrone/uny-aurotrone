@@ -83,7 +83,7 @@ fn publishes_nested_package_bytes_and_rejects_modified_or_traversing_resources()
     manifest["tag"] = serde_json::json!("signed-runtime-".repeat(4));
     for file in [
         PACKAGE_ENTRY,
-        "package/node_modules/o/dist/extensions/codex/index.js",
+        "package/node_modules/aurotrone/dist/extensions/codex/index.js",
     ] {
         let output = fixture.source.join(file);
         fs::create_dir_all(output.parent().unwrap()).unwrap();
@@ -292,7 +292,7 @@ fn running_seed_is_retained_until_the_process_exits() {
         "/d",
         "/q",
         "/c",
-        "set /p o_input=& echo retention child ready& set /p o_exit=& exit /b 0",
+        "set /p aurotrone_input=& echo retention child ready& set /p aurotrone_exit=& exit /b 0",
     ]);
     let mut child = command
         .stdin(std::process::Stdio::piped())
@@ -479,7 +479,7 @@ fn rejects_redirected_install_directory_and_source_file() {
 
 #[cfg(unix)]
 #[test]
-fn seeds_through_an_os_link_above_the_o_home() {
+fn seeds_through_an_os_link_above_the_aurotrone_home() {
     use std::os::unix::fs::symlink;
     let fixture = Fixture::new();
     // Fedora Atomic ships /home -> var/home while passwd keeps the /home spelling.
@@ -559,7 +559,7 @@ fn aot_fixture() -> Fixture {
     });
     let standalone_bytes = standalone.to_string();
     let files = [
-        ("standalone/o", executable.as_slice()),
+        ("standalone/aurotrone", executable.as_slice()),
         ("standalone/manifest.json", standalone_bytes.as_bytes()),
         (
             "standalone/runtime/asset.txt",
@@ -578,7 +578,7 @@ fn aot_fixture() -> Fixture {
     }
     let mut manifest: serde_json::Value = serde_json::from_str(&fixture.manifest).unwrap();
     manifest["files"] = serde_json::to_value(inventory).unwrap();
-    manifest["runtime"] = serde_json::json!({"flavor": "aot", "executable": "standalone/o", "standalone": standalone});
+    manifest["runtime"] = serde_json::json!({"flavor": "aot", "executable": "standalone/aurotrone", "standalone": standalone});
     fixture.manifest = manifest.to_string();
     fs::write(fixture.source.join("manifest.json"), &fixture.manifest).unwrap();
     fixture
@@ -591,7 +591,7 @@ fn aot_seed_preserves_sidecar_and_launches_cli_arguments_without_a_bun_entry() {
     let runtime = fixture.seed().unwrap();
     assert_eq!(runtime.flavor, RuntimeFlavor::Aot);
     assert!(runtime.entry.is_none());
-    let mut command = runtime.command(Path::new("/must-not-run/o.mjs"));
+    let mut command = runtime.command(Path::new("/must-not-run/aurotrone.mjs"));
     command.args(["doctor", "--non-interactive", "literal $input"]);
     let output = command.output().unwrap();
     assert!(output.status.success());

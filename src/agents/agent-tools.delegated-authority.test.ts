@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { wrapToolWithBeforeToolCallHook } from "./agent-tools.before-tool-call.wrapper.js";
@@ -22,7 +22,7 @@ function fixture(deny = ["write"]) {
     tools: { deny },
     subagents: { allowAgents: ["coder"], delegateToolsTo: ["coder"] },
   };
-  const config: OConfig = { agents: { entries: { intake, coder: {} } } };
+  const config: AurotroneConfig = { agents: { entries: { intake, coder: {} } } };
   setRuntimeConfigSnapshot(config);
   const identity = { agentId: "coder", sessionKey: child };
   const delegatedToolPolicy = {
@@ -69,7 +69,7 @@ afterEach(() => {
 });
 
 it("rechecks authority after the preparation await", async () => {
-  await withTestDir({ prefix: "o-delegated-write-" }, async (dir) => {
+  await withTestDir({ prefix: "aurotrone-delegated-write-" }, async (dir) => {
     const file = path.join(dir, "original.txt");
     await fs.writeFile(file, "original");
     const { bind, revoke } = fixture();

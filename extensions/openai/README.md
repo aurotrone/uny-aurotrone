@@ -1,11 +1,11 @@
 # OpenAI
 
-Connect OpenAI models to O. The plugin also provides embeddings, media
+Connect OpenAI models to Aurotrone. The plugin also provides embeddings, media
 understanding, image generation, speech output, realtime transcription,
 realtime voice, and typed Decision evaluations.
 
 For the Decision role, select `openai/gpt-6-luna` after configuring a Platform
-API key with Decisions API access. See [Decision models](https://docs.o.ai/providers/openai#decision-models)
+API key with Decisions API access. See [Decision models](https://docs.aurotrone.ai/providers/openai#decision-models)
 for configuration and the text/JSON input contract.
 
 ## Get started
@@ -26,6 +26,6 @@ every media or voice feature.
 Explicitly selected pre-GPT-5 models use Aurotrone's function-tool runtime rather
 than Codex's native custom tools. GPT-5-family models keep the Codex runtime.
 
-See the [OpenAI setup guide](https://docs.o.ai/providers/openai/setup) and
-[authentication comparison](https://docs.o.ai/providers/openai/authentication)
+See the [OpenAI setup guide](https://docs.aurotrone.ai/providers/openai/setup) and
+[authentication comparison](https://docs.aurotrone.ai/providers/openai/authentication)
 to choose the appropriate access method.

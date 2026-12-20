@@ -19,17 +19,17 @@ import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway
 import { emitSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
 import * as profileReader from "../state/user-profile-list.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createPluginGatewayMethodDescriptor } from "./methods/descriptor.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { runWithPluginSessionWorkAuthority } from "./plugin-session-work-authority.js";
@@ -197,14 +197,14 @@ function renewGrant(test: Fixture) {
 }
 
 async function withStoredSession(
-  run: (test: Fixture, scope: Scope, state: OTestState) => Promise<void>,
+  run: (test: Fixture, scope: Scope, state: AurotroneTestState) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const heldStart = held.length;
     const scope = {
       agentId: "main",
       sessionKey: key,
-      storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
     };
     const cfg = { agents: { entries: { main: {} } }, session: { store: scope.storePath } };
     setRuntimeConfigSnapshot(cfg);
@@ -569,7 +569,7 @@ describe("session resource admission", () => {
       const staged = state.statePath("imports", "replacement.sqlite");
       const entry = sessionEntry();
       replaceSessionEntrySync({ agentId: "main", storePath: staged, sessionKey: key }, entry);
-      await closeOAgentDatabaseByPathAsync(staged, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(staged, "main");
       const { authority, resource, viewer } = await borrowSession(test);
       authority.release();
       replaceSessionEntrySync(scope, { ...entry, updatedAt: 2, label: "Progress" });
@@ -587,10 +587,10 @@ describe("session resource admission", () => {
       expect(() => resource.assertCurrent()).not.toThrow();
       renewGrant(test);
       expect(() => viewer.assertCurrent()).toThrow();
-      await closeOAgentDatabaseByPathAsync(storePath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
       renameSync(staged, storePath);
-      registerOAgentDatabase({ agentId: "main", path: storePath });
-      openOAgentDatabase({ agentId: "main", path: storePath });
+      registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
+      openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       await projection.ensureMaterialized();
       await projection.prepareMembership();
       expect(() => resource.assertCurrent()).toThrow();

@@ -49,7 +49,7 @@ V1 decision-provider contract.
 On a compatible host, install the locally built package and prepare a model:
 
 ```sh
-aurotrone plugins install npm-pack:/path/to/o-onnx.tgz
+aurotrone plugins install npm-pack:/path/to/aurotrone-onnx.tgz
 aurotrone onnx models
 aurotrone onnx download gliclass-edge-v3.0
 aurotrone onnx probe gliclass-edge-v3.0

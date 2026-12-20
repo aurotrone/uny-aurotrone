@@ -11,7 +11,7 @@ import {
   withSqliteDatabaseWriteScope,
   withoutSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import {
   readSessionActorTransactionState,
   writableSessionActorMap,
@@ -39,7 +39,7 @@ import {
 import { transcriptEventReadBytesSql } from "./session-transcript-read-bytes.js";
 import { TRANSCRIPT_INSERT_BATCH_SIZE } from "./transcript-payload.js";
 type TranscriptIndexDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   | "session_windows"
   | "session_transcript_active_events"
   | "session_transcript_cold_archives"

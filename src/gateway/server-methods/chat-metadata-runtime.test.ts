@@ -9,7 +9,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   chatMetadataCommandFields,
   createChatMetadataHarness as createHarness,
@@ -55,7 +55,7 @@ function pauseProjection(harness: Harness, models?: ModelCatalogSnapshot["entrie
   });
   return { entered, release };
 }
-function openaiFixture(config?: OConfig, id = "gpt-5.6-luna") {
+function openaiFixture(config?: AurotroneConfig, id = "gpt-5.6-luna") {
   const harness = createChatMetadataHarness(config, { useDefaultProjection: true });
   const auth = credentials();
   const owner = createChatMetadataOwner(
@@ -115,7 +115,7 @@ describe("gateway chat metadata runtime", () => {
   });
 
   test("scopes prepared agent changes without retiring unrelated metadata", async () => {
-    const config: OConfig = { agents: { entries: { main: {}, other: {} } } };
+    const config: AurotroneConfig = { agents: { entries: { main: {}, other: {} } } };
     const onChanged = vi.fn();
     const harness = createChatMetadataHarness(config, { onChanged });
     const main = harness.getPreparedOwner()!;
@@ -560,8 +560,8 @@ describe("gateway chat metadata runtime", () => {
           },
         },
       },
-    } satisfies OConfig;
-    const runtimeConfig: OConfig = {
+    } satisfies AurotroneConfig;
+    const runtimeConfig: AurotroneConfig = {
       ...sourceConfig,
       models: {
         providers: { vllm: { ...sourceConfig.models.providers.vllm, apiKey: "ollama-local" } },

@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum GatewaySetupRouteProbeBudget {
     static let tcpConnectTimeoutSeconds = 2.0
@@ -227,7 +227,7 @@ extension GatewayConnectionController {
             messagePresentation: .verbatim(message),
             actionCommand: refused ? GatewayConnectionIssue.refusedActionCommand : nil,
             docsURL: (refused ? GatewayConnectionIssue.refusedDocsURL(host: host) : nil)
-                ?? URL(string: "https://docs.o.ai/gateway/troubleshooting"),
+                ?? URL(string: "https://docs.aurotrone.ai/gateway/troubleshooting"),
             retryable: true,
             pauseReconnect: false)
     }

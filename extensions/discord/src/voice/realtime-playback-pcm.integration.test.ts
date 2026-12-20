@@ -1,5 +1,5 @@
 import type { AudioResource } from "@discordjs/voice";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { DiscordAudioCommand } from "./audio-worker-protocol.js";
 import { createRealtimePlaybackFixture } from "./realtime-playback.integration.test-support.js";

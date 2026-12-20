@@ -1,5 +1,5 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getPolicyPath } from "../policy-value.js";
 import { readExecApprovalAllowlistRequirements } from "./exec-approval-rules.js";
 import type { PolicyRuleMetadata } from "./metadata.js";

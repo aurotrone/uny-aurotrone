@@ -26,7 +26,7 @@ function runRemoteGate(env: NodeJS.ProcessEnv, prepareScript?: string) {
         leaseStopped: env.FAIL_STAGE !== "cleanup",
       }
     : { provider: "blacksmith-testbox", leaseId: "tbx_stub", exitCode: 0, runStatus: "passed" };
-  const workDir = tempDirs.make("o-pr-gates-remote-");
+  const workDir = tempDirs.make("aurotrone-pr-gates-remote-");
   const stubBin = join(workDir, "bin");
   mkdirSync(stubBin);
   writeExecutable(join(stubBin, "node"), [
@@ -204,7 +204,7 @@ it.each(
 );
 
 it("extracts the last successful blacksmith-testbox timing stamp", () => {
-  const log = join(tempDirs.make("o-pr-gates-stamp-"), "gates-test.log");
+  const log = join(tempDirs.make("aurotrone-pr-gates-stamp-"), "gates-test.log");
   writeFileSync(
     log,
     `provider=blacksmith-testbox id=tbx_first sync=delegated auth=blacksmith
@@ -237,7 +237,7 @@ it.each([
   { exitCode: 1 },
   { leaseStopped: undefined },
 ])("rejects incomplete Boat timing ($provider, $runStatus, $leaseStopped)", (override) => {
-  const log = join(tempDirs.make("o-pr-boat-stamp-"), "gates-test.log");
+  const log = join(tempDirs.make("aurotrone-pr-boat-stamp-"), "gates-test.log");
   writeFileSync(
     log,
     JSON.stringify({

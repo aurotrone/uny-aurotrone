@@ -4,9 +4,9 @@ import {
   getDatabaseEngineInput,
   openEngineWorkerStore,
   runEngineStoreOperation,
-} from "o/plugin-sdk/database-engine-runtime";
-import { readSqliteDatabaseWriteTokenForPath } from "o/plugin-sdk/sqlite-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+} from "aurotrone/plugin-sdk/database-engine-runtime";
+import { readSqliteDatabaseWriteTokenForPath } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import type { WorkboardPersistence, WorkboardWriteAuthority } from "./persistence-types.js";
 import type {
   WorkboardSqliteOperations,

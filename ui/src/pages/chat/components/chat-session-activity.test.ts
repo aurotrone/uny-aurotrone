@@ -30,7 +30,7 @@ function update(id: string, source = sourceKey) {
       sourceSessionKey: source,
       sourceSummary: "Receipt " + id + " verified",
     },
-    __o: { id, runId: "run-" + id, turnBoundary: true },
+    __aurotrone: { id, runId: "run-" + id, turnBoundary: true },
   };
 }
 function chain(messages: unknown[], searchActive = false) {
@@ -134,7 +134,7 @@ describe("session activity", () => {
     const last = automation("next");
     last.provenance = { ...last.provenance, ...identity };
     const messages = [first, last].map((message) =>
-      Object.assign({}, message, { __o: { id: message["__o"].id } }),
+      Object.assign({}, message, { __aurotrone: { id: message["__aurotrone"].id } }),
     );
     const projection = chain(messages);
     expect(projection.transcriptItems).toHaveLength(2);
@@ -317,7 +317,7 @@ describe("session activity", () => {
     const reply = update("reply");
     const messages = [
       update("first"),
-      { ...reply, __o: { ...reply["__o"], replyToId: "older" } },
+      { ...reply, __aurotrone: { ...reply["__aurotrone"], replyToId: "older" } },
       update("last"),
     ];
     const projection = chain(messages);
@@ -335,7 +335,7 @@ describe("session activity", () => {
             message: {
               role: "user",
               content: "Earlier question",
-              __o: { id: "older", senderId: "alice", senderName: "Alice" },
+              __aurotrone: { id: "older", senderId: "alice", senderName: "Alice" },
             },
             messageId: "older-render",
             senderLabel: "Alice",

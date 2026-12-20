@@ -43,7 +43,7 @@ struct GatewayEnvironmentTests {
 
     @Test func `failed global version probe does not borrow the local package version`() async throws {
         let projectRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-gateway-environment-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-gateway-environment-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: projectRoot, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: projectRoot) }
         try Data(#"{"version":"2026.7.29"}"#.utf8)
@@ -93,7 +93,7 @@ struct GatewayEnvironmentTests {
         try Data(#"{"version":"\#(version)"}"#.utf8).write(to: root.appendingPathComponent("package.json"))
 
         await TestIsolation.withIsolatedState(
-            defaults: ["o.gatewayProjectRootPath": root.path])
+            defaults: ["aurotrone.gatewayProjectRootPath": root.path])
         {
             let gatewayStatus = await GatewayEnvironment.check()
 

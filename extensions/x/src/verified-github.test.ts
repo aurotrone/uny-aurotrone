@@ -1,11 +1,11 @@
-import { resolveStableChannelMessageIngress } from "o/plugin-sdk/channel-ingress-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveStableChannelMessageIngress } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveXAccount } from "./accounts.js";
 import { openXAllowlist } from "./allowlist.js";
@@ -46,7 +46,7 @@ afterEach(() => {
 
 async function withService(
   { runtime, logger }: ReturnType<typeof fixture>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   run: (clock: ReturnType<typeof createGatewaySchedulerClock>) => Promise<void>,
 ) {
   const clock = createGatewaySchedulerClock(Date.now());
@@ -68,7 +68,7 @@ async function withService(
 function githubFixture(dailyUsd = 1) {
   const verifiedFromGitHub = { repo: "test/repo", token: "synthetic-token" };
   const x = { ...config.channels?.x, verifiedFromGitHub };
-  const cfg: OConfig = { ...config, channels: { x } };
+  const cfg: AurotroneConfig = { ...config, channels: { x } };
   const host = fixture({ posts: [], cfg });
   const source = { people: [{ login: "writer", handle: "alice" }], failing: false };
   const permissions = { push: true, maintain: false, admin: false };
@@ -336,7 +336,7 @@ describe("X GitHub verification service", () => {
   it("keeps sync status and the X client for mixed-case account keys under the runtime account id", async () => {
     const test = githubFixture();
     const { verifiedFromGitHub, ...credentials } = test.cfg.channels!.x!;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...test.cfg,
       channels: {
         x: {

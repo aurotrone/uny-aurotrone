@@ -69,7 +69,7 @@ function nestedHistory() {
         startedAt: timestamp + (index + 1) * 1_000,
         timestamp: timestamp + (index + 1) * 1_000 + 500,
       }),
-      { runId, __o: { runId } },
+      { runId, __aurotrone: { runId } },
     ),
   );
 }
@@ -82,7 +82,7 @@ suite.define(() => {
           "chat.history": prepareChatHistoryFixture([
             { role: "user", content: "Sign in to GitHub so I can authorize access.", timestamp },
             chatMessage("assistant", "Starting GitHub authentication.", {
-              oStreamFallback: {
+              aurotroneStreamFallback: {
                 itemId: "github-commentary",
                 replacementText: "Starting GitHub authentication.",
                 source: "segment",

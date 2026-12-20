@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import type { PluginServiceSessionWorkV1 } from "o/plugin-sdk/plugin-entry";
+import type { PluginServiceSessionWorkV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createTestPluginServiceScheduler,
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
-} from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ResearchState, ResearchStartRejectedError } from "./job-state.js";
 import type { ResearchJob } from "./jobs.js";

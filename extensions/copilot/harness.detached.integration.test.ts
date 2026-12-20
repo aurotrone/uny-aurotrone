@@ -4,20 +4,20 @@ import type { CopilotClient } from "@microsoft/copilot-sdk";
 import {
   buildAgentRuntimePlan,
   type AgentHarnessV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi, type TestPluginApiInput } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi, type TestPluginApiInput } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   loadUserTurnTranscriptRecorderFactoryForTest,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import { asAttemptParams } from "./harness.test-support.js";
 import plugin from "./index.js";
@@ -77,7 +77,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const state = await createOTestState({ label: "copilot-detached" });
+  const state = await createAurotroneTestState({ label: "copilot-detached" });
   const directory = state.root;
   cleanups.push(state.cleanup);
   setRuntimeConfigSnapshot({});
@@ -234,10 +234,10 @@ it("refreshes selected profile instructions on the resumed BYOK request", async 
     });
     expect(result.terminal.kind).toBe("ok");
   };
-  await turn("o/gpt-5", "CALLER-ONE");
+  await turn("aurotrone/gpt-5", "CALLER-ONE");
   const session = transport.sessionId;
   expect(session).toBeDefined();
-  await turn("o/base", "CALLER-TWO");
+  await turn("aurotrone/base", "CALLER-TWO");
   expect(transport.sessionId).toBe(session);
   expect(requests.map((text) => text.match(/<persona_latch>|CALLER-ONE|CALLER-TWO/gu))).toEqual([
     ["<persona_latch>", "CALLER-ONE"],

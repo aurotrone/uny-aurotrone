@@ -6,7 +6,7 @@ import { arch, cpus, loadavg, platform } from "node:os";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createContext, Script } from "node:vm";
-import { CODE_MODE_CONTROLLER_SOURCE } from "o/plugin-sdk/code-mode-executor-runtime";
+import { CODE_MODE_CONTROLLER_SOURCE } from "aurotrone/plugin-sdk/code-mode-executor-runtime";
 import * as installed from "quickjs-wasi";
 
 const rounds = Number(process.argv[2] ?? 40);
@@ -62,11 +62,11 @@ for (const catalogSize of [0, 16, 160, 1000]) {
     description: "Synthetic tool description ".repeat(8),
   }));
   const entries = [
-    ["__oCatalog", catalog],
-    ["__oNamespaces", []],
-    ["__oApiFiles", []],
-    ["__oSwarmEnabled", false],
-    ["__oMaxPendingToolCalls", 16],
+    ["__aurotroneCatalog", catalog],
+    ["__aurotroneNamespaces", []],
+    ["__aurotroneApiFiles", []],
+    ["__aurotroneSwarmEnabled", false],
+    ["__aurotroneMaxPendingToolCalls", 16],
   ] as const;
   const nativeInput = new Script(
     `Object.assign(globalThis, JSON.parse(${JSON.stringify(JSON.stringify(Object.fromEntries(entries)))}))`,
@@ -83,10 +83,10 @@ for (const catalogSize of [0, 16, 160, 1000]) {
     at = performance.now();
     nativeInput.runInContext(context);
     for (const name of [
-      "__oHostRequest",
-      "__oHostCancelRequest",
-      "__oHostTakeBridgeReply",
-      "__oHostObserveNetworkContent",
+      "__aurotroneHostRequest",
+      "__aurotroneHostCancelRequest",
+      "__aurotroneHostTakeBridgeReply",
+      "__aurotroneHostObserveNetworkContent",
     ]) {
       context[name] = () => undefined;
     }
@@ -102,10 +102,10 @@ for (const catalogSize of [0, 16, 160, 1000]) {
       try {
         at = performance.now();
         for (const name of [
-          "__oHostRequest",
-          "__oHostCancelRequest",
-          "__oHostTakeBridgeReply",
-          "__oHostObserveNetworkContent",
+          "__aurotroneHostRequest",
+          "__aurotroneHostCancelRequest",
+          "__aurotroneHostTakeBridgeReply",
+          "__aurotroneHostObserveNetworkContent",
         ]) {
           vm.newFunction(name, () => vm.undefined).consume((handle) =>
             vm.global.setProp(name, handle),

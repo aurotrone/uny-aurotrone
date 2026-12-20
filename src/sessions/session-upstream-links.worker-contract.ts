@@ -1,13 +1,13 @@
 import type { SessionEntryCurrentSource } from "../config/sessions/session-entry-current.types.js";
 import type { SessionUpstreamJsonValue } from "../plugins/session-catalog.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import type {
   SessionUpstreamLink,
   SessionUpstreamLinkInput,
 } from "./session-upstream-links.kernel.js";
 
 export type SessionUpstreamLinkCurrentCheck = {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   expected: SessionUpstreamLink;
   withCurrent<T>(run: () => T): T;
 };

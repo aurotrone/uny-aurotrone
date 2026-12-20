@@ -1,5 +1,5 @@
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatHistoryInlineImageTests: XCTestCase {
     func testTextOnlyPreprocessingLeavesImagesForTheRenderer() {

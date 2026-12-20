@@ -1,6 +1,6 @@
 import { homedir as readHomeDir } from "node:os";
 import path from "node:path";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   CodexAppServerRuntimeOptions,
   CodexAppServerStartOptions,

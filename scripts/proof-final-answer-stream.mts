@@ -508,7 +508,7 @@ for (const boundary of ownershipChunkBoundaries) {
 for (let offset = chunkCursor; offset < cliText.length; offset += cliChunkSize) {
   cliDeltas.push(cliText.slice(offset, Math.min(offset + cliChunkSize, cliText.length)));
 }
-const tempRoot = await mkdtemp(path.join(os.tmpdir(), "o-final-answer-proof-"));
+const tempRoot = await mkdtemp(path.join(os.tmpdir(), "aurotrone-final-answer-proof-"));
 const stateDir = path.join(tempRoot, "state");
 const workspace = path.join(tempRoot, "workspace");
 const configPath = path.join(tempRoot, "aurotrone.json");

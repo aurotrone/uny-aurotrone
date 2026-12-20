@@ -10,12 +10,12 @@ import * as nativeWorker from "../../infra/sqlite-worker-store.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import * as admission from "../../state/agent-database-admission.js";
 import {
-  closeOAgentDatabasesAsync,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import * as execution from "../../state/o-agent-execution.js";
+  closeAurotroneAgentDatabasesAsync,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import * as execution from "../../state/aurotrone-agent-execution.js";
 import { observeMainThreadReads } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { STARTUP_UNAVAILABLE_GATEWAY_METHODS } from "../methods/core-method-policy.js";
 import { dispatchAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import * as listFilters from "../session-list-filters.js";
@@ -36,7 +36,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("resident session rows", () => {
   it("visits only label matches and keeps disclosure and ordering after relabeling", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const context = requestContext(await seedSessions());
       const client = identifiedClient("owner@example.com");
       const viewer = identifiedClient("viewer@example.com");
@@ -87,7 +87,7 @@ describe("resident session rows", () => {
   it.each(["sessions.list", "sessions.subscribe"])(
     "serves prepared rows through %s while startup recovery is pending",
     async (method) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const context = requestContext(await seedSessions());
         const client = identifiedClient("owner@example.com");
         client.connId = "startup-reader";
@@ -113,7 +113,7 @@ describe("resident session rows", () => {
   it("lists ready sessions while a registered agent's native preparation is pending", async ({
     signal,
   }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const context = requestContext(await seedSessions());
       replaceSessionEntrySync(
         { agentId: "main", sessionKey: "agent:main:child" },
@@ -125,9 +125,9 @@ describe("resident session rows", () => {
       );
       const client = identifiedClient("owner@example.com");
       context.unavailableGatewayMethods = new Set(STARTUP_UNAVAILABLE_GATEWAY_METHODS);
-      await closeOAgentDatabasesAsync(state.stateDir);
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
       const scope = { agentId: "work", env: state.env };
-      const path = resolveOAgentSqlitePath(scope);
+      const path = resolveAurotroneAgentSqlitePath(scope);
       const refusal = admission.createAgentDatabaseInspectionRefusal({
         agentId: scope.agentId,
         paths: [path],
@@ -146,7 +146,7 @@ describe("resident session rows", () => {
       const opening = admission.preparePendingAgentDatabase(
         refusal,
         { env: state.env, assertCurrent() {} },
-        () => execution.prepareOAgentDatabaseExecution({ ...scope, path }, () => {}),
+        () => execution.prepareAurotroneAgentDatabaseExecution({ ...scope, path }, () => {}),
       );
       let initialize: Promise<void> | undefined;
       try {
@@ -203,7 +203,7 @@ describe("resident session rows", () => {
     { method: "list", transition: "a commit arrives as readiness resolves" },
     { method: "describe", transition: "its row is dirtied before the request" },
   ] as const)("keeps sessions.$method current when $transition", async ({ method }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const context = requestContext(await seedSessions());
       const client = identifiedClient("owner@example.com");
       await listSessions({ context, client, request: { archived: "all" } });
@@ -262,7 +262,7 @@ describe("resident session rows", () => {
   });
 
   it("replies in the final authorized presentation before yielding its result promise", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const context = requestContext(await seedSessions());
       const client = identifiedClient("viewer@example.com");
       await listSessions({ context, client, request: {} });
@@ -294,7 +294,7 @@ describe("resident session rows", () => {
   });
 
   it("lists for different viewers, filters a person and describes without SQLite after initialization", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = await seedSessions();
       const context = requestContext(cfg);
       const client = identifiedClient("owner@example.com");
@@ -346,7 +346,7 @@ describe("resident session rows", () => {
   });
 
   it("refreshes only the invalidated identity through bounded keyed readers, then reuses it without SQL", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = await seedSessions();
       const context = requestContext(cfg);
       const client = identifiedClient("owner@example.com");

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { bindPluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-artifact-binding.js";
 import { resolvePluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-artifact-selection.js";
@@ -9,13 +9,13 @@ import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-reque
 import { setPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import type { SkillLibraryAuthoringCapability } from "../skills/library/authoring.js";
-import { resolveOPluginToolsForOptions } from "./o-plugin-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
 import type { AnyAgentTool } from "./tools/common.js";
 
 it.each(["personal", "workspace"] as const)(
   "applies the %s library grant only to plugins that author agent skills",
   async (defaultTarget) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       plugins: {
         enabled: true,
@@ -97,7 +97,7 @@ it.each(["personal", "workspace"] as const)(
     };
     try {
       const tools = withPluginRuntimeRegistryScope(builder.registry, () =>
-        resolveOPluginToolsForOptions({
+        resolveAurotronePluginToolsForOptions({
           options: {
             config,
             workspaceDir: "/synthetic",

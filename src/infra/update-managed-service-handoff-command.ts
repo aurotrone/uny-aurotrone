@@ -1,6 +1,6 @@
 import {
   isStandaloneRuntimeExecutable,
-  resolveOCliInvocation,
+  resolveAurotroneCliInvocation,
 } from "../../cli-invocation.mjs";
 import { formatCliCommand } from "../cli/command-format.js";
 import { isBunRuntime, isNodeRuntime } from "../daemon/runtime-binary.js";
@@ -47,7 +47,7 @@ export function resolveManagedServiceCliArgv(
       (!isNodeRuntime(execPath) && !isBunRuntime(execPath)))
       ? execPath
       : "aurotrone";
-  const invocation = resolveOCliInvocation({
+  const invocation = resolveAurotroneCliInvocation({
     execPath: command,
     entryPath: argv1 || null,
     execArgv: argv1 ? resolveRuntimeArgs(command) : [],

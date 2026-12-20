@@ -5,9 +5,9 @@ import { expect, it } from "vitest";
 import type { GatewayServer } from "../../../src/gateway/server-public.ts";
 import { resetLogger, setLoggerOverride } from "../../../src/logging.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../src/test-utils/o-test-state.ts";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { pauseVirtualClock } from "../test-helpers/control-ui-e2e.ts";
@@ -45,7 +45,7 @@ const useLog = (file: string) =>
 
 suite.define(() => {
   it("exports filtered and visible rows from the selected log source", async (context) => {
-    let fixture: OTestState | undefined;
+    let fixture: AurotroneTestState | undefined;
     let gateway: Promise<GatewayServer> | undefined;
     let loggerConfigured = false;
     await suite.runScenario(context, {
@@ -63,7 +63,7 @@ suite.define(() => {
       run: async (signal) => {
         const port = await getFreePort();
         signal.throwIfAborted();
-        const state = await createOTestState({
+        const state = await createAurotroneTestState({
           label: "control-ui-logs-lifecycle",
           layout: "home",
           env: { ...deviceGatewayEnv },
@@ -124,7 +124,7 @@ suite.define(() => {
             url.searchParams.set("gatewayUrl", `ws://127.0.0.1:${port}`);
             await page.clock.install();
             await page.goto(url.toString());
-            const confirmation = page.locator("o-gateway-url-confirmation");
+            const confirmation = page.locator("aurotrone-gateway-url-confirmation");
             await confirmation.waitFor();
             await confirmation
               .getByRole("button", { name: `Switch to 127.0.0.1:${port}`, exact: true })
@@ -141,7 +141,7 @@ suite.define(() => {
             await filter.fill("source B tail");
             await expectMessages(page, ["source B tail"]);
             const download = await downloadLog(page, "Export filtered");
-            expect(download.filename).toMatch(/^o-logs-filtered-.*\.log$/);
+            expect(download.filename).toMatch(/^aurotrone-logs-filtered-.*\.log$/);
             expect(download.contents).toBe(`${lineBTail}\n`);
 
             await filter.fill("");

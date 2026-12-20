@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listClickClackAccountIds,
@@ -160,7 +160,7 @@ describe("ClickClack account resolution", () => {
   });
 
   it("normalizes per-account discussion settings and defaults", () => {
-    const root = { enabled: true, controlUrlBase: "https://team.o.ai/" };
+    const root = { enabled: true, controlUrlBase: "https://team.aurotrone.ai/" };
     const support = { enabled: true, workspace: "operations", section: "Live work" };
     const cfg = accountConfig({
       token: "test-token",

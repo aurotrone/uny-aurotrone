@@ -9,7 +9,7 @@ type FetchPreconnectOptions = {
 
 type FetchWithPreconnect = {
   preconnect: (url: string | URL, options?: FetchPreconnectOptions) => void;
-  __oAcceptsDispatcher: true;
+  __aurotroneAcceptsDispatcher: true;
 };
 
 export function withFetchPreconnect<T extends typeof fetch>(fn: T): T & FetchWithPreconnect;
@@ -19,6 +19,6 @@ export function withFetchPreconnect<T extends object>(
 export function withFetchPreconnect(fn: object) {
   return Object.assign(fn, {
     preconnect: (_url: string | URL, _options?: FetchPreconnectOptions) => {},
-    __oAcceptsDispatcher: true as const,
+    __aurotroneAcceptsDispatcher: true as const,
   });
 }

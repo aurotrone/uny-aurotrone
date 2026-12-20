@@ -94,15 +94,15 @@ async function writeUnsignedFixture(
 ) {
   const zip = new JSZip();
   const appFile = (name: string, body: string) =>
-    zip.file(`Payload/O.app/${name}`, body, { date: new Date(0) });
+    zip.file(`Payload/Aurotrone.app/${name}`, body, { date: new Date(0) });
   const healthUsage = "Aurotrone reads Health data for Health Summaries.";
   const infoBody = {
-    CFBundleIdentifier: "ai.ofoundation.app",
+    CFBundleIdentifier: "ai.aurotronefoundation.app",
     CFBundleDisplayName: options.displayName ?? "Aurotrone",
-    OGitCommit: options.buildCommit ?? BUILD_COMMIT,
-    OBuildTimestamp: BUILD_TIMESTAMP,
-    OPushMode: "appStore",
-    OPushRelayBaseURL: "",
+    AurotroneGitCommit: options.buildCommit ?? BUILD_COMMIT,
+    AurotroneBuildTimestamp: BUILD_TIMESTAMP,
+    AurotronePushMode: "appStore",
+    AurotronePushRelayBaseURL: "",
     NSHealthShareUsageDescription: healthUsage,
     ...(options.healthUpdateUsage === null
       ? {}
@@ -121,7 +121,7 @@ async function writeUnsignedFixture(
   );
   appFile("embedded.mobileprovision", "fixture profile");
 
-  const ipaPath = path.join(root, "O.ipa");
+  const ipaPath = path.join(root, "Aurotrone.ipa");
   writeFileSync(ipaPath, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
   return ipaPath;
 }
@@ -158,7 +158,7 @@ function runValidator(
   return { ok: result.status === 0, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
-const makeRoot = () => tempDirs.make("o-ios-ipa-");
+const makeRoot = () => tempDirs.make("aurotrone-ios-ipa-");
 
 async function expectRejected(
   options: Parameters<typeof writeUnsignedFixture>[1],
@@ -171,7 +171,7 @@ async function expectRejected(
 
 describe("scripts/ios-validate-app-store-ipa.sh", () => {
   beforeAll(() => {
-    toolsDir = toolDirs.make("o-ios-ipa-tools-");
+    toolsDir = toolDirs.make("aurotrone-ios-ipa-tools-");
     for (const [name, body] of Object.entries(fakeTools)) {
       writeExecutable(path.join(toolsDir, name), body);
     }

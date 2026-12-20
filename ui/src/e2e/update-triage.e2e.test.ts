@@ -52,12 +52,12 @@ async function recordUpdateTraffic(page: Page): Promise<MockGatewayRequest[]> {
   await page.addInitScript(() => {
     window.addEventListener("DOMContentLoaded", () => {
       const gatewayWindow = window as unknown as {
-        oControlUiE2eGateway: { requests: MockGatewayRequest[] };
+        aurotroneControlUiE2eGateway: { requests: MockGatewayRequest[] };
         recordUpdateTraffic: (request: MockGatewayRequest) => Promise<void>;
       };
-      const requests = gatewayWindow.oControlUiE2eGateway.requests;
+      const requests = gatewayWindow.aurotroneControlUiE2eGateway.requests;
       const record = (request: MockGatewayRequest) => {
-        if (request.method === "update.run" || request.method === "o.chat") {
+        if (request.method === "update.run" || request.method === "aurotrone.chat") {
           void gatewayWindow.recordUpdateTraffic(request);
         }
       };
@@ -103,7 +103,7 @@ suite.define(() => {
           const config = { update: { channel: "stable", auto: { enabled: true } } };
           const gateway = await installMockGateway(page, {
             deferredMethods: ["update.run"],
-            featureMethods: [...defaultControlUiFeatureMethods, "o.chat"],
+            featureMethods: [...defaultControlUiFeatureMethods, "aurotrone.chat"],
             updateAvailable: { channel: "stable", currentVersion: "1.0.0", latestVersion: "2.0.0" },
             methodResponses: {
               "config.get": {
@@ -115,7 +115,7 @@ suite.define(() => {
                 issues: [],
               },
               "update.status": { sentinel: null, schedule: SCHEDULE },
-              "o.chat": {
+              "aurotrone.chat": {
                 sequence: [
                   {
                     sessionId: "update-triage-session",
@@ -135,7 +135,7 @@ suite.define(() => {
           const questions = () =>
             traffic.filter(
               ({ method, params }) =>
-                method === "o.chat" &&
+                method === "aurotrone.chat" &&
                 params !== null &&
                 typeof params === "object" &&
                 "message" in params,
@@ -171,7 +171,7 @@ suite.define(() => {
               .getByRole("button", { name: "Update and restart", exact: true })
               .click();
             await page
-              .locator("o-modal-dialog")
+              .locator("aurotrone-modal-dialog")
               .getByRole("button", { name: "Update and restart", exact: true })
               .click();
             await gateway.waitForRequest("update.run");
@@ -196,7 +196,7 @@ suite.define(() => {
             });
           }
           if (source !== "automatic") {
-            const dialog = page.locator("o-modal-dialog");
+            const dialog = page.locator("aurotrone-modal-dialog");
             await dialog.getByRole("button", { name: "Retry update", exact: true }).waitFor();
             expect(
               await dialog.locator("summary").filter({ hasText: "Step details" }).count(),
@@ -209,7 +209,7 @@ suite.define(() => {
                 .evaluate((node) => node.hasAttribute("open")),
             ).toBe(false);
             await dialog
-              .locator("o-modal-actions")
+              .locator("aurotrone-modal-actions")
               .getByRole("button", { name: "Close", exact: true })
               .click();
           }
@@ -220,7 +220,7 @@ suite.define(() => {
           expect(await diagnose.isEnabled()).toBe(true);
           expect(await page.locator(".custodian__alert-card").count()).toBe(0);
           expect(questions()).toHaveLength(0);
-          expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+          expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
           if (artifactDir) {
             await page.screenshot({
               animations: "disabled",
@@ -242,7 +242,7 @@ suite.define(() => {
             expect(questions()).toHaveLength(0);
             expect(await page.locator(".custodian__alert-card").count()).toBe(0);
           } else {
-            const panel = page.locator("o-assistant-panel");
+            const panel = page.locator("aurotrone-assistant-panel");
             await panel
               .locator(".custodian__alert-card")
               .getByText("Diagnose failed update", { exact: true })
@@ -253,7 +253,7 @@ suite.define(() => {
             expect(question).toMatchObject({
               message: expect.stringContaining("Do not retry the update"),
             });
-            expect(await page.locator("o-modal-dialog").count()).toBe(0);
+            expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
             await panel.getByText(DIAGNOSTIC_REPLY, { exact: true }).waitFor();
             expect(await panel.getByText(DIAGNOSTIC_REPLY, { exact: true }).count()).toBe(1);
           }
@@ -275,10 +275,10 @@ suite.define(() => {
             expect(await status.locator("details pre").textContent()).toContain("ENOSPC");
             expect(await page.locator(".custodian__alert-card").count()).toBe(0);
             expect(
-              await page.locator("o-assistant-panel .assistant-panel").isVisible(),
+              await page.locator("aurotrone-assistant-panel .assistant-panel").isVisible(),
             ).toBe(false);
-            expect(await page.locator("o-assistant-panel-content").count()).toBe(0);
-            expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+            expect(await page.locator("aurotrone-assistant-panel-content").count()).toBe(0);
+            expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
             expect(questions()).toHaveLength(1);
             expect(updateRuns()).toHaveLength(source === "automatic" ? 0 : 1);
             if (artifactDir) {
@@ -336,10 +336,10 @@ suite.define(() => {
             }
           }, storageFailure);
           const gateway = await installMockGateway(page, {
-            featureMethods: [...defaultControlUiFeatureMethods, "o.chat"],
+            featureMethods: [...defaultControlUiFeatureMethods, "aurotrone.chat"],
             methodResponses: {
               "update.status": { sentinel: FAILURE, schedule: SCHEDULE },
-              "o.chat": {
+              "aurotrone.chat": {
                 sequence: [
                   {
                     sessionId: "storage-failure-session",
@@ -373,22 +373,22 @@ suite.define(() => {
               .getByRole("button", { name: "Ask Aurotrone", exact: true });
             await diagnose.waitFor();
             expect(await page.locator(".custodian__alert-card").count()).toBe(0);
-            expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+            expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
             expect(
               traffic.filter(
                 ({ method, params }) =>
-                  method === "o.chat" &&
+                  method === "aurotrone.chat" &&
                   params &&
                   typeof params === "object" &&
                   "message" in params,
               ),
             ).toHaveLength(load);
             await diagnose.click();
-            const panel = page.locator("o-assistant-panel");
+            const panel = page.locator("aurotrone-assistant-panel");
             await panel.getByText(DIAGNOSTIC_REPLY, { exact: true }).waitFor();
             const messages = traffic.filter(
               ({ method, params }) =>
-                method === "o.chat" &&
+                method === "aurotrone.chat" &&
                 params &&
                 typeof params === "object" &&
                 "message" in params,

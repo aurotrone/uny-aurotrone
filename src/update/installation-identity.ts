@@ -14,7 +14,7 @@ import { ignoreMissingPath } from "../infra/errno.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { readGatewayLockProcessCmdline } from "../infra/gateway-lock-process.js";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
-import { classifyOArgv } from "../infra/gateway-process-argv.js";
+import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
 import { servingGitReleaseSlot } from "../infra/git-release-paths.js";
 import { compareSemverStrings } from "../infra/npm-registry-spec.js";
 import { readPackageVersion } from "../infra/package-json.js";
@@ -97,7 +97,7 @@ export async function resolveUpdateInstallationIdentity(
   const release = path.relative(path.join(prefix, "releases"), canonicalRoot).split(path.sep);
   const managed =
     (release.length === 2 && release[0] !== ".." && release[1] === "aurotrone") ||
-    launcher === path.join(prefix, "o-launcher.mjs");
+    launcher === path.join(prefix, "aurotrone-launcher.mjs");
   return { packageRoot: managed ? path.join(prefix, "aurotrone") : canonicalRoot };
 }
 
@@ -112,8 +112,8 @@ export async function updateInstallationMismatch(
   }
   const releases = path.join(await realpathOrResolve(resolvePrefix(env)), "releases");
   const entry = installedRoot.startsWith(releases + path.sep)
-    ? path.join(resolvePrefix(env), "o-launcher.mjs")
-    : path.join(installedRoot, "o.mjs");
+    ? path.join(resolvePrefix(env), "aurotrone-launcher.mjs")
+    : path.join(installedRoot, "aurotrone.mjs");
   const command = [process.execPath, entry, "update"]
     .map((value) => value.replace(/[^\w@%+=:,./-]/gu, "\\$&"))
     .join(" ");
@@ -312,7 +312,7 @@ async function inspectInstallationOwner(root: string, env: NodeJS.ProcessEnv, fo
         owner.pid === process.pid
           ? process.argv
           : readGatewayLockProcessCmdline(owner.pid, process.platform, 10_000, undefined, env);
-      const entry = classifyOArgv(argv ?? [], {
+      const entry = classifyAurotroneArgv(argv ?? [], {
         requirePackageIdentity: true,
         pid: owner.pid,
       });
@@ -385,7 +385,7 @@ export async function resolveInstalledPackageFrontend(
     return undefined;
   }
   const manager = await detectGlobalInstallManagerForRoot(runCommandWithTimeout, root, 10_000);
-  const scoped = await usesProfileLauncher(path.join(prefix, "o-launcher.mjs"));
+  const scoped = await usesProfileLauncher(path.join(prefix, "aurotrone-launcher.mjs"));
   const followSelection =
     scoped &&
     (manager === "pnpm" || installed.birthtimeMs <= (await fs.lstat(active.slot)).ctimeMs);

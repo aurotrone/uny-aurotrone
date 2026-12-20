@@ -195,7 +195,7 @@ export function createVitestResolveConfig(repoRoot: string) {
         replacement: path.join(repoRoot, "packages", "ai", "src", "session-resources.ts"),
       },
       {
-        find: /^@o\/ai\/internal\/(.+)$/,
+        find: /^@aurotrone\/ai\/internal\/(.+)$/,
         replacement: path.join(repoRoot, "packages", "ai", "src", "internal", "$1.ts"),
       },
       {
@@ -219,7 +219,7 @@ export function createVitestResolveConfig(repoRoot: string) {
         replacement: path.join(repoRoot, "packages", "ai", "src", "validation.ts"),
       },
       {
-        find: /^@o\/ai\/(.+)$/,
+        find: /^@aurotrone\/ai\/(.+)$/,
         replacement: path.join(repoRoot, "packages", "ai", "src", "$1.ts"),
       },
       {
@@ -371,15 +371,15 @@ export function createVitestResolveConfig(repoRoot: string) {
       sourcePackageAlias("session-url-contract", "public-share"),
       sourcePackageAlias("session-url-contract"),
       sourcePackageAlias("workboard-contract"),
-      sourcePackageAlias("o-id-protocol", "testing"),
-      sourcePackageAlias("o-id-protocol"),
+      sourcePackageAlias("aurotrone-id-protocol", "testing"),
+      sourcePackageAlias("aurotrone-id-protocol"),
       ...sourcePackageAliasesFromExports("acp-core", acpCorePackageJson.exports),
       {
         find: "#test/session-transcript-lock-runtime",
         replacement: path.join(repoRoot, "src", "plugin-sdk", "session-transcript-lock-runtime.ts"),
       },
       ...sourcePluginSdkSubpaths.map((subpath) => ({
-        find: `o/plugin-sdk/${subpath}`,
+        find: `aurotrone/plugin-sdk/${subpath}`,
         replacement: path.join(repoRoot, "src", "plugin-sdk", `${subpath}.ts`),
       })),
       ...pluginSdkSubpaths.map((subpath) => ({

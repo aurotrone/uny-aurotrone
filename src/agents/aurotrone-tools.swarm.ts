@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   findSwarmCollectorSession,
   subagentRuns,
@@ -60,8 +60,8 @@ export function createSwarmCollectorWriteAuthority(params: {
   };
 }
 
-export function createOSwarmToolGroups(params: {
-  config?: OConfig;
+export function createAurotroneSwarmToolGroups(params: {
+  config?: AurotroneConfig;
   effectiveRequesterAgentId: string;
   agentSessionKey?: string;
   runSessionKey?: string;

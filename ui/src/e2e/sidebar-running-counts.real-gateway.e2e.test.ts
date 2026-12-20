@@ -11,7 +11,7 @@ import {
 } from "../../../src/infra/agent-run-registry.ts";
 import { setDisplayName } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -38,7 +38,7 @@ const suite = createControlUiE2eSuite({
 suite.define(() => {
   it("refreshes a person's running count for work outside the loaded agent and summary page", async () => {
     const port = await getFreePort();
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "sidebar-running-counts",
       layout: "home",
       env: {
@@ -124,7 +124,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
           await page.goto(url.href);
           await page
-            .locator("o-gateway-url-confirmation")
+            .locator("aurotrone-gateway-url-confirmation")
             .getByRole("button", { name: "Switch to " + gatewayUrl.host, exact: true })
             .click();
           await waitForControlUiGatewayReady(page);

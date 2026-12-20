@@ -137,7 +137,7 @@ it.each([
   if (mode.companion) {
     await fs.writeFile(path.join(baseDir, "run.sh"), "echo release\n");
   }
-  const source = "o-library";
+  const source = "aurotrone-library";
   const skill = {
     name: "release-guide",
     description: "Publish software releases",

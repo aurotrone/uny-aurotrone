@@ -1,2 +1,2 @@
 import "./worker-deploy-runtime.js";
-import "../state/o-state-read.worker.js";
+import "../state/aurotrone-state-read.worker.js";

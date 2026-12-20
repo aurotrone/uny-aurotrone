@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 struct TalkModeGatewayConfigState {
     let snapshot: TalkConfigSnapshot

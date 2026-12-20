@@ -80,7 +80,7 @@ export async function createNativePackageSwapFixture(base: string) {
   const native = await prepareNativePackageStage({
     installTarget,
     packageName: "aurotrone",
-    installSpec: "o@2.0.0",
+    installSpec: "aurotrone@2.0.0",
     globalBinDir: binDir,
     env: {},
   });

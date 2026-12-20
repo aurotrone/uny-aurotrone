@@ -1,5 +1,5 @@
-import type { PluginRuntime, RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import type {
   CoreConfig,
   MatrixConfig,

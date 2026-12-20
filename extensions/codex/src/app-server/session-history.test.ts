@@ -3,22 +3,22 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { embeddedAgentLog, type AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { readCodexSessionContext } from "o/plugin-sdk/codex-session-transcript-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { WorkerTaskPool } from "o/plugin-sdk/process-runtime";
+import { embeddedAgentLog, type AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { readCodexSessionContext } from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   appendSessionTranscriptMessagesByIdentity,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { runOAgentWriteAdmission } from "o/plugin-sdk/sqlite-runtime";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { runAurotroneAgentWriteAdmission } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeUserMessage } from "../../../test-support/message-fixtures.test-support.js";
 import { readCodexNativeHistory } from "./session-history-read.js";
@@ -284,7 +284,7 @@ describe("readCodexMirroredSessionHistoryMessages", () => {
             ),
           ).toBe(1);
         } else if (mutation === "foreign-rewrite") {
-          await runOAgentWriteAdmission(
+          await runAurotroneAgentWriteAdmission(
             { agentId: sessionTarget.agentId, path: sessionTarget.storePath },
             () => {
               const foreign = new DatabaseSync(sessionTarget.storePath);
@@ -363,7 +363,7 @@ describe("readCodexMirroredSessionHistoryMessages", () => {
       role: "user" as const,
       content: "native visible",
       timestamp: 3,
-      __o: {
+      __aurotrone: {
         upstreamUserText,
         mirrorIdentity: "synthetic-native-turn",
         mirrorOrigin: "codex",
@@ -385,7 +385,7 @@ describe("readCodexMirroredSessionHistoryMessages", () => {
     expect(model).toMatchObject({
       content: "native visible",
       timestamp: 3,
-      __o: { mirrorOrigin: "codex", turnTainted: true },
+      __aurotrone: { mirrorOrigin: "codex", turnTainted: true },
     });
     const after = readCodexSessionContext(sessionTarget, (messages) => Array.from(messages)).at(
       -1,
@@ -394,7 +394,7 @@ describe("readCodexMirroredSessionHistoryMessages", () => {
     expect(readMirrorIdentity(after)).toBe("synthetic-native-turn");
   });
   it("treats a missing mirrored session file as empty history", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-session-history-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-session-history-"));
     tempDirs.push(dir);
     const sessionFile = path.join(dir, "session.jsonl");
 
@@ -436,10 +436,10 @@ describe("readCodexMirroredSessionHistoryMessages", () => {
   });
 
   it("does not create a database for a missing explicit SQLite session key", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-session-history-missing-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-session-history-missing-"));
     tempDirs.push(dir);
     const sessionId = "missing-codex-session";
-    const storePath = path.join(dir, "o-agent.sqlite");
+    const storePath = path.join(dir, "aurotrone-agent.sqlite");
 
     await expect(
       readCodexMirroredSessionHistoryMessages({
@@ -453,7 +453,7 @@ describe("readCodexMirroredSessionHistoryMessages", () => {
   });
 
   it("returns [] for transcripts that do not open with a Codex session marker", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-session-history-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-session-history-"));
     tempDirs.push(dir);
     const sessionFile = path.join(dir, "session.jsonl");
     await fs.writeFile(sessionFile, JSON.stringify({ type: "message", id: "orphan" }) + "\n");
@@ -464,7 +464,7 @@ describe("readCodexMirroredSessionHistoryMessages", () => {
   });
 
   it("returns undefined for a session header without a string id", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-session-history-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-session-history-"));
     tempDirs.push(dir);
     const sessionFile = path.join(dir, "session.jsonl");
     await fs.writeFile(sessionFile, JSON.stringify({ type: "session", id: 42 }) + "\n");

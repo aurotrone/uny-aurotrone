@@ -1,13 +1,13 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   capturePluginRegistration,
   createTestWizardPrompter,
   requireRegisteredProvider,
   type WizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "o/plugin-sdk/provider-auth";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-onboard";
-import { WizardCancelledError } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
 import { Agent, EnvHttpProxyAgent, ProxyAgent } from "undici";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { createNoBrowserAuth } from "../test-support/no-browser-auth.test-support.js";
@@ -62,7 +62,7 @@ function createPrompter(params: { baseUrl?: string; manualModel?: string } = {})
 
 async function configure(
   params: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     prompter?: WizardPrompter;
     ref?: boolean;
     credentialOnly?: boolean;

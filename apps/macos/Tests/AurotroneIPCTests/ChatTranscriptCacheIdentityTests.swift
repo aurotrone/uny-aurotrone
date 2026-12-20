@@ -18,7 +18,7 @@ struct ChatTranscriptCacheIdentityTests {
 
     @Test @MainActor func `windows share one outbox owner per gateway`() {
         let databaseDirectoryURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-cache-owner-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-cache-owner-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: databaseDirectoryURL) }
         let gatewayID = "gw-shared-\(UUID().uuidString)"
         let first = MacChatTranscriptCache.store(
@@ -55,7 +55,7 @@ struct ChatTranscriptCacheIdentityTests {
         // macOS tmp lives behind a /var -> /private/var symlink; both spellings
         // of the same state dir must map to a single cache scope.
         let canonical = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-cache-identity-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-cache-identity-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: canonical, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: canonical) }
         let resolved = canonical.resolvingSymlinksInPath()

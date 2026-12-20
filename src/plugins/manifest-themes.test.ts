@@ -34,7 +34,7 @@ const declaration: PluginManifestTheme = {
 };
 
 function fixture(theme = declaration, palette = definition) {
-  const rootDir = tempDirs.make("o-theme-artwork-");
+  const rootDir = tempDirs.make("aurotrone-theme-artwork-");
   fs.writeFileSync(path.join(rootDir, "theme.json"), JSON.stringify(palette));
   for (const name of ["rocket", "beret", "ferris"]) {
     fs.writeFileSync(path.join(rootDir, `${name}.svg`), SVG);
@@ -93,8 +93,8 @@ describe("manifest theme metadata", () => {
     { themes: [null], ok: false, decodes: 1 },
     { themes: [declaration], ok: true, decodes: 2 },
   ])("decodes manifest text $decodes time(s) for themes $themes", ({ themes, ok, decodes }) => {
-    const rootDir = tempDirs.make("o-theme-manifest-");
-    const relativePath = "o.plugin.json";
+    const rootDir = tempDirs.make("aurotrone-theme-manifest-");
+    const relativePath = "aurotrone.plugin.json";
     fs.writeFileSync(
       path.join(rootDir, relativePath),
       JSON.stringify({ id: "theme-pack", configSchema: {}, themes }),
@@ -206,7 +206,7 @@ describe("manifest theme artwork", () => {
     "hats: {beret: 'beret.svg', beret: 'other.svg'}",
     '"backgrounds":{"dark":"night.webp","dark":"other.webp"}',
   ])("rejects duplicate artwork keys before JSON parsing can hide them: %s", (artwork) => {
-    const rootDir = tempDirs.make("o-theme-duplicate-");
+    const rootDir = tempDirs.make("aurotrone-theme-duplicate-");
     const base = JSON.stringify({
       ...declaration,
       icons: undefined,
@@ -214,7 +214,7 @@ describe("manifest theme artwork", () => {
       critters: undefined,
     }).slice(0, -1);
     fs.writeFileSync(
-      path.join(rootDir, "o.plugin.json"),
+      path.join(rootDir, "aurotrone.plugin.json"),
       `{"id":"theme-pack","configSchema":{},"themes":[${base},${artwork}}]}`,
     );
     expect(withPluginCache(createPluginCache(), () => loadPluginManifest(rootDir))).toMatchObject({
@@ -259,7 +259,7 @@ describe("manifest theme artwork", () => {
     "applies source-file symlink and hardlink policy to artwork",
     () => {
       const plugin = fixture();
-      const outside = tempDirs.make("o-theme-artwork-outside-");
+      const outside = tempDirs.make("aurotrone-theme-artwork-outside-");
       const target = path.join(outside, "art.svg");
       const artwork = path.join(plugin.rootDir, "rocket.svg");
       fs.writeFileSync(target, SVG);

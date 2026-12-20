@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { loadPluginManifest } from "./manifest.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "o-manifest-categories");
+const makePluginDir = usePluginTempDir(afterEach, "aurotrone-manifest-categories");
 
 function loadWithCategories(categories?: unknown) {
   const rootDir = makePluginDir();
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "catalog-test",
       ...(categories === undefined ? {} : { categories }),

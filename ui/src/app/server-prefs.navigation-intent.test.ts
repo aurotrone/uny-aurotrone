@@ -19,7 +19,7 @@ const usage = "route:usage",
   plugins = "route:plugins",
   systems = "route:systems";
 const pair = [usage, cron];
-const pendingKey = "o.control.serverPrefs.pending.v1:" + scope;
+const pendingKey = "aurotrone.control.serverPrefs.pending.v1:" + scope;
 const hooks = { profileId: "a", canWrite: true };
 const anonymous = { profile: { selfUser: null, hello: null } };
 const pending = () => localStorage.getItem(pendingKey + ":profile:a");
@@ -161,7 +161,7 @@ it.each([false, true])("never borrows an offline gateway identity (other=%s)", a
   pushServerUiPrefs(offline.writer, { sidebarEntries: [], sidebarEntriesBase: [] }, anonymous);
   await vi.dynamicImportSettled();
   expect(
-    localStorage.getItem("o.control.serverPrefs.pending.v1:" + destination + ":profile:a"),
+    localStorage.getItem("aurotrone.control.serverPrefs.pending.v1:" + destination + ":profile:a"),
   ).toBeNull();
   Object.assign(offline.writer.state, { connected: true });
   flushServerUiPrefs(offline.writer, { profileId: "b", canWrite: true });

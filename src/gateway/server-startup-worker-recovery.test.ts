@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { gatewayKernelLogs } from "./server-kernel.js";
 import type { GatewayServer } from "./server-public.js";
@@ -71,7 +71,7 @@ it.for(["release", "exhaust", "fatal"] as const)(
               throw failure;
             }
             if (recovery.attempts === 1) {
-              recovery.blocker = new DatabaseSync(resolveOStateSqlitePath(state.env));
+              recovery.blocker = new DatabaseSync(resolveAurotroneStateSqlitePath(state.env));
               recovery.blocker.exec("BEGIN IMMEDIATE");
             }
             try {

@@ -3,7 +3,7 @@ import type { ChannelApprovalKind } from "../../infra/approval-types.js";
 import type { ExecApprovalRequest } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequest } from "../../infra/plugin-approvals.js";
 import type { ChannelApprovalCapability, ChannelOutboundPayloadHint } from "../channel-contract.js";
-import type { OConfig } from "../config-contracts.js";
+import type { AurotroneConfig } from "../config-contracts.js";
 import type { ReplyPayload } from "../reply-runtime.js";
 
 type ApprovalTestConfig = {
@@ -13,9 +13,9 @@ type ApprovalTestConfig = {
     defaultAccount?: string;
     accounts?: Record<string, { enabled?: boolean }>;
   };
-  approvals?: OConfig["approvals"];
+  approvals?: AurotroneConfig["approvals"];
 };
-type ApprovalConfigBuilder = (params?: ApprovalTestConfig) => OConfig;
+type ApprovalConfigBuilder = (params?: ApprovalTestConfig) => AurotroneConfig;
 type ApprovalRequest = ExecApprovalRequest | PluginApprovalRequest;
 type ForwardingParams = Parameters<
   NonNullable<
@@ -82,7 +82,7 @@ export function createNativeApprovalTestFixture(params: {
     });
   }
   function getAvailability(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     accountId = "default",
     approvalKind: ChannelApprovalKind = "exec",
   ) {
@@ -94,7 +94,7 @@ export function createNativeApprovalTestFixture(params: {
     });
   }
   async function describeDelivery(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     request: ApprovalRequest,
     approvalKind: ChannelApprovalKind = "exec",
   ) {
@@ -106,7 +106,7 @@ export function createNativeApprovalTestFixture(params: {
     });
   }
   async function nativeShouldHandle(input: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     approvalKind: ChannelApprovalKind;
     request: ApprovalRequest;
     accountId?: string | null;
@@ -117,7 +117,7 @@ export function createNativeApprovalTestFixture(params: {
       context: {},
     });
   }
-  async function resolveExecOrigin(cfg: OConfig, request: ExecApprovalRequest) {
+  async function resolveExecOrigin(cfg: AurotroneConfig, request: ExecApprovalRequest) {
     return native?.resolveOriginTarget?.({
       cfg,
       accountId: "default",
@@ -131,7 +131,7 @@ export function createNativeApprovalTestFixture(params: {
       capability.delivery?.shouldSuppressForwardingFallback;
     return suppress?.(input);
   }
-  function suppressTargetForwarding(cfg: OConfig, to: string, request = buildExecRequest()) {
+  function suppressTargetForwarding(cfg: AurotroneConfig, to: string, request = buildExecRequest()) {
     return suppressForwardingFallback({
       cfg,
       approvalKind: "exec",
@@ -304,7 +304,7 @@ export function createNativeApprovalTestFixture(params: {
 }
 
 type LocalSuppressionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   payload: ReplyPayload;
   hint?: ChannelOutboundPayloadHint;
@@ -345,7 +345,7 @@ export function createLocalApprovalPromptTestFixture(params: {
     return params.suppress({ ...input, hint: input.hint ?? activeExecHint });
   }
   function suppressLocalSessionPrompt(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     sessionKey: string,
     input: { accountId?: string; agentId?: string | null } = {},
   ) {

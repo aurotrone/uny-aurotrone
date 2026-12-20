@@ -22,7 +22,7 @@ import {
   extractFirstTextBlock,
   isSilentAssistantTranscriptMessage,
 } from "../../shared/chat-message-content.js";
-import { isTranscriptOnlyOAssistantMessage } from "../../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { setReplyPayloadMetadata } from "../reply-payload.js";
 import { commandReply, defineAuthorizedTextCommand, matchCommandPrefix } from "./command-gates.js";
 import { resolveCommandSourceSessionKey } from "./command-source-session-key.js";
@@ -43,7 +43,7 @@ function forkPreview(messages: unknown[]): string {
     if (
       message.role === "assistant" &&
       (isSilentAssistantTranscriptMessage(message) ||
-        isTranscriptOnlyOAssistantMessage(message))
+        isTranscriptOnlyAurotroneAssistantMessage(message))
     ) {
       return [];
     }

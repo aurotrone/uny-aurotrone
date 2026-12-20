@@ -1,7 +1,7 @@
 import BackgroundTasks
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import os
 import SwiftUI
 import TipKit
@@ -16,7 +16,7 @@ private struct PrimaryInkMenuStyle: MenuStyle {
 }
 
 enum WatchPromptAction: Sendable {
-    case delivery(OWatchChatDeliveryCommand)
+    case delivery(AurotroneWatchChatDeliveryCommand)
     case upgradeRequired
 }
 
@@ -55,7 +55,7 @@ final class BackgroundWakeRefreshAttempt: @unchecked Sendable {
 }
 
 @MainActor
-enum OAppModelRegistry {
+enum AurotroneAppModelRegistry {
     static var appModel: NodeAppModel? {
         didSet {
             guard let appModel, self.pendingLiveVoiceStart else { return }
@@ -77,9 +77,9 @@ enum OAppModelRegistry {
 }
 
 @MainActor
-final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotificationCenterDelegate {
-    private let logger = Logger(subsystem: "ai.ofoundation.app", category: "Push")
-    private let backgroundWakeLogger = Logger(subsystem: "ai.ofoundation.app", category: "BackgroundWake")
+final class AurotroneAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUserNotificationCenterDelegate {
+    private let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "Push")
+    private let backgroundWakeLogger = Logger(subsystem: "ai.aurotronefoundation.app", category: "BackgroundWake")
     private static var wakeRefreshTaskIdentifier: String {
         "\(appBundleIdentifier).bgrefresh"
     }
@@ -88,7 +88,7 @@ final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUse
         guard let bundleId = Bundle.main.bundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines),
               !bundleId.isEmpty
         else {
-            return "ai.ofoundation.app"
+            return "ai.aurotronefoundation.app"
         }
 
         return bundleId
@@ -144,7 +144,7 @@ final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUse
     }
 
     private func resolvedAppModel() -> NodeAppModel? {
-        self.appModel ?? OAppModelRegistry.appModel
+        self.appModel ?? AurotroneAppModelRegistry.appModel
     }
 
     #if DEBUG
@@ -159,7 +159,7 @@ final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUse
     {
         GatewayDiagnostics.log("app delegate: didFinishLaunching")
         if self.appModel == nil {
-            self.appModel = OAppModelRegistry.appModel
+            self.appModel = AurotroneAppModelRegistry.appModel
         }
         self.registerBackgroundWakeRefreshTask()
         let notificationCenter = UNUserNotificationCenter.current()
@@ -179,7 +179,7 @@ final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUse
 
     private func registerForRemoteNotificationsIfEnrollmentReady(_ application: UIApplication) async {
         guard NotificationServingPreference.isEnabled() else { return }
-        guard !PushBuildConfig.current.usesOHostedRelay
+        guard !PushBuildConfig.current.usesAurotroneHostedRelay
             || PushEnrollmentConsent.disclosureAccepted
         else { return }
         guard await Self.isNotificationAuthorizationAllowed() else { return }
@@ -361,7 +361,7 @@ final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUse
         }
         guard let actionID = (userInfo[actionIDKey] as? String)?.trimmedNonEmpty else { return nil }
         guard let payload = userInfo[WatchPromptNotificationBridge.chatDeliveryContextKey] as? [String: Any],
-              let context = try? OWatchChatDeliveryCodec.decodeContext(payload),
+              let context = try? AurotroneWatchChatDeliveryCodec.decodeContext(payload),
               let promptID = userInfo[WatchPromptNotificationBridge.promptIDKey] as? String,
               !promptID.isEmpty,
               let gatewayID = userInfo[WatchPromptNotificationBridge.gatewayStableIDKey] as? String,
@@ -369,7 +369,7 @@ final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUse
               let sessionKey = userInfo[WatchPromptNotificationBridge.sessionKeyKey] as? String,
               sessionKey.utf8.elementsEqual(context.sessionKey.utf8)
         else { return .upgradeRequired }
-        return .delivery(OWatchChatDeliveryCommand(
+        return .delivery(AurotroneWatchChatDeliveryCommand(
             context: context,
             commandId: UUID().uuidString,
             submittedAtMs: WatchMessagingPayloadCodec.nowMs(),
@@ -485,29 +485,29 @@ final class OAppDelegate: NSObject, UIApplicationDelegate, @preconcurrency UNUse
 }
 
 enum WatchPromptNotificationBridge {
-    static let typeKey = "o.type"
+    static let typeKey = "aurotrone.type"
     static let typeValue = "watch.prompt"
-    static let promptIDKey = "o.watch.promptId"
-    static let sessionKeyKey = "o.watch.sessionKey"
-    static let gatewayStableIDKey = "o.watch.gatewayStableID"
-    static let chatDeliveryContextKey = "o.watch.chatDeliveryContext"
-    static let actionPrimaryIDKey = "o.watch.action.primary.id"
-    static let actionPrimaryLabelKey = "o.watch.action.primary.label"
-    static let actionSecondaryIDKey = "o.watch.action.secondary.id"
-    static let actionSecondaryLabelKey = "o.watch.action.secondary.label"
-    static let actionPrimaryIdentifier = "o.watch.action.primary"
-    static let actionSecondaryIdentifier = "o.watch.action.secondary"
-    static let actionIdentifierPrefix = "o.watch.action."
-    static let actionIDKeyPrefix = "o.watch.action.id."
-    static let actionLabelKeyPrefix = "o.watch.action.label."
-    static let categoryPrefix = "o.watch.prompt.category."
+    static let promptIDKey = "aurotrone.watch.promptId"
+    static let sessionKeyKey = "aurotrone.watch.sessionKey"
+    static let gatewayStableIDKey = "aurotrone.watch.gatewayStableID"
+    static let chatDeliveryContextKey = "aurotrone.watch.chatDeliveryContext"
+    static let actionPrimaryIDKey = "aurotrone.watch.action.primary.id"
+    static let actionPrimaryLabelKey = "aurotrone.watch.action.primary.label"
+    static let actionSecondaryIDKey = "aurotrone.watch.action.secondary.id"
+    static let actionSecondaryLabelKey = "aurotrone.watch.action.secondary.label"
+    static let actionPrimaryIdentifier = "aurotrone.watch.action.primary"
+    static let actionSecondaryIdentifier = "aurotrone.watch.action.secondary"
+    static let actionIdentifierPrefix = "aurotrone.watch.action."
+    static let actionIDKeyPrefix = "aurotrone.watch.action.id."
+    static let actionLabelKeyPrefix = "aurotrone.watch.action.label."
+    static let categoryPrefix = "aurotrone.watch.prompt.category."
 
     @MainActor
     static func scheduleMirroredWatchPromptNotificationIfNeeded(
         invokeID: String,
-        params: OWatchNotifyParams,
+        params: AurotroneWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: OWatchChatDeliveryContext? = nil,
+        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil,
         sendResult: WatchNotificationSendResult,
         notificationCenter: NotificationCentering) async
     {
@@ -539,7 +539,7 @@ enum WatchPromptNotificationBridge {
         userInfo[self.sessionKeyKey] = params.sessionKey?.trimmedNonEmpty
         userInfo[self.gatewayStableIDKey] = gatewayStableID?.trimmedNonEmpty
         if let context = chatDeliveryContext,
-           let encoded = try? OWatchChatDeliveryCodec.encode(context)
+           let encoded = try? AurotroneWatchChatDeliveryCodec.encode(context)
         {
             userInfo[self.chatDeliveryContextKey] = encoded
             userInfo[self.gatewayStableIDKey] = context.gatewayStableID
@@ -606,7 +606,7 @@ enum WatchPromptNotificationBridge {
         "\(self.actionLabelKeyPrefix)\(index)"
     }
 
-    private static func categoryActions(_ actions: [OWatchAction]) -> [UNNotificationAction] {
+    private static func categoryActions(_ actions: [AurotroneWatchAction]) -> [UNNotificationAction] {
         actions.enumerated().map { index, action in
             let identifier: String = switch index {
             case 0:
@@ -652,25 +652,25 @@ enum WatchPromptNotificationBridge {
 }
 
 @main
-struct OApp: App {
+struct AurotroneApp: App {
     @State private var appearanceModel: AppAppearanceModel
     @State private var appModel: NodeAppModel
     @State private var gatewayController: GatewayConnectionController
     @State private var liveActivityCoordinator: LiveActivityCoordinator
-    @UIApplicationDelegateAdaptor(OAppDelegate.self) private var appDelegate
+    @UIApplicationDelegateAdaptor(AurotroneAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         Self.installUncaughtExceptionLogger()
         GatewaySettingsStore.bootstrapPersistence()
-        (UserDefaults(suiteName: OAppGroup.identifier) ?? .standard)
+        (UserDefaults(suiteName: AurotroneAppGroup.identifier) ?? .standard)
             .removeObject(forKey: "share.defaultInstruction")
         // Settings used to persist pasted setup codes (which carry Gateway credentials) here.
         UserDefaults.standard.removeObject(forKey: "gateway.setupCode")
         // Retired unattended deep-link key; no build reads it.
         UserDefaults.standard.removeObject(forKey: "deeplink.agent.key")
-        OPullRequestPillFilter.migrateLegacySwitch()
-        OType.installUIKitAppearance()
+        AurotronePullRequestPillFilter.migrateLegacySwitch()
+        AurotroneType.installUIKitAppearance()
         // Tips stay hidden until the store is configured; closing one is remembered across launches.
         try? Tips.configure()
         let appModel = NodeAppModel(
@@ -678,7 +678,7 @@ struct OApp: App {
             audioAdmissionInitiallyAllowed: false,
             restoringSavedGatewayRoute: true)
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--o-reset-onboarding") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-reset-onboarding") {
             // Reruns must exercise onboarding instead of saved pairing state.
             GatewayOnboardingReset.resetBeforeStartup(
                 appModel: appModel,
@@ -690,14 +690,14 @@ struct OApp: App {
             UserDefaults.standard.set(true, forKey: "gateway.hasConnectedOnce")
             UserDefaults.standard.set(true, forKey: "onboarding.quickSetupDismissed")
             // A run that turned task progress off must not hide it from the next fixture.
-            UserDefaults.standard.removeObject(forKey: OChatTaskProgress.showKey)
-            UserDefaults.standard.removeObject(forKey: OPullRequestOpenTarget.defaultsKey)
-            UserDefaults.standard.removeObject(forKey: OPullRequestPillFilter.defaultsKey)
-            UserDefaults.standard.removeObject(forKey: OPullRequestPillFilter.legacySwitchKey)
+            UserDefaults.standard.removeObject(forKey: AurotroneChatTaskProgress.showKey)
+            UserDefaults.standard.removeObject(forKey: AurotronePullRequestOpenTarget.defaultsKey)
+            UserDefaults.standard.removeObject(forKey: AurotronePullRequestPillFilter.defaultsKey)
+            UserDefaults.standard.removeObject(forKey: AurotronePullRequestPillFilter.legacySwitchKey)
             appModel.enterScreenshotFixtureMode()
             if let state = Self.talkFixtureState {
                 appModel.talkMode.enterChatFixture(state)
-                if ProcessInfo.processInfo.arguments.contains("--o-talk-fixture-live") {
+                if ProcessInfo.processInfo.arguments.contains("--aurotrone-talk-fixture-live") {
                     appModel.setTalkEnabled(true)
                 } else if let seconds = Self.talkFixtureStartDelay {
                     // Talk turned on from outside the composer (Shortcuts, another client) over a draft.
@@ -712,7 +712,7 @@ struct OApp: App {
             }
         }
         #endif
-        OAppModelRegistry.appModel = appModel
+        AurotroneAppModelRegistry.appModel = appModel
         _appearanceModel = State(initialValue: AppAppearanceModel())
         _appModel = State(initialValue: appModel)
         _liveActivityCoordinator = State(initialValue: LiveActivityCoordinator())
@@ -726,7 +726,7 @@ struct OApp: App {
     var body: some Scene {
         WindowGroup {
             RootTabs()
-                .AurotroneToasts(self.appModel.toasts)
+                .openAuroToasts(self.appModel.toasts)
                 #if DEBUG
                 .task { await Self.sendDebugSpokenTurnIfRequested(self.appModel) }
                 #endif
@@ -734,8 +734,8 @@ struct OApp: App {
                 .overlay { SimulatorCapabilityProbeView() }
                 #endif
                 .menuStyle(PrimaryInkMenuStyle())
-                .tint(OBrand.defaultTint)
-                .font(OType.body)
+                .tint(AurotroneBrand.defaultTint)
+                .font(AurotroneType.body)
                 .environment(self.appearanceModel)
                 .preferredColorScheme(self.appearanceModel.preference.colorScheme)
                 .environment(self.appModel)
@@ -769,11 +769,11 @@ struct OApp: App {
                 .onReceive(
                     NotificationCenter.default.publisher(for: UIContentSizeCategory.didChangeNotification),
                     perform: { _ in
-                        OType.refreshUIKitAppearance(in: Self.connectedWindows())
+                        AurotroneType.refreshUIKitAppearance(in: Self.connectedWindows())
                     })
                 .onOpenURL { url in
                     // A tap on the Live Activity opens the session it shows.
-                    if let sessionKey = OActivityLink.sessionKey(from: url) {
+                    if let sessionKey = AurotroneActivityLink.sessionKey(from: url) {
                         self.appModel.openChat(sessionKey: sessionKey)
                         return
                     }
@@ -790,32 +790,32 @@ struct OApp: App {
 
     private static var screenshotModeEnabled: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("--o-screenshot-mode")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-mode")
         #else
         false
         #endif
     }
 
-    private static var voiceNoteRecorder: OVoiceNoteRecorder {
+    private static var voiceNoteRecorder: AurotroneVoiceNoteRecorder {
         #if DEBUG
-        if self.screenshotModeEnabled, ProcessInfo.processInfo.arguments.contains("--o-voice-note-fixture") {
-            return OVoiceNoteRecorder(capture: VoiceNoteFixtureCapture())
+        if self.screenshotModeEnabled, ProcessInfo.processInfo.arguments.contains("--aurotrone-voice-note-fixture") {
+            return AurotroneVoiceNoteRecorder(capture: VoiceNoteFixtureCapture())
         }
         #endif
-        return OVoiceNoteRecorder()
+        return AurotroneVoiceNoteRecorder()
     }
 
     #if DEBUG
     private static var talkFixtureState: TalkModeManager.ChatFixtureState? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--o-talk-fixture"), index + 1 < arguments.count
+        guard let index = arguments.firstIndex(of: "--aurotrone-talk-fixture"), index + 1 < arguments.count
         else { return nil }
         return TalkModeManager.ChatFixtureState(rawValue: arguments[index + 1])
     }
 
     private static var talkFixtureStartDelay: Double? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--o-talk-fixture-start-after"), index + 1 < arguments.count
+        guard let index = arguments.firstIndex(of: "--aurotrone-talk-fixture-start-after"), index + 1 < arguments.count
         else { return nil }
         return Double(arguments[index + 1])
     }
@@ -825,7 +825,7 @@ struct OApp: App {
     @MainActor
     private static func sendDebugSpokenTurnIfRequested(_ appModel: NodeAppModel) async {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--o-talk-say"), index + 1 < arguments.count else { return }
+        guard let index = arguments.firstIndex(of: "--aurotrone-talk-say"), index + 1 < arguments.count else { return }
         for _ in 0..<60 where !appModel.talkMode.isGatewayConnected {
             try? await Task.sleep(for: .milliseconds(500))
         }
@@ -835,7 +835,7 @@ struct OApp: App {
 
     private static var screenshotNotificationGuidanceEnabled: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("--o-screenshot-notification-guidance")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-screenshot-notification-guidance")
         #else
         false
         #endif
@@ -844,7 +844,7 @@ struct OApp: App {
     private static var voiceWakeFixtureCommand: String? {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--o-voice-wake-fixture"),
+        guard let index = arguments.firstIndex(of: "--aurotrone-voice-wake-fixture"),
               arguments.indices.contains(index + 1)
         else { return nil }
         return arguments[index + 1]
@@ -862,11 +862,11 @@ struct OApp: App {
     }
 
     #if DEBUG
-    /// Simulator proof: `--o-live-activity-fixture <tour|state>` drives the real activity
+    /// Simulator proof: `--aurotrone-live-activity-fixture <tour|state>` drives the real activity
     /// through its states with recorded inputs, without a Gateway.
     private static var liveActivityFixture: String? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "--o-live-activity-fixture"), index + 1 < arguments.count
+        guard let index = arguments.firstIndex(of: "--aurotrone-live-activity-fixture"), index + 1 < arguments.count
         else { return nil }
         return arguments[index + 1]
     }
@@ -875,7 +875,7 @@ struct OApp: App {
     @MainActor
     private func applyWindowTint() {
         for window in Self.connectedWindows() {
-            window.tintColor = OBrand.uiDefaultTint
+            window.tintColor = AurotroneBrand.uiDefaultTint
         }
     }
 
@@ -887,7 +887,7 @@ struct OApp: App {
     }
 }
 
-extension OApp {
+extension AurotroneApp {
     private static func installUncaughtExceptionLogger() {
         NSLog("Aurotrone: installing uncaught exception handler")
         NSSetUncaughtExceptionHandler { exception in

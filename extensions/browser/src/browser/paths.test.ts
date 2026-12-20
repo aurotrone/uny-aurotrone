@@ -1,23 +1,23 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resolveExistingPathsWithinRoot } from "o/plugin-sdk/security-runtime";
+import { resolveExistingPathsWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const pathFixture = vi.hoisted(() => ({ root: "" }));
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/temp-path")>()),
-  resolvePreferredOTmpDir: () => pathFixture.root,
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
+  resolvePreferredAurotroneTmpDir: () => pathFixture.root,
 }));
-vi.mock("o/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/text-utility-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/text-utility-runtime")>()),
   get CONFIG_DIR() {
     return pathFixture.root;
   },
 }));
 
 async function createFixtureRoot() {
-  const baseDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-browser-paths-"));
+  const baseDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-browser-paths-"));
   const uploadsDir = path.join(baseDir, "uploads");
   const inboundMediaDir = path.join(baseDir, "media", "inbound");
   await fs.mkdir(uploadsDir, { recursive: true });

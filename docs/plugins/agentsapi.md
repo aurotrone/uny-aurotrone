@@ -64,7 +64,7 @@ runtime uses the official `https://api.openai.com/v1` endpoint with the
 `openai-responses` adapter. See
 [OpenAI setup](/providers/openai/setup#getting-started) for authentication help.
 
-Requests identify Aurotrone with `User-Agent: o/<version>`,
+Requests identify Aurotrone with `User-Agent: aurotrone/<version>`,
 `originator: aurotrone`, and `version: <version>`, using the same attribution
 headers as other native OpenAI requests.
 

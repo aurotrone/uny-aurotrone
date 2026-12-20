@@ -12,31 +12,31 @@ import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-databa
 import { reconstructAgentDeletionJournal } from "../../state/agent-deletion-journal-recovery.js";
 import { publishAgentDeletionJournalStatus } from "../../state/agent-deletion-journal-status.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
-import { assertNoOAgentDatabaseLeasesReadOnly } from "../../state/o-agent-db-lease-inspection.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../../state/o-agent-db-registry-listing.js";
-import { unregisterOAgentDatabase } from "../../state/o-agent-db-registry.js";
+import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "../../state/aurotrone-agent-db-lease-inspection.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../../state/aurotrone-agent-db-registry-listing.js";
+import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabasesAsync,
-  getOAgentDatabaseIfOpen,
-  isOAgentDatabaseOpen,
-  listORegisteredAgentDatabases,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
-import { assertODatabasesReady } from "../../state/o-database-preflight.js";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  getAurotroneAgentDatabaseIfOpen,
+  isAurotroneAgentDatabaseOpen,
+  listAurotroneRegisteredAgentDatabases,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../../state/aurotrone-database-preflight.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  prepareOStateDatabaseSchema,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  prepareAurotroneStateDatabaseSchema,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { loadCombinedSessionStoreForGatewayCore } from "./combined-store-gateway.native.js";
 import * as legacyMainMigration from "./legacy-main-session-migration.js";
 import { replaceSessionEntry } from "./session-accessor.js";
@@ -55,13 +55,13 @@ import { pruneRegisteredAgentToolUsage } from "./tool-usage.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const logger = () => ({ info: vi.fn(), warn: vi.fn() });
-const mainConfig = (): OConfig => ({ agents: { entries: { main: {} } } });
+const mainConfig = (): AurotroneConfig => ({ agents: { entries: { main: {} } } });
 
 it("starts with a retained schema-41 agent without touching its database", async () => {
-  const { stateDir, env, options } = fixture("o-held-old-startup-");
+  const { stateDir, env, options } = fixture("aurotrone-held-old-startup-");
   const cfg = mainConfig();
-  openOAgentDatabase(options);
-  const retained = openOAgentDatabase({ agentId: "retired", env });
+  openAurotroneAgentDatabase(options);
+  const retained = openAurotroneAgentDatabase({ agentId: "retired", env });
   const { writeAcpSessionMetaForMigration } = await import("../../acp/runtime/session-meta.js");
   writeAcpSessionMetaForMigration({
     env,
@@ -89,7 +89,7 @@ it("starts with a retained schema-41 agent without touching its database", async
     },
     { env },
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       completeAgentDeletionJournalInDatabase(database, "retired", deletion.operationId);
     },
@@ -106,8 +106,8 @@ it("starts with a retained schema-41 agent without touching its database", async
   }
   const bytes = fs.readFileSync(retained.path);
   const modified = fs.statSync(retained.path).mtimeMs;
-  const handoffDatabase = vi.fn(async (_options: OAgentDatabaseOptions) => {});
-  await assertODatabasesReady({ env, operation: "gateway-startup", config: cfg });
+  const handoffDatabase = vi.fn(async (_options: AurotroneAgentDatabaseOptions) => {});
+  await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
   await runSessionStartupMigration({ cfg, env, log: logger(), handoffDatabase });
   expect(handoffDatabase.mock.calls.map(([database]) => database.agentId)).toEqual(["main"]);
   expect(readSessionGroupMembership(cfg, env).stores.map(({ agentId }) => agentId)).toEqual([
@@ -131,12 +131,12 @@ function fixture(prefix: string) {
 }
 
 async function closeAgents(stateDir: string) {
-  await closeOAgentDatabasesAsync(stateDir);
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync(stateDir);
+  closeAurotroneAgentDatabasesForTest();
 }
 
-function expectMainKey(options: OAgentDatabaseOptions, value = "main") {
-  expect(withOAgentDatabaseReadOnly(readCanonicalSessionMainKey, options)).toEqual({
+function expectMainKey(options: AurotroneAgentDatabaseOptions, value = "main") {
+  expect(withAurotroneAgentDatabaseReadOnly(readCanonicalSessionMainKey, options)).toEqual({
     found: true,
     value,
   });
@@ -157,20 +157,20 @@ function disableLegacyMigration() {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
 });
 
 it.each(["cold", "preexisting"] as const)(
   "preserves the %s database lifetime for maintenance without a runtime handoff",
   async (lifetime) => {
-    const { stateDir, env, options } = fixture("o-startup-handle-lifetime-");
+    const { stateDir, env, options } = fixture("aurotrone-startup-handle-lifetime-");
     const cfg = mainConfig();
     setRuntimeConfigSnapshot(cfg);
-    const initial = openOAgentDatabase(options);
+    const initial = openAurotroneAgentDatabase(options);
     await replaceSessionEntry(
       { ...options, sessionKey: "agent:main:retained" },
       { sessionId: "retained-session", updatedAt: 1 },
@@ -195,17 +195,17 @@ it.each(["cold", "preexisting"] as const)(
     }
 
     expectMainKey(options);
-    expect(isOAgentDatabaseOpen(initial.path)).toBe(lifetime === "preexisting");
+    expect(isAurotroneAgentDatabaseOpen(initial.path)).toBe(lifetime === "preexisting");
     if (lifetime === "preexisting") {
-      expect(getOAgentDatabaseIfOpen(options)).toBe(initial);
+      expect(getAurotroneAgentDatabaseIfOpen(options)).toBe(initial);
     } else {
-      await expect(assertNoOAgentDatabaseLeasesReadOnly({ env })).resolves.toBeUndefined();
+      await expect(assertNoAurotroneAgentDatabaseLeasesReadOnly({ env })).resolves.toBeUndefined();
     }
   },
 );
 
 it("reads the cold certified startup contract without scanning session entries on the Gateway thread", async () => {
-  const { stateDir, env, options } = fixture("o-startup-certified-counts-");
+  const { stateDir, env, options } = fixture("aurotrone-startup-certified-counts-");
   const cfg = mainConfig();
   setRuntimeConfigSnapshot(cfg);
   await replaceSessionEntry(
@@ -232,15 +232,15 @@ it("reads the cold certified startup contract without scanning session entries o
     statements.restore();
   }
   expectMainKey(options);
-  await expect(assertNoOAgentDatabaseLeasesReadOnly({ env })).resolves.toBeUndefined();
+  await expect(assertNoAurotroneAgentDatabaseLeasesReadOnly({ env })).resolves.toBeUndefined();
 });
 
 it("does not create a missing configured agent database during startup maintenance", async () => {
-  const root = fs.realpathSync.native(tempDirs.make("o-startup-missing-agent-db-"));
+  const root = fs.realpathSync.native(tempDirs.make("aurotrone-startup-missing-agent-db-"));
   const stateDir = path.join(root, "state");
   const storePath = path.join(stateDir, "agents", "idle", "sessions", "sessions.json");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { idle: {} } },
     session: { store: path.join(stateDir, "agents", "{agentId}", "sessions", "sessions.json") },
   };
@@ -261,16 +261,16 @@ it("does not create a missing configured agent database during startup maintenan
 it.each([false, true])(
   "observes in-process deletion on the next startup and preserves surviving stores (cleanup completed: %s)",
   async (cleanupCompleted) => {
-    const { stateDir, env } = fixture("o-startup-deleted-agent-");
+    const { stateDir, env } = fixture("aurotrone-startup-deleted-agent-");
     const sharedPath = path.join(stateDir, "shared.sqlite");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { alpha: {} } },
       session: { store: sharedPath },
     };
     const survivorOptions = { agentId: "alpha", env, path: sharedPath };
-    openOAgentDatabase(survivorOptions);
+    openAurotroneAgentDatabase(survivorOptions);
     const deletedOptions = { agentId: "ops", env };
-    const deleted = openOAgentDatabase(deletedOptions);
+    const deleted = openAurotroneAgentDatabase(deletedOptions);
     for (const agentId of ["alpha", "ops"]) {
       await replaceSessionEntry(
         { agentId, env, storePath: sharedPath, sessionKey: `agent:${agentId}:shared` },
@@ -278,11 +278,11 @@ it.each([false, true])(
       );
     }
     await runSessionStartupMigration({ cfg, env, log: logger() });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => setCanonicalSqliteSessionMainKey(database, "previous"),
       survivorOptions,
     );
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => setCanonicalSqliteSessionMainKey(database, "previous"),
       deletedOptions,
     );
@@ -299,7 +299,7 @@ it.each([false, true])(
       { env },
     );
     if (cleanupCompleted) {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (database) => completeAgentDeletionJournalInDatabase(database, "ops", deletion.operationId),
         { env },
       );
@@ -308,7 +308,7 @@ it.each([false, true])(
       expect.objectContaining({ agentId: "ops" }),
     );
     const log = logger();
-    const handoffDatabase = vi.fn(async (options: OAgentDatabaseOptions) => {
+    const handoffDatabase = vi.fn(async (options: AurotroneAgentDatabaseOptions) => {
       await reconcileSessionTranscriptIndexes(options);
     });
     const retainedBytes = fs.readFileSync(deleted.path);
@@ -319,8 +319,8 @@ it.each([false, true])(
     expect(handoffDatabase).toHaveBeenCalledExactlyOnceWith(survivorOptions);
     expectMainKey(survivorOptions);
     expectMainKey(deletedOptions, "previous");
-    expect(isOAgentDatabaseOpen(deleted.path)).toBe(false);
-    expect(() => openOAgentDatabase(deletedOptions)).toThrow("agent ops is deleted");
+    expect(isAurotroneAgentDatabaseOpen(deleted.path)).toBe(false);
+    expect(() => openAurotroneAgentDatabase(deletedOptions)).toThrow("agent ops is deleted");
     expect(log.warn).not.toHaveBeenCalled();
     expect(log.info).toHaveBeenCalledWith(expect.stringContaining("skipping held agent database"));
   },
@@ -329,11 +329,11 @@ it.each([false, true])(
 it.each(["missing", "receipt-held", "malformed-receipt", "malformed-journal"])(
   "prepares and projects ordinary stores with %s deletion history",
   async (history) => {
-    const stateDir = fs.realpathSync.native(tempDirs.make("o-startup-recovery-hold-"));
+    const stateDir = fs.realpathSync.native(tempDirs.make("aurotrone-startup-recovery-hold-"));
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       const env = { ...process.env };
       const options = ["main", "active"].map((agentId) => {
-        const database = openOAgentDatabase({ agentId, env });
+        const database = openAurotroneAgentDatabase({ agentId, env });
         setCanonicalSqliteSessionMainKey(database, "previous");
         return { agentId, env, path: database.path };
       });
@@ -347,7 +347,7 @@ it.each(["missing", "receipt-held", "malformed-receipt", "malformed-journal"])(
       for (const { path: pathname } of options) {
         revokeSqliteDatabaseAdmissionsForPath(pathname);
       }
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (database) => {
           database.db.exec("DROP TABLE agent_deletion_journal");
           if (history !== "missing") {
@@ -372,11 +372,11 @@ it.each(["missing", "receipt-held", "malformed-receipt", "malformed-journal"])(
         },
         { env },
       );
-      const cfg: OConfig = { agents: { entries: { main: {}, active: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: {}, active: {} } } };
       const mainHeld = history === "receipt-held" || history === "malformed-journal";
       const activeOptions = options.filter(({ agentId }) => !mainHeld || agentId !== "main");
       const log = logger();
-      const handoffDatabase = vi.fn(async (_options: OAgentDatabaseOptions) => {});
+      const handoffDatabase = vi.fn(async (_options: AurotroneAgentDatabaseOptions) => {});
       const maintenance = vi.spyOn(
         await import("./session-canonical-key.js"),
         "setCanonicalSqliteSessionMainKey",
@@ -388,7 +388,7 @@ it.each(["missing", "receipt-held", "malformed-receipt", "malformed-journal"])(
       try {
         for (const operation of ["gateway-startup", "gateway-restart"] as const) {
           const onAgentInspection = vi.fn();
-          await assertODatabasesReady({ env, operation, config: cfg, onAgentInspection });
+          await assertAurotroneDatabasesReady({ env, operation, config: cfg, onAgentInspection });
           expect(onAgentInspection).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ schemaInspectionCount: activeOptions.length }),
           );
@@ -405,7 +405,7 @@ it.each(["missing", "receipt-held", "malformed-receipt", "malformed-journal"])(
         expect(handoffDatabase).toHaveBeenCalledTimes(activeOptions.length);
         for (const scope of activeOptions) {
           expectMainKey(scope);
-          expect(isOAgentDatabaseOpen(scope.path)).toBe(true);
+          expect(isAurotroneAgentDatabaseOpen(scope.path)).toBe(true);
         }
         const { store } = loadCombinedSessionStoreForGatewayCore(cfg, {
           configuredAgentsOnly: true,
@@ -430,12 +430,12 @@ it.each(["missing", "receipt-held", "malformed-receipt", "malformed-journal"])(
 );
 
 it("re-registers durable lineage children before configured-only runtime reads", async () => {
-  const root = fs.realpathSync.native(tempDirs.make("o-startup-registry-recovery-"));
+  const root = fs.realpathSync.native(tempDirs.make("aurotrone-startup-registry-recovery-"));
   const stateDir = path.join(root, "state");
   await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
     const env = { ...process.env };
     const storeTemplate = path.join(stateDir, "agents", "{agentId}", "sessions", "sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { ops: {} } },
       session: { store: storeTemplate },
     };
@@ -466,12 +466,12 @@ it("re-registers durable lineage children before configured-only runtime reads",
       env,
     }).path;
     await closeAgents(stateDir);
-    await closeOStateDatabaseAsync();
-    unregisterOAgentDatabase({ agentId: "codex", env, path: childDatabasePath });
+    await closeAurotroneStateDatabaseAsync();
+    unregisterAurotroneAgentDatabase({ agentId: "codex", env, path: childDatabasePath });
 
     expect(fs.existsSync(childDatabasePath)).toBe(true);
     expect(
-      listORegisteredAgentDatabases({ env }).some(
+      listAurotroneRegisteredAgentDatabases({ env }).some(
         (entry) => entry.agentId === "codex" && entry.path === childDatabasePath,
       ),
     ).toBe(false);
@@ -479,7 +479,7 @@ it("re-registers durable lineage children before configured-only runtime reads",
     disableLegacyMigration();
     await runSessionStartupMigration({ cfg, env, log: logger() });
 
-    expect(listORegisteredAgentDatabases({ env })).toContainEqual(
+    expect(listAurotroneRegisteredAgentDatabases({ env })).toContainEqual(
       expect.objectContaining({ agentId: "codex", path: childDatabasePath }),
     );
 
@@ -499,7 +499,7 @@ it("re-registers durable lineage children before configured-only runtime reads",
 });
 
 it("keeps copied state directories self-contained for combined gateway reads", async () => {
-  const root = fs.realpathSync.native(tempDirs.make("o-copied-state-registry-"));
+  const root = fs.realpathSync.native(tempDirs.make("aurotrone-copied-state-registry-"));
   const sourceStateDir = path.join(root, "source");
   fs.mkdirSync(sourceStateDir);
   const canonicalSourceStateDir = fs.realpathSync.native(sourceStateDir);
@@ -515,7 +515,7 @@ it("keeps copied state directories self-contained for combined gateway reads", a
       { sessionId: "copied-session", updatedAt: 1 },
     );
     await closeAgents(canonicalSourceStateDir);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     invalidateRegisteredAgentDatabasesMemo({ env });
   });
 
@@ -523,28 +523,28 @@ it("keeps copied state directories self-contained for combined gateway reads", a
   const canonicalCopiedStateDir = fs.realpathSync.native(copiedStateDir);
   await withEnvAsync({ AUROTRONE_STATE_DIR: canonicalCopiedStateDir }, async () => {
     const env = { ...process.env };
-    expect((await prepareOStateDatabaseSchema({ env })).warnings).toEqual([]);
+    expect((await prepareAurotroneStateDatabaseSchema({ env })).warnings).toEqual([]);
     const combined = loadCombinedSessionStoreForGatewayCore(cfg, {
       configuredAgentsOnly: true,
     });
 
     expect(combined.store[sessionKey]?.sessionId).toBe("copied-session");
     expect(Object.keys(combined.store).filter((key) => key === sessionKey)).toHaveLength(1);
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     invalidateRegisteredAgentDatabasesMemo({ env });
   });
 });
 
 it("keeps the event loop responsive while repairing a cold main-key startup contract", async () => {
-  const { env, options } = fixture("o-startup-admission-");
-  const cfg: OConfig = {
+  const { env, options } = fixture("aurotrone-startup-admission-");
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {} } },
     session: {},
   };
-  const initial = openOAgentDatabase(options);
+  const initial = openAurotroneAgentDatabase(options);
   setCanonicalSqliteSessionMainKey(initial, "previous");
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   revokeSqliteDatabaseAdmissionsForPath(initial.path);
   const originalOpen = nodeSqlite.openNodeSqliteDatabase;
   let yielded = false;
@@ -567,10 +567,10 @@ it("keeps the event loop responsive while repairing a cold main-key startup cont
     expect(log.warn).not.toHaveBeenCalled();
     expect(yielded).toBe(true);
     expectMainKey(options);
-    expect(listORegisteredAgentDatabases({ env })).toContainEqual(
+    expect(listAurotroneRegisteredAgentDatabases({ env })).toContainEqual(
       expect.objectContaining({ agentId: "main", path: initial.path }),
     );
-    expect(isOAgentDatabaseOpen(initial.path)).toBe(false);
+    expect(isAurotroneAgentDatabaseOpen(initial.path)).toBe(false);
   } finally {
     if (tick) {
       clearImmediate(tick);

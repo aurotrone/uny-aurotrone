@@ -1,7 +1,7 @@
 {
   "histograms": [
     {
-      "name": "o_chat_send_phase_seconds",
+      "name": "aurotrone_chat_send_phase_seconds",
       "labelSets": 23,
       "finiteBuckets": [
         0.005,
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "name": "o_control_ui_document_duration_seconds",
+      "name": "aurotrone_control_ui_document_duration_seconds",
       "labelSets": 7,
       "finiteBuckets": [
         0.005,
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "name": "o_diff_stage_seconds",
+      "name": "aurotrone_diff_stage_seconds",
       "labelSets": 18,
       "finiteBuckets": [
         0.005,
@@ -92,7 +92,7 @@
       ]
     },
     {
-      "name": "o_gateway_event_loop_delay_max_seconds",
+      "name": "aurotrone_gateway_event_loop_delay_max_seconds",
       "labelSets": 1,
       "finiteBuckets": [
         0.005,
@@ -114,7 +114,7 @@
       ]
     },
     {
-      "name": "o_gateway_main_thread_stall_seconds",
+      "name": "aurotrone_gateway_main_thread_stall_seconds",
       "labelSets": 14,
       "finiteBuckets": [
         0.25,
@@ -126,7 +126,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_admission_seconds",
+      "name": "aurotrone_gateway_rpc_admission_seconds",
       "labelSets": 129,
       "finiteBuckets": [
         0.005,
@@ -173,7 +173,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_first_response_seconds",
+      "name": "aurotrone_gateway_rpc_first_response_seconds",
       "labelSets": 130,
       "finiteBuckets": [
         0.005,
@@ -220,7 +220,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_handler_heap_delta_bytes",
+      "name": "aurotrone_gateway_rpc_handler_heap_delta_bytes",
       "labelSets": 98,
       "finiteBuckets": [
         -67108864.0,
@@ -261,7 +261,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_handler_seconds",
+      "name": "aurotrone_gateway_rpc_handler_seconds",
       "labelSets": 129,
       "finiteBuckets": [
         0.005,
@@ -308,7 +308,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_queue_wait_seconds",
+      "name": "aurotrone_gateway_rpc_queue_wait_seconds",
       "labelSets": 124,
       "finiteBuckets": [
         0.005,
@@ -355,7 +355,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_response_bytes",
+      "name": "aurotrone_gateway_rpc_response_bytes",
       "labelSets": 130,
       "finiteBuckets": [
         1024.0,
@@ -378,7 +378,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_stage_seconds",
+      "name": "aurotrone_gateway_rpc_stage_seconds",
       "labelSets": 3,
       "finiteBuckets": [
         0.005,
@@ -400,7 +400,7 @@
       ]
     },
     {
-      "name": "o_gateway_rpc_stage_thread_cpu_seconds",
+      "name": "aurotrone_gateway_rpc_stage_thread_cpu_seconds",
       "labelSets": 2,
       "finiteBuckets": [
         0.005,
@@ -422,7 +422,7 @@
       ]
     },
     {
-      "name": "o_gc_duration_seconds",
+      "name": "aurotrone_gc_duration_seconds",
       "labelSets": 127,
       "finiteBuckets": [
         0.005,
@@ -444,7 +444,7 @@
       ]
     },
     {
-      "name": "o_gen_ai_client_token_usage",
+      "name": "aurotrone_gen_ai_client_token_usage",
       "labelSets": 10,
       "finiteBuckets": [
         1.0,
@@ -461,7 +461,7 @@
       ]
     },
     {
-      "name": "o_harness_run_duration_seconds",
+      "name": "aurotrone_harness_run_duration_seconds",
       "labelSets": 12,
       "finiteBuckets": [
         0.005,
@@ -486,7 +486,7 @@
       ]
     },
     {
-      "name": "o_liveness_cpu_core_ratio",
+      "name": "aurotrone_liveness_cpu_core_ratio",
       "labelSets": 2,
       "finiteBuckets": [
         0.01,
@@ -503,7 +503,7 @@
       ]
     },
     {
-      "name": "o_liveness_event_loop_delay_max_seconds",
+      "name": "aurotrone_liveness_event_loop_delay_max_seconds",
       "labelSets": 2,
       "finiteBuckets": [
         0.005,
@@ -525,7 +525,7 @@
       ]
     },
     {
-      "name": "o_liveness_event_loop_delay_p99_seconds",
+      "name": "aurotrone_liveness_event_loop_delay_p99_seconds",
       "labelSets": 2,
       "finiteBuckets": [
         0.005,
@@ -547,7 +547,7 @@
       ]
     },
     {
-      "name": "o_liveness_event_loop_utilization_ratio",
+      "name": "aurotrone_liveness_event_loop_utilization_ratio",
       "labelSets": 2,
       "finiteBuckets": [
         0.01,
@@ -564,7 +564,7 @@
       ]
     },
     {
-      "name": "o_memory_rss_bytes",
+      "name": "aurotrone_memory_rss_bytes",
       "labelSets": 1,
       "finiteBuckets": [
         1024.0,
@@ -583,7 +583,7 @@
       ]
     },
     {
-      "name": "o_message_delivery_duration_seconds",
+      "name": "aurotrone_message_delivery_duration_seconds",
       "labelSets": 1,
       "finiteBuckets": [
         0.005,
@@ -605,7 +605,7 @@
       ]
     },
     {
-      "name": "o_message_dispatch_duration_seconds",
+      "name": "aurotrone_message_dispatch_duration_seconds",
       "labelSets": 4,
       "finiteBuckets": [
         0.005,
@@ -630,7 +630,7 @@
       ]
     },
     {
-      "name": "o_message_processed_duration_seconds",
+      "name": "aurotrone_message_processed_duration_seconds",
       "labelSets": 7,
       "finiteBuckets": [
         0.005,
@@ -652,7 +652,7 @@
       ]
     },
     {
-      "name": "o_model_call_duration_seconds",
+      "name": "aurotrone_model_call_duration_seconds",
       "labelSets": 9,
       "finiteBuckets": [
         0.005,
@@ -677,7 +677,7 @@
       ]
     },
     {
-      "name": "o_model_usage_duration_seconds",
+      "name": "aurotrone_model_usage_duration_seconds",
       "labelSets": 8,
       "finiteBuckets": [
         0.005,
@@ -699,7 +699,7 @@
       ]
     },
     {
-      "name": "o_payload_large_bytes",
+      "name": "aurotrone_payload_large_bytes",
       "labelSets": 1,
       "finiteBuckets": [
         1024.0,
@@ -718,7 +718,7 @@
       ]
     },
     {
-      "name": "o_queue_lane_wait_seconds",
+      "name": "aurotrone_queue_lane_wait_seconds",
       "labelSets": 8,
       "finiteBuckets": [
         0.005,
@@ -740,7 +740,7 @@
       ]
     },
     {
-      "name": "o_run_duration_seconds",
+      "name": "aurotrone_run_duration_seconds",
       "labelSets": 17,
       "finiteBuckets": [
         0.005,
@@ -765,7 +765,7 @@
       ]
     },
     {
-      "name": "o_session_stuck_age_seconds",
+      "name": "aurotrone_session_stuck_age_seconds",
       "labelSets": 2,
       "finiteBuckets": [
         0.005,
@@ -787,7 +787,7 @@
       ]
     },
     {
-      "name": "o_tool_execution_duration_seconds",
+      "name": "aurotrone_tool_execution_duration_seconds",
       "labelSets": 121,
       "finiteBuckets": [
         0.005,
@@ -809,7 +809,7 @@
       ]
     },
     {
-      "name": "o_worker_queue_wait_seconds",
+      "name": "aurotrone_worker_queue_wait_seconds",
       "labelSets": 178,
       "finiteBuckets": [
         0.005,
@@ -831,7 +831,7 @@
       ]
     },
     {
-      "name": "o_worker_request_phase_seconds",
+      "name": "aurotrone_worker_request_phase_seconds",
       "labelSets": 706,
       "finiteBuckets": [
         0.005,
@@ -853,7 +853,7 @@
       ]
     },
     {
-      "name": "o_worker_request_seconds",
+      "name": "aurotrone_worker_request_seconds",
       "labelSets": 178,
       "finiteBuckets": [
         0.005,
@@ -875,7 +875,7 @@
       ]
     },
     {
-      "name": "o_worktree_preparation_seconds",
+      "name": "aurotrone_worktree_preparation_seconds",
       "labelSets": 37,
       "finiteBuckets": [
         0.005,
@@ -899,437 +899,437 @@
   ],
   "scalars": [
     {
-      "name": "o_chat_history_requests_total",
+      "name": "aurotrone_chat_history_requests_total",
       "type": "counter",
       "labelSets": 15
     },
     {
-      "name": "o_chat_history_response_bytes_total",
+      "name": "aurotrone_chat_history_response_bytes_total",
       "type": "counter",
       "labelSets": 15
     },
     {
-      "name": "o_child_process_spawn_total",
+      "name": "aurotrone_child_process_spawn_total",
       "type": "counter",
       "labelSets": 70
     },
     {
-      "name": "o_code_mode_worker_heap_bytes",
+      "name": "aurotrone_code_mode_worker_heap_bytes",
       "type": "gauge",
       "labelSets": 32
     },
     {
-      "name": "o_code_mode_worker_memory_bytes",
+      "name": "aurotrone_code_mode_worker_memory_bytes",
       "type": "gauge",
       "labelSets": 32
     },
     {
-      "name": "o_cron_list_requests_total",
+      "name": "aurotrone_cron_list_requests_total",
       "type": "counter",
       "labelSets": 4
     },
     {
-      "name": "o_diff_cache_misses_total",
+      "name": "aurotrone_diff_cache_misses_total",
       "type": "counter",
       "labelSets": 19
     },
     {
-      "name": "o_gateway_active_work",
+      "name": "aurotrone_gateway_active_work",
       "type": "gauge",
       "labelSets": 3
     },
     {
-      "name": "o_gateway_build_info",
+      "name": "aurotrone_gateway_build_info",
       "type": "gauge",
       "labelSets": 1
     },
     {
-      "name": "o_gateway_event_loop_observed_seconds_total",
+      "name": "aurotrone_gateway_event_loop_observed_seconds_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_gateway_http_cancelled_total",
+      "name": "aurotrone_gateway_http_cancelled_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_gateway_rpc_client_requests_total",
+      "name": "aurotrone_gateway_rpc_client_requests_total",
       "type": "counter",
       "labelSets": 140
     },
     {
-      "name": "o_gateway_rpc_handler_heap_delta_exclusive_total",
+      "name": "aurotrone_gateway_rpc_handler_heap_delta_exclusive_total",
       "type": "counter",
       "labelSets": 98
     },
     {
-      "name": "o_gateway_rpc_outcomes_total",
+      "name": "aurotrone_gateway_rpc_outcomes_total",
       "type": "counter",
       "labelSets": 7
     },
     {
-      "name": "o_gateway_rpc_requests_total",
+      "name": "aurotrone_gateway_rpc_requests_total",
       "type": "counter",
       "labelSets": 130
     },
     {
-      "name": "o_gateway_ws_event_bytes_total",
+      "name": "aurotrone_gateway_ws_event_bytes_total",
       "type": "counter",
       "labelSets": 36
     },
     {
-      "name": "o_gateway_ws_event_frame_bytes",
+      "name": "aurotrone_gateway_ws_event_frame_bytes",
       "type": "counter",
       "labelSets": 324
     },
     {
-      "name": "o_gateway_ws_event_wire_bytes_total",
+      "name": "aurotrone_gateway_ws_event_wire_bytes_total",
       "type": "counter",
       "labelSets": 36
     },
     {
-      "name": "o_gateway_ws_events_total",
+      "name": "aurotrone_gateway_ws_events_total",
       "type": "counter",
       "labelSets": 36
     },
     {
-      "name": "o_gateway_ws_operator_connections",
+      "name": "aurotrone_gateway_ws_operator_connections",
       "type": "gauge",
       "labelSets": 1
     },
     {
-      "name": "o_gateway_ws_presence_bytes_total",
+      "name": "aurotrone_gateway_ws_presence_bytes_total",
       "type": "counter",
       "labelSets": 3
     },
     {
-      "name": "o_gateway_ws_presence_frames_total",
+      "name": "aurotrone_gateway_ws_presence_frames_total",
       "type": "counter",
       "labelSets": 3
     },
     {
-      "name": "o_gateway_ws_session_event_bytes_total",
+      "name": "aurotrone_gateway_ws_session_event_bytes_total",
       "type": "counter",
       "labelSets": 53
     },
     {
-      "name": "o_gateway_ws_session_event_frames_total",
+      "name": "aurotrone_gateway_ws_session_event_frames_total",
       "type": "counter",
       "labelSets": 53
     },
     {
-      "name": "o_harness_run_total",
+      "name": "aurotrone_harness_run_total",
       "type": "counter",
       "labelSets": 12
     },
     {
-      "name": "o_heap_old_generation_after_gc_bytes",
+      "name": "aurotrone_heap_old_generation_after_gc_bytes",
       "type": "gauge",
       "labelSets": 15
     },
     {
-      "name": "o_heap_old_generation_after_gc_ratio",
+      "name": "aurotrone_heap_old_generation_after_gc_ratio",
       "type": "gauge",
       "labelSets": 15
     },
     {
-      "name": "o_heap_size_limit_bytes",
+      "name": "aurotrone_heap_size_limit_bytes",
       "type": "gauge",
       "labelSets": 23
     },
     {
-      "name": "o_heap_space_bytes",
+      "name": "aurotrone_heap_space_bytes",
       "type": "gauge",
       "labelSets": 52
     },
     {
-      "name": "o_heap_used_ratio",
+      "name": "aurotrone_heap_used_ratio",
       "type": "gauge",
       "labelSets": 23
     },
     {
-      "name": "o_liveness_sessions",
+      "name": "aurotrone_liveness_sessions",
       "type": "gauge",
       "labelSets": 3
     },
     {
-      "name": "o_liveness_warning_total",
+      "name": "aurotrone_liveness_warning_total",
       "type": "counter",
       "labelSets": 2
     },
     {
-      "name": "o_memory_bytes",
+      "name": "aurotrone_memory_bytes",
       "type": "gauge",
       "labelSets": 7
     },
     {
-      "name": "o_message_delivery_started_total",
+      "name": "aurotrone_message_delivery_started_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_message_delivery_total",
+      "name": "aurotrone_message_delivery_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_message_dispatch_completed_total",
+      "name": "aurotrone_message_dispatch_completed_total",
       "type": "counter",
       "labelSets": 4
     },
     {
-      "name": "o_message_dispatch_started_total",
+      "name": "aurotrone_message_dispatch_started_total",
       "type": "counter",
       "labelSets": 3
     },
     {
-      "name": "o_message_processed_total",
+      "name": "aurotrone_message_processed_total",
       "type": "counter",
       "labelSets": 7
     },
     {
-      "name": "o_message_received_total",
+      "name": "aurotrone_message_received_total",
       "type": "counter",
       "labelSets": 2
     },
     {
-      "name": "o_model_call_total",
+      "name": "aurotrone_model_call_total",
       "type": "counter",
       "labelSets": 9
     },
     {
-      "name": "o_model_cost_usd_total",
+      "name": "aurotrone_model_cost_usd_total",
       "type": "counter",
       "labelSets": 9
     },
     {
-      "name": "o_model_failover_total",
+      "name": "aurotrone_model_failover_total",
       "type": "counter",
       "labelSets": 2
     },
     {
-      "name": "o_model_tokens_total",
+      "name": "aurotrone_model_tokens_total",
       "type": "counter",
       "labelSets": 53
     },
     {
-      "name": "o_models_list_requests_total",
+      "name": "aurotrone_models_list_requests_total",
       "type": "counter",
       "labelSets": 5
     },
     {
-      "name": "o_payload_large_total",
+      "name": "aurotrone_payload_large_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_process_anonymous_memory_bytes",
+      "name": "aurotrone_process_anonymous_memory_bytes",
       "type": "gauge",
       "labelSets": 2
     },
     {
-      "name": "o_queue_lane_size",
+      "name": "aurotrone_queue_lane_size",
       "type": "gauge",
       "labelSets": 8
     },
     {
-      "name": "o_run_completed_total",
+      "name": "aurotrone_run_completed_total",
       "type": "counter",
       "labelSets": 17
     },
     {
-      "name": "o_secret_egress_requests_total",
+      "name": "aurotrone_secret_egress_requests_total",
       "type": "counter",
       "labelSets": 3
     },
     {
-      "name": "o_session_event_rows_reset_total",
+      "name": "aurotrone_session_event_rows_reset_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_session_event_rows_retained_bytes",
+      "name": "aurotrone_session_event_rows_retained_bytes",
       "type": "gauge",
       "labelSets": 1
     },
     {
-      "name": "o_session_event_rows_retained_entries",
+      "name": "aurotrone_session_event_rows_retained_entries",
       "type": "gauge",
       "labelSets": 1
     },
     {
-      "name": "o_session_queue_depth",
+      "name": "aurotrone_session_queue_depth",
       "type": "gauge",
       "labelSets": 2
     },
     {
-      "name": "o_session_state_total",
+      "name": "aurotrone_session_state_total",
       "type": "counter",
       "labelSets": 10
     },
     {
-      "name": "o_session_stuck_total",
+      "name": "aurotrone_session_stuck_total",
       "type": "counter",
       "labelSets": 2
     },
     {
-      "name": "o_session_turn_created_total",
+      "name": "aurotrone_session_turn_created_total",
       "type": "counter",
       "labelSets": 3
     },
     {
-      "name": "o_sessions_active",
+      "name": "aurotrone_sessions_active",
       "type": "gauge",
       "labelSets": 2
     },
     {
-      "name": "o_sessions_list_base_misses_total",
+      "name": "aurotrone_sessions_list_base_misses_total",
       "type": "counter",
       "labelSets": 2
     },
     {
-      "name": "o_sessions_list_baseline_retirements_total",
+      "name": "aurotrone_sessions_list_baseline_retirements_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_sessions_list_requests_total",
+      "name": "aurotrone_sessions_list_requests_total",
       "type": "counter",
       "labelSets": 12
     },
     {
-      "name": "o_sessions_list_response_bytes_total",
+      "name": "aurotrone_sessions_list_response_bytes_total",
       "type": "counter",
       "labelSets": 37
     },
     {
-      "name": "o_sessions_list_retained_bytes",
+      "name": "aurotrone_sessions_list_retained_bytes",
       "type": "gauge",
       "labelSets": 1
     },
     {
-      "name": "o_sessions_list_retained_refs",
+      "name": "aurotrone_sessions_list_retained_refs",
       "type": "gauge",
       "labelSets": 1
     },
     {
-      "name": "o_sessions_list_retained_views",
+      "name": "aurotrone_sessions_list_retained_views",
       "type": "gauge",
       "labelSets": 1
     },
     {
-      "name": "o_skill_used_total",
+      "name": "aurotrone_skill_used_total",
       "type": "counter",
       "labelSets": 53
     },
     {
-      "name": "o_telemetry_exporter_total",
+      "name": "aurotrone_telemetry_exporter_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_tool_catalog_tools_total",
+      "name": "aurotrone_tool_catalog_tools_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_tool_catalog_total",
+      "name": "aurotrone_tool_catalog_total",
       "type": "counter",
       "labelSets": 1
     },
     {
-      "name": "o_tool_execution_blocked_total",
+      "name": "aurotrone_tool_execution_blocked_total",
       "type": "counter",
       "labelSets": 4
     },
     {
-      "name": "o_tool_execution_total",
+      "name": "aurotrone_tool_execution_total",
       "type": "counter",
       "labelSets": 121
     },
     {
-      "name": "o_worker_array_buffers_bytes",
+      "name": "aurotrone_worker_array_buffers_bytes",
       "type": "gauge",
       "labelSets": 15
     },
     {
-      "name": "o_worker_count",
+      "name": "aurotrone_worker_count",
       "type": "gauge",
       "labelSets": 23
     },
     {
-      "name": "o_worker_external_bytes",
+      "name": "aurotrone_worker_external_bytes",
       "type": "gauge",
       "labelSets": 22
     },
     {
-      "name": "o_worker_gc_collections_total",
+      "name": "aurotrone_worker_gc_collections_total",
       "type": "counter",
       "labelSets": 77
     },
     {
-      "name": "o_worker_gc_duration_seconds_total",
+      "name": "aurotrone_worker_gc_duration_seconds_total",
       "type": "counter",
       "labelSets": 77
     },
     {
-      "name": "o_worker_gc_reclaimed_bytes_total",
+      "name": "aurotrone_worker_gc_reclaimed_bytes_total",
       "type": "counter",
       "labelSets": 77
     },
     {
-      "name": "o_worker_heap_sampled_count",
+      "name": "aurotrone_worker_heap_sampled_count",
       "type": "gauge",
       "labelSets": 23
     },
     {
-      "name": "o_worker_heap_space_used_bytes",
+      "name": "aurotrone_worker_heap_space_used_bytes",
       "type": "gauge",
       "labelSets": 195
     },
     {
-      "name": "o_worker_heap_used_bytes",
+      "name": "aurotrone_worker_heap_used_bytes",
       "type": "gauge",
       "labelSets": 22
     },
     {
-      "name": "o_worker_heap_used_high_water_bytes",
+      "name": "aurotrone_worker_heap_used_high_water_bytes",
       "type": "gauge",
       "labelSets": 31
     },
     {
-      "name": "o_worker_message_payload_bytes_total",
+      "name": "aurotrone_worker_message_payload_bytes_total",
       "type": "counter",
       "labelSets": 18
     },
     {
-      "name": "o_worker_message_unmeasured_total",
+      "name": "aurotrone_worker_message_unmeasured_total",
       "type": "counter",
       "labelSets": 18
     },
     {
-      "name": "o_worker_messages_total",
+      "name": "aurotrone_worker_messages_total",
       "type": "counter",
       "labelSets": 18
     },
     {
-      "name": "o_worker_queue_depth",
+      "name": "aurotrone_worker_queue_depth",
       "type": "gauge",
       "labelSets": 27
     },
     {
-      "name": "o_worker_retired_total",
+      "name": "aurotrone_worker_retired_total",
       "type": "counter",
       "labelSets": 27
     },
     {
-      "name": "o_worker_started_total",
+      "name": "aurotrone_worker_started_total",
       "type": "counter",
       "labelSets": 34
     },
     {
-      "name": "o_worker_tasks_completed_total",
+      "name": "aurotrone_worker_tasks_completed_total",
       "type": "counter",
       "labelSets": 31
     }

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 
-const probeHeader = "x-o-e2e-probe";
+const probeHeader = "x-aurotrone-e2e-probe";
 const isolationGuidance =
   "Use the documented secretless UI E2E launcher when the execution environment restricts loopback HTTP; do not disable its proxy policy.";
 

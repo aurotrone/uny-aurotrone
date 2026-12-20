@@ -4,7 +4,7 @@ export type ContextWindowCacheState = {
   contextWindowCache: Map<string, number>;
 };
 
-const CONTEXT_WINDOW_CACHE_STATE_KEY = Symbol.for("o.contextWindowCacheState");
+const CONTEXT_WINDOW_CACHE_STATE_KEY = Symbol.for("aurotrone.contextWindowCacheState");
 const contextWindowCacheGlobal = globalThis as typeof globalThis & {
   [CONTEXT_WINDOW_CACHE_STATE_KEY]?: ContextWindowCacheState;
 };

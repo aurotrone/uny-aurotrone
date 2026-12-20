@@ -28,20 +28,20 @@ afterEach(async () => {
 it("keeps modal code cold until requested and settles an abort before that code arrives", async () => {
   expect(view.started).not.toHaveBeenCalled();
   const abort = new AbortController();
-  const content = vi.fn(() => <o-modal-dialog label="Aborted modal" />);
+  const content = vi.fn(() => <aurotrone-modal-dialog label="Aborted modal" />);
   const cancelled = withPromiseModalHost({ signal: abort.signal, value: "aborted" }, (modal) => {
     modal.render(content);
   });
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   abort.abort();
   await expect(cancelled).resolves.toBe("aborted");
   expect(document.body.childElementCount).toBe(0);
 
   const finished = withPromiseModalHost<string>(undefined, ({ render, finish }) => {
     render(() => (
-      <o-modal-dialog label="Current modal">
+      <aurotrone-modal-dialog label="Current modal">
         <button onClick={() => finish("done")}>Finish</button>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     ));
   });
   const failed = vi.fn();
@@ -52,7 +52,7 @@ it("keeps modal code cold until requested and settles an abort before that code 
   expect(view.started).toHaveBeenCalledOnce();
   expect(dialog.getAttribute("aria-label")).toBe("Current modal");
   expect(content).not.toHaveBeenCalled();
-  expect(document.querySelectorAll("o-modal-dialog")).toHaveLength(1);
+  expect(document.querySelectorAll("aurotrone-modal-dialog")).toHaveLength(1);
   modal.querySelector("button")?.click();
   await expect(finished).resolves.toBe("done");
   expect(document.body.childElementCount).toBe(0);
@@ -69,7 +69,7 @@ it("rejects initialization failures and releases the empty host", async () => {
 it("retires an aborted preparation before its renderer arrives", async () => {
   const preparation = Promise.withResolvers<void>();
   const controller = new AbortController();
-  const content = vi.fn(() => <o-modal-dialog label="Retired preparation" />);
+  const content = vi.fn(() => <aurotrone-modal-dialog label="Retired preparation" />);
   const result = withPromiseModalHost(
     { signal: controller.signal, value: false },
     async (modal) => {

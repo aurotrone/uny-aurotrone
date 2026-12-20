@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as entrypoint from "../daemon/gateway-entrypoint.js";
-import * as packageRoot from "../infra/o-root.js";
+import * as packageRoot from "../infra/aurotrone-root.js";
 import * as snapshots from "../infra/update-candidate-rehearsal.js";
 import * as updateCheck from "../infra/update-check.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
@@ -12,13 +12,13 @@ import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger
 import type { PluginDoctorStateMigration } from "../plugins/doctor-contract-module.js";
 import * as commands from "../process/exec.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import * as databasePreflight from "./doctor-database-preflight.js";
 import {
   preflightUpdateDoctorCli,
@@ -52,18 +52,18 @@ function writePrivate(file: string, contents: string) {
   fs.writeFileSync(file, contents, { mode: 0o600 });
 }
 
-function prepareFixture(source: OTestState) {
+function prepareFixture(source: AurotroneTestState) {
   const driver = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } });
   recordUpdateRunStep(driver.runId, { step: "aurotrone doctor", status: "in_progress" });
-  closeOStateDatabaseForTest();
-  const root = fs.realpathSync(dirs.make("o-update-canary-"));
+  closeAurotroneStateDatabaseForTest();
+  const root = fs.realpathSync(dirs.make("aurotrone-update-canary-"));
   const external = fs.realpathSync(dirs.make("rehearsal-external-"));
   writePrivate(path.join(external, "retained.txt"), "external acknowledged data");
   for (const directory of ["state", "workspace"]) {
     fs.mkdirSync(path.join(root, directory), { mode: 0o700 });
   }
-  const statePath = path.join(root, "state", "o.sqlite");
-  fs.copyFileSync(resolveOStateSqlitePath(source.env), statePath);
+  const statePath = path.join(root, "state", "aurotrone.sqlite");
+  fs.copyFileSync(resolveAurotroneStateSqlitePath(source.env), statePath);
   fs.chmodSync(statePath, 0o600);
   const configPath = path.join(root, "aurotrone.json");
   const workspace = path.join(root, "workspace");
@@ -89,7 +89,7 @@ function prepareFixture(source: OTestState) {
     assertDirectoryCurrent?.(root);
     fs.rmSync(root, { recursive: true, force: true });
   });
-  vi.spyOn(packageRoot, "resolveOPackageRoot").mockResolvedValue(source.root);
+  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(source.root);
   vi.spyOn(updateCheck, "resolveUpdateInstallKind").mockResolvedValue("package");
   vi.spyOn(entrypoint, "resolveGatewayInstallEntrypoint").mockResolvedValue(
     path.join(source.root, "not-executed.js"),
@@ -137,7 +137,7 @@ function prepareFixture(source: OTestState) {
 }
 
 async function fixture(run: (f: ReturnType<typeof prepareFixture>) => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async (source) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (source) => {
     const f = prepareFixture(source);
     await run(f);
     for (const { migration: selected } of selection.entries) {
@@ -298,7 +298,7 @@ it.each([
     if (mode === "root-replaced") {
       expect(fs.readFileSync(retained, "utf8")).toBe("replacement must survive");
       expect(f.cleanup).not.toHaveBeenCalled();
-      expect(fs.existsSync(path.join(displaced, "state", "o.sqlite"))).toBe(true);
+      expect(fs.existsSync(path.join(displaced, "state", "aurotrone.sqlite"))).toBe(true);
     } else {
       expect(f.cleanup).toHaveBeenCalledOnce();
     }

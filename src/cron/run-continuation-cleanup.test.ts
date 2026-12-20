@@ -19,17 +19,17 @@ import { SessionDeliveryDeadLetteredError } from "../infra/session-delivery-queu
 import { enqueueUnclaimedSessionDeliveryFixture } from "../infra/session-delivery-queue.test-helpers.js";
 import * as lifecycle from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { setCanonicalUserPreferences } from "../state/user-preferences.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { removeCronRunContinuationSessionIfIdle as removeIdle } from "./run-continuation-cleanup.js";
 
 const base = { agentId: "main", sessionKey: "agent:main:cron:queue-race" };
 const exact = { ...base, sessionKey: `${base.sessionKey}:run:run-123` };
 const payload = { kind: "systemEvent" as const, sessionKey: exact.sessionKey, text: "resume" };
-type QueueContext = ReturnType<typeof captureOStateWorkerContext>;
+type QueueContext = ReturnType<typeof captureAurotroneStateWorkerContext>;
 const writers = ["ordinary", "claimed"] as const;
 const enqueue = async (context: QueueContext, writer: (typeof writers)[number]) =>
   writer === "ordinary"
@@ -43,11 +43,11 @@ async function seedContinuation() {
     ...loadSessionEntry(base)!,
     cronRunContinuation: { lifecycleRevision: "fixture", phase: "ready", basePersisted: true },
   });
-  return captureOStateWorkerContext();
+  return captureAurotroneStateWorkerContext();
 }
 
 const withContinuation = (run: (context: QueueContext) => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, async () => run(await seedContinuation()));
+  withAurotroneTestState({ scenario: "minimal" }, async () => run(await seedContinuation()));
 
 it("does not grant a private navigation reference authority over exact continuation cleanup", () =>
   withContinuation(async (context) => {
@@ -203,7 +203,7 @@ it.each(["live", "removed"] as const)(
             generation: 1,
           };
           expect(subagentRuns.get(run.runId)?.delivery).toMatchObject(delivery);
-          const database = openOStateDatabase({ path: context.admission.databasePath });
+          const database = openAurotroneStateDatabase({ path: context.admission.databasePath });
           expect(readSubagentRun(database, run.runId)?.delivery).toMatchObject(delivery);
           await removeIdle(exact.sessionKey, undefined, context);
           expect(loadSessionEntry(exact)?.sessionId).toBe("run-123");
@@ -221,7 +221,7 @@ it("refuses correlated announcement publication when its source retires during s
     const run = createCorrelatedRun();
     subagentRuns.set(run.runId, run);
     saveSubagentRegistryChangesToSqlite(subagentRuns, [run.runId]);
-    const database = openOStateDatabase({ path: context.admission.databasePath });
+    const database = openAurotroneStateDatabase({ path: context.admission.databasePath });
     const persistedBefore = readSubagentRun(database, run.runId);
     const sourceBefore = structuredClone(run);
     const admission = pauseAdmission();

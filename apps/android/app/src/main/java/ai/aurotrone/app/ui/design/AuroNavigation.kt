@@ -1,7 +1,7 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
-import ai.o.app.currentAppLanguage
-import ai.o.app.ui.localizedUppercase
+import ai.aurotrone.app.currentAppLanguage
+import ai.aurotrone.app.ui.localizedUppercase
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding

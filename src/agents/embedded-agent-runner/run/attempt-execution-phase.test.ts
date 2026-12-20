@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { createAssistantMessageEventStream, type Message } from "o/plugin-sdk/llm";
+import { createAssistantMessageEventStream, type Message } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -14,9 +14,9 @@ import { captureGuardedFetchRequestAuthority } from "../../../infra/net/fetch-re
 import { createDiagnosticEmbeddedRunOwner } from "../../../logging/diagnostic-run-activity.js";
 import { runAgentLoop } from "../../../plugin-sdk/agent-core.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { createEmbeddedModelState } from "../../embedded-agent-subscribe.model-state.js";
 import {
@@ -44,7 +44,7 @@ beforeEach(() => {
 });
 
 async function createOwnedTranscript(
-  testState: OTestState,
+  testState: AurotroneTestState,
   sessionKey: string,
   entry: { sessionId: string; lifecycleRevision?: string },
 ) {
@@ -54,7 +54,7 @@ async function createOwnedTranscript(
     agentId: "main",
     sessionKey,
     sessionId: entry.sessionId,
-    storePath: path.join(testState.agentDir(), "o-agent.sqlite"),
+    storePath: path.join(testState.agentDir(), "aurotrone-agent.sqlite"),
   };
   const original = { ...entry, updatedAt: 1 };
   replaceSessionEntrySync(target, original);
@@ -94,7 +94,7 @@ describe("runEmbeddedAttemptExecutionPhase", () => {
   ] as const)(
     "scopes the provider generation guard after writer admission (%s, %s)",
     async (kind, change) => {
-      await withOTestState({ label: "cron-root-provider-fence" }, async (testState) => {
+      await withAurotroneTestState({ label: "cron-root-provider-fence" }, async (testState) => {
         const { fixture, target, original, selected, transcript } = await createOwnedTranscript(
           testState,
           `agent:main:${kind}:provider-fence`,
@@ -161,7 +161,7 @@ describe("runEmbeddedAttemptExecutionPhase", () => {
   );
 
   it("keeps history metadata and subsequent messages in the resident transcript actor", async () => {
-    await withOTestState({ label: "history-metadata-owner" }, async (testState) => {
+    await withAurotroneTestState({ label: "history-metadata-owner" }, async (testState) => {
       const { fixture, selected, transcript } = await createOwnedTranscript(
         testState,
         "agent:main:history-metadata-owner",

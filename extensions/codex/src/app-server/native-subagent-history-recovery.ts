@@ -2,7 +2,7 @@ import {
   asFiniteNumber,
   normalizeOptionalString,
   readStringField as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   findCodexNativeSuccessorTurn,
   normalizeIdentifier,

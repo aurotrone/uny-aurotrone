@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveMcpLoopbackPolicyTools,
   resolveMcpLoopbackScopedTools as resolveScopedTools,
@@ -44,13 +44,13 @@ function execTool(defaults: ExecTarget = {}) {
   };
 }
 // mock-isolation: Exercise CLI search authority with inert host tools.
-vi.mock("../o-tools.js", () => ({
-  createOToolsAsync: async ({ config }: { config: OConfig }) =>
+vi.mock("../aurotrone-tools.js", () => ({
+  createAurotroneToolsAsync: async ({ config }: { config: AurotroneConfig }) =>
     config.tools?.web?.search?.enabled === false ? [messageTool] : [searchTool, messageTool],
 }));
 // mock-isolation: Observe node-only execution without assembling unrelated coding tools.
 vi.mock("../agent-tools.async.js", () => ({
-  createOCodingToolsInternalAsync: async ({ exec }: { exec?: ExecTarget }) => [
+  createAurotroneCodingToolsInternalAsync: async ({ exec }: { exec?: ExecTarget }) => [
     execTool(exec),
   ],
 }));
@@ -97,7 +97,7 @@ afterEach(async () => {
   await fixture.cleanup();
 });
 
-it.each<[string, OConfig, boolean, boolean, boolean, string[]?]>([
+it.each<[string, AurotroneConfig, boolean, boolean, boolean, string[]?]>([
   ["automatic", {}, false, true, true],
   ["local automatic", {}, true, true, true, ["exec", "web_search", "message"]],
   ["pinned provider", { tools: { web: { search: { provider: "brave" } } } }, false, true, true],
@@ -105,14 +105,14 @@ it.each<[string, OConfig, boolean, boolean, boolean, string[]?]>([
   ["session off", {}, false, false, false, ["exec", "web_search", "message"]],
 ])(
   "keeps registered Claude CLI native authority consistent with %s",
-  async (_name, config, native, sessionSearch, managed, Aurotrone) => {
-    const cfg: OConfig = {
+  async (_name, config, native, sessionSearch, managed, openAuro) => {
+    const cfg: AurotroneConfig = {
       ...config,
       plugins: { enabled: false },
       tools: {
         ...config.tools,
         allow: ["exec", "web_search", "message"],
-        exec: { host: Aurotrone ? "auto" : "node", mode: "full" },
+        exec: { host: openAuro ? "auto" : "node", mode: "full" },
       },
     };
     const context = await fixture.prepare({
@@ -121,7 +121,7 @@ it.each<[string, OConfig, boolean, boolean, boolean, string[]?]>([
       senderIsOwner: true,
       toolOverrides: { webSearch: sessionSearch },
       model: "fixture-model",
-      ...(Aurotrone ? { cliToolAvailability: { native: ["Read", "WebSearch"], Aurotrone } } : {}),
+      ...(openAuro ? { cliToolAvailability: { native: ["Read", "WebSearch"], openAuro } } : {}),
     });
     const { preparedBackend, systemPromptReport } = context;
     try {
@@ -129,7 +129,7 @@ it.each<[string, OConfig, boolean, boolean, boolean, string[]?]>([
       capture.activate("fixture-capture", () => {});
       capture.captureNativeTools?.(["Read", "WebSearch"]);
       expect(nativeAuthority).toHaveBeenLastCalledWith(
-        Aurotrone ? (native ? ["read", "web_search"] : ["read"]) : [],
+        openAuro ? (native ? ["read", "web_search"] : ["read"]) : [],
       );
       const argv = expectDefined(
         context.backendResolved.resolveExecutionArgs?.({
@@ -146,7 +146,7 @@ it.each<[string, OConfig, boolean, boolean, boolean, string[]?]>([
         "execution arguments",
       );
       const denied = argv[argv.indexOf("--disallowedTools") + 1] ?? "";
-      if (Aurotrone) {
+      if (openAuro) {
         expect(denied.split(",").includes("WebSearch")).toBe(!native);
       } else {
         expect(argv[argv.indexOf("--tools") + 1]).toBe("ToolSearch");
@@ -155,8 +155,8 @@ it.each<[string, OConfig, boolean, boolean, boolean, string[]?]>([
       expect.soft(promptTools.includes("web_search")).toBe(managed);
       expect(promptTools).toContain("message");
       const grant = expectDefined(mintGrant.mock.calls[0]?.[0]?.context, "grant");
-      if (Aurotrone) {
-        expect.soft(grant.toolsAllow).toEqual(Aurotrone);
+      if (openAuro) {
+        expect.soft(grant.toolsAllow).toEqual(openAuro);
       } else {
         expect(grant.toolsAllow).toEqual(expect.arrayContaining(["exec", "message"]));
         expect(grant.toolsAllow).not.toContain("*");
@@ -170,7 +170,7 @@ it.each<[string, OConfig, boolean, boolean, boolean, string[]?]>([
       expect(tools.some((tool) => tool.name === "web_search")).toBe(managed);
       const execution = tools.find((tool) => tool.name === "exec");
       const exec = expectDefined(execution, "exec");
-      if (Aurotrone) {
+      if (openAuro) {
         expect(exec.parameters).toMatchObject({
           properties: { host: { enum: expect.arrayContaining(["gateway"]) } },
         });

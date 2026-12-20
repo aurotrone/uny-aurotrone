@@ -1,11 +1,11 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import * as transcriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import * as transcriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assignSessionOwner,
@@ -18,8 +18,8 @@ import { sessionStoreLane } from "../../src/config/sessions/session-transcript-w
 import type { InternalSessionEntry as SessionEntry } from "../../src/config/sessions/types.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
 import { createDeferredCore } from "../../src/shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../../src/state/o-agent-db.paths.js";
-import { resolveOStateSqlitePath } from "../../src/state/o-state-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../src/state/aurotrone-agent-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
 import { linkEmail, syncGitHubIdentity } from "../../src/state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../src/state/user-profiles.js";
 import { observeHostDataSql } from "../helpers/sqlite-statement-execution-counter.js";
@@ -29,7 +29,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("session-share source publication filters", () => {
   it("requires groups, narrows to canonical owners or participants, and preserves exclusions", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fixture = commandFixture();
       const person = ensureProfileForEmail("person@example.test");
       const alias = ensureProfileForEmail("alias@example.test");
@@ -151,7 +151,7 @@ describe("session-share source publication filters", () => {
   it.each(["local", "separate-process"] as const)(
     "refuses a shared list when an earlier store revokes its group during a later read (%s)",
     async (writer) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const fixture = commandFixture(["Team"], { entries: { main: {}, other: {} } });
         const first = { agentId: "main", sessionKey: "agent:main:shared" };
         const entry = { sessionId: "first-shared", updatedAt: 1, category: "Team" };
@@ -203,7 +203,7 @@ describe("session-share source publication filters", () => {
             db.close();
             process.stdout.write(JSON.stringify({ pid: process.pid, row }));
           `,
-                  resolveOAgentSqlitePath({ agentId: "main" }),
+                  resolveAurotroneAgentSqlitePath({ agentId: "main" }),
                   first.sessionKey,
                 ],
                 {
@@ -235,7 +235,7 @@ describe("session-share source publication filters", () => {
   );
 
   it("revokes transcript publication when involvement or configured selection changes during a read", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fixture = commandFixture();
       const person = ensureProfileForEmail("reader@example.test");
       const scope = { agentId: "main", sessionKey: "agent:main:involved", sessionId: "involved" };
@@ -306,7 +306,7 @@ describe("session-share source publication filters", () => {
   });
 
   it("resolves the filtered runtime reader's identities in its explicit environment", async () => {
-    await withOTestState({ scenario: "minimal", applyEnv: false }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal", applyEnv: false }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const profile = ensureProfileForEmail("scoped@example.test", { env });
       const scope = { agentId: "main", sessionKey: "agent:main:scoped", env };
@@ -363,7 +363,7 @@ describe("session-share source publication filters", () => {
   });
 
   it("captures the SDK environment, selector, and stores before worker preparation", async () => {
-    await withOTestState({ scenario: "minimal", applyEnv: false }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal", applyEnv: false }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const person = ensureProfileForEmail("captured@example.test", { env });
       const runtime = createPluginRuntime();
@@ -429,7 +429,7 @@ describe("session-share source publication filters", () => {
   it.each(["list", "read"] as const)(
     "rechecks in-place configuration after the final %s worker preparation",
     async (command) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const fixture = commandFixture();
         const person = ensureProfileForEmail("final-worker@example.test");
         const sessionKey = "agent:main:final-worker";
@@ -476,7 +476,7 @@ describe("session-share source publication filters", () => {
   );
 
   it("includes profiles merged by another process during selected-entry preparation", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fixture = commandFixture();
       const person = ensureProfileForEmail("selected-person@example.test");
       const alias = ensureProfileForEmail("selected-alias@example.test");
@@ -538,7 +538,7 @@ describe("session-share source publication filters", () => {
           db.close();
           process.stdout.write(JSON.stringify({ pid: process.pid, row }));
         `,
-              resolveOStateSqlitePath(),
+              resolveAurotroneStateSqlitePath(),
               person.id,
               alias.id,
             ],
@@ -562,7 +562,7 @@ describe("session-share source publication filters", () => {
   });
 
   it("validates selector config and never broadens empty or malformed filters", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fixture = commandFixture();
       const person = ensureProfileForEmail("selected@example.test");
       await replaceSessionEntry(
@@ -576,7 +576,7 @@ describe("session-share source publication filters", () => {
       );
       const manifest = JSON.parse(
         fs.readFileSync(
-          new URL("../../extensions/session-share/o.plugin.json", import.meta.url),
+          new URL("../../extensions/session-share/aurotrone.plugin.json", import.meta.url),
           "utf8",
         ),
       ) as { configSchema: Record<string, unknown> };
@@ -636,7 +636,7 @@ describe("session-share source publication filters", () => {
 });
 
 it("rejects profile-shaped synthetic clients without host-attested device admission", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const fixture = commandFixture();
     fixture.select({
       groups: ["Team"],
@@ -667,7 +667,7 @@ it("rejects profile-shaped synthetic clients without host-attested device admiss
 });
 
 it("intersects request relationships with publication before paging and transcript reads", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const fixture = commandFixture();
     const person = syncGitHubIdentity({
       identity: { accountId: 101, login: "reader" },

@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { createFeishuTestRoute } from "./bot.test-support.js";
@@ -18,7 +18,7 @@ const resolvePinnedHostnameWithPolicyMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   resolvePinnedHostnameWithPolicy: resolvePinnedHostnameWithPolicyMock,
 }));
@@ -66,7 +66,7 @@ describe("Feishu comment event reply delivery", () => {
     vi.doUnmock("./client.js");
     vi.doUnmock("./comment-reaction.js");
     vi.doUnmock("./drive.js");
-    vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
     vi.resetModules();
   });
 

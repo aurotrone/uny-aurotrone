@@ -2,7 +2,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { allListenersOwnedByRuntimePid } from "../cli/daemon-cli/restart-port-ownership.js";
 import type { PreManagedServiceStop } from "../cli/update-cli/update-command-service-maintenance.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   findServiceOwnershipRefusal,
   hasGatewayServiceStopUnsafeError,
@@ -163,7 +163,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
   const release = async (assertCustody?: () => void) =>
     throwSettledFailure(await releaseAndRestoreAutoStart(assertCustody));
   const restoreGateway = async (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     assertCustody?: () => void,
     writeConfig?: DoctorConfigWriter,
     assertRestoreAdmission = assertUpdateAdmissionCurrent,
@@ -309,7 +309,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
     }
   };
   const finish = async (
-    initialConfig: OConfig | undefined,
+    initialConfig: AurotroneConfig | undefined,
     assertCustody?: () => void,
     writeConfig?: DoctorConfigWriter,
     assertRestoreAdmission?: () => void,
@@ -753,7 +753,7 @@ export async function beginDoctorMaintenance(params: DoctorMaintenanceParams) {
       }
     },
     async finish(
-      initialConfig: OConfig | undefined,
+      initialConfig: AurotroneConfig | undefined,
       writeConfig?: DoctorConfigWriter,
       failure?: unknown,
     ) {

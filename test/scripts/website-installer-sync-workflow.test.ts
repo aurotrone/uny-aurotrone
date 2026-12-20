@@ -161,7 +161,7 @@ ${stepRun("fedora-installer", "install.sh on Fedora")}`,
     }
   });
 
-  it("syncs verified scripts to o.ai only after all installer checks pass", () => {
+  it("syncs verified scripts to aurotrone.ai only after all installer checks pass", () => {
     expect(config.jobs["sync-website"]?.needs?.toSorted()).toEqual(scopedJobs.toSorted());
     expect(workflow).toContain("AUROTRONE_GH_TOKEN: ${{ secrets.AUROTRONE_GH_TOKEN }}");
     expect(workflow).toContain("token: ${{ env.AUROTRONE_GH_TOKEN }}");

@@ -13,7 +13,7 @@ import * as sessionEntryReadRuntime from "../../../config/sessions/session-entry
 import { createGatewayRequestContext } from "../../../gateway/server-request-context.js";
 import { makeContextParams } from "../../../gateway/server-request-context.test-support.js";
 import { bindGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { createTestCheckpoint } from "../../entered-gate.test-support.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import { mutateRequesterSettleWakeBatch } from "../registry/subagent-registry-requester-wake-mutation.js";
@@ -152,7 +152,7 @@ it.each(["hidden status", "visible notice"] as const)(
           kind: "settle",
           outcome: { delivered: false, path: "none", error: "requester failed" },
         },
-        captureOStateWorkerContext(),
+        captureAurotroneStateWorkerContext(),
         {},
       );
       try {
@@ -244,7 +244,7 @@ it.each([
           kind: "settle",
           outcome: { delivered: false, path: "none", error: "requester failed" },
         },
-        captureOStateWorkerContext(),
+        captureAurotroneStateWorkerContext(),
         {},
       );
       try {

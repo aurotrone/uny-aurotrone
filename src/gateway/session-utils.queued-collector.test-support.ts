@@ -23,7 +23,7 @@ import {
 } from "../sessions/session-controller.mailbox.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
 import { markReplyOperationExecutionStarted } from "../sessions/session-controller.state.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { CallGatewayOptions } from "./call.js";
 import { registerChatAbortController } from "./chat-abort.js";
 import { buildAgentSessionPatch } from "./server-methods/agent-session-patch.js";
@@ -84,7 +84,7 @@ vi.mock(
 export function useQueuedCollectorFixture() {
   const parentKey = "agent:main:dashboard:queued-projection";
   const parent = { sessionKey: parentKey, sessionId: "parent-session", agentId: "main" };
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let projection: SessionRowProjection;
   let cachedContext: Context | undefined;
   let schedulerWork: ReturnType<typeof observeSwarmSchedulerWork>;
@@ -109,7 +109,7 @@ export function useQueuedCollectorFixture() {
     resetGatewayWorkAdmission();
     await registry.resetSubagentRegistryForTests({ persist: false });
     resetAgentEventsForTest({ preserveListeners: true });
-    state = await createOTestState({ label: "queued-collector-projection" });
+    state = await createAurotroneTestState({ label: "queued-collector-projection" });
     await state.writeConfig({
       tools: { swarm: { enabled: true, maxConcurrent: 1 } },
       agents: {

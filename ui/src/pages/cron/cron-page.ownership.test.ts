@@ -232,7 +232,7 @@ it.each(["local", "owner", "member", "unavailable", "sender", "linked", "v2", "d
     const request = cronRpc({
       "cron.list": () => cronListResponse([job]),
       "cron.get": () => job,
-      "oId.status": () => {
+      "aurotroneId.status": () => {
         if (kind === "unavailable") {
           throw new Error("Unavailable");
         }
@@ -253,7 +253,7 @@ it.each(["local", "owner", "member", "unavailable", "sender", "linked", "v2", "d
     await page.settle();
     const banner = page.querySelector('[data-test-id="cron-transfer-pending"]')?.textContent;
     if (kind === "v2" || kind === "denied") {
-      expect(request.mock.calls.some(([method]) => method === "oId.status")).toBe(false);
+      expect(request.mock.calls.some(([method]) => method === "aurotroneId.status")).toBe(false);
     }
     if (kind === "unavailable") {
       expect(banner).toContain("Couldn’t verify your Aurotrone ID");
@@ -732,7 +732,7 @@ it("waits for a full read of the saved Shared offer before allowing acceptance",
       failed = true;
       return saved;
     },
-    "oId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
+    "aurotroneId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
   });
   const { page, gateway } = await mountOwner(request, "gateway-owner", 1, ["operator.admin"]);
   page.selectJob(job, undefined, true);
@@ -743,7 +743,7 @@ it("waits for a full read of the saved Shared offer before allowing acceptance",
   const accept = () => page.querySelector('[data-test-id="cron-accept-transfer"]');
   await page.settle();
   expect(accept()).toBeNull();
-  expect(request.mock.calls.some(([method]) => method === "oId.status")).toBe(false);
+  expect(request.mock.calls.some(([method]) => method === "aurotroneId.status")).toBe(false);
   failed = false;
   current = { ...saved, canAcceptTransfer: true };
   emitEvent(gateway);
@@ -768,7 +768,7 @@ it("refreshes Shared eligibility at the same revision and retires it on reconnec
   const request = cronRpc({
     "cron.list": () => cronListResponse([current]),
     "cron.get": () => (reconnecting ? next.promise : current),
-    "oId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
+    "aurotroneId.status": () => ({ channel: "tunnel", owner: true, connection: { kind: "owner" } }),
   });
   const { gateway, page } = await mountOwner(request, "gateway-owner", 1, ["operator.admin"]);
   page.selectJob(offer);
@@ -805,7 +805,7 @@ it.each(["alex", "gateway-owner", "sam"])(
         current = { ...job, ownerProfileId: viewer, configRevision: sender ? "same" : "accepted" };
         return current;
       },
-      "oId.status": () => ({
+      "aurotroneId.status": () => ({
         channel: "tunnel",
         owner: true,
         connection: { kind: "owner" },
@@ -869,7 +869,7 @@ it.each(["accept", "cancel", "reopen", "navigate", "access loss"])(
       "cron.list": () => cronListResponse([current, other]),
       "cron.get": () => (scenario === "navigate" ? other : current),
       "cron.update": () => pending.promise,
-      "oId.status": () => ({
+      "aurotroneId.status": () => ({
         channel: "tunnel",
         owner: true,
         connection: { kind: "owner" },
@@ -949,7 +949,7 @@ it.each(["refresh", "selection"])(
     const request = cronRpc({
       "cron.list": () => cronListResponse([first, second]),
       "cron.get": () => first,
-      "oId.status": status,
+      "aurotroneId.status": status,
     });
     const { gateway, page } = await mountOwner(request, "gateway-owner", 2, ["operator.admin"]);
     page.selectJob(first);
@@ -990,7 +990,7 @@ it.each(["verified", "unavailable"])(
     const request = cronRpc({
       "cron.list": () => cronListResponse([job]),
       "cron.get": () => job,
-      "oId.status": status,
+      "aurotroneId.status": status,
     });
     const { gateway, page } = await mountOwner(request, "gateway-owner", 1, ["operator.admin"]);
     page.selectJob(job);

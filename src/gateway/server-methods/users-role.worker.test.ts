@@ -1,16 +1,16 @@
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
   readResidentUserProfileIdentity,
   prepareUserProfileCatalog,
 } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveOperatorRolePolicyForProfile } from "../operator-role-policy.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { createGatewayRequestContext } from "../server-request-context.js";
@@ -29,17 +29,17 @@ import { usersHandlers } from "./users.js";
 const boundary = vi.hoisted(() => ({
   afterRoleResult: undefined as (() => Promise<void>) | undefined,
 }));
-vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../state/o-state-worker-store.js")>();
+    await importOriginal<typeof import("../../state/aurotrone-state-worker-store.js")>();
   return {
     ...actual,
-    runOStateWorkerOperation: (
-      context: Parameters<typeof actual.runOStateWorkerOperation>[0],
-      operation: Parameters<typeof actual.runOStateWorkerOperation>[1],
-      options: Parameters<typeof actual.runOStateWorkerOperation>[2],
+    runAurotroneStateWorkerOperation: (
+      context: Parameters<typeof actual.runAurotroneStateWorkerOperation>[0],
+      operation: Parameters<typeof actual.runAurotroneStateWorkerOperation>[1],
+      options: Parameters<typeof actual.runAurotroneStateWorkerOperation>[2],
     ) =>
-      actual.runOStateWorkerOperation(
+      actual.runAurotroneStateWorkerOperation(
         context,
         (scope) =>
           operation({
@@ -63,7 +63,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function roleConfig(): OConfig {
+function roleConfig(): AurotroneConfig {
   return {
     gateway: {
       roles: {
@@ -93,7 +93,7 @@ function profileClient(
 it.each(["failed delivery", "self role change"] as const)(
   "retires role policy and connections through %s",
   async (scenario) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       layout: "state-only",
       prefix: "users-role-delivery-",
       prepareProfileCatalog: true,
@@ -179,7 +179,7 @@ it.each(["failed delivery", "self role change"] as const)(
 );
 
 it("preserves the cold missing-profile RPC error without disconnecting a client", async () => {
-  const state = await createOTestState({ layout: "state-only", prefix: "users-role-cold-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "users-role-cold-" });
   try {
     const client: GatewayWsClient = {
       ...createOperatorWsClient({ connId: "cold-role-requester", socket: { close: vi.fn() } }),
@@ -203,7 +203,7 @@ it("preserves the cold missing-profile RPC error without disconnecting a client"
       buildRequestContext: () => context,
       extraHandlers: usersHandlers,
     });
-    expect(existsSync(resolveOStateSqlitePath(state.env))).toBe(false);
+    expect(existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
     await harness.dispatcher.dispatch(
       {
         type: "req",
@@ -227,7 +227,7 @@ it("preserves the cold missing-profile RPC error without disconnecting a client"
 });
 
 it("lists committed role assignments, not refused or unchanged ones, in change history", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     layout: "state-only",
     prefix: "users-role-history-",
     prepareProfileCatalog: true,
@@ -281,7 +281,7 @@ it("lists committed role assignments, not refused or unchanged ones, in change h
     expect(await setRole("clear", target.id, null)).toMatchObject({ ok: true });
     expect(readResidentUserProfileIdentity(target.id)?.role ?? null).toBeNull();
 
-    const history = await request("history", "o.changes.list", { limit: 10 });
+    const history = await request("history", "aurotrone.changes.list", { limit: 10 });
     expect(history).toMatchObject({ ok: true });
     const by = `by profile ${requester.id}`;
     expect((history.payload as { entries: unknown[] }).entries).toEqual([

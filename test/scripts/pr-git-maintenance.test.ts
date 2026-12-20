@@ -21,7 +21,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runner = join(process.cwd(), "scripts/pr-lib/process-group-runner.mjs");
 const lockScript = join(process.cwd(), "scripts/pr-lib/operation-lock.sh");
-const lockRef = "refs/o/pr-operation-locks/42";
+const lockRef = "refs/aurotrone/pr-operation-locks/42";
 const describePosix = process.platform === "win32" ? describe.skip : describe;
 let receipts: FixtureReceiptChannel;
 
@@ -30,7 +30,7 @@ function shellQuote(value: string) {
 }
 
 function createMaintenanceFixture(command: string, exitCode: number) {
-  const root = realpathSync(tempDirs.make("o-pr-git-maintenance-"));
+  const root = realpathSync(tempDirs.make("aurotrone-pr-git-maintenance-"));
   const home = join(root, "home");
   const repo = join(root, "repo");
   mkdirSync(home);

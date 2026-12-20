@@ -1,8 +1,8 @@
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { asNonNegativeFiniteNumber } from "o/plugin-sdk/number-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { asNonNegativeFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { XAssertActive } from "./fetch.js";
 
 const CHUNK_BYTES = 4 * 1024 * 1024;
@@ -32,7 +32,7 @@ function mediaError(message: string, retryable = false) {
 }
 
 async function readUploadResponse(response: Response, allowEmpty = false) {
-  const { readProviderTextResponse } = await import("o/plugin-sdk/provider-http");
+  const { readProviderTextResponse } = await import("aurotrone/plugin-sdk/provider-http");
   const text = await readProviderTextResponse(response, "X media upload");
   if (allowEmpty && !text.trim()) {
     return undefined;

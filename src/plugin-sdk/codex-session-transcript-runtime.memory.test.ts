@@ -2,7 +2,7 @@ import { afterEach, assert, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import type { SessionActorStorageCommand } from "../config/sessions/session-actor-storage-contract.js";
 import { readSessionActorStorageResult } from "../config/sessions/session-actor-storage-result.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   captureCodexSessionContextReader,
   readCodexSessionContext,
@@ -17,7 +17,7 @@ vi.mock("node:worker_threads", memoryIO.worker("Memory SDK context allocated a w
 const env = { AUROTRONE_STATE_DIR: "/synthetic/sdk-context" };
 const ownerScope = {
   agentId: "main",
-  path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 };
 afterEach(() => memorySessionActorOwners.closeDatabase(ownerScope));
 

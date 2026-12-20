@@ -64,18 +64,18 @@ describe("report-test-temp-creations", () => {
     const mkdtempCall = ["fs.", "mkdtemp", 'Sync("case-")'].join("");
     const tmpDirCall = ["tmp.", "dir", 'Sync({ prefix: "case-" })'].join("");
     const lines = [
-      "// o-temp-dir: allow verifies raw fs cleanup behavior",
+      "// aurotrone-temp-dir: allow verifies raw fs cleanup behavior",
       `const allowed = ${mkdtempCall};`,
-      `const inlineAllowed = ${tmpDirCall}; // o-temp-dir: allow verifies tmp API behavior`,
+      `const inlineAllowed = ${tmpDirCall}; // aurotrone-temp-dir: allow verifies tmp API behavior`,
       `const blocked = ${mkdtempCall};`,
-      `const stringMarker = ${mkdtempCall}; const note = "o-temp-dir: allow quoted text";`,
+      `const stringMarker = ${mkdtempCall}; const note = "aurotrone-temp-dir: allow quoted text";`,
     ] as const;
     const emptyReasonSource = `const emptyReason = ${mkdtempCall};`;
     expect(
       collectFindings(
         addedDiff(
           "test/helpers/raw-temp.test.ts",
-          [...lines, "// o-temp-dir: allow", emptyReasonSource],
+          [...lines, "// aurotrone-temp-dir: allow", emptyReasonSource],
           2,
         ),
       ),
@@ -119,7 +119,7 @@ describe("report-test-temp-creations", () => {
   });
 
   it("handles large data and test-directory docs in staged and branch reports", () => {
-    const { write, git, report } = createGitFixture("o-temp-report-large-diff-");
+    const { write, git, report } = createGitFixture("aurotrone-temp-report-large-diff-");
     git("commit", "--allow-empty", "-q", "-m", "base");
     write("generated/catalog.json", Buffer.alloc(65 * 1024 * 1024, "x"));
     const doc = "docs/reference/test/runner-internals.md";
@@ -141,7 +141,7 @@ describe("report-test-temp-creations", () => {
   });
 
   it("falls back to a two-dot diff when refs have no merge base", () => {
-    const { write, git, report } = createGitFixture("o-temp-report-no-merge-base-");
+    const { write, git, report } = createGitFixture("aurotrone-temp-report-no-merge-base-");
     git("commit", "--allow-empty", "-q", "-m", "base");
     git("checkout", "--orphan", "feature", "-q");
     const file = "test/scripts/feature.test.ts";

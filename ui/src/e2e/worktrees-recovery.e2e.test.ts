@@ -16,7 +16,7 @@ const record: WorktreeRecord = {
   createdAt: 1_794_700_000_000,
   lastActiveAt: 1_794_700_000_000,
   removedAt: 1_794_700_100_000,
-  snapshotRef: "refs/o/snapshots/worktree-proof",
+  snapshotRef: "refs/aurotrone/snapshots/worktree-proof",
 };
 
 suite.define(() => {

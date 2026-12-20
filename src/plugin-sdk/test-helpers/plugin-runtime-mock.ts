@@ -11,7 +11,7 @@ import {
   removeAckReactionHandleAfterReply,
   shouldAckReaction,
 } from "../../channels/ack-reactions.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createChannelRuntimeContextRegistry } from "../../plugins/runtime/channel-runtime-contexts.js";
 import { resolveAgentCatalogCreateTarget } from "../../plugins/runtime/runtime-agent-session-catalog.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
@@ -113,7 +113,7 @@ export function createPluginRuntimeMock(overrides: PluginRuntimeMockOverrides = 
     ...createPluginModelRuntimeMock({ provider: DEFAULT_PROVIDER, model: DEFAULT_MODEL }),
     gateway: createPluginGatewayRuntimeMock(),
     config: {
-      current: vi.fn((): OConfig => ({})),
+      current: vi.fn((): AurotroneConfig => ({})),
       mutateConfigFile: createGenericMock<PluginRuntime["config"]["mutateConfigFile"]>(
         async () => ({
           path: "/tmp/aurotrone.json",

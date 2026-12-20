@@ -19,7 +19,7 @@ import type {
 } from "../../agents/subagents/registry/subagent-registry.types.js";
 import { isSameSubagentRunOwner } from "../../agents/subagents/registry/subagent-run-generation.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runWithGatewayDetachedWorkContinuation } from "../../process/gateway-work-admission.js";
 import { isAcpSessionKey } from "../../routing/session-key.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
@@ -57,7 +57,7 @@ export function resolveGatewayPluginSubagentToolPolicy(client: AgentTurnPrincipa
 }
 
 export async function prepareGatewaySubagentRun(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: AgentTurnPrincipal | null;
   resolvedSessionKey?: string;
   activeSessionAgentId: string;

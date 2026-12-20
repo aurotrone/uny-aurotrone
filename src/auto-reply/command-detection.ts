@@ -2,7 +2,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import type { loadPublishedGatewayReplyDispatchRuntime } from "../agents/prepared-model-runtime.js";
 import { copyConversationBindingRouteFacts } from "../channels/conversation-binding-route-facts.js";
 import { DEFAULT_RESET_TRIGGERS } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { matchPluginCommand } from "../plugins/commands.js";
 import type { prepareSkillCommandsForWorkspace } from "../skills/discovery/chat-commands.runtime.js";
 import { listChatCommands, listChatCommandsForConfig } from "./commands-registry-list.js";
@@ -18,7 +18,7 @@ function normalizeControlCommandBody(text?: string, options?: CommandNormalizeOp
   return normalizeCommandBody(stripInboundMetadata(text?.trim() ?? ""), options);
 }
 
-function hasNormalizedControlCommand(normalizedBody: string, cfg?: OConfig): boolean {
+function hasNormalizedControlCommand(normalizedBody: string, cfg?: AurotroneConfig): boolean {
   if (!normalizedBody) {
     return false;
   }
@@ -30,7 +30,7 @@ function hasNormalizedControlCommand(normalizedBody: string, cfg?: OConfig): boo
 
 export function hasControlCommand(
   text?: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options?: CommandNormalizeOptions,
 ): boolean {
   return hasNormalizedControlCommand(normalizeControlCommandBody(text, options), cfg);
@@ -40,7 +40,7 @@ export { hasControlCommand as isControlCommandMessage };
 
 export async function hasExecutableCommand(
   text: string | readonly string[],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: CommandNormalizeOptions & {
     channel: string;
     agentId?: string;
@@ -234,7 +234,7 @@ export function hasInlineCommandTokens(text?: string): boolean {
 
 function hasCommandSyntax(
   text?: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options?: CommandNormalizeOptions,
 ): boolean {
   if (
@@ -250,7 +250,7 @@ function hasCommandSyntax(
 
 export function shouldComputeCommandAuthorized(
   text?: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options?: CommandNormalizeOptions,
 ): boolean {
   const bangCandidate = text?.match(/(?:^|\s)(![\s\S]*)/)?.[1];

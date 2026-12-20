@@ -13,7 +13,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createAgentEventTestHarness } from "../gateway/server-chat.agent-events.test-harness.js";
 import {
   emitAgentEvent,
@@ -38,7 +38,7 @@ import { resolvePluginRuntimeLoadContext } from "../plugins/runtime/load-context
 import type { RuntimeEnv } from "../runtime.js";
 import { captureAsyncWorkTracker } from "../shared/async-work-scope.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { SystemAgentConfiguredRoute } from "./inference-route.js";
 import {
   loadSetupInferencePluginGeneration,
@@ -65,13 +65,13 @@ function embeddedRoute(
   model = "gpt-5.6-sol",
 ): SystemAgentConfiguredRoute {
   const modelLabel = `${provider}/${model}`;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
-      entries: { main: { agentDir: "/tmp/o-agent" } },
+      entries: { main: { agentDir: "/tmp/aurotrone-agent" } },
       defaults: {
         model: modelLabel,
         models: { [modelLabel]: { agentRuntime: { id: runtime } } },
-        workspace: "/tmp/o-workspace",
+        workspace: "/tmp/aurotrone-workspace",
       },
     },
   };
@@ -81,7 +81,7 @@ function embeddedRoute(
     model,
     modelLabel,
     agentId: "main",
-    agentDir: "/tmp/o-agent",
+    agentDir: "/tmp/aurotrone-agent",
     agentHarnessRuntimeOverride: runtime,
     sourceConfig: config,
     runConfig: config,
@@ -130,7 +130,7 @@ describe("setup inference plugin ownership", () => {
   ] as const)(
     "binds actual runtime selection (cold=$cold, fallback=$fallback, change=$change)",
     ({ cold, fallback, change }) =>
-      withOTestState({ label: "setup-runtime-owner" }, async (state) => {
+      withAurotroneTestState({ label: "setup-runtime-owner" }, async (state) => {
         const modelRef = "openai/gpt-6-astra";
         const manifest = {
           id: "codex",
@@ -142,9 +142,9 @@ describe("setup inference plugin ownership", () => {
           version: "1.0.0",
           aurotrone: { extensions: ["./index.js"] },
         });
-        await state.writeJson("runtime/o.plugin.json", manifest);
+        await state.writeJson("runtime/aurotrone.plugin.json", manifest);
         await state.writeText("runtime/index.js", "export const revision = 1;");
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
             defaults: { model: modelRef },
@@ -251,7 +251,7 @@ describe("setup inference plugin ownership", () => {
                       }),
                 });
                 if (change === "owner") {
-                  await state.writeJson("runtime/o.plugin.json", {
+                  await state.writeJson("runtime/aurotrone.plugin.json", {
                     ...manifest,
                     id: "codex-replacement",
                   });
@@ -492,7 +492,7 @@ describe("setup inference plugin ownership", () => {
   });
 
   it("loads newly installed package facts after the install lease cached their absence", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "setup-plugin-generation", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const config = {
@@ -511,7 +511,7 @@ describe("setup inference plugin ownership", () => {
             version: "1.0.0",
             aurotrone: { extensions: ["./index.js"] },
           });
-          await state.writeJson("plugin/o.plugin.json", {
+          await state.writeJson("plugin/aurotrone.plugin.json", {
             id: "fixture-runtime",
             agentHarnesses: ["fixture-runtime"],
             configSchema: { type: "object" },
@@ -546,7 +546,7 @@ describe("setup inference plugin ownership", () => {
     const pluginRegistry = createEmptyPluginRegistry();
     const route = embeddedRoute();
     const { binding } = await createSystemAgentVerifiedInferenceTestFixture(route.sourceConfig);
-    const metadataSnapshot = createEmptyPluginMetadataSnapshot("/tmp/o-workspace");
+    const metadataSnapshot = createEmptyPluginMetadataSnapshot("/tmp/aurotrone-workspace");
     const probingRegistry = createEmptyPluginRegistry();
     setPluginRuntimeLoadContext(
       probingRegistry,

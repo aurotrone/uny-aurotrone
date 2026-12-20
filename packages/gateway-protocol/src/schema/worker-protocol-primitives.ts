@@ -5,7 +5,7 @@ import { WORKER_PROTOCOL_MAX_IDENTIFIER_LENGTH } from "./worker-protocol-constan
 
 export { WORKER_PROTOCOL_MAX_IDENTIFIER_LENGTH } from "./worker-protocol-constants.js";
 
-export const WORKER_PUBLIC_INGRESS_PATH = "/__o__/worker";
+export const WORKER_PUBLIC_INGRESS_PATH = "/__aurotrone__/worker";
 export const WORKER_PROTOCOL_MAX_FRAME_ID_LENGTH = 128;
 export const WORKER_PROTOCOL_MAX_PAYLOAD_BYTES = 64 * 1024;
 export const WORKER_PROTOCOL_MAX_CONCURRENT_TOOLS = 4;

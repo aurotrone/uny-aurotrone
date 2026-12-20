@@ -6,7 +6,7 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { startMcpLifecycleServer } from "../agent-bundle-mcp-lifecycle.test-support.js";
 import { disposeAllSessionMcpRuntimes } from "../agent-bundle-mcp-manager-api.js";
@@ -35,11 +35,11 @@ const executePreparedCliRun = vi.hoisted(() => vi.fn());
 vi.mock("../cli-runner/execute.runtime.js", () => ({ executePreparedCliRun }));
 
 describe("CLI attempt session MCP overrides", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let server: Awaited<ReturnType<typeof startMcpLifecycleServer>>;
 
   beforeAll(async () => {
-    state = await createOTestState({ label: "cli-session-mcp" });
+    state = await createAurotroneTestState({ label: "cli-session-mcp" });
   });
   afterAll(() => state.cleanup());
 

@@ -3,8 +3,8 @@ import { resolveSlackWebClientOptions } from "./client-options.js";
 import { createSlackReadClient, createSlackLookupClient } from "./client.js";
 
 const scope = vi.hoisted(() => ({ current: undefined as (() => void) | undefined }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   captureChannelReadAuthority: () => scope.current,
 }));
 afterEach(() => {

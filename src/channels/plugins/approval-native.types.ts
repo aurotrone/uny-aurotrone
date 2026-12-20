@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ChannelApprovalKind } from "../../infra/approval-types.js";
 import type { ExecApprovalRequest } from "../../infra/exec-approvals-core.js";
 import type { PluginApprovalRequest } from "../../infra/plugin-approvals.js";
@@ -12,7 +12,7 @@ export type ChannelApprovalNativeTarget = {
 };
 
 type ChannelApprovalNativeContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind: ChannelApprovalKind;
   request: ExecApprovalRequest | PluginApprovalRequest | SystemAgentApprovalRequest;

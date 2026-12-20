@@ -1,8 +1,8 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.MainViewModel
-import ai.o.app.accessibility.AccessibilityComponentController
-import ai.o.app.i18n.nativeString
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.accessibility.AccessibilityComponentController
+import ai.aurotrone.app.i18n.nativeString
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement

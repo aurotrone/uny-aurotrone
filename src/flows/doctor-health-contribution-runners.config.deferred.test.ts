@@ -7,7 +7,7 @@ import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
 } from "../infra/deferred-plugin-migrations.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   checkInitialConfigWriteHealthPending,
   checkWriteConfigHealthPending,
@@ -31,7 +31,7 @@ it.each([
     const startedAt = Date.now();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(startedAt);
-    await withOTestState(
+    await withAurotroneTestState(
       { env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const plugins = {

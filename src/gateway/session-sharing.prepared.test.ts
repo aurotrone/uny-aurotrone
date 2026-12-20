@@ -7,7 +7,7 @@ import { onUserProfilesChanged } from "../state/user-profile-events.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import type { GatewayWsClient } from "./server/ws-types.js";
 import { prepareSessionRowSharing } from "./session-row-prepared-read.js";
@@ -39,7 +39,7 @@ it("releases superseded sharing policies while the session viewer stays connecte
 });
 
 it("keeps retained policies isolated across memberships and current across authority changes", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     const client = roleClient("view") as GatewayWsClient;
     delete client.preparedSessionProfile;
@@ -120,7 +120,7 @@ it("reuses interleaved audience keys and copies scope snapshots without iteratio
 });
 
 it("refreshes retained sharing facts on profile changes and clears them when identity detaches", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const source = ensureProfileForEmail("source@example.test");
     const target = ensureProfileForEmail("target@example.test");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -177,7 +177,7 @@ it("refreshes retained sharing facts on profile changes and clears them when ide
 });
 
 it("uses fresh prepared caller, alias, role, and membership facts without querying SQLite", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const owner = ensureProfileForEmail("owner@example.test");
     const oldOwner = ensureProfileForEmail("old-owner@example.test");
     const target = sharingPolicyTarget({ type: "human", id: oldOwner.id });

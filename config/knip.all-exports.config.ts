@@ -107,12 +107,16 @@ const ROOT_TEST_ENTRY_GLOBS = [
   // Generated handoff preload and resolver shims import this helper by URL.
   "test/helpers/managed-handoff-isolation.ts!",
   // The Windows CLI lifetime test launches this isolated probe by path.
-  "test/helpers/o-test-instance.cli.test-support.mjs!",
+  "test/helpers/aurotrone-test-instance.cli.test-support.mjs!",
   // The public QA Gateway child launches this transport proxy by path.
   "test/fixtures/qa-gateway-rpc-proxy.mjs!",
   // The memory upgrade test preloads the offline guard and launches the fixture server by path.
   "test/fixtures/llama-cpp-upgrade/offline.mjs!",
   "test/fixtures/llama-cpp-upgrade/server.mjs!",
+  // Prior-release fixture generation invokes this CLI from the selected release checkout.
+  "test/fixtures/state-corpus/generate.mjs!",
+  // Gateway upgrade tests copy these installed plugins with their manifest-declared entries.
+  "test/fixtures/state-corpus-populated/*/state/extensions/corpus-plugin/index.js!",
   // The prerelease manifest runs this frozen planner and checks its historical config is present.
   "test/fixtures/plugin-prerelease-frozen-target/scripts/lib/extension-test-plan.mjs!",
   "test/fixtures/plugin-prerelease-frozen-target/test/vitest/vitest.extension-telegram.config.mjs!",
@@ -148,7 +152,7 @@ const ROOT_TEST_ENTRY_GLOBS = [
   // The proxy owner test spawns this capture child through resolveRuntimeWorkerUrl.
   "src/proxy-capture/child-transport.process.test-support.ts!",
   // The PostgreSQL state owner test resolves this worker through resolveRuntimeWorkerUrl.
-  "src/state/o-state-db.postgres.test-support.ts!",
+  "src/state/aurotrone-state-db.postgres.test-support.ts!",
   // `pnpm ui:parity` runs this opt-in Vitest config by path; it includes the capture suite.
   "scripts/control-ui-parity/vitest.config.ts!",
   "scripts/control-ui-parity/capture-suite.ts!",

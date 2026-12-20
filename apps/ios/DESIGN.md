@@ -16,7 +16,7 @@ Apple references: [Adopting Liquid Glass](https://developer.apple.com/documentat
 
 ## Tokens
 
-`OProMetric` in `Sources/Design/OProComponents.swift` is the source of truth for shared geometry:
+`AurotroneProMetric` in `Sources/Design/AurotroneProComponents.swift` is the source of truth for shared geometry:
 
 - `pagePadding`: standard page gutter
 - `cardRadius`: content group radius
@@ -29,27 +29,27 @@ Feature-local layout enums may define row heights and grid dimensions, but shoul
 
 ## Components
 
-- `OProBackground`: grouped page background
+- `AurotroneProBackground`: grouped page background
 - `ProCard`: quiet content grouping; never Liquid Glass
 - `ProIconBadge`: compact semantic indicator
-- `ONoticeBanner`: shared connection and runtime notices
-- `OAdaptiveHeaderRow`: responsive destination heading
-- `OGlassControlGroup`: performance and morphing boundary for nearby glass controls
-- `OSidebarPalette`: fixed black-sidebar colors that remain dark in every app appearance
-- `OSidebarControlButton`, `OSidebarToolbarItem`: shared leading toolbar affordance
-- `AurotroneGlassButton(prominent:tint:)`: system Liquid Glass button
-- `OPrimaryActionButtonStyle`, `OSecondaryActionButtonStyle`, `OCloseButtonStyle`: capsule buttons built on `AurotroneButtonSurface` with system Liquid Glass
-- `AurotroneProminentButton()`: system prominent button filled with `OBrand.accentFill`
+- `AurotroneNoticeBanner`: shared connection and runtime notices
+- `AurotroneAdaptiveHeaderRow`: responsive destination heading
+- `AurotroneGlassControlGroup`: performance and morphing boundary for nearby glass controls
+- `AurotroneSidebarPalette`: fixed black-sidebar colors that remain dark in every app appearance
+- `AurotroneSidebarControlButton`, `AurotroneSidebarToolbarItem`: shared leading toolbar affordance
+- `openAuroGlassButton(prominent:tint:)`: system Liquid Glass button
+- `AurotronePrimaryActionButtonStyle`, `AurotroneSecondaryActionButtonStyle`, `AurotroneCloseButtonStyle`: capsule buttons built on `openAuroButtonSurface` with system Liquid Glass
+- `openAuroProminentButton()`: system prominent button filled with `AurotroneBrand.accentFill`
 
 ## Accent roles
 
-The iOS brand accent is `#CD3535` in both appearances. Use `OBrand.accent` for existing tint and glyphs, and `OBrand.accentFill` for backgrounds with white content. White on the red meets 4.5:1. Red text does not meet 4.5:1 on dark surfaces or on a 10% red tint over white; use semantic text colors for new labels. Custom button surfaces use no gradients, sheens, or shadows; they read as a muddy halo on dark backgrounds.
+The iOS brand accent is `#CD3535` in both appearances. Use `AurotroneBrand.accent` for existing tint and glyphs, and `AurotroneBrand.accentFill` for backgrounds with white content. White on the red meets 4.5:1. Red text does not meet 4.5:1 on dark surfaces or on a 10% red tint over white; use semantic text colors for new labels. Custom button surfaces use no gradients, sheens, or shadows; they read as a muddy halo on dark backgrounds.
 
-Keep Talk, Send, Stop, unread dots, and failure labels in their existing accent or status color. In sheets, use primary ink for Close, ordinary actions, menu values, and checkmarks. For a switch in its on state, use `OBrand.switchOn` in the app or `OChatTheme.switchOn` in chat. Both use the same crimson: deeper than the accent in light mode and brighter in dark mode. Leave the native off state to the system.
+Keep Talk, Send, Stop, unread dots, and failure labels in their existing accent or status color. In sheets, use primary ink for Close, ordinary actions, menu values, and checkmarks. For a switch in its on state, use `AurotroneBrand.switchOn` in the app or `AurotroneChatTheme.switchOn` in chat. Both use the same crimson: deeper than the accent in light mode and brighter in dark mode. Leave the native off state to the system.
 
 ## Liquid Glass rules
 
-Use `AurotroneGlassButton` for primary actions and navigation-adjacent controls. Use the prominent style for one primary action per region. Wrap nearby controls in `OGlassControlGroup`. The sidebar button is a circle of interactive glass on every screen that shows it, matching the Chat actions and the other bar buttons.
+Use `openAuroGlassButton` for primary actions and navigation-adjacent controls. Use the prominent style for one primary action per region. Wrap nearby controls in `AurotroneGlassControlGroup`. The sidebar button is a circle of interactive glass on every screen that shows it, matching the Chat actions and the other bar buttons.
 
 Do not place Liquid Glass behind reading content, forms, metrics, or every card in a scroll view. Excess glass weakens hierarchy, increases rendering cost, and competes with the sidebar and navigation chrome.
 

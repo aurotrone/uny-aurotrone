@@ -72,7 +72,7 @@ it(
   "chat.send preserves canonical sanitized message publication through chat.history and artifacts.download",
   { timeout: 180_000 },
   async () => {
-    const root = tempDirs.make("o-canonical-display-");
+    const root = tempDirs.make("aurotrone-canonical-display-");
     const state = path.join(root, "state");
     const workspace = path.join(root, "workspace");
     await Promise.all([state, workspace].map((directory) => fs.mkdir(directory, { mode: 0o700 })));
@@ -224,7 +224,7 @@ it(
             {
               headers: {
                 Authorization: "Bearer canonical-proof-token",
-                "x-o-scopes": "operator.read",
+                "x-aurotrone-scopes": "operator.read",
                 Accept: "text/event-stream",
               },
               signal: AbortSignal.timeout(30_000),
@@ -258,7 +258,7 @@ it(
                     content: expect.arrayContaining([{ type: "text", text: publicCaption }]),
                   }),
                 );
-                expect(messages.some((message) => message.oMessageToolMirror)).toBe(false);
+                expect(messages.some((message) => message.aurotroneMessageToolMirror)).toBe(false);
                 break;
               }
             }
@@ -295,7 +295,7 @@ it(
           });
         }
         expect(
-          history.messages.some((message) => message.oMessageToolMirror !== undefined),
+          history.messages.some((message) => message.aurotroneMessageToolMirror !== undefined),
           scenario.name,
         ).toBe(false);
         if (scenario.name === "details-cap") {

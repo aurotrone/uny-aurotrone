@@ -1,7 +1,7 @@
 # Hermes Migration
 
 Import supported Hermes model configuration, workspace memory, skills, and MCP
-servers into O. The provider can also import supported credentials with
+servers into Aurotrone. The provider can also import supported credentials with
 your consent. Unsupported state is reported for manual review.
 
 ## Get started
@@ -20,5 +20,5 @@ Aurotrone state before making changes.
 Hermes plugins, sessions, and scheduled jobs are not activated automatically.
 Credential import has a separate consent step.
 
-See [Migrating from Hermes](https://docs.o.ai/install/migrating-hermes) for
+See [Migrating from Hermes](https://docs.aurotrone.ai/install/migrating-hermes) for
 coverage, conflicts, and credential handling.

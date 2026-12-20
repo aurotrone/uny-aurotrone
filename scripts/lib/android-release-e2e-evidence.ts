@@ -5,7 +5,7 @@ import { z } from "zod";
 import { stripInboundMetadata } from "../../src/auto-reply/reply/strip-inbound-meta.js";
 import { readMockUserText } from "../e2e/lib/mock-inference-facts.js";
 
-export const ANDROID_RELEASE_APPLICATION_ID = "ai.o.app.debug";
+export const ANDROID_RELEASE_APPLICATION_ID = "ai.aurotrone.app.debug";
 const ANDROID_RELEASE_MARKERS = [
   "PHONE_FIRST",
   "PHONE_SECOND",
@@ -144,7 +144,7 @@ export function requireAndroidReleaseTransportEvidence(
   ) {
     throw new Error("process-restart-mismatch");
   }
-  const prefix = "/o/wear/v1/";
+  const prefix = "/aurotrone/wear/v1/";
   if (
     !(
       phone.inbound[`${prefix}request`]! > 0 &&

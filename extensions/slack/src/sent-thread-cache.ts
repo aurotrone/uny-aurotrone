@@ -1,6 +1,6 @@
-import { createPersistentDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
+import { createPersistentDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { writeLruMapEntry } from "./monitor/lru-map-cache.js";
 import { getOptionalSlackRuntime } from "./runtime.js";
 
@@ -14,8 +14,8 @@ type SlackThreadParticipationRecord = {
   repliedAt: number;
 };
 
-const SLACK_THREAD_PARTICIPATION_KEY = Symbol.for("o.slackThreadParticipation");
-const SLACK_THREAD_FAILURE_NOTICES_KEY = Symbol.for("o.slackThreadFailureNotices");
+const SLACK_THREAD_PARTICIPATION_KEY = Symbol.for("aurotrone.slackThreadParticipation");
+const SLACK_THREAD_FAILURE_NOTICES_KEY = Symbol.for("aurotrone.slackThreadFailureNotices");
 const threadParticipation = createPersistentDedupeCache<SlackThreadParticipationRecord>({
   globalKey: SLACK_THREAD_PARTICIPATION_KEY,
   ttlMs: 0,

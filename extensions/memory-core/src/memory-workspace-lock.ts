@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import {
   getFileLockProcessStartTime,
   isPidDefinitelyDead,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import type { ShortTermLockEntry } from "./legacy-memory-types.js";
 import { memoryCoreWorkspaceStateKey } from "./memory-core-state.js";
 
@@ -18,7 +18,7 @@ type MemoryWorkspaceLockScope = {
   parent: MemoryWorkspaceLockScope | undefined;
 };
 const { queue: inProcessMemoryWorkspaceLocks, scopes: memoryWorkspaceLockScopes } =
-  resolveGlobalSingleton(Symbol.for("o.memoryCore.workspaceLocks"), () => ({
+  resolveGlobalSingleton(Symbol.for("aurotrone.memoryCore.workspaceLocks"), () => ({
     queue: new KeyedAsyncQueue(),
     scopes: new AsyncLocalStorage<MemoryWorkspaceLockScope>(),
   }));

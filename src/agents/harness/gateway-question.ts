@@ -4,7 +4,7 @@ import {
   MessageInjectionRequesterMismatchError,
   withQuestionInputAssertion,
 } from "../../auto-reply/reply/message-injection-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ReplyToolAuthorityOverlay } from "../../sessions/session-controller.contracts.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -83,7 +83,7 @@ type PendingAgentQuestion = (PendingAgentGatewayQuestion | PendingAgentSecretInp
 };
 
 const pendingAgentQuestions = resolveGlobalMap<string, PendingAgentQuestion>(
-  Symbol.for("o.pendingAgentQuestions"),
+  Symbol.for("aurotrone.pendingAgentQuestions"),
   (questions) => {
     const error = new Error("gateway lifecycle ended before question registration completed");
     for (const state of questions.values()) {
@@ -216,7 +216,7 @@ export type ChannelQuestionCaller = Readonly<{
 }>;
 
 export async function authorizePendingAgentQuestionChannelAnswer(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   questionId: string;
   sessionKey?: string;
   caller: ChannelQuestionCaller;

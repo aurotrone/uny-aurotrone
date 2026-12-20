@@ -60,7 +60,7 @@ downgrade compatibility.
 
 ## Prerequisites
 
-- OpenShell **v0.1.5 or newer**, configured for the OS user running O.
+- OpenShell **v0.1.5 or newer**, configured for the OS user running Aurotrone.
   Creating a sandbox records its admitted creation source with
   `openshell sandbox create --annotation`, which older OpenShell releases reject.
   The repository E2E suite uses OpenShell v0.1.11. Existing verified sandboxes keep
@@ -125,12 +125,12 @@ workspace, node config, or Gateway worker profile. Worker creation always uses
         config: {
           gateway: "local-container",
           workspace: "workers",
-          from: "example/o-worker:qualified-build",
+          from: "example/aurotrone-worker:qualified-build",
           policy: "/etc/openshell/worker-policy.yaml",
           providers: ["model-broker"],
           worker: {
             nodeExecutable: "/usr/local/bin/node",
-            nodeCommand: "/usr/local/bin/o",
+            nodeCommand: "/usr/local/bin/aurotrone",
             stateDir: "/sandbox/.aurotrone-node",
             model: {
               provider: "openai",

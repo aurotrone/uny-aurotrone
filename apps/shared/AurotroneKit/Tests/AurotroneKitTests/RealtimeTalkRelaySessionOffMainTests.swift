@@ -1,8 +1,8 @@
 #if Talk && canImport(ElevenLabsKit) && (os(iOS) || os(macOS))
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 /// A fake audio device, not an actor: records the actual scheduleBuffer boundary.
 private final class OffMainPlaybackProbe: @unchecked Sendable {

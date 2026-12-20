@@ -87,7 +87,7 @@ export async function restoreBrowserDevice<Handle>(
     ]);
     return { ed25519: new Uint8Array(ed), mlDsa87: pq };
   }
-  const challenge = concatBytes(utf8("o/browser-device/key-check/v2\0"), randomBytes(32));
+  const challenge = concatBytes(utf8("aurotrone/browser-device/key-check/v2\0"), randomBytes(32));
   const keyCheck = await sign(challenge);
   if (!(await verifyBrowserSignatures(keys, challenge, keyCheck, provider))) {
     throw new Error("Browser device keys do not match enrollment");
@@ -177,7 +177,7 @@ export function browserDeviceSigningBytes(
     throw new Error("Invalid browser device signing context");
   }
   return utf8(
-    (role === "node" ? "o/node-device/v2\0" : "o/browser-device/v2\0") +
+    (role === "node" ? "aurotrone/node-device/v2\0" : "aurotrone/browser-device/v2\0") +
       canonicalize({
         v: 2,
         profile: "Ed25519+ML-DSA-87",

@@ -5,7 +5,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type * as GatewayEntrypoints from "../daemon/gateway-entrypoint.js";
 import { resolveGatewayTaskScriptPath } from "../daemon/paths.js";
 import { gatewayHealthResponse } from "../gateway/health-response.test-support.js";
@@ -31,7 +31,7 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
     ? { databaseEngines: fixtureOptions.databaseEngines }
     : {};
   const fixtureRoot = fsSync.realpathSync(
-    fsSync.mkdtempSync(path.join(os.tmpdir(), "o-update-tests-")),
+    fsSync.mkdtempSync(path.join(os.tmpdir(), "aurotrone-update-tests-")),
   );
   const checkoutRoot = path.join(fixtureRoot, "checkout");
   fsSync.mkdirSync(checkoutRoot);
@@ -54,7 +54,7 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
 
   const { initializeExistingUpdateProfile } = update;
 
-  const baseConfig: OConfig = {};
+  const baseConfig: AurotroneConfig = {};
   const baseSnapshot = configs.createUpdateCliBaseSnapshot(baseConfig);
 
   const setStreamTty = (
@@ -66,7 +66,7 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
   const setTty = (value: boolean | undefined) => setStreamTty(process.stdin, value);
 
   const mockPackageInstallStatus = (root: string) => {
-    vi.mocked(update.resolveOPackageRoot).mockResolvedValue(root);
+    vi.mocked(update.resolveAurotronePackageRoot).mockResolvedValue(root);
     vi.mocked(update.resolveUpdateInstallKind).mockResolvedValue("package");
     vi.mocked(update.resolveUpdateInstallIdentity).mockResolvedValue({ installKind: "package" });
     vi.mocked(update.checkUpdateStatus).mockResolvedValue({
@@ -77,7 +77,7 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
     });
   };
 
-  const mockPackageInstallAtCaseDir = async (prefix = "o-update", version = "1.0.0") => {
+  const mockPackageInstallAtCaseDir = async (prefix = "aurotrone-update", version = "1.0.0") => {
     const { pkgRoot, nodeModules } = await setupInstalledPackageRoot(
       createCaseDir(prefix),
       version,
@@ -132,7 +132,7 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
     });
   };
 
-  const FRESH_POST_UPDATE_ENTRYPOINT = "/tmp/o-updated-entry.mjs";
+  const FRESH_POST_UPDATE_ENTRYPOINT = "/tmp/aurotrone-updated-entry.mjs";
 
   const mockCurrentProcessFreshDoctor = packages.createCurrentProcessFreshDoctorFixture(
     update.resolveGatewayInstallEntrypoint,
@@ -216,7 +216,7 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
       const pathExists = mocks.pathExists.getMockImplementation();
       mocks.pathExists.mockImplementation(
         async (candidate: string) =>
-          candidate.endsWith("o.mjs") || Boolean(await pathExists?.(candidate)),
+          candidate.endsWith("aurotrone.mjs") || Boolean(await pathExists?.(candidate)),
       );
       const run = assert.requireValue(
         vi.mocked(update.runCommandWithTimeout).getMockImplementation(),
@@ -276,10 +276,10 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
       beforeUpdate?: () => void | Promise<void>;
       expectedExitCode?: number;
     }) => {
-      const home = tempDirs.make("o-update-sentinel-home-");
+      const home = tempDirs.make("aurotrone-update-sentinel-home-");
       const stateDir = path.join(home, ".aurotrone");
       await fs.mkdir(stateDir);
-      const metaDir = tempDirs.make("o-update-sentinel-meta-");
+      const metaDir = tempDirs.make("aurotrone-update-sentinel-meta-");
       const metaPath = path.join(metaDir, "meta.json");
       await packages.writeJsonFixture(metaPath, { version: 1, meta: params.meta }, false);
       await params.beforeUpdate?.();
@@ -306,13 +306,13 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
     runPostCoreUpdate: (env: NodeJS.ProcessEnv = {}) =>
       runPostCoreCommand({ yes: true, restart: false }, env),
     runRestartFallbackScenario: async (params: { daemonInstall: "ok" | "fail" }) => {
-      const previousRoot = createCaseDir("o-git-service");
-      await packages.writeOPackageFixture(previousRoot, "1.0.0", {
+      const previousRoot = createCaseDir("aurotrone-git-service");
+      await packages.writeAurotronePackageFixture(previousRoot, "1.0.0", {
         git: true,
         builtSha: "b".repeat(40),
         entrySource: "export {};\n",
       });
-      vi.mocked(update.resolveOPackageRoot).mockResolvedValue(previousRoot);
+      vi.mocked(update.resolveAurotronePackageRoot).mockResolvedValue(previousRoot);
       mockOwnedGitService(previousRoot);
       const entrypoint = path.join(gitReleaseSlot(resolveGitReleasePrefix()), "dist", "index.js");
       update.mockGitUpdateAfterMutation(
@@ -377,7 +377,7 @@ export function createUpdateCliFixture(fixtureOptions: { databaseEngines?: strin
     setupNpmUpdatedRootRefresh: async () => {
       const targetVersion = "2026.4.24";
       const updatedRoot = await mockPackageInstallAtCaseDir(
-        "o-updated-package",
+        "aurotrone-updated-package",
         "2026.4.23",
       );
       const updatedEntrypoint = path.join(updatedRoot, "dist", "index.js");

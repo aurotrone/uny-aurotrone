@@ -11,7 +11,7 @@ import {
 import { assertStateDatabaseAccessAllowed } from "../../infra/gateway-state-owner.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { isPidDefinitelyDead } from "../../shared/pid-alive.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { formatCliCommand } from "../command-format.js";
 import { isJsonOutputModeActive } from "../json-output-mode.js";
 import { createGatewayRestartDeadline } from "./restart-health-deadline.js";
@@ -134,7 +134,7 @@ export async function readServiceStartupState<T>(
 
 export async function waitForServiceRepairState(): Promise<void> {
   try {
-    assertStateDatabaseAccessAllowed(resolveOStateSqlitePath());
+    assertStateDatabaseAccessAllowed(resolveAurotroneStateSqlitePath());
   } catch (error) {
     if (error instanceof StateDatabaseOfflineMaintenanceError) {
       await waitForServiceStartupMaintenance(error, "repair");

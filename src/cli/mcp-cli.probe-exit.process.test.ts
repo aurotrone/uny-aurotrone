@@ -17,7 +17,7 @@ import { cliChildEnv } from "./cli-process-fixture.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createTempHome(): Promise<string> {
-  return tempDirs.make("o-mcp-probe-process-");
+  return tempDirs.make("aurotrone-mcp-probe-process-");
 }
 
 async function writeConfig(home: string, servers: Record<string, unknown>): Promise<string> {

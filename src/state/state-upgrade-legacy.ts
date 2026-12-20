@@ -3,15 +3,15 @@ import { resolveAgentSessionDirs } from "../agents/session-dirs.js";
 import { listUnreferencedJsonlFiles } from "../commands/doctor-session-sqlite-discovery.js";
 import { isEmptyLegacySessionIndex } from "../config/sessions/legacy-store-inspection.js";
 import { resolveConfiguredSessionStoreTargets } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { detectManagedWorktreeStateMigration } from "../infra/state-migrations.doctor-discovery.js";
 import { listExistingRetiredStateFiles } from "../infra/state-migrations.retired-files.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import { hasLegacyStateSources, type StateUpgradeInventory } from "./state-upgrade-databases.js";
 
 export async function hasStartupLegacyStateSources(
   stateDir: string,
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   inventory: StateUpgradeInventory,
 ): Promise<boolean> {
@@ -36,7 +36,7 @@ export async function hasStartupLegacyStateSources(
 
 export async function hasStartupSessionImportSources(
   stateDir: string,
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<boolean> {
   const sessionStores = [

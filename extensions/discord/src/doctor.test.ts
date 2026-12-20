@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   collectDiscordMissingEnvTokenWarnings,
@@ -7,8 +7,8 @@ import {
   maybeRepairDiscordNumericIds,
 } from "./doctor.js";
 
-function discordConfig(discord: Record<string, unknown>): OConfig {
-  return { channels: { discord } } as OConfig;
+function discordConfig(discord: Record<string, unknown>): AurotroneConfig {
+  return { channels: { discord } } as AurotroneConfig;
 }
 
 function normalize(discord: Record<string, unknown>) {
@@ -75,7 +75,7 @@ describe("discord doctor", () => {
   });
 
   it("preserves supported provider maps and channel bindings", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         discord: {
           voice: { tts: { providers: { openai: { voice: "alloy" } } } },
@@ -274,7 +274,7 @@ describe("discord doctor", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     const warnings =
       (await discordDoctor.collectPreviewWarnings?.({

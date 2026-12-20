@@ -8,11 +8,11 @@ import {
   readCronDefaultStoreBindingInDatabase,
   readCronStorePartitionInventoryInDatabase,
   resolveUnboundCronDefaultStoreKey,
-} from "../../state/o-state-db-cron-identity-migration.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+} from "../../state/aurotrone-state-db-cron-identity-migration.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { resolveConfigDir } from "../../utils.js";
 import {
   readCronStoreStatePath,
@@ -88,14 +88,14 @@ export function resolveCronStoreKeyInDatabase(
 }
 
 const preparedDefaultSelections = new WeakMap<
-  OStateWorkerContext["admission"],
+  AurotroneStateWorkerContext["admission"],
   Map<string, Promise<CronStoreSelection>>
 >();
 
 export async function resolveCronStoreSelectionAsync(
   storePath?: string,
   env: NodeJS.ProcessEnv = process.env,
-  context = captureOStateWorkerContext({ env }),
+  context = captureAurotroneStateWorkerContext({ env }),
 ): Promise<CronStoreSelection> {
   const defaultStorePath = resolveDefaultCronStorePath(env);
   const selected = storePath?.trim();
@@ -112,7 +112,7 @@ export async function resolveCronStoreSelectionAsync(
     return selection;
   }
   const resolve = async (): Promise<CronStoreSelection> => {
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env },
       {
         type: "automationProactive.storeSelection",
@@ -152,20 +152,20 @@ export async function resolveCronStoreSelectionAsync(
 export async function resolveCronStoreKeyAsync(
   storePath?: string,
   env: NodeJS.ProcessEnv = process.env,
-  context?: OStateWorkerContext,
+  context?: AurotroneStateWorkerContext,
 ): Promise<string> {
   return requireCronStoreSelection(await resolveCronStoreSelectionAsync(storePath, env, context))
     .storeKey;
 }
 
 const preparedStoreKeys = new WeakMap<
-  OStateWorkerContext["admission"],
+  AurotroneStateWorkerContext["admission"],
   Map<string, Promise<string>>
 >();
 
 export async function prepareMutableCronStoreKey(
   storePath: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   environment: NodeJS.ProcessEnv = process.env,
 ): Promise<string> {
   const env = cloneEnvWithPlatformSemantics(environment);
@@ -182,7 +182,7 @@ export async function prepareMutableCronStoreKey(
   let pending = prepared.get(selectionKey);
   if (!pending) {
     pending = (async () => {
-      await runOStateWorkerOperation(context, async () => {});
+      await runAurotroneStateWorkerOperation(context, async () => {});
       return resolveCronStoreKeyAsync(selectedPath, env, context);
     })();
     prepared.set(selectionKey, pending);

@@ -92,7 +92,7 @@ async function readHttpCapability(gateway: string): Promise<boolean> {
               minProtocol: 3,
               maxProtocol: 4,
               client: {
-                id: "o-probe",
+                id: "aurotrone-probe",
                 version: "http-auth-bench",
                 platform: "node",
                 mode: "probe",
@@ -196,13 +196,13 @@ const redirectServer = http.createServer((req, res) => {
   if (req.method !== "OPTIONS") {
     redirectRequests.push({
       method: req.method ?? "GET",
-      gatewayCredential: Boolean(req.headers["x-o-gateway-authorization"]),
+      gatewayCredential: Boolean(req.headers["x-aurotrone-gateway-authorization"]),
     });
   }
   res.writeHead(200, {
     "Access-Control-Allow-Origin": req.headers.origin ?? "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "content-type, x-o-gateway-authorization",
+    "Access-Control-Allow-Headers": "content-type, x-aurotrone-gateway-authorization",
   });
   res.end();
 });
@@ -233,7 +233,7 @@ const server = http.createServer((req, res) => {
   };
   requests.push(entry);
   if (mode.startsWith("redirect-") && entry.path === "/tools/invoke") {
-    if (!req.headers["x-o-gateway-authorization"]) {
+    if (!req.headers["x-aurotrone-gateway-authorization"]) {
       entry.status = 401;
       res.writeHead(401, { "WWW-Authenticate": 'Basic realm="http-auth-bench"' });
     } else {
@@ -269,7 +269,7 @@ const server = http.createServer((req, res) => {
     "x-forwarded-for": clientIp,
   };
   if (mode === "strip" && entry.path === "/tools/invoke") {
-    delete headers["x-o-gateway-authorization"];
+    delete headers["x-aurotrone-gateway-authorization"];
   }
   const forward = () => {
     entry.forwarded = true;
@@ -460,7 +460,7 @@ try {
                   return {
                     elapsedMs: performance.now() - start,
                     status: response.status,
-                    accepted: response.headers.get("X-O-Gateway-Authorization-Accepted"),
+                    accepted: response.headers.get("X-Aurotrone-Gateway-Authorization-Accepted"),
                   };
                 } catch (error) {
                   return {

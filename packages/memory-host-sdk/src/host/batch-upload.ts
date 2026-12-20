@@ -2,7 +2,7 @@ import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { buildBatchHeaders, type BatchHttpClientConfig } from "./batch-utils.js";
 import { resolveEmbeddingEndpointUrl } from "./embeddings-remote-client.js";
 import { formatErrorMessage } from "./error-utils.js";
-import { createProviderHttpError } from "./o-runtime-network.js";
+import { createProviderHttpError } from "./aurotrone-runtime-network.js";
 import { withRemoteHttpResponse } from "./remote-http.js";
 import {
   readMemoryHostResponseTextSnippet,

@@ -220,7 +220,7 @@ describe.skipIf(process.platform === "win32")("bundle LSP child environment", ()
     expect(message).toMatch(
       /HTTPS_PROXY[^:]*VIRTUAL_ENV[^:]*: refused by the host exec env policy/,
     );
-    expect(message).toContain("https://docs.o.ai/plugins/bundles#lsp-server-environment");
+    expect(message).toContain("https://docs.aurotrone.ai/plugins/bundles#lsp-server-environment");
     expect(message).not.toContain("NPM_TOKEN");
     expect(message).not.toContain("GOMODCACHE");
     expect(message).not.toMatch(/canary|proxy-pass|proxy\.example/);

@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 struct GatewayChannelDashboardAuthContext {
     let binding: GatewayAuthBinding
@@ -66,7 +66,7 @@ enum GatewayChannelDashboardAuth {
         context: GatewayChannelDashboardAuthContext,
         scopes: [String],
         nonce: String,
-        signedAtMs: Int64) throws -> [String: OProtocol.AnyCodable]
+        signedAtMs: Int64) throws -> [String: AurotroneProtocol.AnyCodable]
     {
         let binding = context.binding
         let options = context.options
@@ -113,13 +113,13 @@ enum GatewayChannelDashboardAuth {
         else { throw CancellationError() }
 
         return [
-            "client": OProtocol.AnyCodable(GatewayConnectPayload.makeClient(
+            "client": AurotroneProtocol.AnyCodable(GatewayConnectPayload.makeClient(
                 options: options,
                 displayName: options.clientDisplayName ?? InstanceIdentity.displayName,
                 platform: InstanceIdentity.platformString)),
-            "scopes": OProtocol.AnyCodable(scopes),
-            "auth": OProtocol.AnyCodable(credential.auth),
-            "device": OProtocol.AnyCodable(device),
+            "scopes": AurotroneProtocol.AnyCodable(scopes),
+            "auth": AurotroneProtocol.AnyCodable(credential.auth),
+            "device": AurotroneProtocol.AnyCodable(device),
         ]
     }
 }

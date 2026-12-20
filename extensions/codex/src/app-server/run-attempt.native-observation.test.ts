@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { createAdmittedHostCapabilityTestFixture } from "o/plugin-sdk/plugin-test-runtime";
-import { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
 import { expect, it, vi } from "vitest";
 import { interruptCodexTurnAndWaitBestEffort } from "./attempt-client-cleanup.js";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";

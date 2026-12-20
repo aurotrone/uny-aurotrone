@@ -27,11 +27,11 @@ const target = path.resolve(archive);
 const expected = JSON.parse(
   execFileSync("tar", ["-xOf", target, "package/dist/build-info.json"], { encoding: "utf8" }),
 );
-const root = mkdtempSync(path.join(tmpdir(), "o-podman-upgrade-"));
+const root = mkdtempSync(path.join(tmpdir(), "aurotrone-podman-upgrade-"));
 const prefix = path.join(root, "npm");
 const state = path.join(root, "state");
-let packageRoot = path.join(prefix, "lib/node_modules/o");
-let cli = path.join(packageRoot, "o.mjs");
+let packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
+let cli = path.join(packageRoot, "aurotrone.mjs");
 const token = randomUUID();
 const env = {
   ...process.env,
@@ -180,7 +180,7 @@ const createSession = (key) => rpc("sessions.create", { key });
 const list = () => json(output(["sandbox", "list", "--json"])).containers;
 const inspect = (name) => {
   const [value] = JSON.parse(execFileSync("podman", ["inspect", name], { env, encoding: "utf8" }));
-  const configHash = value.Config?.Labels?.["o.configHash"];
+  const configHash = value.Config?.Labels?.["aurotrone.configHash"];
   assert.match(value.Id, /^[a-f0-9]{64}$/u);
   assert.ok(typeof configHash === "string" && configHash.length > 0, "missing runtime config hash");
   return { id: value.Id, configHash };
@@ -219,7 +219,7 @@ try {
     "--no-audit",
     "--no-fund",
     ...(npmMajor >= 12 ? ["--allow-scripts=aurotrone"] : []),
-    "o@" + baseline,
+    "aurotrone@" + baseline,
   ]);
   const baselineBuild = installedBuild();
   assert.notDeepEqual(baselineBuild, expected, "baseline already has the candidate build");
@@ -270,9 +270,9 @@ try {
   process.stdout.write(updatedOutput);
   const prepared = parseJsonOutputValues(updatedOutput).findLast((value) => value?.runId);
   if (prepared?.status === "running" && prepared.phase === "activating") {
-    await startGateway(path.join(state, "git-install/o-launcher.mjs"), "activation");
-    packageRoot = path.join(state, "git-install/o");
-    cli = path.join(packageRoot, "o.mjs");
+    await startGateway(path.join(state, "git-install/aurotrone-launcher.mjs"), "activation");
+    packageRoot = path.join(state, "git-install/aurotrone");
+    cli = path.join(packageRoot, "aurotrone.mjs");
     const serving = json(
       output(["gateway", "probe", "--url", "ws://127.0.0.1:" + port, "--token", token, "--json"]),
     ).targets.find((entry) => entry.url === "ws://127.0.0.1:" + port);

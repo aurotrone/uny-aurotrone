@@ -29,7 +29,7 @@ import {
   verifyReleaseWorkflowRun,
 } from "./release-tooling-identity.mjs";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const CHANNEL = "linux-stable";
 const INITIAL_BODY = "Aurotrone Linux update channel. Publication is not complete.";
 const METADATA_LIMIT = 1024 * 1024;
@@ -144,7 +144,7 @@ function authorizeWrite(mode, options) {
     runAttempt: process.env.GITHUB_RUN_ATTEMPT,
     workflowPath:
       mode === "finalize-core"
-        ? ".github/workflows/o-release-publish.yml"
+        ? ".github/workflows/aurotrone-release-publish.yml"
         : mode === "publish"
           ? ".github/workflows/linux-app-release.yml"
           : ".github/workflows/linux-app-mirror.yml",
@@ -173,18 +173,18 @@ function assetUrl(tag, name) {
 }
 
 function manifestName(version) {
-  return `O-${version}-linux.json`;
+  return `Aurotrone-${version}-linux.json`;
 }
 
 function bundleNames(version) {
   return {
-    appimage: `O-${version}-amd64.AppImage`,
-    deb: `O-${version}-amd64.deb`,
-    windows: `O-${version}-windows-x86_64.exe`,
+    appimage: `Aurotrone-${version}-amd64.AppImage`,
+    deb: `Aurotrone-${version}-amd64.deb`,
+    windows: `Aurotrone-${version}-windows-x86_64.exe`,
     desktop: [
-      `O-${version}-darwin-aarch64.dmg`,
-      `O-${version}-darwin-aarch64.app.tar.gz`,
-      `O-${version}-windows-x86_64.exe`,
+      `Aurotrone-${version}-darwin-aarch64.dmg`,
+      `Aurotrone-${version}-darwin-aarch64.app.tar.gz`,
+      `Aurotrone-${version}-windows-x86_64.exe`,
     ],
     checksums: "SHA256SUMS.linux-app.txt",
   };
@@ -1380,7 +1380,7 @@ function main(args = process.argv.slice(2)) {
       "Expected the trusted updater public key",
     );
   }
-  const directory = mkdtempSync(join(tmpdir(), "o-linux-channel-"));
+  const directory = mkdtempSync(join(tmpdir(), "aurotrone-linux-channel-"));
   try {
     const github = new GitHub(directory, mode, values);
     if (mode !== "finalize-core") {

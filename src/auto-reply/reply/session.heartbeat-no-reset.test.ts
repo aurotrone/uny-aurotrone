@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 it("keeps an expired session unchanged for heartbeat and resets on the next user turn", async () => {
-  stateDir = tempDirs.make("o-heartbeat-reset-");
+  stateDir = tempDirs.make("aurotrone-heartbeat-reset-");
   const storePath = path.join(stateDir, "sessions.json");
   const sessionKey = "agent:main:main:user123";
   const staleTime = Date.now() - 25 * 60 * 60 * 1000;

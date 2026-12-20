@@ -118,7 +118,7 @@ function traceCommand(file: string): string | null {
   let current = file;
   for (let hop = 0; hop < 4; hop++) {
     const real = realpath(current);
-    if (path.basename(real) === "o.mjs") {
+    if (path.basename(real) === "aurotrone.mjs") {
       return path.dirname(real);
     }
     let text = "";
@@ -206,7 +206,7 @@ async function resolveSupervisor(
     }
     return {
       supervisor: "systemd",
-      unit: `o-update-recovery${resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE)}`,
+      unit: `aurotrone-update-recovery${resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE)}`,
       serviceDir: resolveSystemdUserUnitDir(home, env.XDG_CONFIG_HOME),
     };
   }
@@ -218,7 +218,7 @@ async function resolveSupervisor(
     const profile = env.AUROTRONE_PROFILE?.trim();
     return {
       supervisor: "launchd",
-      unit: `ai.o.update-recovery${profile && profile !== "default" ? `.${profile}` : ""}`,
+      unit: `ai.aurotrone.update-recovery${profile && profile !== "default" ? `.${profile}` : ""}`,
       domain,
       log: path.join(change.stateDir, "logs", "update-recovery.log"),
       serviceDir: path.join(home, "Library", "LaunchAgents"),
@@ -318,7 +318,7 @@ async function planRecovery(
     const shown = await git(run, dir, "rev-parse", "--show-toplevel");
     return ok(shown) ? realpath(shown.output.trim()) : null;
   };
-  const launcher = path.join(change.prefix, "o-launcher.mjs");
+  const launcher = path.join(change.prefix, "aurotrone-launcher.mjs");
   const legacyPath = legacyLinkPath(change);
   const legacy = realpath(legacyPath);
   const entry = service.entry ? realpath(service.entry) : "";

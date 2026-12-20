@@ -2,7 +2,7 @@ import {
   createAssistantMessageEventStream,
   type AssistantMessage,
   type Model,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, vi } from "vitest";
 import { createQueuedAssistantStream } from "../test-helpers/assistant-event-stream.test-support.js";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";

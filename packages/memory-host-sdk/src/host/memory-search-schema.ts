@@ -1,4 +1,4 @@
-import type { SearchSchema } from "./o-runtime-sqlite.js";
+import type { SearchSchema } from "./aurotrone-runtime-sqlite.js";
 
 export function memoryTextSearchSchema(tokenizer: "unicode61" | "trigram"): SearchSchema {
   const mode = tokenizer === "trigram" ? { mode: "trigram" as const } : {};

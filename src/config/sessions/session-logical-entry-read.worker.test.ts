@@ -10,22 +10,22 @@ import {
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../../state/o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import * as executionOwner from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import * as executionOwner from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntryForAdmission } from "./session-accessor.sqlite-entry-admission.js";
 import {
   loadSessionEntry,
@@ -41,9 +41,9 @@ import {
   withSessionEntriesFromStoresInWorker,
 } from "./session-entry-read-runtime.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await state.cleanup();
@@ -53,26 +53,26 @@ function storedScope(storePath: string, scope: Partial<SessionAccessScope> = {})
   return { agentId: "ops", env: state.env, storePath, sessionKey: "global", ...scope };
 }
 
-function holdExecution(shouldHold: (execution: OAgentDatabaseExecution) => boolean) {
+function holdExecution(shouldHold: (execution: AurotroneAgentDatabaseExecution) => boolean) {
   const gate = {
     entered: createDeferredCore(),
     release: createDeferredCore(),
     armed: true,
     restore: () => intercept.mockRestore(),
   };
-  const hold = async (execution: OAgentDatabaseExecution) => {
+  const hold = async (execution: AurotroneAgentDatabaseExecution) => {
     if (gate.armed && shouldHold(execution)) {
       gate.armed = false;
       gate.entered.resolve();
       await gate.release.promise;
     }
   };
-  const capture = executionOwner.captureOAgentDatabaseExecutionAsync;
+  const capture = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
   const intercept = vi
-    .spyOn(executionOwner, "captureOAgentDatabaseExecutionAsync")
+    .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync")
     .mockImplementation(async (...args) => {
       const execution = await capture(...args);
-      const prepare: OAgentDatabaseExecution["prepare"] = async (source) => {
+      const prepare: AurotroneAgentDatabaseExecution["prepare"] = async (source) => {
         await hold(execution);
         await execution.prepare(source);
       };
@@ -134,7 +134,7 @@ it("preserves legacy entry metadata and SQLite creation without materializing th
       agentId,
       sessionKey: `agent:${agentId}:main`,
     });
-    const databasePath = resolveOAgentSqlitePath(scope);
+    const databasePath = resolveAurotroneAgentSqlitePath(scope);
     expect(fs.existsSync(databasePath)).toBe(false);
     if (reader === "native") {
       expect(loadSessionEntry(scope)).toBeUndefined();
@@ -164,7 +164,7 @@ it.each(["read", "admission"] as const)(
   async (kind) => {
     const agentId = `first-${kind}`;
     const scope = { agentId, env: state.env, sessionKey: `agent:${agentId}:missing` };
-    const databasePath = resolveOAgentSqlitePath(scope);
+    const databasePath = resolveAurotroneAgentSqlitePath(scope);
     expect(fs.existsSync(databasePath)).toBe(false);
     const results = await Promise.allSettled(
       Array.from({ length: 15 }, () => readFirstSession(kind, scope)),
@@ -213,12 +213,12 @@ it("preserves logical and physical owners without parent SQLite calls", async ()
       },
     );
   }
-  unregisterOAgentDatabase({
+  unregisterAurotroneAgentDatabase({
     agentId: "ops",
-    path: resolveOAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(unregistered))),
+    path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(unregistered))),
     env: state.env,
   });
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   const observer = observeParentSqlite();
   try {
     const calibration = openNodeSqliteDatabase(":memory:");
@@ -248,12 +248,12 @@ it.each(["before-consume", "after-consume"])(
   async (stage) => {
     const scope = storedScope(state.statePath("consumed-read", stage, "sessions.json"));
     replaceSessionEntrySync(scope, { sessionId: "consumed-session", updatedAt: 1 });
-    const unrelatedPath = openOAgentDatabase({ agentId: "unrelated", env: state.env }).path;
-    await closeOAgentDatabasesAsync();
+    const unrelatedPath = openAurotroneAgentDatabase({ agentId: "unrelated", env: state.env }).path;
+    await closeAurotroneAgentDatabasesAsync();
     let registryChange: Promise<void> | undefined;
     let consumed = 0;
     const changeRegistry = () =>
-      unregisterOAgentDatabase({
+      unregisterAurotroneAgentDatabase({
         agentId: "unrelated",
         path: unrelatedPath,
         env: state.env,
@@ -307,9 +307,9 @@ it("retains the captured relative locator and environment across worker preparat
 
 it("keeps writable schema-repair admission for a logical read", async () => {
   const scope = { agentId: "creating", env: state.env, sessionKey: "global" };
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   database.db.exec("DROP INDEX idx_agent_session_nodes_label");
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await expect(readSessionEntryInWorker(scope)).resolves.toBeUndefined();
   const inspect = openNodeSqliteDatabase(database.path, { readOnly: true });
   try {
@@ -334,18 +334,18 @@ it.for([
     replaceSessionEntrySync(scope, { sessionId: "selected-row", updatedAt: 1 });
     const target = toDatabaseOptions(resolveSqliteScope(scope));
     if (change === "file") {
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
     }
     const writerEntered = createDeferredCore();
     const releaseWriter = createDeferredCore();
     let priorWriter: Promise<void> | undefined;
-    const capture = executionOwner.captureOAgentDatabaseExecutionAsync;
+    const capture = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
     const intercept = vi
-      .spyOn(executionOwner, "captureOAgentDatabaseExecutionAsync")
+      .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync")
       .mockImplementationOnce(async (...args) => {
         intercept.mockRestore();
         const execution = await capture(...args);
-        priorWriter = runOAgentWorkerWrite(target, async () => {
+        priorWriter = runAurotroneAgentWorkerWrite(target, async () => {
           writerEntered.resolve();
           await releaseWriter.promise;
         });
@@ -370,7 +370,7 @@ it.for([
         ),
         signal,
       );
-      const databasePath = resolveOAgentSqlitePath(target);
+      const databasePath = resolveAurotroneAgentSqlitePath(target);
       if (change === "file") {
         fs.renameSync(databasePath, `${databasePath}.original`);
         fs.copyFileSync(`${databasePath}.original`, databasePath);
@@ -378,7 +378,7 @@ it.for([
         callerCurrent = false;
       }
       if (registration === "changed") {
-        registerOAgentDatabase({
+        registerAurotroneAgentDatabase({
           agentId: "ops",
           path: databasePath,
           env: state.env,
@@ -404,7 +404,7 @@ it.each([
   "preserves a populated incognito owner for an explicit locator ($agentId, $keyKind)",
   async ({ agentId, keyKind }) => {
     const owner = { agentId: `ops-memory-${agentId ?? "missing"}-${keyKind}`, env: state.env };
-    const storePath = resolveIncognitoOAgentSqlitePath(owner);
+    const storePath = resolveIncognitoAurotroneAgentSqlitePath(owner);
     const canonicalKey = `agent:${owner.agentId}:dashboard:incognito-topic`;
     const sessionKey = keyKind === "qualified" ? canonicalKey : "dashboard:incognito-topic";
     const ownedScope = { ...owner, storePath, sessionKey: canonicalKey };
@@ -437,7 +437,7 @@ it.each([
 
 it("leaves absent storage absent when a read-only phase has no admitted cohort", async () => {
   const scope = { agentId: "readonly-absent-cohort", env: state.env, sessionKey: "global" };
-  const databasePath = resolveOAgentSqlitePath(scope);
+  const databasePath = resolveAurotroneAgentSqlitePath(scope);
   expect(fs.existsSync(databasePath)).toBe(false);
   await expect(readSessionEntryReadOnlyInWorker(scope)).resolves.toBeUndefined();
   expect(fs.existsSync(databasePath)).toBe(false);

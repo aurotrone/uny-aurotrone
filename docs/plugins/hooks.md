@@ -46,7 +46,7 @@ Create a local `hook-demo` directory with these files:
 }
 ```
 
-```json o.plugin.json
+```json aurotrone.plugin.json
 {
   "id": "hook-demo",
   "name": "Hook Demo",
@@ -56,7 +56,7 @@ Create a local `hook-demo` directory with these files:
 ```
 
 ```typescript index.ts
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "hook-demo",

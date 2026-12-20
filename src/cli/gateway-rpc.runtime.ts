@@ -3,7 +3,7 @@ import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
 } from "../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { callGateway, isImplicitLocalGatewayTarget } from "../gateway/call.js";
 import { assertGatewayCliMessageContext } from "../gateway/operator-cli-message-input.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
@@ -25,7 +25,7 @@ export type GatewayRpcExtraOptions = {
 };
 
 type GatewayCliTransportRpcOpts = Omit<GatewayRpcOpts, "timeout"> & {
-  config?: OConfig;
+  config?: AurotroneConfig;
   timeout?: string | null;
   localPortOverride?: number;
 };

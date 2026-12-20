@@ -4,16 +4,16 @@ import Observation
 /// Native enrollment owns credentials and approval checks; views receive display data only.
 /// Node approval and chat access are separate grants, never one six-digit ceremony.
 @MainActor
-protocol OnboardingOIDService {
+protocol OnboardingAurotroneIDService {
     var unavailableReason: String? { get }
     var accountUnavailableReason: String? { get }
-    func start(_ intent: OnboardingOIDIntent) async throws -> OnboardingOIDStep
-    func perform(_ action: OnboardingOIDAction) async throws -> OnboardingOIDStep
+    func start(_ intent: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep
+    func perform(_ action: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep
     func withdrawApproval()
     func cancel()
 }
 
-extension OnboardingOIDService {
+extension OnboardingAurotroneIDService {
     func withdrawApproval() {}
 
     var accountUnavailableReason: String? {
@@ -21,9 +21,9 @@ extension OnboardingOIDService {
     }
 }
 
-enum OnboardingOIDIntent { case makeReachable, connect, joinNode }
+enum OnboardingAurotroneIDIntent { case makeReachable, connect, joinNode }
 
-enum OnboardingOIDAction {
+enum OnboardingAurotroneIDAction {
     case resumeV2, discardV2
     case signIn, switchAccount, selectAuro(String), saveRecoveryKit, confirmRecoveryKit, requestNode, checkApproval,
          requestChat
@@ -44,7 +44,7 @@ struct OnboardingAuro: Identifiable, Equatable {
     let online: Bool?
 }
 
-enum OnboardingOIDStep: Equatable {
+enum OnboardingAurotroneIDStep: Equatable {
     enum Approver: Equatable {
         case ownerDevice, memberDevice, auroOwner
     }
@@ -88,10 +88,10 @@ enum OnboardingOIDStep: Equatable {
     /// `role`: the invite's role; nil when another of the member's devices approved this Mac, which
     /// then has the account's role.
     case memberConnected(auro: String, device: String, role: String?)
-    case problem(OnboardingOIDProblem)
+    case problem(OnboardingAurotroneIDProblem)
 }
 
-enum OnboardingOIDProblem: Equatable {
+enum OnboardingAurotroneIDProblem: Equatable {
     case auroOffline(auro: String)
     case denied(auro: String)
     case expired(auro: String)
@@ -104,7 +104,7 @@ enum OnboardingOIDProblem: Equatable {
     case signInFailed
 }
 
-extension OnboardingOIDStep {
+extension OnboardingAurotroneIDStep {
     /// The code is shown and the service is waiting for the owner's decision.
     var isAwaitingApproval: Bool {
         switch self {
@@ -124,8 +124,8 @@ extension OnboardingOIDStep {
 
 @MainActor
 @Observable
-final class OnboardingOIDModel {
-    private(set) var step: OnboardingOIDStep = .signIn
+final class OnboardingAurotroneIDModel {
+    private(set) var step: OnboardingAurotroneIDStep = .signIn
     private(set) var busy = false
     enum ApprovalProgress {
         case requesting, waiting, withdrawing
@@ -135,16 +135,16 @@ final class OnboardingOIDModel {
     private(set) var error: String?
     let unavailableReason: String?
     let accountUnavailableReason: String?
-    @ObservationIgnored private let service: any OnboardingOIDService
+    @ObservationIgnored private let service: any OnboardingAurotroneIDService
     @ObservationIgnored private let onNodeConnected: (String) -> Void
     @ObservationIgnored private let onJoined: (String) throws -> Void
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var wait: Task<Void, Never>?
 
     init(
-        service: any OnboardingOIDService,
+        service: any OnboardingAurotroneIDService,
         onNodeConnected: @escaping (String) -> Void = { _ in },
-        onJoined: @escaping (String) throws -> Void = { try MacOIDJoinCompletion.finish(auro: $0) })
+        onJoined: @escaping (String) throws -> Void = { try MacAurotroneIDJoinCompletion.finish(auro: $0) })
     {
         self.service = service
         self.onNodeConnected = onNodeConnected
@@ -154,7 +154,7 @@ final class OnboardingOIDModel {
     }
 
     @discardableResult
-    func begin(_ intent: OnboardingOIDIntent) -> Task<Void, Never>? {
+    func begin(_ intent: OnboardingAurotroneIDIntent) -> Task<Void, Never>? {
         self.cancel()
         self.step = intent == .joinNode ? .nodeInvitation : .signIn
         guard self.unavailableReason == nil else { return nil }
@@ -162,7 +162,7 @@ final class OnboardingOIDModel {
     }
 
     @discardableResult
-    func perform(_ action: OnboardingOIDAction) -> Task<Void, Never>? {
+    func perform(_ action: OnboardingAurotroneIDAction) -> Task<Void, Never>? {
         guard !self.busy, self.unavailableReason == nil else { return nil }
         self.wait?.cancel()
         self.wait = nil
@@ -198,7 +198,7 @@ final class OnboardingOIDModel {
         self.step = .signIn
     }
 
-    private func run(_ operation: @escaping @MainActor () async throws -> OnboardingOIDStep)
+    private func run(_ operation: @escaping @MainActor () async throws -> OnboardingAurotroneIDStep)
         -> Task<Void, Never>
     {
         self.busy = true
@@ -220,7 +220,7 @@ final class OnboardingOIDModel {
         return task
     }
 
-    private func show(_ step: OnboardingOIDStep) throws {
+    private func show(_ step: OnboardingAurotroneIDStep) throws {
         self.step = step
         switch step {
         case let .nodeConnection(auro, true): self.onNodeConnected(auro)

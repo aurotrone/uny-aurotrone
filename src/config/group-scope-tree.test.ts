@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "./config.js";
+import type { AurotroneConfig } from "./config.js";
 import {
   resolveChannelGroupRequireMention,
   resolveChannelGroupToolsPolicy,
@@ -126,7 +126,7 @@ describe("resolveScopeRequireMention", () => {
       const tree: ScopeTree = { scopes: { room: node } };
       const cfg = {
         channels: { whatsapp: { groups: { room: node } } },
-      } as OConfig;
+      } as AurotroneConfig;
 
       expect(
         resolveScopeRequireMention({
@@ -343,7 +343,7 @@ describe("flat group policy adapters", () => {
     const defaults = { requireMention: false, tools: { deny: ["exec"] } };
     const cfg = {
       channels: { signal: { groups: { room, "*": defaults } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     expect(resolveChannelGroupRequireMention({ cfg, channel: "signal", groupId: "room" })).toBe(
       false,
     );
@@ -363,7 +363,7 @@ describe("flat group policy adapters", () => {
   ])("preserves configured-group identity for $groupId", ({ groupId, expected }) => {
     const cfg = {
       channels: { signal: { groups: { "*": {}, Room: {} } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     expect(
       resolveChannelGroupRequireMention({
         cfg,
@@ -391,7 +391,7 @@ describe("flat group policy adapters", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     expect(
       resolveChannelGroupToolsPolicy({
         cfg,
@@ -421,7 +421,7 @@ describe("flat group policy adapters", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     expect(
       resolveChannelGroupToolsPolicy({
         cfg,

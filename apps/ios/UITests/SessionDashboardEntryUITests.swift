@@ -61,11 +61,11 @@ final class SessionDashboardEntryUITests: XCTestCase {
         XCTAssertEqual(endpoint.scheme, "ws")
         XCTAssertEqual(endpoint.host, "127.0.0.1")
         self.app.launchArguments = [
-            "--o-reset-onboarding",
-            "--o-initial-destination",
+            "--aurotrone-reset-onboarding",
+            "--aurotrone-initial-destination",
             "chat",
-            "--o-ui-test-readiness",
-            "--o-appearance",
+            "--aurotrone-ui-test-readiness",
+            "--aurotrone-appearance",
             appearance,
             "-AppleLanguages",
             "(en)",

@@ -154,7 +154,7 @@ export async function withWorktreeGitConfig<T>(
     );
   }
   check();
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-git-config-"));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-git-config-"));
   let active = true;
   const pending = new Set<Promise<unknown>>();
   const assertActive = composeSessionSourceAssertion([guard.beforeRun], (assertSource) => {

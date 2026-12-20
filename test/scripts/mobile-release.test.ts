@@ -9,7 +9,7 @@ import { commit, git, write } from "./mobile-release-git.test-support.js";
 const script = path.join(process.cwd(), "scripts/mobile-release.mjs");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const metadataPath = "apps/ios/CHANGELOG.md";
-const uploadRef = "refs/o/mobile-releases/ios/2026.9.20-8";
+const uploadRef = "refs/aurotrone/mobile-releases/ios/2026.9.20-8";
 const originalMetadata = "# iOS releases\n\n## Unreleased\n\nHistorical notes.\n";
 const read = (root: string, file: string) => fs.readFileSync(path.join(root, file), "utf8");
 const json = (root: string, file: string) => JSON.parse(read(root, file));
@@ -56,7 +56,7 @@ function fixture(
   testflight?: ReturnType<typeof testflightPlan>,
   shallow = false,
 ) {
-  const directory = tempDirs.make("o-mobile-release-");
+  const directory = tempDirs.make("aurotrone-mobile-release-");
   const remote = path.join(directory, "origin.git");
   let root = path.join(directory, "checkout");
   const recovery = path.join(directory, "recovery");
@@ -283,7 +283,7 @@ def build_release_artifacts!(artifact: "all")
   raise "Synthetic archive failure" if ENV["FIXTURE_RELEASE_FAILURE"] == "build"
   FileUtils.mkdir_p("apps/android/build/release-artifacts")
   %w(play wear).each do |audience|
-    file = "apps/android/build/release-artifacts/o-2026.9.20-#{audience}-release.aab"
+    file = "apps/android/build/release-artifacts/aurotrone-2026.9.20-#{audience}-release.aab"
     File.write(file, "synthetic signed #{audience} bundle")
     File.write("#{file}.sha256", "#{Digest::SHA256.file(file).hexdigest}  #{File.basename(file)}\n")
   end
@@ -319,7 +319,7 @@ $lanes.fetch(:release_upload).call(destination: ARGV.fetch(0).delete_prefix("des
     OPENAI_API_KEY: "synthetic-key",
     GITHUB_ACTIONS: "false",
     GITHUB_EVENT_NAME: "workflow_dispatch",
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_REF: "",
     GITHUB_SHA: "",
     GITHUB_RUN_ATTEMPT: "",
@@ -456,7 +456,7 @@ describe("mobile release CLI", () => {
         gradleWearCode: "2026090251",
       });
       expect(
-        f.ref("refs/o/mobile-releases/android/v2/2026.9.2/0/1/2026090250-2026090251"),
+        f.ref("refs/aurotrone/mobile-releases/android/v2/2026.9.2/0/1/2026090250-2026090251"),
       ).toBe(f.base);
       expect(f.ref("main")).toBe(f.base);
       expect(manualNotes.map((file) => read(f.root, file))).toEqual(original);
@@ -497,7 +497,7 @@ describe("mobile release CLI", () => {
         false,
         false,
       ]);
-      expect(git(f.remote, "for-each-ref", "--format=%(refname)", "refs/o")).toBe("");
+      expect(git(f.remote, "for-each-ref", "--format=%(refname)", "refs/aurotrone")).toBe("");
       expect(exists(f.recovery, "source")).toBe(true);
       expect(read(f.recovery, "artifacts/notes-joined.apk")).toBe(
         "Generator finished before artifact collection.",
@@ -530,7 +530,7 @@ describe("mobile release CLI", () => {
         expectResult(
           rejected,
           1,
-          "exact workflow_dispatch or schedule commit on o/o main",
+          "exact workflow_dispatch or schedule commit on aurotrone/aurotrone main",
         );
         expect(f.audit()).toHaveLength(1);
         expect(exists(f.recovery, "source")).toBe(false);
@@ -659,7 +659,7 @@ describe("mobile release CLI", () => {
   it("stages an existing App Store build for TestFlight and recovers its frozen notes without uploading", () => {
     const storeBuild = build({ id: "store-build" });
     const f = fixture("ios", testflightPlan([storeBuild]));
-    const existingRef = "refs/o/mobile-releases/ios/2026.9.20-7";
+    const existingRef = "refs/aurotrone/mobile-releases/ios/2026.9.20-7";
     git(f.root, "push", "origin", `${f.base}:${existingRef}`);
     const result = f.invoke("run", ["--destination", "testflight"], { FIXTURE_STAGE_FAIL: "1" });
     expectResult(result, 1, "Synthetic metadata stage refused after upload");
@@ -706,7 +706,7 @@ describe("mobile release CLI", () => {
         true,
       );
       if (outcome !== "deferred-review") {
-        git(f.root, "push", "origin", `${f.base}:refs/o/mobile-releases/ios/2026.9.20-7`);
+        git(f.root, "push", "origin", `${f.base}:refs/aurotrone/mobile-releases/ios/2026.9.20-7`);
       }
       const result = f.invoke("run", ["--destination", "testflight"], { OPENAI_API_KEY: "" });
       expect(fs.existsSync(f.uploadAudit)).toBe(false);

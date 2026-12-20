@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import { WizardCancelledError } from "o/plugin-sdk/setup";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildLlamaCppModel,

@@ -23,7 +23,7 @@ const provisionRef = execFileSync(
     encoding: "utf8",
   },
 ).trim();
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "o-pr-bootstrap-measure-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-pr-bootstrap-measure-"));
 const measure = path.join(scratch, "flows.jsonl");
 const load = os.loadavg();
 const provisionSource = path.join(scratch, "provision-source");

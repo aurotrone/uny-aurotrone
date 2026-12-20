@@ -5,8 +5,8 @@ import {
   type TraceNormalizer,
   type WireRecorder,
   type DeliveryTraceDispatch,
-} from "o/plugin-sdk/channel-contract-testing";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-contract-testing";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect } from "vitest";
 import { markSlackStreamsStopped } from "./streaming.js";
 
@@ -18,7 +18,7 @@ export const BLOCKS_FINAL_TEXT = "Release 2026.1.0 is ready to ship.";
 
 const releaseButtons = [
   { label: "Approve release", action: { type: "callback", value: "approve-release" } },
-  { label: "Release notes", url: "https://docs.o.ai/release" },
+  { label: "Release notes", url: "https://docs.aurotrone.ai/release" },
 ];
 export const BLOCKS_FINAL_PRESENTATION = {
   blocks: [{ type: "buttons", buttons: releaseButtons }],

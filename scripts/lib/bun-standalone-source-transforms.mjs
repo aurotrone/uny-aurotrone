@@ -524,7 +524,7 @@ export function createStandaloneSourceTransforms({
 
   function context(plugin, config, emissions) {
     const api = {
-      meta: { oStandaloneSource: true },
+      meta: { aurotroneStandaloneSource: true },
       parse(code, options = {}) {
         return programOf(parse, code, options.filename);
       },
@@ -679,7 +679,7 @@ export function createStandaloneSourceTransforms({
         edits.push({
           start: node.start,
           end: node.end,
-          value: `new URL(${JSON.stringify(record.runtimePath)}, globalThis.__oStandaloneRootUrl).href`,
+          value: `new URL(${JSON.stringify(record.runtimePath)}, globalThis.__aurotroneStandaloneRootUrl).href`,
         });
         return;
       }

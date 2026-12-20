@@ -1,4 +1,4 @@
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import { createCanonicalDirListCommand } from "./dir-list-worker-command.js";
 
 const CANONICAL_PATH_CHANGED_EXIT_CODE = 78;

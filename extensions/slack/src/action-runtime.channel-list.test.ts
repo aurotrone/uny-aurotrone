@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import { handleSlackAction, type SlackActionContext } from "./action-runtime.js";
 import { createSlackActions } from "./channel-actions.js";
@@ -36,14 +36,14 @@ const conversations = [
   { id: "G2", name: "mpdm-a--b-1", is_mpim: true, is_member: true },
 ];
 
-function slackConfig(overrides: Record<string, unknown> = {}): OConfig {
+function slackConfig(overrides: Record<string, unknown> = {}): AurotroneConfig {
   return {
     channels: { slack: { botToken: "xoxb-bot", dm: { groupEnabled: true }, ...overrides } },
   };
 }
 
 async function listChannels(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: Record<string, unknown> = {},
   context: SlackActionContext = direct,
 ) {

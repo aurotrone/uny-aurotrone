@@ -52,20 +52,20 @@ import { resolvePluginRegistryContent } from "../plugins/plugin-registry-compari
 import { inspectPluginRegistry } from "../plugins/plugin-registry-snapshot.js";
 import { readRetainedAgentDeletionsFromDatabase } from "../state/agent-deletion-journal.read.js";
 import type { AgentDatabaseDeletionWorkerSnapshot } from "../state/agent-deletion-journal.types.js";
-import { loadOAgentCanonicalValidationReceipt } from "../state/o-agent-canonical-validation-receipt.js";
-import { assertOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
-import { openOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-open.js";
-import { inspectORegisteredAgentDatabases } from "../state/o-agent-db-registry-listing.js";
-import { getOAgentDatabaseValidation } from "../state/o-agent-db-validation-cache.js";
-import type { DB as AgentDB } from "../state/o-agent-db.generated.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { getStateRuntimeSchemaAdmission } from "../state/o-state-db-admission.js";
-import { assertExistingOStateRuntimeSchema } from "../state/o-state-db-existing-schema.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
-import type { DB as StateDB } from "../state/o-state-db.generated.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { inspectOStateOwnershipFromDatabase } from "../state/o-state-ownership.js";
-import { readStateSchemaPublicationBlocker } from "../state/o-state-schema-publication.js";
+import { loadAurotroneAgentCanonicalValidationReceipt } from "../state/aurotrone-agent-canonical-validation-receipt.js";
+import { assertAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
+import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { getAurotroneAgentDatabaseValidation } from "../state/aurotrone-agent-db-validation-cache.js";
+import type { DB as AgentDB } from "../state/aurotrone-agent-db.generated.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { getStateRuntimeSchemaAdmission } from "../state/aurotrone-state-db-admission.js";
+import { assertExistingAurotroneStateRuntimeSchema } from "../state/aurotrone-state-db-existing-schema.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import type { DB as StateDB } from "../state/aurotrone-state-db.generated.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { inspectAurotroneStateOwnershipFromDatabase } from "../state/aurotrone-state-ownership.js";
+import { readStateSchemaPublicationBlocker } from "../state/aurotrone-state-schema-publication.js";
 
 function normalizeFixture(value: unknown, root: string): unknown {
   if (typeof value === "string") {
@@ -92,13 +92,13 @@ export async function collectQaStartupState(env: NodeJS.ProcessEnv) {
   );
   const stateDir = resolveStateDir(env);
   const root = path.dirname(stateDir);
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   const config = await createConfigIO({ env, observe: false }).readConfigFileSnapshot();
   assert.ok(config.valid, "QA fixture config must be valid");
   const raw = config.raw;
   assert.ok(typeof raw === "string", "QA fixture config must exist");
   assertNoPendingLegacyExecApprovals({ env });
-  const registered = await inspectORegisteredAgentDatabases({ env, path: statePath });
+  const registered = await inspectAurotroneRegisteredAgentDatabases({ env, path: statePath });
   assertSessionStoreMigrationComplete({
     cfg: config.sourceConfig,
     env,
@@ -106,7 +106,7 @@ export async function collectQaStartupState(env: NodeJS.ProcessEnv) {
   });
   await assertConfiguredWorkspaceStateReady({ cfg: config.sourceConfig, env });
   using shared = openNodeSqliteDatabase(statePath, { readOnly: true });
-  assertExistingOStateRuntimeSchema(shared, statePath);
+  assertExistingAurotroneStateRuntimeSchema(shared, statePath);
   assert.equal(
     executeSqliteQueryTakeFirstSync(
       shared,
@@ -223,25 +223,25 @@ export async function collectQaStartupState(env: NodeJS.ProcessEnv) {
   };
   const agents = [];
   for (const agentId of listAgentIds(config.sourceConfig).toSorted()) {
-    const pathname = resolveOAgentSqlitePath({ agentId, env });
+    const pathname = resolveAurotroneAgentSqlitePath({ agentId, env });
     let version: number;
     {
       using native = openNodeSqliteDatabase(pathname, { readOnly: true });
       assertSqliteIntegrity(native, pathname);
-      assertOAgentDatabaseForMaintenance(native, { agentId, pathname });
+      assertAurotroneAgentDatabaseForMaintenance(native, { agentId, pathname });
       version = readSqliteUserVersion(native);
     }
-    const opened = openOAgentDatabaseReadOnly({ agentId, env, path: pathname });
+    const opened = openAurotroneAgentDatabaseReadOnly({ agentId, env, path: pathname });
     assert.ok(opened.found, `Configured agent database missing: ${agentId}`);
     const database = opened.database;
     try {
-      const validation = getOAgentDatabaseValidation(database);
+      const validation = getAurotroneAgentDatabaseValidation(database);
       if (validation) {
         assert.equal(Atomics.load(new Int32Array(validation.valid), 0), 1);
         assert.equal(Atomics.load(new Int32Array(validation.canonicalReady), 0), 1);
       }
       const db = getNodeSqliteKysely<AgentDB>(database.db);
-      const canonicalReceipt = loadOAgentCanonicalValidationReceipt(database);
+      const canonicalReceipt = loadAurotroneAgentCanonicalValidationReceipt(database);
       const canonicalEntries = scanCanonicalSqliteSessionEntries(database);
       assert.equal(hasPendingCanonicalSessionValidation(database), false);
       agents.push({
@@ -357,7 +357,7 @@ export async function collectQaStartupState(env: NodeJS.ProcessEnv) {
           startupReady,
           deletionJournal,
           deletedAgents,
-          ownership: inspectOStateOwnershipFromDatabase(shared, statePath),
+          ownership: inspectAurotroneStateOwnershipFromDatabase(shared, statePath),
           schema: executeSqliteQuerySync(
             shared,
             sharedDb

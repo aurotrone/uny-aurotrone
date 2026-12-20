@@ -138,7 +138,7 @@ it("retires requester-private text after the history renderer adopts it", async 
   const canonical = {
     role: "assistant",
     content: [{ type: "text", text: "Setup code: [redacted]" }],
-    __o: { id: "pair-reply", runId: "pair-run", seq: 1 },
+    __aurotrone: { id: "pair-reply", runId: "pair-run", seq: 1 },
   };
   const h = selectHistoryHarness([canonical]);
   reduceTuiSessionProjection(h.state, {
@@ -146,7 +146,7 @@ it("retires requester-private text after the history renderer adopts it", async 
     message: {
       ...canonical,
       content: [{ type: "text", text: "synthetic-private-code" }],
-      oPrivateCommand: { content: canonical.content, text: "Setup code: [redacted]" },
+      aurotronePrivateCommand: { content: canonical.content, text: "Setup code: [redacted]" },
     },
     scope: readTuiSessionProjectionScope(h.state),
   });
@@ -190,7 +190,7 @@ const expectCalls = (count: number, ...spies: unknown[]) => {
 const assistantMessage = (content: string, id?: string, seq?: number) => ({
   role: "assistant",
   content,
-  ...(id ? { __o: { id, seq } } : {}),
+  ...(id ? { __aurotrone: { id, seq } } : {}),
 });
 const userMessage = (
   content: string,
@@ -200,7 +200,7 @@ const userMessage = (
 ) => ({
   role: "user",
   content,
-  __o: { id, seq, ...imported },
+  __aurotrone: { id, seq, ...imported },
 });
 const createDeferredHistory = (
   stateOverrides: Partial<TuiStateAccess> = { currentSessionId: "session-main" },
@@ -231,7 +231,7 @@ describe("tui session actions", () => {
       message: {
         role: "user",
         content: params.text,
-        __o: {
+        __aurotrone: {
           id: params.messageId,
           ...(params.messageSeq !== undefined ? { seq: params.messageSeq } : {}),
           ...(params.runId ? { idempotencyKey: `${params.runId}:user` } : {}),
@@ -1826,7 +1826,7 @@ describe("tui session actions", () => {
                     role: "user",
                     content: "continue",
                     timestamp: Date.now(),
-                    __o: {
+                    __aurotrone: {
                       id: "persisted-pending-user",
                       idempotencyKey: `${persistedRunId}:user`,
                       runId: "execution-run",

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listLineAccountIds, resolveLineAccount } from "./accounts.js";
 import { lineConfig as withLine } from "./channel-account.test-support.js";
@@ -23,7 +23,7 @@ describe("LINE accounts", () => {
   };
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-line-account-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-line-account-"));
     vi.stubEnv("LINE_CHANNEL_ACCESS_TOKEN", "");
     vi.stubEnv("LINE_CHANNEL_SECRET", "");
   });

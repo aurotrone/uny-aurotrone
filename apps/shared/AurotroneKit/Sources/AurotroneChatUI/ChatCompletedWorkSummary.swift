@@ -1,10 +1,10 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum ChatCompletedWorkSummary {
     /// Completed work names only its elapsed time (web chat-work-group-summary.tsx:56-62); an
     /// activity run names what it did.
-    static func label(work: ChatTranscriptRow.CompletedWork, liveTools: [OChatPendingToolCall] = []) -> String {
+    static func label(work: ChatTranscriptRow.CompletedWork, liveTools: [AurotroneChatPendingToolCall] = []) -> String {
         if work.isActivityRun { return self.activityHeadline(work.messages, liveTools: liveTools) }
         return self.workedFor(work.durationMilliseconds) ?? String(localized: "Worked")
     }
@@ -16,8 +16,8 @@ enum ChatCompletedWorkSummary {
     }
 
     static func activityHeadline(
-        _ messages: [OChatMessage],
-        liveTools: [OChatPendingToolCall] = []) -> String
+        _ messages: [AurotroneChatMessage],
+        liveTools: [AurotroneChatPendingToolCall] = []) -> String
     {
         var seen = Set<[String]>()
         var items: [ChatToolActivityItem] = []

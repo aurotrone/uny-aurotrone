@@ -47,7 +47,7 @@ suite.define(() => {
         ...gatewayOptions,
         deferredMethods: ["chat.send"],
       });
-      await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+      await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
         route.fulfill({
           status: 200,
           contentType: "text/javascript",
@@ -55,7 +55,7 @@ suite.define(() => {
         }),
       );
       await page.goto(`${suite.server.baseUrl}plugin?plugin=ui-fixture&id=proof`);
-      const dock = page.locator("o-assistant-panel");
+      const dock = page.locator("aurotrone-assistant-panel");
       const composer = dock.locator(".agent-chat__input");
       const textarea = composer.locator("textarea").first();
       await page.getByRole("button", { name: "Talk to your Home agent", exact: true }).click();
@@ -120,7 +120,7 @@ suite.define(() => {
   it("adds the reference to a saved dock draft after a reload", async () => {
     await suite.withPage({ viewport: { width: 1280, height: 860 } }, async ({ page }) => {
       await installMockGateway(page, gatewayOptions);
-      await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+      await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
         route.fulfill({
           status: 200,
           contentType: "text/javascript",
@@ -129,7 +129,7 @@ suite.define(() => {
       );
       const pluginUrl = `${suite.server.baseUrl}plugin?plugin=ui-fixture&id=proof`;
       const openCard = () => page.getByRole("button", { name: "Open card", exact: true }).click();
-      const dock = page.locator("o-assistant-panel");
+      const dock = page.locator("aurotrone-assistant-panel");
       const chips = dock.locator(".agent-chat__input .chat-attachment-thumb");
       await page.goto(pluginUrl);
       await openCard();

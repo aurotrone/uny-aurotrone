@@ -37,7 +37,7 @@ const writableChild = [
   "/tmp/readonly-parent:/tmp/readonly-parent:ro",
   "/tmp/readonly-parent/work:/tmp/readonly-parent/work:rw",
 ];
-const nonHomeWorkspace = path.join(path.parse(os.homedir()).root, "o-non-home-workspace");
+const nonHomeWorkspace = path.join(path.parse(os.homedir()).root, "aurotrone-non-home-workspace");
 
 describe("sandbox bind mounts", () => {
   it("returns only unique writable bind host roots", () => {

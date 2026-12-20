@@ -14,8 +14,8 @@ import {
 } from "../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../infra/sqlite-worker-operation-settlement.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
   createKeyedStateDomainPublication,
   type StateDomainChange,
@@ -70,7 +70,7 @@ export type PluginStateReadDependency = {
   keys: readonly string[];
 };
 
-type ReadSource = Pick<OStateWorkerContext["admission"], "isCurrent" | "assertCurrent">;
+type ReadSource = Pick<AurotroneStateWorkerContext["admission"], "isCurrent" | "assertCurrent">;
 type PluginStateReadCapture = {
   dependencies?: PluginStateReadDependency[];
   sources?: ReadSource[];
@@ -81,11 +81,11 @@ type PluginStateReadCapture = {
 
 const emptyDependencies: readonly PluginStateReadDependency[] = Object.freeze([]);
 const activeReadCaptures = resolveGlobalSingleton(
-  Symbol.for("o.pluginStateActiveReadCaptures"),
+  Symbol.for("aurotrone.pluginStateActiveReadCaptures"),
   () => new Set<PluginStateReadCapture>(),
 );
 
-const state = resolveGlobalSingleton(Symbol.for("o.pluginStatePublication"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.pluginStatePublication"), () => ({
   reads: new AsyncLocalStorage<PluginStateReadCapture>(),
   pending: new Map<string | symbol, Set<PendingPublication>>(),
   unavailable: new Set<string | symbol>(),
@@ -110,7 +110,7 @@ export function pluginStatePublicationKey(row: EntryKey): string {
 }
 
 const reconciliation = resolveGlobalSingleton(
-  Symbol.for("o.pluginStatePublicationReconciliation"),
+  Symbol.for("aurotrone.pluginStatePublicationReconciliation"),
   () => ({
     epochs: new Map<string | symbol, number>(),
     active: new Map<string | symbol, Promise<boolean>>(),
@@ -462,7 +462,7 @@ export function beginPluginStatePublication(
 
 export function withPluginStatePublication(
   createAdmission: SqliteWorkerAdmissionFactory,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   values: ReadonlyMap<string, string> | undefined,
   onCommitted?: (facts: unknown) => void,
   scope?: PluginStatePublicationScope | readonly PluginStatePublicationScope[],

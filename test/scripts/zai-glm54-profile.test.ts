@@ -58,7 +58,7 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
     expect(entry.compat?.defaultThinkingLevel).toBe("max");
     expect(captureProfileDefaultSources([entry.compat])).toMatchObject([
       {
-        profileId: "o/zai-glm-5-4",
+        profileId: "aurotrone/zai-glm-5-4",
         provider: "zai",
         model: "glm-5.4",
         scope: "catalog",
@@ -94,7 +94,7 @@ it("carries the admitted Z.AI GLM-5.4 default through selection to managed reque
   const named = prepareCandidateModelProfile({
     ...candidate,
     runtime: "aurotrone",
-    config: { agents: { defaults: { modelProfile: "o/zai-glm-5-4" } } },
+    config: { agents: { defaults: { modelProfile: "aurotrone/zai-glm-5-4" } } },
   });
   const restricted = { ...model, thinkingLevelMap: { ...model.thinkingLevelMap, max: null } };
   expect(

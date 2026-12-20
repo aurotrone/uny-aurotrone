@@ -3,15 +3,15 @@ import os from "node:os";
 import path from "node:path";
 import { resetDiagnosticEventsForTest } from "../infra/diagnostic-events.js";
 import { withEnv } from "../test-utils/env.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import { getPluginLoaderCacheState } from "./registry-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "./runtime.js";
 
-export { loadOPlugins };
+export { loadAurotronePlugins };
 
 export type TempPlugin = { dir: string; file: string; id: string };
-export type PluginLoadConfig = NonNullable<Parameters<typeof loadOPlugins>[0]>["config"];
-export type PluginRegistry = ReturnType<typeof loadOPlugins>;
+export type PluginLoadConfig = NonNullable<Parameters<typeof loadAurotronePlugins>[0]>["config"];
+export type PluginRegistry = ReturnType<typeof loadAurotronePlugins>;
 
 function chmodSafeDir(dir: string) {
   if (process.platform === "win32") {
@@ -31,7 +31,7 @@ export function mkdirSafe(dir: string) {
   chmodSafeDir(dir);
 }
 
-const fixtureRoot = fs.realpathSync(mkdtempSafe(path.join(os.tmpdir(), "o-plugin-")));
+const fixtureRoot = fs.realpathSync(mkdtempSafe(path.join(os.tmpdir(), "aurotrone-plugin-")));
 let tempDirIndex = 0;
 const prevBundledDir = process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
 const prevDisableBundledPlugins = process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
@@ -94,7 +94,7 @@ export function writePluginMetadata(params: {
     );
   }
   fs.writeFileSync(
-    path.join(params.dir, "o.plugin.json"),
+    path.join(params.dir, "aurotrone.plugin.json"),
     JSON.stringify(
       {
         id: params.id,
@@ -141,7 +141,7 @@ export function writeMultiEntryPluginPack(packageDir: string): void {
     "utf8",
   );
   fs.writeFileSync(
-    path.join(packageDir, "o.plugin.json"),
+    path.join(packageDir, "aurotrone.plugin.json"),
     JSON.stringify({ id: "pack", configSchema: EMPTY_PLUGIN_SCHEMA }),
     "utf8",
   );
@@ -174,7 +174,7 @@ export function loadBundleFixture(params: {
   const bundleRoot = path.join(workspaceDir, ".aurotrone", "extensions", params.pluginId);
   params.build(bundleRoot);
   return withEnv({ AUROTRONE_STATE_DIR: stateDir, ...params.env }, () =>
-    loadOPlugins({
+    loadAurotronePlugins({
       workspaceDir,
       onlyPluginIds: params.onlyPluginIds ?? [params.pluginId],
       config: {

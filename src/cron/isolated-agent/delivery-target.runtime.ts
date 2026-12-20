@@ -1,6 +1,6 @@
 import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.js";
 import type { ChannelId } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveOutboundChannelPlugin } from "../../infra/outbound/channel-resolution.js";
 import {
   resolveOutboundSessionRoute,
@@ -17,7 +17,7 @@ export { resolveFirstBoundAccountId } from "../../routing/bound-account-read.js"
 export { resolveProactiveDeliveryTargetWithSessionRoute } from "../../infra/outbound/targets.js";
 
 export function resolveChannelDefaultAccountIdForDelivery(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   agentId: string;
 }): string | undefined {
@@ -29,7 +29,7 @@ export function resolveChannelDefaultAccountIdForDelivery(params: {
 }
 
 export async function resolveChannelTargetForDelivery(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   agentId: string;
   input: string;
@@ -59,7 +59,7 @@ export async function resolveChannelTargetForDelivery(params: {
 }
 
 export async function resolveOutboundSessionRouteForDelivery(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   agentId: string;
   accountId?: string | null;
@@ -78,7 +78,7 @@ export async function resolveOutboundSessionRouteForDelivery(params: {
 }
 
 export function channelCanResolveOutboundSessionRoute(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   agentId: string;
 }): boolean {

@@ -15,7 +15,7 @@ const NODE_WORKER_STATUS_WAIT_MAX_MS = 20_000;
 const NODE_WORKER_RESULT_JSON_MAX_BYTES = 64 * 1024;
 const NODE_WORKER_ERROR_TEXT_MAX_BYTES = 4 * 1024;
 const NODE_WORKER_CONNECTION_FAILURE_CAUSE_MAX_BYTES = 64 * 1024;
-export const NODE_WORKER_CONNECTION_FAILURE_MESSAGE_TYPE = "o-worker-connection-failure-v1";
+export const NODE_WORKER_CONNECTION_FAILURE_MESSAGE_TYPE = "aurotrone-worker-connection-failure-v1";
 
 function isNonNegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;

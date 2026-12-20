@@ -29,7 +29,7 @@ describe("ACP accepted cancellation ownership", () => {
   installAcpSessionManagerTestLifecycle();
 
   it("cancels only the accepted snapshot and records queued cancellation signals before releasing the actor", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const state = fixture({ parented: true });
       const actorGate = gate();
       state.getStatus.mockImplementationOnce(async () => {
@@ -70,7 +70,7 @@ describe("ACP accepted cancellation ownership", () => {
   });
 
   it("cancels a queued exact instance without terminalizing its same-id predecessor", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const state = fixture({ parented: true });
       const turnGate = gate();
       let activeSignal: AbortSignal | undefined;
@@ -176,7 +176,7 @@ describe("ACP accepted cancellation ownership", () => {
   });
 
   it("keeps failed backend cancellation attached to Stop until the producer settles", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const state = fixture({ parented: true });
       const turnGate = gate();
       const cancelEntered = createDeferred();

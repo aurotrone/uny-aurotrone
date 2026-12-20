@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { explainToolAvailability } from "./tool-availability-explanation.js";
 import { resolveRunToolSurfaceBlock } from "./tool-availability-session-gates.runtime.js";
 
@@ -10,7 +10,7 @@ vi.mock("./harness/selection.js", async (importOriginal) => {
   return { ...actual, selectAgentHarness };
 });
 
-const withModel = (config: OConfig): OConfig => ({
+const withModel = (config: AurotroneConfig): AurotroneConfig => ({
   ...config,
   agents: {
     entries: { main: {} },
@@ -19,7 +19,7 @@ const withModel = (config: OConfig): OConfig => ({
   },
 });
 
-async function explainOne(config: OConfig, toolName = "web_fetch", pluginId?: string) {
+async function explainOne(config: AurotroneConfig, toolName = "web_fetch", pluginId?: string) {
   const report = await explainToolAvailability({
     config: withModel(config),
     agentId: "main",
@@ -54,7 +54,7 @@ describe("explainToolAvailability", () => {
       { tools: { profile: "minimal", deny: ["web_*"] } },
       { stage: "deny", source: "tools.deny" },
     ],
-  ] satisfies [string, OConfig, object][])("names the %s stage", async (_, cfg, block) => {
+  ] satisfies [string, AurotroneConfig, object][])("names the %s stage", async (_, cfg, block) => {
     expect(await explainOne(cfg)).toMatchObject({ available: false, block });
   });
 
@@ -102,7 +102,7 @@ describe("explainToolAvailability", () => {
 });
 
 describe("resolveRunToolSurfaceBlock", () => {
-  const run = (config: OConfig) =>
+  const run = (config: AurotroneConfig) =>
     resolveRunToolSurfaceBlock({ config, agentId: "main", provider: "openai", model: "gpt-5.5" });
 
   it("names a harness that does not expose Aurotrone tools", () => {
@@ -120,7 +120,7 @@ describe("resolveRunToolSurfaceBlock", () => {
       contextWindow: 128_000,
       maxTokens: 16_384,
     };
-    const config = (supportsTools: boolean): OConfig => ({
+    const config = (supportsTools: boolean): AurotroneConfig => ({
       models: {
         providers: {
           openai: {

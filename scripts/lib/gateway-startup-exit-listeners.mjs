@@ -41,7 +41,7 @@ if (isMainThread && process.send) {
     warnings.push({ name: warning.name, message: warning.message, stack: warning.stack });
   };
   const onMessage = (message) => {
-    if (message?.type !== "o-startup-exit-listeners:capture") {
+    if (message?.type !== "aurotrone-startup-exit-listeners:capture") {
       return;
     }
     process.off("newListener", onNewListener);
@@ -50,7 +50,7 @@ if (isMainThread && process.send) {
     process.off("message", onMessage);
     process.send(
       {
-        type: "o-startup-exit-listeners:captured",
+        type: "aurotrone-startup-exit-listeners:captured",
         exitListeners: {
           peak,
           current: process.listenerCount("exit"),

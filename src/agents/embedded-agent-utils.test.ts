@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import {
   createAssistantVisibleStreamText,

@@ -5,7 +5,7 @@ import { createServer, request } from "node:http";
 import { registerHooks, stripTypeScriptTypes } from "node:module";
 import { loadavg } from "node:os";
 import { buffer as consume } from "node:stream/consumers";
-import { WebSocket, WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { codexWebSocketDataToBuffer } from "../../extensions/codex/src/app-server/websocket-data.js";
 
 const [baselineContext, baselineDispatch, mode = "timing"] = process.argv.slice(2);

@@ -30,7 +30,7 @@ export function hasPreparedCurrentTurnImages(run: InternalFollowupRun): boolean 
 }
 
 const queuedAdmissionOwnerState = resolveGlobalSingleton(
-  Symbol.for("o.queuedAdmissionOwnerState"),
+  Symbol.for("aurotrone.queuedAdmissionOwnerState"),
   () => ({
     keys: new WeakMap<NonNullable<FollowupRun["turnAdoptionLifecycle"]>, string>(),
     nextId: 1,

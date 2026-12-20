@@ -17,9 +17,9 @@ import {
   captureSessionRowChanges,
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
-import { encodeOStateWorkerError } from "../../state/o-state-worker-error.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import { encodeAurotroneStateWorkerError } from "../../state/aurotrone-state-worker-error.js";
 import {
   prepareSessionActorEntryWrite,
   writeSessionEntry,
@@ -122,7 +122,7 @@ export function applyPreparedSessionActorAdoption({
   recordApplied,
   finish,
 }: {
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   before: SessionActorStoredState;
   working: SessionActorStoredState;
   command: SessionActorMutation;
@@ -209,7 +209,7 @@ export function deferSessionActorOutcome({
   recordReceipt,
   requiresTransaction,
 }: {
-  database: OAgentDatabase;
+  database: AurotroneAgentDatabase;
   outcome: SessionActorCommittedWireOutcome<SessionActorPhaseResults[SessionActorPhase]>;
   state: SessionActorStoredState;
   projectAuthority: (state: SessionActorAuthorityFacts) => SessionActorAuthorityFacts | true;
@@ -229,7 +229,7 @@ export function deferSessionActorOutcome({
     }
     append.value.reload = {
       ok: false,
-      error: encodeOStateWorkerError(error, { includeOrdinary: true }),
+      error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
     };
     captured = captureSqliteWorkerCommitReceipt(outcome);
   }

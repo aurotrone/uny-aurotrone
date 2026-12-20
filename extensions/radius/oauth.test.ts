@@ -1,4 +1,4 @@
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loginRadiusOAuth, refreshRadiusOAuthCredential } from "./oauth.js";
 import { authContext as context, devicePayload, tokenPayload } from "./test-support.js";
@@ -7,7 +7,7 @@ const { guardedFetch, release } = vi.hoisted(() => ({
   guardedFetch: vi.fn(),
   release: vi.fn(async () => {}),
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard: guardedFetch }));
 
 const requestAt = (index: number) => guardedFetch.mock.calls[index]![0];
 

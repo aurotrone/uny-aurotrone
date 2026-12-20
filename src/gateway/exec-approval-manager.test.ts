@@ -4,7 +4,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi, type TestContext } from "vitest";
 import type { ExecApprovalDecision, ExecApprovalRequestPayload } from "../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../infra/plugin-approvals.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   ExecApprovalManager,
   type OperatorApprovalLifecycleEvent,
@@ -270,7 +270,7 @@ describe("ExecApprovalManager", () => {
       onLifecycle: (event) => {
         lifecycleEvents.push(event);
         if (event.phase === "pending") {
-          durableAtCallback = openOStateDatabase(created.databaseOptions)
+          durableAtCallback = openAurotroneStateDatabase(created.databaseOptions)
             .db.prepare("SELECT approval_id, status FROM operator_approvals WHERE approval_id = ?")
             .get(event.record.id);
           waiterAtCallback = created.manager.awaitDecision(event.record.id);
@@ -403,7 +403,7 @@ describe("ExecApprovalManager", () => {
     expect(JSON.stringify(durable)).not.toMatch(
       /hidden-argv-value|\/hidden\/cwd\/value|hidden-env-hash/,
     );
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     const row = database.db
       .prepare("SELECT presentation_json FROM operator_approvals WHERE approval_id = ?")
       .get(id) as { presentation_json?: unknown } | undefined;

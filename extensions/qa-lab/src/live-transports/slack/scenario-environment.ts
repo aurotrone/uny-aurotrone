@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import type { QaChannelE2eDriver } from "../shared/channel-e2e.types.js";
 import {
   patchLiveQaGatewayConfig,
@@ -28,7 +28,7 @@ export type SlackQaScenarioEnvironment = {
   channelId: string;
   channelE2e?: QaChannelE2eDriver;
   configureScenario: (implementation: SlackQaScenarioImplementation) => Promise<{
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     primaryModel: string;
     run: SlackQaScenarioRun;
   }>;
@@ -86,7 +86,7 @@ export function createSlackQaScenarioEnvironment(params: {
             assertSlackCodexApprovalModelSupported(primaryModel);
           }
           const snapshot = await readLiveQaGatewayConfig(input.gateway);
-          const cfg = buildSlackQaConfig(snapshot.config as OConfig, {
+          const cfg = buildSlackQaConfig(snapshot.config as AurotroneConfig, {
             channelId: params.channelId,
             driverBotUserId: params.driverBotUserId,
             overrides: implementation.configOverrides,

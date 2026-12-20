@@ -1,4 +1,4 @@
-import { SsrFBlockedError } from "o/plugin-sdk/ssrf-runtime";
+import { SsrFBlockedError } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { authenticate } from "./auth.js";
 

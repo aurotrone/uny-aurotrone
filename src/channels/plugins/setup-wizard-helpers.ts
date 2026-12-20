@@ -4,7 +4,7 @@ import {
   uniqueStrings,
 } from "@aurotrone/normalization-core/string-normalization";
 import type { DmPolicy, GroupPolicy } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SecretInput } from "../../config/types.secrets.js";
 import { resolveSecretInputModeForEnvSelection } from "../../plugins/provider-auth-mode.js";
 import {
@@ -224,12 +224,12 @@ export async function resolveAccountIdForConfigure(
 }
 
 export function setAccountAllowFromForChannel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId: string;
   allowFrom: string[];
   setupSurface?: ChannelSetupAdapter | ChannelSetupPromotionSurface;
-}): OConfig {
+}): AurotroneConfig {
   const { cfg, channel, accountId, allowFrom } = params;
   return patchConfigForScopedAccount({
     cfg,
@@ -242,12 +242,12 @@ export function setAccountAllowFromForChannel(params: {
 }
 
 export function patchTopLevelChannelConfigSection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   enabled?: boolean;
   clearFields?: string[];
   patch: Record<string, unknown>;
-}): OConfig {
+}): AurotroneConfig {
   const channelConfig = {
     ...(params.cfg.channels?.[params.channel] as Record<string, unknown> | undefined),
   };
@@ -262,11 +262,11 @@ export function patchTopLevelChannelConfigSection(params: {
 }
 
 export function setTopLevelChannelDmPolicyWithAllowFrom(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   dmPolicy: DmPolicy;
-  getAllowFrom?: (cfg: OConfig) => Array<string | number> | undefined;
-}): OConfig {
+  getAllowFrom?: (cfg: AurotroneConfig) => Array<string | number> | undefined;
+}): AurotroneConfig {
   const channelConfig =
     (params.cfg.channels?.[params.channel] as Record<string, unknown> | undefined) ?? {};
   const existingAllowFrom =
@@ -290,9 +290,9 @@ export function createTopLevelChannelDmPolicy(params: {
   channel: string;
   policyKey: string;
   allowFromKey: string;
-  getCurrent: (cfg: OConfig) => DmPolicy;
+  getCurrent: (cfg: AurotroneConfig) => DmPolicy;
   promptAllowFrom?: ChannelSetupDmPolicy["promptAllowFrom"];
-  getAllowFrom?: (cfg: OConfig) => Array<string | number> | undefined;
+  getAllowFrom?: (cfg: AurotroneConfig) => Array<string | number> | undefined;
 }): ChannelSetupDmPolicy {
   const setPolicy = createTopLevelChannelDmPolicySetter({
     channel: params.channel,
@@ -311,8 +311,8 @@ export function createTopLevelChannelDmPolicy(params: {
 
 export function createTopLevelChannelDmPolicySetter(params: {
   channel: string;
-  getAllowFrom?: (cfg: OConfig) => Array<string | number> | undefined;
-}): (cfg: OConfig, dmPolicy: DmPolicy) => OConfig {
+  getAllowFrom?: (cfg: AurotroneConfig) => Array<string | number> | undefined;
+}): (cfg: AurotroneConfig, dmPolicy: DmPolicy) => AurotroneConfig {
   return (cfg, dmPolicy) =>
     setTopLevelChannelDmPolicyWithAllowFrom({
       cfg,
@@ -325,7 +325,7 @@ export function createTopLevelChannelDmPolicySetter(params: {
 export function createTopLevelChannelAllowFromSetter(params: {
   channel: string;
   enabled?: boolean;
-}): (cfg: OConfig, allowFrom: string[]) => OConfig {
+}): (cfg: AurotroneConfig, allowFrom: string[]) => AurotroneConfig {
   return (cfg, allowFrom) =>
     patchTopLevelChannelConfigSection({
       cfg,
@@ -338,7 +338,7 @@ export function createTopLevelChannelAllowFromSetter(params: {
 export function createTopLevelChannelGroupPolicySetter(params: {
   channel: string;
   enabled?: boolean;
-}): (cfg: OConfig, groupPolicy: GroupPolicy) => OConfig {
+}): (cfg: AurotroneConfig, groupPolicy: GroupPolicy) => AurotroneConfig {
   return (cfg, groupPolicy) =>
     patchTopLevelChannelConfigSection({
       cfg,
@@ -368,10 +368,10 @@ export function createAccountScopedGroupAccessSection<TResolved>(
     channel: string;
     fallbackResolved: (entries: string[]) => TResolved;
     applyAllowlist: (params: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       accountId: string;
       resolved: TResolved;
-    }) => OConfig;
+    }) => AurotroneConfig;
   },
 ): WizardGroupAccess {
   return {
@@ -423,21 +423,21 @@ export function createAccountScopedGroupAccessSection<TResolved>(
 }
 
 export function setSetupChannelEnabled(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: string,
   enabled: boolean,
-): OConfig {
+): AurotroneConfig {
   return setTopLevelChannelEnabledInConfigSection({ cfg, sectionKey: channel, enabled });
 }
 
 function patchConfigForScopedAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId: string;
   patch: Record<string, unknown>;
   ensureEnabled: boolean;
   setupSurface?: ChannelSetupPromotionSurface;
-}): OConfig {
+}): AurotroneConfig {
   const { cfg, channel, accountId, patch, ensureEnabled, setupSurface } = params;
   const channelConfig = cfg.channels?.[channel] as
     | { accounts?: Record<string, unknown> }
@@ -465,12 +465,12 @@ function patchConfigForScopedAccount(params: {
 }
 
 export function patchChannelConfigForAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId: string;
   patch: Record<string, unknown>;
   setupSurface?: ChannelSetupAdapter | ChannelSetupPromotionSurface;
-}): OConfig {
+}): AurotroneConfig {
   return patchConfigForScopedAccount({
     ...params,
     ensureEnabled: true,
@@ -504,15 +504,15 @@ export async function runSingleChannelSecretStep(
     allowEnv: boolean;
     envValue?: string;
     onMissingConfigured?: () => Promise<void>;
-    applyUseEnv?: (cfg: OConfig) => OConfig | Promise<OConfig>;
+    applyUseEnv?: (cfg: AurotroneConfig) => AurotroneConfig | Promise<AurotroneConfig>;
     applySet?: (
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       value: SecretInput,
       resolvedValue: string,
-    ) => OConfig | Promise<OConfig>;
+    ) => AurotroneConfig | Promise<AurotroneConfig>;
   },
 ): Promise<{
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   action: SingleChannelSecretInputPromptResult["action"];
   resolvedValue?: string;
 }> {
@@ -547,7 +547,7 @@ export async function runSingleChannelSecretStep(
 }
 
 export async function promptSingleChannelSecretInput(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: Pick<WizardPrompter, "confirm" | "text" | "select" | "note">;
   providerHint: string;
   credentialLabel: string;
@@ -623,7 +623,7 @@ export async function promptSingleChannelSecretInput(params: {
 
 type ParsedAllowFromResult = { entries: string[]; error?: string };
 
-export async function promptParsedAllowFromForAccount<TConfig extends OConfig>(params: {
+export async function promptParsedAllowFromForAccount<TConfig extends AurotroneConfig>(params: {
   cfg: TConfig;
   accountId?: string;
   defaultAccountId: string;
@@ -677,7 +677,7 @@ export async function promptParsedAllowFromForAccount<TConfig extends OConfig>(p
   });
 }
 
-export function createPromptParsedAllowFromForAccount<TConfig extends OConfig>(
+export function createPromptParsedAllowFromForAccount<TConfig extends AurotroneConfig>(
   params: Omit<
     Parameters<typeof promptParsedAllowFromForAccount<TConfig>>[0],
     "cfg" | "accountId" | "defaultAccountId" | "prompter"
@@ -703,7 +703,7 @@ export function createTopLevelChannelParsedAllowFromPrompt(
   > & {
     channel: string;
     enabled?: boolean;
-    getExistingAllowFrom?: (cfg: OConfig) => Array<string | number>;
+    getExistingAllowFrom?: (cfg: AurotroneConfig) => Array<string | number>;
   },
 ): NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]> {
   const setAllowFrom = createTopLevelChannelAllowFromSetter({
@@ -712,12 +712,12 @@ export function createTopLevelChannelParsedAllowFromPrompt(
   });
   return createPromptParsedAllowFromForAccount({
     ...params,
-    getExistingAllowFrom: ({ cfg }: { cfg: OConfig }) =>
+    getExistingAllowFrom: ({ cfg }: { cfg: AurotroneConfig }) =>
       params.getExistingAllowFrom?.(cfg) ??
       (cfg.channels?.[params.channel] as { allowFrom?: Array<string | number> } | undefined)
         ?.allowFrom ??
       [],
-    applyAllowFrom: ({ cfg, allowFrom }: { cfg: OConfig; allowFrom: string[] }) =>
+    applyAllowFrom: ({ cfg, allowFrom }: { cfg: AurotroneConfig; allowFrom: string[] }) =>
       setAllowFrom(cfg, allowFrom),
   });
 }

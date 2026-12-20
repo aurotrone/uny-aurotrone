@@ -1,6 +1,6 @@
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 export function registerTelegramQuestionDelivery(params: {
   accountId?: string;

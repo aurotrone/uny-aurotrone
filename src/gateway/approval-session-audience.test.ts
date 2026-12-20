@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   resolveApprovalSessionAudienceWithFallback,
   resolveApprovalSourceStreamKey,
@@ -69,7 +69,7 @@ it("reads current memory lineage without creating a missing owner and refuses a 
   const sessionKey = "agent:work:dashboard:incognito-child";
   const location = {
     agentId: "work",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "work" }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "work" }),
   };
   await expectAudience(sessionKey, "dashboard:incognito-child");
   expect(memorySessionActorOwners.read(location)).toBeUndefined();

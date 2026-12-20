@@ -1,12 +1,12 @@
 import type { SessionMoveTarget } from "../../packages/gateway-protocol/src/schema/session-placement.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export class RequiredWorkerProfileError extends Error {
   readonly code = "invalid_profile";
 }
 
 export function assertRequiredWorkerSelection(
-  config: Pick<OConfig, "cloudWorkers">,
+  config: Pick<AurotroneConfig, "cloudWorkers">,
   selection: {
     profileId?: string;
     deviceId?: string;
@@ -43,7 +43,7 @@ export function assertRequiredWorkerSelection(
 }
 
 export function assertRequiredWorkerDispatch(
-  config: Pick<OConfig, "cloudWorkers">,
+  config: Pick<AurotroneConfig, "cloudWorkers">,
   request: { profileId: string; executionMode: string; machineClass?: string; os?: string },
 ): void {
   const required = config.cloudWorkers?.requiredProfile;
@@ -61,7 +61,7 @@ export function assertRequiredWorkerDispatch(
 }
 
 export function assertRequiredWorkerMove(
-  config: Pick<OConfig, "cloudWorkers">,
+  config: Pick<AurotroneConfig, "cloudWorkers">,
   target: SessionMoveTarget,
 ): void {
   const required = config.cloudWorkers?.requiredProfile;
@@ -79,7 +79,7 @@ export function assertRequiredWorkerMove(
 }
 
 export function requiredWorkerHelperError(
-  config: Pick<OConfig, "cloudWorkers">,
+  config: Pick<AurotroneConfig, "cloudWorkers">,
   workerAdmitted = false,
 ): { error: string } | undefined {
   return config.cloudWorkers?.requiredProfile && !workerAdmitted
@@ -91,7 +91,7 @@ export function requiredWorkerHelperError(
 }
 
 export function assertRequiredWorkerLocalExecution(
-  config: Pick<OConfig, "cloudWorkers">,
+  config: Pick<AurotroneConfig, "cloudWorkers">,
   origin: "Gateway" | "Local CLI" | "Local" = "Local",
 ): void {
   if (config.cloudWorkers?.requiredProfile) {

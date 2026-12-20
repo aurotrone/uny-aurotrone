@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { mocks as nativeMocks } from "./doctor-gateway-services.native.test-support.js";
 
 type ServiceDefaultsTestContext = {
   mocks: typeof nativeMocks;
   gatewayProgramArguments: string[];
-  runRepair: (config: OConfig) => Promise<void>;
+  runRepair: (config: AurotroneConfig) => Promise<void>;
   mockProcessPlatform: (platform: NodeJS.Platform) => void;
   expectNoNoteContaining: (message: string, title: string) => void;
 };
@@ -61,17 +61,17 @@ export function registerDoctorServiceDefaultsTests({
     mocks.resolveGatewayPort.mockReturnValue(18888);
     const managedDefinition = {
       programArguments: gatewayProgramArguments,
-      workingDirectory: "/opt/managed-o",
+      workingDirectory: "/opt/managed-aurotrone",
       environment: {},
     };
     mocks.readCommand.mockResolvedValue({
       ...managedDefinition,
-      workingDirectory: "/opt/operator-o",
+      workingDirectory: "/opt/operator-aurotrone",
       managedDefinition,
       managedOverrides: { launcher: "working-directory" },
     });
     mocks.buildGatewayInstallPlan.mockResolvedValue({
-      programArguments: ["/usr/bin/node", "/usr/local/bin/o", "gateway", "--port", "18888"],
+      programArguments: ["/usr/bin/node", "/usr/local/bin/aurotrone", "gateway", "--port", "18888"],
       workingDirectory: "/tmp",
       environment: {},
     });

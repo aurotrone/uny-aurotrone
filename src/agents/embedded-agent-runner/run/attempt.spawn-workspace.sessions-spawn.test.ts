@@ -3,7 +3,7 @@ import { resolveAttemptSpawnWorkspaceDir } from "./attempt-thread-helpers.js";
 
 describe("runEmbeddedAttempt sessions_spawn workspace inheritance", () => {
   it("passes the real workspace to sessions_spawn when workspaceAccess is ro", () => {
-    const realWorkspace = "/tmp/o-real-workspace";
+    const realWorkspace = "/tmp/aurotrone-real-workspace";
     expect(
       resolveAttemptSpawnWorkspaceDir({
         sandbox: { enabled: true, workspaceAccess: "ro" },

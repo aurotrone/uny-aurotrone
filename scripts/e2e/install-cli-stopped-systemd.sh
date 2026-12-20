@@ -6,8 +6,8 @@ if [[ ${1:-} == --vm ]]; then
   shift
   test "$(id -u)" = 0
   test "$(ps -p 1 -o comm=)" = systemd
-  if id o-e2e >/dev/null 2>&1; then
-    echo 'Refusing to reuse an existing o-e2e account.' >&2
+  if id aurotrone-e2e >/dev/null 2>&1; then
+    echo 'Refusing to reuse an existing aurotrone-e2e account.' >&2
     exit 1
   fi
   uid="" registry_pid=""
@@ -21,20 +21,20 @@ if [[ ${1:-} == --vm ]]; then
       wait "$registry_pid" >/dev/null 2>&1 || true
     fi
     if [[ -n "$uid" ]]; then
-      loginctl disable-linger o-e2e || cleanup_status=1
+      loginctl disable-linger aurotrone-e2e || cleanup_status=1
 
       systemctl stop "user-$uid.slice" || cleanup_status=1
-      userdel -r o-e2e || cleanup_status=1
+      userdel -r aurotrone-e2e || cleanup_status=1
     fi
     if (( status == 0 )); then status=$cleanup_status; fi
     exit "$status"
   }
   trap 'cleanup' EXIT
-  useradd --create-home --shell /bin/bash --groups systemd-journal o-e2e
-  uid="$(id -u o-e2e)"
-  install -d -m 755 -o "$uid" -g "$(id -g o-e2e)" /home/o-e2e/.local
+  useradd --create-home --shell /bin/bash --groups systemd-journal aurotrone-e2e
+  uid="$(id -u aurotrone-e2e)"
+  install -d -m 755 -o "$uid" -g "$(id -g aurotrone-e2e)" /home/aurotrone-e2e/.local
 
-  payload=/home/o-e2e/installer-payload
+  payload=/home/aurotrone-e2e/installer-payload
   test_script="$0"
   test_args=("$payload/candidate.tgz" "$payload/install.sh")
   case "${3:-snapshots}" in
@@ -58,30 +58,30 @@ if [[ ${1:-} == --vm ]]; then
       then [] else ["@aurotrone/ai"] end
     ')"
     AUROTRONE_NPM_REGISTRY_DIST_TAGS="" AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM=1 \
-      o_prepublish_plugin_registry_start_mounted "$payload/registry" registry_pid "$required_packages"
+      aurotrone_prepublish_plugin_registry_start_mounted "$payload/registry" registry_pid "$required_packages"
     registry_env=(npm_config_registry="$npm_config_registry")
   fi
-  loginctl enable-linger o-e2e
+  loginctl enable-linger aurotrone-e2e
   systemctl start "user@$uid.service"
-  cd /home/o-e2e
-  runuser -u o-e2e -- env -i HOME="$PWD" USER=o-e2e LOGNAME=o-e2e PATH="$PATH" \
+  cd /home/aurotrone-e2e
+  runuser -u aurotrone-e2e -- env -i HOME="$PWD" USER=aurotrone-e2e LOGNAME=aurotrone-e2e PATH="$PATH" \
     XDG_RUNTIME_DIR="/run/user/$uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
     "${registry_env[@]}" bash "$payload/test.sh" "${test_args[@]}" </dev/null
   exit
 fi
 pkg="$(realpath "${1:?expected a packed candidate}")"
 installer="${2:?expected the selected install.sh}"
-unit=o-gateway.service
+unit=aurotrone-gateway.service
 port=28789
 token=synthetic-installer-survivor-token
 field() { systemctl --user show "$unit" --property="$1" --value; }
-if [[ $(id -un) != o-e2e || -e "$HOME/.aurotrone" || $(field LoadState) != not-found ]]; then
-  echo 'Expected a fresh disposable o-e2e account with no Gateway.' >&2
+if [[ $(id -un) != aurotrone-e2e || -e "$HOME/.aurotrone" || $(field LoadState) != not-found ]]; then
+  echo 'Expected a fresh disposable aurotrone-e2e account with no Gateway.' >&2
   exit 1
 fi
 export npm_config_prefix="$HOME/.local" PATH="$HOME/.local/bin:$PATH"
-auro="$HOME/.local/bin/o"
-build_info="$HOME/.local/lib/node_modules/o/dist/build-info.json"
+auro="$HOME/.local/bin/aurotrone"
+build_info="$HOME/.local/lib/node_modules/aurotrone/dist/build-info.json"
 expected="$(tar -xOf "$pkg" package/dist/build-info.json)"
 build="$(jq -er '.buildId | select(length > 0)' <<< "$expected")"
 version="$(jq -er '.version | select(length > 0)' <<< "$expected")"
@@ -105,7 +105,7 @@ if [[ ${3:-} == published-running ]]; then
   test "$version" = 2026.11.34
   baseline=2026.11.33
 fi
-npm install --global --no-audit --no-fund "o@$baseline"
+npm install --global --no-audit --no-fund "aurotrone@$baseline"
 "$auro" config set gateway "$(jq -nc --argjson port "$port" --arg token "$token" \
   '{mode: "local", bind: "loopback", port: $port, auth: {mode: "token", token: $token}}')" --strict-json
 "$auro" gateway install --force --runtime node --port "$port" --token "$token"
@@ -133,7 +133,7 @@ stopped() {
 check_published_unit() {
   local command
   command="$(field ExecStart)"
-  [[ "$command" == *"$HOME/.local/lib/node_modules/o/"* && "$command" != *o-launcher.mjs* ]]
+  [[ "$command" == *"$HOME/.local/lib/node_modules/aurotrone/"* && "$command" != *aurotrone-launcher.mjs* ]]
   [[ " $command " == *" --port $port "* ]]
   test "$(field FragmentPath)" = "$HOME/.config/systemd/user/$unit"
 }
@@ -171,7 +171,7 @@ function bounded(name) {
 }
 const rows = bounded('starts.json').trim().split('\n').map(line => JSON.parse(line));
 const starts = rows.filter(row => row._COMM === 'systemd' && row.MESSAGE_ID === '39f53479d3a045ac8e11786248231fbf');
-const db = new DatabaseSync(`${process.env.HOME}/.aurotrone/state/o.sqlite`, { readOnly: true });
+const db = new DatabaseSync(`${process.env.HOME}/.aurotrone/state/aurotrone.sqlite`, { readOnly: true });
 const boots = db.prepare(`SELECT pid, started_at_ms, completed_at_ms, outcome, reason
   FROM gateway_boot_lifecycle ORDER BY started_at_ms LIMIT 4`).all();
 db.close();

@@ -174,7 +174,7 @@ The deprecated `sourceVisibleReplies` harness field remains supported because
 July 2026 releases of `@aurotrone/codex` still produce it. Use
 [`deliveryDefaults.visibleReplies`](/plugins/sdk-agent-harness/sessions-and-results#harness-delivery-defaults)
 in new plugins. Terminal-result aliases also remain supported for published
-producers, including `o-deepseek-harness@0.2.0`.
+producers, including `aurotrone-deepseek-harness@0.2.0`.
 
 ### Session-store bridge retirement
 
@@ -190,7 +190,7 @@ packages have migrated off the retired imports. Their `2026.7.1-beta.5`
 packages still use the bridge; a newer version number alone does not prove
 migration for other releases or plugins.
 
-`o/plugin-sdk/session-store-runtime` and `resolveStorePath(...)` remain
+`aurotrone/plugin-sdk/session-store-runtime` and `resolveStorePath(...)` remain
 supported. The removed exports, option types, and package-root aliases are
 listed in the [session API migration guide](/plugins/sdk-migration/removed-surfaces#removed-session-and-transcript-file-apis).
 This retirement changes the supported SDK surface; SQLite storage
@@ -275,7 +275,7 @@ separate package/repository backed by the versioned compatibility and
 manifest contracts. The day-one CLI should be:
 
 ```sh
-o-plugin-inspector ./my-plugin
+aurotrone-plugin-inspector ./my-plugin
 ```
 
 It should emit manifest/schema validation, the contract compatibility

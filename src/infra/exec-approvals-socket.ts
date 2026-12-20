@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { runClientCredentialOperationAsync } from "./client-credential-async.js";
 import type { ClientSocketRecord } from "./client-credential-store.js";
 import { resolveExecApprovalsSocketPath } from "./exec-approvals-config.js";
@@ -46,7 +46,7 @@ export async function ensureExecApprovalsSocket(
 export async function attachExecApprovalsSocket(
   snapshot: ExecApprovalsSnapshot,
   context: Pick<
-    OStateWorkerContext,
+    AurotroneStateWorkerContext,
     "environment" | "initializationEnvironment" | "admission"
   >,
   assertCurrent?: () => void,

@@ -1,9 +1,9 @@
 import type { AgentTerminalSnapshot } from "../agents/agent-terminal-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export type PluginHookGatewayContext = {
   port?: number;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   getCron?: () => PluginHookGatewayCronService | undefined;
   abortSignal?: AbortSignal;

@@ -4,7 +4,7 @@ import { GatewayOpcodes } from "discord-api-types/v10";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { expect, it } from "vitest";
 import { discordAudioTestEntrypoints } from "./audio-worker-entrypoints.test-support.js";
 import type { DiscordAudioEvent, DiscordAudioWorkerOptions } from "./audio-worker-protocol.js";

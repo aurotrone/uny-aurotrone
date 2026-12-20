@@ -4,27 +4,27 @@ import path from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { getSqliteDatabaseAdmissionIdentityForPath } from "../infra/sqlite-database-admission.js";
 import { recordAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.js";
 import * as deletionFacts from "../state/agent-deletion-journal-status.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { listGatewayAgentsBasic } from "./agent-list.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const list = (agents: OConfig["agents"]) => listGatewayAgentsBasic({ agents });
+const list = (agents: AurotroneConfig["agents"]) => listGatewayAgentsBasic({ agents });
 
 let stateDir: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("o-agent-list-");
+  stateDir = tempDirs.make("aurotrone-agent-list-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -90,8 +90,8 @@ it.each([
 it("lists cold deletion state without filesystem work in optional receipt lookup", async () => {
   expect(isMainThread).toBe(true);
   const cfg = { agents: { entries: { main: {}, retired: {} } } };
-  const original = resolveOStateSqlitePath();
-  using reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const original = resolveAurotroneStateSqlitePath();
+  using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   const readCount = () =>
     reads.mock.calls.filter(([, command]) => command.type === "agentDatabaseDeletion.snapshot")
       .length;
@@ -132,9 +132,9 @@ it("lists cold deletion state without filesystem work in optional receipt lookup
     });
     expect((await listWithReceipt(0)).agents.map(({ id }) => id)).toEqual(["main"]);
 
-    await closeOStateDatabaseAsync();
-    const copiedState = tempDirs.make("o-agent-list-cold-copy-");
-    const copied = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: copiedState });
+    await closeAurotroneStateDatabaseAsync();
+    const copiedState = tempDirs.make("aurotrone-agent-list-cold-copy-");
+    const copied = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: copiedState });
     await fs.mkdir(path.dirname(copied), { recursive: true });
     await fs.copyFile(original, copied);
     vi.stubEnv("AUROTRONE_STATE_DIR", copiedState);
@@ -142,15 +142,15 @@ it("lists cold deletion state without filesystem work in optional receipt lookup
     expect((await listWithReceipt(1)).agents.map(({ id }) => id)).toEqual(["main"]);
     expect((await listWithReceipt(0)).agents.map(({ id }) => id)).toEqual(["main"]);
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 });
 
 it("keeps main visible through cold and prepared auxiliary recovery discovery", async () => {
   const cfg = { agents: { entries: { main: {}, held: {} } } };
   const agentPath = (id: string) =>
-    path.join(stateDir, "agents", id, "agent", "o-agent.sqlite");
-  runOStateWriteTransaction((database) =>
+    path.join(stateDir, "agents", id, "agent", "aurotrone-agent.sqlite");
+  runAurotroneStateWriteTransaction((database) =>
     recordAgentDeletionRecoveryHolds(database, [
       ...["generation-lock", "generation-writer", "reindex-lock"].map((kind) => ({
         agentId: "main",
@@ -160,11 +160,11 @@ it("keeps main visible through cold and prepared auxiliary recovery discovery", 
     ]),
   );
   try {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     for (let read = 0; read < 2; read++) {
       expect((await listGatewayAgentsBasic(cfg)).agents.map(({ id }) => id)).toEqual(["main"]);
     }
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 });

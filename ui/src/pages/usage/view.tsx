@@ -169,7 +169,7 @@ function UsageView(props: UsageControlsProps & { loading: boolean; read: UsageRe
                     <small>
                       {badge()[1]}
                       <Show when={badge()[2]}>
-                        <o-tooltip open-on-click>
+                        <aurotrone-tooltip open-on-click>
                           <button
                             id="usage-summary-hint-cost"
                             type="button"
@@ -180,7 +180,7 @@ function UsageView(props: UsageControlsProps & { loading: boolean; read: UsageRe
                             ?
                           </button>
                           <span slot="content">{t("usage.overview.missingCostHint")}</span>
-                        </o-tooltip>
+                        </aurotrone-tooltip>
                       </Show>
                     </small>
                   </div>

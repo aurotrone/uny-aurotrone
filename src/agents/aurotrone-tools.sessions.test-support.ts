@@ -1,7 +1,7 @@
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createContext } from "../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
-import { callGatewayMock } from "./o-tools.sessions.mocks.test-support.js";
+import { callGatewayMock } from "./aurotrone-tools.sessions.mocks.test-support.js";
 import {
   readFollowupRequest,
   SessionFollowupCompletion,
@@ -14,7 +14,7 @@ import { createSessionsSendTool } from "./tools/sessions-send-tool.js";
 export const TEST_CONFIG = {
   session: { mainKey: "main", scope: "per-sender" },
   tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },
-} as OConfig;
+} as AurotroneConfig;
 
 export function installMessagingTestRegistry() {
   setActivePluginRegistry(
@@ -36,7 +36,7 @@ export function getSessionTool(
     agentSessionKey?: string;
     agentChannel?: string;
     sandboxed?: boolean;
-    config?: OConfig;
+    config?: AurotroneConfig;
   },
 ) {
   return {

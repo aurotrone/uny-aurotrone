@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { createCtx } from "../../channels/turn/run-channel-turn.delivery.test-helpers.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createRuntimeChannel } from "./runtime-channel.js";
 
 it("exposes scoped attachment retirement through the actual channel runtime", async () => {
-  await withOTestState({ label: "runtime-media-retirement" }, async (state) => {
+  await withAurotroneTestState({ label: "runtime-media-retirement" }, async (state) => {
     const media = createRuntimeChannel().media;
     const saved = await media.saveMediaBuffer(Buffer.from("attachment"), "text/plain");
     const neighbor = await media.saveMediaBuffer(Buffer.from("keep"), "text/plain");
@@ -21,7 +21,7 @@ it("exposes scoped attachment retirement through the actual channel runtime", as
 });
 
 it("keeps accepted inbound media readable when downstream dispatch rejects", async () => {
-  await withOTestState({ label: "runtime-media-dispatch" }, async () => {
+  await withAurotroneTestState({ label: "runtime-media-dispatch" }, async () => {
     const failure = new Error("downstream dispatch failed");
     let readByDispatcher: string | undefined;
     const channel = createRuntimeChannel({

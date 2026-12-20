@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { z } from "zod";
 
 export const CODEX_MANAGED_THREAD_NAMESPACE = "app-server-managed-threads";

@@ -120,7 +120,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
           )
         : recovery,
     );
-    await fs.writeFile(path.join(directory, "o.mjs"), repair);
+    await fs.writeFile(path.join(directory, "aurotrone.mjs"), repair);
     await writePackageDistInventory(directory);
   }
   const operatorRestart = `${params.operatorRestart ? `${managedServiceStateUpdateScript(params.statePath, "state.interruptedRunId = runId;")};` : ""}
@@ -137,7 +137,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
     ${params.updaterStopped === "native" ? 'ledger.recordUpdateRunStep(runId, {step:"managed-service update handoff", status:"completed", endedAtMs:Date.now()});' : ""}
     ledger.recordUpdateRunPhase(runId, "activating", {target:{installationMethod:${JSON.stringify(params.updaterStopped === "native" ? "npm-global" : "managed-service")}}});
     await new Promise((resolve, reject) => {
-      const stop = require("node:child_process").spawn("systemctl", ["--user", "stop", "o-gateway.service"], {stdio:"inherit"});
+      const stop = require("node:child_process").spawn("systemctl", ["--user", "stop", "aurotrone-gateway.service"], {stdio:"inherit"});
       stop.once("error", reject).once("exit", code => code === 0 ? resolve() : reject(new Error("updater stop failed")));
     });
     `
@@ -239,7 +239,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
       recoveryModulePath: installedRecovery,
       finalizeCommandArgv: [
         resolveTestNodeExecPath(),
-        path.join(installRoot, "o.mjs"),
+        path.join(installRoot, "aurotrone.mjs"),
         "update",
         "finalize",
         "--yes",

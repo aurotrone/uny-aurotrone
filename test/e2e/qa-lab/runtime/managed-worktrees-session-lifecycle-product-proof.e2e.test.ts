@@ -75,7 +75,7 @@ describe("managed worktrees session-owner product proof", () => {
     { timeout: 240_000 },
     async () => {
       const canonicalTmp = await fs.realpath(os.tmpdir());
-      const fixtureRoot = tempDirs.make("o-managed-worktree-session-", canonicalTmp);
+      const fixtureRoot = tempDirs.make("aurotrone-managed-worktree-session-", canonicalTmp);
       const { baseCommit, repo } = await initializeRepository(fixtureRoot, undefined, {
         stagePath: "README.md",
         commitMessage: "initialize session worktree fixture",
@@ -98,7 +98,7 @@ describe("managed worktrees session-owner product proof", () => {
       const clean = await createSessionWorktree({ name: "qa-session-clean", repo });
       expect(clean.worktree).toMatchObject({
         id: expect.any(String),
-        branch: "o/qa-session-clean",
+        branch: "aurotrone/qa-session-clean",
         path: expect.any(String),
       });
       expect(clean.entry.worktree).toMatchObject({
@@ -192,7 +192,7 @@ describe("managed worktrees session-owner product proof", () => {
       expect(cleanDeleted.deleted).toBe(true);
       expect(cleanDeleted).not.toHaveProperty("worktreePreserved");
       await expect(fs.access(clean.worktree.path)).rejects.toMatchObject({ code: "ENOENT" });
-      const cleanSnapshotRef = `refs/o/snapshots/clean-v1/${clean.worktree.id}`;
+      const cleanSnapshotRef = `refs/aurotrone/snapshots/clean-v1/${clean.worktree.id}`;
       await expect(git(repo, "show-ref", "--verify", cleanSnapshotRef)).resolves.toContain(
         cleanSnapshotRef,
       );
@@ -213,7 +213,7 @@ describe("managed worktrees session-owner product proof", () => {
       expect(dirtyDeleted.deleted).toBe(true);
       expect(dirtyDeleted).not.toHaveProperty("worktreePreserved");
       await expect(fs.access(dirty.worktree.path)).rejects.toMatchObject({ code: "ENOENT" });
-      const dirtySnapshotRef = `refs/o/snapshots/${dirty.worktree.id}`;
+      const dirtySnapshotRef = `refs/aurotrone/snapshots/${dirty.worktree.id}`;
       const dirtySnapshotCommit = await git(repo, "rev-parse", dirtySnapshotRef);
 
       const restored = (await harness.gateway.call("worktrees.restore", {

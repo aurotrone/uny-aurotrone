@@ -7,7 +7,7 @@ vi.mock("./exec-file.js", async (original) => ({
 import { createSystemdBusctlQuery } from "./systemd-busctl-query.js";
 import { nativeExit } from "./systemd-exec.test-support.js";
 
-const unit = "o-gateway.service";
+const unit = "aurotrone-gateway.service";
 const manager = [
   "call",
   "org.freedesktop.systemd1",

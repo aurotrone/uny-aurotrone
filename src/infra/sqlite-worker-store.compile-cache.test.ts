@@ -15,7 +15,7 @@ describe("SQLite store worker compile cache", () => {
   ] as const)(
     "preserves $label and drains enabled bytecode before retirement",
     async (testCase) => {
-      const root = tempDirs.make("o-sqlite-store-cache-");
+      const root = tempDirs.make("aurotrone-sqlite-store-cache-");
       const modulePath = path.join(root, "backend.mjs");
       fs.writeFileSync(path.join(root, "lazy.mjs"), "export const value = 7;\n");
       fs.writeFileSync(
@@ -29,7 +29,7 @@ describe("SQLite store worker compile cache", () => {
          const database = new DatabaseSync(context.databasePath);
          database.exec("CREATE TABLE IF NOT EXISTS entries (value INTEGER)");
          return {
-           [Symbol.for("o.sqliteWorkerPrepareCommand")](type) {
+           [Symbol.for("aurotrone.sqliteWorkerPrepareCommand")](type) {
              if (type === "directory" && !lazy) {
                return import("./lazy.mjs").then((loaded) => { lazy = loaded; });
              }

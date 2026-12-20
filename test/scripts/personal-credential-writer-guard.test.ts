@@ -303,7 +303,7 @@ it("counts canonical auth sinks and transitional generic sinks without file exem
 });
 
 it("limits offline raw machine-state migration exceptions to their reviewed statements", () => {
-  const file = "src/state/o-state-db-schema-v12-foldin.ts";
+  const file = "src/state/aurotrone-state-db-schema-v12-foldin.ts";
   const statement = "INSERT INTO config_machine_state (state_key) VALUES (?)";
   const source = (sql: string) =>
     `function migrateSingletonStateFoldInV12() { db.exec('${sql}'); }`;
@@ -363,7 +363,7 @@ it("bounds the offline startup publication fixture to reviewed receipts and auth
     [sourceFile]: `
       import { insertGitHubPublicationRequest } from '../src/gateway/github-publication-store.worker.js';
       async function ${caller}() {
-        runOStateWriteTransaction(({ db }) => { ${body} });
+        runAurotroneStateWriteTransaction(({ db }) => { ${body} });
       }
     `,
   });
@@ -489,7 +489,7 @@ it("guards publication mutation entry paths and the existing repeated factory ca
 
 it("admits only the personal restart owner and its selected registry export", () => {
   const personal = "src/gateway/github-personal-publication-store.worker.ts";
-  const registry = "src/state/o-state-worker-registry.ts";
+  const registry = "src/state/aurotrone-state-worker-registry.ts";
   const writer = "requirePersonalGitHubPublicationConfirmationInDatabase";
   const message = "unreviewed GitHub publication writer reference";
   const reject = allowedGraph({
@@ -848,7 +848,7 @@ it("permits the audited telemetry count operation without admitting an unreviewe
       }
       export const telemetryOperations = {
         'telemetry.claimInstallationCount': (input: { endpoint: string; day: number }) =>
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             const key = installationCountStateKey(input.endpoint);
             writeConfigMachineStateInDatabase(db, key, input.day);
           }),

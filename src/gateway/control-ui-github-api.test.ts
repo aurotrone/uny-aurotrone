@@ -155,7 +155,7 @@ it.each([
             new Response('{"message":"secret-upstream-body"}', { status: failure }),
           )
         : request(vi.fn<typeof fetch>().mockRejectedValue(failure), {
-            url: "https://api.github.com/repos/o/o",
+            url: "https://api.github.com/repos/aurotrone/aurotrone",
           }),
     );
     expect(display).toMatchObject({ message: expect.stringMatching(reason), retryable });

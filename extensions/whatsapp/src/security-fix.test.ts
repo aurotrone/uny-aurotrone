@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { readChannelAllowFromStoreMock } = vi.hoisted(() => ({
   readChannelAllowFromStoreMock: vi.fn(async () => [] as string[]),
 }));
 
-vi.mock("o/plugin-sdk/channel-pairing", () => ({
+vi.mock("aurotrone/plugin-sdk/channel-pairing", () => ({
   readChannelAllowFromStore: readChannelAllowFromStoreMock,
 }));
 
@@ -28,7 +28,7 @@ describe("applyWhatsAppSecurityConfigFixes", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = await applyWhatsAppSecurityConfigFixes({ cfg, env: process.env });
 
@@ -57,7 +57,7 @@ describe("applyWhatsAppSecurityConfigFixes", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = await applyWhatsAppSecurityConfigFixes({ cfg, env: process.env });
 
@@ -76,7 +76,7 @@ describe("applyWhatsAppSecurityConfigFixes", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = await applyWhatsAppSecurityConfigFixes({ cfg, env: process.env });
 

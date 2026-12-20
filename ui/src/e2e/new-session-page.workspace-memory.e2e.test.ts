@@ -72,7 +72,7 @@ async function seedPreferences(
       localStorage.setItem(key, JSON.stringify({ agents }));
     },
     {
-      key: `o.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`,
+      key: `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`,
       agents: agentPreferences,
     },
   );
@@ -99,7 +99,7 @@ async function mainPreference(
   return page.evaluate((patch) => {
     const key = Array.from({ length: localStorage.length }, (_, index) =>
       localStorage.key(index),
-    ).find((candidate) => candidate?.startsWith("o.new-session.preferences.v1:"));
+    ).find((candidate) => candidate?.startsWith("aurotrone.new-session.preferences.v1:"));
     const value = key
       ? (JSON.parse(localStorage.getItem(key) ?? "null") as {
           agents?: Record<string, Record<string, unknown>>;
@@ -460,7 +460,7 @@ suite.define(() => {
     await waitForRequestCount(gateway, 2, "users.prefs.get", {}, { exactParams: true });
     await waitForRequestCount(gateway, 1, "users.prefs.set");
     await gateway.deferNext("users.prefs.set");
-    const newSession = page.locator("o-new-session-page");
+    const newSession = page.locator("aurotrone-new-session-page");
     await selectChatModel(newSession, "openai/gpt-5.5");
     await waitForRequestCount(gateway, 2, "users.prefs.set");
     expect((await gateway.getRequests("users.prefs.set")).at(-1)?.params).toMatchObject({
@@ -520,7 +520,7 @@ suite.define(() => {
     await placeTrigger.click();
     await button(page, "New worktree", true).click();
     await page.keyboard.press("Escape");
-    const newSession = page.locator("o-new-session-page");
+    const newSession = page.locator("aurotrone-new-session-page");
     const modelSelect = newSession.locator('[data-chat-model-select="true"]');
     await selectChatModel(newSession, "anthropic/claude-sonnet-4-6");
     await navigateInApp(page, "chat");
@@ -581,8 +581,8 @@ suite.define(() => {
     await gateway.setMethodResponse("agents.list", mainAgentList(MOVED_WORKSPACE));
     await page.reload();
     await navigateInApp(page, "new-session");
-    await expectLabel(placeTrigger, "o-next");
-    const newSession = page.locator("o-new-session-page");
+    await expectLabel(placeTrigger, "aurotrone-next");
+    const newSession = page.locator("aurotrone-new-session-page");
     await selectChatModel(newSession, "anthropic/claude-sonnet-4-6");
     expect(await mainPreference(page)).toMatchObject({
       workspace: MOVED_WORKSPACE,

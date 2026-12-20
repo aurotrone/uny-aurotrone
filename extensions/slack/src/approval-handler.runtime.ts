@@ -13,23 +13,23 @@ import {
   type ExpiredApprovalView,
   type PendingApprovalView,
   type ResolvedApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
 import {
   buildApprovalPresentationFromActionDescriptors,
   resolveExecApprovalReviewUrl,
   truncateExecApprovalCommand,
-} from "o/plugin-sdk/approval-reply-runtime";
-import { formatChannelApprovalResolvedLabel } from "o/plugin-sdk/approval-runtime";
+} from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { formatChannelApprovalResolvedLabel } from "aurotrone/plugin-sdk/approval-runtime";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
   PlatformMessageNotDispatchedError,
-} from "o/plugin-sdk/error-runtime";
-import { logError } from "o/plugin-sdk/logging-core";
-import { inspectTlsCertificateError } from "o/plugin-sdk/provider-http";
-import { classifyTransientNetworkErrorCode } from "o/plugin-sdk/retry-runtime";
-import { asBoolean, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { logError } from "aurotrone/plugin-sdk/logging-core";
+import { inspectTlsCertificateError } from "aurotrone/plugin-sdk/provider-http";
+import { classifyTransientNetworkErrorCode } from "aurotrone/plugin-sdk/retry-runtime";
+import { asBoolean, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { SLACK_APPROVAL_HEADER_BLOCK_ID } from "./approval-actions.js";
 import { runSlackApprovalMessageUpdate } from "./approval-message-updates.js";
 import {

@@ -1,16 +1,16 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     // MARK: - Portable cache record shaping
 
     /// Cache format v1 stores one JSON document per session/message row. Large
     /// attachment bodies and ordinary tool arguments are never cache data.
-    static func cacheableMessages(_ messages: [OChatMessage]) -> [OChatMessage] {
+    static func cacheableMessages(_ messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
         messages.suffix(maxCachedMessagesPerSession).map(self.cacheableMessage)
     }
 
-    static func cacheableMessage(_ message: OChatMessage) -> OChatMessage {
+    static func cacheableMessage(_ message: AurotroneChatMessage) -> AurotroneChatMessage {
         var cached = message.retiringPrivateCommandDisplay
         cached.activity = nil
         if let conflict = ChatWorkspaceConflict(message) {
@@ -60,7 +60,7 @@ extension OChatSQLiteTranscriptCache {
         return AnyCodable(["diff": AnyCodable(capped)])
     }
 
-    private static func cacheableToolArguments(_ item: OChatMessageContent) -> AnyCodable? {
+    private static func cacheableToolArguments(_ item: AurotroneChatMessageContent) -> AnyCodable? {
         guard let type = item.type?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
               ["toolcall", "tool_call", "tooluse", "tool_use"].contains(type)
         else { return nil }

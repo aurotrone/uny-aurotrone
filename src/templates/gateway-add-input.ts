@@ -3,7 +3,7 @@ import type {
   TemplateSkillAcknowledgement,
 } from "../../packages/gateway-protocol/src/schema/templates.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AuroHubFetchOptions } from "../infra/aurohub-client.js";
 import type { PluginInstallBatchReload } from "../plugins/install-runtime-batch.js";
 import type { StatelessTemplateAddOptions } from "./add-stateless-contract.js";
@@ -69,7 +69,7 @@ export type GatewayTemplateAddInput = Omit<ChatTemplateAddInput, "source"> &
     policyConfig: { configPath: string; env: NodeJS.ProcessEnv };
     prepareAgentChat?: (
       agentId: string,
-      config: OConfig,
+      config: AurotroneConfig,
       pending?: {
         initializationPending: true;
         templateInitialization?: SessionEntry["templateInitialization"];

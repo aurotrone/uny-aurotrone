@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from "vitest";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { validateConfigObject } from "./validation.js";
 import { AgentDefaultsSchema } from "./zod-schema.agent-defaults.js";
 import { AgentEntrySchema } from "./zod-schema.agent-runtime.js";
@@ -15,7 +15,7 @@ function expectSchemaFailurePath(result: SchemaParseResult, prefix: string): voi
   expect(paths.some((value) => value === prefix || value.startsWith(`${prefix}.`))).toBe(true);
 }
 
-const validateAgents = (agents: OConfig["agents"]) => validateConfigObject({ agents });
+const validateAgents = (agents: AurotroneConfig["agents"]) => validateConfigObject({ agents });
 
 describe("agent defaults schema", () => {
   it("accepts up to 100 ordinary children per parent", () => {

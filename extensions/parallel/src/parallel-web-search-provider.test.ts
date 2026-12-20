@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cancelTrackedTextResponse,
@@ -20,8 +20,8 @@ const endpointMockState = vi.hoisted(() => ({
   calls: [] as EndpointCall[],
   responses: [] as Response[],
 }));
-vi.mock("o/plugin-sdk/provider-web-search", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/provider-web-search")>();
+vi.mock("aurotrone/plugin-sdk/provider-web-search", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-web-search")>();
   return {
     ...actual,
     withTrustedWebSearchEndpoint: vi.fn(
@@ -175,7 +175,7 @@ describe("parallel web search provider", () => {
       error: "missing_parallel_api_key",
       message:
         "web_search (parallel) needs a Parallel API key. Set PARALLEL_API_KEY in the Gateway environment, or configure plugins.entries.parallel.config.webSearch.apiKey.",
-      docs: "https://docs.o.ai/tools/parallel-search",
+      docs: "https://docs.aurotrone.ai/tools/parallel-search",
     });
     expect(endpointMockState.calls).toHaveLength(0);
   });
@@ -324,7 +324,7 @@ describe("parallel web search provider", () => {
       advanced_settings: { max_results: 3 },
     });
     expect(headerOf(call, "x-api-key")).toBe("par-secret");
-    expect(headerOf(call, "User-Agent")).toMatch(/^o-parallel\/\d+\.\d+\.\d+/);
+    expect(headerOf(call, "User-Agent")).toMatch(/^aurotrone-parallel\/\d+\.\d+\.\d+/);
     expect(result).toMatchObject({
       provider: "parallel",
       searchId: "search_test",
@@ -479,7 +479,7 @@ describe("parallel-free MCP transport", () => {
       },
     });
     for (const call of endpointMockState.calls) {
-      expect(headerOf(call, "User-Agent")).toMatch(/^o-parallel\//);
+      expect(headerOf(call, "User-Agent")).toMatch(/^aurotrone-parallel\//);
       expect(call.timeoutSeconds).toBe(7);
     }
     expect(response).toMatchObject({

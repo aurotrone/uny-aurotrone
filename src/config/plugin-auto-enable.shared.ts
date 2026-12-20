@@ -38,7 +38,7 @@ import {
 } from "./plugin-auto-enable.materialize.js";
 import type { PluginAutoEnableCandidate } from "./plugin-auto-enable.types.js";
 import { resolveConfiguredTalkRealtimeProviderId } from "./talk.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const EMPTY_PLUGIN_MANIFEST_REGISTRY: PluginManifestRegistry = {
   plugins: [],
@@ -59,7 +59,7 @@ function resolveAutoEnableProviderPluginIds(
   return Object.fromEntries(entries);
 }
 
-function collectConfiguredProviderIds(cfg: OConfig, modelRefs: ReadonlySet<string>) {
+function collectConfiguredProviderIds(cfg: AurotroneConfig, modelRefs: ReadonlySet<string>) {
   const ids = new Set(
     Object.keys(asOptionalObjectRecord(cfg.models?.providers) ?? {}).map(normalizeProviderId),
   );
@@ -80,7 +80,7 @@ function collectConfiguredProviderIds(cfg: OConfig, modelRefs: ReadonlySet<strin
   return ids;
 }
 
-function hasPluginOwnedToolConfig(cfg: OConfig, plugin: PluginManifestRecord): boolean {
+function hasPluginOwnedToolConfig(cfg: AurotroneConfig, plugin: PluginManifestRecord): boolean {
   const entry = cfg.plugins?.entries?.[plugin.id];
   const pluginConfig = entry?.config;
   if (isNativeSessionCatalogOptOutOnly(plugin.id, entry) || !isRecord(pluginConfig)) {
@@ -113,7 +113,7 @@ function resolvePluginIdForConfiguredWebProvider(
   )?.id;
 }
 
-function hasConfiguredPluginConfigEntry(cfg: OConfig): boolean {
+function hasConfiguredPluginConfigEntry(cfg: AurotroneConfig): boolean {
   return Object.values(asOptionalObjectRecord(cfg.plugins?.entries) ?? {}).some(
     (entry) => isRecord(entry) && isRecord(entry.config),
   );
@@ -134,7 +134,7 @@ function toolPolicyReferencesBrowser(value: unknown): boolean {
   );
 }
 
-function hasBrowserSetupAutoEnableRelevantConfig(cfg: OConfig): boolean {
+function hasBrowserSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean {
   if (cfg.browser?.enabled === false || cfg.plugins?.entries?.browser?.enabled === false) {
     return false;
   }
@@ -147,7 +147,7 @@ function hasBrowserSetupAutoEnableRelevantConfig(cfg: OConfig): boolean {
   );
 }
 
-function hasAcpxSetupAutoEnableRelevantConfig(cfg: OConfig): boolean {
+function hasAcpxSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean {
   if (cfg.plugins?.entries?.acpx?.enabled === false || !isRecord(cfg.acp)) {
     return false;
   }
@@ -160,7 +160,7 @@ function hasAcpxSetupAutoEnableRelevantConfig(cfg: OConfig): boolean {
 }
 
 function resolveRelevantSetupAutoEnablePluginIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   registry: PluginManifestRegistry,
   env: NodeJS.ProcessEnv,
 ): string[] {
@@ -190,7 +190,7 @@ function resolveRelevantSetupAutoEnablePluginIds(
     .toSorted((left, right) => left.localeCompare(right));
 }
 
-export function hasSetupAutoEnableRelevantConfig(cfg: OConfig): boolean {
+export function hasSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean {
   return (
     hasConfiguredPluginConfigEntry(cfg) ||
     hasBrowserSetupAutoEnableRelevantConfig(cfg) ||
@@ -199,7 +199,7 @@ export function hasSetupAutoEnableRelevantConfig(cfg: OConfig): boolean {
 }
 
 export async function preparePluginAutoEnableSetup(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
   assertCurrent?: () => void;
@@ -219,7 +219,7 @@ export async function preparePluginAutoEnableSetup(params: {
   });
 }
 
-function hasPluginAllowlistWithMaterialEntries(cfg: OConfig): boolean {
+function hasPluginAllowlistWithMaterialEntries(cfg: AurotroneConfig): boolean {
   if (!Array.isArray(cfg.plugins?.allow) || cfg.plugins.allow.length === 0) {
     return false;
   }
@@ -227,7 +227,7 @@ function hasPluginAllowlistWithMaterialEntries(cfg: OConfig): boolean {
   return entries !== undefined && Object.values(entries).some(hasMaterialPluginEntryConfig);
 }
 
-function hasConfiguredPluginProviders(cfg: OConfig): boolean {
+function hasConfiguredPluginProviders(cfg: AurotroneConfig): boolean {
   const webSearch = cfg.tools?.web?.search;
   return (
     getConfiguredDecisionProviderIds(cfg).length > 0 ||
@@ -245,7 +245,7 @@ function hasConfiguredPluginProviders(cfg: OConfig): boolean {
   );
 }
 
-function configMayNeedPluginManifestRegistry(cfg: OConfig): boolean {
+function configMayNeedPluginManifestRegistry(cfg: AurotroneConfig): boolean {
   if (cfg.plugins?.enabled === false) {
     return false;
   }
@@ -264,14 +264,14 @@ function configMayNeedPluginManifestRegistry(cfg: OConfig): boolean {
 }
 
 export function configMayNeedPluginAutoEnable(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): boolean {
   return resolvePluginAutoEnableReadiness(cfg, env).mayNeedAutoEnable;
 }
 
 export function resolvePluginAutoEnableReadiness(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   discovery?: PluginDiscoveryResult,
   ambientEnvTriggers?: AmbientEnvTriggerPolicy,
@@ -465,7 +465,7 @@ export function resolveConfiguredPluginAutoEnableCandidates(
 }
 
 export function resolvePluginAutoEnableManifestRegistry(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
 }): PluginManifestRegistry {

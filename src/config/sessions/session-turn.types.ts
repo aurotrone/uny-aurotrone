@@ -2,7 +2,7 @@ import type {
   ClientVoiceRunBinding,
   ClientVoiceSessionRecord,
 } from "../../talk/client-voice-session-store.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import type {
   ResolvedSessionTranscriptRuntimeTarget,
@@ -47,7 +47,7 @@ export type SqliteSessionTurnOptions = {
   acceptedResultGuard?: SessionTranscriptTurnPersistOptions["acceptedResultGuard"];
   atomicGroup?: boolean;
   keyFormat?: "agent-qualified";
-  config?: OConfig;
+  config?: AurotroneConfig;
   cwd?: string;
   expectedLifecycleRevision?: SessionLifecycleRevisionExpectation;
   expectedWriterRunId?: SessionTranscriptTurnExpectedState["expectedWriterRunId"];

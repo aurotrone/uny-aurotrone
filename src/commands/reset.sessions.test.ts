@@ -23,18 +23,18 @@ import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/sessi
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import { assertOAgentCurrentRuntimeSchema } from "../state/o-agent-db-schema-helpers.js";
+import { assertAurotroneAgentCurrentRuntimeSchema } from "../state/aurotrone-agent-db-schema-helpers.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { handleReset } from "./onboard-helpers.js";
 import { resetCommand } from "./reset.js";
 
@@ -61,11 +61,11 @@ async function expectMissing(...filenames: string[]) {
   }
 }
 
-function sessionScope(state: OTestState, agentId = "main", storePath?: string) {
+function sessionScope(state: AurotroneTestState, agentId = "main", storePath?: string) {
   return {
     agentId,
     sessionKey: `agent:${agentId}:chat`,
-    storePath: storePath ?? path.join(state.agentDir(agentId), "o-agent.sqlite"),
+    storePath: storePath ?? path.join(state.agentDir(agentId), "aurotrone-agent.sqlite"),
   };
 }
 
@@ -82,10 +82,10 @@ async function seedTranscript(
 }
 
 function writeSessions(
-  options: Parameters<typeof runOAgentWriteTransaction>[1],
+  options: Parameters<typeof runAurotroneAgentWriteTransaction>[1],
   build: (db: ReturnType<typeof getSessionKysely>) => Parameters<typeof executeSqliteQuerySync>[1],
 ) {
-  runOAgentWriteTransaction(({ db }) => {
+  runAurotroneAgentWriteTransaction(({ db }) => {
     executeSqliteQuerySync(db, build(getSessionKysely(db)));
   }, options);
 }
@@ -156,12 +156,12 @@ function archiveRow(kind: "published" | "pending") {
 }
 
 it("keeps workspace files and sessions when config-only reset points at the state directory", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const note = await state.writeText("workspace/handoff.md", "keep this");
     const scope = sessionScope(state);
     const entry = { sessionId: "work", updatedAt: Date.now() };
     await replaceSessionEntry(scope, entry);
-    await closeOAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
     await withEnvAsync({ AUROTRONE_CONFIG_PATH: state.stateDir }, async () => {
       for (const dryRun of [true, false]) {
         const { runtime, error } = silentRuntime();
@@ -179,7 +179,7 @@ describe("reset canonical sessions", () => {
   it.each(["sessions", "newer-state"] as const)(
     "previews the config-selected state for %s without publishing its environment",
     (kind) =>
-      withOTestState({ layout: "split", scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ layout: "split", scenario: "minimal" }, async (state) => {
         const selectedState = state.path("selected-state");
         const defaultState = path.join(state.home, ".aurotrone");
         const selectedStore = path.join(
@@ -187,14 +187,14 @@ describe("reset canonical sessions", () => {
           "agents",
           "main",
           "agent",
-          "o-agent.sqlite",
+          "aurotrone-agent.sqlite",
         );
         const defaultStore = path.join(
           defaultState,
           "agents",
           "main",
           "agent",
-          "o-agent.sqlite",
+          "aurotrone-agent.sqlite",
         );
         for (const [stateDir, storePath, sessionId] of [
           [selectedState, selectedStore, "selected-preview"],
@@ -202,10 +202,10 @@ describe("reset canonical sessions", () => {
         ] as const) {
           await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
             await seedTranscript(sessionScope(state, "main", storePath), sessionId);
-            await closeOAgentDatabaseByPathAsync(storePath, "main");
+            await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
           });
         }
-        const stateDatabase = path.join(selectedState, "state", "o.sqlite");
+        const stateDatabase = path.join(selectedState, "state", "aurotrone.sqlite");
         if (kind === "newer-state") {
           await fs.mkdir(path.dirname(stateDatabase), { recursive: true });
           using db = new DatabaseSync(stateDatabase);
@@ -241,7 +241,7 @@ describe("reset canonical sessions", () => {
   it.each(["default", "custom"])(
     "previews and removes %s session history while preserving unrelated state",
     (store) =>
-      withOTestState({ layout: "split", scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ layout: "split", scenario: "minimal" }, async (state) => {
         const mainStore =
           store === "custom"
             ? state.path("custom", "sessions.sqlite")
@@ -294,7 +294,7 @@ describe("reset canonical sessions", () => {
               },
             }),
           ).resolves.toMatchObject({ archivedTranscripts: 2 });
-          const database = openOAgentDatabase(options);
+          const database = openAurotroneAgentDatabase(options);
           const [cold, embedded] = ["main-session", "embedded-session"].map((id) =>
             readSessionColdTranscript(database.db, id),
           );
@@ -328,7 +328,7 @@ describe("reset canonical sessions", () => {
         });
         const authBefore = readPersistedAuthProfileStoreRaw(state.agentDir());
         for (const scope of [...scopes, sessionScope(state)]) {
-          await closeOAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+          await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
         }
         const databaseIdentities = await Promise.all(
           scopes.map(async (scope) => {
@@ -379,7 +379,7 @@ describe("reset canonical sessions", () => {
         await expectMissing(publishedPath, ...(coldPath ? [coldPath] : []));
         if (embeddedColdPath) {
           expect(
-            readSessionColdTranscript(openOAgentDatabase(options).db, "embedded-session"),
+            readSessionColdTranscript(openAurotroneAgentDatabase(options).db, "embedded-session"),
           ).toBeUndefined();
           await expectFileText(embeddedColdPath, "unrelated file beside a restored backup");
         }
@@ -390,17 +390,17 @@ describe("reset canonical sessions", () => {
   );
 
   it("previews and resets a pre-archive store during onboarding with config and credentials absent", () =>
-    withOTestState({ layout: "split" }, async (state) => {
+    withAurotroneTestState({ layout: "split" }, async (state) => {
       const scope = sessionScope(state);
       await replaceSessionEntry(scope, { sessionId: "onboard-session", updatedAt: Date.now() });
       const options = { agentId: "main", path: scope.storePath };
-      const database = openOAgentDatabase(options);
+      const database = openAurotroneAgentDatabase(options);
       database.db.exec("DROP TABLE session_transcript_archives");
-      assertOAgentCurrentRuntimeSchema(requireNativeSqliteDatabase(database.db), {
+      assertAurotroneAgentCurrentRuntimeSchema(requireNativeSqliteDatabase(database.db), {
         agentId: "main",
         pathname: scope.storePath,
       });
-      await closeOAgentDatabaseByPathAsync(scope.storePath, "main");
+      await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, "main");
       const before = await snapshotFiles(state.root);
       const { runtime } = silentRuntime();
 
@@ -416,7 +416,7 @@ describe("reset canonical sessions", () => {
   it.each(["config", "credentials"] as const)(
     "reports failed %s removal but removes the other path",
     (failedRemoval) =>
-      withOTestState({ layout: "split", scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ layout: "split", scenario: "minimal" }, async (state) => {
         const credentials = await state.writeText("credentials/fixture", "synthetic");
         const paths = { config: state.configPath, credentials: path.dirname(credentials) };
         const removed = failedRemoval === "config" ? paths.credentials : paths.config;
@@ -446,12 +446,12 @@ describe("reset canonical sessions", () => {
   it.each(["state", "agent"] as const)(
     "keeps the newer %s database and requires consent before removing other data",
     (kind) =>
-      withOTestState({ layout: "split", scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ layout: "split", scenario: "minimal" }, async (state) => {
         const credentials = await state.writeText("credentials/fixture", "keep credentials");
         const config = await fs.readFile(state.configPath, "utf8");
         const databasePath =
           kind === "state"
-            ? state.statePath("state", "o.sqlite")
+            ? state.statePath("state", "aurotrone.sqlite")
             : sessionScope(state).storePath;
         await fs.mkdir(path.dirname(databasePath), { recursive: true });
         {
@@ -490,7 +490,7 @@ describe("reset canonical sessions", () => {
   it.each(["workspace", "agent database", "retired agent database"] as const)(
     "rejects a credentials directory containing the %s before resetting anything",
     (retained) =>
-      withOTestState({ layout: "split" }, async (state) => {
+      withAurotroneTestState({ layout: "split" }, async (state) => {
         const note = await state.writeText("project/workspace/handoff.md", "keep this");
         await state.writeConfig({ agents: { defaults: { workspace: path.dirname(note) } } });
         const config = await fs.readFile(state.configPath, "utf8");
@@ -500,7 +500,7 @@ describe("reset canonical sessions", () => {
         );
         const entry = { sessionId: "work", updatedAt: Date.now() };
         await replaceSessionEntry(scope, entry);
-        await closeOAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+        await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
         const credentials =
           retained === "workspace" ? state.statePath("project") : path.dirname(scope.storePath);
         await expectCredentialsConflict(credentials);
@@ -513,17 +513,17 @@ describe("reset canonical sessions", () => {
   it.each(["missing state", "newer state", "orphan WAL"] as const)(
     "keeps database files when ownership is unknown (%s)",
     (kind) =>
-      withOTestState({ layout: "split", scenario: "minimal" }, async (state) => {
+      withAurotroneTestState({ layout: "split", scenario: "minimal" }, async (state) => {
         const external = kind !== "orphan WAL";
         const file = external
           ? state.statePath("external", "retired", "sessions.sqlite")
-          : await state.writeText("agents/retired/agent/o-agent.sqlite-wal", "keep WAL");
+          : await state.writeText("agents/retired/agent/aurotrone-agent.sqlite-wal", "keep WAL");
         if (external) {
           await fs.mkdir(path.dirname(file), { recursive: true });
           using store = new DatabaseSync(file);
           store.exec("CREATE TABLE retained (id INTEGER PRIMARY KEY)");
         }
-        const shared = state.statePath("state", "o.sqlite");
+        const shared = state.statePath("state", "aurotrone.sqlite");
         if (kind === "newer state") {
           await fs.mkdir(path.dirname(shared), { recursive: true });
           using db = new DatabaseSync(shared);
@@ -541,7 +541,7 @@ describe("reset canonical sessions", () => {
   );
 
   it("removes a credentials symlink without following it into the workspace", () =>
-    withOTestState({ layout: "split" }, async (state) => {
+    withAurotroneTestState({ layout: "split" }, async (state) => {
       const note = await state.writeText("workspace/handoff.md", "keep this");
       const workspace = path.dirname(note);
       await state.writeConfig({ agents: { defaults: { workspace } } });
@@ -556,7 +556,7 @@ describe("reset canonical sessions", () => {
     }));
 
   it("refuses to remove an OAuth directory that contains the active state lock", () =>
-    withOTestState({ layout: "split", scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ layout: "split", scenario: "minimal" }, async (state) => {
       const marker = await state.writeText("fixture", "keep state");
       const { runtime, error } = silentRuntime();
       await withEnvAsync({ AUROTRONE_OAUTH_DIR: state.stateDir }, async () => {
@@ -568,7 +568,7 @@ describe("reset canonical sessions", () => {
     }));
 
   it("preserves a colliding archive's history while resetting other agents and independent paths", () =>
-    withOTestState({ layout: "split", scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ layout: "split", scenario: "minimal" }, async (state) => {
       const scope = sessionScope(state);
       const entry = { sessionId: "current-session", updatedAt: Date.now() };
       await replaceSessionEntry(scope, entry);

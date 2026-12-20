@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, it } from "vitest";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withSessionCleanupStore } from "./cleanup-service-read.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { appendTranscriptMessageSync } from "./session-accessor.sqlite-transcript-write.kernel.js";
@@ -16,7 +16,7 @@ const MEMORY_EXPORT_TEST_TIMEOUT_MS = 75_000;
 it(
   "exports every medium transcript through the production 512 MiB worker",
   async ({ onTestFinished }) => {
-    const proof = withOTestState({ label: "memory-export-working-set" }, async (state) => {
+    const proof = withAurotroneTestState({ label: "memory-export-working-set" }, async (state) => {
       const requests = Array.from({ length: 72 }, (_, index) => ({
         absPath: "agent:main:chat:medium-" + index,
         options: {
@@ -77,7 +77,7 @@ it(
 );
 
 it("classifies a message-bearing large transcript without retaining its complete raw history", async () => {
-  await withOTestState({ label: "cleanup-working-set" }, async (state) => {
+  await withAurotroneTestState({ label: "cleanup-working-set" }, async (state) => {
     const options = {
       agentId: "main",
       sessionId: "large-cleanup",
@@ -107,7 +107,7 @@ it.each(["mirror facts", "full history"] as const)(
   "reads %s while a long transcript projection is rebuilding",
   async (kind) => {
     const { withTranscriptWriteSequence } = await import("./session-accessor.js");
-    await withOTestState({ label: "mirror-working-set" }, async (state) => {
+    await withAurotroneTestState({ label: "mirror-working-set" }, async (state) => {
       const options = {
         agentId: "main",
         sessionId: "long-mirror",

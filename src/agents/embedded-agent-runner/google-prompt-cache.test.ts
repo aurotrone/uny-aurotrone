@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/transcript-write-context.js";
@@ -404,7 +404,7 @@ describe("google prompt cache", () => {
         id: "entry-1",
         parentId: null,
         timestamp: new Date(1_000).toISOString(),
-        customType: "o.google-prompt-cache",
+        customType: "aurotrone.google-prompt-cache",
         data: {
           status: "ready",
           timestamp: now,

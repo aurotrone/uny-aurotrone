@@ -1,8 +1,8 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { normalizeProviderId } from "o/plugin-sdk/provider-model-metadata";
-import { wrapProviderPayloadHook } from "o/plugin-sdk/provider-stream-shared";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-metadata";
+import { wrapProviderPayloadHook } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function wrapVllmPriorityStream(ctx: ProviderWrapStreamFnContext): StreamFn | undefined {
   const underlying = ctx.streamFn;

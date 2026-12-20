@@ -28,7 +28,7 @@ import {
   readySessionMeta,
   resolvedIdentity,
   runtimeHandle,
-  type OConfig,
+  type AurotroneConfig,
   type SessionAcpMeta,
 } from "./manager.test-helpers.js";
 
@@ -141,7 +141,7 @@ describe("AcpSessionManager", () => {
       ...baseCfg,
       session: { mainKey: "main" },
       agents: { entries: { main: {} } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await f.run("after restart", "r-main", { cfg, sessionKey: "main" });
     expect(hoisted.readAcpSessionEntryMock.mock.calls[0]?.[0]).toEqual(
       expect.objectContaining({
@@ -160,7 +160,7 @@ describe("AcpSessionManager", () => {
   });
 
   it("marks liveness during runtime initialization, before the turn streams (#88205)", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const f = fixture();
       const releaseInit = createDeferred();
       const { entered: streamEntered, release: releaseStream } = holdTurn(f.runtimeState);
@@ -198,7 +198,7 @@ describe("AcpSessionManager", () => {
   }, 300_000);
 
   it("clears liveness when retry setup throws before terminal publication (#88205)", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const f = fixture();
       let initialTurnFailed = false;
       f.runtimeState.runTurn.mockImplementationOnce(async function* () {
@@ -232,7 +232,7 @@ describe("AcpSessionManager", () => {
   it("times out a hung persistent turn after partial progress without closing the session and lets queued work continue", async () => {
     vi.useFakeTimers();
     try {
-      await withStateDirEnv("o-acp-manager-", async () => {
+      await withStateDirEnv("aurotrone-acp-manager-", async () => {
         const f = fixture();
         const state = { currentMeta: readySessionMeta() };
         installMutableAcpSessionMetaUpsert(state);
@@ -247,7 +247,7 @@ describe("AcpSessionManager", () => {
         const cfg = {
           ...baseCfg,
           agents: { defaults: { timeoutSeconds: 1 } },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         enableTurnObjectCensus();
         const countAbortedAttempts = () =>
           readTurnObjectCensus()
@@ -315,7 +315,7 @@ describe("AcpSessionManager", () => {
       }
       return { id: "metadata-backend", runtime: f.runtimeState.runtime };
     });
-    const cfg = { acp: { enabled: true, dispatch: { enabled: true } } } satisfies OConfig;
+    const cfg = { acp: { enabled: true, dispatch: { enabled: true } } } satisfies AurotroneConfig;
     await expect(f.run("hello", "r-metadata", { cfg })).resolves.toBeUndefined();
     expect(hoisted.requireAcpRuntimeBackendMock).toHaveBeenCalledWith("metadata-backend");
     expect(f.runtimeState.runTurn).toHaveBeenCalledTimes(1);
@@ -514,7 +514,7 @@ describe("AcpSessionManager", () => {
   it.each(["signal failure", "abort", "actor replacement"] as const)(
     "releases only the current native turn when preflight ends with %s",
     async (reason) => {
-      await withStateDirEnv("o-acp-preflight-", async () => {
+      await withStateDirEnv("aurotrone-acp-preflight-", async () => {
         const sessionKey = "agent:codex:acp:preflight-child";
         const parentSessionKey = "agent:main:main";
         const requestId = "preflight-run";

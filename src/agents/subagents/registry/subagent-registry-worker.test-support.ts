@@ -1,9 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import {
@@ -22,10 +22,10 @@ export function postimages(rows: Iterable<readonly [string, SubagentRunRecord | 
 }
 
 export function useSubagentRegistryWorkerFixture() {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeAll(async () => {
-    state = await createOTestState({ scenario: "minimal", applyEnv: true });
-    openOStateDatabase();
+    state = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
+    openAurotroneStateDatabase();
   });
   beforeEach(() => {
     subagentRuns.clear();

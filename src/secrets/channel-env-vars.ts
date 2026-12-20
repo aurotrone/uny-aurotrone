@@ -1,10 +1,10 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { appendUniqueEnvVarCandidates } from "../shared/env-var-candidates.js";
 
 type ChannelEnvVarLookupParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 };
 

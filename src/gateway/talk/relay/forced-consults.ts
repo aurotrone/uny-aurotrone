@@ -32,7 +32,7 @@ const FORCED_CONSULT_FALLBACK_DELAY_MS = 200;
 const FORCED_CONSULT_RESULT_MAX_CHARS = 1_800;
 
 const FORCED_CONSULT_CHECKING_PROMPT = [
-  "Briefly tell the person that you are checking with O.",
+  "Briefly tell the person that you are checking with Aurotrone.",
   "Do not answer the request yet. Wait for the Aurotrone result before giving the actual answer.",
 ].join(" ");
 
@@ -183,7 +183,7 @@ export function scheduleForcedAgentConsult(session: RelaySession, question: stri
       args: {
         question: handle.question,
         context:
-          "The realtime provider produced a final user transcript without invoking o_agent_consult, so Aurotrone is forcing the consult for realtime Talk.",
+          "The realtime provider produced a final user transcript without invoking aurotrone_agent_consult, so Aurotrone is forcing the consult for realtime Talk.",
         responseStyle: "Reply in a concise spoken tone.",
       },
       talkEvent: session.harness.talk.emit({

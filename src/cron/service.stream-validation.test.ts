@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { CronService } from "./service.js";
 import { setupCronServiceSuite, writeCronStoreSnapshot } from "./service.test-harness.js";
@@ -287,10 +287,10 @@ describe("cron stream trigger composition", () => {
       { trigger: { script: "json({ fire: true })" } },
       { evaluateCronTrigger, runIsolatedAgentJob },
       async (cron, job, storePath) => {
-        const runWorker = stateWorker.runOStateWorkerOperation;
+        const runWorker = stateWorker.runAurotroneStateWorkerOperation;
         let attempts = 0;
         using _ = vi
-          .spyOn(stateWorker, "runOStateWorkerOperation")
+          .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
           .mockImplementation((context, run, options) =>
             runWorker(
               context,
@@ -439,7 +439,7 @@ describe("cron stream trigger composition", () => {
         expect(alert?.channel).toBe("telegram");
         expect(alert?.to).toBe("19098680");
         expect(alert?.payload).toEqual({
-          text: `Automation "failing stream payload" failed\nCheck automation history for details.\nO couldn't confirm whether a message was delivered.`,
+          text: `Automation "failing stream payload" failed\nCheck automation history for details.\nAurotrone couldn't confirm whether a message was delivered.`,
         });
         expect(
           (await loadCronStore(storePath)).jobs.find((entry) => entry.id === job.id)?.state

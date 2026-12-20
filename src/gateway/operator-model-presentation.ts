@@ -28,11 +28,11 @@ import {
 } from "../agents/operator-model-policy.js";
 import type { PreparedOperatorModelPolicy } from "../agents/operator-model-policy.types.js";
 import { readUtilityModelSetting } from "../agents/utility-model-setting.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { intersectOperatorScopes } from "../shared/operator-scope-compat.js";
-import { isTranscriptOnlyOAssistantModel } from "../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantModel } from "../shared/transcript-only-aurotrone-assistant.js";
 import { resolveOperatorRolePolicy } from "./operator-role-policy.js";
 import { SerializedJsonArray } from "./serialized-json.js";
 import type { ChatMetadataResult } from "./server-methods/chat-metadata-contract.js";
@@ -42,8 +42,8 @@ import { getSessionDefaults } from "./session-utils-model.js";
 import type { GatewaySessionRow, GatewaySessionsDefaults } from "./session-utils.types.js";
 
 export function modelSelectionPoliciesMatch(
-  previous: OConfig,
-  next: OConfig,
+  previous: AurotroneConfig,
+  next: AurotroneConfig,
   publishedMetadata?: PluginMetadataSnapshot,
 ): boolean {
   if (
@@ -89,7 +89,7 @@ export function modelSelectionPoliciesMatch(
     ) {
       continue;
     }
-    const policy = (cfg: OConfig) => {
+    const policy = (cfg: AurotroneConfig) => {
       const model = resolveDefaultModelForAgent({ cfg, agentId, manifestPlugins });
       return createModelVisibilityPolicy({
         cfg,
@@ -176,8 +176,8 @@ export function projectOperatorModelRead<
 }
 
 export function prepareOperatorModelPresentation(params: {
-  cfg: OConfig;
-  policyConfig: OConfig;
+  cfg: AurotroneConfig;
+  policyConfig: AurotroneConfig;
   client: GatewayClient | null;
   metadataSnapshot?: PluginMetadataSnapshot | null;
 }) {
@@ -211,7 +211,7 @@ export function prepareOperatorModelPresentation(params: {
 }
 
 export function prepareOperatorModelPolicyPresentation(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   policy?: PreparedOperatorModelPolicy;
   rolePolicy?: Pick<NonNullable<AdmittedRunOperatorAuthority["rolePolicy"]>, "accessPrograms">;
   scopes?: readonly string[];
@@ -351,7 +351,7 @@ export function prepareOperatorModelPolicyPresentation(params: {
     if (
       !message ||
       message.role !== "assistant" ||
-      isTranscriptOnlyOAssistantModel(message.provider, message.model) ||
+      isTranscriptOnlyAurotroneAssistantModel(message.provider, message.model) ||
       !hidden(message.provider, message.model)
     ) {
       return value;

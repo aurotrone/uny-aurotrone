@@ -61,7 +61,7 @@ it.each([
 ] as const)(
   "warms %s with policy %s and retains final cache cleanup",
   async (platform, runtimePolicy, expectedPolicy) => {
-    const root = tempDirs.make("o-cache-warm-test-");
+    const root = tempDirs.make("aurotrone-cache-warm-test-");
     const cacheRoot = join(root, "transforms");
     const compileRoot = join(root, "compile");
     const groups = createVitestCacheWarmGroups(

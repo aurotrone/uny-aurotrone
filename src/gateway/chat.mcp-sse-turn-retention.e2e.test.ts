@@ -8,7 +8,7 @@ import { isCompletionCheckRequest } from "../../test/helpers/openai-responses-ss
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { getGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { closeProvider, writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
@@ -19,7 +19,7 @@ it(
     timeout: 120_000,
   },
   async ({ signal }) => {
-    await withOTestState(kernelGatewayTestStateOptions("mcp-sse-retention"), async () => {
+    await withAurotroneTestState(kernelGatewayTestStateOptions("mcp-sse-retention"), async () => {
       const endpoint = "/live_heap/live_heap_draft7";
       const liveStreams = new Set<ServerResponse>();
       const mcp = createServer((request, response) => {

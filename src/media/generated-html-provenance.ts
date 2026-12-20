@@ -8,9 +8,9 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import type {
   GeneratedHtmlProvenanceOperations,
   GeneratedHtmlProvenanceReadOperations,
@@ -18,10 +18,10 @@ import type {
 } from "./generated-html-provenance.worker-contract.js";
 
 export async function readGeneratedHtmlProvenance(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   command: SqliteWorkerCommand<GeneratedHtmlProvenanceReadOperations>,
 ) {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     command,
     { context, current: true },
@@ -31,13 +31,13 @@ export async function readGeneratedHtmlProvenance(
 }
 
 export async function writeGeneratedHtmlProvenance(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   command: SqliteWorkerCommand<GeneratedHtmlProvenanceOperations>,
 ): Promise<number> {
   const captured = structuredClone(command);
   let admission: SqliteWorkerOperationAdmission | undefined;
   try {
-    return await runOStateWorkerOperation(context, (scope) => scope.execute(captured), {
+    return await runAurotroneStateWorkerOperation(context, (scope) => scope.execute(captured), {
       createAdmission: () => {
         admission = createSqliteWorkerOperationAdmission((_request, grant) => {
           context.admission.assertCurrent();
@@ -60,7 +60,7 @@ export async function writeGeneratedHtmlProvenance(
 }
 
 export async function pruneGeneratedHtmlProvenance(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   const reply = await readGeneratedHtmlProvenance(context, {
     type: "generatedHtmlProvenance.list",

@@ -319,7 +319,7 @@ describe("registerChannelsCli", () => {
         process.argv = [
           "C:\\Program Files\\nodejs\\node.exe",
           "C:\\Program Files\\nodejs\\node.exe",
-          "C:\\repo\\o.js",
+          "C:\\repo\\aurotrone.js",
           "channels",
           "add",
           "--channel",

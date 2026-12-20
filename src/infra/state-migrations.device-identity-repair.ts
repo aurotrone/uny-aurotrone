@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { resolveStateDir } from "../config/state-dir.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
 import {
   resolveClientCredentialStorePath,
   resolveLegacyClientCredentialSources,

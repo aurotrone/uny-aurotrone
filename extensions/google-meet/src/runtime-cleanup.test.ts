@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useMeetingTestState } from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useMeetingTestState } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import {
   meetAudioBridge,
@@ -11,7 +11,7 @@ import {
 } from "./test-support/fixtures.test-helpers.js";
 import * as chromeTransport from "./transports/chrome.js";
 
-const state = useMeetingTestState(createOTestState);
+const state = useMeetingTestState(createAurotroneTestState);
 
 function trackedBrowserRuntime(defaultTransport: "chrome" | "chrome-node") {
   state.onCleanup(async () => {

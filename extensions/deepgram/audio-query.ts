@@ -1,4 +1,4 @@
-import type { AudioTranscriptionRequest } from "o/plugin-sdk/media-understanding";
+import type { AudioTranscriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
 
 export function setDeepgramQueryParam(
   searchParams: URLSearchParams,

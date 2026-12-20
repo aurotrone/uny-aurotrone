@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import {
   createPluginStateKeyedStore,
   createPluginStateKeyedStoreV2,
@@ -46,7 +46,7 @@ function resolveFixtureOperationModule(
     return cached;
   }
   fixturePackageRoot ??=
-    resolveOPackageRootSync({ moduleUrl: import.meta.url }) ?? undefined;
+    resolveAurotronePackageRootSync({ moduleUrl: import.meta.url }) ?? undefined;
   if (!fixturePackageRoot) {
     throw new Error("Unable to locate the fixture's Aurotrone package");
   }
@@ -145,13 +145,13 @@ export {
   resetPluginBlobStoreForTests,
 } from "../plugin-state/plugin-blob-store.js";
 export {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
   listChannelIngressQueueAccountIdsForTests,
 } from "./channel-ingress-test-runtime.js";
 export { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-export type { DB as OStateKyselyDatabaseForTests } from "../state/o-state-db.generated.js";
-export { openOStateDatabase } from "../state/o-state-db.js";
+export type { DB as AurotroneStateKyselyDatabaseForTests } from "../state/aurotrone-state-db.generated.js";
+export { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 export {
   INGRESS_CLAIM_LEASE_MS,
   isIngressClaimOwnedByOtherLiveProcess,

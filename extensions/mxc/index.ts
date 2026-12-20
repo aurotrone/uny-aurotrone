@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { createMxcPluginConfigSchema } from "./src/config.js";
 import { registerMxcPlugin } from "./src/plugin.js";
 

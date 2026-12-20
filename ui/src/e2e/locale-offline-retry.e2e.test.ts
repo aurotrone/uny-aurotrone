@@ -28,7 +28,7 @@ async function createContext(): Promise<BrowserContext> {
 }
 
 async function gatewayPhase(page: Page): Promise<string | undefined> {
-  return page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase ?? undefined);
+  return page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase ?? undefined);
 }
 
 async function documentMarker(page: Page): Promise<string | undefined> {
@@ -62,8 +62,8 @@ suite.define(() => {
     });
 
     await page.goto(`${suite.server.baseUrl}settings/appearance`);
-    const heading = page.locator("o-config-page h1.page-title");
-    const picker = page.locator("#settings-language o-select-picker");
+    const heading = page.locator("aurotrone-config-page h1.page-title");
+    const picker = page.locator("#settings-language aurotrone-select-picker");
     await expect.poll(() => heading.textContent()).toBe("Appearance");
 
     expect(localeRequests).toBe(0);
@@ -89,7 +89,7 @@ suite.define(() => {
     const page = await context.newPage();
     await installMockGateway(page);
     await page.goto(`${suite.server.baseUrl}settings/appearance`);
-    const picker = page.locator("#settings-language o-select-picker");
+    const picker = page.locator("#settings-language aurotrone-select-picker");
     await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("sv");
     await picker.locator(".picker-select__trigger").click();
     for (const value of ["sv", "system"]) {
@@ -127,7 +127,7 @@ suite.define(() => {
           "same-document";
       });
 
-      const languageSelect = page.locator("#settings-language o-select-picker");
+      const languageSelect = page.locator("#settings-language aurotrone-select-picker");
       await selectPickerValue(languageSelect, "fr");
 
       await expect.poll(() => abortedLocaleRequests).toBe(1);

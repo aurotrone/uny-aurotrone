@@ -10,18 +10,18 @@ import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import type { SqliteWorkerAdmissionFactory } from "../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { requestLeaseAdmission } from "../state/o-state-lease-admission.test-support.js";
-import { expiryAdmission } from "../state/o-state-lease-async.test-support.js";
-import { OStateLeaseError } from "../state/o-state-lease-error.js";
-import type { OStateLeaseIdentity } from "../state/o-state-lease.types.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { requestLeaseAdmission } from "../state/aurotrone-state-lease-admission.test-support.js";
+import { expiryAdmission } from "../state/aurotrone-state-lease-async.test-support.js";
+import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease-error.js";
+import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { removeClonedProjectCheckout } from "./project-clone.js";
 import { selectStoredProjectRegistry } from "./project-registry.js";
 import type { ProjectRegistryRecord } from "./project-registry.types.js";
 
 const nextMessageTurn = setImmediate;
 type LeaseStorage = ReturnType<
-  typeof import("../state/o-state-lease-worker-storage.js").createOStateLeaseWorkerStorage
+  typeof import("../state/aurotrone-state-lease-worker-storage.js").createAurotroneStateLeaseWorkerStorage
 >;
 type LeaseOwner = Parameters<LeaseStorage["acquire"]>[0];
 
@@ -75,49 +75,49 @@ vi.mock("./project-registry.kernel.js", () =>
 // mock-isolation: fail if authority-only proof attempts to open a native database.
 vi.mock("../infra/node-sqlite.js", () => fixture.forbid("openNodeSqliteDatabase"));
 // mock-isolation: worker receipts replace native state transactions in this fixture.
-vi.mock("../state/o-state-db.js", () => fixture.forbid("runOStateWriteTransaction"));
+vi.mock("../state/aurotrone-state-db.js", () => fixture.forbid("runAurotroneStateWriteTransaction"));
 // mock-isolation: database admission is supplied by the fixture, not native storage.
-vi.mock("../state/o-state-db-readonly.js", () =>
-  fixture.forbid("withExistingOStateDatabaseArtifactPreservingReadOnly"),
+vi.mock("../state/aurotrone-state-db-readonly.js", () =>
+  fixture.forbid("withExistingAurotroneStateDatabaseArtifactPreservingReadOnly"),
 );
-vi.mock("../state/o-state-db-cache.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-cache.js")>()),
-  captureOStateDatabaseReadAdmission: (databasePath: string) => ({
+vi.mock("../state/aurotrone-state-db-cache.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-cache.js")>()),
+  captureAurotroneStateDatabaseReadAdmission: (databasePath: string) => ({
     databasePath,
     coordinationKey: databasePath,
     identity: { key: `file:${databasePath}`, canonicalPath: databasePath },
     assertCurrent: fixture.assertDatabaseCurrent,
   }),
-  registerOStateDatabaseAsyncResource: () => () => {},
+  registerAurotroneStateDatabaseAsyncResource: () => () => {},
 }));
-vi.mock("../state/o-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-async-lifecycle.js")>()),
-  getODatabaseMaintenanceScope: () => undefined,
+vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
+  getAurotroneDatabaseMaintenanceScope: () => undefined,
 }));
-vi.mock("../state/o-state-lease-worker-storage.js", async (importOriginal) => {
+vi.mock("../state/aurotrone-state-lease-worker-storage.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../state/o-state-lease-worker-storage.js")>();
+    await importOriginal<typeof import("../state/aurotrone-state-lease-worker-storage.js")>();
   return {
     ...actual,
     acquireLease: fixture.forbiddenNative,
-    createOStateLeaseWorkerStorage: (context: OStateWorkerContext) =>
-      fixture.configureStorage(actual.createOStateLeaseWorkerStorage(context)),
+    createAurotroneStateLeaseWorkerStorage: (context: AurotroneStateWorkerContext) =>
+      fixture.configureStorage(actual.createAurotroneStateLeaseWorkerStorage(context)),
   };
 });
-vi.mock("../state/o-state-lease-storage.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-lease-storage.js")>()),
+vi.mock("../state/aurotrone-state-lease-storage.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-lease-storage.js")>()),
   prepareLeaseDatabase: fixture.forbiddenNative,
   resolveLeaseDatabasePath: () => path.resolve("/synthetic-state/lease.sqlite"),
-  verifyOStateLeaseOwnership: fixture.forbiddenNative,
-  renewOStateLease: fixture.forbiddenNative,
-  releaseOStateLeaseBestEffort: async (_params: unknown, execute?: () => Promise<void>) =>
+  verifyAurotroneStateLeaseOwnership: fixture.forbiddenNative,
+  renewAurotroneStateLease: fixture.forbiddenNative,
+  releaseAurotroneStateLeaseBestEffort: async (_params: unknown, execute?: () => Promise<void>) =>
     execute ? execute() : fixture.release(),
-  releaseOStateLease: fixture.release,
+  releaseAurotroneStateLease: fixture.release,
 }));
 // mock-isolation: project checkout leases must not start native heartbeat workers.
-vi.mock("../state/o-state-lease-heartbeat.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-lease-heartbeat.js")>()),
-  startOStateLeaseHeartbeat: fixture.forbiddenNative,
+vi.mock("../state/aurotrone-state-lease-heartbeat.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-lease-heartbeat.js")>()),
+  startAurotroneStateLeaseHeartbeat: fixture.forbiddenNative,
 }));
 
 type WorkerOptions = {
@@ -130,16 +130,16 @@ type ProjectReadScope = {
       | { type: "projects.resolve" }
       | {
           type: "projects.removeCheckoutReference";
-          input: { leases: readonly OStateLeaseIdentity[] };
+          input: { leases: readonly AurotroneStateLeaseIdentity[] };
         },
   ) => Promise<unknown>;
 };
 
 // mock-isolation: Use synthetic storage with real admission retention and lease drainage.
-vi.mock("../state/o-state-worker-store.js", () => ({
-  executeOStateWorker: () => fixture.resolveProject(),
-  runOStateWorkerOperation: async <T>(
-    context: OStateWorkerContext,
+vi.mock("../state/aurotrone-state-worker-store.js", () => ({
+  executeAurotroneStateWorker: () => fixture.resolveProject(),
+  runAurotroneStateWorkerOperation: async <T>(
+    context: AurotroneStateWorkerContext,
     operation: (scope: ProjectReadScope) => Promise<T>,
     options: WorkerOptions,
   ): Promise<T> => {
@@ -209,7 +209,7 @@ beforeEach(() => {
       scope.assertCurrent();
       using observation = expiryAdmission(scope);
       if (Date.now() >= fixture.expiresAt) {
-        throw new OStateLeaseError("Synthetic lease ownership expired", {
+        throw new AurotroneStateLeaseError("Synthetic lease ownership expired", {
           code: "AUROTRONE_STATE_LEASE_LOST",
         });
       }
@@ -248,7 +248,7 @@ afterEach(() => {
 
 it("does not classify a protected callback failure as busy source acquisition", async () => {
   const selected = await select();
-  const failure = new OStateLeaseError("Another lease in the protected operation is busy", {
+  const failure = new AurotroneStateLeaseError("Another lease in the protected operation is busy", {
     code: "AUROTRONE_STATE_LEASE_HELD",
   });
   await expect(

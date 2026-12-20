@@ -4,21 +4,21 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { telegramPlugin } from "../extensions/telegram/api.js";
 import { runMessageAction } from "../src/infra/outbound/message-action-runner.js";
 import { listenLoopback, readBody, replyJson } from "./telegram-http.test-support.js";
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   resetPluginRuntimeStateForTest();
   setActivePluginRegistry(createEmptyPluginRegistry());
 });
@@ -61,8 +61,8 @@ it("sends message-action callbacks with the agent mark on the send and edit path
     );
     const cfg = {
       channels: { telegram: { botToken: "123456:agent-controls", apiRoot: botApi.url } },
-    } satisfies OConfig;
-    await withStateDirEnv("o-telegram-agent-controls-", async () => {
+    } satisfies AurotroneConfig;
+    await withStateDirEnv("aurotrone-telegram-agent-controls-", async () => {
       await runMessageAction({
         cfg,
         action: "send",

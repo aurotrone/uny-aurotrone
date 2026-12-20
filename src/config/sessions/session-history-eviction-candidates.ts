@@ -4,7 +4,7 @@ import {
   iterateSqliteQuerySync,
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type {
   ArchivedSessionEvictionBatch,
   ArchivedSessionEvictionQuery,
@@ -23,7 +23,7 @@ import { isSessionEntryDiskBudgetEvictable } from "./store-maintenance.js";
 const DISK_EVICTABLE_ARCHIVE_BATCH_SIZE = 64;
 
 export function readDiskEvictableArchivedSessionBatchInDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   params: ArchivedSessionEvictionQuery,
 ): ArchivedSessionEvictionBatch {
   const limit = Math.max(1, params.limit ?? DISK_EVICTABLE_ARCHIVE_BATCH_SIZE);
@@ -85,7 +85,7 @@ export function readDiskEvictableArchivedSessionBatchInDatabase(
 }
 
 export function collectSessionAdmissionReferences(params: {
-  database: Pick<OAgentDatabase, "db">;
+  database: Pick<AurotroneAgentDatabase, "db">;
   admissionIdentities: readonly string[];
 }): Set<string> {
   const protectedSessionIds = new Set<string>();
@@ -159,7 +159,7 @@ export function collectSessionAdmissionReferences(params: {
 }
 
 export function readHistoricalSessionIdsInDatabase(params: {
-  database: Pick<OAgentDatabase, "db">;
+  database: Pick<AurotroneAgentDatabase, "db">;
   admissionIdentities: readonly string[];
   preserveRecentMs?: number | null;
 }): string[] {

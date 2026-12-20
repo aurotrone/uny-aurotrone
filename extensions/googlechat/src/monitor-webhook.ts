@@ -1,20 +1,20 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   canonicalizeWebhookRouteKey,
   resolveRequestClientIp,
   type FixedWindowRateLimiter,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   readJsonWebhookBodyOrReject,
   runDetachedWebhookWork,
   type WebhookInFlightLimiter,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 import {
   resolveWebhookTargetWithAuthOrReject,
   withResolvedWebhookRequestPipeline,
-} from "o/plugin-sdk/webhook-targets";
+} from "aurotrone/plugin-sdk/webhook-targets";
 import { verifyGoogleChatRequest } from "./auth.js";
 import { parseGoogleChatInboundPayload as normalizeGoogleChatInboundPayload } from "./monitor-event.js";
 import type { WebhookTarget } from "./monitor-types.js";
@@ -35,7 +35,7 @@ function extractBearerToken(header: unknown): string {
 
 const ADD_ON_PREAUTH_MAX_BYTES = 16 * 1024;
 const ADD_ON_PREAUTH_TIMEOUT_MS = 3_000;
-const GOOGLECHAT_WEBHOOK_ACCEPTED_HEADER = "x-o-delivery-accepted";
+const GOOGLECHAT_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
 const GOOGLECHAT_WEBHOOK_ACCEPTED_VALUE = "durable";
 
 type GoogleChatWebhookAuthRejection = {

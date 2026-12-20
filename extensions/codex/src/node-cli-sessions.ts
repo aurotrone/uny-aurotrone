@@ -1,33 +1,33 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   floorPositiveFiniteNumber,
   resolveIntegerOption,
   timestampMsToIsoString,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import type {
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicy,
-} from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { runCommandBuffered, withCommandProcessScope } from "o/plugin-sdk/process-runtime";
-import { parseAgentSessionKey } from "o/plugin-sdk/routing";
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicy,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { runCommandBuffered, withCommandProcessScope } from "aurotrone/plugin-sdk/process-runtime";
+import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   asNonArrayRecord,
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
-} from "o/plugin-sdk/windows-spawn";
+} from "aurotrone/plugin-sdk/windows-spawn";
 import { resolveCodexAppServerUserHomeDir } from "./app-server/auth-start-options.js";
 import { formatCodexDisplayText } from "./command-formatters.js";
 import { visitJsonlLines } from "./jsonl-lines.js";
@@ -94,7 +94,7 @@ type ResolveCatalogSource = (
 
 export function createCodexCliSessionNodeHostCommands(
   resolveCatalogSource: ResolveCatalogSource,
-): OPluginNodeHostCommand[] {
+): AurotronePluginNodeHostCommand[] {
   return [
     {
       command: CODEX_CLI_SESSIONS_LIST_COMMAND,
@@ -113,7 +113,7 @@ export function createCodexCliSessionNodeHostCommands(
   ];
 }
 
-export function createCodexCliSessionNodeInvokePolicies(): OPluginNodeInvokePolicy[] {
+export function createCodexCliSessionNodeInvokePolicies(): AurotronePluginNodeInvokePolicy[] {
   return [
     {
       commands: [CODEX_CLI_SESSIONS_LIST_COMMAND],
@@ -346,7 +346,7 @@ async function listLocalCodexCliSessions(paramsJSON?: string | null): Promise<st
 async function resumeLocalCodexCliSession(
   paramsJSON: string | null | undefined,
   resolveCatalogSource: ResolveCatalogSource,
-  context?: Parameters<OPluginNodeHostCommand["handle"]>[2],
+  context?: Parameters<AurotronePluginNodeHostCommand["handle"]>[2],
 ): Promise<string> {
   context?.signal?.throwIfAborted();
   const params = parseJsonRecord(paramsJSON);
@@ -429,7 +429,7 @@ async function runCodexExecResume(params: {
   signal?: AbortSignal;
 }): Promise<string> {
   const outputPath = path.join(
-    await fs.mkdtemp(path.join(resolvePreferredOTmpDir(), "o-codex-cli-")),
+    await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-codex-cli-")),
     "last-message.txt",
   );
   try {

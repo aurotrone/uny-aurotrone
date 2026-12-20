@@ -115,8 +115,8 @@ A tooling-only retry with unchanged candidate source does not require a refresh.
 Editorial-only changes after Code qualification can still use the
 [notes-only path](regular-release.md#qualify-publication-bytes).
 Beta notes use the exact
-`## YYYY.M.PATCH-beta.N` section in `CHANGELOG.md` and
-matching `CHANGELOG.mdYYYY.M.PATCH-beta.N.md`. Capture npm's current
+`## YYYY.M.PATCH-beta.N` section in `CHANGELOG/YYYY.M.PATCH-beta.N.md` and
+matching `CHANGELOG/records/YYYY.M.PATCH-beta.N.md`. Capture npm's current
 `aurotrone@beta` version before publication as the delta baseline, including a
 stable version when `beta` and `latest` coincide. Never choose the last GitHub
 prerelease. Preserve the resolved tag in the contribution manifest and reuse
@@ -130,7 +130,7 @@ publication (or provide the already captured tag for recovery); divergent tags
 retain their identity while the inventory removes proven shipped backports.
 Missing historical metadata is reported conservatively, never inferred from
 closeout ancestry. Extended-stable uses its own line's previous published tag.
-Stable notes remain cumulative in `CHANGELOG.md`, with their own
+Stable notes remain cumulative in `CHANGELOG/YYYY.M.PATCH.md`, with their own
 record. `CHANGELOG.md` is the generated index.
 Use the shared resolver and writer documented in the changelog skill. Canonical PR
 provenance follows current `origin/main`; retain a release-branch PR only while

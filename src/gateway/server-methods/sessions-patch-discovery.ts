@@ -1,12 +1,12 @@
 import { ok } from "@aurotrone/normalization-core/result";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
 import { invalidSessionRequest } from "../session-request-error.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
 import type { ExecuteSessionPatchMutationsParams } from "./sessions-patch-types.js";
 
 export async function discoverSessionPatchTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   {
     targets,
     deferredSelfSnooze,

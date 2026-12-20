@@ -122,7 +122,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}dashboards`);
-      const gallery = page.locator("o-dashboards-page");
+      const gallery = page.locator("aurotrone-dashboards-page");
       const cards = gallery.locator("[data-dashboard-session]");
       await cards.first().waitFor();
       expect(await cards.count()).toBeLessThan(rows.length);
@@ -190,7 +190,7 @@ suite.define(() => {
       const other = rows[97]!;
       const sessions = [selected, other];
       await installTwinHistoryGateway(page, sessions);
-      const gallery = page.locator("o-dashboards-page");
+      const gallery = page.locator("aurotrone-dashboards-page");
       const cards = gallery.locator("[data-dashboard-session]");
       const field = gallery.getByRole("searchbox", { name: "Search dashboards" });
       const search = async (value: string) => {
@@ -339,7 +339,7 @@ suite.define(() => {
       await suite.withPage({ viewport: { width: 1440, height: 900 } }, async ({ page }) => {
         await installTwinHistoryGateway(page, rows);
         await page.goto(`${suite.server.baseUrl}dashboards`);
-        const gallery = page.locator("o-dashboards-page");
+        const gallery = page.locator("aurotrone-dashboards-page");
         const scroller = page.locator(".content").filter({ has: gallery });
         const link = gallery.locator(`[data-dashboard-session="${selected.key}"] a`);
         await gallery.getByRole("link").first().waitFor();
@@ -413,7 +413,7 @@ suite.define(() => {
           dashboardsDisplay: { view: "list", sort: "updated", group: "none" },
         });
         await installTwinHistoryGateway(page, [...rows.slice(0, 36), ...rows.slice(97)]);
-        const gallery = page.locator("o-dashboards-page");
+        const gallery = page.locator("aurotrone-dashboards-page");
         const linkFor = (key: string) => gallery.locator(`[data-dashboard-session="${key}"] a`);
         const face = page
           .locator(".board-session-surface:visible")

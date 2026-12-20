@@ -3,7 +3,7 @@ import path from "node:path";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { chromium, type Browser, type Page } from "playwright";
 import { expect, inject, it } from "vitest";
-import type { OTestInstance } from "../../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../../test/helpers/aurotrone-test-instance.ts";
 import { createDarkDesktopControlUiContextOptions } from "../../e2e/control-ui-browser-options.test-support.ts";
 import { seedSidebarSettings } from "../../e2e/sidebar-contract.test-support.ts";
 import { getControlUiContextHandle } from "../../test-helpers/control-ui-e2e-context.ts";
@@ -185,7 +185,7 @@ it.skipIf(!chromiumAvailable).each(["replacement", "read-only"] as const)(
         if (mode === "replacement") {
           await application.evaluate((context) => context.navigate("connection"));
           await waitForControlUiRoute(page, { routeId: "connection" });
-          const connection = page.locator("o-connection-page .settings-section").filter({
+          const connection = page.locator("aurotrone-connection-page .settings-section").filter({
             has: page
               .locator(".settings-section__heading")
               .getByText("Connection", { exact: true }),
@@ -496,7 +496,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
       import("../../e2e/chat-real-gateway.test-support.ts"),
     ]);
     const provider = await startScrollInferenceFixture();
-    const instances: OTestInstance[] = [];
+    const instances: AurotroneTestInstance[] = [];
     let browser: Browser | undefined;
     let admin: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
     try {
@@ -613,7 +613,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
             if (mode === "replacement") {
               await application.evaluate((context) => context.navigate("connection"));
               await waitForControlUiRoute(page, { routeId: "connection" });
-              const connection = page.locator("o-connection-page .settings-section").filter({
+              const connection = page.locator("aurotrone-connection-page .settings-section").filter({
                 has: page.locator(".settings-section__heading").getByText("Connection", {
                   exact: true,
                 }),
@@ -640,7 +640,7 @@ it.skipIf(!process.env.AUROTRONE_TEMPLATE_CREATOR_AUTHORITY_PROOF)(
               ).toBe(revision + 1);
             } else if (mode === "revoked") {
               const deviceId = await page.evaluate(() => {
-                const identity = localStorage.getItem("o-device-identity-v1");
+                const identity = localStorage.getItem("aurotrone-device-identity-v1");
                 return identity ? JSON.parse(identity).deviceId : undefined;
               });
               expect(typeof deviceId).toBe("string");

@@ -22,11 +22,11 @@ import { prepareSqliteTargetFromSessionStorePath } from "../config/sessions/sess
 import { emitTrustedDiagnosticEvent } from "../infra/diagnostic-events.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { onSessionTranscriptUpdate } from "../sessions/transcript-events.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { prepareClientVoiceSessionClose } from "./client-voice-session-lifecycle.js";
 import { assertClientVoiceSessionOpen } from "./client-voice-session-read.js";
@@ -92,15 +92,15 @@ describe("client voice session worker contract", () => {
       throw error;
     };
   }
-  async function holdWorker(scope: Parameters<typeof runOAgentWorkerWrite>[0]) {
+  async function holdWorker(scope: Parameters<typeof runAurotroneAgentWorkerWrite>[0]) {
     const { entered, release, wait } = createEnteredGate();
     releaseHeldWrites.push(release);
-    const blocked = runOAgentWorkerWrite(scope, wait);
+    const blocked = runAurotroneAgentWorkerWrite(scope, wait);
     await entered;
     return { blocked, release };
   }
   function mutateForeignVoice(voiceSessionId: string, change: string, ...values: string[]) {
-    const database = new DatabaseSync(resolveOAgentSqlitePath(target));
+    const database = new DatabaseSync(resolveAurotroneAgentSqlitePath(target));
     try {
       database
         .prepare(
@@ -422,7 +422,7 @@ describe("client voice session worker contract", () => {
         await checked.waitBefore(creating, "Voice creation settled without checking SDK authority");
         await blocked;
         await completed;
-        expect(existsSync(resolveOAgentSqlitePath(sdkTarget))).toBe(!revoked);
+        expect(existsSync(resolveAurotroneAgentSqlitePath(sdkTarget))).toBe(!revoked);
         if (writer && !revoked) {
           await closeClientVoiceSession(
             {
@@ -436,7 +436,7 @@ describe("client voice session worker contract", () => {
             clientVoiceSessionTesting.readRecord(sdkTarget.agentId, "cold-sdk-voice"),
           ).toMatchObject({ status: "closed" });
         }
-        const database = new DatabaseSync(resolveOStateSqlitePath(), { readOnly: true });
+        const database = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
         try {
           expect(
             database
@@ -461,7 +461,7 @@ describe("client voice session worker contract", () => {
     };
     await seedSession(target.sessionKey);
     await createVoice({ ...replacement, voiceSessionId: "replacement" });
-    const originalPath = resolveOAgentSqlitePath(target);
+    const originalPath = resolveAurotroneAgentSqlitePath(target);
     const alias = path.join(process.env.AUROTRONE_STATE_DIR!, "voice-source-alias");
     symlinkSync(path.dirname(originalPath), alias, "junction");
     const changed = createDeferred();
@@ -478,7 +478,7 @@ describe("client voice session worker contract", () => {
               queueMicrotask(() => {
                 unlinkSync(alias);
                 symlinkSync(
-                  path.dirname(resolveOAgentSqlitePath(replacement)),
+                  path.dirname(resolveAurotroneAgentSqlitePath(replacement)),
                   alias,
                   "junction",
                 );
@@ -497,7 +497,7 @@ describe("client voice session worker contract", () => {
     const source = { agentId: "source", sessionKey: "agent:source:main" };
     await seedSession(target.sessionKey);
     await createVoice({ ...source, voiceSessionId: "source-authority" });
-    const sourcePath = resolveOAgentSqlitePath(source);
+    const sourcePath = resolveAurotroneAgentSqlitePath(source);
     const originalPath = `${sourcePath}.original`;
     const sourceDatabase = new DatabaseSync(sourcePath);
     sourceDatabase.exec("PRAGMA wal_checkpoint(TRUNCATE)");
@@ -555,7 +555,7 @@ describe("client voice session worker contract", () => {
     const originalEnv = { ...process.env };
     const originalStateDir = process.env.AUROTRONE_STATE_DIR!;
     const flushOriginalWorker = () =>
-      runOAgentWorkerWrite({ agentId: target.agentId, env: originalEnv }, async () => {});
+      runAurotroneAgentWorkerWrite({ agentId: target.agentId, env: originalEnv }, async () => {});
     const persistence = prepareClientVoiceSessionClose();
     let gate: Awaited<ReturnType<typeof holdWorker>> | undefined;
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -691,11 +691,11 @@ describe("client voice session worker contract", () => {
         ),
         path: path.join(process.env.AUROTRONE_STATE_DIR!, "custom.sqlite"),
       };
-      openOAgentDatabase(options);
+      openAurotroneAgentDatabase(options);
       const selector = path.join(path.dirname(options.path), "custom.json");
       const suffix = path.join(path.dirname(options.path), "custom.main.sqlite");
       const selectedPath = defaultTarget
-        ? resolveOAgentSqlitePath({ agentId: selectedTarget.agentId, env: options.env })
+        ? resolveAurotroneAgentSqlitePath({ agentId: selectedTarget.agentId, env: options.env })
         : selection === "same-source"
           ? options.path
           : suffix;
@@ -784,8 +784,8 @@ describe("client voice session worker contract", () => {
     async (withActor) => {
       await seedSession(target.sessionKey);
       const voiceSessionId = await createVoice();
-      const database = openOAgentDatabase(target);
-      const identity = readOAgentDatabaseIdentity(database);
+      const database = openAurotroneAgentDatabase(target);
+      const identity = readAurotroneAgentDatabaseIdentity(database);
       const alias = path.join(path.dirname(database.path), "voice-transcript-alias.sqlite");
       const replacement = path.join(
         path.dirname(database.path),

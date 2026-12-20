@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_VIEWER_PRESENCE_MAX_KEYS } from "../../../packages/gateway-protocol/src/schema/sessions-viewer-presence.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const sessionsListHandler = vi.hoisted(() =>
   vi.fn(async ({ respond }: GatewayRequestHandlerOptions) => {
@@ -38,7 +38,7 @@ function expectReply(respond: ReturnType<typeof vi.fn>, ...args: unknown[]) {
   expect(respond).toHaveBeenCalledWith(...args);
 }
 
-function createContext(cfg?: OConfig) {
+function createContext(cfg?: AurotroneConfig) {
   const config = cfg ?? { agents: { entries: { work: {} } }, session: { mainKey: "home" } };
   const replace = vi.fn((_connId: string, sessionKeys: readonly string[]) =>
     [...new Set(sessionKeys)].toSorted(),

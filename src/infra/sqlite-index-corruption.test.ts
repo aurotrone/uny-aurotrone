@@ -111,7 +111,7 @@ it.each([
   if (failure === "authority") {
     const recovery = fs
       .readdirSync(path.dirname(pathname))
-      .find((name) => name.startsWith("o-index-recovery-"));
+      .find((name) => name.startsWith("aurotrone-index-recovery-"));
     expect(recovery).toBeDefined();
     using snapshot = new DatabaseSync(
       path.join(path.dirname(pathname), recovery!, "database.sqlite"),
@@ -150,7 +150,7 @@ it("keeps the damaged image when authority is lost while its async backup is pre
   const recoveries = () =>
     fs
       .readdirSync(path.dirname(pathname))
-      .filter((name) => name.startsWith("o-index-recovery-"));
+      .filter((name) => name.startsWith("aurotrone-index-recovery-"));
   await expect(
     repairDoctorAsync(db, pathname, {
       label: "audit",
@@ -181,7 +181,7 @@ it("does not create a backup for a clean async index inspection", async () => {
   expect(
     fs
       .readdirSync(path.dirname(pathname))
-      .filter((name) => name.startsWith("o-index-recovery-")),
+      .filter((name) => name.startsWith("aurotrone-index-recovery-")),
   ).toEqual([]);
   expect(db.prepare("SELECT value FROM clean").get()).toEqual({ value: "retained" });
 });
@@ -217,7 +217,7 @@ it("removes incomplete recovery output when its copy is cancelled", async () => 
   expect(
     fs
       .readdirSync(path.dirname(pathname))
-      .filter((name) => name.startsWith("o-index-recovery-")),
+      .filter((name) => name.startsWith("aurotrone-index-recovery-")),
   ).toEqual([]);
   expect(preparedRoots).toHaveLength(1);
   for (const root of preparedRoots) {

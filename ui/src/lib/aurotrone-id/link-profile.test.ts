@@ -6,7 +6,7 @@ const dialog = vi.hoisted(() => ({
   show: vi.fn(async () => ({ signedIn: {}, link: "linked" as const })),
 }));
 // mock-isolation: the dialog has its own tests; here it only records that a device sign-in began.
-vi.mock("../../components/o-id/device-sign-in-dialog.tsx", () => ({
+vi.mock("../../components/aurotrone-id/device-sign-in-dialog.tsx", () => ({
   showDeviceSignInDialog: dialog.show,
 }));
 
@@ -19,7 +19,7 @@ async function linkWith(stored: { exp: number } | null, request: GatewayBrowserC
   localStorage.clear();
   if (stored) {
     localStorage.setItem(
-      "o.oId.account",
+      "aurotrone.aurotroneId.account",
       JSON.stringify({
         sub: "acct",
         email: "josh@id.test",
@@ -30,8 +30,8 @@ async function linkWith(stored: { exp: number } | null, request: GatewayBrowserC
     );
   }
   vi.resetModules();
-  const { linkOIdToProfile } = await import("./link-profile.ts");
-  return await linkOIdToProfile({ request } as unknown as GatewayBrowserClient);
+  const { linkAurotroneIdToProfile } = await import("./link-profile.ts");
+  return await linkAurotroneIdToProfile({ request } as unknown as GatewayBrowserClient);
 }
 
 const fresh = () => ({ exp: Math.floor(Date.now() / 1000) + 3600 });
@@ -43,7 +43,7 @@ beforeEach(() => {
 it("links the held sign-in without a device code", async () => {
   const request = vi.fn(async () => ({ link: "linked_elsewhere" }));
   expect(await linkWith(fresh(), request as never)).toBe("linked_elsewhere");
-  expect(request).toHaveBeenCalledExactlyOnceWith("oId.account", {
+  expect(request).toHaveBeenCalledExactlyOnceWith("aurotroneId.account", {
     action: "link_held",
     idToken: "held",
   });
@@ -77,8 +77,8 @@ it("reports any other refusal instead of starting a device sign-in", async () =>
 
 it("does not start a device sign-in when the user signed out while the Gateway answered", async () => {
   const request = vi.fn(async () => {
-    localStorage.removeItem("o.oId.account");
-    localStorage.setItem("o.oId.signedOut", "later");
+    localStorage.removeItem("aurotrone.aurotroneId.account");
+    localStorage.setItem("aurotrone.aurotroneId.signedOut", "later");
     throw await refusal("sign_in_not_held");
   });
   await expect(linkWith(fresh(), request as never)).rejects.toThrow("signed out");

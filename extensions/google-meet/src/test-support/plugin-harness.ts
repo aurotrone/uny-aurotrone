@@ -1,11 +1,11 @@
-import type { AnyAgentTool, OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/runtime-doctor-migrations";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
-import { withRestoredMocks } from "o/plugin-sdk/test-node-mocks";
-import type { AgentToolResult } from "o/plugin-sdk/tool-results";
+import type { AnyAgentTool, AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { withRestoredMocks } from "aurotrone/plugin-sdk/test-node-mocks";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/tool-results";
 import { vi } from "vitest";
 import type { GoogleMeetCalendarLookupResult } from "../calendar.js";
 import { listGoogleMeetCalendarEvents } from "../calendar.js";
@@ -20,12 +20,12 @@ import { MEET_URL, meetBrowserState } from "./fixtures.test-helpers.js";
 
 export { captureStdout } from "./fixtures.test-helpers.js";
 
-type GoogleMeetTestPluginService = Parameters<OPluginApi["registerService"]>[0];
+type GoogleMeetTestPluginService = Parameters<AurotronePluginApi["registerService"]>[0];
 
 type GoogleMeetTestPluginEntry = {
-  register(api: OPluginApi): void;
+  register(api: AurotronePluginApi): void;
 };
-type NodeRuntime = OPluginApi["runtime"]["nodes"];
+type NodeRuntime = AurotronePluginApi["runtime"]["nodes"];
 type GatewayRequest = (
   method: string,
   params?: Record<string, unknown>,
@@ -138,7 +138,7 @@ export function setupGoogleMeetPlugin(
       const stdout = argv[0]?.endsWith("system_profiler")
         ? "BlackHole 2ch"
         : isPulseAudioList
-          ? "1\to_meeting_audio\n"
+          ? "1\taurotrone_meeting_audio\n"
           : "";
       return { code: 0, stdout, stderr: "" };
     },
@@ -180,7 +180,7 @@ export function setupGoogleMeetPlugin(
         formatNativeDependencyHint: vi.fn(() => "Install with brew install blackhole-2ch."),
       },
       nodes: { list: nodesList, invoke: nodesInvoke },
-    } as unknown as OPluginApi["runtime"],
+    } as unknown as AurotronePluginApi["runtime"],
     logger: noopLogger,
     registerGatewayMethod: (method: string, handler: unknown) => methods.set(method, handler),
     registerTool: (tool) => {

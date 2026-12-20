@@ -60,24 +60,24 @@ vi.mock("../infra/kysely-sync.js", () => ({
   executeSqliteQueryTakeFirstSync: mocks.forbiddenSqlite,
   getNodeSqliteKysely: mocks.forbiddenSqlite,
 }));
-vi.mock("../state/o-state-db.js", () => ({
-  openOStateDatabase: mocks.forbiddenSqlite,
-  runOStateWriteTransaction: mocks.forbiddenSqlite,
+vi.mock("../state/aurotrone-state-db.js", () => ({
+  openAurotroneStateDatabase: mocks.forbiddenSqlite,
+  runAurotroneStateWriteTransaction: mocks.forbiddenSqlite,
 }));
 // mock-isolation: Environment routing keeps real lease storage and heartbeat effects forbidden.
-vi.mock("../state/o-state-lease.js", () => ({
-  withOStateLeaseAsync: mocks.lease,
+vi.mock("../state/aurotrone-state-lease.js", () => ({
+  withAurotroneStateLeaseAsync: mocks.lease,
 }));
-vi.mock("../state/o-state-worker-store.js", () => ({
-  executeOStateWorker: mocks.execute,
+vi.mock("../state/aurotrone-state-worker-store.js", () => ({
+  executeAurotroneStateWorker: mocks.execute,
 }));
 // mock-isolation: Capture Windows environment routing without opening SQLite or touching disk.
-vi.mock("../state/o-state-db-readonly.js", () => ({
-  executeExistingOStateRead: mocks.read,
+vi.mock("../state/aurotrone-state-db-readonly.js", () => ({
+  executeExistingAurotroneStateRead: mocks.read,
 }));
 // mock-isolation: synthetic worker callbacks preserve finalizer ordering without native writes.
-vi.mock("../state/o-state-lease-worker-operation.js", () => ({
-  runWithOStateLeasesWorker: async (
+vi.mock("../state/aurotrone-state-lease-worker-operation.js", () => ({
+  runWithAurotroneStateLeasesWorker: async (
     leases: readonly unknown[],
     context: unknown,
     run: (
@@ -99,15 +99,15 @@ vi.mock("../state/o-state-lease-worker-operation.js", () => ({
   },
 }));
 // mock-isolation: Synthetic checkout admission must not enter the real shared-state lifecycle.
-vi.mock("../state/o-state-db-cache.js", () => ({
-  AurotroneStateDatabaseCache: { getKnownOStateDatabaseIdentity: () => undefined },
-  captureOStateDatabaseReadAdmission: (databasePath: string) => ({
+vi.mock("../state/aurotrone-state-db-cache.js", () => ({
+  openAuroStateDatabaseCache: { getKnownAurotroneStateDatabaseIdentity: () => undefined },
+  captureAurotroneStateDatabaseReadAdmission: (databasePath: string) => ({
     databasePath,
     assertCurrent() {},
   }),
 }));
-vi.mock("../state/o-state-db-async-lifecycle.js", () => ({
-  getODatabaseMaintenanceScope: () => undefined,
+vi.mock("../state/aurotrone-state-db-async-lifecycle.js", () => ({
+  getAurotroneDatabaseMaintenanceScope: () => undefined,
 }));
 vi.mock("./project-checkout.js", () => ({
   ProjectCheckoutError: class extends Error {},
@@ -143,8 +143,8 @@ vi.mock("../agents/worktrees/registry.js", () => ({
   listRegistryWorktreesForMigration: mocks.listWorktrees,
 }));
 // mock-isolation: return synthetic sessions without opening the host agent database.
-vi.mock("../state/o-agent-db-readonly.js", () => ({
-  withOAgentDatabaseReadOnly: mocks.readAgent,
+vi.mock("../state/aurotrone-agent-db-readonly.js", () => ({
+  withAurotroneAgentDatabaseReadOnly: mocks.readAgent,
 }));
 // mock-isolation: observe migration writes without mutating real sessions.
 vi.mock("../config/sessions/session-accessor.js", () => ({ patchSessionEntryCore: mocks.patch }));
@@ -164,9 +164,9 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { migrateManagedWorktreeCanonicalWorkspaces } from "../config/sessions/worktree-workspace-migration.js";
 import { sha256HexPrefixCore } from "../infra/crypto-digest.js";
 import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
-import type { OStateAsyncLeaseContext } from "../state/o-state-lease.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import type { OStateWorkerOperations } from "../state/o-state-worker-contract.js";
+import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { materializeProjectClone, refreshProjectClone } from "./project-clone.js";
 import {
@@ -187,10 +187,10 @@ beforeEach(() => {
   mocks.remove.mockImplementation(mocks.forbiddenFilesystem);
 });
 
-type LeaseRun = (lease: OStateAsyncLeaseContext) => Promise<unknown>;
+type LeaseRun = (lease: AurotroneStateAsyncLeaseContext) => Promise<unknown>;
 
 const root = path.resolve("/synthetic-project-state");
-const databasePath = path.join(root, "state", "o.sqlite");
+const databasePath = path.join(root, "state", "aurotrone.sqlite");
 const environmentSnapshot = { AUROTRONE_STATE_DIR: root, AUROTRONE_SUPERVISOR_MODE: "external" };
 const originUrl = "https://github.com/example/project.git";
 const repository = path.resolve("/synthetic-repository");
@@ -212,14 +212,14 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
   async (operation) => {
     await withMockedPlatform("win32", async () => {
       const caller: NodeJS.ProcessEnv = {
-        O_State_Dir: root,
-        O_Supervisor_Mode: "external",
+        Aurotrone_State_Dir: root,
+        Aurotrone_Supervisor_Mode: "external",
       };
       const options = { env: caller };
       const enteredGate = createEnteredGate();
       const source = operation === "selector" || operation === "migration";
       const pauseOnce = vi.fn().mockImplementationOnce(enteredGate.wait);
-      const lease: OStateAsyncLeaseContext = mocks.checkoutLease;
+      const lease: AurotroneStateAsyncLeaseContext = mocks.checkoutLease;
       mocks.checkout.mockImplementation(async (_root, _options, run) => {
         if (source) {
           return undefined;
@@ -240,8 +240,8 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
       mocks.read.mockResolvedValue({ ok: true, type: "projects.list", projects: [] });
       mocks.execute.mockImplementation(
         async (
-          _context: OStateWorkerContext,
-          command: SqliteWorkerCommand<OStateWorkerOperations>,
+          _context: AurotroneStateWorkerContext,
+          command: SqliteWorkerCommand<AurotroneStateWorkerOperations>,
         ) => {
           switch (command.type) {
             case "projects.resolve":
@@ -258,7 +258,7 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
           }
         },
       );
-      const agentDatabasePath = path.resolve("/synthetic-agent/o.sqlite");
+      const agentDatabasePath = path.resolve("/synthetic-agent/aurotrone.sqlite");
       if (operation === "migration") {
         const entry: SessionEntry = {
           sessionId: "env-migration",
@@ -315,9 +315,9 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
       const joined = pending.catch(() => {});
       try {
         await enteredGate.waitForEntry(pending, "Project boundary was bypassed");
-        caller.O_State_Dir = path.resolve("/mutated-project-state");
-        caller.O_Supervisor_Mode = "internal";
-        options.env = { ...caller, O_State_Dir: path.resolve("/replaced-project-state") };
+        caller.Aurotrone_State_Dir = path.resolve("/mutated-project-state");
+        caller.Aurotrone_Supervisor_Mode = "internal";
+        options.env = { ...caller, Aurotrone_State_Dir: path.resolve("/replaced-project-state") };
         enteredGate.release();
         const result = await pending;
         expect(mocks.execute).toHaveBeenCalled();
@@ -345,7 +345,7 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
           expect(result).toHaveProperty("AUROTRONE_STATE_DIR", root);
           expect(result).not.toBe(caller);
           if (operation === "migration") {
-            expect(Object.keys(result ?? {})).toContain("O_State_Dir");
+            expect(Object.keys(result ?? {})).toContain("Aurotrone_State_Dir");
             expect(Object.keys(result ?? {})).not.toContain("AUROTRONE_STATE_DIR");
           } else {
             expect(result).toEqual(environmentSnapshot);
@@ -362,7 +362,7 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
             url: originUrl,
           });
         }
-        expect(caller.O_State_Dir).toBe(path.resolve("/mutated-project-state"));
+        expect(caller.Aurotrone_State_Dir).toBe(path.resolve("/mutated-project-state"));
         expect(mocks.forbiddenSqlite).not.toHaveBeenCalled();
         expect(mocks.forbiddenFilesystem).not.toHaveBeenCalled();
       } finally {
@@ -384,7 +384,7 @@ describe("clone registration", () => {
     mocks.checkouts.clear();
     mocks.read.mockResolvedValue({ ok: true, type: "projects.list", projects: [] });
     mocks.lease.mockImplementation(
-      async (_options: unknown, _context: OStateWorkerContext, run: LeaseRun) =>
+      async (_options: unknown, _context: AurotroneStateWorkerContext, run: LeaseRun) =>
         run(mocks.originLease),
     );
     mocks.resolveCheckout.mockImplementation(async (repoRoot: string) => ({

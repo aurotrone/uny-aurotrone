@@ -19,9 +19,9 @@ require_artifact() {
 validate_pr_temp_storage() {
   local temp_dir="${TMPDIR:-/tmp}"
   local probe=""
-  if ! probe=$(mktemp "${temp_dir%/}/o-pr.XXXXXX"); then
+  if ! probe=$(mktemp "${temp_dir%/}/aurotrone-pr.XXXXXX"); then
     :
-  elif ! printf 'o-pr-temp-probe\n' >"$probe"; then
+  elif ! printf 'aurotrone-pr-temp-probe\n' >"$probe"; then
     rm -f "$probe" 2>/dev/null || true
   elif rm -f "$probe"; then
     return 0
@@ -230,7 +230,7 @@ read_pr_view_json() {
   local fields="$2"
   local max_attempts=3
   local temp_dir
-  temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/o-pr-view.XXXXXX") || {
+  temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-view.XXXXXX") || {
     echo "Unable to create temporary storage for GitHub PR metadata." >&2
     return 1
   }
@@ -351,7 +351,7 @@ pr_contributor_allows_human_trailers() {
   normalized=$(printf '%s' "$contrib" | tr '[:upper:]' '[:lower:]')
 
   case "$normalized" in
-    ""|"null"|"app/"*|"codex"|"aurotrone"|"aurosweeper"|"o-aurosweeper"|"aurosweeper[bot]"|"o-aurosweeper[bot]"|"aarav")
+    ""|"null"|"app/"*|"codex"|"aurotrone"|"aurosweeper"|"aurotrone-aurosweeper"|"aurosweeper[bot]"|"aurotrone-aurosweeper[bot]"|"aurotrone")
       return 1
       ;;
   esac
@@ -629,7 +629,7 @@ remove_worktree_if_present() {
         pr="${registered_path##*/}"
         pr="${pr#pr-}"
         seed=$(pr_git rev-parse --verify "refs/heads/temp/pr-$pr^{commit}") || exit 1
-        scratch=$(mktemp -d "${TMPDIR:-/tmp}/o-pr-clone.XXXXXX") || exit 1
+        scratch=$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pr-clone.XXXXXX") || exit 1
         trap 'rm -rf -- "$scratch"' EXIT
         export GIT_INDEX_FILE="$scratch/index" GIT_OPTIONAL_LOCKS=0
         pr_git "${proof_git[@]}" read-tree --no-sparse-checkout "$seed" || exit 1

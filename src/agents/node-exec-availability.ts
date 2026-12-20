@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { visibleNodes } from "../shared/ssh-nodes.js";
 import { readNodeCatalog, resolveNodeIdFromList } from "./tools/nodes-utils.js";
 import { resolveAgentSshNodes } from "./tools/ssh-nodes.js";
@@ -22,7 +22,7 @@ export async function loadNodeExecAvailability(signal?: AbortSignal) {
           commands?.includes("system.run") === true,
         ]),
     ),
-    isAvailable: (node?: string, scope?: { config?: OConfig; agentId: string }): boolean => {
+    isAvailable: (node?: string, scope?: { config?: AurotroneConfig; agentId: string }): boolean => {
       try {
         const nodes = visibleNodes(catalog, resolveAgentSshNodes(scope?.config, scope?.agentId));
         const nodeId = node?.trim() ? resolveNodeIdFromList(nodes, node) : undefined;

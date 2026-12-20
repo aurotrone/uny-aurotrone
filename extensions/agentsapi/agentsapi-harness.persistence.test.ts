@@ -3,16 +3,16 @@ import path from "node:path";
 import {
   AgentHarnessPreflightError,
   type AgentHarnessAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import * as harnessRuntime from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import * as harnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { Type } from "typebox";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { StoredBinding } from "./agentsapi-binding-record.js";
@@ -35,9 +35,9 @@ import { createHostedSession } from "./agentsapi.test-support.js";
 const { createSession, fetchWithSsrFGuardMock, resolveProviderAuth } = vi.hoisted(() => ({
   createSession: vi.fn<typeof import("./agentsapi-session.js").createAgentsApiSession>(),
   resolveProviderAuth:
-    vi.fn<typeof import("o/plugin-sdk/provider-auth-runtime").resolveApiKeyForProvider>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/provider-auth-runtime").resolveApiKeyForProvider>(),
   fetchWithSsrFGuardMock:
-    vi.fn<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
 }));
 
 vi.mock("./agentsapi-session.js", () => ({ createAgentsApiSession: createSession }));
@@ -50,12 +50,12 @@ vi.mock("./agentsapi-files.js", async (importOriginal) => ({
   prepareSelfHostedInputs: async () => ({ files: [], mappingText: "" }),
   collectOutputs: async () => [],
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: resolveProviderAuth,
 }));
 
@@ -126,7 +126,7 @@ it.each([true, false])("sends only enabled forwarding surfaces: %s", async (enab
         loadMcp.mockRejectedValue(new Error("Disabled MCP discovery must not resolve credentials"));
       }
       vi.stubEnv("AGENTSAPI_FORWARDING_TEST_MISSING", undefined);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { enabled: false },
         mcp: {
           servers: {
@@ -509,7 +509,7 @@ it("reports unsupported tool restrictions without replacing the bound native ses
 });
 
 it("reports Gateway sandbox placement with images", async () => {
-  await withOTestState({ label: "agentsapi-sandbox-preflight" }, async (state) => {
+  await withAurotroneTestState({ label: "agentsapi-sandbox-preflight" }, async (state) => {
     const params = await createAttempt(state.stateDir);
     const harness = registerHarness(state.env);
     try {
@@ -760,7 +760,7 @@ function guardedResponse(finalUrl: string, response: Response) {
   return { finalUrl, response, release: async () => {} };
 }
 
-function pluginConfig(config: Record<string, unknown>): OConfig {
+function pluginConfig(config: Record<string, unknown>): AurotroneConfig {
   return { plugins: { entries: { agentsapi: { config } } } };
 }
 
@@ -769,12 +769,12 @@ type MigrationFixture<T> = {
   store: ReturnType<typeof migrationStore<T>>;
   client: ReturnType<typeof mockClient>;
   harness: ReturnType<typeof registerHarness>;
-  config: { current: OConfig };
+  config: { current: AurotroneConfig };
 };
 
 function withMigration<T = StoredBinding>(
   run: (fixture: MigrationFixture<T>) => Promise<void>,
-  initialConfig: OConfig = {},
+  initialConfig: AurotroneConfig = {},
 ) {
   const config = { current: initialConfig };
   return withPersistenceFixture(
@@ -796,7 +796,7 @@ function expectNoCalls(...mocks: unknown[]) {
 }
 
 it("upgrades a v2026.9.9 hosted binding without replacing its remote session", () =>
-  withOTestState({ label: "agentsapi-stable-upgrade" }, async (state) => {
+  withAurotroneTestState({ label: "agentsapi-stable-upgrade" }, async (state) => {
     const params = await createAttempt(state.stateDir);
     const openStore = () => migrationStore<unknown>(state.env);
     await openStore().register(params.sessionId, legacy);
@@ -826,7 +826,7 @@ it("retains legacy state rather than guessing after credential or immutable poli
   withMigration(async ({ params, store, client, harness, config }) => {
     await store.register(params.sessionId, legacy);
     const changed = { transport: "streamable-http" as const, url: "https://mcp.example.test" };
-    const cases: Array<[string, Partial<AgentHarnessAttemptParamsV2>, OConfig?]> = [
+    const cases: Array<[string, Partial<AgentHarnessAttemptParamsV2>, AurotroneConfig?]> = [
       ["rotated key", { resolvedApiKey: "fixture-rotated-key" }],
       ["model", { model: { ...params.model, id: "different-model" } }],
       ["environment", {}, pluginConfig({ environment: "self_hosted" })],

@@ -1,5 +1,5 @@
-import { embeddedAgentLog, type AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { embeddedAgentLog, type AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { CodexHistoryRejection } from "./history-rejection.js";
 import { captureCodexSettledTurnFinalizationContext } from "./settled-turn-context.js";
@@ -318,7 +318,7 @@ it("refuses unannotated host prompts even with the same durable key and adjacent
     content: "Send it.",
     timestamp: 1,
     idempotencyKey: "durable-user-turn",
-    __o: { senderIsOwner: true, transport: { messageId: "transport-message" } },
+    __aurotrone: { senderIsOwner: true, transport: { messageId: "transport-message" } },
   } as AgentMessage;
   const mirroredMessages = settledMessages.slice(1);
   const historyMessages = [persistedPrompt, ...mirroredMessages];

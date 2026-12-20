@@ -12,7 +12,7 @@ import { installProcessWarningFilter } from "./process-warning-filter.mts";
 
 installProcessWarningFilter();
 
-const stateTempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-channel-entry-state-"));
+const stateTempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channel-entry-state-"));
 const smokeEnv = createBuildSmokeEnv(stateTempRoot);
 Object.assign(process.env, smokeEnv);
 process.once("exit", () => fs.rmSync(stateTempRoot, { recursive: true, force: true }));
@@ -55,11 +55,11 @@ function collectExcludedDistExtensionIds() {
 }
 
 function packageRootLooksInstalled(root: string) {
-  return root.replaceAll("\\", "/").endsWith("/node_modules/o");
+  return root.replaceAll("\\", "/").endsWith("/node_modules/aurotrone");
 }
 
 function smokeInInstalledLayout() {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-channel-entry-smoke-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channel-entry-smoke-"));
   const nodeModulesRoot = path.join(tempRoot, "node_modules");
   const installedPackageRoot = path.join(nodeModulesRoot, "aurotrone");
   try {
@@ -138,8 +138,8 @@ function collectBundledChannelEntryFiles() {
     }
 
     const extensionEntries =
-      Array.isArray(packageJson.o.extensions) && packageJson.o.extensions.length > 0
-        ? packageJson.o.extensions
+      Array.isArray(packageJson.aurotrone.extensions) && packageJson.aurotrone.extensions.length > 0
+        ? packageJson.aurotrone.extensions
         : ["./index.ts"];
     for (const entry of extensionEntries) {
       if (typeof entry !== "string" || entry.trim().length === 0) {
@@ -152,7 +152,7 @@ function collectBundledChannelEntryFiles() {
       });
     }
 
-    const setupEntry = packageJson.o.setupEntry;
+    const setupEntry = packageJson.aurotrone.setupEntry;
     if (typeof setupEntry === "string" && setupEntry.trim().length > 0) {
       files.push({
         id: dirent.name,

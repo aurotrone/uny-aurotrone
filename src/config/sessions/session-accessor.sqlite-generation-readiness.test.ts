@@ -8,8 +8,8 @@ import {
   prepareMemoryAudienceRead,
 } from "../../plugins/memory-audience.js";
 import { bindMemoryProvider } from "../../plugins/memory-provider-adapter.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { applySessionEntryExactReplacements } from "./session-accessor.sqlite-replacement-projection.js";
 import { prepareLeaseFacts } from "./session-delivery-generation.js";
@@ -26,7 +26,7 @@ type Entry = Parameters<typeof replaceSessionEntrySync>[1];
 function seedSession(name: string, fields: Partial<Entry> = {}) {
   const scope = {
     agentId: "main",
-    storePath: openOAgentDatabase({ agentId: "main" }).path,
+    storePath: openAurotroneAgentDatabase({ agentId: "main" }).path,
     sessionKey: `agent:main:${name}`,
   };
   const original = {
@@ -280,7 +280,7 @@ it.for(["metadata", "replacement"] as const)(
       delivery.afterResult = undefined;
       if (kind === "metadata") {
         let successor: Promise<unknown> | undefined;
-        await runOAgentWriteAdmission(
+        await runAurotroneAgentWriteAdmission(
           { agentId: scope.agentId, path: scope.storePath },
           () => {
             successor = replaceLabel("queued-successor");

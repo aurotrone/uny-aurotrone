@@ -62,11 +62,11 @@ const {
 } = await import("../../src/agents/subagents/registry/subagent-registry-state.js");
 const { saveSubagentRegistryToSqlite } =
   await import("../../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { subagentRuns } =
   await import("../../src/agents/subagents/registry/subagent-registry-memory.js");
-const { captureOStateWorkerContext } =
-  await import("../../src/state/o-state-worker-context.js");
+const { captureAurotroneStateWorkerContext } =
+  await import("../../src/state/aurotrone-state-worker-context.js");
 assert(!values["source-dir"] || overrideLoaded, "Baseline override was not loaded");
 const selected = "synthetic-0";
 const child = `agent:main:subagent:${selected}`;
@@ -101,7 +101,7 @@ function sampledBytes(node: HeapProfiler.SamplingHeapProfileNode): number {
 }
 try {
   seed();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const prepare = () => prepareSubagentRegistrationRows(child, [selected], context);
   let measurement: object;
   const hostLoad = loadavg();
@@ -187,6 +187,6 @@ try {
 } finally {
   subagentRuns.clear();
   clearSubagentRunsReadCacheForTest();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

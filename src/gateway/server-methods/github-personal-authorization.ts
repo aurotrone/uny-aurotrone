@@ -1,5 +1,5 @@
 import { getRuntimeConfigSnapshotMetadata } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { operatorScopeSatisfied } from "../../shared/operator-scope-compat.js";
 import { captureResidentUserProfileAccess } from "../../state/user-profile-list.js";
@@ -38,7 +38,7 @@ type OptionsSessionFlight = {
   pending: ReturnType<typeof prepareGitHubPublicationSession>;
   readers: number;
 };
-const optionsSessionFlights = new WeakMap<OConfig, Map<string, OptionsSessionFlight>>();
+const optionsSessionFlights = new WeakMap<AurotroneConfig, Map<string, OptionsSessionFlight>>();
 
 async function prepareOptionsSession(
   sessionKey: string,

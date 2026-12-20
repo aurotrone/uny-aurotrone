@@ -14,7 +14,7 @@ import {
   resolvedIdentity,
   runtimeHandle,
   runtimeTurn,
-  type OConfig,
+  type AurotroneConfig,
   type SessionAcpMeta,
 } from "./manager.test-helpers.js";
 import type { AcpRunTurnInput, WriteManagerSessionMeta } from "./manager.types.js";
@@ -27,7 +27,7 @@ const backendFailure = () => ({
 describe("AcpSessionManager runtime handles", () => {
   installAcpSessionManagerTestLifecycle();
 
-  function fixture(overrides: Partial<SessionAcpMeta> = {}, cfg: OConfig = baseCfg) {
+  function fixture(overrides: Partial<SessionAcpMeta> = {}, cfg: AurotroneConfig = baseCfg) {
     return createAcceptedFixture({
       sessionKey: `agent:${overrides.agent ?? "codex"}:acp:runtime-handles`,
       meta: overrides,
@@ -40,11 +40,11 @@ describe("AcpSessionManager runtime handles", () => {
     const allowlistCfg = {
       ...baseCfg,
       tools: { exec: { mode: "allowlist", safeBins: ["git"] } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const denyCfg = {
       ...baseCfg,
       tools: { exec: { mode: "deny", safeBins: ["node"] } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await f.run("first", { cfg: allowlistCfg });
     const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 30 * 24 * 60 * 60 * 1_000);
     try {
@@ -241,7 +241,7 @@ describe("AcpSessionManager runtime handles", () => {
   it("does not resurrect source identity when the destination returns no identifiers", async () => {
     const cfg = {
       acp: { ...baseCfg.acp, backend: "destination-backend" },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const f = fixture(
       {
         backend: "source-backend",

@@ -30,7 +30,7 @@ import { filterMessagingToolReplyPayload } from "../src/auto-reply/reply/reply-p
 import { resolveRoutedDeliveryThreadId } from "../src/auto-reply/reply/routed-delivery-thread.js";
 import { createMockTypingController } from "../src/auto-reply/reply/test-helpers.js";
 import { createHostIngressFixture } from "../src/channels/message-access/host-ingress.test-support.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -51,9 +51,9 @@ import { createDeferredCore } from "../src/shared/deferred.js";
 import { loadBundledPluginFacade } from "../src/test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../src/test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../src/test-utils/aurotrone-test-state.js";
 
 const { createSlackDmReplyFixture } = await loadBundledPluginFacade<SlackDmReplyTestApi>({
   pluginId: "slack",
@@ -85,8 +85,8 @@ async function deliverQueuedAnswer(drained: FollowupRun) {
 
 async function withSlackWire(
   channel: string,
-  cfg: OConfig,
-  run: (state: OTestState) => Promise<void>,
+  cfg: AurotroneConfig,
+  run: (state: AurotroneTestState) => Promise<void>,
   user?: string,
 ) {
   const writes: Record<string, string>[] = [];
@@ -126,7 +126,7 @@ async function withSlackWire(
       });
     },
     (url) =>
-      withOTestState(
+      withAurotroneTestState(
         {
           label: "slack-thread",
           env: {
@@ -173,7 +173,7 @@ async function expectThreadedDmReplies(chatType: "direct" | "group", mode: "firs
   const user = mode === "first" ? "U00000001" : "U00000002";
   const idleTs = "1700000000.000001";
   const queuedTs = "1700000000.000002";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: {
       slack: {
         botToken: "xoxb-loopback",
@@ -268,7 +268,7 @@ it("uses the edited thread broadcast, not the original post, as automatic final 
     thread = "1712345678.000001",
     messageId = "1700000001.000001";
   const target = "channel:" + channel;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: { slack: { enabled: true, botToken: "xoxb-loopback", groupPolicy: "open" } },
   };
   const original = "**Still checking.**",

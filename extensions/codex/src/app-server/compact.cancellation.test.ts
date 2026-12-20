@@ -1,12 +1,12 @@
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   consumeCodexAppServerLiveThread,
@@ -38,7 +38,7 @@ import {
 import { createClientHarness } from "./test-support.js";
 import { withCodexAppServerThreadMutation } from "./thread-ownership.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-codex-compact-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-compact-");
 let tempDir: string;
 const harnesses: ReturnType<typeof createClientHarness>[] = [];
 const pendingWork: Promise<unknown>[] = [];

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const maintenanceState = vi.hoisted(() => ({ modelRunPruneAfterMs: 24 * 60 * 60 * 1000 }));
@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("sessions cleanup model-run preview", () => {
   afterEach(() => {
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   });
 
   it.each([
@@ -38,7 +38,7 @@ describe("sessions cleanup model-run preview", () => {
     async ({ modelRunPruneAfterMs, modelRunPruned, capped }) => {
       maintenanceState.modelRunPruneAfterMs = modelRunPruneAfterMs;
       const storePath = path.join(
-        tempDirs.make("o-cleanup-model-run-"),
+        tempDirs.make("aurotrone-cleanup-model-run-"),
         "agents",
         "main",
         "sessions",

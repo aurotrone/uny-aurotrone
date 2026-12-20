@@ -17,13 +17,13 @@ import {
   resolveOperatorApproval,
 } from "../gateway/operator-approval-store.js";
 import { readConfigMachineStateAsync } from "../state/config-machine-state-async.js";
-import { tableExists, tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
   deleteWebPushApprovalDeliveryTargets,
@@ -82,7 +82,7 @@ const deviceBinding = (deviceId: string, userProfileId: string | null = null): B
   userProfileId,
 });
 const databaseOptions = () => ({ env: { ...process.env, AUROTRONE_STATE_DIR: tmpDir } });
-const stateDatabase = () => openOStateDatabase(databaseOptions());
+const stateDatabase = () => openAurotroneStateDatabase(databaseOptions());
 const listSubscriptions = () => listWebPushSubscriptions(tmpDir);
 const broadcastTitle = (title: string) => broadcastWebPush({ title }, tmpDir);
 const pushUrl = (name: string) => `https://push.example.com/${name}`;
@@ -237,7 +237,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await fs.rm(tmpDir, { recursive: true, force: true });
 });
 
@@ -279,12 +279,12 @@ describe("resolveVapidKeys", () => {
   }) => {
     await resolveVapidKeys(tmpDir);
     await readConfigMachineStateAsync(WEB_PUSH_VAPID_STATE_KEY, databaseOptions());
-    const captured = captureOStateWorkerContext(databaseOptions());
+    const captured = captureAurotroneStateWorkerContext(databaseOptions());
     const writerLock = new DatabaseSync(captured.admission.databasePath);
     writerLock.exec("BEGIN IMMEDIATE");
     const enqueued = createDeferred();
     const endpoint = pushUrl("held-registration");
-    const writer = stateWorker.runOStateWorkerOperation(
+    const writer = stateWorker.runAurotroneStateWorkerOperation(
       captured,
       (scope) =>
         scope.execute({
@@ -318,7 +318,7 @@ describe("resolveVapidKeys", () => {
       );
       expect(keys).toEqual({
         ...generatedVapidKeys,
-        subject: "https://o.ai",
+        subject: "https://aurotrone.ai",
       });
     } finally {
       writerLock.exec("ROLLBACK");
@@ -331,11 +331,11 @@ describe("resolveVapidKeys", () => {
     const keys = await resolveVapidKeys(tmpDir);
     expect(keys).toEqual({
       ...generatedVapidKeys,
-      subject: "https://o.ai",
+      subject: "https://aurotrone.ai",
     });
     expect(await readPersistedVapidKeyPair(tmpDir)).toEqual(keys);
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(resolveVapidKeys(tmpDir)).resolves.toEqual(keys);
     expect(generateVAPIDKeys).toHaveBeenCalledTimes(1);
     await expect(fs.stat(path.join(tmpDir, "push", "vapid-keys.json"))).rejects.toMatchObject({
@@ -398,7 +398,7 @@ describe("resolveVapidKeys", () => {
     expect(keys).toEqual({
       publicKey: "test-public-key-base64url",
       privateKey: "test-private-key-base64url",
-      subject: "https://o.ai",
+      subject: "https://aurotrone.ai",
     });
     expect(await readPersistedVapidKeyPair(tmpDir)).toEqual(keys);
     expect(vi.mocked(webPush.generateVAPIDKeys)).toHaveBeenCalledTimes(1);
@@ -411,7 +411,7 @@ describe("resolveVapidKeys", () => {
       ...initial,
       subject: "mailto:changed@test.com",
     });
-    expect((await readPersistedVapidKeyPair(tmpDir))?.subject).toBe("https://o.ai");
+    expect((await readPersistedVapidKeyPair(tmpDir))?.subject).toBe("https://aurotrone.ai");
   });
 });
 
@@ -430,7 +430,7 @@ describe("subscription CRUD", () => {
       keys: { p256dh: "new-p256dh", auth: "new-auth" },
     });
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await listSubscriptions()).toEqual([updated]);
     await expect(fs.stat(path.join(tmpDir, "push"))).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -452,7 +452,7 @@ describe("subscription CRUD", () => {
   });
 
   it("retains bound-subscription presence until registration or removal changes it", async () => {
-    const execute = vi.spyOn(stateWorker, "executeOStateWorker");
+    const execute = vi.spyOn(stateWorker, "executeAurotroneStateWorker");
     expect(await hasBoundWebPushSubscriptions(tmpDir)).toBe(false);
     execute.mockClear();
     expect(await hasBoundWebPushSubscriptions(tmpDir)).toBe(false);
@@ -486,9 +486,9 @@ describe("subscription CRUD", () => {
 
   it("preserves bindings when an older writer updates only the original columns", async () => {
     const subscription = await registerBound(endpoint);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
-    const olderWriter = new DatabaseSync(path.join(tmpDir, "state", "o.sqlite"));
+    const olderWriter = new DatabaseSync(path.join(tmpDir, "state", "aurotrone.sqlite"));
     olderWriter
       .prepare(
         "UPDATE web_push_subscriptions SET auth = ?, updated_at_ms = ? WHERE endpoint_hash = ?",
@@ -652,7 +652,7 @@ describe("approval delivery target persistence", () => {
       [first.subscriptionId, second.subscriptionId].toSorted(),
     );
     expect(deliveriesExist()).toBe(true);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     const expectedSubscriptionIds = [first, second]
       .toSorted(
@@ -664,7 +664,7 @@ describe("approval delivery target persistence", () => {
     );
 
     await deleteTargets(approvalId, second.subscriptionId);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await targets(approvalId)).toEqual([first]);
 
     await resolveApproval(approvalId);
@@ -716,7 +716,7 @@ describe("approval delivery target persistence", () => {
     const original = await registerTarget("original", "profile-original");
     expect(await prepareTargets(approvalId, [original])).toEqual([original.subscriptionId]);
     await resolveApproval(approvalId);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     const rebound = await registerSubscription(original.endpoint, {
       keys: original.keys,
@@ -982,8 +982,8 @@ describe("sending", () => {
     await resolveVapidKeys(tmpDir);
     await using broadcast = startExpiredWebPushBroadcast({ title: "Expired" }, signal);
     await broadcast.started;
-    await closeOStateDatabaseAsync();
-    const databasePath = path.join(tmpDir, "state", "o.sqlite");
+    await closeAurotroneStateDatabaseAsync();
+    const databasePath = path.join(tmpDir, "state", "aurotrone.sqlite");
     await fs.rename(databasePath, `${databasePath}.backup`);
     await fs.mkdir(databasePath);
 

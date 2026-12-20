@@ -1,6 +1,6 @@
-import type { ChannelDoctorConfigMutation } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { ChannelDoctorConfigMutation } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 function stripTimeoutSeconds(value: unknown): { value: unknown; changed: boolean } {
   const record = asObjectRecord(value);
@@ -24,7 +24,7 @@ function stripTimeoutSeconds(value: unknown): { value: unknown; changed: boolean
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const rawEntry = asObjectRecord(
     (cfg.channels as Record<string, unknown> | undefined)?.clickclack,
@@ -42,7 +42,7 @@ export function normalizeCompatibilityConfig({
       channels: {
         ...cfg.channels,
         clickclack: stripped.value,
-      } as OConfig["channels"],
+      } as AurotroneConfig["channels"],
     },
     changes: ["Removed retired ClickClack timeout tuning knobs."],
   };

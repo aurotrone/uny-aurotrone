@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { threadId } from "node:worker_threads";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { saveAuthProfileStore } from "./auth-profiles/store-runtime.js";
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
 import { apiKey, authStore } from "./model-catalog-fixtures.test-support.js";
@@ -42,8 +42,8 @@ function fixtureRowIds(catalog: ModelCatalogSnapshot) {
 async function createAugmentFixture({
   bundled = false,
   configure = (config) => config,
-}: { bundled?: boolean; configure?: (config: OConfig) => OConfig } = {}) {
-  const bundledRoot = makeTempDir("o-augment-bundled-");
+}: { bundled?: boolean; configure?: (config: AurotroneConfig) => AurotroneConfig } = {}) {
+  const bundledRoot = makeTempDir("aurotrone-augment-bundled-");
   const fixture = await createCatalogFixture(
     makeTempDir,
     0,
@@ -66,7 +66,7 @@ async function createAugmentFixture({
       type: "commonjs",
       aurotrone: { extensions: ["./index.cjs"] },
     },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: AUGMENT_ID,
       providers: [AUGMENT_ID],
       ...(bundled ? { modelCatalog: { runtimeAugment: true } } : {}),
@@ -112,7 +112,7 @@ async function createAugmentFixture({
     vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledRoot);
     vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
   }
-  const publish = (agentId: string, override?: (config: OConfig) => OConfig) => {
+  const publish = (agentId: string, override?: (config: AurotroneConfig) => AurotroneConfig) => {
     const agentDir = agentDirOf(agentId);
     fs.mkdirSync(agentDir, { recursive: true });
     return {

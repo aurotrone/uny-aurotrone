@@ -64,7 +64,7 @@ describe("prepareUpdateRestart", () => {
         running: true,
         runtime: { status: "running", pid: 1234 },
         env: serviceEnv,
-        command: { programArguments: ["node", "/installed/o-launcher.mjs"] },
+        command: { programArguments: ["node", "/installed/aurotrone-launcher.mjs"] },
       };
       mocks.readState.mockResolvedValue(state);
       mocks.revalidate.mockResolvedValue({
@@ -96,7 +96,7 @@ describe("prepareUpdateRestart", () => {
       const held = scenario.startsWith("masked");
       const refusal = new ServiceStartRefusalError({
         reason: "masked",
-        message: "Run `systemctl --user unmask o-gateway.service`, then retry.",
+        message: "Run `systemctl --user unmask aurotrone-gateway.service`, then retry.",
       });
       mocks.readState.mockRejectedValueOnce(
         held

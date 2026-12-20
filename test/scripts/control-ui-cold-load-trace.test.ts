@@ -324,7 +324,7 @@ describe("cold-load CPU accounting", () => {
   it.each(["/assets/app.js", "/dashboard/main/review/assets/app.js"])(
     "maps generated call sites at %s",
     async (assetPath) => {
-      const directory = tempDirs.make("o-cold-load-map-");
+      const directory = tempDirs.make("aurotrone-cold-load-map-");
       await writeMap(directory, "app", {
         sources: ["node_modules/@solidjs/signals/dist/prod.js"],
         names: ["flush"],
@@ -343,7 +343,7 @@ describe("cold-load CPU accounting", () => {
   );
 
   it("maps a real emitted minified map using zero-based generated positions", async () => {
-    const directory = tempDirs.make("o-cold-load-emitted-map-");
+    const directory = tempDirs.make("aurotrone-cold-load-emitted-map-");
     const { code, map } = await transform(
       "export function prepareTimestamp(value: number) {\n  return value + 1;\n}\n",
       {
@@ -383,7 +383,7 @@ describe("cold-load CPU accounting", () => {
   });
 
   it("compares the same emitted function across output directories", async () => {
-    const directory = tempDirs.make("o-cold-load-output-paths-");
+    const directory = tempDirs.make("aurotrone-cold-load-output-paths-");
     const source = path.join(directory, "source.ts");
     await writeFile(source, "export function sample(value: number) { return value + 1; }");
     const profile = singleProfile("sample", `${assetBaseUrl}app.js`);
@@ -459,7 +459,7 @@ describe("cold-load CPU accounting", () => {
   });
 
   it.each(["missing map", "unmapped segment"])("retains a frame with %s", async (kind) => {
-    const directory = tempDirs.make("o-cold-load-unmapped-");
+    const directory = tempDirs.make("aurotrone-cold-load-unmapped-");
     if (kind === "unmapped segment") {
       await writeMap(directory, "runtime", {
         sources: ["app.ts"],

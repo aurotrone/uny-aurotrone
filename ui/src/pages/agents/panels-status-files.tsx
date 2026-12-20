@@ -203,7 +203,7 @@ export function AgentChannels(
                     {summary().configured === 0 ? (
                       <a
                         class="settings-row__value"
-                        href="https://docs.o.ai/channels"
+                        href="https://docs.aurotrone.ai/channels"
                         target="_blank"
                         rel="noopener"
                       >

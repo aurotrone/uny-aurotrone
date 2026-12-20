@@ -1,5 +1,5 @@
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 
 extension DeviceSettingsPermission {
     static let macOSPermissions: [Self] = [

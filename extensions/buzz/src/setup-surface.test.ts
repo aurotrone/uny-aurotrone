@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { generateSecretKey, nip19 } from "nostr-tools";
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   runSingleChannelSecretStep,
   type SecretInput,
   type WizardPrompter,
   type WizardSelectParams,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { BuzzConfigInput } from "./config-schema.js";
@@ -23,8 +23,8 @@ vi.mock("nostr-tools", async (importOriginal) => ({
   ...(await importOriginal<typeof import("nostr-tools")>()),
   generateSecretKey: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/setup", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/setup")>()),
+vi.mock("aurotrone/plugin-sdk/setup", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/setup")>()),
   runSingleChannelSecretStep: vi.fn(),
 }));
 vi.mock("./room-access-wait.js", async (importOriginal) => ({
@@ -55,7 +55,7 @@ const PRIVATE_KEY = nip19.nsecEncode(GENERATED_KEY);
 const GENERAL_ROOM = { id: ROOM_A, name: "General" };
 const AGENT_ROOM = { id: ROOM_B, name: "Agents" };
 
-const config = (buzz: BuzzConfigInput): OConfig => ({ channels: { buzz } });
+const config = (buzz: BuzzConfigInput): AurotroneConfig => ({ channels: { buzz } });
 const envRef = (id: string) => ({ source: "env" as const, provider: "default", id });
 const enabledRoom = { enabled: true, requireMention: false };
 
@@ -417,7 +417,7 @@ function identity(name: string, key: string) {
   return { name, relayUrl: `wss://${name.toLowerCase()}.example.com`, privateKey: key.repeat(32) };
 }
 
-function apply(cfg: OConfig, input: SetupInput, accountId = "default") {
+function apply(cfg: AurotroneConfig, input: SetupInput, accountId = "default") {
   return setup.applyAccountConfig({ cfg, accountId, input });
 }
 

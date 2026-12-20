@@ -1,22 +1,22 @@
 import { isDeepStrictEqual } from "node:util";
-import { parseAccessGroupAllowFromEntry } from "o/plugin-sdk/access-groups";
+import { parseAccessGroupAllowFromEntry } from "aurotrone/plugin-sdk/access-groups";
 import {
   formatNormalizedAllowFromEntries,
   resolveAllowlistMatchByCandidates,
-} from "o/plugin-sdk/allow-from";
+} from "aurotrone/plugin-sdk/allow-from";
 import {
   buildMentionRegexes,
   normalizeMentionText,
   resolveBotThreadMentionPolicy,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-mention-gating";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { parseDateStringTimestampMs } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/channel-mention-gating";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
 import {
   normalizeAgentId,
   type ResolvedAgentRoute,
   type RoutePeer,
-} from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/routing";
 import {
   isClickClackAccountCurrent,
   resolveClickClackAccountConfig,
@@ -104,7 +104,7 @@ export async function resolveClickClackInboundAccess(params: {
       ? { chatType: "direct", kind: "dm", id: routingMessage.author_id }
       : { chatType: "group", kind: "channel", id: routingMessage.channel_id ?? "" },
   );
-  const routingConfig = routeConfig as OConfig;
+  const routingConfig = routeConfig as AurotroneConfig;
   const peer: RoutePeer = {
     kind: isDirect ? "direct" : "channel",
     id: target,
@@ -168,7 +168,7 @@ export async function resolveClickClackInboundAccess(params: {
     discussionRoute,
     revoked: discussionResolution.state === "revoked",
   };
-  const resolveMentionFacts = (mentionConfig: OConfig, mentionPatterns: string[]) => {
+  const resolveMentionFacts = (mentionConfig: AurotroneConfig, mentionPatterns: string[]) => {
     if (preparedRoute.isDirect) {
       return { canDetectMention: false, wasMentioned: false };
     }

@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createPluginRuntimeStore, type PluginRuntime } from "o/plugin-sdk/runtime-store";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createPluginRuntimeStore, type PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 
 const store = createPluginRuntimeStore<PluginRuntime>({
   pluginId: "skill-workshop",
@@ -9,9 +9,9 @@ const store = createPluginRuntimeStore<PluginRuntime>({
 export const setWorkshopRuntime = store.setRuntime;
 export const getWorkshopRuntime = store.getRuntime;
 
-export function readWorkshopRuntimeConfig(): OConfig {
+export function readWorkshopRuntimeConfig(): AurotroneConfig {
   // SAFETY: Workshop only reads this snapshot.
-  return getWorkshopRuntime().config.current() as OConfig;
+  return getWorkshopRuntime().config.current() as AurotroneConfig;
 }
 
 type WorkshopLogger = {

@@ -1,7 +1,7 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderPlugin } from "../plugins/provider-plugin.types.js";
 import {
   DEFAULT_OAUTH_REFRESH_MARGIN_MS,
@@ -116,7 +116,7 @@ function isExpiredReason(reasonCode: AuthCredentialReasonCode): boolean {
 
 export function captureOAuthRefreshConfigured(
   profiles: Iterable<readonly [string, AuthProfileCredential]>,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   resolveCheck: (provider: string) => ProviderPlugin["isOAuthRefreshConfigured"],
 ): ReadonlyMap<string, boolean> {
   const configured = new Map<string, boolean>();
@@ -137,7 +137,7 @@ export function captureOAuthRefreshConfigured(
 
 export function buildAuthHealthSummary(params: {
   store: AuthProfileStore;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   warnAfterMs?: number;
   providers?: string[];
   runtimeCredentialsByProvider?: ReadonlyMap<string, AuthProfileCredential>;

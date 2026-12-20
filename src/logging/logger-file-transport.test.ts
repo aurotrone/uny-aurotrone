@@ -10,7 +10,7 @@ import { getLogger, resetLogger, setLoggerOverride } from "./logger.js";
 import { registerSecretValueForRedaction } from "./secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "./secret-redaction-registry.test-support.js";
 
-const logPathTracker = createSuiteLogPathTracker("o-file-transport-");
+const logPathTracker = createSuiteLogPathTracker("aurotrone-file-transport-");
 const failedLogPaths = new Set<string>();
 let logPath: string;
 const read = (file: string) => fs.readFileSync(file, "utf8");
@@ -272,12 +272,12 @@ it.skipIf(process.platform !== "linux").each(["explicit", "default"])(
     const fd = fs.openSync(deletedDir, "r");
     try {
       fs.rmdirSync(deletedDir);
-      logPath = `/proc/self/fd/${fd}/o/o.log`;
+      logPath = `/proc/self/fd/${fd}/aurotrone/aurotrone.log`;
       const stderrSpy = captureStderr();
       if (target === "explicit") {
         logTo(logPath, "only-record-after-deletion");
       } else {
-        logPath = "o-deleted-state.log";
+        logPath = "aurotrone-deleted-state.log";
         fileLogTransport.enqueue({
           ...entry(logPath, "only-record-after-deletion\n"),
           targetPreparation: fileLogTransport.prepareTarget(logPath, true, {

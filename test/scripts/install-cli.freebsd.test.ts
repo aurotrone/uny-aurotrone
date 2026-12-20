@@ -18,7 +18,7 @@ const scriptPath = "scripts/install-cli.sh";
 const nodeExecutable = requireNodeTool("node");
 
 function fixture(preserveRuntime = false) {
-  const root = tempDirs.make("o-freebsd-installer-");
+  const root = tempDirs.make("aurotrone-freebsd-installer-");
   const bin = join(root, "system bin");
   const prefix = join(root, "prefix");
   mkdirSync(bin);
@@ -121,14 +121,14 @@ describe("FreeBSD source-install admission", () => {
     ["--npm --git", true],
     ["", false],
   ] as const)("refuses %s before installation side effects (JSON: %s)", (args, json) => {
-    const root = tempDirs.make("o-freebsd-admission-");
+    const root = tempDirs.make("aurotrone-freebsd-admission-");
     const result = run(
       `
       os_detect() { printf 'freebsd\\n'; }
       prepare_tmpdir() { printf 'unexpected temporary setup\\n'; exit 91; }
       preflight_fresh_git_disk_space() { printf 'unexpected disk preflight\\n'; exit 92; }
       install_node() { printf 'unexpected runtime change\\n'; exit 93; }
-      install_o_from_git() { printf 'unexpected checkout change\\n'; exit 94; }
+      install_aurotrone_from_git() { printf 'unexpected checkout change\\n'; exit 94; }
       refresh_gateway_service_if_loaded() { printf 'unexpected service change\\n'; exit 95; }
       main ${json ? "--json" : ""} ${args}
       `,
@@ -172,16 +172,16 @@ describe("FreeBSD source-install admission", () => {
       install_node() { printf 'selected:%s:%s\\n' "$1" "$INSTALL_METHOD"; exit 73; }
       main ${args}
       `,
-      { AUROTRONE_INSTALL_METHOD: "git", AUROTRONE_GIT_DIR: tempDirs.make("o-route-") },
+      { AUROTRONE_INSTALL_METHOD: "git", AUROTRONE_GIT_DIR: tempDirs.make("aurotrone-route-") },
     );
     expect(result.status, result.stdout + result.stderr).toBe(73);
     expect(result.stdout.trim()).toBe(`selected:${os}:${args === "--git" ? "git" : "npm"}`);
   });
 
-  it.each(["", "main", "github:o/o#main"])(
+  it.each(["", "main", "github:aurotrone/aurotrone#main"])(
     "explains the FreeBSD refusal for version %j",
     (version) => {
-      const command = version ? "install_o" : "main --node-only --git";
+      const command = version ? "install_aurotrone" : "main --node-only --git";
       const message = version
         ? "--install-method npm"
         : "Private Node.js recovery is unavailable on FreeBSD";

@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveBrowserConfig,
   resolveFirstExtensionProfileName,
@@ -66,7 +66,7 @@ type SetupOptions = {
   action: BrowserExtensionSetupAction;
   bundledDir: string;
   pluginRoot: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   profile?: string;
   waitMs?: number;
   requestStoreInstall?: boolean;

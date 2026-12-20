@@ -1,14 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DecisionBatchV2 } from "../decisions/types-v2.js";
 import { encodePngRgba, fillPixel } from "../media/png-encode.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createDecisionConsumer,
   decisionConfig,
@@ -35,11 +35,11 @@ it.skipIf(!live).each(["typesafe/jev-1.13", "typesafe/jev-1.14"])(
   "evaluates native decisions with %s through the registered Aurotrone provider",
   { timeout: 60_000, retry: 0 },
   async (model) => {
-    await withOTestState({ layout: "home" }, async (state) => {
+    await withAurotroneTestState({ layout: "home" }, async (state) => {
       const consumerId = "openrouter-live-decision-consumer";
-      const traceKey = Symbol.for("o.test.openrouter-live-decision");
+      const traceKey = Symbol.for("aurotrone.test.openrouter-live-decision");
       const { consumerRoot, trace } = createDecisionConsumer(state.root, consumerId, traceKey);
-      const cfg: OConfig = decisionConfig(state.home, `openrouter/${model}`, {
+      const cfg: AurotroneConfig = decisionConfig(state.home, `openrouter/${model}`, {
         load: {
           paths: [
             fileURLToPath(new URL("../../extensions/openrouter", import.meta.url)),

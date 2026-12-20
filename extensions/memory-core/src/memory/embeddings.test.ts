@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type {
   MemoryEmbeddingProvider,
   MemoryEmbeddingProviderAdapter,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createEmbeddingProvider,
@@ -14,15 +14,15 @@ import {
 
 const mockEmbeddingRegistry = vi.hoisted(() => ({
   adapters: new Map<string, MemoryEmbeddingProviderAdapter>(),
-  lookupConfigs: [] as Array<OConfig | undefined>,
+  lookupConfigs: [] as Array<AurotroneConfig | undefined>,
   acquireLocalService: vi.fn(async () => undefined),
 }));
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("o/plugin-sdk/memory-core-host-engine-embeddings")
+    typeof import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings")
   >()),
-  getMemoryEmbeddingProvider: (id: string, config?: OConfig) => {
+  getMemoryEmbeddingProvider: (id: string, config?: AurotroneConfig) => {
     mockEmbeddingRegistry.lookupConfigs.push(config);
     return mockEmbeddingRegistry.adapters.get(id);
   },
@@ -37,8 +37,8 @@ function createOptions(
   acquireLocalService = mockEmbeddingRegistry.acquireLocalService,
 ) {
   return {
-    config: { plugins: { enabled: false } } as OConfig,
-    agentDir: "/tmp/o-agent",
+    config: { plugins: { enabled: false } } as AurotroneConfig,
+    agentDir: "/tmp/aurotrone-agent",
     provider,
     fallback: "none",
     model: "",
@@ -214,7 +214,7 @@ describe("createEmbeddingProvider", () => {
     const config = {
       ...primaryOptions.config,
       models: { providers: { [fallback]: fallbackProviderConfig } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const local = { modelPath: "/tmp/synthetic-memory-model.gguf", contextSize: 2048 };
 
     const result = await createEmbeddingProvider({

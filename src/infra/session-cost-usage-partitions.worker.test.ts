@@ -7,8 +7,8 @@ import {
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { usageMessage } from "../gateway/server-methods/usage.test-support.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { discoverAllSessions, loadSessionCostSummary } from "./session-cost-usage.js";
 
 const SOURCE_FACTS = `SELECT s.session_id, s.applied_seq, s.agent_id, s.created_actor_type,
@@ -17,7 +17,7 @@ const SOURCE_FACTS = `SELECT s.session_id, s.applied_seq, s.agent_id, s.created_
   FROM session_usage_sources s ORDER BY s.session_id`;
 
 it("keeps each usage source's applied seq and session facts, and fills stores written before them", async () => {
-  await withOTestState({ label: "usage-source-facts" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-source-facts" }, async (state) => {
     const agentId = "main";
     const storePath = path.join(state.sessionsDir(agentId), "sessions.json");
     const now = Date.now() - 60_000;
@@ -52,7 +52,7 @@ it("keeps each usage source's applied seq and session facts, and fills stores wr
       await write(sessionId, entry, index + 1);
     }
     await refresh();
-    const { db } = openOAgentDatabase({ agentId });
+    const { db } = openAurotroneAgentDatabase({ agentId });
     const facts = () => db.prepare(SOURCE_FACTS).all();
     const expected = [
       {

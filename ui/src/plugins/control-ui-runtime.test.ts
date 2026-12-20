@@ -24,12 +24,12 @@ vi.mock("./control-ui-distribution.ts", async (importOriginal) => ({
 const catalogMethods = ["plugins.controlUi.list", "plugins.controlUi.report"];
 const localGateway = () => location.origin.replace(/^http/u, "ws");
 const assetPath = (revision = "one", base = "") =>
-  `${base}/__o__/plugins/control-ui/review/${revision}/`;
+  `${base}/__aurotrone__/plugins/control-ui/review/${revision}/`;
 const grants = (base = "") => [
   {
     pluginId: "review",
     match: "prefix" as const,
-    path: `${base}/__o__/plugins/control-ui/review/`,
+    path: `${base}/__aurotrone__/plugins/control-ui/review/`,
   },
 ];
 const catalog = (plugins: PluginsControlUiCatalog["plugins"], revision = "catalog") => ({
@@ -1100,7 +1100,7 @@ it.each(["plugins.changed", "plugins.controlUi.changed"] as const)(
       const removePanel = first.host.ui.registerPanel(view("undeclared"));
       expect(runtime.registrations("panels")).toHaveLength(1);
       const warning = diagnostic(
-        'Registered UI capability "panel" is missing from uiCapabilities in o.plugin.json.',
+        'Registered UI capability "panel" is missing from uiCapabilities in aurotrone.plugin.json.',
       );
       expect(runtime.errors).toContainEqual(warning);
       runtime.reportError("review", "Activation receipt unavailable");

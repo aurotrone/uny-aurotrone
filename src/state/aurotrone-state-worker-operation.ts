@@ -7,20 +7,20 @@ import {
   getSqliteWorkerActorIdentity,
   runSqliteWorkerStoreOperation,
 } from "../infra/sqlite-worker-store.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "./o-state-db-async-lifecycle.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "./aurotrone-state-db-async-lifecycle.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
 import {
-  getExistingOStateSchemaPath,
-  isExistingOStateSchema,
-} from "./o-state-db-schema-policy.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import type { OStateWorkerOperations } from "./o-state-worker-contract.js";
-import type { Store } from "./o-state-worker-store.types.js";
+  getExistingAurotroneStateSchemaPath,
+  isExistingAurotroneStateSchema,
+} from "./aurotrone-state-db-schema-policy.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperations } from "./aurotrone-state-worker-contract.js";
+import type { Store } from "./aurotrone-state-worker-store.types.js";
 
-export function assertOStateWorkerActorPath(
+export function assertAurotroneStateWorkerActorPath(
   actor: ReturnType<typeof getSqliteWorkerActorIdentity>,
 ): void {
-  const identity = AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(
+  const identity = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(
     actor.databasePath,
   );
   if (identity?.key !== actor.key) {
@@ -31,7 +31,7 @@ export function assertOStateWorkerActorPath(
 }
 
 export function runWithCapturedWorkerContext<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   operation: () => Promise<T>,
 ): Promise<T> {
   const maintenance = context.maintenanceScope;
@@ -40,9 +40,9 @@ export function runWithCapturedWorkerContext<T>(
   return context.runInCapturedSchemaScope ? context.runInCapturedSchemaScope(run) : run();
 }
 
-export function runWithOStateWorkerStore<T>(
+export function runWithAurotroneStateWorkerStore<T>(
   store: Store,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   operation: (scope: Pick<Store, "execute">) => Promise<T>,
   assertCurrent?: (commandType?: PropertyKey) => void,
   createAdmission?: SqliteWorkerAdmissionFactory,
@@ -50,7 +50,7 @@ export function runWithOStateWorkerStore<T>(
 ): Promise<T> {
   const { admission } = context;
   const actor = getSqliteWorkerActorIdentity(store);
-  return runSqliteWorkerStoreOperation<OStateWorkerOperations, T>(
+  return runSqliteWorkerStoreOperation<AurotroneStateWorkerOperations, T>(
     store,
     (scope) =>
       operation(
@@ -67,21 +67,21 @@ export function runWithOStateWorkerStore<T>(
     context,
     (commandType) => {
       admission.assertCurrent();
-      assertOStateWorkerActorPath(actor);
+      assertAurotroneStateWorkerActorPath(actor);
       assertCurrent?.(commandType);
     },
     createAdmission,
   );
 }
 
-export function assertOStateWorkerSchemaContext(context: OStateWorkerContext): void {
-  isExistingOStateSchema(context.admission.databasePath);
-  if (getExistingOStateSchemaPath() !== context.existingSchemaPath) {
+export function assertAurotroneStateWorkerSchemaContext(context: AurotroneStateWorkerContext): void {
+  isExistingAurotroneStateSchema(context.admission.databasePath);
+  if (getExistingAurotroneStateSchemaPath() !== context.existingSchemaPath) {
     throw new Error("Shared-state worker schema context does not match its caller");
   }
 }
 
-export function captureOStateWorkerOpeningGuard(context: OStateWorkerContext) {
+export function captureAurotroneStateWorkerOpeningGuard(context: AurotroneStateWorkerContext) {
   const databaseAdmission = context.admission;
   const identity = databaseAdmission.identity;
   let captured: (() => void) | undefined = AsyncLocalStorage.bind(() =>

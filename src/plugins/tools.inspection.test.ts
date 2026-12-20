@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, assert, expect, it } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import { createOCodingToolsAsync } from "../agents/agent-tools.js";
+import { createAurotroneCodingToolsAsync } from "../agents/agent-tools.js";
 import { createAdmittedHostCapabilityTestFixture } from "../agents/harness/host-capability.test-support.js";
-import { resolveOPluginToolsForOptions } from "../agents/o-plugin-tools.js";
-import { createOToolsAsync } from "../agents/o-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
+import { createAurotroneToolsAsync } from "../agents/aurotrone-tools.js";
 import { runWithAgentWorkspaceReadiness } from "../agents/workspace-readiness.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "./runtime.js";
@@ -46,7 +46,7 @@ function writeToolPlugin(params: {
     version: "1.0.0",
     aurotrone: { extensions: ["./index.cjs"] },
   });
-  writeJson("o.plugin.json", {
+  writeJson("aurotrone.plugin.json", {
     id: params.id,
     contracts: {
       tools: [toolName],
@@ -102,19 +102,19 @@ function readEvents(file: string, kind?: string): ToolEvent[] {
   );
 }
 
-async function withInspectionState(run: (state: OTestState) => Promise<void>) {
-  await withOTestState({ env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, async (state) => {
+async function withInspectionState(run: (state: AurotroneTestState) => Promise<void>) {
+  await withAurotroneTestState({ env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, async (state) => {
     await using cache = createPluginCache();
     await withPluginCache(cache, () => run(state));
   });
 }
 
-function pluginConfig(paths: string[], allow: string[]): OConfig["plugins"] {
+function pluginConfig(paths: string[], allow: string[]): AurotroneConfig["plugins"] {
   return { allow, load: { paths }, slots: { memory: "none" } };
 }
 
 function toolScope(
-  config: OConfig,
+  config: AurotroneConfig,
   workspaceDir: string,
   toolAllowlist: string[],
   agentId?: string,
@@ -144,7 +144,7 @@ it.each(
         workspaceAccess,
         factoryReadsWorkspace,
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         plugins: pluginConfig([pluginPath], ["project"]),
       };
@@ -190,7 +190,7 @@ it.each(
             });
             const pending = withPluginRuntimeRegistryScope(inspection.registry, () =>
               pluginOnly
-                ? createOCodingToolsAsync({
+                ? createAurotroneCodingToolsAsync({
                     config,
                     workspaceDir: state.workspaceDir,
                     sessionKey,
@@ -199,7 +199,7 @@ it.each(
                     runtimeToolAllowlist: ["project_tool"],
                     wrapBeforeToolCallHook: false,
                   })
-                : createOToolsAsync({
+                : createAurotroneToolsAsync({
                     config,
                     workspaceDir: state.workspaceDir,
                     agentDir: state.agentDir(),
@@ -255,7 +255,7 @@ it("registers the selected fleet once, preserves agent factories, and settles fa
         ...(id === "excluded" ? { failure: "import" as const } : {}),
       }),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "alpha" } },
@@ -286,7 +286,7 @@ it("registers the selected fleet once, preserves agent factories, and settles fa
     );
     const resolve = (scope: (typeof scopes)[number]) =>
       withPluginRuntimeRegistryScope(inspection.registry, () =>
-        resolveOPluginToolsForOptions({
+        resolveAurotronePluginToolsForOptions({
           options: {
             config,
             requesterAgentIdOverride: scope.context.agentId,
@@ -336,7 +336,7 @@ it("registers the selected fleet once, preserves agent factories, and settles fa
 it("refuses a selected workspace source outside the prepared inspection inventory", async () => {
   await withInspectionState(async (state) => {
     const events = state.path("tool-events.jsonl");
-    const configFor = (label: string): OConfig => ({
+    const configFor = (label: string): AurotroneConfig => ({
       plugins: pluginConfig(
         [writeToolPlugin({ root: state.path(label), id: "shared", events })],
         ["shared"],
@@ -370,7 +370,7 @@ it.each(["a-first", "z-second"])(
           webSearchProviderId: providerId,
         }),
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         plugins: pluginConfig(paths, ids),
       };

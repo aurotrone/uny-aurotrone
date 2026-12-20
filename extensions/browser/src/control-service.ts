@@ -1,5 +1,5 @@
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   createBrowserControlContext,
   ensureBrowserControlRuntime,

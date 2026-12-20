@@ -18,7 +18,7 @@ export function withPromiseModalHost<T>(
   return new Promise((resolve, reject) => {
     let disposeContent: (() => void) | undefined;
     let pendingContent: (() => JSX.Element) | undefined;
-    let ready = customElements.get("o-modal-dialog") !== undefined;
+    let ready = customElements.get("aurotrone-modal-dialog") !== undefined;
     const cleanup = () => {
       stopAbort?.();
       pendingContent = undefined;
@@ -65,7 +65,7 @@ export function withPromiseModalHost<T>(
       fail(error);
     }
     if (!ready && !modal.settled) {
-      void ensureCustomElementDefined("o-modal-dialog", () => import("./modal-dialog.tsx"))
+      void ensureCustomElementDefined("aurotrone-modal-dialog", () => import("./modal-dialog.tsx"))
         .then(() => {
           ready = true;
           if (!modal.settled && pendingContent) {

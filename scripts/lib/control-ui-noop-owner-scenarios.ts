@@ -69,9 +69,9 @@ async function settle(page: Page) {
 async function releasePoll(page: Page, method: string | string[]) {
   await page.evaluate(
     (methods) => {
-      window.oEngineMarkGatewayInput?.();
+      window.aurotroneEngineMarkGatewayInput?.();
       for (const pendingMethod of methods) {
-        (window as MockGatewayWindow).oControlUiE2eGateway!.resolveDeferred(pendingMethod);
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.resolveDeferred(pendingMethod);
       }
     },
     typeof method === "string" ? [method] : method,
@@ -88,7 +88,7 @@ async function waitForPoll(
 ) {
   await page.waitForFunction(
     ({ method: pollMethod, after: count, match: parameters }) =>
-      (window as MockGatewayWindow).oControlUiE2eGateway!.findRequests(
+      (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.findRequests(
         pollMethod,
         parameters,
       ).length > count,
@@ -207,8 +207,8 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
     }),
     prepare: async (page, gateway) => {
       await gateway.waitForRequest("approval.get", { match: { id: approval.id } });
-      await page.locator("o-approval-page .approval-page[data-state=pending]").waitFor();
-      assert.equal(await page.locator("o-app-shell, .shell").count(), 0);
+      await page.locator("aurotrone-approval-page .approval-page[data-state=pending]").waitFor();
+      assert.equal(await page.locator("aurotrone-app-shell, .shell").count(), 0);
       await settle(page);
       await retainRows(page, ".approval-page__content");
     },
@@ -243,15 +243,15 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
       await page.waitForFunction(
         () => document.querySelectorAll(".chat-question-panel__option").length === 12,
       );
-      assert.equal(await page.locator("o-app-shell, .shell").count(), 0);
+      assert.equal(await page.locator("aurotrone-app-shell, .shell").count(), 0);
       await settle(page);
       await retainRows(page, ".chat-question-panel__option");
     },
     run: async (page, gateway) => {
       const before = (await gateway.getRequests("question.get")).length;
       await page.evaluate((incomingQuestion) => {
-        window.oEngineMarkGatewayInput?.();
-        (window as MockGatewayWindow).oControlUiE2eGateway!.emit(
+        window.aurotroneEngineMarkGatewayInput?.();
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit(
           "question.requested",
           incomingQuestion,
         );
@@ -313,13 +313,13 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
   const profileRefresh: EngineScenario = {
     ...profile,
     id: "noop-profile-combined-refresh",
-    rowSelector: "o-profile-page input, o-profile-page button",
+    rowSelector: "aurotrone-profile-page input, aurotrone-profile-page button",
     expected:
       "Explicit Profile refresh reloads equal identity, preferences, and model accounts together.",
     prepare: async (page, gateway) => {
       await profile.prepare(page, gateway);
       await page.locator(".profile-refresh:enabled").waitFor();
-      await retainRows(page, "o-profile-page input, o-profile-page button");
+      await retainRows(page, "aurotrone-profile-page input, aurotrone-profile-page button");
     },
     run: async (page, gateway) => {
       const methods = ["users.self", "users.prefs.get", "users.listModelAccounts"];
@@ -371,8 +371,8 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
       assert(request, "Missing deferred Activity list request");
       const payload = await activityList(request.params);
       await page.evaluate((response) => {
-        const transport = (window as MockGatewayWindow).oControlUiE2eGateway!;
-        window.oEngineMarkGatewayInput?.();
+        const transport = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
+        window.aurotroneEngineMarkGatewayInput?.();
         transport.resolveDeferred("sessions.list", response, { match: { source: "activity" } });
       }, payload);
       await settle(page);
@@ -384,7 +384,7 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
   const portalsPoll: EngineScenario = {
     ...portals,
     id: "noop-portals-pending-environment-poll",
-    rowSelector: "o-portals-page .portals-empty",
+    rowSelector: "aurotrone-portals-page .portals-empty",
     expected: "The native two-second Portals poll receives the same pending environment.",
     fixtureOverrides: (sandbox, base) => {
       const fixture = portals.fixtureOverrides?.(sandbox, base) ?? {};
@@ -401,7 +401,7 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
       await portals.prepare(page, gateway);
       await page.evaluate(
         ({ type, environmentId }) => {
-          const host = document.querySelector<PortalsPageHost>("o-portals-page");
+          const host = document.querySelector<PortalsPageHost>("aurotrone-portals-page");
           if (!host) {
             throw new Error("Missing Portals host");
           }
@@ -414,9 +414,9 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
       await gateway.waitForRequest("environments.status", {
         match: { environmentId: pendingEnvironment.id },
       });
-      await page.locator("o-portals-page .portals-empty").waitFor();
+      await page.locator("aurotrone-portals-page .portals-empty").waitFor();
       await settle(page);
-      await retainRows(page, "o-portals-page .portals-empty");
+      await retainRows(page, "aurotrone-portals-page .portals-empty");
     },
     run: async (page, gateway) => {
       const match = { environmentId: pendingEnvironment.id };
@@ -459,8 +459,8 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
               surface: targetSurface,
               text: updatedText,
             }) => {
-              window.oEngineMarkGatewayInput?.();
-              (window as MockGatewayWindow).oControlUiE2eGateway!.emit("sessions.changed", {
+              window.aurotroneEngineMarkGatewayInput?.();
+              (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit("sessions.changed", {
                 agentId: "main",
                 reason: "patch",
                 session: {
@@ -614,7 +614,7 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
     },
     prepare: async (page) => {
       await waitForControlUiRoute(page, { routeId: "new-session" });
-      await page.evaluate(() => window.oControlUi!.navigate("cloud-workers"));
+      await page.evaluate(() => window.aurotroneControlUi!.navigate("cloud-workers"));
       await waitForControlUiRoute(page, { routeId: "cloud-workers" });
       await page.waitForFunction(
         () => document.querySelectorAll(".cloud-environments__row").length === 30,
@@ -683,10 +683,10 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
         route: "/new",
         prepare: async (page) => {
           await waitForControlUiRoute(page, { routeId: "new-session" });
-          await page.locator("o-new-session-page textarea").waitFor();
+          await page.locator("aurotrone-new-session-page textarea").waitFor();
         },
       },
-      rowSelector: "o-new-session-page button, o-new-session-page textarea",
+      rowSelector: "aurotrone-new-session-page button, aurotrone-new-session-page textarea",
     },
     {
       id: "dashboard",
@@ -699,12 +699,12 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
             match: { sessionKey: "agent:main:interaction-a" },
           });
           await page.waitForFunction(
-            () => document.querySelectorAll("o-session-progress-widget").length === 6,
+            () => document.querySelectorAll("aurotrone-session-progress-widget").length === 6,
           );
           await board.run(page, gateway);
         },
       },
-      rowSelector: "o-session-progress-widget",
+      rowSelector: "aurotrone-session-progress-widget",
     },
   ];
   const configPushes = configSurfaces.map(({ id, source, rowSelector }): EngineScenario =>
@@ -723,8 +723,8 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
         const configBefore = (await gateway.getRequests("config.get")).length;
         const rosterBefore = (await gateway.getRequests("agents.list")).length;
         await page.evaluate(() => {
-          window.oEngineMarkGatewayInput?.();
-          (window as MockGatewayWindow).oControlUiE2eGateway!.emit("config.changed", {});
+          window.aurotroneEngineMarkGatewayInput?.();
+          (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit("config.changed", {});
         });
         await gateway.waitForRequest("config.get", { after: configBefore });
         await gateway.waitForRequest("agents.list", { after: rosterBefore });
@@ -758,22 +758,22 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
   const searchRefresh: EngineScenario = {
     ...search,
     id: "noop-search-status-refresh",
-    rowSelector: "o-search-page .settings-row",
+    rowSelector: "aurotrone-search-page .settings-row",
     expected:
       "Explicit Search refresh receives the same status and reuses its cached model catalog.",
     prepare: async (page, gateway) => {
       await search.prepare(page, gateway);
       await page
-        .locator("o-search-page")
+        .locator("aurotrone-search-page")
         .getByRole("button", { name: "Refresh search status", exact: true })
         .waitFor();
-      await retainRows(page, "o-search-page .settings-row");
+      await retainRows(page, "aurotrone-search-page .settings-row");
     },
     run: async (page, gateway) => {
       const before = (await gateway.getRequests("webSearch.status")).length;
       const catalogs = (await gateway.getRequests("models.list")).length;
       await page
-        .locator("o-search-page")
+        .locator("aurotrone-search-page")
         .getByRole("button", { name: "Refresh search status", exact: true })
         .click();
       await gateway.waitForRequest("webSearch.status", { after: before });
@@ -814,8 +814,8 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
     run: async (page, gateway) => {
       const before = (await gateway.getRequests("workboard.cards.list")).length;
       await page.evaluate(() => {
-        window.oEngineMarkGatewayInput?.();
-        (window as MockGatewayWindow).oControlUiE2eGateway!.emit(
+        window.aurotroneEngineMarkGatewayInput?.();
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit(
           "plugin.workboard.changed",
           {
             epoch: "synthetic-workboard-resources",
@@ -843,8 +843,8 @@ export function createNoopOwnerScenarios(): readonly EngineScenario[] {
       await gateway.setMethodResponse("workboard.cards.list", responses["workboard.cards.list"]);
       const after = await gateway.deferNext("workboard.cards.list");
       await page.evaluate(() => {
-        window.oEngineMarkGatewayInput?.();
-        (window as MockGatewayWindow).oControlUiE2eGateway!.emit(
+        window.aurotroneEngineMarkGatewayInput?.();
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit(
           "plugin.workboard.changed",
           {
             epoch: "synthetic-workboard-resources",

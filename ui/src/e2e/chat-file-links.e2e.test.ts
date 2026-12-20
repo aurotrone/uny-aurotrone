@@ -230,7 +230,7 @@ suite.define(() => {
       await gateway.waitForRequest("sessions.files.get", { after, match });
       await polledAttribute(report, "aria-current").not.toBe("true");
       await gateway.rejectDeferred("sessions.files.get", { message: "Access denied" }, { match });
-      await polledText(page.locator("o-toast-host")).toContain("Access denied");
+      await polledText(page.locator("aurotrone-toast-host")).toContain("Access denied");
       await page.evaluate(
         "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
       );
@@ -629,7 +629,7 @@ suite.define(() => {
         mimeType: "text/plain",
         size: 36,
       }),
-      "/workspace/o.png": previewResponse("o.png", {
+      "/workspace/aurotrone.png": previewResponse("aurotrone.png", {
         content: pngBase64,
         contentEncoding: "base64",
         mimeType: "image/png",
@@ -674,7 +674,7 @@ suite.define(() => {
       };
       const closePreview = async (filePath: string) => {
         await exactButton(page, `Close tab: ${filePath}`).click();
-        await page.locator("o-chat-detail-panel").waitFor({ state: "detached" });
+        await page.locator("aurotrone-chat-detail-panel").waitFor({ state: "detached" });
       };
 
       await page.goto(`${suite.server.baseUrl}chat`);
@@ -685,8 +685,8 @@ suite.define(() => {
       );
       await closePreview("notes.txt");
 
-      await openPreview("o.png");
-      const image = page.getByRole("img", { name: "o.png", exact: true });
+      await openPreview("aurotrone.png");
+      const image = page.getByRole("img", { name: "aurotrone.png", exact: true });
       await image.waitFor({ state: "visible" });
       expect(await image.getAttribute("src")).toBe(`data:image/png;base64,${pngBase64}`);
       await expect
@@ -697,7 +697,7 @@ suite.define(() => {
           }),
         )
         .toBe(true);
-      await closePreview("o.png");
+      await closePreview("aurotrone.png");
 
       await openPreview("unsupported-binary.bmp");
       const fallback = page.locator(".sidebar-file-view");
@@ -717,7 +717,7 @@ suite.define(() => {
         (await gateway.getRequests("sessions.files.get")).map((request) => request.params),
       ).toEqual([
         fileRequest("/workspace/notes.txt"),
-        fileRequest("/workspace/o.png"),
+        fileRequest("/workspace/aurotrone.png"),
         fileRequest("/workspace/unsupported-binary.bmp"),
       ]);
     });
@@ -762,7 +762,7 @@ suite.define(() => {
           const card = page.getByRole("dialog", { name: "Skill file preview" });
           const code = card.getByLabel("Skill source");
           await code.waitFor();
-          await polledCount(page.locator("o-tooltip[open]")).toBe(0);
+          await polledCount(page.locator("aurotrone-tooltip[open]")).toBe(0);
           expect(await code.textContent()).toContain("Read the source");
           expect(await code.locator(".skill-file-hovercard__line").count()).toBe(400);
           expect(await code.textContent()).not.toContain("End of the full skill.");

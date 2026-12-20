@@ -2,7 +2,7 @@
 import AVFAudio
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized) struct TalkBufferedAudioPlayerTests {
     @MainActor

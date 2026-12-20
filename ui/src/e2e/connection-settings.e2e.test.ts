@@ -28,7 +28,7 @@ async function openConnection(page: Page, authMode: "token" | "trusted-proxy") {
 }
 
 function settingsSection(page: Page, title: string): Locator {
-  return page.locator("o-connection-page .settings-section").filter({
+  return page.locator("aurotrone-connection-page .settings-section").filter({
     has: page.locator(".settings-section__heading").getByText(title, { exact: true }),
   });
 }

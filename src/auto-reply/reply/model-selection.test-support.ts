@@ -1,10 +1,10 @@
 import { createModelVisibilityPolicy } from "../../agents/model-visibility-policy.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ThinkLevel } from "../thinking.shared.js";
 import type { createModelSelectionState } from "./model-selection.js";
 
 export function createModelSelectionStateFixture(params: {
-  agentCfg: NonNullable<NonNullable<OConfig["agents"]>["defaults"]> | undefined;
+  agentCfg: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> | undefined;
   provider: string;
   model: string | undefined;
 }): Awaited<ReturnType<typeof createModelSelectionState>> {

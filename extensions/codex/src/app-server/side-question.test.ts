@@ -7,25 +7,25 @@ import {
   invokeNativeHookRelay,
   nativeHookRelayTesting,
   type NativeHookRelayRegistrationHandle,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   onInternalDiagnosticEvent,
   type DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createAdmittedHostCapabilityTestFixture,
   createMockPluginRegistry,
   loadWebFetchToolFactoryForTest,
   useProviderToolSchemaRuntimeForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as clientCleanup from "./attempt-client-cleanup.js";
 import { codexTestTurnIds, nativeCommandItem } from "./codex-app-server.test-fixtures.js";
@@ -49,7 +49,7 @@ const {
   isCodexAppServerNativeAuthProfileMock: isNativeAuthProfile,
   getSharedCodexAppServerClientMock: acquireClient,
   retireSharedCodexAppServerClientIfCurrentMock: retireClient,
-  createOCodingToolsMock: createTools,
+  createAurotroneCodingToolsMock: createTools,
   toolExecuteMock: executeTool,
   handleCodexAppServerApprovalRequestMock: approveRequest,
   resolveCodexProviderWebSearchSupportForClientMock: resolveSearchSupport,
@@ -487,7 +487,7 @@ describe("runCodexAppServerSideQuestion", () => {
         { type: "image", url: `data:image/png;base64,${data}` },
       ],
       additionalContext: {
-        o_temporal_context: {
+        aurotrone_temporal_context: {
           kind: "application",
           value:
             "## Temporal Context\nCurrent date: 2026-09-01\nTime zone: America/Los_Angeles\nFor the exact current time, use `session_status`.",
@@ -631,7 +631,7 @@ describe("runCodexAppServerSideQuestion", () => {
     const environment = environmentAdd?.[1] as
       | { environmentId?: string; execServerUrl?: string }
       | undefined;
-    expect(environment?.environmentId).toMatch(/^o-sandbox-/u);
+    expect(environment?.environmentId).toMatch(/^aurotrone-sandbox-/u);
     expect(environment?.execServerUrl).toMatch(/^ws:\/\/127\.0\.0\.1:/u);
     const forkParams = requestedParams(client, "thread/fork");
     expect(forkParams).toMatchObject({ cwd: "/remote/synced-workspace" });
@@ -1035,7 +1035,7 @@ describe("runCodexAppServerSideQuestion", () => {
     createTools.mockImplementation((options) => {
       const toolOptions = options as NonNullable<
         Parameters<
-          (typeof import("o/plugin-sdk/agent-harness"))["createOCodingTools"]
+          (typeof import("aurotrone/plugin-sdk/agent-harness"))["createAurotroneCodingTools"]
         >[0]
       >;
       const webFetchTool = createWebFetchTool({

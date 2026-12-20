@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
-import { migrateSharedOIdMemberSources } from "../../gateway/o-id/member-source-role-import-shared.js";
+import { migrateSharedAurotroneIdMemberSources } from "../../gateway/aurotrone-id/member-source-role-import-shared.js";
 import {
   legacyMemberSnapshot,
   memberRoleImport,
-} from "../../gateway/o-id/member-source-role-import.test-support.js";
+} from "../../gateway/aurotrone-id/member-source-role-import.test-support.js";
 import { mintCronStandingGrantLocked } from "../../gateway/operator-approval-standing-grants.worker.js";
 import { validateCronStandingGrant } from "../../gateway/operator-approval-store.js";
 import { operatorStandingGrantPublication } from "../../gateway/operator-approval-store.publication.js";
@@ -11,11 +11,11 @@ import { createWorkerEnvironmentStore } from "../../gateway/worker-environments/
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { withoutMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import { resolveCronOperatorExecutionRevision } from "../service/jobs-tool-policy.js";
@@ -43,7 +43,7 @@ function legacyJob(id: string): CronStoredJob {
 }
 
 it("migrates shared source owners without SQL on the host, stale inventories, or widened grants", async () => {
-  await withOTestState({ label: "member-source-shared" }, async (state) => {
+  await withAurotroneTestState({ label: "member-source-shared" }, async (state) => {
     const storePath = state.statePath("cron", "jobs.json");
     const statuses = ["valid", "revoked", "stale-revision", "stale-generation", "reversed"];
     const jobs = statuses.map(legacyJob);
@@ -76,7 +76,7 @@ it("migrates shared source owners without SQL on the host, stale inventories, or
       version: 1,
       jobs: [...jobs, stream, sandbox, staleSandbox, restricted],
     });
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const handles = jobs.map((job) => claimCronRunReceiptForTest(storePath, job, 10));
     for (const job of jobs) {
       database.db
@@ -88,7 +88,7 @@ it("migrates shared source owners without SQL on the host, stale inventories, or
          1, 3, 2, 'allow-always', 'user', 2, 'device')`,
         )
         .run(statuses.indexOf(job.id) + 1, job.id, job.id.padEnd(43, "a"));
-      runOStateWriteTransaction((writer) =>
+      runAurotroneStateWriteTransaction((writer) =>
         mintCronStandingGrantLocked(writer, {
           approvalId: job.id,
           agentId: "main",
@@ -138,7 +138,7 @@ it("migrates shared source owners without SQL on the host, stale inventories, or
       const revision = getCronJobsStoreRevision(cronStoreKey(storePath));
       const check = vi.fn();
       await withoutMainThreadSql(() =>
-        migrateSharedOIdMemberSources(memberRoleImport, check),
+        migrateSharedAurotroneIdMemberSources(memberRoleImport, check),
       );
       expect(check).toHaveBeenCalled();
       expect(getCronJobsStoreRevision(cronStoreKey(storePath))).toBeGreaterThan(revision);
@@ -228,7 +228,7 @@ it("migrates shared source owners without SQL on the host, stale inventories, or
               : "job-revision-changed",
         );
       }
-      await migrateSharedOIdMemberSources(memberRoleImport, check);
+      await migrateSharedAurotroneIdMemberSources(memberRoleImport, check);
       expect(jobRows()).toEqual(afterJobs);
     } finally {
       unsubscribe();
@@ -238,19 +238,19 @@ it("migrates shared source owners without SQL on the host, stale inventories, or
 });
 
 it("refuses stale preparation and leaves unsupported or malformed stored sources alone", async () => {
-  await withOTestState({ label: "member-source-refusal" }, async (state) => {
+  await withAurotroneTestState({ label: "member-source-refusal" }, async (state) => {
     const storePath = state.statePath("cron", "jobs.json");
     const job = legacyJob("refused");
     await saveCronJobsStore(storePath, { version: 1, jobs: [job] });
     await expect(
-      migrateSharedOIdMemberSources(memberRoleImport, () => {
+      migrateSharedAurotroneIdMemberSources(memberRoleImport, () => {
         throw new Error("import preparation changed");
       }),
     ).rejects.toThrow("import preparation changed");
     expect((await loadCronJobsStore(storePath)).jobs[0]!.operatorSource).toEqual(
       job.operatorSource,
     );
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     {
       let current = true;
       const stages: string[] = [];
@@ -262,7 +262,7 @@ it("refuses stale preparation and leaves unsupported or malformed stored sources
         admit(request, grant);
       });
       await expect(
-        migrateSharedOIdMemberSources(memberRoleImport, () => {
+        migrateSharedAurotroneIdMemberSources(memberRoleImport, () => {
           if (!current) {
             throw new Error("import commit changed");
           }
@@ -287,7 +287,7 @@ it("refuses stale preparation and leaves unsupported or malformed stored sources
     database.db
       .prepare("UPDATE worker_environments SET provision_source_json = ?")
       .run('{"kind":"invalid"}');
-    await migrateSharedOIdMemberSources(memberRoleImport, () => {});
+    await migrateSharedAurotroneIdMemberSources(memberRoleImport, () => {});
     expect(
       database.db.prepare("SELECT provision_source_json FROM worker_environments").get(),
     ).toEqual({ provision_source_json: '{"kind":"invalid"}' });

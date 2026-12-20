@@ -491,7 +491,7 @@ public struct AgentDeepLink: Codable, Sendable, Equatable {
 public enum DeepLinkParser {
     public static func parse(_ url: URL) -> DeepLinkRoute? {
         guard let scheme = url.scheme?.lowercased(),
-              scheme == "aurotrone" || scheme == "o-debug"
+              scheme == "aurotrone" || scheme == "aurotrone-debug"
         else {
             return nil
         }

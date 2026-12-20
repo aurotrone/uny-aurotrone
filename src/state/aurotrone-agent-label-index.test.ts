@@ -3,17 +3,17 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  runOAgentWriteTransaction,
-} from "./o-agent-db.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+  runAurotroneAgentWriteTransaction,
+} from "./aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each(["fresh", "missing", "drifted"])(
@@ -23,8 +23,8 @@ it.each(["fresh", "missing", "drifted"])(
       agentId: "main",
       env: { AUROTRONE_STATE_DIR: tempDirs.make("agent-label-index-") },
     };
-    let database = openOAgentDatabase(options);
-    runOAgentWriteTransaction((db) => {
+    let database = openAurotroneAgentDatabase(options);
+    runAurotroneAgentWriteTransaction((db) => {
       for (const [suffix, fields] of [
         ["a", { label: "Shared" }],
         ["b", { label: "Shared", archivedAt: 2 }],
@@ -44,7 +44,7 @@ it.each(["fresh", "missing", "drifted"])(
     const before = readRows();
     if (kind !== "fresh") {
       const pathname = database.path;
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       const previous = new DatabaseSync(pathname);
       try {
         previous.exec("DROP INDEX IF EXISTS idx_agent_session_nodes_label;");
@@ -56,7 +56,7 @@ it.each(["fresh", "missing", "drifted"])(
       } finally {
         previous.close();
       }
-      database = openOAgentDatabase(options);
+      database = openAurotroneAgentDatabase(options);
     }
 
     expect(readRows()).toEqual(before);
@@ -79,8 +79,8 @@ it.each(["fresh", "missing", "drifted"])(
       user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
     });
     const schemaVersion = database.db.prepare("PRAGMA schema_version").get();
-    closeOAgentDatabasesForTest();
-    database = openOAgentDatabase(options);
+    closeAurotroneAgentDatabasesForTest();
+    database = openAurotroneAgentDatabase(options);
     expect(database.db.prepare("PRAGMA schema_version").get()).toEqual(schemaVersion);
     expect(readRows()).toEqual(before);
   },

@@ -127,11 +127,11 @@ describe("Solid presentation primitives", () => {
       const view = render(() => (
         <LazyElementModal state={state} onRetry={retry} onClose={updated() ? close : original} />
       ));
-      const modal = view.container.querySelector("o-modal-dialog")!;
+      const modal = view.container.querySelector("aurotrone-modal-dialog")!;
       const button = view.getByRole("button", { name: "Close" });
       setUpdated(true);
       flush();
-      expect(view.container.querySelector("o-modal-dialog")).toBe(modal);
+      expect(view.container.querySelector("aurotrone-modal-dialog")).toBe(modal);
       expect(view.getByRole("button", { name: "Close" })).toBe(button);
       if (source === "button") {
         fireEvent.click(button);

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   assertSandboxPath,
@@ -61,19 +61,19 @@ async function withManagedMediaRoot<T>(run: (ctx: { stateDir: string }) => Promi
   });
 }
 
-async function withOutsideHardlinkInOTmp<T>(
-  AurotroneTmpDir: string,
+async function withOutsideHardlinkInAurotroneTmp<T>(
+  openAuroTmpDir: string,
   run: (hardlinkPath: string) => Promise<T>,
 ): Promise<void> {
   const outsideDir = await fs.mkdtemp(path.join(process.cwd(), "sandbox-media-hardlink-outside-"));
   const outsideFile = path.join(outsideDir, "outside-secret.txt");
-  const hardlinkPath = path.join(AurotroneTmpDir, `hardlink-${process.pid}-${Date.now()}.txt`);
+  const hardlinkPath = path.join(openAuroTmpDir, `hardlink-${process.pid}-${Date.now()}.txt`);
   try {
-    if (isPathInside(AurotroneTmpDir, outsideFile)) {
+    if (isPathInside(openAuroTmpDir, outsideFile)) {
       return;
     }
     await fs.writeFile(outsideFile, "secret", "utf8");
-    await fs.mkdir(AurotroneTmpDir, { recursive: true });
+    await fs.mkdir(openAuroTmpDir, { recursive: true });
     try {
       await fs.link(outsideFile, hardlinkPath);
     } catch (err) {
@@ -316,10 +316,10 @@ describe("assertSandboxPath", () => {
 });
 
 describe("resolveSandboxedMediaSource", () => {
-  const AurotroneTmpDir = resolvePreferredOTmpDir();
+  const openAuroTmpDir = resolvePreferredAurotroneTmpDir();
 
   it("allows file:// URLs pointing to preferred Aurotrone tmp root", async () => {
-    const file = path.join(AurotroneTmpDir, "photo.png");
+    const file = path.join(openAuroTmpDir, "photo.png");
     await expectMediaPath(pathToFileURL(file).href, () => path.resolve(file));
   });
 
@@ -403,14 +403,14 @@ describe("resolveSandboxedMediaSource", () => {
       return;
     }
     const outsideTmpTarget = path.resolve(process.cwd(), "package.json");
-    if (isPathInside(AurotroneTmpDir, outsideTmpTarget)) {
+    if (isPathInside(openAuroTmpDir, outsideTmpTarget)) {
       return;
     }
 
     await withSandboxRoot(async (sandboxDir) => {
       await fs.access(outsideTmpTarget);
-      await fs.mkdir(AurotroneTmpDir, { recursive: true });
-      const symlinkPath = path.join(AurotroneTmpDir, `tmp-link-escape-${process.pid}`);
+      await fs.mkdir(openAuroTmpDir, { recursive: true });
+      const symlinkPath = path.join(openAuroTmpDir, `tmp-link-escape-${process.pid}`);
       await fs.symlink(outsideTmpTarget, symlinkPath);
       try {
         await expectSandboxRejection(symlinkPath, sandboxDir, /symlink|sandbox/i);
@@ -438,7 +438,7 @@ describe("resolveSandboxedMediaSource", () => {
     if (process.platform === "win32") {
       return;
     }
-    await withOutsideHardlinkInOTmp(AurotroneTmpDir, async (hardlinkPath) => {
+    await withOutsideHardlinkInAurotroneTmp(openAuroTmpDir, async (hardlinkPath) => {
       await withSandboxRoot(async (sandboxDir) => {
         await expectSandboxRejection(hardlinkPath, sandboxDir, /hard.?link|sandbox/i);
       });

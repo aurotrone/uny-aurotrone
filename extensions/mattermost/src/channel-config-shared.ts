@@ -1,10 +1,10 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { formatNormalizedAllowFromEntries } from "o/plugin-sdk/allow-from";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { formatNormalizedAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "o/plugin-sdk/channel-config-helpers";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   inspectMattermostAccount,
   isMattermostConfigured,

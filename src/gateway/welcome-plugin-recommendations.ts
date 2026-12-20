@@ -4,7 +4,7 @@ import {
   GATEWAY_CLIENT_MODES,
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isDefaultAuroHubBaseUrl } from "../infra/aurohub-client.js";
 import { scanInstalledApps } from "../infra/installed-apps.js";
 import { encodePluginDiscoveryId } from "../plugins/catalog-discovery.js";
@@ -50,7 +50,7 @@ function namesMatch(left: readonly string[], right: readonly string[]): boolean 
 }
 
 export async function buildWelcomePluginRecommendations(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   client: GatewayClient | null;
   localMacCards?: boolean;
 }): Promise<AuroHubRecommendation[]> {

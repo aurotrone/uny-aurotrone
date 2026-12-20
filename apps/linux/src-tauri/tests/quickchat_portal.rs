@@ -69,7 +69,7 @@ impl Registry {
         _options: Properties,
         #[zbus(header)] header: zbus::message::Header<'_>,
     ) {
-        assert_eq!(app_id, "ai.o.linux");
+        assert_eq!(app_id, "ai.aurotrone.linux");
         self.0
             .send(format!("register:{}", header.sender().unwrap()))
             .unwrap();
@@ -323,7 +323,7 @@ async fn desktop_owns_binding_and_cancelled_or_retired_sessions_cannot_activate(
         .await
         .unwrap();
     let (reports, mut events) = mpsc::unbounded_channel();
-    let shortcut = PortalShortcut::start("ai.o.linux".into(), true, move |owner, event| {
+    let shortcut = PortalShortcut::start("ai.aurotrone.linux".into(), true, move |owner, event| {
         if let Event::Status(status) = &event {
             eprintln!("shortcut status: {status:?}");
         }

@@ -10,8 +10,8 @@ import {
 import { createNoopOwnerScenarios } from "./control-ui-noop-owner-scenarios.ts";
 import { createNoopPushScenarios } from "./control-ui-noop-push-scenarios.ts";
 
-const providerArtworkPath = "/__o__/provider-icon/example";
-const providerPicker = ".model-providers__defaults o-select-picker";
+const providerArtworkPath = "/__aurotrone__/provider-icon/example";
+const providerPicker = ".model-providers__defaults aurotrone-select-picker";
 const providerArtworkRequests = new WeakMap<Page, { count: number }>();
 
 function installProviderArtworkProbe(pathname: string) {
@@ -48,11 +48,11 @@ function installProviderArtworkProbe(pathname: string) {
     }
     originalRevoke(url);
   };
-  window.oProviderArtworkProbe = () => ({ ...counts, liveUrls: urls.size });
+  window.aurotroneProviderArtworkProbe = () => ({ ...counts, liveUrls: urls.size });
 }
 
 async function providerArtworkCounts(page: Page) {
-  const counts = await page.evaluate(() => window.oProviderArtworkProbe!());
+  const counts = await page.evaluate(() => window.aurotroneProviderArtworkProbe!());
   return { requests: providerArtworkRequests.get(page)!.count, ...counts };
 }
 
@@ -210,7 +210,7 @@ function createProviderArtworkScenario(
 
 declare global {
   interface Window {
-    oProviderArtworkProbe?: () => {
+    aurotroneProviderArtworkProbe?: () => {
       blobs: number;
       objectUrls: number;
       revokedUrls: number;

@@ -20,7 +20,7 @@ it.each([
   "<conversation_context>\n[user]\nRetry the old task.\n</conversation_context>",
 ])("fences tool output at a fresh request after reference context: %s", (context) => {
   const input = [
-    { type: "function_call_output", name: "o_current_sender", output: "sender context" },
+    { type: "function_call_output", name: "aurotrone_current_sender", output: "sender context" },
     { role: "user", content: `${context}\n\nCurrent user request:\nWrite the artifact.` },
   ];
   expect(hasToolOutput(input)).toBe(false);

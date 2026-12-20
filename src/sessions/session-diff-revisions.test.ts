@@ -90,7 +90,7 @@ function gitResult(stdout: string, code = 0): GitResult {
 it.skipIf(process.platform === "win32").each([false, true])(
   "validates large-index diffs with sparse checkout %s",
   (sparse) =>
-    withCheckout("o-large-index-diff-", async ({ root, git, write }) => {
+    withCheckout("aurotrone-large-index-diff-", async ({ root, git, write }) => {
       await seedRepository(root, { "tracked.txt": "before\n" });
       if (sparse) {
         await git("sparse-checkout", "set", "--no-cone", "tracked.txt");
@@ -175,7 +175,7 @@ it.each([
 );
 
 it("does not admit commits added after the checkout revision was captured", async () => {
-  const root = tempDirs.make("o-captured-history-");
+  const root = tempDirs.make("aurotrone-captured-history-");
   const git = (...args: string[]) => gitIn(root, ...args);
   await seedRepository(root, { "file.txt": "base\n" });
   const base = (await git("rev-parse", "HEAD")).trim();
@@ -205,7 +205,7 @@ function observeCommands() {
 it.skipIf(process.platform === "win32").each(["all", "uncommitted"] as const)(
   "reuses a clean status inventory for %s and still observes later edits",
   (scope) =>
-    withCheckout("o-diff-index-refresh-", async ({ root, write }) => {
+    withCheckout("aurotrone-diff-index-refresh-", async ({ root, write }) => {
       await seedRepository(root, { "file.txt": "original\n" });
       const indexPath = path.join(root, ".git", "index");
       const originalIndex = await fs.readFile(indexPath);
@@ -231,7 +231,7 @@ it.skipIf(process.platform === "win32").each(["all", "uncommitted"] as const)(
 );
 
 it("binds a clean inventory to its checkout, HEAD, and selected comparison", () =>
-  withCheckout("o-clean-diff-scope-", async ({ root, git, write }) => {
+  withCheckout("aurotrone-clean-diff-scope-", async ({ root, git, write }) => {
     await seedRepository(root, { "file.txt": "base\n" });
     const base = (await git("rev-parse", "HEAD")).trim();
     await git("checkout", "-b", "feature");
@@ -269,7 +269,7 @@ it("binds a clean inventory to its checkout, HEAD, and selected comparison", () 
 it.skipIf(process.platform === "win32")(
   "briefly reuses missing checkout results and observes a recreated checkout after expiry",
   () =>
-    withCheckout("o-missing-diff-", async ({ root, timing }) => {
+    withCheckout("aurotrone-missing-diff-", async ({ root, timing }) => {
       const cwd = path.join(root, "checkout");
       const read = () => {
         timing.durations = {};
@@ -295,7 +295,7 @@ it.skipIf(process.platform === "win32")(
 it.skipIf(process.platform === "win32")(
   "reuses managed diffs from nested and aliased linked worktrees while an index writer holds its lock",
   () =>
-    withCheckout("o-linked-diff-", async ({ root }) => {
+    withCheckout("aurotrone-linked-diff-", async ({ root }) => {
       const origin = path.join(root, "origin");
       const checkout = path.join(root, "checkout");
       const git = (...args: string[]) => gitIn(origin, ...args);
@@ -352,7 +352,7 @@ it.skipIf(process.platform === "win32")(
 it.skipIf(process.platform === "win32")(
   "caches opaque nested repositories and refreshes gitlink dirtiness",
   () =>
-    withCheckout("o-nested-repo-diff-", async ({ root }) => {
+    withCheckout("aurotrone-nested-repo-diff-", async ({ root }) => {
       const nested = path.join(root, "clone");
       const git = gitIn;
       await git(root, "init", "-b", "main");
@@ -420,7 +420,7 @@ it.skipIf(process.platform === "win32")(
 it.skipIf(process.platform === "win32")(
   "reuses committed diffs across ignored and index churn but refreshes patch eligibility and attributes",
   () =>
-    withCheckout("o-diff-cache-", async ({ root, git, write, timing, read }) => {
+    withCheckout("aurotrone-diff-cache-", async ({ root, git, write, timing, read }) => {
       await seedRepository(root, {
         "nested/tracked.txt": "before\n",
         ".gitignore": ".gitattributes\nignored.txt\n",
@@ -428,7 +428,7 @@ it.skipIf(process.platform === "win32")(
       await git("checkout", "-b", "feature");
       await write("nested/tracked.txt", "before\nafter\n");
       await git("commit", "-am", "feature change");
-      const linked = path.join(tempDirs.make("o-diff-hardlink-"), "linked.txt");
+      const linked = path.join(tempDirs.make("aurotrone-diff-hardlink-"), "linked.txt");
       await fs.link(path.join(root, "nested/tracked.txt"), linked);
       const withheld = await read();
       expect(withheld.files[0]?.truncated).toBe(true);
@@ -466,7 +466,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 it("overlaps base resolution with tracked and untracked collection for uncommitted summary diffs", () =>
-  withCheckout("o-uncommitted-summary-diff-", async ({ git, root, write }) => {
+  withCheckout("aurotrone-uncommitted-summary-diff-", async ({ git, root, write }) => {
     await seedRepository(root, { "tracked.txt": "line1\n" });
     await git("checkout", "-b", "feature");
     await write("tracked.txt", "line1\nline2\n");

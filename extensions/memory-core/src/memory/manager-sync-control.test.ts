@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { MemorySyncParams } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MemorySyncParams } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { MemoryTargetedSessionSyncQueue } from "./manager-sync-control.js";
 

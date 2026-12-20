@@ -1,10 +1,10 @@
-import type { ModelRegistry } from "o/plugin-sdk/agent-sessions";
+import type { ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
 import type {
   ProviderCatalogContext,
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 
 export function createProviderDynamicModelContext(params: {
   provider: string;

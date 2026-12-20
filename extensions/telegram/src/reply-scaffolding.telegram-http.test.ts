@@ -1,5 +1,5 @@
-import { buildHistoryContext } from "o/plugin-sdk/reply-history";
-import { createReplyDispatcher, dispatchInboundMessage } from "o/plugin-sdk/reply-runtime";
+import { buildHistoryContext } from "aurotrone/plugin-sdk/reply-history";
+import { createReplyDispatcher, dispatchInboundMessage } from "aurotrone/plugin-sdk/reply-runtime";
 import { describe, expect, it } from "vitest";
 import { createTelegramDraftStream } from "./draft-stream.js";
 import { splitTelegramReasoningText } from "./reasoning-lane-coordinator.js";

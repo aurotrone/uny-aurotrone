@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-registration";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
 import { resolveCodexAppServerLocalHomeDir } from "./auth-start-options.js";
 import { resolveCompleteComputerUseArtifactCandidate } from "./computer-use-artifact-candidate.js";
 import { ensureCodexManagedBundledMarketplace } from "./computer-use-marketplace.js";

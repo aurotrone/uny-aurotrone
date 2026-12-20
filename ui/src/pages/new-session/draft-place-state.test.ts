@@ -14,7 +14,7 @@ import { waitForModelControl } from "./model-control.test-support.ts";
 import type { NewSessionPreference } from "./preferences.ts";
 
 const REMOTE_PROJECT = {
-  identity: "o/o",
+  identity: "aurotrone/aurotrone",
   cloneUrl: "https://github.com/aurotrone/aurotrone.git",
   defaultBranch: "main",
 };

@@ -1,4 +1,4 @@
-import type { OutputRuntimeEnv } from "o/plugin-sdk/runtime";
+import type { OutputRuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import { vi } from "vitest";
 
 type RuntimeEnvOptions = {

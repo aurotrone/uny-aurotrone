@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import { createSearxngWebSearchProvider } from "./searxng-search-provider.js";
@@ -62,7 +62,7 @@ describe("searxng web search provider", () => {
 
   it("persists base URL to plugin config via setConfiguredCredentialValue", () => {
     const provider = createSearxngWebSearchProvider();
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     expectDefined(provider.setConfiguredCredentialValue, "credential setter")(
       config,
       "http://search.local:9000",

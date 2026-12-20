@@ -394,7 +394,7 @@ describe("Models provider login", () => {
           "https://provider.example/sign-in",
         );
         const buttons = [
-          ...page.querySelectorAll<HTMLButtonElement>("o-modal-dialog button"),
+          ...page.querySelectorAll<HTMLButtonElement>("aurotrone-modal-dialog button"),
         ];
         expect(
           buttons.find((button) => button.getAttribute("aria-label") === "Cancel sign-in")
@@ -544,7 +544,7 @@ describe("Models provider login", () => {
     try {
       await chooseLogin(page, "Example code sign-in");
       const startAgain = () =>
-        [...page.querySelectorAll<HTMLButtonElement>("o-modal-dialog button")].find(
+        [...page.querySelectorAll<HTMLButtonElement>("aurotrone-modal-dialog button")].find(
           (button) => button.textContent?.trim() === "Start sign-in again",
         );
       await waitForSolid(() => expect(startAgain()).toBeDefined());

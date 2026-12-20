@@ -20,13 +20,13 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import * as sessionEntryReads from "../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import {
@@ -206,7 +206,7 @@ describe("Goal child handoff retains scoped human authority at real effects", ()
   const providerErrors: unknown[] = [];
   const forbiddenRequests: string[] = [];
   const cleanups: Array<() => Promise<unknown>> = [];
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>>;
   const receive = (recipient: string) => (event: { event?: string; payload?: unknown }) => {
     const payload = asOptionalRecord(event.payload);
@@ -248,7 +248,7 @@ describe("Goal child handoff retains scoped human authority at real effects", ()
     for (const scenario of scenarios) {
       void scenario.failed.promise.catch(() => {});
     }
-    state = await createOTestState(
+    state = await createAurotroneTestState(
       kernelGatewayTestStateOptions("goal-child-authority-product"),
     );
     cleanups.push(() => state.cleanup());
@@ -360,7 +360,7 @@ describe("Goal child handoff retains scoped human authority at real effects", ()
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const connection = {
       clientName: GATEWAY_CLIENT_NAMES.CONTROL_UI,
       mode: GATEWAY_CLIENT_MODES.WEBCHAT,

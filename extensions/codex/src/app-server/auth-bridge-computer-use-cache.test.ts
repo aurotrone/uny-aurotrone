@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
 import { reconcileCodexComputerUseStartArtifacts } from "./computer-use-artifacts.js";
@@ -51,7 +51,7 @@ const startOptions: CodexAppServerStartOptions = {
 };
 
 it("review: keeps cache identity unchanged before effective native policy is available", async () => {
-  await withTempDir("o-codex-policy-cache-", async (agentDir) => {
+  await withTempDir("aurotrone-codex-policy-cache-", async (agentDir) => {
     const marketplace = path.join(agentDir, "prepared-marketplace");
     for (const name of ["computer-use", "unified-computer-use"]) {
       await fs.mkdir(path.join(marketplace, "plugins", name, ".codex-plugin"), {

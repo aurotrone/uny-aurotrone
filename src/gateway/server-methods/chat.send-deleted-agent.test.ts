@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { handleDirectExternalChatSend } from "./chat-send-external-entry.js";
 import {
   mockDeletedAgentSession,
@@ -15,7 +15,7 @@ describe("chat.send deleted-agent guard", () => {
   });
 
   it("rejects keys belonging to a deleted agent", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await loadOrCreateProcessDeviceIdentityAsync();
       const orphanKey = mockDeletedAgentSession();
 

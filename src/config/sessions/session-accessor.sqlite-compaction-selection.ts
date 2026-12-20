@@ -1,5 +1,5 @@
 import { iterateSqliteQuerySync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { scanSessionTranscriptNavigationTree } from "./session-accessor.sqlite-branch-summaries.js";
 import { selectActiveTranscriptEventRows } from "./session-accessor.sqlite-projection-read.js";
 import { summarizeSelectedCompactions } from "./session-message-cut-plan.js";
@@ -7,7 +7,7 @@ import { sessionTranscriptIndexNeedsReconcile } from "./session-transcript-index
 import { transcriptPredicateSql } from "./transcript-payload.js";
 import { selectSessionTranscriptTreePathNodes } from "./transcript-tree.js";
 
-type Database = Pick<OAgentDatabase, "db">;
+type Database = Pick<AurotroneAgentDatabase, "db">;
 
 export function selectActiveCompactionMarkers(database: Database, sessionId: string) {
   const type = transcriptPredicateSql(database.db, "navigation_last_type", "event");

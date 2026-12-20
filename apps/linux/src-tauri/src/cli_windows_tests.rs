@@ -1,4 +1,4 @@
-use super::{managed_launcher, OCli};
+use super::{managed_launcher, AurotroneCli};
 use crate::runtime_action::{
     bind_runtime, install_launcher, BundledRuntime, Purpose, RuntimeFlavor,
 };
@@ -52,7 +52,7 @@ fn windows_managed_launcher_invokes_bun_directly_with_literal_arguments() {
     )
     .unwrap();
     // Locate the same managed install without executing the synthetic runtime.
-    let cli = OCli::new(managed_launcher(&fixture.0), fixture.0.clone());
+    let cli = AurotroneCli::new(managed_launcher(&fixture.0), fixture.0.clone());
     let payload = "literal & echo unwanted | %PATH% !delayed! \"quoted\"";
     let command = cli.command(["gateway", "status", payload]).unwrap();
     assert_eq!(

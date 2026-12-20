@@ -89,7 +89,7 @@ export async function preflightConfiguredNpmPluginTargets(
                 : resolution.error;
           } else {
             const candidateRequirement = incompatibleRequirement(
-              resolution.metadata.packageO,
+              resolution.metadata.packageAurotrone,
               targetVersion,
             );
             if (!candidateRequirement) {

@@ -2,7 +2,7 @@ import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { TranscriptDisplayPosition } from "../chat/transcript-display-position.js";
 import type { PendingTurnBoundary } from "../config/sessions/session-history-types.js";
 import { readSessionTranscriptRunId } from "../sessions/transcript-events.js";
-import { isODeliveryMirrorAssistantMessage } from "../shared/transcript-only-o-assistant.js";
+import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
 import { isPendingAssistantError } from "./chat-display-projection.core.js";
 import {
   createCurrentUserProfileMessageProjector,
@@ -13,7 +13,7 @@ import { readChatHistoryReplyMessageId } from "./chat-history-reply-messages.js"
 import { isSilentChatTurnEnd } from "./chat-turn-visibility.js";
 import { resolveCurrentUserProfileDisplay } from "./current-user-profile-display.js";
 import {
-  attachOTranscriptMeta,
+  attachAurotroneTranscriptMeta,
   readTranscriptMessageIdempotencyKey,
 } from "./session-transcript-entry-message.js";
 import type { SubagentCoordinationDisplayResolver } from "./session-transcript-read.types.js";
@@ -24,7 +24,7 @@ export type SessionMessageProjectionState = {
 };
 
 function readTranscriptMessageSenderIsOwner(message: unknown): boolean | undefined {
-  const aurotrone = asOptionalRecord(asOptionalRecord(message)?.["__o"]);
+  const aurotrone = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
   const value = aurotrone?.senderIsOwner;
   return typeof value === "boolean" ? value : undefined;
 }
@@ -32,6 +32,7 @@ function readTranscriptMessageSenderIsOwner(message: unknown): boolean | undefin
 export function projectSessionMessagePayload(params: {
   agentId?: string;
   historyDelta?: boolean;
+  omitSessionSnapshot?: boolean;
   includePluginSteering?: boolean;
   maxChars?: number;
   toolResultMaxChars?: number;
@@ -55,7 +56,7 @@ export function projectSessionMessagePayload(params: {
   const idempotencyKey = readTranscriptMessageIdempotencyKey(params.message);
   const senderIsOwner = readTranscriptMessageSenderIsOwner(params.message);
   const messageRunId = readSessionTranscriptRunId(params.message) ?? params.runId;
-  const rawMessage = attachOTranscriptMeta(params.message, {
+  const rawMessage = attachAurotroneTranscriptMeta(params.message, {
     ...(messageRunId ? { runId: messageRunId } : {}),
     transcriptPosition: params.transcriptPosition,
     ...(params.messageId ? { id: params.messageId } : {}),
@@ -77,7 +78,7 @@ export function projectSessionMessagePayload(params: {
   if (
     (historyProjection && historyProjection.messages.length > 1) ||
     historyProjection?.messages.some(
-      (message) => asOptionalRecord(message.oStreamFallback)?.source === "segment",
+      (message) => asOptionalRecord(message.aurotroneStreamFallback)?.source === "segment",
     )
   ) {
     return {
@@ -130,9 +131,9 @@ export function projectSessionMessagePayload(params: {
   if (
     readChatHistoryReplyMessageId(message) ||
     (messageRunId &&
-      isODeliveryMirrorAssistantMessage(rawMessage) &&
+      isAurotroneDeliveryMirrorAssistantMessage(rawMessage) &&
       (params.sessionSnapshot?.hasActiveRun !== true ||
-        asOptionalRecord(message.oDeliveryMirror)?.final !== false))
+        asOptionalRecord(message.aurotroneDeliveryMirror)?.final !== false))
   ) {
     return { projectionState, requiresHistoryReset: true };
   }
@@ -149,7 +150,7 @@ export function projectSessionMessagePayload(params: {
       message: projectedMessage,
       ...(params.messageId ? { messageId: params.messageId } : {}),
       ...(params.messageSeq !== undefined ? { messageSeq: params.messageSeq } : {}),
-      ...params.sessionSnapshot,
+      ...(params.omitSessionSnapshot ? {} : params.sessionSnapshot),
       ...(params.runId ? { runId: params.runId } : {}),
     },
     projectionState,

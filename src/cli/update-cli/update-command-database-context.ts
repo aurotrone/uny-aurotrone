@@ -3,7 +3,7 @@ import { resolveConfigPath } from "../../config/paths.js";
 import { createUpdatePreflightFailure } from "../../infra/update-preflight-details.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import {
   captureTargetDatabaseSchemaContext,
   checkTargetDatabaseSchemasForContexts,
@@ -204,7 +204,7 @@ export async function inspectUpdateDatabaseContexts(
 export async function revalidateUpdateDatabaseContexts(
   params: Omit<Parameters<typeof inspectUpdateDatabaseContexts>[0], "roots" | "expectedServices">,
   admission: Awaited<ReturnType<typeof inspectUpdateDatabaseContexts>> | undefined,
-  versions: OSchemaVersions | undefined,
+  versions: AurotroneSchemaVersions | undefined,
 ) {
   if (!admission) {
     throw new UpdatePreMutationError(

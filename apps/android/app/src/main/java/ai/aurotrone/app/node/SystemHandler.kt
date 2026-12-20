@@ -1,8 +1,8 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.InvokeResult
-import ai.o.app.i18n.nativeString
-import ai.o.app.mainActivityPendingIntent
+import ai.aurotrone.app.gateway.InvokeResult
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.mainActivityPendingIntent
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
-private const val NOTIFICATION_CHANNEL_BASE_ID = "o.system.notify"
+private const val NOTIFICATION_CHANNEL_BASE_ID = "aurotrone.system.notify"
 private const val NOTIFICATION_CONTENT_REQUEST_CODE = 3
 
 internal data class SystemNotifyRequest(

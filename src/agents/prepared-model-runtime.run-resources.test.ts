@@ -5,7 +5,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { UnresolvedSecretInputError } from "../config/types.secrets.js";
 import type { PluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import {
@@ -30,10 +30,10 @@ import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-l
 import { quiescePluginRegistry } from "../plugins/registry-lifecycle.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
 import { getPreparedModelRuntimePolicyConfigReader } from "./prepared-model-runtime-auth.js";
 import {
@@ -80,7 +80,7 @@ function registration(records: Registration[], id = providerId, previous?: Regis
 
 async function withRunFixture(
   run: (fixture: {
-    config: OConfig;
+    config: AurotroneConfig;
     input: RunInput;
     registrations: Registration[];
     acquire: (
@@ -98,7 +98,7 @@ async function withRunFixture(
     pluginsDisabled?: boolean;
   } = {},
 ) {
-  await withOTestState({ label: "run-registry-ownership" }, async (state) => {
+  await withAurotroneTestState({ label: "run-registry-ownership" }, async (state) => {
     const bundled = state.path("bundled");
     fs.mkdirSync(bundled);
     const registrations: Registration[] = [];
@@ -185,7 +185,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
         );
       }
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         entries: { main: { workspace: state.workspaceDir } },
         defaults: { workspace: state.workspaceDir, model: `${providerId}/model` },
@@ -255,7 +255,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
           resetPluginLoaderTestStateForTest();
           cleanupPluginLoaderFixturesForTest();
           clearPluginMetadataLifecycleCaches();
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           cleanupNativeFixture(key, registrations);
         }
       },
@@ -319,7 +319,7 @@ it("keeps shared SDK KV namespaces available across RUN registration retirement"
     const sibling = registration(registrations, siblingId);
     await old.store.register("answer", { value: 42 });
     await sibling.store.register("answer", { value: 84 });
-    const shared = openOStateDatabase().db;
+    const shared = openAurotroneStateDatabase().db;
     await first[Symbol.asyncDispose]();
     await expect.poll(() => old.disposals).toBe(1);
     expect(shared.isOpen).toBe(true);
@@ -327,12 +327,12 @@ it("keeps shared SDK KV namespaces available across RUN registration retirement"
     const latest = registration(registrations, providerId, old);
     expect((await latest.store.lookup("answer"))?.value).toBe(42);
     expect((await sibling.store.lookup("answer"))?.value).toBe(84);
-    expect(openOStateDatabase().db === shared).toBe(true);
+    expect(openAurotroneStateDatabase().db === shared).toBe(true);
     await latest.store.register("next", { value: 43 });
     await next[Symbol.asyncDispose]();
     await closePreparedModelRuntimeSnapshots();
     expect(shared.isOpen).toBe(true);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(shared.isOpen).toBe(false);
     expect((await latest.store.lookup("next"))?.value).toBe(43);
   });
@@ -375,7 +375,7 @@ it("publishes a replacement while an idle RUN registration is still disposing", 
     holdDisposal();
     const built = createDeferredCore();
     let published = false;
-    let readConfig: OConfig | undefined;
+    let readConfig: AurotroneConfig | undefined;
     const publication = refreshPreparedModelRuntimeSnapshots(config, {
       gatewayLifecycle: true,
       catalogMode: "static",

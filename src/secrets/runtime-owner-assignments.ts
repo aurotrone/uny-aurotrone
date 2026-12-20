@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import { toErrorObject } from "../infra/errors.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
@@ -39,7 +39,7 @@ export function classifySecretOwnerDegradationState(params: {
   ownerKind: DegradedSecretOwner["ownerKind"];
   ownerId: string;
   refs: SecretRef[];
-  config: OConfig;
+  config: AurotroneConfig;
   contractDigest?: string;
   forceColdRefKeys?: ReadonlySet<string>;
 }): "cold" | "stale" {

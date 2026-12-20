@@ -1,6 +1,6 @@
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import { createProviderDynamicModelContext } from "../test-support/provider-model-test-helpers.js";
 import featherlessPlugin from "./index.js";

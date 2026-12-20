@@ -71,7 +71,7 @@ export function SecretsPage() {
   }
   const parsed = createMemo(() => state.read().bulkParsed);
   return (
-    <o-secrets-page>
+    <aurotrone-secrets-page>
       <SettingsPageHeader title={t("tabs.secrets")} subtitle={t("secretsStore.hint")} />
       <SettingsWorkspace>
         <SecretsStore
@@ -86,6 +86,6 @@ export function SecretsPage() {
           bulkInvalidNames={parsed().invalidNames}
         />
       </SettingsWorkspace>
-    </o-secrets-page>
+    </aurotrone-secrets-page>
   );
 }

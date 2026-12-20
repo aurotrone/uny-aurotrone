@@ -2,7 +2,7 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const custody = resolveGlobalSingleton<{ backups: number; unlink?: Promise<void> }>(
-  Symbol.for("o.sessionColdBackupCustody"),
+  Symbol.for("aurotrone.sessionColdBackupCustody"),
   () => ({ backups: 0 }),
 );
 

@@ -1,4 +1,4 @@
-import { toolPolicy } from "o/plugin-sdk/agent-harness-runtime";
+import { toolPolicy } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   codexDynamicToolExclusions,
   normalizeCodexDynamicToolName,

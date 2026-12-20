@@ -1,7 +1,7 @@
 import type {
   PluginStateEntry,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 
 export class MemoryKeyedStore<T> implements PluginStateKeyedStore<T> {
   private readonly values = new Map<string, PluginStateEntry<T>>();

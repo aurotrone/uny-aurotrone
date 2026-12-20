@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 
 @MainActor
@@ -76,7 +76,7 @@ final class ExecApprovalsGatewayPrompter {
         switch evt.event {
         case "exec.approval.requested", "exec.approval.resolved":
             kind = .exec
-        case "o.approval.requested", "o.approval.resolved":
+        case "aurotrone.approval.requested", "aurotrone.approval.resolved":
             kind = .systemAgent
         default:
             return

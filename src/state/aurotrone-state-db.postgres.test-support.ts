@@ -10,21 +10,21 @@ import {
   installSqliteDatabaseAdmissions,
   type SqliteDatabaseAdmissions,
 } from "../infra/sqlite-database-admission.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  openOStateReadConnection,
-  withOStateReadOnlyLocation,
+  openAurotroneStateReadConnection,
+  withAurotroneStateReadOnlyLocation,
   assertStateReadSchema,
-} from "./o-state-db-read-connection.js";
-import { ensureSecretStoreSchema } from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { withExistingOStateSchema } from "./o-state-db-schema-policy.js";
+} from "./aurotrone-state-db-read-connection.js";
+import { ensureSecretStoreSchema } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import { ensureUserBackgroundSchema } from "./user-background.store.js";
 
 const input: {
@@ -42,12 +42,12 @@ if (parentPort) {
       catalogReads++;
     },
   );
-  channel("o.database.statement").subscribe(observer);
+  channel("aurotrone.database.statement").subscribe(observer);
   try {
     installSqliteDatabaseAdmissions(input.admissions);
     const options = { path: input.path, env: input.env };
     const writeConformance = (value: string, insert = false) =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) =>
           db
             .prepare(
@@ -87,7 +87,7 @@ if (parentPort) {
         await lock.release();
       }
     }
-    let database = openOStateDatabase(options);
+    let database = openAurotroneStateDatabase(options);
     assert(isPostgresSqlConnection(database.db));
     const initial = getPostgresPhysicalFacts(database.db);
     assert(initial);
@@ -109,7 +109,7 @@ if (parentPort) {
       assert.equal(tableExists(database.db, "user_background_images"), false);
       assert.throws(
         () =>
-          runOStateWriteTransaction(() => {
+          runAurotroneStateWriteTransaction(() => {
             ensureUserBackgroundSchema(options);
             assert.equal(tableExists(database.db, "user_background_images"), true);
             throw new Error("rollback lazy schema");
@@ -121,7 +121,7 @@ if (parentPort) {
       assert.equal(tableExists(database.db, "user_background_images"), true);
       assert.equal(tableExists(database.db, "user_profiles"), true);
       writeConformance("before", true);
-      const snapshot = withOStateReadOnlyLocation(
+      const snapshot = withAurotroneStateReadOnlyLocation(
         ({ db }) => {
           assert.equal(db.prepare("SHOW transaction_read_only").get()?.transaction_read_only, "on");
           assert.equal(
@@ -131,7 +131,7 @@ if (parentPort) {
           const before = db
             .prepare("SELECT value_json FROM config_machine_state WHERE state_key = ?")
             .get("conformance")?.value_json;
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db: writer }) =>
               writer
                 .prepare("UPDATE config_machine_state SET value_json = ? WHERE state_key = ?")
@@ -149,7 +149,7 @@ if (parentPort) {
         input.path,
       );
       assert.deepEqual(snapshot, ["before", "before"]);
-      const reader = openOStateReadConnection(input.path, input.path);
+      const reader = openAurotroneStateReadConnection(input.path, input.path);
       assert(isPostgresSqlConnection(reader.database.db));
       assert.throws(
         () => assertStateReadSchema(reader.database.db, input.path, "verify"),
@@ -166,28 +166,28 @@ if (parentPort) {
       assert.equal(reader.close(), true);
       assert.equal(readerAnchor.isOpen, false);
       const retainedId = getPostgresPhysicalFacts(database.db)?.admissionId;
-      closeOStateDatabase();
+      closeAurotroneStateDatabase();
       assert.equal(database.db.isOpen, false);
       assert.equal(database.db.anchor.isOpen, false);
       const reads = catalogReads;
-      database = openOStateDatabase(options);
+      database = openAurotroneStateDatabase(options);
       assert.equal(getPostgresPhysicalFacts(database.db)?.admissionId, retainedId);
       assert.equal(catalogReads, reads);
-      closeOStateDatabase();
-      withExistingOStateSchema(options, () => {
-        const existing = openOStateDatabase(options);
+      closeAurotroneStateDatabase();
+      withExistingAurotroneStateSchema(options, () => {
+        const existing = openAurotroneStateDatabase(options);
         assert.equal(
           existing.db
             .prepare("SELECT value_json FROM config_machine_state WHERE state_key = ?")
             .get("conformance")?.value_json,
           "after",
         );
-        closeOStateDatabase();
+        closeAurotroneStateDatabase();
       });
     } else {
       assert.equal(tableExists(database.db, "user_background_images"), true);
       assert.equal(tableExists(database.db, "secret_store_entries"), true);
-      runOStateWriteTransaction(({ db }) => ensureSecretStoreSchema(db), options);
+      runAurotroneStateWriteTransaction(({ db }) => ensureSecretStoreSchema(db), options);
       assert.equal(tableExists(database.db, "secret_store_entries"), true);
       assert.equal(
         database.db
@@ -198,7 +198,7 @@ if (parentPort) {
       if (input.mode === "restart") {
         assert.equal(catalogReads, 1);
       }
-      closeOStateDatabase();
+      closeAurotroneStateDatabase();
     }
     port.postMessage({
       namespace: initial.namespace,
@@ -210,7 +210,7 @@ if (parentPort) {
     port.postMessage({ error: error instanceof Error ? error.stack : String(error) });
   } finally {
     try {
-      AurotroneStateDatabaseCache.closeOStateDatabaseForTest();
+      openAuroStateDatabaseCache.closeAurotroneStateDatabaseForTest();
     } finally {
       port.close();
     }

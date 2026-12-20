@@ -7,7 +7,7 @@ import {
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { getReplyFromConfig as getSdkReply } from "../../plugin-sdk/reply-runtime.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
 import { finalizeInboundContext } from "./inbound-context.js";
@@ -42,7 +42,7 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
 }));
 
 async function setupReply(mode: "interrupt" | "followup") {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "cancelled-interrupt",
     env: { AUROTRONE_TEST_FAST: "0" },
   });

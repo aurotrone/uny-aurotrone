@@ -1,10 +1,10 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatScrollCommandTests {
-    private let session = OChatSessionTarget(sessionKey: "main", agentID: "test")
+    private let session = AurotroneChatSessionTarget(sessionKey: "main", agentID: "test")
 
     @Test func `a command is consumed before scrolling and cannot replay`() throws {
         var command = ChatScrollCommand()
@@ -52,10 +52,10 @@ struct ChatScrollCommandTests {
     }
 
     @Test(arguments: [
-        OChatSessionTarget(sessionKey: "other", agentID: "test"),
-        OChatSessionTarget(sessionKey: "main", agentID: "other"),
+        AurotroneChatSessionTarget(sessionKey: "other", agentID: "test"),
+        AurotroneChatSessionTarget(sessionKey: "main", agentID: "other"),
     ])
-    func `a command cannot cross a session or agent change`(current: OChatSessionTarget) throws {
+    func `a command cannot cross a session or agent change`(current: AurotroneChatSessionTarget) throws {
         var command = ChatScrollCommand()
         command.enqueue(to: UUID(), anchor: .bottom, sessionTarget: self.session)
         let request = try #require(command.pending)

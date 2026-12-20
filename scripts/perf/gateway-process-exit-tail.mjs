@@ -88,7 +88,7 @@ for (let index = 0; index < count; index++) {
     }),
   );
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -164,7 +164,7 @@ for (let sample = 0; sample < Number(values.samples); sample++) {
   const started = performance.timeOrigin + performance.now();
   const child = spawn(
     process.execPath,
-    ["o.mjs", "gateway", "run", "--allow-unconfigured"],
+    ["aurotrone.mjs", "gateway", "run", "--allow-unconfigured"],
     {
       stdio: ["ignore", log.fd, log.fd],
       detached: process.platform !== "win32",

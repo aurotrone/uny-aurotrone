@@ -1,23 +1,23 @@
 import { randomUUID } from "node:crypto";
 import type { Context } from "grammy";
-import { resolveAgentDir, resolveDefaultModelForAgent } from "o/plugin-sdk/agent-runtime";
-import { parseExecApprovalCommandText } from "o/plugin-sdk/approval-reply-runtime";
-import { buildCommandsMessagePaginated } from "o/plugin-sdk/command-status";
-import { isUsageCostCommand } from "o/plugin-sdk/command-surface";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { agentControlText } from "o/plugin-sdk/interactive-runtime";
-import { applySessionModelSelection } from "o/plugin-sdk/model-session-runtime";
+import { resolveAgentDir, resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
+import { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { buildCommandsMessagePaginated } from "aurotrone/plugin-sdk/command-status";
+import { isUsageCostCommand } from "aurotrone/plugin-sdk/command-surface";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
+import { applySessionModelSelection } from "aurotrone/plugin-sdk/model-session-runtime";
 import {
   formatModelsAvailableHeaderAsync,
   buildPreparedModelsProviderData,
   MODEL_PICKER_CHANGED_MESSAGE,
-} from "o/plugin-sdk/models-provider-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { danger, logVerbose } from "o/plugin-sdk/runtime-env";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { recordDeliveredCommandExchange } from "o/plugin-sdk/session-transcript-runtime";
-import { prepareSkillCommandsForAgents } from "o/plugin-sdk/skill-commands-runtime";
+} from "aurotrone/plugin-sdk/models-provider-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { recordDeliveredCommandExchange } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { prepareSkillCommandsForAgents } from "aurotrone/plugin-sdk/skill-commands-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import {
   hasTelegramApprovalCallbackPrefix,

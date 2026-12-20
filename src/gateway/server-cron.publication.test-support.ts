@@ -2,11 +2,11 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createRequireRecord } from "../../test/helpers/record.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronServiceState } from "../cron/service/state.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayBroadcastFn } from "./server-broadcast-types.js";
 import { broadcastFor, createBroadcastPeer } from "./server-broadcast.test-support.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
@@ -18,9 +18,9 @@ import { createSessionRowProjection } from "./session-row-projection.js";
 import { roleClient, rolePolicyConfig } from "./session-sharing.test-utils.js";
 
 type CronPublicationHarness = {
-  createCronConfig: (name: string) => OConfig;
+  createCronConfig: (name: string) => AurotroneConfig;
   withCronService: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     run: (state: CronFixture) => void | Promise<void>,
     overrides?: {
       broadcast: GatewayBroadcastFn;
@@ -40,8 +40,8 @@ export function registerGatewayCronPublicationTests({
   const requireRecord = createRequireRecord("object", "expected-label");
 
   it("delivers global binding changes only to currently authorized physical-session viewers", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cfg: OConfig = {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cfg: AurotroneConfig = {
         ...rolePolicyConfig(),
         agents: {
           ownership: "explicit",

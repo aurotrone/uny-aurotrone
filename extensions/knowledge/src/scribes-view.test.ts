@@ -25,7 +25,7 @@ it.each(["same", "paged", "tagged"])("verifies saves for %s history", async (pag
   const runId = "knowledge:scribe:memory:s-mem:first";
   if (tagged) {
     Object.assign(prompt, { idempotencyKey: `${runId}:user` });
-    Object.assign(report, { __o: { runId } });
+    Object.assign(report, { __aurotrone: { runId } });
   }
   const { render, invoke, ui, calls } = fixture({
     sessions: { [name]: { key: "s-mem", sessionId: "memory-1", displayName: name } },
@@ -850,7 +850,7 @@ it.each(["daily-notes", "lancedb"] as const)(
             ...userText(
               setupPrompt(scribeSetup("memory", "once", { sources: ["memory-md"] }, "UTC")),
             ),
-            __o: { knowledgeMemorySources: [...sources, "dreams"] },
+            __aurotrone: { knowledgeMemorySources: [...sources, "dreams"] },
           },
           statusLine("failed", "Store was not writable"),
           userText("What went wrong?"),
@@ -1019,7 +1019,7 @@ it("stops only the waiting Memory import from its notice", async () => {
   messages.push(statusLine("done", "One file read."), question, timeout);
   expect((await render()).textContent).not.toContain("Waiting for a reply");
   Object.assign(session, { status: "done", activeRunIds: [], lastRunId: "question" });
-  const importTurn = { __o: { runId: inFlightRun.runId }, timestamp: 4000 };
+  const importTurn = { __aurotrone: { runId: inFlightRun.runId }, timestamp: 4000 };
   messages.push({ ...statusLine("failed", "Store was not writable."), ...importTurn });
   expect((await render()).querySelector(".scribe-status")?.textContent).toBe("Failing");
   invoke.mockResolvedValue({
@@ -1068,7 +1068,7 @@ it("keeps the latest import result through later questions until another import 
   const session = { key: "memory", displayName: label, status: "done", lastRunId: "question" };
   const start = (attempt: string) => ({
     ...userText("Read these files"),
-    __o: { idempotencyKey: `knowledge:scribe:memory:memory:${attempt}:user` },
+    __aurotrone: { idempotencyKey: `knowledge:scribe:memory:memory:${attempt}:user` },
   });
   const question = userText("What did you find?");
   const report = { ...statusLine("done", "One file read."), timestamp: 1000 };
@@ -1101,7 +1101,7 @@ it("keeps the latest import result through later questions until another import 
   expect(retry.textContent).toContain("One file read.");
   messages.pop();
   Object.assign(session, { status: "killed", activeRunIds: [] });
-  Object.assign(report, { __o: { runId: "knowledge:scribe:memory:memory:first" } });
+  Object.assign(report, { __aurotrone: { runId: "knowledge:scribe:memory:memory:first" } });
   calls.length = 0;
   expect((await render()).querySelector(".scribe-status")?.textContent).toBe("Done");
   const example = statusLine("failed", "Example only.");
@@ -1197,7 +1197,7 @@ it.each(["failed", "done", "tagged"])("keeps a paged Memory retry result (%s)", 
   const failed = kind === "failed";
   const report = { ...statusLine(failed ? "failed" : "done", "Retry result."), timestamp: 4000 };
   if (kind === "tagged") {
-    Object.assign(report, { __o: { runId: lastRunId } });
+    Object.assign(report, { __aurotrone: { runId: lastRunId } });
   }
   const { ui, render, invoke } = fixture({
     sessions: { [label]: session },
@@ -1301,7 +1301,7 @@ it("excludes a completed Memory import from the count when stopped after its rep
   Object.assign(session, { status: "killed", lastRunId: runId, startedAt: undefined });
   expect(await countScribesOn(ui.s.context.host, "main")).toBe(0);
   expect((await render()).querySelector(".scribe-status")?.textContent).toBe("Done");
-  Object.assign(report, { __o: { runId } });
+  Object.assign(report, { __aurotrone: { runId } });
   expect(await countScribesOn(ui.s.context.host, "main")).toBe(0);
 });
 
@@ -1434,7 +1434,7 @@ it("recovers a conversation whose start never arrived or whose once turn stopped
       "s-mem-stopped": [
         {
           ...userText(setupPrompt(setup)),
-          __o: { knowledgeMemorySources: setup.options.sources },
+          __aurotrone: { knowledgeMemorySources: setup.options.sources },
         },
       ],
     },
@@ -1519,12 +1519,12 @@ const turn = { startedAtMs: reviewAt + 10, endedAtMs: reviewAt + 50 };
 const scheduled = {
   ...statusLine("on", "Filed"),
   timestamp: reviewAt + 75,
-  oAutomation: { ...source, turn },
+  aurotroneAutomation: { ...source, turn },
 };
 const later = {
   ...statusLine("failed", "Later"),
   timestamp: nextReview,
-  oAutomation: source,
+  aurotroneAutomation: source,
 };
 const statusText = (view: HTMLElement) => view.querySelector(".scribe-status")?.textContent;
 
@@ -1604,7 +1604,7 @@ it("orders manual replies against the scheduled turn and counts only its writes"
   const warning = { ...statusLine("needs attention", "Check settings"), timestamp: reviewAt + 90 };
   messages.push(scheduled, { ...userText("Check again"), timestamp: reviewAt }, warning);
   expect(statusText(await render())).toContain("Needs attention");
-  messages.splice(0, 2, { ...scheduled, oAutomation: source });
+  messages.splice(0, 2, { ...scheduled, aurotroneAutomation: source });
   messages.push({ ...userText("Any news?"), timestamp: nextReview });
   expect(statusText(await render())).toContain("Needs attention · Couldn’t check what was saved");
   expect(invoke).toHaveBeenCalledTimes(2);
@@ -1615,7 +1615,7 @@ it("matches retained replies by job and time after retargeting", async () => {
   const messages: unknown[] = [
     { ...scheduled, content: "Checked" },
     { ...statusLine("failed", "Manual check"), timestamp: reviewAt + 80 },
-    { ...later, timestamp: reviewAt + 90, oAutomation: { ...source, jobId: "other" } },
+    { ...later, timestamp: reviewAt + 90, aurotroneAutomation: { ...source, jobId: "other" } },
     later,
   ];
   const { render, invoke } = reviewHistory([run], { [run.runId]: messages });

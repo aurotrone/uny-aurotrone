@@ -473,7 +473,7 @@ it.each(["delete", "deleteMany"] as const)(
     reconnectSameClient(publish);
     const worktreePreserved = {
       id: "wt-busy",
-      branch: "o/busy",
+      branch: "aurotrone/busy",
       path: "/worktrees/busy",
       reason: "busy" as const,
     };

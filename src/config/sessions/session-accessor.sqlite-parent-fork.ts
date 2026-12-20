@@ -12,7 +12,7 @@ import {
 } from "../../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import { derivePromptTokens, normalizeUsage } from "../../agents/usage.js";
 import { projectModelContextMessages } from "../../shared/model-context-message.js";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../shared/transcript-only-o-assistant.js";
+import { AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../shared/transcript-only-aurotrone-assistant.js";
 import type {
   SessionParentForkDecision,
   ForkSessionFromParentTranscriptParams,

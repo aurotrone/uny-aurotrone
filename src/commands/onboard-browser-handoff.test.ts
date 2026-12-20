@@ -100,7 +100,7 @@ it("opens the returned chat key under the dashboard base path with its pairing f
   ).toBe(true);
   const url = new URL(sharedMocks.openUrlPrivately.mock.calls[0]![0]);
   expect(url.pathname).toBe("/control/chat/ada/dashboard/saved-welcome");
-  expect(url.searchParams.get("__oComposerFocus")).toBe("1");
+  expect(url.searchParams.get("__aurotroneComposerFocus")).toBe("1");
   expect(url.hash).toContain("bootstrapToken=one-time-bootstrap");
 });
 

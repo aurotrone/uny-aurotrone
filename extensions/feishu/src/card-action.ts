@@ -1,15 +1,15 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 import {
   buildPluginBindingResolvedText,
   parsePluginBindingApprovalCustomId,
   resolvePluginConversationBindingApproval,
-} from "o/plugin-sdk/conversation-runtime";
-import { agentControlText } from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
 import {
   asDateTimestampMs,
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import type { AurotroneConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { handleFeishuMessage, type FeishuMessageEvent } from "./bot.js";

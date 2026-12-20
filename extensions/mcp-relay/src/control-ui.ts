@@ -3,7 +3,7 @@ import {
   type ControlUiComponentHandle,
   type ControlUiDialogProps,
   type ControlUiView,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import type { RelayCaller } from "./caller.js";
 import { createTranslator } from "./i18n/index.ts";
 import { loadMessages } from "./i18n/locales.ts";
@@ -272,7 +272,7 @@ const mountConnectedApps: ControlUiView = (container, initialContext) => {
         element("h2", t("mcpRelay.pairing.title")),
         element("p", pairingDescription()),
       );
-      const actions = document.createElement("o-modal-actions");
+      const actions = document.createElement("aurotrone-modal-actions");
       const dismiss = button(
         t(pairing ? "mcpRelay.pairing.done" : "mcpRelay.pairing.cancel"),
         closeDialog,

@@ -3,7 +3,7 @@ import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { disposeMcpClient } from "./mcp-client-lifecycle.js";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 import { resolveMcpTransport } from "./mcp-transport.js";
 
 const { logDebug } = vi.hoisted(() => ({ logDebug: vi.fn() }));
@@ -11,7 +11,7 @@ vi.mock("../logger.js", () => ({ logDebug }));
 
 function createStderrProbe(args?: string[]) {
   const resolved = resolveMcpTransport("probe", { command: process.execPath, args });
-  if (!resolved || !(resolved.transport instanceof OStdioClientTransport)) {
+  if (!resolved || !(resolved.transport instanceof AurotroneStdioClientTransport)) {
     throw new Error("Expected a stdio transport");
   }
   const stderr = resolved.transport.stderr;

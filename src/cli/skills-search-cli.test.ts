@@ -45,7 +45,7 @@ it.each([false, true])("preserves search output until cancellation (%s)", async 
       skill({ slug: "legacy-calendar", version: "V1.2.3" }),
       skill({
         slug: "weather",
-        installRef: "skills-sh:o/skills/weather",
+        installRef: "skills-sh:aurotrone/skills/weather",
         trustState: "not-scanned-by-aurohub",
         displayName: "Weather",
         version: "canary",
@@ -70,7 +70,7 @@ it.each([false, true])("preserves search output until cancellation (%s)", async 
           "@demo-owner/calendar v1.2.3  Calendar",
           "@work-owner/calendar v1.2.3  Calendar",
           "legacy-calendar V1.2.3  Calendar",
-          "skills-sh:o/skills/weather canary  Weather  Not scanned by AuroHub",
+          "skills-sh:aurotrone/skills/weather canary  Weather  Not scanned by AuroHub",
           "@demo-owner/oauth-helper v1.2.3  Oauth Helper  Login. Providers. Features: - Confirm first",
           "calendar  Calendar",
         ],

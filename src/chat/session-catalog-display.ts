@@ -115,7 +115,7 @@ export function projectCatalogItemForDisplay(
         ...(typeof item.isError === "boolean"
           ? { isError: item.isError }
           : {
-              __o: {
+              __aurotrone: {
                 toolOutput: { source: "execution", modelInput: "unverified", outcome: "unknown" },
               },
             }),
@@ -142,7 +142,7 @@ export function projectCatalogItemForDisplay(
     role: item.type === "userMessage" ? "user" : "assistant",
     ...(typeof item.phase === "string" ? { phase: item.phase } : {}),
     ...(item.activity !== undefined ? { activity: [item.activity] } : {}),
-    __o: { catalogSource: true, ...(catalogTruncated ? { catalogTruncated: true } : {}) },
+    __aurotrone: { catalogSource: true, ...(catalogTruncated ? { catalogTruncated: true } : {}) },
     content,
   };
 }
@@ -157,7 +157,7 @@ function unwrapImportFrame(text: string): string {
 
 export function projectPreservedCatalogMessageForDisplay(message: unknown): unknown[] {
   const record = asOptionalRecord(message);
-  const metadata = asOptionalRecord(record?.["__o"]);
+  const metadata = asOptionalRecord(record?.["__aurotrone"]);
   const facts = asOptionalRecord(metadata?.catalogDisplay);
   if (!record || !metadata || !facts || typeof facts.type !== "string") {
     return [message];
@@ -187,7 +187,7 @@ export function projectPreservedCatalogMessageForDisplay(message: unknown): unkn
         {
           ...envelope,
           ...projected,
-          __o: { ...retainedMetadata, ...asOptionalRecord(projected["__o"]) },
+          __aurotrone: { ...retainedMetadata, ...asOptionalRecord(projected["__aurotrone"]) },
         },
       ]
     : [];
@@ -198,7 +198,7 @@ export function projectImportedMessageForDisplay(message: unknown): unknown {
   if (!record || (record.role !== "user" && record.role !== "assistant")) {
     return message;
   }
-  const metadata = asOptionalRecord(record["__o"]);
+  const metadata = asOptionalRecord(record["__aurotrone"]);
   const importKey = metadata?.idempotencyKey ?? record.idempotencyKey;
   if (typeof importKey !== "string" || !/^[^:\s]+-catalog:/u.test(importKey)) {
     return message;

@@ -1,5 +1,5 @@
-import { sanitizeInlineImageDataUrl } from "o/plugin-sdk/inline-image-data-url-runtime";
-import { readStringValue } from "o/plugin-sdk/string-coerce-runtime";
+import { sanitizeInlineImageDataUrl } from "aurotrone/plugin-sdk/inline-image-data-url-runtime";
+import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   SageBatchRequest,
   SageBatchResponse,

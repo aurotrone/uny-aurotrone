@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { maybeRepairGroupAllowFromFallback } from "./allowfrom-fallback-migration.js";
 
 vi.mock("../channel-capabilities.js", () => ({
@@ -10,9 +10,9 @@ vi.mock("../channel-capabilities.js", () => ({
     warnOnEmptyGroupSenderAllowlist: true,
   }),
 }));
-const migrate = (channels: OConfig["channels"]) =>
+const migrate = (channels: AurotroneConfig["channels"]) =>
   maybeRepairGroupAllowFromFallback({ channels });
-function expectUnchanged(channels: OConfig["channels"]) {
+function expectUnchanged(channels: AurotroneConfig["channels"]) {
   expect(migrate(channels)).toEqual({ config: { channels }, changes: [] });
 }
 
@@ -36,7 +36,7 @@ function presenceConfig(
   channel: "telegram" | "signal",
   channelList: readonly string[] | undefined,
   accountList: readonly string[] | undefined,
-): OConfig["channels"] {
+): AurotroneConfig["channels"] {
   return {
     [channel]: {
       groupPolicy: "allowlist",
@@ -88,7 +88,7 @@ it.each([
     { slack: { allowFrom: ["U123"], accounts: { workspace: { allowFrom: ["U456"] } } } },
   ],
   ["missing generated schema", { agentmail: { allowFrom: ["someone@example.com"] } }],
-] satisfies Array<[string, OConfig["channels"]]>)("preserves %s", (_name, channels) =>
+] satisfies Array<[string, AurotroneConfig["channels"]]>)("preserves %s", (_name, channels) =>
   expectUnchanged(channels),
 );
 
@@ -108,7 +108,7 @@ it.each(["account", "channel", "defaults"] as const)("preserves disabled %s poli
 });
 
 it("applies policy overrides and normalizes fallback senders without mutating input", () => {
-  const channels: OConfig["channels"] = {
+  const channels: AurotroneConfig["channels"] = {
     defaults: { groupPolicy: "disabled" },
     telegram: { groupPolicy: "allowlist", allowFrom: [123, "accessGroup:ops", "123"] },
     signal: {

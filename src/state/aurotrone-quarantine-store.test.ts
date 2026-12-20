@@ -13,18 +13,18 @@ import {
   withSqliteReaderOwner,
 } from "../infra/sqlite-reader-lifecycle.js";
 import {
-  clearODatabaseQuarantine,
-  readODatabaseQuarantineFailure,
-} from "./o-quarantine-store.js";
+  clearAurotroneDatabaseQuarantine,
+  readAurotroneDatabaseQuarantineFailure,
+} from "./aurotrone-quarantine-store.js";
 import {
   readPersistedQuarantineRow,
-  seedODatabaseQuarantine,
-} from "./o-quarantine-store.test-support.js";
+  seedAurotroneDatabaseQuarantine,
+} from "./aurotrone-quarantine-store.test-support.js";
 import {
-  closeRetainedOStateReadConnections,
-  withOStateReadOnlyLocation,
-} from "./o-state-db-read-connection.js";
-import { resolveQuarantineStorePath } from "./o-state-db.paths.js";
+  closeRetainedAurotroneStateReadConnections,
+  withAurotroneStateReadOnlyLocation,
+} from "./aurotrone-state-db-read-connection.js";
+import { resolveQuarantineStorePath } from "./aurotrone-state-db.paths.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
@@ -37,13 +37,13 @@ const integrityFailure = (reason: string) =>
   });
 
 function createFixture(initialize = true) {
-  const root = tempDirs.make("o-quarantine-transaction-");
+  const root = tempDirs.make("aurotrone-quarantine-transaction-");
   const env = { AUROTRONE_STATE_DIR: root };
   const pathname = path.join(root, "agent.sqlite");
-  const clear = () => expect(clearODatabaseQuarantine(pathname, { env })).toBe(true);
+  const clear = () => expect(clearAurotroneDatabaseQuarantine(pathname, { env })).toBe(true);
   if (initialize) {
     fs.writeFileSync(pathname, "");
-    seedODatabaseQuarantine({ env, path: pathname, kind: "agent", reason: "fixture setup" });
+    seedAurotroneDatabaseQuarantine({ env, path: pathname, kind: "agent", reason: "fixture setup" });
     clear();
   }
   return {
@@ -52,9 +52,9 @@ function createFixture(initialize = true) {
     clear,
     storePath: resolveQuarantineStorePath(env),
     seed: (reason: string) =>
-      seedODatabaseQuarantine({ env, path: pathname, kind: "agent", reason }),
+      seedAurotroneDatabaseQuarantine({ env, path: pathname, kind: "agent", reason }),
     read: (target = pathname, fresh?: true) =>
-      readODatabaseQuarantineFailure("agent", target, { env, fresh }),
+      readAurotroneDatabaseQuarantineFailure("agent", target, { env, fresh }),
     persisted: () => readPersistedQuarantineRow(pathname, { env }),
     exec: (sql: string) => {
       fs.mkdirSync(path.dirname(resolveQuarantineStorePath(env)), { recursive: true });
@@ -149,7 +149,7 @@ it("keeps quarantine decisions scoped to their recorded pathname", () => {
   const failure = integrityFailure("canonical path is quarantined");
   expect(fixture.read(alias)).toBeUndefined();
   expect(fixture.read()).toEqual(failure);
-  expect(clearODatabaseQuarantine(alias, { env: fixture.env })).toBe(true);
+  expect(clearAurotroneDatabaseQuarantine(alias, { env: fixture.env })).toBe(true);
   expect(fixture.read()).toEqual(failure);
 });
 
@@ -160,7 +160,7 @@ it("retains quarantine admission with its reader while observing changes and fin
   seed.exec("CREATE TABLE sample (value INTEGER); INSERT INTO sample VALUES (1)");
   seed.close();
   const read = () =>
-    withOStateReadOnlyLocation(
+    withAurotroneStateReadOnlyLocation(
       ({ db }) => ({ db, value: db.prepare("SELECT value FROM sample").get()?.value }),
       pathname,
       pathname,
@@ -173,7 +173,7 @@ it("retains quarantine admission with its reader while observing changes and fin
     );
   const identity = () => getSqliteDatabaseAdmissionIdentityForPath(storePath);
   const decision = () =>
-    readODatabaseQuarantineFailure("state", pathname, { env, refreshIdentity: true });
+    readAurotroneDatabaseQuarantineFailure("state", pathname, { env, refreshIdentity: true });
   try {
     read();
     const original = identity();
@@ -207,14 +207,14 @@ it("retains quarantine admission with its reader while observing changes and fin
       using close = vi.spyOn(database, "close").mockImplementationOnce(() => {
         throw new Error("native close failed");
       });
-      expect(() => closeRetainedOStateReadConnections()).toThrow("native close failed");
+      expect(() => closeRetainedAurotroneStateReadConnections()).toThrow("native close failed");
       expect(close).toHaveBeenCalledOnce();
       expect(identity()).toBeDefined();
     }
-    closeRetainedOStateReadConnections();
+    closeRetainedAurotroneStateReadConnections();
     expect(identity()).toBeUndefined();
   } finally {
-    closeRetainedOStateReadConnections();
+    closeRetainedAurotroneStateReadConnections();
   }
 });
 
@@ -259,7 +259,7 @@ it.each([
   try {
     expect(() => fixture.read(fixture.pathname, true)).toThrow(
       expect.objectContaining({
-        name: "OQuarantineReadCleanupError",
+        name: "AurotroneQuarantineReadCleanupError",
         errors: [
           ...(error ? [expect.objectContaining({ message: expect.stringContaining(error) })] : []),
           closeFailure,
@@ -292,7 +292,7 @@ it.each(["ABORT", "ROLLBACK"] as const)(
     const before = fixture.persisted();
     fixture.exec(`CREATE TRIGGER fail_quarantine BEFORE DELETE
         ON quarantined_databases BEGIN SELECT RAISE(${failure}, 'quarantine write failed'); END`);
-    expect(clearODatabaseQuarantine(fixture.pathname, { env: fixture.env })).toBe(false);
+    expect(clearAurotroneDatabaseQuarantine(fixture.pathname, { env: fixture.env })).toBe(false);
     expect(fixture.persisted()).toEqual(before);
     expect(fixture.read()).toMatchObject({ message: expect.stringContaining("original") });
   },

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import * as modelAuth from "../agents/model-auth.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { verifySystemAgentInferenceWithFallback } from "./inference-fallback.js";
 import * as inferenceRoute from "./inference-route.js";
@@ -11,11 +11,11 @@ import type { VerifySetupInferenceResult } from "./setup-inference.js";
 afterEach(() => vi.restoreAllMocks());
 const runtime = {} as RuntimeEnv;
 const unavailable = { ok: false, status: "unavailable", error: "down" } as const;
-const roster = (ids: string[]): OConfig => ({
+const roster = (ids: string[]): AurotroneConfig => ({
   agents: { entries: Object.fromEntries(ids.map((id) => [id, {}])) },
 });
 type Options = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider?: (agentId: string) => string;
   hasAuth?: typeof modelAuth.hasAvailableAuthForProvider;
   winner?: string;

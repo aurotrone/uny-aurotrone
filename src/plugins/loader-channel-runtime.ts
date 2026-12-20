@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { mergeChannelPlugins } from "../channels/plugins/merge-plugin-section.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { describeRootFileOpenFailure } from "../infra/boundary-file-read.js";
 import type { NormalizedPluginsConfig } from "./config-state.js";
 import {
@@ -19,12 +19,12 @@ import { getPluginInstance } from "./plugin-instance-scope.js";
 import { withProfile } from "./plugin-load-profile.js";
 import { resolvePluginRuntimeExecutionArtifact } from "./plugin-runtime-artifact-selection.js";
 import type { createPluginRegistry, PluginRecord } from "./registry.js";
-import type { OPluginModule, PluginLogger } from "./types.js";
+import type { AurotronePluginModule, PluginLogger } from "./types.js";
 
 type PluginRegistryBuilder = ReturnType<typeof createPluginRegistry>;
 
 export function loadSetupRuntimeChannelCandidate(params: {
-  mod: OPluginModule | null;
+  mod: AurotronePluginModule | null;
   manifestRecord: PluginManifestRecord;
   record: PluginRecord;
   registrationPlan: PluginRegistrationPlan;
@@ -33,7 +33,7 @@ export function loadSetupRuntimeChannelCandidate(params: {
   rejectHardlinks: boolean;
   loadPluginModule: (...args: Parameters<PluginModuleLoader>) => ReturnType<PluginModuleLoader>;
   registryBuilder: PluginRegistryBuilder;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: NormalizedPluginsConfig["entries"][string] | undefined;
   seenIds: Map<string, PluginRecord["origin"]>;
   logger: PluginLogger;
@@ -129,12 +129,12 @@ export function loadSetupRuntimeChannelCandidate(params: {
     }
     const safeRuntimeSource = runtimeOpened.path;
     fs.closeSync(runtimeOpened.fd);
-    let runtimeMod: OPluginModule | null;
+    let runtimeMod: AurotronePluginModule | null;
     try {
       runtimeMod = withProfile(
         { pluginId: record.id, source: safeRuntimeSource },
         "load-setup-runtime-entry",
-        () => params.loadPluginModule(safeRuntimeSource) as OPluginModule,
+        () => params.loadPluginModule(safeRuntimeSource) as AurotronePluginModule,
       );
     } catch (error) {
       return recordSetupFailure(error, "load", "failed to load setup-runtime entry");

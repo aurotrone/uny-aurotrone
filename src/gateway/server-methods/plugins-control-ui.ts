@@ -19,7 +19,7 @@ import type { GatewayClient, GatewayRequestHandlers } from "./types.js";
 import { defineValidatedGatewayHandler } from "./validation.js";
 
 function pluginAssetBasePath(client: GatewayClient | null) {
-  const authority = client?.internal?.oIdPrincipal?.authority;
+  const authority = client?.internal?.aurotroneIdPrincipal?.authority;
   return authority && "v" in authority ? "" : undefined;
 }
 

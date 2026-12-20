@@ -10,7 +10,7 @@ function isPendingSteerFor(
   if (!entry.pending || entry.identity?.role !== "user" || entry.identity.isImported) {
     return false;
   }
-  const metadata = readRecord(readRecord(entry.message)?.["__o"]);
+  const metadata = readRecord(readRecord(entry.message)?.["__aurotrone"]);
   return (
     metadata?.steerTargetRunId === runId ||
     (metadata?.steerTargetRunId === undefined &&
@@ -54,7 +54,7 @@ export function insertSessionProjectionEntry(
     const run = runs?.[runId];
     const target =
       !incoming.pending && !incoming.identity.isImported
-        ? readRecord(readRecord(incoming.message)?.["__o"])?.steerTargetRunId
+        ? readRecord(readRecord(incoming.message)?.["__aurotrone"])?.steerTargetRunId
         : undefined;
     const belongsToRun = (entry: SessionProjectionEntry) =>
       (entry.identity?.role === "assistant" &&

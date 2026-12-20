@@ -12,6 +12,6 @@ export {
   DEFAULT_ACCOUNT_ID,
 } from "./account-core.js";
 
-export type { OConfig } from "../config/types.o.js";
+export type { AurotroneConfig } from "../config/types.aurotrone.js";
 export { resolveAccountEntry, resolveAccountKey } from "../routing/account-lookup.js";
 export type { ChannelAccountKeyPolicy } from "../routing/account-lookup.js";

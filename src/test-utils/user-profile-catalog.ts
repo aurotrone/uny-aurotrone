@@ -1,9 +1,9 @@
 import { afterEach } from "vitest";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureUserProfilesSchema } from "../state/user-profiles-schema.js";
 
-export async function prepareUserProfileCatalogForTest(options: OStateDatabaseOptions = {}) {
+export async function prepareUserProfileCatalogForTest(options: AurotroneStateDatabaseOptions = {}) {
   ensureUserProfilesSchema(options);
   return await prepareUserProfileCatalog(options);
 }
@@ -15,7 +15,7 @@ export function useUserProfileCatalogForTest() {
     }
     releases.clear();
   });
-  return async (options?: OStateDatabaseOptions) => {
+  return async (options?: AurotroneStateDatabaseOptions) => {
     const catalog = await prepareUserProfileCatalogForTest(options);
     releases.add(catalog.release);
     return catalog;

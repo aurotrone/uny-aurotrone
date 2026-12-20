@@ -14,10 +14,10 @@ import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { sqlitePrimaryResultCode } from "../../infra/sqlite-error-diagnostics.js";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
 import { assertSqliteJsonlReadBudget } from "../../infra/sqlite-jsonl-budget.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { assertOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { classifyOAgentDatabaseReadError } from "../../state/o-agent-db-read-error.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { assertAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { classifyAurotroneAgentDatabaseReadError } from "../../state/aurotrone-agent-db-read-error.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import { selectConversationRowsFromDatabase } from "./session-accessor.sqlite-conversation-read.js";
 import {
   readSessionEntryRow,
@@ -51,7 +51,7 @@ import {
 export type { SessionTranscriptHydrationConsumer } from "./session-transcript-hydration-stream.js";
 
 export function readSessionCompactionPreparation(
-  database: Pick<OAgentDatabase, "agentId" | "db">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
   request: Pick<
     Extract<SessionHistoryWorkerInput, { kind: "transcript-hydration" }>,
     "database" | "resolvedScope" | "target"
@@ -80,7 +80,7 @@ export async function streamSessionTranscriptHydration(
   consume: SessionTranscriptHydrationConsumer,
   control: WorkerTaskControl,
   select?: (
-    database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+    database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   ) =>
     | Omit<SessionTranscriptStreamedBoundedResult, "kind" | "eventCount">
     | { sequences: number[] },
@@ -93,7 +93,7 @@ export async function streamSessionTranscriptHydration(
   },
 ): Promise<Exclude<SessionTranscriptHydrationWorkerResult, { kind: "bounded" }>> {
   return await control.runNativeSection(async () => {
-    const opened = openOAgentDatabaseReadOnly(toDatabaseOptions(request.resolvedScope));
+    const opened = openAurotroneAgentDatabaseReadOnly(toDatabaseOptions(request.resolvedScope));
     if (!opened.found) {
       throw new SessionTranscriptStorageUnavailableError(opened.reason);
     }
@@ -104,7 +104,7 @@ export async function streamSessionTranscriptHydration(
       | { error: unknown };
     try {
       if (request.expectedIdentity) {
-        assertOAgentDatabaseIdentity(database, request.expectedIdentity);
+        assertAurotroneAgentDatabaseIdentity(database, request.expectedIdentity);
       }
       snapshot = beginEngineStoreReadSnapshot(database.db);
       const fence = resolveSqliteSessionTranscriptReadFence({ database, ...request.resolvedScope });
@@ -405,7 +405,7 @@ export async function streamSessionTranscriptHydration(
       outcome = {
         error:
           sqlitePrimaryResultCode(error) === 1
-            ? classifyOAgentDatabaseReadError(database.db, error)
+            ? classifyAurotroneAgentDatabaseReadError(database.db, error)
             : error,
       };
     }

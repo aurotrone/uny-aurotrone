@@ -1,9 +1,9 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { buffer } from "node:stream/consumers";
-import type { EmbeddingProviderCreateOptions } from "o/plugin-sdk/embedding-providers";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { acquireTestPortBlock, useIsolatedStateGuard } from "o/plugin-sdk/test-env";
+import type { EmbeddingProviderCreateOptions } from "aurotrone/plugin-sdk/embedding-providers";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { acquireTestPortBlock, useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { createRepositoryMatrixFixture } from "../../../scripts/lib/code-mode-matrix-repository-tasks.ts";
 
@@ -23,7 +23,7 @@ it("grades real CLI repairs, rejects partial fixes and copied artifacts, and pre
     fixture.workspaceFiles,
   );
   const files = fixture.workspaceFiles!;
-  const workspace = tempDirs.make("o-repository-matrix-");
+  const workspace = tempDirs.make("aurotrone-repository-matrix-");
   async function write(name: string, content: string) {
     const destination = path.join(workspace, name);
     await fs.mkdir(path.dirname(destination), { recursive: true });

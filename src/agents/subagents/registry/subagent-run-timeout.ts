@@ -1,5 +1,5 @@
 import { asDateTimestampMs, asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveAgentTimeoutMs } from "../../timeout.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 
@@ -67,7 +67,7 @@ export function resolveSubagentRunEffectiveEndedAt(
   return deadlineMs !== undefined && endedAt > deadlineMs ? deadlineMs : endedAt;
 }
 
-export function resolveSubagentWaitTimeoutMs(cfg: OConfig, runTimeoutSeconds?: number) {
+export function resolveSubagentWaitTimeoutMs(cfg: AurotroneConfig, runTimeoutSeconds?: number) {
   return resolveAgentTimeoutMs({
     cfg,
     overrideSeconds: runTimeoutSeconds ?? 0,

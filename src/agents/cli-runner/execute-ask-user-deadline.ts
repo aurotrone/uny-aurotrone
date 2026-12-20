@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { ObservedToolResultContentSource } from "../../../packages/agent-core/src/internal-hooks.js";
 import type * as Loopback from "../../gateway/mcp-http.loopback-runtime.js";
 import { readMcpConnectAction, type McpConnectAction } from "../mcp-connect-action.js";
-import { stripOMcpToolPrefix } from "../tool-display-call.js";
+import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
 import { readToolResultDetails } from "../tool-result-error.js";
 import { resolveQuestionTimeoutMs } from "../tools/ask-user-tool-normalization.js";
 
@@ -33,7 +33,7 @@ export function matchesCliLoopbackCall(
   call: Loopback.McpLoopbackToolCallStart,
 ): boolean {
   return (
-    stripOMcpToolPrefix(toolName) === call.toolName && isDeepStrictEqual(toolArgs, call.args)
+    stripAurotroneMcpToolPrefix(toolName) === call.toolName && isDeepStrictEqual(toolArgs, call.args)
   );
 }
 

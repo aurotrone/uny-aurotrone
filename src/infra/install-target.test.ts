@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 
 const withInstallDir = (run: (baseDir: string) => Promise<void>) =>
-  withTestDir({ prefix: "o-install-target-" }, run);
+  withTestDir({ prefix: "aurotrone-install-target-" }, run);
 const resolveTarget = (baseDir: string, id = "demo") =>
   resolveCanonicalInstallTarget({
     baseDir,

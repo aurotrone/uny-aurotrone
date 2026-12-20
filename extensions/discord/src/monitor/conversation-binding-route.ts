@@ -1,18 +1,18 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ConversationBindingInspection } from "o/plugin-sdk/conversation-binding-inspection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ConversationBindingInspection } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
 import {
   inspectRuntimeConversationBindingRoute,
   resolveConfiguredBindingRoute,
   type resolveRuntimeConversationBindingRoute,
   type RuntimeConversationBindingRouteResult,
   resolveRuntimeConversationBindingRouteAsync,
-} from "o/plugin-sdk/conversation-binding-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { shouldIgnoreStaleDiscordRouteBinding } from "./route-resolution.js";
 
 type DiscordConversationBindingRouteParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   resolveRoute: NonNullable<
     Parameters<typeof resolveRuntimeConversationBindingRoute>[0]["resolveRoute"]
   >;

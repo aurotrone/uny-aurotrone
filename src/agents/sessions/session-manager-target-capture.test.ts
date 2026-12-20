@@ -12,8 +12,8 @@ import {
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import { withSessionTranscriptWriteAssertion as withAuthority } from "../../config/sessions/transcript-write-context.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { isRecordedModelFallbackStop } from "../model-fallback-stop.js";
 import { sessionScope, withSessionState } from "./session-manager-fixtures.test-support.js";
 import * as metadataRuntime from "./session-manager-metadata-runtime.js";
@@ -89,11 +89,11 @@ it.each(["binding", "authority"] as const)(
 it.each(["persistent", "incognito"] as const)(
   "recovers the %s non-message receipt only from a view containing the append",
   (storage) =>
-    withOTestState({ label: "append-recovery" }, async (state) => {
+    withAurotroneTestState({ label: "append-recovery" }, async (state) => {
       const memory = storage === "incognito";
       const target = sessionScope(
         memory
-          ? resolveIncognitoOAgentSqlitePath({ agentId: "main" })
+          ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })
           : state.path("sessions.json"),
         memory ? "dashboard:incognito-append-recovery" : "append-recovery",
       );
@@ -169,7 +169,7 @@ it.each([
 ] as const)(
   "$entry captures $storePath before reads and callbacks can change cwd",
   ({ entry, storePath, linked }) =>
-    withOTestState({ label: "manager-target-capture" }, async (state) => {
+    withAurotroneTestState({ label: "manager-target-capture" }, async (state) => {
       const previousCwd = process.cwd();
       const firstDir = state.path("first");
       const secondDir = state.path("second");

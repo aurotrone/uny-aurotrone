@@ -7,20 +7,20 @@ import {
   runAgentHarnessBeforeMessageWriteHook,
   type AgentMessage,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { withCodexSessionTranscriptMirrorWrite } from "o/plugin-sdk/codex-session-transcript-runtime";
-import { collectErrorGraphCandidates } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { withCodexSessionTranscriptMirrorWrite } from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
+import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
 import {
   composeSessionTranscriptWriteAssertion,
   publishSessionTranscriptUpdateByIdentity,
   type TranscriptEntryAnchor,
   type SessionTranscriptTargetParams,
   type SessionTranscriptWriteLockParams,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readCodexAsyncQuestions } from "./async-questions.js";
 import type { AttemptSettlementWarning } from "./attempt-terminal.js";
 import {
@@ -417,17 +417,17 @@ async function mirrorBatch(
           transcriptMessage.role === "user"
             ? {
                 ...transcriptMessage,
-                __o: { ...Reflect.get(transcriptMessage, "__o") },
+                __aurotrone: { ...Reflect.get(transcriptMessage, "__aurotrone") },
               }
             : undefined;
-        if (preparedUserMessage?.["__o"].humanMentions !== undefined) {
+        if (preparedUserMessage?.["__aurotrone"].humanMentions !== undefined) {
           preparedUserMessage.content = structuredClone(preparedUserMessage.content);
-          preparedUserMessage["__o"].humanMentions = structuredClone(
-            preparedUserMessage["__o"].humanMentions,
+          preparedUserMessage["__aurotrone"].humanMentions = structuredClone(
+            preparedUserMessage["__aurotrone"].humanMentions,
           );
         }
         const asyncSourceText =
-          message.role === "assistant" && message.oAsyncDelivery
+          message.role === "assistant" && message.aurotroneAsyncDelivery
             ? readMirroredAssistantText(message)
             : undefined;
         const nextMessage = runAgentHarnessBeforeMessageWriteHook({
@@ -454,15 +454,15 @@ async function mirrorBatch(
           messageToAppend = attachCodexMirrorIdentity(messageToAppend, mirrorIdentity);
         }
         messageToAppend = withRunOwnership(messageToAppend);
-        if (message.role === "assistant" && message.oAsyncDelivery) {
+        if (message.role === "assistant" && message.aurotroneAsyncDelivery) {
           const questions =
             isMirroredAgentMessage(messageToAppend) &&
             readMirroredAssistantText(messageToAppend) === asyncSourceText
-              ? readCodexAsyncQuestions(messageToAppend.oAsyncDelivery?.questions)
+              ? readCodexAsyncQuestions(messageToAppend.aurotroneAsyncDelivery?.questions)
               : undefined;
           messageToAppend = Object.assign(messageToAppend, {
-            oAsyncDelivery: {
-              itemId: message.oAsyncDelivery.itemId,
+            aurotroneAsyncDelivery: {
+              itemId: message.aurotroneAsyncDelivery.itemId,
               ...(questions ? { questions } : {}),
             },
           });

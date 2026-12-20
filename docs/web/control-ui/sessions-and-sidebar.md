@@ -150,7 +150,7 @@ does the same for an active cloud or device session, including moving back to th
 - Continuing from an offline device requires confirmation because unsynced files
   and in-flight work may be lost.
 - Device moves require write access; cloud profiles require administrator access.
-- A [deployment-required worker profile](/gateway/cloud-workers/placement-and-machine-selection#a-deployment-required-o-destination)
+- A [deployment-required worker profile](/gateway/cloud-workers/placement-and-machine-selection#a-deployment-required-aurotrone-destination)
   is selectable only without operating-system or machine-class overrides.
 
 If a move fails, use **Retry move** from the **Move failed** chip or the banner
@@ -193,7 +193,7 @@ Tab completes a name, and Escape returns to **Browse**.
 If **Current checkout** is unavailable for the selected agent and a managed
 checkout is allowed, New session selects **New worktree** and shows why. When Git
 discovery fails with a permission denial, the message names the required access
-and directs you to the person who manages O.
+and directs you to the person who manages Aurotrone.
 
 A custom worktree **Name** applies only to the submitted session and is cleared
 after the start is accepted. If clearing it cannot be confirmed, a warning asks you
@@ -485,7 +485,7 @@ subscription. See [Agents API setup](/plugins/agentsapi).
 connections can use any folder inside a configured agent workspace; other absolute
 Gateway paths require `operator.admin`. The optional **Worktree** control uses
 `worktrees.branches` for the base branch and an optional name (branch
-`o/<name>`). Leave **From** empty to fetch `origin` and use its default
+`aurotrone/<name>`). Leave **From** empty to fetch `origin` and use its default
 branch; if that fails, the Gateway uses the source checkout's `HEAD`. A device or
 cloud destination with a Gateway folder uses a managed worktree. A GitHub repository
 with **Remote checkout** sends its URL and ref to the runner.

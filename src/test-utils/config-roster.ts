@@ -2,7 +2,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { LEGACY_CONFIG_MIGRATIONS_RUNTIME_ENTRIES } from "../commands/doctor/shared/legacy-config-migrations.runtime.entries.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
 import type { LegacyConfigMigrationContext } from "../config/legacy.shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export function createCanonicalAgentConfigFixture(
   config: unknown = {},
@@ -15,5 +15,5 @@ export function createCanonicalAgentConfigFixture(
   for (const migration of LEGACY_CONFIG_MIGRATIONS_RUNTIME_ENTRIES) {
     migration.apply(next, [], { ...options, authoredRaw: config, resolvedRaw: config });
   }
-  return { config: applyImplicitAgentRosterDefaults(next) as OConfig };
+  return { config: applyImplicitAgentRosterDefaults(next) as AurotroneConfig };
 }

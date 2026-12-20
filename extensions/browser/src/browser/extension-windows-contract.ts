@@ -8,9 +8,9 @@ import {
 import { isValidProfileName } from "./profiles.js";
 
 export const WINDOWS_MANAGEMENT_LIMIT = 32768;
-export const WINDOWS_NATIVE_EXE = "O.BrowserBootstrap.exe";
-export const WINDOWS_BINDING = "O.BrowserBootstrap.binding.json";
-export const WINDOWS_RECEIPT = "O.BrowserBootstrap.owned.json";
+export const WINDOWS_NATIVE_EXE = "Aurotrone.BrowserBootstrap.exe";
+export const WINDOWS_BINDING = "Aurotrone.BrowserBootstrap.binding.json";
+export const WINDOWS_RECEIPT = "Aurotrone.BrowserBootstrap.owned.json";
 export const WINDOWS_MANIFEST = BROWSER_NATIVE_HOST_NAME + ".json";
 export const WINDOWS_OFFICIAL_ORIGIN = "chrome-extension://kcdjddhmeafeomebliikmbpblkmkfoig/";
 const windowsPathKey = (value: string) => value.replace(/[A-Z]/g, (c) => c.toLowerCase());
@@ -75,7 +75,7 @@ const originsSchema = z
 export const nativeWindowsContextSchema = z.strictObject({
   nodePath: windowsPathSchema.refine((v) => windowsPathKey(path.win32.basename(v)) === "node.exe"),
   cliPath: windowsPathSchema.refine(
-    (v) => windowsPathKey(path.win32.basename(v)) === "o.mjs",
+    (v) => windowsPathKey(path.win32.basename(v)) === "aurotrone.mjs",
   ),
   stateDir: windowsPathSchema,
   configPath: windowsPathSchema,
@@ -176,7 +176,7 @@ export const bindingSchema = z
   })
   .refine((b) => modeContext({ ...b, context: b.nativeWindows }));
 export const receiptSchema = z.strictObject({
-  owner: z.literal("o-browser-native-host"),
+  owner: z.literal("aurotrone-browser-native-host"),
   version: z.literal(1),
   generation: generationSchema,
   ownerSid: sidSchema,

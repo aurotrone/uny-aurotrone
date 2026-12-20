@@ -4,7 +4,7 @@ import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { GatewayTrustedProxyConfig } from "../config/types.gateway.js";
 import { createDedupeCache } from "../infra/dedupe.js";
 import type { TailscaleWhoisIdentity } from "../infra/tailscale.js";
-import { isOIdEnabled } from "../shared/o-id-policy.js";
+import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
 import { firstHeaderValue } from "./http-header-value.js";
 import {
   hasForwardedRequestHeaders,
@@ -13,7 +13,7 @@ import {
   resolveClientIp,
   resolveRequestClientIpFromHeaders,
 } from "./net.js";
-import type { OIdTunnelPrincipal } from "./o-id/tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "./aurotrone-id/tunnel-principal.js";
 import type { RemoteControlUiIngressContext } from "./server/client-identity-types.js";
 
 export const PROXY_ATTRIBUTION_REQUIRED_REASON = "proxy_attribution_required";
@@ -33,12 +33,12 @@ export type GatewayIngressTransport =
   | { kind: "ordinary" }
   | { kind: "remote-forwarded"; context: RemoteControlUiIngressContext }
   | { kind: "managed-tailscale"; mode: GatewayTailscaleIngressMode }
-  | OIdTunnelIngressTransport;
+  | AurotroneIdTunnelIngressTransport;
 
-type OIdTunnelIngressTransport = {
-  kind: "o-id-tunnel";
+type AurotroneIdTunnelIngressTransport = {
+  kind: "aurotrone-id-tunnel";
   peerKey: string;
-  resolveChannel?: () => OIdTunnelPrincipal | undefined;
+  resolveChannel?: () => AurotroneIdTunnelPrincipal | undefined;
   clientIp: string;
 };
 
@@ -73,7 +73,7 @@ export type GatewayIngressAttribution =
       verifyIdentity: () => Promise<VerifiedTailscaleIngressIdentity | null | undefined>;
     })
   | (AttributedGatewayIngress & { kind: "tailscale-funnel" })
-  | (AttributedGatewayIngress & OIdTunnelIngressTransport)
+  | (AttributedGatewayIngress & AurotroneIdTunnelIngressTransport)
   | {
       kind: "unattributable-proxy";
       reason: typeof PROXY_ATTRIBUTION_REQUIRED_REASON;
@@ -105,8 +105,8 @@ export function markGatewayIngressTransport(
       (existing.kind === "managed-tailscale" &&
         transport.kind === "managed-tailscale" &&
         existing.mode !== transport.mode) ||
-      (existing.kind === "o-id-tunnel" &&
-        transport.kind === "o-id-tunnel" &&
+      (existing.kind === "aurotrone-id-tunnel" &&
+        transport.kind === "aurotrone-id-tunnel" &&
         (existing.peerKey !== transport.peerKey ||
           existing.resolveChannel !== transport.resolveChannel))
     ) {
@@ -138,9 +138,9 @@ export function isManagedTailscaleServeRequest(
   );
 }
 
-export function isOIdBrowserChannelRequest(req: IncomingMessage): boolean {
+export function isAurotroneIdBrowserChannelRequest(req: IncomingMessage): boolean {
   const transport = readGatewayIngressTransport(req);
-  return transport?.kind === "o-id-tunnel" && transport.resolveChannel !== undefined;
+  return transport?.kind === "aurotrone-id-tunnel" && transport.resolveChannel !== undefined;
 }
 
 export function getRemoteControlUiIngressContext(
@@ -314,14 +314,14 @@ function resolveGatewayIngressAttribution(params: {
     });
   }
 
-  if (transport.kind === "o-id-tunnel") {
+  if (transport.kind === "aurotrone-id-tunnel") {
     return Object.freeze({
-      kind: "o-id-tunnel",
+      kind: "aurotrone-id-tunnel",
       clientIp: transport.clientIp,
       peerKey: transport.peerKey,
       ...(transport.resolveChannel ? { resolveChannel: transport.resolveChannel } : {}),
       rateLimit: Object.freeze({
-        subject: Object.freeze({ key: `o-id:${transport.peerKey}` }),
+        subject: Object.freeze({ key: `aurotrone-id:${transport.peerKey}` }),
         resetOnSuccess: true as const,
       }),
     });
@@ -344,7 +344,7 @@ function resolveGatewayIngressAttribution(params: {
   const hasProxyHeaders = hasForwardedRequestHeaders(req);
   const hasTailscaleHeaders = hasTailscaleOwnedHeaders(req);
   const hasIdentityHeaders =
-    isOIdEnabled(getRuntimeConfigSnapshot()?.gateway?.oId) &&
+    isAurotroneIdEnabled(getRuntimeConfigSnapshot()?.gateway?.aurotroneId) &&
     hasGatewayProxyIdentityHeaders(req, params.trustedProxy);
   if (
     isLoopbackAddress(remoteAddress) &&

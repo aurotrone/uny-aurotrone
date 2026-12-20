@@ -4,14 +4,14 @@ import { expect, it, vi } from "vitest";
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
 import { doctorCommand } from "../commands/doctor.js";
 import { settleSqliteSnapshotRequest } from "../infra/sqlite-readonly-location-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { useDoctorHealthFixture } from "./doctor-health.fixture.test-support.js";
 
 const { mocks } = await import("./doctor-health.test-support.js");
 useDoctorHealthFixture();
 
 it("exits nonzero when an optional check defers a failed native snapshot request", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const failure = new Error("SQLite snapshot allocation denied by the sandbox");
     const cleanup = createRetainedOperation<void>(() => {});
     cleanup.resolve();

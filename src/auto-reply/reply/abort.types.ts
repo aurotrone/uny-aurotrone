@@ -1,11 +1,11 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionControllerInput } from "../../sessions/session-controller.contracts.js";
 import type { GetReplyOptions } from "../get-reply-options.types.js";
 import type { FinalizedRuntimeMsgContext } from "../templating.js";
 
 export type FastAbortRequestParams = {
   ctx: FinalizedRuntimeMsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   isCommandTargetCurrent?: GetReplyOptions["isCommandTargetCurrent"];
   onAbortRequest?: () => void;
   ownInput?: SessionControllerInput;

@@ -1,17 +1,17 @@
 import {
   resolveGatewayPublicOrigin,
-  type OConfig,
-} from "o/plugin-sdk/config-contracts";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
 import {
   classifyGatewayProbePath,
   isProtectedPluginRoutePathFromContext,
   resolvePluginRoutePathContext,
-} from "o/plugin-sdk/gateway-config-runtime";
+} from "aurotrone/plugin-sdk/gateway-config-runtime";
 
 export const DEFAULT_TELEGRAM_WEBHOOK_PATH = "/telegram-webhook";
 
 export function resolveTelegramGatewayWebhookUrl(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   path: string,
 ): string | undefined {
   const origin = resolveGatewayPublicOrigin(config);

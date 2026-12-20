@@ -13,7 +13,7 @@ import { markPluginSourceAcquisitionError } from "./plugin-instance-error.js";
 
 const require = createRequire(import.meta.url);
 
-export const PLUGIN_SOURCE_RESOLVE_PREFIX = "o-plugin-source-resolve:";
+export const PLUGIN_SOURCE_RESOLVE_PREFIX = "aurotrone-plugin-source-resolve:";
 
 export type PluginSourceLoadMode = "sync" | "async" | "native";
 export type PluginSourceFile = {
@@ -85,7 +85,7 @@ export function buildPluginTypeScriptSource(
       const contents = `import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const modules = createRequire(import.meta.url).cache;
-const pendingImports = Symbol.for("o.plugin.pendingImports");
+const pendingImports = Symbol.for("aurotrone.plugin.pendingImports");
 export const bindRequire = (nativeRequire) => {
   // Only resolution can retry; evaluation below always runs once through Node.
   const select = (specifier, options) => {

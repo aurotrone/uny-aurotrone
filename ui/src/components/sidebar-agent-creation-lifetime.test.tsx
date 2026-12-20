@@ -65,7 +65,7 @@ it.each(["cancel button", "modal cancel", "owner close"])(
       TWO_AGENTS,
     );
     const menus = getAppSidebarOwner(sidebar.hostElement)!.sidebarMenus;
-    const dialog = () => document.querySelector<HTMLElement>("o-modal-dialog");
+    const dialog = () => document.querySelector<HTMLElement>("aurotrone-modal-dialog");
     const name = () => dialog()!.querySelector<HTMLInputElement>('input[name="name"]')!;
     menus.openAgentCreateDialog();
     await vi.dynamicImportSettled();

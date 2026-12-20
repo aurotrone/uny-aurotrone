@@ -3,7 +3,7 @@ import { resolveGlobalSet } from "../shared/global-singleton.js";
 type GatewaySessionResetListener = (sessionKey: string, agentId?: string) => void;
 
 const listeners = resolveGlobalSet<GatewaySessionResetListener>(
-  Symbol.for("o.gatewaySessionResetListeners"),
+  Symbol.for("aurotrone.gatewaySessionResetListeners"),
   "close-and-restart",
 );
 

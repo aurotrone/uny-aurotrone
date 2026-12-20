@@ -76,7 +76,7 @@ struct PeekabooBridgeHostCoordinatorTests {
     @Test
     func `legacy aliases never replace regular files or unrelated symlinks`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-peekaboo-alias-tests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-peekaboo-alias-tests-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let target = root.appendingPathComponent("target.sock").path
@@ -97,7 +97,7 @@ struct PeekabooBridgeHostCoordinatorTests {
         LegacyPeekabooSocketAliasManager(
             targetSocketPath: target,
             aliasSocketPaths: [regularAlias.path, foreignAlias.path, newAlias.path])
-            .ensureAliases(logger: .init(subsystem: "ai.o.tests", category: "PeekabooBridge"))
+            .ensureAliases(logger: .init(subsystem: "ai.aurotrone.tests", category: "PeekabooBridge"))
 
         #expect(try String(contentsOf: regularAlias, encoding: .utf8) == "owned by another process")
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: foreignAlias.path) ==
@@ -156,7 +156,7 @@ struct PeekabooBridgeHostCoordinatorTests {
     private static func coordinator(factory: ScriptedRuntimeFactory) -> PeekabooBridgeHostCoordinator {
         PeekabooBridgeHostCoordinator(
             runtimeFactory: { factory.make() },
-            aliasManager: .init(targetSocketPath: "/tmp/o-test.sock", aliasSocketPaths: []))
+            aliasManager: .init(targetSocketPath: "/tmp/aurotrone-test.sock", aliasSocketPaths: []))
     }
 }
 
@@ -171,7 +171,7 @@ private enum ScriptedRuntimeError: Error {
 }
 
 private actor ScriptedBridgeRuntime: PeekabooBridgeRuntimeControlling {
-    private let socketPath = "/tmp/o-scripted-peekaboo.sock"
+    private let socketPath = "/tmp/aurotrone-scripted-peekaboo.sock"
     private let startAction: @Sendable () async -> Void
     private var startResults: [Result<PeekabooEmbeddedBridgeRuntimeState, ScriptedRuntimeError>]
     private var stopStates: [PeekabooEmbeddedBridgeRuntimeState]

@@ -5,7 +5,7 @@ import {
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPluginRegistryState } from "../plugins/runtime-state.js";
 import {
   getPluginRuntimeGatewayRequestScope,
@@ -46,7 +46,7 @@ type Source = {
   upstreamLinkCurrent?: SessionUpstreamLinkCurrentCheck;
 };
 const { rollbackOwner, sources, upstreamLinks } = resolveGlobalSingleton(
-  Symbol.for("o.sessionInitialization"),
+  Symbol.for("aurotrone.sessionInitialization"),
   () => ({
     rollbackOwner: new AsyncLocalStorage<Owner>(),
     sources: new AsyncLocalStorage<Source>(),
@@ -91,7 +91,7 @@ export function captureSessionInitializationOwner(_harnessId: string | undefined
 export function createSessionInitialization(
   target: Target,
   assertOwner: (phase: "forward" | "rollback", deleted: boolean) => void,
-  preparation: { config: OConfig; agentId: string; entry: SessionEntry },
+  preparation: { config: AurotroneConfig; agentId: string; entry: SessionEntry },
   source?: Source,
 ) {
   const registry =

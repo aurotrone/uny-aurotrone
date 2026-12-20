@@ -9,18 +9,18 @@ import {
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createPendingPromiseTracker } from "../../shared/pending-promises.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../../state/o-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  assertPublishedOStateDatabaseLifecycle,
-  registerOStateDatabaseAsyncResource,
-  registerOStateDatabaseLifecycleListener,
-} from "../../state/o-state-db-cache.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
-import type { LegacyOIdMemberRoleImport } from "../o-id/member-source-role-import.js";
+  assertPublishedAurotroneStateDatabaseLifecycle,
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStateDatabaseLifecycleListener,
+} from "../../state/aurotrone-state-db-cache.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import type { LegacyAurotroneIdMemberRoleImport } from "../aurotrone-id/member-source-role-import.js";
 import { stagePlacementTurnClaimWorkerPublication } from "./placement-turn-authority.js";
 import {
   isPreparedReservationWithinCapacity,
@@ -69,21 +69,21 @@ function isCommitAdmission(value: unknown): value is WorkerEnvironmentCommitAdmi
   );
 }
 
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened" && event.kind !== "open-error") {
     workerEnvironmentProjections.invalidate(event.identity, event.path);
   }
 });
 
 export function createWorkerEnvironmentStore(
-  options: { database?: OStateDatabase; now?: () => number } = {},
+  options: { database?: AurotroneStateDatabase; now?: () => number } = {},
 ) {
   return createWorkerEnvironmentStoreOwner(options);
 }
 
 export async function migrateWorkerEnvironmentMemberSources(
-  context: OStateWorkerContext,
-  input: LegacyOIdMemberRoleImport,
+  context: AurotroneStateWorkerContext,
+  input: LegacyAurotroneIdMemberRoleImport,
   assertCurrent: () => void,
 ): Promise<void> {
   const store = await createWorkerEnvironmentStoreOwner({ context, assertCurrent });
@@ -95,15 +95,15 @@ export async function migrateWorkerEnvironmentMemberSources(
 }
 
 async function createWorkerEnvironmentStoreOwner(options: {
-  database?: OStateDatabase;
+  database?: AurotroneStateDatabase;
   now?: () => number;
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   assertCurrent?: () => void;
 }) {
   const inCreationScope = AsyncLocalStorage.snapshot();
   let context =
     options.context ??
-    captureOStateWorkerContext(options.database ? { path: options.database.path } : {});
+    captureAurotroneStateWorkerContext(options.database ? { path: options.database.path } : {});
   const pathname = context.admission.databasePath;
   const now = options.now ?? Date.now;
   let owner = workerEnvironmentProjections.acquire(() => context.admission.identity);
@@ -127,7 +127,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
     return operation();
   };
   async function snapshot(ids?: readonly string[]) {
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       { path: pathname },
       { type: "workerEnvironments.snapshot", input: { ids } },
     );
@@ -215,7 +215,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
       };
       check();
       try {
-        return await runOStateWorkerOperation(
+        return await runAurotroneStateWorkerOperation(
           context,
           async (scope) => {
             const receipt = await scope.execute({ type, input: captured });
@@ -319,7 +319,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
       revocationSubscriptions.clear();
       unregister();
     })());
-  const unregister = registerOStateDatabaseAsyncResource({
+  const unregister = registerAurotroneStateDatabaseAsyncResource({
     close: async (identity) => {
       if (!identity) {
         await close();
@@ -370,10 +370,10 @@ async function createWorkerEnvironmentStoreOwner(options: {
         if (closing) {
           throw new WorkerEnvironmentInventoryClosedError();
         }
-        assertPublishedOStateDatabaseLifecycle();
+        assertPublishedAurotroneStateDatabaseLifecycle();
         const previous = context.admission.identity;
         const next = inCreationScope(() =>
-          captureOStateWorkerContext({
+          captureAurotroneStateWorkerContext({
             path: pathname,
             env: context.initializationEnvironment,
           }),
@@ -475,7 +475,7 @@ async function createWorkerEnvironmentStoreOwner(options: {
       };
     },
     importLegacyMemberSources: (
-      input: LegacyOIdMemberRoleImport,
+      input: LegacyAurotroneIdMemberRoleImport,
       assertCurrent: () => void,
     ) => mutate("workerEnvironments.importLegacyMemberSources", { input }, assertCurrent),
     createIntent: (input: Input<"createIntent">, assertCurrent?: () => void) => {

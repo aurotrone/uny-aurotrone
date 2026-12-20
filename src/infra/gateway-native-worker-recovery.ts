@@ -13,7 +13,7 @@ type GatewayNativeWorkerRecovery = (
 ) => Promise<GatewayRuntimeRecoveryResult>;
 
 const nativeWorkerRecovery = resolveGlobalSingleton(
-  Symbol.for("o.gatewayNativeWorkerRecovery"),
+  Symbol.for("aurotrone.gatewayNativeWorkerRecovery"),
   (): { request?: GatewayNativeWorkerRecovery } => ({}),
 );
 

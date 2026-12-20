@@ -9,7 +9,7 @@ const WorkerPreparationArtifactsSchema = z
     enabledPluginIds: z.array(z.string().min(1).max(256)).max(256),
     workerBundleHash: Digest,
     workerArchiveSha256: Digest,
-    oVersion: z.string().min(1).max(128),
+    aurotroneVersion: z.string().min(1).max(128),
     protocolFeatures: z.array(z.string().min(1).max(128)).max(64),
   })
   .strict();

@@ -99,7 +99,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "oVersion": "2026.12.15",
+      "aurotroneVersion": "2026.12.15",
       "bundledDist": false,
       "workerEntries": [
         "./src/chat-db.worker.ts"

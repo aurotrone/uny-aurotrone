@@ -8,11 +8,11 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { runAgentExecWithMock } from "../../commands/agent-exec.test-helpers.js";
 import { createTestRuntime } from "../../commands/test-runtime-config-helpers.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/io.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
@@ -21,12 +21,12 @@ import { resolveDatabaseEngineSelection } from "./config.js";
 import { withDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterEach);
 beforeAll(() => installDatabaseProcessRole("cli-oneshot"));
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetDatabaseEngineSelectionForTest();
   clearRuntimeConfigSnapshot();
 });
@@ -37,7 +37,7 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
     const root = directories.make("agent-exec-postgres-");
     const configPath = path.join(root, "aurotrone.json");
     const schemaPrefix = `exec_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       database: {
         engine: "postgres",
@@ -73,8 +73,8 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
             await withDatabaseEngineSelection(
               await resolveDatabaseEngineSelection(config),
               async () => {
-                openOStateDatabase();
-                await closeOStateDatabaseAsync();
+                openAurotroneStateDatabase();
+                await closeAurotroneStateDatabaseAsync();
               },
             );
           }
@@ -94,15 +94,15 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
               const pathname = path.join(
                 process.env.AUROTRONE_STATE_DIR!,
                 "state",
-                "o.sqlite",
+                "aurotrone.sqlite",
               );
-              const { db } = openOStateDatabase();
+              const { db } = openAurotroneStateDatabase();
               db.prepare(
                 "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
               ).run("exec.proof", '"persisted"', 1);
               using local = openNodeSqliteDatabase(pathname, { readOnly: true });
               if (retained) {
-                const row = local.prepare("SELECT schema FROM o_engine_anchor").get() as {
+                const row = local.prepare("SELECT schema FROM aurotrone_engine_anchor").get() as {
                   schema: string;
                 };
                 expect(
@@ -135,7 +135,7 @@ it.skipIf(!connection).each(["ambient", "pinned", "temporary", "isolated"])(
         },
       );
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await dropPostgresTestSchemas(client, schemaPrefix);
       await client.end();
     }

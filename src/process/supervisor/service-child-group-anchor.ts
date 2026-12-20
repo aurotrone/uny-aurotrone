@@ -496,7 +496,7 @@ export function runServiceChildGroupAnchor(): void {
         workerStarted = true;
         command.send(
           {
-            type: "o-worker-start-v1",
+            type: "aurotrone-worker-start-v1",
             lineageFds: workerLineageFds,
             ...(start.nativeProcessOwner ? { nativeProcessOwner: start.nativeProcessOwner } : {}),
           },

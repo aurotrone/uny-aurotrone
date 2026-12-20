@@ -5,8 +5,8 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import "./database-suite-workers.test-support.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../../state/o-agent-schema-v24.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../../state/aurotrone-agent-schema-v24.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { seedPortSqlite } from "./port-command.integration.test-support.js";
 import { runDatabasePortTask } from "./port-command.worker.js";
@@ -199,7 +199,7 @@ it("refuses an unrecognized recovery-envelope column shape", async () => {
 it.each([false, true])(
   "skips only empty retained state tables (pending columns: %s)",
   async (pending) => {
-    const sourcePath = path.join(tempDirs.make("state-port-retained-"), "o.sqlite");
+    const sourcePath = path.join(tempDirs.make("state-port-retained-"), "aurotrone.sqlite");
     const state = await loadStatePortDescriptor();
     {
       using db = openNodeSqliteDatabase(sourcePath);
@@ -231,7 +231,7 @@ it.each([false, true])(
 
 it.each([25, 27])("preserves the version %s backup shape and Doctor guidance", async (version) => {
   const directory = tempDirs.make("state-port-legacy-");
-  const sourcePath = path.join(directory, "o.sqlite");
+  const sourcePath = path.join(directory, "aurotrone.sqlite");
   const legacy = await loadStatePortDescriptor(version);
   {
     using db = openNodeSqliteDatabase(sourcePath);

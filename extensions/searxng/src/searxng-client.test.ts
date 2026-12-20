@@ -1,8 +1,8 @@
 import type { LookupAddress, LookupAllOptions } from "node:dns";
 import dns from "node:dns/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { installPinnedHostnameTestHooks } from "o/plugin-sdk/test-media-understanding";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
 import { afterEach, expect, it, vi } from "vitest";
 import { runSearxngSearch } from "./searxng-client.js";
 
@@ -54,7 +54,7 @@ it.each([
   expectRequests(fetch, `${target}/search?q=aurotrone&format=json&categories=general`);
 });
 
-const blockedConfig: OConfig = {
+const blockedConfig: AurotroneConfig = {
   ...searchConfig({ ...envRef, provider: "restricted" }),
   secrets: { providers: { restricted: { source: "env", allowlist: [] } } },
 };
@@ -186,7 +186,7 @@ it.each([
     });
 
     const fetch = mockFetch([row("after-dns")]);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...searchConfig(`${protocol}://search.example.test`),
       tools: { web: { search: { cacheTtlMinutes: 0, timeoutSeconds: 1 } } },
     };

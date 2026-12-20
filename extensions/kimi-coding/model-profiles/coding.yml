@@ -8,7 +8,7 @@ metadata:
       revision: 592ead8d1df9200ae6f42da674db2389ab6cdb68
     - uri: https://github.com/aurotrone/aurotrone/blob/592ead8d1df9200ae6f42da674db2389ab6cdb68/extensions/kimi-coding/stream.ts#L224-L237
       revision: 592ead8d1df9200ae6f42da674db2389ab6cdb68
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [kimi, kimi-code, kimi-coding]
   runtimes: [embedded]

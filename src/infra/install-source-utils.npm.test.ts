@@ -24,15 +24,15 @@ afterEach(async () => {
 
 describe("npm metadata config ownership", () => {
   it("uses operator registry settings instead of the caller's project config", async () => {
-    const root = await fs.realpath(await tempDirs.make("o-npm-metadata-cwd-"));
+    const root = await fs.realpath(await tempDirs.make("aurotrone-npm-metadata-cwd-"));
     const requests: string[] = [];
     const server = createServer((req, res) => {
       requests.push(req.url ?? "");
       res.writeHead(200, { "content-type": "application/json" }).end(
         JSON.stringify({
-          name: "o-metadata-fixture",
+          name: "aurotrone-metadata-fixture",
           "dist-tags": { latest: "1.0.0" },
-          versions: { "1.0.0": { name: "o-metadata-fixture", version: "1.0.0" } },
+          versions: { "1.0.0": { name: "aurotrone-metadata-fixture", version: "1.0.0" } },
         }),
       );
     });
@@ -61,16 +61,16 @@ describe("npm metadata config ownership", () => {
     const callerCwd = process.cwd();
     process.chdir(nested);
     try {
-      expect(await resolveNpmSpecMetadata({ spec: "o-metadata-fixture" })).toMatchObject({
+      expect(await resolveNpmSpecMetadata({ spec: "aurotrone-metadata-fixture" })).toMatchObject({
         ok: true,
-        metadata: { name: "o-metadata-fixture", version: "1.0.0" },
+        metadata: { name: "aurotrone-metadata-fixture", version: "1.0.0" },
       });
       await fs.writeFile(userConfig, "");
-      expect(await loadNpmPackageVersions({ packageName: "o-metadata-fixture" })).toEqual([
+      expect(await loadNpmPackageVersions({ packageName: "aurotrone-metadata-fixture" })).toEqual([
         "1.0.0",
       ]);
       vi.stubEnv("npm_config_registry", `${registry}/environment/`);
-      expect(await resolveNpmSpecMetadata({ spec: "o-metadata-fixture" })).toMatchObject({
+      expect(await resolveNpmSpecMetadata({ spec: "aurotrone-metadata-fixture" })).toMatchObject({
         ok: true,
       });
     } finally {
@@ -78,9 +78,9 @@ describe("npm metadata config ownership", () => {
       await closeHttpServer(server);
     }
 
-    expect(requests).toContain("/user/o-metadata-fixture");
-    expect(requests).toContain("/global/o-metadata-fixture");
-    expect(requests).toContain("/environment/o-metadata-fixture");
+    expect(requests).toContain("/user/aurotrone-metadata-fixture");
+    expect(requests).toContain("/global/aurotrone-metadata-fixture");
+    expect(requests).toContain("/environment/aurotrone-metadata-fixture");
     expect(requests.filter((url) => url.startsWith("/checkout/"))).toEqual([]);
   });
 });
@@ -89,7 +89,7 @@ describe("npm archive output ownership", () => {
   it.each(["pack-destination", "dry-run"])(
     "packs into its workspace despite environment %s",
     async (setting) => {
-      const root = await fs.realpath(await tempDirs.make("o-npm-output-"));
+      const root = await fs.realpath(await tempDirs.make("aurotrone-npm-output-"));
       const packageDir = path.join(root, "source");
       const workspace = path.join(root, "workspace");
       const unrelatedDestination = path.join(root, "unrelated");
@@ -101,7 +101,7 @@ describe("npm archive output ownership", () => {
       const invalidCache = path.join(caller, "not-a-directory");
       await fs.writeFile(invalidCache, "");
       await fs.writeFile(path.join(caller, ".npmrc"), `cache=${invalidCache}\n`);
-      const name = setting === "dry-run" ? "name" : "o-output-fixture";
+      const name = setting === "dry-run" ? "name" : "aurotrone-output-fixture";
       const filename = `${name}-1.0.0.tgz`;
       await fs.writeFile(
         path.join(packageDir, "package.json"),

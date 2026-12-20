@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { asOptionalRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { Page, WebSocket } from "playwright";
 import { expect, it } from "vitest";
 import { createControlUiE2eSuite } from "../../../ui/src/e2e/control-ui-e2e-suite.test-support.ts";
@@ -21,7 +21,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
 });
 
-const prompt = "tool search qa check target=aurotrone o_fixture=logging-level-info";
+const prompt = "tool search qa check target=aurotrone aurotrone_fixture=logging-level-info";
 type ProofWindow = Window & {
   __AUROTRONE_APPROVAL_UI_SEQUENCE__?: string[];
   __AUROTRONE_APPROVAL_FALLBACK_OBSERVED__?: boolean;
@@ -87,7 +87,7 @@ function observeEvents(page: Page, gatewayUrl: string, sessionKey: string, activ
         return;
       }
       const data = asOptionalRecord(frame.payload);
-      if (typeof frame.event === "string" && frame.event.startsWith("o.approval.")) {
+      if (typeof frame.event === "string" && frame.event.startsWith("aurotrone.approval.")) {
         const suffix =
           activeOnly && typeof data?.applicationStatus === "string"
             ? `:${data.applicationStatus}`
@@ -211,13 +211,13 @@ suite.define(() => {
                       payload?: { applicationStatus?: unknown };
                       type?: unknown;
                     };
-                    if (frame.type === "event" && frame.event === "o.approval.resolved") {
+                    if (frame.type === "event" && frame.event === "aurotrone.approval.resolved") {
                       const applicationStatus =
                         typeof frame.payload?.applicationStatus === "string"
                           ? `:${frame.payload.applicationStatus}`
                           : "";
                       proofWindow["__AUROTRONE_APPROVAL_UI_SEQUENCE__"]?.push(
-                        `o.approval.resolved${applicationStatus}`,
+                        `aurotrone.approval.resolved${applicationStatus}`,
                       );
                     }
                   } catch {}
@@ -243,7 +243,7 @@ suite.define(() => {
         await approvalCard.waitFor();
         const expectPending = async () => {
           await expect.poll(() => approvalCard.count()).toBe(1);
-          expect(eventSequence).toEqual(["o.approval.requested"]);
+          expect(eventSequence).toEqual(["aurotrone.approval.requested"]);
           expect(finals()).toBe(0);
           const history = await gateway.call("chat.history", { sessionKey, limit: 30 });
           expect(readDelegationResults(history)).toEqual([]);
@@ -293,7 +293,7 @@ suite.define(() => {
           await evidence.waitFor();
           const description = await evidence.textContent();
           expect(description).toMatch(/^set config logging\.level to "info"(?:\n|$)/u);
-          expect(await gateway.call("o.approval.list", {})).toEqual([
+          expect(await gateway.call("aurotrone.approval.list", {})).toEqual([
             expect.objectContaining({
               id: approvalId,
               request: expect.objectContaining({ description }),
@@ -307,9 +307,9 @@ suite.define(() => {
         await expect.poll(() => approvalCard.count()).toBe(0);
         await expect.poll(finals, { timeout: 60_000 }).toBe(1);
         expect(eventSequence).toEqual([
-          "o.approval.requested",
-          "o.approval.resolved",
-          "o.approval.resolved:applied",
+          "aurotrone.approval.requested",
+          "aurotrone.approval.resolved",
+          "aurotrone.approval.resolved:applied",
           "chat.final",
         ]);
         const approvalUiSequence = await page.evaluate(
@@ -318,12 +318,12 @@ suite.define(() => {
         expect(approvalUiSequence).toHaveLength(3);
         expect(approvalUiSequence).toEqual(
           expect.arrayContaining([
-            "o.approval.resolved",
+            "aurotrone.approval.resolved",
             "approval.card.removed",
-            "o.approval.resolved:applied",
+            "aurotrone.approval.resolved:applied",
           ]),
         );
-        expect(approvalUiSequence?.at(-1)).toBe("o.approval.resolved:applied");
+        expect(approvalUiSequence?.at(-1)).toBe("aurotrone.approval.resolved:applied");
 
         const history = await gateway.call("chat.history", { sessionKey, limit: 30 });
         const results = readDelegationResults(history);
@@ -436,7 +436,7 @@ fullAccessSuite.define(() => {
             const finalMessage = historyMessages(history).findLast(
               (message) => isRecord(message) && message.role === "assistant",
             );
-            const finalMeta = isRecord(finalMessage) ? finalMessage["__o"] : undefined;
+            const finalMeta = isRecord(finalMessage) ? finalMessage["__aurotrone"] : undefined;
             const finalEntryId = isRecord(finalMeta) ? finalMeta.id : undefined;
             if (typeof finalEntryId !== "string") {
               throw new Error("chat.history returned no persisted assistant entry id");

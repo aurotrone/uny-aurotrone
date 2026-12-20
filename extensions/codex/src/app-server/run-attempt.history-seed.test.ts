@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { buildCodexSelectedHistoryItems } from "./context-engine-history-items.js";
@@ -156,7 +156,7 @@ it.each([false, true])("prepares only fresh native history (engine: %s)", async 
         ...assistantMessage("Scheduled report ready.", 3),
         provider: "aurotrone",
         model: "automation-result",
-        oAutomation: { kind: "cron", jobId: "job", runId: "run" },
+        aurotroneAutomation: { kind: "cron", jobId: "job", runId: "run" },
       },
     ];
   });
@@ -486,7 +486,7 @@ it.each(["thread_bootstrap", "per_turn"] as const)(
       ...assistantMessage(resultText, 2),
       provider: "aurotrone",
       model: "automation-result",
-      oAutomation: { kind: "cron", jobId: "job", runId: "run" },
+      aurotroneAutomation: { kind: "cron", jobId: "job", runId: "run" },
     };
     const local = {
       ...assistantMessage("Local delivery bookkeeping.", 3),

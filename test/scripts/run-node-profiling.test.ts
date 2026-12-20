@@ -10,7 +10,7 @@ it("retains separate launcher, respawned main, and worker profiles", async ({ tm
   const filesToWrite = {
     "package.json": '{"type":"module"}',
     "dist/entry.js": "export {};",
-    "o.mjs": `import { spawnSync } from "node:child_process";
+    "aurotrone.mjs": `import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { Worker } from "node:worker_threads";
 if (!process.env.PROFILE_CHILD) {
@@ -71,11 +71,11 @@ if (!process.env.PROFILE_CHILD) {
 it("rotates only native profiles belonging to the selected command", async ({ tmp }) => {
   const files = [
     "dist/entry.js",
-    "profiles/o-gateway/CPU.older.cpuprofile",
-    "profiles/o-gateway/CPU.newer.cpuprofile",
-    "profiles/o-gateway/notes.txt",
-    "profiles/o-agent/CPU.keep.cpuprofile",
-    "profiles/o-gateway-legacy.cpuprofile",
+    "profiles/aurotrone-gateway/CPU.older.cpuprofile",
+    "profiles/aurotrone-gateway/CPU.newer.cpuprofile",
+    "profiles/aurotrone-gateway/notes.txt",
+    "profiles/aurotrone-agent/CPU.keep.cpuprofile",
+    "profiles/aurotrone-gateway-legacy.cpuprofile",
   ];
   for (const name of files) {
     const file = path.join(tmp, name);

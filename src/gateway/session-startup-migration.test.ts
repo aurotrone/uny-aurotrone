@@ -25,7 +25,7 @@ import * as factsBackfill from "../config/sessions/session-transcript-facts-back
 import { sessionTranscriptIndexNeedsReconcile } from "../config/sessions/session-transcript-index.js";
 import * as transcriptReconcile from "../config/sessions/session-transcript-reconcile.js";
 import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import {
   assertExistingDatabaseIdentity,
@@ -37,22 +37,22 @@ import {
   preparePendingAgentDatabase,
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
-import { hasPersistedOAgentCanonicalValidation } from "../state/o-agent-canonical-validation-receipt.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "../state/o-agent-db-lease.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { hasPersistedAurotroneAgentCanonicalValidation } from "../state/aurotrone-agent-canonical-validation-receipt.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  isOAgentDatabaseOpen,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  type OAgentDatabaseOptions,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabaseOptions,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createGatewaySchedulerClock,
@@ -69,16 +69,16 @@ import { readSessionMessagesPageWithStatsAsync } from "./session-transcript-read
 const tempDirs = createTempDirTracker();
 
 async function closeAgentDatabases(root?: string) {
-  await closeOAgentDatabasesAsync(root);
-  closeOAgentDatabasesForTest(root);
+  await closeAurotroneAgentDatabasesAsync(root);
+  closeAurotroneAgentDatabasesForTest(root);
 }
 
 afterEach(async () => {
   vi.restoreAllMocks();
   syncBuiltinESMExports();
   await closeAgentDatabases();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   tempDirs.cleanup();
 });
@@ -87,7 +87,7 @@ function makeLog() {
   return { info: vi.fn(), warn: vi.fn() };
 }
 
-function fleetConfig(agentIds: string[]): OConfig {
+function fleetConfig(agentIds: string[]): AurotroneConfig {
   return {
     agents: { ownership: "explicit", entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
   };
@@ -97,13 +97,13 @@ function fleetFixture(agentIds: string[]) {
   const stateDir = fs.realpathSync.native(tempDirs.make("session-startup-"));
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   for (const agentId of agentIds) {
-    openOAgentDatabase({ agentId, env });
+    openAurotroneAgentDatabase({ agentId, env });
   }
   return { stateDir, env, cfg: fleetConfig(agentIds) };
 }
 
-function needsReconcile(options: OAgentDatabaseOptions, sessionId: string) {
-  return sessionTranscriptIndexNeedsReconcile(openOAgentDatabase(options).db, sessionId);
+function needsReconcile(options: AurotroneAgentDatabaseOptions, sessionId: string) {
+  return sessionTranscriptIndexNeedsReconcile(openAurotroneAgentDatabase(options).db, sessionId);
 }
 
 async function seedHistory(
@@ -118,7 +118,7 @@ async function seedHistory(
   });
   const options = toDatabaseOptions(resolveSqliteReadScope(scope));
   await waitForSessionTranscriptIndexReconcile(options);
-  openOAgentDatabase(options)
+  openAurotroneAgentDatabase(options)
     .db.prepare("UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?")
     .run(scope.sessionId);
   return options;
@@ -128,7 +128,7 @@ describe("runStartupSessionMaintenanceForTest", () => {
   it("backfills a shared physical store once across normal and deferred agent discovery", async () => {
     const { stateDir, env } = fleetFixture(["main", "worker"]);
     const sharedPath = path.join(stateDir, "shared.sqlite");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: sharedPath },
       agents: {
         entries: { main: {}, worker: {} },
@@ -149,7 +149,7 @@ describe("runStartupSessionMaintenanceForTest", () => {
     );
     const refusal = createAgentDatabaseInspectionRefusal({
       agentId: "worker",
-      paths: [resolveOAgentSqlitePath({ agentId: "worker", env })],
+      paths: [resolveAurotroneAgentSqlitePath({ agentId: "worker", env })],
       pending: true,
       reason: "native worker database preparation is pending",
     });
@@ -233,8 +233,8 @@ describe("runStartupSessionMaintenanceForTest", () => {
     const { env, cfg } = fleetFixture(agentIds);
     await closeAgentDatabases();
     for (const agentId of agentIds) {
-      invalidateOAgentDatabaseIntegrityBeforeMutation(
-        resolveOAgentSqlitePath({ agentId, env }),
+      invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(
+        resolveAurotroneAgentSqlitePath({ agentId, env }),
       );
     }
     const coldLog = makeLog();
@@ -252,7 +252,7 @@ describe("runStartupSessionMaintenanceForTest", () => {
           loadExactSessionEntryReadOnly({ ...scope, sessionKey: `agent:${agentId}:first-turn` }),
         ).toBeUndefined();
         expect(
-          withOAgentDatabaseReadOnly(hasPersistedOAgentCanonicalValidation, scope),
+          withAurotroneAgentDatabaseReadOnly(hasPersistedAurotroneAgentCanonicalValidation, scope),
         ).toMatchObject({ found: true, value: true });
       }
       expect(log.warn).not.toHaveBeenCalled();
@@ -260,7 +260,7 @@ describe("runStartupSessionMaintenanceForTest", () => {
         open.mock.calls.filter(
           ([pathname, behavior]) =>
             typeof pathname === "string" &&
-            pathname.endsWith("o-agent.sqlite") &&
+            pathname.endsWith("aurotrone-agent.sqlite") &&
             behavior?.readOnly !== true,
         ),
       ).toEqual([]);
@@ -269,33 +269,33 @@ describe("runStartupSessionMaintenanceForTest", () => {
 
   it("hands the cold maintenance connection directly to failed reconciliation", async () => {
     const { stateDir, env } = fleetFixture(["main"]);
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const options = { agentId: "main", env };
-    const initial = openOAgentDatabase(options);
+    const initial = openAurotroneAgentDatabase(options);
     setCanonicalSqliteSessionMainKey(initial, "previous");
     await closeAgentDatabases(stateDir);
-    let handedOff: ReturnType<typeof getOAgentDatabaseIfOpen>;
-    let reconciled: ReturnType<typeof openOAgentDatabase> | undefined;
+    let handedOff: ReturnType<typeof getAurotroneAgentDatabaseIfOpen>;
+    let reconciled: ReturnType<typeof openAurotroneAgentDatabase> | undefined;
     const failure = new Error("projection reconciliation failed");
     vi.spyOn(transcriptReconcile, "reconcileSessionTranscriptIndexes").mockImplementation(
-      async (databaseOptions: OAgentDatabaseOptions) => {
-        handedOff = getOAgentDatabaseIfOpen(databaseOptions);
-        reconciled = openOAgentDatabase(databaseOptions);
+      async (databaseOptions: AurotroneAgentDatabaseOptions) => {
+        handedOff = getAurotroneAgentDatabaseIfOpen(databaseOptions);
+        reconciled = openAurotroneAgentDatabase(databaseOptions);
         throw failure;
       },
     );
     const startup = runStartupSessionMaintenanceForTest({ cfg, env, log: makeLog() });
     await expect(startup).rejects.toBe(failure);
     expect(handedOff).toBe(reconciled);
-    expect(isOAgentDatabaseOpen(initial.path)).toBe(true);
+    expect(isAurotroneAgentDatabaseOpen(initial.path)).toBe(true);
   });
 
   it("does not repair a physical successor through the startup target inventory", async () => {
     const stateDir = tempDirs.make("startup-maintenance-generation-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const options = { agentId: "main", env };
-    const original = openOAgentDatabase(options);
+    const original = openAurotroneAgentDatabase(options);
     const databases = await prepareGatewayStartupSessions({
       cfg,
       env,
@@ -309,16 +309,16 @@ describe("runStartupSessionMaintenanceForTest", () => {
         signal: new AbortController().signal,
         log: makeLog(),
       });
-    await closeOAgentDatabasesAsync(stateDir);
+    await closeAurotroneAgentDatabasesAsync(stateDir);
     const sameFile = createBackfill();
     try {
       expect(await sameFile.runBatch()).toMatchObject({ complete: true });
     } finally {
       await sameFile.close();
     }
-    await closeOAgentDatabasesAsync(stateDir);
+    await closeAurotroneAgentDatabasesAsync(stateDir);
     fs.renameSync(original.path, `${original.path}.retired`);
-    const successor = openOAgentDatabase(options);
+    const successor = openAurotroneAgentDatabase(options);
     const reconcileSessionTranscriptIndexes = vi
       .spyOn(transcriptReconcile, "reconcileSessionTranscriptIndexes")
       .mockResolvedValue({ reconciledSessions: 0 });
@@ -346,14 +346,14 @@ describe("runStartupSessionMaintenanceForTest", () => {
   it.each(["default", "shared", "scoped"] as const)(
     "admits the %s SQLite store before repair and preserves its history",
     async (layout) => {
-      const root = fs.realpathSync.native(tempDirs.make("o-sqlite-session-startup-"));
+      const root = fs.realpathSync.native(tempDirs.make("aurotrone-sqlite-session-startup-"));
       const stateDir = path.join(root, "state");
       await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
         const env = { ...process.env };
         const agentId = "qa";
         const storePath =
           layout === "shared" ? path.join(root, "custom", "shared.sqlite") : undefined;
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           ...fleetConfig(layout === "scoped" ? ["qa", "main"] : ["qa"]),
           ...(storePath ? { session: { store: storePath } } : {}),
         };
@@ -391,7 +391,7 @@ describe("runStartupSessionMaintenanceForTest", () => {
         expect(loadExactSessionEntry(scope)?.entry.sessionId).toBe(scope.sessionId);
         await runGatewaySessionStartupMaintenance({ databases, log });
 
-        const reopened = openOAgentDatabase(options);
+        const reopened = openAurotroneAgentDatabase(options);
         expect(sessionTranscriptIndexNeedsReconcile(reopened.db, scope.sessionId)).toBe(false);
         const history = await readSessionMessagesPageWithStatsAsync(scope, {
           maxMessages: 10,
@@ -404,7 +404,7 @@ describe("runStartupSessionMaintenanceForTest", () => {
         expect(log.warn).not.toHaveBeenCalled();
         if (layout === "shared") {
           expect(reopened.agentId).toBe("main");
-          expect(fs.existsSync(resolveOAgentSqlitePath({ agentId, env }))).toBe(false);
+          expect(fs.existsSync(resolveAurotroneAgentSqlitePath({ agentId, env }))).toBe(false);
         }
         if (layout === "scoped") {
           expect(needsReconcile(peerOptions, peerScope.sessionId)).toBe(true);
@@ -415,10 +415,10 @@ describe("runStartupSessionMaintenanceForTest", () => {
   );
 
   it("preserves the retired-root legacy source until a configured Doctor import", async () => {
-    const stateDir = fs.realpathSync.native(tempDirs.make("o-legacy-session-startup-"));
+    const stateDir = fs.realpathSync.native(tempDirs.make("aurotrone-legacy-session-startup-"));
     const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_PROFILE: "migration" };
     const storePath = path.join(stateDir, "sessions", "sessions.json");
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const original = JSON.stringify({
       "agent:main:legacy": { sessionId: "legacy-session", updatedAt: 1 },
     });

@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as terminal from "../../packages/terminal-core/src/note.js";
 import { loadExecApprovalsReadOnly } from "../infra/exec-approvals-store.js";
 import { saveExecApprovals, testing } from "../infra/exec-approvals-store.test-support.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import {
   createDoctorPrompterFixture,
@@ -18,7 +18,7 @@ import {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   testing.reset();
 });
 
@@ -65,7 +65,7 @@ it("reports only new detection notices when legacy state needs another scan", as
 });
 
 it("has pending work while preflight left state to migrate or the store holds obsolete grants", async () => {
-  await withTestDir({ prefix: "o-legacy-state-pending-" }, async (home) => {
+  await withTestDir({ prefix: "aurotrone-legacy-state-pending-" }, async (home) => {
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
     vi.spyOn(terminal, "note").mockImplementation(() => {});
     const cfg = {};

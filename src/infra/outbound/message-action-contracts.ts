@@ -21,7 +21,7 @@ import type {
 } from "../../channels/plugins/types.public.js";
 import type { ChannelProgressDraftCompositorSnapshot } from "../../channels/progress-draft-compositor.types.js";
 import type { TelegramPostingRestriction } from "../../channels/telegram-posting-restrictions.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MessageActionAuthorization } from "../../gateway/message-action-turn-capability.js";
 import type { OutboundMediaAccess } from "../../media/load-options.js";
 import type { GatewayClientMode, GatewayClientName } from "../../utils/message-channel.js";
@@ -271,7 +271,7 @@ export function resolveMessageActionMessageId(payload: unknown): string | undefi
 }
 
 export type ResolvedActionContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   params: Record<string, unknown>;
   idempotencyKey?: string;
   channel: ChannelId;

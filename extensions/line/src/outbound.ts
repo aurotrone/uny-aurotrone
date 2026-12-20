@@ -3,18 +3,18 @@ import {
   createAcceptedChannelDeliveryResult,
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import { createChannelMessageAdapterFromOutbound } from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createAttachedChannelResultAdapter,
   createEmptyChannelResult,
-} from "o/plugin-sdk/channel-send-result";
-import type { ChannelPlugin, OConfig } from "o/plugin-sdk/core";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveOutboundMediaAccess } from "o/plugin-sdk/outbound-media";
-import { resolveOutboundMediaUrls } from "o/plugin-sdk/reply-payload";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/channel-send-result";
+import type { ChannelPlugin, AurotroneConfig } from "aurotrone/plugin-sdk/core";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveOutboundMediaAccess } from "aurotrone/plugin-sdk/outbound-media";
+import { resolveOutboundMediaUrls } from "aurotrone/plugin-sdk/reply-payload";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
 import { buildLineMediaMessage } from "./outbound-media.js";
 import { buildLineQuickReplyFallbackText } from "./quick-reply-fallback.js";
 import {
@@ -367,7 +367,7 @@ export const lineOutboundAdapter: NonNullable<ChannelPlugin<ResolvedLineAccount>
   }),
 };
 
-export const lineMessageAdapter = createChannelMessageAdapterFromOutbound<OConfig>({
+export const lineMessageAdapter = createChannelMessageAdapterFromOutbound<AurotroneConfig>({
   id: "line",
   capabilities: {
     text: true,

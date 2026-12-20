@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { TempHomeEnv } from "../test-utils/temp-home.js";
 import { createCliRuntimeCapture } from "./test-runtime-capture.js";
@@ -115,7 +115,7 @@ vi.mock("../utils.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../utils.js")>()),
   displayString: (input: string) => input,
   pathExists,
-  resolveConfigDir: () => "/tmp/o-config",
+  resolveConfigDir: () => "/tmp/aurotrone-config",
   sleep: vi.fn(async () => undefined),
 }));
 
@@ -134,7 +134,7 @@ vi.mock("../plugins/update.js", async (importOriginal) => ({
 // mock-isolation: Deferred completion supplies convergence facts without running Doctor or plugin installs.
 vi.mock("../commands/doctor/shared/post-core-plugin-convergence.js", () => ({
   runPostCorePluginConvergence: vi.fn(
-    async (params: { cfg: OConfig; baselineInstallRecords?: unknown }) => ({
+    async (params: { cfg: AurotroneConfig; baselineInstallRecords?: unknown }) => ({
       ...postCoreConvergenceResult(),
       config: params.cfg,
       installRecords: params.baselineInstallRecords ?? {},
@@ -160,7 +160,7 @@ export const { readConfigFileSnapshot, replaceConfigFile, mutateConfigFileWithRe
 export const { resolveGatewayInstallEntrypoint } = await import("../daemon/gateway-entrypoint.js");
 export const { updateFinalizeCommand } = await import("./update-cli/update-command-finalize.js");
 const { updateCommand } = await import("./update-cli/update-command.js");
-const { closeOStateDatabaseForTest } = await import("../state/o-state-db.js");
+const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
 const packageJson = await import("../infra/package-json.js");
 const postCorePluginConvergence =
   await import("../commands/doctor/shared/post-core-plugin-convergence.js");
@@ -173,8 +173,8 @@ export function installDeferredCompletionFixture() {
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   let tempHome: TempHomeEnv | undefined;
   const createCaseDir = (prefix: string) => dirs.make(`${prefix}-`);
-  const FRESH_POST_UPDATE_ENTRYPOINT = "/tmp/o-updated-entry.mjs";
-  const baseConfig: OConfig = {};
+  const FRESH_POST_UPDATE_ENTRYPOINT = "/tmp/aurotrone-updated-entry.mjs";
+  const baseConfig: AurotroneConfig = {};
   const baseSnapshot = createUpdateCliBaseSnapshot(baseConfig);
 
   const { syncPluginCall, lastReplaceConfigCall, setupConfigMutationWithRetryMock, getLogOutput } =
@@ -222,7 +222,7 @@ export function installDeferredCompletionFixture() {
     runPostCoreCommand({ yes: true, restart: false }, env);
 
   beforeEach(async () => {
-    tempHome = await createTempHomeEnv("o-deferred-completion-");
+    tempHome = await createTempHomeEnv("aurotrone-deferred-completion-");
     vi.resetAllMocks();
     sourceRuntimeCompletion.mockResolvedValue({ changed: false });
     resetRuntimeCapture();
@@ -274,7 +274,7 @@ export function installDeferredCompletionFixture() {
     });
   });
   afterEach(async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     await tempHome?.restore();

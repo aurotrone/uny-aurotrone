@@ -6,7 +6,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { appendTranscriptMessage } from "../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -19,7 +19,7 @@ it(
   "keeps targeted cron turns stoppable and marks the chat unread only for a visible reply",
   { timeout: 180_000 },
   async ({ signal }) => {
-    await withOTestState(kernelGatewayTestStateOptions("cron-session-stop"), async () => {
+    await withAurotroneTestState(kernelGatewayTestStateOptions("cron-session-stop"), async () => {
       let jobId = "";
       let watchedChat = "";
       let cronRunId: string | undefined;

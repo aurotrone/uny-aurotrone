@@ -10,9 +10,9 @@ const envSnapshot = captureEnv([
   "AUROTRONE_BUNDLED_PLUGINS_DIR",
   "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
 ]);
-const emptyBundledPluginsDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-empty-plugins-"));
+const emptyBundledPluginsDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-empty-plugins-"));
 const externalPluginRoot = fs.mkdtempSync(
-  path.join(os.tmpdir(), "o-provider-policy-external-"),
+  path.join(os.tmpdir(), "aurotrone-provider-policy-external-"),
 );
 fs.writeFileSync(
   path.join(externalPluginRoot, "provider-policy-api.js"),

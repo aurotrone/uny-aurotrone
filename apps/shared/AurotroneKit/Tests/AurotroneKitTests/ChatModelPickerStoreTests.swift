@@ -1,10 +1,10 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-private func pickerModel(_ selectionID: String, manualSelectionAllowed: Bool? = nil) -> OChatModelChoice {
+private func pickerModel(_ selectionID: String, manualSelectionAllowed: Bool? = nil) -> AurotroneChatModelChoice {
     let parts = selectionID.split(separator: "/", maxSplits: 1).map(String.init)
-    return OChatModelChoice(
+    return AurotroneChatModelChoice(
         modelID: parts.count == 2 ? parts[1] : selectionID,
         name: selectionID,
         provider: parts.count == 2 ? parts[0] : "test",
@@ -36,7 +36,7 @@ private func withPickerStore(_ body: (ChatModelPickerStore, UserDefaults) throws
     @Test func `recents dedupe move to front cap and skip invalid ids`() throws {
         try withPickerStore { store, _ in
             store.recordRecent("")
-            store.recordRecent(OChatViewModel.defaultModelSelectionID)
+            store.recordRecent(AurotroneChatViewModel.defaultModelSelectionID)
             for id in ["one", "two", "three", "four", "five", "six"] {
                 store.recordRecent(id)
             }
@@ -102,7 +102,7 @@ private func withPickerStore(_ body: (ChatModelPickerStore, UserDefaults) throws
     }
 
     @Test func `missing default provider does not mark other as default`() {
-        let unqualified = OChatModelChoice(
+        let unqualified = AurotroneChatModelChoice(
             modelID: "local-model",
             name: "Local",
             provider: "",
@@ -133,7 +133,7 @@ private func withPickerStore(_ body: (ChatModelPickerStore, UserDefaults) throws
 
     @Test func `qualified global default matches provider model pair`() {
         let model = pickerModel("openai/gpt")
-        let qualifiedModelID = OChatModelChoice(
+        let qualifiedModelID = AurotroneChatModelChoice(
             modelID: "openai/gpt",
             name: "GPT",
             provider: "openai",

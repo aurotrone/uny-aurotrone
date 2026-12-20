@@ -1,5 +1,5 @@
-import { buildCopilotIdeHeaders } from "o/plugin-sdk/provider-auth";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
+import { buildCopilotIdeHeaders } from "aurotrone/plugin-sdk/provider-auth";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   buildUsageHttpErrorSnapshot,
   fetchJson,
@@ -7,8 +7,8 @@ import {
   PROVIDER_LABELS,
   type ProviderUsageSnapshot,
   type UsageWindow,
-} from "o/plugin-sdk/provider-usage";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-usage";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { PUBLIC_GITHUB_COPILOT_DOMAIN } from "./domain.js";
 
 type CopilotUsageResponse = {

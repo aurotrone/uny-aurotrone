@@ -24,12 +24,12 @@ import { CommandProcessCleanupError } from "../process/exec-result.js";
 import { retainCommandProcessCleanup } from "../process/exec-spawn.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  reconcileOStateSchemaPublication,
-} from "../state/o-state-db.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  reconcileAurotroneStateSchemaPublication,
+} from "../state/aurotrone-state-db.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { notifyUpdateRunPhase } from "./update-run-notice.runtime.js";
 import { startUpdateRunWatcher, wakeUpdateRunWatcher } from "./update-run-watcher.js";
@@ -43,11 +43,11 @@ const observation = vi.hoisted(() => ({
   http: vi.fn(),
   settle: vi.fn(),
 }));
-vi.mock("../state/o-state-schema-publication.async.js", async (original) => ({
-  ...(await original<typeof import("../state/o-state-schema-publication.async.js")>()),
-  reconcileOStateSchemaPublicationAsync: async (
-    ...args: Parameters<typeof reconcileOStateSchemaPublication>
-  ) => reconcileOStateSchemaPublication(...args),
+vi.mock("../state/aurotrone-state-schema-publication.async.js", async (original) => ({
+  ...(await original<typeof import("../state/aurotrone-state-schema-publication.async.js")>()),
+  reconcileAurotroneStateSchemaPublicationAsync: async (
+    ...args: Parameters<typeof reconcileAurotroneStateSchemaPublication>
+  ) => reconcileAurotroneStateSchemaPublication(...args),
 }));
 vi.mock("../infra/update-run-reconciliation.js", async (original) => ({
   ...(await original<typeof import("../infra/update-run-reconciliation.js")>()),
@@ -56,18 +56,18 @@ vi.mock("../infra/update-run-reconciliation.js", async (original) => ({
   ) => reconcileUpdateRunsInNativeKernelForTest(...args),
 }));
 vi.mock("../infra/update-run-interruption-worker.js", async () => {
-  const { withExistingOStateDatabaseArtifactPreservingReadOnly } =
-    await import("../state/o-state-db-readonly.js");
+  const { withExistingAurotroneStateDatabaseArtifactPreservingReadOnly } =
+    await import("../state/aurotrone-state-db-readonly.js");
   return {
     readInterruptedUpdateCandidateAsync: vi.fn(
       async (options: import("../infra/update-run-codec.js").UpdateRunLedgerOptions) =>
-        withExistingOStateDatabaseArtifactPreservingReadOnly(
+        withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
           ({ db }) => readInterruptedUpdateCandidate(db),
           options,
         ),
     ),
     persistInterruptedUpdateObservationAsync: async (
-      context: OStateWorkerContext,
+      context: AurotroneStateWorkerContext,
       input: InterruptedUpdateSettlement,
       signal?: AbortSignal,
     ) => {
@@ -96,9 +96,9 @@ vi.mock("../infra/update-run-driver.js", async (original) => ({
   inspectUpdateRunDriver: (driver: { pid: number }) =>
     driver.pid === 23457 ? observation.previousDriver : observation.driver,
 }));
-vi.mock("../infra/o-root.js", async (original) => ({
-  ...(await original<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => "/synthetic/o",
+vi.mock("../infra/aurotrone-root.js", async (original) => ({
+  ...(await original<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => "/synthetic/aurotrone",
 }));
 vi.mock("../infra/package-json.js", () => ({ readPackageVersion: async () => "2026.9.4" }));
 vi.mock("../infra/update-git-runtime.js", () => ({
@@ -154,15 +154,15 @@ afterEach(async () => {
   await lifecycle.stop();
   watcher = undefined;
   await scheduler.stop();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 
 it("does not send an old acknowledged outcome when the Gateway starts again", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const previous = createUpdateRun({ trigger: "chat", origin: { sessionKey: "agent:main:main" } });
   recordUpdateRunStep(previous.runId, { step: "notice:ack", status: "completed" });
   finishUpdateRun(previous.runId, { status: "succeeded" });
@@ -182,7 +182,7 @@ it("does not send an old acknowledged outcome when the Gateway starts again", as
 });
 
 it("keeps an active completion behind its activation notice", async () => {
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const run = createUpdateRun({ trigger: "cli" });
   recordUpdateRunStep(run.runId, { step: "notice:ack", status: "completed" });
   recordUpdateRunPhase(run.runId, "activating");
@@ -323,7 +323,7 @@ it.each([
     });
   }
   if (boundary === "recovery") {
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare(
         "INSERT INTO config_machine_state(state_key,value_json,updated_at_ms) VALUES(?,?,?)",
       )

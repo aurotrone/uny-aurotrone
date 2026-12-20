@@ -4,9 +4,9 @@ import {
   setActivePluginRegistry,
   type PluginRuntime,
   type RuntimeEnv,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { chunkMarkdownTextWithMode, resolveChunkMode } from "o/plugin-sdk/reply-chunking";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { chunkMarkdownTextWithMode, resolveChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { matrixPlugin } from "../../channel.js";
 import { setMatrixRuntime } from "../../runtime.js";

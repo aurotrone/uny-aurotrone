@@ -1,4 +1,4 @@
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import type { MsgContext } from "../templating.js";
 import {

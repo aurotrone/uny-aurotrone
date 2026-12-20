@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import {
   admitSqliteSchema,
   getAdmittedSqliteSchemaFacts,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { TEAM_REPORTS_POSTGRES_SCHEMA_SQL } from "./src/store-postgres-schema.js";
 import { TEAM_REPORTS_SCHEMA_VERSION } from "./src/store-schema.js";
 import { openTeamReportsDatabase } from "./src/store.worker.js";

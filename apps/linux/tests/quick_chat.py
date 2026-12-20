@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import signal
 import socket
 import struct
 import threading
@@ -16,7 +17,7 @@ from window_chrome import WindowChromeFixture
 FIRST_REPLY = "I found three changes worth highlighting."
 CONTINUED_REPLY = FIRST_REPLY + " The release also improves startup and recovery."
 NEXT_DRAFT = "Keep this next draft."
-WIDGET_PATH = "/__o__/canvas/documents/counter/index.html"
+WIDGET_PATH = "/__aurotrone__/canvas/documents/counter/index.html"
 AGENT_BUTTON_ROLES = ("button", "push button", "combo box")
 WIDGET_DOCUMENT = b"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>Release checklist</title><meta name="color-scheme" content="light dark">
@@ -52,7 +53,7 @@ class QuickChatFixture(GatewayFixture):
         self.hold_next_ack = False
         self.quickchat_window = None
         self.checks = []
-        self.canvas_surface = f"http://127.0.0.1:{self.server_port}/__o__/cap/quickchat-fixture"
+        self.canvas_surface = f"http://127.0.0.1:{self.server_port}/__aurotrone__/cap/quickchat-fixture"
         self.widget_loads = 0
         self.widget_state = None
         self.widget_hit_windows = {}
@@ -174,20 +175,20 @@ class QuickChatFixture(GatewayFixture):
         def state():
             present = bus.call_sync(
                 "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                "NameHasOwner", GLib.Variant("(s)", ("ai.o.Desktop",)), None,
+                "NameHasOwner", GLib.Variant("(s)", ("ai.aurotrone.Desktop",)), None,
                 Gio.DBusCallFlags.NONE, 1000, None,
             ).unpack()[0]
             if not present:
                 return None
             owner = bus.call_sync(
                 "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                "GetConnectionUnixProcessID", GLib.Variant("(s)", ("ai.o.Desktop",)),
+                "GetConnectionUnixProcessID", GLib.Variant("(s)", ("ai.aurotrone.Desktop",)),
                 None, Gio.DBusCallFlags.NONE, 1000, None,
             ).unpack()[0]
             if owner != app.pid:
                 raise RuntimeError("Quick Chat bridge belongs to another process")
             value = json.loads(bus.call_sync(
-                "ai.o.Desktop", "/ai/o/Desktop", "ai.o.Desktop1", "GetState",
+                "ai.aurotrone.Desktop", "/ai/aurotrone/Desktop", "ai.aurotrone.Desktop1", "GetState",
                 None, None, Gio.DBusCallFlags.NONE, 1000, None,
             ).unpack()[0])
             return value if value["ready"] else None
@@ -382,13 +383,20 @@ class QuickChatFixture(GatewayFixture):
             raise RuntimeError("The Quick Chat error banner overlaps the agent selector")
         self.record("the collapsed error banner leaves the agent selector clear")
 
+        dashboard = next(
+            parts[0] for line in self.chrome.command("wmctrl", "-lp").splitlines()
+            if len(parts := line.split(None, 4)) == 5 and parts[2] == str(app.pid)
+            and parts[0] != self.quickchat_window
+        )
+        self.chrome.command("xdotool", "windowminimize", dashboard)
+        self.chrome.until(lambda: "Iconic" in self.chrome.state(dashboard), "minimized dashboard")
         for count, command, text, is_error in (
             (6, "/btw What is 17 * 19?", "323", False),
             (7, "/side Explain this error.", "The side question could not be answered.", True),
         ):
             fill(command)
             self.hold_next_ack = True
-            click("Send message")
+            self.chrome.command("xdotool", "key", "--clearmodifiers", "ctrl+Return")
             send = self.wait_for_send(count)
             send["client"].send_json({
                 "type": "event", "event": "chat.side_result", "payload": {
@@ -402,17 +410,35 @@ class QuickChatFixture(GatewayFixture):
                     "state": "final",
                 },
             })
-            self.acknowledge(send)
             if is_error:
-                wait("", ("alert", "notification"), prefix=True, predicate=lambda node:
-                     node.get_state_set().contains(Atspi.StateType.SHOWING))
+                self.chrome.manager.send_signal(signal.SIGSTOP)
+                try:
+                    self.acknowledge(send)
+                    wait("", ("alert", "notification"), prefix=True, predicate=lambda node:
+                         node.get_state_set().contains(Atspi.StateType.SHOWING))
+                    time.sleep(0.122)
+                finally:
+                    self.chrome.manager.send_signal(signal.SIGCONT)
             else:
+                self.acknowledge(send)
                 wait(text)
+            self.chrome.until(lambda: "Normal" in self.chrome.state(dashboard), "restored dashboard")
             self.capture("side-error" if is_error else "side-answer")
+            self.chrome.until(
+                lambda: int(self.quickchat_window, 16) == int(self.chrome.command("xdotool", "getactivewindow")),
+                "Quick Chat keyboard focus after Ctrl+Enter",
+            )
             fill("A new question")
             wait("Send message", ("button", "push button"), predicate=lambda node:
                  node.get_state_set().contains(Atspi.StateType.SENSITIVE))
-        self.record("side answers and errors survive a textless final before acknowledgement")
+        self.record("Ctrl+Enter keeps side answers and errors visible after opening the dashboard")
+        self.chrome.command("xdotool", "mousemove", "--window", dashboard, "50", "200", "click", "1")
+        self.chrome.until(
+            lambda: int(self.chrome.command("xdotool", "getactivewindow")) == int(dashboard, 16)
+            and "IsUnMapped" in self.chrome.command("xwininfo", "-id", self.quickchat_window),
+            "Quick Chat to dismiss on a later dashboard click",
+        )
+        self.record("clicking the dashboard dismisses Quick Chat after a side question")
         if self.failure:
             raise RuntimeError(self.failure)
         self.passed = True
@@ -445,7 +471,7 @@ class QuickChatHandler(FixtureHandler):
 
     def do_GET(self):
         if self.headers.get("Upgrade", "").lower() != "websocket":
-            if self.path == "/__o__/cap/quickchat-fixture" + WIDGET_PATH:
+            if self.path == "/__aurotrone__/cap/quickchat-fixture" + WIDGET_PATH:
                 with self.server.lock:
                     self.server.widget_loads += 1
                 self.reply(200, WIDGET_DOCUMENT, "text/html; charset=utf-8")

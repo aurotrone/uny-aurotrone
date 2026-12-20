@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveConfiguredContextTokenLimits } from "./context-resolution.js";
 import { isLocalProviderEndpoint } from "./provider-attribution.js";
 
@@ -24,7 +24,7 @@ function normalizePositiveInt(value: unknown): number | null {
 }
 
 export function resolveContextWindowInfo(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   modelId: string;
   modelContextTokens?: number;

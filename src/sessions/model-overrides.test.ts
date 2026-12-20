@@ -4,7 +4,7 @@ import type { SessionEntry } from "../config/sessions.js";
 import { contextBudgetStatusFixture } from "../config/sessions/context-budget.test-support.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   applyModelOverrideToSessionEntry,
   MODEL_SELECTION_LOCKED_MESSAGE,
@@ -321,7 +321,7 @@ describe("stored model overrides", () => {
   });
 
   it("reloads parent model choices after in-process writes", async () => {
-    const state = await createOTestState({ label: "stored-model-overrides" });
+    const state = await createAurotroneTestState({ label: "stored-model-overrides" });
     const parent = { agentId: "main", sessionKey: "agent:main:telegram:dm:parent" };
     const resolve = () =>
       resolveStoredModelOverrideAsync({

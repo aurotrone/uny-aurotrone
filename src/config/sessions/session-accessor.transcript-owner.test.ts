@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { captureThrown } from "../../../test/helpers/capture-thrown.js";
 import { AgentSelectionRequiredError } from "../../agents/agent-scope-config.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { retainLegacyDefaultAgentId } from "../legacy.default-agent-owner.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   appendTranscriptMessage,
   appendTranscriptMessageSync,
@@ -35,7 +35,7 @@ import {
 } from "./transcript-write-context.js";
 import type { InternalSessionEntry } from "./types.js";
 
-const fleetConfig = (storePath: string, owner?: string): OConfig => ({
+const fleetConfig = (storePath: string, owner?: string): AurotroneConfig => ({
   agents: {
     ownership: "explicit",
     ...(owner ? { defaults: { sessionStore: { agentId: owner } } } : {}),
@@ -44,7 +44,7 @@ const fleetConfig = (storePath: string, owner?: string): OConfig => ({
   session: { store: storePath },
 });
 
-function turnOptions(config: OConfig, content: string) {
+function turnOptions(config: AurotroneConfig, content: string) {
   return { config, messages: [message(content)], updateMode: "none" as const };
 }
 
@@ -286,7 +286,7 @@ it("checks the current transcript writer without loading session snapshots", () 
     const skillsSnapshot = { prompt: "retained skills", skills: [] };
     await seed(scope, { ...expectedOwner, skillsSnapshot });
     const target = resolveSqliteTranscriptScope(scope);
-    const database = openOAgentDatabase(toDatabaseOptions(target));
+    const database = openAurotroneAgentDatabase(toDatabaseOptions(target));
     const check = (owner: typeof expectedOwner) =>
       assertLockedTranscriptWriteAllowed(database, target, { ...scope, expectedOwner: owner });
     const entry = check(expectedOwner);

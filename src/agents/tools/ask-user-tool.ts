@@ -62,7 +62,7 @@ type AskUserQuestionState = {
 };
 
 const askUserQuestions = resolveGlobalMap<string, AskUserQuestionState>(
-  Symbol.for("o.askUserQuestions"),
+  Symbol.for("aurotrone.askUserQuestions"),
 );
 
 export { normalizeAskUserParams } from "./ask-user-tool-normalization.js";

@@ -3,7 +3,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { AgentSelectionRequiredError } from "../agents/agent-scope-config.js";
 import { normalizeChatChannelId } from "../channels/ids.js";
 import { listRouteBindings } from "../config/bindings.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentRoute } from "./resolve-route.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId, normalizeAgentId } from "./session-key.js";
 
@@ -18,7 +18,7 @@ function normalizeConfiguredChannelKey(raw?: string | null): string {
   return normalizeChatChannelId(raw) ?? normalizeLowercaseStringOrEmpty(raw);
 }
 
-function listConfiguredChannelIds(cfg: OConfig): string[] {
+function listConfiguredChannelIds(cfg: AurotroneConfig): string[] {
   if (!hasRecord(cfg.channels)) {
     return [];
   }
@@ -34,7 +34,7 @@ function listConfiguredChannelIds(cfg: OConfig): string[] {
     .toSorted();
 }
 
-function listConfiguredChannelAccountIds(cfg: OConfig, channelId: string): string[] {
+function listConfiguredChannelAccountIds(cfg: AurotroneConfig, channelId: string): string[] {
   if (!hasRecord(cfg.channels)) {
     return [];
   }
@@ -61,7 +61,7 @@ function addTarget(byAgent: Map<string, Set<string>>, agentId: string, channel: 
   byAgent.set(normalizedAgentId, channels);
 }
 
-export function collectChannelRouteTargets(cfg: OConfig): ChannelRouteTarget[] {
+export function collectChannelRouteTargets(cfg: AurotroneConfig): ChannelRouteTarget[] {
   const byAgent = new Map<string, Set<string>>();
 
   for (const binding of listRouteBindings(cfg)) {

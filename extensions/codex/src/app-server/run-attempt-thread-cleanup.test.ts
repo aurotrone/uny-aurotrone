@@ -3,7 +3,7 @@ import { setImmediate as yieldEventLoop } from "node:timers/promises";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { CodexAppServerClient } from "./client.js";
@@ -65,7 +65,7 @@ async function initialize(harness: Harness, since = 0) {
     harness,
     "initialize",
     {
-      userAgent: `o/${CODEX_APP_SERVER_VERSION} (macOS; test)`,
+      userAgent: `aurotrone/${CODEX_APP_SERVER_VERSION} (macOS; test)`,
     },
     since,
   );
@@ -134,7 +134,7 @@ describe("Codex app-server main thread cleanup", () => {
       onWrite(line, send) {
         const { id, method } = JSON.parse(line) as { id: number; method: string };
         if (method === "initialize") {
-          send({ id, result: { userAgent: `o/${CODEX_APP_SERVER_VERSION} (macOS; test)` } });
+          send({ id, result: { userAgent: `aurotrone/${CODEX_APP_SERVER_VERSION} (macOS; test)` } });
         } else if (method === "configRequirements/read") {
           send({ id, result: { requirements: null } });
         } else if (method === "thread/start") {

@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { fetchWithSsrFGuard } from "../../infra/net/fetch-guard.js";
 import type { MediaExecutionContext } from "../../media-understanding/provider-execution.js";
 import type { MediaUnderstandingProvider } from "../../media-understanding/provider-types.js";
@@ -39,7 +39,7 @@ vi.mock("../../agents/prepared-model-catalog.js", () => ({
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 const imageBytes = createSolidPngBuffer(2, 2, { r: 255, g: 0, b: 0 });
 const activeModel = { provider: "ollama", model: "qwen3:4b" };
-const configuredVision: OConfig = {
+const configuredVision: AurotroneConfig = {
   agents: { defaults: { model: { primary: "ollama/qwen3:4b" } } },
   tools: {
     media: {
@@ -74,7 +74,7 @@ function prepare(
 }
 
 beforeAll(async () => {
-  workspaceDir = tempDirs.make("o-agent-image-understanding-");
+  workspaceDir = tempDirs.make("aurotrone-agent-image-understanding-");
   imagePath = path.join(workspaceDir, "square.png");
   await fs.writeFile(imagePath, imageBytes);
 });
@@ -108,7 +108,7 @@ it.each([
   if (failure === "empty response") {
     describeImage.mockResolvedValue({ text: "   " });
   }
-  const cfg: OConfig = source
+  const cfg: AurotroneConfig = source
     ? {
         ...configuredVision,
         tools: {

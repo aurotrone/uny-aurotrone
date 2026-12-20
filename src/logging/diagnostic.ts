@@ -1,7 +1,7 @@
 import { resolveCompactionTimeoutMs } from "../agents/embedded-agent-runner/compaction-safety-timeout.js";
 import { resolveActiveEmbeddedRunRecoveryBlocker } from "../agents/embedded-agent-runner/run-state.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   areDiagnosticsEnabledForProcess,
   emitInternalDiagnosticEvent as emitDiagnosticEvent,
@@ -108,7 +108,7 @@ type DiagnosticWorkSnapshot = {
 };
 
 type StartDiagnosticHeartbeatOptions = {
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
   emitMemorySample?: EmitDiagnosticMemorySample;
   sampleLiveness?: (now: number, work: DiagnosticWorkSnapshot) => DiagnosticLivenessSample | null;
   recoverStuckSession?: RecoverStuckSession;
@@ -471,7 +471,7 @@ let memoryPressureJob: GatewayScheduledJob | undefined;
 let detachHeartbeatOwner: (() => void) | undefined;
 let lastDiagnosticHeartbeatTickAt: number | undefined;
 let updateHeartbeatOptions:
-  | ((config?: OConfig, opts?: StartDiagnosticHeartbeatOptions) => void)
+  | ((config?: AurotroneConfig, opts?: StartDiagnosticHeartbeatOptions) => void)
   | undefined;
 
 function stopDiagnosticObservations() {
@@ -486,7 +486,7 @@ function stopDiagnosticObservations() {
 
 export function startGatewayDiagnosticHeartbeat(
   scheduler: GatewayScheduler,
-  initialConfig?: OConfig,
+  initialConfig?: AurotroneConfig,
   initialOpts?: StartDiagnosticHeartbeatOptions,
 ) {
   if (scheduler.signal.aborted) {

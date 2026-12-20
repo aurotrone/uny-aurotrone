@@ -25,7 +25,7 @@ function identity(manifestBytes, buildBytes) {
   JSON.parse(buildBytes.toString());
   return {
     version: manifest.version,
-    stateSchemaVersion: manifest.o.schemaVersions.state,
+    stateSchemaVersion: manifest.aurotrone.schemaVersions.state,
     manifestSha256: hash(manifestBytes),
     buildInfoSha256: hash(buildBytes),
   };
@@ -86,7 +86,7 @@ export function seedCronHistory(stateDir, artifactRoot, baselineRoot, candidateT
   const fixture = {
     baseline,
     candidate,
-    databasePath: path.join(stateDir, "state/o.sqlite"),
+    databasePath: path.join(stateDir, "state/aurotrone.sqlite"),
     storeKey: path.resolve(stateDir, "cron/jobs.json"),
     entries: jobs.map((job, index) => ({
       jobId: job.id,
@@ -193,7 +193,7 @@ function observeUpdateProcess() {
     fixture = readJson(fixturePath);
     assert.equal(
       fixture.databasePath,
-      path.join(process.env.AUROTRONE_STATE_DIR, "state/o.sqlite"),
+      path.join(process.env.AUROTRONE_STATE_DIR, "state/aurotrone.sqlite"),
     );
     const root = findInstalledPackageRoot(path.dirname(fs.realpathSync(process.argv[1])), 3);
     if (root) {

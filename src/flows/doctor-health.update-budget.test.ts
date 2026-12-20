@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { createUpdateRun, recordUpdateRunPhase } from "../infra/update-run-ledger.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createDoctorHealthContribution,
   recordDoctorHealthWarnings,
@@ -56,7 +56,7 @@ const observed = vi.hoisted(() => ({ now: 0, events: [] as string[] }));
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: vi.fn() }));
 vi.mock("./doctor-auth-health.js", () => ({
   runAuthProfileMigration: async () => {},
-  runAuthProfileDiagnostics: async (ctx: { cfg: OConfig }) => {
+  runAuthProfileDiagnostics: async (ctx: { cfg: AurotroneConfig }) => {
     observed.events.push("auth-inspection");
     observed.now += Object.keys(ctx.cfg.agents?.entries ?? {}).length * 1_000;
   },
@@ -167,8 +167,8 @@ it.each([
   { agentCount: 480, phase: "validation" },
   { agentCount: 3, phase: "activation" },
 ])("repairs $agentCount agents during $phase", async ({ agentCount, phase }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: Object.fromEntries(
@@ -192,7 +192,7 @@ it.each([
       { env },
     );
     recordUpdateRunPhase(run.runId, "validating", {}, { env });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const doctorStartedAt = startedAt + (phase === "validation" ? 20_000 : 600_000);
     observed.now = doctorStartedAt;
     const selected = selectContributions(

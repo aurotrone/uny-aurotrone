@@ -24,7 +24,7 @@ suite.define(() => {
           },
         });
         await page.goto(new URL("terminal/replay", suite.server.baseUrl).href);
-        const terminal = page.locator("o-terminal-page");
+        const terminal = page.locator("aurotrone-terminal-page");
         const canvas = terminal.locator(".tp-host canvas:visible").first();
         await canvas.waitFor();
         const bounds = await canvas.boundingBox();
@@ -131,7 +131,7 @@ suite.define(() => {
           },
         });
         await page.goto(`${suite.server.baseUrl}terminal`);
-        const terminal = page.locator("o-terminal-page");
+        const terminal = page.locator("aurotrone-terminal-page");
         await gateway.waitForRequest("terminal.open");
         const sessions = terminal.getByRole("button", { name: "Terminal sessions", exact: true });
         const picker = terminal.getByRole("region", { name: "Terminal sessions" });
@@ -192,7 +192,7 @@ suite.define(() => {
         });
         await page.goto(new URL("/terminal", suite.server.baseUrl).toString());
         await gateway.waitForRequest("connect");
-        const content = page.locator("o-terminal-page");
+        const content = page.locator("aurotrone-terminal-page");
         expect(
           await page
             .getByText("The terminal is unavailable.", { exact: true })
@@ -203,7 +203,7 @@ suite.define(() => {
         expect(
           await content.getByRole("button", { name: "New session", exact: true }).count(),
         ).toBe(0);
-        expect(await content.locator(":scope > o-panel-loading-skeleton").count()).toBe(1);
+        expect(await content.locator(":scope > aurotrone-panel-loading-skeleton").count()).toBe(1);
         await gateway.resolveDeferred("connect");
         await gateway.waitForRequest("terminal.open");
         expect(
@@ -213,9 +213,9 @@ suite.define(() => {
             .count(),
         ).toBe(0);
         expect(await gateway.getRequests("terminal.open")).toHaveLength(1);
-        await page.locator("o-terminal-page .tp").waitFor();
+        await page.locator("aurotrone-terminal-page .tp").waitFor();
         expect(
-          await page.locator("o-terminal-page > o-panel-loading-skeleton").count(),
+          await page.locator("aurotrone-terminal-page > aurotrone-panel-loading-skeleton").count(),
         ).toBe(0);
         await gateway.resolveDeferred("terminal.open");
         const current = content.locator(".tp-session.is-current");
@@ -243,11 +243,11 @@ suite.define(() => {
       });
       await page.goto(`${suite.server.baseUrl}terminal`);
       await waitForControlUiGatewayReady(page);
-      await page.locator("o-terminal-page").waitFor();
+      await page.locator("aurotrone-terminal-page").waitFor();
       const artifactDir = createControlUiE2eArtifactDir(`terminal-page-${scenario.reason}`);
       await page.screenshot({ path: path.join(artifactDir, "unavailable.png") });
 
-      const content = page.locator("o-terminal-page");
+      const content = page.locator("aurotrone-terminal-page");
       await content.getByText("The terminal is unavailable.").waitFor();
       expect(await gateway.getRequests("terminal.open")).toHaveLength(0);
       await content.getByRole("button", { name: "New session", exact: true }).click();

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { vi } from "vitest";
 import { z } from "zod";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveRuntimeWorkerUrl } from "../runtime-worker-url.js";
 import { logbookPortProvider } from "./logbook-port.js";
 import { teamReportsPortProvider } from "./team-reports-port.js";
@@ -13,15 +13,15 @@ export async function createTeamReportsPortFixture(root: string, sourceRoot: str
   const artifact = resolveRuntimeWorkerUrl(updatePreflightTeamReportsEntrypoint);
   await fs.mkdir(root, { recursive: true });
   await fs.copyFile(
-    path.join(sourceRoot, "o.plugin.json"),
-    path.join(root, "o.plugin.json"),
+    path.join(sourceRoot, "aurotrone.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
   );
   const manifest = z
     .looseObject({
       aurotrone: z.looseObject({ extensions: z.array(z.string()) }),
     })
     .parse(JSON.parse(await fs.readFile(path.join(sourceRoot, "package.json"), "utf8")));
-  manifest.o.extensions = ["./index.js"];
+  manifest.aurotrone.extensions = ["./index.js"];
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify(manifest));
   await fs.writeFile(path.join(root, "index.js"), "export default {};\n");
   await fs.writeFile(
@@ -32,7 +32,7 @@ export async function createTeamReportsPortFixture(root: string, sourceRoot: str
 }
 
 export async function activateUpdatePostgresPluginFixtures(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   bundledRoot: string,
 ) {

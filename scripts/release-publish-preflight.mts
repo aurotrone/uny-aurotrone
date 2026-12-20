@@ -51,8 +51,8 @@ import {
 } from "./lib/release-publish-state.mts";
 import { validateRetiredLineReason } from "./lib/release-version.mjs";
 import { verifyReleasePreflightToolingIdentity } from "./npm-preflight-tooling-identity.mjs";
-import { validateNpmPublishBoundary } from "./o-npm-extended-stable-release.mjs";
-import { verifyONpmResumeRun } from "./o-npm-resume-run.mts";
+import { validateNpmPublishBoundary } from "./aurotrone-npm-extended-stable-release.mjs";
+import { verifyAurotroneNpmResumeRun } from "./aurotrone-npm-resume-run.mts";
 import { findPickFollowUps, formatPickFollowUps } from "./release-backport-companions.mjs";
 import { authenticateFullReleaseValidationEvidence } from "./validate-full-release-validation-evidence.mjs";
 
@@ -133,7 +133,7 @@ export async function runReleasePublishPreflight(
       }
       validateNpmPublishBoundary(options.tag.slice(1), options.npmDistTag);
       if (
-        options.publishAurotroneNpm !== false &&
+        options.publishOpenauroNpm !== false &&
         options.pluginPublishScope !== "all-publishable"
       ) {
         throw new Error("Core npm publication requires plugin_publish_scope=all-publishable.");
@@ -164,15 +164,15 @@ export async function runReleasePublishPreflight(
         full_release_validation_run_id: options.fullReleaseValidationRunId,
         full_release_validation_run_attempt: options.fullReleaseValidationRunAttempt,
         preflight_run_id: options.preflightRunId,
-        o_npm_resume_run_id: options.oNpmResumeRunId,
+        aurotrone_npm_resume_run_id: options.aurotroneNpmResumeRunId,
         npm_telegram_run_id: options.npmTelegramRunId,
       })) {
         if (value !== undefined && value !== "" && !POSITIVE_ID.test(String(value))) {
           throw new Error(`${key} must be a positive integer.`);
         }
       }
-      if (options.oNpmResumeRunId && options.publishAurotroneNpm === false) {
-        throw new Error("o_npm_resume_run_id requires publish_o_npm=true.");
+      if (options.aurotroneNpmResumeRunId && options.publishOpenauroNpm === false) {
+        throw new Error("aurotrone_npm_resume_run_id requires publish_aurotrone_npm=true.");
       }
       if (Boolean(options.windowsNodeTag) !== Boolean(options.windowsNodeInstallerDigests)) {
         throw new Error(
@@ -209,7 +209,7 @@ export async function runReleasePublishPreflight(
   const includeStableCloseout =
     !options.tag.includes("-beta.") &&
     options.npmDistTag !== "extended-stable" &&
-    options.publishAurotroneNpm !== false;
+    options.publishOpenauroNpm !== false;
   let workflowRef = options.workflowRef.replace(/^refs\/(?:heads|tags)\//u, "");
   let toolingSha = context.toolingSha ?? "";
   await check(
@@ -261,7 +261,7 @@ export async function runReleasePublishPreflight(
       }
     },
   );
-  if (options.npmTelegramRunId && options.publishAurotroneNpm !== false) {
+  if (options.npmTelegramRunId && options.publishOpenauroNpm !== false) {
     rows.push(
       inspectPublishPreflightTelegramEvidence({
         repo: options.repo,
@@ -304,7 +304,7 @@ export async function runReleasePublishPreflight(
           "Fetch the candidate and current main with their history, then repeat preflight.",
       });
     }
-    if (options.publishAurotroneNpm !== false) {
+    if (options.publishOpenauroNpm !== false) {
       await check(
         "release.notes-range",
         "Release notes cover the final code.",
@@ -335,7 +335,7 @@ export async function runReleasePublishPreflight(
   }
   const client = createPublishPreflightEvidenceClient(options.repo);
   const evidenceRequired =
-    options.publishAurotroneNpm !== false ||
+    options.publishOpenauroNpm !== false ||
     options.pluginPublishScope === "all-publishable" ||
     Boolean(options.fullReleaseValidationRunId || options.preflightRunId);
   let evidenceReady = !evidenceRequired;
@@ -421,7 +421,7 @@ export async function runReleasePublishPreflight(
                       ? "extended-stable"
                       : "normal",
                 npmDistTag: options.npmDistTag,
-                publishAurotroneNpm: options.publishAurotroneNpm !== false,
+                publishOpenauroNpm: options.publishOpenauroNpm !== false,
                 pluginPublishScope: options.pluginPublishScope,
                 plugins: (options.plugins ?? "").split(/[\s,]+/u).filter(Boolean),
                 ...(options.windowsNodeTag
@@ -472,7 +472,7 @@ export async function runReleasePublishPreflight(
       evidenceReady = Boolean(sealedInputs && authenticated);
       for (const consumer of [
         "publisher",
-        ...(options.publishAurotroneNpm === false ? [] : ["core-npm"]),
+        ...(options.publishOpenauroNpm === false ? [] : ["core-npm"]),
         ...(includeStableCloseout ? ["stable-closeout"] : []),
       ] as const) {
         rows.push(
@@ -504,7 +504,7 @@ export async function runReleasePublishPreflight(
             pluginPublishScope: options.pluginPublishScope,
             plugins: options.plugins,
           });
-          if (options.publishAurotroneNpm !== false && result.version !== options.tag.slice(1)) {
+          if (options.publishOpenauroNpm !== false && result.version !== options.tag.slice(1)) {
             throw new Error(
               `Tagged package version ${result.version} does not match ${options.tag}.`,
             );
@@ -524,7 +524,7 @@ export async function runReleasePublishPreflight(
             npmDistTag: options.npmDistTag,
             plugins: inventory.npmPlugins,
             corePackages: inventory.corePackages,
-            publishAurotroneNpm: options.publishAurotroneNpm,
+            publishOpenauroNpm: options.publishOpenauroNpm,
             npmDecisions: sealedInputs?.npmDecisions,
           }),
       )
@@ -557,7 +557,7 @@ export async function runReleasePublishPreflight(
       warn(
         "plugin-npm.token-liveness",
         `${registry.bootstrapCandidates.length} package(s) are not visible in npm and may need the repository NPM_TOKEN bootstrap path; token liveness is unverified locally.`,
-        "Ask the release credential owner to confirm NPM_TOKEN readiness; see .agents/skills/release-o-maintainer/references/publication-recovery.md#check-the-bootstrap-token. Do not publish or rotate credentials during preflight.",
+        "Ask the release credential owner to confirm NPM_TOKEN readiness; see .agents/skills/release-aurotrone-maintainer/references/publication-recovery.md#check-the-bootstrap-token. Do not publish or rotate credentials during preflight.",
       );
     }
   }
@@ -571,7 +571,7 @@ export async function runReleasePublishPreflight(
           async () => {
             const result = await fetchNpmRegistryPackumentWithRetry({
               packageName: "aurotrone",
-              packageUrl: "https://registry.npmjs.org/o",
+              packageUrl: "https://registry.npmjs.org/aurotrone",
               maxBytes: 16 * 1024 * 1024,
               exactVersion: options.tag.slice(1),
             });
@@ -586,9 +586,9 @@ export async function runReleasePublishPreflight(
             const tags = requirePreflightRecord(packument["dist-tags"], "aurotrone dist-tags");
             const version = tags[options.npmDistTag];
             if (typeof version !== "string") {
-              throw new Error(`o@${options.npmDistTag} is missing.`);
+              throw new Error(`aurotrone@${options.npmDistTag} is missing.`);
             }
-            if (options.publishAurotroneNpm !== false && options.npmDistTag === "latest") {
+            if (options.publishOpenauroNpm !== false && options.npmDistTag === "latest") {
               const { checkPublishedStableCarry } =
                 await import("./check-release-stable-carry.mts");
               checkPublishedStableCarry(
@@ -624,7 +624,7 @@ export async function runReleasePublishPreflight(
         )
       : undefined;
   if (sourceSha) {
-    if (options.publishAurotroneNpm !== false) {
+    if (options.publishOpenauroNpm !== false) {
       await check(
         "github.release-admission",
         "Visible release metadata passed initial publication checks.",
@@ -659,8 +659,8 @@ export async function runReleasePublishPreflight(
       rows.push(...github.gates);
     }
   }
-  let resume = options.oNpmResumeRunId ?? "";
-  if (corePublished && options.publishAurotroneNpm !== false && npmEvidence) {
+  let resume = options.aurotroneNpmResumeRunId ?? "";
+  if (corePublished && options.publishOpenauroNpm !== false && npmEvidence) {
     const tarballSha512 = await check(
       "core-npm.immutable-bytes",
       "Published core tarball matches the prepared release bytes.",
@@ -681,13 +681,13 @@ export async function runReleasePublishPreflight(
           const version = options.tag.slice(1);
           const provenance = await fetchNpmRegistryPackumentWithRetry({
             packageName: "aurotrone",
-            packageUrl: `https://registry.npmjs.org/-/npm/v1/attestations/o@${version}`,
+            packageUrl: `https://registry.npmjs.org/-/npm/v1/attestations/aurotrone@${version}`,
             maxBytes: 4 * 1024 * 1024,
           });
           if (!provenance.ok) {
             throw new Error(`Published npm provenance returned HTTP ${provenance.status}.`);
           }
-          const original = await verifyONpmResumeRun({
+          const original = await verifyAurotroneNpmResumeRun({
             repo: options.repo,
             runId: resume,
             publication: { version, tarballSha512, document: provenance.packument },
@@ -697,7 +697,7 @@ export async function runReleasePublishPreflight(
           warn(
             "core-npm.resume-input",
             `Core package exists. Resume run ${resume}.`,
-            `-f o_npm_resume_run_id=${resume}`,
+            `-f aurotrone_npm_resume_run_id=${resume}`,
           );
         },
       );

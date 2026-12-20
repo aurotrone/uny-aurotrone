@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/2034b5a73662345075173074e903f806ce011080/extensions/minimax/thinking.ts
       revision: 2034b5a73662345075173074e903f806ce011080
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [minimax]
   runtimes: [embedded]

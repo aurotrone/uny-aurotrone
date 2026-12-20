@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as bundledSources from "./bundled-sources.js";
 import { createInstalledPluginIndexFixture } from "./gateway-startup.test-helpers.js";
@@ -84,14 +84,14 @@ function installedIndex(
   };
 }
 
-const updateResult = (config: OConfig, changed = true) => ({
+const updateResult = (config: AurotroneConfig, changed = true) => ({
   config,
   changed,
   outcomes: [],
 });
 
 describe("plugin release cohort package reconciliation", () => {
-  const makePluginDir = usePluginTempDir(afterEach, "o-cohort");
+  const makePluginDir = usePluginTempDir(afterEach, "aurotrone-cohort");
 
   afterEach(() => vi.restoreAllMocks());
   beforeEach(() => {
@@ -232,15 +232,15 @@ describe("plugin release cohort package reconciliation", () => {
 
   it.each(["update", "repair"])("reconciles the %s owner migration", async (phase) => {
     const legacyRoot = "/plugins/qqbot-legacy";
-    const canonicalRoot = "/plugins/o-qqbot";
+    const canonicalRoot = "/plugins/aurotrone-qqbot";
     const legacyRecords = {
       unrelated: npmRecord("@example/unrelated", "/plugins/unrelated"),
       qqbot: npmRecord("@aurotrone/qqbot@1.9.0", legacyRoot),
-      "o-qqbot": npmRecord("@tencent-connect/o-qqbot@2.0.1", canonicalRoot),
+      "aurotrone-qqbot": npmRecord("@tencent-connect/aurotrone-qqbot@2.0.1", canonicalRoot),
     } satisfies Record<string, PluginInstallRecord>;
     const canonicalRecords = {
       unrelated: legacyRecords.unrelated,
-      "o-qqbot": npmRecord("@tencent-connect/o-qqbot@2.0.3", canonicalRoot),
+      "aurotrone-qqbot": npmRecord("@tencent-connect/aurotrone-qqbot@2.0.3", canonicalRoot),
     } satisfies Record<string, PluginInstallRecord>;
     const config = {
       channels: { qqbot: { enabled: true, appId: "app", clientSecret: "secret" } },
@@ -248,14 +248,14 @@ describe("plugin release cohort package reconciliation", () => {
         load: { paths: [legacyRoot, `${legacyRoot}/index.js`, "/plugins/unrelated.js"] },
         installs: legacyRecords,
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const updatedConfig = { ...config, ...cohort.cohortConfig(canonicalRecords, config.plugins) };
     const legacyIndex = installedIndex(legacyRecords, pluginRecord("qqbot", legacyRoot));
     loadIndex
       .mockReturnValueOnce(legacyIndex)
       .mockReturnValueOnce(legacyIndex)
       .mockReturnValueOnce(
-        installedIndex(canonicalRecords, pluginRecord("o-qqbot", canonicalRoot)),
+        installedIndex(canonicalRecords, pluginRecord("aurotrone-qqbot", canonicalRoot)),
       );
     if (phase === "repair") {
       missingPayloads.mockResolvedValueOnce([
@@ -264,7 +264,7 @@ describe("plugin release cohort package reconciliation", () => {
     }
     update.mockImplementation(async ({ config: current }) => updateResult(current, false));
     update.mockResolvedValueOnce(
-      attachPluginInstallOwnerMigrations(updateResult(updatedConfig), { qqbot: "o-qqbot" }),
+      attachPluginInstallOwnerMigrations(updateResult(updatedConfig), { qqbot: "aurotrone-qqbot" }),
     );
 
     const result = await converge({ config });
@@ -272,7 +272,7 @@ describe("plugin release cohort package reconciliation", () => {
     if (phase === "repair") {
       const ordinaryUpdateRequest = update.mock.lastCall?.[0];
       expect(ordinaryUpdateRequest?.config).toEqual(updatedConfig);
-      expect(ordinaryUpdateRequest?.skipIds).toEqual(new Set(["qqbot", "o-qqbot"]));
+      expect(ordinaryUpdateRequest?.skipIds).toEqual(new Set(["qqbot", "aurotrone-qqbot"]));
     }
     expect(result.changed).toBe(true);
     expect(result.config.channels?.qqbot).toEqual(config.channels.qqbot);

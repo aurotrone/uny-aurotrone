@@ -11,7 +11,7 @@ import {
   upsertSessionEntryCore,
 } from "../../../src/config/sessions/session-accessor.js";
 import { resolveSessionStorePathForScope } from "../../../src/config/sessions/session-store-path.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import type { GatewayServer } from "../../../src/gateway/server-public.ts";
 import { coordinateWorkerPlacementDispatch } from "../../../src/gateway/worker-environments/placement-dispatch-coordinator.js";
 import { createCoordinatorTestService } from "../../../src/gateway/worker-environments/placement-dispatch-coordinator.test-support.js";
@@ -29,8 +29,8 @@ import {
 import { createWorkerWorkspaceOperationCoordinator } from "../../../src/gateway/worker-environments/workspace-operation-coordinator.js";
 import { runCommandWithTimeout } from "../../../src/process/exec.js";
 import { createDeferredCore } from "../../../src/shared/deferred.js";
-import { openOStateDatabase } from "../../../src/state/o-state-db.js";
-import { createOTestState } from "../../../src/test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../../src/state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../../../src/test-utils/ports.js";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
@@ -47,7 +47,7 @@ const sessionId = "setup-proof-session";
 suite.define(() => {
   it("holds browser and sessions_send input during sync, then runs each exactly once", async () => {
     const port = await getFreePort();
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "initial-setup-custody",
       layout: "home",
       env: { ...deviceGatewayEnv, AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
@@ -70,7 +70,7 @@ suite.define(() => {
         contextWindow: 128000,
         maxTokens: 4096,
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models,
         plugins: { enabled: false },
         tools: { sessions: { visibility: "all" } },
@@ -110,7 +110,7 @@ suite.define(() => {
         sidecarStartup: "start",
       });
       await gateway.startupSettled;
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const placements = createWorkerSessionPlacementStore({ database });
       const syncing = createDeferredCore();
       const dispatch = coordinateWorkerPlacementDispatch(
@@ -219,7 +219,7 @@ suite.define(() => {
           const url = new URL(controlUiSessionUrl(suite.server.baseUrl, sessionKey, "chat"));
           url.searchParams.set("gatewayUrl", `ws://127.0.0.1:${port}`);
           await page.goto(url.toString());
-          const confirmation = page.locator("o-gateway-url-confirmation");
+          const confirmation = page.locator("aurotrone-gateway-url-confirmation");
           await confirmation.waitFor();
           await confirmation
             .getByRole("button", { name: `Switch to 127.0.0.1:${port}`, exact: true })

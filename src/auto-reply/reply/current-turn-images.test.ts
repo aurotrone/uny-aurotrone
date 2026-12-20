@@ -54,7 +54,7 @@ describe("resolveCurrentTurnImages", () => {
   });
 
   it("hydrates Telegram-style state-relative media into native prompt images", async () => {
-    const base = tempDirs.make("o-current-turn-images-");
+    const base = tempDirs.make("aurotrone-current-turn-images-");
     const stateDir = path.join(base, "state");
     const cwd = path.join(base, "cwd");
     const relativePath = "media/inbound/telegram.jpg";
@@ -78,7 +78,7 @@ describe("resolveCurrentTurnImages", () => {
   });
 
   it("does not duplicate a prepared host-staged image during runner hydration", async () => {
-    const base = tempDirs.make("o-current-turn-images-");
+    const base = tempDirs.make("aurotrone-current-turn-images-");
     const stagingRoot = path.join(base, "media", "inbound", "staged");
     const attachment = await writeMedia("photo.png", "host-staged-image", stagingRoot);
     const prepared = await resolve({ media: [attachment] });
@@ -93,7 +93,7 @@ describe("resolveCurrentTurnImages", () => {
   });
 
   it("does not let a staging root expose sibling workspace images", async () => {
-    const base = tempDirs.make("o-current-turn-images-");
+    const base = tempDirs.make("aurotrone-current-turn-images-");
     const stagingRoot = path.join(base, "media", "inbound", "staged");
     const attachment = await writeMedia("private.png", "private-workspace-image", base);
     await fs.mkdir(stagingRoot, { recursive: true });

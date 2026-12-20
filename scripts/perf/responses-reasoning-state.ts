@@ -27,7 +27,7 @@ assert(globalThis.gc, "Use --expose-gc");
 const rounds = Number(values.rounds);
 assert(Number.isSafeInteger(rounds) && rounds > 0);
 const manifest: unknown = JSON.parse(
-  readFileSync("extensions/openai/o.plugin.json", "utf8"),
+  readFileSync("extensions/openai/aurotrone.plugin.json", "utf8"),
 );
 assert(isRecord(manifest));
 const catalog = normalizeModelCatalog(manifest.modelCatalog, {

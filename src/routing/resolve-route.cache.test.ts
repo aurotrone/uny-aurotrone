@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import * as configBindings from "../config/bindings.js";
 import type { AgentRouteBinding } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveAgentRoute,
   type ResolveAgentRouteInput,
@@ -16,7 +16,7 @@ function routeConfig(
   channel: string,
   bindings: Binding[],
   agentIds = bindings.map(([id]) => id),
-): OConfig {
+): AurotroneConfig {
   return {
     agents: { entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
     bindings: bindings.map(([agentId, match]) => ({
@@ -25,7 +25,7 @@ function routeConfig(
     })),
   };
 }
-function checkRoutes(cfg: OConfig, channel: string, checks: RouteCheck[]) {
+function checkRoutes(cfg: AurotroneConfig, channel: string, checks: RouteCheck[]) {
   for (const [input, agentId, matchedBy, sessionKey] of checks) {
     const route = resolveAgentRoute({ cfg, channel, accountId: "default", ...input });
     expect(route).toMatchObject({ agentId, matchedBy });
@@ -111,7 +111,7 @@ test("does not rescan full bindings across distinct channel/account cache entrie
     accountId: `acct-${index}`,
     peer: { kind: "direct" as const, id: `user-${index}` },
   });
-  const cfg: OConfig = { bindings: [{ agentId: "agent-0", match: input(0) }] };
+  const cfg: AurotroneConfig = { bindings: [{ agentId: "agent-0", match: input(0) }] };
   const route = (index: number) => resolveAgentRoute({ cfg, ...input(index) });
   const listBindingsSpy = vi.spyOn(configBindings, "listRouteBindings");
   try {

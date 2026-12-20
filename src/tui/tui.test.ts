@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
 import { MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE } from "../shared/assistant-error-format.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -59,20 +59,20 @@ it.each([
 });
 
 describe("resolveInitialTuiAgentId", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: {
-        main: { workspace: "/tmp/o" },
-        ops: { workspace: "/tmp/o/projects/ops" },
+        main: { workspace: "/tmp/aurotrone" },
+        ops: { workspace: "/tmp/aurotrone/projects/ops" },
       },
     },
   };
 
   it.each([
-    ["", undefined, "/tmp/o/projects/ops/src", "ops"],
-    ["agent:main:incident", "ops", "/tmp/o/projects/ops/src", "main"],
-    ["global", "ops", "/tmp/o", "ops"],
+    ["", undefined, "/tmp/aurotrone/projects/ops/src", "ops"],
+    ["agent:main:incident", "ops", "/tmp/aurotrone/projects/ops/src", "main"],
+    ["global", "ops", "/tmp/aurotrone", "ops"],
   ])("resolves initial owner for %s", (initialSessionInput, agentId, cwd, expected) => {
     vi.spyOn(process, "cwd").mockReturnValue(cwd);
     expect(
@@ -96,8 +96,8 @@ describe("resolveInitialTuiAgentId", () => {
   });
 
   it("uses the persisted fixed-store owner for an unscoped global session", () => {
-    vi.spyOn(process, "cwd").mockReturnValue("/tmp/o");
-    const restartConfig: OConfig = {
+    vi.spyOn(process, "cwd").mockReturnValue("/tmp/aurotrone");
+    const restartConfig: AurotroneConfig = {
       session: { scope: "global", store: "/tmp/shared.sqlite" },
       agents: {
         ownership: "explicit",
@@ -120,11 +120,11 @@ it.each([
 ] as const)(
   "selects owner and canonical key for %j",
   (raw, sessionScope, currentAgentId, key, agentId) => {
-    const agents: NonNullable<OConfig["agents"]> = {
+    const agents: NonNullable<AurotroneConfig["agents"]> = {
       ownership: "explicit",
       entries: { ops: {}, research: {} },
     };
-    const cfg: OConfig = currentAgentId === "research" ? { agents } : {};
+    const cfg: AurotroneConfig = currentAgentId === "research" ? { agents } : {};
     if (raw === "incident-42") {
       cfg.session = { store: "/tmp/shared.sqlite" };
       agents.defaults = { sessionStore: { agentId: "ops" } };
@@ -206,7 +206,7 @@ describe("resolveGatewayDisconnectState", () => {
 function dedupeKeys(input: readonly string[], interval: number, windowsTerminal = false) {
   return withEnv(
     {
-      WT_SESSION: windowsTerminal ? "o-tui-test" : undefined,
+      WT_SESSION: windowsTerminal ? "aurotrone-tui-test" : undefined,
       SSH_CONNECTION: undefined,
       SSH_CLIENT: undefined,
       SSH_TTY: undefined,
@@ -490,7 +490,7 @@ describe("formatTuiAuthCommandArgv", () => {
   });
 
   it("keeps built-in masking when custom log patterns are configured", async () => {
-    await withTempDir("o-tui-auth-redaction-", async (dir) => {
+    await withTempDir("aurotrone-tui-auth-redaction-", async (dir) => {
       const configPath = path.join(dir, "aurotrone.json");
       await fs.writeFile(
         configPath,

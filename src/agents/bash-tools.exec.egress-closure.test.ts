@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import {
   startSecretEgressProxyServer,
@@ -13,9 +13,9 @@ import {
 } from "../secrets/egress-proxy/registry.js";
 import * as secretStore from "../secrets/store/secret-store.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   createOperationalRunInstanceRef,
   getAdmittedRunDelegatedAuthority,
@@ -31,7 +31,7 @@ import {
   withGatewayToolCallerIdentity,
 } from "./tools/gateway-caller-context.js";
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 let proxy: SecretEgressProxyHandle | undefined;
 const admissions: PreparedAgentRunAdmission[] = [];
 
@@ -53,8 +53,8 @@ afterEach(async () => {
 });
 
 beforeEach(async () => {
-  state = await createOTestState({
-    prefix: "o-exec-egress-closure-",
+  state = await createAurotroneTestState({
+    prefix: "aurotrone-exec-egress-closure-",
     layout: "state-only",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });
@@ -72,7 +72,7 @@ it.each(["close", "abort"] as const)(
     if (!state || !proxy) {
       throw new Error("Expected the isolated exec fixture");
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: { workspace: state.workspaceDir, skipBootstrap: true },
         entries: { probe: { workspace: state.workspaceDir } },

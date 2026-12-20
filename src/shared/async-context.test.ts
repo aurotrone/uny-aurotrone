@@ -125,10 +125,10 @@ describe("AsyncContext", () => {
   });
 
   it("shares explicitly global fields and keeps local fields independent", () => {
-    const key = Symbol.for("o.test.asyncContext");
+    const key = Symbol.for("aurotrone.test.asyncContext");
     const first = new AsyncContext<number>(key);
     const second = new AsyncContext<number>(key);
-    const local = new AsyncContext<number>(Symbol("o.test.asyncContext"));
+    const local = new AsyncContext<number>(Symbol("aurotrone.test.asyncContext"));
     first.run(Number.NaN, () => {
       expect(second.getStore()).toBeNaN();
       expect(local.getStore()).toBeUndefined();

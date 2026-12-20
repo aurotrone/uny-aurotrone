@@ -9,16 +9,16 @@ import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
@@ -114,7 +114,7 @@ function setupCleanupSuite(
       vi.unstubAllEnvs();
     }
   });
-  const dirs = useSessionStoreTempDirs(cleanup, "o-cleanup-race-");
+  const dirs = useSessionStoreTempDirs(cleanup, "aurotrone-cleanup-race-");
   beforeEach(() => {
     hooks.synchronous = synchronous;
     tempDir = dirs.make();
@@ -124,7 +124,7 @@ function setupCleanupSuite(
 
 describe("cleanup races", () => {
   setupCleanupSuite(false);
-  const database = () => openOAgentDatabase(databaseOptionsFor(storePath));
+  const database = () => openAurotroneAgentDatabase(databaseOptionsFor(storePath));
   type Events = Parameters<typeof replaceTranscript>[1];
   let now: number;
   beforeEach(() => {
@@ -277,7 +277,7 @@ describe("cleanup races", () => {
     const db = database();
     const refreshed = { label: "refreshed", sessionId: target.sessionId, updatedAt: now + 1 };
     hooks.after = () =>
-      runOAgentWriteAdmission({ agentId: "main", path: db.path }, () => {
+      runAurotroneAgentWriteAdmission({ agentId: "main", path: db.path }, () => {
         db.db
           .prepare("UPDATE session_nodes SET entry_json = ?, updated_at = ? WHERE session_key = ?")
           .run(JSON.stringify(refreshed), refreshed.updatedAt, target.sessionKey);
@@ -428,10 +428,10 @@ describe("generation cleanup races", () => {
     }
     const currentEntry = expectDefined(readEntry(scope), "Expected current generation");
     const databaseOptions = databaseOptionsFor(storePath);
-    const write = <T>(operation: (database: OAgentDatabase) => T) =>
-      runOAgentWriteTransaction(operation, databaseOptions);
+    const write = <T>(operation: (database: AurotroneAgentDatabase) => T) =>
+      runAurotroneAgentWriteTransaction(operation, databaseOptions);
     const expected = write((database) => ({
-      expectedDatabaseIdentity: readOAgentDatabaseIdentity(database).identity,
+      expectedDatabaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
       expectedGenerations: readSqliteSessionGenerationWindows(database, [sessionKey], []).map(
         (window) => readSqliteSessionGenerationClaim(database, window),
       ),
@@ -617,7 +617,7 @@ describe("generation cleanup races", () => {
 
 describe("cleanup reclamation", () => {
   setupCleanupSuite(true, afterEach, true);
-  const database = () => openOAgentDatabase(databaseOptionsFor(storePath));
+  const database = () => openAurotroneAgentDatabase(databaseOptionsFor(storePath));
   const staleEntry = { deleted: false, expectedEntryMismatch: true };
   function metadata(now: number, runId = "cleanup-reclamation-marker") {
     return { type: "metadata", runId, timestamp: new Date(now - 600_000).toISOString() };
@@ -636,8 +636,8 @@ describe("cleanup reclamation", () => {
       ...options,
     });
   async function closeDatabases() {
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
   }
   const archive = (sessionId: string) =>
     database()
@@ -651,7 +651,7 @@ describe("cleanup reclamation", () => {
       const entry = { sessionId: current.sessionId, updatedAt: Date.now() };
       const replacement = { ...entry, label: "changed by the preceding owner" };
       await replaceEntry(current, entry);
-      await closeOAgentDatabaseByPathAsync(database().path);
+      await closeAurotroneAgentDatabaseByPathAsync(database().path);
       const deletionParams = {
         archiveTranscript: false,
         storePath,

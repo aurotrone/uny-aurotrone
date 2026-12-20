@@ -1,4 +1,4 @@
-import type { RealtimeVoiceBridge } from "o/plugin-sdk/realtime-voice";
+import type { RealtimeVoiceBridge } from "aurotrone/plugin-sdk/realtime-voice";
 import { vi, type Mock } from "vitest";
 
 type MockRealtimeBridge = {

@@ -1,15 +1,15 @@
 import { ChannelType, Routes } from "discord-api-types/v10";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createDiscordLoopbackRest } from "./send.test-harness.js";
 
-vi.mock("o/plugin-sdk/web-media", async () => {
+vi.mock("aurotrone/plugin-sdk/web-media", async () => {
   const { discordWebMediaMockFactory } = await import("./send.test-harness.js");
   return discordWebMediaMockFactory();
 });
@@ -23,7 +23,7 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/web-media");
+  vi.doUnmock("aurotrone/plugin-sdk/web-media");
 });
 
 async function runDurableDiscordForumBatch(params: {

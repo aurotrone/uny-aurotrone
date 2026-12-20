@@ -394,7 +394,7 @@ export function selectSreBaseline(
   };
   if (
     !isRecord(source) ||
-    source.format !== "o-team-stress-v1" ||
+    source.format !== "aurotrone-team-stress-v1" ||
     !isRecord(source.options)
   ) {
     return reject("expected a team-stress campaign");
@@ -714,7 +714,7 @@ export function comparisonProblem(
   } catch {
     return "missing or unreadable fault evidence";
   }
-  if (!isRecord(evidence) || evidence.format !== "o-team-sre-faults-v1") {
+  if (!isRecord(evidence) || evidence.format !== "aurotrone-team-sre-faults-v1") {
     return "invalid fault evidence";
   }
   return (
@@ -890,7 +890,7 @@ Without --base, run candidate once per mode. See team-shape-stress.md.`);
   const comparisonIssues: Record<string, string> = {};
   const baselineIssues: Record<string, string> = {};
   const manifest = {
-    format: "o-team-stress-v1",
+    format: "aurotrone-team-stress-v1",
     harnessSourceTree,
     comparisonIssues,
     baselineIssues,

@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerRuntimeOptions } from "./config.js";

@@ -4,7 +4,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import type {
   OpenBlobStoreOptions,
   PluginBlobStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { WikiFreshnessLevel } from "./claim-health.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import type { WikiPageSummary, WikiRelationship } from "./markdown.js";

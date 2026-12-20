@@ -249,7 +249,7 @@ export async function startScrollProbe(page: Page) {
       const anchor = [...element.querySelectorAll<HTMLElement>(".chat-text p")].find(
         (candidate) => candidate.textContent?.trim() === anchorText,
       );
-      const pane = element.closest<HTMLElement & { state?: ChatPageHost }>("o-chat-pane");
+      const pane = element.closest<HTMLElement & { state?: ChatPageHost }>("aurotrone-chat-pane");
       const state = pane?.state;
       return {
         keys: [...element.querySelectorAll<HTMLElement>(".chat-virtual-row")].map(

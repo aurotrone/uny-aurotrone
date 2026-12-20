@@ -1,4 +1,4 @@
-import type { ToolResultMessage } from "o/plugin-sdk/llm";
+import type { ToolResultMessage } from "aurotrone/plugin-sdk/llm";
 import { expect, it } from "vitest";
 import { buildSessionsYieldContextMessage } from "../sessions-yield-context.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
@@ -23,7 +23,7 @@ it("replays the committed move under the original call ID and preserves sibling 
   });
   const readResult = result("read", "r", "note contents");
   const pending = result("session_project", "m", '{"status":"started"}');
-  const committed = '{"status":"moved","projectId":"garden","branch":"o/garden"}';
+  const committed = '{"status":"moved","projectId":"garden","branch":"aurotrone/garden"}';
   const notice = {
     role: "custom" as const,
     timestamp: 2,

@@ -1,5 +1,5 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveIMessageChatMatch, type IMessageChatContext } from "./chat-context.js";
 import { createPersistenceFailureReporter } from "./persistence-failure.js";
 import { getIMessageRuntime } from "./runtime.js";

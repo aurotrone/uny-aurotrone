@@ -58,7 +58,7 @@ class I18nManager {
 
   private readStoredLocale(): string | null {
     try {
-      return getSafeLocalStorage()?.getItem("o.i18n.locale") ?? null;
+      return getSafeLocalStorage()?.getItem("aurotrone.i18n.locale") ?? null;
     } catch {
       return null;
     }
@@ -71,9 +71,9 @@ class I18nManager {
     }
     try {
       if (locale === null) {
-        storage.removeItem("o.i18n.locale");
+        storage.removeItem("aurotrone.i18n.locale");
       } else {
-        storage.setItem("o.i18n.locale", locale);
+        storage.setItem("aurotrone.i18n.locale", locale);
       }
     } catch {}
   }
@@ -264,7 +264,7 @@ export const t = (key: string, params?: Record<string, string>) => i18n.t(key, p
 export const translateActive = (key: string) => i18n.translateActive(key);
 
 if (import.meta.env?.MODE === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.i18nManagerTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.i18nManagerTestApi")] = {
     createI18nManager() {
       return new I18nManager();
     },

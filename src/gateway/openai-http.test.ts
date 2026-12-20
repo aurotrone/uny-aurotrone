@@ -220,7 +220,7 @@ async function postChatCompletions(
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-o-scopes": "operator.write",
+      "x-aurotrone-scopes": "operator.write",
       ...headers,
     },
     body: JSON.stringify(body),
@@ -233,7 +233,7 @@ async function postRawChatCompletions(port: number, body: string) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-o-scopes": "operator.write",
+      "x-aurotrone-scopes": "operator.write",
     },
     body,
   });
@@ -496,8 +496,8 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
       agentCommandMock.mockResolvedValueOnce({ payloads: [{ text: "hello" }] } as never);
       const selected = await postChatCompletions(
         enabledPort,
-        { model: "o/default", messages: [{ role: "user", content: "hi" }] },
-        { "x-o-agent-id": "main" },
+        { model: "aurotrone/default", messages: [{ role: "user", content: "hi" }] },
+        { "x-aurotrone-agent-id": "main" },
       );
       expect(selected.status).toBe(200);
       expect(firstAgentCommandOptions()?.sessionKey ?? "").toMatch(/^agent:main:/);
@@ -578,7 +578,7 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
           method: "POST",
           headers: {
             "content-type": "application/json",
-            "x-o-agent-id": "main",
+            "x-aurotrone-agent-id": "main",
           },
           body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
         });
@@ -594,34 +594,34 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
       };
       resetConfigRuntimeState();
       await expectAgentSessionKeyMatch(chatRequest(), /^agent:beta:/, {
-        "x-o-agent-id": "beta",
+        "x-aurotrone-agent-id": "beta",
       });
-      await expectAgentSessionKeyMatch(chatRequest({ model: "o/beta" }), /^agent:beta:/);
+      await expectAgentSessionKeyMatch(chatRequest({ model: "aurotrone/beta" }), /^agent:beta:/);
 
       testState.agentsConfig = { entries: { main: {} } };
       resetConfigRuntimeState();
 
-      await expectAgentSessionKeyMatch(chatRequest({ model: "o/default" }), /^agent:main:/, {
-        "x-o-agent-id": "main",
+      await expectAgentSessionKeyMatch(chatRequest({ model: "aurotrone/default" }), /^agent:main:/, {
+        "x-aurotrone-agent-id": "main",
       });
 
       await expectRejectedChat(chatRequest(), "Unknown agent 'missing-agent'.", {
         headers: {
-          "x-o-agent-id": "missing-agent",
+          "x-aurotrone-agent-id": "missing-agent",
         },
       });
 
       await expectRejectedChat(
-        chatRequest({ model: "o/missing-agent" }),
+        chatRequest({ model: "aurotrone/missing-agent" }),
         "Unknown agent 'missing-agent'.",
       );
 
       await expectRejectedChat(
         chatRequest(),
-        "`x-o-session-key` cannot use reserved internal session namespaces.",
+        "`x-aurotrone-session-key` cannot use reserved internal session namespaces.",
         {
           headers: {
-            "x-o-session-key": "agent:main:harness:codex:supervision:spoofed-native-thread",
+            "x-aurotrone-session-key": "agent:main:harness:codex:supervision:spoofed-native-thread",
           },
         },
       );
@@ -634,8 +634,8 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
         resetConfigRuntimeState();
         mockAgentOnce();
         const res = await postChatCompletions(port, chatRequest(), {
-          "x-o-agent-id": "beta",
-          "x-o-session-key": "agent:beta:openai:custom",
+          "x-aurotrone-agent-id": "beta",
+          "x-aurotrone-session-key": "agent:beta:openai:custom",
         });
         expect(res.status).toBe(200);
 
@@ -645,8 +645,8 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
         });
         await res.text();
         mockAgentOnce();
-        const custom = await postChatCompletions(port, chatRequest({ model: "o/beta" }), {
-          "x-o-session-key": "conversation-42",
+        const custom = await postChatCompletions(port, chatRequest({ model: "aurotrone/beta" }), {
+          "x-aurotrone-session-key": "conversation-42",
         });
         await custom.text();
         expect(custom.status).toBe(200);
@@ -657,8 +657,8 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
         testState.agentsConfig = { entries: { beta: {} } };
         resetConfigRuntimeState();
         mockAgentOnce();
-        const alias = await postChatCompletions(port, chatRequest({ model: "o/beta" }), {
-          "x-o-session-key": "agent:main:main",
+        const alias = await postChatCompletions(port, chatRequest({ model: "aurotrone/beta" }), {
+          "x-aurotrone-session-key": "agent:main:main",
         });
         await alias.text();
         expect(alias.status).toBe(200);
@@ -672,10 +672,10 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
 
       await expectRejectedChat(
         chatRequest(),
-        "`x-o-session-key` cannot use reserved internal session namespaces.",
+        "`x-aurotrone-session-key` cannot use reserved internal session namespaces.",
         {
           headers: {
-            "x-o-session-key": "agent:main:subagent:spoofed",
+            "x-aurotrone-session-key": "agent:main:subagent:spoofed",
           },
         },
       );
@@ -685,13 +685,13 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
       expect(firstAgentCommandOptions()?.sessionKey ?? "").toContain("openai-user:alice");
 
       await dispatchChat(chatRequest(), {
-        "x-o-message-channel": "custom-client-channel",
+        "x-aurotrone-message-channel": "custom-client-channel",
       });
       expect(firstAgentCommandOptions()?.messageChannel).toBe("custom-client-channel");
 
       await dispatchChat(chatRequest(), {
-        "x-o-model": "openai/gpt-5.4",
-        "x-o-scopes": "operator.admin, operator.write",
+        "x-aurotrone-model": "openai/gpt-5.4",
+        "x-aurotrone-scopes": "operator.admin, operator.write",
       });
       expect(firstAgentCommandOptions()?.model).toBe("openai/gpt-5.4");
 
@@ -708,8 +708,8 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
         });
         mockAgentOnce();
         const res = await postChatCompletions(port, chatRequest(), {
-          "x-o-model": "gpt-5.4",
-          "x-o-scopes": "operator.admin, operator.write",
+          "x-aurotrone-model": "gpt-5.4",
+          "x-aurotrone-scopes": "operator.admin, operator.write",
         });
         expect(res.status).toBe(200);
         expect(firstAgentCommandOptions()?.model).toBe("gpt-5.4");
@@ -719,21 +719,21 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
 
       await expectRejectedChat(
         chatRequest({ model: "openai/" }),
-        "Invalid `model`. Use `aurotrone` or `o/<agentId>`.",
+        "Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.",
       );
 
       await expectRejectedChat(chatRequest(), "missing scope: operator.admin", {
         headers: {
-          "x-o-model": "openai/gpt-5.4",
+          "x-aurotrone-model": "openai/gpt-5.4",
         },
         status: 403,
         type: "forbidden",
       });
 
-      await expectRejectedChat(chatRequest(), "Invalid `x-o-model`.", {
+      await expectRejectedChat(chatRequest(), "Invalid `x-aurotrone-model`.", {
         headers: {
-          "x-o-model": "openai/",
-          "x-o-scopes": "operator.admin, operator.write",
+          "x-aurotrone-model": "openai/",
+          "x-aurotrone-scopes": "operator.admin, operator.write",
         },
       });
 
@@ -1236,7 +1236,7 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
         const json = await postSyncUserMessage("hi");
         const choice0 = (json.choices as Array<Record<string, unknown>>)[0] ?? {};
         const msg = (choice0.message as Record<string, unknown> | undefined) ?? {};
-        expect(msg.content).toBe("No response from O.");
+        expect(msg.content).toBe("No response from Aurotrone.");
       }
 
       {
@@ -2047,7 +2047,7 @@ describe("OpenAI-compatible HTTP API (e2e)", () => {
 
     for (const { payloads, expected } of [
       { payloads: [{ text: "hello" }], expected: "hello" },
-      { payloads: [{ text: "" }, {}], expected: "No response from O." },
+      { payloads: [{ text: "" }, {}], expected: "No response from Aurotrone." },
       {
         payloads: [{ text: "First." }, {}, { text: "" }, { text: "Second." }],
         expected: "First.\n\nSecond.",
@@ -2662,8 +2662,8 @@ describe("OpenAI-compatible HTTP API (e2e) with independent Gateways", () => {
                 "x-forwarded-for": "198.51.100.42",
                 "x-forwarded-proto": "https",
                 "x-forwarded-user": "operator@example.com",
-                "x-o-scopes": scopes,
-                "x-o-sender-is-owner": "true",
+                "x-aurotrone-scopes": scopes,
+                "x-aurotrone-sender-is-owner": "true",
               });
 
               expect(res.status).toBe(200);
@@ -2685,8 +2685,8 @@ describe("OpenAI-compatible HTTP API (e2e) with independent Gateways", () => {
             agentCommandMock.mockClear();
             const denied = await postChatCompletions(port, chatRequest(), {
               ...trustedProxyHeaders,
-              "x-o-scopes": "operator.write",
-              "x-o-session-key": requestedSessionKey,
+              "x-aurotrone-scopes": "operator.write",
+              "x-aurotrone-session-key": requestedSessionKey,
             });
             expect(denied.status).toBe(403);
             await denied.text();
@@ -2696,8 +2696,8 @@ describe("OpenAI-compatible HTTP API (e2e) with independent Gateways", () => {
           agentCommandMock.mockResolvedValueOnce({ payloads: [{ text: "hello" }] } as never);
           const allowed = await postChatCompletions(port, chatRequest(), {
             ...trustedProxyHeaders,
-            "x-o-scopes": "operator.admin, operator.write",
-            "x-o-session-key": "dashboard:incognito-openai-http",
+            "x-aurotrone-scopes": "operator.admin, operator.write",
+            "x-aurotrone-session-key": "dashboard:incognito-openai-http",
           });
           expect(allowed.status).toBe(200);
           await allowed.text();
@@ -2707,8 +2707,8 @@ describe("OpenAI-compatible HTTP API (e2e) with independent Gateways", () => {
           const unauthorized = await postChatCompletions(port, chatRequest(), {
             "x-forwarded-for": "198.51.100.42",
             "x-forwarded-proto": "https",
-            "x-o-scopes": "operator.admin, operator.write",
-            "x-o-sender-is-owner": "true",
+            "x-aurotrone-scopes": "operator.admin, operator.write",
+            "x-aurotrone-sender-is-owner": "true",
           });
           expect(unauthorized.status).toBe(401);
           await unauthorized.text();

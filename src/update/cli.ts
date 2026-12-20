@@ -26,7 +26,7 @@ import { isAbortError } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { GATEWAY_RESTART_REPLACEMENT_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
 import { compareSemverStrings } from "../infra/npm-registry-spec.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { resolveEffectiveUpdateChannel, type UpdateChannel } from "../infra/update-channels.js";
 import type { DevUpdateTarget } from "../infra/update-dev-target.js";
 import { readBuiltGatewayBuildId } from "../infra/update-git-runtime.js";
@@ -37,7 +37,7 @@ import { finishUpdateRunRecord, type UpdateRunRecord } from "../infra/update-run
 import { createUpdateRunAsync } from "../infra/update-run-write.async.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { defaultRuntime } from "../runtime.js";
-import { releaseOStateDatabaseCustody } from "../state/o-state-db-cache.js";
+import { releaseAurotroneStateDatabaseCustody } from "../state/aurotrone-state-db-cache.js";
 import { scheduleAbsoluteDeadline } from "../utils/absolute-deadline.js";
 import { VERSION } from "../version.js";
 import { markForwarding } from "./attach-launcher.js";
@@ -139,7 +139,7 @@ export async function tryAdoptInstalledPackageForGateway(opts: {
   if (trial?.phase === "pending") {
     return trial.runId;
   }
-  const runningRoot = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+  const runningRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
   if (!runningRoot) {
     return undefined;
   }
@@ -171,7 +171,7 @@ export async function waitForReleaseUpdateFailure(): Promise<string | undefined>
     if (trial.phase === "rolled-back") {
       const failure = `Update failed: ${trial.outcome?.reason ?? "new build failed to start"}`;
       if (trial.buildId) {
-        const root = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+        const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
         if (root && (await readBuiltGatewayBuildId(root)) === trial.buildId) {
           return `${failure}\nRun ${installedPackageRetry(root)} to retry this build.`;
         }
@@ -198,7 +198,7 @@ async function delegateInstalledPackageUpdate(
   if (!frontend) {
     return false;
   }
-  const launcher = path.join(resolvePrefix(), "o-launcher.mjs");
+  const launcher = path.join(resolvePrefix(), "aurotrone-launcher.mjs");
   await assertGlobalUpdateOwner({
     root: opts.runningRoot,
     installKind: "package",
@@ -255,7 +255,7 @@ async function delegateInstalledPackageUpdate(
     ...(opts.timeoutMs ? ["--timeout", String(Math.ceil(opts.timeoutMs / 1000))] : []),
   ];
   const preparationJson = Boolean(action && opts.json);
-  await releaseOStateDatabaseCustody();
+  await releaseAurotroneStateDatabaseCustody();
   const result = await runCommandWithTimeout(argv, {
     timeoutMs: opts.timeoutMs ?? RUN_DEADLINE_MS,
     stdinFileDescriptor: process.stdin.fd,
@@ -283,7 +283,7 @@ export async function tryRunSystemServicePackageUpdate(
   ) {
     return false;
   }
-  const root = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+  const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
   const unit = root && (await findSystemServicePackageUnit(process.env, root));
   if (!root || !unit) {
     return false;
@@ -557,7 +557,7 @@ async function requestLocalGatewayRestart(
       method: "gateway.restart.request",
       params: { reason: "update.run" },
       timeoutMs: 30_000,
-      prepareDispatchCurrent: releaseOStateDatabaseCustody,
+      prepareDispatchCurrent: releaseAurotroneStateDatabaseCustody,
     });
     if (!response.ok) {
       throw new Error("The Gateway refused to restart into the prepared release.");
@@ -617,7 +617,7 @@ async function requestGatewayUpdate(
           params.acceptCapabilities = opts.acceptCapabilities;
         }
       },
-      prepareDispatchCurrent: releaseOStateDatabaseCustody,
+      prepareDispatchCurrent: releaseAurotroneStateDatabaseCustody,
       assertDispatchCurrent: () => {
         if (opts.timeoutMs !== undefined) {
           params.timeoutMs = requireUpdateBudget(requestDeadline);

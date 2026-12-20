@@ -1,7 +1,7 @@
 import {
   isRecord,
   normalizeOptionalString as trimToValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   acquireQaCredentialLease,
   startQaCredentialLeaseHeartbeat,

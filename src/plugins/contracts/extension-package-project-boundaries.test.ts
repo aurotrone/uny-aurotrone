@@ -9,7 +9,7 @@ const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const PATHS_CONFIG = "extensions/tsconfig.package-boundary.paths.json";
 const BASE_CONFIG = "extensions/tsconfig.package-boundary.base.json";
 const XAI_OMITTED_BOUNDARY_PATHS = {
-  "o/plugin-sdk/browser-maintenance": [
+  "aurotrone/plugin-sdk/browser-maintenance": [
     "../packages/plugin-sdk/dist/extensions/browser/browser-maintenance.d.ts",
   ],
   ...Object.fromEntries(
@@ -50,7 +50,7 @@ const MEMORY_CORE_BRIDGES = [
   "error-utils",
   ..."agent auth config io kysely memory network paths session sqlite workspace"
     .split(" ")
-    .map((name) => `o-runtime-${name}`),
+    .map((name) => `aurotrone-runtime-${name}`),
   ...(
     "search-deadline-control session-entry-render session-memory-authority " +
     "session-reset-recall-read.worker session-transcript-corpus.worker session-transcript-stats-read"
@@ -103,7 +103,7 @@ function collectCoreReferenceFiles(relativeDir: string): string[] {
 
 function collectCombinedRuntimeImportFiles(relativeDir: string): string[] {
   return collectCodeFiles(relativeDir).filter((file) =>
-    /["'][^"']*\/o-runtime\.[cm]?[jt]s["']/u.test(readSource(file)),
+    /["'][^"']*\/aurotrone-runtime\.[cm]?[jt]s["']/u.test(readSource(file)),
   );
 }
 
@@ -115,17 +115,17 @@ describe("opt-in extension package boundaries", () => {
     if (!paths) {
       throw new Error("Missing shared extension package boundary aliases");
     }
-    expect(paths["o/plugin-sdk/*"]).toEqual([
+    expect(paths["aurotrone/plugin-sdk/*"]).toEqual([
       "../packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts",
     ]);
     for (const [specifier, targets] of Object.entries(XAI_OMITTED_BOUNDARY_PATHS)) {
       expect(paths[specifier], specifier).toEqual(targets);
     }
     for (const entrypoint of privateLocalOnlyPluginSdkEntrypoints) {
-      const specifier = `o/plugin-sdk/${entrypoint}`;
+      const specifier = `aurotrone/plugin-sdk/${entrypoint}`;
       const targets =
         paths[specifier] ??
-        paths["o/plugin-sdk/*"]?.map((target) => target.replace("*", entrypoint));
+        paths["aurotrone/plugin-sdk/*"]?.map((target) => target.replace("*", entrypoint));
       expect(targets, specifier).toEqual([
         `../packages/plugin-sdk/dist/src/plugin-sdk/${entrypoint}.d.ts`,
       ]);
@@ -305,12 +305,12 @@ describe("opt-in extension package boundaries", () => {
     expect(collectCoreReferenceFiles("packages/memory-host-sdk/src")).toEqual(MEMORY_CORE_BRIDGES);
     expect(collectCombinedRuntimeImportFiles("packages/memory-host-sdk/src")).toEqual([]);
     expect(
-      fs.existsSync(resolve(REPO_ROOT, "packages/memory-host-sdk/src/host/o-runtime.ts")),
+      fs.existsSync(resolve(REPO_ROOT, "packages/memory-host-sdk/src/host/aurotrone-runtime.ts")),
     ).toBe(false);
   });
 
   it("keeps memory config values independent from config IO and runtime facades", () => {
-    const source = readSource("packages/memory-host-sdk/src/host/o-runtime-config.ts");
+    const source = readSource("packages/memory-host-sdk/src/host/aurotrone-runtime-config.ts");
     const sources = [...source.matchAll(/\bfrom\s+["']([^"']+)["']/gu)].map(
       (match) => match[1] ?? "",
     );

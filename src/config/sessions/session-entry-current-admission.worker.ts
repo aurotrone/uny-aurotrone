@@ -9,13 +9,13 @@ import { currentSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import { assertSqliteWorkerRequestAuthority } from "../../infra/sqlite-writer-admission-client.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import {
   readExactSessionEntryRow,
@@ -51,7 +51,7 @@ const currentEntryReads = new WeakMap<
 >();
 
 function createCurrentEntryRead(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   sessionKey: string,
   lookup: "exact" | "logical",
   options: Pick<SessionEntryCurrentSource, "sessionIdLookup" | "projection">,
@@ -60,7 +60,7 @@ function createCurrentEntryRead(
   const guard = createSessionEntryRevisionGuard(
     database.db,
     () => {
-      if (!database.db.isOpen || !isOAgentDatabasePathCurrent(database)) {
+      if (!database.db.isOpen || !isAurotroneAgentDatabasePathCurrent(database)) {
         throw new Error("Session currency read lost its native source");
       }
     },
@@ -104,7 +104,7 @@ function createCurrentEntryRead(
 }
 
 function readSessionEntryCurrentFactsInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   sessionKey: string,
   lookup: "exact" | "logical" = "exact",
   options: Pick<SessionEntryCurrentSource, "sessionIdLookup" | "projection"> = {},
@@ -130,7 +130,7 @@ function readSessionEntryCurrentFactsInDatabase(
 
 function assertSessionEntryCurrentNativeSource(
   source: SessionEntryCurrentSource,
-  database?: OAgentReadOnlyDatabase,
+  database?: AurotroneAgentReadOnlyDatabase,
 ): void {
   if (source.readCustody) {
     assertSessionStoreReadCandidate(source.readCustody.sourcePath, source.readCustody.candidates);
@@ -141,13 +141,13 @@ function assertSessionEntryCurrentNativeSource(
     source.databaseBirthtime,
   );
   if (database) {
-    const identity = readOAgentDatabaseIdentity(database);
+    const identity = readAurotroneAgentDatabaseIdentity(database);
     if (
       database.agentId !== source.agentId ||
       database.path !== source.path ||
       identity.identity !== source.databaseIdentity ||
       identity.birthtime !== source.databaseBirthtime ||
-      !isOAgentDatabasePathCurrent(database)
+      !isAurotroneAgentDatabasePathCurrent(database)
     ) {
       throw new Error("Session currency native owner differs from its captured source");
     }
@@ -161,7 +161,7 @@ function assertSessionEntryCurrentNativeSource(
 export function requestSessionEntryCurrentAdmission(
   source: SessionEntryCurrentSource | undefined,
   request: SqliteWorkerAdmissionRequest,
-  options: { database?: OAgentReadOnlyDatabase; lookup?: "exact" | "logical" } = {},
+  options: { database?: AurotroneAgentReadOnlyDatabase; lookup?: "exact" | "logical" } = {},
   requestAdmission = requestSqliteWorkerOperationAdmission,
 ): void {
   if (!source) {
@@ -169,7 +169,7 @@ export function requestSessionEntryCurrentAdmission(
     return;
   }
   assertSessionEntryCurrentNativeSource(source);
-  const admit = (database: OAgentReadOnlyDatabase) => {
+  const admit = (database: AurotroneAgentReadOnlyDatabase) => {
     assertSessionEntryCurrentNativeSource(source, database);
     const entry = readSessionEntryCurrentFactsInDatabase(
       database,
@@ -198,7 +198,7 @@ export function requestSessionEntryCurrentAdmission(
     admit(options.database);
     return;
   }
-  const read = withOAgentDatabaseReadOnly(admit, {
+  const read = withAurotroneAgentDatabaseReadOnly(admit, {
     agentId: source.agentId,
     path: source.path,
     env: getSqliteWorkerStateContext().environment,
@@ -245,7 +245,7 @@ export function readSessionEntryCurrentFacts(request: {
     }
     assertSessionEntryCurrentNativeSource(request.source);
   }
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       readWithCanonicalSessionReaderContinuation(database, request.continuation, () => {
         const source = captureSessionEntryReadSource(

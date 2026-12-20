@@ -5,7 +5,7 @@
     "acpx": {
       "enabled": true,
       "config": {
-        "AurotroneToolsMcpBridge": true
+        "openAuroToolsMcpBridge": true
       }
     },
     "discord": {

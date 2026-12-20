@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 private let appOnboardingVersion = 7
 
@@ -106,17 +106,17 @@ func runConfigureRemote(_ args: [String], context: MacCLIContext) {
         let opts = try ConfigureRemoteOptions.parse(args)
         if opts.help {
             print("""
-            o-mac configure-remote
+            aurotrone-mac configure-remote
 
             Usage:
-              o-mac configure-remote --ssh-target <user@host[:port]> [--local-port <port>]
+              aurotrone-mac configure-remote --ssh-target <user@host[:port]> [--local-port <port>]
                                           [--remote-port <port>] [secret options]
                                           [--identity <path>] [--ssh-host-key-policy <strict|openssh>]
                                           [--project-root <path>] [--cli-path <path>] [--json]
-              o-mac configure-remote --direct-url <ws://host:port|wss://host> [secret options]
+              aurotrone-mac configure-remote --direct-url <ws://host:port|wss://host> [secret options]
                                           [--project-root <path>] [--cli-path <path>] [--json]
 
-            Offline preconfiguration; prefer o-mac primary set when the app is running.
+            Offline preconfiguration; prefer aurotrone-mac primary set when the app is running.
 
             Options:
               --profile <name>   App profile; overrides AUROTRONE_PROFILE (default: default).
@@ -259,19 +259,19 @@ private func saveConfigRoot(_ root: [String: Any], to url: URL) throws {
 private func writeAppDefaults(opts: ConfigureRemoteOptions, target: String, targetChanged: Bool, suites: [String]) {
     for suite in suites {
         guard let defaults = UserDefaults(suiteName: suite) else { continue }
-        let previousTarget = defaults.string(forKey: "o.remoteTarget") ?? ""
+        let previousTarget = defaults.string(forKey: "aurotrone.remoteTarget") ?? ""
         if targetChanged || previousTarget != target {
-            for key in ["o.remoteIdentity", "o.remoteProjectRoot", "o.remoteCliPath"] {
+            for key in ["aurotrone.remoteIdentity", "aurotrone.remoteProjectRoot", "aurotrone.remoteCliPath"] {
                 defaults.removeObject(forKey: key)
             }
         }
-        defaults.set("remote", forKey: "o.connectionMode")
-        setDefaultString(defaults, key: "o.remoteTarget", value: target)
-        defaults.set(true, forKey: "o.onboardingSeen")
-        defaults.set(appOnboardingVersion, forKey: "o.onboardingVersion")
-        setDefaultString(defaults, key: "o.remoteIdentity", value: opts.identity)
-        setDefaultString(defaults, key: "o.remoteProjectRoot", value: opts.projectRoot)
-        setDefaultString(defaults, key: "o.remoteCliPath", value: opts.cliPath)
+        defaults.set("remote", forKey: "aurotrone.connectionMode")
+        setDefaultString(defaults, key: "aurotrone.remoteTarget", value: target)
+        defaults.set(true, forKey: "aurotrone.onboardingSeen")
+        defaults.set(appOnboardingVersion, forKey: "aurotrone.onboardingVersion")
+        setDefaultString(defaults, key: "aurotrone.remoteIdentity", value: opts.identity)
+        setDefaultString(defaults, key: "aurotrone.remoteProjectRoot", value: opts.projectRoot)
+        setDefaultString(defaults, key: "aurotrone.remoteCliPath", value: opts.cliPath)
         defaults.synchronize()
     }
 }

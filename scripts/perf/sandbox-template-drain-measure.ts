@@ -15,14 +15,14 @@ import { root as openRoot } from "@aurotrone/fs-safe/root";
 import { buildMockOpenAiResponsesProvider } from "../../src/gateway/test-openai-responses-model.js";
 import { listDirectoryTreeStrict } from "../../src/infra/directory-walk.js";
 import { writeGatewayRestartIntentSync } from "../../src/infra/restart-intent.js";
-import { closeOStateDatabaseAsync } from "../../src/state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../src/state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
 import {
   connectRestartClient,
   restartModelConfig,
 } from "../../test/gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { BASE_GATEWAY_BENCH_CONFIG } from "../lib/gateway-bench-runtime.js";
 import { cleanupDrainFixtureContainers } from "./sandbox-template-drain-cleanup.js";
 
@@ -121,7 +121,7 @@ await once(provider, "listening");
 const address = provider.address();
 assert(address && typeof address === "object");
 const model = buildMockOpenAiResponsesProvider(`http://127.0.0.1:${address.port}/v1`);
-const instance = await createOTestInstance({
+const instance = await createAurotroneTestInstance({
   name: "sandbox-drain",
   cwd: path.resolve(values.candidate),
   entrypoint: [
@@ -180,7 +180,7 @@ if (values["state-fixture"]) {
   const seed = path.resolve(values["state-fixture"]);
   stateShape = JSON.parse(await fs.readFile(path.join(seed, "team-shape-summary.json"), "utf8"));
   assert(
-    stateShape?.format === "o-team-shape-v1",
+    stateShape?.format === "aurotrone-team-shape-v1",
     "Only generated synthetic state fixtures are supported",
   );
   for (const directory of ["agents", "state", "client"]) {
@@ -261,7 +261,7 @@ const save = async () => {
 };
 
 function templates() {
-  const database = new DatabaseSync(resolveOStateSqlitePath(instance.env), {
+  const database = new DatabaseSync(resolveAurotroneStateSqlitePath(instance.env), {
     readOnly: true,
   });
   try {
@@ -477,7 +477,7 @@ try {
     await instance.cleanup();
   } finally {
     try {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     } finally {
       provider.closeAllConnections();
       await new Promise<void>((resolve) => {

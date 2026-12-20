@@ -1,4 +1,4 @@
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { describe, expect, it } from "vitest";
 
 describe("Groq provider discovery entry", () => {

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { resolveConfigWidePluginMetadataSnapshot } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
@@ -10,7 +10,7 @@ import { invalidatePluginRuntimeDiscoveryAfterConfigMutation } from "../plugins/
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
-import { withOTestState as withTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState as withTestState } from "../test-utils/aurotrone-test-state.js";
 import { runQuickstartForegroundGateway } from "./onboard-quickstart-host.js";
 
 const mocks = vi.hoisted(() => ({ readConfigSnapshot: vi.fn(), invocation: vi.fn() }));
@@ -18,9 +18,9 @@ vi.mock("../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/config.js")>()),
   readConfigFileSnapshot: mocks.readConfigSnapshot,
 }));
-vi.mock("../infra/o-cli-invocation.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-cli-invocation.js")>()),
-  resolveCurrentOCliInvocation: mocks.invocation,
+vi.mock("../infra/aurotrone-cli-invocation.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-cli-invocation.js")>()),
+  resolveCurrentAurotroneCliInvocation: mocks.invocation,
 }));
 vi.mock("./onboard-helpers.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./onboard-helpers.js")>()),
@@ -31,7 +31,7 @@ afterEach(() => clearPluginMetadataLifecycleCaches());
 
 it.each([false, true])("fresh Gateway metadata/cwd (pinned caller=%s)", (pinnedCaller) =>
   withTestState({ env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, async (state) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { mode: "local", auth: { mode: "none" } },
       agents: { defaults: { workspace: state.workspaceDir } },
       plugins: { entries: { codex: { enabled: true } } },

@@ -1,9 +1,9 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
-import ai.o.app.hasPermission
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeText
+import ai.aurotrone.app.hasPermission
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeText
 import android.Manifest
 import android.content.Context
 import android.content.Intent

@@ -8,8 +8,8 @@ import { loadExactSessionEntryReadOnly } from "../../../config/sessions/session-
 import * as preparedFacts from "../../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import { prepareLeaseFacts } from "../../../config/sessions/session-delivery-generation.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import type { OAgentDatabaseExecution } from "../../../state/o-agent-execution-contract.js";
-import * as executionOwner from "../../../state/o-agent-execution.js";
+import type { AurotroneAgentDatabaseExecution } from "../../../state/aurotrone-agent-execution-contract.js";
+import * as executionOwner from "../../../state/aurotrone-agent-execution.js";
 import { waitForGate } from "../../entered-gate.test-support.js";
 import {
   prepareSubagentKillSession,
@@ -38,7 +38,7 @@ it.for(["unrelated", "same session"] as const)(
     let heldPublication: ReturnType<typeof holdControlSessionPublication> | undefined;
     let initial: SubagentKillSession | undefined;
     let prepared: SubagentKillSession | undefined;
-    let execution: OAgentDatabaseExecution | undefined;
+    let execution: AurotroneAgentDatabaseExecution | undefined;
     let generationFacts: Awaited<ReturnType<typeof prepareLeaseFacts>> | undefined;
     let producer: Promise<unknown> | undefined;
     let preparation: Promise<SubagentKillSession> | undefined;
@@ -68,7 +68,7 @@ it.for(["unrelated", "same session"] as const)(
       const writerKey = writerTarget === "unrelated" ? peerKey : childKey;
       const writerSessionId = writerTarget === "unrelated" ? peerId : childId;
       initial = await prepare();
-      execution = executionOwner.captureOAgentDatabaseExecution({
+      execution = executionOwner.captureAurotroneAgentDatabaseExecution({
         agentId: "main",
         env: process.env,
       });

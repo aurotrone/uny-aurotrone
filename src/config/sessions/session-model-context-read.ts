@@ -120,7 +120,7 @@ export function projectSessionModelContext(
       if (entry.type === "reset") {
         break;
       }
-      if (entry.type !== "custom" || entry.customType !== "o.cache-ttl") {
+      if (entry.type !== "custom" || entry.customType !== "aurotrone.cache-ttl") {
         continue;
       }
       const checkpoint = readModelEntries([{ entry, omitCheckpoint: false }]).get(entry);

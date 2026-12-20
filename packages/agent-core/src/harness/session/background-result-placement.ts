@@ -1,7 +1,7 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { AgentMessage } from "../../types.js";
 
-export const BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE = "o.background-result-placement";
+export const BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE = "aurotrone.background-result-placement";
 
 export type BackgroundResultPlacement = {
   afterEntryId: string | null;
@@ -13,7 +13,7 @@ export function isPendingBackgroundResultMessage(message: unknown): message is E
   { role: "assistant" }
 > & {
   excludeFromContext: true;
-  oModelPlacement: "pending";
+  aurotroneModelPlacement: "pending";
 } {
   const value = asOptionalRecord(message);
   return (
@@ -21,7 +21,7 @@ export function isPendingBackgroundResultMessage(message: unknown): message is E
     value.provider === "aurotrone" &&
     value.model === "automation-result" &&
     value.excludeFromContext === true &&
-    value.oModelPlacement === "pending"
+    value.aurotroneModelPlacement === "pending"
   );
 }
 
@@ -61,7 +61,7 @@ export function projectPlacedBackgroundResultMessage(message: AgentMessage): Age
   }
   const {
     excludeFromContext: _excluded,
-    oModelPlacement: _placement,
+    aurotroneModelPlacement: _placement,
     ...projected
   } = message;
   return projected;

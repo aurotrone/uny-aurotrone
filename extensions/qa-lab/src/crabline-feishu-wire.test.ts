@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 
 describe("Crabline Feishu wire codec", () => {

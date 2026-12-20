@@ -1,15 +1,15 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import "o/plugin-sdk/image-generation";
-import "o/plugin-sdk/media-generation-runtime";
+import "aurotrone/plugin-sdk/image-generation";
+import "aurotrone/plugin-sdk/media-generation-runtime";
 import {
   ensureAuthProfileStoreAsync,
   isProviderApiKeyConfiguredAsync,
   listProfilesForProvider,
   type AuthProfileStore,
-} from "o/plugin-sdk/provider-auth";
-import { ProviderHttpError } from "o/plugin-sdk/provider-http";
-import { withServer, withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { ProviderHttpError } from "aurotrone/plugin-sdk/provider-http";
+import { withServer, withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 import {

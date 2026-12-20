@@ -53,7 +53,7 @@ const inline = (details: unknown = search(), extra = {}) =>
     call("inline"),
     { type: "toolresult", id: "inline", name: "web_search", details, ...extra },
   ]);
-const live = { __oToolStreamLive: true, __oToolStreamResultReceived: false };
+const live = { __aurotroneToolStreamLive: true, __aurotroneToolStreamResultReceived: false };
 const controlPath = { basePath: "/control" };
 const gateway = { ...controlPath, sessionPublicOrigin: "https://gateway.example" };
 function group(messages: unknown[], owner = runId): MessageGroup {
@@ -195,8 +195,8 @@ it("does not use other runs, missing owners, later results, or assistant-written
 });
 
 it("uses canonical message identities and rejects nested run overrides", () => {
-  const final = { ...answer(), runId: undefined, __o: { runId } };
-  const searchMessage = { ...tool(), runId: "ignored-transport-run", __o: { runId } };
+  const final = { ...answer(), runId: undefined, __aurotrone: { runId } };
+  const searchMessage = { ...tool(), runId: "ignored-transport-run", __aurotrone: { runId } };
   expect(previews([searchMessage], final)).toHaveLength(1);
   none([inline(undefined, { runId: "different" })]);
 });
@@ -247,7 +247,7 @@ it("reads unframed fields and results framed as a whole, without inventing page 
   expect(previews([fetchTool(fetched("# Heading only\n\n[Home](/)"))])[0]?.excerpt).toBeUndefined();
   const clipped = { ...result(), snippet: wrap(description).split("\n<<<END_")[0] ?? "" };
   expect(previews([searchTool([clipped])])[0]?.excerpt).toBeUndefined();
-  const notice = `[Full output: /tmp/o-web-fetch-${"x".repeat(60)}.txt]`;
+  const notice = `[Full output: /tmp/aurotrone-web-fetch-${"x".repeat(60)}.txt]`;
   const spilled = { ...fetched(), text: notice, spill: { path: "/tmp/x", chars: 9000 } };
   expect(previews([fetchTool(spilled)])[0]?.excerpt).toBeUndefined();
 });

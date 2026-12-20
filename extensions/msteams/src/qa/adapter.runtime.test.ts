@@ -21,8 +21,8 @@ async function serveLoopback(handler: RequestListener): Promise<string> {
 }
 
 async function createAdapter(requireGroupMention = false) {
-  // o-temp-dir: allow extension tests cannot import repo-only helpers; onTestFinished removes it.
-  const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-msteams-qa-"));
+  // aurotrone-temp-dir: allow extension tests cannot import repo-only helpers; onTestFinished removes it.
+  const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-msteams-qa-"));
   onTestFinished(() => fs.rm(outputDir, { recursive: true, force: true }));
   const messageRecorder = (direction: "inbound" | "outbound") =>
     vi.fn(async (input) => ({
@@ -93,7 +93,7 @@ it("sends ready ingress to the prepared Gateway, not the Lab origin, and cleans 
   expect(env?.NODE_OPTIONS).toContain(`--import=${bootstrapUrl}`);
   const bootstrapPath = fileURLToPath(bootstrapUrl!);
   const bootstrap = await fs.readFile(bootstrapPath, "utf8");
-  expect(bootstrap).toContain('Symbol.for("o.msteams.privateQaRuntime")');
+  expect(bootstrap).toContain('Symbol.for("aurotrone.msteams.privateQaRuntime")');
   const bootstrapConfig = JSON.parse(
     /globalThis\[key\] = (.+);$/mu.exec(bootstrap)?.[1] ?? "{}",
   ) as { connectorUrl?: string; nonce?: string; botToken?: string };
@@ -128,7 +128,7 @@ it("sends ready ingress to the prepared Gateway, not the Lab origin, and cleans 
 
   const inbound = await adapter.sendInbound({
     ...channelMessage,
-    text: "@o qa ingress",
+    text: "@aurotrone qa ingress",
     threadId: "thread-root",
     replyToId: "quoted-parent",
   });
@@ -161,7 +161,7 @@ it("sends ready ingress to the prepared Gateway, not the Lab origin, and cleans 
       headers: {
         authorization: `Bearer ${bootstrapConfig.botToken}`,
         "content-type": "application/json",
-        "x-o-msteams-qa-nonce": bootstrapConfig.nonce!,
+        "x-aurotrone-msteams-qa-nonce": bootstrapConfig.nonce!,
       },
       body: JSON.stringify({ type: "message", text: "qa outbound" }),
     },

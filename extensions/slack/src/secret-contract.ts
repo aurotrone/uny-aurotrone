@@ -5,7 +5,7 @@ import {
   createChannelSecretContract,
   hasOwnProperty,
   isRecord,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
 import { hasSlackAccountCredentialsFromConfig } from "./account-configured.js";
 
 export const channelSecrets = createChannelSecretContract({

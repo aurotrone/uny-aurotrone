@@ -151,8 +151,8 @@ describe.skipIf(!hasPowerShell)("GitHub launch PowerShell boundary", () => {
         : encodedPreloadUrl;
     const unrelatedUrl = pathToFileURL(unrelated).href;
     const packagedArgs = ["--import", preloadUrl, "--import", unrelatedUrl];
-    const cliEntry = path.join(appRoot, "o.mjs");
-    const compileCacheRespawn = cliInvocation.resolveOCliRespawn({
+    const cliEntry = path.join(appRoot, "aurotrone.mjs");
+    const compileCacheRespawn = cliInvocation.resolveAurotroneCliRespawn({
       entryPath: cliEntry,
       execArgv: packagedArgs,
       args: [],
@@ -204,7 +204,7 @@ describe.skipIf(!hasPowerShell)("GitHub launch PowerShell boundary", () => {
         );
         const result = await run(argv, root, {
           env: {
-            o_native_app_root: "request-app",
+            aurotrone_native_app_root: "request-app",
             AUROTRONE_NATIVE_STAGED_ROOT: "request-stage",
             SystemRoot: process.env.SystemRoot,
             POWERSHELL_TELEMETRY_OPTOUT: "1",

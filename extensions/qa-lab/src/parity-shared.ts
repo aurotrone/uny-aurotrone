@@ -1,5 +1,5 @@
-import { sha256Hex as sha256 } from "o/plugin-sdk/node-crypto-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { sha256Hex as sha256 } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type ParityToolCallShape = {
   argsHash: string;

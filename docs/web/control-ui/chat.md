@@ -345,7 +345,7 @@ The agent requests cards through `message`:
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `query`  | Required search text, unless `plugin` is set.                                                                                                                                    |
 | `kind`   | `app`, `plugin`, or `skill`. Omit to check plugins, then skills. `app` matches only official plugins whose title names the app (for example **Gmail for Aurotrone**).             |
-| `plugin` | Exact AuroHub package name, such as `@expediagroup/expedia-o`. Cannot be combined with `query` or `kind`. Community plugins show **View details** instead of **Install**. |
+| `plugin` | Exact AuroHub package name, such as `@expediagroup/expedia-aurotrone`. Cannot be combined with `query` or `kind`. Community plugins show **View details** instead of **Install**. |
 
 Omit `channel` and `target` to reply to the current conversation. AuroHub supplies the official badge and the Gateway checks installation status; the agent cannot set either. No match or an unavailable catalog returns an explanation in chat.
 

@@ -1,11 +1,11 @@
-import { IMAGE_BLOCK_TOKENS } from "o/plugin-sdk/agent-core";
+import { IMAGE_BLOCK_TOKENS } from "aurotrone/plugin-sdk/agent-core";
 import {
-  isORuntimeContextCustomMessage,
+  isAurotroneRuntimeContextCustomMessage,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ImageContent } from "o/plugin-sdk/llm";
-import { asFiniteNumber, asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ImageContent } from "aurotrone/plugin-sdk/llm";
+import { asFiniteNumber, asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { projectCodexModelHistory } from "./codex-model-history.js";
 import { confirmedSourceReplyTexts } from "./confirmed-source-reply-history.js";
 
@@ -65,7 +65,7 @@ export function formatCodexContextSenderSuffix(message: AgentMessage): string {
   if (message.role !== "user") {
     return "";
   }
-  const metadata = asOptionalObjectRecord(Reflect.get(message, "__o"));
+  const metadata = asOptionalObjectRecord(Reflect.get(message, "__aurotrone"));
   const normalize = (value: unknown): string | undefined => {
     if (typeof value !== "string") {
       return undefined;
@@ -94,7 +94,7 @@ export function isCodexDurableCustomMessage(message: AgentMessage): boolean {
   return (
     message.role === "custom" &&
     message.excludeFromContext !== true &&
-    !isORuntimeContextCustomMessage(message)
+    !isAurotroneRuntimeContextCustomMessage(message)
   );
 }
 

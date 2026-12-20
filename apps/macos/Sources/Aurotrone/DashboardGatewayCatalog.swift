@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum DashboardGatewayTarget: Equatable, Hashable, Sendable {
     case primary
@@ -147,7 +147,7 @@ enum DashboardGatewayCatalog {
     @MainActor
     static func loadEntries() async throws -> [DashboardGatewayEntry] {
         let state = AppStateStore.shared
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         let profiles = try await MacGatewayProfileStore.shared.catalogProfiles()
         let connectivity = GatewayConnectivityCoordinator.shared
         let resolvedRemoteURL: URL? = if case let .ready(mode, url, _, _, _) = connectivity.endpointState,

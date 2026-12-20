@@ -8,7 +8,7 @@ import { isDeeplyFrozenPlainData } from "../../shared/immutable-data.js";
 export const MAX_HISTORY_DIFF_FIELDS = 8;
 const MESSAGE_ENVELOPE_OMITTED_FIELDS = new Set([
   "content",
-  "__o",
+  "__aurotrone",
   "display",
   "provenance",
   "idempotencyKey",
@@ -240,7 +240,7 @@ const HISTORY_BLOCK_FIELDS = new Set([
   "textSignature",
   "thinking",
   "thinkingSignature",
-  "oReasoningReplay",
+  "aurotroneReasoningReplay",
   "id",
   "name",
   "arguments",

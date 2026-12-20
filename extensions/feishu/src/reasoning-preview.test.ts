@@ -6,9 +6,9 @@ const { getSessionEntryAsyncMock } = vi.hoisted(() => ({
   getSessionEntryAsyncMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/session-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/session-store-runtime")>(
-    "o/plugin-sdk/session-store-runtime",
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
+    "aurotrone/plugin-sdk/session-store-runtime",
   );
   return {
     ...actual,
@@ -17,7 +17,7 @@ vi.mock("o/plugin-sdk/session-store-runtime", async () => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/session-store-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/session-store-runtime");
   vi.resetModules();
 });
 

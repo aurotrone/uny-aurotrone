@@ -201,7 +201,7 @@ suite.define(() => {
             .toMatchObject(match);
           const hours = page.locator(".usage-error-list--hours");
           const refresh = page
-            .locator("o-usage-page")
+            .locator("aurotrone-usage-page")
             .getByRole("button", { name: "Refresh", exact: true });
           for (const now of ["2026-03-07T17:00:00Z", "2026-03-08T16:00:00Z"]) {
             await page.clock.setFixedTime(new Date(now));
@@ -461,7 +461,7 @@ suite.define(() => {
 
       await page.goto(`${suite.server.baseUrl}usage`);
       await page.locator(".daily-chart-compact").waitFor({ state: "visible", timeout: 10_000 });
-      const agentScope = page.locator(".agent-scope-control o-agent-select");
+      const agentScope = page.locator(".agent-scope-control aurotrone-agent-select");
       await agentScope.locator(".agent-select__trigger").click();
       await agentScope
         .locator(".agent-select__option[data-agent-option]")

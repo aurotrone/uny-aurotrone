@@ -111,7 +111,7 @@ is unchanged:
   per million input tokens. Aurotrone records reported usage and does not
   estimate cost. Check
   [current pricing](https://www.baseten.co/pricing); prices and `latest`
-  aliases change independently of O.
+  aliases change independently of Aurotrone.
 - Selecting a decision model lets supported evaluation consumers send their
   evidence to Baseten; it starts no background work. Requires a host and plugin
   release with the Decision V2 interface.

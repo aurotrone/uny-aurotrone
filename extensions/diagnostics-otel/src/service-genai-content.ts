@@ -10,8 +10,8 @@ import {
 import type {
   DiagnosticEventPrivateData,
   DiagnosticModelCallContent,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   assignOtelContentAttr,
   createOtelContentRedactor,
@@ -332,14 +332,14 @@ export function assignOtelModelContentAttributes(
   ) {
     attributes["output.mime_type"] = "application/json";
   }
-  assignOtelContentAttr(attributes, "o.content.input_messages", redactedInput, redact);
+  assignOtelContentAttr(attributes, "aurotrone.content.input_messages", redactedInput, redact);
   assignOtelContentAttr(
     attributes,
-    "o.content.tool_definitions",
+    "aurotrone.content.tool_definitions",
     content?.toolDefinitions,
     redact,
   );
-  assignOtelContentAttr(attributes, "o.content.output_messages", redactedOutput, redact);
+  assignOtelContentAttr(attributes, "aurotrone.content.output_messages", redactedOutput, redact);
 }
 
 export function assignOtelToolContentAttributes(
@@ -353,11 +353,11 @@ export function assignOtelToolContentAttributes(
   const toolInput = normalizeOtelContentValue(content?.toolInput);
   if (toolInput) {
     attributes[ATTR_GEN_AI_TOOL_CALL_ARGUMENTS] = toolInput;
-    attributes["o.content.tool_input"] = toolInput;
+    attributes["aurotrone.content.tool_input"] = toolInput;
   }
   const toolOutput = normalizeOtelContentValue(content?.toolOutput);
   if (toolOutput) {
     attributes[ATTR_GEN_AI_TOOL_CALL_RESULT] = toolOutput;
-    attributes["o.content.tool_output"] = toolOutput;
+    attributes["aurotrone.content.tool_output"] = toolOutput;
   }
 }

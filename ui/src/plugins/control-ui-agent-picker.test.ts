@@ -60,8 +60,8 @@ it("resolves picker options from the first live row without rescanning the roste
   reads = 0;
   const handle = components.mountAgentPicker(container, props);
   await vi.dynamicImportSettled();
-  await waitForSolid(() => expect(container.querySelector("o-agent-select")).toBeTruthy());
-  const picker = container.querySelector("o-agent-select");
+  await waitForSolid(() => expect(container.querySelector("aurotrone-agent-select")).toBeTruthy());
+  const picker = container.querySelector("aurotrone-agent-select");
   assert.ok(picker);
   const optionAt = (index: number) => {
     const option = picker.options[index];

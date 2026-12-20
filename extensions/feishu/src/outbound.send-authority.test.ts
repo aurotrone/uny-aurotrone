@@ -1,20 +1,20 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { inspect } from "node:util";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createPluginRuntimeMock,
   createTestRegistry,
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
 import {
   collectErrorGraphCandidates,
   PlatformMessageNotDispatchedError,
-} from "o/plugin-sdk/error-runtime";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { feishuPlugin } from "./channel.js";
 import {
@@ -32,8 +32,8 @@ const { resolveProxy } = vi.hoisted(() => ({
   resolveProxy: vi.fn<() => Promise<undefined>>(),
 }));
 
-vi.mock("o/plugin-sdk/extension-shared", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/extension-shared")>()),
+vi.mock("aurotrone/plugin-sdk/extension-shared", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/extension-shared")>()),
   resolveAmbientNodeProxyAgent: resolveProxy,
 }));
 
@@ -162,7 +162,7 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/extension-shared");
+  vi.doUnmock("aurotrone/plugin-sdk/extension-shared");
   vi.resetModules();
 });
 
@@ -549,7 +549,7 @@ describe("Feishu delivery authority through the registered adapter and Lark tran
   ] as const)(
     "settles durable $scenario delivery and prevents recovery replay",
     async ({ scenario, result: expectedResult, queued, messages }) => {
-      await withStateDirEnv("o-feishu-authority-", async ({ stateDir }) => {
+      await withStateDirEnv("aurotrone-feishu-authority-", async ({ stateDir }) => {
         await withFeishuTransport(async (fixture) => {
           const sender = createSender();
           const deliveryIntentId = `feishu-authority-${scenario}`;

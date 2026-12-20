@@ -1,7 +1,7 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.hasPermission
-import ai.o.app.hasPhotoReadPermission
+import ai.aurotrone.app.hasPermission
+import ai.aurotrone.app.hasPhotoReadPermission
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager

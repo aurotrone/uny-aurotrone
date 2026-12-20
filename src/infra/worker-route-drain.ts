@@ -1,6 +1,6 @@
 import * as workerThreads from "node:worker_threads";
 
-const DRAIN_ROUTES = "o.worker.drainRoutes";
+const DRAIN_ROUTES = "aurotrone.worker.drainRoutes";
 
 export function enableWorkerRouteDrain(): void {
   if (!process.versions.bun) {

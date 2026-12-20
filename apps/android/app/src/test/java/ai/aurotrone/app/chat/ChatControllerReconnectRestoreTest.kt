@@ -1,11 +1,11 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRequestNotEnqueued
-import ai.o.app.gateway.GatewayRequestOutcomeUnknown
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.ui.sessionPresentationTitle
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
+import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.ui.sessionPresentationTitle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job

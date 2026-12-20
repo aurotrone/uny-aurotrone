@@ -42,7 +42,7 @@ assert(
 const artifacts = path.resolve(artifactsArg);
 fs.mkdirSync(artifacts, { recursive: true });
 const harness = path.dirname(import.meta.filename);
-const runtime = fs.mkdtempSync("/tmp/o-survivor-systemd-");
+const runtime = fs.mkdtempSync("/tmp/aurotrone-survivor-systemd-");
 fs.chmodSync(runtime, 0o755);
 const runtimePath = prepareNativeRuntimePath(runtime);
 const candidateFile = path.join(runtime, "candidate.tgz");
@@ -127,8 +127,8 @@ try {
     const state = `${home}/.aurotrone`;
     const workspace = `${home}/workspace`;
     const prefix = system ? `${runtime}/global` : `${home}/npm`;
-    const cli = `${prefix}/bin/o`;
-    const packageRoot = `${prefix}/lib/node_modules/o`;
+    const cli = `${prefix}/bin/aurotrone`;
+    const packageRoot = `${prefix}/lib/node_modules/aurotrone`;
     if (system) {
       assert(!fs.existsSync("/root/.aurotrone"), "Root state exists before proof");
     }
@@ -174,7 +174,7 @@ try {
         [
           ...(system ? [] : ["--user"]),
           "show",
-          "o-gateway.service",
+          "aurotrone-gateway.service",
           "--property=MainPID,ControlGroup,ActiveState,SubState,FragmentPath",
         ],
         { allowFailure },
@@ -195,8 +195,8 @@ try {
       if (system) {
         assert.equal(facts.ActiveState, "active");
         assert.equal(facts.SubState, "running");
-        assert.equal(facts.FragmentPath, "/etc/systemd/system/o-gateway.service");
-        assert.equal(facts.ControlGroup, "/system.slice/o-gateway.service");
+        assert.equal(facts.FragmentPath, "/etc/systemd/system/aurotrone-gateway.service");
+        assert.equal(facts.ControlGroup, "/system.slice/aurotrone-gateway.service");
       } else {
         assertNativeUnit(facts, { home, uid });
       }
@@ -259,7 +259,7 @@ try {
       asUser("baseline-doctor", cli, ["doctor", "--fix", "--non-interactive"]);
       if (system) {
         fs.writeFileSync(
-          "/etc/systemd/system/o-gateway.service",
+          "/etc/systemd/system/aurotrone-gateway.service",
           [
             "[Unit]",
             "Description=Aurotrone system upgrade proof",
@@ -277,7 +277,7 @@ try {
           ].join("\n"),
         );
         run("service-reload", "systemctl", ["daemon-reload"]);
-        run("service-start", "systemctl", ["start", "o-gateway.service"]);
+        run("service-start", "systemctl", ["start", "aurotrone-gateway.service"]);
       } else {
         asUser("service-install", cli, [
           "gateway",
@@ -450,7 +450,7 @@ try {
                 { env: rootEnv, timeout: 900_000 },
               );
             if (step.startsWith("A-")) {
-              run(`${step}-stop`, "systemctl", ["stop", "o-gateway.service"]);
+              run(`${step}-stop`, "systemctl", ["stop", "aurotrone-gateway.service"]);
               assert.equal(unit(`${step}-stopped-unit`).MainPID, "0");
               const [major, minor] = record.npmVersion.split(".").map(Number);
               traced(`${step}-install`, "npm", [
@@ -462,12 +462,12 @@ try {
               run(
                 `${step}-reset-failed`,
                 "systemctl",
-                ["reset-failed", "o-gateway.service"],
+                ["reset-failed", "aurotrone-gateway.service"],
                 {
                   allowFailure: true,
                 },
               );
-              run(`${step}-start`, "systemctl", ["start", "o-gateway.service"]);
+              run(`${step}-start`, "systemctl", ["start", "aurotrone-gateway.service"]);
             } else {
               const update = traced(`${step}-update`, cli, [
                 "update",
@@ -549,12 +549,12 @@ try {
           `#!/bin/bash\nexport WRAPPER_FIXTURE=1\nexec ${cli} gateway run --port ${port} --token ${token}\n`,
           { mode: 0o755 },
         );
-        const dropInDirectory = "/etc/systemd/system/o-gateway.service.d";
+        const dropInDirectory = "/etc/systemd/system/aurotrone-gateway.service.d";
         const dropIn = path.join(dropInDirectory, "10-wrapper.conf");
         fs.mkdirSync(dropInDirectory, { recursive: true });
         fs.writeFileSync(dropIn, `[Service]\nExecStart=\nExecStart=/bin/bash ${wrapper}\n`);
         run("wrapper-reload", "systemctl", ["daemon-reload"]);
-        run("wrapper-restart", "systemctl", ["restart", "o-gateway.service"]);
+        run("wrapper-restart", "systemctl", ["restart", "aurotrone-gateway.service"]);
         probe("wrapper-before");
         const beforeWrapper = unit("wrapper-before-unit");
         assertUnit(beforeWrapper);
@@ -562,7 +562,7 @@ try {
           .readFileSync(`/proc/${beforeWrapper.MainPID}/cmdline`, "utf8")
           .replaceAll("\0", " ")
           .trim();
-        assert(record.wrapperProcessTitle.startsWith("o-gateway"));
+        assert(record.wrapperProcessTitle.startsWith("aurotrone-gateway"));
         const definitions = [beforeWrapper.FragmentPath, dropIn];
         const beforeDefinitions = definitions.map((file) => fs.readFileSync(file, "utf8"));
         const beforePackage = fs.readFileSync(`${packageRoot}/dist/build-info.json`, "utf8");
@@ -582,7 +582,7 @@ try {
         const refusalText = record.wrapperUpdate.stdout + record.wrapperUpdate.stderr;
         for (const action of ["stop", "reset-failed", "start"]) {
           assert(
-            refusalText.includes(`sudo systemctl ${action} o-gateway.service`),
+            refusalText.includes(`sudo systemctl ${action} aurotrone-gateway.service`),
             `Wrapper refusal omitted ${action} recovery command: ${refusalText}`,
           );
         }
@@ -684,7 +684,7 @@ try {
         "journal",
         "journalctl",
         [
-          system ? "--unit=o-gateway.service" : "--user-unit=o-gateway.service",
+          system ? "--unit=aurotrone-gateway.service" : "--user-unit=aurotrone-gateway.service",
           "--no-pager",
           "-n",
           "250",
@@ -695,7 +695,7 @@ try {
       (system ? run : asUser)(
         "stop",
         "systemctl",
-        [...(system ? [] : ["--user"]), "stop", "o-gateway.service"],
+        [...(system ? [] : ["--user"]), "stop", "aurotrone-gateway.service"],
         {
           allowFailure: true,
         },
@@ -708,7 +708,7 @@ try {
         run("disable-linger", "loginctl", ["disable-linger", user]);
       }
       if (system) {
-        fs.rmSync("/etc/systemd/system/o-gateway.service.d/10-wrapper.conf", {
+        fs.rmSync("/etc/systemd/system/aurotrone-gateway.service.d/10-wrapper.conf", {
           force: true,
         });
         run("wrapper-cleanup-reload", "systemctl", ["daemon-reload"]);

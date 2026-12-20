@@ -12,7 +12,7 @@ import type { InternalSessionEntry as Entry } from "../config/sessions/types.js"
 import { patchSessionEntry as patchSdkSessionEntry } from "../plugin-sdk/session-store-runtime.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { restoreTimersAndMocks } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as rowFixture from "./session-row-projection.read-fixture.test-support.js";
 import * as transcriptBackfill from "./session-row-transcript-backfill.js";
 
@@ -25,7 +25,7 @@ async function withActorRow(
   name: string,
   run: (actor: SessionActor, entry: Entry, scope: Scope) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const scope = { agentId: "main", sessionKey: `agent:main:${name}` };
     const entry = { sessionId: name, lifecycleRevision: name, updatedAt: 1 };

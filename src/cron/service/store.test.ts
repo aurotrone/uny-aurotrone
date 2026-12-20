@@ -1,6 +1,6 @@
 import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { pluginCommandSchedule } from "../plugin-command-schedule.test-support.js";
 import { PLUGIN_COMMAND_SCHEDULE_MESSAGE } from "../plugin-command-schedule.types.js";
@@ -98,7 +98,7 @@ describe("cron service store seam coverage", () => {
       surviving,
       invalidProjection,
     ]);
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     const setConfig = db.prepare(
       "UPDATE cron_jobs SET job_json = json_set(job_json, ?, json(?)) WHERE job_id = ?",
     );
@@ -147,7 +147,7 @@ describe("cron service store seam coverage", () => {
       payload: { kind: "command", argv: ["true"] },
     });
     await writeJobStore(storePath, [agentTurn, command]);
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     const setPayload = db.prepare(
       "UPDATE cron_jobs SET job_json = json_set(job_json, '$.payload', json(?)) WHERE job_id = ?",
     );
@@ -213,7 +213,7 @@ describe("cron service store seam coverage", () => {
       surviving,
       invalidState,
     ]);
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     const invalidTimestampJson = JSON.stringify(MAX_DATE_TIMESTAMP_MS + 1);
     const setSchedule = db.prepare(
       "UPDATE cron_jobs SET job_json = json_set(job_json, ?, json(?)) WHERE job_id = ?",
@@ -270,7 +270,7 @@ describe("cron service store seam coverage", () => {
       state: { nextRunAtMs: STORE_TEST_NOW + 60_000 },
     });
     await saveCronStore(storePath, { version: 1, jobs: [malformed, surviving] });
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.prepare(
       "UPDATE cron_jobs SET job_json = json_set(job_json, '$.schedule.kind', ?) WHERE job_id = ?",
     ).run("unsupported", malformed.id);
@@ -364,7 +364,7 @@ describe("cron service store seam coverage", () => {
       expect.stringContaining("invalid persisted sessionTarget"),
     );
 
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare(
         "UPDATE cron_jobs SET job_json = json_set(job_json, '$.sessionTarget', ?) WHERE job_id = ?",
       )

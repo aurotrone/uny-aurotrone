@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -8,6 +8,7 @@ import {
 } from "../plugins/runtime.js";
 import * as projects from "../projects/project-registry.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
+import { expectText } from "../test-utils/text-assertions.js";
 import * as ttsSettings from "../tts/tts-settings.js";
 import { gateAgentToolExecution } from "./agent-tool-availability.js";
 import * as resolution from "./embedded-agent-runner/model.registry-resolution.js";
@@ -30,9 +31,9 @@ afterEach(() => vi.restoreAllMocks());
 
 function modelConfig(
   aliases: Record<string, string>,
-  defaults: NonNullable<OConfig["agents"]>["defaults"] = {},
-  config: OConfig = { plugins: { enabled: false } },
-): OConfig {
+  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"] = {},
+  config: AurotroneConfig = { plugins: { enabled: false } },
+): AurotroneConfig {
   const models = Object.fromEntries(
     Object.entries(aliases).map(([ref, alias]) => [ref, { alias }]),
   );
@@ -47,7 +48,7 @@ function unexpectedRuntimeWork(): never {
 }
 
 function preparedOwner(
-  config: OConfig,
+  config: AurotroneConfig,
   modelIds: string[],
   agentId = "main",
   metadataSnapshot = createPluginMetadataSnapshotFixture(),
@@ -71,7 +72,7 @@ function preparedOwner(
   const templateAuthStorage = AuthStorage.inMemory({});
   const configuredModelAliases = prepareConfiguredModelAliases(
     {
-      input: { config, agentId, agentDir: `/tmp/o/${agentId}/agent` },
+      input: { config, agentId, agentDir: `/tmp/aurotrone/${agentId}/agent` },
       env: {},
       authStore: { version: 1, profiles: {} },
       templateAuthStorage,
@@ -104,7 +105,7 @@ function buildPrompt(
   params: Omit<Parameters<typeof buildConfiguredAgentSystemPrompt>[0], "workspaceDir">,
 ): Promise<string> {
   return buildConfiguredAgentSystemPrompt({
-    workspaceDir: "/tmp/o",
+    workspaceDir: "/tmp/aurotrone",
     ...params,
   });
 }
@@ -113,7 +114,7 @@ function reasoningConfig(
   text?: boolean,
   native?: boolean,
   discordNative?: boolean,
-): OConfig {
+): AurotroneConfig {
   return {
     commands: { text, native },
     ...(discordNative === undefined
@@ -162,8 +163,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
     catalog.mockResolvedValue([workspace, website]);
     const eligible = await prompt();
     expect(eligible).toContain(hint);
-    expect(eligible).toContain('{"id":"website","name":"Website"}');
-    expect(eligible).toContain("as your first tool call");
+    expectText(eligible, ['{"id":"website","name":"Website"}', "as your first tool call"]);
     const home = await prompt(workspace.id, ["session_project"], "agent:main:main");
     expect(home).toContain("separate project session");
     expect(home.split("## Session project")[1]?.split("\n## ")[0]).not.toContain("sessions_spawn");
@@ -183,7 +183,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
   ] as const)(
     "explains only configured reserved-ID collisions in both prompt surfaces (%s, configured=%s)",
     async (id, configured) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: configured
             ? { [id]: { name: "Aurotrone", tools: { alsoAllow: ["aurotrone"] } } }
@@ -218,7 +218,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
     },
   );
 
-  it.each<[string, string, OConfig, boolean]>([
+  it.each<[string, string, AurotroneConfig, boolean]>([
     ["disabled routes", "discord", reasoningConfig(false, false), false],
     ["channel disables native", "discord", reasoningConfig(false, true, false), false],
     ["channel enables native", "discord", reasoningConfig(false, false, true), true],
@@ -261,7 +261,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
   ])(
     "points updates at the serving install's procedure with tools $toolNames",
     async ({ toolNames }) => {
-      const config: OConfig = { commands: { restart: false } };
+      const config: AurotroneConfig = { commands: { restart: false } };
       const prompts = [
         await buildPrompt({ config, toolNames, runtimeInfo: { channel: "webchat" } }),
         buildAgentHarnessBasePrompt({ config, toolNames }),
@@ -341,8 +341,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
       capabilityToolNames: ["read", "portal"],
       skillsPrompt,
     });
-    expect(prompt).toContain("read exact `<location>` with `read` before acting.");
-    expect(prompt).not.toContain("skills_read");
+    expectText(prompt, ["read exact `<location>` with `read` before acting."], ["skills_read"]);
     expect(prompt).not.toMatch(/^- screen\b/m);
     expect(prompt).not.toContain("Use `screen` to drive");
     expect(prompt).toContain("portal");
@@ -367,8 +366,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
         runtimeInfo: { channel: "webchat" },
         config: { commands: { restart: false } },
       });
-      expect(disabled).not.toContain("`/update`");
-      expect(disabled).not.toContain("`/restart`");
+      expectText(disabled, [], ["`/update`", "`/restart`"]);
       expect(disabled).toContain("Keep a working restart path");
       expect(disabled).toContain("Toggle /reasoning; /status shows when enabled.");
       const enabled = await buildPrompt({
@@ -394,15 +392,13 @@ describe("buildConfiguredAgentSystemPrompt", () => {
         includeMemorySection: false,
       };
       const full = await buildPrompt(params);
-      expect(full).toContain("- Before: fixture/model");
-      expect(full).toContain("Fixture first voice guidance.");
+      expectText(full, ["- Before: fixture/model", "Fixture first voice guidance."]);
       hint.mockClear();
       owner.isCurrent.mockClear();
       const reduced = await buildPrompt({ ...params, promptMode });
       expect(hint).not.toHaveBeenCalled();
       expect(owner.isCurrent).not.toHaveBeenCalled();
-      expect(reduced).not.toContain("## Model Aliases");
-      expect(reduced).not.toContain("## Voice (TTS)");
+      expectText(reduced, [], ["## Model Aliases", "## Voice (TTS)"]);
       expect(await buildPrompt(params)).toBe(full);
 
       owner.isCurrent.mockReturnValue(false);
@@ -414,10 +410,8 @@ describe("buildConfiguredAgentSystemPrompt", () => {
       expect(await buildPrompt({ ...params, promptMode })).toBe(reduced);
       expect(hint).not.toHaveBeenCalled();
       const refreshed = await buildPrompt(params);
-      expect(refreshed).toContain("- After: fixture/model");
-      expect(refreshed).not.toContain("- Before: fixture/model");
-      expect(refreshed).toContain("Fixture current voice guidance.");
-      expect(refreshed).not.toContain("Fixture first voice guidance.");
+      expectText(refreshed, ["- After: fixture/model"], ["- Before: fixture/model"]);
+      expectText(refreshed, ["Fixture current voice guidance."], ["Fixture first voice guidance."]);
       expect(owner.createStores).not.toHaveBeenCalled();
       expect(owner.loadFullModelCatalog).not.toHaveBeenCalled();
     },
@@ -425,7 +419,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
 
   it.each<{
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     modelIds?: string[];
     agentId?: string;
     provider?: string;
@@ -562,8 +556,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
       resolve.mock.calls.map(([params]) => [params.modelId, params.preparedCatalogModel?.id]),
     ).toEqual(expect.arrayContaining(ids.map((id) => [id, id])));
     const prompt = await buildPrompt({ config, agentId: "main", preparedModelRuntime: owner });
-    expect(prompt).toContain("- Plain: fixture/vision");
-    expect(prompt).toContain("- Literal: fixture/fixture/vision");
+    expectText(prompt, ["- Plain: fixture/vision", "- Literal: fixture/fixture/vision"]);
   });
 
   it("keeps admitted aliases when their borrowed snapshot retires without rediscovery", async () => {
@@ -584,8 +577,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
     let admitted = "";
     for (let index = 0; index < 3; index++) {
       const prompt = await buildPrompt({ ...params, preparedModelRuntime: owner });
-      expect(prompt).toContain("- Current: fixture/current");
-      expect(prompt).toContain("- Another: fixture/another");
+      expectText(prompt, ["- Current: fixture/current", "- Another: fixture/another"]);
       admitted = prompt;
     }
     owner.isCurrent.mockReturnValue(false);
@@ -641,7 +633,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
 
   const prefer = { subagents: { delegationMode: "prefer" as const } };
   const suggest = { subagents: { delegationMode: "suggest" as const } };
-  it.each<[string, OConfig, string | undefined, boolean, string?]>([
+  it.each<[string, AurotroneConfig, string | undefined, boolean, string?]>([
     ["canonical main", {}, "agent:main:main", true],
     ["channel session", {}, "agent:main:slack:channel:C01234567", false],
     ["custom main key", { session: { mainKey: "inbox" } }, "agent:main:inbox", true],

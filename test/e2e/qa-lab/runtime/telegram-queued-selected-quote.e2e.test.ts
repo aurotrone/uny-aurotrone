@@ -1,4 +1,4 @@
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import {
   createQaGatewayChild,

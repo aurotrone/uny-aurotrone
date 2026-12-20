@@ -32,7 +32,7 @@ describe("bench-test-changed script", () => {
     { mode: "ref", consumer: true },
     { mode: "worktree", consumer: false },
   ])("benchmarks source changes in $mode mode with consumer=$consumer", ({ mode, consumer }) => {
-    const root = createTempDir("o-changed-bench-");
+    const root = createTempDir("aurotrone-changed-bench-");
     const env = createNestedGitEnv();
     const git = (...args: string[]) =>
       execFileSync(

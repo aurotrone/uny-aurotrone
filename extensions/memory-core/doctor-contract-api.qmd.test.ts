@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import { read, useDoctorWorkspace, writeFiles } from "./doctor-contract-api.test-support.js";
 
-const { fixture, params } = useDoctorWorkspace("o-memory-core-doctor-qmd-");
+const { fixture, params } = useDoctorWorkspace("aurotrone-memory-core-doctor-qmd-");
 
 function migration(id: string) {
   const entry = stateMigrations.find((candidate) => candidate.id === `memory-core-${id}`);
@@ -39,7 +39,7 @@ it("preserves nonempty QMD homes and does not schedule them for migration", asyn
   const symlinkHome = statePath("agents/other/qmd");
   const retainedFiles = [
     path.join(qmdHome, "xdg-cache/qmd/index.sqlite"),
-    statePath("agents/main/agent/o-agent.sqlite"),
+    statePath("agents/main/agent/aurotrone-agent.sqlite"),
     statePath("agents/main!/qmd/index.sqlite"),
     path.join(externalModels, "model.bin"),
     path.join(symlinkHomeTarget, "index.sqlite"),
@@ -111,8 +111,8 @@ it("removes only exact stale QMD lock sidecars and is idempotent", async () => {
   for (const filePath of [
     globalLockPath,
     agentLockPath,
-    statePath("o.sqlite"),
-    statePath("agents/main/agent/o-agent.sqlite"),
+    statePath("aurotrone.sqlite"),
+    statePath("agents/main/agent/aurotrone-agent.sqlite"),
   ]) {
     await expect(fs.access(filePath)).rejects.toMatchObject({ code: "ENOENT" });
   }

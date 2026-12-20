@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runWithLocalStateOwner } from "o/plugin-sdk/cli-state-owner";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import { streamSessionEntry } from "o/plugin-sdk/memory-core-host-engine-sessions";
-import { defaultRuntime } from "o/plugin-sdk/memory-core-host-runtime-cli";
-import { resolveSessionTranscriptsDirForAgent } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { streamSessionEntry } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+import { defaultRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { normalizeSessionDeliveryState } from "o/plugin-sdk/session-store-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { normalizeSessionDeliveryState } from "aurotrone/plugin-sdk/session-store-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runMemorySessionBackfillCli } from "./cli-session-backfill.js";
 import {
@@ -34,18 +34,18 @@ import {
 } from "./session-ingestion.test-support.js";
 import { createMemoryCoreTestHarness, seedMemoryForgetTombstones } from "./test-helpers.js";
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-sessions")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-sessions")>();
   return { ...actual, streamSessionEntry: vi.fn(actual.streamSessionEntry) };
 });
 
-vi.mock("o/plugin-sdk/cli-state-owner", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/cli-state-owner")>()),
+vi.mock("aurotrone/plugin-sdk/cli-state-owner", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/cli-state-owner")>()),
   runWithLocalStateOwner: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
   runWithLocalStateMutationOwner: (
     _id: string,
     _invocation: GatewayRequestHandlerOptions,
@@ -215,7 +215,7 @@ describe("runSessionBackfill", () => {
   it("keeps a forgotten source out of backfill during admission preparation", async () => {
     const workspaceDir = await createIsolatedWorkspace("admission-source-forgotten-");
     await seedOwner("source", "Do not publish a forgotten source.", "2026-01-02T12:00:00.000Z");
-    await closeOAgentDatabasesAsync(path.join(workspaceDir, "state"));
+    await closeAurotroneAgentDatabasesAsync(path.join(workspaceDir, "state"));
     const sessionsDir = resolveSessionTranscriptsDirForAgent("main");
     const entered = createDeferred<void>();
     const release = createDeferred<void>();

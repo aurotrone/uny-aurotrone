@@ -12,7 +12,7 @@ import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 const tempDirs: string[] = [];
 
 function makeRepoRoot(excluded: string[], manifest: Record<string, unknown> = {}): string {
-  const root = fs.realpathSync(makeTempRepoRoot(tempDirs, "o-docker-plugin-"));
+  const root = fs.realpathSync(makeTempRepoRoot(tempDirs, "aurotrone-docker-plugin-"));
   writeJsonFile(path.join(root, "package.json"), {
     files: ["dist/**", ...excluded.map((id) => `!dist/extensions/${id}/**`)],
     ...manifest,
@@ -23,7 +23,7 @@ function makeRepoRoot(excluded: string[], manifest: Record<string, unknown> = {}
 function writeDistPluginFile(repoRoot: string, root: "dist" | "dist-runtime", pluginId: string) {
   const pluginDir = path.join(repoRoot, root, "extensions", pluginId);
   fs.mkdirSync(pluginDir, { recursive: true });
-  fs.writeFileSync(path.join(pluginDir, "o.plugin.json"), "{}\n", "utf8");
+  fs.writeFileSync(path.join(pluginDir, "aurotrone.plugin.json"), "{}\n", "utf8");
 }
 
 function writePluginSourcePackage(

@@ -133,7 +133,7 @@ suite.define(() => {
           historyMessages: [
             {
               role: "user",
-              __o: { senderId: "alex", senderIdentity: { type: "profile", id: "alex" } },
+              __aurotrone: { senderId: "alex", senderIdentity: { type: "profile", id: "alex" } },
               content: "Review the reconnect behavior and keep the selected effort.",
               timestamp: 1,
             },
@@ -144,7 +144,7 @@ suite.define(() => {
             },
             {
               role: "user",
-              __o: {
+              __aurotrone: {
                 senderId: "blair",
                 senderName: "Blair",
                 senderIdentity: { type: "profile", id: "blair" },
@@ -213,7 +213,7 @@ suite.define(() => {
         const before = await effort.boundingBox();
         await gateway.setOnline(false);
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
         );
         await capture("reconnecting");
         expect(await effort.isVisible()).toBe(true);
@@ -230,7 +230,7 @@ suite.define(() => {
         await page.keyboard.press("Escape");
         await gateway.setOnline(true);
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
         );
         await expect.poll(() => effort.getAttribute("aria-disabled")).toBe("false");
         expect(await effort.textContent()).toContain("High");

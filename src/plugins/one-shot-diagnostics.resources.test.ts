@@ -19,14 +19,14 @@ import { createOneShotDiagnosticsTestHost } from "./one-shot-diagnostics.test-su
 import { createEmptyPluginRegistry } from "./registry-empty.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "./runtime.js";
 import { startPluginServices } from "./services.test-support.js";
-import type { OPluginServiceContext } from "./types.js";
+import type { AurotronePluginServiceContext } from "./types.js";
 
 type NativeConnection = {
   database: DatabaseSync;
   disposals: number;
   stops: number;
   lateRead?: number;
-  context?: OPluginServiceContext;
+  context?: AurotronePluginServiceContext;
 };
 let fixtureSequence = 0;
 let host: ReturnType<typeof createOneShotDiagnosticsTestHost>;
@@ -40,7 +40,7 @@ function createNativeExporter(
   options: { service?: boolean; failStart?: boolean; pauseDisposal?: boolean } = {},
 ) {
   useNoBundledPlugins();
-  const key = `__o_one_shot_native_${fixtureSequence++}`;
+  const key = `__aurotrone_one_shot_native_${fixtureSequence++}`;
   const connections: NativeConnection[] = [];
   const state = {
     connections,

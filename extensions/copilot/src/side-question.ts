@@ -2,8 +2,8 @@ import {
   normalizeUsage,
   type AgentHarnessSideQuestionParamsV2,
   type AgentHarnessSideQuestionResult,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ImageContent, Message } from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ImageContent, Message } from "aurotrone/plugin-sdk/llm";
 import {
   runCopilotIsolatedCompletion,
   type CopilotSideQuestionRequest,

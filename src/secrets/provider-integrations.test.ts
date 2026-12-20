@@ -20,7 +20,7 @@ const tempDirs: string[] = [];
 const originalVersions = Object.getOwnPropertyDescriptor(process, "versions")!;
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-secret-provider-integrations-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-secret-provider-integrations-"));
   fs.chmodSync(dir, 0o700);
   tempDirs.push(dir);
   return dir;
@@ -39,7 +39,7 @@ function writeSecureFile(file: string, contents: string): void {
 function writePluginManifest(rootDir: string, manifest: Record<string, unknown>): void {
   fs.writeFileSync(path.join(rootDir, "index.ts"), "export default {};\n", "utf8");
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({
       ...manifest,
       configSchema: {
@@ -589,7 +589,7 @@ it.each([true, false])(
       },
     });
     vi.stubGlobal(
-      "__oStandaloneIsEmbeddedModule",
+      "__aurotroneStandaloneIsEmbeddedModule",
       (filename: string) => filename === (embedded ? target : path.join(rootDir, "different.js")),
     );
     const result = resolveSecretProviderIntegrationConfig({

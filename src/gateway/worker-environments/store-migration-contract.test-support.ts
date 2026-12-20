@@ -4,19 +4,19 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { loadStatePortDescriptor } from "../../infra/database-engine/state-port-descriptor.js";
 import { runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { stateEngineSchema } from "../../state/o-state-db-engine.js";
-import { stateTemplateNamesMigration } from "../../state/o-state-db-schema-v36-template-names.js";
-import { stateWorkerDiskMigrations } from "../../state/o-state-db-schema-v38-repository-disk.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { stateEngineSchema } from "../../state/aurotrone-state-db-engine.js";
+import { stateTemplateNamesMigration } from "../../state/aurotrone-state-db-schema-v36-template-names.js";
+import { stateWorkerDiskMigrations } from "../../state/aurotrone-state-db-schema-v38-repository-disk.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { inspectStateDatabaseSchema } from "../../state/o-state-schema-preflight.js";
-import { getOStatePredecessorSchema } from "../../state/o-state-schema-runtime.js";
-import { withStateMigrationBackupForTest } from "../../state/o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { inspectStateDatabaseSchema } from "../../state/aurotrone-state-schema-preflight.js";
+import { getAurotroneStatePredecessorSchema } from "../../state/aurotrone-state-schema-runtime.js";
+import { withStateMigrationBackupForTest } from "../../state/aurotrone-state-schema.test-support.js";
 import { assertSqliteMigrationScopePreserved } from "../../state/sqlite-migration-scope.test-support.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createWorkerEnvironmentStore } from "./store.js";
@@ -33,15 +33,15 @@ export function registerWorkerStoreMigrationTests(version: 36 | 38 | 39) {
   };
   function legacyDatabase(refusePublication = false) {
     const env = { AUROTRONE_STATE_DIR: directories.make("worker-migration-v" + version + "-") };
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     mkdirSync(path.dirname(pathname), { recursive: true });
     using db = new DatabaseSync(pathname);
     if (version === 39) {
-      db.exec(getOStatePredecessorSchema(39));
+      db.exec(getAurotroneStatePredecessorSchema(39));
     } else {
       db.exec(
         readFileSync(
-          new URL("../../../test/fixtures/sqlite/o-state-schema-v35.sql", import.meta.url),
+          new URL("../../../test/fixtures/sqlite/aurotrone-state-schema-v35.sql", import.meta.url),
           "utf8",
         ),
       );
@@ -136,12 +136,12 @@ export function registerWorkerStoreMigrationTests(version: 36 | 38 | 39) {
           ],
           () => {
             if (owner === "doctor") {
-              expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+              expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
             }
-            openOStateDatabase(options);
+            openAurotroneStateDatabase(options);
           },
         );
-        const database = openOStateDatabase(options);
+        const database = openAurotroneStateDatabase(options);
         expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
           user_version: AUROTRONE_STATE_SCHEMA_VERSION,
         });
@@ -205,9 +205,9 @@ export function registerWorkerStoreMigrationTests(version: 36 | 38 | 39) {
             expect(store.get(state)?.provisionSource).toBeUndefined();
           }
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const reopened = await createWorkerEnvironmentStore({
-          database: openOStateDatabase(options),
+          database: openAurotroneStateDatabase(options),
         });
         if (version === 39) {
           expect(reopened.get("provisioning")).toMatchObject({
@@ -230,9 +230,9 @@ export function registerWorkerStoreMigrationTests(version: 36 | 38 | 39) {
   it("rolls back v" + version + " DDL, rows, and schema publication together", async () => {
     const { options, pathname, before } = legacyDatabase(true);
     await expect(
-      withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+      withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
     ).rejects.toThrow("fixture publication refusal");
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     using db = new DatabaseSync(pathname, { readOnly: true });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({ user_version: version });
     expect(db.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({

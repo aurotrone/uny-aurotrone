@@ -1,10 +1,10 @@
 import Foundation
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     func performSelectThinkingLevel(_ level: String) {
         let clearsOverride = level == Self.inheritedThinkingSelectionID
         let next = clearsOverride
-            ? (Self.normalizedThinkingLevel(OChatThinkingProfile.resolve(
+            ? (Self.normalizedThinkingLevel(AurotroneChatThinkingProfile.resolve(
                 session: self.currentSessionEntry(),
                 defaults: self.sessionDefaults,
                 model: self.selectedModelChoice(for: self.currentSessionEntry()))?.defaultLevel)
@@ -28,7 +28,7 @@ extension OChatViewModel {
             // Later optimistic selections must not become rollback truth.
             acceptedPreferredThinkingLevelsByTarget[target] = preferredThinkingLevel
             let session = currentSessionEntry()
-            acceptedSettingsPatchResultsByTarget[target] = OChatModelPatchResult(
+            acceptedSettingsPatchResultsByTarget[target] = AurotroneChatModelPatchResult(
                 key: session?.key ?? target.canonicalSessionKey,
                 modelProvider: session?.modelProvider,
                 model: session?.model,
@@ -64,12 +64,12 @@ extension OChatViewModel {
             }
             var patchError: Error?
             do {
-                guard let routeLease else { throw OChatTransportSendError.notDispatched }
+                guard let routeLease else { throw AurotroneChatTransportSendError.notDispatched }
                 let patchResult = try await Self.retryingOnce {
                     try await routeLease.patchSessionSettings(
                         target.canonicalSessionKey,
                         target.agentID,
-                        OChatSessionSettingsPatch(
+                        AurotroneChatSessionSettingsPatch(
                             thinkingLevel: .some(clearsOverride ? nil : next)))
                 }
                 let acceptedLevel = Self.normalizedThinkingLevel(patchResult?.thinkingLevel) ?? next
@@ -138,15 +138,15 @@ extension OChatViewModel {
     }
 
     private func mergedThinkingPatchSuccess(
-        _ patchResult: OChatModelPatchResult?,
+        _ patchResult: AurotroneChatModelPatchResult?,
         acceptedLevel: String,
-        target: ModelPatchTarget) -> OChatModelPatchResult
+        target: ModelPatchTarget) -> AurotroneChatModelPatchResult
     {
         // Rollback truth can contain newer refreshed model metadata,
         // while the common success snapshot carries fast/verbosity patches.
         let accepted = self.acceptedSettingsPatchResultsByTarget[target]
         let successful = self.lastSuccessfulSettingsPatchResultsByTarget[target]
-        return OChatModelPatchResult(
+        return AurotroneChatModelPatchResult(
             key: patchResult?.key ?? accepted?.key ?? successful?.key ?? target.canonicalSessionKey,
             modelProvider: patchResult?.modelProvider ?? accepted?.modelProvider ?? successful?.modelProvider,
             model: patchResult?.model ?? accepted?.model ?? successful?.model,
@@ -176,7 +176,7 @@ extension OChatViewModel {
     }
 
     func updateCurrentSessionThinkingLevels(
-        _ thinkingLevels: [OChatThinkingLevelOption]?,
+        _ thinkingLevels: [AurotroneChatThinkingLevelOption]?,
         sessionKey: String,
         exactMatchOnly: Bool = false)
     {
@@ -191,7 +191,7 @@ extension OChatViewModel {
     /// contract changes. Bare aliases cannot safely identify an inactive row.
     func inactiveSettingsStateKey(for target: ModelPatchTarget) -> String? {
         if target.agentID != nil || target.sessionRoutingContract != nil {
-            guard OChatSessionKey.agentID(from: target.canonicalSessionKey) != nil else { return nil }
+            guard AurotroneChatSessionKey.agentID(from: target.canonicalSessionKey) != nil else { return nil }
         }
         return target.canonicalSessionKey
     }
@@ -215,8 +215,8 @@ extension OChatViewModel {
     {
         let usesCurrentSession = sessionKey == nil ||
             (sessionKey == self.sessionKey && canonicalSessionKey == nil && agentID == nil)
-        let session: OChatSessionEntry?
-        let modelChoice: OChatModelChoice?
+        let session: AurotroneChatSessionEntry?
+        let modelChoice: AurotroneChatModelChoice?
         let target: ModelPatchTarget
         if !usesCurrentSession, let sessionKey {
             target = modelPatchTarget(
@@ -244,7 +244,7 @@ extension OChatViewModel {
             modelChoice = self.selectedModelChoice(for: session)
             target = currentModelPatchTarget()
         }
-        let profile = OChatThinkingProfile.resolve(
+        let profile = AurotroneChatThinkingProfile.resolve(
             session: session, defaults: self.sessionDefaults, model: modelChoice)
         let options = profile?.levels ?? []
         if Self.reasoningOptOutForcesOff(modelChoice, options: options) ||
@@ -268,7 +268,7 @@ extension OChatViewModel {
     func syncThinkingLevelOptions() {
         let currentSession = currentSessionEntry()
         let modelChoice = self.selectedModelChoice(for: currentSession)
-        let profile = OChatThinkingProfile.resolve(
+        let profile = AurotroneChatThinkingProfile.resolve(
             session: currentSession, defaults: self.sessionDefaults, model: modelChoice)
         let options = profile?.levels ?? []
         showsThinkingPicker = options.contains { $0.id != "off" } &&
@@ -301,8 +301,8 @@ extension OChatViewModel {
     /// thinking levels include Off. Runtimes with mandatory thinking (Claude CLI) keep
     /// the opt-out on the row but advertise no Off level, and reject an Off override.
     private static func reasoningOptOutForcesOff(
-        _ modelChoice: OChatModelChoice?,
-        options: [OChatThinkingLevelOption]) -> Bool
+        _ modelChoice: AurotroneChatModelChoice?,
+        options: [AurotroneChatThinkingLevelOption]) -> Bool
     {
         modelChoice?.reasoning == false && (options.isEmpty || options.contains { $0.id == "off" })
     }
@@ -310,7 +310,7 @@ extension OChatViewModel {
     private func thinkingLevelWithoutGatewayMetadata(
         _ level: String,
         target: ModelPatchTarget,
-        session: OChatSessionEntry?) -> String?
+        session: AurotroneChatSessionEntry?) -> String?
     {
         let preferred = Self.normalizedThinkingLevel(level)
         guard preferred == "ultra" else { return preferred }
@@ -328,7 +328,7 @@ extension OChatViewModel {
     }
 
     func selectedModelChoice(
-        for currentSession: OChatSessionEntry?) -> OChatModelChoice?
+        for currentSession: AurotroneChatSessionEntry?) -> AurotroneChatModelChoice?
     {
         let selectionID = self.modelSelectionID
         if selectionID != Self.defaultModelSelectionID {
@@ -342,8 +342,8 @@ extension OChatViewModel {
     }
 
     func sessionModelChoice(
-        for currentSession: OChatSessionEntry?,
-        choicesByID: [String: OChatModelChoice]? = nil) -> OChatModelChoice?
+        for currentSession: AurotroneChatSessionEntry?,
+        choicesByID: [String: AurotroneChatModelChoice]? = nil) -> AurotroneChatModelChoice?
     {
         let useDefaults = ChatPayloadDecoding.trimmedNonEmptyString(currentSession?.model) == nil
         return self.modelChoice(
@@ -355,7 +355,7 @@ extension OChatViewModel {
     func modelChoice(
         modelID: String?,
         provider: String?,
-        choicesByID: [String: OChatModelChoice]? = nil) -> OChatModelChoice?
+        choicesByID: [String: AurotroneChatModelChoice]? = nil) -> AurotroneChatModelChoice?
     {
         guard let modelID = ChatPayloadDecoding.trimmedNonEmptyString(modelID) else { return nil }
         let provider = ChatPayloadDecoding.trimmedNonEmptyString(provider)
@@ -408,7 +408,7 @@ extension OChatViewModel {
 
     static func normalizedThinkingLevel(
         _ level: String?,
-        options: [OChatThinkingLevelOption],
+        options: [AurotroneChatThinkingLevelOption],
         fallback: String? = nil,
         defaultLevel: String? = nil) -> String?
     {

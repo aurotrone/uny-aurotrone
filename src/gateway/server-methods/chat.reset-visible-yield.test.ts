@@ -13,7 +13,7 @@ import { settleSubagentRegistryPersistenceWork } from "../../agents/subagents/re
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
 import { onAgentEvent } from "../../infra/agent-events.js";
 import * as sessionAdmission from "../../sessions/session-controller.lifecycle.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as agentJob from "../agent-turn/agent-job.js";
 import { listenProvider, writeToolCallResponse } from "../gateway-provider-fixture.test-support.js";
 import { waitForGatewayDispatch } from "../server-in-process-dispatch.js";
@@ -49,7 +49,7 @@ it.for(["reset", "complete"] as const)(
   { timeout: 90_000 },
   async (outcome, { signal }) => {
     const token = "visible-yield-reset-test";
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "visible-yield-reset",
       applyEnv: false,
       env: {

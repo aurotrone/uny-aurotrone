@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { createEnvironmentStoreFixture } from "./placement-test-fixtures.js";
 import {
   createWorkerEnvironmentStore,
@@ -36,7 +36,7 @@ vi.mock("../../infra/sqlite-worker-operation-admission.js", async (importOrigina
 });
 
 describe("worker environment terminal retention", () => {
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let store: WorkerEnvironmentStore;
   let nowMs: number;
   const { fallbackPortRows, seedBootstrapping, readyPatch } = createEnvironmentStoreFixture({
@@ -47,15 +47,15 @@ describe("worker environment terminal retention", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       admission.beforeCommit = undefined;
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     }),
   );
 
   beforeEach(async () => {
-    const root = tempDirs.make("o-worker-env-retention-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("aurotrone-worker-env-retention-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     nowMs = 1_000;
     store = await createWorkerEnvironmentStore({ database, now: () => nowMs });
   });
@@ -94,7 +94,7 @@ describe("worker environment terminal retention", () => {
       session_id, agent_id, session_key, state, environment_id, recovery_error,
       created_at_ms, updated_at_ms, state_changed_at_ms
     ) VALUES (?, 'agent-1', ?, 'failed', ?, 'worker disappeared', 1, 1, 1)`);
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => {
         for (const environmentId of ids.slice(1)) {
           const row = {

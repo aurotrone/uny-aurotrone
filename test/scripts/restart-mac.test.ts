@@ -9,7 +9,7 @@ const script = fs.readFileSync("scripts/restart-mac.sh", "utf8");
 const fail = 'fail() { printf "ERROR: %s\\n" "$*" >&2; exit 1; }';
 const log = 'log() { printf "%s\\n" "$*"; }';
 
-function makeTempRoot(prefix = "o-restart-mac-test-") {
+function makeTempRoot(prefix = "aurotrone-restart-mac-test-") {
   return tempDirs.make(prefix);
 }
 
@@ -68,18 +68,18 @@ function runCleanupFunction(fakePs: string) {
   const result = runHarness(
     root,
     [
-      block("kill_all_o()", "stop_launch_agent()"),
+      block("kill_all_aurotrone()", "stop_launch_agent()"),
       'ROOT_DIR="/worktree"',
       'APP_BUNDLE=""',
-      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/O"',
-      'DEBUG_PROCESS_PATTERN="/worktree/apps/macos/.build/debug/O"',
-      'LOCAL_PROCESS_PATTERN="/worktree/apps/macos/.build-local/debug/O"',
-      'RELEASE_PROCESS_PATTERN="/worktree/apps/macos/.build/release/O"',
+      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Aurotrone"',
+      'DEBUG_PROCESS_PATTERN="/worktree/apps/macos/.build/debug/Aurotrone"',
+      'LOCAL_PROCESS_PATTERN="/worktree/apps/macos/.build-local/debug/Aurotrone"',
+      'RELEASE_PROCESS_PATTERN="/worktree/apps/macos/.build/release/Aurotrone"',
       "kill() {",
       '  printf "%s\\n" "$*" >> "$AUROTRONE_TEST_KILL_CALLS"',
       "  return 0",
       "}",
-      "kill_all_o",
+      "kill_all_aurotrone",
     ],
     {
       AUROTRONE_TEST_KILL_CALLS: killCallsPath,
@@ -91,7 +91,7 @@ function runCleanupFunction(fakePs: string) {
 }
 
 function runManagedSupervisorClassifier(records: string[], failEnumeration = false) {
-  const root = makeTempRoot("o-restart-mac-supervisor-test-");
+  const root = makeTempRoot("aurotrone-restart-mac-supervisor-test-");
   const recordsPath = join(root, "loaded-jobs.txt");
   fs.writeFileSync(recordsPath, records.join("\n"));
 
@@ -99,7 +99,7 @@ function runManagedSupervisorClassifier(records: string[], failEnumeration = fal
     root,
     [
       "set -euo pipefail",
-      block("print_managed_o_supervisor_label()", "kill_managed_o()"),
+      block("print_managed_aurotrone_supervisor_label()", "kill_managed_aurotrone()"),
       "loaded_launch_jobs() {",
       '  [[ "${AUROTRONE_TEST_FAIL_ENUMERATION:-0}" != "1" ]] || return 1',
       "  cut -d'|' -f1,2 \"$AUROTRONE_TEST_LOADED_JOBS\"",
@@ -108,9 +108,9 @@ function runManagedSupervisorClassifier(records: string[], failEnumeration = fal
       '  grep "^$1|$2|" "$AUROTRONE_TEST_LOADED_JOBS" |',
       "    awk -F'|' '{ print \"program = \" $3; print \"properties = \" $4 }'",
       "}",
-      'TARGET_EXECUTABLE="/worktree/dist/O.app/Contents/MacOS/O"',
-      'INSTALLED_EXECUTABLE="/Applications/O.app/Contents/MacOS/O"',
-      "managed_o_supervisor_labels",
+      'TARGET_EXECUTABLE="/worktree/dist/Aurotrone.app/Contents/MacOS/Aurotrone"',
+      'INSTALLED_EXECUTABLE="/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"',
+      "managed_aurotrone_supervisor_labels",
     ],
     {
       AUROTRONE_TEST_FAIL_ENUMERATION: failEnumeration ? "1" : "0",
@@ -192,10 +192,10 @@ function runForeignProcessClassifier(fakePs: string) {
     root,
     [
       block("process_pids_matching()", "stop_launch_agent()"),
-      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/O"',
-      'TARGET_EXECUTABLE="/Users/aarav/o/dist/O.app/Contents/MacOS/O"',
-      'INSTALLED_EXECUTABLE="/Applications/O.app/Contents/MacOS/O"',
-      "foreign_o_process_pids",
+      'APP_EXECUTABLE_RELATIVE_PATH="Contents/MacOS/Aurotrone"',
+      'TARGET_EXECUTABLE="/Users/aurotrone/aurotrone/dist/Aurotrone.app/Contents/MacOS/Aurotrone"',
+      'INSTALLED_EXECUTABLE="/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"',
+      "foreign_aurotrone_process_pids",
     ],
     fakeTools(root, { ps: fakePs }),
   );
@@ -251,8 +251,8 @@ describe("scripts/restart-mac.sh", () => {
     ],
     [
       "scopes the restart log to the worktree lock",
-      ['LOG_PATH="${AUROTRONE_RESTART_LOG:-${TMPDIR:-/tmp}/o-restart-${LOCK_KEY}.log}"'],
-      ['LOG_PATH="${AUROTRONE_RESTART_LOG:-/tmp/o-restart.log}"'],
+      ['LOG_PATH="${AUROTRONE_RESTART_LOG:-${TMPDIR:-/tmp}/aurotrone-restart-${LOCK_KEY}.log}"'],
+      ['LOG_PATH="${AUROTRONE_RESTART_LOG:-/tmp/aurotrone-restart.log}"'],
     ],
   ] satisfies [string, string[], string[]][])("%s", (_name, included, excluded) => {
     expectContents(script, included, excluded);
@@ -270,8 +270,8 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("does not remove a live restart lock it did not acquire", () => {
-    const root = makeTempRoot("o-restart-mac-test-");
-    const lockDir = join(root, "o-restart-lock");
+    const root = makeTempRoot("aurotrone-restart-mac-test-");
+    const lockDir = join(root, "aurotrone-restart-lock");
     fs.mkdirSync(lockDir);
     fs.writeFileSync(join(lockDir, "pid"), String(process.pid), "utf8");
 
@@ -289,11 +289,11 @@ describe("scripts/restart-mac.sh", () => {
     const chooseBlock = block("choose_app_bundle()", "choose_app_bundle");
     expect(script).toContain('fail "AUROTRONE_APP_BUNDLE does not exist: ${APP_BUNDLE}"');
     expect(chooseBlock).toContain("canonicalize_app_bundle");
-    expectBefore("${ROOT_DIR}/dist/O.app", "/Applications/O.app", chooseBlock);
+    expectBefore("${ROOT_DIR}/dist/Aurotrone.app", "/Applications/Aurotrone.app", chooseBlock);
   });
 
   it("stops launchd supervision before killing app processes", () => {
-    expectBefore("stop_launch_agent\n  log", "if ! kill_all_o");
+    expectBefore("stop_launch_agent\n  log", "if ! kill_all_aurotrone");
   });
 
   it("target-only mode refuses foreign app processes without broad cleanup", () => {
@@ -309,10 +309,10 @@ describe("scripts/restart-mac.sh", () => {
 
     expectContents(
       initialTargetBlock,
-      ["foreign_o_process_pids"],
-      ["kill_managed_o", "stop_launch_agent", "kill_all_o"],
+      ["foreign_aurotrone_process_pids"],
+      ["kill_managed_aurotrone", "stop_launch_agent", "kill_all_aurotrone"],
     );
-    expectContents(switchTargetBlock, ["foreign_o_process_pids", "kill_managed_o"]);
+    expectContents(switchTargetBlock, ["foreign_aurotrone_process_pids", "kill_managed_aurotrone"]);
     expectContents(script, [
       '[[ "${executable}" == "${TARGET_EXECUTABLE}" ]] && continue',
       'process_pids_for_executable "${TARGET_EXECUTABLE}"',
@@ -322,22 +322,22 @@ describe("scripts/restart-mac.sh", () => {
 
   it("finds persistent launchd supervisors across explicit domains", () => {
     const result = runManagedSupervisorClassifier([
-      "gui/501|ai.o.mac.custom|/Applications/O.app/Contents/MacOS/O|keepalive | runatload",
-      "user/501|ai.o.mac.target|/worktree/dist/O.app/Contents/MacOS/O|keepalive",
-      "gui/501|application.ai.o.mac.123|/Applications/O.app/Contents/MacOS/O|",
+      "gui/501|ai.aurotrone.mac.custom|/Applications/Aurotrone.app/Contents/MacOS/Aurotrone|keepalive | runatload",
+      "user/501|ai.aurotrone.mac.target|/worktree/dist/Aurotrone.app/Contents/MacOS/Aurotrone|keepalive",
+      "gui/501|application.ai.aurotrone.mac.123|/Applications/Aurotrone.app/Contents/MacOS/Aurotrone|",
       "system|com.example.other|/Applications/Other.app/Contents/MacOS/Other|keepalive",
     ]);
 
     expect(result).toMatchObject({ status: 0, stderr: "" });
     expect(result.stdout.trim().split("\n").toSorted()).toEqual([
-      "ai.o.mac.custom",
-      "ai.o.mac.target",
+      "ai.aurotrone.mac.custom",
+      "ai.aurotrone.mac.target",
     ]);
   });
 
   it("checks managed launchd supervisors before starting the Swift package build", () => {
     expectBefore(
-      'managed_supervisors="$(managed_o_supervisor_labels',
+      'managed_supervisors="$(managed_aurotrone_supervisor_labels',
       'run_step "package app"',
     );
     expect(script).toContain("Unable to inspect loaded launchd jobs");
@@ -371,10 +371,10 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("escalates only exact managed app processes when graceful shutdown stalls", () => {
-    const managedKillBlock = block("kill_managed_o()", "stop_launch_agent()");
-    const broadKillBlock = block("kill_all_o()", "known_o_executables()");
+    const managedKillBlock = block("kill_managed_aurotrone()", "stop_launch_agent()");
+    const broadKillBlock = block("kill_all_aurotrone()", "known_aurotrone_executables()");
 
-    expectContents(managedKillBlock, ['kill -KILL "${pid}"', "managed_o_process_pids"]);
+    expectContents(managedKillBlock, ['kill -KILL "${pid}"', "managed_aurotrone_process_pids"]);
     expectContents(broadKillBlock, [], ["kill -KILL"]);
   });
 
@@ -382,10 +382,10 @@ describe("scripts/restart-mac.sh", () => {
     const result = runForeignProcessClassifier(
       [
         "#!/usr/bin/env bash",
-        "printf '%s\\n' '  101 /Applications/O.app/Contents/MacOS/O --attach-only'",
-        "printf '%s\\n' '  102 /Users/aarav/o/dist/O.app/Contents/MacOS/O --attach-only'",
-        "printf '%s\\n' '  103 /tmp/agent/O.app/Contents/MacOS/O --attach-only'",
-        "printf '%s\\n' '  104 /bin/sh test.sh /Applications/O.app/Contents/MacOS/O'",
+        "printf '%s\\n' '  101 /Applications/Aurotrone.app/Contents/MacOS/Aurotrone --attach-only'",
+        "printf '%s\\n' '  102 /Users/aurotrone/aurotrone/dist/Aurotrone.app/Contents/MacOS/Aurotrone --attach-only'",
+        "printf '%s\\n' '  103 /tmp/agent/Aurotrone.app/Contents/MacOS/Aurotrone --attach-only'",
+        "printf '%s\\n' '  104 /bin/sh test.sh /Applications/Aurotrone.app/Contents/MacOS/Aurotrone'",
       ].join("\n"),
     );
 
@@ -409,14 +409,14 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("normalizes custom app bundle paths before process matching", () => {
-    const root = makeTempRoot("o-restart-mac-test-");
-    const appBundle = join(root, "dist", "O.app");
+    const root = makeTempRoot("aurotrone-restart-mac-test-");
+    const appBundle = join(root, "dist", "Aurotrone.app");
     fs.mkdirSync(appBundle, { recursive: true });
 
     const result = runHarness(root, [
       "set -euo pipefail",
       block("canonicalize_app_bundle()", "trap cleanup"),
-      `APP_BUNDLE=${shellQuote(`${appBundle}/../O.app/`)}`,
+      `APP_BUNDLE=${shellQuote(`${appBundle}/../Aurotrone.app/`)}`,
       fail,
       "canonicalize_app_bundle",
       'printf "%s\\n" "$APP_BUNDLE"',
@@ -434,12 +434,12 @@ describe("scripts/restart-mac.sh", () => {
     ],
     ["does not kill unrelated app bundles", 0, 0, ""],
   ])("%s", (_name, exit, kills, until) => {
-    const executable = kills ? "/worktree/dist/O.app" : "/tmp/Other/O.app";
+    const executable = kills ? "/worktree/dist/Aurotrone.app" : "/tmp/Other/Aurotrone.app";
     const { killCalls, result } = runCleanupFunction(
       [
         "#!/usr/bin/env bash",
         until,
-        `printf '%s\\n' '  321 ${executable}/Contents/MacOS/O --attach-only'`,
+        `printf '%s\\n' '  321 ${executable}/Contents/MacOS/Aurotrone --attach-only'`,
       ].join("\n"),
     );
     expect(result).toMatchObject({ status: exit, stdout: "", stderr: "" });
@@ -451,9 +451,9 @@ describe("scripts/restart-mac.sh", () => {
   });
 
   it("keeps the restart grace period longer than the app signal failsafe", () => {
-    const cleanupBlock = block("kill_all_o()", "stop_launch_agent()");
+    const cleanupBlock = block("kill_all_aurotrone()", "stop_launch_agent()");
     const watcher = fs.readFileSync(
-      "apps/macos/Sources/O/TerminationSignalWatcher.swift",
+      "apps/macos/Sources/Aurotrone/TerminationSignalWatcher.swift",
       "utf8",
     );
     const maxAttempts = Number(cleanupBlock.match(/local max_attempts=(\d+)/u)?.[1]);

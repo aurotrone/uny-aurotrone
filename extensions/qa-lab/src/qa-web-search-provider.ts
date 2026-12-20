@@ -5,7 +5,7 @@ import {
   resolveSiteName,
   wrapWebContent,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search";
+} from "aurotrone/plugin-sdk/provider-web-search";
 import {
   createQaLabWebSearchProviderBase,
   QA_LAB_WEB_SEARCH_DENIED_INPUT_QUERY,
@@ -32,7 +32,7 @@ const QaLabWebSearchSchema = {
 } satisfies Record<string, unknown>;
 
 function buildQaLabSearchResult(query: string, index: number) {
-  const url = `https://docs.o.ai/qa-lab/search-fixture/${index + 1}`;
+  const url = `https://docs.aurotrone.ai/qa-lab/search-fixture/${index + 1}`;
   return {
     title: wrapWebContent(`QA Lab search fixture result ${index + 1}`, "web_search"),
     url,
@@ -40,7 +40,7 @@ function buildQaLabSearchResult(query: string, index: number) {
       `Deterministic QA Lab web_search result for query: ${query}`,
       "web_search",
     ),
-    siteName: resolveSiteName(url) || "docs.o.ai",
+    siteName: resolveSiteName(url) || "docs.aurotrone.ai",
   };
 }
 

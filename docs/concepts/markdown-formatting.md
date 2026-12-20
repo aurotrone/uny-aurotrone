@@ -58,7 +58,7 @@ Fenced code contents keep their literal lines rather than receiving quote marker
 Input Markdown:
 
 ```markdown
-Hello **world** - see [docs](https://docs.o.ai).
+Hello **world** - see [docs](https://docs.aurotrone.ai).
 ```
 
 IR (schematic):
@@ -67,7 +67,7 @@ IR (schematic):
 {
   "text": "Hello world - see docs.",
   "styles": [{ "start": 6, "end": 11, "style": "bold" }],
-  "links": [{ "start": 19, "end": 23, "href": "https://docs.o.ai" }]
+  "links": [{ "start": 19, "end": 23, "href": "https://docs.aurotrone.ai" }]
 }
 ```
 
@@ -164,7 +164,7 @@ and `<code>` for inline code.
 5. **Test** with format tests plus an outbound delivery test if the channel
    chunks.
 
-For disjoint text replacements and insertions, `o/plugin-sdk/text-chunking`
+For disjoint text replacements and insertions, `aurotrone/plugin-sdk/text-chunking`
 exports `applyMarkdownTextEdits(text, edits)`. Edits use UTF-16 source coordinates;
 the result contains the edited `text` and `mapOffset` for boundaries outside
 replaced interiors. Each edit shifts offsets at and after its end. Insertions at

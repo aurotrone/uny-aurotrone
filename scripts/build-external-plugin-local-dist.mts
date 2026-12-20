@@ -83,7 +83,7 @@ export async function buildExternalPluginLocalDist(
     }
     const target = `dist/extensions/${plan.pluginDir}`;
     const browserOutput = `${packageDir}/dist/control-ui`;
-    const browserManifest = `${packageDir}/dist/o.plugin.json`;
+    const browserManifest = `${packageDir}/dist/aurotrone.plugin.json`;
     const earlyAssets = generatedAssets.includes(browserManifest);
     const sourceOutputs = earlyAssets
       ? []
@@ -177,7 +177,7 @@ export async function buildExternalPluginLocalDist(
     fs.rmSync(targetDir, { recursive: true, force: true });
     fs.mkdirSync(targetDir, { recursive: true });
     for (const entry of fs.readdirSync(result.outDir)) {
-      if (entry === "control-ui" || entry === "o.plugin.json") {
+      if (entry === "control-ui" || entry === "aurotrone.plugin.json") {
         continue;
       }
       const source = path.join(result.outDir, entry);

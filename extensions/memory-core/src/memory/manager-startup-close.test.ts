@@ -3,13 +3,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveSessionTranscriptsDirForAgent } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import * as sessions from "o/plugin-sdk/memory-core-host-engine-sessions";
-import { deleteSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { publishSessionTranscriptUpdateByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { resolveOAgentSqlitePath } from "o/plugin-sdk/sqlite-runtime";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import * as sessions from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+import { deleteSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { publishSessionTranscriptUpdateByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as memoryCpuWorkerRuntime from "./manager-cpu-worker-runtime.js";
 import type { MemoryIndexDatabase } from "./manager-database-context.js";
@@ -67,8 +67,8 @@ function pauseIndexedSessionRead(database: MemoryIndexDatabase) {
 }
 
 function observePublicationLifetime(events: string[]) {
-  const capture = sqliteRuntime.captureOAgentDatabaseExecution;
-  vi.spyOn(sqliteRuntime, "captureOAgentDatabaseExecution").mockImplementationOnce(
+  const capture = sqliteRuntime.captureAurotroneAgentDatabaseExecution;
+  vi.spyOn(sqliteRuntime, "captureAurotroneAgentDatabaseExecution").mockImplementationOnce(
     (...args) => {
       const execution = capture(...args);
       events.push("retained");
@@ -80,8 +80,8 @@ function observePublicationLifetime(events: string[]) {
       return execution;
     },
   );
-  const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
-  vi.spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2").mockImplementation(
+  const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+  vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2").mockImplementation(
     async (...args) => {
       const store = await open(...args);
       events.push("publication");
@@ -336,7 +336,7 @@ describe("memory preparation shutdown", () => {
         await Promise.all([syncing, closing]);
 
         if (cli) {
-          using observer = new DatabaseSync(resolveOAgentSqlitePath({ agentId: "main" }), {
+          using observer = new DatabaseSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }), {
             readOnly: true,
           });
           const rows = observer

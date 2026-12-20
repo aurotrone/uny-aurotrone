@@ -70,7 +70,7 @@ describe("resolveSandboxHostPathViaExistingAncestor", () => {
   it.runIf(process.platform !== "win32")(
     "preserves literal root bytes through realpath and missing leaves",
     () => {
-      const root = realpathSync(tempDirs.make("o-host-paths-"));
+      const root = realpathSync(tempDirs.make("aurotrone-host-paths-"));
       const literal = join(root, "a\\b");
       const slash = join(root, "a/b");
       mkdirSync(literal);
@@ -104,7 +104,7 @@ describe("resolveSandboxHostPathViaExistingAncestor", () => {
       return;
     }
 
-    const root = tempDirs.make("o-host-paths-", tmpdir());
+    const root = tempDirs.make("aurotrone-host-paths-", tmpdir());
     const workspace = join(root, "workspace");
     const outside = join(root, "outside");
     mkdirSync(workspace, { recursive: true });

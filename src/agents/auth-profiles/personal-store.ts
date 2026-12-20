@@ -8,8 +8,8 @@ import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-stor
 import { AsyncWorkScope, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createChangeListeners } from "../../shared/listeners.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import {
   capturePersonalCredentialAuthority,
   withPersonalCredentialPublication,
@@ -69,7 +69,7 @@ export function withPersonalAuthProfileStore<T>(
   stateDir?: string,
 ): Promise<T | undefined> {
   assertPersonalAuthProfileRuntime();
-  const context = captureOStateWorkerContext(
+  const context = captureAurotroneStateWorkerContext(
     stateDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } } : {},
   );
   let active = true;
@@ -82,7 +82,7 @@ export function withPersonalAuthProfileStore<T>(
   };
   const result = createDeferredCore<T | undefined>();
   const retaining = trackAsyncWork(() =>
-    runOStateWorkerOperation(
+    runAurotroneStateWorkerOperation(
       context,
       async (scope) => {
         const work = new AsyncWorkScope();
@@ -188,7 +188,7 @@ export function withPersonalAuthProfileStore<T>(
               return asStore(profile);
             };
             try {
-              const updated = await runOStateWorkerOperation(
+              const updated = await runAurotroneStateWorkerOperation(
                 context,
                 (writer) =>
                   writer.execute({

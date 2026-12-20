@@ -1,21 +1,21 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import { expectRecordFields } from "./responses.test-support.js";
 
 export type TalkConfigProjectionResponse = {
   config?: { talk?: Record<string, unknown>; clientHints?: Record<string, unknown> };
 };
 
-export function createTalkConfig(apiKey: unknown): OConfig {
+export function createTalkConfig(apiKey: unknown): AurotroneConfig {
   const acme = { apiKey, voiceId: "stub-default-voice" };
-  return { talk: { provider: "acme", providers: { acme } } } as OConfig;
+  return { talk: { provider: "acme", providers: { acme } } } as AurotroneConfig;
 }
 
 export const talkRealtimeConfigProjectionCases: Array<{
   name: string;
-  runtimeConfig: OConfig;
-  sourceConfig?: OConfig;
+  runtimeConfig: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   expected: Record<string, unknown>;
   providerConfig?: Record<string, unknown>;
 }> = [
@@ -45,7 +45,7 @@ export const talkRealtimeConfigProjectionCases: Array<{
 
 export function defineRealtimeConfigProjectionTests(
   requestConfig: (
-    config: OConfig,
+    config: AurotroneConfig,
     includeSecrets: boolean,
   ) => Promise<TalkConfigProjectionResponse>,
 ) {
@@ -98,7 +98,7 @@ export function defineRealtimeConfigProjectionTests(
     import.meta.url,
   );
   const fixtures = JSON.parse(readFileSync(fixturePath, "utf8")) as {
-    cases: Array<{ id: string; source: OConfig; config: Record<string, unknown> }>;
+    cases: Array<{ id: string; source: AurotroneConfig; config: Record<string, unknown> }>;
   };
   it.each(fixtures.cases)("projects the Android startup wire contract: $id", async (fixture) => {
     const response = await requestConfig(fixture.source, false);

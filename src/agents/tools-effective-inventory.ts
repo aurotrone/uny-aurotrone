@@ -3,7 +3,7 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   findConfiguredProviderModel,
   resolveMergedModelProviderConfig,
@@ -26,7 +26,7 @@ import {
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import { getPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir, resolveSessionAgentId } from "./agent-scope.js";
-import { createOCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
 import { prepareConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import { resolveModelAsync } from "./embedded-agent-runner/model.js";
 import { resolveBundledStaticCatalogModel } from "./embedded-agent-runner/model.static-catalog.js";
@@ -66,12 +66,12 @@ function policyDeniesTool(policy: { deny?: string[] } | undefined, toolName: str
   );
 }
 
-function hasExplicitBrowserIntent(cfg: OConfig): boolean {
+function hasExplicitBrowserIntent(cfg: AurotroneConfig): boolean {
   return cfg.browser?.enabled !== false && Boolean(cfg.browser || cfg.plugins?.entries?.browser);
 }
 
 function buildToolInventoryNotices(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   profile: string;
   entries: EffectiveToolInventoryEntry[];
   effectivePolicy: Awaited<ReturnType<typeof prepareConversationCapabilityProfile>>["policy"];
@@ -133,7 +133,7 @@ function buildToolInventoryNotices(params: {
 }
 
 export function resolveStaticToolInventoryRuntimeModelContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -224,7 +224,7 @@ type ToolInventoryRuntimeModelContext = ReturnType<
 >;
 
 async function withGatewayToolInventoryScope<T>(
-  config: OConfig,
+  config: AurotroneConfig,
   workspaceDir: string,
   run: () => Promise<T>,
 ): Promise<T> {
@@ -382,7 +382,7 @@ export async function resolveEffectiveToolInventory(
   }
   let githubPreviewUnavailable = false;
   const effectiveTools = await withGatewayToolInventoryScope(params.cfg, workspaceDir, async () => {
-    const tools = await createOCodingToolsInternalAsync(
+    const tools = await createAurotroneCodingToolsInternalAsync(
       {
         ...params,
         conversationCapabilityProfile: capabilityProfile,
@@ -426,7 +426,7 @@ export async function resolveEffectiveToolInventory(
       githubPreviewUnavailable
         ? []
         : loadBundledPluginPublicSurfaceModuleSync<{
-            filterDynamicToolNames: (names: readonly string[], config: OConfig) => string[];
+            filterDynamicToolNames: (names: readonly string[], config: AurotroneConfig) => string[];
           }>(surface).filterDynamicToolNames(githubToolNames, params.cfg),
     );
     const excluded = new Set(

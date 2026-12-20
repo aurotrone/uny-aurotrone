@@ -33,13 +33,13 @@ The destination must use HTTPS with a certificate trusted by Android and a
 matching hostname. Existing certificate pins remain enforced, and authenticated
 requests never follow redirects. The reverse proxy must authenticate Basic and
 forward the separate Gateway authentication header. See
-[HTTP authentication behind a proxy](https://docs.o.ai/gateway/config-gateway#http-authentication-behind-a-proxy).
+[HTTP authentication behind a proxy](https://docs.aurotrone.ai/gateway/config-gateway#http-authentication-behind-a-proxy).
 
 Newer Gateways advertise support for independent HTTP credentials. Android then
 retains the proxy login while authenticating image and source-preview requests
 to the Gateway. Older Gateways keep their existing behavior. If chat connects
 but images fail, update the Gateway and check that the proxy forwards
-`X-O-Gateway-Authorization` unchanged on every Gateway-owned route.
+`X-Aurotrone-Gateway-Authorization` unchanged on every Gateway-owned route.
 
 Once connected or paired, the proxy username is locked. Password changes and
 **Remove** preserve Gateway pairing; changing usernames requires **Forget Gateway**
@@ -51,7 +51,7 @@ operator roles also require trusted identity forwarding on WebSocket upgrades.
 If onboarding asks for an authenticated setup code, generate it with
 `aurotrone qr --url` using that proxy's `wss://` address. Browser-only SSO does not
 authenticate the Android app. Mutually untrusted users need separate, isolated
-Gateways; see the [Gateway trust model](https://docs.o.ai/gateway/security/trust-model#scope-one-trust-boundary-per-gateway).
+Gateways; see the [Gateway trust model](https://docs.aurotrone.ai/gateway/security/trust-model#scope-one-trust-boundary-per-gateway).
 
 Failed credential writes preserve the saved login and Gateway authentication.
 Cancel discards the draft; changing accounts requires successful local cleanup.
@@ -328,8 +328,8 @@ shared runtime and build contract.
 Repository-backed debug Gradle invocations, including `pnpm android:run` and
 `pnpm android:screenshots`, stamp the full checkout commit and capture one UTC
 build timestamp shared by every debug variant in that invocation. Release
-tasks still require explicit `oBuildCommit` and
-`oBuildTimestamp` properties so signed artifacts remain reproducible.
+tasks still require explicit `aurotroneBuildCommit` and
+`aurotroneBuildTimestamp` properties so signed artifacts remain reproducible.
 
 Android Play releases calculate their version from the root `package.json` and
 live store state. Local builds derive their default version from the root
@@ -380,8 +380,8 @@ pnpm android:screenshots
 ```
 
 The screenshot script captures both form factors with retained
-`O_Screenshots_API36` (Pixel 2) and
-`O_Wear_Screenshots_API34` (Wear OS Large Round) AVDs. It creates a
+`Aurotrone_Screenshots_API36` (Pixel 2) and
+`Aurotrone_Wear_Screenshots_API34` (Wear OS Large Round) AVDs. It creates a
 missing AVD, boots it headlessly, waits for Android to finish booting, disables
 animations, captures the screenshots, then shuts down the emulator it started.
 Install the API 36 Google APIs and API 34 Wear OS system images in the local
@@ -409,17 +409,17 @@ seven days. This operation uses debug apps and does not access signing or store
 credentials.
 
 For local branch-switching proof, launch a debug build with the intent extras
-`o.screenshotMode=true` and `o.screenshotScene=branches`. This Chat
+`aurotrone.screenshotMode=true` and `aurotrone.screenshotScene=branches`. This Chat
 scene has 12 local branch alternatives and no active run. Switching updates the
 selected branch and transcript only in fixture memory, never on a live Gateway.
 Start a fresh app process before choosing a scene; restarting only the Activity
 reuses the process runtime. Same-scene re-entry retains the selected branch.
 
-For sidebar attention proof, use `o.screenshotScene=attention`. The native drawer contains inactive sessions with multiple questions and execution, plugin, and Gateway-settings approvals. Tap or keyboard-focus an attention icon to inspect the oldest request. The `attention-expiry` scene uses successive short deadlines to exercise live removal without another Gateway event. These fixtures use the normal request parsers and lifecycle owners with synthetic in-memory responses; start a fresh app process between scenes.
+For sidebar attention proof, use `aurotrone.screenshotScene=attention`. The native drawer contains inactive sessions with multiple questions and execution, plugin, and Gateway-settings approvals. Tap or keyboard-focus an attention icon to inspect the oldest request. The `attention-expiry` scene uses successive short deadlines to exercise live removal without another Gateway event. These fixtures use the normal request parsers and lifecycle owners with synthetic in-memory responses; start a fresh app process between scenes.
 
 For session snooze proof, run `pnpm android:screenshots --snooze-proof before` before adding the feature, then `pnpm android:screenshots --snooze-proof after`. The synthetic `snooze` scene supplies one active and one snoozed session through the production list parser. The capture steps open Threads and both row menus, saving PNGs under `.artifacts/android-snooze-proof/before/` and `after/`. This mode requires no existing ADB devices, starts and stops its own phone emulator, and leaves store screenshots unchanged.
 
-For completed-work proof, use `o.screenshotScene=completed-work`,
+For completed-work proof, use `aurotrone.screenshotScene=completed-work`,
 `active-work`, or `work-boundaries`. These scenes use the same Chat screen with
 synthetic history in a node-owned app conversation. They cover disclosure
 expansion, active work, attachments, and failed tools without a live Gateway.
@@ -427,10 +427,10 @@ Start a fresh app process between scenes.
 
 `pnpm android:release:archive` builds signed release artifacts into `apps/android/build/release-artifacts/` and writes `.sha256` checksum files:
 
-- Play build: `o-<version>-play-release.aab`
-- Wear build: `o-<version>-wear-release.aab`
-- Universal third-party build: `o-<version>-third-party-release.apk`
-- ABI-specific third-party builds: `o-<version>-third-party-release-<abi>.apk`,
+- Play build: `aurotrone-<version>-play-release.aab`
+- Wear build: `aurotrone-<version>-wear-release.aab`
+- Universal third-party build: `aurotrone-<version>-third-party-release.apk`
+- ABI-specific third-party builds: `aurotrone-<version>-third-party-release-<abi>.apk`,
   where `<abi>` is `armeabi-v7a`, `arm64-v8a`, `x86`, or `x86_64`.
 
 Each APK is independently installable and uses the same application ID, version,
@@ -441,7 +441,7 @@ APK. Play and Wear bundles keep their existing Google Play delivery settings.
 
 Current Android releases are independent of Gateway releases. Without a legacy Android version manifest, Gateway publication skips Android. The **Android APK Artifact Publish** workflow at `.github/workflows/android-release.yml` remains available for APK builds and legacy release recovery, with its existing exact-source qualification, protected approval, signing, and verification requirements. APK builds use runtime defaults from the root package version when no legacy manifest exists.
 
-The protected `android-release` environment supplies `MATCH_PASSWORD`; the repository's read-only GitHub App token checks out encrypted material from `o/apps-signing`. The workflow builds the exact release tag, refuses to replace different existing bytes, and re-downloads the APK for checksum, certificate, and provenance verification.
+The protected `android-release` environment supplies `MATCH_PASSWORD`; the repository's read-only GitHub App token checks out encrypted material from `aurotrone/apps-signing`. The workflow builds the exact release tag, refuses to replace different existing bytes, and re-downloads the APK for checksum, certificate, and provenance verification.
 
 `pnpm android:release:archive` is for local archive validation only. It is not a
 fallback upload path after `pnpm android:release:upload` fails.
@@ -467,9 +467,9 @@ Prefer `pnpm android:release:archive`, which stamps and validates the full Git c
 cd apps/android
 commit="$(git -C ../.. rev-parse HEAD)"
 built_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-./gradlew -PoBuildCommit="$commit" -PoBuildTimestamp="$built_at" :app:bundlePlayRelease
-./gradlew -PoBuildCommit="$commit" -PoBuildTimestamp="$built_at" :wear:bundleRelease
-./gradlew -PoBuildCommit="$commit" -PoBuildTimestamp="$built_at" :app:bundleThirdPartyRelease
+./gradlew -PaurotroneBuildCommit="$commit" -PaurotroneBuildTimestamp="$built_at" :app:bundlePlayRelease
+./gradlew -PaurotroneBuildCommit="$commit" -PaurotroneBuildTimestamp="$built_at" :wear:bundleRelease
+./gradlew -PaurotroneBuildCommit="$commit" -PaurotroneBuildTimestamp="$built_at" :app:bundleThirdPartyRelease
 ```
 
 ## Kotlin Lint + Format
@@ -787,4 +787,4 @@ Common failure quick-fixes:
 
 ## Contributions
 
-Maintainer: @obviyus. For official Aurotrone support, visit [community.o.ai](https://community.o.ai/). For reproducible bugs, use the [issue chooser](https://github.com/aurotrone/aurotrone/issues/new/choose). For contribution coordination, reach out on Discord.
+Maintainer: @obviyus. For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/). For reproducible bugs, use the [issue chooser](https://github.com/aurotrone/aurotrone/issues/new/choose). For contribution coordination, reach out on Discord.

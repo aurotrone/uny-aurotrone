@@ -1,4 +1,4 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexPluginConfig, CodexSupervisionEndpoint } from "./app-server/config-contracts.js";
 
 const LEGACY_CODEX_SUPERVISOR_ENDPOINTS_ENV = "AUROTRONE_CODEX_SUPERVISOR_ENDPOINTS";

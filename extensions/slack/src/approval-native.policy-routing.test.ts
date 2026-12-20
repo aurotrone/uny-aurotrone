@@ -1,11 +1,11 @@
-import type { PluginApprovalRequest } from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { PluginApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { slackApprovalCapability as capability } from "./approval-native.js";
 import { buildPluginRequest, useSlackInstallations } from "./approval-native.test-support.js";
 
-type SlackConfig = NonNullable<NonNullable<OConfig["channels"]>["slack"]>;
-type SlackPolicy = NonNullable<NonNullable<OConfig["approvals"]>["plugin"]>["slack"];
+type SlackConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>;
+type SlackPolicy = NonNullable<NonNullable<AurotroneConfig["approvals"]>["plugin"]>["slack"];
 const reviewer = "team:T11111111:user:U11111111";
 const selected = { approvers: [reviewer] };
 const native = capability.nativeAsync!;
@@ -21,7 +21,7 @@ const reviewerDelivery = {
 const register = useSlackInstallations();
 const install = (accountId = "default", teamId = "T11111111") =>
   register(accountId, "workspace", teamId);
-function config(policy: SlackPolicy = selected, slack: Partial<SlackConfig> = {}): OConfig {
+function config(policy: SlackPolicy = selected, slack: Partial<SlackConfig> = {}): AurotroneConfig {
   return {
     channels: { slack: { botToken: "xoxb-test", appToken: "xapp-test", ...slack } },
     approvals: { plugin: { slack: policy } },

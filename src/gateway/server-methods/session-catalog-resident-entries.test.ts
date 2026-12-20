@@ -6,7 +6,7 @@ import type {
 } from "../../../packages/gateway-protocol/src/index.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { markPluginRegistryActive } from "../../plugins/registry-lifecycle.js";
 import {
@@ -26,9 +26,9 @@ import {
 } from "../../state/agent-database-admission.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import {
@@ -70,12 +70,12 @@ async function withCatalog(
     list: () => Promise<ReturnType<typeof vi.fn>>;
     setList: (list: SessionCatalogProvider["list"]) => void;
     projection: SessionRowProjection;
-    state: OTestState;
+    state: AurotroneTestState;
   }) => Promise<void>,
-  options: { otherEntryCount?: number; agents?: OConfig["agents"] } = {},
+  options: { otherEntryCount?: number; agents?: AurotroneConfig["agents"] } = {},
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: options.agents ?? {
         entries: { main: { agentDir: state.agentDir("main") } },
       },

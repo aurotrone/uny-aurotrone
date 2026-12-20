@@ -19,14 +19,14 @@ vi.mock("node:timers/promises", async (original) => ({
   setTimeout: native.wait,
 }));
 vi.mock("node:trace_events", () => assert.fail("trace_events must not load in a worker"));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => "/fixture/o",
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => "/fixture/aurotrone",
 }));
 
 const callFrame = {
   functionName: "secret guest payload",
-  url: "o-code-mode:user.js?secret",
+  url: "aurotrone-code-mode:user.js?secret",
   scriptId: "12",
   lineNumber: 0,
   columnNumber: 0,

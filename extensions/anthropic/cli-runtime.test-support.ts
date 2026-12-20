@@ -7,7 +7,7 @@ import type {
   CliBackendLiveSessionCapability,
   CliBackendLiveSessionHandle,
   CliBackendPreparedExecution,
-} from "o/plugin-sdk/cli-backend";
+} from "aurotrone/plugin-sdk/cli-backend";
 import { expect, vi } from "vitest";
 import { isProcessAlive as running } from "../test-support/process.test-support.js";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
@@ -30,7 +30,7 @@ export async function collectClaudeCli(
   return records;
 }
 
-export function createCliTestHarness(prefix = "o-claude-stderr-") {
+export function createCliTestHarness(prefix = "aurotrone-claude-stderr-") {
   const roots: string[] = [];
   const handles = new Set<CliBackendLiveSessionHandle>();
   return {

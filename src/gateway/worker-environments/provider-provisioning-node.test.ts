@@ -13,7 +13,7 @@ import type {
   WorkerProvider,
 } from "../../plugins/types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabases } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
 import type { NodeWorkerSupervisorTransport } from "../node-registry-private.js";
 import { createWorkerNodeEnrollmentManager } from "./node-enrollment.js";
 import { createGatewayNodeWorkerBundleInstaller } from "./node-worker-bundle-installer.js";
@@ -54,7 +54,7 @@ function resumeEnrollment(deviceId: string, displayName: string): WorkerNodeEnro
     mode: "resume",
     deviceId,
     displayName,
-    oVersion: "2026.8.1",
+    aurotroneVersion: "2026.8.1",
     nodeBootstrap: support.NODE_BOOTSTRAP,
     waitForDeviceId: async () => deviceId,
   };
@@ -73,7 +73,7 @@ function expectAbortClosed(promise: Promise<unknown>) {
 
 describe("node worker provider provisioning", () => {
   support.setupWorkerEnvironmentServiceSuite();
-  afterEach(() => closeOAgentDatabases());
+  afterEach(() => closeAurotroneAgentDatabases());
 
   it.each([
     { target: "primary", prewarm: true },
@@ -252,7 +252,7 @@ describe("node worker provider provisioning", () => {
         mode: "connect" as const,
         setupCode: "setup-code",
         setupId: enrolled.nodeSetupId,
-        oVersion: "2026.8.1",
+        aurotroneVersion: "2026.8.1",
         nodeBootstrap: support.NODE_BOOTSTRAP,
         displayName: "Cloud worker test",
         waitForDeviceId: async () => "cloud-device-1",
@@ -348,7 +348,7 @@ describe("node worker provider provisioning", () => {
           tarballPath: path.join(state.root, "node-runtime.tgz"),
           tarballSha256: support.NODE_BOOTSTRAP.sha256,
           tarballBytes: 1,
-          oVersion: "2026.8.1",
+          aurotroneVersion: "2026.8.1",
           buildId: "gateway-source-build",
           enabledPluginIds: [],
         }),
@@ -712,7 +712,7 @@ describe("node worker provider provisioning", () => {
         tarballPath: path.join(state.root, "node-runtime.tgz"),
         tarballSha256: support.NODE_BOOTSTRAP.sha256,
         tarballBytes: 1,
-        oVersion: "2026.8.1",
+        aurotroneVersion: "2026.8.1",
         buildId: "gateway-source-build",
         enabledPluginIds: [],
       }),

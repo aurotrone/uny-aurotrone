@@ -26,7 +26,7 @@ beforeAll(async () => {
   vi.resetModules();
   ({ probeMediaFilesWithinBudget, probePlaybackMediaFile, probeVideoDimensions } =
     await import("./media-probe.js"));
-  testDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-media-probe-"));
+  testDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-media-probe-"));
   songPath = path.join(testDir, "song.mp3");
   clipPath = path.join(testDir, "clip.mp4");
   voicePath = path.join(testDir, "voice.ogg");

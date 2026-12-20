@@ -23,7 +23,7 @@ it.each(["versions", "snapshot", "strict", "read-error"] as const)(
     const root = fs.realpathSync(dirs.make("candidate-header-cleanup-"));
     const stateDir = path.join(root, "source");
     const stagingRoot = path.join(root, "staging");
-    const source = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const source = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(source), { recursive: true });
     fs.mkdirSync(stagingRoot);
     const db = openNodeSqliteDatabase(source);
@@ -59,7 +59,7 @@ it.each(["versions", "snapshot", "strict", "read-error"] as const)(
       const directory = String(file);
       if (
         path.dirname(directory) === stagingRoot &&
-        path.basename(directory).startsWith("o-sqlite-readonly-")
+        path.basename(directory).startsWith("aurotrone-sqlite-readonly-")
       ) {
         retained.add(directory);
         expect(options).toMatchObject({ maxRetries: 3, retryDelay: 20 });

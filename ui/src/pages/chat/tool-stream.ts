@@ -559,7 +559,7 @@ export function handleAgentEvent(
     entry !== undefined &&
     entry.name === name &&
     entry.resultReceived !== true &&
-    entry.message["__oToolStreamItemEnded"] !== true &&
+    entry.message["__aurotroneToolStreamItemEnded"] !== true &&
     !resultApprovalReviewOutcome &&
     (!parentToolCallId || entry.parentToolCallId === parentToolCallId);
 

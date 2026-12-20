@@ -76,7 +76,7 @@ suite.define(() => {
         decision: "granted",
         revision: 1,
       });
-      const toast = page.locator("o-toast-host .app-toast");
+      const toast = page.locator("aurotrone-toast-host .app-toast");
       await toast.waitFor();
       expect(await toast.locator(".app-toast__message").textContent()).toBe(
         "Aurotrone couldn’t confirm this widget approval.",

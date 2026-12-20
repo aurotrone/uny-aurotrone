@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect } from "vitest";
 import { acquireGatewayTestClient } from "../../../../test/helpers/gateway-client.js";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import type { GatewayClient } from "../../../gateway/client.js";
-import { createOTestState } from "../../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../../utils/message-channel.js";
 
 export type AgentPayload = {
@@ -28,7 +28,7 @@ type LiveSubagentModelConfig =
       provider: "google";
       requiredEnv: "GEMINI_API_KEY" | "GOOGLE_API_KEY";
     };
-type LiveSubagentModelProviders = NonNullable<NonNullable<OConfig["models"]>["providers"]>;
+type LiveSubagentModelProviders = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>;
 
 export function resolveLiveSubagentModelConfig(): LiveSubagentModelConfig {
   const modelKey = process.env.AUROTRONE_LIVE_SUBAGENT_E2E_MODEL?.trim() || "openai/gpt-5.6-luna";
@@ -57,10 +57,10 @@ export function liveSubagentConfig(
   port: number,
   token: string,
   options?: {
-    queue?: NonNullable<OConfig["messages"]>["queue"];
+    queue?: NonNullable<AurotroneConfig["messages"]>["queue"];
     toolAllow?: string[];
   },
-): OConfig {
+): AurotroneConfig {
   const providerConfig = resolveLiveSubagentModelConfig();
   const modelId = modelKey.replace(/^(openai|google|ollama)\//u, "");
   const providers: LiveSubagentModelProviders = {};
@@ -213,7 +213,7 @@ export function createLiveSubagentState(
   label: string,
   env: Record<string, string | undefined> = {},
 ) {
-  return createOTestState({
+  return createAurotroneTestState({
     label,
     layout: "split",
     env: {

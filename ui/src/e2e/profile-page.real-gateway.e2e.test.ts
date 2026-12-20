@@ -10,7 +10,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
@@ -34,7 +34,7 @@ const administrator = "administrator@example.test";
 suite.define(() => {
   it("lets a guest edit their profile and request admin after real role promotion", async () => {
     const port = await getFreePort();
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "control-ui-profile-real-gateway",
       env: {
         ...deviceGatewayEnv,
@@ -126,7 +126,7 @@ suite.define(() => {
           {
             url: new URL("admin", gatewayUrl).href,
             origin,
-            clientName: "o-control-ui",
+            clientName: "aurotrone-control-ui",
             mode: "webchat",
             role: "operator",
             scopes: ["operator.read"],
@@ -153,7 +153,7 @@ suite.define(() => {
             const url = new URL("settings/profile", suite.server.baseUrl);
             url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
             expect((await page.goto(url.href))?.status()).toBe(200);
-            const confirmation = page.locator("o-gateway-url-confirmation");
+            const confirmation = page.locator("aurotrone-gateway-url-confirmation");
             await confirmation
               .getByRole("button", { name: `Switch to ${gatewayUrl.host}`, exact: true })
               .click();

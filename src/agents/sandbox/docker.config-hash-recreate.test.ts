@@ -30,7 +30,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
   let workspaceDir: string;
   let cfg: SandboxConfig;
   beforeEach(() => {
-    workspaceDir = fs.realpathSync(tempDirs.make("o-container-recreate-"));
+    workspaceDir = fs.realpathSync(tempDirs.make("aurotrone-container-recreate-"));
     cfg = createSandboxConfig([], []);
   });
   const containerParams = (config = cfg, workspace = workspaceDir) => ({
@@ -180,7 +180,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
   });
 
   it("restarts a stopped container only while its bind sources pass the creation check", async () => {
-    const outside = fs.realpathSync(tempDirs.make("o-container-outside-"));
+    const outside = fs.realpathSync(tempDirs.make("aurotrone-container-outside-"));
     const source = path.join(workspaceDir, "cache");
     fs.mkdirSync(path.join(workspaceDir, "data"));
     fs.symlinkSync("data", source);
@@ -329,7 +329,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
   it.each(["docker", "podman"] as const)(
     "completes %s setup after recreation with retained registry custody",
     async (backendId) => {
-      const { withOTestState } = await import("../../test-utils/o-test-state.js");
+      const { withAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
       const registry = await vi.importActual<typeof import("./registry.js")>("./registry.js");
       using registryScope = new DisposableStack();
       for (const name of [
@@ -341,7 +341,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
         registryMocks[name].mockImplementation(registry[name]);
         registryScope.defer(() => registryMocks[name].mockReset());
       }
-      await withOTestState({ label: "sandbox-setup-recreation" }, async (state) => {
+      await withAurotroneTestState({ label: "sandbox-setup-recreation" }, async (state) => {
         const stateWorkspaceDir = state.workspaceDir;
         const retainedWorkspaceDir = state.path("retained-workspace");
         fs.mkdirSync(retainedWorkspaceDir);
@@ -397,7 +397,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
 
     const containerName = createCall.args[createCall.args.indexOf("--name") + 1];
     expect(containerName).toMatch(/^oc-test-workspace-[a-f0-9]{32}$/);
-    expect(createCall.args).toContain(`o.sessionKey=${scopeKey}`);
+    expect(createCall.args).toContain(`aurotrone.sessionKey=${scopeKey}`);
     expect(registryMocks.updateRegistry.mock.calls.at(-1)?.[0]).toMatchObject({
       containerName,
       sessionKey: scopeKey,
@@ -422,7 +422,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
     recordContainer(cfg, { configHash: oldHash });
 
     const createCall = await ensureSandboxCreateCallForTest({ cfg, workspaceDir });
-    expect(createCall.args).toContain(`o.configHash=${newHash}`);
+    expect(createCall.args).toContain(`aurotrone.configHash=${newHash}`);
     expect(createCall.args).not.toContain("--env");
     expect(createCall.envFileContents).toContain("LANG=C.UTF-8\n");
     expect(createCall.envFileContents).toContain("GEMINI_API_KEY=dummy-gemini\n");
@@ -513,7 +513,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
     cfg.docker.tmpfs = [
       "/tmp:mode=1777",
       "/run",
-      "/tmp/o-deps:mode=1777",
+      "/tmp/aurotrone-deps:mode=1777",
       "/scratch:size=32m,mode=700",
     ];
     prepareCreation(true);
@@ -521,7 +521,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
     expect(collectDockerFlagValues(created.args, "--tmpfs")).toEqual([
       "/tmp:mode=1777,size=1g",
       "/run:size=256m",
-      "/tmp/o-deps:mode=1777,size=4g",
+      "/tmp/aurotrone-deps:mode=1777,size=4g",
       "/scratch:size=32m,mode=700",
     ]);
   });
@@ -658,7 +658,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
 
   it("allows Podman Machine workspaces under the default home share", async () => {
     cfg = createSandboxConfig([], [`${workspaceDir}:/workspace:rw`]);
-    workspaceDir = path.join(os.homedir(), "o-podman-workspace");
+    workspaceDir = path.join(os.homedir(), "aurotrone-podman-workspace");
     cfg.docker.binds = [`${workspaceDir}:/workspace:rw`];
     usePodmanMachine();
     prepareCreation();
@@ -813,7 +813,7 @@ describe("ensureSandboxContainer recreation and managed mounts", () => {
   );
 
   it("skips user binds that conflict with protected skill overlays for Podman", async () => {
-    const customRoot = tempDirs.make("o-docker-mounts-");
+    const customRoot = tempDirs.make("aurotrone-docker-mounts-");
     fs.mkdirSync(path.join(workspaceDir, "skills", "demo"), { recursive: true });
     const customMount = `${customRoot}:/workspace/skills:rw`;
     cfg = createSandboxConfig([], [customMount]);

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Tool as SdkTool } from "@microsoft/copilot-sdk";
 import { expectDefined } from "@aurotrone/normalization-core";
-import * as agentHarnessRuntime from "o/plugin-sdk/agent-harness-runtime";
+import * as agentHarnessRuntime from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   abortAgentHarnessRun,
   applyEmbeddedAttemptToolsAllow,
@@ -17,22 +17,22 @@ import {
   type AgentMessage,
   type AnyAgentTool,
   type SandboxContext,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { toErrorObject as toLintErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCopilotAgentHarness } from "../harness.js";
 import { registerCopilotCleanupTests } from "./attempt-cleanup.test-support.js";
@@ -69,7 +69,7 @@ const gatewayQuestionMock = vi.hoisted(() => ({
   claimPendingAgentQuestionAnswer: undefined as
     | ((
         ...args: Parameters<
-          typeof import("o/plugin-sdk/agent-harness-runtime").claimPendingAgentQuestionAnswer
+          typeof import("aurotrone/plugin-sdk/agent-harness-runtime").claimPendingAgentQuestionAnswer
         >
       ) => Promise<boolean>)
     | undefined,
@@ -78,8 +78,8 @@ const gatewayQuestionMock = vi.hoisted(() => ({
   setActiveEmbeddedRun: vi.fn<typeof agentHarnessRuntime.setActiveEmbeddedRun>(),
 }));
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
   const { copilotAttemptOverrides: overrides } =
     await import("./attempt-selectors.test-support.js");
   type QuestionDispatcher = Exclude<
@@ -222,7 +222,7 @@ const TINY_PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAsTAAALEwEAmpwYAAAADUlEQVR4nGP4////KwAJ5gPoxLp9owAAAABJRU5ErkJggg==";
 
 type TranscriptAppendParams = Parameters<
-  typeof import("o/plugin-sdk/session-transcript-runtime").appendSessionTranscriptMessageByIdentityStrict
+  typeof import("aurotrone/plugin-sdk/session-transcript-runtime").appendSessionTranscriptMessageByIdentityStrict
 >[0];
 
 const transcriptRuntimeMock = vi.hoisted(() => ({
@@ -241,9 +241,9 @@ const transcriptRuntimeMock = vi.hoisted(() => ({
   }),
   readVisible: vi.fn(async () => []),
 }));
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     appendSessionTranscriptMessageByIdentity: transcriptRuntimeMock.append,
@@ -384,7 +384,7 @@ function makeParams(overrides: Partial<AttemptParamsLike> = {}): AgentHarnessAtt
     sessionTarget: {
       sessionId: "session-1",
       sessionKey: "agent:agent-1:session-1",
-      storePath: "o-agent.sqlite",
+      storePath: "aurotrone-agent.sqlite",
     },
     timeoutMs: 5000,
     userTurnTranscriptRecorder: makeUserTurnRecorder(userMessage(transcriptPrompt)),
@@ -763,7 +763,7 @@ describe("runCopilotAttempt", () => {
             expect(config.inference?.providers).toBeUndefined();
           } else {
             expect(config).toMatchObject({
-              model: "o/Fusion",
+              model: "aurotrone/Fusion",
               github: { capi: { enabled: false } },
               inference: {
                 providers: [{ name: "aurotrone", type: "openai", apiKey: "fixture-byok-token" }],
@@ -803,7 +803,7 @@ describe("runCopilotAttempt", () => {
         model,
         harnessRuntime: "copilot",
       });
-      expect(runtimePlan.modelProfile?.resolved.profileId).toBe("o/gpt-5");
+      expect(runtimePlan.modelProfile?.resolved.profileId).toBe("aurotrone/gpt-5");
       const result = await run({ model, runtimePlan, extraSystemPrompt: "CALLER-RULE" });
       expect(result.terminal.kind).toBe("ok");
       const content = requireSystemMessage(sdk);
@@ -1128,7 +1128,7 @@ describe("runCopilotAttempt", () => {
   it.each(["offloaded", "outside workspace", "relative to task cwd"] as const)(
     "hydrates prompt images according to workspace policy: %s",
     async (mode) => {
-      const state = await createOTestState({
+      const state = await createAurotroneTestState({
         layout: "state-only",
         prefix: "copilot-image-",
       });

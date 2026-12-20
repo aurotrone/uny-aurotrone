@@ -1,12 +1,12 @@
 import { GEN_AI_OPERATION_NAME_VALUE_INVOKE_AGENT } from "@opentelemetry/semantic-conventions/incubating";
-import { normalizeDiagnosticValue } from "o/plugin-sdk/diagnostic-runtime";
-import type { DiagnosticEventPayload } from "o/plugin-sdk/diagnostic-runtime";
+import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import type { DiagnosticEventPayload } from "aurotrone/plugin-sdk/diagnostic-runtime";
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
-} from "o/plugin-sdk/number-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
-import { asFiniteNumber } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+import { asFiniteNumber } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   GEN_AI_LATEST_EXPERIMENTAL_OPT_IN,
   OTEL_SEMCONV_STABILITY_OPT_IN_ENV,
@@ -62,12 +62,12 @@ export function assignModelCallPromptStatsAttrs(
     return;
   }
   for (const [key, value] of [
-    ["o.model_call.prompt.input_messages_count", stats.inputMessagesCount],
-    ["o.model_call.prompt.input_messages_chars", stats.inputMessagesChars],
-    ["o.model_call.prompt.system_prompt_chars", stats.systemPromptChars],
-    ["o.model_call.prompt.tool_definitions_count", stats.toolDefinitionsCount],
-    ["o.model_call.prompt.tool_definitions_chars", stats.toolDefinitionsChars],
-    ["o.model_call.prompt.total_chars", stats.totalChars],
+    ["aurotrone.model_call.prompt.input_messages_count", stats.inputMessagesCount],
+    ["aurotrone.model_call.prompt.input_messages_chars", stats.inputMessagesChars],
+    ["aurotrone.model_call.prompt.system_prompt_chars", stats.systemPromptChars],
+    ["aurotrone.model_call.prompt.tool_definitions_count", stats.toolDefinitionsCount],
+    ["aurotrone.model_call.prompt.tool_definitions_chars", stats.toolDefinitionsChars],
+    ["aurotrone.model_call.prompt.total_chars", stats.totalChars],
   ] as const) {
     const normalized = asFiniteNumber(value);
     if (normalized !== undefined) {
@@ -112,15 +112,15 @@ function assignModelUsageAttrs(
     return;
   }
   for (const [key, value] of [
-    ["o.model_call.usage.input_tokens", usage.input],
-    ["o.model_call.usage.output_tokens", usage.output],
-    ["o.model_call.usage.cache_read_input_tokens", usage.cacheRead],
-    ["o.model_call.usage.cache_creation_input_tokens", usage.cacheWrite],
-    ["o.model_call.usage.cache_creation_input_tokens_1h", usage.cacheWrite1h],
-    ["o.model_call.usage.cache_creation_input_tokens_5m", usage.cacheWrite5m],
-    ["o.model_call.usage.reasoning_output_tokens", usage.reasoningTokens],
-    ["o.model_call.usage.prompt_tokens", promptTokens],
-    ["o.model_call.usage.total_tokens", usage.total],
+    ["aurotrone.model_call.usage.input_tokens", usage.input],
+    ["aurotrone.model_call.usage.output_tokens", usage.output],
+    ["aurotrone.model_call.usage.cache_read_input_tokens", usage.cacheRead],
+    ["aurotrone.model_call.usage.cache_creation_input_tokens", usage.cacheWrite],
+    ["aurotrone.model_call.usage.cache_creation_input_tokens_1h", usage.cacheWrite1h],
+    ["aurotrone.model_call.usage.cache_creation_input_tokens_5m", usage.cacheWrite5m],
+    ["aurotrone.model_call.usage.reasoning_output_tokens", usage.reasoningTokens],
+    ["aurotrone.model_call.usage.prompt_tokens", promptTokens],
+    ["aurotrone.model_call.usage.total_tokens", usage.total],
     ["gen_ai.usage.input_tokens", promptTokens],
     ["gen_ai.usage.output_tokens", usage.output],
     ["gen_ai.usage.cache_read.input_tokens", usage.cacheRead],
@@ -167,7 +167,7 @@ export function assignGenAiModelCallAttrs(
   if (evt.observationUnit !== "turn" && evt.responseModel?.trim()) {
     attrs["gen_ai.response.model"] = redactSensitiveText(evt.responseModel.trim());
   }
-  attrs["o.model_call.observation_unit"] = evt.observationUnit ?? "request";
+  attrs["aurotrone.model_call.observation_unit"] = evt.observationUnit ?? "request";
 }
 
 export function modelCallSpanName(evt: {
@@ -176,7 +176,7 @@ export function modelCallSpanName(evt: {
   observationUnit?: "request" | "turn";
 }): string {
   if (!emitLatestGenAiSemconv()) {
-    return "o.model.call";
+    return "aurotrone.model.call";
   }
   const operationName = genAiOperationName(evt.api, evt.observationUnit);
   return operationName === GEN_AI_OPERATION_NAME_VALUE_INVOKE_AGENT
@@ -195,7 +195,7 @@ export function addUpstreamRequestIdSpanEvent(
   if (boundedHash === "unknown") {
     return;
   }
-  span.addEvent?.("o.provider.request", {
-    "o.upstreamRequestIdHash": boundedHash,
+  span.addEvent?.("aurotrone.provider.request", {
+    "aurotrone.upstreamRequestIdHash": boundedHash,
   });
 }

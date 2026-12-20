@@ -55,7 +55,7 @@ import {
 } from "./release-qualification-admission.mjs";
 import { validateQualificationJobs } from "./release-qualification-coverage.mjs";
 import { runReleaseToolingGh } from "./release-tooling-identity.mjs";
-export const RECEIPT_RECOVERY_SCHEMA = "o.full-release-receipt-recovery/v1";
+export const RECEIPT_RECOVERY_SCHEMA = "aurotrone.full-release-receipt-recovery/v1";
 const JOB = "Recover original qualification receipts";
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function requireValue(condition, message) {
@@ -91,7 +91,7 @@ export function validateReceiptRecoveryRequest(request) {
     "unexpected request fields",
   );
   requireValue(
-    request.schema === RECEIPT_RECOVERY_SCHEMA && request.repository === "o/o",
+    request.schema === RECEIPT_RECOVERY_SCHEMA && request.repository === "aurotrone/aurotrone",
     "unsupported recovery request",
   );
   requireValue(
@@ -1008,7 +1008,7 @@ export async function authenticateReceiptRecovery({
     workflowRefProof: "receipt-backed-recovery-v1",
   };
   return {
-    schema: "o.release-validation-evidence/v4",
+    schema: "aurotrone.release-validation-evidence/v4",
     valid: true,
     current,
     root: current,

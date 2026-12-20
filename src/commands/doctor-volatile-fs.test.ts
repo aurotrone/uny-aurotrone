@@ -31,7 +31,7 @@ describe("detectLinuxVolatileStateDir", () => {
   });
 
   it("detects a missing state directory through an existing symlink", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-doctor-volatile-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-volatile-"));
     try {
       const volatileMount = path.join(root, "volatile");
       const stateLink = path.join(root, "state");

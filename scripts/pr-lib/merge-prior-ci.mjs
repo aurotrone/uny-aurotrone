@@ -559,7 +559,7 @@ function qualifyPreExistingFailure(evidence, run, jobs, cancelledRoots) {
       ),
     "all current-attempt jobs must have complete, matching terminal identities",
   );
-  const gate = jobs.find((job) => job.name === "o/ci-gate");
+  const gate = jobs.find((job) => job.name === "aurotrone/ci-gate");
   requireEvidence(
     secondaryFailure(evidence) ? !gate : gate,
     "selected failed attempt has an invalid CI gate",
@@ -693,7 +693,7 @@ async function preparePreExistingFailure(
   if (!deferMain) {
     git(["merge-base", "--is-ancestor", evidence.priorHead, main]);
   }
-  const gates = (primary?.jobs ?? jobs).filter((job) => job.name === "o/ci-gate");
+  const gates = (primary?.jobs ?? jobs).filter((job) => job.name === "aurotrone/ci-gate");
   // Completed job data is fixed, but its check-run and annotations remain mutable.
   const cancelledRoots = secondaryFailure(evidence)
     ? new Map()
@@ -716,7 +716,7 @@ async function preparePreExistingFailure(
     // attested attempt's suite and job may receive the prior-failure exception.
     const current = checks.filter(
       (check) =>
-        check.name === "o/ci-gate" &&
+        check.name === "aurotrone/ci-gate" &&
         positiveInteger(check.checkRunId) &&
         check.publisherId === 15368 &&
         check.checkSuiteId === (primary?.run ?? run).check_suite_id &&
@@ -735,7 +735,7 @@ async function preparePreExistingFailure(
       "selected failed attempt must own the currently effective CI gate check-run",
     );
     const combined = checks.filter(
-      (check) => check.name === "o/ci-gate" && positiveInteger(check.statusId),
+      (check) => check.name === "aurotrone/ci-gate" && positiveInteger(check.statusId),
     );
     requireEvidence(combined.length === 1, "current combined CI/security status is required");
     const securityReview = await verifyPriorCiSecurity({
@@ -815,7 +815,7 @@ export function verifyPriorCiWriterAuthority({
     (rule) =>
       rule.type === "required_status_checks" &&
       rule.parameters?.required_status_checks?.some(
-        (check) => check.context === "o/ci-gate",
+        (check) => check.context === "aurotrone/ci-gate",
       ),
   );
   requireEvidence(
@@ -842,7 +842,7 @@ export function verifyPriorCiWriterAuthority({
           ruleset.rules.length === 1 &&
           isDeepStrictEqual(ruleset.rules[0], { type: rule.type, parameters: rule.parameters }) &&
           rule.parameters.required_status_checks.length === 1 &&
-          rule.parameters.required_status_checks[0].context === "o/ci-gate" &&
+          rule.parameters.required_status_checks[0].context === "aurotrone/ci-gate" &&
           rule.parameters.required_status_checks[0].integration_id === 15368,
         "writer lacks live CI-only ruleset bypass; mixed, changed, or unavailable rulesets cannot delegate this exception",
       );
@@ -893,7 +893,7 @@ async function readWriterAuthority(repository, actor, evidence, policy, read) {
             (rule) =>
               rule.type === "required_status_checks" &&
               rule.parameters?.required_status_checks?.some(
-                (check) => check.context === "o/ci-gate",
+                (check) => check.context === "aurotrone/ci-gate",
               ),
           )
           .map((rule) => rule.ruleset_id),
@@ -1330,7 +1330,7 @@ async function verifyPriorCiAdmin({
             job.status === "completed" &&
             ["success", "skipped"].includes(job.conclusion),
         ) &&
-        ["o/ci-gate", "security-fast"].every(
+        ["aurotrone/ci-gate", "security-fast"].every(
           (name) =>
             primaryJobs.filter((job) => job.name === name).length === 1 &&
             primaryJobs.find((job) => job.name === name).conclusion === "success",
@@ -1339,7 +1339,7 @@ async function verifyPriorCiAdmin({
     );
     primary = { run: selected, jobs: primaryJobs };
   }
-  const gate = jobs.filter((job) => job.name === "o/ci-gate");
+  const gate = jobs.filter((job) => job.name === "aurotrone/ci-gate");
   if (!preExisting(evidence)) {
     requireEvidence(
       gate.length === 1 &&
@@ -1374,11 +1374,11 @@ async function verifyPriorCiAdmin({
   const verifyChecks = (currentChecks) => {
     requireEvidence(
       Array.isArray(currentChecks) &&
-        currentChecks.some((check) => check.name === "o/ci-gate") &&
+        currentChecks.some((check) => check.name === "aurotrone/ci-gate") &&
         currentChecks.every(
           (check) =>
             check.bucket === "pass" ||
-            (check.name === "o/ci-gate" && ["pending", "skipping"].includes(check.bucket)),
+            (check.name === "aurotrone/ci-gate" && ["pending", "skipping"].includes(check.bucket)),
         ),
       "only pending/skipped normal CI may be waived; failed CI and other checks, including security, remain blocking",
     );

@@ -35,13 +35,13 @@ async function openHome(page: Page, scenario: ControlUiMockGatewayScenario) {
   const gateway = await installMockGateway(page, { sessionKey: WORK_SESSION_KEY, ...scenario });
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, WORK_SESSION_KEY));
   await page.locator(".sidebar-footer-bar__home").click();
-  return { gateway, panel: page.locator("o-assistant-panel") };
+  return { gateway, panel: page.locator("aurotrone-assistant-panel") };
 }
 
 const custodianScenario: ControlUiMockGatewayScenario = {
   sessionKey: WORK_SESSION_KEY,
   sessions: [{ key: WORK_SESSION_KEY, label: "Main", kind: "direct", updatedAt: Date.now() }],
-  featureMethods: [...chatMethods, "o.chat", "o.chat.history"],
+  featureMethods: [...chatMethods, "aurotrone.chat", "aurotrone.chat.history"],
   methodResponses: {
     "sessions.list": {
       cases: [
@@ -51,12 +51,12 @@ const custodianScenario: ControlUiMockGatewayScenario = {
         },
       ],
     },
-    "o.chat": {
+    "aurotrone.chat": {
       sessionId: MOCK_SESSION_ID,
       reply: "Machine is healthy. Ask me anything.",
       action: "none",
     },
-    "o.chat.history": {
+    "aurotrone.chat.history": {
       turns: [{ role: "assistant", text: "Channel repaired.", at: 1_700_000_101_000 }],
     },
   },
@@ -116,7 +116,7 @@ suite.define(() => {
             },
           },
         });
-        const home = panel.locator("o-home-session");
+        const home = panel.locator("aurotrone-home-session");
         const reply = home.getByText(transcript, { exact: true });
         const composer = home.getByRole("textbox", { name: "Chat composer", exact: true });
         await reply.waitFor();
@@ -148,7 +148,7 @@ suite.define(() => {
         const agentName = await panel.locator(".assistant-panel-identity__name").textContent();
         expect(agentName).toBeTruthy();
         expect(await link.getAttribute("aria-label")).toBe(`Open ${agentName} chat`);
-        expect(await panel.locator(".assistant-panel-header o-mascot").count()).toBe(0);
+        expect(await panel.locator(".assistant-panel-header aurotrone-mascot").count()).toBe(0);
         await link.click();
         await home.waitFor({ state: "hidden" });
         await page.getByText(transcript, { exact: true }).waitFor();
@@ -164,14 +164,14 @@ suite.define(() => {
     },
   );
 
-  it("keeps Home available without an Aurotrone tab when o.chat is not advertised", async () => {
+  it("keeps Home available without an Aurotrone tab when aurotrone.chat is not advertised", async () => {
     await suite.withPage(contextOptions, async ({ page }) => {
       const { gateway, panel } = await openHome(page, { featureMethods: chatMethods });
       await panel.getByRole("link", { name: /^Open .+ chat$/ }).waitFor();
       expect(await panel.getByRole("button", { name: "Ask Aurotrone", exact: true }).count()).toBe(
         0,
       );
-      expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+      expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
     });
   });
 
@@ -318,7 +318,7 @@ suite.define(() => {
 
       await page.locator(".sidebar-brand__search").click();
       await page
-        .locator("o-command-palette")
+        .locator("aurotrone-command-palette")
         .getByPlaceholder("Search…")
         .fill("Ask Aurotrone");
       const paletteItem = page.getByRole("option", { name: "Ask Aurotrone", exact: true });

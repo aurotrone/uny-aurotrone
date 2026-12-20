@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginRuntimeCapabilityLease } from "./capability-lease.js";
 import { runPluginRegisterSyncInRegistry } from "./loader-module-runtime.js";
 import { createPluginRecord } from "./loader-records.js";
@@ -14,7 +14,7 @@ import { createPluginRegistry } from "./registry.js";
 import type { PluginRuntime } from "./runtime/types.js";
 import { createPluginServiceDiagnostics } from "./service-diagnostics.js";
 
-function withPluginMetrics(id: string): OConfig {
+function withPluginMetrics(id: string): AurotroneConfig {
   return {
     plugins: {
       entries: { "diagnostics-prometheus": { enabled: true }, [id]: { allowMetrics: true } },
@@ -28,7 +28,7 @@ function createApi(...args: Parameters<typeof createApiWithRecord>) {
 
 function createApiWithRecord(
   id: string,
-  config: OConfig,
+  config: AurotroneConfig,
   options: {
     activateGlobalSideEffects?: boolean;
     registrationMode?: "full" | "discovery";
@@ -112,7 +112,7 @@ afterEach(() => {
 
 describe("api.metrics", () => {
   it("requires operator permission for this specific live producer", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         entries: {
           "diagnostics-prometheus": { enabled: true },
@@ -146,8 +146,8 @@ describe("api.metrics", () => {
     gauge.set({}, 3);
     const next = subscribeAsExporter();
     gauge.set({}, 4);
-    expect(names(first.received)).toEqual([["o_plugin_producer_jobs", 2]]);
-    expect(names(next.received)).toEqual([["o_plugin_producer_jobs", 4]]);
+    expect(names(first.received)).toEqual([["aurotrone_plugin_producer_jobs", 2]]);
+    expect(names(next.received)).toEqual([["aurotrone_plugin_producer_jobs", 4]]);
     await getPluginInstance(producer.record)!.dispose();
   });
 
@@ -162,7 +162,7 @@ describe("api.metrics", () => {
     expect(received.mock.calls).toEqual([
       [
         {
-          name: "o_plugin_my_plugin_retain_total",
+          name: "aurotrone_plugin_my_plugin_retain_total",
           type: "counter",
           help: "Retains by outcome",
           labels: ["outcome"],
@@ -172,7 +172,7 @@ describe("api.metrics", () => {
       ],
       [
         {
-          name: "o_plugin_my_plugin_recall_seconds",
+          name: "aurotrone_plugin_my_plugin_recall_seconds",
           type: "histogram",
           help: "Recall latency",
           labels: [],
@@ -207,7 +207,7 @@ describe("api.metrics", () => {
       [{ state: "other" }, 3],
     ]);
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0]?.[0]).toContain("o_plugin_labels_plugin_jobs");
+    expect(warn.mock.calls[0]?.[0]).toContain("aurotrone_plugin_labels_plugin_jobs");
   });
 
   it("rejects invalid or colliding families at registration", () => {
@@ -231,7 +231,7 @@ describe("api.metrics", () => {
       createPluginMetricsApi("dup_plugin", logger).register({
         families: [{ name: "x", type: "gauge", help: "x" }],
       }),
-    ).toThrow("o_plugin_dup_plugin_x is already registered");
+    ).toThrow("aurotrone_plugin_dup_plugin_x is already registered");
   });
 
   it("reserves histogram _bucket, _sum and _count names in one plugin and across plugins", () => {
@@ -241,10 +241,10 @@ describe("api.metrics", () => {
       const gauge = { name: `lat_${suffix}`, type: "gauge", help: "x" } as const;
       expect(() =>
         createPluginMetricsApi("hist-plugin", logger).register({ families: [latency, gauge] }),
-      ).toThrow(`o_plugin_hist_plugin_lat_${suffix} conflicts with`);
+      ).toThrow(`aurotrone_plugin_hist_plugin_lat_${suffix} conflicts with`);
       expect(() =>
         createPluginMetricsApi("hist-plugin", logger).register({ families: [gauge, latency] }),
-      ).toThrow("o_plugin_hist_plugin_lat conflicts with");
+      ).toThrow("aurotrone_plugin_hist_plugin_lat conflicts with");
     }
     createPluginMetricsApi("a", logger).register({
       families: [{ name: "x", type: "histogram", help: "x", buckets: [1] }],
@@ -253,7 +253,7 @@ describe("api.metrics", () => {
       createPluginMetricsApi("a_x", logger).register({
         families: [{ name: "count", type: "gauge", help: "x" }],
       }),
-    ).toThrow("o_plugin_a_x_count conflicts with o_plugin_a_x");
+    ).toThrow("aurotrone_plugin_a_x_count conflicts with aurotrone_plugin_a_x");
     createPluginMetricsApi("b_y", logger).register({
       families: [{ name: "sum", type: "gauge", help: "x" }],
     });
@@ -261,7 +261,7 @@ describe("api.metrics", () => {
       createPluginMetricsApi("b", logger).register({
         families: [{ name: "y", type: "histogram", help: "x", buckets: [1] }],
       }),
-    ).toThrow("o_plugin_b_y conflicts with o_plugin_b_y_sum");
+    ).toThrow("aurotrone_plugin_b_y conflicts with aurotrone_plugin_b_y_sum");
   });
 
   it("drops only stale families when the same instance registers again", async () => {
@@ -281,18 +281,18 @@ describe("api.metrics", () => {
         { name: "up_total", type: "counter", help: "Up" },
       ],
     });
-    expect(retired.mock.calls).toEqual([[["o_plugin_rereg_plugin_depth"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_rereg_plugin_depth"]]]);
     first.gauge("depth").set({}, 7);
     second.gauge("up").set({}, 1);
     second.counter("up_total").inc();
     expect(names(received)).toEqual([
-      ["o_plugin_rereg_plugin_up", 1],
-      ["o_plugin_rereg_plugin_up_total", 1],
+      ["aurotrone_plugin_rereg_plugin_up", 1],
+      ["aurotrone_plugin_rereg_plugin_up_total", 1],
     ]);
     retired.mockClear();
     await instance.dispose();
     expect(retired.mock.calls).toEqual([
-      [["o_plugin_rereg_plugin_up", "o_plugin_rereg_plugin_up_total"]],
+      [["aurotrone_plugin_rereg_plugin_up", "aurotrone_plugin_rereg_plugin_up_total"]],
     ]);
     second.gauge("up").set({}, 2);
     expect(received).toHaveBeenCalledTimes(2);
@@ -322,14 +322,14 @@ describe("api.metrics", () => {
 
     markPluginRegistryRetired(candidate.registry);
     await getPluginInstance(candidate.record)!.dispose();
-    expect(retired.mock.calls).toEqual([[["o_plugin_reload_plugin_fresh"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_reload_plugin_fresh"]]]);
 
     live.instance.resume();
     live.metrics.gauge("depth").set({}, 4);
     expect(names(received)).toEqual([
-      ["o_plugin_reload_plugin_depth", 1],
-      ["o_plugin_reload_plugin_depth", 2],
-      ["o_plugin_reload_plugin_depth", 4],
+      ["aurotrone_plugin_reload_plugin_depth", 1],
+      ["aurotrone_plugin_reload_plugin_depth", 2],
+      ["aurotrone_plugin_reload_plugin_depth", 4],
     ]);
     await live.instance.dispose();
   });
@@ -353,20 +353,20 @@ describe("api.metrics", () => {
     expect(retired).not.toHaveBeenCalled();
 
     next.gauge("level").set({ kind: "a" }, 2);
-    expect(retired.mock.calls).toEqual([[["o_plugin_swap_plugin_level"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_swap_plugin_level"]]]);
     retired.mockClear();
     await live.instance.dispose();
-    expect(retired.mock.calls).toEqual([[["o_plugin_swap_plugin_old"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_swap_plugin_old"]]]);
     next.gauge("depth").set({}, 6);
     expect(names(received)).toEqual([
-      ["o_plugin_swap_plugin_level", 1],
-      ["o_plugin_swap_plugin_level", 2],
-      ["o_plugin_swap_plugin_depth", 6],
+      ["aurotrone_plugin_swap_plugin_level", 1],
+      ["aurotrone_plugin_swap_plugin_level", 2],
+      ["aurotrone_plugin_swap_plugin_depth", 6],
     ]);
     retired.mockClear();
     await getPluginInstance(candidate.record)!.dispose();
     expect(retired.mock.calls).toEqual([
-      [["o_plugin_swap_plugin_depth", "o_plugin_swap_plugin_level"]],
+      [["aurotrone_plugin_swap_plugin_depth", "aurotrone_plugin_swap_plugin_level"]],
     ]);
   });
 
@@ -409,12 +409,12 @@ describe("api.metrics", () => {
     expect(retired).not.toHaveBeenCalled();
     markPluginRegistryRetired(failed.registry);
     await getPluginInstance(failed.record)!.dispose();
-    expect(retired.mock.calls).toEqual([[["o_plugin_overlap_plugin_fresh"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_overlap_plugin_fresh"]]]);
     live.metrics.gauge("level").set({}, 3);
     expect(names(received)).toEqual([
-      ["o_plugin_overlap_plugin_level", 1],
-      ["o_plugin_overlap_plugin_level", 2],
-      ["o_plugin_overlap_plugin_level", 3],
+      ["aurotrone_plugin_overlap_plugin_level", 1],
+      ["aurotrone_plugin_overlap_plugin_level", 2],
+      ["aurotrone_plugin_overlap_plugin_level", 3],
     ]);
 
     retired.mockClear();
@@ -426,12 +426,12 @@ describe("api.metrics", () => {
     markPluginRegistryRetired(live.registry);
     live.metrics.gauge("level").set({}, 5);
     await live.instance.dispose();
-    expect(retired.mock.calls).toEqual([[["o_plugin_overlap_plugin_level"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_overlap_plugin_level"]]]);
     next.metrics.gauge("level").set({ kind: "a" }, 6);
     expect(retired).toHaveBeenCalledTimes(1);
     expect(received.mock.calls.map((call) => [call[0].name, call[1], call[2]])).toEqual([
-      ["o_plugin_overlap_plugin_level", {}, 4],
-      ["o_plugin_overlap_plugin_level", { kind: "a" }, 6],
+      ["aurotrone_plugin_overlap_plugin_level", {}, 4],
+      ["aurotrone_plugin_overlap_plugin_level", { kind: "a" }, 6],
     ]);
     await getPluginInstance(next.record)!.dispose();
   });
@@ -443,7 +443,7 @@ describe("api.metrics", () => {
 
     const first = loadLive("zombie-plugin", families);
     await first.instance.dispose();
-    expect(retired.mock.calls).toEqual([[["o_plugin_zombie_plugin_depth"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_zombie_plugin_depth"]]]);
     expect(() => first.api.metrics!.register({ families: stale })).toThrow("no longer current");
 
     const older = createApiWithRecord("zombie-plugin", withPluginMetrics("zombie-plugin"));
@@ -454,8 +454,8 @@ describe("api.metrics", () => {
     await getPluginInstance(older.record)!.dispose();
     expect(retired).not.toHaveBeenCalled();
     newer.metrics.gauge("depth").set({}, 4);
-    expect(names(received)).toEqual([["o_plugin_zombie_plugin_depth", 4]]);
+    expect(names(received)).toEqual([["aurotrone_plugin_zombie_plugin_depth", 4]]);
     await newer.instance.dispose();
-    expect(retired.mock.calls).toEqual([[["o_plugin_zombie_plugin_depth"]]]);
+    expect(retired.mock.calls).toEqual([[["aurotrone_plugin_zombie_plugin_depth"]]]);
   });
 });

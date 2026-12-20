@@ -24,7 +24,7 @@ it.each(["append", "reorder", "identity invalidation"])(
       content: `${agentId} report`,
       timestamp: index + 1,
       senderSession: { agentId, sessionKey: `agent:${agentId}:source` },
-      __o: { id: `report-${agentId}` },
+      __aurotrone: { id: `report-${agentId}` },
     }));
     const host = projectChatFields(
       Object.assign(

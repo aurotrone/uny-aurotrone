@@ -3,16 +3,16 @@ import {
   createTestWizardPrompter,
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   applyProviderAuthConfigPatch,
   resolveAuthProfileOrder,
   type AuthProfileStore,
-} from "o/plugin-sdk/provider-auth";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ModelDefinitionConfig, OConfig } from "o/plugin-sdk/provider-onboard";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ModelDefinitionConfig, AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { withConfiguredCatalogLoopback } from "../test-support/configured-catalog-loopback.test-support.js";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
@@ -54,7 +54,7 @@ describe.each([
     return { method, runNonInteractive: method.runNonInteractive };
   }
 
-  async function onboard(config: OConfig) {
+  async function onboard(config: AurotroneConfig) {
     const { runNonInteractive } = await registeredMethod();
     const result = await runNonInteractive({
       authChoice: choiceId,
@@ -69,7 +69,7 @@ describe.each([
     return result;
   }
 
-  async function onboardInteractive(config: OConfig, key = "test-arcee-key") {
+  async function onboardInteractive(config: AurotroneConfig, key = "test-arcee-key") {
     const { method } = await registeredMethod();
     return await method.run({
       config,
@@ -104,7 +104,7 @@ describe.each([
     { mode: undefined, expectedIds: [] },
     { mode: "replace" as const, expectedIds: catalogIds },
   ])("keeps the registered row policy in $mode mode", async ({ mode, expectedIds }) => {
-    const input: OConfig = { models: { mode } };
+    const input: AurotroneConfig = { models: { mode } };
     const nonInteractive = await onboard(input);
     const interactive = await onboardInteractive(input);
     expect(interactive.profiles).toEqual([
@@ -145,7 +145,7 @@ describe.each([
       cost: { input: 7, output: 9, cacheRead: 1, cacheWrite: 2 },
     };
     const authoredOnly = { ...collision, id: "operator-only", name: "Authored only" };
-    const input: OConfig = {
+    const input: AurotroneConfig = {
       auth: { profiles: { "other:default": { provider: "other", mode: "api_key" } } },
       agents: {
         defaults: {
@@ -162,7 +162,7 @@ describe.each([
       },
     };
     const before = structuredClone(input);
-    function expectPreserved(output: OConfig, additions: string[], primary: string) {
+    function expectPreserved(output: AurotroneConfig, additions: string[], primary: string) {
       const models = output.models?.providers?.arcee?.models;
       expect(models?.slice(0, 2)).toEqual([collision, authoredOnly]);
       const expectedIds = [collisionId, "operator-only", ...additions];

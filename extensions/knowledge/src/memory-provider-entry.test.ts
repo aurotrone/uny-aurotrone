@@ -5,9 +5,9 @@ import path from "node:path";
 import {
   createWorkspaceMemoryFileClient,
   registerAgentWorkspaceAccess,
-} from "o/plugin-sdk/agent-workspace-runtime";
-import type { FeatureOperation } from "o/plugin-sdk/feature-contract";
-import { listMemoryFiles } from "o/plugin-sdk/memory-core-host-engine-fs";
+} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import type { FeatureOperation } from "aurotrone/plugin-sdk/feature-contract";
+import { listMemoryFiles } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
 import { Check } from "typebox/value";
 import { expect, it, onTestFinished } from "vitest";
 import { contract } from "./contract.js";

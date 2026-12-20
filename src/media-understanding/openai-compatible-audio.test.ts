@@ -27,7 +27,7 @@ describe("transcribeOpenAiCompatibleAudio", () => {
   it.each([
     {
       baseUrl: undefined,
-      attribution: ["aurotrone", VERSION.split(/[-+]/u, 1)[0], `o/${VERSION}`],
+      attribution: ["aurotrone", VERSION.split(/[-+]/u, 1)[0], `aurotrone/${VERSION}`],
     },
     { baseUrl: "https://proxy.example.com/v1", attribution: [null, null, null] },
   ])(

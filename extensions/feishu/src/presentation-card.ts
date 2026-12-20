@@ -1,4 +1,4 @@
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-send-result";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
 import {
   agentControlText,
   legacyInteractiveReplyToPresentation,
@@ -11,9 +11,9 @@ import {
   resolveLegacyInteractiveTextFallback,
   type MessagePresentationBlock,
   type MessagePresentationButton,
-} from "o/plugin-sdk/interactive-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { markdownToIRWithMeta } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/interactive-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { markdownToIRWithMeta } from "aurotrone/plugin-sdk/text-chunking";
 import type { OutboundIdentity, ReplyPayload } from "../runtime-api.js";
 import { createFeishuCardInteractionEnvelope } from "./card-interaction.js";
 import { parseFeishuCommentTarget } from "./comment-target.js";
@@ -32,8 +32,8 @@ import {
 
 type NormalizedMessagePresentation = NonNullable<ReturnType<typeof normalizeMessagePresentation>>;
 type FeishuPresentationTextFormat = "plain" | "markdown";
-const RENDERED_FEISHU_CARD = Symbol("o.renderedFeishuCard");
-const FEISHU_PRESENTATION_FALLBACK_MARKER = "__oPresentationFallback";
+const RENDERED_FEISHU_CARD = Symbol("aurotrone.renderedFeishuCard");
+const FEISHU_PRESENTATION_FALLBACK_MARKER = "__aurotronePresentationFallback";
 
 export const FEISHU_PRESENTATION_CAPABILITIES = {
   supported: true,

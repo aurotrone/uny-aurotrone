@@ -1,6 +1,6 @@
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { isUpdateDoctorLintPass } from "../commands/doctor/shared/update-phase.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV } from "../infra/update-doctor-result.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
 import type { HealthFinding } from "./health-checks.js";
@@ -41,7 +41,7 @@ function resolveCommandStartedAt(
 }
 
 export async function resolveDoctorUpdateBudget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   preparedAgentCount?: number;
   commandStartedAtMs?: number;

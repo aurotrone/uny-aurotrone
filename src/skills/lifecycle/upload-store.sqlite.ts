@@ -9,18 +9,18 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB as OStateDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../../state/aurotrone-state-db.js";
 import { SkillUploadRequestError } from "./upload-store-error.js";
 
 export const SKILL_UPLOAD_LEASE_SCOPE = "skill-upload-install";
 
 export type SkillUploadDatabase = Pick<
-  OStateDatabase,
+  AurotroneStateDatabase,
   "skill_upload_chunks" | "skill_uploads" | "state_leases"
 >;
 export function selectSkillUploadMetadata(kysely: Kysely<SkillUploadDatabase>) {
@@ -46,8 +46,8 @@ export type SkillUploadMetadataRow = InferResult<
   ReturnType<typeof selectSkillUploadMetadata>
 >[number];
 
-function openSkillUploadDatabase(options: OStateDatabaseOptions) {
-  const database = openOStateDatabase(options);
+function openSkillUploadDatabase(options: AurotroneStateDatabaseOptions) {
+  const database = openAurotroneStateDatabase(options);
   return {
     database,
     kysely: getNodeSqliteKysely<SkillUploadDatabase>(database.db),
@@ -72,9 +72,9 @@ export function deleteSkillUploadState(
 export function deleteOwnedSkillUpload(
   uploadId: string,
   owner: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): "deleted" | "missing" | "not-owner" {
-  return runOStateWriteTransaction(({ db }) => {
+  return runAurotroneStateWriteTransaction(({ db }) => {
     const kysely = getNodeSqliteKysely<SkillUploadDatabase>(db);
     const upload = executeSqliteQueryTakeFirstSync(
       db,
@@ -152,9 +152,9 @@ export function renewSkillUploadInstallLease(params: {
   uploadId: string;
   owner: string;
   installLeaseMs: number;
-  options: OStateDatabaseOptions;
+  options: AurotroneStateDatabaseOptions;
 }): boolean {
-  return runOStateWriteTransaction(({ db }) => {
+  return runAurotroneStateWriteTransaction(({ db }) => {
     const heartbeatAt = Date.now();
     const kysely = getNodeSqliteKysely<SkillUploadDatabase>(db);
     return (
@@ -178,7 +178,7 @@ export function renewSkillUploadInstallLease(params: {
 
 export function readSkillUploadArchiveChunks(
   uploadId: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): Array<{ byte_offset: number; size_bytes: number; chunk_blob: Uint8Array }> {
   const { database, kysely } = openSkillUploadDatabase(options);
   return executeSqliteQuerySync(
@@ -193,7 +193,7 @@ export function readSkillUploadArchiveChunks(
 
 export function requireUploadMetadata(
   uploadId: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): SkillUploadMetadataRow {
   const { database, kysely } = openSkillUploadDatabase(options);
   return requireUploadMetadataInDatabase(database.db, kysely, uploadId);
@@ -217,14 +217,14 @@ export function requireUploadMetadataInDatabase(
 export function assertNotExpired(
   row: SkillUploadMetadataRow,
   nowMs: number,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): void {
   const validNow = asDateTimestampMs(nowMs);
   if (validNow === undefined) {
     throw new SkillUploadRequestError("upload has expired");
   }
   if (!isFutureDateTimestampMs(row.expires_at, { nowMs: validNow })) {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         deleteExpiredSkillUploadUnlessLeasedInDatabase(db, {
           uploadId: row.upload_id,

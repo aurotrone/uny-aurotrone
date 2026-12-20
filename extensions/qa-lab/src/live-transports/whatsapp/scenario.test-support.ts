@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { readQaScenarioById } from "../../scenario-catalog.js";
 import { requireFlowScenario } from "../../scenario-catalog.test-utils.js";
 import { runtimeEnv } from "./runtime.test-support.js";
@@ -22,7 +22,7 @@ export function scenario(id: string) {
 }
 export function config(
   options: Partial<Parameters<typeof buildWhatsAppQaConfig>[1]> = {},
-  base: OConfig = {},
+  base: AurotroneConfig = {},
 ) {
   return buildWhatsAppQaConfig(base, {
     allowFrom: [runtimeEnv.driverPhoneE164],
@@ -37,7 +37,7 @@ export function gateway(call: Context["gateway"]["call"]) {
   return {
     baseUrl: "http://127.0.0.1:1",
     tempRoot: "/qa",
-    workspaceDir: "/tmp/o-whatsapp-qa",
+    workspaceDir: "/tmp/aurotrone-whatsapp-qa",
     runtimeEnv: {},
     restart: async () => {},
     call,

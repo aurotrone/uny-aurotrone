@@ -111,7 +111,7 @@ it("defers HTML controls, retries imports, and retains the frame across source t
   const loaded = (count: number) => waitForSolid(() => expect(load).toHaveBeenCalledTimes(count));
   flush();
   expect(load).not.toHaveBeenCalled();
-  expect(query("o-chat-html-preview")).toBeNull();
+  expect(query("aurotrone-chat-html-preview")).toBeNull();
   toggle();
   await loaded(1);
   pending();

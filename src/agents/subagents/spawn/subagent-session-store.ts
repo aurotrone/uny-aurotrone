@@ -24,8 +24,8 @@ import { sessionChanges } from "../../../sessions/session-row-changes.js";
 import { AsyncContext } from "../../../shared/async-context.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../../state/aurotrone-agent-db.paths.js";
 
 type PersistedSessionCapabilityEntry = Pick<
   SessionEntry,
@@ -98,7 +98,7 @@ export function createMemorySessionCapabilityStore(
             {
               agentId,
               sessionActor: captured.binding,
-              storePath: resolveIncognitoOAgentSqlitePath({
+              storePath: resolveIncognitoAurotroneAgentSqlitePath({
                 agentId,
                 env: { AUROTRONE_STATE_DIR: path.resolve(captured.path, "../../../..") },
               }),
@@ -436,7 +436,7 @@ export function createSubagentSessionStore(
                 ? explicit.path
                 : selected
                   ? undefined
-                  : resolveIncognitoOAgentSqlitePath({
+                  : resolveIncognitoAurotroneAgentSqlitePath({
                       agentId: requestedAgentId,
                       env: explicit?.env,
                     }),

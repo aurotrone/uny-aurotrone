@@ -166,7 +166,7 @@ function ChatPaneHeaderChrome(
 
   const incognitoControl = (
     <Show when={incognito()}>
-      <o-tooltip
+      <aurotrone-tooltip
         prop:content={t("sessionsView.incognitoDescriptionTooltip")}
         placement="bottom"
         prop:openOnClick={true}
@@ -179,7 +179,7 @@ function ChatPaneHeaderChrome(
           label={t("sessionsView.incognitoLabel")}
           tooltip={false}
         />
-      </o-tooltip>
+      </aurotrone-tooltip>
     </Show>
   );
   return (
@@ -215,7 +215,7 @@ function ChatPaneHeaderChrome(
         <span
           class={props.mergedChrome && !mobile() ? "chat-pane__menu-slot" : "chat-pane__phone-slot"}
         >
-          <o-tooltip>
+          <aurotrone-tooltip>
             <Show when={props.mergedChrome && !mobile()}>
               <span slot="content">
                 <ShortcutHint
@@ -233,7 +233,7 @@ function ChatPaneHeaderChrome(
               open={props.navDrawerOpen ?? false}
               status={props.mergedChrome && !mobile() ? props.gatewayStatus?.kind : undefined}
             />
-          </o-tooltip>
+          </aurotrone-tooltip>
         </span>
         {mobile() && incognitoControl}
         <Show when={mobile() || !props.agent || !props.mergedChrome || props.editing}>
@@ -302,7 +302,7 @@ function ChatPaneHeaderChrome(
         !props.detailsControl &&
         props.showOwnerChip &&
         headerPeople().length ? (
-          <o-viewer-facepile
+          <aurotrone-viewer-facepile
             class="chat-pane__participants"
             prop:staticParticipants={headerPeople()}
             prop:totalCount={Math.max(props.session?.participantCount ?? 0, headerPeople().length)}
@@ -363,7 +363,7 @@ function ChatPaneHeaderChrome(
               }
             >
               {(kind) => (
-                <o-tooltip
+                <aurotrone-tooltip
                   prop:content={
                     props.gatewayStatus?.lastError
                       ? redactLoginFailureError(props.gatewayStatus.lastError)
@@ -418,7 +418,7 @@ function ChatPaneHeaderChrome(
                       </button>
                     </Show>
                   </div>
-                </o-tooltip>
+                </aurotrone-tooltip>
               )}
             </Show>
           </Show>

@@ -3,7 +3,7 @@ import { resolveAuthProfileDatabasePath } from "../agents/auth-profiles/sqlite.j
 import { isPreparedModelRuntimePluginLifecycleFailure } from "../agents/prepared-model-runtime.errors.js";
 import { getRuntimeConfigSourceSnapshot } from "../config/runtime-snapshot.js";
 import { assertAgentDatabaseConfiguration } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
@@ -14,7 +14,7 @@ import {
   AgentDatabaseStartupSupersededError,
   type getAgentDatabaseStartupAdmission,
 } from "../state/agent-database-startup.js";
-import { isSameOAgentDatabasePath } from "../state/o-agent-db.paths.js";
+import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import type { GatewaySessionFactsBackfillScheduler } from "./server-startup-session-migration.js";
 
@@ -25,7 +25,7 @@ export function activateGatewayAgentDatabaseStartup(params: {
   preparationReady: Promise<void>;
   waitForPostReadyWork: () => Promise<void>;
   scheduleSessionFactsBackfill?: GatewaySessionFactsBackfillScheduler;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   getPluginRegistry: () => PluginRegistry;
   getPluginMetadataSnapshot: () => PluginMetadataSnapshot | undefined;
   isCurrent: () => boolean;
@@ -40,7 +40,7 @@ export function activateGatewayAgentDatabaseStartup(params: {
     signal: AbortSignal,
     assertCurrent: () => void,
   ) => {
-    let cfg: OConfig | undefined;
+    let cfg: AurotroneConfig | undefined;
     return () => {
       signal.throwIfAborted();
       assertCurrent();
@@ -62,8 +62,8 @@ export function activateGatewayAgentDatabaseStartup(params: {
       createPreparationGuard(agentId, paths, env, signal, assertCurrent),
     openAgent: ({ agentId, paths, env, signal, assertCurrent }) =>
       runWithSpawnBroker(broker, async () => {
-        const { captureOAgentDatabaseExecution, prepareOAgentDatabaseExecution } =
-          await import("../state/o-agent-execution.js");
+        const { captureAurotroneAgentDatabaseExecution, prepareAurotroneAgentDatabaseExecution } =
+          await import("../state/aurotrone-agent-execution.js");
         await using prepared = new AsyncDisposableStack();
         const assertOpenCurrent = createPreparationGuard(
           agentId,
@@ -74,9 +74,9 @@ export function activateGatewayAgentDatabaseStartup(params: {
         );
         assertOpenCurrent();
         for (const pathname of paths) {
-          const execution = captureOAgentDatabaseExecution({ agentId, path: pathname, env });
+          const execution = captureAurotroneAgentDatabaseExecution({ agentId, path: pathname, env });
           prepared.defer(() => execution.release());
-          await prepareOAgentDatabaseExecution(
+          await prepareAurotroneAgentDatabaseExecution(
             { agentId, path: pathname, env },
             assertOpenCurrent,
             signal,
@@ -219,7 +219,7 @@ export function activateGatewayAgentDatabaseStartup(params: {
         if (
           secretsRevision !== previousSecretsRevision + 1 ||
           !secrets?.authStores.some((entry) =>
-            isSameOAgentDatabasePath(entry.databasePath, authDatabasePath),
+            isSameAurotroneAgentDatabasePath(entry.databasePath, authDatabasePath),
           )
         ) {
           throw new Error(`Agent ${agentId} secrets preparation has not published its auth store`);

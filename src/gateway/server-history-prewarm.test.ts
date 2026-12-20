@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   lowMemory: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock("../config/sessions/session-transcript-worker-runtime.js", () => ({
 }));
 import { prewarmGatewaySessionHistory } from "./server-history-prewarm.js";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: {}, research: {} } },
   session: { store: "/synthetic/{agentId}/sessions.json" },
 };
@@ -32,7 +32,7 @@ beforeEach(() => {
   mocks.stat.mockReset().mockResolvedValue({ isFile: () => true });
   mocks.prepare.mockReset().mockImplementation(async (_storePath, options) => ({
     agentId: options.agentId,
-    path: `/synthetic/${options.agentId}/o-agent.sqlite`,
+    path: `/synthetic/${options.agentId}/aurotrone-agent.sqlite`,
   }));
 });
 
@@ -65,7 +65,7 @@ it.each(["absent", "unavailable", "available", "cancelled", "cancelled after dis
     if (scenario === "absent" || scenario === "unavailable") {
       expect(mocks.prewarm).toHaveBeenCalledExactlyOnceWith({
         agentId: "research",
-        path: "/synthetic/research/o-agent.sqlite",
+        path: "/synthetic/research/aurotrone-agent.sqlite",
       });
     } else if (scenario === "available") {
       expect(mocks.prewarm.mock.calls.map(([database]) => database.agentId)).toEqual([

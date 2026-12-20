@@ -17,8 +17,8 @@ import type {
   GitHubPublicationSourceSelector,
   GitHubPublicationSessionFacts,
 } from "./github-publication-source.types.js";
-import type { DB as AgentDB } from "./o-agent-db.generated.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB as AgentDB } from "./aurotrone-agent-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import { readSessionRepositoryWorkspaceInDatabase } from "./session-repository-workspaces.kernel.js";
 import { readUserGitHubConnectionInDatabase } from "./user-github-connections.kernel.js";
 import { projectUserGitHubConnectionAuthority } from "./user-github-connections.types.js";

@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 struct GatewayTypedRequestTests {
     private struct TypedPayload: Decodable, Sendable {

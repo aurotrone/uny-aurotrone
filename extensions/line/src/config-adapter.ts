@@ -1,5 +1,5 @@
-import { createScopedChannelConfigAdapter } from "o/plugin-sdk/channel-config-helpers";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { createScopedChannelConfigAdapter } from "aurotrone/plugin-sdk/channel-config-helpers";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listLineAccountIds, resolveDefaultLineAccountId, resolveLineAccount } from "./accounts.js";
 import { normalizeLineAllowEntry } from "./bot-access.js";
 import type { ResolvedLineAccount } from "./types.js";

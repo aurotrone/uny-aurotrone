@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import android.icu.text.BreakIterator
 import java.util.Locale

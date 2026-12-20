@@ -34,7 +34,7 @@ describe("worktree base resolution with repository-controlled Git config", () =>
   let origin: string;
 
   beforeEach(() => {
-    root = tempDirs.make("o-untrusted-git-config-");
+    root = tempDirs.make("aurotrone-untrusted-git-config-");
     workspace = path.join(root, "workspace");
     marker = path.join(root, "ran");
     git(root, "init", "-b", "main", workspace);

@@ -1,10 +1,10 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it, vi } from "vitest";
 import { registerGooglePlanChatPaste, waitForGooglePlanChatPaste } from "./plan-chat-paste.js";
 
 function hooks() {
   const on = vi.fn();
-  const api = { on } as unknown as OPluginApi;
+  const api = { on } as unknown as AurotronePluginApi;
   registerGooglePlanChatPaste(api);
   return {
     write: on.mock.calls.find(([name]) => name === "before_message_write")![1] as Parameters<

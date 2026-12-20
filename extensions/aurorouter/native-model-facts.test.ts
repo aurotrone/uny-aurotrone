@@ -1,14 +1,14 @@
 import fs from "node:fs";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { streamSimple, type Context, type Model } from "o/plugin-sdk/llm";
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const providerAuthRuntimeMocks = vi.hoisted(() => ({
@@ -16,7 +16,7 @@ const providerAuthRuntimeMocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Never read real auth profile stores; these fixtures need only a fixed key.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => providerAuthRuntimeMocks);
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => providerAuthRuntimeMocks);
 
 import plugin from "./index.js";
 import {
@@ -70,7 +70,7 @@ type NativeManifestRow = Record<string, unknown> & {
 
 function readNativeManifest(pluginId: "openai" | "anthropic") {
   const manifest = JSON.parse(
-    fs.readFileSync(new URL(`../${pluginId}/o.plugin.json`, import.meta.url), "utf8"),
+    fs.readFileSync(new URL(`../${pluginId}/aurotrone.plugin.json`, import.meta.url), "utf8"),
   ) as {
     modelCatalog: {
       providers: Record<string, { api: string; baseUrl: string; models: NativeManifestRow[] }>;
@@ -298,7 +298,7 @@ describe("AuroRouter native model facts", () => {
     const declared = (pluginId: "openai" | "anthropic" | "google") =>
       (
         JSON.parse(
-          fs.readFileSync(new URL(`../${pluginId}/o.plugin.json`, import.meta.url), "utf8"),
+          fs.readFileSync(new URL(`../${pluginId}/aurotrone.plugin.json`, import.meta.url), "utf8"),
         ) as { modelCatalog: { providers: Record<string, { family?: string }> } }
       ).modelCatalog.providers[pluginId]?.family;
 

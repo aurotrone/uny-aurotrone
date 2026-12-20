@@ -20,7 +20,7 @@ WhatsApp and Matrix are unimplemented.
 
 - Aurotrone (`extensions/qa-lab/src/mantis/*`): scenario runtime, `pnpm aurotrone qa mantis <command>` CLI, evidence schema.
 - QA Lab (`extensions/qa-lab/src/live-transports/*`): live transport harness, driver/SUT bots, report/evidence writers.
-- Crabbox (`o/crabbox`): warmed Linux machines, leases, VNC, `crabbox media preview`.
+- Crabbox (`aurotrone/crabbox`): warmed Linux machines, leases, VNC, `crabbox media preview`.
 - GitHub Actions (`.github/workflows/mantis-*.yml`): remote entrypoints, artifact retention.
 - AuroSweeper: independently reviews proof and owns review/readiness policy. Mantis workflow dispatch and evidence publication are separate from ordinary review publication; a Mantis result does not itself grant readiness or merge permission.
 
@@ -129,7 +129,7 @@ pnpm aurotrone qa mantis desktop-browser-smoke \
 ```
 
 Leases or reuses a Crabbox desktop, launches a browser inside the VNC session
-pointed at `--browser-url` (default `https://o.ai`) or a rendered
+pointed at `--browser-url` (default `https://aurotrone.ai`) or a rendered
 `--html-file`, waits, screenshots with `scrot`, optionally records an MP4 with
 `ffmpeg`, and rsyncs `desktop-browser-smoke.png` / `.mp4` / `remote-metadata.json`
 back to `--output-dir`.
@@ -173,7 +173,7 @@ the VNC screenshot/video back locally. This is the only Mantis shape where the
 SUT gateway and the browser both run inside the same VM.
 
 With `--gateway-setup`, the command creates a persistent disposable Aurotrone
-home at `$HOME/.aurotrone-mantis/slack-o` in the VM, patches Slack
+home at `$HOME/.aurotrone-mantis/slack-aurotrone` in the VM, patches Slack
 Socket Mode config for the target channel, starts
 `aurotrone gateway run --dev --allow-unconfigured --port 38973`, and leaves
 Chrome running in the VNC session; omitting `--gateway-setup` runs the normal
@@ -199,7 +199,7 @@ Other flags: `--slack-url <url>` opens a specific URL (otherwise Mantis derives
 `https://app.slack.com/client/<team>/<channel>` from `auth.test`);
 `--slack-channel-id <id>` sets the gateway allowlist channel;
 `AUROTRONE_MANTIS_SLACK_BROWSER_PROFILE_DIR` controls the persistent Chrome
-profile inside the VM (default `$HOME/.config/o-mantis/slack-chrome-profile`);
+profile inside the VM (default `$HOME/.config/aurotrone-mantis/slack-chrome-profile`);
 `--approval-checkpoints` runs the native Slack approval scenarios
 (`slack-approval-exec-native`, `slack-approval-plugin-native`) and renders
 pending/resolved checkpoint screenshots instead of gateway setup (mutually
@@ -333,10 +333,10 @@ creates a new one. Required env:
 
 - `MANTIS_ARTIFACT_R2_ACCESS_KEY_ID`
 - `MANTIS_ARTIFACT_R2_SECRET_ACCESS_KEY`
-- `MANTIS_ARTIFACT_R2_BUCKET` (workflows set `o-crabbox-artifacts`)
+- `MANTIS_ARTIFACT_R2_BUCKET` (workflows set `aurotrone-crabbox-artifacts`)
 - `MANTIS_ARTIFACT_R2_ENDPOINT`
 - `MANTIS_ARTIFACT_R2_REGION` (workflows set `auto`)
-- `MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL` (workflows set `https://artifacts.o.ai`)
+- `MANTIS_ARTIFACT_R2_PUBLIC_BASE_URL` (workflows set `https://artifacts.aurotrone.ai`)
 
 Comments post through the Mantis GitHub App (`MANTIS_GITHUB_APP_ID` /
 `MANTIS_GITHUB_APP_PRIVATE_KEY`), not `github-actions[bot]`, using a hidden
@@ -365,7 +365,7 @@ The request-bound integration between AuroSweeper and Aurotrone lets the
 reviewer select relevant proof before completing its original review. It does
 not restore automatic post-review recording or require every check on every PR.
 Hosted execution requires trusted producer workflows on the `main` branch of
-`o/o` and the matching AuroSweeper Worker/runtime deployment.
+`aurotrone/aurotrone` and the matching AuroSweeper Worker/runtime deployment.
 Merging docs does not activate either side. The integration reuses the existing
 Convex credential service and its APIs without a Convex schema change or deployment.
 

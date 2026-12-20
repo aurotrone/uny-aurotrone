@@ -13,7 +13,7 @@ import {
 } from "./agent-runner-execution.test-support.js";
 
 vi.mock("../../agents/agent-tools.js", () => ({
-  createOCodingTools: vi.fn(() => {
+  createAurotroneCodingTools: vi.fn(() => {
     throw new Error("unexpected coding tool construction");
   }),
 }));
@@ -33,10 +33,10 @@ afterEach(async () => {
   await fixture.cleanupWorkerTurnLauncherTest({ reuseReadWorkers: true });
 });
 afterAll(async () => {
-  const { closeOStateDatabaseAsync, closeOStateDatabaseForTest } =
-    await import("../../state/o-state-db.js");
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  const { closeAurotroneStateDatabaseAsync, closeAurotroneStateDatabaseForTest } =
+    await import("../../state/aurotrone-state-db.js");
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("webchat admission to plugin node duplex authority", () => {

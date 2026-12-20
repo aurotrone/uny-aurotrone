@@ -1,10 +1,10 @@
 import { vi } from "vitest";
-import type { OPluginApi } from "../../api.js";
+import type { AurotronePluginApi } from "../../api.js";
 
 export function createGatewayMethodCapture() {
   type RegisteredMethod = {
-    handler: Parameters<OPluginApi["registerGatewayMethod"]>[1];
-    opts: Parameters<OPluginApi["registerGatewayMethod"]>[2];
+    handler: Parameters<AurotronePluginApi["registerGatewayMethod"]>[1];
+    opts: Parameters<AurotronePluginApi["registerGatewayMethod"]>[2];
   };
   const methods = new Map<string, RegisteredMethod>();
   const api = {
@@ -18,7 +18,7 @@ export function createGatewayMethodCapture() {
         methods.set(method, { handler, opts });
       },
     ),
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
   const invoke = async (name: string, params: Record<string, unknown>) => {
     const method = methods.get(name);
     if (!method) {

@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 
 actor IOSSourceResourceLoader {
     private let gateway: GatewayNodeSession
@@ -9,7 +9,7 @@ actor IOSSourceResourceLoader {
     private var cached: (
         route: GatewayNodeSessionRoute,
         connection: IOSMediaArtifactLoader.Connection,
-        loader: OChatSourceResources)?
+        loader: AurotroneChatSourceResources)?
 
     init(gateway: GatewayNodeSession, connectionProvider: @escaping IOSMediaArtifactLoader.ConnectionProvider) {
         self.gateway = gateway
@@ -22,7 +22,7 @@ actor IOSSourceResourceLoader {
         await previous?.invalidate()
     }
 
-    func loadContext(ifCurrentRoute route: GatewayNodeSessionRoute) async -> OChatSourceContext? {
+    func loadContext(ifCurrentRoute route: GatewayNodeSessionRoute) async -> AurotroneChatSourceContext? {
         await self.loader(ifCurrentRoute: route)?.loadContext()
     }
 
@@ -37,10 +37,10 @@ actor IOSSourceResourceLoader {
     func loadAgentAvatar(_ source: String, ifCurrentRoute route: GatewayNodeSessionRoute) async -> Data? {
         guard let connection = await connectionProvider(),
               let context = await loadContext(ifCurrentRoute: route),
-              let url = OSidebarAgentAvatarSource.resourceURL(source, context: context),
+              let url = AurotroneSidebarAgentAvatarSource.resourceURL(source, context: context),
               let (data, response) = try? await request(
                   url: url,
-                  maximumBytes: OSidebarAgentAvatarSource.maximumBytes,
+                  maximumBytes: AurotroneSidebarAgentAvatarSource.maximumBytes,
                   connection: connection,
                   route: route),
               (response as? HTTPURLResponse)?.statusCode == 200,
@@ -60,7 +60,7 @@ actor IOSSourceResourceLoader {
                   queryItems: [URLQueryItem(name: "v", value: String(revision))]),
               let (data, response) = try? await request(
                   url: url,
-                  maximumBytes: OSidebarAgentAvatarSource.maximumBytes,
+                  maximumBytes: AurotroneSidebarAgentAvatarSource.maximumBytes,
                   connection: connection,
                   route: route),
               (response as? HTTPURLResponse)?.statusCode == 200,
@@ -85,7 +85,7 @@ actor IOSSourceResourceLoader {
                   withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))),
               let url = AuthenticatedControlUI.pageURL(
                   config: connection.config,
-                  path: "__o__/" + (catalog ? "catalog-icon/" : "plugin-icon/") + id,
+                  path: "__aurotrone__/" + (catalog ? "catalog-icon/" : "plugin-icon/") + id,
                   queryItems: []),
               let (data, response) = try? await request(
                   url: url,
@@ -109,7 +109,7 @@ actor IOSSourceResourceLoader {
         compactThumbnail: Bool = false,
         sessionKey: String,
         agentID: String?,
-        ifCurrentRoute route: GatewayNodeSessionRoute) async -> OChatMediaData?
+        ifCurrentRoute route: GatewayNodeSessionRoute) async -> AurotroneChatMediaData?
     {
         try? await self.inboundMedia(
             source,
@@ -123,36 +123,36 @@ actor IOSSourceResourceLoader {
 
     func inboundMedia(
         _ source: String,
-        kind: OChatMediaKind = .image,
+        kind: AurotroneChatMediaKind = .image,
         original: Bool,
         compactThumbnail: Bool,
         sessionKey: String,
         agentID: String?,
         ifNoneMatch: String?,
-        ifCurrentRoute route: GatewayNodeSessionRoute) async throws -> OChatMediaData?
+        ifCurrentRoute route: GatewayNodeSessionRoute) async throws -> AurotroneChatMediaData?
     {
-        let previewURL = compactThumbnail ? OChatInboundMedia.tileThumbnailURL : OChatInboundMedia
+        let previewURL = compactThumbnail ? AurotroneChatInboundMedia.tileThumbnailURL : AurotroneChatInboundMedia
             .thumbnailURL
-        let buildURL = original ? OChatInboundMedia.originalURL : previewURL
+        let buildURL = original ? AurotroneChatInboundMedia.originalURL : previewURL
         guard let connection = await connectionProvider(),
               let context = await loadContext(ifCurrentRoute: route),
               let url = buildURL(source, context, sessionKey, agentID) else { return nil }
         let (data, response) = try await request(
             url: url,
             maximumBytes: original
-                ? OChatInboundMedia.maximumOriginalBytes
-                : OChatInboundMedia.maximumThumbnailBytes,
+                ? AurotroneChatInboundMedia.maximumOriginalBytes
+                : AurotroneChatInboundMedia.maximumThumbnailBytes,
             connection: connection,
             route: route,
             accept: kind.acceptHeader,
             ifNoneMatch: ifNoneMatch)
         guard let http = response as? HTTPURLResponse else { return nil }
         if !original, http.statusCode == 404 {
-            guard let originalURL = OChatInboundMedia.originalURL(
+            guard let originalURL = AurotroneChatInboundMedia.originalURL(
                 source: source, context: context, sessionKey: sessionKey, agentID: agentID) else { return nil }
             let (_, originalResponse) = try await request(
                 url: originalURL,
-                maximumBytes: OChatInboundMedia.maximumOriginalBytes,
+                maximumBytes: AurotroneChatInboundMedia.maximumOriginalBytes,
                 connection: connection,
                 route: route,
                 method: "HEAD")
@@ -162,7 +162,7 @@ actor IOSSourceResourceLoader {
         else { throw IOSMediaArtifactLoader.LoadError.requestFailed(statusCode: http.statusCode) }
         guard let mimeType = response.mimeType?.lowercased(), kind.acceptsMIMEType(mimeType),
               kind == .file || !data.isEmpty else { return nil }
-        return OChatMediaData(data: data, mimeType: mimeType, etag: http.value(forHTTPHeaderField: "ETag"))
+        return AurotroneChatMediaData(data: data, mimeType: mimeType, etag: http.value(forHTTPHeaderField: "ETag"))
     }
 
     func supportsVideoUpload(_ route: GatewayNodeSessionRoute) async -> Bool {
@@ -191,7 +191,7 @@ actor IOSSourceResourceLoader {
     /// Keep the temporary file private and alive until the pinned HTTP request finishes. The
     /// durable outbox, not the photo picker's expiring URL, owns the original across retries.
     func uploadVideo(
-        _ video: OChatOutboxAttachment,
+        _ video: AurotroneChatOutboxAttachment,
         index: Int,
         sessionKey: String,
         agentID: String?,
@@ -207,9 +207,9 @@ actor IOSSourceResourceLoader {
                   config: connection.config,
                   path: "api/chat/video-upload",
                   queryItems: [])
-        else { throw OChatTransportSendError.notDispatched }
+        else { throw AurotroneChatTransportSendError.notDispatched }
         guard url.scheme == "https", let tls = await gateway.httpResourceAuthorization(ifCurrentRoute: route),
-              tls.url == connection.config.url else { throw OChatTransportSendError.notDispatched }
+              tls.url == connection.config.url else { throw AurotroneChatTransportSendError.notDispatched }
         var params: [String: Any] = [
             "sessionKey": sessionKey,
             "idempotencyKey": commandID,
@@ -231,12 +231,12 @@ actor IOSSourceResourceLoader {
                   await self.gateway.waitForCurrentMainSessionKey(ifCurrentRoute: route) == sessionKey
             else { throw error }
             let historyData = try await self.gateway.request(
-                OChatGatewayRequests.history(sessionKey: sessionKey, agentID: agentID, limit: 1),
+                AurotroneChatGatewayRequests.history(sessionKey: sessionKey, agentID: agentID, limit: 1),
                 ifCurrentRoute: route)
-            let history = try JSONDecoder().decode(OChatHistoryPayload.self, from: historyData)
+            let history = try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: historyData)
             guard history.sessionKey == sessionKey, history.sessionId == nil else { throw error }
             _ = try await self.gateway.request(
-                OChatGatewayRequests.createSession(
+                AurotroneChatGatewayRequests.createSession(
                     key: sessionKey,
                     agentID: agentID,
                     label: nil,
@@ -299,7 +299,7 @@ actor IOSSourceResourceLoader {
         return receipt.id
     }
 
-    private func loader(ifCurrentRoute route: GatewayNodeSessionRoute) async -> OChatSourceResources? {
+    private func loader(ifCurrentRoute route: GatewayNodeSessionRoute) async -> AurotroneChatSourceResources? {
         guard let connection = await connectionProvider(),
               await gateway.currentGatewayID(ifCurrentRoute: route) == connection.gatewayID,
               await gateway.currentRoute() == route
@@ -312,7 +312,7 @@ actor IOSSourceResourceLoader {
             Task { await previous.loader.invalidate() }
         }
         let gateway = self.gateway
-        let loader = OChatSourceResources(
+        let loader = AurotroneChatSourceResources(
             gatewayURL: connection.config.url,
             nativeControlPageURL: AuthenticatedControlUI.pageURL(config: connection.config, path: "", queryItems: []),
             request: { [weak self] url, maximumBytes in

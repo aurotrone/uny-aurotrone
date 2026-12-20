@@ -9,7 +9,7 @@ import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
 import { finalizeRuntimeSnapshotWrite } from "../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
 import type { AgentBinding } from "../config/types.agents.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { writeJsonAtomic } from "../infra/json-files.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
@@ -99,11 +99,11 @@ const composeTestConfig = (baseConfig: Record<string, unknown>) => {
     gateway: Object.keys(fileGateway).length > 0 ? fileGateway : undefined,
     hooks: testState.hooksConfig ?? baseConfig.hooks,
     cron: Object.keys(fileCron).length > 0 ? fileCron : undefined,
-  } as OConfig;
-  return applyImplicitAgentRosterDefaults(composed) as OConfig;
+  } as AurotroneConfig;
+  return applyImplicitAgentRosterDefaults(composed) as AurotroneConfig;
 };
 
-export function loadGatewayTestConfig(): OConfig {
+export function loadGatewayTestConfig(): AurotroneConfig {
   const configPath = resolveConfigPath();
   let fileConfig: Record<string, unknown>;
   try {
@@ -215,7 +215,7 @@ export function createGatewayConfigOverrides(actual: GatewayConfigRuntime): Gate
     get isNixMode() {
       return testIsNixMode.value;
     },
-    applyConfigOverrides: (cfg: OConfig) =>
+    applyConfigOverrides: (cfg: AurotroneConfig) =>
       composeTestConfig(cfg as Record<string, unknown>),
     getRuntimeConfig: loadRuntimeAwareTestConfig,
     parseConfigJson5: (raw: string) => {

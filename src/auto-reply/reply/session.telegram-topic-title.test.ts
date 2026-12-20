@@ -7,8 +7,8 @@ import {
   recordInboundSessionMeta,
 } from "../../config/sessions/session-accessor.js";
 import { resolveGatewaySessionDisplayName } from "../../gateway/session-utils-display.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
   initSessionState,
@@ -34,14 +34,14 @@ vi.mock("../../agents/prepared-model-catalog.js", async (importOriginal) => ({
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 it.each([undefined, "New Chat"])(
   "keeps private Telegram topic titles visible across first reply initialization (cached: %s)",
   async (cachedDisplayName) => {
-    const stateDir = tempDirs.make("o-private-topic-first-reply-");
+    const stateDir = tempDirs.make("aurotrone-private-topic-first-reply-");
     const storePath = path.join(stateDir, "sessions.json");
     const sessionKey = "agent:main:main:thread:42001:77";
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {

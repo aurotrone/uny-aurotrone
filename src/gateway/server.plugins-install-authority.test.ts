@@ -4,12 +4,12 @@ import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { awaitGateBeforeSettlement, withTestTimeout } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { getRuntimeConfig } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetLogger } from "../logging/logger.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins/installed-plugin-index-records.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import type { GatewayClient, GatewayClientOptions } from "./client.js";
 import { pairOperatorDeviceFixture } from "./paired-device.test-support.js";
@@ -18,7 +18,7 @@ import { startGatewayServerCore } from "./server-start.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
 const OLD_TOKEN = "shared-token-old";
-type ConfigSnapshot = { hash: string; config: OConfig };
+type ConfigSnapshot = { hash: string; config: AurotroneConfig };
 const wait = <T>(promise: Promise<T>, label: string) => withTestTimeout(promise, 10_000, label);
 
 type Phase = "stage" | "index" | "runtime";
@@ -85,13 +85,13 @@ vi.mock(
 );
 
 describe("gateway plugin install authority", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   let port: number;
   const clients: GatewayClient[] = [];
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "plugin-install-authority",
       env: {
         ...KERNEL_TEST_ENV,
@@ -213,7 +213,7 @@ describe("gateway plugin install authority", () => {
       version: "1.0.0",
       aurotrone: { extensions: ["./index.cjs"] },
     });
-    await state.writeJson(`${sourceDir}/o.plugin.json`, {
+    await state.writeJson(`${sourceDir}/aurotrone.plugin.json`, {
       id: pluginId,
       activation: { onStartup: true },
       contracts: { tools: [`${pluginId.replaceAll("-", "_")}_probe`] },
@@ -345,7 +345,7 @@ describe("gateway plugin install authority", () => {
         const after = await admin.client.request<ConfigSnapshot>("config.get");
         expect(Boolean(records?.[pluginId]?.acceptedSurface)).toBe(true);
         expect(Boolean(after.config.plugins?.entries?.[pluginId]?.enabled)).toBe(true);
-        const persisted = JSON.parse(await fs.readFile(state.configPath, "utf8")) as OConfig;
+        const persisted = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
         expect(persisted.plugins?.entries?.[pluginId]).toEqual({ enabled: true });
         expect(settled.error).toBeUndefined();
         await expect(admin.client.request(`${pluginId}.probe`)).resolves.toEqual({

@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureDeliveryQueueStateContext } from "../infra/delivery-queue-sqlite.js";
 import { loadDeliveryQueueEntry } from "../infra/delivery-queue-sqlite.test-support.js";
 import { computeBackoffMs } from "../infra/delivery-recovery.shared.js";
@@ -52,7 +52,7 @@ let services: ReturnType<typeof activateGatewayScheduledServices> | undefined;
 let watcher: ReturnType<typeof startUpdateRunWatcher> | undefined;
 let scheduler: ReturnType<typeof createTestGatewayScheduler> | undefined;
 let lifecycle: ReturnType<typeof createGatewayUpdateLifecycle> | undefined;
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-runtime-recovery-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-runtime-recovery-");
 afterEach(async () => {
   await watcher?.stop();
   await lifecycle?.stop();
@@ -89,7 +89,7 @@ it("recovers a watcher-owned update notice on its runtime state after ambient ro
   vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
   const sessionKey = "agent:main:matrix:direct:owner";
   const recipient = "@owner:example.org";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     commands: { ownerAllowFrom: [`matrix:${recipient}`] },
     agents: { defaults: { heartbeat: { every: "0m" } } },
     ...workshopPluginConfig({ autonomous: { mode: "off" } }),

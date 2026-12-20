@@ -16,14 +16,14 @@ const {
 }: typeof import("../../src/agents/code-mode-session-store.js") = await import(
   source("agents/code-mode-session-store.ts")
 );
-const { withOTestState }: typeof import("../../src/test-utils/o-test-state.js") =
-  await import(source("test-utils/o-test-state.ts"));
+const { withAurotroneTestState }: typeof import("../../src/test-utils/aurotrone-test-state.js") =
+  await import(source("test-utils/aurotrone-test-state.ts"));
 const { upsertSessionEntryCore }: typeof import("../../src/config/sessions/session-accessor.js") =
   await import(source("config/sessions/session-accessor.ts"));
 const inspector = new Session();
 inspector.connect();
 try {
-  await withOTestState({ label: "store-measure" }, async (state: { root: string }) => {
+  await withAurotroneTestState({ label: "store-measure" }, async (state: { root: string }) => {
     const target = {
       agentId: "main",
       sessionId: "store-measure",
@@ -32,7 +32,7 @@ try {
     };
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const seed = await SessionManager.openAsync(target, state.root);
-    await seed.appendCustomEntryAsync("o.code-mode-store", {
+    await seed.appendCustomEntryAsync("aurotrone.code-mode-store", {
       set: { earlier: "retained" },
       delete: [],
       networkContent: { earlier: false },

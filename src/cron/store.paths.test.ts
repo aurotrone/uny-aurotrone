@@ -2,11 +2,11 @@ import { StatementSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { writeConfigMachineStateAsync } from "../state/config-machine-state-async.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveCronJobsStorePathFromConfigAsync } from "./store/paths.js";
 
 it("prepares the current cron partition through the worker after each committed change", async () => {
-  await withOTestState({ label: "cron-path-worker" }, async (state) => {
+  await withAurotroneTestState({ label: "cron-path-worker" }, async (state) => {
     const first = state.statePath("first", "jobs.json");
     const second = state.statePath("second", "jobs.json");
     await writeConfigMachineStateAsync("cron.store", first, { env: state.env });

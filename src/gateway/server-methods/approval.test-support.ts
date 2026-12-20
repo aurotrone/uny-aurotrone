@@ -6,10 +6,10 @@ import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import {
-  openOStateDatabase,
-  type OStateDatabaseOptions,
-} from "../../state/o-state-db.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
 import type { ExecApprovalRecord } from "../exec-approval-manager.js";
 import type { ExpectedProfileBinding } from "../expected-profile.js";
@@ -29,7 +29,7 @@ export async function createApprovalSessionFixture(
   sessionKey = "agent:main:approval-fixture",
   creatorProfileId = "session-creator",
 ) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "approval-session",
     prepareProfileCatalog: true,
   });
@@ -54,10 +54,10 @@ export function getOperatorApproval(
 }
 
 export function deleteDurableApproval(
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
   id: string,
 ): void {
-  const { db } = openOStateDatabase(databaseOptions);
+  const { db } = openAurotroneStateDatabase(databaseOptions);
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(db);
   executeSqliteQuerySync(
     db,
@@ -66,10 +66,10 @@ export function deleteDurableApproval(
 }
 
 export function corruptDurableApprovalPresentation(
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
   id: string,
 ): void {
-  const { db } = openOStateDatabase(databaseOptions);
+  const { db } = openAurotroneStateDatabase(databaseOptions);
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(db);
   executeSqliteQuerySync(
     db,

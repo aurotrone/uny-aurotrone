@@ -4,7 +4,7 @@ import {
   type AgentProfileV2Task,
   parseAgentProfileV2Yaml,
 } from "agentprofiles";
-import { prepareOModelProfiles } from "../model-profile.js";
+import { prepareAurotroneModelProfiles } from "../model-profile.js";
 import type {
   EmbeddedModelProfile,
   ModelProfileContext,
@@ -54,7 +54,7 @@ export function hasBuiltInReasoningDefault(provider: string, runtime: string): b
   );
 }
 
-const resolvePreparedBuiltInProfile = prepareOModelProfiles(
+const resolvePreparedBuiltInProfile = prepareAurotroneModelProfiles(
   {
     schemaVersion: 2,
     profiles,

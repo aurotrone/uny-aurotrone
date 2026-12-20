@@ -16,13 +16,13 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(chrome.stopOwnedOChrome).mockResolvedValue({ status: "not-running" });
+  vi.mocked(chrome.stopOwnedAurotroneChrome).mockResolvedValue({ status: "not-running" });
 });
 
 function createResetHarness() {
   const userDataDir = path.join(tempDirs.make("browser-reset-"), "user-data");
   fs.mkdirSync(userDataDir);
-  vi.mocked(chrome.resolveOUserDataDir).mockReturnValue(userDataDir);
+  vi.mocked(chrome.resolveAurotroneUserDataDir).mockReturnValue(userDataDir);
   const state = makeBrowserServerState();
   const profile = createBrowserRouteContext({ getState: () => state }).forProfile();
   return { profile, state, userDataDir };
@@ -33,7 +33,7 @@ describe("managed browser profile reset", () => {
     const { profile, state, userDataDir } = createResetHarness();
     const resolved = state.resolved;
     const order: string[] = [];
-    vi.mocked(chrome.stopOwnedOChrome).mockImplementationOnce(async () => {
+    vi.mocked(chrome.stopOwnedAurotroneChrome).mockImplementationOnce(async () => {
       order.push("stop");
       return { status: "stopped" };
     });
@@ -46,14 +46,14 @@ describe("managed browser profile reset", () => {
     state.resolved = { ...resolved, executablePath: "/replacement/chrome" };
     await expect(resetting).resolves.toMatchObject({ moved: true, from: userDataDir });
 
-    expect(chrome.stopOwnedOChrome).toHaveBeenCalledWith(resolved, profile.profile);
+    expect(chrome.stopOwnedAurotroneChrome).toHaveBeenCalledWith(resolved, profile.profile);
     expect(order).toEqual(["stop", "trash"]);
-    expect(chrome.stopOChrome).not.toHaveBeenCalled();
+    expect(chrome.stopAurotroneChrome).not.toHaveBeenCalled();
   });
 
   it("preserves data after uncertain shutdown and allows a later reset to finish cleanup", async () => {
     const { profile, userDataDir } = createResetHarness();
-    vi.mocked(chrome.stopOwnedOChrome).mockResolvedValueOnce({
+    vi.mocked(chrome.stopOwnedAurotroneChrome).mockResolvedValueOnce({
       status: "unverified",
       reason: "managed process identity changed",
     });

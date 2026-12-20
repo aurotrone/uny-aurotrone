@@ -14,7 +14,7 @@ type MockLogOptions = Partial<
 >;
 
 function runAurolog(args: string[] = [], options: MockLogOptions = {}) {
-  const cwd = tempDirs.make("o-aurolog-test-");
+  const cwd = tempDirs.make("aurotrone-aurolog-test-");
   const binDir = path.join(cwd, "bin");
   const callsPath = path.join(cwd, "backend-calls");
   fs.mkdirSync(binDir);

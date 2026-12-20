@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveConfigForRead } from "../config/io.read-helpers.js";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
 import { setConfigResolutionFacts } from "../config/resolution-facts.js";
@@ -28,7 +28,7 @@ function installChannel(id: string, aliases: string[] = []) {
   );
 }
 
-const hookConfig = (hooks: OConfig["hooks"] = {}): OConfig => ({
+const hookConfig = (hooks: AurotroneConfig["hooks"] = {}): AurotroneConfig => ({
   hooks: { enabled: true, token: "secret", ...hooks },
 });
 
@@ -38,7 +38,7 @@ const expectPayloadError = (payload: Record<string, unknown>, error: string) =>
   expect(agentPayload(payload)).toEqual({ ok: false, error });
 
 describe("gateway hooks helpers", () => {
-  const resolveHooksConfigOrThrow = (cfg: OConfig) => {
+  const resolveHooksConfigOrThrow = (cfg: AurotroneConfig) => {
     const resolved = resolveHooksConfig(cfg);
     if (!resolved) {
       throw new Error("hooks config missing");
@@ -55,7 +55,7 @@ describe("gateway hooks helpers", () => {
         defaults: { systemAgent: { agentId: "main" } },
         entries: { main: {}, hooks: {} },
       },
-    }) as OConfig;
+    }) as AurotroneConfig;
 
   beforeEach(() => setActivePluginRegistry(emptyRegistry));
   afterEach(() => setActivePluginRegistry(emptyRegistry));
@@ -78,7 +78,7 @@ describe("gateway hooks helpers", () => {
           { hooks: { enabled: true, token } },
           { MISSING_HOOK_SECRET: value },
         );
-        const cfg = resolution.resolvedConfigRaw as OConfig;
+        const cfg = resolution.resolvedConfigRaw as AurotroneConfig;
         setConfigResolutionFacts(cfg, resolution.resolutionFacts);
         expect(() => resolveHooksConfig(cfg)).toThrow(
           "hooks.token has an unresolved environment reference",
@@ -98,7 +98,7 @@ describe("gateway hooks helpers", () => {
     ];
     for (const [token, env, expected] of cases) {
       const resolution = resolveConfigForRead({ hooks: { enabled: true, token } }, env);
-      const cfg = resolution.resolvedConfigRaw as OConfig;
+      const cfg = resolution.resolvedConfigRaw as AurotroneConfig;
       setConfigResolutionFacts(cfg, resolution.resolutionFacts);
       expect(resolveHooksConfig(cfg)?.token).toBe(expected);
     }
@@ -113,7 +113,7 @@ describe("gateway hooks helpers", () => {
       { hooks: { enabled: true, token: "${HOOK_SECRET}" } },
       env,
     );
-    const cfg = resolution.resolvedConfigRaw as OConfig;
+    const cfg = resolution.resolvedConfigRaw as AurotroneConfig;
     setConfigResolutionFacts(cfg, resolution.resolutionFacts);
     const hooks = resolveHooksConfig(cfg);
     expect(hooks?.tokenEnvKey).toBe("HOOK_SECRET");
@@ -137,8 +137,8 @@ describe("gateway hooks helpers", () => {
   test("extractHookToken prefers bearer > header", () => {
     const extract = (headers: IncomingMessage["headers"]) =>
       extractHookToken({ headers } as IncomingMessage);
-    expect(extract({ authorization: "Bearer top", "x-o-token": "header" })).toBe("top");
-    expect(extract({ "x-o-token": "header" })).toBe("header");
+    expect(extract({ authorization: "Bearer top", "x-aurotrone-token": "header" })).toBe("top");
+    expect(extract({ "x-aurotrone-token": "header" })).toBe("header");
     expect(extract({})).toBeUndefined();
   });
 
@@ -420,7 +420,7 @@ describe("gateway hooks helpers", () => {
 
   test.each<{
     name: string;
-    hooks?: OConfig["hooks"];
+    hooks?: AurotroneConfig["hooks"];
     source: Parameters<typeof resolveHookSessionKey>[0]["source"];
     sessionKey?: string;
     expected: object;

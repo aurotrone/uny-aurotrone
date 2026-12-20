@@ -3,7 +3,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
   placementGrantWatchedRows,
   sqliteWatchedRowScope,
-} from "../state/o-state-row-watch.js";
+} from "../state/aurotrone-state-row-watch.js";
 import {
   exchangeSqliteDatabaseAdmission,
   sqliteDatabaseAdmissionState,
@@ -18,16 +18,16 @@ import type { SqliteTransactionControl } from "./sqlite-schema-mutation.js";
 import type { SqliteSchemaFacts } from "./sqlite-schema-scope.js";
 import { renderSqliteTempTriggers } from "./sqlite-temp-generation-schema.js";
 
-const ROW_CHANGED = "o_watched_row_changed";
+const ROW_CHANGED = "aurotrone_watched_row_changed";
 
-const state = resolveGlobalSingleton(Symbol.for("o.sqliteRowWatch"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteRowWatch"), () => ({
   coverage: new WeakMap<DatabaseSync, "ready" | "schema-pending" | "unavailable">(),
   writes: new WeakMap<DatabaseSync, { rows: Set<string>; maySpanTransactions: boolean } | null>(),
 }));
 
 const rowTriggers = placementGrantWatchedRows.flatMap(({ table, key, columns }) =>
   (["INSERT", "UPDATE", "DELETE"] as const).map((operation) => {
-    const name = `o_watch_${table}_${operation.toLowerCase()}`;
+    const name = `aurotrone_watch_${table}_${operation.toLowerCase()}`;
     const changed =
       operation === "UPDATE"
         ? `WHEN ${[key, ...columns].map((column) => `OLD.${column} IS NOT NEW.${column}`).join(" OR ")}`

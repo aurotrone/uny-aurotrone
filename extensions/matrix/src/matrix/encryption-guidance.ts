@@ -1,4 +1,4 @@
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-id";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-id";
 import { resolveMatrixDefaultOrOnlyAccountId } from "../account-selection.js";
 import type { CoreConfig } from "../types.js";
 import { resolveMatrixConfigFieldPath } from "./config-paths.js";

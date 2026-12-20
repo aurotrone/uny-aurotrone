@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const loadQaRunnerBundledPluginTestApi = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/qa-runner-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", () => ({
   loadQaRunnerBundledPluginTestApi,
 }));
 

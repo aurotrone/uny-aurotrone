@@ -176,7 +176,7 @@ The manifest-backed catalog includes:
 | `zai/glm-5.3-flashx`       | Fast multimodal model (200 tok/s, Standard API); 1,048,576 context |
 | `zai/glm-5.3-flashx-legal` | Legal-workflow multimodal model (Standard API); 1,048,576 context  |
 | `zai/glm-5.2`              | General API default; 1M context                                    |
-| `zai/glm-5-turbo`          | O-optimized text model; 200K context                        |
+| `zai/glm-5-turbo`          | Aurotrone-optimized text model; 200K context                        |
 | `zai/glm-5v-turbo`         | Multimodal coding model; 200K context                              |
 | `zai/glm-5.1`              | Deprecated; hidden unless configured; use GLM-5.2                  |
 

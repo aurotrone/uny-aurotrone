@@ -3,9 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -18,7 +18,7 @@ import { waitForSettledFormControls } from "./settle.test-support.ts";
 
 const record = createRequireRecord("record", "expected-object-value");
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 const suite = createControlUiE2eSuite({
   name: "Advanced Config form with a real built Gateway",
   startServerBeforeBrowser: true,
@@ -31,7 +31,7 @@ const suite = createControlUiE2eSuite({
     ]) {
       expect((await readFile(file)).length, file).toBeGreaterThan(0);
     }
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "config-form-persistence",
       entrypoint: ["dist/index.js"],
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
@@ -366,7 +366,7 @@ suite.define(() => {
         const external = await owner.cli(["config", "set", "logging.consoleLevel", "warn"]);
         expect(external.code, external.stderr).toBe(0);
         releaseHeldFrame();
-        const indicator = page.locator("o-settings-save-indicator");
+        const indicator = page.locator("aurotrone-settings-save-indicator");
         await expect.poll(() => indicator.textContent()).toContain("Settings changed elsewhere");
         expect(await cliJson(["config", "get", "logging.level", "--json"])).toBe("error");
         await indicator.getByRole("button", { name: "Reload", exact: true }).click();

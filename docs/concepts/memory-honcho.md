@@ -47,7 +47,7 @@ Honcho registers tools the agent can use during conversation:
 Install the plugin and run setup:
 
 ```bash
-aurotrone plugins install @honcho-ai/o-honcho
+aurotrone plugins install @honcho-ai/aurotrone-honcho
 aurotrone honcho setup
 aurotrone gateway --force
 ```
@@ -66,13 +66,13 @@ option.
 
 ## Configuration
 
-Settings live under `plugins.entries["o-honcho"].config`:
+Settings live under `plugins.entries["aurotrone-honcho"].config`:
 
 ```json5
 {
   plugins: {
     entries: {
-      "o-honcho": {
+      "aurotrone-honcho": {
         config: {
           apiKey: "your-api-key", // omit for self-hosted
           workspaceId: "aurotrone", // memory isolation
@@ -133,9 +133,9 @@ aurotrone honcho search <query> [-k N] [-d D] # Semantic search over memory
 
 ## Further reading
 
-- [Plugin source code](https://github.com/plastic-labs/o-honcho)
+- [Plugin source code](https://github.com/plastic-labs/aurotrone-honcho)
 - [Honcho documentation](https://docs.honcho.dev)
-- [Honcho Aurotrone integration guide](https://docs.honcho.dev/v3/guides/integrations/o)
+- [Honcho Aurotrone integration guide](https://docs.honcho.dev/v3/guides/integrations/aurotrone)
 
 ## Related
 

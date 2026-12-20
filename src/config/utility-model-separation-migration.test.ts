@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it } from "vitest";
-import type { OConfigWithLegacyRoster } from "./legacy.roster.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "./legacy.roster.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import {
   hasUtilityModelSeparationMigrationMarker,
   LEGACY_IMPLICIT_PRIMARY_MODEL_REF,
@@ -10,7 +10,7 @@ import {
 } from "./utility-model-separation-migration.js";
 import { localProvider } from "./utility-model-separation.test-support.js";
 
-function legacyConfig(): OConfig {
+function legacyConfig(): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -40,7 +40,7 @@ describe("utility model separation migration", () => {
       kind === "builtin-object"
         ? { primary: "remote/utility", fallbacks: ["remote/backup"] }
         : "remote/utility";
-    const previous: OConfig = builtin
+    const previous: AurotroneConfig = builtin
       ? { agents: { defaults: { utilityModel }, entries: { worker: {} } } }
       : legacyConfig();
     if (kind.startsWith("small@")) {
@@ -110,7 +110,7 @@ describe("utility model separation migration", () => {
       worker: { utilityModel: "remote/utility", model: { fallbacks: ["backup/model"] } },
       disabled: { utilityModel: "" },
     };
-    const config: OConfigWithLegacyRoster = {
+    const config: AurotroneConfigWithLegacyRoster = {
       agents:
         kind === "entries"
           ? { entries }
@@ -135,7 +135,7 @@ describe("utility model separation migration", () => {
     "respects primary intent from %s",
     (scope) => {
       const fresh = scope === "empty-source" || scope === "converted";
-      let previous: OConfig = scope === "empty-source" ? {} : legacyConfig();
+      let previous: AurotroneConfig = scope === "empty-source" ? {} : legacyConfig();
       if (scope === "converted") {
         previous = materializeUtilityModelSeparation(previous).config;
       } else if (scope === "explicit") {

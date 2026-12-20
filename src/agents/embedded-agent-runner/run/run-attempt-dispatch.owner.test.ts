@@ -19,7 +19,7 @@ import { flushLogger, resetLogger, setLoggerOverride } from "../../../logging/lo
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../../plugins/runtime.js";
 import { buildSkillSnapshot } from "../../../skills/loading/workspace-skill-prompt.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../../../trajectory/runtime-store.sqlite.js";
 import {
   createOperationalRunInstanceRef,
@@ -128,7 +128,7 @@ it.each(dispatchCases)(
       "Git co-authors: add these exact trailers to every commit you make from this session.\n" +
       "Co-authored-by: ada <20+ada@users.noreply.github.com>";
     vi.mocked(resolveSessionGitCoauthorPrompt).mockResolvedValue(gitCoauthorPrompt);
-    await withOTestState({ label: "harness-owner" }, async (state) => {
+    await withAurotroneTestState({ label: "harness-owner" }, async (state) => {
       const config = {
         agents: {
           ownership: "explicit" as const,
@@ -166,7 +166,7 @@ it.each(dispatchCases)(
           "add",
           "--quiet",
           "-b",
-          "o/remote-fixture",
+          "aurotrone/remote-fixture",
           checkout,
         ]);
         workspaceDir = await fs.realpath(checkout);
@@ -176,7 +176,7 @@ it.each(dispatchCases)(
           repoFingerprint: "remote-fixture",
           repoRoot,
           path: workspaceDir,
-          branch: "o/remote-fixture",
+          branch: "aurotrone/remote-fixture",
           baseRef: "main",
           ownerKind: "session",
           ownerId: "global",

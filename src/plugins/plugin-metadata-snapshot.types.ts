@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { ChannelAccountKeyPolicyInput } from "../routing/account-lookup.js";
 import type { PluginDiscoveryResult } from "./discovery.types.js";
@@ -110,7 +110,7 @@ export type PluginMetadataManifestView = Pick<
 >;
 
 export type LoadPluginMetadataSnapshotParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   stateDir?: string;
   env?: NodeJS.ProcessEnv;

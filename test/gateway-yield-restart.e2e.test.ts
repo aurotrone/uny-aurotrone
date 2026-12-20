@@ -25,7 +25,7 @@ import {
   writeRestartPlugin,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -288,7 +288,7 @@ it
         controlUi: { enabled: false, allowedOrigins: [origin] },
       };
     }
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-yield-restart",
       signal,
       config: {
@@ -312,7 +312,7 @@ it
     });
     toolMarker = instance.state.path("long-tool-started");
     const readChildRun = () => {
-      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "o.sqlite"), {
+      const db = openNodeSqliteDatabase(path.join(instance.stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
       try {
@@ -507,7 +507,7 @@ it
             killReconciliation: { killedAt: legacy.execution.endedAt, suppressTaskDelivery: true },
           });
           const db = openNodeSqliteDatabase(
-            path.join(instance.stateDir, "state", "o.sqlite"),
+            path.join(instance.stateDir, "state", "aurotrone.sqlite"),
           );
           try {
             db.prepare("UPDATE subagent_runs SET payload_json = ? WHERE run_id = ?").run(
@@ -610,7 +610,7 @@ it
           await vi.waitFor(
             () => {
               const db = openNodeSqliteDatabase(
-                path.join(instance.stateDir, "state", "o.sqlite"),
+                path.join(instance.stateDir, "state", "aurotrone.sqlite"),
                 { readOnly: true },
               );
               try {
@@ -743,7 +743,7 @@ it
                   agentId: "main",
                   sessionKey: rootKey,
                   sessionId,
-                  storePath: path.join(agentDir, "o-agent.sqlite"),
+                  storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
                 })?.events ?? []
               ).filter(
                 (event) =>

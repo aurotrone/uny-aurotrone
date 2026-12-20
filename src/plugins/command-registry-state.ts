@@ -4,10 +4,10 @@ import { requireActivePluginRegistry } from "./runtime.js";
 import type {
   AgentPromptGuidance,
   AgentPromptSurfaceKind,
-  OPluginCommandDefinition,
+  AurotronePluginCommandDefinition,
 } from "./types.js";
 
-export type RegisteredPluginCommand = OPluginCommandDefinition & {
+export type RegisteredPluginCommand = AurotronePluginCommandDefinition & {
   pluginId: string;
   pluginName?: string;
   pluginRoot?: string;

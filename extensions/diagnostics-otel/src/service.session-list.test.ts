@@ -3,7 +3,7 @@ import {
   emitDiagnosticEvent,
   emitTrustedDiagnosticEventWithPrivateData,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import { expect, test } from "vitest";
 import {
   collectTestMetrics,
@@ -47,7 +47,7 @@ test("preserves cumulative session-row totals across restarts, isolated by provi
     reader: PeriodicExportingMetricReader,
     calls: number,
     resets: number,
-    prefix = "o.",
+    prefix = "aurotrone.",
   ) => {
     await waitForDiagnosticEventsDrained();
     const recorded = await collectTestMetrics(reader, `${prefix}session.row.`);
@@ -65,8 +65,8 @@ test("preserves cumulative session-row totals across restarts, isolated by provi
     });
   };
   for (const [calls, resets, prefix] of [
-    [4, 2, "o."],
-    [6, 3, "o."],
+    [4, 2, "aurotrone."],
+    [6, 3, "aurotrone."],
     [6, 3, "alternate."],
   ] as const) {
     await startOtelService({
@@ -79,7 +79,7 @@ test("preserves cumulative session-row totals across restarts, isolated by provi
       },
     });
     sample(calls, resets);
-    if (calls === 6 && prefix === "o.") {
+    if (calls === 6 && prefix === "aurotrone.") {
       sample(calls, resets);
     }
     await expectTotals(first.reader, calls, resets, prefix);
@@ -105,7 +105,7 @@ test("exports trusted session list retirements and base misses as bounded counte
       outcome: "ok",
       durationMs: 1,
       sessionsList: {
-        clientKind: "o-control-ui",
+        clientKind: "aurotrone-control-ui",
         source: "wire",
         callerSource: "sidebar",
         rowMode: "sidebar",
@@ -123,7 +123,7 @@ test("exports trusted session list retirements and base misses as bounded counte
   const recorded = await collectTestMetrics(reader);
   const points = (name: string) =>
     recorded
-      .find((metric) => metric.descriptor.name === `o.sessions.list.${name}`)
+      .find((metric) => metric.descriptor.name === `aurotrone.sessions.list.${name}`)
       ?.dataPoints.map(({ attributes, value }) => [attributes, value]);
   expect(points("baseline_retirements")).toEqual([[{ cause: "config" }, 1]]);
   expect(points("base_misses")).toEqual(

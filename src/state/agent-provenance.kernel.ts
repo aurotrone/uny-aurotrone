@@ -8,11 +8,11 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { agentProvenancePublication } from "./agent-provenance-publication.js";
 import type { AgentProvenance } from "./agent-provenance.types.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
-type AgentProvenanceDatabase = Pick<OStateKyselyDatabase, "agent_provenance">;
+type AgentProvenanceDatabase = Pick<AurotroneStateKyselyDatabase, "agent_provenance">;
 
 export const agentProvenanceReadOperations = {
   "agentProvenance.readBatch": (input: { agentIds: readonly string[] }, db) => ({

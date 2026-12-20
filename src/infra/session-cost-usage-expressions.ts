@@ -9,7 +9,7 @@ import {
   type ExpressionWrapper,
   type ExtractTypeFromReferenceExpression,
 } from "kysely";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 
 const cacheExpressions = expressionBuilder<Pick<DB, "cache_entries">, "cache_entries">();
 

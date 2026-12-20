@@ -1,4 +1,4 @@
-export const TUNNEL_ALPN = "o/tunnel/1";
+export const TUNNEL_ALPN = "aurotrone/tunnel/1";
 
 export const FRAME_HEADER_BYTES = 4;
 export const MAX_FRAME_BYTES = 32 * 1024 * 1024;

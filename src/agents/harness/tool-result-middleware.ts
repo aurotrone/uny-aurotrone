@@ -4,7 +4,7 @@ import type {
   AgentToolResultMiddleware,
   AgentToolResultMiddlewareContext,
   AgentToolResultMiddlewareEvent,
-  OAgentToolResult,
+  AurotroneAgentToolResult,
 } from "../../plugins/agent-tool-result-middleware-types.js";
 import { listAgentToolResultMiddlewareRegistrations } from "../../plugins/agent-tool-result-middleware.js";
 import { truncateUtf16Safe } from "../../utils.js";
@@ -19,7 +19,7 @@ const MAX_MIDDLEWARE_TEXT_CHARS = 100_000;
 const MAX_MIDDLEWARE_CONTENT_DEPTH = 20;
 const NESTED_TOOL_RESULT_BLOCK_TYPES = new Set(["toolresult", "tool_result"]);
 
-type MiddlewareContentBlock = OAgentToolResult["content"][number];
+type MiddlewareContentBlock = AurotroneAgentToolResult["content"][number];
 
 function serializeMiddlewareValue(value: unknown): string | undefined {
   const seen = new WeakSet<object>();
@@ -160,7 +160,7 @@ function coerceMiddlewareContentBlocks(value: unknown, depth: number): Middlewar
   ];
 }
 
-function normalizeNativeToolResult(value: OAgentToolResult): OAgentToolResult {
+function normalizeNativeToolResult(value: AurotroneAgentToolResult): AurotroneAgentToolResult {
   if (
     !Array.isArray(value.content) ||
     !value.content.some(
@@ -179,7 +179,7 @@ function normalizeNativeToolResult(value: OAgentToolResult): OAgentToolResult {
   return { ...value, content };
 }
 
-function buildMiddlewareFailureResult(): OAgentToolResult {
+function buildMiddlewareFailureResult(): AurotroneAgentToolResult {
   return {
     content: [
       {
@@ -196,8 +196,8 @@ function buildMiddlewareFailureResult(): OAgentToolResult {
 
 function buildDeliveredMessagingFailureFallback(
   event: AgentToolResultMiddlewareEvent,
-  result: OAgentToolResult,
-): OAgentToolResult | undefined {
+  result: AurotroneAgentToolResult,
+): AurotroneAgentToolResult | undefined {
   const deliveryFact = readEmbeddedMessageDeliveryFact(
     isRecord(result.details) ? result.details.messageDelivery : undefined,
   );
@@ -228,9 +228,9 @@ function buildDeliveredMessagingFailureFallback(
 }
 
 function reconcileDeliveredMessagingFailure(
-  result: OAgentToolResult,
-  fallback: OAgentToolResult | undefined,
-): OAgentToolResult {
+  result: AurotroneAgentToolResult,
+  fallback: AurotroneAgentToolResult | undefined,
+): AurotroneAgentToolResult {
   return fallback && isRecord(result.details) && result.details.middlewareError === true
     ? fallback
     : result;
@@ -242,7 +242,7 @@ export function createAgentToolResultMiddlewareApplier(
 ) {
   return async (
     event: AgentToolResultMiddlewareEvent,
-  ): Promise<OAgentToolResult | undefined> => {
+  ): Promise<AurotroneAgentToolResult | undefined> => {
     const handlersForRun =
       handlers ??
       listAgentToolResultMiddlewareRegistrations(ctx.runtime, event.toolName).map(
@@ -280,7 +280,7 @@ export function createAgentToolResultMiddlewareRunner(
   return {
     async applyToolResultMiddleware(
       event: AgentToolResultMiddlewareEvent,
-    ): Promise<OAgentToolResult> {
+    ): Promise<AurotroneAgentToolResult> {
       return (await apply(event)) ?? event.result;
     },
   };

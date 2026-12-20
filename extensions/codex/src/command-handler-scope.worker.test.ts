@@ -1,5 +1,5 @@
-import { getSessionEntry, patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+import { getSessionEntry, patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it } from "vitest";
 import { resolvePreparedCodexCommandAuthority } from "./command-handler-scope.js";
 import { createCodexCommandHost } from "./command-host.test-support.js";

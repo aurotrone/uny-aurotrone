@@ -6,7 +6,7 @@ import { MISSING_REPLY_NOTICE_TEXT } from "../../agents/reply-completion.js";
 import * as configSnapshot from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { operatorRefusalText } from "../../gateway/operator-refusal.js";
 import * as plugins from "../../plugins/runtime.js";
 import {
@@ -14,7 +14,7 @@ import {
   type ReplyOperation,
 } from "../../sessions/session-controller.js";
 import * as channels from "../../test-utils/channel-plugins.js";
-import * as testState from "../../test-utils/o-test-state.js";
+import * as testState from "../../test-utils/aurotrone-test-state.js";
 import { withReplyDispatcher } from "../dispatch-dispatcher.js";
 import { bindRequesterProfile } from "../requester-profile.js";
 import type { MsgContext } from "../templating.js";
@@ -51,8 +51,8 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
 const channel = "groupchat";
 const targetKey = `agent:main:${channel}:group:room`;
 const modelReply = { payloads: [{ text: "Synthetic final answer." }], meta: { durationMs: 1 } };
-let state: testState.OTestState;
-let cfg: OConfig;
+let state: testState.AurotroneTestState;
+let cfg: AurotroneConfig;
 
 beforeEach(async ({ onTestFinished }) => {
   const previous = plugins.captureActivePluginRegistrySnapshot();
@@ -73,7 +73,7 @@ beforeEach(async ({ onTestFinished }) => {
     null,
     "default",
   );
-  state = await testState.createOTestState({
+  state = await testState.createAurotroneTestState({
     label: "command-refusal",
     env: { AUROTRONE_TEST_FAST: "0" },
   });
@@ -192,7 +192,7 @@ it.each<
 >([
   ["member", "/tell hi", false, "real", "silent"],
   ["member", "/status", true, "real", "silent"],
-  ["owner", "/status", true, "real", /O/u],
+  ["owner", "/status", true, "real", /Aurotrone/u],
   ["member", "/new@bot", true, "real", /New session started/u],
   ["member", "/new", true, "real", /New session started/u],
   ["owner", "/status", true, "empty", "notice"],

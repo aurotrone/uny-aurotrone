@@ -2,14 +2,14 @@ import {
   embeddedAgentLog,
   type CodexBundleMcpThreadConfig,
   type ExecApprovalDecision,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   formatMcpCodexApprovalRemedy,
   requiresMcpCodexToolApproval,
   resolveProjectedMcpCodexToolApprovalMode,
-} from "o/plugin-sdk/codex-mcp-projection";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { formatCodexDisplayText } from "../command-formatters.js";
 import { codexAppIdentityKey } from "./app-identity.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";

@@ -10,7 +10,7 @@ import {
   type SqliteWorkerAdmissionFactory,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
   createKeyedStateDomainPublication,
   type StateDomainChange,

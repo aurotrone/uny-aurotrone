@@ -3,7 +3,7 @@ import { validateQualificationBaselines } from "./release-upgrade-baseline.mjs";
 const purposes = ["publish", "main-qualification", "postpublish-confidence"];
 const maximumBytes = 128 * 1024;
 const sha = /^[a-f0-9]{40}$/u;
-const packageName = /^@o\/[a-z0-9][a-z0-9._-]*$/u;
+const packageName = /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u;
 
 function object(value, keys, label) {
   if (
@@ -66,7 +66,7 @@ export function normalizePublicationIntent(purpose, selectionJson = "") {
     [
       "route",
       "npmDistTag",
-      "publishAurotroneNpm",
+      "publishOpenauroNpm",
       "pluginPublishScope",
       "plugins",
       "windowsNodeTag",
@@ -80,7 +80,7 @@ export function normalizePublicationIntent(purpose, selectionJson = "") {
   if (
     !["normal", "prepared", "extended-stable"].includes(selected.route) ||
     !["beta", "latest", "extended-stable"].includes(selected.npmDistTag) ||
-    typeof selected.publishAurotroneNpm !== "boolean" ||
+    typeof selected.publishOpenauroNpm !== "boolean" ||
     !["selected", "all-publishable"].includes(selected.pluginPublishScope) ||
     !Array.isArray(selected.plugins) ||
     selected.plugins.length > 256 ||
@@ -92,7 +92,7 @@ export function normalizePublicationIntent(purpose, selectionJson = "") {
   if ((selected.pluginPublishScope === "selected") !== plugins.length > 0) {
     throw new Error("selected publication requires names; all-publishable must omit names");
   }
-  if (selected.publishAurotroneNpm && selected.pluginPublishScope !== "all-publishable") {
+  if (selected.publishOpenauroNpm && selected.pluginPublishScope !== "all-publishable") {
     throw new Error("core publication requires all-publishable plugins");
   }
   if ((selected.route === "extended-stable") !== (selected.npmDistTag === "extended-stable")) {
@@ -100,7 +100,7 @@ export function normalizePublicationIntent(purpose, selectionJson = "") {
   }
   if (
     ["prepared", "extended-stable"].includes(selected.route) &&
-    (selected.pluginPublishScope !== "all-publishable" || !selected.publishAurotroneNpm)
+    (selected.pluginPublishScope !== "all-publishable" || !selected.publishOpenauroNpm)
   ) {
     throw new Error("prepared and extended-stable require the complete core/plugin publication");
   }
@@ -143,7 +143,7 @@ export function normalizePublicationIntent(purpose, selectionJson = "") {
     publicationSelection: {
       route: selected.route,
       npmDistTag: selected.npmDistTag,
-      publishAurotroneNpm: selected.publishAurotroneNpm,
+      publishOpenauroNpm: selected.publishOpenauroNpm,
       pluginPublishScope: selected.pluginPublishScope,
       plugins,
       ...windows,

@@ -1,4 +1,4 @@
-import { agentHarnessStructuredInput as structuredInput } from "o/plugin-sdk/agent-harness-runtime";
+import { agentHarnessStructuredInput as structuredInput } from "aurotrone/plugin-sdk/agent-harness-runtime";
 
 type StructuredInputCompileResult = ReturnType<typeof structuredInput.compileForm>;
 

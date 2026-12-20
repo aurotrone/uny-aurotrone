@@ -1,10 +1,10 @@
 import type {
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const { probeClaudeCliAuthStatusMock } = vi.hoisted(() => ({
@@ -229,7 +229,7 @@ describe("anthropic provider replay hooks", () => {
           main: {
             models: { "anthropic/sonnet-4.6": { alias: "Sonnet shorthand" } },
             name: "Main",
-            workspace: "/tmp/o-agent",
+            workspace: "/tmp/aurotrone-agent",
           },
         },
       },

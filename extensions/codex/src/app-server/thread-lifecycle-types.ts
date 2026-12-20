@@ -1,4 +1,4 @@
-import type { AgentHarnessSessionRuntimeParamsV1 } from "o/plugin-sdk/codex-mcp-projection";
+import type { AgentHarnessSessionRuntimeParamsV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
 import type {
   CodexAppServerLiveThreadOwnership,
   CodexEphemeralThreadPolicy,
@@ -33,7 +33,7 @@ export type CodexAppServerThreadLifecycleBinding = CodexAppServerThreadBinding &
   liveThreadOwnership?: CodexAppServerLiveThreadOwnership;
   clearInheritedServiceTier?: true;
   preparedServiceTier?: CodexServiceTier | null;
-  preparedOBaseInstructions?: string;
+  preparedAurotroneBaseInstructions?: string;
   preparedInstructionSources?: CodexEphemeralThreadPolicy["instructionSources"];
   preparedEffectiveConfig?: CodexConfigReadResponse;
   preparedToolResultMaxBytes?: number;

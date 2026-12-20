@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import { expect, it, vi } from "vitest";
 import { hasUnjoinedWork } from "../../scripts/lib/managed-child-process.mts";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 
 const mocks = vi.hoisted(() => ({
@@ -23,7 +23,7 @@ it("retains an unjoined CLI failure and closed admission after external completi
     processTreeState: "indeterminate",
   });
   mocks.runManagedCommand.mockRejectedValue(cause);
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "unjoined-command",
     entrypoint: ["unused-entrypoint.mjs"],
   });
@@ -67,7 +67,7 @@ it.skipIf(process.platform === "win32")(
         throw startup;
       },
     );
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "unjoined-construction",
       entrypoint: ["unused-entrypoint.mjs"],
     });

@@ -10,10 +10,10 @@ import { removePathWithinRoot } from "../../infra/fs-safe-remove.js";
 import { compareSemverStrings } from "../../infra/npm-registry-spec.js";
 import { createPrivateSqliteTempDirectory } from "../../infra/sqlite-private-directory.js";
 import { SUPERVISOR_HINT_ENV_VARS } from "../../infra/supervisor-markers.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdatePreflightFailure } from "../../infra/update-preflight-details.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
-import { parseOSchemaVersions } from "../../state/o-schema-versions.js";
+import { parseAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import { createUpdateProgress } from "./progress.js";
 import type { InitializedUpdate } from "./update-command-initialization.js";
 import { withUpdateInitializationCleanup } from "./update-command-initialization.js";
@@ -40,11 +40,11 @@ export async function withPrivateStagedPackageInstall<T>(
     manifest: unknown;
   }) => Promise<T>,
 ): Promise<T> {
-  const rootIdentity = await readDirectoryIdentity(resolvePreferredOTmpDir());
+  const rootIdentity = await readDirectoryIdentity(resolvePreferredAurotroneTmpDir());
   const root = rootIdentity.realPath;
   const assertRoot = () => assertDirectoryIdentitySync(root, rootIdentity);
   assertRoot();
-  const home = await createPrivateSqliteTempDirectory(root, "o-update-artifact-");
+  const home = await createPrivateSqliteTempDirectory(root, "aurotrone-update-artifact-");
   assertRoot();
   const homeIdentity = await readDirectoryIdentity(home);
   const assertWorkspace = () => {
@@ -141,7 +141,7 @@ function readFreshUpdateArtifactMetadata(manifest: unknown) {
     return { failure: createUpdatePreflightFailure("target-version-resolution") };
   }
   const schemas = isRecord(manifest.aurotrone)
-    ? parseOSchemaVersions(manifest.o.schemaVersions)
+    ? parseAurotroneSchemaVersions(manifest.aurotrone.schemaVersions)
     : undefined;
   if (!schemas) {
     return { failure: createUpdatePreflightFailure("target-schema-metadata") };

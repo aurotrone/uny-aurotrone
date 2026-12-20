@@ -1,6 +1,6 @@
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { HostedCatalogSignedFeedMonotonicityError } from "./official-external-plugin-catalog-source.js";
 import type { HostedOfficialExternalPluginCatalogSnapshotStore } from "./official-external-plugin-catalog.types.js";
 
@@ -17,7 +17,7 @@ function resolveDatabaseOptions(options: HostedOfficialExternalPluginCatalogSnap
   }
   return {
     env,
-    path: options.stateDatabasePath || resolveOStateSqlitePath(env),
+    path: options.stateDatabasePath || resolveAurotroneStateSqlitePath(env),
   };
 }
 
@@ -27,11 +27,11 @@ export function createSqliteHostedOfficialExternalPluginCatalogSnapshotStore(
   return {
     async read(url) {
       const databaseOptions = resolveDatabaseOptions(options);
-      const context = captureOStateWorkerContext(databaseOptions);
-      const { runOStateWorkerOperation } =
-        await import("../state/o-state-worker-store.js");
+      const context = captureAurotroneStateWorkerContext(databaseOptions);
+      const { runAurotroneStateWorkerOperation } =
+        await import("../state/aurotrone-state-worker-store.js");
       return (
-        (await runOStateWorkerOperation(
+        (await runAurotroneStateWorkerOperation(
           context,
           (scope) => scope.execute({ type: "plugins.catalogSnapshot.read", input: { url } }),
           { existingOnly: true },
@@ -40,10 +40,10 @@ export function createSqliteHostedOfficialExternalPluginCatalogSnapshotStore(
     },
     async write(snapshot) {
       const now = Date.now();
-      const context = captureOStateWorkerContext(resolveDatabaseOptions(options));
-      const { runOStateWorkerOperation } =
-        await import("../state/o-state-worker-store.js");
-      const result = await runOStateWorkerOperation(context, (scope) =>
+      const context = captureAurotroneStateWorkerContext(resolveDatabaseOptions(options));
+      const { runAurotroneStateWorkerOperation } =
+        await import("../state/aurotrone-state-worker-store.js");
+      const result = await runAurotroneStateWorkerOperation(context, (scope) =>
         scope.execute({
           type: "plugins.catalogSnapshot.write",
           input: { snapshot, now },

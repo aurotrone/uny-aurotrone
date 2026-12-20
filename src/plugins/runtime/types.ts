@@ -2,7 +2,7 @@ import type { MentionPluginPage } from "../../../packages/gateway-protocol/src/s
 import type { NodePluginToolDescriptor } from "../../../packages/gateway-protocol/src/schema/nodes.js";
 import type { AgentWaitResult } from "../../agents/run-wait.types.js";
 import type { SessionPendingInputReceipt } from "../../config/sessions/session-history-read.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { OperatorScope } from "../../gateway/operator-scopes.js";
 import type { LlmCompleteUsage } from "./runtime-llm.types.js";
 import type { PluginRuntimeCore, RuntimeLogger } from "./types-core.js";
@@ -261,7 +261,7 @@ export type PluginRuntime = PluginRuntimeCore & {
   };
   sandbox: {
     resolveWorkspaceAuthority: (params: {
-      config: OConfig;
+      config: AurotroneConfig;
       agentId?: string;
       storePath?: string;
       confinedToolNames?: readonly string[];

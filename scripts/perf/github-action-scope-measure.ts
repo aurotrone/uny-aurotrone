@@ -62,7 +62,7 @@ const readSource = (relative: string) =>
     : fs.readFileSync(path.join(root, relative), "utf8");
 const output = path.resolve(values.output);
 fs.mkdirSync(output);
-const key = 'globalThis[Symbol.for("o.benchmark.githubActionScope")]';
+const key = 'globalThis[Symbol.for("aurotrone.benchmark.githubActionScope")]';
 const variants: [string, string, string][] = values["compare-assertion-chains"]
   ? [
       ["src/gateway/github-pr-workspace-preparation.ts", "performSessionGitHubPreparation", ""],
@@ -155,13 +155,13 @@ const counters: [string, string, string][] = [
   ],
   [
     "src/gateway/session-sharing-routing.ts",
-    "  return (current: OConfig) => {",
+    "  return (current: AurotroneConfig) => {",
     "sharing.routing",
   ],
   ["src/gateway/session-sharing-routing.ts", "    if (!isDeepStrictEqual(", "sharing.deepEqual"],
   [
     "src/gateway/session-sharing-preparation.ts",
-    "    const readCurrent = (cfg: OConfig) => {",
+    "    const readCurrent = (cfg: AurotroneConfig) => {",
     "sharing.currency",
   ],
   [
@@ -201,7 +201,7 @@ const counters: [string, string, string][] = [
   ],
   [
     "src/gateway/github-publication-requester.ts",
-    "  const assertPrepared = (config: OConfig) => {",
+    "  const assertPrepared = (config: AurotroneConfig) => {",
     "requester.policy",
   ],
   [
@@ -343,8 +343,8 @@ if (values["large-fixture"]) {
   assert(values.lineage, "--large-fixture requires --lineage");
   const fixture = path.resolve(values["large-fixture"]);
   const db = [
-    "state/agents/main/agent/o-agent.sqlite",
-    "agents/main/agent/o-agent.sqlite",
+    "state/agents/main/agent/aurotrone-agent.sqlite",
+    "agents/main/agent/aurotrone-agent.sqlite",
   ]
     .map((relative) => path.join(fixture, relative))
     .find((file) => fs.existsSync(file));
@@ -352,7 +352,7 @@ if (values["large-fixture"]) {
   assert(fs.statSync(db).size >= 35 * 1024 ** 3, "Expected completed synthetic fixture");
   const support = path.join(capsule, "src/gateway/github-publication.test-support.ts");
   const original = readSource("src/gateway/github-publication.test-support.ts");
-  const anchor = '    root = tempDirs.make("o-publication-");';
+  const anchor = '    root = tempDirs.make("aurotrone-publication-");';
   assert(original.includes(anchor));
   fs.writeFileSync(
     support,
@@ -361,9 +361,9 @@ if (values["large-fixture"]) {
       anchor +
         `
     await fs.mkdir(path.join(root, "agents/main/agent"), {recursive: true});
-    (await import("../infra/sqlite-wal-filesystem.js")).prepareSqliteDatabaseDirectory(path.join(root, "agents/main/agent/o-agent.sqlite"));
-    if (process.platform === "darwin") (await import("node:child_process")).execFileSync("cp", ["-c", ${JSON.stringify(db)}, path.join(root, "agents/main/agent/o-agent.sqlite")]);
-    else await fs.copyFile(${JSON.stringify(db)}, path.join(root, "agents/main/agent/o-agent.sqlite"), fs.constants.COPYFILE_FICLONE_FORCE);`,
+    (await import("../infra/sqlite-wal-filesystem.js")).prepareSqliteDatabaseDirectory(path.join(root, "agents/main/agent/aurotrone-agent.sqlite"));
+    if (process.platform === "darwin") (await import("node:child_process")).execFileSync("cp", ["-c", ${JSON.stringify(db)}, path.join(root, "agents/main/agent/aurotrone-agent.sqlite")]);
+    else await fs.copyFile(${JSON.stringify(db)}, path.join(root, "agents/main/agent/aurotrone-agent.sqlite"), fs.constants.COPYFILE_FICLONE_FORCE);`,
     ),
   );
   if (values["prepare-pr"]) {
@@ -451,7 +451,7 @@ it("measures actions at the registered boundary with a large authority inventory
  const publication=process.env.LANE2450_PUBLICATION==="1";
  const lineage=process.env.LANE2458_LINEAGE==="1";
  const state = {arm:"baseline",count:undefined,currency:undefined,activate:undefined,gitAttempt:undefined};
- globalThis[Symbol.for("o.benchmark.githubActionScope")]=state;
+ globalThis[Symbol.for("aurotrone.benchmark.githubActionScope")]=state;
  const secrets = ${Boolean(values["compare-runtime-config"])} ? await vi.importActual<typeof import("../secrets/runtime-state.js")>("../secrets/runtime-state.js") : undefined;
  if(secrets) {
   state.activate = (config) => secrets.activateSecretsRuntimeSnapshotState({snapshot:{config,sourceConfig:config,
@@ -495,7 +495,7 @@ it("measures actions at the registered boundary with a large authority inventory
  if(cpuProfile)await heap.post("Profiler.enable");
  const gitAttempts=new AsyncLocalStorage();
  const censusHook=process.env.LANE2450_COUNTS==="1" ? createHook({before(){}}).enable():undefined;
- globalThis[Symbol.for("o.benchmark.githubActionScope")]=state;
+ globalThis[Symbol.for("aurotrone.benchmark.githubActionScope")]=state;
  const compare=${Boolean(values["compare-role-selection"] || values["compare-assertion-chains"])} || !lineage;
  const pairs=[{kind:"warmup",arms:compare?["baseline","candidate"]:["baseline","baseline"]},...Array.from({length:${controlPairs}},()=>({kind:"AA",arms:["baseline","baseline"]})),...(compare ? Array.from({length:${pairs}},()=>({kind:"AB",arms:["baseline","candidate"]})) : [])];
  let i=0;
@@ -590,7 +590,7 @@ it("measures actions at the registered boundary with a large authority inventory
  }
  }
  heap?.disconnect();censusHook?.disable();subagentRuns.clear();secrets?.clearSecretsRuntimeSnapshotState();
- delete globalThis[Symbol.for("o.benchmark.githubActionScope")];
+ delete globalThis[Symbol.for("aurotrone.benchmark.githubActionScope")];
  await fs.writeFile(process.env.LANE2450_OUTPUT!,JSON.stringify({sessions,runs,roles,agents:Object.keys(config.agents.entries).length,rows},null,2));
 },7200000);
 `;

@@ -81,7 +81,7 @@ async function mount(overrides: Partial<PluginSettingsEditorModel> = {}) {
   const host = document.createElement("div");
   document.body.append(host);
   mountSolid(() => <PluginSettingsEditor {...props()} />, { container: host });
-  const editor = host.querySelector<HTMLElement>("o-plugin-settings-editor")!;
+  const editor = host.querySelector<HTMLElement>("aurotrone-plugin-settings-editor")!;
   const update = async (next: Partial<PluginSettingsEditorProps>) => {
     setProps((current) => ({ ...current, ...next }));
     await settle();

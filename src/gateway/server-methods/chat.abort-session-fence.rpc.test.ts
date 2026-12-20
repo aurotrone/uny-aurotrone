@@ -15,7 +15,7 @@ import { abortSessionControllerInput } from "../../sessions/session-controller.m
 import type { RpcSourceRef } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import * as sessionUtils from "../session-utils.js";
@@ -39,7 +39,7 @@ const scope = {
 async function withAbortFixture(
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const fixture = await createFixture();
     try {
       await run(fixture);

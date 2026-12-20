@@ -1,7 +1,7 @@
 import { syncBuiltinESMExports } from "node:module";
 import os from "node:os";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDoctorUpdateBudget } from "../flows/doctor-update-budget.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
 import type { DoctorHealthCheck } from "../flows/health-check-runner-types.js";
@@ -14,8 +14,8 @@ import {
   recordUpdateRunStep,
 } from "../infra/update-run-ledger.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { DoctorLintCliOptions } from "./doctor-lint-options.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { externalDoctorEnv } from "./doctor-update.test-support.js";
@@ -41,7 +41,7 @@ vi.mock("../flows/bundled-health-checks.js", async (importOriginal) => {
   const { registerHealthCheck } = await import("../flows/health-check-registry.js");
   return {
     ...actual,
-    registerBundledHealthChecks({ cfg }: { cfg: OConfig }) {
+    registerBundledHealthChecks({ cfg }: { cfg: AurotroneConfig }) {
       observed.now += Object.keys(cfg.agents?.entries ?? {}).length * 1_000;
       registerHealthCheck({
         id: "fixture/fleet-inspection",
@@ -70,8 +70,8 @@ async function runLintFixture(
   { snapshotReceipt = false, validationElapsedMs = 20_000 } = {},
 ) {
   const processTempDir = os.tmpdir();
-  return withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: Object.fromEntries(
@@ -104,7 +104,7 @@ async function runLintFixture(
         { env },
       );
     }
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.spyOn(os, "tmpdir").mockReturnValue(processTempDir);
     syncBuiltinESMExports();
     for (const [key, value] of Object.entries(env)) {

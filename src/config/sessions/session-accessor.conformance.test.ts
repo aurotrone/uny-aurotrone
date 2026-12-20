@@ -11,11 +11,11 @@ import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../../infr
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { onSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -61,12 +61,12 @@ type TestPaths = {
   tempDir: string;
 };
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-accessor-conf-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-accessor-conf-");
 
 function createTestPaths(): TestPaths {
   const tempDir = sessionDirs.make();
   return {
-    sqlitePath: path.join(tempDir, "o-agent.sqlite"),
+    sqlitePath: path.join(tempDir, "aurotrone-agent.sqlite"),
     stateDir: path.join(tempDir, "state"),
     storePath: path.join(tempDir, "sessions.json"),
     tempDir,
@@ -109,7 +109,7 @@ const modelEntry = (sessionId: string, model: string, updatedAt = 10): SessionEn
 function appendTrajectory(storePath: string, sessionId: string, type: string) {
   appendSqliteTrajectoryRuntimeEvents({ sessionId, storePath }, [
     {
-      traceSchema: "o-trajectory",
+      traceSchema: "aurotrone-trajectory",
       schemaVersion: 1,
       traceId: sessionId,
       source: "runtime",
@@ -157,7 +157,7 @@ describe("session accessor SQLite conformance", () => {
   });
 
   afterEach(async () => {
-    await closeOAgentDatabasesAsync(paths.tempDir);
+    await closeAurotroneAgentDatabasesAsync(paths.tempDir);
   });
 
   it("merges metadata patches without refreshing preserved activity", async () => {
@@ -292,12 +292,12 @@ describe("session accessor SQLite conformance", () => {
       sessionId: "referenced",
     });
     expect(fs.existsSync(cleanupStorePath)).toBe(false);
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: "main",
       env: { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir },
-      path: path.join(paths.stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+      path: path.join(paths.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     });
-    const db = getNodeSqliteKysely<OAgentKyselyDatabase>(database.db);
+    const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
     const readRoute = (sessionKey: string) =>
       executeSqliteQueryTakeFirstSync(
         database.db,
@@ -341,7 +341,7 @@ describe("session accessor SQLite conformance", () => {
         ? path.join(paths.stateDir, "agents", "voice", "sessions", "sessions.json")
         : path.join(paths.tempDir, "custom-sessions.json");
       const sqlitePath = canonical
-        ? path.join(paths.stateDir, "agents", "voice", "agent", "o-agent.sqlite")
+        ? path.join(paths.stateDir, "agents", "voice", "agent", "aurotrone-agent.sqlite")
         : path.join(paths.tempDir, "custom-sessions.voice.sqlite");
       const scope = {
         env: { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir },
@@ -371,7 +371,7 @@ describe("session accessor SQLite conformance", () => {
     const customStorePath = path.join(paths.tempDir, "custom-store", "sessions.json");
     const customSqlitePath = path.join(
       path.dirname(customStorePath),
-      "o-agent.support.sqlite",
+      "aurotrone-agent.support.sqlite",
     );
     const scope = {
       agentId: "support",
@@ -451,7 +451,7 @@ describe("session accessor SQLite conformance", () => {
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:shared-writers",
-      storePath: path.join(agentDir, "o-agent.sqlite"),
+      storePath: path.join(agentDir, "aurotrone-agent.sqlite"),
     };
     await replaceSessionEntry(
       { ...scope, storePath: conventionalStorePath },
@@ -646,7 +646,7 @@ describe("session accessor SQLite conformance", () => {
         rawSeq: expect.any(Number),
         sessionId: scope.sessionId,
         sessionKey: scope.sessionKey,
-        storePath: expect.stringContaining("o-agent.sqlite"),
+        storePath: expect.stringContaining("aurotrone-agent.sqlite"),
       },
       appended: true,
       message: expect.objectContaining({ content: "hello" }),
@@ -701,7 +701,7 @@ describe("sqlite session normalization", () => {
     storePath,
   });
   const databaseFor = () =>
-    openOAgentDatabase({ agentId: "main", env, path: paths.sqlitePath });
+    openAurotroneAgentDatabase({ agentId: "main", env, path: paths.sqlitePath });
 
   beforeEach(() => {
     paths = createTestPaths();
@@ -709,7 +709,7 @@ describe("sqlite session normalization", () => {
   });
 
   afterEach(async () => {
-    await closeOAgentDatabasesAsync(paths.tempDir);
+    await closeAurotroneAgentDatabasesAsync(paths.tempDir);
   });
 
   it("writes a valid session beside an unrelated malformed legacy row", async () => {
@@ -815,7 +815,7 @@ describe("sqlite session normalization", () => {
     );
 
     const database = databaseFor();
-    const db = getNodeSqliteKysely<OAgentKyselyDatabase>(database.db);
+    const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
     const route = executeSqliteQueryTakeFirstSync(
       database.db,
       db

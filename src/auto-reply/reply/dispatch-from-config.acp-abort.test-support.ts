@@ -4,7 +4,7 @@ import type {
   SessionAcpMeta,
 } from "../../acp/control-plane/manager.types.js";
 import { resolveAcpSessionTarget } from "../../acp/control-plane/manager.utils.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type {
   AcpRuntime,
   AcpRuntimeEnsureInput,
@@ -14,7 +14,7 @@ import type {
 import { acpMocks } from "./dispatch-from-config.shared.test-harness.js";
 import { createAcpTestObservabilitySnapshot } from "./test-fixtures/acp-runtime.js";
 
-export function createDispatchConfig(diagnostics = true): OConfig {
+export function createDispatchConfig(diagnostics = true): AurotroneConfig {
   return {
     diagnostics: { enabled: diagnostics },
     session: { sendPolicy: { default: "allow" } },
@@ -24,7 +24,7 @@ export function createDispatchConfig(diagnostics = true): OConfig {
 export function createMockAcpSessionManager() {
   return {
     resolveSessionAsync: async (params: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       sessionKey: string;
       agentId?: string;
     }): Promise<AcpSessionResolution> => {
@@ -52,7 +52,7 @@ export function createMockAcpRunTurn(
 ) {
   return vi.fn(
     async (params: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       sessionKey: string;
       agentId?: string;
       text?: string;

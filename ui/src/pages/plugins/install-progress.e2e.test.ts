@@ -175,7 +175,7 @@ describeControlUiE2e("plugin install button progress", () => {
     "keeps truthful progress through the final %s response",
     async (outcome, message, label, completed) => {
       const evidence = createControlUiE2eArtifactDir(`plugin-install-progress-${outcome}`);
-      const methods = [...pluginMethods, "o.chat", "o.chat.history"];
+      const methods = [...pluginMethods, "aurotrone.chat", "aurotrone.chat.history"];
       const { page, gateway } = await setupPluginPage({}, { featureMethods: methods }, undefined, {
         hasTouch: true,
         ...(captureUiProof ? { recordVideo: { dir: evidence } } : {}),

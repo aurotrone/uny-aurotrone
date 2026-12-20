@@ -48,9 +48,9 @@ describe("ingestMemoryWikiSource human notes", () => {
   });
 
   it.each([
-    ["closing", `${START}\nHANDWRITTEN NOTE MUST SURVIVE`, /o:human:end/i],
-    ["opening", `HANDWRITTEN NOTE MUST SURVIVE\n${END}`, /o:human:start/i],
-    ["opening and closing", "HANDWRITTEN NOTE MUST SURVIVE", /o:human:start/i],
+    ["closing", `${START}\nHANDWRITTEN NOTE MUST SURVIVE`, /aurotrone:human:end/i],
+    ["opening", `HANDWRITTEN NOTE MUST SURVIVE\n${END}`, /aurotrone:human:start/i],
+    ["opening and closing", "HANDWRITTEN NOTE MUST SURVIVE", /aurotrone:human:start/i],
   ] as const)(
     "preserves the source page when handwritten Notes are missing the %s marker",
     async (_name, malformedNotes, missingMarker) => {

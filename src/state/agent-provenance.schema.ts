@@ -1,6 +1,6 @@
-import { createOStateSchemaEnsurer } from "./o-state-feature-schema-ensure.js";
+import { createAurotroneStateSchemaEnsurer } from "./aurotrone-state-feature-schema-ensure.js";
 
-export const ensureAgentProvenanceSchema = createOStateSchemaEnsurer({
+export const ensureAgentProvenanceSchema = createAurotroneStateSchemaEnsurer({
   table: "agent_provenance",
   operationLabel: "agent-provenance.schema.ensure",
 });

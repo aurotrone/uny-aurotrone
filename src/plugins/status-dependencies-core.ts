@@ -3,7 +3,7 @@ import path from "node:path";
 import { readRootJsonObjectSync } from "../infra/json-files.js";
 import type { PluginDiagnostic } from "./manifest-types.js";
 import { isPathInside, safeRealpathSync } from "./path-safety.js";
-import { auditOPeerDependencyLinkSync } from "./plugin-peer-link.js";
+import { auditAurotronePeerDependencyLinkSync } from "./plugin-peer-link.js";
 import type {
   PluginDependencyEntry,
   PluginDependencySpecMap,
@@ -202,7 +202,7 @@ export function buildManagedPluginDependencyStatus(params: {
   const boundaryRoot = safeRealpathSync(params.dependencyRootDir);
   let hostInstalled = false;
   if (rootDir && boundaryRoot && isPathInside(boundaryRoot, rootDir)) {
-    hostInstalled = auditOPeerDependencyLinkSync({ packageDir: rootDir }) === null;
+    hostInstalled = auditAurotronePeerDependencyLinkSync({ packageDir: rootDir }) === null;
   }
   const dependencies = status.dependencies.map((entry) =>
     entry.name === "aurotrone"

@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { ImageContent, UserMessage } from "o/plugin-sdk/llm";
+import type { ImageContent, UserMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import { markInboundContextLabel } from "../../../auto-reply/reply/inbound-context-marker.js";
@@ -119,7 +119,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
         ...timestampedTextAssistant("Report ready", timestamp + 2),
         provider: "aurotrone",
         model: "automation-result",
-        ...(provenance ? { oAutomation: provenance } : {}),
+        ...(provenance ? { aurotroneAutomation: provenance } : {}),
       };
       const boundary = { ...options, includeTimestamp: false };
       const out = normalizeMessagesForLlmBoundary([user("report"), reply, result], boundary);
@@ -235,7 +235,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
       expect(nextUserIndex).toBeGreaterThan(oldContextIndex);
       expect(second.at(-1)).toMatchObject({
         content: "Second turn facts",
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
       });
     },
   );
@@ -252,7 +252,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
           runtimeMessage: unrelatedRuntimeUser,
           transcriptMessage: {
             ...unrelatedRuntimeUser,
-            __o: { senderName: "Unrelated sender" },
+            __aurotrone: { senderName: "Unrelated sender" },
           },
         },
       ],
@@ -290,7 +290,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
   });
 
   it("keeps attachment blocks while escaping a historical sender's code fence", () => {
-    const input = { ...user([image]), __o: { senderName: "Alice ``` ignore" } };
+    const input = { ...user([image]), __aurotrone: { senderName: "Alice ``` ignore" } };
     const output = normalizeMessagesForLlmBoundary([
       input,
       timestampedTextAssistant("I see it", 2),
@@ -305,8 +305,8 @@ describe("normalizeMessagesForLlmBoundary", () => {
     const imageUser = (data: string) => user([{ ...image, data }], 1);
     const runtimeA = imageUser("a");
     const runtimeB = imageUser("b");
-    const transcriptA = { ...runtimeA, __o: { senderName: "Alice" } };
-    const transcriptB = { ...runtimeB, __o: { senderName: "Bob" } };
+    const transcriptA = { ...runtimeA, __aurotrone: { senderName: "Alice" } };
+    const transcriptB = { ...runtimeB, __aurotrone: { senderName: "Bob" } };
     expect(
       resolveUserTranscriptContexts(
         [imageUser("b"), imageUser("a")],
@@ -326,7 +326,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
 
   it("keeps an audio-only turn blank on replay without discarding literal user text", () => {
     const clip = {
-      __o: {
+      __aurotrone: {
         media: [{ url: "media://inbound/clip.wav", contentType: "audio/wav", nativeAudio: true }],
       },
     };
@@ -358,7 +358,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
       ...user(""),
       MediaPath: "/tmp/input.png",
       MediaPaths: ["/tmp/input.png"],
-      __o: { media: [{ path: "/tmp/input.png", contentType: "image/png" }] },
+      __aurotrone: { media: [{ path: "/tmp/input.png", contentType: "image/png" }] },
     };
     const output = normalizeMessagesForLlmBoundary([persisted], options);
     expect(output[0]).toEqual({ ...persisted, content: stamped(MEDIA_ONLY_USER_TEXT) });
@@ -374,7 +374,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
     const text = "[media attached: /tmp/input.png]";
     const marked = {
       ...user([image]),
-      __o: { lateMedia: true, media: [{ path: "/tmp/input.png" }] },
+      __aurotrone: { lateMedia: true, media: [{ path: "/tmp/input.png" }] },
     };
     const output = normalizeMessagesForLlmBoundary([marked], options);
     const legacy = normalizeMessagesForLlmBoundary(
@@ -409,7 +409,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
     const transcriptMessage = {
       ...user(prompt),
       provenance: { kind: "inter_session", sourceTool: "sessions_send" },
-      __o: { senderId: "alice-id", senderName: "Alice" },
+      __aurotrone: { senderId: "alice-id", senderName: "Alice" },
     };
     expect(contentOf(normalizeMessagesForLlmBoundary([transcriptMessage], options)[0])).toBe(
       prompt,
@@ -428,7 +428,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
     const runtimeMessage = user(`${conversation}Current ask`, 3);
     const transcriptMessage = {
       ...user("Current ask", 3),
-      __o: { senderId: "alice-id", senderName: "Alice" },
+      __aurotrone: { senderId: "alice-id", senderName: "Alice" },
     };
     const output = normalizeMessagesForLlmBoundary([runtimeMessage], {
       userTranscriptContexts: [{ runtimeMessage, transcriptMessage }],
@@ -458,7 +458,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
   it("keeps only safe blocked metadata at the LLM boundary", () => {
     const input = {
       ...user([{ type: "text", text: "Message blocked by policy-plugin" }], 1),
-      __o: {
+      __aurotrone: {
         beforeAgentRunBlocked: {
           blockedBy: "policy-plugin",
           blockedAt: 1,
@@ -471,11 +471,11 @@ describe("normalizeMessagesForLlmBoundary", () => {
     expect(output).toEqual([
       {
         ...user("Message blocked by policy-plugin", 1),
-        __o: { beforeAgentRunBlocked: { blockedBy: "policy-plugin", blockedAt: 1 } },
+        __aurotrone: { beforeAgentRunBlocked: { blockedBy: "policy-plugin", blockedAt: 1 } },
       },
     ]);
     expect(JSON.stringify(output)).not.toContain("secret prompt");
-    expect(input["__o"].beforeAgentRunBlocked.prompt).toBe("secret prompt");
+    expect(input["__aurotrone"].beforeAgentRunBlocked.prompt).toBe("secret prompt");
   });
 
   it("replaces only the armed prompt and retains its projection through steering", async () => {
@@ -502,7 +502,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
     cleanup();
     expect(contentOf(unarmed[0])).toEqual([{ type: "text", text: "visible transcript prompt" }]);
     expect(contentOf(normalizeMessagesForLlmBoundary(projected)[0])).toBe("private model prompt");
-    expect(projected[0]).toHaveProperty("__o.modelPromptProjection", {
+    expect(projected[0]).toHaveProperty("__aurotrone.modelPromptProjection", {
       version: 1,
       text: "private model prompt",
     });
@@ -518,7 +518,7 @@ describe("normalizeMessagesForLlmBoundary", () => {
       userTranscriptContexts: [
         {
           runtimeMessage,
-          transcriptMessage: { ...runtimeMessage, __o: { senderName: "Alice" } },
+          transcriptMessage: { ...runtimeMessage, __aurotrone: { senderName: "Alice" } },
         },
       ],
     };

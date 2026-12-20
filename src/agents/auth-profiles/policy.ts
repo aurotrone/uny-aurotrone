@@ -1,10 +1,10 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { coerceSecretRef, resolveSecretInputRef } from "../../config/types.secrets.js";
 import type { AuthProfileStore } from "./types.js";
 
 export function assertNoOAuthSecretRefPolicyViolations(params: {
   store: AuthProfileStore;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   profileIds?: Iterable<string>;
   context?: string;
 }): void {

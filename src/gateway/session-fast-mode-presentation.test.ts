@@ -8,7 +8,7 @@ import { projectModelFastModeCatalog } from "./session-fast-mode-presentation.js
 it("projects startup and decision catalog tiers per recipient without rewriting cached facts", () => {
   const legacy: GatewayClient = {
     connect: gatewayConnect(["operator.read"], {
-      id: "o-ios",
+      id: "aurotrone-ios",
       version: "2026.9.6",
       platform: "ios",
       mode: "ui",

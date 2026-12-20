@@ -28,10 +28,10 @@ suite.define(() => {
       );
       await inlineCard.waitFor();
       await gateway.resolveDeferred("exec.approval.list");
-      await page.locator("o-sidebar-attention .sidebar-issues-button").click();
+      await page.locator("aurotrone-sidebar-attention .sidebar-issues-button").click();
       await page
         .locator(
-          'o-sidebar-attention #sidebar-issues-panel [data-approval-id="approval-before-refresh"]',
+          'aurotrone-sidebar-attention #sidebar-issues-panel [data-approval-id="approval-before-refresh"]',
         )
         .waitFor();
       expect(await inlineCard.count()).toBe(1);

@@ -1,17 +1,17 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "o/plugin-sdk/lazy-runtime";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
+} from "aurotrone/plugin-sdk/lazy-runtime";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
 import {
   findNormalizedProviderKey,
   normalizeProviderId,
-} from "o/plugin-sdk/provider-model-metadata";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-metadata";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { applyKimiCodeConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildKimiCodingProvider, normalizeKimiCodingModelId } from "./provider-catalog.js";
 import {
   isKimiK3ModelId,

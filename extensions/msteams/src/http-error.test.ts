@@ -1,4 +1,4 @@
-import { createProviderHttpError } from "o/plugin-sdk/provider-http";
+import { createProviderHttpError } from "aurotrone/plugin-sdk/provider-http";
 import { describe, expect, it } from "vitest";
 
 function bodyOnlyErrorResponse(body: string, status = 429): Response {

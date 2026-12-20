@@ -1,5 +1,5 @@
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, onTestFinished } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -21,7 +21,7 @@ import {
 import { createReplyDispatcher } from "./reply-dispatcher.js";
 
 it.each([false, true])("retains classification and deduplicates commands: %s", async (readOnly) => {
-  const state = await createOTestState({ label: "command-transcript", applyEnv: false });
+  const state = await createAurotroneTestState({ label: "command-transcript", applyEnv: false });
   onTestFinished(() => state.cleanup());
   const storePath = state.path("sessions.json");
   const config = { session: { store: storePath } };
@@ -75,7 +75,7 @@ it.each([false, true])("retains classification and deduplicates commands: %s", a
         ...(readOnly
           ? {
               excludeFromContext: true,
-              __o: expect.objectContaining({ contextFreeCommand: true }),
+              __aurotrone: expect.objectContaining({ contextFreeCommand: true }),
             }
           : {}),
       }),
@@ -84,7 +84,7 @@ it.each([false, true])("retains classification and deduplicates commands: %s", a
   if (!readOnly) {
     for (const { message } of entries) {
       expect(message).not.toHaveProperty("excludeFromContext");
-      expect(message).not.toHaveProperty("__o.contextFreeCommand");
+      expect(message).not.toHaveProperty("__aurotrone.contextFreeCommand");
     }
   }
 });
@@ -92,7 +92,7 @@ it.each([false, true])("retains classification and deduplicates commands: %s", a
 it.each([false, true])(
   "records a late-delivered /stop before the next turn's row (active run: %s)",
   async (active) => {
-    const state = await createOTestState({ label: "stop-transcript", applyEnv: false });
+    const state = await createAurotroneTestState({ label: "stop-transcript", applyEnv: false });
     onTestFinished(() => state.cleanup());
     const storePath = state.path("sessions.json");
     const sessionKey = "agent:main:telegram:direct:1001";

@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 it("rejects a missing browser executable and reclaims its temporary profile", async () => {
-  const artifacts = tempDirs.make("o-talk-browser-");
+  const artifacts = tempDirs.make("aurotrone-talk-browser-");
   vi.stubEnv("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", path.join(artifacts, "missing-chromium"));
 
   await expect(launchTalkObservationBrowser(artifacts, true)).rejects.toMatchObject({
@@ -90,7 +90,7 @@ it("stops cancelled relay output while a stale cancellation leaves the live turn
     clearTimeout,
     requestAnimationFrame() {},
     cancelAnimationFrame() {},
-    oControlUiE2eGateway: {
+    aurotroneControlUiE2eGateway: {
       emit: (_name: string, event: (typeof events)[number]) => events.push(event),
     },
   });
@@ -99,7 +99,7 @@ it("stops cancelled relay output while a stale cancellation leaves the live turn
   context.fixtureArgs = fixtureArgs;
   runInContext(`(${initializer})(fixtureArgs)`, context);
   await runInContext("navigator.mediaDevices.getUserMedia()", context);
-  const proof = context.oTalkBench as Window["oTalkBench"];
+  const proof = context.aurotroneTalkBench as Window["aurotroneTalkBench"];
   proof.setState("responding");
   const turnId = events[0]?.talkEvent?.turnId;
   expect(turnId).toBeTypeOf("string");

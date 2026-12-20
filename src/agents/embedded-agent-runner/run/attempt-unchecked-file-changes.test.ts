@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AgentTool } from "../../../../packages/agent-core/src/types.js";
@@ -169,10 +169,10 @@ async function runScript(
     payloads: payloads.map((payload) => payload.text),
     notices: session.messages.filter(
       (message) =>
-        message.role === "custom" && message.customType === "o.unchecked-file-changes",
+        message.role === "custom" && message.customType === "aurotrone.unchecked-file-changes",
     ),
     jobResults: session.messages.filter(
-      (message) => message.role === "custom" && message.customType === "o.run-job-results",
+      (message) => message.role === "custom" && message.customType === "aurotrone.run-job-results",
     ),
   };
 }

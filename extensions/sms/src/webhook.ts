@@ -1,14 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createFixedWindowRateLimiter,
   isRequestBodyLimitError,
   resolveRequestClientIp,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   createWebhookInFlightLimiter,
   sendHttpRequestRejection,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 import { assertSmsCredentialOwnerAvailable } from "./credential-availability.js";
 import {
   createSmsDeliveryRecorder,
@@ -32,7 +32,7 @@ const PRE_AUTH_MAX_IN_FLIGHT_PER_CLIENT = 16;
 const INBOUND_DISPATCH_MAX_REQUESTS = 30;
 const DELIVERY_CALLBACK_MAX_REQUESTS = 3_000;
 const DELIVERY_CALLBACK_WINDOW_MS = 60_000;
-const SMS_WEBHOOK_ACCEPTED_HEADER = "x-o-delivery-accepted";
+const SMS_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
 const SMS_WEBHOOK_ACCEPTED_VALUE = "durable";
 
 const invalidRequestRateLimiter = createFixedWindowRateLimiter({
@@ -59,7 +59,7 @@ type SmsWebhookLog = {
 };
 
 export type SmsWebhookHandlerParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedSmsAccount;
   ingress: {
     enqueue: (form: Record<string, string>) => Promise<{ duplicate: boolean }>;
@@ -75,7 +75,7 @@ function headerValue(value: string | string[] | undefined): string | undefined {
   return value;
 }
 
-function resolvedClientAddress(params: { cfg: OConfig; req: IncomingMessage }): string {
+function resolvedClientAddress(params: { cfg: AurotroneConfig; req: IncomingMessage }): string {
   return (
     resolveRequestClientIp(
       params.req,

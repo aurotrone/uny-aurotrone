@@ -4,7 +4,7 @@ import type {
   PluginDeclaredSurface,
   PluginInstalledComponents,
 } from "../../packages/gateway-protocol/src/schema/plugins.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadHookEntriesFromDir } from "../hooks/discovery.js";
 import { resolvePluginSkillDetails } from "../skills/loading/plugin-skills.js";
 import { inspectBundleLspRuntimeSupport } from "./bundle-lsp.js";
@@ -30,7 +30,7 @@ export function emptyInstalledPluginComponents(): PluginInstalledComponents {
 export function projectInstalledPluginComponents(params: {
   manifest?: PluginManifestRecord;
   declared: PluginDeclaredSurface;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): PluginInstalledComponents {
   const { manifest, declared } = params;
   const skillDetails = manifest?.rootDir
@@ -82,7 +82,7 @@ export function projectInstalledPluginComponents(params: {
               dir: path.resolve(manifest.rootDir, dir),
               rootDir: manifest.rootDir,
               pluginId: manifest.id,
-              source: "o-plugin",
+              source: "aurotrone-plugin",
             }).some(({ hook }) => Boolean(hook.handlerPath)),
           ),
         )

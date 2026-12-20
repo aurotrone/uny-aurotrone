@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { registerSecretsCli } from "./secrets-cli.js";
 
@@ -85,7 +85,7 @@ async function run(...args: string[]): Promise<void> {
 }
 
 beforeEach(() => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-store-kind-")));
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-store-kind-")));
   mocks.database.path = path.join(root, "state.sqlite");
 });
 
@@ -146,7 +146,7 @@ async function seed(concurrent: boolean, allowHosts = true): Promise<void> {
 afterEach(async () => {
   mocks.interleave.run = undefined;
   mocks.beforeWrite.run = undefined;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   mocks.runtimeLogs.length = 0;
   mocks.runtimeErrors.length = 0;
   fs.rmSync(root, { recursive: true, force: true });

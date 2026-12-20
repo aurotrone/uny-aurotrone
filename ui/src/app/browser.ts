@@ -47,8 +47,8 @@ function writeLocation(location: RouteLocation) {
 
 function nativeEmbedHistoryDepth(): number {
   const state: unknown = window.history.state;
-  if (state && typeof state === "object" && "oNativeEmbedDepth" in state) {
-    const depth = state.oNativeEmbedDepth;
+  if (state && typeof state === "object" && "aurotroneNativeEmbedDepth" in state) {
+    const depth = state.aurotroneNativeEmbedDepth;
     if (typeof depth === "number" && Number.isSafeInteger(depth) && depth >= 0) {
       return depth;
     }
@@ -69,13 +69,13 @@ export function createBrowserHistory(): RouterHistory {
     location: readLocation,
     push: (location) =>
       window.history.pushState(
-        embedded ? { oNativeEmbedDepth: nativeEmbedHistoryDepth() + 1 } : {},
+        embedded ? { aurotroneNativeEmbedDepth: nativeEmbedHistoryDepth() + 1 } : {},
         "",
         writeLocation(location),
       ),
     replace: (location) =>
       window.history.replaceState(
-        embedded ? { oNativeEmbedDepth: nativeEmbedHistoryDepth() } : {},
+        embedded ? { aurotroneNativeEmbedDepth: nativeEmbedHistoryDepth() } : {},
         "",
         writeLocation(location),
       ),

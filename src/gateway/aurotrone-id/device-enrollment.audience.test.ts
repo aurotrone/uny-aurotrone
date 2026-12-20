@@ -4,7 +4,7 @@ import {
   formatIrohEndpointKey,
   randomBytes,
   type ClientRecoveryRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createCeremonyRelay, type EnrollRelay } from "./ceremony-relay.js";
 import { emptyRecord } from "./auro-store.js";
 import { prepareClientRecovery } from "./client-recovery.js";
@@ -126,7 +126,7 @@ function fixture() {
   ) =>
     approvals.prepare(actor, {
       action: "prepare",
-      method: "oId.enrollment.approve",
+      method: "aurotroneId.enrollment.approve",
       params: { operationId: request.operationId, code: "AAAA-BBBB" },
     });
   return { open, items, claim, complete, attention, alice, bob, owner, prepare };

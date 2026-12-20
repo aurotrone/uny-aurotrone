@@ -23,8 +23,8 @@ import {
 } from "./cli-root-options.js";
 import { isContainerEnvironment } from "./container-environment.js";
 import {
-  classifyOArgv,
-  classifyOEntrypointPath,
+  classifyAurotroneArgv,
+  classifyAurotroneEntrypointPath,
   readProcessPackageIdentity,
   readProcessWorkingDirectories,
   referencesRetainedArtifact,
@@ -87,7 +87,7 @@ const nonUpdaterCommands = new Set(["gateway", "node"]);
 
 function readCliCommand(
   argv: readonly string[],
-  identity: ReturnType<typeof classifyOArgv>,
+  identity: ReturnType<typeof classifyAurotroneArgv>,
 ): string | undefined {
   return identity.kind === "aurotrone" && identity.entryIndex !== undefined
     ? getRootOptionAwareCommandPath(
@@ -99,13 +99,13 @@ function readCliCommand(
 
 function isNonUpdaterProcess(
   argv: readonly string[],
-  identity: ReturnType<typeof classifyOArgv>,
+  identity: ReturnType<typeof classifyAurotroneArgv>,
   executable: string | undefined,
 ): boolean {
   const title = path
     .basename((argv[0] ?? "").replaceAll("\\", "/"))
     .replace(/\.(exe|cmd|bat)$/iu, "");
-  if (title === "o-gateway" || title === "o-node-worker") {
+  if (title === "aurotrone-gateway" || title === "aurotrone-node-worker") {
     return true;
   }
   if (
@@ -142,7 +142,7 @@ function readLaunchedCliCommand(
   const { argv: parentArgv, serviceMarker, serviceMarkerUnavailable } = parent.command;
   return readCliCommand(
     parentArgv,
-    classifyOArgv(parentArgv, {
+    classifyAurotroneArgv(parentArgv, {
       pid: parent.pid,
       cwd: parent.cwd ?? "",
       serviceMarker,
@@ -199,7 +199,7 @@ function classifyProcessArtifactCustody(
   };
   let unknown: string | undefined;
   const paths = references.flatMap((reference) => {
-    const evidence = classifyOEntrypointPath(reference, options);
+    const evidence = classifyAurotroneEntrypointPath(reference, options);
     if (evidence.kind === "aurotrone" && evidence.artifactPath) {
       return [evidence.artifactPath];
     }
@@ -209,7 +209,7 @@ function classifyProcessArtifactCustody(
   if (references.length && operands.length === 0) {
     return unknown ? { kind: "unknown", reason: unknown } : { kind: "holder", paths };
   }
-  const identity = classifyOArgv(argv, options);
+  const identity = classifyAurotroneArgv(argv, options);
   const inspectorUid = process.getuid?.();
   const opaqueForeignIdentity =
     process.platform === "linux" &&
@@ -296,7 +296,7 @@ function classifyProcessArtifactCustody(
     ) {
       continue;
     }
-    const evidence = classifyOEntrypointPath(candidate, options);
+    const evidence = classifyAurotroneEntrypointPath(candidate, options);
     if (evidence.kind === "unclassified") {
       unknown ??= evidence.reason;
     } else if (evidence.kind === "aurotrone") {
@@ -367,7 +367,7 @@ function classifyOpaqueWindowsCustody(
   return image &&
     !isNodeRuntime(image) &&
     !isBunRuntime(image) &&
-    !/o/iu.test(path.win32.basename(image))
+    !/aurotrone/iu.test(path.win32.basename(image))
     ? { kind: "not-holder" }
     : { kind: "unknown", reason: "process command line is unavailable" };
 }
@@ -416,12 +416,12 @@ function classifyWindowsHandoffAncestry(
   return "unknown";
 }
 
-export function inspectOtherOProcesses(references: HandoffReferences): CensusResult;
-export function inspectOtherOProcesses(
+export function inspectOtherAurotroneProcesses(references: HandoffReferences): CensusResult;
+export function inspectOtherAurotroneProcesses(
   runtimeDirectory?: string,
   options?: { creatorExited: boolean },
 ): { pids: number[]; warnings?: string[] } | { error: string };
-export function inspectOtherOProcesses(
+export function inspectOtherAurotroneProcesses(
   references?: HandoffReferences | string,
   options?: { creatorExited: boolean },
 ) {
@@ -492,7 +492,7 @@ export function inspectOtherOProcesses(
       ancestors.add(parentPid);
       if ("argv" in parent.command) {
         const { argv, serviceMarker, serviceMarkerUnavailable } = parent.command;
-        const identity = classifyOArgv(argv, {
+        const identity = classifyAurotroneArgv(argv, {
           pid: parentPid,
           serviceMarker,
           serviceMarkerUnavailable,
@@ -596,7 +596,7 @@ export function inspectOtherOProcesses(
           observation?.executable ?? "",
           cwd ?? "",
         ];
-        const identity = classifyOArgv(argv ?? [observation?.executable ?? ""], {
+        const identity = classifyAurotroneArgv(argv ?? [observation?.executable ?? ""], {
           pid,
           cwd: cwd ?? "",
           serviceMarker: command && "argv" in command ? command.serviceMarker : undefined,

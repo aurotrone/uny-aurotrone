@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 const RETIRED_QMD_CONFIG_PATH = ["plugins", "entries", "active-memory", "config", "qmd"];
 
@@ -11,8 +11,8 @@ export const legacyConfigRules = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const entry = asObjectRecord(cfg.plugins?.entries?.["active-memory"]);

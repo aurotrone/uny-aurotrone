@@ -301,7 +301,7 @@
 
 @media (max-width: 640px) {
   .memory-import
-    .settings-row:has(> .settings-row__control > :is(o-agent-select, .settings-row__value)) {
+    .settings-row:has(> .settings-row__control > :is(aurotrone-agent-select, .settings-row__value)) {
     > .settings-row__text {
       flex-basis: auto;
     }

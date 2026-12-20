@@ -29,7 +29,7 @@ import {
   startCompletionServer,
 } from "../../agents/simple-completion.test-support.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { bindModelLlmRuntime, getModelLlmRuntime } from "../../llm/model-runtime-binding.js";
 import {
   completeWithPreparedSimpleCompletionModel,
@@ -95,7 +95,7 @@ it.each([
   const sdk = testCase.startsWith("sdk-");
   const mode = testCase.replace(/^sdk-/, "");
   const setupMode = mode.startsWith("setup-");
-  const setupKey = "__oCompletionSetupProof";
+  const setupKey = "__aurotroneCompletionSetupProof";
   const anthropicReadCancel = mode === "anthropic-read-cancel";
   const roots = createSyncSuiteTempRootTracker("runtime-llm-prepared-owner");
   const root = fs.realpathSync(roots.makeTempDir());
@@ -204,7 +204,7 @@ it.each([
         (id) => completionModelDefinition({ id, name: "Lease model" }),
       ),
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           workspace: root,

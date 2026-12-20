@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import {
   AgentHarnessPreflightError,
   embeddedAgentLog,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { startCodexAttemptThread } from "./attempt-startup.js";
 import {
@@ -111,7 +111,7 @@ async function startIsolatedPairedAttempt(params: {
   params.harness.send({ id: threadStart.id, result: threadStartResult(params.sessionId) });
   const result = await run;
   const environmentId = (environmentAdd.params as { environmentId?: string }).environmentId;
-  expect(environmentId).toMatch(/^o-node-/u);
+  expect(environmentId).toMatch(/^aurotrone-node-/u);
   expect(
     readHarnessMessages(params.harness.writes).filter(({ method }) => method === "environment/add"),
   ).toHaveLength(1);
@@ -638,7 +638,7 @@ describe("startCodexAttemptThread", () => {
         pluginConfig: sharedConfig,
         timeoutMs: 3_000,
       });
-      harness.send({ id: initialize.id, result: { userAgent: "o/0.149.0 (macOS; test)" } });
+      harness.send({ id: initialize.id, result: { userAgent: "aurotrone/0.149.0 (macOS; test)" } });
       await expect(laterAcquire).resolves.toBe(harness.client);
       expect(startSpy).toHaveBeenCalledTimes(1);
       expect(readHarnessRequestMethods(harness)).not.toContain("thread/start");

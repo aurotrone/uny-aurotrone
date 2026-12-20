@@ -100,7 +100,7 @@ describe("triageCommand", () => {
     vi.clearAllMocks();
     mocks.confirm.mockResolvedValue(true);
     mocks.select.mockResolvedValue("triage");
-    stateDir = tempDirs.make("o-triage-test-");
+    stateDir = tempDirs.make("aurotrone-triage-test-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     vi.stubEnv("AUROTRONE_SHELL", "");
     vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
@@ -369,7 +369,7 @@ describe("triageCommand", () => {
           env: process.env,
           outputPath: path.join(
             supportDir,
-            `o-update-failure-${id.replaceAll("-", separator)}.json`,
+            `aurotrone-update-failure-${id.replaceAll("-", separator)}.json`,
           ),
         },
       );
@@ -387,7 +387,7 @@ describe("triageCommand", () => {
 
       const entries = await fs.readdir(supportDir);
       const failureArtifacts = entries.filter((name) =>
-        name.startsWith("o-update-failure-"),
+        name.startsWith("aurotrone-update-failure-"),
       );
       expect(failureArtifacts).toEqual([path.basename(updateResult)]);
       expect(await fs.readFile(updateResult, "utf8")).toBe(original);
@@ -407,14 +407,14 @@ describe("triageCommand", () => {
           env: process.env,
           outputPath: path.join(
             supportDir,
-            "o-update-failure-1637005f-77f3-429c-bb3f-56909201eb1b.json",
+            "aurotrone-update-failure-1637005f-77f3-429c-bb3f-56909201eb1b.json",
           ),
         },
       );
       const sanitized = await fs.readFile(saved, "utf8");
       const updateResult = path.join(
         supportDir,
-        "o-update-failure-2637005f-77f3-429c-bb3f-56909201eb1b.json",
+        "aurotrone-update-failure-2637005f-77f3-429c-bb3f-56909201eb1b.json",
       );
       if (kind === "rewritten") {
         await fs.writeFile(updateResult, JSON.stringify(JSON.parse(sanitized), null, 2));
@@ -431,7 +431,7 @@ describe("triageCommand", () => {
       });
 
       const created = (await fs.readdir(supportDir)).filter(
-        (name) => name.startsWith("o-update-failure-") && !existing.has(name),
+        (name) => name.startsWith("aurotrone-update-failure-") && !existing.has(name),
       );
       expect(created).toHaveLength(1);
       const copy = path.join(supportDir, created[0] ?? "");
@@ -508,7 +508,7 @@ describe("triageCommand", () => {
       const writeFile = fs.writeFile.bind(fs);
       vi.spyOn(fs, "writeFile").mockImplementation(async (...args) => {
         await writeFile(...args);
-        if (typeof args[0] === "string" && args[0].includes("o-triage-prompt-")) {
+        if (typeof args[0] === "string" && args[0].includes("aurotrone-triage-prompt-")) {
           current = false;
         }
       });
@@ -570,7 +570,7 @@ describe("triageCommand", () => {
       vi.stubEnv("PATHEXT", ".EXE;.CMD;.BAT");
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       vi.spyOn(process, "execPath", "get").mockReturnValue(
-        nodeSource === "current" ? currentNode : path.join(binDir, "o.exe"),
+        nodeSource === "current" ? currentNode : path.join(binDir, "aurotrone.exe"),
       );
       const runtime = createTriageRuntime();
 

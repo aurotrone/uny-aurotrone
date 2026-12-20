@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, expect, it, vi } from "vitest";
 import adminHttpRpcPlugin from "../../../../extensions/admin-http-rpc/index.js";
 import canvasPlugin from "../../../../extensions/canvas/index.js";
 import { createCanvasDocument } from "../../../../src/canvas/documents.js";
 import { clearRuntimeConfigSnapshot } from "../../../../src/config/config.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import {
   connectGatewayClient,
@@ -21,7 +21,7 @@ import {
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
 } from "../../../../src/plugins/runtime.js";
-import { withOTestState } from "../../../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
 
 const TOKEN = "qa-hosted-web-token";
 const OPERATOR_SCOPES = ["operator.read", "operator.write", "operator.admin"];
@@ -36,7 +36,7 @@ it(
   "serves the Control UI, admin RPC, and capability-scoped Canvas documents",
   { timeout: 90_000 },
   async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "qa-hosted-web",
         env: {
@@ -64,7 +64,7 @@ it(
           html: canvasHtml,
         });
 
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           gateway: {
             mode: "local",
             bind: "loopback",
@@ -170,7 +170,7 @@ it(
               helloCanvasUrl = hello.pluginSurfaceUrls?.canvas;
             },
           });
-          expect(helloCanvasUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/__o__\/cap\/[^/]+$/u);
+          expect(helloCanvasUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/__aurotrone__\/cap\/[^/]+$/u);
           vi.useRealTimers();
           const scopedCanvasUrl = helloCanvasUrl ?? "";
           const wrongCapabilityUrl = scopedCanvasUrl.replace(

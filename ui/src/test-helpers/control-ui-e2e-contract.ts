@@ -115,5 +115,5 @@ export type ControlUiMockGateway = GatewayMethods & {
 };
 export type MockGatewayWindow = Window & {
   __AUROTRONE_CONTROL_UI_BASE_PATH__?: string;
-  oControlUiE2eGateway?: ControlUiMockGateway;
+  aurotroneControlUiE2eGateway?: ControlUiMockGateway;
 };

@@ -1,17 +1,17 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { createStructuredOutboundPayloadPlan } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { createStructuredOutboundPayloadPlan } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginRuntimeMock,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { getSessionBindingService } from "o/plugin-sdk/session-binding-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withServer } from "o/plugin-sdk/test-env";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, assert, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { resolveSlackAccount } from "./accounts.js";
 import { slackPlugin } from "./channel.js";
@@ -30,8 +30,8 @@ type ForkInput = Parameters<
   NonNullable<NonNullable<ChannelPlugin["conversationBindings"]>["prepareFork"]>
 >[0];
 type Request = { path: string; body: URLSearchParams; authorization?: string };
-let state: OTestState;
-let cfg: OConfig;
+let state: AurotroneTestState;
+let cfg: AurotroneConfig;
 let installation: ReturnType<typeof registerSlackInstallationState>;
 let requests: Request[];
 let respond: (request: Request, response: ServerResponse) => object;
@@ -105,7 +105,7 @@ function withApi(run: () => Promise<void>) {
   );
 }
 beforeAll(async () => {
-  state = await createOTestState({ label: "slack-fork" });
+  state = await createAurotroneTestState({ label: "slack-fork" });
 });
 afterAll(async () => {
   await state.cleanup();
@@ -140,7 +140,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   installation.release();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();
 });
@@ -214,7 +214,7 @@ it("creates a literal same-channel root, binds its returned identity, and routes
     expect(recapPost?.body.get("text")).toContain("&lt;@U99999999&gt;");
     expect(recapPost?.body.get("unfurl_links")).toBe("false");
     expect(recapPost?.body.get("unfurl_media")).toBe("false");
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const routing = await resolveSlackRoutingContext({
       ctx: { cfg, teamId: "T12345678", threadInheritParent: false, threadHistoryScope: "thread" },
       account: resolveSlackAccount({ cfg, accountId: "work" }),

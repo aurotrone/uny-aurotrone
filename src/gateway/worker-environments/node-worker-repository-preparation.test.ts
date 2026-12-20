@@ -69,7 +69,7 @@ it.each<[string, Partial<SpawnResult & { workspaceDir: string }>, string]>([
   const prepared = await createNodeWorkerRepositoryPreparation(exec).prepareRepository({
     origin: ORIGIN,
     commit: FIXTURE_COMMIT,
-    branch: "o/session",
+    branch: "aurotrone/session",
   });
 
   expect(prepared).toMatchObject({
@@ -140,7 +140,7 @@ async function residentBindingFixture() {
       workspaceDir,
       origin: ORIGIN,
       commit: FIXTURE_COMMIT,
-      branch: "o/binding",
+      branch: "aurotrone/binding",
     }),
   };
   return {
@@ -291,7 +291,7 @@ it("prepares and reuses an exact repository commit without a Gateway workspace",
     sourceManifestRef: manifestRef,
     preparedManifestRef: manifestRef,
   };
-  const branch = "o/session-prepared";
+  const branch = "aurotrone/session-prepared";
   const binding = { ...source, branch };
   let bindingRepository = repository;
   if (process.platform !== "win32") {
@@ -347,7 +347,7 @@ it("prepares and reuses an exact repository commit without a Gateway workspace",
   try {
     await expect(bind()).resolves.toEqual(bound);
     expect(await read("session-only.txt")).toBe("discard on replacement");
-    await expect(bind({ ...binding, branch: "o/another-session" })).rejects.toThrow(
+    await expect(bind({ ...binding, branch: "aurotrone/another-session" })).rejects.toThrow(
       "session binding failed",
     );
     await expect(bind({ ...binding, commit: "f".repeat(40) })).rejects.toThrow(

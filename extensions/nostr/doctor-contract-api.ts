@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 function retiredNostrStateMigration(namespace: string, label: string): PluginDoctorStateMigration {
   const warning = `${label} JSON imports were retired. Upgrade to Aurotrone 2026.9.5 and run aurotrone doctor --fix before upgrading to the latest version. Legacy files were left untouched.`;

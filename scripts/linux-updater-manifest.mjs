@@ -124,7 +124,7 @@ function readManifest(repository, carrier, allowDraftTag, name = "latest.json") 
   }
   const sourceTag = `v${version}`;
   const platform = isRecord(value?.platforms) ? value.platforms["linux-x86_64"] : undefined;
-  const assetName = `O-${version}-amd64.AppImage`;
+  const assetName = `Aurotrone-${version}-amd64.AppImage`;
   const url = `https://github.com/${repository}/releases/download/${sourceTag}/${assetName}`;
   const canonicalChannel =
     carrier.tagName === "linux-stable" && !carrier.isDraft && carrier.isPrerelease;
@@ -134,7 +134,7 @@ function readManifest(repository, carrier, allowDraftTag, name = "latest.json") 
       (!regularStable(carrier.tagName) ||
         compareReleaseVersions(version, carrier.tagName.slice(1)) > 0)) ||
     (name !== "latest.json" &&
-      (name !== `O-${version}-linux.json` || carrier.tagName !== sourceTag)) ||
+      (name !== `Aurotrone-${version}-linux.json` || carrier.tagName !== sourceTag)) ||
     !isRecord(platform) ||
     Object.keys(value.platforms).length !== 1 ||
     typeof platform.signature !== "string" ||
@@ -150,7 +150,7 @@ function readManifest(repository, carrier, allowDraftTag, name = "latest.json") 
 }
 
 function readImmutableManifest(repository, source) {
-  const name = `O-${source.tagName.slice(1)}-linux.json`;
+  const name = `Aurotrone-${source.tagName.slice(1)}-linux.json`;
   const manifest = readManifest(repository, source, undefined, name);
   if (!manifest) {
     return null;
@@ -174,16 +174,16 @@ function readImmutableManifest(repository, source) {
   const companionAssets =
     proof?.assets?.length === 6
       ? [
-          `O-${manifest.version}-darwin-aarch64.dmg`,
-          `O-${manifest.version}-darwin-aarch64.app.tar.gz`,
-          `O-${manifest.version}-windows-x86_64.exe`,
+          `Aurotrone-${manifest.version}-darwin-aarch64.dmg`,
+          `Aurotrone-${manifest.version}-darwin-aarch64.app.tar.gz`,
+          `Aurotrone-${manifest.version}-windows-x86_64.exe`,
         ]
       : proof?.assets?.length === 4
-        ? [`O-${manifest.version}-windows-x86_64.exe`]
+        ? [`Aurotrone-${manifest.version}-windows-x86_64.exe`]
         : [];
   const expected = [
     manifest.assetName,
-    `O-${manifest.version}-amd64.deb`,
+    `Aurotrone-${manifest.version}-amd64.deb`,
     "SHA256SUMS.linux-app.txt",
     ...companionAssets,
   ];
@@ -247,7 +247,7 @@ function readImmutableManifest(repository, source) {
 
 function immutableObservation(immutable) {
   return {
-    name: `O-${immutable.version}-linux.json`,
+    name: `Aurotrone-${immutable.version}-linux.json`,
     sha256: hash(immutable.bytes),
     ...(immutable.withdrawnCompanionAssets.length > 0
       ? { withdrawnCompanionAssets: immutable.withdrawnCompanionAssets }
@@ -260,8 +260,8 @@ function verifyAuthority(options) {
   const runAttempt = process.env.GITHUB_RUN_ATTEMPT ?? "";
   const prepared = Boolean(options["publication-request"]);
   const workflowPath = prepared
-    ? ".github/workflows/o-release-promote.yml"
-    : ".github/workflows/o-release-publish.yml";
+    ? ".github/workflows/aurotrone-release-promote.yml"
+    : ".github/workflows/aurotrone-release-publish.yml";
   const common = { repository: options.repository, workflowSha: process.env.GITHUB_WORKFLOW_SHA };
 
   if (!prepared) {
@@ -425,13 +425,13 @@ function carry(options, record) {
 
 function inspectLinuxSourceAssets(repository, source, manifest) {
   const version = source.tagName.slice(1);
-  const appimage = `O-${version}-amd64.AppImage`;
-  const deb = `O-${version}-amd64.deb`;
+  const appimage = `Aurotrone-${version}-amd64.AppImage`;
+  const deb = `Aurotrone-${version}-amd64.deb`;
   const checksumsName = "SHA256SUMS.linux-app.txt";
   const nativeAssets = source.assets.filter(
     (asset) =>
       asset.name === checksumsName ||
-      (asset.name.startsWith(`O-${version}-`) && /\.(?:AppImage|deb)$/u.test(asset.name)),
+      (asset.name.startsWith(`Aurotrone-${version}-`) && /\.(?:AppImage|deb)$/u.test(asset.name)),
   );
   if (nativeAssets.length === 0 && (!manifest || manifest.sourceTag !== source.tagName)) {
     return null;

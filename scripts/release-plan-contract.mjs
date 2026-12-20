@@ -7,14 +7,14 @@ import {
   resolveReleaseValidationIntent,
 } from "./release-validation-intent.mjs";
 
-export const RELEASE_PLAN_SCHEMA = "o.release-plan.v1";
-const RELEASE_PLAN_LOCK_SCHEMA = "o.release-plan-lock.v1";
+export const RELEASE_PLAN_SCHEMA = "aurotrone.release-plan.v1";
+const RELEASE_PLAN_LOCK_SCHEMA = "aurotrone.release-plan-lock.v1";
 const RELEASE_PLAN_MAX_BYTES = 32 * 1024;
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/u;
 const DIGEST_PATTERN = /^sha256:[a-f0-9]{64}$/u;
 const ASCII_PATTERN = /^[\x20-\x7e]+$/u;
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const WORKFLOW_PATH = ".github/workflows/full-release-validation.yml";
 const PACKAGE_TARGETS = new Set(["aurohub", "npm"]);
 function fail(message) {

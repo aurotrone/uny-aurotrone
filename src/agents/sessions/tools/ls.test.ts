@@ -52,7 +52,7 @@ it("pages complete, quoted Unicode/control names in binary order within model co
 });
 
 it("lists empty directories and links, resuming from a deleted directory's raw name", async () => {
-  const cwd = tempDirs.make("o-ls-");
+  const cwd = tempDirs.make("aurotrone-ls-");
   const tool = createLsTool(cwd);
   expectText(await tool.execute("empty", {}), "(empty directory)");
   await Promise.all(["alpha", "target-dir"].map((name) => fs.mkdir(path.join(cwd, name))));

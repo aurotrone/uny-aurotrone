@@ -2,19 +2,19 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { buildMicrosoftSpeechProvider } from "./speech-provider.js";
 
 const mocks = vi.hoisted(() => ({
-  capture: vi.fn<typeof import("o/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
+  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
   fetch: vi.fn(),
   release: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/proxy-capture")>()),
+vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
   captureHttpExchangeAsync: mocks.capture,
   isDebugProxyGlobalFetchPatchInstalled: () => false,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: mocks.fetch,
 }));
 

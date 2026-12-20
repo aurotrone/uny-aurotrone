@@ -12,12 +12,12 @@ export function testApiLifecycleFixtureFiles(repoRoot: string): Record<string, s
         ? `
 // Check during collection before imports can overwrite the previous generation.
 const remainingKeys = [
-  "o.codexRouteSessionRepairTestApi",
-  "o.bashProcessRegistryTestApi",
-  "o.diagnosticRunActivityTestApi",
+  "aurotrone.codexRouteSessionRepairTestApi",
+  "aurotrone.bashProcessRegistryTestApi",
+  "aurotrone.diagnosticRunActivityTestApi",
 ].filter((key) => Object.hasOwn(globalThis, Symbol.for(key)));
 expect(remainingKeys, "completed-file test API publications").toEqual([]);
-for (const key of [Symbol.for("fixture.foreignTestApi"), Symbol.for("o.google.vertexAdcTestApi"), "o.codexRouteSessionRepairTestApi"]) {
+for (const key of [Symbol.for("fixture.foreignTestApi"), Symbol.for("aurotrone.google.vertexAdcTestApi"), "aurotrone.codexRouteSessionRepairTestApi"]) {
   expect(Reflect.get(globalThis, key)).toBe("foreign");
   Reflect.deleteProperty(globalThis, key);
 }
@@ -34,14 +34,14 @@ const { repairCodexSessionStoreRoutes } = await import(${sourcePath("commands/do
 const registry = await import(${sourcePath("agents/bash-process-registry.ts")});
 const { resetProcessRegistryForTests } = await import(${sourcePath("agents/bash-process-registry.test-support.ts")});
 const { createProcessSessionFixture } = await import(${sourcePath("agents/bash-process-registry.test-helpers.ts")});
-const registryKey = Symbol.for("o.bashProcessRegistryTestApi");
+const registryKey = Symbol.for("aurotrone.bashProcessRegistryTestApi");
 const capturedRegistryApi = Reflect.get(globalThis, registryKey);
 const replacement = await import(${sourcePath("agents/bash-process-registry.ts?lifetime-replacement")});
 const replacementApi = Reflect.get(globalThis, registryKey);
 expect(replacementApi).not.toBe(capturedRegistryApi);
 const native = createRequire(import.meta.url)("./native-cron.cjs");
 const nativeCron = await import(${sourcePath("cron/service/active-run-cancellation.ts")});
-expect(Reflect.get(globalThis, Symbol.for("o.activeCronTaskRunTestApi"))).toBe(native.api);
+expect(Reflect.get(globalThis, Symbol.for("aurotrone.activeCronTaskRunTestApi"))).toBe(native.api);
 expect(nativeCron.registerActiveCronTaskRun).toBe(native.register);
 const { resetDiagnosticRunActivityForTest, getDiagnosticSessionActivitySnapshot } = await import(${sourcePath("logging/diagnostic-run-activity.ts")});
 const { markDiagnosticToolStartedForTest } = await import(${sourcePath("logging/diagnostic-run-activity.test-support.ts")});
@@ -79,7 +79,7 @@ describe("${generation} test API consumers", () => {
   resolveGlobalSingleton(cleanupKey, () => ({}), async () => {
     try {
       await verifyConsumers();
-      const key = Symbol.for("o.diagnosticRunActivityTestApi");
+      const key = Symbol.for("aurotrone.diagnosticRunActivityTestApi");
       const priorApi = Reflect.get(globalThis, key);
       resetDiagnosticRunActivityForTest();
       expect(Reflect.get(globalThis, key)).not.toBe(priorApi);
@@ -88,7 +88,7 @@ describe("${generation} test API consumers", () => {
       console.info("test API lifecycle: ${generation} resource teardown passed");
     } finally {
       // Release this fixture's own lifecycle registration, including its captured consumers.
-      Reflect.get(globalThis, Symbol.for("o.globalSingletonLifecycleResets")).delete(cleanupKey);
+      Reflect.get(globalThis, Symbol.for("aurotrone.globalSingletonLifecycleResets")).delete(cleanupKey);
       Reflect.deleteProperty(globalThis, cleanupKey);
     }
   });
@@ -119,20 +119,20 @@ const hooks = registerHooks({
 });
 try {
   const cron = require(${sourcePath("cron/service/active-run-cancellation.ts")});
-  module.exports = { register: cron.registerActiveCronTaskRun, api: globalThis[Symbol.for("o.activeCronTaskRunTestApi")] };
+  module.exports = { register: cron.registerActiveCronTaskRun, api: globalThis[Symbol.for("aurotrone.activeCronTaskRunTestApi")] };
 } finally {
   hooks.deregister();
 }
 `;
   files["foreign/extensions/google/vertex-adc.ts"] = `
-for (const key of [Symbol.for("fixture.foreignTestApi"), Symbol.for("o.google.vertexAdcTestApi"), "o.codexRouteSessionRepairTestApi"]) {
+for (const key of [Symbol.for("fixture.foreignTestApi"), Symbol.for("aurotrone.google.vertexAdcTestApi"), "aurotrone.codexRouteSessionRepairTestApi"]) {
   Reflect.set(globalThis, key, "foreign");
 }
 `;
   const collectedPublisherKeys = [
-    "o.diagnosticRunActivityTestApi",
-    "o.runtimeAuthSnapshotsTestApi",
-    "o.execApprovalsStoreTestApi",
+    "aurotrone.diagnosticRunActivityTestApi",
+    "aurotrone.runtimeAuthSnapshotsTestApi",
+    "aurotrone.execApprovalsStoreTestApi",
   ];
   files["09-f-test-api-skipped.test.ts"] = `
 import ${sourcePath("logging/diagnostic-run-activity.ts")};
@@ -173,7 +173,7 @@ function verifyPartialMock() {
   expect(vi.isMockFunction(workspace.prepareLegacyWorkspaceStateReset)).toBe(true);
   expect(() => resetLegacyWorkspaceStateCheckForTest()).not.toThrow();
   expect(nativeCron.registerActiveCronTaskRun).toBe(native.register);
-  expect(Reflect.get(globalThis, Symbol.for("o.activeCronTaskRunTestApi"))).toBe(native.api);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.activeCronTaskRunTestApi"))).toBe(native.api);
 }
 it("uses the real source API behind a partial manual mock", verifyPartialMock);
 afterAll(() => {
@@ -184,17 +184,17 @@ afterAll(() => {
   files["09-i-test-api-partial-mock-observer.test.ts"] = `
 import { createRequire } from "node:module";
 import { expect, it } from "vitest";
-expect(Object.hasOwn(globalThis, Symbol.for("o.workspaceLegacyStateTestApi")), "partial mock source publication retired").toBe(false);
+expect(Object.hasOwn(globalThis, Symbol.for("aurotrone.workspaceLegacyStateTestApi")), "partial mock source publication retired").toBe(false);
 const { resetLegacyWorkspaceStateCheckForTest } = await import(${sourcePath("agents/workspace-legacy-state.test-support.ts")});
 it("loads a fresh real source after the partial mock retires", () => {
   expect(() => resetLegacyWorkspaceStateCheckForTest()).not.toThrow();
   const native = createRequire(import.meta.url)("./native-cron.cjs");
-  expect(Reflect.get(globalThis, Symbol.for("o.activeCronTaskRunTestApi"))).toBe(native.api);
+  expect(Reflect.get(globalThis, Symbol.for("aurotrone.activeCronTaskRunTestApi"))).toBe(native.api);
 });
 `;
   files["09-j-import-element.ts"] = `
 export class ImportElement extends HTMLElement {}
-customElements.define("o-import-order-probe", ImportElement);
+customElements.define("aurotrone-import-order-probe", ImportElement);
 `;
   files["09-j-test-api-mock-only.test.ts"] = `
 /* @vitest-environment jsdom */
@@ -204,8 +204,8 @@ vi.mock(${sourcePath("agents/workspace-legacy-state.ts")}, () => ({ LEGACY_WORKS
 const workspace = await import(${sourcePath("agents/workspace-legacy-state.ts")});
 it("does not execute the source behind a mock-only import", () => {
   expect(workspace.LEGACY_WORKSPACE_ATTESTATION_DIRNAME).toBe("mock-only");
-  expect(document.createElement("o-import-order-probe")).toBeInstanceOf(ImportElement);
-  const key = Symbol.for("o.workspaceLegacyStateTestApi");
+  expect(document.createElement("aurotrone-import-order-probe")).toBeInstanceOf(ImportElement);
+  const key = Symbol.for("aurotrone.workspaceLegacyStateTestApi");
   expect(Object.hasOwn(globalThis, key)).toBe(false);
   Reflect.set(globalThis, key, "foreign");
 });
@@ -215,10 +215,10 @@ it("does not execute the source behind a mock-only import", () => {
 import { expect, it } from "vitest";
 import { ImportElement } from "./09-j-import-element.ts";
 it("preserves a foreign slot when only a prior generation executed its known source", () => {
-  const key = Symbol.for("o.workspaceLegacyStateTestApi");
+  const key = Symbol.for("aurotrone.workspaceLegacyStateTestApi");
   expect(Reflect.get(globalThis, key)).toBe("foreign");
   Reflect.deleteProperty(globalThis, key);
-  expect(document.createElement("o-import-order-probe")).toBeInstanceOf(ImportElement);
+  expect(document.createElement("aurotrone-import-order-probe")).toBeInstanceOf(ImportElement);
 });
 `;
   return files;

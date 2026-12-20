@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import {
   SLACK_QA_APPROVAL_CHECKPOINT_DEFAULT_TIMEOUT_MS,
   type SlackQaApprovalDecision,

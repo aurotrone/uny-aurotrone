@@ -1,7 +1,7 @@
 #if os(macOS)
 import Foundation
-import struct OKit.GatewayResponseError
-import OProtocol
+import struct AurotroneKit.GatewayResponseError
+import AurotroneProtocol
 import SwiftUI
 
 enum ChatSidebarRestoreNotice: CaseIterable {
@@ -18,8 +18,8 @@ enum ChatSidebarRestoreNotice: CaseIterable {
 
 struct ChatSidebarArchiveRecovery: Identifiable {
     let id = UUID()
-    let row: OChatSessionEntry
-    let connection: OSessionMenuConnection
+    let row: AurotroneChatSessionEntry
+    let connection: AurotroneSessionMenuConnection
     let message: String
     let archivedAt: Int
     let lifecycleRevision: String?
@@ -29,7 +29,7 @@ struct ChatSidebarArchiveRecovery: Identifiable {
     }
 
     var targetDescription: String {
-        let key = OChatSessionKey.agentID(from: self.row.key) == nil
+        let key = AurotroneChatSessionKey.agentID(from: self.row.key) == nil
             ? [self.row.agentId, self.row.key].compactMap(\.self).joined(separator: " · ") : self.row.key
         return [key, self.row.sessionId].compactMap(\.self).joined(separator: " · ")
     }
@@ -37,8 +37,8 @@ struct ChatSidebarArchiveRecovery: Identifiable {
 
 struct ChatSidebarArchiveReceipt {
     let id = UUID()
-    let rows: [OChatSessionEntry]
-    let connection: OSessionMenuConnection
+    let rows: [AurotroneChatSessionEntry]
+    let connection: AurotroneSessionMenuConnection
     let archiveUndoTokens: [String: String]
     var remaining: Duration = .seconds(6)
     var deadline: ContinuousClock.Instant? = ContinuousClock.now + .seconds(6)
@@ -59,22 +59,22 @@ struct ChatSidebarArchiveReceipt {
     }
 }
 
-extension OSessionMenuConnection {
-    func requestsArchiveUndo(for row: OChatSessionEntry) -> Bool {
+extension AurotroneSessionMenuConnection {
+    func requestsArchiveUndo(for row: AurotroneChatSessionEntry) -> Bool {
         self.supportsArchiveUndo && !row.isIncognitoSession
     }
 }
 
 extension ChatSessionSidebarBatch {
-    static func archiveIdentity(_ row: OChatSessionEntry) -> String {
-        "\(OChatSessionSidebarData.identity(row))\u{0}\(row.sessionId ?? "")"
+    static func archiveIdentity(_ row: AurotroneChatSessionEntry) -> String {
+        "\(AurotroneChatSessionSidebarData.identity(row))\u{0}\(row.sessionId ?? "")"
     }
 
-    func isArchiving(_ row: OChatSessionEntry) -> Bool {
+    func isArchiving(_ row: AurotroneChatSessionEntry) -> Bool {
         pendingArchives[Self.archiveIdentity(row)] != nil
     }
 
-    func beginArchive(_ row: OChatSessionEntry) -> UUID? {
+    func beginArchive(_ row: AurotroneChatSessionEntry) -> UUID? {
         let key = Self.archiveIdentity(row)
         guard pendingArchives[key] == nil else { return nil }
         let token = UUID()
@@ -82,7 +82,7 @@ extension ChatSessionSidebarBatch {
         return token
     }
 
-    func finishArchive(_ row: OChatSessionEntry, token: UUID) {
+    func finishArchive(_ row: AurotroneChatSessionEntry, token: UUID) {
         let key = Self.archiveIdentity(row)
         // ui/src/lib/sessions/session-archive-state.ts:215 prevents retired completions
         // from clearing a newer same-target operation after reconnect.
@@ -93,8 +93,8 @@ extension ChatSessionSidebarBatch {
 
     @discardableResult
     func offerArchiveUndo(
-        _ rows: [OChatSessionEntry],
-        connection: OSessionMenuConnection,
+        _ rows: [AurotroneChatSessionEntry],
+        connection: AurotroneSessionMenuConnection,
         tokens: [String: String] = [:]) -> ChatSidebarArchiveReceipt?
     {
         // A personal pin flag never proves that this Archive cleared a shared pin.
@@ -121,10 +121,10 @@ extension ChatSessionSidebarBatch {
     }
 
     func archive(
-        _ row: OChatSessionEntry,
+        _ row: AurotroneChatSessionEntry,
         mainKey: String,
-        connection: OSessionMenuConnection,
-        owner: OChatSessionSidebarData?,
+        connection: AurotroneSessionMenuConnection,
+        owner: AurotroneChatSessionSidebarData?,
         onArchived: () -> Void = {}) async -> ChatSidebarArchiveReceipt?
     {
         guard ChatSessionSidebarEligibility.canArchive(row, mainSessionKey: mainKey),
@@ -146,14 +146,14 @@ extension ChatSessionSidebarBatch {
     }
 
     private func patchArchive(
-        _ row: OChatSessionEntry,
+        _ row: AurotroneChatSessionEntry,
         archived: Bool,
         requestArchiveUndo: Bool = false,
         pinned: Bool? = nil,
         archiveUndoToken: String? = nil,
         recovery: ChatSidebarArchiveRecovery? = nil,
-        connection: OSessionMenuConnection,
-        owner: OChatSessionSidebarData?) async -> OChatSessionPatchReceipt?
+        connection: AurotroneSessionMenuConnection,
+        owner: AurotroneChatSessionSidebarData?) async -> AurotroneChatSessionPatchReceipt?
     {
         guard ChatPayloadDecoding.trimmedNonEmptyString(row.sessionId) != nil,
               Self.allows(.archived(archived), rows: [row], connection: connection, method: "sessions.patch")
@@ -167,7 +167,7 @@ extension ChatSessionSidebarBatch {
                 $0.archivedAt = nil
             }
         }
-        var receipt: OChatSessionPatchReceipt?
+        var receipt: AurotroneChatSessionPatchReceipt?
         defer { owner?.finishMutation(token, receipt: receipt) }
         do {
             var fields: [String: AnyCodable] = ["archived": .init(archived)]
@@ -186,11 +186,11 @@ extension ChatSessionSidebarBatch {
             if let pinned {
                 fields["pinned"] = .init(pinned)
             }
-            let request = OChatGatewayRequests.sessionMenu("sessions.patch", session: row, fields: fields)
+            let request = AurotroneChatGatewayRequests.sessionMenu("sessions.patch", session: row, fields: fields)
             let data = try await connection.request(.init(
                 method: request.method, params: request.params, timeoutMs: archived ? 600_000 : 15000))
-            var confirmed = try JSONDecoder().decode(OChatSessionPatchReceipt.self, from: data)
-            confirmed.agentID = OChatSessionKey.agentID(from: row.key) ?? row.agentId
+            var confirmed = try JSONDecoder().decode(AurotroneChatSessionPatchReceipt.self, from: data)
+            confirmed.agentID = AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId
             guard confirmed.matches(row),
                   !connection.supportsArchiveUndo || (confirmed.entry.archivedAt != nil) == archived
             else { throw CocoaError(.coderReadCorrupt) }
@@ -199,7 +199,7 @@ extension ChatSessionSidebarBatch {
                 owner?.confirmFields(confirmed, target: row, fields: [.pinned])
             }
             return confirmed
-        } catch OChatTransportSendError.notDispatched where recovery != nil {
+        } catch AurotroneChatTransportSendError.notDispatched where recovery != nil {
             self.restoreNotices.insert(.notSent)
             return nil
         } catch {
@@ -214,7 +214,7 @@ extension ChatSessionSidebarBatch {
                         String(
                             localized: "Refresh Threads… → Archived. If the thread is Active, it was restored.")
                 }
-                errors[OChatSessionSidebarData.identity(row)] = message
+                errors[AurotroneChatSessionSidebarData.identity(row)] = message
                 if archiveUndoToken != nil, let response = error as? GatewayResponseError,
                    response.method == "sessions.patch", response.code == "INVALID_REQUEST",
                    response.detailsReason == "ARCHIVE_UNDO_REQUIRES_RESTORE",
@@ -234,7 +234,7 @@ extension ChatSessionSidebarBatch {
 
     func restoreArchivedSnapshot(
         _ displayed: ChatSidebarArchiveRecovery,
-        owner: OChatSessionSidebarData?) async
+        owner: AurotroneChatSessionSidebarData?) async
     {
         let key = Self.archiveIdentity(displayed.row)
         guard archiveRecoveries[key]?.id == displayed.id else { return }
@@ -243,7 +243,7 @@ extension ChatSessionSidebarBatch {
             self.restoreNotices.insert(.notSent)
             return
         }
-        let errorKey = OChatSessionSidebarData.identity(displayed.row)
+        let errorKey = AurotroneChatSessionSidebarData.identity(displayed.row)
         if self.errors[errorKey] == displayed.message { self.errors[errorKey] = nil }
         // A separate user choice starts ordinary Restore; it never sends a pin or redeems the receipt.
         _ = await self.patchArchive(
@@ -257,7 +257,7 @@ extension ChatSessionSidebarBatch {
         return receipt
     }
 
-    func undoArchive(_ receipt: ChatSidebarArchiveReceipt, owner: OChatSessionSidebarData?) async {
+    func undoArchive(_ receipt: ChatSidebarArchiveReceipt, owner: AurotroneChatSessionSidebarData?) async {
         let connection = receipt.connection
         guard connection.isCurrent() else {
             notices = [String(localized: "The Gateway changed. Archive Undo is no longer available.")]
@@ -284,19 +284,19 @@ extension ChatSessionSidebarBatch {
 }
 
 extension ChatSessionSidebar {
-    func isCurrentArchiveTarget(_ row: OChatSessionEntry) -> Bool {
+    func isCurrentArchiveTarget(_ row: AurotroneChatSessionEntry) -> Bool {
         // An old archive ACK cannot navigate away from an admitted replacement.
         viewModel.sidebarData?.row(key: row.key, agentID: row.agentId)?.sessionId == row.sessionId &&
             isCurrentInteractionRow(row)
     }
 
-    func archiveSidebarSession(_ session: OChatSessionEntry) async {
+    func archiveSidebarSession(_ session: AurotroneChatSessionEntry) async {
         if session.isArchived {
             await viewModel.restoreSession(session)
             return
         }
         var row = session
-        row.agentId = OChatSessionKey.agentID(from: row.key) ??
+        row.agentId = AurotroneChatSessionKey.agentID(from: row.key) ??
             viewModel.sessionMutationTarget(key: row.key, agentID: row.agentId).agentID
         if viewModel.isAttachmentOwnerPinned,
            isCurrentInteractionRow(row)
@@ -391,7 +391,7 @@ private struct ChatSidebarArchiveNotice: View {
                 Button(String(localized: "Dismiss"), systemImage: "xmark") { self.batch.archiveUndo = nil }
                     .labelStyle(.iconOnly).focused(self.$focus, equals: .dismiss)
             }
-            .font(OChatTypography.caption).padding(8)
+            .font(AurotroneChatTypography.caption).padding(8)
             .onHover { self.hovered = $0
                 self.pause()
             }

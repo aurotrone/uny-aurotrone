@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   resolvePluginNpmGenerationProjectDir,
   resolvePluginNpmProjectDir,
@@ -13,7 +13,7 @@ export const fence = { assertCurrent() {} };
 export const config = { plugins: { enabled: false } };
 export const packageName = "@example/cohort-fixture";
 
-export function generation(state: OTestState, version: string, pluginId = "fixture") {
+export function generation(state: AurotroneTestState, version: string, pluginId = "fixture") {
   writeManagedNpmPlugin({ stateDir: state.stateDir, packageName, pluginId, version });
   const npmDir = state.statePath("npm");
   const npmRoot = resolvePluginNpmGenerationProjectDir({

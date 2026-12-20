@@ -4,9 +4,9 @@ metadata:
   namespace: aurotrone
   name: zai-glm-5-4
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/extensions/zai/o.plugin.json
+    - uri: https://github.com/aurotrone/aurotrone/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/extensions/zai/aurotrone.plugin.json
       revision: b63b1e1ee193ce89448550b133dd2cfe26cba503
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [zai]
   runtimes: [embedded]

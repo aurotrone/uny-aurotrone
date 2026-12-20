@@ -43,7 +43,7 @@ if (snapshotPath) {
     resolve(specifier, context, nextResolve) {
       if (
         context.parentURL === baseline.href &&
-        (specifier.startsWith("./") || specifier.startsWith("o/"))
+        (specifier.startsWith("./") || specifier.startsWith("aurotrone/"))
       ) {
         return nextResolve(specifier, { ...context, parentURL: snapshotUrl.href });
       }
@@ -72,7 +72,7 @@ const send = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
 lines.on("line", (line) => {
   const { id, method, params } = JSON.parse(line);
   if (method === "initialize") {
-    send({ id, result: { userAgent: ${JSON.stringify(`o/${CODEX_APP_SERVER_VERSION}`)} } });
+    send({ id, result: { userAgent: ${JSON.stringify(`aurotrone/${CODEX_APP_SERVER_VERSION}`)} } });
   } else if (method === "turn/start") {
     if (params.threadId.startsWith("retire")) {
       send({ method: "item/started", params: { item: { type: "commandExecution" } } });

@@ -69,10 +69,10 @@ suite.define(() => {
           ],
           historyMessages: [
             chatMessage("assistant", "Paste the design brief here and I’ll check the layout.", {
-              __o: { id: "brief-intro", seq: 1 },
+              __aurotrone: { id: "brief-intro", seq: 1 },
             }),
             chatMessage("user", prompt, {
-              __o: {
+              __aurotrone: {
                 id: "user-wrap",
                 seq: 2,
                 senderId: "profile-casey",
@@ -81,10 +81,10 @@ suite.define(() => {
               },
             }),
             chatMessage("assistant", "Got it. Which size should I check first?", {
-              __o: { id: "brief-response", seq: 3 },
+              __aurotrone: { id: "brief-response", seq: 3 },
             }),
             chatMessage("user", "Start with this one:\n\n```text\nsmall\n```", {
-              __o: { id: "user-short", seq: 4 },
+              __aurotrone: { id: "user-short", seq: 4 },
             }),
           ],
         });
@@ -331,7 +331,7 @@ suite.define(() => {
               role: index % 2 === 0 ? "user" : "assistant",
               content: [{ type: "text", text: `Earlier diagnostic turn ${index}` }],
               timestamp: Date.now() - 40 + index,
-              __o: { id: `earlier-diagnostic-${index}`, seq: index + 1 },
+              __aurotrone: { id: `earlier-diagnostic-${index}`, seq: index + 1 },
             })),
             ...(
               [
@@ -343,7 +343,7 @@ suite.define(() => {
             ).map(([role, text, id], index) =>
               chatMessage(role, text, {
                 timestamp: Date.now() + index,
-                __o: { id, seq: 41 + index },
+                __aurotrone: { id, seq: 41 + index },
               }),
             ),
           ],

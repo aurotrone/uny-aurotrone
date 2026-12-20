@@ -53,7 +53,7 @@ const [storage, lifecycle, admission, background, diagnostics, logging, database
     import("../../src/sessions/background-session-result.js"),
     import("../../src/infra/diagnostic-events.js"),
     import("../../src/logging/logger.js"),
-    import("../../src/state/o-agent-db.js"),
+    import("../../src/state/aurotrone-agent-db.js"),
     import("../../src/infra/gateway-active-work.js"),
     import("../../src/shared/deferred.js"),
   ]);
@@ -161,7 +161,7 @@ try {
   loop.disable();
   observer.disconnect();
   await logging.flushLogger();
-  await database.closeOAgentDatabasesAsync(root);
+  await database.closeAurotroneAgentDatabasesAsync(root);
 }
 const cpu = process.cpuUsage(cpuStart);
 const logs = (await readFile(logPath, "utf8"))

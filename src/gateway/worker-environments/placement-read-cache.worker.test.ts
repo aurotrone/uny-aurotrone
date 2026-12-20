@@ -4,15 +4,15 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { placementAuthorityOwnerFor } from "./placement-authority-owner.js";
 import { createWorkerPlacementDiskSpaceMonitor } from "./placement-disk-space.js";
@@ -30,8 +30,8 @@ describe("worker placement authority existing coverage", () => {
     afterEach(async () => {
       try {
         await drainGlobalSingletonLifecycleState();
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         cleanup();
       } finally {
         vi.restoreAllMocks();
@@ -40,12 +40,12 @@ describe("worker placement authority existing coverage", () => {
     }),
   );
 
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let reader: ReturnType<typeof createWorkerSessionPlacementStore>;
   let writer: ReturnType<typeof createWorkerSessionPlacementStore>;
   beforeEach(() => {
     vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("placement-read-cache-"));
-    database = openOStateDatabase();
+    database = openAurotroneStateDatabase();
     reader = createWorkerSessionPlacementStore({ database });
     writer = createWorkerSessionPlacementStore({ database });
   });
@@ -53,7 +53,7 @@ describe("worker placement authority existing coverage", () => {
   describe("worker placement read cache", () => {
     it("keeps the syncing owner when a read captured during commit returns its older snapshot", async () => {
       vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("placement-pending-replica-"));
-      const snapshotDatabase = openOStateDatabase();
+      const snapshotDatabase = openAurotroneStateDatabase();
       const store = createWorkerSessionPlacementStore({ database: snapshotDatabase });
       const identity = {
         sessionId: "dispatch",
@@ -69,7 +69,7 @@ describe("worker placement authority existing coverage", () => {
         patch: { environmentId: "dispatch-environment" },
       });
       const snapshot = await store.readProjection([identity.sessionId], { current: true });
-      const databaseIdentity = requireOStateDatabaseIdentity({ db: snapshotDatabase.db });
+      const databaseIdentity = requireAurotroneStateDatabaseIdentity({ db: snapshotDatabase.db });
       let publishRead: ReturnType<typeof capturePlacementReplicaRead> | undefined;
       const createAdmission = operationAdmission.createSqliteWorkerOperationAdmission;
       vi.spyOn(operationAdmission, "createSqliteWorkerOperationAdmission").mockImplementationOnce(
@@ -97,7 +97,7 @@ describe("worker placement authority existing coverage", () => {
     });
 
     it("reuses empty recovery candidates and sees committed work across stores", async () => {
-      const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       const recoveryReadCount = () =>
         reads.mock.calls.filter(
           ([, command]) => command.type === "workers.placementRecoveryCandidates",
@@ -144,9 +144,9 @@ describe("worker placement authority existing coverage", () => {
     it("returns overlapping recovery snapshots without caching an invalidated empty result", async () => {
       const captured = createDeferred();
       const release = createDeferred();
-      const execute = stateReads.executeExistingOStateRead;
+      const execute = stateReads.executeExistingAurotroneStateRead;
       let hold = true;
-      vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(
+      vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
         async (...args) => {
           const result = await execute(...args);
           if (args[1].type === "workers.placementRecoveryCandidates" && hold) {
@@ -203,9 +203,9 @@ describe("worker placement authority existing coverage", () => {
     });
 
     it("does not publish an empty full scan that predates a dispatch", async () => {
-      const run = stateWorker.runOStateWorkerOperation;
+      const run = stateWorker.runAurotroneStateWorkerOperation;
       const identity = sessionIdentity("overlapping-inventory");
-      vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+      vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
         (context, request, options) =>
           run(context, request, options).then(async (records) => {
             await writer.startDispatch(identity);
@@ -223,11 +223,11 @@ describe("worker placement authority existing coverage", () => {
 
     it("cannot certify emptiness across a pending native receipt", async () => {
       const publication = stagePlacementWorkspaceJournalWorkerPublication(
-        requireOStateDatabaseIdentity(database),
+        requireAurotroneStateDatabaseIdentity(database),
         "uncertain-journal",
       );
-      const run = stateWorker.runOStateWorkerOperation;
-      vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementationOnce(
+      const run = stateWorker.runAurotroneStateWorkerOperation;
+      vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementationOnce(
         (context, request, options) =>
           run(context, request, options).then((records) => {
             publication.invalidate();
@@ -236,7 +236,7 @@ describe("worker placement authority existing coverage", () => {
       );
       try {
         expect(await reader.listAsync()).toEqual([]);
-        const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+        const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
         const inventory = await reader.prepareMaintenancePlacements();
         try {
           expect([...inventory.placements]).toEqual([]);
@@ -287,7 +287,7 @@ describe("worker placement authority existing coverage", () => {
       const unsubscribe = reader.subscribeChanges(() => monitor.invalidate());
       try {
         expect(await reader.listAsync()).toEqual([]);
-        const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+        const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
         await monitor.sweep();
         await monitor.sweep();
         expect(reads).not.toHaveBeenCalled();
@@ -353,7 +353,7 @@ describe("worker placement authority existing coverage", () => {
         if (preloaded) {
           expect((await reader.readProjection([identity.sessionId])).placements.size).toBe(0);
         }
-        const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+        const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
         const claim = await writer.claimTurn({
           ...identity,
           owner: { kind: "local" },
@@ -381,7 +381,7 @@ describe("worker placement authority existing coverage", () => {
     it("updates prepared preservation from non-local writer receipts", async () => {
       const initial = await reader.prepareMaintenancePlacements();
       initial.release();
-      const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       const claim = await writer.claimTurn({
         ...sessionIdentity("local"),
         owner: { kind: "local" },
@@ -390,7 +390,7 @@ describe("worker placement authority existing coverage", () => {
       });
       await writer.releaseTurnIfOwned(claim);
       const unchanged = await reader.prepareMaintenancePlacements();
-      const owner = placementAuthorityOwnerFor(requireOStateDatabaseIdentity(database));
+      const owner = placementAuthorityOwnerFor(requireAurotroneStateDatabaseIdentity(database));
       const iterations = vi.spyOn(owner.placements, Symbol.iterator);
       await writer.releaseTurnIfOwned(
         await writer.claimTurn({

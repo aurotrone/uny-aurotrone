@@ -1,7 +1,7 @@
 import Darwin
 import Dispatch
 import Foundation
-import ONativeState
+import AurotroneNativeState
 @testable import Aurotrone
 
 enum ExecApprovalsSocketTestSupport {
@@ -53,7 +53,7 @@ enum ExecApprovalsSocketTestSupport {
         let template = base.appendingPathComponent("XXXXXX", isDirectory: true).path
         // CuaDriverHostCoordinator.createSocketDirectory adds this 39-byte suffix.
         // Reserve its full sun_path budget before mkdtemp creates any fixture state.
-        let longestSocketPath = template + "/O/cua/0000000000000000/cua.sock"
+        let longestSocketPath = template + "/Aurotrone/cua/0000000000000000/cua.sock"
         guard longestSocketPath.utf8.count < MemoryLayout.size(ofValue: sockaddr_un().sun_path) else {
             throw NSError(domain: NSPOSIXErrorDomain, code: Int(ENAMETOOLONG), userInfo: [
                 NSLocalizedDescriptionKey:
@@ -76,10 +76,10 @@ enum ExecApprovalsSocketTestSupport {
     }
 
     static func seedLocalCredentials(in root: URL) throws {
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         try owner.writeReceipt(ClientCredentialReceipt(sharedFile: .inspect(
-            root.appendingPathComponent("state/o.sqlite"))))
+            root.appendingPathComponent("state/aurotrone.sqlite"))))
     }
 
     static func makeServer(

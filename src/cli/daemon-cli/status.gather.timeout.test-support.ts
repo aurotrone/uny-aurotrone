@@ -40,7 +40,7 @@ export function registerStatusTimeoutTests(params: {
                   actions: [
                     {
                       type: 0,
-                      path: "C:\\Fixture\\o.exe",
+                      path: "C:\\Fixture\\aurotrone.exe",
                       arguments: "gateway",
                       workingDirectory: "",
                     },

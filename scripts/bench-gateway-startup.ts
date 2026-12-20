@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../packages/normalization-core/src/record-coerce.ts";
 import type { InternalSessionEntry } from "../src/config/sessions/types.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../src/config/validation-core.js";
 import { isMainModule } from "../src/infra/is-main.js";
 import { writeBenchmarkJson } from "./lib/benchmark-harness.mts";
@@ -81,7 +81,7 @@ type FleetReader = Awaited<ReturnType<typeof seedFleetHistory>>;
 type GatewayBenchCase = {
   agentDatabaseMib?: number;
   agentTopology?: "incident-scale" | "single" | "shared-eleven-plus-distinct-one";
-  bundledPluginFixture?: OConfig;
+  bundledPluginFixture?: AurotroneConfig;
   completionTracePhase?: string;
   config: Record<string, unknown>;
   env?: Record<string, string>;
@@ -1139,12 +1139,12 @@ async function writeIncidentFixture(root: string, options: IncidentFixtureOption
   const env = { AUROTRONE_STATE_DIR: path.join(root, "state") };
   const [{ DatabaseSync }, agentDatabase, stateDatabase] = await Promise.all([
     import("node:sqlite"),
-    import("../src/state/o-agent-db.js"),
-    import("../src/state/o-state-db.js"),
+    import("../src/state/aurotrone-agent-db.js"),
+    import("../src/state/aurotrone-state-db.js"),
   ]);
-  const state = stateDatabase.openOStateDatabase({ env });
+  const state = stateDatabase.openAurotroneStateDatabase({ env });
   const agents = Array.from({ length: INCIDENT_WORKSPACE_COUNT }, (_, index) =>
-    agentDatabase.openOAgentDatabase({
+    agentDatabase.openAurotroneAgentDatabase({
       agentId: `incident-agent-${String(index + 1).padStart(2, "0")}`,
       env,
     }),
@@ -1155,8 +1155,8 @@ async function writeIncidentFixture(root: string, options: IncidentFixtureOption
     state.db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
     agents.forEach((agent) => agent.db.exec("PRAGMA wal_checkpoint(TRUNCATE);"));
   } finally {
-    agentDatabase.closeOAgentDatabasesForTest();
-    stateDatabase.closeOStateDatabaseForTest();
+    agentDatabase.closeAurotroneAgentDatabasesForTest();
+    stateDatabase.closeAurotroneStateDatabaseForTest();
   }
   const stateHandle = new DatabaseSync(statePath);
   try {
@@ -1185,7 +1185,7 @@ async function writeIncidentFixture(root: string, options: IncidentFixtureOption
 }
 
 async function withGatewayBenchRoot<T>(run: (root: string) => Promise<T>): Promise<T> {
-  const root = mkdtempSync(path.join(tmpdir(), "o-gateway-bench-"));
+  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-gateway-bench-"));
   try {
     return await run(root);
   } finally {
@@ -1213,7 +1213,7 @@ function writeConfig(root: string, benchCase: GatewayBenchCase): string {
     : null;
   if (benchCase.pluginMigrationFixture) {
     const pluginRoot = path.join(root, "plugins", "bench-plugin-01");
-    const manifestPath = path.join(pluginRoot, "o.plugin.json");
+    const manifestPath = path.join(pluginRoot, "aurotrone.plugin.json");
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     writeFileSync(
       manifestPath,
@@ -1228,7 +1228,7 @@ function writeConfig(root: string, benchCase: GatewayBenchCase): string {
     benchCase.id === "slowAgentDatabase"
       ? SLOW_DATABASE_AGENT_IDS.map((id) => ({ id, workspace: path.join(root, "workspace", id) }))
       : buildBenchAgentList(root, benchCase.agentTopology);
-  const plugins = benchCase.config.plugins as OConfig["plugins"];
+  const plugins = benchCase.config.plugins as AurotroneConfig["plugins"];
   const config = fixture
     ? {
         ...benchCase.config,
@@ -1284,8 +1284,8 @@ async function seedTeamBootPublication(
     import("../src/infra/executable-path.js"),
     import("../src/agents/worktrees/registry-run-end.worker.js"),
     import("../src/agents/worktrees/repository-paths.js"),
-    import("../src/state/o-state-db.js"),
-    import("../src/state/o-agent-db.js"),
+    import("../src/state/aurotrone-state-db.js"),
+    import("../src/state/aurotrone-agent-db.js"),
     import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     import("../src/gateway/github-publication-store.worker.js"),
     import("../src/gateway/github-publication-receipt.js"),
@@ -1337,7 +1337,7 @@ async function seedTeamBootPublication(
       "commit",
       "--allow-empty",
       "--message",
-      `test: synthetic published commit\n\nO-Publication: ${requestId}`,
+      `test: synthetic published commit\n\nAurotrone-Publication: ${requestId}`,
     );
   }
   const headCommit = git("-C", worktreePath, "rev-parse", "HEAD").toString().trim();
@@ -1355,7 +1355,7 @@ async function seedTeamBootPublication(
     createdAt: now,
     lastActiveAt: now,
   };
-  agentDb.runOAgentWriteTransaction(
+  agentDb.runAurotroneAgentWriteTransaction(
     (database) => {
       writeSessionEntry(database, sessionKey, {
         sessionId,
@@ -1368,7 +1368,7 @@ async function seedTeamBootPublication(
     },
     { agentId },
   );
-  stateDb.runOStateWriteTransaction((database) => {
+  stateDb.runAurotroneStateWriteTransaction((database) => {
     const { db } = database;
     insertRegistryWorktreeInDatabase(db, { record: worktree, provisionedPaths: [] });
     const request = { sessionKey, agentId, idempotencyKey: requestId, draft: false };
@@ -1484,11 +1484,11 @@ const receipts = ${JSON.stringify(receipts)};
   } else if (endpoint?.startsWith("repos/synthetic/startup/git/commits/")) {
     const receipt = receipts.find((row) => endpoint.endsWith("/" + row.headCommit));
     if (!receipt) throw new Error("Unknown mock GitHub commit");
-    result = { sha: receipt.headCommit, tree: { sha: receipt.workspaceTree }, parents: [{ sha: receipt.sourceHeadCommit }], message: "test: synthetic published commit\\n\\nO-Publication: " + receipt.requestId };
+    result = { sha: receipt.headCommit, tree: { sha: receipt.workspaceTree }, parents: [{ sha: receipt.sourceHeadCommit }], message: "test: synthetic published commit\\n\\nAurotrone-Publication: " + receipt.requestId };
   } else if (endpoint === "repos/synthetic/startup/pulls") {
     const receipt = receipts.find((row) => args.includes("head=synthetic:" + row.branch));
     if (!receipt) throw new Error("Unknown mock GitHub branch");
-    result = [{ url: "https://github.com/synthetic/startup/pull/" + (receipts.indexOf(receipt) + 1), userId: 1, state: "open", body: "<!-- o-publication:" + receipt.requestId + " -->", headSha: receipt.headCommit, headRef: receipt.branch, baseRef: "main" }];
+    result = [{ url: "https://github.com/synthetic/startup/pull/" + (receipts.indexOf(receipt) + 1), userId: 1, state: "open", body: "<!-- aurotrone-publication:" + receipt.requestId + " -->", headSha: receipt.headCommit, headRef: receipt.branch, baseRef: "main" }];
   } else throw new Error("Unexpected mock GitHub endpoint: " + endpoint);
   const startedAtMs = Date.now();
   await setTimeout(${delayMs});
@@ -1504,11 +1504,11 @@ async function inspectPublicationApiFixture(
   root: string,
 ): Promise<NonNullable<GatewaySample["publicationApi"]>> {
   const env = createGatewayBenchEnv(root, path.join(root, "aurotrone.json"), {});
-  const stateDb = await import("../src/state/o-state-db.js");
+  const stateDb = await import("../src/state/aurotrone-state-db.js");
   const previousEnv = process.env;
   process.env = env;
   try {
-    const database = stateDb.openOStateDatabase({ env });
+    const database = stateDb.openAurotroneStateDatabase({ env });
     const { listSharedGitHubPublicationsInDatabase } =
       await import("../src/gateway/github-publication-store.worker.js");
     const receipts = listSharedGitHubPublicationsInDatabase(database.db, {}).map(
@@ -1524,18 +1524,18 @@ async function inspectPublicationApiFixture(
       : [];
     return { calls, receipts };
   } finally {
-    await stateDb.closeOStateDatabaseAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
     process.env = previousEnv;
   }
 }
 
 async function inspectTeamBootPluginMigrations(root: string) {
   const env = createGatewayBenchEnv(root, path.join(root, "aurotrone.json"), {});
-  const stateDb = await import("../src/state/o-state-db.js");
+  const stateDb = await import("../src/state/aurotrone-state-db.js");
   const previousEnv = process.env;
   process.env = env;
   try {
-    const { db } = stateDb.openOStateDatabase({ env });
+    const { db } = stateDb.openAurotroneStateDatabase({ env });
     const counts = db
       .prepare(
         `SELECT COUNT(*) AS total,
@@ -1552,7 +1552,7 @@ async function inspectTeamBootPluginMigrations(root: string) {
     }
     return { total: counts.total, completed: counts.completed };
   } finally {
-    await stateDb.closeOStateDatabaseAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
     process.env = previousEnv;
   }
 }
@@ -1566,8 +1566,8 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
   try {
     const [agentDb, stateDb, { writeSessionEntry }, { writeConfigMachineStateAsync }] =
       await Promise.all([
-        import("../src/state/o-agent-db.js"),
-        import("../src/state/o-state-db.js"),
+        import("../src/state/aurotrone-agent-db.js"),
+        import("../src/state/aurotrone-state-db.js"),
         import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
         import("../src/state/config-machine-state-async.js"),
       ]);
@@ -1582,8 +1582,8 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
     try {
       for (const { id: agentId, workspace } of agents) {
         mkdirSync(workspace, { recursive: true });
-        const database = agentDb.openOAgentDatabase({ agentId, env });
-        agentDb.runOAgentWriteTransaction(
+        const database = agentDb.openAurotroneAgentDatabase({ agentId, env });
+        agentDb.runAurotroneAgentWriteTransaction(
           (writable) => {
             for (let index = 0; index < 1250; index++) {
               const entry: InternalSessionEntry = {
@@ -1611,7 +1611,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         const targetBytes = ((benchCase.agentDatabaseMib ?? 0) * 1024 * 1024) / agents.length;
         let message = 0;
         while (statSync(database.path).size < targetBytes) {
-          agentDb.runOAgentWriteTransaction(
+          agentDb.runAurotroneAgentWriteTransaction(
             (writable) => {
               for (let index = 0; index < 32; index++) {
                 const sessionIndex = message % 1250;
@@ -1660,7 +1660,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         }
         databasePaths.push(database.path);
       }
-      const state = stateDb.openOStateDatabase({ env });
+      const state = stateDb.openAurotroneStateDatabase({ env });
       statePath = state.path;
       if (benchCase.pluginMigrationFixture) {
         const { recordDeferredPluginMigrationsInTransaction } =
@@ -1670,7 +1670,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
           reason: "Synthetic config-only completion fixture",
           command: "aurotrone doctor --fix",
         };
-        stateDb.runOStateWriteTransaction(
+        stateDb.runAurotroneStateWriteTransaction(
           ({ db }) => {
             recordDeferredPluginMigrationsInTransaction(db, { pending: [obligation] });
             if (benchCase.pluginMigrationFixture === "deferred") {
@@ -1733,7 +1733,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
       }
       if (benchCase.heldAgentSchema) {
         const agentId = "retained-benchmark";
-        heldAgentPath = agentDb.openOAgentDatabase({ agentId, env }).path;
+        heldAgentPath = agentDb.openAurotroneAgentDatabase({ agentId, env }).path;
         const { writeAcpSessionMetaForMigration } =
           await import("../src/acp/runtime/session-meta.js");
         writeAcpSessionMetaForMigration({
@@ -1752,7 +1752,7 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         });
         const { beginAgentDeletionJournalInDatabase, completeAgentDeletionJournalInDatabase } =
           await import("../src/state/agent-deletion-journal.js");
-        stateDb.runOStateWriteTransaction(
+        stateDb.runAurotroneStateWriteTransaction(
           (database) => {
             beginAgentDeletionJournalInDatabase(database, {
               agentId,
@@ -1772,8 +1772,8 @@ async function seedTeamBootFixture(root: string, benchCase: GatewayBenchCase): P
         );
       }
     } finally {
-      await agentDb.closeOAgentDatabasesAsync();
-      await stateDb.closeOStateDatabaseAsync();
+      await agentDb.closeAurotroneAgentDatabasesAsync();
+      await stateDb.closeAurotroneStateDatabaseAsync();
     }
     if (heldAgentPath) {
       const { DatabaseSync } = await import("node:sqlite");
@@ -1826,7 +1826,7 @@ async function seedSlowAgentFixture(root: string, mib: number, gateDelayMs: numb
   process.env = { ...env };
   try {
     const [agentDb, { writeSessionEntry }] = await Promise.all([
-      import("../src/state/o-agent-db.js"),
+      import("../src/state/aurotrone-agent-db.js"),
       import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     ]);
     const now = Date.now() - 60_000;
@@ -1834,8 +1834,8 @@ async function seedSlowAgentFixture(root: string, mib: number, gateDelayMs: numb
     let slowPath = "";
     try {
       for (const agentId of SLOW_DATABASE_AGENT_IDS) {
-        const database = agentDb.openOAgentDatabase({ agentId, env });
-        agentDb.runOAgentWriteTransaction(
+        const database = agentDb.openAurotroneAgentDatabase({ agentId, env });
+        agentDb.runAurotroneAgentWriteTransaction(
           (writable) => {
             writeSessionEntry(writable, `agent:${agentId}:bench-0`, {
               sessionId: `slow-db-bench-${agentId}`,
@@ -1864,7 +1864,7 @@ async function seedSlowAgentFixture(root: string, mib: number, gateDelayMs: numb
         databases.push({ agentId, path: database.path });
       }
     } finally {
-      await agentDb.closeOAgentDatabasesAsync();
+      await agentDb.closeAurotroneAgentDatabasesAsync();
     }
     writeFileSync(
       path.join(root, "slow-agent-fixture.json"),
@@ -2095,7 +2095,7 @@ async function captureStartupHeapProfile(
     };
     const onExit = () => onError(new Error("Gateway exited before startup heap capture completed"));
     const onMessage = (message: unknown) => {
-      if (!isRecord(message) || message.type !== "o-startup-heap:captured") {
+      if (!isRecord(message) || message.type !== "aurotrone-startup-heap:captured") {
         return;
       }
       if (typeof message.error === "string") {
@@ -2112,7 +2112,7 @@ async function captureStartupHeapProfile(
     child.on("message", onMessage);
     child.once("exit", onExit);
     child.once("error", onError);
-    child.send({ type: "o-startup-heap:capture", outputPath }, (error) => {
+    child.send({ type: "aurotrone-startup-heap:capture", outputPath }, (error) => {
       if (error) {
         onError(error);
       }
@@ -2137,7 +2137,7 @@ async function captureStartupExitListeners(
     };
     const onExit = () => onError(new Error("Gateway exited before exit-listener capture"));
     const onMessage = (message: { type?: string; exitListeners?: ExitListenerSnapshot }) => {
-      if (message?.type !== "o-startup-exit-listeners:captured" || !message.exitListeners) {
+      if (message?.type !== "aurotrone-startup-exit-listeners:captured" || !message.exitListeners) {
         return;
       }
       cleanup();
@@ -2150,7 +2150,7 @@ async function captureStartupExitListeners(
     child.on("message", onMessage);
     child.once("exit", onExit);
     child.once("error", onError);
-    child.send({ type: "o-startup-exit-listeners:capture" }, (error) => {
+    child.send({ type: "aurotrone-startup-exit-listeners:capture" }, (error) => {
       if (error) {
         onError(error);
       }
@@ -2844,7 +2844,7 @@ async function main() {
         readFileSync(path.join(options.fixtureRoot, "team-boot-fixture.json"), "utf8"),
       ) as {
         agentDatabaseMib?: number;
-        bundledPluginFixture?: OConfig;
+        bundledPluginFixture?: AurotroneConfig;
         publicationGitDelayMs?: number;
         publicationApiDelayMs?: number;
         teamScale?: boolean;

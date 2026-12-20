@@ -1,4 +1,4 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { WebhookContext } from "../types.js";
 
@@ -6,8 +6,8 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -96,7 +96,7 @@ describe("PlivoProvider", () => {
 
   it("pins call-control transfer URLs to the configured publicUrl path", async () => {
     const provider = new PlivoProvider(PROVIDER_CONFIG, {
-      publicUrl: "https://voice.o.ai/voice/webhook?provider=plivo",
+      publicUrl: "https://voice.aurotrone.ai/voice/webhook?provider=plivo",
     });
     provider.parseWebhookEvent(
       context({
@@ -111,7 +111,7 @@ describe("PlivoProvider", () => {
       JSON.stringify({
         legs: "aleg",
         aleg_url:
-          "https://voice.o.ai/voice/webhook?provider=plivo&flow=xml-speak&callId=internal-call-id",
+          "https://voice.aurotrone.ai/voice/webhook?provider=plivo&flow=xml-speak&callId=internal-call-id",
         aleg_method: "POST",
       }),
     );

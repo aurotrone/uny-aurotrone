@@ -55,7 +55,7 @@ suite.define(() => {
         await page.goto(url);
         const toggle = page.getByRole("checkbox", { name: "Modify prompts", exact: true });
         await toggle.waitFor();
-        const editor = await page.locator("o-plugin-settings-editor").elementHandle();
+        const editor = await page.locator("aurotrone-plugin-settings-editor").elementHandle();
         const connects = (await gateway.getRequests("connect")).length;
         await gateway.deferNext("config.set");
         await toggle.click();

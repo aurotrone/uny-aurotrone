@@ -109,7 +109,7 @@ export function createHeldAnchorPreparation(
       const released = new Promise(resolve => { release = resolve; });
       probe.on("data", () => release());
       if (process.versions.bun) probe.connect({ fd: 6 });
-      globalThis[Symbol.for("o.anchor-preparation-test")] = {
+      globalThis[Symbol.for("aurotrone.anchor-preparation-test")] = {
         emit,
         released,
         observeDuplicateStart() {
@@ -136,7 +136,7 @@ export function createHeldAnchorPreparation(
         filter: fixtureSourceFileFilter([${JSON.stringify(pathToFileURL(anchorArgv.at(-1)!).href)}]),
         transform(_url, readSource) {
           const original = readSource();
-          const gate = 'globalThis[Symbol.for("o.anchor-preparation-test")]';
+          const gate = 'globalThis[Symbol.for("aurotrone.anchor-preparation-test")]';
           const preparations = [];
           const visit = node => {
             if (!node || typeof node !== "object") return;

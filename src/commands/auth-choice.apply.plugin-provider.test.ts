@@ -496,7 +496,7 @@ describe("applyAuthChoiceLoadedPluginProvider", () => {
           },
         },
       },
-      env: { AUROTRONE_STATE_DIR: "/tmp/o-state" },
+      env: { AUROTRONE_STATE_DIR: "/tmp/aurotrone-state" },
       runtime: {} as ApplyAuthChoiceParams["runtime"],
       prompter: {
         note,
@@ -522,7 +522,7 @@ describe("applyAuthChoiceLoadedPluginProvider", () => {
       "Provider notes",
     );
     expect(persistAuthProfileBatch).toHaveBeenCalledWith(
-      expect.objectContaining({ stateDir: "/tmp/o-state" }),
+      expect.objectContaining({ stateDir: "/tmp/aurotrone-state" }),
     );
     expect(events).toEqual(["note", "lock"]);
   });

@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
@@ -38,7 +38,7 @@ it.for([
   async ({ modelId, config, updates }, context) => {
     const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       context.onTestFinished(async () => {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         cleanup();
       }),
     );

@@ -3,18 +3,18 @@ import path from "node:path";
 import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
 import { z } from "zod";
 import type { DoctorRehearsalDatabaseCoverage } from "../commands/doctor-rehearsal-databases.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  AurotroneStateDatabaseCache,
-} from "../state/o-state-db-cache.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAuroStateDatabaseCache,
+} from "../state/aurotrone-state-db-cache.js";
 import {
-  getODatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
   maintenanceOwnerHasSourceCustody,
   maintenanceOwnerMayCopySourcesInProcess,
-} from "../state/o-state-maintenance-context.js";
+} from "../state/aurotrone-state-maintenance-context.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import type { BackupEngine } from "./database-engine/types.js";
@@ -105,7 +105,7 @@ export type UpdateDatabaseBackup = z.infer<typeof UpdateDatabaseBackupSchema> & 
 type BackupInput = {
   backupRoot: string;
   stateDir: string;
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   additionalPaths?: readonly string[];
   additionalFiles?: readonly string[];
@@ -234,7 +234,7 @@ export async function createUpdateDatabaseBackupInProcess(
   );
   const { createStoppedSqliteSnapshot, createVerifiedSqliteSnapshot } =
     await import("./sqlite-snapshot.js");
-  const { AGENT_FTS_SCHEMAS } = await import("../state/o-agent-fts-schema.js");
+  const { AGENT_FTS_SCHEMAS } = await import("../state/aurotrone-agent-fts-schema.js");
   const databases: UpdateDatabaseBackup["databases"] = [];
   const sourceGenerations: UpdateDatabaseBackup["sourceGenerations"] = Object.fromEntries(
     inventory.missing.map((file) => [file, null]),
@@ -399,7 +399,7 @@ export async function createUpdateDatabaseBackupInProcess(
               input.postgresSchemaCaptures &&
               resolvePathViaExistingAncestorSync(sourcePath) !==
                 resolvePathViaExistingAncestorSync(
-                  path.join(input.stateDir, "state", "o.sqlite"),
+                  path.join(input.stateDir, "state", "aurotrone.sqlite"),
                 );
             await capturePostgresBackup({
               sourcePath,
@@ -447,7 +447,7 @@ export async function createUpdateDatabaseBackupInProcess(
             sharedDatabaseImage: input.stopped
               ? databases.find(
                   (database) =>
-                    database.path === path.resolve(input.stateDir, "state", "o.sqlite"),
+                    database.path === path.resolve(input.stateDir, "state", "aurotrone.sqlite"),
                 )?.snapshotPath
               : undefined,
           }),
@@ -533,8 +533,8 @@ export async function createUpdateDatabaseBackup({
     }
     let retainOwner = false;
     try {
-      await closeOStateDatabaseByPathAsync(
-        path.join(input.stateDir, "state", "o.sqlite"),
+      await closeAurotroneStateDatabaseByPathAsync(
+        path.join(input.stateDir, "state", "aurotrone.sqlite"),
       );
       owner.assertCurrent();
       return await owner.run(async () => {
@@ -596,12 +596,12 @@ export async function createUpdateDatabaseBackup({
         backupRoot,
         stagingRoot: directory,
       };
-      const shared = path.resolve(input.stateDir, "state", "o.sqlite");
-      const scope = getODatabaseMaintenanceScope();
+      const shared = path.resolve(input.stateDir, "state", "aurotrone.sqlite");
+      const scope = getAurotroneDatabaseMaintenanceScope();
       const custody =
         acquisition?.mode === "maintenance-owner" &&
         maintenanceOwnerHasSourceCustody(scope, shared) &&
-        !AurotroneStateDatabaseCache.isOStateDatabaseOpen(shared);
+        !openAuroStateDatabaseCache.isAurotroneStateDatabaseOpen(shared);
       const engines = custody
         ? withArtifactPreservingStateReads(() => readBackupEngines(prepared.paths))
         : undefined;
@@ -641,14 +641,14 @@ export async function createUpdateDatabaseBackup({
       ].filter((file) => !rehearsal?.excludes(file));
       let originalCaptureSourcePaths: string[] | undefined;
       if (purpose === "original-state" && custody) {
-        const { isOAgentDatabaseOpen } = await import("../state/o-agent-db.js");
+        const { isAurotroneAgentDatabaseOpen } = await import("../state/aurotrone-agent-db.js");
         originalCaptureSourcePaths = [
           ...new Set(files.map(resolvePathViaExistingAncestorSync)),
         ].filter(
           (file) =>
             maintenanceOwnerHasSourceCustody(scope, file) &&
-            !AurotroneStateDatabaseCache.isOStateDatabaseOpen(file) &&
-            !isOAgentDatabaseOpen(file),
+            !openAuroStateDatabaseCache.isAurotroneStateDatabaseOpen(file) &&
+            !isAurotroneAgentDatabaseOpen(file),
         );
       }
       rehearsal?.assertCurrent();

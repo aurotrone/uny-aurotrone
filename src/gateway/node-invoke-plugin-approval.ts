@@ -15,7 +15,7 @@ import {
   resolvePluginApprovalTimeoutMs,
 } from "../infra/plugin-approvals.js";
 import type { PluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.types.js";
-import type { OPluginNodeInvokePolicyContext } from "../plugins/types.js";
+import type { AurotronePluginNodeInvokePolicyContext } from "../plugins/types.js";
 import type { AgentRuntimeIdentity } from "./agent-runtime-identity-token.js";
 import {
   resolveNodeInvokePlacementGrant,
@@ -49,7 +49,7 @@ export function createPluginNodeInvokeApprovalRuntime(params: {
   command: string;
   approvalScope?: string;
   nodeSession: NodeSession;
-  risk: OPluginNodeInvokePolicyContext["risk"];
+  risk: AurotronePluginNodeInvokePolicyContext["risk"];
   standingGrantAuthorization: NodeInvokePlacementGrantAuthorization;
   placementGrantAuthority?: NonNullable<
     PluginRuntimeGatewayRequestScope["nodePlacementGrantAuthority"]
@@ -60,7 +60,7 @@ export function createPluginNodeInvokeApprovalRuntime(params: {
     accountId?: unknown;
     threadId?: unknown;
   };
-}): OPluginNodeInvokePolicyContext["approvals"] | undefined {
+}): AurotronePluginNodeInvokePolicyContext["approvals"] | undefined {
   const manager = params.context.pluginApprovalManager;
   if (!manager) {
     return undefined;

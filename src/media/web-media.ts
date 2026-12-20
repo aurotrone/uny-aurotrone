@@ -20,9 +20,9 @@ import { formatErrorMessage } from "../infra/errors.js";
 import { FsSafeError } from "../infra/fs-safe.js";
 import type { PinnedDispatcherPolicy, SsrFPolicy } from "../infra/net/ssrf.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { resolveUserPath } from "../utils.js";
 import { readOutboundMediaFile } from "./bounded-read-file.js";
 import { readRemoteMediaBuffer } from "./fetch.js";
@@ -161,7 +161,7 @@ function resolveLocalMediaFileName(filePath: string): string | undefined {
 
 async function getTrustedGeneratedHtmlMarker(
   resolvedFilePath: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<{ sha256: string; size: number } | undefined> {
   try {
     const reply = await readGeneratedHtmlProvenance(context, {
@@ -183,9 +183,9 @@ async function resolveTrustedGeneratedHostReadHtml(
   if (!filePath) {
     return undefined;
   }
-  let context: OStateWorkerContext | undefined;
+  let context: AurotroneStateWorkerContext | undefined;
   try {
-    context = captureOStateWorkerContext();
+    context = captureAurotroneStateWorkerContext();
   } catch (error) {
     logVerbose(`trusted-html admission failed: ${formatErrorMessage(error)}`);
   }
@@ -196,7 +196,7 @@ async function resolveTrustedGeneratedHostReadHtml(
   }
   const [resolvedFilePath, tmpRoot, outboundRoot] = await Promise.all([
     realpath(filePath).catch(() => undefined),
-    realpath(resolvePreferredOTmpDir()).catch(() => undefined),
+    realpath(resolvePreferredAurotroneTmpDir()).catch(() => undefined),
     realpath(outboundPath).catch(() => undefined),
   ]);
   if (!resolvedFilePath) {
@@ -217,7 +217,7 @@ export async function markTrustedGeneratedHtmlPath(
   filePath: string,
   contents: Buffer,
 ): Promise<void> {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const outboundPath = path.join(getMediaDir(), "outbound");
   const sha256 = createHash("sha256").update(contents).digest("hex");
   const sizeBytes = contents.length;
@@ -242,7 +242,7 @@ export async function markTrustedGeneratedHtmlPath(
 }
 
 export async function pruneStaleTrustedGeneratedHtmlMarkers(): Promise<void> {
-  await pruneGeneratedHtmlProvenance(captureOStateWorkerContext());
+  await pruneGeneratedHtmlProvenance(captureAurotroneStateWorkerContext());
 }
 
 function formatCapLimit(label: string, cap: number, size: number): string {

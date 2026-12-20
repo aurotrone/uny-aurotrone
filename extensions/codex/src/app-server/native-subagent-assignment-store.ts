@@ -1,7 +1,7 @@
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { createPreparedNativeSessionBindingAuthority } from "o/plugin-sdk/agent-harness-session-runtime";
-import type { captureSessionEntryCurrentCheckAsync } from "o/plugin-sdk/session-binding-runtime";
-import { appendSessionTranscriptMessageByIdentityStrict } from "o/plugin-sdk/session-transcript-runtime";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createPreparedNativeSessionBindingAuthority } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import type { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { appendSessionTranscriptMessageByIdentityStrict } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import type { CodexNativeSubagentHistoryOwner } from "./native-subagent-history-owner.js";
 import type { CodexNativeSubagentAssignmentStore } from "./native-subagent-pending-assignments.js";
 import type { CodexNativeSubagentSubmissionStore } from "./native-subagent-submission.js";
@@ -93,7 +93,7 @@ export function createNativeSubagentAssignmentStore(params: {
             updateMode: "inline",
             message: {
               role: "custom",
-              customType: "o.system-note",
+              customType: "aurotrone.system-note",
               display: true,
               content:
                 `A Codex subagent finished with status ${undelivered.status}, but its result couldn't be delivered to this chat, and Aurotrone has stopped trying. Its result is in the subagent's Codex thread history (thread ${assignment.childThreadId}${assignment.nativeTurnId ? `, turn ${assignment.nativeTurnId}` : ""}; child session key: ${assignment.runId}).`.slice(

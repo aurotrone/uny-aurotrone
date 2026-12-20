@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWizardPrompter as createPrompter } from "../../test/helpers/auth-wizard.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import type { GatewayBonjourBeacon } from "../infra/bonjour-discovery.js";
 import { captureEnv } from "../test-utils/env.js";
@@ -31,8 +31,8 @@ vi.mock("./onboard-helpers.js", () => ({
 }));
 
 function remoteConfig(
-  remote: NonNullable<NonNullable<OConfig["gateway"]>["remote"]>,
-): OConfig {
+  remote: NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>,
+): AurotroneConfig {
   return { gateway: { remote } };
 }
 
@@ -74,7 +74,7 @@ describe("promptRemoteGatewayConfig", () => {
   const envSnapshot = captureEnv(["AUROTRONE_ALLOW_INSECURE_PRIVATE_WS", "AUROTRONE_GATEWAY_TOKEN"]);
 
   async function runRemotePrompt(params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     beacons?: GatewayBonjourBeacon[];
     connection?: "direct" | "ssh";
     text: WizardPrompter["text"];
@@ -164,7 +164,7 @@ describe("promptRemoteGatewayConfig", () => {
         sshIdentity: "/tmp/test-identity",
         sshHostKeyPolicy: "strict" as const,
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { mode: "remote", remote: { ...remote, url: seededUrl ?? remote.url } },
       };
       detectBinary.mockResolvedValue(true);
@@ -340,7 +340,7 @@ describe("promptRemoteGatewayConfig", () => {
 
   it.each([
     [undefined, remoteUrl],
-    ["1", "ws://o-gateway.ai:18789"],
+    ["1", "ws://aurotrone-gateway.ai:18789"],
   ] as const)("validates remote WebSocket URLs with private-DNS opt-in %s", async (optIn, url) => {
     if (optIn) {
       process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS = optIn;

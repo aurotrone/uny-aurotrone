@@ -1,5 +1,5 @@
-import type { ChannelGatewayContext } from "o/plugin-sdk/channel-contract";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { vi } from "vitest";
 import { resolveClickClackAccount } from "./accounts.js";
 import type { CoreConfig, ResolvedClickClackAccount } from "./types.js";

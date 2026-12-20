@@ -1,6 +1,6 @@
 import type { PluginOperatorGrants } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginAcceptedDeclaredSurface } from "../config/types.plugins.js";
 import type { CronJobCreate } from "../cron/types.js";
 import type {
@@ -23,12 +23,12 @@ export type {
   TemplateBundledDependency,
 } from "./schema.js";
 
-export const TEMPLATE_ADD_PLAN_SCHEMA_VERSION = "o.templateAddPlan.v1" as const;
-export const TEMPLATE_INSPECT_RESULT_SCHEMA_VERSION = "o.templateInspect.v1" as const;
+export const TEMPLATE_ADD_PLAN_SCHEMA_VERSION = "aurotrone.templateAddPlan.v1" as const;
+export const TEMPLATE_INSPECT_RESULT_SCHEMA_VERSION = "aurotrone.templateInspect.v1" as const;
 export const TEMPLATE_OUTPUT_STABILITY = "experimental" as const;
 
 export type TemplateAddPlanContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   deviceTimeZone?: string;
   agentId?: string;
   workspace?: string;

@@ -1,4 +1,4 @@
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { QaCliBackendAuthMode } from "./gateway-child.js";
 import type { QaProviderMode } from "./model-selection.js";
 import {

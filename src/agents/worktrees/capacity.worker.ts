@@ -7,9 +7,9 @@ import {
   parseStateLeaseProcessOwner,
   readStateLeaseProcessOwnerStatus,
 } from "../../infra/state-lease-process-owner.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
-import { assertOStateLeasesWorkerOwnedInTransaction } from "../../state/o-state-lease-worker.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { assertAurotroneStateLeasesWorkerOwnedInTransaction } from "../../state/aurotrone-state-lease-worker.js";
 import type { WorkerOperationContext } from "../../state/worker-operation-registry.js";
 import {
   WORKTREE_CREATE_LEASE_SCOPE,
@@ -215,12 +215,12 @@ export function reserveWorktreeCapacityInWorker(
   ) {
     throw new Error("Worktree capacity requires its allocation owner");
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
-      assertOStateLeasesWorkerOwnedInTransaction(db, leases);
+      assertAurotroneStateLeasesWorkerOwnedInTransaction(db, leases);
       assertWorktreeRegistryPredicates(db, input.predicates);
       const result = reserveWorktreeCapacityInDatabase(db, input);
-      assertOStateLeasesWorkerOwnedInTransaction(db, leases, "commit");
+      assertAurotroneStateLeasesWorkerOwnedInTransaction(db, leases, "commit");
       return result;
     },
     { ...context.stateOptions(), database: context.open() },

@@ -4,11 +4,11 @@ import {
   buildCommandsMessagePaginated,
   buildHelpMessage,
 } from "./command-status.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 
 describe("plugin-sdk/command-status", () => {
   it("keeps command status builders on their focused subpath", () => {
-    const cfg: OConfig = { commands: { config: false, debug: false } };
+    const cfg: AurotroneConfig = { commands: { config: false, debug: false } };
 
     expect(buildHelpMessage(cfg)).toContain("/commands for full list");
     expect(buildCommandsMessage(cfg)).toContain("More: /tools for available capabilities");

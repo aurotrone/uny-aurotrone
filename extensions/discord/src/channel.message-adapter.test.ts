@@ -1,4 +1,4 @@
-import { verifyChannelMessageAdapterCapabilityProofs } from "o/plugin-sdk/channel-outbound";
+import { verifyChannelMessageAdapterCapabilityProofs } from "aurotrone/plugin-sdk/channel-outbound";
 import { beforeAll, expect, it } from "vitest";
 import { DiscordError } from "./internal/rest-errors.js";
 import {

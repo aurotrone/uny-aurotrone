@@ -15,7 +15,7 @@ const { values } = parseArgs({
       type: "string",
       default: path.join(
         repoRoot,
-        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/O.app",
+        "apps/ios/build/DerivedData/Build/Products/Debug-iphonesimulator/Aurotrone.app",
       ),
     },
   },
@@ -46,7 +46,7 @@ function run(command: string, args: string[], step?: string): string {
 }
 
 function aurotrone(args: string[], step?: string): string {
-  return run("node", ["o.mjs", "--profile", profile, ...args], step).trim();
+  return run("node", ["aurotrone.mjs", "--profile", profile, ...args], step).trim();
 }
 
 function gatewayListening(port: number): Promise<boolean> {
@@ -75,7 +75,7 @@ function simulatorUdid(): string {
     createdUdid = run("xcrun", [
       "simctl",
       "create",
-      `o-pair-${Date.now()}`,
+      `aurotrone-pair-${Date.now()}`,
       "iPhone 17",
     ]).trim();
     return createdUdid;
@@ -239,7 +239,7 @@ run("xcrun", [
   "--terminate-running-process",
   udid,
   bundleId,
-  "--o-reset-onboarding",
+  "--aurotrone-reset-onboarding",
   "-AppleLanguages",
   "(en)",
   "-AppleLocale",

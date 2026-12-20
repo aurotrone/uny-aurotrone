@@ -46,14 +46,14 @@ const FIX_COMMANDS = [
 ];
 
 const tempDirs = new Set<string>();
-const plistPath = (root: string) => join(root, "apps/macos/Sources/O/Resources/Info.plist");
+const plistPath = (root: string) => join(root, "apps/macos/Sources/Aurotrone/Resources/Info.plist");
 
 afterEach(() => {
   cleanupTempDirs(tempDirs);
 });
 
 function makeFakePnpm(waitFor?: { command: string; endpoint: string }) {
-  const root = makeTempDir(tempDirs, "o-release-preflight-");
+  const root = makeTempDir(tempDirs, "aurotrone-release-preflight-");
   const binDir = join(root, "bin");
   const eventsPath = join(root, "pnpm-events.log");
   const logPath = join(root, "pnpm.log");
@@ -123,7 +123,7 @@ function makeReleaseFixture(
     shortVersion?: string;
   } = {},
 ): string {
-  const root = makeTempDir(tempDirs, "o-release-preflight-fixture-");
+  const root = makeTempDir(tempDirs, "aurotrone-release-preflight-fixture-");
   mkdirSync(dirname(plistPath(root)), { recursive: true });
   writeFileSync(
     join(root, "package.json"),
@@ -389,7 +389,7 @@ describe("scripts/release-preflight.mjs", () => {
 
   it("checks non-version scopes without requiring macOS source metadata", () => {
     const fakePnpm = makeFakePnpm();
-    const root = makeTempDir(tempDirs, "o-release-preflight-config-");
+    const root = makeTempDir(tempDirs, "aurotrone-release-preflight-config-");
     const result = runPreflight(["--scope", "config"], fakePnpm, {}, root);
 
     expect(result.status).toBe(0);

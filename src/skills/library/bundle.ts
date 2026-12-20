@@ -219,7 +219,7 @@ export function prepareSkillBundle(files: readonly SkillLibraryFile[]) {
   }
   const manifest = prepared.map(({ bytes: _bytes, ...file }) => file);
   return {
-    revision: sha256Hex(JSON.stringify(["o.skill-library.tree.v1", manifest])),
+    revision: sha256Hex(JSON.stringify(["aurotrone.skill-library.tree.v1", manifest])),
     files: prepared,
   };
 }

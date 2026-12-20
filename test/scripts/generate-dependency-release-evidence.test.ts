@@ -151,7 +151,7 @@ it.each([false, true])(
     const summary = await readText(outputDir, "dependency-evidence-summary.md");
     const stepSummary = await readFile(stepPath, "utf8");
     expect(stepSummary).toContain(
-      `- Evidence artifact: \`o-release-dependency-evidence-${releaseRef}\``,
+      `- Evidence artifact: \`aurotrone-release-dependency-evidence-${releaseRef}\``,
     );
     for (const rendered of [summary, stepSummary]) {
       expect(rendered).toMatch(/#+ Non-blocking advisory findings\n\nAdvisories never block/u);
@@ -192,7 +192,7 @@ it.each([[["--wat"], "Unsupported argument: --wat"]] as const)(
 it.skipIf(process.platform === "win32")(
   "uses trusted report tooling for a separate target and retains known-malware evidence",
   async () => {
-    const dir = await tempDir("o-release-dependency-failure-test-");
+    const dir = await tempDir("aurotrone-release-dependency-failure-test-");
     const binDir = path.join(dir, "bin");
     const outputDir = path.join(dir, "evidence");
     const sourceDir = path.join(dir, "candidate");
@@ -250,7 +250,7 @@ it.skipIf(process.platform === "win32")(
 it.each([true, false])(
   "fetches complete target release history without unrelated refs (shallow=%s)",
   async (shallow) => {
-    const dir = await tempDir("o-release-history-test-");
+    const dir = await tempDir("aurotrone-release-history-test-");
     const gitConfig = [
       "core.hooksPath=/dev/null",
       "user.name=Release test",

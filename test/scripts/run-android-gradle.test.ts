@@ -72,7 +72,7 @@ describe("run-android-gradle", () => {
           encoding: "utf8",
           env: {
             ...process.env,
-            JAVA_HOME: "/o-missing-proof-jdk",
+            JAVA_HOME: "/aurotrone-missing-proof-jdk",
             AUROTRONE_ANDROID_GRADLE_ALLOW_LINUX_ARM: "1",
           },
         },
@@ -115,7 +115,7 @@ describe("run-android-gradle", () => {
 
   it("reports spawn errors and returns a failure status", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const missingCommand = path.join(os.tmpdir(), `o-missing-command-${process.pid}`);
+    const missingCommand = path.join(os.tmpdir(), `aurotrone-missing-command-${process.pid}`);
     try {
       await expect(run(missingCommand, [], process.cwd(), {})).resolves.toBe(1);
       expect(error).toHaveBeenCalledOnce();

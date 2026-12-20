@@ -3,7 +3,7 @@ import type { OperatorToolGatewayAuthority } from "./server-plugin-in-process-di
 
 // Direct tool preparation and bundled plugins share the admitted request authority.
 const authority = new AsyncContext<OperatorToolGatewayAuthority>(
-  Symbol.for("o.operatorToolGatewayAuthority"),
+  Symbol.for("aurotrone.operatorToolGatewayAuthority"),
 );
 
 export function readOperatorToolGatewayAuthority(): OperatorToolGatewayAuthority | undefined {

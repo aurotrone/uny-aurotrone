@@ -10,7 +10,7 @@ import {
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createBedrockAwsSdkConfig } from "./config-fixtures.test-support.js";
 import { authProfilesLog } from "./constants.js";
 import {
@@ -32,7 +32,7 @@ const sessionKey = "agent:main:main";
 const readSession = (scope: { storePath: string }) =>
   loadSessionEntry({ ...scope, sessionKey, readConsistency: "latest" });
 
-async function persistSession(state: OTestState, initial: SessionEntry) {
+async function persistSession(state: AurotroneTestState, initial: SessionEntry) {
   const scope = { storePath: path.join(state.sessionsDir(), "sessions.json"), sessionKey };
   await replaceSessionEntry(scope, initial);
   const sessionEntry = readSession(scope)!;
@@ -384,7 +384,7 @@ const API_PRIMARY = "openai:api-primary";
 const API_BACKUP = "openai:api-backup";
 const OAUTH = "openai:subscription";
 
-async function prepareMixedAuth(state: OTestState): Promise<string> {
+async function prepareMixedAuth(state: AurotroneTestState): Promise<string> {
   const agentDir = state.agentDir();
   await fs.mkdir(agentDir, { recursive: true });
   authStoreMocks.state.hasSource = true;

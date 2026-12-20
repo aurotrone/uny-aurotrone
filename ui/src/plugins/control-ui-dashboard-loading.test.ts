@@ -16,7 +16,7 @@ vi.mock("../components/board/board-view.tsx", async (original) => {
 
 it("loads the board runtime on mount and keeps dashboard chrome while its empty state waits", async () => {
   onTestFinished(loading.release);
-  const element = document.createElement("o-plugin-session-dashboard");
+  const element = document.createElement("aurotrone-plugin-session-dashboard");
   document.body.append(element);
   onTestFinished(() => element.remove());
   await element.updateComplete;

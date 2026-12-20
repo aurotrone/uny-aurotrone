@@ -35,5 +35,5 @@ ACLs for the current viewer and use plugin-owned durable storage. Never use a
 persisted id or the original tool caller privileges as authority.
 
 Rendering uses `textContent`, not HTML interpolation. See the
-[feature plugin guide](https://docs.aurotrone.eu.cc/plugins/feature-plugins#inline-views-from-tools)
+[feature plugin guide](https://docs.aurotrone.ai/plugins/feature-plugins#inline-views-from-tools)
 for payload bounds, historical compatibility, lifecycle, and trust responsibilities.

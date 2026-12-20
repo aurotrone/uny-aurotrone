@@ -57,7 +57,7 @@ const note = (index: number) => ({
   role: index % 2 ? "assistant" : "user",
   content: `Field note ${index}. ${"The survey team logged the site conditions and the next step. ".repeat(3)}`,
   timestamp: 1_800_000_000_000 + index * 1000,
-  __o: { id: `note-${index}`, seq: index },
+  __aurotrone: { id: `note-${index}`, seq: index },
 });
 const notes = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, offset) => note(from + offset));
@@ -232,7 +232,7 @@ suite.define(() => {
             .toBe(true);
           const before = await topIn(thread, text);
           held.release();
-          await page.locator("o-mermaid img").first().waitFor({ state: "attached" });
+          await page.locator("aurotrone-mermaid img").first().waitFor({ state: "attached" });
           await waitForTranscriptScrollIdle(thread);
           expect(Math.abs((await topIn(thread, text)) - before)).toBeLessThanOrEqual(1);
         } finally {
@@ -282,7 +282,7 @@ suite.define(() => {
         }
         const before = await topIn(thread, text);
         held.release();
-        await page.locator("o-mermaid img").first().waitFor({ state: "attached" });
+        await page.locator("aurotrone-mermaid img").first().waitFor({ state: "attached" });
         await waitForTranscriptScrollIdle(thread);
         expect(Math.abs((await topIn(thread, text)) - before)).toBeLessThanOrEqual(1);
       } finally {
@@ -323,7 +323,7 @@ suite.define(() => {
           sourceSessionKey: "agent:main:survey",
         },
         senderSession: { sessionKey: "agent:main:survey", agentId: "main" },
-        __o: { id: `note-${index}`, seq: index, runId: `survey-${index}` },
+        __aurotrone: { id: `note-${index}`, seq: index, runId: `survey-${index}` },
       });
       const gateway = await installMockGateway(
         page,
@@ -353,7 +353,7 @@ suite.define(() => {
             role: "assistant",
             content: [{ type: "toolCall", id: `${name}-${index}`, name }],
             timestamp: 1_800_000_000_000 + index * 1000 + call * 10,
-            __o: {
+            __aurotrone: {
               id: `call-${index}-${call}`,
               seq: index + call / 100,
               runId: `survey-${index}`,
@@ -365,7 +365,7 @@ suite.define(() => {
             toolName: name,
             content: "Ready.",
             timestamp: 1_800_000_000_000 + index * 1000 + call * 10 + 5,
-            __o: {
+            __aurotrone: {
               id: `result-${index}-${call}`,
               seq: index + call / 100 + 0.005,
               runId: `survey-${index}`,
@@ -498,7 +498,7 @@ suite.define(() => {
         engine,
         async (page) => {
           const reply = "The notebook is ready.";
-          const run = { __o: { runId: "notebook" } };
+          const run = { __aurotrone: { runId: "notebook" } };
           await installMockGateway(page, {
             historyMessages: [
               ...notes(1, 10),

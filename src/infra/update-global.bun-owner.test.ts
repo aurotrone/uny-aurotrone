@@ -7,7 +7,7 @@ import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import * as gitExec from "./git-exec.js";
-import * as oRoot from "./o-root.js";
+import * as aurotroneRoot from "./aurotrone-root.js";
 import { runGlobalPackageUpdateSteps } from "./package-update-steps.js";
 import {
   writePackageRoot,
@@ -29,7 +29,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 let base: string;
 const runHostCommandBuffered = exec.runCommandBuffered;
 beforeEach(() => {
-  base = dirs.make("o-global-ownership-");
+  base = dirs.make("aurotrone-global-ownership-");
   vi.spyOn(exec, "runCommandBuffered").mockImplementation((argv, options) =>
     argv[0] === "pacman" || argv[0] === "/usr/sbin/pkg"
       ? Promise.resolve(pkgQueryResult())
@@ -57,7 +57,7 @@ async function writePnpmProject(installDir: string, dependencies: Record<string,
 async function writeSharedStoreProject(installDir: string, packageRoot: string) {
   await fs.mkdir(path.join(installDir, "node_modules"), { recursive: true });
   await writePnpmProject(installDir, { aurotrone: "2026.7.1" });
-  await fs.symlink(packageRoot, path.join(installDir, "node_modules/o"), "dir");
+  await fs.symlink(packageRoot, path.join(installDir, "node_modules/aurotrone"), "dir");
 }
 
 function probeRunner(responses: Record<string, ReturnType<typeof commandResult>>): CommandRunner {
@@ -91,10 +91,10 @@ async function writePnpmIsolatedPackage(params: {
     ? path.join(
         installDir,
         params.virtualStore,
-        `o@${params.version}`,
-        "node_modules/o",
+        `aurotrone@${params.version}`,
+        "node_modules/aurotrone",
       )
-    : path.join(installDir, "node_modules/o");
+    : path.join(installDir, "node_modules/aurotrone");
   await fs.mkdir(packageRoot, { recursive: true });
   await Promise.all([
     writeGlobalPackageJson(packageRoot, params.version),
@@ -102,7 +102,7 @@ async function writePnpmIsolatedPackage(params: {
   ]);
   if (params.virtualStore) {
     await fs.mkdir(path.join(installDir, "node_modules"), { recursive: true });
-    await fs.symlink(packageRoot, path.join(installDir, "node_modules/o"), "dir");
+    await fs.symlink(packageRoot, path.join(installDir, "node_modules/aurotrone"), "dir");
   }
   await fs.symlink(installDir, path.join(params.globalRoot, `hash-${params.installName}`), "dir");
   return packageRoot;
@@ -122,14 +122,14 @@ describe("pnpm isolated global install discovery", () => {
         version: "2026.7.1",
         virtualStore,
       });
-      const hashLinkedPkgRoot = path.join(pnpmGlobalRoot, "hash-a1b2/node_modules/o");
+      const hashLinkedPkgRoot = path.join(pnpmGlobalRoot, "hash-a1b2/node_modules/aurotrone");
       const pnpmHomeAlias = path.join(base, "pnpm-home-alias");
       await fs.symlink(path.join(base, "pnpm-home"), pnpmHomeAlias, "dir");
       const aliasedPkgRoot = path.join(
         pnpmHomeAlias,
         "global",
         `v${layoutVersion}`,
-        "a1b2/node_modules/o",
+        "a1b2/node_modules/aurotrone",
       );
       await fs.mkdir(path.join(npmRoot, "aurotrone"), { recursive: true });
 
@@ -186,7 +186,7 @@ describe("pnpm isolated global install discovery", () => {
     ).resolves.toEqual(
       pnpmTarget(
         pnpmGlobalRoot,
-        path.join(pnpmGlobalRoot, "hash-z-invoking/node_modules/o"),
+        path.join(pnpmGlobalRoot, "hash-z-invoking/node_modules/aurotrone"),
       ),
     );
   });
@@ -195,10 +195,10 @@ describe("pnpm isolated global install discovery", () => {
     const globalRoot = path.join(base, "pnpm-home/global/v11");
     const activeInstallRoot = path.join(globalRoot, "active");
     const orphanInstallRoot = path.join(globalRoot, "orphan");
-    const orphanPackageRoot = path.join(orphanInstallRoot, "node_modules/o");
+    const orphanPackageRoot = path.join(orphanInstallRoot, "node_modules/aurotrone");
     const sharedPackageRoot = path.join(
       base,
-      "pnpm-home/store/v11/links/@/o/2026.7.1/0f3c9a/node_modules/o",
+      "pnpm-home/store/v11/links/@/aurotrone/2026.7.1/0f3c9a/node_modules/aurotrone",
     );
     await fs.mkdir(sharedPackageRoot, { recursive: true });
     await writeGlobalPackageJson(sharedPackageRoot, "2026.7.1");
@@ -231,7 +231,7 @@ describe("pnpm isolated global install discovery", () => {
 
   it("preserves pnpm 11 ownership when the invoking project is orphaned", async () => {
     const pnpmGlobalRoot = path.join(base, "pnpm-home/global/v11");
-    const orphanPackageRoot = path.join(pnpmGlobalRoot, "orphan/node_modules/o");
+    const orphanPackageRoot = path.join(pnpmGlobalRoot, "orphan/node_modules/aurotrone");
     await fs.mkdir(orphanPackageRoot, { recursive: true });
     const orphanInstallRoot = path.join(pnpmGlobalRoot, "orphan");
     await Promise.all([
@@ -329,7 +329,7 @@ describe("pnpm isolated global install discovery", () => {
   ])(
     "keeps a package in an unowned $layout virtual store unmanaged",
     async ({ layout, project }) => {
-      const packageRoot = path.join(base, layout, "o@2026.7.1/node_modules/o");
+      const packageRoot = path.join(base, layout, "aurotrone@2026.7.1/node_modules/aurotrone");
       await fs.mkdir(packageRoot, { recursive: true });
       await writeGlobalPackageJson(packageRoot, "2026.7.1");
       await writePnpmProject(path.join(base, project), { aurotrone: "2026.7.1" });
@@ -419,7 +419,7 @@ describe("custom Bun global installation ownership", () => {
           return commandResult(`${owningBin}\n`);
         });
         const runStep = vi.fn(async ({ name, argv, cwd, env }) => {
-          expect(argv).toEqual([command, "add", "-g", "--trust", "o@2.0.0"]);
+          expect(argv).toEqual([command, "add", "-g", "--trust", "aurotrone@2.0.0"]);
           const stageProject = env?.BUN_INSTALL_GLOBAL_DIR;
           const stageBin = env?.BUN_INSTALL_BIN;
           if (!stageProject || !stageBin) {
@@ -433,7 +433,7 @@ describe("custom Bun global installation ownership", () => {
           await expect(
             fs.readFile(path.join(packageRoot, "package.json"), "utf8"),
           ).resolves.toContain('"version":"1.0.0"');
-          const stagedPackageRoot = path.join(stageProject, "node_modules/o");
+          const stagedPackageRoot = path.join(stageProject, "node_modules/aurotrone");
           await writePackageRoot(stagedPackageRoot, "2.0.0");
           await fs.symlink(
             path.relative(stageBin, path.join(stagedPackageRoot, "dist/index.js")),
@@ -455,7 +455,7 @@ describe("custom Bun global installation ownership", () => {
         const beforeActivate = vi.fn(async () => {});
         const result = await runGlobalPackageUpdateSteps({
           installTarget,
-          installSpec: "o@2.0.0",
+          installSpec: "aurotrone@2.0.0",
           packageName: "aurotrone",
           packageRoot,
           runCommand,
@@ -587,7 +587,7 @@ describe("FreeBSD package-manager admission", () => {
       termination: "exit",
       timeoutMs: 1000,
     });
-    vi.spyOn(oRoot, "resolveOPackageRoot").mockResolvedValue(root);
+    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
     vi.spyOn(restartSentinel, "readVerifiedGitUpdateReceipt").mockResolvedValue(null);
     await withMockedPlatform("freebsd", async () => {
       const startup = createGatewayUpdateCheck({

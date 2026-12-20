@@ -134,7 +134,7 @@ Why this set matters:
 - Many RAG and memory pipelines expect `/v1/embeddings`.
 - Agent-native clients increasingly prefer `/v1/responses`.
 
-`/v1/models` is agent-first: it returns `aurotrone`, `o/default`, and `o/<agentId>` for every configured agent. `o/default` is the stable alias that always maps to the configured default agent. Send `x-o-model` when you want a backend provider/model override; otherwise the selected agent's normal model and embedding setup stays in control.
+`/v1/models` is agent-first: it returns `aurotrone`, `aurotrone/default`, and `aurotrone/<agentId>` for every configured agent. `aurotrone/default` is the stable alias that always maps to the configured default agent. Send `x-aurotrone-model` when you want a backend provider/model override; otherwise the selected agent's normal model and embedding setup stays in control.
 
 All of these run on the main Gateway port and use the same trusted operator auth boundary as the rest of the Gateway HTTP API.
 
@@ -256,7 +256,7 @@ On macOS, `gateway stop` uses `launchctl bootout` and verifies that the LaunchAg
 
 If shutdown cannot be verified, the command fails with the exact `launchctl bootout gui/<uid>/<label>` command to run from an external terminal in the service owner's logged-in macOS session. A free Gateway port alone does not prove that the service is stopped.
 
-LaunchAgent labels are `ai.o.gateway` (default) or `ai.aurotrone.<profile>` (named profile). `aurotrone doctor` audits and repairs service config drift.
+LaunchAgent labels are `ai.aurotrone.gateway` (default) or `ai.aurotrone.<profile>` (named profile). `aurotrone doctor` audits and repairs service config drift.
 
 On macOS, service restarts preserve multiline environment values, including PEM keys, embedded quotes, and trailing newlines. If an older restart already truncated a value in the generated service environment, another restart cannot reconstruct it. Restore the complete value in its authored configuration or environment and reinstall with `aurotrone gateway install --force`.
 
@@ -273,7 +273,7 @@ Choose one lifecycle owner before retrying:
 - To keep the custom system LaunchDaemon, remove any competing user LaunchAgent and set `AUROTRONE_SERVICE_REPAIR_POLICY=external` when running Doctor so it remains diagnostic-only for service lifecycle.
 - To return to the supported user LaunchAgent, unload the system job with `sudo launchctl bootout system/<label>`, remove or relocate its actual plist, sign in to the macOS desktop as the target user, then run `aurotrone gateway install`.
 
-For the default profile, `<label>` is `ai.o.gateway`. Named profiles use `ai.aurotrone.<profile>`.
+For the default profile, `<label>` is `ai.aurotrone.gateway`. Named profiles use `ai.aurotrone.<profile>`.
 
   </Tab>
 
@@ -281,7 +281,7 @@ For the default profile, `<label>` is `ai.o.gateway`. Named profiles use `ai.aur
 
 ```bash
 aurotrone gateway install
-systemctl --user enable --now o-gateway[-<profile>].service
+systemctl --user enable --now aurotrone-gateway[-<profile>].service
 aurotrone gateway status
 ```
 
@@ -316,7 +316,7 @@ StartLimitBurst=10
 StartLimitIntervalSec=300
 
 [Service]
-ExecStart=/usr/local/bin/o gateway --port 18789
+ExecStart=/usr/local/bin/aurotrone gateway --port 18789
 Restart=always
 RestartSec=5
 RestartPreventExitStatus=78
@@ -330,7 +330,7 @@ KillMode=mixed
 WantedBy=default.target
 ```
 
-`TimeoutStopSec=330` is the generated unit's outer stop allowance. A committed stop marks running root sessions and aborts work promptly, then bounds persistence and cleanup. The Gateway caps cleanup to the installed unit's effective stop timeout; see [Systemd stop deadlines](/gateway/restart-recovery#systemd-stop-deadlines). To inspect the current managed unit body, run `systemctl --user cat o-gateway.service` (or `systemctl --user cat o-gateway-<profile>.service` for a named profile).
+`TimeoutStopSec=330` is the generated unit's outer stop allowance. A committed stop marks running root sessions and aborts work promptly, then bounds persistence and cleanup. The Gateway caps cleanup to the installed unit's effective stop timeout; see [Systemd stop deadlines](/gateway/restart-recovery#systemd-stop-deadlines). To inspect the current managed unit body, run `systemctl --user cat aurotrone-gateway.service` (or `systemctl --user cat aurotrone-gateway-<profile>.service` for a named profile).
 
   </Tab>
 
@@ -358,7 +358,7 @@ in Startup, reinstall leaves both files in place, including operator edits.
 Use a system unit for multi-user/always-on hosts.
 
 Start with the user-unit example, install it under
-`/etc/systemd/system/o-gateway[-<profile>].service`, adjust
+`/etc/systemd/system/aurotrone-gateway[-<profile>].service`, adjust
 `ExecStart=` if your `aurotrone` binary lives elsewhere, and add `User=` to
 its `[Service]` section:
 
@@ -393,7 +393,7 @@ After writing the unit, reload systemd and enable it:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now o-gateway[-<profile>].service
+sudo systemctl enable --now aurotrone-gateway[-<profile>].service
 ```
 
   </Tab>

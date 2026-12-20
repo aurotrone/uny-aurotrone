@@ -10,7 +10,7 @@ import { resolveDefaultModelForAgent } from "../agents/model-selection.js";
 import { supportsModelTools } from "../agents/model-tool-support.js";
 import { readPreparedModelCatalog } from "../agents/prepared-model-catalog.js";
 import { isUpdateDoctorLintPass } from "../commands/doctor/shared/update-phase.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { PluginMetadataSnapshotScopeRunner } from "../plugins/current-plugin-metadata-snapshot.js";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
@@ -49,7 +49,7 @@ function modelContextFinding(agentId: string, reason: string, deferred = false):
 }
 
 export async function prepareDoctorToolSchemaFrames(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: DoctorToolSchemaOptions = {},
 ): Promise<{ frames: DoctorToolSchemaFrame[]; findings: HealthFinding[] }> {
   const env = options.env ?? process.env;

@@ -1,11 +1,11 @@
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { jsonResponse } from "o/plugin-sdk/test-env";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn() }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchMock,
 }));
 
@@ -109,7 +109,7 @@ it.each(["1e400", "1e308"])("normalizes limits and prices (%s)", async (price) =
 });
 
 it("lists only scoped models using the configured key", async () => {
-  const { registerSingleProviderPlugin } = await import("o/plugin-sdk/plugin-test-runtime");
+  const { registerSingleProviderPlugin } = await import("aurotrone/plugin-sdk/plugin-test-runtime");
   const { default: plugin } = await import("./index.js");
   const provider = await registerSingleProviderPlugin(plugin);
   mockCatalog([{ id: "zai/glm-5.3", context_window: 1_000_000, max_tokens: 131_072 }]);

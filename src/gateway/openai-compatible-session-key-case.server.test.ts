@@ -39,8 +39,8 @@ it.each([
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-o-session-key": `agent:main:openai:Mixed-Case-${endpoint.split("/").at(-1)}`,
-          "x-o-scopes": "operator.write",
+          "x-aurotrone-session-key": `agent:main:openai:Mixed-Case-${endpoint.split("/").at(-1)}`,
+          "x-aurotrone-scopes": "operator.write",
         },
         body: JSON.stringify({ model: "aurotrone", ...input }),
         signal: timeout.signal,

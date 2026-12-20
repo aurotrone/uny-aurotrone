@@ -26,10 +26,10 @@ describe("chat media playback renditions", () => {
   it("appends playback=1 without dropping assistant or managed media tickets", () => {
     expect(
       appendChatMediaPlaybackParam(
-        "/__o__/assistant-media?source=%2Ftmp%2Fvoice.caf&mediaTicket=assistant",
+        "/__aurotrone__/assistant-media?source=%2Ftmp%2Fvoice.caf&mediaTicket=assistant",
       ),
     ).toBe(
-      "/__o__/assistant-media?source=%2Ftmp%2Fvoice.caf&mediaTicket=assistant&playback=1",
+      "/__aurotrone__/assistant-media?source=%2Ftmp%2Fvoice.caf&mediaTicket=assistant&playback=1",
     );
     expect(
       appendChatMediaPlaybackParam(

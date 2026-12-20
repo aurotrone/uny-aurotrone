@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getCronJobsStoreRevision } from "../cron/store.js";
 import type { CronJob } from "../cron/types.js";
 import { readHeartbeatSummarySnapshot } from "../infra/heartbeat-summary-snapshot.js";
@@ -8,9 +8,9 @@ export function createGatewayCronHeartbeatSummary(params: {
   prepareStoreKey: () => Promise<string>;
   isStopped: () => boolean;
 }) {
-  let summary: { cfg: OConfig; revision: number; jobs: CronJob[] } | undefined;
+  let summary: { cfg: AurotroneConfig; revision: number; jobs: CronJob[] } | undefined;
   return {
-    async read(cfg: OConfig) {
+    async read(cfg: AurotroneConfig) {
       const storeKey = await params.prepareStoreKey();
       const revision = getCronJobsStoreRevision(storeKey);
       if (summary?.cfg === cfg && summary.revision === revision) {

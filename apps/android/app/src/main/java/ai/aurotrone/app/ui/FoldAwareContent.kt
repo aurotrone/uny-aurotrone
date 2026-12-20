@@ -1,4 +1,4 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize

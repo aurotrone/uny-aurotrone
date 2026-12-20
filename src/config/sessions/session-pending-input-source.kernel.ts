@@ -6,12 +6,12 @@ import {
   iterateSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   hasSessionPendingInputsSchema,
   SESSION_INPUT_COMPLETIONS_TABLE,
-} from "../../state/o-agent-pending-inputs-schema.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+} from "../../state/aurotrone-agent-pending-inputs-schema.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import { readSessionInputCompletion } from "./session-accessor.sqlite-pending-inputs.js";
 import { readTranscriptEventMessage } from "./session-accessor.sqlite-read.js";
@@ -30,7 +30,7 @@ import { readMessageIdempotencyKey } from "./transcript-message-identity.js";
 import { transcriptEventNavigationSql, transcriptPredicateSql } from "./transcript-payload.js";
 
 export function readPendingInputSourceInDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "path" | "db">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "path" | "db">,
   input: PendingInputSourceRequest["input"],
 ): PendingInputSourceSnapshot {
   const query = getSessionKysely(database.db);
@@ -202,7 +202,7 @@ export function readPendingInputSourceInDatabase(
             continue;
           }
           const message = readTranscriptEventMessage(JSON.parse(inputJson));
-          if (asOptionalRecord(message?.["__o"])?.steerTargetRunId == null) {
+          if (asOptionalRecord(message?.["__aurotrone"])?.steerTargetRunId == null) {
             return snapshot;
           }
         }

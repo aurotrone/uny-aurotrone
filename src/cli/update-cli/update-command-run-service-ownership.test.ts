@@ -30,8 +30,8 @@ import * as updateRunLedger from "../../infra/update-run-ledger.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import * as shared from "./shared.js";
@@ -191,7 +191,7 @@ it.each([
         return createCommandResult({ stdout: JSON.stringify({ type: "s", data: ["disabled"] }) });
       }
       if (scenario === "absent" || scenario === "unloaded-local") {
-        const unit = "o-gateway-caller.service";
+        const unit = "aurotrone-gateway-caller.service";
         return createCommandResult({
           code: 1,
           stderr: args.includes("GetUnitFileState")
@@ -290,7 +290,7 @@ it.each([
         process.exitCode = exitCode;
       }
       expect(
-        fs.existsSync(resolveOStateSqlitePath({ ...process.env, ...callerOverrides })),
+        fs.existsSync(resolveAurotroneStateSqlitePath({ ...process.env, ...callerOverrides })),
       ).toBe(false);
     } else if (
       scenario === "owned" ||
@@ -371,7 +371,7 @@ it.each([
     }
     if (scenario === "unloaded-local") {
       const unchanged = snapshot();
-      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "o-caller.service");
+      vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", "aurotrone-caller.service");
       vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(root);
       await expect(prepareUpdateCommand({ dryRun: true })).rejects.toThrow(
         "Unset AUROTRONE_SYSTEMD_UNIT in your shell",
@@ -408,8 +408,8 @@ it("admits a saved legacy unit only on the matching profile's discovered user se
   await writePackageRoot(root, "1.0.0");
   mockProcessPlatform("linux");
   mockSystemAccountHome();
-  const legacy = "o-caller.service";
-  const current = "o-gateway-caller.service";
+  const legacy = "aurotrone-caller.service";
+  const current = "aurotrone-gateway-caller.service";
   const environment = { ...callerOverrides, AUROTRONE_SYSTEMD_UNIT: legacy };
   const command: gatewayService.GatewayServiceCommandConfig = { programArguments, environment };
   vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(
@@ -480,11 +480,11 @@ it("admits a saved legacy unit only on the matching profile's discovered user se
   expect(output).toHaveBeenCalledExactlyOnceWith(
     "The service name in your shell doesn't match the installed service.\nNext: Unset AUROTRONE_SYSTEMD_UNIT in your shell and try again.",
   );
-  environment.AUROTRONE_SYSTEMD_UNIT = "o-other.service";
+  environment.AUROTRONE_SYSTEMD_UNIT = "aurotrone-other.service";
   await expect(admit(environment.AUROTRONE_SYSTEMD_UNIT)).rejects.toThrow("AUROTRONE_SYSTEMD_UNIT");
 });
 
-const unmask = "systemctl --user unmask o-gateway.service";
+const unmask = "systemctl --user unmask aurotrone-gateway.service";
 const maskedRefusal = {
   reason: "masked" as const,
   message: `Service masked; run \`${unmask}\`, then retry.`,
@@ -508,7 +508,7 @@ it.each([
     await Promise.all([callerRoot, serviceRoot].map((root) => writePackageRoot(root, "1.0.0")));
     vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", undefined);
     if (outcome === "redirect") {
-      openOStateDatabase({
+      openAurotroneStateDatabase({
         env: { ...process.env, AUROTRONE_STATE_DIR: serviceState },
       });
       await closeStateDatabaseForTest();
@@ -539,8 +539,8 @@ it.each([
           ...serviceOverrides,
           ...(outcome === "conflict"
             ? platform === "linux"
-              ? { AUROTRONE_SYSTEMD_UNIT: "o-gateway-other.service" }
-              : { AUROTRONE_LAUNCHD_LABEL: "ai.o.other" }
+              ? { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-other.service" }
+              : { AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.other" }
             : {}),
         },
       }),

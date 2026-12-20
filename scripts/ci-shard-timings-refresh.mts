@@ -23,7 +23,7 @@ const runSchema = z.object({
   conclusion: z.string(),
   display_title: z.string().regex(/^CI full-release-validation-[1-9]\d*-[1-9]\d*-ci$/u),
   head_sha: z.string().regex(/^[a-f0-9]{40}$/u),
-  repository: z.object({ full_name: z.literal("o/o") }),
+  repository: z.object({ full_name: z.literal("aurotrone/aurotrone") }),
 });
 const jobSchema = z.object({
   id: positiveId,
@@ -129,7 +129,7 @@ async function main() {
         return execGhRead(
           [
             "api",
-            `repos/o/o/${endpoint}`,
+            `repos/aurotrone/aurotrone/${endpoint}`,
             "-H",
             "Cache-Control: max-age=0",
             ...(endpoint.endsWith("/logs") ? logFlags : []),

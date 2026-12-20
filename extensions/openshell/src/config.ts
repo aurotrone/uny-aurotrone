@@ -1,10 +1,10 @@
 import path from "node:path";
-import { buildPluginConfigSchema, type OPluginConfigSchema } from "o/plugin-sdk/core";
+import { buildPluginConfigSchema, type AurotronePluginConfigSchema } from "aurotrone/plugin-sdk/core";
 import {
   formatPluginConfigIssue,
   mapPluginConfigIssues,
-} from "o/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_SECONDS } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_SECONDS } from "aurotrone/plugin-sdk/number-runtime";
 import { z } from "zod";
 
 type ProducedOpenShellPluginConfig = ReturnType<typeof resolveOpenShellPluginConfig>;
@@ -145,7 +145,7 @@ function normalizeOpenShellRemotePath(value: string): string {
   return normalized;
 }
 
-export function createOpenShellPluginConfigSchema(): OPluginConfigSchema {
+export function createOpenShellPluginConfigSchema(): AurotronePluginConfigSchema {
   return buildPluginConfigSchema(OpenShellPluginConfigSchema, {
     safeParse(value) {
       if (value === undefined) {

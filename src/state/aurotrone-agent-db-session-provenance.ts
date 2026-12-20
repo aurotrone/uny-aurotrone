@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export function backfillTranscriptMutationWatermarks(db: DatabaseSync): void {
   if (!tableExists(db, "transcript_events")) {

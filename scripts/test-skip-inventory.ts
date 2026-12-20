@@ -141,7 +141,7 @@ function methodReason(params: {
   }
   if (
     text.includes(".live.test.") ||
-    sourceText.includes("o_live") ||
+    sourceText.includes("aurotrone_live") ||
     sourceText.includes("live_test") ||
     sourceText.includes("api_key") ||
     sourceText.includes("token") ||

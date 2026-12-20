@@ -5,23 +5,23 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteWalReclamationResult } from "../infra/sqlite-wal-reclamation.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { withOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { withAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
-type StateDbTestDatabase = Pick<OStateKyselyDatabase, "diagnostic_events">;
+type StateDbTestDatabase = Pick<AurotroneStateKyselyDatabase, "diagnostic_events">;
 
 const PROBE_SCOPE = "corruption-recovery-test";
 const CORRUPT_PAGE_HEADER = Uint8Array.from([0x0a, 0x04, 0xc7, 0x00, 0xcb, 0x01, 0xb9, 0x00]);
 const tempStateDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const fixture = () => ({
-  AUROTRONE_STATE_DIR: fs.realpathSync(tempStateDirs.make("o-state-db-corruption-")),
+  AUROTRONE_STATE_DIR: fs.realpathSync(tempStateDirs.make("aurotrone-state-db-corruption-")),
 });
 
 function sqliteError(message: string, errcode: number): Error {
@@ -30,7 +30,7 @@ function sqliteError(message: string, errcode: number): Error {
 
 function insertProbeEvent(env: NodeJS.ProcessEnv, eventKey: string): void {
   const event = { scope: PROBE_SCOPE, event_key: eventKey, payload_json: "{}", created_at: 1 };
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       executeSqliteQuerySync(
         database.db,
@@ -57,7 +57,7 @@ function readProbeEventKeys(database: { db: EngineConnection }): string[] {
 }
 
 function prepareCorruptedCachedDatabase(env: NodeJS.ProcessEnv) {
-  const poisoned = openOStateDatabase({ env });
+  const poisoned = openAurotroneStateDatabase({ env });
   const databasePath = poisoned.path;
   insertProbeEvent(env, "before-corruption");
   expect(readProbeEventKeys(poisoned)).toEqual(["before-corruption"]);
@@ -86,13 +86,13 @@ function prepareCorruptedCachedDatabase(env: NodeJS.ProcessEnv) {
   return { databasePath, healthySnapshot, poisoned };
 }
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 const cachedAt = (pathname: string) =>
-  AurotroneStateDatabaseCache.getOStateDatabaseIfOpenAtPath(pathname);
+  openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(pathname);
 
 it("preserves the shared WAL when evicting a poisoned cache owner", () => {
   const env = fixture();
-  const cached = openOStateDatabase({ env });
+  const cached = openAurotroneStateDatabase({ env });
   insertProbeEvent(env, "committed-before-eviction");
   const walPath = `${cached.path}-wal`;
   const walBytesBeforeEviction = fs.statSync(walPath).size;
@@ -103,7 +103,7 @@ it("preserves the shared WAL when evicting a poisoned cache owner", () => {
     peer.exec("BEGIN;");
     peer.prepare("SELECT count(*) FROM diagnostic_events").get();
     expect(
-      AurotroneStateDatabaseCache.evictOStateDatabaseAfterCorruption(
+      openAuroStateDatabaseCache.evictAurotroneStateDatabaseAfterCorruption(
         cached,
         sqliteError("database disk image is malformed", 11),
       ),
@@ -122,7 +122,7 @@ it("preserves the shared WAL when evicting a poisoned cache owner", () => {
 
 it("does not evict a different cached owner when an injected write handle fails", () => {
   const env = fixture();
-  const cached = openOStateDatabase({ env });
+  const cached = openAurotroneStateDatabase({ env });
   const { DatabaseSync } = requireNodeSqlite();
   using injectedDb = new DatabaseSync(":memory:");
   const injected = {
@@ -137,7 +137,7 @@ it("does not evict a different cached owner when an injected write handle fails"
   };
 
   expect(() =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => {
         throw sqliteError("file is not a database", 26);
       },
@@ -157,7 +157,7 @@ it.each(["write", "Kysely read", "raw read-only"])("recovers after a corrupt %s"
     if (operation === "Kysely read") {
       return readProbeEventKeys(poisoned);
     }
-    return withOStateDatabaseReadOnly(
+    return withAurotroneStateDatabaseReadOnly(
       ({ db }) => db.prepare("SELECT count(*) AS total FROM diagnostic_events").get(),
       { env },
     );
@@ -170,7 +170,7 @@ it.each(["write", "Kysely read", "raw read-only"])("recovers after a corrupt %s"
   );
   expect(cachedAt(databasePath)).toBeUndefined();
   fs.writeFileSync(databasePath, healthySnapshot);
-  const reopened = openOStateDatabase({ env });
+  const reopened = openAurotroneStateDatabase({ env });
   expect(reopened).not.toBe(poisoned);
   expect(reopened.db.isOpen).toBe(true);
   expect(readProbeEventKeys(reopened)).toEqual(["before-corruption", "second-connection"]);

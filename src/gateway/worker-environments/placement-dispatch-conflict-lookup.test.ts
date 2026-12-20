@@ -4,7 +4,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { MANIFEST_REF, REQUEST } from "./placement-dispatch-test-fixtures.js";
 import { createHarness as createPlacementHarness } from "./placement-dispatch-test-harness.js";
@@ -39,8 +39,8 @@ it.each([
   async ({ restarted, kind }) => {
     setRuntimeConfigSnapshot({});
     workerPlacementWarn.mockClear();
-    const root = tempDirs.make("o-dispatch-");
-    const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("aurotrone-dispatch-");
+    const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     let store = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
     const options: Parameters<typeof createPlacementHarness>[2] = {
       workspacePath: path.join(root, "workspace"),

@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
@@ -36,15 +36,15 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("Gateway allowlist command", () => {
   it("surfaces a pairing-store read failure through chat.send", { timeout: 90_000 }, async () => {
     const envSnapshot = captureEnv([...ENV_KEYS]);
-    const originalRead = stateReads.executeExistingOStateRead;
-    const read = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const originalRead = stateReads.executeExistingAurotroneStateRead;
+    const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     let faultArmed = false;
     let faultObserved = false;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     let finalTimeout: ReturnType<typeof setTimeout> | undefined;
 
     try {
-      const home = tempDirs.make("o-allowlist-gateway-");
+      const home = tempDirs.make("aurotrone-allowlist-gateway-");
       const stateDir = path.join(home, ".aurotrone");
       const configPath = path.join(stateDir, "aurotrone.json");
       const workspaceDir = path.join(home, "workspace");

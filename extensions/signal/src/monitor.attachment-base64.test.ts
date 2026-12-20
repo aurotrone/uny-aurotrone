@@ -1,4 +1,4 @@
-import { saveMediaBuffer } from "o/plugin-sdk/media-runtime";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-runtime";
 import { expect, it, vi } from "vitest";
 import {
   configureSignalToolResultTest,
@@ -7,9 +7,9 @@ import {
   signalToolResultMocks,
 } from "./monitor.tool-result.test-harness.js";
 
-vi.mock("o/plugin-sdk/media-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/media-runtime")>(
-    "o/plugin-sdk/media-runtime",
+vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-runtime")>(
+    "aurotrone/plugin-sdk/media-runtime",
   );
   return { ...actual, saveMediaBuffer: vi.fn(actual.saveMediaBuffer) };
 });

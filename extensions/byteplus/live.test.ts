@@ -1,9 +1,9 @@
-import { completeSimple, type Model } from "o/plugin-sdk/llm";
+import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
 import {
   createSingleUserPromptMessage,
   extractNonEmptyAssistantText,
   isLiveTestEnabled,
-} from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { BYTEPLUS_CODING_BASE_URL } from "./models.js";
 

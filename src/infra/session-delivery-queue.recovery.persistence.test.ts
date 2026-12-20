@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createInfoWarnErrorLogger } from "../../test/helpers/mock-logger.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   drainPendingSessionDelivery,
   recoverPendingSessionDeliveries,
@@ -29,7 +29,7 @@ it.each([
       },
       queueContext,
     );
-    const { db } = openOStateDatabase({
+    const { db } = openAurotroneStateDatabase({
       env: { ...process.env, AUROTRONE_STATE_DIR: tempDir },
     });
     const deliver = vi.fn(async () => {

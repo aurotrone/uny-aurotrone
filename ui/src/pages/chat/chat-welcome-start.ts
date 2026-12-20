@@ -40,7 +40,7 @@ export function startPresentedWelcome(
   targets.set(state, isCurrent);
   void client
     .request<{ started: boolean }>(
-      "o.setup.welcome.start",
+      "aurotrone.setup.welcome.start",
       { sessionKey: session.key },
       { timeoutMs: null },
     )

@@ -1,4 +1,4 @@
-import { loadQaRunnerBundledPluginTestApi } from "o/plugin-sdk/qa-runner-runtime";
+import { loadQaRunnerBundledPluginTestApi } from "aurotrone/plugin-sdk/qa-runner-runtime";
 
 type SlackQaRuntime = typeof import("@aurotrone/slack/test-api.js");
 

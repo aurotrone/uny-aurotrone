@@ -16,11 +16,11 @@ fi
 if [[ "$scope" != "ios" ]]; then
   swiftformat --lint apps/macos/Sources \
     --config config/swiftformat \
-    --exclude '**/OProtocol,**/HostEnvSecurityPolicy.generated.swift,**/BrowserInspectScript.generated.swift,**/BrowserFaviconScript.generated.swift'
+    --exclude '**/AurotroneProtocol,**/HostEnvSecurityPolicy.generated.swift,**/BrowserInspectScript.generated.swift,**/BrowserFaviconScript.generated.swift'
   swiftformat --lint \
     apps/macos-mlx-tts/Sources \
-    apps/shared/OKit/Sources/ONativeState \
-    apps/shared/OMLXTTSProtocol/Sources \
+    apps/shared/AurotroneKit/Sources/AurotroneNativeState \
+    apps/shared/AurotroneMLXTTSProtocol/Sources \
     apps/swabble/Sources \
     --config config/swiftformat
 fi
@@ -34,6 +34,6 @@ node scripts/ios-write-swift-filelist.mjs
   cd apps/ios
   swiftformat --lint \
     --config ../../config/swiftformat \
-    --unexclude "$PWD/Sources,$PWD/ShareExtension,$PWD/ActivityWidget,$PWD/WatchApp,$PWD/../shared/OKit/Sources/OChatUI,$PWD/../shared/OKit/Sources/OKit,$PWD/../shared/OKit/Sources/ONativeState,$PWD/../shared/OKit/Sources/OProtocol,$PWD/../swabble/Sources/SwabbleKit" \
+    --unexclude "$PWD/Sources,$PWD/ShareExtension,$PWD/ActivityWidget,$PWD/WatchApp,$PWD/../shared/AurotroneKit/Sources/AurotroneChatUI,$PWD/../shared/AurotroneKit/Sources/AurotroneKit,$PWD/../shared/AurotroneKit/Sources/AurotroneNativeState,$PWD/../shared/AurotroneKit/Sources/AurotroneProtocol,$PWD/../swabble/Sources/SwabbleKit" \
     --filelist SwiftSources.input.xcfilelist
 )

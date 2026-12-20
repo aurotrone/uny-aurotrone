@@ -20,7 +20,7 @@ Only need the CLI and Gateway? Start with [Getting started](/start/getting-start
 
 Minimum macOS versions:
 
-| Release                                          | App and `o-mac` | [Voice Wake and push-to-talk](/platforms/mac/voicewake#requirements) |
+| Release                                          | App and `aurotrone-mac` | [Voice Wake and push-to-talk](/platforms/mac/voicewake#requirements) |
 | ------------------------------------------------ | ---------------------- | -------------------------------------------------------------------- |
 | **2026.10.10** and later, and builds from `main` | macOS 26.2 (Tahoe)     | macOS 26.2                                                           |
 | **2026.10.3** through **2026.10.9**              | macOS 15.0             | macOS 26                                                             |
@@ -36,9 +36,9 @@ Download the **2026.10.3** release (minimum: macOS 15.0):
 
 | Your Mac                              | Installer                                                                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Apple Silicon                         | [Apple Silicon DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/O-2026.10.3-arm64.dmg) |
-| Intel                                 | [Intel DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/O-2026.10.3-x86_64.dmg)        |
-| Either architecture, or you're unsure | [Universal DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/O-2026.10.3.dmg)           |
+| Apple Silicon                         | [Apple Silicon DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/Aurotrone-2026.10.3-arm64.dmg) |
+| Intel                                 | [Intel DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/Aurotrone-2026.10.3-x86_64.dmg)        |
+| Either architecture, or you're unsure | [Universal DMG](https://github.com/aurotrone/aurotrone/releases/download/v2026.10.3/Aurotrone-2026.10.3.dmg)           |
 
 **2026.10.9** is the last release that supports macOS 15.0. For newer builds or ZIP
 archives, see [Aurotrone GitHub releases](https://github.com/aurotrone/aurotrone/releases).
@@ -52,7 +52,7 @@ one. Keep your state and credentials; the older app cannot downgrade them.
 
 ## First run
 
-Install and launch **O.app**. On a fresh installation, it starts a Gateway
+Install and launch **Aurotrone.app**. On a fresh installation, it starts a Gateway
 on **This Mac** and opens onboarding in the dashboard, which connects your AI and
 guides memory import, channels, and permissions. It never joins a discovered
 Gateway automatically. Choose **Set up manually** for native setup, which also

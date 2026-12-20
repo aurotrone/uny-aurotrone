@@ -42,12 +42,12 @@ const hooks = registerHooks({
 const candidate = await import("../../src/infra/device-pairing-store.ts");
 const baseline: typeof candidate = await import(baselineUrl.href);
 hooks.deregister();
-const state = await import("../../src/state/o-state-db.ts");
-const { closeOStateDatabaseByPathAsync } =
-  await import("../../src/state/o-state-db-cache.ts");
+const state = await import("../../src/state/aurotrone-state-db.ts");
+const { closeAurotroneStateDatabaseByPathAsync } =
+  await import("../../src/state/aurotrone-state-db-cache.ts");
 const { runWithSqliteWorkerStateContext } =
   await import("../../src/infra/sqlite-worker-state-context.ts");
-const database = state.openOStateDatabase({ env });
+const database = state.openAurotroneStateDatabase({ env });
 const devices: Record<string, PairedDevice> = Object.fromEntries(
   Array.from({ length: 65 }, (_, index) => {
     const deviceId = `synthetic-node-${index}`;
@@ -108,7 +108,7 @@ const pairs = 5;
 function run(module: typeof candidate, count: number) {
   let rejected = 0;
   runWithSqliteWorkerStateContext({ environment: env }, () =>
-    state.runOStateWriteTransaction(
+    state.runAurotroneStateWriteTransaction(
       () =>
         module.withDevicePairingStoreDatabase(
           database,
@@ -177,7 +177,7 @@ try {
     }
   }
 } finally {
-  await closeOStateDatabaseByPathAsync(database.path);
+  await closeAurotroneStateDatabaseByPathAsync(database.path);
   rmSync(stateDir, { recursive: true });
   writeFileSync(
     path.join(output, "report.json"),

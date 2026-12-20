@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { overwriteFileHandle } from "@aurotrone/fs-safe/advanced";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   canonicalPathFromExistingAncestor,
   FsSafeError,
   resolveAbsolutePathForWrite,
   root,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import { inspectStrictBase64, normalizeBase64ForCompare } from "../shared/base64.js";
 import {
   fileIdentity,

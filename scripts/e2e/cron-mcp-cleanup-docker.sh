@@ -9,11 +9,11 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
-IMAGE_NAME="$(docker_e2e_resolve_image "o-cron-mcp-cleanup-e2e" AUROTRONE_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-cron-mcp-cleanup-e2e" AUROTRONE_IMAGE)"
 PORT="18789"
 TOKEN="cron-mcp-e2e-$(date +%s)-$$"
-CONTAINER_NAME="o-cron-mcp-e2e-$$"
-CLIENT_LOG="$(mktemp -t o-cron-mcp-client-log.XXXXXX)"
+CONTAINER_NAME="aurotrone-cron-mcp-e2e-$$"
+CLIENT_LOG="$(mktemp -t aurotrone-cron-mcp-client-log.XXXXXX)"
 
 trap 'docker_e2e_cleanup_container_run "$CONTAINER_NAME" "$CLIENT_LOG"' EXIT
 
@@ -38,23 +38,23 @@ docker_e2e_run_with_harness \
   -e "AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1" \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
-    source scripts/lib/o-e2e-instance.sh
-    o_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
-    entry=\"\$(o_e2e_resolve_entrypoint)\"
+    source scripts/lib/aurotrone-e2e-instance.sh
+    aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
+    entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"
     export MOCK_PORT=44081
     export SUCCESS_MARKER=AUROTRONE_CRON_MCP_CLEANUP_OK
-    export MOCK_REQUEST_LOG=/tmp/o-cron-mock-openai-requests.jsonl
+    export MOCK_REQUEST_LOG=/tmp/aurotrone-cron-mock-openai-requests.jsonl
     export AUROTRONE_DOCKER_OPENAI_BASE_URL=\"http://127.0.0.1:\$MOCK_PORT/v1\"
-    mock_pid=\"\$(o_e2e_start_mock_openai \"\$MOCK_PORT\" /tmp/cron-mcp-cleanup-mock-openai.log)\"
+    mock_pid=\"\$(aurotrone_e2e_start_mock_openai \"\$MOCK_PORT\" /tmp/cron-mcp-cleanup-mock-openai.log)\"
     gateway_pid=
     cleanup_inner() {
-      o_e2e_stop_process \"\${gateway_pid:-}\"
-      o_e2e_stop_process \"\${mock_pid:-}\"
+      aurotrone_e2e_stop_process \"\${gateway_pid:-}\"
+      aurotrone_e2e_stop_process \"\${mock_pid:-}\"
     }
     dump_gateway_log_on_error() {
       status=\$?
       if [ \"\$status\" -ne 0 ]; then
-        o_e2e_dump_logs \
+        aurotrone_e2e_dump_logs \
           /tmp/cron-mcp-cleanup-gateway.log \
           /tmp/cron-mcp-cleanup-seed.log \
           /tmp/cron-mcp-cleanup-mock-openai.log \
@@ -65,10 +65,10 @@ docker_e2e_run_with_harness \
     }
     trap cleanup_inner EXIT
     trap dump_gateway_log_on_error ERR
-    o_e2e_wait_mock_openai \"\$MOCK_PORT\"
+    aurotrone_e2e_wait_mock_openai \"\$MOCK_PORT\"
     tsx scripts/e2e/cron-mcp-cleanup-seed.ts >/tmp/cron-mcp-cleanup-seed.log
-    gateway_pid=\"\$(o_e2e_start_gateway \"\$entry\" $PORT /tmp/cron-mcp-cleanup-gateway.log)\"
-    o_e2e_wait_gateway_ready \"\$gateway_pid\" /tmp/cron-mcp-cleanup-gateway.log 300 $PORT
+    gateway_pid=\"\$(aurotrone_e2e_start_gateway \"\$entry\" $PORT /tmp/cron-mcp-cleanup-gateway.log)\"
+    aurotrone_e2e_wait_gateway_ready \"\$gateway_pid\" /tmp/cron-mcp-cleanup-gateway.log 300 $PORT
     tsx scripts/e2e/cron-mcp-cleanup-docker-client.ts
   " >"$CLIENT_LOG" 2>&1
 status=${PIPESTATUS[0]}

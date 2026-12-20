@@ -29,12 +29,12 @@ import {
   trackAsyncWork,
 } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import {
   buildAgentRunTerminalOutcomeFromAttempt,
   mergeAgentRunAttemptTerminal,
@@ -138,10 +138,10 @@ async function withNotes(
   run: (
     first: NoteFixture,
     reopen: () => Promise<NoteFixture>,
-    state: OTestState,
+    state: AurotroneTestState,
   ) => Promise<void>,
 ) {
-  await withOTestState({ label: "settled-image-note" }, async (state) => {
+  await withAurotroneTestState({ label: "settled-image-note" }, async (state) => {
     const owned: NoteFixture[] = [];
     const create = async (reopen = false) => {
       const note = await createPersistedImageNoteFixture(mocks, state, storage, reopen);
@@ -157,7 +157,7 @@ async function withNotes(
 }
 const imageNote = {
   role: "custom",
-  customType: "o.system-note",
+  customType: "aurotrone.system-note",
   display: true,
   content: expect.stringMatching(/1.*image contents.*unavailable.*resend.*not claim/is),
 };
@@ -382,7 +382,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
       await vi.advanceTimersByTimeAsync(9_998);
       if (ending === "provider error") {
         expect((await outcome).settledTurnFinalizationContext).toMatchObject({
-          source: "o-transcript",
+          source: "aurotrone-transcript",
         });
       } else {
         expect(completed).toBe(false);
@@ -469,7 +469,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
       expect.any(Object),
       expect.objectContaining({
         messagesSnapshot: expect.arrayContaining([
-          expect.objectContaining({ customType: "o.system-note", display: true }),
+          expect.objectContaining({ customType: "aurotrone.system-note", display: true }),
         ]),
       }),
     );
@@ -479,7 +479,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
     await withNotes("file-backed", async (f) => {
       const { fixture, target, before, previousLeaf, previousMessages } = f;
       await useActualResult(true);
-      const database = openOAgentDatabase({ agentId: "main", path: target.storePath });
+      const database = openAurotroneAgentDatabase({ agentId: "main", path: target.storePath });
       const calibration = database.db.prepare("SELECT 1 AS value");
       const probes = observeMainThreadSql();
       const result = await (async () => {
@@ -601,7 +601,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
         const current = await reopen();
         const expected = current.manager.buildSessionContext().messages;
         expect(expected).not.toEqual(
-          expect.arrayContaining([expect.objectContaining({ customType: "o.system-note" })]),
+          expect.arrayContaining([expect.objectContaining({ customType: "aurotrone.system-note" })]),
         );
         const before = await loadTranscriptEvents(current.target);
         await useActualResult();
@@ -742,7 +742,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
           replayMessages(previousMessages);
 
           if (intervening === "side-dirty" || intervening === "controls-dirty") {
-            const database = openOAgentDatabase(
+            const database = openAurotroneAgentDatabase(
               toDatabaseOptions(resolveSqliteTranscriptScope(target)),
             );
             expect(sessionTranscriptIndexNeedsReconcile(database.db, target.sessionId)).toBe(true);
@@ -883,7 +883,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
             expect(originalAfter.at(-1)).toMatchObject({
               type: "message",
               message: {
-                customType: "o.system-note",
+                customType: "aurotrone.system-note",
                 details: { source: "prompt-image-hydration", runId: fixture.input.attempt.runId },
               },
             });

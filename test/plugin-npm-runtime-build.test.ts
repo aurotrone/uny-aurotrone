@@ -30,7 +30,7 @@ function writePackage(packageDir: string, metadata: PluginPackageJson = {}) {
     version: "1.0.0",
     type: "module",
     ...metadata,
-    aurotrone: { extensions: ["./index.ts"], ...metadata.o },
+    aurotrone: { extensions: ["./index.ts"], ...metadata.aurotrone },
   });
 }
 
@@ -66,7 +66,7 @@ function readSource(packageDir: string, file: string) {
 
 function copyPluginBuildFixture(plugin: string) {
   const source = path.join(repoRoot, "extensions", plugin);
-  const packageDir = path.join(tempDirs.make("o-plugin-runtime-package-"), plugin);
+  const packageDir = path.join(tempDirs.make("aurotrone-plugin-runtime-package-"), plugin);
   fs.cpSync(source, packageDir, {
     recursive: true,
     filter: (file) => !["dist", "node_modules"].includes(path.basename(file)),
@@ -83,7 +83,7 @@ function copyPluginBuildFixture(plugin: string) {
 }
 
 it("loads the canonical Team Reports schema from the built package", async () => {
-  const fixtureRoot = tempDirs.make("o-plugin-runtime-schema-");
+  const fixtureRoot = tempDirs.make("aurotrone-plugin-runtime-schema-");
   const packageDir = path.join(fixtureRoot, "extensions", "team-reports");
   writeJsonFile(path.join(fixtureRoot, "package.json"), { exports: {} });
   writePackage(packageDir);
@@ -104,7 +104,7 @@ it("loads the canonical Team Reports schema from the built package", async () =>
 });
 
 it("keeps newer compatibility bindings out of frozen source roots that predate their files or exports", async () => {
-  const frozenRoot = tempDirs.make("o-plugin-runtime-frozen-root-");
+  const frozenRoot = tempDirs.make("aurotrone-plugin-runtime-frozen-root-");
   const packageDir = path.join(frozenRoot, "extensions", "frozen-fixture");
   writeJsonFile(path.join(frozenRoot, "package.json"), {
     exports: {
@@ -115,8 +115,8 @@ it("keeps newer compatibility bindings out of frozen source roots that predate t
   writePackage(packageDir, { peerDependencies: { aurotrone: "*" } });
   writeSources(packageDir, {
     "index.ts": [
-      'export { normalizeChannelConfigEntries } from "o/plugin-sdk/runtime-doctor-migrations";',
-      'export { resolveInboundMentionDecision } from "o/plugin-sdk/channel-mention-gating";',
+      'export { normalizeChannelConfigEntries } from "aurotrone/plugin-sdk/runtime-doctor-migrations";',
+      'export { resolveInboundMentionDecision } from "aurotrone/plugin-sdk/channel-mention-gating";',
     ].join("\n"),
   });
   writeSources(frozenRoot, {
@@ -126,7 +126,7 @@ it("keeps newer compatibility bindings out of frozen source roots that predate t
   const plan = await buildRuntime(packageDir, frozenRoot);
   const output = readSource(packageDir, plan.runtimeExtensions[0]!);
   for (const name of ["runtime-doctor-migrations", "channel-mention-gating"]) {
-    expect(output).toContain(`o/plugin-sdk/${name}`);
+    expect(output).toContain(`aurotrone/plugin-sdk/${name}`);
   }
 });
 
@@ -138,16 +138,16 @@ it.for([
   "bundles compatible SDK operations while retaining host ownership (%s, %s)",
   ([runtimeFormat, packageName], { command }) =>
     command.lifetime.run(async () => {
-      const packageDir = command.createTempDir("o-plugin-runtime-old-host-");
+      const packageDir = command.createTempDir("aurotrone-plugin-runtime-old-host-");
       writePackage(packageDir, { name: packageName, aurotrone: { build: { runtimeFormat } } });
       writeSources(packageDir, {
         "index.ts": [
-          'export { createLegacyWebhookListenerDoctorContract, normalizeChannelConfigEntries } from "o/plugin-sdk/runtime-doctor-migrations";',
-          'export { classifyGatewayProbePath, resolvePluginRoutePathContext, isProtectedPluginRoutePathFromContext, resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";',
-          'export { resolveBotThreadMentionPolicy, resolveInboundMentionDecision } from "o/plugin-sdk/channel-mention-gating";',
-          'export { resolveGoogleVertexOrigin, resolveProviderEndpoint } from "o/plugin-sdk/provider-http";',
-          'export { createLivePreviewLifecycle, createPreviewMessageReceipt } from "o/plugin-sdk/channel-outbound";',
-          'export { formatErrorMessage } from "o/plugin-sdk/error-runtime";',
+          'export { createLegacyWebhookListenerDoctorContract, normalizeChannelConfigEntries } from "aurotrone/plugin-sdk/runtime-doctor-migrations";',
+          'export { classifyGatewayProbePath, resolvePluginRoutePathContext, isProtectedPluginRoutePathFromContext, resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";',
+          'export { resolveBotThreadMentionPolicy, resolveInboundMentionDecision } from "aurotrone/plugin-sdk/channel-mention-gating";',
+          'export { resolveGoogleVertexOrigin, resolveProviderEndpoint } from "aurotrone/plugin-sdk/provider-http";',
+          'export { createLivePreviewLifecycle, createPreviewMessageReceipt } from "aurotrone/plugin-sdk/channel-outbound";',
+          'export { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";',
         ].join("\n"),
       });
       const hostDir = path.join(packageDir, "node_modules", "aurotrone");
@@ -259,9 +259,9 @@ it.for([
 );
 
 it("packages declared theme definitions and artwork outside conventional asset paths", () => {
-  const packageDir = tempDirs.make("o-plugin-theme-package-");
+  const packageDir = tempDirs.make("aurotrone-plugin-theme-package-");
   writePackage(packageDir, { name: "theme-fixture" });
-  writeJsonFile(path.join(packageDir, "o.plugin.json"), {
+  writeJsonFile(path.join(packageDir, "aurotrone.plugin.json"), {
     id: "theme-fixture",
     themes: [
       {
@@ -277,7 +277,7 @@ it("packages declared theme definitions and artwork outside conventional asset p
   const plan = planRuntime(packageDir);
   expect(plan.packageFiles).toEqual(
     expect.arrayContaining([
-      "o.plugin.json",
+      "aurotrone.plugin.json",
       "palettes/workshop.json",
       "art/beret.svg",
       "visitors/ferris.svg",
@@ -288,7 +288,7 @@ it("packages declared theme definitions and artwork outside conventional asset p
 it.each(["missing-manifest", "malformed-manifest", "no-extensions", "javascript-only"])(
   "reports selected package input without touching output (%s)",
   async (scenario) => {
-    const packageDir = path.join(tempDirs.make("o-plugin-runtime-input-"), "selected");
+    const packageDir = path.join(tempDirs.make("aurotrone-plugin-runtime-input-"), "selected");
     const manifestPath = path.join(packageDir, "package.json");
     const outDir = path.join(packageDir, "dist");
     writeSources(outDir, { "sentinel.js": "keep\n" });
@@ -319,16 +319,16 @@ it.each(["missing-manifest", "malformed-manifest", "no-extensions", "javascript-
 it.each(["qa-lab", "qa-channel"])(
   "builds an executable %s Gateway fixture without the tooling graph",
   async (id) => {
-    const packageDir = path.join(tempDirs.make("o-qa-gateway-package-"), id);
+    const packageDir = path.join(tempDirs.make("aurotrone-qa-gateway-package-"), id);
     writePackage(packageDir, {
       aurotrone: { build: { workerEntries: ["./tooling.worker.ts"] } },
       private: true,
       version: "2026.9.5",
       dependencies: id === "qa-channel" ? { typebox: "1.3.32", zod: "4.6.5" } : {},
     });
-    writeJsonFile(path.join(packageDir, "o.plugin.json"), { id });
+    writeJsonFile(path.join(packageDir, "aurotrone.plugin.json"), { id });
     const toolingImport = 'import "private-qa-tooling-not-installed";\n';
-    const protocol = 'export { parseQaTarget } from "o/plugin-sdk/qa-channel-protocol";\n';
+    const protocol = 'export { parseQaTarget } from "aurotrone/plugin-sdk/qa-channel-protocol";\n';
     writeSources(packageDir, {
       "tooling-api.ts": toolingImport,
       "tooling.worker.ts": toolingImport,
@@ -360,7 +360,7 @@ it.each(["qa-lab", "qa-channel"])(
 );
 
 it("builds a private worker without registering it as a plugin entry", async () => {
-  const packageDir = tempDirs.make("o-plugin-runtime-worker-");
+  const packageDir = tempDirs.make("aurotrone-plugin-runtime-worker-");
   writePackage(packageDir, {
     name: "@aurotrone/worker-fixture",
     aurotrone: {
@@ -404,7 +404,7 @@ it("builds a private worker without registering it as a plugin entry", async () 
 
 it("builds an executable TSX package entry", async () => {
   const entry = "src/index.tsx";
-  const packageDir = tempDirs.make("o-plugin-runtime-tsx-");
+  const packageDir = tempDirs.make("aurotrone-plugin-runtime-tsx-");
   writePackage(packageDir, {
     name: "@aurotrone/tsx-fixture",
     aurotrone: { extensions: [`./${entry}`], compat: { pluginApi: "1.0.0" } },
@@ -418,7 +418,7 @@ it("builds an executable TSX package entry", async () => {
 });
 
 it("rejects a symlinked package dist root before building", async () => {
-  const syntheticRepoRoot = tempDirs.make("o-plugin-runtime-output-root-");
+  const syntheticRepoRoot = tempDirs.make("aurotrone-plugin-runtime-output-root-");
   const packageDir = path.join(syntheticRepoRoot, "extensions", "demo");
   writeJsonFile(path.join(syntheticRepoRoot, "package.json"), { version: "1.0.0" });
   writePackage(packageDir, {
@@ -445,7 +445,7 @@ it("plans package-local runtime entries for every publishable plugin package", (
 });
 
 it("includes top-level public runtime surfaces", () => {
-  const fixtureRoot = tempDirs.make("o-plugin-public-surfaces-");
+  const fixtureRoot = tempDirs.make("aurotrone-plugin-public-surfaces-");
   const { packageDir } = writePublicRuntimeSurfacePluginFixture(fixtureRoot);
   const plan = planRuntime(packageDir, fixtureRoot);
   expect(plan.entry).toEqual({
@@ -475,7 +475,7 @@ it("builds msteams startup runtime surfaces as CommonJS files", async () => {
     exports: setupModule.exports,
     URL,
     require: (specifier: string) =>
-      specifier === "o/plugin-sdk/channel-entry-contract"
+      specifier === "aurotrone/plugin-sdk/channel-entry-contract"
         ? { defineBundledChannelSetupEntry }
         : require(specifier),
   });
@@ -488,13 +488,13 @@ it("builds msteams startup runtime surfaces as CommonJS files", async () => {
 });
 
 it.each([true, false])("checks emitted host imports only when present (%s)", (hasHostImports) => {
-  const outDir = tempDirs.make("o-plugin-runtime-host-import-");
+  const outDir = tempDirs.make("aurotrone-plugin-runtime-host-import-");
   fs.writeFileSync(
     path.join(outDir, "index.js"),
     hasHostImports
       ? [
-          'import "o/plugin-sdk/not-exported";',
-          'const runtime = __require("o/plugin-sdk/not-exported-from-require");',
+          'import "aurotrone/plugin-sdk/not-exported";',
+          'const runtime = __require("aurotrone/plugin-sdk/not-exported-from-require");',
           "void runtime;",
           "",
         ].join("\n")
@@ -506,12 +506,12 @@ it.each([true, false])("checks emitted host imports only when present (%s)", (ha
       ...plan,
       repoRoot: hasHostImports
         ? repoRoot
-        : tempDirs.make("o-plugin-runtime-synthetic-repo-"),
+        : tempDirs.make("aurotrone-plugin-runtime-synthetic-repo-"),
       outDir,
     }),
   ).toEqual(
     hasHostImports
-      ? ["o/plugin-sdk/not-exported", "o/plugin-sdk/not-exported-from-require"]
+      ? ["aurotrone/plugin-sdk/not-exported", "aurotrone/plugin-sdk/not-exported-from-require"]
       : [],
   );
 });

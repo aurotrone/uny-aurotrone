@@ -10,7 +10,7 @@ import { buildAgentSystemPrompt } from "../../../src/agents/system-prompt.js";
 import { buildSourceConversationContext } from "../../../src/auto-reply/reply/groups.js";
 import { buildInboundMetaSystemPrompt } from "../../../src/auto-reply/reply/inbound-meta.js";
 import type { TemplateContext } from "../../../src/auto-reply/templating.js";
-import type { OConfig } from "../../../src/config/config.js";
+import type { AurotroneConfig } from "../../../src/config/config.js";
 import { makeTempWorkspace, writeWorkspaceFile } from "../../../src/test-helpers/workspace.js";
 import { preparePromptSnapshotReply } from "./prepared-reply-prompt.js";
 
@@ -145,7 +145,7 @@ async function createBootstrapWarningScenario(workspaceDir: string): Promise<str
       },
       entries: { main: {} },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const largeAgents = "# AGENTS.md\n\n" + "Rules.\n".repeat(5_000);
   const largeSoul = "# SOUL.md\n\n" + "Notes.\n".repeat(3_000);
   await writeWorkspaceFile({ dir: workspaceDir, name: "AGENTS.md", content: largeAgents });
@@ -177,7 +177,7 @@ async function createBootstrapWarningScenario(workspaceDir: string): Promise<str
 }
 
 async function createWorkspaceWithPromptCompositionFiles(): Promise<string> {
-  const workspaceDir = await makeTempWorkspace("o-prompt-cache-");
+  const workspaceDir = await makeTempWorkspace("aurotrone-prompt-cache-");
   await writeWorkspaceFile({
     dir: workspaceDir,
     name: "AGENTS.md",
@@ -204,7 +204,7 @@ async function createWorkspaceWithPromptCompositionFiles(): Promise<string> {
 
 export async function createPromptCompositionScenarios() {
   const workspaceDir = await createWorkspaceWithPromptCompositionFiles();
-  const warningWorkspaceDir = await makeTempWorkspace("o-prompt-cache-warning-");
+  const warningWorkspaceDir = await makeTempWorkspace("aurotrone-prompt-cache-warning-");
   return {
     discordBoundary: await createDiscordBoundaryScenario(workspaceDir),
     bootstrapWarningSystemPrompt: await createBootstrapWarningScenario(warningWorkspaceDir),

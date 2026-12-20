@@ -222,7 +222,7 @@ export async function completeEmbeddedAttemptAfterTurn(
       let entryId = sessionManager.getLeafId();
       while (entryId) {
         const entry = sessionManager.getEntry(entryId);
-        if (!entry || entry.type !== "custom" || entry.customType !== "o.cache-ttl") {
+        if (!entry || entry.type !== "custom" || entry.customType !== "aurotrone.cache-ttl") {
           terminalEntryId = entry ? entryId : null;
           break;
         }

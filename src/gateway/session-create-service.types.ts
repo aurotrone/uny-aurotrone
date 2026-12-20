@@ -17,7 +17,7 @@ import type {
 } from "../config/sessions/session-entry-provenance.js";
 import type { SessionSourceAssertion } from "../config/sessions/session-source-authority.js";
 import type { SessionTranscriptAssistantMessage } from "../config/sessions/transcript.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   AgentRuntimeSessionSpawnContext,
   AgentRuntimeSpawnModelAutoSelection,
@@ -116,14 +116,14 @@ export type CreateGatewaySessionResult =
 export type CreateGatewaySessionParams = {
   creationOperation?: SessionCreationOperation;
   onPhase?: (phase: SessionCreatePhase) => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   operatorAuthority?: Promise<
     | {
         authority: import("../agents/admitted-run-context.js").AdmittedRunOperatorAuthority;
       }
     | undefined
   >;
-  getCurrentConfig?: () => OConfig;
+  getCurrentConfig?: () => AurotroneConfig;
   key?: string;
   agentId?: string;
   label?: string;
@@ -201,7 +201,7 @@ export type CreateGatewaySessionParams = {
     requesterSenderIsOwner?: boolean;
     unclaimedLabel?: true;
     sandbox?: "required";
-    oIdPrincipal?: import("./o-id/tunnel-principal.js").OIdTunnelPrincipal;
+    aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
     skillLibrarySelections?: import("../../packages/gateway-protocol/src/schema/skill-library.js").SkillLibrarySelection[];
     spawnModelAutoSelection?: AgentRuntimeSpawnModelAutoSelection;
   };
@@ -243,7 +243,7 @@ export type GatewaySessionResetParams = {
   creation?: {
     via: SessionCreatedVia;
     actor?: SessionCreatedActor;
-    oIdPrincipal?: import("./o-id/tunnel-principal.js").OIdTunnelPrincipal;
+    aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
   };
   requestingOperatorScopes?: readonly string[];
   requestingOperatorProfileId?: string;

@@ -6,7 +6,7 @@ import { createApplicationConfigCapability } from "../app/config.ts";
 import { createGatewayHarness } from "../app/overlays-access.test-support.ts";
 import type { SidebarAttentionStore } from "../app/sidebar-attention-store.ts";
 import { invalidateModelAuthStatusRequests } from "../lib/model-auth-request-state.ts";
-import type { OIdStatusResult } from "../lib/o-id/types.ts";
+import type { AurotroneIdStatusResult } from "../lib/aurotrone-id/types.ts";
 import { createTestGatewayClient } from "../test-helpers/gateway-client.ts";
 import { sidebarInboxTabCounts } from "./sidebar-attention-entries.ts";
 import { createStore, cronPage } from "./sidebar-attention-store.test-support.ts";
@@ -21,7 +21,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function setup(AurotroneIdStatus?: Promise<OIdStatusResult>, expiresInMs = 25 * 60 * 60_000) {
+function setup(openAuroIdStatus?: Promise<AurotroneIdStatusResult>, expiresInMs = 25 * 60 * 60_000) {
   vi.useFakeTimers();
   vi.setSystemTime(Date.UTC(2026, 10, 30));
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
@@ -47,8 +47,8 @@ function setup(AurotroneIdStatus?: Promise<OIdStatusResult>, expiresInMs = 25 * 
     ],
   }));
   const client = createTestGatewayClient((method) => {
-    if (method === "oId.status" && AurotroneIdStatus) {
-      return AurotroneIdStatus;
+    if (method === "aurotroneId.status" && openAuroIdStatus) {
+      return openAuroIdStatus;
     }
     return method === "models.authStatus"
       ? auth()
@@ -59,7 +59,7 @@ function setup(AurotroneIdStatus?: Promise<OIdStatusResult>, expiresInMs = 25 * 
   const config = {
     current: {
       ...createApplicationConfigCapability({ resourceBasePath: "" }).current,
-      oIdEnabled: AurotroneIdStatus !== undefined,
+      aurotroneIdEnabled: openAuroIdStatus !== undefined,
     },
     subscribe: () => () => {},
   };
@@ -124,7 +124,7 @@ it("keeps a dismissed grant hidden after a reload and shows a renewed grant", as
 });
 
 it("publishes the plan warning while Aurotrone ID is pending and merges its result later", async () => {
-  const pending = createDeferred<OIdStatusResult>();
+  const pending = createDeferred<AurotroneIdStatusResult>();
   setup(pending.promise, 23 * 60 * 60_000);
   await vi.advanceTimersByTimeAsync(0);
   await vi.dynamicImportSettled();
@@ -142,7 +142,7 @@ it("publishes the plan warning while Aurotrone ID is pending and merges its resu
   expect(store?.entries).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ kind: "modelAuthDeadline" }),
-      expect.objectContaining({ kind: "AurotroneIdKeys" }),
+      expect.objectContaining({ kind: "openAuroIdKeys" }),
     ]),
   );
 });

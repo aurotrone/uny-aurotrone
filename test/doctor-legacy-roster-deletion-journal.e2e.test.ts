@@ -2,28 +2,28 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/o-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../src/state/o-agent-schema-v24.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../src/state/aurotrone-agent-schema-v24.test-support.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
-const AGENT_STORE = "agents/main/agent/o-agent.sqlite";
+const AGENT_STORE = "agents/main/agent/aurotrone-agent.sqlite";
 const PRESERVED = '{"bytes":"preserved"}';
 
-const doctorFix = (instance: OTestInstance) =>
+const doctorFix = (instance: AurotroneTestInstance) =>
   instance.cli(["doctor", "--fix", "--non-interactive", "--yes", "--no-workspace-suggestions"], {
     timeoutMs: 120_000,
   });
 
 async function writeLegacyRosterFixture(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   entry: Record<string, unknown> = {},
 ) {
   const init = await doctorFix(instance);
   expect(init.code, `${init.stdout}\n${init.stderr}`).toBe(0);
-  const sharedPath = path.join(instance.stateDir, "state", "o.sqlite");
+  const sharedPath = path.join(instance.stateDir, "state", "aurotrone.sqlite");
   {
     using shared = new DatabaseSync(sharedPath);
     shared.exec("DROP TABLE agent_deletion_journal");
@@ -70,7 +70,7 @@ it(
   "restores a held store and starts the Gateway after one doctor --fix migrates agents.list",
   { timeout: 240_000 },
   async () => {
-    const instance = await createOTestInstance({ name: "doctor-legacy-roster-journal" });
+    const instance = await createAurotroneTestInstance({ name: "doctor-legacy-roster-journal" });
     try {
       const { sharedPath, agentPath } = await writeLegacyRosterFixture(instance);
 
@@ -104,7 +104,7 @@ it(
   "keeps the store held when the config is still invalid after Doctor's migration",
   { timeout: 240_000 },
   async () => {
-    const instance = await createOTestInstance({ name: "doctor-invalid-roster-journal" });
+    const instance = await createAurotroneTestInstance({ name: "doctor-invalid-roster-journal" });
     try {
       const { sharedPath, agentPath } = await writeLegacyRosterFixture(instance, {
         model: 42,

@@ -2,7 +2,7 @@ import { resolveOpenAIResponsesRequestContextTokens } from "@aurotrone/ai/intern
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../../infra/agent-events.js";
 import { getAgentRunContext } from "../../../infra/agent-run-registry.js";
 import { withGuardedFetchRequestAuthority } from "../../../infra/net/fetch-request-authority.js";
@@ -213,7 +213,7 @@ export function buildBeforeModelResolveAttachments(
 }
 
 export function resolveEmbeddedRuntimeModelPolicy(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   contextConfigProvider?: string;
   modelId: string;

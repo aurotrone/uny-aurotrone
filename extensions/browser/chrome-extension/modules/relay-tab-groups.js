@@ -13,7 +13,7 @@ export async function isTabSelected(tab) {
   }
 }
 
-export async function addTabToOGroup(tabId, { chromeApi, getGroupColor, created }) {
+export async function addTabToAurotroneGroup(tabId, { chromeApi, getGroupColor, created }) {
   const assertCurrent = () => created?.assertCurrent();
   const tab = await chromeApi.tabs.get(tabId);
   assertCurrent();

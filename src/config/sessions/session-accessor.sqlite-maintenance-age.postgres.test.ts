@@ -15,9 +15,9 @@ import type {
 import { observeStatementEvents } from "../../infra/postgres-sync/sql.test-support.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import {
   readExactSessionEntryRow,
   writeSessionEntry,
@@ -51,7 +51,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session maintenance age bound
     const tiedAt = plannedAt - 28 * DAY_MS;
     const eligible = name === "alias" || name === "synthetic";
     admit(() =>
-      runOAgentWriteTransaction((writer) => {
+      runAurotroneAgentWriteTransaction((writer) => {
         const write = (key: string, updatedAt: number, alias = false) =>
           writeSessionEntry(
             writer,
@@ -141,7 +141,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session maintenance age bound
     "bounds %s reads while preserving aliases, timestamp ties, and protected rows",
     (kind) => {
       const options = { agentId: `bounded-${kind}`, env: process.env };
-      const database = admit(() => openOAgentDatabase(options));
+      const database = admit(() => openAurotroneAgentDatabase(options));
       expect(isPostgresSqlConnection(database.db)).toBe(true);
       const now = Date.now();
       const maximum = now - 5 * DAY_MS;
@@ -152,7 +152,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session maintenance age bound
         preserveRecentMs: kind === "recent" ? 7 * DAY_MS : null,
       };
       admit(() =>
-        runOAgentWriteTransaction((writer) => {
+        runAurotroneAgentWriteTransaction((writer) => {
           const write = (key: string, entry: Partial<SessionEntry> = {}, alias = false) =>
             writeSessionEntry(
               writer,
@@ -230,7 +230,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session maintenance age bound
       const options = { agentId: `fallback-${pruneAfterMs}`, env: process.env };
       const now = Date.now();
       admit(() =>
-        runOAgentWriteTransaction((writer) => {
+        runAurotroneAgentWriteTransaction((writer) => {
           writeSessionEntry(writer, "agent:zeta:dashboard:active", {
             sessionId: "active-dashboard",
             updatedAt: now - 8 * DAY_MS,
@@ -269,7 +269,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session maintenance age bound
       const options = { agentId: `disabled-${dashboardAge}-${recentAge}`, env: process.env };
       const now = Date.now();
       admit(() =>
-        runOAgentWriteTransaction((writer) => {
+        runAurotroneAgentWriteTransaction((writer) => {
           writeSessionEntry(writer, "agent:main:ordinary", {
             sessionId: "ordinary",
             updatedAt: now - 2 * DAY_MS,
@@ -325,11 +325,11 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session maintenance age bound
       v8ReplyBytes: number;
     }> = [];
     try {
-      const database = admit(() => openOAgentDatabase(options));
+      const database = admit(() => openAurotroneAgentDatabase(options));
       expect(bridge).toBeDefined();
       const port = bridge!.port;
       admit(() =>
-        runOAgentWriteTransaction((writer) => {
+        runAurotroneAgentWriteTransaction((writer) => {
           for (let index = 0; index < 1_024; index++) {
             const key = `agent:transfer-probe:ordinary-${String(index).padStart(4, "0")}`;
             const timestamp = plannedAt - (index < 512 ? 28 : 1) * DAY_MS;
@@ -371,7 +371,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session maintenance age bound
           return received;
         });
         admit(() =>
-          runOAgentWriteTransaction((writer) => {
+          runAurotroneAgentWriteTransaction((writer) => {
             expect(writer.db).toBe(database.db);
             const queries = readSessionMaintenanceAgeQueries(writer.db);
             const after = queries.after;

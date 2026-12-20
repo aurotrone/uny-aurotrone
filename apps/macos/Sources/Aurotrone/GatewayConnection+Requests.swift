@@ -1,10 +1,10 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 
 extension GatewayConnection {
     func request(
-        _ request: OChatGatewayRequest,
+        _ request: AurotroneChatGatewayRequest,
         retryTransportFailures: Bool = true) async throws -> Data
     {
         try await self.request(
@@ -15,7 +15,7 @@ extension GatewayConnection {
     }
 
     func request(
-        _ request: OChatGatewayRequest,
+        _ request: AurotroneChatGatewayRequest,
         ifCurrentRoute route: Route?,
         distinguishPreDispatchRouteChange: Bool = false) async throws -> Data
     {
@@ -31,7 +31,7 @@ extension GatewayConnection {
     }
 
     func request(
-        _ request: OChatGatewayRequest,
+        _ request: AurotroneChatGatewayRequest,
         ifCurrentServerLease lease: ServerLease) async throws -> Data
     {
         try await self.request(
@@ -42,7 +42,7 @@ extension GatewayConnection {
     }
 
     func requestHistory(
-        _ request: OChatGatewayRequest,
+        _ request: AurotroneChatGatewayRequest,
         ifCurrentRoute route: Route?) async throws -> Data
     {
         do {
@@ -56,7 +56,7 @@ extension GatewayConnection {
             else { throw error }
             var params = request.params
             params["inputRunIds"] = nil
-            let legacyRequest = OChatGatewayRequest(
+            let legacyRequest = AurotroneChatGatewayRequest(
                 method: request.method, params: params, timeoutMs: request.timeoutMs)
             return try await self.request(legacyRequest, ifCurrentRoute: route)
         }

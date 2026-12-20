@@ -31,10 +31,10 @@ import { ABANDONED_UPDATE_RUN_MS } from "../../infra/update-run-timeouts.js";
 import { ExitError } from "../../runtime.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import {
   createLegacyLauncherFixture,
@@ -69,9 +69,9 @@ vi.mock("../../config/config.js", () => ({
   assertConfigWriteAllowedInCurrentMode: mocks.configWriteAllowed,
   readConfigFileSnapshot: mocks.readConfig,
 }));
-vi.mock("../../state/o-state-ownership-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-state-ownership-preflight.js")>()),
-  assertOStateWriteAllowedAtPath: mocks.ownershipAllowed,
+vi.mock("../../state/aurotrone-state-ownership-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-state-ownership-preflight.js")>()),
+  assertAurotroneStateWriteAllowedAtPath: mocks.ownershipAllowed,
 }));
 vi.mock("../daemon-cli/restart-health-probe.js", () => ({
   resolveGatewayRestartProbeContext: async () => ({ config: {}, auth: undefined }),
@@ -129,8 +129,8 @@ function seedRun(
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(Date, "now").mockReturnValue(now);
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-update-repair-"));
-  const root = tempDirs.make("o-update-repair-install-");
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-update-repair-"));
+  const root = tempDirs.make("aurotrone-update-repair-install-");
   fs.mkdirSync(path.join(root, "dist"));
   writeFixtureJsonSync(path.join(root, "package.json"), { version: "2026.9.3" });
   writeFixtureJsonSync(path.join(root, "dist", "build-info.json"), { buildId: "installed-build" });
@@ -148,8 +148,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
@@ -169,7 +169,7 @@ describe("update repair ledger recovery", () => {
   it("tells operators to stop the live Gateway owner before repair", async () => {
     const run = seedRun();
     mocks.ownershipAllowed.mockRejectedValueOnce(
-      new GatewayStateOwnerContentionError("/fixture/state/o.sqlite"),
+      new GatewayStateOwnerContentionError("/fixture/state/aurotrone.sqlite"),
     );
     await expect(updateRepairCommand({ json: true })).rejects.toThrow(
       /Stop the Gateway first \(aurotrone gateway stop --force\)/,
@@ -757,7 +757,7 @@ describe("update repair ledger recovery", () => {
       await expect(updateRepairCommand({})).rejects.toThrow(
         change === "driver activity"
           ? "remains recorded as running"
-          : /o update repair.*aurotrone gateway stop/,
+          : /aurotrone update repair.*aurotrone gateway stop/,
       );
       if (change === "driver activity") {
         expect(getUpdateRun(run.runId)?.status).toBe("running");
@@ -872,7 +872,7 @@ describe("update repair ledger recovery", () => {
       expect(inspectUpdateRunDriver(driver)).toBe("dead");
       const created = createUpdateRun({ trigger: "control-ui", origin: { driver } });
       const createdAtMs = Date.now() - ABANDONED_UPDATE_RUN_MS * 2;
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare(
           "UPDATE update_runs SET created_at_ms = ?, updated_at_ms = ?, steps_json = ? WHERE run_id = ?",
         )

@@ -38,7 +38,7 @@ export async function serveWorkspaceSkills(options: {
       const request = (await lines.read()) as ApplyRequest;
       if (
         typeof request.extractedRoot !== "string" ||
-        path.dirname(request.extractedRoot) !== path.join(home, ".cache/o/skill-installs")
+        path.dirname(request.extractedRoot) !== path.join(home, ".cache/aurotrone/skill-installs")
       ) {
         throw new Error("Skill source is outside the upload directory");
       }

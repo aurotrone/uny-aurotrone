@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import { mock } from "node:test";
 import { parentPort } from "node:worker_threads";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type Observation = { taskId: number; counters: Int32Array };
 let active: Observation | undefined;

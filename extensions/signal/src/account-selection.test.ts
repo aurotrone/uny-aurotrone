@@ -1,13 +1,13 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it } from "vitest";
 import { normalizeCompatibilityConfig } from "../doctor-contract-api.js";
 import { signalPlugin } from "./channel.js";
 import { signalDoctor } from "./doctor.js";
 import { signalSetupAdapter } from "./setup-core.js";
 
-type Signal = NonNullable<NonNullable<OConfig["channels"]>["signal"]>;
-const signalConfig = (signal: Signal): OConfig => ({ channels: { signal } });
+type Signal = NonNullable<NonNullable<AurotroneConfig["channels"]>["signal"]>;
+const signalConfig = (signal: Signal): AurotroneConfig => ({ channels: { signal } });
 
 const authored = {
   account: "+12025550124",
@@ -21,7 +21,7 @@ const setup = expectDefined(signalPlugin.setupContract, "registered setup contra
 const write = expectDefined(signalSetupAdapter.applyAccountConfig, "Signal setup writer");
 const disable = expectDefined(signalPlugin.config.setAccountEnabled, "registered enable writer");
 const remove = expectDefined(signalPlugin.config.deleteAccount, "registered delete writer");
-const stored = (cfg: OConfig) => cfg.channels?.signal?.accounts ?? {};
+const stored = (cfg: AurotroneConfig) => cfg.channels?.signal?.accounts ?? {};
 const external = (signalNumber: string, httpUrl: string) => ({
   signalNumber,
   httpUrl,

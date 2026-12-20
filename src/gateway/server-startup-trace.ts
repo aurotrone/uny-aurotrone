@@ -3,7 +3,7 @@ import {
   consumeGatewayBootstrapSteps,
   formatGatewayStartupMemoryUsage,
 } from "../cli/startup-trace.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   emitDiagnosticsTimelineEvent,
   isDiagnosticsTimelineEnabled,
@@ -100,7 +100,7 @@ export function createGatewayStartupTrace(
 ) {
   const progressEnabled = updateCanary && supportsUpdateCanaryProgress(process.argv);
   const logEnabled = isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_STARTUP_TRACE);
-  let timelineConfig: OConfig | undefined;
+  let timelineConfig: AurotroneConfig | undefined;
   let eventLoopDelay: ReturnType<typeof monitorEventLoopDelay> | undefined;
   let closed = false;
   const timelineOptions = () => ({
@@ -216,7 +216,7 @@ export function createGatewayStartupTrace(
         run,
       );
     },
-    setConfig(config: OConfig) {
+    setConfig(config: AurotroneConfig) {
       timelineConfig = config;
       ensureEventLoopDelay();
     },

@@ -7,7 +7,7 @@ BEGIN
   FROM pg_catalog.pg_proc p
   JOIN pg_catalog.pg_type t ON t.oid = p.prorettype
   JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
-  WHERE p.oid = to_regprocedure(format('%I.o_vector(bytea,integer)', current_schema()));
+  WHERE p.oid = to_regprocedure(format('%I.aurotrone_vector(bytea,integer)', current_schema()));
   IF FOUND THEN
     EXECUTE replace($decoder$${postgresVectorDecoderSql("__vector_extension__", 2, true)}$decoder$,
       '__vector_extension__', replace(extension_schema, '"', '""'));

@@ -1,7 +1,7 @@
 import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { setSqliteBusyTimeout } from "../../infra/sqlite-busy-timeout.js";
-import { assertSupportedStateSchemaVersion } from "../../state/o-state-db-schema-version.js";
+import { assertSupportedStateSchemaVersion } from "../../state/aurotrone-state-db-schema-version.js";
 import { readNativeHookRelayBridgeRow } from "./native-hook-relay-bridge-query.js";
 import {
   readNativeHookRelayBridgeRecordRow,

@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { resolveStateDir } from "../config/paths.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/o-state-db-contract.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+} from "../state/aurotrone-state-db-contract.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { VERSION } from "../version.js";
 import { resolveUserPath } from "./home-dir.js";
 import {
@@ -87,15 +87,15 @@ export type SchemaVersions = { state: number; agents: Record<string, number> };
 export function readSchemaVersions(env: NodeJS.ProcessEnv = process.env): SchemaVersions | null {
   const stateDir = resolveStateDir(env);
   try {
-    const shared = resolveOStateSqlitePath(env);
+    const shared = resolveAurotroneStateSqlitePath(env);
     const agentPaths = new Set<string>(
       [env.AUROTRONE_AGENT_DIR, env.PI_CODING_AGENT_DIR].flatMap((dir) =>
-        dir?.trim() ? [path.join(resolveUserPath(dir, env), "o-agent.sqlite")] : [],
+        dir?.trim() ? [path.join(resolveUserPath(dir, env), "aurotrone-agent.sqlite")] : [],
       ),
     );
     const agentsDir = path.join(stateDir, "agents");
     for (const id of fs.existsSync(agentsDir) ? fs.readdirSync(agentsDir) : []) {
-      agentPaths.add(path.join(agentsDir, id, "agent", "o-agent.sqlite"));
+      agentPaths.add(path.join(agentsDir, id, "agent", "aurotrone-agent.sqlite"));
     }
     const open = (file: string) => {
       if (fs.existsSync(`${file}-wal`)) {

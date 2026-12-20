@@ -10,10 +10,10 @@ import {
 } from "../config/sessions/tool-usage.kernel.js";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import { createPostgresEngineTestFixture } from "../infra/database-engine/engine-store.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { agentEngineSchema } from "./o-agent-db-engine.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { agentEngineSchema } from "./aurotrone-agent-db-engine.js";
 
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -45,7 +45,7 @@ describe.skipIf(!connection)("PostgreSQL tool usage migration", () => {
       expect(upgraded.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({
         schema_version: AUROTRONE_AGENT_SCHEMA_VERSION,
       });
-      expect(upgraded.prepare("SELECT min_reader FROM o_schema_meta").get()).toEqual({
+      expect(upgraded.prepare("SELECT min_reader FROM aurotrone_schema_meta").get()).toEqual({
         min_reader: 43,
       });
       expect(readAgentToolUsageInDatabase(upgraded, 100).rows).toEqual([]);

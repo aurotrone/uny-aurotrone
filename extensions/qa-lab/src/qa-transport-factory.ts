@@ -1,4 +1,4 @@
-import type { QaRunnerCliRegistration } from "o/plugin-sdk/qa-runner-runtime";
+import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
 
 export type QaTransportFactoryMatchContext = Parameters<
   NonNullable<QaRunnerCliRegistration["adapterFactory"]>["matches"]

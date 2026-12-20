@@ -9,7 +9,7 @@ import type { GatewayClient } from "../src/gateway/client.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { writeGatewayRestartIntentSync } from "../src/infra/restart-intent.js";
 import { assertSqliteIntegrity } from "../src/infra/sqlite-integrity.js";
-import { resolveOAgentSqlitePath } from "../src/state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../src/state/aurotrone-agent-db.paths.js";
 import { createNodeEvalArgs } from "../src/test-utils/node-process.js";
 import { cleanupSessionStateForTest } from "../src/test-utils/session-state-cleanup.js";
 import {
@@ -24,7 +24,7 @@ import {
   readRequestText,
 } from "./helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 import { runNodeScript } from "./helpers/run-node-script.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
@@ -38,7 +38,7 @@ it.skipIf(process.platform === "win32")(
     const fixture = tempDirs.make("gateway-cold-storage-selection-");
     const flag = (name: string) => path.join(fixture, name);
     const preload = new URL("./fixtures/gateway-cold-storage-cursor.mjs", import.meta.url);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-restart-cold-selection",
       signal,
       gatewayCommandPrefix: process.platform === "linux" ? ["node"] : undefined,
@@ -67,7 +67,7 @@ it.skipIf(process.platform === "win32")(
     await runQaGatewayFixture(
       async () => {
         instance.state.applyEnv();
-        const storePath = resolveOAgentSqlitePath({ agentId: "main", env: instance.env });
+        const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: instance.env });
         const { database } = await createSessionColdStorageFixture(storePath);
         if (process.platform === "linux" && process.versions.bun) {
           await cleanupSessionStateForTest({
@@ -78,13 +78,13 @@ it.skipIf(process.platform === "win32")(
             [
               ...createNodeEvalArgs(
                 `
-                  const { openOAgentDatabase } = await import(${JSON.stringify(new URL("../src/state/o-agent-db.ts", import.meta.url).href)});
-                  const { openOStateDatabase } = await import(${JSON.stringify(new URL("../src/state/o-state-db.ts", import.meta.url).href)});
+                  const { openAurotroneAgentDatabase } = await import(${JSON.stringify(new URL("../src/state/aurotrone-agent-db.ts", import.meta.url).href)});
+                  const { openAurotroneStateDatabase } = await import(${JSON.stringify(new URL("../src/state/aurotrone-state-db.ts", import.meta.url).href)});
                   const { assertSqliteIntegrity } = await import(${JSON.stringify(new URL("../src/infra/sqlite-integrity.ts", import.meta.url).href)});
                   const { cleanupSessionStateForTest } = await import(${JSON.stringify(new URL("../src/test-utils/session-state-cleanup.ts", import.meta.url).href)});
-                  const database = openOAgentDatabase({ agentId: "main", path: process.argv[1] });
+                  const database = openAurotroneAgentDatabase({ agentId: "main", path: process.argv[1] });
                   assertSqliteIntegrity(database.db, database.path);
-                  const state = openOStateDatabase();
+                  const state = openAurotroneStateDatabase();
                   assertSqliteIntegrity(state.db, state.path);
                   await cleanupSessionStateForTest({ stateDir: process.env.AUROTRONE_STATE_DIR });
                   process.exit(0);
@@ -153,8 +153,8 @@ it.skipIf(process.platform === "win32")(
         expect(existsSync(flag("selection-returned"))).toBe(false);
         await vi.waitFor(
           () => {
-            expect(existsSync(flag("o-agent.sqlite.closed")), instance.logs()).toBe(true);
-            expect(existsSync(flag("o.sqlite.closed")), instance.logs()).toBe(true);
+            expect(existsSync(flag("aurotrone-agent.sqlite.closed")), instance.logs()).toBe(true);
+            expect(existsSync(flag("aurotrone.sqlite.closed")), instance.logs()).toBe(true);
           },
           { timeout: 30_000 },
         );
@@ -207,7 +207,7 @@ it.skipIf(process.platform === "win32")(
     onTestFinished(() => closeHttpServer(provider));
     const baseUrl = await listenLoopback(provider);
     const model = buildMockOpenAiResponsesProvider(`${baseUrl}/v1`);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-restart-cold-storage",
       signal,
       config: {
@@ -236,7 +236,7 @@ it.skipIf(process.platform === "win32")(
       async () => {
         instance.state.applyEnv();
         await createSessionColdStorageFixture(
-          resolveOAgentSqlitePath({ agentId: "main", env: instance.env }),
+          resolveAurotroneAgentSqlitePath({ agentId: "main", env: instance.env }),
         );
         await instance.startGateway();
         client = await connectRestartClient(instance, { sharedStateMode: "read-only" }, signal);
@@ -279,8 +279,8 @@ it.skipIf(process.platform === "win32")(
         await writeFile(flag("release"), "");
         await vi.waitFor(
           () => {
-            expect(existsSync(flag("o-agent.sqlite.closed")), instance.logs()).toBe(true);
-            expect(existsSync(flag("o.sqlite.closed")), instance.logs()).toBe(true);
+            expect(existsSync(flag("aurotrone-agent.sqlite.closed")), instance.logs()).toBe(true);
+            expect(existsSync(flag("aurotrone.sqlite.closed")), instance.logs()).toBe(true);
           },
           { timeout: 30_000 },
         );

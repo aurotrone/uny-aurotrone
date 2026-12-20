@@ -34,7 +34,7 @@ process.exitCode = evidence.entries[0]?.result.status === "pass" ? 0 : 1;
 `;
 
 it("records blocked evidence outside Testbox without privileged setup", async () => {
-  const artifactBase = tempDirs.make("o-gateway-ssh-guard-");
+  const artifactBase = tempDirs.make("aurotrone-gateway-ssh-guard-");
   const evidence = await withEnvAsync({ AUROTRONE_TESTBOX: undefined }, async () =>
     runGatewaySshTunnels({ artifactBase, repoRoot: process.cwd() }),
   );
@@ -128,9 +128,9 @@ function startProducer(
 }
 
 function producerFixture(name: string, failReadiness = false) {
-  const artifactBase = tempDirs.make(`o-gateway-ssh-${name}-`);
+  const artifactBase = tempDirs.make(`aurotrone-gateway-ssh-${name}-`);
   const fixture = {
-    root: tempDirs.make(`o-gateway-ssh-${name}-root-`),
+    root: tempDirs.make(`aurotrone-gateway-ssh-${name}-root-`),
     processPath: path.join(artifactBase, "namespace-pid"),
     readyPath: failReadiness ? artifactBase : path.join(artifactBase, "trust-prepared"),
   };
@@ -174,7 +174,7 @@ describeOnTestbox("Gateway SSH tunnel QA producer", () => {
     const gatewayStartupEnv = snapshotGatewayStartupEnv();
     const accountKnownHostsBefore = await readOptionalFile(accountKnownHostsPath);
     const artifacts = ["first", "second"].map((id) =>
-      tempDirs.make(`o-gateway-ssh-overlap-${id}-`),
+      tempDirs.make(`aurotrone-gateway-ssh-overlap-${id}-`),
     );
     const producer = startProducer(artifacts[1]!);
     await producer.ready;

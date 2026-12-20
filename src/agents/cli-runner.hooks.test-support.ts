@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { getGlobalHookRunner } from "../plugins/hook-runner-global.js";
 
 const mockGetGlobalHookRunner = vi.mocked(getGlobalHookRunner);
-const hookRunnerGlobalStateKey = Symbol.for("o.plugins.hook-runner-global-state");
+const hookRunnerGlobalStateKey = Symbol.for("aurotrone.plugins.hook-runner-global-state");
 
 type HookRunnerGlobalStateForTest = {
   hookRunner: unknown;

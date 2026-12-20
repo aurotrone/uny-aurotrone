@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
@@ -30,7 +30,7 @@ type AuditEventRecorder = AgentEventAuditRecorder & {
 
 export function createAuditEventRecorder(options: {
   scheduler: GatewayScheduler;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   writer?: AuditEventWriter;
   stateDir?: string;
   terminalSettleMs?: number;

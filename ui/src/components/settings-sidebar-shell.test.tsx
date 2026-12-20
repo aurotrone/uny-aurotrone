@@ -36,7 +36,7 @@ function mountSearchSidebar(
   Object.assign(runtime.context, { gateway, runtimeConfig });
   let owner: ShellOwner;
   const view = mountSolid(() => {
-    owner = new ShellOwner(document.createElement("o-app-shell"), runtime);
+    owner = new ShellOwner(document.createElement("aurotrone-app-shell"), runtime);
     onSettled(() => runtimeConfig.subscribe(() => owner.invalidate()));
     return (
       <ShellSettingsSidebar
@@ -292,7 +292,7 @@ async function setup() {
   const outlet = mountRouterOutlet({ router, retryContext: context });
   await router.navigate("appearance", context);
   const view = mountSolid(() => {
-    const owner = new ShellOwner(document.createElement("o-app-shell"), runtime);
+    const owner = new ShellOwner(document.createElement("aurotrone-app-shell"), runtime);
     onSettled(() => runtimeConfig.subscribe(() => owner.invalidate()));
     return (
       <ShellSettingsSidebar

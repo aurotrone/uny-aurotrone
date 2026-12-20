@@ -57,7 +57,7 @@ describe("image ops Rastermill adapter", () => {
           outputPixels: MAX_IMAGE_INPUT_PIXELS,
         },
         temp: expect.objectContaining({
-          prefix: "o-img-",
+          prefix: "aurotrone-img-",
         }),
         commandResolver: expect.any(Function),
       });

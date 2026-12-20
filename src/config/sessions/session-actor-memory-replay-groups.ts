@@ -1,7 +1,7 @@
 import { RUNTIME_CONTEXT_CUSTOM_TYPE } from "@aurotrone/llm-core/types";
 import { projectSessionEntryMessage } from "../../../packages/agent-core/src/harness/session/session.js";
 import {
-  getOSystemUpdateKind,
+  getAurotroneSystemUpdateKind,
   isSystemPromptUpdateBoundary,
   retireRuntimeContextPromptUpdate,
   SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE,
@@ -81,7 +81,7 @@ export function readSessionActorMemoryReplayGroups(
       }
       if (
         position < operatorBoundary &&
-        getOSystemUpdateKind(next.event) === "prompt-update"
+        getAurotroneSystemUpdateKind(next.event) === "prompt-update"
       ) {
         continue;
       }

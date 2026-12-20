@@ -39,7 +39,7 @@ export const OWNER_PRODUCER_FILES = new Set([
   "src/gateway/agent-turn/agent-run-user-turn.ts",
   "src/channels/plugins/message-action-dispatch.ts",
   "packages/gateway-protocol/src/schema/agent.ts",
-  "src/agents/o-tools.ts",
+  "src/agents/aurotrone-tools.ts",
   "src/agents/scheduled-message-invocation.ts",
   "src/auto-reply/reply/memory-flush-prepare.ts",
   "src/cron/execution-context-registry.ts",

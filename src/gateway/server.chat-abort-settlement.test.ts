@@ -107,7 +107,7 @@ describe("gateway WebSocket chat abort settlement", () => {
   ] as const)(
     "preserves an acknowledged abort across %s dispatch settlement",
     async (settlement, { signal }) => {
-      const sessionDirectory = temporaryDirectories.make("o-chat-abort-dispatch-");
+      const sessionDirectory = temporaryDirectories.make("aurotrone-chat-abort-dispatch-");
       testState.sessionStorePath = path.join(sessionDirectory, "sessions.json");
       await writeSessionStore({
         entries: {

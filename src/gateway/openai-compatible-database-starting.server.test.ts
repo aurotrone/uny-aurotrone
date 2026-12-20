@@ -44,7 +44,7 @@ it.each([
 
   const response = await fetch(`http://127.0.0.1:${started.port}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-o-scopes": "operator.write" },
+    headers: { "content-type": "application/json", "x-aurotrone-scopes": "operator.write" },
     body: JSON.stringify({ model: "aurotrone", ...body }),
   });
 

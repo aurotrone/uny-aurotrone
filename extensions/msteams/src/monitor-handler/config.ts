@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import type { MSTeamsConfig } from "../../runtime-api.js";
 import {
   listMSTeamsAccountIds,

@@ -2,13 +2,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { handleSessionStateSessionDeleted } from "./session-state-events.js";
 import {
   sessionUpstreamPresencePublication,
@@ -67,9 +67,9 @@ it.each([
 ] as const)(
   "keeps presence current through %s (existing source: %s) without guard SQL",
   async (writer, existing) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       if (existing) {
-        openOStateDatabase();
+        openAurotroneStateDatabase();
       }
       const source = captureSessionUpstreamLinkReadSource();
       expect(source.present).toBe(existing);
@@ -88,7 +88,7 @@ it.each([
       }
       if (writer === "legacy SDK") {
         expect(() =>
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             deleteSessionUpstreamLinkInDatabase(db, sessionKey, "main");
             throw new Error("rollback presence");
           }),
@@ -115,7 +115,7 @@ it.each([
 it.for(["not-entered", "unknown"] as const)(
   "preserves prepared presence only after confirmed %s settlement",
   async (outcome) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       expect(await upsertSessionUpstreamLinkAsync(link())).toBe(true);
       const source = captureSessionUpstreamLinkReadSource();
       using prepared = await presence(source);
@@ -144,12 +144,12 @@ it.for(["not-entered", "unknown"] as const)(
 );
 
 it("keeps a committed adoption when the initial read reply arrives later", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    openOStateDatabase();
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    openAurotroneStateDatabase();
     const readComplete = createDeferredCore();
     const deliverRead = createDeferredCore();
-    const read = stateReads.executeExistingOStateRead;
-    vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(async (...args) => {
+    const read = stateReads.executeExistingAurotroneStateRead;
+    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(async (...args) => {
       const result = await read(...args);
       if (args[1].type === "sessionUpstream.read") {
         readComplete.resolve();
@@ -171,8 +171,8 @@ it("keeps a committed adoption when the initial read reply arrives later", async
 });
 
 it("denies the final guard when committed presence facts cannot be installed", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    openOStateDatabase();
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    openAurotroneStateDatabase();
     using prepared = await presence();
     const release = sessionUpstreamPresencePublication.subscribeFacts((change) => {
       if (change.kind === "committed") {

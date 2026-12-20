@@ -1,9 +1,9 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { LiveTransportQaCommandOptions } from "o/plugin-sdk/qa-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { LiveTransportQaCommandOptions } from "aurotrone/plugin-sdk/qa-runtime";
 import type { QaGatewayChildCommand } from "../../gateway-child.js";
 import { runQaFlowSuiteFromRuntime } from "../../suite-launch.runtime.js";
 import type { QaSuiteRoundTripProbe } from "../../suite-round-trip.js";
@@ -74,7 +74,7 @@ async function resolveRegularPath(params: {
   return value;
 }
 
-async function resolveTelegramQaSutOCommand(
+async function resolveTelegramQaSutAurotroneCommand(
   repoRoot: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<QaGatewayChildCommand | undefined> {
@@ -138,8 +138,8 @@ async function resolveTelegramQaSutOCommand(
 type TelegramQaSuiteOptions = LiveTransportQaCommandOptions & {
   resolvedScenarioIds?: readonly string[];
   roundTripProbe?: QaSuiteRoundTripProbe;
-  sutOCommand?: QaGatewayChildCommand;
-  mutateConfig?: (cfg: OConfig) => OConfig;
+  sutAurotroneCommand?: QaGatewayChildCommand;
+  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
 };
 
 export async function runQaTelegramSuite(opts: TelegramQaSuiteOptions) {
@@ -193,7 +193,7 @@ export async function runQaTelegramSuite(opts: TelegramQaSuiteOptions) {
     repoRoot: runOptions.repoRoot,
     roundTripProbe: opts.roundTripProbe,
     scenarioIds,
-    sutOCommand: opts.sutOCommand,
+    sutAurotroneCommand: opts.sutAurotroneCommand,
     mutateConfig: opts.mutateConfig,
   });
   process.stdout.write(`Telegram QA report: ${result.reportPath}\n`);
@@ -219,10 +219,10 @@ export async function runQaTelegramCommand(opts: LiveTransportQaCommandOptions) 
     providerMode: runOptions.providerMode,
     scenarioIds: runOptions.scenarioIds,
   });
-  const sutOCommand = await resolveTelegramQaSutOCommand(runOptions.repoRoot);
+  const sutAurotroneCommand = await resolveTelegramQaSutAurotroneCommand(runOptions.repoRoot);
   return await runQaTelegramSuite({
     ...opts,
     resolvedScenarioIds,
-    ...(sutOCommand ? { sutOCommand } : {}),
+    ...(sutAurotroneCommand ? { sutAurotroneCommand } : {}),
   });
 }

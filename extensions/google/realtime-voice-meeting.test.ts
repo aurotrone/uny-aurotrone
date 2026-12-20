@@ -3,7 +3,7 @@ import {
   startMeetingRealtimeEngine,
   type MeetingRealtimeAudioEngineHandle,
   type MeetingRealtimeAudioTransport,
-} from "o/plugin-sdk/meeting-runtime";
+} from "aurotrone/plugin-sdk/meeting-runtime";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildGoogleRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 

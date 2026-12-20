@@ -1,4 +1,4 @@
-import { jsonResponse } from "o/plugin-sdk/test-env";
+import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
 import { assert, expect, it } from "vitest";
 import {
   cancelTrackedTextResponse,

@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stampConfigWriteMetadata } from "../../../config/io.meta.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { VERSION } from "../../../version.js";
 import { maybeRunConfiguredPluginInstallReleaseStep } from "./release-configured-plugin-installs.js";
 
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 function useOfficialLobsterCatalog() {
   mocks.getOfficialExternalPluginCatalogEntry.mockImplementation((pluginId: string) =>
-    pluginId === "lobster" ? { name: "@aurotrone/lobster-plugin" } : undefined,
+    pluginId === "lobster" ? { name: "@aurotrone/lobster" } : undefined,
   );
 }
 
@@ -184,7 +184,7 @@ describe("configured plugin install release step", () => {
     },
   ] satisfies Array<{
     source: string;
-    cfg: OConfigWithLegacyRoster;
+    cfg: AurotroneConfigWithLegacyRoster;
     env?: NodeJS.ProcessEnv;
     catalog?: Array<{ pluginId: string; providerId: string }>;
     pluginIds: string[];
@@ -224,7 +224,7 @@ describe("configured plugin install release step", () => {
       plugins: { entries: { matrix: { enabled: false } } },
     },
     { channels: { Matrix: { enabled: false, accessToken: "test" } } },
-  ] satisfies OConfigWithLegacyRoster[])(
+  ] satisfies AurotroneConfigWithLegacyRoster[])(
     "does not collect blocked channels (%j)",
     async (cfg) => {
       expect(
@@ -241,7 +241,7 @@ describe("configured plugin install release step", () => {
       notices: [reviewNotice],
       pluginInventoryChanged: true,
     });
-    const cfg: OConfigWithLegacyRoster = {
+    const cfg: AurotroneConfigWithLegacyRoster = {
       agents: { defaults: { model: "openai/gpt-5.4", agentRuntime: { id: "codex" } } },
     };
     const result = await run({

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { resolveUserPath } from "../utils.js";
@@ -15,7 +15,7 @@ import {
 import { configuredPackEntryId, normalizePluginsConfigWithResolver } from "./config-policy.js";
 import { isBundledPluginInsideDevSourceRoot } from "./dev-source-root.js";
 import {
-  discoverOPlugins,
+  discoverAurotronePlugins,
   type PluginCandidate,
   type PluginDiscoveryResult,
 } from "./discovery.js";
@@ -39,7 +39,7 @@ import {
   PLUGIN_MANIFEST_FILENAME,
   type PluginManifest,
 } from "./manifest.js";
-import { checkOPackageCompatibility } from "./package-compat.js";
+import { checkAurotronePackageCompatibility } from "./package-compat.js";
 import {
   pluginCacheExistsSync,
   pluginCacheRealpathSync,
@@ -116,7 +116,7 @@ function pushNonBundledChannelConfigDescriptorDiagnostic(params: {
     level: "warn",
     pluginId: sanitizeForLog(params.record.id),
     source: sanitizeForLog(params.record.manifestPath),
-    message: `channel plugin manifest declares ${safeMissingChannels.join(", ")} without channelConfigs metadata; add o.plugin.json#channelConfigs so config schema and setup surfaces work before runtime loads. Channels without channelConfigs still appear in channel listings, but setup UI may be limited.`,
+    message: `channel plugin manifest declares ${safeMissingChannels.join(", ")} without channelConfigs metadata; add aurotrone.plugin.json#channelConfigs so config schema and setup surfaces work before runtime loads. Channels without channelConfigs still appear in channel listings, but setup UI may be limited.`,
   });
 }
 
@@ -198,7 +198,7 @@ function isSameGlobalPackageDuplicate(left: PluginCandidate, right: PluginCandid
 export type PluginManifestRegistryBuildParams = {
   inspectingPreviousArtifact?: boolean;
   registryPath?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   candidates?: PluginCandidate[];
@@ -223,7 +223,7 @@ export function buildPluginManifestRegistry(
         diagnostics: params.diagnostics ?? [],
       }
     : (params.discovery ??
-      discoverOPlugins({
+      discoverAurotronePlugins({
         workspaceDir: params.workspaceDir,
         extraPaths: normalized.loadPaths,
         env,
@@ -328,7 +328,7 @@ export function buildPluginManifestRegistry(
           env,
           installRecords: getInstallRecords(),
         });
-      const compatibility = checkOPackageCompatibility({
+      const compatibility = checkAurotronePackageCompatibility({
         currentHostVersion,
         packageMetadata: candidate.packageManifest,
         allowLegacyBareSemver: allowLegacyBareMinHostVersion,
@@ -537,7 +537,7 @@ export function loadBundledPluginManifestRegistry(
   return buildPluginManifestRegistry({
     env,
     getInstallRecords: () => installRecords,
-    discovery: discoverOPlugins({
+    discovery: discoverAurotronePlugins({
       env,
       installRecords,
       rootScope: "bundled",

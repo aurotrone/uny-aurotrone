@@ -9,9 +9,9 @@ import {
   recordLegacyMigrationReceipt,
 } from "../../infra/state-migrations.receipts.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { digestAuthProfileMigrationValue as digest } from "../doctor-auth-migration-receipts.js";
 
 const SOURCE_KEY = "auth-profile-sqlite-alias-map:v1";
@@ -147,7 +147,7 @@ export function recordAuthAliasMigration(params: {
   if (mappings.length === 0 && (!previousReceipt || !params.normalizeCredentialFields)) {
     return previousReceipt?.sourceSha256 ?? undefined;
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db, path }) => {
       const prior = readLegacyMigrationReceiptFromDatabase(db, SOURCE_KEY);
       const previous = prior ? receiptSchema.parse(JSON.parse(prior.reportJson)).mappings : [];
@@ -212,12 +212,12 @@ export function recordAuthAliasMigration(params: {
 export function runWithAuthAliasMigrationReceipt<T>(
   expectedSha256: string | undefined,
   env: NodeJS.ProcessEnv,
-  operation: (database?: OStateDatabase) => T,
+  operation: (database?: AurotroneStateDatabase) => T,
 ): T {
   if (expectedSha256 === undefined) {
     return operation();
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => {
       if (
         readLegacyMigrationReceiptFromDatabase(database.db, SOURCE_KEY)?.sourceSha256 !==

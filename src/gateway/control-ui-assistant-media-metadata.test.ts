@@ -9,7 +9,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import * as fsSafe from "../infra/fs-safe.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import * as playback from "../media/playback-transcode.js";
 import { handleControlUiAssistantMediaRequest } from "./control-ui-assistant-media-http.js";
 import { makeMockHttpResponse } from "./test-http-response.js";
@@ -61,7 +61,7 @@ function startMediaRequest(
 ) {
   const response = makeMockHttpResponse();
   const { res } = response;
-  res.req.url = `/__o__/assistant-media?${mode}=1&source=${encodeURIComponent(filePath)}${ticket ? `&mediaTicket=${encodeURIComponent(ticket)}` : ""}`;
+  res.req.url = `/__aurotrone__/assistant-media?${mode}=1&source=${encodeURIComponent(filePath)}${ticket ? `&mediaTicket=${encodeURIComponent(ticket)}` : ""}`;
   if (!ticket) {
     res.req.headers.authorization = "Bearer test-token";
   }
@@ -107,7 +107,7 @@ async function createBlockedMedia(count: number, codec = "pcm_s16le") {
     active--;
     return audioProbe("1", codec);
   });
-  const root = tempDirs.make("ui-media-meta-", resolvePreferredOTmpDir());
+  const root = tempDirs.make("ui-media-meta-", resolvePreferredAurotroneTmpDir());
   const paths = Array.from({ length: count }, (_, index) =>
     path.join(root, `${index}.${codec === "mp3" ? "mp3" : "caf"}`),
   );
@@ -165,7 +165,7 @@ function observeMetadataRequests() {
 it("shares audio metadata probes, retries failures, and reinspects replacements", async () => {
   runFfprobe.mockRejectedValueOnce(new Error("ffprobe unavailable"));
   runFfprobe.mockResolvedValue(audioProbe("2.345"));
-  const root = tempDirs.make("ui-media-audio-meta-", resolvePreferredOTmpDir());
+  const root = tempDirs.make("ui-media-audio-meta-", resolvePreferredAurotroneTmpDir());
   const filePath = path.join(root, "voice.mp3");
   const contents = Buffer.from("ID3audio-fixture");
   await fs.writeFile(filePath, contents);
@@ -199,7 +199,7 @@ it("shares audio metadata probes, retries failures, and reinspects replacements"
 });
 
 it("shows explicit scratch expiry for local image cards after the original file disappears", async () => {
-  const root = tempDirs.make("ui-media-expiry-", resolvePreferredOTmpDir());
+  const root = tempDirs.make("ui-media-expiry-", resolvePreferredAurotroneTmpDir());
   const file = path.join(root, ".aurotrone", "tmp", "proof", "image.svg");
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');

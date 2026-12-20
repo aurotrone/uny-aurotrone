@@ -1,9 +1,9 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { AsyncContext } from "../shared/async-context.js";
 
-const LOGGING_STATE_KEY = Symbol.for("o.loggingState");
+const LOGGING_STATE_KEY = Symbol.for("aurotrone.loggingState");
 export const APPLIED_LOGGING_CONFIG_UNOWNED = "unowned" as const;
-const fileLoggingSuppressed = new AsyncContext<true>(Symbol.for("o.fileLoggingSuppressed"));
+const fileLoggingSuppressed = new AsyncContext<true>(Symbol.for("aurotrone.fileLoggingSuppressed"));
 
 export function withoutFileLogging<T>(operation: () => T): T {
   return fileLoggingSuppressed.run(true, operation);
@@ -14,7 +14,7 @@ export function isFileLoggingSuppressed(): boolean {
 }
 
 function createUnownedAppliedLoggingConfig():
-  | OConfig["logging"]
+  | AurotroneConfig["logging"]
   | typeof APPLIED_LOGGING_CONFIG_UNOWNED {
   return APPLIED_LOGGING_CONFIG_UNOWNED;
 }

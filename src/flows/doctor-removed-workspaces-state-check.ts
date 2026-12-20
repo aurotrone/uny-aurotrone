@@ -2,7 +2,7 @@ import { lstat, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { listAgentEntries } from "../agents/agent-scope-config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveUserPath } from "../utils.js";
@@ -47,7 +47,7 @@ async function canonicalPath(target: string): Promise<string> {
 }
 
 async function configuredAgentWorkspaceCollisions(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   target: string,
 ): Promise<string[]> {
   const configured: Array<{ label: string; workspace: string | undefined }> = [

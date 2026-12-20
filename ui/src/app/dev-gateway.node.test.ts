@@ -88,7 +88,7 @@ describe("configured UI development Gateway", () => {
       }
       response.setHeader("Content-Type", "application/json");
       response.setHeader("Set-Cookie", [
-        "fixture=opaque; Path=/__o__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict",
+        "fixture=opaque; Path=/__aurotrone__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict",
         "other=opaque; Path=/api/demo/; HttpOnly",
       ]);
       response.end(JSON.stringify({ owner: "gateway", path: request.url }));
@@ -189,7 +189,7 @@ describe("configured UI development Gateway", () => {
           origin: uiOrigin,
         });
         expect(response.headers.getSetCookie()).toEqual([
-          `fixture=opaque; Path=${gateway.proxyPath}/__o__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict`,
+          `fixture=opaque; Path=${gateway.proxyPath}/__aurotrone__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict`,
           `other=opaque; Path=${gateway.proxyPath}/api/demo/; HttpOnly`,
         ]);
         const plugin = await fetch(
@@ -311,23 +311,23 @@ describe("configured UI development Gateway", () => {
   });
 
   it("keeps logical Gateway identity while translating its resource base and socket", () => {
-    const configured = createControlUiDevGateway("https://gateway.example/o/")!.gateway;
+    const configured = createControlUiDevGateway("https://gateway.example/aurotrone/")!.gateway;
     vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", configured);
     vi.stubGlobal("location", new URL("http://localhost:5173/"));
-    expect(configured.gatewayUrl).toBe("wss://gateway.example/o");
-    expect(isConfiguredUiDevGateway("wss://gateway.example/o/")).toBe(true);
-    expect(isConfiguredUiDevGateway("wss://other.example/o")).toBe(false);
+    expect(configured.gatewayUrl).toBe("wss://gateway.example/aurotrone");
+    expect(isConfiguredUiDevGateway("wss://gateway.example/aurotrone/")).toBe(true);
+    expect(isConfiguredUiDevGateway("wss://other.example/aurotrone")).toBe(false);
     expect(hasSameOriginGatewayTransport(configured.gatewayUrl)).toBe(true);
-    expect(hasSameOriginGatewayTransport("wss://other.example/o")).toBe(false);
+    expect(hasSameOriginGatewayTransport("wss://other.example/aurotrone")).toBe(false);
     expect(gatewayWebSocketTransportUrl(configured.gatewayUrl)).toBe(
-      `ws://localhost:5173${configured.proxyPath}/o`,
+      `ws://localhost:5173${configured.proxyPath}/aurotrone`,
     );
-    expect(gatewayWebSocketTransportUrl("wss://other.example/o")).toBe(
-      "wss://other.example/o",
+    expect(gatewayWebSocketTransportUrl("wss://other.example/aurotrone")).toBe(
+      "wss://other.example/aurotrone",
     );
-    expect(uiDevGatewayResourceBasePath()).toBe(`${configured.proxyPath}/o`);
-    const asset = uiDevGatewayResourceUrl("https://gateway.example/o/avatar/main?v=2");
-    expect(asset).toBe(`${configured.proxyPath}/o/avatar/main?v=2`);
+    expect(uiDevGatewayResourceBasePath()).toBe(`${configured.proxyPath}/aurotrone`);
+    const asset = uiDevGatewayResourceUrl("https://gateway.example/aurotrone/avatar/main?v=2");
+    expect(asset).toBe(`${configured.proxyPath}/aurotrone/avatar/main?v=2`);
     expect(uiDevGatewayResourceUrl(asset)).toBe(asset);
     expect(uiDevGatewayResourceUrl("https://other.example/avatar/main")).toBe(
       "https://other.example/avatar/main",

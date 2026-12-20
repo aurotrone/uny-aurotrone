@@ -1,4 +1,4 @@
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {
@@ -8,9 +8,9 @@ afterEach(() => {
 
 describe("listBundledChannelCatalogEntries discovery failures", () => {
   it("falls back to bundled official metadata when package metadata is unavailable", async () => {
-    vi.doMock("../infra/o-root.js", () => ({
-      resolveOPackageRootSync: () => null,
-      resolveOPackageRoot: async () => null,
+    vi.doMock("../infra/aurotrone-root.js", () => ({
+      resolveAurotronePackageRootSync: () => null,
+      resolveAurotronePackageRoot: async () => null,
     }));
     vi.doMock("../plugins/bundled-dir.js", () => ({
       resolveBundledPluginsDir: () => undefined,

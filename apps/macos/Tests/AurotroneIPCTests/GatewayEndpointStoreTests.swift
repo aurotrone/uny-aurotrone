@@ -3,7 +3,7 @@ import Foundation
 import os
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 private actor GatewayEndpointSourceGate {
     private var current: GatewayEndpointStore.SourceSnapshot
@@ -408,7 +408,7 @@ struct GatewayEndpointStoreTests {
                 "transport": "direct", "url": "wss://gateway.example.test",
                 credential: ["source": "exec", "provider": "unavailable", "id": "gateway"],
             ]
-            try #require(OConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
+            try #require(AurotroneConfigFile.saveDict(["gateway": ["mode": "remote", "remote": remote]]))
             let state = AppState(preview: true)
             let source = try await GatewayEndpointStore._testLiveSourceSnapshot(state: state, beforeConfigRead: {})
             let store = self.makeStore(sourceSnapshot: { source })
@@ -2045,7 +2045,7 @@ extension GatewayEndpointStoreTests {
             "gateway": [
                 "remote": [
                     "url": "ws://127.0.0.1:18789",
-                    "sshTarget": "aarav@192.168.0.202",
+                    "sshTarget": "aurotrone@192.168.0.202",
                 ],
             ],
         ]
@@ -2062,7 +2062,7 @@ extension GatewayEndpointStoreTests {
                 "remote": [
                     "transport": "ssh",
                     "url": "ws://127.0.0.1:18789",
-                    "sshTarget": "aarav@192.168.0.202",
+                    "sshTarget": "aurotrone@192.168.0.202",
                 ],
             ],
         ]

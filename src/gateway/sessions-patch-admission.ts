@@ -1,7 +1,7 @@
 import type { SessionsPatchParams } from "../../packages/gateway-protocol/src/index.js";
 import { assertRequiredWorkerSelection } from "../config/required-worker-profile.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isAgentHarnessSessionKeyOwnedBy,
   resolveMissingAgentHarnessSessionError,
@@ -14,7 +14,7 @@ import {
 import { invalidSessionRequest as invalid } from "./session-request-error.js";
 
 export function validateSessionPatchAdmission(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   storeKey: string;
   patch: SessionsPatchParams;
   existingEntry?: SessionEntry;

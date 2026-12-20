@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../config/bundled-channel-config-metadata.generated.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createUnreachableGatewayProbe } from "./gateway-status/test-support.js";
@@ -35,7 +35,7 @@ let collectStatusScanOverview: typeof import("./status.scan-overview.js").collec
 let loggingState: typeof import("../logging/state.js").loggingState;
 let originalForceStderr: boolean;
 
-function configure(sourceConfig: OConfig = cfg, resolvedConfig = sourceConfig) {
+function configure(sourceConfig: AurotroneConfig = cfg, resolvedConfig = sourceConfig) {
   applyStatusScanDefaults(mocks, {
     hasConfiguredChannels: true,
     sourceConfig,
@@ -121,7 +121,7 @@ const runtimeDiagnostics = {
 };
 
 function expectChannels(
-  options: NonNullable<Parameters<typeof buildChannelsTable>[1]> & { config?: OConfig } = {},
+  options: NonNullable<Parameters<typeof buildChannelsTable>[1]> & { config?: AurotroneConfig } = {},
 ) {
   const { config = cfg, ...overrides } = options;
   expect(mocks.buildChannelsTable).toHaveBeenCalledExactlyOnceWith(config, {
@@ -200,7 +200,7 @@ describe("status scans", () => {
   });
 
   it("preserves config diagnostics and source credentials on the lean JSON path", async () => {
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       channels: {
         telegram: { botToken: { source: "file", provider: "vault", id: "/telegram/bot-token" } },
       },
@@ -276,7 +276,7 @@ describe("status scans", () => {
   });
 
   it("uses gateway fallback overrides for channels.status when requested", async () => {
-    const sourceConfig: OConfig = { session: { dmScope: "per-peer" } };
+    const sourceConfig: AurotroneConfig = { session: { dmScope: "per-peer" } };
     mocks.readConfigFileSnapshotWithPluginMetadata.mockResolvedValue({
       snapshot: {
         ...createTestConfigSnapshot(sourceConfig, { session: {} }, mocks.resolveConfigPath()),

@@ -31,7 +31,7 @@ function nativeBridge(
 ) {
   vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
   vi.stubGlobal("webkit", {
-    messageHandlers: { oDeviceSettings: { postMessage } },
+    messageHandlers: { aurotroneDeviceSettings: { postMessage } },
   });
   const capability = createNativeDeviceSettingsCapability()!;
   capabilities.add(capability);
@@ -53,7 +53,7 @@ function mount(capability: ApplicationContext["nativeDeviceSettings"] = null) {
   } as ApplicationContext);
   const { container, unmount } = mountSolid(() => <Apps onNavigate={vi.fn()} />, { wrapper });
   flush();
-  const setup = container.querySelector<HTMLElement>("o-native-chrome-setup")!;
+  const setup = container.querySelector<HTMLElement>("aurotrone-native-chrome-setup")!;
   return { setup, card: setup.closest(".apps-card")!, unmount, capability };
 }
 const buttons = (setup: HTMLElement) => [...setup.querySelectorAll("button")];

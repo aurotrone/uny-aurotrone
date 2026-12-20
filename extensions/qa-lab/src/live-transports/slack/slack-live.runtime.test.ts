@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { testing as adapterTesting } from "./adapter.runtime.js";
 import { quiesceCodexApprovalAgentRun } from "./slack-live.codex-approval.js";

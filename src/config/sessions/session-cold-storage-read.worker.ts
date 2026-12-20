@@ -6,10 +6,10 @@ import {
   createVisibleAssistantResultEventMatcher,
   matchesTranscriptEvent,
 } from "../../sessions/transcript-visible-record.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import type {
   TranscriptEvent,
@@ -58,10 +58,10 @@ import type {
 import { projectAssistantTranscriptText } from "./transcript-assistant-delivery-read.js";
 
 export function readSessionColdStorageInventoryInWorker(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   preview?: SessionColdStorageInventoryWorkerInput["detachPreview"],
 ) {
-  const counts = withOAgentDatabaseReadOnly((database) => {
+  const counts = withAurotroneAgentDatabaseReadOnly((database) => {
     const inventory = readSessionColdStorageInventory(database);
     if (!preview) {
       return inventory;
@@ -92,11 +92,11 @@ export function readSessionColdStorageInventoryInWorker(
 }
 
 export function readSessionColdMetadataInWorker(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   sessionId: string,
   readCustody?: readonly SessionStoreReadCustody[],
 ): SessionColdMetadataWorkerResult {
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => readSessionColdMetadataInDatabase(database, sessionId, readCustody),
     options,
   );
@@ -104,7 +104,7 @@ export function readSessionColdMetadataInWorker(
 }
 
 function hasCurrentSessionColdActiveProjection(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   archive: Omit<SessionColdArchive, "archive_blob">,
 ): boolean | undefined {
   const db = getNodeSqliteKysely<DB>(database.db);
@@ -137,7 +137,7 @@ export function readSessionTranscriptReportInWorker(
 ): SessionTranscriptReportReadResult {
   const resolved = { ...request.resolved, env: request.env };
   const scope = { ...resolved, ...request.fence };
-  const read = withOAgentDatabaseReadOnly(
+  const read = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync<SessionTranscriptReportReadResult>(database.db, () => {
         const entry = readSessionEntryRow(database, resolved.sessionKey, "list")?.entry;
@@ -189,7 +189,7 @@ export function readSessionTranscriptReportInWorker(
 }
 
 function findSessionColdTranscriptEvent(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   archive: Omit<SessionColdArchive, "archive_blob">,
   match: (event: TranscriptEvent) => boolean,
   selection?: {
@@ -280,7 +280,7 @@ function findSessionColdTranscriptEvent(
 }
 
 function hasSessionColdTranscriptMessage(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   archive: Omit<SessionColdArchive, "archive_blob">,
 ): boolean {
   let present = false;
@@ -316,7 +316,7 @@ function hasSessionColdTranscriptMessage(
 }
 
 function readColdAware<T>(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   hot: () => T,
   cold: (archive: Omit<SessionColdArchive, "archive_blob">) => T,
@@ -338,7 +338,7 @@ function readColdAware<T>(
 }
 
 export function readSessionTranscriptMessagePresenceInWorker(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
 ): boolean {
   return readColdAware(
@@ -350,7 +350,7 @@ export function readSessionTranscriptMessagePresenceInWorker(
 }
 
 export function readLatestSessionTranscriptAssistantInWorker(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   scope: Pick<ResolvedTranscriptReadScope, "agentId" | "sessionId" | "sessionKey">,
 ): LatestTranscriptAssistantText | undefined {
   return readColdAware(
@@ -378,7 +378,7 @@ export function readLatestSessionTranscriptAssistantInWorker(
 }
 
 export function findSessionTranscriptEventInWorker(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   request: SessionTranscriptEventMatchRequest,
 ): { event: TranscriptEvent } | undefined {
   const { target, match } = request;

@@ -32,8 +32,8 @@ import * as hookRunnerGlobal from "../../../plugins/hook-runner-global.js";
 import { createHookRunner } from "../../../plugins/hooks.js";
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
 import { onSessionLifecycleEvent } from "../../../sessions/session-lifecycle-events.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { captureCliMcpStartup, readCliMcpReplay } from "../../cli-runner/completion-mcp-startup.js";
 import { buildPreparedContext } from "../../cli-runner/prepared-context.test-support.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
@@ -58,7 +58,7 @@ import { isSameSubagentRunOwner } from "./subagent-run-generation.js";
 
 const fixture = useSubagentControlFixture();
 
-vi.mock("../../../state/o-state-worker-store.js", { spy: true });
+vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
 vi.mock("../../../plugins/hook-runner-global.js", { spy: true });
 
 function writeSession(
@@ -159,7 +159,7 @@ it("keeps the parent's observed CLI tools for a resumed child but not a new task
   });
   captureCliMcpStartup(
     ctx,
-    ["mcp__o__read"],
+    ["mcp__aurotrone__read"],
     "native",
   )?.({
     runId: "spawn",
@@ -185,7 +185,7 @@ it("keeps the parent's observed CLI tools for a resumed child but not a new task
       },
       backend,
     )?.cliToolAvailability;
-  const tools = { native: [], Aurotrone: ["read"] };
+  const tools = { native: [], openAuro: ["read"] };
   expect(replay()).toEqual(tools);
   await updateRun("spawn", (row) => {
     row.pauseReason = "sessions_yield";
@@ -465,7 +465,7 @@ it.each(["end", "error"] as const)(
     const lifecycleGeneration = getAgentEventLifecycleGeneration();
     const placementStore = createWorkerSessionPlacementStore();
     const placementIdentity = { sessionId, sessionKey: childSessionKey, agentId: "main" };
-    seedAttachedPlacementEnvironment(openOStateDatabase(), {
+    seedAttachedPlacementEnvironment(openAurotroneStateDatabase(), {
       environmentId: "timeout-worker",
       sessionId,
       ownerEpoch: 1,
@@ -645,14 +645,14 @@ it.each(["successor", "source retirement"] as const)(
         parentEvents(event);
       }
     });
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     const triggerName = "reject_native_replacement";
     database.exec(
       rejectedWrite === "successor"
         ? "CREATE TRIGGER reject_native_replacement BEFORE INSERT ON subagent_runs WHEN NEW.run_id = 'rollback-successor' BEGIN SELECT RAISE(ABORT, 'successor write rejected'); END"
         : "CREATE TRIGGER reject_native_replacement BEFORE DELETE ON subagent_runs WHEN OLD.run_id = 'rollback-predecessor' BEGIN SELECT RAISE(ABORT, 'source retirement rejected'); END",
     );
-    const worker = vi.mocked(stateWorker.runOStateWorkerOperation);
+    const worker = vi.mocked(stateWorker.runAurotroneStateWorkerOperation);
     const priorOperations = worker.mock.results.length;
     try {
       expect
@@ -821,9 +821,9 @@ it.each([
 ] as const)(
   "settles the predecessor's admitted writes before follow-up publication (%s)",
   async (transition) => {
-    const { runOStateWorkerOperation: runWorker } = await vi.importActual<
-      typeof import("../../../state/o-state-worker-store.js")
-    >("../../../state/o-state-worker-store.js");
+    const { runAurotroneStateWorkerOperation: runWorker } = await vi.importActual<
+      typeof import("../../../state/aurotrone-state-worker-store.js")
+    >("../../../state/aurotrone-state-worker-store.js");
     const childSessionKey = "agent:main:subagent:pending-ended-hook";
     await register("pending-ended-hook", childSessionKey, "pending-ended-hook-session", {
       task: "original work",

@@ -44,7 +44,7 @@ control, final-row reachability using trusted Chromium touch input, and
 separate coarse- and fine-pointer contexts. It does not prove physical Safari
 or in-place pointer switching on an iPad.
 
-[Corrected physical report for the before revision](https://github.com/PollyBot13/o/blob/3efa515bb14297f6e514c3cec088fd9580c44a7c/ui/src/e2e/side-panel-scrolling.physical-ipad-evidence.md).
+[Corrected physical report for the before revision](https://github.com/PollyBot13/aurotrone/blob/3efa515bb14297f6e514c3cec088fd9580c44a7c/ui/src/e2e/side-panel-scrolling.physical-ipad-evidence.md).
 Its outcome is established: tall-page improvement and grid FAIL / unchanged.
 The original iPad tabs are closed; no further export from them is required.
 Preserve those results separately from the next candidate retest.
@@ -187,7 +187,7 @@ URLs, storage, or credentials. It does not change scrolling or attach listeners.
     (node) => node.getClientRects().length && !node.closest("[hidden], [inert]"),
   );
   if (!panel) return { error: "No visible dashboard panel in this document" };
-  const board = panel.querySelector("o-board-view");
+  const board = panel.querySelector("aurotrone-board-view");
   const widget = panel.querySelector('[data-test-id="board-widget"]');
   const frame = widget?.querySelector("iframe");
   const measure = (node) => {

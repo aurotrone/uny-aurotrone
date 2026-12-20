@@ -5,9 +5,9 @@ import type { SystemAgentChatParams } from "../../../packages/gateway-protocol/s
 import { createSqliteAuditRecordStore } from "../../infra/sqlite-audit-record-store.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseAsync,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+} from "../../state/aurotrone-state-db.js";
 import type { SystemAgentOverview } from "../../system-agent/overview.js";
 import { readTranscriptTailAsync } from "../../system-agent/transcript-store.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
@@ -45,7 +45,7 @@ function makeEngine() {
     noteAssistantMessage: (text: string) => history.push({ role: "assistant", text }),
     dispose: vi.fn(async () => undefined),
     loadOverview: async () => overview,
-    planGreeting: vi.fn(async () => ({ text: "I'm O.", modelRef: "openai/gpt-5.5" })),
+    planGreeting: vi.fn(async () => ({ text: "I'm Aurotrone.", modelRef: "openai/gpt-5.5" })),
   };
 }
 
@@ -92,7 +92,7 @@ async function withAuditState(
         createSqliteAuditRecordStore({ scope: "system-agent-transcript", maxEntries: 1_000 }),
       );
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 }
@@ -102,10 +102,10 @@ function chatRequest() {
   const respond = vi.fn();
   const chat = (params: SystemAgentChatParams) =>
     expectDefined(
-      systemAgentHandlers["o.chat"],
+      systemAgentHandlers["aurotrone.chat"],
       "chat handler",
     )({
-      req: gatewayRequest("audit", "o.chat", params),
+      req: gatewayRequest("audit", "aurotrone.chat", params),
       params,
       client,
       context: { getRuntimeConfig: () => ({}), systemAgentSessions: sessions },
@@ -166,7 +166,7 @@ it("disposes the unseeded engine after failed worker history", async () => {
     expect(await readTranscriptTailAsync(10)).toEqual([
       { role: "assistant", text: "Private history", at: 1 },
     ]);
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare("UPDATE diagnostic_events SET payload_json = ? WHERE scope = ?")
       .run("invalid-json", "system-agent-transcript");
     const { chat, respond, sessions } = chatRequest();

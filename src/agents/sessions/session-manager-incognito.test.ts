@@ -21,7 +21,7 @@ import {
 } from "../../plugin-sdk/session-transcript-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { rewriteTranscriptEntriesInSessionManager } from "../embedded-agent-runner/transcript-rewrite.js";
 import { isRecordedModelFallbackStop } from "../model-fallback-stop.js";
 import { installSessionToolResultGuard } from "../session-tool-result-guard.js";
@@ -58,7 +58,7 @@ async function create(name: string) {
     env,
     sessionKey: `agent:main:dashboard:incognito-${name}`,
     sessionId: name,
-    storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   const binding = await acquireSessionActorStorage(target, {
     authority,

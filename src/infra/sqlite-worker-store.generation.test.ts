@@ -22,7 +22,7 @@ import { getTrackedWorkerCpuSources } from "./worker-cpu.js";
 import { resolveSqliteBrokerWorkerCount } from "./worker-pool-sizing.js";
 
 const { stores, tempDirs, databasePath, open } = useSqliteWorkerStoreFixture(
-  "o-sqlite-worker-generation-",
+  "aurotrone-sqlite-worker-generation-",
 );
 
 const { explicitSqliteCloseReleasesNativeResources } = await initializeSqliteRuntimeCapabilities();
@@ -40,7 +40,7 @@ poolIt(
     );
     expect(ordinaryThreads.size).toBe(capacity);
     const moduleUrl = new URL("./sqlite-worker-store.test-support.ts", import.meta.url);
-    const directory = tempDirs.make("o-retained-sqlite-generation-");
+    const directory = tempDirs.make("aurotrone-retained-sqlite-generation-");
     const openGeneration = async (shared = false) => {
       const source = { ...captureRuntimeWorkerSource(moduleUrl), databasePath: databasePath() };
       const store = shared

@@ -1,7 +1,7 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { chunkMarkdownTextWithMode } from "o/plugin-sdk/reply-chunking";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { chunkMarkdownTextWithMode } from "aurotrone/plugin-sdk/reply-chunking";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
@@ -20,7 +20,7 @@ vi.mock("./api.js", async (importOriginal) => ({
   sendGoogleChatMessage: (
     params: Parameters<typeof import("./api.js").sendGoogleChatMessage>[0],
   ) =>
-    params.text === "_O is typing..._"
+    params.text === "_Aurotrone is typing..._"
       ? Promise.resolve({
           messageName: "spaces/AAA/messages/typing",
           threadName: params.thread,

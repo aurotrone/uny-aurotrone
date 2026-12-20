@@ -80,7 +80,7 @@ it.each(recallCases)("mirrors %s recall and its provenance", async (shape) => {
     {
       role: "user",
       content: textContent("recall prompt"),
-      __o: { senderIsOwner: true },
+      __aurotrone: { senderIsOwner: true },
     },
     {
       role: "assistant",
@@ -105,7 +105,7 @@ it.each(recallCases)("mirrors %s recall and its provenance", async (shape) => {
   ]);
   const metadata = messages()
     .slice(1)
-    .map((message) => message["__o"]);
+    .map((message) => message["__aurotrone"]);
   expect(metadata).toEqual([
     undefined,
     shape === "wrapped"
@@ -192,9 +192,9 @@ it.each([
   await vi.waitFor(() => expect(assistants()).toHaveLength(1));
   await recorder.finalize(finalText);
   expect(assistants()).toHaveLength(count);
-  expect(assistants()[0]?.message["__o"]).toBeUndefined();
+  expect(assistants()[0]?.message["__aurotrone"]).toBeUndefined();
   if (finalText) {
-    expect(assistants().at(-1)?.message["__o"]).toEqual({ turnTainted: true });
+    expect(assistants().at(-1)?.message["__aurotrone"]).toEqual({ turnTainted: true });
   }
   expect(assistants()[0]?.message).toMatchObject(
     assistantMessage("partial before kill", "aborted"),

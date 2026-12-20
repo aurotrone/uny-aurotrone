@@ -127,7 +127,7 @@ else
   package_version="$(node -e 'const pkg = require(require("node:path").resolve(process.argv[1], "package.json")); console.log(pkg.version)' "${package_source}")"
 fi
 publish_tag="${PACKAGE_TAG:-latest}"
-source_repo="${SOURCE_REPO:-${GITHUB_REPOSITORY:-o/o}}"
+source_repo="${SOURCE_REPO:-${GITHUB_REPOSITORY:-aurotrone/aurotrone}}"
 source_commit="${SOURCE_COMMIT:-$(git -C "${invocation_root}" rev-parse HEAD)}"
 source_ref="${SOURCE_REF:-$(git -C "${invocation_root}" symbolic-ref -q HEAD || true)}"
 aurohub_workdir="${AURODHUB_WORKDIR:-${AUROHUB_WORKDIR:-${invocation_root}}}"
@@ -157,7 +157,7 @@ if [[ "${release_binding_count}" == "3" ]]; then
   fi
 fi
 
-pack_dir="$(mktemp -d "$(shell_path "${RUNNER_TEMP:-/tmp}")/o-aurohub-pack.XXXXXX")"
+pack_dir="$(mktemp -d "$(shell_path "${RUNNER_TEMP:-/tmp}")/aurotrone-aurohub-pack.XXXXXX")"
 cleanup() {
   rm -rf "${pack_dir}"
 }

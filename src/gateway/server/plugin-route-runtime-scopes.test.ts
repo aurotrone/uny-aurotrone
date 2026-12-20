@@ -13,7 +13,7 @@ describe("resolvePluginRouteRuntimeOperatorScopes", () => {
   it.each(["write-default", "trusted-operator"] as const)(
     "keeps %s routes within a read-only ingress grant",
     (surface) => {
-      const req = createReq({ "x-o-scopes": "operator.admin" });
+      const req = createReq({ "x-aurotrone-scopes": "operator.admin" });
       markGatewayIngressTransport(req, {
         kind: "remote-forwarded",
         context: createRemoteControlUiIngressTestContext({
@@ -31,7 +31,7 @@ describe("resolvePluginRouteRuntimeOperatorScopes", () => {
   );
   it("preserves declared trusted-proxy scopes when the header is present", () => {
     expect(
-      resolvePluginRouteRuntimeOperatorScopes(createReq({ "x-o-scopes": "operator.read" }), {
+      resolvePluginRouteRuntimeOperatorScopes(createReq({ "x-aurotrone-scopes": "operator.read" }), {
         authMethod: "trusted-proxy",
         trustDeclaredOperatorScopes: true,
       }),
@@ -52,7 +52,7 @@ describe("resolvePluginRouteRuntimeOperatorScopes", () => {
       resolvePluginRouteRuntimeOperatorScopes(
         createReq({
           authorization: "Bearer secret",
-          "x-o-scopes": "operator.admin,operator.write",
+          "x-aurotrone-scopes": "operator.admin,operator.write",
         }),
         { authMethod: "token", trustDeclaredOperatorScopes: false },
       ),
@@ -62,7 +62,7 @@ describe("resolvePluginRouteRuntimeOperatorScopes", () => {
   it("does not trust caller-declared admin scopes on plugin routes for mode=none requests", () => {
     expect(
       resolvePluginRouteRuntimeOperatorScopes(
-        createReq({ "x-o-scopes": "operator.admin,operator.write" }),
+        createReq({ "x-aurotrone-scopes": "operator.admin,operator.write" }),
         { authMethod: "none", trustDeclaredOperatorScopes: true },
       ),
     ).toEqual(["operator.write"]);
@@ -81,7 +81,7 @@ describe("resolvePluginRouteRuntimeOperatorScopes", () => {
   it("preserves trusted-proxy declared scopes for routes opting into trusted-operator surface", () => {
     expect(
       resolvePluginRouteRuntimeOperatorScopes(
-        createReq({ "x-o-scopes": "operator.admin,operator.write" }),
+        createReq({ "x-aurotrone-scopes": "operator.admin,operator.write" }),
         { authMethod: "trusted-proxy", trustDeclaredOperatorScopes: true },
         "trusted-operator",
       ),

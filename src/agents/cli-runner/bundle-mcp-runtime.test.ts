@@ -5,7 +5,7 @@ import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { writeTemporaryBundleMcpJson } from "./bundle-mcp-runtime.js";
 
 describe("writeTemporaryBundleMcpJson", () => {
-  const tempRoot = createSuiteTempRootTracker({ prefix: "o-cli-mcp-test-" });
+  const tempRoot = createSuiteTempRootTracker({ prefix: "aurotrone-cli-mcp-test-" });
   let base: string;
 
   beforeEach(async () => {
@@ -28,7 +28,7 @@ describe("writeTemporaryBundleMcpJson", () => {
 
     await expect(
       writeTemporaryBundleMcpJson(
-        "o-cli-mcp-",
+        "aurotrone-cli-mcp-",
         { mcpServers: { aurotrone: { headers: { Authorization: "Bearer synthetic-secret" } } } },
         "mcp.json",
         false,
@@ -39,7 +39,7 @@ describe("writeTemporaryBundleMcpJson", () => {
 
   it("removes the directory when the atomic writer rejects a filename", async () => {
     await expect(
-      writeTemporaryBundleMcpJson("o-gemini-mcp-", {}, `${"x".repeat(300)}.json`),
+      writeTemporaryBundleMcpJson("aurotrone-gemini-mcp-", {}, `${"x".repeat(300)}.json`),
     ).rejects.toThrow();
     await expect(fs.readdir(base)).resolves.toEqual([]);
   });

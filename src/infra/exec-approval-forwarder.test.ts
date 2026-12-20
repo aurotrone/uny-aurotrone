@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { markdownToIR } from "../../packages/markdown-core/src/ir.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
@@ -46,7 +46,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-function makeSessionCfg(options: { discordExecApprovalsEnabled?: boolean } = {}): OConfig {
+function makeSessionCfg(options: { discordExecApprovalsEnabled?: boolean } = {}): AurotroneConfig {
   return {
     ...(options.discordExecApprovalsEnabled
       ? {
@@ -61,7 +61,7 @@ function makeSessionCfg(options: { discordExecApprovalsEnabled?: boolean } = {})
         }
       : {}),
     approvals: { exec: { enabled: true, mode: "session" } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 describe("exec approval forwarder", () => {
@@ -239,7 +239,7 @@ describe("exec approval forwarder", () => {
           targets: [{ channel: "telegram", to: "-100999", accountId: "bot", threadId: "77" }],
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const { deliver, forwarder } = createForwarder({
       cfg,
@@ -301,7 +301,7 @@ describe("exec approval forwarder", () => {
       channels: {
         telegram: { execApprovals: { enabled: true, approvers: ["123"], target: "channel" } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const telegramRequest = {
       ...baseRequest,
       request: {
@@ -393,7 +393,7 @@ describe("exec approval forwarder", () => {
         channels: {
           telegram: { execApprovals: { enabled: true, approvers: ["123"], target: "channel" } },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const systemAgentRequest = {
         id: "system-agent:req-1",
         request: {
@@ -527,7 +527,7 @@ describe("exec approval forwarder", () => {
       );
       const cfg = {
         approvals: { exec: { enabled: true, mode: "session" } },
-      } as OConfig;
+      } as AurotroneConfig;
       const { deliver, forwarder } = createForwarder({ cfg, resolveSessionTarget });
 
       await expect(
@@ -674,7 +674,7 @@ describe("exec approval forwarder", () => {
     async (mode) => {
       vi.useFakeTimers();
       const enabled = mode !== "disabled";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...makeSessionCfg({ discordExecApprovalsEnabled: enabled }),
         ...(mode === "cross-channel"
           ? makeTargetsCfg([{ channel: "discord", to: "channel:123" }])

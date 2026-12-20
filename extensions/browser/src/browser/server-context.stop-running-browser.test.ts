@@ -14,7 +14,7 @@ const pwAiMocks = vi.hoisted(() => {
 });
 
 const chromeMocks = vi.hoisted(() => ({
-  stopOwnedOChrome: vi.fn<typeof import("./chrome.js").stopOwnedOChrome>(
+  stopOwnedAurotroneChrome: vi.fn<typeof import("./chrome.js").stopOwnedAurotroneChrome>(
     async () => ({ status: "not-running" }),
   ),
 }));
@@ -24,12 +24,12 @@ vi.mock("./chrome.js", () => ({
   isChromeCdpOwnedByPid: vi.fn(async () => true),
   isChromeCdpReady: vi.fn(async () => true),
   isChromeReachable: vi.fn(async () => true),
-  launchOChrome: vi.fn(async () => {
+  launchAurotroneChrome: vi.fn(async () => {
     throw new Error("unexpected launch");
   }),
-  resolveOUserDataDir: vi.fn(() => "/tmp/o-test"),
-  stopOwnedOChrome: chromeMocks.stopOwnedOChrome,
-  stopOChrome: vi.fn(async () => {}),
+  resolveAurotroneUserDataDir: vi.fn(() => "/tmp/aurotrone-test"),
+  stopOwnedAurotroneChrome: chromeMocks.stopOwnedAurotroneChrome,
+  stopAurotroneChrome: vi.fn(async () => {}),
 }));
 vi.mock("./chrome-mcp.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./chrome-mcp.js")>()),
@@ -40,7 +40,7 @@ vi.mock("./chrome-mcp.js", async (importOriginal) => ({
 
 afterEach(() => {
   vi.clearAllMocks();
-  chromeMocks.stopOwnedOChrome.mockResolvedValue({ status: "not-running" });
+  chromeMocks.stopOwnedAurotroneChrome.mockResolvedValue({ status: "not-running" });
 });
 
 function createStopHarness(profile: ReturnType<typeof makeBrowserProfile>) {
@@ -52,12 +52,12 @@ function createStopHarness(profile: ReturnType<typeof makeBrowserProfile>) {
 describe("createProfileAvailability.stopRunningBrowser", () => {
   it("reports unverified ownership and lets the operator retry stop", async () => {
     const { profileCtx } = createStopHarness(makeBrowserProfile());
-    chromeMocks.stopOwnedOChrome.mockResolvedValueOnce({
+    chromeMocks.stopOwnedAurotroneChrome.mockResolvedValueOnce({
       status: "unverified",
       reason: "The active Chromium profile owner could not be verified",
     });
     await expect(profileCtx.stopRunningBrowser()).rejects.toThrow("could not be verified");
-    chromeMocks.stopOwnedOChrome.mockResolvedValueOnce({ status: "stopped" });
+    chromeMocks.stopOwnedAurotroneChrome.mockResolvedValueOnce({ status: "stopped" });
     await expect(profileCtx.stopRunningBrowser()).resolves.toEqual({ stopped: true });
   });
 
@@ -78,7 +78,7 @@ describe("createProfileAvailability.stopRunningBrowser", () => {
       const { profileCtx } = createStopHarness(makeBrowserProfile(overrides));
       await expect(profileCtx.stopRunningBrowser()).resolves.toEqual({ stopped: true });
       expect(pwAiMocks.closePlaywrightBrowserConnection).not.toHaveBeenCalled();
-      expect(chromeMocks.stopOwnedOChrome).not.toHaveBeenCalled();
+      expect(chromeMocks.stopOwnedAurotroneChrome).not.toHaveBeenCalled();
     },
   );
 
@@ -87,7 +87,7 @@ describe("createProfileAvailability.stopRunningBrowser", () => {
     async (driver) => {
       const { profileCtx } = createStopHarness(makeBrowserProfile({ driver }));
       await profileCtx.stopRunningBrowser();
-      expect(chromeMocks.stopOwnedOChrome).not.toHaveBeenCalled();
+      expect(chromeMocks.stopOwnedAurotroneChrome).not.toHaveBeenCalled();
     },
   );
 });

@@ -7,7 +7,7 @@ import {
 } from "./type-assertion-guard-scope.mjs";
 
 const RUNTIME_SCRIPT_ENTRYPOINTS = new Set([
-  "scripts/o-immutable-launcher.mjs",
+  "scripts/aurotrone-immutable-launcher.mjs",
   "scripts/freebsd-service-inspect.mjs",
 ]);
 

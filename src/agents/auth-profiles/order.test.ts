@@ -2,9 +2,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { isAmbientCredentialAllowedByProviderAuthPin } from "./ambient-auth.js";
 import {
   createApiKeyCredential,
@@ -80,7 +80,7 @@ describe("resolveAuthProfileOrder", () => {
       credential: oauth({ expires: 1, accountId: "acct-a" }),
     });
     const failed = createFailedOAuthRefreshFence(pending);
-    const incompatibleConfig: OConfig = {
+    const incompatibleConfig: AurotroneConfig = {
       auth: { profiles: { [profileId]: { provider: "openai", mode: "api_key" } } },
     };
     for (const [credential, provider, includePendingOAuthRefresh, cfg, expected] of [
@@ -128,7 +128,7 @@ describe("resolveAuthProfileOrder", () => {
           "fixture-provider-plan": { baseUrl: "https://example.invalid", models: [] },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(
       isAmbientCredentialAllowedByProviderAuthPin({
@@ -155,7 +155,7 @@ describe("resolveAuthProfileOrder", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const store = storeWith({});
 
     expect(
@@ -301,7 +301,7 @@ describe("resolveAuthProfileOrder", () => {
             "fixture-provider": ["fixture-provider:primary", "fixture-provider:backup"],
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
 
       expect(
         resolveAuthProfileOrder({
@@ -361,7 +361,7 @@ describe("resolveAuthProfileOrder", () => {
   });
 
   it("marks profile success with one canonical last-good and usage update", async () => {
-    const agentDir = await mkdtemp(path.join(os.tmpdir(), "o-auth-profile-success-"));
+    const agentDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-profile-success-"));
     try {
       const store: AuthProfileStore = {
         version: 1,
@@ -408,7 +408,7 @@ describe("resolveAuthProfileOrder", () => {
       expect(lastUsed).toBeLessThanOrEqual(afterSuccess);
     } finally {
       closeAuthProfileReadPool({ kind: "root", rootPath: agentDir });
-      await closeOAgentDatabasesAsync(agentDir);
+      await closeAurotroneAgentDatabasesAsync(agentDir);
       await rm(agentDir, { force: true, recursive: true });
     }
   });

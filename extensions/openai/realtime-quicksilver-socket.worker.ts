@@ -1,5 +1,5 @@
 import { parentPort, workerData } from "node:worker_threads";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { OpenAIQuicksilverSocketRuntime } from "./realtime-quicksilver-socket.runtime.js";
 import type {
   QuicksilverSocketCommand,
@@ -20,7 +20,7 @@ try {
   const agent = Object.keys(process.env).some(
     (key) => /^(?:https?|all)_proxy$/i.test(key) && process.env[key],
   )
-    ? (await import("o/plugin-sdk/fetch-runtime")).createNodeProxyAgent({
+    ? (await import("aurotrone/plugin-sdk/fetch-runtime")).createNodeProxyAgent({
         mode: "env",
         targetUrl: data.url,
       })

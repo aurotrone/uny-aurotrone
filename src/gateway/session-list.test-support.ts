@@ -5,7 +5,7 @@ import { prepareSubagentSessionListReadCache } from "../agents/subagents/registr
 import type { SessionEntry } from "../config/sessions.js";
 import { readSessionActivitySummary } from "../config/sessions/activity-summary.js";
 import { readSessionTranscriptWatermarkAsync } from "../config/sessions/session-transcript-watermark.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { prepareUserProfileCatalog, readUserProfileAliases } from "../state/user-profile-list.js";
 import { readSessionRowFacts } from "./server-methods/session-placement-read-projection.js";
@@ -15,7 +15,7 @@ import { createSessionRowProjectionFixture } from "./session-row-projection.test
 import { listProjectedSessions } from "./session-utils-list.js";
 import { buildGatewaySessionRow } from "./session-utils-row.js";
 
-function fixtureOwner(cfg: OConfig, key: string, agentId?: string): string {
+function fixtureOwner(cfg: AurotroneConfig, key: string, agentId?: string): string {
   const configured = listAgentIds(cfg);
   return expectDefined(
     parseAgentSessionKey(key)?.agentId ??

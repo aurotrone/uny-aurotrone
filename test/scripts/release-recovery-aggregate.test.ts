@@ -254,8 +254,8 @@ function fixture(substitute = false, recoveryAttempt = 1) {
 
 it("explains why a terminal direct plan with ordinary reuse cannot prepare pinned recovery", async () => {
   const { runId, client } = candidatePublicationFixture({ reuseEvidence: true });
-  mkdirSync(".o/tmp", { recursive: true });
-  const directory = mkdtempSync(".o/tmp/recovery-cli-");
+  mkdirSync(".aurotrone/tmp", { recursive: true });
+  const directory = mkdtempSync(".aurotrone/tmp/recovery-cli-");
   directories.push(directory);
   const output = join(directory, "request.json");
   await expect(
@@ -377,7 +377,7 @@ it("authenticates the sealed recovery attempt while npm and Docker keep their or
     ["991", 2],
   ]);
   const closeout = parse(
-    readFileSync(".github/workflows/o-stable-main-closeout.yml", "utf8"),
+    readFileSync(".github/workflows/aurotrone-stable-main-closeout.yml", "utf8"),
   );
   const step = closeout.jobs.verify.steps.find(
     (entry: { name: string }) => entry.name === "Verify release workflow evidence",
@@ -462,8 +462,8 @@ async function cliFixture(
   client: ReturnType<typeof fixture>["client"],
   selection?: ReturnType<typeof fixture>["normalCiSelection"],
 ) {
-  mkdirSync(".o/tmp", { recursive: true });
-  const directory = mkdtempSync(".o/tmp/recovery-cli-");
+  mkdirSync(".aurotrone/tmp", { recursive: true });
+  const directory = mkdtempSync(".aurotrone/tmp/recovery-cli-");
   directories.push(directory);
   const requestPath = join(directory, "request.json");
   const selectionPath = join(directory, "normal-ci.json");
@@ -554,7 +554,7 @@ it.each(["attempt", "artifact", "input", "transport", "cancelled"])(
 );
 
 it("wires the protected workflow only to evidence sealing, with read-only permissions", () => {
-  const workflow = parse(readFileSync(".github/workflows/o-release-prepare.yml", "utf8"));
+  const workflow = parse(readFileSync(".github/workflows/aurotrone-release-prepare.yml", "utf8"));
   const job = workflow.jobs.recover_qualification;
   expect(workflow.permissions).toEqual({ actions: "read", contents: "read" });
   expect(job.if).toContain("inputs.operation == 'recover-qualification'");

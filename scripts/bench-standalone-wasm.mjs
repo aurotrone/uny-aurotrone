@@ -34,7 +34,7 @@ const rootPackage = (name, plugin) =>
   packageRoot(name, plugin ? path.join(repo, "extensions", plugin) : repo);
 const opus = rootPackage("libopus-wasm", "discord");
 const photon = packageRoot("@silvia-odwyer/photon-node", rootPackage("rastermill"));
-const pdf = rootPackage("@aurotrone/pdf", "document-extract");
+const pdf = rootPackage("auropdf", "document-extract");
 const tree = rootPackage("web-tree-sitter");
 const bash = rootPackage("tree-sitter-bash");
 const quickjs = rootPackage("quickjs-wasi", "code-mode-quickjs");

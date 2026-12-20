@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 
 type QaCliActionHandler = Parameters<Command["action"]>[0];
 
@@ -8,7 +8,7 @@ export function qaCliAction(action: QaCliActionHandler): QaCliActionHandler {
     try {
       await action.apply(this, args);
     } catch (error) {
-      const { formatErrorMessage } = await import("o/plugin-sdk/error-runtime");
+      const { formatErrorMessage } = await import("aurotrone/plugin-sdk/error-runtime");
       process.stderr.write(`${formatErrorMessage(error)}\n`);
       process.exitCode = 1;
     }

@@ -1,6 +1,6 @@
 import { vi, type Mock } from "vitest";
 import type { ConfigMutationIO, TransformConfigFileWithRetryParams } from "../config/mutate.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { getMockCallOutput } from "./test-runtime-capture.js";
 
 export async function withPostCoreUpdateFixtureRun<T>(operation: () => Promise<T>): Promise<T> {
@@ -35,7 +35,7 @@ export function createUpdateConfigMock() {
     },
   );
   return {
-    loadConfig: vi.fn((): OConfig => {
+    loadConfig: vi.fn((): AurotroneConfig => {
       throw new Error("Unexpected runtime config load in update fixture");
     }),
     createConfigIO: (
@@ -62,8 +62,8 @@ export function createUpdateConfigMock() {
           [
             "Config is managed by Nix (`AUROTRONE_NIX_MODE=1`), so Aurotrone treats aurotrone.json as immutable.",
             "Do not run setup, onboarding, aurotrone update, plugin install/update/uninstall/enable, doctor repair/token-generation, or config set against this file.",
-            "Agent-first Nix setup: https://github.com/o/nix-o#quick-start",
-            "Aurotrone Nix overview: https://docs.o.ai/install/nix",
+            "Agent-first Nix setup: https://github.com/aurotrone/nix-aurotrone#quick-start",
+            "Aurotrone Nix overview: https://docs.aurotrone.ai/install/nix",
           ].join("\n"),
         );
       }
@@ -110,14 +110,14 @@ export function createUpdateFixtureAssertions({
 }) {
   const syncPluginCall = (index = 0) => {
     const calls = syncPluginsForUpdateChannel.mock.calls as unknown as Array<
-      [Record<string, unknown> & { channel?: string; config?: OConfig }]
+      [Record<string, unknown> & { channel?: string; config?: AurotroneConfig }]
     >;
     return calls[index]?.[0];
   };
 
   const npmPluginUpdateCall = (index = 0) => {
     const calls = updateNpmInstalledPlugins.mock.calls as unknown as Array<
-      [Record<string, unknown> & { config?: OConfig; timeoutMs?: number }]
+      [Record<string, unknown> & { config?: AurotroneConfig; timeoutMs?: number }]
     >;
     return calls[index]?.[0];
   };
@@ -128,11 +128,11 @@ export function createUpdateFixtureAssertions({
   const lastReplaceConfigCall = () =>
     replaceConfigCall(vi.mocked(replaceConfigFile).mock.calls.length - 1);
   const setupConfigMutationWithRetryMock = (
-    onCommitted?: (snapshot: ConfigFileSnapshot, nextConfig: OConfig) => void,
+    onCommitted?: (snapshot: ConfigFileSnapshot, nextConfig: AurotroneConfig) => void,
   ) => {
     vi.mocked(mutateConfigFileWithRetry).mockImplementation(async (params) => {
       const snapshot = await readConfigFileSnapshot();
-      const nextConfig = structuredClone(snapshot.sourceConfig) as OConfig;
+      const nextConfig = structuredClone(snapshot.sourceConfig) as AurotroneConfig;
       await params.mutate(nextConfig, {
         snapshot,
         previousHash: snapshot.hash ?? null,

@@ -572,7 +572,7 @@ describe("test-projects args", () => {
   );
 
   it.each([
-    ["src/infra/o-root.test.ts", "boundary"],
+    ["src/infra/aurotrone-root.test.ts", "boundary"],
     ["src/plugins/loader.test.ts", "bundled"],
     ["test/plugins/codex-model-catalog.gateway.test.ts", "gateway-database-workers"],
     ["test/e2e/qa-lab/runtime/gateway-loopback-lan-access.test.ts", "infra"],
@@ -728,7 +728,7 @@ describe("test-projects args", () => {
   });
 
   it("routes non-test helper file targets to importing tests inside the routed suites", () => {
-    const tempDir = tempDirs.make("o-helper-routing-");
+    const tempDir = tempDirs.make("aurotrone-helper-routing-");
     const helper = "src/gateway/gateway-connection.test-mocks.ts";
     fs.mkdirSync(path.join(tempDir, "src/gateway"), { recursive: true });
     fs.mkdirSync(path.join(tempDir, "src/tui"), { recursive: true });
@@ -860,7 +860,7 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it.each([
-    "test/e2e/qa-lab/runtime/package-o-for-docker.e2e.test.ts",
+    "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
     "packages/sdk/src/app-sdk-external-boundary.e2e.test.ts",
   ])("routes %s without private-QA E2E setup", (target) => {
     expect(planRuns([target])).toEqual([expectedPlan("package-contract", null, [target])]);
@@ -925,7 +925,7 @@ console.log(JSON.stringify(directImporterTests));`,
       const config = "test/vitest/vitest.package-contract.config.ts";
       const packages = [
         "packages/sdk/src/app-sdk-external-boundary.e2e.test.ts",
-        "test/e2e/qa-lab/runtime/package-o-for-docker.e2e.test.ts",
+        "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
       ];
       const ordinary = "src/commands/models.set.e2e.test.ts";
       expect(planRuns(packageFirst ? [config, ordinary] : [ordinary, config])).toEqual([
@@ -938,7 +938,7 @@ console.log(JSON.stringify(directImporterTests));`,
     { name: "ordinary E2E path", tail: ["src/commands/models.set.e2e.test.ts"], runtime: true },
     {
       name: "Docker package with ordinary E2E path",
-      target: "test/e2e/qa-lab/runtime/package-o-for-docker.e2e.test.ts",
+      target: "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
       tail: ["src/commands/models.set.e2e.test.ts"],
       runtime: true,
     },
@@ -966,7 +966,7 @@ console.log(JSON.stringify(directImporterTests));`,
   it.each([
     [],
     ["packages/sdk/src/app-sdk-external-boundary.e2e.test.ts"],
-    ["test/e2e/qa-lab/runtime/package-o-for-docker.e2e.test.ts"],
+    ["test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts"],
   ])("keeps an explicit package config bounded under a native substring filter: %j", (...files) => {
     const config = "test/vitest/vitest.package-contract.config.ts";
     expect(planRuns([config, ...files, "--", "models.set"])).toEqual([
@@ -993,10 +993,10 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it("routes bundled plugin manifest changes through the docs config audit", () => {
-    expect(changedPlan(["extensions/voice-call/o.plugin.json"])).toEqual({
+    expect(changedPlan(["extensions/voice-call/aurotrone.plugin.json"])).toEqual({
       mode: "targets",
       targets: [
-        "extensions/voice-call/o.plugin.json",
+        "extensions/voice-call/aurotrone.plugin.json",
         "src/config/docs-config-examples.test.ts",
       ],
     });
@@ -1125,19 +1125,19 @@ console.log(JSON.stringify(directImporterTests));`,
     expect(spec?.includePatterns).toEqual([
       "extensions/discord/src/monitor/message-handler.preflight.test.ts",
     ]);
-    expect(spec?.includeFilePath).toContain("o-vitest-include-");
+    expect(spec?.includeFilePath).toContain("aurotrone-vitest-include-");
     expect(spec?.env.AUROTRONE_VITEST_INCLUDE_FILE).toBe(spec?.includeFilePath);
   });
 
   it.each([
-    ["src/not-a-real-o-test.test.ts", "path-does-not-exist"],
-    ["src/**/not-a-real-o-test.test.ts", "glob-matched-no-files"],
+    ["src/not-a-real-aurotrone-test.test.ts", "path-does-not-exist"],
+    ["src/**/not-a-real-aurotrone-test.test.ts", "glob-matched-no-files"],
   ])("rejects unmatched target %s", (target, reason) => {
     expect(unmatchedTargets([target])).toEqual([{ target, reason }]);
   });
 
   it("rejects explicit non-test file targets with no sibling tests", () => {
-    const tempDir = tempDirs.make("o-test-targets-");
+    const tempDir = tempDirs.make("aurotrone-test-targets-");
     fs.mkdirSync(path.join(tempDir, "src", "lonely"), { recursive: true });
     fs.writeFileSync(path.join(tempDir, "src", "lonely", "runtime.ts"), "export {};\n");
 
@@ -1151,7 +1151,7 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it("accepts explicit untracked test files that exist on disk", () => {
-    const tempDir = tempDirs.make("o-test-targets-");
+    const tempDir = tempDirs.make("aurotrone-test-targets-");
     fs.mkdirSync(path.join(tempDir, "src"), { recursive: true });
     fs.writeFileSync(path.join(tempDir, "src", "new.test.ts"), "test('new', () => {});\n");
 
@@ -1169,7 +1169,7 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it("skips channel contract configs with no matching external include patterns", () => {
-    const tempDir = tempDirs.make("o-contract-include-");
+    const tempDir = tempDirs.make("aurotrone-contract-include-");
     const includeFile = path.join(tempDir, "include.json");
     fs.writeFileSync(
       includeFile,

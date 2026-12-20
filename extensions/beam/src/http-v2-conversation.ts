@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { GatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import { sendJsonNoStore } from "o/plugin-sdk/http-response-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { isJsonContentType, readRequestBodyWithLimit } from "o/plugin-sdk/webhook-ingress";
+import type { GatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import { sendJsonNoStore } from "aurotrone/plugin-sdk/http-response-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isJsonContentType, readRequestBodyWithLimit } from "aurotrone/plugin-sdk/webhook-ingress";
 import type { BeamContinueService } from "./continuation-v2.js";
 import type { createBeamIngressLimits } from "./http.js";
 import type { BeamPublication } from "./store.js";

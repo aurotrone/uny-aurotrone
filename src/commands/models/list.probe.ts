@@ -49,7 +49,7 @@ import {
   resolveConfigSecretRef,
 } from "../../config/resolution-facts.js";
 import type { ModelApi } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   hasConfiguredSecretInput,
   normalizeSecretInputString,
@@ -164,7 +164,7 @@ function mapEligibilityReasonToProbeReasonCode(
   }
 }
 
-function resolveProbeSecretRef(profile: ProfileEntry, cfg: OConfig) {
+function resolveProbeSecretRef(profile: ProfileEntry, cfg: AurotroneConfig) {
   const defaults = cfg.secrets?.defaults;
   if (profile.type === "api_key") {
     return resolveSecretInputRef({ value: profile.key, refValue: profile.keyRef, defaults }).ref;
@@ -176,13 +176,13 @@ function resolveProbeSecretRef(profile: ProfileEntry, cfg: OConfig) {
   return null;
 }
 
-function createProbeConfig(cfg: OConfig, target: AuthProbeTarget): OConfig {
+function createProbeConfig(cfg: AurotroneConfig, target: AuthProbeTarget): AurotroneConfig {
   if (!target.useRuntimeAuth && !target.boundValue) {
     return cfg;
   }
   const value = target.useRuntimeAuth ? undefined : target.boundValue;
   const entry = value ? resolveMergedModelProviderEntry(cfg, target.provider) : undefined;
-  const next: OConfig = {
+  const next: AurotroneConfig = {
     ...cfg,
     ...(entry?.providerConfig
       ? {
@@ -218,7 +218,7 @@ function createProbeConfig(cfg: OConfig, target: AuthProbeTarget): OConfig {
 }
 
 export async function buildProbeTargets(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -702,7 +702,7 @@ export async function runAuthProbes(
               });
             try {
               if (target.boundValue || target.useRuntimeAuth) {
-                const createdDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-auth-probe-"));
+                const createdDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-probe-"));
                 try {
                   isolatedAgentDir = await fs.realpath(createdDir);
                 } catch (err) {

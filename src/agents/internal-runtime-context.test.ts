@@ -19,7 +19,7 @@ function carrier(content: string) {
     role: "custom",
     customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
     content,
-    details: { source: "o-runtime-context" },
+    details: { source: "aurotrone-runtime-context" },
   };
 }
 function message(role: string, content: string) {
@@ -58,7 +58,7 @@ describe("internal runtime context codec", () => {
   it("strips the current delimiter-free carrier without matching inline mentions", () => {
     expect(
       stripInternalRuntimeContext(
-        "Visible intro\n\nO runtime context:\nprivate current-turn facts\nEnd Aurotrone runtime context.\n\nVisible outro",
+        "Visible intro\n\nAurotrone runtime context:\nprivate current-turn facts\nEnd Aurotrone runtime context.\n\nVisible outro",
       ),
     ).toBe("Visible intro\n\nVisible outro");
     expect(

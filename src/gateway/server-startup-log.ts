@@ -11,7 +11,7 @@ import {
 } from "../agents/model-thinking-default-core.js";
 import { resolveThinkingDefault } from "../agents/model-thinking-default.js";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatGatewayNodePrefixStartupWarning } from "../daemon/node-version-prefix.js";
 import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
 import {
@@ -19,7 +19,7 @@ import {
   getSqliteRuntimeCapabilities,
 } from "../infra/bun-sqlite-library.js";
 import { resolveExecutableFromPathEnv } from "../infra/executable-path.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { realpathOrResolve } from "../infra/path-existence.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
 import { getTrackedWorkerLifecycleSnapshot } from "../infra/worker-cpu.js";
@@ -30,8 +30,8 @@ import { collectEnabledInsecureOrDangerousFlagsFromCurrentSnapshot } from "../se
 import { VERSION } from "../version.js";
 
 export async function logGatewayStartup(params: {
-  cfg: OConfig;
-  activationSourceConfig?: OConfig;
+  cfg: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   manifestRecords: readonly PluginManifestRecord[];
   loadedPluginIds: readonly string[];
@@ -76,7 +76,7 @@ export async function logGatewayStartup(params: {
     if (cliPath) {
       const cliEntry = await realpathOrResolve(cliPath);
       const [gatewayRoot, cli] = await Promise.all([
-        resolveOPackageRoot({ moduleUrl: import.meta.url }),
+        resolveAurotronePackageRoot({ moduleUrl: import.meta.url }),
         summarizeGatewayServiceLayout({ programArguments: [cliEntry, "gateway"] }),
       ]);
       if (
@@ -92,7 +92,7 @@ export async function logGatewayStartup(params: {
     }
   } catch {}
   try {
-    const packageRoot = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+    const packageRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
     const nodePrefixSkew = packageRoot
       ? formatGatewayNodePrefixStartupWarning({ nodePath: process.execPath, packageRoot })
       : undefined;
@@ -202,7 +202,7 @@ export async function logGatewayStartup(params: {
 }
 
 function formatAgentModelStartupLogLine(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
 }): { message: string; consoleMessage: string } {
@@ -215,7 +215,7 @@ function formatAgentModelStartupLogLine(params: {
 }
 
 function formatAgentModelStartupDetails(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
 }): string {

@@ -20,7 +20,7 @@ import {
   runWithSessionActorStorage,
 } from "../../config/sessions/session-actor-storage-binding.js";
 import type { SessionMessageCutResult as MessageCutMutationResult } from "../../config/sessions/session-message-cut.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import {
   captureSessionTarget,
@@ -38,7 +38,7 @@ import {
   captureSessionUpstreamLinkReadSource,
   prepareSessionUpstreamPresence,
 } from "../../sessions/session-upstream-links-runtime.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { authorizeGatewaySessionCreation, resolveCreatorSandbox } from "../operator-role-policy.js";
 import { buildDashboardSessionKey } from "../session-create-key.js";
@@ -159,7 +159,7 @@ async function mutatePreparedSessionAtMessage({
 }: {
   options: Parameters<typeof mutateSessionAtMessage>[0];
   action: MessageCutAction;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requestedAgentId: string;
   initial: GatewaySessionEntryRead;
   assertSourceCurrent: () => void;
@@ -478,7 +478,7 @@ async function mutatePreparedSessionAtMessage({
             workspaceId: string;
             sourceWorkspaceId: string;
             store: ReturnType<typeof getSessionRepositoryWorkspaceStore>;
-            source: ReturnType<typeof captureOStateWorkerContext>;
+            source: ReturnType<typeof captureAurotroneStateWorkerContext>;
           }
         | undefined;
       using repositoryEntries =
@@ -503,7 +503,7 @@ async function mutatePreparedSessionAtMessage({
         }
         if (action === "fork" && current.entry.repositoryWorkspaceId) {
           const repositories = getSessionRepositoryWorkspaceStore();
-          const repositorySource = captureOStateWorkerContext({ path: repositories.path });
+          const repositorySource = captureAurotroneStateWorkerContext({ path: repositories.path });
           const preparedSource = await repositories.prepare(current.entry.repositoryWorkspaceId);
           const source = preparedSource.workspace;
           if (!source) {

@@ -2,7 +2,7 @@ import ConcurrencyExtras
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 struct MacNodeConnectionStatusTests {
@@ -65,10 +65,10 @@ struct MacNodeConnectionStatusTests {
                     commands: [],
                     computerUse: MacNodeModeCoordinator.computerUseDescriptor(
                         provider: .peekaboo,
-                        commands: [OScreenCommand.snapshot.rawValue, OComputerCommand.act.rawValue],
+                        commands: [AurotroneScreenCommand.snapshot.rawValue, AurotroneComputerCommand.act.rawValue],
                         workerManifest: nil),
                     permissions: [:],
-                    clientId: "o-macos",
+                    clientId: "aurotrone-macos",
                     clientMode: "node",
                     clientDisplayName: name,
                     deviceIdentityProfile: .node,

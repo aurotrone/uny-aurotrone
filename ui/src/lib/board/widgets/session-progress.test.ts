@@ -63,7 +63,7 @@ function mount(
   active = true,
 ) {
   const provider = createApplicationContextProvider(context);
-  const element = document.createElement("o-session-progress-widget");
+  const element = document.createElement("aurotrone-session-progress-widget");
   element.session = { sessionKey };
   element.active = active;
   provider.append(element);
@@ -71,7 +71,7 @@ function mount(
   return { provider, element };
 }
 
-async function ready(element: HTMLElementTagNameMap["o-session-progress-widget"]) {
+async function ready(element: HTMLElementTagNameMap["aurotrone-session-progress-widget"]) {
   await element.updateComplete;
   await vi.waitFor(() =>
     expect(element.textContent).toContain(t("sessionProgressCard.widgetEmpty")),

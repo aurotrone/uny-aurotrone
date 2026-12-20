@@ -16,7 +16,7 @@ It owns exactly one thing: address to place. It does not decide which addresses 
 The plugin is bundled and active by default. To see it work, open **Activity**, pick a person, and look at their device row. A remote client shows its address and the resolved city:
 
 ```
-o-control-ui  MacIntel · 8.8.8.8 · Europe/Vienna  Mountain View, California ⓘ
+aurotrone-control-ui  MacIntel · 8.8.8.8 · Europe/Vienna  Mountain View, California ⓘ
 ```
 
 The first view after a fresh install shows no city while the database downloads; the row fills itself in once it is ready, without a reload. To check the plugin directly:

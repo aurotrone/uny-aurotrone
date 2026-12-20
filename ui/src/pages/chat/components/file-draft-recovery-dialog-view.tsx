@@ -47,7 +47,7 @@ export function FileDraftRecoveryDialog(props: {
     }
   };
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       prop:initialFocus={() => keepButton}
       label={t("chat.detailPanel.draftRecovery.review")}
       description={t("chat.detailPanel.draftRecovery.description")}
@@ -135,7 +135,7 @@ export function FileDraftRecoveryDialog(props: {
           }}
         </For>
         {error() ? <p role="alert">{error()}</p> : undefined}
-        <o-modal-actions class="exec-approval-actions">
+        <aurotrone-modal-actions class="exec-approval-actions">
           <button
             ref={(element) => {
               keepButton = element;
@@ -147,8 +147,8 @@ export function FileDraftRecoveryDialog(props: {
           >
             {t("chat.detailPanel.draftRecovery.keep")}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </section>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

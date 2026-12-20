@@ -1,6 +1,6 @@
 import Foundation
-import OIPC
-import ONativeState
+import AurotroneIPC
+import AurotroneNativeState
 import Testing
 @testable import Aurotrone
 

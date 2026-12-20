@@ -12,19 +12,19 @@ import {
   createColdPluginFixture,
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import {
-  closeOStateDatabase,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabase,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createBackupArchive } from "./backup-create.js";
 import {
   listArchiveEntries,
-  withIsolatedBackupState as withOTestState,
+  withIsolatedBackupState as withAurotroneTestState,
 } from "./backup-create.test-support.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 
-async function declarePluginSqliteResources(state: OTestState): Promise<void> {
+async function declarePluginSqliteResources(state: AurotroneTestState): Promise<void> {
   const rootDir = state.path("synthetic-backup-plugin");
   await fs.mkdir(rootDir, { recursive: true });
   const fixture = createColdPluginFixture({
@@ -48,10 +48,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   ])(
     "snapshots plugin SQLite databases named $databaseName instead of raw WAL families",
     async ({ databaseName, initializeDuringCapture }) => {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           layout: "state-only",
-          prefix: "o-backup-alt-sqlite-name-",
+          prefix: "aurotrone-backup-alt-sqlite-name-",
           scenario: "minimal",
         },
         async (state) => {
@@ -81,11 +81,11 @@ describe("createBackupArchive SQLite alternative filenames", () => {
             if (initializeDuringCapture) {
               using retired = new sqlite.DatabaseSync(retiredPath);
               retired.exec("CREATE TABLE retired (id INTEGER PRIMARY KEY)");
-              openOStateDatabase({ env: state.env });
-              closeOStateDatabase();
+              openAurotroneStateDatabase({ env: state.env });
+              closeAurotroneStateDatabase();
               if (process.platform !== "win32") {
                 await fs.link(
-                  resolveOStateSqlitePath(state.env),
+                  resolveAurotroneStateSqlitePath(state.env),
                   state.statePath("global-alias.sqlite"),
                 );
               }
@@ -157,10 +157,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   );
 
   it("warns when an unmanaged SQLite database named .db is archived as opaque bytes", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         layout: "state-only",
-        prefix: "o-backup-unmanaged-db-",
+        prefix: "aurotrone-backup-unmanaged-db-",
         scenario: "minimal",
       },
       async (state) => {
@@ -196,10 +196,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   });
 
   it("keeps ordinary non-SQLite .db files as plain archive entries without warnings", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         layout: "state-only",
-        prefix: "o-backup-ordinary-db-",
+        prefix: "aurotrone-backup-ordinary-db-",
         scenario: "minimal",
       },
       async (state) => {
@@ -231,10 +231,10 @@ describe("createBackupArchive SQLite alternative filenames", () => {
   it.each(["custom.db"])(
     "fails closed when a plugin SQLite schema named %s cannot be compacted safely",
     async (filename) => {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           layout: "state-only",
-          prefix: "o-backup-plugin-capability-",
+          prefix: "aurotrone-backup-plugin-capability-",
           scenario: "minimal",
         },
         async (state) => {

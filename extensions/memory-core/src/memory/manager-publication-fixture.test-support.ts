@@ -1,7 +1,7 @@
 import path from "node:path";
-import { ensureMemoryIndexSchema } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { ensureMemoryIndexSchema } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect } from "vitest";
 import { memoryPublicationInline } from "./manager-publication-transfer.js";
 import { bindSqliteWorkerBackend } from "./manager-publication.worker.js";

@@ -11,17 +11,17 @@ import {
   resolveSqliteReadScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as channelResolution from "../infra/outbound/channel-resolution.js";
 import * as outboundSession from "../infra/outbound/outbound-session.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { runGatewayConversationList } from "./conversation-list.js";
 import * as routeOwnership from "./conversation-route-ownership.js";
@@ -29,9 +29,9 @@ import * as routeOwnership from "./conversation-route-ownership.js";
 const tempDirs = createTempDirTracker();
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
 });
@@ -45,8 +45,8 @@ async function createDirectory(params: {
   const stateDir = tempDirs.make("conversation-directory-admission-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const storePath = path.join(stateDir, "directory.sqlite");
-  openOAgentDatabase({ agentId: params.physicalAgentId ?? agentId, path: storePath });
-  const config: OConfig = {
+  openAurotroneAgentDatabase({ agentId: params.physicalAgentId ?? agentId, path: storePath });
+  const config: AurotroneConfig = {
     agents: { entries: { [agentId]: {} } },
     session: { store: storePath },
   };
@@ -90,7 +90,7 @@ describe("conversation directory write admission", () => {
       const fixture = await createDirectory({ peerIds });
       let currentConfig = fixture.config;
       const release = createDeferredCore();
-      const blocker = runOAgentWriteAdmission(
+      const blocker = runAurotroneAgentWriteAdmission(
         toDatabaseOptions(resolveSqliteReadScope(fixture.scope)),
         () => release.promise,
       );

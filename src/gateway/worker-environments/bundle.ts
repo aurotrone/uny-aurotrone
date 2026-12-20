@@ -9,8 +9,8 @@ import { resolveStateDir } from "../../config/paths.js";
 import { sha256File } from "../../infra/directory-durability.js";
 import { FsSafeError, root } from "../../infra/fs-safe.js";
 import { isExactSemverVersion, resolveNpmJsonEntries } from "../../infra/npm-registry-spec.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
 import { createLazyPromise } from "../../shared/lazy-promise.js";
 import {
@@ -61,7 +61,7 @@ export type WorkerBundleProducer = {
 type WorkerBundleProducerOptions = {
   packageRoot?: string;
   cacheDir?: string;
-  oVersion?: string;
+  aurotroneVersion?: string;
   protocolFeatures?: readonly string[];
   onCacheCleanupError?: (error: unknown) => void;
 };
@@ -89,7 +89,7 @@ function resolvePackageRoot(packageRoot: string | undefined): string {
   if (packageRoot) {
     return path.resolve(packageRoot);
   }
-  const resolved = resolveOPackageRootSync({
+  const resolved = resolveAurotronePackageRootSync({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -155,7 +155,7 @@ async function verifyPublishedNpmRelease(params: {
   version: string;
 }): Promise<string> {
   const temporaryRoot = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-worker-npm-proof-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-worker-npm-proof-"),
   );
   try {
     const published = parseNpmPackageIdentity(
@@ -164,7 +164,7 @@ async function verifyPublishedNpmRelease(params: {
           argv: [
             "npm",
             "view",
-            `o@${params.version}`,
+            `aurotrone@${params.version}`,
             "name",
             "version",
             "dist.integrity",
@@ -182,14 +182,14 @@ async function verifyPublishedNpmRelease(params: {
       !NPM_SHA512_INTEGRITY_PATTERN.test(published.integrity)
     ) {
       throw new Error(
-        `Cannot verify exact public npm release o@${params.version}; use the worker bundle install`,
+        `Cannot verify exact public npm release aurotrone@${params.version}; use the worker bundle install`,
       );
     }
     const packedValue = await runNpmProofCommand({
       argv: [
         "npm",
         "pack",
-        `o@${params.version}`,
+        `aurotrone@${params.version}`,
         "--pack-destination",
         temporaryRoot,
         "--ignore-scripts",
@@ -235,7 +235,7 @@ async function verifyPublishedNpmRelease(params: {
     const packedBundle = await prepareNodeArtifactInWorker("bundle", {
       packageRoot: extractedRoot,
       cacheDir: path.join(temporaryRoot, "bundle-cache"),
-      oVersion: params.version,
+      aurotroneVersion: params.version,
       protocolFeatures: [],
     });
     if (packedBundle.bundleHash !== params.bundleHash) {
@@ -397,10 +397,10 @@ async function pruneWorkerBundleCache(params: {
 export async function prepareWorkerBundle(
   options: WorkerBundleBuildOptions,
 ): Promise<WorkerBundleArtifact> {
-  const { packageRoot, cacheDir, oVersion, protocolFeatures } = options;
+  const { packageRoot, cacheDir, aurotroneVersion, protocolFeatures } = options;
   const packaged = await resolvePackagedWorkerBundle({
     packageRoot,
-    oVersion,
+    aurotroneVersion,
     protocolFeatures,
   });
   if (packaged) {
@@ -459,7 +459,7 @@ export async function prepareWorkerBundle(
   return {
     install: "bundle",
     bundleHash,
-    oVersion,
+    aurotroneVersion,
     protocolFeatures,
     tarballBytes: (await fs.stat(tarballPath)).size,
     tarballSha256: (await sha256File(handle)).digest,
@@ -469,7 +469,7 @@ export async function prepareWorkerBundle(
 
 async function resolvePackagedWorkerBundle(params: {
   packageRoot: string;
-  oVersion: string;
+  aurotroneVersion: string;
   protocolFeatures: string[];
 }): Promise<WorkerBundleArtifact | null> {
   try {
@@ -522,7 +522,7 @@ async function resolvePackagedWorkerBundle(params: {
   return {
     install: "bundle",
     bundleHash,
-    oVersion: params.oVersion,
+    aurotroneVersion: params.aurotroneVersion,
     protocolFeatures: params.protocolFeatures,
     tarballBytes: (await handle.stat()).size,
     tarballSha256: (await sha256File(handle)).digest,
@@ -537,14 +537,14 @@ export function createWorkerBundleProducer(
   let pruning = Promise.resolve();
   return {
     prepare: createLazyPromise(async () => {
-      const oVersion = (options.oVersion ?? VERSION).trim();
-      if (!oVersion) {
+      const aurotroneVersion = (options.aurotroneVersion ?? VERSION).trim();
+      if (!aurotroneVersion) {
         throw new Error("Worker bundle requires a non-empty Aurotrone version");
       }
       currentArtifact = await prepareNodeArtifactInWorker("bundle", {
         packageRoot: resolvePackageRoot(options.packageRoot),
         cacheDir: resolveBundleCacheDir(options.cacheDir),
-        oVersion,
+        aurotroneVersion,
         protocolFeatures: normalizeProtocolFeatures(options.protocolFeatures ?? []),
       });
       return currentArtifact;
@@ -573,7 +573,7 @@ export async function resolveWorkerNpmInstallationArtifact(params: {
   packageRoot?: string;
   verifyRelease?: WorkerNpmReleaseVerifier;
 }): Promise<WorkerNpmArtifact> {
-  const version = params.bundle.oVersion.trim();
+  const version = params.bundle.aurotroneVersion.trim();
   if (!isExactSemverVersion(version)) {
     throw new Error(
       `Worker npm install requires the exact published gateway version; expected ${version}`,
@@ -595,9 +595,9 @@ export async function resolveWorkerNpmInstallationArtifact(params: {
   return {
     install: "npm",
     bundleHash: params.bundle.bundleHash,
-    oVersion: version,
+    aurotroneVersion: version,
     packageIntegrity,
     protocolFeatures: params.bundle.protocolFeatures,
-    packageSpec: `o@${version}`,
+    packageSpec: `aurotrone@${version}`,
   };
 }

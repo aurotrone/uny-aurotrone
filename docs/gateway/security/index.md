@@ -76,7 +76,7 @@ Every anchor this page used to publish still resolves here. Each entry below car
 
 **[Running the security audit](/gateway/security/running-the-audit)**
 
-- <a id="o-security-audit" />[`aurotrone security audit`](/gateway/security/running-the-audit#o-security-audit)
+- <a id="aurotrone-security-audit" />[`aurotrone security audit`](/gateway/security/running-the-audit#aurotrone-security-audit)
 - <a id="what-the-audit-checks-(high-level)" /><a id="what-the-audit-checks-high-level" />[What the audit checks (high level)](/gateway/security/running-the-audit#what-the-audit-checks-high-level)
 - <a id="priority-order-when-triaging-findings" />[Priority order when triaging findings](/gateway/security/running-the-audit#priority-order-when-triaging-findings)
 

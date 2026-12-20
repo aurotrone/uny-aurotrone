@@ -2,7 +2,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import {
   hasOutboundReplyContent,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import { PARTICIPATION_RUNTIME_ERROR } from "../../agents/participation-ceiling.js";
 import { scopeCommandTranscriptId } from "../../config/sessions/command-transcript.js";
 import { logVerbose } from "../../globals.js";

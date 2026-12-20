@@ -18,9 +18,9 @@ export function LibraryDialog(props: {
   const current = () => props.library.state;
   const busy = () => props.library.saving() || current().busy;
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       label={props.editor?.title ?? t("skillLibrary.import")}
-      style={props.editor ? { "--o-modal-width": "960px" } : undefined}
+      style={props.editor ? { "--aurotrone-modal-width": "960px" } : undefined}
       onModal-cancel={(event: Event) => {
         event.preventDefault();
         void props.library.close();
@@ -67,6 +67,6 @@ export function LibraryDialog(props: {
         </div>
         {props.footer}
       </form>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

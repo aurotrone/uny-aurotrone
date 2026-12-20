@@ -9,7 +9,7 @@ import type { ChannelMessageSendTextContext } from "../../channels/message/types
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import * as stateDatabase from "../../state/o-state-db.js";
+import * as stateDatabase from "../../state/aurotrone-state-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -299,7 +299,7 @@ describe("retired caller delivery settlement", () => {
       expect(adapter.send).not.toHaveBeenCalled();
       expect(terminals).toEqual([]);
       compaction.mockRestore();
-      stateDatabase.closeOStateDatabaseForTest();
+      stateDatabase.closeAurotroneStateDatabaseForTest();
       await drainMatrixReconnect({ stateDir, deliver: deliverOutboundPayloads });
       expect(await queueStorage.loadUnfinishedDelivery(queueId, stateDir)).toBeNull();
       expect(adapter.send).not.toHaveBeenCalled();
@@ -333,7 +333,7 @@ describe("retired caller delivery settlement", () => {
         }),
       ]);
       await Promise.race([adapter.prepared, outcome]);
-      const { db } = stateDatabase.openOStateDatabase({
+      const { db } = stateDatabase.openAurotroneStateDatabase({
         env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
       });
       const stage = queueStorage.stageDeliveryFailureSettlement;
@@ -369,7 +369,7 @@ describe("retired caller delivery settlement", () => {
       );
       expect(adapter.send).not.toHaveBeenCalled();
       staging.mockRestore();
-      stateDatabase.closeOStateDatabaseForTest();
+      stateDatabase.closeAurotroneStateDatabaseForTest();
       vi.setSystemTime(Date.now() + 60_001);
       await drainMatrixReconnect({ stateDir, deliver: deliverOutboundPayloads });
       expect(adapter.send).not.toHaveBeenCalled();

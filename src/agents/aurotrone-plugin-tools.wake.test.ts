@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterAll, expect, it, onTestFinished } from "vitest";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { bindPluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-artifact-binding.js";
 import { resolvePluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-artifact-selection.js";
@@ -12,20 +12,20 @@ import { setPluginRuntimeLoadContext } from "../plugins/runtime/load-context.js"
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { resolveGatewayOwnerOnlyToolDenylist } from "../security/dangerous-tools.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
-import { createOCodingToolsInternal } from "./agent-tools.js";
+import { createAurotroneCodingToolsInternal } from "./agent-tools.js";
 import { applyCodeModeCatalog, buildCodeModeCatalogPrompt } from "./code-mode.js";
 import { prepareConversationCapabilityProfile } from "./conversation-capability-profile.js";
-import { resolveOPluginToolsForOptions } from "./o-plugin-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
 import { clearToolSearchCatalog, createToolSearchCatalogRef } from "./tool-search-catalog.js";
 import type { AnyAgentTool } from "./tools/common.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-wake-resolution-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-wake-resolution-");
 
 it.each([false, true])(
   "keeps the requester's plugin catalog on completion (subagent=%s)",
   async (subagent) => {
     const store = path.join(sessionDirs.make(), "sessions.json");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       plugins: { enabled: true, entries: { "wake-probe": { enabled: true } } },
       tools: { codeMode: false, toolSearch: false },
@@ -108,7 +108,7 @@ it.each([false, true])(
     try {
       const resolve = (operator: boolean) =>
         withPluginRuntimeRegistryScope(builder.registry, () =>
-          resolveOPluginToolsForOptions({
+          resolveAurotronePluginToolsForOptions({
             options: {
               ...options,
               runId: operator ? "operator-run" : "wake-run",
@@ -201,7 +201,7 @@ it.each([false, true])(
       });
       const assemble = (conversationCapabilityProfile: typeof profile, completion: boolean) =>
         withPluginRuntimeRegistryScope(builder.registry, () =>
-          createOCodingToolsInternal({
+          createAurotroneCodingToolsInternal({
             config,
             workspaceDir: options.workspaceDir,
             agentId: "main",

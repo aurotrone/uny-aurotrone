@@ -9,7 +9,7 @@ import { wrapToolWithBeforeToolCallHook } from "../agents/agent-tools.before-too
 import { awaitAgentEndSideEffects } from "../agents/harness/agent-end-side-effects.js";
 import { createReadTool } from "../agents/sessions/tools/read.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { resolveCronJobsStorePath, saveCronJobsStore } from "../cron/store.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
@@ -19,13 +19,13 @@ import { buildSkillSnapshot } from "../skills/loading/workspace-skill-prompt.js"
 import { closeSkillsWatchers } from "../skills/runtime/refresh.js";
 import { workshopPluginConfig } from "../skills/test-support/workshop-config.test-support.js";
 import { activateWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { startGatewayMaintenanceTimers } from "./server-maintenance.js";
 import { handleGatewayRequest } from "./server-methods.js";
 import type { GatewayRequestOptions } from "./server-methods/types.js";
@@ -40,7 +40,7 @@ afterEach(async () => {
   admission.resetGatewayWorkAdmission();
 });
 
-async function startWorkshopService(config: OConfig, { service = true } = {}) {
+async function startWorkshopService(config: AurotroneConfig, { service = true } = {}) {
   const plugin = await activateWorkshopPluginForTest(config);
   const clock = createGatewaySchedulerClock(Date.now());
   const scheduler = createTestGatewayScheduler(clock.clock);
@@ -59,7 +59,7 @@ async function startWorkshopService(config: OConfig, { service = true } = {}) {
   };
 }
 
-async function dispatch(config: OConfig, method: string, params: Record<string, unknown>) {
+async function dispatch(config: AurotroneConfig, method: string, params: Record<string, unknown>) {
   const respond = vi.fn<GatewayRequestOptions["respond"]>();
   await handleGatewayRequest({
     req: { type: "req", id: "maintenance-contract", method, params },
@@ -89,7 +89,7 @@ async function dispatch(config: OConfig, method: string, params: Record<string, 
 }
 
 it("L6/Y1/Y2: Gateway usage protects read skills, and post-turn cleanup is daily, versioned and cron-aware", async () => {
-  const state = await createOTestState({ prefix: "workshop-maintenance-contract-" });
+  const state = await createAurotroneTestState({ prefix: "workshop-maintenance-contract-" });
   const agentId = "maintenance-contract";
   const otherAgentId = "maintenance-other";
   const otherFile = path.join(
@@ -99,7 +99,7 @@ it("L6/Y1/Y2: Gateway usage protects read skills, and post-turn cleanup is daily
     "SKILL.md",
   );
   const root = path.join(state.agentDir(agentId), "workshop-skills");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: {
         [agentId]: { agentDir: state.agentDir(agentId), workspace: state.workspaceDir },
@@ -167,7 +167,7 @@ it("L6/Y1/Y2: Gateway usage protects read skills, and post-turn cleanup is daily
       "---\nname: other-stale\ndescription: Other agent procedure\n---\nKeep receipts.\n",
     );
     await fs.utimes(otherFile, new Date(birth), new Date(birth));
-    const databasePath = openOStateDatabase().path;
+    const databasePath = openAurotroneStateDatabase().path;
     await closeStateDatabaseForTest();
     const db = new DatabaseSync(databasePath);
     try {
@@ -277,10 +277,10 @@ it.each([
   "learning-propose",
   "tool-denied",
 ] as const)("Y2: post-turn cleanup keeps old skills when %s", async (reason) => {
-  const state = await createOTestState({ prefix: "workshop-cleanup-guard-" });
+  const state = await createAurotroneTestState({ prefix: "workshop-cleanup-guard-" });
   const agentId = `guard-${reason}`;
   const file = path.join(state.agentDir(agentId), "workshop-skills", "keep", "SKILL.md");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: {
         [agentId]: { agentDir: state.agentDir(agentId), workspace: state.workspaceDir },
@@ -368,7 +368,7 @@ it.each([
 });
 
 it("Y3: daily maintenance diets one oversized learned skill as a restorable curator change", async () => {
-  const state = await createOTestState({ prefix: "workshop-diet-contract-" });
+  const state = await createAurotroneTestState({ prefix: "workshop-diet-contract-" });
   const agentId = "diet-contract";
   const root = path.join(state.agentDir(agentId), "workshop-skills");
   const file = path.join(root, "deploy", "SKILL.md");
@@ -426,7 +426,7 @@ it("Y3: daily maintenance diets one oversized learned skill as a restorable cura
       },
       async (baseUrl) => {
         const provider = buildMockOpenAiResponsesProvider(`${baseUrl}/v1`, "diet-contract");
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             entries: {
               [agentId]: { agentDir: state.agentDir(agentId), workspace: state.workspaceDir },

@@ -10,7 +10,7 @@ import type { SandboxContext } from "../agents/sandbox/types.js";
 import { resolveScheduledToolPolicyContext } from "../agents/scheduled-tool-policy.js";
 import { projectEffectiveExecPolicy } from "../agents/session-permission-exec-mode.js";
 import type { SessionSharingEntry } from "../config/sessions/session-accessor.sqlite-entry-cache.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronScheduledToolPolicy } from "../cron/scheduled-tool-policy.js";
 import { parseCronStreamSandboxTarget } from "../cron/stream-sandbox-target.js";
 import type { CronStoredJob } from "../cron/types.js";
@@ -100,7 +100,7 @@ export async function prepareCronStreamSandboxAuthority(params: {
     }
   };
   const assertExecutionPolicy = (
-    currentConfig: OConfig,
+    currentConfig: AurotroneConfig,
     entry: SessionSharingEntry,
     currentRuntime: ReturnType<typeof resolveSandboxRuntimeStatus>,
   ) => {
@@ -279,7 +279,7 @@ export async function prepareCronStreamSandboxAuthority(params: {
     const operator = requester.authority;
     const client = createSyntheticPluginRuntimeClient({
       operatorRoleActor: { kind: "operator", profileId: operator.profileId },
-      oIdPrincipal: operator.oIdPrincipal,
+      aurotroneIdPrincipal: operator.aurotroneIdPrincipal,
       scopes: [...operator.scopes],
     });
     session = await prepareSessionMutationFacts({

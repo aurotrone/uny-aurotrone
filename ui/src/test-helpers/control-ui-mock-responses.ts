@@ -54,7 +54,7 @@ export function createControlUiMockResponses(
           details: {
             code: "agent-database-inspection-pending",
             agentId,
-            paths: [`/mock/state/agents/${agentId}/o-agent.sqlite`],
+            paths: [`/mock/state/agents/${agentId}/aurotrone-agent.sqlite`],
             reason,
             repairHint,
           },

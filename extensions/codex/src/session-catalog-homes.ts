@@ -4,10 +4,10 @@ import {
   listAgentIds,
   resolveAgentDir,
   resolveSessionAgentIdsStrict,
-} from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { canonicalPathFromExistingAncestor } from "o/plugin-sdk/file-access-runtime";
-import { safeStat } from "o/plugin-sdk/path-existence-runtime";
+} from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/file-access-runtime";
+import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
 import {
   resolveCodexAppServerHomeDir,
   resolveCodexAppServerLocalHomeDir,
@@ -34,7 +34,7 @@ type CatalogHomeCandidate = {
 };
 
 type CatalogGeneration = {
-  config: OConfig;
+  config: AurotroneConfig;
   assertCurrent: () => void;
   pluginConfig: CodexPluginConfig;
   agentIds?: string[];
@@ -54,14 +54,14 @@ type CodexNodeHome = Pick<
 };
 
 export function createCodexCatalogHomeResolver(params: {
-  config: OConfig;
-  getRuntimeConfig: () => OConfig | undefined;
+  config: AurotroneConfig;
+  getRuntimeConfig: () => AurotroneConfig | undefined;
   getPluginConfig: () => unknown;
   resolveRuntimeOptions: typeof resolveCodexSupervisionAppServerRuntimeOptions;
   env?: NodeJS.ProcessEnv;
 }) {
   const env = params.env ?? process.env;
-  const generations = new WeakMap<OConfig, CatalogGeneration>();
+  const generations = new WeakMap<AurotroneConfig, CatalogGeneration>();
   let lastConfig = params.config;
   const currentConfig = () => (lastConfig = params.getRuntimeConfig() ?? lastConfig);
   const generation = () => {

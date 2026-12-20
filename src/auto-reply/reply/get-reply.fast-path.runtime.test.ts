@@ -24,7 +24,7 @@ vi.mock("./model-selection.js", async (importOriginal) => ({
 
 let getReplyFromConfig: typeof import("./get-reply.js").getReplyFromConfig;
 const agentMocks = createReplyRuntimeMocks();
-const { withTempHome } = createTempHomeHarness({ prefix: "o-getreply-fast-" });
+const { withTempHome } = createTempHomeHarness({ prefix: "aurotrone-getreply-fast-" });
 
 installReplyRuntimeMocks(agentMocks);
 

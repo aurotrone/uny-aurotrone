@@ -21,11 +21,11 @@ import {
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { acquireStateDatabaseSchemaLease } from "../infra/gateway-state-owner.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { prepareSecretsRuntimeFastPathSnapshot } from "./runtime-fast-path.js";
 import {
   activateSecretsRuntimeSnapshot,
@@ -53,7 +53,7 @@ vi.mock("../infra/owned-directory-observation.js", () => ({
 const temporary = useAutoCleanupTempDirTracker(afterEach);
 const mutationSubscriptions: Array<() => void> = [];
 function withSchemaLease<T>(run: () => T): T {
-  const lease = acquireStateDatabaseSchemaLease(resolveOStateSqlitePath());
+  const lease = acquireStateDatabaseSchemaLease(resolveAurotroneStateSqlitePath());
   try {
     return lease.run(run);
   } finally {
@@ -94,8 +94,8 @@ afterEach(async () => {
     unsubscribe();
   }
   clearSecretsRuntimeSnapshot();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 
@@ -110,7 +110,7 @@ it("preserves auth facts through first-file session admission after empty startu
   const snapshot = getRuntimeStore(agentDir);
   const revision = getRuntimeAuthProfileStoreCredentialsRevision();
   withSchemaLease(() =>
-    openOAgentDatabase({ agentId: "main", path: resolveAuthProfileDatabasePath(agentDir) }),
+    openAurotroneAgentDatabase({ agentId: "main", path: resolveAuthProfileDatabasePath(agentDir) }),
   );
   await refreshAuthProfileFileState();
   expect(getRuntimeAuthProfileStoreCredentialsRevision()).toBe(revision);

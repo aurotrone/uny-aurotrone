@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import { createServer } from "node:net";
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
-import { waitForOAuthRedirect } from "o/plugin-sdk/provider-auth-runtime";
-import { jsonResponse, requestUrl } from "o/plugin-sdk/test-env";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import { waitForOAuthRedirect } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { jsonResponse, requestUrl } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loginChutes, refreshChutesOAuthCredential as refreshChutes } from "./oauth.js";
 
@@ -13,8 +13,8 @@ const access = "at_123";
 const refresh = "rt_123";
 const realFetch = globalThis.fetch;
 const waitForLocalOAuthCallbackMock = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   waitForLocalOAuthCallback: waitForLocalOAuthCallbackMock,
 }));
 
@@ -109,7 +109,7 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/provider-auth-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-auth-runtime");
   vi.resetModules();
 });
 
@@ -133,8 +133,8 @@ it("uses an IPv6 loopback callback without changing the OAuth redirect URI", asy
 });
 
 it("keeps listening after a browser refusal and exchanges the code that follows", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/provider-auth-runtime")>(
-    "o/plugin-sdk/provider-auth-runtime",
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>(
+    "aurotrone/plugin-sdk/provider-auth-runtime",
   );
   waitForLocalOAuthCallbackMock.mockImplementation(actual.waitForLocalOAuthCallback);
   const probe = createServer().listen(0, "127.0.0.1");

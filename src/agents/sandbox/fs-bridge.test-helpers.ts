@@ -88,7 +88,7 @@ export function createSandboxFsBridge(
     signal,
   }: SandboxBackendCommandParams) =>
     hoisted.execDockerRaw(
-      ["exec", "-i", containerName, "sh", "-c", script, "o-sandbox-fs", ...args],
+      ["exec", "-i", containerName, "sh", "-c", script, "aurotrone-sandbox-fs", ...args],
       { input: stdin, allowFailure, signal },
     );
   return createSandboxFsBridgeImpl({
@@ -132,7 +132,7 @@ export function dockerExecResult(stdout: string) {
 export function createSandbox(overrides?: Partial<SandboxContext>): SandboxContext {
   return createSandboxTestContext({
     overrides,
-    dockerOverrides: { image: "o-sandbox:trixie-slim", containerPrefix: "o-sbx-" },
+    dockerOverrides: { image: "aurotrone-sandbox:trixie-slim", containerPrefix: "aurotrone-sbx-" },
   });
 }
 
@@ -174,7 +174,7 @@ export async function createHostEscapeFixture(stateDir: string) {
 export async function expectMkdirpAllowsExistingDirectory(params?: {
   forceBoundaryIoFallback?: boolean;
 }) {
-  await withTempDir("o-fs-bridge-mkdirp-", async (stateDir) => {
+  await withTempDir("aurotrone-fs-bridge-mkdirp-", async (stateDir) => {
     const workspaceDir = path.join(stateDir, "workspace");
     await fs.mkdir(path.join(workspaceDir, "memory/kemik"), { recursive: true });
 

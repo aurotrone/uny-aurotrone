@@ -42,8 +42,8 @@ vi.mock("./doctor-heartbeat-outcome-migration.js", async (importOriginal) => ({
 
 const { prepareDoctorMigrationBackups } = await import("./doctor-heartbeat-migration-backup.js");
 
-const agentPath = "/state/agents/main/agent/o-agent.sqlite";
-const otherAgentPath = "/state/agents/ops/agent/o-agent.sqlite";
+const agentPath = "/state/agents/main/agent/aurotrone-agent.sqlite";
+const otherAgentPath = "/state/agents/ops/agent/aurotrone-agent.sqlite";
 const pending = (path: string) => ({
   kind: "agent" as const,
   path,

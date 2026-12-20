@@ -1,15 +1,15 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createSubsystemLogger,
   resolveAgentDir,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
-import type { SessionTranscriptCorpusEntry } from "o/plugin-sdk/memory-core-host-engine-sessions";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { SessionTranscriptCorpusEntry } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import {
   formatMemoryIndexRebuildGuidance,
   type MemorySyncParams,
   type MemorySyncProgressUpdate,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
 import { resolveActiveMemoryRecallSources } from "./active-memory-session-sources.js";
 import { createEmbeddingProvider, type EmbeddingProviderResult } from "./embeddings.js";
 import { isMemoryEmbeddingOperationError } from "./manager-embedding-errors.js";

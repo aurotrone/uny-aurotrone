@@ -1,5 +1,5 @@
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import type { PersistentDedupeEntry } from "o/plugin-sdk/persistent-dedupe";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import type { PersistentDedupeEntry } from "aurotrone/plugin-sdk/persistent-dedupe";
 import { z } from "zod";
 import type {
   NextcloudTalkInboundAttachment,

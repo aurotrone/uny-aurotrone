@@ -10,7 +10,7 @@ import {
   withPersonalToolTurn,
 } from "../../auto-reply/reply/personal-tool-turn.test-support.js";
 import { ensureSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import { closeOAgentDatabases } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { createOperatorClient } from "../server-plugin-in-process-dispatch.test-support.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
@@ -34,7 +34,7 @@ beforeEach(() => {
     { sessionId: identity.sessionId, updatedAt: 1 },
   );
 });
-afterEach(() => closeOAgentDatabases());
+afterEach(() => closeAurotroneAgentDatabases());
 
 function fixture() {
   const provision = vi.fn(async () => ({ leaseId: "lease-one", ssh: support.SSH_ENDPOINT }));

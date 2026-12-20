@@ -45,9 +45,9 @@ beforeEach(() => void prepareSharedAuthStoreOwnershipForNative());
 it.each(["api-key", "oauth", "hidden", "unknown"] as const)(
   "invalidates shared shadows according to %s local ownership",
   (kind) => {
-    const owner = sharedOwner("/tmp/o-auth-incremental/shared.sqlite");
-    const localDir = `/tmp/o-auth-incremental-${kind}`;
-    const inheritedDir = "/tmp/o-auth-incremental/inherited";
+    const owner = sharedOwner("/tmp/aurotrone-auth-incremental/shared.sqlite");
+    const localDir = `/tmp/aurotrone-auth-incremental-${kind}`;
+    const inheritedDir = "/tmp/aurotrone-auth-incremental/inherited";
     const profile = createApiKeyCredential("fixture", "synthetic-local");
     const apiKeyStore = (runtimeLocalProfileIds: string[]) => ({
       ...makeStore({ "fixture:primary": profile }),
@@ -96,8 +96,8 @@ it.each(["api-key", "oauth", "hidden", "unknown"] as const)(
 );
 
 it("fences a deleted snapshot independently of sibling publication and repeated clear", () => {
-  const firstDir = "/tmp/o-auth-deleted-first";
-  const secondDir = "/tmp/o-auth-deleted-second";
+  const firstDir = "/tmp/aurotrone-auth-deleted-first";
+  const secondDir = "/tmp/aurotrone-auth-deleted-second";
 
   publishSnapshot(createStore("first"), firstDir);
   publishSnapshot(createStore("second"), secondDir);
@@ -152,10 +152,10 @@ it("installs shared credential changes without rebuilding unrelated local bodies
 });
 
 it("publishes one shared credential generation before notifying any derived snapshot reader", () => {
-  const sharedPath = "/tmp/o-auth-atomic/shared.sqlite";
+  const sharedPath = "/tmp/aurotrone-auth-atomic/shared.sqlite";
   const owner = { ...sharedOwner(sharedPath), env: {} };
-  const agentDirs = ["/tmp/o-auth-atomic/first", "/tmp/o-auth-atomic/second"];
-  const fallbackDir = "/tmp/o-auth-atomic/local-oauth";
+  const agentDirs = ["/tmp/aurotrone-auth-atomic/first", "/tmp/aurotrone-auth-atomic/second"];
+  const fallbackDir = "/tmp/aurotrone-auth-atomic/local-oauth";
   const before = createStore("before");
   const after = createStore("after");
   const observations: Array<Array<string | undefined>> = [];

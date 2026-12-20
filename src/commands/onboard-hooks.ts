@@ -1,6 +1,6 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
-export function enableDefaultOnboardingInternalHooks(cfg: OConfig): OConfig {
+export function enableDefaultOnboardingInternalHooks(cfg: AurotroneConfig): AurotroneConfig {
   const existingInternal = cfg.hooks?.internal;
   const entry = existingInternal?.entries?.["session-memory"];
   if (existingInternal?.enabled === false || entry?.enabled === false || entry?.enabled === true) {

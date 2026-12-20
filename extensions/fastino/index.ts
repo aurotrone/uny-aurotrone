@@ -1,7 +1,7 @@
-import type { DecisionProviderV2 } from "o/plugin-sdk/decisions";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
+import type { DecisionProviderV2 } from "aurotrone/plugin-sdk/decisions";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
 
 const loadRuntime = createLazyRuntimeModule(() => import("./decision-provider.runtime.js"));
 

@@ -1,6 +1,6 @@
 import "../../../test-utils/prepare-compiled-subprocesses.js";
 import { registerGatewayThreadDatabaseProbeTests } from "../../../../test/helpers/gateway-thread-database-probe.js";
-import { cronOwnerInspectionPostgresRuntimeEntrypoint } from "../../../state/o-state-lease-runtime.test-support.js";
+import { cronOwnerInspectionPostgresRuntimeEntrypoint } from "../../../state/aurotrone-state-lease-runtime.test-support.js";
 
 registerGatewayThreadDatabaseProbeTests({
   suiteName: "legacy cron owner inspection",

@@ -41,12 +41,12 @@ suite.define(() => {
       const scenario = {
         featureMethods: [
           ...defaultControlUiFeatureMethods,
-          "oId.status",
-          "oId.authority",
+          "aurotroneId.status",
+          "aurotroneId.authority",
         ],
         methodResponses: {
-          "oId.status": popupStatus,
-          "oId.authority": {
+          "aurotroneId.status": popupStatus,
+          "aurotroneId.authority": {
             __mockError: {
               code: "UNAVAILABLE",
               message: "Synthetic issuer response",
@@ -58,23 +58,23 @@ suite.define(() => {
       const gateway = await installMockGateway(page, scenario);
       await page.route("**" + CONTROL_UI_BOOTSTRAP_CONFIG_PATH, (route) =>
         route.fulfill({
-          json: { ...createControlUiMockBootstrapConfig(scenario), oIdEnabled: true },
+          json: { ...createControlUiMockBootstrapConfig(scenario), aurotroneIdEnabled: true },
         }),
       );
       await page.goto(new URL("new", suite.server.baseUrl).href);
-      await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
+      await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
       const menu = page.locator('.sidebar-identity-menu[data-phase="open"]');
       await menu.getByRole("button", { name: "Sign in with Aurotrone ID", exact: true }).click();
-      await gateway.waitForRequest("oId.authority");
-      const toast = page.locator('o-toast-host [role="alert"]');
+      await gateway.waitForRequest("aurotroneId.authority");
+      const toast = page.locator('aurotrone-toast-host [role="alert"]');
       await toast.waitFor();
       const frame = await takeControlUiScreenshotFrame(page, page.locator(".shell"), [toast], {
         animations: "disabled",
         elements: [toast],
       });
-      await writeFile(suite.artifactDir + "/o-id-sign-in-failure.png", frame.png);
+      await writeFile(suite.artifactDir + "/aurotrone-id-sign-in-failure.png", frame.png);
       await writeFile(
-        suite.artifactDir + "/o-id-sign-in-failure-crop.png",
+        suite.artifactDir + "/aurotrone-id-sign-in-failure-crop.png",
         frame.elements[0]!.png,
       );
       expect(await toast.locator(".app-toast__message").textContent()).toBe(
@@ -110,12 +110,12 @@ suite.define(() => {
           sessionKey: "agent:main:popup-proof",
           featureMethods: [
             ...defaultControlUiFeatureMethods,
-            "oId.status",
-            "oId.authority",
+            "aurotroneId.status",
+            "aurotroneId.authority",
           ],
           methodResponses: {
-            "oId.authority": { authorizationUrl, state: "synthetic-popup" },
-            "oId.status": popupStatus,
+            "aurotroneId.authority": { authorizationUrl, state: "synthetic-popup" },
+            "aurotroneId.status": popupStatus,
           },
         };
         const gateway = await installMockGateway(page, scenario);
@@ -124,16 +124,16 @@ suite.define(() => {
             contentType: "application/json",
             body: JSON.stringify({
               ...createControlUiMockBootstrapConfig(scenario),
-              oIdEnabled: true,
+              aurotroneIdEnabled: true,
             }),
           }),
         );
         await page.goto(new URL("new", suite.server.baseUrl).href);
-        await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
-        await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
+        await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
+        await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
         const menu = page.locator('.sidebar-identity-menu[data-phase="open"]');
         await menu.waitFor();
-        await gateway.waitForRequest("oId.status");
+        await gateway.waitForRequest("aurotroneId.status");
         const button = menu.getByRole("button", { name: "Sign in with Aurotrone ID", exact: true });
         await button.waitFor();
         if (process.env.OCID_POPUP_EVIDENCE) {
@@ -142,7 +142,7 @@ suite.define(() => {
         const [popup] = await Promise.all([context.waitForEvent("page"), button.click()]);
         await popup.waitForURL(authorizationUrl);
         await popup.getByRole("button", { name: "Continue" }).waitFor();
-        await gateway.waitForRequest("oId.authority");
+        await gateway.waitForRequest("aurotroneId.authority");
         const geometry = await popup.evaluate(() => ({
           width: innerWidth,
           height: innerHeight,

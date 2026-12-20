@@ -1,9 +1,9 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// This Mac as an Aurotrone ID device of one auro. Preferences select it; D, W and W_node live in
 /// their own Keychain items and the pin and restart inputs in the native trust store.
-struct MacOIDDevice: Equatable {
+struct MacAurotroneIDDevice: Equatable {
     enum Approval: String { case device, recoveryKit, invite, recoveryV2 }
 
     let hostname: String
@@ -28,18 +28,18 @@ struct MacOIDDevice: Equatable {
         return candidate == self
     }
 
-    var admission: OIDAdmission {
+    var admission: AurotroneIDAdmission {
         self.memberRole == nil ? .owner : .member
     }
 }
 
-enum MacOIDSignInAgainError: Error, Equatable {
+enum MacAurotroneIDSignInAgainError: Error, Equatable {
     case differentAccount(auro: String)
 }
 
 /// A member join waiting for an owner's approval. D and W are already in the Keychain under
 /// `deviceEnrollmentID`; the redemption is with the auro's Gateway.
-struct MacOIDPendingJoin: Equatable {
+struct MacAurotroneIDPendingJoin: Equatable {
     let hostname: String
     let auroID: String
     let rootFingerprint: String
@@ -59,82 +59,82 @@ struct MacOIDPendingJoin: Equatable {
 /// Owns which auro this Mac is an owner or member device of, its Discovery session and the Keychain keys.
 /// The node worker only ever receives W_node through the node coordinator's selection.
 @MainActor
-final class MacOIDDeviceStore {
-    static let shared = MacOIDDeviceStore(
+final class MacAurotroneIDDeviceStore {
+    static let shared = MacAurotroneIDDeviceStore(
         defaults: AppDefaults.standard,
-        databaseURL: MacNodeOIDSelectionStore.shared.databaseURL)
+        databaseURL: MacNodeAurotroneIDSelectionStore.shared.databaseURL)
 
     private var localRemoval: UUID?
     private var signingIn: Task<Void, Error>?
     private var rejectedAccount = false
     private let defaults: UserDefaults
-    private let removalKey = "o.mac.AurotroneID.lastRemoval"
-    private let pendingKey = "o.mac.AurotroneID.pendingJoin"
-    private let key = "o.mac.AurotroneID.device"
+    private let removalKey = "aurotrone.mac.openAuroID.lastRemoval"
+    private let pendingKey = "aurotrone.mac.openAuroID.pendingJoin"
+    private let key = "aurotrone.mac.openAuroID.device"
     let databaseURL: URL
 
-    private let sessionStorage: any OIDSessionStorage
-    private let renewal: OIDSessionRenewal?
-    let http: any OIDNodeEnrollmentHTTP
+    private let sessionStorage: any AurotroneIDSessionStorage
+    private let renewal: AurotroneIDSessionRenewal?
+    let http: any AurotroneIDNodeEnrollmentHTTP
 
     init(
         defaults: UserDefaults,
         databaseURL: URL,
-        sessionStorage: any OIDSessionStorage = OIDSessionKeychainStore(
-            service: AppProfile.current.keychainService(base: "ai.o.aurotrone-id-session")),
-        configuration: MacOIDConfiguration? = .current(),
-        http: any OIDNodeEnrollmentHTTP = OIDNodeEnrollmentURLSession())
+        sessionStorage: any AurotroneIDSessionStorage = AurotroneIDSessionKeychainStore(
+            service: AppProfile.current.keychainService(base: "ai.aurotrone.aurotrone-id-session")),
+        configuration: MacAurotroneIDConfiguration? = .current(),
+        http: any AurotroneIDNodeEnrollmentHTTP = AurotroneIDNodeEnrollmentURLSession())
     {
         self.defaults = defaults
         self.databaseURL = databaseURL
         self.sessionStorage = sessionStorage
         self.http = http
         self.renewal = configuration.map {
-            OIDSessionRenewal(
+            AurotroneIDSessionRenewal(
                 storage: sessionStorage,
-                issuer: OIDIssuer(issuer: $0.issuer, clientID: $0.clientID, http: http),
-                discovery: OIDDiscoveryAccount(origin: $0.discoveryOrigin, http: http))
+                issuer: AurotroneIDIssuer(issuer: $0.issuer, clientID: $0.clientID, http: http),
+                discovery: AurotroneIDDiscoveryAccount(origin: $0.discoveryOrigin, http: http))
         }
     }
 
-    private let pendingRecoveryKey = "o.mac.AurotroneID.pendingRecovery"
+    private let pendingRecoveryKey = "aurotrone.mac.openAuroID.pendingRecovery"
 
-    func load() -> MacOIDDevice? {
+    func load() -> MacAurotroneIDDevice? {
         self.readDevice(self.key)
     }
 
-    func pendingRecovery() -> MacOIDDevice? {
+    func pendingRecovery() -> MacAurotroneIDDevice? {
         guard let pending = self.readDevice(self.pendingRecoveryKey), pending.approvedWith == .recoveryV2,
               pending.deviceEnrollmentID != self.load()?.deviceEnrollmentID else { return nil }
         return pending
     }
 
-    func stageRecovery(_ device: MacOIDDevice, replacing previousID: UUID? = nil) throws {
+    func stageRecovery(_ device: MacAurotroneIDDevice, replacing previousID: UUID? = nil) throws {
         try Task.checkCancellation()
         let pending = self.pendingRecovery()
         guard device.approvedWith == .recoveryV2, pending?.deviceEnrollmentID == previousID,
-              device.deviceEnrollmentID != previousID else { throw OIDNodeEnrollmentError.notAdmitted }
+              device.deviceEnrollmentID != previousID else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         if let pending {
             guard pending.hostname == device.hostname, pending.auroID == device.auroID,
                   pending.discoveryOrigin == device.discoveryOrigin
-            else { throw OIDNodeEnrollmentError.notAdmitted }
+            else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         }
         self.writeDevice(device, key: self.pendingRecoveryKey)
-        if let previousID { OIDV2Credential.forget(enrollmentID: previousID) }
+        if let previousID { AurotroneIDV2Credential.forget(enrollmentID: previousID) }
     }
 
     func clearPendingRecovery(_ id: UUID) {
         guard self.readDevice(self.pendingRecoveryKey)?.deviceEnrollmentID == id else { return }
         self.defaults.removeObject(forKey: self.pendingRecoveryKey)
-        if self.load()?.deviceEnrollmentID != id { OIDV2Credential.forget(enrollmentID: id) }
+        if self.load()?.deviceEnrollmentID != id { AurotroneIDV2Credential.forget(enrollmentID: id) }
     }
 
-    private func readDevice(_ key: String) -> MacOIDDevice? {
+    private func readDevice(_ key: String) -> MacAurotroneIDDevice? {
         guard let fields = self.defaults.dictionary(forKey: key) as? [String: String],
               let hostname = fields["hostname"], let auroID = fields["auroID"],
               let origin = fields["discoveryOrigin"].flatMap(URL.init(string:)),
               let device = fields["deviceEnrollmentID"].flatMap(UUID.init(uuidString:)),
-              let approval = fields["approvedWith"].flatMap(MacOIDDevice.Approval.init(rawValue:))
+              let approval = fields["approvedWith"].flatMap(MacAurotroneIDDevice.Approval.init(rawValue:))
         else { return nil }
         return .init(
             hostname: hostname,
@@ -156,11 +156,11 @@ final class MacOIDDeviceStore {
         !self.v2Devices.isEmpty
     }
 
-    private var v2Devices: [MacOIDDevice] {
+    private var v2Devices: [MacAurotroneIDDevice] {
         [self.load(), self.pendingRecovery()].compactMap(\.self).filter { $0.approvedWith == .recoveryV2 }
     }
 
-    func save(_ device: MacOIDDevice?) {
+    func save(_ device: MacAurotroneIDDevice?) {
         guard let device else {
             self.defaults.removeObject(forKey: self.key)
             return
@@ -169,7 +169,7 @@ final class MacOIDDeviceStore {
         self.clearRemoval()
     }
 
-    private func writeDevice(_ device: MacOIDDevice, key: String) {
+    private func writeDevice(_ device: MacAurotroneIDDevice, key: String) {
         var fields = [
             "hostname": device.hostname,
             "auroID": device.auroID,
@@ -184,7 +184,7 @@ final class MacOIDDeviceStore {
         self.defaults.set(fields, forKey: key)
     }
 
-    func pendingJoin() -> MacOIDPendingJoin? {
+    func pendingJoin() -> MacAurotroneIDPendingJoin? {
         guard let fields = self.defaults.dictionary(forKey: self.pendingKey),
               let hostname = fields["hostname"] as? String, let auroID = fields["auroID"] as? String,
               let root = fields["rootFingerprint"] as? String,
@@ -203,7 +203,7 @@ final class MacOIDDeviceStore {
             comparisonCode: fields["comparisonCode"] as? String)
     }
 
-    func savePendingJoin(_ join: MacOIDPendingJoin?) {
+    func savePendingJoin(_ join: MacAurotroneIDPendingJoin?) {
         guard let join else {
             self.defaults.removeObject(forKey: self.pendingKey)
             return
@@ -221,17 +221,17 @@ final class MacOIDDeviceStore {
     struct PendingNode {
         let id: UUID
         let origin: URL
-        let join: OIDV2Join
+        let join: AurotroneIDV2Join
     }
 
     private func pendingNodeKey(owner: UUID?) -> String {
-        owner.map { "o.mac.AurotroneID.pendingTools." + $0.uuidString } ?? "o.mac.AurotroneID.pendingNode"
+        owner.map { "aurotrone.mac.openAuroID.pendingTools." + $0.uuidString } ?? "aurotrone.mac.openAuroID.pendingNode"
     }
 
     func stageNode(_ node: PendingNode, owner: UUID? = nil) throws {
         let key = self.pendingNodeKey(owner: owner)
         let current = self.defaults.dictionary(forKey: key)?["id"] as? String
-        guard current == nil || current == node.id.uuidString else { throw OIDNodeEnrollmentError.notAdmitted }
+        guard current == nil || current == node.id.uuidString else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         try node.join.savePending(id: node.id, origin: node.origin)
         self.defaults.set(["id": node.id.uuidString, "origin": node.origin.absoluteString], forKey: key)
     }
@@ -240,8 +240,8 @@ final class MacOIDDeviceStore {
         let key = self.pendingNodeKey(owner: owner)
         guard let fields = self.defaults.dictionary(forKey: key) as? [String: String],
               let id = fields["id"].flatMap(UUID.init(uuidString:)), let text = fields["origin"] else { return nil }
-        let origin = try OIDNodeEnrollmentLink.discoveryOrigin(text)
-        let join = try OIDV2Join.resume(id: id, origin: origin)
+        let origin = try AurotroneIDNodeEnrollmentLink.discoveryOrigin(text)
+        let join = try AurotroneIDV2Join.resume(id: id, origin: origin)
         _ = try join.nodeDescription()
         return .init(id: id, origin: origin, join: join)
     }
@@ -250,7 +250,7 @@ final class MacOIDDeviceStore {
         let key = self.pendingNodeKey(owner: owner)
         guard self.defaults.dictionary(forKey: key)?["id"] as? String == id.uuidString else { return }
         self.defaults.removeObject(forKey: key)
-        OIDV2Join.forgetPending(id: id)
+        AurotroneIDV2Join.forgetPending(id: id)
     }
 
     func movePendingTools(from previous: UUID, to next: UUID) {
@@ -260,11 +260,11 @@ final class MacOIDDeviceStore {
         self.defaults.removeObject(forKey: key)
     }
 
-    func lastRemoval() -> MacOIDRemoval? {
+    func lastRemoval() -> MacAurotroneIDRemoval? {
         guard let fields = self.defaults.dictionary(forKey: self.removalKey),
               let hostname = fields["hostname"] as? String,
               let timestamp = fields["timestamp"] as? Double,
-              let origin = (fields["origin"] as? String).flatMap(MacOIDRemoval.Origin.init(rawValue:))
+              let origin = (fields["origin"] as? String).flatMap(MacAurotroneIDRemoval.Origin.init(rawValue:))
         else { return nil }
         return .init(
             hostname: hostname,
@@ -278,27 +278,27 @@ final class MacOIDDeviceStore {
     }
 
     /// Retain the local intent while the signed revocation and its lost-response verification run.
-    func beginLocalRemoval(_ device: MacOIDDevice) {
+    func beginLocalRemoval(_ device: MacAurotroneIDDevice) {
         self.localRemoval = device.deviceEnrollmentID
     }
 
-    func endLocalRemoval(_ device: MacOIDDevice) {
+    func endLocalRemoval(_ device: MacAurotroneIDDevice) {
         if self.localRemoval == device.deviceEnrollmentID { self.localRemoval = nil }
     }
 
     /// Both local removal and a verified remote removal retire the same device-local state.
     func remove(
-        _ device: MacOIDDevice,
-        origin: MacOIDRemoval.Origin,
+        _ device: MacAurotroneIDDevice,
+        origin: MacAurotroneIDRemoval.Origin,
         now: Date = Date(),
-        stopRoute: () -> Void = { MacOIDOperatorRoute.shared.stop() },
+        stopRoute: () -> Void = { MacAurotroneIDOperatorRoute.shared.stop() },
         deselectNode: (() -> Void)? = nil,
-        forgetKeys: ((MacOIDDevice) async -> Void)? = nil,
+        forgetKeys: ((MacAurotroneIDDevice) async -> Void)? = nil,
         clearPrimary: () -> Void = { try? AppStateStore.shared.setPrimaryGateway(.clear) }) async
     {
         guard let current = self.load(), current.deviceEnrollmentID == device.deviceEnrollmentID else { return }
         let device = current
-        let removal = MacOIDRemoval(
+        let removal = MacAurotroneIDRemoval(
             hostname: device.hostname,
             date: now,
             origin: self.localRemoval == device.deviceEnrollmentID ? .here : origin,
@@ -312,7 +312,7 @@ final class MacOIDDeviceStore {
         if let deselectNode {
             deselectNode()
         } else if let nodeID = device.nodeEnrollmentID {
-            MacNodeModeCoordinator.shared.deselectOIDTarget(enrollmentID: nodeID)
+            MacNodeModeCoordinator.shared.deselectAurotroneIDTarget(enrollmentID: nodeID)
         }
         if let pending = try? self.pendingNode(owner: device.deviceEnrollmentID) {
             self.clearPendingNode(pending.id, owner: device.deviceEnrollmentID)
@@ -328,14 +328,14 @@ final class MacOIDDeviceStore {
     }
 
     /// The node coordinator's selection for this device's W_node, if it runs tools.
-    func nodeTarget(_ device: MacOIDDevice) -> MacNodeOIDTarget? {
+    func nodeTarget(_ device: MacAurotroneIDDevice) -> MacNodeAurotroneIDTarget? {
         guard device.memberRole == nil, device.memberAccountID == nil else { return nil }
         return device.nodeEnrollmentID.map {
-            MacNodeOIDTarget(
+            MacNodeAurotroneIDTarget(
                 hostname: device.hostname,
                 enrollmentID: $0,
                 databaseURL: self.databaseURL,
-                identityStore: OIDNodeIdentityKeychainStore(enrollmentID: $0, purpose: .node),
+                identityStore: AurotroneIDNodeIdentityKeychainStore(enrollmentID: $0, purpose: .node),
                 auroID: device.approvedWith == .recoveryV2 ? device.auroID : nil,
                 discoveryOrigin: device.approvedWith == .recoveryV2 ? device.discoveryOrigin : nil)
         }
@@ -344,16 +344,16 @@ final class MacOIDDeviceStore {
     /// What the operator route dials with: W, re-verified against the pin before every dial. The
     /// node key and Discovery session are read again for each verification, so turning tools on or
     /// off, or signing in again, takes effect without replacing the route.
-    func operatorEnrollment() -> MacOIDOperatorEnrollment? {
+    func operatorEnrollment() -> MacAurotroneIDOperatorEnrollment? {
         guard let device = self.load() else { return nil }
         let databaseURL = self.databaseURL
         return .init(id: device.deviceEnrollmentID, hostname: device.hostname) {
             if device.approvedWith == .recoveryV2 {
-                let store = OIDNodeNativeTrustStore(
+                let store = AurotroneIDNodeNativeTrustStore(
                     databaseURL: databaseURL,
                     enrollmentID: device.deviceEnrollmentID,
                     assertCurrent: {})
-                let enrolled = try await OIDV2Credential.restore(
+                let enrolled = try await AurotroneIDV2Credential.restore(
                     enrollmentID: device.deviceEnrollmentID,
                     hostname: device.hostname,
                     auroID: device.auroID,
@@ -363,10 +363,10 @@ final class MacOIDDeviceStore {
                 guard enrolled.matchesOperator(memberAccountID: device.memberAccountID),
                       (device.memberRole == nil) == (device.memberAccountID == nil)
                 else {
-                    throw OIDNodeEnrollmentError.notAdmitted
+                    throw AurotroneIDNodeEnrollmentError.notAdmitted
                 }
-                let route = await MacOIDV2Route(store: self, device: device, channel: enrolled.channel)
-                return MacOIDOperatorCredential(
+                let route = await MacAurotroneIDV2Route(store: self, device: device, channel: enrolled.channel)
+                return MacAurotroneIDOperatorCredential(
                     identity: enrolled.identity,
                     verifiedTarget: { (enrolled.serverKey, enrolled.relayURL) },
                     close: {},
@@ -376,21 +376,21 @@ final class MacOIDDeviceStore {
                         return try enrolled.channel.dashboardMembershipProof(statement)
                     })
             }
-            let peer = try await OIDNodeIdentity.loadOrCreate(store: OIDNodeIdentityKeychainStore(
+            let peer = try await AurotroneIDNodeIdentity.loadOrCreate(store: AurotroneIDNodeIdentityKeychainStore(
                 enrollmentID: device.deviceEnrollmentID, purpose: .devicePeer))
-            let store = OIDNodeNativeTrustStore(
+            let store = AurotroneIDNodeNativeTrustStore(
                 databaseURL: databaseURL, enrollmentID: device.deviceEnrollmentID, assertCurrent: {})
-            return MacOIDOperatorCredential(
+            return MacAurotroneIDOperatorCredential(
                 identity: peer,
                 verifiedTarget: {
                     let nodeID = await MainActor.run { self.load()?.nodeEnrollmentID }
                     let node = try await nodeID.asyncMap {
-                        try await OIDNodeIdentity.loadOrCreate(
-                            store: OIDNodeIdentityKeychainStore(enrollmentID: $0, purpose: .node))
+                        try await AurotroneIDNodeIdentity.loadOrCreate(
+                            store: AurotroneIDNodeIdentityKeychainStore(enrollmentID: $0, purpose: .node))
                     }
-                    var used: OIDDiscoverySession?
+                    var used: AurotroneIDDiscoverySession?
                     do {
-                        let target = try await OIDDeviceRoute.refresh(
+                        let target = try await AurotroneIDDeviceRoute.refresh(
                             hostname: device.hostname,
                             discoveryOrigin: device.discoveryOrigin,
                             peer: peer,
@@ -402,14 +402,14 @@ final class MacOIDDeviceStore {
                             },
                             store: store)
                         return (target.serverKey, target.relayURL)
-                    } catch let error as OIDNodeEnrollmentError
+                    } catch let error as AurotroneIDNodeEnrollmentError
                         where error == .notAdmitted || error == .ownerReset
                     {
                         await self.remove(device, origin: .elsewhere)
                         throw error
-                    } catch OIDNodeEnrollmentError.discoveryRejected(401) {
+                    } catch AurotroneIDNodeEnrollmentError.discoveryRejected(401) {
                         if let used { _ = await self.renewal?.refused(used) }
-                        throw OIDNodeEnrollmentError.discoveryRejected(401)
+                        throw AurotroneIDNodeEnrollmentError.discoveryRejected(401)
                     }
                 },
                 close: { await store.close() })
@@ -417,27 +417,27 @@ final class MacOIDDeviceStore {
     }
 
     /// D for this device's own membership writes; it never crosses the node bridge.
-    func deviceKey(_ device: MacOIDDevice) async throws -> OIDNodeIdentity {
-        guard device.approvedWith != .recoveryV2 else { throw OIDNodeEnrollmentError.unsupportedVersion }
-        return try await OIDNodeIdentity.loadOrCreate(store: OIDNodeIdentityKeychainStore(
+    func deviceKey(_ device: MacAurotroneIDDevice) async throws -> AurotroneIDNodeIdentity {
+        guard device.approvedWith != .recoveryV2 else { throw AurotroneIDNodeEnrollmentError.unsupportedVersion }
+        return try await AurotroneIDNodeIdentity.loadOrCreate(store: AurotroneIDNodeIdentityKeychainStore(
             enrollmentID: device.deviceEnrollmentID, purpose: .device))
     }
 
     /// Deletes only the retired enrollment's keys, not a newly joined device's preferences.
-    private func forgetKeys(_ device: MacOIDDevice) async {
+    private func forgetKeys(_ device: MacAurotroneIDDevice) async {
         await Self.forgetKeys(device: device.deviceEnrollmentID, node: device.nodeEnrollmentID)
     }
 
     /// Deletes D and W (and W_node) of one enrollment from the Keychain.
     static func forgetKeys(device: UUID, node: UUID? = nil) async {
-        OIDV2Credential.forget(enrollmentID: device)
+        AurotroneIDV2Credential.forget(enrollmentID: device)
         var stores = [
-            OIDNodeIdentityKeychainStore(enrollmentID: device, purpose: .device),
-            OIDNodeIdentityKeychainStore(enrollmentID: device, purpose: .devicePeer),
+            AurotroneIDNodeIdentityKeychainStore(enrollmentID: device, purpose: .device),
+            AurotroneIDNodeIdentityKeychainStore(enrollmentID: device, purpose: .devicePeer),
         ]
         if let node {
-            OIDV2Credential.forget(enrollmentID: node)
-            stores.append(OIDNodeIdentityKeychainStore(enrollmentID: node, purpose: .node))
+            AurotroneIDV2Credential.forget(enrollmentID: node)
+            stores.append(AurotroneIDNodeIdentityKeychainStore(enrollmentID: node, purpose: .node))
         }
         for store in stores {
             try? await store.delete()
@@ -446,69 +446,69 @@ final class MacOIDDeviceStore {
 
     // MARK: Discovery session (Keychain, device-only; it authenticates the person to Discovery only)
 
-    func session() -> OIDDiscoverySession? {
+    func session() -> AurotroneIDDiscoverySession? {
         guard let session = self.sessionStorage.load(), session.expiresAt > Int64(Date().timeIntervalSince1970)
         else { return nil }
         return session
     }
 
-    func session(for device: MacOIDDevice) -> OIDDiscoverySession? {
+    func session(for device: MacAurotroneIDDevice) -> AurotroneIDDiscoverySession? {
         self.session().flatMap { Self.readable($0, by: device) }
     }
 
     /// Like `session(for:)`, renewing the saved session first when it is missing or about to end.
     /// Throws `renewalUnavailable` while a saved refresh token can still renew it later.
-    func renewedSession(for device: MacOIDDevice) async throws -> OIDDiscoverySession? {
+    func renewedSession(for device: MacAurotroneIDDevice) async throws -> AurotroneIDDiscoverySession? {
         guard let renewal = self.renewal else { return self.session(for: device) }
         let now = Int64(Date().timeIntervalSince1970)
         if let session = await renewal.session().flatMap({ Self.readable($0, by: device) }),
-           session.expiresAt > now + OIDDeviceRoute.minimumSessionLifetime
+           session.expiresAt > now + AurotroneIDDeviceRoute.minimumSessionLifetime
         {
             return session
         }
-        guard self.signInEnded(for: device) else { throw OIDDeviceRouteError.renewalUnavailable }
+        guard self.signInEnded(for: device) else { throw AurotroneIDDeviceRouteError.renewalUnavailable }
         return nil
     }
 
     /// Whether only a new sign-in lets `device` re-read its auro. A v1 owner device with a node key
     /// reads the auro without a session; a v2 device always reads it with a session.
-    func needsSignIn(_ device: MacOIDDevice) -> Bool {
+    func needsSignIn(_ device: MacAurotroneIDDevice) -> Bool {
         (device.approvedWith == .recoveryV2 || device.nodeEnrollmentID == nil) && self.signInEnded(for: device)
     }
 
-    private func signInEnded(for device: MacOIDDevice) -> Bool {
+    private func signInEnded(for device: MacAurotroneIDDevice) -> Bool {
         Self.signInEnded(saved: self.sessionStorage.load(), device: device, now: Int64(Date().timeIntervalSince1970))
     }
 
     /// Renewal deletes the saved session once the issuer refuses its refresh token and keeps it
     /// through an outage, so a saved refresh token means the sign-in has not ended.
     nonisolated static func signInEnded(
-        saved: OIDDiscoverySession?,
-        device: MacOIDDevice,
+        saved: AurotroneIDDiscoverySession?,
+        device: MacAurotroneIDDevice,
         now: Int64) -> Bool
     {
         guard let saved = saved.flatMap({ Self.readable($0, by: device) }) else { return true }
-        return saved.refreshToken == nil && saved.expiresAt <= now + OIDDeviceRoute.minimumSessionLifetime
+        return saved.refreshToken == nil && saved.expiresAt <= now + AurotroneIDDeviceRoute.minimumSessionLifetime
     }
 
     /// Signs the person in again for this device's auro and reconnects. A sign-in already running
     /// is joined rather than started twice.
     func signInAgain() async throws {
         try await self.signInAgain(authenticate: { freshLogin in
-            guard let configuration = MacOIDConfiguration.current() else {
-                throw OIDDeviceRouteError.signInRequired
+            guard let configuration = MacAurotroneIDConfiguration.current() else {
+                throw AurotroneIDDeviceRouteError.signInRequired
             }
-            let tokens = try await MacOIDSignIn(configuration: configuration).signIn(freshLogin: freshLogin)
-            return try await OIDDiscoveryAccount(origin: configuration.discoveryOrigin)
+            let tokens = try await MacAurotroneIDSignIn(configuration: configuration).signIn(freshLogin: freshLogin)
+            return try await AurotroneIDDiscoveryAccount(origin: configuration.discoveryOrigin)
                 .createSession(idToken: tokens.idToken, refreshToken: tokens.refreshToken)
         }, reconnect: {
-            MacOIDOperatorRoute.shared.stop()
+            MacAurotroneIDOperatorRoute.shared.stop()
             await GatewayEndpointStore.shared.refresh()
         })
     }
 
     func signInAgain(
-        authenticate: @escaping @MainActor (Bool) async throws -> OIDDiscoverySession,
+        authenticate: @escaping @MainActor (Bool) async throws -> AurotroneIDDiscoverySession,
         reconnect: @escaping @MainActor () async -> Void) async throws
     {
         if let signingIn = self.signingIn { return try await signingIn.value }
@@ -517,7 +517,7 @@ final class MacOIDDeviceStore {
             let session = try await authenticate(self.rejectedAccount)
             if let device = self.load(), Self.readable(session, by: device) == nil {
                 self.rejectedAccount = true
-                throw MacOIDSignInAgainError.differentAccount(auro: device.hostname)
+                throw MacAurotroneIDSignInAgainError.differentAccount(auro: device.hostname)
             }
             self.rejectedAccount = false
             self.saveSession(session)
@@ -527,15 +527,15 @@ final class MacOIDDeviceStore {
         try await task.value
     }
 
-    func renewalDeferred(afterRefusalOf session: OIDDiscoverySession) async -> Bool {
+    func renewalDeferred(afterRefusalOf session: AurotroneIDDiscoverySession) async -> Bool {
         guard let renewal = self.renewal, await renewal.refused(session) == nil,
               let saved = self.sessionStorage.load() else { return false }
         return saved.token == session.token && saved.refreshToken != nil
     }
 
     private nonisolated static func readable(
-        _ session: OIDDiscoverySession,
-        by device: MacOIDDevice) -> OIDDiscoverySession?
+        _ session: AurotroneIDDiscoverySession,
+        by device: MacAurotroneIDDevice) -> AurotroneIDDiscoverySession?
     {
         if let account = device.memberAccountID ?? device.ownerAccountID,
            !account.utf8.elementsEqual(session.accountID.utf8) { return nil }
@@ -544,7 +544,7 @@ final class MacOIDDeviceStore {
 
     /// Saves a newly signed-in session with its refresh token, replacing any earlier one. A
     /// replaced refresh token is revoked at the issuer in the background.
-    func saveSession(_ session: OIDDiscoverySession?) {
+    func saveSession(_ session: AurotroneIDDiscoverySession?) {
         guard let renewal = self.renewal else { return self.sessionStorage.save(session) }
         renewal.replace(with: session)
     }
@@ -557,21 +557,21 @@ final class MacOIDDeviceStore {
 }
 
 @MainActor
-final class MacOIDV2Route {
-    private let store: MacOIDDeviceStore
-    private var device: MacOIDDevice
-    private let route: OIDV2DialRoute
-    private let retire: @MainActor (MacOIDDevice) async -> Void
+final class MacAurotroneIDV2Route {
+    private let store: MacAurotroneIDDeviceStore
+    private var device: MacAurotroneIDDevice
+    private let route: AurotroneIDV2DialRoute
+    private let retire: @MainActor (MacAurotroneIDDevice) async -> Void
 
     init(
-        store: MacOIDDeviceStore,
-        device: MacOIDDevice,
-        channel: OIDV2Channel,
-        retire: (@MainActor (MacOIDDevice) async -> Void)? = nil)
+        store: MacAurotroneIDDeviceStore,
+        device: MacAurotroneIDDevice,
+        channel: AurotroneIDV2Channel,
+        retire: (@MainActor (MacAurotroneIDDevice) async -> Void)? = nil)
     {
         self.store = store
         self.device = device
-        self.route = OIDV2DialRoute(channel)
+        self.route = AurotroneIDV2DialRoute(channel)
         self.retire = retire ?? { [store] in await store.remove($0, origin: .elsewhere) }
     }
 
@@ -579,30 +579,30 @@ final class MacOIDV2Route {
         guard self.store.load()?.sameOperator(as: self.device) == true else { throw CancellationError() }
     }
 
-    func resolve() async throws -> OIDV2Channel {
+    func resolve() async throws -> AurotroneIDV2Channel {
         try await self.resolve { try await self.persist($0) }
     }
 
-    func resolve(persist: @Sendable (OIDV2Auro) async throws -> Void) async throws -> OIDV2Channel {
+    func resolve(persist: @Sendable (AurotroneIDV2Auro) async throws -> Void) async throws -> AurotroneIDV2Channel {
         try self.requireSelected()
-        let session: OIDDiscoverySession?
+        let session: AurotroneIDDiscoverySession?
         do {
             session = try await self.store.renewedSession(for: self.device)
-        } catch OIDDeviceRouteError.renewalUnavailable {
+        } catch AurotroneIDDeviceRouteError.renewalUnavailable {
             session = nil
         }
         try self.requireSelected()
-        let discovery = OIDDiscoveryAccount(origin: self.device.discoveryOrigin, http: self.store.http)
-        let channel: OIDV2Channel
+        let discovery = AurotroneIDDiscoveryAccount(origin: self.device.discoveryOrigin, http: self.store.http)
+        let channel: AurotroneIDV2Channel
         do {
             channel = try await self.route.resolve(session: session, discovery: discovery, persist: persist)
-        } catch OIDNodeEnrollmentError.discoveryRejected(401) {
+        } catch AurotroneIDNodeEnrollmentError.discoveryRejected(401) {
             guard let session, await self.store.renewalDeferred(afterRefusalOf: session) else {
-                throw OIDNodeEnrollmentError.discoveryRejected(401)
+                throw AurotroneIDNodeEnrollmentError.discoveryRejected(401)
             }
             try Task.checkCancellation()
             channel = try await self.route.resolve(session: nil, discovery: discovery, persist: persist)
-        } catch let error as OIDNodeEnrollmentError where error == .notAdmitted || error == .ownerReset {
+        } catch let error as AurotroneIDNodeEnrollmentError where error == .notAdmitted || error == .ownerReset {
             await self.retire(self.device)
             throw error
         }
@@ -610,9 +610,9 @@ final class MacOIDV2Route {
         return channel
     }
 
-    private func persist(_ auro: OIDV2Auro) async throws {
+    private func persist(_ auro: AurotroneIDV2Auro) async throws {
         let previous = self.device
-        let id = try await OIDV2Credential.updateRoute(
+        let id = try await AurotroneIDV2Credential.updateRoute(
             .discovered(auro),
             enrollmentID: previous.deviceEnrollmentID,
             hostname: previous.hostname,
@@ -621,7 +621,7 @@ final class MacOIDV2Route {
             databaseURL: self.store.databaseURL)
         guard id != previous.deviceEnrollmentID else { return }
         guard let current = self.store.load(), current.sameOperator(as: previous), !Task.isCancelled else {
-            OIDV2Credential.forget(enrollmentID: id)
+            AurotroneIDV2Credential.forget(enrollmentID: id)
             throw CancellationError()
         }
         self.device = current
@@ -629,8 +629,8 @@ final class MacOIDV2Route {
         self.device.memberRole = auro.memberRole
         self.store.save(self.device)
         self.store.movePendingTools(from: previous.deviceEnrollmentID, to: id)
-        MacOIDOperatorRoute.shared.didRefreshRoute(from: previous.deviceEnrollmentID, to: id)
-        OIDV2Credential.forget(enrollmentID: previous.deviceEnrollmentID)
+        MacAurotroneIDOperatorRoute.shared.didRefreshRoute(from: previous.deviceEnrollmentID, to: id)
+        AurotroneIDV2Credential.forget(enrollmentID: previous.deviceEnrollmentID)
     }
 }
 

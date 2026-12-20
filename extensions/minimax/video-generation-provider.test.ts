@@ -1,5 +1,5 @@
-import type { MusicGenerationRequest } from "o/plugin-sdk/music-generation";
-import type { VideoGenerationRequest } from "o/plugin-sdk/video-generation";
+import type { MusicGenerationRequest } from "aurotrone/plugin-sdk/music-generation";
+import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   cancelTrackedTextResponse,

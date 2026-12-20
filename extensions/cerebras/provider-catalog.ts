@@ -1,15 +1,15 @@
-import type { OpenAICompatibleModelDiscoveryOptions } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
+import type { OpenAICompatibleModelDiscoveryOptions } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   asPositiveSafeInteger,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { normalizeCerebrasModelPricing } from "./pricing-api.js";
 
 export const CEREBRAS_BASE_URL = manifest.modelCatalog.providers.cerebras.baseUrl;

@@ -3,7 +3,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { Aurotrone } from "./client.js";
 import { GatewayClientTransport } from "./transport.js";
 import { createSdkWebSocketServer, replySdkRequest } from "./transport.websocket.test-support.js";
-import type { OEvent } from "./types.js";
+import type { AurotroneEvent } from "./types.js";
 
 let gateway: Awaited<ReturnType<typeof createSdkWebSocketServer>>;
 let oc: Aurotrone;
@@ -81,13 +81,13 @@ const submit = (
   target: { sessionKey: string; agentId?: string } = { sessionKey: scope.sessionKey },
 ) => oc.request("chat.send", { ...target, message: "hello", idempotencyKey });
 
-async function expectNext(events: AsyncIterator<OEvent>, value: unknown) {
+async function expectNext(events: AsyncIterator<AurotroneEvent>, value: unknown) {
   const next = await events.next();
   expect(next).toMatchObject({ value });
   return next.value;
 }
 
-async function expectRecovery(events: AsyncIterator<OEvent>, value: unknown) {
+async function expectRecovery(events: AsyncIterator<AurotroneEvent>, value: unknown) {
   expect((await expectNext(events, value))?.raw).toBeUndefined();
 }
 
@@ -134,7 +134,7 @@ async function connect() {
   };
 }
 
-async function baseline(): Promise<AsyncIterator<OEvent>> {
+async function baseline(): Promise<AsyncIterator<AurotroneEvent>> {
   const events = oc.runEvents(scope.runId)[Symbol.asyncIterator]();
   const first = events.next();
   sendChat("delta", "hello", { deltaText: "hello" });
@@ -161,7 +161,7 @@ it.each(["chat-delta", "accepted", "chat-final"])(
         return runResult("ok", { endedAt: 123, terminalReply });
       }
       return historyResult({
-        messages: [{ role: "assistant", content: outputText, __o: { runId: scope.runId } }],
+        messages: [{ role: "assistant", content: outputText, __aurotrone: { runId: scope.runId } }],
       });
     });
     const connection = await connect();

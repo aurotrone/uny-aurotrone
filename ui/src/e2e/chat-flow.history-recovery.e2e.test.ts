@@ -124,7 +124,7 @@ suite.define(() => {
     const startupRequestsBeforePeerDelete = (await gateway.getRequests("chat.startup")).length;
     await page.evaluate(() => {
       window.addEventListener("storage", (event) => {
-        if (event.key === "o.control.chatSnapshots.invalidate.v1") {
+        if (event.key === "aurotrone.control.chatSnapshots.invalidate.v1") {
           document.documentElement.dataset.snapshotInvalidationReceived = "true";
         }
       });
@@ -140,7 +140,7 @@ suite.define(() => {
         sessionKey: deletedSession,
       });
       await peer.goto(`${suite.server.baseUrl}sessions`);
-      await peer.locator("o-app-shell").waitFor({ state: "attached" });
+      await peer.locator("aurotrone-app-shell").waitFor({ state: "attached" });
       await expect(
         evaluateControlUiContext(
           peer,
@@ -241,7 +241,7 @@ suite.define(() => {
   it("keeps evicted paginated history stable when returning to a session", async () => {
     const page = await newChatPage(suite);
     const historyMessage = (seq: number, label: string) => ({
-      __o: { id: `history-${seq}`, seq },
+      __aurotrone: { id: `history-${seq}`, seq },
       content: [
         {
           text: `${label} ${seq}\n${"retained transcript detail\n".repeat(3)}`,
@@ -331,7 +331,7 @@ suite.define(() => {
     const sessionD = sessionLink(page, "agent:main:session-d");
     await sessionB.click();
     await page.getByText(/^recent retained message 140\n/).waitFor(wait);
-    const activePane = page.locator('o-chat-pane[aria-hidden="false"]');
+    const activePane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
     const thread = activePane.locator(".chat-thread");
     await thread.hover();
     const previousScrollHeight = await thread.evaluate((element) => element.scrollHeight);
@@ -372,7 +372,7 @@ suite.define(() => {
       (globalThis as FrameWindow).chatSessionReturnSamples = samples;
       const deadline = performance.now() + 750;
       const sample = () => {
-        const pane = document.querySelector('o-chat-pane[aria-hidden="false"]') as
+        const pane = document.querySelector('aurotrone-chat-pane[aria-hidden="false"]') as
           | (HTMLElement & {
               state?: { chatMessages?: unknown[]; sessionKey?: string };
             })

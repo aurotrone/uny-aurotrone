@@ -4,8 +4,8 @@ import {
 } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { toAgentStoreSessionKey } from "../../routing/session-key.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { readSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import { attachSessionEntrySnapshots } from "./session-entry-snapshot-values.js";
 import type { SessionPendingInputAuthorityFacts } from "./session-pending-input-authority.js";
@@ -13,7 +13,7 @@ import { listSessionMembersInDatabase } from "./session-sharing-store.kernel.js"
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export function readSessionPendingInputAuthorityFacts(
-  database: Pick<OAgentDatabase, "db" | "path" | "agentId">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path" | "agentId">,
   sessionKey: string,
   agentId = database.agentId,
   postimage?: { sessionKey: string; entry: SessionEntry; revision: SqliteReadScopeRevision },
@@ -32,12 +32,12 @@ export function readSessionPendingInputAuthorityFacts(
 }
 
 export function readSessionPendingInputAuthorityFactsInTransaction(
-  database: Pick<OAgentDatabase, "db" | "path" | "agentId">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path" | "agentId">,
   sessionKey: string,
   agentId = database.agentId,
   entries?: ReadonlyMap<string, SessionEntry | undefined>,
 ): SessionPendingInputAuthorityFacts {
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   const entry = entries?.has(sessionKey)
     ? entries.get(sessionKey)
     : readSessionEntryRow(database, sessionKey, "list")?.entry;

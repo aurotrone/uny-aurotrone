@@ -61,7 +61,7 @@ export function ChatGPTUsageLimit(props: { presented: boolean; kind: "business" 
             <p role="alert">{t("chat.usageLimit.copyFailed")}</p>
             <blockquote>{t("chat.usageLimit.request")}</blockquote>
           </Show>
-          <o-modal-actions>
+          <aurotrone-modal-actions>
             <Show
               when={props.kind === "business"}
               fallback={
@@ -85,7 +85,7 @@ export function ChatGPTUsageLimit(props: { presented: boolean; kind: "business" 
                 {t("chat.usageLimit.copy")}
               </button>
             </Show>
-          </o-modal-actions>
+          </aurotrone-modal-actions>
         </div>
       </ModalDialog>
     </>

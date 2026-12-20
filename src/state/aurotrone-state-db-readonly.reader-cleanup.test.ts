@@ -12,20 +12,20 @@ vi.mock("../infra/sqlite-schema-facts.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/sqlite-schema-facts.js")>()),
   admitSqliteSchema: vi.fn(),
 }));
-vi.mock("./o-state-db-cache.js", () => ({
-  AurotroneStateDatabaseCache: {
-    closeOStateDatabaseHandle: () => {
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  openAuroStateDatabaseCache: {
+    closeAurotroneStateDatabaseHandle: () => {
       mocks.close();
       return [];
     },
   },
 }));
-vi.mock("./o-state-db-schema-version.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-schema-version.js")>()),
+vi.mock("./aurotrone-state-db-schema-version.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-schema-version.js")>()),
   assertSupportedStateSchemaVersion: mocks.schema,
 }));
 
-import { withOStateReadOnlyLocation } from "./o-state-db-read-connection.js";
+import { withAurotroneStateReadOnlyLocation } from "./aurotrone-state-db-read-connection.js";
 
 it("preserves the schema failure and both admission and reader cleanup failures", () => {
   const primary = new Error("schema failed");
@@ -42,7 +42,7 @@ it("preserves the schema failure and both admission and reader cleanup failures"
   });
   let failure: unknown;
   try {
-    withOStateReadOnlyLocation(
+    withAurotroneStateReadOnlyLocation(
       () => {
         throw primary;
       },

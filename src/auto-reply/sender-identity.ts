@@ -7,7 +7,7 @@ import {
   normalizeTrimmedStringList,
 } from "@aurotrone/normalization-core/string-normalization";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 function isConversationLikeIdentity(value: string): boolean {
   const normalized = value.toLowerCase();
@@ -34,7 +34,7 @@ export function shouldUseFromAsSenderFallback(params: {
 
 export type AllowFromParams = {
   plugin?: ChannelPlugin;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 };
 

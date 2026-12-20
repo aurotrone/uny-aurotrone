@@ -1,22 +1,22 @@
 import {
   normalizeAccountId,
   resolveMergedAccountConfig,
-} from "o/plugin-sdk/account-resolution";
-import { normalizeChannelDmPolicy } from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/account-resolution";
+import { normalizeChannelDmPolicy } from "aurotrone/plugin-sdk/channel-config-helpers";
 import {
   defineStableChannelIngressIdentity,
   type ChannelIngressContextBinding,
   type ChannelIngressIdentitySubjectInput,
   type ResolveChannelMessageIngressParams,
-} from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   type GroupToolPolicyConfig,
   resolveChannelGroups,
   resolveChannelGroupToolsPolicy,
-} from "o/plugin-sdk/channel-policy";
-import { evaluateSupplementalContextVisibility } from "o/plugin-sdk/context-visibility-runtime";
-import type { OConfig } from "o/plugin-sdk/core";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-policy";
+import { evaluateSupplementalContextVisibility } from "aurotrone/plugin-sdk/context-visibility-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ChannelGroupContext } from "../runtime-api.js";
 import { resolveFeishuAccount } from "./accounts.js";
 import { getFeishuRuntime } from "./runtime.js";
@@ -109,7 +109,7 @@ function createFeishuIngressSubject(params: {
 }
 
 function createFeishuIngressResolver(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   accountId?: string | null;
   readAllowFromStore?: ResolveChannelMessageIngressParams["readStoreAllowFrom"];
 }) {
@@ -123,7 +123,7 @@ function createFeishuIngressResolver(params: {
 }
 
 export async function resolveFeishuDmIngressAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   dmPolicy?: string | null;
   allowFrom?: Array<string | number> | null;
@@ -156,7 +156,7 @@ export async function resolveFeishuDmIngressAccess(params: {
 }
 
 export async function resolveFeishuGroupConversationIngressAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   chatId: string;
   groupPolicy: FeishuGroupPolicy;
@@ -183,7 +183,7 @@ export async function resolveFeishuGroupConversationIngressAccess(params: {
 }
 
 export async function resolveFeishuGroupSenderActivationIngressAccess(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   chatId: string;
   allowFrom?: Array<string | number> | null;
@@ -322,7 +322,7 @@ export function resolveFeishuGroupToolPolicy(params: ChannelGroupContext) {
 }
 
 export function resolveFeishuReplyPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   groupId?: string | null;
   groupPolicy?: "open" | "allowlist" | "disabled" | "allowall";
@@ -347,7 +347,7 @@ export function resolveFeishuReplyPolicy(params: {
 }
 
 export async function shouldIncludeFetchedGroupContextMessage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   chatId: string;
   isGroup: boolean;

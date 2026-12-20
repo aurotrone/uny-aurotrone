@@ -34,7 +34,7 @@ it.each([false, true])(
     const databasePath = path.join(
       directories.make("async-schema-maintenance-"),
       "state",
-      "o.sqlite",
+      "aurotrone.sqlite",
     );
     const failure = new Error("controlled preparation failure");
     const operation = withStateDatabaseSchemaMaintenanceAsync({ databasePath }, async () => {
@@ -66,7 +66,7 @@ it.each([false, true])("retains release failures with operation failure=%s", asy
   const databasePath = path.join(
     directories.make("async-schema-cleanup-"),
     "state",
-    "o.sqlite",
+    "aurotrone.sqlite",
   );
   const failure = new Error("controlled preparation failure");
   const releaseFailure = new Error("controlled schema release failure");

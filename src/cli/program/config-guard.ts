@@ -20,10 +20,10 @@ import {
 } from "../../plugins/plugin-cache.js";
 import { ExitError, type RuntimeEnv } from "../../runtime.js";
 import {
-  getExistingOStateSchemaPath,
-  isExistingOStateSchema,
-} from "../../state/o-state-db-schema-policy.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  getExistingAurotroneStateSchemaPath,
+  isExistingAurotroneStateSchema,
+} from "../../state/aurotrone-state-db-schema-policy.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 
 const ALLOWED_INVALID_COMMANDS = new Set(["audit", "doctor", "logs", "health", "help", "status"]);
 const ALLOWED_INVALID_GATEWAY_SUBCOMMANDS = new Set([
@@ -107,7 +107,7 @@ export async function ensureConfigReady(params: {
   const prepareGatewayState =
     commandName === "gateway" &&
     (subcommandName === undefined || subcommandName === "run" || subcommandName.trim() === "");
-  const existingStatePath = getExistingOStateSchemaPath();
+  const existingStatePath = getExistingAurotroneStateSchemaPath();
   const isManagedNodeRuntime =
     existingStatePath !== undefined &&
     ((commandName === "node" && subcommandName === "run") || commandName === "connect");
@@ -115,7 +115,7 @@ export async function ensureConfigReady(params: {
     if (!isManagedNodeRuntime) {
       throw new Error("The managed node runtime cannot run shared-state maintenance commands.");
     }
-    if (!isExistingOStateSchema(resolveOStateSqlitePath())) {
+    if (!isExistingAurotroneStateSchema(resolveAurotroneStateSqlitePath())) {
       throw new Error("The managed node runtime state directory changed after launcher admission.");
     }
   }

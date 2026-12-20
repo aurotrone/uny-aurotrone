@@ -42,7 +42,7 @@ function readIdentity(file: string): Identity | undefined {
 
 async function createFixture(signal: AbortSignal) {
   const tempDirs = createTempDirTracker();
-  const cwd = tempDirs.make("o-idle-cancellation-proof-");
+  const cwd = tempDirs.make("aurotrone-idle-cancellation-proof-");
   const leafPath = path.join(cwd, "leaf.mjs");
   const leafIdentityPath = path.join(cwd, "leaf.json");
   const leafTicksPath = path.join(cwd, "leaf.ticks");

@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import plugin from "./index.js";
 import { createModel, dynamicContext } from "./model.test-support.js";

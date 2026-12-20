@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildManifestModelProviderConfig } from "../../plugin-sdk/provider-catalog-shared.js";
 import { acquireBundledCapabilityRuntimeRegistry } from "../../plugins/bundled-capability-runtime.js";
 import { loadPluginManifest } from "../../plugins/manifest.js";
@@ -24,7 +24,7 @@ const staticProvider = buildManifestModelProviderConfig({
 });
 const cn = "https://api.moonshot.cn/v1";
 const globalEndpoint = "https://api.moonshot.ai/v1";
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: { allow: ["moonshot"], entries: { moonshot: { enabled: true } } },
 };
 let captured: Awaited<ReturnType<typeof acquireBundledCapabilityRuntimeRegistry>>;
@@ -56,7 +56,7 @@ it.each([
 ] as const)(
   "Moonshot regional resolution: %s at %s with %s",
   async (modelId, baseUrl, api, resolves, cold?: true) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...config,
       models: { mode: "merge", providers: { moonshot: { api, baseUrl, models: [] } } },
     };

@@ -10,7 +10,7 @@ import type { GetReplyOptions } from "../types.js";
 import { runInlineFixture } from "./get-reply-inline-actions.shard-test-support.js";
 import {
   createInlineToolDispatchFixture,
-  createOToolsMock,
+  createAurotroneToolsMock,
   createTypingController,
   mockCallArgs,
 } from "./get-reply-inline-actions.test-support.js";
@@ -48,7 +48,7 @@ function dispatchFixture(kind: "command" | "skill", execute = async () => ({ con
 }
 
 beforeEach(() => {
-  createOToolsMock.mockReset();
+  createAurotroneToolsMock.mockReset();
   handleCommandsMock.mockReset().mockResolvedValue({ shouldContinue: true, reply: undefined });
 });
 
@@ -66,7 +66,7 @@ it("reports an offered but refused skill target as unavailable without executing
     copyAgentToolMetadata(tool, gateAgentToolExecution(tool, "Unavailable this turn")),
   );
   const execute = vi.spyOn(refused, "execute");
-  createOToolsMock.mockReturnValue([refused]);
+  createAurotroneToolsMock.mockReturnValue([refused]);
 
   await expect(runInlineFixture(fixture)).resolves.toMatchObject({
     kind: "reply",

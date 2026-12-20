@@ -21,7 +21,7 @@ describe("config write policy", () => {
     expect(run).toThrow(ConfigReadOnlyError);
     expect(run).toThrow("external deployment source");
     expect(run).toThrow("/managed/aurotrone.json");
-    expect(run).not.toThrow(/Nix|nix-o/);
+    expect(run).not.toThrow(/Nix|nix-aurotrone/);
   });
 
   it.each([undefined, "1"])(

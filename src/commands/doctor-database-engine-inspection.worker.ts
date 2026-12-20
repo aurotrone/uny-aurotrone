@@ -20,8 +20,8 @@ import { createPluginCache, retirePluginCache, withPluginCache } from "../plugin
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { withPluginSourceCaptureStorage } from "../plugins/plugin-source-capture-context.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import type {
   DoctorDatabaseEngineInspection,
   DoctorDatabaseEngineInspectionInput,
@@ -200,7 +200,7 @@ serveWorkerTasks<DoctorDatabaseEngineInspection, DoctorDatabaseEngineInspectionI
         return inspect();
       }
       try {
-        const pathname = resolveOStateSqlitePath(env);
+        const pathname = resolveAurotroneStateSqlitePath(env);
         if (!fs.statSync(pathname, { throwIfNoEntry: false })?.isFile()) {
           return inspect();
         }
@@ -208,7 +208,7 @@ serveWorkerTasks<DoctorDatabaseEngineInspection, DoctorDatabaseEngineInspectionI
       } catch {
         return inspect();
       }
-      return withOStateDatabaseReadSnapshot(inspect, { env, preferLiveOwner: true });
+      return withAurotroneStateDatabaseReadSnapshot(inspect, { env, preferLiveOwner: true });
     };
     const pluginCache = createPluginCache();
     await control.runNativeSection(async () => {

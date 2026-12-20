@@ -247,7 +247,7 @@ export async function updateSystemServicePackage(
   }
   if (!path.isAbsolute(executable) || (!bun && !isNodeRuntime(executable))) {
     throw new Error(
-      `The recorded executable ${JSON.stringify(executable)} is not an absolute Node/Bun runtime. Use a direct runtime command, for example ExecStart=/usr/bin/node /usr/lib/node_modules/o/o.mjs gateway run (or an absolute compatible Bun path), not ExecStart=/usr/bin/o gateway run. Preserve the unit's existing arguments and selectors. ${nextStep}`,
+      `The recorded executable ${JSON.stringify(executable)} is not an absolute Node/Bun runtime. Use a direct runtime command, for example ExecStart=/usr/bin/node /usr/lib/node_modules/aurotrone/aurotrone.mjs gateway run (or an absolute compatible Bun path), not ExecStart=/usr/bin/aurotrone gateway run. Preserve the unit's existing arguments and selectors. ${nextStep}`,
     );
   }
   const failed = (check: string) => (cause: unknown) => {

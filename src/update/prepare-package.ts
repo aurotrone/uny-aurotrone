@@ -167,7 +167,7 @@ export async function preparePackage(params: {
           lockfileVersion: 3,
           packages: {
             "": { dependencies },
-            "node_modules/o": { ...manifest, resolved: spec },
+            "node_modules/aurotrone": { ...manifest, resolved: spec },
           },
         }),
       );

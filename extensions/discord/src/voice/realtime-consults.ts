@@ -1,5 +1,5 @@
-import { formatErrorMessage, readErrorName } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { formatErrorMessage, readErrorName } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   buildRealtimeVoiceAgentErrorProviderResult,
   classifyRealtimeVoiceConsultToolCall,
@@ -15,8 +15,8 @@ import {
   type RealtimeVoiceSessionHarness,
   type RealtimeVoiceToolCallEvent,
   type RealtimeVoiceWakeNamePolicy,
-} from "o/plugin-sdk/realtime-voice";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   handleDiscordVoiceAgentControlToolCall,
   logDiscordVoiceAgentControlResult,

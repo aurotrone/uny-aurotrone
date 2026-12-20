@@ -2,7 +2,7 @@ import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coerc
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import type { PluginCatalogEntry } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { MANIFEST_KEY } from "../compat/legacy-names.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveAuroHubBaseUrl } from "../infra/aurohub-client.js";
 import {
@@ -44,7 +44,7 @@ import { resolveManifestProviderAuthChoices } from "./provider-auth-choices.js";
 import { listRecommendedToolInstalls } from "./recommended-tool-installs.js";
 
 export function resolveManagedSetupCatalogIconUrl(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   iconUrl: string;
 }): string | undefined {
   const requested = normalizeCatalogIconUrl(normalizeOptionalString(params.iconUrl) ?? "");
@@ -202,7 +202,7 @@ function getManagedPluginCache(metadata?: PluginMetadataSnapshot) {
 }
 
 export function withManagedPluginCache<
-  TParams extends { config: OConfig; metadata?: PluginMetadataSnapshot },
+  TParams extends { config: AurotroneConfig; metadata?: PluginMetadataSnapshot },
   TResult,
 >(run: (params: TParams) => Promise<TResult>): (params: TParams) => Promise<TResult> {
   return (params) => withPluginCache(getManagedPluginCache(params.metadata), () => run(params));

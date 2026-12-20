@@ -215,7 +215,7 @@ export function mountConfigPage(
   return {
     container: view.container,
     get page() {
-      return view.container.querySelector<HTMLElement>("o-config-page")!;
+      return view.container.querySelector<HTMLElement>("aurotrone-config-page")!;
     },
     setContext(next: ApplicationContext) {
       provider.setContext(completeConfigContext(next));
@@ -235,7 +235,7 @@ export function mountConfigPageState(
 ) {
   const context = completeConfigContext(initialContext);
   const [route, setRoute] = createSignal(initial);
-  const host = document.createElement("o-config-page");
+  const host = document.createElement("aurotrone-config-page");
   let state!: ReturnType<typeof createConfigPage>;
   const view = mountSolid(() => {
     state = createConfigPage(context, () => ({

@@ -7,7 +7,7 @@ import { resolveAuthenticatedDeviceTokenIdentity } from "../../../infra/device-p
 import { loadPairedDevicePairingStoreRecordReadOnly } from "../../../infra/device-pairing-store-readonly.js";
 import { isOperatorAuthorityUnavailable } from "../../../infra/operator-authority-error.js";
 import { errorShapeFromError } from "../../error-shape.js";
-import { currentOwnerDevicePrincipal } from "../../o-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "../../aurotrone-id/tunnel-principal.js";
 import {
   GatewayOperatorAccessDeniedError,
   hasGatewayOperatorAccessPolicies,
@@ -38,7 +38,7 @@ export function prepareGatewayConnectOperatorAccess(client: GatewayWsClient): vo
   ) {
     throw new GatewayOperatorAccessDeniedError("access-record-inactive");
   }
-  const source = { oIdPrincipal: client.internal?.oIdPrincipal };
+  const source = { aurotroneIdPrincipal: client.internal?.aurotroneIdPrincipal };
   if (hasGatewayOperatorAccessPolicies(config, source) && !profile) {
     throw new GatewayOperatorAccessDeniedError("profile-invalidated");
   }

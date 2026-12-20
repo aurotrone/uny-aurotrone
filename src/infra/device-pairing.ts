@@ -1,6 +1,6 @@
 import { resolveStateDir } from "../config/paths.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { isProgressCardRendererClient } from "../utils/message-channel.js";
 import {
   preparePairedDeviceAccessPatch,
@@ -196,7 +196,7 @@ export async function updatePairedDevicePresence(
 }
 
 const reconnects = resolveGlobalSingleton(
-  Symbol.for("o.devicePairingReconnects"),
+  Symbol.for("aurotrone.devicePairingReconnects"),
   () =>
     new Map<
       string,
@@ -214,7 +214,7 @@ export function recordPairedDeviceAccess(
   identity: DevicePairingAccessIdentity,
   baseDir?: string,
 ): Promise<void> {
-  const context = captureOStateWorkerContext(
+  const context = captureAurotroneStateWorkerContext(
     baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {},
   );
   const key = `${context.admission.identity.key}:${deviceId}`;

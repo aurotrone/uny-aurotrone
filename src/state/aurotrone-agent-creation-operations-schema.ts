@@ -1,5 +1,5 @@
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 export const AGENT_CREATION_OPERATIONS_SCHEMA_VERSION = 40;
 export const SESSION_CREATION_OPERATIONS_TABLE = "session_creation_operations";

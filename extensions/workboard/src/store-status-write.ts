@@ -6,7 +6,7 @@ import type {
   WorkboardNotification,
   WorkboardStatus,
 } from "@aurotrone/workboard-contract";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   cardRunId,
   cardSessionKey,

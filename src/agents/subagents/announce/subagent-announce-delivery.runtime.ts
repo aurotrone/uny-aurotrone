@@ -14,7 +14,7 @@ import {
   withSessionEntriesFromStoreInWorker,
 } from "../../../config/sessions/session-entry-read-runtime.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../../config/sessions/session-store-owner.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
@@ -45,7 +45,7 @@ export function hasUsableSessionEntry(entry: unknown): entry is Record<string, u
 }
 
 export function tryResolveSubagentRequesterAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requesterSessionKey: string,
   explicitAgentId?: string,
 ): string | undefined {

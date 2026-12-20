@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { runRetentionNodeScript } from "../../../test/helpers/run-node-script.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { captureSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-settlement.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import { readTranscriptEventRows } from "./session-accessor.sqlite-read.js";
 import {
   appendTranscriptEventInTransaction,
@@ -511,7 +511,7 @@ it.each(["append", "tool", "patch", "adopt"] as const)(
       const handle = createSessionActorReplica({
         target: { ...f.target, database: f.target.database },
         lifetime: { assertCurrent() {}, assertReadable() {} },
-        currentGeneration: () => readOAgentDatabaseIdentity(f.database).incarnation,
+        currentGeneration: () => readAurotroneAgentDatabaseIdentity(f.database).incarnation,
       });
       using replica = { ...handle, [Symbol.dispose]: () => handle.close() };
       for (const mode of ["matching", "stale", "changed", "entry-only"] as const) {
@@ -622,7 +622,7 @@ it.each(["acceptInput", "adoptRun", "appendToolResult", "completeTurn"] as const
       const handle = createSessionActorReplica({
         target: { ...f.target, database: f.target.database },
         lifetime: { assertCurrent() {}, assertReadable() {} },
-        currentGeneration: () => readOAgentDatabaseIdentity(f.database).incarnation,
+        currentGeneration: () => readAurotroneAgentDatabaseIdentity(f.database).incarnation,
       });
       using replica = { ...handle, [Symbol.dispose]: () => handle.close() };
       expect(replica.beginRead()(f.read())).toBe(true);

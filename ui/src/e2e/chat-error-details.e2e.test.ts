@@ -82,8 +82,8 @@ suite.define(() => {
               customType: "run-failed-before-reply",
               content: summary,
               timestamp: 1,
-              __o: { id: "key-rejection", seq: 1, runId },
-              oRunError: { runId, summary, cause: { provider, code: "api_key_rejected" } },
+              __aurotrone: { id: "key-rejection", seq: 1, runId },
+              aurotroneRunError: { runId, summary, cause: { provider, code: "api_key_rejected" } },
             },
           ],
         });
@@ -127,7 +127,7 @@ suite.define(() => {
           const rows = page.locator(".provider-row[data-provider-id]");
           await rows.locator("#provider-detail-openai").waitFor({ state: "attached" });
           await expect.poll(() => rows.count()).toBe(1);
-          expect(await page.locator("o-modal-dialog[open]").count()).toBe(0);
+          expect(await page.locator("aurotrone-modal-dialog[open]").count()).toBe(0);
           if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({
               path: path.join(suite.artifactDir, "models-read-destination.png"),
@@ -162,7 +162,7 @@ suite.define(() => {
       content,
       display: true,
       details: { runId },
-      __o: { id: "failure", seq: 2, runId },
+      __aurotrone: { id: "failure", seq: 2, runId },
       timestamp: 2,
     });
     assert(receipt);
@@ -174,7 +174,7 @@ suite.define(() => {
             role: "user",
             content: "Check the model configuration.",
             timestamp: 1,
-            __o: { id: "input", seq: 1, runId },
+            __aurotrone: { id: "input", seq: 1, runId },
           },
           receipt,
         ],
@@ -326,7 +326,7 @@ suite.define(() => {
             role: "user",
             content: "Help me plan today's work.",
             timestamp: 1,
-            __o: { id: "startup-user", seq: 1, runId },
+            __aurotrone: { id: "startup-user", seq: 1, runId },
           },
           {
             role: "custom",
@@ -334,12 +334,12 @@ suite.define(() => {
             content: "Your request couldn't be completed.",
             display: true,
             timestamp: 2,
-            oRunError: {
+            aurotroneRunError: {
               runId,
               summary: "Your request couldn't be completed.",
               desktopSummary: summary,
             },
-            __o: { id: "startup-failure", seq: 2, runId },
+            __aurotrone: { id: "startup-failure", seq: 2, runId },
           },
         ],
       });
@@ -384,14 +384,14 @@ suite.define(() => {
               arguments: { path: "example.txt" },
             },
           ],
-          __o: { id: `call-${index}`, seq: 2 + index * 2 },
+          __aurotrone: { id: `call-${index}`, seq: 2 + index * 2 },
         },
         {
           role: "toolResult",
           toolName: "read",
           toolCallId: `read-${index}`,
           content: "Synthetic file contents",
-          __o: { id: `result-${index}`, seq: 3 + index * 2 },
+          __aurotrone: { id: `result-${index}`, seq: 3 + index * 2 },
         },
       ]).flat();
       const gateway = await installMockGateway(page, {
@@ -414,7 +414,7 @@ suite.define(() => {
               {
                 role: "user",
                 content: "Please prototype grouped commands.",
-                __o: { id: "first", seq: 1 },
+                __aurotrone: { id: "first", seq: 1 },
               },
             ],
           },
@@ -468,7 +468,7 @@ suite.define(() => {
         {
           role: "user",
           content: prompt,
-          __o: {
+          __aurotrone: {
             id: "rejected-input",
             seq: 1,
             idempotencyKey: `${runId}:user`,

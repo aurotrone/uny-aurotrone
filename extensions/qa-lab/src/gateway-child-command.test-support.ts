@@ -75,7 +75,7 @@ if (fixtureVersion) {
     throw new Error("config last written by newer runtime: " + touchedVersion);
   }
 }
-const authDbPath = path.join(stateDir, "agents", "qa", "agent", "o-agent.sqlite");
+const authDbPath = path.join(stateDir, "agents", "qa", "agent", "aurotrone-agent.sqlite");
 if (args[0] === "models" || (args[0] === "update" && !args.includes("--help"))) {
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
   const portProbe = net.createServer();
@@ -124,7 +124,7 @@ if (args[0] === "models") {
 if (process.env.QA_ASSERT_AUTH_HANDOFF === "1" &&
     (args[0] === "gateway" || (args[0] === "update" && !args.includes("--help")))) {
   const { DatabaseSync } = await import("node:sqlite");
-  const db = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"));
+  const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
   try {
     const leases = db.prepare("SELECT owner_pid FROM agent_database_leases").all();
     if (leases.length) throw new Error("staged auth database still leased by parent");

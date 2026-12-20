@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionAcpMeta } from "../config/sessions/types.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 
 export function createEnv(stateDir: string): NodeJS.ProcessEnv {
   return {
@@ -23,9 +23,9 @@ export function createMigrationContext(root: string) {
 }
 
 export async function drainSessionMigrationFixture(root: string): Promise<void> {
-  await closeOAgentDatabasesAsync(root);
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync(root);
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 }
 
 export function createLegacyAcpSessionEntry(
@@ -67,7 +67,7 @@ export function writeLegacySessionsFixture(params: {
   return legacySessionsDir;
 }
 
-export function createConfig(): OConfig {
+export function createConfig(): AurotroneConfig {
   return {
     agents: {
       entries: { "worker-1": {} },
@@ -84,5 +84,5 @@ export function createConfig(): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }

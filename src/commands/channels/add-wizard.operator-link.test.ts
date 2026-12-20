@@ -1,13 +1,13 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
 import type { SetupChannelsOptions } from "../../channels/plugins/setup-wizard-types.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
   linkUserChannelIdentity,
   resolveUserChannelIdentity,
 } from "../../state/user-channel-identities.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestConfigSnapshot } from "../test-runtime-config-helpers.js";
 import { runChannelsAddWizardFlow } from "./add-wizard.js";
 
@@ -22,7 +22,7 @@ const identity = vi.hoisted(() => ({
 vi.mock("../../flows/channel-setup.js", () => ({
   createChannelSetupHooks: () => ({ onPostWriteHook: vi.fn(), runPostWriteHooks: vi.fn() }),
   setupChannels: async (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     _runtime: unknown,
     _prompter: unknown,
     options: SetupChannelsOptions,
@@ -63,7 +63,7 @@ async function runFlow(profileId: string) {
 }
 
 it("links the operator account to the administrator only after config commits", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const ada = ensureProfileForEmail("ada@example.test");
     await runFlow(ada.id);
     expect(events).toEqual(["config committed", "note: Linked discord:100000000000000001 to Ada."]);
@@ -72,7 +72,7 @@ it("links the operator account to the administrator only after config commits", 
 });
 
 it("reports, and keeps, a link owned by another person", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const ada = ensureProfileForEmail("ada@example.test");
     const grace = ensureProfileForEmail("grace@example.test");
     linkUserChannelIdentity(grace.id, identity);

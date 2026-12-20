@@ -7,9 +7,9 @@ import {
 import { readRunFailureNotice } from "../../../../src/shared/run-failure-notice.js";
 import { readSkillWorkshopChangeNotice } from "../../../../src/shared/skill-workshop-change-notice.js";
 import {
-  isOAutomationResultMessage,
-  isODeliveryMirrorAssistantMessage,
-} from "../../../../src/shared/transcript-only-o-assistant.js";
+  isAurotroneAutomationResultMessage,
+  isAurotroneDeliveryMirrorAssistantMessage,
+} from "../../../../src/shared/transcript-only-aurotrone-assistant.js";
 import { t } from "../../i18n/index.ts";
 import { registerChatMessageMetadataEnglish } from "../../i18n/locales/en-chat-message-metadata.ts";
 import { registerChatSessionEnglish } from "../../i18n/locales/en-chat-session.ts";
@@ -50,7 +50,7 @@ export function createSubmittedModelNoticeProjector() {
   let hasConversation = false;
   const project = (item: Extract<ChatItem, { kind: "message" }>): ChatItem | undefined => {
     const raw = asRecord(item.message);
-    const metadata = asRecord(raw?.["__o"]);
+    const metadata = asRecord(raw?.["__aurotrone"]);
     if (metadata?.kind === "reset") {
       previous = undefined;
       hasConversation = false;
@@ -123,7 +123,7 @@ export function projectChatSystemNotice(
     typeof raw.responseId === "string" &&
     raw.responseId.startsWith("github-publication:")
   ) {
-    const status = raw.oGitHubPublicationStatus;
+    const status = raw.aurotroneGitHubPublicationStatus;
     const text = extractTextCached(item.message)?.trim() ?? "";
     if (
       !text ||
@@ -196,7 +196,7 @@ export function projectChatSystemNotice(
       ];
     }
   }
-  if (raw?.role === "custom" && raw.customType === "o.project-move") {
+  if (raw?.role === "custom" && raw.customType === "aurotrone.project-move") {
     const project = asRecord(raw.details)?.projectName;
     if (typeof project === "string") {
       return [
@@ -255,14 +255,14 @@ export function projectChatSystemNotice(
   if (runError) {
     return notice(readMessage()?.timestamp ?? 0, { text: runError.summary, runError });
   }
-  const noticeKey = raw?.idempotencyKey ?? asRecord(raw?.["__o"])?.idempotencyKey;
-  const mirror = isODeliveryMirrorAssistantMessage(item.message);
+  const noticeKey = raw?.idempotencyKey ?? asRecord(raw?.["__aurotrone"])?.idempotencyKey;
+  const mirror = isAurotroneDeliveryMirrorAssistantMessage(item.message);
   if (mirror && typeof noticeKey === "string" && noticeKey.startsWith("restart-sentinel-notice:")) {
     const outcome = readNoticeContent().restartNotice(extractTextCached(item.message) ?? "");
     return outcome ? notice(readMessage()?.timestamp ?? 0, outcome) : [];
   }
   const automationKey =
-    typeof noticeKey === "string" && isOAutomationResultMessage(item.message)
+    typeof noticeKey === "string" && isAurotroneAutomationResultMessage(item.message)
       ? noticeKey
       : undefined;
   if (automationKey || (mirror && readPluginNoticeData(item.message, "cron", "system-notice"))) {
@@ -273,7 +273,7 @@ export function projectChatSystemNotice(
       text.endsWith("Check automation history, resolve the cause, then run it again.");
     if (mirror || missedRun || automationKey?.startsWith("cron-failure-alert:")) {
       return notice(readMessage()?.timestamp ?? 0, {
-        ...readNoticeContent().automationAlert(text, asRecord(raw?.oAutomation)?.jobId),
+        ...readNoticeContent().automationAlert(text, asRecord(raw?.aurotroneAutomation)?.jobId),
         startsTurn: true,
       });
     }
@@ -363,7 +363,7 @@ export function projectChatSystemNotice(
     return pendingItems;
   }
   const plugin = sourceTool?.startsWith("plugin:") ? sourceTool.slice("plugin:".length) : undefined;
-  const steering = plugin ? asRecord(asRecord(raw?.["__o"])?.pluginSteering) : null;
+  const steering = plugin ? asRecord(asRecord(raw?.["__aurotrone"])?.pluginSteering) : null;
   const name =
     typeof steering?.pluginName === "string" && steering.pluginName.trim()
       ? steering.pluginName

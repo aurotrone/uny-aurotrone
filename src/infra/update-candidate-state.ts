@@ -7,11 +7,11 @@ import { listDefaultAgentDatabasePaths } from "../state/agent-database-path-disc
 import {
   migrateCronDefaultStoreIdentity,
   resolveLegacyCronDefaultStoreKey,
-} from "../state/o-state-db-cron-identity-migration.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { resolveORegisteredAgentDatabasePath } from "../state/o-state-db.paths.js";
+} from "../state/aurotrone-state-db-cron-identity-migration.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { resolveAurotroneRegisteredAgentDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import type { ClientCredentialRehearsalBinding } from "./client-credential-restore-contract.js";
 import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
@@ -105,7 +105,7 @@ export async function collectStateDatabasePaths(
   input: StateInput,
   options: { includeUnconfiguredAgents?: boolean } = {},
 ): Promise<Map<string, StateDatabaseDiscovery>> {
-  const shared = path.resolve(input.stateDir, "state", "o.sqlite");
+  const shared = path.resolve(input.stateDir, "state", "aurotrone.sqlite");
   const stateRoot = path.resolve(input.stateDir);
   const files = new Map<string, StateDatabaseDiscovery>();
   const queue = (file: string, owner?: UpdateStateDatabaseOwner) => {
@@ -131,14 +131,14 @@ export async function collectStateDatabasePaths(
   for (const [id, agent] of [...configured, ...projected]) {
     directories.push(id);
     if (agent.agentDir) {
-      queue(path.join(resolveUserPath(agent.agentDir, input.env), "o-agent.sqlite"), {
+      queue(path.join(resolveUserPath(agent.agentDir, input.env), "aurotrone-agent.sqlite"), {
         role: "agent",
         agentId: id,
       });
     }
   }
   for (const id of new Set(["main", ...directories])) {
-    queue(path.resolve(input.stateDir, "agents", id, "agent", "o-agent.sqlite"), {
+    queue(path.resolve(input.stateDir, "agents", id, "agent", "aurotrone-agent.sqlite"), {
       role: "agent",
       agentId: id,
     });
@@ -172,7 +172,7 @@ export async function readUpdateCandidateStateInventoryInProcess(
   const { prepareUpdateCandidatePlugins, readUpdateCandidatePluginIndex } =
     await import("./update-candidate-plugins.js");
   const files = await collectStateDatabasePaths(input);
-  const shared = path.resolve(input.stateDir, "state", "o.sqlite");
+  const shared = path.resolve(input.stateDir, "state", "aurotrone.sqlite");
   const measure = async (
     sharedStateDatabasePath?: string,
     sharedStatePluginIndex?: import("./update-candidate-plugins.js").UpdateCandidatePluginIndex,
@@ -246,7 +246,7 @@ export async function discoverUpdateStateSchemaInspectionInProcess(
     sharedDatabaseImage?: string;
   },
 ): Promise<UpdateStateSchemaInspectionPlan> {
-  const shared = path.resolve(input.stateDir, "state", "o.sqlite");
+  const shared = path.resolve(input.stateDir, "state", "aurotrone.sqlite");
   input.onProgress?.({ phase: "shared database discovery", path: shared });
   const files = await collectStateDatabasePaths(input);
   if (!(await updateStateDatabaseExists(shared))) {
@@ -283,7 +283,7 @@ export async function readUpdateStateSchemaVersionsInProcess(
     preserveSourceArtifacts?: boolean;
   },
 ): Promise<UpdateStateSchemaVersion[]> {
-  const shared = path.resolve(input.stateDir, "state", "o.sqlite");
+  const shared = path.resolve(input.stateDir, "state", "aurotrone.sqlite");
   const files = input.inspectionPlan
     ? new Map(input.inspectionPlan.files)
     : await collectStateDatabasePaths(input);
@@ -349,7 +349,7 @@ async function discoverLegacyUpdateStateSchemaInspection(
   params: Parameters<typeof runUpdateStateInspectionWorker>[0],
 ): Promise<UpdateStateSchemaInspectionPlan> {
   params.signal?.throwIfAborted();
-  const shared = path.resolve(params.input.stateDir, "state", "o.sqlite");
+  const shared = path.resolve(params.input.stateDir, "state", "aurotrone.sqlite");
   const files = await collectStateDatabasePaths(params.input);
   if (!(await updateStateDatabaseExists(shared))) {
     return { files: [...files], sharedVersion: { path: shared, userVersion: null } };
@@ -405,7 +405,7 @@ export async function readUpdateStateDatabaseInventory(input: StateInput) {
     stagingRoot,
     async () => {
       const worker = { nodeRunner: process.execPath, sourceEnv, stagingRoot };
-      const shared = path.join(input.stateDir, "state", "o.sqlite");
+      const shared = path.join(input.stateDir, "state", "aurotrone.sqlite");
       const { discovery } = await discoverStateSchema({
         ...worker,
         input: { ...input, mode: "discover", stagingRoot },
@@ -449,7 +449,7 @@ export async function readUpdateStateSchemaVersions({
   const inspection = withStateInspectionCleanup(
     stagingRoot,
     async () => {
-      const shared = path.resolve(input.stateDir, "state", "o.sqlite");
+      const shared = path.resolve(input.stateDir, "state", "aurotrone.sqlite");
       const sizeOptions = { nodeRunner, signal, sourceEnv, stagingRoot, timeoutMs };
       const discoveryParams = {
         input: { ...input, mode: "discover", stagingRoot },
@@ -499,7 +499,7 @@ export async function snapshotUpdateCandidateState(
     await import("./sqlite-schema-header-inspection.js");
   const { createVerifiedSqliteSnapshot } = await import("./sqlite-snapshot.js");
   const coldArchives = await import("./update-candidate-cold-archives.worker.js");
-  const { AGENT_FTS_SCHEMAS } = await import("../state/o-agent-fts-schema.js");
+  const { AGENT_FTS_SCHEMAS } = await import("../state/aurotrone-agent-fts-schema.js");
   const { copyUpdateCandidatePlugins, UpdateCandidatePluginPlanSchema } =
     await import("./update-candidate-plugins.js");
   const plugins = UpdateCandidatePluginPlanSchema.parse(
@@ -512,7 +512,7 @@ export async function snapshotUpdateCandidateState(
       ? resolveLegacyCronDefaultStoreKey(sourceInput.env)
       : undefined;
   const input = { ...sourceInput, env: { ...sourceInput.env, AUROTRONE_STATE_DIR: sourceRoot } };
-  const shared = path.join(sourceRoot, "state", "o.sqlite");
+  const shared = path.join(sourceRoot, "state", "aurotrone.sqlite");
   const localCredentials = resolveClientCredentialStorePath({ AUROTRONE_STATE_DIR: sourceRoot });
   const { readClientCredentialFileIdentity } = await import("./client-credential-receipt.js");
   let copiedShared: Omit<ClientCredentialRehearsalBinding, "localPath"> | undefined;
@@ -653,7 +653,7 @@ export async function snapshotUpdateCandidateState(
         for (const { stored, source } of collectRegisteredPaths(db, shared, files)) {
           const rebound = targetPath(source);
           const reboundStored = path.relative(input.targetStateDir, rebound);
-          const resolvedRebound = resolveORegisteredAgentDatabasePath(shared, reboundStored);
+          const resolvedRebound = resolveAurotroneRegisteredAgentDatabasePath(shared, reboundStored);
           const sameRegisteredDatabase =
             source === resolvedRebound ||
             (process.platform === "win32" &&

@@ -1,12 +1,12 @@
 import { expect } from "vitest";
 import type { SessionCreatedActor } from "../../packages/gateway-protocol/src/index.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { projectSessionsPatchEntry } from "./sessions-patch.js";
 
 export const MAIN_SESSION_KEY = "agent:main:main";
-const EMPTY_CFG = {} as OConfig;
+const EMPTY_CFG = {} as AurotroneConfig;
 
 async function applySessionsPatchToStore(
   params: Omit<
@@ -43,7 +43,7 @@ export type ApplySessionsPatchArgs = Parameters<typeof applySessionsPatchToStore
 export async function runPatch(params: {
   patch: ApplySessionsPatchArgs["patch"];
   store?: Record<string, SessionEntry>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   storeKey?: string;
   agentId?: string;
   loadGatewayModelCatalog?: ApplySessionsPatchArgs["loadGatewayModelCatalog"];

@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/7252cac84a6073997fc20549680c07c88b751407/extensions/zai/provider-policy-api.ts
       revision: 7252cac84a6073997fc20549680c07c88b751407
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [zai]
   runtimes: [embedded]

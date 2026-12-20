@@ -4,7 +4,7 @@ import { isPathInside } from "@aurotrone/fs-safe/path";
 import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { Logger as TsLogger } from "tslog";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { hasInternalDiagnosticEventInterest } from "../infra/diagnostic-event-listener-presence.js";
 import {
   areDiagnosticsEnabledForProcess,
@@ -19,7 +19,7 @@ import {
 import { expandHomePrefix } from "../infra/home-dir.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
-import { DEFAULT_POSIX_TMP_ROOT } from "../infra/tmp-o-dir.js";
+import { DEFAULT_POSIX_TMP_ROOT } from "../infra/tmp-aurotrone-dir.js";
 import { readParsedField } from "../utils/string-readers.js";
 import { invalidateLoggingConfigCache, readLoggingConfig } from "./config.js";
 import { resolveEnvLogLevelOverride } from "./env-log-level.js";
@@ -39,7 +39,7 @@ import type { LoggerSettings } from "./types.js";
 export type { LoggerSettings } from "./types.js";
 
 const DEFAULT_LOG_DIR = DEFAULT_POSIX_TMP_ROOT;
-const DEFAULT_LOG_FILE = `${DEFAULT_LOG_DIR}/o.log`;
+const DEFAULT_LOG_FILE = `${DEFAULT_LOG_DIR}/aurotrone.log`;
 
 const DEFAULT_MAX_LOG_FILE_BYTES = 100 * 1024 * 1024;
 let cachedHostname: string | null = null;
@@ -69,7 +69,7 @@ function invalidateLoggerSettings(): void {
   loggingState.cachedConsoleSettings = null;
 }
 
-export function applyLoggingConfig(config: OConfig["logging"] | undefined): void {
+export function applyLoggingConfig(config: AurotroneConfig["logging"] | undefined): void {
   initializeLoggerSourceMapPolicy();
   loggingState.appliedConfig = config;
   invalidateLoggingConfigCache();
@@ -431,7 +431,7 @@ function resolveSettings(): ResolvedRuntimeSettings {
     };
   }
 
-  const cfg: OConfig["logging"] | LoggerSettings | undefined =
+  const cfg: AurotroneConfig["logging"] | LoggerSettings | undefined =
     (loggingState.overrideSettings as LoggerSettings | null) ?? readLoggingConfig();
   const defaultLevel =
     process.env.VITEST === "true" && process.env.AUROTRONE_TEST_FILE_LOG !== "1" ? "silent" : "info";

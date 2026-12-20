@@ -31,7 +31,7 @@ export default async function setup(project: TestProject) {
     ? []
     : (await prepareNativeControlUiPluginFixtures(workboardUi.nativePlugins)).preparedBuilds;
   const tempDirs = createTempDirTracker();
-  const buildRoot = prebuilt?.root ?? tempDirs.make("o-ui-e2e-");
+  const buildRoot = prebuilt?.root ?? tempDirs.make("aurotrone-ui-e2e-");
   const startServer = prebuilt
     ? startBuiltControlUiE2eServer(buildRoot)
     : startBundledControlUiE2eServer(buildRoot);

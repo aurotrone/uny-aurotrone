@@ -23,7 +23,7 @@ export function registerGatewayThreadDatabaseProbeTests(params: {
   failureReason: string;
   successPrefix: string;
 }) {
-  const configured = getEnvironmentData("o.test.state.conformance.connection");
+  const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
   const connection = typeof configured === "string" ? configured : undefined;
   const dirs = useAutoCleanupTempDirTracker(afterAll);
   const childTimeoutMs = 60_000;
@@ -35,7 +35,7 @@ export function registerGatewayThreadDatabaseProbeTests(params: {
         const root = dirs.make(params.dirPrefix);
         const stateDir = path.join(root, "state");
         fs.mkdirSync(stateDir);
-        const configPath = path.join(root, "o.json");
+        const configPath = path.join(root, "aurotrone.json");
         fs.writeFileSync(configPath, "{}");
         const entry = resolveRuntimeWorkerUrl(params.entrypoint);
         const result = await runCliProcessChild({

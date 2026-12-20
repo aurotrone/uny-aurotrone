@@ -1,10 +1,10 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { defineChannelAliasMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { defineChannelAliasMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { repairSignalAccountKeys } from "./src/account-key-repair.js";
 import { migrateLegacySignalTransportConfigSync } from "./src/config-compat.js";
 import { hasLegacySignalTransportFields } from "./src/legacy-transport.js";
@@ -35,7 +35,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const accountKeys = repairSignalAccountKeys({ cfg });
   const streaming = streamingAliasMigration.normalizeChannelConfig({ cfg: accountKeys.config });

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   listAmbientOnlyConfiguredChannelIds,
   listGatewayActivatedChannelIds as activatedChannelIds,
@@ -19,7 +19,7 @@ const metadata = createPluginMetadataSnapshotFixture({
 });
 
 beforeEach(() => {
-  const root = tempDirs.make("o-ambient-channels-");
+  const root = tempDirs.make("aurotrone-ambient-channels-");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
   vi.stubEnv("DISCORD_BOT_TOKEN", "fake-token-for-test");
@@ -30,7 +30,7 @@ afterEach(() => {
   clearPluginMetadataLifecycleCaches();
 });
 
-it.each<[string, AmbientEnvTriggerPolicy, OConfig["channels"], boolean]>([
+it.each<[string, AmbientEnvTriggerPolicy, AurotroneConfig["channels"], boolean]>([
   ["default env-only suppression", "suppress", {}, false],
   ["ambient opt-in", "allow", {}, true],
   ["explicit channel config", "suppress", { discord: { dmPolicy: "pairing" } }, true],
@@ -38,7 +38,7 @@ it.each<[string, AmbientEnvTriggerPolicy, OConfig["channels"], boolean]>([
 ])(
   "preserves %s through initial config loading and reload",
   async (_name, ambientEnvTriggers, channels, enabled) => {
-    const sourceConfig: OConfig = { channels };
+    const sourceConfig: AurotroneConfig = { channels };
     const snapshot = createSnapshot({
       path: process.env.AUROTRONE_CONFIG_PATH!,
       sourceConfig,

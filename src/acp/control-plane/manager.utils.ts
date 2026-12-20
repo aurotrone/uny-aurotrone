@@ -1,6 +1,6 @@
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { toErrorObject } from "../../infra/errors.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import { isAcpSessionKey } from "../../sessions/session-key-utils.js";
@@ -59,7 +59,7 @@ export function requireReadySessionMeta(resolution: AcpSessionResolution): Sessi
 }
 
 export function resolveAcpSessionTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
 }): AcpSessionTarget {

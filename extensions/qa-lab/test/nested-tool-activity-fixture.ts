@@ -7,7 +7,7 @@ export function nestedToolActivityFixture(params: {
 }) {
   return {
     role: "custom",
-    customType: "o.nested-tool.v1",
+    customType: "aurotrone.nested-tool.v1",
     display: true,
     excludeFromContext: true,
     content: "",
@@ -35,7 +35,7 @@ export function nestedToolHistoryFixture(params: Parameters<typeof nestedToolAct
   return {
     ...message,
     runId: activity.runId,
-    __o: { runId: activity.runId },
+    __aurotrone: { runId: activity.runId },
     content: [
       {
         type: "toolCall",

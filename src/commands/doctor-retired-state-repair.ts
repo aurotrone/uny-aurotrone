@@ -7,7 +7,7 @@ import { listRetiredRuntimeStateFiles } from "../infra/state-migrations.retired-
 import { migrateRetiredRuntimeState } from "../infra/state-migrations.retired-runtime.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
 import { resolveLegacyInstalledPluginIndexStorePath } from "../plugins/installed-plugin-index-store-path.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 
 function listRetiredDoctorStateFiles(env: NodeJS.ProcessEnv) {
   const stateDir = resolveStateDir(env);
@@ -38,7 +38,7 @@ export async function repairRetiredDoctorState(
     label: "retired state",
     releaseLabel: "Retired state",
     run: async (stateEnv) => {
-      const maintenance = getODatabaseMaintenanceScope();
+      const maintenance = getAurotroneDatabaseMaintenanceScope();
       if (!maintenance) {
         throw new Error("Retired state repair requires exclusive maintenance ownership");
       }

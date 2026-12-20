@@ -11,7 +11,7 @@ import { loadSessionEntryForAdmission } from "../../../config/sessions/session-a
 import { createSessionActorFactory } from "../../../config/sessions/session-actor-durable.js";
 import * as messageRewrite from "../../../config/sessions/session-message-rewrite-domain.js";
 import { withOwnedSessionTranscriptWrites } from "../../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import { readDatabasePathIdentitySync } from "../../../infra/sqlite-worker-identity.js";
 import type { Context } from "../../../llm/types.js";
 import { finalizeRuntimePromptImages } from "../../../media/runtime-prompt-image-provenance.js";
@@ -24,9 +24,9 @@ import {
 } from "../../../sessions/user-turn-transcript.message.js";
 import { readTranscriptMessages } from "../../../sessions/user-turn-transcript.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { RESTART_RECOVERY_INTERRUPTION_NOTE } from "../../restart-recovery-prompt.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
 import {
@@ -63,12 +63,12 @@ registerAgentSessionLoopTestLifecycle();
 const toolProjectionSessionId = "projection-dispatch";
 const sessionId = modelPromptSessionId;
 
-async function prepareTarget(state: OTestState, label: string, config?: OConfig) {
+async function prepareTarget(state: AurotroneTestState, label: string, config?: AurotroneConfig) {
   const target = {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${label}`,
-    storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     ...(config ? { config } : {}),
   };
   setRuntimeConfigSnapshot(config ?? {});
@@ -121,12 +121,12 @@ function promptImages(buffer: Buffer) {
 
 describe("durable model prompt projection at provider dispatch", () => {
   it.each([false, true])("keeps input and context on reopen (%s)", async (precommitted) => {
-    await withOTestState({ label: "actor-prompt-projection" }, async (state) => {
+    await withAurotroneTestState({ label: "actor-prompt-projection" }, async (state) => {
       const target = {
         agentId: "main",
         sessionId,
         sessionKey: "agent:main:actor-prompt-projection",
-        storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
       };
       await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
       const { databaseClaim } = await loadSessionEntryForAdmission(target);
@@ -249,7 +249,7 @@ describe("durable model prompt projection at provider dispatch", () => {
             );
             expect(user).toMatchObject({
               type: "message",
-              message: { __o: { modelPromptProjection: { version: 1, text: expected } } },
+              message: { __aurotrone: { modelPromptProjection: { version: 1, text: expected } } },
             });
             const contextParent = expectDefined(
               precommitted
@@ -263,7 +263,7 @@ describe("durable model prompt projection at provider dispatch", () => {
             expect(entries).toContainEqual(
               expect.objectContaining({
                 type: "custom_message",
-                customType: "o.runtime-context",
+                customType: "aurotrone.runtime-context",
                 parentId: contextParent.id,
                 content: "Synthetic runtime",
                 details: expect.objectContaining({
@@ -292,7 +292,7 @@ describe("durable model prompt projection at provider dispatch", () => {
   });
 
   it("preserves resized image request prefixes after an aborted turn, retries, and reopen", async () => {
-    await withOTestState({ label: "model-prompt-projection" }, async (state) => {
+    await withAurotroneTestState({ label: "model-prompt-projection" }, async (state) => {
       const imagePath = path.join(state.workspaceDir, "prompt-image.png");
       const imageBuffer = createSolidPngBuffer(3064, 2228, { r: 12, g: 34, b: 56 });
       await fs.writeFile(imagePath, imageBuffer);
@@ -406,14 +406,14 @@ describe("durable model prompt projection at provider dispatch", () => {
         expect(message).toMatchObject({
           content: text,
           idempotencyKey: `projection:${index + 1}:user`,
-          __o: { modelPromptProjection: { version: 1, text } },
+          __aurotrone: { modelPromptProjection: { version: 1, text } },
         });
       }
       expect(serialized).not.toContain("modelPromptProjection");
-      expect(users[0]).toHaveProperty("__o.media", [
+      expect(users[0]).toHaveProperty("__aurotrone.media", [
         expect.objectContaining({ path: imagePath, contentType: "image/png" }),
       ]);
-      expect(users[0]).not.toHaveProperty("__o.mediaImageBlockFactIndexes");
+      expect(users[0]).not.toHaveProperty("__aurotrone.mediaImageBlockFactIndexes");
     });
   });
 
@@ -422,7 +422,7 @@ describe("durable model prompt projection at provider dispatch", () => {
   )(
     "keeps one dispatched user turn across fallback ($imageCount images, enriched=$enriched)",
     async ({ imageCount, enriched }) => {
-      await withOTestState({ label: "fallback-model-projection" }, async (state) => {
+      await withAurotroneTestState({ label: "fallback-model-projection" }, async (state) => {
         const target = await prepareTarget(state, "fallback-model-projection");
         const original = "Keep the original user request.";
         const firstProjection = enriched ? "Original request with captured context." : original;
@@ -570,7 +570,7 @@ describe("durable model prompt projection at provider dispatch", () => {
             : original,
           idempotencyKey: "fallback:user",
         });
-        expect(users[0]).toHaveProperty("__o.modelPromptProjection", {
+        expect(users[0]).toHaveProperty("__aurotrone.modelPromptProjection", {
           version: 1,
           text: firstProjection,
         });
@@ -581,7 +581,7 @@ describe("durable model prompt projection at provider dispatch", () => {
   it.each(["capture", "dispatch"] as const)(
     "appends late media resolved during %s without rewriting the frozen prompt",
     async (phase) => {
-      await withOTestState({ label: "dispatch-late-media-projection" }, async (state) => {
+      await withAurotroneTestState({ label: "dispatch-late-media-projection" }, async (state) => {
         const target = {
           ...(await prepareTarget(state, "dispatch-late-media-projection")),
           sessionEntry: { sessionId, updatedAt: 1 },
@@ -663,24 +663,24 @@ describe("durable model prompt projection at provider dispatch", () => {
           expect.objectContaining({
             content: original.text,
             idempotencyKey: original.idempotencyKey,
-            __o: { modelPromptProjection: { version: 1, text: "enriched image request" } },
+            __aurotrone: { modelPromptProjection: { version: 1, text: "enriched image request" } },
           }),
           expect.objectContaining({
             content: "",
             idempotencyKey: `${original.idempotencyKey}:late-media`,
-            __o: {
+            __aurotrone: {
               lateMedia: true,
               media: [expect.objectContaining({ path: imagePath, contentType: "image/png" })],
             },
           }),
         ]);
-        expect(users[1]).not.toHaveProperty("__o.modelPromptProjection");
+        expect(users[1]).not.toHaveProperty("__aurotrone.modelPromptProjection");
       });
     },
   );
 
   it("freezes a compacted keyless turn before dispatch without transferring it to the retained turn", async () => {
-    await withOTestState({ label: "compacted-model-prompt-projection" }, async (state) => {
+    await withAurotroneTestState({ label: "compacted-model-prompt-projection" }, async (state) => {
       const target = {
         ...(await prepareTarget(state, "compacted-model-prompt-projection")),
         sessionEntry: { sessionId, updatedAt: 1 },
@@ -744,7 +744,7 @@ describe("durable model prompt projection at provider dispatch", () => {
   ])(
     "replays an inter-session turn with its stored provenance envelope: $body body",
     async ({ nested, hook, restart }) => {
-      await withOTestState({ label: "inter-session-model-prompt" }, async (state) => {
+      await withAurotroneTestState({ label: "inter-session-model-prompt" }, async (state) => {
         const target = {
           ...(await prepareTarget(
             state,
@@ -829,7 +829,7 @@ describe("durable model prompt projection at provider dispatch", () => {
   );
 
   it("sends the transcript text when an earlier candidate dispatched without a projection", async () => {
-    await withOTestState({ label: "dispatched-fallback-projection" }, async (state) => {
+    await withAurotroneTestState({ label: "dispatched-fallback-projection" }, async (state) => {
       const target = {
         ...(await prepareTarget(state, "dispatched-fallback-projection")),
         sessionEntry: { sessionId, updatedAt: 1 },

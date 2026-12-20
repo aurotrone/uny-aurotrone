@@ -164,8 +164,8 @@ async function labeled() {
     }
     throw new Error("unexpected fetch: " + url);
   });
-  await harness.o.labelTab("ABCDEF123456", "docs");
-  await harness.o.labelTab("ABC999", "app");
+  await harness.aurotrone.labelTab("ABCDEF123456", "docs");
+  await harness.aurotrone.labelTab("ABC999", "app");
   return harness;
 }
 
@@ -213,9 +213,9 @@ describe("browser tab selection and ownership", () => {
       throw new Error("unexpected fetch: " + url);
     });
     state.resolved.ssrfPolicy = {};
-    await o.openTab("about:blank", { label: "good" });
+    await aurotrone.openTab("about:blank", { label: "good" });
     const aliases = structuredClone(runtime.tabAliases);
-    await expect(o.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
+    await expect(aurotrone.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
       /private|blocked|ssrf/i,
     );
     expect(runtime.lastTargetId).toBe("GOOD");
@@ -231,10 +231,10 @@ describe("browser tab selection and ownership", () => {
     mockCreatedTarget("UNDISCOVERED", "https://example.com/final");
     const { aurotrone, runtime, fetchMock } = listOnly(() => [page("GOOD")]);
     runtime.running = mockLaunchedChrome(vi.fn(), 1234);
-    await o.listTabs();
+    await aurotrone.listTabs();
     runtime.lastTargetId = "GOOD";
     const aliases = structuredClone(runtime.tabAliases);
-    const opening = o.openTab("https://example.com/start", { label: "undiscovered" });
+    const opening = aurotrone.openTab("https://example.com/start", { label: "undiscovered" });
     await vi.advanceTimersByTimeAsync(2_100);
     await expect(opening).resolves.toEqual({
       targetId: "UNDISCOVERED",
@@ -246,7 +246,7 @@ describe("browser tab selection and ownership", () => {
     expect(runtime.lastTargetId).toBe("GOOD");
     expect(runtime.tabAliases).toEqual(aliases);
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/json/close/"))).toBe(false);
-    await expect(o.ensureTabAvailable()).resolves.toMatchObject({
+    await expect(aurotrone.ensureTabAvailable()).resolves.toMatchObject({
       targetId: "GOOD",
       tabId: "t1",
     });
@@ -276,7 +276,7 @@ describe("browser tab selection and ownership", () => {
       };
       const aliases = structuredClone(runtime.tabAliases);
       await expect(
-        o.openTab("https://example.com", { label: "unsettled" }),
+        aurotrone.openTab("https://example.com", { label: "unsettled" }),
       ).resolves.toEqual({
         targetId: "UNSETTLED",
         title: transport === "CDP" ? "" : "UNSETTLED",
@@ -299,7 +299,7 @@ describe("browser tab selection and ownership", () => {
   it("rejects invalid labels before any browser mutation", async () => {
     const create = vi.spyOn(cdp, "createTargetViaCdp");
     const { aurotrone, runtime, fetchMock } = listOnly(() => []);
-    await expect(o.openTab("about:blank", { label: "not allowed" })).rejects.toThrow(
+    await expect(aurotrone.openTab("about:blank", { label: "not allowed" })).rejects.toThrow(
       /tab label/i,
     );
     expect(create).not.toHaveBeenCalled();
@@ -309,7 +309,7 @@ describe("browser tab selection and ownership", () => {
 
   it("retains dashboard and just-opened tabs when evicting excess managed tabs", async () => {
     const { aurotrone, runtime, closed, cleanup } = setupManagedTabEviction();
-    const opened = await o.openTab("http://127.0.0.1:3009");
+    const opened = await aurotrone.openTab("http://127.0.0.1:3009");
     expect(opened).toMatchObject({
       targetId: "NEW",
       ownership: {
@@ -333,7 +333,7 @@ describe("browser tab selection and ownership", () => {
         })),
       ),
     );
-    await o.openTab("http://127.0.0.1:3009");
+    await aurotrone.openTab("http://127.0.0.1:3009");
     await cleanup.promise;
     expect(closed).toEqual(["http://127.0.0.1:18800/json/close/OLD2"]);
   });
@@ -347,7 +347,7 @@ describe("browser tab selection and ownership", () => {
         })),
       ),
     );
-    await o.openTab("http://127.0.0.1:3009");
+    await aurotrone.openTab("http://127.0.0.1:3009");
     await cleanup.promise;
     expect(closed).toEqual(["http://127.0.0.1:18800/json/close/OLD3"]);
   });
@@ -404,7 +404,7 @@ describe("browser tab selection and ownership", () => {
       retainedDashboardRecord("OLD1"),
       ...(record.dashboard ? [record] : []),
     ]);
-    await o.openTab("http://127.0.0.1:3009");
+    await aurotrone.openTab("http://127.0.0.1:3009");
     await cleanup.promise;
     expect(closed).toEqual([`http://127.0.0.1:18800/json/close/${scenario.expected}`]);
   });
@@ -427,7 +427,7 @@ describe("browser tab selection and ownership", () => {
     });
     runtime.running = mockLaunchedChrome(vi.fn(), 1234);
     try {
-      expect((await o.openTab("http://127.0.0.1:3009")).targetId).toBe("NEW");
+      expect((await aurotrone.openTab("http://127.0.0.1:3009")).targetId).toBe("NEW");
       await started.promise;
       expect(requests).toEqual(["http://127.0.0.1:18800/json/close/OLD8"]);
     } finally {
@@ -446,13 +446,13 @@ describe("browser tab selection and ownership", () => {
       throw new Error("unexpected fetch: " + url);
     }, state);
     runtime.running = mockLaunchedChrome(vi.fn(), 1234);
-    expect((await o.openTab("about:blank")).targetId).toBe("NEW");
+    expect((await aurotrone.openTab("about:blank")).targetId).toBe("NEW");
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/json/close/"))).toBe(false);
   });
 
   it("blocks file URLs before HTTP tab creation", async () => {
     const { aurotrone, fetchMock } = listOnly(() => []);
-    await expect(o.openTab("file:///etc/passwd")).rejects.toBeInstanceOf(
+    await expect(aurotrone.openTab("file:///etc/passwd")).rejects.toBeInstanceOf(
       InvalidBrowserNavigationUrlError,
     );
     expect(fetchMock).not.toHaveBeenCalled();
@@ -469,7 +469,7 @@ describe("browser tab selection and ownership", () => {
       .mockResolvedValueOnce(page("NEW", "https://example.com"));
     const { state, aurotrone, runtime } = listOnly(() => []);
     state.resolved.ssrfPolicy = {};
-    await expect(o.openTab("https://example.com", { label: "raw" })).resolves.toMatchObject({
+    await expect(aurotrone.openTab("https://example.com", { label: "raw" })).resolves.toMatchObject({
       targetId: "NEW",
       tabId: "t1",
       label: "raw",
@@ -507,7 +507,7 @@ describe("browser tab selection and ownership", () => {
     vi.spyOn(cdpHelpers, "fetchJson").mockResolvedValue(page("RAW_BLOCKED", "https://example.com"));
     const { state, aurotrone, runtime } = listOnly(() => []);
     state.resolved.ssrfPolicy = {};
-    await expect(o.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
+    await expect(aurotrone.openTab("https://example.com", { label: "blocked" })).rejects.toThrow(
       /private|blocked|ssrf/i,
     );
     expect(runtime.lastTargetId).toBeNull();
@@ -542,7 +542,7 @@ describe("browser tab selection and ownership", () => {
     });
     const { state, aurotrone } = listOnly(() => []);
     state.resolved.ssrfPolicy = {};
-    const selected = await o.ensureTabAvailable();
+    const selected = await aurotrone.ensureTabAvailable();
     expect(selected).toMatchObject({
       targetId: "NEW",
       title: "Listed",
@@ -558,24 +558,24 @@ describe("browser tab selection and ownership", () => {
     const same = "https://app.example/same";
     let targets = [page("OLD_LEFT", same), page("OLD_RIGHT", same)];
     const { aurotrone, runtime } = listOnly(() => targets);
-    expect((await o.listTabs()).map((tab) => [tab.targetId, tab.tabId])).toEqual([
+    expect((await aurotrone.listTabs()).map((tab) => [tab.targetId, tab.tabId])).toEqual([
       ["OLD_LEFT", "t1"],
       ["OLD_RIGHT", "t2"],
     ]);
-    await o.labelTab("t1", "left");
-    await o.labelTab("t2", "right");
+    await aurotrone.labelTab("t1", "left");
+    await aurotrone.labelTab("t2", "right");
     runtime.lastTargetId = "OLD_LEFT";
     targets = [page("NEW_RIGHT", same), page("NEW_LEFT", same)];
-    await expect(o.listTabs()).resolves.toEqual([
+    await expect(aurotrone.listTabs()).resolves.toEqual([
       expect.objectContaining({ targetId: "NEW_RIGHT", tabId: "t3", suggestedTargetId: "t3" }),
       expect.objectContaining({ targetId: "NEW_LEFT", tabId: "t4", suggestedTargetId: "t4" }),
     ]);
     expect(runtime.lastTargetId).toBe("OLD_LEFT");
-    await expect(o.ensureTabAvailable("left")).rejects.toThrow(/tab not found/i);
-    await expect(o.ensureTabAvailable()).rejects.toThrow(/tab not found/i);
-    await o.labelTab("t3", "fresh-right");
+    await expect(aurotrone.ensureTabAvailable("left")).rejects.toThrow(/tab not found/i);
+    await expect(aurotrone.ensureTabAvailable()).rejects.toThrow(/tab not found/i);
+    await aurotrone.labelTab("t3", "fresh-right");
     targets = [page("NEW_LEFT", same), page("NEWER_RIGHT", same)];
-    await expect(o.listTabs()).resolves.toEqual([
+    await expect(aurotrone.listTabs()).resolves.toEqual([
       expect.objectContaining({ targetId: "NEW_LEFT", tabId: "t4" }),
       expect.objectContaining({
         targetId: "NEWER_RIGHT",
@@ -608,7 +608,7 @@ describe("browser tab selection and ownership", () => {
       throw new Error("unexpected fetch: " + url);
     });
     await expect(
-      o.openTab("http://127.0.0.1:8080", { requireDurableOwnership: true }),
+      aurotrone.openTab("http://127.0.0.1:8080", { requireDurableOwnership: true }),
     ).rejects.toThrow(/could not verify durable ownership/);
     expect(closed).toEqual(["http://127.0.0.1:18800/json/close/CREATED"]);
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes(":19999"))).toBe(false);
@@ -647,7 +647,7 @@ describe("browser tab selection and ownership", () => {
     });
     const controller = new AbortController();
     const error = new Error("caller aborted managed ownership probe");
-    const opening = o.openTab("http://127.0.0.1:8080", { signal: controller.signal });
+    const opening = aurotrone.openTab("http://127.0.0.1:8080", { signal: controller.signal });
     await started.promise;
     controller.abort(error);
     expect(versionSignal?.aborted).toBe(true);
@@ -657,18 +657,18 @@ describe("browser tab selection and ownership", () => {
 
   it("resolves a case-insensitive raw prefix at every operation boundary", async () => {
     const label = await labeled();
-    expect((await label.o.labelTab("abcdef", "parity")).targetId).toBe("ABCDEF123456");
+    expect((await label.aurotrone.labelTab("abcdef", "parity")).targetId).toBe("ABCDEF123456");
     const ensure = await labeled();
-    expect((await ensure.o.ensureTabAvailable("abcdef")).targetId).toBe("ABCDEF123456");
+    expect((await ensure.aurotrone.ensureTabAvailable("abcdef")).targetId).toBe("ABCDEF123456");
     const focus = await labeled();
-    await focus.o.focusTab("abcdef");
+    await focus.aurotrone.focusTab("abcdef");
     expect(
       focus.fetchMock.mock.calls.some(([url]) =>
         String(url).endsWith("/json/activate/ABCDEF123456"),
       ),
     ).toBe(true);
     const close = await labeled();
-    expect(await close.o.closeTab("abcdef")).toBe("ABCDEF123456");
+    expect(await close.aurotrone.closeTab("abcdef")).toBe("ABCDEF123456");
     expect(
       close.fetchMock.mock.calls.some(([url]) => String(url).endsWith("/json/close/ABCDEF123456")),
     ).toBe(true);
@@ -676,19 +676,19 @@ describe("browser tab selection and ownership", () => {
 
   it("rejects ambiguous raw prefixes at every operation boundary", async () => {
     const label = await labeled();
-    await expect(label.o.labelTab("ABC", "parity")).rejects.toBeInstanceOf(
+    await expect(label.aurotrone.labelTab("ABC", "parity")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
     const ensure = await labeled();
-    await expect(ensure.o.ensureTabAvailable("ABC")).rejects.toBeInstanceOf(
+    await expect(ensure.aurotrone.ensureTabAvailable("ABC")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
     const focus = await labeled();
-    await expect(focus.o.focusTab("ABC")).rejects.toBeInstanceOf(
+    await expect(focus.aurotrone.focusTab("ABC")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
     const close = await labeled();
-    await expect(close.o.closeTab("ABC")).rejects.toBeInstanceOf(
+    await expect(close.aurotrone.closeTab("ABC")).rejects.toBeInstanceOf(
       BrowserTargetAmbiguousError,
     );
   });
@@ -702,7 +702,7 @@ describe("browser tab selection and ownership", () => {
       vi.useFakeTimers();
       const { aurotrone, runtime, closeRequests } = closingTab(listsBeforeGone);
 
-      const closing = o.closeTab("POPUP");
+      const closing = aurotrone.closeTab("POPUP");
       await vi.advanceTimersByTimeAsync(CLOSE_TAB_VERIFY_POLL_MS * listsBeforeGone);
 
       await expect(closing).resolves.toBe("POPUP");
@@ -716,7 +716,7 @@ describe("browser tab selection and ownership", () => {
     vi.useFakeTimers();
     const { aurotrone, runtime, closeRequests } = closingTab(Number.POSITIVE_INFINITY);
 
-    const outcome = o.closeTab("POPUP").then(
+    const outcome = aurotrone.closeTab("POPUP").then(
       () => undefined,
       (error: unknown) => error,
     );
@@ -737,7 +737,7 @@ describe("browser tab selection and ownership", () => {
     const { aurotrone, runtime } = closingTab(Number.POSITIVE_INFINITY);
     const controller = new AbortController();
 
-    const outcome = o.closeTab("POPUP", { signal: controller.signal }).then(
+    const outcome = aurotrone.closeTab("POPUP", { signal: controller.signal }).then(
       () => undefined,
       (error: unknown) => error,
     );
@@ -766,7 +766,7 @@ describe("browser tab selection and ownership", () => {
     });
     runtime.lastTargetId = "POPUP";
 
-    await expect(o.closeTab("POPUP")).rejects.toMatchObject({
+    await expect(aurotrone.closeTab("POPUP")).rejects.toMatchObject({
       name: "BrowserError",
       message: expect.stringMatching(
         /tab POPUP may still be open.*rate limit.*before closing again/s,

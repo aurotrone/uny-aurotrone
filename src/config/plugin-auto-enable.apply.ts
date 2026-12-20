@@ -15,7 +15,7 @@ import type {
   PluginAutoEnableResult,
   PluginAutoEnableRuntimePreparation,
 } from "./plugin-auto-enable.types.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 let sameTurnApplyCache: PluginAutoEnableConfigCache | undefined;
 let sameTurnApplyCacheClearScheduled = false;
@@ -49,7 +49,7 @@ function getOrCreateWeakMap<K extends object, ChildKey extends object, V>(
 }
 
 export function materializePluginAutoEnableCandidates(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   candidates: readonly PluginAutoEnableCandidate[];
   env?: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;

@@ -12,7 +12,7 @@ function runWithStubbedKubectl(
   deleteKustomizeStatus = 0,
   clusterStatus = 0,
 ) {
-  const root = tempDirs.make("o-k8s-delete-");
+  const root = tempDirs.make("aurotrone-k8s-delete-");
   const logPath = path.join(root, "kubectl.log");
   writeFileSync(logPath, "");
 
@@ -90,7 +90,7 @@ it.each([
             `delete -k ${path.resolve("scripts/k8s/manifests")} -n ${namespace} --ignore-not-found`,
             ...(status
               ? []
-              : [`delete secret o-secrets -n ${namespace} --ignore-not-found`]),
+              : [`delete secret aurotrone-secrets -n ${namespace} --ignore-not-found`]),
           ]),
     ]);
     if (status) {

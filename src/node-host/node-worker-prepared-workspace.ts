@@ -11,7 +11,7 @@ import {
   currentProcessExecutionGeneration,
   processExecutionWitnessFallbackReason,
 } from "../process/process-execution-witness.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import type {
   NodeWorkerPreparedWorkspaceInput,
   NodeWorkerPreparedWorkspaceResult,
@@ -75,7 +75,7 @@ export class NodeWorkerPreparedWorkspaceRuntime {
   >();
   constructor(
     home: string,
-    options: Pick<OStateDatabaseOptions, "env" | "path">,
+    options: Pick<AurotroneStateDatabaseOptions, "env" | "path">,
     private readonly hashMemos: Map<string, WorkspaceHashMemo>,
     enabled: boolean,
     private readonly isolation?: NodeWorkerCommandIsolation,

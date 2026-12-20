@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-openwebui-e2e" AUROTRONE_OPENWEBUI_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-openwebui-e2e" AUROTRONE_OPENWEBUI_E2E_IMAGE)"
 OPENWEBUI_IMAGE="${OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f}"
 MAX_MEMORY_MIB="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_OPENWEBUI_MAX_MEMORY_MIB 8192)"
 MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_OPENWEBUI_MAX_CPU_PERCENT 1600)"
@@ -20,9 +20,9 @@ WEBUI_PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_OPENWEBUI_PORT 8080)"
 TOKEN="openwebui-e2e-$(date +%s)-$$"
 ADMIN_EMAIL="${AUROTRONE_OPENWEBUI_ADMIN_EMAIL:-openwebui-e2e@example.com}"
 ADMIN_PASSWORD="${AUROTRONE_OPENWEBUI_ADMIN_PASSWORD:-OpenWebUI-E2E-Password-$(date +%s)-$$}"
-NET_NAME="o-openwebui-e2e-$$"
-GW_NAME="o-openwebui-gateway-$$"
-OW_NAME="o-openwebui-$$"
+NET_NAME="aurotrone-openwebui-e2e-$$"
+GW_NAME="aurotrone-openwebui-gateway-$$"
+OW_NAME="aurotrone-openwebui-$$"
 PROVIDER_TIMEOUT_SECONDS="${AUROTRONE_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS:-900}"
 DOCKER_PULL_TIMEOUT="${AUROTRONE_OPENWEBUI_DOCKER_PULL_TIMEOUT:-600s}"
 SMOKE_MODE="${OPENWEBUI_SMOKE_MODE:-${AUROTRONE_OPENWEBUI_SMOKE_MODE:-chat}}"
@@ -71,9 +71,9 @@ if [[ -z "$OPENAI_API_KEY_VALUE" ]]; then
   exit 2
 fi
 
-STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/o-openwebui-stats.XXXXXX")"
-PROBE_LOG="$(mktemp "${TMPDIR:-/tmp}/o-openwebui-probe.XXXXXX")"
-STATS_STOP_FILE="$(mktemp "${TMPDIR:-/tmp}/o-openwebui-stats-stop.XXXXXX")"
+STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-openwebui-stats.XXXXXX")"
+PROBE_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-openwebui-probe.XXXXXX")"
+STATS_STOP_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-openwebui-stats-stop.XXXXXX")"
 STATS_PIDS=()
 
 cleanup() {
@@ -150,18 +150,18 @@ docker_e2e_docker_cmd run -d \
   "$IMAGE_NAME" \
   bash -lc '
     set -euo pipefail
-    source scripts/lib/o-e2e-instance.sh
-    entry="$(o_e2e_resolve_entrypoint)"
+    source scripts/lib/aurotrone-e2e-instance.sh
+    entry="$(aurotrone_e2e_resolve_entrypoint)"
 
     openai_api_key="${OPENAI_API_KEY:?OPENAI_API_KEY required}"
-    batch_file="$(mktemp /tmp/o-openwebui-config.XXXXXX.json)"
+    batch_file="$(mktemp /tmp/aurotrone-openwebui-config.XXXXXX.json)"
     AUROTRONE_CONFIG_BATCH_PATH="$batch_file" node scripts/e2e/lib/fixture.mjs openwebui-config "$openai_api_key"
     node "$entry" config set --batch-file "$batch_file" >/dev/null
     rm -f "$batch_file"
     node scripts/e2e/lib/fixture.mjs openwebui-workspace
     node "$entry" doctor --fix --yes --force >/dev/null
 
-    o_e2e_exec_gateway "$entry" '"$PORT"' lan /tmp/openwebui-gateway.log
+    aurotrone_e2e_exec_gateway "$entry" '"$PORT"' lan /tmp/openwebui-gateway.log
   ' >/dev/null
 start_openwebui_stats_sampler
 
@@ -179,7 +179,7 @@ docker_e2e_docker_cmd run -d \
   --network "$NET_NAME" \
   -e ENV=prod \
   -e WEBUI_NAME="Aurotrone E2E" \
-  -e WEBUI_SECRET_KEY="o-openwebui-e2e-secret-key-v1" \
+  -e WEBUI_SECRET_KEY="aurotrone-openwebui-e2e-secret-key-v1" \
   -e OFFLINE_MODE=True \
   -e ENABLE_VERSION_UPDATE_CHECK=False \
   -e ENABLE_PERSISTENT_CONFIG=False \
@@ -194,7 +194,7 @@ docker_e2e_docker_cmd run -d \
   -e WEBUI_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
   -e WEBUI_ADMIN_NAME="Aurotrone E2E" \
   -e ENABLE_SIGNUP=False \
-  -e DEFAULT_MODELS="o/default" \
+  -e DEFAULT_MODELS="aurotrone/default" \
   "$OPENWEBUI_IMAGE" >/dev/null
 
 echo "Waiting for Open WebUI..."

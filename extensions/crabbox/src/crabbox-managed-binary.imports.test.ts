@@ -1,4 +1,4 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 

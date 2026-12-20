@@ -244,7 +244,7 @@ it("lets a shadow-root confirmation own Escape without leaving Settings", async 
   settingsShell();
   const container = append(document.createElement("div"));
   const shadow = container.attachShadow({ mode: "open" });
-  const modal = shadow.appendChild(document.createElement("o-modal-dialog"));
+  const modal = shadow.appendChild(document.createElement("aurotrone-modal-dialog"));
   const cancel = modal.appendChild(document.createElement("button"));
 
   onTestFinished(restoreDialogPolyfill);
@@ -281,7 +281,7 @@ it.each(["operator.write", "operator.sessions.write"])(
     const togglePalette = vi.fn();
     const shell = navigationShell(nativeSessionContext("agent/a", { scopes: [scope] }));
     shell.elements.commandPalette = Object.assign(
-      document.createElement("o-command-palette"),
+      document.createElement("aurotrone-command-palette"),
       {
         custodianAvailable: false,
         desktopAvailable: false,
@@ -362,10 +362,10 @@ it.each(["modal", "onboarding", "read-only", "unavailable", "offline"])(
     }
     const modal = document.createElement("div");
     if (guard === "modal") {
-      (document.AurotroneModalLayers ??= new Set()).add(modal);
+      (document.openAuroModalLayers ??= new Set()).add(modal);
     }
     onTestFinished(() => {
-      document.AurotroneModalLayers?.delete(modal);
+      document.openAuroModalLayers?.delete(modal);
     });
     const key = keydown({ key: "O", code: "KeyO", metaKey: true, shiftKey: true });
     document.dispatchEvent(key);
@@ -462,7 +462,7 @@ it("does not start a native session during onboarding", () => {
 
 it("deduplicates native nav state reports", () => {
   const postMessage = vi.fn();
-  Object.assign(window, { webkit: { messageHandlers: { oNav: { postMessage } } } });
+  Object.assign(window, { webkit: { messageHandlers: { aurotroneNav: { postMessage } } } });
   const runtime = bootstrapApplication();
   onTestFinished(() => runtime.stop());
   runtime.context.navigation.update({ navCollapsed: false, navWidth: 280 });

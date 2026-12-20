@@ -5,7 +5,7 @@ import {
   retryTransientMemoryRead,
   type MemorySource,
   type MemoryWorkspaceFiles,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { readSessionResetRecallCutoffMetadata } from "../session-reset-recall-metadata.js";
 import { prepareSessionIndexInWorker } from "./manager-cpu-worker-runtime.js";
 import type { MemoryIndexEntry } from "./manager-index-preparation.js";

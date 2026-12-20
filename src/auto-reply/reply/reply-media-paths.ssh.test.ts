@@ -7,9 +7,9 @@ import type { SandboxContext } from "../../agents/sandbox/types.js";
 import { saveMediaBuffer } from "../../media/store.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import { createReplyMediaPathNormalizer } from "./reply-media-paths.js";
 
@@ -24,7 +24,7 @@ function unexpected(method: string): never {
   throw new Error(`unexpected ${method}`);
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 let sandbox: SandboxContext;
 const bytes = Buffer.from("# Remote draft\nOnly the SSH workspace owns these bytes.\n");
 const mp3 = Buffer.from([0xff, 0xfb, 0x90, 0x00]);
@@ -32,7 +32,7 @@ const readFile = vi.fn<SandboxFsBridge["readFile"]>();
 const dispose = vi.fn();
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   readFile.mockReset().mockResolvedValue(bytes);
   dispose.mockReset();
   const workspaceDir = state.statePath("workspace");

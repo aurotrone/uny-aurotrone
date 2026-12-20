@@ -3,11 +3,11 @@ import {
   buildNodeJoinLink,
   fingerprint,
   parseNodeJoinLink,
-} from "../../packages/o-id-protocol/src/index.js";
-import { buildWorld } from "../../packages/o-id-protocol/src/testing/world.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { buildWorld } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
 import { expectPartialCall } from "../test-utils/expect-partial-call.js";
-import { NodeDiscoveryError, OIdNodeRemovedError } from "./o-id-discovery.js";
-import { runNodeJoin } from "./o-id-join.js";
+import { NodeDiscoveryError, AurotroneIdNodeRemovedError } from "./aurotrone-id-discovery.js";
+import { runNodeJoin } from "./aurotrone-id-join.js";
 
 const mocks = vi.hoisted(() => ({
   load: vi.fn(),
@@ -23,21 +23,21 @@ const mocks = vi.hoisted(() => ({
 // mock-isolation: join orchestration only; enrollment, runner, service and state owners have their own suites.
 vi.mock("./config.js", () => ({
   loadNodeHostConfig: mocks.load,
-  refreshNodeHostOIdTarget: mocks.refresh,
+  refreshNodeHostAurotroneIdTarget: mocks.refresh,
 }));
 // mock-isolation: the prepared manifest is an input here, not the behavior under test.
 vi.mock("./runtime.js", () => ({ prepareNodeHostRuntime: mocks.prepare }));
 // mock-isolation: the runner's connection and persistence are covered by runner.test.ts.
 vi.mock("./runner.js", () => ({ runNodeHost: mocks.run }));
 // mock-isolation: signed enrollment is covered against a real HTTP fixture in its own suite.
-vi.mock("./o-id-enrollment.js", () => ({ enrollNode: mocks.enroll }));
-// mock-isolation: v2 enrollment and route refresh are covered against Discovery fixtures in o-id-v2.test.ts.
-vi.mock("./o-id-v2-enrollment.js", () => ({
+vi.mock("./aurotrone-id-enrollment.js", () => ({ enrollNode: mocks.enroll }));
+// mock-isolation: v2 enrollment and route refresh are covered against Discovery fixtures in aurotrone-id-v2.test.ts.
+vi.mock("./aurotrone-id-v2-enrollment.js", () => ({
   enrollNodeV2: mocks.enrollV2,
   refreshNodeV2Route: mocks.refreshV2,
 }));
 // mock-isolation: never read or create a real node key from this suite.
-vi.mock("./o-id-transport.js", () => ({ loadNodeTunnelKey: mocks.key }));
+vi.mock("./aurotrone-id-transport.js", () => ({ loadNodeTunnelKey: mocks.key }));
 // mock-isolation: never install a real OS service from this suite.
 vi.mock("../cli/node-cli/daemon.js", () => ({ runNodeDaemonInstall: mocks.install }));
 // mock-isolation: keep the host's real Aurotrone config out of this suite.
@@ -71,7 +71,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.load.mockResolvedValue({
     nodeId: "fixture-node",
-    gateway: { kind: "o-id", oId: target },
+    gateway: { kind: "aurotrone-id", aurotroneId: target },
     commands: ["system.run"],
   });
   mocks.prepare.mockResolvedValue(prepared);
@@ -105,7 +105,7 @@ test("signs the actual selected surface, saves after verification, and shares pr
     mocks.enroll.mock.invocationCallOrder[0]!,
   );
   expectPartialCall(mocks.run, {
-    gatewayTarget: { kind: "o-id", oId: target },
+    gatewayTarget: { kind: "aurotrone-id", aurotroneId: target },
     preparedRuntime: prepared,
   });
   expect(mocks.install).not.toHaveBeenCalled();
@@ -156,7 +156,7 @@ test("does not install after a runner exits without a successful first hello", a
   expect(mocks.install).not.toHaveBeenCalled();
 });
 
-const v2Link = `o-node://build.example/join#${new URLSearchParams({ v: "2", auroId: "c:build", generation: "g2", bindingDigest: "A".repeat(43), inviteId: "fbcf4bfb-3a7f-46b8-b817-22218c9f69bf", secret: "B".repeat(42) + "A" })}`;
+const v2Link = `aurotrone-node://build.example/join#${new URLSearchParams({ v: "2", auroId: "c:build", generation: "g2", bindingDigest: "A".repeat(43), inviteId: "fbcf4bfb-3a7f-46b8-b817-22218c9f69bf", secret: "B".repeat(42) + "A" })}`;
 
 test("v2 service join passes the selected manifest and does not hand off the invitation or request capability", async () => {
   const enrolled = { v: 2, requestId: "synthetic-request-capability" };
@@ -175,7 +175,7 @@ test("v2 service join passes the selected manifest and does not hand off the inv
     }),
   );
   expectPartialCall(mocks.run, {
-    gatewayTarget: { kind: "o-id", oId: enrolled },
+    gatewayTarget: { kind: "aurotrone-id", aurotroneId: enrolled },
     preparedRuntime: prepared,
     stopAfterFirstConnect: true,
   });
@@ -194,7 +194,7 @@ test("v2 never falls back to legacy enrollment or service install on refusal", a
   await expect(runNodeJoin(v2Link, { service: true })).rejects.toThrow("Denied");
   await expect(runNodeJoin(v2Link + "&v=1", {})).rejects.toThrow("Invalid");
   mocks.load.mockResolvedValueOnce({
-    gateway: { kind: "o-id", oId: { v: 2, discoveryUrl: "https://v2.example" } },
+    gateway: { kind: "aurotrone-id", aurotroneId: { v: 2, discoveryUrl: "https://v2.example" } },
   });
   await expect(runNodeJoin(link, {})).rejects.toThrow("requires a v2 invitation");
   expect(mocks.enrollV2).toHaveBeenCalledTimes(1);
@@ -215,7 +215,7 @@ const savedV2 = {
 test("v2 join refuses a node that is still admitted and leaves the new invitation unused", async () => {
   mocks.load.mockResolvedValueOnce({
     nodeId: "fixture-node",
-    gateway: { kind: "o-id", oId: savedV2 },
+    gateway: { kind: "aurotrone-id", aurotroneId: savedV2 },
   });
   mocks.refreshV2.mockResolvedValueOnce({ grantId: "grant" });
   await expect(runNodeJoin(v2Link, { service: true })).rejects.toThrow(
@@ -230,7 +230,7 @@ test("v2 join refuses a node that is still admitted and leaves the new invitatio
 test("v2 join keeps the saved node when its admission cannot be confirmed", async () => {
   mocks.load.mockResolvedValueOnce({
     nodeId: "fixture-node",
-    gateway: { kind: "o-id", oId: savedV2 },
+    gateway: { kind: "aurotrone-id", aurotroneId: savedV2 },
   });
   mocks.refreshV2.mockRejectedValueOnce(new NodeDiscoveryError("unavailable"));
   await expect(runNodeJoin(v2Link, {})).rejects.toBeInstanceOf(NodeDiscoveryError);
@@ -243,19 +243,19 @@ test("v2 join enrolls again after the owner removed the node or reset the auro",
   mocks.enrollV2.mockResolvedValue(enrolled);
   mocks.load.mockResolvedValueOnce({
     nodeId: "fixture-node",
-    gateway: { kind: "o-id", oId: savedV2 },
+    gateway: { kind: "aurotrone-id", aurotroneId: savedV2 },
   });
-  mocks.refreshV2.mockRejectedValueOnce(new OIdNodeRemovedError());
+  mocks.refreshV2.mockRejectedValueOnce(new AurotroneIdNodeRemovedError());
   await runNodeJoin(v2Link, {});
   expect(mocks.enrollV2).toHaveBeenCalledTimes(1);
   mocks.load.mockResolvedValueOnce({
     nodeId: "fixture-node",
-    gateway: { kind: "o-id", oId: { ...savedV2, generation: "g1" } },
+    gateway: { kind: "aurotrone-id", aurotroneId: { ...savedV2, generation: "g1" } },
   });
   await runNodeJoin(v2Link, {});
   expect(mocks.refreshV2).toHaveBeenCalledTimes(1);
   expect(mocks.enrollV2).toHaveBeenCalledTimes(2);
   expect(mocks.run).toHaveBeenLastCalledWith(
-    expect.objectContaining({ gatewayTarget: { kind: "o-id", oId: enrolled } }),
+    expect.objectContaining({ gatewayTarget: { kind: "aurotrone-id", aurotroneId: enrolled } }),
   );
 });

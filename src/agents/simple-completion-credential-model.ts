@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import { ensureAuthProfileStoreAsync } from "./auth-profiles/store-runtime.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
@@ -13,7 +13,7 @@ export async function resolveSimpleCompletionAuthStore(params: {
   authStore?: AuthProfileStore;
   onAuthProfiles?: unknown;
   bindAuthOwner?: boolean;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   profileId?: string;
 }): Promise<AuthProfileStore | undefined> {
@@ -35,7 +35,7 @@ export async function resolveSimpleCompletionAuthStore(params: {
 export async function resolveModelForSelectedCredential(params: {
   model: Model;
   auth: ResolvedProviderAuth;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;

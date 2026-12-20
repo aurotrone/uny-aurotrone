@@ -1,6 +1,6 @@
-import type { ImageGenerationRequest } from "o/plugin-sdk/image-generation";
-import { generateImage } from "o/plugin-sdk/image-generation-runtime";
-import * as providerAuth from "o/plugin-sdk/provider-auth-runtime";
+import type { ImageGenerationRequest } from "aurotrone/plugin-sdk/image-generation";
+import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 
@@ -8,8 +8,8 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 

@@ -1,22 +1,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   createEmptyPluginRegistry,
   createRuntimeEnv,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { vi } from "vitest";
 import type { ResolvedZaloAccount } from "../types.js";
 
@@ -56,9 +56,9 @@ export const {
 } = apiMocks;
 
 function installLifecycleModuleMocks() {
-  vi.doMock("o/plugin-sdk/channel-outbound", async () => {
-    const actual = await vi.importActual<typeof import("o/plugin-sdk/channel-outbound")>(
-      "o/plugin-sdk/channel-outbound",
+  vi.doMock("aurotrone/plugin-sdk/channel-outbound", async () => {
+    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-outbound")>(
+      "aurotrone/plugin-sdk/channel-outbound",
     );
     return {
       ...actual,
@@ -86,10 +86,10 @@ const importCachedWebhookModule = createLazyRuntimeModule(
 
 export async function resetLifecycleTestState() {
   waitForLifecycleIngressIdle = undefined;
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   if (lifecycleStateDir) {
     await fs.rm(lifecycleStateDir, {
       recursive: true,
@@ -130,7 +130,7 @@ export async function prepareLifecycleIngress() {
   if (!lifecycleStateDir) {
     previousLifecycleStateDir = process.env.AUROTRONE_STATE_DIR;
     lifecycleStateDir = await fs.realpath(
-      await fs.mkdtemp(path.join(resolvePreferredOTmpDir(), "o-zalo-lifecycle-")),
+      await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-zalo-lifecycle-")),
     );
     process.env.AUROTRONE_STATE_DIR = lifecycleStateDir;
   }
@@ -152,7 +152,7 @@ export async function waitForLifecycleIngress() {
 
 export async function startWebhookLifecycleMonitor(params: {
   account: ResolvedZaloAccount;
-  config: OConfig;
+  config: AurotroneConfig;
   cacheKey: string;
 }) {
   const { account, config, cacheKey } = params;
@@ -161,7 +161,7 @@ export async function startWebhookLifecycleMonitor(params: {
   setActivePluginRegistry(registry);
   const abort = new AbortController();
   const runtime = createRuntimeEnv();
-  const { normalizeSecretInputString } = await import("o/plugin-sdk/secret-input");
+  const { normalizeSecretInputString } = await import("aurotrone/plugin-sdk/secret-input");
   const { monitorZaloProvider } = await loadCachedLifecycleMonitorModule(cacheKey);
   const run = monitorZaloProvider({
     token: "zalo-token",

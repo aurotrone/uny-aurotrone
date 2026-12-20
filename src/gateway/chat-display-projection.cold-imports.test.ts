@@ -32,7 +32,7 @@ describe("display media without Markdown image scanning", () => {
         {
           role: "assistant",
           content: text,
-          oDelivery: { mediaUrls: ["./managed.png"] },
+          aurotroneDelivery: { mediaUrls: ["./managed.png"] },
         },
       ]),
     ).toMatchObject([{ content: visibleText }]);

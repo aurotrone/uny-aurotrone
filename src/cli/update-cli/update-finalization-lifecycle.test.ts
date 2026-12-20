@@ -19,8 +19,8 @@ import { getLogger, resetLogger, setLoggerOverride } from "../../logging/logger.
 import { defaultRuntime } from "../../runtime.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import * as cliExit from "../one-shot-exit.js";
 import { withCliCommandCleanup, withCliProcessScope } from "../runtime-cleanup-scope.js";
 import { closeCliResources } from "../runtime-cleanup.js";
@@ -323,7 +323,7 @@ it("records a nested Doctor refusal before reporting standalone finalization", a
   ).rejects.toThrow("Doctor result recording failed");
   lifecycle.fail();
   expect(stderrWrite.mock.calls.flat().join("\n")).not.toContain(privatePath);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const run = read();
   expect(run).toMatchObject({
     status: "failed",
@@ -556,7 +556,7 @@ it.each(["failed", "completed"] as const)(
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_STATE_DIR", dirs.make("o-finalize-heartbeat-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", dirs.make("aurotrone-finalize-heartbeat-"));
   vi.stubEnv(UPDATE_RUN_ID_ENV, undefined);
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
   stderrWrite = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
@@ -568,7 +568,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetLogger();
   setLoggerOverride(null);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   dirs.cleanup();
 });
@@ -645,7 +645,7 @@ it("uses generous state and plugin budgets while preserving explicit operator bu
 
 it("allows plugins to finish beyond their former aggregate deadline", async () => {
   const phase = "plugins";
-  const databasePath = resolveOStateSqlitePath(process.env);
+  const databasePath = resolveAurotroneStateSqlitePath(process.env);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   for (const file of [databasePath, `${databasePath}-wal`]) {
     fs.writeFileSync(file, "");

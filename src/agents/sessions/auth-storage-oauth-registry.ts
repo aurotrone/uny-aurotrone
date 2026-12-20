@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { OAuthProviderRegistry } from "../../llm/utils/oauth/index.js";
 import type {
   OAuthCredentials,
@@ -27,7 +27,7 @@ export async function loginAuthStorageOAuthProvider(
   authStorage: object,
   providerId: OAuthProviderId,
   callbacks: OAuthLoginCallbacks,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): Promise<OAuthCredentials> {
   const provider = getAuthStorageOAuthProviderRegistry(authStorage).get(providerId);
   if (provider) {
@@ -51,7 +51,7 @@ export async function resolveAuthStoragePluginOAuthCredential(
   providerId: OAuthProviderId,
   credential: OAuthCredentials,
   refresh: boolean,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): Promise<{ apiKey: string; newCredentials: OAuthCredentials } | null> {
   const resolved = await resolveProviderOAuthCredentialWithPlugin({
     provider: providerId,
@@ -69,7 +69,7 @@ export async function resolveAuthStoragePluginOAuthCredential(
 
 export async function canResolveAuthStoragePluginOAuthRefresh(
   providerId: OAuthProviderId,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): Promise<boolean> {
   const capability = await resolveProviderOAuthRefreshCapabilityWithPlugin({
     provider: providerId,

@@ -1,4 +1,4 @@
-import { describeGithubCopilotProviderAuthContract } from "o/plugin-sdk/provider-test-contracts";
+import { describeGithubCopilotProviderAuthContract } from "aurotrone/plugin-sdk/provider-test-contracts";
 import { DEFAULT_COPILOT_MODEL } from "./model-metadata.js";
 
 describeGithubCopilotProviderAuthContract(() => import("./index.js"), DEFAULT_COPILOT_MODEL);

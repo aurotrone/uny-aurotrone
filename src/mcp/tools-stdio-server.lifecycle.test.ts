@@ -25,7 +25,7 @@ describe("tools MCP stdio lifecycle", () => {
     "%s %s (%s): settles real subprocess shutdown",
     async ([version, shutdown, role], { signal }) => {
       await lifetime.run(async () => {
-        const root = lifetime.createTempDir("o-mcp-stdio-");
+        const root = lifetime.createTempDir("aurotrone-mcp-stdio-");
         let child: ChildProcess | undefined;
         const result = await runNodeScript(
           [fixture, role, version, shutdown, root],

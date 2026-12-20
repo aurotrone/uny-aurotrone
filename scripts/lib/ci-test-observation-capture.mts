@@ -223,7 +223,7 @@ export function createCiTestObservationCapture(options: {
             "AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE",
           ].map((key) => [key, env[key] ? readBounded(env[key]) : null]);
           const context = {
-            repository: env.GITHUB_REPOSITORY ?? "o/o",
+            repository: env.GITHUB_REPOSITORY ?? "aurotrone/aurotrone",
             revision: git("HEAD"),
             tree: git("HEAD^{tree}"),
             configDigest: digest([configFiles, options.configuration]),

@@ -19,7 +19,7 @@ describe("resolveBundledSkillsDir", () => {
   });
 
   it("returns AUROTRONE_BUNDLED_SKILLS_DIR override when set", async () => {
-    const overrideDir = path.join(os.tmpdir(), "o-bundled-override");
+    const overrideDir = path.join(os.tmpdir(), "aurotrone-bundled-override");
     process.env.AUROTRONE_BUNDLED_SKILLS_DIR = ` ${overrideDir} `;
     expect(resolveBundledSkillsDir()).toBe(overrideDir);
   });
@@ -27,7 +27,7 @@ describe("resolveBundledSkillsDir", () => {
   it("resolves bundled skills under a flattened dist layout", async () => {
     delete process.env.AUROTRONE_BUNDLED_SKILLS_DIR;
 
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-bundled-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bundled-"));
     await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
 
     await writeSkill({

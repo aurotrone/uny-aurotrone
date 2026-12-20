@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import { createOIdAuthority } from "./authority.js";
-import { memoryStore } from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import { createAurotroneIdAuthority } from "./authority.js";
+import { memoryStore } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 
 const signerLoad = vi.hoisted(() => ({ gate: undefined as Promise<void> | undefined }));
 vi.mock("./gateway-key.js", async (importOriginal) => {
@@ -19,7 +19,7 @@ vi.mock("./gateway-key.js", async (importOriginal) => {
   };
 });
 
-let config: GatewayOIdConfig = {
+let config: GatewayAurotroneIdConfig = {
   enabled: true,
   loaderDomain: "crabd.test",
   discoveryUrl: "https://discovery.example.test",
@@ -31,17 +31,17 @@ let fetchSpy: ReturnType<typeof vi.spyOn>;
 
 function serviceAnswering(body: unknown, status = 200) {
   fetchSpy.mockResolvedValue(new Response(JSON.stringify(body), { status }));
-  return createOIdService({
+  return createAurotroneIdService({
     getConfig: () => config,
     getStateDir: () => stateDir,
     getGatewayServer: () => undefined,
     log: { info: vi.fn(), warn: vi.fn() },
-    createAuthority: async () => createOIdAuthority(memoryStore()),
+    createAuthority: async () => createAurotroneIdAuthority(memoryStore()),
   });
 }
 
 beforeEach(() => {
-  stateDir = mkdtempSync(path.join(tmpdir(), "o-id-auro-name-"));
+  stateDir = mkdtempSync(path.join(tmpdir(), "aurotrone-id-auro-name-"));
   fetchSpy = vi.spyOn(globalThis, "fetch");
 });
 
@@ -78,7 +78,7 @@ describe("Aurotrone ID auro name check", () => {
     });
     expect(
       Object.keys(init.headers as Record<string, string>).map((h) => h.toLowerCase()),
-    ).toContain("o-signature");
+    ).toContain("aurotrone-signature");
   });
 
   it("refuses relayed callers and missing input without calling Discovery", async () => {

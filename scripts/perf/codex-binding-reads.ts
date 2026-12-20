@@ -26,14 +26,14 @@ if (isMainThread) {
   );
   const directory = mkdtempSync(path.join(os.tmpdir(), "codex-binding-read-"));
   const {
-    openOStateDatabase,
-    closeOStateDatabaseAsync,
-    runOStateWriteTransaction,
-  } = await import("../../src/state/o-state-db.js");
+    openAurotroneStateDatabase,
+    closeAurotroneStateDatabaseAsync,
+    runAurotroneStateWriteTransaction,
+  } = await import("../../src/state/aurotrone-state-db.js");
   const env = { ...process.env, AUROTRONE_STATE_DIR: directory };
   let worker: Worker | undefined;
   try {
-    const { db, path: databasePath } = openOStateDatabase({ env });
+    const { db, path: databasePath } = openAurotroneStateDatabase({ env });
     const insert = db.prepare(
       "INSERT INTO plugin_state_entries(plugin_id, namespace, entry_key, value_json, created_at) VALUES (?, ?, ?, ?, ?)",
     );
@@ -42,7 +42,7 @@ if (isMainThread) {
       control: { done: true, owner: "synthetic", turn: index },
     }));
     let seeded = 0;
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => {
         for (let index = 0; index < rowCount; index++) {
           const row = {
@@ -69,7 +69,7 @@ if (isMainThread) {
       { env },
     );
     assert.equal(seeded, jsonBytes);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const counters = new Int32Array(new SharedArrayBuffer(8));
     let bytes = 0;
     const execute = async (command: PluginStateReadCommand) => {
@@ -161,7 +161,7 @@ if (isMainThread) {
     }
   } finally {
     await worker?.terminate();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     rmSync(directory, { recursive: true, force: true });
   }
 } else {

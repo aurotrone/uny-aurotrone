@@ -18,10 +18,10 @@ type ResolveWideAreaDiscoveryDomain =
 const mocks = vi.hoisted(() => ({
   pickPrimaryTailnetIPv4: vi.fn(() => "100.64.0.10"),
   pickPrimaryTailnetIPv6: vi.fn(() => undefined as string | undefined),
-  resolveWideAreaDiscoveryDomain: vi.fn<ResolveWideAreaDiscoveryDomain>(() => "o.internal."),
+  resolveWideAreaDiscoveryDomain: vi.fn<ResolveWideAreaDiscoveryDomain>(() => "aurotrone.internal."),
   writeWideAreaGatewayZone: vi.fn<WriteWideAreaGatewayZone>(async () => ({
     changed: true,
-    zonePath: "/tmp/o.internal.db",
+    zonePath: "/tmp/aurotrone.internal.db",
   })),
   getTailnetHostname: vi.fn(async () => "gateway.tailnet.example.ts.net"),
 }));
@@ -131,7 +131,7 @@ describe("startGatewayDiscovery", () => {
   beforeEach(() => {
     process.env.NODE_ENV = "development";
     delete process.env.VITEST;
-    process.env.AUROTRONE_CLI_PATH = "/usr/local/bin/o";
+    process.env.AUROTRONE_CLI_PATH = "/usr/local/bin/aurotrone";
     delete process.env.AUROTRONE_TAILNET_DNS;
     logs = makeLogs();
   });
@@ -316,7 +316,7 @@ describe("startGatewayDiscovery", () => {
       },
     });
     const discovery = await startDiscovery([service, peer], {
-      discovery: { mdns: { mode: "full" }, wideArea: { domain: "o.internal." } },
+      discovery: { mdns: { mode: "full" }, wideArea: { domain: "aurotrone.internal." } },
       gatewayTls: { enabled: true, fingerprintSha256: "fingerprint" },
       gatewayDirectReachable: true,
     });
@@ -328,7 +328,7 @@ describe("startGatewayDiscovery", () => {
       gatewayDirectReachable: true,
       sshPort: 2222,
       tailnetDns: "gateway.tailnet.example.ts.net",
-      cliPath: "/usr/local/bin/o",
+      cliPath: "/usr/local/bin/aurotrone",
       minimal: false,
     });
     expect(peer.advertise).toHaveBeenCalledOnce();
@@ -340,12 +340,12 @@ describe("startGatewayDiscovery", () => {
       }
       const full = mode === "full";
       expect(latestZoneParams()).toMatchObject({
-        domain: "o.internal.",
+        domain: "aurotrone.internal.",
         gatewayPort: 18789,
         gatewayTlsEnabled: true,
         gatewayTlsFingerprintSha256: "fingerprint",
         gatewayDirectReachable: true,
-        cliPath: full ? "/usr/local/bin/o" : undefined,
+        cliPath: full ? "/usr/local/bin/aurotrone" : undefined,
         sshPort: full ? 2222 : undefined,
       });
     }
@@ -379,7 +379,7 @@ describe("startGatewayDiscovery", () => {
         .mockImplementationOnce(old.acquire)
         .mockResolvedValue({ stop: nextStop });
       const discovery = await startTimedDiscovery([old], {
-        discovery: { mdns: { mode: "full" }, wideArea: { domain: "o.internal." } },
+        discovery: { mdns: { mode: "full" }, wideArea: { domain: "aurotrone.internal." } },
         gatewayTls: { enabled: true, fingerprintSha256: "old-fingerprint" },
       });
       await discovery.update({ gatewayTlsFingerprintSha256: "next-fingerprint" });
@@ -515,7 +515,7 @@ describe("startGatewayDiscovery", () => {
           makeDiscoveryService("late", { advertise: () => lateAdvertisement.promise }),
           ...(boundary === "stop" && !olderGeneration ? [active] : []),
         ],
-        action === "off" ? { discovery: { wideArea: { domain: "o.internal." } } } : {},
+        action === "off" ? { discovery: { wideArea: { domain: "aurotrone.internal." } } } : {},
       );
       if (olderGeneration) {
         await discovery.update({ gatewayDiscoveryServices: [active] });
@@ -560,7 +560,7 @@ describe("startGatewayDiscovery", () => {
   it("fences pending metadata resolution before advertising or writing a stale zone", async () => {
     const service = makeDiscoveryService("bonjour");
     const discovery = await startDiscovery([service], {
-      discovery: { mdns: { mode: "off" }, wideArea: { domain: "o.internal." } },
+      discovery: { mdns: { mode: "off" }, wideArea: { domain: "aurotrone.internal." } },
       tailscaleMode: "serve",
     });
     const resolving = createDeferredCore();

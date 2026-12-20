@@ -35,10 +35,10 @@ beforeEach(async () => {
 
 it("reports the host owner instead of source package repair advice", async () => {
   await write("pnpm-workspace.yaml", "overrides: {aurotrone: 'link:.'}\n");
-  await write("o-install-owner.json", MACOS_APP_INSTALL_OWNER_MARKER);
+  await write("aurotrone-install-owner.json", MACOS_APP_INSTALL_OWNER_MARKER);
   await inspect();
   expect(note).toHaveBeenCalledExactlyOnceWith(
-    "Managed by O.app. Update O.app to update this Gateway.",
+    "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
     "Install",
   );
 });
@@ -127,7 +127,7 @@ it("ignores healthy manifests, absent roots, and packaged lookalikes", async () 
 });
 
 it("preserves legitimate non-self local links", async () => {
-  const link = "link:../o-fork";
+  const link = "link:../aurotrone-fork";
   await write("pnpm-workspace.yaml", `overrides: {aurotrone: '${link}'}\n`);
   await manifest({ dependencies: { aurotrone: link }, devDependencies: { aurotrone: link } });
   await inspect();

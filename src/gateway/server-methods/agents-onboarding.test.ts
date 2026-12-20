@@ -6,10 +6,10 @@ import {
   loadSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { verifySetupInferenceConfig } from "../../system-agent/setup-inference-turn.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as sessionCreation from "../session-create-service.js";
 import {
   completeAgentOnboarding,
@@ -36,12 +36,12 @@ vi.mock(import("../../system-agent/setup-inference-turn.js"), () => ({
 // mock-isolation: test durable transcript publication without a running Gateway event broadcaster.
 vi.mock(import("./session-change-event.js"), () => ({ emitSessionsChanged: vi.fn() }));
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { entries: { main: {} }, defaults: { model: "ollama/test-model" } },
   session: { mainKey: "home" },
 };
 const verified = { ok: true as const, modelRef: "ollama/test-model", latencyMs: 1 };
-function invocation(runtimeConfig: OConfig = cfg, locale?: string) {
+function invocation(runtimeConfig: AurotroneConfig = cfg, locale?: string) {
   return {
     req: { type: "req", id: "creation", method: "agents.create" },
     params: { locale },
@@ -109,8 +109,8 @@ it("rejects failed inference and settings drift before persistence", async () =>
   ).rejects.toThrow("Gateway settings changed");
 });
 it("persists the ordinary greeting before a detached model turn", async () => {
-  await withOTestState({ label: "created-agent-onboarding" }, async () => {
-    const runtimeConfig: OConfig = {
+  await withAurotroneTestState({ label: "created-agent-onboarding" }, async () => {
+    const runtimeConfig: AurotroneConfig = {
       ...cfg,
       agents: { entries: { main: { name: "Scout" } } },
     };
@@ -147,8 +147,8 @@ it("persists the ordinary greeting before a detached model turn", async () => {
 });
 
 it("prepares Template chat without a canned assistant greeting or model run", async () => {
-  await withOTestState({ label: "template-empty-opening" }, async () => {
-    const prospective: OConfig = { ...cfg, agents: { entries: { main: {}, scout: {} } } };
+  await withAurotroneTestState({ label: "template-empty-opening" }, async () => {
+    const prospective: AurotroneConfig = { ...cfg, agents: { entries: { main: {}, scout: {} } } };
     sendInternalChat.mockClear();
     const receipt = await completeAgentOnboarding(invocation(), "scout", {
       config: prospective,
@@ -283,7 +283,7 @@ it("runs a chat-based Template opening hidden, under the agent's own tool policy
 });
 
 it("reports failed transcript admission without changing the already-created agent receipt", async () => {
-  await withOTestState({ label: "onboarding-commit-refused" }, async () => {
+  await withAurotroneTestState({ label: "onboarding-commit-refused" }, async () => {
     const options = invocation();
     options.sessionMutationCommitGuard = () => {
       throw new Error("Fixture session commit refused");
@@ -301,8 +301,8 @@ it("reports failed transcript admission without changing the already-created age
 });
 
 it("reconciles an exact unpublished session when preparation throws after commit", async () => {
-  await withOTestState({ label: "onboarding-lost-preparation-reply" }, async () => {
-    const prospective: OConfig = {
+  await withAurotroneTestState({ label: "onboarding-lost-preparation-reply" }, async () => {
+    const prospective: AurotroneConfig = {
       ...cfg,
       agents: { entries: { main: {}, "pending-fixture": {} } },
     };

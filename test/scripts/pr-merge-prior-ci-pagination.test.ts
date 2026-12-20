@@ -46,7 +46,7 @@ describePosix("prior-CI attempt pagination", () => {
     }
     expect(f.state().mutations).toBe(0);
     expect(
-      f.git(["for-each-ref", "--format=%(refname)", "refs/o/pr-merge-outcomes/123"]),
+      f.git(["for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-merge-outcomes/123"]),
     ).toBe("");
   });
 });

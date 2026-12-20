@@ -44,7 +44,7 @@ import { formatDiagnosticFilenameTimestamp } from "./timestamps.js";
 const DEFAULT_LOG_LIMIT = 5000;
 const DEFAULT_LOG_MAX_BYTES = 1_000_000;
 const SUPPORT_EXPORT_CONFIG_MAX_BYTES = 8 * 1024 * 1024;
-const SUPPORT_EXPORT_PREFIX = "o-diagnostics-";
+const SUPPORT_EXPORT_PREFIX = "aurotrone-diagnostics-";
 const SUPPORT_EXPORT_SUFFIX = ".zip";
 
 type SupportConfigFields = {
@@ -578,7 +578,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
     ]);
   const diagnostics = {
     generatedAt,
-    oVersion: VERSION,
+    aurotroneVersion: VERSION,
     process: {
       platform: process.platform,
       arch: process.arch,
@@ -626,7 +626,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
     jsonSupportBundleFile("config/shape.json", config.shape),
     jsonSupportBundleFile("config/sanitized.json", config.sanitized ?? null),
     jsonlSupportBundleFile(
-      "logs/o-sanitized.jsonl",
+      "logs/aurotrone-sanitized.jsonl",
       logTail.lines.map((line) => JSON.stringify(line)),
     ),
   ];
@@ -694,7 +694,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
     "- `health/gateway-health.json`: sanitized Gateway health snapshot",
     "- `runtime/capabilities.json`: exporting process capabilities and build identity",
     "- `runtime/gateway-capabilities.json`: serving Gateway capabilities, when reachable",
-    "- `logs/o-sanitized.jsonl`: sanitized log summaries and metadata",
+    "- `logs/aurotrone-sanitized.jsonl`: sanitized log summaries and metadata",
     "- `stability/latest.json`: newest payload-free stability bundle, when available",
     "",
     "## Privacy",
@@ -709,7 +709,7 @@ export async function writeDiagnosticSupportExport(options: DiagnosticSupportExp
   const manifest = {
     version: 1 as const,
     generatedAt,
-    oVersion: VERSION,
+    aurotroneVersion: VERSION,
     platform: process.platform,
     arch: process.arch,
     node: process.versions.node,

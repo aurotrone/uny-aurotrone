@@ -1,7 +1,7 @@
 import { access, mkdir, rename, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { getRuntimeConfig } from "../../config/config.js";
@@ -19,16 +19,16 @@ import { autoMigrateLegacyState } from "../../infra/state-migrations.doctor.js";
 import { inspectLegacyAgentDir } from "../../infra/state-migrations.legacy-sessions.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../../plugins/legacy-session-surfaces.types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { unregisterOAgentDatabase } from "../../state/o-agent-db-registry.js";
+import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   noteAuthProfileFileWrite,
   refreshAuthProfileFileState,
@@ -81,10 +81,10 @@ describe("SDK credential migration", () => {
   }
 
   function withAuthState(
-    run: (state: OTestState, agentDir: string) => Promise<void>,
+    run: (state: AurotroneTestState, agentDir: string) => Promise<void>,
     env?: Record<string, string | undefined>,
   ) {
-    return withOTestState(
+    return withAurotroneTestState(
       { layout: "state-only", prefix: "sdk-auth-", env },
       async (state) => {
         const agentDir = state.agentDir("worker");
@@ -99,7 +99,7 @@ describe("SDK credential migration", () => {
   }
 
   async function stageLegacy(
-    state: OTestState,
+    state: AurotroneTestState,
     legacy: AuthProfileStore,
     ownerDir?: string,
   ) {
@@ -111,7 +111,7 @@ describe("SDK credential migration", () => {
     return file;
   }
 
-  async function importLegacy(state: OTestState, legacy: AuthProfileStore) {
+  async function importLegacy(state: AurotroneTestState, legacy: AuthProfileStore) {
     const file = await stageLegacy(state, legacy);
     expectMigrationRequired();
     writeStore(legacy);
@@ -139,17 +139,17 @@ describe("SDK credential migration", () => {
   });
 
   it("keeps a legacy SDK store when Doctor's configured owner differs", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "sdk-legacy-owner", layout: "home", agentEnv: "clear" },
       async (state) => {
         vi.spyOn(os, "homedir").mockReturnValue(state.home);
         const legacyDir = path.join(state.home, ".aurotrone", "agent");
-        const databasePath = path.join(legacyDir, "o-agent.sqlite");
+        const databasePath = path.join(legacyDir, "aurotrone-agent.sqlite");
         await mkdir(path.join(legacyDir, "bin"), { recursive: true });
         await writeFile(path.join(legacyDir, "bin", "fd"), "installed SDK tool");
-        openOAgentDatabase({ agentId: "main", env: state.env, path: databasePath });
-        await closeOAgentDatabaseByPathAsync(databasePath);
-        unregisterOAgentDatabase({ agentId: "main", env: state.env, path: databasePath });
+        openAurotroneAgentDatabase({ agentId: "main", env: state.env, path: databasePath });
+        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+        unregisterAurotroneAgentDatabase({ agentId: "main", env: state.env, path: databasePath });
         await inspectLegacyAgentDir(legacyDir);
         const before = snapshotFiles(legacyDir);
         const cfg = { agents: { entries: { worker: {} } }, plugins: { enabled: false } };
@@ -393,7 +393,7 @@ describe("SDK credential migration", () => {
         writeStore(emptyStore);
         expectMigrationRequired();
         writeStore(apiKeyStore("arcee", { key: localKey }), agentDir);
-        noteAuthProfileFileWrite(path.join(agentDir, "o-agent.sqlite"));
+        noteAuthProfileFileWrite(path.join(agentDir, "aurotrone-agent.sqlite"));
         storage.reload();
         reloadedSelectedCredential = true;
       });
@@ -426,12 +426,12 @@ describe("SDK credential migration", () => {
   });
 });
 
-function sessionTarget(state: OTestState, sessionId: string) {
+function sessionTarget(state: AurotroneTestState, sessionId: string) {
   return {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
-    storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
   };
 }
 
@@ -483,7 +483,7 @@ async function rejectedSession(pending: ReturnType<typeof createTestSession>) {
 }
 
 it("restores prepared session context without waiting for an unrelated database writer", async () => {
-  await withOTestState({ label: "sdk-restored-admission" }, async (state) => {
+  await withAurotroneTestState({ label: "sdk-restored-admission" }, async (state) => {
     const target = sessionTarget(state, "restored");
     await seedTarget(target);
     const manager = SessionManager.open(target, state.workspaceDir);
@@ -492,7 +492,7 @@ it("restores prepared session context without waiting for an unrelated database 
     manager.appendMessage(message);
     const before = await loadTranscriptEvents(target);
     const gate = createEnteredGate();
-    const writer = runOAgentWorkerWrite(
+    const writer = runAurotroneAgentWorkerWrite(
       { agentId: "main", path: target.storePath },
       gate.wait,
     );
@@ -526,7 +526,7 @@ it("restores prepared session context without waiting for an unrelated database 
 it.each(["metadata", "context loading"] as const)(
   "rejects SDK exposure after retargeting during %s initialization",
   async (after) => {
-    await withOTestState({ label: `sdk-metadata-${after}` }, async (state) => {
+    await withAurotroneTestState({ label: `sdk-metadata-${after}` }, async (state) => {
       const original = sessionTarget(state, "sdk-original");
       const replacement = sessionTarget(state, "sdk-replacement");
       await seedTarget(original);
@@ -607,7 +607,7 @@ it.each([
 ] as const)(
   "preserves bounded $selection selection $timing SDK history loading",
   async ({ selection, timing }) => {
-    await withOTestState({ label: "sdk-bounded-selection" }, async (state) => {
+    await withAurotroneTestState({ label: "sdk-bounded-selection" }, async (state) => {
       const target = sessionTarget(state, "bounded-selection");
       await seedTarget(target);
       const source = SessionManager.open(target, state.workspaceDir);
@@ -701,7 +701,7 @@ async function createPersistenceExtensionSession(manager: SessionManager, cwd: s
 }
 
 it("awaits extension entry, name, and label persistence before publishing their results", async () => {
-  await withOTestState({ label: "extension-awaited-persistence" }, async (state) => {
+  await withAurotroneTestState({ label: "extension-awaited-persistence" }, async (state) => {
     const target = sessionTarget(state, "extension-awaited");
     await seedTarget(target);
     const manager = await SessionManager.openAsync(target, state.workspaceDir);
@@ -741,7 +741,7 @@ it.each(
 )(
   "rejects a queued $storage $surface persistence capability closed before admission",
   async ({ storage, surface }) => {
-    await withOTestState({ label: "extension-persistence-revoked" }, async (state) => {
+    await withAurotroneTestState({ label: "extension-persistence-revoked" }, async (state) => {
       const target = sessionTarget(state, "extension-revoked");
       if (storage === "persistent") {
         await seedTarget(target);
@@ -788,7 +788,7 @@ it.each(
 );
 
 it("does not publish a committed session name into a manager retargeted before continuation", async () => {
-  await withOTestState({ label: "session-name-retargeted" }, async (state) => {
+  await withAurotroneTestState({ label: "session-name-retargeted" }, async (state) => {
     const target = sessionTarget(state, "name-original");
     const replacement = sessionTarget(state, "name-replacement");
     await seedTarget(target);
@@ -847,7 +847,7 @@ it("does not publish a committed session name into a manager retargeted before c
 it.each(["SDK initialization", "model transition"] as const)(
   "%s keeps relative-target metadata on its originally admitted physical database",
   async (operation) => {
-    await withOTestState({ label: "metadata-relative-target" }, async (state) => {
+    await withAurotroneTestState({ label: "metadata-relative-target" }, async (state) => {
       const originalCwd = process.cwd();
       const firstDir = state.path("cwd-a");
       const secondDir = state.path("cwd-b");

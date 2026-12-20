@@ -10,16 +10,16 @@ import {
   readDatabasePathIdentity,
 } from "../infra/sqlite-worker-identity.js";
 import type { SqliteWorkerStore } from "../infra/sqlite-worker-store.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
 import {
-  openOAgentSqliteWorkerStore,
-  type OAgentSqliteWorkerStore,
-} from "../state/o-agent-worker-store.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateReadContext } from "../state/o-state-worker-context.js";
+  openAurotroneAgentSqliteWorkerStore,
+  type AurotroneAgentSqliteWorkerStore,
+} from "../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
 import {
   resolveAuthProfileDatabaseOwnerId,
   resolveAuthProfileDatabasePath,
@@ -29,17 +29,17 @@ import type { PersistedPluginModelCatalog } from "./plugin-model-catalog-read.ty
 import type { PluginModelCatalogCredentialOperations } from "./plugin-model-catalog.worker.js";
 
 export async function withPluginModelCatalogWorker<T>(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   prepare: boolean,
   operation: (
     scope: Pick<SqliteWorkerStore<PluginModelCatalogCredentialOperations>, "execute">,
   ) => Promise<T>,
 ): Promise<T> {
-  const execution = await captureOAgentDatabaseExecutionAsync(options);
-  let worker: OAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations> | undefined;
+  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+  let worker: AurotroneAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations> | undefined;
   try {
     if (prepare) {
-      await runOAgentWorkerWrite(options, () =>
+      await runAurotroneAgentWorkerWrite(options, () =>
         execution.prepare(
           createSessionWorkerExecutionSource(
             () => execution.assertCurrent(),
@@ -48,7 +48,7 @@ export async function withPluginModelCatalogWorker<T>(
         ),
       );
     }
-    worker = await openOAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations>(
+    worker = await openAurotroneAgentSqliteWorkerStore<PluginModelCatalogCredentialOperations>(
       options,
       { execution },
       {
@@ -80,7 +80,7 @@ export async function loadPersistedPluginModelCatalogs(
     path: resolveAuthProfileDatabasePath(agentDir),
     env,
   };
-  const root = captureOStateReadContext(resolveOStateSqlitePath(env));
+  const root = captureAurotroneStateReadContext(resolveAurotroneStateSqlitePath(env));
   const controller = new AbortController();
   let reading: Promise<PersistedPluginModelCatalog[]> | undefined;
   const revoke = () => controller.abort(new Error("Plugin catalog read owner was revoked"));
@@ -93,7 +93,7 @@ export async function loadPersistedPluginModelCatalogs(
     root.admission.assertCurrent();
     root.maintenanceScope?.assertAdmission();
   };
-  const unregisterAgent = registerOAgentDatabaseAsyncResource({ ...options, revoke, close });
+  const unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({ ...options, revoke, close });
   try {
     reading = (async () => {
       const identity = await readDatabasePathIdentity(options.path);

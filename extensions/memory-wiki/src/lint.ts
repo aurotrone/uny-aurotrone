@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "o/plugin-sdk/memory-host-markdown";
-import { replaceFileAtomic } from "o/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/memory-host-markdown";
+import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   assessPageFreshness,
   buildClaimContradictionClusters,

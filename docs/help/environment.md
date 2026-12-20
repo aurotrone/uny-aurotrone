@@ -7,7 +7,7 @@ read_when:
 title: "Environment variables"
 ---
 
-Aurotrone pulls environment variables from multiple sources. The normal rule is **never override existing values**. For an O-installed systemd service, the global `.env` may replace only service values that Aurotrone recorded as managed. Operator-owned service values still take precedence.
+Aurotrone pulls environment variables from multiple sources. The normal rule is **never override existing values**. For an Aurotrone-installed systemd service, the global `.env` may replace only service values that Aurotrone recorded as managed. Operator-owned service values still take precedence.
 Workspace `.env` files are a lower-trust source: Aurotrone ignores provider credentials and protected runtime controls from workspace `.env` before applying precedence.
 
 Systemd startup preserves managed process values referenced by config, including
@@ -20,11 +20,11 @@ Gateway process environment.
 
 1. **Process environment** (what the Gateway process already has from the parent shell/daemon).
 2. **`.env` in the current working directory** (dotenv default). It does not override. Aurotrone ignores provider credentials and protected runtime controls from this file.
-3. **Global `.env`** at `~/.aurotrone/.env`, also known as `$AUROTRONE_STATE_DIR/.env`. It is recommended for provider API keys. It does not override, except for recorded O-managed systemd service values.
+3. **Global `.env`** at `~/.aurotrone/.env`, also known as `$AUROTRONE_STATE_DIR/.env`. It is recommended for provider API keys. It does not override, except for recorded Aurotrone-managed systemd service values.
 4. **Config `env` block** in `~/.aurotrone/aurotrone.json` (applied only if missing).
 5. **Optional login-shell import** (`env.shellEnv.enabled` or `AUROTRONE_LOAD_SHELL_ENV=1`), applied only for missing expected keys.
 
-On fresh Ubuntu installs that use the default state dir, Aurotrone reads `~/.config/o/gateway.env` too. That file is a compatibility fallback after the global `.env`. If both files exist and disagree, Aurotrone keeps `~/.aurotrone/.env` and prints a warning.
+On fresh Ubuntu installs that use the default state dir, Aurotrone reads `~/.config/aurotrone/gateway.env` too. That file is a compatibility fallback after the global `.env`. If both files exist and disagree, Aurotrone keeps `~/.aurotrone/.env` and prints a warning.
 
 If the config file is missing entirely, step 4 is skipped. Shell import still runs if enabled.
 
@@ -80,11 +80,11 @@ Explicit path variables such as `AUROTRONE_STATE_DIR`, `AUROTRONE_CONFIG_PATH`, 
 ### Temporary compile cache
 
 Aurotrone ignores `NODE_COMPILE_CACHE`, `TMPDIR`, `TMP`, and `TEMP` in workspace `.env` files.
-To customize these paths for a CLI command, set them in your shell before starting O.
+To customize these paths for a CLI command, set them in your shell before starting Aurotrone.
 
-Packaged Aurotrone worker caches use `node-compile-cache/o` under the OS
+Packaged Aurotrone worker caches use `node-compile-cache/aurotrone` under the OS
 temporary directory by default. If `NODE_COMPILE_CACHE` is inherited, Aurotrone's
-worker cache namespace is `NODE_COMPILE_CACHE/o/<version>/<build>`.
+worker cache namespace is `NODE_COMPILE_CACHE/aurotrone/<version>/<build>`.
 Gateway workers and child processes reuse that namespace, including in built
 source checkouts. Workers retain their existing flush boundaries on their own
 threads. Keep `NODE_COMPILE_CACHE` unset for a launcher-managed Gateway
@@ -332,7 +332,7 @@ profile (`~/.bash_profile`, `~/.bash_login`, or `~/.profile`). Many login profil
 `~/.bashrc`. Keep those files quiet and bounded because their output, long-running work, or
 failures can affect Aurotrone startup. Other shells use noninteractive login startup (`-l -c`).
 The check runs in its own session, detached from your terminal, so startup files get no job
-control and cannot take over the terminal that runs O.
+control and cannot take over the terminal that runs Aurotrone.
 This interactive Bash mode is limited to explicit shell env imports. Automatic executable PATH
 discovery during ordinary Gateway commands remains noninteractive.
 
@@ -458,8 +458,8 @@ Do not rely on writing only to `~/.aurotrone/.env` for this variable. Node reads
 
 ## Legacy environment variables
 
-O-specific runtime controls use the `AUROTRONE_*` prefix. The legacy
-`AUROTRONE_*` and `AUROBOT_*` prefixes from earlier releases are silently
+Aurotrone-specific runtime controls use the `AUROTRONE_*` prefix. The legacy
+`AUROTRONE_*` and `MOLTBOT_*` prefixes from earlier releases are silently
 ignored. Supported provider and filesystem-observation variables retain their
 documented names.
 

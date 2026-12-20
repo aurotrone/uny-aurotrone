@@ -28,7 +28,7 @@ describe.runIf("__vitest_browser__" in globalThis)("identity menu keyboard navig
     const identity = sidebar.querySelector<HTMLButtonElement>(".sidebar-identity-card");
     expect(identity).not.toBeNull();
     const tooltip = () =>
-      document.querySelector<HTMLElementTagNameMap["o-tooltip"]>("body > o-tooltip");
+      document.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>("body > aurotrone-tooltip");
     await page.elementLocator(identity!).hover();
     expect(tooltip()).toBeNull();
     expect(page.getByRole("button", { name: /Owner/ }).elements()).toContain(identity);

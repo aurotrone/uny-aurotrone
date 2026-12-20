@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import type { SqliteWorkerOperationAdmission } from "./sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "./sqlite-worker-operation-settlement.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
@@ -14,7 +14,7 @@ type ImportOutcome =
   | { ok: false; error: unknown; restoreSource: boolean };
 
 export async function importLegacyMcpOAuthStore(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: PreparedLegacyMcpOAuthImport,
 ): Promise<ImportOutcome> {
   let retained:
@@ -31,7 +31,7 @@ export async function importLegacyMcpOAuthStore(
     [context.admission.databasePath],
   );
   try {
-    const value = await runOStateWorkerOperation(
+    const value = await runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "legacyMcpOAuth.import", input }),
       {

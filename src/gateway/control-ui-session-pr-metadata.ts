@@ -4,7 +4,7 @@ import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce"
 import type { SessionGitHubPullRequestBinding } from "../config/sessions/types.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createRetainedCache } from "../infra/retained-cache.js";
-import { registerOStateDatabaseLifecycleListener } from "../state/o-state-db-cache.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
 import type {
   ControlUiSessionPullRequest,
   ControlUiSessionPullRequests,
@@ -31,7 +31,7 @@ type Entry = {
   lastGood?: ControlUiSessionPullRequest;
 };
 const metadata = createRetainedCache<Entry>();
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     metadata.clear();
   }

@@ -20,7 +20,7 @@ describe("recordInboundSession", () => {
   const route = { sessionKey: "agent:main:main", channel: "demo-channel", to: "demo-channel:1234" };
   function record(overrides: Partial<Parameters<typeof recordInboundSession>[0]> = {}) {
     return recordInboundSession({
-      storePath: "/tmp/o-session-store.json",
+      storePath: "/tmp/aurotrone-session-store.json",
       sessionKey,
       ctx: { SessionKey: sessionKey },
       onRecordError: vi.fn(),
@@ -32,7 +32,7 @@ describe("recordInboundSession", () => {
     const { AgentDatabaseAdmissionError } = await import("../state/agent-database-admission.js");
     return new AgentDatabaseAdmissionError({
       agentId: "main",
-      paths: ["/tmp/o-agent.sqlite"],
+      paths: ["/tmp/aurotrone-agent.sqlite"],
       code: pending ? "agent-database-inspection-pending" : "agent-database-inspection-failed",
       reason: pending ? "Startup preparation is pending" : "Startup preparation failed",
       repairHint: pending ? "Wait for startup preparation to finish" : "Run aurotrone doctor --fix",

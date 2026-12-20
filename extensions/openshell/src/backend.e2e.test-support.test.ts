@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { parse } from "yaml";
 import {
@@ -173,7 +173,7 @@ it.runIf(process.platform !== "win32").each([
 it("rejects raw/missing credentials before launch and carries broker auth, CA, and private pairing to the node", async () => {
   await withTempHome(async (tempHome) => {
     const home = await fs.realpath(tempHome);
-    const executable = path.join(home, "o-fixture");
+    const executable = path.join(home, "aurotrone-fixture");
     await fs.writeFile(
       executable,
       `#!${process.execPath}

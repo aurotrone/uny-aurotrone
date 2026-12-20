@@ -4,7 +4,7 @@ import type * as ChannelOperatorAuthority from "../gateway/channel-operator-auth
 import {
   withArtifactPreservingStateReads,
   withSynchronousArtifactPreservingStateSnapshot,
-} from "../state/o-state-db-readonly.js";
+} from "../state/aurotrone-state-db-readonly.js";
 import { isInternalMessageChannel } from "../utils/message-channel.js";
 import { resolveInstallationTarget } from "./installation-target-context.js";
 import type { UpdateRecoveryFence } from "./update-run-recovery.js";

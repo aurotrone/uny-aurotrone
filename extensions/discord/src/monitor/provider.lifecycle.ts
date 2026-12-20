@@ -1,9 +1,9 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createTransportActivityStatusPatch } from "o/plugin-sdk/gateway-runtime";
-import { asDateTimestampMs, parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { danger, logVerbose, sleepWithAbort, warn } from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createTransportActivityStatusPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { asDateTimestampMs, parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { danger, logVerbose, sleepWithAbort, warn } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { isFatalGatewayCloseCode } from "../internal/gateway-close-codes.js";
 import { GatewayCloseCodes } from "../internal/gateway.js";
 import { setDiscordTranscriptsVoiceManager } from "../voice/transcripts-source.js";

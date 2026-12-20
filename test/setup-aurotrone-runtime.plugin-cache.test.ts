@@ -15,7 +15,7 @@ it.each([false, true])(
   async (fails) => {
     vi.resetModules();
     hooks.afterEach.length = 0;
-    await import("./setup-o-runtime.js");
+    await import("./setup-aurotrone-runtime.js");
     const cleanup = hooks.afterEach.at(-1);
     if (!cleanup) {
       throw new Error("Runtime setup did not register its cleanup hook");

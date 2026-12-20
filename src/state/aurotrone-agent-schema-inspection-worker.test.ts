@@ -9,11 +9,11 @@ import * as sqlite from "../infra/node-sqlite.js";
 import * as sqliteInspection from "../infra/sqlite-readonly-worker.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { OAgentDatabaseMediaMigrationRequiredError } from "./o-agent-db-migration-required.js";
-import { createAgentSchemaInspectionWorker } from "./o-agent-schema-inspection-worker.js";
-import { preflightAgentDatabasesBounded } from "./o-database-preflight-agent-scheduler.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { AurotroneAgentDatabaseMediaMigrationRequiredError } from "./aurotrone-agent-db-migration-required.js";
+import { createAgentSchemaInspectionWorker } from "./aurotrone-agent-schema-inspection-worker.js";
+import { preflightAgentDatabasesBounded } from "./aurotrone-database-preflight-agent-scheduler.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
@@ -51,7 +51,7 @@ it("reads the agent floor without projecting ownership for a newer store", async
 });
 
 it("selects the standalone image for its embedded child over Bun's disk runner", async () => {
-  vi.stubGlobal("__oStandaloneIsEmbeddedModule", () => true);
+  vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", () => true);
   vi.mocked(fork).mockClear();
   try {
     await using reader = createAgentSchemaInspectionWorker();
@@ -117,15 +117,15 @@ it.each([false, true])(
         "--eval",
         `import { registerHooks } from 'node:module';
        import { readFileSync } from 'node:fs';
-       const schemaUrl = ${JSON.stringify(new URL("./o-state-schema.ts", import.meta.url).href)};
+       const schemaUrl = ${JSON.stringify(new URL("./aurotrone-state-schema.ts", import.meta.url).href)};
        if (${priorSchema}) registerHooks({ load(url, context, nextLoad) {
          if (url !== schemaUrl) return nextLoad(url, context);
-         const sql = readFileSync(${JSON.stringify(fileURLToPath(new URL("./o-state-schema.sql", import.meta.url)))}, 'utf8').replace('  bootstrap_deferred INTEGER,\\n', '');
+         const sql = readFileSync(${JSON.stringify(fileURLToPath(new URL("./aurotrone-state-schema.sql", import.meta.url)))}, 'utf8').replace('  bootstrap_deferred INTEGER,\\n', '');
          return { format: 'module', shortCircuit: true, source: 'export const AUROTRONE_STATE_SCHEMA_SQL = ' + JSON.stringify(sql) };
        }});
-       const { openOStateDatabase, closeOStateDatabaseAsync } = await import(${JSON.stringify(new URL("./o-state-db.ts", import.meta.url).href)});
-       const state = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: ${JSON.stringify(directory)} } });
-       await closeOStateDatabaseAsync();
+       const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await import(${JSON.stringify(new URL("./aurotrone-state-db.ts", import.meta.url).href)});
+       const state = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: ${JSON.stringify(directory)} } });
+       await closeAurotroneStateDatabaseAsync();
        console.log(state.path);`,
       ],
       { timeout: 30_000 },
@@ -234,7 +234,7 @@ it("agentSchemaInspection carries a Proxy env across IPC and retains typed migra
     requireStartupMigrationReadiness: true,
   });
   expect(inspection?.version).toBe(1);
-  expect(inspection?.failure).toBeInstanceOf(OAgentDatabaseMediaMigrationRequiredError);
+  expect(inspection?.failure).toBeInstanceOf(AurotroneAgentDatabaseMediaMigrationRequiredError);
   expect(inspection?.failure).toMatchObject({
     kind: "agent-media",
     pathname,

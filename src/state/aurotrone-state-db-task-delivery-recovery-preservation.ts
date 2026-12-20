@@ -13,7 +13,7 @@ import {
   SqliteRepairableForeignKeyError,
 } from "../infra/sqlite-integrity.js";
 import { readSqliteSchemaObjects } from "../infra/sqlite-schema-admission.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export type PreservedOrphanTaskDelivery = { count: number; payloadSha256: string };
 
@@ -212,7 +212,7 @@ export function preserveOrphanTaskDeliveryRecoveryInProcess(
       path.join(recoveryDirectory, "manifest.json"),
       JSON.stringify(
         {
-          format: "o.task-delivery-recovery.v1",
+          format: "aurotrone.task-delivery-recovery.v1",
           state: "preserved-before-repair",
           sourcePath: pathname,
           backup: {

@@ -1,6 +1,6 @@
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatStreamShapeTests: XCTestCase {
@@ -32,7 +32,7 @@ final class ChatStreamShapeTests: XCTestCase {
         defer { model.detachTransport() }
         model.updateStreamingAssistantText("Answer", runID: "run")
         model.updateStreamingAssistantText("Answer complete", runID: "run")
-        model.appendMessage(OChatMessage(
+        model.appendMessage(AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Answer complete")],
             timestamp: 1,
@@ -51,8 +51,8 @@ final class ChatStreamShapeTests: XCTestCase {
         XCTAssertEqual(model.liveTextShape, shape + 1)
     }
 
-    private func makeModel() -> OChatViewModel {
-        OChatViewModel(
+    private func makeModel() -> AurotroneChatViewModel {
+        AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
     }
 }

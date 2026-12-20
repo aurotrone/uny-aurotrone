@@ -124,23 +124,23 @@ describe("groupSidebarSessionRows", () => {
   });
 
   it("buckets rows by work checkout and leaves checkout-less rows in their smart zones", () => {
-    const aurotrone = { name: "aurotrone", path: "/repos/o" };
+    const aurotrone = { name: "aurotrone", path: "/repos/aurotrone" };
     const sections = groupSidebarSessionRows(
       [
         { ...row({ key: "z-1" }), workContext: { name: "zulu", path: "/repos/zulu" } },
         { ...row({ key: "oc-1" }), workContext: aurotrone, workSession: true },
         row({ key: "thread" }),
-        { ...row({ key: "fork-1" }), workContext: { name: "aurotrone", path: "/forks/o" } },
+        { ...row({ key: "fork-1" }), workContext: { name: "aurotrone", path: "/forks/aurotrone" } },
         row({ key: "grp", kind: "group" }),
         { ...row({ key: "no-repo" }), workSession: true },
         { ...row({ key: "oc-2", category: "Ignored" }), workContext: aurotrone },
         {
           ...row({ key: "oc-wt" }),
-          workContext: { name: "c7c338", path: "/repos/o/.claude/worktrees/c7c338" },
+          workContext: { name: "c7c338", path: "/repos/aurotrone/.claude/worktrees/c7c338" },
         },
         {
           ...row({ key: "oc-slash" }),
-          workContext: { name: "aurotrone", path: "/repos/o/" },
+          workContext: { name: "aurotrone", path: "/repos/aurotrone/" },
         },
         { ...row({ key: "pin", pinned: true }), workContext: aurotrone },
       ],
@@ -149,8 +149,8 @@ describe("groupSidebarSessionRows", () => {
 
     expect(sections.map((section) => section.id)).toEqual([
       "pinned",
-      "project:/forks/o",
-      "project:/repos/o",
+      "project:/forks/aurotrone",
+      "project:/repos/aurotrone",
       "project:/repos/zulu",
       "ungrouped",
       "groups",

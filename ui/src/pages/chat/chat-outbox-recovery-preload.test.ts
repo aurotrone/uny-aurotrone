@@ -37,5 +37,5 @@ it("warms private draft action and modal for memory-only input before review", a
       recoverPrivateDraft: expect.any(Function),
     }),
   );
-  expect(customElements.get("o-modal-dialog")).toBeDefined();
+  expect(customElements.get("aurotrone-modal-dialog")).toBeDefined();
 });

@@ -12,8 +12,8 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { readSqliteSchemaObjects } from "../infra/sqlite-schema-admission.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
-import type { DB } from "./o-agent-db.generated.js";
-import { ensureColumn, tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-agent-db.generated.js";
+import { ensureColumn, tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
 export const SESSION_USAGE_TABLES = [
   "session_usage_sources",

@@ -8,11 +8,11 @@ const SCRIPT = resolve("scripts/resolve-fs-safe-native-contract.mjs");
 const tempDirectories = useAutoCleanupTempDirTracker(afterEach);
 
 function commitSource(fsSafeVersion: string, native: boolean, remoteBranch?: string) {
-  const root = tempDirectories.make("o-fs-safe-contract-");
+  const root = tempDirectories.make("aurotrone-fs-safe-contract-");
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
   git("init", "-q");
-  git("config", "user.email", "test@o.local");
+  git("config", "user.email", "test@aurotrone.local");
   git("config", "user.name", "Aurotrone test");
   writeFileSync(
     join(root, "package.json"),

@@ -12,13 +12,13 @@ Node 22+ is sufficient; no install or new dependencies. Create two distinct
 random **synthetic fixture-only** bearer tokens in private files. Never reuse a
 Gateway/provider token. Place the explicit state artifact outside Aurotrone's
 product stores; for a task-owned run, use a directory such as
-`.o/tmp/mcp-events-proof/` in the authorized checkout.
+`.aurotrone/tmp/mcp-events-proof/` in the authorized checkout.
 
 ```sh
 node scripts/mcp-events-test-server.mjs serve \
-  --state .o/tmp/mcp-events-proof/server.json \
-  --token-file .o/tmp/mcp-events-proof/mcp-token \
-  --control-token-file .o/tmp/mcp-events-proof/control-token
+  --state .aurotrone/tmp/mcp-events-proof/server.json \
+  --token-file .aurotrone/tmp/mcp-events-proof/mcp-token \
+  --control-token-file .aurotrone/tmp/mcp-events-proof/control-token
 ```
 
 The first stdout line is a JSON readiness receipt with `mcpUrl`, `sseUrl` and
@@ -150,7 +150,7 @@ AUROTRONE_MCP_EVENTS_LIVE=1 node scripts/e2e/mcp-events-live.mjs --run \
 The Linux runner requires an inherited `OPENAI_API_KEY`, uses a disposable profile
 and real `openai/gpt-4.1-mini` calls (override with `--model`), and records source,
 process, Automation receipt, effect, and cleanup evidence in a fresh directory
-under `.o/tmp/mcp-events-proof/`. Optional `--root` must name a fresh direct
+under `.aurotrone/tmp/mcp-events-proof/`. Optional `--root` must name a fresh direct
 child of that directory. Do not commit its private tokens or runtime artifacts.
 It tests JSON/SSE, pagination, signed verification, filtering, dedupe, invalid
 signatures, body limits, busy bursts, renewals, rotation, replay/truncation, cold

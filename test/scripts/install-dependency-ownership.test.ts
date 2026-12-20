@@ -13,7 +13,7 @@ const configKeys = ["PNPM_CONFIG_MODULES_DIR", "pnpm_config_modules_dir", "npm_c
 const sentinel = "another task owns these bytes";
 
 function fixture(directory = "donor") {
-  const root = fs.realpathSync(createTempDir("o-install-ownership-"));
+  const root = fs.realpathSync(createTempDir("aurotrone-install-ownership-"));
   const checkout = path.join(root, "checkout");
   const donor = path.join(directory === "donor" ? root : checkout, directory);
   fs.mkdirSync(checkout);

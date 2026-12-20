@@ -1,6 +1,6 @@
 import { it } from "vitest";
 import * as protocol from "../index.js";
-import * as S from "./o.js";
+import * as S from "./aurotrone.js";
 import { check, schemaValidation, validation } from "./protocol-validation.test-support.js";
 import { accepts, rejects, acceptsParams, rejectsParams } from "./schema.test-support.js";
 

@@ -27,7 +27,7 @@ import {
 } from "./agent-tools.before-tool-call.decision.js";
 import { wrapToolWithBeforeToolCallHook } from "./agent-tools.before-tool-call.js";
 import { createCoreCodingTools } from "./core-coding-tools.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import { wrapToolDefinition } from "./sessions/tools/tool-definition-wrapper.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
@@ -158,7 +158,7 @@ describe("generic tool action decision receipts", () => {
   });
 
   it("records a Gateway-shaped tool assembled without its first hook wrapper", async () => {
-    const source = createOTools({
+    const source = createAurotroneTools({
       disablePluginTools: true,
       wrapBeforeToolCallHook: false,
     }).find((tool) => tool.name === "sessions_list");

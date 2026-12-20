@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import type { WorkshopChange } from "o/plugin-sdk/skill-workshop-host-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import type { WorkshopChange } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { WorkshopMutationContext } from "./library.js";
 import { postWorkshopChangeNotice, postWorkshopProposalNotice } from "./review-outcome.js";
@@ -120,7 +120,7 @@ describe("postWorkshopChangeNotice", () => {
   });
   const reviewId = "0b6a4a52-1f43-4f0e-9d55-3c1d8e1f7a10";
   const runId = `skill-workshop-review:${reviewId}`;
-  const channelNotices: OConfig = workshopPluginConfig({
+  const channelNotices: AurotroneConfig = workshopPluginConfig({
     autonomous: { channelNotices: true },
   });
   const reviewChanges = (
@@ -153,7 +153,7 @@ describe("postWorkshopChangeNotice", () => {
   const post = (
     changes: WorkshopChange[],
     sessionKey = "agent:main:telegram:direct:42",
-    config: OConfig = {},
+    config: AurotroneConfig = {},
   ) => postWorkshopChangeNotice({ config, generation: generation(sessionKey), runId, changes });
   const posted = () => {
     expect(mocks.postSessionNotice).toHaveBeenCalledOnce();

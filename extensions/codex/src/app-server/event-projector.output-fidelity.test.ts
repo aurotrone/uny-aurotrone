@@ -50,7 +50,7 @@ describe("Codex tool response fidelity", () => {
     return h.requireRecord(h.requireArray(result.content, "content")[0], "output").text;
   }
   function outcome(result: Record<string, unknown>) {
-    const metadata = h.requireRecord(result["__o"], "metadata");
+    const metadata = h.requireRecord(result["__aurotrone"], "metadata");
     return h.requireRecord(metadata.toolOutput, "provenance").outcome;
   }
 
@@ -140,7 +140,7 @@ describe("Codex tool response fidelity", () => {
         toolName: "spawn_agent",
         isError: true,
         content: [{ type: "text", text: "Agent started." }],
-        __o: { toolOutput: { source: "provider-response", modelInput: "unverified" } },
+        __aurotrone: { toolOutput: { source: "provider-response", modelInput: "unverified" } },
       });
       expect(outcome(result)).toBeUndefined();
     },
@@ -163,7 +163,7 @@ describe("Codex tool response fidelity", () => {
     await projector.handleNotification(h.turnCompleted([command]));
     const result = toolResult(projector);
     expect(outputText(result)).toBe(output);
-    expect(result["__o"]).toMatchObject({
+    expect(result["__aurotrone"]).toMatchObject({
       toolOutput: { source: "provider-response", modelInput: "unverified" },
     });
   });
@@ -359,7 +359,7 @@ describe("streamed-output-echo", () => {
     ]);
     expect(prepared.at(-1)?.data.status).toBe("failed");
     expect(
-      onToolResult.mock.calls.map(([payload]) => payload.channelData?.oToolProgressId),
+      onToolResult.mock.calls.map(([payload]) => payload.channelData?.aurotroneToolProgressId),
     ).toEqual([prepared[0]?.data.itemId, prepared[0]?.data.itemId]);
     await rawAssistant(projector, summary, { id: "raw-echo" });
     await projector.handleNotification(h.turnCompleted());

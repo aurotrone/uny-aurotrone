@@ -1,8 +1,8 @@
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import type {
   PluginStateKeyedStore,
   PluginStateOperation,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { AuditEntry, AuditStore } from "../protocol/audit.js";
 import {
   REEF_AUDIT_NAMESPACE,

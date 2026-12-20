@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderRouteOverridePresence } from "../../plugin-sdk/provider-model-types.js";
 import {
   normalizePluginsConfig,
@@ -44,7 +44,7 @@ type AgentHarnessRuntimePayloadFailure = {
 function describeMissingHarnessRegistration(
   runtime: string,
   pluginRegistry: PluginRegistry | undefined,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ): string {
   const context = getPluginRuntimeLoadContext(pluginRegistry);
   const activationSourceConfig = context?.activationSourceConfig ?? config;
@@ -120,7 +120,7 @@ function describeMissingHarnessRegistration(
 export function resolveAgentHarnessRuntimeAvailability(params: {
   runtime: string;
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir: string;
   payloadFailures: readonly AgentHarnessRuntimePayloadFailure[];
   payloadCheckedPluginIds: readonly string[];
@@ -174,7 +174,7 @@ export function resolveAgentHarnessRuntimeAvailability(params: {
 export async function ensureSelectedAgentHarnessPlugin(params: {
   provider: string;
   modelId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   agentHarnessId?: string;

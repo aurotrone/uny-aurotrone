@@ -16,7 +16,7 @@ export function sourcePreviewHistory(sessionUrl: string) {
   const fixture = sourcePreviewFixture;
   const start = Date.UTC(2026, 8, 14, 12, 0);
   const message = (seq: number, role: string, text: string, extra = {}) => ({
-    __o: { id: `source-preview-${seq}`, seq, runId: fixture.runId },
+    __aurotrone: { id: `source-preview-${seq}`, seq, runId: fixture.runId },
     timestamp: start + seq * 5_000,
     role,
     content: [{ type: "text", text }],

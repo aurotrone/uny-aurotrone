@@ -9,7 +9,7 @@ import {
 import { loadTranscriptEventsSync } from "../config/sessions/session-accessor.sqlite-read.js";
 import { resolveSqliteTargetFromSessionStorePath as resolveTarget } from "../config/sessions/session-sqlite-target.js";
 import { assertSessionStoreMigrationComplete as assertMigrated } from "../config/sessions/startup-migration.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   readDeferredPluginMigrations as readPending,
   recordDeferredPluginMigrations as recordPending,
@@ -22,16 +22,16 @@ import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeOAgentDatabasesForTest as closeAgentHandles,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest as closeAgentHandles,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest as closeStateHandles,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest as closeStateHandles,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withOTestState as withState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
 import {
   editAndDeleteImportedSessions,
   seedConcurrentDeferredPluginMigration as seedConcurrent,
@@ -108,7 +108,7 @@ async function expectInterruptedPublication(run: () => Promise<DoctorSessionSqli
   await expect(run()).rejects.toThrow("interrupted after transcript publication");
 }
 
-function importSessions(cfg: OConfig, env: NodeJS.ProcessEnv) {
+function importSessions(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
   return runDoctorSessionSqlite({
     cfg,
     env,
@@ -117,7 +117,7 @@ function importSessions(cfg: OConfig, env: NodeJS.ProcessEnv) {
     integrityCheck: "quick",
   });
 }
-function expectReady(cfg: OConfig, env: NodeJS.ProcessEnv) {
+function expectReady(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
   expect(() => assertMigrated({ cfg, env })).not.toThrow();
 }
 function expectOriginals(originals: Map<string, Buffer>, links?: number) {
@@ -132,7 +132,7 @@ function resolvePlugin(env: NodeJS.ProcessEnv) {
   return recordPending({ env, pending: [], resolvedPluginIds: [fixturePlugin] });
 }
 async function emptySource(state: Parameters<typeof seedSource>[0]) {
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
   const directory = state.sessionsDir("main");
   fs.mkdirSync(directory, { recursive: true });
   const storePath = path.join(directory, "sessions.json");
@@ -326,7 +326,7 @@ it.each([
     });
     fs.writeFileSync(path.join(pluginRoot, "index.cjs"), "module.exports = {};\n");
     const migrationAction = { id: "late-state", phase: "after-session-repair", doctorOnly: true };
-    writeJson(path.join(pluginRoot, "o.plugin.json"), {
+    writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
       id: fixturePlugin,
       configSchema: { type: "object", properties: {}, additionalProperties: false },
       doctorContract: { stateMigrations: [migrationAction] },
@@ -345,7 +345,7 @@ it.each([
             },
           }] };\n`,
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...initialCfg,
       plugins: {
         allow: [fixturePlugin],
@@ -519,7 +519,7 @@ it.each(["unindexed history", "a removed receipt database"] as const)(
   "keeps startup blocked for an empty index with %s",
   (kind) =>
     withState({ label: "deferred-empty-index-required" }, async (state) => {
-      openOStateDatabase({ env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
       const { cfg, directory, storePath } = await emptySource(state);
       const scope = { agentId: "main", storePath, env: state.env };
       const sqlitePath = resolveTarget(storePath, scope).path;
@@ -564,7 +564,7 @@ it("admits a configured shared source only after the live owner has a verified i
   withState({ label: "deferred-mixed-retained-owner" }, async (state) => {
     const { cfg, storePath, originals, scope } = await seedSource(state);
     cfg.agents = { ownership: "explicit", entries: { main: {}, retired: {} } };
-    const retiredPath = openOAgentDatabase({
+    const retiredPath = openAurotroneAgentDatabase({
       agentId: "retired",
       env: state.env,
       path: resolveTarget(storePath, { agentId: "retired", env: state.env }).path,
@@ -582,7 +582,7 @@ it("admits a configured shared source only after the live owner has a verified i
       },
       { env: state.env },
     );
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       (database) =>
         completeAgentDeletionJournalInDatabase(database, "retired", deletion.operationId),
       { env: state.env },

@@ -5,14 +5,14 @@ import {
   type SqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
-import type { DomainScope } from "../../state/o-state-worker-store.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import type { DomainScope } from "../../state/aurotrone-state-worker-store.types.js";
 
 type Publication = { commit(): void; rollback(): void; invalidate(): void };
 
 export function createPlacementWorkerMutation<Receipt>(params: {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   label: string;
   nativeLocation: string;
   orderedAdmission?: boolean;
@@ -66,7 +66,7 @@ export function createPlacementWorkerMutation<Receipt>(params: {
     },
     async run(operation: (scope: DomainScope) => Promise<Receipt>): Promise<Receipt> {
       try {
-        return await runOStateWorkerOperation(
+        return await runAurotroneStateWorkerOperation(
           params.context,
           async (scope) => publish(await operation(scope)),
           {

@@ -92,7 +92,7 @@ vi.mock("../daemon/launchd-runtime.js", () => ({
 // mock-isolation: Observe the lifecycle request without signaling the Vitest process.
 vi.mock("./restart.js", () => ({
   requestGatewayRestartWithSignalAdmission: io.restart,
-  triggerORestart: vi.fn(),
+  triggerAurotroneRestart: vi.fn(),
 }));
 // mock-isolation: The final operator log is the completion signal; no file or console output.
 vi.mock("../logging/subsystem.js", () => ({
@@ -112,7 +112,7 @@ const environment = captureEnv(["AUROTRONE_STATE_DIR", "NODE_OPTIONS"]);
 const nodePath = "/fixture/current/bin/node";
 const serviceEnv = { PATH: "/fixture/current/bin", NODE_OPTIONS: "--no-warnings" };
 const serviceCommand = {
-  programArguments: [nodePath, "/fixture/o.mjs", "gateway", "run"],
+  programArguments: [nodePath, "/fixture/aurotrone.mjs", "gateway", "run"],
   workingDirectory: "/fixture/service",
   environment: serviceEnv,
 };
@@ -128,8 +128,8 @@ const loadedJob = {
   ...serviceState,
   launchAgent: {
     ...serviceCommand,
-    target: "gui/501/ai.o.gateway",
-    sourcePath: "/fixture/Library/LaunchAgents/ai.o.gateway.plist",
+    target: "gui/501/ai.aurotrone.gateway",
+    sourcePath: "/fixture/Library/LaunchAgents/ai.aurotrone.gateway.plist",
     program: nodePath,
   },
 };
@@ -144,9 +144,9 @@ const probeResult = (stdout: string, stderr = "", status = 0) => ({
 
 beforeEach(async () => {
   vi.resetModules();
-  Reflect.deleteProperty(globalThis, Symbol.for("o.childRuntimeViability"));
-  Reflect.deleteProperty(globalThis, Symbol.for("o.gatewayNativeWorkerRecovery"));
-  Reflect.deleteProperty(globalThis, Symbol.for("o.gatewayWorkAdmissionState"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.childRuntimeViability"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayNativeWorkerRecovery"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayWorkAdmissionState"));
   vi.clearAllMocks();
   io.systemdSupported.mockReturnValue(true);
   process.env.AUROTRONE_STATE_DIR = "/fixture/runtime-recovery-state";
@@ -168,9 +168,9 @@ afterEach(() => {
   release?.();
   release = undefined;
   environment.restore();
-  Reflect.deleteProperty(globalThis, Symbol.for("o.childRuntimeViability"));
-  Reflect.deleteProperty(globalThis, Symbol.for("o.gatewayNativeWorkerRecovery"));
-  Reflect.deleteProperty(globalThis, Symbol.for("o.gatewayWorkAdmissionState"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.childRuntimeViability"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayNativeWorkerRecovery"));
+  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayWorkAdmissionState"));
   vi.restoreAllMocks();
 });
 

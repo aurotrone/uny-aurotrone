@@ -1,5 +1,5 @@
 export const splitChatConstruction =
-  !document.documentElement.hasAttribute("data-o-warm-frame") &&
+  !document.documentElement.hasAttribute("data-aurotrone-warm-frame") &&
   !navigator.userAgent.includes("Firefox/");
 
 export function yieldChatTask(): Promise<void> {

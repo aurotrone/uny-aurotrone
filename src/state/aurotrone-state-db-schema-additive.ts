@@ -13,8 +13,8 @@ import {
   ORDERED_STARTUP_ADDITIVE_STATE_COLUMNS as columns,
   AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS,
   AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS,
-} from "./o-state-db-additive-columns.js";
-import { ensureStatePostgresFragment } from "./o-state-db-engine.js";
+} from "./aurotrone-state-db-additive-columns.js";
+import { ensureStatePostgresFragment } from "./aurotrone-state-db-engine.js";
 import {
   backfillAcpReplayEstimatedBytes,
   backfillCronJobsFromJobJson,
@@ -23,10 +23,10 @@ import {
   ensureOperatorApprovalResolutionRefs,
   repairLegacySubagentExecutionPayloads,
   repairLegacySubagentRetainedResults,
-} from "./o-state-db-legacy-backfills.js";
-import { ensureColumn, tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import { getOStateFeatureSchemaSql } from "./o-state-feature-schema.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-db-legacy-backfills.js";
+import { ensureColumn, tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { getAurotroneStateFeatureSchemaSql } from "./aurotrone-state-feature-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const tableEnsurers = new Map<string, ReturnType<typeof createSqliteSchemaEnsurer>>();
 
@@ -40,7 +40,7 @@ function ensureTable(
   }
   let ensure = tableEnsurers.get(table);
   if (!ensure) {
-    const schema = getOStateFeatureSchemaSql(table, options);
+    const schema = getAurotroneStateFeatureSchemaSql(table, options);
     ensure = createSqliteSchemaEnsurer(() => schema, {
       tables: getCanonicalSqliteTableNames(schema),
       indexes: getCanonicalSqliteNamedIndexNames(schema),

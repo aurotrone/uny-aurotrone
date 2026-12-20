@@ -1,6 +1,6 @@
-import { ensureRecord } from "o/plugin-sdk/collection-input-runtime";
-import { mergeMissing } from "o/plugin-sdk/runtime-doctor-migrations";
-import { asNullableRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { ensureRecord } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { mergeMissing } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asNullableRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type JsonRecord = Record<string, unknown>;
 

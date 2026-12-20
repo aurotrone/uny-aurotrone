@@ -5,7 +5,7 @@ import { serialize } from "node:v8";
 import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../../shared/listeners.js";
-import { readTrackedStateDatabaseIdentity } from "../../state/o-state-db-handle.js";
+import { readTrackedStateDatabaseIdentity } from "../../state/aurotrone-state-db-handle.js";
 import type { EngineConnection } from "../sql-connection.js";
 import { sqlPublicationAnchor } from "../sql-connection.js";
 import {
@@ -51,7 +51,7 @@ type BindingChange = {
 };
 
 const state = resolveGlobalSingleton(
-  Symbol.for("o.currentConversationBindingPublication"),
+  Symbol.for("aurotrone.currentConversationBindingPublication"),
   () => ({
     sources: new WeakMap<DatabaseSync, SqliteCommitSource>(),
     capture: new AsyncLocalStorage<BindingChange[]>(),

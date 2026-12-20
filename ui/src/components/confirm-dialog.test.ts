@@ -45,7 +45,7 @@ describe("showConfirmDialog", () => {
     expect(findButton("Delete").classList.contains("danger")).toBe(true);
     findButton("Delete").click();
     await expect(result).resolves.toBe(true);
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it("requires an acknowledgement even when an old skip preference is set", async () => {
@@ -85,7 +85,7 @@ describe("showConfirmDialog", () => {
     await expect(pending).resolves.toBe(choice.result);
     expect(remember).toHaveBeenCalledTimes(choice.remembered);
     if (choice.skipped) {
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     }
   });
 
@@ -146,7 +146,7 @@ describe("showConfirmDialog", () => {
     }
     await expect(pending).resolves.toBe(choice ? null : false);
     if (choice || action === "abort") {
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     }
   });
 });

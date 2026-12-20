@@ -24,7 +24,7 @@ type FakeResponse =
   | FakeResponseValue
   | ((params: unknown, transport: FakeTransport) => Promise<FakeResponseValue> | FakeResponseValue);
 
-export class FakeTransport implements SDK.OTransport {
+export class FakeTransport implements SDK.AurotroneTransport {
   readonly calls: RequestCall[] = [];
   private readonly eventHub = new EventHub<SDK.GatewayEvent>({ replayLimit: 100 });
   emit = (event: SDK.GatewayEvent): void => this.eventHub.publish(event);

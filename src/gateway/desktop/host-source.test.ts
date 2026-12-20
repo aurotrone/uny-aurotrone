@@ -176,7 +176,7 @@ describe("gateway host desktop source", () => {
       const explicitPort = mode !== "default-port" && mode !== "managed";
       const port = explicitPort ? await listenRfb({ securityTypes: [2] }) : 5900;
       const password = "desktop-secret";
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-host-desktop-"));
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-host-desktop-"));
       cleanups.push(async () => fs.rm(root, { recursive: true, force: true }));
       const passwordFile = withPassword ? path.join(root, "passwd") : undefined;
       if (passwordFile) {

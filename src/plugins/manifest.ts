@@ -42,7 +42,7 @@ export {
   normalizeManifestChannelCommandDefaults,
 } from "./manifest-setup-normalizers.js";
 
-export const PLUGIN_MANIFEST_FILENAME = "o.plugin.json";
+export const PLUGIN_MANIFEST_FILENAME = "aurotrone.plugin.json";
 const MAX_PLUGIN_MANIFEST_BYTES = 256 * 1024;
 const CORE_RESERVED_PLUGIN_IDS = new Set(["node-mcp", "aurotrone"]);
 const VALID_PLUGIN_KINDS: ReadonlySet<string> = new Set<PluginKind>(["memory", "context-engine"]);

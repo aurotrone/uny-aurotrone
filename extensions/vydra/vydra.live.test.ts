@@ -1,8 +1,8 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -51,7 +51,7 @@ describe.skipIf(!LIVE || !VYDRA_API_KEY)("vydra live", () => {
       model: LIVE_IMAGE_MODEL,
       prompt: "Create a minimal flat orange square centered on a white background.",
       cfg: { plugins: { enabled: true } } as never,
-      agentDir: "/tmp/o-live-vydra-image",
+      agentDir: "/tmp/aurotrone-live-vydra-image",
     });
 
     expect(result.images.length).toBeGreaterThan(0);
@@ -88,7 +88,7 @@ describe.skipIf(!LIVE || !VYDRA_API_KEY)("vydra live", () => {
         prompt:
           "A tiny paper diorama city at sunrise with slow cinematic camera motion and no text.",
         cfg: { plugins: { enabled: true } } as never,
-        agentDir: "/tmp/o-live-vydra-video",
+        agentDir: "/tmp/aurotrone-live-vydra-video",
       });
 
       expect(result.videos.length).toBeGreaterThan(0);
@@ -108,7 +108,7 @@ describe.skipIf(!LIVE || !VYDRA_API_KEY)("vydra live", () => {
         model: "kling",
         prompt: "Animate the character using the movement in the reference video.",
         cfg: { plugins: { enabled: true } } as never,
-        agentDir: "/tmp/o-live-vydra-kling",
+        agentDir: "/tmp/aurotrone-live-vydra-kling",
         inputImages: [{ url: LIVE_KLING_IMAGE_URL }],
         inputVideos: [{ url: LIVE_KLING_VIDEO_URL }],
         timeoutMs: VYDRA_KLING_TIMEOUT_MS,

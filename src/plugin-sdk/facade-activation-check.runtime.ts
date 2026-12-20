@@ -7,7 +7,7 @@ import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   createPluginActivationSource,
   normalizePluginsConfig,
@@ -29,11 +29,11 @@ import {
 } from "./facade-resolution-shared.js";
 
 const ALWAYS_ALLOWED_RUNTIME_DIR_NAME_SET = new Set<string>(ALWAYS_ALLOWED_RUNTIME_DIR_NAMES);
-const EMPTY_FACADE_BOUNDARY_CONFIG: OConfig = {};
+const EMPTY_FACADE_BOUNDARY_CONFIG: AurotroneConfig = {};
 
 type FacadeActivationCheckParams = Parameters<typeof resolveBundledMetadataManifestRecord>[0];
 
-function readFacadeBoundaryConfigSafely(): OConfig {
+function readFacadeBoundaryConfigSafely(): AurotroneConfig {
   try {
     const sourceSnapshot = getRuntimeConfigSourceSnapshot();
     if (sourceSnapshot) {
@@ -50,7 +50,7 @@ function readFacadeBoundaryConfigSafely(): OConfig {
     const raw = fs.readFileSync(configPath, "utf8");
     const parsed = parseJsonWithJson5Fallback(raw);
     return parsed && typeof parsed === "object"
-      ? (parsed as OConfig)
+      ? (parsed as AurotroneConfig)
       : EMPTY_FACADE_BOUNDARY_CONFIG;
   } catch {
     return EMPTY_FACADE_BOUNDARY_CONFIG;

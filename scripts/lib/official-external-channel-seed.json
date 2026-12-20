@@ -12,7 +12,7 @@
           "label": "AgentMail",
           "selectionLabel": "AgentMail (Email)",
           "detailLabel": "AgentMail Email",
-          "docsPath": "https://www.agentmail.to/docs/integrations/o",
+          "docsPath": "https://www.agentmail.to/docs/integrations/aurotrone",
           "docsLabel": "agentmail",
           "exposure": { "docs": false },
           "blurb": "Durable, allowlisted, reply-only email conversations through AgentMail.",
@@ -39,13 +39,13 @@
       }
     },
     {
-      "name": "@wecom/wecom-o-plugin",
+      "name": "@wecom/wecom-aurotrone-plugin",
       "description": "Aurotrone WeCom channel plugin by the Tencent WeCom team.",
       "source": "external",
       "kind": "channel",
       "aurotrone": {
         "plugin": {
-          "id": "wecom-o-plugin",
+          "id": "wecom-aurotrone-plugin",
           "label": "WeCom"
         },
         "contracts": {
@@ -73,20 +73,20 @@
           }
         },
         "install": {
-          "npmSpec": "@wecom/wecom-o-plugin@2026.7.2",
+          "npmSpec": "@wecom/wecom-aurotrone-plugin@2026.7.2",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-7kqdBIOF3SgDDoBoFtO6jxnxofbYSgbKdxZDNabD0y0jg2xKcVqlXZOOJ9+XQho/QOtIFrnRH2IRnPukFEYwJg=="
         }
       }
     },
     {
-      "name": "o-plugin-yuanbao",
+      "name": "aurotrone-plugin-yuanbao",
       "description": "Aurotrone Yuanbao channel plugin by the Tencent Yuanbao team.",
       "source": "external",
       "kind": "channel",
       "aurotrone": {
         "plugin": {
-          "id": "o-plugin-yuanbao",
+          "id": "aurotrone-plugin-yuanbao",
           "label": "Yuanbao"
         },
         "contracts": {
@@ -114,20 +114,20 @@
           }
         },
         "install": {
-          "npmSpec": "o-plugin-yuanbao@2.18.2",
+          "npmSpec": "aurotrone-plugin-yuanbao@2.18.2",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-cL85zWLePhi/GWRsXL8ogS4tejNuCE/J0V/OYhDFJzElF2TmndVCUAXaJdssgv/ULJ9sBaic88wAzRllIgZIwA=="
         }
       }
     },
     {
-      "name": "@tencent-connect/o-qqbot",
+      "name": "@tencent-connect/aurotrone-qqbot",
       "description": "Aurotrone QQ Bot channel plugin by the Tencent Connect team.",
       "source": "external",
       "kind": "channel",
       "aurotrone": {
         "plugin": {
-          "id": "o-qqbot",
+          "id": "aurotrone-qqbot",
           "label": "QQ Bot"
         },
         "setupFeatures": {
@@ -165,11 +165,11 @@
           "docsSource": "official",
           "docsInventory": {
             "package": {
-              "name": "@tencent-connect/o-qqbot",
+              "name": "@tencent-connect/aurotrone-qqbot",
               "description": "Aurotrone QQ Bot channel plugin by the Tencent Connect team.",
               "aurotrone": {
                 "install": {
-                  "npmSpec": "@tencent-connect/o-qqbot",
+                  "npmSpec": "@tencent-connect/aurotrone-qqbot",
                   "defaultChoice": "npm"
                 },
                 "release": {
@@ -280,24 +280,24 @@
           }
         },
         "install": {
-          "npmSpec": "@tencent-connect/o-qqbot@2.0.3",
+          "npmSpec": "@tencent-connect/aurotrone-qqbot@2.0.3",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-yngu/2cPeZjJfIfHWCXWB2/6KlDHrb9vpOUjKLdQxePLSp6wCn3CFOALcBIVq/9o6jlYz9WTU9idW6nfX1xpFA=="
         }
       }
     },
     {
-      "name": "@tencent-weixin/o-weixin",
+      "name": "@tencent-weixin/aurotrone-weixin",
       "description": "Aurotrone Weixin channel plugin by the Tencent Weixin team.",
       "source": "external",
       "kind": "channel",
       "aurotrone": {
         "plugin": {
-          "id": "o-weixin",
+          "id": "aurotrone-weixin",
           "label": "Weixin"
         },
         "channel": {
-          "id": "o-weixin",
+          "id": "aurotrone-weixin",
           "label": "Weixin",
           "selectionLabel": "Weixin（微信）",
           "detailLabel": "Weixin",
@@ -308,7 +308,7 @@
           "order": 75
         },
         "channelConfigs": {
-          "o-weixin": {
+          "aurotrone-weixin": {
             "label": "Weixin",
             "description": "Personal WeChat conversation channel.",
             "schema": {
@@ -318,7 +318,7 @@
           }
         },
         "install": {
-          "npmSpec": "@tencent-weixin/o-weixin@2.4.8",
+          "npmSpec": "@tencent-weixin/aurotrone-weixin@2.4.8",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-hhO9prUQwzfSpIL6XGWazRsxNs89K+Mis3iQW6a8eum4AIDxOUiTFMg4nlNVD/au0SjAx5CcJjo3KYWZqGpgQA==",
           "minHostVersion": ">=2026.5.12"
@@ -326,17 +326,17 @@
       }
     },
     {
-      "name": "@zalo-platforms/o-zaloaurobot",
+      "name": "@zalo-platforms/aurotrone-zaloaurobot",
       "description": "Aurotrone Zalo AuroBot channel plugin by the Zalo Platforms team.",
       "source": "external",
       "kind": "channel",
       "aurotrone": {
         "plugin": {
-          "id": "o-zaloaurobot",
+          "id": "aurotrone-zaloaurobot",
           "label": "Zalo AuroBot"
         },
         "channel": {
-          "id": "o-zaloaurobot",
+          "id": "aurotrone-zaloaurobot",
           "label": "Zalo AuroBot",
           "selectionLabel": "Zalo AuroBot (QR)",
           "detailLabel": "Zalo AuroBot",
@@ -347,7 +347,7 @@
           "order": 82
         },
         "channelConfigs": {
-          "o-zaloaurobot": {
+          "aurotrone-zaloaurobot": {
             "label": "Zalo AuroBot",
             "description": "Personal Zalo assistant — QR-onboarded, owner-bound.",
             "schema": {
@@ -357,7 +357,7 @@
           }
         },
         "install": {
-          "npmSpec": "@zalo-platforms/o-zaloaurobot@0.1.4",
+          "npmSpec": "@zalo-platforms/aurotrone-zaloaurobot@0.1.4",
           "defaultChoice": "npm",
           "expectedIntegrity": "sha512-5IxZriHJYACLLGqkCPPsTP9tas62kXEOFqTFAFMdunAM3SPhIJwVFRp0WvoP/m7L2PX85weD0g8LOtxM93VDYg==",
           "minHostVersion": ">=2026.4.10"

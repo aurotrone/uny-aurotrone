@@ -186,7 +186,7 @@ it("stamps official plugins only in the installed build", () => {
 it("keeps staged plugin SDK imports working after the app moves the package", () => {
   const { root, commit } = fixture();
   const plan = planDesktopRuntimePlugins(root, { pluginIds: ["codex"] });
-  const installed = path.join(root, "prefix/lib/node_modules/o");
+  const installed = path.join(root, "prefix/lib/node_modules/aurotrone");
   writeJson(installed, "package.json", {
     name: "aurotrone",
     exports: { "./plugin-sdk/core": "./dist/plugin-sdk/core.js" },
@@ -198,10 +198,10 @@ it("keeps staged plugin SDK imports working after the app moves the package", ()
   const entry = "dist/extensions/codex/index.mjs";
   writeFileSync(
     path.join(installed, entry),
-    'import sdk from "o/plugin-sdk/core"; console.log(sdk);\n',
+    'import sdk from "aurotrone/plugin-sdk/core"; console.log(sdk);\n',
   );
   stampDesktopRuntimePlugins(installed, plan);
-  const release = path.join(root, "state/releases/fixture/o");
+  const release = path.join(root, "state/releases/fixture/aurotrone");
   mkdirSync(path.dirname(release), { recursive: true });
   renameSync(installed, release);
   expect(run(process.execPath, [path.join(release, entry)])).toBe("release SDK");

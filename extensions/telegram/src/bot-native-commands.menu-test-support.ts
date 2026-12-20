@@ -1,6 +1,6 @@
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { expect, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import {
   createNativeCommandTestParams as createBaseNativeCommandTestParams,
   createTelegramPrivateCommandContext,
@@ -22,18 +22,18 @@ type CreateCommandBotResult = {
 
 const nativeCommandMocks = vi.hoisted(() => ({
   getRuntimeConfig:
-    vi.fn<typeof import("o/plugin-sdk/runtime-config-snapshot").readRuntimeConfig>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot").readRuntimeConfig>(),
   readChannelAllowFromStore: vi.fn<
-    typeof import("o/plugin-sdk/conversation-runtime").readChannelAllowFromStore
+    typeof import("aurotrone/plugin-sdk/conversation-runtime").readChannelAllowFromStore
   >(async () => []),
   prepareSkillCommandsForAgents: vi.fn<
-    typeof import("o/plugin-sdk/skill-commands-runtime").prepareSkillCommandsForAgents
+    typeof import("aurotrone/plugin-sdk/skill-commands-runtime").prepareSkillCommandsForAgents
   >(async () => []),
   syncTelegramMenuCommands:
     vi.fn<typeof import("./bot-native-command-menu.js").syncTelegramMenuCommands>(),
   runModelsAuthLoginFlow:
     vi.fn<
-      typeof import("o/plugin-sdk/provider-auth-login-flow-runtime").runModelsAuthLoginFlow
+      typeof import("aurotrone/plugin-sdk/provider-auth-login-flow-runtime").runModelsAuthLoginFlow
     >(),
   sendMessageTelegram: vi.fn<typeof import("./send.js").sendMessageTelegram>(),
   editMessageTelegram: vi.fn<typeof import("./send.js").editMessageTelegram>(),
@@ -49,19 +49,19 @@ const deliveryMocks = vi.hoisted(() => ({
 export const prepareSkillCommandsForAgents = nativeCommandMocks.prepareSkillCommandsForAgents;
 export const deliverReplies = deliveryMocks.deliverReplies;
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: (...args: Parameters<typeof nativeCommandMocks.getRuntimeConfig>) =>
     nativeCommandMocks.getRuntimeConfig(...args),
 }));
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
   readChannelAllowFromStore: (
     ...args: Parameters<typeof nativeCommandMocks.readChannelAllowFromStore>
   ) => nativeCommandMocks.readChannelAllowFromStore(...args),
 }));
-vi.mock("o/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/skill-commands-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-commands-runtime")>()),
   prepareSkillCommandsForAgents: (...args: Parameters<typeof prepareSkillCommandsForAgents>) =>
     nativeCommandMocks.prepareSkillCommandsForAgents(...args),
 }));
@@ -71,9 +71,9 @@ vi.mock("./bot-native-command-menu.js", async (importOriginal) => ({
     ...args: Parameters<typeof nativeCommandMocks.syncTelegramMenuCommands>
   ) => nativeCommandMocks.syncTelegramMenuCommands(...args),
 }));
-vi.mock("o/plugin-sdk/provider-auth-login-flow-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/provider-auth-login-flow-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/provider-auth-login-flow-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-login-flow-runtime")>();
   return {
     ...actual,
     runProviderChannelLoginFlow: (
@@ -139,7 +139,7 @@ export function createCommandBot(): CreateCommandBotResult {
 }
 
 export function createNativeCommandTestParams(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: Partial<RegisterTelegramNativeCommandsParams> = {},
 ): RegisterTelegramNativeCommandsParams {
   nativeCommandMocks.getRuntimeConfig.mockReset().mockReturnValue(cfg);
@@ -156,8 +156,8 @@ export function createNativeCommandTestParams(
     .mockResolvedValue({ messageId: "999", chatId: "100" });
   nativeCommandMocks.runModelsAuthLoginFlow.mockReset().mockImplementation(async (...args) => {
     const actual = await vi.importActual<
-      typeof import("o/plugin-sdk/provider-auth-login-flow-runtime")
-    >("o/plugin-sdk/provider-auth-login-flow-runtime");
+      typeof import("aurotrone/plugin-sdk/provider-auth-login-flow-runtime")
+    >("aurotrone/plugin-sdk/provider-auth-login-flow-runtime");
     return await actual.runModelsAuthLoginFlow(...args);
   });
   nativeCommandMocks.editMessageTelegram.mockReset().mockImplementation(async () => {

@@ -1,6 +1,6 @@
-import { jsonResult, readStringParam } from "o/plugin-sdk/core";
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { jsonResult, readStringParam } from "aurotrone/plugin-sdk/core";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { Type } from "typebox";
 import { definePluginEntry } from "./api.js";
 import { registerWorkboardGatewayMethods, WorkboardStore } from "./runtime-api.js";

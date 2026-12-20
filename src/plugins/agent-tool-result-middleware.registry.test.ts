@@ -58,7 +58,7 @@ function middlewarePlugin(root: string, label: string) {
       }), { runtimes: ["aurotrone"], matcher: ["exec"] });
     } };`,
   });
-  const manifestPath = path.join(plugin.dir, "o.plugin.json");
+  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
   fs.writeFileSync(
     manifestPath,
     JSON.stringify({

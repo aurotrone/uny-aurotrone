@@ -168,7 +168,7 @@ describe("createScopedVitestConfig", () => {
   });
 
   it("intersects a watch-mode directory target with project ownership", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-vitest-scoped-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-vitest-scoped-"));
     try {
       const includeFile = path.join(tempDir, "include.json");
       fs.writeFileSync(includeFile, JSON.stringify(["src/gateway/**/*.test.ts"]), "utf8");
@@ -188,7 +188,7 @@ describe("createScopedVitestConfig", () => {
   });
 
   it("keeps shared gateway include files inside their actual child projects", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-vitest-scoped-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-vitest-scoped-"));
     try {
       const includeFile = path.join(tempDir, "include.json");
       fs.writeFileSync(
@@ -360,7 +360,7 @@ describe("scoped vitest configs", () => {
   ])(
     "discovers current and new $root watch files once across database owners",
     async ({ root, createOwner, workerFiles, names, existing, createWorker }) => {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-worker-watch-"));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-worker-watch-"));
       try {
         const includeFile = path.join(tempDir, "include.json");
         fs.writeFileSync(includeFile, JSON.stringify([`${root}/**/*.test.ts`]));
@@ -508,7 +508,7 @@ describe("scoped vitest configs", () => {
       ["extensions/workboard/browser/catalog.test.ts", true],
       ["extensions/workboard/browser/native.browser.test.ts", false],
     ] as const;
-    const tempDir = tempDirs.make("o-ui-scoped-");
+    const tempDir = tempDirs.make("aurotrone-ui-scoped-");
     for (const [file] of files) {
       const target = path.join(tempDir, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });

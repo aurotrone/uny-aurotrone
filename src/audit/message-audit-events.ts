@@ -13,7 +13,7 @@ export type TrustedMessageAuditEvent = TrustedMessageAuditEventVariant<MessageAu
 type MessageAuditListener = (event: TrustedMessageAuditEvent) => void;
 
 const listeners = resolveGlobalSet<MessageAuditListener>(
-  Symbol.for("o.messageAuditListeners"),
+  Symbol.for("aurotrone.messageAuditListeners"),
   "close-and-restart",
 );
 

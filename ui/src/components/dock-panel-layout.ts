@@ -70,7 +70,7 @@ export function createDockPanelLayout<TDock extends DockPanelPlacement>(options:
 }
 
 export const terminalPanelLayout = createDockPanelLayout({
-  storageKey: "o.terminal.panel.v1",
+  storageKey: "aurotrone.terminal.panel.v1",
   minHeight: 140,
   minWidth: 320,
   defaultDock: "bottom",
@@ -80,7 +80,7 @@ export const terminalPanelLayout = createDockPanelLayout({
 });
 
 export const browserPanelLayout = createDockPanelLayout({
-  storageKey: "o.browser.panel.v1",
+  storageKey: "aurotrone.browser.panel.v1",
   minHeight: 240,
   minWidth: 380,
   defaultDock: "right",
@@ -90,7 +90,7 @@ export const browserPanelLayout = createDockPanelLayout({
 });
 
 export const assistantPanelLayout = createDockPanelLayout({
-  storageKey: "o.custodian.panel.v1",
+  storageKey: "aurotrone.custodian.panel.v1",
   minHeight: 240,
   minWidth: 320,
   defaultDock: "right",

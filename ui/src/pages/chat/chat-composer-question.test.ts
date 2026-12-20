@@ -53,7 +53,7 @@ it("keeps a child's question above the live draft, attachments, and IME without 
   expect(textarea.value).toBe("Keep this draft 日本");
   expect(composerProps.draft).toBe("Keep this draft");
   expect(container.textContent).toContain("release-notes.txt");
-  expect(container.querySelectorAll("o-chat-question-panel")).toHaveLength(1);
+  expect(container.querySelectorAll("aurotrone-chat-question-panel")).toHaveLength(1);
   expect(panel.textContent).toContain("1/2");
   expect(panel.textContent).toContain("Waiting for your answer");
   const link = panel.querySelector<HTMLAnchorElement>(".chat-question-panel__source a")!;
@@ -75,7 +75,7 @@ it("keeps a child's question above the live draft, attachments, and IME without 
   first.status = second.status = "answered";
   draw();
   await waitForSolid(() =>
-    expect(container.querySelector("o-chat-question-panel")).toBeNull(),
+    expect(container.querySelector("aurotrone-chat-question-panel")).toBeNull(),
   );
   expect(document.activeElement).toBe(textarea);
   expect(textarea.value).toBe("Keep this draft 日本");
@@ -170,7 +170,7 @@ it.each([
     draw();
     await Promise.resolve();
     expectRestored(composedDraft);
-    expect(container.querySelector("o-chat-question-panel")).toBeNull();
+    expect(container.querySelector("aurotrone-chat-question-panel")).toBeNull();
   },
 );
 

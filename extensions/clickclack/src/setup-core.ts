@@ -1,18 +1,18 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   defineChannelSetupContract,
   type ChannelSetupAdapter,
   type ChannelSetupInput,
-} from "o/plugin-sdk/channel-setup";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/channel-setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   applyAccountNameToChannelSection,
   moveSingleAccountChannelSectionToDefaultAccount,
   patchScopedAccountConfig,
   prepareScopedSetupConfig,
-} from "o/plugin-sdk/setup";
-import { createSetupInputPresenceValidator } from "o/plugin-sdk/setup-runtime";
+} from "aurotrone/plugin-sdk/setup";
+import { createSetupInputPresenceValidator } from "aurotrone/plugin-sdk/setup-runtime";
 import { resolveClickClackAccountConfig } from "./accounts.js";
 import {
   buildClickClackSetupClaimUrl,
@@ -136,12 +136,12 @@ function formatClickClackSetupCodeClaimError(error: unknown): Error {
 }
 
 export function applyClickClackSetupConfigPatch(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   name?: string;
   patch: Record<string, unknown>;
   clearFields?: readonly string[];
-}): OConfig {
+}): AurotroneConfig {
   const accountId = normalizeAccountId(params.accountId);
   const scopedConfig =
     accountId === DEFAULT_ACCOUNT_ID
@@ -167,12 +167,12 @@ export function applyClickClackSetupConfigPatch(params: {
 }
 
 export function applyClickClackCredentialConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   token?: unknown;
   tokenFile?: string;
   useEnv?: boolean;
-}): OConfig {
+}): AurotroneConfig {
   const fieldsToClear = params.useEnv
     ? ["token", "tokenFile"]
     : params.tokenFile

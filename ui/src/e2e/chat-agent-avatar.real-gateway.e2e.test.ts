@@ -20,9 +20,9 @@ import {
   listenLoopback,
 } from "../../../test/helpers/gateway-integration-fixtures.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
@@ -59,7 +59,7 @@ type BrowserResponseProof = {
   blobBytes: number;
 };
 type ProofWindow = typeof window & { avatarResponseProof: BrowserResponseProof[] };
-type WorkspaceIconElement = HTMLElementTagNameMap["o-workspace-icon"];
+type WorkspaceIconElement = HTMLElementTagNameMap["aurotrone-workspace-icon"];
 
 function resolveGatewayRuntime() {
   const bun = process.env.BUN_BIN;
@@ -228,14 +228,14 @@ async function observeAvatarResponses(page: Page, pathname: string | RegExp) {
   );
 }
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let streams: Awaited<ReturnType<typeof startAvatarStreams>>;
 const suite = createControlUiE2eSuite({
   name: "Control UI agent avatar with a real Gateway",
   startServerBeforeBrowser: true,
   async startServer() {
     const runtime = resolveGatewayRuntime();
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "control-ui-agent-avatar",
       config: { gateway: { controlUi: { enabled: true } } },
       gatewayCommandPrefix: runtime.gatewayCommandPrefix,
@@ -354,7 +354,7 @@ async function routeAvatarStream(page: Page, caseName: StreamCase, pathname: str
 }
 
 async function openWorkspaceStream(page: Page, caseName: StreamCase) {
-  const routeUrl = `/__o__/workspace-icon/${caseName}`;
+  const routeUrl = `/__aurotrone__/workspace-icon/${caseName}`;
   await routeAvatarStream(page, caseName, routeUrl);
   await openAvatarChat(page);
 }
@@ -364,10 +364,10 @@ async function mountWorkspaceIcon(
   caseName: StreamCase,
   authTokens = ["avatar-proof-valid"],
 ) {
-  await page.waitForFunction(() => Boolean(customElements.get("o-workspace-icon")));
+  await page.waitForFunction(() => Boolean(customElements.get("aurotrone-workspace-icon")));
   await page.evaluate(
     async ({ routeUrl, authTokens: tokens }) => {
-      const element = document.createElement("o-workspace-icon");
+      const element = document.createElement("aurotrone-workspace-icon");
       element.id = "avatar-stream-consumer";
       element.routeUrl = routeUrl;
       element.authTokens = tokens;
@@ -379,7 +379,7 @@ async function mountWorkspaceIcon(
       document.body.append(fixture);
       await element.updateComplete;
     },
-    { routeUrl: `/__o__/workspace-icon/${caseName}`, authTokens },
+    { routeUrl: `/__aurotrone__/workspace-icon/${caseName}`, authTokens },
   );
   return page.locator("#avatar-stream-consumer");
 }

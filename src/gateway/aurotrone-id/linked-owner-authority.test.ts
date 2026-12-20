@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveSkillLibraryActorFromProfile } from "../../skills/library/store.js";
 import { resolveOperatorRolePolicy } from "../operator-role-policy.js";
 import { currentPersonalProfileClient } from "../server-methods/personal-profile-authorization.js";
@@ -8,12 +8,12 @@ import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
 import {
   currentOwnerDevicePrincipal,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
 } from "./tunnel-principal.js";
 
-const OWNER: OIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"2b".repeat(32)}` };
-const cfg: OConfig = {
+const OWNER: AurotroneIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"2b".repeat(32)}` };
+const cfg: AurotroneConfig = {
   gateway: {
     roles: {
       default: "talker",
@@ -31,19 +31,19 @@ let ownerCurrent = true;
 
 beforeEach(() => {
   ownerCurrent = true;
-  setOIdTunnelPrincipalLookup((peerKey) =>
+  setAurotroneIdTunnelPrincipalLookup((peerKey) =>
     ownerCurrent && peerKey === OWNER.peerKey ? OWNER : undefined,
   );
 });
 
 afterEach(() => {
-  setOIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
 });
 
-function dispatchClient(principal?: OIdTunnelPrincipal) {
+function dispatchClient(principal?: AurotroneIdTunnelPrincipal) {
   const authority = createTestOperatorAuthority({
     profileId: "person",
-    ...(principal ? { oIdPrincipal: principal } : {}),
+    ...(principal ? { aurotroneIdPrincipal: principal } : {}),
     scopes: ["operator.admin"],
     readCurrentRoleFacts: () => ({ assignedRole: null }),
   });
@@ -77,7 +77,7 @@ describe("linked owner device authority", () => {
   });
 
   it("recognizes only a real socket with a current owner certificate", () => {
-    const socket = { connId: "c1", internal: { oIdPrincipal: OWNER } };
+    const socket = { connId: "c1", internal: { aurotroneIdPrincipal: OWNER } };
     expect(currentOwnerDevicePrincipal(socket)).toBe(OWNER);
     expect(
       currentOwnerDevicePrincipal({
@@ -100,7 +100,7 @@ describe("linked owner device authority", () => {
       connId: "c1",
       connect: { role: "operator", scopes: ["operator.admin"] },
       authenticatedUserProfile: { profileId: "person" },
-      internal: { oIdPrincipal: OWNER },
+      internal: { aurotroneIdPrincipal: OWNER },
     };
     const request = {
       client: socket,

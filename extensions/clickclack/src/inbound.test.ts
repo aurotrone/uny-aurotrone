@@ -1,7 +1,7 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import "./discussions/session-authority.test-support.js";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   recordPendingDiscussionOpen,

@@ -21,8 +21,8 @@ import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../../../conf
 import * as sqliteTarget from "../../../config/sessions/session-sqlite-target.js";
 import { readDatabasePathIdentitySync } from "../../../infra/sqlite-worker-identity.js";
 import type { SqliteWorkerAdmissionRequest } from "../../../infra/sqlite-worker-operation-admission.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../../../state/user-profile-list.js";
 import { setDisplayName, setUserProfileRole } from "../../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
@@ -352,7 +352,7 @@ export function registerClientCreateEnsureTests(harness: EnsureHarness) {
       });
       const entryPath = storePath
         ? resolveUnsuffixedSqliteTargetFromSessionStorePath(storePath).path
-        : resolveOAgentSqlitePath({ agentId: "main" });
+        : resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const hostSql = observeTargetSql(
         entryPath,
         /\b(?:create\s+(?:(?:unique|virtual)\s+)?(?:table|index|trigger|view)|alter\s+table|drop\s+(?:table|index|trigger|view)|quick_check|integrity_check)\b/i,
@@ -428,7 +428,7 @@ export function registerClientCreateEnsureTests(harness: EnsureHarness) {
       mkdirSync(original);
       mkdirSync(successor);
       symlinkSync(original, alias, "junction");
-      openOAgentDatabase({ agentId: "other", path: path.join(original, "custom.sqlite") });
+      openAurotroneAgentDatabase({ agentId: "other", path: path.join(original, "custom.sqlite") });
       const storePath = path.join(alias, "custom.json");
       const fixture = browser(key);
       setStore(fixture, storePath);

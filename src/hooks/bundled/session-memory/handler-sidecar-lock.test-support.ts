@@ -106,7 +106,7 @@ async function assertReleased(memory: string): Promise<void> {
 }
 
 const closeFilesystemWorkers = () =>
-  resetGlobalSingletonLifecycleState(Symbol.for("o.workspaceFilesystem"));
+  resetGlobalSingletonLifecycleState(Symbol.for("aurotrone.workspaceFilesystem"));
 
 try {
   const contended = path.join(root, "contended");
@@ -219,7 +219,7 @@ try {
   try {
     await fs.stat(path.join(releaseErrorMemory, ".session-memory.lock"));
     await fs.stat(path.join(releaseErrorPeerMemory, ".session-memory.lock"));
-    channel("o.memory.critical").publish(true);
+    channel("aurotrone.memory.critical").publish(true);
     const unaffected = path.join(root, "unaffected");
     await runHook(unaffected);
     assert.match(

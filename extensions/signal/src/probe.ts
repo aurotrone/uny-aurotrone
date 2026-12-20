@@ -1,10 +1,10 @@
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { runChannelProbe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { type SignalTransportKind, signalCheck, signalRpcRequest } from "./client-adapter.js";
 import { detectSignalTransport } from "./transport-detection.js";
 

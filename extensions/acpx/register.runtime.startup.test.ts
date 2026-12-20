@@ -3,13 +3,13 @@ import { setImmediate } from "node:timers/promises";
 import {
   getAcpRuntimeBackend,
   requireAcpRuntimeBackend,
-} from "o/plugin-sdk/acp-runtime-backend";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/acp-runtime-backend";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createRegisteredAcpxService } from "./registration.test-support.js";
-import type { OPluginServiceContext } from "./runtime-api.js";
+import type { AurotronePluginServiceContext } from "./runtime-api.js";
 import { createEmptyAcpxKeyedStore } from "./src/empty-keyed-store.test-support.js";
 import * as acpxRuntime from "./src/runtime.js";
 import { makeEmptySessionStore, makeRuntime } from "./src/runtime.test-support.js";
@@ -26,10 +26,10 @@ afterEach(() => {
 
 it.each([true, false])("gates concurrent spawns on startup health (%s)", async (healthy) => {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-acpx-startup-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-acpx-startup-",
   });
-  const ctx: OPluginServiceContext = {
+  const ctx: AurotronePluginServiceContext = {
     workspaceDir: workspace.dir,
     stateDir: path.join(workspace.dir, "state"),
     config: { acp: { allowedAgents: ["claude"] } },

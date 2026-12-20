@@ -2,9 +2,9 @@ import AVFAudio
 import Combine
 import Foundation
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import os
 import OSLog
 import Speech
@@ -15,7 +15,7 @@ private final class StreamFailureBox {
 }
 
 enum TalkPushToTalkOnceStart {
-    case busy(OTalkPTTStopPayload)
+    case busy(AurotroneTalkPTTStopPayload)
     case started(captureId: String)
 }
 
@@ -76,7 +76,7 @@ private final class TranscriptStreamingOwner {
         text: String,
         phase: TalkPhase,
         watchPresentation: TalkWatchPresentation,
-        issue: OChatTalkIssue?)?
+        issue: AurotroneChatTalkIssue?)?
     /// Subscribed before chat.send so a fast terminal cannot outrun its owner.
     var completionEvents: AsyncStream<EventFrame>?
     var liveMessageSubscription: [String: AnyCodable]?
@@ -97,10 +97,10 @@ private enum PushToTalkGatewayContext {
 
 @MainActor
 private final class TalkPushToTalkOnceOperation {
-    private var result: OTalkPTTStopPayload?
-    private var continuation: CheckedContinuation<OTalkPTTStopPayload, Never>?
+    private var result: AurotroneTalkPTTStopPayload?
+    private var continuation: CheckedContinuation<AurotroneTalkPTTStopPayload, Never>?
 
-    func wait() async -> OTalkPTTStopPayload {
+    func wait() async -> AurotroneTalkPTTStopPayload {
         if let result {
             return result
         }
@@ -109,7 +109,7 @@ private final class TalkPushToTalkOnceOperation {
         }
     }
 
-    func finish(_ payload: OTalkPTTStopPayload) {
+    func finish(_ payload: AurotroneTalkPTTStopPayload) {
         guard self.result == nil else { return }
         self.result = payload
         self.continuation?.resume(returning: payload)
@@ -174,7 +174,7 @@ final class TalkModeManager {
 
     private(set) var phase: TalkPhase = .idle
     /// Set with the status that reports it; any later status clears it.
-    private(set) var issue: OChatTalkIssue?
+    private(set) var issue: AurotroneChatTalkIssue?
     private(set) var watchPresentation: TalkWatchPresentation = .phase
     var statusText: String = "Off"
 
@@ -355,13 +355,13 @@ final class TalkModeManager {
         (@MainActor (_ method: String, _ paramsJSON: String?) async throws -> Void)?
     #endif
 
-    private let logger = Logger(subsystem: "ai.ofoundation.app", category: "TalkMode")
+    private let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "TalkMode")
 
     private func setStatus(
         _ text: String,
         phase: TalkPhase,
         watchPresentation: TalkWatchPresentation = .phase,
-        issue: OChatTalkIssue? = nil)
+        issue: AurotroneChatTalkIssue? = nil)
     {
         self.phase = phase
         self.watchPresentation = watchPresentation
@@ -371,7 +371,7 @@ final class TalkModeManager {
 
     /// The conversation's state for the chat composer. Every status that is not an issue maps to one of
     /// four phases; idle while Talk is on is the moment before the first turn or between two.
-    var chatPhase: OChatTalkPhase {
+    var chatPhase: AurotroneChatTalkPhase {
         if let issue { return .issue(issue) }
         switch self.phase {
         case .idle, .connecting: return .connecting
@@ -623,7 +623,7 @@ final class TalkModeManager {
 
     #if DEBUG
     /// Screenshot and UI-test fixture: turning Talk on shows one state, with no microphone, voice provider
-    /// or Gateway behind it. `--o-talk-fixture <state>` picks it; Mute and End work as usual.
+    /// or Gateway behind it. `--aurotrone-talk-fixture <state>` picks it; Mute and End work as usual.
     enum ChatFixtureState: String, CaseIterable {
         case connecting
         case listening
@@ -1082,7 +1082,7 @@ final class TalkModeManager {
         self.pttTimeoutTask = nil
         self.pttAutoStopEnabled = false
         if let pendingCaptureId, pttOnceOperations[pendingCaptureId] != nil {
-            let payload = OTalkPTTStopPayload(
+            let payload = AurotroneTalkPTTStopPayload(
                 captureId: pendingCaptureId,
                 transcript: nil,
                 status: "cancelled")
@@ -1142,7 +1142,7 @@ final class TalkModeManager {
         self.stopSpeaking()
         self.lastInterruptedAtSeconds = nil
         if let pendingCaptureId {
-            let payload = OTalkPTTStopPayload(
+            let payload = AurotroneTalkPTTStopPayload(
                 captureId: pendingCaptureId,
                 transcript: nil,
                 status: "cancelled")
@@ -1170,7 +1170,7 @@ final class TalkModeManager {
     func beginPushToTalk(
         transcriptionOnly: Bool = false,
         canStartCapture: @MainActor () -> Bool = { true },
-        onCaptureReserved: @MainActor (String) -> Void = { _ in }) async throws -> OTalkPTTStartPayload
+        onCaptureReserved: @MainActor (String) -> Void = { _ in }) async throws -> AurotroneTalkPTTStartPayload
     {
         try Task.checkCancellation()
         guard canStartCapture(), self.foregroundPushToTalkAllowed else {
@@ -1183,7 +1183,7 @@ final class TalkModeManager {
             guard activePushToTalk.transcriptionOnly == transcriptionOnly else {
                 throw Self.pushToTalkModeConflictError()
             }
-            return OTalkPTTStartPayload(captureId: activePushToTalk.captureId)
+            return AurotroneTalkPTTStartPayload(captureId: activePushToTalk.captureId)
         }
         if self.finishingPushToTalk != nil || self.finishingMutedRecognition != nil {
             throw Self.pushToTalkBusyError()
@@ -1309,19 +1309,19 @@ final class TalkModeManager {
             throw error
         }
 
-        return OTalkPTTStartPayload(captureId: captureId)
+        return AurotroneTalkPTTStartPayload(captureId: captureId)
     }
 
-    func endPushToTalk() -> OTalkPTTStopPayload {
+    func endPushToTalk() -> AurotroneTalkPTTStopPayload {
         let captureId = self.activePTTCaptureId ?? UUID().uuidString
         return self.endPushToTalk(captureId: captureId)
     }
 
-    func endPushToTalk(expectedTranscriptionOnly: Bool) -> OTalkPTTStopPayload {
+    func endPushToTalk(expectedTranscriptionOnly: Bool) -> AurotroneTalkPTTStopPayload {
         guard let activePushToTalk,
               activePushToTalk.transcriptionOnly == expectedTranscriptionOnly
         else {
-            return OTalkPTTStopPayload(
+            return AurotroneTalkPTTStopPayload(
                 captureId: UUID().uuidString,
                 transcript: nil,
                 status: "idle")
@@ -1329,11 +1329,11 @@ final class TalkModeManager {
         return self.endPushToTalk(captureId: activePushToTalk.captureId)
     }
 
-    func endPushToTalk(captureId: String) -> OTalkPTTStopPayload {
+    func endPushToTalk(captureId: String) -> AurotroneTalkPTTStopPayload {
         guard let activePushToTalk,
               activePushToTalk.captureId == captureId
         else {
-            return OTalkPTTStopPayload(captureId: captureId, transcript: nil, status: "idle")
+            return AurotroneTalkPTTStopPayload(captureId: captureId, transcript: nil, status: "idle")
         }
         guard self.isPushToTalkActive else {
             self.stopPushToTalkRecognition()
@@ -1362,7 +1362,7 @@ final class TalkModeManager {
                 statusText: String(localized: "Gateway not connected"))
         }
 
-        let payload = OTalkPTTStopPayload(
+        let payload = AurotroneTalkPTTStopPayload(
             captureId: captureId,
             transcript: transcript,
             status: "queued")
@@ -1389,7 +1389,7 @@ final class TalkModeManager {
         onCaptureReserved: @MainActor (String) -> Void = { _ in }) async throws -> TalkPushToTalkOnceStart
     {
         if let captureId = activePTTCaptureId ?? finishingPushToTalk?.captureId {
-            return .busy(OTalkPTTStopPayload(
+            return .busy(AurotroneTalkPTTStopPayload(
                 captureId: captureId,
                 transcript: nil,
                 status: "busy"))
@@ -1420,13 +1420,13 @@ final class TalkModeManager {
         }
     }
 
-    func awaitPushToTalkOnce(_ start: TalkPushToTalkOnceStart) async -> OTalkPTTStopPayload {
+    func awaitPushToTalkOnce(_ start: TalkPushToTalkOnceStart) async -> AurotroneTalkPTTStopPayload {
         switch start {
         case let .busy(payload):
             return payload
         case let .started(captureId):
             guard let operation = pttOnceOperations[captureId] else {
-                return OTalkPTTStopPayload(captureId: captureId, transcript: nil, status: "idle")
+                return AurotroneTalkPTTStopPayload(captureId: captureId, transcript: nil, status: "idle")
             }
             let payload = await withTaskCancellationHandler {
                 await operation.wait()
@@ -1440,11 +1440,11 @@ final class TalkModeManager {
         }
     }
 
-    func cancelPushToTalk(expectedTranscriptionOnly: Bool) -> OTalkPTTStopPayload {
+    func cancelPushToTalk(expectedTranscriptionOnly: Bool) -> AurotroneTalkPTTStopPayload {
         guard let activePushToTalk,
               activePushToTalk.transcriptionOnly == expectedTranscriptionOnly
         else {
-            return OTalkPTTStopPayload(
+            return AurotroneTalkPTTStopPayload(
                 captureId: UUID().uuidString,
                 transcript: nil,
                 status: "idle")
@@ -1452,9 +1452,9 @@ final class TalkModeManager {
         return self.cancelPushToTalk(captureId: activePushToTalk.captureId)
     }
 
-    func cancelPushToTalk(captureId: String) -> OTalkPTTStopPayload {
+    func cancelPushToTalk(captureId: String) -> AurotroneTalkPTTStopPayload {
         guard self.activePTTCaptureId == captureId else {
-            return OTalkPTTStopPayload(captureId: captureId, transcript: nil, status: "idle")
+            return AurotroneTalkPTTStopPayload(captureId: captureId, transcript: nil, status: "idle")
         }
 
         self.stopPushToTalkRecognition()
@@ -1565,12 +1565,12 @@ final class TalkModeManager {
         _ captureId: String,
         transcript: String?,
         status: String,
-        statusText: String = String(localized: "Ready")) -> OTalkPTTStopPayload
+        statusText: String = String(localized: "Ready")) -> AurotroneTalkPTTStopPayload
     {
         self.setStatus(statusText, phase: .idle)
         let shouldResume = self.isEnabled
         self.finishActivePushToTalk(captureId)
-        let payload = OTalkPTTStopPayload(
+        let payload = AurotroneTalkPTTStopPayload(
             captureId: captureId,
             transcript: transcript,
             status: status)
@@ -2092,13 +2092,13 @@ final class TalkModeManager {
         _ = self.endPushToTalk(captureId: captureId)
     }
 
-    private func finishPTTOnce(_ payload: OTalkPTTStopPayload) {
+    private func finishPTTOnce(_ payload: AurotroneTalkPTTStopPayload) {
         self.pttOnceOperations[payload.captureId]?.finish(payload)
     }
 
     #if DEBUG
     /// Proof hook: one spoken turn with this transcript through the real send path, as if recognition
-    /// had just finished it. `--o-talk-say <text>` calls it once the Gateway connects.
+    /// had just finished it. `--aurotrone-talk-say <text>` calls it once the Gateway connects.
     func _debug_sendSpokenTurn(_ transcript: String) async {
         await self.processContinuousTranscript(transcript)
     }
@@ -2291,7 +2291,7 @@ final class TalkModeManager {
     }
 
     private func completeTranscriptResponse(
-        acknowledgement: OChatSendResponse,
+        acknowledgement: AurotroneChatSendResponse,
         startedAt: Double,
         context: TalkGatewayContext,
         generation: UInt64,
@@ -3100,12 +3100,12 @@ final class TalkModeManager {
         else { return false }
         let chatEvent = try? GatewayPayloadDecoding.decode(
             payload,
-            as: OChatEventPayload.self)
+            as: AurotroneChatEventPayload.self)
         return chatEvent?.runId == runId
     }
 
     private static func chatSendHistorySince(
-        response: OChatSendResponse,
+        response: AurotroneChatSendResponse,
         startedAt: Double) -> Double?
     {
         ChatSendStatus.acceptance(of: response.status) == .terminalSuccess ? nil : startedAt
@@ -3115,9 +3115,9 @@ final class TalkModeManager {
         message: String,
         sessionKey: String,
         idempotencyKey: String,
-        useTalkSettings: Bool = false) -> OChatGatewayRequest
+        useTalkSettings: Bool = false) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequests.sendMessage(
+        AurotroneChatGatewayRequests.sendMessage(
             sessionKey: sessionKey,
             agentID: nil,
             expectedSessionRoutingContract: nil,
@@ -3132,7 +3132,7 @@ final class TalkModeManager {
         _ message: String,
         context: TalkGatewayContext,
         transcriptProcessingGeneration generation: UInt64,
-        idempotencyKey: String) async throws -> OChatSendResponse
+        idempotencyKey: String) async throws -> AurotroneChatSendResponse
     {
         let useTalkSettings = await context.gateway.supportsServerCapability(
             .talkChatSettings, ifCurrentRoute: context.route) == true
@@ -3146,7 +3146,7 @@ final class TalkModeManager {
             return try await context.gateway.request(request, ifCurrentRoute: context.route)
         }
         guard await context.gateway.currentRoute() == context.route else { throw CancellationError() }
-        return try JSONDecoder().decode(OChatSendResponse.self, from: res)
+        return try JSONDecoder().decode(AurotroneChatSendResponse.self, from: res)
     }
 
     private func waitForChatCompletion(
@@ -3170,12 +3170,12 @@ final class TalkModeManager {
             guard let payload = evt.payload,
                   let chatEvent = try? GatewayPayloadDecoding.decode(
                       payload,
-                      as: OChatEventPayload.self),
+                      as: AurotroneChatEventPayload.self),
                   chatEvent.runId == runId
             else {
                 continue
             }
-            if let text = OChatEventText.assistantText(from: chatEvent) {
+            if let text = AurotroneChatEventText.assistantText(from: chatEvent) {
                 latestAssistantText = text
             }
             switch chatEvent.state {
@@ -3218,7 +3218,7 @@ final class TalkModeManager {
         runId: String,
         since: Double? = nil) async throws -> String?
     {
-        let request = OChatGatewayRequests.history(sessionKey: context.sessionKey, agentID: nil)
+        let request = AurotroneChatGatewayRequests.history(sessionKey: context.sessionKey, agentID: nil)
         let res = try await context.gateway.request(
             request,
             ifCurrentRoute: context.route)
@@ -3234,19 +3234,19 @@ final class TalkModeManager {
             {
                 continue
             }
-            guard var message = try? GatewayPayloadDecoding.decode(raw, as: OChatMessage.self),
+            guard var message = try? GatewayPayloadDecoding.decode(raw, as: AurotroneChatMessage.self),
                   message.isCompletedReply
             else { continue }
             if message.isTruncated {
                 guard let messageID = message.transcriptMessageID, !messageID.isEmpty else { return nil }
-                let request = OChatGatewayRequests.fullMessage(
+                let request = AurotroneChatGatewayRequests.fullMessage(
                     sessionKey: context.sessionKey, agentID: nil, messageID: messageID)
                 let data = try await context.gateway.request(request, ifCurrentRoute: context.route)
                 let result = try JSONDecoder().decode(ChatMessageGetResult.self, from: data)
                 // An unavailable full reply must not fall through to an older answer from this run.
                 guard result.ok, let encoded = result.message,
                       Self.historyRunID(encoded) == runId,
-                      let full = try? GatewayPayloadDecoding.decode(encoded, as: OChatMessage.self),
+                      let full = try? GatewayPayloadDecoding.decode(encoded, as: AurotroneChatMessage.self),
                       full.transcriptMessageID == messageID, !full.isTruncated, full.isCompletedReply
                 else { return nil }
                 message = full
@@ -3261,7 +3261,7 @@ final class TalkModeManager {
 
     private static func historyRunID(_ raw: AnyCodable) -> String? {
         guard let fields = raw.dictionaryValue else { return nil }
-        let metadata = fields["__o"]?.dictionaryValue
+        let metadata = fields["__aurotrone"]?.dictionaryValue
         let idempotencyKey = fields["idempotencyKey"]?.stringValue ?? metadata?["idempotencyKey"]?.stringValue
         return metadata?["runId"]?.stringValue ?? fields["runId"]?.stringValue ?? idempotencyKey
     }
@@ -3765,13 +3765,13 @@ final class TalkModeManager {
             guard let payload = evt.payload else { continue }
             guard let chatEvent = try? GatewayPayloadDecoding.decode(
                 payload,
-                as: OChatEventPayload.self)
+                as: AurotroneChatEventPayload.self)
             else {
                 continue
             }
             guard chatEvent.runId == runId else { continue }
             guard chatEvent.state == "delta" || chatEvent.state == "final" else { continue }
-            guard let text = OChatEventText.assistantText(from: chatEvent) else { continue }
+            guard let text = AurotroneChatEventText.assistantText(from: chatEvent) else { continue }
             let segments = self.incrementalSpeechBuffer.ingest(text: text, isFinal: false)
             if let lang = incrementalSpeechBuffer.directive?.language {
                 self.incrementalSpeechLanguages = TalkSpeechLocale.resolvedLanguages(

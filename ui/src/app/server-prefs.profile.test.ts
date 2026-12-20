@@ -78,7 +78,7 @@ it.each([
     patchSettings({ theme: "auro", themeMode: "system" });
     if (baseline) {
       localStorage.setItem(
-        `o.control.serverPrefs.v1:${scope}:profile:${profileId}`,
+        `aurotrone.control.serverPrefs.v1:${scope}:profile:${profileId}`,
         JSON.stringify(baseline),
       );
     }
@@ -128,7 +128,7 @@ it.each(["pending", "read-only"])(
 it("restores each appearance field when its source arrives without replaying settled fields", async () => {
   patchSettings({ theme: "auro", themeMode: "system" });
   localStorage.setItem(
-    `o.control.serverPrefs.v1:${scope}:profile:${profileId}`,
+    `aurotrone.control.serverPrefs.v1:${scope}:profile:${profileId}`,
     JSON.stringify({ theme: "knot", themeMode: "dark" }),
   );
   const { options, refresh } = readProfile(readRequest({ "ui.theme": "knot" }), null);
@@ -157,7 +157,7 @@ it.each(["pending", "read-only", "legacy"])(
     pushServerUiPrefs(writer, { theme: "rose" }, { profileId, canWrite: false });
     if (intent === "legacy") {
       localStorage.setItem(
-        `o.control.serverPrefs.retained-local.v1:${scope}:profile:${profileId}`,
+        `aurotrone.control.serverPrefs.retained-local.v1:${scope}:profile:${profileId}`,
         JSON.stringify({ theme: true }),
       );
     }
@@ -230,7 +230,7 @@ it("retains the boot mirror while the profile is unresolved and unavailable", as
   const config = configWithPrefs({ theme: "auro", themeMode: "light", chatShowThinking: false });
   const mirror = { theme: "rose" as const, themeMode: "dark" as const, accent: "#123456" };
   patchSettings(mirror);
-  const lastSeenKey = `o.control.serverPrefs.v1:${scope}:profile:${profileId}`;
+  const lastSeenKey = `aurotrone.control.serverPrefs.v1:${scope}:profile:${profileId}`;
   localStorage.setItem(lastSeenKey, JSON.stringify(mirror));
   const { promise, resolve } = createDeferred<unknown>();
   const { options, refresh } = readProfile(

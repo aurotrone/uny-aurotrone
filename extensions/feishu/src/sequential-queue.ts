@@ -1,5 +1,5 @@
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 const DEFAULT_TASK_TIMEOUT_MS = 5 * 60 * 1000;
 

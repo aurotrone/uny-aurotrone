@@ -1,6 +1,6 @@
 import { getSafeLocalStorage } from "../../local-storage.ts";
 
-const OBSERVER_DISPLAY_STORAGE_KEY = "o.chat.observerHud.display";
+const OBSERVER_DISPLAY_STORAGE_KEY = "aurotrone.chat.observerHud.display";
 
 export function loadChatObserverDisplayPreference(): "card" | "pill" | "off" {
   try {

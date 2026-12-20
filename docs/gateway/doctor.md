@@ -8,7 +8,7 @@ title: "Doctor"
 sidebarTitle: "Doctor"
 ---
 
-`aurotrone doctor` is the repair and migration tool for O. It fixes stale config/state, checks health, and provides actionable repair steps.
+`aurotrone doctor` is the repair and migration tool for Aurotrone. It fixes stale config/state, checks health, and provides actionable repair steps.
 
 This page is an index. Doctor is documented on seven pages, one per reader job.
 Open the page that matches your task.

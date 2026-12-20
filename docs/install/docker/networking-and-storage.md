@@ -46,8 +46,8 @@ The official image does not pre-install Claude Code. Install and log in inside t
 For a new install, enable a persistent `/home/node` volume before running setup:
 
 ```bash
-export AUROTRONE_IMAGE="ghcr.io/o/o:latest"
-export AUROTRONE_HOME_VOLUME="o_home"
+export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest"
+export AUROTRONE_HOME_VOLUME="aurotrone_home"
 ./scripts/docker/setup.sh
 ```
 
@@ -57,15 +57,15 @@ For an existing install, stop the stack and reload the current `.env` values fir
 set -a
 . ./.env
 set +a
-export AUROTRONE_HOME_VOLUME="${AUROTRONE_HOME_VOLUME:-o_home}"
+export AUROTRONE_HOME_VOLUME="${AUROTRONE_HOME_VOLUME:-aurotrone_home}"
 ./scripts/docker/setup.sh
 ```
 
-If `.env` contains values your shell can't source, re-export what you rely on manually first (`AUROTRONE_IMAGE`, ports, bind mode, custom paths, `AUROTRONE_EXTRA_MOUNTS`, sandbox, skip-onboarding). The generated overlay mounts the home volume for both `o-gateway` and `o-cli`; run the remaining commands with that overlay (and `docker-compose.override.yml` first, if you use one):
+If `.env` contains values your shell can't source, re-export what you rely on manually first (`AUROTRONE_IMAGE`, ports, bind mode, custom paths, `AUROTRONE_EXTRA_MOUNTS`, sandbox, skip-onboarding). The generated overlay mounts the home volume for both `aurotrone-gateway` and `aurotrone-cli`; run the remaining commands with that overlay (and `docker-compose.override.yml` first, if you use one):
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  --entrypoint sh o-cli -lc \
+  --entrypoint sh aurotrone-cli -lc \
   'curl -fsSL https://claude.ai/install.sh | bash'
 ```
 
@@ -77,21 +77,21 @@ Log in and verify from the same persisted home:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  --entrypoint /home/node/.local/bin/claude o-cli auth login
+  --entrypoint /home/node/.local/bin/claude aurotrone-cli auth login
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  --entrypoint /home/node/.local/bin/claude o-cli auth status --text
+  --entrypoint /home/node/.local/bin/claude aurotrone-cli auth status --text
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  o-cli models auth login \
+  aurotrone-cli models auth login \
   --provider anthropic --method cli --set-default
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  o-cli models list --provider anthropic
+  aurotrone-cli models list --provider anthropic
 ```
 
 The login keeps `anthropic/*` model refs and runs them through the bundled `claude-cli` backend:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.extra.yml run --rm \
-  o-cli agent \
+  aurotrone-cli agent \
   --agent main \
   --model anthropic/claude-sonnet-4-6 \
   --message "Say hello from Docker Claude CLI"
@@ -111,7 +111,7 @@ Use the published Gateway URL, Tailscale, or wide-area DNS-SD for Docker hosts o
 
 ## Storage and persistence
 
-Docker Compose bind-mounts `AUROTRONE_CONFIG_DIR` to `/home/node/.aurotrone`, `AUROTRONE_WORKSPACE_DIR` to `/home/node/.aurotrone/workspace`, and `AUROTRONE_AUTH_PROFILE_SECRET_DIR` to `/home/node/.config/o`, so those paths survive container replacement. When a variable is unset, `docker-compose.yml` falls back under `${HOME}`, or `/tmp` if `HOME` itself is missing, so `docker compose up` never emits an empty-source volume spec on bare environments.
+Docker Compose bind-mounts `AUROTRONE_CONFIG_DIR` to `/home/node/.aurotrone`, `AUROTRONE_WORKSPACE_DIR` to `/home/node/.aurotrone/workspace`, and `AUROTRONE_AUTH_PROFILE_SECRET_DIR` to `/home/node/.config/aurotrone`, so those paths survive container replacement. When a variable is unset, `docker-compose.yml` falls back under `${HOME}`, or `/tmp` if `HOME` itself is missing, so `docker compose up` never emits an empty-source volume spec on bare environments.
 
 Keep SQLite state on a persistent local filesystem on the Docker host, including
 any custom database paths. Use a local bind mount or a Docker volume backed by
@@ -136,7 +136,7 @@ without those readers blocking the journal-mode change.
 That mounted config directory holds:
 
 - `aurotrone.json` for behavior config
-- `state/o.sqlite` for shared provider auth and `agents/<agentId>/agent/o-agent.sqlite` for agent-local OAuth/API-key profiles
+- `state/aurotrone.sqlite` for shared provider auth and `agents/<agentId>/agent/aurotrone-agent.sqlite` for agent-local OAuth/API-key profiles
 - `.env` for env-backed runtime secrets such as `AUROTRONE_GATEWAY_TOKEN`
 
 The auth-profile secret directory stores the local encryption key used to recover legacy encrypted OAuth sidecar credentials. Keep it with your Docker host state, but separate from `AUROTRONE_CONFIG_DIR`.

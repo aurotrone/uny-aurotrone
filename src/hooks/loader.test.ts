@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setLoggerOverride } from "../logging/logger.js";
 import { loggingState } from "../logging/state.js";
 import { buildPluginCapabilitySummary } from "../plugins/capability-summary.js";
@@ -23,7 +23,7 @@ import {
   setInternalHooksEnabled,
 } from "./internal-hooks.js";
 import { prepareInternalHooks } from "./loader.js";
-import type { OHookMetadata } from "./types.js";
+import type { AurotroneHookMetadata } from "./types.js";
 import { loadWorkspaceHookEntries } from "./workspace.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -32,11 +32,11 @@ describe("loader", () => {
   let tmpDir: string;
   let managedHooksDir: string;
 
-  function prepare(cfg: OConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
+  function prepare(cfg: AurotroneConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
     return prepareInternalHooks(cfg, tmpDir, opts);
   }
 
-  async function load(cfg: OConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
+  async function load(cfg: AurotroneConfig, opts?: Parameters<typeof prepareInternalHooks>[2]) {
     const prepared = await prepare(cfg, opts);
     prepared.commit();
     return prepared.loadedCount;
@@ -51,7 +51,7 @@ describe("loader", () => {
   beforeEach(() => {
     clearInternalHooks();
     setInternalHooksEnabled(true);
-    tmpDir = tempDirs.make("o-hooks-loader-");
+    tmpDir = tempDirs.make("aurotrone-hooks-loader-");
     managedHooksDir = path.join(tmpDir, "managed", "hooks");
     pinConfigDir({ AUROTRONE_STATE_DIR: path.dirname(managedHooksDir) });
     vi.stubEnv("AUROTRONE_BUNDLED_HOOKS_DIR", "/nonexistent/bundled/hooks");
@@ -66,7 +66,7 @@ describe("loader", () => {
       handlerCode,
       message = name,
       ...metadata
-    }: Partial<OHookMetadata> & {
+    }: Partial<AurotroneHookMetadata> & {
       sourceDir?: string;
       handlerCode?: string;
       message?: string;
@@ -83,7 +83,7 @@ describe("loader", () => {
     return hookDir;
   }
 
-  function hookConfig(names: string[], enabled?: boolean, extraDirs?: string[]): OConfig {
+  function hookConfig(names: string[], enabled?: boolean, extraDirs?: string[]): AurotroneConfig {
     return {
       hooks: {
         internal: {
@@ -109,9 +109,9 @@ describe("loader", () => {
 
   it("skips hook discovery until internal hooks are configured", async () => {
     for (const cfg of [
-      {} satisfies OConfig,
-      { hooks: {} } satisfies OConfig,
-      { hooks: { internal: {} } } satisfies OConfig,
+      {} satisfies AurotroneConfig,
+      { hooks: {} } satisfies AurotroneConfig,
+      { hooks: { internal: {} } } satisfies AurotroneConfig,
     ]) {
       const count = await load(cfg);
       expect(count).toBe(0);
@@ -136,13 +136,13 @@ describe("loader", () => {
     await load(hookConfig([], true));
     const importStarted = createDeferredCore();
     const releaseImport = createDeferredCore();
-    vi.stubGlobal("oHookImportGate", {
+    vi.stubGlobal("aurotroneHookImportGate", {
       started: importStarted.resolve,
       wait: releaseImport.promise,
     });
     writeHook("replacement", {
       handlerCode:
-        'globalThis.oHookImportGate.started(); await globalThis.oHookImportGate.wait; export default async function(event) { event.messages.push("replacement"); }',
+        'globalThis.aurotroneHookImportGate.started(); await globalThis.aurotroneHookImportGate.wait; export default async function(event) { event.messages.push("replacement"); }',
     });
     const loading = prepare(hookConfig(["replacement"]));
     try {
@@ -222,7 +222,7 @@ describe("loader", () => {
         hookKey: "selected-name",
         requires: { config: ["browser.enabled"] },
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         browser: { enabled: removal !== "ineligible" },
         ...hookConfig(
           removal === "install removal" ? ["lower-name"] : ["lower-name", "selected-name"],
@@ -394,14 +394,14 @@ describe("loader", () => {
       return bundleRoot;
     }
 
-    function createConfig(enabled: boolean, pluginId = "sample-bundle"): OConfig {
+    function createConfig(enabled: boolean, pluginId = "sample-bundle"): AurotroneConfig {
       return {
         hooks: { internal: { enabled: true } },
         plugins: { entries: { [pluginId]: { enabled } } },
       };
     }
 
-    function publishSnapshot(config: OConfig, gateway = true) {
+    function publishSnapshot(config: AurotroneConfig, gateway = true) {
       const snapshot = loadPluginMetadataSnapshot({
         config,
         workspaceDir: tmpDir,
@@ -411,17 +411,17 @@ describe("loader", () => {
       publish(snapshot, { config, workspaceDir: tmpDir });
     }
 
-    function expectBundleEntry(config: OConfig) {
+    function expectBundleEntry(config: AurotroneConfig) {
       expect(
         loadWorkspaceHookEntries(tmpDir, { config }).map(({ hook }) => [
           hook.name,
           hook.source,
           hook.pluginId,
         ]),
-      ).toEqual([["bundle-hook", "o-plugin", "sample-bundle"]]);
+      ).toEqual([["bundle-hook", "aurotrone-plugin", "sample-bundle"]]);
     }
 
-    function projectBundleComponents(pluginId: string, config: OConfig) {
+    function projectBundleComponents(pluginId: string, config: AurotroneConfig) {
       const metadata = loadPluginMetadataSnapshot({
         config,
         workspaceDir: tmpDir,

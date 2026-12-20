@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { PluginDoctorMigrationBackupResource } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { PluginDoctorMigrationBackupResource } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 export function stateFileArchiveDirectory(filePath: string): string {
   return `${filePath}.archives`;

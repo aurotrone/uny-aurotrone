@@ -7,9 +7,9 @@ import {
 } from "../../plugins/hook-runner-global.js";
 import { createMockPluginRegistry } from "../../plugins/hooks.test-fixtures.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   commitSkillRootChange,
   readSkillDirFile,
@@ -21,13 +21,13 @@ import {
   writeSkillRootFile,
 } from "./skill-authoring.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let skillsRoot: string;
 const skill = (name: string, body = "Run the deploy.") =>
   `---\nname: ${name}\ndescription: Deploy staging builds\n---\n\n${body}\n`;
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   skillsRoot = resolveAgentSkillsRoot({ config: {}, agentId: "main", dirName: "proof-skills" });
 });
 

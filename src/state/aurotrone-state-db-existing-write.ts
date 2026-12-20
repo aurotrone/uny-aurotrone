@@ -24,37 +24,37 @@ import { runUpdateSqliteMigration } from "../infra/update-doctor-migration-conte
 import {
   adoptPeerPublishedStateSchemaVersion,
   createStateSchemaAdmission,
-} from "./o-state-db-admission.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
+} from "./aurotrone-state-db-admission.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-  type OStateDatabaseOptions,
-} from "./o-state-db-contract.js";
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db-contract.js";
 import {
   ensureStatePostgresFragment,
   isStatePostgres,
   openExistingStatePostgresConnection,
-} from "./o-state-db-engine.js";
-import { assertExistingOStateRuntimeSchema } from "./o-state-db-existing-schema.js";
-import { openTrackedStateDatabase, closeTrackedStateDatabase } from "./o-state-db-handle.js";
-import { assertOStateDatabaseOwner } from "./o-state-db-maintenance.js";
+} from "./aurotrone-state-db-engine.js";
+import { assertExistingAurotroneStateRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
+import { openTrackedStateDatabase, closeTrackedStateDatabase } from "./aurotrone-state-db-handle.js";
+import { assertAurotroneStateDatabaseOwner } from "./aurotrone-state-db-maintenance.js";
 import {
-  assertOStateSchemaRepairAllowed,
-  isExistingOStateSchema,
-} from "./o-state-db-schema-policy.js";
+  assertAurotroneStateSchemaRepairAllowed,
+  isExistingAurotroneStateSchema,
+} from "./aurotrone-state-db-schema-policy.js";
 import {
   admitStateSchemaFacts,
   requireStatePostgresPhysicalFacts,
   assertSupportedStateSchemaVersion,
-} from "./o-state-db-schema-version.js";
-import { recoverOrphanTaskDeliveryRows } from "./o-state-db-task-delivery-recovery.js";
-import { runManagedStateTransaction } from "./o-state-db-transaction.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { assertOStateWriteAllowed } from "./o-state-ownership.js";
-import { withPostgresSchemaAdmissionRetry } from "./o-state-postgres-admission.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { recoverOrphanTaskDeliveryRows } from "./aurotrone-state-db-task-delivery-recovery.js";
+import { runManagedStateTransaction } from "./aurotrone-state-db-transaction.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowed } from "./aurotrone-state-ownership.js";
+import { withPostgresSchemaAdmissionRetry } from "./aurotrone-state-postgres-admission.js";
 
-type ExistingWriteOptions = OStateDatabaseOptions & { busyTimeoutMs?: number };
+type ExistingWriteOptions = AurotroneStateDatabaseOptions & { busyTimeoutMs?: number };
 type ExistingWriteContract = Pick<SqliteTransactionOptions, "beginLockFailureReporting"> & {
   schemaSql: string;
   schemaCompatibility?: SqliteSchemaCompatibility;
@@ -73,14 +73,14 @@ type ExistingWriteOperation<T> = (database: {
   recoveryChanges: string[];
 }) => T;
 
-export type ExistingOStateWriter = ReturnType<typeof createExistingOStateWriter>;
+export type ExistingAurotroneStateWriter = ReturnType<typeof createExistingAurotroneStateWriter>;
 
-function assertExistingOStateSchemaMetadata(
+function assertExistingAurotroneStateSchemaMetadata(
   db: DatabaseSync,
   pathname: string,
   version: number,
 ): number {
-  const metadata = assertOStateDatabaseOwner(db, { pathname });
+  const metadata = assertAurotroneStateDatabaseOwner(db, { pathname });
   if (version >= 1 && metadata?.schema_version === version) {
     return version;
   }
@@ -90,14 +90,14 @@ function assertExistingOStateSchemaMetadata(
   throw new Error("Existing-state schema metadata is inconsistent.");
 }
 
-function assertExistingOStateSchema(
+function assertExistingAurotroneStateSchema(
   db: DatabaseSync,
   pathname: string,
   schemaSql: string | undefined,
   compatibility?: SqliteSchemaCompatibility,
   integrityCheck?: "quick" | "full",
 ): number {
-  const version = assertExistingOStateSchemaMetadata(
+  const version = assertExistingAurotroneStateSchemaMetadata(
     db,
     pathname,
     assertSupportedStateSchemaVersion(db, pathname),
@@ -117,14 +117,14 @@ function assertExistingOStateSchema(
   return version;
 }
 
-export function runExistingOStateWriteTransaction<T>(
+export function runExistingAurotroneStateWriteTransaction<T>(
   operation: ExistingWriteOperation<T>,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
   contract: OneShotWriteContract,
 ): T {
-  const prepared = prepareExistingOStateWriter(options, contract);
+  const prepared = prepareExistingAurotroneStateWriter(options, contract);
   const write = () => {
-    const writer = createExistingOStateWriter(prepared, contract);
+    const writer = createExistingAurotroneStateWriter(prepared, contract);
     try {
       return writer.run(operation, options);
     } finally {
@@ -136,18 +136,18 @@ export function runExistingOStateWriteTransaction<T>(
     : write();
 }
 
-export function openExistingOStateWriter(
-  options: OStateDatabaseOptions,
+export function openExistingAurotroneStateWriter(
+  options: AurotroneStateDatabaseOptions,
   contract: ExistingWriteContract,
-): ExistingOStateWriter {
-  return createExistingOStateWriter(
-    prepareExistingOStateWriter(options, contract),
+): ExistingAurotroneStateWriter {
+  return createExistingAurotroneStateWriter(
+    prepareExistingAurotroneStateWriter(options, contract),
     contract,
   );
 }
 
-function prepareExistingOStateWriter(
-  options: OStateDatabaseOptions,
+function prepareExistingAurotroneStateWriter(
+  options: AurotroneStateDatabaseOptions,
   contract: OneShotWriteContract,
 ) {
   if (options.database || options.readOnly) {
@@ -155,9 +155,9 @@ function prepareExistingOStateWriter(
   }
   const env = options.env ?? process.env;
   const pathname = resolveDatabasePath({ path: options.path, env });
-  isExistingOStateSchema(pathname);
+  isExistingAurotroneStateSchema(pathname);
   if (contract.recoverTaskDeliveryOrphans) {
-    assertOStateSchemaRepairAllowed(pathname);
+    assertAurotroneStateSchemaRepairAllowed(pathname);
   }
   const original = fs.lstatSync(pathname);
   if (!original.isFile()) {
@@ -166,8 +166,8 @@ function prepareExistingOStateWriter(
   return { env, pathname, original };
 }
 
-function createExistingOStateWriter(
-  { env, pathname, original }: ReturnType<typeof prepareExistingOStateWriter>,
+function createExistingAurotroneStateWriter(
+  { env, pathname, original }: ReturnType<typeof prepareExistingAurotroneStateWriter>,
   contract: OneShotWriteContract,
 ) {
   const assertSameFile = () => {
@@ -177,7 +177,7 @@ function createExistingOStateWriter(
     }
   };
   assertSameFile();
-  AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+  openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
   if (isStatePostgres()) {
     return createExistingPostgresStateWriter(pathname, contract, assertSameFile);
   }
@@ -219,7 +219,7 @@ function createExistingOStateWriter(
         throw new Error("Existing-state writer cannot change its database path.");
       }
       assertSameFile();
-      const existingSchema = isExistingOStateSchema(pathname);
+      const existingSchema = isExistingAurotroneStateSchema(pathname);
       const busyTimeoutMs =
         currentOptions.busyTimeoutMs ?? contract.busyTimeoutMs ?? AUROTRONE_SQLITE_BUSY_TIMEOUT_MS;
       setSqliteBusyTimeout(db, busyTimeoutMs);
@@ -229,7 +229,7 @@ function createExistingOStateWriter(
           db,
           () => {
             assertSameFile();
-            assertOStateWriteAllowed({
+            assertAurotroneStateWriteAllowed({
               database: db,
               databasePath: pathname,
               env: currentEnv,
@@ -237,10 +237,10 @@ function createExistingOStateWriter(
             const priorVersion = admission.get(db);
             const needsAdmission = priorVersion === undefined;
             if (existingSchema) {
-              assertExistingOStateRuntimeSchema(db, pathname);
+              assertExistingAurotroneStateRuntimeSchema(db, pathname);
             }
             const validate = () =>
-              assertExistingOStateSchema(
+              assertExistingAurotroneStateSchema(
                 db,
                 pathname,
                 needsAdmission && contract.initializeAdditiveSchema
@@ -337,7 +337,7 @@ function createExistingPostgresStateWriter(
               db,
               () => {
                 assertSameFile();
-                assertOStateWriteAllowed({ database: db, databasePath: pathname, env });
+                assertAurotroneStateWriteAllowed({ database: db, databasePath: pathname, env });
                 const catalog = requireStatePostgresPhysicalFacts(db).catalog;
                 for (const table of tables) {
                   if (contract.initializeAdditiveSchema) {

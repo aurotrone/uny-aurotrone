@@ -64,10 +64,10 @@ export function createEngineIdleControls(durationMs = 30_000): readonly EngineId
 export async function readEngineIdleState(page: Page) {
   const resources = await readControlUiResourceCounts(page);
   const state = await page.evaluate(() => {
-    const snapshot = window.oControlUi?.snapshot();
+    const snapshot = window.aurotroneControlUi?.snapshot();
     const selectors = [
       ".sidebar-recent-session",
-      ".sidebar-recent-session o-elapsed-time",
+      ".sidebar-recent-session aurotrone-elapsed-time",
       ".sidebar-recent-session .hover-marquee__text",
       ".activity-feed__session-row",
       ".session-list .session-row",
@@ -96,7 +96,7 @@ export async function readEngineIdleState(page: Page) {
               bounds.right > 0 &&
               bounds.left < innerWidth,
             animation: getComputedStyle(ring).animationName,
-            clock: Boolean(row.querySelector("o-elapsed-time")),
+            clock: Boolean(row.querySelector("aurotrone-elapsed-time")),
           };
         }),
       rows: Object.fromEntries(
@@ -130,7 +130,7 @@ export async function readEngineIdleState(page: Page) {
 }
 
 export async function verifyEngineIdleClocks(page: Page, gateway: MockGatewayControls) {
-  const clocks = page.locator(".sidebar-recent-session o-elapsed-time");
+  const clocks = page.locator(".sidebar-recent-session aurotrone-elapsed-time");
   const checked = [];
   for (const clock of [clocks.first(), clocks.last()]) {
     const key = await clock.evaluate((element) =>
@@ -199,7 +199,7 @@ export function createEngineIdleScenarios(durationMs = 30_000): readonly EngineS
         route: "/new",
         expected: "",
         prepare: async (page) => {
-          await page.locator("o-new-session-page").waitFor();
+          await page.locator("aurotrone-new-session-page").waitFor();
         },
         run: async () => undefined,
       },
@@ -252,7 +252,7 @@ export function createEngineIdleScenarios(durationMs = 30_000): readonly EngineS
       explicitOnly: true,
       expected: "Running child rows resume their clocks while scrolling and resizing the sidebar.",
       run: async (page) => {
-        const clockRows = page.locator(".sidebar-recent-session o-elapsed-time");
+        const clockRows = page.locator(".sidebar-recent-session aurotrone-elapsed-time");
         const scroller = page.locator(".sidebar-shell__body").first();
         const distance = await clockRows.last().evaluate((element) => {
           const row = element.closest(".sidebar-recent-session")!;
@@ -338,7 +338,7 @@ export function createEngineIdleScenarios(durationMs = 30_000): readonly EngineS
             }
             await page.waitForFunction(
               (expected) =>
-                document.querySelectorAll(".sidebar-recent-session o-elapsed-time")
+                document.querySelectorAll(".sidebar-recent-session aurotrone-elapsed-time")
                   .length === expected,
               count,
             );
@@ -370,7 +370,7 @@ export function createEngineIdleScenarios(durationMs = 30_000): readonly EngineS
                 ".shell--mobile-nav.shell--nav-drawer-open > .shell-nav",
               );
               const runningClocks = drawer?.querySelectorAll<HTMLElement>(
-                ".sidebar-recent-session o-elapsed-time",
+                ".sidebar-recent-session aurotrone-elapsed-time",
               );
               const clock = runningClocks?.[0];
               const row = clock?.closest(".sidebar-recent-session");

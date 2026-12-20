@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { acquireUpdateLock, readUpdateLock, resolvePrefix } from "../update/store.js";
 import { waitForGatewayReady } from "./update-early-release-recovery-ready.js";
 import type { RecoveryPlan } from "./update-early-release-recovery-record.js";
@@ -24,7 +24,7 @@ type FinishFacts = Parameters<RunnerDeps["finish"]>[1];
 type RecoveryOutcome = Parameters<RunnerDeps["record"]>[0];
 const roots: string[] = [];
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   cleanupTempDirs(roots);
@@ -38,10 +38,10 @@ function sh(cwd: string, script: string) {
 }
 
 const GUI = "gui/501";
-const LAUNCHD_LABEL = "ai.o.update-recovery";
+const LAUNCHD_LABEL = "ai.aurotrone.update-recovery";
 
 function install(supervisor: "systemd" | "launchd" = "systemd") {
-  const base = makeTempDir(roots, "o-early-$recovery-");
+  const base = makeTempDir(roots, "aurotrone-early-$recovery-");
   const [before, target] = sh(
     base,
     `git init -q --bare -b main up.git && git clone -q up.git co 2>/dev/null && cd co
@@ -49,18 +49,18 @@ function install(supervisor: "systemd" | "launchd" = "systemd") {
     git add . && git commit -qm a && git commit -q --allow-empty -m b && git push -q -u origin main
     git rev-parse HEAD~1 HEAD && git reset -q --hard HEAD~1 && mkdir dist ../bin && touch dist/index.js
     git worktree add -q --detach ../state/git-install/releases/r1/build origin/main
-    mkdir -p ../state/git-install/lib/node_modules && ln -s "$PWD" ../state/git-install/lib/node_modules/o`,
+    mkdir -p ../state/git-install/lib/node_modules && ln -s "$PWD" ../state/git-install/lib/node_modules/aurotrone`,
   ).split("\n") as [string, string];
-  const [checkout, stateDir, cli] = ["co", "state", "bin/o"].map((p) => path.join(base, p));
+  const [checkout, stateDir, cli] = ["co", "state", "bin/aurotrone"].map((p) => path.join(base, p));
   fs.writeFileSync(path.join(checkout!, "dist", "build-info.json"), `{"commit":"${before}"}`);
   const shim = (sha: string, to?: string) =>
-    `#!/bin/sh\necho "Aurotrone 1 (${sha.slice(0, 7)})"\n${to ? `# cmd-shim-target=../${to}/o.mjs` : ""}`;
+    `#!/bin/sh\necho "Aurotrone 1 (${sha.slice(0, 7)})"\n${to ? `# cmd-shim-target=../${to}/aurotrone.mjs` : ""}`;
   fs.writeFileSync(cli!, shim(before, "co"), { mode: 0o755 });
   const home = path.join(base, "home");
   const unitFile =
     supervisor === "systemd"
-      ? path.join(home, ".config/systemd/user/o-gateway.service")
-      : path.join(home, "Library/LaunchAgents/ai.o.gateway.plist");
+      ? path.join(home, ".config/systemd/user/aurotrone-gateway.service")
+      : path.join(home, "Library/LaunchAgents/ai.aurotrone.gateway.plist");
   const environment = { AUROTRONE_STATE_DIR: stateDir! };
   const service = { sourcePath: unitFile, entry: `${checkout}/dist/index.js`, environment };
   const state = {
@@ -94,7 +94,7 @@ function install(supervisor: "systemd" | "launchd" = "systemd") {
         }
         return { code: verb === "bootstrap" ? state.bootstrap : 0, output: "" };
       }
-      const recoveryUnit = argv.includes("o-update-recovery");
+      const recoveryUnit = argv.includes("aurotrone-update-recovery");
       const shown = { "is-active": recoveryUnit ? state.active : state.gateway }[argv[2]!];
       const code = argv[0] === "systemd-run" || argv[0] === "pnpm" ? state[argv[0]] : 0;
       return { code, output: shown ?? (argv[2] === "is-enabled" ? "disabled" : "") };
@@ -118,8 +118,8 @@ posix("keeps the built release and starts the runner as a transient user service
   const result = await startEarlyGitReleaseRecovery(fx.change, fx.deps);
 
   const job = {
-    status: "systemctl --user status o-update-recovery",
-    log: "journalctl --user -u o-update-recovery",
+    status: "systemctl --user status aurotrone-update-recovery",
+    log: "journalctl --user -u aurotrone-update-recovery",
   };
   expect(result).toEqual({ started: true, job, target: fx.target });
   const release = path.join(fx.prefix, "recovery", "aurotrone");
@@ -140,10 +140,10 @@ posix("keeps the built release and starts the runner as a transient user service
 
 posix("starts the runner as a separate launchd job beside a LaunchAgent Gateway", async () => {
   const fx = install("launchd");
-  const envFile = path.join(fx.change.stateDir, "service-env", "ai.o.gateway.env");
+  const envFile = path.join(fx.change.stateDir, "service-env", "ai.aurotrone.gateway.env");
   fs.mkdirSync(path.dirname(envFile), { recursive: true });
   fs.writeFileSync(envFile, "AUROTRONE_STATE_DIR=x\n");
-  fx.deps.env.AUROTRONE_LAUNCHD_LABEL = "ai.o.gateway";
+  fx.deps.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
   const result = await startEarlyGitReleaseRecovery(fx.change, fx.deps);
 
   expect(result).toMatchObject({ started: true, target: fx.target });
@@ -159,7 +159,7 @@ posix("starts the runner as a separate launchd job beside a LaunchAgent Gateway"
   expect(plan).toMatchObject({ supervisor: "launchd", domain: GUI, unit: LAUNCHD_LABEL });
   expect(plan.log).toBe(path.join(fx.change.stateDir, "logs", "update-recovery.log"));
   expect(plist).toContain(`<key>StandardOutPath</key><string>${plan.log}</string>`);
-  expect(plist).toContain("<key>AUROTRONE_LAUNCHD_LABEL</key><string>ai.o.gateway</string>");
+  expect(plist).toContain("<key>AUROTRONE_LAUNCHD_LABEL</key><string>ai.aurotrone.gateway</string>");
   expect(plan.definitionFiles).toEqual([fx.service.sourcePath, envFile]);
   expect(result.started && result.job.log).toBe(
     'tail -f "${AUROTRONE_STATE_DIR}/logs/update-recovery.log"',
@@ -168,7 +168,7 @@ posix("starts the runner as a separate launchd job beside a LaunchAgent Gateway"
 
 type Fx = ReturnType<typeof install>;
 const writeCli = (fx: Fx, text: string) => fs.writeFileSync(fx.cli, text);
-const launcher = (fx: Fx) => (fx.service.entry = path.join(fx.prefix, "o-launcher.mjs"));
+const launcher = (fx: Fx) => (fx.service.entry = path.join(fx.prefix, "aurotrone-launcher.mjs"));
 const other = "runs another installation";
 const git = (fx: Fx, script: string) => sh(fx.checkout, script);
 const NESTED = "git worktree add -q w && mkdir w/d && echo w/d/x";
@@ -243,8 +243,8 @@ posix("starts nothing while another recovery runs or another check is starting o
   const running = {
     started: false,
     running: {
-      status: "systemctl --user status o-update-recovery",
-      log: "journalctl --user -u o-update-recovery",
+      status: "systemctl --user status aurotrone-update-recovery",
+      log: "journalctl --user -u aurotrone-update-recovery",
     },
   };
   expect(await startEarlyGitReleaseRecovery(second, fx.deps)).toEqual(running);
@@ -304,13 +304,13 @@ type Opts = {
 };
 function runner(opts: Opts) {
   const { fail = {}, resumed = false, restarts = 0, supervisor = "systemd" } = opts;
-  const base = makeTempDir(roots, "o-early-runner-");
+  const base = makeTempDir(roots, "aurotrone-early-runner-");
   const stateDir = path.join(base, "state");
   const [prefix, checkout] = [path.join(stateDir, "git-install"), path.join(base, "co")];
   const release = path.join(prefix, "recovery", "aurotrone");
   const serviceFile = path.join(
     base,
-    supervisor === "systemd" ? "o-gateway.service" : "ai.o.gateway.plist",
+    supervisor === "systemd" ? "aurotrone-gateway.service" : "ai.aurotrone.gateway.plist",
   );
   const unit = (root: string) =>
     supervisor === "systemd"
@@ -374,7 +374,7 @@ function runner(opts: Opts) {
     return text === original ? "original" : text.includes(release) ? "release" : "checkout";
   };
   const run: RunCommand = async (argv, options) => {
-    const cli = argv[1]?.endsWith("o.mjs") ? path.dirname(argv[1]) : "";
+    const cli = argv[1]?.endsWith("aurotrone.mjs") ? path.dirname(argv[1]) : "";
     const role = cli === release ? "release" : cli ? "checkout" : "";
     const words = argv.filter((arg) => !/^([/-]|\d+$|[0-9a-f]{40}$|gui\/)/u.test(arg));
     const name = [role, ...words].join(" ").trim();
@@ -412,7 +412,7 @@ function runner(opts: Opts) {
           ? path.basename(argv[3] ?? "", ".plist")
           : argv[2]?.split("/").at(-1);
     const gatewayVerb =
-      subject === "o-gateway.service" || subject === "ai.o.gateway" ? verb : "";
+      subject === "aurotrone-gateway.service" || subject === "ai.aurotrone.gateway" ? verb : "";
     const stopping = gatewayVerb === "stop" || gatewayVerb === "bootout";
     if (stopping && (options?.timeoutMs ?? 120_000) < (opts.stopMs ?? 0)) {
       return { code: null, output: "" };
@@ -611,7 +611,7 @@ it.each([...runs, ...launchdRuns])("%s", async (_name, opts, serves, reason, sai
   expect(fx.finished).toEqual(done ? [{ runId: "run-1", ...timing }] : []);
   expect(fx.state()).toEqual({ running: true, enabled: false });
   const started = Math.max(
-    fx.calls.lastIndexOf("systemctl start o-gateway.service"),
+    fx.calls.lastIndexOf("systemctl start aurotrone-gateway.service"),
     fx.calls.lastIndexOf("launchctl bootstrap"),
     fx.calls.lastIndexOf("launchctl kickstart"),
   );
@@ -683,9 +683,9 @@ posix("finishes the held run before its runner releases custody", async () => {
   fs.writeFileSync(copy, fx.original);
   sh(
     fx.plan.prefix,
-    `mkdir -p releases/git-old/lib/node_modules/o releases/now/o
+    `mkdir -p releases/git-old/lib/node_modules/aurotrone releases/now/aurotrone
     mkdir .removing-r-1 releases/.removing-r-2 .recovery-start.stale-1-2 && echo '{"attempts":1}' > releases/.trial
-    rm lib/node_modules/o && ln -s ../../releases/git-old lib/node_modules/o`,
+    rm lib/node_modules/aurotrone && ln -s ../../releases/git-old lib/node_modules/aurotrone`,
   );
   const api = await createUpdateRunAsync({ trigger: "api" });
   await finishUpdateRunAsync(api.runId, { status: "failed", reason: "check-failed" });

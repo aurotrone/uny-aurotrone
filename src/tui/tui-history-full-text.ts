@@ -11,7 +11,7 @@ export type TuiFullMessageReader = (messageId: string, preview: unknown) => Prom
 
 function displayCappedAssistantId(message: unknown): string | undefined {
   const row = asOptionalRecord(message);
-  const meta = asOptionalRecord(row?.["__o"]);
+  const meta = asOptionalRecord(row?.["__aurotrone"]);
   if (row?.role !== "assistant" || meta?.truncated !== true || meta.reason !== "display-cap") {
     return undefined;
   }

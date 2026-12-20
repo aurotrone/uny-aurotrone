@@ -12,30 +12,30 @@ import {
   Switch,
 } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
-import { requestOIdLinkCode } from "../../lib/o-id/account.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
+import { requestAurotroneIdLinkCode } from "../../lib/aurotrone-id/account.ts";
 import {
   announceOwnerDeviceKey,
   ensureOwnerDeviceSigner,
-} from "../../lib/o-id/device-key.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
-import type { RecoveryKitDetails } from "../../lib/o-id/kit-export.ts";
+} from "../../lib/aurotrone-id/device-key.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import type { RecoveryKitDetails } from "../../lib/aurotrone-id/kit-export.ts";
 import {
   LINK_STEPS,
   runLinkSteps,
   watchRelay,
   type LinkStep,
   type LinkStepState,
-} from "../../lib/o-id/link-steps.ts";
-import { createOIdCeremony, linkCodePageUrl } from "../../lib/o-id/link.ts";
+} from "../../lib/aurotrone-id/link-steps.ts";
+import { createAurotroneIdCeremony, linkCodePageUrl } from "../../lib/aurotrone-id/link.ts";
 import type {
-  OIdLinkPreparation,
-  OIdPublication,
-  OIdSignedIn,
-  OIdStatusResult,
-} from "../../lib/o-id/types.ts";
-import { AurotroneIdUiError, type OIdUiError } from "../../lib/o-id/ui-error.ts";
+  AurotroneIdLinkPreparation,
+  AurotroneIdPublication,
+  AurotroneIdSignedIn,
+  AurotroneIdStatusResult,
+} from "../../lib/aurotrone-id/types.ts";
+import { openAuroIdUiError, type AurotroneIdUiError } from "../../lib/aurotrone-id/ui-error.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { showToast } from "../../lib/toast.ts";
 import { showConfirmDialog } from "../confirm-dialog.ts";
@@ -45,19 +45,19 @@ import { DialogHeader } from "../solid/dialog-header.tsx";
 import { Icon } from "../solid/icon.tsx";
 import { Tooltip } from "../solid/tooltip.tsx";
 import { auroNameFromHostname } from "./auro-name.ts";
-import { OIdErrorMessage } from "./error-message.tsx";
+import { AurotroneIdErrorMessage } from "./error-message.tsx";
 import { RecoveryKitForm } from "./recovery-kit-form.tsx";
 import { RecoveryKitPanel } from "./recovery-kit-panel.tsx";
 import { createSetupMotion } from "./setup-motion.ts";
 import { profileNotice, SetupProfileNotice, type ProfileNotice } from "./setup-profile-notice.tsx";
 
-function StepTooltip(props: { error: OIdUiError }) {
+function StepTooltip(props: { error: AurotroneIdUiError }) {
   return (
-    <Tooltip class="o-id-steps__tooltip" placement="top-end" openOnClick>
-      <button type="button" class="o-id-steps__info" aria-label={props.error.message}>
+    <Tooltip class="aurotrone-id-steps__tooltip" placement="top-end" openOnClick>
+      <button type="button" class="aurotrone-id-steps__info" aria-label={props.error.message}>
         <Icon name="info" />
       </button>
-      <span slot="content" class="o-id-steps__tip">
+      <span slot="content" class="aurotrone-id-steps__tip">
         <span>{props.error.message}</span>
         <Show when={props.error.detail}>
           <code tabindex={props.error.detail.length > 160 ? 0 : undefined}>
@@ -69,14 +69,14 @@ function StepTooltip(props: { error: OIdUiError }) {
   );
 }
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
 type Step =
   | { kind: "name" }
-  | { kind: "kit"; preparation: OIdLinkPreparation; details: RecoveryKitDetails }
+  | { kind: "kit"; preparation: AurotroneIdLinkPreparation; details: RecoveryKitDetails }
   | { kind: "linking"; hostname: string }
-  | { kind: "done"; hostname: string; publication: OIdPublication | null }
+  | { kind: "done"; hostname: string; publication: AurotroneIdPublication | null }
   | { kind: "failed"; hostname: string };
 
 function stepOfKind<K extends Step["kind"]>(
@@ -91,26 +91,26 @@ function stepOfKind<K extends Step["kind"]>(
 }
 
 async function readRelayOnline(client: GatewayBrowserClient): Promise<boolean> {
-  const result = await client.request<OIdStatusResult>("oId.status", {});
+  const result = await client.request<AurotroneIdStatusResult>("aurotroneId.status", {});
   const tunnel = result.status.tunnel;
   return result.status.state === "on" && tunnel?.state === "running" && tunnel.relayOnline === true;
 }
 
-function publicationError(publication: OIdPublication | null): OIdUiError {
+function publicationError(publication: AurotroneIdPublication | null): AurotroneIdUiError {
   if (publication?.state === "failed") {
-    const mapped = AurotroneIdUiError(publication, "setup");
+    const mapped = openAuroIdUiError(publication, "setup");
     if (publication.retryable === true) {
-      return { ...mapped, message: `${mapped.message} ${t("oId.setupRetrying")}` };
+      return { ...mapped, message: `${mapped.message} ${t("aurotroneId.setupRetrying")}` };
     }
     return ["unavailable", "registration_unavailable"].includes(publication.code)
-      ? { ...mapped, message: t("oId.publicationStopped") }
+      ? { ...mapped, message: t("aurotroneId.publicationStopped") }
       : mapped;
   }
   return {
     message: t(
       publication?.state === "needs_enrollment_code"
-        ? "oId.doneNeedsLinkCode"
-        : "oId.publicationPending",
+        ? "aurotroneId.doneNeedsLinkCode"
+        : "aurotroneId.publicationPending",
     ),
     detail: "",
   };
@@ -125,7 +125,7 @@ function AddressMessage(props: { message: string; hostname: string }) {
       {(part, index) => (
         <>
           <Show when={index() > 0}>
-            <strong class="o-id-setup__address">{address()}</strong>
+            <strong class="aurotrone-id-setup__address">{address()}</strong>
           </Show>
           {part}
         </>
@@ -139,11 +139,11 @@ const DEFAULT_AURO_NAME = "auro";
 export function showMakeReachableDialog(params: {
   client: GatewayBrowserClient;
   loaderDomain: string;
-  signedIn?: OIdSignedIn | null;
+  signedIn?: AurotroneIdSignedIn | null;
   linkProfile?: boolean;
 }): Promise<boolean> {
-  const ceremony = createOIdCeremony();
-  const lifetime = { signal: AurotroneIdFeatureSignal(), value: false };
+  const ceremony = createAurotroneIdCeremony();
+  const lifetime = { signal: openAuroIdFeatureSignal(), value: false };
   return withPromiseModalHost<boolean>(lifetime, (modal) => {
     modal.render(() => {
       let copyLinkLabel!: HTMLSpanElement;
@@ -155,9 +155,9 @@ export function showMakeReachableDialog(params: {
       const [enrollmentCode, setEnrollmentCode] = createSignal("");
       const [name, setName] = createSignal(DEFAULT_AURO_NAME);
       const [check, setCheck] = createSignal<NameCheck | null>(null);
-      const [nameError, setNameError] = createSignal<OIdUiError | null>(null);
+      const [nameError, setNameError] = createSignal<AurotroneIdUiError | null>(null);
       const [codeFromAccount, setCodeFromAccount] = createSignal(Boolean(params.signedIn));
-      const [codeError, setCodeError] = createSignal<OIdUiError | null>(null);
+      const [codeError, setCodeError] = createSignal<AurotroneIdUiError | null>(null);
       const [closeAttempt, setCloseAttempt] = createSignal<{ result: Promise<boolean> }>();
       const [profile, setProfile] = createSignal<ProfileNotice | null>(null);
       const closeResult = createMemo(() => closeAttempt()?.result.then(() => null) ?? null);
@@ -173,24 +173,24 @@ export function showMakeReachableDialog(params: {
         }
         try {
           setCheck(
-            await params.client.request<NameCheck>("oId.authority", {
+            await params.client.request<NameCheck>("aurotroneId.authority", {
               action: "check_name",
               ...nameRequest(),
               enrollmentCode: code.trim(),
             }),
           );
         } catch (error) {
-          setNameError(AurotroneIdUiError(error, "setup"));
+          setNameError(openAuroIdUiError(error, "setup"));
         }
       };
-      const fillCodeFromAccount = async (signedIn: OIdSignedIn) => {
+      const fillCodeFromAccount = async (signedIn: AurotroneIdSignedIn) => {
         try {
-          const code = await requestOIdLinkCode(params.client, signedIn);
+          const code = await requestAurotroneIdLinkCode(params.client, signedIn);
           setEnrollmentCode(code);
           await checkName(code);
         } catch (error) {
           setCodeFromAccount(false);
-          setCodeError(AurotroneIdUiError(error, "linkCode"));
+          setCodeError(openAuroIdUiError(error, "linkCode"));
         }
       };
       const signedIn = params.signedIn;
@@ -208,8 +208,8 @@ export function showMakeReachableDialog(params: {
         setPreparing(true);
         setNameError(null);
         try {
-          const preparation = await params.client.request<OIdLinkPreparation>(
-            "oId.authority",
+          const preparation = await params.client.request<AurotroneIdLinkPreparation>(
+            "aurotroneId.authority",
             { action: "prepare", ...nameRequest() },
           );
           if (modal.settled) {
@@ -228,7 +228,7 @@ export function showMakeReachableDialog(params: {
             details: { kit, hostname: preparation.hostname, owner, createdAt: new Date() },
           });
         } catch (error) {
-          setNameError(AurotroneIdUiError(error, "setup"));
+          setNameError(openAuroIdUiError(error, "setup"));
         } finally {
           prepareRunning = false;
           setPreparing(false);
@@ -247,7 +247,7 @@ export function showMakeReachableDialog(params: {
       );
       const reportStep = (id: LinkStep, state: LinkStepState) =>
         setLinkStates((current) => ({ ...current, [id]: state }));
-      const link = async (preparation: OIdLinkPreparation) => {
+      const link = async (preparation: AurotroneIdLinkPreparation) => {
         if (modal.settled) {
           return;
         }
@@ -260,16 +260,16 @@ export function showMakeReachableDialog(params: {
               sign: async () => {
                 const device = await ensureOwnerDeviceSigner(preparation.auro_id);
                 lifetime.signal?.throwIfAborted();
-                signed = await ceremony.sign(preparation, device, t("oId.thisBrowser"));
+                signed = await ceremony.sign(preparation, device, t("aurotroneId.thisBrowser"));
                 ceremony.discard();
               },
               commit: async () => {
                 lifetime.signal?.throwIfAborted();
                 const idToken = params.linkProfile ? params.signedIn?.idToken : undefined;
                 const result = await params.client.request<{
-                  publication: OIdPublication | null;
+                  publication: AurotroneIdPublication | null;
                   profileLink?: string | null;
-                }>("oId.authority", {
+                }>("aurotroneId.authority", {
                   action: "commit",
                   ...signed,
                   enrollmentCode: nameRequest().enrollmentCode,
@@ -297,14 +297,14 @@ export function showMakeReachableDialog(params: {
               active: () => !modal.settled && !lifetime.signal?.aborted,
               now: () => Date.now(),
             },
-            t("oId.stepRelayOffline"),
+            t("aurotroneId.stepRelayOffline"),
             reportStep,
           );
         } catch (error) {
           ceremony.discard();
           if (!modal.settled) {
             setStep({ kind: "failed", hostname: preparation.hostname });
-            showToast({ severity: "error", message: AurotroneIdUiError(error, "setup").message });
+            showToast({ severity: "error", message: openAuroIdUiError(error, "setup").message });
           }
         }
       };
@@ -314,7 +314,7 @@ export function showMakeReachableDialog(params: {
           ? current
           : false;
       };
-      const stepError = (id: LinkStep): OIdUiError | null => {
+      const stepError = (id: LinkStep): AurotroneIdUiError | null => {
         const current = step();
         const state = linkStates()[id];
         if (
@@ -336,7 +336,7 @@ export function showMakeReachableDialog(params: {
         if (step().kind === "kit") {
           const result = showConfirmDialog({
             title: t("common.cancel"),
-            message: t("oId.kitBody"),
+            message: t("aurotroneId.kitBody"),
             confirmLabel: t("common.cancel"),
             cancelLabel: t("common.back"),
             signal: lifetime.signal,
@@ -359,22 +359,22 @@ export function showMakeReachableDialog(params: {
         void requestClose();
       };
       return (
-        <o-modal-dialog
-          class="o-id-setup-dialog"
-          label={t("oId.dialogTitle")}
-          description={t("oId.dialogDescription")}
+        <aurotrone-modal-dialog
+          class="aurotrone-id-setup-dialog"
+          label={t("aurotroneId.dialogTitle")}
+          description={t("aurotroneId.dialogDescription")}
           onModal-cancel={cancel}
         >
           <div
-            class="oc-dialog o-id-setup"
+            class="oc-dialog aurotrone-id-setup"
             data-noclose={step().kind === "kit" || step().kind === "linking" ? "" : undefined}
           >
             <DialogHeader
-              title={t("oId.dialogTitle")}
+              title={t("aurotroneId.dialogTitle")}
               description={
                 step().kind === "name" && codeFromAccount()
-                  ? t("oId.signedInLinkCode", {
-                      account: signedIn?.email ?? t("oId.accountFallback"),
+                  ? t("aurotroneId.signedInLinkCode", {
+                      account: signedIn?.email ?? t("aurotroneId.accountFallback"),
                     })
                   : undefined
               }
@@ -395,18 +395,18 @@ export function showMakeReachableDialog(params: {
               <Switch>
                 <Match when={step().kind === "name"}>
                   <Show when={!codeFromAccount()}>
-                    <div class="o-id-setup__field">
-                      <label for="o-id-link-code">{t("oId.enrollmentCode")}</label>
-                      <div class="o-id-setup__inline">
+                    <div class="aurotrone-id-setup__field">
+                      <label for="aurotrone-id-link-code">{t("aurotroneId.enrollmentCode")}</label>
+                      <div class="aurotrone-id-setup__inline">
                         <input
-                          id="o-id-link-code"
+                          id="aurotrone-id-link-code"
                           class="settings-input"
                           type="text"
                           autocomplete="off"
                           spellcheck="false"
                           disabled={preparing()}
                           value={enrollmentCode()}
-                          aria-describedby="o-id-code-status"
+                          aria-describedby="aurotrone-id-code-status"
                           onInput={(event) => {
                             setEnrollmentCode(event.currentTarget.value);
                             setCheck(null);
@@ -419,25 +419,25 @@ export function showMakeReachableDialog(params: {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          {t("oId.getLinkCode")}
+                          {t("aurotroneId.getLinkCode")}
                         </a>
                       </div>
                       <div
-                        id="o-id-code-status"
+                        id="aurotrone-id-code-status"
                         ref={motion.slot}
-                        class={["o-id-setup__status", { "is-error": Boolean(codeError()) }]}
+                        class={["aurotrone-id-setup__status", { "is-error": Boolean(codeError()) }]}
                         role="status"
                       >
-                        <Show when={codeError()} fallback={t("oId.enrollmentCodeHint")}>
-                          {(error) => <OIdErrorMessage error={error()} />}
+                        <Show when={codeError()} fallback={t("aurotroneId.enrollmentCodeHint")}>
+                          {(error) => <AurotroneIdErrorMessage error={error()} />}
                         </Show>
                       </div>
                     </div>
                   </Show>
-                  <div class="o-id-setup__field">
-                    <label for="o-id-auro-name">{t("oId.auroName")}</label>
+                  <div class="aurotrone-id-setup__field">
+                    <label for="aurotrone-id-auro-name">{t("aurotroneId.auroName")}</label>
                     <input
-                      id="o-id-auro-name"
+                      id="aurotrone-id-auro-name"
                       class="settings-input"
                       type="text"
                       autocomplete="off"
@@ -445,7 +445,7 @@ export function showMakeReachableDialog(params: {
                       maxlength={57}
                       disabled={preparing()}
                       value={name()}
-                      aria-describedby="o-id-name-status"
+                      aria-describedby="aurotrone-id-name-status"
                       aria-invalid={nameError() || check()?.available === false ? "true" : "false"}
                       onInput={(event) => {
                         setName(event.currentTarget.value);
@@ -455,10 +455,10 @@ export function showMakeReachableDialog(params: {
                       onChange={() => void checkName()}
                     />
                     <div
-                      id="o-id-name-status"
+                      id="aurotrone-id-name-status"
                       ref={motion.slot}
                       class={[
-                        "o-id-setup__status",
+                        "aurotrone-id-setup__status",
                         { "is-error": Boolean(nameError()) || check()?.available === false },
                       ]}
                       role="status"
@@ -466,15 +466,15 @@ export function showMakeReachableDialog(params: {
                       <Show
                         when={nameError()}
                         fallback={
-                          <Show when={check()} fallback={t("oId.auroNameHint")}>
+                          <Show when={check()} fallback={t("aurotroneId.auroNameHint")}>
                             {(checked) => (
                               <span>
                                 <Show
                                   when={checked().available}
-                                  fallback={t("oId.nameTaken", { host: checked().hostname })}
+                                  fallback={t("aurotroneId.nameTaken", { host: checked().hostname })}
                                 >
                                   <AddressMessage
-                                    message={t("oId.nameAvailable", {
+                                    message={t("aurotroneId.nameAvailable", {
                                       host: checked().hostname,
                                     })}
                                     hostname={checked().hostname}
@@ -485,11 +485,11 @@ export function showMakeReachableDialog(params: {
                           </Show>
                         }
                       >
-                        {(error) => <OIdErrorMessage error={error()} />}
+                        {(error) => <AurotroneIdErrorMessage error={error()} />}
                       </Show>
                     </div>
                   </div>
-                  <o-modal-actions>
+                  <aurotrone-modal-actions>
                     <button type="button" class="btn" onClick={() => void requestClose()}>
                       {t("common.cancel")}
                     </button>
@@ -505,20 +505,20 @@ export function showMakeReachableDialog(params: {
                       onClick={() => void prepare()}
                     >
                       <Show when={preparing()}>
-                        <Icon name="loaderCircle" class="o-id-setup__spinner" />
+                        <Icon name="loaderCircle" class="aurotrone-id-setup__spinner" />
                       </Show>
-                      {t("oId.continue")}
+                      {t("aurotroneId.continue")}
                     </button>
-                  </o-modal-actions>
+                  </aurotrone-modal-actions>
                 </Match>
                 <Match when={stepOfKind(step(), "kit")}>
                   {(kitStep) => (
                     <>
-                      <div class="o-id-kit__lead">
+                      <div class="aurotrone-id-kit__lead">
                         <p>
-                          <strong>{t("oId.kitTitle")}</strong>
+                          <strong>{t("aurotroneId.kitTitle")}</strong>
                         </p>
-                        <p>{t("oId.kitBody")}</p>
+                        <p>{t("aurotroneId.kitBody")}</p>
                       </div>
                       <RecoveryKitForm
                         details={kitStep().details}
@@ -536,8 +536,8 @@ export function showMakeReachableDialog(params: {
                           <Errored
                             fallback={(error) => (
                               <div class="callout danger" role="alert">
-                                <OIdErrorMessage
-                                  error={AurotroneIdUiError(error(), "setup")}
+                                <AurotroneIdErrorMessage
+                                  error={openAuroIdUiError(error(), "setup")}
                                 />
                               </div>
                             )}
@@ -545,14 +545,14 @@ export function showMakeReachableDialog(params: {
                             {closeResult()}
                           </Errored>
                         </Loading>
-                        <o-modal-actions>
+                        <aurotrone-modal-actions>
                           <button type="button" class="btn" onClick={() => void requestClose()}>
                             {t("common.cancel")}
                           </button>
                           <button type="submit" class="btn primary" disabled={!saved()}>
-                            {t("oId.continue")}
+                            {t("aurotroneId.continue")}
                           </button>
-                        </o-modal-actions>
+                        </aurotrone-modal-actions>
                       </RecoveryKitForm>
                     </>
                   )}
@@ -562,21 +562,21 @@ export function showMakeReachableDialog(params: {
                     <>
                       <div role="status" aria-live="polite">
                         <Show when={current().kind !== "failed"}>
-                          <p class="o-id-linking__title">
+                          <p class="aurotrone-id-linking__title">
                             <Show
                               when={current().kind === "done"}
-                              fallback={t("oId.linkingTitle", {
+                              fallback={t("aurotroneId.linkingTitle", {
                                 name: auroNameFromHostname(current().hostname),
                               })}
                             >
                               <AddressMessage
-                                message={t("oId.doneBody", { host: current().hostname })}
+                                message={t("aurotroneId.doneBody", { host: current().hostname })}
                                 hostname={current().hostname}
                               />
                             </Show>
                           </p>
                         </Show>
-                        <ol class="o-id-steps">
+                        <ol class="aurotrone-id-steps">
                           <For each={LINK_STEPS}>
                             {(id) => {
                               const state = () => linkStates()[id].state;
@@ -586,14 +586,14 @@ export function showMakeReachableDialog(params: {
                                 return state() === "warning" ? value : null;
                               };
                               return (
-                                <li class="o-id-steps__item" data-state={state()}>
-                                  <span class="o-id-steps__label">
-                                    {t(`oId.step_${id}`, {
+                                <li class="aurotrone-id-steps__item" data-state={state()}>
+                                  <span class="aurotrone-id-steps__label">
+                                    {t(`aurotroneId.step_${id}`, {
                                       name: auroNameFromHostname(current().hostname),
                                       host: current().hostname,
                                     })}
                                   </span>
-                                  <span class="o-id-steps__mark" ref={motion.mark}>
+                                  <span class="aurotrone-id-steps__mark" ref={motion.mark}>
                                     <Show
                                       when={tooltip()}
                                       fallback={
@@ -611,7 +611,7 @@ export function showMakeReachableDialog(params: {
                                           }
                                           class={
                                             state() === "running"
-                                              ? "o-id-setup__spinner"
+                                              ? "aurotrone-id-setup__spinner"
                                               : undefined
                                           }
                                         />
@@ -636,7 +636,7 @@ export function showMakeReachableDialog(params: {
                           />
                         )}
                       </Show>
-                      <o-modal-actions>
+                      <aurotrone-modal-actions>
                         <Show when={stepOfKind(step(), "done")}>
                           {(done) => (
                             <Show when={done().publication?.state === "published"}>
@@ -647,14 +647,14 @@ export function showMakeReachableDialog(params: {
                                   void handleCopyButton(
                                     event,
                                     `https://${done().hostname}`,
-                                    t("oId.copyRemoteLink"),
+                                    t("aurotroneId.copyRemoteLink"),
                                     { label: copyLinkLabel },
                                   )
                                 }
                               >
                                 <Icon name="link" />
                                 <span ref={(element) => (copyLinkLabel = element)}>
-                                  {t("oId.copyRemoteLink")}
+                                  {t("aurotroneId.copyRemoteLink")}
                                 </span>
                               </button>
                             </Show>
@@ -666,16 +666,16 @@ export function showMakeReachableDialog(params: {
                           disabled={current().kind === "linking"}
                           onClick={() => void requestClose()}
                         >
-                          {t(needsAttention() ? "common.close" : "oId.done")}
+                          {t(needsAttention() ? "common.close" : "aurotroneId.done")}
                         </button>
-                      </o-modal-actions>
+                      </aurotrone-modal-actions>
                     </>
                   )}
                 </Match>
               </Switch>
             </div>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       );
     });
   }).finally(() => ceremony.discard());

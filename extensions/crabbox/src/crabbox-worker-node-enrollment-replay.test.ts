@@ -36,7 +36,7 @@ async function replay(
   };
   const stateDir = path.join(home, ".aurotrone", "cloud-workers", leaseId);
   const runtimeDir = path.join(home, ".aurotrone-worker", "node-runtimes", "a".repeat(64));
-  const cli = path.join(runtimeDir, "node_modules", "aurotrone", "o.mjs");
+  const cli = path.join(runtimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
   const interruptedPath = interrupted
     ? path.join(stateDir, interrupted === "receipt-only" ? "node-launch.json" : "runtime")
     : undefined;
@@ -49,7 +49,7 @@ async function replay(
       mode: "connect",
       setupCode: "synthetic-code",
       setupId: "synthetic-setup",
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       nodeBootstrap: createNodeBootstrapFixture(),
       displayName,
       waitForDeviceId: async () => "synthetic-device",
@@ -60,7 +60,7 @@ async function replay(
       ? "unrelated-process"
       : failure === "original-argv"
         ? `/usr/bin/node ${cli} connect --ephemeral`
-        : "o-connect";
+        : "aurotrone-connect";
   const environment = `PATH=/usr/bin AUROTRONE_STATE_DIR=${stateDir}${failure === "state" ? "-other" : ""}`;
   const output: string[] = [];
   let launched = false;
@@ -74,7 +74,7 @@ async function replay(
       callback();
       queueMicrotask(() =>
         waiter.emit("message", {
-          type: "o.node.resume-committed",
+          type: "aurotrone.node.resume-committed",
           deviceId: "synthetic-device",
         }),
       );
@@ -89,7 +89,7 @@ async function replay(
       waiter.emit("spawn");
       if (probe) {
         waiter.emit("message", {
-          type: "o.node.resume-ready",
+          type: "aurotrone.node.resume-ready",
           deviceId: "synthetic-device",
         });
       }
@@ -195,13 +195,13 @@ async function replay(
     },
   };
   const hostArguments = [
-    "/Applications/OCloudWorker.app/Contents/MacOS/O",
+    "/Applications/AurotroneCloudWorker.app/Contents/MacOS/Aurotrone",
     "--cloud-worker-host",
     ...Object.entries({
       "--node-executable": "/usr/bin/node",
       "--runtime-dir": runtimeDir,
       "--state-dir": stateDir,
-      "--desktop-dir": `/var/db/crabbox/o-workers/${leaseId}`,
+      "--desktop-dir": `/var/db/crabbox/aurotrone-workers/${leaseId}`,
       "--lease-id": leaseId,
       "--display-name": displayName,
       "--enrollment-mode": "connect",
@@ -293,7 +293,7 @@ async function replay(
           leaseId,
           deviceId: "synthetic-device",
           nodeBootstrapSha256: "a".repeat(64),
-          oVersion: "2026.8.1",
+          aurotroneVersion: "2026.8.1",
           platform: "linux",
           profile: {},
           signal: new AbortController().signal,
@@ -326,8 +326,8 @@ async function replay(
       [
         "-c",
         expect.any(String),
-        "o-gui",
-        ..."/usr/bin/open -n -g -W -a /Applications/OCloudWorker.app --stdin /dev/null --stdout".split(
+        "aurotrone-gui",
+        ..."/usr/bin/open -n -g -W -a /Applications/AurotroneCloudWorker.app --stdin /dev/null --stdout".split(
           " ",
         ),
         logPath,
@@ -418,7 +418,7 @@ describe.each(["linux", "darwin"] as const)("%s node enrollment replay", (platfo
     expect(await replay(platform, variant)).toEqual({
       code: 0,
       output:
-        "CRABBOX_PHASE:o-bootstrap-preparation\nCRABBOX_TIMING:o-bootstrap-preparation:0\nCRABBOX_PHASE:o-bootstrap-complete",
+        "CRABBOX_PHASE:aurotrone-bootstrap-preparation\nCRABBOX_TIMING:aurotrone-bootstrap-preparation:0\nCRABBOX_PHASE:aurotrone-bootstrap-complete",
     });
   });
   it.each(["argv", "cwd", "state", "unavailable"])(

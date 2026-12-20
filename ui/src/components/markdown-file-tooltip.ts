@@ -8,7 +8,7 @@ import "../styles/markdown-file-tooltip.css";
 export function renderMarkdownFileTooltip(container: HTMLElement, path: string) {
   container.replaceChildren();
   const label = t("chat.workspaceFiles.copyPath");
-  const tooltip = container.closest("o-tooltip");
+  const tooltip = container.closest("aurotrone-tooltip");
   if (!tooltip) {
     throw new Error("File path content requires a tooltip owner");
   }
@@ -26,7 +26,7 @@ export function renderMarkdownFileTooltip(container: HTMLElement, path: string) 
   const status = ownerDocument.createElement("span");
   status.setAttribute("role", "status");
   const update = (copied?: boolean) => {
-    if (copied === false && !container.closest("o-tooltip[open]")) {
+    if (copied === false && !container.closest("aurotrone-tooltip[open]")) {
       showToast({ severity: "error", message: t("common.copyFailed") });
     }
     icon.replaceChildren(...createIconElement(copied ? "check" : "copy", ownerDocument).childNodes);

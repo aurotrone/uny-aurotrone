@@ -1,5 +1,5 @@
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
-import { normalizeHostname } from "o/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeHostname } from "aurotrone/plugin-sdk/security-runtime";
 import type { ResolvedBrowserProfile } from "./config.js";
 import { BrowserProfileUnavailableError } from "./errors.js";
 import { getBrowserProfileCapabilities } from "./profile-capabilities.js";

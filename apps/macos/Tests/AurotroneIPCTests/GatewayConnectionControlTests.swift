@@ -1,26 +1,26 @@
 import ConcurrencyExtras
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
-@testable import OKit
-@testable import OMacCLI
+@testable import AurotroneChatUI
+@testable import AurotroneKit
+@testable import AurotroneMacCLI
 
 func makeGatewayGenerationSnapshot(version: String, mainSessionKey: String? = nil) -> HelloOk {
     HelloOk(
         type: "hello-ok",
         _protocol: 3,
-        server: ["version": OProtocol.AnyCodable(version)],
+        server: ["version": AurotroneProtocol.AnyCodable(version)],
         features: [:],
         snapshot: Snapshot(
             presence: [],
-            health: [String: OProtocol.AnyCodable](),
+            health: [String: AurotroneProtocol.AnyCodable](),
             stateversion: StateVersion(presence: 0, health: 0),
             uptimems: 0,
             configpath: nil,
             statedir: nil,
-            sessiondefaults: mainSessionKey.map { ["mainSessionKey": OProtocol.AnyCodable($0)] },
+            sessiondefaults: mainSessionKey.map { ["mainSessionKey": AurotroneProtocol.AnyCodable($0)] },
             authmode: nil,
             updateavailable: nil),
         controluitabs: nil,
@@ -246,7 +246,7 @@ private func assertConfigLookupCannotRecreateRoute(
             .snapshot(makeGatewayGenerationSnapshot(version: "filtered")), socketGeneration: 1)
         let chat = await connection.subscribe(
             bufferingNewest: 1,
-            matching: { OChatGatewayPayloadCodec.acceptsEvent($0) })
+            matching: { AurotroneChatGatewayPayloadCodec.acceptsEvent($0) })
         let lifecycle = await connection.subscribe(bufferingNewest: 1, matching: { _ in false })
         let all = await connection.subscribe(bufferingNewest: 1)
         var chatIterator = chat.makeAsyncIterator()
@@ -1185,10 +1185,10 @@ private func assertConfigLookupCannotRecreateRoute(
     }
 
     @Test func `operator widget capability refresh is shared and retained`() async throws {
-        let rawOldSurface = "http://127.0.0.1:18789/__o__/cap/old-token"
-        let rawNewSurface = "http://127.0.0.1:18789/__o__/cap/new-token"
-        let oldSurface = "https://gateway.example.invalid:9443/__o__/cap/old-token"
-        let newSurface = "https://gateway.example.invalid:9443/__o__/cap/new-token"
+        let rawOldSurface = "http://127.0.0.1:18789/__aurotrone__/cap/old-token"
+        let rawNewSurface = "http://127.0.0.1:18789/__aurotrone__/cap/new-token"
+        let oldSurface = "https://gateway.example.invalid:9443/__aurotrone__/cap/old-token"
+        let newSurface = "https://gateway.example.invalid:9443/__aurotrone__/cap/new-token"
         let recorder = WebSocketMessageRecorder()
         let session = GatewayTestWebSocketSession(taskFactory: {
             GatewayTestWebSocketTask(
@@ -1606,7 +1606,7 @@ extension GatewayConnectionControlTests {
         let (connection, recorder) = makeRecordingGatewayConnection(
             capabilities: [GatewayServerCapability.chatSendRoutingContract.rawValue])
         { Self.chatSendOkResponseData(id: $0) }
-        var target = OChatSendTarget(
+        var target = AurotroneChatSendTarget(
             agentID: nil,
             expectedSessionRoutingContract: nil,
             expectedSessionSettings: nil)
@@ -1652,7 +1652,7 @@ extension GatewayConnectionControlTests {
                 return nil
             })
         let route: GatewayConnection.Route? = routeBound ? try await connection.captureRequiredRoute() : nil
-        let attachments: [OChatAttachmentPayload] = scenario.audio
+        let attachments: [AurotroneChatAttachmentPayload] = scenario.audio
             ? [.init(type: "file", mimeType: "audio/wav", fileName: "voice.wav", content: "abc")]
             : []
         let sending = Task {
@@ -1703,9 +1703,9 @@ extension GatewayConnectionControlTests {
         _ = try await connection.chatSend(
             sessionKey: "main",
             expectedSessionRoutingContract: "per-sender|main|main",
-            expectedSessionSettings: OChatSessionSettingsExpectation(
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(
                 permissionMode: .guarded,
-                toolOverrides: OChatSessionToolOverrides(webSearch: false)),
+                toolOverrides: AurotroneChatSessionToolOverrides(webSearch: false)),
             message: "hello",
             thinking: nil,
             idempotencyKey: "chat-1",
@@ -1739,7 +1739,7 @@ extension GatewayConnectionControlTests {
 
     @Test func `routing identity decodes agent and contract from one response`() throws {
         let data = Data(#"{"defaultId":"Work","mainKey":"Primary","scope":"global","agents":[]}"#.utf8)
-        let identity = try OChatGatewayPayloadCodec.decodeSessionRoutingIdentity(data)
+        let identity = try AurotroneChatGatewayPayloadCodec.decodeSessionRoutingIdentity(data)
 
         #expect(identity.defaultAgentID == "work")
         #expect(identity.contract == "global|primary|work")
@@ -1822,7 +1822,7 @@ extension GatewayConnectionControlTests {
         operation: (GatewayConnection, GatewayTestWebSocketSession) async throws -> T) async throws -> T
     {
         let isolatedState = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-gateway-recovery-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-gateway-recovery-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: isolatedState, withIntermediateDirectories: true)
         let configURL = isolatedState.appendingPathComponent("aurotrone.json")
         let port = AppProfile.current.isActive ? GatewayEnvironment.gatewayPort() : Int.random(in: 30000...59999)
@@ -1871,7 +1871,7 @@ extension GatewayConnectionControlTests {
                 await PortGuardian.shared.setTestingDescriptor(
                     PortGuardian.Descriptor(
                         pid: gatewayPID,
-                        command: "o-gateway",
+                        command: "aurotrone-gateway",
                         executablePath: "/fixture/node"),
                     forPort: port)
                 GatewayLaunchAgentManager.setTestingDaemonStatusPayload(
@@ -2036,7 +2036,7 @@ extension GatewayConnectionControlTests {
             Issue.record("outbox route lease unavailable")
             return
         }
-        var target = OChatSendTarget(
+        var target = AurotroneChatSendTarget(
             agentID: nil, expectedSessionRoutingContract: lease.sessionRoutingContract, expectedSessionSettings: nil)
         target.replyToId = "msg-1"
         _ = try await lease.sendMessage(

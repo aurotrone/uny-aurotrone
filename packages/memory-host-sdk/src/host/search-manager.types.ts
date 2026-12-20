@@ -1,4 +1,4 @@
-import type { OConfig } from "./o-runtime-config.js";
+import type { AurotroneConfig } from "./aurotrone-runtime-config.js";
 import type { MemorySearchDeadlineControlOptions } from "./search-deadline-control.js";
 import type {
   MemoryEmbeddingProbeResult,
@@ -12,7 +12,7 @@ import type {
 
 export type MemoryCliSearchParams = {
   manager: MemorySearchManager;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   query: string;
   maxResults?: number;
@@ -28,6 +28,7 @@ export interface MemorySearchManager {
       minScore?: number;
       sessionKey?: string;
       lexicalOnly?: boolean;
+      purpose?: "trigger-recall";
       activeProjectKeys?: string[];
       onDebug?: (debug: MemorySearchRuntimeDebug) => void;
       onPartialResults?: (results: MemorySearchResult[] | null) => void;

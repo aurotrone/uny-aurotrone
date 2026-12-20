@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
-  resolveAgentDir: vi.fn((_cfg: OConfig, agentId: string) => `/tmp/agent-${agentId}`),
-  getRuntimeConfigSourceSnapshot: vi.fn<() => OConfig | null>(() => null),
+  resolveAgentDir: vi.fn((_cfg: AurotroneConfig, agentId: string) => `/tmp/agent-${agentId}`),
+  getRuntimeConfigSourceSnapshot: vi.fn<() => AurotroneConfig | null>(() => null),
   getActiveSecretsRuntimeConfigSnapshot: vi.fn<
     typeof import("../../secrets/runtime-state.js").getActiveSecretsRuntimeConfigSnapshot
   >(() => null),
@@ -42,8 +42,8 @@ describe("prepareLocalCapabilityAccountSecrets", () => {
   });
 
   it("prepares only the selected agent auth store and preserves the source config", async () => {
-    const cfg: OConfig = { agents: { defaults: { workspace: "/tmp/workspace" } } };
-    const sourceConfig: OConfig = { secrets: { providers: {} } };
+    const cfg: AurotroneConfig = { agents: { defaults: { workspace: "/tmp/workspace" } } };
+    const sourceConfig: AurotroneConfig = { secrets: { providers: {} } };
     mocks.getRuntimeConfigSourceSnapshot.mockReturnValue(sourceConfig);
 
     await prepareLocalCapabilityAccountSecrets({ cfg, agentId: "ops" });

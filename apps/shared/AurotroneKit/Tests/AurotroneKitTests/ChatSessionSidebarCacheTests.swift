@@ -1,12 +1,12 @@
 import Foundation
 import GRDB
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatSessionSidebarCacheTests: ClientDatabaseTestSuite, @unchecked Sendable {
     @Test func `reconfirming the newest sidebar avoids writes and still replaces its owner`() async throws {
         let row = cacheSessionEntry(key: "global", updatedAt: 1, agentID: "main")
-        let original = OChatSQLiteTranscriptCache.SidebarRoster(
+        let original = AurotroneChatSQLiteTranscriptCache.SidebarRoster(
             profileID: "profile", credentialBinding: "one", pinKeys: [])
         await store.storeSidebarSessions([row], agentID: "main", roster: original)
         let before = try await databases.cacheQueue.read { $0.totalChangesCount }
@@ -22,7 +22,7 @@ final class ChatSessionSidebarCacheTests: ClientDatabaseTestSuite, @unchecked Se
     }
 
     @Test func `sidebar enrichment preserves the existing stored row and reopen contract`() async throws {
-        let response = try OChatGatewayPayloadCodec.decodeSessionsList(
+        let response = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(
             ChatSessionSidebarFieldsTests.rosterFixture, agentID: "research")
         var sessions = response.sessions
         for index in sessions.indices {
@@ -43,7 +43,7 @@ final class ChatSessionSidebarCacheTests: ClientDatabaseTestSuite, @unchecked Se
             try db.execute(sql: "UPDATE cached_agent_sessions SET payload_json = ?", arguments: [baseline])
         }
         try self.databases.close()
-        let reopened = try OClientDatabases(directoryURL: self.directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: self.directory)
         defer { try? reopened.close() }
         let rows = await reopened.store(gatewayID: "gw-a").loadSessions(agentID: "research")
         let row = try #require(rows.first)

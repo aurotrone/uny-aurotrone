@@ -1,15 +1,15 @@
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
 import {
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import type {
   ClickClackBotCommand,
   ClickClackChannel,

@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import { upsertSessionEntryCore } from "./session-accessor.sqlite-entry.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
@@ -14,7 +14,7 @@ import {
 } from "./session-actor-pathalias.test-support.js";
 
 it("reuses the actor through admitted SQLite path aliases without crossing database identities", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: false },
     async (state) => {
       const alias = await createAliasedSessionStateRoot(state.root, state.stateDir);
@@ -26,10 +26,10 @@ it("reuses the actor through admitted SQLite path aliases without crossing datab
       Object.assign(state.env, aliases);
       state.applyEnv();
       await captureRuntimeConfigAsyncReader()();
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       await assertSessionActorPathAliasReuse(
         database,
-        openOAgentDatabase({
+        openAurotroneAgentDatabase({
           agentId: "main",
           path: path.join(path.dirname(database.path), "other.sqlite"),
         }),
@@ -40,11 +40,11 @@ it("reuses the actor through admitted SQLite path aliases without crossing datab
 });
 
 it("refuses durable actor capture when its lifetime retires during preparation", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: false },
     async (state) => {
-      const database = openOAgentDatabase({ agentId: "main" });
-      const identity = readOAgentDatabaseIdentity(database);
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const identity = readAurotroneAgentDatabaseIdentity(database);
       let active = true;
       const capture = captureDurableSessionActor({
         database: { agentId: "main", path: database.path, env: state.env },
@@ -82,11 +82,11 @@ it("refuses durable actor capture when its lifetime retires during preparation",
 it.each(["readCustody", "workspaceEvidence"] as const)(
   "refuses durable actor work after its authority %s target changes",
   async (kind) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: false },
       async (state) => {
-        const database = openOAgentDatabase({ agentId: "main" });
-        const identity = readOAgentDatabaseIdentity(database);
+        const database = openAurotroneAgentDatabase({ agentId: "main" });
+        const identity = readAurotroneAgentDatabaseIdentity(database);
         const sessionKey = "agent:main:actor-source";
         const initialEntry = await upsertSessionEntryCore(
           { agentId: "main", storePath: database.path, sessionKey, env: state.env },

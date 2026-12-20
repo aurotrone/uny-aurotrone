@@ -112,7 +112,7 @@ describe("chrome MCP snapshot conversion", () => {
     const result = finalizeRoleSnapshot({
       snapshot: appendSnapshotUrls(
         built.snapshot,
-        [{ text: "Docs", url: "https://docs.o.ai/" }],
+        [{ text: "Docs", url: "https://docs.aurotrone.ai/" }],
         new SensitiveSnapshotValues(),
       ),
       refs: built.refs,
@@ -121,7 +121,7 @@ describe("chrome MCP snapshot conversion", () => {
 
     expect(result.truncated).toBe(true);
     expect(result.snapshot.length).toBeLessThanOrEqual(built.snapshot.length);
-    expect(result.snapshot).not.toContain("https://docs.o.ai/");
+    expect(result.snapshot).not.toContain("https://docs.aurotrone.ai/");
     expect(result.stats).toEqual({
       lines: result.snapshot.split("\n").length,
       chars: result.snapshot.length,

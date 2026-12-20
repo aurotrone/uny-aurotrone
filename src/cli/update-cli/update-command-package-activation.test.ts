@@ -35,9 +35,9 @@ import type { UpdateRecoveryFence } from "../../infra/update-run-recovery.js";
 import { defaultRuntime } from "../../runtime.js";
 import { stateNativeProcessEntrypoints } from "../../state/native-process-runtime.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import * as shared from "./shared.js";
@@ -56,11 +56,11 @@ vi.mock("./shared.js", async (original) => ({
 }));
 const fixtures = createPackageActivationLifetimeFixture();
 const createHandoffStore = handoffLease.createManagedHandoffLeaseStore;
-let state: OTestState;
+let state: AurotroneTestState;
 let fixtureRoot: string;
 beforeEach(async () => {
   fixtureRoot = fixtures.setup().root;
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "package-admission",
     env: { AUROTRONE_UPDATE_RUN_ID: undefined },
   });
@@ -115,12 +115,12 @@ function expectPreview(note: RegExp, targetVersion?: string) {
   );
 }
 function writeRunnablePackage(root: string, entry = 'import "./dist/index.js";\n') {
-  fs.writeFileSync(path.join(root, "o.mjs"), entry);
+  fs.writeFileSync(path.join(root, "aurotrone.mjs"), entry);
   writeFixtureJsonSync(path.join(root, "package.json"), {
     name: "aurotrone",
     version: "1.0.0",
     type: "module",
-    bin: { aurotrone: "o.mjs" },
+    bin: { aurotrone: "aurotrone.mjs" },
   });
 }
 function prepareRunnablePreview(
@@ -129,7 +129,7 @@ function prepareRunnablePreview(
 ) {
   writeRunnablePackage(f.packageRoot, entry);
   fs.unlinkSync(f.launcher);
-  fs.symlinkSync("../lib/node_modules/o/o.mjs", f.launcher);
+  fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", f.launcher);
   preparePreview(f);
 }
 async function settle(f: { packageRoot: string }) {
@@ -290,7 +290,7 @@ describe.skipIf(process.platform === "win32")("package activation admission", ()
         writeRunnablePackage(f.packageRoot);
         if (phase !== "manual with published launcher") {
           fs.renameSync(f.launcher, `${f.launcher}.external-backup`);
-          fs.symlinkSync("../lib/node_modules/o/o.mjs", f.launcher);
+          fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", f.launcher);
         }
         if (phase === "copied journal") {
           const control = resolvePackageActivationControl(f.anchor);

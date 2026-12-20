@@ -20,8 +20,8 @@ import {
   isSessionEntryPublicationSourceCurrent,
 } from "../../config/sessions/session-entry-publication-source.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { loadOwners } from "../../state/o-agent-db.postgres.test-support.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { loadOwners } from "../../state/aurotrone-agent-db.postgres.test-support.js";
 import { withEngineStoreAdmission } from "../database-engine/admission-scope.js";
 import { installDatabaseEngineSelection } from "../database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../database-engine/context.test-support.js";
@@ -36,13 +36,13 @@ const { connection, prefix, client, directories } = harness;
 let root: string;
 let rootPath: string;
 let owners: Awaited<ReturnType<typeof loadOwners>>;
-let database: ReturnType<typeof owners.openOAgentDatabase>;
+let database: ReturnType<typeof owners.openAurotroneAgentDatabase>;
 if (connection) {
   owners = await loadOwners();
 }
 harness.onClose(async () => {
   if (database) {
-    withEngineStoreAdmission(() => owners.closeOAgentDatabaseByPath(database.path));
+    withEngineStoreAdmission(() => owners.closeAurotroneAgentDatabaseByPath(database.path));
   }
   if (root) {
     await owners.cleanupSessionStateForTest({ stateDir: root, rootPath });
@@ -62,7 +62,7 @@ function scopeFor(name: string) {
 }
 
 function targetFor(sessionKey: string) {
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   return {
     sessionKey,
     database: {
@@ -100,7 +100,7 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
     });
     await client.query("CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public");
     database = withEngineStoreAdmission(() =>
-      owners.openOAgentDatabase({ agentId: "main" }),
+      owners.openAurotroneAgentDatabase({ agentId: "main" }),
     );
   });
   beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", root));
@@ -112,7 +112,7 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
       await captureRuntimeConfigAsyncReader()();
       const canonical = {
         ...scopeFor("compaction"),
-        storePath: readOAgentDatabaseIdentity(database).canonicalPath,
+        storePath: readAurotroneAgentDatabaseIdentity(database).canonicalPath,
         sessionId: `alias-compaction-${refusal ?? "success"}`,
         sessionKey: `agent:main:compaction-${refusal ?? "success"}`,
         env: { AUROTRONE_STATE_DIR: root },
@@ -129,7 +129,7 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
     await captureRuntimeConfigAsyncReader()();
     const otherDatabase = withEngineStoreAdmission(() =>
-      owners.openOAgentDatabase({
+      owners.openAurotroneAgentDatabase({
         agentId: "main",
         path: path.join(path.dirname(database.path), "other.sqlite"),
       }),
@@ -137,7 +137,7 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
     try {
       await assertSessionActorPathAliasReuse(database, otherDatabase);
     } finally {
-      withEngineStoreAdmission(() => owners.closeOAgentDatabaseByPath(otherDatabase.path));
+      withEngineStoreAdmission(() => owners.closeAurotroneAgentDatabaseByPath(otherDatabase.path));
     }
   });
 
@@ -244,7 +244,7 @@ describe.skipIf(!connection)("PostgreSQL committed session publications", () => 
         outcome === "unknown commit" ? failAfterStatement(db, "COMMIT", failure) : undefined;
       expect(() =>
         withEngineStoreAdmission(() =>
-          owners.runOAgentWriteTransaction(
+          owners.runAurotroneAgentWriteTransaction(
             (current) => {
               writeSessionEntry(current, scope.sessionKey, {
                 sessionId: scope.sessionKey,

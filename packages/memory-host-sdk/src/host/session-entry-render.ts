@@ -43,7 +43,7 @@ import type { MemoryEntryProvenance, MemoryOriginClass } from "./types.js";
 
 const SESSION_ENTRY_PARSE_YIELD_LINES = 250;
 const DIRECT_CRON_PROMPT_RE = /^\[cron:[^\]]+\]\s*/;
-const SESSION_RESET_RECALL_CUTOFF = Symbol.for("o.memory.sessionResetRecallCutoff");
+const SESSION_RESET_RECALL_CUTOFF = Symbol.for("aurotrone.memory.sessionResetRecallCutoff");
 
 type SessionEntrySource = SessionFileState &
   (
@@ -122,7 +122,7 @@ function isDreamingNarrativeGeneratedRecord(record: unknown): boolean {
     return true;
   }
   const message = candidate.type === "message" ? asOptionalRecord(candidate.message) : undefined;
-  const metadata = asOptionalRecord(message?.["__o"]);
+  const metadata = asOptionalRecord(message?.["__aurotrone"]);
   return (
     hasDreamingNarrativeIdentity(candidate.runId) ||
     hasDreamingNarrativeIdentity(candidate.sessionKey) ||

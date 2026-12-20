@@ -1,7 +1,7 @@
 import {
   createAccountPolicyInheritanceCases,
   validateTestChannelConfig,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import { describe, expect, it } from "vitest";
 import { resolveSignalAccountConfig } from "./accounts.js";
 import { SignalConfigSchema } from "./config-schema.js";

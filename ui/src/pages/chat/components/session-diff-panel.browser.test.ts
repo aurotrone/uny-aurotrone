@@ -14,7 +14,7 @@ import { resolveSessionDiffSidebarContent } from "./chat-session-workspace.ts";
 import { SessionDiffPanel } from "./session-diff-panel.tsx";
 
 const browserMode = "__vitest_browser__" in globalThis;
-const branch = "o/investigating-why-a-pr-was-not-merged";
+const branch = "aurotrone/investigating-why-a-pr-was-not-merged";
 const root = "/workspace/investigating-why-a-pr-was-not-merged";
 
 afterEach(() => document.body.replaceChildren());
@@ -59,7 +59,7 @@ describe.runIf(browserMode)("Review layout", () => {
           revealFile: null,
         }),
       );
-      const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+      const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
       panel.style.cssText = `display:flex;position:fixed;inset-block:0;right:0;width:${mobile ? 390 : 480}px`;
       const retry = page.getByRole("button", { name: "Retry", exact: true });
       await expect.element(page.getByText("Changes read refused", { exact: false })).toBeVisible();
@@ -118,7 +118,7 @@ describe.runIf(browserMode)("Review layout", () => {
           }),
         }),
       );
-      const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+      const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
       panel.style.cssText = "display:flex;position:fixed;top:0;left:0;width:390px;height:500px";
       await waitForSolid(() =>
         expect(panel.querySelector(".session-diff__filename")?.textContent).toBe(name),
@@ -186,7 +186,7 @@ describe.runIf(browserMode)("Review layout", () => {
         }),
       }),
     );
-    const host = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+    const host = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
     host.style.cssText = "display:flex;position:fixed;top:0;left:0;width:480px;height:600px";
     await waitForSolid(() => expect(host.querySelector(".session-diff__filename")).not.toBeNull());
     await userEvent.click(
@@ -234,7 +234,7 @@ describe.runIf(browserMode)("Review layout", () => {
   it.each([false, true])("contains complete split lines with mobile=%s", async (mobile) => {
     const { page, userEvent } = await import("vitest/browser");
     await page.viewport(1200, 800);
-    const key = "o.control.sessionDiff.v1";
+    const key = "aurotrone.control.sessionDiff.v1";
     const saved = localStorage.getItem(key);
     localStorage.setItem(key, JSON.stringify({ mode: "split", split: true, wrap: false }));
     onTestFinished(() => {
@@ -283,7 +283,7 @@ describe.runIf(browserMode)("Review layout", () => {
         }),
       }),
     );
-    const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+    const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
     panel.style.cssText = "display:flex;position:fixed;left:0;top:0;width:1100px;height:500px";
     await waitForSolid(() =>
       expect(panel.querySelector(".session-diff__file-toggle")).not.toBeNull(),
@@ -435,7 +435,7 @@ describe.runIf(browserMode)("Review layout", () => {
         canEditFile: content.canEditFile,
       }),
     );
-    const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+    const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
     await waitForSolid(() =>
       expect(panel.querySelector(".session-diff__file-menu")).not.toBeNull(),
     );
@@ -484,7 +484,7 @@ describe.runIf(browserMode)("Review layout", () => {
         }),
       }),
     );
-    const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+    const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
     panel.style.cssText = "display:flex;position:fixed;left:0;top:0;width:1100px;height:500px";
     await waitForSolid(() => expect(panel.querySelectorAll(".session-diff__file")).toHaveLength(3));
     const files = [...panel.querySelectorAll<HTMLElement>(".session-diff__file")];
@@ -569,7 +569,7 @@ describe.runIf(browserMode)("Review layout", () => {
         }),
       }),
     );
-    const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+    const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
     panel.style.cssText = "display:block;width:1100px;padding:8px";
     await waitForSolid(() =>
       expect(panel.querySelector(".session-diff__branch-label")?.textContent).toBe(
@@ -635,7 +635,7 @@ describe.runIf(browserMode)("Review layout", () => {
       { once: true },
     );
     await userEvent.tab();
-    await waitForSolid(() => expect(panel.querySelector("o-session-diff-menu")).toBeNull());
+    await waitForSolid(() => expect(panel.querySelector("aurotrone-session-diff-menu")).toBeNull());
     expect(returnedToSync).toBe(true);
     expect(document.activeElement).toBe(view);
 
@@ -697,7 +697,7 @@ describe.runIf(browserMode)("Review layout", () => {
         }),
       }),
     );
-    const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+    const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
     panel.style.cssText = "display:block;position:fixed;left:0;top:0;width:1100px;height:600px";
     await waitForSolid(() =>
       expect(panel.querySelector(".session-diff__file-menu")).not.toBeNull(),
@@ -716,7 +716,7 @@ describe.runIf(browserMode)("Review layout", () => {
     expect(copy.isConnected).toBe(true);
     expect(surface.matches(":popover-open")).toBe(true);
     await userEvent.keyboard("{Escape}");
-    await waitForSolid(() => expect(panel.querySelector("o-session-diff-menu")).toBeNull());
+    await waitForSolid(() => expect(panel.querySelector("aurotrone-session-diff-menu")).toBeNull());
     expect(document.activeElement).toBe(trigger);
   });
 
@@ -738,7 +738,7 @@ describe.runIf(browserMode)("Review layout", () => {
         loader: () => pending.promise,
       }),
     );
-    const panel = mounted.container.querySelector<HTMLElement>("o-session-diff")!;
+    const panel = mounted.container.querySelector<HTMLElement>("aurotrone-session-diff")!;
     panel.style.cssText =
       "display:block;position:fixed;left:0;top:400px;width:390px;height:400px;translate:0 0";
     await waitForSolid(() =>
@@ -776,7 +776,7 @@ describe.runIf(browserMode)("Review layout", () => {
     await waitForSolid(() => expect(panel.querySelector(".session-diff__file")).not.toBeNull());
     expect(panel.querySelector('[aria-label="Change view options"]')).toBe(view);
     await userEvent.keyboard("{Escape}");
-    await waitForSolid(() => expect(panel.querySelector("o-session-diff-menu")).toBeNull());
+    await waitForSolid(() => expect(panel.querySelector("aurotrone-session-diff-menu")).toBeNull());
     expect(document.activeElement).toBe(view);
     expect(view.style.getPropertyValue("anchor-name")).toBe(tooltipAnchor);
     const refs = Array.from(
@@ -803,7 +803,7 @@ describe.runIf(browserMode)("Review layout", () => {
     );
     await userEvent.click(panel.querySelector<HTMLButtonElement>('[data-value="sync"]')!);
     await waitForSolid(() => expect(openPage).toHaveBeenCalledTimes(1));
-    expect(panel.querySelector("o-session-diff-menu")).toBeNull();
+    expect(panel.querySelector("aurotrone-session-diff-menu")).toBeNull();
     expect(view.style.getPropertyValue("anchor-name")).toBe(tooltipAnchor);
   });
 });

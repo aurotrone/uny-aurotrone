@@ -15,7 +15,7 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function fixture() {
-  const root = tempDirs.make("o-windows-quiescence-test-");
+  const root = tempDirs.make("aurotrone-windows-quiescence-test-");
   const home = path.join(root, "home");
   const directory = path.join(root, "workspace");
   await Promise.all([fs.mkdir(home), fs.mkdir(directory)]);

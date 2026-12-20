@@ -1,6 +1,6 @@
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { formatErrorMessage } from "o/plugin-sdk/security-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { Browser, BrowserContext, CDPSession } from "playwright-core";
 import { redactCdpErrorText } from "./cdp.helpers.js";
 import { processCommandUsesHeadlessChrome } from "./chrome.executables.js";

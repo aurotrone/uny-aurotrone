@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { createRequireRecord, importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord, importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
 import {
@@ -91,7 +91,7 @@ function expectStats(value: unknown, fields: Record<string, unknown>) {
 it.each(["cold", "legacy-cache"] as const)(
   "settles concurrent first imports before using dependency-backed exports (%s)",
   async (cacheState) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-concurrent-import-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-concurrent-import-"));
     vi.stubEnv("XDG_CACHE_HOME", path.join(root, "cache"));
     vi.stubEnv("JITI_FS_CACHE", "1");
     try {
@@ -162,8 +162,8 @@ async function bundleModuleLoader(root: string) {
     logLevel: "silent",
   });
   fs.copyFileSync(
-    path.resolve("src/state/o-state-schema.sql"),
-    path.join(root, "o-state-schema.sql"),
+    path.resolve("src/state/aurotrone-state-schema.sql"),
+    path.join(root, "aurotrone-state-schema.sql"),
   );
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
   return ownerPath;
@@ -172,7 +172,7 @@ async function bundleModuleLoader(root: string) {
 it.skipIf(!fs.existsSync(import.meta.dirname.toUpperCase()))(
   "shares host publications with a natively admitted plugin across path casing",
   async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-host-casing-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-host-casing-"));
     try {
       const ownerPath = await bundleModuleLoader(root);
       const result = spawnNodeEvalSync(
@@ -195,7 +195,7 @@ write(path.join(host, "dist/.hidden-package"), 'module.exports = "wrong-local-fi
 write(path.join(host, "node_modules/.hidden-package/package.json"), '{"main":"index.cjs"}');
 write(path.join(host, "node_modules/.hidden-package/index.cjs"), 'module.exports = "package";');
 const entry = path.join(host, "dist/extensions/demo/index.mjs");
-write(entry, 'export { snapshot as relative } from "../../state.mjs"; export { snapshot as sdk } from "o/plugin-sdk/fixture"; export { default as dependencies } from "../../dep.cjs"; export { snapshot as foreign } from ' + JSON.stringify(pathToFileURL(path.join(root, "foreign.mjs")).href) + ';');
+write(entry, 'export { snapshot as relative } from "../../state.mjs"; export { snapshot as sdk } from "aurotrone/plugin-sdk/fixture"; export { default as dependencies } from "../../dep.cjs"; export { snapshot as foreign } from ' + JSON.stringify(pathToFileURL(path.join(root, "foreign.mjs")).href) + ';');
 const alias = host.toUpperCase();
 assert.equal(fs.statSync(alias, { bigint: true }).ino, fs.statSync(host, { bigint: true }).ino);
 const publisher = await import(pathToFileURL(path.join(alias, "dist/state.mjs")).href);
@@ -235,7 +235,7 @@ console.log("host snapshot shared");`,
 );
 
 it("keeps source SDK evaluation native and preserves terminal failures", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-sdk-graph-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-sdk-graph-"));
   try {
     const ownerPath = await bundleModuleLoader(root);
     const childOptions = {
@@ -263,11 +263,11 @@ it("keeps source SDK evaluation native and preserves terminal failures", async (
             fs.mkdirSync(path.dirname(sdk), { recursive: true });
             fs.writeFileSync(sdk, source);
             fs.writeFileSync(modulePath, extension === "cjs"
-              ? 'module.exports = require("o/plugin-sdk/fixture");'
-              : 'export * from "o/plugin-sdk/fixture";\\n');
+              ? 'module.exports = require("aurotrone/plugin-sdk/fixture");'
+              : 'export * from "aurotrone/plugin-sdk/fixture";\\n');
             const loader = getCachedPluginModuleLoader({
               modulePath, importerUrl: import.meta.url, tryNative: extension === "cjs",
-              aliasMap: { "o/plugin-sdk/fixture": sdk },
+              aliasMap: { "aurotrone/plugin-sdk/fixture": sdk },
             });
             return () => loader(extension === "cjs" ? pathToFileURL(modulePath).href : modulePath);
           };
@@ -297,7 +297,7 @@ it("keeps source SDK evaluation native and preserves terminal failures", async (
           const modulePath = root + "/enum-entry.ts";
           const load = getCachedPluginModuleLoader({
             modulePath, importerUrl: import.meta.url, tryNative: false,
-            aliasMap: { "o/plugin-sdk/fixture": root + "/enum.mts" },
+            aliasMap: { "aurotrone/plugin-sdk/fixture": root + "/enum.mts" },
           });
           assert.throws(() => load(modulePath), /Unable to load host Plugin SDK natively/);
         `,
@@ -406,9 +406,9 @@ it.each([true, false])("reuses successful module exports (native: %s)", async (n
 
 it("propagates native plugin evaluation errors without running the plugin twice", async () => {
   vi.doUnmock("./native-module-require.js");
-  const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-native-evaluation-"));
+  const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-native-evaluation-"));
   const modulePath = path.join(fixtureDir, "plugin.cjs");
-  const markerName = `o.pluginModuleLoaderCache.nativeEvaluation:${fixtureDir}`;
+  const markerName = `aurotrone.pluginModuleLoaderCache.nativeEvaluation:${fixtureDir}`;
   const sideEffectMarker = Symbol.for(markerName);
   const expectedError = "plugin exploded during native evaluation";
 
@@ -457,7 +457,7 @@ it.each([false, true])("falls back to source transform (Windows paths: %s)", asy
     ? modulePath
     : fixtureFileUrl("src/plugins/public-surface-loader.ts");
   const importerUrl = windows
-    ? "file:///C:/Users/alice/o/dist/src/plugins/public-surface-loader.js"
+    ? "file:///C:/Users/alice/aurotrone/dist/src/plugins/public-surface-loader.js"
     : loaderFilename;
   const loader = load({
     modulePath,
@@ -467,7 +467,7 @@ it.each([false, true])("falls back to source transform (Windows paths: %s)", asy
   });
   expect(loader(modulePath)).toMatchObject({ fromSourceTransform: true });
   const expectedPath = windows
-    ? "file:///C:/Users/alice/o/dist/extensions/feishu/api.js"
+    ? "file:///C:/Users/alice/aurotrone/dist/extensions/feishu/api.js"
     : process.platform === "win32"
       ? fixtureFileUrl("dist/extensions/demo/api.js")
       : modulePath;

@@ -1,9 +1,9 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   readProviderJsonResponse,
   resolveProviderRequestHeaders,
-} from "o/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+} from "aurotrone/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import {
   externalContentStamp,
   buildSearchCacheKey,
@@ -27,8 +27,8 @@ import {
   withTrustedWebSearchEndpoint,
   wrapWebContent,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
-import { normalizeOptionalString, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isDirectPerplexityBaseUrl,
   resolvePerplexityConfig,
@@ -131,7 +131,7 @@ export async function executePerplexitySearch(
       error: "missing_perplexity_api_key",
       message:
         "web_search (perplexity) needs an API key. Set PERPLEXITY_API_KEY or OPENROUTER_API_KEY in the Gateway environment, or configure plugins.entries.perplexity.config.webSearch.apiKey. If you do not want to configure a search API key, use web_fetch for a specific URL or the browser tool for interactive pages.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
 
@@ -142,7 +142,7 @@ export async function executePerplexitySearch(
     return {
       error: "invalid_freshness",
       message: "freshness must be day, week, month, or year.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
 
@@ -178,7 +178,7 @@ export async function executePerplexitySearch(
         return {
           error,
           message: `${option} ${pronoun === "them" ? "are" : "is"} only supported by the native Perplexity Search API path. Remove Perplexity baseUrl/model overrides or use a direct PERPLEXITY_API_KEY to enable ${pronoun}.`,
-          docs: "https://docs.o.ai/tools/web",
+          docs: "https://docs.aurotrone.ai/tools/web",
         };
       }
     }
@@ -188,7 +188,7 @@ export async function executePerplexitySearch(
     return {
       error: "invalid_language",
       message: "language must be a 2-letter ISO 639-1 code like 'en', 'de', or 'fr'.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
   const parsedTimeFilters = parseWebSearchTimeFilters({
@@ -213,14 +213,14 @@ export async function executePerplexitySearch(
         error: "invalid_domain_filter",
         message:
           "domain_filter cannot mix allowlist and denylist entries. Use either all positive entries (allowlist) or all entries prefixed with '-' (denylist).",
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
       };
     }
     if (domainFilter.length > 20) {
       return {
         error: "invalid_domain_filter",
         message: "domain_filter supports a maximum of 20 domains.",
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
       };
     }
   }

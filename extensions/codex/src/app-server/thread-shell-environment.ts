@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeUniqueStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeUniqueStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { appendCodexGitConfigParameters } from "./config-utils.js";
 import { mergeCodexThreadConfigs } from "./plugin-thread-config.js";
 import { isJsonObject, type JsonObject } from "./protocol.js";

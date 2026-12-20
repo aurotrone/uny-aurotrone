@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 
 const monitorTaskSignal = new AsyncLocalStorage<AbortSignal>();
 const MATRIX_MONITOR_IDLE_TIMEOUT_MS = 30_000;

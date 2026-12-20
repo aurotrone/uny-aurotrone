@@ -1,4 +1,4 @@
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
   createDeliveryRecoveryCoordinator,
   createEmptyDeliveryRecoverySummary,
@@ -30,12 +30,12 @@ import {
 
 export type DeliverSessionDeliveryFn = (
   entry: QueuedSessionDelivery,
-  context: { queueContext: OStateWorkerContext },
+  context: { queueContext: AurotroneStateWorkerContext },
 ) => Promise<void>;
 export type SettleSessionDeliveryFn = (
   entry: QueuedSessionDelivery,
   outcome: SessionDeliverySettledOutcome,
-  queueContext: OStateWorkerContext,
+  queueContext: AurotroneStateWorkerContext,
 ) => Promise<void> | void;
 
 export interface SessionDeliveryRecoveryLogger {
@@ -53,7 +53,7 @@ async function finalizeSessionDeliverySettlement(params: {
   log: SessionDeliveryRecoveryLogger;
   onSettled?: SettleSessionDeliveryFn;
   outcome: SessionDeliverySettledOutcome;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
 }): Promise<boolean> {
   let phase = "settled callback";
   try {
@@ -99,7 +99,7 @@ type SessionDeliveryDrainContext = {
   now?: () => number;
   logLabel: string;
   log: SessionDeliveryRecoveryLogger;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
   deliver: DeliverSessionDeliveryFn;
   onSettled?: SettleSessionDeliveryFn;
 };
@@ -247,7 +247,7 @@ export async function recoverPendingSessionDeliveries(opts: {
   deliver: DeliverSessionDeliveryFn;
   log: SessionDeliveryRecoveryLogger;
   onSettled?: SettleSessionDeliveryFn;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
   maxRecoveryMs?: number;
   maxEnqueuedAt?: number;
 }): Promise<DeliveryRecoverySummary> {

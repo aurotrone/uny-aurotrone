@@ -1,8 +1,8 @@
 #if Talk && canImport(ElevenLabsKit) && (os(iOS) || os(macOS))
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 /// Exercises the production player, including backend operations and withheld device drains.
 final class RealtimeRelayDevice: @unchecked Sendable {

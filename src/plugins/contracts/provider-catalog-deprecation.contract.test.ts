@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { asOptionalRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildWorkspaceSkillStatus } from "../../skills/discovery/status.js";
 import { loadWorkspaceSkills } from "../../skills/loading/workspace-skill-loader.js";
 import { buildSkillSnapshot } from "../../skills/loading/workspace-skill-prompt.js";
@@ -29,7 +29,7 @@ function listBundledPluginFiles(): string[] {
 
 function readManifests() {
   return listBundledPluginFiles()
-    .filter((file) => /^extensions\/[^/]+\/o\.plugin\.json$/.test(file))
+    .filter((file) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(file))
     .map(
       (file) =>
         [
@@ -135,14 +135,14 @@ describe("bundled shared upstream model catalogs", () => {
 });
 
 describe("bundled channel-provider skill contracts", () => {
-  const configured = (plugin: "discord" | "slack", named = false): OConfig => {
+  const configured = (plugin: "discord" | "slack", named = false): AurotroneConfig => {
     const credentials =
       plugin === "discord"
         ? { token: "test-discord-token" }
         : { botToken: "xoxb-test-token", appToken: "xapp-test-token" };
     return { channels: { [plugin]: named ? { accounts: { support: credentials } } : credentials } };
   };
-  type SkillCase = [string, "discord" | "slack", OConfig, boolean, boolean?];
+  type SkillCase = [string, "discord" | "slack", AurotroneConfig, boolean, boolean?];
   it.each<SkillCase>([
     ["Discord named-account token", "discord", configured("discord", true), true],
     ["Discord root token", "discord", configured("discord"), true],
@@ -202,7 +202,7 @@ describe("bundled channel-provider skill contracts", () => {
       /feishu_doc_delete_block/u,
       /["']components["']\s*:\s*["']\[Carbon v2 components\]["']/u,
       /## 备用方案（直接使用 `cron` 工具）/u,
-      /github\.com\/aarav\/wacli\/cmd\/wacli@latest/u,
+      /github\.com\/aurotrone\/wacli\/cmd\/wacli@latest/u,
     ];
     expect(skills.length).toBeGreaterThan(0);
     const failures = [...new Set(skills)].flatMap((file) => {

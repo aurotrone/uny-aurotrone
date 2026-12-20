@@ -1,26 +1,26 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createResolverContext } from "o/plugin-sdk/secret-ref-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createResolverContext } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it } from "vitest";
 import { resolveXAccount } from "./accounts.js";
 import { XConfigSchema } from "./config-schema.js";
 import { channelSecrets } from "./secret-contract.js";
 
-const xConfig = (x: NonNullable<OConfig["channels"]>["x"]): OConfig => ({
+const xConfig = (x: NonNullable<AurotroneConfig["channels"]>["x"]): AurotroneConfig => ({
   channels: { x },
 });
-const costs = (cfg: OConfig = {}, id?: string) => resolveXAccount(cfg, id).costLimits;
+const costs = (cfg: AurotroneConfig = {}, id?: string) => resolveXAccount(cfg, id).costLimits;
 
 describe("X GitHub verification configuration", () => {
   it("is off by default and inherits individual GitHub settings through account overrides", () => {
     expect(resolveXAccount({}).config.verifiedFromGitHub).toBeUndefined();
     const token = { source: "env", provider: "default", id: "X_GITHUB_TOKEN" } as const;
     const cfg = xConfig({
-      verifiedFromGitHub: { repo: "o/o", refreshMinutes: 60, token },
+      verifiedFromGitHub: { repo: "aurotrone/aurotrone", refreshMinutes: 60, token },
       accounts: { team: { verifiedFromGitHub: { minPermission: "maintain" } } },
     });
     expect(XConfigSchema.safeParse(cfg.channels?.x).success).toBe(true);
     expect(resolveXAccount(cfg, "team").config.verifiedFromGitHub).toEqual({
-      repo: "o/o",
+      repo: "aurotrone/aurotrone",
       minPermission: "maintain",
       refreshMinutes: 60,
       token,
@@ -30,8 +30,8 @@ describe("X GitHub verification configuration", () => {
   it.each([
     { repo: "https://github.com/aurotrone/aurotrone" },
     { repo: "aurotrone" },
-    { repo: "o/../other" },
-    { repo: "o/.." },
+    { repo: "aurotrone/../other" },
+    { repo: "aurotrone/.." },
     { minPermission: "pull" },
     { refreshMinutes: 14 },
     { refreshMinutes: 15.5 },
@@ -47,7 +47,7 @@ describe("X GitHub verification configuration", () => {
     const config = xConfig({
       verifiedFromGitHub: { token },
       accounts: {
-        team: { verifiedFromGitHub: { repo: "o/o" } },
+        team: { verifiedFromGitHub: { repo: "aurotrone/aurotrone" } },
         own: {
           verifiedFromGitHub: {
             repo: "example/repo",

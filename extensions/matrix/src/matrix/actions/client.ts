@@ -1,4 +1,4 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type { MatrixClient } from "../sdk.js";
 import { resolveMatrixRoomId } from "../send.js";
 import type { MatrixActionClientOpts } from "./types.js";

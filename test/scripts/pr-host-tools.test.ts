@@ -36,7 +36,7 @@ describePosix("scripts/pr host tooling", () => {
   });
 
   it("bounds a hung Git launcher and its child at ten seconds", () => {
-    const root = tempDirs.make("o-pr-hung-git-");
+    const root = tempDirs.make("aurotrone-pr-hung-git-");
     const git = executable(join(root, "sleeping-git"), "sleep 60");
     const started = Date.now();
     const result = run([wrapper, "ls"], { AUROTRONE_PR_GIT: git });
@@ -46,7 +46,7 @@ describePosix("scripts/pr host tooling", () => {
   }, 20_000);
 
   it("passes the selected Git to supervised descendants and removes its PATH adapter", () => {
-    const root = tempDirs.make("o-pr-selected-git-");
+    const root = tempDirs.make("aurotrone-pr-selected-git-");
     const bin = join(root, "bin");
     mkdirSync(bin);
     executable(join(bin, "git"), 'echo "wrong PATH Git" >&2; exit 99');
@@ -67,12 +67,12 @@ describePosix("scripts/pr host tooling", () => {
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toBe("selected Git: --version\n");
     expect(
-      readdirSync(root).filter((entry) => entry.startsWith("o-pr-lock-release-")),
+      readdirSync(root).filter((entry) => entry.startsWith("aurotrone-pr-lock-release-")),
     ).toEqual([]);
   });
 
   it("bounds the Python process-identity fallback when its launcher hangs", () => {
-    const root = tempDirs.make("o-pr-hung-python-");
+    const root = tempDirs.make("aurotrone-pr-hung-python-");
     executable(join(root, "python3"), "sleep 60");
     const started = Date.now();
     const result = run(

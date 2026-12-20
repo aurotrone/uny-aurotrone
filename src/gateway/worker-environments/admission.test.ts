@@ -10,7 +10,7 @@ const CREDENTIAL = ["worker", "credential", "fixture"].join("-");
 const OTHER_CREDENTIAL = ["other", "credential", "fixture"].join("-");
 const RECEIPT = {
   bundleHash: "a".repeat(64),
-  oVersion: "2026.7.11",
+  aurotroneVersion: "2026.7.11",
   protocolFeatures: ["worker-heartbeat-v1"],
 };
 const STALE_RECEIPT = { ...RECEIPT, bundleHash: "b".repeat(64) };
@@ -86,7 +86,7 @@ it.each([
   ["environment-mismatch", { environmentId: "worker-other" }],
   ["environment-mismatch", { environmentId: " worker-1 " }],
   ["bundle-mismatch", { handshake: STALE_RECEIPT }],
-  ["version-mismatch", { handshake: { ...RECEIPT, oVersion: "other" } }],
+  ["version-mismatch", { handshake: { ...RECEIPT, aurotroneVersion: "other" } }],
   ["placement-mismatch", { sessionId: "session-other", runId: "run-other" }],
   ["owner-epoch-mismatch", { ownerEpoch: 2 }],
   ["rpc-set-mismatch", { rpcSetVersion: 2 }],

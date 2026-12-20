@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export const GITHUB_PUBLIC_HOST = "github.com";
 const GITHUB_PUBLIC_API_BASE_URL = "https://api.github.com";
@@ -20,7 +20,7 @@ export function withGitHubToken(env: NodeJS.ProcessEnv, token: string): NodeJS.P
   };
 }
 
-export function resolveConfiguredGitHubHost(config?: OConfig | null): string {
+export function resolveConfiguredGitHubHost(config?: AurotroneConfig | null): string {
   const host = config?.gateway?.github?.host?.trim().toLowerCase() || GITHUB_PUBLIC_HOST;
   if (!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/u.test(host) || host.includes("..")) {
     throw new Error("gateway.github.host must be a hostname");
@@ -28,7 +28,7 @@ export function resolveConfiguredGitHubHost(config?: OConfig | null): string {
   return host;
 }
 
-export function resolveConfiguredGitHubApiBaseUrl(config?: OConfig | null): string {
+export function resolveConfiguredGitHubApiBaseUrl(config?: AurotroneConfig | null): string {
   const raw = config?.gateway?.github?.apiBaseUrl?.trim() || GITHUB_PUBLIC_API_BASE_URL;
   const parsed = new URL(raw);
   if (

@@ -1,4 +1,4 @@
-import type { OPluginDefinition } from "./types.js";
+import type { AurotronePluginDefinition } from "./types.js";
 
 export function unwrapDefaultModuleExport(moduleExport: unknown): unknown {
   let resolved = moduleExport;
@@ -13,8 +13,8 @@ export function unwrapDefaultModuleExport(moduleExport: unknown): unknown {
 }
 
 export function resolvePluginModuleExport(moduleExport: unknown): {
-  definition?: OPluginDefinition;
-  register?: OPluginDefinition["register"];
+  definition?: AurotronePluginDefinition;
+  register?: AurotronePluginDefinition["register"];
 } {
   const seen = new Set<unknown>();
   const candidates: unknown[] = [unwrapDefaultModuleExport(moduleExport), moduleExport];
@@ -26,11 +26,11 @@ export function resolvePluginModuleExport(moduleExport: unknown): {
     seen.add(resolved);
     if (typeof resolved === "function") {
       // SAFETY: Callable plugin entrypoints implement the register(api) module contract.
-      return { register: resolved as OPluginDefinition["register"] };
+      return { register: resolved as AurotronePluginDefinition["register"] };
     }
     if (resolved && typeof resolved === "object") {
       // SAFETY: Object entrypoints carry optional plugin metadata; register is checked before use.
-      const definition = resolved as OPluginDefinition;
+      const definition = resolved as AurotronePluginDefinition;
       const register = definition.register;
       if (typeof register === "function") {
         return { definition, register };
@@ -45,7 +45,7 @@ export function resolvePluginModuleExport(moduleExport: unknown): {
   const resolved = candidates[0];
   if (resolved && typeof resolved === "object") {
     // SAFETY: Preserve the object entrypoint so the loader can diagnose its missing registration.
-    const definition = resolved as OPluginDefinition;
+    const definition = resolved as AurotronePluginDefinition;
     return { definition, register: definition.register };
   }
   return {};

@@ -15,7 +15,7 @@ import {
 } from "../logging/diagnostic-support-redaction.js";
 import { StateLeaseLossSchema, type StateLeaseLoss } from "../shared/state-lease-loss.js";
 import { UPDATE_FOREIGN_DESTINATION_REASON } from "../shared/update-outcome.js";
-import { OStateLeaseError } from "../state/o-state-lease-error.js";
+import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease-error.js";
 import { formatDiskSpaceBytes } from "./disk-space.js";
 import {
   collectErrorGraphCandidates,
@@ -25,7 +25,7 @@ import {
   readErrorName,
 } from "./errors.js";
 import { npmFailurePackageName } from "./npm-error.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { findUpdateCaptureSpaceError } from "./update-capture-space.js";
 import { formatUpdateFailureFact, type UpdateFailureFact } from "./update-failure-facts-format.js";
 import { isPublicUpdateFailureCode } from "./update-failure-public-codes.js";
@@ -132,7 +132,7 @@ export function createUpdateErrorFact(
     ...(readErrorMetadata(() => readErrorCauses(current)) ?? []),
     readErrorMetadata(() => current.cause),
   ]).map((current) => {
-    if (current instanceof OStateLeaseError) {
+    if (current instanceof AurotroneStateLeaseError) {
       leaseLoss ??= current.loss;
     }
     const rawName = readErrorMetadata(() =>
@@ -165,7 +165,7 @@ export function createUpdateErrorFact(
   const primary = errors[0];
   const stack = readErrorMetadata(() => (error instanceof Error ? error.stack : undefined));
   const root = readErrorMetadata(() =>
-    resolveOPackageRootSync({ moduleUrl: import.meta.url }),
+    resolveAurotronePackageRootSync({ moduleUrl: import.meta.url }),
   );
   const prefixes = root
     ? [`${root.replaceAll("\\", "/")}/`, pathToFileURL(`${root}${path.sep}`).href]

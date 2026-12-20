@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { registerAgentHarness } from "./harness/registry.js";
@@ -29,7 +29,7 @@ function config(
   enabled: boolean,
   maxTokens = 4096,
   api: ModelApi = "openai-responses",
-): OConfig {
+): AurotroneConfig {
   return {
     hooks: { internal: { entries: { "session-memory": { enabled } } } },
     models: {

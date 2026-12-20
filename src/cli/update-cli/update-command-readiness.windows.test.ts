@@ -9,7 +9,7 @@ import type { GatewayService } from "../../daemon/service.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import { toPublicUpdateRun } from "../../infra/update-run-record.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { withMockedWindowsPlatform } from "../../test-utils/vitest-spies.js";
 import { verifyPreviousGatewayForUpdate } from "./update-command-readiness.js";
 
@@ -103,7 +103,7 @@ afterEach(async () => {
   }
   vi.restoreAllMocks();
   vi.useRealTimers();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function fixture() {
@@ -194,7 +194,7 @@ it.each([
     });
     if (timeoutMs === 1_000) {
       expect(waiting.detail).toMatch(/1000/);
-      expect(waiting.detail).toMatch(/o gateway status/);
+      expect(waiting.detail).toMatch(/aurotrone gateway status/);
     } else {
       expect(waiting.detail).toContain("Gateway RPC health probe timed out");
     }

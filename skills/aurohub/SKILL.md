@@ -103,8 +103,8 @@ trust/capability consent. Verify the new agent and report any remaining setup.
 For a reviewed local package, use `aurotrone templates inspect <path>`, then
 `aurotrone templates add <path> --dry-run --json` to preview and
 `aurotrone templates add <path>` to apply. The CLI accepts a local package directory
-or `AUROTRONE.md` path, or a AuroHub Template reference (`@publisher/slug`). See
-[Template review and Add details](https://docs.aurotrone.eu.cc/cli/templates).
+or `AURO.md` path, or a AuroHub Template reference (`@publisher/slug`). See
+[Template review and Add details](https://docs.aurotrone.ai/cli/templates).
 
 ## Manage installed skills
 

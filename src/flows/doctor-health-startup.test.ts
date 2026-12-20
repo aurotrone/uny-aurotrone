@@ -2,23 +2,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { prepareDoctorHealthFlow, prepareDoctorStateSchema } from "./doctor-health-startup.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 const mocks = vi.hoisted(() => ({
-  config: vi.fn<() => Promise<OConfig>>(),
+  config: vi.fn<() => Promise<AurotroneConfig>>(),
   command: vi.fn(),
   note: vi.fn(),
   migrateState: vi.fn(),
-  root: vi.fn(async () => "/synthetic/o"),
+  root: vi.fn(async () => "/synthetic/aurotrone"),
 }));
 // mock-isolation: isolate startup from operator paths, config, tools, terminal and databases.
 vi.mock("../config/paths.js", () => ({
   resolveIsNixMode: () => false,
-  resolveStateDir: () => "/synthetic/o-state",
+  resolveStateDir: () => "/synthetic/aurotrone-state",
 }));
 // mock-isolation: startup admission uses synthetic config, not operator files.
 vi.mock("../config/io.runtime.js", () => ({ readSourceConfigBestEffort: mocks.config }));
@@ -27,8 +27,8 @@ vi.mock("../process/exec.js", () => ({ runUtf8CommandWithTimeout: mocks.command 
 // mock-isolation: capture startup warnings without terminal side effects.
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note }));
 // mock-isolation: startup resolves a synthetic installation root, not the live checkout.
-vi.mock("../infra/o-root.js", () => ({
-  resolveOPackageRoot: mocks.root,
+vi.mock("../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRoot: mocks.root,
 }));
 // mock-isolation: startup selection must not migrate real operator databases.
 vi.mock("../infra/state-migrations.doctor.js", () => ({
@@ -41,7 +41,7 @@ beforeEach(() => {
   mocks.command.mockReset();
   mocks.note.mockReset();
   mocks.migrateState.mockReset().mockResolvedValue({ outcome: "completed" });
-  mocks.root.mockReset().mockResolvedValue("/synthetic/o");
+  mocks.root.mockReset().mockResolvedValue("/synthetic/aurotrone");
 });
 
 afterEach(() => {
@@ -118,7 +118,7 @@ it("continues published-updater Doctor without invoking unsupported config reads
     { repair: true, nonInteractive: true },
     vi.fn(),
   );
-  await expect(startup).resolves.toMatchObject({ root: "/synthetic/o" });
+  await expect(startup).resolves.toMatchObject({ root: "/synthetic/aurotrone" });
   expect(mocks.config).not.toHaveBeenCalled();
   expect(mocks.command).not.toHaveBeenCalled();
   expect(mocks.note).not.toHaveBeenCalled();

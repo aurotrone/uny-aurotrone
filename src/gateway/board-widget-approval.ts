@@ -7,7 +7,7 @@ import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.en
 import { readSessionEntriesFromStoreInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readExecApprovalsPolicyReadOnlyAsync } from "../infra/exec-approvals-store.js";
 import { resolveExecAutoReviewDecision } from "../infra/exec-auto-review.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
@@ -17,7 +17,7 @@ export function createBoardWidgetApprovalResolver() {
   let configRevision: string | undefined;
   let policyRevision: string | undefined;
   return async (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     sessionKey: string;
     name: string;

@@ -491,7 +491,7 @@ function TextAttachment(props: TextAttachmentProps, host: SolidBridgeElement<Tex
 }
 
 export const ChatTextAttachment = defineSolidBridge<TextAttachmentProps>(
-  "o-chat-text-attachment",
+  "aurotrone-chat-text-attachment",
   TextAttachment,
   {
     properties: {
@@ -510,6 +510,6 @@ export const ChatTextAttachment = defineSolidBridge<TextAttachmentProps>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-text-attachment": SolidBridgeElement<TextAttachmentProps>;
+    "aurotrone-chat-text-attachment": SolidBridgeElement<TextAttachmentProps>;
   }
 }

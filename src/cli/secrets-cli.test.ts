@@ -15,7 +15,7 @@ import {
 import { registerSecretsCli } from "./secrets-cli.js";
 
 const execFileAsync = promisify(execFile);
-const missingPlan = path.join(os.tmpdir(), "o-secrets-cli-missing-plan.json");
+const missingPlan = path.join(os.tmpdir(), "aurotrone-secrets-cli-missing-plan.json");
 
 const mocks = await vi.hoisted(async () => {
   const { createCliRuntimeMock } = await import("./test-runtime-mock.js");
@@ -182,7 +182,7 @@ async function withPlanFile(
 ) {
   const planPath = path.join(
     os.tmpdir(),
-    `o-secrets-cli-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
+    `aurotrone-secrets-cli-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
   );
   try {
     await fs.writeFile(planPath, contents, "utf8");
@@ -426,7 +426,7 @@ describe("secrets CLI", () => {
   it("writes generated secrets plan files at the apply limit", async () => {
     const planPath = path.join(
       os.tmpdir(),
-      `o-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
+      `aurotrone-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
     );
     runSecretsConfigureInteractive.mockResolvedValue(
       createConfigureInteractiveResultWithPlanBytes(16 * 1024 * 1024),
@@ -447,7 +447,7 @@ describe("secrets CLI", () => {
   it("rejects generated secrets plan files that exceed the apply limit", async () => {
     const planPath = path.join(
       os.tmpdir(),
-      `o-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
+      `aurotrone-secrets-configure-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`,
     );
     runSecretsConfigureInteractive.mockResolvedValue(
       createConfigureInteractiveResultWithPlanBytes(16 * 1024 * 1024 + 1),
@@ -555,7 +555,7 @@ describe("secrets CLI", () => {
       runtimeLogs.length = 0;
       runtimeErrors.length = 0;
 
-      const tmpDir = tempDirs.make("o-secrets-cli-fifo-");
+      const tmpDir = tempDirs.make("aurotrone-secrets-cli-fifo-");
       const fifoPath = path.join(tmpDir, "plan.json");
       await execFileAsync("mkfifo", [fifoPath]);
 

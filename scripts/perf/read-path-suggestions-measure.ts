@@ -100,9 +100,9 @@ function syntheticName(index: number): string {
   return [
     `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}.jsonl`,
     `2026-10-${String(1 + (index % 28)).padStart(2, "0")}-agent-turn-${hex.slice(0, 20)}.json`,
-    `o-wt-fix-session-${hex.slice(0, 12)}-read-path-${index}.ts`,
+    `aurotrone-wt-fix-session-${hex.slice(0, 12)}-read-path-${index}.ts`,
     `transcript-${index}-${hex.slice(0, 24)}.jsonl.deleted.2026-10-31`,
-    `o-gateway-2026-10-${String(1 + (index % 28)).padStart(2, "0")}-${hex.slice(0, 20)}.log`,
+    `aurotrone-gateway-2026-10-${String(1 + (index % 28)).padStart(2, "0")}-${hex.slice(0, 20)}.log`,
   ][index % 5]!;
 }
 

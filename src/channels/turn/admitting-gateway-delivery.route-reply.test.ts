@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routeReply } from "../../auto-reply/reply/route-reply.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   installDeliveryQueueTmpDirHooks,
   loadPendingDeliveries,
@@ -19,10 +19,10 @@ import {
 import type { ChannelMessageSendTextContext } from "../message/types.js";
 
 const channel = "fixturechat";
-const cfg: OConfig = { channels: { [channel]: { enabled: true } } };
+const cfg: AurotroneConfig = { channels: { [channel]: { enabled: true } } };
 const borrowerError = "Channel runtime borrower is no longer active";
 
-function setConfig(registry: ReturnType<typeof createTestRegistry>, config: OConfig) {
+function setConfig(registry: ReturnType<typeof createTestRegistry>, config: AurotroneConfig) {
   setPluginRuntimeLoadContext(registry, {
     rawConfig: config,
     config,

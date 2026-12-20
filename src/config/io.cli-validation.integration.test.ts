@@ -7,17 +7,17 @@ import { registerConfigCli } from "../cli/config-cli.js";
 import { persistRequestedUpdateChannel } from "../cli/update-cli/update-command-config.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { defaultRuntime } from "../runtime.js";
-import * as stateDb from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createConfigIO } from "./io.js";
 import * as metadata from "./io.plugin-metadata.js";
 import { REDACTED_SENTINEL } from "./redact-sentinel.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 afterEach(() => vi.restoreAllMocks());
 
 async function runCli(
-  config: OConfig,
+  config: AurotroneConfig,
   args?: string[],
   before?: (env: NodeJS.ProcessEnv) => Promise<void>,
 ) {
@@ -28,7 +28,7 @@ async function runCli(
   if (!args) {
     vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
   }
-  await withOTestState({ prefix: "config-cli-validation-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "config-cli-validation-" }, async (state) => {
     await state.writeConfig(config);
     const raw = fs.readFileSync(state.configPath, "utf8");
     await before?.(state.env);
@@ -62,7 +62,7 @@ it.each(["get", "validate"] as const)("core %s redacts without metadata", async 
 });
 
 async function validateThroughCli(
-  config: OConfig,
+  config: AurotroneConfig,
   schema: Record<string, unknown>,
   channelSchema?: Record<string, unknown>,
 ) {
@@ -89,8 +89,8 @@ it("validates existing state through a private read-only snapshot", async () => 
     { gateway: { mode: "local" }, plugins: { enabled: false } },
     undefined,
     async (env) => {
-      stateDb.openOStateDatabase({ env });
-      await stateDb.closeOStateDatabaseAsync();
+      stateDb.openAurotroneStateDatabase({ env });
+      await stateDb.closeAurotroneStateDatabaseAsync();
     },
   );
   expect(output).toMatchObject({ valid: true });
@@ -119,7 +119,7 @@ it.each(["mcp", "nodeHost"] as const)(
 );
 
 it("warns for saved mixed config, rejects edits, and lets updates persist their channel", async () => {
-  await withOTestState({ prefix: "mixed-mcp-upgrade-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "mixed-mcp-upgrade-" }, async (state) => {
     await state.writeConfig({
       mcp: {
         servers: {
@@ -178,7 +178,7 @@ it("warns for saved mixed config, rejects edits, and lets updates persist their 
 });
 
 it("repairs one mixed server without blocking on another and rejects new or edited ambiguity", async () => {
-  await withOTestState({ prefix: "mixed-mcp-mutation-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "mixed-mcp-mutation-" }, async (state) => {
     const mixed = {
       command: "old-server",
       url: "https://example.com/mcp",

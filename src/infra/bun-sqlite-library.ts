@@ -22,9 +22,9 @@ export type SqliteLibrarySelection =
 
 type SelectionOptions = { explicitPath?: string; standaloneRoot?: string };
 type LibraryProbe = { version: string; extensionLoadingSupported: boolean };
-const WORKER_SELECTION_KEY = "o.bunSqliteLibrarySelection";
-const WORKER_CAPABILITIES_KEY = "o.sqliteRuntimeCapabilities";
-export const SQLITE_NATIVE_RUNTIME_ADMISSION_KEY = "o.sqliteNativeRuntimeAdmission";
+const WORKER_SELECTION_KEY = "aurotrone.bunSqliteLibrarySelection";
+const WORKER_CAPABILITIES_KEY = "aurotrone.sqliteRuntimeCapabilities";
+export const SQLITE_NATIVE_RUNTIME_ADMISSION_KEY = "aurotrone.sqliteNativeRuntimeAdmission";
 
 type SqliteCloseProbeResult = Awaited<ReturnType<typeof probeSqliteNativeClose>>;
 export type SqliteRuntimeCapabilities = SqliteCloseProbeResult & Readonly<{ decided: boolean }>;
@@ -267,7 +267,7 @@ function runtimeSelector(): ReturnType<typeof createSelector> & {
   capabilities?: ReturnType<typeof createCapabilities>;
 } {
   return resolveGlobalSingleton(
-    Symbol.for("o.bunSqliteLibrarySelection"),
+    Symbol.for("aurotrone.bunSqliteLibrarySelection"),
     createRuntimeSelector,
   );
 }

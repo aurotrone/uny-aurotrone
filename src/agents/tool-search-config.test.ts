@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { boundPreparedToolSearchConfig, resolveToolSearchConfig } from "./tool-search-config.js";
 
 describe("Tool Search activation defaults", () => {
-  it.each([undefined, {}, { tools: {} }] satisfies Array<OConfig | undefined>)(
+  it.each([undefined, {}, { tools: {} }] satisfies Array<AurotroneConfig | undefined>)(
     "uses structured search without authored settings: %j",
     (config) => {
       expect(resolveToolSearchConfig(config)).toMatchObject({
@@ -27,7 +27,7 @@ describe("Tool Search activation defaults", () => {
     { raw: { include: [] }, enabled: true, mode: "tools" },
     { raw: { enabled: false, include: [{ source: "mcp" }] }, enabled: false, mode: "tools" },
   ] satisfies Array<{
-    raw: NonNullable<NonNullable<OConfig["tools"]>["toolSearch"]>;
+    raw: NonNullable<NonNullable<AurotroneConfig["tools"]>["toolSearch"]>;
     enabled: boolean;
     mode: string;
   }>)("preserves authored $raw configuration", ({ raw, enabled, mode }) => {

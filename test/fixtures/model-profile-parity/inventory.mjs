@@ -10,7 +10,7 @@ function readManifests(git, revision) {
   const paths = git(["ls-tree", "-r", "--name-only", revision, "--", "extensions"])
     .toString()
     .split("\n")
-    .filter((path) => /^extensions\/[^/]+\/o\.plugin\.json$/.test(path));
+    .filter((path) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(path));
   const input = paths.map((source) => `${revision}:${source}\n`).join("");
   const batch = git(["cat-file", "--batch"], input);
   let offset = 0;

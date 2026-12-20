@@ -6,7 +6,7 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { ensureGitCommit } from "./lib/merge-head-diff-base.mjs";
 
-const SCHEMA = "o.release-backport-companions.v1";
+const SCHEMA = "aurotrone.release-backport-companions.v1";
 const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 const MANUAL_CHECKS = [
   "Trace consumer, producer, imports/exports, generated inputs, lifecycle, workflow, fixture, and planner contracts; path/name heuristics are not dependency closure.",

@@ -136,10 +136,10 @@ DROP TABLE ${pgSearchName(index.table)};`);
       );
       if (!Object.keys(base.searchExtensions ?? {}).length) {
         // sqlite-allow-raw: Engine-owned metadata is outside the application catalog seal.
-        db.exec("ALTER TABLE o_schema_meta ADD COLUMN IF NOT EXISTS search_extensions TEXT");
+        db.exec("ALTER TABLE aurotrone_schema_meta ADD COLUMN IF NOT EXISTS search_extensions TEXT");
       }
       // sqlite-allow-raw: Persist only the admitted owner's definitions, in the same DDL transaction.
-      db.prepare("UPDATE o_schema_meta SET search_extensions = ? WHERE store = ?").run(
+      db.prepare("UPDATE aurotrone_schema_meta SET search_extensions = ? WHERE store = ?").run(
         JSON.stringify(next.searchExtensions),
         base.id,
       );

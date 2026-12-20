@@ -13,7 +13,7 @@ import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-supp
 const tempRoots: string[] = [];
 
 function createTempRoot(): string {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-empty-bundled-root-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-empty-bundled-root-"));
   tempRoots.push(tempRoot);
   return tempRoot;
 }

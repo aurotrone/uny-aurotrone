@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { uniqueValues } from "o/plugin-sdk/string-coerce-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { uniqueValues } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   buildMatrixQaMediaMessageContent,
   buildMatrixQaMessageContent,

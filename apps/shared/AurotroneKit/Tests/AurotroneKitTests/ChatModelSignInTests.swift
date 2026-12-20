@@ -1,8 +1,8 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatModelSignInTests {
@@ -11,7 +11,7 @@ struct ChatModelSignInTests {
         var statusReads = 0
         var cleanupAttempts = 0
         var catalogRefreshes = 0
-        let context = OChatModelSignInContext(
+        let context = AurotroneChatModelSignInContext(
             agentID: "fixture-agent",
             request: { method, params in
                 switch method {
@@ -115,7 +115,7 @@ struct ChatModelSignInTests {
             #expect(loopback.redirect == nil)
         }
         let current = "/oauth2callback?code=test&state=current"
-        #expect(try await request(current).hasPrefix("HTTP/1.1 302 Found\r\nLocation: ai.o.signin://done"))
+        #expect(try await request(current).hasPrefix("HTTP/1.1 302 Found\r\nLocation: ai.aurotrone.signin://done"))
         #expect(loopback.redirect == "http://127.0.0.1:\(port)\(current)")
         loopback.stop()
         do {
@@ -136,7 +136,7 @@ struct ChatModelSignInTests {
         var statusReads = 0
         var newSessionCatalogRefreshes = 0
         var cancelledSessionIDs: [String] = []
-        let context = OChatModelSignInContext(
+        let context = AurotroneChatModelSignInContext(
             agentID: "old-agent",
             request: { method, params in
                 switch method {
@@ -194,7 +194,7 @@ struct ChatModelSignInTests {
         var loginFinished = false
         var catalogRefreshes = 0
         var statusReads = 0
-        let context = OChatModelSignInContext(
+        let context = AurotroneChatModelSignInContext(
             agentID: "fixture-agent",
             request: { method, params in
                 switch method {

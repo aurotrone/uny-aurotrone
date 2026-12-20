@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { createWizardPrompter as buildWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { finalizeSetupWizard } from "./setup.finalize.js";
 
@@ -21,7 +21,7 @@ export function createFinalizeMocks() {
     restoreTerminalState: vi.fn(),
     probeGatewayReachable: vi.fn<Reachability>(async () => ({ ok: true })),
     waitForGatewayReachable: vi.fn<Reachability>(async () => ({ ok: true })),
-    resolveControlUiHandoffTarget: vi.fn(async (params: { config: OConfig }) => ({
+    resolveControlUiHandoffTarget: vi.fn(async (params: { config: AurotroneConfig }) => ({
       documentUrl: "http://127.0.0.1:18789/",
       tlsConfig: params.config.gateway?.tls,
     })),
@@ -80,7 +80,7 @@ export function createFinalizeMocks() {
   };
 }
 
-export function createGatewayPasswordRefConfig(): OConfig {
+export function createGatewayPasswordRefConfig(): AurotroneConfig {
   return {
     gateway: {
       auth: {

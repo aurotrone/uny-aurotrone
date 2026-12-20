@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import { assertLiveScenarioReply as assertDiscordScenarioReply } from "../shared/live-scenario-reply.js";
 import {
   type DiscordQaScenarioImplementation,

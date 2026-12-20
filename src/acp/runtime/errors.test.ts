@@ -8,7 +8,7 @@ import { AcpRuntimeError, formatAcpErrorChain } from "./errors.js";
 let tempDirs: string[] = [];
 
 function writeConfig(source: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-acp-redact-config-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-acp-redact-config-"));
   tempDirs.push(dir);
   const configPath = path.join(dir, "aurotrone.json");
   fs.writeFileSync(configPath, source);

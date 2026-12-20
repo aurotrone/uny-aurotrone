@@ -7,7 +7,7 @@ import {
   resolveRealtimeVoiceProviderCapabilitiesAsync,
 } from "./provider-resolver.js";
 
-const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("o.internal.realtime-voice-provider.v1");
+const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("aurotrone.internal.realtime-voice-provider.v1");
 
 function makeProvider(
   id: string,

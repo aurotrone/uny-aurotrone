@@ -1,7 +1,7 @@
 import Foundation
 import Security
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 private actor GatewayTLSStoreFixtureLock {
     static let shared = GatewayTLSStoreFixtureLock()

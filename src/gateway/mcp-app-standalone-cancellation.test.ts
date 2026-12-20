@@ -46,7 +46,7 @@ describe("MCP App standalone request cancellation", () => {
       });
       const origin = await httpFixtures.listenLoopback(server);
       const controller = new AbortController();
-      const response = fetch(`${origin}/__o__/mcp-app/view`, {
+      const response = fetch(`${origin}/__aurotrone__/mcp-app/view`, {
         method: "POST",
         signal: controller.signal,
         headers: { Authorization: `MCP-App ${ticket}`, "Content-Type": "application/json" },
@@ -119,7 +119,7 @@ describe("MCP App standalone request cancellation", () => {
       });
       const origin = await httpFixtures.listenLoopback(server);
       const client = requestHttp(
-        `${origin}/__o__/mcp-app/view`,
+        `${origin}/__aurotrone__/mcp-app/view`,
         {
           method: "POST",
           headers: { Authorization: `MCP-App ${ticket}`, "Content-Type": "application/json" },
@@ -251,7 +251,7 @@ describe("MCP App standalone request cancellation", () => {
       nowMs,
     }).ticket;
     const pending = request({
-      url: "/__o__/mcp-app/view",
+      url: "/__aurotrone__/mcp-app/view",
       method: "POST",
       authorization: `MCP-App ${ticket}`,
       body: { method: "tools/list", params: {} },

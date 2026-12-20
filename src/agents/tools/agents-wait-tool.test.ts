@@ -17,8 +17,8 @@ import {
   captureSessionControllerStop,
   stopSession,
 } from "../../sessions/session-controller.stop.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as codeModeState from "../code-mode-state.js";
 import { applyCodeModeCatalog, buildCodeModeCatalogPrompt } from "../code-mode.js";
 import {
@@ -142,7 +142,7 @@ async function withPersistedState(exercise: (state: RegistryState) => Promise<vo
   const state = await vi.importActual<RegistryState>(
     "../subagents/registry/subagent-registry-state.js",
   );
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       state.clearSubagentRunsReadCacheForTest();
@@ -651,7 +651,7 @@ describe("agents_wait", () => {
           void publication.catch(() => {});
           return prepared;
         });
-        const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+        const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
         const abort = new AbortController();
         const waiting =
           boundary === "tool"
@@ -819,7 +819,7 @@ describe("agents_wait", () => {
         void publication.catch(() => abort.abort());
         return prepared;
       });
-      const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       const waiting = executeWait([entry.runId], 0.01, abort.signal).then(
         (result) => result.details,
       );

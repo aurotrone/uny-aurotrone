@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
 import { exists, isDirectory, readText, resolveHomePath } from "./helpers.js";
 
 export type HermesSource = {

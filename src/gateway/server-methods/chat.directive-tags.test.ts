@@ -46,7 +46,7 @@ import {
 import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/session-transcript-reconcile.js";
 import { resolveSessionTranscriptActiveLeafEntryId } from "../../config/sessions/transcript-tree.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
 import { createStructuredOutboundPayloadPlan } from "../../infra/outbound/payloads.js";
 import { RUN_STALE_TAKEOVER_MS } from "../../logging/diagnostic-run-activity.js";
@@ -612,7 +612,7 @@ async function createTranscriptFixture(
     );
     mockState.config = {
       ...mockState.config,
-      session: { ...(mockState.config.session as OConfig["session"]), store },
+      session: { ...(mockState.config.session as AurotroneConfig["session"]), store },
     };
     mockState.storePath = store.replace("{agentId}", owner.agentId ?? "main");
     suiteResources.openDatabase(owner.agentId ?? "main", mockState.storePath);
@@ -638,7 +638,7 @@ async function createSqliteTranscriptFixture(
     const store = path.join(dir, "session.sqlite");
     mockState.config = {
       ...mockState.config,
-      session: { ...(mockState.config.session as OConfig["session"]), store },
+      session: { ...(mockState.config.session as AurotroneConfig["session"]), store },
     };
     mockState.storePath = store;
     suiteResources.openDatabase(owner.agentId ?? "main", store);
@@ -701,7 +701,7 @@ function readSqliteMainSessionEntry(): Record<string, any> | undefined {
 async function appendSourceReplyMirrorEntry(params: {
   content?: Array<Record<string, unknown>>;
   idempotencyKey?: string;
-  oDelivery?: Record<string, unknown>;
+  aurotroneDelivery?: Record<string, unknown>;
   text: string;
   provider?: string;
   model?: string;
@@ -718,7 +718,7 @@ async function appendSourceReplyMirrorEntry(params: {
       provider: params.provider ?? "aurotrone",
       model: params.model ?? "delivery-mirror",
       ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
-      ...(params.oDelivery ? { oDelivery: params.oDelivery } : {}),
+      ...(params.aurotroneDelivery ? { aurotroneDelivery: params.aurotroneDelivery } : {}),
       usage: createZeroUsageFixture(),
       stopReason: "stop",
       timestamp: now,
@@ -1192,7 +1192,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     ["accepts a same-session active ancestor", "rendered-leaf", "current", true],
   ] as const)("%s", async (_name, expectedLeafEntryId, sessionId, accepted) => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-active-ancestor-",
+      "aurotrone-chat-send-active-ancestor-",
     );
     const requestedSessionId = sessionId === "current" ? mockState.sessionId : sessionId;
     await appendTestTranscriptMessage({
@@ -1262,7 +1262,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     "rejects leaf %s from before a branch switch",
     async (expectedLeafEntryId) => {
       const { context, respond, send } = await createSqliteChatRequest(
-        "o-chat-send-rotated-exact-leaf-",
+        "aurotrone-chat-send-rotated-exact-leaf-",
       );
       await appendTestTranscriptMessage({
         eventId: "branch-root",
@@ -1329,7 +1329,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("rejects an expected sibling that is off the active path", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-off-path-sibling-",
+      "aurotrone-chat-send-off-path-sibling-",
     );
     await appendTestTranscriptMessage({
       eventId: "branch-root",
@@ -1379,7 +1379,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("allows an expected empty leaf when the transcript is still empty", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-matching-empty-leaf-",
+      "aurotrone-chat-send-matching-empty-leaf-",
     );
     mockState.finalText = "accepted";
 
@@ -1404,7 +1404,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     "dispatches a new turn despite %s activity",
     async (owner) => {
       const { context, respond, send } = await createSqliteChatRequest(
-        "o-chat-send-steer-fallback-",
+        "aurotrone-chat-send-steer-fallback-",
       );
       const descendant = owner === "active descendant";
       const operation = beginActiveReplyOperation(
@@ -1440,7 +1440,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("injects a matching leaf-bound steer once through the legacy backend on retry", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-targetless-steer-",
+      "aurotrone-chat-send-targetless-steer-",
     );
     await appendTestTranscriptMessage({
       eventId: "current-leaf",
@@ -1483,7 +1483,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("dispatches tool-bound input instead of injecting it into the active run", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-tool-bound-dispatch-",
+      "aurotrone-chat-send-tool-bound-dispatch-",
     );
     await appendTestTranscriptMessage({
       eventId: "current-leaf",
@@ -1510,13 +1510,13 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         },
         client: {
           connId: "copilot",
-          pairedClientId: "o-browser-copilot",
+          pairedClientId: "aurotrone-browser-copilot",
           connect: {
             role: "operator",
             scopes: ["operator.read", "operator.write"],
             caps: ["run-tool-bindings"],
             client: {
-              id: "o-browser-copilot",
+              id: "aurotrone-browser-copilot",
               version: "test",
               platform: "chrome",
               mode: "ui",
@@ -1544,7 +1544,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("acknowledges captured-operation input before injection and does not dispatch after owner clear", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-steer-before-ack-",
+      "aurotrone-chat-send-steer-before-ack-",
     );
     const delivery = createDeferred();
     let reportAcceptance: ((accepted: boolean) => void) | undefined;
@@ -1600,7 +1600,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   ])(
     "routes native recording steering by actual backend support (image: $mixed, capable: $capable)",
     async ({ mixed, capable }) => {
-      const { send, respond } = await createSqliteChatRequest("o-audio-cli-steer-");
+      const { send, respond } = await createSqliteChatRequest("aurotrone-audio-cli-steer-");
       mockState.config.gateway = { controlUi: { experimental: { audioRecordings: true } } };
       mockState.finalText = "accepted";
       mockState.modelCatalog = [
@@ -1665,7 +1665,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("records accepted steering once across transcript, hooks, audit, and finalization", async () => {
-    const { context, send } = await createSqliteChatRequest("o-chat-send-steer-accounting-");
+    const { context, send } = await createSqliteChatRequest("aurotrone-chat-send-steer-accounting-");
     mockState.hasMessageReceivedHooks = true;
     setSavedMediaResults(["/tmp/steer.png", "image/png"]);
     const auditEvents: Array<{ reasonCode?: unknown; runId?: unknown }> = [];
@@ -1711,15 +1711,15 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     await waitForAssertion(() => expect(mockState.messageReceivedCalls).toHaveLength(1));
     expect(readPersistedUserMessages()).toHaveLength(1);
     expect(readPersistedUserMessages()[0]?.content).toBe("hello");
-    expect(readPersistedUserMessages()[0]?.["__o"]).toMatchObject({
+    expect(readPersistedUserMessages()[0]?.["__aurotrone"]).toMatchObject({
       steerTargetRunId: "active-run",
     });
     const userUpdates = mockState.emittedTranscriptUpdates.filter(
       (update) => getMessage(update)?.role === "user",
     );
     expect(userUpdates).toHaveLength(2);
-    expect(getMessage(userUpdates[0])).not.toHaveProperty("__o.steerTargetRunId");
-    expect(getMessage(userUpdates[1])).toHaveProperty("__o.steerTargetRunId", "active-run");
+    expect(getMessage(userUpdates[0])).not.toHaveProperty("__aurotrone.steerTargetRunId");
+    expect(getMessage(userUpdates[1])).toHaveProperty("__aurotrone.steerTargetRunId", "active-run");
     expect(queueMessage).toHaveBeenCalledWith(
       "hello",
       expect.objectContaining({
@@ -1740,7 +1740,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it.each([false, true])("steers document context with render failure=%s", async (renderFails) => {
-    const { respond, send } = await createSqliteChatRequest("o-chat-send-steer-document-");
+    const { respond, send } = await createSqliteChatRequest("aurotrone-chat-send-steer-document-");
     mockState.hasMessageReceivedHooks = true;
     const mediaStore =
       await vi.importActual<typeof import("../../media/store.js")>("../../media/store.js");
@@ -1815,7 +1815,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it.each([false, true])("stages a sandboxed ZIP steer after ACK (failure=%s)", async (fails) => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-steer-zip-",
+      "aurotrone-chat-send-steer-zip-",
     );
     mockState.config = { agents: { defaults: { sandbox: { mode: "all", backend: "docker" } } } };
     const zip = Buffer.from("504b05060000000000000000000000000000000000000000", "hex");
@@ -1902,7 +1902,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         expect(queueMessage).toHaveBeenCalledOnce();
         const [text] = expectDefined(queueMessage.mock.calls[0], "ZIP steer text");
         const stagedPath = expectDefined(
-          /media\/inbound\/o-staged-[a-f0-9-]+\/[^\s\])]+/u.exec(text)?.[0],
+          /media\/inbound\/aurotrone-staged-[a-f0-9-]+\/[^\s\])]+/u.exec(text)?.[0],
           "sandbox-relative ZIP path",
         );
         expect(fs.readFileSync(path.join(sandboxDir, stagedPath))).toEqual(zip);
@@ -1919,7 +1919,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("hydrates durable reply input before ACK without waiting for runtime acceptance or delivery", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-reply-steer-",
+      "aurotrone-chat-send-reply-steer-",
     );
     mockState.hasMessageReceivedHooks = true;
     const hydration = createDeferred();
@@ -1983,7 +1983,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
     expect(mockState.messageReceivedCalls).toHaveLength(1);
     expect(readPersistedUserMessages()).toHaveLength(1);
-    expect(readPersistedUserMessages()[0]?.["__o"]).toMatchObject({
+    expect(readPersistedUserMessages()[0]?.["__aurotrone"]).toMatchObject({
       replyToId: "prior-message",
       replyToPreview: {
         text: "quoted deployment status",
@@ -2000,7 +2000,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("hydrates an ordinary reply before acknowledging its durable input", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-reply-no-steer-",
+      "aurotrone-chat-send-reply-no-steer-",
     );
     const hydration = createDeferred();
     mockState.replyContextWait = hydration.promise;
@@ -2046,7 +2046,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("falls back once when captured injection rejects acceptance", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-steer-reject-",
+      "aurotrone-chat-send-steer-reject-",
     );
     mockState.finalText = "fallback reply";
     const dispatchCallsBefore = dispatchInboundMessageMock.mock.calls.length;
@@ -2102,7 +2102,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   }) =>
     suiteResources.runFixture(async () => {
       const { context, send } = await createSqliteChatRequest(
-        "o-chat-send-steer-unconfirmed-",
+        "aurotrone-chat-send-steer-unconfirmed-",
       );
       const delivery = createUnconfirmedTranscriptDelivery();
       const first = beginMessageInjectionOperation({
@@ -2125,7 +2125,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         ).input.settlement.promise;
         await withinTest(delivery.persisted, signal);
         expect(readPersistedUserMessages()).toHaveLength(1);
-        expect(readPersistedUserMessages()[0]).not.toHaveProperty("__o.steerTargetRunId");
+        expect(readPersistedUserMessages()[0]).not.toHaveProperty("__aurotrone.steerTargetRunId");
         first.complete();
         const successorCancel = vi.fn();
         const beginSuccessor = () =>
@@ -2171,7 +2171,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         const persistedUsers = readPersistedUserMessages();
         expect(persistedUsers).toHaveLength(1);
         expect(
-          (persistedUsers[0]?.["__o"] as Record<string, unknown> | undefined)
+          (persistedUsers[0]?.["__aurotrone"] as Record<string, unknown> | undefined)
             ?.steerTargetRunId,
         ).toBeUndefined();
       } finally {
@@ -2186,7 +2186,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("falls back once when captured owner evidence is stale", async () => {
     const { context, respond, send } = await createSqliteChatRequest(
-      "o-chat-send-steer-stale-owner-",
+      "aurotrone-chat-send-steer-stale-owner-",
     );
     await appendTestTranscriptMessage({
       eventId: "current-leaf",
@@ -2249,7 +2249,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("broadcasts session metadata changes before later command dispatch failure", async () => {
-    await createTranscriptFixture("o-chat-send-session-metadata-error-");
+    await createTranscriptFixture("aurotrone-chat-send-session-metadata-error-");
     mockState.sessionMetadataChanges = [
       {
         sessionKey: "agent:main:main",
@@ -2275,7 +2275,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   async function createBindingHistoryTarget(targetSessionId: string) {
-    await createTranscriptFixture("o-chat-send-plugin-binding-history-");
+    await createTranscriptFixture("aurotrone-chat-send-plugin-binding-history-");
     const targetSessionKey = "plugin-binding:codex:history123";
     mockState.sessionIdsByKey.set(targetSessionKey, targetSessionId);
     const target = {
@@ -2352,16 +2352,16 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     const answer = expectDefined(entries[0], "binding-owned command answer");
     expect(answer.id).toEqual(expect.any(String));
     expect(answer.message).toMatchObject({ idempotencyKey: runId });
-    expect(answer.message).not.toHaveProperty("__o.runId");
+    expect(answer.message).not.toHaveProperty("__aurotrone.runId");
     expect(payload).toMatchObject({
       state: "final",
       runId,
-      message: { __o: { id: answer.id } },
+      message: { __aurotrone: { id: answer.id } },
     });
   });
 
   it("replaces failed managed media with bounded visible guidance", async () => {
-    await createTranscriptFixture("o-chat-send-managed-media-failure-");
+    await createTranscriptFixture("aurotrone-chat-send-managed-media-failure-");
     const source = "data:audio/mpeg;base64,not-valid!";
     mockState.finalPayload = { mediaUrl: source };
     const { payload } = await sendNewChatRequest({
@@ -2379,7 +2379,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("keeps managed media failures visible when rewriting an existing assistant row", async () => {
-    await createTranscriptFixture("o-chat-send-managed-media-partial-failure-");
+    await createTranscriptFixture("aurotrone-chat-send-managed-media-partial-failure-");
     const mediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
     const mirrorKey = "idem-managed-media-partial-failure:internal-source-reply:0";
     mockState.onAfterAgentRunStart = () =>
@@ -2422,7 +2422,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     ["blocked", "binding-owned user turn was not persisted"],
     ["partial", "inconsistent binding-owned transcript metadata"],
   ] as const)("keeps %s plugin-bound replies out of source history", async (kind, warning) => {
-    await createTranscriptFixture(`o-chat-send-plugin-binding-${kind}-`);
+    await createTranscriptFixture(`aurotrone-chat-send-plugin-binding-${kind}-`);
     const sourceReply = createSourceReply(
       { text: "bound reply" },
       {
@@ -2455,7 +2455,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("registers migrated default global tool-event recipients for unscoped global sends", async () => {
-    await createGlobalTranscriptFixture("o-chat-send-global-tool-events-");
+    await createGlobalTranscriptFixture("aurotrone-chat-send-global-tool-events-");
     mockState.finalText = "ok";
     mockState.triggerAgentRunStart = true;
     mockState.agentRunId = "run-current-global";
@@ -2480,7 +2480,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("registers selected global alias tool-event recipients against the canonical run key", async () => {
-    await createGlobalTranscriptFixture("o-chat-send-global-alias-tool-events-", "work");
+    await createGlobalTranscriptFixture("aurotrone-chat-send-global-alias-tool-events-", "work");
     mockState.sessionEntry = { canonicalKey: "global" };
     mockState.finalText = "ok";
     mockState.triggerAgentRunStart = true;
@@ -2509,7 +2509,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     const historyAgentId = "history-fixture";
     const historySessionKey = `agent:${historyAgentId}:main`;
     await withSqliteTranscriptFixtureState(
-      "o-chat-history-active-leaf-",
+      "aurotrone-chat-history-active-leaf-",
       async () => {
         mockState.config = {
           agents: {
@@ -2569,7 +2569,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("does not register tool-event recipients without tool-events capability", async () => {
-    await createReadyChatTranscript("o-chat-send-tool-events-off-");
+    await createReadyChatTranscript("aurotrone-chat-send-tool-events-off-");
     mockState.triggerAgentRunStart = true;
     mockState.agentRunId = "run-no-cap";
     const { context, send } = createChatRequestFixture();
@@ -2591,7 +2591,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   it.each([false, true])(
     "persists a reply beside the WebChat user turn (runtime owns source=%s)",
     async (ownsSource) => {
-      await createReadyChatTranscript("o-chat-acp-transcript-owner-");
+      await createReadyChatTranscript("aurotrone-chat-acp-transcript-owner-");
       const idempotencyKey = "acp-source-reply";
       if (ownsSource) {
         await appendSourceReplyMirrorEntry({ text: "ok", idempotencyKey });
@@ -2621,7 +2621,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("replaces reply-to-current on a signed runtime-owned media rewrite", async () => {
-    await withTranscriptFixtureState("o-chat-send-owned-media-", async (fixtureDir) => {
+    await withTranscriptFixtureState("aurotrone-chat-send-owned-media-", async (fixtureDir) => {
       const mediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
       writeSavedPng(fixtureDir, "reply.png");
       await appendSourceReplyMirrorEntry({
@@ -2632,7 +2632,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       });
       await appendSourceReplyMirrorEntry({
         idempotencyKey: "runtime-owned-assistant",
-        oDelivery: { audioAsVoice: true, replyToCurrent: true },
+        aurotroneDelivery: { audioAsVoice: true, replyToCurrent: true },
         text: `Dinner options\nMEDIA:${mediaUrl}`,
         content: [
           { type: "text", text: "Dinner options", textSignature: "msg_final" },
@@ -2683,7 +2683,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         { type: "text", text: "Dinner options", textSignature: "msg_final" },
         { type: "text", text: `MEDIA:${mediaUrl}` },
       ]);
-      expect(rewritten?.oDelivery).toEqual({
+      expect(rewritten?.aurotroneDelivery).toEqual({
         audioAsVoice: true,
         mediaUrls: [mediaUrl],
         replyToId: "3114cf3c-e628-4c33-9214-894a1d8b6c60",
@@ -2695,7 +2695,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("persists agent media only after a disposed attempt transcript owner has unwound", async () => {
     await withTranscriptFixtureState(
-      "o-chat-send-disposed-media-owner-",
+      "aurotrone-chat-send-disposed-media-owner-",
       async (fixtureDir) => {
         const mediaUrl = writeSavedPng(fixtureDir, "reply.png");
         await appendSourceReplyMirrorEntry({
@@ -2762,7 +2762,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         expect(JSON.stringify(rawMessages[1]?.content)).toBe(originalRuntimeContent);
         expect(JSON.stringify(content)).toContain("artifact_managed_image_");
         expect(JSON.stringify(content)).not.toContain("MEDIA:");
-        expect(messages[1]?.oDelivery).toEqual({ mediaUrls: [mediaUrl] });
+        expect(messages[1]?.aurotroneDelivery).toEqual({ mediaUrls: [mediaUrl] });
         expect(JSON.stringify(messages)).not.toContain(":assistant-media");
         expect(messages[2]?.content).toEqual([
           { type: "text", text: `Later reply\nMEDIA:${mediaUrl}` },
@@ -2773,9 +2773,9 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("rewrites a reply whose only MEDIA directive was rejected instead of appending a copy", async () => {
-    await withTranscriptFixtureState("o-chat-send-rejected-media-", async () => {
+    await withTranscriptFixtureState("aurotrone-chat-send-rejected-media-", async () => {
       const text =
-        "Here is the movie.\nMEDIA:http://192.168.1.138:64384/movie.mp4?o_portal=synthetic";
+        "Here is the movie.\nMEDIA:http://192.168.1.138:64384/movie.mp4?aurotrone_portal=synthetic";
       const parsed = parseReplyDirectives(text);
       mockState.triggerAgentRunStart = true;
       mockState.runtimeAssistantTextsBeforeDelivery = [text];
@@ -2811,7 +2811,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("materializes latest media payloads once in first-seen order", async () => {
     await withTranscriptFixtureState(
-      "o-chat-send-multiple-assistant-media-",
+      "aurotrone-chat-send-multiple-assistant-media-",
       async (fixtureDir) => {
         const firstMediaUrl = writeSavedPng(fixtureDir, "first.png");
         const secondMediaUrl = writeSavedPng(fixtureDir, "second.png");
@@ -2893,7 +2893,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("supplements queued tool media without recreating saved runtime text", async () => {
-    await withTranscriptFixtureState("o-chat-send-queued-media-", async (fixtureDir) => {
+    await withTranscriptFixtureState("aurotrone-chat-send-queued-media-", async (fixtureDir) => {
       const mediaUrl = writeSavedPng(fixtureDir, "fetched.png");
       const text = "The directory fetch is complete.";
       mockState.triggerAgentRunStart = true;
@@ -2923,7 +2923,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("persists auto-TTS final media as audio-only so webchat does not duplicate assistant text", async () => {
-    const { audioPath } = await createAudioTranscriptFixture("o-chat-send-agent-tts-final-");
+    const { audioPath } = await createAudioTranscriptFixture("aurotrone-chat-send-agent-tts-final-");
     setAgentRunReplies([
       {
         kind: "final",
@@ -2968,7 +2968,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("keeps text while excluding the failure card from durable history for agent-run media", async () => {
-    const transcriptDir = await createTranscriptFixture("o-chat-send-agent-stale-tts-");
+    const transcriptDir = await createTranscriptFixture("aurotrone-chat-send-agent-stale-tts-");
     const staleAudioPath = path.join(transcriptDir, "stale.mp3");
     mockState.config = { agents: { defaults: { workspace: transcriptDir } } };
     setAgentRunReplies([
@@ -3002,13 +3002,13 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     expect(JSON.stringify(assistantUpdates)).toContain("stale.mp3");
     expect(JSON.stringify(assistantUpdates)).not.toContain(staleAudioPath);
     expect(JSON.stringify(modelContent)).not.toContain("attachment_error");
-    expect(JSON.stringify(message?.oDisplayContent)).toContain("attachment_error");
+    expect(JSON.stringify(message?.aurotroneDisplayContent)).toContain("attachment_error");
   });
 
   it.each([false, true])(
     "delivers a settled fallback only while its writer remains current (replaced=%s)",
     async (replaced) => {
-      await createTranscriptFixture("o-chat-send-settled-fallback-");
+      await createTranscriptFixture("aurotrone-chat-send-settled-fallback-");
       const idempotencyKey = `${mockState.agentRunId}:settled-finalization-fallback`;
       const text =
         "The tool run finished, but no final summary was produced. I did not repeat any completed actions.";
@@ -3057,7 +3057,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("broadcasts a block status once while ignoring an ordinary agent final", async () => {
-    await createTranscriptFixture("o-chat-send-agent-block-status-notice-");
+    await createTranscriptFixture("aurotrone-chat-send-agent-block-status-notice-");
     setAgentRunReplies([
       {
         kind: "block",
@@ -3093,7 +3093,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("replaces an explicit reply id with reply-to-current on a source reply rewrite", async () => {
     await withTranscriptFixtureState(
-      "o-chat-send-agent-source-reply-media-",
+      "aurotrone-chat-send-agent-source-reply-media-",
       async (fixtureDir) => {
         const mediaUrl = `data:image/png;base64,${TINY_PNG_BASE64}`;
         writeSavedPng(fixtureDir, "source-reply.png");
@@ -3108,7 +3108,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         mockState.onAfterAgentRunStart = () =>
           appendSourceReplyMirrorEntry({
             idempotencyKey: mirrorIdempotencyKey,
-            oDelivery: { audioAsVoice: true, replyToId: "stale-reply-id" },
+            aurotroneDelivery: { audioAsVoice: true, replyToId: "stale-reply-id" },
             text: "Codex source reply with media",
           });
         const sourceReply = createMainSourceReply({
@@ -3146,7 +3146,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
           expect(assistantEntries[0]?.idempotencyKey).toBe(mirrorIdempotencyKey);
           expect(JSON.stringify(assistantEntries[0])).toContain("/api/chat/media/outgoing/");
           expect(JSON.stringify(assistantEntries[0]?.content)).not.toContain(mediaUrl);
-          expect(assistantEntries[0]?.oDelivery).toEqual({
+          expect(assistantEntries[0]?.aurotroneDelivery).toEqual({
             audioAsVoice: true,
             mediaUrls: [mediaUrl],
             replyToCurrent: true,
@@ -3260,7 +3260,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         usage: createZeroUsageFixture(),
         stopReason: "stop",
         timestamp: 1,
-        __o: { runId: params.messageRunId },
+        __aurotrone: { runId: params.messageRunId },
       },
     });
     const payload = setReplyPayloadMetadata(
@@ -3344,7 +3344,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       state: "aborted",
       message: {
         content: [{ type: "text", text: "Tail." }],
-        oDisplayContent: [{ type: "text", text: "Tail." }],
+        aurotroneDisplayContent: [{ type: "text", text: "Tail." }],
       },
     });
   });
@@ -3353,7 +3353,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     "settles queued committed reply media through the bound settlement only while current (%s)",
     async (variant) => {
       await withTranscriptFixtureState(
-        "o-chat-send-queued-committed-",
+        "aurotrone-chat-send-queued-committed-",
         async (fixtureDir) => {
           const { context, messages } = await finalizeQueuedCommittedMedia({
             fixtureDir,
@@ -3387,7 +3387,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("keeps the queued caption and usage footer once after settling committed media", async () => {
-    await withTranscriptFixtureState("o-chat-send-queued-usage-", async (fixtureDir) => {
+    await withTranscriptFixtureState("aurotrone-chat-send-queued-usage-", async (fixtureDir) => {
       const usageLine = "Usage: 12 in / 3 out";
       const { context, messages } = await finalizeQueuedCommittedMedia({
         fixtureDir,
@@ -3412,7 +3412,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("broadcasts settled queued media without internal blocks or local paths", async () => {
-    await withTranscriptFixtureState("o-chat-send-queued-visible-", async (fixtureDir) => {
+    await withTranscriptFixtureState("aurotrone-chat-send-queued-visible-", async (fixtureDir) => {
       const { context, localPaths } = await finalizeQueuedCommittedMedia({
         fixtureDir,
         messageRunId: "queued-followup-run",
@@ -3434,7 +3434,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("leaves a queued reply without a committed message to the existing mirror path", async () => {
-    await withTranscriptFixtureState("o-chat-send-queued-unpaired-", async (fixtureDir) => {
+    await withTranscriptFixtureState("aurotrone-chat-send-queued-unpaired-", async (fixtureDir) => {
       const { settle, messages } = await finalizeQueuedCommittedMedia({
         fixtureDir,
         messageRunId: "queued-followup-run",
@@ -3448,7 +3448,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("does not broadcast an error terminal after an internal-ui source reply final", async () => {
-    await createTranscriptFixture("o-chat-send-agent-source-reply-error-");
+    await createTranscriptFixture("aurotrone-chat-send-agent-source-reply-error-");
     const sourceReply = createMainSourceReply({
       idempotencyKey: "idem-agent-source-reply-error:internal-source-reply:0",
       text: "Codex source reply",
@@ -3493,7 +3493,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     ["status notice", "LLM idle timeout (120s): no response from model"],
     ["multiple errors", "Primary execution failed\n\nAdditional error: Workspace recovery failed"],
   ] as const)("broadcasts returned agent errors after %s", async (kind, errorMessage) => {
-    await createTranscriptFixture("o-chat-send-agent-errors-");
+    await createTranscriptFixture("aurotrone-chat-send-agent-errors-");
     const mirrorKey = "idem-agent-errors:internal-source-reply:0";
     if (kind === "source reply") {
       await appendSourceReplyMirrorEntry({
@@ -3553,7 +3553,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   ] as const)(
     "projects agent-run terminal: $0",
     async (name, agentStarted, presentation, outcome) => {
-      const fixtureDir = await createSqliteTranscriptFixture("o-chat-send-agent-terminal-");
+      const fixtureDir = await createSqliteTranscriptFixture("aurotrone-chat-send-agent-terminal-");
       const runId = `idem-agent-terminal-${name.replaceAll(" ", "-")}`;
       const failed = outcome === "failed" || presentation === "error";
       const aborted = outcome === "aborted";
@@ -3713,9 +3713,9 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   it.each([false, true])(
     "keeps trusted worktree TTS media under sender policy (denied=%s)",
     async (denied) => {
-      await withTempDir("o-command-tts-worktree-", async (worktree) => {
+      await withTempDir("aurotrone-command-tts-worktree-", async (worktree) => {
         const transcriptDir = await createTranscriptFixture(
-          "o-chat-send-command-tts-final-",
+          "aurotrone-chat-send-command-tts-final-",
         );
         const audioPath = path.join(worktree, "tts.mp3");
         const audio = Buffer.alloc(6 * 1024 * 1024);
@@ -3759,7 +3759,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("persists admitted prepared literal NO_REPLY through chat.send", async () => {
-    await createTranscriptFixture("o-chat-prepared-control-");
+    await createTranscriptFixture("aurotrone-chat-prepared-control-");
     const literal = "NO_REPLY\n";
     const fragments = ["Here is the example:\n\n```text\n", "literal-slot", "```\n\nDone"];
     const deliveredTexts: Array<string | undefined> = [];
@@ -3812,7 +3812,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   ])(
     "folds block-only non-agent command replies into the final WebChat message ($name)",
     async ({ text, directive, finalDirective }) => {
-      await createTranscriptFixture("o-chat-send-command-block-final-");
+      await createTranscriptFixture("aurotrone-chat-send-command-block-final-");
       mockState.dispatchedReplies = [
         {
           kind: "block",
@@ -3837,7 +3837,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
             (update.message as { role?: unknown }).role === "assistant",
         );
         expect(transcriptUpdate?.message).toMatchObject({
-          oDelivery: { replyToCurrent: true },
+          aurotroneDelivery: { replyToCurrent: true },
         });
         expect(JSON.stringify(transcriptUpdate?.message)).not.toContain("[[reply_to_current]]");
         expect(JSON.stringify(transcriptUpdate?.message)).toContain(text);
@@ -3854,7 +3854,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       const assistantMessages = await readRawActiveAssistantTranscriptMessages();
       expect(assistantMessages).toHaveLength(1);
       expect.soft(assistantMessages[0]?.content).toEqual([{ type: "text", text }]);
-      expect.soft(assistantMessages[0]?.oDelivery).toEqual({ replyToCurrent: true });
+      expect.soft(assistantMessages[0]?.aurotroneDelivery).toEqual({ replyToCurrent: true });
       await waitForAssertion(() =>
         expect(context.chatRunState.runs.has("idem-command-block")).toBe(false),
       );
@@ -3864,8 +3864,8 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   it.each(["pairing QR", "image"] as const)(
     "delivers sensitive %s without persisting its content",
     async (kind) => {
-      await createTranscriptFixture("o-chat-send-sensitive-media-");
-      const setupCode = "o-test-pairing-setup-code";
+      await createTranscriptFixture("aurotrone-chat-send-sensitive-media-");
+      const setupCode = "aurotrone-test-pairing-setup-code";
       const imageUrl = "data:image/png;base64,cG5n";
       const text = "Scan this QR code with the Aurotrone iOS app:";
       const sensitivePayload: ReplyPayload = {
@@ -3875,7 +3875,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
           ? { mediaUrl: imageUrl }
           : {
               channelData: {
-                oPairingQr: {
+                aurotronePairingQr: {
                   setupCode,
                   expiresAtMs: Date.now() + 10 * 60_000,
                 },
@@ -3917,7 +3917,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         expect(privateCall?.[2]).toEqual(new Set(["requester"]));
         expect(getMessageContent(asOptionalRecord(privateCall?.[1]))[1]).toEqual(
           expect.objectContaining({
-            type: "o_pairing_qr",
+            type: "aurotrone_pairing_qr",
             image_url: expect.stringMatching(/^data:image\/png;base64,/u),
             terminalText: expect.stringContaining("█"),
             sensitive: true,
@@ -3926,7 +3926,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
         const transcriptMessages = await readActiveAssistantTranscriptMessages();
         const serializedTranscript = JSON.stringify(transcriptMessages);
         expect(serializedTranscript).toContain("Scan this QR code with the Aurotrone iOS app:");
-        expect(serializedTranscript).not.toContain("o_pairing_qr");
+        expect(serializedTranscript).not.toContain("aurotrone_pairing_qr");
         expect(serializedTranscript).not.toContain("data:image/png");
         expect(serializedTranscript).not.toContain("terminalText");
         expect(serializedTranscript).not.toContain(setupCode);
@@ -3935,8 +3935,8 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("keeps command text private through block, final, and transcript delivery", async () => {
-    await createTranscriptFixture("o-chat-send-private-command-");
-    const raw = "Setup code: synthetic-private-command-code\nDocumentation: https://o.ai/";
+    await createTranscriptFixture("aurotrone-chat-send-private-command-");
+    const raw = "Setup code: synthetic-private-command-code\nDocumentation: https://aurotrone.ai/";
     mockState.dispatchedReplies = [{ kind: "block", payload: { text: raw } }];
     const { context, send } = createChatRequestFixture();
     const payload = await send({
@@ -3944,7 +3944,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       message: "/pair",
       client: { ...createScopedCliClient(["operator.admin"]), connId: "requester" },
     });
-    const safe = "Setup code: [login code redacted]\nDocumentation: https://o.ai/";
+    const safe = "Setup code: [login code redacted]\nDocumentation: https://aurotrone.ai/";
     expect(extractFirstTextBlock(getMessage(payload))).toBe(safe);
     expect(JSON.stringify(context.broadcast.mock.calls)).not.toContain(
       "synthetic-private-command-code",
@@ -3960,7 +3960,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     for (const [, value, recipients] of privateChat) {
       expect(recipients).toEqual(new Set(["requester"]));
       expect(extractFirstTextBlock(getMessage(asOptionalRecord(value)))).toBe(raw);
-      expect(getMessage(asOptionalRecord(value))?.oPrivateCommand).toEqual({
+      expect(getMessage(asOptionalRecord(value))?.aurotronePrivateCommand).toEqual({
         content: [{ type: "text", text: safe }],
         text: safe,
       });
@@ -3973,13 +3973,13 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       (entry) => asOptionalRecord(entry.message)?.role === "assistant",
     );
     expect(
-      asOptionalRecord(getMessage(asOptionalRecord(privateChat.at(-1)?.[1]))?.["__o"])?.id,
+      asOptionalRecord(getMessage(asOptionalRecord(privateChat.at(-1)?.[1]))?.["__aurotrone"])?.id,
     ).toBe(persisted?.id);
     expect(persisted?.id).toEqual(expect.any(String));
   });
 
   it("redacts a nested config command only in its committed user projection", async () => {
-    await createReadyChatTranscript("o-chat-send-private-input-");
+    await createReadyChatTranscript("aurotrone-chat-send-private-input-");
     const command =
       '/config set models.providers.acme={"baseUrl":"https://api.example.test","apiKey":"synthetic-private-input"}';
     await createChatRequestFixture().send({
@@ -4016,7 +4016,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
             typeof update.message === "object" &&
             update.message !== null &&
             (update.message as { role?: unknown }).role === "assistant" &&
-            (update.message as { oDelivery?: { replyToCurrent?: boolean } }).oDelivery
+            (update.message as { aurotroneDelivery?: { replyToCurrent?: boolean } }).aurotroneDelivery
               ?.replyToCurrent === true,
         );
         expect(transcriptUpdate).toBeTruthy();
@@ -4049,7 +4049,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
             (update.message as { role?: unknown }).role === "assistant",
         );
         expect(transcriptUpdate?.message).toMatchObject({
-          oDelivery: { replyToCurrent: true },
+          aurotroneDelivery: { replyToCurrent: true },
         });
         expect(JSON.stringify(transcriptUpdate?.message)).not.toContain("[[reply_to_current]]");
         expect(JSON.stringify(transcriptUpdate?.message)).toContain("done");
@@ -4074,7 +4074,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       },
     },
   ] satisfies SlashCommandMediaCase[])("$name", async ({ id, files, replies, verify }) => {
-    const transcriptDir = await createTranscriptFixture(`o-chat-send-command-block-${id}-`);
+    const transcriptDir = await createTranscriptFixture(`aurotrone-chat-send-command-block-${id}-`);
     const audioPaths = files.map((file, index) => {
       const audioPath = path.join(transcriptDir, file);
       fs.writeFileSync(
@@ -4101,7 +4101,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("renders mixed image reply payloads as assistant image content instead of MEDIA text", async () => {
-    const transcriptDir = await createTranscriptFixture("o-chat-send-agent-image-");
+    const transcriptDir = await createTranscriptFixture("aurotrone-chat-send-agent-image-");
     const localPath = path.join(transcriptDir, "local.png");
     fs.writeFileSync(localPath, Buffer.from(TINY_PNG_BASE64, "base64"));
     writeSavedPng(transcriptDir, "staged.png");
@@ -4146,7 +4146,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("chat.inject rechecks archive state after lifecycle admission waits", async () => {
-    await createTranscriptFixture("o-chat-inject-archive-race-");
+    await createTranscriptFixture("aurotrone-chat-inject-archive-race-");
     const storePath = mockState.storePath;
     const mutationStarted = createDeferred();
     const releaseMutation = createDeferred();
@@ -4223,7 +4223,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       },
     },
   ])("rejects chat.send with $name before dispatch", async ({ sessionKey, missing, error }) => {
-    await createTranscriptFixture("o-chat-send-invalid-session-");
+    await createTranscriptFixture("aurotrone-chat-send-invalid-session-");
     mockState.sessionMissing = missing;
     const { context, respond } = createChatRequestFixture();
 
@@ -4267,9 +4267,9 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     "chat.inject broadcasts and routes on the $name",
     async ({ sessionKey, canonicalKey, agentId, message }) => {
       if (agentId) {
-        await createGlobalTranscriptFixture("o-chat-inject-selected-global-", agentId);
+        await createGlobalTranscriptFixture("aurotrone-chat-inject-selected-global-", agentId);
       } else {
-        await createTranscriptFixture("o-chat-inject-canonical-key-", {
+        await createTranscriptFixture("aurotrone-chat-inject-canonical-key-", {
           agentId: "main",
           sessionKey: canonicalKey,
         });
@@ -4303,7 +4303,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
           .map(asOptionalRecord)
           .find((entry) => entry?.id === response?.[1]?.messageId);
         expect(stored?.message).toMatchObject({ role: "assistant" });
-        expect(stored?.message).not.toHaveProperty("__o.runId");
+        expect(stored?.message).not.toHaveProperty("__aurotrone.runId");
         expect(lastBroadcastPayload(context)?.sessionKey).toBe(canonicalKey);
         expect(nodeSend?.[0]).toBe(canonicalKey);
         expect(nodeSend?.[1]).toBe("chat");
@@ -4315,7 +4315,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   it.each([true, false])(
     "dispatches Talk run settings only for marked chat.send turns (%s)",
     async (marked) => {
-      await createReadyChatTranscript("o-chat-send-split-talk-");
+      await createReadyChatTranscript("aurotrone-chat-send-split-talk-");
       mockState.config.talk = { consultThinkingLevel: "low", consultFastMode: false };
       await createChatRequestFixture().send({
         idempotencyKey: "idem-split-talk-settings",
@@ -4330,7 +4330,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("chat.send keeps thinking metadata out of command text for normal messages", async () => {
-    await createReadyChatTranscript("o-chat-send-thinking-normal-message-");
+    await createReadyChatTranscript("aurotrone-chat-send-thinking-normal-message-");
     await createChatRequestFixture().send({
       idempotencyKey: "idem-thinking-normal-message",
       message: "hello from phone",
@@ -4412,7 +4412,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     async (...[_name, id, delivery, sessionKey, options = {}]: ChatDeliveryRoutingCase) => {
       mockState.mainSessionKey = options.mainSessionKey ?? "main";
       await createTranscriptFixture(
-        `o-chat-send-${id}-`,
+        `aurotrone-chat-send-${id}-`,
         { agentId: "main", sessionKey },
         options.mainSessionKey ? "fixed" : undefined,
       );
@@ -4436,8 +4436,8 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
                   options.clientMode === GATEWAY_CLIENT_MODES.CLI
                     ? "cli"
                     : options.clientMode === GATEWAY_CLIENT_MODES.WEBCHAT
-                      ? "o-webchat"
-                      : "o-tui",
+                      ? "aurotrone-webchat"
+                      : "aurotrone-tui",
               },
             },
           }
@@ -4469,7 +4469,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("chat.send accepts admin-scoped synthetic originating routes without external delivery", async () => {
-    await createReadyChatTranscript("o-chat-send-synthetic-origin-admin-");
+    await createReadyChatTranscript("aurotrone-chat-send-synthetic-origin-admin-");
     await createChatRequestFixture().send({
       idempotencyKey: "idem-synthetic-origin-admin",
       client: createScopedCliClient(["operator.admin"]),
@@ -4513,17 +4513,17 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
           kind: "external_user",
           originSessionId: "acp-session-spoof",
           sourceChannel: "acp",
-          sourceTool: "o_acp",
+          sourceTool: "aurotrone_acp",
         },
         systemProvenanceReceipt:
-          "[Source Receipt]\nbridge=o-acp\noriginSessionId=acp-session-spoof\n[/Source Receipt]",
+          "[Source Receipt]\nbridge=aurotrone-acp\noriginSessionId=acp-session-spoof\n[/Source Receipt]",
       },
       errorMessage: "system provenance fields require admin scope",
     },
   ])(
     "rejects $name when the caller lacks admin scope",
     async ({ id, client, requestParams, errorMessage }) => {
-      await createReadyChatTranscript(`o-chat-send-${id}-`);
+      await createReadyChatTranscript(`aurotrone-chat-send-${id}-`);
       const { respond, send } = createChatRequestFixture();
       await send({
         idempotencyKey: `idem-${id}`,
@@ -4540,13 +4540,13 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("injects ACP system provenance into the agent-visible body", async () => {
-    await createReadyChatTranscript("o-chat-send-system-provenance-acp-");
+    await createReadyChatTranscript("aurotrone-chat-send-system-provenance-acp-");
     const { send } = createChatRequestFixture();
     const provenance = {
       kind: "external_user" as const,
       originSessionId: "acp-session-1",
       sourceChannel: "acp",
-      sourceTool: "o_acp",
+      sourceTool: "aurotrone_acp",
     };
 
     await send({
@@ -4556,14 +4556,14 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
       requestParams: {
         systemInputProvenance: provenance,
         systemProvenanceReceipt:
-          "[Source Receipt]\nbridge=o-acp\noriginSessionId=acp-session-1\n[/Source Receipt]",
+          "[Source Receipt]\nbridge=aurotrone-acp\noriginSessionId=acp-session-1\n[/Source Receipt]",
       },
       expectBroadcast: false,
     });
 
     expect(mockState.lastDispatchCtx?.InputProvenance).toEqual(provenance);
     expect(mockState.lastDispatchCtx?.Body).toBe(
-      "[Source Receipt]\nbridge=o-acp\noriginSessionId=acp-session-1\n[/Source Receipt]\n\nbench update",
+      "[Source Receipt]\nbridge=aurotrone-acp\noriginSessionId=acp-session-1\n[/Source Receipt]\n\nbench update",
     );
     expect(mockState.lastDispatchCtx?.RawBody).toBe("bench update");
     expect(mockState.lastDispatchCtx?.CommandBody).toBe("bench update");
@@ -4579,7 +4579,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("does not emit pre-gate user transcript content when before_agent_run hooks are registered", async () => {
-    await createReadyChatTranscript("o-chat-send-user-transcript-before-run-gate-");
+    await createReadyChatTranscript("aurotrone-chat-send-user-transcript-before-run-gate-");
     mockState.triggerAgentRunStart = true;
     mockState.hasBeforeAgentRunHooks = true;
     let userUpdateCountAtAgentStart = 0;
@@ -4608,7 +4608,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("does not persist raw user transcript content when a delivered before_agent_run block is followed by a dispatch error", async () => {
-    await createTranscriptFixture("o-chat-send-user-transcript-blocked-delivery-error-");
+    await createTranscriptFixture("aurotrone-chat-send-user-transcript-blocked-delivery-error-");
     mockState.triggerAgentRunStart = true;
     mockState.hasBeforeAgentRunHooks = true;
     mockState.dispatchBlockedByBeforeAgentRun = true;
@@ -4640,7 +4640,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("preserves managed attachment claims in transcript order", async () => {
-    await createReadyChatTranscript("o-chat-send-user-transcript-offloaded-");
+    await createReadyChatTranscript("aurotrone-chat-send-user-transcript-offloaded-");
     mockState.triggerAgentRunStart = true;
     useChatTestModel("vision-model", true);
     await seedSqliteSessionEntry(mockState.sessionEntry);
@@ -4699,7 +4699,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("persists ACP bridge photos as durable user-turn media", async () => {
-    await createReadyChatTranscript("o-chat-send-user-transcript-acp-images-");
+    await createReadyChatTranscript("aurotrone-chat-send-user-transcript-acp-images-");
     mockState.triggerAgentRunStart = true;
     setSavedMediaResults(["/tmp/acp.png", "image/png", "acp.png"]);
     await createChatRequestFixture().send({
@@ -4732,7 +4732,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("persists attachments serially before ACK and the user transcript before final broadcast", async () => {
-    await createSqliteTranscriptFixture("o-chat-send-no-agent-images-order-");
+    await createSqliteTranscriptFixture("aurotrone-chat-send-no-agent-images-order-");
     mockState.finalText = "ok";
     setSavedMediaResults(
       ["/tmp/chat-send-image-a.png", "image/png"],
@@ -4790,7 +4790,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     "keeps image-only final content without leaking $id controls",
     async ({ id, finalPayload }) => {
       await expectImageOnlyFinal({
-        transcriptPrefix: `o-chat-send-${id}-`,
+        transcriptPrefix: `aurotrone-chat-send-${id}-`,
         idempotencyKey: `idem-${id}`,
         finalPayload: {
           ...finalPayload,
@@ -4806,12 +4806,12 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
           update.message !== null &&
           (update.message as { role?: unknown }).role === "assistant" &&
           Array.isArray((update.message as { content?: unknown }).content) &&
-          (update.message as { oDelivery?: { replyToCurrent?: boolean } }).oDelivery
+          (update.message as { aurotroneDelivery?: { replyToCurrent?: boolean } }).aurotroneDelivery
             ?.replyToCurrent === true,
       );
       const transcriptMessage = transcriptUpdate?.message as Record<string, any> | undefined;
-      const displayContent = Array.isArray(transcriptMessage?.oDisplayContent)
-        ? transcriptMessage.oDisplayContent
+      const displayContent = Array.isArray(transcriptMessage?.aurotroneDisplayContent)
+        ? transcriptMessage.aurotroneDisplayContent
         : transcriptMessage?.content;
       expect(transcriptMessage?.role).toBe("assistant");
       expect(displayContent?.[0]).toEqual({
@@ -4829,7 +4829,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   );
 
   it("keeps image attachments for text-only sessions bound to ACP", async () => {
-    await createReadyChatTranscript("o-chat-send-text-only-acp-bound-attachments-");
+    await createReadyChatTranscript("aurotrone-chat-send-text-only-acp-bound-attachments-");
     useChatTestModel("text-only");
     bindingMocks.resolveByConversation.mockReturnValue({
       targetSessionKey: "agent:claude:acp:spawned",
@@ -4857,7 +4857,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("resolves attachment image support from the session agent model", async () => {
-    await createTranscriptFixture("o-chat-send-agent-scoped-text-only-attachments-", {
+    await createTranscriptFixture("aurotrone-chat-send-agent-scoped-text-only-attachments-", {
       agentId: "writer",
       sessionKey: "agent:writer:main",
     });
@@ -4931,7 +4931,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("preserves managed non-image paths when plugin-bound sessions also carry inline images", async () => {
-    await createReadyChatTranscript("o-chat-send-plugin-bound-mixed-media-staging-");
+    await createReadyChatTranscript("aurotrone-chat-send-plugin-bound-mixed-media-staging-");
     useChatTestModel("vision-model");
     bindingMocks.resolveByConversation.mockReturnValue({
       metadata: {
@@ -4976,7 +4976,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("acknowledges a sandboxed ZIP upload without preparing its workspace", async () => {
-    await createReadyChatTranscript("o-chat-send-zip-ack-");
+    await createReadyChatTranscript("aurotrone-chat-send-zip-ack-");
     mockState.config = { agents: { defaults: { sandbox: { mode: "all" } } } };
     setSavedMediaResults(["/home/user/.aurotrone/media/inbound/input.zip", "application/zip"]);
     const sandbox = await import("../../agents/sandbox/context.js");
@@ -5017,7 +5017,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("offloads non-image attachments above the generic media-store limit", async () => {
-    await createReadyChatTranscript("o-chat-send-sandbox-oversize-");
+    await createReadyChatTranscript("aurotrone-chat-send-sandbox-oversize-");
     useChatTestModel("vision-model");
     setSavedMediaResults([
       "/home/user/.aurotrone/media/inbound/huge.bin",
@@ -5046,7 +5046,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("persists a Gateway user turn under the canonical owner of a requested alias", async () => {
-    createFixturePaths("o-chat-send-aliased-transcript-owner-");
+    createFixturePaths("aurotrone-chat-send-aliased-transcript-owner-");
     const canonicalSessionKey = "agent:main:main";
     const requestedSessionKey = "main";
     await replaceSessionEntry(
@@ -5094,7 +5094,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("replays a delegated dispatch rejection after the runtime terminal", async () => {
-    await createSqliteTranscriptFixture("o-chat-send-terminal-rejection-");
+    await createSqliteTranscriptFixture("aurotrone-chat-send-terminal-rejection-");
     const runId = "delegated-terminal-rejection";
     const request = { idempotencyKey: runId, message: "Keep working" };
     mockState.agentRunId = runId;
@@ -5117,7 +5117,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
   });
 
   it("replays a failed chat.send as an error without repeating dispatch or the user row", async () => {
-    await createSqliteTranscriptFixture("o-chat-send-user-transcript-error-replay-");
+    await createSqliteTranscriptFixture("aurotrone-chat-send-user-transcript-error-replay-");
     mockState.dispatchError = new Error("upstream unavailable");
 
     const request = {
@@ -5146,7 +5146,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
     async (mode) => {
       const idempotencyKey = `idem-user-transcript-error-before-write-${mode}`;
       await createSqliteTranscriptFixture(
-        `o-chat-send-user-transcript-error-before-write-${mode}-`,
+        `aurotrone-chat-send-user-transcript-error-before-write-${mode}-`,
       );
       mockState.triggerAgentRunStart = true;
       mockState.dispatchErrorAfterAgentRunStart = new Error("cli backend unavailable");
@@ -5190,7 +5190,7 @@ describe("chat directive tag stripping for non-streaming final payloads", () => 
 
   it("falls back to gateway user persistence when successful runtime persistence fails", async () => {
     await createSqliteTranscriptFixture(
-      "o-chat-send-user-transcript-success-runtime-persist-failed-",
+      "aurotrone-chat-send-user-transcript-success-runtime-persist-failed-",
     );
     mockState.triggerAgentRunStart = true;
     mockState.runtimeUserMessagePersistenceError = new Error("runtime prompt mirror failed");
@@ -5225,7 +5225,7 @@ describe("chat.send local operator client sender context", () => {
     async (scope) => {
       const sessionKey = "agent:main:dashboard:delegated-task";
       const owner = { sessionKey, agentId: "main" };
-      await createSqliteTranscriptFixture("o-child-chat-scheduling-", { owner });
+      await createSqliteTranscriptFixture("aurotrone-child-chat-scheduling-", { owner });
       mockState.sessionEntry = { ...handedOffDashboardSession };
       await upsertSessionEntryCore(
         { ...owner, storePath: mockState.storePath },
@@ -5263,7 +5263,7 @@ describe("chat.send local operator client sender context", () => {
   it.each(lazyChatCronAuthorityCases)(
     "binds lazy configured-MCP cron authority for %s/%s/%s with %s (local: %s)",
     async (clientId, mode, platform, scope, local) => {
-      await createSqliteTranscriptFixture(`o-chat-send-cron-authority-${clientId}-`);
+      await createSqliteTranscriptFixture(`aurotrone-chat-send-cron-authority-${clientId}-`);
       const { send } = createChatRequestFixture();
       let retainedResolver: ReturnType<typeof bindActiveCronCreatorAuthorityResolver>;
       let resolvedGrant: { runId: string; token: string } | undefined;
@@ -5331,7 +5331,7 @@ describe("chat.send local operator client sender context", () => {
   it.each(deniedChatCronAuthorityCases)(
     "does not mint configured-MCP cron authority for $name",
     async (testCase) => {
-      await createSqliteTranscriptFixture("o-chat-send-cron-authority-negative-");
+      await createSqliteTranscriptFixture("aurotrone-chat-send-cron-authority-negative-");
       mockState.sessionEntry = testCase.sessionEntry ?? {};
       await seedSqliteSessionEntry(mockState.sessionEntry);
       let boundResolver: ReturnType<typeof bindActiveCronCreatorAuthorityResolver>;

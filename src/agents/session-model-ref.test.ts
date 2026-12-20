@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSessionModelIdentityRef, resolveSessionModelRef } from "./session-model-ref.js";
 
-function modelConfig(primary: string, models?: Record<string, object>): OConfig {
+function modelConfig(primary: string, models?: Record<string, object>): AurotroneConfig {
   return {
     agents: {
       defaults: { model: { primary }, ...(models ? { models } : {}) },
       entries: { main: {} },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 describe("resolveSessionModelRef", () => {
@@ -62,7 +62,7 @@ describe("resolveSessionModelIdentityRef", () => {
           models: [{ id: "qwen-max" }],
         },
       },
-    } as unknown as OConfig["models"];
+    } as unknown as AurotroneConfig["models"];
 
     expect(
       resolveSessionModelIdentityRef(cfg, {

@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearBundledDiscoveryModeMemo } from "../plugins/bundled-discovery-state.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { prepareConfigRuntimeEnv } from "./config-env-vars.js";
 import { readConfigHealthStateFromStore } from "./io.health-state.js";
@@ -31,7 +31,7 @@ import {
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetConfigRuntimeState();
     setRuntimeConfigSnapshotRefreshHandler(null);
     clearBundledDiscoveryModeMemo();
@@ -45,7 +45,7 @@ const localConfig = (port = 18789, vars?: Record<string, string>) => ({
   ...(vars ? { env: { vars } } : {}),
 });
 function fixture(config: unknown = localConfig()) {
-  const home = dirs.make("o-runtime-config-async-");
+  const home = dirs.make("aurotrone-runtime-config-async-");
   const state = path.join(home, "state");
   const workspace = path.join(home, "workspace");
   const bundled = path.join(home, "bundled");

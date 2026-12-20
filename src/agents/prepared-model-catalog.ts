@@ -1,5 +1,5 @@
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import { prepareRemoteModelCatalogStartupSnapshot } from "../model-catalog/remote-overlay.js";
 import { readRemoteModelCatalogStartupPublication } from "../model-catalog/remote-startup-snapshot.js";
@@ -69,7 +69,7 @@ export { getPendingPreparedModelRuntimeReplacement } from "./prepared-model-runt
 export type LoadPreparedModelCatalogParams = {
   agentId?: string;
   agentDir?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   readOnly?: boolean;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
@@ -477,7 +477,7 @@ function resolveAdmittedModelCatalogOwner(params: LoadPreparedModelCatalogParams
 }
 
 export async function loadProviderScopedThinkingCatalog(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string;
   model: string;
   agentRuntime?: string;
@@ -587,7 +587,7 @@ export async function loadProviderScopedThinkingCatalog(params: {
   return entries;
 }
 
-export async function prewarmDefaultNativeModelCatalog(config: OConfig): Promise<void> {
+export async function prewarmDefaultNativeModelCatalog(config: AurotroneConfig): Promise<void> {
   const agentId = tryResolveAmbientOwnerAgentId(config);
   if (!agentId) {
     return;

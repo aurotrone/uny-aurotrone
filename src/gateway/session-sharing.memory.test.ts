@@ -31,7 +31,7 @@ const lifetime = { assertCurrent() {}, assertReadable() {} };
 const cfg = { agents: { entries: { main: {} } } };
 const location = {
   agentId: "main",
-  path: "/synthetic/sharing/agents/main/agent/incognito-o-agent.sqlite",
+  path: "/synthetic/sharing/agents/main/agent/incognito-aurotrone-agent.sqlite",
 };
 const scope = { cfg, sessionKey, agentId: location.agentId };
 beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/sharing"));
@@ -102,7 +102,7 @@ it("prepares unbound sharing facts and observes committed creation and membershi
           cfg: {
             ...cfg,
             session: {
-              store: "/synthetic/other/agents/main/agent/incognito-o-agent.sqlite",
+              store: "/synthetic/other/agents/main/agent/incognito-aurotrone-agent.sqlite",
             },
           },
           sessionKey,

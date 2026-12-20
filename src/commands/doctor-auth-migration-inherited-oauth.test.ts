@@ -4,15 +4,15 @@ import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 const profileId = "openai:shared@example.test";
 
 function oauthStore(owner: string, expires: string): AuthProfileStore {
@@ -31,13 +31,13 @@ function oauthStore(owner: string, expires: string): AuthProfileStore {
 }
 
 beforeEach(async () => {
-  state = await createOTestState();
+  state = await createAurotroneTestState();
 });
 
 afterEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await state?.cleanup();
 });
 

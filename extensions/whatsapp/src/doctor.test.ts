@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { normalizeCompatibilityConfig } from "./doctor.js";
 
 function normalize(
-  whatsapp: NonNullable<OConfig["channels"]>["whatsapp"],
-  cfg: OConfig = {},
+  whatsapp: NonNullable<AurotroneConfig["channels"]>["whatsapp"],
+  cfg: AurotroneConfig = {},
 ) {
   return normalizeCompatibilityConfig({ cfg: { ...cfg, channels: { whatsapp } } });
 }

@@ -11,7 +11,7 @@ import { resolveSessionModelIdentityRef } from "../agents/session-model-ref.js";
 import { buildSubagentSessionListReadIndex } from "../agents/subagents/registry/subagent-registry-read.js";
 import { captureRuntimeStateEnvironment } from "../config/paths.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { iterateProjectedAgentRunSessionKeys } from "../infra/agent-run-projection.js";
 import {
   buildProjectedAgentRunIndex,
@@ -195,7 +195,7 @@ export function reuseSessionRowChildLinks(
 }
 
 export function resolveTranscriptUsageFallbacks(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   key: string;
   entry?: SessionEntry;
   storePath: string;
@@ -272,7 +272,7 @@ export function resolveGatewaySessionRuntimeSelectionLocked(
 }
 
 export function resolveGatewaySessionRuntimeProjection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   model: string;
   agentId: string;

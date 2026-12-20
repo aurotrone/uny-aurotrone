@@ -1,5 +1,5 @@
 {
-  "source": "packages/o-id-protocol (aurotrone#197573 at dfef9f9d8951): sas.ts, kit.ts, envelope.ts, discovery peer-key proof; kit from fixtures/v1-draft/statements.json",
+  "source": "packages/aurotrone-id-protocol (aurotrone#197573 at dfef9f9d8951): sas.ts, kit.ts, envelope.ts, discovery peer-key proof; kit from fixtures/v1-draft/statements.json",
   "now": 1793318400,
   "auro_id": "0123456789abcdef0123456789abcdef",
   "keys": {

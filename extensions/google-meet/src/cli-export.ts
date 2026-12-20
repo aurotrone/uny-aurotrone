@@ -1,10 +1,10 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
-import { canonicalPathFromExistingAncestor } from "o/plugin-sdk/file-access-runtime";
-import { writeExternalFileWithinRoot } from "o/plugin-sdk/security-runtime";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
-import { createTranscriptSpeakerLabels } from "o/plugin-sdk/transcripts";
+import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/file-access-runtime";
+import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createTranscriptSpeakerLabels } from "aurotrone/plugin-sdk/transcripts";
 import { listGoogleMeetCalendarEvents, type GoogleMeetCalendarLookupResult } from "./calendar.js";
 import {
   formatDuration,

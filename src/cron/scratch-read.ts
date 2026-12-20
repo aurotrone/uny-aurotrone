@@ -1,13 +1,13 @@
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import type { CronScratchReadCommand, CronScratchSnapshot } from "./scratch-contract.js";
 import { prepareMutableCronStoreKey } from "./store/paths.js";
 
 type CronScratchReadAdmission = {
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   assertCurrent?: () => void;
   signal?: AbortSignal;
 };
@@ -15,10 +15,10 @@ type CronScratchReadAdmission = {
 export async function readCronScratchSnapshot(
   storePath: string,
   selector: CronScratchReadCommand["selector"],
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
   admission?: CronScratchReadAdmission,
 ): Promise<CronScratchSnapshot | undefined> {
-  const context = admission?.context ?? captureOStateWorkerContext(options);
+  const context = admission?.context ?? captureAurotroneStateWorkerContext(options);
   const selected = { ...selector };
   const storeKey = await prepareMutableCronStoreKey(storePath, context, options.env);
   return readCronScratchSnapshotByKey(storeKey, selected, options, { ...admission, context });
@@ -27,10 +27,10 @@ export async function readCronScratchSnapshot(
 export async function readCronScratchSnapshotByKey(
   storeKey: string,
   selector: CronScratchReadCommand["selector"],
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
   admission?: CronScratchReadAdmission,
 ): Promise<CronScratchSnapshot | undefined> {
-  const context = admission?.context ?? captureOStateWorkerContext(options);
+  const context = admission?.context ?? captureAurotroneStateWorkerContext(options);
   const command: CronScratchReadCommand = {
     type: "cron.scratch",
     storeKey,
@@ -45,9 +45,9 @@ export async function readCronScratchSnapshotByKey(
     context.admission.assertCurrent();
   };
   assertCurrent();
-  await runOStateWorkerOperation(context, async () => assertCurrent(), { assertCurrent });
+  await runAurotroneStateWorkerOperation(context, async () => assertCurrent(), { assertCurrent });
   assertCurrent();
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     command,
     { context, current: true, signal },

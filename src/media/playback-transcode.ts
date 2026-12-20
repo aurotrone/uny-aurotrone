@@ -13,7 +13,7 @@ import { copyFileHandle } from "../infra/file-descriptor.js";
 import { openLocalFileSafely } from "../infra/fs-safe.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { runBestEffortCleanup } from "../infra/non-fatal-cleanup.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { bindCommandStdinFile, openCommandStdinFile } from "../process/command-stdin-file.js";
 import { createPermitPool } from "../shared/permit-pool.js";
@@ -558,7 +558,7 @@ export async function resolvePlaybackTranscode(
     }
     const outputBuffer = await withTempWorkspace(
       {
-        rootDir: resolvePreferredOTmpDir(),
+        rootDir: resolvePreferredAurotroneTmpDir(),
         prefix: "playback-transcode-",
       },
       async (workspace) => {

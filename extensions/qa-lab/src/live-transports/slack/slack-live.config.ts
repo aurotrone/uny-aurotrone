@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asNonArrayRecord, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asNonArrayRecord, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { buildLiveQaApprovalForwardingConfig } from "../shared/live-approval-config.js";
 import { requireLiveQaEnv } from "../shared/live-credential-env.js";
 import {
@@ -91,7 +91,7 @@ export function instrumentSlackPostMessage(client: WebClient) {
 }
 
 export function buildSlackQaConfig(
-  baseCfg: OConfig,
+  baseCfg: AurotroneConfig,
   params: {
     channelId: string;
     driverBotUserId: string;
@@ -101,7 +101,7 @@ export function buildSlackQaConfig(
     sutAppToken: string;
     sutBotToken: string;
   },
-): OConfig {
+): AurotroneConfig {
   const codexApprovalConfig = params.overrides?.codexApproval === true;
   const progressOverrides = params.overrides?.progress;
   const primaryModel = params.primaryModel;

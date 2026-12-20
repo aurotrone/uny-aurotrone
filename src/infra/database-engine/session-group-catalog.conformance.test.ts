@@ -6,7 +6,7 @@ import {
   putSessionGroups,
   updateSessionGroupDefaults,
 } from "../../gateway/session-groups.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -21,7 +21,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
       await ensureSessionGroupCatalog(env);
       const read = () =>
         withEngineStoreAdmission(() => {
-          const { db } = openOStateDatabase({ env });
+          const { db } = openAurotroneStateDatabase({ env });
           expect(isPostgresSqlConnection(db)).toBe(engine === "postgres");
           return readSessionGroupCatalogSnapshot(db);
         });

@@ -19,7 +19,7 @@ describe("repository prepared worker reserves", () => {
       baseCommit: "d".repeat(40),
       source: {
         kind: "repository",
-        url: "https://github.com/o/prepared-fixture.git",
+        url: "https://github.com/aurotrone/prepared-fixture.git",
         repositoryId: "R_prepared_fixture",
         owner: {
           agent: { agentId: "main", provenance: null },

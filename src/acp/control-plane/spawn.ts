@@ -7,13 +7,13 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { captureSessionEntryCurrentCheckAsyncInternal } from "../../config/sessions/session-entry-current-check.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { isAcpOwnerRepairRequired } from "./manager.runtime-owner.js";
 
 export async function cleanupFailedAcpSpawn(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   sessionEntry?: SessionEntry;

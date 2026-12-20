@@ -4,7 +4,7 @@ import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   bindCodeModeSessionStore,
   createCodeModeSessionStoreAccess,
@@ -18,7 +18,7 @@ import { SessionManager } from "./session-manager.js";
 it.each(["durable", "incognito"])(
   "replays %s Code Mode store beyond bounded hydration at the admitted live leaf",
   async (storage) => {
-    await withOTestState({ label: "code-mode-store" }, async (state) => {
+    await withAurotroneTestState({ label: "code-mode-store" }, async (state) => {
       const dir = state.root;
       const sessionId = "code-mode-store";
       const scope = sessionScope(path.join(dir, "sessions.json"), sessionId);

@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginRuntimePluginScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { captureEnv } from "../../test-utils/env.js";
 import {
@@ -18,13 +18,13 @@ import { getSessionBindingService } from "./session-binding-service.js";
 
 type TestBindingKind = "subagent" | "acp";
 
-const stateKey = Symbol("o.accountScopedConversationBindingExpiry.test");
+const stateKey = Symbol("aurotrone.accountScopedConversationBindingExpiry.test");
 const startedAt = 1_700_000_000_000;
 const baseCfg = {
   session: { threadBindings: { idleHours: 1, maxAgeHours: 0 } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
-function createManager(params: { accountId?: string; cfg?: OConfig } = {}) {
+function createManager(params: { accountId?: string; cfg?: AurotroneConfig } = {}) {
   return createAccountScopedConversationBindingManager<TestBindingKind>({
     channel: "imessage",
     cfg: params.cfg ?? baseCfg,
@@ -61,7 +61,7 @@ describe("account-scoped conversation binding expiry", () => {
 
   beforeEach(async () => {
     environment = captureEnv(["AUROTRONE_STATE_DIR"]);
-    testStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-account-bindings-"));
+    testStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-account-bindings-"));
     process.env.AUROTRONE_STATE_DIR = testStateDir;
     resetAccountScopedConversationBindingsForTests({ stateKey });
     currentConversationBindingTesting.clearPersistedCurrentConversationBindingsForTests();
@@ -108,7 +108,7 @@ describe("account-scoped conversation binding expiry", () => {
       const cfg = {
         ...baseCfg,
         agents: { entries: { alpha: {}, beta: {} } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const manager = createManager({ cfg });
       const metadata = {
         ...(ownerKind === "agent" ? { agentId: "alpha" } : {}),
@@ -174,7 +174,7 @@ describe("account-scoped conversation binding expiry", () => {
       conversationId: "chat:write-failure",
       targetSessionKey: "agent:main:subagent:committed-owner",
     });
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     db.exec("PRAGMA query_only = ON");
     try {
       expect(() =>

@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { makeAgentAssistantMessage } from "../agents/test-helpers/agent-message-fixtures.js";
 import { createZeroUsageFixture } from "../agents/test-helpers/usage-fixtures.js";
 import { createGatewaySuiteHarness } from "./test-helpers.server.js";

@@ -14,7 +14,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   buildProjectedAgentRunIndex,
   clearAgentRunContext,
@@ -66,7 +66,7 @@ function holdExactPreparation(projection: SessionRowProjection, ...ready: Promis
 
 function createContext(
   receivers = new Set(["conn-1"]),
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   sources: Iterable<readonly [string, RpcSourceRef]> = [],
 ) {
   setRuntimeConfigSnapshot(config);
@@ -99,7 +99,7 @@ function broadcasts(context: GatewayRequestContext) {
   return vi.mocked(context.broadcastToConnIds).mock.calls;
 }
 
-function fixedStoreConfig(retired = false): OConfig {
+function fixedStoreConfig(retired = false): AurotroneConfig {
   return {
     session: { scope: "global", store: "/stores/shared.sqlite" },
     agents: {
@@ -111,7 +111,7 @@ function fixedStoreConfig(retired = false): OConfig {
 }
 
 async function contextWithRun(
-  config: OConfig,
+  config: AurotroneConfig,
   runId: string,
   identity: Parameters<typeof createActiveRpcSourceForTest>[1],
 ) {
@@ -556,7 +556,7 @@ describe("sessions.changed coalescing", () => {
   it.each([false, true])(
     "binds active runs to their physical owner (fixed store=%s)",
     async (fixed) => {
-      const config: OConfig = fixed
+      const config: AurotroneConfig = fixed
         ? fixedStoreConfig()
         : retainLegacyDefaultAgentId(
             {

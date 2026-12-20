@@ -152,13 +152,13 @@ describe("streaming Markdown DOM", () => {
       await vi.advanceTimersByTimeAsync(1);
       expect(container.querySelector("a")?.getAttribute("href")).toBe("http://www.example.com");
 
-      draw("Visit www.example.com here and www.o.org here");
-      expect(container.textContent).toContain("www.o.org here");
+      draw("Visit www.example.com here and www.aurotrone.org here");
+      expect(container.textContent).toContain("www.aurotrone.org here");
       expect(container.querySelectorAll("a")).toHaveLength(1);
       await vi.advanceTimersByTimeAsync(50);
       expect(container.querySelectorAll("a")).toHaveLength(2);
       expect(container.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
-        "http://www.o.org",
+        "http://www.aurotrone.org",
       );
     });
   });
@@ -618,15 +618,15 @@ describe("streaming Markdown DOM", () => {
       );
     };
     drawMention("@Alice", "growing");
-    const person = container.querySelector("o-person-reference")!;
+    const person = container.querySelector("aurotrone-person-reference")!;
     await person.updateComplete;
     const button = person.querySelector("button");
     expect(button).not.toBeNull();
     drawMention("@Alice", "growing text");
-    expect(container.querySelector("o-person-reference")).toBe(person);
+    expect(container.querySelector("aurotrone-person-reference")).toBe(person);
     expect(person.querySelector("button")).toBe(button);
     drawMention("@Bob", "new text");
-    const next = container.querySelector("o-person-reference")!;
+    const next = container.querySelector("aurotrone-person-reference")!;
     await next.updateComplete;
     expect(next.querySelector("button")?.textContent).toContain("Bob");
     expect(container.textContent).not.toContain("Alice");

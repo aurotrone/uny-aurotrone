@@ -1,7 +1,7 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import type { ConversationBindingInspection } from "o/plugin-sdk/conversation-binding-inspection-runtime";
-import type { ChannelMessagingAdapter } from "o/plugin-sdk/core";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import type { ConversationBindingInspection } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
 import { findMatrixAccountEntry, hasImplicitMatrixAccountConfig } from "../account-selection.js";
 import { projectMatrixInboundRoute, resolveMatrixBindingRef } from "./monitor/route.js";
 

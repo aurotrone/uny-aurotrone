@@ -48,7 +48,7 @@ async function moveOff(page: Page, card: Locator) {
 }
 const part = (card: Locator, name: string) => card.locator(`.link-reader-hovercard__${name}`);
 const tooltip = (page: Page) =>
-  page.locator("o-tooltip .tooltip-surface[popover]:popover-open");
+  page.locator("aurotrone-tooltip .tooltip-surface[popover]:popover-open");
 const isFocused = (locator: Locator) =>
   locator.evaluate((element) => element === document.activeElement);
 async function expectAttr(locator: Locator, name: string, value: string | null) {
@@ -142,7 +142,7 @@ async function openPullPreviewPage(
     new MutationObserver((records) => {
       for (const record of records) {
         for (const node of record.addedNodes) {
-          if (node instanceof Element && node.matches("o-tooltip")) {
+          if (node instanceof Element && node.matches("aurotrone-tooltip")) {
             const tip = node as HTMLElement & { anchor?: Element | null; content?: string };
             const hintedLink = tip.anchor?.closest("a");
             if (
@@ -181,7 +181,7 @@ suite.define(() => {
       await page.keyboard.up(modifier);
       hovercardModule!.release();
       await page.waitForFunction(() =>
-        Boolean(customElements.get("o-link-reader-hovercard-provider")),
+        Boolean(customElements.get("aurotrone-link-reader-hovercard-provider")),
       );
       await page.clock.runFor(300);
       expect(await card.count()).toBe(0);
@@ -213,7 +213,7 @@ suite.define(() => {
         await page.keyboard.press("Escape");
       }
       await pullLink.click();
-      const panel = page.locator("o-link-reader-panel");
+      const panel = page.locator("aurotrone-link-reader-panel");
       await expectText(panel.locator(".lr-state"), "Merged");
       await page.mouse.move(1, 1);
       await page.clock.runFor(150);
@@ -236,11 +236,11 @@ suite.define(() => {
       true,
     );
     await pullLink.click();
-    await expectText(page.locator("o-link-reader-panel .lr-state"), "Merged");
+    await expectText(page.locator("aurotrone-link-reader-panel .lr-state"), "Merged");
     await hovercardModule!.request;
     expect(
       await page.evaluate(() =>
-        Boolean(customElements.get("o-link-reader-hovercard-provider")),
+        Boolean(customElements.get("aurotrone-link-reader-hovercard-provider")),
       ),
     ).toBe(false);
     hovercardModule!.release();
@@ -274,7 +274,7 @@ suite.define(() => {
     expect(await part(card, "metric").count()).toBe(2);
     expect(await part(card, "coauthor").count()).toBe(3);
     await expectText(part(card, "coauthors-more"), "+2");
-    await expectAttr(part(card, "author"), "href", "https://github.com/aarav");
+    await expectAttr(part(card, "author"), "href", "https://github.com/aurotrone");
     const overflow = await card.evaluate((element) => {
       const bounds = element.getBoundingClientRect();
       return {
@@ -331,9 +331,9 @@ suite.define(() => {
         assistantMessage(
           [
             "Synthetic cross-repository reproduction",
-            "Original PR **o/aurosweeper#1558 merged**",
-            "Follow-up PR **o/aurosweeper#1576 opened**",
-            "Explicit checkout: PR o/o#1576.",
+            "Original PR **aurotrone/aurosweeper#1558 merged**",
+            "Follow-up PR **aurotrone/aurosweeper#1576 opened**",
+            "Explicit checkout: PR aurotrone/aurotrone#1576.",
             "Unqualified: Aurotrone PR #1576 and PR #1558.",
           ].join("\n\n"),
         ),
@@ -347,7 +347,7 @@ suite.define(() => {
           ].map(([id, displayName]) => ({
             id,
             displayName,
-            originUrl: `https://github.com/o/${id}`,
+            originUrl: `https://github.com/aurotrone/${id}`,
             source: "registered",
           })),
         },
@@ -380,12 +380,12 @@ suite.define(() => {
     await followUp.focus();
     const card = page.locator(".link-reader-hovercard");
     await card.waitFor({ state: "visible" });
-    const href = "https://github.com/o/aurosweeper/pull/1576";
+    const href = "https://github.com/aurotrone/aurosweeper/pull/1576";
     await expectAttr(followUp, "href", href);
     await expectAttr(part(card, "title"), "href", href);
     await expectText(card, "Synthetic AuroSweeper pull request");
     expect(
-      await page.locator('a[href="https://github.com/o/aurosweeper/pull/1558"]').count(),
+      await page.locator('a[href="https://github.com/aurotrone/aurosweeper/pull/1558"]').count(),
     ).toBe(1);
     expect(
       await page.locator('a[href="https://github.com/aurotrone/aurotrone/pull/1576"]').count(),
@@ -415,9 +415,9 @@ suite.define(() => {
       return new URL(params.url).pathname.slice(1);
     });
     expect(requests.toSorted()).toEqual([
-      "o/aurosweeper/pull/1558",
-      "o/aurosweeper/pull/1576",
-      "o/o/pull/1576",
+      "aurotrone/aurosweeper/pull/1558",
+      "aurotrone/aurosweeper/pull/1576",
+      "aurotrone/aurotrone/pull/1576",
     ]);
   });
 
@@ -656,7 +656,7 @@ suite.define(() => {
                 imageUrl:
                   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9WlY9Z8AAAAASUVORK5CYII=",
                 url: "https://github.com/aurotrone/aurotrone/issues/99815",
-                subtitle: "o/o #99815",
+                subtitle: "aurotrone/aurotrone #99815",
                 author: "octocat",
                 badge: { label: "Open", tone: "positive" },
                 metadata: [{ label: "Comments", value: "4" }],
@@ -680,7 +680,7 @@ suite.define(() => {
             "A [missing item](https://github.com/aurotrone/aurotrone/issues/999999) stays usable.",
             "The [repository](https://github.com/aurotrone/aurotrone) has no item preview.",
             "The skill lives at https://github.com/blader/humanizer/blob/main/SKILL.md.",
-            "Styling notes live in [the docs](https://docs.o.ai/web/control-ui).",
+            "Styling notes live in [the docs](https://docs.aurotrone.ai/web/control-ui).",
           ].join(" "),
           Date.now(),
         ),
@@ -717,7 +717,7 @@ suite.define(() => {
 
     const pullLink = page.locator('a.markdown-github-link[href$="/pull/99816"]');
 
-    await expectText(pullLink, "o/o#99816");
+    await expectText(pullLink, "aurotrone/aurotrone#99816");
 
     const decorationLine = (link: Locator) =>
       link.evaluate((element) => getComputedStyle(element).textDecorationLine);
@@ -726,7 +726,7 @@ suite.define(() => {
 
     await pullLink.hover();
     const card = page.locator(".link-reader-hovercard");
-    await expectText(card, "Merged", "o/o #99816", "+101", "−12");
+    await expectText(card, "Merged", "aurotrone/aurotrone #99816", "+101", "−12");
     await page.clock.runFor(300);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await expect.poll(() => tooltip(page).count()).toBe(0);
@@ -796,7 +796,7 @@ suite.define(() => {
     const { card, page, pullLink } = await openPullPreviewPage();
 
     await pullLink.hover();
-    await expectText(card, "o/o #99816");
+    await expectText(card, "aurotrone/aurotrone #99816");
     await pauseVirtualClock(page);
     const linkBox = await pullLink.boundingBox();
     expect(linkBox).not.toBeNull();
@@ -821,7 +821,7 @@ suite.define(() => {
 
     await page.clock.runFor(1_200);
     expect(await card.count()).toBe(1);
-    await expectText(card, "o/o #99816");
+    await expectText(card, "aurotrone/aurotrone #99816");
 
     await page.mouse.move(1, 1);
     await page.clock.runFor(119);
@@ -834,7 +834,7 @@ suite.define(() => {
     const { card, page, pullLink } = await openPullPreviewPage();
 
     await pullLink.focus();
-    await expectText(card, "o/o #99816");
+    await expectText(card, "aurotrone/aurotrone #99816");
     await expect.poll(() => page.getByRole("dialog").count()).toBe(1);
     await expect.poll(() => tooltip(page).count()).toBe(0);
     await expectPolledAttr(pullLink, "aria-expanded", "true");
@@ -859,7 +859,7 @@ suite.define(() => {
     const { card, commentLink, gateway, page, pullLink } = await openPullPreviewPage();
 
     await pullLink.hover();
-    await expectText(card, "o/o #99816");
+    await expectText(card, "aurotrone/aurotrone #99816");
     const titleLink = part(card, "title");
     await expectText(titleLink, pullPreviewResponse.title);
 

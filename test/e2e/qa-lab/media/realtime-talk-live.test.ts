@@ -114,10 +114,10 @@ describe("realtime Talk live QA options", () => {
 
   it("resolves the artifact directory from the selected repo root", () => {
     expect(
-      parseRealtimeTalkLiveOptions(["--repo-root", "/tmp/o", artifactFlag, ".artifacts/a"]),
+      parseRealtimeTalkLiveOptions(["--repo-root", "/tmp/aurotrone", artifactFlag, ".artifacts/a"]),
     ).toEqual({
-      artifactBase: "/tmp/o/.artifacts/a",
-      repoRoot: "/tmp/o",
+      artifactBase: "/tmp/aurotrone/.artifacts/a",
+      repoRoot: "/tmp/aurotrone",
     });
   });
 

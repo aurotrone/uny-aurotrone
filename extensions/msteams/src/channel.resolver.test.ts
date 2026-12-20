@@ -1,4 +1,4 @@
-import { createDirectoryTestRuntime } from "o/plugin-sdk/channel-test-helpers";
+import { createDirectoryTestRuntime } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { msteamsPlugin } from "./channel.js";
 

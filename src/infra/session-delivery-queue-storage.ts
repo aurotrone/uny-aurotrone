@@ -12,8 +12,8 @@ import {
   beginSessionEffect,
 } from "../sessions/session-controller.lifecycle.js";
 import { parseCronRunScopeSuffix } from "../sessions/session-key-utils.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { bindDeliveryQueueEntry } from "./delivery-queue-sqlite-bound.js";
 import {
   prepareClaimedSessionDelivery,
@@ -43,7 +43,7 @@ export function sessionDeliveryRequesterMatchesConfiguredStore(
 
 export async function withSessionDeliveryEnqueueAdmission<T>(
   payload: QueuedSessionDeliveryPayload,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   run: (assertCurrent: () => void) => T | Promise<T>,
 ): Promise<T> {
   const binding =
@@ -138,10 +138,10 @@ export async function withSessionDeliveryEnqueueAdmission<T>(
 }
 
 function executeSessionDelivery<Key extends keyof SessionDeliveryWorkerOperations>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   command: { type: Key; input: SessionDeliveryWorkerOperations[Key]["input"] },
 ): Promise<SessionDeliveryWorkerOperations[Key]["output"]> {
-  return runOStateWorkerOperation(context, (scope) => scope.execute(command));
+  return runAurotroneStateWorkerOperation(context, (scope) => scope.execute(command));
 }
 
 function prepareEntry(
@@ -160,11 +160,11 @@ function publishSessionDelivery<
 >(
   entry: QueuedSessionDelivery,
   type: Key,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<SessionDeliveryWorkerOperations[Key]["output"]> {
   const input = prepareEntry(entry, "insert");
   const publish = (assertCurrent: () => void) =>
-    runOStateWorkerOperation(context, (scope) => scope.execute<Key>({ type, input }), {
+    runAurotroneStateWorkerOperation(context, (scope) => scope.execute<Key>({ type, input }), {
       assertCurrent,
       createAdmission: createSqliteWorkerWriteAdmission(assertCurrent, [
         context.admission.databasePath,
@@ -179,7 +179,7 @@ function publishSessionDelivery<
 export async function enqueueClaimedSessionDelivery(
   params: QueuedSessionDeliveryPayload,
   initialAttemptLeaseMs: number,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<SessionDeliveryWorkerOperations["sessionDelivery.enqueueClaimed"]["output"]> {
   return publishSessionDelivery(
     prepareClaimedSessionDelivery(params, initialAttemptLeaseMs),
@@ -190,7 +190,7 @@ export async function enqueueClaimedSessionDelivery(
 
 export async function releaseSessionDeliveryClaim(
   id: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   return executeSessionDelivery(context, { type: "sessionDelivery.releaseClaim", input: { id } });
 }
@@ -199,11 +199,11 @@ export async function setSessionDeliveryMediaReview(
   entry: QueuedSessionDelivery,
   taskId: string,
   disposition: "approved" | "superseded",
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   media?: SessionDeliveryCandidateMedia,
 ) {
   const write = (assertCurrent: () => void) =>
-    runOStateWorkerOperation(
+    runAurotroneStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({
@@ -225,7 +225,7 @@ export async function setSessionDeliveryMediaReview(
 export async function deferSessionDelivery(
   id: string,
   delayMs: number,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   return executeSessionDelivery(context, { type: "sessionDelivery.defer", input: { id, delayMs } });
 }
@@ -234,7 +234,7 @@ export async function mergeSessionDeliveryPreparedMediaBlocks(
   id: string,
   mediaUrl: string,
   blocks: Array<Record<string, unknown>>,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<Array<Record<string, unknown>>> {
   const result = await executeSessionDelivery(context, {
     type: "sessionDelivery.mergePreparedMedia",
@@ -245,7 +245,7 @@ export async function mergeSessionDeliveryPreparedMediaBlocks(
 
 export async function markSessionDeliveryAttemptStarted(
   entry: QueuedSessionDelivery,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   try {
     await executeSessionDelivery(context, {
@@ -266,7 +266,7 @@ export async function markSessionDeliveryAttemptStarted(
 export async function markSessionDeliverySettlement(
   entry: QueuedSessionDelivery,
   outcome: SessionDeliverySettledOutcome,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   try {
     await executeSessionDelivery(context, {
@@ -289,7 +289,7 @@ export async function markSessionDeliverySettlement(
 
 export async function completeSessionDelivery(
   id: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   try {
     await executeSessionDelivery(context, { type: "sessionDelivery.complete", input: { id } });
@@ -301,7 +301,7 @@ export async function completeSessionDelivery(
 export async function failSessionDelivery(
   id: string,
   error: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   options?: { releaseAttemptOwnership?: boolean },
 ): Promise<void> {
   return executeSessionDelivery(context, {
@@ -312,7 +312,7 @@ export async function failSessionDelivery(
 
 export async function loadPendingSessionDelivery(
   id: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<QueuedSessionDelivery | null> {
   const entry = await executeSessionDelivery(context, {
     type: "sessionDelivery.load",
@@ -323,7 +323,7 @@ export async function loadPendingSessionDelivery(
 }
 
 export async function loadPendingSessionDeliveries(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<QueuedSessionDelivery[]> {
   const entries = await executeSessionDelivery(context, {
     type: "sessionDelivery.list",
@@ -335,7 +335,7 @@ export async function loadPendingSessionDeliveries(
 
 export async function moveSessionDeliveryToFailed(
   id: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   return executeSessionDelivery(context, { type: "sessionDelivery.moveToFailed", input: { id } });
 }

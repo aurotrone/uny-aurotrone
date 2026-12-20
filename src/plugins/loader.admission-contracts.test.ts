@@ -7,7 +7,7 @@ import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { drainSystemEvents } from "../infra/system-events.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -15,8 +15,8 @@ import { withEnvAsync } from "../test-utils/env.js";
 import { pluginFixtureConfig, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
 import { activatePluginRegistry } from "./loader-shared.js";
 import {
-  loadOPluginCliRegistry,
-  loadOPlugins,
+  loadAurotronePluginCliRegistry,
+  loadAurotronePlugins,
   loadPluginRegistryHandle,
 } from "./loader.js";
 import {
@@ -50,7 +50,7 @@ it("keeps effective enablement separate from reason-only CLI activation", async 
     body: `require("node:fs").writeFileSync(${JSON.stringify(imported)}, "imported");
 module.exports = { id: "admission-contract", register() {} };`,
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { enabled: true, slots: { memory: "none" } },
   };
   const options = {
@@ -72,7 +72,7 @@ module.exports = { id: "admission-contract", register() {} };`,
     cache: false,
     autoEnabledReasons: { [plugin.id]: ["reason without effective enablement"] },
   };
-  const registry = await loadOPluginCliRegistry(options);
+  const registry = await loadAurotronePluginCliRegistry(options);
   expect(registry.plugins).toHaveLength(1);
   expect(registry.plugins[0]).toMatchObject({
     id: plugin.id,
@@ -125,7 +125,7 @@ module.exports = ${body};`,
       },
     },
   });
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     config: { plugins: { allow: [plugin.id], load: { paths: [plugin.dir] } } },
     onlyPluginIds: [plugin.id],
     includeSetupOnlyChannelPlugins: true,
@@ -176,9 +176,9 @@ it("keeps system routing bound to the replacement lifecycle owner", async () => 
         setImmediate(() => { route("late"); process.emit(${JSON.stringify(event)}, observed); });
       } };`,
   });
-  const manifestPath = path.join(plugin.dir, "o.plugin.json");
+  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  writeFixtureJson(plugin.dir, "o.plugin.json", {
+  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
     ...manifest,
     contracts: { tools: ["preparation_probe"] },
   });
@@ -186,7 +186,7 @@ it("keeps system routing bound to the replacement lifecycle owner", async () => 
   setRuntimeConfigSnapshot(config, config);
   const previous = createEmptyPluginRegistry();
   setActivePluginRegistry(previous);
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     config,
     cache: false,
     activate: false,
@@ -234,7 +234,7 @@ it.each(["cached-discovery", "retained-discovery"] as const)(
         compact: async () => ({ ok: true, compacted: false }),
       }));`,
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         allow: [plugin.id],
         load: { paths: [plugin.file] },
@@ -244,9 +244,9 @@ it.each(["cached-discovery", "retained-discovery"] as const)(
     const options = { config, activate: false };
     const published = createEmptyPluginRegistry();
     setActivePluginRegistry(published);
-    const discovery = loadOPlugins(options);
+    const discovery = loadAurotronePlugins(options);
     expect(discovery.contextEngines.has(plugin.id)).toBe(false);
-    const prepared = loadOPlugins({
+    const prepared = loadAurotronePlugins({
       ...options,
       runtimeSideEffects: true,
       ...(mode === "retained-discovery" ? { previousRegistry: discovery } : {}),
@@ -265,9 +265,9 @@ it.each(["cached-discovery", "retained-discovery"] as const)(
         systemPromptAddition: "runtime-ready",
       });
       if (mode === "cached-discovery") {
-        expect(loadOPlugins(options)).toBe(discovery);
-        expect(loadOPlugins({ ...options, runtimeSideEffects: false })).toBe(discovery);
-        expect(loadOPlugins({ ...options, runtimeSideEffects: true })).toBe(prepared);
+        expect(loadAurotronePlugins(options)).toBe(discovery);
+        expect(loadAurotronePlugins({ ...options, runtimeSideEffects: false })).toBe(discovery);
+        expect(loadAurotronePlugins({ ...options, runtimeSideEffects: true })).toBe(prepared);
       }
       expect(getActivePluginRegistry()).toBe(published);
     } finally {
@@ -314,8 +314,8 @@ describe("registration config snapshot", () => {
   it("keeps registered callbacks on their captured config while explicit runtime readers follow refresh", async () => {
     const root = makePluginLoaderTempDir();
     const event = `config-capture:${root}`;
-    let registeredConfig: OConfig | undefined;
-    const onRegistered = (config: OConfig) => {
+    let registeredConfig: AurotroneConfig | undefined;
+    const onRegistered = (config: AurotroneConfig) => {
       registeredConfig = config;
     };
     const plugin = writePlugin({
@@ -331,12 +331,12 @@ describe("registration config snapshot", () => {
       }), { name: 'config_capture' });
     } };`,
     });
-    writeFixtureJson(plugin.dir, "o.plugin.json", {
+    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
       id: plugin.id,
       configSchema: { type: "object", additionalProperties: false },
       contracts: { tools: ["config_capture"] },
     });
-    const source: OConfig = {
+    const source: AurotroneConfig = {
       agents: { entries: { ops: { name: "registration snapshot" } } },
       gateway: { auth: { mode: "token", token: "${GATEWAY_TOKEN}" } },
       plugins: {
@@ -358,7 +358,7 @@ describe("registration config snapshot", () => {
           AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
         },
         async () => {
-          const registry = loadOPlugins({
+          const registry = loadAurotronePlugins({
             config: runtime,
             cache: false,
             activate: false,
@@ -377,7 +377,7 @@ describe("registration config snapshot", () => {
               description: "registration snapshot",
             });
 
-            const replacement: OConfig = { ...runtime, gateway: { port: 19002 } };
+            const replacement: AurotroneConfig = { ...runtime, gateway: { port: 19002 } };
             setRuntimeConfigSnapshot(replacement, source);
             expect(readCurrent()).toBe(replacement);
             expect(registry.tools[0]?.factory({})).toMatchObject({

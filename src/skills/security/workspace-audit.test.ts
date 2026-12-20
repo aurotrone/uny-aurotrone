@@ -14,7 +14,7 @@ const { walkDirectory: actualWalk } =
   await vi.importActual<typeof directoryWalker>("@aurotrone/fs-safe/walk");
 
 describe("security audit workspace skill path escape findings", () => {
-  const tempCases = new AsyncTempCaseFactory("o-security-audit-workspace-");
+  const tempCases = new AsyncTempCaseFactory("aurotrone-security-audit-workspace-");
 
   async function writeSkill(file: string) {
     await fs.mkdir(path.dirname(file), { recursive: true });

@@ -1,5 +1,5 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { findCodexAppById } from "./app-identity.js";
 import type {

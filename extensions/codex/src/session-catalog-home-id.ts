@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 
 function canonicalCodexCatalogHome(value: string): string {
   const resolved = path.resolve(value);

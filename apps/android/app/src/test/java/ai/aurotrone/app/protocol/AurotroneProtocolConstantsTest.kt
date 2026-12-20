@@ -1,12 +1,12 @@
-package ai.o.app.protocol
+package ai.aurotrone.app.protocol
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class OProtocolConstantsTest {
+class AurotroneProtocolConstantsTest {
   @Test
   fun generatedCapabilitiesAreUniqueProtocolIds() {
-    val values = OCapability.entries.map { it.rawValue }
+    val values = AurotroneCapability.entries.map { it.rawValue }
 
     assertTrue(values.isNotEmpty())
     assertTrue(values.all { it.isNotBlank() && "." !in it })
@@ -17,18 +17,18 @@ class OProtocolConstantsTest {
   fun generatedCommandGroupsMatchTheirNamespaces() {
     val groups =
       listOf(
-        OCameraCommand.NamespacePrefix to OCameraCommand.entries.map { it.rawValue },
-        OSmsCommand.NamespacePrefix to OSmsCommand.entries.map { it.rawValue },
-        OTalkCommand.NamespacePrefix to OTalkCommand.entries.map { it.rawValue },
-        OLocationCommand.NamespacePrefix to OLocationCommand.entries.map { it.rawValue },
-        ODeviceCommand.NamespacePrefix to ODeviceCommand.entries.map { it.rawValue },
-        ONotificationsCommand.NamespacePrefix to ONotificationsCommand.entries.map { it.rawValue },
-        OSystemCommand.NamespacePrefix to OSystemCommand.entries.map { it.rawValue },
-        OPhotosCommand.NamespacePrefix to OPhotosCommand.entries.map { it.rawValue },
-        OContactsCommand.NamespacePrefix to OContactsCommand.entries.map { it.rawValue },
-        OCalendarCommand.NamespacePrefix to OCalendarCommand.entries.map { it.rawValue },
-        OMotionCommand.NamespacePrefix to OMotionCommand.entries.map { it.rawValue },
-        OCallLogCommand.NamespacePrefix to OCallLogCommand.entries.map { it.rawValue },
+        AurotroneCameraCommand.NamespacePrefix to AurotroneCameraCommand.entries.map { it.rawValue },
+        AurotroneSmsCommand.NamespacePrefix to AurotroneSmsCommand.entries.map { it.rawValue },
+        AurotroneTalkCommand.NamespacePrefix to AurotroneTalkCommand.entries.map { it.rawValue },
+        AurotroneLocationCommand.NamespacePrefix to AurotroneLocationCommand.entries.map { it.rawValue },
+        AurotroneDeviceCommand.NamespacePrefix to AurotroneDeviceCommand.entries.map { it.rawValue },
+        AurotroneNotificationsCommand.NamespacePrefix to AurotroneNotificationsCommand.entries.map { it.rawValue },
+        AurotroneSystemCommand.NamespacePrefix to AurotroneSystemCommand.entries.map { it.rawValue },
+        AurotronePhotosCommand.NamespacePrefix to AurotronePhotosCommand.entries.map { it.rawValue },
+        AurotroneContactsCommand.NamespacePrefix to AurotroneContactsCommand.entries.map { it.rawValue },
+        AurotroneCalendarCommand.NamespacePrefix to AurotroneCalendarCommand.entries.map { it.rawValue },
+        AurotroneMotionCommand.NamespacePrefix to AurotroneMotionCommand.entries.map { it.rawValue },
+        AurotroneCallLogCommand.NamespacePrefix to AurotroneCallLogCommand.entries.map { it.rawValue },
       )
 
     val commands = groups.flatMap { (prefix, values) -> values.onEach { assertTrue(it.startsWith(prefix)) } }

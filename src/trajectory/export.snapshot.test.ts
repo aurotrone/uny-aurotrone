@@ -6,9 +6,9 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { sanitizeTrajectoryExportPayload } from "../agents/payload-redaction.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { exportTrajectoryBundle } from "./export.js";
 import { assistantText, userMessage, sessionHeader, messageEntry } from "./export.test-helpers.js";
@@ -18,8 +18,8 @@ import { createTrajectoryRuntimeRecorder } from "./runtime.js";
 
 const tempDirs = createTempDirTracker();
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   tempDirs.cleanup();
 });

@@ -3,7 +3,7 @@ import {
   errorShape,
   type ArtifactsListParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ArtifactLookup } from "../artifacts-content.js";
 import { resolveSessionForRun } from "../server-session-key.js";
 import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
@@ -28,7 +28,7 @@ type ArtifactSessionProjection = Pick<
 >;
 
 export type ArtifactSessionAccess = {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   client: GatewayClient | null;
   projection?: ArtifactSessionProjection;
   retain: (release: () => void) => void;
@@ -55,7 +55,7 @@ export function createArtifactSessionAccess(params: Omit<ArtifactSessionAccess, 
 
 function resolveQuerySession(
   query: ArtifactQuery,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   projection?: ArtifactSessionProjection,
 ) {
   const selected =
@@ -129,7 +129,7 @@ export async function prepareArtifactSessionResolution(
   return async (access: ArtifactSessionAccess) => {
     try {
       const { client } = access;
-      const resolveSession = (cfg: OConfig) => resolveQuerySession(query, cfg, projection);
+      const resolveSession = (cfg: AurotroneConfig) => resolveQuerySession(query, cfg, projection);
       const cfg = access.getRuntimeConfig();
       const resolved = resolveSession(cfg);
       if (!resolved) {

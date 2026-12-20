@@ -17,7 +17,7 @@ import type {
 } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
 import { prepareApprovalChannelCustody } from "../approval-channel-custody.js";
 import { normalizeControlUiBasePath } from "../control-ui-shared.js";
 import type { ExecApprovalManager, ExecApprovalRecord } from "../exec-approval-manager.js";
@@ -57,7 +57,7 @@ type CreateApprovalHandlersParams = {
   forwarder?: ExecApprovalForwarder;
   iosPushDelivery?: ExecApprovalIosPushDelivery;
   pluginIosPushDelivery?: PluginApprovalIosPushDelivery;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 };
 
 function buildApprovalSnapshot(

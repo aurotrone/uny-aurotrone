@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { EventEmitter, once } from "node:events";
 import { createServer, request } from "node:http";
 import { zstdCompressSync } from "node:zlib";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   type ClientOptions,
   WebSocket,
   WebSocketServer,
-} from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { createCodexInferenceProxy, type CodexInferenceProxy } from "./inference-proxy.js";
@@ -53,14 +53,14 @@ vi.mock("node:http", async (original) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/fetch-runtime", () => ({ createNodeProxyAgent: () => undefined }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", () => ({ createNodeProxyAgent: () => undefined }));
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: transport.fetch,
   isBlockedHostnameOrIp: () => false,
   resolvePinnedHostnameWithPolicy: transport.resolve,
 }));
-vi.mock("o/plugin-sdk/websocket-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/websocket-runtime")>();
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
   return {
     ...actual,
     WebSocketServer: class extends actual.WebSocketServer {

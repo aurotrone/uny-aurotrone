@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { createAgentRegistry, createFileSessionStore } from "@aurotrone/acpx-cli/runtime";
+import { createAgentRegistry, createFileSessionStore } from "acpx/runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { AcpxRuntime } from "./runtime.js";
 
@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 it("round-trips codex-acp request_user_input through real processes without empty answers", async () => {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-acpx-elicitation-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-acpx-elicitation-"));
   temporaryDirectories.push(stateDir);
   const codexAcpPath = createRequire(import.meta.url).resolve("@agentclientprotocol/codex-acp");
   const appServerPath = path.resolve("extensions/acpx/test/fixtures/codex-app-server.mjs");

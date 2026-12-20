@@ -1,20 +1,20 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   ErrorCodes,
   errorShape,
   type GatewayRequestHandlerOptions,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   definePluginEntry,
-  type OPluginApi,
-  type OPluginNodeHostCommand,
-} from "o/plugin-sdk/plugin-entry";
+  type AurotronePluginApi,
+  type AurotronePluginNodeHostCommand,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { resolveLogbookConfig } from "./src/config.js";
 import { dayKeyFor } from "./src/day.js";
 import { LogbookService } from "./src/service.js";
@@ -44,7 +44,7 @@ function readNumberParam(params: unknown, key: string): number {
   return value;
 }
 
-const logbookNodeHostCommands: OPluginNodeHostCommand[] = [
+const logbookNodeHostCommands: AurotronePluginNodeHostCommand[] = [
   {
     command: "logbook.snapshot",
     hasActiveWork: () => false,
@@ -69,7 +69,7 @@ export default definePluginEntry({
   description: "Automatic work journal built from periodic screen snapshots",
   configSchema: logbookConfigSchema,
   nodeHostCommands: logbookNodeHostCommands,
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     const config = logbookConfigSchema.parse(api.pluginConfig);
     let service: LogbookService | null = null;
 

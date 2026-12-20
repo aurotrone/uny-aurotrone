@@ -46,7 +46,7 @@ elif op == 'ps': pass
 elif op == 'create':
     name = args[args.index('--name') + 1]
     if (root / (name + '.json')).exists(): raise RuntimeError('Name collision: ' + name)
-    config = next(arg.split('=', 1)[1] for arg in args if arg.startswith('o.configHash='))
+    config = next(arg.split('=', 1)[1] for arg in args if arg.startswith('aurotrone.configHash='))
     value = dict(name=name, id=hashlib.sha256(name.encode()).hexdigest(), running=False, paused=False, configHash=config)
     write(value)
     print(value['id'])
@@ -55,7 +55,7 @@ elif op == 'inspect':
     form = args[2]
     if form == '{{json .State}}': print(json.dumps(dict(Running=value['running'], Paused=value['paused'], Pid=123 if value['running'] else 0)))
     else:
-        fields = {'{{.Id}}':value['id'], '{{.State.Running}}':str(value['running']).lower(), '{{.State.Paused}}':str(value['paused']).lower(), '{{.HostConfig.ReadonlyRootfs}}':'true', '{{ index .Config.Labels "o.configHash" }}':value['configHash']}
+        fields = {'{{.Id}}':value['id'], '{{.State.Running}}':str(value['running']).lower(), '{{.State.Paused}}':str(value['paused']).lower(), '{{.HostConfig.ReadonlyRootfs}}':'true', '{{ index .Config.Labels "aurotrone.configHash" }}':value['configHash']}
         for key, field in fields.items(): form = form.replace(key, field)
         if '{{' in form: raise RuntimeError('Unsupported inspection: ' + form)
         print(form)
@@ -144,7 +144,7 @@ event('completed')
               running: boolean;
             },
         );
-      assert(remaining.every((entry) => entry.name.startsWith("o-deps-")));
+      assert(remaining.every((entry) => entry.name.startsWith("aurotrone-deps-")));
       return { completed, maxConcurrentRemovals, remaining };
     },
   };

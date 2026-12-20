@@ -12,11 +12,11 @@ import { resolveSelectedModelCredential } from "../../agents/model-auth-selected
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { createPreparedAccountCatalogAccess } from "../../agents/prepared-model-runtime.catalog-auth.js";
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { connectUserModelAccount } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   readPreparedCatalog,
   registerGatewayModelCatalogPrivateAccess,
@@ -50,7 +50,7 @@ function modelConfig(
   ids: string[],
   runtime = "aurotrone",
   pickerRuntimes?: string[],
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -218,7 +218,7 @@ it.each(["profile", "direct"] as const)(
 it.each(["profile", "direct"] as const)(
   "offers %s API keys only the tiers their account advertises for each model",
   (source) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         layout: "state-only",
         prefix: "api-key-tiers-",
@@ -279,7 +279,7 @@ it.each(["profile", "direct"] as const)(
 it.for(["codex", "aurotrone"] as const)(
   "filters Codex tiers with %s selected while retaining account scope",
   async (selectedRuntime, { signal }) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         layout: "state-only",
         prefix: "model-tiers-",

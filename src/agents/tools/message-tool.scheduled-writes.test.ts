@@ -5,7 +5,7 @@ import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import * as commandSecretGateway from "../../cli/command-secret-gateway.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as turns from "../../gateway/message-action-turn-capability.js";
 import * as messageActionRunner from "../../infra/outbound/message-action-runner.js";
 import * as plugins from "../../plugins/runtime.js";
@@ -42,7 +42,7 @@ function grant(
   grants.push(capability);
   return capability;
 }
-function toolOptions(config: OConfig, capability: string | undefined) {
+function toolOptions(config: AurotroneConfig, capability: string | undefined) {
   setRuntimeConfigSnapshot(config);
   return {
     config,
@@ -84,7 +84,7 @@ it.each([true, false])(
         describeMessageTool: () => ({ actions: id === "signal" ? ["send"] : ["send", "poll"] }),
       },
     }));
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       bindings: [{ agentId: "main", match: { channel: "signal" } }],
       channels: { signal: { enabled: true }, discord: { enabled: true } },
     };
@@ -114,7 +114,7 @@ it.each([
     const createTool = factory === "sync" ? createMessageTool : createMessageToolAsync;
     const storePath = `${sessionDirs.make()}/sessions.json`;
     const key = binding === "scheduled" ? sessionKey : "agent:main:imessage:direct:peer";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       session: { store: storePath },
       channels: {
         imessage: {
@@ -204,7 +204,7 @@ it("separates generic sends, source reads, and simulated writes", async () => {
   });
   const boundary = new Error("generic send reached outbound dispatch");
   registerDiscord(["send", "read"]);
-  const config: OConfig = { channels: { discord: { token: "fixture-token" } } };
+  const config: AurotroneConfig = { channels: { discord: { token: "fixture-token" } } };
   vi.spyOn(messageActionRunner, "runMessageAction").mockImplementation(async (input) => {
     if (input.params.dryRun === true) {
       message.revoke();
@@ -262,7 +262,7 @@ it.each([
     listAccountIds: (cfg) => Object.keys(cfg.channels?.discord?.accounts ?? {}),
     resolveAccount: (cfg, id) => cfg.channels?.discord?.accounts?.[id ?? "delivery"],
   });
-  const discord: NonNullable<OConfig["channels"]>["discord"] = {
+  const discord: NonNullable<AurotroneConfig["channels"]>["discord"] = {
     enabled: true,
     defaultAccount: "delivery",
     accounts: {
@@ -270,7 +270,7 @@ it.each([
       delivery: { token: { source: "env", provider: "default", id: "DELIVERY_TOKEN" } },
     },
   };
-  const config: OConfig = { channels: { discord } };
+  const config: AurotroneConfig = { channels: { discord } };
   const secretScopes: Array<ReadonlySet<string> | undefined> = [];
   const defaultAccounts: Array<string | undefined> = [];
   const outboundBoundary = new Error("account selection observed at the outbound boundary");

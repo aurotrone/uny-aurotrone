@@ -9,7 +9,7 @@ import {
   bindGatewayContextResolver,
   getGatewayContextResolver,
 } from "../../../plugins/runtime/gateway-request-scope.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { createSubagentRunParams } from "../../subagent-test-fixtures.test-helpers.js";
 import {
@@ -163,7 +163,7 @@ export function registerRequesterWakeSettlementBoundaryTests<Response>({
       if (binding === "restored") {
         expect(unbound).toBeUndefined();
         const statuses = readTranscriptEventRows(
-          openOAgentDatabase({ agentId: "main" }),
+          openAurotroneAgentDatabase({ agentId: "main" }),
           "sess-main",
         )
           .map((row) => JSON.parse(row.eventJson))

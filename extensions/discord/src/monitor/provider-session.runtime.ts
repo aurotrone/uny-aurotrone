@@ -2,12 +2,12 @@ export {
   getAcpSessionManager,
   isAcpRuntimeError,
   rethrowIncognitoSessionError,
-} from "o/plugin-sdk/acp-runtime";
+} from "aurotrone/plugin-sdk/acp-runtime";
 export {
   resolveThreadBindingIdleTimeoutMs,
   resolveThreadBindingMaxAgeMs,
   resolveThreadBindingsEnabled,
-} from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
 export { createDiscordMessageHandler } from "./message-handler.js";
 export {
   createNoopThreadBindingManager,

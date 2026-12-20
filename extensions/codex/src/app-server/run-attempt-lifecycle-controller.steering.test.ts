@@ -142,11 +142,11 @@ describe("Codex steering terminal delivery", () => {
         ...(withYield ? [terminalYieldResult(true)] : []),
       ];
       for (const result of results) {
-        h.pendingODynamicToolCompletionIds.add(result.call.callId);
+        h.pendingAurotroneDynamicToolCompletionIds.add(result.call.callId);
       }
       for (const result of results) {
         h.controller.recordDynamicToolResult(result);
-        h.pendingODynamicToolCompletionIds.delete(result.call.callId);
+        h.pendingAurotroneDynamicToolCompletionIds.delete(result.call.callId);
       }
       expect(h.steeringQueue.confirmConsumed("aurotrone:turn-1:steer:1")).toBe(true);
       await consumed;
@@ -192,13 +192,13 @@ describe("Codex steering terminal delivery", () => {
           ? ([reply, terminalYieldResult(true)] as const)
           : ([terminalYieldResult(true), reply] as const);
       for (const result of results) {
-        h.pendingODynamicToolCompletionIds.add(result.call.callId);
+        h.pendingAurotroneDynamicToolCompletionIds.add(result.call.callId);
       }
       h.controller.recordDynamicToolResult(results[0]);
-      h.pendingODynamicToolCompletionIds.delete(results[0].call.callId);
+      h.pendingAurotroneDynamicToolCompletionIds.delete(results[0].call.callId);
       expect(h.state.completed).toBe(false);
       h.controller.recordDynamicToolResult(results[1]);
-      h.pendingODynamicToolCompletionIds.delete(results[1].call.callId);
+      h.pendingAurotroneDynamicToolCompletionIds.delete(results[1].call.callId);
       h.controller.scheduleTerminalDynamicToolReleaseCheck();
       await yieldImmediate();
       expect(h.state.completed).toBe(false);

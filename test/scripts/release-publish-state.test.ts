@@ -25,7 +25,7 @@ function registry(name: string, versions = [version], tags = distTags(version)) 
   });
 }
 const githubOptions = {
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   releaseTag: `v${version}`,
   sourceSha,
   npmDistTag: "latest",
@@ -53,7 +53,7 @@ const runInventory = (
 const pluginOptions = {
   version,
   npmDistTag: "latest",
-  publishAurotroneNpm: false,
+  publishOpenauroNpm: false,
   plugins: [
     {
       extensionId: "example",
@@ -83,12 +83,12 @@ describe("release publication state", () => {
     const result = await observeReleaseNpmState(npmOptions);
 
     expect(requested).toEqual([
-      "https://registry.npmjs.org/o",
-      `https://registry.npmjs.org/o/${version}`,
+      "https://registry.npmjs.org/aurotrone",
+      `https://registry.npmjs.org/aurotrone/${version}`,
     ]);
     expect(result.publishedPackages).toEqual([pkg("aurotrone")]);
     expectGate(result.gates, {
-      id: "npm.package.o",
+      id: "npm.package.aurotrone",
       status: "WARN",
       message: expect.stringContaining("already published (npm-readback)"),
     });
@@ -153,7 +153,7 @@ describe("release publication state", () => {
       expect(fetch).not.toHaveBeenCalled();
       expect(result.publishedPackages.length).toBe(decision === "plan" ? 0 : 1);
       expect(result.gates.some((gate) => gate.status === "FAIL")).toBe(false);
-      expect(result.gates.find((gate) => gate.id === "npm.package.o")?.message).toContain(
+      expect(result.gates.find((gate) => gate.id === "npm.package.aurotrone")?.message).toContain(
         decision === "plan"
           ? "publication planned"
           : decision === "superseded"
@@ -241,7 +241,7 @@ function observeRuns(params: { workflow: string; title?: string; log?: string; c
     if (endpoint.includes("/releases?")) {
       return "[]";
     }
-    if (endpoint === "repos/o/o") {
+    if (endpoint === "repos/aurotrone/aurotrone") {
       return JSON.stringify({ permissions: { push: true } });
     }
     if (endpoint.includes("/actions/workflows/")) {
@@ -289,7 +289,7 @@ describe("release concurrency observations", () => {
         if (endpoint.includes("/releases?")) {
           return "[]";
         }
-        if (endpoint === "repos/o/o") {
+        if (endpoint === "repos/aurotrone/aurotrone") {
           return JSON.stringify({ permissions: { push: true } });
         }
         if (endpoint.includes("/actions/workflows/")) {
@@ -309,7 +309,7 @@ describe("release concurrency observations", () => {
       });
       const result = observeGitHub(runGh);
       expectGate(result.gates, {
-        id: `concurrency.o-release-publish.yml.${status === "PASS" ? "clear" : "123"}`,
+        id: `concurrency.aurotrone-release-publish.yml.${status === "PASS" ? "clear" : "123"}`,
         status,
       });
       expect(runGh.mock.calls.some(([args]) => args[1]?.includes("/plugin-aurohub-"))).toBe(false);

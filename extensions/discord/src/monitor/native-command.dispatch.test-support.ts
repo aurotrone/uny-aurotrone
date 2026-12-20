@@ -1,11 +1,11 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { dispatchChannelInboundTurn } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { dispatchReplyWithDispatcher } from "o/plugin-sdk/reply-dispatch-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { dispatchChannelInboundTurn } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { dispatchReplyWithDispatcher } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
 import { createNoopThreadBindingManager } from "./thread-bindings.js";
 
 export function nativeCommandContext(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   discordConfig = cfg.channels?.discord ?? {},
 ) {
   return {

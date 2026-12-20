@@ -1,6 +1,6 @@
 import path from "node:path";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-worker-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { describePeriod } from "./periods.js";
 import { buildRoster } from "./roster.js";

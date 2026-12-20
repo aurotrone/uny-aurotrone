@@ -1,5 +1,5 @@
-import { parseAccessGroupAllowFromEntry } from "o/plugin-sdk/access-groups";
-import type { StableChannelIngressIdentityParams } from "o/plugin-sdk/channel-ingress-runtime";
+import { parseAccessGroupAllowFromEntry } from "aurotrone/plugin-sdk/access-groups";
+import type { StableChannelIngressIdentityParams } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import { normalizePubkey } from "./nostr-key-utils.js";
 
 export function normalizeNostrAllowEntry(entry: string): string | null {

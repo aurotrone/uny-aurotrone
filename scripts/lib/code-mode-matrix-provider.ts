@@ -1,6 +1,6 @@
 import { qaLiveFrontierProvider } from "../../extensions/qa-lab/test-api.js";
 import { resolveProviderEnvAuthEvidence } from "../../src/agents/model-auth-env.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { getProviderEnvVarsCore } from "../../src/secrets/provider-env-vars.js";
 
 export type MatrixProviderFailureCategory =
@@ -41,7 +41,7 @@ export function classifyCodeModeMatrixProviderFailure(
   return null;
 }
 
-export function matrixModelConfig(model: string, thinking: string): OConfig["agents"] {
+export function matrixModelConfig(model: string, thinking: string): AurotroneConfig["agents"] {
   return {
     defaults: {
       model: { primary: model, fallbacks: [] },
@@ -63,7 +63,7 @@ export function matrixModelConfig(model: string, thinking: string): OConfig["age
 
 export function matrixProviderEnv(
   model: string,
-  config: OConfig,
+  config: AurotroneConfig,
   baseEnv: NodeJS.ProcessEnv,
 ): NodeJS.ProcessEnv {
   const provider = model.slice(0, model.indexOf("/"));

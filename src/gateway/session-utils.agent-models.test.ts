@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { prepareOperatorModelPolicyPresentation } from "./operator-model-presentation.js";
 import { listAgentsForGateway } from "./session-utils-store.js";
@@ -47,7 +47,7 @@ test("projects welcome metadata only for its configured agent", async () => {
 
 type ModelCase = {
   name: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   expected: { id: string; primary?: string; utility?: string; fallbacks?: string[] }[];
 };
 
@@ -113,7 +113,7 @@ describe("listAgentsForGateway model identity", () => {
 });
 
 describe("thinking level an agent override falls back to", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         model: "openai/gpt-5.5",

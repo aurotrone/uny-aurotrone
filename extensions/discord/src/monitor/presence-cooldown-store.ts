@@ -1,4 +1,4 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { getDiscordRuntime } from "../runtime.js";
 import { DISCORD_PRESENCE_GREETING_COOLDOWN_MS } from "./presence-events.js";
 

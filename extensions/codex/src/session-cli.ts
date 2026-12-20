@@ -1,19 +1,19 @@
 import type { Command } from "commander";
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   addGatewayClientOptions,
   callGatewayFromCli,
   type GatewayRpcOpts,
-} from "o/plugin-sdk/gateway-runtime";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import type {
   SessionCatalogHost as CodexSessionCatalogHost,
   SessionCatalogSession as CodexSessionCatalogSession,
   SessionsCatalogListParams,
-} from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { shellEscape, truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shellEscape, truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import {
   CODEX_LOCAL_SESSION_HOST_ID,
   CODEX_SESSION_CATALOG_MAX_PAGE_LIMIT,

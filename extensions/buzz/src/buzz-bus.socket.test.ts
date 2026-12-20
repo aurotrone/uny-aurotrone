@@ -2,17 +2,17 @@ import { randomUUID } from "node:crypto";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import type { BuzzBus } from "./buzz-bus.js";
 import { createBuzzRelayFixture, useBuzzRelayTestHarness } from "./buzz-relay.test-harness.js";
@@ -32,7 +32,7 @@ const { messages, fatal, startBus, closeBus } = useBuzzRelayTestHarness(
     beforeClose: async () => {
       await cleanupAccount?.();
     },
-    afterClose: closeOStateDatabaseAsync,
+    afterClose: closeAurotroneStateDatabaseAsync,
   },
 );
 
@@ -151,7 +151,7 @@ it("recovers silent presence without replaying pre-activation messages", async (
         groups: { [fixture.roomId]: { requireMention: false } },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const abort = new AbortController();
   const states: string[] = [];
   const ready = [createDeferred<void>(), createDeferred<void>()] as const;

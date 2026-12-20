@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getRuntimeConfig: vi.fn() }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", () => ({
   getRuntimeConfig: mocks.getRuntimeConfig,
 }));
 

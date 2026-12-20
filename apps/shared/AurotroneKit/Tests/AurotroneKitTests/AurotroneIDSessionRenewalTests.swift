@@ -1,10 +1,10 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 /// Discovery session renewal against a scripted issuer and Discovery.
-struct OIDSessionRenewalTests {
+struct AurotroneIDSessionRenewalTests {
     private static let now: Int64 = 1_800_000_000
     private static let issuerURL = URL(string: "https://id.example.test/api/auth")!
 
@@ -117,7 +117,7 @@ struct OIDSessionRenewalTests {
 
     @Test func `a sign in that lands during renewal wins`() async {
         let (renewal, storage, http) = Self.fixture(saved: Self.session(expiresIn: 1800))
-        let replacement = OIDDiscoverySession(
+        let replacement = AurotroneIDDiscoverySession(
             token: "ds_signed_in",
             accountID: "acct",
             email: nil,
@@ -187,21 +187,21 @@ struct OIDSessionRenewalTests {
 
     // MARK: Fixtures
 
-    private static func fixture(saved: OIDDiscoverySession?)
-        -> (OIDSessionRenewal, MemoryStorage, ScriptedHTTP)
+    private static func fixture(saved: AurotroneIDDiscoverySession?)
+        -> (AurotroneIDSessionRenewal, MemoryStorage, ScriptedHTTP)
     {
         let storage = MemoryStorage(saved)
         let http = ScriptedHTTP()
-        let renewal = OIDSessionRenewal(
+        let renewal = AurotroneIDSessionRenewal(
             storage: storage,
-            issuer: OIDIssuer(issuer: Self.issuerURL, clientID: "fixture-client", http: http),
-            discovery: OIDDiscoveryAccount(
+            issuer: AurotroneIDIssuer(issuer: Self.issuerURL, clientID: "fixture-client", http: http),
+            discovery: AurotroneIDDiscoveryAccount(
                 origin: URL(string: "https://discovery.example.test")!, http: http, now: { Self.now }),
             now: { Self.now })
         return (renewal, storage, http)
     }
 
-    private static func session(expiresIn seconds: Int64) -> OIDDiscoverySession {
+    private static func session(expiresIn seconds: Int64) -> AurotroneIDDiscoverySession {
         .init(
             token: "ds_1",
             accountID: "acct",
@@ -210,13 +210,13 @@ struct OIDSessionRenewalTests {
             refreshToken: "rt_1")
     }
 
-    private static var tokens: OIDNodeEnrollmentHTTPResponse {
+    private static var tokens: AurotroneIDNodeEnrollmentHTTPResponse {
         self.tokens(rotated: "rt_2")
     }
 
     private static func tokens(
         rotated: String,
-        idTokenLife: Int64 = 36000) -> OIDNodeEnrollmentHTTPResponse
+        idTokenLife: Int64 = 36000) -> AurotroneIDNodeEnrollmentHTTPResponse
     {
         .init(
             status: 200,
@@ -230,17 +230,17 @@ struct OIDSessionRenewalTests {
         return "e30.\(claims).sig"
     }
 
-    private final class MemoryStorage: OIDSessionStorage {
-        private let value: Mutex<OIDDiscoverySession?>
-        init(_ value: OIDDiscoverySession?) {
+    private final class MemoryStorage: AurotroneIDSessionStorage {
+        private let value: Mutex<AurotroneIDDiscoverySession?>
+        init(_ value: AurotroneIDDiscoverySession?) {
             self.value = Mutex(value)
         }
 
-        func load() -> OIDDiscoverySession? {
+        func load() -> AurotroneIDDiscoverySession? {
             self.value.withLock { $0 }
         }
 
-        func save(_ session: OIDDiscoverySession?) {
+        func save(_ session: AurotroneIDDiscoverySession?) {
             self.value.withLock { $0 = session }
         }
     }
@@ -251,9 +251,9 @@ struct OIDSessionRenewalTests {
         let bearer: String?
     }
 
-    private actor ScriptedHTTP: OIDNodeEnrollmentHTTP {
+    private actor ScriptedHTTP: AurotroneIDNodeEnrollmentHTTP {
         private(set) var requests: [Request] = []
-        private var token: OIDNodeEnrollmentHTTPResponse? = OIDSessionRenewalTests.tokens
+        private var token: AurotroneIDNodeEnrollmentHTTPResponse? = AurotroneIDSessionRenewalTests.tokens
         private var revokeStatus = 200
         private var discoveryDown = false
         private var tokenHook: (@Sendable () -> Void)?
@@ -265,7 +265,7 @@ struct OIDSessionRenewalTests {
             self.holding = on
         }
 
-        func reply(token: OIDNodeEnrollmentHTTPResponse?) {
+        func reply(token: AurotroneIDNodeEnrollmentHTTPResponse?) {
             self.token = token
         }
 
@@ -285,7 +285,7 @@ struct OIDSessionRenewalTests {
             self.revokeHook = hook
         }
 
-        func send(_ request: URLRequest) async throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             let path = request.url?.path ?? ""
             let pairs = URLComponents(string: "?" + (String(bytes: request.httpBody ?? Data(), encoding: .utf8) ?? ""))?
                 .queryItems?.map { ($0.name, $0.value ?? "") } ?? []
@@ -319,7 +319,7 @@ struct OIDSessionRenewalTests {
                 if self.discoveryDown { throw URLError(.timedOut) }
                 return .init(status: 200, body: Data("""
                 {"session":"ds_renewed","account_id":"acct","email":"a@example.test",
-                 "expires_at":\(OIDSessionRenewalTests.now + 12 * 3600)}
+                 "expires_at":\(AurotroneIDSessionRenewalTests.now + 12 * 3600)}
                 """.utf8))
             default:
                 return .init(status: 404, body: Data())

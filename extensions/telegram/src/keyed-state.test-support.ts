@@ -1,10 +1,10 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTempHomeEnv, type TempHomeEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTempHomeEnv, type TempHomeEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach } from "vitest";
 import { setTelegramRuntime } from "./runtime.js";
 import { clearTelegramRuntimeForTest } from "./runtime.test-support.js";

@@ -1,11 +1,11 @@
 import net from "node:net";
 import type { CityResponse } from "maxmind";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sendLengthFramedJson as sendJson } from "o/plugin-sdk/http-response-runtime";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { getPluginRuntimeGatewayRequestScope } from "o/plugin-sdk/plugin-runtime";
-import { isPrivateOrLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sendLengthFramedJson as sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
+import { isPrivateOrLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import { resolveGeolocationSettings, type GeolocationSettings } from "./src/config.js";
 import { createGeolocationDatabaseStore, type GeolocationDatabase } from "./src/database-store.js";
 
@@ -104,7 +104,7 @@ export default definePluginEntry({
           params.ips.length > 200 ||
           !params.ips.every((ip): ip is string => typeof ip === "string" && net.isIP(ip) !== 0)
         ) {
-          const { ErrorCodes, errorShape } = await import("o/plugin-sdk/gateway-runtime");
+          const { ErrorCodes, errorShape } = await import("aurotrone/plugin-sdk/gateway-runtime");
           respond(
             false,
             undefined,

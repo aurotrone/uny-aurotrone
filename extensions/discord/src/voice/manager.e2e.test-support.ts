@@ -1,4 +1,4 @@
-import type { createRealtimeVoiceBridgeSession } from "o/plugin-sdk/realtime-voice";
+import type { createRealtimeVoiceBridgeSession } from "aurotrone/plugin-sdk/realtime-voice";
 import { vi, type Mock } from "vitest";
 import { ChannelType } from "../internal/discord.js";
 import { DiscordGatewayVoiceStateCache } from "../internal/gateway-voice-state-cache.js";

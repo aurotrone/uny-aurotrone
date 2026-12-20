@@ -20,16 +20,16 @@ import type {
   AgentDeletionJournalPurpose,
 } from "./agent-deletion-journal.types.js";
 import {
-  createOAgentDatabasePathMatcher,
-  isPersistentOAgentDatabasePath,
-} from "./o-agent-db.paths.js";
-import type { AgentSchemaInspection } from "./o-agent-schema-inspection.js";
-import type { ODatabasePreflightOptions } from "./o-database-preflight.types.js";
+  createAurotroneAgentDatabasePathMatcher,
+  isPersistentAurotroneAgentDatabasePath,
+} from "./aurotrone-agent-db.paths.js";
+import type { AgentSchemaInspection } from "./aurotrone-agent-schema-inspection.js";
+import type { AurotroneDatabasePreflightOptions } from "./aurotrone-database-preflight.types.js";
 
 type AgentTarget = { agentId: string; path: string };
 
 export function selectAgentDatabaseInspectionTargets(
-  options: ODatabasePreflightOptions & { purpose: AgentDeletionJournalPurpose },
+  options: AurotroneDatabasePreflightOptions & { purpose: AgentDeletionJournalPurpose },
   candidates: ReturnType<typeof collectAgentDatabasePreflightTargets>["candidates"],
   configuredTargets: readonly AgentTarget[],
 ) {
@@ -123,7 +123,7 @@ export function collectAgentDatabasePreflightTargets(options: {
   nativeAgentDatabaseOwners?: ReadonlyMap<string, string | undefined>;
   inspectHeldAgentDatabaseTargets?: readonly AgentTarget[];
   requireStartupMigrationReadiness?: boolean;
-  agentAdmissionConfig?: ODatabasePreflightOptions["agentAdmissionConfig"];
+  agentAdmissionConfig?: AurotroneDatabasePreflightOptions["agentAdmissionConfig"];
   onAgentDatabaseDiscovery?: (prepared: PreparedAgentDatabaseMigrationDiscovery) => void;
 }) {
   const { registeredDatabases, deletionJournal, purpose } = options;
@@ -180,7 +180,7 @@ export function collectAgentDatabasePreflightTargets(options: {
       : []),
     ...(options.configuredAgentDatabaseTargets !== undefined
       ? registeredDatabases.filter((database) =>
-          isPersistentOAgentDatabasePath(database.path, options.env),
+          isPersistentAurotroneAgentDatabasePath(database.path, options.env),
         )
       : []),
     ...(options.configuredAgentDatabaseCandidatePaths ?? []).map((candidatePath) => ({
@@ -194,7 +194,7 @@ export function collectAgentDatabasePreflightTargets(options: {
       path: candidatePath,
     })),
   ];
-  const samePath = createOAgentDatabasePathMatcher();
+  const samePath = createAurotroneAgentDatabasePathMatcher();
   const retained = [...retainedPaths];
   const classifyDeletion = createAgentDatabaseDeletionClassifier({
     env: options.env,

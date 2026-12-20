@@ -48,7 +48,7 @@ describe("recorded automation input attribution", () => {
             },
             senderLabel: "Forwarded from Daily report",
             senderSession: { sessionKey: sourceSessionKey, agentId: "main", label: "Daily report" },
-            __o: {
+            __aurotrone: {
               id: "cron-input",
               seq: 1,
               idempotencyKey: "cron-logical:user",
@@ -60,7 +60,7 @@ describe("recorded automation input attribution", () => {
             content: "The queue is clear.",
             timestamp: 2_000,
             phase: "final_answer",
-            __o: { id: "cron-answer", seq: 2, runId: "execution" },
+            __aurotrone: { id: "cron-answer", seq: 2, runId: "execution" },
           },
         ],
       });

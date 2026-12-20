@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { recordLegacyAcpMigrationSources } from "./session-accessor.sqlite-acp-provenance.js";
 import { clearSqliteSessionEntryPreservingWindows } from "./session-accessor.sqlite-entry-clear.js";
@@ -23,7 +23,7 @@ test("commits and clears ACP provenance atomically without extra queries", ({ st
     sourceSizeBytes: 1,
   });
   const migrations = [source(original, "a"), source(next, "b")];
-  runOAgentWriteTransaction((owner) => {
+  runAurotroneAgentWriteTransaction((owner) => {
     writeSessionEntry(owner, sessionKey, original);
     recordLegacyAcpMigrationSources(owner.db, sessionKey, migrations);
   }, options);
@@ -45,7 +45,7 @@ test("commits and clears ACP provenance atomically without extra queries", ({ st
     writeSessionEntry(owner, sessionKey, entry, { canonicalPreviousEntry, canonicalPreviousRow });
   };
   const withoutProvenanceQueries = (change: (owner: typeof database) => void) =>
-    runOAgentWriteTransaction((owner) => {
+    runAurotroneAgentWriteTransaction((owner) => {
       const queries = trackSqliteStatementExecutions(
         requireNativeSqliteDatabase(owner.db),
         ["provenanceReads", "provenanceUpdates"],
@@ -67,7 +67,7 @@ test("commits and clears ACP provenance atomically without extra queries", ({ st
   expectRetained();
 
   expect(() =>
-    runOAgentWriteTransaction((owner) => {
+    runAurotroneAgentWriteTransaction((owner) => {
       writeNext(owner, { ...next, lifecycleRevision: "rolled-back" });
       throw new Error("rollback lifecycle");
     }, options),

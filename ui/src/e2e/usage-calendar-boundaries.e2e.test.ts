@@ -118,7 +118,7 @@ suite.define(() => {
             },
           });
           await page.goto(`${suite.server.baseUrl}usage`);
-          const agentScope = page.locator(".agent-scope-control o-agent-select");
+          const agentScope = page.locator(".agent-scope-control aurotrone-agent-select");
           await agentScope.locator(".agent-select__trigger").click();
           await agentScope
             .locator(".agent-select__option[data-agent-option]")

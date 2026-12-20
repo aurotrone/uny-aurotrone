@@ -1,5 +1,5 @@
 import { formatErrorMessage } from "../infra/errors.js";
-import type { OPluginServiceHealth } from "./plugin-registration.types.js";
+import type { AurotronePluginServiceHealth } from "./plugin-registration.types.js";
 import type { PluginServiceRegistration, PluginRegistry } from "./registry-types.js";
 
 type PluginServiceHealthFailure = {
@@ -12,7 +12,7 @@ type PluginServiceHealthFailure = {
 const states = new WeakMap<PluginServiceRegistration, { failure?: PluginServiceHealthFailure }>();
 
 export function createPluginServiceHealthReporter(service: PluginServiceRegistration): {
-  health: OPluginServiceHealth;
+  health: AurotronePluginServiceHealth;
   revoke: () => void;
 } {
   const state: { failure?: PluginServiceHealthFailure } = {};

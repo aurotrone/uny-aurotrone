@@ -1,13 +1,13 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   defineChannelAliasMigration,
   stripRetiredChannelKeys,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { MatrixStreamingMode } from "./types.js";
 
 function parseMatrixStreamingMode(value: unknown): MatrixStreamingMode | null {
@@ -45,7 +45,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] =
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const changes: string[] = [];
   const withoutJunkStreamMode = stripRetiredChannelKeys({

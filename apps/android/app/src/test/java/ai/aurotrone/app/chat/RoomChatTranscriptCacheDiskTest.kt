@@ -1,8 +1,8 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.ui.chat.ChatTimelineItem
-import ai.o.app.ui.chat.buildTimeline
-import ai.o.app.ui.chat.prepareChatHistory
+import ai.aurotrone.app.ui.chat.ChatTimelineItem
+import ai.aurotrone.app.ui.chat.buildTimeline
+import ai.aurotrone.app.ui.chat.prepareChatHistory
 import androidx.room3.withWriteTransaction
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
@@ -102,7 +102,7 @@ class RoomChatTranscriptCacheDiskTest {
           listOf(
             """["legacy request","second paragraph"]""",
             """[{"type":"text","text":"legacy answer"}]""",
-            """{"content":[],"provenance":{"kind":"internal_system","sourceTool":"restart-sentinel"},"__o":{"kind":"compaction","id":"checkpoint-1","tokensBefore":42500.0,"tokensAfter":2000.0}}""",
+            """{"content":[],"provenance":{"kind":"internal_system","sourceTool":"restart-sentinel"},"__aurotrone":{"kind":"compaction","id":"checkpoint-1","tokensBefore":42500.0,"tokensAfter":2000.0}}""",
             """{"content":[{"type":"toolResult","toolActivity":{"toolCallId":"call-read","name":"read","detail":"report.txt","result":"legacy report","isError":false,"arguments":{"path":"report.txt","limit":20}}}],"runId":"run-review","steerTargetRunId":"run-parent","turnBoundary":true}""",
           )
         val roles = listOf("user", "assistant", "system", "toolresult")

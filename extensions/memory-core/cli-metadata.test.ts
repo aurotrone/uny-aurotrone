@@ -1,6 +1,6 @@
 import { Command } from "commander";
-import type { OPluginApi } from "o/plugin-sdk/core";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { describe, expect, it, vi } from "vitest";
 
 const registerMemoryCliMock = vi.hoisted(() => vi.fn());
@@ -13,7 +13,7 @@ import plugin from "./cli-metadata.js";
 
 describe("memory-core CLI metadata", () => {
   it("passes the SQLite state host to the standalone CLI", async () => {
-    let registrar: Parameters<OPluginApi["registerCli"]>[0] | undefined;
+    let registrar: Parameters<AurotronePluginApi["registerCli"]>[0] | undefined;
     const keyedStore = {};
     const openKeyedStore = vi.fn(() => keyedStore);
     const acquireLocalService = vi.fn(async () => undefined);
@@ -22,7 +22,7 @@ describe("memory-core CLI metadata", () => {
         runtime: {
           llm: { acquireLocalService },
           state: { openKeyedStore },
-        } as unknown as OPluginApi["runtime"],
+        } as unknown as AurotronePluginApi["runtime"],
         registerCli(nextRegistrar) {
           registrar = nextRegistrar;
         },

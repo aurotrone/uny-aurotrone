@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   inspectRuntimeConversationBindingRoute,
   resolveConfiguredBindingRoute,
   type ConfiguredBindingRouteResult,
-} from "o/plugin-sdk/conversation-binding-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
 import { resolveIMessageInboundConversationId } from "./conversation-id.js";
 
 export async function resolveIMessageConversationRoute(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   isGroup: boolean;
   peerId: string;

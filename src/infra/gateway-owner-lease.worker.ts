@@ -1,16 +1,16 @@
 import { sql } from "kysely";
-import { AurotroneStateDatabaseCache } from "../state/o-state-db-cache.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/o-state-db-doctor-schema.js";
-import { stateEngineInput } from "../state/o-state-db-engine-input.js";
+import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
+import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
 import {
   assertStateFileSnapshotAllowed,
   stateEngineSchema,
-} from "../state/o-state-db-engine.js";
-import { openTrackedStateDatabase } from "../state/o-state-db-handle.js";
-import { openOStateReadConnection } from "../state/o-state-db-read-connection.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../state/o-state-db.generated.js";
-import type { OStateReadRequest } from "../state/o-state-read.types.js";
+} from "../state/aurotrone-state-db-engine.js";
+import { openTrackedStateDatabase } from "../state/aurotrone-state-db-handle.js";
+import { openAurotroneStateReadConnection } from "../state/aurotrone-state-db-read-connection.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateReadRequest } from "../state/aurotrone-state-read.types.js";
 import { databaseEngineAdapters } from "./database-engine/adapters.js";
 import { readEngineAnchor } from "./database-engine/open.js";
 import {
@@ -31,7 +31,7 @@ import { runWithSqliteCleanup, throwSqliteLifecycleErrors } from "./sqlite-lifec
 import { quoteSqliteIdentifier } from "./sqlite-schema-sql.js";
 
 type LeaseReadSource = Pick<
-  OStateReadRequest,
+  AurotroneStateReadRequest,
   "databasePath" | "location" | "expectedIdentity" | "snapshotRoot"
 >;
 
@@ -52,7 +52,7 @@ function inspectPostgresGatewayOwnerLease(
     {
       release: () =>
         throwSqliteLifecycleErrors(
-          AurotroneStateDatabaseCache.closeUnpublishedOStateDatabaseHandle({
+          openAuroStateDatabaseCache.closeUnpublishedAurotroneStateDatabaseHandle({
             db: db ?? anchor,
             path: source.databasePath,
           }),
@@ -86,7 +86,7 @@ function inspectPostgresGatewayOwnerLease(
         () => {
           const metadata = connection
             .prepare(
-              `SELECT version, store_id FROM ${quoteSqliteIdentifier(namespace)}.o_schema_meta WHERE store = 'state' LIMIT 2`,
+              `SELECT version, store_id FROM ${quoteSqliteIdentifier(namespace)}.aurotrone_schema_meta WHERE store = 'state' LIMIT 2`,
             )
             .all();
           if (
@@ -122,7 +122,7 @@ export function inspectGatewayOwnerLease(
   if (postgres) {
     return inspectPostgresGatewayOwnerLease(source, postgres, onAdmitted);
   }
-  const connection = openOStateReadConnection(
+  const connection = openAurotroneStateReadConnection(
     source.databasePath,
     source.location,
     source.expectedIdentity,

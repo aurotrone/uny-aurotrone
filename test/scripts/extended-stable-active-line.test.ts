@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { parse } from "yaml";
-import { validateActiveExtendedStableLine } from "../../scripts/o-npm-extended-stable-release.mjs";
+import { validateActiveExtendedStableLine } from "../../scripts/aurotrone-npm-extended-stable-release.mjs";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
@@ -49,7 +49,7 @@ it.skipIf(process.platform === "win32").each([
     mkdirSync(bin);
     mkdirSync(join(harness, "lib"), { recursive: true });
     for (const script of [
-      "o-npm-extended-stable-release.mjs",
+      "aurotrone-npm-extended-stable-release.mjs",
       "plugin-sdk-api-release-evidence.mjs",
       "lib/release-version.mjs",
     ]) {
@@ -69,7 +69,7 @@ it.skipIf(process.platform === "win32").each([
       `#!${nodeExecutable}
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-require("node:assert/strict").equal(args[1], "repos/o/o/contents/package.json?ref=refs/heads/main");
+require("node:assert/strict").equal(args[1], "repos/aurotrone/aurotrone/contents/package.json?ref=refs/heads/main");
 fs.appendFileSync(process.env.EVENTS, "main-read\\n");
 if (${JSON.stringify(mainVersion)} === "unavailable") {
   throw new Error("fixture main API unavailable");
@@ -78,7 +78,7 @@ process.stdout.write(${JSON.stringify(Buffer.from(JSON.stringify({ version: main
 `,
     );
     const workflow = parse(
-      readFileSync(".github/workflows/o-release-publish.yml", "utf8"),
+      readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"),
     ) as { jobs: Record<string, { steps?: { name?: string; run?: string }[] }> };
     const dispatch = Object.values(workflow.jobs)
       .flatMap((job) => job.steps ?? [])
@@ -93,7 +93,7 @@ process.stdout.write(${JSON.stringify(Buffer.from(JSON.stringify({ version: main
         PATH: `${bin}:/usr/bin:/bin`,
         EVENTS: events,
         GITHUB_WORKSPACE: root,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_REF: "refs/tags/release-publish/bbbbbbbbbbbb-123",
         GITHUB_STEP_SUMMARY: join(root, "summary"),
         PARENT_WORKFLOW_SHA: "b".repeat(40),

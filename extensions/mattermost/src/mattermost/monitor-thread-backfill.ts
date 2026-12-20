@@ -1,5 +1,5 @@
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { z } from "zod";
 import { isRetryableError, MattermostPostSchema, type MattermostUser } from "./client.js";
 import {

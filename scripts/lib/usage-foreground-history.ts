@@ -41,7 +41,7 @@ export async function openForegroundHistory(port: number, token: string) {
       url,
       origin: "http://127.0.0.1:" + port,
       token,
-      clientName: "o-control-ui",
+      clientName: "aurotrone-control-ui",
       mode: "webchat",
       scopes: ["operator.read"],
       deviceIdentity: generateStoredDeviceIdentity(),

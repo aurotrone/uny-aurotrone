@@ -18,13 +18,13 @@ import {
   appendSessionTranscriptMessageByIdentity,
 } from "../plugin-sdk/session-transcript-runtime.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { projectChatDisplayMessages as project } from "./chat-display-projection.js";
 import { CHAT_HISTORY_MAX_SINGLE_MESSAGE_BYTES } from "./chat-history-budget.js";
 import { publicSessionMessageText } from "./control-ui-public-session-message.js";
@@ -47,7 +47,7 @@ const tool = { type: "toolCall", id: "read-proof", name: "read", arguments: {} }
 const document = { type: "attachment", attachment: { kind: "document", label: "platform.pdf" } };
 const media = [{ path: "media://inbound/timetable", contentType: "image/png" }];
 function assistant(fields: Record<string, unknown> = {}) {
-  return { role: "assistant", content: reply, __o: { id: "real-answer" }, ...fields };
+  return { role: "assistant", content: reply, __aurotrone: { id: "real-answer" }, ...fields };
 }
 function mirror(fields: Record<string, unknown> = {}) {
   return {
@@ -56,7 +56,7 @@ function mirror(fields: Record<string, unknown> = {}) {
     provider: "aurotrone",
     model: "delivery-mirror",
     idempotencyKey: "channel-delivery-one",
-    oDeliveryMirror: {
+    aurotroneDeliveryMirror: {
       kind: "channel-final",
       sourceMessageId: "channel-delivery-one",
       sourceAssistantMessageId: "real-answer",
@@ -71,14 +71,14 @@ it.each(["scalar", "block"])("bounds %s preview Markdown before parsing managed 
   const raw = "MEDIA:./proof.png\n```md\n" + "x".repeat(20_000) + "\n```";
   const source = assistant({
     content: shape === "scalar" ? raw : [text(raw)],
-    oDelivery: { mediaUrls: ["./proof.png"] },
+    aurotroneDelivery: { mediaUrls: ["./proof.png"] },
   });
   const scan = vi.spyOn(markdown, "findMarkdownCodeRegions");
   try {
     const result = project([source], { maxChars: 128 });
     expect(scan).toHaveBeenCalled();
     expect(Math.max(...scan.mock.calls.map(([input]) => input.length))).toBeLessThanOrEqual(146);
-    expect(result[0]).toHaveProperty("__o", {
+    expect(result[0]).toHaveProperty("__aurotrone", {
       id: "real-answer",
       truncated: true,
       reason: "display-cap",
@@ -114,12 +114,12 @@ it("correlates queued deliveries with earlier source rows rather than the adjace
   const first = assistant();
   const question = user("And the next train?");
   const second = assistant({
-    __o: { id: "second-answer" },
+    __aurotrone: { id: "second-answer" },
     content: [text("The next train leaves at two.")],
   });
   const secondMirror = mirror({
     content: second.content,
-    oDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "second-answer" },
+    aurotroneDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "second-answer" },
   });
   const expected = [first, question, second];
   expect(project([...expected, mirror(), secondMirror])).toEqual(expected);
@@ -130,7 +130,7 @@ it("caps commentary captions across an intervening image as one message", () => 
   expect(project([source], { includeCommentaryFallbacks: true, maxChars: 30 })).toContainEqual(
     expect.objectContaining({
       content: [text("A".repeat(20)), image, text(`${"B".repeat(9)}\n...(truncated)...`)],
-      __o: expect.objectContaining({ truncated: true }),
+      __aurotrone: expect.objectContaining({ truncated: true }),
     }),
   );
   expect(source.content[2]).toMatchObject({ text: "B".repeat(20) });
@@ -138,14 +138,14 @@ it("caps commentary captions across an intervening image as one message", () => 
 
 it("keeps the delivered reply, not the model's tagged silent final", () => {
   const delivered = mirror({
-    oDeliveryMirror: {
+    aurotroneDeliveryMirror: {
       kind: "message-tool-source-reply",
       sourceTurnId: "turn",
       final: true,
     },
   });
   const raw = "<think>Already sent.</think><final>NO_REPLY</final>";
-  const source = assistant({ content: [text(raw)], __o: { runId: "turn" } });
+  const source = assistant({ content: [text(raw)], __aurotrone: { runId: "turn" } });
   expect(project([delivered, source])).toEqual([delivered]);
   expect(payloadFor(source)).toBeUndefined();
   expect(project([assistant({ content: "<final>NO_REPLY</final>" })])).toEqual([]);
@@ -170,7 +170,7 @@ it.each([
     content: [finalText(""), image, finalText("NO_REPLY\nREADY")],
     fields: {
       stopReason: "stop",
-      __o: { id: "raw-prefixed-answer", runId: "native-run", media },
+      __aurotrone: { id: "raw-prefixed-answer", runId: "native-run", media },
     },
   },
   {
@@ -195,7 +195,7 @@ it("prepares raw prefixes before the display cap and preserves prepared or forwa
   for (const fields of [
     { display: true },
     {
-      oDeliveryMirror: {
+      aurotroneDeliveryMirror: {
         kind: "message-tool-source-reply",
         sourceTurnId: "source-run",
         final: true,
@@ -240,7 +240,7 @@ describe.each([undefined, "stop", "length"])("commentary group visibility (%s)",
       ...(stopReason ? { stopReason } : {}),
       ...(phase ? { phase } : {}),
       content,
-      __o: { id: "row-identity", ...(mediaFacts ? { media: mediaFacts } : {}) },
+      __aurotrone: { id: "row-identity", ...(mediaFacts ? { media: mediaFacts } : {}) },
     });
     const before = structuredClone(source);
     const projected = project([source], { includeCommentaryFallbacks: true });
@@ -254,7 +254,7 @@ describe.each([undefined, "stop", "length"])("commentary group visibility (%s)",
     expect(blocks.filter((block) => block?.type === "toolCall")).toHaveLength(tools);
     if (mediaFacts) {
       expect(projected).toHaveLength(1);
-      expect(projected[0]).toMatchObject({ __o: { media: mediaFacts } });
+      expect(projected[0]).toMatchObject({ __aurotrone: { media: mediaFacts } });
     }
     expect(source).toEqual(before);
   });
@@ -292,12 +292,12 @@ it("preserves error-turn media after a later reply", () => {
   const failed = assistant({
     content: [thinking("Internal reasoning")],
     stopReason: "error",
-    __o: { runId: "run-retry", media },
+    __aurotrone: { runId: "run-retry", media },
   });
-  const recovered = assistant({ stopReason: "stop", __o: { runId: "run-retry" } });
+  const recovered = assistant({ stopReason: "stop", __aurotrone: { runId: "run-retry" } });
   expect(project([question, failed, recovered])).toEqual([
     question,
-    { role: "assistant", content: [], __o: { runId: "run-retry", media } },
+    { role: "assistant", content: [], __aurotrone: { runId: "run-retry", media } },
     recovered,
   ]);
 });
@@ -313,7 +313,7 @@ it.each(["\u00a0**MEDIA:deliveries/clip.mp4", "`\u00a0MEDIA:deliveries/clip.mp4"
 
 it("hides a managed relative MEDIA line with emphasis before the attachment arrives", () => {
   const source = assistant({
-    oDelivery: delivery,
+    aurotroneDelivery: delivery,
     content: [text(`Video\n**MEDIA:${managedUrl}**\nLearned`)],
   });
   expect(payloadFor(source)?.message).toMatchObject({ content: [text("Video\nLearned")] });
@@ -326,7 +326,7 @@ it("withholds only relative directives from a mixed legacy batch with LF lines",
     "MEDIA:/media/legacy-audio.mp3",
   ];
   const source = assistant({
-    oDelivery: delivery,
+    aurotroneDelivery: delivery,
     content: [text([...visibleLines, `MEDIA:${managedUrl}`].join("\n"))],
   });
   const before = structuredClone(source);
@@ -337,10 +337,10 @@ it("withholds only relative directives from a mixed legacy batch with LF lines",
 });
 
 describe("correlated channel mirrors in Gateway history", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let scope: { agentId: string; sessionId: string; sessionKey: string; storePath: string };
   beforeEach(async () => {
-    state = await createOTestState({ prefix: "o-mirror-history-", applyEnv: false });
+    state = await createAurotroneTestState({ prefix: "aurotrone-mirror-history-", applyEnv: false });
     setRuntimeConfigSnapshot({});
     scope = {
       agentId: "main",
@@ -351,7 +351,7 @@ describe("correlated channel mirrors in Gateway history", () => {
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 10 });
   });
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     await state.cleanup();
     clearRuntimeConfigSnapshot();
   });
@@ -369,7 +369,7 @@ describe("correlated channel mirrors in Gateway history", () => {
     });
   const storedRows = () =>
     readTranscriptEventRows(
-      openOAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptReadScope(scope))),
+      openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptReadScope(scope))),
       scope.sessionId,
     );
 
@@ -403,7 +403,7 @@ describe("correlated channel mirrors in Gateway history", () => {
       mirror({
         timestamp: 1000,
         idempotencyKey: "old-delivery",
-        oDeliveryMirror: { kind: "channel-final", sourceMessageId: "old-delivery" },
+        aurotroneDeliveryMirror: { kind: "channel-final", sourceMessageId: "old-delivery" },
       }),
     );
     const oldRows = storedRows();
@@ -422,15 +422,15 @@ describe("correlated channel mirrors in Gateway history", () => {
     const displayed = project(history.messages);
     expect(history.messages).toHaveLength(7);
     expect(displayed).toMatchObject([
-      { role: "assistant", __o: { id: "old-answer" } },
-      { model: "delivery-mirror", __o: { id: "old-mirror" } },
+      { role: "assistant", __aurotrone: { id: "old-answer" } },
+      { model: "delivery-mirror", __aurotrone: { id: "old-mirror" } },
       {
         role: "assistant",
-        __o: { id: "first-new-answer" },
+        __aurotrone: { id: "first-new-answer" },
         content: [currentThinking, text(answer)],
       },
-      { role: "user", __o: { id: "second-question" } },
-      { role: "assistant", __o: { id: "second-new-answer" } },
+      { role: "user", __aurotrone: { id: "second-question" } },
+      { role: "assistant", __aurotrone: { id: "second-new-answer" } },
     ]);
     expect(storedRows()).toEqual(beforeRead);
     expect(storedRows().slice(0, oldRows.length)).toEqual(oldRows);
@@ -438,11 +438,11 @@ describe("correlated channel mirrors in Gateway history", () => {
 });
 
 describe("channel mirror display controls", () => {
-  const attachedMirror = mirror({ oDisplayContent: [...reply, document] });
+  const attachedMirror = mirror({ aurotroneDisplayContent: [...reply, document] });
   const forwarded = {
     role: "user",
     content: answer,
-    __o: { id: "real-answer" },
+    __aurotrone: { id: "real-answer" },
     provenance: {
       kind: "inter_session",
       sourceTool: "sessions_send",
@@ -450,10 +450,10 @@ describe("channel mirror display controls", () => {
     },
   };
   const identity = { mirrorIdentity: "acp-run:assistant" };
-  const legacy = assistant({ __o: identity });
+  const legacy = assistant({ __aurotrone: identity });
   const forwardedReply = { role: "assistant", senderLabel: "Forwarded from helper" };
   const fieldless = mirror({
-    oDeliveryMirror: { kind: "channel-final", sourceMessageId: "existing-delivery" },
+    aurotroneDeliveryMirror: { kind: "channel-final", sourceMessageId: "existing-delivery" },
   });
   const withAttachment = { content: expect.arrayContaining([document]) };
   type Control = [string, unknown[], unknown[]];
@@ -465,7 +465,7 @@ describe("channel mirror display controls", () => {
     ],
     ["mirror attachment", [assistant(), attachedMirror], [{}, withAttachment]],
     ["forwarded content", [forwarded, mirror()], [forwardedReply, { model: "delivery-mirror" }]],
-    ["legacy identity", [legacy, fieldless], [{ content: reply, __o: identity }]],
+    ["legacy identity", [legacy, fieldless], [{ content: reply, __aurotrone: identity }]],
   ])("preserves the mirror boundary for %s", (_name, messages, expected) => {
     const displayed = project(messages);
     expect(displayed).toHaveLength(expected.length);
@@ -482,12 +482,12 @@ describe("channel mirror display controls", () => {
       {
         role: "assistant",
         content: [text("Audio reply"), audio],
-        oTtsSupplement: { spokenText: answer },
+        aurotroneTtsSupplement: { spokenText: answer },
       },
     ]);
     expect(displayed).toHaveLength(1);
     expect(displayed[0]).toMatchObject({
-      __o: { id: "real-answer" },
+      __aurotrone: { id: "real-answer" },
       content: expect.arrayContaining([audio, text(answer)]),
     });
   });
@@ -558,7 +558,7 @@ describe("multimodal display privacy", () => {
       {
         blob: data,
         localPath: "\\\\server\\share\\private-video.mp4",
-        oReasoningReplay: { private: true },
+        aurotroneReasoningReplay: { private: true },
         video_url:
           "https://video-user@media.example/video.mp4?X-Amz-Signature=video-secret#video-fragment",
         source: source("url", "media://inbound/video-claim", { blob: data }),
@@ -586,7 +586,7 @@ describe("multimodal display privacy", () => {
     ]) {
       expect(JSON.stringify(message)).not.toContain(data);
       expect(JSON.stringify(message)).not.toMatch(
-        /private-|-(?:user|secret|fragment)|oReasoningReplay/u,
+        /private-|-(?:user|secret|fragment)|aurotroneReasoningReplay/u,
       );
       expect(message).toMatchObject({ role: "user" });
       expect(message?.content).toEqual([
@@ -610,7 +610,7 @@ describe("multimodal display privacy", () => {
         audio_url: "media://inbound/audio.wav",
         source: { type: "url", url: "/api/chat/media/outgoing/audio.wav" },
       },
-      { type: "audio", url: "/media/audio.wav", openUrl: "/__o__/audio/clip.wav" },
+      { type: "audio", url: "/media/audio.wav", openUrl: "/__aurotrone__/audio/clip.wav" },
     ];
     const message = user([
       {

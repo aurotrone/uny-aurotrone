@@ -5,7 +5,7 @@ const profile: AgentProfileV2Resource = {
   apiVersion: "agentprofiles.io/v2",
   kind: "AgentProfile",
   metadata: { namespace: "fixture", name: "shared" },
-  extends: "o/base",
+  extends: "aurotrone/base",
   appliesTo: { providers: ["fixture"], runtimes: ["embedded"], tasks: ["chat"] },
   spec: { common: { behavior: { chat: { defaults: { reasoning: { level: "low" } } } } } },
 };
@@ -60,17 +60,17 @@ it("resolves two exact bindings to one shared resource through the built-in regi
     expect(resolved.profileId).toBe("fixture/shared");
     expect(resolved.selection.source).toBe("model");
     expect(resolved.ancestry.map(({ profileId }) => profileId)).toEqual([
-      "o/base",
+      "aurotrone/base",
       "fixture/shared",
     ]);
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning?.level).toBe("low");
     expect(
       resolveBuiltInModelProfile({ ...context, canonicalModelId: `${canonicalModelId}-preview` })
         .resolved.profileId,
-    ).toBe("o/base");
+    ).toBe("aurotrone/base");
     expect(
       resolveBuiltInModelProfile({ ...context, runtime: "native-fixture" }).resolved.profileId,
-    ).toBe("o/base");
+    ).toBe("aurotrone/base");
   }
   expect(profile).toEqual(before);
 });

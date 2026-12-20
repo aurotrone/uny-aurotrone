@@ -1,4 +1,4 @@
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import { buildMinimaxProvider } from "./provider-catalog.js";
 
 const minimaxProviderDiscovery: ProviderPlugin[] = ["minimax", "minimax-portal"].map((id) => ({

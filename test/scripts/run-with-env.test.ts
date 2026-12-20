@@ -158,7 +158,7 @@ ${childScript}`),
 }
 
 function descendantFixture(signal: AbortSignal, graceful: boolean) {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "o-run-with-env-descendants-"));
+  const tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-run-with-env-descendants-"));
   const files = {
     READY_FILE: path.join(tempDir, "ready"),
     GRANDCHILD_READY_FILE: path.join(tempDir, "grandchild-ready"),
@@ -288,7 +288,7 @@ describe("run-with-env", () => {
   it.runIf(process.platform !== "win32").for(["SIGTERM", "SIGHUP", "SIGINT"] as const)(
     "forwards parent %s to the wrapped command",
     async (parentSignal, { signal }) => {
-      const tempDir = mkdtempSync(path.join(tmpdir(), "o-run-with-env-signals-"));
+      const tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-run-with-env-signals-"));
       const readyFile = path.join(tempDir, "ready");
       const signaledFile = path.join(tempDir, "signaled");
       const fixture = spawnWrapperFixture(

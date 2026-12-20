@@ -38,7 +38,7 @@ describe("provider local service Linux OOM scoring", () => {
 
       const port = await fixture.claimPort();
       const healthUrl = `http://127.0.0.1:${port}/v1/models`;
-      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-provider-oom-"));
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-provider-oom-"));
       const bashEnvPath = path.join(tempDir, "bash-env.sh");
       const startupMarkerPath = path.join(tempDir, "wrapper-startup-marker");
       await fs.writeFile(bashEnvPath, `printf touched > "${startupMarkerPath}"\n`);

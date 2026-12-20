@@ -170,7 +170,7 @@ it.each(["connection", "session", "review", "disconnection"] as const)(
     await Promise.resolve();
     flush();
     expect(f.text()).not.toContain("Old connection failed");
-    expect(f.container.querySelector("o-modal-dialog")).toBeNull();
+    expect(f.container.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(f.state.sessions.reconcileMutation).not.toHaveBeenCalled();
   },
 );
@@ -217,9 +217,9 @@ it("requires explicit safe review, retains the pause, and retries status without
   const secondRefresh = holdRefresh(f);
   expect(f.calls()).toHaveLength(0);
   await f.open();
-  const dialog = f.container.querySelector("o-modal-dialog");
+  const dialog = f.container.querySelector("aurotrone-modal-dialog");
   f.publishSource();
-  expect(f.container.querySelector("o-modal-dialog")).toBe(dialog);
+  expect(f.container.querySelector("aurotrone-modal-dialog")).toBe(dialog);
   expect(f.text()).toContain(row.providerReview!.explanation);
   expect(f.container.querySelector("img")).toBeNull();
   expect(f.container.querySelector("blockquote")?.textContent).toBe(
@@ -262,7 +262,7 @@ it("requires explicit safe review, retains the pause, and retries status without
   f.setRow({ providerReview: undefined });
   f.publishSource();
   expect(f.container.querySelector(".chat-provider-review")).toBeNull();
-  expect(f.container.querySelector("o-modal-dialog")).toBeNull();
+  expect(f.container.querySelector("aurotrone-modal-dialog")).toBeNull();
 });
 
 it.each([
@@ -373,7 +373,7 @@ it("preserves the same idempotency key after an uncertain transport failure with
     f.expectPaused(false);
     expect(f.text()).toContain("Connection closed before acknowledgment");
   });
-  const dialog = f.container.querySelector("o-modal-dialog");
+  const dialog = f.container.querySelector("aurotrone-modal-dialog");
   const retry = createDeferred<unknown>();
   f.request.mockImplementationOnce(() => retry.promise);
   const button = f.click("Acknowledge findings and continue");
@@ -382,7 +382,7 @@ it("preserves the same idempotency key after an uncertain transport failure with
     expect(f.text()).not.toContain("Connection closed before acknowledgment");
     expect(button.disabled).toBe(true);
   });
-  expect(f.container.querySelector("o-modal-dialog")).toBe(dialog);
+  expect(f.container.querySelector("aurotrone-modal-dialog")).toBe(dialog);
   expect(f.container.querySelector("button.primary")).toBe(button);
   const calls = f.calls();
   expect(calls[1]?.[1]).toEqual(first);
@@ -394,7 +394,7 @@ it("shows rejected status refreshes beside retained controls and clears them dur
   const f = fixture();
   f.refresh.mockRejectedValueOnce(new Error("Status refresh unavailable"));
   await f.acknowledge();
-  const dialog = f.container.querySelector("o-modal-dialog");
+  const dialog = f.container.querySelector("aurotrone-modal-dialog");
   f.outcome.resolve({ runId: "accepted-run", status: "started" });
   await waitForSolid(() => {
     expect(f.text()).toContain("Status refresh unavailable");
@@ -408,7 +408,7 @@ it("shows rejected status refreshes beside retained controls and clears them dur
     expect(f.text()).toContain("Checking continuation status");
     expect(button.disabled).toBe(true);
   });
-  expect(f.container.querySelector("o-modal-dialog")).toBe(dialog);
+  expect(f.container.querySelector("aurotrone-modal-dialog")).toBe(dialog);
   expect(f.calls()).toHaveLength(1);
   retry.resolve({ status: "refreshed" });
   await waitForSolid(() => expect(f.text()).toContain("Waiting for the provider to accept it."));
@@ -430,7 +430,7 @@ it.each(["pending", "rejected"] as const)(
     }
     await waitForSolid(() => expect(f.text()).toContain("Continuation unavailable"));
     expect(f.calls()).toHaveLength(1);
-    expect(f.container.querySelector("o-modal-dialog")).not.toBeNull();
+    expect(f.container.querySelector("aurotrone-modal-dialog")).not.toBeNull();
   },
 );
 

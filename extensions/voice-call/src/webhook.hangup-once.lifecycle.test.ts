@@ -1,16 +1,16 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { postRawWebhook } from "o/plugin-sdk/test-env";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { postRawWebhook } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { normalizeVoiceCallConfig, type VoiceCallConfig } from "./config.js";
 import { CallManager } from "./manager.js";
@@ -145,7 +145,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.restoreAllMocks();
 });
@@ -229,7 +229,7 @@ describe("Mock webhook caller facts over HTTP and SQLite", () => {
       { storePath, preserveActive: true },
     );
 
-    await closeOStateDatabaseByPathAsync(path.join(storePath, "state", "o.sqlite"));
+    await closeAurotroneStateDatabaseByPathAsync(path.join(storePath, "state", "aurotrone.sqlite"));
     await withWebhook(
       async ({ manager, send }) => {
         expect(manager.getActiveCalls()).toHaveLength(retained.length);

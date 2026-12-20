@@ -1,48 +1,48 @@
 import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
 import type {
-  OStateAsyncLeaseContext,
-  OStateLeaseContext,
-  OStateLeasePreparedCommand,
-} from "./o-state-lease-context.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
-import type { OStateLeaseDatabase } from "./o-state-lease-storage.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  AurotroneStateAsyncLeaseContext,
+  AurotroneStateLeaseContext,
+  AurotroneStateLeasePreparedCommand,
+} from "./aurotrone-state-lease-context.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
+import type { AurotroneStateLeaseDatabase } from "./aurotrone-state-lease-storage.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
-export type OStateLeaseOptions = {
+export type AurotroneStateLeaseOptions = {
   scope: string;
   key: string;
-  database: OStateLeaseDatabase;
+  database: AurotroneStateLeaseDatabase;
   leaseMs: number;
   waitMs: number;
   signal?: AbortSignal;
   prepareDatabase?: boolean;
   heartbeat?: "worker";
   processBound?: boolean;
-  prepareCommand?: OStateLeasePreparedCommand;
+  prepareCommand?: AurotroneStateLeasePreparedCommand;
   leaseLabel?: string;
   operationLabel?: string;
 };
 
-export type OStateLeaseInvocation<T> =
+export type AurotroneStateLeaseInvocation<T> =
   | {
       kind: "native";
-      options: OStateLeaseOptions;
-      run: (lease: OStateLeaseContext, identity: OStateLeaseIdentity) => Promise<T>;
+      options: AurotroneStateLeaseOptions;
+      run: (lease: AurotroneStateLeaseContext, identity: AurotroneStateLeaseIdentity) => Promise<T>;
     }
   | {
       kind: "worker";
-      options: OStateLeaseOptions;
-      context: OStateWorkerContext;
+      options: AurotroneStateLeaseOptions;
+      context: AurotroneStateWorkerContext;
       run: (
-        lease: OStateAsyncLeaseContext,
-        identity: OStateLeaseIdentity,
+        lease: AurotroneStateAsyncLeaseContext,
+        identity: AurotroneStateLeaseIdentity,
       ) => Promise<T>;
     };
 
 const MIN_LEASE_MS = 1_000;
-function invalidInput(message: string): OStateLeaseError {
-  return new OStateLeaseError(message, { code: "AUROTRONE_STATE_LEASE_INVALID_INPUT" });
+function invalidInput(message: string): AurotroneStateLeaseError {
+  return new AurotroneStateLeaseError(message, { code: "AUROTRONE_STATE_LEASE_INVALID_INPUT" });
 }
 
 function validateDuration(value: number, label: string, minimum: number, maximum: number): number {
@@ -59,7 +59,7 @@ function validateNonEmptyString(value: unknown, label: string): string {
   return value;
 }
 
-export function validateOStateLeaseOptions(options: OStateLeaseOptions) {
+export function validateAurotroneStateLeaseOptions(options: AurotroneStateLeaseOptions) {
   const database = options.database;
   const leaseLabel =
     options.leaseLabel === undefined

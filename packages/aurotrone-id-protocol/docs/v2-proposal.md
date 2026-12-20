@@ -6,16 +6,16 @@ proposed semantics, not assigned fields, endpoints or error codes.
 
 ## Cutover and recovery decisions
 
-Cut over before launch. Accounts can stay, but each assistant enrolls afresh under a new root.
+Cut over before launch. Accounts can stay, but each auro enrolls afresh under a new root.
 Replace kits, approve devices and nodes again, and invite members again. Retire v1 admission
 and close existing v1 sessions at cutover. Never translate a v1 pin, signature, grant or
 session into v2 authority. An unsupported peer must update and enroll, not negotiate down.
 
-After cutover, a assistant belongs to the **complete, current installation**, not the hardware.
+After cutover, a auro belongs to the **complete, current installation**, not the hardware.
 Move the installation or restore a complete backup on another computer, VPS or container
-host without changing the assistant ID, hostname, generation or current grants. Stop the old
+host without changing the auro ID, hostname, generation or current grants. Stop the old
 Gateway if possible, then start the restored one. There is no Move button, owner-approved migration,
-hardware check, reset or unlink step. A recovery kit alone cannot move a assistant.
+hardware check, reset or unlink step. A recovery kit alone cannot move a auro.
 
 Choose the action that matches the problem:
 
@@ -27,8 +27,8 @@ Choose the action that matches the problem:
 - **Reset all remote access** when trust is lost. Initiate at the Gateway and independently
   approve the exact reset through the owning Aurotrone ID account. Neither step alone
   suffices. No old kit or working remote client is required.
-- **[Unlink](#account-unlink)** from the account to retire the assistant ID permanently, for
-  any reason, whether the Gateway is online or offline. Do not unlink to move a assistant.
+- **[Unlink](#account-unlink)** from the account to retire the auro ID permanently, for
+  any reason, whether the Gateway is online or offline. Do not unlink to move a auro.
 
 ## Portable identity and active registration
 
@@ -37,12 +37,12 @@ external owner's kit separate. A data-only copy, the account, a kit, or an old b
 alone cannot establish current authority. Moving an installation does not change keys
 or advance the trust generation. Signing upgrades and resets are separate operations.
 
-Discovery allows one renewable active registration per assistant. Each Gateway run creates a
+Discovery allows one renewable active registration per auro. Each Gateway run creates a
 fresh run identity outside the copied installation and backups. A copied registration
 or saved session cannot resume the old run. **The first valid registration wins.** Concurrent
 starts must resolve atomically. Only the current run can renew or release its registration;
 a delayed renewal, release or write from an earlier run cannot displace a later holder.
-Starting a second copy never evicts a live holder. Report that the assistant is already active
+Starting a second copy never evicts a live holder. Report that the auro is already active
 elsewhere, not that the second installation is local-only.
 
 The production registration lasts 300 seconds. Discovery reports a conservative 299-second
@@ -58,7 +58,7 @@ A newer local or published change must not be silently overwritten. If the copie
 current authority cannot be established, or a reset is pending, block normal ID access
 until reconciled. Expiry during an interrupted reset must not let another copy take over
 with the retired state. An older backup cannot republish stale keys, restore a revoked grant,
-undo a reset or revive an unlinked assistant. A lease never grants membership.
+undo a reset or revive an unlinked auro. A lease never grants membership.
 
 Only the holder can serve Aurotrone ID clients or publish Gateway updates. Check that
 registration at admission, renewal, publication and before ID-dependent effects. Stop
@@ -74,39 +74,39 @@ like the running installation. A valid key proves possession, not which computer
 
 ### Gateway signing key exposure
 
-Anyone who can run commands as the Gateway's OS user can read `o-id/gateway-v2.key`
+Anyone who can run commands as the Gateway's OS user can read `aurotrone-id/gateway-v2.key`
 in the state directory, including members using an unsandboxed tool-enabled agent.
 Protect the staged `gateway-v2.next.key`, `endpoint.key`, its staged copy and the
-node keys under `node-o-id/` too. Refuse access through built-in file tools,
-including sandbox file bridges. That guard does not block shell access. On assistants with
-members, [sandbox their tools](https://docs.o.ai/gateway/sandboxing) without
+node keys under `node-aurotrone-id/` too. Refuse access through built-in file tools,
+including sandbox file bridges. That guard does not block shell access. On auros with
+members, [sandbox their tools](https://docs.aurotrone.ai/gateway/sandboxing) without
 mounting the state directory or granting host execution.
 
 The signing key alone can take remote access offline through forged newer state and
-impersonate the assistant while the real Gateway does not hold the registration. It cannot
-read data, change roles or membership, or approve devices on the real assistant. Secure
+impersonate the auro while the real Gateway does not hold the registration. It cannot
+read data, change roles or membership, or approve devices on the real auro. Secure
 the host and perform a full remote access reset after key exposure.
 
 ## Proposed trust model
 
-Trust Discovery and the signed-in Aurotrone ID account to tell a device which assistant is
+Trust Discovery and the signed-in Aurotrone ID account to tell a device which auro is
 its own and where to find it: the current binding and pin, route and Gateway key.
 Clients do not need a separate trusted record or a history of bindings.
 
 **Discovery and the account alone can never let anyone in.** The Gateway requires
-something only the owner has: local control of the assistant’s machine, an already-enrolled
+something only the owner has: local control of the auro’s machine, an already-enrolled
 device or the recovery kit. It checks the new device’s proof and the exact approval or
 kit signature before enrollment, then enforces live grants at admission and use. Reset
 still requires both local initiation and fresh account approval of that exact reset.
 
 An iroh endpoint identifies a transport peer, not a grant. Bind it to the signed
 enrollment and require fresh mutual channel proof before application traffic. Changing
-a route does not change membership. A reset keeps the assistant ID but retires every old grant.
+a route does not change membership. A reset keeps the auro ID but retires every old grant.
 
 ## Browser channel proof (isolated integration)
 
-The browser and Gateway negotiate `o/tunnel/2` for this exchange. The existing
-`o/tunnel/1` transport is unchanged and is not a fallback. Enroll through the
+The browser and Gateway negotiate `aurotrone/tunnel/2` for this exchange. The existing
+`aurotrone/tunnel/1` transport is unchanged and is not a fallback. Enroll through the
 separate account and enrollment path first. A transport endpoint alone is not a grant.
 
 On each established connection both parties obtain the 32-byte `tls-exporter` channel
@@ -156,7 +156,7 @@ The software adapter encrypts the expanded key with a per-device, non-extractabl
 key. Signing still exposes plaintext to the software provider in memory.
 
 `signer.sign(context)` and `verifyBrowserDeviceProof(approvedKeys, context, proof, verifier)`
-use `browserDeviceSigningBytes`: UTF-8 of `o/browser-device/v2` followed by a zero
+use `browserDeviceSigningBytes`: UTF-8 of `aurotrone/browser-device/v2` followed by a zero
 byte and UTF-8 JCS of `v` (2), `profile` (`Ed25519+ML-DSA-87`), `keys`, `auroId`,
 `generation`, `role` (`owner` or `member`), `purpose` (`enroll`, `channel` or `statement`)
 and `payload`. Keys and proofs each contain exactly `ed25519` and `mlDsa87`. Binary fields
@@ -167,7 +167,7 @@ challenge or canonical statement and check freshness and current grants separate
 ## Proposed signed statements
 
 Sign a domain-separated, deterministic encoding of the entire unsigned statement: protocol
-and version, kind, crypto profile, signer key or key pair and role, assistant ID, generation
+and version, kind, crypto profile, signer key or key pair and role, auro ID, generation
 and typed body.
 Bind each mutation to its exact predecessor revision and digest and to a unique operation ID.
 Cover any validity bounds in the signature. Reject ambiguous encodings, duplicate or unknown
@@ -187,7 +187,7 @@ Never select a weaker profile from unverified input.
   set digest. A mirror snapshot never overrides local revocations. A stale writer must
   reload and obtain a new approval for changed content, not silently rebase a signature.
 - **Reset:** old Gateway signs the exact old binding digest and successor binding and
-  snapshot digests, preserving assistant ID and hostname. Require a fresh root and Gateway key,
+  snapshot digests, preserving auro ID and hostname. Require a fresh root and Gateway key,
   a new generation, a new root signature on the binding and new Gateway signature on the
   publication. Old-key evidence explains discontinuity; it cannot authorize publication
   alone. Clients must enroll again under the new generation.
@@ -200,13 +200,13 @@ Never select a weaker profile from unverified input.
    short-lived code. Open the URL on a separate device and enter the code there.
    The code identifies the pending request; it is not owner approval.
 2. On the independent Aurotrone ID surface, require the owning account to reauthenticate,
-   verify the named assistant and hostname, and explicitly approve the exact reset. Show the
+   verify the named auro and hostname, and explicitly approve the exact reset. Show the
    verified impact before confirmation: **All Aurotrone ID devices, including yours, lose
    access. Members, kits, invites, pending approvals, nodes and ID sessions become invalid.
-   Work relying on those grants stops. The assistant keeps its address and data. Independent
+   Work relying on those grants stops. The auro keeps its address and data. Independent
    self-hosted access and work continue.** Saving the new kit is a separate acknowledgment.
    Bind approval to the operation, exact predecessor and prepared successor, not just a
-   login, code, account or assistant. Changed plans require new confirmation.
+   login, code, account or auro. Changed plans require new confirmation.
 3. Serialize with registration changes, unlink and other authority changes. Discovery
    independently verifies the active holder, owning account, reauthentication, unexpired
    approval and exact plan. The Gateway rechecks local initiation, holder, impact consent,
@@ -234,7 +234,7 @@ and grants, expected decision and resulting state. Run independent producers and
 in both directions. Include these cases, not just successful signature checks:
 
 - Same statement across runtimes; reject duplicate fields, invalid text, out-of-range
-  counters, changed kind, assistant, generation, role or profile, partial proofs and v1 input.
+  counters, changed kind, auro, generation, role or profile, partial proofs and v1 input.
 - Verify software and native browser proofs across engines and native clients in both
   directions. Reject either signature alone, either invalid signature, mixed device keys,
   signatures over different bytes and attempts to switch signer class. Confirm Ed25519
@@ -251,8 +251,8 @@ in both directions. Include these cases, not just successful signature checks:
   release or publication. Stop ID service on holder loss, including expiry while offline.
 - Reject kit-only takeover, stale binding or grants, a revoked device after restore and
   a copy predating reset or unlink. Test account Unlink online and offline for any reason.
-  Retry safely and confirm no copy restores the retired assistant. Reuse the hostname with
-  a new assistant ID and generation on the same account. Reject a different account, the
+  Retry safely and confirm no copy restores the retired auro. Reuse the hostname with
+  a new auro ID and generation on the same account. Reject a different account, the
   retired ID or generation, and the old devices, invitations and routes.
 - Exercise local UI and host CLI initiation over SSH. Reject ID-tunnel initiation, a code
   without independent reauthentication and approval, wrong account, changed plan, expired
@@ -285,13 +285,13 @@ key on the Gateway. Member kits have only a recovery registration. An account, G
 recovery signature or unregistered key is not external proof of ownership.
 
 Derive the initial ownership key **before** encoding the kit. Use HKDF-SHA-256 on the same
-32-byte secret as recovery, salt `o/ownership/v2`, info UTF-8 JCS of `accountId`,
+32-byte secret as recovery, salt `aurotrone/ownership/v2`, info UTF-8 JCS of `accountId`,
 `auroId`, `generation`, `profile` (`ML-DSA-87`) and `keyRevision` (initially 0). Use the
 32-byte result as the pure ML-DSA-87 seed. No pin or current binding enters this derivation.
 `kitKeyId(purpose, publicKey)` commits to `{profile, purpose, publicKey}` with purpose
 `ownership` or `client-recovery`. `initialTrustPin(identity, ownerKeyId, gatewayKeyId)`
 commits to `{accountId, auroId, generation, ownerKeyId, gatewayKeyId}` at setup. These
-commitments are SHA-256 of UTF-8 `o/key-id/v2` or `o/initial-trust/v2`,
+commitments are SHA-256 of UTF-8 `aurotrone/key-id/v2` or `aurotrone/initial-trust/v2`,
 respectively, one zero byte and UTF-8 JCS of the indicated fields. Binary values use
 unpadded base64url. The initial `rootPin` stays unchanged through upgrades. Clients can
 get it from the signed-in account’s current binding. Recovery includes this immutable pin,
@@ -299,7 +299,7 @@ not a rolling key ID. `ownerPublicKey(kit, context, keyRevision, provider)` deri
 public key for a trusted revision; a revision number never authorizes a change.
 
 `proveOwnership(kit, expected, provider)` signs only a scoped `OwnershipChallenge`.
-Use UTF-8 `o/ownership-proof/v2`, one zero byte and UTF-8 JCS of `v: 2`,
+Use UTF-8 `aurotrone/ownership-proof/v2`, one zero byte and UTF-8 JCS of `v: 2`,
 `profile: "ML-DSA-87"`, the five owner context fields, `ownerKeyId`, `keyRevision`,
 `bindingDigest`, `audience`, `challenge` and `intent`. Use a fresh random 32-byte
 challenge, 32-byte IDs and digests, and a nonblank verifier audience. `prove-ownership`
@@ -316,7 +316,7 @@ account and registration at commit. A signature is not a session or an operation
 
 For a planned upgrade require both this owner approval and independent current Gateway
 approval over the same predecessor and successor, with proof of the successor keys. Check
-the active holder, assistant, hostname, generation, initial pin and owner. Advance signing key
+the active holder, auro, hostname, generation, initial pin and owner. Advance signing key
 IDs and revisions without resetting grants, memberships, kit registrations or automations.
 Carry registrations forward atomically; discard pending proofs bound to the old digest.
 Never accept a Gateway-only owner replacement. Portability requires no signing upgrade.
@@ -331,10 +331,10 @@ HKDF, sorted JSON and WebCrypto generated the independent IDs and transcript dig
 
 ## Account Unlink
 
-Offer **Unlink** in the owning Aurotrone ID account, whether the assistant is online or
+Offer **Unlink** in the owning Aurotrone ID account, whether the auro is online or
 offline, even if both the host and recovery kit are lost. Require a fresh authorization-code
 sign-in with recent `auth_time` (the same rule as reset approval) and explicit confirmation
-of the selected assistant and permanent loss of its remote identity. Account control is sufficient.
+of the selected auro and permanent loss of its remote identity. Account control is sufficient.
 No recovery kit, owner device or Gateway signature is required. A local Control UI or CLI
 shortcut only opens this account flow. It cannot authorize the operation, and is not
 available over the tunnel. The machine-signed [v1 unlink](discovery.md#unlinking) is unchanged.
@@ -342,22 +342,22 @@ available over the tunnel. The machine-signed [v1 unlink](discovery.md#unlinking
 Discovery checks the owning account, confirmation, hostname and current binding digest
 at commit. Serialize with setup, publication, upgrade, reset and registration lease changes.
 Atomically record the outcome under the account and operation ID, permanently retire
-the assistant ID, withdraw routing and end the registration. Reconcile a lost response
+the auro ID, withdraw routing and end the registration. Reconcile a lost response
 against the recorded outcome, not a second operation. Do not expose account information
 or credentials in public retirement responses.
 
 Only the same account can reuse the hostname (`<name>-<account tag>.<domain>`) in
-normal setup. Discovery requires a new assistant ID and a fresh generation. The account
-tag stays reserved to its owner. Reusing the address never restores the retired assistant:
+normal setup. Discovery requires a new auro ID and a fresh generation. The account
+tag stays reserved to its owner. Reusing the address never restores the retired auro:
 reject its devices, invitations and routes even when the hostname matches. An old
 copy cannot reclaim the address or retire the replacement.
 
-On renewal or next startup, a definitive retirement from Discovery for this assistant ends
+On renewal or next startup, a definitive retirement from Discovery for this auro ends
 remote access. Stop the tunnel and clear v2 registration, grants and trust. A missing
 route, refused lease or network error is not retirement. Keep local data, configuration
 and automations; work depending on remote access follows the usual access-loss rules.
 Members see a connection error. To enable remote access again, use normal setup.
-Unlink never grants access, moves a assistant, wipes a machine or proves it has stopped running.
+Unlink never grants access, moves a auro, wipes a machine or proves it has stopped running.
 
 ## Joint binding evidence (local proposal)
 
@@ -372,7 +372,7 @@ Gateway keys. Keep the owner kit on the client. Never send a private key between
   and owner `keyRevision` at zero with a null `predecessorDigest`.
 - **Upgrade:** supply `kind: "upgrade"`, the verified `current` binding and separately
   pinned `currentDigest`. Never let the submitted receipt select the predecessor. Keep
-  the account, assistant, hostname, generation and initial pin. Advance the binding revision
+  the account, auro, hostname, generation and initial pin. Advance the binding revision
   once and the ownership derivation revision only when its public key changes. Require a
   key change; reject crossing the two roles. The owner client checks the proposed owner
   key against its own kit at that revision before approval. No reset intent is supported.
@@ -385,14 +385,14 @@ Gateway keys. Keep the owner kit on the client. Never send a private key between
   challenge expiry and single use. Persist the new binding and unchanged relationships
   together. Reject stale or forked publications, including after restart.
 
-`bindingDigest` is SHA-256 of UTF-8 `o/assistant-binding/v2`, one zero byte and UTF-8
-JCS of `binding`: `v: 2`, `kind: "assistant-binding"`, `profile: "ML-DSA-87"`, the five
+`bindingDigest` is SHA-256 of UTF-8 `aurotrone/auro-binding/v2`, one zero byte and UTF-8
+JCS of `binding`: `v: 2`, `kind: "auro-binding"`, `profile: "ML-DSA-87"`, the five
 owner context fields, hostname, both public keys, both revisions, predecessor and grant
 digests. Binary fields use unpadded base64url. `owner` is the successor challenge for
 `proveOwnership`; `gateway` is the byte string for the corresponding Gateway signature.
 Both cover the new digest. For upgrades also sign `currentOwner` and `currentGateway`
 with the incumbent keys over the old and new digests, even when one key is unchanged.
-The Gateway signs UTF-8 `o/gateway-binding/v2`, one zero byte and UTF-8 JCS of
+The Gateway signs UTF-8 `aurotrone/gateway-binding/v2`, one zero byte and UTF-8 JCS of
 `v: 2`, `profile: "ML-DSA-87"`, `role: "gateway"`, `intent`, `bindingDigest`, `audience`,
 `challenge` and, only for incumbent approval, `successorDigest` from the paired challenge.
 
@@ -416,7 +416,7 @@ one owner matching the pinned account. Each subject supplies:
   incarnation. Rejoining requires a new grant, new device approvals and a separately
   approved registration before recovery can resume.
 - `registration`: the independently approved Gateway record for this exact account,
-  role, grant ID, assistant, generation, initial pin and binding digest, with `recoveryKey`.
+  role, grant ID, auro, generation, initial pin and binding digest, with `recoveryKey`.
   Use `null` for a member without a kit. Do not infer approval from submitted keys.
   Before an initial binding exists use `bindingDigest: null` on both the context and
   prepared registration. This cannot produce a recovery grant.
@@ -437,7 +437,7 @@ subjects, nodes}`. Each subject flattens the four grant fields, `devices` and th
 and nodes by `nodeId` in ascending UTF-16 code-unit order, without locale folding. Reject
 duplicate accounts, grant IDs, node IDs, node keys and reused device or recovery keys.
 Use canonical unpadded base64url. `grantDigest` is SHA-256 of UTF-8
-`o/grant-snapshot/v2`, a zero byte and UTF-8 `text`. It excludes binding keys,
+`aurotrone/grant-snapshot/v2`, a zero byte and UTF-8 `text`. It excludes binding keys,
 the rolling binding digest, revision counters, pending requests and notices.
 
 Pass this live `grantDigest` to `prepareAuroBinding`. Discovery compares it to the
@@ -476,7 +476,7 @@ v1 behavior is implied.
    binding transition. An older concurrent writer must reload. Keep request authentication,
    freshness policy, operation deduplication and local revocation checks separate.
 
-The Gateway signs UTF-8 `o/grant-publication/v2`, one zero byte and UTF-8 JCS of
+The Gateway signs UTF-8 `aurotrone/grant-publication/v2`, one zero byte and UTF-8 JCS of
 `{v: 2, kind: "grant-publication", profile: "ML-DSA-87", bindingDigest, predecessorDigest,
 membershipRevision, grantDigest, issuedAtMs}`. Add `signature` (4627 bytes) for the wire
 record. Binary values use unpadded base64url. The returned `GrantCheckpoint` contains
@@ -537,11 +537,11 @@ For the same membership revision, including refresh and joint key rotation, the 
 must be unchanged. Publish changed rows only with a higher membership revision. The
 Gateway must independently check that the rows and grant commitment agree before signing.
 
-The projection digest is SHA-256 of UTF-8 `o/discovery-rows/v2`, a zero byte and
+The projection digest is SHA-256 of UTF-8 `aurotrone/discovery-rows/v2`, a zero byte and
 UTF-8 JCS of the four lists. The signed body contains `v: 2`, `profile: "ML-DSA-87"`,
 `kind: "discovery-projection"`, `bindingDigest`, `publicationDigest`, `predecessorDigest`
 (the previous projection digest or null) and `projection`. For both projection and route,
-sign UTF-8 `o/<kind>/v2`, a zero byte and UTF-8 JCS of the body with the current
+sign UTF-8 `aurotrone/<kind>/v2`, a zero byte and UTF-8 JCS of the body with the current
 Gateway key. Add the 4627-byte `signature` as unpadded base64url and transmit exact JCS.
 
 The server route has its own `previous` checkpoint. Call `signDiscoveryRoute(state,
@@ -572,7 +572,7 @@ server route checkpoint. Refuse missing or divergent state; never infer it from 
 submitted proof. The Gateway must also pin its exact local recovery-store predecessor.
 
 1. On the active installation generate a fresh Gateway key. On the independent owner client
-   call `issueOwnerKit` for the same assistant and account, new generation and new Gateway key
+   call `issueOwnerKit` for the same auro and account, new generation and new Gateway key
    ID. Derive the public recovery key from that same kit and confirm it was saved. Never
    send the kit or private keys to the Gateway. The client checks its own keys, pin and
    the complete proposed reset before signing.
@@ -589,16 +589,16 @@ submitted proof. The Gateway must also pin its exact local recovery-store predec
    operationId, challenge, audience})` with the confirmed plan, a unique operation ID,
    fresh public 32-byte challenge and expected verifier. **Never use the short-lived
    pairing code as a challenge or operation ID.** Keep it out of the transcript, receipt and logs.
-   The new generation starts at binding and owner key revision zero with the same assistant,
+   The new generation starts at binding and owner key revision zero with the same auro,
    hostname and owner account and a newly computed initial pin.
 4. The successor Gateway signs the new generation's first publication, empty projection
    (all four lists empty) and explicit server route using the existing helpers with the
    plan's binding and digest and `previous: null`. These are provisional, not permission
-   to replace a assistant. `proof = await plan.prepareProof({publication, projection, route},
+   to replace a auro. `proof = await plan.prepareProof({publication, projection, route},
    verifier)` checks the three records. It rejects nonempty public rows. Discovery cannot
    infer the private owner-only inventory from its commitment; the local check in step 2
    and independent confirmation of that exact successor are required.
-5. The retiring Gateway signs `proof.currentGateway`: UTF-8 `o/reset-remote-access/v2`,
+5. The retiring Gateway signs `proof.currentGateway`: UTF-8 `aurotrone/reset-remote-access/v2`,
    a zero byte and UTF-8 JCS of `{v: 2, kind: "reset-remote-access", profile: "ML-DSA-87",
    before, after, operationId, challenge, audience}`. Each side commits to `bindingDigest`,
    `publicationDigest`, `grantDigest`, `projectionDigest`, `routeDigest`, `membershipRevision`,
@@ -632,7 +632,7 @@ use unpadded base64url. It catches damage, not forgery. Preserve the exact text.
 
 `withClientRecoverySeed(text, expected, consume)` reconstructs the artifact against the
 expected context before calling the client-side consumer. HKDF-SHA-256 uses the secret,
-UTF-8 salt `o/client-recovery/v2` and UTF-8 JCS of the context plus `v` and `kind`
+UTF-8 salt `aurotrone/client-recovery/v2` and UTF-8 JCS of the context plus `v` and `kind`
 as info. The 32-byte output is cleared when the callback settles. Never send the artifact
 or seed to the Gateway. Strings and copies made by a consumer cannot be cleared by the codec.
 
@@ -657,7 +657,7 @@ check the live grant. Create a short-lived pending request for the new browser p
   The Gateway supplies the live grant. The client checks its own identity and endpoint.
 
 `clientRecoveryEnrollmentForRequest(request)` computes the eight fields above. Hash UTF-8
-`o/client-recovery/request/v2`, one zero byte and UTF-8 JCS of the flat request
+`aurotrone/client-recovery/request/v2`, one zero byte and UTF-8 JCS of the flat request
 plus `v: 2`, `kind: "client-recovery-request"` and `profile: "Ed25519+ML-DSA-87"`.
 The request contains the five kit identity fields, `recoveryKey`, `bindingDigest`,
 `grantId` (unique per incarnation), `scopeDigest`, `predecessorRevision` (nonnegative
@@ -677,7 +677,7 @@ A null decision means no effects. Otherwise consume once, enroll only the return
 under that same grant and record owner notification together. The decision is not a
 session credential. V1 authority and channel admission do not implement this transaction.
 
-The Gateway's `clientRecovery` operations use the existing serialized assistant writer. The
+The Gateway's `clientRecovery` operations use the existing serialized auro writer. The
 trusted setup owner supplies an independently approved public registration and root pin;
 `register` accepts only an account selector. Authentication and live grant lookup are
 owner dependencies, not proof fields. One pending request per account survives restart;
@@ -686,7 +686,7 @@ A rejoined member needs a newly approved key matching the new live grant. Replac
 the old registration drops that incarnation’s devices and pending request atomically.
 `complete` stores the pair, consumes the request and queues a `kit_used` owner notice
 in one replacement. Call `deliverOwnerNotices` after enrollment and at startup; the sink
-must deduplicate by assistant and operation reference, including after a lost acknowledgment.
+must deduplicate by auro and operation reference, including after a lost acknowledgment.
 
 Only the independent reset approval owner can supply the confirmed successor and exact
 predecessor. A local reset stores the replacement public owner registration, no devices,
@@ -715,7 +715,7 @@ A full reset retires the entire predecessor generation, not a public key or pin.
 Missing verified lineage or unavailable inventory blocks reset before commit. Persist
 the retiring lineage and scheduler store key with the local reset.
 The scheduler checks that owner and intent at write admission, suspends matching jobs
-and revokes their standing grants. Record the result through the assistant writer. After an
+and revokes their standing grants. Record the result through the auro writer. After an
 interruption, replay this step before recovering queued work or starting new jobs, even
 if the scheduler committed and only its receipt was lost. `stopRequested` counts stop
 requests, not confirmed exits. Reconcile after settlement; do not clear the reset on
@@ -727,7 +727,7 @@ signer. Its ML-DSA key must differ from the recovery key. The returned object co
 `recovery` (4627-byte ML-DSA-87 signature). The browser transcript above uses `enroll`
 and the UTF-8 JCS payload `{kind: "client-recovery-enrollment", profile: "ML-DSA-87",
 accountId, rootPin, recoveryKey, challenge, requestDigest}`. The kit signs UTF-8
-`o/client-recovery/enroll/v2`, one zero byte and that full browser transcript.
+`aurotrone/client-recovery/enroll/v2`, one zero byte and that full browser transcript.
 
 `verifyClientRecoveryEnrollment(expected, pendingKeys, proof, verifier)` checks all three
 signatures. Reject duplicate JSON fields at decode. Verification is stateless: at commit,
@@ -764,20 +764,20 @@ and reauthentication where this document requires independent approval.
 
 **Authentication.** Fresh credentials come from the authorization-code flow; the
 device-grant ID token does not carry `auth_time`, so a CLI device sign-in cannot approve.
-The Gateway side sends `x-o-registration-holder: <holder>` from
+The Gateway side sends `x-aurotrone-registration-holder: <holder>` from
 its live [registration lease](#portable-identity-and-active-registration); a stale holder
 gets `409 conflict`. The client side sends `authorization: Bearer <credential>` for the
 owning account. A _fresh_ credential is a raw Aurotrone ID ID token (not a `ds_` session)
 whose `auth_time` is at most 300 seconds old; requests marked fresh refuse anything else.
 
-**Reset approval session** (one active request per assistant; a new one replaces the old):
+**Reset approval session** (one active request per auro; a new one replaces the old):
 
-1. Gateway, local operator only: `POST /v2/assistants/:auroId/reset-requests` (holder)
+1. Gateway, local operator only: `POST /v2/auros/:auroId/reset-requests` (holder)
    `{gatewayKeyId, impact, expiresAtMs}`. `gatewayKeyId` names the fresh successor Gateway
    key; `impact` holds the nullable totals of `resetInventory`. Discovery caps expiry at
    ten minutes and answers `201 {requestId, code}`. `code` is eight characters from
    `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, shown once and stored only as a hash.
-2. Client: `POST /v2/reset-requests/lookup` (session of the assistant's owning account)
+2. Client: `POST /v2/reset-requests/lookup` (session of the auro's owning account)
    `{code}` → `{requestId, auroId, hostname, gatewayKeyId, impact, expiresAtMs}`. Any
    other account, a spent or expired code, or more than five failed lookups per request
    gets `404`.
@@ -785,20 +785,20 @@ whose `auth_time` is at most 300 seconds old; requests marked fresh refuse anyth
    `{auroId, accountId, generation: fresh, gatewayKeyId}`: `POST
    /v2/reset-requests/:requestId/keys` (fresh) `{generation, ownerKey, rootPin,
    recoveryKey, acknowledged: {impact: true, savedKit: true}}` → `204`. Once only.
-4. Gateway: `GET /v2/assistants/:auroId/reset-requests/:requestId` (holder) →
+4. Gateway: `GET /v2/auros/:auroId/reset-requests/:requestId` (holder) →
    `{state, keys?, approval?}` with `state` one of `waiting_keys`, `keys`, `planned`,
    `approved`, `published`, `expired`, `cancelled`.
 5. Gateway, with those keys as `PublicationResetOwner.inputs()`: `POST
-   /v2/assistants/:auroId/reset-requests/:requestId/plan` (holder) `{plan, evidence}`, where
+   /v2/auros/:auroId/reset-requests/:requestId/plan` (holder) `{plan, evidence}`, where
    `plan` is the exact `prepareAuroReset` request JSON and `evidence` is the successor
    Gateway's signed `{publication, projection, route}` → `204`. Discovery stores both
    verbatim and checks that `evidence` verifies against the plan's successor binding.
 6. Client: `GET /v2/reset-requests/:requestId` (session) → `{plan, evidence}`. It
    reconstructs the plan, runs `plan.prepareProof(evidence)` to obtain `resetDigest`, checks
-   its own keys, the assistant, hostname and predecessor, and signs `proof.owner`.
+   its own keys, the auro, hostname and predecessor, and signs `proof.owner`.
    `POST /v2/reset-requests/:requestId/approve` (fresh) `{operationId, resetDigest,
    owner}` → `204`. Discovery records the account, `auth_time`, operation and digest.
-7. Gateway, after the local commit: `POST /v2/assistants/:auroId/reset-requests/:requestId/publish`
+7. Gateway, after the local commit: `POST /v2/auros/:auroId/reset-requests/:requestId/publish`
    (holder) `{proof, publication, projection, route}`. Discovery verifies the full reset
    evidence against its current pin and the recorded approval (same operation and digest,
    unexpired), then atomically replaces the pin, installs the successor checkpoints and
@@ -808,16 +808,16 @@ whose `auth_time` is at most 300 seconds old; requests marked fresh refuse anyth
 
 The successor Gateway then acquires a new lease against the new pin.
 
-**Account lookup.** `GET /v2/account/assistants` (session) returns only the owner’s published
-assistants as `[{current, routeText, serverKey}]`. `current` is the reset predecessor, including
+**Account lookup.** `GET /v2/account/auros` (session) returns only the owner’s published
+auros as `[{current, routeText, serverKey}]`. `current` is the reset predecessor, including
 the binding and checkpoints. Use this for both reset and enrollment.
 
-**Client enrollment** (two minutes, one open request per account and assistant):
+**Client enrollment** (two minutes, one open request per account and auro):
 
-1. Client: `POST /v2/assistants/:auroId/enroll-requests` (fresh) `{keys, peerKey, method}`
+1. Client: `POST /v2/auros/:auroId/enroll-requests` (fresh) `{keys, peerKey, method}`
    → `201 {requestId}`. The holder lists requests at the same path with `GET`.
 2. Gateway: `POST .../:requestId/challenge` (holder) `{request, gatewaySignature}`.
-   Sign UTF-8 `o/enrollment-challenge/v2`, a zero byte and UTF-8 JCS of the request
+   Sign UTF-8 `aurotrone/enrollment-challenge/v2`, a zero byte and UTF-8 JCS of the request
    with the bound Gateway key. The client reads both fields with `GET .../:requestId`
    (session), verifies the challenge and signs its digest with both device keys.
 3. **Approve another device:** compare the two groups of four symbols on both devices
@@ -829,7 +829,7 @@ the binding and checkpoints. Use this for both reset and enrollment.
    proof and the kit signature together. The first device after reset can use the new kit.
 4. Gateway: verify the proof and authorization, consume the pending request and commit
    the exact device, endpoint and scope together. `POST .../:requestId/result` (holder)
-   `{ok, route?}`. The new device reads the result and connects over `o/tunnel/2`.
+   `{ok, route?}`. The new device reads the result and connects over `aurotrone/tunnel/2`.
 
 Use the raw 32-byte `requestDigest` for the comparison code, not its base64url text.
 Read complete five-bit groups most significant bit first. Skip 31 and map 0–30 to

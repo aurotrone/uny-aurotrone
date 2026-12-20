@@ -1,58 +1,58 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.AndroidScreenshotFixture
-import ai.o.app.AndroidScreenshotScene
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.GatewayConnectionDisplay
-import ai.o.app.GatewayConnectionHandoff
-import ai.o.app.GatewayModelSummary
-import ai.o.app.GatewayModelUnavailableReason
-import ai.o.app.GatewayTalkSetupIssue
-import ai.o.app.GatewayTalkSetupReadiness
-import ai.o.app.GatewayTalkSetupState
-import ai.o.app.GatewayTalkSetupTargetIssue
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeGatewayTestFixture
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.PersonalSessionPinAccess
-import ai.o.app.R
-import ai.o.app.SecurePrefs
-import ai.o.app.chat.ChatCacheScope
-import ai.o.app.chat.ChatCommandOutbox
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.chat.ChatController
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatMessageCost
-import ai.o.app.chat.ChatOutboxAttachment
-import ai.o.app.chat.ChatOutboxEnqueueResult
-import ai.o.app.chat.ChatOutboxItem
-import ai.o.app.chat.ChatOutboxStatus
-import ai.o.app.chat.ChatThinkingLevelOption
-import ai.o.app.chat.OUTBOX_RENAME_CHANGED_ERROR
-import ai.o.app.chat.OUTBOX_RENAME_UNVERIFIED_ERROR
-import ai.o.app.chat.questionsForSession
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.drainWithMainLooper
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.i18n.NativeStringResources
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.verbatimText
-import ai.o.app.providerQualifiedRef
-import ai.o.app.ui.FoldAwareContent
-import ai.o.app.ui.TabletopPaneBounds
-import ai.o.app.ui.UnifiedChatShellScreen
-import ai.o.app.ui.WindowDisplayFeatureSnapshot
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.testFold
-import ai.o.app.voice.TalkModeManager
+import ai.aurotrone.app.AndroidScreenshotFixture
+import ai.aurotrone.app.AndroidScreenshotScene
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.GatewayConnectionDisplay
+import ai.aurotrone.app.GatewayConnectionHandoff
+import ai.aurotrone.app.GatewayModelSummary
+import ai.aurotrone.app.GatewayModelUnavailableReason
+import ai.aurotrone.app.GatewayTalkSetupIssue
+import ai.aurotrone.app.GatewayTalkSetupReadiness
+import ai.aurotrone.app.GatewayTalkSetupState
+import ai.aurotrone.app.GatewayTalkSetupTargetIssue
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.PersonalSessionPinAccess
+import ai.aurotrone.app.R
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.chat.ChatCacheScope
+import ai.aurotrone.app.chat.ChatCommandOutbox
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.chat.ChatController
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatMessageCost
+import ai.aurotrone.app.chat.ChatOutboxAttachment
+import ai.aurotrone.app.chat.ChatOutboxEnqueueResult
+import ai.aurotrone.app.chat.ChatOutboxItem
+import ai.aurotrone.app.chat.ChatOutboxStatus
+import ai.aurotrone.app.chat.ChatThinkingLevelOption
+import ai.aurotrone.app.chat.OUTBOX_RENAME_CHANGED_ERROR
+import ai.aurotrone.app.chat.OUTBOX_RENAME_UNVERIFIED_ERROR
+import ai.aurotrone.app.chat.questionsForSession
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.drainWithMainLooper
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.i18n.NativeStringResources
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.verbatimText
+import ai.aurotrone.app.providerQualifiedRef
+import ai.aurotrone.app.ui.FoldAwareContent
+import ai.aurotrone.app.ui.TabletopPaneBounds
+import ai.aurotrone.app.ui.UnifiedChatShellScreen
+import ai.aurotrone.app.ui.WindowDisplayFeatureSnapshot
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.testFold
+import ai.aurotrone.app.voice.TalkModeManager
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -2519,15 +2519,15 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchSheetSurfaceAndLastRowStayInSafePanes() = assertBranchPanes(LayoutDirection.Ltr)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchSheetSurfaceAndLastRowStayInRtlSafePanes() = assertBranchPanes(LayoutDirection.Rtl)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchSheetRealRowSwitchesTheLiteralFixture() =
     withBranchRequests { _, calls, _ ->
       openBranchSheet(calls)
@@ -2599,11 +2599,11 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsHeldTouchAfterUnsafeRecovery() = assertTerminalBranchInput(keyboard = false)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsHeldEnterAfterUnsafeRecovery() = assertTerminalBranchInput(keyboard = true)
 
   private fun assertTerminalBranchInput(keyboard: Boolean) {
@@ -2680,19 +2680,19 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedSelectionAcrossAuthoritativeAba() = assertStaleBranchTarget(refresh = false, aba = true)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedRefreshAcrossAuthoritativeAba() = assertStaleBranchTarget(refresh = true, aba = true)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedSelectionAfterSessionChange() = assertStaleBranchTarget(refresh = false, aba = false)
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsQueuedRefreshAfterSessionChange() = assertStaleBranchTarget(refresh = true, aba = false)
 
   private fun assertStaleBranchTarget(
@@ -2771,7 +2771,7 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRejectsSavedSelectionAfterUnsafeRecovery() =
     withBranchRequests { _, calls, _ ->
       val old = openBranchSheet(calls)
@@ -2796,7 +2796,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningRefreshesAndDismissesWithoutAdmin() =
     withBranchRequests { model, calls, _ ->
       composeRule.runOnIdle { runtimeScopes().value = listOf("operator.read") }
@@ -2812,7 +2812,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchRowsDisableForPendingRun() =
     withBranchRequests { model, calls, _ ->
       val assertDraft = prepareBranchEligibilityDraft()
@@ -2841,7 +2841,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchRowsDisableUntilOutboxRestored() =
     withBranchRequests { model, calls, _ ->
       val assertDraft = prepareBranchEligibilityDraft()
@@ -2872,7 +2872,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchRowsRespectCanonicalOutboxScope() =
     withBranchRequests { model, calls, _ ->
       val assertDraft = prepareBranchEligibilityDraft()
@@ -2994,7 +2994,7 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchSelectionRechecksAuthoritativeEligibilityBeforeQueuedDispatch() =
     withBranchRequests { _, calls, _ ->
       val cases = listOf("admin", "loading", "active", "missing", "switching")
@@ -3022,12 +3022,12 @@ class ChatComposerLayoutTest {
             }
 
             "active" -> {
-              controllerFlow<List<ai.o.app.chat.SessionBranch>>("_sessionBranches").value =
+              controllerFlow<List<ai.aurotrone.app.chat.SessionBranch>>("_sessionBranches").value =
                 branches.map { it.copy(active = it.leafEntryId == "android-screenshot-branch-02") }
             }
 
             "missing" -> {
-              controllerFlow<List<ai.o.app.chat.SessionBranch>>("_sessionBranches").value =
+              controllerFlow<List<ai.aurotrone.app.chat.SessionBranch>>("_sessionBranches").value =
                 branches.filterNot { it.leafEntryId == "android-screenshot-branch-02" }
             }
           }
@@ -3039,7 +3039,7 @@ class ChatComposerLayoutTest {
           runtimeScopes().value = listOf("operator.admin")
           controllerFlow<Boolean>("_sessionBranchesLoading").value = false
           controllerFlow<Boolean>("_sessionBranchSwitching").value = false
-          controllerFlow<List<ai.o.app.chat.SessionBranch>>("_sessionBranches").value = branches
+          controllerFlow<List<ai.aurotrone.app.chat.SessionBranch>>("_sessionBranches").value = branches
           dialog.onBackPressedDispatcher.onBackPressed()
         }
         composeRule.onNode(isDialog()).assertDoesNotExist()
@@ -3058,7 +3058,7 @@ class ChatComposerLayoutTest {
     }
 
   @Test
-  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "w800dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun branchOpeningPreservesAdmittedSwitchAndReplacementWindow() =
     withBranchRequests(hold = "sessions.branches.switch") { _, calls, release ->
       val old = openBranchSheet(calls)
@@ -3097,7 +3097,7 @@ class ChatComposerLayoutTest {
   @Config(
     sdk = [34],
     qualifiers = "w1000dp-h1000dp-mdpi",
-    instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"],
+    instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"],
   )
   fun branchSelectionSemanticsFollowSuccessfulSwitchAndReopen() {
     withBranchRequests { _, calls, _ ->
@@ -3129,7 +3129,7 @@ class ChatComposerLayoutTest {
   @Config(
     sdk = [34],
     qualifiers = "w1000dp-h1000dp-mdpi",
-    instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"],
+    instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"],
   )
   fun branchSelectionSemanticsRemainDistinctWhenReadOnly() {
     withBranchRequests { model, calls, _ ->
@@ -3927,7 +3927,7 @@ class ChatComposerLayoutTest {
     composeRule.onNodeWithContentDescription(nativeString("Pin model")).performClick()
     provider.assertIsDisplayed()
     composeRule.onNodeWithContentDescription(nativeString("Providers")).assertDoesNotExist()
-    composeRule.runOnIdle { controllerFlow<List<ai.o.app.GatewayModelSummary>>("_modelCatalog").value = emptyList() }
+    composeRule.runOnIdle { controllerFlow<List<ai.aurotrone.app.GatewayModelSummary>>("_modelCatalog").value = emptyList() }
     composeRule.onNodeWithContentDescription(nativeString("Providers")).assertDoesNotExist()
     editor.assertTextEquals("Keep this draft")
   }
@@ -4055,14 +4055,14 @@ class ChatComposerLayoutTest {
           .getDeclaredField("talkMode\$delegate")
           .apply { isAccessible = true }
           .get(runtime)
-          as Lazy<ai.o.app.voice.TalkModeManager>
+          as Lazy<ai.aurotrone.app.voice.TalkModeManager>
       ).value
     // Seed only the existing config cache; startup and status still belong to the real manager.
     val config =
-      ai.o.app.voice.TalkModeGatewayConfigParser.parse(
+      ai.aurotrone.app.voice.TalkModeGatewayConfigParser.parse(
         Json.parseToJsonElement("""{"talk":{"realtime":{"model":"gpt-live-1-codex"}}}""").jsonObject,
       )
-    val cacheClass = Class.forName("ai.o.app.voice.TalkConfigCache")
+    val cacheClass = Class.forName("ai.aurotrone.app.voice.TalkConfigCache")
     val cache =
       cacheClass
         .getDeclaredConstructor(config.javaClass, Boolean::class.javaPrimitiveType)
@@ -4071,7 +4071,7 @@ class ChatComposerLayoutTest {
 
     @Suppress("UNCHECKED_CAST")
     val cacheOwner =
-      ai.o.app.voice.TalkModeManager::class.java
+      ai.aurotrone.app.voice.TalkModeManager::class.java
         .getDeclaredField("configCache")
         .apply { isAccessible = true }
         .get(manager) as java.util.concurrent.atomic.AtomicReference<Any>
@@ -6343,7 +6343,7 @@ class ChatComposerLayoutTest {
   }
 
   @Test
-  @Config(qualifiers = "en-rUS-w360dp-h800dp-mdpi", instrumentedPackages = ["ai.o.app.AndroidScreenshotFixture"])
+  @Config(qualifiers = "en-rUS-w360dp-h800dp-mdpi", instrumentedPackages = ["ai.aurotrone.app.AndroidScreenshotFixture"])
   fun deliveryTransitionsKeepRoleGeometryInFullChatScreen() =
     withReaderHistory(
       assistantCount = 1,

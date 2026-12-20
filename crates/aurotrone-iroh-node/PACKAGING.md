@@ -5,7 +5,7 @@ an in-place build through the Gateway's existing loader fallback.
 
 For local development, run `pnpm build:iroh` from the repository root. It uses this
 crate's pinned Rust toolchain and skips a current native binary. This is not part
-of the default build. See [source checkout setup](https://docs.aurotrone.eu.cc/gateway/remote#aurotrone-id-from-a-source-checkout).
+of the default build. See [source checkout setup](https://docs.aurotrone.ai/gateway/remote#aurotrone-id-from-a-source-checkout).
 
 ## Recommendation
 

@@ -2,7 +2,7 @@ import { createOperationalRunInstanceRef } from "../src/agents/admitted-run-cont
 import { wrapToolWithGatewayCallerIdentity } from "../src/agents/tools/gateway-caller-context.js";
 import { createMessageTool } from "../src/agents/tools/message-tool-execution.js";
 import type { InternalChannelThreadingToolContext } from "../src/channels/threading-tool-context-internal.js";
-import type { OConfig } from "../src/config/types.js";
+import type { AurotroneConfig } from "../src/config/types.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../src/gateway/agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -92,7 +92,7 @@ export function createMessageReadAuthority<T extends InternalChannelThreadingToo
     wrap,
     revokeTurn,
     releaseClaim,
-    createTool: (config: OConfig) => wrap(createMessageTool({ ...options, config })),
+    createTool: (config: AurotroneConfig) => wrap(createMessageTool({ ...options, config })),
     dispose: () => {
       revokeTurn();
       releaseClaim();

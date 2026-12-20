@@ -1,35 +1,35 @@
-import { logTypingFailure } from "o/plugin-sdk/channel-feedback";
+import { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
 import {
   createChannelPartialDeliveryError,
   formatInboundMediaUnavailableText,
   createChannelInboundEnvelopeBuilderAsync,
   type ChannelInboundMediaInput,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-import { isAbortRequestText } from "o/plugin-sdk/command-primitives-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import { isAbortRequestText } from "aurotrone/plugin-sdk/command-primitives-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
 import {
   deliverTextOrMediaReply,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { sleepWithAbort, waitForAbortSignal } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/reply-payload";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { sleepWithAbort, waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
 import {
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { registerPluginHttpRoute, resolveWebhookPath } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { registerPluginHttpRoute, resolveWebhookPath } from "aurotrone/plugin-sdk/webhook-ingress";
 import type { ResolvedZaloAccount } from "./accounts.js";
 import {
   ZaloApiError,
@@ -62,7 +62,7 @@ const ZALO_MEDIA_RESPONSE_HEADER_TIMEOUT_MS = 120_000;
 type ZaloMonitorOptions = {
   token: string;
   account: ResolvedZaloAccount;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: ZaloRuntimeEnv;
   abortSignal: AbortSignal;
   useWebhook?: boolean;
@@ -83,7 +83,7 @@ type ZaloCoreRuntime = ReturnType<typeof getZaloRuntime>;
 type ZaloProcessingContext = {
   token: string;
   account: ResolvedZaloAccount;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: ZaloRuntimeEnv;
   core: ZaloCoreRuntime;
   mediaMaxMb: number;

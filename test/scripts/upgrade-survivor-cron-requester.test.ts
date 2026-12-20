@@ -51,7 +51,7 @@ printf '%s\\n' "$CRON_REQUESTER_IMAGE" >"$UNIT_ROOT/owned"
     const events = readFileSync(path.join(root, "events"), "utf8").trim().split("\n");
     expect(events[0]).toBe("fixture-base upgrade-survivor-requester-base 1");
     expect(events[1]).toMatch(
-      /^o-cron-requester-browser:[a-f0-9]{64} upgrade-survivor-requester-browser 1$/,
+      /^aurotrone-cron-requester-browser:[a-f0-9]{64} upgrade-survivor-requester-browser 1$/,
     );
     expect(readFileSync(path.join(root, "owned"), "utf8").trim()).toBe(
       existing ? "" : events[1]!.split(" ")[0],
@@ -72,7 +72,7 @@ it.skipIf(process.platform === "win32").each([true, false])(
       path.join(packageRoot, "package.json"),
       JSON.stringify({ name: "aurotrone", version }),
     );
-    writeFileSync(path.join(packageRoot, "o.mjs"), "export {};\n");
+    writeFileSync(path.join(packageRoot, "aurotrone.mjs"), "export {};\n");
     writeFileSync(
       path.join(packageRoot, "dist/build-info.json"),
       JSON.stringify({ version, commit }),
@@ -151,7 +151,7 @@ node() {
   esac
 }
 phase() { printf '%s\\n' "$1" >>"$UNIT_ROOT/events"; }
-o_e2e_stop_process() { :; }
+aurotrone_e2e_stop_process() { :; }
 ${source.slice(start, end)}`,
       ],
       {
@@ -216,7 +216,7 @@ it.skipIf(process.platform === "win32").each([
       `set -eu
 WORKER_CELL=1
 SCENARIO=cron-requester-admission
-BASELINE_RAW="o@$1"
+BASELINE_RAW="aurotrone@$1"
 CANDIDATE_KIND=tarball
 UPDATE_RESTART_MODE=manual
 ROOT_MANAGED_VPS=0
@@ -237,7 +237,7 @@ it.skipIf(process.platform === "win32").each([
   ["2026.12.9", "Unaudited published producer"],
 ])("rejects unaudited requester archive bytes for %s", (version, error) => {
   const root = tempDirs.make("cron-requester-published-identity-");
-  writeFileSync(path.join(root, `o-${version}.tgz`), "wrong archive bytes");
+  writeFileSync(path.join(root, `aurotrone-${version}.tgz`), "wrong archive bytes");
   const result = runProcess(
     process.execPath,
     ["scripts/e2e/lib/upgrade-survivor/cron-requester-admission.mjs", "archive", version],
@@ -318,14 +318,14 @@ node() {
   if [ "$1" = scripts/e2e/lib/upgrade-survivor/first-hop-activation.mjs ] && [ "$2" = wait ]; then return 0; fi
   if [ "$1" = scripts/e2e/lib/upgrade-survivor/cron-requester-admission.mjs ] && [ "$2" = probe ]; then
     test "$UNIT_SCENARIO" = cron-requester-admission || return 90
-    test "$3" = "$AUROTRONE_STATE_DIR/git-install/o" || return 91
+    test "$3" = "$AUROTRONE_STATE_DIR/git-install/aurotrone" || return 91
     test "$UNIT_AUTH_STATUS" = 0 || return "$UNIT_AUTH_STATUS"
     cat "$UNIT_ROOT/probe.json"
     return 0
   fi
   "$UNIT_NODE" "$@"
 }
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   shift
   if [ "$3" = update ] && [ "$4" = status ]; then cat "$UNIT_ROOT/status.json"; return 0; fi
   if [ "$3" = gateway ] && [ "$4" = probe ]; then
@@ -392,7 +392,7 @@ it.skipIf(process.platform === "win32").each([
       path.join(root, "cron-requester-fixture.json"),
       JSON.stringify({ jobId: "missing-job" }),
     );
-    const db = new DatabaseSync(path.join(state, "state/o.sqlite"));
+    const db = new DatabaseSync(path.join(state, "state/aurotrone.sqlite"));
     try {
       db.exec(
         "CREATE TABLE cron_jobs(job_id TEXT, job_json TEXT, state_json TEXT, enabled INTEGER)",
@@ -462,7 +462,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       path.join(root, "cron-requester-service.json"),
       JSON.stringify({ requests: 0, effects: 0, authorityResults: [] }),
     );
-    const db = new DatabaseSync(path.join(state, "state/o.sqlite"));
+    const db = new DatabaseSync(path.join(state, "state/aurotrone.sqlite"));
     try {
       db.exec(
         "CREATE TABLE cron_jobs(job_id TEXT, job_json TEXT, state_json TEXT, enabled INTEGER)",
@@ -491,7 +491,7 @@ import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 const root = process.env.UNIT_ROOT;
 const scopes = ["operator.read", "operator.sessions.read", "operator.sessions.write", "operator.cron"];
-const db = new DatabaseSync(path.join(root, "state/state/o.sqlite"));
+const db = new DatabaseSync(path.join(root, "state/state/aurotrone.sqlite"));
 let enabled = true, checked = true, revision = "initial", lastRunAtMs;
 let uiSocket, clickCount = 0, nextId = 0, enabledReads = 0, enabledRenderObserved = false;
 const events = [];

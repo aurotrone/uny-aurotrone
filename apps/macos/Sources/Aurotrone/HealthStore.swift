@@ -1,7 +1,7 @@
 import Foundation
 import Network
 import Observation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct HealthSnapshot: Codable {
@@ -278,7 +278,7 @@ final class HealthStore {
             guard self.ownsRefresh(refresh) else { return }
             if reason != .background { self.output.snapshot = nil }
             guard !(error is CancellationError), self.refreshIsCurrent(refresh) else { return }
-            let desc = MacOIDConnectionIssue.current(error)?.message ?? error.localizedDescription
+            let desc = MacAurotroneIDConnectionIssue.current(error)?.message ?? error.localizedDescription
             self.output.lastError = desc
             if previousError != desc {
                 Self.logger.error("health refresh failed \(desc, privacy: .public)")

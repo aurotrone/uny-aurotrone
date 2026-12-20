@@ -150,7 +150,7 @@ function TemplatePublishCard(props: ReviewProps) {
                       <ModalDialog
                         open
                         label={t("templatesDraft.previewTitle")}
-                        style={{ "--o-modal-width": "620px" }}
+                        style={{ "--aurotrone-modal-width": "620px" }}
                         onOpenChange={(open) => {
                           if (!open) {
                             setPreview(false);
@@ -168,14 +168,14 @@ function TemplatePublishCard(props: ReviewProps) {
                             }
                             readPackagePreview={(item) => props.flow.readPackagePreview(item)}
                             footer={
-                              <o-modal-actions>
+                              <aurotrone-modal-actions>
                                 <button type="button" class="btn" onClick={() => setPreview(false)}>
                                   {t("common.close")}
                                 </button>
                                 <button type="button" class="btn primary" onClick={publish}>
                                   {t("templatesDraft.publish")}
                                 </button>
-                              </o-modal-actions>
+                              </aurotrone-modal-actions>
                             }
                           />
                         </div>

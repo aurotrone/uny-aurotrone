@@ -3,9 +3,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import {
   prepareGatewayCliFixture,
   runIsolatedGatewayCli,
@@ -14,7 +14,7 @@ import {
 import { startGateway } from "./gateway-backed-exit.test-helpers.js";
 
 it("reads concurrent deep status and local CLI reports without copying a large state database", async () => {
-  const root = tempDirs.make("o-deep-status-", process.env.AUROTRONE_STATUS_TEST_SCRATCH);
+  const root = tempDirs.make("aurotrone-deep-status-", process.env.AUROTRONE_STATUS_TEST_SCRATCH);
   const crash = { bootId: "rpc-crash", pid: 17, startedAtMs: 3_000, detectedAtMs: 4_000 };
   const storedCrash = { ...crash, bootId: "stored-crash" };
   let publishesCrashHistory = true;
@@ -27,7 +27,7 @@ it("reads concurrent deep status and local CLI reports without copying a large s
     { mode: "local", port: gateway.port, auth: { mode: "none" } },
     { plugins: { enabled: false } },
   );
-  const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: fixture.stateDir });
+  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: fixture.stateDir });
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   {
     using database = new DatabaseSync(databasePath);
@@ -56,7 +56,7 @@ it("reads concurrent deep status and local CLI reports without copying a large s
     `const fs = require("node:fs");
 const path = require("node:path");
 const record = (file) => fs.appendFileSync(${JSON.stringify(copyLog)}, String(file) + "\\n");
-const child = process.argv.indexOf("--o-sqlite-readonly-child");
+const child = process.argv.indexOf("--aurotrone-sqlite-readonly-child");
 if (child !== -1 && ["sync", "async", "staged-sync", "staged-async", "metadata", "consolidated"].includes(process.argv[child + 1])) {
   record(process.argv.slice(child));
 }

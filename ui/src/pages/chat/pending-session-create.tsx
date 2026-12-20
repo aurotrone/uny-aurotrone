@@ -304,7 +304,7 @@ function PendingSessionCreateContent(
   );
 }
 export const PendingSessionCreate = defineSolidBridge<PendingSessionCreateProps>(
-  "o-pending-session-create",
+  "aurotrone-pending-session-create",
   (props) => (
     <Show when={props.context} keyed>
       {(context) => PendingSessionCreateContent(props, context)}

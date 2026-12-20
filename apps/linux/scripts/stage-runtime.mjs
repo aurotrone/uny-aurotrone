@@ -41,7 +41,7 @@ export async function stageWindowsRuntime(work, target, pin) {
     return false;
   }
   const download = async (name) => {
-    const url = `https://github.com/o/bun/releases/download/${encodeURIComponent(pin.tag)}/${encodeURIComponent(name)}`;
+    const url = `https://github.com/aurotrone/bun/releases/download/${encodeURIComponent(pin.tag)}/${encodeURIComponent(name)}`;
     const options = { signal: AbortSignal.timeout(300_000) };
     let response = await fetch(url, options);
     if (response.status === 618) {
@@ -64,7 +64,7 @@ export async function stageWindowsRuntime(work, target, pin) {
   const manifestBytes = await download("manifest.json");
   assert.equal(digest(manifestBytes), checksum("manifest.json"), "Bun manifest sha256 mismatch");
   const manifest = JSON.parse(manifestBytes);
-  assert.equal(manifest.repository, "o/bun", "Bun release repository mismatch");
+  assert.equal(manifest.repository, "aurotrone/bun", "Bun release repository mismatch");
   assert.equal(manifest.tag, pin.tag, "Bun release tag mismatch");
   assert.equal(manifest.bun.commit, pin.commit, "Bun release commit mismatch");
   assert.equal(manifest.bun.revision, pin.revision, "Bun release revision mismatch");
@@ -143,13 +143,13 @@ export async function stageRuntime(triple, { runtimeOnly = false, flavor = runti
       }
       await stageAotRuntime(work, target, artifact, version);
     } else if (target?.platform === "windows") {
-      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/o-bun.json"), "utf8"));
+      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/aurotrone-bun.json"), "utf8"));
       if (!(await stageWindowsRuntime(work, target, pin))) {
         fs.writeFileSync(path.join(work, "manifest.json"), "{}\n");
       }
     } else if (target) {
-      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/o-bun.json"), "utf8"));
-      execFileSync(path.join(root, "scripts/stage-o-bun.sh"), [work, target.platform, target.arch], {
+      const pin = JSON.parse(fs.readFileSync(path.join(root, "scripts/lib/aurotrone-bun.json"), "utf8"));
+      execFileSync(path.join(root, "scripts/stage-aurotrone-bun.sh"), [work, target.platform, target.arch], {
         cwd: root,
         stdio: "inherit",
       });

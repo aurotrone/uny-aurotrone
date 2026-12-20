@@ -6,8 +6,8 @@ import {
 import {
   isRecord,
   normalizeOptionalString as trimToValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { shellEscapeBackslash as shellQuote } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shellEscapeBackslash as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { isTruthyOptIn } from "../mantis-options.runtime.js";
 
 const SOURCE_BUILD_MIN_MEMORY_MIB = 16 * 1024;
@@ -133,7 +133,7 @@ export async function resolveCrabboxBin(params: {
   const candidate = resolveCrabboxBinary({
     cwd: params.repoRoot,
     explicit: trimToValue(params.explicit) ?? trimToValue(params.env.AUROTRONE_MANTIS_CRABBOX_BIN),
-    oRoot: params.repoRoot,
+    aurotroneRoot: params.repoRoot,
     pathEnv: params.env.PATH,
   });
   const { binary } = await ensureManagedCrabboxBinary({

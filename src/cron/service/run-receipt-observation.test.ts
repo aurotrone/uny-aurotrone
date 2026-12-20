@@ -3,7 +3,7 @@ import {
   createCronRegressionState,
   createDueIsolatedJob,
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { loadCronStore, saveCronStore } from "../store.js";
 import { inspectActiveCronRunReceipt } from "../store/run-receipt-store.test-support.js";
@@ -14,7 +14,7 @@ import { run } from "./ops-run.js";
 it.each(["ambient", "explicit"] as const)(
   "rechecks the %s job owner when the current default disappears before dispatch",
   async (owner) => {
-    await withOTestState({ label: "cron-current-default-removal" }, async (fixture) => {
+    await withAurotroneTestState({ label: "cron-current-default-removal" }, async (fixture) => {
       const now = Date.now();
       const storePath = fixture.statePath("cron", "jobs.json");
       const job = createDueIsolatedJob({ id: "current-default", nowMs: now, nextRunAtMs: now });

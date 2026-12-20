@@ -59,8 +59,8 @@ it.each([
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-o-session-key": sessionKey,
-        "x-o-scopes": "operator.write",
+        "x-aurotrone-session-key": sessionKey,
+        "x-aurotrone-scopes": "operator.write",
       },
       body: JSON.stringify({ model: "aurotrone", ...input }),
     });

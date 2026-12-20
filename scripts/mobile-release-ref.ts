@@ -25,7 +25,7 @@ type GitDeps = {
 type MobileReleaseOptions = ReturnType<typeof parseArgs>;
 type RemoteRefState = ReturnType<typeof readRemoteRefs>[number];
 
-const REF_PREFIX = "refs/o/mobile-releases";
+const REF_PREFIX = "refs/aurotrone/mobile-releases";
 const VERSION_RE = /^20\d{2}\.(?:[1-9]\d?)\.(?:[1-9]\d*)$/u;
 const POSITIVE_INTEGER_RE = /^[1-9]\d*$/u;
 const GIT_RETRY_DELAYS_MS = [5_000, 10_000, 20_000];

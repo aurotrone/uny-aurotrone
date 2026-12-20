@@ -1,11 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { agentCliCommand } from "./agent-via-gateway.js";
 import { gatewaySuccessReply, remoteGatewayConfig } from "./agent-via-gateway.test-support.js";
 
 const callGateway = vi.hoisted(() => vi.fn());
-const config = vi.hoisted((): { current: Partial<OConfig> } => ({ current: {} }));
+const config = vi.hoisted((): { current: Partial<AurotroneConfig> } => ({ current: {} }));
 
 // mock-isolation: the CLI must dispatch with this fixture config, not the operator's.
 vi.mock("../config/gateway-dispatch-config.js", () => ({

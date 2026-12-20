@@ -289,7 +289,7 @@ Group messages require a mention unless overridden per group. Defaults live unde
     entries: {
       main: {
         groupChat: {
-          mentionPatterns: ["@o", "aurotrone", "\\+15555550123"],
+          mentionPatterns: ["@aurotrone", "aurotrone", "\\+15555550123"],
           historyLimit: 50,
         },
       },
@@ -322,7 +322,7 @@ By default, `mentionPatterns` apply in every conversation. To keep broad pattern
 {
   messages: {
     groupChat: {
-      mentionPatterns: ["\\bo\\b", "\\bops bot\\b"],
+      mentionPatterns: ["\\baurotrone\\b", "\\bops bot\\b"],
     },
   },
   channels: {

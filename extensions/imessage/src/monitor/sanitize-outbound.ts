@@ -5,7 +5,7 @@ import {
   stripMarkdown,
   tokenizeHtmlTags,
   type CodeRegion,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { extractMarkdownFormatRuns } from "../markdown-format.js";
 
 const INTERNAL_SEPARATOR_RE = /(?:#\+){2,}#?/g;

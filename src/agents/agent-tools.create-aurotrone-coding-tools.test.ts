@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -15,10 +15,10 @@ import {
 import { createMockPluginRegistry } from "../plugins/hooks.test-fixtures.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { wrapToolWithBeforeToolCallHook } from "./agent-tools.before-tool-call.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { createSandboxedReadTool } from "./agent-tools.read.js";
 import { runWithAgentRingZeroTools } from "./agent-tools.ring-zero-context.js";
 import { expectOwnerGated } from "./agent-tools.turn-authority.test-support.js";
@@ -28,8 +28,8 @@ import {
   runWithCronCreatorAuthorityCapability,
   runWithCronCreatorAuthorityCapabilityResolver,
 } from "./cron-creator-authority-context.js";
-import * as AurotronePluginTools from "./o-plugin-tools.js";
-import { createOTools } from "./o-tools.js";
+import * as openAuroPluginTools from "./aurotrone-plugin-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import type { ReadToolDetails } from "./sessions/tools/tool-contracts.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
 import * as fsHelpers from "./test-helpers/agent-tools-fs-helpers.js";
@@ -45,8 +45,8 @@ import { attachToolAllowlistIntersection } from "./tool-policy.js";
 import { getGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-completion-grant-");
-const AurotroneOnlyPlan = toolConstruction.createOOnlyToolConstructionPlan();
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-completion-grant-");
+const openAuroOnlyPlan = toolConstruction.createAurotroneOnlyToolConstructionPlan();
 const pluginOnlyPlan = toolConstruction.createPluginOnlyToolConstructionPlan();
 const baseOnlyPlan = toolConstruction.createBaseOnlyToolConstructionPlan();
 const { skillLocator, fullSkillResult, skillReadTool } = fsHelpers.createSkillReadFixture();
@@ -55,7 +55,7 @@ function sandboxReadTool(root: string) {
   return createSandboxedReadTool({ root, bridge: createHostSandboxFsBridge(root) });
 }
 async function fileFixture(relativePath: string, content: string | Uint8Array) {
-  const root = tempDirs.make("o-tool-file-");
+  const root = tempDirs.make("aurotrone-tool-file-");
   const filePath = path.join(root, relativePath);
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, content);
@@ -79,7 +79,7 @@ async function writeSessionStore(
 }
 
 function createToolsForStoredSession(storeTemplate: string, sessionKey: string) {
-  return createOCodingTools({
+  return createAurotroneCodingTools({
     sessionKey,
     config: {
       session: { store: storeTemplate },
@@ -113,26 +113,26 @@ function cronTools(
     capability,
     runId,
     resolve,
-    run: () => createOCodingTools({ runId: toolRunId, senderIsOwner: false }),
+    run: () => createAurotroneCodingTools({ runId: toolRunId, senderIsOwner: false }),
   });
 }
 
-function expectNoSubagentControlTools(tools: ReturnType<typeof createOCodingTools>) {
+function expectNoSubagentControlTools(tools: ReturnType<typeof createAurotroneCodingTools>) {
   expectToolNames(tools, [], ["sessions_spawn", "sessions_list", "sessions_history", "subagents"]);
 }
 
-type OCodingTool = ReturnType<typeof createOCodingTools>[number];
-type OToolsOptions = NonNullable<Parameters<typeof createOTools>[0]>;
+type AurotroneCodingTool = ReturnType<typeof createAurotroneCodingTools>[number];
+type AurotroneToolsOptions = NonNullable<Parameters<typeof createAurotroneTools>[0]>;
 
 function toolNameList(tools: readonly { name: string }[]): string[] {
   return tools.map((tool) => tool.name);
 }
 function expectToolSurface(
-  options: Parameters<typeof createOCodingTools>[0],
+  options: Parameters<typeof createAurotroneCodingTools>[0],
   present: string[],
   absent: string[] = [],
 ) {
-  expectToolNames(createOCodingTools(options), present, absent);
+  expectToolNames(createAurotroneCodingTools(options), present, absent);
 }
 function expectToolNames(
   tools: readonly { name: string }[],
@@ -146,21 +146,21 @@ function expectToolNames(
   }
 }
 
-function requireTool(tools: OCodingTool[], name: string): OCodingTool {
+function requireTool(tools: AurotroneCodingTool[], name: string): AurotroneCodingTool {
   return expectDefined(
     tools.find((candidate) => candidate.name === name),
     `expected ${name} tool`,
   );
 }
 
-function lastCoreOptions(): OToolsOptions {
+function lastCoreOptions(): AurotroneToolsOptions {
   return expectDefined(
-    vi.mocked(createOTools).mock.lastCall?.[0],
-    "createOTools options",
+    vi.mocked(createAurotroneTools).mock.lastCall?.[0],
+    "createAurotroneTools options",
   );
 }
 
-describe("createOCodingTools", () => {
+describe("createAurotroneCodingTools", () => {
   it.each([
     ["multi-page node", "node", `${"ok\n".repeat(2_100)}done`, false],
     ["oversized local", "local", `# Pond\n${"x".repeat(33 * 1024)}`, true],
@@ -170,12 +170,12 @@ describe("createOCodingTools", () => {
       const virtual = backend === "node";
       const baseDir = virtual
         ? "node://node-1/skills/pond"
-        : tempDirs.make("o-assembled-local-skill-");
+        : tempDirs.make("aurotrone-assembled-local-skill-");
       const locator = virtual ? `${baseDir}/SKILL.md` : path.join(baseDir, "SKILL.md");
       if (!virtual) {
         await fs.writeFile(locator, content, "utf8");
       }
-      const tools = createOCodingTools({
+      const tools = createAurotroneCodingTools({
         config: { tools: { fs: { workspaceOnly: true } } },
         skillsSnapshot: {
           prompt: "",
@@ -187,9 +187,9 @@ describe("createOCodingTools", () => {
               filePath: locator,
               baseDir,
               ...(virtual ? { readContent: content } : {}),
-              source: virtual ? "o-node" : "test",
+              source: virtual ? "aurotrone-node" : "test",
               sourceInfo: {
-                source: virtual ? "o-node" : "test",
+                source: virtual ? "aurotrone-node" : "test",
                 path: locator,
                 scope: "temporary",
                 origin: "top-level",
@@ -218,7 +218,7 @@ describe("createOCodingTools", () => {
     },
   );
 
-  const testConfig: OConfig = {};
+  const testConfig: AurotroneConfig = {};
 
   afterEach(() => {
     resetGlobalHookRunner();
@@ -228,7 +228,7 @@ describe("createOCodingTools", () => {
     const beforeToolCall = beforeToolHook();
     const { root: tmpDir } = await fileFixture("note.txt", "hello");
     const memberRoleIds = ["maintainer-role"];
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       workspaceDir: tmpDir,
       messageChannel: "discord",
       agentAccountId: "operations",
@@ -272,7 +272,7 @@ describe("createOCodingTools", () => {
       toolRunId = runId,
     ) => cronTools(capability, runId, resolve, toolRunId);
 
-    vi.mocked(createOTools).mockClear();
+    vi.mocked(createAurotroneTools).mockClear();
     const forgedTools = buildTools(undefined, "forged-run");
     await expectOwnerGated(forgedTools, "automations");
     expect(lastCoreOptions().resolveCronCreatorToolAuthority).toBeUndefined();
@@ -297,7 +297,7 @@ describe("createOCodingTools", () => {
     releaseRun?.();
     await activeRun;
     await expect(retainedResolver!()).rejects.toThrow("This run's MCP cron access has ended");
-    const retired = createOCodingTools({ runId: "admitted-run", senderIsOwner: false });
+    const retired = createAurotroneCodingTools({ runId: "admitted-run", senderIsOwner: false });
     await expectOwnerGated(retired, "automations");
     expect(resolve).toHaveBeenCalledTimes(1);
   });
@@ -331,7 +331,7 @@ describe("createOCodingTools", () => {
       }),
     ).rejects.toThrow("run failed");
     expect(failedCapability.active).toBe(false);
-    const settled = createOCodingTools({ runId: "lifecycle-run", senderIsOwner: false });
+    const settled = createAurotroneCodingTools({ runId: "lifecycle-run", senderIsOwner: false });
     await expectOwnerGated(settled, "automations");
   });
 
@@ -347,9 +347,9 @@ describe("createOCodingTools", () => {
       },
       { agentId: "main", sessionId: "session-original" },
     );
-    vi.mocked(createOTools).mockReturnValueOnce([wrapped as never]);
+    vi.mocked(createAurotroneTools).mockReturnValueOnce([wrapped as never]);
 
-    const tools = createOCodingTools({ agentId: "main", sessionId: "session-new" });
+    const tools = createAurotroneCodingTools({ agentId: "main", sessionId: "session-new" });
     const tool = requireTool(tools, "already_wrapped");
     await tool.execute("call-wrapped", {});
 
@@ -383,13 +383,13 @@ describe("createOCodingTools", () => {
       ...injectedTool,
       description: "duplicate plugin tool",
     };
-    vi.mocked(createOTools).mockReturnValueOnce([duplicateTool]);
+    vi.mocked(createAurotroneTools).mockReturnValueOnce([duplicateTool]);
 
     const tools = runWithAgentRingZeroTools([injectedTool], () =>
-      createOCodingTools({
+      createAurotroneCodingTools({
         config: { tools: { allow: ["read"], deny: ["aurotrone"] } },
         runtimeToolAllowlist: ["aurotrone"],
-        toolConstructionPlan: { ...pluginOnlyPlan, includeOTools: true },
+        toolConstructionPlan: { ...pluginOnlyPlan, includeAurotroneTools: true },
       }),
     );
 
@@ -398,8 +398,8 @@ describe("createOCodingTools", () => {
   });
 
   it("applies the required ceiling after ring-zero and additive plugin grants", async () => {
-    const config: OConfig = { tools: { gatewayPolicy: { allow: ["fixture_allowed"] } } };
-    vi.mocked(createOTools).mockReturnValueOnce([
+    const config: AurotroneConfig = { tools: { gatewayPolicy: { allow: ["fixture_allowed"] } } };
+    vi.mocked(createAurotroneTools).mockReturnValueOnce([
       createStubTool("fixture_allowed"),
       createStubTool("fixture_plugin"),
     ]);
@@ -408,27 +408,27 @@ describe("createOCodingTools", () => {
       runtimePluginToolGrant: { pluginId: "fixture", toolNames: ["fixture_plugin"] },
     });
     const tools = runWithAgentRingZeroTools([createStubTool("aurotrone")], () =>
-      createOCodingTools({
+      createAurotroneCodingTools({
         config,
         conversationCapabilityProfile,
         senderIsOwner: true,
-        toolConstructionPlan: { ...pluginOnlyPlan, includeOTools: true },
+        toolConstructionPlan: { ...pluginOnlyPlan, includeAurotroneTools: true },
       }),
     );
     expect(tools.map((tool) => tool.name)).toEqual(["fixture_allowed"]);
   });
 
   it("lets direct callers inherit overlapping globs into subagent spawns", () => {
-    const createOToolsMock = vi.mocked(createOTools);
-    createOToolsMock.mockClear();
+    const createAurotroneToolsMock = vi.mocked(createAurotroneTools);
+    createAurotroneToolsMock.mockClear();
 
-    createOCodingTools({
+    createAurotroneCodingTools({
       config: testConfig,
       runtimeToolAllowlist: attachToolAllowlistIntersection([], [["sessions_*"], ["*_spawn"]]),
       inheritRuntimeToolAllowlist: true,
     });
 
-    expect(createOToolsMock).toHaveBeenCalledTimes(1);
+    expect(createAurotroneToolsMock).toHaveBeenCalledTimes(1);
     const inheritedAllow = lastCoreOptions().inheritedToolAllowlist;
     expect(inheritedAllow).toContain("sessions_spawn");
     expect(inheritedAllow?.includes("exec")).toBe(false);
@@ -441,7 +441,7 @@ describe("createOCodingTools", () => {
       {
         config: { tools: { profile: "minimal" } },
         runtimeToolAllowlist: ["mess*"],
-        toolConstructionPlan: AurotroneOnlyPlan,
+        toolConstructionPlan: openAuroOnlyPlan,
       },
       [],
       ["message"],
@@ -451,7 +451,7 @@ describe("createOCodingTools", () => {
         {
           config: { tools: { profile: "minimal" } },
           runtimeToolAllowlist,
-          toolConstructionPlan: AurotroneOnlyPlan,
+          toolConstructionPlan: openAuroOnlyPlan,
         },
         ["message"],
       );
@@ -471,7 +471,7 @@ describe("createOCodingTools", () => {
       const childSessionId = "verified-child-session";
       const modelProvider = "openai";
       const modelId = "gpt-5.4";
-      const config: OConfig = { session: { store: storeTemplate } };
+      const config: AurotroneConfig = { session: { store: storeTemplate } };
       const inputProvenance = {
         kind: "inter_session" as const,
         sourceSessionKey: childSessionKey,
@@ -514,8 +514,8 @@ describe("createOCodingTools", () => {
         verifiedLineage ? "completion-handoff" : "current-request",
       );
 
-      vi.mocked(createOTools).mockClear();
-      createOCodingTools({
+      vi.mocked(createAurotroneTools).mockClear();
+      createAurotroneCodingTools({
         ...request,
         conversationCapabilityProfile,
         sourceReplyDeliveryMode: "message_tool_only",
@@ -528,7 +528,7 @@ describe("createOCodingTools", () => {
   );
 
   it("allows workspace-only reads from declared sandbox bind mounts", async () => {
-    const workspaceDir = tempDirs.make("o-sandbox-workspace-");
+    const workspaceDir = tempDirs.make("aurotrone-sandbox-workspace-");
     const { root: bindRoot, filePath: boundFile } = await fileFixture(
       "example/tree-index.json",
       '{"ready":true}\n',
@@ -548,7 +548,7 @@ describe("createOCodingTools", () => {
       };
     });
 
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       workspaceDir,
       config: { tools: { fs: { workspaceOnly: true } } },
       sandbox,
@@ -578,7 +578,7 @@ describe("createOCodingTools", () => {
   it("continues oversized data through the assembled shell-disabled read tool", async () => {
     const original = JSON.stringify({ generated: "x".repeat(52 * 1024) });
     const { root: workspaceDir } = await fileFixture("generated.json", original);
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       workspaceDir,
       toolConstructionPlan: baseOnlyPlan,
     });
@@ -601,14 +601,14 @@ describe("createOCodingTools", () => {
   });
 
   toolConstruction.registerManifestProfileToolConstructionTest(
-    createOCodingTools,
-    AurotronePluginTools,
+    createAurotroneCodingTools,
+    openAuroPluginTools,
   );
 
   describe("plugin-only caller identity", () => {
-    async function execute(options: NonNullable<Parameters<typeof createOCodingTools>[0]>) {
+    async function execute(options: NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>) {
       let identity: ReturnType<typeof getGatewayToolCallerIdentity>;
-      using spy = vi.spyOn(AurotronePluginTools, "resolveOPluginToolsForOptions");
+      using spy = vi.spyOn(openAuroPluginTools, "resolveAurotronePluginToolsForOptions");
       spy.mockReturnValue([
         {
           ...createStubTool("file_fetch"),
@@ -618,7 +618,7 @@ describe("createOCodingTools", () => {
           },
         },
       ]);
-      const tools = createOCodingTools({
+      const tools = createAurotroneCodingTools({
         agentId: "main",
         includeCoreTools: false,
         ...options,
@@ -710,8 +710,8 @@ describe("createOCodingTools", () => {
   it("enforces apply_patch availability and canonical names across model/provider constraints", () => {
     expectToolSurface({ config: testConfig }, ["exec", "process", "apply_patch"]);
     const model = { config: testConfig, modelProvider: "openai", modelId: "gpt-5.4" };
-    const disabled: OConfig = { tools: { exec: { applyPatch: { enabled: false } } } };
-    const allowModels: OConfig = {
+    const disabled: AurotroneConfig = { tools: { exec: { applyPatch: { enabled: false } } } };
+    const allowModels: AurotroneConfig = {
       tools: { exec: { applyPatch: { allowModels: ["gpt-5.4"] } } },
     };
     for (const [options, enabled] of [
@@ -720,7 +720,7 @@ describe("createOCodingTools", () => {
       [{ config: disabled, modelProvider: "anthropic", modelId: "claude-opus-4-6" }, false],
       [{ ...model, config: allowModels }, true],
       [{ ...model, config: allowModels, modelId: "gpt-5.4-mini" }, false],
-    ] satisfies Array<[Parameters<typeof createOCodingTools>[0], boolean]>) {
+    ] satisfies Array<[Parameters<typeof createAurotroneCodingTools>[0], boolean]>) {
       expectToolSurface(options, enabled ? ["apply_patch"] : [], enabled ? [] : ["apply_patch"]);
     }
     expectToolSurface(
@@ -734,9 +734,9 @@ describe("createOCodingTools", () => {
   });
 
   it("separates the canonical message provider from transport tool policy", () => {
-    vi.mocked(createOTools).mockClear();
+    vi.mocked(createAurotroneTools).mockClear();
 
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       config: { tools: { toolsBySender: { "channel:discord:speaker-1": { deny: ["exec"] } } } },
       messageProvider: "discord",
       toolPolicyMessageProvider: "discord-voice",
@@ -785,12 +785,12 @@ describe("createOCodingTools", () => {
       browser: { enabled: true },
       plugins: { entries: { browser: { enabled: true } } },
       tools: { profile: "coding" },
-    } as OConfig;
+    } as AurotroneConfig;
     for (const [tools, allowed] of [
       [{ profile: "coding" }, false],
       [{ profile: "coding", subagents: { tools: { allow: ["browser"] } } }, false],
       [{ profile: "coding", alsoAllow: ["browser"] }, true],
-    ] satisfies Array<[OConfig["tools"], boolean]>) {
+    ] satisfies Array<[AurotroneConfig["tools"], boolean]>) {
       expectToolSurface(
         { sessionKey: "agent:main:subagent:test", config: { ...baseConfig, tools } },
         allowed ? ["browser"] : [],
@@ -804,7 +804,7 @@ describe("createOCodingTools", () => {
       config: { tools: { byProvider: { openai: { profile: "coding" } } } },
       modelProvider: "openai",
       modelId: "gpt-5.4",
-    } satisfies NonNullable<Parameters<typeof createOCodingTools>[0]>;
+    } satisfies NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>;
     expectToolSurface(options, [], ["message"]);
     expectToolSurface({ ...options, forceMessageTool: true }, ["message"]);
   });
@@ -815,10 +815,10 @@ describe("createOCodingTools", () => {
   ] as const)(
     "enforces sandbox %s access and tool policy",
     (access, allow, deny, present, absent) => {
-      const sandboxDir = path.join(os.tmpdir(), "o-sandbox");
+      const sandboxDir = path.join(os.tmpdir(), "aurotrone-sandbox");
       const sandbox = createAgentToolsSandboxContext({
         workspaceDir: sandboxDir,
-        agentWorkspaceDir: path.join(os.tmpdir(), "o-workspace"),
+        agentWorkspaceDir: path.join(os.tmpdir(), "aurotrone-workspace"),
         workspaceAccess: access,
         fsBridge: createHostSandboxFsBridge(sandboxDir),
         tools: { allow: [...allow], deny: [...deny] },
@@ -828,7 +828,7 @@ describe("createOCodingTools", () => {
   );
 
   it("records restricted memory flush writes without an active memory provider", async () => {
-    const taskCwd = tempDirs.make("o-memory-cwd-");
+    const taskCwd = tempDirs.make("aurotrone-memory-cwd-");
     const memoryRelativePath = "memory/2026-03-24.md";
     const { root: workspaceDir, filePath: workspaceMemoryFile } = await fileFixture(
       memoryRelativePath,
@@ -836,7 +836,7 @@ describe("createOCodingTools", () => {
     );
     const taskMemoryFile = path.join(taskCwd, memoryRelativePath);
 
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       workspaceDir,
       cwd: taskCwd,
       config: { plugins: { slots: { memory: "none" } } },
@@ -856,7 +856,7 @@ describe("createOCodingTools", () => {
   });
 });
 
-describe("createOCodingTools read behavior", () => {
+describe("createAurotroneCodingTools read behavior", () => {
   fsHelpers.registerSandboxReadTests(fileFixture, sandboxReadFixture, createHostSandboxFsBridge);
   fsHelpers.registerSkillReadDeduplicationTest(skillReadTool, skillLocator, fullSkillResult);
   it("protects materialized sandbox skill identities when no skill snapshot exists", async () => {
@@ -866,7 +866,7 @@ describe("createOCodingTools read behavior", () => {
       workspaceDir: root,
       fsBridge: createContainerWorkspaceSandboxFsBridge(root),
     });
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       sandbox,
       skillUsagePaths: [
         {
@@ -943,7 +943,7 @@ describe("createOCodingTools read behavior", () => {
   });
 
   it("applies sandbox path guards to canonical path", async () => {
-    const tmpDir = tempDirs.make("o-sbx-");
+    const tmpDir = tempDirs.make("aurotrone-sbx-");
     const { filePath: outsidePath } = await fileFixture("outside.txt", "outside");
     const readTool = sandboxReadTool(tmpDir);
     await expect(readTool.execute("sandbox-1", { path: outsidePath })).rejects.toThrow(
@@ -952,7 +952,7 @@ describe("createOCodingTools read behavior", () => {
   });
 
   it("rejects sandbox directory reads before calling the bridge read operation", async () => {
-    const tmpDir = tempDirs.make("o-sbx-directory-");
+    const tmpDir = tempDirs.make("aurotrone-sbx-directory-");
     const directoryName = "notes";
     await fs.mkdir(path.join(tmpDir, directoryName));
     const hostBridge = createHostSandboxFsBridge(tmpDir);

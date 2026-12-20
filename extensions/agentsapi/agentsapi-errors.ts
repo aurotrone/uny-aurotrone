@@ -1,6 +1,6 @@
 import OpenAI from "openai";
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-registration";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export class AgentsApiError extends Error {
   readonly code: string | null | undefined;

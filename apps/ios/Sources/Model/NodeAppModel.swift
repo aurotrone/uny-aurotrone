@@ -1,9 +1,9 @@
 import Combine
 import CoreLocation
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import os
 import Security
 import SwiftUI
@@ -11,18 +11,18 @@ import UIKit
 import UserNotifications
 
 private let clientDatabaseLogger = Logger(
-    subsystem: "ai.ofoundation.app",
+    subsystem: "ai.aurotronefoundation.app",
     category: "ClientDatabases")
 
 private struct WatchChatPreview {
-    var items: [OWatchChatItem]
-    var status: OWatchAppStatus?
+    var items: [AurotroneWatchChatItem]
+    var status: AurotroneWatchAppStatus?
     var statusText: String?
 }
 
 private struct ChatSessionPreview {
     let gatewayID: String?
-    let entry: OChatSessionEntry
+    let entry: AurotroneChatSessionEntry
 }
 
 private struct ExecApprovalGatewayEventPayload: Decodable {
@@ -426,16 +426,16 @@ final class NodeAppModel {
         var pendingResolutions: [WatchExecApprovalResolveEvent]?
     }
 
-    private let deepLinkLogger = Logger(subsystem: "ai.ofoundation.app", category: "DeepLink")
+    private let deepLinkLogger = Logger(subsystem: "ai.aurotronefoundation.app", category: "DeepLink")
     private nonisolated static let agentRequestNodeEventTimeoutSeconds = 8
     private nonisolated static let execApprovalNotificationGuidanceSuppressedKey =
         "notifications.execApprovalGuidance.suppressed"
-    private let pushWakeLogger = Logger(subsystem: "ai.ofoundation.app", category: "PushWake")
-    private let pendingActionLogger = Logger(subsystem: "ai.ofoundation.app", category: "PendingAction")
-    private let locationWakeLogger = Logger(subsystem: "ai.ofoundation.app", category: "LocationWake")
-    private let watchExecApprovalLogger = Logger(subsystem: "ai.ofoundation.app", category: "WatchExecApproval")
+    private let pushWakeLogger = Logger(subsystem: "ai.aurotronefoundation.app", category: "PushWake")
+    private let pendingActionLogger = Logger(subsystem: "ai.aurotronefoundation.app", category: "PendingAction")
+    private let locationWakeLogger = Logger(subsystem: "ai.aurotronefoundation.app", category: "LocationWake")
+    private let watchExecApprovalLogger = Logger(subsystem: "ai.aurotronefoundation.app", category: "WatchExecApproval")
     private let execApprovalNotificationLogger = Logger(
-        subsystem: "ai.ofoundation.app",
+        subsystem: "ai.aurotronefoundation.app",
         category: "ExecApprovalNotification")
     private enum AuxiliaryAudioCapture: Equatable {
         case cameraClip
@@ -445,7 +445,7 @@ final class NodeAppModel {
     private var isSceneActive = false
     var isBackgrounded: Bool = false
     private let camera: any CameraServicing
-    private(set) var preferredCameraFacing: OCameraFacing
+    private(set) var preferredCameraFacing: AurotroneCameraFacing
     private let screenRecorder: any ScreenRecordingServicing
     /// Preconnect work before a route commits; session phases own every state after it.
     private(set) var gatewayConnectionProgress: GatewayConnectionProgress?
@@ -593,7 +593,7 @@ final class NodeAppModel {
 
     private var mainSessionBaseKey: String = "main"
     /// The sidebar roster the share sheet's destinations come from, and the pending coalesced write.
-    var shareDestinationRows: [OChatSessionEntry] = []
+    var shareDestinationRows: [AurotroneChatSessionEntry] = []
     var shareDestinationsPublishTask: Task<Void, Never>?
     var lastPublishedShareDestinations: ShareRecentDestinations?
     var shareDestinationStore: ShareDestinationStore? = ShareDestinationStore.shared
@@ -603,7 +603,7 @@ final class NodeAppModel {
     private var chatSessionPreview: ChatSessionPreview?
     var selectedAgentId: String?
     /// The app's one toast. Views post through the environment; model code posts here.
-    let toasts = OToastPresenter(assistiveTechnologyRunning: {
+    let toasts = AurotroneToastPresenter(assistiveTechnologyRunning: {
         UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
     })
     var gatewayDefaultAgentId: String?
@@ -655,7 +655,7 @@ final class NodeAppModel {
         self.pendingExecApprovalInboxItems.count
     }
 
-    var pendingApprovalAttentionRequests: [OChatAttentionRequest] {
+    var pendingApprovalAttentionRequests: [AurotroneChatAttentionRequest] {
         if self.isLocalChatFixtureEnabled, ScreenshotFixtureMode.sessionStatesEnabled {
             return ScreenshotFixtureMode.sessionStateApprovals()
         }
@@ -664,7 +664,7 @@ final class NodeAppModel {
             guard let source = self.currentApprovalSource(for: prompt),
                   let expiresAtMs = prompt.expiresAtMs
             else { return nil }
-            return OChatAttentionRequest(
+            return AurotroneChatAttentionRequest(
                 id: prompt.id,
                 kind: .approval,
                 sessionKey: source.sessionKey,
@@ -753,7 +753,7 @@ final class NodeAppModel {
     private var gatewayHealthMonitorDisabled = false
     private let notificationCenter: NotificationCentering
     let voiceWake = VoiceWakeManager()
-    let voiceNoteRecorder: OVoiceNoteRecorder
+    let voiceNoteRecorder: AurotroneVoiceNoteRecorder
     let talkMode: TalkModeManager
     private(set) var locationAuthorizationSnapshot = LocationAuthorizationSnapshot.undetermined
     /// Observed by gateway registration; refreshed on activation because these statuses post no changes.
@@ -819,16 +819,16 @@ final class NodeAppModel {
     }
 
     @ObservationIgnored private var watchReplyCoordinator: WatchReplyCoordinator?
-    private(set) var heldWatchMessages: [OWatchMessageEntry] = []
-    @ObservationIgnored private var preparedWatchJournal: OWatchMessageJournal?
+    private(set) var heldWatchMessages: [AurotroneWatchMessageEntry] = []
+    @ObservationIgnored private var preparedWatchJournal: AurotroneWatchMessageJournal?
     @ObservationIgnored private let appleReviewDemoChatTransport = LocalFixtureChatTransport(fixture: .appleReviewDemo)
-    @ObservationIgnored private var clientDatabases: OClientDatabases?
+    @ObservationIgnored private var clientDatabases: AurotroneClientDatabases?
     @ObservationIgnored private var clientDatabasePreparation:
-        (id: UUID, task: Task<OClientDatabases?, Never>)?
+        (id: UUID, task: Task<AurotroneClientDatabases?, Never>)?
     private(set) var hasPreparedClientDatabases = false
     private var isResettingClientDatabases = false
     @ObservationIgnored private var chatTranscriptCachesByGatewayID:
-        [GatewayStableIdentifier.Key: OChatSQLiteTranscriptCache] = [:]
+        [GatewayStableIdentifier.Key: AurotroneChatSQLiteTranscriptCache] = [:]
     @ObservationIgnored var chatSessionRoutingRestoreTask: Task<Void, Never>?
     @ObservationIgnored private var chatSessionRoutingRestore: ChatSessionRoutingRestore?
     @ObservationIgnored private var chatSessionRoutingRestoreGeneration: UInt64 = 0
@@ -844,7 +844,7 @@ final class NodeAppModel {
     private struct ChatSessionRoutingRestore {
         let id: UUID
         let owner: ChatSessionRoutingRestoreOwner
-        let task: Task<OChatSessionRoutingIdentity?, Never>
+        let task: Task<AurotroneChatSessionRoutingIdentity?, Never>
     }
 
     private var watchExecApprovalPromptsByID: [ExecApprovalIdentifier.Key: ExecApprovalPrompt] = [:]
@@ -907,7 +907,7 @@ final class NodeAppModel {
         self.chatDictationCaptureId != nil
     }
 
-    var chatDictationPhase: OChatDictationControl.Phase {
+    var chatDictationPhase: AurotroneChatDictationControl.Phase {
         guard let captureId = self.chatDictationCaptureId else {
             return self.isChatDictationPending ? .starting : .idle
         }
@@ -960,7 +960,7 @@ final class NodeAppModel {
         }
     }
 
-    func makeChatTransport(outboxGatewayID: String? = nil, incognito: Bool = false) -> any OChatTransport {
+    func makeChatTransport(outboxGatewayID: String? = nil, incognito: Bool = false) -> any AurotroneChatTransport {
         if let fixture = self.localChatFixture {
             return LocalFixtureChatTransport(fixture: fixture)
         }
@@ -1065,12 +1065,12 @@ final class NodeAppModel {
 
     /// Gateway-scoped facade over the installation-wide cache and client-state
     /// databases. Nil for fixture/unpaired transports: no cache and no outbox.
-    func makeChatOfflineStore() -> OChatSQLiteTranscriptCache? {
+    func makeChatOfflineStore() -> AurotroneChatSQLiteTranscriptCache? {
         guard let gatewayID = self.chatTranscriptCacheGatewayID else { return nil }
         return self.makeChatOfflineStore(for: gatewayID)
     }
 
-    func makeChatOfflineStore(for gatewayID: String) -> OChatSQLiteTranscriptCache? {
+    func makeChatOfflineStore(for gatewayID: String) -> AurotroneChatSQLiteTranscriptCache? {
         guard let gatewayKey = GatewayStableIdentifier.key(gatewayID),
               !self.activeChatOfflineRemovals.withLock({ $0.contains(gatewayKey) }),
               !self.quarantinedChatOfflineGatewayIDs.contains(gatewayKey)
@@ -1134,7 +1134,7 @@ final class NodeAppModel {
             #if DEBUG
             let didLoad = self.testChatSessionRoutingRestoreHandler
             #endif
-            let task = Task<OChatSessionRoutingIdentity?, Never> {
+            let task = Task<AurotroneChatSessionRoutingIdentity?, Never> {
                 guard !Task.isCancelled else { return nil }
                 let identity = await store.loadSessionRoutingIdentity()
                 #if DEBUG
@@ -1166,14 +1166,14 @@ final class NodeAppModel {
 
     func loadCachedChatSessions(
         gatewayID: String?,
-        agentID: String?) async -> [OChatSessionEntry]
+        agentID: String?) async -> [AurotroneChatSessionEntry]
     {
         guard GatewayStableIdentifier.matches(self.chatTranscriptCacheGatewayID, gatewayID),
               let cache = await self.prepareChatOfflineStore(),
               GatewayStableIdentifier.matches(cache.gatewayID, gatewayID)
         else { return [] }
         let confirmed = await self.loadConfirmedSidebar()
-        let sessions: [OChatSessionEntry] = if let confirmed {
+        let sessions: [AurotroneChatSessionEntry] = if let confirmed {
             confirmed.snapshot.sessions
         } else {
             await cache.loadSessions(agentID: agentID)
@@ -1190,7 +1190,7 @@ final class NodeAppModel {
     }
 
     func storeCachedChatSessions(
-        _ sessions: [OChatSessionEntry],
+        _ sessions: [AurotroneChatSessionEntry],
         gatewayID: String?,
         agentID: String?) async
     {
@@ -1210,13 +1210,13 @@ final class NodeAppModel {
         try await self.requireMediaCache().clear()
     }
 
-    private func requireMediaCache() async throws -> OChatMediaCache {
+    private func requireMediaCache() async throws -> AurotroneChatMediaCache {
         guard let cache = await self.prepareClientDatabases()?.mediaCache else { throw CocoaError(.fileReadUnknown) }
         return cache
     }
 
     nonisolated static var chatMediaCacheDirectory: URL {
-        URL.cachesDirectory.appending(path: "O/media", directoryHint: .isDirectory)
+        URL.cachesDirectory.appending(path: "Aurotrone/media", directoryHint: .isDirectory)
     }
 
     /// Delete one forgotten gateway's cache and durable state, or both
@@ -1280,7 +1280,7 @@ final class NodeAppModel {
     }
 
     private func resolvePendingChatOfflineRemovals(
-        _ clientDatabases: OClientDatabases, registeredGatewayIDs: [String])
+        _ clientDatabases: AurotroneClientDatabases, registeredGatewayIDs: [String])
     {
         clientDatabases.resolvePendingGatewayRemovals(
             registeredGatewayIDs: registeredGatewayIDs,
@@ -1382,12 +1382,12 @@ final class NodeAppModel {
     }
 
     static func chatDatabaseDirectoryURL() -> URL? {
-        try? ONodeStorage.appSupportDir()
+        try? AurotroneNodeStorage.appSupportDir()
             .appendingPathComponent("databases", isDirectory: true)
     }
 
     private static func legacyChatDatabaseDirectoryURL() -> URL? {
-        try? ONodeStorage.appSupportDir()
+        try? AurotroneNodeStorage.appSupportDir()
             .appendingPathComponent("chat-cache", isDirectory: true)
     }
 
@@ -1404,7 +1404,7 @@ final class NodeAppModel {
             try FileManager.default.removeItem(at: Self.chatMediaCacheDirectory)
         }
         if let directoryURL = Self.chatDatabaseDirectoryURL() {
-            try OClientDatabases.removeDatabaseFiles(in: directoryURL)
+            try AurotroneClientDatabases.removeDatabaseFiles(in: directoryURL)
         }
         if let legacyDirectoryURL = Self.legacyChatDatabaseDirectoryURL(),
            FileManager.default.fileExists(atPath: legacyDirectoryURL.path)
@@ -1413,7 +1413,7 @@ final class NodeAppModel {
         }
     }
 
-    func prepareChatOfflineStore() async -> OChatSQLiteTranscriptCache? {
+    func prepareChatOfflineStore() async -> AurotroneChatSQLiteTranscriptCache? {
         guard let gatewayID = self.chatTranscriptCacheGatewayID else { return nil }
         guard await self.prepareClientDatabases() != nil else { return nil }
         guard !Task.isCancelled,
@@ -1422,11 +1422,11 @@ final class NodeAppModel {
     }
 
     @discardableResult
-    func prepareClientDatabases() async -> OClientDatabases? {
+    func prepareClientDatabases() async -> AurotroneClientDatabases? {
         guard !self.isResettingClientDatabases else { return nil }
         if let clientDatabases { return clientDatabases }
         let generation = self.chatTranscriptCacheGeneration
-        let preparation: (id: UUID, task: Task<OClientDatabases?, Never>)
+        let preparation: (id: UUID, task: Task<AurotroneClientDatabases?, Never>)
         if let pending = self.clientDatabasePreparation {
             preparation = pending
         } else {
@@ -1457,11 +1457,11 @@ final class NodeAppModel {
     private nonisolated func makeClientDatabases(
         directoryURL: URL?,
         legacyDirectories: [URL],
-        registeredGatewayIDs: [String]) -> OClientDatabases?
+        registeredGatewayIDs: [String]) -> AurotroneClientDatabases?
     {
         guard let directoryURL else { return nil }
         do {
-            return try OClientDatabases(
+            return try AurotroneClientDatabases(
                 directoryURL: directoryURL,
                 mediaCacheDirectoryURL: Self.chatMediaCacheDirectory,
                 legacyDirectoryURLs: legacyDirectories,
@@ -1543,7 +1543,7 @@ final class NodeAppModel {
         healthSummaryService: any HealthSummaryServicing = HealthSummaryService(),
         watchMessagingService: any WatchMessagingServicing = WatchMessagingService(),
         talkMode: TalkModeManager = TalkModeManager(),
-        voiceNoteRecorder: OVoiceNoteRecorder = OVoiceNoteRecorder(),
+        voiceNoteRecorder: AurotroneVoiceNoteRecorder = AurotroneVoiceNoteRecorder(),
         audioAdmissionInitiallyAllowed: Bool = true,
         restoringSavedGatewayRoute: Bool = false,
         mediaAuthorizationProvider: @escaping @MainActor () -> MediaAuthorizationSnapshot = { .current() })
@@ -2130,7 +2130,7 @@ final class NodeAppModel {
     }
 
     func requestLocationPermissions(
-        mode: OLocationMode,
+        mode: AurotroneLocationMode,
         isCurrent: @MainActor () -> Bool = { true }) async -> Bool
     {
         guard !Task.isCancelled, isCurrent() else { return false }
@@ -2147,7 +2147,7 @@ final class NodeAppModel {
     }
 
     private func reconcileSignificantLocationMonitoring(
-        mode: OLocationMode,
+        mode: AurotroneLocationMode,
         authorizationStatus: CLAuthorizationStatus)
     {
         guard mode == .always, authorizationStatus == .authorizedAlways else {
@@ -2219,12 +2219,12 @@ final class NodeAppModel {
                   GatewayStableIdentifier.matches(sourceStore.gatewayID, sourceGatewayID),
                   let sourceRoute = await operatorGateway.currentRoute(ifGatewayID: sourceGatewayID)
             else { return }
-            let request = OChatGatewayRequests.agentsList(timeoutMs: 8000)
+            let request = AurotroneChatGatewayRequests.agentsList(timeoutMs: 8000)
             let res = try await operatorGateway.request(
                 request,
                 ifCurrentRoute: sourceRoute)
             let decoded = try JSONDecoder().decode(AgentsListResult.self, from: res)
-            let routingIdentity = OChatSessionRoutingIdentity(
+            let routingIdentity = AurotroneChatSessionRoutingIdentity(
                 scope: decoded.scope.value as? String,
                 mainSessionKey: decoded.mainkey,
                 defaultAgentID: decoded.defaultid)
@@ -2346,8 +2346,8 @@ final class NodeAppModel {
         await gateway.makeServerEventSubscription(bufferingNewest: 200, matching: { frame in
             switch frame.event {
             case "config.changed", "users.prefs.changed", "voicewake.changed", "talk.mode",
-                 "exec.approval.requested", "plugin.approval.requested", "o.approval.requested",
-                 "exec.approval.resolved", "plugin.approval.resolved", "o.approval.resolved": true
+                 "exec.approval.requested", "plugin.approval.requested", "aurotrone.approval.requested",
+                 "exec.approval.resolved", "plugin.approval.resolved", "aurotrone.approval.resolved": true
             default: false
             }
         })
@@ -2390,16 +2390,16 @@ final class NodeAppModel {
             if self.talkMode.isEnabled != decoded.enabled {
                 self.setTalkEnabled(decoded.enabled)
             }
-        case "exec.approval.requested", "plugin.approval.requested", "o.approval.requested":
+        case "exec.approval.requested", "plugin.approval.requested", "aurotrone.approval.requested":
             await self.handleRequestedApprovalGatewayEvent(
                 payload,
                 expectedOperatorRoute: expectedOperatorRoute,
                 shouldContinue: shouldContinue)
-        case "exec.approval.resolved", "plugin.approval.resolved", "o.approval.resolved":
+        case "exec.approval.resolved", "plugin.approval.resolved", "aurotrone.approval.resolved":
             guard let approvalId = Self.execApprovalEventID(from: payload) else { return }
             let approvalKind: ApprovalKind = switch evt.event {
             case "plugin.approval.resolved": .plugin
-            case "o.approval.resolved": .systemAgent
+            case "aurotrone.approval.resolved": .systemAgent
             default: .exec
             }
             guard let context = await self.operatorRouteForExecApproval(
@@ -2751,7 +2751,7 @@ final class NodeAppModel {
     }
 
     private nonisolated static func gatewayHealthPayloadIsOK(_ data: Data) -> Bool {
-        (try? JSONDecoder().decode(OGatewayHealthOK.self, from: data).ok) == true
+        (try? JSONDecoder().decode(AurotroneGatewayHealthOK.self, from: data).ok) == true
     }
 
     private func startGatewayHealthMonitor(reusingHealthyProbeFor route: GatewayNodeSessionRoute? = nil) {
@@ -2816,7 +2816,7 @@ final class NodeAppModel {
         } catch {
             if command.hasPrefix("camera.") {
                 // The agent asked for the camera, so the person may not be looking at the chat.
-                self.toasts.post(OToast(
+                self.toasts.post(AurotroneToast(
                     String(localized: "Couldn’t use the camera."),
                     systemImage: "camera",
                     kind: .error))
@@ -2830,53 +2830,53 @@ final class NodeAppModel {
         gatewayStableID: String?) async throws -> BridgeInvokeResponse
     {
         switch req.command {
-        case OLocationCommand.get.rawValue:
+        case AurotroneLocationCommand.get.rawValue:
             try await self.handleLocationInvoke(req)
-        case OCameraCommand.list.rawValue,
-             OCameraCommand.snap.rawValue,
-             OCameraCommand.clip.rawValue:
+        case AurotroneCameraCommand.list.rawValue,
+             AurotroneCameraCommand.snap.rawValue,
+             AurotroneCameraCommand.clip.rawValue:
             try await self.handleCameraInvoke(req)
-        case OScreenCommand.record.rawValue:
+        case AurotroneScreenCommand.record.rawValue:
             try await self.handleScreenRecordInvoke(req)
-        case OSystemCommand.notify.rawValue:
+        case AurotroneSystemCommand.notify.rawValue:
             try await self.handleSystemNotify(req)
-        case OChatCommand.push.rawValue:
+        case AurotroneChatCommand.push.rawValue:
             try await self.handleChatPushInvoke(req)
-        case ODeviceCommand.status.rawValue:
+        case AurotroneDeviceCommand.status.rawValue:
             try await Self.successfulInvokeResponse(req, payload: self.deviceStatusService.status())
-        case ODeviceCommand.info.rawValue:
+        case AurotroneDeviceCommand.info.rawValue:
             try Self.successfulInvokeResponse(req, payload: self.deviceStatusService.info())
-        case OWatchCommand.status.rawValue, OWatchCommand.notify.rawValue:
+        case AurotroneWatchCommand.status.rawValue, AurotroneWatchCommand.notify.rawValue:
             try await self.handleWatchInvoke(req, gatewayStableID: gatewayStableID)
-        case OPhotosCommand.latest.rawValue:
-            try await Self.invoke(req, defaults: OPhotosLatestParams(), perform: self.photosService.latest)
-        case OContactsCommand.search.rawValue:
+        case AurotronePhotosCommand.latest.rawValue:
+            try await Self.invoke(req, defaults: AurotronePhotosLatestParams(), perform: self.photosService.latest)
+        case AurotroneContactsCommand.search.rawValue:
             try await Self.invoke(
-                req, defaults: OContactsSearchParams(), perform: self.contactsService.search)
-        case OContactsCommand.add.rawValue:
+                req, defaults: AurotroneContactsSearchParams(), perform: self.contactsService.search)
+        case AurotroneContactsCommand.add.rawValue:
             try await Self.invoke(req, perform: self.contactsService.add)
-        case OCalendarCommand.events.rawValue:
+        case AurotroneCalendarCommand.events.rawValue:
             try await Self.invoke(
-                req, defaults: OCalendarEventsParams(), perform: self.calendarService.events)
-        case OCalendarCommand.add.rawValue:
+                req, defaults: AurotroneCalendarEventsParams(), perform: self.calendarService.events)
+        case AurotroneCalendarCommand.add.rawValue:
             try await Self.invoke(req, perform: self.calendarService.add)
-        case ORemindersCommand.list.rawValue:
+        case AurotroneRemindersCommand.list.rawValue:
             try await Self.invoke(
-                req, defaults: ORemindersListParams(), perform: self.remindersService.list)
-        case ORemindersCommand.add.rawValue:
+                req, defaults: AurotroneRemindersListParams(), perform: self.remindersService.list)
+        case AurotroneRemindersCommand.add.rawValue:
             try await Self.invoke(req, perform: self.remindersService.add)
-        case OMotionCommand.activity.rawValue:
+        case AurotroneMotionCommand.activity.rawValue:
             try await Self.invoke(
-                req, defaults: OMotionActivityParams(), perform: self.motionService.activities)
-        case OMotionCommand.pedometer.rawValue:
+                req, defaults: AurotroneMotionActivityParams(), perform: self.motionService.activities)
+        case AurotroneMotionCommand.pedometer.rawValue:
             try await Self.invoke(
-                req, defaults: OPedometerParams(), perform: self.motionService.pedometer)
-        case OHealthCommand.summary.rawValue:
+                req, defaults: AurotronePedometerParams(), perform: self.motionService.pedometer)
+        case AurotroneHealthCommand.summary.rawValue:
             try await self.handleHealthInvoke(req)
-        case OTalkCommand.pttStart.rawValue,
-             OTalkCommand.pttStop.rawValue,
-             OTalkCommand.pttCancel.rawValue,
-             OTalkCommand.pttOnce.rawValue:
+        case AurotroneTalkCommand.pttStart.rawValue,
+             AurotroneTalkCommand.pttStop.rawValue,
+             AurotroneTalkCommand.pttCancel.rawValue,
+             AurotroneTalkCommand.pttOnce.rawValue:
             try await self.handleTalkInvoke(req)
         default:
             Self.unknownInvokeResponse(req)
@@ -2912,13 +2912,13 @@ final class NodeAppModel {
 
     private nonisolated static func failedInvokeResponse(
         _ request: BridgeInvokeRequest,
-        code: ONodeErrorCode,
+        code: AurotroneNodeErrorCode,
         message: String) -> BridgeInvokeResponse
     {
         BridgeInvokeResponse(
             id: request.id,
             ok: false,
-            error: ONodeError(code: code, message: message))
+            error: AurotroneNodeError(code: code, message: message))
     }
 
     private func isBackgroundRestricted(_ command: String) -> Bool {
@@ -2940,8 +2940,8 @@ final class NodeAppModel {
                 code: .backgroundUnavailable,
                 message: "LOCATION_BACKGROUND_UNAVAILABLE: background location requires Always")
         }
-        let params = (try? Self.decodeParams(OLocationGetParams.self, from: req.paramsJSON)) ??
-            OLocationGetParams()
+        let params = (try? Self.decodeParams(AurotroneLocationGetParams.self, from: req.paramsJSON)) ??
+            AurotroneLocationGetParams()
         let desired = params.desiredAccuracy ?? .precise
         let status = self.locationService.authorizationStatus()
         if status != .authorizedAlways, status != .authorizedWhenInUse {
@@ -2962,7 +2962,7 @@ final class NodeAppModel {
             maxAgeMs: params.maxAgeMs,
             timeoutMs: params.timeoutMs)
         let isPrecise = self.locationService.accuracyAuthorization() == .fullAccuracy
-        let payload = OLocationPayload(
+        let payload = AurotroneLocationPayload(
             lat: location.coordinate.latitude,
             lon: location.coordinate.longitude,
             accuracyMeters: location.horizontalAccuracy,
@@ -2977,16 +2977,16 @@ final class NodeAppModel {
 
     private func handleCameraInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
         switch req.command {
-        case OCameraCommand.list.rawValue:
+        case AurotroneCameraCommand.list.rawValue:
             let devices = await camera.listDevices()
             struct Payload: Codable {
-                var devices: [OCameraDeviceInfo]
+                var devices: [AurotroneCameraDeviceInfo]
             }
             return try Self.successfulInvokeResponse(req, payload: Payload(devices: devices))
-        case OCameraCommand.snap.rawValue:
+        case AurotroneCameraCommand.snap.rawValue:
             self.cameraFlashNonce &+= 1
-            let params = (try? Self.decodeParams(OCameraSnapParams.self, from: req.paramsJSON)) ??
-                OCameraSnapParams()
+            let params = (try? Self.decodeParams(AurotroneCameraSnapParams.self, from: req.paramsJSON)) ??
+                AurotroneCameraSnapParams()
             let defaultFacing = self.preferredCameraFacing
             let res = try await self.withForegroundCapture {
                 try await self.camera.snap(
@@ -2997,11 +2997,11 @@ final class NodeAppModel {
             try Task.checkCancellation()
             let payload = try Self.encodePayload(res)
             try Task.checkCancellation()
-            self.toasts.post(OToast(String(localized: "Photo taken"), systemImage: "camera"))
+            self.toasts.post(AurotroneToast(String(localized: "Photo taken"), systemImage: "camera"))
             return BridgeInvokeResponse(id: req.id, ok: true, payloadJSON: payload)
-        case OCameraCommand.clip.rawValue:
-            let params = (try? Self.decodeParams(OCameraClipParams.self, from: req.paramsJSON)) ??
-                OCameraClipParams()
+        case AurotroneCameraCommand.clip.rawValue:
+            let params = (try? Self.decodeParams(AurotroneCameraClipParams.self, from: req.paramsJSON)) ??
+                AurotroneCameraClipParams()
 
             let includeAudio = params.includeAudio ?? true
             let defaultFacing = self.preferredCameraFacing
@@ -3016,7 +3016,7 @@ final class NodeAppModel {
             try Task.checkCancellation()
             let payload = try Self.encodePayload(res)
             try Task.checkCancellation()
-            self.toasts.post(OToast(String(localized: "Video recorded"), systemImage: "video"))
+            self.toasts.post(AurotroneToast(String(localized: "Video recorded"), systemImage: "video"))
             return BridgeInvokeResponse(id: req.id, ok: true, payloadJSON: payload)
         default:
             return Self.unknownInvokeResponse(req)
@@ -3024,8 +3024,8 @@ final class NodeAppModel {
     }
 
     private func handleScreenRecordInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
-        let params = (try? Self.decodeParams(OScreenRecordParams.self, from: req.paramsJSON)) ??
-            OScreenRecordParams()
+        let params = (try? Self.decodeParams(AurotroneScreenRecordParams.self, from: req.paramsJSON)) ??
+            AurotroneScreenRecordParams()
         if let format = params.format, format.lowercased() != "mp4" {
             throw NSError(domain: "Screen", code: 30, userInfo: [
                 NSLocalizedDescriptionKey: "INVALID_REQUEST: screen format must be mp4",
@@ -3071,7 +3071,7 @@ final class NodeAppModel {
     }
 
     private func handleSystemNotify(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
-        let params = try Self.decodeParams(OSystemNotifyParams.self, from: req.paramsJSON)
+        let params = try Self.decodeParams(AurotroneSystemNotifyParams.self, from: req.paramsJSON)
         let title = params.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = params.body.trimmingCharacters(in: .whitespacesAndNewlines)
         if title.isEmpty, body.isEmpty {
@@ -3106,7 +3106,7 @@ final class NodeAppModel {
     }
 
     private func handleChatPushInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
-        let params = try Self.decodeParams(OChatPushParams.self, from: req.paramsJSON)
+        let params = try Self.decodeParams(AurotroneChatPushParams.self, from: req.paramsJSON)
         let text = params.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
             return Self.failedInvokeResponse(
@@ -3154,7 +3154,7 @@ final class NodeAppModel {
             }
         }
 
-        let payload = OChatPushPayload(messageId: messageId)
+        let payload = AurotroneChatPushPayload(messageId: messageId)
         return try Self.successfulInvokeResponse(req, payload: payload)
     }
 
@@ -3203,7 +3203,7 @@ final class NodeAppModel {
     }
 
     private func handleHealthInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
-        guard let params = try? Self.decodeParams(OHealthSummaryParams.self, from: req.paramsJSON) else {
+        guard let params = try? Self.decodeParams(AurotroneHealthSummaryParams.self, from: req.paramsJSON) else {
             return Self.failedInvokeResponse(
                 req,
                 code: .invalidRequest,
@@ -3216,7 +3216,7 @@ final class NodeAppModel {
     private func handleTalkInvoke(_ req: BridgeInvokeRequest) async throws -> BridgeInvokeResponse {
         try Task.checkCancellation()
         switch req.command {
-        case OTalkCommand.pttStart.rawValue:
+        case AurotroneTalkCommand.pttStart.rawValue:
             let commandEpoch = self.talkPttCommandEpoch
             var reservedCaptureId: String?
             do {
@@ -3243,7 +3243,7 @@ final class NodeAppModel {
                 }
                 throw error
             }
-        case OTalkCommand.pttOnce.rawValue:
+        case AurotroneTalkCommand.pttOnce.rawValue:
             let commandEpoch = self.talkPttCommandEpoch
             var reservedCaptureId: String?
             let start: TalkPushToTalkOnceStart
@@ -3264,13 +3264,13 @@ final class NodeAppModel {
             }
             let payload = await self.talkMode.awaitPushToTalkOnce(start)
             return try Self.successfulInvokeResponse(req, payload: payload)
-        case OTalkCommand.pttStop.rawValue:
+        case AurotroneTalkCommand.pttStop.rawValue:
             // Interrupt commands invalidate suspended preparation before touching
             // capture state, then bypass the preparation queue entirely.
             self.talkPttCommandEpoch &+= 1
             let payload = self.talkMode.endPushToTalk(expectedTranscriptionOnly: false)
             return try Self.successfulInvokeResponse(req, payload: payload)
-        case OTalkCommand.pttCancel.rawValue:
+        case AurotroneTalkCommand.pttCancel.rawValue:
             self.talkPttCommandEpoch &+= 1
             let payload = self.talkMode.cancelPushToTalk(expectedTranscriptionOnly: false)
             return try Self.successfulInvokeResponse(req, payload: payload)
@@ -3555,10 +3555,10 @@ extension NodeAppModel {
         gatewayStableID: String?) async throws -> BridgeInvokeResponse
     {
         switch req.command {
-        case OWatchCommand.status.rawValue:
+        case AurotroneWatchCommand.status.rawValue:
             return try await Self.successfulInvokeResponse(req, payload: self.watchMessagingService.status())
-        case OWatchCommand.notify.rawValue:
-            let params = try Self.decodeParams(OWatchNotifyParams.self, from: req.paramsJSON)
+        case AurotroneWatchCommand.notify.rawValue:
+            let params = try Self.decodeParams(AurotroneWatchNotifyParams.self, from: req.paramsJSON)
             // Gateway identity comes from the installed node route, never the request payload.
             let gatewayStableID = GatewayStableIdentifier.exact(gatewayStableID)
             var normalizedParams = Self.normalizeWatchNotifyParams(params)
@@ -3572,12 +3572,12 @@ extension NodeAppModel {
                     message: "INVALID_REQUEST: empty watch notification")
             }
             let generation = self.gatewayConnectGeneration
-            let context: OWatchChatDeliveryContext?
+            let context: AurotroneWatchChatDeliveryContext?
             // Informational alerts may outlive their route, but they cannot borrow
             // the currently selected Gateway's authority to issue a reply target.
             if GatewayStableIdentifier.matches(gatewayStableID, self.currentWatchChatGatewayStableID()) {
                 let logicalSession = normalizedParams.sessionKey ?? self.chatSessionKey
-                let agentID = OChatSessionKey.agentID(from: logicalSession)
+                let agentID = AurotroneChatSessionKey.agentID(from: logicalSession)
                     ?? (normalizedParams.sessionKey == nil ? self.chatDeliveryAgentId : self.gatewayDefaultAgentId)
                 context = await self.makeWatchChatDeliveryContext(
                     sessionKey: logicalSession, agentID: agentID, gatewayStableID: gatewayStableID)
@@ -3662,9 +3662,9 @@ extension NodeAppModel {
         self.watchMessagingStatus = await self.watchMessagingService.status()
     }
 
-    private func locationMode() -> OLocationMode {
+    private func locationMode() -> AurotroneLocationMode {
         let raw = UserDefaults.standard.string(forKey: "location.enabledMode") ?? "off"
-        return OLocationMode(rawValue: raw) ?? .off
+        return AurotroneLocationMode(rawValue: raw) ?? .off
     }
 
     fileprivate static func decodeParams<T: Decodable>(_ type: T.Type, from json: String?) throws -> T {
@@ -3687,11 +3687,11 @@ extension NodeAppModel {
         return UserDefaults.standard.bool(forKey: "camera.enabled")
     }
 
-    nonisolated static func cameraFacingPreference(rawValue: String?) -> OCameraFacing {
-        rawValue.flatMap(OCameraFacing.init(rawValue:)) ?? .front
+    nonisolated static func cameraFacingPreference(rawValue: String?) -> AurotroneCameraFacing {
+        rawValue.flatMap(AurotroneCameraFacing.init(rawValue:)) ?? .front
     }
 
-    func setPreferredCameraFacing(_ facing: OCameraFacing) {
+    func setPreferredCameraFacing(_ facing: AurotroneCameraFacing) {
         guard self.preferredCameraFacing != facing else { return }
         self.preferredCameraFacing = facing
         UserDefaults.standard.set(facing.rawValue, forKey: Self.preferredCameraFacingKey)
@@ -3718,7 +3718,7 @@ extension NodeAppModel {
 
     /// `preview` is the list row that was tapped. The chat header shows its title until the
     /// opened chat loads its own copy of the row, instead of a placeholder.
-    func openChat(sessionKey: String?, preview: OChatSessionEntry? = nil) {
+    func openChat(sessionKey: String?, preview: AurotroneChatSessionEntry? = nil) {
         self.chatSessionPreview = preview.map {
             ChatSessionPreview(gatewayID: self.chatTranscriptCacheGatewayID, entry: $0)
         }
@@ -3733,7 +3733,7 @@ extension NodeAppModel {
     }
 
     /// The tapped row for this chat, when it came from the same Gateway.
-    func chatSessionPreview(for sessionKey: String) -> OChatSessionEntry? {
+    func chatSessionPreview(for sessionKey: String) -> AurotroneChatSessionEntry? {
         guard let preview = self.chatSessionPreview,
               preview.gatewayID == self.chatTranscriptCacheGatewayID ||
               GatewayStableIdentifier.matches(preview.gatewayID, self.chatTranscriptCacheGatewayID),
@@ -3764,7 +3764,7 @@ extension NodeAppModel {
         // Consume before admission: finishing onboarding must not start a forgotten request.
         self.pendingLiveVoiceStart = false
         guard !isOnboardingPresented, hasGatewayConfiguration else {
-            self.toasts.post(OToast(
+            self.toasts.post(AurotroneToast(
                 String(localized: "Connect to start Live Voice."),
                 systemImage: "mic.slash",
                 kind: .warning))
@@ -3775,7 +3775,7 @@ extension NodeAppModel {
         self.setTalkEnabled(true)
         if !self.talkMode.isEnabled {
             // Start Live Voice from Shortcuts or Siri stays the other way to try again.
-            self.toasts.post(OToast(
+            self.toasts.post(AurotroneToast(
                 String(localized: "Couldn’t start Live Voice."),
                 systemImage: "mic.slash",
                 kind: .error,
@@ -3835,7 +3835,7 @@ extension NodeAppModel {
     }
 
     var chatAgentId: String {
-        if let sessionAgentId = OChatSessionKey.agentID(from: chatSessionKey) {
+        if let sessionAgentId = AurotroneChatSessionKey.agentID(from: chatSessionKey) {
             return sessionAgentId
         }
         return self.selectedOrDefaultAgentId
@@ -3845,14 +3845,14 @@ extension NodeAppModel {
     /// display fallback: a cold offline start must wait for persisted or
     /// gateway-provided ownership before it can queue durable work.
     var chatDeliveryAgentId: String? {
-        if let sessionAgentId = OChatSessionKey.agentID(from: chatSessionKey) {
+        if let sessionAgentId = AurotroneChatSessionKey.agentID(from: chatSessionKey) {
             return sessionAgentId.lowercased()
         }
         return Self.trimmedOrNil(self.selectedOrDefaultAgentId)?.lowercased()
     }
 
     var chatSessionRoutingContract: String? {
-        OChatSessionRoutingContract.make(
+        AurotroneChatSessionRoutingContract.make(
             scope: self.gatewaySessionScope,
             mainKey: self.mainSessionBaseKey,
             defaultAgentID: self.gatewayDefaultAgentId)
@@ -4653,7 +4653,7 @@ extension NodeAppModel {
                 Generate a new iPhone setup code on the Gateway, then scan it in Settings → Gateway. \
                 Automatic reconnect is paused until you retry setup.
                 """,
-                docsURL: URL(string: "https://docs.o.ai/platforms/ios"),
+                docsURL: URL(string: "https://docs.aurotrone.ai/platforms/ios"),
                 retryable: true,
                 pauseReconnect: true,
                 technicalDetails: technicalDetails)
@@ -5080,7 +5080,7 @@ extension NodeAppModel {
                             BridgeInvokeResponse(
                                 id: req.id,
                                 ok: false,
-                                error: ONodeError(
+                                error: AurotroneNodeError(
                                     code: .invalidRequest,
                                     message: "INVALID_REQUEST: operator session cannot invoke node commands"))
                         },
@@ -5300,7 +5300,7 @@ extension NodeAppModel {
         }
         self.nodeHostStatsTask = Task {
             var failureLogged = false
-            let logger = Logger(subsystem: "ai.ofoundation.app", category: "NodeHostStats")
+            let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "NodeHostStats")
             // App route generations survive socket reconnects; the captured route fences both.
             while !Task.isCancelled, shouldContinue(), await gateway.currentRoute() == route {
                 guard !Task.isCancelled, shouldContinue() else { return }
@@ -5400,7 +5400,7 @@ extension NodeAppModel {
                                 return BridgeInvokeResponse(
                                     id: req.id,
                                     ok: false,
-                                    error: ONodeError(
+                                    error: AurotroneNodeError(
                                         code: .unavailable,
                                         message: "UNAVAILABLE: node not ready"))
                             }
@@ -5585,14 +5585,14 @@ extension NodeAppModel {
             scopes: scopes,
             scopesAreExplicit: forceExplicitScopes,
             caps: [
-                OGatewayClientCapability.chatVideoUpload,
-                OGatewayClientCapability.agentKind,
-                OGatewayClientCapability.approvals,
-                OGatewayClientCapability.inlineWidgets,
-                OGatewayClientCapability.modelSelectionPolicy,
-                OGatewayClientCapability.sessionEditorAttachmentWarnings,
+                AurotroneGatewayClientCapability.chatVideoUpload,
+                AurotroneGatewayClientCapability.agentKind,
+                AurotroneGatewayClientCapability.approvals,
+                AurotroneGatewayClientCapability.inlineWidgets,
+                AurotroneGatewayClientCapability.modelSelectionPolicy,
+                AurotroneGatewayClientCapability.sessionEditorAttachmentWarnings,
                 GatewayServerCapability.sessionScopedStreamDeltas.rawValue,
-                OGatewayClientCapability.ultrafast,
+                AurotroneGatewayClientCapability.ultrafast,
             ],
             commands: [],
             permissions: [:],
@@ -5767,7 +5767,7 @@ extension NodeAppModel {
             else { return }
             let sourceAgentID = self.chatDeliveryAgentId
             let sourceMainSessionKey = self.mainSessionKey
-            let request = OChatGatewayRequests.sessionsList(
+            let request = AurotroneChatGatewayRequests.sessionsList(
                 limit: 80,
                 search: nil,
                 archived: false,
@@ -5798,7 +5798,7 @@ extension NodeAppModel {
 
     /// The sidebar roster changed: publish the share sheet's destinations once it settles, so a burst
     /// of roster updates (a reply streaming in, a reload) costs one small write.
-    func scheduleShareDestinationsPublish(_ rows: [OChatSessionEntry]? = nil) {
+    func scheduleShareDestinationsPublish(_ rows: [AurotroneChatSessionEntry]? = nil) {
         if let rows { self.shareDestinationRows = rows }
         self.shareDestinationsPublishTask?.cancel()
         self.shareDestinationsPublishTask = Task { [weak self] in
@@ -5871,7 +5871,7 @@ extension NodeAppModel {
     }
 
     static func shareRecentSessions(
-        from entries: [OChatSessionEntry],
+        from entries: [AurotroneChatSessionEntry],
         mainSessionKey: String,
         agentID: String?,
         limit: Int = 5) -> [ShareRecentSession]
@@ -5885,7 +5885,7 @@ extension NodeAppModel {
             .filter { !$0.isArchived }
             .filter { entry in
                 // The roster belongs to one agent; a row naming another agent is not reachable from its main chat.
-                guard let agentID, let rowAgent = OChatSessionKey.agentID(from: entry.key) else { return true }
+                guard let agentID, let rowAgent = AurotroneChatSessionKey.agentID(from: entry.key) else { return true }
                 return rowAgent.lowercased() == agentID.lowercased()
             }
             .filter { $0.parentSessionKey?.trimmedNonEmpty == nil && $0.spawnedBy?.trimmedNonEmpty == nil }
@@ -6300,7 +6300,7 @@ extension NodeAppModel {
         for (kind, method) in [
             (ApprovalKind.exec, "exec.approval.list"),
             (.plugin, "plugin.approval.list"),
-            (.systemAgent, "o.approval.list"),
+            (.systemAgent, "aurotrone.approval.list"),
         ] {
             guard isCurrent() else { return }
             do {
@@ -6683,10 +6683,10 @@ extension NodeAppModel {
         self.persistWatchExecApprovalBridgeState()
     }
 
-    private static func makeWatchExecApprovalItem(from prompt: ExecApprovalPrompt) -> OWatchExecApprovalItem {
-        let decisions = prompt.allowedDecisions.compactMap(OWatchExecApprovalDecision.init(rawValue:))
+    private static func makeWatchExecApprovalItem(from prompt: ExecApprovalPrompt) -> AurotroneWatchExecApprovalItem {
+        let decisions = prompt.allowedDecisions.compactMap(AurotroneWatchExecApprovalDecision.init(rawValue:))
         let preview = Self.trimmedOrNil(prompt.commandPreview) ?? Self.trimmedOrNil(prompt.commandText)
-        return OWatchExecApprovalItem(
+        return AurotroneWatchExecApprovalItem(
             id: prompt.id,
             gatewayStableID: prompt.gatewayStableID,
             commandText: prompt.commandText,
@@ -6713,7 +6713,7 @@ extension NodeAppModel {
               self.terminalExecApprovals[inboxKey] == nil
         else { return }
         let deliveryGeneration = self.gatewayConnectGeneration
-        let message = OWatchExecApprovalPromptMessage(
+        let message = AurotroneWatchExecApprovalPromptMessage(
             approval: Self.makeWatchExecApprovalItem(from: prompt),
             sentAtMs: Int64(Date().timeIntervalSince1970 * 1000),
             resetResolutionAttemptId: resetResolutionAttemptId)
@@ -6741,8 +6741,8 @@ extension NodeAppModel {
     private func publishWatchExecApprovalResolved(
         approvalId: String,
         gatewayStableID: String,
-        decision: OWatchExecApprovalDecision?,
-        outcome: OWatchExecApprovalOutcome,
+        decision: AurotroneWatchExecApprovalDecision?,
+        outcome: AurotroneWatchExecApprovalOutcome,
         outcomeText: String,
         resolvedAtMs: Int64,
         source: String,
@@ -6752,7 +6752,7 @@ extension NodeAppModel {
         self.markExecApprovalOwnerTerminal(
             approvalId: approvalID,
             gatewayStableID: gatewayStableID)
-        let message = OWatchExecApprovalResolvedMessage(
+        let message = AurotroneWatchExecApprovalResolvedMessage(
             approvalId: approvalID,
             gatewayStableID: gatewayStableID,
             decision: decision,
@@ -6789,10 +6789,10 @@ extension NodeAppModel {
                 gatewayStableID: gatewayStableID)
             return
         }
-        let reason: OWatchExecApprovalCloseReason
+        let reason: AurotroneWatchExecApprovalCloseReason
         switch terminal.verdict {
         case let .decided(decision):
-            let outcome: OWatchExecApprovalOutcome = switch decision {
+            let outcome: AurotroneWatchExecApprovalOutcome = switch decision {
             case .allowOnce: .allowedOnce
             case .allowAlways: .allowedAlways
             case .deny: .denied
@@ -6800,7 +6800,7 @@ extension NodeAppModel {
             await self.publishWatchExecApprovalResolved(
                 approvalId: terminal.id,
                 gatewayStableID: gatewayStableID,
-                decision: OWatchExecApprovalDecision(rawValue: decision.rawValue),
+                decision: AurotroneWatchExecApprovalDecision(rawValue: decision.rawValue),
                 outcome: outcome,
                 outcomeText: Self.execApprovalTerminalText(
                     terminal,
@@ -6826,7 +6826,7 @@ extension NodeAppModel {
     private func publishWatchExecApprovalExpired(
         approvalId: String,
         gatewayStableID: String,
-        reason: OWatchExecApprovalCloseReason,
+        reason: AurotroneWatchExecApprovalCloseReason,
         approvalKind: ApprovalKind = .exec,
         syncSnapshots: Bool = true) async
     {
@@ -6835,7 +6835,7 @@ extension NodeAppModel {
             approvalId: approvalID,
             gatewayStableID: gatewayStableID)
         guard approvalKind == .exec else { return }
-        let message = OWatchExecApprovalExpiredMessage(
+        let message = AurotroneWatchExecApprovalExpiredMessage(
             approvalId: approvalID,
             gatewayStableID: gatewayStableID,
             reason: reason,
@@ -6872,7 +6872,7 @@ extension NodeAppModel {
         let exactRequestGatewayStableID = GatewayStableIdentifier.exact(requestGatewayStableID)
         let requestOwnerMatches = GatewayStableIdentifier.matches(gatewayStableID, exactRequestGatewayStableID)
         let canAcknowledgeRequest = requestId?.isEmpty == false && requestOwnerMatches
-        let message = OWatchExecApprovalSnapshotMessage(
+        let message = AurotroneWatchExecApprovalSnapshotMessage(
             approvals: approvals,
             gatewayStableID: gatewayStableID,
             sentAtMs: Int64(Date().timeIntervalSince1970 * 1000),
@@ -6898,32 +6898,32 @@ extension NodeAppModel {
 
     private func makeWatchChatPreview(sessionKey: String, agentID: String?) async -> WatchChatPreview {
         do {
-            let payload: OChatHistoryPayload
+            let payload: AurotroneChatHistoryPayload
             if self.isAppleReviewDemoModeEnabled {
                 payload = try await self.appleReviewDemoChatTransport.requestHistory(sessionKey: sessionKey)
             } else {
                 guard self.isOperatorGatewayConnected else {
                     return WatchChatPreview(
                         items: [],
-                        status: OWatchAppStatus(code: .chatConnectIPhone),
+                        status: AurotroneWatchAppStatus(code: .chatConnectIPhone),
                         statusText: "Connect iPhone chat to read messages")
                 }
                 payload = try await IOSGatewayChatTransport(gateway: self.operatorSession, globalAgentId: agentID)
                     .requestHistory(sessionKey: sessionKey, agentID: nil, ifCurrentRoute: nil)
             }
 
-            let items = OChatHistoryPresentation.makeWatchItems(from: payload.messages ?? [])
+            let items = AurotroneChatHistoryPresentation.makeWatchItems(from: payload.messages ?? [])
             return WatchChatPreview(
                 items: items,
                 status: items.isEmpty
-                    ? OWatchAppStatus(code: .chatNoMessages)
+                    ? AurotroneWatchAppStatus(code: .chatNoMessages)
                     : nil,
                 statusText: items.isEmpty ? "No chat messages yet" : nil)
         } catch {
             GatewayDiagnostics.log("watch app snapshot: chat preview failed error=\(error.localizedDescription)")
             return WatchChatPreview(
                 items: [],
-                status: OWatchAppStatus(code: .chatUnavailable),
+                status: AurotroneWatchAppStatus(code: .chatUnavailable),
                 statusText: "Chat unavailable")
         }
     }
@@ -6941,7 +6941,7 @@ extension NodeAppModel {
 
     private func makeWatchAppSnapshot(
         chatPreview: WatchChatPreview? = nil,
-        chatDeliveryContext: OWatchChatDeliveryContext? = nil) -> OWatchAppSnapshotMessage
+        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil) -> AurotroneWatchAppSnapshotMessage
     {
         self.pruneExpiredWatchExecApprovalPrompts()
         let watchGatewayConnected = self.isAppleReviewDemoModeEnabled
@@ -6949,9 +6949,9 @@ extension NodeAppModel {
         // The Watch needs both sessions; once the node is up, the operator is the one holding it back.
         let session = watchGatewayConnected || !self.gatewayConnected ? self.connection.node : self.connection.operator
         let source = GatewayStatusBuilder.source(for: session, appModel: self)
-        return OWatchAppSnapshotMessage(
+        return AurotroneWatchAppSnapshotMessage(
             gatewayStatus: watchGatewayConnected
-                ? OWatchAppStatus(code: .gatewayConnected)
+                ? AurotroneWatchAppStatus(code: .gatewayConnected)
                 : Self.makeWatchGatewayStatus(source),
             gatewayStatusText: source.statusText,
             gatewayConnected: watchGatewayConnected,
@@ -6974,22 +6974,22 @@ extension NodeAppModel {
             chatDeliveryContext: chatDeliveryContext)
     }
 
-    private static func makeWatchGatewayStatus(_ source: GatewayStatusSource) -> OWatchAppStatus {
+    private static func makeWatchGatewayStatus(_ source: GatewayStatusSource) -> AurotroneWatchAppStatus {
         switch source {
         case let .problem(problem), let .phase(.paused(problem)):
             self.makeWatchGatewayProblemStatus(problem)
         case .progress(.awaitingTrust):
-            OWatchAppStatus(code: .legacy, verbatim: source.statusText)
+            AurotroneWatchAppStatus(code: .legacy, verbatim: source.statusText)
         case .progress(.connecting), .progress(.verifyingTLS):
-            OWatchAppStatus(code: .gatewayConnecting)
+            AurotroneWatchAppStatus(code: .gatewayConnecting)
         case let .notice(notice, _):
-            OWatchAppStatus(code: .legacy, verbatim: notice)
+            AurotroneWatchAppStatus(code: .legacy, verbatim: notice)
         case .phase(.idle):
-            OWatchAppStatus(code: .gatewayOffline)
+            AurotroneWatchAppStatus(code: .gatewayOffline)
         case let .phase(.connecting(reconnect)):
-            OWatchAppStatus(code: reconnect ? .gatewayReconnecting : .gatewayConnecting)
+            AurotroneWatchAppStatus(code: reconnect ? .gatewayReconnecting : .gatewayConnecting)
         case .phase(.connected):
-            OWatchAppStatus(code: .gatewayConnected)
+            AurotroneWatchAppStatus(code: .gatewayConnected)
         }
     }
 
@@ -7000,7 +7000,7 @@ extension NodeAppModel {
     }
 
     private static func makeWatchGatewayProblemStatus(
-        _ problem: GatewayConnectionProblem) -> OWatchAppStatus
+        _ problem: GatewayConnectionProblem) -> AurotroneWatchAppStatus
     {
         let requestID: String? = switch problem.kind {
         case .pairingRequired, .pairingRoleUpgradeRequired, .pairingScopeUpgradeRequired,
@@ -7009,35 +7009,35 @@ extension NodeAppModel {
         default:
             nil
         }
-        let code: OWatchAppStatusCode = requestID != nil
+        let code: AurotroneWatchAppStatusCode = requestID != nil
             ? .gatewayProblemWithRequestID
             : .gatewayProblem
         let requestArguments = requestID.map { [$0] } ?? []
         return switch problem.titlePresentation {
         case let .localized(key):
-            OWatchAppStatus(
+            AurotroneWatchAppStatus(
                 code: code,
                 localizationKey: key,
                 arguments: requestArguments)
         case let .localizedFormat(key, arguments):
-            OWatchAppStatus(
+            AurotroneWatchAppStatus(
                 code: code,
                 localizationKey: key,
                 arguments: arguments + requestArguments)
         case let .verbatim(value):
-            OWatchAppStatus(
+            AurotroneWatchAppStatus(
                 code: code,
                 arguments: requestArguments,
                 verbatim: value)
         }
     }
 
-    private func makeWatchTalkStatus() -> OWatchAppStatus {
+    private func makeWatchTalkStatus() -> AurotroneWatchAppStatus {
         if self.talkMode.isSpeaking {
-            return OWatchAppStatus(code: .talkSpeaking)
+            return AurotroneWatchAppStatus(code: .talkSpeaking)
         }
         if self.talkMode.isListening {
-            return OWatchAppStatus(code: .talkListening)
+            return AurotroneWatchAppStatus(code: .talkListening)
         }
         if self.talkMode.hasActivePushToTalkSession {
             return self.makeWatchTalkPresentationStatus()
@@ -7049,48 +7049,48 @@ extension NodeAppModel {
             break
         }
         if !self.talkMode.isEnabled {
-            return OWatchAppStatus(code: .talkOff)
+            return AurotroneWatchAppStatus(code: .talkOff)
         }
         if !self.talkMode.isGatewayConnected {
-            return OWatchAppStatus(code: .talkOffline)
+            return AurotroneWatchAppStatus(code: .talkOffline)
         }
         switch self.talkMode.gatewayTalkPermissionState {
         case .unknown, .ready:
             break
         case let .missingScope(scope):
-            return OWatchAppStatus(code: .talkPermissionRequired, arguments: [scope])
+            return AurotroneWatchAppStatus(code: .talkPermissionRequired, arguments: [scope])
         case .requestingUpgrade:
-            return OWatchAppStatus(code: .talkRequestingApproval)
+            return AurotroneWatchAppStatus(code: .talkRequestingApproval)
         case .upgradeRequested:
-            return OWatchAppStatus(code: .talkApprovalRequested)
+            return AurotroneWatchAppStatus(code: .talkApprovalRequested)
         case let .requestFailed(message), let .loadFailed(message):
-            return OWatchAppStatus(code: .talkFailure, verbatim: message)
+            return AurotroneWatchAppStatus(code: .talkFailure, verbatim: message)
         case .apiKeyMissing:
-            return OWatchAppStatus(code: .talkAPIKeyMissing)
+            return AurotroneWatchAppStatus(code: .talkAPIKeyMissing)
         }
         return self.makeWatchTalkPresentationStatus()
     }
 
-    private func makeWatchTalkPresentationStatus() -> OWatchAppStatus {
+    private func makeWatchTalkPresentationStatus() -> AurotroneWatchAppStatus {
         switch self.talkMode.watchPresentation {
         case let .localized(key):
-            return OWatchAppStatus(code: .talkFailure, localizationKey: key)
+            return AurotroneWatchAppStatus(code: .talkFailure, localizationKey: key)
         case .phase:
             break
         case let .verbatim(value):
-            return OWatchAppStatus(code: .talkFailure, verbatim: value)
+            return AurotroneWatchAppStatus(code: .talkFailure, verbatim: value)
         }
         return switch self.talkMode.phase {
         case .connecting:
-            OWatchAppStatus(code: .talkConnecting)
+            AurotroneWatchAppStatus(code: .talkConnecting)
         case .thinking:
-            OWatchAppStatus(code: .talkThinking)
+            AurotroneWatchAppStatus(code: .talkThinking)
         case .listening:
-            OWatchAppStatus(code: .talkListening)
+            AurotroneWatchAppStatus(code: .talkListening)
         case .speaking:
-            OWatchAppStatus(code: .talkSpeaking)
+            AurotroneWatchAppStatus(code: .talkSpeaking)
         case .idle:
-            OWatchAppStatus(code: .talkReady)
+            AurotroneWatchAppStatus(code: .talkReady)
         }
     }
 
@@ -7126,13 +7126,13 @@ extension NodeAppModel {
         self.heldWatchMessages.contains { $0.needsRecovery(beforeForgetting: gatewayID) }
     }
 
-    func refreshWatchMessageJournal() async throws -> OWatchMessageJournal {
+    func refreshWatchMessageJournal() async throws -> AurotroneWatchMessageJournal {
         self.preparedWatchJournal = nil
         return try await self.watchMessageJournal()
     }
 
-    func discardWatchMessage(_ entry: OWatchMessageEntry, in journal: OWatchMessageJournal)
-        async throws -> OWatchMessageMutation
+    func discardWatchMessage(_ entry: AurotroneWatchMessageEntry, in journal: AurotroneWatchMessageJournal)
+        async throws -> AurotroneWatchMessageMutation
     {
         let result = try await journal.discard(id: entry.commandId, exactOwner: entry.owner)
         if self.preparedWatchJournal === journal, result != .superseded {
@@ -7141,7 +7141,7 @@ extension NodeAppModel {
         return result
     }
 
-    func watchMessageJournal() async throws -> OWatchMessageJournal {
+    func watchMessageJournal() async throws -> AurotroneWatchMessageJournal {
         var databaseOwner = self.clientDatabases
         do {
             guard UIApplication.shared.isProtectedDataAvailable else { throw WatchMessagingError.admissionUnavailable }
@@ -7179,11 +7179,11 @@ extension NodeAppModel {
         }
     }
 
-    func clearWatchChatStorageWarning(for journal: OWatchMessageJournal) {
+    func clearWatchChatStorageWarning(for journal: AurotroneWatchMessageJournal) {
         self.updateWatchChatStorageWarning(nil, for: journal)
     }
 
-    private func updateWatchChatStorageWarning(_ message: String?, for journal: OWatchMessageJournal) {
+    private func updateWatchChatStorageWarning(_ message: String?, for journal: AurotroneWatchMessageJournal) {
         // A live SQLite handle does not resolve failed re-import or a replacement owner's warning.
         guard !Task.isCancelled, self.preparedWatchJournal === journal,
               self.clientDatabases?.watchMessages === journal
@@ -7213,19 +7213,19 @@ extension NodeAppModel {
     }
 
     func admitWatchChatDelivery(
-        _ command: OWatchChatDeliveryCommand,
-        destination: OWatchMessageReceiptDestination = .watch) async throws
+        _ command: AurotroneWatchChatDeliveryCommand,
+        destination: AurotroneWatchMessageReceiptDestination = .watch) async throws
     {
         let coordinator: WatchReplyCoordinator
-        let entry: OWatchMessageEntry
+        let entry: AurotroneWatchMessageEntry
         do {
             coordinator = try await self.watchChatCoordinator()
             entry = try await coordinator.admit(command, destination: destination)
-        } catch let error as OWatchChatDeliveryError {
-            if destination == .watch, OWatchChatDeliveryCodec.isPermanentRejectionCode(error.code) {
+        } catch let error as AurotroneWatchChatDeliveryError {
+            if destination == .watch, AurotroneWatchChatDeliveryCodec.isPermanentRejectionCode(error.code) {
                 // Rejected work never entered phone custody. Only its exact Watch row
                 // consumes this denial; there is no phone journal row or receipt ACK.
-                let receipt = OWatchChatDeliveryReceipt(
+                let receipt = AurotroneWatchChatDeliveryReceipt(
                     context: command.context,
                     commandId: command.commandId,
                     state: .rejected(code: error.code, message: error.message))
@@ -7286,7 +7286,7 @@ extension NodeAppModel {
         return GatewayStableIdentifier.matches(eventGatewayID, self.currentWatchChatGatewayStableID())
     }
 
-    nonisolated static func watchThinkingOverride(for kind: OWatchChatDeliveryKind) -> String? {
+    nonisolated static func watchThinkingOverride(for kind: AurotroneWatchChatDeliveryKind) -> String? {
         // Free-form Watch chat follows the session; only quick replies request a cheap level.
         kind == .quickReply ? "low" : nil
     }
@@ -7294,7 +7294,7 @@ extension NodeAppModel {
     private func makeWatchChatDeliveryContext(
         sessionKey: String,
         agentID: String?,
-        gatewayStableID: String?) async -> OWatchChatDeliveryContext?
+        gatewayStableID: String?) async -> AurotroneWatchChatDeliveryContext?
     {
         guard let gatewayStableID = GatewayStableIdentifier.exact(gatewayStableID),
               let agentID = agentID?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
@@ -7304,7 +7304,7 @@ extension NodeAppModel {
         guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, key.lowercased() != "unknown" else {
             return nil
         }
-        if let scopedAgent = OChatSessionKey.agentID(from: key) {
+        if let scopedAgent = AurotroneChatSessionKey.agentID(from: key) {
             guard scopedAgent.lowercased() == agentID else { return nil }
         } else if key.lowercased().hasPrefix("agent:") {
             return nil
@@ -7315,14 +7315,14 @@ extension NodeAppModel {
                   let generation = route.owner.routeGeneration
             else { return nil }
             let target = IOSGatewayChatTransport.sessionTarget(for: key, selectedAgentID: agentID)
-            let context = OWatchChatDeliveryContext(
+            let context = AurotroneWatchChatDeliveryContext(
                 gatewayStableID: gatewayStableID,
                 routeGeneration: generation,
                 agentId: agentID,
                 sessionKey: key,
                 deliverySessionKey: target.sessionKey,
                 sessionRoutingContract: route.routingIdentity.contract)
-            try OWatchChatDeliveryCodec.validateContext(context)
+            try AurotroneWatchChatDeliveryCodec.validateContext(context)
             return context
         } catch {
             return nil
@@ -8242,7 +8242,7 @@ extension NodeAppModel {
             self.pushWakeLogger.info("Ignored APNs payload wakeId=\(wakeId, privacy: .public): not silent push")
             return .unhandled
         }
-        let pushKind = Self.oPushKind(userInfo)
+        let pushKind = Self.aurotronePushKind(userInfo)
         let receivedMessage =
             "Silent push received wakeId=\(wakeId) "
                 + "kind=\(pushKind) "
@@ -8321,7 +8321,7 @@ extension NodeAppModel {
     /// Nil when the wake skipped the wait.
     private func drainChatOutboxForBackgroundWake(
         wakeId: String,
-        startedAt: Date) async -> OChatOutboxWakeDrain?
+        startedAt: Date) async -> AurotroneChatOutboxWakeDrain?
     {
         let elapsedMs = Int(Date().timeIntervalSince(startedAt) * 1000)
         let timeoutMs = min(Self.backgroundWakeChatOutboxDrainTimeoutMs, Self.backgroundWakeBudgetMs - elapsedMs)
@@ -8713,7 +8713,7 @@ extension NodeAppModel {
         return String(raw.prefix(8))
     }
 
-    private static func oPushKind(_ userInfo: [AnyHashable: Any]) -> String {
+    private static func aurotronePushKind(_ userInfo: [AnyHashable: Any]) -> String {
         let payload = userInfo["aurotrone"] as? [AnyHashable: Any]
         return Self.trimmedOrNil(payload?["kind"] as? String) ?? "unknown"
     }

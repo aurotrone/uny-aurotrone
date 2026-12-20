@@ -1,16 +1,16 @@
-import { defineFeaturePlugin } from "o/plugin-sdk/feature-plugin";
+import { defineFeaturePlugin } from "aurotrone/plugin-sdk/feature-plugin";
 import {
   definePluginEntry,
   buildJsonPluginConfigSchema,
-  type OPluginToolFactory,
-} from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotronePluginToolFactory,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   getToolPluginMetadata,
   ToolArgumentValidationError,
   toolPluginMetadataSymbol,
-} from "o/plugin-sdk/tool-plugin";
-import { jsonResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/tool-plugin";
+import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import { Check } from "typebox/value";
 import { contract } from "./contract.js";
@@ -33,7 +33,7 @@ const isMemoryScribe = (scope: unknown) => scope === "memory" || hasMemorySource
 const feature = defineFeaturePlugin({
   contract,
   name: "Knowledge",
-  description: "Evidence-backed knowledge, inspectable in O.",
+  description: "Evidence-backed knowledge, inspectable in Aurotrone.",
   toolRoutes: {
     history: {
       history: (input) => (input.sequence === undefined ? input : undefined),
@@ -85,7 +85,7 @@ const entry = definePluginEntry({
           api.registerTool(factory, options);
           return;
         }
-        const create: OPluginToolFactory = (context) => {
+        const create: AurotronePluginToolFactory = (context) => {
           const registered = factory(context);
           if (registered && !Array.isArray(registered) && registered.name === claimTool) {
             registered.parameters = claimToolInput;

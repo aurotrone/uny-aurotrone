@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import { assertRealPathInside } from "./o-state-paths.mjs";
+import { assertRealPathInside } from "./aurotrone-state-paths.mjs";
 
 export function assertAuroHubExternalInstallContract(installPath, label) {
-  const oPeerPath = path.join(installPath, "node_modules", "aurotrone");
-  if (!fs.existsSync(oPeerPath)) {
-    throw new Error(`missing ${label} aurotrone peer symlink: ${oPeerPath}`);
+  const aurotronePeerPath = path.join(installPath, "node_modules", "aurotrone");
+  if (!fs.existsSync(aurotronePeerPath)) {
+    throw new Error(`missing ${label} aurotrone peer symlink: ${aurotronePeerPath}`);
   }
-  if (!fs.lstatSync(oPeerPath).isSymbolicLink()) {
-    throw new Error(`${label} aurotrone peer is not a symlink: ${oPeerPath}`);
+  if (!fs.lstatSync(aurotronePeerPath).isSymbolicLink()) {
+    throw new Error(`${label} aurotrone peer is not a symlink: ${aurotronePeerPath}`);
   }
   const hostRoot = fs.realpathSync(process.env.AUROTRONE_E2E_HOST_ROOT || process.cwd());
-  const linkedHostRoot = fs.realpathSync(oPeerPath);
+  const linkedHostRoot = fs.realpathSync(aurotronePeerPath);
   if (linkedHostRoot !== hostRoot) {
     throw new Error(`expected ${label} aurotrone peer ${linkedHostRoot} to target ${hostRoot}`);
   }

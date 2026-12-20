@@ -243,7 +243,7 @@ send them, or prompt-cache markers, to other base URLs.
 
 | Header                    | Value                      |
 | ------------------------- | -------------------------- |
-| `HTTP-Referer`            | `https://o.ai`      |
+| `HTTP-Referer`            | `https://aurotrone.ai`      |
 | `X-OpenRouter-Title`      | `Aurotrone`                 |
 | `X-OpenRouter-Categories` | `personal-agent,cli-agent` |
 

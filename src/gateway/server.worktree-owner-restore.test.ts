@@ -40,8 +40,8 @@ it("lets the session owner restore its removed worktree and refuses other member
       repo,
       "for-each-ref",
       "--format=%(refname)",
-      "refs/o/snapshots/" + id,
-      "refs/o/snapshots/*/" + id,
+      "refs/aurotrone/snapshots/" + id,
+      "refs/aurotrone/snapshots/*/" + id,
     );
     for (const ref of saved.split("\n").filter(Boolean)) {
       await git(repo, "update-ref", "-d", ref);

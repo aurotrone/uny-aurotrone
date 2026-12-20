@@ -15,7 +15,7 @@ import {
   hashRuntimeConfigValue,
 } from "../config/runtime-snapshot.js";
 import type { ModelProviderAuthMode, ModelProviderConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { isShellEnvAppliedKey } from "../infra/shell-env.js";
 import { canResolveEnvSecretRefInReadOnlyPath } from "../plugin-sdk/secret-ref-readonly.internal.js";
@@ -76,7 +76,7 @@ export function projectResolvedProfileAuth(params: {
 }
 
 export function resolveConfigAwareEnvApiKey(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
   workspaceDir?: string,
   skipSetupProviderFallback?: boolean,
@@ -88,7 +88,7 @@ export function resolveConfigAwareEnvApiKey(
   });
 }
 
-function resolveProviderSourceConfig(cfg: OConfig | undefined, provider: string) {
+function resolveProviderSourceConfig(cfg: AurotroneConfig | undefined, provider: string) {
   const source = getRuntimeConfigSourceSnapshot();
   if (cfg === source) {
     return cfg;
@@ -103,7 +103,7 @@ function resolveProviderSourceConfig(cfg: OConfig | undefined, provider: string)
 }
 
 export function resolveProviderConfigSecretInput(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
   sourceConfig = resolveProviderSourceConfig(cfg, provider),
 ) {
@@ -129,7 +129,7 @@ export function resolveProviderConfigSecretInput(
 }
 
 export function getCustomProviderApiKey(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
 ): string | undefined {
   const { providerConfig, ref } = resolveProviderConfigSecretInput(cfg, provider);
@@ -140,8 +140,8 @@ export function getCustomProviderApiKey(
 }
 
 export function resolveUsableCustomProviderApiKey(params: {
-  cfg: OConfig | undefined;
-  sourceConfig?: OConfig;
+  cfg: AurotroneConfig | undefined;
+  sourceConfig?: AurotroneConfig;
   provider: string;
   env?: NodeJS.ProcessEnv;
   secretSentinels?: boolean;
@@ -222,14 +222,14 @@ export function resolveUsableCustomProviderApiKey(params: {
 }
 
 export const hasUsableCustomProviderApiKey = (
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
   env?: NodeJS.ProcessEnv,
-  sourceConfig?: OConfig,
+  sourceConfig?: AurotroneConfig,
 ) => Boolean(resolveUsableCustomProviderApiKey({ cfg, provider, env, sourceConfig }));
 
 export function shouldPreferExplicitConfigApiKeyAuth(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
 ): boolean {
   const providerConfig = resolveMergedModelProviderConfig(cfg, provider);
@@ -241,7 +241,7 @@ export function shouldPreferExplicitConfigApiKeyAuth(
 }
 
 export function hasSyntheticLocalProviderAuthConfig(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   modelApi?: string;
   route?: { api?: string | null; baseUrl?: unknown };
@@ -269,7 +269,7 @@ export function hasSyntheticLocalProviderAuthConfig(params: {
 }
 
 export function resolveProviderAuthOverride(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
 ): ModelProviderAuthMode | undefined {
   const entry = resolveMergedModelProviderConfig(cfg, provider);
@@ -287,7 +287,7 @@ export function resolveProviderAuthOverride(
 }
 
 export function shouldUseImplicitAwsSdkAuth(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   modelApi: string | undefined;
 }): boolean {
@@ -352,7 +352,7 @@ function normalizeProviderEntryBaseUrlForBinding(baseUrl: string | undefined): s
 }
 
 function providerEntriesShareBaseUrl(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   credentialProvider: string;
 }): boolean {
@@ -372,7 +372,7 @@ function isBearerProfileCredential(credential: AuthProfileCredential): boolean {
 }
 
 function canUseProfileAsProviderEntryApiKey(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
   provider: string;
   credential: AuthProfileCredential;
@@ -391,8 +391,8 @@ function canUseProfileAsProviderEntryApiKey(params: {
 }
 
 export function resolveProviderEntryApiKeyProfileReference(params: {
-  cfg?: OConfig;
-  sourceConfig?: OConfig;
+  cfg?: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   authAliasLookupParams?: ProviderAuthAliasLookupParams;
   provider: string;
   store: AuthProfileStore;
@@ -447,7 +447,7 @@ export function resolveProviderEntryApiKeyProfileReference(params: {
 }
 
 export async function resolveProviderEntryApiKeyBinding(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   store: AuthProfileStore;
   agentDir?: string;
@@ -499,7 +499,7 @@ export async function resolveProviderEntryApiKeyBinding(params: {
 }
 
 export function resolveConfiguredAwsSdkProfileAuth(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   profileId: string;
 }): ResolvedProviderAuth | null {
@@ -529,7 +529,7 @@ function isInlineProviderApiKeySource(source: string): boolean {
 }
 
 export function isConfigBackedInlineProviderApiKey(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   source: string;
   store?: AuthProfileStore;
@@ -575,7 +575,7 @@ export function isManagedSecretRefApiKeyMarker(apiKey: string | undefined): bool
 }
 
 export function hasSecretRefProviderApiKey(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   provider: string,
 ): boolean {
   const { providerConfig, ref } = resolveProviderConfigSecretInput(cfg, provider);
@@ -591,8 +591,8 @@ export function hasSecretRefProviderApiKey(
 }
 
 export function providerConfigMatchesRuntimeSnapshot(params: {
-  inputConfig: OConfig | undefined;
-  runtimeConfig: OConfig | null;
+  inputConfig: AurotroneConfig | undefined;
+  runtimeConfig: AurotroneConfig | null;
   provider: string;
 }): boolean {
   const inputProvider = resolveMergedModelProviderConfig(params.inputConfig, params.provider);
@@ -600,7 +600,7 @@ export function providerConfigMatchesRuntimeSnapshot(params: {
     params.runtimeConfig ?? undefined,
     params.provider,
   );
-  const toComparableConfig = (providerConfig: ModelProviderConfig): OConfig => ({
+  const toComparableConfig = (providerConfig: ModelProviderConfig): AurotroneConfig => ({
     models: { providers: { [params.provider]: providerConfig } },
   });
   return inputProvider && runtimeProvider
@@ -615,7 +615,7 @@ export function providerConfigMatchesRuntimeSnapshot(params: {
 export function sentinelizeConfigSecretRefEnvApiKey(params: {
   apiKey: string;
   source: string;
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   enabled?: boolean;
 }): string {
@@ -638,8 +638,8 @@ export function sentinelizeConfigSecretRefEnvApiKey(params: {
 }
 
 export function resolveRuntimeProviderConfigApiKeyAuth(params: {
-  cfg: OConfig;
-  sourceConfig: OConfig | undefined;
+  cfg: AurotroneConfig;
+  sourceConfig: AurotroneConfig | undefined;
   provider: string;
 }): ResolvedProviderAuth | undefined {
   const input = resolveProviderConfigSecretInput(params.cfg, params.provider);

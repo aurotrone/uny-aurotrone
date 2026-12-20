@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stopChildProcess } from "../../../test/helpers/stop-child-process.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createConfigIO } from "../../config/io.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as serviceMembership from "../../daemon/service-process-membership.js";
 import { capturePackageActivationRuntime } from "../../infra/package-update-activation-paths.js";
 import { swapStagedPackageInstall } from "../../infra/package-update-swap.js";
@@ -28,8 +28,8 @@ import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
 import { loadPluginCohortRecovery } from "../../infra/update-run-recovery-store.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../../test-utils/port-claims.js";
 import {
   candidateRows,
@@ -136,7 +136,7 @@ afterEach(async () => {
     await stopChildProcess(service, 5_000);
     service = undefined;
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await portClaim?.release();
   portClaim = undefined;
   vi.unstubAllEnvs();
@@ -228,9 +228,9 @@ it.each([
     packageRoot = swapFixture.packageRoot;
     const stateDir = path.join(base, "service-state");
     const controlDir = path.join(base, "control-state");
-    const shared = path.join(stateDir, "state/o.sqlite");
-    const agent = path.join(stateDir, "agents/main/agent/o-agent.sqlite");
-    const missing = path.join(stateDir, "agents/unused/agent/o-agent.sqlite");
+    const shared = path.join(stateDir, "state/aurotrone.sqlite");
+    const agent = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+    const missing = path.join(stateDir, "agents/unused/agent/aurotrone-agent.sqlite");
     const files = [shared, agent];
     const readState = () => ({ shared: readDatabase(shared), agent: readDatabase(agent) });
     const expectSnapshot = async (file: string) => {
@@ -258,7 +258,7 @@ it.each([
       AUROTRONE_AGENT_DIR: undefined,
       PI_CODING_AGENT_DIR: undefined,
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       agents: { entries: { unused: {} } },

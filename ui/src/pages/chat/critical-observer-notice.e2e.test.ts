@@ -40,7 +40,7 @@ suite.define(() => {
           match: { key: backgroundSessionKey },
         });
 
-        const observerNotices = await page.locator("o-toast-host").evaluateHandle((host) => {
+        const observerNotices = await page.locator("aurotrone-toast-host").evaluateHandle((host) => {
           const notices = { count: 0 };
           new MutationObserver(() => {
             notices.count += host.querySelectorAll(".app-toast__message").length;

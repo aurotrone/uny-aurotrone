@@ -10,7 +10,7 @@ import {
   stopSessionResetSubagents,
 } from "../auto-reply/reply/session-reset-cleanup.js";
 import { cleanupBrowserSessionsForLifecycleEnd } from "../browser-lifecycle-cleanup.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logVerbose } from "../globals.js";
 import { waitForDiagnosticEventsDrained } from "../infra/diagnostic-events.js";
 import { clearDiagnosticSessionActivity } from "../logging/diagnostic-run-activity-state.js";
@@ -19,7 +19,7 @@ import { captureSessionTarget } from "../sessions/session-controller.lifecycle.j
 import type { GatewaySessionStoreTarget } from "./session-utils-store.types.js";
 
 export async function ensureSessionRuntimeCleanup(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   key: string;
   target: GatewaySessionStoreTarget;
   sessionId?: string;

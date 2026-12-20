@@ -6,8 +6,8 @@ import {
   toPluginMessageContext,
   toPluginMessageSentEvent,
   triggerInternalHook,
-} from "o/plugin-sdk/hook-runtime";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
 
 type EmitMessageSentHookParams = {
   sessionKeyForInternalHooks?: string;

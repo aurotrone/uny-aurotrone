@@ -5,7 +5,7 @@ import { awaitGateBeforeSettlement as waitFor } from "../../../test/helpers/prom
 import type { UsageCostWorkerInput } from "../../infra/session-cost-usage-worker.types.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { runOAgentWriteAdmission as withWriter } from "../../state/o-agent-write-admission.js";
+import { runAurotroneAgentWriteAdmission as withWriter } from "../../state/aurotrone-agent-write-admission.js";
 import { costRefreshLane } from "./session-transcript-worker-resources.js";
 
 it("keeps usage refresh host writes out of writer-held reader compute capacity", async () => {

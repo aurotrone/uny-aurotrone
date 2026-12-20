@@ -4,17 +4,17 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import type { MessagePort } from "node:worker_threads";
-import { createFileWatchNotifier, root } from "o/plugin-sdk/file-access-runtime";
+import { createFileWatchNotifier, root } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   buildFileEntry,
   buildMultimodalChunkForIndexing,
   listMemoryFiles,
   readMemoryFile,
-} from "o/plugin-sdk/memory-core-host-engine-fs";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
 import type {
   MemoryWorkspaceFiles,
   MemoryWorkspaceWatchRequest,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 
 export async function serveLocalMemoryWatches(port: MessagePort): Promise<void> {
   const worker = await import("./memory-watch.worker.js");

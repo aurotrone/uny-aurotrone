@@ -5,14 +5,14 @@ import type { createMattermostMonitorResources } from "./monitor-resources.js";
 import type {
   ChannelAccountSnapshot,
   createChannelPairingController,
-  OConfig,
+  AurotroneConfig,
   RuntimeEnv,
 } from "./runtime-api.js";
 
 export type MattermostMonitorContext = {
   core: ReturnType<typeof getMattermostRuntime>;
   runtime: RuntimeEnv;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedMattermostAccount;
   client: MattermostClient;
   pairing: ReturnType<typeof createChannelPairingController>;

@@ -162,7 +162,7 @@ if (values.fixture) {
   git("tag", "fixture-lock");
   git("gc", "--quiet");
 }
-const instrumentation = Symbol.for("o.perf.sandbox-template");
+const instrumentation = Symbol.for("aurotrone.perf.sandbox-template");
 let installs = 0;
 Object.defineProperty(globalThis, instrumentation, {
   configurable: true,
@@ -194,7 +194,7 @@ const hooks = registerHooks({
         "export async function prepareSandboxDependencyTemplate(",
         "async function measuredPrepareSandboxDependencyTemplate(",
       );
-      source += `\nexport async function prepareSandboxDependencyTemplate(...args: Parameters<typeof measuredPrepareSandboxDependencyTemplate>) { globalThis[Symbol.for("o.perf.sandbox-template")](); return await measuredPrepareSandboxDependencyTemplate(...args); }\n`;
+      source += `\nexport async function prepareSandboxDependencyTemplate(...args: Parameters<typeof measuredPrepareSandboxDependencyTemplate>) { globalThis[Symbol.for("aurotrone.perf.sandbox-template")](); return await measuredPrepareSandboxDependencyTemplate(...args); }\n`;
       return { format: "module-typescript", shortCircuit: true, source };
     }
     return next(url, context);
@@ -222,7 +222,7 @@ const { listTemplatesAsync } =
   await import("../../src/agents/worktrees/template-registry-async.js");
 const { detectWorktreeFilesystemBackend } =
   await import("../../src/agents/worktrees/filesystem-backend.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
 const { readRegistry } = await import("../../src/agents/sandbox/registry.js");
 const { retireSandboxDependencyBuilder } =
@@ -290,7 +290,7 @@ async function clone(label: string, ref: string, verify = true) {
             sandbox,
             guard,
           };
-          const target = { ...inputs, destination, branch: `o/${label}` };
+          const target = { ...inputs, destination, branch: `aurotrone/${label}` };
           if (typeof baselineClone === "function" && baselineClone.length === 1) {
             const cloned: unknown = await Reflect.apply(baselineClone, undefined, [target]);
             return Boolean(cloned);
@@ -460,7 +460,7 @@ try {
   for (const entry of (await readRegistry({ env: process.env })).entries) {
     await retireSandboxDependencyBuilder(entry, () => {}, true);
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
   hooks.deregister();
   Reflect.deleteProperty(globalThis, instrumentation);

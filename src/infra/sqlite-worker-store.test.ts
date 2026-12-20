@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { createNodeEvalArgs } from "../test-utils/node-process.js";
 import { initializeSqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 import { listDirectoryTreeStrict } from "./directory-walk.js";
@@ -38,7 +38,7 @@ import type { FixtureOpenInput, FixtureOperations } from "./sqlite-worker-store.
 import { resolveSqliteBrokerWorkerCount } from "./worker-pool-sizing.js";
 
 const { stores, tempDirs, databasePath, open } = useSqliteWorkerStoreFixture(
-  "o-sqlite-worker-store-",
+  "aurotrone-sqlite-worker-store-",
 );
 type Store = SqliteWorkerStore<FixtureOperations>;
 // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply below retains the receiver.
@@ -88,7 +88,7 @@ const poolIt = explicitSqliteCloseReleasesNativeResources ? it : it.skip;
 describe("SQLite worker store", () => {
   it("publishes native runtime admission once before the opening caller resumes", async () => {
     await drainGlobalSingletonLifecycleState();
-    const key = "o.sqliteNativeRuntimeAdmission";
+    const key = "aurotrone.sqliteNativeRuntimeAdmission";
     const previous = getEnvironmentData(key);
     const receipts: unknown[] = [];
     const messages = interceptReply(function (event, reply) {
@@ -283,8 +283,8 @@ describe("SQLite worker store", () => {
   it.for(["absolute memory", "memory URI", "incognito", "empty"] as const)(
     "rejects a %s locator before creating a file or dispatching a worker request",
     async (kind, { signal }) => {
-      const directory = tempDirs.make("o-sqlite-worker-locator-");
-      const incognito = resolveIncognitoOAgentSqlitePath({
+      const directory = tempDirs.make("aurotrone-sqlite-worker-locator-");
+      const incognito = resolveIncognitoAurotroneAgentSqlitePath({
         agentId: "fixture",
         env: { AUROTRONE_STATE_DIR: directory },
       });

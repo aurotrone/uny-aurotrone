@@ -3,17 +3,17 @@ import { afterEach, assert, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
 import { createOperationalRunInstanceRef } from "../../agents/admitted-run-context.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
-import { createOCodingToolsInternalAsync } from "../../agents/agent-tools.js";
+import { createAurotroneCodingToolsInternalAsync } from "../../agents/agent-tools.js";
 import { createAgentTurnTaintState } from "../../agents/embedded-agent-runner/run/turn-taint-state.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
-import { createOOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
 import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { createSystemAgentTool } from "../../agents/tools/system-agent-tool.js";
 import * as configValidation from "../../cli/config-cli-validation.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -25,7 +25,7 @@ import {
   createSystemAgentPluginMetadataTestSnapshot,
   createSystemAgentVerifiedInferenceTestFixture,
 } from "../../system-agent/system-agent.test-helpers.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createContext } from "../server-plugin-in-process-dispatch.test-support.js";
 import { systemAgentHandlers } from "./system-agent.js";
 
@@ -34,8 +34,8 @@ afterEach(() => vi.restoreAllMocks());
 it.for(["active", "revoked", "non-owner"] as const)(
   "checks the %s source grant at admission for delegated role persistence after a network read",
   (state, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async (fixture) => {
-      const config: OConfig = {
+    withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
+      const config: AurotroneConfig = {
         agents: {
           defaults: {
             model: "openai/gpt-5.5",
@@ -99,9 +99,9 @@ it.for(["active", "revoked", "non-owner"] as const)(
           verifiedInference: proof.binding,
           runAgentTurn: inference,
         });
-        const handler = vi.fn(systemAgentHandlers["o.chat"]!);
+        const handler = vi.fn(systemAgentHandlers["aurotrone.chat"]!);
         const context = createContext(
-          [["o.chat", "operator.admin", "system-agent", handler]],
+          [["aurotrone.chat", "operator.admin", "system-agent", handler]],
           () => config,
         );
         context.resolveGatewayContext = () => context;
@@ -139,7 +139,7 @@ it.for(["active", "revoked", "non-owner"] as const)(
                   gatewayContextResolver: () => context,
                 },
                 async () => {
-                  const tools = await createOCodingToolsInternalAsync({
+                  const tools = await createAurotroneCodingToolsInternalAsync({
                     config,
                     agentId: "main",
                     sessionKey,
@@ -148,7 +148,7 @@ it.for(["active", "revoked", "non-owner"] as const)(
                     senderIsOwner: state !== "non-owner",
                     pluginExecutionAuthority: authority,
                     isTurnTainted: taint.isTainted,
-                    toolConstructionPlan: createOOnlyToolConstructionPlan(),
+                    toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
                   });
                   const tool = tools.find((entry) => entry.name === "aurotrone");
                   assert(tool);

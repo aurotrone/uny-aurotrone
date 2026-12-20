@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import { join } from "node:path";
-import type { OConfig } from "o/plugin-sdk/health";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/health";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { collectPolicyEvidence } from "../policy-state.js";
 import {
@@ -43,7 +43,7 @@ function writeModelPolicyFixture(providers: object): Promise<string> {
   return writePolicyFixture({ models: { providers } });
 }
 
-async function runModelPolicyFixture(providers: object, cfg: OConfig) {
+async function runModelPolicyFixture(providers: object, cfg: AurotroneConfig) {
   return runPolicyDoctorLint(ctx(await writeModelPolicyFixture(providers), cfg));
 }
 
@@ -103,7 +103,7 @@ describe("registerPolicyDoctorChecks", () => {
           reviewer: { tools: { deny: ["exec"] } },
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writePolicyFixture(
       policyForAgents("reviewer", ["reviewer"], {
         agents: { workspace: { denyTools: ["exec", "write", "edit"] } },
@@ -132,7 +132,7 @@ describe("registerPolicyDoctorChecks", () => {
       agents: {
         entries: { reviewer: {} },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writePolicyFixture(
       policyForAgents("reviewer", ["reviewer"], { tools: { denyTools: ["exec", "write"] } }),
     );
@@ -152,7 +152,7 @@ describe("registerPolicyDoctorChecks", () => {
     expect(result.config.agents?.entries?.reviewer).toEqual({});
     expectFindingsToEqual(result.remainingFindings, {
       checkId: "policy/tools-required-deny-missing",
-      ocPath: "oc://o.config/tools/deny",
+      ocPath: "oc://aurotrone.config/tools/deny",
       requirement: "oc://policy.jsonc/scopes/reviewer/tools/denyTools",
     });
   });
@@ -168,7 +168,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("does not report denied providers for disabled channels", async () => {
     const cfg = cfgWithPolicyOverrides({
       channels: { telegram: { enabled: false } },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writePolicyFixture(
       createDeniedTelegramPolicy("Telegram is not approved for this workspace."),
       null,
@@ -407,7 +407,7 @@ describe("registerPolicyDoctorChecks", () => {
           model: "openrouter/openai/gpt-5.5",
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const result = await runModelPolicyFixture({ deny: ["openrouter"] }, cfg);
 
     expectFindingsToEqual(
@@ -415,13 +415,13 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/models-denied-provider",
         severity: "error",
-        ocPath: "oc://o.config/models/providers/openrouter",
+        ocPath: "oc://aurotrone.config/models/providers/openrouter",
         requirement: "oc://policy.jsonc/models/providers/deny",
       },
       {
         checkId: "policy/models-denied-provider",
         severity: "error",
-        ocPath: "oc://o.config/agents/defaults/model",
+        ocPath: "oc://aurotrone.config/agents/defaults/model",
         requirement: "oc://policy.jsonc/models/providers/deny",
       },
     );
@@ -434,7 +434,7 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/models-denied-provider",
       severity: "error",
-      ocPath: "oc://o.config/agents/defaults/model",
+      ocPath: "oc://aurotrone.config/agents/defaults/model",
       requirement: "oc://policy.jsonc/models/providers/deny",
     });
   });
@@ -446,7 +446,7 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/models-unapproved-provider",
       severity: "error",
-      ocPath: "oc://o.config/models/providers/aws-bedrock",
+      ocPath: "oc://aurotrone.config/models/providers/aws-bedrock",
       requirement: "oc://policy.jsonc/models/providers/allow",
     });
   });
@@ -456,14 +456,14 @@ describe("registerPolicyDoctorChecks", () => {
       models: {
         "openrouter/*": {},
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const result = await runModelPolicyFixture({ allow: ["openai"] }, cfg);
 
     expect(result.findings).toEqual([
       expect.objectContaining({
         checkId: "policy/models-unapproved-provider",
         severity: "error",
-        ocPath: 'oc://o.config/agents/defaults/models/"openrouter/*"',
+        ocPath: 'oc://aurotrone.config/agents/defaults/models/"openrouter/*"',
         requirement: "oc://policy.jsonc/models/providers/allow",
       }),
     ]);
@@ -476,14 +476,14 @@ describe("registerPolicyDoctorChecks", () => {
           "openrouter/*": {},
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const result = await runModelPolicyFixture({ allow: ["openai"] }, cfg);
 
     expect(result.findings).toEqual([
       expect.objectContaining({
         checkId: "policy/models-unapproved-provider",
         severity: "error",
-        ocPath: 'oc://o.config/agents/entries/research/models/"openrouter/*"',
+        ocPath: 'oc://aurotrone.config/agents/entries/research/models/"openrouter/*"',
         requirement: "oc://policy.jsonc/models/providers/allow",
       }),
     ]);
@@ -495,13 +495,13 @@ describe("registerPolicyDoctorChecks", () => {
       subagents: {
         model: "anthropic/claude-sonnet-4.7",
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const result = await runModelPolicyFixture({ allow: ["openai"] }, cfg);
 
     expectFindingsToEqual(result.findings, {
       checkId: "policy/models-unapproved-provider",
       severity: "error",
-      ocPath: "oc://o.config/agents/defaults/subagents/model",
+      ocPath: "oc://aurotrone.config/agents/defaults/subagents/model",
       requirement: "oc://policy.jsonc/models/providers/allow",
     });
   });
@@ -511,13 +511,13 @@ describe("registerPolicyDoctorChecks", () => {
       research: {
         model: { primary: "openrouter/openai/gpt-5.5" },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const result = await runModelPolicyFixture({ deny: ["openrouter"] }, cfg);
 
     expectFindingsToEqual(result.findings, {
       checkId: "policy/models-denied-provider",
       severity: "error",
-      ocPath: "oc://o.config/agents/entries/research/model/primary",
+      ocPath: "oc://aurotrone.config/agents/entries/research/model/primary",
       requirement: "oc://policy.jsonc/models/providers/deny",
     });
   });
@@ -534,7 +534,7 @@ describe("registerPolicyDoctorChecks", () => {
   });
 
   it("preserves MCP server casing for deny rules", async () => {
-    const cfg = createDocsMcpPolicyConfig() satisfies OConfig;
+    const cfg = createDocsMcpPolicyConfig() satisfies AurotroneConfig;
     const configPath = await writeMcpPolicyFixture({ deny: ["DocsServer"] });
 
     const result = await runPolicyDoctorLint(ctx(configPath, cfg));
@@ -542,7 +542,7 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/mcp-denied-server",
       severity: "error",
-      ocPath: "oc://o.config/mcp/servers/DocsServer",
+      ocPath: "oc://aurotrone.config/mcp/servers/DocsServer",
       requirement: "oc://policy.jsonc/mcp/servers/deny",
     });
   });
@@ -561,7 +561,7 @@ describe("registerPolicyDoctorChecks", () => {
           },
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writeMcpPolicyFixture({ allow: ["docs"] });
 
     const result = await runPolicyDoctorLint(ctx(configPath, cfg));
@@ -569,13 +569,13 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/mcp-unapproved-server",
       severity: "error",
-      ocPath: "oc://o.config/mcp/servers/remote",
+      ocPath: "oc://aurotrone.config/mcp/servers/remote",
       requirement: "oc://policy.jsonc/mcp/servers/allow",
     });
   });
 
   it("preserves MCP server casing for allowlists", async () => {
-    const cfg = createDocsMcpPolicyConfig() satisfies OConfig;
+    const cfg = createDocsMcpPolicyConfig() satisfies AurotroneConfig;
     const configPath = await writeMcpPolicyFixture({ allow: ["DocsServer"] });
 
     const result = await runPolicyDoctorLint(ctx(configPath, cfg));
@@ -617,7 +617,7 @@ describe("registerPolicyDoctorChecks", () => {
     expect(server).toEqual(
       expect.objectContaining({
         id: "Outlook Graph",
-        source: 'oc://o.config/mcp/servers/"Outlook Graph"',
+        source: 'oc://aurotrone.config/mcp/servers/"Outlook Graph"',
       }),
     );
   });
@@ -662,25 +662,25 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/ingress-dm-scope-unapproved",
         severity: "error",
-        ocPath: "oc://o.config/session/dmScope",
+        ocPath: "oc://aurotrone.config/session/dmScope",
         requirement: "oc://policy.jsonc/ingress/session/requireDmScope",
       },
       {
         checkId: "policy/ingress-dm-policy-unapproved",
         severity: "error",
-        ocPath: "oc://o.config/channels/telegram/dmPolicy",
+        ocPath: "oc://aurotrone.config/channels/telegram/dmPolicy",
         requirement: "oc://policy.jsonc/ingress/channels/allowDmPolicies",
       },
       {
         checkId: "policy/ingress-open-groups-denied",
         severity: "error",
-        ocPath: "oc://o.config/channels/telegram/groupPolicy",
+        ocPath: "oc://aurotrone.config/channels/telegram/groupPolicy",
         requirement: "oc://policy.jsonc/ingress/channels/denyOpenGroups",
       },
       {
         checkId: "policy/ingress-group-mention-required",
         severity: "error",
-        ocPath: "oc://o.config/channels/telegram/groups/ops/requireMention",
+        ocPath: "oc://aurotrone.config/channels/telegram/groups/ops/requireMention",
         requirement: "oc://policy.jsonc/ingress/channels/requireMentionInGroups",
       },
     );
@@ -830,7 +830,7 @@ describe("registerPolicyDoctorChecks", () => {
       expect.arrayContaining([
         expect.objectContaining({
           kind: "channelGroupPolicy",
-          source: "oc://o.config/channels/telegram/groupPolicy",
+          source: "oc://aurotrone.config/channels/telegram/groupPolicy",
           value: "open",
         }),
       ]),
@@ -869,7 +869,7 @@ describe("registerPolicyDoctorChecks", () => {
       expect.arrayContaining([
         expect.objectContaining({
           kind: "channelRequireMention",
-          source: 'oc://o.config/channels/telegram/groups/"*"/requireMention',
+          source: 'oc://aurotrone.config/channels/telegram/groups/"*"/requireMention',
           value: true,
         }),
       ]),
@@ -903,7 +903,7 @@ describe("registerPolicyDoctorChecks", () => {
           channel: "signal",
           explicit: false,
           kind: "channelGroupPolicy",
-          source: "oc://o.config/channels/signal/groupPolicy",
+          source: "oc://aurotrone.config/channels/signal/groupPolicy",
           value: "allowlist",
         }),
       ]),
@@ -920,7 +920,7 @@ describe("registerPolicyDoctorChecks", () => {
           groupPolicy: "allowlist",
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writeIngressPolicyFixture({
       channels: {
         allowDmPolicies: ["disabled"],
@@ -935,7 +935,7 @@ describe("registerPolicyDoctorChecks", () => {
         expect.objectContaining({
           channel: "slack",
           kind: "channelDmPolicy",
-          source: "oc://o.config/channels/slack/dm/enabled",
+          source: "oc://aurotrone.config/channels/slack/dm/enabled",
           value: "disabled",
         }),
       ]),
@@ -1009,21 +1009,21 @@ describe("registerPolicyDoctorChecks", () => {
       expect.arrayContaining([
         expect.objectContaining({
           source:
-            "oc://o.config/channels/discord/guilds/ops/channels/releases/requireMention",
+            "oc://aurotrone.config/channels/discord/guilds/ops/channels/releases/requireMention",
           value: false,
         }),
         expect.objectContaining({
           source:
-            "oc://o.config/channels/msteams/teams/engineering/channels/general/requireMention",
+            "oc://aurotrone.config/channels/msteams/teams/engineering/channels/general/requireMention",
           value: false,
         }),
         expect.objectContaining({
-          source: "oc://o.config/channels/matrix/rooms/standup/requireMention",
+          source: "oc://aurotrone.config/channels/matrix/rooms/standup/requireMention",
           value: false,
         }),
         expect.objectContaining({
           source:
-            "oc://o.config/channels/telegram/groups/ops/topics/incidents/requireMention",
+            "oc://aurotrone.config/channels/telegram/groups/ops/topics/incidents/requireMention",
           value: false,
         }),
       ]),
@@ -1036,14 +1036,14 @@ describe("registerPolicyDoctorChecks", () => {
       channels: {
         qqbot: {},
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writeIngressPolicyFixture(createStandardIngressPolicy());
 
     const result = await runPolicyDoctorLint(ctx(configPath, cfg));
 
     expectFindingsToEqual(result.findings, {
       checkId: "policy/ingress-open-groups-denied",
-      ocPath: "oc://o.config/channels/qqbot/groupPolicy",
+      ocPath: "oc://aurotrone.config/channels/qqbot/groupPolicy",
     });
   });
 
@@ -1058,7 +1058,7 @@ describe("registerPolicyDoctorChecks", () => {
           },
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writeIngressPolicyFixture({
       channels: {
         allowDmPolicies: ["pairing"],
@@ -1074,12 +1074,12 @@ describe("registerPolicyDoctorChecks", () => {
       expect.arrayContaining([
         expect.objectContaining({
           kind: "channelGroupPolicy",
-          source: "oc://o.config/channels/telegram/groups",
+          source: "oc://aurotrone.config/channels/telegram/groups",
           value: "allowlist",
         }),
         expect.objectContaining({
           kind: "channelRequireMention",
-          source: "oc://o.config/channels/telegram/requireMention",
+          source: "oc://aurotrone.config/channels/telegram/requireMention",
           value: true,
         }),
       ]),
@@ -1098,7 +1098,7 @@ describe("registerPolicyDoctorChecks", () => {
           },
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
     const configPath = await writeIngressPolicyFixture({
       channels: {
         denyOpenGroups: true,
@@ -1113,14 +1113,14 @@ describe("registerPolicyDoctorChecks", () => {
         expect.objectContaining({
           channel: "slack",
           kind: "channelGroupPolicy",
-          source: "oc://o.config/channels/slack/groupPolicy",
+          source: "oc://aurotrone.config/channels/slack/groupPolicy",
           value: "open",
         }),
       ]),
     );
     expectFindingsToInclude(result.findings, {
       checkId: "policy/ingress-open-groups-denied",
-      ocPath: "oc://o.config/channels/slack/groupPolicy",
+      ocPath: "oc://aurotrone.config/channels/slack/groupPolicy",
     });
   });
 });

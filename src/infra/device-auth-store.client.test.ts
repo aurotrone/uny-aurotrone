@@ -3,8 +3,8 @@ import { EventEmitter, once } from "node:events";
 import fs from "node:fs/promises";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { GatewayClient as GatewayClientInstance } from "../gateway/client.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as tokens from "./device-auth-store.js";
 import { observeDeviceAuthHostSql } from "./device-auth-store.sql.test-support.js";
 import { holdDeviceAuthWriterForTest } from "./device-auth-store.test-support.js";
@@ -93,7 +93,7 @@ it.each([
 ])(
   "settles real worker token persistence before $completion (origin: $origin)",
   async ({ origin, completion }) => {
-    await withOTestState({ label: "client-device-token-worker" }, async (state) => {
+    await withAurotroneTestState({ label: "client-device-token-worker" }, async (state) => {
       const lookup = { deviceId: "synthetic-device", role: "operator", env: state.env };
       const originLookup = { ...lookup, gatewayScope: "wss://synthetic.example/rpc" };
       const load = () =>
@@ -102,7 +102,7 @@ it.each([
       const store = origin ? tokens.storeOriginDeviceToken : tokens.storeDeviceAuthToken;
       await store({ ...originLookup, token: "synthetic-initial" });
       storeSpy.mockClear();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const sql = observeDeviceAuthHostSql(state.statePath("client", "credentials.sqlite"));
       const onHelloOk = vi.fn();
       const onConnectError = vi.fn();
@@ -150,21 +150,21 @@ it.each([
           scopes: ["operator.read"],
         });
         await client.stopAndWait();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         expect(Object.values(sql.counts().data)).toEqual(Array(7).fill(0));
         expect(Object.values(sql.counts().unknown)).toEqual(Array(7).fill(0));
       } finally {
         await release?.();
         await client.stopAndWait();
         sql.restore();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   },
 );
 
 it("loads current token facts when a connection starts without duplicate reads", async () => {
-  await withOTestState({ label: "client-token-connection" }, async (state) => {
+  await withAurotroneTestState({ label: "client-token-connection" }, async (state) => {
     const options = clientOptions(state.env);
     const load = vi.spyOn(tokens, "loadDeviceAuthToken");
     const client = new GatewayClient(options);
@@ -202,7 +202,7 @@ it.each([
   { name: "invalid transport", url: "ws://synthetic.example" },
   { name: "invalid edge transport", edgeAuthHeaders: { "x-synthetic": "synthetic-value" } },
 ])("does not create token storage for $name", async ({ name, ...overrides }) => {
-  await withOTestState({ label: "client-token-skipped-connection" }, async (state) => {
+  await withAurotroneTestState({ label: "client-token-skipped-connection" }, async (state) => {
     if (name !== "read-only missing state") {
       await state.writeJson("identity/device-auth.json", { synthetic: true });
     }

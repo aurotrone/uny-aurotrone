@@ -91,7 +91,7 @@ it.each([undefined, "/fixture/replaced-node"])(
 );
 
 it.each([false, true])("probes pre-handshake IPC failures (broken: %s)", (broken) => {
-  const directory = directories.make("o-runtime-probe-");
+  const directory = directories.make("aurotrone-runtime-probe-");
   const execPath = path.join(directory, "node");
   writeFileSync(execPath, "fixture", { mode: 0o700 });
   mockProbe({
@@ -112,7 +112,7 @@ it.each([false, true])("probes pre-handshake IPC failures (broken: %s)", (broken
 });
 
 it("retains prepared refusals across other paths and honors a later same-path failure", async () => {
-  const directory = directories.make("o-runtime-publication-");
+  const directory = directories.make("aurotrone-runtime-publication-");
   const missing = path.join(directory, "missing");
   const refused = await prepareChildRuntimeViability({ execPath: missing });
   await prepareChildRuntimeViability({ execPath: path.join(directory, "other-missing") });

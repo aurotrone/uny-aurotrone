@@ -31,38 +31,38 @@ import { readSqliteUserVersion, writeSqliteUserVersion } from "../infra/sqlite-u
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
   AGENT_V14_BOARD_SCHEMA_SQL,
-  ensureOAgentBoardSchemaInTransaction,
-} from "./o-agent-board-schema.js";
-import { ensureLegacySessionEntryValidityTriggers } from "./o-agent-canonical-validation-migration.js";
-import { hasPendingAgentStartupColumns } from "./o-agent-db-additive-columns.js";
-import { persistAgentSchemaMetadata } from "./o-agent-db-metadata-write.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "./o-agent-db-schema-compatibility.js";
+  ensureAurotroneAgentBoardSchemaInTransaction,
+} from "./aurotrone-agent-board-schema.js";
+import { ensureLegacySessionEntryValidityTriggers } from "./aurotrone-agent-canonical-validation-migration.js";
+import { hasPendingAgentStartupColumns } from "./aurotrone-agent-db-additive-columns.js";
+import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "./aurotrone-agent-db-schema-compatibility.js";
 import {
   readExistingAgentSchemaMeta,
   assertExistingAgentSchemaOwner,
   assertCurrentAgentSchemaMetadata,
   assertCanonicalAgentPersistenceVersion,
-} from "./o-agent-db-schema-read.js";
+} from "./aurotrone-agent-db-schema-read.js";
 import {
   ensureSessionAdditiveColumns,
   readSqliteTableColumns,
   ensureSessionEntryValidityProjection,
-} from "./o-agent-db-session-migrations.js";
-import type { DB } from "./o-agent-db.generated.js";
-import { LEGACY_PARTICIPANT_OPTIONAL_COLUMNS } from "./o-agent-participants-migration.js";
+} from "./aurotrone-agent-db-session-migrations.js";
+import type { DB } from "./aurotrone-agent-db.generated.js";
+import { LEGACY_PARTICIPANT_OPTIONAL_COLUMNS } from "./aurotrone-agent-participants-migration.js";
 import {
-  ensureOAgentProgressCardSchemaInTransaction,
+  ensureAurotroneAgentProgressCardSchemaInTransaction,
   AGENT_PROGRESS_CARD_SCHEMA_SQL,
-} from "./o-agent-progress-card-schema.js";
-import { RETIRED_AGENT_STATE_LEASE_SCHEMA_SQL } from "./o-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+} from "./aurotrone-agent-progress-card-schema.js";
+import { RETIRED_AGENT_STATE_LEASE_SCHEMA_SQL } from "./aurotrone-agent-schema-history.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import {
   AGENT_V14_ADDITIVE_SCHEMA_SQL,
   AGENT_V14_CORE_SCHEMA_SQL,
   AGENT_V14_SESSION_SHARING_SCHEMA_SQL,
-} from "./o-agent-session-sharing-schema.js";
-import { agentReaderFloor } from "./o-schema-versions.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-agent-session-sharing-schema.js";
+import { agentReaderFloor } from "./aurotrone-schema-versions.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export {
   assertSupportedAgentSchemaVersion,
@@ -70,9 +70,9 @@ export {
   assertCanonicalAgentPersistenceVersion,
   readExistingAgentSchemaMeta,
   assertExistingAgentSchemaOwner,
-} from "./o-agent-db-schema-read.js";
+} from "./aurotrone-agent-db-schema-read.js";
 
-export { getOAgentMigrationSchema } from "./o-agent-schema-history.js";
+export { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-schema-history.js";
 
 const PUBLISHED_MEMORY_FTS_TABLES = ["memory_index_chunks_fts", "memory_index_paths_fts"] as const;
 const FTS5_SHADOW_SUFFIXES = ["config", "content", "data", "docsize", "idx"] as const;
@@ -133,7 +133,7 @@ function admitPublishedMemoryFtsTables(
   }
 }
 
-export function repairAndAssertOAgentV16Validity(
+export function repairAndAssertAurotroneAgentV16Validity(
   db: DatabaseSync,
   pathname: string,
   schemaSql: string,
@@ -213,7 +213,7 @@ function hasRetiredAgentStateLeaseSchema(database: DatabaseSync): boolean {
   );
 }
 
-export function assertOAgentSchemaContains(
+export function assertAurotroneAgentSchemaContains(
   database: DatabaseSync,
   pathname: string,
   schemaSql: string,
@@ -253,7 +253,7 @@ export function assertOAgentSchemaContains(
   return issues.length > 0;
 }
 
-export function assertOAgentCurrentRuntimeSchema(
+export function assertAurotroneAgentCurrentRuntimeSchema(
   database: DatabaseSync,
   options: { agentId: string; pathname: string; requireCanonicalIndexes?: boolean },
   readTable?: SqliteTableContractReader,
@@ -267,7 +267,7 @@ export function assertOAgentCurrentRuntimeSchema(
       `Aurotrone agent database ${options.pathname} retains retired state_leases storage; run aurotrone doctor --fix before using it.`,
     );
   }
-  assertOAgentSchemaContains(
+  assertAurotroneAgentSchemaContains(
     database,
     options.pathname,
     AUROTRONE_AGENT_SCHEMA_SQL,
@@ -298,7 +298,7 @@ function repairAndAssertAgentSchemaGroup(
   schemaSql: string,
 ): void {
   repairCanonicalSqliteIndexes(database, pathname, schemaSql);
-  assertOAgentSchemaContains(database, pathname, schemaSql, "legacy");
+  assertAurotroneAgentSchemaContains(database, pathname, schemaSql, "legacy");
 }
 
 export function hasPendingSessionKeyContractSchema(db: DatabaseSync): boolean {
@@ -335,7 +335,7 @@ export function ensureSessionReactionsSchemaInTransaction(db: DatabaseSync): voi
   ); // sqlite-allow-raw -- Canonical additive DDL at database admission.
 }
 
-export function repairAndAssertOAgentV14SchemaForMigration(
+export function repairAndAssertAurotroneAgentV14SchemaForMigration(
   database: DatabaseSync,
   options: { agentId: string; pathname: string },
 ): void {
@@ -377,12 +377,12 @@ export function repairAndAssertOAgentV14SchemaForMigration(
   }
   if (hasAnyCanonicalTable(database, AGENT_V14_BOARD_SCHEMA_SQL)) {
     assertSqliteSchemaTablesPresent(database, options.pathname, AGENT_V14_BOARD_SCHEMA_SQL);
-    ensureOAgentBoardSchemaInTransaction(database);
+    ensureAurotroneAgentBoardSchemaInTransaction(database);
     repairAndAssertAgentSchemaGroup(database, options.pathname, AGENT_V14_BOARD_SCHEMA_SQL);
   }
   if (hasAnyCanonicalTable(database, AGENT_PROGRESS_CARD_SCHEMA_SQL)) {
     assertSqliteSchemaTablesPresent(database, options.pathname, AGENT_PROGRESS_CARD_SCHEMA_SQL);
-    ensureOAgentProgressCardSchemaInTransaction(database);
+    ensureAurotroneAgentProgressCardSchemaInTransaction(database);
     repairAndAssertAgentSchemaGroup(database, options.pathname, AGENT_PROGRESS_CARD_SCHEMA_SQL);
   }
 }
@@ -412,7 +412,7 @@ export function assertAgentSchemaVersion(
       `Aurotrone agent database ${options.pathname} did not converge on schema version ${options.version}.`,
     );
   }
-  assertOAgentSchemaContains(
+  assertAurotroneAgentSchemaContains(
     db,
     options.pathname,
     schemaSql,

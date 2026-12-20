@@ -85,8 +85,8 @@ export async function exportPostgresBackup(params: {
     await fs.rename(raw, image);
   } else {
     const { createVerifiedSqliteSnapshot } = await import("../infra/sqlite-snapshot.js");
-    const { sanitizeOGlobalStateSnapshot } =
-      await import("../state/o-state-snapshot-sanitizer.js");
+    const { sanitizeAurotroneGlobalStateSnapshot } =
+      await import("../state/aurotrone-state-snapshot-sanitizer.js");
     await createVerifiedSqliteSnapshot({
       sourcePath: raw,
       targetPath: image,
@@ -103,7 +103,7 @@ export async function exportPostgresBackup(params: {
         const before = /* sqlite-allow-raw: count the sanitizer's native changes. */ db
           .prepare("SELECT total_changes() AS n")
           .get()?.n;
-        sanitizeOGlobalStateSnapshot(db);
+        sanitizeAurotroneGlobalStateSnapshot(db);
         const { embedSessionColdArchivesInSnapshotInWorker } =
           await import("../config/sessions/session-cold-storage-backup.worker.js");
         await embedSessionColdArchivesInSnapshotInWorker({
@@ -179,7 +179,7 @@ export async function capturePostgresSchema(params: {
   let schema: string | undefined;
   const marker = params.prune
     ? JSON.stringify({
-        oCapture: {
+        aurotroneCapture: {
           prefixHash: createHash("sha256").update(params.prune.directoryPrefix).digest("hex"),
           captureId: params.prune.captureId,
         },
@@ -274,7 +274,7 @@ export async function restorePostgresBackup(params: {
     }
     {
       using anchor = openNodeSqliteDatabase(params.anchorPath);
-      anchor.prepare("UPDATE o_engine_anchor SET schema = ?").run(namespace);
+      anchor.prepare("UPDATE aurotrone_engine_anchor SET schema = ?").run(namespace);
     }
     return { namespace };
   } catch (error) {
@@ -306,7 +306,7 @@ export async function pruneOrphanedPostgresCaptures(
     } catch {
       continue;
     }
-    const capture = isRecord(marker) ? marker.oCapture : undefined;
+    const capture = isRecord(marker) ? marker.aurotroneCapture : undefined;
     if (
       !isRecord(capture) ||
       capture.prefixHash !== prefixHash ||
@@ -320,7 +320,7 @@ export async function pruneOrphanedPostgresCaptures(
       continue;
     }
     const meta = await client.query<{ store_id: string }>(
-      `SELECT store_id FROM "${schema}".o_schema_meta`,
+      `SELECT store_id FROM "${schema}".aurotrone_schema_meta`,
     );
     if (meta.rows.length === 1 && meta.rows[0]!.store_id === params.storeId) {
       await discardPostgresNamespace(client, schema);

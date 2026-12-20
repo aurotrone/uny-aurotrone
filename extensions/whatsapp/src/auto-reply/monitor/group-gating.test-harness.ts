@@ -1,6 +1,6 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { getChildLogger, logVerbose } from "o/plugin-sdk/runtime-env";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { getChildLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { vi } from "vitest";
 import type { AdmittedWebInboundMessage } from "../../inbound/types.js";
 import type { GroupHistoryEntry } from "./inbound-context.js";
@@ -19,13 +19,13 @@ vi.mock("./ack-reaction.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./ack-reaction.js")>()),
   maybeSendAckReaction: vi.fn(async () => null),
 }));
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   logVerbose: vi.fn(),
 }));
 
 export function createGroupGatingTestHandler(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   groupHistories?: Map<string, GroupHistoryEntry[]>;
   warn?: ReturnType<typeof vi.fn<(...args: unknown[]) => void>>;
 }) {
@@ -57,7 +57,7 @@ export function createGroupGatingTestHandler(params: {
 }
 
 export async function runGroupGatingTestMessage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   msg: AdmittedWebInboundMessage;
 }) {
   const fixture = createGroupGatingTestHandler(params);

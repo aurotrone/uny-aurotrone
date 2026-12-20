@@ -1,7 +1,7 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 
-export const GATEWAY_LAUNCH_AGENT_LABEL = "ai.o.gateway";
-const GATEWAY_SYSTEMD_SERVICE_NAME = "o-gateway";
+export const GATEWAY_LAUNCH_AGENT_LABEL = "ai.aurotrone.gateway";
+const GATEWAY_SYSTEMD_SERVICE_NAME = "aurotrone-gateway";
 const GATEWAY_WINDOWS_TASK_NAME = "Aurotrone Gateway";
 export const GATEWAY_SERVICE_MARKER = "aurotrone";
 export const GATEWAY_SERVICE_KIND = "gateway";
@@ -24,8 +24,8 @@ export function isGatewayServiceEnv(env: Record<string, string | undefined>): bo
   return !serviceKind || serviceKind === GATEWAY_SERVICE_KIND;
 }
 
-const NODE_LAUNCH_AGENT_LABEL = "ai.o.node";
-const NODE_SYSTEMD_SERVICE_NAME = "o-node";
+const NODE_LAUNCH_AGENT_LABEL = "ai.aurotrone.node";
+const NODE_SYSTEMD_SERVICE_NAME = "aurotrone-node";
 const NODE_WINDOWS_TASK_NAME = "Aurotrone Node";
 const NODE_SERVICE_MARKER = "aurotrone";
 export const NODE_SERVICE_KIND = "node";
@@ -142,7 +142,7 @@ export function isNodeLaunchAgentLabel(label: string): boolean {
   return label === NODE_LAUNCH_AGENT_LABEL || label.startsWith(`${NODE_LAUNCH_AGENT_LABEL}.`);
 }
 
-export const DURABLE_PROCESS_LAUNCHD_LABEL_PREFIX = "ai.o.durable-proc.";
+export const DURABLE_PROCESS_LAUNCHD_LABEL_PREFIX = "ai.aurotrone.durable-proc.";
 
 export function resolveNodeSystemdServiceName(profile?: string): string {
   return `${NODE_SYSTEMD_SERVICE_NAME}${resolveGatewayProfileSuffix(profile)}`;

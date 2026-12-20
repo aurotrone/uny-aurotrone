@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayClient } from "./server-methods/types.js";
 import { resolveSessionResourceToolPolicy } from "./session-resource-tool-policy.js";
 
@@ -26,17 +26,17 @@ vi.mock("../plugins/current-plugin-metadata-state.js", () => ({
 
 const sessionKey = "agent:main:dashboard:resource";
 const client = {
-  connect: { scopes: ["operator.write"], client: { id: "o-control-ui", mode: "webchat" } },
+  connect: { scopes: ["operator.write"], client: { id: "aurotrone-control-ui", mode: "webchat" } },
   authenticatedUserProfile: { profileId: "reviewer", displayName: "Reviewer" },
 } as GatewayClient;
 
 function fixture(options: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   entry?: Partial<SessionEntry>;
   key?: string;
 }) {
   const key = options.key ?? sessionKey;
-  const config: OConfig = options.config ?? {};
+  const config: AurotroneConfig = options.config ?? {};
   const entries = new Map<string, SessionEntry>([
     [key, { sessionId: "session-1", updatedAt: 1, ...options.entry }],
   ]);

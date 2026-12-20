@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureModelCostPricing } from "../../model-catalog/usage-pricing.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import { appendUsageLine, resolveResponseUsageLine } from "./agent-runner-usage-line.js";
@@ -122,8 +122,8 @@ it.each<
       agents: { ownership: "explicit", entries: { main: {}, other: {} } },
       messages: { responseUsage: "full" },
       models: { providers: { fixture: { baseUrl: "https://fixture.invalid", models: [model] } } },
-    } satisfies OConfig;
-    const preparePricing = vi.fn(() => captureModelCostPricing(config, "/tmp/o-main-agent"));
+    } satisfies AurotroneConfig;
+    const preparePricing = vi.fn(() => captureModelCostPricing(config, "/tmp/aurotrone-main-agent"));
     const line = await resolveResponseUsageLine({
       config,
       preparePricing,
@@ -145,7 +145,7 @@ it.each<
 it.each(["off", "tokens"] as const)("hides cost-only usage in %s mode", async (mode) => {
   expect(
     await resolveResponseUsageLine({
-      preparePricing: () => captureModelCostPricing({}, "/tmp/o-main-agent"),
+      preparePricing: () => captureModelCostPricing({}, "/tmp/aurotrone-main-agent"),
       config: { messages: { responseUsage: mode } },
       usage: { cost: { total: 0.25 } },
     }),

@@ -1,5 +1,5 @@
-export const USER_SOURCE_FILE = "o-code-mode:user.js";
-export const SOURCE_LOCATION_KEY = "__oSourceLocation";
+export const USER_SOURCE_FILE = "aurotrone-code-mode:user.js";
+export const SOURCE_LOCATION_KEY = "__aurotroneSourceLocation";
 
 export type SourceLocation = {
   file: typeof USER_SOURCE_FILE;
@@ -35,9 +35,9 @@ export function normalizeSourceStack(
     return stack;
   }
   return stack.replace(
-    /^[^\S\r\n]+at [^\r\n]*o-code-mode:(?:user|controller)\.js:\d+:\d+\)?(?:\r?\n|$)/gmu,
+    /^[^\S\r\n]+at [^\r\n]*aurotrone-code-mode:(?:user|controller)\.js:\d+:\d+\)?(?:\r?\n|$)/gmu,
     (frame) => {
-      const match = /o-code-mode:user\.js:(\d+):(\d+)(?=\)?(?:\r?\n)?$)/u.exec(frame);
+      const match = /aurotrone-code-mode:user\.js:(\d+):(\d+)(?=\)?(?:\r?\n)?$)/u.exec(frame);
       if (!match) {
         return "";
       }
@@ -62,7 +62,7 @@ export function buildUserSource(
   prelude = "",
   columnUnits: "utf8" | "utf16" = "utf8",
 ): { source: string; location: SourceLocation } {
-  const prefix = `globalThis.__oResult = __oRunCell(async () => {\n${prelude}`;
+  const prefix = `globalThis.__aurotroneResult = __aurotroneRunCell(async () => {\n${prelude}`;
   const before = sourceExtent(prefix, columnUnits);
   const body = sourceExtent(code, columnUnits);
   const columnOffset = before.lastColumn - 1;

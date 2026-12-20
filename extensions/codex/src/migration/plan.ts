@@ -3,23 +3,23 @@ import path from "node:path";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   createMigrationItem,
   createMigrationManualItem,
   MIGRATION_REASON_TARGET_EXISTS,
   readMigrationConfigPath,
   summarizeMigrationItems,
-} from "o/plugin-sdk/migration";
-import { resolvePlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
+} from "aurotrone/plugin-sdk/migration";
+import { resolvePlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
 import type {
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "o/plugin-sdk/plugin-entry";
-import { pathExists } from "o/plugin-sdk/security-runtime";
-import { asBoolean, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
+import { asBoolean, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { CODEX_PLUGINS_MARKETPLACE_NAME } from "../app-server/config.js";
 import { buildCodexAuthItems } from "./auth.js";
 import { sanitizeName } from "./helpers.js";
@@ -283,7 +283,7 @@ function buildPluginItems(
           applyPhase: "after-promotion",
           source: plugin.source,
           target: `plugins.entries.codex.config.codexPlugins.plugins.${configKey}`,
-          message: `Install Codex plugin "${plugin.pluginName}" in the O-managed Codex app-server runtime.`,
+          message: `Install Codex plugin "${plugin.pluginName}" in the Aurotrone-managed Codex app-server runtime.`,
           details: {
             configKey,
             marketplaceName: CODEX_PLUGINS_MARKETPLACE_NAME,

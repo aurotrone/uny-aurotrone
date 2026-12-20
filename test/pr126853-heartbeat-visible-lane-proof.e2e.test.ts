@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { withFastReplyConfig } from "../src/auto-reply/reply/get-reply-fast-path.test-support.js";
 import { clearRuntimeConfigSnapshot, getRuntimeConfigSnapshot } from "../src/config/config.js";
 import { clearSessionStoreCacheForTest } from "../src/config/sessions/store-writer-state.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import {
   disconnectGatewayClient,
   startGatewayWithClient,
@@ -112,10 +112,10 @@ describe("PR #126853 real Gateway lane proof", () => {
       const providerOrder: string[] = [];
 
       try {
-        const tempHome = tempDirs.make("o-pr126853-proof-");
-        const stateDir = path.join(tempHome, ".o");
+        const tempHome = tempDirs.make("aurotrone-pr126853-proof-");
+        const stateDir = path.join(tempHome, ".aurotrone");
         const workspaceDir = path.join(tempHome, "workspace");
-        const configPath = path.join(stateDir, "o.json");
+        const configPath = path.join(stateDir, "aurotrone.json");
         const bundledPluginsDir = path.join(tempHome, "bundled-plugins");
         await Promise.all([
           fs.mkdir(workspaceDir, { recursive: true }),
@@ -206,7 +206,7 @@ describe("PR #126853 real Gateway lane proof", () => {
           },
           gateway: { auth: { mode: "token", token } },
           plugins: { slots: { memory: "none" } },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         gateway = await within(
           startGatewayWithClient({
             cfg,

@@ -18,21 +18,21 @@ await observer.qualifyNativeBindings().catch((error: unknown) => {
 const { DatabaseSync } = await import("node:sqlite");
 const integrity = await import("../../src/infra/sqlite-integrity.js");
 const worker = await import("../../src/infra/sqlite-integrity-worker.js");
-const helpers = await import("../../src/state/o-agent-db-schema-helpers.js");
-const { withOTestState } = await import("../../src/test-utils/o-test-state.js");
+const helpers = await import("../../src/state/aurotrone-agent-db-schema-helpers.js");
+const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
 const { AUROTRONE_AGENT_SCHEMA_VERSION: target } =
-  await import("../../src/state/o-agent-db-contract.js");
+  await import("../../src/state/aurotrone-agent-db-contract.js");
 const { withAgentDatabaseMaintenanceLease } =
-  await import("../../src/state/o-agent-db-maintenance-lease.js");
-const { migrateOAgentDatabaseForMaintenance } =
-  await import("../../src/state/o-agent-db-maintenance.js");
-const { resolveOAgentSqlitePath } = await import("../../src/state/o-agent-db.js");
-const { getOAgentMigrationSchema } =
-  await import("../../src/state/o-agent-schema-history.js");
+  await import("../../src/state/aurotrone-agent-db-maintenance-lease.js");
+const { migrateAurotroneAgentDatabaseForMaintenance } =
+  await import("../../src/state/aurotrone-agent-db-maintenance.js");
+const { resolveAurotroneAgentSqlitePath } = await import("../../src/state/aurotrone-agent-db.js");
+const { getAurotroneAgentMigrationSchema } =
+  await import("../../src/state/aurotrone-agent-schema-history.js");
 const { seedVersion } = await import("../../src/state/schema-migration.test-support.js");
-const { normalizeSqliteText } = await import("../../src/state/o-state-db-schema-repair.js");
-const { createODatabaseMaintenanceScope, runOutsideODatabaseMaintenanceScope } =
-  await import("../../src/state/o-state-db-async-lifecycle.js");
+const { normalizeSqliteText } = await import("../../src/state/aurotrone-state-db-schema-repair.js");
+const { createAurotroneDatabaseMaintenanceScope, runOutsideAurotroneDatabaseMaintenanceScope } =
+  await import("../../src/state/aurotrone-state-db-async-lifecycle.js");
 const original = {
   ...integrity,
   ...worker,
@@ -56,7 +56,7 @@ function readBaselineSchema(version: number): string {
   if (process.env.AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE) {
     throw new Error("Selected migration qualification requires frozen fork-point DDL");
   }
-  return getOAgentMigrationSchema(version);
+  return getAurotroneAgentMigrationSchema(version);
 }
 
 function writeMigrationReceipt(facts: Record<string, unknown>) {
@@ -165,9 +165,9 @@ async function migrate(bulk: FixtureStep | undefined, baseline: number, schemaSq
   fixtureBulkStep = bulk;
   sameVersionRepairObserved = false;
   expect(Number.isInteger(baseline) && baseline > 0 && baseline <= target).toBe(true);
-  return withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
-    const pathname = resolveOAgentSqlitePath(options);
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     {
       using db = new DatabaseSync(pathname);
@@ -183,16 +183,16 @@ async function migrate(bulk: FixtureStep | undefined, baseline: number, schemaSq
     let observation: SqliteMigrationObservation;
     try {
       ({ observation } = await withAgentDatabaseMaintenanceLease(options, async (maintenance) => {
-        const scope = createODatabaseMaintenanceScope({
+        const scope = createAurotroneDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: () =>
-            runOutsideODatabaseMaintenanceScope(() => maintenance.assertOwned()),
+            runOutsideAurotroneDatabaseMaintenanceScope(() => maintenance.assertOwned()),
         });
         try {
           return await scope.run(() =>
             observer.observe(() =>
               // Doctor requests the check; automatic migrations no longer scan.
-              migrateOAgentDatabaseForMaintenance(
+              migrateAurotroneAgentDatabaseForMaintenance(
                 { ...options, pathname, integrityCheck: "quick" },
                 maintenance,
               ),
@@ -291,7 +291,7 @@ it.each(["step", "callback"] as const)(
     const { observation, range, receipt } = await migrate(
       location,
       target - 1,
-      getOAgentMigrationSchema(target - 1),
+      getAurotroneAgentMigrationSchema(target - 1),
     );
     expect(receipt.violations).toEqual(
       expect.arrayContaining([
@@ -308,7 +308,7 @@ it("retains sanitized coverage evidence and rethrows the original observation fa
   const failure = await migrate(
     "unsupported",
     target - 1,
-    getOAgentMigrationSchema(target - 1),
+    getAurotroneAgentMigrationSchema(target - 1),
   ).then(
     () => undefined,
     (error: unknown) => error,
@@ -339,7 +339,7 @@ it("rejects bulk work in a same-version additive repair from frozen baseline DDL
   const filename = path.join(tempDirs.make("same-version-baseline-"), "schema.sql");
   {
     using previous = new DatabaseSync(":memory:");
-    previous.exec(getOAgentMigrationSchema(target));
+    previous.exec(getAurotroneAgentMigrationSchema(target));
     previous.exec("DROP TABLE session_reactions");
     const shadows = new Set(
       previous

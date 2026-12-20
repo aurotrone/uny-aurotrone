@@ -6,30 +6,30 @@ import { sqliteReaderDatabasePathKey } from "../../infra/sqlite-reader-lifecycle
 import { onSqliteWalCheckpoint } from "../../infra/sqlite-wal-checkpoint.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
 import { cancelWorkerIdleGc, scheduleWorkerIdleGc } from "../../infra/worker-idle-gc.js";
-import { recordOAgentCanonicalValidation } from "../../state/o-agent-canonical-validation-receipt.js";
+import { recordAurotroneAgentCanonicalValidation } from "../../state/aurotrone-agent-canonical-validation-receipt.js";
 import {
-  createOAgentDatabaseClaim,
-  readOAgentDatabaseIdentity,
-  type OAgentDatabaseClaim,
-} from "../../state/o-agent-db-identity.js";
+  createAurotroneAgentDatabaseClaim,
+  readAurotroneAgentDatabaseIdentity,
+  type AurotroneAgentDatabaseClaim,
+} from "../../state/aurotrone-agent-db-identity.js";
 import {
-  assertOAgentDatabaseLease,
-  type OAgentDatabaseWorkerLeaseReceipt,
-} from "../../state/o-agent-db-lease.js";
-import { readOAgentDatabaseWorkerLeaseReceipt } from "../../state/o-agent-db-lifecycle.js";
-import { withFreshOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
+  assertAurotroneAgentDatabaseLease,
+  type AurotroneAgentDatabaseWorkerLeaseReceipt,
+} from "../../state/aurotrone-agent-db-lease.js";
+import { readAurotroneAgentDatabaseWorkerLeaseReceipt } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
 import {
-  getOAgentDatabaseValidation,
-  markOAgentCanonicalValidation,
-  type OAgentDatabaseValidation,
-} from "../../state/o-agent-db-validation-cache.js";
+  getAurotroneAgentDatabaseValidation,
+  markAurotroneAgentCanonicalValidation,
+  type AurotroneAgentDatabaseValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
 import {
-  borrowOAgentDatabase,
-  settleOAgentDatabaseWorkerClose,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { readAgentDatabaseExecutionAuthority } from "../../state/o-agent-execution-authority.js";
-import { closeOStateDatabaseByPath } from "../../state/o-state-db-cache.js";
+  borrowAurotroneAgentDatabase,
+  settleAurotroneAgentDatabaseWorkerClose,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { readAgentDatabaseExecutionAuthority } from "../../state/aurotrone-agent-execution-authority.js";
+import { closeAurotroneStateDatabaseByPath } from "../../state/aurotrone-state-db-cache.js";
 import type { CanonicalSessionValidationResult } from "./session-accessor.sqlite-contract.js";
 import {
   readStagedConversationPublications,
@@ -61,7 +61,7 @@ import type { SessionColdWorkerData } from "./session-cold-storage-worker.js";
 import type { SessionColdMutationResult } from "./session-cold-storage.types.js";
 
 async function settleReclamationDatabase(pathname: string) {
-  const { errors, ...status } = await settleOAgentDatabaseWorkerClose(pathname);
+  const { errors, ...status } = await settleAurotroneAgentDatabaseWorkerClose(pathname);
   return { ...status, cleanupWarnings: errors.map((error) => error.message) };
 }
 
@@ -107,7 +107,7 @@ export async function runColdMutationWorkerPort(
       );
       // A cold batch releases its own lease while other workers still use shared state.
       // Leave WAL truncation to the shared database owner so writers can keep running.
-      closeOStateDatabaseByPath(request.coordination.databasePath, {
+      closeAurotroneStateDatabaseByPath(request.coordination.databasePath, {
         checkpointMode: "PASSIVE",
       });
       return result;
@@ -157,7 +157,7 @@ async function runColdMutationWorker(
   const commitGate = data.commitGate;
   const assertPending = () => assertSqliteReclamationAuthority(commitGate, () => undefined);
   let result: SessionColdMutationResult;
-  let validation: OAgentDatabaseValidation | undefined;
+  let validation: AurotroneAgentDatabaseValidation | undefined;
   let transactionDatabase: EngineConnection | undefined;
   const onCommit: Parameters<typeof mutateSessionColdTranscriptInWorker>[2] = (
     database,
@@ -189,7 +189,7 @@ async function runColdMutationWorker(
         try {
           return run();
         } finally {
-          validation = getOAgentDatabaseValidation(openedDatabase);
+          validation = getAurotroneAgentDatabaseValidation(openedDatabase);
         }
       },
       assertSourceCurrent,
@@ -286,9 +286,9 @@ export async function runReclamationWorkerPort(
   pooledTask?: { operationId: number },
 ): Promise<{ cleanupWarnings: string[]; settled: boolean }> {
   let reclaimSqliteSessionInTransaction: typeof import("./session-accessor.sqlite-reclamation.js").reclaimSqliteSessionInTransaction;
-  let claim: OAgentDatabaseClaim | undefined;
+  let claim: AurotroneAgentDatabaseClaim | undefined;
   let retainedDatabase: EngineConnection | undefined;
-  let lease: OAgentDatabaseWorkerLeaseReceipt | undefined;
+  let lease: AurotroneAgentDatabaseWorkerLeaseReceipt | undefined;
   let operationId = pooledTask?.operationId ?? 0;
   let failureCleanup: Awaited<ReturnType<typeof settleReclamationDatabase>> | undefined;
   let checkpointResultOwnedByRequest = false;
@@ -338,7 +338,7 @@ export async function runReclamationWorkerPort(
                 `Canonical validation task could not close its agent database (${cleanup.pending})`,
               );
             }
-            closeOStateDatabaseByPath(request.coordination.databasePath);
+            closeAurotroneStateDatabaseByPath(request.coordination.databasePath);
           }
           return {
             type: "closed",
@@ -368,7 +368,7 @@ export async function runReclamationWorkerPort(
             if (retainedDatabase) {
               prepared = prepare({ agentId: options.agentId, db: retainedDatabase });
             } else {
-              const opened = withFreshOAgentDatabaseReadOnly(prepare, options);
+              const opened = withFreshAurotroneAgentDatabaseReadOnly(prepare, options);
               if (!opened.found) {
                 throw new Error(`Cannot validate canonical sessions: ${opened.reason}`);
               }
@@ -384,19 +384,19 @@ export async function runReclamationWorkerPort(
                     request.expectedSource.birthtime,
                   )
               : undefined;
-          let validation: OAgentDatabaseValidation | undefined;
+          let validation: AurotroneAgentDatabaseValidation | undefined;
           const result = await withWorkerWriteAdmission(
             port,
             operationId,
             options,
             (database) => {
-              const nativeIdentity = readOAgentDatabaseIdentity(database);
+              const nativeIdentity = readAurotroneAgentDatabaseIdentity(database);
               const openedForRequest = !claim;
               if (!claim) {
-                const borrowed = borrowOAgentDatabase(options);
-                claim = createOAgentDatabaseClaim(database, borrowed.release);
+                const borrowed = borrowAurotroneAgentDatabase(options);
+                claim = createAurotroneAgentDatabaseClaim(database, borrowed.release);
                 retainedDatabase = database.db;
-                lease = readOAgentDatabaseWorkerLeaseReceipt(options.path);
+                lease = readAurotroneAgentDatabaseWorkerLeaseReceipt(options.path);
                 port.postMessage({
                   type: "lease",
                   receipt: lease,
@@ -407,7 +407,7 @@ export async function runReclamationWorkerPort(
               if (retainedDatabase !== database.db || !lease) {
                 throw new Error("SQLite session reclamation database owner is no longer current");
               }
-              assertOAgentDatabaseLease(lease.leaseId, options);
+              assertAurotroneAgentDatabaseLease(lease.leaseId, options);
               if (
                 request.type === "prepare" &&
                 (typeof nativeIdentity.identity !== "string" ||
@@ -426,7 +426,7 @@ export async function runReclamationWorkerPort(
                   }
                   return {
                     source: { ...nativeIdentity, identity: nativeIdentity.identity },
-                    validation: getOAgentDatabaseValidation(database),
+                    validation: getAurotroneAgentDatabaseValidation(database),
                   } satisfies SqliteReclamationPreparation;
                 }
                 checkpointResultOwnedByRequest =
@@ -434,7 +434,7 @@ export async function runReclamationWorkerPort(
                 const conversationPublication: ConversationPublication[] = [];
                 const reclaimed =
                   request.type === "canonical-validation"
-                    ? runOAgentWriteTransaction(
+                    ? runAurotroneAgentWriteTransaction(
                         (transactionDatabase) => {
                           currentClaim.assertCurrent();
                           if (!canonical) {
@@ -458,8 +458,8 @@ export async function runReclamationWorkerPort(
                           const hasMore =
                             canonical.hasPendingCanonicalSessionValidation(transactionDatabase);
                           if (!hasMore) {
-                            recordOAgentCanonicalValidation(transactionDatabase);
-                            if (!markOAgentCanonicalValidation(transactionDatabase)) {
+                            recordAurotroneAgentCanonicalValidation(transactionDatabase);
+                            if (!markAurotroneAgentCanonicalValidation(transactionDatabase)) {
                               throw new Error("Canonical validation lost its admitted owner");
                             }
                           }
@@ -484,7 +484,7 @@ export async function runReclamationWorkerPort(
                         },
                       );
                 if (openedForRequest) {
-                  validation = getOAgentDatabaseValidation(database);
+                  validation = getAurotroneAgentDatabaseValidation(database);
                 }
                 return conversationPublication.length
                   ? { ...reclaimed, conversationPublication }

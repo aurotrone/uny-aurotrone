@@ -10,7 +10,7 @@ import { normalizeConfiguredProviderCatalogModelId } from "../agents/model-selec
 import { buildModelAliasIndex, modelKey, type ModelRef } from "../agents/model-selection.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
 import type { ModelApi } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSecretRef, type SecretInput } from "../config/types.secrets.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 import { applyPrimaryModel } from "../plugins/provider-model-primary.js";
@@ -141,7 +141,7 @@ export function resolveCustomProviderApi(params: {
 export type CustomApiResult = ReturnType<typeof applyCustomApiConfig>;
 
 type ApplyCustomApiConfigParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   baseUrl: string;
   modelId: string;
   modelIds?: string[];
@@ -218,7 +218,7 @@ function configuredAliasModelKey(
 
 export function resolveCustomModelAliasError(params: {
   raw: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: ModelRef;
   manifestPlugins: readonly CustomAliasManifestPlugin[];
   agentId?: string;
@@ -387,7 +387,7 @@ function normalizeCustomSetupBaseUrl(baseUrl: string): string {
 }
 
 export function resolveCustomProviderId(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   baseUrl: string;
   providerId?: string;
 }): { providerId: string; providerIdRenamedFrom?: string } {
@@ -445,7 +445,7 @@ export function resolveCustomProviderId(params: {
 }
 
 export function resolveCustomProviderNoAuth(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   providerId: string;
   apiKey?: string;
   noAuth?: boolean;
@@ -494,7 +494,7 @@ export async function discoverCustomApiModelIds(params: {
 }
 
 export async function resolveNonInteractiveCustomApiModelIds(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   baseUrl: string;
   providerId?: string;
   modelId: string;
@@ -563,7 +563,7 @@ export async function resolveNonInteractiveCustomApiModelIds(params: {
 
 export function parseNonInteractiveCustomApiFlags(
   params: ParseNonInteractiveCustomApiFlagsParams,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ) {
   const baseUrl = normalizeOptionalString(params.baseUrl) ?? "";
   const modelId = normalizeOptionalString(params.modelId) ?? "";
@@ -744,7 +744,7 @@ export function applyCustomApiConfig(params: ApplyCustomApiConfigParams) {
         }
       : undefined;
 
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...params.config,
     models: {
       ...params.config.models,
@@ -765,7 +765,7 @@ export function applyCustomApiConfig(params: ApplyCustomApiConfigParams) {
     },
   };
 
-  const applyModelDefaults = (modelConfig: OConfig): OConfig => {
+  const applyModelDefaults = (modelConfig: AurotroneConfig): AurotroneConfig => {
     const updated =
       params.setAsPrimary === false ? modelConfig : applyPrimaryModel(modelConfig, modelRef);
     if (!params.modelIds && !reasoningModels.has(modelId) && !alias) {

@@ -8,7 +8,7 @@ import {
 } from "../config/sessions/session-store-read-candidates.js";
 import { captureSessionStoreReadCandidates } from "../config/sessions/session-store-target-inventory.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
-import { matchesAgentDatabaseReadCandidatePath } from "../state/o-agent-db-resources.js";
+import { matchesAgentDatabaseReadCandidatePath } from "../state/aurotrone-agent-db-resources.js";
 import type { SessionSharingTarget } from "./session-sharing-policy.js";
 
 export function captureSessionSharingStore(

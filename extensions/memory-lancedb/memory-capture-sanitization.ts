@@ -1,7 +1,7 @@
-import { BUNDLED_CHAT_CHANNEL_ENVELOPE_PREFIXES } from "o/plugin-sdk/chat-channel-ids";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "o/plugin-sdk/message-tool-delivery-hints";
-import { escapeRegExp, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { BUNDLED_CHAT_CHANNEL_ENVELOPE_PREFIXES } from "aurotrone/plugin-sdk/chat-channel-ids";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
+import { escapeRegExp, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 const MEDIA_NOTE_HEADER = /^\[media attached(?: \d+\/\d+)?: /;
 

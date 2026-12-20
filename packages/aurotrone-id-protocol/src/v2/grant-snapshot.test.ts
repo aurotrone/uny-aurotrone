@@ -45,7 +45,7 @@ describe("canonical v2 grants", () => {
     expect(reordered.text).toBe(snapshot.text);
     expect(snapshot.grantDigest).toBe(
       createHash("sha256")
-        .update("o/grant-snapshot/v2\0" + snapshot.text)
+        .update("aurotrone/grant-snapshot/v2\0" + snapshot.text)
         .digest("base64url"),
     );
     expect(snapshot.recoveryGrant("member")).toBeNull();

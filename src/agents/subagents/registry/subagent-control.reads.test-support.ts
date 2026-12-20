@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { SubagentRunRecordOverrides } from "../../subagent-test-fixtures.test-helpers.js";
 import { buildControlledSubagentRunsReadContext } from "./subagent-control.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
@@ -80,7 +80,7 @@ export function registerControlledSubagentReadTests(
       });
     }
 
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { research: {}, ops: {} } },
     };
     const context = await buildControlledSubagentRunsReadContext("global", "research", cfg);

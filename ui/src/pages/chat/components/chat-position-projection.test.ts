@@ -137,7 +137,7 @@ it("aggregates a steered run without losing consecutive users or participants", 
     message("first", "assistant", "Checking the sections", 3, "shared-run"),
     {
       ...message("mira", "user", "Keep the caption short", 4),
-      __o: { id: "mira", seq: 4, senderId: "mira", senderName: "Mira" },
+      __aurotrone: { id: "mira", seq: 4, senderId: "mira", senderName: "Mira" },
     },
     message("last", "assistant", "Both sections are ready", 5, "shared-run"),
   ];

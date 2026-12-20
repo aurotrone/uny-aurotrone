@@ -5,7 +5,7 @@ import { withTranscriptWriteSequence } from "../config/sessions/session-accessor
 import { projectAssistantTranscriptText } from "../config/sessions/transcript-assistant-delivery-read.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../config/sessions/transcript-write-context-store.js";
 import { appendAssistantMessageToSessionTranscript } from "../config/sessions/transcript.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   captureDeliveryQueueStateContext,
   type DeliveryQueueStateContext,
@@ -63,7 +63,7 @@ export async function appendUpdateRunFinishedNotice(
 
 export async function createUpdateRunNotifier(
   initial: UpdateRunRecord,
-  getConfig: () => OConfig = getRuntimeConfig,
+  getConfig: () => AurotroneConfig = getRuntimeConfig,
   deps: CliDeps = createDefaultDeps(),
   target?: Awaited<ReturnType<typeof resolveUpdateRunNoticeTarget>>,
   context: DeliveryQueueStateContext = captureDeliveryQueueStateContext(),

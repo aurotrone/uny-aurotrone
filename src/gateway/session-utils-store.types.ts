@@ -6,7 +6,7 @@ import type {
 import type { SessionStoreReadCandidate } from "../config/sessions/session-store-read-candidates.js";
 import type { SessionTranscriptAnchorFacts } from "../config/sessions/session-transcript-anchor-read.types.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { ORegisteredAgentDatabase } from "../state/o-agent-db-contract.js";
+import type { AurotroneRegisteredAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
 
 export type GatewaySessionStoreTarget = {
   agentId: string;
@@ -36,7 +36,7 @@ export type GatewaySessionStoreSourceRequest = {
   currentSource: SessionEntryReadSource;
   env: NodeJS.ProcessEnv;
   registeredDatabases: readonly Pick<
-    ORegisteredAgentDatabase,
+    AurotroneRegisteredAgentDatabase,
     "agentId" | "path" | "schemaVersion"
   >[];
   candidates?: readonly SessionStoreReadCandidate[];

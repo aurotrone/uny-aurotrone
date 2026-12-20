@@ -5,7 +5,7 @@ import { withInstallationTarget } from "../infra/installation-target-context.js"
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../secrets/sentinel.js";
 import * as secretStore from "../secrets/store/secret-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { createWorkerPlacementTools } from "../worker/worker-placement-tools.js";
 import {
   type CapturedEnvironment,
@@ -15,7 +15,7 @@ import {
 import { prepareCoreToolPolicy } from "./prepared-tool-surface.js";
 
 const { mocks, EGRESS_ENV } = vi.hoisted(() => {
-  const proxyUrl = ["http://o:", "fixture-password", "@127.0.0.1:19090"].join("");
+  const proxyUrl = ["http://aurotrone:", "fixture-password", "@127.0.0.1:19090"].join("");
   return {
     EGRESS_ENV: {
       HTTPS_PROXY: proxyUrl,
@@ -135,7 +135,7 @@ it.each(["gateway", "node"] as const)(
 );
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
 });
@@ -146,7 +146,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   mocks.shellPath.mockReset().mockReturnValue(null);
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-exec-store-env-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-exec-store-env-"));
   vi.stubEnv("AWS_REGION", undefined);
   mocks.egressActive = false;
   mocks.gatewayParams.length = 0;
@@ -163,7 +163,7 @@ const runGateway = (params: ExecParams) =>
   });
 
 it("strips malformed XML arg-value suffixes from exec command and routing options", async () => {
-  const workdir = tempDirs.make("o-exec-xml-");
+  const workdir = tempDirs.make("aurotrone-exec-xml-");
   const tool = createExecTool({ host: "gateway", security: "full", ask: "off" });
   const malformedArgs = {
     command: "echo ok</arg_value>>",
@@ -235,7 +235,7 @@ it.each([
 it.runIf(process.platform !== "win32")(
   "strips dangerous inherited env vars from host execution",
   async () => {
-    vi.stubEnv("SSLKEYLOGFILE", "/tmp/o-ssl-keys.log");
+    vi.stubEnv("SSLKEYLOGFILE", "/tmp/aurotrone-ssl-keys.log");
     await runGateway({ command: "printf '%s' \"${SSLKEYLOGFILE:-}\"" });
     expect(mocks.spawnInputs[0]?.env).not.toHaveProperty("SSLKEYLOGFILE");
   },

@@ -24,7 +24,7 @@ import * as gatewayScope from "../../../plugins/runtime/gateway-request-scope.js
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
 import { listSessionStateEventsSince } from "../../../sessions/session-state-events.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
 import { createTestRegistry } from "../../../test-utils/channel-plugins.js";
 import { captureEnv, setTestEnvValue } from "../../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
@@ -69,7 +69,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "o-acp-authority-")));
+  stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "aurotrone-acp-authority-")));
   const configPath = path.join(stateDir, "aurotrone.json");
   setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
   setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
@@ -384,7 +384,7 @@ it.each([
         const spawned = events[1]!;
         expect(spawned).toMatchObject({ actorId: parentSessionKey, runId: acceptedRunId });
         expect(
-          openOStateDatabase()
+          openAurotroneStateDatabase()
             .db.prepare(
               `SELECT last_seen_sequence, notified_sequence, material_sequence
              FROM session_watch_cursors WHERE watcher_session_key = ? AND target_session_key = ?`,

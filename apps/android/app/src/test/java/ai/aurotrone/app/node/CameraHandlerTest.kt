@@ -1,4 +1,4 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
 import android.Manifest
 import androidx.lifecycle.Lifecycle
@@ -142,7 +142,7 @@ class CameraHandlerTest {
 
   @Test
   fun cameraClipSession_closesRecordingUnbindsAndDeletesOwnedFile() {
-    val tempFile = File.createTempFile("o-clip-test-", ".mp4")
+    val tempFile = File.createTempFile("aurotrone-clip-test-", ".mp4")
     val cleanup = mutableListOf<String>()
     val session =
       CameraClipSession(
@@ -177,7 +177,7 @@ class CameraHandlerTest {
 
   @Test
   fun cameraClipSession_keepsFileTransferredToCaller() {
-    val tempFile = File.createTempFile("o-clip-test-", ".mp4")
+    val tempFile = File.createTempFile("aurotrone-clip-test-", ".mp4")
     try {
       val cleanup = mutableListOf<String>()
       val session =
@@ -200,7 +200,7 @@ class CameraHandlerTest {
 
   @Test
   fun cameraClipSession_transfersFileToCallerBeforeReleasingOwnership() {
-    val tempFile = File.createTempFile("o-clip-test-", ".mp4")
+    val tempFile = File.createTempFile("aurotrone-clip-test-", ".mp4")
     try {
       val session = CameraClipSession(unbind = {}, deleteTemporaryFile = { it.delete() })
       session.ownFile(tempFile)
@@ -218,7 +218,7 @@ class CameraHandlerTest {
 
   @Test
   fun cameraClipSession_keepsFileWhenCallerCannotClaimOwnership() {
-    val tempFile = File.createTempFile("o-clip-test-", ".mp4")
+    val tempFile = File.createTempFile("aurotrone-clip-test-", ".mp4")
     val session = CameraClipSession(unbind = {}, deleteTemporaryFile = { it.delete() })
     session.ownFile(tempFile)
 

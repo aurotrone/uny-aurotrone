@@ -1,11 +1,11 @@
 import type { Command } from "commander";
-import { redactCdpUrl } from "o/plugin-sdk/browser-cdp";
-import { inheritOptionFromParent } from "o/plugin-sdk/cli-runtime";
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
-import { isLoopbackHost } from "o/plugin-sdk/gateway-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { danger, defaultRuntime, info } from "o/plugin-sdk/runtime-env";
-import { shortenHomePath } from "o/plugin-sdk/text-utility-runtime";
+import { redactCdpUrl } from "aurotrone/plugin-sdk/browser-cdp";
+import { inheritOptionFromParent } from "aurotrone/plugin-sdk/cli-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { danger, defaultRuntime, info } from "aurotrone/plugin-sdk/runtime-env";
+import { shortenHomePath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { formatBrowserGraphicsSummary } from "../browser/chrome.graphics.js";
 import type {
   BrowserCreateProfileResult,

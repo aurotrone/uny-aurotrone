@@ -7,8 +7,8 @@ import { parse } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { evaluateWorkflowRunner } from "./ci-workflow.test-support.js";
 
-const RELEASE_CHECKS_PATH = ".github/workflows/o-release-checks.yml";
-const WORKFLOW_PATH = ".github/workflows/o-release-telegram-qa.yml";
+const RELEASE_CHECKS_PATH = ".github/workflows/aurotrone-release-checks.yml";
+const WORKFLOW_PATH = ".github/workflows/aurotrone-release-telegram-qa.yml";
 const HELPER = "scripts/release-telegram-qa.mjs";
 const SOURCE_SHA = "a".repeat(40);
 const TRUSTED_SHA = "b".repeat(40);
@@ -101,22 +101,22 @@ function runIdentityVerification(
     workflowBranch?: string;
   } = {},
 ) {
-  const repository = "o/o";
+  const repository = "aurotrone/aurotrone";
   const workflowBranch = params.workflowBranch ?? "main";
   const workflowRefName = `refs/heads/${workflowBranch}`;
-  const trustedWorkflowRef = `${repository}/.github/workflows/o-release-telegram-qa.yml@${workflowRefName}`;
+  const trustedWorkflowRef = `${repository}/.github/workflows/aurotrone-release-telegram-qa.yml@${workflowRefName}`;
   const invocation = params.invocation ?? "dispatch";
   const workflowRef =
     invocation === "dispatch"
       ? trustedWorkflowRef
-      : `${repository}/.github/workflows/o-release-checks.yml@${workflowRefName}`;
-  const workdir = tempDirs.make("o-telegram-identity-");
+      : `${repository}/.github/workflows/aurotrone-release-checks.yml@${workflowRefName}`;
+  const workdir = tempDirs.make("aurotrone-telegram-identity-");
   const fakeBin = join(workdir, "bin");
   const githubOutput = join(workdir, "github-output");
   mkdirSync(fakeBin);
   const workflowSha = TRUSTED_SHA;
   const payload = {
-    aud: "o-release-telegram-qa",
+    aud: "aurotrone-release-telegram-qa",
     event_name: "workflow_dispatch",
     iss: "https://token.actions.githubusercontent.com",
     ...(invocation === "reusable"
@@ -180,7 +180,7 @@ function runAdvisoryStatus(overrides: Record<string, string> = {}) {
   const runAttempt = "1";
   const effectiveRunAttempt = overrides.GITHUB_RUN_ATTEMPT ?? runAttempt;
   const targetSha = "a".repeat(40);
-  const workdir = tempDirs.make("o-telegram-advisory-status-");
+  const workdir = tempDirs.make("aurotrone-telegram-advisory-status-");
   const githubOutput = join(workdir, "github-output");
   const result = spawnSync(process.execPath, [join(process.cwd(), HELPER), "advisory-status"], {
     cwd: workdir,
@@ -250,7 +250,7 @@ function runCandidateProvenance(
   const remoteRef = normalizedContextRef.startsWith("v")
     ? `refs/tags/${normalizedContextRef}`
     : `refs/heads/${normalizedContextRef || "release/2026.7.1"}`;
-  const workdir = tempDirs.make("o-telegram-provenance-");
+  const workdir = tempDirs.make("aurotrone-telegram-provenance-");
   const fakeBin = join(workdir, "bin");
   mkdirSync(fakeBin);
   mkdirSync(join(workdir, ".candidate"));
@@ -280,7 +280,7 @@ function runCandidateProvenance(
                     {
                       state: "OPEN",
                       headRefOid: candidateSha,
-                      headRepository: { nameWithOwner: "o/o" },
+                      headRepository: { nameWithOwner: "aurotrone/aurotrone" },
                     },
                   ]
                 : []),
@@ -289,7 +289,7 @@ function runCandidateProvenance(
                     {
                       state: "MERGED",
                       baseRefName: normalizedContextRef,
-                      baseRepository: { nameWithOwner: "o/o" },
+                      baseRepository: { nameWithOwner: "aurotrone/aurotrone" },
                       mergeCommit: { oid: candidateSha },
                     },
                   ]
@@ -350,7 +350,7 @@ exit 64
       CANDIDATE_ROOT: join(workdir, ".candidate"),
       GH_TRANSIENT_SERVER_OR_NETWORK_PATTERN: "HTTP 5[0-9][0-9]",
       GITHUB_WORKSPACE: process.cwd(),
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       PATH: `${fakeBin}:${process.env.PATH}`,
       TARGET_CONTEXT_REF: targetContextRef,
       TARGET_REF:
@@ -440,7 +440,7 @@ describe("release Telegram QA workflow", () => {
     expect(extractCandidate.run).toContain(
       '--cert-identity "https://github.com/${CALLED_WORKFLOW_REF}"',
     );
-    expect(extractCandidate.run).not.toContain("o-release-telegram-qa.yml@refs/heads/main");
+    expect(extractCandidate.run).not.toContain("aurotrone-release-telegram-qa.yml@refs/heads/main");
 
     const runJob = job("run_telegram");
     expect(runJob.environment).toBe("qa-live-shared");
@@ -665,7 +665,7 @@ describe("release Telegram QA workflow", () => {
       requireRun("run_telegram", "Capture isolated Telegram runtime diagnostics"),
       "NODE",
     );
-    const workdir = tempDirs.make("o-telegram-diagnostics-");
+    const workdir = tempDirs.make("aurotrone-telegram-diagnostics-");
     const scriptPath = join(workdir, "redact-gateway-tail.mts");
     const outputPath = join(workdir, "gateway.log");
     writeFileSync(scriptPath, source);
@@ -716,13 +716,13 @@ describe("release Telegram QA workflow", () => {
       'chown "$RUNNER_UID:$SUT_GID" "$config_path"',
       'chmod 0640 "$config_path"',
       '"$(stat -c \'%F:%a:%u:%g\' "$config_path")" == "regular file:640:${RUNNER_UID}:${SUT_GID}"',
-      '"${temp_root}/state/qa-auth-bootstrap/o.json")',
+      '"${temp_root}/state/qa-auth-bootstrap/aurotrone.json")',
       '"$(stat -c \'%F:%a:%u:%g\' "$requested_config_path")" == "regular file:600:${SUT_UID}:${SUT_GID}"',
       'generation_dir="${RUNTIME_ROOT}/config-generations"',
       'install -d -o root -g root -m 0700 "$generation_dir"',
       '"regular file:600:0:0"',
       '/usr/bin/setpriv --reuid="$SUT_UID" --regid="$SUT_GID"',
-      'export AUROTRONE_CONFIG_PATH="$projection_dir/o.json"',
+      'export AUROTRONE_CONFIG_PATH="$projection_dir/aurotrone.json"',
     ]);
     expect(createSut).not.toContain('chmod 0711 "$temp_root"');
     expect(createSut).not.toContain('chmod 1777 "$temp_root"');
@@ -733,20 +733,20 @@ describe("release Telegram QA workflow", () => {
     (kind) => {
       const launcher = sutScript("LAUNCHER");
       const source = launcher.match(
-        /\/bin\/bash --noprofile --norc -ceu '\n\s*(umask 077\n[\s\S]*?)\n\s*' o-config-projection/u,
+        /\/bin\/bash --noprofile --norc -ceu '\n\s*(umask 077\n[\s\S]*?)\n\s*' aurotrone-config-projection/u,
       )?.[1];
       if (!source) {
         throw new Error("Expected the unprivileged SUT config seeder");
       }
       const program = source.replaceAll("'\\''", "'");
-      const root = tempDirs.make("o-telegram-plugin-projection-");
+      const root = tempDirs.make("aurotrone-telegram-plugin-projection-");
       const plugin = join(root, "hook");
       mkdirSync(plugin);
       writeFileSync(join(plugin, "index.js"), "export default { register() {} };\n");
       if (kind === "symlink") {
         symlinkSync(join(plugin, "index.js"), join(plugin, "escape.js"));
       }
-      const configPath = join(root, "o.json");
+      const configPath = join(root, "aurotrone.json");
       const external = "/outside/run/fixture";
       const config = JSON.stringify({ plugins: { load: { paths: [plugin, external] } } });
       writeFileSync(configPath, config);
@@ -756,7 +756,7 @@ describe("release Telegram QA workflow", () => {
         [
           "-ceu",
           program,
-          "o-config-projection",
+          "aurotrone-config-projection",
           configPath,
           projection,
           createHash("sha256").update(config).digest("hex"),
@@ -772,7 +772,7 @@ describe("release Telegram QA workflow", () => {
         return;
       }
       expect(result.status, result.stderr).toBe(0);
-      const projected = JSON.parse(readFileSync(join(projection, "o.json"), "utf8"));
+      const projected = JSON.parse(readFileSync(join(projection, "aurotrone.json"), "utf8"));
       const copied = projected.plugins.load.paths[0] as string;
       expect(copied).not.toBe(plugin);
       expect(readFileSync(join(copied, "index.js"), "utf8")).toBe(
@@ -791,13 +791,13 @@ describe("release Telegram QA workflow", () => {
     const stateRoot = "/isolated-telegram/state";
     const generation = "a".repeat(64);
     const paths = [
-      [`${stateRoot}/qa-runtime-config/${generation}/o.json`, true],
-      [`${stateRoot}/qa-runtime-config/o.json`, false],
-      [`${stateRoot}/qa-runtime-config/not-a-generation/o.json`, false],
-      [`${stateRoot}/qa-runtime-config/nested/${generation}/o.json`, false],
-      [`${stateRoot}/qa-runtime-config/${generation.slice(1)}/o.json`, false],
-      [`${stateRoot}/qa-runtime-config/${generation.toUpperCase()}/o.json`, false],
-      [`${stateRoot}/other/${generation}/o.json`, false],
+      [`${stateRoot}/qa-runtime-config/${generation}/aurotrone.json`, true],
+      [`${stateRoot}/qa-runtime-config/aurotrone.json`, false],
+      [`${stateRoot}/qa-runtime-config/not-a-generation/aurotrone.json`, false],
+      [`${stateRoot}/qa-runtime-config/nested/${generation}/aurotrone.json`, false],
+      [`${stateRoot}/qa-runtime-config/${generation.slice(1)}/aurotrone.json`, false],
+      [`${stateRoot}/qa-runtime-config/${generation.toUpperCase()}/aurotrone.json`, false],
+      [`${stateRoot}/other/${generation}/aurotrone.json`, false],
     ] as const;
     for (const [configPath, allowed] of paths) {
       const result = spawnSync("bash", ["-ceu", admission!], {
@@ -832,7 +832,7 @@ describe("release Telegram QA workflow", () => {
         "--noprofile",
         "--norc",
         "-ceu",
-        `${declarations}\n${filter}\nconfig_path=/synthetic/o.json\n${handoff}
+        `${declarations}\n${filter}\nconfig_path=/synthetic/aurotrone.json\n${handoff}
 printf '%s\\n' "$BASHPID" "\${launcher_pid-}"
 ${cleanup}
 printf '%s\\n' "\${AUROTRONE_GATEWAY_HOST_LIFELINE-}" "\${launcher_pid-unset}" "\${AUROTRONE_QA_PARENT_PID-unset}" "\${PRIVATE_RUNNER_VALUE-unset}"`,
@@ -858,7 +858,7 @@ printf '%s\\n' "\${AUROTRONE_GATEWAY_HOST_LIFELINE-}" "\${launcher_pid-unset}" "
     const launcher = sutScript("LAUNCHER");
     const shellCommands = [...launcher.matchAll(/\/bin\/bash ([^\n]*-ceu) '/gu)];
     expect(shellCommands.length).toBeGreaterThan(0);
-    const workdir = tempDirs.make("o-telegram-shell-startup-");
+    const workdir = tempDirs.make("aurotrone-telegram-shell-startup-");
     writeFileSync(join(workdir, ".bashrc"), 'printf "UNEXPECTED_STARTUP\\n" >&2\n');
     for (const [, shellArgs] of shellCommands) {
       if (!shellArgs) {
@@ -889,7 +889,7 @@ printf '%s\\n' "\${AUROTRONE_GATEWAY_HOST_LIFELINE-}" "\${launcher_pid-unset}" "
       'for masked_path in "$RUNNER_HOME" /var/tmp /dev/shm; do',
       "set_launcher_stage mount-private-tmp",
       '-o "mode=0700,uid=${SUT_UID},gid=${SUT_GID},nosuid,nodev,noexec"',
-      "o-telegram-sut-tmp",
+      "aurotrone-telegram-sut-tmp",
       '"$(stat -c \'%F:%a:%u:%g\' /tmp)" == "directory:700:${SUT_UID}:${SUT_GID}"',
     ]);
     expect(launcher).not.toContain('for masked_path in "$RUNNER_HOME" /tmp');

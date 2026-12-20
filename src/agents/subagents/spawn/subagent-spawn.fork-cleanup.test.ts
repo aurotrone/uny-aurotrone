@@ -2,7 +2,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { useSessionStoreTempDirs } from "../../../test-utils/session-state-cleanup.js";
 import { loadSubagentSpawnModuleForTest } from "./subagent-spawn.test-helpers.js";
 
@@ -11,12 +11,12 @@ type ForkSession =
 type SpawnSubagent = typeof import("./subagent-spawn.js").spawnSubagentDirect;
 
 describe("subagent fork context through SQLite and tool boundaries", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-fork-cleanup-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-fork-cleanup-");
   const parentKey = "agent:main:main";
   const parentId = "parent-session";
   let tempDir: string;
   let storePath: string;
-  let config: OConfig;
+  let config: AurotroneConfig;
   let threadBindingAvailable: boolean;
   let sessions: typeof import("../../../config/sessions/session-accessor.js");
   let forkSession: ForkSession;

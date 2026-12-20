@@ -6,7 +6,7 @@ import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import type { PreparedModelRuntimeSnapshot } from "../../src/agents/prepared-model-runtime.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { PluginRegistry } from "../../src/plugins/registry-types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.js";
@@ -80,7 +80,7 @@ for (let index = 0; index < pluginCount; index++) {
   const toolName = `cleanup_fixture_${index}`;
   await fs.mkdir(pluginDir);
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       contracts: { tools: [toolName] },
@@ -106,7 +106,7 @@ for (let index = 0; index < pluginCount; index++) {
   ids.push(id);
   paths.push(entry);
 }
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     entries: { main: { workspace: workspaceDir } },
     defaults: { model: { primary: "cleanup-fixture/model" } },

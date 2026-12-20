@@ -316,7 +316,7 @@ it.each([
     expect(launchSettlement).toBeDefined();
 
     if (failure === "frame") {
-      worker.emit("message", { kind: "o-spawn-broker-frame" });
+      worker.emit("message", { kind: "aurotrone-spawn-broker-frame" });
     } else if (failure === "readiness") {
       worker.emit("message", { type: "ready", pid: 41002 });
     } else if (failure === "native readiness") {

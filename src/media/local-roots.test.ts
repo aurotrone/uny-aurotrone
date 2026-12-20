@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { withEnv } from "../test-utils/env.js";
 import {
@@ -16,12 +16,12 @@ import {
 
 const testTempRoot = realpathSync(os.tmpdir());
 
-function loadedConfig(config: OConfig): OConfig {
+function loadedConfig(config: AurotroneConfig): AurotroneConfig {
   return createCanonicalAgentConfigFixture(config).config;
 }
 
 function getAgentScopedMediaLocalRoots(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId?: string,
   sessionWorkspaceDir?: string,
 ) {
@@ -69,7 +69,7 @@ describe("local media roots", () => {
   it.each([
     {
       name: "keeps temp, media cache, canvas, and workspace roots by default",
-      stateDir: path.join(testTempRoot, "o-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-media-roots-state"),
       getRoots: () => getDefaultMediaLocalRoots(),
       expectedContained: ["media", "canvas", "workspace", "sandboxes"],
       expectedExcluded: ["agents"],
@@ -77,31 +77,31 @@ describe("local media roots", () => {
     },
     {
       name: "adds the active agent workspace without re-opening broad agent or sandbox roots",
-      stateDir: path.join(testTempRoot, "o-agent-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-agent-media-roots-state"),
       getRoots: () => getAgentScopedMediaLocalRoots({}, "ops"),
       expectedContained: ["workspace-ops"],
       expectedExcluded: ["agents", "sandboxes"],
     },
     {
       name: "replaces broad workspace and sandbox roots with the exact session workspace",
-      stateDir: path.join(testTempRoot, "o-session-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-session-media-roots-state"),
       getRoots: () =>
         getAgentScopedMediaLocalRoots(
           {},
           "ops",
-          path.join(testTempRoot, "o-session-media-roots-state", "sandboxes", "session-a"),
+          path.join(testTempRoot, "aurotrone-session-media-roots-state", "sandboxes", "session-a"),
         ),
       expectedContained: ["sandboxes/session-a"],
       expectedExcluded: ["agents", "workspace", "sandboxes"],
     },
     {
       name: "does not accept the shared sandbox parent as an exact session workspace",
-      stateDir: path.join(testTempRoot, "o-shared-sandbox-parent-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-shared-sandbox-parent-state"),
       getRoots: () =>
         getAgentScopedMediaLocalRoots(
           {},
           "ops",
-          path.join(testTempRoot, "o-shared-sandbox-parent-state", "sandboxes"),
+          path.join(testTempRoot, "aurotrone-shared-sandbox-parent-state", "sandboxes"),
         ),
       expectedContained: [],
       expectedExcluded: ["agents", "workspace", "sandboxes"],
@@ -120,7 +120,7 @@ describe("local media roots", () => {
   });
 
   it("does not promote sibling sandbox directories via source-parent expansion", () => {
-    const stateDir = path.join(testTempRoot, "o-sibling-sandbox-expansion-state");
+    const stateDir = path.join(testTempRoot, "aurotrone-sibling-sandbox-expansion-state");
     const sessionWorkspaceDir = path.join(stateDir, "sandboxes", "session-a");
     const siblingFile = path.join(stateDir, "sandboxes", "session-b", "secret.txt");
 
@@ -141,7 +141,7 @@ describe("local media roots", () => {
   });
 
   it("does not re-add the shared workspace via source-parent expansion for sandboxed sessions", () => {
-    const stateDir = path.join(testTempRoot, "o-shared-workspace-expansion-state");
+    const stateDir = path.join(testTempRoot, "aurotrone-shared-workspace-expansion-state");
     const sessionWorkspaceDir = path.join(stateDir, "sandboxes", "session-a");
     const sharedWorkspaceFile = path.join(stateDir, "workspace", "notes.png");
 
@@ -158,7 +158,7 @@ describe("local media roots", () => {
   });
 
   it("keeps parent expansion for locations outside shared isolation parents", () => {
-    const stateDir = path.join(testTempRoot, "o-parent-expansion-state");
+    const stateDir = path.join(testTempRoot, "aurotrone-parent-expansion-state");
     const externalDir =
       process.platform === "win32" ? "C:\\Users\\peter\\Downloads" : "/Users/peter/Downloads";
 
@@ -175,7 +175,7 @@ describe("local media roots", () => {
   });
 
   it("keeps own sandbox parents readable via source-parent expansion", () => {
-    const stateDir = path.join(testTempRoot, "o-own-sandbox-expansion-state");
+    const stateDir = path.join(testTempRoot, "aurotrone-own-sandbox-expansion-state");
     const sessionWorkspaceDir = path.join(stateDir, "sandboxes", "session-a");
     const ownFile = path.join(sessionWorkspaceDir, "media", "clip.mp4");
 
@@ -192,7 +192,7 @@ describe("local media roots", () => {
   });
 
   it("excludes shared sandbox parents from session-safe default attachment roots", () => {
-    const stateDir = path.join(testTempRoot, "o-session-safe-defaults-state");
+    const stateDir = path.join(testTempRoot, "aurotrone-session-safe-defaults-state");
 
     const roots = withStateDir(stateDir, () => getSessionSafeDefaultMediaLocalRoots());
 
@@ -204,7 +204,7 @@ describe("local media roots", () => {
   });
 
   it("drops the shared workspace from session-safe attachment roots for sandboxed sessions", () => {
-    const stateDir = path.join(testTempRoot, "o-session-safe-sandbox-state");
+    const stateDir = path.join(testTempRoot, "aurotrone-session-safe-sandbox-state");
     const sessionWorkspaceDir = path.join(stateDir, "sandboxes", "session-a");
 
     const roots = withStateDir(stateDir, () =>
@@ -219,7 +219,7 @@ describe("local media roots", () => {
   });
 
   it("keeps the shared workspace in session-safe attachment roots when the session workspace lives inside it", () => {
-    const stateDir = path.join(testTempRoot, "o-session-safe-host-workspace-state");
+    const stateDir = path.join(testTempRoot, "aurotrone-session-safe-host-workspace-state");
 
     const roots = withStateDir(stateDir, () =>
       getSessionSafeDefaultMediaLocalRoots(path.join(stateDir, "workspace")),
@@ -265,25 +265,25 @@ describe("local media roots", () => {
   it.each([
     {
       name: "widens agent media roots for concrete local sources when workspaceOnly is disabled",
-      stateDir: path.join(testTempRoot, "o-flexible-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-flexible-media-roots-state"),
       cfg: {},
       shouldContainPictures: true,
     },
     {
       name: "does not widen agent media roots when workspaceOnly is enabled",
-      stateDir: path.join(testTempRoot, "o-flexible-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-flexible-media-roots-state"),
       cfg: { tools: { fs: { workspaceOnly: true } } },
       shouldContainPictures: false,
     },
     {
       name: "does not widen media roots for messaging-profile agents without filesystem tools",
-      stateDir: path.join(testTempRoot, "o-messaging-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-messaging-media-roots-state"),
       cfg: { tools: { profile: "messaging" } },
       shouldContainPictures: false,
     },
     {
       name: "does not widen media roots when messaging-profile agents only configure filesystem guards",
-      stateDir: path.join(testTempRoot, "o-messaging-fs-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-messaging-fs-media-roots-state"),
       cfg: {
         tools: {
           profile: "messaging",
@@ -294,7 +294,7 @@ describe("local media roots", () => {
     },
     {
       name: "widens media roots when messaging-profile agents explicitly allow reads",
-      stateDir: path.join(testTempRoot, "o-messaging-read-media-roots-state"),
+      stateDir: path.join(testTempRoot, "aurotrone-messaging-read-media-roots-state"),
       cfg: {
         tools: {
           profile: "messaging",

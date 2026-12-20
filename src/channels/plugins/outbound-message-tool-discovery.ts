@@ -1,5 +1,5 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
   readChannelAccountConfigured,
@@ -15,7 +15,7 @@ export function createConfiguredMessageToolDiscoveryAdapter(
   if (!hasChannelMessageSender(plugin)) {
     return undefined;
   }
-  const configured = (cfg: OConfig, accountId: string): boolean | Promise<boolean> => {
+  const configured = (cfg: AurotroneConfig, accountId: string): boolean | Promise<boolean> => {
     const inspected = plugin.config.inspectAccount?.(cfg, accountId);
     if (inspected != null) {
       const snapshot = asOptionalRecord(inspected);
@@ -32,7 +32,7 @@ export function createConfiguredMessageToolDiscoveryAdapter(
     }
     return readChannelAccountConfigured({ plugin, account, cfg });
   };
-  const accountIds = (cfg: OConfig) =>
+  const accountIds = (cfg: AurotroneConfig) =>
     cfg.channels?.[plugin.id]?.enabled === false ? [] : plugin.config.listAccountIds(cfg);
   return {
     describeMessageTool: (context) => {

@@ -1,10 +1,10 @@
 import Darwin
 import Foundation
 import Testing
-@testable import ONativeState
+@testable import AurotroneNativeState
 
-struct OClientCredentialStoreTests {
-    typealias Store = OClientCredentialStore
+struct AurotroneClientCredentialStoreTests {
+    typealias Store = AurotroneClientCredentialStore
 
     @Test func `first creation preserves the authoritative identity without shared state`() throws {
         try self.withRoot { root in
@@ -166,7 +166,7 @@ struct OClientCredentialStoreTests {
             #expect(whileOwned.output.contains("locked"))
             owner.close()
             #expect(try self.externalSQLite(url, "BEGIN EXCLUSIVE").code == 0)
-            #expect(throws: ONativeStateError.self) { try owner.readIdentity(key: "primary") }
+            #expect(throws: AurotroneNativeStateError.self) { try owner.readIdentity(key: "primary") }
         }
     }
 
@@ -205,7 +205,7 @@ struct OClientCredentialStoreTests {
 
     @Test func `read existing refuses an absent store without creating its directory`() throws {
         try self.withRoot { root in
-            #expect(throws: ONativeStateError.self) {
+            #expect(throws: AurotroneNativeStateError.self) {
                 try Store(rootURL: root, createIfMissing: false)
             }
             #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("client").path))
@@ -229,7 +229,7 @@ struct OClientCredentialStoreTests {
             let url = Store.databaseURL(rootURL: root)
             _ = try self.sql(url, mutation)
             let before = try Data(contentsOf: url)
-            #expect(throws: ONativeStateError.self) { try Store(rootURL: root) }
+            #expect(throws: AurotroneNativeStateError.self) { try Store(rootURL: root) }
             #expect(try Data(contentsOf: url) == before)
             #expect(try self
                 .sql(url, "SELECT device_id FROM device_identities WHERE identity_key='primary'") == "device-id")
@@ -242,7 +242,7 @@ struct OClientCredentialStoreTests {
             try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
             try FileManager.default.createSymbolicLink(
                 at: root.appendingPathComponent("client"), withDestinationURL: destination)
-            #expect(throws: ONativeStateError.self) { try Store(rootURL: root) }
+            #expect(throws: AurotroneNativeStateError.self) { try Store(rootURL: root) }
             #expect(try FileManager.default.contentsOfDirectory(atPath: destination.path).isEmpty)
         }
     }
@@ -301,7 +301,7 @@ struct OClientCredentialStoreTests {
     private func withRoot(_ body: (URL) throws -> Void) throws {
         let base = ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory()
         let root = URL(fileURLWithPath: base, isDirectory: true)
-            .appendingPathComponent("o-client-credentials-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-client-credentials-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         // Darwin's /var temporary path is an alias; SQLite's no-follow open needs the resolved root.

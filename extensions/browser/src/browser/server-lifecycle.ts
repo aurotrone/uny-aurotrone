@@ -1,5 +1,5 @@
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
-import { stopOChrome } from "./chrome.js";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { stopAurotroneChrome } from "./chrome.js";
 import type { BrowserServerState } from "./server-context.js";
 import { beginProfileTransition } from "./server-context.lifecycle.js";
 
@@ -21,7 +21,7 @@ export async function stopKnownBrowserProfiles(params: {
       return;
     }
     if (runtime.running) {
-      await stopOChrome(runtime.running);
+      await stopAurotroneChrome(runtime.running);
       if (await raceWithTimeout(drain, PROFILE_SHUTDOWN_GRACE_MS, () => null, { ref: false })) {
         return;
       }

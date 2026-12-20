@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MsgContext } from "../templating.js";
 import { buildCommandContextForTest as buildCommandContext } from "./commands-context.test-support.js";
 import type { HandleCommandsParams } from "./commands-types.js";
@@ -8,11 +8,11 @@ export const baseCommandTestConfig = {
   commands: { text: true },
   channels: { whatsapp: { allowFrom: ["*"] } },
   session: { mainKey: "main", scope: "per-sender" },
-} as OConfig;
+} as AurotroneConfig;
 
 export function buildCommandTestParams(
   commandBody: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ctxOverrides?: Partial<MsgContext>,
   options?: {
     workspaceDir?: string;
@@ -61,15 +61,15 @@ export function buildCommandTestParams(
 export type ConfigSnapshotMock = {
   path?: string;
   hash?: string | null;
-  parsed?: OConfig | null;
-  sourceConfig?: OConfig;
-  resolved?: OConfig;
-  runtimeConfig?: OConfig;
+  parsed?: AurotroneConfig | null;
+  sourceConfig?: AurotroneConfig;
+  resolved?: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig;
 };
 
 export function buildPluginsCommandParams(params: {
   commandBodyNormalized: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   gatewayClientScopes?: string[];
 }): HandleCommandsParams {
@@ -83,7 +83,7 @@ export function buildPluginsCommandParams(params: {
           plugins: true,
         },
         plugins: { enabled: true },
-      } as OConfig),
+      } as AurotroneConfig),
     ctx: {
       Provider: "whatsapp",
       Surface: "whatsapp",

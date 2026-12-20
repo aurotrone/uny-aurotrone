@@ -1,7 +1,7 @@
 # Logging diagnostic record reference
 
 Field-level reference for Gateway diagnostic, timing and performance log records.
-The published user guide is [Gateway logging](https://docs.aurotrone.eu.cc/gateway/logging);
+The published user guide is [Gateway logging](https://docs.aurotrone.ai/gateway/logging);
 it lists each record by message and links here for field meanings. Keep this file in
 sync when a record's message, fields or thresholds change.
 
@@ -14,7 +14,7 @@ When the reply watchdog stops a run, the existing `lane task error` record inclu
 at most the first five pending tools in start order, each with `toolName`,
 `toolCallId`, and `elapsedMs` measured at the stop decision, before recovery or
 abort cleanup can settle the tools. Code Mode entries can also include the bounded
-`awaiting` bridge details described in [Code Mode internals](https://docs.aurotrone.eu.cc/tools/code-mode/internals#nested-tool-execution).
+`awaiting` bridge details described in [Code Mode internals](https://docs.aurotrone.ai/tools/code-mode/internals#nested-tool-execution).
 Tool arguments, results, and message content are excluded. Code Mode
 host calls carry their own tool name and call ID, including on worker turns.
 Automation run history appends these pending-tool details to its recovery cause;
@@ -244,7 +244,7 @@ debug flag is required.
 `[anthropic] server-side context edit: cleared N tool results (M input tokens)`
 is an info-level line when Anthropic reports applying server-side tool-result
 clearing. It contains counts only, without tool arguments or result content, and
-requires no debug flag. See [Session pruning](https://docs.aurotrone.eu.cc/concepts/session-pruning#direct-anthropic-api-key-requests)
+requires no debug flag. See [Session pruning](https://docs.aurotrone.ai/concepts/session-pruning#direct-anthropic-api-key-requests)
 for the routes and thresholds that enable clearing.
 
 ### Chat-send startup
@@ -519,9 +519,9 @@ The records contain fixed labels, counts, timings and diagnostic operation
 identity. They omit connection fingerprints, queries, cursors, homes, paths,
 session/thread identifiers, titles, credentials and raw errors. Existing trace
 context may accompany the log; no trace or audit identity is created. These are
-ordinary performance logs and do not change [audit collection](https://docs.aurotrone.eu.cc/gateway/audit),
+ordinary performance logs and do not change [audit collection](https://docs.aurotrone.ai/gateway/audit),
 authorization, cache behavior or deadlines. Their sanitized attributes may flow
-through an already-enabled [OpenTelemetry log exporter](https://docs.aurotrone.eu.cc/gateway/opentelemetry/privacy-and-trace-context)
+through an already-enabled [OpenTelemetry log exporter](https://docs.aurotrone.ai/gateway/opentelemetry/privacy-and-trace-context)
 even when content capture is off. Missing logs do not prove an absence of stalls.
 
 ### Lifecycle queue waits
@@ -604,7 +604,7 @@ Work before lifecycle admission, including request preflight, is outside these i
 A holder sample identifies
 who owns that queue at the sampled instant, not every predecessor responsible
 for the entire wait or which work consumed CPU. These are ordinary performance
-logs. They do not use or change [audit identity](https://docs.aurotrone.eu.cc/gateway/audit), decisions,
+logs. They do not use or change [audit identity](https://docs.aurotrone.ai/gateway/audit), decisions,
 retention, principal attribution or admission authority.
 
 ### Worker pool capacity
@@ -1074,7 +1074,7 @@ stages before attributing a long turn to Gateway startup. A simultaneous
 `liveness warning` with high event-loop delay
 can explain delays across several sessions.
 
-For shorter delays, [profiler flags](https://docs.aurotrone.eu.cc/diagnostics/flags#profiler-flags) lower the
+For shorter delays, [profiler flags](https://docs.aurotrone.ai/diagnostics/flags#profiler-flags) lower the
 warning thresholds. They are not required to diagnose a multi-second startup
 stall.
 
@@ -1092,7 +1092,7 @@ On Node 26, the CPU recorder samples every 25 ms and reports samples within the
 stall interval. Counts can include idle samples whose frames `inclusive` omits.
 On Node 24, `sampleMode=interrupt` reports up to three point-in-time stacks.
 `cpuProfile=unavailable` can accompany Linux kernel evidence.
-See [CPU pressure and event-loop delay](https://docs.aurotrone.eu.cc/gateway/health#cpu-pressure-and-event-loop-delay) for runtime limits.
+See [CPU pressure and event-loop delay](https://docs.aurotrone.ai/gateway/health#cpu-pressure-and-event-loop-delay) for runtime limits.
 
 For Linux `state=D` stalls, `postReturnStack` shows up to 32 redacted frames,
 including async callers V8 can recover. The report prioritizes the first Aurotrone
@@ -1296,7 +1296,7 @@ Subsystem file logs omit call-site metadata (`_meta.path`) for `trace`, `debug`,
 `info`, and `warn` records, including `raw()` lines, to avoid capturing and parsing
 a stack on every routine message. `error` and `fatal` records retain it. Other than
 `info`, all levels retain call-site metadata while diagnostics are enabled and an
-internal log-record consumer is subscribed, preserving [OTLP code locations](https://docs.aurotrone.eu.cc/gateway/opentelemetry/privacy-and-trace-context).
+internal log-record consumer is subscribed, preserving [OTLP code locations](https://docs.aurotrone.ai/gateway/opentelemetry/privacy-and-trace-context).
 `info` records, including `raw()` lines, remain stack-free with diagnostic consumers;
 their severity, message, structured attributes, and trace context are still exported.
 This follows diagnostic enablement and subscriptions on the next record, including
@@ -1309,15 +1309,15 @@ Discord realtime voice keeps session lifecycle transitions at `info`; audio chun
 and transcript deltas use `debug`. Model-fetch starts and successful responses
 also use `debug`, regardless of duration. Non-2xx responses remain at `info`;
 transport failures remain warnings. The existing
-[model transport diagnostic flags](https://docs.aurotrone.eu.cc/gateway/logging#targeted-model-transport-diagnostics)
+[model transport diagnostic flags](https://docs.aurotrone.ai/gateway/logging#targeted-model-transport-diagnostics)
 promote transport details to `info` when enabled.
 
 Successful secret egress forwarding, including credential substitution, uses
 `debug`. Refusals remain at `info`, and certificate failures remain
 warnings. Their structured fields record the proxy outcome without request
-payloads or credentials; see [secret egress proxy](https://docs.aurotrone.eu.cc/gateway/secrets/secret-store-and-egress#secret-egress-proxy).
+payloads or credentials; see [secret egress proxy](https://docs.aurotrone.ai/gateway/secrets/secret-store-and-egress#secret-egress-proxy).
 Code Mode and Tool Search catalog preparation summaries also use `debug`.
-[Prometheus metrics](https://docs.aurotrone.eu.cc/gateway/prometheus) count egress outcomes, catalog
+[Prometheus metrics](https://docs.aurotrone.ai/gateway/prometheus) count egress outcomes, catalog
 preparations, and model calls independently of log levels.
 
 Per-request GitHub API timing records also use `debug`, including fetches over
@@ -1354,7 +1354,7 @@ it uses the current redaction patterns and registered secrets for each request.
 ### Level decisions
 
 - Embedded-run `continue_normal` decisions log at `debug`. Retry, profile-rotation, model-fallback, and error decisions remain warnings.
-- Trace logging also includes diagnostic timing summaries for selected hot paths, such as plugin tool factory preparation. See [/tools/plugin#slow-plugin-tool-setup](https://docs.aurotrone.eu.cc/tools/plugin#slow-plugin-tool-setup).
+- Trace logging also includes diagnostic timing summaries for selected hot paths, such as plugin tool factory preparation. See [/tools/plugin#slow-plugin-tool-setup](https://docs.aurotrone.ai/tools/plugin#slow-plugin-tool-setup).
 
 ### SQLite session write errors
 
@@ -1675,12 +1675,12 @@ they are not startup latency. Rejected steering that starts a new run retains
 `stage=startup`.
 These records do not contain message text or session identifiers. Nested phases
 can overlap; their sum is not the request duration. The
-[Prometheus exporter](https://docs.aurotrone.eu.cc/gateway/prometheus) records the same fixed phases for fast
+[Prometheus exporter](https://docs.aurotrone.ai/gateway/prometheus) records the same fixed phases for fast
 and slow sends when diagnostics are enabled.
 Message formatting is deferred until the one-second threshold is reached.
 
 Catalog lists additionally expose fixed request-stage observations through the
-existing diagnostic event stream and [Prometheus exporter](https://docs.aurotrone.eu.cc/gateway/prometheus#catalog-list-stages).
+existing diagnostic event stream and [Prometheus exporter](https://docs.aurotrone.ai/gateway/prometheus#catalog-list-stages).
 These include initial/final projection readiness, provider or coalesced waits,
 and synchronous planning/final-delivery thread CPU. Unlike slow logs, these
 observations include requests below one second when an interested trusted
@@ -1704,7 +1704,7 @@ caller-declared, so it identifies the claimed client kind, not a verified proces
 For external pollers, reuse an authenticated Gateway connection for repeated
 requests. Gateway-hosted plugins should use `api.runtime.gateway.request` or
 `api.runtime.nodes`, which dispatch in-process; see
-[Gateway and node runtime](https://docs.aurotrone.eu.cc/plugins/sdk-runtime/gateway-and-nodes).
+[Gateway and node runtime](https://docs.aurotrone.ai/plugins/sdk-runtime/gateway-and-nodes).
 
 ### Console startup notices and worker output
 

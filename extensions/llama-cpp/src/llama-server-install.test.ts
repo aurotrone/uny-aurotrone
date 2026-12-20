@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import * as fileDurability from "@aurotrone/fs-safe/durability";
 import JSZip from "jszip";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import * as tar from "tar/raw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createClosedChunkStream } from "../../test-support/streaming-error-response.js";
@@ -22,12 +22,12 @@ vi.mock("node:child_process", () => ({ execFile: mocks.execFile }));
 vi.mock("@aurotrone/fs-safe/durability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@aurotrone/fs-safe/durability")>()),
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
 }));
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/logging-core")>();
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (name: string) => ({
@@ -208,8 +208,8 @@ function mockDownload(payload: Buffer): ReturnType<typeof vi.fn> {
 
 async function mockStreamingDownload() {
   const { fetchWithSsrFGuard } = await vi.importActual<
-    typeof import("o/plugin-sdk/ssrf-runtime")
-  >("o/plugin-sdk/ssrf-runtime");
+    typeof import("aurotrone/plugin-sdk/ssrf-runtime")
+  >("aurotrone/plugin-sdk/ssrf-runtime");
   const started = createDeferred<{
     body: ReadableStreamDefaultController<Uint8Array>;
     signal: AbortSignal;

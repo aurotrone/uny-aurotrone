@@ -10,7 +10,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-plugin-update-e2e" AUROTRONE_PLUGIN_UPDATE_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-plugin-update-e2e" AUROTRONE_PLUGIN_UPDATE_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_PLUGIN_UPDATE_E2E_SKIP_BUILD:-0}"
 trap 'docker_e2e_cleanup_package_tgz "${PACKAGE_TGZ:-}"' EXIT
 
@@ -22,11 +22,11 @@ CORE_UPDATE_CONSENT=1
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
 context_status=0
-o_prepare_frozen_target_context "$TARGET_ROOT_DIR" || context_status=$?
+aurotrone_prepare_frozen_target_context "$TARGET_ROOT_DIR" || context_status=$?
 case "$context_status" in
   0)
     source_status=0
-    o_frozen_target_source_has_path \
+    aurotrone_frozen_target_source_has_path \
       "$TARGET_ROOT_DIR" scripts/lib/update-compat-contract.mjs || source_status=$?
     case "$source_status" in
       0) ;;

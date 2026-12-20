@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setImmediate as nextImmediate } from "node:timers/promises";
-import { runWithAsyncWorkResources } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createAgentHarnessHostCapabilitiesForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { runWithAsyncWorkResources } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAgentHarnessHostCapabilitiesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { expect, vi } from "vitest";
 import {
   ensureCodexAppServerClientRuntime,

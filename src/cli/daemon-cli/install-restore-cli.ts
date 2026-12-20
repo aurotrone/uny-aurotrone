@@ -43,7 +43,7 @@ const restoreServiceCliSchema = z.strictObject({
   entrypoint: serviceFile
     .refine(
       (entry) =>
-        path.basename(entry) === "o.mjs" ||
+        path.basename(entry) === "aurotrone.mjs" ||
         buildGatewayInstallEntrypointCandidates(path.dirname(path.dirname(entry))).includes(
           path.normalize(entry),
         ),

@@ -98,7 +98,7 @@ copy a key into the box. Ordinary tool `exec` and `background` do not acquire
 this model grant. Cancellation revokes access before cleanup; if settlement is
 uncertain, inspect the named session and remote process before reusing the lease.
 This path needs no Gateway restart or persistent egress setting. See the
-[setup, runnable example, and recovery guide](https://docs.o.ai/gateway/secrets/secret-store-and-egress#model-credentials-for-crabbox-commands).
+[setup, runnable example, and recovery guide](https://docs.aurotrone.ai/gateway/secrets/secret-store-and-egress#model-credentials-for-crabbox-commands).
 
 ## Follow-ups and cleanup
 

@@ -359,7 +359,7 @@ describe("materializeStaticMcpToolsForHarnessRunCore", () => {
     const approval = createDeferred();
     const requestInteractiveCodexApproval = vi.fn(() => approval.promise);
     const result = await staticTools("custom-loopback", {
-      toolsAllow: ["o__status"],
+      toolsAllow: ["aurotrone__status"],
       projectedMcpServers: {
         aurotrone: normalizeCodexMcpServerConfig("aurotrone", {
           type: "http",

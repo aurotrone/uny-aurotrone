@@ -217,7 +217,7 @@ normal message in local mode.
 
 Aurotrone:
 
-- `/o [request]` returns from the normal agent TUI to the [Aurotrone](#o-setup-and-repair-helper) setup/repair chat, optionally forwarding one request.
+- `/aurotrone [request]` returns from the normal agent TUI to the [Aurotrone](#aurotrone-setup-and-repair-helper) setup/repair chat, optionally forwarding one request.
 
 Other Gateway slash commands (for example, `/context`) are forwarded to the Gateway and shown as system output. See [Slash commands](/tools/slash-commands).
 
@@ -257,7 +257,7 @@ aurotrone setup -m "set default model openai/gpt-5.2" --yes   # apply a config w
 
 - Persistent config writes need approval: either approve interactively or pass `--yes`.
 - `--json` prints the startup overview as JSON instead of starting the chat.
-- From inside Aurotrone, an `open-tui` request exits Aurotrone and opens the regular agent TUI. One example is asking to talk to a normal agent. Use `/o` there to come back.
+- From inside Aurotrone, an `open-tui` request exits Aurotrone and opens the regular agent TUI. One example is asking to talk to a normal agent. Use `/aurotrone` there to come back.
 
 Use local mode when the current config already passes validation and you want the embedded agent to work on it. That agent inspects the config on the same machine, compares it against the docs, and helps repair drift. Local mode does not depend on a running Gateway.
 
@@ -343,7 +343,7 @@ disabled by default inside tmux and GNU Screen. Sixel is not supported.
 
 ## Connection details
 
-- The TUI connects with client id `o-tui` under the coarse `ui` client mode. Control UI and WebChat use that same mode for Gateway policy.
+- The TUI connects with client id `aurotrone-tui` under the coarse `ui` client mode. Control UI and WebChat use that same mode for Gateway policy.
 - Reconnects show a system message. Event gaps are surfaced in the log.
 
 ## Options

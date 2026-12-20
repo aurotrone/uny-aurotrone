@@ -20,7 +20,7 @@ const context = { messages: [{ role: "user", content: "Synthetic host lifetime",
 `;
   return {
     "transport-host-native.cjs":
-      'module.exports = { ...require("o/plugin-sdk/llm"), ...require("o/plugin-sdk/simple-completion-runtime") };\n',
+      'module.exports = { ...require("aurotrone/plugin-sdk/llm"), ...require("aurotrone/plugin-sdk/simple-completion-runtime") };\n',
     "09-host-a-producer.test.ts": `
 import { afterAll, expect, it, vi } from "vitest";
 import { createPluginModuleLoader } from ${source("src/plugins/loader-module-runtime.ts")};

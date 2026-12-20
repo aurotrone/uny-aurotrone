@@ -13,7 +13,7 @@ type ChatPageElement = ChatPageHost & {
 };
 
 defineSolidBridge<ChatPageProps>(
-  "o-chat-page",
+  "aurotrone-chat-page",
   (props, host) => {
     const application = host.context ?? useApplication();
     const state = createChatPageState(host, props, application);
@@ -42,6 +42,6 @@ defineSolidBridge<ChatPageProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-page": ChatPageElement;
+    "aurotrone-chat-page": ChatPageElement;
   }
 }

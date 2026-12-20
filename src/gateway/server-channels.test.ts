@@ -13,7 +13,7 @@ import type {
 } from "../channels/plugins/types.adapters.js";
 import type { ChannelAccountSnapshot, ChannelId } from "../channels/plugins/types.public.js";
 import { formatGatewayChannelsStatusLines } from "../commands/channels/status.runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getGatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime-context.js";
 import type { GatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime.types.js";
 import { tryReadSecretFileSync } from "../infra/secret-file.js";
@@ -197,7 +197,7 @@ function registerDiscordRoute(
 
 async function serveChannelRoutes(
   registry: PluginRegistry,
-  getRuntimeConfig: () => OConfig = () => ({}),
+  getRuntimeConfig: () => AurotroneConfig = () => ({}),
 ) {
   const server = createTestGatewayServer({
     resolvedAuth: AUTH_NONE,
@@ -547,7 +547,7 @@ describe("server-channels auto restart", () => {
   });
 
   it("retains the admitted teardown owner for a failed stop retry after account removal", async () => {
-    const originalConfig: OConfig = {
+    const originalConfig: AurotroneConfig = {
       channels: { discord: { accounts: { alpha: { enabled: true } } } },
     };
     let config = originalConfig;
@@ -1076,7 +1076,7 @@ describe("server-channels auto restart", () => {
         await new Promise<void>(() => {});
       });
       installPlugin({ startAccount, stopAccount: async () => stopEntered.resolve() });
-      let config: OConfig = {};
+      let config: AurotroneConfig = {};
       const manager = createManager({ getRuntimeConfig: () => config });
       await manager.startChannels();
 
@@ -1807,7 +1807,7 @@ describe("server-channels auto restart", () => {
         return true;
       });
       const registry = installPlugin({ startAccount, stopAccount, isConfigured });
-      const config: OConfig = {};
+      const config: AurotroneConfig = {};
       const getRuntimeConfig = () => config;
       const manager = createManager({ getRuntimeConfig, getPluginRegistry: () => registry });
       const server = await serveChannelRoutes(registry, getRuntimeConfig);
@@ -2492,7 +2492,7 @@ describe("server-channels auto restart", () => {
   it.each(["channel", "account"] as const)(
     "inspects and skips accounts disabled at %s scope without resolving inactive credentials",
     async (scope) => {
-      const resolveAccount = vi.fn((_cfg: OConfig, accountId?: string | null) => {
+      const resolveAccount = vi.fn((_cfg: AurotroneConfig, accountId?: string | null) => {
         if (accountId === "missing") {
           throw new Error("unknown account");
         }
@@ -2550,7 +2550,7 @@ describe("server-channels auto restart", () => {
   it("keeps only the degraded channel account cold", async () => {
     const discordStart = vi.fn(async (_context: ChannelGatewayContext<TestAccount>) => {});
     const slackStart = vi.fn(async () => {});
-    const discordResolve = vi.fn((_cfg: OConfig, accountId?: string | null) => {
+    const discordResolve = vi.fn((_cfg: AurotroneConfig, accountId?: string | null) => {
       if (accountId === "broken") {
         throw new Error("unresolved operational credential");
       }
@@ -2599,7 +2599,7 @@ describe("server-channels auto restart", () => {
   });
 
   it("reinspects file credentials despite skip-unavailable and recovers only their account", async () => {
-    const credentialPath = path.join(channelTempDirs.make("o-channel-credential-"), "token");
+    const credentialPath = path.join(channelTempDirs.make("aurotrone-channel-credential-"), "token");
     const credentialConfigPath = "channels.telegram.accounts.broken.tokenFile";
     const startAccount = vi.fn(stayRunning);
     const manager = setupChannel(

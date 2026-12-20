@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum WatchMessagingError: LocalizedError {
     case unsupported
@@ -26,8 +26,8 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
     private let transport: WatchConnectivityTransport
     private var statusHandler: (@Sendable (WatchMessagingStatus) -> Void)?
     private var lastEmittedStatus: WatchMessagingStatus?
-    private var chatDeliveryHandler: (@Sendable (OWatchChatDeliveryCommand) async throws -> Void)?
-    private var chatDeliveryReceiptAckHandler: (@Sendable (OWatchChatDeliveryReceiptAck) async throws -> Void)?
+    private var chatDeliveryHandler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?
+    private var chatDeliveryReceiptAckHandler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?
     private var legacyChatRejectedHandler: (@Sendable () -> Void)?
     private var hasRejectedLegacyChat = false
     private var execApprovalResolveHandler: (@Sendable (WatchExecApprovalResolveEvent) -> Void)?
@@ -70,13 +70,13 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
     }
 
     func setChatDeliveryHandler(
-        _ handler: (@Sendable (OWatchChatDeliveryCommand) async throws -> Void)?)
+        _ handler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?)
     {
         self.chatDeliveryHandler = handler
     }
 
     func setChatDeliveryReceiptAckHandler(
-        _ handler: (@Sendable (OWatchChatDeliveryReceiptAck) async throws -> Void)?)
+        _ handler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?)
     {
         self.chatDeliveryReceiptAckHandler = handler
     }
@@ -106,9 +106,9 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
 
     func sendNotification(
         id: String,
-        params: OWatchNotifyParams,
+        params: AurotroneWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: OWatchChatDeliveryContext? = nil) async throws -> WatchNotificationSendResult
+        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil) async throws -> WatchNotificationSendResult
     {
         let payload = WatchMessagingPayloadCodec.encodeNotificationPayload(
             id: id,
@@ -124,45 +124,45 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
     }
 
     func sendExecApprovalPrompt(
-        _ message: OWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalPromptPayload(message))
     }
 
     func sendExecApprovalResolved(
-        _ message: OWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalResolvedPayload(message))
     }
 
     func sendExecApprovalExpired(
-        _ message: OWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalExpiredPayload(message))
     }
 
     func syncExecApprovalSnapshot(
-        _ message: OWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendSnapshotPayload(
             WatchMessagingPayloadCodec.encodeExecApprovalSnapshotPayload(message))
     }
 
     func syncAppSnapshot(
-        _ message: OWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendSnapshotPayload(
             WatchMessagingPayloadCodec.encodeAppSnapshotPayload(message))
     }
 
     func sendChatDeliveryReceipt(
-        _ receipt: OWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
+        _ receipt: AurotroneWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
     {
         try await self.transport.sendPayload(
-            OWatchChatDeliveryCodec.encode(receipt))
+            AurotroneWatchChatDeliveryCodec.encode(receipt))
     }
 
     private func emitStatusIfChanged(_ snapshot: WatchMessagingStatus) {
@@ -187,7 +187,7 @@ final class WatchMessagingService: @preconcurrency WatchMessagingServicing {
         case .legacyChat:
             self.hasRejectedLegacyChat = true
             self.legacyChatRejectedHandler?()
-            throw OWatchChatDeliveryError(
+            throw AurotroneWatchChatDeliveryError(
                 code: "upgrade_required",
                 message: "Update Aurotrone on iPhone and Apple Watch before sending Watch messages.")
         case let .execApprovalResolve(event):

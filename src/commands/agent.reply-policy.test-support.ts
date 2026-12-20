@@ -2,7 +2,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { prepareAgentCommandExecution } from "../agents/command/prepare.js";
 import { resolveSessionStableReplyMode } from "../auto-reply/reply/session-stable-reply-mode.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { writeSessionStoreSeed } from "./agent-session.test-support.js";
@@ -16,8 +16,8 @@ export function registerAgentReplyPolicyTests({
   mockConfig: (
     home: string,
     storePath: string,
-    agentOverrides?: Partial<NonNullable<NonNullable<OConfig["agents"]>["defaults"]>>,
-  ) => OConfig;
+    agentOverrides?: Partial<NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>>,
+  ) => AurotroneConfig;
   runtime: RuntimeEnv;
 }) {
   it.each([

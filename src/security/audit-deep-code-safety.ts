@@ -1,8 +1,8 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
 export async function collectDeepCodeSafetyFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   deep: boolean;
   workspaceDir?: string;

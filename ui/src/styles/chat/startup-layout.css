@@ -41,7 +41,7 @@
 
 @supports (corner-shape: superellipse(1.5)) {
   .chat.chat {
-    border-radius: calc(14px * var(--o-corner-radius-scale));
+    border-radius: calc(14px * var(--aurotrone-corner-radius-scale));
     corner-shape: round;
   }
 }
@@ -120,7 +120,7 @@ div.chat-thread:where(.chat-thread--annotations) {
 .chat-main__conversation {
   --chat-composer-min-height: 88px;
   --chat-composer-top-margin: 0px;
-  --chat-composer-overlap: calc(28px * var(--o-corner-radius-scale));
+  --chat-composer-overlap: calc(28px * var(--aurotrone-corner-radius-scale));
   --chat-footer-max-height: calc(100cqh - clamp(60px, 20cqh, 160px));
 
   position: absolute;
@@ -910,7 +910,7 @@ div.chat-thread:where(.chat-thread--annotations) {
   }
 }
 
-o-chat-pane {
+aurotrone-chat-pane {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
@@ -969,7 +969,7 @@ o-chat-pane {
   display: none;
 }
 
-o-chat-sidebar-region,
+aurotrone-chat-sidebar-region,
 .sidebar-region__right-runtime {
   display: contents;
 }
@@ -1439,13 +1439,13 @@ html:not(.aurotrone-native-macos, .aurotrone-native-desktop, .aurotrone-native-w
 html:is(.aurotrone-native-macos, .aurotrone-native-desktop)
   .shell:not(.shell--mobile-nav)
   .sidebar-region--desktop {
-  --desktop-header-height: var(--o-native-titlebar-height, 50px);
+  --desktop-header-height: var(--aurotrone-native-titlebar-height, 50px);
 }
 
 html:is(.aurotrone-native-macos, .aurotrone-native-desktop)
   .shell:not(.shell--mobile-nav)
   .chat-pane__header {
-  min-height: var(--desktop-header-height, var(--o-native-titlebar-height, 50px));
+  min-height: var(--desktop-header-height, var(--aurotrone-native-titlebar-height, 50px));
 }
 
 html.aurotrone-native-desktop
@@ -1457,8 +1457,8 @@ html.aurotrone-native-desktop
     1 of .chat-split-view__cell:not(.chat-split-view__cell--narrow-hidden)
   )
   .sidebar-region {
-  --desktop-toggle-inset: calc(var(--o-native-window-controls-width, 0px) + 6px);
-  --desktop-header-height: var(--o-native-titlebar-height, 52px);
+  --desktop-toggle-inset: calc(var(--aurotrone-native-window-controls-width, 0px) + 6px);
+  --desktop-header-height: var(--aurotrone-native-titlebar-height, 52px);
 
   &:not(
       .sidebar-region--open:not(.sidebar-region--expanded):not(.sidebar-region--left):not(
@@ -1475,11 +1475,11 @@ html.aurotrone-native-desktop
     )
     [data-region-header="side"] {
     --chat-pane-header-inset-end: calc(
-      var(--o-native-window-controls-width, 0px) + 6px +
+      var(--aurotrone-native-window-controls-width, 0px) + 6px +
         var(--desktop-side-toggle-reserve, 0px)
     );
     padding-right: var(--chat-pane-header-inset-end);
-    min-height: var(--o-native-titlebar-height, 52px);
+    min-height: var(--aurotrone-native-titlebar-height, 52px);
   }
 }
 
@@ -1516,8 +1516,8 @@ html:is(.aurotrone-native-macos, .aurotrone-native-desktop)
   .chat-pane__actions {
   display: flex;
 
-  > :not(o-chat-details):not(.chat-details-toggle),
-  > :not(o-chat-details):not(.chat-details-toggle) * {
+  > :not(aurotrone-chat-details):not(.chat-details-toggle),
+  > :not(aurotrone-chat-details):not(.chat-details-toggle) * {
     visibility: hidden;
   }
 }

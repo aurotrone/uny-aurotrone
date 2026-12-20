@@ -13,14 +13,14 @@ import {
   prepareSqliteReadOnlyLocation,
   prepareSqliteReadOnlyLocationSync,
 } from "../infra/sqlite-snapshot-source.js";
-import { assertOStateDatabaseOwner } from "./o-state-db-maintenance.js";
+import { assertAurotroneStateDatabaseOwner } from "./aurotrone-state-db-maintenance.js";
 import {
   applyOrphanTaskDeliveryRecovery,
   assertKnownOrphanTaskDeliveryIntegrity,
   assertOrphanTaskDeliveryRecoveryShape,
   hasOrphanTaskDeliveryRows,
   preserveOrphanTaskDeliveryRecoveryInProcess,
-} from "./o-state-db-task-delivery-recovery-preservation.js";
+} from "./aurotrone-state-db-task-delivery-recovery-preservation.js";
 
 function recoveryFailure(error: unknown, recoveryDirectory?: string): Error {
   return new Error(
@@ -38,7 +38,7 @@ export function recoverOrphanTaskDeliveryRows(
   if (!hasOrphanTaskDeliveryRows(database)) {
     return [];
   }
-  assertOStateDatabaseOwner(database, { pathname });
+  assertAurotroneStateDatabaseOwner(database, { pathname });
   assertOrphanTaskDeliveryRecoveryShape(database);
   const count = fullCheck ? assertKnownOrphanTaskDeliveryIntegrity(database) : undefined;
   if (!database.isTransaction) {
@@ -49,7 +49,7 @@ export function recoverOrphanTaskDeliveryRows(
   try {
     recoveryDirectory = createPrivateSqliteTempDirectorySync(
       path.dirname(pathname),
-      "o-task-delivery-recovery-",
+      "aurotrone-task-delivery-recovery-",
     );
     const evidence = preserveOrphanTaskDeliveryRecoveryInProcess(
       prepared.location,
@@ -59,7 +59,7 @@ export function recoverOrphanTaskDeliveryRows(
     if (count !== undefined && evidence.count !== count) {
       throw new Error("Orphan task delivery snapshot changed before preservation.");
     }
-    assertOStateDatabaseOwner(database, { pathname });
+    assertAurotroneStateDatabaseOwner(database, { pathname });
     return applyOrphanTaskDeliveryRecovery(
       database,
       pathname,
@@ -82,7 +82,7 @@ export async function prepareOrphanTaskDeliveryRecovery(
   if (!hasOrphanTaskDeliveryRows(database)) {
     return () => [];
   }
-  assertOStateDatabaseOwner(database, { pathname });
+  assertAurotroneStateDatabaseOwner(database, { pathname });
   assertOrphanTaskDeliveryRecoveryShape(database);
   if (database.isTransaction) {
     throw new Error("Orphan task delivery preservation must precede the Doctor write transaction.");
@@ -99,7 +99,7 @@ export async function prepareOrphanTaskDeliveryRecovery(
     const prepared = await withPreparedSqliteSnapshot(snapshot, async (snapshotPath) => {
       const directory = await createPrivateSqliteTempDirectory(
         path.dirname(pathname),
-        "o-task-delivery-recovery-",
+        "aurotrone-task-delivery-recovery-",
       );
       recoveryDirectory = directory;
       const evidence = await runSqliteReadOnlyWorker(snapshotPath, {
@@ -114,7 +114,7 @@ export async function prepareOrphanTaskDeliveryRecovery(
     return () => {
       try {
         signal?.throwIfAborted();
-        assertOStateDatabaseOwner(database, { pathname });
+        assertAurotroneStateDatabaseOwner(database, { pathname });
         return applyOrphanTaskDeliveryRecovery(
           database,
           pathname,

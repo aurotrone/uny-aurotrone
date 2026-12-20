@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
 import type { ResolvedSignalAccount } from "./accounts.js";
 import { signalSetupContract } from "./setup-core.js";
 import { createSignalPluginBase, signalSetupWizard } from "./shared.js";

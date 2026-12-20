@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { appendTranscriptEvent } from "./session-accessor.js";
 import {
   readActiveMessageCandidates,
@@ -31,7 +31,7 @@ function messageEvent(id: string, parentId: string | null, text: string) {
 }
 
 it("bounds headerless source lookups and preserves their snapshot after a header is appended", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "headerless-source",
@@ -57,7 +57,7 @@ it("bounds headerless source lookups and preserves their snapshot after a header
     const readPage = (
       pageOptions: Parameters<typeof readSessionTranscriptSourcePageFromProjection>[1],
     ) => {
-      const result = withOAgentDatabaseReadOnly((database) => {
+      const result = withAurotroneAgentDatabaseReadOnly((database) => {
         const snapshot = readCurrentProjectionSnapshot(database, resolved, (projection) => {
           const tracker = trackSqliteStatementExecutions(
             requireNativeSqliteDatabase(database.db),
@@ -101,7 +101,7 @@ it("bounds headerless source lookups and preserves their snapshot after a header
 });
 
 it("uses indexed identity lookups for messageIds and falls back when identities are incomplete", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "source-message-ids",
@@ -134,7 +134,7 @@ it("uses indexed identity lookups for messageIds and falls back when identities 
       messageIds: string[],
       cursor?: Parameters<typeof readSessionTranscriptSourcePageFromProjection>[1]["cursor"],
     ) => {
-      const result = withOAgentDatabaseReadOnly((database) => {
+      const result = withAurotroneAgentDatabaseReadOnly((database) => {
         const snapshot = readCurrentProjectionSnapshot(database, resolved, (projection) => {
           const tracker = trackSqliteStatementExecutions(
             requireNativeSqliteDatabase(database.db),
@@ -183,7 +183,7 @@ it("uses indexed identity lookups for messageIds and falls back when identities 
     };
 
     const probe = (ids: string[], target = resolved) => {
-      const result = withOAgentDatabaseReadOnly((database) => {
+      const result = withAurotroneAgentDatabaseReadOnly((database) => {
         const snapshot = readCurrentProjectionSnapshot(database, target, (projection) => {
           const tracker = trackSqliteStatementExecutions(
             requireNativeSqliteDatabase(database.db),
@@ -283,7 +283,7 @@ it("uses indexed identity lookups for messageIds and falls back when identities 
 
     // Removing one identity row forces the fallback path so unindexed events remain visible,
     // and continuation pages do not repeat the whole-transcript coverage count.
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       db.prepare(
         "DELETE FROM transcript_event_identities WHERE session_id = ? AND event_id = ?",
       ).run(scope.sessionId, "msg-15");
@@ -308,7 +308,7 @@ it("uses indexed identity lookups for messageIds and falls back when identities 
 });
 
 it("skips NOT EXISTS off-path scans when active event sequences form a contiguous range", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "linear-off-path",
@@ -334,7 +334,7 @@ it("skips NOT EXISTS off-path scans when active event sequences form a contiguou
       },
     ]);
 
-    const result = withOAgentDatabaseReadOnly((database) => {
+    const result = withAurotroneAgentDatabaseReadOnly((database) => {
       const snapshot = readCurrentProjectionSnapshot(database, resolved, (projection) => {
         const tracker = trackSqliteStatementExecutions(
           requireNativeSqliteDatabase(database.db),

@@ -52,7 +52,7 @@ function fixture(
   support = false,
   layout: "siblings" | "nested-tooling" | "nested-selected" = "siblings",
 ) {
-  const root = temps.make("o-frozen-admission-");
+  const root = temps.make("aurotrone-frozen-admission-");
   const toolingRoot = join(root, ".release-harness");
   const selectedRoot =
     layout === "nested-tooling"
@@ -71,7 +71,7 @@ function fixture(
     cpSync(join(repo, "scripts/e2e/lib"), join(toolingRoot, "scripts/e2e/lib"), {
       recursive: true,
     });
-    for (const file of ["o-e2e-instance.sh", "docker-e2e-watchdog.mjs", "direct-run.mjs"]) {
+    for (const file of ["aurotrone-e2e-instance.sh", "docker-e2e-watchdog.mjs", "direct-run.mjs"]) {
       copyFileSync(join(repo, "scripts/lib", file), join(toolingRoot, "scripts/lib", file));
     }
   }
@@ -101,7 +101,7 @@ function fixture(
   }
   const request = {
     version: 1,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     selected: { root: selected.root, sha: selected.sha },
     tooling: { root: tooling.root, sha: tooling.sha },
     allowFrozenTargetScenarioOmissions: true,
@@ -227,8 +227,8 @@ describe("update-channel switch contracts", () => {
           ADMISSION_TOOLING_ROOT: f.tooling.root,
           ADMISSION_TOOLING_SHA: f.tooling.sha,
           ADMISSION_WORKFLOW: "reusable",
-          ADMISSION_WORKFLOW_REF: "o/o/.github/workflows/full-release-validation.yml",
-          GITHUB_REPOSITORY: "o/o",
+          ADMISSION_WORKFLOW_REF: "aurotrone/aurotrone/.github/workflows/full-release-validation.yml",
+          GITHUB_REPOSITORY: "aurotrone/aurotrone",
           GITHUB_RUN_ID: "1",
           GITHUB_RUN_ATTEMPT: "1",
         });
@@ -510,7 +510,7 @@ describe("frozen admission entry", () => {
     },
   );
 
-  it.each([{ scenarios: "base acpx-o-tools-bridge", allow: false }])(
+  it.each([{ scenarios: "base acpx-aurotrone-tools-bridge", allow: false }])(
     "preserves inert-only survivor coverage for $scenarios with omissions $allow",
     ({ scenarios, allow }) => {
       const catalog = [

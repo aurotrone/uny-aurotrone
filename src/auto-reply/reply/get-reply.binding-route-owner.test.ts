@@ -40,9 +40,9 @@ import {
   getExistingSessionControllerMailbox,
 } from "../../sessions/session-controller.mailbox.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { dispatchReplyFromConfig } from "./dispatch-from-config.js";
 import { createReplyAgentDefaults } from "./get-reply-config.test-support.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
@@ -59,7 +59,7 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
   }),
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let cfg: ReturnType<typeof withFullRuntimeReplyConfig>;
 const adapters: SessionBindingAdapter[] = [];
 const channel = { channel: "webchat", accountId: "default" };
@@ -76,7 +76,7 @@ const baseRoute = {
   matchedBy: "default" as const,
 };
 beforeEach(async () => {
-  state = await createOTestState({ label: "reply-owner", env: { AUROTRONE_TEST_FAST: "0" } });
+  state = await createAurotroneTestState({ label: "reply-owner", env: { AUROTRONE_TEST_FAST: "0" } });
   cfg = withFullRuntimeReplyConfig({
     agents: {
       ownership: "explicit",

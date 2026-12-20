@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 
 extension GatewayConnection {
     static func defaultActivationBindingKey() -> SymmetricKey? {

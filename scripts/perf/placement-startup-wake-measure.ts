@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { worktreeRegistryPublication } from "../../src/agents/worktrees/registry-publication.js";
 import type { PendingWorkspaceResultOrphanCleanup } from "../../src/gateway/worker-environments/placement-dispatch-orphan-cleanup.js";
 import { sessionChanges } from "../../src/sessions/session-row-changes.js";
-import { openTrackedStateDatabase } from "../../src/state/o-state-db-handle.js";
+import { openTrackedStateDatabase } from "../../src/state/aurotrone-state-db-handle.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
 assert(global.gc, "requires --expose-gc");

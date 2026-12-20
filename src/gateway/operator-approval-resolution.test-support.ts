@@ -1,4 +1,4 @@
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import type { OperatorApprovalDecision } from "./operator-approval-store.types.js";
 
 export function deviceDecision(
@@ -6,7 +6,7 @@ export function deviceDecision(
   decision: OperatorApprovalDecision,
   deviceId: string,
   nowMs: number,
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
 ) {
   return {
     id,

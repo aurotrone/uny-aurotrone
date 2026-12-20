@@ -1,9 +1,9 @@
 import type { ChildProcess } from "node:child_process";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   resolveRuntimeWorkerArgv,
   spawnOomScoreAdjusted as spawn,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { Guard } from "typebox/guard";
 import type { WorkerConfig } from "./config.js";
 import type { ClassificationInput, ClassificationResult } from "./models/types.js";

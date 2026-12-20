@@ -5,7 +5,7 @@ import { memorySessionActorOwners } from "../../config/sessions/session-actor-me
 import { createMemorySessionActorOwner } from "../../config/sessions/session-actor-memory.js";
 import { runWithSessionActorStorage } from "../../config/sessions/session-actor-storage-binding.js";
 import type { InitialSessionTranscriptWriter } from "../../config/sessions/session-transcript-writer.types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { assistantText, expectCancelledReads } from "./session-manager-fixtures.test-support.js";
 import { readSessionManagerModelContextAsync } from "./session-manager-incognito.js";
@@ -202,7 +202,7 @@ it.each(["agent:main:dashboard:incognito-unbound", "agent:main:dashboard:ordinar
     const env = { AUROTRONE_STATE_DIR: "/synthetic/session-manager-unbound" };
     const options = {
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
     };
     registryOwners.push(options);
     const target = {

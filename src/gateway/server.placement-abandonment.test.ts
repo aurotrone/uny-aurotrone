@@ -12,14 +12,14 @@ import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-life
 import { readSessionArchiveText } from "../../test/helpers/session-archive.js";
 import { insertRegistryWorktree } from "../agents/worktrees/registry.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { NODE_WORKER_ENVIRONMENT_STOP_COMMAND } from "../infra/node-commands.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { loadGatewaySessionEntryReadOnlyAsync } from "./session-utils.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
@@ -90,7 +90,7 @@ it.for(cases)(
         },
       },
       async (fixture) => {
-        const state = await createOTestState({
+        const state = await createAurotroneTestState({
           label: "placement-abandonment",
           verifyCleanup: fixture.verifyCleanup,
           env: {
@@ -110,8 +110,8 @@ it.for(cases)(
           if (!gatewayStopped || !childStopped) {
             throw new Error("Placement abandonment fixture still owns Gateway or child state");
           }
-          await closeOStateDatabaseAsync();
-          closeOStateDatabaseForTest();
+          await closeAurotroneStateDatabaseAsync();
+          closeAurotroneStateDatabaseForTest();
           await state.cleanup();
         });
         signal.throwIfAborted();
@@ -276,7 +276,7 @@ it.for(cases)(
           plugins: { slots: { memory: "none" } },
           tools: { deny: ["*"] },
           gateway: { auth: { mode: "token", token } },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         await state.writeConfig(cfg);
         signal.throwIfAborted();
         const start = async () => {
@@ -334,7 +334,7 @@ it.for(cases)(
           },
         );
         signal.throwIfAborted();
-        let database = openOStateDatabase();
+        let database = openAurotroneStateDatabase();
         let placements = createWorkerSessionPlacementStore({ database });
         seedAttachedPlacementEnvironment(database, {
           ...owner,
@@ -408,9 +408,9 @@ it.for(cases)(
               recoveryError: "Earlier workspace recovery failed",
             });
           }
-          await closeOStateDatabaseAsync();
-          closeOStateDatabaseForTest();
-          database = openOStateDatabase();
+          await closeAurotroneStateDatabaseAsync();
+          closeAurotroneStateDatabaseForTest();
+          database = openAurotroneStateDatabase();
           placements = createWorkerSessionPlacementStore({ database });
           const localPlacement = createDeferred();
           cleanups.push(

@@ -21,7 +21,7 @@ const stateDir = path.join(root, "state");
 const seed = JSON.parse(
   fs.readFileSync(path.join(stateDir, ".agent-startup-inspection.json"), "utf8"),
 );
-assert.equal(seed.marker, "o-agent-startup-inspection-v1");
+assert.equal(seed.marker, "aurotrone-agent-startup-inspection-v1");
 assert(!seed.seedIncomplete, "Complete the synthetic agent DB seed first");
 const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
 if (baseline) {

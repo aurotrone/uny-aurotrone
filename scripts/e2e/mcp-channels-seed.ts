@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { applyDockerOpenAiProviderConfig, type OConfig } from "./docker-openai-seed.ts";
+import { applyDockerOpenAiProviderConfig, type AurotroneConfig } from "./docker-openai-seed.ts";
 
 async function main() {
   const stateDir = process.env.AUROTRONE_STATE_DIR?.trim() || path.join(os.homedir(), ".aurotrone");
@@ -21,7 +21,7 @@ async function main() {
       plugins: {
         enabled: false,
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     "sk-docker-smoke-test",
   );
 
@@ -30,13 +30,13 @@ async function main() {
   const [
     { normalizeSessionDeliveryState, upsertSessionEntry },
     { appendSessionTranscriptMessagesByIdentity },
-    { resolveOAgentSqlitePath },
+    { resolveAurotroneAgentSqlitePath },
   ] = await Promise.all([
-    import("o/plugin-sdk/session-store-runtime"),
-    import("o/plugin-sdk/session-transcript-runtime"),
-    import("o/plugin-sdk/sqlite-runtime"),
+    import("aurotrone/plugin-sdk/session-store-runtime"),
+    import("aurotrone/plugin-sdk/session-transcript-runtime"),
+    import("aurotrone/plugin-sdk/sqlite-runtime"),
   ]);
-  const storePath = resolveOAgentSqlitePath({ agentId: "main" });
+  const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
 
   await upsertSessionEntry({
     agentId: "main",
@@ -79,7 +79,7 @@ async function main() {
         message: {
           role: "user",
           content: "seeded image attachment",
-          __o: {
+          __aurotrone: {
             media: [
               {
                 url: "media://inbound/seeded-image.png",

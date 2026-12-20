@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 import WebKit
 @testable import Aurotrone
@@ -69,7 +69,7 @@ struct NativeConversationBridgeTests {
         return await new Promise(resolve => {
           window.receiveFrameReply = resolve;
           const frame = document.createElement('iframe');
-          frame.srcdoc = `<script>window.webkit.messageHandlers.oConversation.postMessage({
+          frame.srcdoc = `<script>window.webkit.messageHandlers.aurotroneConversation.postMessage({
             contract:1, documentId:parent.__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__.documentId,
             type:'state', ...parent.fixtureState(2, 'Subframe')
           }).then(parent.receiveFrameReply)</script>`;
@@ -226,16 +226,16 @@ struct NativeConversationBridgeTests {
     private static let html = """
     <!doctype html><html><head><script>
     window.fixtureChrome = {
-      height: getComputedStyle(document.documentElement).getPropertyValue('--o-native-titlebar-height').trim(),
-      drag: !!window.webkit.messageHandlers.oWindowDrag,
-      browser: !!window.webkit.messageHandlers.oBrowser,
+      height: getComputedStyle(document.documentElement).getPropertyValue('--aurotrone-native-titlebar-height').trim(),
+      drag: !!window.webkit.messageHandlers.aurotroneWindowDrag,
+      browser: !!window.webkit.messageHandlers.aurotroneBrowser,
       dashboard: !!window.__AUROTRONE_NATIVE_WEB_CHROME__
     };
     </script></head><body><script>
     Object.defineProperty(window, '__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__', {
       value: {contract:1, documentId:crypto.randomUUID()}
     });
-    window.fixturePost = body => window.webkit.messageHandlers.oConversation.postMessage({
+    window.fixturePost = body => window.webkit.messageHandlers.aurotroneConversation.postMessage({
       contract:1, documentId:window.__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__.documentId, ...body
     });
     window.fixtureState = (revision, title) => ({revision, title, context:{agentId:'main',sessionKey:'agent:main:thread'},

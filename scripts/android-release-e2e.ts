@@ -19,7 +19,7 @@ import { parseArgs } from "node:util";
 import { callGateway } from "../src/gateway/call.js";
 import { registerSealedRuntimeProcessEntrypoints } from "../src/infra/runtime-process-url.js";
 import { writeSealedRuntimeProcessFixture } from "../src/test-utils/sealed-runtime-process-fixture.js";
-import { createOTestInstance } from "../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../test/helpers/aurotrone-test-instance.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import {
   androidReleaseCommandFacts,
@@ -174,7 +174,7 @@ export async function main(argv = process.argv.slice(2)) {
   const artifactsDir = path.resolve(values["artifacts-dir"] ?? `${output}.artifacts`);
   await mkdir(path.dirname(output), { recursive: true });
   await mkdir(path.join(artifactsDir, "screenshots"), { recursive: true });
-  const root = await mkdtemp(path.join(os.tmpdir(), "o-android-release-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-android-release-"));
   const abort = new AbortController();
   const cancel = () => abort.abort();
   process.on("SIGINT", cancel);
@@ -393,7 +393,7 @@ export async function main(argv = process.argv.slice(2)) {
     }
     throw new Error("readiness-timeout");
   }
-  let instance: Awaited<ReturnType<typeof createOTestInstance>> | undefined;
+  let instance: Awaited<ReturnType<typeof createAurotroneTestInstance>> | undefined;
   let disposeGateway: (() => Promise<void>) | undefined;
   const transports: AndroidReleaseTransportSnapshot[] = [];
   evidence.transport = transports;
@@ -436,9 +436,9 @@ export async function main(argv = process.argv.slice(2)) {
     phase("build");
     const fixturePaths = compatibility
       ? [
-          "apps/android/release-validation/src/main/java/ai/o/releasevalidation/ReleaseValidationUi.kt",
+          "apps/android/release-validation/src/main/java/ai/aurotrone/releasevalidation/ReleaseValidationUi.kt",
           ...(overlayPhoneReviewFixture
-            ? ["apps/android/app/src/androidTest/java/ai/o/app/AndroidReleasePhoneTest.kt"]
+            ? ["apps/android/app/src/androidTest/java/ai/aurotrone/app/AndroidReleasePhoneTest.kt"]
             : []),
         ]
       : [];
@@ -610,7 +610,7 @@ export async function main(argv = process.argv.slice(2)) {
         .filter((key) => !fixtureOwnedKeys.has(key) && !allowedGatewayKeys.has(key))
         .map((key) => [key, undefined]),
     );
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "android-release-validation",
       cwd: gateway.cwd,
       entrypoint: gateway.entrypoint,
@@ -792,7 +792,7 @@ export async function main(argv = process.argv.slice(2)) {
       await deviceCommand(device, ["install", "-t", "-g", role === "phone" ? phoneApk : wearApk]);
       await deviceCommand(device, ["install", "-t", "-g", role === "phone" ? phoneTest : wearTest]);
       device.forward = Number(
-        await deviceCommand(device, ["forward", "tcp:0", `localabstract:o-release-${role}`]),
+        await deviceCommand(device, ["forward", "tcp:0", `localabstract:aurotrone-release-${role}`]),
       );
       if (!Number.isInteger(device.forward) || device.forward <= 0) {
         throw new Error("forward-port-missing");
@@ -802,12 +802,12 @@ export async function main(argv = process.argv.slice(2)) {
     const wear = devices.find((d) => d.role === "wear")!;
     await deviceCommand(phone, [
       "reverse",
-      "localabstract:o-release-peer",
+      "localabstract:aurotrone-release-peer",
       `tcp:${wear.forward}`,
     ]);
     await deviceCommand(wear, [
       "reverse",
-      "localabstract:o-release-peer",
+      "localabstract:aurotrone-release-peer",
       `tcp:${phone.forward}`,
     ]);
     await deviceCommand(phone, ["reverse", `tcp:${instance.port}`, `tcp:${instance.port}`]);
@@ -864,8 +864,8 @@ export async function main(argv = process.argv.slice(2)) {
       let exitCode: number | undefined;
       const testClass =
         device.role === "phone"
-          ? "ai.o.app.AndroidReleasePhoneTest"
-          : "ai.o.wear.AndroidReleaseWearTest";
+          ? "ai.aurotrone.app.AndroidReleasePhoneTest"
+          : "ai.aurotrone.wear.AndroidReleaseWearTest";
       const args = [
         "-s",
         device.serial,

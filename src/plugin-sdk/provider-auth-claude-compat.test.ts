@@ -17,7 +17,7 @@ function makeHome(files: {
   account?: Record<string, unknown>;
   credentials?: Record<string, unknown>;
 }): string {
-  const home = tempDirs.make("o-claude-owner-");
+  const home = tempDirs.make("aurotrone-claude-owner-");
   fs.mkdirSync(path.join(home, ".claude"), { recursive: true });
   if (files.account) {
     writeJson(path.join(home, ".claude.json"), { oauthAccount: files.account });
@@ -58,7 +58,7 @@ let managedSettingsDir: string;
 let managedFixturePath: ReturnType<typeof mockClaudeManagedSettings>;
 
 beforeEach(() => {
-  managedSettingsDir = tempDirs.make("o-claude-managed-");
+  managedSettingsDir = tempDirs.make("aurotrone-claude-managed-");
   managedFixturePath = mockClaudeManagedSettings(managedSettingsDir);
 });
 
@@ -175,14 +175,14 @@ describe("attestClaudeNativeLoginOwner", () => {
       writeCredentials(dir, credentials({ accessToken: tokenFor(accountUuid) }));
     };
     const configLogin = () => {
-      const configDir = tempDirs.make("o-claude-config-");
+      const configDir = tempDirs.make("aurotrone-claude-config-");
       loginIn(configDir, "uuid-a");
       return { configDir, env: { CLAUDE_CONFIG_DIR: configDir } };
     };
 
     it("reads the config dir the child receives, not the process one", async () => {
-      const processDir = tempDirs.make("o-claude-process-");
-      const childDir = tempDirs.make("o-claude-child-");
+      const processDir = tempDirs.make("aurotrone-claude-process-");
+      const childDir = tempDirs.make("aurotrone-claude-child-");
       loginIn(processDir, "uuid-process");
       loginIn(childDir, "uuid-child");
       vi.stubEnv("CLAUDE_CONFIG_DIR", processDir);
@@ -193,10 +193,10 @@ describe("attestClaudeNativeLoginOwner", () => {
     });
 
     it("does not fall back to the process env for variables the child lacks", async () => {
-      const processDir = tempDirs.make("o-claude-process-");
+      const processDir = tempDirs.make("aurotrone-claude-process-");
       loginIn(processDir, "uuid-process");
       vi.stubEnv("CLAUDE_CONFIG_DIR", processDir);
-      const emptyHome = tempDirs.make("o-claude-empty-home-");
+      const emptyHome = tempDirs.make("aurotrone-claude-empty-home-");
       expect(await attest({ platform: "linux", env: { HOME: emptyHome } })).toBe(undefined);
     });
 
@@ -206,7 +206,7 @@ describe("attestClaudeNativeLoginOwner", () => {
       writeJson(path.join(configDir, "settings.json"), { apiKeyHelper: "echo synthetic" });
       expect(await attest({ platform: "linux", env })).toBeUndefined();
       fs.rmSync(path.join(configDir, "settings.json"));
-      const secureDir = tempDirs.make("o-claude-secure-");
+      const secureDir = tempDirs.make("aurotrone-claude-secure-");
       loginIn(secureDir, "uuid-a");
       expect(
         await attest({

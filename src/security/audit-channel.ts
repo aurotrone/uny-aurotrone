@@ -15,7 +15,7 @@ import type { ChannelId } from "../channels/plugins/types.public.js";
 import { inspectReadOnlyChannelAccount } from "../channels/read-only-account-inspect.js";
 import { isDangerousNameMatchingEnabled } from "../config/dangerous-name-matching.js";
 import { canonicalizeMainSessionAlias } from "../config/sessions/main-session.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   listExactDirectMessageBindingPeerIds,
@@ -35,7 +35,7 @@ type DmPrincipalRoute = {
 };
 
 function hasExplicitProviderAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   provider: string,
   accountId: string,
 ): boolean {
@@ -51,8 +51,8 @@ function hasExplicitProviderAccountConfig(
 }
 
 export async function collectChannelSecurityAuditCore(params: {
-  cfg: OConfig;
-  sourceConfig?: OConfig;
+  cfg: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   plugins: ChannelPlugin[];
   mode?: "audit" | "doctor";
 }): Promise<{ findings: SecurityAuditFinding[]; openInboundPolicies: OpenInboundPolicy[] }> {
@@ -98,7 +98,7 @@ export async function collectChannelSecurityAuditCore(params: {
 
   const inspectChannelAccount = async (
     plugin: (typeof params.plugins)[number],
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     accountId: string,
   ) => {
     if (plugin.config.inspectAccount) {

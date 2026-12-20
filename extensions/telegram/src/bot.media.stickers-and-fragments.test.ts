@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { Context } from "grammy";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type * as TelegramMediaRuntime from "o/plugin-sdk/media-runtime";
-import { saveMediaBuffer } from "o/plugin-sdk/media-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type * as TelegramMediaRuntime from "aurotrone/plugin-sdk/media-runtime";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   apiCalls,
@@ -35,8 +35,8 @@ const expectOneDownload = () => {
   expect(mediaDownload).toHaveBeenCalledOnce();
   expect(apiCalls.mock.calls.filter(([method]) => method === "getFile")).toHaveLength(1);
 };
-type TelegramConfig = NonNullable<NonNullable<OConfig["channels"]>["telegram"]>;
-const mediaConfig = (botToken: string, extra: Partial<TelegramConfig> = {}): OConfig => ({
+type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
+const mediaConfig = (botToken: string, extra: Partial<TelegramConfig> = {}): AurotroneConfig => ({
   channels: { telegram: { botToken, dmPolicy: "open", allowFrom: ["*"], ...extra } },
 });
 
@@ -175,7 +175,7 @@ describe("registered Telegram media", () => {
     const bot = await createBot(false, true, cfg);
     fileResponse("photos/transport.png");
     const actual = await vi.importActual<typeof TelegramMediaRuntime>(
-      "o/plugin-sdk/media-runtime",
+      "aurotrone/plugin-sdk/media-runtime",
     );
     mediaDownload.mockImplementationOnce(actual.saveRemoteMedia);
     const sourceFetch = vi.fn<typeof fetch>(

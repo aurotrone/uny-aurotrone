@@ -51,7 +51,7 @@ export const brokenPlugin = {
   installed: true,
   enabled: false,
   state: "error",
-  error: "Dependency check failed. Reinstall the plugin and restart O.",
+  error: "Dependency check failed. Reinstall the plugin and restart Aurotrone.",
   removable: true,
 } satisfies PluginCatalogItem;
 
@@ -121,7 +121,7 @@ export const inspection = {
       security: {
         status: "clean",
         verdict: "clean",
-        auditUrl: "https://aurohub.ai/o/plugins/workboard/security-audit",
+        auditUrl: "https://aurohub.ai/aurotrone/plugins/workboard/security-audit",
       },
     },
   },
@@ -138,7 +138,7 @@ export const config = {
     enabled: true,
     allow: ["workboard"],
     deny: ["legacy-plugin"],
-    load: { paths: ["/opt/o/plugins"] },
+    load: { paths: ["/opt/aurotrone/plugins"] },
     entries: {
       workboard: {
         enabled: true,

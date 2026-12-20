@@ -6,7 +6,7 @@ type SessionSuspensionTestApi = {
 
 function getTestApi(): SessionSuspensionTestApi {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.sessionSuspensionTestApi")
+    Symbol.for("aurotrone.sessionSuspensionTestApi")
   ];
   if (!api) {
     throw new Error("session suspension test API is unavailable");

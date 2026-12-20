@@ -7,7 +7,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { resolveConfiguredGitHubHost } from "../agents/github-host.js";
 import type { GatewayAuthConfig, GatewayTrustedProxyConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { getRepositoryIntegration } from "../plugins/repository-integration-runtime.js";
 import type { RepositoryConnectionIdentity } from "../plugins/repository-integration.types.js";
@@ -336,7 +336,7 @@ function resolveGitHubUserIdentityById(
 export function resolveTrustedEnterpriseGitHubAccountId(params: {
   authResult: Pick<GatewayAuthResult, "ok" | "method" | "user">;
   authConfig?: GatewayAuthConfig;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): number | undefined {
   if (
     !params.authResult.ok ||
@@ -356,7 +356,7 @@ export function resolveTrustedEnterpriseGitHubAccountId(params: {
 export function resolveRepositoryConnectionIdentity(params: {
   authResult: Pick<GatewayAuthResult, "ok" | "method" | "user" | "delegation">;
   authConfig?: GatewayAuthConfig;
-  config?: OConfig;
+  config?: AurotroneConfig;
   requestHeaders: IncomingHttpHeaders;
   assertCurrent: () => void;
 }): RepositoryConnectionIdentity | undefined {
@@ -391,7 +391,7 @@ export function resolveRepositoryConnectionIdentity(params: {
 export function createAuthenticatedGitHubIdentitySync(params: {
   authResult: GatewayAuthResult;
   authConfig?: GatewayAuthConfig;
-  config?: OConfig;
+  config?: AurotroneConfig;
   requestHeaders?: IncomingHttpHeaders;
   assertCurrent?: () => void;
   recordTiming?: (phase: GitHubIdentityPreparationTiming, startedAt: number) => void;

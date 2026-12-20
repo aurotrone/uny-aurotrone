@@ -12,7 +12,7 @@ type AgentsViewProps = Parameters<typeof Agents>[0];
 type AgentFilesProps = Parameters<typeof AgentFiles>[0];
 
 export function primaryModelPicker(container: ParentNode) {
-  return container.querySelector<HTMLElement>("o-select-picker:has(#agent-primary-model)");
+  return container.querySelector<HTMLElement>("aurotrone-select-picker:has(#agent-primary-model)");
 }
 
 export const inertAgentFileControls = {

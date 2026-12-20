@@ -71,7 +71,7 @@ IFS=' ' read -r -a DSYM_ARCHS <<< "$DSYM_ARCHS_VALUE"
 
 
 
-export BUNDLE_ID="${BUNDLE_ID:-ai.o.mac}"
+export BUNDLE_ID="${BUNDLE_ID:-ai.aurotrone.mac}"
 
 SPARKLE_BUILD_DEPS_RETRIED=0
 
@@ -89,7 +89,7 @@ canonical_sparkle_build() {
   local output
   local stderr_file
 
-  stderr_file="$(mktemp "${TMPDIR:-/tmp}/o-sparkle-build.XXXXXX")" || {
+  stderr_file="$(mktemp "${TMPDIR:-/tmp}/aurotrone-sparkle-build.XXXXXX")" || {
     echo "ERROR: failed to create temporary stderr capture for Sparkle build metadata." >&2
     return 1
   }
@@ -163,7 +163,7 @@ if [[ "$RESUME_NOTARIZATION" == "0" && -z "${APP_BUILD:-}" && "$BUILD_CONFIG" ==
   export APP_BUILD="${APP_BUILD:-$CANONICAL_APP_BUILD}"
 fi
 
-APP="$ROOT_DIR/dist/O.app"
+APP="$ROOT_DIR/dist/Aurotrone.app"
 if [[ "$RESUME_NOTARIZATION" == "1" ]]; then
   python3 "$RECOVERY_HELPER" verify "$RECOVERY_DIR" "$(git -C "$ROOT_DIR" rev-parse HEAD)" "$APP_VERSION_INPUT" >/dev/null
   APP_BUILD="$(jq -r '.build' "$RECOVERY_DIR/manifest.json")"
@@ -171,7 +171,7 @@ if [[ "$RESUME_NOTARIZATION" == "1" ]]; then
   SKIP_DSYM="$(jq -r 'if .skipDsym then "1" else "0" end' "$RECOVERY_DIR/manifest.json")"
   RESTORED_APP_DIR="$(mktemp -d "$ROOT_DIR/dist/.notary-resume.XXXXXX")"
   ditto -x -k "$RECOVERY_DIR/app.zip" "$RESTORED_APP_DIR"
-  APP="$RESTORED_APP_DIR/O.app"
+  APP="$RESTORED_APP_DIR/Aurotrone.app"
   /usr/bin/codesign --verify --deep --strict "$APP"
   if [[ "${SKIP_NOTARIZE:-0}" != "1" && -n "${EXPECTED_DEVELOPER_TEAM_ID:-}" ]]; then
     /usr/bin/codesign --verify --strict -R="anchor apple generic and certificate leaf[subject.OU] = \"${EXPECTED_DEVELOPER_TEAM_ID}\"" "$APP"
@@ -241,7 +241,7 @@ audit_retained_dmg_async_frames() (
     echo "Error: retained DMG did not mount at the audit path: $mount_dir" >&2
     exit 1
   fi
-  audit_app_async_frames "$mount_dir/O.app"
+  audit_app_async_frames "$mount_dir/Aurotrone.app"
 )
 
 if [[ "$BUILD_CONFIG" == "release" ]]; then
@@ -253,10 +253,10 @@ VERSION="$(plist_print_required "$APP/Contents/Info.plist" CFBundleShortVersionS
 BUNDLE_VERSION="$(plist_print_required "$APP/Contents/Info.plist" CFBundleVersion)"
 ACTUAL_BUNDLE_ID="$(plist_print_required "$APP/Contents/Info.plist" CFBundleIdentifier)"
 ACTUAL_FEED_URL="$(plist_print_required "$APP/Contents/Info.plist" SUFeedURL)"
-ZIP="$ROOT_DIR/dist/O-$VERSION.zip"
-DMG="$ROOT_DIR/dist/O-$VERSION.dmg"
+ZIP="$ROOT_DIR/dist/Aurotrone-$VERSION.zip"
+DMG="$ROOT_DIR/dist/Aurotrone-$VERSION.dmg"
 NOTARY_ZIP="$RECOVERY_DIR/app.zip"
-DSYM_ZIP="$ROOT_DIR/dist/O-$VERSION.dSYM.zip"
+DSYM_ZIP="$ROOT_DIR/dist/Aurotrone-$VERSION.dSYM.zip"
 SKIP_NOTARIZE="${SKIP_NOTARIZE:-0}"
 NOTARIZE=1
 SKIP_DSYM="${SKIP_DSYM:-0}"
@@ -443,8 +443,8 @@ rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
 if [[ -n "$RESTORED_APP_DIR" ]]; then
-  rm -rf "$ROOT_DIR/dist/O.app"
-  mv "$APP" "$ROOT_DIR/dist/O.app"
+  rm -rf "$ROOT_DIR/dist/Aurotrone.app"
+  mv "$APP" "$ROOT_DIR/dist/Aurotrone.app"
 fi
 
 if [[ "$RECOVERY_READY" == "1" ]]; then

@@ -1,18 +1,18 @@
-import { createAccountListHelpers } from "o/plugin-sdk/account-helpers";
+import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   hasConfiguredAccountValue,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
-import { resolveDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
+import { resolveDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { SynologyChatChannelConfig, ResolvedSynologyChatAccount } from "./types.js";
 
-function getChannelConfig(cfg: OConfig): SynologyChatChannelConfig | undefined {
+function getChannelConfig(cfg: AurotroneConfig): SynologyChatChannelConfig | undefined {
   return cfg?.channels?.["synology-chat"] as SynologyChatChannelConfig | undefined;
 }
 
@@ -53,7 +53,7 @@ function normalizeRateLimitPerMinuteValue(raw: unknown): number | undefined {
 }
 
 export function resolveAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId?: string | null,
 ): ResolvedSynologyChatAccount {
   const channelCfg = getChannelConfig(cfg) ?? {};

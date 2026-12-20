@@ -1,4 +1,4 @@
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { noteCronJobsStoreCommit } from "../store.js";
 import type {
   CronRuntimeMutationContracts,
@@ -16,7 +16,7 @@ export async function recomputeUnownedCronSchedules(
   state: CronServiceState,
   opts?: CronScheduleMaintenanceOptions,
 ): Promise<MaintenanceOutcome> {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const generation = state.lifecycleGeneration;
   const storeKey = state.deps.storeKey;
   let outcome: MaintenanceOutcome | undefined;

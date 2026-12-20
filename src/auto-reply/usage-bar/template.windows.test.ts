@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { captureModelCostPricing } from "../../model-catalog/usage-pricing.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { resolveResponseUsageLine } from "../reply/agent-runner-usage-line.js";
@@ -24,7 +24,7 @@ describe.runIf(process.platform === "win32")("usage footer Windows home paths", 
   });
 
   it("renders a custom footer loaded through a backslash home prefix", async () => {
-    await withTestDir({ prefix: "o-usage-footer-home-" }, async (home) => {
+    await withTestDir({ prefix: "aurotrone-usage-footer-home-" }, async (home) => {
       homeState.home = home;
       const fileName = "usage café footer.json";
       await fs.writeFile(
@@ -40,7 +40,7 @@ describe.runIf(process.platform === "win32")("usage footer Windows home paths", 
             responseUsage: "full",
             usageTemplate: `~\\${fileName}`,
           },
-        } as OConfig,
+        } as AurotroneConfig,
         sessionRaw: "full",
         usage: { input: 12, output: 3 },
         provider: "fixture",

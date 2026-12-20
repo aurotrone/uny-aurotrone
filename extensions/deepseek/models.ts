@@ -1,9 +1,9 @@
 import {
   buildManifestModelProviderConfig,
   type ProviderCatalogContext,
-} from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const DEEPSEEK_MANIFEST_CATALOG = manifest.modelCatalog.providers.deepseek;
 export const DEEPSEEK_BASE_URL = DEEPSEEK_MANIFEST_CATALOG.baseUrl;

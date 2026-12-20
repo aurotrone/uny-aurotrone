@@ -28,9 +28,9 @@ import {
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
 import { writeFixtureJsonSync } from "../../cli/cli-fixtures.test-support.js";
 import type { AgentRuntimePolicyConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as sqliteSnapshot from "../../infra/sqlite-snapshot.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import {
   collectOpenAICodexAuthProfileStoreIdMap,
@@ -40,8 +40,8 @@ import {
 } from "../doctor-auth-flat-profiles.js";
 import { runDoctorRepairSequence } from "./repair-sequencing.js";
 
-function withFixture(run: Parameters<typeof withOTestState>[1]) {
-  return withOTestState({ label: "auth-alias", layout: "home" }, run);
+function withFixture(run: Parameters<typeof withAurotroneTestState>[1]) {
+  return withAurotroneTestState({ label: "auth-alias", layout: "home" }, run);
 }
 function writeStore(env: NodeJS.ProcessEnv, store: unknown, agentDir?: string) {
   runAuthProfileWriteTransaction(
@@ -50,7 +50,7 @@ function writeStore(env: NodeJS.ProcessEnv, store: unknown, agentDir?: string) {
     { env },
   );
 }
-function runDoctor(cfg: OConfig, env: NodeJS.ProcessEnv) {
+function runDoctor(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
   return runDoctorRepairSequence({
     state: { cfg, candidate: structuredClone(cfg), pendingChanges: false, fixHints: [] },
     doctorFixCommand: "aurotrone doctor --fix",
@@ -66,7 +66,7 @@ function withDatabase<T>(file: string, readOnly: boolean, run: (db: DatabaseSync
   }
 }
 function repairAliases(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   profileIdMap = collectOpenAICodexAuthProfileStoreIdMap({ cfg, env }),
 ) {
@@ -83,7 +83,7 @@ describe("Doctor stored auth alias migration", () => {
   it.each(["import", "repair sequence"])(
     "imports canonical JSON and config-selected OAuth sidecars through %s, archiving original bytes",
     async (entrypoint) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "auth-retired-sidecar", layout: "home", env: { AUROTRONE_OAUTH_DIR: undefined } },
         async (fixture) => {
           const oauthDir = fixture.statePath("custom-credentials");
@@ -103,7 +103,7 @@ describe("Doctor stored auth alias migration", () => {
                 provider: "openai-codex",
                 expires: 1_900_000_000_000,
                 oauthRef: {
-                  source: "o-credentials",
+                  source: "aurotrone-credentials",
                   provider: "openai-codex",
                   id: "b".repeat(32),
                 },
@@ -226,7 +226,7 @@ describe("Doctor stored auth alias migration", () => {
     "backs up and canonicalizes credential fields without renaming profile IDs (unreadable state: %s)",
     async (unreadableState) => {
       await withFixture(async (fixture) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           plugins: { enabled: false },
           secrets: { defaults: { env: "configured-env" } },
         };
@@ -383,7 +383,7 @@ describe("Doctor stored auth alias migration", () => {
     async (legacyId, legacyProvider, canonicalId, canonicalProvider, owner) => {
       await withFixture(async (fixture) => {
         const agentDir = owner === "shared" ? undefined : fixture.agentDir("worker");
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           plugins: { enabled: false },
           auth: {
             profiles: { [legacyId]: { provider: legacyProvider, mode: "api_key" } },
@@ -426,7 +426,7 @@ describe("Doctor stored auth alias migration", () => {
 
   it("keeps unreadable shared state and config references unchanged", async () => {
     await withFixture(async (fixture) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: { enabled: false },
         auth: {
           profiles: { "openai-codex:work": { provider: "openai-codex", mode: "api_key" } },
@@ -443,7 +443,7 @@ describe("Doctor stored auth alias migration", () => {
 
   it("keeps an invalid agent store while an independent shared profile migrates", async () => {
     await withFixture(async (fixture) => {
-      const cfg: OConfig = { plugins: { enabled: false } };
+      const cfg: AurotroneConfig = { plugins: { enabled: false } };
       const invalid = authStore({ "google-gemini-cli:broken": 17 });
       writeStore(
         fixture.env,
@@ -468,7 +468,7 @@ describe("Doctor stored auth alias migration", () => {
     "preserves explicit credential realms ($providerConfig/$issuer)",
     async ({ providerConfig, issuer }) => {
       await withFixture(async (fixture) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           plugins: { enabled: false },
           ...(providerConfig
             ? {
@@ -504,7 +504,7 @@ describe("Doctor stored auth alias migration", () => {
     "rejects a stale map before replacing newer %s",
     async (occupied) => {
       await withFixture(async (fixture) => {
-        const cfg: OConfig = { plugins: { enabled: false } };
+        const cfg: AurotroneConfig = { plugins: { enabled: false } };
         const original = authStore({
           "openai-codex:work": apiKey("openai-codex", "old-key"),
         });
@@ -549,7 +549,7 @@ describe("Doctor stored auth alias migration", () => {
 
   it("refuses alias planning when an agent location is not a directory", async () => {
     await withFixture(async (fixture) => {
-      const cfg: OConfig = { plugins: { enabled: false } };
+      const cfg: AurotroneConfig = { plugins: { enabled: false } };
       writeStore(
         fixture.env,
         authStore({
@@ -597,7 +597,7 @@ describe("Doctor stored auth alias migration", () => {
       const legacyRuntime: AgentRuntimePolicyConfig & { authProfileId: string } = {
         authProfileId: "openai-codex:work",
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: { enabled: false },
         agents: {
           defaults: {

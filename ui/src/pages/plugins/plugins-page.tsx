@@ -17,12 +17,12 @@ export function PluginsPage(props: PluginsPageProps) {
     surface: () => props.surface ?? "settings",
   });
   return (
-    <o-plugins-page
+    <aurotrone-plugins-page
       ref={(element) => {
         host = element;
       }}
     >
       <PluginsPageView page={page} />
-    </o-plugins-page>
+    </aurotrone-plugins-page>
   );
 }

@@ -15,7 +15,7 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sessionHeader = JSON.stringify({ type: "session", version: 1, id: "sess-stream-error" });
 async function createSession(id: string, contents: string) {
-  const tempDir = tempDirs.make("o-session-cost-stream-");
+  const tempDir = tempDirs.make("aurotrone-session-cost-stream-");
   const sessionsDir = path.join(tempDir, "agents", "main", "sessions");
   await fs.mkdir(sessionsDir, { recursive: true });
   const sessionFile = path.join(sessionsDir, `${id}.jsonl`);

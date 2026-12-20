@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildLineMessageContext } from "./bot-message-context.js";
 import { downloadLineMedia } from "./download.js";
@@ -68,7 +68,7 @@ describe("LINE file message media kind", () => {
     it.each(streamCases)(
       "preserves $layout bytes with $headerName MIME",
       async ({ chunks, header }) => {
-        await withOTestState({ label: "line-filename-stream" }, async () => {
+        await withAurotroneTestState({ label: "line-filename-stream" }, async () => {
           vi.stubGlobal(
             "fetch",
             vi.fn(
@@ -110,7 +110,7 @@ describe("LINE file message media kind", () => {
   ] as const)(
     "hands the agent %s served as %s with the detected media kind",
     async (fileName, header, bytes, contentType, kind) => {
-      await withOTestState({ label: "line-file-media-kind" }, async (state) => {
+      await withAurotroneTestState({ label: "line-file-media-kind" }, async (state) => {
         const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
           String(input instanceof Request ? input.url : input).endsWith("/message/file-1/content")
             ? new Response(bytes, { headers: { "content-type": header } })

@@ -1,10 +1,10 @@
 import {
   MEDIA_ROWS_MIGRATION_META_KEY,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/o-agent-db-contract.js";
-import { retainOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import type { OStateLeaseContext } from "../state/o-state-lease.js";
+} from "../state/aurotrone-agent-db-contract.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
 import { requireNativeDatabaseFile } from "./database-engine/physical-facts.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
@@ -14,7 +14,7 @@ import { transformMediaArchiveContent } from "./state-migrations.media-persisten
 import { transcriptDirectiveArchivesNeedMigration } from "./state-migrations.transcript-directives-archives.js";
 
 export function hasMediaRowsMigrationReceipt(database: EngineConnection): boolean {
-  const db = getNodeSqliteKysely<Pick<OAgentKyselyDatabase, "schema_meta">>(database);
+  const db = getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "schema_meta">>(database);
   return Boolean(
     executeSqliteQueryTakeFirstSync(
       database,
@@ -31,9 +31,9 @@ export async function inspectPostgresMediaPersistence(params: {
   env: NodeJS.ProcessEnv;
   pathname: string;
   migratedFromVersion?: number;
-  maintenance: Pick<OStateLeaseContext, "signal">;
+  maintenance: Pick<AurotroneStateLeaseContext, "signal">;
 }) {
-  const retained = retainOAgentDatabaseReadOnly({
+  const retained = retainAurotroneAgentDatabaseReadOnly({
     agentId: params.agentId,
     path: params.pathname,
     env: params.env,

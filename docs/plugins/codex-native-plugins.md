@@ -20,7 +20,7 @@ Installed plugins and connected apps stay available under your policy.
 ## Requirements
 
 - The agent runtime must be the native Codex harness. `codexPlugins` has no
-  effect on O-provider runs, ACP conversation bindings, or other harnesses.
+  effect on Aurotrone-provider runs, ACP conversation bindings, or other harnesses.
 - `plugins.entries.codex.enabled` and
   `plugins.entries.codex.config.codexPlugins.enabled` are `true`.
 - Codex app-server reports `0.149.0` or newer. The official plugin ships
@@ -441,7 +441,7 @@ ran or why no prompt appeared.
 
 | Code                                              | Meaning                                                                       | Fix                                                                                                                    |
 | ------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `auth_required`                                   | An app still needs authentication. Migration writes the entry disabled.       | Reauthorize the app in Codex, then enable the plugin in O.                                                      |
+| `auth_required`                                   | An app still needs authentication. Migration writes the entry disabled.       | Reauthorize the app in Codex, then enable the plugin in Aurotrone.                                                      |
 | `app_inaccessible`, `app_disabled`, `app_missing` | `--verify-plugin-apps` found an owned app missing, disabled, or inaccessible. | Reauthorize or enable the app in Codex, then rerun migration with `--verify-plugin-apps`.                              |
 | `app_inventory_unavailable`                       | Strict verification could not refresh the source Codex app inventory.         | Fix source Codex app-server access, or retry without `--verify-plugin-apps`.                                           |
 | `codex_subscription_required`                     | The source uses an API key or other non-ChatGPT account.                      | Log in to the Codex app with subscription auth, then rerun migration.                                                  |

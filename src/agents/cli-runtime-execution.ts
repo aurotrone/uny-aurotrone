@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   cliBackendSupportsExactToolAvailability,
   resolveCliBackendConfig,
@@ -38,7 +38,7 @@ export function cliRuntimeExecutionMetadata(
 }
 
 export function resolveSessionRuntimeExecutionMetadata(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   provider: string;

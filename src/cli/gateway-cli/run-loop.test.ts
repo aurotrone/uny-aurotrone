@@ -28,7 +28,7 @@ const managedUpdateSuccessorOwner = {
   kind: "managed-update-handoff",
   handoffId: "handoff-under-test",
   updateRunId: "f26dc4be-a0cb-43f9-a051-c33cab975ac4",
-  installRoot: "/o/install",
+  installRoot: "/aurotrone/install",
 } as const;
 
 const fixtures = {
@@ -532,7 +532,7 @@ describe("runGatewayLoop", () => {
 
   it("expires a queued startup restart using the refreshed budget after an update upgrade", async () => {
     mocks.peekGatewayRestartReason.mockReturnValue(undefined);
-    process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway.service";
+    process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
     testLoop.setPlatform("linux");
     mocks.systemctl.mockResolvedValue(testLoop.systemdReply());
     await testLoop.withLifecycleClock(async () => {
@@ -597,7 +597,7 @@ describe("runGatewayLoop", () => {
     "joins admitted startup cleanup for %s before exiting",
     async (scenario) => {
       if (scenario === "repaired-systemd") {
-        process.env.AUROTRONE_SYSTEMD_UNIT = "o-gateway.service";
+        process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
         mocks.systemctl.mockResolvedValue(testLoop.systemdReply());
       }
       await testLoop.withIsolatedSignals(async ({ captureSignal }) => {
@@ -1162,7 +1162,7 @@ describe("runGatewayLoop", () => {
   });
   it("waits for the launchd restart throttle before settling a successful handoff", async () => {
     testLoop.setPlatform("darwin");
-    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.o.gateway";
+    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
     mocks.restartGatewayProcessWithFreshPid.mockReturnValueOnce({
       mode: "supervised",
       handoffSpawned: Promise.resolve(true),

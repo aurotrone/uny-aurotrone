@@ -2,9 +2,9 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { clearPluginCommands, registerPluginCommand } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { clearPluginCommands, registerPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 let registerTelegramNativeCommands: typeof import("./bot-native-commands.js").registerTelegramNativeCommands;
@@ -34,7 +34,7 @@ function registerCommand(pluginId: string, command: Parameters<typeof registerPl
 
 async function registerMenu(
   params: Parameters<typeof menu.createNativeCommandTestParams>[1] = {},
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ) {
   const test = menu.createCommandBot();
   await registerTelegramNativeCommands({
@@ -212,7 +212,7 @@ describe("registerTelegramNativeCommands real plugin registry", () => {
         opts: { token: "token", allowFrom: ["999"] },
         nativeEnabled: false,
       },
-      { commands: { allowFrom: { telegram: ["999"] } } as OConfig["commands"] },
+      { commands: { allowFrom: { telegram: ["999"] } } as AurotroneConfig["commands"] },
     );
 
     expect(setMyCommands).not.toHaveBeenCalled();

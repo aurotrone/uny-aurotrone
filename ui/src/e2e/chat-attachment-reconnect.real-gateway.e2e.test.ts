@@ -5,7 +5,7 @@ import path from "node:path";
 import { expect, it, onTestFinished } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
@@ -75,7 +75,7 @@ async function startProvider() {
   };
 }
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let provider: Awaited<ReturnType<typeof startProvider>>;
 const suite = createControlUiE2eSuite({

@@ -1,6 +1,6 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testSystemApprovalDark() async throws {
         try await self.exerciseSystemApproval(appearance: "dark")
     }

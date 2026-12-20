@@ -9,7 +9,7 @@ import { readWithCanonicalSessionAdmission } from "../config/sessions/session-ca
 import type { SessionEntryReadSource } from "../config/sessions/session-entry-read-source.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import { withScopedOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-scope.js";
+import { withScopedAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-scope.js";
 import type { PreparedSessionHistoryReadTarget } from "./session-history-read.types.js";
 import { resolveGatewaySessionStoreReadResults } from "./session-utils-store-selection.js";
 import type { GatewaySessionStoreReadSources } from "./session-utils-store.types.js";
@@ -40,7 +40,7 @@ function readGatewaySessionEntryFromSources(
         return current.entry ? { [sessionKey]: current.entry } : {};
       }
       try {
-        const result = withScopedOAgentDatabaseReadOnly(
+        const result = withScopedAurotroneAgentDatabaseReadOnly(
           (database) =>
             readWithCanonicalSessionAdmission(
               database,

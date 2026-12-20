@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { markFallbackCandidateSkipped } from "../fallback-skip-cache.js";
 import {
   OPENAI_CYBER_REFUSAL_FAILOVER_CODE,
@@ -22,7 +22,7 @@ const DEFAULT_EMBEDDED_CYBER_FAILOVER: EmbeddedCyberFailoverConfig = {
 };
 
 export function resolveEmbeddedCyberFailoverConfig(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
 ): EmbeddedCyberFailoverConfig {
   const configured = cfg?.agents?.defaults?.embeddedAgent?.cyberFailover;
   return {

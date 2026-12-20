@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 
 function normalize(entry: Record<string, unknown>) {
   return normalizeCompatibilityConfig({
-    cfg: { channels: { imessage: entry } } as OConfig,
+    cfg: { channels: { imessage: entry } } as AurotroneConfig,
   });
 }
 

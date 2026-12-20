@@ -2,8 +2,8 @@ import { iterateSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { groupPluginRecords as groupRecords } from "../../plugins/record-groups.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type {
   SessionTranscriptReadScope,
   SessionTranscriptStats,
@@ -73,8 +73,8 @@ function transcriptExportSliceSource(
     ...options,
     sessionId: resolved.sessionId,
     batchHead,
-    transaction: <T>(read: (database: Pick<OAgentDatabase, "db" | "path">) => T) =>
-      withOAgentDatabaseReadOnly(
+    transaction: <T>(read: (database: Pick<AurotroneAgentDatabase, "db" | "path">) => T) =>
+      withAurotroneAgentDatabaseReadOnly(
         (database) =>
           runSqliteReadSnapshotSync(database.db, () => read(database), {
             operationLabel: "session transcript export snapshot",
@@ -82,7 +82,7 @@ function transcriptExportSliceSource(
         toDatabaseOptions(resolved),
       ),
     readHead: (
-      database: Pick<OAgentDatabase, "db" | "path">,
+      database: Pick<AurotroneAgentDatabase, "db" | "path">,
       slicing?: { deferAboveBytes: number },
     ) => readTranscriptExportSnapshotsFromDatabase(database, [request], slicing)[0]!,
   };
@@ -105,7 +105,7 @@ export function openTranscriptExportReadOnly(
 }
 
 export function readTranscriptExportSnapshotsFromDatabase(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   requests: readonly TranscriptExportRequest[],
   { deferAboveBytes = Number.POSITIVE_INFINITY }: { deferAboveBytes?: number } = {},
 ): Array<TranscriptExportSnapshot | "cold"> {

@@ -2,18 +2,18 @@ import { requireNativeDatabaseFile } from "../infra/database-engine/physical-fac
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import type { SqliteSchemaErrorContext } from "../infra/sqlite-user-version.js";
 import { getSqliteWorkerStateIntegrityAdmission } from "../infra/sqlite-worker-state-context.js";
-import { assertExistingOStateRuntimeSchema } from "./o-state-db-existing-schema.js";
-import type { OStateIntegrityPolicy } from "./o-state-db-integrity-admission.js";
+import { assertExistingAurotroneStateRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
+import type { AurotroneStateIntegrityPolicy } from "./aurotrone-state-db-integrity-admission.js";
 import {
   assertSupportedStateSchemaVersion,
   type StateSchemaContentVersionRowReader,
-} from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-schema-version.js";
 
 export function assertStateReadSchemaForPolicy(
   database: EngineConnection,
   pathname: string,
   existingSchema: boolean,
-  integrityPolicy?: OStateIntegrityPolicy,
+  integrityPolicy?: AurotroneStateIntegrityPolicy,
   readContentVersionRow?: StateSchemaContentVersionRowReader,
   context: SqliteSchemaErrorContext = "runtime",
 ): void {
@@ -31,7 +31,7 @@ export function assertStateReadSchemaForPolicy(
     return;
   }
   if (existingSchema) {
-    assertExistingOStateRuntimeSchema(
+    assertExistingAurotroneStateRuntimeSchema(
       database,
       pathname,
       getSqliteWorkerStateIntegrityAdmission(),

@@ -2,9 +2,9 @@ import {
   encodeSystemOneQuestions,
   type DecisionProviderContextV2,
   type ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { evaluateDecisionHttp } from "o/plugin-sdk/decisions-http-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { evaluateDecisionHttp } from "aurotrone/plugin-sdk/decisions-http-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   HOSTED_ORIGIN,
   providerBaseUrl,

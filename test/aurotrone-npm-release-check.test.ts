@@ -9,25 +9,25 @@ import {
   collectPackedTestCargoErrors,
   resolveNpmCommandInvocation,
   runNpmReleaseCheckCommand,
-} from "../scripts/o-npm-release-check.ts";
+} from "../scripts/aurotrone-npm-release-check.ts";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const npmArgs = ["view", "o@beta", "version"];
+const npmArgs = ["view", "aurotrone@beta", "version"];
 const npmInvocation = (npmExecPath = "", comSpec = process.env.ComSpec ?? "cmd.exe") =>
   resolveNpmCommandInvocation({ npmExecPath, comSpec, npmArgs, platform: "win32" });
 
 it("wraps bare Windows npm_execpath through npm.cmd", () => {
   expect(npmInvocation("npm", "C:\\Windows\\System32\\cmd.exe")).toEqual({
     command: "C:\\Windows\\System32\\cmd.exe",
-    args: ["/d", "/s", "/c", "npm.cmd view o@beta version"],
+    args: ["/d", "/s", "/c", "npm.cmd view aurotrone@beta version"],
     windowsVerbatimArguments: true,
   });
 });
 
 if (process.platform === "win32") {
   it("executes fallback npm.cmd through cmd.exe on Windows", () => {
-    const dir = tempDirs.make("o-fake-npm-cmd-");
+    const dir = tempDirs.make("aurotrone-fake-npm-cmd-");
     const outputPath = join(dir, "args.json");
     writeFileSync(
       join(dir, "fake-npm.js"),
@@ -67,7 +67,7 @@ it("rejects private QA and local build artifacts while allowing runtime files", 
   const forbidden: Array<[string, string]> = [
     ["generated docs artifact", "docs/.generated/config-baseline.json"],
     ["generated docs artifact", "docs/.generated/config-baseline.plugin.json"],
-    ["local application build output", "dist/O.app/Contents/MacOS/O"],
+    ["local application build output", "dist/Aurotrone.app/Contents/MacOS/Aurotrone"],
     ["local runtime build output", "dist-runtime/extensions/example/runtime.js"],
     ["private QA channel artifact", "dist/extensions/qa-channel/runtime-api.js"],
     ["private QA channel SDK artifact", "dist/plugin-sdk/qa-channel-protocol.d.ts"],
@@ -96,7 +96,7 @@ it.each([
     "qa-lab/runtime-api.js",
   ],
 ])("rejects private QA content in %s", (file, content, marker) => {
-  const rootDir = tempDirs.make("o-pack-private-qa-");
+  const rootDir = tempDirs.make("aurotrone-pack-private-qa-");
   mkdirSync(join(rootDir, "dist"));
   writeFileSync(join(rootDir, file), content);
   writeFileSync(join(rootDir, "README.md"), "developer docs mention extensions/qa-lab/\n");

@@ -8,14 +8,14 @@ import {
   loadGatewayConfigRedactionHints,
 } from "../config/runtime-schema.js";
 import * as schema from "../config/schema.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { clearCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 
 const mocks = vi.hoisted(() => ({
   pluginRegistryVersion: 1,
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   snapshot: vi.fn<() => Promise<ConfigFileSnapshot>>(),
 }));
 
@@ -58,7 +58,7 @@ const activeWatcher = () => "active" as const;
 const disabledWatcher = () => "disabled" as const;
 const readWatched = () => readResponse({ getHotReloadStatus: activeWatcher });
 
-function webhookRoutes(routes: Record<string, unknown>, enabled?: boolean): OConfig {
+function webhookRoutes(routes: Record<string, unknown>, enabled?: boolean): AurotroneConfig {
   const webhooks = { config: { routes }, ...(enabled === undefined ? {} : { enabled }) };
   return { plugins: { entries: { webhooks } } };
 }
@@ -83,7 +83,7 @@ afterEach(() => {
 });
 
 it("serves read-scope callers the public projection without source text", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ui: { seamColor: "#ff8800", prefs: { locale: "de" } },
     gateway: {
       publicOrigin: "https://gateway.example.test/synthetic-origin-path",
@@ -169,7 +169,7 @@ it("redacts cold config reads without building the form schema", async () => {
   const buildSchema = vi.spyOn(schema, "buildConfigSchemaCore");
 
   const response = await readWatched();
-  const redacted = response.config as OConfig;
+  const redacted = response.config as AurotroneConfig;
   expect(redacted.gateway?.auth?.token).toBe(REDACTED_SENTINEL);
   expect(redacted.env?.vars?.REDACTION_TEST_INLINE).toBe(REDACTED_SENTINEL);
   expect(JSON.stringify(response)).not.toContain("synthetic-inline-credential");
@@ -231,7 +231,7 @@ it("round-trips wildcard plugin SecretRefs through an unrelated form save", asyn
   mocks.snapshot.mockResolvedValue(makeSnapshot(config));
   const response = await readResponse({});
   const redactedSecret = { ...secretRef, id: REDACTED_SENTINEL };
-  const redacted = response.config as OConfig;
+  const redacted = response.config as AurotroneConfig;
   expect(redacted.plugins?.entries?.webhooks?.config).toMatchObject({
     routes: {
       publish: { secret: redactedSecret },
@@ -252,7 +252,7 @@ it("round-trips wildcard plugin SecretRefs through an unrelated form save", asyn
 });
 
 it("redacts every projection, including disabled channel owners", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       entries: { core: { enabled: true }, plus: { enabled: false } },
     },

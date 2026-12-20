@@ -28,8 +28,8 @@ export function createPopupMessageHandler({
   connectRelay,
   setBadge,
   detachDebugger,
-  removeTabFromOGroup,
-  addTabToOGroup,
+  removeTabFromAurotroneGroup,
+  addTabToAurotroneGroup,
   scheduleTabsSync,
   pauseTab,
 }) {
@@ -268,7 +268,7 @@ export function createPopupMessageHandler({
                     if (!msg.grant) {
                       await detachDebugger(tabId);
                     }
-                    await (msg.grant ? addTabToOGroup : removeTabFromOGroup)(tabId);
+                    await (msg.grant ? addTabToAurotroneGroup : removeTabFromAurotroneGroup)(tabId);
                   }
                 }
                 scheduleTabsSync();

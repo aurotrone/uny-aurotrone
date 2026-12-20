@@ -8,12 +8,12 @@ Building the sandbox images from a source checkout or an npm install, and the ne
 
 ## Images and setup
 
-Default Docker image: `o-sandbox:trixie-slim`
+Default Docker image: `aurotrone-sandbox:trixie-slim`
 
 The bundled images use Debian 13 (trixie). After upgrading from the previous
 Bookworm defaults, build the trixie images before starting new sandboxes. Explicit
 custom image settings stay unchanged; update them only when you want to switch
-images, then [recreate the affected sandboxes](/cli/sandbox#o-sandbox-recreate).
+images, then [recreate the affected sandboxes](/cli/sandbox#aurotrone-sandbox-recreate).
 
 <Note>
 **Source checkout vs npm install**
@@ -52,15 +52,15 @@ start Doctor there with `pnpm aurotrone doctor --fix`.
     directly. For a global npm install:
 
     ```bash
-    bash "$(npm root -g)/o/scripts/sandbox-image-build.sh"
+    bash "$(npm root -g)/aurotrone/scripts/sandbox-image-build.sh"
     ```
 
     For a local npm install, use that installation's
-    `node_modules/o/scripts/sandbox-image-build.sh` path instead.
+    `node_modules/aurotrone/scripts/sandbox-image-build.sh` path instead.
 
     The default image does **not** include Node. If a skill needs Node (or other runtimes), either bake a custom image or install via `sandbox.docker.setupCommand` (requires network egress + writable root + root user).
 
-    Aurotrone does not silently substitute plain `debian:trixie-slim` when `o-sandbox:trixie-slim` is missing. Sandbox runs that target the default image fail fast with a build instruction until you build it, because the bundled image carries `python3` for the sandbox write/edit helpers.
+    Aurotrone does not silently substitute plain `debian:trixie-slim` when `aurotrone-sandbox:trixie-slim` is missing. Sandbox runs that target the default image fail fast with a build instruction until you build it, because the bundled image carries `python3` for the sandbox write/edit helpers.
 
     Doctor reports a missing default image as an update warning. Updates continue;
     image builds remain a separate runtime repair. Aurotrone also does not silently
@@ -83,12 +83,12 @@ start Doctor there with `pnpm aurotrone doctor --fix`.
     From an npm install, build the default image first (see above). Download [`scripts/docker/sandbox/Dockerfile.common`](https://github.com/aurotrone/aurotrone/blob/main/scripts/docker/sandbox/Dockerfile.common) and the root [`package.json`](https://github.com/aurotrone/aurotrone/blob/main/package.json) from the same Aurotrone commit or tag into an empty directory. Keep their filenames, then run from that directory:
 
     ```bash
-    docker build -t o-sandbox-common:trixie-slim -f Dockerfile.common .
+    docker build -t aurotrone-sandbox-common:trixie-slim -f Dockerfile.common .
     ```
 
     `package.json` supplies the pinned pnpm and Playwright versions and must be in the build context, even with `--build-arg INSTALL_PNPM=0`. It is a read-only build input; you do not need a source checkout or a host pnpm installation.
 
-    Then set `agents.defaults.sandbox.docker.image` to `o-sandbox-common:trixie-slim`.
+    Then set `agents.defaults.sandbox.docker.image` to `aurotrone-sandbox-common:trixie-slim`.
 
   </Step>
   <Step title="Optional: build the sandbox browser image">
@@ -155,7 +155,7 @@ image or `sandbox.docker.env`.
     - `network: "host"` is blocked.
     - New Podman sandboxes are blocked by default for explicit host-access options: `slirp4netns:allow_host_loopback=true`, pasta `--map-gw` and `--map-host-loopback`, and container-to-host TCP forwards (`-T`/`--tcp-ns`). Existing sandboxes keep working after an update without changing their network or granting consent. Set `agents.defaults.sandbox.dangerous_network_mode: true` or the corresponding per-agent sandbox setting to permit new sandboxes with these options. Security audit still reports the dangerous mode. The saved config remains valid, so the Gateway, updates, and config tools continue working. Pasta's `none` operands and explicit `--no-map-gw` remain allowed.
     - `bridge`, `none`, custom network names, and bare `slirp4netns`/`pasta` modes remain allowed. Docker network behavior is unchanged.
-    - Explicit recreation, removal, or normal pruning ends the existing sandbox's lifetime. Its next allocation uses the new-creation policy. Changing saved config does not change a running container's network; normal config-mismatch and mount-safety rules still apply. A forbidden automatic replacement preserves the old container rather than deleting it first. To remove host access, set `sandbox.docker.network` to a safe mode such as `"none"` or `"bridge"`, preserve needed container data, stop the Gateway through its service owner, and use [`aurotrone sandbox list`](/cli/sandbox#o-sandbox-list) to select the exact runtime for [`aurotrone sandbox recreate`](/cli/sandbox#o-sandbox-recreate). A blocked new allocation never falls back to unsandboxed execution.
+    - Explicit recreation, removal, or normal pruning ends the existing sandbox's lifetime. Its next allocation uses the new-creation policy. Changing saved config does not change a running container's network; normal config-mismatch and mount-safety rules still apply. A forbidden automatic replacement preserves the old container rather than deleting it first. To remove host access, set `sandbox.docker.network` to a safe mode such as `"none"` or `"bridge"`, preserve needed container data, stop the Gateway through its service owner, and use [`aurotrone sandbox list`](/cli/sandbox#aurotrone-sandbox-list) to select the exact runtime for [`aurotrone sandbox recreate`](/cli/sandbox#aurotrone-sandbox-recreate). A blocked new allocation never falls back to unsandboxed execution.
     - This is a targeted configuration guardrail, not a complete host-network boundary. Namespace-path joins (`ns:<path>`), pasta UDP forwarding, and options inherited from Podman's own configuration remain outside this check.
     - `network: "container:<id>"` is blocked by default (namespace join bypass risk).
     - Break-glass override: `agents.defaults.sandbox.docker.dangerouslyAllowContainerNamespaceJoin: true`.

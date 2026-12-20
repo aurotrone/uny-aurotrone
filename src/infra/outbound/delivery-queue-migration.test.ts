@@ -5,7 +5,7 @@ import { createMessageReceiptFromOutboundResults } from "../../channels/message/
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.public.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
   getDeliveryQueueEntryStatus,
   loadDeliveryQueueEntry,
@@ -94,7 +94,7 @@ function legacyEntry(id: string, text: string) {
 }
 
 function readQueueEntryJson(queueName: string, id: string, stateDir: string): string | undefined {
-  const { db } = openOStateDatabase({
+  const { db } = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
   return (

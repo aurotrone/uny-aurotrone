@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "o/plugin-sdk/provider-model-shared";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   isRecord,
   asNonArrayRecord,
   normalizeOptionalString as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { scanPolicyRouting, type PolicyRoutingRules } from "./policy-routing.js";
 import {
   scanPolicyAuthProfiles,
@@ -51,7 +51,7 @@ function scanPolicyAgentWorkspace(
     const sandboxModeSource =
       explicitSandboxMode !== undefined
         ? `${context.workspaceSourceBase}/sandbox/mode`
-        : "oc://o.config/agents/defaults/sandbox/mode";
+        : "oc://aurotrone.config/agents/defaults/sandbox/mode";
     const explicitWorkspaceAccess = readString(context.sandbox.workspaceAccess);
     const inheritedWorkspaceAccess = readString(context.inheritedSandbox.workspaceAccess);
     entries.push({
@@ -60,7 +60,7 @@ function scanPolicyAgentWorkspace(
       source:
         explicitWorkspaceAccess !== undefined
           ? `${context.workspaceSourceBase}/sandbox/workspaceAccess`
-          : "oc://o.config/agents/defaults/sandbox/workspaceAccess",
+          : "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
       scope: context.scope,
       ...(context.agentId === undefined ? {} : { agentId: context.agentId }),
       value: explicitWorkspaceAccess ?? inheritedWorkspaceAccess ?? "none",
@@ -79,7 +79,7 @@ function scanPolicyAgentWorkspace(
       },
       {
         entries: readStringArray(context.inheritedTools.deny),
-        source: "oc://o.config/tools/deny",
+        source: "oc://aurotrone.config/tools/deny",
       },
       ...(sandboxModeCoversAgentMain
         ? [
@@ -90,7 +90,7 @@ function scanPolicyAgentWorkspace(
                 }
               : {
                   entries: inheritedSandboxToolDeny ?? [],
-                  source: "oc://o.config/tools/sandbox/tools/deny",
+                  source: "oc://aurotrone.config/tools/sandbox/tools/deny",
                 },
           ]
         : []),
@@ -146,7 +146,7 @@ export function collectPolicyEvidence(
       const entry: PolicyEvidenceBuilder<PolicyChannelEvidence> = {
         id,
         provider: id,
-        source: `oc://o.config/channels/${id}`,
+        source: `oc://aurotrone.config/channels/${id}`,
       };
       if (isRecord(value) && typeof value.enabled === "boolean") {
         entry.enabled = value.enabled;
@@ -161,7 +161,7 @@ export function collectPolicyEvidence(
       const entry: PolicyEvidenceBuilder<PolicyMcpServerEvidence> = {
         id,
         transport: mcpServerTransport(value),
-        source: `oc://o.config/mcp/servers/${ocPathSegment(id)}`,
+        source: `oc://aurotrone.config/mcp/servers/${ocPathSegment(id)}`,
       };
       if (isRecord(value)) {
         if (typeof value.command === "string") {
@@ -179,11 +179,11 @@ export function collectPolicyEvidence(
     .toSorted((a, b) => a.localeCompare(b))
     .map((id) => ({
       id: normalizeProviderId(id),
-      source: `oc://o.config/models/providers/${id}`,
+      source: `oc://aurotrone.config/models/providers/${id}`,
     }));
   const refs: PolicyModelRefEvidence[] = [];
   if (isRecord(cfg.agents)) {
-    collectModelRefsFromRecord(refs, cfg.agents, "oc://o.config/agents");
+    collectModelRefsFromRecord(refs, cfg.agents, "oc://aurotrone.config/agents");
     collectModelRefsFromAgentAllowlist(refs, cfg.agents);
   }
   const modelRefs: readonly PolicyModelRefEvidence[] = refs.toSorted(
@@ -203,7 +203,7 @@ export function collectPolicyEvidence(
     ] as const
   ).flatMap(([id, path]) => {
     const value = readBooleanPath(cfg, path.split("/"));
-    return value === undefined ? [] : [{ id, source: `oc://o.config/${path}`, value }];
+    return value === undefined ? [] : [{ id, source: `oc://aurotrone.config/${path}`, value }];
   });
   return {
     channels,
@@ -333,7 +333,7 @@ function collectModelRefsFromAgentAllowlist(
     collectModelRefsFromModelMap(
       refs,
       defaults.models,
-      "oc://o.config/agents/defaults/models",
+      "oc://aurotrone.config/agents/defaults/models",
     );
   }
 

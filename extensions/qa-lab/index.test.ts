@@ -4,12 +4,12 @@ import { runQaTelegramSuite } from "./src/live-transports/telegram/cli.runtime.j
 const qaChannelLoads = vi.hoisted(() => vi.fn());
 const qaChannelProtocolLoads = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/qa-channel", () => {
+vi.mock("aurotrone/plugin-sdk/qa-channel", () => {
   qaChannelLoads();
   throw new Error("QA Lab entrypoint loaded the private QA channel");
 });
 
-vi.mock("o/plugin-sdk/qa-channel-protocol", () => {
+vi.mock("aurotrone/plugin-sdk/qa-channel-protocol", () => {
   qaChannelProtocolLoads();
   throw new Error("QA Lab entrypoint loaded the private QA channel protocol");
 });

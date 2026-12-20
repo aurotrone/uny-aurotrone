@@ -1,7 +1,7 @@
-import { parseJsonPreservingUnsafeIntegers } from "o/plugin-sdk/json-unsafe-integers";
-import { redactProviderResponseErrorText } from "o/plugin-sdk/provider-http";
-import { MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE } from "o/plugin-sdk/provider-stream-shared";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { parseJsonPreservingUnsafeIntegers } from "aurotrone/plugin-sdk/json-unsafe-integers";
+import { redactProviderResponseErrorText } from "aurotrone/plugin-sdk/provider-http";
+import { MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { OllamaToolCall } from "./stream-messages.js";
 
 const OLLAMA_NDJSON_RECORD_MAX_BYTES = 16 * 1024 * 1024;

@@ -1,4 +1,4 @@
-import { consumeRootOptionToken, isValueToken } from "o/plugin-sdk/cli-argv";
+import { consumeRootOptionToken, isValueToken } from "aurotrone/plugin-sdk/cli-argv";
 
 const BROWSER_BOOLEAN_OPTIONS = new Set(["--json", "--expect-final"]);
 const BROWSER_VALUE_OPTIONS = new Set([

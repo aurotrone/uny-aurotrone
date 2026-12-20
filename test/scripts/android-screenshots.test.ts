@@ -29,7 +29,7 @@ function executable(root: string, name: string, source: string) {
 }
 
 function captureFixture(formFactor: "phone" | "wear") {
-  const root = tempDirs.make("o-android-screenshot-");
+  const root = tempDirs.make("aurotrone-android-screenshot-");
   const script = path.join(root, SCRIPT);
   mkdirSync(path.dirname(script), { recursive: true });
   copyFileSync(SCRIPT, script);
@@ -57,7 +57,7 @@ it("captures the visible phone diagram after rendering when the latest reply pro
     "adb",
     `case "$*" in
   devices) printf 'List of devices attached\\nemulator-5554\\tdevice\\n' ;;
-  '-s emulator-5554 emu avd name') echo O_Screenshots_API36 ;;
+  '-s emulator-5554 emu avd name') echo Aurotrone_Screenshots_API36 ;;
   '-s emulator-5554 shell getprop ro.kernel.qemu') echo 1 ;;
   '-s emulator-5554 shell cmd time_zone_detector is_auto_detection_enabled') echo true ;;
   '-s emulator-5554 shell getprop persist.sys.timezone') echo UTC ;;
@@ -79,7 +79,7 @@ it("captures the visible phone diagram after rendering when the latest reply pro
         esac
         ;;
       settings) echo '<node text="Device name and identity" />' ;;
-      gateway) echo '<node text="Connection between this phone and O." />' ;;
+      gateway) echo '<node text="Connection between this phone and Aurotrone." />' ;;
       voice-wake) echo '<node text="Wake listener" />' ;;
     esac
     ;;
@@ -111,18 +111,18 @@ printf '%s\\n' '${"a".repeat(40)}'
     PATH: `${root}:${process.env.PATH}`,
     FIXTURE_ROOT: root,
     ANDROID_SCREENSHOT_DEVICE: "",
-    ANDROID_SCREENSHOT_AVD: "O_Screenshots_API36",
+    ANDROID_SCREENSHOT_AVD: "Aurotrone_Screenshots_API36",
     ANDROID_SCREENSHOT_SCENE_TIMEOUT_SECONDS: "2",
   });
 
   expect(result.status, result.stderr).toBe(0);
   expect(readFileSync(path.join(root, "chat-captured-at-dump"), "utf8")).toBe("3\n");
   const artifacts = path.join(root, ".artifacts/android-screenshots/latest/phone");
-  const chatDump = readFileSync(path.join(artifacts, "ui-dumps/o-chat.xml"), "utf8");
+  const chatDump = readFileSync(path.join(artifacts, "ui-dumps/aurotrone-chat.xml"), "utf8");
   expect(chatDump).toContain('content-desc="Mermaid diagram"');
   expect(chatDump).not.toContain("The Android release is close.");
   for (const scene of ["home", "chat", "settings", "gateway", "voice-wake"]) {
-    expect(existsSync(path.join(artifacts, `screenshots/o-${scene}.jpg`))).toBe(true);
+    expect(existsSync(path.join(artifacts, `screenshots/aurotrone-${scene}.jpg`))).toBe(true);
   }
 });
 
@@ -198,7 +198,7 @@ exit 97
   const emulator = executable(
     root,
     "emulator",
-    `if [[ "$1" == "-list-avds" ]]; then printf 'O_Wear_Screenshots_API34\\n'; exit 0; fi
+    `if [[ "$1" == "-list-avds" ]]; then printf 'Aurotrone_Wear_Screenshots_API34\\n'; exit 0; fi
 printf 'Synthetic Wear emulator startup diagnostic\\n' >&2
 printf 'ready\\n' > "$FIXTURE_EMULATOR_READY"
 `,
@@ -207,7 +207,7 @@ printf 'ready\\n' > "$FIXTURE_EMULATOR_READY"
     ADB: adb,
     ANDROID_EMULATOR: emulator,
     ANDROID_WEAR_SCREENSHOT_DEVICE: "",
-    ANDROID_WEAR_SCREENSHOT_AVD: "O_Wear_Screenshots_API34",
+    ANDROID_WEAR_SCREENSHOT_AVD: "Aurotrone_Wear_Screenshots_API34",
     FIXTURE_ADB_DISCOVERED: path.join(root, "adb-discovered"),
     FIXTURE_EMULATOR_READY: readyPipe,
   });
@@ -218,10 +218,10 @@ printf 'ready\\n' > "$FIXTURE_EMULATOR_READY"
   const artifact = (name: string) => readFileSync(path.join(artifacts, name), "utf8");
   expect(artifact("emulator.log")).toBe("Synthetic Wear emulator startup diagnostic\n");
   expect(artifact("emulator-args.txt")).toContain(
-    "-avd O_Wear_Screenshots_API34 -no-window -no-audio -no-boot-anim",
+    "-avd Aurotrone_Wear_Screenshots_API34 -no-window -no-audio -no-boot-anim",
   );
   expect(artifact("process-status.txt")).toContain(
-    "exit_status=42\nform_factor=wear\navd=O_Wear_Screenshots_API34\n",
+    "exit_status=42\nform_factor=wear\navd=Aurotrone_Wear_Screenshots_API34\n",
   );
 });
 
@@ -290,7 +290,7 @@ esac
     root,
     "emulator",
     `case "$*" in
-  -list-avds) printf 'O_Screenshots_API36\\n' ;;
+  -list-avds) printf 'Aurotrone_Screenshots_API36\\n' ;;
   '-no-window -version') printf 'Synthetic emulator version\\n' ;;
   *) printf 'ready\\n' > "$FIXTURE_ROOT/emulator-ready" ;;
 esac
@@ -300,7 +300,7 @@ esac
     ADB: adb,
     ANDROID_EMULATOR: emulator,
     ANDROID_SCREENSHOT_DEVICE: "",
-    ANDROID_SCREENSHOT_AVD: "O_Screenshots_API36",
+    ANDROID_SCREENSHOT_AVD: "Aurotrone_Screenshots_API36",
     ANDROID_SCREENSHOT_DIAGNOSTICS: "1",
     FIXTURE_ROOT: root,
     PATH: `${root}${path.delimiter}${process.env.PATH ?? ""}`,

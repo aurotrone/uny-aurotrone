@@ -2,7 +2,7 @@ import { listBundledChannelIds } from "../channels/plugins/bundled-ids.js";
 import { type ChannelId, listChannelPlugins } from "../channels/plugins/index.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { GATEWAY_CONFIG_SELECTION_ENV_KEYS } from "../config/gateway-env-selection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { artifactKey, PLUGIN_INSTALL_TIMESTAMP_KEYS } from "../plugins/installs.js";
 import type { PluginLifecycleReason } from "../plugins/lifecycle.js";
 import { listOfficialExternalChannelEnvVars } from "../plugins/official-external-plugin-catalog.js";
@@ -81,10 +81,10 @@ type GatewayReloadPlanOptions = {
   pluginLifecycle?: GatewayReloadPlan["pluginLifecycle"];
   noopPaths?: Iterable<string>;
   forceChangedPaths?: Iterable<string>;
-  candidateConfig?: OConfig;
-  previousConfig?: OConfig;
-  previousCompareConfig?: OConfig;
-  candidateCompareConfig?: OConfig;
+  candidateConfig?: AurotroneConfig;
+  previousConfig?: AurotroneConfig;
+  previousCompareConfig?: AurotroneConfig;
+  candidateCompareConfig?: AurotroneConfig;
 };
 
 const PLUGIN_INSTALL_TIMESTAMP_PATH = new RegExp(
@@ -218,7 +218,7 @@ const CORE_RELOAD_POLICIES: ReloadPolicy[] = [
       "agents.defaults",
       "models",
       "desktop.host",
-      "gateway.oId",
+      "gateway.aurotroneId",
       "cloudWorkers",
     ],
     kind: "hot",
@@ -576,7 +576,7 @@ function extractAccountIdFromPath(channel: ChannelId, path: string): string | nu
 function isInspectableChannelAccount(params: {
   plugin: ChannelPlugin;
   accountId: string;
-  config: OConfig;
+  config: AurotroneConfig;
 }): boolean {
   try {
     if (!params.plugin.config.listAccountIds(params.config).includes(params.accountId)) {
@@ -647,10 +647,10 @@ export function buildGatewayReloadPlan(
     }
     const rule = matchRule(path);
     const v2Authority =
-      matchesReloadPrefix(path, "gateway.oId") &&
-      (path === "gateway.oId.protocol" ||
-        options.previousConfig?.gateway?.oId?.protocol === "v2" ||
-        options.candidateConfig?.gateway?.oId?.protocol === "v2");
+      matchesReloadPrefix(path, "gateway.aurotroneId") &&
+      (path === "gateway.aurotroneId.protocol" ||
+        options.previousConfig?.gateway?.aurotroneId?.protocol === "v2" ||
+        options.candidateConfig?.gateway?.aurotroneId?.protocol === "v2");
     const kind = v2Authority ? "restart" : (rule?.kind ?? "restart");
     const isCredentialRotation =
       rule &&

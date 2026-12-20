@@ -40,7 +40,7 @@ export function createMeetingStatusCallSource(options: {
           meetingGlobal,
         })
   }
-  const remoteCapture = window.__oMeetingRemoteAudio;
+  const remoteCapture = window.__aurotroneMeetingRemoteAudio;
   if (remoteCapture && remoteCapture.sessionId === sessionId && remoteCapture.isCurrent()) {
     if (canMutateSession) remoteCapture.scan();
     audioOutputRouted = remoteCapture.isCurrent();

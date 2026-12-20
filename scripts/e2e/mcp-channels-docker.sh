@@ -10,11 +10,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-IMAGE_NAME="$(docker_e2e_resolve_image "o-mcp-channels-e2e" AUROTRONE_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-mcp-channels-e2e" AUROTRONE_IMAGE)"
 PORT="18789"
 TOKEN="mcp-e2e-$(date +%s)-$$"
-CONTAINER_NAME="o-mcp-e2e-$$"
-CLIENT_LOG="$(mktemp -t o-mcp-client-log.XXXXXX)"
+CONTAINER_NAME="aurotrone-mcp-e2e-$$"
+CLIENT_LOG="$(mktemp -t aurotrone-mcp-client-log.XXXXXX)"
 
 trap 'docker_e2e_cleanup_container_run "$CONTAINER_NAME" "$CLIENT_LOG"' EXIT
 
@@ -22,10 +22,10 @@ docker_e2e_build_or_reuse "$IMAGE_NAME" mcp-channels
 AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 mcp-channels empty)"
 DOCKER_ENV_ARGS=()
 capability_status=0
-o_resolve_frozen_plugin_harness_capabilities \
+aurotrone_resolve_frozen_plugin_harness_capabilities \
   "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" || capability_status=$?
 [ "$capability_status" -eq 0 ] || exit "$capability_status"
-o_append_frozen_plugin_harness_docker_env
+aurotrone_append_frozen_plugin_harness_docker_env
 
 echo "Running in-container gateway + MCP smoke..."
 
@@ -46,21 +46,21 @@ docker_e2e_run_with_harness \
   ${DOCKER_ENV_ARGS[@]+"${DOCKER_ENV_ARGS[@]}"} \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
-    source scripts/lib/o-e2e-instance.sh
-    o_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
-    entry=\"\$(o_e2e_resolve_entrypoint)\"
+    source scripts/lib/aurotrone-e2e-instance.sh
+    aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
+    entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"
     mock_port=44081
     export AUROTRONE_DOCKER_OPENAI_BASE_URL=\"http://127.0.0.1:\$mock_port/v1\"
-    mock_pid=\"\$(o_e2e_start_mock_openai \"\$mock_port\" /tmp/mcp-channels-mock-openai.log)\"
+    mock_pid=\"\$(aurotrone_e2e_start_mock_openai \"\$mock_port\" /tmp/mcp-channels-mock-openai.log)\"
     gateway_pid=
     cleanup_inner() {
-      o_e2e_stop_process \"\${gateway_pid:-}\"
-      o_e2e_stop_process \"\${mock_pid:-}\"
+      aurotrone_e2e_stop_process \"\${gateway_pid:-}\"
+      aurotrone_e2e_stop_process \"\${mock_pid:-}\"
     }
     dump_gateway_log_on_error() {
       status=\$?
       if [ \"\$status\" -ne 0 ]; then
-        o_e2e_dump_logs \
+        aurotrone_e2e_dump_logs \
           /tmp/mcp-channels-gateway.log \
           /tmp/mcp-channels-seed.log \
           /tmp/mcp-channels-mock-openai.log \
@@ -71,10 +71,10 @@ docker_e2e_run_with_harness \
     }
     trap cleanup_inner EXIT
     trap dump_gateway_log_on_error ERR
-    o_e2e_wait_mock_openai \"\$mock_port\"
+    aurotrone_e2e_wait_mock_openai \"\$mock_port\"
     tsx scripts/e2e/mcp-channels-seed.ts >/tmp/mcp-channels-seed.log
-    gateway_pid=\"\$(o_e2e_start_gateway \"\$entry\" $PORT /tmp/mcp-channels-gateway.log)\"
-    o_e2e_wait_gateway_ready \"\$gateway_pid\" /tmp/mcp-channels-gateway.log 480 $PORT
+    gateway_pid=\"\$(aurotrone_e2e_start_gateway \"\$entry\" $PORT /tmp/mcp-channels-gateway.log)\"
+    aurotrone_e2e_wait_gateway_ready \"\$gateway_pid\" /tmp/mcp-channels-gateway.log 480 $PORT
     tsx test/e2e/qa-lab/runtime/mcp-channels-docker-client.ts > /tmp/mcp-channels-client.log 2>&1
     cat /tmp/mcp-channels-client.log
   " >"$CLIENT_LOG" 2>&1

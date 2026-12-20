@@ -9,11 +9,11 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/e2e/lib/release-scenarios/docker.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-release-plugin-marketplace-e2e" AUROTRONE_RELEASE_PLUGIN_MARKETPLACE_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-release-plugin-marketplace-e2e" AUROTRONE_RELEASE_PLUGIN_MARKETPLACE_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_RELEASE_PLUGIN_MARKETPLACE_E2E_SKIP_BUILD:-0}"
-o_release_prepare_docker release-plugin-marketplace
+aurotrone_release_prepare_docker release-plugin-marketplace
 echo "Running release plugin marketplace Docker E2E..."
-o_release_run_docker \
+aurotrone_release_run_docker \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \

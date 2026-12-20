@@ -8,8 +8,8 @@ import type {
   WhatsAppQaDriverSession,
 } from "@aurotrone/whatsapp/api.js";
 import { WhatsAppChannelConfigSchema } from "@aurotrone/whatsapp/channel-config-api.js";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { fingerprintQaCredentialId } from "../../qa-credentials-fingerprint.runtime.js";
 import { readQaScenarioById } from "../../scenario-catalog.js";
@@ -60,7 +60,7 @@ function fixture(id: string) {
     scenarioId: id,
     sutAccountId: "sut",
     gateway: makeGateway(rpc),
-    gatewayWorkspaceDir: "/tmp/o-whatsapp-qa",
+    gatewayWorkspaceDir: "/tmp/aurotrone-whatsapp-qa",
     driver: createDriver({
       sendText: send,
       waitForMessage: wait,
@@ -101,7 +101,7 @@ afterEach(() => {
 });
 
 it("can remove copied Signal sessions while preserving other auth archive state", async () => {
-  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-wa-qa-test-"));
+  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-wa-qa-test-"));
   try {
     const preserved = [
       "creds.json",
@@ -284,7 +284,7 @@ it.each([false, true])(
     let restored = false;
     f.send.mockImplementation(async (to, text) => {
       expect(to).toBe(groupJid);
-      expect(text).not.toMatch(/\boqa\b/i);
+      expect(text).not.toMatch(/\baurotroneqa\b/i);
       if (text.trim() === "/activation mention") {
         restored = true;
       }
@@ -326,7 +326,7 @@ it.each([false, true])(
 
 it("quotes the SUT reply without a mention for reply-to-bot activation", async () => {
   const f = fixture("whatsapp-group-reply-to-bot-triggers");
-  expect(f.run.input).toMatch(/\boqa\b/iu);
+  expect(f.run.input).toMatch(/\baurotroneqa\b/iu);
   const quotedSend = () =>
     expectDefined(
       f.send.mock.calls.find((call) => call[2]?.quotedMessageKey),
@@ -350,7 +350,7 @@ it("quotes the SUT reply without a mention for reply-to-bot activation", async (
   const [to, text, options] = quotedSend();
   expect(to).toBe(groupJid);
   expect(text).toMatch(/\bWHATSAPP_QA_REPLY_TO_BOT_TRIGGER_[A-Z0-9]+\b/u);
-  expect(text).not.toMatch(/\boqa\b|@\d/iu);
+  expect(text).not.toMatch(/\baurotroneqa\b|@\d/iu);
   expect(options?.quotedMessageKey).toMatchObject({
     fromMe: false,
     id: seed.messageId,
@@ -541,7 +541,7 @@ it.each([
         expect(target).toBe(targetJid);
         sends.push(Date.now() - startedAt);
         if (scenarioId === "whatsapp-mention-gating" && sends.length === 2) {
-          expect(text).toMatch(/^oqa\b/);
+          expect(text).toMatch(/^aurotroneqa\b/);
         }
         if (scenarioId.endsWith("action-react")) {
           messages.push(
@@ -645,7 +645,7 @@ function reactionMessages(enabled: boolean) {
     ackReaction: enabled ? "👀" : "💬",
     ackReactionScope: enabled ? "direct" : "group-mentions",
     statusReactions: { enabled },
-  } satisfies OConfig["messages"];
+  } satisfies AurotroneConfig["messages"];
 }
 
 it.each([
@@ -661,7 +661,7 @@ it.each([
     }
     if (method === "config.patch") {
       const { raw, replacePaths } = _params as { raw: string; replacePaths: string[] };
-      const cfg = JSON.parse(raw) as OConfig;
+      const cfg = JSON.parse(raw) as AurotroneConfig;
       const validation = validateJsonSchemaValue({
         schema: WhatsAppChannelConfigSchema.schema,
         value: cfg.channels?.whatsapp,

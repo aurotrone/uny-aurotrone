@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
@@ -58,8 +58,8 @@ async function registerLease(overrides: Record<string, unknown>) {
 }
 
 function config(
-  commands: NonNullable<NonNullable<OConfig["gateway"]>["nodes"]>["commands"],
-): OConfig {
+  commands: NonNullable<NonNullable<AurotroneConfig["gateway"]>["nodes"]>["commands"],
+): AurotroneConfig {
   return { gateway: { nodes: { commands } } };
 }
 
@@ -70,17 +70,17 @@ async function writeLegacy(value: unknown) {
   return legacyPath;
 }
 
-const prepare = (cfg: OConfig) => prepareRetiredPhoneControlCleanup({ cfg, env });
+const prepare = (cfg: AurotroneConfig) => prepareRetiredPhoneControlCleanup({ cfg, env });
 const commandsOf = (result: Awaited<ReturnType<typeof prepare>>) =>
   result.config.gateway?.nodes?.commands;
-function expectUnchanged(result: Awaited<ReturnType<typeof prepare>>, cfg: OConfig) {
+function expectUnchanged(result: Awaited<ReturnType<typeof prepare>>, cfg: AurotroneConfig) {
   expect(result.config).toBe(cfg);
   expect(result.configChanges).toEqual([]);
 }
 
 beforeEach(async () => {
   resetPluginStateStoreForTests();
-  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-phone-control-retire-"));
+  stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-phone-control-retire-"));
   env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
 });
 

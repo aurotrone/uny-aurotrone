@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   fetchAuroHubPackageDetail,
@@ -7,7 +7,7 @@ import {
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import {
   parseRegistryNpmSpec,
-  resolveOReleaseCohortVersion,
+  resolveAurotroneReleaseCohortVersion,
 } from "../infra/npm-registry-spec.js";
 import { isPackageVersionDowngrade } from "../infra/package-update-utils.js";
 import {
@@ -92,7 +92,7 @@ export function resolvePluginVersionDriftUpdateCommand(
       entry.targetResolution?.status !== "resolved" ||
       entry.targetResolution.packageName !== exactNpmPackageName ||
       entry.targetResolution.requestedTarget !==
-        resolveOReleaseCohortVersion(entry.gatewayVersion)
+        resolveAurotroneReleaseCohortVersion(entry.gatewayVersion)
     ) {
       return undefined;
     }
@@ -159,7 +159,7 @@ async function resolveAuroHubTarget(
   if (!packageName) {
     return undefined;
   }
-  const requestedTarget = resolveOReleaseCohortVersion(entry.gatewayVersion);
+  const requestedTarget = resolveAurotroneReleaseCohortVersion(entry.gatewayVersion);
   try {
     const { installSpec } = await resolveAuroHubUpdateSpecs({
       record: {
@@ -229,7 +229,7 @@ async function resolveEntryTarget(
   if (!packageName) {
     return entry;
   }
-  const requestedTarget = resolveOReleaseCohortVersion(entry.gatewayVersion);
+  const requestedTarget = resolveAurotroneReleaseCohortVersion(entry.gatewayVersion);
   const requestedSpec = `${packageName}@${requestedTarget}`;
   const result =
     parseRegistryNpmSpec(requestedSpec)?.selectorKind === "exact-version"
@@ -258,7 +258,7 @@ export async function resolvePluginVersionDriftTargets(
 
 function* officialPluginVersionCandidates(params: {
   installRecords: Record<string, PluginInstallRecord>;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }) {
   const config = normalizePluginsConfig(params.config?.plugins);
   for (const [pluginId, record] of Object.entries(params.installRecords)) {
@@ -292,7 +292,7 @@ function* officialPluginVersionCandidates(params: {
 
 export function hasOfficialPluginVersionCandidates(params: {
   installRecords: Record<string, PluginInstallRecord>;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): boolean {
   return !officialPluginVersionCandidates(params).next().done;
 }
@@ -300,9 +300,9 @@ export function hasOfficialPluginVersionCandidates(params: {
 export function resolveOfficialPluginCohortNpmSpecs(params: {
   gatewayVersion: string;
   installRecords: Record<string, PluginInstallRecord>;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Record<string, string> {
-  const version = resolveOReleaseCohortVersion(params.gatewayVersion);
+  const version = resolveAurotroneReleaseCohortVersion(params.gatewayVersion);
   const specs: Record<string, string> = {};
   for (const { pluginId, record, officialNpmSpec } of officialPluginVersionCandidates(params)) {
     if (record.source !== "npm") {
@@ -322,10 +322,10 @@ export function resolveOfficialPluginCohortNpmSpecs(params: {
 export function detectPluginVersionDrift(params: {
   gatewayVersion: string;
   installRecords: Record<string, PluginInstallRecord>;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): PluginVersionDriftReport {
   const { gatewayVersion, installRecords, config } = params;
-  const normalizedGateway = resolveOReleaseCohortVersion(gatewayVersion);
+  const normalizedGateway = resolveAurotroneReleaseCohortVersion(gatewayVersion);
   const drifts: PluginVersionDriftEntry[] = [];
 
   for (const { pluginId, record, officialAuroHubInstall } of officialPluginVersionCandidates({
@@ -336,7 +336,7 @@ export function detectPluginVersionDrift(params: {
     if (!installedVersion) {
       continue;
     }
-    if (resolveOReleaseCohortVersion(installedVersion) === normalizedGateway) {
+    if (resolveAurotroneReleaseCohortVersion(installedVersion) === normalizedGateway) {
       continue;
     }
     const aurohubPackage =

@@ -1,6 +1,6 @@
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import { getReplyPayloadMetadata, type ReplyPayload } from "../../auto-reply/reply-payload.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import type { RpcSourceRef } from "../../sessions/session-controller.rpc-sources.js";
@@ -41,7 +41,7 @@ function nextChatSeq(context: { agentRunSeq: Map<string, number> }, runId: strin
 }
 
 export function resolveGlobalAwareNodeChatDeliveryKeys(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
 }): string[] {
@@ -70,7 +70,7 @@ function resolveChatSessionKeys(params: {
   agentId?: string;
 }): string[] {
   return resolveGlobalAwareNodeChatDeliveryKeys({
-    cfg: params.context.getRuntimeConfig?.() ?? ({} as OConfig),
+    cfg: params.context.getRuntimeConfig?.() ?? ({} as AurotroneConfig),
     sessionKey: params.sessionKey,
     agentId: params.agentId,
   });

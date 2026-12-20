@@ -22,7 +22,7 @@ const request = {
   environmentId: "environment-1",
   sessionId: "session-1",
   generation: 1,
-  argv: ["o-internal-workspace-seed"],
+  argv: ["aurotrone-internal-workspace-seed"],
 };
 const key = "a".repeat(64);
 const seed = { action: "apply", key };

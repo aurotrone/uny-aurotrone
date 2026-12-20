@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import {
@@ -16,7 +16,7 @@ import {
   formatCliJsonFailure,
   formatCliOperatorError,
 } from "../cli/failure-output.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createGatewayUnreachableTransportError } from "../gateway/transport-error.js";
 import * as processSignalBridge from "../infra/process-signal-bridge.js";
 import { captureNativeSignalBridge } from "../infra/process-signal-bridge.test-support.js";
@@ -58,7 +58,7 @@ function createRuntime() {
 const runtime: RuntimeEnv = createRuntime();
 const jsonRuntime = { ...createRuntime(), writeJson: vi.fn(), writeStdout: vi.fn() };
 
-function mockConfig(storePath: string, overrides?: Partial<OConfig>) {
+function mockConfig(storePath: string, overrides?: Partial<AurotroneConfig>) {
   const config = {
     agents: {
       defaults: {
@@ -82,7 +82,7 @@ function mockConfig(storePath: string, overrides?: Partial<OConfig>) {
 }
 
 function createTempStore() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-agent-cli-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-cli-"));
   const store = path.join(dir, "sessions.json");
   mockConfig(store);
   return { dir, store };
@@ -546,7 +546,7 @@ it.skipIf(process.platform === "win32")("reads a FIFO message file until EOF", a
 });
 
 it("uses an agent-scoped --to value as the gateway session selector", async () => {
-  const sessionKey = "agent:main:o-weixin:direct:o9cq802hhmfc@im.wechat";
+  const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
   mockGatewaySuccessReply();
 
   await runText({ to: sessionKey });

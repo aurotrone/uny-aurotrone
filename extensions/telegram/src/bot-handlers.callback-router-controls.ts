@@ -2,18 +2,18 @@ import type { CallbackQuery, Message } from "grammy/types";
 import {
   resolveApprovalOverGateway,
   type ApprovalResolveResult,
-} from "o/plugin-sdk/approval-gateway-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import type { parseExecApprovalCommandText } from "o/plugin-sdk/approval-reply-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   buildPluginBindingResolvedText,
   parsePluginBindingApprovalCustomId,
   resolvePluginConversationBindingApproval,
-} from "o/plugin-sdk/conversation-runtime";
-import { isApprovalNotFoundError } from "o/plugin-sdk/error-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { isApprovalNotFoundError } from "aurotrone/plugin-sdk/error-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { TelegramApprovalCallback } from "./approval-callback-data.js";
 import {
   buildTelegramCanonicalApprovalTerminalText,
@@ -83,7 +83,7 @@ type LegacyApprovalCallback = NonNullable<ReturnType<typeof parseExecApprovalCom
 
 export function createTelegramCallbackApprovalRuntime(params: {
   accountId: RegisterTelegramHandlerParams["accountId"];
-  runtimeCfg: OConfig;
+  runtimeCfg: AurotroneConfig;
   senderId: string;
   actions: TelegramCallbackMessageActions;
 }) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-plugin_id=o.desktop
+plugin_id=aurotrone.desktop
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}/omarchy
 plugin_dir=$config_dir/plugins/$plugin_id
@@ -21,7 +21,7 @@ backup_dir=""
 backup() {
   if [[ -z $backup_dir ]]; then
     mkdir -p "$config_dir/backups"
-    backup_dir=$(mktemp -d "$config_dir/backups/o-desktop.XXXXXXXX")
+    backup_dir=$(mktemp -d "$config_dir/backups/aurotrone-desktop.XXXXXXXX")
   fi
   cp -a -- "$1" "$backup_dir/$2"
 }
@@ -43,5 +43,5 @@ fi
 [[ ! -f $config_dir/shell.json ]] || backup "$config_dir/shell.json" shell.json
 omarchy-shell shell rescanPlugins >/dev/null
 omarchy plugin enable "$plugin_id"
-echo "Enabled O. Open its monochrome icon in the Omarchy bar."
+echo "Enabled Aurotrone. Open its monochrome icon in the Omarchy bar."
 [[ -z $backup_dir ]] || echo "Previous files: $backup_dir"

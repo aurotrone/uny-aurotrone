@@ -1,7 +1,7 @@
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function describeIMessageAutomationFailure(
   data: unknown,
@@ -27,7 +27,7 @@ export function describeIMessageAutomationFailure(
       "Local Gateway runtime: " +
       JSON.stringify(process.execPath) +
       ". " +
-      "An app update that switches Node to Bun or moves the Gateway to a new runtime path needs this grant once; review the process macOS identifies, not just Terminal or O.app.";
+      "An app update that switches Node to Bun or moves the Gateway to a new runtime path needs this grant once; review the process macOS identifies, not just Terminal or Aurotrone.app.";
   return reason + " " + context + " Channel probes do not verify sending.";
 }
 
@@ -52,7 +52,7 @@ export function normalizeIMessageAutomationError(message: string): string | unde
     (code === "-1712"
       ? "Messages took too long to respond, so Aurotrone couldn't confirm your iMessage was sent. Open Messages on your Mac and approve any permission prompt. If the app is frozen, quit and reopen it. "
       : "Aurotrone couldn't send your iMessage because it doesn't have permission to control Messages. ") +
-    "On the Mac running Messages, open System Settings > Privacy & Security > Automation and allow Messages access for the process running O. " +
+    "On the Mac running Messages, open System Settings > Privacy & Security > Automation and allow Messages access for the process running Aurotrone. " +
     'If this started after an Aurotrone update, you may need to allow access again. For an app-managed Gateway, look for "bun" in Automation settings. ' +
     "Check whether your message was delivered and review queued replies before retrying to avoid duplicates. " +
     "Technical details: Messages automation failed with AppleScript error " +

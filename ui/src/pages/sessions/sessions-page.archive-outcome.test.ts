@@ -68,7 +68,7 @@ async function setup(initial = target, selection = false) {
   const page = selection
     ? await createRenderedPage(context, sessionsResult(rows, 1), "all")
     : await createPage(context);
-  const toast = document.createElement("o-toast-host");
+  const toast = document.createElement("aurotrone-toast-host");
   if (!selection) {
     document.body.append(toast);
     await sessions.refresh();
@@ -347,7 +347,7 @@ async function setupTree(childCount: number, active = false) {
   const client = { request } as unknown as GatewayBrowserClient;
   const { connection: gateway, sessions, context } = createLiveSessionContext(client);
   const page = await createPage(context);
-  const toast = document.createElement("o-toast-host");
+  const toast = document.createElement("aurotrone-toast-host");
   document.body.append(toast);
   onTestFinished(async () => {
     page.remove();
@@ -395,7 +395,7 @@ describe("Sessions page confirmed tree archive outcomes", () => {
     expect(patches()).toHaveLength(0);
     await closeArchiveUndoToast();
     await waitForSolid(() => expect(patches()).toHaveLength(1));
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(batches).toEqual([]);
     expect(patches()[0]?.[1]).toMatchObject({
       key: root.key,

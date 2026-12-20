@@ -5,10 +5,10 @@ import { zstdDecompressSync } from "node:zlib";
 import { afterAll, expect, it, vi } from "vitest";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { encodeSessionArchiveContent } from "./archive-compression.js";
 import { replaceSessionEntry } from "./session-accessor.js";
@@ -31,7 +31,7 @@ vi.mock("./session-accessor.sqlite-archive-stream.js", async (importOriginal) =>
   return { ...actual, MAX_TASK_ARCHIVE_RECORD_BYTES: 768 };
 });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-archive-byte-limit-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-archive-byte-limit-");
 async function* buffers(...parts: string[]) {
   yield* parts.map((part) => Buffer.from(part));
 }
@@ -54,7 +54,7 @@ it.each([
   const env = { AUROTRONE_STATE_DIR: tempDir };
   const databasePath = path.join(tempDir, "bounded.sqlite");
   const options = { agentId: "main", env, path: databasePath };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   const sessionKey = "agent:main:bounded-archive";
   const valid = kind === "valid identity" || kind === "valid compressed";
   const rows = Array.from({ length: kind === "aggregate blobs" ? 2 : 1 }, (_, index) => {
@@ -62,7 +62,7 @@ it.each([
     const message = {
       role: "assistant",
       content: "x".repeat(valid ? 600 : kind === "one record" ? 800 : 1200),
-      __o: { runId: "bounded-run" },
+      __aurotrone: { runId: "bounded-run" },
     };
     const content = [
       JSON.stringify({ type: "session", id: sessionId }),
@@ -90,7 +90,7 @@ it.each([
       created_at: index,
     };
   });
-  runOAgentWriteTransaction(() => {
+  runAurotroneAgentWriteTransaction(() => {
     executeSqliteQuerySync(
       database.db,
       getSessionKysely(database.db).insertInto("session_transcript_archives").values(rows),
@@ -196,7 +196,7 @@ it.each([false, true])(
     if (!target.path) {
       throw new Error("expected SQLite target path");
     }
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: target.agentId ?? "main",
       path: target.path,
     });
@@ -209,7 +209,7 @@ it.each([false, true])(
     if (!plan) {
       throw new Error("expected archive plan");
     }
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     const { materializeTranscriptArchiveInWorker } =
       await import("./session-accessor.sqlite-archive.worker.js");
 

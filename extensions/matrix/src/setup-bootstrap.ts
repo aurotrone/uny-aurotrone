@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import { hasExplicitMatrixAccountConfig } from "./matrix/account-config.js";
 import { resolveMatrixAccountConfig } from "./matrix/accounts.js";
 import { bootstrapMatrixVerification } from "./matrix/actions/verification.js";

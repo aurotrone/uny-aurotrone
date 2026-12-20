@@ -137,7 +137,7 @@ export function createWorkerPlacementDispatchStartup(options: {
     assertCurrent();
     const expectedBuild = {
       bundleHash: preparation.artifacts.workerBundleHash,
-      oVersion: preparation.artifacts.oVersion,
+      aurotroneVersion: preparation.artifacts.aurotroneVersion,
       protocolFeatures: preparation.artifacts.protocolFeatures,
     };
     let skippedDiagnostics = 0;

@@ -10,11 +10,11 @@ import {
 } from "../config/sessions/session-actor-memory-family.test-support.js";
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveApprovalRequestChannelAccountId } from "../infra/approval-request-account-binding.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import * as checkoutDiff from "../sessions/session-diff.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { withControlUiSessionPrSource } from "./control-ui-session-pr-source.js";
 import { prepareGitHubPublicationSession } from "./github-publication-availability.js";
 import { withSessionFileRoot } from "./server-methods/session-files-root.js";
@@ -34,7 +34,7 @@ afterEach(() => {
 });
 const acquireMemory = memoryOwnerFixture({
   agentId: "main",
-  path: resolveIncognitoOAgentSqlitePath({
+  path: resolveIncognitoAurotroneAgentSqlitePath({
     agentId: "main",
     env: { AUROTRONE_STATE_DIR: "/synthetic" },
   }),
@@ -119,7 +119,7 @@ it("revokes a retained PR publication source when its session actor closes", asy
 
 it("returns a retryable diff response when runtime configuration removes its sandbox mount", async () => {
   const { binding } = await fixture();
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { sandbox: { mode: "all", workspaceAccess: "ro" } } },
   };
   setRuntimeConfigSnapshot(cfg);

@@ -7,24 +7,24 @@ import {
   testing as execApprovalsStoreTesting,
 } from "../infra/exec-approvals-store.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { createTempHomeEnv } from "../test-utils/temp-home.js";
 
 let home: Awaited<ReturnType<typeof createTempHomeEnv>>;
 let runtime: typeof import("./operator-approval-runtime-token.js");
-let stateDb: typeof import("../state/o-state-db.js") | undefined;
+let stateDb: typeof import("../state/aurotrone-state-db.js") | undefined;
 
 beforeEach(async () => {
-  home = await createTempHomeEnv("o-approval-runtime-");
+  home = await createTempHomeEnv("aurotrone-approval-runtime-");
   setTestEnvValue("AUROTRONE_HOME", home.home);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   execApprovalsStoreTesting.reset();
   vi.resetModules();
   runtime = await import("./operator-approval-runtime-token.js");
-  stateDb = await import("../state/o-state-db.js");
+  stateDb = await import("../state/aurotrone-state-db.js");
 });
 
 function writeExecApprovalsToken(token: string): void {
@@ -36,10 +36,10 @@ function writeExecApprovalsToken(token: string): void {
 }
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
-  await stateDb?.closeOStateDatabaseAsync();
-  stateDb?.closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
+  await stateDb?.closeAurotroneStateDatabaseAsync();
+  stateDb?.closeAurotroneStateDatabaseForTest();
   stateDb = undefined;
   execApprovalsStoreTesting.reset();
   vi.resetModules();

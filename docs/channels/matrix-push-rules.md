@@ -6,7 +6,7 @@ read_when:
 title: "Matrix push rules for quiet previews"
 ---
 
-When `channels.matrix.streaming.mode` is `"quiet"`, Aurotrone streams the reply by editing a single preview event in place. Previews are sent as non-notifying `m.notice` events, and the finalized edit is marked with `content["com.o.finalized_preview"] = true`. Matrix clients notify on that final edit only if a per-user push rule matches the marker. This page is for operators who self-host Matrix and want to install that rule for each recipient account.
+When `channels.matrix.streaming.mode` is `"quiet"`, Aurotrone streams the reply by editing a single preview event in place. Previews are sent as non-notifying `m.notice` events, and the finalized edit is marked with `content["com.aurotrone.finalized_preview"] = true`. Matrix clients notify on that final edit only if a per-user push rule matches the marker. This page is for operators who self-host Matrix and want to install that rule for each recipient account.
 
 `streaming.mode: "progress"` finalizes its drafts through the same path, so the same rule also fires for progress-mode finalized edits.
 
@@ -78,7 +78,7 @@ If no pushers come back, fix normal Matrix push delivery for this account before
 
 ```bash
 curl -sS -X PUT \
-  "https://matrix.example.org/_matrix/client/v3/pushrules/global/override/o-finalized-preview-botname" \
+  "https://matrix.example.org/_matrix/client/v3/pushrules/global/override/aurotrone-finalized-preview-botname" \
   -H "Authorization: Bearer $USER_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
   --data '{
@@ -108,7 +108,7 @@ curl -sS -X PUT \
 
     - `https://matrix.example.org`: your homeserver base URL
     - `$USER_ACCESS_TOKEN`: the recipient user's access token
-    - `o-finalized-preview-botname`: a rule ID unique per bot per recipient (pattern: `o-finalized-preview-<botname>`)
+    - `aurotrone-finalized-preview-botname`: a rule ID unique per bot per recipient (pattern: `aurotrone-finalized-preview-<botname>`)
     - `@bot:example.org`: your Aurotrone bot MXID, not the recipient's
 
   </Step>
@@ -118,7 +118,7 @@ curl -sS -X PUT \
 ```bash
 curl -sS \
   -H "Authorization: Bearer $USER_ACCESS_TOKEN" \
-  "https://matrix.example.org/_matrix/client/v3/pushrules/global/override/o-finalized-preview-botname"
+  "https://matrix.example.org/_matrix/client/v3/pushrules/global/override/aurotrone-finalized-preview-botname"
 ```
 
 Then test a streamed reply. In quiet mode the room shows a quiet draft preview and notifies once the block or turn finishes.

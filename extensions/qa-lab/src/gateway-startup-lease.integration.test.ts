@@ -4,8 +4,8 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
-import { withServer } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import type { QaLabServerHandle } from "./lab-server.types.js";
@@ -277,7 +277,7 @@ async function reproduce(
               channelDriver: "live",
               channelId: "startup-lease-fixture",
               adapterFactories: [factory],
-              sutOCommand: {
+              sutAurotroneCommand: {
                 executablePath: process.execPath,
                 argsPrefix: [fixturePath, root, surface],
                 tempParentDir,

@@ -2,8 +2,8 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { acquireFileLock } from "o/plugin-sdk/file-lock";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { acquireFileLock } from "aurotrone/plugin-sdk/file-lock";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
 
@@ -17,8 +17,8 @@ const fixture = vi.hoisted(() => ({
   diagnose: vi.fn(),
   trash: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/text-utility-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/text-utility-runtime")>()),
   get CONFIG_DIR() {
     return fixture.root;
   },
@@ -28,8 +28,8 @@ vi.mock("node:child_process", async (importOriginal) => ({
   execFileSync: fixture.execFileSync,
   spawn: fixture.spawn,
 }));
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   isPidAlive: (pid: number) => pid === 4321 && fixture.alive,
   getFileLockProcessStartTime: () => fixture.startTime,
 }));
@@ -40,8 +40,8 @@ vi.mock("./paths.js", async (importOriginal) => ({
     return path.join(fixture.root, "downloads");
   },
 }));
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/security-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>()),
   ensurePortAvailable: fixture.portProbe,
 }));
 vi.mock("./trash.js", async (importOriginal) => ({
@@ -55,9 +55,9 @@ vi.mock("./chrome.diagnostics.js", async (importOriginal) => ({
 
 import { resolveBrowserExecutableForPlatform } from "./chrome.executables.js";
 import {
-  launchOChrome,
-  resolveOUserDataDir,
-  stopOwnedOChrome,
+  launchAurotroneChrome,
+  resolveAurotroneUserDataDir,
+  stopOwnedAurotroneChrome,
 } from "./chrome.js";
 import { resolveBrowserConfig, resolveProfile } from "./config.js";
 import { createBrowserRouteContext } from "./server-context.js";
@@ -65,7 +65,7 @@ import { makeBrowserServerState } from "./server-context.test-harness.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
-  fixture.root = tempDirs.make("o-headless-cleanup-");
+  fixture.root = tempDirs.make("aurotrone-headless-cleanup-");
   fixture.alive = true;
   fixture.startTime = 123;
   vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
@@ -128,7 +128,7 @@ function setupOwnedBrowser(
     ...(mode === "explicit" ? { executablePath: shell } : {}),
   });
   const profile = resolveProfile(resolved, "aurotrone")!;
-  const userDataDir = resolveOUserDataDir(profile.name);
+  const userDataDir = resolveAurotroneUserDataDir(profile.name);
   fs.mkdirSync(userDataDir, { recursive: true });
   if (configuredHeadless) {
     fs.symlinkSync(`${os.hostname()}-4321`, path.join(userDataDir, "SingletonLock"));
@@ -196,7 +196,7 @@ async function expectStop(
   status = "unverified",
   signals = 0,
 ) {
-  await expect(stopOwnedOChrome(resolved, profile)).resolves.toMatchObject({ status });
+  await expect(stopOwnedAurotroneChrome(resolved, profile)).resolves.toMatchObject({ status });
   expect(kill).toHaveBeenCalledTimes(signals);
 }
 
@@ -240,7 +240,7 @@ it.each(
     expect(
       resolveBrowserExecutableForPlatform({ ...resolved, headless: true }, platform)?.path,
     ).toBe(mode === "cache" ? chrome : shell);
-    await expect(stopOwnedOChrome(resolved, profile, 100)).resolves.toMatchObject({
+    await expect(stopOwnedAurotroneChrome(resolved, profile, 100)).resolves.toMatchObject({
       status: ownsProfile ? "stopped" : "unverified",
     });
     expect(kill).toHaveBeenCalledTimes(ownsProfile ? 1 : 0);
@@ -269,7 +269,7 @@ it.each(
       fs.rmSync(path.join(fixture.root, "browsers"), { recursive: true });
       expect(fs.existsSync(shell)).toBe(false);
     }
-    await expect(stopOwnedOChrome(resolved, profile, 100)).resolves.toMatchObject({
+    await expect(stopOwnedAurotroneChrome(resolved, profile, 100)).resolves.toMatchObject({
       status: ownsProfile ? "stopped" : "unverified",
     });
     expect(kill).toHaveBeenCalledTimes(ownsProfile ? 1 : 0);
@@ -286,7 +286,7 @@ it.each(["linux", "darwin"] as const)(
       platform,
     );
     fs.symlinkSync(`${os.hostname()}-9876`, path.join(userDataDir, "SingletonLock"));
-    await expect(stopOwnedOChrome(resolved, profile, 100)).resolves.toEqual({
+    await expect(stopOwnedAurotroneChrome(resolved, profile, 100)).resolves.toEqual({
       status: "stopped",
     });
     expect(kill).toHaveBeenCalledOnce();
@@ -304,7 +304,7 @@ it.each(["unavailable", "ambiguous"])(
       }
       return "p4321\np9876\n";
     });
-    await expect(stopOwnedOChrome(resolved, profile)).resolves.toMatchObject({
+    await expect(stopOwnedAurotroneChrome(resolved, profile)).resolves.toMatchObject({
       status: "unverified",
     });
     expect(kill).not.toHaveBeenCalled();
@@ -340,7 +340,7 @@ it.each([true, false])(
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     fixture.portProbe.mockResolvedValue(undefined);
     await expect(
-      stopOwnedOChrome({ ...resolved, headless, executablePath }, profile),
+      stopOwnedAurotroneChrome({ ...resolved, headless, executablePath }, profile),
     ).resolves.toMatchObject({
       status: "unverified",
       reason: expect.stringContaining("use full Chromium"),
@@ -356,7 +356,7 @@ it("rejects managed Windows shell launch without spawning or seeding profile dat
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
   fixture.portProbe.mockResolvedValue(undefined);
   await expect(
-    launchOChrome({ ...resolved, executablePath }, profile, { headlessOverride: true }),
+    launchAurotroneChrome({ ...resolved, executablePath }, profile, { headlessOverride: true }),
   ).rejects.toThrow("use full Chromium or attach");
   expect(fixture.spawn).not.toHaveBeenCalled();
   expect(kill).not.toHaveBeenCalled();
@@ -369,7 +369,7 @@ it("keeps empty Windows full-Chromium profiles releasable", async () => {
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
   fixture.portProbe.mockResolvedValue(undefined);
   await expect(
-    stopOwnedOChrome({ ...resolved, executablePath: chrome }, profile),
+    stopOwnedAurotroneChrome({ ...resolved, executablePath: chrome }, profile),
   ).resolves.toEqual({ status: "not-running" });
   expect(kill).not.toHaveBeenCalled();
 });
@@ -377,7 +377,7 @@ it("keeps empty Windows full-Chromium profiles releasable", async () => {
 it("reports not running only after proving the lockless CDP port is free", async () => {
   const { resolved, profile, kill } = setupOwnedBrowser("cache", true);
   fixture.alive = false;
-  await expect(stopOwnedOChrome(resolved, profile)).resolves.toEqual({
+  await expect(stopOwnedAurotroneChrome(resolved, profile)).resolves.toEqual({
     status: "not-running",
   });
   expect(fixture.portProbe).toHaveBeenCalledWith(profile.cdpPort, "127.0.0.1");
@@ -416,12 +416,12 @@ it.each(
       cdpUrl: `http://127.0.0.1:${profile.cdpPort + 1}`,
     };
     if (operation === "stop") {
-      await expect(stopOwnedOChrome(resolved, changedProfile)).resolves.toMatchObject({
+      await expect(stopOwnedAurotroneChrome(resolved, changedProfile)).resolves.toMatchObject({
         status: "unverified",
       });
     } else {
       await expect(
-        launchOChrome(resolved, changedProfile, { headlessOverride: true }),
+        launchAurotroneChrome(resolved, changedProfile, { headlessOverride: true }),
       ).rejects.toThrow("headless shell process still uses the profile data");
       expect(fixture.spawn).not.toHaveBeenCalled();
       expect(fs.existsSync(path.join(userDataDir, "Default"))).toBe(false);
@@ -445,7 +445,7 @@ it("preserves a shell profile with duplicate directory flags after the port chan
   );
   fixture.portProbe.mockResolvedValue(undefined);
   await expect(
-    stopOwnedOChrome(resolved, {
+    stopOwnedAurotroneChrome(resolved, {
       ...profile,
       cdpPort: profile.cdpPort + 1,
       cdpUrl: `http://127.0.0.1:${profile.cdpPort + 1}`,
@@ -482,7 +482,7 @@ it("excludes an independent lock owner while launch is pending", async () => {
     await release.promise;
   });
   stubReadyLaunch();
-  const firstLaunch = launchOChrome(resolved, profile, { headlessOverride: true });
+  const firstLaunch = launchAurotroneChrome(resolved, profile, { headlessOverride: true });
   await entered.promise;
   try {
     await expect(
@@ -534,7 +534,7 @@ it("holds cross-runtime exclusion through reset's trash operation, with nested s
     release.resolve();
     await expect(reset).resolves.toMatchObject({ moved: true });
   }
-  await expect(stopOwnedOChrome(resolved, profile)).resolves.toEqual({
+  await expect(stopOwnedAurotroneChrome(resolved, profile)).resolves.toEqual({
     status: "not-running",
   });
 });
@@ -585,7 +585,7 @@ it.each([
     });
     fixture.diagnose.mockResolvedValue({ ok: false, code, cdpUrl: profile.cdpUrl });
     const proc = stubReadyLaunch();
-    const launch = launchOChrome(resolved, profile, {
+    const launch = launchAurotroneChrome(resolved, profile, {
       headlessOverride: true,
       platform: "darwin",
       env: {},

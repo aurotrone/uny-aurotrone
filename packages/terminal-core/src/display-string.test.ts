@@ -4,10 +4,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderTable } from "./table.js";
 
-function stubHome(home: string, oHome = ""): void {
+function stubHome(home: string, aurotroneHome = ""): void {
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", "");
-  vi.stubEnv("AUROTRONE_HOME", oHome);
+  vi.stubEnv("AUROTRONE_HOME", aurotroneHome);
 }
 
 function displayString(input: string): string | undefined {
@@ -48,12 +48,12 @@ describe("renderTable home display", () => {
 
   it("uses AUROTRONE_HOME as the display prefix", () => {
     const home = path.resolve("test-home", "alice");
-    const oHome = path.resolve("test-o-home");
-    stubHome(home, oHome);
+    const aurotroneHome = path.resolve("test-aurotrone-home");
+    stubHome(home, aurotroneHome);
 
-    expect(displayString(oHome)).toBe("$AUROTRONE_HOME");
-    expect(displayString(`${oHome}/state`)).toBe("$AUROTRONE_HOME/state");
-    expect(displayString(`${oHome}2/state`)).toBe(`${oHome}2/state`);
+    expect(displayString(aurotroneHome)).toBe("$AUROTRONE_HOME");
+    expect(displayString(`${aurotroneHome}/state`)).toBe("$AUROTRONE_HOME/state");
+    expect(displayString(`${aurotroneHome}2/state`)).toBe(`${aurotroneHome}2/state`);
   });
 
   it("keeps replacement syntax literal when expanding AUROTRONE_HOME", () => {
@@ -68,7 +68,7 @@ describe("renderTable home display", () => {
   it.skipIf(process.platform !== "win32")(
     "shortens real Windows home casing aliases inside table display text",
     () => {
-      const home = fs.mkdtempSync(path.join(os.tmpdir(), "o-home-display-"));
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-home-display-"));
       try {
         const homeAlias = home.toUpperCase();
         expect(fs.statSync(homeAlias).isDirectory()).toBe(true);

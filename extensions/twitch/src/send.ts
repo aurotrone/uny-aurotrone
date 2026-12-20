@@ -1,9 +1,9 @@
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { stripMarkdown } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { stripMarkdown } from "aurotrone/plugin-sdk/text-chunking";
 import type { TwitchClientManager } from "./twitch-client.js";
 import type { TwitchAccountConfig } from "./types.js";
 
@@ -17,7 +17,7 @@ function createTwitchSendReceipt(messageId?: string, channel?: string): MessageR
 export async function sendMessageTwitchInternal(params: {
   channel: string;
   text: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: TwitchAccountConfig;
   accountId: string;
   clientManager: TwitchClientManager | undefined;

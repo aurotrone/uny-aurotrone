@@ -6,8 +6,8 @@ import { beforeEach, expect, it } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { reconcileNodePairingOnConnect as reconcile } from "../gateway/node-connect-reconcile.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { closeOStateDatabaseByPathAsync as closeDatabase } from "../state/o-state-db-cache.js";
-import { openOStateDatabase as openDatabase } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync as closeDatabase } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase as openDatabase } from "../state/aurotrone-state-db.js";
 import { migrateLegacyDesktopStreamOptOuts as migrateDesktop } from "./device-pairing-node-desktop-migration.js";
 import {
   approveNodePairing as approveNode,
@@ -27,8 +27,8 @@ import {
 } from "./device-pairing.js";
 import { migrateDoctorPairingStores } from "./state-migrations.pairing.js";
 
-const state = usePairingState("o-desktop-approval-migration-");
-const nodeId = "o-macos";
+const state = usePairingState("aurotrone-desktop-approval-migration-");
+const nodeId = "aurotrone-macos";
 const desktop = {
   nodeId,
   platform: "macos",
@@ -116,7 +116,7 @@ it.each(["desktop", "unrelated"] as const)(
       withArtifactPreservingStateReads(() => migrateDesktop({}, baseDir), { agentDatabases: true }),
     ).rejects.toThrow("shared-state write during artifact-preserving inspection");
     const statements: string[] = [];
-    const observation = channel("o.database.statement");
+    const observation = channel("aurotrone.database.statement");
     const observe = (message: unknown) => {
       if (
         message &&

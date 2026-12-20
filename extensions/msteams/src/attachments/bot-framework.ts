@@ -1,8 +1,8 @@
 import { lookup } from "node:dns/promises";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { isHttpsUrlAllowedByHostnameSuffixAllowlist as isUrlAllowed } from "o/plugin-sdk/ssrf-policy";
-import { normalizeUniqueTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { isHttpsUrlAllowedByHostnameSuffixAllowlist as isUrlAllowed } from "aurotrone/plugin-sdk/ssrf-policy";
+import { normalizeUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveMSTeamsRequestTimeoutMs,
   type MSTeamsRequestDeadline,

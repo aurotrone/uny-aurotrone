@@ -120,7 +120,7 @@ describe("Template draft human authority", () => {
 
   it("saves a maximum-size draft while retaining revision conflicts", async () => {
     const size = MAX_TEMPLATE_DRAFT_BYTES;
-    const workspace = tempDirs.make("o-large-template-draft-");
+    const workspace = tempDirs.make("aurotrone-large-template-draft-");
     const draft = await createTemplateDraft(workspace);
     const document: unknown = JSON.parse(await readFile(draft.path, "utf8"));
     assert(validateTemplateDraftDocument(document));

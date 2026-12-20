@@ -254,7 +254,7 @@ try {
       CONTROL_UI_TOKEN_SESSION_KEY_PREFIX + gatewayOriginScope(`ws://127.0.0.1:${gatewayPort}`);
     await browser.context.addInitScript(
       ({ identity: deviceIdentity, tokenKey: storageKey, token: gatewayToken }) => {
-        localStorage.setItem("o-device-identity-v1", JSON.stringify(deviceIdentity));
+        localStorage.setItem("aurotrone-device-identity-v1", JSON.stringify(deviceIdentity));
         sessionStorage.setItem(storageKey, gatewayToken);
       },
       { identity, tokenKey, token },
@@ -335,7 +335,7 @@ try {
         await page.setViewportSize({ width: 1440, height: 1000 });
         await page.goto(controlUiSessionUrl(`http://127.0.0.1:${gatewayPort}`, sessionKey));
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
           undefined,
           { timeout: 60000 },
         );

@@ -14,12 +14,12 @@ import { acquireGatewayOwnerLease } from "../../infra/gateway-owner-lease.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { prepareGatewayRestartIntentConsumption } from "../../infra/restart-intent.js";
 import * as processAncestry from "../../infra/restart-stale-pids.js";
-import * as AurotroneTmp from "../../infra/tmp-o-dir.js";
+import * as openAuroTmp from "../../infra/tmp-aurotrone-dir.js";
 import { getUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import * as processIdentity from "../../shared/pid-alive.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { captureEnv } from "../../test-utils/env.js";
 import { createCommandResult as commandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -71,7 +71,7 @@ function createServingOwnerFixture() {
       mockProcessPlatform(hostPlatform);
       try {
         coordinator = acquireGatewayStateOwner({
-          databasePath: resolveOStateSqlitePath(env),
+          databasePath: resolveAurotroneStateSqlitePath(env),
           payload: {
             pid: process.pid,
             processNamespace: gatewayNamespace.readGatewayLockProcessNamespace(),
@@ -86,7 +86,7 @@ function createServingOwnerFixture() {
           mode: "supervised",
           supervisor: {
             kind,
-            name: kind === "systemd" ? "o-gateway.service" : "ai.o.gateway",
+            name: kind === "systemd" ? "aurotrone-gateway.service" : "ai.aurotrone.gateway",
           },
         });
         await lease.ready;
@@ -108,9 +108,9 @@ function createServingOwnerFixture() {
 
 export async function createServiceActivationFixture() {
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-update-activation-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-activation-")),
   );
-  vi.spyOn(AurotroneTmp, "resolvePreferredOTmpDir").mockReturnValue(root);
+  vi.spyOn(openAuroTmp, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
   const inspectHostAncestry = processAncestry.inspectSelfAndAncestorPidsSync;
   vi.spyOn(processAncestry, "inspectSelfAndAncestorPidsSync").mockImplementation((...args) =>
     withHostPlatform(() => inspectHostAncestry(...args)),
@@ -152,9 +152,9 @@ export async function createServiceActivationFixture() {
   process.env.HOME = root;
   process.env.XDG_RUNTIME_DIR = path.join(root, ".runtime");
   process.env.DBUS_SESSION_BUS_ADDRESS = `unix:path=${process.env.XDG_RUNTIME_DIR}/bus`;
-  const unitPath = path.join(root, ".config/systemd/user/o-gateway.service");
+  const unitPath = path.join(root, ".config/systemd/user/aurotrone-gateway.service");
   await fs.mkdir(path.dirname(unitPath), { recursive: true, mode: 0o755 });
-  await fs.writeFile(unitPath, "[Service]\nExecStart=/fixture/o gateway\n", { mode: 0o600 });
+  await fs.writeFile(unitPath, "[Service]\nExecStart=/fixture/aurotrone gateway\n", { mode: 0o600 });
   const configPath = path.join(root, ".aurotrone", "aurotrone.json");
   await fs.mkdir(path.dirname(configPath), { mode: 0o700 });
   await fs.mkdir(path.join(root, "dist"));
@@ -264,7 +264,7 @@ export function registerRecoveryTests(
         return {
           port,
           status: ready ? "busy" : "free",
-          listeners: ready ? [{ pid: 4242, command: "o-gateway" }] : [],
+          listeners: ready ? [{ pid: 4242, command: "aurotrone-gateway" }] : [],
           hints: [],
         };
       });
@@ -420,11 +420,11 @@ export function registerRecoveryTests(
           AUROTRONE_PROFILE: "default",
           AUROTRONE_STATE_DIR: path.dirname(configPath),
           AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_SYSTEMD_UNIT: "o-gateway.service",
+          AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
           ...(change === "profile"
             ? {
                 AUROTRONE_PROFILE: "second",
-                AUROTRONE_SYSTEMD_UNIT: "o-gateway-second.service",
+                AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-second.service",
                 AUROTRONE_STATE_DIR: path.join(root, ".aurotrone-second"),
                 AUROTRONE_CONFIG_PATH: path.join(root, ".aurotrone-second", "aurotrone.json"),
               }

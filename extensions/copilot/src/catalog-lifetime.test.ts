@@ -2,19 +2,19 @@ import path from "node:path";
 import type {
   AgentHarnessAttemptParamsV2,
   AnyAgentTool,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createContractToolTerminalObserver,
   setHostToolFactoryForTest,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createAdmittedHostCapabilityTestFixture,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { makeUserMessage } from "../../test-support/message-fixtures.test-support.js";
 import { createCopilotAgentHarness } from "../harness.js";
@@ -24,7 +24,7 @@ import { createCopilotClientPool } from "./runtime.js";
 import * as toolBridgeModule from "./tool-bridge.js";
 
 it("cancels a resumed Code Mode cell during real SDK session.error cleanup before host closure", async () => {
-  const state = await createOTestState({ label: "copilot-catalog-lifetime" });
+  const state = await createAurotroneTestState({ label: "copilot-catalog-lifetime" });
   const peer = await createCopilotFaultPeer();
   const pool = createCopilotClientPool({ sdkFactory: peer.sdkFactory });
   const harness = createCopilotAgentHarness({ pool });

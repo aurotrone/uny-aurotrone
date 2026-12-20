@@ -292,7 +292,7 @@ export function recoveryTreeSnapshot(roots) {
 export function recoveryWalIndexPaths(stateDir, moves) {
   return [
     ...new Set([
-      path.join(stateDir, "state", "o.sqlite-shm"),
+      path.join(stateDir, "state", "aurotrone.sqlite-shm"),
       ...moves.map((move) => `${move.sqlitePath}-shm`),
     ]),
   ];
@@ -326,7 +326,7 @@ export function assertRecoverySnapshot(
 
 export function recoveryHistoryMessages(history) {
   assert(Array.isArray(history.messages), "chat.history omitted messages");
-  return history.messages.map(({ __o: identity, role, content }) => {
+  return history.messages.map(({ __aurotrone: identity, role, content }) => {
     assert(typeof identity?.id === "string", "chat.history omitted message identity");
     return { id: identity.id, role, content };
   });

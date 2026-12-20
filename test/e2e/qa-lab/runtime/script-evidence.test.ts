@@ -23,7 +23,7 @@ type WriterOptions = Parameters<typeof createQaScriptEvidenceWriter>[0];
 function makeWriter(
   params: Pick<WriterOptions, "maxDetailsBytes" | "maxLogBytes" | "coverageBinding"> = {},
 ) {
-  const repoRoot = tempRoots.make("o-script-evidence-");
+  const repoRoot = tempRoots.make("aurotrone-script-evidence-");
   const artifactBase = path.join(repoRoot, ".artifacts", "qa-e2e", "script");
   const writer = createQaScriptEvidenceWriter({
     ...writerDefaults,
@@ -93,7 +93,7 @@ it("applies built-in and configured redaction before bounding logs and details",
     maxDetailsBytes: 4096,
     maxLogBytes: 4096,
   });
-  const configPath = path.join(repoRoot, "o.json");
+  const configPath = path.join(repoRoot, "aurotrone.json");
   await fs.writeFile(
     configPath,
     JSON.stringify({ logging: { redactPatterns: ["/internal-\\d+/g"] } }),

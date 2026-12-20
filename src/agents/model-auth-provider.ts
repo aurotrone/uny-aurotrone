@@ -1,7 +1,7 @@
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -65,7 +65,7 @@ function assertAuthProfileNotRetired(params: {
 }
 
 function shouldDeferSyntheticProfileAuth(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   resolvedApiKey: string | undefined;
   modelApi?: string;
@@ -88,7 +88,7 @@ function shouldDeferSyntheticProfileAuth(params: {
 
 /** @deprecated Use resolveScopedAuthProfileStoreAsync to read through the auth owner worker. */
 export function resolveScopedAuthProfileStore(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
 }): AuthProfileStore {
   return ensureAuthProfileStore(undefined, {
@@ -100,7 +100,7 @@ export function resolveScopedAuthProfileStore(params: {
 
 export async function resolveScopedAuthProfileStoreAsync(params: {
   agentDir?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   profileId?: string;
   preferredProfile?: string;
@@ -115,7 +115,7 @@ export async function resolveScopedAuthProfileStoreAsync(params: {
 
 export async function resolveProviderEntryApiKeyAuth(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: AuthProfileStore;
   agentDir?: string;
   modelApi?: string;
@@ -177,7 +177,7 @@ export async function resolveProviderEntryApiKeyAuth(params: {
 
 export async function resolveApiKeyForProviderCore(input: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   profileId?: string;
   preferredProfile?: string;
   store?: AuthProfileStore;
@@ -217,7 +217,7 @@ export async function resolveApiKeyForProviderCore(input: {
 
 async function resolveApiKeyForProviderCoreInner(input: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   profileId?: string;
   preferredProfile?: string;
   store?: AuthProfileStore;

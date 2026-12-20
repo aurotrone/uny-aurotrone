@@ -10,9 +10,9 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { decodePairingSetupCode } from "../pairing/setup-code.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import * as workerContext from "../state/o-state-worker-context.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import * as workerContext from "../state/aurotrone-state-worker-context.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { createGatewayAuthRateLimiter } from "./auth-rate-limit.js";
@@ -73,9 +73,9 @@ function accessJoinCode(
   joinUrl: string,
   values?: { shortcode?: string; expires_at_ms?: number; payload_json?: string | null },
 ) {
-  return runOStateWriteTransaction(({ db }) => {
+  return runAurotroneStateWriteTransaction(({ db }) => {
     const table = "device_pairing_join_codes";
-    const codes = getNodeSqliteKysely<Pick<OStateKyselyDatabase, typeof table>>(db);
+    const codes = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, typeof table>>(db);
     const shortcode = shortcodeFromUrl(joinUrl);
     if (values) {
       const update = codes.updateTable(table).set(values).where("shortcode", "=", shortcode);
@@ -306,7 +306,7 @@ it("burns once and malformed payloads, expires opaquely, and serializes concurre
 
   const blocked = await mintJoinUrl();
   const capture = vi
-    .spyOn(workerContext, "captureOStateWorkerContext")
+    .spyOn(workerContext, "captureAurotroneStateWorkerContext")
     .mockImplementation(() => {
       throw new Error("Synthetic storage failure");
     });

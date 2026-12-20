@@ -1,11 +1,11 @@
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { proxyPluginApiMethods, type OPluginApiWithoutFacades } from "./api-facades.js";
+import { proxyPluginApiMethods, type AurotronePluginApiWithoutFacades } from "./api-facades.js";
 import { pluginInstanceInvocation } from "./plugin-instance-invocation.js";
 import { getPluginValueInstance } from "./plugin-instance-scope.js";
-import type { OPluginApi, OPluginDefinition } from "./types.js";
+import type { AurotronePluginApi, AurotronePluginDefinition } from "./types.js";
 
 const LATE_CALLABLE_PLUGIN_API_METHODS: ReadonlySet<string> = new Set<
-  keyof OPluginApiWithoutFacades
+  keyof AurotronePluginApiWithoutFacades
 >([
   "clearRunContext",
   "emitAgentEvent",
@@ -20,8 +20,8 @@ const LATE_CALLABLE_PLUGIN_API_METHODS: ReadonlySet<string> = new Set<
   "unscheduleSessionTurnsByTag",
 ]);
 
-function createGuardedPluginRegistrationApi(api: OPluginApi): {
-  api: OPluginApi;
+function createGuardedPluginRegistrationApi(api: AurotronePluginApi): {
+  api: AurotronePluginApi;
   close: () => void;
 } {
   let closed = false;
@@ -58,8 +58,8 @@ function createGuardedPluginRegistrationApi(api: OPluginApi): {
 }
 
 export function runPluginRegistration(
-  register: NonNullable<OPluginDefinition["register"]>,
-  api: Parameters<NonNullable<OPluginDefinition["register"]>>[0],
+  register: NonNullable<AurotronePluginDefinition["register"]>,
+  api: Parameters<NonNullable<AurotronePluginDefinition["register"]>>[0],
   asyncResult: "reject" | "ignore" = "reject",
   trackPending?: (pending: Promise<unknown>) => void,
 ): void {

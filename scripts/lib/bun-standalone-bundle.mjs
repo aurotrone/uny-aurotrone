@@ -104,7 +104,7 @@ export async function finalizeStandaloneModules(options, result, build, parse, {
         if (artifacts.has(target) && !/\.[cm]?js$/.test(target)) {
           let name;
           do {
-            name = `__oStandaloneAsset${assetIndex++}`;
+            name = `__aurotroneStandaloneAsset${assetIndex++}`;
           } while (contents.includes(name));
           assetPaths.add(inputPath(target));
           assetImports.push(`import ${name} from ${JSON.stringify(literal)};`);

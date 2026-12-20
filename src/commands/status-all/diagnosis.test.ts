@@ -174,7 +174,7 @@ describe("statusAllCommand diagnosis", () => {
       listeners: listeners.map(([pid, address]) => ({
         pid,
         address,
-        commandLine: "o-gateway",
+        commandLine: "aurotrone-gateway",
       })),
     });
     expectReport(await reportText(), [`${icon} Port 18789`, ...contains], excludes);
@@ -434,11 +434,11 @@ describe("statusAllCommand diagnosis", () => {
     Object.defineProperty(process, "platform", { value: "darwin" });
     try {
       mocks.resolveGatewaySupervisorLogPaths.mockReturnValue({
-        logDir: "/Users/test/Library/Logs/o",
-        stdoutPath: "/Users/test/Library/Logs/o/gateway.log",
-        stderrPath: "/Users/test/Library/Logs/o/gateway.err.log",
+        logDir: "/Users/test/Library/Logs/aurotrone",
+        stdoutPath: "/Users/test/Library/Logs/aurotrone/gateway.log",
+        stderrPath: "/Users/test/Library/Logs/aurotrone/gateway.err.log",
       });
-      mocks.resolveGatewayRestartLogPath.mockReturnValue("/tmp/o/logs/gateway-restart.log");
+      mocks.resolveGatewayRestartLogPath.mockReturnValue("/tmp/aurotrone/logs/gateway-restart.log");
       mocks.readFileTailLines.mockImplementation(async (filePath: string) => {
         if (filePath.endsWith("gateway.log")) {
           return ["gateway stdout current"];
@@ -451,12 +451,12 @@ describe("statusAllCommand diagnosis", () => {
 
       const output = await reportText();
       expect(mocks.readFileTailLines).not.toHaveBeenCalledWith(
-        "/Users/test/Library/Logs/o/gateway.err.log",
+        "/Users/test/Library/Logs/aurotrone/gateway.err.log",
         40,
       );
       expectReport(
         output,
-        ["# stdout: /Users/test/Library/Logs/o/gateway.log", "gateway stdout current"],
+        ["# stdout: /Users/test/Library/Logs/aurotrone/gateway.log", "gateway stdout current"],
         ["# stderr:", "failed to bind gateway socket stale"],
       );
     } finally {

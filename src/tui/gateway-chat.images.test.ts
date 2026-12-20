@@ -98,7 +98,7 @@ it("loads inbound images from the connected subpath, authenticates, and emits a 
     "Bearer image-password",
   ]);
   const url = requestUrl(1);
-  expect(url.pathname).toBe("/gateway/__o__/assistant-media");
+  expect(url.pathname).toBe("/gateway/__aurotrone__/assistant-media");
   expect(Object.fromEntries(url.searchParams)).toEqual({
     source: photo,
     sessionKey,
@@ -114,7 +114,7 @@ it("resolves a disabled Control UI media mount through the WebSocket path", asyn
   const url = origin.replace("/gateway", "/console");
   expect((await load(photo, {}, { url, token: "media-token" })).mimeType).toBe("image/png");
   expect(requests).toHaveLength(1);
-  expect(requestUrl().pathname).toBe("/console/__o__/assistant-media");
+  expect(requestUrl().pathname).toBe("/console/__aurotrone__/assistant-media");
 });
 
 it("resolves generated images through the selected session and uses only the ticket for HTTP", async () => {

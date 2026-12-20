@@ -1,4 +1,4 @@
-import { asRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { asRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isAuthorizedFaceTimeHandle,
   isVerifiedFaceTimeTransportEvidence,

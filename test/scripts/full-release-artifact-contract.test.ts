@@ -53,7 +53,7 @@ it.each([
       "publish",
       JSON.stringify({
         ...selection,
-        publishAurotroneNpm: true,
+        publishOpenauroNpm: true,
         pluginPublishScope: "all-publishable",
         plugins: [],
       }),
@@ -309,7 +309,7 @@ async function publicationWriterFixture(
   identity: { sourceSha: string; workflowSha: string; workflowFullRef: string },
 ) {
   const hash = digest;
-  const repository = "o/o";
+  const repository = "aurotrone/aurotrone";
   const workflow = ".github/workflows/full-release-artifacts.yml";
   const producer = {
     repository,
@@ -319,7 +319,7 @@ async function publicationWriterFixture(
     runAttempt: "1",
     jobId: "901",
     jobName: "Qualify prepared npm package",
-    producerWorkflowPath: ".github/workflows/o-npm-preflight.yml",
+    producerWorkflowPath: ".github/workflows/aurotrone-npm-preflight.yml",
   };
   const diff = { entrypointsAdded: [], entrypointsRemoved: [], exports: [] };
   const tarball = Buffer.from("synthetic prepared package bytes");
@@ -359,14 +359,14 @@ async function publicationWriterFixture(
     jobName: "Prepare publishable npm package",
   };
   const packageManifest = {
-    schema: "o.npm-package-bundle/v1",
+    schema: "aurotrone.npm-package-bundle/v1",
     producer: preparedProducer,
     releaseTag: "v2026.9.9",
     releaseSha: identity.sourceSha,
     npmDistTag: "latest",
     packageName: "aurotrone",
     packageVersion: "2026.9.9",
-    tarballName: "o.tgz",
+    tarballName: "aurotrone.tgz",
     tarballSha256: hash(tarball),
     corePackageTarballs: [],
   };
@@ -374,12 +374,12 @@ async function publicationWriterFixture(
     "package-bundle.json",
     packageManifest,
     "554",
-    "o-npm-package-81-1",
+    "aurotrone-npm-package-81-1",
   );
   const npmManifest = {
     version: 3,
     releaseSha: identity.sourceSha,
-    tarballName: "o.tgz",
+    tarballName: "aurotrone.tgz",
     tarballSha256: hash(tarball),
     producer,
     preparedBundle,
@@ -395,7 +395,7 @@ async function publicationWriterFixture(
     "preflight-manifest.json",
     npmManifest,
     "555",
-    `o-npm-preflight-${identity.sourceSha}`,
+    `aurotrone-npm-preflight-${identity.sourceSha}`,
     true,
   );
   const archivePath = join(directory, "qualified-npm.zip");
@@ -444,10 +444,10 @@ childProcess.execFileSync = (command, args) => {
 syncBuiltinESMExports();
 globalThis.fetch = async (input, options) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
-  if (url.href === "https://registry.npmjs.org/o") {
+  if (url.href === "https://registry.npmjs.org/aurotrone") {
     return Response.json({ versions: { "2026.9.8": {} }, "dist-tags": { latest: "2026.9.8", beta: "2026.9.8" } });
   }
-  if (url.href === "https://registry.npmjs.org/o/2026.9.9") {
+  if (url.href === "https://registry.npmjs.org/aurotrone/2026.9.9") {
     return new Response("{}", { status: 404 });
   }
   if (url.origin !== "https://api.github.com" || new Headers(options?.headers).get("authorization") !== "Bearer artifact-fixture-token") {
@@ -523,7 +523,7 @@ function registryBudgetFixture(warningCount = 0, validationInputs: Record<string
     toolingSha: source.workflow.sha,
     releaseProfile,
     releaseSoak: runReleaseSoak === "true",
-    upgradeSurvivorBaseline: "o@latest",
+    upgradeSurvivorBaseline: "aurotrone@latest",
     upgradeSurvivorBaselines: "",
     upgradeSurvivorScenarios: "reported-issues",
     allowFrozenTargetScenarioOmissions: false,
@@ -581,7 +581,7 @@ it.each(["beta", "stable", "full"])(
   "writes fresh %s performance and Telegram evidence through the actual workflow command",
   async (releaseProfile) => {
     const telegram = {
-      npm_telegram_package_spec: "o@2026.9.9",
+      npm_telegram_package_spec: "aurotrone@2026.9.9",
       npm_telegram_provider_mode: "live-frontier",
       npm_telegram_scenario: "telegram-status-command",
       skip_package_telegram_e2e: "true",
@@ -639,7 +639,7 @@ it.each(["beta", "stable", "full"])(
       },
       childRuns: { productPerformance: { blocking: releaseProfile !== "beta" } },
       validationInputs: {
-        npmTelegramPackageSpec: "o@2026.9.9",
+        npmTelegramPackageSpec: "aurotrone@2026.9.9",
         npmTelegramProviderMode: "live-frontier",
         npmTelegramScenario: "telegram-status-command",
         skipPackageTelegramE2e: "true",
@@ -800,7 +800,7 @@ it.each([
     trusted || fault === "prepared-missing-normal-trust"
       ? {
           provider: fault === "prepared-wrong-provider" ? "other" : "github-actions",
-          repository: fault === "prepared-wrong-repository" ? "other/repo" : "o/o",
+          repository: fault === "prepared-wrong-repository" ? "other/repo" : "aurotrone/aurotrone",
           workflowFilename:
             fault === "prepared-wrong-workflow" ? "other.yml" : "plugin-aurohub-release.yml",
           environment: fault === "prepared-environment" ? "other" : null,
@@ -1059,7 +1059,7 @@ it.each([false, true])(
           RUNNER_TEMP: directory,
           GITHUB_OUTPUT: output,
           ...githubContext(context),
-          GITHUB_REPOSITORY: "o/o",
+          GITHUB_REPOSITORY: "aurotrone/aurotrone",
           CANDIDATE_REQUEST_JSON: JSON.stringify(candidateRequest),
         },
       },
@@ -1153,7 +1153,7 @@ function fullMatrixChildren() {
       dispatchActor: "github-actions[bot]",
       triggeringActor: "github-actions[bot]",
       displayTitle: key,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       errors: [],
       workflow: `${key}.yml`,
       workflowRef: "main",
@@ -1195,7 +1195,7 @@ function readDecision(reader: string, bytes: string) {
     : tryReadReleaseDecisionArtifact(
         { attempt: 1, headSha: SHA },
         "123",
-        "o/o",
+        "aurotrone/aurotrone",
         (args) => {
           download(args);
           return "";
@@ -1212,9 +1212,9 @@ function runDispatchWitness(event: unknown, rawEvent?: string) {
   writeFileSync(eventPath, rawEvent ?? JSON.stringify(event));
   const context = {
     serverUrl: "https://github.com",
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     workflowRef:
-      "o/o/.github/workflows/full-release-validation.yml@refs/heads/release-ci/test",
+      "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/test",
     event: "workflow_dispatch",
     ref: "refs/heads/release-ci/test",
     sha: SHA,
@@ -1267,7 +1267,7 @@ it("writes only a full-input digest and safe context", () => {
   });
   expect(result.status, result.stderr).toBe(0);
   expect(JSON.parse(bytes)).toEqual({
-    kind: "o.full-release-dispatch-inputs/v1",
+    kind: "aurotrone.full-release-dispatch-inputs/v1",
     ...context,
     inputsDigest: `sha256:${createHash("sha256").update(canonical).digest("hex")}`,
   });

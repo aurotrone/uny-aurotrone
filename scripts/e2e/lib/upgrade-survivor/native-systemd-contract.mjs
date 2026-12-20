@@ -63,7 +63,7 @@ export function planNativeUpgradeSurvivor({ flow = "systemd", baselines = ["2026
     );
     return {
       flow,
-      baseline: `o@${version}`,
+      baseline: `aurotrone@${version}`,
       version,
       updateArgs: classifyReleaseTrain(parsed) === "extended-stable" ? ["--channel", "stable"] : [],
     };
@@ -74,12 +74,12 @@ export function assertNativeUnit(unit, { home, uid }) {
   assert.equal(unit.ActiveState, "active", "Native unit is not active");
   assert.equal(unit.SubState, "running", "Native unit is not running");
   assert(Number(unit.MainPID) > 0, "Native unit has no MainPID");
-  assert.equal(unit.FragmentPath, `${home}/.config/systemd/user/o-gateway.service`);
+  assert.equal(unit.FragmentPath, `${home}/.config/systemd/user/aurotrone-gateway.service`);
   assert(
     unit.ControlGroup.startsWith(`/user.slice/user-${uid}.slice/user@${uid}.service/`),
     "Gateway is outside the native user manager",
   );
-  assert(unit.ControlGroup.endsWith("/o-gateway.service"));
+  assert(unit.ControlGroup.endsWith("/aurotrone-gateway.service"));
 }
 
 export function inspectNativeSystemState({ state, uid, packageRoot }) {
@@ -99,8 +99,8 @@ export function inspectNativeSystemState({ state, uid, packageRoot }) {
   const expected = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")).aurotrone
     .schemaVersions;
   const schemas = [
-    ["state", path.join(state, "state/o.sqlite")],
-    ["agent", path.join(state, "agents/main/agent/o-agent.sqlite")],
+    ["state", path.join(state, "state/aurotrone.sqlite")],
+    ["agent", path.join(state, "agents/main/agent/aurotrone-agent.sqlite")],
   ].map(([role, file]) =>
     readDatabase(file, (db) => {
       const version = db.prepare("PRAGMA user_version").get().user_version;

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { assert, expect, it, vi } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginInstallRoots, withPluginInstallRoots } from "./install-root-context.js";
 import { resolveInstalledPluginIndexStateDatabaseOptions } from "./installed-plugin-index-store-path.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
@@ -17,7 +17,7 @@ import { withPluginSourceCaptureStorage } from "./plugin-source-capture-context.
 it.each(["pending", "settled", "different prototype"] as const)(
   "attaches the native generation's host with a %s receipt",
   async (kind) => {
-    await withOTestState({ label: "native-publication-attach" }, async (state) => {
+    await withAurotroneTestState({ label: "native-publication-attach" }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("installed"), true);
       const host = createSdkHost(state.path("host"), "original");
@@ -60,7 +60,7 @@ it.each(["pending", "settled", "different prototype"] as const)(
 );
 
 it("keeps run-scoped capture receipts out of the shared installed index", async () => {
-  await withOTestState({ label: "native-publication-run-scoped" }, async (state) => {
+  await withAurotroneTestState({ label: "native-publication-run-scoped" }, async (state) => {
     await using resources = captureResources();
     const fixture = createFixture(state.path("installed"), true);
     await writePersistedInstalledPluginIndex(fixture.index, { stateDir: state.stateDir });

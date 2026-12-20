@@ -12,6 +12,6 @@ type SessionMcpRuntimeOwner = {
 };
 
 export const sessionMcpRuntimeOwners = resolveGlobalSingleton(
-  Symbol.for("o.sessionMcpRuntimeOwners"),
+  Symbol.for("aurotrone.sessionMcpRuntimeOwners"),
   () => new WeakMap<SessionMcpRuntime, SessionMcpRuntimeOwner>(),
 );

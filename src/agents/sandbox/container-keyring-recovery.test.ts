@@ -50,7 +50,7 @@ vi.mock("../../process/exec.js", async (original) => ({
               Id: id("a"),
               State: { Running: true, Paused: false },
               ReadonlyRootfs: true,
-              Labels: { "o.configHash": "hash" },
+              Labels: { "aurotrone.configHash": "hash" },
               Mounts: [],
               Tmpfs: {},
             })

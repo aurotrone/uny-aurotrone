@@ -10,13 +10,13 @@ import {
   SQLITE_WORKER_MAX_MESSAGE_BYTES,
   type SqliteWorkerCommand,
 } from "../infra/sqlite-worker-contract.js";
-import { captureOStateDatabaseReadAdmission } from "../state/o-state-db-cache.js";
+import { captureAurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-cache.js";
 import type {
-  OStateDatabase,
-  OStateDatabaseOptions,
-} from "../state/o-state-db-contract.js";
-import { hasOStateTablesBeyondStartupCheckpoint } from "../state/o-state-db-schema-helpers.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db-contract.js";
+import { hasAurotroneStateTablesBeyondStartupCheckpoint } from "../state/aurotrone-state-db-schema-helpers.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type {
   PluginStateOperationCommit,
   PluginStateOperationInput,
@@ -186,7 +186,7 @@ export function readPluginStateCommand(
   } catch (error) {
     if (
       isMissingPluginStateTableError(error) &&
-      !hasOStateTablesBeyondStartupCheckpoint(store.db)
+      !hasAurotroneStateTablesBeyondStartupCheckpoint(store.db)
     ) {
       switch (command.type) {
         case "pluginState.lookup":
@@ -255,14 +255,14 @@ export async function preparePluginStateOperation(input: PluginStateOperationInp
 
 export function executePluginStateCommand<Key extends keyof PluginStateWriteOperations>(
   command: { type: Key; input: PluginStateWriteOperations[Key]["input"] },
-  options: OStateDatabaseOptions & { path: string },
-  openDatabase: () => OStateDatabase,
+  options: AurotroneStateDatabaseOptions & { path: string },
+  openDatabase: () => AurotroneStateDatabase,
   hasRetainedDatabase: boolean,
 ): PluginStateWriteOperations[Key]["output"];
 export function executePluginStateCommand(
   command: SqliteWorkerCommand<PluginStateWriteOperations>,
-  options: OStateDatabaseOptions & { path: string },
-  openDatabase: () => OStateDatabase,
+  options: AurotroneStateDatabaseOptions & { path: string },
+  openDatabase: () => AurotroneStateDatabase,
   hasRetainedDatabase: boolean,
 ): PluginStateWriteOperations[keyof PluginStateWriteOperations]["output"] {
   const description = pluginStateWorkerOperations[command.type];
@@ -361,7 +361,7 @@ export function executePluginStateCommand(
       const database = openDatabase();
       admit("transaction");
       return ok(
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           (store) => {
             const result = withPluginStateWorkerReceipt(
               store.db,
@@ -397,7 +397,7 @@ export function executePluginStateCommand(
       return failure(error);
     }
   }
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   try {
     database = openDatabase();
   } catch (error) {
@@ -418,7 +418,7 @@ export function executePluginStateCommand(
       admit("transaction");
       return ok(
         runSqliteReadSnapshotSync(database.db, () => {
-          const source = captureOStateDatabaseReadAdmission(database.path);
+          const source = captureAurotroneStateDatabaseReadAdmission(database.path);
           source.assertCurrent();
           const result = observePluginStateEntry(database, command.input, source.identity.key);
           source.assertCurrent();
@@ -429,7 +429,7 @@ export function executePluginStateCommand(
     }
     if (command.type === "pluginState.replaceEntry") {
       admit("transaction");
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (store) => {
           withPluginStateWorkerReceipt(store.db, submitted, () =>
             deletePluginStateEntry(store.db, command.input),
@@ -439,7 +439,7 @@ export function executePluginStateCommand(
         { ...options, database },
       );
     }
-    const write = (store: OStateDatabase) => {
+    const write = (store: AurotroneStateDatabase) => {
       const result = withPluginStateWorkerReceipt(store.db, submitted, () => {
         switch (command.type) {
           case "pluginState.appendJournal":
@@ -449,7 +449,7 @@ export function executePluginStateCommand(
             return compareAndApplyPluginStateEntry(
               store,
               command.input,
-              captureOStateDatabaseReadAdmission(store.path).identity.key,
+              captureAurotroneStateDatabaseReadAdmission(store.path).identity.key,
             );
           case "pluginState.moveEntries":
             return movePluginStateEntries(store, command.input);
@@ -479,7 +479,7 @@ export function executePluginStateCommand(
     };
     const run = (operation: typeof write, busyTimeoutMs?: number) => {
       admit("transaction");
-      return runOStateWriteTransaction(
+      return runAurotroneStateWriteTransaction(
         operation,
         { ...options, database },
         { busyTimeoutMs },

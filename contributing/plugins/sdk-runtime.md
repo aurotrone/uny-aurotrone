@@ -1,6 +1,6 @@
 # Plugin runtime helpers for first-party plugins
 
-Contributor notes for SDK runtime helpers that only first-party or official plugins use. The public reference is [Plugin runtime helpers](https://docs.aurotrone.eu.cc/plugins/sdk-runtime).
+Contributor notes for SDK runtime helpers that only first-party or official plugins use. The public reference is [Plugin runtime helpers](https://docs.aurotrone.ai/plugins/sdk-runtime).
 
 ## SQLite
 
@@ -78,14 +78,14 @@ retention remain unchanged, so this cutover requires no data migration.
 
 ## Per-agent SQLite writes
 
-Public summary: [State and system](https://docs.aurotrone.eu.cc/plugins/sdk-runtime/state-and-system#per-agent-sqlite-writes).
+Public summary: [State and system](https://docs.aurotrone.ai/plugins/sdk-runtime/state-and-system#per-agent-sqlite-writes).
 
 Bundled and official plugins that already use the private `sqlite-runtime`
 facade use `openAurotroneAgentSqliteWorkerStoreV2` with required live authority.
 Send serializable domain commands to its paired backend, explicitly await
 `prepare()` when creation is required, and close the store after accepted work
 settles. `executeExisting` preserves absence. See the
-[native SQLite migration](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes).
+[native SQLite migration](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes).
 This remains an internal runtime facade, not a typed public SDK entrypoint for
 third-party plugins.
 
@@ -106,7 +106,7 @@ operations before using the resulting model or thinking state. Other
 SessionManager transcript writes use their awaited `Async` companions through
 the same shared SQLite worker. They retain the caller's live write authority,
 commit before dependent publication, and preserve the loaded view on failure
-before commit. See the [complete session migration table](https://docs.aurotrone.eu.cc/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
+before commit. See the [complete session migration table](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
 
 Use `await SessionManager.appendMessageToTranscriptAsync(...)` for static appends
 of ordinary, custom, or Bash execution messages. It resolves to the persisted
@@ -256,4 +256,4 @@ lease, or coordinate unrelated processes. Raw SQLite calls outside admission byp
 synchronous APIs do not become asynchronous automatically. A rejected stale-owner
 write must return to its lifecycle owner for recovery, not retry with a replacement
 handle. For storage design and migration requirements, see
-[Database schemas](https://docs.aurotrone.eu.cc/reference/database-schemas).
+[Database schemas](https://docs.aurotrone.ai/reference/database-schemas).

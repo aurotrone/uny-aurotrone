@@ -7,7 +7,7 @@ import { getCliPluginInvocationResources } from "../cli/runtime-cleanup-scope.js
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getDatabaseEngineSelection,
   installDatabaseEngineSelection,
@@ -24,7 +24,7 @@ import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import type { PluginLoadOptions } from "./loader.js";
 import {
   acquirePluginRegistryForInspection,
-  loadOPluginCliRegistry,
+  loadAurotronePluginCliRegistry,
   loadPluginRegistryHandle,
 } from "./loader.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -41,12 +41,12 @@ import {
   type PluginRuntimeLoadContext,
 } from "./runtime/load-context.js";
 import { resolvePluginRuntimeLoadContext } from "./runtime/load-context.resolve.js";
-import type { OPluginCliContext, OPluginCliRootCommandDescriptor } from "./types.js";
+import type { AurotronePluginCliContext, AurotronePluginCliRootCommandDescriptor } from "./types.js";
 
 export type PluginCliLoaderOptions = Pick<PluginLoadOptions, "pluginSdkResolution">;
 
 export type PluginCliPublicLoadParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   loaderOptions?: PluginCliLoaderOptions;
   primaryCommand?: string;
@@ -56,9 +56,9 @@ export type PluginCliPublicLoadParams = {
 export type PluginCliCommandGroupEntry = {
   pluginId: string;
   parentPath: readonly string[];
-  placeholders: readonly OPluginCliRootCommandDescriptor[];
+  placeholders: readonly AurotronePluginCliRootCommandDescriptor[];
   names: readonly string[];
-  register: (program: OPluginCliContext["program"]) => Promise<void>;
+  register: (program: AurotronePluginCliContext["program"]) => Promise<void>;
 };
 
 const log = createSubsystemLogger("plugins/cli-registry-loader");
@@ -248,7 +248,7 @@ async function loadPluginCliMetadataRegistryWithContext(
       ? prepared.resources.acquire(() =>
           acquirePluginRegistryForInspection({ ...options, mode: "cli-metadata" }),
         )
-      : loadOPluginCliRegistry(options);
+      : loadAurotronePluginCliRegistry(options);
   }));
   return prepared.withCache(() => appendPluginRecoveryCliRegistrars(prepared, registry));
 }
@@ -403,7 +403,7 @@ async function loadPluginCliCommandRegistryWithContext(params: {
 
 export async function loadPluginCliDescriptors(
   params: Omit<PluginCliPublicLoadParams, "loaderOptions">,
-): Promise<OPluginCliRootCommandDescriptor[]> {
+): Promise<AurotronePluginCliRootCommandDescriptor[]> {
   try {
     const prepared = resolvePreparedPluginCliLoad(params);
     const registry = await loadPluginCliMetadataRegistryWithContext(

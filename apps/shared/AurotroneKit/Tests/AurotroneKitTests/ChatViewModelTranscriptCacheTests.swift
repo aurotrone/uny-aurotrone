@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private func liveHistoryMessage(role: String, text: String, timestamp: Double) -> AnyCodable {
     AnyCodable([
@@ -12,16 +12,16 @@ private func liveHistoryMessage(role: String, text: String, timestamp: Double) -
     ] as [String: Any])
 }
 
-private func visibleTexts(_ vm: OChatViewModel) async -> [String] {
+private func visibleTexts(_ vm: AurotroneChatViewModel) async -> [String] {
     await MainActor.run { vm.messages.map { $0.content.compactMap(\.text).joined() } }
 }
 
 private func historyPayload(
     sessionKey: String,
     sessionID: String = "sess-live",
-    messages: [AnyCodable] = []) -> OChatHistoryPayload
+    messages: [AnyCodable] = []) -> AurotroneChatHistoryPayload
 {
-    OChatHistoryPayload(
+    AurotroneChatHistoryPayload(
         sessionKey: sessionKey,
         sessionId: sessionID,
         messages: messages,
@@ -29,16 +29,16 @@ private func historyPayload(
 }
 
 /// In-memory per-instance stub matching the cache seam.
-private actor TestTranscriptCache: OChatTranscriptCache {
-    private var transcripts: [String: [OChatMessage]]
-    private var sessions: [OChatSessionEntry]
+private actor TestTranscriptCache: AurotroneChatTranscriptCache {
+    private var transcripts: [String: [AurotroneChatMessage]]
+    private var sessions: [AurotroneChatSessionEntry]
     private let transcriptGate: OutboxTestGate?
     private let loadSessionsHook: (@Sendable () async -> Void)?
-    private(set) var storedTranscripts: [[OChatMessage]] = []
+    private(set) var storedTranscripts: [[AurotroneChatMessage]] = []
 
     init(
-        transcripts: [String: [OChatMessage]] = [:],
-        sessions: [OChatSessionEntry] = [],
+        transcripts: [String: [AurotroneChatMessage]] = [:],
+        sessions: [AurotroneChatSessionEntry] = [],
         transcriptGate: OutboxTestGate? = nil,
         loadSessionsHook: (@Sendable () async -> Void)? = nil)
     {
@@ -48,33 +48,33 @@ private actor TestTranscriptCache: OChatTranscriptCache {
         self.loadSessionsHook = loadSessionsHook
     }
 
-    func loadSessions() async -> [OChatSessionEntry] {
+    func loadSessions() async -> [AurotroneChatSessionEntry] {
         let snapshot = self.sessions
         await self.loadSessionsHook?()
         return snapshot
     }
 
-    func loadSessions(agentID _: String?) async -> [OChatSessionEntry] {
+    func loadSessions(agentID _: String?) async -> [AurotroneChatSessionEntry] {
         await self.loadSessions()
     }
 
-    func loadTranscript(sessionKey: String) async -> [OChatMessage] {
+    func loadTranscript(sessionKey: String) async -> [AurotroneChatMessage] {
         await self.transcriptGate?.wait()
         return self.transcripts[sessionKey] ?? []
     }
 
-    func storeSessions(_ sessions: [OChatSessionEntry]) async {
+    func storeSessions(_ sessions: [AurotroneChatSessionEntry]) async {
         self.sessions = sessions
     }
 
-    func storeSessions(_ sessions: [OChatSessionEntry], agentID _: String?) async {
+    func storeSessions(_ sessions: [AurotroneChatSessionEntry], agentID _: String?) async {
         await self.storeSessions(sessions)
     }
 
     func storeCanonicalTranscript(
         sessionKey: String,
         agentID _: String?,
-        messages: [OChatMessage],
+        messages: [AurotroneChatMessage],
         canonicalMessageIdempotencyKeys _: Set<String>) async
     {
         self.transcripts[sessionKey] = messages
@@ -84,48 +84,48 @@ private actor TestTranscriptCache: OChatTranscriptCache {
 
 /// Old conformers compile through the protocol defaults but cannot partition
 /// selected-agent rosters, so scoped access must never reach this storage.
-private actor LegacyTranscriptCache: OChatTranscriptCache {
-    private var sessions: [OChatSessionEntry]
+private actor LegacyTranscriptCache: AurotroneChatTranscriptCache {
+    private var sessions: [AurotroneChatSessionEntry]
 
-    init(sessions: [OChatSessionEntry] = []) {
+    init(sessions: [AurotroneChatSessionEntry] = []) {
         self.sessions = sessions
     }
 
-    func loadSessions() async -> [OChatSessionEntry] {
+    func loadSessions() async -> [AurotroneChatSessionEntry] {
         self.sessions
     }
 
-    func loadTranscript(sessionKey _: String) async -> [OChatMessage] {
+    func loadTranscript(sessionKey _: String) async -> [AurotroneChatMessage] {
         []
     }
 
-    func storeSessions(_ sessions: [OChatSessionEntry]) async {
+    func storeSessions(_ sessions: [AurotroneChatSessionEntry]) async {
         self.sessions = sessions
     }
 
     func storeCanonicalTranscript(
         sessionKey _: String,
         agentID _: String?,
-        messages _: [OChatMessage],
+        messages _: [AurotroneChatMessage],
         canonicalMessageIdempotencyKeys _: Set<String>) async
     {}
 }
 
 /// Minimal FIFO transport whose history responses can be gated during cold open.
-private final class GatedHistoryChatTransport: @unchecked Sendable, OChatTransport {
-    private let historyResult: @Sendable (String, Int) async throws -> OChatHistoryPayload
+private final class GatedHistoryChatTransport: @unchecked Sendable, AurotroneChatTransport {
+    private let historyResult: @Sendable (String, Int) async throws -> AurotroneChatHistoryPayload
     private let historyRequestLock = NSLock()
     private var historyRequestCount = 0
     private var historyRequestWaiters: [(Int, CheckedContinuation<Void, Never>)] = []
-    private let stream: AsyncStream<OChatTransportEvent>
-    private let continuation: AsyncStream<OChatTransportEvent>.Continuation
+    private let stream: AsyncStream<AurotroneChatTransportEvent>
+    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
 
-    init(historyResult: @escaping @Sendable (String, Int) async throws -> OChatHistoryPayload) {
+    init(historyResult: @escaping @Sendable (String, Int) async throws -> AurotroneChatHistoryPayload) {
         self.historyResult = historyResult
         (self.stream, self.continuation) = AsyncStream.makeStream()
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         let requestNumber = self.historyRequestLock.withLock {
             self.historyRequestCount += 1
             self.historyRequestWaiters.removeAll { count, continuation in
@@ -159,24 +159,24 @@ private final class GatedHistoryChatTransport: @unchecked Sendable, OChatTranspo
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
-        OChatSendResponse(runId: idempotencyKey, status: "accepted")
+        AurotroneChatSendResponse(runId: idempotencyKey, status: "accepted")
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        OChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
+        AurotroneChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 }
@@ -188,10 +188,10 @@ private func makeViewModel(
     sessionKey: String = "main",
     transport: GatedHistoryChatTransport,
     activeAgentID: String? = nil,
-    cache: any OChatTranscriptCache,
-    load: Bool = true) -> OChatViewModel
+    cache: any AurotroneChatTranscriptCache,
+    load: Bool = true) -> AurotroneChatViewModel
 {
-    let vm = OChatViewModel(
+    let vm = AurotroneChatViewModel(
         sessionKey: sessionKey,
         transport: transport,
         activeAgentId: activeAgentID,
@@ -204,7 +204,7 @@ struct ChatViewModelTranscriptCacheTests {
     @Test(arguments: [false, true])
     @MainActor
     func cachedOpeningUsesBundledHistoryUnlessInvalidated(invalidated: Bool) async {
-        let cached = OChatMessage(
+        let cached = AurotroneChatMessage(
             role: "assistant", content: [.init(type: "text", text: "cached")], timestamp: 1)
         let live = historyPayload(
             sessionKey: "main", messages: [liveHistoryMessage(role: "assistant", text: "fresh", timestamp: 2)])
@@ -232,7 +232,7 @@ struct ChatViewModelTranscriptCacheTests {
     @Test
     @MainActor
     func invalidationDuringOpeningPageWaitDoesNotReadRetiredHistory() async {
-        let cached = OChatMessage(
+        let cached = AurotroneChatMessage(
             role: "assistant", content: [.init(type: "text", text: "cached")], timestamp: 1)
         let cache = TestTranscriptCache(transcripts: ["main": [cached]])
         let transport = GatedHistoryChatTransport { _, _ in
@@ -266,7 +266,7 @@ struct ChatViewModelTranscriptCacheTests {
                 var iterator = historyGate.makeAsyncIterator()
                 _ = await iterator.next()
             }
-            return OChatHistoryPayload(
+            return AurotroneChatHistoryPayload(
                 sessionKey: key,
                 sessionId: "canonical-session",
                 messages: request == 1
@@ -275,7 +275,7 @@ struct ChatViewModelTranscriptCacheTests {
                 sessionInfo: .init(hasActiveRun: false, key: "agent:main:main", agentId: "main"),
                 deltaCursor: request == 1 ? "accepted-cursor" : nil)
         }
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "main",
             transport: transport,
             activeAgentId: "main",
@@ -314,14 +314,14 @@ struct ChatViewModelTranscriptCacheTests {
                 var iterator = historyGate.makeAsyncIterator()
                 _ = await iterator.next()
             }
-            return OChatHistoryPayload(
+            return AurotroneChatHistoryPayload(
                 sessionKey: key,
                 sessionId: "initial-session",
                 messages: [liveHistoryMessage(role: "assistant", text: "Known owner", timestamp: 1)],
                 thinkingLevel: nil,
                 sessionInfo: .init(hasActiveRun: false, key: "agent:main:main", agentId: "main"))
         }
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { vm.detachTransport() }
         vm.load()
         await vm.bootstrapTask?.value
@@ -336,10 +336,10 @@ struct ChatViewModelTranscriptCacheTests {
     @Test @MainActor
     func `retained presentation cannot keep a deleted answer on a foreground refresh`() async {
         let transport = GatedHistoryChatTransport { key, _ in
-            OChatHistoryPayload(
+            AurotroneChatHistoryPayload(
                 sessionKey: key, sessionId: "empty-session", messages: [], thinkingLevel: nil)
         }
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { vm.detachTransport() }
         vm.replaceMessages([
             cacheMessage(role: "user", text: "Earlier question", timestamp: 1),
@@ -392,19 +392,19 @@ struct ChatViewModelTranscriptCacheTests {
         let (store, _, directory) = try makeOutboxStore()
         defer { try? FileManager.default.removeItem(at: directory) }
         let now = Date().timeIntervalSince1970
-        let photo = try OChatOutboxAttachment(
+        let photo = try AurotroneChatOutboxAttachment(
             type: "image",
             mimeType: "image/jpeg",
             fileName: "photo.jpg",
             data: makeChatAttachmentJPEG(width: 32, height: 24))
-        let audio = OChatOutboxAttachment(
+        let audio = AurotroneChatOutboxAttachment(
             type: "audio", mimeType: "audio/mp4", fileName: "clip.m4a", data: Data([1, 2]), durationSeconds: 4.5)
         let first = outboxCommand(id: "first", text: "Question", attachments: [photo, audio], createdAt: now)
         let second = outboxCommand(id: "second", text: "Earlier", createdAt: now + 1)
         try #require(await store.enqueueCommand(first))
         try #require(await store.enqueueCommand(second))
-        let saved = try JSONDecoder().decode(OChatMessage.self, from: Data("""
-        {"role":"user","timestamp":1000,"content":[{"type":"text","text":"Question"}],"__o":{
+        let saved = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data("""
+        {"role":"user","timestamp":1000,"content":[{"type":"text","text":"Question"}],"__aurotrone":{
           "idempotencyKey":"first:user","media":[
             {"url":"media://inbound/photo.jpg","kind":"image","contentType":"image/jpeg"},
             {"url":"media://inbound/clip.m4a","kind":"audio"}
@@ -490,20 +490,20 @@ struct ChatViewModelTranscriptCacheTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let a = try makeChatAttachmentJPEG(width: 32, height: 16)
         let b = try makeChatAttachmentJPEG(width: 16, height: 32)
-        func photo(_ name: String, _ data: Data) -> OChatOutboxAttachment {
-            OChatOutboxAttachment(type: "image", mimeType: "image/jpeg", fileName: name, data: data)
+        func photo(_ name: String, _ data: Data) -> AurotroneChatOutboxAttachment {
+            AurotroneChatOutboxAttachment(type: "image", mimeType: "image/jpeg", fileName: name, data: data)
         }
         let album = outboxCommand(id: "album", text: "Album", attachments: [photo("A.jpg", a), photo("B.jpg", b)])
         let ambiguous = outboxCommand(
             id: "ambiguous", text: "Ambiguous", attachments: [photo("same.jpg", a), photo("same.jpg", b)])
         try #require(await store.enqueueCommand(album))
         try #require(await store.enqueueCommand(ambiguous))
-        let messages = try JSONDecoder().decode([OChatMessage].self, from: Data("""
-        [{"role":"user","timestamp":1,"content":[{"type":"text","text":"Album"}],"__o":{
+        let messages = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data("""
+        [{"role":"user","timestamp":1,"content":[{"type":"text","text":"Album"}],"__aurotrone":{
           "idempotencyKey":"album:user","media":[
             {"url":"media://inbound/B.jpg","kind":"image","contentType":"image/jpeg"},
             {"url":"media://inbound/A.jpg","kind":"image","contentType":"image/jpeg"}]}},
-         {"role":"user","timestamp":2,"content":[{"type":"text","text":"Ambiguous"}],"__o":{
+         {"role":"user","timestamp":2,"content":[{"type":"text","text":"Ambiguous"}],"__aurotrone":{
           "idempotencyKey":"ambiguous:user","media":[
             {"url":"media://inbound/one.jpg","kind":"image","fileName":"same.jpg"},
             {"url":"media://inbound/two.jpg","kind":"image","fileName":"same.jpg"}]}}]
@@ -574,7 +574,7 @@ struct ChatViewModelTranscriptCacheTests {
         vm.detachTransport()
         await settleComposerDraft(vm)
         try databases.close()
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let restored = await makeOutboxViewModel(
             transport: OutboxTestTransport(healthy: false), outbox: reopened.store(gatewayID: "gw-test"))
@@ -652,8 +652,8 @@ struct ChatViewModelTranscriptCacheTests {
     }
 
     @Test @MainActor func `late cache prepaint cannot replace a live transient roster row`() async throws {
-        func rows(_ label: String, date: Int) throws -> [OChatSessionEntry] {
-            try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        func rows(_ label: String, date: Int) throws -> [AurotroneChatSessionEntry] {
+            try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
             {"sessions":[{"key":"agent:main:thread","agentId":"main","sessionId":"thread",
             "label":"\#(label)","updatedAt":\#(date)}]}
             """#.utf8)).sessions
@@ -724,7 +724,7 @@ struct ChatViewModelTranscriptCacheTests {
         var startedIterator = started.makeAsyncIterator()
         var global = cacheSessionEntry(key: "global", updatedAt: 1000)
         global.agentId = "main"
-        global.observerDigest = OChatSessionObserverDigest(
+        global.observerDigest = AurotroneChatSessionObserverDigest(
             agentId: "main",
             runId: "run-main",
             revision: 3,
@@ -769,7 +769,7 @@ struct ChatViewModelTranscriptCacheTests {
 
     @Test func `legacy cache cannot paint an ownerless roster for either selected agent`() async throws {
         var global = cacheSessionEntry(key: "global", updatedAt: 1000)
-        global.observerDigest = OChatSessionObserverDigest(
+        global.observerDigest = AurotroneChatSessionObserverDigest(
             runId: "run-legacy",
             revision: 3,
             updatedAt: 1000,
@@ -861,7 +861,7 @@ struct ChatViewModelTranscriptCacheTests {
         active.runtimeMs = 1000
         active.outputTokens = 42
 
-        let projected = OChatViewModel.durableSessionCacheProjection(active)
+        let projected = AurotroneChatViewModel.durableSessionCacheProjection(active)
         #expect(projected.status == nil)
         #expect(projected.hasActiveRun == nil)
         #expect(projected.activeRunIds == nil)
@@ -876,7 +876,7 @@ struct ChatViewModelTranscriptCacheTests {
         terminal.hasActiveRun = false
         terminal.activeRunIds = []
         terminal.hasActiveSubagentRun = false
-        let terminalProjection = OChatViewModel.durableSessionCacheProjection(terminal)
+        let terminalProjection = AurotroneChatViewModel.durableSessionCacheProjection(terminal)
         #expect(terminalProjection.status == "done")
         #expect(terminalProjection.startedAt == 1000)
     }

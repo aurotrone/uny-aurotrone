@@ -5,7 +5,7 @@ import path from "node:path";
 import { clearTimeout as clearRealTimeout, setTimeout as realTimeout } from "node:timers";
 import { pathToFileURL } from "node:url";
 import { inspect } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runQaGatewayCliCommand } from "./gateway-child-command.js";
 import { QaGatewayChildLifecycle } from "./gateway-child-lifecycle.js";
@@ -364,8 +364,8 @@ describe.skipIf(process.platform === "win32")("packaged QA bootstrap lifetime", 
         AUROTRONE_PROFILE: "operator-patch",
         NODE_OPTIONS: "--no-warnings",
         Node_Options: "--trace-warnings",
-        O_Build_Private_QA: "foreign",
-        O_Enable_Private_QA_Cli: "foreign",
+        Aurotrone_Build_Private_QA: "foreign",
+        Aurotrone_Enable_Private_QA_Cli: "foreign",
         QA_CLI_MARKER: "gateway",
       },
     });

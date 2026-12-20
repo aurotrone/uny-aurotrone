@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Shared device and platform info for Settings, gateway node payloads, and device status.
 enum DeviceInfoHelper {
@@ -22,7 +22,7 @@ enum DeviceInfoHelper {
 
     /// Canonical app version when present, otherwise the Apple marketing version.
     static func appVersion() -> String {
-        (Bundle.main.infoDictionary?["OCanonicalVersion"] as? String)
+        (Bundle.main.infoDictionary?["AurotroneCanonicalVersion"] as? String)
             ?? (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
             ?? "dev"
     }
@@ -34,7 +34,7 @@ enum DeviceInfoHelper {
     }
 
     /// Display string for Settings: "1.2.3" or "1.2.3 (456)" when build differs.
-    static func AurotroneVersionString() -> String {
+    static func openAuroVersionString() -> String {
         let version = self.appVersion()
         let build = self.appBuild()
         if build.isEmpty || build == version {
@@ -48,6 +48,6 @@ enum DeviceInfoHelper {
     {
         ArtifactBuildInfo(
             infoDictionary: infoDictionary,
-            versionKeys: ["OCanonicalVersion", "CFBundleShortVersionString"])
+            versionKeys: ["AurotroneCanonicalVersion", "CFBundleShortVersionString"])
     }
 }

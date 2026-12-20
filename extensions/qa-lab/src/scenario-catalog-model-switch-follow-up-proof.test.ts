@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it } from "vitest";
 import { normalizeModelRef, splitModelRef } from "./model-switch.test-support.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";

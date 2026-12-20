@@ -15,7 +15,7 @@ describe("sandbox common smoke workflow", () => {
           evaluateWorkflowRunner(selector, {
             eventName,
             runnerBackend,
-            headRepository: "o/o",
+            headRepository: "aurotrone/aurotrone",
           }),
         ).toBe(
           runnerBackend === "boat" || runnerBackend === "github"
@@ -27,7 +27,7 @@ describe("sandbox common smoke workflow", () => {
         evaluateWorkflowRunner(selector, {
           eventName: "pull_request",
           runnerBackend,
-          headRepository: "contributor/o",
+          headRepository: "contributor/aurotrone",
         }),
       ).toBe("ubuntu-24.04");
     }
@@ -35,17 +35,17 @@ describe("sandbox common smoke workflow", () => {
 
   it("bounds Docker build and run smoke steps", () => {
     expect(workflow).toContain(
-      "timeout --kill-after=30s 5m docker build -t o-sandbox-smoke-base:trixie-slim -",
+      "timeout --kill-after=30s 5m docker build -t aurotrone-sandbox-smoke-base:trixie-slim -",
     );
     expect(workflow).toContain(
-      "timeout --kill-after=30s 2m docker run --rm o-sandbox-common-smoke:trixie-slim",
+      "timeout --kill-after=30s 2m docker run --rm aurotrone-sandbox-common-smoke:trixie-slim",
     );
     expect(workflow).toContain("node --version");
     expect(workflow).toContain("pnpm --version");
     expect(workflow).not.toContain("INSTALL_PNPM=0");
-    expect(workflow).not.toMatch(/(^|\n)\s+docker build -t o-sandbox-smoke-base/u);
+    expect(workflow).not.toMatch(/(^|\n)\s+docker build -t aurotrone-sandbox-smoke-base/u);
     expect(workflow).not.toContain(
-      'u="$(docker run --rm o-sandbox-common-smoke:trixie-slim',
+      'u="$(docker run --rm aurotrone-sandbox-common-smoke:trixie-slim',
     );
   });
 });

@@ -6,6 +6,6 @@ const animation = `@keyframes tabstrip-pulse {
   }
 }`;
 
-export const nativePanelTabStripCss = `:is(o-terminal-panel, o-browser-panel, o-desktop-panel, o-link-reader-panel) {
+export const nativePanelTabStripCss = `:is(aurotrone-terminal-panel, aurotrone-browser-panel, aurotrone-desktop-panel, aurotrone-link-reader-panel) {
 ${rules}
 }\n${animation}`;

@@ -97,7 +97,7 @@ Group chats are supported by the plugin (`chatTypes: ["direct", "group"]`) and g
   - Zalo sends events with an `X-Bot-Api-Secret-Token` header, checked with a constant-time comparison.
   - Gateway HTTP handles webhook requests at `channels.zalo.webhookPath` (defaults to the webhook URL's path).
   - Requests must use `Content-Type: application/json` (or a `+json` media type).
-  - Aurotrone returns HTTP 200 only after it durably stores the raw event. Storage failures return HTTP 500. The durable `200` carries `x-o-delivery-accepted: durable`. Reverse proxies can require that header to distinguish Aurotrone acceptance from a generic `200`. Authentication, validation, and storage-error responses omit it.
+  - Aurotrone returns HTTP 200 only after it durably stores the raw event. Storage failures return HTTP 500. The durable `200` carries `x-aurotrone-delivery-accepted: durable`. Reverse proxies can require that header to distinguish Aurotrone acceptance from a generic `200`. Authentication, validation, and storage-error responses omit it.
   - getUpdates polling and webhook are mutually exclusive per Zalo API docs.
 
 ## Supported message types

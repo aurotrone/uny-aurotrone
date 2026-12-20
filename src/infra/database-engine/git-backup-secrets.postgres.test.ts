@@ -16,13 +16,13 @@ import {
   dumpGitBackupDatabase,
   restoreGitBackupDirectory,
 } from "../../snapshot/git-backup-codec.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { agentPortProvider } from "./agent-port.js";
 import { materializeDatabasePort } from "./port.worker.js";
 import { statePortProvider } from "./state-port.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const secret = "synthetic-secret-must-not-appear-in-export";
 const retainedPluginRows = [
@@ -43,7 +43,7 @@ describe.skipIf(!connection)("Git backup secret exclusion across engines", () =>
   ] as const)(
     "redacts the same $family rows and fields with generic scope=$generic, including deleted bytes",
     async ({ family, generic }) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prefix: "git-secrets-" },
         async (state) => {
           const config = { database: { engine: "postgres" as const, postgres: { connection } } };
@@ -152,7 +152,7 @@ describe.skipIf(!connection)("Git backup secret exclusion across engines", () =>
                 )
                 .run(secret);
               const catalog = JSON.stringify({
-                generatedBy: "o-plugin-model-catalog-v1",
+                generatedBy: "aurotrone-plugin-model-catalog-v1",
                 providers: {
                   fixture: {
                     apiKey: secret,
@@ -188,10 +188,10 @@ describe.skipIf(!connection)("Git backup secret exclusion across engines", () =>
             {
               using anchor = openNodeSqliteDatabase(anchorPath);
               anchor.exec(
-                "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+                "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
               );
               anchor
-                .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+                .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
                 .run(storeId, namespace);
             }
             const sqliteDir = state.path("sqlite-git");

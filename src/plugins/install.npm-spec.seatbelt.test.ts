@@ -15,9 +15,9 @@ import { startStaticRegistry, type RegistryPackage } from "./test-helpers/npm-re
 const tempDirs = createTempDirTracker();
 const servers: http.Server[] = [];
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
-const pluginName = "o-seatbelt-fixture";
-const nativeName = "@o-seatbelt/tool";
-const platformName = "@o-seatbelt/tool-platform";
+const pluginName = "aurotrone-seatbelt-fixture";
+const nativeName = "@aurotrone-seatbelt/tool";
+const platformName = "@aurotrone-seatbelt/tool-platform";
 const installerUrl = new URL("./install.ts", import.meta.url);
 
 type DenialObservation = {
@@ -94,7 +94,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
     "updates a complete required native platform package while Seatbelt denies execution in the install stage",
     { timeout: 240_000 },
     async () => {
-      const root = tempDirs.make("o-seatbelt-npm-");
+      const root = tempDirs.make("aurotrone-seatbelt-npm-");
       const stateDir = path.join(root, "state");
       const projectsDir = path.join(stateDir, "npm", "projects");
       const controlStage = path.join(projectsDir, ".aurotrone-install-stage-control");
@@ -242,7 +242,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
           JSON.stringify({ name: pluginName, version, type: "module", ...pluginMetadata }),
         );
         await fs.writeFile(
-          path.join(pluginDir, "o.plugin.json"),
+          path.join(pluginDir, "aurotrone.plugin.json"),
           JSON.stringify({ id: pluginName, configSchema: { type: "object" } }),
         );
         await fs.writeFile(path.join(pluginDir, "dist/index.js"), "export {};\n");

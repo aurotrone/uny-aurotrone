@@ -36,7 +36,7 @@ function resolveWithEvents(obj: unknown, files: Record<string, unknown>) {
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 async function withFiles(files: Record<string, unknown> = {}) {
-  const root = dirs.make("o-includes-");
+  const root = dirs.make("aurotrone-includes-");
   const at = (name: string) => path.join(root, name);
   const write = async (name: string, content: unknown) => {
     await fs.mkdir(path.dirname(at(name)), { recursive: true });

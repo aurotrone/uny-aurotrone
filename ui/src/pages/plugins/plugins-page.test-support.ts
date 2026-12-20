@@ -518,7 +518,7 @@ export async function mountPage(
   );
   await settlePlugins();
   clearInitialInventory();
-  const page = mounted.container.querySelector("o-plugins-page") as TestPluginsPage;
+  const page = mounted.container.querySelector("aurotrone-plugins-page") as TestPluginsPage;
   if (!page) {
     throw new Error("Plugins page did not render its host element");
   }

@@ -78,8 +78,8 @@ async function captureCredentialPage(page: Page, fileName: string, rejected = fa
 
 async function acceptSecret({ page, gateway }: CredentialFlow, fileName: string) {
   await gateway.resolveDeferred("connect");
-  await page.locator("o-app-shell").waitFor();
-  expect(await page.locator("o-login-gate").count()).toBe(0);
+  await page.locator("aurotrone-app-shell").waitFor();
+  expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
   await captureCredentialPage(page, fileName);
 }
 
@@ -110,7 +110,7 @@ async function rejectInitialConnect(
     details: { code },
     message,
   });
-  await page.locator("o-login-gate").waitFor();
+  await page.locator("aurotrone-login-gate").waitFor();
 }
 
 suite.define(() => {
@@ -156,7 +156,7 @@ suite.define(() => {
       (await failure.locator(".login-gate__failure-raw").textContent())?.toLowerCase(),
     ).toContain("gateway password mismatch");
     expect(await failure.locator(".login-gate__failure-steps").isVisible()).toBe(true);
-    expect(await passwordFlow.page.locator("o-app-shell").count()).toBe(0);
+    expect(await passwordFlow.page.locator("aurotrone-app-shell").count()).toBe(0);
     await captureCredentialPage(passwordFlow.page, "02-password-rejected.png", true);
     await submitSecret(passwordFlow, "password-accepted-by-mock");
     await acceptSecret(passwordFlow, "03-password-recovered.png");

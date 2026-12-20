@@ -7,7 +7,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { closeMcpLoopbackServer } from "../../gateway/mcp-http.js";
 import * as mcp from "../../gateway/mcp-http.test-support.js";
 import type { CliBackendPlugin } from "../../plugins/cli-backend.types.js";
@@ -19,7 +19,7 @@ import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-trans
 import { createTestUserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import { testing as cliBackendsTesting } from "../cli-backends.test-support.js";
@@ -41,7 +41,7 @@ const { buildAnthropicCliBackend } = await loadBundledPluginFacade<{
 it.for(["opener", "other participant"] as const)(
   "keeps Claude steering and ordinary tools without lending the opener's proof: %s",
   async (author, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const root = state.workspaceDir;
       const sessionId = "shared-steering";
       const sessionKey = "agent:main:shared-steering";
@@ -50,7 +50,7 @@ it.for(["opener", "other participant"] as const)(
       const toolNames = ["factory_proof", "guarded_action"];
       const dir = path.join(root, plugin);
       const entry = path.join(dir, "index.cjs");
-      writeJsonFile(path.join(dir, "o.plugin.json"), {
+      writeJsonFile(path.join(dir, "aurotrone.plugin.json"), {
         id: plugin,
         configSchema: { type: "object" },
         contracts: { tools: toolNames },
@@ -80,7 +80,7 @@ it.for(["opener", "other participant"] as const)(
         });
       } };`,
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { workspace: root, skipBootstrap: true }, entries: { main: {} } },
         plugins: {
           allow: [plugin],

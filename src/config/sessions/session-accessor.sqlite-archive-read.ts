@@ -21,11 +21,11 @@ import {
   isSilentAssistantTranscriptMessage,
   readTerminalSourceReplyDeliveryMirror,
 } from "../../shared/chat-message-content.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import {
   hashSessionArchiveBytes,
   MAX_MATERIALIZED_ARCHIVE_BATCH_BYTES,
@@ -51,7 +51,7 @@ import { readSessionTranscriptHeaderStartedAt } from "./transcript-header.js";
 type ArchiveDatabase = Pick<DB, "session_transcript_archives">;
 
 function hasTranscriptArchiveInDatabase(
-  database: Pick<OAgentDatabase, "db" | "agentId">,
+  database: Pick<AurotroneAgentDatabase, "db" | "agentId">,
   target: Pick<TranscriptArchiveReadPlan, "logicalAgentId" | "sessionId" | "sessionKey">,
 ): boolean {
   return listTranscriptArchivesFromDatabase(
@@ -69,11 +69,11 @@ function hasTranscriptArchiveInDatabase(
 export async function readTranscriptArchivePresenceInWorker(
   request: TranscriptArchivePresenceRead,
 ): Promise<boolean> {
-  const { withOAgentDatabaseReadOnly } =
-    await import("../../state/o-agent-db-readonly.js");
-  const result = withOAgentDatabaseReadOnly(
+  const { withAurotroneAgentDatabaseReadOnly } =
+    await import("../../state/aurotrone-agent-db-readonly.js");
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => {
-      const actual = readOAgentDatabaseIdentity(database);
+      const actual = readAurotroneAgentDatabaseIdentity(database);
       if (
         typeof actual.identity !== "string" ||
         `file:${actual.identity}` !== request.expectedIdentity.key ||
@@ -92,7 +92,7 @@ export async function readTranscriptArchiveFinalInWorker(
   plan: TranscriptArchiveReadPlan,
   env: NodeJS.ProcessEnv,
 ): Promise<TranscriptArchiveReadResult> {
-  const opened = openOAgentDatabaseReadOnly({
+  const opened = openAurotroneAgentDatabaseReadOnly({
     agentId: plan.agentId,
     path: plan.databasePath,
     env,
@@ -104,7 +104,7 @@ export async function readTranscriptArchiveFinalInWorker(
   let transactionOpen = false;
   try {
     if (plan.expectedIdentity) {
-      const actual = readOAgentDatabaseIdentity(database);
+      const actual = readAurotroneAgentDatabaseIdentity(database);
       if (
         typeof actual.identity !== "string" ||
         `file:${actual.identity}` !== plan.expectedIdentity.key ||
@@ -311,7 +311,7 @@ export async function readTranscriptArchivePageInWorker(
   ]);
   const cursor = readArchivePageCursor(plan);
   const expectedBinding = plan.verifyBinding ?? cursor;
-  const opened = openOAgentDatabaseReadOnly({
+  const opened = openAurotroneAgentDatabaseReadOnly({
     agentId: plan.agentId,
     path: plan.databasePath,
     env,

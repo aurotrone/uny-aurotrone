@@ -1,7 +1,7 @@
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { listAgentEntriesWithSource, resolveDefaultAgentId } from "../agents/agent-scope-config.js";
 import { resolveSandboxScope } from "../agents/sandbox/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { appendConfigPathSegment } from "../shared/dot-path.js";
 import { runtimeSandboxSecretOwnerId } from "./runtime-sandbox-secret-owner.js";
@@ -28,7 +28,7 @@ function sandboxSecretOwner(agentId: string, contract: unknown): SecretAssignmen
 }
 
 export function collectAgentSandboxAssignments(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   defaults: SecretDefaults | undefined;
   context: ResolverContext;
   agentId?: string;

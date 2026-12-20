@@ -30,12 +30,12 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "chat");
         await gateway.waitForRequest("sessions.messages.subscribe");
-        const diagram = page.locator("o-mermaid");
+        const diagram = page.locator("aurotrone-mermaid");
         const image = diagram.locator(".preview img");
         await image.waitFor({ timeout: 25_000 });
         await image.evaluate((element: HTMLImageElement) => element.decode());
         const src = await image.getAttribute("src");
-        const viewer = page.locator("o-image-lightbox");
+        const viewer = page.locator("aurotrone-image-lightbox");
         const closeViewer = async () => {
           await page.keyboard.press("Escape");
           await viewer.waitFor({ state: "detached" });
@@ -44,7 +44,7 @@ suite.define(() => {
           await viewer.getByRole("dialog").waitFor();
           expect(
             await viewer.evaluate(
-              (element: HTMLElementTagNameMap["o-image-lightbox"]) => element.src,
+              (element: HTMLElementTagNameMap["aurotrone-image-lightbox"]) => element.src,
             ),
           ).toBe(src);
           expect(

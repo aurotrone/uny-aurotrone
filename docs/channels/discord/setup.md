@@ -11,7 +11,7 @@ Everything needed to get a Discord bot running: create the application, grant in
 
 ## Quick setup
 
-Create a Discord application with a bot, add the bot to your server, and pair it with O. Use a private server if you can; [create one first](https://support.discord.com/hc/en-us/articles/204849977-How-do-I-create-a-server) (**Create My Own > For me and my friends**) if needed.
+Create a Discord application with a bot, add the bot to your server, and pair it with Aurotrone. Use a private server if you can; [create one first](https://support.discord.com/hc/en-us/articles/204849977-How-do-I-create-a-server) (**Create My Own > For me and my friends**) if needed.
 
 <Steps>
   <Step title="Create a Discord application and bot">
@@ -78,7 +78,7 @@ Create a Discord application with a bot, add the bot to your server, and pair it
   <Step title="Allow DMs from server members">
     For pairing to work, Discord must let the bot DM you. Right-click your **server icon** → **Privacy Settings** → toggle on **Direct Messages**.
 
-    Keep this on if you use Discord DMs with O. If you only use guild channels, you can disable it after pairing.
+    Keep this on if you use Discord DMs with Aurotrone. If you only use guild channels, you can disable it after pairing.
 
   </Step>
 

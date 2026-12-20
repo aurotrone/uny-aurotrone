@@ -90,7 +90,7 @@ page.on("websocket", (socket) => {
 });
 try {
   await page.goto(url.href);
-  await page.waitForFunction(() => document.querySelector("o-app-shell"));
+  await page.waitForFunction(() => document.querySelector("aurotrone-app-shell"));
   const deadline = Date.now() + 30000;
   while (!connections.some((connection) => connection.connectedAt)) {
     if (Date.now() >= deadline) {

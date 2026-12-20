@@ -18,7 +18,7 @@ const instance = crypto.randomUUID();
 const store = new CustodianSessionStore();
 const client = {
   async request<T>(method: string): Promise<T> {
-    if (method !== "o.setup.auto") {
+    if (method !== "aurotrone.setup.auto") {
       throw new Error(`Unexpected fixture method: ${method}`);
     }
     const response = await fetch(`/fixture/setup${location.search}`);
@@ -34,7 +34,7 @@ const context = {
     snapshot: {
       client,
       phase: "connected",
-      hello: { features: { methods: ["o.setup.auto"] } },
+      hello: { features: { methods: ["aurotrone.setup.auto"] } },
     },
   },
   agents: { refreshList: async () => undefined },

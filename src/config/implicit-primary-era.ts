@@ -2,24 +2,24 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { listAgentIds } from "../agents/agent-roster.js";
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
 import { resolveAgentModelPrimaryValue } from "./model-input.js";
-import type { OConfig } from "./types.o.js";
-import { compareOVersions } from "./version.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
+import { compareAurotroneVersions } from "./version.js";
 
 const LAST_IMPLICIT_PRIMARY_RELEASE = "2026.11.6";
 
 export function isImplicitPrimaryEraConfig(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   unstampedVersion?: string | null,
 ): boolean {
   const touched = cfg?.meta?.lastTouchedVersion ?? unstampedVersion;
   return (
     touched === undefined ||
     (touched !== null &&
-      (compareOVersions(touched, LAST_IMPLICIT_PRIMARY_RELEASE) ?? 1) <= 0)
+      (compareAurotroneVersions(touched, LAST_IMPLICIT_PRIMARY_RELEASE) ?? 1) <= 0)
   );
 }
 
-function hasAgentWithoutPrimary(cfg: OConfig): boolean {
+function hasAgentWithoutPrimary(cfg: AurotroneConfig): boolean {
   if (resolveAgentModelPrimaryValue(cfg.agents?.defaults?.model)) {
     return false;
   }
@@ -29,7 +29,7 @@ function hasAgentWithoutPrimary(cfg: OConfig): boolean {
 }
 
 export function resolveConfigWriteTouchedVersion(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   previousRaw: unknown,
   version: string,
 ): string | undefined {
@@ -42,7 +42,7 @@ export function resolveConfigWriteTouchedVersion(
   if (cfg.meta?.lastTouchedVersion === version && previous !== version) {
     return version;
   }
-  const newerRelease = (compareOVersions(version, LAST_IMPLICIT_PRIMARY_RELEASE) ?? 1) > 0;
+  const newerRelease = (compareAurotroneVersions(version, LAST_IMPLICIT_PRIMARY_RELEASE) ?? 1) > 0;
   if (!newerRelease || !isImplicitPrimaryEraConfig({ meta: { lastTouchedVersion: previous } })) {
     return version;
   }

@@ -3,7 +3,7 @@ import {
   readLiveRegistryWorktreeByPath,
 } from "../../agents/worktrees/registry-read.js";
 import { captureWorktreeRunEndContext } from "../../agents/worktrees/run-end-lifecycle.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 import { localWorkspaceProjectionPath } from "./local-workspace-checkout.js";
 
 export async function readLocalWorkspacePath(params: {
@@ -30,7 +30,7 @@ export async function readLocalWorkspacePath(params: {
   if (worktree.id !== params.worktreeId) {
     throw new Error("Local sandbox workspace owner changed");
   }
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "localWorkspace.readBacking", input: { id: worktree.id } },
     { context, current: true, live: true },

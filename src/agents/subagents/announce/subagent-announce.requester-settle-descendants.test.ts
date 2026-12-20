@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import * as stateReads from "../../../state/o-state-db-readonly.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { compactSubagentRunForMemory, subagentRuns } from "../registry/subagent-registry-memory.js";
 import { persistRegistryFixture } from "../registry/subagent-registry-state.fixture.test-support.js";
 import { clearSubagentRunsReadCacheForTest } from "../registry/subagent-registry-state.js";
@@ -43,7 +43,7 @@ function fixture() {
 }
 
 it("counts resident and durable descendants without restoring settled text", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       const { entry, read, child } = fixture();
@@ -67,7 +67,7 @@ it("counts resident and durable descendants without restoring settled text", asy
       subagentRuns.set(completed.runId, compactSubagentRunForMemory(completed));
       clearSubagentRunsReadCacheForTest();
       const values = vi.spyOn(subagentRuns, "values");
-      const execute = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const execute = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       await expect(read()).resolves.toEqual({
         unsettled: true,
         active: 0,

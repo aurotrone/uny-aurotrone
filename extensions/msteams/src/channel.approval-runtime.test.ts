@@ -1,5 +1,5 @@
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { msteamsPlugin } from "./channel.js";
 
@@ -19,7 +19,7 @@ describe("msteams approval runtime startup", () => {
     monitorMSTeamsProviderMock.mockResolvedValue(undefined);
     const register = vi.fn(() => ({ dispose: vi.fn() }));
     const controller = new AbortController();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       approvals: { exec: { enabled: true } },
       channels: {
         msteams: {
@@ -30,7 +30,7 @@ describe("msteams approval runtime startup", () => {
         },
       },
     };
-    const startAccount = async (config: OConfig) =>
+    const startAccount = async (config: AurotroneConfig) =>
       await msteamsPlugin.gateway?.startAccount?.({
         cfg: config,
         accountId: "default",

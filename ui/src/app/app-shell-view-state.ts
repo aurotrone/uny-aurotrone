@@ -112,7 +112,7 @@ export function readShellView(host: ShellViewHost) {
   const navigationSnapshot = context.navigation.snapshot;
   const overlaySnapshot = context.overlays.snapshot;
   const controlUiRefreshRequired = overlaySnapshot.controlUiRefreshRequired;
-  const historyRecovering = (host.routeOutlet?.renderedElements?.("o-chat-pane") ?? []).some(
+  const historyRecovering = (host.routeOutlet?.renderedElements?.("aurotrone-chat-pane") ?? []).some(
     (pane) => pane.conversationPresented && pane.historyRecovering,
   );
   const connectionStatus = resolveGatewayStatus(

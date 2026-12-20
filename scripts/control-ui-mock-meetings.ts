@@ -149,7 +149,7 @@ function buildNotes(session: TranscriptSessionSummary): TranscriptsGetResult["su
       "## Risks",
       "- Leave time for mobile testing.",
       "## Follow-up command",
-      "```\no transcripts export --format markdown --selector 2026-10-31/onboarding-review --output ./notes/onboarding-review.md\n```",
+      "```\naurotrone transcripts export --format markdown --selector 2026-10-31/onboarding-review --output ./notes/onboarding-review.md\n```",
     ].join("\n\n"),
   };
 }

@@ -2,9 +2,9 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_BOARD_SCHEMA_SQL } from "./o-agent-schema-history.js";
+import { AUROTRONE_AGENT_BOARD_SCHEMA_SQL } from "./aurotrone-agent-schema-history.js";
 
-export { AGENT_V14_BOARD_SCHEMA_SQL } from "./o-agent-schema-history.js";
+export { AGENT_V14_BOARD_SCHEMA_SQL } from "./aurotrone-agent-schema-history.js";
 
 const BOARD_WIDGETS_SCHEMA_START = "CREATE TABLE IF NOT EXISTS board_widgets (";
 const BOARD_WIDGETS_MIGRATION_TABLE = "board_widgets_plugin_kind_migration_new";
@@ -48,7 +48,7 @@ function normalizeBoardWidgetsCreateSql(sql: string): string {
     .trim();
 }
 
-export function ensureOAgentBoardSchemaInTransaction(db: EngineConnection): void {
+export function ensureAurotroneAgentBoardSchemaInTransaction(db: EngineConnection): void {
   if (!db.isTransaction) {
     throw new Error("board schema ensure requires an active transaction");
   }

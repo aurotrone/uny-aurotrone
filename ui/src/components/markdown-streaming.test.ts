@@ -344,7 +344,7 @@ describe("community LaTeX streaming regressions", () => {
     const html = toStreamingMarkdownParts(completed, {}, key).join("");
     expect(html).toBe(toStreamingMarkdownParts(completed).join(""));
     expect(
-      htmlFragment(html).querySelectorAll('o-markdown-math[data-display="true"]'),
+      htmlFragment(html).querySelectorAll('aurotrone-markdown-math[data-display="true"]'),
     ).toHaveLength(1);
   });
 

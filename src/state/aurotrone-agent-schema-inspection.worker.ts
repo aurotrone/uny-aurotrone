@@ -11,17 +11,17 @@ import { readSqliteIntegrityFileIdentity } from "../infra/sqlite-file-generation
 import { tryInspectSqliteReadOnlyInProcess } from "../infra/sqlite-readonly-inspection.js";
 import { withSqliteSourceReadDatabase } from "../infra/sqlite-source-handle.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { readExistingAgentSchemaMeta } from "./o-agent-db-metadata.js";
-import { withFreshOAgentDatabaseReadOnly } from "./o-agent-db-readonly-open.js";
-import { readAgentDatabaseSchemaVersion } from "./o-agent-db-schema-read.js";
+import { readExistingAgentSchemaMeta } from "./aurotrone-agent-db-metadata.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly-open.js";
+import { readAgentDatabaseSchemaVersion } from "./aurotrone-agent-db-schema-read.js";
 import {
   serializeAgentSchemaInspectionError,
   type AgentSchemaInspectionResponse,
-} from "./o-agent-schema-inspection-response.js";
-import type { AgentSchemaInspectionSnapshot } from "./o-agent-schema-inspection-worker.js";
-import type { AgentSchemaInspectionInput } from "./o-agent-schema-inspection.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
-import type { StateSchemaInspectionInput } from "./o-state-schema-preflight.js";
+} from "./aurotrone-agent-schema-inspection-response.js";
+import type { AgentSchemaInspectionSnapshot } from "./aurotrone-agent-schema-inspection-worker.js";
+import type { AgentSchemaInspectionInput } from "./aurotrone-agent-schema-inspection.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
+import type { StateSchemaInspectionInput } from "./aurotrone-state-schema-preflight.js";
 
 if (!process.send || !process.disconnect) {
   throw new Error("Agent schema inspection requires parent IPC.");
@@ -29,7 +29,7 @@ if (!process.send || !process.disconnect) {
 const send = (response: AgentSchemaInspectionResponse) => process.send?.(response);
 const disconnect = process.disconnect.bind(process);
 const preparedStateSchema = process.argv.includes("--preload-state-schema")
-  ? import("./o-state-schema-preflight.js")
+  ? import("./aurotrone-state-schema-preflight.js")
   : undefined;
 void preparedStateSchema?.catch(() => undefined);
 type InspectionRequest =
@@ -53,7 +53,7 @@ async function inspectRequest(request: InspectionRequest): Promise<void> {
     if (request.type === "inspect-state") {
       const { input, snapshot } = request;
       const { inspectStateDatabaseSchema } = await (preparedStateSchema ??
-        import("./o-state-schema-preflight.js"));
+        import("./aurotrone-state-schema-preflight.js"));
       const inspect = (database: DatabaseSync) => inspectStateDatabaseSchema(database, input);
       let inspection;
       if (snapshot) {
@@ -106,7 +106,7 @@ async function inspectRequest(request: InspectionRequest): Promise<void> {
       }
       const inspected = withDatabaseEngineSelection(request.databaseEngineSelection, () =>
         withEngineStoreAdmission(() =>
-          withFreshOAgentDatabaseReadOnly(
+          withFreshAurotroneAgentDatabaseReadOnly(
             ({ db }) => {
               const metadata = readExistingAgentSchemaMeta(db);
               const version = readAgentDatabaseSchemaVersion(db);
@@ -127,7 +127,7 @@ async function inspectRequest(request: InspectionRequest): Promise<void> {
     }
     const [{ inspectAgentDatabaseSchema }, { configureSqliteMaintenanceCache }] = await Promise.all(
       [
-        import("./o-agent-schema-inspection.js"),
+        import("./aurotrone-agent-schema-inspection.js"),
         import("../infra/sqlite-maintenance-cache.js"),
       ],
     );

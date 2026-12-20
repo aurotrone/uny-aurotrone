@@ -2,8 +2,8 @@ import { tableFromArrays } from "apache-arrow";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createMemoryCliHarness as createHarness } from "./memory-cli.test-support.js";
 
-vi.mock("o/plugin-sdk/cli-state-owner", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/cli-state-owner")>();
+vi.mock("aurotrone/plugin-sdk/cli-state-owner", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/cli-state-owner")>();
   return {
     ...actual,
     runWithLocalStateOwner: vi.fn((params: Parameters<typeof actual.runWithLocalStateOwner>[0]) =>
@@ -31,7 +31,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 it("optimizes the whole table offline and closes it after reporting counts", async () => {
-  const { runWithLocalStateOwner } = await import("o/plugin-sdk/cli-state-owner");
+  const { runWithLocalStateOwner } = await import("aurotrone/plugin-sdk/cli-state-owner");
   await harness.run("optimize");
   await expect(harness.run("optimize", "--agent", "private")).rejects.toMatchObject({
     code: "commander.unknownOption",

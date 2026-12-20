@@ -7,7 +7,7 @@ import "./tooltip.ts";
 
 const browserMode = "__vitest_browser__" in globalThis;
 let container: HTMLDivElement;
-type Modal = HTMLElementTagNameMap["o-modal-dialog"];
+type Modal = HTMLElementTagNameMap["aurotrone-modal-dialog"];
 type ModalPhase = "opening" | "opened" | "closing" | "closed";
 const modalEvents = {
   opening: "overlay-show",
@@ -34,7 +34,7 @@ function styled<K extends keyof HTMLElementTagNameMap>(tag: K, css: string) {
 
 function manualModal(label: string, textContent: string, className = "") {
   return element(
-    "o-modal-dialog",
+    "aurotrone-modal-dialog",
     { manual: true, label, textContent, className },
     container,
   );
@@ -76,7 +76,7 @@ function finishModalOpening(modal: Modal) {
   modal.dispatchEvent(new CustomEvent(modalEvents.opened, { bubbles: true }));
 }
 
-function tooltipIsOpen(tooltip: HTMLElementTagNameMap["o-tooltip"]) {
+function tooltipIsOpen(tooltip: HTMLElementTagNameMap["aurotrone-tooltip"]) {
   return tooltip
     .shadowRoot!.querySelector<HTMLElement>(".tooltip-surface")!
     .matches(":popover-open");
@@ -97,7 +97,7 @@ async function mountModal(
   autofocus = true,
   fieldDocument = host.ownerDocument,
 ) {
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   modal.label = "Edit details";
   modal.className = variant;
   const name = fieldDocument.createElement("input");
@@ -123,7 +123,7 @@ describe.runIf(browserMode)("modal native focus ownership", () => {
     const { userEvent } = await import("vitest/browser");
     const opener = element("button", { textContent: "Open modal" });
     opener.style.cssText = "position: fixed; left: 8px; top: 8px;";
-    const modal = document.createElement("o-modal-dialog");
+    const modal = document.createElement("aurotrone-modal-dialog");
     modal.manual = true;
     modal.label = "Double-click preview";
     modal.setReturnFocusTarget(opener);
@@ -151,7 +151,7 @@ describe.runIf(browserMode)("modal native focus ownership", () => {
   });
 
   it("retains presentation through native exit transitions after closing during opening", async () => {
-    vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
     let occluded = false;
     const unsubscribe = subscribeNativeOverlayOcclusion(
       (value) => {
@@ -161,8 +161,8 @@ describe.runIf(browserMode)("modal native focus ownership", () => {
     );
     const originalOverflow = getComputedStyle(document.body).overflow;
     const modal = manualModal("Animated dialog", "Opening content");
-    modal.style.setProperty("--o-modal-show-duration", "1000ms");
-    modal.style.setProperty("--o-modal-hide-duration", "1000ms");
+    modal.style.setProperty("--aurotrone-modal-show-duration", "1000ms");
+    modal.style.setProperty("--aurotrone-modal-hide-duration", "1000ms");
     await modal.updateComplete;
     const dialog = modalDialog(modal);
     dialog.style.display = "flex";
@@ -272,8 +272,8 @@ describe.runIf(browserMode)("modal native focus ownership", () => {
       const dialog = modalDialog(modal);
       const style = getComputedStyle(dialog);
       if (variant === "palette") {
-        expect(style.getPropertyValue("--o-modal-show-duration").trim()).toBe("0ms");
-        expect(style.getPropertyValue("--o-modal-hide-duration").trim()).toBe("0ms");
+        expect(style.getPropertyValue("--aurotrone-modal-show-duration").trim()).toBe("0ms");
+        expect(style.getPropertyValue("--aurotrone-modal-hide-duration").trim()).toBe("0ms");
         expect(
           dialog
             .getAnimations()
@@ -283,21 +283,21 @@ describe.runIf(browserMode)("modal native focus ownership", () => {
         ).toHaveLength(0);
         return;
       }
-      expect(style.getPropertyValue("--o-modal-show-duration").trim()).toBe("200ms");
-      expect(style.getPropertyValue("--o-modal-hide-duration").trim()).toBe("0ms");
-      expect(style.animationName).toBe("o-drawer-in");
+      expect(style.getPropertyValue("--aurotrone-modal-show-duration").trim()).toBe("200ms");
+      expect(style.getPropertyValue("--aurotrone-modal-hide-duration").trim()).toBe("0ms");
+      expect(style.animationName).toBe("aurotrone-drawer-in");
       expect(style.animationDuration).toBe("0.2s");
       expect(style.animationTimingFunction).toBe("cubic-bezier(0.32, 0.72, 0, 1)");
       const animation = dialog
         .getAnimations()
         .find(
           (candidate) =>
-            candidate instanceof CSSAnimation && candidate.animationName === "o-drawer-in",
+            candidate instanceof CSSAnimation && candidate.animationName === "aurotrone-drawer-in",
         );
       expect(animation).toBeDefined();
       animation!.pause();
       animation!.currentTime = 0;
-      const inset = Number.parseFloat(style.getPropertyValue("--o-drawer-inset")) || 0;
+      const inset = Number.parseFloat(style.getPropertyValue("--aurotrone-drawer-inset")) || 0;
       expect(new DOMMatrixReadOnly(getComputedStyle(dialog).transform).m41).toBeCloseTo(
         dialog.getBoundingClientRect().width + inset,
         0,
@@ -521,7 +521,7 @@ describe.runIf(browserMode)("modal native focus ownership", () => {
     const { userEvent } = await import("vitest/browser");
     const { modal, dialog, notes } = await mountModal();
     notes.value = "Unsaved draft";
-    const tooltip = document.createElement("o-tooltip");
+    const tooltip = document.createElement("aurotrone-tooltip");
     tooltip.content = "Draft editing help";
     tooltip.anchor = notes;
     modal.getOverlayContainer()!.append(tooltip);
@@ -679,7 +679,7 @@ describe.runIf(browserMode)("modal native focus ownership", () => {
       const trigger = doc.createElement("button");
       host.append(trigger);
       trigger.focus();
-      const modal = document.createElement("o-modal-dialog");
+      const modal = document.createElement("aurotrone-modal-dialog");
       modal.label = "Choose mode";
       const radios = ["First", "Second", "Third"].map((label) => {
         const radio = fieldDocument.createElement("input");

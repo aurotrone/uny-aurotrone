@@ -1,9 +1,9 @@
 import type { WorkboardCard } from "@aurotrone/workboard-contract";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   canonicalPathFromExistingAncestor,
   pathExists,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import type { WorkboardStore } from "./store.js";
 import {
   canonicalizeWorkboardWorkspaceAccess,

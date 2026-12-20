@@ -10,7 +10,7 @@ import * as serviceMembership from "../../daemon/service-process-membership.js";
 import type { GatewayServiceState } from "../../daemon/service-types.js";
 import * as ancestry from "../../infra/restart-stale-pids.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { triageTestRuntimeEntrypoints } from "../../infra/triage-runtime.test-support.js";
 import { prepareUpdateFailureReport } from "../../infra/update-failure-report-prepare.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
@@ -37,8 +37,8 @@ vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
 
 const tempDirs = createTrackedTempDirs();
 beforeEach(async () => {
-  const control = await fs.realpath(await tempDirs.make("o-cli-handoff-parent-control-"));
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  const control = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-parent-control-"));
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -50,17 +50,17 @@ it
   .each(["cancel", "cancel-output-first", "transfer"] as const)(
   "settles the initiating CLI's owned handoff lifetime: %s",
   async (mode) => {
-    const root = await fs.realpath(await tempDirs.make("o-cli-handoff-lifetime-"));
+    const root = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-lifetime-"));
     const callerPath = path.join(root, "caller.mjs");
     const preloadPath = path.join(root, "handoff-order.cjs");
     const tracePath = path.join(root, "trace.jsonl");
     const resultPath = path.join(root, "result.json");
     const managerPath = path.join(root, "manager-calls");
-    const control = await fs.realpath(await tempDirs.make("o-cli-handoff-control-"));
+    const control = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-control-"));
     const uid = process.getuid?.();
     const leasePath = path.join(
       control,
-      uid === undefined ? "aurotrone" : `o-${uid}`,
+      uid === undefined ? "aurotrone" : `aurotrone-${uid}`,
       "managed-update-handoffs.sqlite",
     );
     const readTrace = () => fs.readFile(tracePath, "utf8");
@@ -111,7 +111,7 @@ process.stdin.once('end',()=>{if(child.exitCode===null&&child.signalCode===null)
         AUROTRONE_STATE_DIR: root,
         AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
         TMPDIR: control,
-        AUROTRONE_LAUNCHD_LABEL: `ai.o.handoff-test.${process.pid}`,
+        AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.handoff-test.${process.pid}`,
         AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
         AUROTRONE_SUPERVISOR_MODE: undefined,
         PATH: `${root}${path.delimiter}${process.env.PATH ?? ""}`,
@@ -304,8 +304,8 @@ it.runIf(process.platform === "darwin").each([
 ] as const)(
   "retains bounded startup diagnostics from the live CLI handoff: %s",
   async (kind, output, expected) => {
-    const root = await fs.realpath(await tempDirs.make("o-cli-handoff-diagnostics-"));
-    const control = await fs.realpath(await tempDirs.make("o-cli-handoff-control-"));
+    const root = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-diagnostics-"));
+    const control = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-control-"));
     const entrypoint = path.join(root, "dist", "index.mjs");
     const managerLog = path.join(control, "manager.log");
     const node = resolveTestNodeExecPath();
@@ -317,7 +317,7 @@ it.runIf(process.platform === "darwin").each([
       `#!${node}\nimport fs from "node:fs";\nfs.appendFileSync(${JSON.stringify(managerLog)}, "called\\n");\nprocess.exit(61);\n`,
       { mode: 0o755 },
     );
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     vi.spyOn(ancestry, "inspectSelfAndAncestorPidsSync").mockReturnValue({
       pids: new Set([process.pid, process.ppid]),
       complete: true,
@@ -345,7 +345,7 @@ it.runIf(process.platform === "darwin").each([
         AUROTRONE_HOME: root,
         AUROTRONE_STATE_DIR: root,
         AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.fixture",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.fixture",
         AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
         AUROTRONE_SERVICE_SUPERVISOR: undefined,
         TMPDIR: control,

@@ -9,10 +9,10 @@ import { createWorkerEnvironmentStore } from "../../src/gateway/worker-environme
 import type { WorkerProvider } from "../../src/plugins/types.js";
 import * as processExec from "../../src/process/exec.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPath,
-} from "../../src/state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPath,
+} from "../../src/state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
 import { reserveTestPortListener } from "../../src/test-utils/port-claims.js";
 import * as ports from "../../src/test-utils/ports.js";
@@ -34,7 +34,7 @@ function fixture(carrier: DesktopResizeFixture["carrier"] = "ssh"): DesktopResiz
     carrier,
     bootstrapReceipt: {
       bundleHash: "b".repeat(64),
-      oVersion: "2026.9.21",
+      aurotroneVersion: "2026.9.21",
       protocolFeatures: ["fixture-runtime"],
     },
     ssh: {
@@ -124,17 +124,17 @@ describe("desktop resize fixture provenance and carrier", () => {
     async (carrier) => {
       const root = tempDirs.make("desktop-resize-store-");
       await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
-        const database = openOStateDatabase();
+        const database = openAurotroneStateDatabase();
         try {
-          expect(database.path).toBe(path.join(root, "state", "o.sqlite"));
+          expect(database.path).toBe(path.join(root, "state", "aurotrone.sqlite"));
           const value = fixture(carrier);
           if (carrier === "node") {
             await expect(seedDesktopResizeSources(value)).rejects.toThrow("prepared node device");
             expect((await createWorkerEnvironmentStore()).list()).toEqual([]);
           }
           await seedDesktopResizeSources(value, carrier === "node" ? "admitted-device" : undefined);
-          await closeOStateDatabaseAsync();
-          closeOStateDatabaseByPath(database.path);
+          await closeAurotroneStateDatabaseAsync();
+          closeAurotroneStateDatabaseByPath(database.path);
           expect(database.db.isOpen).toBe(false);
           const reopened = await createWorkerEnvironmentStore();
           expect(reopened.list()).toHaveLength(Object.keys(resizeSources).length);
@@ -150,8 +150,8 @@ describe("desktop resize fixture provenance and carrier", () => {
             });
           }
         } finally {
-          await closeOStateDatabaseAsync();
-          closeOStateDatabaseByPath(database.path);
+          await closeAurotroneStateDatabaseAsync();
+          closeAurotroneStateDatabaseByPath(database.path);
         }
       });
     },

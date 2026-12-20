@@ -1,11 +1,11 @@
-import type { ImageGenerationProvider } from "o/plugin-sdk/image-generation";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { ImageGenerationProvider } from "aurotrone/plugin-sdk/image-generation";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { OPENAI_DEFAULT_IMAGE_MODEL } from "./default-models.js";
 import { buildOpenAIImageCapabilities, OPENAI_IMAGE_MODELS } from "./image-generation-models.js";
 
 export type OpenAIImageModelAuth = Pick<
-  OPluginApi["runtime"]["modelAuth"],
+  AurotronePluginApi["runtime"]["modelAuth"],
   "ensureAuthProfileStoreAsync" | "listProfilesForProvider" | "isProviderApiKeyConfiguredAsync"
 >;
 

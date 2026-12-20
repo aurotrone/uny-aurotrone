@@ -11,15 +11,15 @@ import * as cliSessions from "../agents/cli-runner/cli-live-session-registry.js"
 import { resolveClaudeCliProjectDirForWorkspace } from "../agents/command/claude-cli-project-dir.js";
 import { loadPreparedModelRuntimeSnapshot } from "../agents/prepared-model-runtime.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import { createWindowsCmdShimFixture } from "../test-helpers/windows-cmd-shim.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { waitForCatalogPublication } from "./server-methods/models-auth-catalog.test-support.js";
 import {
@@ -38,7 +38,7 @@ const savedCredential = {
 
 const cases: {
   name: string;
-  order: NonNullable<OConfig["auth"]>["order"];
+  order: NonNullable<AurotroneConfig["auth"]>["order"];
   credential?: AuthProfileCredential;
   nativeContinuity?: boolean;
   hookAccounts?: boolean;
@@ -71,7 +71,7 @@ const readBinding = async (sessionKey: string) =>
   (await loadGatewaySessionEntryReadOnlyAsync(sessionKey)).entry?.cliSessionBindings?.[
     "claude-cli"
   ];
-const startCliAuthGateway = (state: OTestState, cfg: OConfig, token: string) =>
+const startCliAuthGateway = (state: AurotroneTestState, cfg: AurotroneConfig, token: string) =>
   gatewayFixture.startGatewayWithClient({
     cfg,
     configPath: state.configPath,
@@ -80,7 +80,7 @@ const startCliAuthGateway = (state: OTestState, cfg: OConfig, token: string) =>
   });
 
 async function writeProfiles(
-  state: OTestState,
+  state: AurotroneTestState,
   profiles: Record<string, AuthProfileCredential>,
   order?: string[],
 ) {
@@ -120,7 +120,7 @@ async function cleanupCliAuthFixture({
   state,
   gateway,
 }: {
-  state: OTestState;
+  state: AurotroneTestState;
   gateway?: CliAuthGateway;
 }): Promise<void> {
   try {
@@ -146,7 +146,7 @@ async function prepareCliAuthFixture(
   signal: AbortSignal,
 ) {
   signal.throwIfAborted();
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "chat-cli-auth",
     env: createClaudeCliGatewayEnv(),
   });
@@ -205,7 +205,7 @@ async function prepareCliAuthFixture(
     }
     const modelRef = "anthropic/claude-sonnet-4-6";
     const token = "chat-cli-auth-test";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...(order ? { auth: { order } } : {}),
       ...createClaudeCliGatewayConfig(workspaceDir, modelRef, token),
     };

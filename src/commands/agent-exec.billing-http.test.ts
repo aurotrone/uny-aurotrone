@@ -1,26 +1,26 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { text } from "node:stream/consumers";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import "../agents/agent-command.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { agentExecCommand } from "./agent-exec.js";
 import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 it("preserves request affordability without reducing output or resending through agent exec", async () => {
-  const root = tempDirs.make("o-agent-exec-billing-http-");
+  const root = tempDirs.make("aurotrone-agent-exec-billing-http-");
   const configPath = path.join(root, "aurotrone.json");
   const requests: Record<string, unknown>[] = [];
   await withServer(

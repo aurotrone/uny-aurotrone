@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createApiKeyCredential as apiKey,
@@ -40,7 +40,7 @@ async function resolveAuth(
   return resolveApiKeyForProviderCore({ provider: "openai", store, ...request });
 }
 
-function resolver(mode?: "api_key" | "oauth" | "token", cfg: OConfig = {}, complete = true) {
+function resolver(mode?: "api_key" | "oauth" | "token", cfg: AurotroneConfig = {}, complete = true) {
   mockRouteResolverFactory(routeResolverFactory(dualRoutes));
   return createModelAuthAvailabilityResolver({
     cfg,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
 import { applyConfiguredProviderOverrides } from "./model.configured-overrides.js";
@@ -28,7 +28,7 @@ function resolve(configuredModel?: Partial<ModelDefinitionConfig>) {
   };
   const cfg = {
     models: { providers: { [provider]: providerConfig } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   return applyConfiguredProviderOverrides({
     provider,
     discoveredModel,

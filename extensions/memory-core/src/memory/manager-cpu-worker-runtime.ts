@@ -1,13 +1,13 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { resolveStateDir } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { ensureSqliteLibrarySelected } from "o/plugin-sdk/memory-core-host-engine-knn";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { ensureSqliteLibrarySelected } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
 import type {
   SessionEntryStream,
   SessionEntrySummary,
-} from "o/plugin-sdk/memory-core-host-engine-sessions";
-import { DatabaseSearchCapabilityUnavailableError } from "o/plugin-sdk/memory-core-host-engine-storage";
-import type { readTranscriptStatsBatchReadOnlySync } from "o/plugin-sdk/memory-core-host-transcript-stats";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+import { DatabaseSearchCapabilityUnavailableError } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { readTranscriptStatsBatchReadOnlySync } from "aurotrone/plugin-sdk/memory-core-host-transcript-stats";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
 import type {
   MemoryOriginReadFilters,
   MemoryOriginReadInput,
@@ -147,7 +147,10 @@ export async function prewarmMemorySearchWorker(): Promise<void> {
   await retrieval.run({ kind: "prewarm" }, {});
 }
 
-export async function runMemoryIndexState(target: MemoryReadTarget, signal?: AbortSignal) {
+export async function runMemoryIndexState(
+  target: MemoryReadTarget & { checkTriggers?: boolean },
+  signal?: AbortSignal,
+) {
   const result = await runRetrieval({ ...target, kind: "index-state" }, { signal }, "index state");
   return result.state;
 }

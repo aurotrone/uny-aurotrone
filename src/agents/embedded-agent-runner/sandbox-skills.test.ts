@@ -19,17 +19,17 @@ import {
 import { prepareRuntimeSkillEntries, resolveRuntimeSkillsPrompt } from "./skills-prompt.js";
 
 const temps = useAutoCleanupTempDirTracker(afterEach);
-const hostSkillPath = "/usr/lib/node_modules/o/skills/demo/SKILL.md";
-const hostSkillBaseDir = "/usr/lib/node_modules/o/skills/demo";
+const hostSkillPath = "/usr/lib/node_modules/aurotrone/skills/demo/SKILL.md";
+const hostSkillBaseDir = "/usr/lib/node_modules/aurotrone/skills/demo";
 const workspaceSkill = recordSkillFileHost(
   {
     name: "demo",
     description: "Demo skill",
     filePath: hostSkillPath,
     baseDir: hostSkillBaseDir,
-    source: "o-bundled",
+    source: "aurotrone-bundled",
     sourceInfo: createSyntheticSourceInfo(hostSkillPath, {
-      source: "o-bundled",
+      source: "aurotrone-bundled",
       baseDir: hostSkillBaseDir,
     }),
     disableModelInvocation: false,
@@ -196,13 +196,13 @@ describe("resolveSandboxSkillRuntimeInputs", () => {
       skillsSnapshot: { prompt: "", skills: [] },
     },
   ])("$label", async ({ skillsSnapshot }) => {
-    const root = temps.make("o-sandbox-skills-");
+    const root = temps.make("aurotrone-sandbox-skills-");
     const materializedWorkspace = path.join(root, "state", "sandbox-skills");
     const skillDir = path.join(materializedWorkspace, "skills", "demo");
     await fs.mkdir(skillDir, { recursive: true });
     await fs.writeFile(
       path.join(skillDir, "SKILL.md"),
-      '---\nname: demo\ndescription: demo\no: {"requires":{"anyBins":["sandboxbin"]}}\n---\n# demo\n',
+      '---\nname: demo\ndescription: demo\naurotrone: {"requires":{"anyBins":["sandboxbin"]}}\n---\n# demo\n',
       "utf8",
     );
     const skillsEligibility = remoteEligibility("linux", "sandbox", (bins) =>

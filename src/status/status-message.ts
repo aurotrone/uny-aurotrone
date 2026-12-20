@@ -46,7 +46,7 @@ import {
   hasSessionAutoModelFallbackProvenance,
   hasUserPinnedModelSelection,
 } from "../config/sessions/model-override-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatDurationCompact } from "../infra/format-time/format-duration.ts";
 import { formatTimeAgo } from "../infra/format-time/format-relative.ts";
 import type {
@@ -74,7 +74,7 @@ import {
   type StatusMessageUsageArgs,
 } from "./status-usage-format.js";
 
-type AgentDefaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 type AgentConfig = Partial<AgentDefaults> & {
   model?: AgentDefaults["model"] | string;
 };
@@ -262,7 +262,7 @@ const formatMediaUnderstandingLine = (decisions?: ReadonlyArray<MediaUnderstandi
 };
 
 const formatVoiceModeLine = (
-  config?: OConfig,
+  config?: AurotroneConfig,
   sessionEntry?: SessionEntry,
   agentId?: string,
   preparedTtsPreferences?: PreparedTtsPreferences,

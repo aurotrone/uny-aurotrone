@@ -4,7 +4,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway-protocol/src/capability-consent-error-details.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import type { PluginCapabilityConsentHandler } from "../../../plugins/capability-consent.js";
 import { requestDeferredPluginInstall } from "../../../plugins/install-transaction.js";
 import { PLUGIN_INSTALL_ERROR_CODE } from "../../../plugins/install-types.js";
@@ -52,17 +52,17 @@ function expectNoPackageEffects() {
   }
 }
 
-function readPayload(root: string, files = ["package.json", "o.plugin.json", "index.cjs"]) {
+function readPayload(root: string, files = ["package.json", "aurotrone.plugin.json", "index.cjs"]) {
   return files.map((file) => fs.readFileSync(path.join(root, file), "utf8"));
 }
 
-function configuredPlugins(...pluginIds: string[]): OConfig {
+function configuredPlugins(...pluginIds: string[]): AurotroneConfig {
   return {
     plugins: { entries: Object.fromEntries(pluginIds.map((id) => [id, { enabled: true }])) },
   };
 }
 
-function expectPublished(records: unknown, cfg: OConfig, env = testEnv) {
+function expectPublished(records: unknown, cfg: AurotroneConfig, env = testEnv) {
   expect(writeRecords).toHaveBeenCalledWith(records, expectedIndexWriteOptions(cfg, env));
 }
 
@@ -159,7 +159,7 @@ it.each([
   "unrequested",
   "bundled",
 ] as const)("attributes %s dependency health to the active npm install only", async (scenario) => {
-  const parent = tempDirs.make("o-doctor-dependency-health-");
+  const parent = tempDirs.make("aurotrone-doctor-dependency-health-");
   const projectRoot = path.join(parent, "project");
   const rootDir = path.join(projectRoot, "node_modules", "dependency-plugin");
   const pluginId = "dependency-plugin";
@@ -193,7 +193,7 @@ it.each([
     fs.mkdirSync(availableDir, { recursive: true });
     writePluginJson(availableDir, "package.json", { name: "required-runtime", version: "1.0.0" });
   }
-  const policy = new Map<string, OConfig["plugins"]>([
+  const policy = new Map<string, AurotroneConfig["plugins"]>([
     ["unconfigured", {}],
     ["disabled", { entries: { [pluginId]: { enabled: false } } }],
     ["globally-disabled", { ...cfg.plugins, enabled: false }],
@@ -283,7 +283,7 @@ it.each<[string, boolean?]>([
   ["transaction-owner-refused", true],
   ["cleanup-throw", true],
 ])("settles %s dependency repair (multiple=%s)", async (scenario, multiple = false) => {
-  const parent = tempDirs.make("o-doctor-dependency-repair-");
+  const parent = tempDirs.make("aurotrone-doctor-dependency-repair-");
   const stale = ["stale-updated", "consent-error", "metadata-error"].includes(scenario);
   const preexisting = scenario === "stale-updated";
   const pluginIds = [
@@ -503,9 +503,9 @@ it.each<[string, boolean?]>([
 it.each(["unchanged", "missing-index", "changed-records", "changed-policy", "refused"] as const)(
   "awaits the final publication hook only for %s baseline effects",
   async (scenario) => {
-    const root = tempDirs.make("o-doctor-baseline-contract-");
+    const root = tempDirs.make("aurotrone-doctor-baseline-contract-");
     const env = { ...testEnv, AUROTRONE_STATE_DIR: path.join(root, "state") };
-    const cfg = { plugins: { enabled: false } } satisfies OConfig;
+    const cfg = { plugins: { enabled: false } } satisfies AurotroneConfig;
     const records = { retained: { source: "npm" as const, spec: "retained@1.0.0" } };
     const baselineRecords =
       scenario === "refused"

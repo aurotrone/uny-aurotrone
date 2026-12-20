@@ -129,9 +129,9 @@ const bothHostFiles = new Set([
   "src/infra/sqlite-database-admission.worker.test.ts",
   "src/infra/sqlite-schema-facts.physical-cache.test.ts",
   "src/infra/update-run-recovery-admission.test.ts",
-  "src/state/o-agent-db-schema-refresh.test.ts",
-  "src/state/o-agent-db.worker-admission.test.ts",
-  "src/state/o-agent-db-maintenance.schema-renewal.test.ts",
+  "src/state/aurotrone-agent-db-schema-refresh.test.ts",
+  "src/state/aurotrone-agent-db.worker-admission.test.ts",
+  "src/state/aurotrone-agent-db-maintenance.schema-renewal.test.ts",
 ]);
 const knownConfigs = new Set([
   "ui/vitest.config.ts",

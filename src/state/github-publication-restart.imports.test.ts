@@ -8,17 +8,17 @@ import {
   withSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
 import { runWithSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { publicationRowDefaults } from "./github-publication-fixtures.test-support.js";
-import { ensurePersonalGitHubPublicationSchema } from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { ensurePersonalGitHubPublicationSchema } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { openExistingSqliteWorkerBackend } from "./o-state.worker.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { openExistingSqliteWorkerBackend } from "./aurotrone-state.worker.js";
 
 const loaded = vi.hoisted(() => ({ publication: false, source: false }));
 vi.mock("./github-publication.worker.js", async (importOriginal) => {
@@ -31,9 +31,9 @@ vi.mock("./github-publication-source.worker.js", async (importOriginal) => {
 });
 
 it("restarts personal publications with committed receipts without loading source commands", async () => {
-  await withOTestState({ label: "publication-restart-imports" }, async () => {
-    const database = openOStateDatabase();
-    const context = captureOStateWorkerContext();
+  await withAurotroneTestState({ label: "publication-restart-imports" }, async () => {
+    const database = openAurotroneStateDatabase();
+    const context = captureAurotroneStateWorkerContext();
     const backend = runWithSqliteWorkerStateContext(context, () =>
       openExistingSqliteWorkerBackend(undefined, {
         databasePath: database.path,
@@ -84,7 +84,7 @@ it("restarts personal publications with committed receipts without loading sourc
         rows: [],
       });
       expect(tableExists(database.db, "github_personal_publication_requests")).toBe(false);
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           ensurePersonalGitHubPublicationSchema(db);
           const rows = [

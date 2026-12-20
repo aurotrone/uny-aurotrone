@@ -2,7 +2,7 @@ import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalo
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { resolveAgentModelFallbackValues } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   allowsPluginModelNormalization,
@@ -30,7 +30,7 @@ import { normalizeProviderModelIdWithRuntime } from "./provider-model-normalizat
 const log = createSubsystemLogger("model-selection");
 
 export type ModelCandidateChainParams = ModelManifestNormalizationContext & {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   agentId?: string;
   provider?: string;
   model?: string;
@@ -72,7 +72,7 @@ function createModelCandidateCollector() {
 }
 
 type ImageRouteParams = {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   modelOverride?: string;
 } & ModelManifestNormalizationContext;
 
@@ -118,7 +118,7 @@ export function resolveImageFallbackCandidates(params: ImageRouteParams): ModelF
 
 export const imageRouteKeys = ["imageModel", "pdfModel"] as const;
 
-export function configuredImageRoutes(cfg: OConfig) {
+export function configuredImageRoutes(cfg: AurotroneConfig) {
   return imageRouteKeys.map((key) => {
     const model = cfg.agents?.defaults?.[key];
     if (!model) {

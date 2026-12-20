@@ -90,7 +90,7 @@ const ROOT = path.resolve(HERE, "..");
 const OUTPUT_PATH = path.join(ROOT, "apps", ".i18n", "native-source.json");
 const TRANSLATIONS_DIR = path.join(ROOT, "apps", ".i18n", "native");
 const TOOL_DISPLAY_SOURCE =
-  "apps/shared/OKit/Sources/OKit/Resources/tool-display.json";
+  "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json";
 const SOURCE_ROOTS: Record<NativeI18nSurface, string[]> = {
   android: [
     path.join(ROOT, "apps", "android", "app", "src", "main"),
@@ -101,7 +101,7 @@ const SOURCE_ROOTS: Record<NativeI18nSurface, string[]> = {
   apple: [
     path.join(ROOT, "apps", "ios"),
     path.join(ROOT, "apps", "macos", "Sources"),
-    path.join(ROOT, "apps", "shared", "OKit", "Sources"),
+    path.join(ROOT, "apps", "shared", "AurotroneKit", "Sources"),
   ],
 };
 
@@ -245,7 +245,7 @@ const ANDROID_NATIVE_I18N_EXCLUDED_FILES = new Set([
 const BUILD_SETTING_RE = /\$\([A-Za-z0-9_.-]+\)/gu;
 const NATIVE_I18N_LOCALE_SET = new Set<string>(NATIVE_I18N_LOCALES);
 const ANDROID_LANGUAGE_PICKER_PATH =
-  "apps/android/app/src/main/java/ai/o/app/AppLanguage.kt";
+  "apps/android/app/src/main/java/ai/aurotrone/app/AppLanguage.kt";
 const ANDROID_LANGUAGE_PICKER_SOURCES = new Set([
   "Follow Android · $systemLanguageTag",
   "Aurotrone translations · $languageTag",

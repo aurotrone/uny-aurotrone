@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { InstalledPluginIndex } from "./installed-plugin-index.js";
 import {
   createInstalledPluginOwnershipResolver,
@@ -50,13 +50,13 @@ function contributionKeys(
 }
 
 export function reconcilePluginPackageUpdateConfig(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   beforeIndex: InstalledPluginIndex;
   afterIndex: InstalledPluginIndex;
   snapshot: PluginPackageUpdateSnapshot;
   installOwnerMigrations?: Readonly<Record<string, string>>;
   env?: NodeJS.ProcessEnv;
-}): { ok: true; config: OConfig } | { ok: false; error: string } {
+}): { ok: true; config: AurotroneConfig } | { ok: false; error: string } {
   let config = params.config;
   const resolver = createInstalledPluginOwnershipResolver(params.afterIndex, params.env);
   for (const [installOwner, before] of params.snapshot) {
@@ -129,7 +129,7 @@ export function reconcilePluginPackageUpdateConfig(params: {
 }
 
 export function pluginPackageUpdateMayMutateConfig(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   index: InstalledPluginIndex;
   snapshot: PluginPackageUpdateSnapshot;
 }): boolean {

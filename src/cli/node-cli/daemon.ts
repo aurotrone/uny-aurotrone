@@ -264,7 +264,7 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
     });
   const { programArguments, workingDirectory } = await resolveNodeProgramArguments({
     cliEntrypoint,
-    resumeSavedTarget: gatewayTarget?.kind === "o-id",
+    resumeSavedTarget: gatewayTarget?.kind === "aurotrone-id",
     host,
     port,
     contextPath,
@@ -280,7 +280,7 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
     runtimePath,
     wrapperPath,
   });
-  if (opts.authFromEnv && gatewayTarget?.kind === "o-id") {
+  if (opts.authFromEnv && gatewayTarget?.kind === "aurotrone-id") {
     fail("Aurotrone ID nodes use their enrolled key, not --auth-from-env");
     return;
   }
@@ -300,7 +300,7 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
     runtime,
     extraPathDirs: resolveDaemonRuntimeBinDir(runtimePath),
   });
-  if (gatewayTarget?.kind === "o-id") {
+  if (gatewayTarget?.kind === "aurotrone-id") {
     delete environment.AUROTRONE_GATEWAY_TOKEN;
     delete environment.AUROTRONE_GATEWAY_PASSWORD;
     delete environment.CF_ACCESS_CLIENT_ID;
@@ -327,7 +327,7 @@ export async function runNodeDaemonInstall(opts: NodeDaemonInstallOptions) {
     `Aurotrone ${VERSION}`,
     `Runtime: ${runtime} (${programArguments[0]})`,
     `Service command: ${programArguments.map(quoteCliArg).join(" ")}`,
-    `Update this node: ${formatCliCommand("aurotrone node install --force", installEnv).replace("aurotrone", "npx -y o@latest")}`,
+    `Update this node: ${formatCliCommand("aurotrone node install --force", installEnv).replace("aurotrone", "npx -y aurotrone@latest")}`,
   ].join("\n");
 
   if (!json) {

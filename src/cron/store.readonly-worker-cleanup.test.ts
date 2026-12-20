@@ -6,8 +6,8 @@ import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url
 import * as snapshots from "../infra/sqlite-readonly-location-cleanup.js";
 import * as workers from "../infra/worker-cpu.js";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
-import { registerOStateDatabaseAsyncResource } from "../state/o-state-db-cache.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
 import { installCronSnapshotFaults } from "./store.readonly-worker-faults.test-support.js";
 import { withCronStore } from "./store.worker.test-support.js";
 import { resolveCronStoreKeyAsync } from "./store/paths.js";
@@ -55,7 +55,7 @@ it.each(["worker", "snapshot"] as const)(
           if (failureStage === "worker") {
             await snapshots.cleanupSnapshotOperations();
           }
-          await closeOStateDatabaseByPathAsync(state.statePath("unrelated.sqlite"));
+          await closeAurotroneStateDatabaseByPathAsync(state.statePath("unrelated.sqlite"));
           for (const retained of directories) {
             expect((await fs.stat(retained)).isDirectory()).toBe(true);
           }
@@ -105,7 +105,7 @@ it("refuses new reader admission while canonical close is draining an earlier re
     const entered = createDeferred();
     const finish = createDeferred();
     const draining = createDeferred();
-    const unregister = registerOStateDatabaseAsyncResource({
+    const unregister = registerAurotroneStateDatabaseAsyncResource({
       async close() {
         draining.resolve();
       },

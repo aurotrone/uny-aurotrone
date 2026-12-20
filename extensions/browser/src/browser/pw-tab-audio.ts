@@ -2,15 +2,15 @@ import type { Browser, Disposable, Frame, Page } from "playwright-core";
 import { pageTargetId } from "./pw-session-page-target.js";
 
 type AudioWindow = Window & {
-  __oTabMuted?: (muted: boolean) => void;
-  __oTabPlaying?: (playing: boolean) => Promise<void>;
+  __aurotroneTabMuted?: (muted: boolean) => void;
+  __aurotroneTabPlaying?: (playing: boolean) => Promise<void>;
 };
 
 function installTabAudio(initiallyMuted: boolean): void {
   let muted = initiallyMuted;
   const scope: AudioWindow = window;
-  if (scope["__oTabMuted"]) {
-    scope["__oTabMuted"](muted);
+  if (scope["__aurotroneTabMuted"]) {
+    scope["__aurotroneTabMuted"](muted);
     return;
   }
   const media = new Set<HTMLMediaElement>();
@@ -65,7 +65,7 @@ function installTabAudio(initiallyMuted: boolean): void {
     }
     if (active !== playing) {
       playing = active;
-      void scope["__oTabPlaying"]?.(active).catch(() => {});
+      void scope["__aurotroneTabPlaying"]?.(active).catch(() => {});
     }
   };
   update();
@@ -134,7 +134,7 @@ function installTabAudio(initiallyMuted: boolean): void {
       return Reflect.apply(disconnect, this, args);
     },
   });
-  scope["__oTabMuted"] = (value) => {
+  scope["__aurotroneTabMuted"] = (value) => {
     playing = undefined;
     muted = value;
     for (const { gain } of outputs.values()) {
@@ -222,7 +222,7 @@ export async function prepareTabAudio(page: Page, target: Target, muted: boolean
       listeners.forEach((notify) => notify(target));
     }
   };
-  await page.exposeBinding("__oTabPlaying", ({ frame }, active: unknown) =>
+  await page.exposeBinding("__aurotroneTabPlaying", ({ frame }, active: unknown) =>
     change(frame, active === true),
   );
   const script = await page.addInitScript(installTabAudio, muted);
@@ -251,7 +251,7 @@ export async function setTabMuted(page: Page, target: Target, muted: boolean) {
         try {
           await frame.evaluate((next) => {
             const scope: AudioWindow = window;
-            const applyMute = scope["__oTabMuted"];
+            const applyMute = scope["__aurotroneTabMuted"];
             if (!applyMute) {
               throw new Error("Tab audio unavailable");
             }

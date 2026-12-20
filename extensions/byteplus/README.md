@@ -12,8 +12,8 @@ aurotrone gateway restart
 
 Set `BYTEPLUS_API_KEY`, then select a `byteplus/*` or `byteplus-plan/*` model.
 
-See <https://docs.o.ai/concepts/model-providers#byteplus-international>
-for model setup and <https://docs.o.ai/tools/video-generation> for
+See <https://docs.aurotrone.ai/concepts/model-providers#byteplus-international>
+for model setup and <https://docs.aurotrone.ai/tools/video-generation> for
 Seedance video generation.
 
 Video task submission and polling use headers and proxy settings from

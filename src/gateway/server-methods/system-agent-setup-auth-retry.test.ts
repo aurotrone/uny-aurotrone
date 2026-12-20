@@ -43,7 +43,7 @@ function authFixture() {
     const respond = vi.fn<RespondFn>();
     const pending = Promise.resolve(
       expectDefined(
-        systemAgentHandlers["o.setup.auth.start"],
+        systemAgentHandlers["aurotrone.setup.auth.start"],
         "auth.start",
       )({
         params: { ...authParams, ...overrides, sessionId },
@@ -102,7 +102,7 @@ async function expectPrompt(context: GatewayRequestContext, sessionId: string, m
   expect((await callWizardNext(context, { sessionId })).step?.message).toBe(message);
 }
 
-describe("o.setup auth retries", () => {
+describe("aurotrone.setup auth retries", () => {
   afterEach(() => {
     vi.resetAllMocks();
     resetCommandQueueStateForTest();

@@ -8,9 +8,9 @@ import {
   resolveSessionEntryAccessTarget as accessTarget,
 } from "../../config/sessions/session-accessor.entry.js";
 import { SessionCanonicalKeyMigrationRequiredError } from "../../config/sessions/session-canonical-row.js";
-import type { OConfig } from "../../config/types.o.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState as deliveryState } from "../../utils/delivery-context.shared.js";
 import {
   drainPluginNextTurnInjectionContext as drain,
@@ -21,8 +21,8 @@ import { clearActivePluginRegistry, setActivePluginRegistry } from "../runtime.j
 import { createPluginRecord } from "../status.test-helpers.js";
 
 describe("next-turn injection identity", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
-  function sessionScope(cfg: OConfig, agentId: string, sessionKey: string) {
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  function sessionScope(cfg: AurotroneConfig, agentId: string, sessionKey: string) {
     const storePath = resolveSessionStorePathCore(cfg.session?.store, { agentId, env: state.env });
     return { agentId, sessionKey, storePath };
   }
@@ -30,7 +30,7 @@ describe("next-turn injection identity", () => {
     await expect(drain(params)).resolves.toMatchObject({ prependContext });
   }
   async function seed(
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     scope: ReturnType<typeof sessionScope>,
     sessionId: string,
     text: string,
@@ -43,7 +43,7 @@ describe("next-turn injection identity", () => {
     });
   }
   beforeEach(async () => {
-    state = await createOTestState({ prefix: "host-hook-identity-" });
+    state = await createAurotroneTestState({ prefix: "host-hook-identity-" });
     const registry = createEmptyPluginRegistry();
     registry.plugins.push(createPluginRecord({ id: "owner-fixture", status: "loaded" }));
     setActivePluginRegistry(registry);
@@ -56,7 +56,7 @@ describe("next-turn injection identity", () => {
   it.each(["agent:main:missing", "agent:main:dashboard:incognito-injection"])(
     "keeps an absent queue absent and reads a later enqueue for %s",
     async (sessionKey) => {
-      const cfg: OConfig = { agents: { entries: { main: {}, unrelated: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: {}, unrelated: {} } } };
       const scope = sessionScope(cfg, "main", sessionKey);
       await expect(drain({ cfg, ...scope })).resolves.toMatchObject({ queuedInjections: [] });
       expect(readEntry(scope)).toBeUndefined();
@@ -67,12 +67,12 @@ describe("next-turn injection identity", () => {
   );
 
   it("validates only the selected injection row beside a noncanonical sibling", async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const scope = sessionScope(cfg, "main", "agent:main:healthy");
     const sibling = "agent:main:matrix:channel:!mixed:example.org";
     await writeEntry(scope, { sessionId: "healthy", updatedAt: 1 });
     await writeEntry({ ...scope, sessionKey: sibling }, { sessionId: sibling, updatedAt: 1 });
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     db.prepare(
       "UPDATE session_nodes SET entry_json = ?, entry_valid = 1 WHERE session_key = ?",
     ).run(
@@ -90,7 +90,7 @@ describe("next-turn injection identity", () => {
   });
 
   it.each(["absent", "empty"] as const)("skips SQL for %s queues", async (queue) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: state.path("{agentId}", "sessions.json"), scope: "global" },
       agents: { entries: { qa: {} } },
     };
@@ -126,7 +126,7 @@ describe("next-turn injection identity", () => {
 
   it.each([false, true])("preserves shared-store ownership when retired=%s", async (retired) => {
     const shared = state.path("shared.sqlite");
-    const activeCfg: OConfig = {
+    const activeCfg: AurotroneConfig = {
       session: { store: shared, scope: "global" },
       agents: {
         entries: { work: {}, ops: {}, storage: {} },
@@ -143,7 +143,7 @@ describe("next-turn injection identity", () => {
       await seed(activeCfg, physical(sessionKey), `ops-${sessionKey}`, `ops ${sessionKey}`);
     }
     const before = ["global", "unknown"].map((key) => readEntry(physical(key)));
-    const cfg: OConfig = retired
+    const cfg: AurotroneConfig = retired
       ? {
           ...activeCfg,
           agents: { ...activeCfg.agents, entries: { work: {}, storage: {} } },
@@ -168,7 +168,7 @@ describe("next-turn injection identity", () => {
   });
 
   it.each([false, true])("drains only the raw owner when collision=%s", async (collision) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: state.path("{agentId}", "sessions.json"), scope: "global" },
       agents: { entries: { qa: {}, beta: {} } },
     };

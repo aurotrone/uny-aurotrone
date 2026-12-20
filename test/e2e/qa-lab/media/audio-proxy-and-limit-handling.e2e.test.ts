@@ -89,7 +89,7 @@ describe("media.audio-proxy-and-limit-handling", () => {
     onTestFinished(() => provider.stop());
     const proxy = await startForwardProxy(proxyRequests, proxyUpstreamPorts);
     onTestFinished(() => proxy.stop());
-    const dir = await fs.realpath(tempDirs.make("o-audio-qa-"));
+    const dir = await fs.realpath(tempDirs.make("aurotrone-audio-qa-"));
     const filePath = path.join(dir, "accepted.wav");
     await fs.writeFile(filePath, Buffer.alloc(2048, 0x52));
     const ctx: MsgContext = { Body: "", media: [{ path: filePath, contentType: "audio/wav" }] };

@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginRuntime, RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   buildRealtimeVoiceAgentCancelProviderResult,
   buildRealtimeVoiceAgentConsultWorkingResponse,
@@ -11,7 +11,7 @@ import {
   type RealtimeVoiceTranscriptEntry,
   type RealtimeVoiceToolCallEvent,
   type TalkEventInput,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import type { FaceTimeConfig } from "./config.js";
 import {
   AGENT_CONSULT_MESSAGE_PROVIDER,
@@ -31,7 +31,7 @@ type PendingAgentConsult = {
 
 export function createFaceTimeConsultController(params: {
   config: FaceTimeConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   runtime: PluginRuntime;
   logger: RuntimeLogger;
   consultAgentId: string;

@@ -1,6 +1,6 @@
-import OKit
+import AurotroneKit
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatDocumentAttachmentTests: XCTestCase {
     @MainActor func testDocumentCardMetadataAndDownloadFailures() {
@@ -10,7 +10,7 @@ final class ChatDocumentAttachmentTests: XCTestCase {
         XCTAssertEqual(ChatDocumentAttachment.metadata(name: "plan", mimeType: "application/pdf", size: nil), "PDF")
         XCTAssertEqual(ChatDocumentAttachment.metadata(name: "logs.zip", mimeType: "", size: -1), "ZIP")
         XCTAssertEqual(ChatDocumentAttachment.metadata(name: "notes", mimeType: "", size: nil), "File")
-        typealias Failure = OChatMediaArtifactLoader.LoadError
+        typealias Failure = AurotroneChatMediaArtifactLoader.LoadError
         XCTAssertEqual(ChatDocumentAttachment.Phase(error: Failure.requestFailed(statusCode: 503)), .failed)
         XCTAssertEqual(ChatDocumentAttachment.Phase(error: Failure.requestFailed(statusCode: 401)), .failed)
         XCTAssertEqual(ChatDocumentAttachment.Phase(error: Failure.requestFailed(statusCode: 410)), .unavailable)

@@ -320,7 +320,7 @@ async function main(): Promise<void> {
   if (!opts.quiet) {
     process.stdout.write(
       `snapshots in ${opts.snapDir}/ — diff with:\n` +
-        `  node .agents/skills/o-test-heap-leaks/scripts/heapsnapshot-delta.mjs ` +
+        `  node .agents/skills/aurotrone-test-heap-leaks/scripts/heapsnapshot-delta.mjs ` +
         `${baseline.snapshotPath} ${final.snapshotPath} --top 30\n`,
     );
   }

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { createDiscordRecordingFixture } from "./transcripts-recording.test-support.js";
 import {
   discordVoiceTranscriptsSourceProvider,
@@ -592,10 +592,10 @@ defineDiscordVoiceTests((harness) => {
   );
 
   it("transcribes with media config hot-reloaded after the voice session started", async () => {
-    const audioModel = (model: string): OConfig => ({
+    const audioModel = (model: string): AurotroneConfig => ({
       tools: { media: { models: [{ provider: "openai", model, capabilities: ["audio"] }] } },
     });
-    const owner: OConfig = { commands: { ownerAllowFrom: ["discord:100000000000000001"] } };
+    const owner: AurotroneConfig = { commands: { ownerAllowFrom: ["discord:100000000000000001"] } };
     setRuntimeConfigSnapshot({ ...audioModel("gpt-4o-transcribe"), ...owner });
     try {
       const f = await fixture("stt-tts", false, audioModel("gpt-4o-transcribe"));

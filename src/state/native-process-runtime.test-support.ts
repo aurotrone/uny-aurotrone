@@ -4,14 +4,14 @@ const entrypoint = createTestEntrypoint(import.meta.url, "state");
 
 export const stateNativeProcessEntrypoints = {
   localOnboarding: entrypoint("local-onboarding-state.test-support"),
-  agentDatabaseCrash: entrypoint("o-agent-db-crash.test-support"),
-  canonicalReceipt: entrypoint("o-agent-canonical-validation-receipt.test-support"),
-  agentDatabase: entrypoint("o-agent-db"),
-  stateDatabase: entrypoint("o-state-db"),
-  postgresStateDatabase: entrypoint("o-state-db.postgres.test-support"),
-  maintenanceScope: entrypoint("o-state-db-async-lifecycle"),
-  stateDatabaseCache: entrypoint("o-state-db-cache"),
-  stateLease: entrypoint("o-state-lease"),
+  agentDatabaseCrash: entrypoint("aurotrone-agent-db-crash.test-support"),
+  canonicalReceipt: entrypoint("aurotrone-agent-canonical-validation-receipt.test-support"),
+  agentDatabase: entrypoint("aurotrone-agent-db"),
+  stateDatabase: entrypoint("aurotrone-state-db"),
+  postgresStateDatabase: entrypoint("aurotrone-state-db.postgres.test-support"),
+  maintenanceScope: entrypoint("aurotrone-state-db-async-lifecycle"),
+  stateDatabaseCache: entrypoint("aurotrone-state-db-cache"),
+  stateLease: entrypoint("aurotrone-state-lease"),
   loggingState: entrypoint("../logging/state", "logging/state.js"),
   gatewayStateOwner: entrypoint("../infra/gateway-state-owner", "infra/gateway-state-owner.js"),
   sqliteReadOnlyLocation: entrypoint(

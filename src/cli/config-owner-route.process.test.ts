@@ -19,7 +19,7 @@ import {
   resetGatewayRestartStateForInProcessRestart,
 } from "../infra/restart.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { prepareUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
@@ -106,7 +106,7 @@ describe("config mutations against a running Gateway", () => {
   };
 
   beforeAll(async () => {
-    const root = await fs.realpath(roots.make("o-config-owner-route-"));
+    const root = await fs.realpath(roots.make("aurotrone-config-owner-route-"));
     claim = await acquireTestPortBlock({ offsets: [0] });
     env = stateOwnerEnv(root, { AUROTRONE_GATEWAY_TOKEN: token, ...prefixEnv });
     await fs.mkdir(env.AUROTRONE_STATE_DIR!, { recursive: true });
@@ -177,7 +177,7 @@ describe("config mutations against a running Gateway", () => {
     releaseProfiles?.();
     await server?.close();
     resetGatewayRestartStateForInProcessRestart();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await lock?.release();
     await claim?.release();
     restoreEnv.restore();
@@ -516,7 +516,7 @@ describe("config mutations against a running Gateway", () => {
 
   it("runs baseline setup through the Gateway with the offline result, then as a no-op", async () => {
     const before = await fs.readFile(env.AUROTRONE_CONFIG_PATH!, "utf8");
-    const offlineRoot = await fs.realpath(roots.make("o-setup-offline-"));
+    const offlineRoot = await fs.realpath(roots.make("aurotrone-setup-offline-"));
     const offlineEnv = stateOwnerEnv(offlineRoot, prefixEnv);
     await fs.mkdir(offlineEnv.AUROTRONE_STATE_DIR!, { recursive: true });
     await fs.writeFile(offlineEnv.AUROTRONE_CONFIG_PATH!, before);

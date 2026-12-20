@@ -220,7 +220,7 @@ export async function assertSupportedRuntime(
   const retryHint =
     details.kind === "bun"
       ? "Upgrade Bun or run Aurotrone with a supported Node release."
-      : "Upgrade Node and re-run o.";
+      : "Upgrade Node and re-run aurotrone.";
 
   runtime.error(
     [

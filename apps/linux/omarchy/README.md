@@ -15,7 +15,7 @@ From this directory in an Aurotrone checkout:
 The installer requires an existing Omarchy installation, Python 3, and the
 Python GObject bindings (`python-gobject` on Arch Linux). It validates the plugin
 against the installed Omarchy manifest schema before writing files. It copies
-this plugin to `${XDG_CONFIG_HOME:-~/.config}/omarchy/plugins/o.desktop`
+this plugin to `${XDG_CONFIG_HOME:-~/.config}/omarchy/plugins/aurotrone.desktop`
 and enables it through Omarchy. It installs no dependencies and does not start,
 restart, or reconfigure a Gateway. Run it again to update the installed files;
 existing placement is preserved. Before replacing plugin files or enabling the
@@ -29,7 +29,7 @@ avoid showing both widgets.
 To disable this plugin:
 
 ```bash
-omarchy plugin disable o.desktop
+omarchy plugin disable aurotrone.desktop
 ```
 
 ## Use

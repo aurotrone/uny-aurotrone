@@ -6,7 +6,7 @@ const gitUrl = "https://github.com/aurotrone/aurotrone.git";
 const project = {
   id: "aurotrone",
   displayName: "Aurotrone",
-  repoRoot: "/repo/o",
+  repoRoot: "/repo/aurotrone",
   originUrl: gitUrl,
   source: "registered",
 };
@@ -29,12 +29,12 @@ it("validates closed project method inputs", () => {
   check(S.validateProjectsSearchRemoteParams, [{ query: "aurotrone" }], [{ query: "" }]);
   check(
     S.validateProjectsRemoveParams,
-    [{ id: "o-2", deleteCheckout: true }],
+    [{ id: "aurotrone-2", deleteCheckout: true }],
     [{ id: "workspace:main" }],
   );
   check(
     S.validateProjectsRenameParams,
-    [{ projectId: "o-2", name: "Aurotrone" }],
+    [{ projectId: "aurotrone-2", name: "Aurotrone" }],
     [
       { projectId: "workspace:main", name: "Main" },
       { projectId: "aurotrone", name: " " },
@@ -49,7 +49,7 @@ it("accepts remote search results", () => {
     projects: [
       {
         name: "aurotrone",
-        fullName: "o/o",
+        fullName: "aurotrone/aurotrone",
         cloneUrl: gitUrl,
         webUrl: "https://github.com/aurotrone/aurotrone",
         private: false,
@@ -72,7 +72,7 @@ it("bounds observed projects and checkout lists", () => {
   const observed = {
     name: "aurotrone",
     originUrl: gitUrl,
-    checkouts: [{ runnerId: "gateway", path: "/repo/o" }],
+    checkouts: [{ runnerId: "gateway", path: "/repo/aurotrone" }],
     lastUsedAt: 1,
   };
   summary.accepts(observed);

@@ -75,7 +75,7 @@ describe("exec control command guard", () => {
       "unsupported-control-character",
     );
     await expect(
-      detectUnsafeExecControlShellCommand("Write-Output 1\ro channels login", {
+      detectUnsafeExecControlShellCommand("Write-Output 1\raurotrone channels login", {
         platform: "win32",
       }),
     ).resolves.toBe("unsupported-control-character");
@@ -102,7 +102,7 @@ describe("exec control command guard", () => {
       "printf 'a\tb\n'",
       `printf '%s' 'a # /approve abc123 allow-once' "aurotrone channels login"`,
       "echo ok # /approve abc123 allow-once",
-      "cat <<'EOF'\n\t/approve abc123 allow-once\no channels login\nEOF",
+      "cat <<'EOF'\n\t/approve abc123 allow-once\naurotrone channels login\nEOF",
     ]) {
       await expect(detectUnsafeExecControlShellCommand(command)).resolves.toBe(null);
     }

@@ -9,7 +9,7 @@ const gateway = vi.hoisted(() => ({
   >(async () => ({ status: "answered" })),
 }));
 
-vi.mock("o/plugin-sdk/question-gateway-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", () => {
   gateway.loaded();
   return { questionGatewayRuntime: { resolveOption: gateway.resolveOption } };
 });

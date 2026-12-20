@@ -4,7 +4,7 @@ import {
   transcriptEventFieldsSql,
   transcriptEventFieldSql,
 } from "../config/sessions/transcript-payload.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import { jsonPathValue } from "./database-engine/json-values.js";
 import { engineUnboundedRowLimit } from "./database-engine/row-limit.js";
 import { engineGreatest } from "./database-engine/scalar.js";

@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import android.content.Intent
 import org.junit.Assert.assertEquals

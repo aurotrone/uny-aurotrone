@@ -2,7 +2,7 @@ import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useLiveTestRuntimeConfig } from "../agents/live-test-helpers.js";
 import { resolveRunWorkspaceDir } from "../agents/workspace-run.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { resolveSystemAgentConfiguredRouteFromConfig } from "./inference-route.js";
@@ -19,7 +19,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const modelId = process.env.AUROTRONE_LIVE_APP_RECOMMENDATIONS_MODEL ?? "gpt-5.6-luna";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   models: {
     providers: {
       openai: {

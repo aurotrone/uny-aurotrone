@@ -1,7 +1,7 @@
 import type {
   ChannelDirectoryEntry,
   DirectoryConfigParams,
-} from "o/plugin-sdk/directory-runtime";
+} from "aurotrone/plugin-sdk/directory-runtime";
 import { applyBuzzDirectoryQueryAndLimit } from "./directory-query.js";
 import { buildBuzzTarget, parseBuzzTarget } from "./target.js";
 import { resolveBuzzAccount } from "./types.js";

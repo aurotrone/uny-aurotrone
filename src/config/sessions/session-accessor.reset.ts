@@ -5,9 +5,9 @@ import {
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/o-agent-execution-contract.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import type { ConversationRouteContext } from "./conversation-route-context.js";
 import type { SessionLifecycleTimestamps } from "./lifecycle.types.js";
 import { createReplySessionInitializationRevision } from "./session-accessor.entry-mutation.js";
@@ -92,7 +92,7 @@ type ReplySessionInitializationSelection = {
 function loadReplySessionInitializationEntriesForMaintenance(
   params: ReplySessionInitializationSelection,
 ): Record<string, SessionEntry> {
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(database.db, () => {
         assertCanonicalSqliteSessionKeysCurrent(database);
@@ -142,7 +142,7 @@ async function loadReplySessionInitializationEntriesAsync(
     }
     return entries;
   }
-  if (!supportsOAgentDatabaseExecution(database)) {
+  if (!supportsAurotroneAgentDatabaseExecution(database)) {
     return loadReplySessionInitializationEntriesForMaintenance(params);
   }
   return withSessionHistoryWorkerDatabase(database, async (reader) => {
@@ -179,7 +179,7 @@ function captureReplySessionInitializationSource(
   const captured = captureLifecycleDatabaseScope(resolveSqliteScope(params));
   const source =
     params.databaseSource ??
-    (supportsOAgentDatabaseExecution(toDatabaseOptions(captured))
+    (supportsAurotroneAgentDatabaseExecution(toDatabaseOptions(captured))
       ? readDatabasePathIdentitySync(captured.path)
       : undefined);
   const database = { ...toDatabaseOptions(captured), path: source?.canonicalPath ?? captured.path };

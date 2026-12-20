@@ -17,7 +17,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("o-board-view retention", () => {
+describe("aurotrone-board-view retention", () => {
   it("keeps active and retained frames quiet for unrelated Gateway publications", async () => {
     const context = gatewayContext(null);
     const listeners = new Set<Parameters<typeof context.gateway.subscribe>[0]>();
@@ -28,7 +28,7 @@ describe("o-board-view retention", () => {
     const view = await mount({ context });
     view.activeTabId = "ops";
     await settleCells(view);
-    const cells = [...view.querySelectorAll("o-board-widget-cell")];
+    const cells = [...view.querySelectorAll("aurotrone-board-widget-cell")];
     const frames = cells.map((cell) => cell.querySelector("iframe")!);
     expect(frames).toHaveLength(3);
     const messages = frames.map((frame) => vi.spyOn(frame.contentWindow!, "postMessage"));
@@ -90,7 +90,7 @@ describe("o-board-view retention", () => {
 
   it("preserves each widget cell and iframe identity when order changes", async () => {
     const view = await mount();
-    const before = [...view.querySelectorAll("o-board-widget-cell")].find(
+    const before = [...view.querySelectorAll("aurotrone-board-widget-cell")].find(
       (cell) => cell.widget?.name === "alpha",
     );
     const frame = before?.querySelector("iframe");
@@ -148,9 +148,9 @@ describe("o-board-view retention", () => {
 
   it("refreshes retained widgets and releases removed tabs without mounting unvisited tabs", async () => {
     const view = await mount({ widgetFrameUrl: (name, revision) => `/${name}/${revision}` });
-    const first = view.querySelector("o-board-widget-cell")!;
+    const first = view.querySelector("aurotrone-board-widget-cell")!;
     const frame = first.querySelector("iframe");
-    expect(view.querySelectorAll("o-board-widget-cell")).toHaveLength(2);
+    expect(view.querySelectorAll("aurotrone-board-widget-cell")).toHaveLength(2);
     view.activeTabId = "ops";
     await settleCells(view);
     const updated = snapshot({ revision: 2 });
@@ -182,7 +182,7 @@ describe("o-board-view retention", () => {
 
   it("keeps a replacement widget lazy after its mounted namesake is deleted", async () => {
     const view = await mount();
-    const cell = view.querySelector("o-board-widget-cell")!;
+    const cell = view.querySelector("aurotrone-board-widget-cell")!;
     const original = cell.widget!;
     view.snapshot = applyBoardFixtureOps(view.snapshot!, [
       { kind: "widget_remove", name: original.name },
@@ -207,7 +207,7 @@ describe("o-board-view retention", () => {
   it("keeps a removed MCP cell connected with its last binding until teardown settles", async () => {
     const widget = boardWidget({ contentKind: "mcp-app" });
     const view = await mount({ snapshot: snapshot({ widgets: [widget] }) });
-    const cell = view.querySelector("o-board-widget-cell")!;
+    const cell = view.querySelector("aurotrone-board-widget-cell")!;
     const teardown = createDeferred();
     vi.spyOn(cell, "teardown").mockReturnValue(teardown.promise);
 
@@ -223,7 +223,7 @@ describe("o-board-view retention", () => {
 
   it("tears down its retained cells when removed before disposal", async () => {
     const view = await mount();
-    const cells = [...view.querySelectorAll("o-board-widget-cell")];
+    const cells = [...view.querySelectorAll("aurotrone-board-widget-cell")];
     const teardown = cells.map((cell) => vi.spyOn(cell, "teardown"));
     view.remove();
     const retired = view.teardown();

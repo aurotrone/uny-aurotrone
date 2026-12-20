@@ -81,7 +81,7 @@ suite.define(() => {
         await page.locator(".model-providers__installed-agents").getByRole("button").click();
         await expect.poll(() => row.textContent()).toContain("Models available");
         expect(await advice.count()).toBe(0);
-        expect(await gateway.getRequests("o.setup.runtime.start")).toHaveLength(0);
+        expect(await gateway.getRequests("aurotrone.setup.runtime.start")).toHaveLength(0);
         expect(premature, before ?? "Initial row must not demand sign-in before discovery").toBe(0);
       },
     );

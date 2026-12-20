@@ -1,5 +1,5 @@
 import AppKit
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 
 /// Provider sign-in, model preparation, and activation steps, shown in the picked provider's card.

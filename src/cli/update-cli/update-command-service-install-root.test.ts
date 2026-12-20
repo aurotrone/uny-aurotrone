@@ -106,7 +106,7 @@ itOnPosix.each([
 
 itOnPosix.each([
   ["package", "unknown", true, undefined],
-  ["package", "unknown", false, "/etc/systemd/user/o-gateway.service"],
+  ["package", "unknown", false, "/etc/systemd/user/aurotrone-gateway.service"],
   ["git", "unknown", true, undefined],
   ["package", "writable", false, undefined],
 ] as const)(
@@ -114,7 +114,7 @@ itOnPosix.each([
   async (updateInstallKind, kind, refused, sourcePath) => {
     const root = path.join(home, "npm", "lib", "node_modules", "aurotrone");
     await writeInstall(root, "2026.11.4");
-    const dropIn = path.join(home, ".config/systemd/user/o-gateway.service.d/50-x.conf");
+    const dropIn = path.join(home, ".config/systemd/user/aurotrone-gateway.service.d/50-x.conf");
     const state = stoppedService(await fs.realpath(root));
     if (sourcePath && state.command) {
       state.command.sourcePath = sourcePath;

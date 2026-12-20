@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct ShareGatewayRelayPairingTests {
     @Test(.stateDirectoryIsolated)
@@ -280,7 +280,7 @@ struct ShareGatewayRelayPairingTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-ios",
+                clientId: "aurotrone-ios",
                 clientMode: "ui",
                 clientDisplayName: "Paired iPad",
                 deviceAuthGatewayID: gatewayID),

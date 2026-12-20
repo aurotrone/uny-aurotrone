@@ -1,13 +1,13 @@
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
-import type { StateSchemaPublicationBlocker } from "./o-state-schema-publication.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { runOStateWorkerOperation } from "./o-state-worker-store.js";
+import type { StateSchemaPublicationBlocker } from "./aurotrone-state-schema-publication.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
 
-export function reconcileOStateSchemaPublicationAsync(
+export function reconcileAurotroneStateSchemaPublicationAsync(
   options: { path?: string; env?: NodeJS.ProcessEnv; signal?: AbortSignal } = {},
 ): Promise<StateSchemaPublicationBlocker | undefined> {
-  const context = captureOStateWorkerContext(options);
-  return runOStateWorkerOperation(
+  const context = captureAurotroneStateWorkerContext(options);
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "database.publishSchema", input: undefined }),
     {

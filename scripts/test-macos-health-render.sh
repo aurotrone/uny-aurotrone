@@ -8,14 +8,14 @@ render_build="$(cd "$render_repo/apps/macos/.build/debug" && pwd -P)"
 render_swift="$(xcrun --find swift)"
 render_platform="$(xcrun --sdk macosx --show-sdk-platform-path)/Developer"
 render_helper="$(dirname "$render_swift")/../libexec/swift/pm/swiftpm-testing-helper"
-render_bundle="$render_build/OPackageTests.xctest/Contents/MacOS/OPackageTests"
+render_bundle="$render_build/AurotronePackageTests.xctest/Contents/MacOS/AurotronePackageTests"
 [[ -x "$render_helper" && -f "$render_bundle" ]]
 [[ -f "$render_platform/Library/Frameworks/Testing.framework/Testing" ]]
-render_root="$(mktemp -d "$RUNNER_TEMP/o-health-render.XXXXXX")"
+render_root="$(mktemp -d "$RUNNER_TEMP/aurotrone-health-render.XXXXXX")"
 render_root="$(cd "$render_root" && pwd -P)"
 render_home="$render_root/home"
 render_original_home="$(cd "$HOME" && pwd -P)"
-render_canary="$(mktemp "$render_original_home/o-health-denied.XXXXXX")"
+render_canary="$(mktemp "$render_original_home/aurotrone-health-denied.XXXXXX")"
 trap 'rm -f "$render_canary"' EXIT
 printf '%s\n' 'isolated-render-canary' > "$render_canary"
 mkdir -p "$render_home/state" "$render_home/Library/Preferences" "$render_root/pngs" "$render_root/tmp"

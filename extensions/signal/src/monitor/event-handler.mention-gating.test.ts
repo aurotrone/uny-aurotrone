@@ -1,8 +1,8 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { formatSignalMediaText } from "../media-text.js";
 import { resetSignalReplyAuthorsForTests } from "../reply-authors.test-helpers.js";
@@ -16,8 +16,8 @@ vi.mock("../client-adapter.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../client-adapter.js")>()),
   signalRpcRequest,
 }));
-vi.mock("o/plugin-sdk/hook-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/hook-runtime")>();
+vi.mock("aurotrone/plugin-sdk/hook-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/hook-runtime")>();
   return {
     ...actual,
     triggerInternalHook: hooks.trigger,
@@ -29,11 +29,11 @@ const groupHistories: SignalEventHandlerDeps["groupHistories"] = new Map();
 const getCapturedCtx = () => expectDefined(capturedCtx, "Signal MsgContext");
 
 // mock-isolation: Shared helper preserves real exports while isolating worker-backed dispatch.
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
   const { signalInboundTestModule } =
     await import("./event-handler.inbound-context.test-support.js");
   return signalInboundTestModule(
-    await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>(),
+    await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>(),
     async () => {},
     async (resolved) => {
       capturedCtx = resolved.ctxPayload;
@@ -73,7 +73,7 @@ function groupEvent(
 function createMentionHandler(
   deps: Partial<SignalEventHandlerDeps> = {},
   mentionPatterns = ["@bot"],
-  groups: NonNullable<NonNullable<OConfig["channels"]>["signal"]>["groups"] = {
+  groups: NonNullable<NonNullable<AurotroneConfig["channels"]>["signal"]>["groups"] = {
     "*": { requireMention: true },
   },
 ) {
@@ -508,7 +508,7 @@ const humanQuoteId = 1700000003000;
 
 it("includes only the sender's recent photo when a verified bot quote triggers a reply", async () => {
   const account = "+15550002222";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     messages: { inbound: { debounceMs: 0 }, groupChat: { mentionPatterns: ["@bot"] } },
     channels: {
       signal: {
@@ -662,7 +662,7 @@ it.each([
   const groupAllowFrom = testCase.senderAllowed === false ? ["+15550003333"] : ["group:g1"];
   const account = "+15550002222";
   const accountId = testCase.accountId ?? "default";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     messages: { inbound: { debounceMs: 0 }, groupChat: { mentionPatterns: ["@bot"] } },
     channels: {
       defaults: { implicitMentions: { quotedBot: testCase.defaultQuotedBot } },

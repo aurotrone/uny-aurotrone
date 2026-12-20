@@ -1,6 +1,6 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { WorkerTaskPool } from "o/plugin-sdk/process-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
 import { codexCatalogPageWorkerEntrypoint } from "../../catalog-page-worker-entrypoint.js";
 import {
   projectCodexCatalogMessage,
@@ -16,7 +16,7 @@ const INLINE_CATALOG_MAX_BYTES = 64 * 1024;
 const CATALOG_MAX_BYTES = 8 * 1024 * 1024;
 const CATALOG_SINGLETON_MAX_BYTES = 64 * 1024 * 1024;
 const loadProcessRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/process-runtime"),
+  () => import("aurotrone/plugin-sdk/process-runtime"),
 );
 
 export function codexCatalogRequestId(

@@ -1,8 +1,8 @@
 import {
   isDecisionBatchV1Representable,
   validateDecisionResultV2,
-} from "o/plugin-sdk/decisions";
-import type { DecisionProviderV1, DecisionProviderV2 } from "o/plugin-sdk/decisions";
+} from "aurotrone/plugin-sdk/decisions";
+import type { DecisionProviderV1, DecisionProviderV2 } from "aurotrone/plugin-sdk/decisions";
 import { executeOnnxDecision } from "./decision-execution.js";
 import type { InferenceWorkerClient } from "./worker-client.js";
 

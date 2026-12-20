@@ -2,9 +2,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import { isRecord } from "../utils.js";
@@ -14,7 +14,7 @@ it.skipIf(process.platform !== "win32")(
   "Windows cron process identity completes a scheduled Gateway job with a durable owner identity",
   { timeout: 90_000 },
   (context) => {
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     let jobId: string | undefined;
     let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
     const finished = createDeferred<Record<string, unknown>>();
@@ -23,7 +23,7 @@ it.skipIf(process.platform !== "win32")(
     return runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        instance = await createOTestInstance({
+        instance = await createAurotroneTestInstance({
           name: `windows-cron-process-identity-${process.pid}`,
           signal,
           verifyCleanup,
@@ -84,7 +84,7 @@ it.skipIf(process.platform !== "win32")(
 
         signal.throwIfAborted();
         using database = new DatabaseSync(
-          path.join(instance.stateDir, "state", "o.sqlite"),
+          path.join(instance.stateDir, "state", "aurotrone.sqlite"),
           { readOnly: true },
         );
         const receipt = database

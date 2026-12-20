@@ -21,57 +21,57 @@ import { applySqlitePerformancePragmas } from "../infra/sqlite-wal.js";
 import { resolveAgentCreationClaimAgentId } from "./agent-creation-claim.js";
 import { prepareAgentDeletionJournalStatus } from "./agent-deletion-journal-status.js";
 import { isArtifactPreservingStateRead } from "./artifact-preserving-state-reads.js";
-import { loadOAgentCanonicalValidationReceipt } from "./o-agent-canonical-validation-receipt.js";
-import { assertCanonicalSessionValidationSchema } from "./o-agent-canonical-validation-schema.js";
-import { hasPendingAgentStartupColumns } from "./o-agent-db-additive-columns.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import { agentEngineInput, openAgentEngineStore } from "./o-agent-db-engine.js";
-import { registerOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
+import { loadAurotroneAgentCanonicalValidationReceipt } from "./aurotrone-agent-canonical-validation-receipt.js";
+import { assertCanonicalSessionValidationSchema } from "./aurotrone-agent-canonical-validation-schema.js";
+import { hasPendingAgentStartupColumns } from "./aurotrone-agent-db-additive-columns.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import { agentEngineInput, openAgentEngineStore } from "./aurotrone-agent-db-engine.js";
+import { registerAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
 import {
-  classifyOAgentDatabaseReadError,
-  recordOAgentDatabaseReadOpenFailure,
-} from "./o-agent-db-read-error.js";
-import { registerOAgentDatabaseSyncResource } from "./o-agent-db-resources.js";
+  classifyAurotroneAgentDatabaseReadError,
+  recordAurotroneAgentDatabaseReadOpenFailure,
+} from "./aurotrone-agent-db-read-error.js";
+import { registerAurotroneAgentDatabaseSyncResource } from "./aurotrone-agent-db-resources.js";
 import {
   assertCanonicalAgentPersistenceVersion,
   assertExistingAgentSchemaOwner,
   assertSupportedAgentSchemaVersion,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-schema-read.js";
-import { revalidateAgentDatabaseTerminalOpen } from "./o-agent-db-terminal.js";
+} from "./aurotrone-agent-db-schema-read.js";
+import { revalidateAgentDatabaseTerminalOpen } from "./aurotrone-agent-db-terminal.js";
 import {
-  adoptOAgentDatabaseSchema,
-  hasOAgentCanonicalValidation,
-} from "./o-agent-db-validation-cache.js";
+  adoptAurotroneAgentDatabaseSchema,
+  hasAurotroneAgentCanonicalValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 import {
-  isIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
-import { readODatabaseQuarantineFailure } from "./o-quarantine-store.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  isIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
+import { readAurotroneDatabaseQuarantineFailure } from "./aurotrone-quarantine-store.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
-export type OAgentReadOnlyDatabase = {
+export type AurotroneAgentReadOnlyDatabase = {
   agentId: string;
   db: EngineConnection;
   path: string;
 };
 
-export type OAgentReadOnlyDatabaseHandle = OAgentReadOnlyDatabase & {
+export type AurotroneAgentReadOnlyDatabaseHandle = AurotroneAgentReadOnlyDatabase & {
   close: () => void;
 };
 
-export type OAgentDatabaseReadOnlyOpenResult =
-  | { found: true; database: OAgentReadOnlyDatabaseHandle }
+export type AurotroneAgentDatabaseReadOnlyOpenResult =
+  | { found: true; database: AurotroneAgentReadOnlyDatabaseHandle }
   | { found: false; reason: "database-missing" | "schema-missing" };
 
-export type OAgentDatabaseReadOnlyResult<T> =
+export type AurotroneAgentDatabaseReadOnlyResult<T> =
   | { found: true; value: T }
   | { found: false; reason: "database-missing" | "schema-missing" };
 
-export function readOAgentDatabase<T>(
-  database: OAgentReadOnlyDatabase,
-  operation: (database: OAgentReadOnlyDatabase) => T,
+export function readAurotroneAgentDatabase<T>(
+  database: AurotroneAgentReadOnlyDatabase,
+  operation: (database: AurotroneAgentReadOnlyDatabase) => T,
 ): { found: true; value: T } | { found: false; reason: "schema-missing" } {
   try {
     return runSqliteReadOperationSync(database.db, () => {
@@ -81,12 +81,12 @@ export function readOAgentDatabase<T>(
     });
   } catch (error) {
     throw sqlitePrimaryResultCode(error) === 1
-      ? classifyOAgentDatabaseReadError(database.db, error)
+      ? classifyAurotroneAgentDatabaseReadError(database.db, error)
       : error;
   }
 }
 
-function hasAdmittedAgentReadOnlySchema(database: OAgentReadOnlyDatabase): boolean {
+function hasAdmittedAgentReadOnlySchema(database: AurotroneAgentReadOnlyDatabase): boolean {
   const userVersion = assertSupportedAgentSchemaVersion(database.db, database.path);
   const schemaMeta = readExistingAgentSchemaMeta(database.db);
   assertCanonicalAgentPersistenceVersion(database.db, database.path, userVersion);
@@ -98,8 +98,8 @@ function hasAdmittedAgentReadOnlySchema(database: OAgentReadOnlyDatabase): boole
   return true;
 }
 
-export function hasOAgentReadOnlySchema(
-  database: OAgentReadOnlyDatabase,
+export function hasAurotroneAgentReadOnlySchema(
+  database: AurotroneAgentReadOnlyDatabase,
   onAdmitted?: () => void,
 ): boolean {
   return runSqliteReadOperationSync(database.db, () => {
@@ -111,51 +111,51 @@ export function hasOAgentReadOnlySchema(
   });
 }
 
-export function readOAgentDatabaseSnapshot<T>(
-  database: OAgentReadOnlyDatabase,
-  operation: (database: OAgentReadOnlyDatabase) => T,
-): OAgentDatabaseReadOnlyResult<T> {
-  let result!: OAgentDatabaseReadOnlyResult<T>;
+export function readAurotroneAgentDatabaseSnapshot<T>(
+  database: AurotroneAgentReadOnlyDatabase,
+  operation: (database: AurotroneAgentReadOnlyDatabase) => T,
+): AurotroneAgentDatabaseReadOnlyResult<T> {
+  let result!: AurotroneAgentDatabaseReadOnlyResult<T>;
   runSqliteReadSnapshotSync(database.db, () => {
-    result = readOAgentDatabase(database, operation);
+    result = readAurotroneAgentDatabase(database, operation);
     return result.found ? result.value : undefined;
   });
   return result;
 }
 
-export function withFreshOAgentDatabaseReadOnly<T>(
-  operation: (database: OAgentReadOnlyDatabase) => T,
-  options: OAgentDatabaseOptions,
+export function withFreshAurotroneAgentDatabaseReadOnly<T>(
+  operation: (database: AurotroneAgentReadOnlyDatabase) => T,
+  options: AurotroneAgentDatabaseOptions,
   behavior: { allowExtension?: boolean; snapshot?: boolean } = {},
-): OAgentDatabaseReadOnlyResult<T> {
-  const opened = openOAgentDatabaseReadOnly(options, behavior);
+): AurotroneAgentDatabaseReadOnlyResult<T> {
+  const opened = openAurotroneAgentDatabaseReadOnly(options, behavior);
   if (!opened.found) {
     return opened;
   }
   try {
     return behavior.snapshot
-      ? readOAgentDatabaseSnapshot(opened.database, operation)
-      : readOAgentDatabase(opened.database, operation);
+      ? readAurotroneAgentDatabaseSnapshot(opened.database, operation)
+      : readAurotroneAgentDatabase(opened.database, operation);
   } finally {
     opened.database.close();
   }
 }
 
-export function openOAgentDatabaseReadOnly(
-  options: OAgentDatabaseOptions,
+export function openAurotroneAgentDatabaseReadOnly(
+  options: AurotroneAgentDatabaseOptions,
   behavior: { allowExtension?: boolean; lifecycle?: "agent" } = {},
-): OAgentDatabaseReadOnlyOpenResult {
+): AurotroneAgentDatabaseReadOnlyOpenResult {
   const engineInput = agentEngineInput();
   if (engineInput) {
     assertEngineStoreExecutionAllowed();
   }
   const agentId = normalizeAgentId(options.agentId);
-  const pathname = resolveOAgentSqlitePath({ ...options, agentId });
-  if (isIncognitoOAgentSqlitePath(pathname, { agentId, env: options.env })) {
+  const pathname = resolveAurotroneAgentSqlitePath({ ...options, agentId });
+  if (isIncognitoAurotroneAgentSqlitePath(pathname, { agentId, env: options.env })) {
     return { found: false, reason: "database-missing" };
   }
   if (isDeletedAgentDatabasePath(pathname)) {
-    const statePath = resolveOStateSqlitePath(options.env ?? process.env);
+    const statePath = resolveAurotroneStateSqlitePath(options.env ?? process.env);
     const creationAgentId = resolveAgentCreationClaimAgentId(agentId, statePath);
     if (
       !creationAgentId ||
@@ -169,11 +169,11 @@ export function openOAgentDatabaseReadOnly(
     return { found: false, reason: "database-missing" };
   }
   revalidateAgentDatabaseTerminalOpen(pathname);
-  const persistedQuarantine = readODatabaseQuarantineFailure("agent", pathname, {
+  const persistedQuarantine = readAurotroneDatabaseQuarantineFailure("agent", pathname, {
     env: options.env,
   });
   if (persistedQuarantine) {
-    recordOAgentDatabaseReadOpenFailure(persistedQuarantine);
+    recordAurotroneAgentDatabaseReadOpenFailure(persistedQuarantine);
     throw persistedQuarantine;
   }
   let db: DatabaseSync;
@@ -187,7 +187,7 @@ export function openOAgentDatabaseReadOnly(
           ...(behavior.allowExtension ? { allowExtension: true } : {}),
         });
   } catch (error) {
-    recordOAgentDatabaseReadOpenFailure(error);
+    recordAurotroneAgentDatabaseReadOpenFailure(error);
     throw error;
   }
   let closed = false;
@@ -208,7 +208,7 @@ export function openOAgentDatabaseReadOnly(
     unregister = undefined;
   };
   try {
-    let database: OAgentReadOnlyDatabaseHandle;
+    let database: AurotroneAgentReadOnlyDatabaseHandle;
     if (engineInput) {
       selected = openAgentEngineStore(
         db,
@@ -221,19 +221,19 @@ export function openOAgentDatabaseReadOnly(
         },
         true,
       );
-      registerOAgentDatabaseIdentity(selected);
+      registerAurotroneAgentDatabaseIdentity(selected);
       database = { agentId, db: selected, path: pathname, close };
     } else {
       observeConnection(db);
       enableNodeSqliteKyselyStatementCache(db);
       applySqlitePerformancePragmas(db, { databasePath: pathname });
-      registerOAgentDatabaseIdentity(db);
+      registerAurotroneAgentDatabaseIdentity(db);
       const privatePath = isArtifactPreservingStateRead("agent", pathname)
         ? db.location()
         : undefined;
       database = { agentId, db, path: privatePath ?? pathname, close };
       const hasSchema =
-        adoptOAgentDatabaseSchema(database) ||
+        adoptAurotroneAgentDatabaseSchema(database) ||
         runSqliteReadOperationSync(db, () => {
           admitSqliteSchema(db);
           if (!hasAdmittedAgentReadOnlySchema(database)) {
@@ -252,12 +252,12 @@ export function openOAgentDatabaseReadOnly(
         return { found: false, reason: "schema-missing" };
       }
       if (!isMainThread) {
-        loadOAgentCanonicalValidationReceipt(database);
-        hasOAgentCanonicalValidation(database);
+        loadAurotroneAgentCanonicalValidationReceipt(database);
+        hasAurotroneAgentCanonicalValidation(database);
       }
     }
     if (behavior.lifecycle === "agent") {
-      unregister = registerOAgentDatabaseSyncResource({
+      unregister = registerAurotroneAgentDatabaseSyncResource({
         agentId,
         path: pathname,
         revoke: close,
@@ -267,7 +267,7 @@ export function openOAgentDatabaseReadOnly(
     return { found: true, database };
   } catch (error) {
     close();
-    recordOAgentDatabaseReadOpenFailure(error);
+    recordAurotroneAgentDatabaseReadOpenFailure(error);
     throw error;
   }
 }

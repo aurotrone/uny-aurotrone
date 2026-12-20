@@ -1,4 +1,4 @@
-type ApprovalReactionRuntime = typeof import("o/plugin-sdk/approval-reaction-runtime");
+type ApprovalReactionRuntime = typeof import("aurotrone/plugin-sdk/approval-reaction-runtime");
 
 export function createWhatsAppReactionStores() {
   const stores = new Set<{ clearForTest(): void }>();

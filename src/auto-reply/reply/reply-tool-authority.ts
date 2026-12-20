@@ -159,7 +159,7 @@ export function resolveReplyPersonalToolTargets(
 }
 
 const operatorAuthorityIdentities = resolveGlobalSingleton(
-  Symbol.for("o.replyOperatorAuthorityIdentities"),
+  Symbol.for("aurotrone.replyOperatorAuthorityIdentities"),
   () => ({ keys: new WeakMap<object, number>(), nextId: 1 }),
 );
 

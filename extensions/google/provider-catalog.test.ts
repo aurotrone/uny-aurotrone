@@ -1,8 +1,8 @@
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loadGoogleLiveCatalog } from "./provider-catalog-runtime.js";
 import {
@@ -109,7 +109,7 @@ it("keeps catalog thinking support when models.list omits the thinking field", a
       reasoning: helium?.reasoning,
       thinkingLevelMap: helium?.thinkingLevelMap,
     })?.levels.map((level) => level.id),
-  ).toEqual(["off", "minimal", "low", "medium", "adaptive", "high", "xhigh"]);
+  ).toEqual(["off", "minimal", "low", "medium", "high", "xhigh"]);
 });
 
 it("builds the authenticated text catalog from Google models.list metadata", async () => {

@@ -4,8 +4,8 @@ import type {
   AgentsSessionsSetStatusResponse,
   WebClient,
 } from "@slack/web-api";
-import { defaultRuntime, logVerbose, warn, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { defaultRuntime, logVerbose, warn, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { formatSlackError } from "./errors.js";
 
 type SlackSessionStatus = "processing" | "active" | "suspended";
@@ -44,7 +44,7 @@ export async function setSlackSessionStatus(params: {
       warnedMissingStopSubscription = true;
       (params.runtime ?? defaultRuntime).log?.(
         warn(
-          "Slack's Stop button is unavailable until the app subscribes to agent_session_stopped. See https://docs.o.ai/channels/slack#additional-manifest-settings",
+          "Slack's Stop button is unavailable until the app subscribes to agent_session_stopped. See https://docs.aurotrone.ai/channels/slack#additional-manifest-settings",
         ),
       );
     }

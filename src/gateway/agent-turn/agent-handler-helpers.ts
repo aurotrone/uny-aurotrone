@@ -8,7 +8,7 @@ import {
   resolveSessionWorkStartBlock,
   type SessionWorkStartError,
 } from "../../config/sessions/session-work-start.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   AGENT_HARNESS_MODEL_RUN_FORBIDDEN_MESSAGE,
   resolveAgentHarnessSessionContextError,
@@ -52,7 +52,7 @@ export function resolveAgentSessionWorkStartBlock(
 }
 
 export function respondDeletedAgentSession(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   canonicalKey: string;
   entry?: SessionEntry | null;
   acpMetadataSessionKey?: string;

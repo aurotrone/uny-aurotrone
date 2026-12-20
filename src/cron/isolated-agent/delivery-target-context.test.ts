@@ -2,7 +2,7 @@ import path from "node:path";
 import { assert, expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import * as sessionReads from "../../config/sessions/session-entry-read-runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { readCronDeliveryTargetContexts } from "./delivery-target-context.js";
 
@@ -15,7 +15,7 @@ const preview = (to: string, usedSharedMainFallback = true, rawSessionKey?: stri
   },
 });
 it("batches fallback delivery reads without hiding individual target results", () =>
-  withOTestState({ layout: "home" }, async (state) => {
+  withAurotroneTestState({ layout: "home" }, async (state) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const cfg = { session: { store: storePath } };
     const save = (sessionKey: string, to: string) =>

@@ -215,7 +215,7 @@ describe("worker computer connection lifetime", () => {
             rpcSetVersion: identity.rpcSetVersion,
             handshake: {
               bundleHash: "a".repeat(64),
-              oVersion: "2026.8.1",
+              aurotroneVersion: "2026.8.1",
               protocolFeatures: identity.protocolFeatures,
             },
           },

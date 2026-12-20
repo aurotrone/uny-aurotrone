@@ -1,20 +1,20 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.InvokeResult
-import ai.o.app.protocol.OCalendarCommand
-import ai.o.app.protocol.OCallLogCommand
-import ai.o.app.protocol.OCameraCommand
-import ai.o.app.protocol.OCapability
-import ai.o.app.protocol.OContactsCommand
-import ai.o.app.protocol.ODeviceCommand
-import ai.o.app.protocol.OLocationCommand
-import ai.o.app.protocol.OMobileUiCommand
-import ai.o.app.protocol.OMotionCommand
-import ai.o.app.protocol.ONotificationsCommand
-import ai.o.app.protocol.OPhotosCommand
-import ai.o.app.protocol.OSmsCommand
-import ai.o.app.protocol.OSystemCommand
-import ai.o.app.protocol.OTalkCommand
+import ai.aurotrone.app.gateway.InvokeResult
+import ai.aurotrone.app.protocol.AurotroneCalendarCommand
+import ai.aurotrone.app.protocol.AurotroneCallLogCommand
+import ai.aurotrone.app.protocol.AurotroneCameraCommand
+import ai.aurotrone.app.protocol.AurotroneCapability
+import ai.aurotrone.app.protocol.AurotroneContactsCommand
+import ai.aurotrone.app.protocol.AurotroneDeviceCommand
+import ai.aurotrone.app.protocol.AurotroneLocationCommand
+import ai.aurotrone.app.protocol.AurotroneMobileUiCommand
+import ai.aurotrone.app.protocol.AurotroneMotionCommand
+import ai.aurotrone.app.protocol.AurotroneNotificationsCommand
+import ai.aurotrone.app.protocol.AurotronePhotosCommand
+import ai.aurotrone.app.protocol.AurotroneSmsCommand
+import ai.aurotrone.app.protocol.AurotroneSystemCommand
+import ai.aurotrone.app.protocol.AurotroneTalkCommand
 
 /** Owns Android command bindings and their live advertised/invoke availability. */
 class InvokeDispatcher(
@@ -91,34 +91,34 @@ class InvokeDispatcher(
   // Keep protocol ordering stable. The same entries advertise and dispatch each bound handler.
   private val commands =
     listOf(
-      Command(OSystemCommand.Notify.rawValue, systemHandler::handleSystemNotify),
-      Command(OTalkCommand.PttStart.rawValue, talkHandler::handlePttStart),
-      Command(OTalkCommand.PttStop.rawValue, talkHandler::handlePttStop),
-      Command(OTalkCommand.PttCancel.rawValue, talkHandler::handlePttCancel),
-      Command(OTalkCommand.PttOnce.rawValue, talkHandler::handlePttOnce, requiresForeground = true),
-      Command(OCameraCommand.List.rawValue, cameraHandler::handleList, cameraGate, requiresForeground = true),
-      Command(OCameraCommand.Snap.rawValue, cameraHandler::handleSnap, cameraGate, requiresForeground = true),
-      Command(OCameraCommand.Clip.rawValue, cameraHandler::handleClip, cameraGate, requiresForeground = true),
-      Command(OLocationCommand.Get.rawValue, locationHandler::handleLocationGet, locationGate),
-      Command(ODeviceCommand.Status.rawValue, deviceHandler::handleDeviceStatus),
-      Command(ODeviceCommand.Info.rawValue, deviceHandler::handleDeviceInfo),
-      Command(ODeviceCommand.Permissions.rawValue, deviceHandler::handleDevicePermissions),
-      Command(ODeviceCommand.Health.rawValue, deviceHandler::handleDeviceHealth),
-      Command(ODeviceCommand.Apps.rawValue, deviceHandler::handleDeviceApps, installedAppsGate),
-      Command(ONotificationsCommand.List.rawValue, notificationsHandler::handleNotificationsList),
-      Command(ONotificationsCommand.Actions.rawValue, notificationsHandler::handleNotificationsActions),
-      Command(OPhotosCommand.Latest.rawValue, photosHandler::handlePhotosLatest, photosGate),
-      Command(OContactsCommand.Search.rawValue, contactsHandler::handleContactsSearch),
-      Command(OContactsCommand.Add.rawValue, contactsHandler::handleContactsAdd),
-      Command(OCalendarCommand.Events.rawValue, calendarHandler::handleCalendarEvents),
-      Command(OCalendarCommand.Add.rawValue, calendarHandler::handleCalendarAdd),
-      Command(OMotionCommand.Activity.rawValue, motionHandler::handleMotionActivity, motionActivityGate),
-      Command(OMotionCommand.Pedometer.rawValue, motionHandler::handleMotionPedometer, motionPedometerGate),
-      Command(OSmsCommand.Send.rawValue, smsHandler::handleSmsSend, smsSendGate),
-      Command(OSmsCommand.Search.rawValue, smsHandler::handleSmsSearch, smsSearchGate),
-      Command(OCallLogCommand.Search.rawValue, callLogHandler::handleCallLogSearch, callLogGate),
-      Command(OMobileUiCommand.Observe.rawValue, mobileUiHandler::handleObserve, mobileUiGate),
-      Command(OMobileUiCommand.Act.rawValue, mobileUiHandler::handleAct, mobileUiGate),
+      Command(AurotroneSystemCommand.Notify.rawValue, systemHandler::handleSystemNotify),
+      Command(AurotroneTalkCommand.PttStart.rawValue, talkHandler::handlePttStart),
+      Command(AurotroneTalkCommand.PttStop.rawValue, talkHandler::handlePttStop),
+      Command(AurotroneTalkCommand.PttCancel.rawValue, talkHandler::handlePttCancel),
+      Command(AurotroneTalkCommand.PttOnce.rawValue, talkHandler::handlePttOnce, requiresForeground = true),
+      Command(AurotroneCameraCommand.List.rawValue, cameraHandler::handleList, cameraGate, requiresForeground = true),
+      Command(AurotroneCameraCommand.Snap.rawValue, cameraHandler::handleSnap, cameraGate, requiresForeground = true),
+      Command(AurotroneCameraCommand.Clip.rawValue, cameraHandler::handleClip, cameraGate, requiresForeground = true),
+      Command(AurotroneLocationCommand.Get.rawValue, locationHandler::handleLocationGet, locationGate),
+      Command(AurotroneDeviceCommand.Status.rawValue, deviceHandler::handleDeviceStatus),
+      Command(AurotroneDeviceCommand.Info.rawValue, deviceHandler::handleDeviceInfo),
+      Command(AurotroneDeviceCommand.Permissions.rawValue, deviceHandler::handleDevicePermissions),
+      Command(AurotroneDeviceCommand.Health.rawValue, deviceHandler::handleDeviceHealth),
+      Command(AurotroneDeviceCommand.Apps.rawValue, deviceHandler::handleDeviceApps, installedAppsGate),
+      Command(AurotroneNotificationsCommand.List.rawValue, notificationsHandler::handleNotificationsList),
+      Command(AurotroneNotificationsCommand.Actions.rawValue, notificationsHandler::handleNotificationsActions),
+      Command(AurotronePhotosCommand.Latest.rawValue, photosHandler::handlePhotosLatest, photosGate),
+      Command(AurotroneContactsCommand.Search.rawValue, contactsHandler::handleContactsSearch),
+      Command(AurotroneContactsCommand.Add.rawValue, contactsHandler::handleContactsAdd),
+      Command(AurotroneCalendarCommand.Events.rawValue, calendarHandler::handleCalendarEvents),
+      Command(AurotroneCalendarCommand.Add.rawValue, calendarHandler::handleCalendarAdd),
+      Command(AurotroneMotionCommand.Activity.rawValue, motionHandler::handleMotionActivity, motionActivityGate),
+      Command(AurotroneMotionCommand.Pedometer.rawValue, motionHandler::handleMotionPedometer, motionPedometerGate),
+      Command(AurotroneSmsCommand.Send.rawValue, smsHandler::handleSmsSend, smsSendGate),
+      Command(AurotroneSmsCommand.Search.rawValue, smsHandler::handleSmsSearch, smsSearchGate),
+      Command(AurotroneCallLogCommand.Search.rawValue, callLogHandler::handleCallLogSearch, callLogGate),
+      Command(AurotroneMobileUiCommand.Observe.rawValue, mobileUiHandler::handleObserve, mobileUiGate),
+      Command(AurotroneMobileUiCommand.Act.rawValue, mobileUiHandler::handleAct, mobileUiGate),
       Command("debug.logs", { debugHandler.handleLogs() }, debugGate),
       Command("debug.ed25519", { debugHandler.handleEd25519() }, debugGate),
     )
@@ -141,21 +141,21 @@ class InvokeDispatcher(
 
   fun buildCapabilities(): List<String> =
     buildList {
-      add(OCapability.Device.rawValue)
-      add(OCapability.Notifications.rawValue)
-      add(OCapability.System.rawValue)
-      if (cameraGate.isAvailable()) add(OCapability.Camera.rawValue)
+      add(AurotroneCapability.Device.rawValue)
+      add(AurotroneCapability.Notifications.rawValue)
+      add(AurotroneCapability.System.rawValue)
+      if (cameraGate.isAvailable()) add(AurotroneCapability.Camera.rawValue)
       // A promptable search alone does not advertise the SMS capability.
-      if (smsSendGate.isAvailable() || readSmsAvailable()) add(OCapability.Sms.rawValue)
-      add(OCapability.Talk.rawValue)
-      if (locationGate.isAvailable()) add(OCapability.Location.rawValue)
-      if (photosGate.isAvailable()) add(OCapability.Photos.rawValue)
-      add(OCapability.Contacts.rawValue)
-      add(OCapability.Calendar.rawValue)
-      if (motionActivityGate.isAvailable() || motionPedometerGate.isAvailable()) add(OCapability.Motion.rawValue)
-      if (callLogGate.isAvailable()) add(OCapability.CallLog.rawValue)
-      if (voiceWakeAvailable()) add(OCapability.VoiceWake.rawValue)
-      if (mobileUiGate.isAvailable()) add(OCapability.MobileUI.rawValue)
+      if (smsSendGate.isAvailable() || readSmsAvailable()) add(AurotroneCapability.Sms.rawValue)
+      add(AurotroneCapability.Talk.rawValue)
+      if (locationGate.isAvailable()) add(AurotroneCapability.Location.rawValue)
+      if (photosGate.isAvailable()) add(AurotroneCapability.Photos.rawValue)
+      add(AurotroneCapability.Contacts.rawValue)
+      add(AurotroneCapability.Calendar.rawValue)
+      if (motionActivityGate.isAvailable() || motionPedometerGate.isAvailable()) add(AurotroneCapability.Motion.rawValue)
+      if (callLogGate.isAvailable()) add(AurotroneCapability.CallLog.rawValue)
+      if (voiceWakeAvailable()) add(AurotroneCapability.VoiceWake.rawValue)
+      if (mobileUiGate.isAvailable()) add(AurotroneCapability.MobileUI.rawValue)
     }
 }
 

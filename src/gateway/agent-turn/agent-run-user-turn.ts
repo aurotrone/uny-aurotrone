@@ -22,7 +22,7 @@ import { prepareCommandOwnerAuthority } from "../../auto-reply/command-owner-fac
 import type { InternalSessionEntry } from "../../config/sessions.js";
 import { readSessionSubmittedInput } from "../../config/sessions/session-accessor.pending-inputs.js";
 import { restartResumeSkipReason } from "../../config/sessions/session-run-lifecycle-projection.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { deleteMediaBuffer } from "../../media/store.js";
 import {
   annotateInterSessionPromptText,
@@ -156,8 +156,8 @@ export async function prepareAgentRunUserTurn(params: {
   abortSignal?: AbortSignal;
   getAbortStopReason?: () => string;
   request: AgentRunRequest;
-  cfg: OConfig;
-  cfgForAgent?: OConfig;
+  cfg: AurotroneConfig;
+  cfgForAgent?: AurotroneConfig;
   sessionEntry?: InternalSessionEntry;
   freshChildStorePath?: string;
   resolvedSessionKey?: string;
@@ -333,7 +333,7 @@ export async function prepareAgentRunUserTurn(params: {
         );
         params.assertCurrent();
         const sender = senderFields.sender;
-        const metadata = submitted?.["__o"];
+        const metadata = submitted?.["__aurotrone"];
         const acceptedOrigin = metadata?.requesterOrigin;
         if (
           !caller &&

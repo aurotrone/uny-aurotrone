@@ -5,17 +5,17 @@ import {
   type ChannelApprovalKind,
   createChannelApprovalNativeRuntimeAdapterAsync,
   resolvePreparedApprovalAccountId,
-} from "o/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
 import {
   buildApprovalNativeControlsPromptText,
   buildApprovalReactionPendingContent,
-} from "o/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyDecision } from "o/plugin-sdk/approval-reply-runtime";
-import { createActionGate } from "o/plugin-sdk/channel-actions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeNamedExport } from "o/plugin-sdk/lazy-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { createActionGate } from "aurotrone/plugin-sdk/channel-actions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveIMessageAccount } from "./accounts.js";
 import { getIMessageApprovalApprovers } from "./approval-auth.js";
 import {
@@ -77,7 +77,7 @@ type IMessageFinalPayload = {
 type IMessageApprovalTargetTransport = "imessage" | "sms" | "unknown";
 
 function classifyIMessageApprovalTargetTransport(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: PreparedIMessageApprovalTarget;
 }): IMessageApprovalTargetTransport {
   const account = resolveIMessageAccount({ cfg: params.cfg, accountId: params.target.accountId });

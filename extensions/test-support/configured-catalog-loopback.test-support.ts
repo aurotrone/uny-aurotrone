@@ -1,14 +1,14 @@
 import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   acquireTestPortBlock,
   createFixtureLifetime,
   runQaGatewayFixture,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { vi } from "vitest";
 
 type CatalogLoopback = {

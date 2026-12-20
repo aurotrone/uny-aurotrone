@@ -40,7 +40,7 @@ it("binds replaced Codex declarations and callbacks to their own package generat
     `,
     );
     write(
-      "o.plugin.json",
+      "aurotrone.plugin.json",
       JSON.stringify({
         id: "codex",
         configSchema: {},

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../../test-support/streaming-error-response.js";
 import { runTavilyExtract, runTavilySearch } from "./tavily-client.js";
@@ -23,7 +23,7 @@ function copies<T>(count: number, value: T): T[] {
   return Array.from({ length: count }, () => value);
 }
 
-function configWithWebSearch(webSearch: Record<string, unknown>): OConfig {
+function configWithWebSearch(webSearch: Record<string, unknown>): AurotroneConfig {
   return { plugins: { entries: { tavily: { config: { webSearch } } } } };
 }
 
@@ -44,12 +44,12 @@ function expectBounded(result: Record<string, unknown>, maxLength: number, token
   expect(JSON.stringify(result)).not.toContain(token);
 }
 
-vi.mock("o/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
   assertPluginCapabilitySecretAvailable,
 }));
 
-vi.mock("o/plugin-sdk/provider-web-search", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-web-search")>()),
+vi.mock("aurotrone/plugin-sdk/provider-web-search", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-web-search")>()),
   postPinnedTrustedHostWebToolsJson,
   postTrustedWebToolsJson,
   readCache: () => undefined,
@@ -58,7 +58,7 @@ vi.mock("o/plugin-sdk/provider-web-search", async (importOriginal) => ({
   writeCachedSearchPayload: writeCache,
 }));
 
-function run(kind: "search" | "extract", signal?: AbortSignal, cfg?: OConfig) {
+function run(kind: "search" | "extract", signal?: AbortSignal, cfg?: AurotroneConfig) {
   return kind === "search"
     ? runTavilySearch({ query: "test", signal, cfg })
     : runTavilyExtract({ urls: ["https://example.com"], signal, cfg });

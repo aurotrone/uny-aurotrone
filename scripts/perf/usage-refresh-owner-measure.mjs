@@ -12,7 +12,7 @@ const { values } = parseArgs({
   options: {
     root: { type: "string" },
     source: { type: "string", default: "src/infra/session-cost-usage-cache.sqlite.ts" },
-    "writer-source": { type: "string", default: "src/state/o-agent-write-admission.ts" },
+    "writer-source": { type: "string", default: "src/state/aurotrone-agent-write-admission.ts" },
     iterations: { type: "string", default: "1000" },
   },
 });
@@ -35,7 +35,7 @@ registerHooks({
   load(url, context, nextLoad) {
     if (
       url.startsWith("file:") &&
-      new URL(url).pathname.endsWith("/o-agent-write-admission.ts")
+      new URL(url).pathname.endsWith("/aurotrone-agent-write-admission.ts")
     ) {
       writerLoaded = true;
       return { format: "module", source: stripTypeScriptTypes(writerSource), shortCircuit: true };
@@ -57,19 +57,19 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openOAgentDatabase,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await import("../../src/state/o-agent-db.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await import("../../src/state/aurotrone-agent-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const { prepareSessionCostUsageRefreshLock: prepareLock } =
   await import("../../src/infra/session-cost-usage-cache.sqlite.ts");
 assert(loaded && writerLoaded, "Requested usage refresh owners were not loaded");
 const options = { agentId: "synthetic", env: { AUROTRONE_STATE_DIR: root } };
-const database = openOAgentDatabase(options);
-runOAgentWriteTransaction((owner) => {
+const database = openAurotroneAgentDatabase(options);
+runAurotroneAgentWriteTransaction((owner) => {
   for (let i = 0; i < 5000; i++) {
     writeSessionEntry(owner, `agent:synthetic:session-${i}`, {
       sessionId: `synthetic-${i}`,
@@ -77,7 +77,7 @@ runOAgentWriteTransaction((owner) => {
     });
   }
 }, options);
-await closeOAgentDatabasesAsync();
+await closeAurotroneAgentDatabasesAsync();
 const stat = fs.statSync;
 const realpath = fs.realpathSync.native;
 async function cycle(kind) {
@@ -158,8 +158,8 @@ try {
   }
   commands.close();
 } finally {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

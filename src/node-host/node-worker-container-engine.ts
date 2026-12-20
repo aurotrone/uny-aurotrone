@@ -29,9 +29,9 @@ type NodeWorkerContainerExpectedOwner = {
 const DEFAULT_NODE_WORKER_CONTAINER_IMAGE = "node:24.24.0-slim";
 const CONTAINER_REVALIDATION_TIMEOUT_MS = 30_000;
 
-const HOST_LABEL = "o.node-worker.host";
-const GATEWAY_LABEL = "o.node-worker.gateway";
-const LAUNCH_LABEL = "o.node-worker.launch";
+const HOST_LABEL = "aurotrone.node-worker.host";
+const GATEWAY_LABEL = "aurotrone.node-worker.gateway";
+const LAUNCH_LABEL = "aurotrone.node-worker.launch";
 const CONTAINER_NODE_EXECUTABLE = "node";
 const CONTAINER_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
 const CONTAINER_ID_PATTERN = /^[a-f0-9]{64}$/u;
@@ -267,7 +267,7 @@ export async function createNodeWorkerContainer(
     .update(`${params.gatewayNamespace}\0${params.launchId}`)
     .digest("hex")
     .slice(0, 32);
-  const containerName = `o-node-worker-${namespace.slice(0, 12)}-${launchHash}`;
+  const containerName = `aurotrone-node-worker-${namespace.slice(0, 12)}-${launchHash}`;
   const args = [
     "create",
     "--interactive",
@@ -331,7 +331,7 @@ export async function createNodeWorkerContainer(
     }
   }
   if (containerEnv.NODE_COMPILE_CACHE !== undefined) {
-    containerEnv.NODE_COMPILE_CACHE = "/tmp/o-node-worker-compile-cache";
+    containerEnv.NODE_COMPILE_CACHE = "/tmp/aurotrone-node-worker-compile-cache";
   }
   for (const [key, value] of Object.entries(containerEnv).toSorted(([left], [right]) =>
     left.localeCompare(right),

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ensureOnboardingPluginInstalled } from "./onboarding-plugin-install.js";
 import type {
   OnboardingPluginInstallEntry,
@@ -32,7 +32,7 @@ export function installEntry(
   return { pluginId: "demo-plugin", label: "Demo Plugin", install, ...details };
 }
 
-export function installPolicyConfig(): OConfig {
+export function installPolicyConfig(): AurotroneConfig {
   return {
     security: {
       installPolicy: {

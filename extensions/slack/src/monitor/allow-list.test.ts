@@ -1,7 +1,7 @@
 import {
   normalizeStringEntries as normalizeAllowList,
   normalizeStringEntriesLower as normalizeAllowListLower,
-} from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { describe, expect, it } from "vitest";
 import {
   normalizeSlackSlug,

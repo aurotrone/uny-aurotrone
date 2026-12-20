@@ -1,4 +1,4 @@
-import type { ProviderDefaultThinkingPolicyContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderDefaultThinkingPolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { resolveOpenRouterThinkingProfile } from "./thinking-policy.js";
 
 export { resolveModelProfileClasses } from "./thinking-policy.js";

@@ -79,7 +79,7 @@ suite.define(() => {
           const detail = element.querySelector<HTMLElement>(".picker-select__description")!;
           const copy = element.querySelector<HTMLElement>(".picker-select__copy")!;
           const trigger = element
-            .closest("o-select-picker")!
+            .closest("aurotrone-select-picker")!
             .querySelector(".picker-select__chevron")!;
           const labelBox = label.getBoundingClientRect();
           const detailBox = detail.getBoundingClientRect();

@@ -191,7 +191,7 @@ suite.define(() => {
       await page.mouse.move(0, 0);
       const frame = await takeControlUiScreenshotFrame(
         page,
-        page.locator("o-app"),
+        page.locator("aurotrone-app"),
         [link, menu],
         { animations: "disabled" },
       );
@@ -224,10 +224,10 @@ suite.define(() => {
             document.querySelector(".board-session-surface__board")!.getBoundingClientRect().top >=
             menuBounds.bottom,
           nativeFlag: Reflect.get(window, "__AUROTRONE_NATIVE_WEB_CHROME__") === true,
-          nativeStyle: Boolean(document.getElementById("o-native-macos-chrome")),
+          nativeStyle: Boolean(document.getElementById("aurotrone-native-macos-chrome")),
           classes: document.documentElement.className,
           inset: getComputedStyle(document.documentElement)
-            .getPropertyValue("--o-native-titlebar-height")
+            .getPropertyValue("--aurotrone-native-titlebar-height")
             .trim(),
         };
       });
@@ -247,7 +247,7 @@ suite.define(() => {
       await page.locator(".workboard").waitFor();
       if (mode.native) {
         expect(proof.classes.split(" ")).toEqual(
-          expect.arrayContaining(["o-native-macos", "o-native-web-chrome"]),
+          expect.arrayContaining(["aurotrone-native-macos", "aurotrone-native-web-chrome"]),
         );
         expect(proof.inset).toBe("40px");
         expect(proof.nativeFlag && proof.nativeStyle).toBe(true);

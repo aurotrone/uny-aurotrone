@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import type { FetchLike } from "@modelcontextprotocol/client";
 import { filterStringRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { BundleMcpConfig, BundleMcpServerConfig } from "../plugins/bundle-mcp.types.js";
 import { createLazyRuntimeMethod } from "../shared/lazy-runtime.js";
 import {
@@ -12,7 +12,7 @@ import {
 import { resolveMcpTransportConfig } from "./mcp-transport-config.js";
 
 type McpAuthProfileOptions = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
 };
 
@@ -38,7 +38,7 @@ const resolveMcpAuthProfileBearerToken = createLazyRuntimeMethod(
 async function resolveMcpBearerToken(params: {
   serverName: string;
   server: BundleMcpServerConfig;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   signal?: AbortSignal;
 }): Promise<string | undefined> {

@@ -87,7 +87,7 @@ const THREAD_ID = "0123456789abcdef0123456789abcdef";
 const catalogSession = {
   namespace: "dashboard",
   agentId: "research",
-  basePath: "/admin/o/",
+  basePath: "/admin/aurotrone/",
   catalog: "claude & codex",
   host: "gateway:local/primary",
   thread: "thread?one=1&two=2",
@@ -109,7 +109,7 @@ const short = (shortId: string, literalRest = shortId, slugHint?: string) =>
 describe("Control UI session URLs", () => {
   it("encodes reserved query characters", () => {
     expect(buildControlUiCatalogSessionUrl(catalogSession)).toBe(
-      "/admin/o/dashboard/research?catalog=claude+%26+codex&host=gateway%3Alocal%2Fprimary&thread=thread%3Fone%3D1%26two%3D2",
+      "/admin/aurotrone/dashboard/research?catalog=claude+%26+codex&host=gateway%3Alocal%2Fprimary&thread=thread%3Fone%3D1%26two%3D2",
     );
   });
 
@@ -117,8 +117,8 @@ describe("Control UI session URLs", () => {
     expect(buildControlUiCatalogSessionUrl({ ...catalogSession, [field]: " " })).toBeNull();
   });
   it("builds a lowercase 12-character share id under a nested base path", () => {
-    expect(buildSharePath({ basePath: "/admin/o/", displayName: "x".repeat(60) })).toBe(
-      `/admin/o/beam/${"x".repeat(48)}-0123456789ab`,
+    expect(buildSharePath({ basePath: "/admin/aurotrone/", displayName: "x".repeat(60) })).toBe(
+      `/admin/aurotrone/beam/${"x".repeat(48)}-0123456789ab`,
     );
   });
 
@@ -257,7 +257,7 @@ describe("Control UI session URLs", () => {
 
   it.each([
     ["/beam/0123456789ab", undefined, "0123456789ab"],
-    [`/o/beam/fix-upload-flow-${THREAD_ID}`, "/o", THREAD_ID],
+    [`/aurotrone/beam/fix-upload-flow-${THREAD_ID}`, "/aurotrone", THREAD_ID],
   ] as const)("matches share path %s", (pathname, basePath, shortId) => {
     expect(matchControlUiCatalogSharePath({ pathname, basePath })).toEqual({
       routeSegment: "beam",
@@ -270,7 +270,7 @@ describe("Control UI session URLs", () => {
     ["/ui/chat"],
     ["/beam/0123456789a"],
     ["/beam/0123456789ab/extra"],
-    ["/wrong/o/beam/0123456789ab", "/o"],
+    ["/wrong/aurotrone/beam/0123456789ab", "/aurotrone"],
   ])("rejects invalid or out-of-base share path %s", (pathname, basePath) => {
     expect(matchControlUiCatalogSharePath({ pathname, basePath })).toBeNull();
   });

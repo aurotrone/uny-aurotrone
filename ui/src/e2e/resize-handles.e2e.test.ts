@@ -34,12 +34,12 @@ async function openSidePanel(page: Page, dock: SidebarDock = "right") {
         additions: 0,
         deletions: 0,
         files: [],
-        root: "/tmp/o",
+        root: "/tmp/aurotrone",
         sessionKey,
       },
     },
     sessionKey,
-    workspace: "/tmp/o",
+    workspace: "/tmp/aurotrone",
     workspaceGit: true,
   });
   await page.goto(`${suite.server.baseUrl}chat`);

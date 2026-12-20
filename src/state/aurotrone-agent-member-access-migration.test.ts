@@ -5,25 +5,25 @@ import { expect, it } from "vitest";
 import { readSessionMembersInWorker } from "../config/sessions/session-sharing-store.js";
 import { collectSqliteSchemaIssues } from "../infra/sqlite-schema-contract.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { agentEngineSchema } from "./o-agent-db-engine.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "./o-agent-db-maintenance.js";
-import { readExistingAgentSchemaMeta } from "./o-agent-db-metadata.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "./o-agent-db-schema-compatibility.js";
-import { assertAgentSchemaVersion } from "./o-agent-db-schema-helpers.js";
-import { assertCurrentAgentSchemaMetadata } from "./o-agent-db-schema-read.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { agentEngineSchema } from "./aurotrone-agent-db-engine.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "./aurotrone-agent-db-maintenance.js";
+import { readExistingAgentSchemaMeta } from "./aurotrone-agent-db-metadata.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "./aurotrone-agent-db-schema-compatibility.js";
+import { assertAgentSchemaVersion } from "./aurotrone-agent-db-schema-helpers.js";
+import { assertCurrentAgentSchemaMetadata } from "./aurotrone-agent-db-schema-read.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.js";
 import {
   AGENT_MEMBER_ACCESS_POSTGRES_MIGRATION_SQL,
   withoutAgentPostgresMemberAccess,
-} from "./o-agent-member-access-schema.js";
-import { getOAgentMigrationSchema } from "./o-agent-schema-history.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
+} from "./aurotrone-agent-member-access-schema.js";
+import { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-schema-history.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness,
   expectVersion,
@@ -33,7 +33,7 @@ import {
 } from "./schema-migration.test-support.js";
 
 function seed(database: DatabaseSync) {
-  database.exec(getOAgentMigrationSchema(43));
+  database.exec(getAurotroneAgentMigrationSchema(43));
   seedVersion(database, 43);
   database.exec(`INSERT INTO session_nodes(session_key,current_session_id,entry_json,entry_valid,updated_at)
       VALUES ('agent:main:test','test','{"sessionId":"test","updatedAt":1,"visibility":"shared","delivery":{"kind":"none"}}',1,1);
@@ -59,7 +59,7 @@ it.each(["commit", "rollback"])(
       const before = agentWitness(database);
       await migrate(outcome);
       expectVersion(database, outcome === "commit" ? 44 : 43);
-      expect(assertOMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
+      expect(assertAurotroneMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
         warnings: [],
       });
       expect(row(database, "SELECT identity_id,added_by,added_at FROM session_members")).toEqual({
@@ -72,7 +72,7 @@ it.each(["commit", "rollback"])(
         const upgraded = agentWitness(database);
         database.exec("UPDATE session_members SET access='suggest'");
         expect(() =>
-          assertOMigrationWitnessPreserved(upgraded, agentWitness(database)),
+          assertAurotroneMigrationWitnessPreserved(upgraded, agentWitness(database)),
         ).toThrow(/retained database content: session_members/u);
         expect(() => database.exec("UPDATE session_members SET access='admin'")).toThrow(/CHECK/);
       }
@@ -81,9 +81,9 @@ it.each(["commit", "rollback"])(
 );
 
 it("opens a migrated v43 session through the production engine and sharing reader", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
-    const pathname = resolveOAgentSqlitePath(options);
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     const before = (() => {
       using database = new DatabaseSync(pathname);
@@ -91,17 +91,17 @@ it("opens a migrated v43 session through the production engine and sharing reade
       assertAgentSchemaVersion(
         database,
         { agentId: "main", pathname, version: 43 },
-        getOAgentMigrationSchema(43),
+        getAurotroneAgentMigrationSchema(43),
       );
       return agentWitness(database);
     })();
     await withAgentDatabaseMaintenanceLease(options, (maintenance) =>
-      migrateOAgentDatabaseForMaintenance({ ...options, pathname }, maintenance),
+      migrateAurotroneAgentDatabaseForMaintenance({ ...options, pathname }, maintenance),
     );
-    const database = openOAgentDatabase(options);
+    const database = openAurotroneAgentDatabase(options);
     const native = requireNativeSqliteDatabase(database.db);
     expectVersion(native, agentEngineSchema.version);
-    expect(assertOMigrationWitnessPreserved(before, agentWitness(native))).toEqual({
+    expect(assertAurotroneMigrationWitnessPreserved(before, agentWitness(native))).toEqual({
       warnings: [],
     });
     expect(row(native, "SELECT access FROM session_members")).toEqual({ access: null });
@@ -113,13 +113,13 @@ it("opens a migrated v43 session through the production engine and sharing reade
       members: [members],
     });
     expect(first.members).toEqual([members]);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect(await readSessionMembersInWorker(scope)).toEqual(first);
   });
 });
 
 it("keeps the v43 reader floor when the real v44 member-access migration commits", async () => {
-  const base = getOAgentMigrationSchema(43);
+  const base = getAurotroneAgentMigrationSchema(43);
   await fixture("member-downgrade.sqlite", async ({ database, migrate }) => {
     const before = row(database, "SELECT identity_id,added_by,added_at FROM session_members");
     await migrate();

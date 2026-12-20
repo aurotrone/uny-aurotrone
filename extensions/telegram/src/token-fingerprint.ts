@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 
 export function fingerprintTelegramBotToken(token: string): string {
   return createHash("sha256").update(token).digest("hex").slice(0, 16);

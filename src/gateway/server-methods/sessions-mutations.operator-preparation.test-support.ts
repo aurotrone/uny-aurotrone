@@ -20,15 +20,15 @@ import {
   registerProjectRegistry,
   selectStoredProjectRegistry,
 } from "../../projects/project-registry.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { withExistingOStateSchema } from "../../state/o-state-db-schema-policy.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { withExistingAurotroneStateSchema } from "../../state/aurotrone-state-db-schema-policy.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import * as profileReader from "../../state/user-profile-list.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
@@ -46,7 +46,7 @@ export function registerSessionOperatorPreparationTests(fixture: {
   profileId: () => string;
   personClient: (profileId: string, scopes: string[]) => GatewayClient;
 }) {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-creation-shared-store-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-creation-shared-store-");
   const scope = (sessionKey: string) => ({ agentId: "main", sessionKey });
   const entry = (key: string) => loadSessionEntry(scope(key));
   const transcript = (key: string, sessionId: string) =>
@@ -267,7 +267,7 @@ export function registerSessionOperatorPreparationTests(fixture: {
       "keeps %s %s patches authorized while creating their own missing session database",
       async (method, field) => {
         const agentId = `cold-${method === "sessions.patch" ? "patch" : "batch"}-${field}`;
-        const storePath = resolveOAgentSqlitePath({ agentId });
+        const storePath = resolveAurotroneAgentSqlitePath({ agentId });
         try {
           const { caller, context } = preparedOperator();
           caller.connect.scopes = ["operator.write"];
@@ -311,7 +311,7 @@ export function registerSessionOperatorPreparationTests(fixture: {
             createdActor: { type: "human", id: fixture.profileId() },
           });
         } finally {
-          await disposeOAgentDatabaseByPath(storePath);
+          await disposeAurotroneAgentDatabaseByPath(storePath);
         }
       },
     );
@@ -338,11 +338,11 @@ export function registerSessionOperatorPreparationTests(fixture: {
         expect(loadTranscriptEventsSync({ ...stored, sessionId: created!.sessionId })).toEqual(
           sessionHeader,
         );
-        expect(openOAgentDatabase({ agentId: "main", path: storePath }).agentId).toBe(
+        expect(openAurotroneAgentDatabase({ agentId: "main", path: storePath }).agentId).toBe(
           "main",
         );
       } finally {
-        await disposeOAgentDatabaseByPath(storePath);
+        await disposeAurotroneAgentDatabaseByPath(storePath);
       }
     });
     it("preserves creation provenance when a stored project reenters its captured existing-schema scope", async () => {
@@ -351,17 +351,17 @@ export function registerSessionOperatorPreparationTests(fixture: {
       const project = await registerProjectRegistry({ path: repoRoot });
       const { caller, context, options } = preparedOperator();
       const key = "agent:main:dashboard:captured-project-creation";
-      const statePath = resolveOStateSqlitePath();
-      const agentPath = resolveOAgentSqlitePath({ agentId: "main" });
+      const statePath = resolveAurotroneStateSqlitePath();
+      const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const closeDatabases = async () => {
         try {
-          await closeOAgentDatabaseByPathAsync(agentPath, "main");
+          await closeAurotroneAgentDatabaseByPathAsync(agentPath, "main");
         } finally {
-          await closeOStateDatabaseByPathAsync(statePath);
+          await closeAurotroneStateDatabaseByPathAsync(statePath);
         }
       };
       await closeDatabases();
-      await withExistingOStateSchema({ path: statePath }, async () => {
+      await withExistingAurotroneStateSchema({ path: statePath }, async () => {
         const preparation = prepareGatewayOperatorRunAuthority({ client: caller, context });
         void preparation.catch(() => {});
         try {
@@ -463,7 +463,7 @@ export function registerSessionOperatorPreparationTests(fixture: {
           if (incognito) {
             return;
           }
-          const database = openOAgentDatabase(
+          const database = openAurotroneAgentDatabase(
             toDatabaseOptions(resolveSqliteScope(scope(sessionKey))),
           );
           expect(

@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { closeQaRuntimeStores } from "o/plugin-sdk/qa-runtime";
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { ensureRepoBoundDirectory } from "./cli-paths.js";
 import { redactQaGatewayDebugText } from "./gateway-log-redaction.js";
 

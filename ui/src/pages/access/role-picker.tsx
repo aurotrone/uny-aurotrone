@@ -1,4 +1,4 @@
-import type { MemberRole } from "../../../../packages/o-id-protocol/src/index.ts";
+import type { MemberRole } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { Picker } from "../../components/solid/select-picker.tsx";
 import { roleText } from "./access-text.ts";
 import { grantableRoles, roleOptions } from "./people-roles.ts";

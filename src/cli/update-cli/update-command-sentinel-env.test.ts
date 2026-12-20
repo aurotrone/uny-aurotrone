@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { writePackageRoot } from "../../infra/package-update-steps.test-support.js";
 import { readRestartSentinelReadOnly, writeRestartSentinel } from "../../infra/restart-sentinel.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import { buildUpdateRestartSentinelPayload } from "../../infra/update-restart-sentinel-payload.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -51,7 +51,7 @@ beforeEach(async () => {
   base = await fs.realpath(dirs.make("update-sentinel-env-"));
   const temporary = path.join(base, "private-tmp");
   await fs.mkdir(temporary, { mode: 0o700 });
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(temporary);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temporary);
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "caller-state"));
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "caller-state", "aurotrone.json"));
   vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");

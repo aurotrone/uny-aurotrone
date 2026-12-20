@@ -4,7 +4,7 @@ import {
 } from "@aurotrone/normalization-core/number-coercion";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
-import type { OPluginNodeInvokePolicy } from "../plugins/plugin-registration.types.js";
+import type { AurotronePluginNodeInvokePolicy } from "../plugins/plugin-registration.types.js";
 import type { MeetingAudioBackendSelection } from "./audio-backend.js";
 import { isMeetingAudioBase64 } from "./audio-base64.js";
 import type { MeetingRealtimeAudioFormat } from "./realtime-audio-format.js";
@@ -209,7 +209,7 @@ function buildForwardParams(
 
 export function createMeetingBrowserNodeInvokePolicy(
   options: MeetingBrowserNodePolicyOptions,
-): OPluginNodeInvokePolicy {
+): AurotronePluginNodeInvokePolicy {
   return {
     commands: [options.commandName],
     dangerous: true,

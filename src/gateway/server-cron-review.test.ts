@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDueIsolatedJob } from "../../test/helpers/cron/service-regression-fixtures.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronStoredJob } from "../cron/types.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 
@@ -44,7 +44,7 @@ function setup(
     otherJobs?: CronStoredJob[];
     currentRecorded?: boolean;
     completedMessage?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
   } = {},
 ) {
   const job: CronStoredJob = {
@@ -170,7 +170,7 @@ describe("startCronRunReview", () => {
   it("reviews with the default model's pinned auth profile", async () => {
     reply({ ok: true, text: '{"kind":"none","reason":"Fine."}' });
     const { settled } = setup({
-      cfg: { agents: { defaults: { model: "openai/gpt-test@work" } } } as OConfig,
+      cfg: { agents: { defaults: { model: "openai/gpt-test@work" } } } as AurotroneConfig,
     });
     await settled;
     expect(fork.mock.calls[0]?.[0].override).toEqual({

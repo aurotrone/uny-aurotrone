@@ -13,7 +13,7 @@ topic. The triage ladder stays on this page; open the page that matches your que
 
 | Page                                                                                       | Read it when                                                                    |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| [What is Aurotrone?](/help/faq/what-is-o)                                            | You are evaluating Aurotrone, or explaining what it is and who funds it.         |
+| [What is Aurotrone?](/help/faq/what-is-aurotrone)                                            | You are evaluating Aurotrone, or explaining what it is and who funds it.         |
 | [Skills and automation](/help/faq/skills-and-automation)                                   | You are customizing skills, or a cron job, reminder, or subagent misbehaved.    |
 | [Sandboxing and memory](/help/faq/sandboxing-and-memory)                                   | You are tuning the sandbox, or memory is not persisting.                        |
 | [Where things live on disk](/help/faq/where-things-live-on-disk)                           | You need to find, back up, move, or remove Aurotrone data.                       |
@@ -63,9 +63,9 @@ topic. The triage ladder stays on this page; open the page that matches your que
     ```
     If RPC is down, fall back to:
     ```bash
-    tail -f "${AUROTRONE_STATE_DIR:-$HOME/.aurotrone}/logs/o-$(date +%F).log"
+    tail -f "${AUROTRONE_STATE_DIR:-$HOME/.aurotrone}/logs/aurotrone-$(date +%F).log"
     # Named profile example:
-    tail -f "${AUROTRONE_STATE_DIR:-$HOME/.aurotrone-dev}/logs/o-dev-$(date +%F).log"
+    tail -f "${AUROTRONE_STATE_DIR:-$HOME/.aurotrone-dev}/logs/aurotrone-dev-$(date +%F).log"
     ```
     File logs are separate from service logs; see [Logging](/gateway/logging) and [Troubleshooting](/gateway/troubleshooting).
   </Step>
@@ -102,7 +102,7 @@ Model Q&A - defaults, selection, aliases, switching, failover, auth profiles - l
 
 ---
 
-Still stuck? For official Aurotrone support, visit [community.o.ai](https://community.o.ai/). For reproducible product or documentation bugs, use the [GitHub issue chooser](https://github.com/aurotrone/aurotrone/issues/new/choose). Report security vulnerabilities privately through the [security policy](https://github.com/aurotrone/aurotrone/blob/main/SECURITY.md).
+Still stuck? For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/). For reproducible product or documentation bugs, use the [GitHub issue chooser](https://github.com/aurotrone/aurotrone/issues/new/choose). Report security vulnerabilities privately through the [security policy](https://github.com/aurotrone/aurotrone/blob/main/SECURITY.md).
 
 ## Where each section moved
 
@@ -110,17 +110,17 @@ Every question heading from the previous single-page version keeps its anchor
 here, so an existing link such as `/help/faq#where-things-live-on-disk` still
 resolves. Each entry points at the page that now holds the answer.
 
-- <a id="what-is-o%3F" /><a id="what-is-o" />[What is Aurotrone?](/help/faq/what-is-o#what-is-o)
-- <a id="what-is-o-in-one-paragraph" />[What is Aurotrone, in one paragraph?](/help/faq/what-is-o#what-is-o-in-one-paragraph)
-- <a id="can-my-team-share-one-o" />[Can my team share one Aurotrone?](/help/faq/what-is-o#can-my-team-share-one-o)
-- <a id="value-proposition" />[Value proposition](/help/faq/what-is-o#value-proposition)
-- <a id="i-just-set-it-up-what-should-i-do-first" />[I just set it up - what should I do first?](/help/faq/what-is-o#i-just-set-it-up-what-should-i-do-first)
-- <a id="what-are-the-top-five-everyday-use-cases-for-o" />[What are the top five everyday use cases for Aurotrone?](/help/faq/what-is-o#what-are-the-top-five-everyday-use-cases-for-o)
-- <a id="can-o-help-with-lead-gen-outreach-ads-and-blogs-for-a-saas" />[Can Aurotrone help with lead gen, outreach, ads, and blogs for a SaaS?](/help/faq/what-is-o#can-o-help-with-lead-gen-outreach-ads-and-blogs-for-a-saas)
-- <a id="is-o-owned-by-openai" />[Is Aurotrone owned by OpenAI?](/help/faq/what-is-o#is-o-owned-by-openai)
-- <a id="what-does-o-send-to-the-foundation" />[What does Aurotrone send to the Foundation?](/help/faq/what-is-o#what-does-o-send-to-the-foundation)
-- <a id="how-is-o-funded-and-how-does-that-compare" />[How is Aurotrone funded, and how does that compare?](/help/faq/what-is-o#how-is-o-funded-and-how-does-that-compare)
-- <a id="what-are-the-advantages-vs-claude-code-for-web-development" />[What are the advantages vs Claude Code for web development?](/help/faq/what-is-o#what-are-the-advantages-vs-claude-code-for-web-development)
+- <a id="what-is-aurotrone%3F" /><a id="what-is-aurotrone" />[What is Aurotrone?](/help/faq/what-is-aurotrone#what-is-aurotrone)
+- <a id="what-is-aurotrone-in-one-paragraph" />[What is Aurotrone, in one paragraph?](/help/faq/what-is-aurotrone#what-is-aurotrone-in-one-paragraph)
+- <a id="can-my-team-share-one-aurotrone" />[Can my team share one Aurotrone?](/help/faq/what-is-aurotrone#can-my-team-share-one-aurotrone)
+- <a id="value-proposition" />[Value proposition](/help/faq/what-is-aurotrone#value-proposition)
+- <a id="i-just-set-it-up-what-should-i-do-first" />[I just set it up - what should I do first?](/help/faq/what-is-aurotrone#i-just-set-it-up-what-should-i-do-first)
+- <a id="what-are-the-top-five-everyday-use-cases-for-aurotrone" />[What are the top five everyday use cases for Aurotrone?](/help/faq/what-is-aurotrone#what-are-the-top-five-everyday-use-cases-for-aurotrone)
+- <a id="can-aurotrone-help-with-lead-gen-outreach-ads-and-blogs-for-a-saas" />[Can Aurotrone help with lead gen, outreach, ads, and blogs for a SaaS?](/help/faq/what-is-aurotrone#can-aurotrone-help-with-lead-gen-outreach-ads-and-blogs-for-a-saas)
+- <a id="is-aurotrone-owned-by-openai" />[Is Aurotrone owned by OpenAI?](/help/faq/what-is-aurotrone#is-aurotrone-owned-by-openai)
+- <a id="what-does-aurotrone-send-to-the-foundation" />[What does Aurotrone send to the Foundation?](/help/faq/what-is-aurotrone#what-does-aurotrone-send-to-the-foundation)
+- <a id="how-is-aurotrone-funded-and-how-does-that-compare" />[How is Aurotrone funded, and how does that compare?](/help/faq/what-is-aurotrone#how-is-aurotrone-funded-and-how-does-that-compare)
+- <a id="what-are-the-advantages-vs-claude-code-for-web-development" />[What are the advantages vs Claude Code for web development?](/help/faq/what-is-aurotrone#what-are-the-advantages-vs-claude-code-for-web-development)
 - <a id="skills-and-automation" />[Skills and automation](/help/faq/skills-and-automation#skills-and-automation)
 - <a id="how-do-i-customize-skills-without-keeping-the-repo-dirty" />[How do I customize skills without keeping the repo dirty?](/help/faq/skills-and-automation#how-do-i-customize-skills-without-keeping-the-repo-dirty)
 - <a id="can-i-load-skills-from-a-custom-folder" />[Can I load skills from a custom folder?](/help/faq/skills-and-automation#can-i-load-skills-from-a-custom-folder)
@@ -132,10 +132,10 @@ resolves. Each entry points at the page that now holds the answer.
 - <a id="cron-fired-but-nothing-was-sent-to-the-channel-why" />[Cron fired, but nothing was sent to the channel. Why?](/help/faq/skills-and-automation#cron-fired-but-nothing-was-sent-to-the-channel-why)
 - <a id="why-did-an-isolated-cron-run-switch-models-or-retry-once" />[Why did an isolated cron run switch models or retry once?](/help/faq/skills-and-automation#why-did-an-isolated-cron-run-switch-models-or-retry-once)
 - <a id="how-do-i-install-skills-on-linux" />[How do I install skills on Linux?](/help/faq/skills-and-automation#how-do-i-install-skills-on-linux)
-- <a id="can-o-run-tasks-on-a-schedule-or-continuously-in-the-background" />[Can Aurotrone run tasks on a schedule or continuously in the background?](/help/faq/skills-and-automation#can-o-run-tasks-on-a-schedule-or-continuously-in-the-background)
+- <a id="can-aurotrone-run-tasks-on-a-schedule-or-continuously-in-the-background" />[Can Aurotrone run tasks on a schedule or continuously in the background?](/help/faq/skills-and-automation#can-aurotrone-run-tasks-on-a-schedule-or-continuously-in-the-background)
 - <a id="can-i-run-apple-macos-only-skills-from-linux" />[Can I run Apple macOS-only skills from Linux?](/help/faq/skills-and-automation#can-i-run-apple-macos-only-skills-from-linux)
 - <a id="do-you-have-a-notion-or-heygen-integration" />[Do you have a Notion or HeyGen integration?](/help/faq/skills-and-automation#do-you-have-a-notion-or-heygen-integration)
-- <a id="how-do-i-use-my-existing-signed-in-chrome-with-o" />[How do I use my existing signed-in Chrome with Aurotrone?](/help/faq/skills-and-automation#how-do-i-use-my-existing-signed-in-chrome-with-o)
+- <a id="how-do-i-use-my-existing-signed-in-chrome-with-aurotrone" />[How do I use my existing signed-in Chrome with Aurotrone?](/help/faq/skills-and-automation#how-do-i-use-my-existing-signed-in-chrome-with-aurotrone)
 - <a id="sandboxing-and-memory" />[Sandboxing and memory](/help/faq/sandboxing-and-memory#sandboxing-and-memory)
 - <a id="is-there-a-dedicated-sandboxing-doc" />[Is there a dedicated sandboxing doc?](/help/faq/sandboxing-and-memory#is-there-a-dedicated-sandboxing-doc)
 - <a id="docker-feels-limited-how-do-i-enable-full-features" />[Docker feels limited - how do I enable full features?](/help/faq/sandboxing-and-memory#docker-feels-limited-how-do-i-enable-full-features)
@@ -146,12 +146,12 @@ resolves. Each entry points at the page that now holds the answer.
 - <a id="does-memory-persist-forever-what-are-the-limits" />[Does memory persist forever? What are the limits?](/help/faq/sandboxing-and-memory#does-memory-persist-forever-what-are-the-limits)
 - <a id="does-semantic-memory-search-require-an-openai-api-key" />[Does semantic memory search require an OpenAI API key?](/help/faq/sandboxing-and-memory#does-semantic-memory-search-require-an-openai-api-key)
 - <a id="where-things-live-on-disk" />[Where things live on disk](/help/faq/where-things-live-on-disk#where-things-live-on-disk)
-- <a id="is-all-data-used-with-o-saved-locally" />[Is all data used with Aurotrone saved locally?](/help/faq/where-things-live-on-disk#is-all-data-used-with-o-saved-locally)
-- <a id="where-does-o-store-its-data" />[Where does Aurotrone store its data?](/help/faq/where-things-live-on-disk#where-does-o-store-its-data)
+- <a id="is-all-data-used-with-aurotrone-saved-locally" />[Is all data used with Aurotrone saved locally?](/help/faq/where-things-live-on-disk#is-all-data-used-with-aurotrone-saved-locally)
+- <a id="where-does-aurotrone-store-its-data" />[Where does Aurotrone store its data?](/help/faq/where-things-live-on-disk#where-does-aurotrone-store-its-data)
 - <a id="where-should-agents-md-soul-md-user-md-memory-md-live" />[Where should AGENTS.md / SOUL.md / USER.md / MEMORY.md live?](/help/faq/where-things-live-on-disk#where-should-agents-md-soul-md-user-md-memory-md-live)
 - <a id="can-i-make-soul-md-bigger" />[Can I make SOUL.md bigger?](/help/faq/where-things-live-on-disk#can-i-make-soul-md-bigger)
 - <a id="recommended-backup-strategy" />[Recommended backup strategy](/help/faq/where-things-live-on-disk#recommended-backup-strategy)
-- <a id="how-do-i-completely-uninstall-o" />[How do I completely uninstall Aurotrone?](/help/faq/where-things-live-on-disk#how-do-i-completely-uninstall-o)
+- <a id="how-do-i-completely-uninstall-aurotrone" />[How do I completely uninstall Aurotrone?](/help/faq/where-things-live-on-disk#how-do-i-completely-uninstall-aurotrone)
 - <a id="can-agents-work-outside-the-workspace" />[Can agents work outside the workspace?](/help/faq/where-things-live-on-disk#can-agents-work-outside-the-workspace)
 - <a id="remote-mode-where-is-the-session-store" />[Remote mode: where is the session store?](/help/faq/where-things-live-on-disk#remote-mode-where-is-the-session-store)
 - <a id="config-basics" />[Config basics](/help/faq/config-basics#config-basics)
@@ -162,13 +162,13 @@ resolves. Each entry points at the page that now holds the answer.
 - <a id="how-do-i-enable-web-search-and-web-fetch" />[How do I enable web search (and web fetch)?](/help/faq/config-basics#how-do-i-enable-web-search-and-web-fetch)
 - <a id="config-apply-wiped-my-config-how-do-i-recover-and-avoid-this" />[config.apply wiped my config. How do I recover and avoid this?](/help/faq/config-basics#config-apply-wiped-my-config-how-do-i-recover-and-avoid-this)
 - <a id="how-do-i-run-a-central-gateway-with-specialized-workers-across-devices" />[How do I run a central Gateway with specialized workers across devices?](/help/faq/config-basics#how-do-i-run-a-central-gateway-with-specialized-workers-across-devices)
-- <a id="can-the-o-browser-run-headless" />[Can the Aurotrone browser run headless?](/help/faq/config-basics#can-the-o-browser-run-headless)
+- <a id="can-the-aurotrone-browser-run-headless" />[Can the Aurotrone browser run headless?](/help/faq/config-basics#can-the-aurotrone-browser-run-headless)
 - <a id="how-do-i-use-brave-for-browser-control" />[How do I use Brave for browser control?](/help/faq/config-basics#how-do-i-use-brave-for-browser-control)
 - <a id="remote-gateways-and-nodes" />[Remote gateways and nodes](/help/faq/remote-gateways-and-nodes#remote-gateways-and-nodes)
 - <a id="how-do-commands-propagate-between-telegram-the-gateway-and-nodes" />[How do commands propagate between Telegram, the gateway, and nodes?](/help/faq/remote-gateways-and-nodes#how-do-commands-propagate-between-telegram-the-gateway-and-nodes)
 - <a id="how-can-my-agent-access-my-computer-if-the-gateway-is-hosted-remotely" />[How can my agent access my computer if the Gateway is hosted remotely?](/help/faq/remote-gateways-and-nodes#how-can-my-agent-access-my-computer-if-the-gateway-is-hosted-remotely)
 - <a id="tailscale-is-connected-but-i-get-no-replies-what-now" />[Tailscale is connected but I get no replies. What now?](/help/faq/remote-gateways-and-nodes#tailscale-is-connected-but-i-get-no-replies-what-now)
-- <a id="can-two-o-instances-talk-to-each-other-local-vps" />[Can two Aurotrone instances talk to each other (local + VPS)?](/help/faq/remote-gateways-and-nodes#can-two-o-instances-talk-to-each-other-local-vps)
+- <a id="can-two-aurotrone-instances-talk-to-each-other-local-vps" />[Can two Aurotrone instances talk to each other (local + VPS)?](/help/faq/remote-gateways-and-nodes#can-two-aurotrone-instances-talk-to-each-other-local-vps)
 - <a id="do-i-need-separate-vpses-for-multiple-agents" />[Do I need separate VPSes for multiple agents?](/help/faq/remote-gateways-and-nodes#do-i-need-separate-vpses-for-multiple-agents)
 - <a id="is-there-a-benefit-to-using-a-node-on-my-personal-laptop-instead-of-ssh-from-a-vps" />[Is there a benefit to using a node on my personal laptop instead of SSH from a VPS?](/help/faq/remote-gateways-and-nodes#is-there-a-benefit-to-using-a-node-on-my-personal-laptop-instead-of-ssh-from-a-vps)
 - <a id="do-nodes-run-a-gateway-service" />[Do nodes run a gateway service?](/help/faq/remote-gateways-and-nodes#do-nodes-run-a-gateway-service)
@@ -178,30 +178,30 @@ resolves. Each entry points at the page that now holds the answer.
 - <a id="how-do-i-connect-a-mac-node-to-a-remote-gateway-tailscale-serve" />[How do I connect a Mac node to a remote Gateway (Tailscale Serve)?](/help/faq/remote-gateways-and-nodes#how-do-i-connect-a-mac-node-to-a-remote-gateway-tailscale-serve)
 - <a id="should-i-install-on-a-second-laptop-or-just-add-a-node" />[Should I install on a second laptop or just add a node?](/help/faq/remote-gateways-and-nodes#should-i-install-on-a-second-laptop-or-just-add-a-node)
 - <a id="env-vars-and-.env-loading" /><a id="env-vars-and-env-loading" />[Env vars and .env loading](/help/faq/env-vars#env-vars-and-env-loading)
-- <a id="how-does-o-load-environment-variables" />[How does Aurotrone load environment variables?](/help/faq/env-vars#how-does-o-load-environment-variables)
+- <a id="how-does-aurotrone-load-environment-variables" />[How does Aurotrone load environment variables?](/help/faq/env-vars#how-does-aurotrone-load-environment-variables)
 - <a id="i-started-the-gateway-via-the-service-and-my-env-vars-disappeared-what-now" />[I started the Gateway via the service and my env vars disappeared. What now?](/help/faq/env-vars#i-started-the-gateway-via-the-service-and-my-env-vars-disappeared-what-now)
 - <a id="i-set-copilot-github-token-but-models-status-shows-shell-env-off-why" />[I set COPILOT_GITHUB_TOKEN, but models status shows "Shell env: off." Why?](/help/faq/env-vars#i-set-copilot-github-token-but-models-status-shows-shell-env-off-why)
 - <a id="sessions-and-multiple-chats" />[Sessions and multiple chats](/help/faq/sessions-and-chats#sessions-and-multiple-chats)
 - <a id="how-do-i-start-a-fresh-conversation" />[How do I start a fresh conversation?](/help/faq/sessions-and-chats#how-do-i-start-a-fresh-conversation)
 - <a id="do-sessions-reset-automatically-if-i-never-send-new" />[Do sessions reset automatically if I never send /new?](/help/faq/sessions-and-chats#do-sessions-reset-automatically-if-i-never-send-new)
-- <a id="is-there-a-way-to-make-a-team-of-o-instances-one-ceo-and-many-agents" />[Is there a way to make a team of Aurotrone instances (one CEO and many agents)?](/help/faq/sessions-and-chats#is-there-a-way-to-make-a-team-of-o-instances-one-ceo-and-many-agents)
+- <a id="is-there-a-way-to-make-a-team-of-aurotrone-instances-one-ceo-and-many-agents" />[Is there a way to make a team of Aurotrone instances (one CEO and many agents)?](/help/faq/sessions-and-chats#is-there-a-way-to-make-a-team-of-aurotrone-instances-one-ceo-and-many-agents)
 - <a id="why-did-context-get-truncated-mid-task-how-do-i-prevent-it" />[Why did context get truncated mid-task? How do I prevent it?](/help/faq/sessions-and-chats#why-did-context-get-truncated-mid-task-how-do-i-prevent-it)
-- <a id="how-do-i-completely-reset-o-but-keep-it-installed" />[How do I completely reset Aurotrone but keep it installed?](/help/faq/sessions-and-chats#how-do-i-completely-reset-o-but-keep-it-installed)
+- <a id="how-do-i-completely-reset-aurotrone-but-keep-it-installed" />[How do I completely reset Aurotrone but keep it installed?](/help/faq/sessions-and-chats#how-do-i-completely-reset-aurotrone-but-keep-it-installed)
 - <a id="i-am-getting-context-too-large-errors-how-do-i-reset-or-compact" />[I am getting "context too large" errors - how do I reset or compact?](/help/faq/sessions-and-chats#i-am-getting-context-too-large-errors-how-do-i-reset-or-compact)
 - <a id="why-am-i-seeing-llm-request-rejected-messages-content-tool-use-input-field-required" />[Why am I seeing "LLM request rejected: messages.content.tool_use.input field required"?](/help/faq/sessions-and-chats#why-am-i-seeing-llm-request-rejected-messages-content-tool-use-input-field-required)
 - <a id="why-am-i-getting-heartbeat-messages-every-30-minutes" />[Why am I getting heartbeat messages every 30 minutes?](/help/faq/sessions-and-chats#why-am-i-getting-heartbeat-messages-every-30-minutes)
 - <a id="do-i-need-to-add-a-bot-account-to-a-whatsapp-group" />[Do I need to add a "bot account" to a WhatsApp group?](/help/faq/sessions-and-chats#do-i-need-to-add-a-bot-account-to-a-whatsapp-group)
 - <a id="how-do-i-get-the-jid-of-a-whatsapp-group" />[How do I get the JID of a WhatsApp group?](/help/faq/sessions-and-chats#how-do-i-get-the-jid-of-a-whatsapp-group)
-- <a id="why-does-o-not-reply-in-a-group" />[Why does Aurotrone not reply in a group?](/help/faq/sessions-and-chats#why-does-o-not-reply-in-a-group)
+- <a id="why-does-aurotrone-not-reply-in-a-group" />[Why does Aurotrone not reply in a group?](/help/faq/sessions-and-chats#why-does-aurotrone-not-reply-in-a-group)
 - <a id="do-groups-threads-share-context-with-dms" />[Do groups/threads share context with DMs?](/help/faq/sessions-and-chats#do-groups-threads-share-context-with-dms)
 - <a id="how-many-workspaces-and-agents-can-i-create" />[How many workspaces and agents can I create?](/help/faq/sessions-and-chats#how-many-workspaces-and-agents-can-i-create)
 - <a id="can-i-run-multiple-bots-or-chats-at-the-same-time-slack-and-how-should-i-set-that-up" />[Can I run multiple bots or chats at the same time (Slack), and how should I set that up?](/help/faq/sessions-and-chats#can-i-run-multiple-bots-or-chats-at-the-same-time-slack-and-how-should-i-set-that-up)
 - <a id="gateway%3A-ports%2C-%22already-running%22%2C-and-remote-mode" /><a id="gateway-ports-already-running-and-remote-mode" />[Gateway: ports, "already running", and remote mode](/help/faq/gateway-ports-and-remote-mode#gateway-ports-already-running-and-remote-mode)
 - <a id="what-port-does-the-gateway-use" />[What port does the Gateway use?](/help/faq/gateway-ports-and-remote-mode#what-port-does-the-gateway-use)
-- <a id="why-does-o-gateway-status-say-runtime-running-but-connectivity-probe-failed" />[Why does aurotrone gateway status report a running process but a failed connection?](/help/faq/gateway-ports-and-remote-mode#why-does-o-gateway-status-say-runtime-running-but-connectivity-probe-failed)
-- <a id="why-does-o-gateway-status-show-config-cli-and-config-service-different" />[Why does aurotrone gateway status show "Config (cli)" and "Config (service)" different?](/help/faq/gateway-ports-and-remote-mode#why-does-o-gateway-status-show-config-cli-and-config-service-different)
+- <a id="why-does-aurotrone-gateway-status-say-runtime-running-but-connectivity-probe-failed" />[Why does aurotrone gateway status report a running process but a failed connection?](/help/faq/gateway-ports-and-remote-mode#why-does-aurotrone-gateway-status-say-runtime-running-but-connectivity-probe-failed)
+- <a id="why-does-aurotrone-gateway-status-show-config-cli-and-config-service-different" />[Why does aurotrone gateway status show "Config (cli)" and "Config (service)" different?](/help/faq/gateway-ports-and-remote-mode#why-does-aurotrone-gateway-status-show-config-cli-and-config-service-different)
 - <a id="what-does-another-gateway-instance-is-already-listening-mean" />[What does "another gateway instance is already listening" mean?](/help/faq/gateway-ports-and-remote-mode#what-does-another-gateway-instance-is-already-listening-mean)
-- <a id="how-do-i-run-o-in-remote-mode-client-connects-to-a-gateway-elsewhere" />[How do I run Aurotrone in remote mode (client connects to a Gateway elsewhere)?](/help/faq/gateway-ports-and-remote-mode#how-do-i-run-o-in-remote-mode-client-connects-to-a-gateway-elsewhere)
+- <a id="how-do-i-run-aurotrone-in-remote-mode-client-connects-to-a-gateway-elsewhere" />[How do I run Aurotrone in remote mode (client connects to a Gateway elsewhere)?](/help/faq/gateway-ports-and-remote-mode#how-do-i-run-aurotrone-in-remote-mode-client-connects-to-a-gateway-elsewhere)
 - <a id="the-control-ui-says-unauthorized-or-keeps-reconnecting-what-now" />[The Control UI says "unauthorized" (or keeps reconnecting). What now?](/help/faq/gateway-ports-and-remote-mode#the-control-ui-says-unauthorized-or-keeps-reconnecting-what-now)
 - <a id="i-set-gateway-bind-tailnet-but-it-listens-only-on-loopback" />[I set gateway.bind tailnet but it listens only on loopback](/help/faq/gateway-ports-and-remote-mode#i-set-gateway-bind-tailnet-but-it-listens-only-on-loopback)
 - <a id="can-i-run-multiple-gateways-on-the-same-host" />[Can I run multiple Gateways on the same host?](/help/faq/gateway-ports-and-remote-mode#can-i-run-multiple-gateways-on-the-same-host)
@@ -209,21 +209,21 @@ resolves. Each entry points at the page that now holds the answer.
 - <a id="logging-and-debugging" />[Logging and debugging](/help/faq/logging-and-debugging#logging-and-debugging)
 - <a id="where-are-logs" />[Where are logs?](/help/faq/logging-and-debugging#where-are-logs)
 - <a id="how-do-i-start-stop-restart-the-gateway-service" />[How do I start/stop/restart the Gateway service?](/help/faq/logging-and-debugging#how-do-i-start-stop-restart-the-gateway-service)
-- <a id="i-closed-my-terminal-on-windows-how-do-i-restart-o" />[I closed my terminal on Windows - how do I restart Aurotrone?](/help/faq/logging-and-debugging#i-closed-my-terminal-on-windows-how-do-i-restart-o)
+- <a id="i-closed-my-terminal-on-windows-how-do-i-restart-aurotrone" />[I closed my terminal on Windows - how do I restart Aurotrone?](/help/faq/logging-and-debugging#i-closed-my-terminal-on-windows-how-do-i-restart-aurotrone)
 - <a id="the-gateway-is-up-but-replies-never-arrive-what-should-i-check" />[The Gateway is up but replies never arrive. What should I check?](/help/faq/logging-and-debugging#the-gateway-is-up-but-replies-never-arrive-what-should-i-check)
 - <a id="disconnected-from-gateway-no-reason-what-now" />["Disconnected from gateway: no reason" - what now?](/help/faq/logging-and-debugging#disconnected-from-gateway-no-reason-what-now)
 - <a id="telegram-setmycommands-fails-what-should-i-check" />[Telegram setMyCommands fails. What should I check?](/help/faq/logging-and-debugging#telegram-setmycommands-fails-what-should-i-check)
 - <a id="tui-shows-no-output-what-should-i-check" />[TUI shows no output. What should I check?](/help/faq/logging-and-debugging#tui-shows-no-output-what-should-i-check)
 - <a id="how-do-i-completely-stop-then-start-the-gateway" />[How do I completely stop then start the Gateway?](/help/faq/logging-and-debugging#how-do-i-completely-stop-then-start-the-gateway)
-- <a id="eli5-o-gateway-restart-vs-o-gateway" />[ELI5: aurotrone gateway restart vs aurotrone gateway](/help/faq/logging-and-debugging#eli5-o-gateway-restart-vs-o-gateway)
+- <a id="eli5-aurotrone-gateway-restart-vs-aurotrone-gateway" />[ELI5: aurotrone gateway restart vs aurotrone gateway](/help/faq/logging-and-debugging#eli5-aurotrone-gateway-restart-vs-aurotrone-gateway)
 - <a id="fastest-way-to-get-more-details-when-something-fails" />[Fastest way to get more details when something fails](/help/faq/logging-and-debugging#fastest-way-to-get-more-details-when-something-fails)
 - <a id="media-and-attachments" />[Media and attachments](/help/faq/media-and-attachments#media-and-attachments)
 - <a id="my-skill-generated-an-image-pdf-but-nothing-was-sent" />[My skill generated an image/PDF, but nothing was sent](/help/faq/media-and-attachments#my-skill-generated-an-image-pdf-but-nothing-was-sent)
 - <a id="security-and-access-control" />[Security and access control](/help/faq/security-and-access-control#security-and-access-control)
-- <a id="is-it-safe-to-expose-o-to-inbound-dms" />[Is it safe to expose Aurotrone to inbound DMs?](/help/faq/security-and-access-control#is-it-safe-to-expose-o-to-inbound-dms)
+- <a id="is-it-safe-to-expose-aurotrone-to-inbound-dms" />[Is it safe to expose Aurotrone to inbound DMs?](/help/faq/security-and-access-control#is-it-safe-to-expose-aurotrone-to-inbound-dms)
 - <a id="is-prompt-injection-only-a-concern-for-public-bots" />[Is prompt injection only a concern for public bots?](/help/faq/security-and-access-control#is-prompt-injection-only-a-concern-for-public-bots)
-- <a id="is-o-less-safe-because-it-uses-typescript-node-instead-of-rust-wasm" />[Is Aurotrone less safe because it uses TypeScript/Node instead of Rust/WASM?](/help/faq/security-and-access-control#is-o-less-safe-because-it-uses-typescript-node-instead-of-rust-wasm)
-- <a id="i-saw-reports-about-exposed-o-instances-what-should-i-check" />[I saw reports about exposed Aurotrone instances. What should I check?](/help/faq/security-and-access-control#i-saw-reports-about-exposed-o-instances-what-should-i-check)
+- <a id="is-aurotrone-less-safe-because-it-uses-typescript-node-instead-of-rust-wasm" />[Is Aurotrone less safe because it uses TypeScript/Node instead of Rust/WASM?](/help/faq/security-and-access-control#is-aurotrone-less-safe-because-it-uses-typescript-node-instead-of-rust-wasm)
+- <a id="i-saw-reports-about-exposed-aurotrone-instances-what-should-i-check" />[I saw reports about exposed Aurotrone instances. What should I check?](/help/faq/security-and-access-control#i-saw-reports-about-exposed-aurotrone-instances-what-should-i-check)
 - <a id="are-aurohub-skills-and-third-party-plugins-safe-to-install" />[Are AuroHub skills and third-party plugins safe to install?](/help/faq/security-and-access-control#are-aurohub-skills-and-third-party-plugins-safe-to-install)
 - <a id="should-my-bot-have-its-own-email-github-account-or-phone-number" />[Should my bot have its own email, GitHub account, or phone number?](/help/faq/security-and-access-control#should-my-bot-have-its-own-email-github-account-or-phone-number)
 - <a id="can-i-give-it-autonomy-over-my-text-messages-and-is-that-safe" />[Can I give it autonomy over my text messages and is that safe?](/help/faq/security-and-access-control#can-i-give-it-autonomy-over-my-text-messages-and-is-that-safe)

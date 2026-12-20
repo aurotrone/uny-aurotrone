@@ -67,7 +67,7 @@ export function startActivation(
   sessionId: string,
   modelRef = "example/model",
 ) {
-  return invoke("o.setup.activate.start", context, {
+  return invoke("aurotrone.setup.activate.start", context, {
     sessionId,
     kind: "codex-cli",
     modelRef,

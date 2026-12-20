@@ -448,7 +448,7 @@ export async function handleOpenAiHttpRequest(
     client: createSyntheticPluginRuntimeClient({
       authenticatedUserProfile: handled.requestAuth.authenticatedUserProfile,
       operatorRoleActor: handled.requestAuth.operatorRoleActor,
-      oIdPrincipal: handled.requestAuth.oIdPrincipal,
+      aurotroneIdPrincipal: handled.requestAuth.aurotroneIdPrincipal,
     }),
     agentId,
   });
@@ -565,7 +565,7 @@ export async function handleOpenAiHttpRequest(
           return;
         }
 
-        const content = text || (toolCalls ? "" : "No response from O.");
+        const content = text || (toolCalls ? "" : "No response from Aurotrone.");
         sendJson(res, 200, {
           id: runId,
           object: "chat.completion",

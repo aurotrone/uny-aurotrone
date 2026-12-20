@@ -102,7 +102,7 @@ beforeEach(() => {
     toolName: "show",
     uiResourceUri: "ui://demo/app",
   });
-  mocks.file.mockResolvedValue({ name: "part.stl", resourceUri: "o-file://1" });
+  mocks.file.mockResolvedValue({ name: "part.stl", resourceUri: "aurotrone-file://1" });
   mocks.prepare.mockImplementation(async (options) => ({
     options,
     runtime: { callTool: mocks.call },
@@ -276,12 +276,12 @@ describe("registered MCP App extensions", () => {
       "demo",
       "show",
       {
-        file: { name: "part.stl", resourceUri: "o-file://1" },
+        file: { name: "part.stl", resourceUri: "aurotrone-file://1" },
       },
       { assertCurrent: expect.any(Function) },
     );
     expect(mocks.fetch).toHaveBeenCalledWith(
-      expect.objectContaining({ hostFile: { name: "part.stl", resourceUri: "o-file://1" } }),
+      expect.objectContaining({ hostFile: { name: "part.stl", resourceUri: "aurotrone-file://1" } }),
     );
   });
   it("does not dispatch an unadvertised launch or forged file resource", async () => {

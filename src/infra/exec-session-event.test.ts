@@ -22,15 +22,15 @@ import * as routedReplies from "../auto-reply/reply/route-reply.js";
 import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   captureActivePluginRegistrySnapshot,
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { resolveSystemEventQueueKey } from "./system-event-ownership.js";
 import { peekSystemEvents, resetSystemEventsForTest } from "./system-events.js";
@@ -77,7 +77,7 @@ const completionRoutingCases: CompletionRoutingCase[] = [
 it.for(completionRoutingCases)(
   "routes background exec completion through its originating session: $name",
   async (testCase, { signal, onTestFinished }) => {
-    const fixtureWork = withOTestState(
+    const fixtureWork = withAurotroneTestState(
       { label: "ordinary-exec-route", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const topic = "telegram:-100155462274:topic:42";
@@ -88,7 +88,7 @@ it.for(completionRoutingCases)(
             ? "global"
             : "agent:main:telegram:group:-100155462274:topic:42",
         };
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             entries: { main: { workspace: state.workspaceDir } },
             defaults: {
@@ -116,7 +116,7 @@ it.for(completionRoutingCases)(
         };
         setRuntimeConfigSnapshot(config);
         await state.writeConfig(config);
-        openOStateDatabase();
+        openAurotroneStateDatabase();
         await replaceSessionEntry(scope, {
           sessionId: "topic-conversation",
           lifecycleRevision: "original",

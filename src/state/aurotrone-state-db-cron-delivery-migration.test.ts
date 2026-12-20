@@ -13,21 +13,21 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteSchemaReadSnapshotSync } from "../infra/sqlite-pinned-read-snapshot.js";
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
 import { requireNativeSqliteDatabase as nativeDatabase } from "../test-utils/native-sqlite.js";
-import { preflightODatabaseSchemas } from "./o-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { expectRow, expectRows } from "./o-state-db-fixtures.test-support.js";
-import { openOStateReadOnlyLocation } from "./o-state-db-read-connection.js";
-import { readStateSchemaContentVersion as readVersion } from "./o-state-db-schema-version.js";
+import { preflightAurotroneDatabaseSchemas } from "./aurotrone-database-preflight.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { expectRow, expectRows } from "./aurotrone-state-db-fixtures.test-support.js";
+import { openAurotroneStateReadOnlyLocation } from "./aurotrone-state-db-read-connection.js";
+import { readStateSchemaContentVersion as readVersion } from "./aurotrone-state-db-schema-version.js";
 import {
-  closeOStateDatabaseForTest as closeState,
-  openOStateDatabase as openState,
-  repairOStateDatabaseSchema as repairSchema,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest as closeState,
+  openAurotroneStateDatabase as openState,
+  repairAurotroneStateDatabaseSchema as repairSchema,
+} from "./aurotrone-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
@@ -78,7 +78,7 @@ it.each(["managed transaction", "implicit snapshot"] as const)(
   async (kind) => {
     const { options, databasePath } = legacyReceiptDatabase();
     await withStateMigrationBackupForTest(options, () => {
-      const reader = openOStateReadOnlyLocation(databasePath, databasePath);
+      const reader = openAurotroneStateReadOnlyLocation(databasePath, databasePath);
       const { db } = reader.database;
       try {
         const migrateWhileReading = () => {
@@ -156,7 +156,7 @@ it.each(["runtime open", "doctor repair"] as const)(
     expectRow(db, "PRAGMA user_version", { user_version: SCHEMA_VERSION });
     expectRow(db, "PRAGMA integrity_check", { integrity_check: "ok" });
     db.exec("UPDATE cron_run_receipts SET delivery_attempt_state = 'started'");
-    const survivingReader = openOStateReadOnlyLocation(database.path, database.path);
+    const survivingReader = openAurotroneStateReadOnlyLocation(database.path, database.path);
     closeState();
     openState(options);
     try {
@@ -174,7 +174,7 @@ it.each(["runtime open", "doctor repair"] as const)(
       survivingReader.close();
     }
     closeState();
-    const preflight = await preflightODatabaseSchemas({
+    const preflight = await preflightAurotroneDatabaseSchemas({
       env: options.env,
       scope: "state",
       supportedVersions: { state: 19, agent: 23 },
@@ -206,7 +206,7 @@ it("rolls receipt migration back with schema publication failure", async () => {
 
 it("refuses an unversioned cron-only catalog without adopting its data", () => {
   const stateDir = tempDirs.make("early-cron-migration-");
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   mkdirSync(path.dirname(databasePath), { recursive: true });
   const db = new DatabaseSync(databasePath);
   const jobJson = JSON.stringify({

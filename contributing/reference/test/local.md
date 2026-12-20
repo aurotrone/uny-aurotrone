@@ -31,7 +31,7 @@ explicit `AUROTRONE_TEST_PROJECTS_PARALLEL` overrides as well as automatic
 exact-target scheduling. Ordinary plans retain their configured parallelism.
 
 Tests that create real managed worktrees must satisfy the
-[capacity and disk-space requirements](https://docs.aurotrone.eu.cc/concepts/managed-worktrees#capacity-and-disk-space),
+[capacity and disk-space requirements](https://docs.aurotrone.ai/concepts/managed-worktrees#capacity-and-disk-space),
 including the additional allowance for executable setup scripts. Keep that space
 available throughout the run.
 
@@ -103,7 +103,7 @@ The exact release, revision, and checksums are pinned in
 `scripts/lib/aurotrone-bun.json`. Use this fork for the Bun development path:
 its runtime and built-in formatter and linter are the versions validated against
 this repository. These defaults do not change an installed Gateway's runtime;
-see [Bun compatibility](https://docs.aurotrone.eu.cc/install/bun-compatibility).
+see [Bun compatibility](https://docs.aurotrone.ai/install/bun-compatibility).
 
 `scripts/lib/pinned-bun.mts` owns resolution for tests, `pnpm dev`, formatting,
 and linting. On first use it downloads the pinned release through
@@ -226,7 +226,7 @@ automatic fork staging supports macOS and Linux.
 Metadata queries and commands that write fixes or output files do not run parity.
 
 On macOS, Bun test runs select SQLite like a standalone Bun install and refuse
-Apple's system library; see [SQLite library selection](https://docs.aurotrone.eu.cc/install/bun-compatibility#sqlite-library-selection).
+Apple's system library; see [SQLite library selection](https://docs.aurotrone.ai/install/bun-compatibility#sqlite-library-selection).
 For an x64 Bun under Rosetta, build the pinned library with
 `scripts/build-mac-sqlite.sh universal <dir>` and set
 `AUROTRONE_SQLITE_LIBRARY=<dir>/lib/libsqlite3.dylib`.
@@ -242,7 +242,7 @@ node --import tsx scripts/ci-run-node-test-shard.mts
 
 The Node pass covers the complete selection; exact Node-only retention contracts
 stay on Node. To run the CI Bun selection with its named Node companions, use
-`aurotrone_CI_TEST_RUNTIME_POLICY=bun-all` in the same command.
+`AUROTRONE_CI_TEST_RUNTIME_POLICY=bun-all` in the same command.
 
 Test processes and their CLI fixtures keep Sparkplug baseline compilation enabled
 but run it synchronously. This avoids a Node 24 shutdown deadlock where a
@@ -411,7 +411,7 @@ nor a fallback. Build errors, missing artifacts, and changes to recorded build
 inputs fail the run. Optional locale inputs are recorded even while absent;
 creating one invalidates cached compilation. Compilation includes the native subprocess fixtures before
 they impose resource limits. Third-party dependencies remain external except for
-the always-bundled aurotrone packages. fs-safe remains external so its native loader
+the always-bundled Aurotrone packages. fs-safe remains external so its native loader
 resolves the optional platform package from fs-safe's own dependency scope, including
 nested pnpm installs. Compiled workers use that same installed package; they do not
 copy native binaries. Native mode defaults to `auto` on macOS, Linux, and Windows.
@@ -462,7 +462,7 @@ Remote filesystem fixtures that execute GNU `stat` and `readlink` run locally
 only on Linux. The shared leading-`@` file-tool scenario
 also runs against a portable remote-only bridge on every platform. Native
 Python helper coverage remains separate, including macOS; these fixture gates
-do not restrict the [SSH backend's Gateway host](https://docs.aurotrone.eu.cc/gateway/sandboxing#ssh-backend).
+do not restrict the [SSH backend's Gateway host](https://docs.aurotrone.ai/gateway/sandboxing#ssh-backend).
 
 Tests that discover real bundled provider runtimes declare that prerequisite in
 `scripts/lib/vitest-build-prerequisites.mts`, including Telegram sticker-model

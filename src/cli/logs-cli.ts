@@ -22,7 +22,7 @@ import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text
 import { createSafeStreamWriter } from "../../packages/terminal-core/src/stream-writer.js";
 import { colorize, isRich, theme } from "../../packages/terminal-core/src/theme.js";
 import { readGatewayDispatchConfig } from "../config/gateway-dispatch-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   buildGatewayConnectionDetails,
   isGatewayTransportError,
@@ -85,7 +85,7 @@ type LogsCliOptions = GatewayRpcOpts & {
 type LogsRequestOptions = LogsCliOptions & {
   localPortOverride?: number;
   connection: GatewayConnectionDetails;
-  config?: OConfig;
+  config?: AurotroneConfig;
   localConfigUnavailable?: boolean;
 };
 
@@ -292,7 +292,7 @@ export function registerLogsCli(program: Command) {
   logs.action(async (rawOpts: LogsCliOptions) => {
     const signal = getAsyncWorkSignal();
     const localPortOverride = resolveGatewayLocalPortOverride(rawOpts);
-    let config: OConfig;
+    let config: AurotroneConfig;
     let configUnavailable = false;
     try {
       config = readGatewayDispatchConfig();

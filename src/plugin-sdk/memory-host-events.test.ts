@@ -9,8 +9,8 @@ import {
 } from "../memory-host-sdk/event-store.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import * as pluginStateStore from "../plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   appendMemoryHostEvent,
   readMemoryHostEventRecords,
@@ -68,7 +68,7 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   setMaxMemoryHostEventsForTests(undefined);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
@@ -147,7 +147,7 @@ describe("memory host event journal helpers", () => {
   it("allocates unique sequences for concurrent appends and continues after reopen", async () => {
     const { append, stored } = await eventFixture();
     await Promise.all(Array.from({ length: 24 }, (_, index) => append(`event-${index + 1}`)));
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const entries = await stored();
     expect(entries.map((entry) => entry.value.sequence)).toEqual(
@@ -163,7 +163,7 @@ describe("memory host event journal helpers", () => {
     setMaxMemoryHostEventsForTests(1);
     await append("retained");
     const before = await stored();
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     db.exec(`CREATE TRIGGER fail_memory_journal BEFORE INSERT ON plugin_state_entries
       WHEN NEW.namespace = 'memory-host.events'
       BEGIN SELECT RAISE(ABORT, 'injected journal write failure'); END`);
@@ -226,7 +226,7 @@ describe("memory host event journal helpers", () => {
 
 describe("createPersistentDedupe", () => {
   it("bounds non-finite persistent dedupe options", async () => {
-    const root = await createTempDir("o-dedupe-");
+    const root = await createTempDir("aurotrone-dedupe-");
     const dedupe = createPersistentDedupe({
       ttlMs: Number.NaN,
       memoryMaxSize: Number.NaN,
@@ -246,7 +246,7 @@ describe("createPersistentDedupe", () => {
   });
 
   it("uses legacy JSON paths only as SQLite namespace identifiers", async () => {
-    const root = await createTempDir("o-legacy-dedupe-");
+    const root = await createTempDir("aurotrone-legacy-dedupe-");
     const legacyPath = path.join(root, "legacy.json");
     const dedupe = createPersistentDedupe({
       ttlMs: 10_000,

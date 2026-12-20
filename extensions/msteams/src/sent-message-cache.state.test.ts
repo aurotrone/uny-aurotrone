@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { resolveGlobalDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { resolveGlobalDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setMSTeamsRuntime } from "./runtime.js";
 import {
@@ -19,14 +19,14 @@ import { useMSTeamsStateTempDirs } from "./test-support/state.js";
 const tempDirs = useMSTeamsStateTempDirs();
 
 const TTL_MS = 24 * 60 * 60 * 1000;
-const sentMessageMemory = resolveGlobalDedupeCache(Symbol.for("o.msteamsSentMessages"), {
+const sentMessageMemory = resolveGlobalDedupeCache(Symbol.for("aurotrone.msteamsSentMessages"), {
   ttlMs: TTL_MS,
   maxSize: 20_000,
 });
 
 function resolveNamedAccountMemory(accountId: string) {
   const digest = createHash("sha256").update(accountId).digest("hex");
-  return resolveGlobalDedupeCache(Symbol.for(`o.msteamsSentMessages.account.v1.${digest}`), {
+  return resolveGlobalDedupeCache(Symbol.for(`aurotrone.msteamsSentMessages.account.v1.${digest}`), {
     ttlMs: TTL_MS,
     maxSize: 20_000,
   });
@@ -46,7 +46,7 @@ describe("Teams persistent sent-message account authority", () => {
     }
   });
   it("keeps account and bot authority separate after memory loss while preserving legacy records", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-msteams-sent-accounts-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-msteams-sent-accounts-"));
     setMSTeamsRuntime(msteamsRuntimeStub);
     const legacy = createPluginStateKeyedStoreForTests<{ sentAt: number }>("msteams", {
       namespace: "msteams.sent-messages",
@@ -78,7 +78,7 @@ describe("Teams persistent sent-message account authority", () => {
     recordMSTeamsSentMessage("conv-1", "owned", ownedScope);
     await persisted.promise;
     resolveNamedAccountMemory("support").clear();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await expect(wasSent("owned", ownedScope)).resolves.toBe(true);
     await expect(wasSent("owned", { ...ownedScope, accountId: "finance" })).resolves.toBe(false);

@@ -1,7 +1,7 @@
 import { render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { vi } from "vitest";
-import { formatEd25519PublicKey } from "../../../../packages/o-id-protocol/src/index.ts";
+import { formatEd25519PublicKey } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { AccessHost } from "./access-host.ts";
 import type { AccessParams } from "./access-location.ts";
 import { PeoplePage } from "./people-page.tsx";
@@ -75,11 +75,11 @@ export const button = (container: HTMLElement, label: string) =>
 export function hostFor(statuses: StatusResult[], submitResult: unknown = {}) {
   let last: StatusResult | undefined;
   const request = vi.fn(async (method: string) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       last = statuses.length > 1 ? statuses.shift() : statuses[0];
       return { ...last, link: { linked: last!.link.linked, hostname: last!.link.hostname } };
     }
-    if (method === "oId.people") {
+    if (method === "aurotroneId.people") {
       return { link: last!.link };
     }
     return submitResult;
@@ -118,7 +118,7 @@ export function hostFor(statuses: StatusResult[], submitResult: unknown = {}) {
     controller,
     subscribers,
     events,
-    emit: () => events.get("oId.people.changed")?.forEach((listener) => listener({})),
+    emit: () => events.get("aurotroneId.people.changed")?.forEach((listener) => listener({})),
     connect: (connected: boolean) => {
       connection.connected = connected;
       subscribers.forEach((listener) => listener());

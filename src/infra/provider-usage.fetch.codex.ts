@@ -19,7 +19,7 @@ export async function fetchCodexUsage(
     Accept: "application/json",
     originator: "aurotrone",
     ...(version ? { version } : {}),
-    "User-Agent": `o/${version || "dev"}`,
+    "User-Agent": `aurotrone/${version || "dev"}`,
   };
   if (accountId) {
     defaultHeaders["ChatGPT-Account-Id"] = accountId;

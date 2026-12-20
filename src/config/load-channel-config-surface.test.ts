@@ -21,12 +21,12 @@ function createDemoModule(repoRoot: string, filename: string, source: string): s
 
 describe("loadChannelConfigSurfaceModule", () => {
   it("loads TypeScript through plugin SDK aliases", async () => {
-    await withTestDir({ prefix: "o-config-surface-" }, async (repoRoot) => {
+    await withTestDir({ prefix: "aurotrone-config-surface-" }, async (repoRoot) => {
       const modulePath = createDemoModule(
         repoRoot,
         "config-schema.ts",
         `
-          import { buildJsonChannelConfigSchema } from "o/plugin-sdk/channel-config-schema";
+          import { buildJsonChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
 
           const label: string = "OK";
           export const DemoChannelConfigSchema = buildJsonChannelConfigSchema(
@@ -44,7 +44,7 @@ describe("loadChannelConfigSurfaceModule", () => {
   });
 
   it("wraps a raw config schema loaded natively", async () => {
-    await withTestDir({ prefix: "o-config-surface-" }, async (repoRoot) => {
+    await withTestDir({ prefix: "aurotrone-config-surface-" }, async (repoRoot) => {
       const zodModuleUrl = pathToFileURL(createRequire(import.meta.url).resolve("zod")).href;
       const modulePath = createDemoModule(
         repoRoot,
@@ -63,7 +63,7 @@ describe("loadChannelConfigSurfaceModule", () => {
   });
 
   it("returns null without a config schema export", async () => {
-    await withTestDir({ prefix: "o-config-surface-" }, async (repoRoot) => {
+    await withTestDir({ prefix: "aurotrone-config-surface-" }, async (repoRoot) => {
       const modulePath = createDemoModule(
         repoRoot,
         "config-schema.mjs",
@@ -75,7 +75,7 @@ describe("loadChannelConfigSurfaceModule", () => {
   });
 
   it("rejects invalid module source", async () => {
-    await withTestDir({ prefix: "o-config-surface-" }, async (repoRoot) => {
+    await withTestDir({ prefix: "aurotrone-config-surface-" }, async (repoRoot) => {
       const modulePath = createDemoModule(repoRoot, "config-schema.ts", "export const = ;");
 
       await expect(loadChannelConfigSurfaceModule(modulePath)).rejects.toThrow();

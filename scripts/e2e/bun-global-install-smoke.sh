@@ -7,7 +7,7 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-package.sh"
-source "$ROOT_DIR/scripts/lib/o-e2e-instance.sh"
+source "$ROOT_DIR/scripts/lib/aurotrone-e2e-instance.sh"
 source "$ROOT_DIR/scripts/e2e/lib/prepublish-plugin-registry.sh"
 source "$ROOT_DIR/scripts/e2e/lib/bun-global-install/ai-candidate.sh"
 
@@ -38,9 +38,9 @@ GATEWAY_AGENT_LOG=""
 DIRECT_BUN_LOG=""
 
 cleanup() {
-  o_e2e_stop_process "${GATEWAY_PID:-}"
-  o_e2e_stop_process "${MOCK_PID:-}"
-  o_e2e_stop_process "${REGISTRY_PID:-}"
+  aurotrone_e2e_stop_process "${GATEWAY_PID:-}"
+  aurotrone_e2e_stop_process "${MOCK_PID:-}"
+  aurotrone_e2e_stop_process "${REGISTRY_PID:-}"
   if [ -n "${SMOKE_DIR:-}" ]; then
     rm -rf "$SMOKE_DIR"
   fi
@@ -52,7 +52,7 @@ cleanup() {
 dump_debug_logs() {
   local status="$1"
   echo "bun global install smoke failed with exit code $status" >&2
-  o_e2e_dump_logs \
+  aurotrone_e2e_dump_logs \
     "$INSTALL_LOG" \
     "$UNTRUSTED_LOG" \
     "$CLI_STATUS_LOG" \
@@ -68,7 +68,7 @@ dump_debug_logs() {
 }
 
 trap cleanup EXIT
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
 run_with_timeout() {
   local timeout_ms="$1"
@@ -153,19 +153,19 @@ resolve_package_tgz() {
     exit 1
   fi
 
-  PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/o-bun-pack.XXXXXX")"
+  PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-bun-pack.XXXXXX")"
 
   echo "==> Pack Aurotrone tarball"
   package_args=(
     --skip-build
     --output-dir "$PACK_DIR"
-    --output-name o-current.tgz
+    --output-name aurotrone-current.tgz
   )
   if [[ "${AUROTRONE_BUN_GLOBAL_SMOKE_ALLOW_UNRELEASED_CHANGELOG:-true}" == "true" ]]; then
     package_args+=(--allow-unreleased-changelog)
   fi
   PACKAGE_TGZ="$(
-    node scripts/package-o-for-docker.mjs "${package_args[@]}"
+    node scripts/package-aurotrone-for-docker.mjs "${package_args[@]}"
   )"
   if [ -z "$PACKAGE_TGZ" ] || [ ! -f "$PACKAGE_TGZ" ]; then
     echo "missing packed Aurotrone tarball" >&2
@@ -183,10 +183,10 @@ main() {
 
   resolve_package_tgz
   if [ -z "$PACK_DIR" ]; then
-    PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/o-bun-pack.XXXXXX")"
+    PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-bun-pack.XXXXXX")"
   fi
   prepare_ai_candidate "$PACKAGE_TGZ" "$PACK_DIR"
-  o_prepublish_plugin_registry_start_mounted \
+  aurotrone_prepublish_plugin_registry_start_mounted \
     "$PACK_DIR/registry" REGISTRY_PID "$REQUIRED_REGISTRY_PACKAGES"
 
   local bun_path
@@ -194,8 +194,8 @@ main() {
   local direct_bun_status
   local gateway_port
   local mock_port
-  local o_entry
-  local o_bin
+  local aurotrone_entry
+  local aurotrone_bin
   local package_root
   local runtime_label
   local success_marker
@@ -203,7 +203,7 @@ main() {
   bun_path="$(command -v "$BUN_BIN")"
   bun_version="$("$bun_path" --version)"
   node scripts/e2e/lib/bun-global-install/assertions.mjs assert-bun-version "$bun_version"
-  SMOKE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/o-bun-global.XXXXXX")"
+  SMOKE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-bun-global.XXXXXX")"
 
   export HOME="$SMOKE_DIR/home"
   export BUN_INSTALL="$HOME/.bun"
@@ -213,8 +213,8 @@ main() {
   export AUROTRONE_STATE_DIR="$SMOKE_DIR/state"
   export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
   scrub_official_external_plugin_env
-  export OPENAI_API_KEY="o-bun-global-smoke-key"
-  export AUROTRONE_GATEWAY_TOKEN="o-bun-global-smoke-token"
+  export OPENAI_API_KEY="aurotrone-bun-global-smoke-key"
+  export AUROTRONE_GATEWAY_TOKEN="aurotrone-bun-global-smoke-token"
   export NO_COLOR=1
   mkdir -p \
     "$HOME" \
@@ -256,37 +256,37 @@ NODE
   run_with_timeout "$COMMAND_TIMEOUT_MS" \
     "$bun_path" install -g --trust "$PACKAGE_TGZ" --no-progress >"$INSTALL_LOG" 2>&1
 
-  o_bin="$BUN_INSTALL/bin/o"
-  if [ ! -x "$o_bin" ]; then
-    o_bin="$(command -v aurotrone || true)"
+  aurotrone_bin="$BUN_INSTALL/bin/aurotrone"
+  if [ ! -x "$aurotrone_bin" ]; then
+    aurotrone_bin="$(command -v aurotrone || true)"
   fi
-  if [ -z "$o_bin" ] || [ ! -x "$o_bin" ]; then
+  if [ -z "$aurotrone_bin" ] || [ ! -x "$aurotrone_bin" ]; then
     echo "Bun global install did not create an executable aurotrone binary" >&2
     exit 1
   fi
-  o_entry="$(
+  aurotrone_entry="$(
     node -e 'const fs = require("node:fs"); process.stdout.write(fs.realpathSync(process.argv[1]));' \
-      "$o_bin"
+      "$aurotrone_bin"
   )"
-  package_root="$(dirname "$o_entry")"
+  package_root="$(dirname "$aurotrone_entry")"
   export AUROTRONE_E2E_REDACTOR_MODULE="$package_root/dist/plugin-sdk/logging-core.js"
   "$bun_path" scripts/docker/verify-fs-safe-native.mjs --package-root "$package_root" --mode require
 
   echo "==> Verify Aurotrone lifecycle scripts were trusted and executed"
   run_with_timeout "$COMMAND_TIMEOUT_MS" "$bun_path" pm -g untrusted >"$UNTRUSTED_LOG" 2>&1
   node scripts/e2e/lib/bun-global-install/assertions.mjs \
-    assert-o-trusted \
+    assert-aurotrone-trusted \
     "$package_root" \
     "$BUN_INSTALL/install/global/package.json" \
     "$UNTRUSTED_LOG"
 
   echo "==> Aurotrone version through Bun global install"
-  local o_version
-  o_version="$(run_with_timeout "$COMMAND_TIMEOUT_MS" "$o_bin" --version)"
-  printf "%s\n" "$o_version"
+  local aurotrone_version
+  aurotrone_version="$(run_with_timeout "$COMMAND_TIMEOUT_MS" "$aurotrone_bin" --version)"
+  printf "%s\n" "$aurotrone_version"
 
   echo "==> Aurotrone help through Bun global install"
-  run_with_timeout "$COMMAND_TIMEOUT_MS" "$o_bin" --help >/dev/null
+  run_with_timeout "$COMMAND_TIMEOUT_MS" "$aurotrone_bin" --help >/dev/null
 
   run_installed_cli() {
     run_with_timeout "$COMMAND_TIMEOUT_MS" "${runtime_command[@]}" "$@"
@@ -294,9 +294,9 @@ NODE
 
   echo "==> Installed package entry under Bun"
   if run_with_timeout "$COMMAND_TIMEOUT_MS" \
-    "$bun_path" "$o_entry" --version >"$DIRECT_BUN_LOG" 2>&1; then
+    "$bun_path" "$aurotrone_entry" --version >"$DIRECT_BUN_LOG" 2>&1; then
     cat "$DIRECT_BUN_LOG"
-    runtime_command=("$bun_path" "$o_entry")
+    runtime_command=("$bun_path" "$aurotrone_entry")
     runtime_label="Bun"
     run_installed_cli --help >/dev/null
     pushd "$HOME" >/dev/null
@@ -311,7 +311,7 @@ NODE
     fi
     echo "==> Candidate explicitly requires Node runtime; continuing with Bun-installed launcher"
     cat "$DIRECT_BUN_LOG"
-    runtime_command=("$o_bin")
+    runtime_command=("$aurotrone_bin")
     runtime_label="Node"
   fi
 
@@ -334,8 +334,8 @@ NODE
   run_installed_cli plugins list --json >"$CLI_PLUGINS_LOG" 2>&1
 
   echo "==> Local mocked agent turn under $runtime_label"
-  MOCK_PID="$(o_e2e_start_mock_openai "$mock_port" "$MOCK_LOG")"
-  o_e2e_wait_mock_openai "$mock_port"
+  MOCK_PID="$(aurotrone_e2e_start_mock_openai "$mock_port" "$MOCK_LOG")"
+  aurotrone_e2e_wait_mock_openai "$mock_port"
   : >"$MOCK_REQUEST_LOG"
   run_installed_cli agent --local \
     --agent main \
@@ -352,14 +352,14 @@ NODE
   echo "==> Gateway health and mocked agent turn under $runtime_label"
   : >"$MOCK_REQUEST_LOG"
   GATEWAY_PID="$(
-    o_e2e_start_tracked_process \
+    aurotrone_e2e_start_tracked_process \
       "$GATEWAY_LOG" \
       "${runtime_command[@]}" \
       gateway \
       --port "$gateway_port" \
       --bind loopback
   )"
-  o_e2e_wait_gateway_ready "$GATEWAY_PID" "$GATEWAY_LOG" 300 "$gateway_port"
+  aurotrone_e2e_wait_gateway_ready "$GATEWAY_PID" "$GATEWAY_LOG" 300 "$gateway_port"
   run_installed_cli gateway health \
     --token "$AUROTRONE_GATEWAY_TOKEN" \
     --json >"$GATEWAY_HEALTH_LOG" 2>&1
@@ -388,21 +388,21 @@ NODE
     node --input-type=module - \
       "$AUROTRONE_BUN_GLOBAL_SMOKE_PROOF_PATH" \
       "$bun_path" \
-      "$o_bin" \
-      "$o_version" \
+      "$aurotrone_bin" \
+      "$aurotrone_version" \
       "$runtime_label" \
       "$package_root" <<'NODE'
 import fs from "node:fs";
 import path from "node:path";
 
-const [, , proofPath, bunPath, oPath, oVersion, runtime, installedPackageRoot] = process.argv;
+const [, , proofPath, bunPath, aurotronePath, aurotroneVersion, runtime, installedPackageRoot] = process.argv;
 const installedPackageVersion = JSON.parse(
   fs.readFileSync(path.join(installedPackageRoot, "package.json"), "utf8"),
 ).version;
 fs.mkdirSync(path.dirname(proofPath), { recursive: true });
 fs.writeFileSync(
   proofPath,
-  `${JSON.stringify({ bunPath, oPath, oVersion, runtime, installedPackageRoot, installedPackageVersion }, null, 2)}\n`,
+  `${JSON.stringify({ bunPath, aurotronePath, aurotroneVersion, runtime, installedPackageRoot, installedPackageVersion }, null, 2)}\n`,
 );
 NODE
   fi

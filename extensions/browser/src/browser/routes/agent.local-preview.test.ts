@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withBrowserFetchPreconnect } from "../../../test-fetch.js";
 import "../server-context.chrome-test-harness.js";
@@ -47,8 +47,8 @@ describe("local preview navigation policy", () => {
       .mockReset()
       .mockImplementation(async () => reachable);
     vi.mocked(chrome.isChromeCdpOwnedByPid).mockResolvedValue(true);
-    const running = mockLaunchedChrome(vi.mocked(chrome.launchOChrome), 1234);
-    vi.mocked(chrome.launchOChrome).mockImplementation(async () => {
+    const running = mockLaunchedChrome(vi.mocked(chrome.launchAurotroneChrome), 1234);
+    vi.mocked(chrome.launchAurotroneChrome).mockImplementation(async () => {
       reachable = true;
       return running;
     });
@@ -92,7 +92,7 @@ describe("local preview navigation policy", () => {
     const response = await openPreview(ctx, "http://127.0.0.1:49187/external-preview");
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ reason: "navigation_blocked" });
-    expect(chrome.launchOChrome).not.toHaveBeenCalled();
+    expect(chrome.launchAurotroneChrome).not.toHaveBeenCalled();
     expect(state.profiles.get("aurotrone")?.running).toBeNull();
   });
   it.each([
@@ -141,7 +141,7 @@ describe("local preview navigation policy", () => {
       const running = expectDefined(state.profiles.get("aurotrone")?.running, "owned browser");
       running.proc.emit("exit", 0, null);
       await expect(checkPolicy(policy)).rejects.toThrow(
-        "current O-owned local browser process",
+        "current Aurotrone-owned local browser process",
       );
     });
   });

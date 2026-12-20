@@ -29,7 +29,7 @@ import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
-import { ensureOIdInvitePlaceholder } from "../../state/user-profile-o-id.worker.js";
+import { ensureAurotroneIdInvitePlaceholder } from "../../state/user-profile-aurotrone-id.worker.js";
 import { setDisplayName, setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
@@ -260,7 +260,7 @@ describe("committed human mentions", () => {
 
   it("labels an invited placeholder only for clients that advertise it", async () => {
     await using fixture = await createGuestMentionFixture();
-    const placeholder = ensureOIdInvitePlaceholder(
+    const placeholder = ensureAurotroneIdInvitePlaceholder(
       { name: "dana@example.test", role: "administrator", reuseProfileIds: [] },
       {},
     );
@@ -481,7 +481,7 @@ describe("committed human mentions", () => {
       } else {
         expectStarted(ack);
         const committed = await (await fixture.dispatchedRecorder).persistApproved();
-        expect(committed?.message["__o"]?.humanMentions).toBeUndefined();
+        expect(committed?.message["__aurotrone"]?.humanMentions).toBeUndefined();
       }
       expect(await fixture.read()).toEqual([]);
       expect(await fixture.members()).toEqual([]);
@@ -786,7 +786,7 @@ describe("committed human mentions", () => {
     await fixture.finishDispatch();
     const committed = fixture.readTranscript().at(-1);
     expect(committed).toMatchObject({ message: { content: fixture.approvedContent } });
-    expect(committed).not.toHaveProperty("message.__o.humanMentions");
+    expect(committed).not.toHaveProperty("message.__aurotrone.humanMentions");
     expect(await fixture.read()).toEqual([]);
   });
 
@@ -879,7 +879,7 @@ describe("committed human mentions", () => {
         snapshot: { profileId: fixture.aliceId },
       });
       const message = parseSessionPendingInputMessage(row.message_json);
-      expect(message["__o"]?.humanMentions).toEqual(fixture.params.mentions);
+      expect(message["__aurotrone"]?.humanMentions).toEqual(fixture.params.mentions);
       const held = holdResumedDispatch();
       try {
         await continueSessionQueuedInputs(fixture.context, target, {
@@ -895,7 +895,7 @@ describe("committed human mentions", () => {
         const committed = await resumed.persistApproved();
         expect(committed?.appended).toBe(true);
         expect(committed?.message.content).toBe(fixture.params.message);
-        expect(committed?.message["__o"]?.humanMentions).toEqual(fixture.params.mentions);
+        expect(committed?.message["__aurotrone"]?.humanMentions).toEqual(fixture.params.mentions);
         expect(fixture.beforeApprove).toHaveBeenCalledTimes(approvalCount);
         expect(await fixture.members()).toEqual([
           expect.objectContaining({ identityId: fixture.bobId, addedBy: fixture.aliceId }),

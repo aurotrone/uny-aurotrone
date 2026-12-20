@@ -9,7 +9,7 @@ import { writeJsonFile } from "./helpers/temp-repo.js";
 const tempDirs: string[] = [];
 let repoRoot: string;
 beforeEach(() => {
-  repoRoot = makeTempRepoRoot(tempDirs, "o-channel-catalog-");
+  repoRoot = makeTempRepoRoot(tempDirs, "aurotrone-channel-catalog-");
 });
 
 type OfficialChannelCatalogEntry = ReturnType<
@@ -27,7 +27,7 @@ function writeChannelPackage(directory: string, install: OfficialChannelInstall)
     },
   });
   const entry = buildOfficialChannelCatalog({ repoRoot }).entries.find(
-    (candidate) => candidate.o.channel.id === directory,
+    (candidate) => candidate.aurotrone.channel.id === directory,
   );
   assert(entry, "expected official channel catalog entry");
   return entry;
@@ -43,7 +43,7 @@ describe("buildOfficialChannelCatalog", () => {
 
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
-      const install = entry.o.install;
+      const install = entry.aurotrone.install;
       const installSource = describePluginInstallSource(install);
       expect(installSource.warnings).toStrictEqual([]);
       if (install.npmSpec) {
@@ -64,12 +64,12 @@ describe("buildOfficialChannelCatalog", () => {
     });
 
     expect(twitch?.name).toBe("@aurotrone/twitch");
-    expect(twitch?.o.install).toEqual({
+    expect(twitch?.aurotrone.install).toEqual({
       npmSpec: "@aurotrone/twitch",
       defaultChoice: "npm",
       minHostVersion: ">=2026.4.10",
     });
-    expect(describePluginInstallSource(twitch.o.install)).toMatchObject({
+    expect(describePluginInstallSource(twitch.aurotrone.install)).toMatchObject({
       npm: { pinState: "floating-without-integrity" },
       warnings: ["npm-spec-floating", "npm-spec-missing-integrity"],
     });
@@ -82,7 +82,7 @@ describe("buildOfficialChannelCatalog", () => {
       defaultChoice: "aurohub",
     });
 
-    expect(entry.o.install).toEqual({
+    expect(entry.aurotrone.install).toEqual({
       aurohubSpec: "aurohub:@aurotrone/storepack-chat",
       npmSpec: "@aurotrone/storepack-chat",
       defaultChoice: "aurohub",

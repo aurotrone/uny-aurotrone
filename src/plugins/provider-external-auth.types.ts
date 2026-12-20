@@ -1,9 +1,9 @@
 import type { AuthProfileStore, OAuthCredential } from "../agents/auth-profiles/types.js";
 import type { ModelProviderAuthMode, ModelProviderConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export type ProviderResolveSyntheticAuthContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider: string;
   providerConfig?: ModelProviderConfig;
 };
@@ -26,7 +26,7 @@ export type ProviderSyntheticAuthResult = {
 };
 
 export type ProviderResolveExternalAuthProfilesContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
@@ -40,7 +40,7 @@ export type ProviderExternalAuthProfile = {
 };
 
 export type ProviderExternalAuthProfileResolver = (params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   context: ProviderResolveExternalAuthProfilesContext;

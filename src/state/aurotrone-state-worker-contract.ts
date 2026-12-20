@@ -16,13 +16,13 @@ import type { CaptureWorkerOperations } from "../proxy-capture/store.worker-cont
 import type { SkillUploadWorkerOperations } from "../skills/lifecycle/upload-store.worker-contract.js";
 import type { TemplateAddStateWorkerOperations } from "../templates/add-state-worker-contract.js";
 import type { GitHubPublicationSourceOperations } from "./github-publication-source-contract.js";
-import type { releaseExitedOAgentDatabaseLeaseInDatabase } from "./o-agent-db-lease-rows.js";
-import type { OAgentDatabaseWorkerLeaseReceipt } from "./o-agent-db-lease.js";
-import type { OStateLeaseLifecycleOperations } from "./o-state-lease-context.js";
-import type { StateSchemaPublicationBlocker } from "./o-state-schema-publication.js";
-import type { RegisteredStateWorkerOperations } from "./o-state-worker-registry.js";
+import type { releaseExitedAurotroneAgentDatabaseLeaseInDatabase } from "./aurotrone-agent-db-lease-rows.js";
+import type { AurotroneAgentDatabaseWorkerLeaseReceipt } from "./aurotrone-agent-db-lease.js";
+import type { AurotroneStateLeaseLifecycleOperations } from "./aurotrone-state-lease-context.js";
+import type { StateSchemaPublicationBlocker } from "./aurotrone-state-schema-publication.js";
+import type { RegisteredStateWorkerOperations } from "./aurotrone-state-worker-registry.js";
 
-export type OStateWorkerOperations = Omit<
+export type AurotroneStateWorkerOperations = Omit<
   RegisteredStateWorkerOperations,
   "sandboxRegistry.finishRemoval"
 > &
@@ -34,7 +34,7 @@ export type OStateWorkerOperations = Omit<
   CaptureWorkerOperations &
   PluginStateWriteOperations &
   CronStateWorkerOperations &
-  OStateLeaseLifecycleOperations & {
+  AurotroneStateLeaseLifecycleOperations & {
     "worktrees.reserveCapacity": {
       input: Parameters<typeof reserveWorktreeCapacityInWorker>[0];
       output: ReturnType<typeof reserveWorktreeCapacityInWorker>;
@@ -50,25 +50,25 @@ export type OStateWorkerOperations = Omit<
     };
   };
 
-export type OStateWorkerCleanupOperations = Pick<
-  OStateLeaseLifecycleOperations,
+export type AurotroneStateWorkerCleanupOperations = Pick<
+  AurotroneStateLeaseLifecycleOperations,
   "stateLease.release"
 > &
   Pick<SkillUploadWorkerOperations, "skillUploads.release"> &
   SandboxRegistryCleanupOperations & {
     "agentDatabases.releaseExitedLease": {
-      input: OAgentDatabaseWorkerLeaseReceipt & {
-        outcome: Parameters<typeof releaseExitedOAgentDatabaseLeaseInDatabase>[2];
+      input: AurotroneAgentDatabaseWorkerLeaseReceipt & {
+        outcome: Parameters<typeof releaseExitedAurotroneAgentDatabaseLeaseInDatabase>[2];
       };
       output: void;
     };
   };
 
-export type OStateWorkerBackend = SqliteWorkerPreparedBackend<
-  OStateWorkerOperations & OStateWorkerCleanupOperations
+export type AurotroneStateWorkerBackend = SqliteWorkerPreparedBackend<
+  AurotroneStateWorkerOperations & AurotroneStateWorkerCleanupOperations
 >;
 
-export type OStateWorkerOperationOptions = {
+export type AurotroneStateWorkerOperationOptions = {
   existingOnly?: boolean;
   signal?: AbortSignal;
   assertCurrent?: (commandType?: PropertyKey) => void;

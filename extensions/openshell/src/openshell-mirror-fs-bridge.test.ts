@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, expect, it } from "vitest";
 import { OpenShellFsBridge } from "./fs-bridge.js";
 import {

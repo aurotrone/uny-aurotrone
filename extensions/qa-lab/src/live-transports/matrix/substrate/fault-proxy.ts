@@ -6,8 +6,8 @@ import {
   type ServerResponse,
 } from "node:http";
 import { promisify } from "node:util";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 const DEFAULT_FAULT_PROXY_REQUEST_MAX_BYTES = 20 * 1024 * 1024;
 const DEFAULT_FAULT_PROXY_RESPONSE_MAX_BYTES = 20 * 1024 * 1024;

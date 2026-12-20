@@ -1,14 +1,14 @@
 import {
   isProviderAuthProfileConfigured,
   isProviderAuthProfileConfiguredAsync,
-} from "o/plugin-sdk/provider-auth";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 import type {
   SpeechProviderPlugin,
   SpeechSynthesisRequest,
   SpeechSynthesisTarget,
-} from "o/plugin-sdk/speech";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/speech";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   createXaiSpeechProviderMetadata,
   readXaiSpeechOverrides,
@@ -32,7 +32,7 @@ async function resolveXaiSpeechSynthesisRequest(
   const config = readXaiSpeechProviderConfig(req.providerConfig);
   const overrides = readXaiSpeechOverrides(req.providerOverrides);
   const { resolveGeneratedMediaMaxBytes } =
-    await import("o/plugin-sdk/media-generation-runtime");
+    await import("aurotrone/plugin-sdk/media-generation-runtime");
   return {
     text: req.text,
     apiKey: await resolveXaiAudioApiKey(config.apiKey, req.cfg),
@@ -95,7 +95,7 @@ export function buildXaiSpeechProvider() {
 
 async function resolveOptionalXaiAudioApiKey(
   configApiKey: string | undefined,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): Promise<string | undefined> {
   const direct = resolveDirectXaiAudioApiKey(configApiKey);
   if (direct) {
@@ -104,14 +104,14 @@ async function resolveOptionalXaiAudioApiKey(
   if (!cfg) {
     return undefined;
   }
-  const { resolveApiKeyForProvider } = await import("o/plugin-sdk/provider-auth-runtime");
+  const { resolveApiKeyForProvider } = await import("aurotrone/plugin-sdk/provider-auth-runtime");
   const auth = await resolveApiKeyForProvider({ provider: "xai", cfg });
   return normalizeOptionalString(auth?.apiKey);
 }
 
 async function resolveXaiAudioApiKey(
   configApiKey: string | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<string> {
   const apiKey = await resolveOptionalXaiAudioApiKey(configApiKey, cfg);
   if (apiKey) {

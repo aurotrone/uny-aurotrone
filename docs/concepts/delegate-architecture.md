@@ -252,7 +252,7 @@ independent provider account, sign in on the Gateway host for that agent:
 aurotrone models auth login --provider <providerId> --agent delegate
 ```
 
-The login writes the delegate's SQLite auth store at `~/.aurotrone/agents/delegate/agent/o-agent.sqlite`; its local profiles override the shared read-through base. Never share the main agent's `agentDir` with the delegate. See [Auth credential semantics](/auth-credential-semantics#agent-copy-portability) and [Multi-Agent Routing](/concepts/multi-agent) for auth isolation details.
+The login writes the delegate's SQLite auth store at `~/.aurotrone/agents/delegate/agent/aurotrone-agent.sqlite`; its local profiles override the shared read-through base. Never share the main agent's `agentDir` with the delegate. See [Auth credential semantics](/auth-credential-semantics#agent-copy-portability) and [Multi-Agent Routing](/concepts/multi-agent) for auth isolation details.
 
 ## Example: organizational assistant
 

@@ -1,14 +1,14 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { upsertAuthProfile } from "o/plugin-sdk/provider-auth";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+import { upsertAuthProfile } from "aurotrone/plugin-sdk/provider-auth";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   awaitGateBeforeSettlement,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { CodexPluginConfig } from "./config.js";
 import { createCodexAppServerModelCatalog } from "./model-catalog.js";

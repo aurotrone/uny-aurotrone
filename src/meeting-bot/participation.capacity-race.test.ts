@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { MeetingParticipationAttempt } from "./participation-types.js";
 import { MeetingParticipation } from "./participation.js";
 
 it("admits both source claims when a sibling reclaimed their shared cleanup snapshot", async () => {
   const { createPluginStateKeyedStore, resetPluginStateStoreForTests } =
     await import("../plugin-state/plugin-state-store.js");
-  await withOTestState({ label: "capacity-race", applyEnv: false }, async ({ env }) => {
+  await withAurotroneTestState({ label: "capacity-race", applyEnv: false }, async ({ env }) => {
     try {
       const real = createPluginStateKeyedStore<MeetingParticipationAttempt>("google-meet", {
         namespace: "meeting-participation",

@@ -414,8 +414,8 @@ export function readSessionActorMemoryProjection(
         messages: history.flatMap((row, index) => {
           const value = message(row, index + 1);
           return isRecord(value) &&
-            isRecord(value["__o"]) &&
-            value["__o"].id === selection.messageId
+            isRecord(value["__aurotrone"]) &&
+            value["__aurotrone"].id === selection.messageId
             ? [value]
             : [];
         }),
@@ -579,8 +579,8 @@ export function readSessionActorMemoryProjection(
         if (messageIds) {
           const event = isRecord(row.event) ? row.event : undefined;
           const storedMessage = isRecord(event?.message) ? event.message : undefined;
-          const storedMeta = isRecord(storedMessage?.["__o"])
-            ? storedMessage["__o"]
+          const storedMeta = isRecord(storedMessage?.["__aurotrone"])
+            ? storedMessage["__aurotrone"]
             : undefined;
           const messageId = typeof event?.id === "string" ? event.id : storedMeta?.id;
           if (typeof messageId !== "string" || !messageIds.has(messageId)) {

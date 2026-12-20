@@ -3,10 +3,10 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { readConfigMachineStateRowInDatabase } from "../state/config-machine-state.js";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import { ensureColumn, tableHasColumn } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import { ensureColumn, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { WorkerOperationContext } from "../state/worker-operation-registry.js";
 import type {
   SessionGroupCatalogMutation,
@@ -107,13 +107,13 @@ function updateSidebarOrder(
 }
 
 export function mutateSessionGroupCatalogInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: SessionGroupCatalogMutation,
   env: NodeJS.ProcessEnv,
 ): SessionGroupCatalogMutationResult {
   if (input.kind === "register") {
     const name = input.name;
-    const changed = runOStateWriteTransaction(
+    const changed = runAurotroneStateWriteTransaction(
       ({ db }) => {
         const kysely = getNodeSqliteKysely<Pick<DB, "session_groups">>(db);
         const names = executeSqliteQuerySync(
@@ -152,7 +152,7 @@ export function mutateSessionGroupCatalogInDatabase(
     return { changed, snapshot: readSessionGroupCatalogSnapshot(database.db) };
   }
   let ensuredDefaults = false;
-  const result = runOStateWriteTransaction(
+  const result = runAurotroneStateWriteTransaction(
     ({ db }) => {
       const kysely = kyselyFor(db);
       const names = executeSqliteQuerySync(

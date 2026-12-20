@@ -449,7 +449,7 @@ describe("GitHub identity view", () => {
       flush();
       destination = routed.getByRole("region", { name: "Destination body" });
       expect(destination.textContent).toBe("The replacement route is ready.");
-      expect(outlet.querySelector("o-github-identity")).toBeNull();
+      expect(outlet.querySelector("aurotrone-github-identity")).toBeNull();
       expect(routed.queryByLabelText("Fine-grained PAT")).toBeNull();
       expect(routed.queryByRole("button", { name: "Saving…" })).toBeNull();
       expect(request.mock.calls.map(([method]) => method)).toEqual(["secrets.store.set"]);
@@ -463,7 +463,7 @@ describe("GitHub identity view", () => {
     ]);
     expect(identity.read().status).toBeNull();
     expect(routed.getByRole("region", { name: "Destination body" })).toBe(destination);
-    expect(outlet.querySelector("o-github-identity")).toBeNull();
+    expect(outlet.querySelector("aurotrone-github-identity")).toBeNull();
     expect(routed.queryByLabelText("Fine-grained PAT")).toBeNull();
   });
 

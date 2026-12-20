@@ -5,7 +5,7 @@ import { readGoalStarter } from "../../auto-reply/reply/goal-continuation.js";
 import { captureSessionEntryView } from "../../config/sessions/session-entry-view.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { isCurrentSessionControllerTurnInput } from "../../sessions/session-controller.context.js";
@@ -51,7 +51,7 @@ export type ChatAbortRequester = {
     assertCurrent: () => void;
   };
   managesSession?: (snapshot: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     canonicalKey: string;
     entry: SessionEntry;
   }) => boolean;

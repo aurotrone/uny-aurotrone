@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   fingerprintSkillSnapshotConfig,
   resetSkillSnapshotConfigFingerprintCache,
@@ -9,7 +9,7 @@ describe("skill snapshot config fingerprint", () => {
   it("reuses one config identity until the runtime apply owner resets it", () => {
     let workspace = "/tmp/first";
     let reads = 0;
-    const config = {} as OConfig;
+    const config = {} as AurotroneConfig;
     Object.defineProperty(config, "agents", {
       enumerable: true,
       get: () => {

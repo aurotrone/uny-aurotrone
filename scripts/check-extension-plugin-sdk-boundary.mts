@@ -43,7 +43,7 @@ const ruleTextByMode: Record<BoundaryMode, string> = {
   "relative-outside-package":
     "Rule: production bundled plugins must not use relative imports that escape their own package root",
   "normalization-core-bypass":
-    "Rule: production bundled plugins must not import normalization-core directly; use the matching o/plugin-sdk coercion runtime",
+    "Rule: production bundled plugins must not import normalization-core directly; use the matching aurotrone/plugin-sdk coercion runtime",
 };
 
 const NORMALIZATION_CORE_PACKAGE = "@aurotrone/normalization-core";
@@ -92,13 +92,13 @@ function recommendedCoercionFacade(resolvedPath: string): string | undefined {
     ownerPath.endsWith("/boolean-coercion") ||
     ownerPath === "src/utils/boolean"
   ) {
-    return "o/plugin-sdk/string-coerce-runtime";
+    return "aurotrone/plugin-sdk/string-coerce-runtime";
   }
   if (ownerPath.endsWith("/number-coercion")) {
-    return "o/plugin-sdk/number-runtime";
+    return "aurotrone/plugin-sdk/number-runtime";
   }
   if (ownerPath.endsWith("/error-coercion") || ownerPath === "src/infra/errors") {
-    return "o/plugin-sdk/error-runtime";
+    return "aurotrone/plugin-sdk/error-runtime";
   }
   return undefined;
 }
@@ -112,16 +112,16 @@ function classifyReason(mode: BoundaryMode, kind: string, resolved: string, spec
         : "imports";
   if (mode === "normalization-core-bypass") {
     const facade = recommendedCoercionFacade(resolved);
-    if (facade === "o/plugin-sdk/number-runtime") {
+    if (facade === "aurotrone/plugin-sdk/number-runtime") {
       return `${verb} ${specifier} directly; bundled plugin production code must use bundled/private-local ${facade}`;
     }
     return facade
       ? `${verb} ${specifier} directly; bundled plugin production code must use ${facade}`
-      : `${verb} ${specifier} directly; bundled plugin production code must use the matching o/plugin-sdk facade, adding a narrow public SDK seam if needed`;
+      : `${verb} ${specifier} directly; bundled plugin production code must use the matching aurotrone/plugin-sdk facade, adding a narrow public SDK seam if needed`;
   }
   if (mode === "relative-outside-package") {
     if (resolved.startsWith("src/plugin-sdk/")) {
-      return `${verb} plugin-sdk via relative path; use o/plugin-sdk/<subpath>`;
+      return `${verb} plugin-sdk via relative path; use aurotrone/plugin-sdk/<subpath>`;
     }
     if (resolved.startsWith("src/")) {
       return `${verb} core src path via relative path outside the extension package`;

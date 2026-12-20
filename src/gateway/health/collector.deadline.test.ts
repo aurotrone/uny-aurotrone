@@ -6,14 +6,14 @@ import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import { createSessionStoreSummaryReaderStub } from "../../config/sessions/session-store-summary.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 
 type DeadlineAccount = { accountId: string };
 type Probe = (account: DeadlineAccount) => Promise<Record<string, unknown>>;
 
-let testConfig: OConfig = {};
+let testConfig: AurotroneConfig = {};
 let healthPluginsForTest: ChannelPlugin[] = [];
 const tempDirs = createTempDirTracker();
 let sessionStorePath: string;
@@ -36,7 +36,7 @@ function hold<T>(value: T) {
 function installProbe(accountIds: string[], probe: Probe, id = "chat") {
   const started: string[] = [];
   const work = { started, active: 0, maxActive: 0 };
-  const resolveAccount = (_: OConfig, key?: string | null) => ({
+  const resolveAccount = (_: AurotroneConfig, key?: string | null) => ({
     accountId: key ?? "default",
   });
   const plugin: ChannelPlugin<DeadlineAccount> = {

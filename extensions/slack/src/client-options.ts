@@ -6,11 +6,11 @@ import {
   captureChannelReadAuthority,
   resolveFetch,
   resolveEnvHttpProxyAgentOptions,
-} from "o/plugin-sdk/fetch-runtime";
-import { isDebugProxyGlobalFetchPatchInstalled } from "o/plugin-sdk/proxy-capture";
-import { parseRetryAfterHeaderSeconds, retryAsync } from "o/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { fetchWithRuntimeDispatcher } from "o/plugin-sdk/runtime-fetch";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import { isDebugProxyGlobalFetchPatchInstalled } from "aurotrone/plugin-sdk/proxy-capture";
+import { parseRetryAfterHeaderSeconds, retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { fetchWithRuntimeDispatcher } from "aurotrone/plugin-sdk/runtime-fetch";
 import type { EnvHttpProxyAgent as SlackSocketModeEnvHttpProxyAgent } from "undici";
 
 export type SlackProxyDispatcher = ReturnType<typeof createHttp1EnvHttpProxyAgent>;

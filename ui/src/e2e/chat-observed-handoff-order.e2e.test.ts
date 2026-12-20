@@ -42,13 +42,13 @@ suite.define(() => {
             role: "user",
             content: "Prepare the work for a handoff.",
             timestamp: now - 20_000,
-            __o: { id: "earlier-request", seq: 1 },
+            __aurotrone: { id: "earlier-request", seq: 1 },
           },
           {
             role: "assistant",
             content: "The current work is complete.",
             timestamp: now - 10_000,
-            __o: { id: "earlier-reply", seq: 2 },
+            __aurotrone: { id: "earlier-reply", seq: 2 },
           },
         ];
         const pendingInputs = {
@@ -65,7 +65,7 @@ suite.define(() => {
                 timestamp: now - 5_000,
                 provenance: { kind: "inter_session", sourceTool: "sessions_send" },
                 senderSession: { sessionKey: "agent:helper:main", agentId: "helper" },
-                __o: { id: "pending:earlier-handoff" },
+                __aurotrone: { id: "pending:earlier-handoff" },
               },
             },
           ],
@@ -104,13 +104,13 @@ suite.define(() => {
           role: "user",
           content: nextText,
           timestamp: now - 100_000,
-          __o: { id: "next-request", seq: 3, idempotencyKey: "remote-turn:user" },
+          __aurotrone: { id: "next-request", seq: 3, idempotencyKey: "remote-turn:user" },
         };
         const reply = {
           role: "assistant",
           content: replyText,
           timestamp: now - 99_000,
-          __o: { id: "next-reply", seq: 4, runId: "remote-turn" },
+          __aurotrone: { id: "next-reply", seq: 4, runId: "remote-turn" },
         };
         const saved = [...messages, next, reply];
         await gateway.setMethodResponse("chat.history", {
@@ -173,7 +173,7 @@ suite.define(() => {
           role: "user",
           content: localText,
           timestamp: now + 1_000,
-          __o: { id: "local-request", seq: 5, idempotencyKey: `${runId}:user` },
+          __aurotrone: { id: "local-request", seq: 5, idempotencyKey: `${runId}:user` },
         };
         await gateway.setMethodResponse("chat.history", {
           ...history,

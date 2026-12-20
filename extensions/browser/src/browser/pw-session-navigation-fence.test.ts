@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { setImmediate as nextTick } from "node:timers/promises";
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import type { Page } from "playwright-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as navigationGuard from "./navigation-guard.js";

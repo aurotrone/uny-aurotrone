@@ -39,7 +39,7 @@ export function createLocalRemoteShellScriptRunner(params?: {
     const spawn = params?.spawn ?? spawnLocalRemoteShell;
     const result = spawn(
       "/bin/sh",
-      ["-c", command.script, params?.shellArg0 ?? "o-sandbox-fs", ...(command.args ?? [])],
+      ["-c", command.script, params?.shellArg0 ?? "aurotrone-sandbox-fs", ...(command.args ?? [])],
       command.stdin,
     );
     const stdout = Buffer.isBuffer(result.stdout)

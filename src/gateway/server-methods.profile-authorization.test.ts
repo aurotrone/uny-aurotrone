@@ -5,7 +5,7 @@ import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/ses
 import { getUserProfileListItem } from "../state/user-profile-list-item.test-support.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { READ_SCOPE, SESSION_READ_SCOPE } from "./operator-scopes.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
@@ -97,7 +97,7 @@ describe("Gateway pending-profile authorization", () => {
   ])(
     "retains %s admission through awaited preparation (%s -> %s)",
     async (method, initial, current) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const profile = ensureProfileForEmail("catalog-reader@example.test");
         const client = createPendingProfileClient([initial]);
         using gate = createRequestGate();
@@ -159,12 +159,12 @@ describe("Gateway pending-profile authorization", () => {
   it.each([false, true])(
     "rechecks bound webchat talk.mode after node discovery (profile merged: %s)",
     async (merge) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const email = "talk-source@example.test";
         const { source, target, client } = selectedProfile(email);
         client.connect.client = {
-          id: "o-control-ui",
+          id: "aurotrone-control-ui",
           version: "test",
           platform: "web",
           mode: "webchat",
@@ -211,7 +211,7 @@ describe("Gateway pending-profile authorization", () => {
   );
 
   it("keeps the actual settings writer unchanged when a selected account merges during preparation", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const { source, target, client } = selectedProfile("patch-source@example.test");
       const scope = { agentId: "main", sessionKey: "agent:main:bound-patch" };
@@ -258,7 +258,7 @@ describe("Gateway pending-profile authorization", () => {
   it.each(["entry", "preparation", "invocation"] as const)(
     "rejects the exact selected profile after a real merge at %s",
     async (phase) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const email = "selected-profile@example.test";
         const { source, target, client } = selectedProfile(email);
         using gate = createRequestGate();
@@ -350,7 +350,7 @@ describe("Gateway pending-profile authorization", () => {
         expect(handler).toHaveBeenCalledOnce();
       };
       if (method === "status") {
-        await withOTestState({ scenario: "minimal" }, run);
+        await withAurotroneTestState({ scenario: "minimal" }, run);
       } else {
         await run();
       }
@@ -387,7 +387,7 @@ describe("Gateway pending-profile authorization", () => {
     const methods = [
       "agent approval.resolve artifacts.list board.event chat.history chat.metadata",
       "controlUi.sessionPreview exec.approval.resolve mcp.app.view mentions.list mentions.dismiss",
-      "message.action models.list o.chat plugin.approval.resolve projects.list secrets.store.set send sessions.list",
+      "message.action models.list aurotrone.chat plugin.approval.resolve projects.list secrets.store.set send sessions.list",
       "skills.library.list skills.library.read skills.library.save skills.library.mutate",
       "skills.library.activate skills.library.import skills.library.upload taskSuggestions.list",
       "users.github.status users.github.authorize.start users.github.authorize.poll",
@@ -463,7 +463,7 @@ describe("Gateway pending-profile authorization", () => {
     expect(client.authenticatedGitHubIdentitySync).toHaveBeenCalledOnce();
   });
   it("allows read-only users.self without anonymous profile access or edits", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const email = "reader@example.com";
       const profile = ensureProfileForEmail(email);
       const before = getUserProfileListItem(profile.id);

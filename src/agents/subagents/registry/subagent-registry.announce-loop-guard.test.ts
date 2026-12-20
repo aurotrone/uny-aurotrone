@@ -102,10 +102,10 @@ vi.mock("../../../infra/agent-events.js", () => ({
 }));
 
 // mock-isolation: Keep loop timing independent of native snapshots and worker startup.
-vi.mock("../../../state/o-state-db-readonly.js", () => ({
-  getActiveOStateDatabaseReadSnapshot: () => undefined,
-  executeExistingOStateRead: vi.fn<
-    typeof import("../../../state/o-state-db-readonly.js").executeExistingOStateRead
+vi.mock("../../../state/aurotrone-state-db-readonly.js", () => ({
+  getActiveAurotroneStateDatabaseReadSnapshot: () => undefined,
+  executeExistingAurotroneStateRead: vi.fn<
+    typeof import("../../../state/aurotrone-state-db-readonly.js").executeExistingAurotroneStateRead
   >(async (_options, command, options) => {
     expect(command).toEqual({ type: "subagents.restore" });
     const runs = mocks.loadSubagentRegistryFromSqlite();

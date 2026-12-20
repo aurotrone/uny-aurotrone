@@ -9,12 +9,12 @@ import {
   migrateBoundedStateSchema,
   runStateSchemaMigrationTransaction,
   writeCurrentStateSchemaMetadata,
-} from "./o-state-db-maintenance.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { getOStatePredecessorSchema } from "./o-state-schema-runtime.js";
-import { withStateMigrationBackupForTest } from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-db-maintenance.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
+import { withStateMigrationBackupForTest } from "./aurotrone-state-schema.test-support.js";
 import { SCHEMA_MIGRATION_BACKUP_TABLES } from "./schema-migration-backup-tables.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 
@@ -24,10 +24,10 @@ const column = "confirmed_loss_recovery_json";
 
 function legacy() {
   const options = { env: { AUROTRONE_STATE_DIR: directories.make("worker-loss-v41-") } };
-  const pathname = resolveOStateSqlitePath(options.env);
+  const pathname = resolveAurotroneStateSqlitePath(options.env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
-  db.exec(getOStatePredecessorSchema(41));
+  db.exec(getAurotroneStatePredecessorSchema(41));
   db.exec(`PRAGMA user_version = 41;
     INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
       VALUES ('primary', 'global', 41, 1, 1);
@@ -81,11 +81,11 @@ it("upgrades v41 without rewriting approval, repository, or placement rows", asy
       await assertSqliteMigrationScopePreserved(
         scope,
         [...SCHEMA_MIGRATION_BACKUP_TABLES.state[42]!, "schema_meta", "config_machine_state"],
-        () => openOStateDatabase(options),
+        () => openAurotroneStateDatabase(options),
       );
     });
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   using db = new DatabaseSync(pathname, { readOnly: true });
   expectRows(db, fixture, 42);

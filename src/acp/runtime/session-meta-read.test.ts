@@ -7,19 +7,19 @@ import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { buildAcpDatabaseSessionKey } from "./session-meta-keys.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
@@ -51,7 +51,7 @@ it("reuses a captured config across ACP read contexts without cloning it again",
 it.each(["cold-file", "incognito"] as const)(
   "joins the %s session with its current metadata through the owning storage route",
   (storage) =>
-    withOTestState({ label: `acp-singular-${storage}` }, async (state) => {
+    withAurotroneTestState({ label: `acp-singular-${storage}` }, async (state) => {
       const incognito = storage === "incognito";
       const storePath = incognito ? undefined : state.path("custom.sqlite");
       const sessionKey = incognito ? "agent:main:dashboard:incognito-private" : "agent:main:main";
@@ -64,8 +64,8 @@ it.each(["cold-file", "incognito"] as const)(
       await replaceSessionEntry({ agentId: "main", storePath, sessionKey, env: state.env }, entry);
       seed(state.env, buildAcpDatabaseSessionKey(sessionKey, "main"), "original");
       if (!incognito) {
-        await closeOAgentDatabasesAsync();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneAgentDatabasesAsync();
+        await closeAurotroneStateDatabaseAsync();
         resetConfigRuntimeState();
       }
       const sql = observeMainThreadSql();
@@ -82,7 +82,7 @@ it.each(["cold-file", "incognito"] as const)(
       });
       if (incognito) {
         expect(
-          [resolveIncognitoOAgentSqlitePath, resolveOAgentSqlitePath].map((resolve) =>
+          [resolveIncognitoAurotroneAgentSqlitePath, resolveAurotroneAgentSqlitePath].map((resolve) =>
             fs.existsSync(resolve({ agentId: "main", env: state.env })),
           ),
         ).toEqual([false, false]);
@@ -110,14 +110,14 @@ it.each(["cold-file", "incognito"] as const)(
 );
 
 it("retains absent ACP metadata across async reads and follows in-process set and clear", () =>
-  withOTestState({ label: "acp-absent-receipt" }, async (state) => {
+  withAurotroneTestState({ label: "acp-absent-receipt" }, async (state) => {
     const sessionKey = "agent:main:acp:absent";
     const entry = baseEntry;
     const cfg = baseConfig;
     await state.writeConfig(cfg);
     await captureRuntimeConfigAsyncReader()();
     await replaceSessionEntry({ agentId: "main", sessionKey, env: state.env }, entry);
-    openOStateDatabase({ env: state.env });
+    openAurotroneStateDatabase({ env: state.env });
     const requests = vi.spyOn(WorkerTaskPoolCore.prototype, "runTask");
     const input = { sessionKey, agentId: "main", entry, env: state.env };
     const expectRead = async (expected: typeof meta | undefined, calls = 0) => {
@@ -142,7 +142,7 @@ it("retains absent ACP metadata across async reads and follows in-process set an
   }));
 
 it("preserves missing-entry binding fences and unreadable-store results without creating stores", () =>
-  withOTestState({ label: "acp-singular-missing" }, async (state) => {
+  withAurotroneTestState({ label: "acp-singular-missing" }, async (state) => {
     const storePath = state.path("absent", "custom.sqlite");
     const sessionKey = "agent:main:acp:missing";
     const input = { cfg: { session: { store: storePath } }, env: state.env, sessionKey };
@@ -175,7 +175,7 @@ it("preserves missing-entry binding fences and unreadable-store results without 
 it.each(["caller", "store"] as const)(
   "rejects a retired %s while the metadata join is held",
   (retired) =>
-    withOTestState({ label: "acp-singular-retirement" }, async (state) => {
+    withAurotroneTestState({ label: "acp-singular-retirement" }, async (state) => {
       const storePath = state.path("custom.sqlite");
       const sessionKey = "agent:main:acp:held";
       const cfg = { session: { store: storePath } };
@@ -217,13 +217,13 @@ it.each(["caller", "store"] as const)(
           current = false;
         } else {
           const revoked = createDeferredCore();
-          unregister = registerOAgentDatabaseAsyncResource({
+          unregister = registerAurotroneAgentDatabaseAsyncResource({
             agentId: "main",
             path: storePath,
             revoke: () => revoked.resolve(),
             close: async () => {},
           });
-          closing = closeOAgentDatabaseByPathAsync(storePath, "main");
+          closing = closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
           await revoked.promise;
         }
         release.resolve();

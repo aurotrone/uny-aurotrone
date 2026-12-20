@@ -53,8 +53,8 @@ if (profileDir !== undefined) {
 }
 fs.mkdirSync(state, { recursive: true });
 fs.mkdirSync(artifacts, { recursive: true });
-const cli = path.join(installPrefix, "bin/o");
-const baselineRoot = path.join(installPrefix, "lib/node_modules/o");
+const cli = path.join(installPrefix, "bin/aurotrone");
+const baselineRoot = path.join(installPrefix, "lib/node_modules/aurotrone");
 const baseline = JSON.parse(
   fs.readFileSync(path.join(baselineRoot, "dist/build-info.json"), "utf8"),
 );
@@ -63,7 +63,7 @@ const expected = JSON.parse(
     encoding: "utf8",
   }),
 );
-const stateFile = path.join(state, "state/o.sqlite");
+const stateFile = path.join(state, "state/aurotrone.sqlite");
 const statePreimage = stateFile + ".pre-" + expected.buildId;
 const port = 18789;
 const dsn = "postgresql://postgres@localhost/postgres?host=" + encodeURIComponent(socket);
@@ -466,7 +466,7 @@ async function serving(name) {
 function readPostgresAnchor(file) {
   const db = new DatabaseSync(file, { readOnly: true });
   try {
-    const rows = db.prepare("SELECT engine,schema,store_id FROM o_engine_anchor").all();
+    const rows = db.prepare("SELECT engine,schema,store_id FROM aurotrone_engine_anchor").all();
     assert.equal(rows.length, 1, "Expected one engine anchor: " + file);
     const [row] = rows;
     assert.equal(row.engine, "postgres");
@@ -482,7 +482,7 @@ async function readStore(client, file, role) {
   const { rows } = await client.query(
     "SELECT to_jsonb(m) AS metadata FROM " +
       pg.escapeIdentifier(anchor.namespace) +
-      ".o_schema_meta m",
+      ".aurotrone_schema_meta m",
   );
   assert.equal(rows.length, 1);
   const { metadata } = rows[0];
@@ -523,14 +523,14 @@ async function stores() {
     result.state = await readStore(client, stateFile, "state");
     result.agent = await readStore(
       client,
-      path.join(state, "agents/main/agent/o-agent.sqlite"),
+      path.join(state, "agents/main/agent/aurotrone-agent.sqlite"),
       "agent",
     );
     const namespaces = (
       await client.query(
         `SELECT n.nspname, EXISTS (
            SELECT 1 FROM pg_class c WHERE c.relnamespace = n.oid
-           AND c.relname = 'o_schema_meta' AND c.relkind IN ('r','p')
+           AND c.relname = 'aurotrone_schema_meta' AND c.relkind IN ('r','p')
          ) AS has_metadata FROM pg_namespace n ORDER BY n.nspname`,
       )
     ).rows;
@@ -544,7 +544,7 @@ async function stores() {
   }
 }
 function checkHistoryMessage(messages, id, text) {
-  const matches = messages.filter((message) => message["__o"]?.id === id);
+  const matches = messages.filter((message) => message["__aurotrone"]?.id === id);
   assert.equal(matches.length, 1, "Expected one acknowledged message: " + id);
   assert.deepEqual(
     matches[0].content,
@@ -589,7 +589,7 @@ async function checkRecovery(summary) {
         const { rowCount } = await client.query(
           "SELECT 1 FROM " +
             pg.escapeIdentifier(namespace) +
-            ".o_schema_meta WHERE store = 'state' AND store_id = $1 LIMIT 1",
+            ".aurotrone_schema_meta WHERE store = 'state' AND store_id = $1 LIMIT 1",
           [summary.before.state.storeId],
         );
         assert.equal(rowCount, 0, "Unexpected state recovery namespace: " + namespace);

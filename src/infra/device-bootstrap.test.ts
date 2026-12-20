@@ -13,13 +13,13 @@ import {
   NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
   VOICE_NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
 } from "../shared/device-bootstrap-profile.js";
-import { tableHasColumn } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { overbroadBootstrapProfile } from "./device-bootstrap-profile.test-support.js";
 import {
@@ -46,10 +46,10 @@ import { executeDevicePairingMutation } from "./device-pairing-worker.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 
 const tempDirs = createTrackedTempDirs();
-const createTempDir = () => tempDirs.make("o-device-bootstrap-test-");
+const createTempDir = () => tempDirs.make("aurotrone-device-bootstrap-test-");
 
 const openDatabase = (baseDir: string) =>
-  openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } });
+  openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } });
 const issueSetupToken = (baseDir: string, profile = NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE) =>
   issueDevicePairSetupBootstrapToken({ baseDir, profile });
 const boundIdentity = (baseDir: string, token: string) => ({
@@ -138,8 +138,8 @@ afterEach(async () => {
   vi.useRealTimers();
   resetLogger();
   setLoggerOverride(null);
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
@@ -315,19 +315,19 @@ describe("device bootstrap tokens", () => {
 
   it("adds setup correlation storage only on first setup issuance", async () => {
     const databaseOptions = { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } };
-    const initial = openOStateDatabase(databaseOptions);
+    const initial = openAurotroneStateDatabase(databaseOptions);
     initial.db.exec("ALTER TABLE device_bootstrap_tokens DROP COLUMN setup_id;");
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
 
     await issueDeviceBootstrapToken({ baseDir });
-    const afterGenericIssue = openOStateDatabase(databaseOptions);
+    const afterGenericIssue = openAurotroneStateDatabase(databaseOptions);
     expect(tableHasColumn(afterGenericIssue.db, "device_bootstrap_tokens", "setup_id")).toBe(false);
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
 
     const setup = await issueSetupToken(baseDir);
-    const afterSetupIssue = openOStateDatabase(databaseOptions);
+    const afterSetupIssue = openAurotroneStateDatabase(databaseOptions);
     expect(tableHasColumn(afterSetupIssue.db, "device_bootstrap_tokens", "setup_id")).toBe(true);
     expect(loadDeviceBootstrapTokenRecords(baseDir)[setup.token]?.setupId).toBe(setup.setupId);
   });
@@ -372,7 +372,7 @@ describe("device bootstrap tokens", () => {
     expect(
       executeSqliteQueryTakeFirstSync(
         db,
-        getNodeSqliteKysely<OStateKyselyDatabase>(db)
+        getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db)
           .selectFrom("worker_environments")
           .select("node_device_id")
           .where("node_setup_id", "=", issued.setupId),
@@ -504,7 +504,7 @@ describe("device bootstrap tokens", () => {
       const { db } = openDatabase(baseDir);
       const row = executeSqliteQueryTakeFirstSync(
         db,
-        getNodeSqliteKysely<OStateKyselyDatabase>(db)
+        getNodeSqliteKysely<AurotroneStateKyselyDatabase>(db)
           .selectFrom("device_pair_setup_completions")
           .select("setup_id")
           .where("setup_id", "=", issued.setupId),
@@ -855,8 +855,8 @@ describe("device bootstrap tokens", () => {
     const initial = openDatabase(baseDir);
     const dbPath = initial.path;
     initial.db.exec("ALTER TABLE device_bootstrap_tokens DROP COLUMN setup_id;");
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
 
     await issueDeviceBootstrapToken({ baseDir });
     expect(tableHasColumn(openDatabase(baseDir).db, "device_bootstrap_tokens", "setup_id")).toBe(

@@ -1,13 +1,13 @@
 import { EventEmitter } from "node:events";
-import { runExec } from "o/plugin-sdk/process-runtime";
-import { isWSL2Sync } from "o/plugin-sdk/runtime-env";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { isWSL2Sync } from "aurotrone/plugin-sdk/runtime-env";
 import { chromium, type ConnectOverCDPTransport } from "playwright-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openCdpWebSocket } from "./cdp.helpers.js";
 import { connectOverCdpTransport } from "./pw-session-cdp-transport.js";
 
-vi.mock("o/plugin-sdk/process-runtime", { spy: true });
-vi.mock("o/plugin-sdk/runtime-env", { spy: true });
+vi.mock("aurotrone/plugin-sdk/process-runtime", { spy: true });
+vi.mock("aurotrone/plugin-sdk/runtime-env", { spy: true });
 vi.mock("./cdp.helpers.js", { spy: true });
 
 const connectOverCdpSpy = vi.spyOn(chromium, "connectOverCDP");

@@ -20,7 +20,7 @@ it.skipIf(!canRunPlaywrightChromium(chromiumExecutablePath))(
   "shares Chromium across native projects while isolating clients and custom launches",
   (context) => {
     const run = (async () => {
-      // o-temp-dir: allow retain native-fork state if process-tree shutdown fails.
+      // aurotrone-temp-dir: allow retain native-fork state if process-tree shutdown fails.
       const root = await fs.realpath(
         await fs.mkdtemp(path.join(os.tmpdir(), "ui-browser-lifetime-")),
       );

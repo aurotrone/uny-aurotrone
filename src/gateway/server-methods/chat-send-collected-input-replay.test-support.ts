@@ -14,7 +14,7 @@ import { readPendingInputSnapshotForTest } from "../../config/sessions/session-p
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { initializeGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { dispatchInboundMessageMock } from "../test-helpers.js";
 import { getTestPluginRegistry } from "../test-helpers.plugin-registry.js";
@@ -90,16 +90,16 @@ export function registerChatCollectedInputReplayCases(
       }
       if (legacy) {
         const legacyMessage = structuredClone(message);
-        delete legacyMessage["__o"]?.chatRequestIdentity;
-        delete legacyMessage["__o"]?.requesterOrigin;
+        delete legacyMessage["__aurotrone"]?.chatRequestIdentity;
+        delete legacyMessage["__aurotrone"]?.requesterOrigin;
         if (!recordedClient) {
-          delete legacyMessage["__o"]?.transport;
+          delete legacyMessage["__aurotrone"]?.transport;
         }
         const { timestamp: _timestamp, ...stableMessage } = legacyMessage;
         const legacyHash = createHash("sha256")
           .update(stableStringify(stableMessage))
           .digest("hex");
-        const database = openOAgentDatabase(
+        const database = openAurotroneAgentDatabase(
           toDatabaseOptions(resolveSqliteScope(fixture.scope)),
         );
         const seeded = database.db

@@ -2,7 +2,7 @@ import { registerHooks } from "node:module";
 import { isMainThread } from "node:worker_threads";
 
 if (isMainThread) {
-  const counterKey = "o.benchmark.sessionCreateSpawns";
+  const counterKey = "aurotrone.benchmark.sessionCreateSpawns";
   globalThis[Symbol.for(counterKey)] = {};
   registerHooks({
     load(url, context, nextLoad) {

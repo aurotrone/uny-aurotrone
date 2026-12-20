@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CronService } from "../cron/service.js";
 import { resolveCronOperatorExecutionRevision } from "../cron/service/jobs-tool-policy.js";
 import {
@@ -8,7 +8,7 @@ import {
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { stopWorkStartedBy } from "./chat-abort-stop-work.js";
 import { withCronHostProcessSource } from "./cron-command-source.js";
 import { createCronExitWatchers } from "./cron-exit-watchers.js";
@@ -17,11 +17,11 @@ import { recoveryFixture } from "./operator-run-recovery.test-support.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 
 it("restores an exit watch's requester at each start and retains its Stop custody", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => {
       const email = "watch-requester@example.test";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           auth: {
             mode: "trusted-proxy",

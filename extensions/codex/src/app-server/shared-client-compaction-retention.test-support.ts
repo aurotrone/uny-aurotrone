@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import * as configSnapshot from "o/plugin-sdk/runtime-config-snapshot";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+import * as configSnapshot from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import {
   hasCodexAppServerLiveThread as hasThread,
@@ -132,5 +132,5 @@ async function exerciseRetention({ tempRoot }: { tempRoot: string }) {
 
 export function registerSharedClientCompactionRetentionTests() {
   it("retains ordinary native children when compaction created the cached monitor first", () =>
-    withStateDirEnv("o-codex-compaction-retention-", exerciseRetention));
+    withStateDirEnv("aurotrone-codex-compaction-retention-", exerciseRetention));
 }

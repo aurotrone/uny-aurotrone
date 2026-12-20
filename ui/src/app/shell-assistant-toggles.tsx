@@ -6,7 +6,7 @@ import { t } from "../lib/reactive/i18n.ts";
 
 export function CollapsedHomeToggle() {
   return (
-    <o-tooltip>
+    <aurotrone-tooltip>
       <span slot="content">
         <ShortcutHint
           label={t("assistantPanel.toggle")}
@@ -21,6 +21,6 @@ export function CollapsedHomeToggle() {
       >
         <Icon name="home" />
       </button>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }

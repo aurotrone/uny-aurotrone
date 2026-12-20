@@ -29,7 +29,7 @@ function windowsAclQueryResult(
   };
 }
 
-const tempCases = new AsyncTempCaseFactory("o-security-audit-win-");
+const tempCases = new AsyncTempCaseFactory("aurotrone-security-audit-win-");
 
 beforeEach(() => {
   vi.stubEnv("FS_SAFE_NATIVE_MODE", "off");

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import * as catalog from "./models.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const FLASH = "deepseek-ai/DeepSeek-V4.1-Flash";
 const liveRow = (id: string, fields: object = {}) => ({ id, object: "model", ...fields });

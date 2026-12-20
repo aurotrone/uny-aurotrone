@@ -8,7 +8,7 @@ import { applyPatch, createMemoryPatchSandbox } from "./apply-patch.test-support
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function runUpdate(initial: string, changes: string): Promise<string> {
-  const dir = tempDirs.make("o-apply-patch-update-");
+  const dir = tempDirs.make("aurotrone-apply-patch-update-");
   const file = path.join(dir, "source.txt");
   await fs.writeFile(file, initial);
   const input = `*** Begin Patch\n*** Update File: source.txt\n${changes}\n*** End Patch`;

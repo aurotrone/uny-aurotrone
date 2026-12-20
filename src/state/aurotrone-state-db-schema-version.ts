@@ -20,11 +20,11 @@ import {
   getStateSchemaVersionAdmission,
   rememberStateSchemaVersionAdmission,
   type StateSchemaVersionFacts,
-} from "./o-state-db-admission.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { normalizeOStateSchemaReadError } from "./o-state-db-schema-migration-required.js";
-import type { DB } from "./o-state-db.generated.js";
+} from "./aurotrone-state-db-admission.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { normalizeAurotroneStateSchemaReadError } from "./aurotrone-state-db-schema-migration-required.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export const CONTENT_VERSION_KEY = "state.schema.contentVersion";
 export class PostgresSchemaAdmissionUnavailableError extends Error {}
@@ -181,7 +181,7 @@ export function parseStateSchemaContentVersion(valueJson: string | null | undefi
   return contentVersion;
 }
 
-export type { StateSchemaVersionFacts } from "./o-state-db-admission.js";
+export type { StateSchemaVersionFacts } from "./aurotrone-state-db-admission.js";
 
 export function admitStateSchemaFacts(
   database: EngineConnection,
@@ -212,7 +212,7 @@ export function admitStateSchemaFacts(
     try {
       version = readSqliteUserVersion(database);
     } catch {
-      throw normalizeOStateSchemaReadError(error, pathname);
+      throw normalizeAurotroneStateSchemaReadError(error, pathname);
     }
     if (
       version > AUROTRONE_STATE_SCHEMA_VERSION &&
@@ -228,7 +228,7 @@ export function admitStateSchemaFacts(
         context,
       );
     }
-    throw normalizeOStateSchemaReadError(error, pathname);
+    throw normalizeAurotroneStateSchemaReadError(error, pathname);
   }
 }
 
@@ -278,6 +278,6 @@ export function assertSupportedStateSchemaVersion(
         context,
       );
     }
-    throw normalizeOStateSchemaReadError(error, pathname);
+    throw normalizeAurotroneStateSchemaReadError(error, pathname);
   }
 }

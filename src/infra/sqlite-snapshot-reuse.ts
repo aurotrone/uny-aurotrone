@@ -37,17 +37,17 @@ type ReusableImage = SqliteSnapshotSource & {
 };
 
 const images = resolveGlobalSingleton(
-  Symbol.for("o.sqliteReusableSnapshots"),
+  Symbol.for("aurotrone.sqliteReusableSnapshots"),
   () => new Map<string, ReusableImage>(),
 );
-const scopes = resolveGlobalSingleton(Symbol.for("o.sqliteReusableSnapshotScopes"), () => ({
+const scopes = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteReusableSnapshotScopes"), () => ({
   depth: 0,
   retiring: new Set<Promise<unknown>>(),
 }));
 
 export type LentSqliteSnapshot = SqliteSnapshotLeaseBase & { path: string; fingerprint: string };
 const lentImages = resolveGlobalSingleton(
-  Symbol.for("o.sqliteLentSnapshots"),
+  Symbol.for("aurotrone.sqliteLentSnapshots"),
   () => new AsyncLocalStorage<LentSqliteSnapshot>(),
 );
 
@@ -248,7 +248,7 @@ export function captureFamily(
 }
 
 const capturedSources = resolveGlobalSingleton(
-  Symbol.for("o.sqliteReusableSnapshotSources"),
+  Symbol.for("aurotrone.sqliteReusableSnapshotSources"),
   () => new Map<string, SqliteSnapshotSource>(),
 );
 

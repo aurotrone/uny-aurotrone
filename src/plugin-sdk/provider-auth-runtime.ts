@@ -6,7 +6,7 @@ import {
   ensureAuthProfileStoreAsync,
 } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   startOAuthLoopbackCallbackServer,
   waitForOAuthRedirect,
@@ -62,7 +62,7 @@ export type ProviderAuthProfileMetadata = {
 /** @deprecated Use resolveProviderAuthProfileMetadataAsync. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export function resolveProviderAuthProfileMetadata(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   profileId?: string;
   agentDir?: string;
 }): ProviderAuthProfileMetadata {
@@ -133,13 +133,13 @@ export function buildOAuthCallbackOriginResolver(
 }
 
 /**
- * @deprecated Use `generateOAuthState` from `o/plugin-sdk/provider-oauth-runtime`.
+ * @deprecated Use `generateOAuthState` from `aurotrone/plugin-sdk/provider-oauth-runtime`.
  * Kept because published AuroHub plugins import it here (4 at 2026-11-21); the state is opaque.
  */
 export { generateOAuthState } from "./provider-oauth-runtime.js";
 
 /**
- * @deprecated Use `parseOAuthAuthorizationInput` from `o/plugin-sdk/provider-oauth-runtime`.
+ * @deprecated Use `parseOAuthAuthorizationInput` from `aurotrone/plugin-sdk/provider-oauth-runtime`.
  * Kept because published AuroHub plugins import it here (5 at 2026-11-21). Same rules as the one
  * paste parser, plus the old requirement that a state is present.
  */
@@ -208,7 +208,7 @@ export async function waitForLocalOAuthCallback(params: {
         body: renderOAuthPage({
           title: params.successTitle,
           heading: params.successTitle,
-          message: "You can close this window and return to O.",
+          message: "You can close this window and return to Aurotrone.",
         }),
         contentType: "text/html; charset=utf-8",
       }),

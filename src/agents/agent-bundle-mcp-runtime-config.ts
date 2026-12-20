@@ -1,7 +1,7 @@
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { normalizeMcpToolDenials } from "../config/sessions/session-tool-overrides.js";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logWarn } from "../logger.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { assignSafeServerNames, TOOL_NAME_SEPARATOR } from "./agent-bundle-mcp-names.js";
@@ -16,7 +16,7 @@ type LoadedMcpConfig = ReturnType<typeof loadEmbeddedAgentMcpConfig>;
 
 export function loadSessionMcpConfig(params: {
   workspaceDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   loaded?: LoadedMcpConfig;
   logDiagnostics?: boolean;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
@@ -113,7 +113,7 @@ export function listSessionMcpNamespaces(
 
 export function resolveSessionMcpConfigSummary(params: {
   workspaceDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   toolOverrides?: Pick<SessionToolOverrides, "mcpServers" | "mcpToolsDeny">;
   toolDenylist?: string[];

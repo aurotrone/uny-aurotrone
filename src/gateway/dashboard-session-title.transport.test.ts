@@ -161,8 +161,8 @@ describe("generated titles over the real OpenAI-compatible transport", () => {
             const ollamaUrl = resolveRuntimeWorkerUrl(dashboardTitleRuntimeEntrypoints.ollama);
             await fs.mkdir(pluginRoot, { recursive: true });
             await fs.copyFile(
-              new URL("../../extensions/ollama/o.plugin.json", import.meta.url),
-              path.join(pluginRoot, "o.plugin.json"),
+              new URL("../../extensions/ollama/aurotrone.plugin.json", import.meta.url),
+              path.join(pluginRoot, "aurotrone.plugin.json"),
             );
             await fs.writeFile(
               path.join(pluginRoot, "index.mjs"),

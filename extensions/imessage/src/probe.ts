@@ -1,15 +1,15 @@
 import path from "node:path";
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { detectBinary } from "o/plugin-sdk/setup";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { detectBinary } from "aurotrone/plugin-sdk/setup";
 import {
   filterStringEntries,
   normalizeLowercaseStringOrEmpty,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { expandIMessageUserPath } from "./cli-path.js";
 import { createIMessageRpcClient } from "./client.js";
 import { DEFAULT_IMESSAGE_PROBE_TIMEOUT_MS } from "./constants.js";

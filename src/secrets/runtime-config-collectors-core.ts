@@ -8,7 +8,7 @@ import {
   resolveConfiguredTalkRealtimeProviderId,
   resolveConfiguredTalkSpeechProviderId,
 } from "../config/talk.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   GitHubToolIdentityConfig,
   MediaUnderstandingModelConfig,
@@ -50,7 +50,7 @@ type ProviderLike = {
 type SkillEntryLike = Pick<ProviderLike, "apiKey" | "enabled">;
 
 type ConfigCollectorParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   defaults: SecretDefaults | undefined;
   context: ResolverContext;
 };
@@ -472,7 +472,7 @@ function collectCronAssignments(params: ConfigCollectorParams): void {
 }
 
 export function collectCoreConfigAssignments(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   defaults: SecretDefaults | undefined;
   context: ResolverContext;
   agentId?: string;

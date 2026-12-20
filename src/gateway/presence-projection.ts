@@ -2,7 +2,7 @@ import {
   captureSessionActorStorageOwner,
   getSessionActorStorageBinding,
 } from "../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SystemPresence } from "../infra/system-presence.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
@@ -35,7 +35,7 @@ function projectPersonPresence(row: SystemPresence, visible: ReadonlySet<string>
 }
 
 export function createPresenceRecipientProjection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   presence: SystemPresence[];
   projection?: Pick<
     SessionRowProjection,
@@ -67,7 +67,7 @@ export function createPresenceRecipientProjection(params: {
   const views = new Map<string, SystemPresence[]>();
   const audiences = new Map<string, SystemPresence[]>();
   const hasMemoryWatches = keys.some(isIncognitoSessionKey);
-  let routingConfig: OConfig | undefined;
+  let routingConfig: AurotroneConfig | undefined;
   let watches: Array<{ sessionKey: string; key: string; agentId?: string }> = [];
   let revision: object | undefined;
   const targets = new Map<string, ReturnType<SessionRowProjection["sharingTarget"]>>();

@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -447,7 +447,7 @@ describe("createModelAuthAvailabilityResolver", () => {
     }).toMatchObject(expected);
   });
 
-  const AurotroneOnlyRoute = {
+  const openAuroOnlyRoute = {
     ...platformRoute,
     runtimePolicy: { compatibleIds: ["aurotrone"] },
   } satisfies ProviderModelRouteCandidate;
@@ -463,9 +463,9 @@ describe("createModelAuthAvailabilityResolver", () => {
       { availability: undefined, evidence: "synthetic", routeResolution: dualRoutes },
     ],
     [
-      "cannot own an O-only route",
-      { resolution: { ...dualRoutes, defaultRuntimeId: "aurotrone", routes: [AurotroneOnlyRoute] } },
-      { availability: false, selectedRoute: AurotroneOnlyRoute },
+      "cannot own an Aurotrone-only route",
+      { resolution: { ...dualRoutes, defaultRuntimeId: "aurotrone", routes: [openAuroOnlyRoute] } },
+      { availability: false, selectedRoute: openAuroOnlyRoute },
     ],
   ])("synthetic Codex auth %s", (_label, params, expected) => {
     expectAuth({
@@ -500,7 +500,7 @@ describe("createModelAuthAvailabilityResolver", () => {
   it.each<{
     name: string;
     apiKey: SecretRef;
-    secrets: OConfig["secrets"];
+    secrets: AurotroneConfig["secrets"];
   }>([
     {
       name: "env",
@@ -547,7 +547,7 @@ describe("credential readiness and retry reasons", () => {
   const catalogRef = { source: "store", provider: "default", id: "CATALOG_KEY" } as const;
   afterEach(clearRuntimeConfigSnapshot);
 
-  function readiness(cfg: OConfig, store = authStore()) {
+  function readiness(cfg: AurotroneConfig, store = authStore()) {
     return resolverWith({ cfg, authStore: store });
   }
 

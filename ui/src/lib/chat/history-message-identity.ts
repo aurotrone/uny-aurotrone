@@ -41,7 +41,7 @@ export function findChatSubmissionMessage(
 }
 
 export function nativeHistoryMessageSourceId(message: unknown): string | null {
-  const id = asNullableRecord(asNullableRecord(message)?.["__o"])?.id;
+  const id = asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.id;
   return typeof id === "string" && id ? id : null;
 }
 
@@ -51,7 +51,7 @@ export function oldestNativeHistoryMessage(messages: unknown[]): unknown {
 
 export function nativeHistoryMessageSourceIdentity(message: unknown): string | null {
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__o"]);
+  const metadata = asNullableRecord(record?.["__aurotrone"]);
   const seq = metadata?.seq;
   const identity = readSessionMessageIdentity(message);
   if (identity?.isImported && identity.externalSource) {
@@ -71,12 +71,12 @@ export function nativeHistoryMessageIdentity(message: unknown): string | null {
     return null;
   }
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__o"]);
+  const metadata = asNullableRecord(record?.["__aurotrone"]);
   const { recordTimestampMs: _recordTimestampMs, ...projectionMetadata } = metadata ?? {};
   const projection = { ...record };
-  delete projection.oResponsesInputReplay;
+  delete projection.aurotroneResponsesInputReplay;
   if (metadata) {
-    projection["__o"] = projectionMetadata;
+    projection["__aurotrone"] = projectionMetadata;
   }
   return `${sourceIdentity}:${JSON.stringify(projection)}`;
 }

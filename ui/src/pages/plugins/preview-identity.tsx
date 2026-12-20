@@ -33,7 +33,7 @@ export function PluginPreviewIdentity(
           height: "40px",
           flex: "none",
           border: "0",
-          "border-radius": "calc(10px * var(--o-corner-radius-scale))",
+          "border-radius": "calc(10px * var(--aurotrone-corner-radius-scale))",
           background: "color-mix(in srgb, var(--text) 5%, transparent)",
           color: "var(--muted)",
         }}

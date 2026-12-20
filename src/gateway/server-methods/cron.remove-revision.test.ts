@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   CronJobConfigRevisionConflictError,
   resolveCronJobConfigRevision,
@@ -12,7 +12,7 @@ import {
 } from "./cron.validation.test-support.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
 
-const getRuntimeConfig = () => ({}) as OConfig;
+const getRuntimeConfig = () => ({}) as AurotroneConfig;
 const invokeCron = createCronTestInvoker(cronHandlers, getRuntimeConfig);
 
 describe("cron.remove config revision", () => {

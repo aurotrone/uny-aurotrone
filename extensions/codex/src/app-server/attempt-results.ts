@@ -1,5 +1,5 @@
-import type { AgentHarnessAttemptTimeout } from "o/plugin-sdk/agent-harness-attempt-runtime";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptTimeout } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { CodexSystemPromptReport } from "./attempt-context.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { attemptTerminal, type EmbeddedRunAttemptResult } from "./attempt-terminal.js";

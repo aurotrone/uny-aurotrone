@@ -77,13 +77,13 @@ describe("resolvePluginUpdateSelection", () => {
     expect(
       resolveHookPackUpdateSelection({
         installs: {
-          "demo-hooks": createNpmInstall("o-demo-hooks@1.0.0", "o-demo-hooks"),
+          "demo-hooks": createNpmInstall("aurotrone-demo-hooks@1.0.0", "aurotrone-demo-hooks"),
         },
-        rawIds: ["o-demo-hooks"],
+        rawIds: ["aurotrone-demo-hooks"],
       }),
     ).toEqual({
       hookIds: ["demo-hooks"],
-      specOverrides: { "demo-hooks": "o-demo-hooks" },
+      specOverrides: { "demo-hooks": "aurotrone-demo-hooks" },
     });
   });
 });

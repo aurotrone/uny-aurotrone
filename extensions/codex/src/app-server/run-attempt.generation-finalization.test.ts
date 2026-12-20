@@ -1,17 +1,17 @@
 import path from "node:path";
-import { resolveBootstrapFilesForPreparation } from "o/plugin-sdk/codex-mcp-projection";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import * as sessionStoreRuntime from "o/plugin-sdk/session-store-runtime";
+import { resolveBootstrapFilesForPreparation } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as sessionStoreRuntime from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect, it, vi } from "vitest";
 import { readMirroredSessionHistoryMessages } from "./attempt-context.js";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";

@@ -12,13 +12,13 @@ import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
 import { resolveGatewayLockDir } from "../config/paths.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 import * as backupRunRecords from "../state/backup-run-records.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOStateDatabase,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabase,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as sleepModule from "../utils/sleep.js";
 import {
   createOwnedSqliteDatabase,
@@ -34,7 +34,7 @@ import {
   listArchiveEntries,
   listArchiveEntryDetails,
   isolatedBackupCase as backupCase,
-  withIsolatedBackupState as withOTestState,
+  withIsolatedBackupState as withAurotroneTestState,
 } from "./backup-create.test-support.js";
 import type { BackupProgressEvent } from "./backup-progress.js";
 import { classifyBackupSqliteSource } from "./backup-sqlite-discovery.js";
@@ -43,7 +43,7 @@ import * as backupTarWalk from "./backup-tar-walk.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 
-const withState = backupCase({ prefix: "o-backup-fixture-" });
+const withState = backupCase({ prefix: "aurotrone-backup-fixture-" });
 
 function createStateArchive(output: string): Promise<BackupCreateResult> {
   return createBackupArchive({
@@ -68,7 +68,7 @@ async function expectVerified(archive: string, runtime = createTestRuntime()) {
   await expect(backupVerifyCommand(runtime, { archive })).resolves.toMatchObject({ ok: true });
 }
 
-async function extractArchive(state: OTestState, archive: BackupCreateResult) {
+async function extractArchive(state: AurotroneTestState, archive: BackupCreateResult) {
   const root = state.path("extract");
   await fs.mkdir(root, { recursive: true });
   await tar.x({ file: archive.archivePath, cwd: root });
@@ -82,7 +82,7 @@ function archiveEntry(entries: string[], suffix: string) {
   );
 }
 
-async function pluginDatabaseFixture(state: OTestState, filename: string) {
+async function pluginDatabaseFixture(state: AurotroneTestState, filename: string) {
   await declarePluginSqliteResources(state);
   const outputDir = state.path("backups");
   const dbPath = state.statePath("plugins", "dedicated", filename);
@@ -101,7 +101,7 @@ afterEach(() => {
 });
 
 async function withBackupClassificationDir(run: (dir: string) => Promise<void>): Promise<void> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-backup-classify-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-backup-classify-"));
   try {
     await run(await fs.realpath(dir));
   } finally {
@@ -139,18 +139,18 @@ function createEmptySqliteDatabase(sqlitePath: string): void {
   database.exec("VACUUM;");
 }
 
-function registerAgentDatabase(state: OTestState, databasePath: string): void {
-  registerOAgentDatabase({ agentId: "main", path: databasePath, env: state.env });
-  closeOStateDatabase();
+function registerAgentDatabase(state: AurotroneTestState, databasePath: string): void {
+  registerAurotroneAgentDatabase({ agentId: "main", path: databasePath, env: state.env });
+  closeAurotroneStateDatabase();
 }
 
 function resolveCanonicalTestSqlitePath(
-  state: OTestState,
+  state: AurotroneTestState,
   kind: "agent" | "global",
 ): string {
   return kind === "global"
-    ? resolveOStateSqlitePath(state.env)
-    : state.statePath("agents", "main", "agent", "o-agent.sqlite");
+    ? resolveAurotroneStateSqlitePath(state.env)
+    : state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
 }
 
 describe("writeTarArchiveWithRetry", () => {
@@ -330,7 +330,7 @@ describe("backup SQLite AppleDouble classification", () => {
 
 describe("createBackupArchive", () => {
   it("excludes AppleDouble metadata only from SQLite-owned roots", async () => {
-    await withOTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only", scenario: "minimal" }, async (state) => {
       await state.writeConfig({
         agents: { entries: { main: { workspace: state.workspaceDir } } },
       });
@@ -373,8 +373,8 @@ describe("createBackupArchive", () => {
   ])(
     "archives active config bytes at $configRelativePath (onlyConfig=$onlyConfig, malformed=$malformed)",
     async ({ configRelativePath, onlyConfig, malformed, volatileParent, absoluteNeighbor }) => {
-      await withOTestState(
-        { layout: "state-only", prefix: "o-backup-active-config-" },
+      await withAurotroneTestState(
+        { layout: "state-only", prefix: "aurotrone-backup-active-config-" },
         async (state) => {
           const configPath = state.statePath(...configRelativePath.split("/"));
           const configRaw = malformed ? '{"gateway":' : '{"gateway":{"mode":"local"}}\n';
@@ -478,7 +478,7 @@ describe("createBackupArchive", () => {
     "safely snapshots, verifies, and restores a custom agent nested in the default layout",
     withState(async (state) => {
       const agentDir = state.statePath("agents", "main", "agent", "custom-agent");
-      const dbPath = path.join(agentDir, "o-agent.sqlite");
+      const dbPath = path.join(agentDir, "aurotrone-agent.sqlite");
       const durableAgentDirectories = [
         "tmp",
         ".tmp",
@@ -545,11 +545,11 @@ describe("createBackupArchive", () => {
       expectArchivePath(entries, "/custom-agent/durable-agent-state.json", true);
       expect(entries.some((entry) => entry.includes("/plugin-skills/"))).toBe(false);
       const archivedDbEntry = expectDefined(
-        entries.find((entry) => entry.endsWith("/custom-agent/o-agent.sqlite")),
+        entries.find((entry) => entry.endsWith("/custom-agent/aurotrone-agent.sqlite")),
         "configured agent database snapshot",
       );
-      expectArchivePath(entries, "/o-agent.sqlite-wal", false);
-      expectArchivePath(entries, "/o-agent.sqlite-shm", false);
+      expectArchivePath(entries, "/aurotrone-agent.sqlite-wal", false);
+      expectArchivePath(entries, "/aurotrone-agent.sqlite-shm", false);
       for (const dirname of durableAgentDirectories) {
         expectArchivePath(entries, `/custom-agent/${dirname}/durable.txt`, true);
       }
@@ -610,8 +610,8 @@ describe("createBackupArchive", () => {
             [
               ["regenerable", "state", "generated"],
               ["include", "state", "generated/protected"],
-              ["regenerable", "state", "state/o.sqlite"],
-              ["regenerable", "agent", "o-agent.sqlite"],
+              ["regenerable", "state", "state/aurotrone.sqlite"],
+              ["regenerable", "agent", "aurotrone-agent.sqlite"],
               ["regenerable", "agent", "codex-home/tmp/arg0"],
               ["include", "agent", "codex-home/tmp/arg0/protected"],
             ] as const
@@ -640,7 +640,7 @@ describe("createBackupArchive", () => {
         },
       });
       const globalDbPath = resolveCanonicalTestSqlitePath(state, "global");
-      const agentDbPath = path.join(agentDir, "o-agent.sqlite");
+      const agentDbPath = path.join(agentDir, "aurotrone-agent.sqlite");
       await fs.mkdir(path.dirname(globalDbPath), { recursive: true });
       createOwnedSqliteDatabase({
         sqlitePath: agentDbPath,
@@ -653,9 +653,9 @@ describe("createBackupArchive", () => {
       const entries = await listArchiveEntries(result.archivePath);
 
       for (const suffix of [
-        "/state/state/o.sqlite",
+        "/state/state/aurotrone.sqlite",
         "/state/generated/protected/keep.txt",
-        "/external-agent/o-agent.sqlite",
+        "/external-agent/aurotrone-agent.sqlite",
         "/external-agent/codex-home/tmp/arg0/protected/keep.txt",
         "/external-agent/codex-home/tmp/arg0-data/keep.txt",
         "/external-agent/codex-home/.tmp-data/keep.txt",
@@ -671,10 +671,10 @@ describe("createBackupArchive", () => {
   );
 
   it("skips current live volatile state files while preserving workspace locks", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         layout: "split",
-        prefix: "o-backup-volatile-",
+        prefix: "aurotrone-backup-volatile-",
         scenario: "minimal",
       },
       async (state) => {
@@ -746,8 +746,8 @@ describe("createBackupArchive", () => {
   it(
     "reports bounded backup stages through real SQLite capture and archive verification",
     withState(async (state) => {
-      openOStateDatabase({ env: state.env });
-      closeOStateDatabase();
+      openAurotroneStateDatabase({ env: state.env });
+      closeAurotroneStateDatabase();
       const events: BackupProgressEvent[] = [];
       const archive = await createBackupArchive({
         output: state.path("backup.tar.gz"),
@@ -786,9 +786,9 @@ describe("createBackupArchive", () => {
     withState(async (state) => {
       const outputDir = state.path("backups");
       await fs.mkdir(outputDir, { recursive: true });
-      openOStateDatabase({ env: state.env });
-      closeOStateDatabase();
-      createUnsafeIndexDrift(resolveOStateSqlitePath(state.env));
+      openAurotroneStateDatabase({ env: state.env });
+      closeAurotroneStateDatabase();
+      createUnsafeIndexDrift(resolveAurotroneStateSqlitePath(state.env));
 
       await expect(createStateArchive(outputDir)).rejects.toThrow(
         /integrity_check failed.*missing from index unsafe_index_records_value/iu,
@@ -802,10 +802,10 @@ describe("createBackupArchive", () => {
     withState(async (state) => {
       const outputDir = state.path("backups");
       await fs.mkdir(outputDir, { recursive: true });
-      openOStateDatabase({ env: state.env });
-      closeOStateDatabase();
+      openAurotroneStateDatabase({ env: state.env });
+      closeAurotroneStateDatabase();
 
-      const databasePath = resolveOStateSqlitePath(state.env);
+      const databasePath = resolveAurotroneStateSqlitePath(state.env);
       const schemaVersionQuery =
         "SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'";
       const [originalUserVersion, originalSchemaMetadata] = withDatabase(
@@ -904,7 +904,7 @@ describe("createBackupArchive", () => {
       await withState(async (state) => {
         const outputDir = state.path("backups");
         const dbPath = external
-          ? state.path("external-agent", "o-agent.sqlite")
+          ? state.path("external-agent", "aurotrone-agent.sqlite")
           : resolveCanonicalTestSqlitePath(state, kind);
         if (external) {
           await state.writeConfig({
@@ -1356,7 +1356,7 @@ describe("createBackupArchive", () => {
           await fs.writeFile(path.join(targetPath, "external.txt"), "outside\n");
           await fs.writeFile(
             path.join(targetPath, ".aurotrone-private-update-capture"),
-            marker === "malformed" ? "invalid" : "o-private-update-capture-v1\n",
+            marker === "malformed" ? "invalid" : "aurotrone-private-update-capture-v1\n",
             { mode: marker === "unreadable" ? 0o000 : 0o600 },
           );
         } else if (targetExists) {
@@ -1457,7 +1457,7 @@ describe("createBackupArchive", () => {
         }
         const externalSourcePath = state.path(
           backslash ? "nix\\store" : "nix-store",
-          kind === "config" ? "o-default.json" : "credentials",
+          kind === "config" ? "aurotrone-default.json" : "credentials",
         );
         if (kind === "config") {
           await fs.mkdir(path.dirname(externalSourcePath), { recursive: true });
@@ -1559,7 +1559,7 @@ describe("createBackupArchive", () => {
       );
       const linkedDbPath = path.join(
         ownerDir,
-        global ? "o.sqlite" : "o-agent.sqlite",
+        global ? "aurotrone.sqlite" : "aurotrone-agent.sqlite",
       );
       const hardlinkedDbPath = global
         ? path.join(ownerDir, "._hardlinked-global.sqlite")
@@ -1573,7 +1573,7 @@ describe("createBackupArchive", () => {
       if (privateTarget) {
         await fs.writeFile(
           path.join(backingDir, ".aurotrone-private-update-capture"),
-          "o-private-update-capture-v1\n",
+          "aurotrone-private-update-capture-v1\n",
         );
       }
       createOwnedSqliteDatabase({
@@ -1714,23 +1714,23 @@ describe("createBackupArchive", () => {
         "node_modules/root-dep/index.js",
         "node_modules/root-dep/fixture.sqlite",
         "npm/projects/demo/node_modules/dep/fixture.sqlite",
-        "dev/o/.git/objects/pack/pack-fixture.pack",
-        "dev/o/node_modules/dep/index.js",
-        "dev/o/dist/entry.js",
-        "dev/o/invalid.sqlite",
+        "dev/aurotrone/.git/objects/pack/pack-fixture.pack",
+        "dev/aurotrone/node_modules/dep/index.js",
+        "dev/aurotrone/dist/entry.js",
+        "dev/aurotrone/invalid.sqlite",
         ...durablePaths.map((durablePath) => `${durablePath}/keep.txt`),
         ...managedRoots.map((root) => `${root}/runtime/fixture.sqlite`),
       ]) {
         await state.writeText(relativePath, "synthetic runtime fixture\n");
       }
-      await state.writeText("extensions/demo/o.plugin.json", '{"id":"demo"}\n');
+      await state.writeText("extensions/demo/aurotrone.plugin.json", '{"id":"demo"}\n');
       await fs.mkdir(outputDir, { recursive: true });
 
       const result = await createStateArchive(outputDir);
       const entries = await listArchiveEntries(result.archivePath);
 
       const entrySuffixes = entries.map((entry) => entry.replace(/^.*\/state\//, "/state/"));
-      expect(entrySuffixes).toContain("/state/extensions/demo/o.plugin.json");
+      expect(entrySuffixes).toContain("/state/extensions/demo/aurotrone.plugin.json");
       expect(entrySuffixes).toContain("/state/extensions/demo/src/index.js");
       expect(entrySuffixes).toContain("/state/node_modules/root-dep/index.js");
       expect(entrySuffixes).toContain("/state/node_modules/root-dep/fixture.sqlite");
@@ -1756,10 +1756,10 @@ describe("createBackupArchive", () => {
   );
 
   it("preserves configured state paths nested under managed runtime roots", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         layout: "state-only",
-        prefix: "o-backup-managed-root-workspace-",
+        prefix: "aurotrone-backup-managed-root-workspace-",
         scenario: "minimal",
         env: { AUROTRONE_OAUTH_DIR: undefined },
       },
@@ -1797,7 +1797,7 @@ describe("createBackupArchive", () => {
           ],
           ["agents/main/agent/runtime-home/.tmp/scratch/cache-entry", "scratch\n"],
           ["tmp/tsx-501/cache-entry", "rebuildable compiler cache\n"],
-          ["dev/o/package.json", "{}\n"],
+          ["dev/aurotrone/package.json", "{}\n"],
           ["tools/runtime/tool.bin", "runtime\n"],
         ] as const) {
           await state.writeText(relativePath, contents);
@@ -1860,7 +1860,7 @@ describe("createBackupArchive", () => {
         }
         expectArchivePath(entries, "/state/git/config/aurotrone.json", true);
         expectArchivePath(entries, "/state/tools/oauth/credentials.json", true);
-        expect(entries.some((entry) => entry.includes("/state/dev/o/"))).toBe(false);
+        expect(entries.some((entry) => entry.includes("/state/dev/aurotrone/"))).toBe(false);
         expect(entries.some((entry) => entry.includes("/state/tmp/tsx-501/"))).toBe(false);
         expect(entries.some((entry) => entry.includes("/state/tools/runtime/"))).toBe(false);
         expect(entries.some((entry) => entry.includes("/runtime-home/.tmp/scratch/"))).toBe(false);
@@ -1898,7 +1898,7 @@ describe("createBackupArchive", () => {
           entry.endsWith("/state/plugins/dedicated/empty.sqlite"),
         );
         expect(emptyDbEntries).toHaveLength(1);
-        expect(entries.some((entry) => entry.includes("/o-state-db-"))).toBe(false);
+        expect(entries.some((entry) => entry.includes("/aurotrone-state-db-"))).toBe(false);
 
         const extractedPath = await extractArchive(state, result);
         inspectDatabase(

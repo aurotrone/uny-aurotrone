@@ -3,10 +3,10 @@ import { validateDecisionReceiptV1 } from "../../packages/gateway-protocol/src/a
 import type { DecisionReceiptV1 } from "../../packages/gateway-protocol/src/schema/audit-run.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  openOStateDatabase,
-  type OStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import { pseudonymizeExecutionIdentityRef } from "./audit-identity.js";
 import { recordExecutionDecisionFactInDatabase } from "./execution-decision-facts.js";
 import type { ExecutionDecisionWork } from "./execution-decision-work.types.js";
@@ -23,7 +23,7 @@ type ExecutionDecisionReceiptFacts = ExecutionDecisionWork["receipt"];
 type ExecutionDecisionWorkSink = (work: ExecutionDecisionWork) => boolean;
 
 const state = resolveGlobalSingleton<{ sink: ExecutionDecisionWorkSink | undefined }>(
-  Symbol.for("o.executionDecisionWorkSink"),
+  Symbol.for("aurotrone.executionDecisionWorkSink"),
   () => ({ sink: undefined }),
 );
 
@@ -181,13 +181,13 @@ export function parseExecutionDecisionWork(value: unknown): ExecutionDecisionWor
 
 export function processExecutionDecisionWorkInDatabase(
   value: unknown,
-  options: OStateDatabaseOptions & {
-    database: OStateDatabase;
+  options: AurotroneStateDatabaseOptions & {
+    database: AurotroneStateDatabase;
     deferPrune?: boolean;
   },
 ): "inserted" | "existing" {
   const work = parseExecutionDecisionWork(value);
-  const db = openOStateDatabase(options).db;
+  const db = openAurotroneStateDatabase(options).db;
   const resourceRef = work.refs?.resource
     ? pseudonymizeExecutionIdentityRef({
         db,

@@ -6,7 +6,7 @@ import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { parseByteSize } from "../cli/parse-bytes.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { SessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { memoizeFrozenPlainDataProjection } from "../shared/immutable-data.js";
 import { parseBooleanValue } from "../utils/boolean.js";
 import { safeJsonStringify } from "../utils/safe-json.js";
@@ -24,7 +24,7 @@ import { createSqliteTrajectoryRuntimeSink } from "./runtime-store-writer.js";
 import type { TrajectoryEvent, TrajectoryToolDefinition } from "./types.js";
 
 type TrajectoryRuntimeInit = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   maxRuntimeFileBytes?: number;
   runId?: string;
@@ -473,7 +473,7 @@ export async function createTrajectoryRuntimeRecorder(input: TrajectoryRuntimeIn
       const nextSeq = seq + 1;
       const serialization = { needsSafeJson: false, stringChars: 0 };
       const event: TrajectoryEvent = {
-        traceSchema: "o-trajectory",
+        traceSchema: "aurotrone-trajectory",
         schemaVersion: 1,
         traceId: params.sessionId,
         source: "runtime",

@@ -4,25 +4,25 @@ import {
   formatInboundMediaUnavailableText,
   resolveInboundSupplementalSenderAllowed,
   type ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   channelIngressRoutes,
   type ChannelIngressContextBinding,
-} from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   bindIngressLifecycleToReplyOptions,
   resolveChannelStreamingBlockEnabled,
-} from "o/plugin-sdk/channel-outbound";
-import { resolveChannelContextVisibilityMode } from "o/plugin-sdk/context-visibility-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { expandAllowFromWithAccessGroups } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { expandAllowFromWithAccessGroups } from "aurotrone/plugin-sdk/security-runtime";
 import {
   isRecord,
   normalizeOptionalString,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   GROUP_POLICY_BLOCKED_LABEL,
   resolveAllowlistProviderRuntimeGroupPolicy,
@@ -30,7 +30,7 @@ import {
   logInboundDrop,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-  type OConfig,
+  type AurotroneConfig,
   type RuntimeEnv,
 } from "../runtime-api.js";
 import type { ResolvedNextcloudTalkAccount } from "./accounts.js";
@@ -108,7 +108,7 @@ export async function handleNextcloudTalkInbound(params: {
   });
   const roomConfig = roomMatch.roomConfig;
   const allowTextCommands = core.channel.commands.shouldHandleTextCommands({
-    cfg: config as OConfig,
+    cfg: config as AurotroneConfig,
     surface: CHANNEL_ID,
   });
   const structuredBody = rawBody.startsWith("{") ? safeParseJson<unknown>(rawBody) : undefined;
@@ -119,11 +119,11 @@ export async function handleNextcloudTalkInbound(params: {
   const commandBody = structuredText?.startsWith("/") ? structuredText : rawBody;
   const hasControlCommand = core.channel.text.hasControlCommand(
     commandBody,
-    config as OConfig,
+    config as AurotroneConfig,
   );
   const shouldRequireMention = isGroup
     ? resolveNextcloudTalkGroupRequireMention({
-        cfg: config as OConfig,
+        cfg: config as AurotroneConfig,
         accountId: account.accountId,
         groupId: roomToken,
       })
@@ -134,7 +134,7 @@ export async function handleNextcloudTalkInbound(params: {
         ((config.channels as Record<string, unknown> | undefined)?.[CHANNEL_ID] ?? undefined) !==
         undefined,
       groupPolicy: account.config.groupPolicy,
-      defaultGroupPolicy: resolveDefaultGroupPolicy(config as OConfig),
+      defaultGroupPolicy: resolveDefaultGroupPolicy(config as AurotroneConfig),
     });
   const allowFrom = normalizeStringEntries(account.config.allowFrom);
   const roomAllowFrom = normalizeStringEntries(roomConfig?.allowFrom);
@@ -153,7 +153,7 @@ export async function handleNextcloudTalkInbound(params: {
       channelId: CHANNEL_ID,
       accountId: account.accountId,
       identity: nextcloudTalkIngressIdentity,
-      cfg: config as OConfig,
+      cfg: config as AurotroneConfig,
       readStoreAllowFrom: async () =>
         await pairing.readStoreForDmPolicy(CHANNEL_ID, account.accountId),
       subject: { stableId: senderId },
@@ -310,12 +310,12 @@ export async function handleNextcloudTalkInbound(params: {
     return;
   }
 
-  const mentionRegexes = core.channel.mentions.buildMentionRegexes(config as OConfig);
+  const mentionRegexes = core.channel.mentions.buildMentionRegexes(config as AurotroneConfig);
   const wasMentioned = mentionRegexes.length
     ? core.channel.mentions.matchesMentionPatterns(message.mentionText ?? rawBody, mentionRegexes)
     : false;
   const route = resolveAgentRoute({
-    cfg: config as OConfig,
+    cfg: config as AurotroneConfig,
     channel: CHANNEL_ID,
     accountId: account.accountId,
     peer: {
@@ -397,8 +397,8 @@ export async function handleNextcloudTalkInbound(params: {
       logMediaNonOutcome("media_hidden_download");
     } else if (message.attachment) {
       const mediaMaxBytes = resolveNextcloudTalkMediaMaxBytes({
-        // SAFETY: runtime ingress receives full OConfig; local CoreConfig is narrower.
-        cfg: config as OConfig,
+        // SAFETY: runtime ingress receives full AurotroneConfig; local CoreConfig is narrower.
+        cfg: config as AurotroneConfig,
         accountId: account.accountId,
         mediaMaxMb: account.config.mediaMaxMb,
       });
@@ -623,7 +623,7 @@ export async function handleNextcloudTalkInbound(params: {
 
     throwIfIngressAborted();
     const dispatchParams = {
-      cfg: config as OConfig,
+      cfg: config as AurotroneConfig,
       channel: CHANNEL_ID,
       accountId: account.accountId,
       route: { agentId: route.agentId, sessionKey: route.sessionKey },

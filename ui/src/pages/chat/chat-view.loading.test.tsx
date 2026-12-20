@@ -43,7 +43,7 @@ it("shows a late pull request without remounting the composer", async () => {
     ],
   });
   await waitForSolid(() =>
-    expect(container.querySelector(".chat-pr__number")?.textContent).toBe("o/o#42"),
+    expect(container.querySelector(".chat-pr__number")?.textContent).toBe("aurotrone/aurotrone#42"),
   );
   expect(getComposerTextarea(container)).toBe(editor);
 });
@@ -110,7 +110,7 @@ it.each([false, undefined])(
   async (hasMessages) => {
     const container = createComposerContainer();
     const selector =
-      ".chat-conversation-loading, .loading-skeleton, o-panel-loading-skeleton";
+      ".chat-conversation-loading, .loading-skeleton, aurotrone-panel-loading-skeleton";
     let sawPlaceholder = false;
     const observer = new MutationObserver((records) => {
       sawPlaceholder ||= records.some(({ addedNodes }) =>

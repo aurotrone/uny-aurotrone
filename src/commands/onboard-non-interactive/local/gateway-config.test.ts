@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import type { OnboardOptions } from "../../onboard-types.js";
 import { applyNonInteractiveGatewayConfig } from "./gateway-config.js";
@@ -23,9 +23,9 @@ function applyGatewayConfig({
   opts = {},
   env = {},
 }: {
-  auth?: NonNullable<OConfig["gateway"]>["auth"];
-  gateway?: OConfig["gateway"];
-  nextConfig?: OConfig;
+  auth?: NonNullable<AurotroneConfig["gateway"]>["auth"];
+  gateway?: AurotroneConfig["gateway"];
+  nextConfig?: AurotroneConfig;
   opts?: OnboardOptions;
   env?: Record<string, string | undefined>;
 }) {

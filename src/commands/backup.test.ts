@@ -19,7 +19,7 @@ import {
   hasCommandProcessCleanupError,
 } from "../process/exec-result.js";
 import { readBackupRuns } from "../state/backup-run-records.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { buildBackupArchiveRoot, resolveBackupPlanFromDisk } from "./backup-shared.js";
@@ -97,7 +97,7 @@ describe("backup commands", () => {
     return isolatedBackupCase({
       layout: "home",
       scenario: "empty",
-      prefix: "o-backup-test-",
+      prefix: "aurotrone-backup-test-",
       env: { AUROTRONE_CONFIG_PATH: undefined },
     })(async (state, ...args: Args) => {
       state.envVars.AUROTRONE_HOME = undefined;
@@ -173,7 +173,7 @@ describe("backup commands", () => {
   it(
     "retains a committed archive and records its verified outcome before signal exit",
     backupCase(async () => {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       await closeStateDatabaseForTest();
       await mockStateOnlyBackupPlan(stateDir);
       backupWalkMock.mockImplementationOnce(walkBackupTar);
@@ -233,8 +233,8 @@ describe("backup commands", () => {
   );
 
   it.each([
-    ["Asia/Shanghai", "2026-03-14T09-02-03.456+08-00-o-backup"],
-    ["America/New_York", "2026-03-13T21-02-03.456-04-00-o-backup"],
+    ["Asia/Shanghai", "2026-03-14T09-02-03.456+08-00-aurotrone-backup"],
+    ["America/New_York", "2026-03-13T21-02-03.456-04-00-aurotrone-backup"],
   ])(
     "formats backup archive timestamps in %s local time",
     backupCase(async (timezone, expected) => {

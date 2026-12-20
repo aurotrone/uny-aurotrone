@@ -1,7 +1,7 @@
 import type {
   PluginServiceSchedulerV1,
   PluginServiceSessionWorkV1,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it, vi } from "vitest";
 import { makeConsole, type Execution } from "./runtime.js";
 import { consoleSettings } from "./settings.js";

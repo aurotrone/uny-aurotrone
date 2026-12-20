@@ -31,63 +31,63 @@ import { currentSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-op
 import { withAgentCreationClaimWitness } from "./agent-creation-claim.js";
 import { withAgentDeletionWorkerCleanup } from "./agent-deletion-cleanup.worker.js";
 import { readAgentDeletionJournalStatusInDatabase } from "./agent-deletion-journal.read.js";
-import { retainAgentDatabase } from "./o-agent-db-borrower.js";
+import { retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseRegistrationCommit,
-  OAgentDatabaseRegistrationObserver,
-} from "./o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
-import { prepareOAgentDatabaseWorkerLease } from "./o-agent-db-lease.js";
-import { refreshOAgentDatabaseSchema } from "./o-agent-db-schema-refresh.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseRegistrationCommit,
+  AurotroneAgentDatabaseRegistrationObserver,
+} from "./aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
+import { prepareAurotroneAgentDatabaseWorkerLease } from "./aurotrone-agent-db-lease.js";
+import { refreshAurotroneAgentDatabaseSchema } from "./aurotrone-agent-db-schema-refresh.js";
 import {
-  getOAgentDatabaseValidation,
-  type OAgentDatabaseValidation,
-} from "./o-agent-db-validation-cache.js";
+  getAurotroneAgentDatabaseValidation,
+  type AurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 import {
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  openOAgentDatabaseInWorker,
-  runOAgentWriteTransaction,
-} from "./o-agent-db.js";
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  openAurotroneAgentDatabaseInWorker,
+  runAurotroneAgentWriteTransaction,
+} from "./aurotrone-agent-db.js";
 import {
   createAgentDatabaseExecutionCloser,
   prepareCreatedAgentDatabaseBackend,
-} from "./o-agent-execution-close.js";
+} from "./aurotrone-agent-execution-close.js";
 import type {
   AgentDatabaseFileExecutionIdentity,
   AgentDatabaseExecutionOpen,
   AgentDatabaseFileExecutionOpen,
   AgentDatabaseOperations,
-} from "./o-agent-execution-contract.js";
+} from "./aurotrone-agent-execution-contract.js";
 import {
   createAgentDatabaseDomainOwner,
   bindAgentDatabasePhysicalSources,
   acceptAgentDatabaseNativeFile,
   requestRestrictedAgentDatabaseAdmission,
   type AgentDatabaseAdmissionRestriction,
-} from "./o-agent-execution-domain.js";
-import { createAgentDatabaseMaintenanceOwner } from "./o-agent-execution-maintenance.js";
+} from "./aurotrone-agent-execution-domain.js";
+import { createAgentDatabaseMaintenanceOwner } from "./aurotrone-agent-execution-maintenance.js";
 import {
   createAgentWorkerOperationLoaders,
   prepareAgentNativeBindingOperation,
   type RegisteredAgentWorkerOperations,
-} from "./o-agent-execution-operations.js";
+} from "./aurotrone-agent-execution-operations.js";
 import {
   agentDatabaseStartupInspectionSignal,
   readAgentDatabaseRequestPreparation,
   prepareAgentDatabaseSharedOwner,
-} from "./o-agent-execution-preparation.js";
-import { prepareAgentTranscript } from "./o-agent-execution-transcript.worker.js";
-import type { AgentWorkerOperationContext } from "./o-agent-operation-context.js";
+} from "./aurotrone-agent-execution-preparation.js";
+import { prepareAgentTranscript } from "./aurotrone-agent-execution-transcript.worker.js";
+import type { AgentWorkerOperationContext } from "./aurotrone-agent-operation-context.js";
 import {
-  requireOStateDatabaseIdentity,
-  retainOStateDatabase,
-} from "./o-state-db-cache.js";
+  requireAurotroneStateDatabaseIdentity,
+  retainAurotroneStateDatabase,
+} from "./aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import { createWorkerOperationRegistry } from "./worker-operation-registry.js";
 
 export function createSqliteWorkerBackend(
@@ -171,9 +171,9 @@ function openAgentDatabaseBackend(
       throw error;
     }
   };
-  let database: OAgentDatabase | undefined;
-  let shared: ReturnType<typeof openOStateDatabase> | undefined;
-  let sharedBorrow: ReturnType<typeof retainOStateDatabase> | undefined;
+  let database: AurotroneAgentDatabase | undefined;
+  let shared: ReturnType<typeof openAurotroneStateDatabase> | undefined;
+  let sharedBorrow: ReturnType<typeof retainAurotroneStateDatabase> | undefined;
   let releaseBorrow: (() => void) | undefined;
   let identity: AgentDatabaseFileExecutionIdentity | undefined;
   let openingFailure: { error: unknown } | undefined;
@@ -184,12 +184,12 @@ function openAgentDatabaseBackend(
   let publicationPreparation: RequestPreparation | undefined;
   const openShared = () => {
     if (!shared) {
-      shared = openOStateDatabase({
+      shared = openAurotroneStateDatabase({
         path: input.stateDatabasePath,
         env: input.environment,
         initializationAgentPaths: [input.databasePath],
       });
-      sharedBorrow = retainOStateDatabase(shared);
+      sharedBorrow = retainAurotroneStateDatabase(shared);
     }
     return shared;
   };
@@ -221,17 +221,17 @@ function openAgentDatabaseBackend(
     ) !== "absent";
   function* openClaimedWriterSteps(refreshSchema = false): Generator<
     {
-      lease: ReturnType<typeof prepareOAgentDatabaseWorkerLease>;
-      observer: OAgentDatabaseRegistrationObserver;
+      lease: ReturnType<typeof prepareAurotroneAgentDatabaseWorkerLease>;
+      observer: AurotroneAgentDatabaseRegistrationObserver;
     },
-    OAgentDatabase,
-    OAgentDatabase
+    AurotroneAgentDatabase,
+    AurotroneAgentDatabase
   > {
-    let validation: OAgentDatabaseValidation | undefined;
+    let validation: AurotroneAgentDatabaseValidation | undefined;
     if (!database) {
       admitOpen();
       const sharedDatabase = openShared();
-      const lease = prepareOAgentDatabaseWorkerLease(options, sharedDatabase, input.leaseId);
+      const lease = prepareAurotroneAgentDatabaseWorkerLease(options, sharedDatabase, input.leaseId);
       if (input.shutdownCheckpoint) {
         if (!opening.existingIdentity) {
           throw new Error("A shutdown checkpoint cannot create an agent database");
@@ -243,8 +243,8 @@ function openAgentDatabaseBackend(
       }
       prepareAgentDatabaseSharedOwner(sharedDatabase, lease);
       assertFileIdentity();
-      let registration: OAgentDatabaseRegistrationCommit | undefined;
-      let openingResult: Result<OAgentDatabase, unknown>;
+      let registration: AurotroneAgentDatabaseRegistrationCommit | undefined;
+      let openingResult: Result<AurotroneAgentDatabase, unknown>;
       try {
         nativeOpenStarted = true;
         const opened = yield {
@@ -295,17 +295,17 @@ function openAgentDatabaseBackend(
         input,
         admittedFileIdentity,
         admittedFileBirthtime,
-        readOAgentDatabaseIdentity(opened),
+        readAurotroneAgentDatabaseIdentity(opened),
       );
       admittedFileIdentity = `file:${identity.physicalIdentity}`;
       admittedFileBirthtime = identity.birthtime;
-      validation = getOAgentDatabaseValidation(opened);
+      validation = getAurotroneAgentDatabaseValidation(opened);
     }
-    if (!database || !database.db.isOpen || getOAgentDatabaseIfOpen(options) !== database) {
+    if (!database || !database.db.isOpen || getAurotroneAgentDatabaseIfOpen(options) !== database) {
       throw new Error("Agent execution lost its retained native database");
     }
     if (refreshSchema && !validation) {
-      validation = refreshOAgentDatabaseSchema(database, admitOpen);
+      validation = refreshAurotroneAgentDatabaseSchema(database, admitOpen);
     }
     requestSqliteWorkerOperationAdmission({
       stage: "prepare",
@@ -323,7 +323,7 @@ function openAgentDatabaseBackend(
     while (!step.done) {
       try {
         step = steps.next(
-          openOAgentDatabase(options, step.value.lease, step.value.observer),
+          openAurotroneAgentDatabase(options, step.value.lease, step.value.observer),
         );
       } catch (error) {
         step = steps.throw(error);
@@ -342,7 +342,7 @@ function openAgentDatabaseBackend(
       while (!step.done) {
         try {
           step = steps.next(
-            await openOAgentDatabaseInWorker(
+            await openAurotroneAgentDatabaseInWorker(
               options,
               step.value.lease,
               step.value.observer,
@@ -392,7 +392,7 @@ function openAgentDatabaseBackend(
   const writeTransaction = <T>(
     operationLabel: string,
     owner: string,
-    write: (current: OAgentDatabase) => T,
+    write: (current: AurotroneAgentDatabase) => T,
     diagnosticContext?: SqliteTransactionOptions["diagnosticContext"],
     singleStatement = false,
   ): T => {
@@ -400,7 +400,7 @@ function openAgentDatabaseBackend(
     if (!singleStatement) {
       admit("transaction");
     }
-    return runOAgentWriteTransaction(
+    return runAurotroneAgentWriteTransaction(
       (current) => {
         if (current.db !== opened.db) {
           throw new Error(`${owner} lost its canonical database owner`);
@@ -428,7 +428,7 @@ function openAgentDatabaseBackend(
     writeTransaction,
     writeSharedTransaction(source, write) {
       const retained = expectDefined(shared, "Native binding shared-state owner");
-      const sharedIdentity = requireOStateDatabaseIdentity(retained);
+      const sharedIdentity = requireAurotroneStateDatabaseIdentity(retained);
       if (
         sharedIdentity.key !== source.key ||
         sharedIdentity.canonicalPath !== source.canonicalPath ||
@@ -437,7 +437,7 @@ function openAgentDatabaseBackend(
         throw new Error("Native binding settlement changed its captured shared-state owner");
       }
       assertExistingDatabaseIdentity(source.canonicalPath, source.key, source.birthtime);
-      return runOStateWriteTransaction(
+      return runAurotroneStateWriteTransaction(
         write,
         { database: retained, path: retained.path, env: input.environment },
         { operationLabel: "session.native-binding.settlement" },
@@ -457,7 +457,7 @@ function openAgentDatabaseBackend(
         !database.db.isOpen ||
         normalizeDatabasePath(sqlPublicationAnchor(database.db).location() ?? "") !==
           identity.nativeLocation ||
-        getOAgentDatabaseIfOpen(options) !== database
+        getAurotroneAgentDatabaseIfOpen(options) !== database
       ) {
         throw new Error("Agent cleanup lost its retained native database");
       }

@@ -5,13 +5,13 @@ import type { EmbeddedAgentMeta } from "../../agents/embedded-agent-runner/types
 import type { SessionEntry } from "../../config/sessions.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createReplyOperation, type ReplyOperation } from "../../sessions/session-controller.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
-import * as agentExecution from "../../state/o-agent-execution.js";
+import * as agentExecution from "../../state/aurotrone-agent-execution.js";
 import type { ReplyPayload } from "../types.js";
 import { withAgentTurnCompletion } from "./agent-runner-completion.js";
 import type { AgentTurnCompletion } from "./agent-runner-completion.types.js";
@@ -144,7 +144,7 @@ export async function createAgentAccountingPersistenceFixture({
     estimatedCostUsd: 2,
   };
   await replaceSessionEntry({ storePath, sessionKey }, entry);
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: storePath },
     models: {
       providers: {
@@ -360,10 +360,10 @@ export function observeCompletionCommands(
     afterRead?: () => void | Promise<void>;
   } = {},
 ) {
-  const capture = agentExecution.captureOAgentDatabaseExecutionAsync;
+  const capture = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
   const commands: string[] = [];
   const execution = vi
-    .spyOn(agentExecution, "captureOAgentDatabaseExecutionAsync")
+    .spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync")
     .mockImplementation(async (...args) => {
       const owner = await capture(...args);
       return {

@@ -28,7 +28,7 @@ async function mountMenus(keys = ["agent:main:main"], agents?: typeof TWO_AGENTS
     await sidebar.updateComplete;
     const menu = q(".sidebar-rail-pin-menu")!;
     expect(menu.getAttribute("role")).toBe("menu");
-    expect(menu.closest("o-menu-surface")).toBeNull();
+    expect(menu.closest("aurotrone-menu-surface")).toBeNull();
     return menu;
   };
   return { ...mounted, q, click, remove, openPin };
@@ -56,7 +56,7 @@ it("AppSidebar recreates the agent menu after its settings action", async () => 
   const settingsItem = firstMenu?.querySelector<HTMLElement>(
     '[data-value="agent:main"] .sidebar-agent-menu__settings',
   );
-  expect(firstMenu?.closest("o-menu-surface")).toBeNull();
+  expect(firstMenu?.closest("aurotrone-menu-surface")).toBeNull();
   await click(settingsItem!);
 
   await click(trigger);

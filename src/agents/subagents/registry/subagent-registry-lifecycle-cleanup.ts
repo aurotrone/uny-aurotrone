@@ -5,8 +5,8 @@ import {
   runWithGatewayDetachedWorkContinuation,
 } from "../../../process/gateway-work-admission.js";
 import { defaultRuntime } from "../../../runtime.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { withoutGatewayToolCallerIdentity } from "../../tools/gateway-caller-context.js";
 import { isDeliverySuspended } from "./subagent-delivery-state.js";
 import { resolveAnnounceDeliveryDeadline } from "./subagent-registry-cleanup.js";
@@ -61,7 +61,7 @@ export const MAX_DETACHED_CLEANUP_RETRIES = 3;
 
 type SubagentCleanupAttempt = {
   cleanupGeneration: number;
-  stateContext: OStateWorkerContext;
+  stateContext: AurotroneStateWorkerContext;
 };
 
 export function runWithSubagentCleanupWorkAdmission<T>(run: () => Promise<T>): Promise<T> {
@@ -75,7 +75,7 @@ export function scheduleResumeSubagentRun(
   entry: SubagentRunRecord,
   delayMs: number,
   cleanupGeneration?: number,
-  stateContext = captureOStateWorkerContext(),
+  stateContext = captureAurotroneStateWorkerContext(),
 ): void {
   const params = context.options;
   const runtimeKey = getSubagentRunRuntimeKey(entry);
@@ -272,7 +272,7 @@ export function beginSubagentCleanup(
   ) {
     return undefined;
   }
-  const stateContext = captureOStateWorkerContext();
+  const stateContext = captureAurotroneStateWorkerContext();
   context.cleanupReservations.add(getSubagentRunRuntimeKey(entry));
   return { cleanupGeneration: context.bumpCleanupGeneration(entry), stateContext };
 }

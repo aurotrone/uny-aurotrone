@@ -12,7 +12,7 @@ import {
 import { writePublishablePluginFixture } from "../helpers/publishable-plugin-fixture.js";
 export const sourceSha = "b".repeat(40);
 export const workflowSha = "a".repeat(40);
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const workflowPath = ".github/workflows/plugin-npm-release.yml";
 export const packageName = "@aurotrone/demo";
 export const version = "2026.9.2-beta.1";
@@ -145,7 +145,7 @@ export async function createNpmPublicationReadbackFixture(
   const tarballPath = join(artifactDir, "demo.tgz");
   await packNpmFixture(join(root, "packed"), tarballPath, {
     "package.json": sourcePackage,
-    "o.plugin.json": JSON.stringify({ id: "demo" }),
+    "aurotrone.plugin.json": JSON.stringify({ id: "demo" }),
     "dist/index.js": "export default {};\n",
     "README.md": "Qualified plugin.\n",
   });
@@ -161,7 +161,7 @@ export async function createNpmPublicationReadbackFixture(
     sourcePackageJsonSha256: createHash("sha256").update(sourcePackage).digest("hex"),
     publicationReason: "Stable npm registry preflight selected npm-oidc.",
     publisherPolicy: {
-      schema: "o.plugin-npm-publisher-policy/v1",
+      schema: "aurotrone.plugin-npm-publisher-policy/v1",
       policyId: "plugin-npm-release-workflow",
       sha256: createHash("sha256")
         .update(fault === "policy" ? readFileSync(workflowPath) : policy)
@@ -175,7 +175,7 @@ export async function createNpmPublicationReadbackFixture(
     const existingTarball = join(root, "existing.tgz");
     await packNpmFixture(join(root, "packed-existing"), existingTarball, {
       "package.json": JSON.stringify({ name: "@aurotrone/existing", version }),
-      "o.plugin.json": JSON.stringify({ id: "existing" }),
+      "aurotrone.plugin.json": JSON.stringify({ id: "existing" }),
     });
     existingBytes = readFileSync(existingTarball);
   }
@@ -221,7 +221,7 @@ export async function createNpmPublicationReadbackFixture(
     ? await zipNpmFixture({
         "demo-npm-oidc-deferred.json": {
           schemaVersion: 1,
-          kind: "o-plugin-npm-deferred-auth",
+          kind: "aurotrone-plugin-npm-deferred-auth",
           reason: "npm-oidc-eneedauth",
           repository,
           workflow: {

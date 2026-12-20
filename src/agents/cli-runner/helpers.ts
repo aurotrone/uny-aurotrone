@@ -11,11 +11,11 @@ import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/
 import { isAcpRuntimeSpawnAvailable } from "../../acp/runtime/availability.js";
 import type { SourceReplyDeliveryMode } from "../../auto-reply/get-reply-options.types.js";
 import type { ChatType } from "../../channels/chat-type.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { resolveRuntimeOsLabel } from "../../infra/os-summary.js";
 import { privateFileStore } from "../../infra/private-file-store.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import type { ImageContent } from "../../llm/types.js";
 import { getAgentScopedMediaLocalRoots } from "../../media/local-roots.js";
 import { isMeaningfulMediaFact, type MediaFact } from "../../media/media-facts.js";
@@ -96,7 +96,7 @@ export async function buildCliAgentSystemPrompt(params: {
   prepareSessionProjectGuidance?: () => Promise<string | undefined>;
   workspaceDir: string;
   cwd?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   preparedModelRuntime?: Parameters<
     typeof buildConfiguredAgentSystemPrompt
   >[0]["preparedModelRuntime"];
@@ -289,7 +289,7 @@ async function writeCliImages(params: {
   const imageRoot =
     params.backend.imagePathScope === "workspace"
       ? path.join(params.workspaceDir, ".aurotrone-cli-images")
-      : path.join(resolvePreferredOTmpDir(), "o-cli-images");
+      : path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-cli-images");
   await fs.mkdir(imageRoot, { recursive: true, mode: 0o700 });
   await sweepCliImageRoot(imageRoot);
   const store = privateFileStore(imageRoot);
@@ -314,8 +314,8 @@ export async function writeCliSystemPromptFile(params: {
     return { cleanup: async () => {} };
   }
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-cli-system-prompt-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-cli-system-prompt-",
   });
   const filePath = await workspace.store.write(
     "system-prompt.md",
@@ -333,7 +333,7 @@ type CliPromptImageInput = {
   imagePrompt?: string;
   workspaceDir: string;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   images?: ImageContent[];
   imageOrder?: PromptImageOrderEntry[];
   mediaImageLayout?: MediaImageLayout;

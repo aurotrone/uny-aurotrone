@@ -33,11 +33,11 @@ struct GatewayNodeInvocationRegistry {
     private var invocations: [UUID: Invocation] = [:]
 
     mutating func register(requestID: String, command: String, admissionGeneration: UInt64) -> UUID? {
-        let waitsForRouteTeardown = command == OComputerCommand.act.rawValue ||
-            command == OCameraCommand.ptzControl.rawValue ||
-            OTalkCommand(rawValue: command) != nil
-        guard waitsForRouteTeardown || command == OSystemCommand.notify.rawValue ||
-            command == OChatCommand.push.rawValue || command == OWatchCommand.notify.rawValue
+        let waitsForRouteTeardown = command == AurotroneComputerCommand.act.rawValue ||
+            command == AurotroneCameraCommand.ptzControl.rawValue ||
+            AurotroneTalkCommand(rawValue: command) != nil
+        guard waitsForRouteTeardown || command == AurotroneSystemCommand.notify.rawValue ||
+            command == AurotroneChatCommand.push.rawValue || command == AurotroneWatchCommand.notify.rawValue
         else { return nil }
         let id = UUID()
         self.invocations[id] = Invocation(

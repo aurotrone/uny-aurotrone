@@ -2,16 +2,16 @@ import AppKit
 import Darwin
 import Dispatch
 import Foundation
-import OKit
-import ONativeState
+import AurotroneKit
+import AurotroneNativeState
 import OSLog
 import SwiftUI
 
 /// Routes private maintenance commands before SwiftUI constructs or activates the application.
 @main
-enum OProcessMain {
+enum AurotroneProcessMain {
     static func main() {
-        if let status = OProcessEntrypoint.run(arguments: CommandLine.arguments, launchApplication: {
+        if let status = AurotroneProcessEntrypoint.run(arguments: CommandLine.arguments, launchApplication: {
             guard GatewayKeychainAccess.configure(launchPlan: .current) == 0 else {
                 fputs(
                     "Aurotrone could not disable Keychain interaction for --no-activate. Relaunch without the flag.\n",
@@ -19,14 +19,14 @@ enum OProcessMain {
                 Darwin.exit(2)
             }
             AppActivation.shared.configureLaunch()
-            OApp.main()
+            AurotroneApp.main()
         }) {
             Darwin.exit(status)
         }
     }
 }
 
-enum OProcessEntrypoint {
+enum AurotroneProcessEntrypoint {
     static func run(arguments: [String], bundle: Bundle = .main, launchApplication: () -> Void) -> Int32? {
         if let status = CloudWorkerHost.runIfRequested(arguments: arguments, bundle: bundle) {
             return status
@@ -42,7 +42,7 @@ enum OProcessEntrypoint {
     }
 }
 
-struct OApp: App {
+struct AurotroneApp: App {
     // periphery:ignore - SwiftUI installs the application delegate through this property wrapper.
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @Environment(\.openSettings) private var openSettings
@@ -68,14 +68,14 @@ struct OApp: App {
             Darwin.exit(2)
         }
         if AppProfile.current.isActive,
-           !DeviceIdentityStore.configureStateDirectory(OPaths.stateDirURL)
+           !DeviceIdentityStore.configureStateDirectory(AurotronePaths.stateDirURL)
         {
             fatalError("Device identity state root was already used before app profile configuration")
         }
         guard GatewayTLSStore.configureKeychainServiceSuffix(AppProfile.current.keychainServiceSuffix) else {
             fatalError("Gateway TLS Keychain namespace was already used by another app profile")
         }
-        OLogging.bootstrapIfNeeded()
+        AurotroneLogging.bootstrapIfNeeded()
 
         Self.applyAttachOnlyOverrideIfNeeded(plan: launchPlan)
         _state = State(initialValue: AppStateStore.shared)
@@ -350,12 +350,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             var installedService: GatewayLaunchAgentManager.InstalledServiceCLI?
             do {
                 let root = DeviceIdentityStore.stateDirectoryURL
-                let executionRoot = OPaths.stateDirURL
+                let executionRoot = AurotronePaths.stateDirURL
                 if BundledRuntime.isBundledApp {
                     let prepare = {
                         try await ClientCredentialStartup.prepare(
                             root: executionRoot,
-                            configURL: OPaths.configURL)
+                            configURL: AurotronePaths.configURL)
                     }
                     installedService = GatewayLaunchAgentManager.installedServiceCLI()
                     if let replacement = await StaleGatewayServiceReplacement.detect(previous: installedService) {
@@ -373,7 +373,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         try await ClientCredentialStartup.admitAppRoots(
                             identityRoot: root, executionRoot: executionRoot)
                         break
-                    } catch let busy as ONativeStateError where busy.isStateOwnerBusy {
+                    } catch let busy as AurotroneNativeStateError where busy.isStateOwnerBusy {
                         guard Self.shouldPresentCredentialAlert(for: busy, launchPlan: launchPlan) else { throw busy }
                         try Task.checkCancellation()
                         let (title, message) = Self.credentialMaintenanceRetryPrompt
@@ -403,7 +403,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 try Task.checkCancellation()
                 if startUpdater {
-                    if OConfigFile.gatewayUpdateChannel() == nil {
+                    if AurotroneConfigFile.gatewayUpdateChannel() == nil {
                         self.updaterController.startAfterResolvingGatewayUpdateChannel()
                     } else {
                         self.updaterController.start()
@@ -433,7 +433,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static func shouldPresentCredentialAlert(for error: Error, launchPlan: AppLaunchRuntimePlan) -> Bool {
         // The CLI can pass --background-only without --no-activate. Waiting for a
         // choice there would leave the control socket unavailable indefinitely.
-        let busy = (error as? ONativeStateError)?.code == .busy
+        let busy = (error as? AurotroneNativeStateError)?.code == .busy
         return launchPlan.allowsActivation && (!busy || launchPlan.allowsAutomaticPresentation)
     }
 
@@ -462,7 +462,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 String(localized: "Aurotrone configuration could not be read"),
                 invalidConfig.localizedDescription)
         }
-        if let state = error as? ONativeStateError, state.code == .busy {
+        if let state = error as? AurotroneNativeStateError, state.code == .busy {
             if !state.isStateOwnerBusy {
                 return (
                     String(localized: "Aurotrone client credentials are in use"),
@@ -482,7 +482,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         return (
             String(localized: "Aurotrone client credentials need recovery"),
-            "Quit Aurotrone, run aurotrone doctor --fix with the matching CLI, then reopen O. " +
+            "Quit Aurotrone, run aurotrone doctor --fix with the matching CLI, then reopen Aurotrone. " +
                 "If you restored a backup, restore its matching client credentials too.")
     }
 
@@ -691,10 +691,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             connectionMode: AppStateStore.shared.connectionMode,
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             onboardingVersion: AppDefaults.standard.integer(forKey: onboardingVersionKey),
-            joinedAuro: MacOIDJoinCompletion.primaryIsJoinedAuro(
+            joinedAuro: MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
                 mode: AppStateStore.shared.connectionMode,
                 remoteUrl: AppStateStore.shared.remoteUrl),
-            removedAuro: MacOIDFeature.isEnabled && MacOIDDeviceStore.shared.lastRemoval() != nil,
+            removedAuro: MacAurotroneIDFeature.isEnabled && MacAurotroneIDDeviceStore.shared.lastRemoval() != nil,
             markComplete: { OnboardingController.markComplete() },
             show: {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -703,6 +703,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             },
             openDashboard: { AppNavigationActions.openDashboard() },
-            showRemoval: { DashboardManager.shared.showFailure(OIDNodeTransportError.removed) })
+            showRemoval: { DashboardManager.shared.showFailure(AurotroneIDNodeTransportError.removed) })
     }
 }

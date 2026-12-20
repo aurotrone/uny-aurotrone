@@ -1,6 +1,6 @@
 import { eastAsianWidthType } from "get-east-asian-width";
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
-import { resolveIntegerOption } from "o/plugin-sdk/number-runtime";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
 import {
   chunkTextForOutbound,
   FormatCapabilityProfile,
@@ -9,7 +9,7 @@ import {
   type MarkdownLinkSpan,
   renderMarkdownIRChunksWithinLimit,
   renderMarkdownWithMarkers,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { escapeSlackMrkdwn } from "./monitor/mrkdwn.js";
 
 const SLACK_ANGLE_TOKEN_RE = /<[^>\n]+>/g;

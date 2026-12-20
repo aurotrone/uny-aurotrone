@@ -35,7 +35,7 @@ suite.define(() => {
             toolCallId: "capture",
             content: [{ ...omittedImage, mimeType: "image/png", artifactId }],
             details: { media: { outbound: false } },
-            __o: {
+            __aurotrone: {
               id: "saved-screenshot",
               seq: 3,
               runId,
@@ -67,7 +67,7 @@ suite.define(() => {
                     arguments: screenshotArgs,
                   },
                 ],
-                __o: { id: "capture-call", seq: 2, runId },
+                __aurotrone: { id: "capture-call", seq: 2, runId },
                 timestamp: 2,
               },
               ...(running ? [] : [persistedImage]),
@@ -148,7 +148,7 @@ suite.define(() => {
           await expect.poll(() => omitted.count()).toBe(0);
           expect(await screenshot.count()).toBe(1);
           await screenshot.click();
-          await page.locator("o-image-lightbox .image").waitFor({ state: "visible" });
+          await page.locator("aurotrone-image-lightbox .image").waitFor({ state: "visible" });
           if (running) {
             await page.getByRole("button", { name: "Close image preview" }).click();
             const stop = page.getByRole("button", { name: "Stop", exact: true });

@@ -1,10 +1,10 @@
 import { createServer } from "node:http";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { stableHash } from "./parity-shared.js";
@@ -112,9 +112,9 @@ function searchEvents(
 
 afterEach(async () => {
   vi.unstubAllGlobals();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   await cleanup();
 });
@@ -233,10 +233,10 @@ describe("runtime parity", () => {
       expect(report.failures).toEqual([]);
       expect(report.rows[0]).toMatchObject({
         tool: "fs.read",
-        oToolCalls: results.length,
-        oSuccessfulToolCalls: 1,
+        aurotroneToolCalls: results.length,
+        aurotroneSuccessfulToolCalls: 1,
       });
-      expect(o.toolCalls.map((call) => call.errorClass)).toEqual([
+      expect(aurotrone.toolCalls.map((call) => call.errorClass)).toEqual([
         undefined,
         ...results.slice(1).map(() => "tool-result-error"),
       ]);
@@ -372,7 +372,7 @@ describe("runtime parity", () => {
   ] as const)("classifies %s/%s diagnostics", async (runtime, status, details, expected) => {
     const cell = await captureCell(
       runtime,
-      `/tmp/o-qa-runtime-parity-missing-${process.pid}`,
+      `/tmp/aurotrone-qa-runtime-parity-missing-${process.pid}`,
       { scenarioResult: { status, details } },
     );
     expect(cell.runtimeErrorClass).toBe(expected);

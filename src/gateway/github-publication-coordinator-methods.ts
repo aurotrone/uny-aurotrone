@@ -96,7 +96,7 @@ export function createGitHubPublicationCoordinatorMethods(params: {
   requestForClaimV2: (
     request: GitHubPublicationClaimRequestV2,
   ) => Promise<SessionGitHubPublicationResult>;
-  getCommittedRuntimeConfig: () => import("../config/types.o.js").OConfig;
+  getCommittedRuntimeConfig: () => import("../config/types.aurotrone.js").AurotroneConfig;
   signal: AbortSignal;
   processRow: (
     row: PublicationRow,

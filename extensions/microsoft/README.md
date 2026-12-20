@@ -13,5 +13,5 @@ replies, or try `/tts audio Hello from Aurotrone` for a one-off reply.
 The service requires network access and is best-effort, without a published SLA.
 Use the separate Azure Speech plugin when you need an Azure Speech resource.
 
-See [speech configuration](https://docs.o.ai/tools/tts/configuration) for
+See [speech configuration](https://docs.aurotrone.ai/tools/tts/configuration) for
 the Microsoft preset and voice options.

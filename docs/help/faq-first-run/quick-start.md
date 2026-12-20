@@ -17,7 +17,7 @@ where to run the Gateway see
 <AccordionGroup>
   <Accordion title="Recommended way to install and set up Aurotrone">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
     ```
 
     The installer starts guided onboarding for you, so there is no separate
@@ -56,7 +56,7 @@ where to run the Gateway see
   <Accordion title="I am stuck, fastest way to get unstuck">
     Use a local AI agent that can **see your machine**. Most "I'm stuck" cases are
     **local config or environment issues** a remote helper cannot inspect.
-    For official Aurotrone support, visit [community.o.ai](https://community.o.ai/).
+    For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/).
 
     - **Claude Code**: [https://www.anthropic.com/claude-code/](https://www.anthropic.com/claude-code/)
     - **OpenAI Codex**: [https://openai.com/codex/](https://openai.com/codex/)
@@ -65,7 +65,7 @@ where to run the Gateway see
     code + docs and reason about the exact version you run:
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
     ```
 
     Ask the agent to plan and supervise the fix step-by-step, then execute only the
@@ -106,7 +106,7 @@ where to run the Gateway see
     - Token source: `gateway.auth.token` (or `AUROTRONE_GATEWAY_TOKEN`).
     - Password source: `gateway.auth.password` (or `AUROTRONE_GATEWAY_PASSWORD`).
     - No shared secret configured yet? Run `aurotrone doctor --generate-gateway-token` (or `aurotrone doctor --fix --generate-gateway-token`).
-    - Windows PowerShell says running scripts is disabled? The bare command selected npm's `o.ps1` shim. Use [npm's `o.cmd`](/platforms/windows#powershell-execution-policy) instead of changing the execution policy.
+    - Windows PowerShell says running scripts is disabled? The bare command selected npm's `aurotrone.ps1` shim. Use [npm's `aurotrone.cmd`](/platforms/windows#powershell-execution-policy) instead of changing the execution policy.
 
     **Not on localhost:**
 
@@ -245,7 +245,7 @@ where to run the Gateway see
 
     **Important:** if you only commit/push your workspace to GitHub, you back up
     **memory + bootstrap files**, but not session history or auth. Those live under
-    `~/.aurotrone/` (for example `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`).
+    `~/.aurotrone/` (for example `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`).
 
     Related: [Migrating](/install/migrating), [Where things live on disk](/help/faq#where-things-live-on-disk),
     [Agent workspace](/concepts/agent-workspace), [Doctor](/gateway/doctor),
@@ -263,9 +263,9 @@ where to run the Gateway see
 
   </Accordion>
 
-  <Accordion title="Cannot access docs.o.ai (SSL error)">
-    Some Comcast/Xfinity connections incorrectly block `docs.o.ai` via Xfinity
-    Advanced Security. Disable it or allowlist `docs.o.ai`, then retry. Help us
+  <Accordion title="Cannot access docs.aurotrone.ai (SSL error)">
+    Some Comcast/Xfinity connections incorrectly block `docs.aurotrone.ai` via Xfinity
+    Advanced Security. Disable it or allowlist `docs.aurotrone.ai`, then retry. Help us
     get it unblocked: [https://spa.xfinity.com/check_url_status](https://spa.xfinity.com/check_url_status).
 
     Still blocked? Docs are mirrored on GitHub:
@@ -297,14 +297,14 @@ where to run the Gateway see
     One-liners (macOS/Linux):
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --beta
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --beta
     ```
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
     ```
 
-    Windows installer (PowerShell): `iwr -useb https://o.ai/install.ps1 | iex`
+    Windows installer (PowerShell): `iwr -useb https://aurotrone.ai/install.ps1 | iex`
 
     More detail: [Development channels](/install/development-channels) and [Installer flags](/install/installer).
 
@@ -325,7 +325,7 @@ where to run the Gateway see
     2. **Hackable (git) install (fresh machine):**
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
     ```
 
     Prefer a manual clone:
@@ -359,9 +359,9 @@ where to run the Gateway see
     Re-run with `--verbose`:
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --verbose
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --beta --verbose
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git --verbose
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --verbose
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --beta --verbose
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --verbose
     ```
 
     `install.ps1` has no dedicated verbose switch; wrap it in `Set-PSDebug -Trace 1` /
@@ -419,7 +419,7 @@ where to run the Gateway see
     your bot (or Claude/Codex) **from that folder** so it can read the repo and answer precisely.
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
     ```
 
     More detail: [Install](/install) and [Installer flags](/install/installer).

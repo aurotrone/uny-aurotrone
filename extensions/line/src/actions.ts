@@ -1,6 +1,6 @@
 import type { messagingApi } from "@line/bot-sdk";
-import { hasNonEmptyString, isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { hasNonEmptyString, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   LINE_FLEX_BUBBLE_MAX_BYTES,
   LINE_FLEX_CAROUSEL_MAX_BYTES,

@@ -16,7 +16,7 @@ import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js"
 import { setPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { runBeforeToolCallHook } from "../agent-tools.before-tool-call.js";
 import { markCodeModeControlTool } from "../code-mode-control-tools.js";
-import { resolveOPluginToolInputs } from "../o-tools.plugin-context.js";
+import { resolveAurotronePluginToolInputs } from "../aurotrone-tools.plugin-context.js";
 import { createSandboxTestContext } from "../sandbox/test-fixtures.js";
 import { createHostSandboxFsBridge } from "../test-helpers/host-sandbox-fs-bridge.js";
 import { runWithAgentWorkspaceReadiness } from "../workspace-readiness.js";
@@ -252,7 +252,7 @@ describe("agent harness workspace readiness and boundaries", () => {
   });
 
   it("does not remove existing shell policy from a non-Codex required-root harness", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-rooted-other-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-rooted-other-"));
     const { attempt } = await admittedAttempt("required-other", {
       workspaceDir: root,
       cwd: root,
@@ -271,7 +271,7 @@ describe("agent harness workspace readiness and boundaries", () => {
     }
   });
   it("serves no tool loopback under a required workspace floor it cannot apply", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-rooted-loopback-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-rooted-loopback-"));
     const { attempt } = await admittedAttempt("required-loopback", {
       workspaceDir: root,
       cwd: root,
@@ -288,7 +288,7 @@ describe("agent harness workspace readiness and boundaries", () => {
     }
   });
   it("opens the tool loopback on the attempt and options as they were handed over", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-loopback-snapshot-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-loopback-snapshot-"));
     const { attempt } = await admittedAttempt("loopback-snapshot", {
       workspaceDir: root,
       cwd: root,
@@ -321,7 +321,7 @@ describe("agent harness workspace readiness and boundaries", () => {
     }
   });
   it("supplies current user messages to tool loopback on normal and failover turns and clears them on internal or memory turns", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-loopback-excerpts-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-loopback-excerpts-"));
     try {
       const lastLoopbackCall = () =>
         (
@@ -366,7 +366,7 @@ describe("agent harness workspace readiness and boundaries", () => {
 
         committed = persistedMessage;
         expect(normalCall?.getCurrentUserMessages?.()).toEqual([persistedMessage]);
-        const { context } = resolveOPluginToolInputs({
+        const { context } = resolveAurotronePluginToolInputs({
           options: {
             getCurrentUserMessages: normalCall?.getCurrentUserMessages as never,
           },
@@ -392,7 +392,7 @@ describe("agent harness workspace readiness and boundaries", () => {
       try {
         await failoverHost.capabilities.openToolLoopback?.();
         const failoverCall = lastLoopbackCall();
-        const { context } = resolveOPluginToolInputs({
+        const { context } = resolveAurotronePluginToolInputs({
           options: {
             getCurrentUserMessages: failoverCall?.getCurrentUserMessages as never,
           },
@@ -436,7 +436,7 @@ describe("agent harness workspace readiness and boundaries", () => {
     }
   });
   it("retains callable prepared sandbox handles in a required-root surface", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-rooted-sandbox-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-rooted-sandbox-"));
     const bridge = createHostSandboxFsBridge(root);
     const runShellCommand = vi.fn(async () => ({
       stdout: Buffer.alloc(0),
@@ -491,7 +491,7 @@ describe("agent harness workspace readiness and boundaries", () => {
   });
 
   it("keeps required-root file tools and rejects shell and plugin root escapes", async () => {
-    const parent = fs.mkdtempSync(path.join(os.tmpdir(), "o-rooted-host-"));
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-rooted-host-"));
     const root = path.join(parent, "workshop");
     fs.mkdirSync(root);
     fs.writeFileSync(path.join(parent, "outside.txt"), "outside");
@@ -514,7 +514,7 @@ describe("agent harness workspace readiness and boundaries", () => {
           includeBaseCodingTools: true,
           includeShellTools: true,
           includeChannelTools: true,
-          includeOTools: true,
+          includeAurotroneTools: true,
           includePluginTools: true,
         },
       ]) {
@@ -558,7 +558,7 @@ describe("agent harness workspace readiness and boundaries", () => {
   });
 
   it("preserves a narrower read-only root inside the required workspace", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-rooted-policy-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-rooted-policy-"));
     const subset = path.join(root, "subset");
     fs.mkdirSync(subset);
     fs.writeFileSync(path.join(root, "sibling.txt"), "sibling");

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { MemorySearchResponse } from "o/plugin-sdk/control-ui";
+import type { MemorySearchResponse } from "aurotrone/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { memoriesView } from "./memories.tsx";

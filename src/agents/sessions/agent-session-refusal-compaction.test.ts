@@ -1,5 +1,5 @@
 import http from "node:http";
-import type { Context, Model, SimpleStreamOptions } from "o/plugin-sdk/llm";
+import type { Context, Model, SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { streamAnthropic } from "../../../packages/ai/src/providers/anthropic.js";
 import type { AssistantHistoryMessage } from "../../llm/types.js";

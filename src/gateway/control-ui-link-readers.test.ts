@@ -1,7 +1,7 @@
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PluginsUiDescriptorsResultSchema } from "../../packages/gateway-protocol/src/schema/plugins.js";

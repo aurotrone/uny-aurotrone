@@ -39,14 +39,14 @@ const turnBoundary = vi.hoisted(() => ({
   afterPrepare: undefined as (() => void | Promise<void>) | undefined,
   afterCommit: undefined as (() => void) | undefined,
 }));
-vi.mock("../state/o-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/o-agent-execution.js")>();
+vi.mock("../state/aurotrone-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/aurotrone-agent-execution.js")>();
   return {
     ...actual,
-    captureOAgentDatabaseExecutionAsync: async (
-      ...args: Parameters<typeof actual.captureOAgentDatabaseExecutionAsync>
-    ): ReturnType<typeof actual.captureOAgentDatabaseExecutionAsync> => {
-      const owner = await actual.captureOAgentDatabaseExecutionAsync(...args);
+    captureAurotroneAgentDatabaseExecutionAsync: async (
+      ...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecutionAsync>
+    ): ReturnType<typeof actual.captureAurotroneAgentDatabaseExecutionAsync> => {
+      const owner = await actual.captureAurotroneAgentDatabaseExecutionAsync(...args);
       return {
         ...owner,
         get fileIdentity() {

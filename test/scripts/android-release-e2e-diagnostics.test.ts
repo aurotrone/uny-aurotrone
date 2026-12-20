@@ -225,7 +225,7 @@ it("publishes known managed failures without messages, causes or arbitrary codes
 
 it("redacts native source locations", () => {
   expectNative(
-    "java.lang.AssertionError: private-token\n at ai.o.wear.AndroidReleaseWearTest.releasePhase(AndroidReleaseWearTest.kt:121)\n at private.Secret(secret.kt:5)\n at ai.o.release.ReleaseValidationUi.read(ReleaseValidationUi.kt:88)",
+    "java.lang.AssertionError: private-token\n at ai.aurotrone.wear.AndroidReleaseWearTest.releasePhase(AndroidReleaseWearTest.kt:121)\n at private.Secret(secret.kt:5)\n at ai.aurotrone.release.ReleaseValidationUi.read(ReleaseValidationUi.kt:88)",
     {
       class: "AssertionError",
       frames: [

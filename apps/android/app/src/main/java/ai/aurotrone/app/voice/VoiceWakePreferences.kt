@@ -1,6 +1,6 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
-import ai.o.app.takeUtf16Safe
+import ai.aurotrone.app.takeUtf16Safe
 
 internal object VoiceWakePreferences {
   val defaultTriggerWords: List<String> = listOf("aurotrone", "claude", "computer")

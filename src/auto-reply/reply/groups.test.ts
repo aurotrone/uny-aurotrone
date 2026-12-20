@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
@@ -12,7 +12,7 @@ type MentionGroups = Record<string, { requireMention: boolean }>;
 const slackConfig = (slack: {
   groups: MentionGroups;
   accounts?: Record<string, { groups: MentionGroups }>;
-}) => ({ channels: { slack } }) as unknown as OConfig;
+}) => ({ channels: { slack } }) as unknown as AurotroneConfig;
 
 function sourceContext(Provider: string, ChatType = "group", toolOnly = false) {
   return groups.buildSourceConversationContext({
@@ -29,7 +29,7 @@ function deliveredSession(channel: string, to: string, accountId?: string, threa
 }
 
 async function requireMentionForConversation(
-  params: Parameters<typeof prepareReplyConversation>[0] & { cfg: OConfig },
+  params: Parameters<typeof prepareReplyConversation>[0] & { cfg: AurotroneConfig },
 ) {
   const { cfg, ...input } = params;
   const currentGroups = await import("./groups.js");
@@ -231,7 +231,7 @@ it("preserves Telegram topics when resolving automation mention policy", async (
   const sessionEntry = deliveredSession("telegram", "-1001", undefined, 77);
   const resolveForThread = (messageThreadId: number) =>
     requireMentionForConversation({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       ctx: {
         Provider: "telegram",
         From: "heartbeat",
@@ -258,7 +258,7 @@ it("does not mix persisted room metadata across accounts", async () => {
 
   await expect(
     requireMentionForConversation({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       ctx: {
         Provider: "zalouser",
         From: "heartbeat",

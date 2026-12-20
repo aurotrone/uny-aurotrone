@@ -39,7 +39,7 @@ type InstallOptions = {
 };
 
 it("reads newly recorded packs after a worker read", async () => {
-  const stateDir = tempDirs.make("o-hook-installs-");
+  const stateDir = tempDirs.make("aurotrone-hook-installs-");
   const options = { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
   recordHookInstall({ hookId: "alpha", source: "npm" }, options);
   expect(await readHookInstallsAsync(options)).toMatchObject({ alpha: { source: "npm" } });
@@ -60,7 +60,7 @@ async function withHookInstallFixture(
     persist: (overrides: InstallOptions) => Promise<void>;
   }) => Promise<void>,
 ) {
-  const root = tempDirs.make("o-hook-commit-");
+  const root = tempDirs.make("aurotrone-hook-commit-");
   const stateDir = join(root, "state");
   const configPath = join(stateDir, "aurotrone.json");
   const sourceDir = join(root, "source");
@@ -194,7 +194,7 @@ it.each(
 );
 
 it("refuses compensation after its lifecycle lease has been replaced", async () => {
-  const root = tempDirs.make("o-hook-lease-");
+  const root = tempDirs.make("aurotrone-hook-lease-");
   const payload = join(root, "payload.txt");
   fs.writeFileSync(payload, "successor payload");
   await withEnvAsync({ AUROTRONE_STATE_DIR: join(root, "state") }, async () => {

@@ -551,7 +551,7 @@ export async function prepareImmutableUpdate(params: {
         : undefined;
     if (operator) {
       warn(
-        `The isolated build account is missing; building as ${operator.account} (uid ${operator.uid}, gid ${operator.gid}) (built-by: operator; isolation: none). See https://docs.o.ai/cli/update#immutable-release-installations for build-account provisioning status.`,
+        `The isolated build account is missing; building as ${operator.account} (uid ${operator.uid}, gid ${operator.gid}) (built-by: operator; isolation: none). See https://docs.aurotrone.ai/cli/update#immutable-release-installations for build-account provisioning status.`,
       );
     }
     return await withImmutableUpdateOwner(installation.root, async (assertOwner) => {

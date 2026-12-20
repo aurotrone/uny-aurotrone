@@ -12,12 +12,12 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import * as pluginScope from "../../plugins/runtime/gateway-request-scope.js";
 import { connectUserModelAccount } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { authorizationClient } from "../server-methods.authorization.test-support.js";
 import {
   readPreparedCatalog,
@@ -57,10 +57,10 @@ function modelsReader(
 it.each(["owner", "account"] as const)(
   "reprojects an in-flight models.list after %s publication",
   async (publication) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "model-list-replacement-" },
       async (state) => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: {
             entries: { main: {} },
             defaults: { model: "test/first@test:prepared", modelPolicy: { allow: ["test/*"] } },
@@ -143,10 +143,10 @@ it.each(["owner", "account"] as const)(
 it.each(["ambient", "configured", "personal"] as const)(
   "defers required-worker auth without hiding %s account failures",
   async (selection) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", prefix: "worker-model-picker-", env: WITHOUT_OPENAI_ENV_AUTH },
       async (state) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             defaults: {
               model: `openai/worker-default${selection === "configured" ? "@openai:chosen" : ""}`,
@@ -243,10 +243,10 @@ it.each(["ambient", "configured", "personal"] as const)(
 );
 
 it("publishes catalog status and policy changes while retaining a retired owner until replacement", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "model-list-projection-" },
     async (state) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: {} },
           defaults: { model: "test/first", modelPolicy: { allow: ["test/*"] } },
@@ -288,7 +288,7 @@ it("publishes catalog status and policy changes while retaining a retired owner 
         loadDeferred: unpreparedRead,
       });
       const read = modelsReader(context, params, client);
-      const publishConfig = async (next: OConfig) => {
+      const publishConfig = async (next: AurotroneConfig) => {
         currentConfig = next;
         setRuntimeConfigSnapshot(next, next);
         harness.setConfig(next);
@@ -367,7 +367,7 @@ it("publishes catalog status and policy changes while retaining a retired owner 
 });
 
 it("isolates saved account and runtime choices between sessions", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       layout: "state-only",
       prefix: "session-model-list-reads-",
@@ -378,7 +378,7 @@ it("isolates saved account and runtime choices between sessions", async () => {
       const catalog = Array.from({ length: 9 }, (_, index) =>
         catalogEntry(`gpt-fixture-${index}`, "openai-responses"),
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: {} },
           defaults: {
@@ -541,10 +541,10 @@ it("isolates saved account and runtime choices between sessions", async () => {
 });
 
 it("keeps default snapshots distinct from user selections in the prepared session catalog", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "default-session-model-list-", env: WITHOUT_OPENAI_ENV_AUTH },
     async (state) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: {} },
           defaults: {

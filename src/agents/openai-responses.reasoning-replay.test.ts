@@ -1,7 +1,7 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
-import { stream } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import { stream } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { expect, it } from "vitest";
 import { makeTextToolResult } from "../../test/helpers/text-tool-result.js";

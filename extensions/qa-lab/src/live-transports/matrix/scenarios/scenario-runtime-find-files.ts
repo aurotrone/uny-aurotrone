@@ -1,5 +1,5 @@
 import path from "node:path";
-import { walkRootDirectory } from "o/plugin-sdk/root-walk";
+import { walkRootDirectory } from "aurotrone/plugin-sdk/root-walk";
 
 export async function findMatrixStateDatabases(rootDir: string): Promise<string[]> {
   const matches: string[] = [];
@@ -13,7 +13,7 @@ export async function findMatrixStateDatabases(rootDir: string): Promise<string[
           ? "skip-subtree"
           : "include",
     })) {
-      if (entry.kind === "file" && path.posix.basename(entry.relativePath) === "o.sqlite") {
+      if (entry.kind === "file" && path.posix.basename(entry.relativePath) === "aurotrone.sqlite") {
         matches.push(path.join(rootDir, entry.relativePath));
       }
     }

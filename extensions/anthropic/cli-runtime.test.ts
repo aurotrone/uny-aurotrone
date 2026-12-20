@@ -7,15 +7,15 @@ import type {
   CliBackendMessageInjection,
   CliBackendToolPermissionResult,
   CliBackendTurnStatus,
-} from "o/plugin-sdk/cli-backend";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as stdio from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/cli-backend";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as stdio from "aurotrone/plugin-sdk/process-runtime";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { CLAUDE_PROTOCOL_FIXTURE } from "./cli-runtime.protocol.test-support.js";
 import {
@@ -28,7 +28,7 @@ import {
 } from "./cli-runtime.test-support.js";
 import { executeClaudeCli, type ClaudeCliExecuteContext } from "./cli.runtime.js";
 
-const harness = createCliTestHarness("o-claude-protocol-");
+const harness = createCliTestHarness("aurotrone-claude-protocol-");
 const createLiveSession = harness.liveSession.bind(harness);
 const INPUT = "synthetic user input";
 const SYSTEM = "synthetic operator instructions";
@@ -124,9 +124,9 @@ function expectFinalResults(records: Record<string, unknown>[], count?: number) 
     expect(results).toHaveLength(count);
   }
   for (const interim of results.slice(0, -1)) {
-    expect(interim).toHaveProperty("o_interim_result", true);
+    expect(interim).toHaveProperty("aurotrone_interim_result", true);
   }
-  expect(results.at(-1)).not.toHaveProperty("o_interim_result");
+  expect(results.at(-1)).not.toHaveProperty("aurotrone_interim_result");
 }
 
 async function expectWarmResume(
@@ -336,7 +336,7 @@ describe("Claude native stdio boundary", () => {
         }
         results.push(record);
         if (results.length === 1) {
-          expect(record).toHaveProperty("o_interim_result", true);
+          expect(record).toHaveProperty("aurotrone_interim_result", true);
           expect(context.liveSession.current()?.isIdle()).toBe(false);
           release.resolve(decision);
         }
@@ -652,7 +652,7 @@ describe("Claude native stdio boundary", () => {
       sessionId: SESSION_ID,
       useResume: true,
       promptContext: { prependContext: "private prefix", appendContext: "private suffix" },
-      toolAvailability: { native: ["Read"], discovery: ["ToolSearch"], Aurotrone: ["message"] },
+      toolAvailability: { native: ["Read"], discovery: ["ToolSearch"], openAuro: ["message"] },
     });
     context.env.CLAUDE_FIXTURE_MCP_SERVERS = JSON.stringify([
       { name: "optional-server", status: "failed" },
@@ -668,7 +668,7 @@ describe("Claude native stdio boundary", () => {
       "bypassPermissions",
       "--allowedTools",
       "Bash",
-      "mcp__o__*",
+      "mcp__aurotrone__*",
     ];
     const detail = await runDetail(context);
     const args = detail.argv as string[];
@@ -692,7 +692,7 @@ describe("Claude native stdio boundary", () => {
     expect([flag("--permission-mode"), flag("--tools"), flag("--allowedTools")]).toEqual([
       ["default"],
       ["Read", "ToolSearch"],
-      ["mcp__o__message"],
+      ["mcp__aurotrone__message"],
     ]);
     expect(detail).toMatchObject({
       initialize: { systemPrompt: SYSTEM, excludeDynamicSections: true },
@@ -1022,7 +1022,7 @@ describe("Claude native stdio boundary", () => {
     for (const useResume of [false, true]) {
       const records = await collect(context, { useResume });
       expect(records.at(-1)).toMatchObject({ type: "result", ...expected });
-      expect(records.at(-1)).not.toHaveProperty("o_interim_result");
+      expect(records.at(-1)).not.toHaveProperty("aurotrone_interim_result");
       const pid = Number(await readFixture(context, "fixture.pid"));
       expectRetired(context, pid);
       expect(pid).not.toBe(previousPid);

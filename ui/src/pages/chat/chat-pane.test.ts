@@ -181,7 +181,7 @@ describe("chat pane header state", () => {
       await pending;
 
       expect(deleteOne).not.toHaveBeenCalled();
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
       expect(showToast).toHaveBeenCalledWith({
         severity: "error",
         message: t("sessionsView.deleteSessionStale", { session: "Current session" }),
@@ -221,11 +221,11 @@ describe("chat pane header state", () => {
           change === "leaves" ? [] : [{ ...session, sidebarParentKey: "agent:main:parent" }];
         catalogWrite.resolve("completed");
         await vi.waitFor(() =>
-          expect(document.body.querySelector("o-modal-dialog [role=alert]")).not.toBeNull(),
+          expect(document.body.querySelector("aurotrone-modal-dialog [role=alert]")).not.toBeNull(),
         );
         expect((await waitForInputDialog()).value).toBe("Projects");
         document.body
-          .querySelector<HTMLButtonElement>('o-modal-dialog button[type="button"]')
+          .querySelector<HTMLButtonElement>('aurotrone-modal-dialog button[type="button"]')
           ?.click();
         await pending;
 
@@ -297,10 +297,10 @@ describe("chat pane header state", () => {
     const { pane } = createTestChatPane({ sessions: createSessionCapabilityFixture() });
     const copy = vi.spyOn(clipboard, "copyToClipboard").mockResolvedValue(true);
     onTestFinished(() => copy.mockRestore());
-    pane.handleHeaderMenuAction("copy-path", workspaceSession, "/src/o", "feature/header");
-    pane.handleHeaderMenuAction("copy-branch", workspaceSession, "/src/o", "feature/header");
+    pane.handleHeaderMenuAction("copy-path", workspaceSession, "/src/aurotrone", "feature/header");
+    pane.handleHeaderMenuAction("copy-branch", workspaceSession, "/src/aurotrone", "feature/header");
     await Promise.resolve();
-    expect(copy).toHaveBeenNthCalledWith(1, "/src/o");
+    expect(copy).toHaveBeenNthCalledWith(1, "/src/aurotrone");
     expect(copy).toHaveBeenNthCalledWith(2, "feature/header");
   });
 
@@ -311,7 +311,7 @@ describe("chat pane header state", () => {
     const copy = vi.spyOn(clipboard, "copyToClipboard").mockResolvedValue(false);
     onTestFinished(() => copy.mockRestore());
 
-    pane.handleHeaderMenuAction("copy-path", workspaceSession, "/src/o", "feature/header");
+    pane.handleHeaderMenuAction("copy-path", workspaceSession, "/src/aurotrone", "feature/header");
 
     await vi.waitFor(() => expect(state.chatError).toBe("Couldn’t copy. Try again."));
     flush();
@@ -344,7 +344,7 @@ describe("chat pane header state", () => {
       });
     const { pane } = createPaneWithRequest(request);
     const session = sessionRow("agent:main:worktree", {
-      worktree: { id: "wt-1", branch: "feature", repoRoot: "/src/o" },
+      worktree: { id: "wt-1", branch: "feature", repoRoot: "/src/aurotrone" },
     });
     await pane.loadHeaderMenuData(session, "/src/default", true);
     await pane.loadHeaderMenuData(session, "/src/default", true);
@@ -358,8 +358,8 @@ describe("chat pane header state", () => {
       .mockResolvedValueOnce({ headBranch: "feature/header" });
     const { pane } = createPaneWithRequest(request);
     const session = sessionRow("agent:main:plain");
-    await pane.loadHeaderMenuData(session, "/src/o", true);
-    await pane.loadHeaderMenuData(session, "/src/o", true);
+    await pane.loadHeaderMenuData(session, "/src/aurotrone", true);
+    await pane.loadHeaderMenuData(session, "/src/aurotrone", true);
     expect(request).toHaveBeenCalledTimes(2);
   });
 
@@ -389,7 +389,7 @@ describe("chat pane header state", () => {
     });
     const { pane } = createPaneWithRequest(request);
     const worktreeRow = sessionRow("agent:main:reused", {
-      worktree: { id: "wt-1", branch: "feature", repoRoot: "/src/o" },
+      worktree: { id: "wt-1", branch: "feature", repoRoot: "/src/aurotrone" },
     });
     await pane.loadHeaderMenuData(worktreeRow, "/src/agent-workspace", true);
 
@@ -408,7 +408,7 @@ describe("chat pane header state", () => {
     const dispatched = sessionRow("agent:main:moves", {
       placement: { state: "active" } as GatewaySessionRow["placement"],
     });
-    await pane.loadHeaderMenuData(dispatched, "/src/o", true);
+    await pane.loadHeaderMenuData(dispatched, "/src/aurotrone", true);
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -419,15 +419,15 @@ describe("chat pane header state", () => {
       .mockResolvedValueOnce({ headBranch: "feature/next" });
     const { pane } = createPaneWithRequest(request);
     const session = sessionRow("agent:main:plain");
-    await pane.loadHeaderMenuData(session, "/src/o", true);
-    await pane.loadHeaderMenuData(session, "/src/o", true);
+    await pane.loadHeaderMenuData(session, "/src/aurotrone", true);
+    await pane.loadHeaderMenuData(session, "/src/aurotrone", true);
     expect(request).toHaveBeenCalledTimes(2);
   });
 
   it("surfaces resolved reveal failures in the chat error", async () => {
     const request = vi.fn(async () => ({ ok: false, error: "No desktop available." }));
     const { pane, state } = createPaneWithRequest(request);
-    pane.handleHeaderMenuAction("reveal", workspaceSession, "/src/o", null);
+    pane.handleHeaderMenuAction("reveal", workspaceSession, "/src/aurotrone", null);
     await vi.waitFor(() => expect(state.chatError).toBe("No desktop available."));
     expect(state.lastError).toBe(state.chatError);
   });
@@ -452,7 +452,7 @@ describe("chat pane header state", () => {
     const { pane, state } = createPaneWithRequest(
       makeRequestMock({ "sessions.files.reveal": request }),
     );
-    pane.handleHeaderMenuAction("reveal", workspaceSession, "/src/o", null);
+    pane.handleHeaderMenuAction("reveal", workspaceSession, "/src/aurotrone", null);
     await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
     retire(pane);
     revealed.resolve({ ok: false, error: "No desktop available." });
@@ -467,7 +467,7 @@ describe("chat pane initialization", () => {
   it("sets the pane route before attaching outbox projection", () => {
     // SAFETY: The test host forwards the fixture controller surface.
     const pane = createPaneTestHost(
-      "o-chat-runtime-test",
+      "aurotrone-chat-runtime-test",
       ChatPaneRuntime,
     ) as unknown as TestChatPane;
     const targetSessionKey = "agent:main:pane-b";
@@ -496,7 +496,7 @@ describe("chat pane initialization", () => {
   it("hydrates a new split pane from the shared session snapshot before startup", () => {
     // SAFETY: The test host forwards the fixture controller surface.
     const pane = createPaneTestHost(
-      "o-chat-runtime-test",
+      "aurotrone-chat-runtime-test",
       ChatPaneRuntime,
     ) as unknown as TestChatPane;
     const targetSessionKey = "agent:main:pane-b";
@@ -557,7 +557,7 @@ describe("chat pane initialization", () => {
       await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
       window.dispatchEvent(
         new StorageEvent("storage", {
-          key: "o.control.chatSnapshots.invalidate.v1",
+          key: "aurotrone.control.chatSnapshots.invalidate.v1",
           newValue: "other-tab",
         }),
       );
@@ -728,7 +728,7 @@ describe("chat pane keyboard shortcuts", () => {
     const canvasContent: SidebarContent = {
       kind: "canvas",
       docId: "canvas-1",
-      entryUrl: "/__o__/canvas/canvas-1/index.html",
+      entryUrl: "/__aurotrone__/canvas/canvas-1/index.html",
     };
     pane.active = true;
     state.connected = false;

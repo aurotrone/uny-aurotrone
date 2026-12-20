@@ -4,10 +4,10 @@ import { inspect } from "node:util";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadInstalledPluginIndexInstallRecords } from "../plugins/installed-plugin-index-records.js";
 import * as securityEvents from "../plugins/security-events.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { snapshotTemplateDependencyDirectory } from "./dependency-directory.js";
 import { buildTemplateAddPlan } from "./lifecycle.js";
@@ -33,7 +33,7 @@ vi.mock("../process/exec.js", async (original) => {
 });
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   io.run.mockReset();
 });
@@ -61,7 +61,7 @@ it.each([
       dependencies: { "fixture-dependency": "1.0.0" },
       aurotrone: { extensions: ["./index.js"] },
     });
-    writeJsonFile(path.join(plugin, "o.plugin.json"), {
+    writeJsonFile(path.join(plugin, "aurotrone.plugin.json"), {
       id: "checked",
       configSchema: { type: "object", properties: {} },
     });
@@ -71,7 +71,7 @@ it.each([
     );
     const policy = path.join(root, "policy.cjs");
     await fs.writeFile(policy, "// Synthetic operator policy executable.\n", { mode: 0o700 });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       security: {
         installPolicy: {
           enabled: true,
@@ -268,7 +268,7 @@ it("previews a bundled plugin without installing its dependencies when no packag
     dependencies: { "fixture-dependency": "1.0.0" },
     aurotrone: { extensions: ["./index.js"] },
   });
-  writeJsonFile(path.join(plugin, "o.plugin.json"), {
+  writeJsonFile(path.join(plugin, "aurotrone.plugin.json"), {
     id: "checked",
     configSchema: { type: "object", properties: {} },
   });

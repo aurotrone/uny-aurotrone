@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import type { MessagePresentationButton } from "o/plugin-sdk/interactive-runtime";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import type { MessagePresentationButton } from "aurotrone/plugin-sdk/interactive-runtime";
 import {
   addTestHook,
   initializeGlobalHookRunner,
@@ -12,15 +12,15 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { getSessionBindingService } from "o/plugin-sdk/session-binding-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
-  createOTestState,
-  withOTestState,
-  type OTestState,
-} from "o/plugin-sdk/test-state";
+  createAurotroneTestState,
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "aurotrone/plugin-sdk/test-state";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { getOrCreateAccountThrottler } from "./account-throttler.js";
 import { apiThrottler } from "./bot.runtime.js";
@@ -72,19 +72,19 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   const requestFields = (index = 0) => requests[index]!.fields;
   const expectFields = (expected: Record<string, unknown>, index = 0) =>
     expect(requestFields(index)).toMatchObject(expected);
-  type TelegramConfig = NonNullable<NonNullable<OConfig["channels"]>["telegram"]>;
+  type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
   const accountConfig = (
     name: string,
     account: NonNullable<TelegramConfig["accounts"]>[string],
     defaults: TelegramConfig = {},
-  ): OConfig => ({ channels: { telegram: { ...defaults, accounts: { [name]: account } } } });
+  ): AurotroneConfig => ({ channels: { telegram: { ...defaults, accounts: { [name]: account } } } });
   const registeredSend = telegramPlugin.message!.send!.payload!;
   type PayloadOptions = Parameters<typeof registeredSend>[0];
   const sendPayload = (
     body: PayloadOptions["payload"],
     options: Partial<Omit<PayloadOptions, "payload">> = {},
   ) => registeredSend({ cfg, to: "123", text: body.text ?? "", payload: body, ...options });
-  let actionCfg: OConfig;
+  let actionCfg: AurotroneConfig;
   const action = (
     name: ChannelMessageActionContext["action"],
     params: Record<string, unknown>,
@@ -212,7 +212,7 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   });
 
   it("rejects ambiguous account ownership before dispatch and sends with an explicit owner", async () => {
-    const ownerCfg: OConfig = {
+    const ownerCfg: AurotroneConfig = {
       ...cfg,
       agents: { ownership: "explicit", entries: { main: {}, other: {} } },
     };
@@ -276,7 +276,7 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   );
 
   it.each(["host", "legacy", "album"])("keeps %s media under host custody", async (mode) => {
-    await withOTestState({ prefix: "telegram-registered-media-" }, async () => {
+    await withAurotroneTestState({ prefix: "telegram-registered-media-" }, async () => {
       setActivePluginRegistry(telegramRegistry());
       const selectedCfg = accountConfig(
         "media",
@@ -530,9 +530,9 @@ describe("Telegram registered adapter conformance over HTTP", () => {
   });
 
   describe("registered durable action delivery", () => {
-    let state: OTestState;
+    let state: AurotroneTestState;
     beforeEach(async () => {
-      state = await createOTestState({ layout: "state-only", prefix: "telegram-actions-" });
+      state = await createAurotroneTestState({ layout: "state-only", prefix: "telegram-actions-" });
       actionCfg = structuredClone(cfg);
       actionCfg.session = { store: path.join(state.stateDir, "{agentId}", "sessions.json") };
       setTelegramPluginStateRuntimeForTests();

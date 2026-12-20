@@ -24,7 +24,7 @@ of adding a second request.
 
 These reports help inform maintenance priorities. They do not measure individual
 plugin invocations, messages, model requests, or active users. The hosted service
-publishes a [collection disclosure](https://telemetry.o.ai/), not usage aggregates.
+publishes a [collection disclosure](https://telemetry.aurotrone.ai/), not usage aggregates.
 
 Declining feature statistics does not disable any Aurotrone features.
 
@@ -36,7 +36,7 @@ Declining feature statistics does not disable any Aurotrone features.
 | Only feature statistics and installation counts.                                                                                                                | `aurotrone telemetry off`, `telemetry.enabled: false`, or `DO_NOT_TRACK=1`.                                                      | Daily update checks, including approximate location in their analytics records, and update outcomes are not disabled. |
 | AuroHub install reporting and analytics attribution on Control UI plugin searches.                                                                              | `AUROHUB_DISABLE_TELEMETRY=1` in each process that uses AuroHub. See [AuroHub telemetry](/aurohub/telemetry).                   | Searches still send their queries to AuroHub to return results.                                                       |
 | Operator-configured OpenTelemetry exports.                                                                                                                      | See [Disable OpenTelemetry export](/gateway/opentelemetry/setup#disable).                                                       | Gateway update telemetry and AuroHub use their own controls.                                                          |
-| Aurotrone website analytics.                                                                                                                                     | See the [website privacy policy](https://o.ai/privacy).                                                                  | Website preferences do not change Gateway or AuroHub settings.                                                        |
+| Aurotrone website analytics.                                                                                                                                     | See the [website privacy policy](https://aurotrone.ai/privacy).                                                                  | Website preferences do not change Gateway or AuroHub settings.                                                        |
 
 There is no built-in setting to keep the hosted daily update check while
 preventing its analytics record. Opting out stops future reporting; it does not
@@ -77,8 +77,8 @@ location information.
 The default request is:
 
 ```http
-GET https://telemetry.o.ai/api/latest-version
-User-Agent: o/2026.8.2 (darwin; node/26.0.1; arm64; gateway)
+GET https://telemetry.aurotrone.ai/api/latest-version
+User-Agent: aurotrone/2026.8.2 (darwin; node/26.0.1; arm64; gateway)
 ```
 
 The `User-Agent` contains the Aurotrone version, operating system, Node.js
@@ -100,7 +100,7 @@ a newer release appears within an hour of the daily check that found it.
 
 For testing or self-hosting, set `AUROTRONE_TELEMETRY_ENDPOINT` to your complete
 replacement endpoint URL. The public server source is available at
-[o/telemetry](https://github.com/o/telemetry).
+[aurotrone/telemetry](https://github.com/aurotrone/telemetry).
 
 ## Identifier-free installation counting
 
@@ -108,7 +108,7 @@ The daily GET and schema-1 feature POST carry **no installation-count metadata**
 A configured receiver advertises support only on a successful update response:
 
 ```http
-O-Installation-Count: 1;20688
+Aurotrone-Installation-Count: 1;20688
 Cache-Control: no-store
 ```
 
@@ -121,9 +121,9 @@ After validating a fresh HTTP 200 version answer, an eligible client can send
 one separate request to the same endpoint:
 
 ```http
-POST https://telemetry.o.ai/api/latest-version
-User-Agent: o-installation-count/1
-O-Installation-Count: 1;20688;31
+POST https://telemetry.aurotrone.ai/api/latest-version
+User-Agent: aurotrone-installation-count/1
+Aurotrone-Installation-Count: 1;20688;31
 ```
 
 This POST has **no body**. It sends no Aurotrone version, platform, feature
@@ -184,7 +184,7 @@ No additional client payload or prompt is needed.
 Analytics Engine retains records for **three months**.
 
 This section describes the hosted service at
-[telemetry.o.ai](https://telemetry.o.ai). A replacement endpoint
+[telemetry.aurotrone.ai](https://telemetry.aurotrone.ai). A replacement endpoint
 configured with `AUROTRONE_TELEMETRY_ENDPOINT` can use different infrastructure
 and processing or storage policies.
 
@@ -321,13 +321,13 @@ outcome POST. Unreadable or invalid configuration fails closed.
 
 One outcome attempt can follow a settled success, failure, or rollback. It first
 sends a payload-free `HEAD` to the configured endpoint. Only `204` with
-`O-Update-Results: 2` permits a schema-2 `update_result` POST. Legacy
+`Aurotrone-Update-Results: 2` permits a schema-2 `update_result` POST. Legacy
 receivers reject the probe without receiving outcome data; unconfigured receivers
 do not advertise support. The probe and POST share one three-second deadline.
 It uses the same complete `AUROTRONE_TELEMETRY_ENDPOINT` URL (the Foundation endpoint
 by default), without falling back to another server. The daily GET and schema-1
 feature POST remain unchanged. The outcome request has a fixed
-`User-Agent: o-update-result/1` and does not follow redirects.
+`User-Agent: aurotrone-update-result/1` and does not follow redirects.
 
 The closed payload contains public release-shaped from/target/resulting/running
 versions, fixed OS and architecture, install method and channel, a coarse duration
@@ -391,7 +391,7 @@ Abandonment diagnoses are not submitted because they can subsequently be repaire
 Aurotrone suppresses Gateway update telemetry to the hosted receiver when the
 `CI` environment variable is truthy. A custom `AUROTRONE_TELEMETRY_ENDPOINT` can exercise daily
 checks against a test receiver in CI, but explicitly pointing it at
-`telemetry.o.ai` does not override suppression. CI requests to test
+`telemetry.aurotrone.ai` does not override suppression. CI requests to test
 receivers do not follow redirects, so a receiver cannot redirect them to
 production. [Update outcomes](#update-outcomes) stay suppressed in CI even with a
 custom endpoint.

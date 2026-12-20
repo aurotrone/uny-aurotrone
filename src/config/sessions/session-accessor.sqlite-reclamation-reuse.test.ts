@@ -14,34 +14,34 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  claimOAgentDatabaseLease,
-  invalidateOAgentDatabaseIntegrityBeforeMutation,
-  releaseOAgentDatabaseLease,
-  type OAgentDatabaseWorkerLeaseReceipt,
-} from "../../state/o-agent-db-lease.js";
+  claimAurotroneAgentDatabaseLease,
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation,
+  releaseAurotroneAgentDatabaseLease,
+  type AurotroneAgentDatabaseWorkerLeaseReceipt,
+} from "../../state/aurotrone-agent-db-lease.js";
 import {
-  getOAgentDatabaseValidation,
-  getOAgentDatabaseValidationForTransfer,
-  invalidateOAgentDatabaseValidation,
-  setOAgentDatabaseValidation,
-  type OAgentDatabaseValidation,
-} from "../../state/o-agent-db-validation-cache.js";
-import { withOAgentDatabaseWrite } from "../../state/o-agent-db-write.js";
+  getAurotroneAgentDatabaseValidation,
+  getAurotroneAgentDatabaseValidationForTransfer,
+  invalidateAurotroneAgentDatabaseValidation,
+  setAurotroneAgentDatabaseValidation,
+  type AurotroneAgentDatabaseValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
+import { withAurotroneAgentDatabaseWrite } from "../../state/aurotrone-agent-db-write.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { captureOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { loadTranscriptEvents } from "./session-accessor.js";
 import * as archiveWorker from "./session-accessor.sqlite-archive.js";
@@ -75,7 +75,7 @@ vi.mock("node:diagnostics_channel", async (importOriginal) => {
   return {
     ...actual,
     channel: (name: string | symbol) =>
-      name === "o.memory.critical" ? pressure : actual.channel(name),
+      name === "aurotrone.memory.critical" ? pressure : actual.channel(name),
   };
 });
 vi.mock("node:worker_threads", async (importOriginal) => {
@@ -139,10 +139,10 @@ afterEach(async () => {
   vi.useRealTimers();
   resetGatewayWorkAdmission();
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
   vi.unstubAllEnvs();
 });
@@ -151,10 +151,10 @@ test.each(["two-leases-missing", "revoked-after-open"] as const)(
   "reclamation keeps native-only admission bounded with missing or revoked proof (%s)",
   async (proof) => {
     const { database, options, plans, scopes } = createFixture(["victim"]);
-    closeOAgentDatabasesForTest(options.env.AUROTRONE_STATE_DIR);
+    closeAurotroneAgentDatabasesForTest(options.env.AUROTRONE_STATE_DIR);
     validation.admissionPath = database.path;
     const source = createNativeReclamationSource(options);
-    const execution = captureOAgentDatabaseExecution({ ...options, path: database.path });
+    const execution = captureAurotroneAgentDatabaseExecution({ ...options, path: database.path });
     const enter = vi.fn(async () => "opened");
     let peerLease: string | undefined;
     try {
@@ -163,15 +163,15 @@ test.each(["two-leases-missing", "revoked-after-open"] as const)(
       expect(loadSessionEntryReadOnly(scopes[0]!)).toMatchObject({ sessionId: "victim" });
       if (proof === "two-leases-missing") {
         const before = readSqliteDatabaseIntegrityVerification(database.path);
-        peerLease = claimOAgentDatabaseLease({ ...options, path: database.path });
+        peerLease = claimAurotroneAgentDatabaseLease({ ...options, path: database.path });
         expect(readSqliteDatabaseIntegrityVerification(database.path)).toEqual(before);
       }
-      expect(getOAgentDatabaseIfOpen(options)).toBeUndefined();
-      const transferred = getOAgentDatabaseValidationForTransfer(database);
+      expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
+      const transferred = getAurotroneAgentDatabaseValidationForTransfer(database);
       expect(transferred).toBeDefined();
       expect(Atomics.load(new Int32Array(transferred!.valid), 0)).toBe(1);
       if (proof === "revoked-after-open") {
-        invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
+        invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
       }
       await expect(reclaim({ plan: plans[0]! })).resolves.toMatchObject(removedArtifact);
       expect(fullChecks()).toBe(0);
@@ -179,10 +179,10 @@ test.each(["two-leases-missing", "revoked-after-open"] as const)(
     } finally {
       try {
         await execution.release();
-        await closeOAgentDatabaseByPathAsync(database.path);
+        await closeAurotroneAgentDatabaseByPathAsync(database.path);
       } finally {
         if (peerLease) {
-          releaseOAgentDatabaseLease(peerLease, options, "read-only");
+          releaseAurotroneAgentDatabaseLease(peerLease, options, "read-only");
         }
       }
     }
@@ -191,30 +191,30 @@ test.each(["two-leases-missing", "revoked-after-open"] as const)(
 
 test("warm Worker results cannot revive proof invalidated after a competing parent verification", async () => {
   const { database, plans } = createFixture();
-  invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
+  invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
   const observed: {
-    worker?: OAgentDatabaseValidation;
-    parent?: OAgentDatabaseValidation;
+    worker?: AurotroneAgentDatabaseValidation;
+    parent?: AurotroneAgentDatabaseValidation;
   } = {};
   const spawned = observeReclamationWorkers((worker) => {
     worker.prependListener("message", (message: SqliteReclamationWorkerMessage) => {
       if (message.type === "reclaimed" && message.operationId === 1) {
         observed.worker = message.validation;
-        observed.parent = setOAgentDatabaseValidation(database);
+        observed.parent = setAurotroneAgentDatabaseValidation(database);
       }
     });
   });
   await reclaim({ plan: plans[0]! });
   expect(observed.worker).toBeDefined();
   expect(observed.parent).toBeDefined();
-  expect(getOAgentDatabaseValidation(database)).toBe(observed.parent);
+  expect(getAurotroneAgentDatabaseValidation(database)).toBe(observed.parent);
 
-  invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
+  invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
   expect(Atomics.load(new Int32Array(observed.worker!.valid), 0)).toBe(1);
   expect(Atomics.load(new Int32Array(observed.parent!.valid), 0)).toBe(0);
   await reclaim({ plan: plans[1]! });
   expect(spawned).toHaveLength(1);
-  expect(getOAgentDatabaseValidation(database)).toBeUndefined();
+  expect(getAurotroneAgentDatabaseValidation(database)).toBeUndefined();
 });
 
 test.each([
@@ -225,7 +225,7 @@ test.each([
   async ({ cold, agentId }) => {
     const fixture = createFixture(undefined, agentId);
     const { options, database, plans, scopes } = fixture;
-    invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
+    invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
     validation.admissionPath = database.path;
     const leases = observeReclamationLeaseReceipts(database);
     const spawned = observeReclamationWorkers(leases.onSpawn);
@@ -234,7 +234,7 @@ test.each([
     try {
       for (const [index, plan] of plans.entries()) {
         if (cold && index === 1) {
-          expect(await closeOAgentDatabaseByPathAsync(database.path)).toBe(true);
+          expect(await closeAurotroneAgentDatabaseByPathAsync(database.path)).toBe(true);
           expect(spawned[0]?.threadId).toBe(-1);
           expect(leasesFor(fixture)).toHaveLength(0);
         }
@@ -263,7 +263,7 @@ test.each([
         expect(diagnostics[1]?.workerThreadId).toBe(diagnostics[0]?.workerThreadId);
       }
       if (cold) {
-        expect(getOAgentDatabaseIfOpen(options)).toBeUndefined();
+        expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
       }
       const { admittedLeaseId, reclamationLeaseId } = leases.read();
       if (!reclamationLeaseId) {
@@ -276,7 +276,7 @@ test.each([
         new Set(cold ? [reclamationLeaseId] : [admittedLeaseId, reclamationLeaseId]),
       );
     } finally {
-      await closeOAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
     }
     expect(spawned.every((worker) => worker.threadId === -1)).toBe(true);
     expect(leasesFor(fixture)).toHaveLength(0);
@@ -293,7 +293,7 @@ test("rejects a revoked retained claim on the reused Worker's next admission", a
       execute({
         ...params,
         withWriteAdmission: async (...args) => {
-          revoked = closeOAgentDatabaseByPath(database.path);
+          revoked = closeAurotroneAgentDatabaseByPath(database.path);
           return params.withWriteAdmission(...args);
         },
       }),
@@ -310,8 +310,8 @@ test.each(["path", "root"] as const)(
   "cancels queued cold reclamation before unrelated work settles during %s retirement",
   async (retirement) => {
     const fixture = createFixture();
-    await closeOAgentDatabaseByPathAsync(fixture.database.path);
-    expect(getOAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
+    await closeAurotroneAgentDatabaseByPathAsync(fixture.database.path);
+    expect(getAurotroneAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
     const spawned = observeReclamationWorkers();
     const enteredQueue = createDeferredCore();
     const releaseQueue = createDeferredCore();
@@ -345,8 +345,8 @@ test.each(["path", "root"] as const)(
       expect(assertCurrent).not.toThrow();
       closing =
         retirement === "path"
-          ? closeOAgentDatabaseByPathAsync(fixture.database.path)
-          : closeOAgentDatabasesAsync(fixture.options.env.AUROTRONE_STATE_DIR);
+          ? closeAurotroneAgentDatabaseByPathAsync(fixture.database.path)
+          : closeAurotroneAgentDatabasesAsync(fixture.options.env.AUROTRONE_STATE_DIR);
       expect(assertCurrent).toThrow("SQLite mutation Worker request was revoked");
       expect(spawned).toHaveLength(0);
       expect(unrelatedSettled).toBe(false);
@@ -371,7 +371,7 @@ test.each(["path", "root"] as const)(
 );
 
 test("retains reclamation Workers across alternating databases and retires all idle heaps under pressure", async () => {
-  const pressure = channel("o.memory.critical");
+  const pressure = channel("aurotrone.memory.critical");
   expect(pressure.hasSubscribers).toBe(false);
   const fixtures = [createFixture(), createFixture()];
   const spawned = observeReclamationWorkers();
@@ -398,11 +398,11 @@ test("retains reclamation Workers across alternating databases and retires all i
   const retired = Promise.all(spawned.map((worker) => once(worker, "exit")));
   pressure.publish({});
   await retired;
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   for (const fixture of fixtures) {
     expect(leasesFor(fixture)).toHaveLength(0);
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(pressure.hasSubscribers).toBe(false);
 
   const fixture = fixtures[0]!;
@@ -412,8 +412,8 @@ test("retains reclamation Workers across alternating databases and retires all i
   const reopenedExit = once(spawned[2]!, "exit");
   pressure.publish({});
   await reopenedExit;
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(pressure.hasSubscribers).toBe(false);
 });
 
@@ -502,8 +502,8 @@ test("keeps a failed capacity retirement owned until retry before admitting anot
 test("joins explicit Worker retirement before opening a different agent store", async () => {
   const first = createFixture();
   const second = createFixture();
-  invalidateOAgentDatabaseValidation(first.database.path, "a maintenance write");
-  invalidateOAgentDatabaseValidation(second.database.path, "a maintenance write");
+  invalidateAurotroneAgentDatabaseValidation(first.database.path, "a maintenance write");
+  invalidateAurotroneAgentDatabaseValidation(second.database.path, "a maintenance write");
   validation.admissionPath = first.database.path;
   const closeEntered = createDeferredCore();
   let closeRetained: (() => Promise<void>) | undefined;
@@ -552,7 +552,7 @@ test("joins explicit Worker retirement before opening a different agent store", 
       message.type === "close"
     ) {
       order.push("close-dispatch");
-      followingWrite = withOAgentDatabaseWrite(
+      followingWrite = withAurotroneAgentDatabaseWrite(
         options,
         () => {
           order.push("following-write");
@@ -566,7 +566,7 @@ test("joins explicit Worker retirement before opening a different agent store", 
   });
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const holding = runOAgentWriteAdmission(options, async () => {
+  const holding = runAurotroneAgentWriteAdmission(options, async () => {
     order.push("foreground-enter");
     entered.resolve();
     await release.promise;
@@ -615,8 +615,8 @@ test.each(["idle", "active"] as const)(
     const leases = observeReclamationLeaseReceipts(fixture.database);
     const nativeCloses = observeNativeGenerationRetirement(fixture.database.path);
     validation.admissionPath = fixture.database.path;
-    closeOAgentDatabasesForTest(fixture.options.env.AUROTRONE_STATE_DIR);
-    invalidateOAgentDatabaseIntegrityBeforeMutation(fixture.database.path);
+    closeAurotroneAgentDatabasesForTest(fixture.options.env.AUROTRONE_STATE_DIR);
+    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(fixture.database.path);
     const close = vi.spyOn(SqliteReclamationWorker.prototype, "close");
     let drainOnCommit = false;
     let closesAtDrain: number | undefined;
@@ -671,7 +671,7 @@ test.each([
   async (role, idleMs) => {
     vi.spyOn(databaseProcessRole, "getDatabaseProcessRole").mockReturnValue(role);
     const fixture = createFixture(["first", "second", "third"]);
-    invalidateOAgentDatabaseValidation(fixture.database.path, "a maintenance write");
+    invalidateAurotroneAgentDatabaseValidation(fixture.database.path, "a maintenance write");
     validation.admissionPath = fixture.database.path;
     const spawned = observeReclamationWorkers();
     await reclaim({ plan: fixture.plans[0]! });
@@ -712,7 +712,7 @@ test("joins a crashed reused Worker, releases its exact lease, and preserves the
   expect(terminated).toBe(true);
   expect(child.threadId).toBe(-1);
   expect(leasesFor(fixture)).toHaveLength(1);
-  expect(getOAgentDatabaseValidationForTransfer(fixture.database)).toBeUndefined();
+  expect(getAurotroneAgentDatabaseValidationForTransfer(fixture.database)).toBeUndefined();
   expect(loadSessionEntryReadOnly(fixture.scopes[1]!)).toMatchObject({ sessionId: "second" });
   await reclaim({ plan: fixture.plans[2]! });
   expect(spawned).toHaveLength(2);
@@ -733,7 +733,7 @@ test("retains a crashed Worker's mismatched lease and retries only its restored 
       return attempt;
     });
   });
-  const received: { receipt?: OAgentDatabaseWorkerLeaseReceipt } = {};
+  const received: { receipt?: AurotroneAgentDatabaseWorkerLeaseReceipt } = {};
   const spawned = observeReclamationWorkers((worker) => {
     worker.on("message", (message: SqliteReclamationWorkerMessage) => {
       if (message.type === "lease") {
@@ -754,8 +754,8 @@ test("retains a crashed Worker's mismatched lease and retries only its restored 
   const child = spawned[0]!;
   await child.terminate();
   expect(child.threadId).toBe(-1);
-  const kept = openOAgentDatabase({ ...fixture.options, agentId: "kept" });
-  const state = openOStateDatabase({ env: fixture.options.env }).db;
+  const kept = openAurotroneAgentDatabase({ ...fixture.options, agentId: "kept" });
+  const state = openAurotroneStateDatabase({ env: fixture.options.env }).db;
   const readLeases = () =>
     state
       .prepare(
@@ -769,7 +769,7 @@ test("retains a crashed Worker's mismatched lease and retries only its restored 
     .run(retainedReceipt.ownerPid + 1, retainedReceipt.leaseId);
   try {
     const mismatched = readLeases();
-    const memoryPressure = channel("o.memory.critical");
+    const memoryPressure = channel("aurotrone.memory.critical");
     memoryPressure.publish(undefined);
     await expect(closeAttempts[0]).rejects.toThrow("receipt no longer matches");
     memoryPressure.publish(undefined);
@@ -781,7 +781,7 @@ test("retains a crashed Worker's mismatched lease and retries only its restored 
     expect(closeAttempts).toHaveLength(2);
     expect(readLeases()).toEqual(mismatched);
     await expect(
-      closeOAgentDatabaseByPathAsync(fixture.database.path),
+      closeAurotroneAgentDatabaseByPathAsync(fixture.database.path),
     ).rejects.toMatchObject({
       errors: [
         expect.objectContaining({ message: expect.stringContaining("receipt no longer matches") }),
@@ -809,7 +809,7 @@ test("retains a crashed Worker's mismatched lease and retries only its restored 
       );
       expect(fixture.database.db.isOpen).toBe(true);
     } finally {
-      await closeOAgentDatabaseByPathAsync(fixture.database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(fixture.database.path);
     }
   }
   expect(readLeases()).toEqual(before.filter((row) => row.path === kept.path));

@@ -200,7 +200,7 @@ try {
     assert(status.ok, JSON.stringify(status.error));
     const workers = metrics
       .split("\n")
-      .filter((line) => /^o_worker_heap_(used|total)_bytes\{/.test(line));
+      .filter((line) => /^aurotrone_worker_heap_(used|total)_bytes\{/.test(line));
     report.samples.push({ workers, memory: status.payload?.processMemory });
   }
   const last = report.samples.at(-1).workers.join("\n");

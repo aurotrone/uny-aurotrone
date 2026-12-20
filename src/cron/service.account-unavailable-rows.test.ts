@@ -5,7 +5,7 @@ import { CronService } from "./service.js";
 import { setupCronServiceSuite, writeCronStoreSnapshot } from "./service.test-harness.js";
 import { loadCronStore } from "./store.js";
 
-const { logger, makeStorePath } = setupCronServiceSuite({ prefix: "o-cron-account-row-" });
+const { logger, makeStorePath } = setupCronServiceSuite({ prefix: "aurotrone-cron-account-row-" });
 let cron: CronService | undefined;
 afterEach(() => cron?.stop());
 

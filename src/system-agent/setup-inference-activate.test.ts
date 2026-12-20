@@ -607,7 +607,7 @@ describe("setup activation credentials and configuration", () => {
     const entry = entries[0]?.value;
     assert.ok(entry);
     expect(entry).toMatchObject({
-      operation: "o.setup",
+      operation: "aurotrone.setup",
       configPath: setup.configPath,
       configHashBefore: createHash("sha256").update(before).digest("hex"),
       configHashAfter: createHash("sha256").update(after).digest("hex"),

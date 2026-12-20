@@ -7,7 +7,7 @@ import { performance } from "node:perf_hooks";
 import { buffer } from "node:stream/consumers";
 import { parseArgs } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 
 const { values } = parseArgs({
   options: {
@@ -42,7 +42,7 @@ const proxyHeaders = {
   "x-forwarded-for": "203.0.113.42",
   "x-forwarded-proto": "https",
   "x-forwarded-user": email,
-  "x-o-scopes": "operator.admin",
+  "x-aurotrone-scopes": "operator.admin",
 };
 const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const emit = (value: unknown) => process.stdout.write(`${JSON.stringify(value)}\n`);
@@ -73,7 +73,7 @@ let catalog: Awaited<ReturnType<typeof prepareUserProfileCatalog>> | undefined;
 let unsubscribe: (() => void) | undefined;
 
 try {
-  const entries: NonNullable<OConfig["agents"]>["entries"] = {};
+  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {};
   const pixel = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3ioAAAAASUVORK5CYII=",
     "base64",
@@ -107,7 +107,7 @@ try {
       ".document-fixture { color: inherit; }\n",
     );
     await writeFile(
-      path.join(rootDir, "o.plugin.json"),
+      path.join(rootDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id,
         controlUi,
@@ -130,7 +130,7 @@ try {
       descriptor: { id: "summary", surface: "widget", label: `Fixture ${index}` },
     });
   }
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries },
     gateway: {
       auth: { mode: "trusted-proxy", trustedProxy },
@@ -158,7 +158,7 @@ try {
   if (!values["bundle-dir"]) {
     await mkdir(bundleDir);
     const shell =
-      "<!doctype html><html><head><title>Synthetic document fixture</title></head><body><o-app></o-app></body></html>";
+      "<!doctype html><html><head><title>Synthetic document fixture</title></head><body><aurotrone-app></aurotrone-app></body></html>";
     await writeFile(
       path.join(bundleDir, "index.html"),
       shell.replace(

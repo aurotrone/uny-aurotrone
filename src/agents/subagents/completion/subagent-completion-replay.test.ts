@@ -9,13 +9,13 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import { throwCollectedErrors } from "../../../infra/error-graph-internal.js";
-import { resolvePreferredOTmpDir } from "../../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../../infra/tmp-aurotrone-dir.js";
 import {
   getActiveGatewayRootWorkCount,
   waitForGatewayRootWorkIdle,
 } from "../../../process/gateway-work-admission.js";
-import { closeOAgentDatabasesAsync } from "../../../state/o-agent-db.js";
-import * as stateDb from "../../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
+import * as stateDb from "../../../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../../test-utils/env.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import { loadSubagentRegistryFromSqlite } from "../registry/subagent-registry-state.fixture.test-support.js";
@@ -37,7 +37,7 @@ beforeEach(() => {
   }
   setTestEnvValue(
     "AUROTRONE_STATE_DIR",
-    tempDirs.make("o-completion-replay-", resolvePreferredOTmpDir()),
+    tempDirs.make("aurotrone-completion-replay-", resolvePreferredAurotroneTmpDir()),
   );
   config.setRuntimeConfigSnapshot({});
 });
@@ -55,11 +55,11 @@ afterEach(async () => {
   if (getActiveGatewayRootWorkCount() === 0) {
     await collect(async () => {
       for (const dir of tempDirs.dirs) {
-        await closeOAgentDatabasesAsync(dir);
+        await closeAurotroneAgentDatabasesAsync(dir);
       }
-      await stateDb.closeOStateDatabaseAsync();
+      await stateDb.closeAurotroneStateDatabaseAsync();
       subagentRuns.clear();
-      stateDb.closeOStateDatabaseForTest();
+      stateDb.closeAurotroneStateDatabaseForTest();
       config.clearRuntimeConfigSnapshot();
       await collect(tempDirs.cleanup);
       env.restore();

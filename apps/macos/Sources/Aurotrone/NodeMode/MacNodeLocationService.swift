@@ -1,6 +1,6 @@
 import CoreLocation
 import Foundation
-import OKit
+import AurotroneKit
 
 @MainActor
 final class MacNodeLocationService: NSObject, CLLocationManagerDelegate, ConcurrentLocationServiceCommon {
@@ -18,7 +18,7 @@ final class MacNodeLocationService: NSObject, CLLocationManagerDelegate, Concurr
     }
 
     func currentLocation(
-        desiredAccuracy: OLocationAccuracy,
+        desiredAccuracy: AurotroneLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?) async throws -> CLLocation
     {

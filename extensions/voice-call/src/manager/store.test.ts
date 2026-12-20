@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import type * as Timers from "node:timers/promises";
 import { Command } from "commander";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   importPluginStateEntriesForDoctorForTests,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { registerVoiceCallLogs } from "../cli-call-log.js";
 import {
@@ -39,7 +39,7 @@ const EVENTS = "call-record-events";
 const CHUNKS = "call-record-event-chunks";
 const CHUNK_LIMIT = 48_048;
 const REPLAY_LIMIT = 10_000;
-type StoreDatabase = ReturnType<typeof openOStateDatabase>["db"];
+type StoreDatabase = ReturnType<typeof openAurotroneStateDatabase>["db"];
 type Operation = "register" | "entries" | "count";
 const updateJson = (db: StoreDatabase, namespace: string, key: string, json: string) =>
   db
@@ -49,7 +49,7 @@ const updateJson = (db: StoreDatabase, namespace: string, key: string, json: str
     .run(json, namespace, key);
 
 async function closeStore() {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 
@@ -100,12 +100,12 @@ async function mutateOfflineCallStore(
   mutate: (db: StoreDatabase) => void,
 ): Promise<void> {
   await closeStore();
-  const databasePath = path.join(storePath, "state", "o.sqlite");
+  const databasePath = path.join(storePath, "state", "aurotrone.sqlite");
   const replacementPath = `${databasePath}.corruption-fixture`;
   fs.copyFileSync(databasePath, replacementPath, fs.constants.COPYFILE_EXCL);
   fs.renameSync(replacementPath, databasePath);
   try {
-    mutate(openOStateDatabase({ env: { AUROTRONE_STATE_DIR: storePath } }).db);
+    mutate(openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: storePath } }).db);
   } finally {
     await closeStore();
   }

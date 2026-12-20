@@ -3,11 +3,11 @@ import path from "node:path";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "o/plugin-sdk/file-access-runtime";
-import { createMigrationItem, MIGRATION_REASON_TARGET_EXISTS } from "o/plugin-sdk/migration";
-import type { PlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
-import type { MigrationItem } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { createMigrationItem, MIGRATION_REASON_TARGET_EXISTS } from "aurotrone/plugin-sdk/migration";
+import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   CLAUDE_AUTO_MEMORY_MAX_FILES,
   CLAUDE_AUTO_MEMORY_MAX_SCAN_ENTRIES,

@@ -7,7 +7,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import { createModelsListTestContext } from "../gateway/server-methods/models-list-result.openai-routes.test-support.js";
 import { modelsHandlers } from "../gateway/server-methods/models.js";
@@ -94,7 +94,7 @@ function nativeConfig(
   model: string,
   models: NonNullable<AgentDefaultsConfig["models"]>,
   agentIds = ["pro"],
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       entries: Object.fromEntries(agentIds.map((id) => [id, {}])),
@@ -103,7 +103,7 @@ function nativeConfig(
   };
 }
 
-function publish(config: OConfig) {
+function publish(config: AurotroneConfig) {
   return refreshPreparedModelRuntimeSnapshots(config, {
     gatewayLifecycle: true,
     catalogMode: "static",
@@ -111,7 +111,7 @@ function publish(config: OConfig) {
 }
 
 async function prepareOwner(
-  config: OConfig,
+  config: AurotroneConfig,
   options: PreparedModelCatalogRefreshOptions = { changedOnly: true },
 ) {
   await publish(config);
@@ -176,7 +176,7 @@ it("admits a recap when native discovery makes the retained utility catalog auth
 it("serves published models while native discovery outlives the requesting scope", async ({
   signal,
 }) => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: { pro: {} },
       defaults: { model: "custom/saved-model", modelPolicy: { allow: ["custom/*"] } },
@@ -222,7 +222,7 @@ it("serves published models while native discovery outlives the requesting scope
 });
 
 function createPicker(
-  config: OConfig,
+  config: AurotroneConfig,
   pickerParams: {
     sessionKey?: string;
     view?: "all" | "configured";
@@ -260,7 +260,7 @@ function createPicker(
 }
 
 it("keeps headless picker discovery scoped and cached before full demand", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: { controlUi: { enabled: false } },
     agents: {
       entries: { pro: {} },
@@ -382,7 +382,7 @@ it("defers native discovery until agent catalog demand and reacquires retired ob
 it.each(["discovery failure", "superseded owner"])(
   "preserves the models.list publication contract after native %s",
   async (outcome) => {
-    const config: OConfig = { agents: { entries: { pro: {} } } };
+    const config: AurotroneConfig = { agents: { entries: { pro: {} } } };
     const failure = new Error("Native model/list unavailable");
     const loadNative = vi.fn(async () => {
       if (outcome === "superseded owner") {
@@ -674,7 +674,7 @@ describe("native selection authority", () => {
       { id: a.nativeRuntime, loadModelCatalog: loadA },
       { id: b.nativeRuntime, loadModelCatalog: loadB },
     );
-    const config: OConfig = { agents: { entries: { pro: {} } } };
+    const config: AurotroneConfig = { agents: { entries: { pro: {} } } };
     const input = {
       config,
       agentId: "pro",

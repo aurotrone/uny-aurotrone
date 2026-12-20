@@ -7,8 +7,8 @@ import {
 } from "@aurotrone/ai/internal/runtime";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
 import * as providerTransportStream from "@aurotrone/ai/transports";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   completedResponse,

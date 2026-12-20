@@ -137,7 +137,7 @@ export function expectProvisionSeed(f: ProvisionCheckout, pr = 42) {
 
 export function expectProvisionLeaseReleased(f: ReturnType<typeof createProvisionOwnerFixture>) {
   using database = new DatabaseSync(
-    join(f.canonical, ".local", "pr-state", "state", "o.sqlite"),
+    join(f.canonical, ".local", "pr-state", "state", "aurotrone.sqlite"),
     { readOnly: true },
   );
   expect(database.prepare("SELECT count(*) AS leases FROM state_leases").get()).toEqual({
@@ -148,6 +148,6 @@ export function expectProvisionLeaseReleased(f: ReturnType<typeof createProvisio
 export function expectProvisionComplete(f: ReturnType<typeof createProvisionOwnerFixture>) {
   expectProvisionSeed(f);
   expectProvisionLeaseReleased(f);
-  expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
-  expect(existsSync(join(f.home, ".o"))).toBe(false);
+  expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+  expect(existsSync(join(f.home, ".aurotrone"))).toBe(false);
 }

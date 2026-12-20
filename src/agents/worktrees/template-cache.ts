@@ -10,8 +10,8 @@ import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import { OStateLeaseError } from "../../state/o-state-lease-error.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   withWorktreeMutationLease,
   startWorktreeWait,
@@ -66,7 +66,7 @@ export async function retainWorktreeTemplate(
   unpublish?: true,
   workerAuthority?: WorktreeWorkerAuthority,
 ): Promise<PreparedWorktreeTemplate | undefined> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const key = randomUUID();
   const owner = {
     pid: process.pid,
@@ -525,7 +525,7 @@ export async function prepareWorktreeTemplate(params: {
         return retained;
       }
       preparationKey ??= JSON.stringify([
-        captureOStateWorkerContext({ env: params.env }).admission.coordinationKey,
+        captureAurotroneStateWorkerContext({ env: params.env }).admission.coordinationKey,
         params.cacheKey,
         params.contentKey,
         params.backend,
@@ -552,7 +552,7 @@ export async function prepareWorktreeTemplate(params: {
       } catch (error) {
         assertCallerCurrent();
         if (deadline.aborted) {
-          const timeout = new OStateLeaseError(
+          const timeout = new AurotroneStateLeaseError(
             "managed worktree template preparation wait expired",
             {
               code: "AUROTRONE_STATE_LEASE_HELD",
@@ -852,10 +852,10 @@ export async function prepareWorktreeTemplate(params: {
     await retained?.release(error);
     if (
       params.options.signal?.aborted &&
-      !(error instanceof OStateLeaseError) &&
+      !(error instanceof AurotroneStateLeaseError) &&
       !hasWorktreeUnknownOutcome(error)
     ) {
-      throw new OStateLeaseError("managed worktree template operation was aborted", {
+      throw new AurotroneStateLeaseError("managed worktree template operation was aborted", {
         code: "AUROTRONE_STATE_LEASE_ABORTED",
         cause: error,
       });

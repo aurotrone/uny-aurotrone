@@ -196,7 +196,7 @@ export function triggerKeywordMatchesPrompt(
 export type StandingIntentMatchInput = {
   promptTokens: string[];
   promptText: string;
-  ftsQuery: import("o/plugin-sdk/database-engine-worker-runtime").TextQuery;
+  ftsQuery: import("aurotrone/plugin-sdk/database-engine-worker-runtime").TextQuery;
   channelScopes: string[];
   senderScope?: string;
   nowMs?: number;

@@ -327,7 +327,7 @@ export function createSessionTranscriptActiveContextReader(
     const promptCheckpoint = /* kysely-allow-raw: stored dependency navigation classifies checkpoints without payload reads. */ sql<
       number | null
     >`CASE WHEN ${isPostgresSqlConnection(projection.database.db) ? jsonNativeFieldsValid(projection.database.db, checkpointNavigation) : sql.lit(1)}
-      THEN CASE WHEN ${checkpointField("$.customType")} = 'o.system-prompt'
+      THEN CASE WHEN ${checkpointField("$.customType")} = 'aurotrone.system-prompt'
         AND ${checkpointField("$.data.restart")}
           <> ${jsonPathValue(projection.database.db, sql.lit('{"value":true}'), sql.lit("$.value"))}
       THEN 1 END END`;
@@ -464,7 +464,7 @@ export function createSessionTranscriptActiveContextReader(
                 eb(dependencyField("$.message.role"), "=", "assistant"),
                 eb(dependencyField("$.message.provider"), "=", "aurotrone"),
                 eb(dependencyField("$.message.model"), "=", "automation-result"),
-                eb(dependencyField("$.message.oModelPlacement"), "=", "pending"),
+                eb(dependencyField("$.message.aurotroneModelPlacement"), "=", "pending"),
               ]),
               eb.and([
                 eb(dependencyField("$.type"), "=", "custom"),

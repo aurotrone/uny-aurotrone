@@ -1,4 +1,4 @@
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import { TerminalStates, type CallRecord, type EndReason } from "../types.js";
 import type { CallManagerContext } from "./context.js";
 import { copyCallRecord, transitionState } from "./state.js";

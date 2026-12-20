@@ -6,9 +6,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore as deferred } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { withExecutor } from "./config-executor.test-support.js";
 import { createConfigIO, writeConfigFile } from "./io.js";
 import {
@@ -23,8 +23,8 @@ import { withConfigWriteLock } from "./write-lock.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   });
 });
@@ -41,7 +41,7 @@ async function fixture(
   name: string,
   { include = false, missing = false, raw = rootRaw, backup = false } = {},
 ) {
-  const stateDir = tempDirs.make(`o-config-${name}-`);
+  const stateDir = tempDirs.make(`aurotrone-config-${name}-`);
   const configPath = path.join(stateDir, missing ? "source/aurotrone.json" : "aurotrone.json");
   const includePath = path.join(stateDir, "gateway.json5");
   const writtenPath = include ? includePath : configPath;

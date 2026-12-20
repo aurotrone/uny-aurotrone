@@ -1,8 +1,8 @@
 import {
   INLINE_IMAGE_DATA_URL_PREFIX,
   sanitizeInlineImageDataUrl,
-} from "o/plugin-sdk/inline-image-data-url-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/inline-image-data-url-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const IMAGE_OMITTED_TEXT = "omitted image payload: invalid inline image data";
 

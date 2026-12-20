@@ -1,5 +1,5 @@
-import { buildMultiAccountChannelSchema } from "o/plugin-sdk/channel-config-schema";
-import { buildSecretInputSchema } from "o/plugin-sdk/secret-input";
+import { buildMultiAccountChannelSchema } from "aurotrone/plugin-sdk/channel-config-schema";
+import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
 import { z } from "zod";
 import { X_GUEST_TOOLS } from "./guest-tools.js";
 import { MAX_X_GUEST_MENTIONS_PER_AUTHOR_PER_DAY } from "./guest-usage.js";

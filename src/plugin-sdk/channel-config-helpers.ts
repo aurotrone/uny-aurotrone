@@ -15,7 +15,7 @@ import {
 import { buildAccountScopedDmSecurityPolicy } from "../channels/plugins/helpers.js";
 import type { ChannelConfigAdapter } from "../channels/plugins/types.adapters.js";
 import type { ChannelSecurityDmPolicy } from "../channels/plugins/types.core.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ChannelAccountKeyPolicy } from "../routing/account-lookup.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../routing/session-key.js";
 
@@ -61,7 +61,7 @@ type ChannelConfigAdapterWithAccessors<ResolvedAccount> =
     >;
 
 export function resolveChannelConfigWrites(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId?: string | null;
   accountId?: string | null;
 }): boolean {
@@ -74,7 +74,7 @@ export {
   formatConfigWriteDeniedMessage,
 } from "../channels/plugins/config-writes.js";
 
-type ChannelConfigAccessorParams<Config extends OConfig = OConfig> = {
+type ChannelConfigAccessorParams<Config extends AurotroneConfig = AurotroneConfig> = {
   cfg: Config;
   accountId?: string | null;
 };
@@ -91,7 +91,7 @@ type ResolvedAccountAccessors<ResolvedAccount> = ChannelAccountAccessors<Resolve
 
 type ProjectedAccountAccessors<
   AccessorAccount,
-  Config extends OConfig,
+  Config extends AurotroneConfig,
 > = ChannelAccountAccessors<AccessorAccount> & {
   resolveAccessorAccount: (params: ChannelConfigAccessorParams<Config>) => AccessorAccount;
 };
@@ -99,7 +99,7 @@ type ProjectedAccountAccessors<
 type ChannelAccountAccessorOptions<
   ResolvedAccount,
   AccessorAccount,
-  Config extends OConfig,
+  Config extends AurotroneConfig,
 > = ChannelAccountAccessors<AccessorAccount> &
   ([ResolvedAccount] extends [AccessorAccount]
     ? { resolveAccessorAccount?: (params: ChannelConfigAccessorParams<Config>) => AccessorAccount }
@@ -108,13 +108,13 @@ type ChannelAccountAccessorOptions<
 type MultiAccountChannelConfigAdapterParams<
   ResolvedAccount,
   AccessorAccount,
-  Config extends OConfig,
+  Config extends AurotroneConfig,
 > = NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> &
   (ResolvedAccountAccessors<ResolvedAccount> | ProjectedAccountAccessors<AccessorAccount, Config>);
 
 type NamedAccountChannelConfigBaseParams<
   ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 > = {
   sectionKey: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
@@ -145,7 +145,7 @@ export function resolveOptionalConfigString(
   return normalized || undefined;
 }
 
-export function adaptScopedAccountAccessor<Result, Config extends OConfig = OConfig>(
+export function adaptScopedAccountAccessor<Result, Config extends AurotroneConfig = AurotroneConfig>(
   accessor: (params: { cfg: Config; accountId?: string | null }) => Result,
 ): (cfg: Config, accountId?: string | null) => Result {
   return (cfg, accountId) => accessor({ cfg, accountId });
@@ -154,7 +154,7 @@ export function adaptScopedAccountAccessor<Result, Config extends OConfig = OCon
 export function createScopedAccountConfigAccessors<
   ResolvedAccount,
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Config preserves caller-specific config subtype for account resolvers.
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(params: {
   resolveAccount: (params: { cfg: Config; accountId?: string | null }) => ResolvedAccount;
   resolveAllowFrom: (account: ResolvedAccount) => Array<string | number> | null | undefined;
@@ -165,7 +165,7 @@ export function createScopedAccountConfigAccessors<
   "resolveAllowFrom" | "formatAllowFrom" | "resolveDefaultTo"
 > {
   const base = {
-    resolveAllowFrom({ cfg, accountId }: { cfg: OConfig; accountId?: string | null }) {
+    resolveAllowFrom({ cfg, accountId }: { cfg: AurotroneConfig; accountId?: string | null }) {
       return mapAllowFromEntries(
         params.resolveAllowFrom(params.resolveAccount({ cfg: cfg as Config, accountId })),
       );
@@ -192,7 +192,7 @@ export function createScopedAccountConfigAccessors<
 function createChannelConfigAdapterFromBase<
   ResolvedAccount,
   AccessorAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: {
     base: ChannelCrudConfigAdapter<ResolvedAccount>;
@@ -224,7 +224,7 @@ function createChannelConfigAdapterFromBase<
 
 export function createScopedChannelConfigBase<
   ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> & {
     allowTopLevel?: boolean;
@@ -269,7 +269,7 @@ export function createScopedChannelConfigAdapter<ResolvedAccount>(
 export function createScopedChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> &
     ProjectedAccountAccessors<AccessorAccount, Config> & {
@@ -279,7 +279,7 @@ export function createScopedChannelConfigAdapter<
 export function createScopedChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> &
     ChannelAccountAccessorOptions<ResolvedAccount, AccessorAccount, Config> & {
@@ -289,7 +289,7 @@ export function createScopedChannelConfigAdapter<
 export function createScopedChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: MultiAccountChannelConfigAdapterParams<ResolvedAccount, AccessorAccount, Config> & {
     allowTopLevel?: boolean;
@@ -306,7 +306,7 @@ export function createScopedChannelConfigAdapter<
 
 export function createTopLevelChannelConfigBase<
   ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(params: {
   sectionKey: string;
   resolveAccount: (cfg: Config) => ResolvedAccount;
@@ -355,7 +355,7 @@ export function createTopLevelChannelConfigAdapter<ResolvedAccount>(
 export function createTopLevelChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: Parameters<typeof createTopLevelChannelConfigBase<ResolvedAccount, Config>>[0] &
     ProjectedAccountAccessors<AccessorAccount, Config>,
@@ -363,7 +363,7 @@ export function createTopLevelChannelConfigAdapter<
 export function createTopLevelChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: Parameters<typeof createTopLevelChannelConfigBase<ResolvedAccount, Config>>[0] &
     ChannelAccountAccessorOptions<ResolvedAccount, AccessorAccount, Config>,
@@ -371,7 +371,7 @@ export function createTopLevelChannelConfigAdapter<
 export function createTopLevelChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: Parameters<typeof createTopLevelChannelConfigBase<ResolvedAccount, Config>>[0] &
     (
@@ -390,7 +390,7 @@ export function createTopLevelChannelConfigAdapter<
 
 export function createHybridChannelConfigBase<
   ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> & {
     preserveSectionOnDefaultDelete?: boolean;
@@ -430,7 +430,7 @@ export function createHybridChannelConfigAdapter<ResolvedAccount>(
 export function createHybridChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> &
     ProjectedAccountAccessors<AccessorAccount, Config> & {
@@ -440,7 +440,7 @@ export function createHybridChannelConfigAdapter<
 export function createHybridChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> &
     ChannelAccountAccessorOptions<ResolvedAccount, AccessorAccount, Config> & {
@@ -450,7 +450,7 @@ export function createHybridChannelConfigAdapter<
 export function createHybridChannelConfigAdapter<
   ResolvedAccount,
   AccessorAccount = ResolvedAccount,
-  Config extends OConfig = OConfig,
+  Config extends AurotroneConfig = AurotroneConfig,
 >(
   params: MultiAccountChannelConfigAdapterParams<ResolvedAccount, AccessorAccount, Config> & {
     preserveSectionOnDefaultDelete?: boolean;
@@ -472,7 +472,7 @@ export function createScopedDmSecurityResolver<
   resolvePolicy: (account: ResolvedAccount) => string | null | undefined;
   resolveAllowFrom: (account: ResolvedAccount) => Array<string | number> | null | undefined;
   resolveAccess?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     account: ResolvedAccount;
   }) => {
@@ -494,7 +494,7 @@ export function createScopedDmSecurityResolver<
     accountId,
     account,
   }: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     account: ResolvedAccount;
   }) => {

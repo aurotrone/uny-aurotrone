@@ -13,8 +13,8 @@ import {
   runExclusiveSqliteSessionWrite,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { listOAgentDatabasesForTest } from "../state/o-agent-db.test-support.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { listAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.test-support.js";
 import { clearCronJobActive, markCronJobActive } from "./active-jobs.js";
 import { cronTestDeps, cronTestInput } from "./service.fixture-builders.test-support.js";
 import { CronService } from "./service.js";
@@ -66,7 +66,7 @@ const { logger, makeStorePath } = setupCronServiceSuite({
 
 afterEach(() => {
   gatewayTestState.targetBySessionKey.clear();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 type JobOptions = Partial<Parameters<CronService["add"]>[0]>;
@@ -129,7 +129,7 @@ describe("CronService.remove session cleanup", () => {
 
     expect(fs.existsSync(databasePath)).toBe(false);
     expect(
-      listOAgentDatabasesForTest().some((database) => database.path === databasePath),
+      listAurotroneAgentDatabasesForTest().some((database) => database.path === databasePath),
     ).toBe(false);
   });
 

@@ -2,14 +2,14 @@ import {
   expectStopPendingUntilAbort,
   startAccountAndTrackLifecycle,
   waitForStartedMocks,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   createPluginSetupWizardAdapter,
   createPluginSetupWizardStatus,
   createQueuedWizardPrompter,
   promptSetupWizardAllowFrom,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   listIrcAccountIds,
@@ -109,9 +109,9 @@ describe("irc setup", () => {
     expectIrcConfig(
       updateIrcAccountConfig(cfg, "work", {
         host: "irc.libera.chat",
-        nick: "o-work",
+        nick: "aurotrone-work",
       }),
-      { accounts: { work: { host: "irc.libera.chat", nick: "o-work" } } },
+      { accounts: { work: { host: "irc.libera.chat", nick: "aurotrone-work" } } },
     );
   });
 
@@ -198,7 +198,7 @@ describe("irc setup", () => {
       textValues: [
         "irc.libera.chat",
         "6700",
-        "o-bot",
+        "aurotrone-bot",
         "aurotrone",
         "Aurotrone Bot",
         "#aurotrone, #ops",
@@ -218,7 +218,7 @@ describe("irc setup", () => {
     expect(result.cfg.channels?.irc).toMatchObject({
       enabled: true,
       host: "irc.libera.chat",
-      nick: "o-bot",
+      nick: "aurotrone-bot",
       port: 6700,
       username: "aurotrone",
       realname: "Aurotrone Bot",
@@ -251,7 +251,7 @@ describe("irc setup", () => {
     }
 
     const cfg = ircConfig({
-      accounts: { work: { host: "irc.libera.chat", nick: "o-work" } },
+      accounts: { work: { host: "irc.libera.chat", nick: "aurotrone-work" } },
     });
 
     const updated = await promptSetupWizardAllowFrom({

@@ -13,7 +13,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const temporary = useAutoCleanupTempDirTracker(afterEach);
 
 it("checks an unpublished staged package offline after its original archive was discarded", async () => {
-  const directory = temporary.make("o-release-check-bundled-");
+  const directory = temporary.make("aurotrone-release-check-bundled-");
   const source = path.join(directory, "source");
   const native = "node_modules/dep/lib/native.js";
   const index = "node_modules/dep/index.js";
@@ -71,7 +71,7 @@ it("checks an unpublished staged package offline after its original archive was 
       },
     ],
   });
-  for (const name of ["o-agent-schema.sql", "o-state-schema.sql"]) {
+  for (const name of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
     await fs.copyFile(path.join("src/state", name), path.join(source, "dist", name));
   }
   await writePackageDistInventory(source);
@@ -101,7 +101,7 @@ it("checks an unpublished staged package offline after its original archive was 
   await fs.rm(path.join(candidate, native));
   await fs.writeFile(path.join(candidate, index), "export {};\n");
   await fs.mkdir(env.AUROTRONE_STATE_DIR);
-  const configPath = path.join(env.AUROTRONE_STATE_DIR, "o.json");
+  const configPath = path.join(env.AUROTRONE_STATE_DIR, "aurotrone.json");
   await fs.writeFile(configPath, "{}");
   const result = spawnNodeEvalSync(
     `import { checkRelease } from ${JSON.stringify(pathToFileURL(path.join(candidate, "dist/check-release.mjs")).href)};

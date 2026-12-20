@@ -11,7 +11,7 @@ export function statementDomain(
   type: StatementType,
   version: StatementVersion = STATEMENT_VERSION,
 ): string {
-  return `o/${type}/${DOMAIN_TAG[version]}\0`;
+  return `aurotrone/${type}/${DOMAIN_TAG[version]}\0`;
 }
 
 export function signingInput<T extends StatementType>(

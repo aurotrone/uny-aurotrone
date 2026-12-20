@@ -13,17 +13,17 @@ import { assertSqliteSchemaContains as assertSchema } from "../../infra/sqlite-s
 import { extractSqliteTableSchema } from "../../infra/sqlite-schema-sql.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../../state/o-agent-db-schema-compatibility.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../../state/aurotrone-agent-db-schema-compatibility.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  type OAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/o-agent-schema.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  type AurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -44,8 +44,8 @@ import type { StoredMessageReactionSummary } from "./session-reaction-store.type
 let root: string;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     await closeStateDatabaseForTest();
     cleanup();
     clearRuntimeConfigSnapshot();
@@ -77,9 +77,9 @@ const read = (sessionId = "session-a", target = scope) =>
   listSessionReactions(target, { sessionId });
 const upsert = (sessionId = "session-a", updatedAt = 1, target = scope) =>
   upsertSessionEntryCore(target, { sessionId, updatedAt });
-const write = <T>(callback: Parameters<typeof runOAgentWriteTransaction<T>>[0]) =>
-  runOAgentWriteTransaction(callback, scope);
-const deleteNode = (database: OAgentDatabase) =>
+const write = <T>(callback: Parameters<typeof runAurotroneAgentWriteTransaction<T>>[0]) =>
+  runAurotroneAgentWriteTransaction(callback, scope);
+const deleteNode = (database: AurotroneAgentDatabase) =>
   executeSqliteQuerySync(
     database.db,
     getNodeSqliteKysely<Pick<DB, "session_nodes">>(database.db)
@@ -88,7 +88,7 @@ const deleteNode = (database: OAgentDatabase) =>
   );
 
 beforeAll(() => {
-  root = tempDirs.make("o-session-reactions-");
+  root = tempDirs.make("aurotrone-session-reactions-");
 });
 
 const messages = (sessionId: string, messageIds: readonly string[]) => [
@@ -390,7 +390,7 @@ it("installs the companion when opening an existing current-version database wit
   } finally {
     previous.close();
   }
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
     user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
   });

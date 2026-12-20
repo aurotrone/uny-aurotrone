@@ -1,6 +1,6 @@
-import type { NormalizedUsage } from "o/plugin-sdk/agent-harness-runtime";
-import { resolveOptionalIntegerOption } from "o/plugin-sdk/number-runtime";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { NormalizedUsage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveOptionalIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type CopilotUsageSnapshot = NormalizedUsage;
 

@@ -6,8 +6,8 @@
   "files": [
     "../../src/config/sessions/session-entry.test-compat.d.ts",
     "../../src/infra/host-env-security-policy.d.ts",
-    "../../src/state/o-agent-db.generated.ts",
-    "../../src/state/o-state-db.generated.ts",
+    "../../src/state/aurotrone-agent-db.generated.ts",
+    "../../src/state/aurotrone-state-db.generated.ts",
     "../../src/types/agent-sessions.d.ts",
     "../../src/types/node-runtime-globals.d.ts",
     "../../src/types/qrcode.d.ts",

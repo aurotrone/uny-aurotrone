@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { afterAll, afterEach, assert, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-support.js";
 import { sanitizeToolUseResultPairingForModel } from "../../agents/session-transcript-repair.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import * as agentExecution from "../../state/o-agent-execution.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import * as agentExecution from "../../state/aurotrone-agent-execution.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { parseSqliteSessionFileMarker } from "./legacy-sqlite-marker.js";
 import {
@@ -39,7 +39,7 @@ const forkableClaudeCliBackend = {
 
 afterEach(() => cliBackendsTesting.resetDepsForTest());
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-parent-fork-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-parent-fork-");
 
 async function createStore() {
   const root = sessionDirs.make();
@@ -353,7 +353,7 @@ it("branches the current parent CLI session and preserves writes made during pre
     totalTokensFresh: true,
     totalTokensVersion: SESSION_TOTAL_TOKENS_VERSION,
   });
-  const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteStoreScope(storePath)));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteStoreScope(storePath)));
   let preparedWrite = false;
   cliBackendsTesting.setDepsForTest({
     resolveRuntimeCliBackends: () => [
@@ -420,7 +420,7 @@ it.each(["executor", "discovery"] as const)(
     const parentScope = { agentId, sessionKey: parentKey, storePath };
     const childScope = { agentId, sessionKey: childKey, storePath };
     const parentTranscriptScope = { ...parentScope, sessionId: "typed-parent" };
-    expect(openOAgentDatabase({ agentId: "main", path: storePath }).agentId).toBe("main");
+    expect(openAurotroneAgentDatabase({ agentId: "main", path: storePath }).agentId).toBe("main");
     await replaceSessionEntry(parentScope, { sessionId: "typed-parent", updatedAt: 1 });
     await replaceTranscriptEvents(parentTranscriptScope, [
       { type: "session", version: 3, id: "typed-parent", timestamp: "2026-09-15T00:00:00Z" },
@@ -437,12 +437,12 @@ it.each(["executor", "discovery"] as const)(
     };
     const cleanupError = new Error(`synthetic fork ${cleanupFailure} cleanup failure`);
     let cleanupFailures = 0;
-    const capture = agentExecution.captureOAgentDatabaseExecutionAsync;
+    const capture = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
     const discover = storeTargetRuntime.withSessionStoreTarget;
     const cleanupSpy =
       cleanupFailure === "executor"
         ? vi
-            .spyOn(agentExecution, "captureOAgentDatabaseExecutionAsync")
+            .spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync")
             .mockImplementation(async (...args): ReturnType<typeof capture> => {
               const owner = await capture(...args);
               const release = owner.release.bind(owner);

@@ -1,4 +1,4 @@
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { fitsTelegramCallbackData } from "./approval-callback-data.js";
 import {
   buildBrowseProvidersButton,

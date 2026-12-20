@@ -11,7 +11,7 @@ import * as queueLifecycle from "../auto-reply/reply/queue/lifecycle.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
@@ -90,7 +90,7 @@ it(
         return enqueued;
       });
     onTestFinished(() => observeQueue.mockRestore());
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "goal-created-yield",
         env: {

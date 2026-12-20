@@ -1,6 +1,6 @@
 import type { WebClient } from "@slack/web-api";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createSlackTokenCacheKey } from "./client.js";
 import { readLruMapEntry, writeLruMapEntry } from "./monitor/lru-map-cache.js";
 

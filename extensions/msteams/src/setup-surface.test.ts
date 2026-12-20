@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/setup";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/setup";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMSTeamsSetupWizardBase,

@@ -389,7 +389,7 @@ async function measureLoads(runs: number) {
         }).observe({ type: "long-animation-frame", buffered: true });
         new MutationObserver(() => {
           const keys = Array.from(
-            document.querySelectorAll("o-app-sidebar [data-session-key]"),
+            document.querySelectorAll("aurotrone-app-sidebar [data-session-key]"),
             (row) => row.getAttribute("data-session-key"),
           );
           const signature = keys.join("\n");
@@ -586,7 +586,7 @@ async function measureLoads(runs: number) {
       await page.goto(destination.href, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(
         ({ sessionKey, pathname }) => {
-          const snapshot = window.oControlUi?.snapshot();
+          const snapshot = window.aurotroneControlUi?.snapshot();
           return (
             snapshot?.ready &&
             snapshot.gatewayPhase === "connected" &&
@@ -675,12 +675,12 @@ async function measureLoads(runs: number) {
               const kind = step % 3;
               if (kind === 0) {
                 await page
-                  .locator("o-app-sidebar [data-session-key]")
+                  .locator("aurotrone-app-sidebar [data-session-key]")
                   .filter({ visible: true })
                   .first()
                   .hover();
               } else if (kind === 1) {
-                const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+                const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
                 await pane.locator("[data-chat-model-select]").first().click();
                 await pane
                   .locator(".chat-controls__model-menu")
@@ -699,11 +699,11 @@ async function measureLoads(runs: number) {
                   throw new Error("Mixed activity session has no route");
                 }
                 await page.evaluate(
-                  (nextPath) => window.oControlUi!.navigate("chat", { pathname: nextPath }),
+                  (nextPath) => window.aurotroneControlUi!.navigate("chat", { pathname: nextPath }),
                   pathname,
                 );
                 await page.waitForFunction(
-                  (key) => window.oControlUi?.snapshot().sessionKey === key,
+                  (key) => window.aurotroneControlUi?.snapshot().sessionKey === key,
                   sessionKey,
                 );
               }
@@ -729,7 +729,7 @@ async function measureLoads(runs: number) {
           if (deleteSessions.length) {
             const key = deleteSessions[step]!;
             const selectedKey = await page.evaluate(
-              () => window.oControlUi!.snapshot().sessionKey,
+              () => window.aurotroneControlUi!.snapshot().sessionKey,
             );
             if (!selectedKey || deleteSessions.includes(selectedKey)) {
               throw new Error("Deletion workload must preserve the visible conversation");
@@ -764,7 +764,7 @@ async function measureLoads(runs: number) {
           if (patchSessions.length) {
             if (values["activity-row-mix"]) {
               const selectedKey = await page.evaluate(
-                () => window.oControlUi!.snapshot().sessionKey,
+                () => window.aurotroneControlUi!.snapshot().sessionKey,
               );
               if (!selectedKey || !patchSessions.includes(selectedKey)) {
                 throw new Error("The visible session must belong to --activity-patch-sessions");
@@ -786,14 +786,14 @@ async function measureLoads(runs: number) {
               } else if (kind === 3) {
                 method = "sidebar-hover";
                 await page
-                  .locator("o-app-sidebar [data-session-key]")
+                  .locator("aurotrone-app-sidebar [data-session-key]")
                   .filter({ visible: true })
                   .first()
                   .hover();
               } else if (kind === 4) {
                 method = "sidebar-scroll";
                 const scroller = page
-                  .locator("o-app-sidebar .sidebar-shell__body")
+                  .locator("aurotrone-app-sidebar .sidebar-shell__body")
                   .filter({ visible: true })
                   .first();
                 await scroller.hover();
@@ -802,17 +802,17 @@ async function measureLoads(runs: number) {
                 method = "session-open";
                 await page
                   .locator(
-                    `o-app-sidebar [data-session-key="${otherKey}"] a.sidebar-recent-session__link`,
+                    `aurotrone-app-sidebar [data-session-key="${otherKey}"] a.sidebar-recent-session__link`,
                   )
                   .first()
                   .click();
                 await page.waitForFunction(
-                  (key) => window.oControlUi?.snapshot().sessionKey === key,
+                  (key) => window.aurotroneControlUi?.snapshot().sessionKey === key,
                   otherKey,
                 );
               } else {
                 method = "session-menu";
-                const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+                const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
                 const trigger = pane
                   .locator(".chat-header-session-menu__trigger")
                   .filter({ visible: true })
@@ -858,11 +858,11 @@ async function measureLoads(runs: number) {
               throw new Error(`Invalid synthetic session key: ${key}`);
             }
             await page.evaluate(
-              (nextPath) => window.oControlUi!.navigate("chat", { pathname: nextPath }),
+              (nextPath) => window.aurotroneControlUi!.navigate("chat", { pathname: nextPath }),
               pathname,
             );
             await page.waitForFunction(
-              (nextKey) => window.oControlUi?.snapshot().sessionKey === nextKey,
+              (nextKey) => window.aurotroneControlUi?.snapshot().sessionKey === nextKey,
               key,
             );
             await activityRpc("sessions.patch", { key, label: `Synthetic activity ${step}` });
@@ -962,10 +962,10 @@ async function measureLoads(runs: number) {
       }
       let modelHintVerification: unknown;
       if (runMix) {
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const effort = pane.locator("[data-chat-thinking-select]").first();
         const selectedKey = await page.evaluate(
-          () => window.oControlUi?.snapshot().sessionKey,
+          () => window.aurotroneControlUi?.snapshot().sessionKey,
         );
         if (
           !values["activity-interactions"] &&
@@ -999,7 +999,7 @@ async function measureLoads(runs: number) {
       let detailsVerification: unknown;
       if (activityClient && values["open-details"]) {
         await openDetails();
-        const key = await page.evaluate(() => window.oControlUi?.snapshot().sessionKey);
+        const key = await page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey);
         const descriptor = await activityRpc("sessions.describe", { key });
         const session = asOptionalRecord(descriptor?.session);
         if (!session || session.key !== key) {
@@ -1019,7 +1019,7 @@ async function measureLoads(runs: number) {
         await page.waitForFunction(
           (expectedFields) => {
             const details = Array.from(
-              document.querySelectorAll<ChatDetailsSession>("o-chat-details-session"),
+              document.querySelectorAll<ChatDetailsSession>("aurotrone-chat-details-session"),
             ).find((element) => element.presented && element.checkVisibility());
             const selected = details?.props?.selectedSession;
             return (
@@ -1058,8 +1058,8 @@ async function measureLoads(runs: number) {
             (sum: number, task: { duration: number }) => sum + Math.max(0, task.duration - 50),
             0,
           ),
-          route: window.oControlUi?.snapshot().route,
-          sessionKey: window.oControlUi?.snapshot().sessionKey,
+          route: window.aurotroneControlUi?.snapshot().route,
+          sessionKey: window.aurotroneControlUi?.snapshot().sessionKey,
           atMs: performance.now(),
         };
       });
@@ -1429,7 +1429,7 @@ try {
     await page.waitForFunction(
       (expectedRoute) => {
         const snapshot: ReturnType<ControlUiReadiness["hook"]["snapshot"]> | undefined =
-          window.oControlUi?.snapshot();
+          window.aurotroneControlUi?.snapshot();
         return (
           snapshot?.ready &&
           snapshot.gatewayPhase === "connected" &&
@@ -1458,7 +1458,7 @@ try {
   await page.goto(url.href, { waitUntil: "domcontentloaded" });
   await ready();
   const initialRoute = await page.evaluate(
-    () => window.oControlUi!.snapshot().route?.matches.at(-1)?.routeId ?? "new-session",
+    () => window.aurotroneControlUi!.snapshot().route?.matches.at(-1)?.routeId ?? "new-session",
   );
   await idle("warm-visible-idle");
 
@@ -1482,7 +1482,7 @@ try {
   }
 
   phase = beginPhase("cron-navigation");
-  await page.evaluate(() => window.oControlUi!.navigate("cron"));
+  await page.evaluate(() => window.aurotroneControlUi!.navigate("cron"));
   await ready("cron");
   await idle("cron-visible-idle");
   if (cronRuns > 0) {
@@ -1525,9 +1525,9 @@ try {
   }
   phase = beginPhase("retained-navigation");
   const returnRoute = cronRuns > 0 ? "appearance" : initialRoute === "cron" ? "chat" : initialRoute;
-  await page.evaluate((route) => window.oControlUi!.navigate(route), returnRoute);
+  await page.evaluate((route) => window.aurotroneControlUi!.navigate(route), returnRoute);
   await ready(returnRoute);
-  await page.evaluate(() => window.oControlUi!.navigate("cron"));
+  await page.evaluate(() => window.aurotroneControlUi!.navigate("cron"));
   await ready("cron");
 } catch (error) {
   failure = `${phase.name}: ${error instanceof Error ? error.name : "MeasurementError"}`;

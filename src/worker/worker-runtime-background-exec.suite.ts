@@ -90,7 +90,7 @@ export function registerWorkerBackgroundExecLifecycleTests({
   let transcriptListenersBefore = 0;
   const transcriptListenerCount = () => {
     const listeners = readGlobalSingleton(
-      Symbol.for("o.internalSessionTranscriptListeners"),
+      Symbol.for("aurotrone.internalSessionTranscriptListeners"),
     );
     return listeners instanceof Set ? listeners.size : 0;
   };

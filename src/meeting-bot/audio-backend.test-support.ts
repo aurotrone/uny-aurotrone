@@ -20,7 +20,7 @@ export function createPulseCommands(loaded = false) {
     } else if (action === "list" && (args[1] === "sinks" || args[1] === "sources")) {
       const kind = args[1];
       const id = kind === "sinks" ? 42 : 43;
-      stdout = devices[kind] ? `${id}\to_meeting_audio\tPipeWire\ts16le\tSUSPENDED` : "";
+      stdout = devices[kind] ? `${id}\taurotrone_meeting_audio\tPipeWire\ts16le\tSUSPENDED` : "";
     }
     return { status: 0, stdout, stderr: "" };
   };

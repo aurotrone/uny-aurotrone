@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import * as onboardingPlugins from "../commands/onboarding-plugin-install.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as auroHubSkills from "../infra/aurohub-skills.js";
 import * as catalog from "../plugins/official-external-plugin-catalog.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -20,7 +20,7 @@ import type {
   SetupAppRecommendationsResult,
   SetupAppScanPhase,
 } from "../system-agent/setup-app-recommendations.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { WizardPrompter } from "./prompts.js";
 import { setupAppRecommendations as runAppRecommendations } from "./setup.app-recommendations.js";
 
@@ -60,7 +60,7 @@ type SetupFixture = Partial<Parameters<typeof runAppRecommendations>[0]> & {
 
 async function setupAppRecommendationsWithOutcome(params: SetupFixture) {
   const { deps = {}, platform = "darwin", ...request } = params;
-  const workspaceDir = request.workspaceDir ?? tempDirs.make("o-wizard-recommendations-");
+  const workspaceDir = request.workspaceDir ?? tempDirs.make("aurotrone-wizard-recommendations-");
   if (deps.deferOfferToBootstrap?.()) {
     writeFileSync(join(workspaceDir, "BOOTSTRAP.md"), "Synthetic bootstrap");
   }
@@ -107,7 +107,7 @@ async function setupAppRecommendationsWithOutcome(params: SetupFixture) {
   }
 }
 
-async function setupAppRecommendations(params: SetupFixture): Promise<OConfig> {
+async function setupAppRecommendations(params: SetupFixture): Promise<AurotroneConfig> {
   const outcome = await setupAppRecommendationsWithOutcome(params);
   await outcome.commitResult();
   return outcome.config;
@@ -237,7 +237,7 @@ function recommendationResult(): Extract<SetupAppRecommendationsResult, { status
 
 describe("setupAppRecommendations", () => {
   it("persists selected installs and completed checkpoints through the worker", async () => {
-    await withOTestState({ label: "recommendation-wizard-worker" }, async (state) => {
+    await withAurotroneTestState({ label: "recommendation-wizard-worker" }, async (state) => {
       const result = recommendationResult();
       result.matches[1]!.tier = "recommended";
       const store = createOnboardingRecommendationsStore({ workspaceDir: state.workspaceDir });
@@ -441,7 +441,7 @@ describe("setupAppRecommendations", () => {
   it("installs nothing when the explicit skip entry is selected", async () => {
     const ensurePlugin = vi.fn();
     const installSkill = vi.fn();
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const { store, run } = fixture(null, ["__skip__", "recommendation:0"]);
 
     await expect(

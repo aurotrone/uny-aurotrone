@@ -1,6 +1,6 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.voice.TalkAudioLevel
+import ai.aurotrone.app.voice.TalkAudioLevel
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.SystemClock

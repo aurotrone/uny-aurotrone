@@ -1,1 +1,1 @@
-export { getReplyFromConfig } from "o/plugin-sdk/reply-runtime";
+export { getReplyFromConfig } from "aurotrone/plugin-sdk/reply-runtime";

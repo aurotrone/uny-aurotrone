@@ -24,7 +24,7 @@ import {
   getScopedChannelsCommandSecretTargets,
 } from "../../cli/command-secret-targets.js";
 import { resolveMessageSecretScope } from "../../cli/message-secret-scope.js";
-import { selectLiveRuntimeConfig, type OConfig } from "../../config/config.js";
+import { selectLiveRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import {
   isTrustedMessageActionTurnIngress,
@@ -67,14 +67,14 @@ type EmbeddedReplyRoute = Pick<
 >;
 
 export async function resolveQueuedReplyExecutionConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   params?: {
     originatingChannel?: string;
     messageProvider?: string;
     originatingAccountId?: string;
     agentAccountId?: string;
   },
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const runtimeConfig = selectLiveRuntimeConfig(config);
   const { resolvedConfig } = await resolveCommandSecretRefsViaGateway({
     config: runtimeConfig,
@@ -114,7 +114,7 @@ export async function resolveQueuedReplyExecutionConfig(
 
 export function buildThreadingToolContext(params: {
   sessionCtx: TemplateContext;
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   hasRepliedRef: { value: boolean } | undefined;
 }): InternalChannelThreadingToolContext {
   const { sessionCtx, config, hasRepliedRef } = params;
@@ -208,7 +208,7 @@ export function buildRunEntryThinking(
 
 export function resolveRunFastModeForFallbackCandidate(params: {
   run: FollowupRun["run"];
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string;
   model: string;
   sessionEntry?: Pick<SessionEntry, "fastMode">;

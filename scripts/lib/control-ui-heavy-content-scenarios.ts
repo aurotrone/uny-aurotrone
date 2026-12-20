@@ -275,10 +275,10 @@ async function prepare(page: Page, gateway: MockGatewayControls) {
   runs.set(page, runId);
   await page.evaluate(() => {
     // SAFETY: This scenario installs its synthetic Gateway before preparation.
-    const transport = (window as MockGatewayWindow).oControlUiE2eGateway!;
+    const transport = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
     const emit = transport.emit.bind(transport);
     transport.emit = (event, payload) => {
-      window.oEngineMarkGatewayInput?.();
+      window.aurotroneEngineMarkGatewayInput?.();
       emit(event, payload);
     };
   });
@@ -387,14 +387,14 @@ async function deliver(
           ...(isPatch
             ? {}
             : {
-                __o: {
+                __aurotrone: {
                   toolOutput: { source: "provider-response", modelInput: "unverified" },
                 },
               }),
         },
       ],
       timestamp: Date.now(),
-      __o: { id: "heavy-result", seq: 2, runId, runTerminal: true },
+      __aurotrone: { id: "heavy-result", seq: 2, runId, runTerminal: true },
     };
     if (isDenseTool(fixture) || fixture.id === "large-input") {
       await gateway.setMethodResponse("chat.message.get", { ok: true, message });
@@ -854,7 +854,7 @@ export const heavyContentScenarios: InteractionScenario[] = heavyContentFixtures
             await denseToolLoad(page, gateway, fixture);
           },
           run: async (page) => {
-            const output = page.locator("o-chat-tool-output");
+            const output = page.locator("aurotrone-chat-tool-output");
             await output.hover();
             await page.mouse.wheel(0, -1_000_000);
             await frames(page);
@@ -959,7 +959,7 @@ export const heavyContentScenarios: InteractionScenario[] = heavyContentFixtures
                 role: "assistant",
                 content: [{ type: "text", text }],
                 timestamp: Date.now(),
-                __o: { id: "heavy-retirement-result", seq: 1 },
+                __aurotrone: { id: "heavy-retirement-result", seq: 1 },
               };
               await gateway.setMethodResponse("chat.history", {
                 sessionId: session.sessionId,
@@ -1415,7 +1415,7 @@ const denseMessage = `\`\`\`ts\n${Array.from(
     `const item${index} = { n: ${index}, ok: true, s: "value-${index}" }; // synthetic dense stream ${index}\n`,
 ).join("")}\`\`\``;
 const denseMediaSource = "media://inbound/heavy-dense-markdown";
-const densePanel = "o-chat-detail-panel";
+const densePanel = "aurotrone-chat-detail-panel";
 const denseArticle = `${densePanel} article.sidebar-attachment-preview__markdown`;
 const denseShared = {
   route: controlUiSessionPath(sessionKey),
@@ -1423,7 +1423,7 @@ const denseShared = {
   resourceOnly: true,
   setup: async (page: Page) => {
     await setupHeavyContentPage(page);
-    await page.route("**/__o__/assistant-media?*", async (route) => {
+    await page.route("**/__aurotrone__/assistant-media?*", async (route) => {
       const url = new URL(route.request().url());
       if (url.searchParams.get("source") !== denseMediaSource) {
         await route.fallback();
@@ -1468,7 +1468,7 @@ async function openDenseAttachment(page: Page, gateway: MockGatewayControls) {
           },
         },
       ],
-      __o: { id: "heavy-dense-document" },
+      __aurotrone: { id: "heavy-dense-document" },
       timestamp: Date.now(),
     },
   });

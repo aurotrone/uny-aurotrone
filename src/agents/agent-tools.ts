@@ -1,38 +1,38 @@
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
-import { assembleOCodingTools } from "./agent-tools.assembly.js";
+import { assembleAurotroneCodingTools } from "./agent-tools.assembly.js";
 import type { PluginCodingToolsOptions } from "./agent-tools.options.js";
 import { prepareCodingToolAssembly } from "./agent-tools.preparation-sync.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
-import { resolveSessionToolListingClientCaps } from "./o-tools.client-caps.js";
+import { resolveSessionToolListingClientCaps } from "./aurotrone-tools.client-caps.js";
 import { withLegacySessionCapabilityRead } from "./subagents/spawn/subagent-session-store-legacy.js";
 
 export {
-  createOCodingToolsAsync,
-  createOCodingToolsInternalAsync,
+  createAurotroneCodingToolsAsync,
+  createAurotroneCodingToolsInternalAsync,
 } from "./agent-tools.async.js";
 
-/** @deprecated Use createOCodingToolsInternalAsync for runtime construction. */
-export function createOCodingToolsInternal(
-  ...args: Parameters<typeof assembleOCodingTools>
+/** @deprecated Use createAurotroneCodingToolsInternalAsync for runtime construction. */
+export function createAurotroneCodingToolsInternal(
+  ...args: Parameters<typeof assembleAurotroneCodingTools>
 ): AnyAgentTool[] {
   return withLegacySessionCapabilityRead(() => {
     const [options, ...rest] = args;
     const listingClientCaps =
       options?.listingClientCaps ?? resolveSessionToolListingClientCaps(options ?? {});
     return prepareCodingToolAssembly(
-      assembleOCodingTools({ ...options, listingClientCaps }, ...rest),
+      assembleAurotroneCodingTools({ ...options, listingClientCaps }, ...rest),
     );
   });
 }
 
-/** @deprecated Use createOCodingToolsAsync to prepare policy through the worker. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
-export function createOCodingTools(options?: PluginCodingToolsOptions): AnyAgentTool[] {
+/** @deprecated Use createAurotroneCodingToolsAsync to prepare policy through the worker. Supported through 2026-12-31. Removal in the first January 2027 stable release. */
+export function createAurotroneCodingTools(options?: PluginCodingToolsOptions): AnyAgentTool[] {
   warnPluginSdkDeprecation({
     family: "tool-surface",
-    method: "createOCodingTools",
-    replacement: "await createOCodingToolsAsync()",
+    method: "createAurotroneCodingTools",
+    replacement: "await createAurotroneCodingToolsAsync()",
   });
-  return createOCodingToolsInternal({
+  return createAurotroneCodingToolsInternal({
     ...options,
     unverifiedExecutionPolicy: true,
     readDelegationConfig: undefined,

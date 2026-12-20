@@ -3,14 +3,14 @@ import { expect } from "vitest";
 import { restoreDoctorMigrationBackup } from "../commands/doctor-migration-backup-restore.js";
 import { createScopedMigrationSnapshot } from "../infra/sqlite-migration-scoped-snapshot.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
 import {
-  ensureOAgentDatabaseSchema,
-  ensureOAgentSchema,
-} from "./o-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_V27_SQL } from "./o-agent-schema-v25.test-support.js";
-import { captureOMigrationWitness } from "./o-migration-witness.js";
+  ensureAurotroneAgentDatabaseSchema,
+  ensureAurotroneAgentSchema,
+} from "./aurotrone-agent-db-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_V27_SQL } from "./aurotrone-agent-schema-v25.test-support.js";
+import { captureAurotroneMigrationWitness } from "./aurotrone-migration-witness.js";
 import { resolveSchemaMigrationBackupTables } from "./schema-migration-backup-scope.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 
@@ -20,7 +20,7 @@ export const rows = (db: DatabaseSync, sql: string, ...params: SQLInputValue[]) 
   db.prepare(sql).all(...params);
 const statistics = (db: DatabaseSync) => rows(db, "SELECT * FROM sqlite_stat1 ORDER BY tbl, idx");
 export const agentWitness = (db: DatabaseSync) =>
-  captureOMigrationWitness(db, { role: "agent", agentId: "main" });
+  captureAurotroneMigrationWitness(db, { role: "agent", agentId: "main" });
 
 export function expectVersion(db: DatabaseSync, version: number) {
   expect(row(db, "PRAGMA user_version")).toEqual({ user_version: version });
@@ -108,7 +108,7 @@ export function migrationFixture(config: {
     run: (fixture: MigrationFixture) => Promise<void>,
     location: "root" | "state" = "root",
   ) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const pathname = location === "state" ? state.statePath(filename) : state.path(filename);
       using database = new DatabaseSync(pathname);
       config.seed(database);
@@ -120,8 +120,8 @@ export function migrationFixture(config: {
         assertSqliteMigrationScopePreserved(database, scope, operation);
       const migrate = () =>
         config.admission
-          ? ensureOAgentDatabaseSchema(database, { agentId: "main", path: pathname, env })
-          : ensureOAgentSchema(database, "main", pathname, target);
+          ? ensureAurotroneAgentDatabaseSchema(database, { agentId: "main", path: pathname, env })
+          : ensureAurotroneAgentSchema(database, "main", pathname, target);
       await run({
         database,
         async migrate(outcome = "commit") {

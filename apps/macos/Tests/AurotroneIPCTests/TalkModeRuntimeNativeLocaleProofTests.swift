@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Speech
 import Testing
 @testable import Aurotrone

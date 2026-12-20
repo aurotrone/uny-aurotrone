@@ -315,13 +315,13 @@ function censusTarget(id: CensusRoute): RouteTarget {
     terminal: {
       pathname: "/terminal",
       selector:
-        "o-terminal-page .tp:not(.tp--mobile) .tp-session-menu--inline .tp-session.is-current, o-terminal-page .tp.tp--mobile .tp-composer input",
+        "aurotrone-terminal-page .tp:not(.tp--mobile) .tp-session-menu--inline .tp-session.is-current, aurotrone-terminal-page .tp.tp--mobile .tp-composer input",
       requiredMethods: ["terminal.open"],
     },
     dashboard: {
       pathname: new URL(controlUiSessionUrl("http://localhost/", censusDashboardKey, "dashboard"))
         .pathname,
-      selector: "o-board-view .board-report__text",
+      selector: "aurotrone-board-view .board-report__text",
       requiredMethods: ["board.get"],
     },
     dashboards: {
@@ -331,8 +331,8 @@ function censusTarget(id: CensusRoute): RouteTarget {
     },
     custodian: {
       pathname: "/custodian",
-      selector: "o-custodian-page .custodian-surface textarea:not(:disabled)",
-      requiredMethods: ["o.chat.history", "o.chat"],
+      selector: "aurotrone-custodian-page .custodian-surface textarea:not(:disabled)",
+      requiredMethods: ["aurotrone.chat.history", "aurotrone.chat"],
     },
     meetings: {
       pathname: "/meetings",
@@ -352,7 +352,7 @@ function censusTarget(id: CensusRoute): RouteTarget {
     },
     logs: {
       pathname: "/logs",
-      selector: "o-logs-page .log-message",
+      selector: "aurotrone-logs-page .log-message",
       requiredMethods: ["logs.tail"],
     },
     "skill-workshop": {
@@ -369,7 +369,7 @@ function censusTarget(id: CensusRoute): RouteTarget {
     plugin: {
       pathname: "/plugin",
       search: "?plugin=logbook&id=logbook",
-      selector: "o-plugin-page .logbook-card__header",
+      selector: "aurotrone-plugin-page .logbook-card__header",
       requiredMethods: ["logbook.status", "logbook.timeline"],
     },
   };
@@ -432,10 +432,10 @@ function censusFixture(
     });
   }
   if (id === "custodian") {
-    add("o.chat.history", {
+    add("aurotrone.chat.history", {
       turns: [{ role: "assistant", text: "Synthetic census history ready.", at: censusTime }],
     });
-    add("o.chat", {
+    add("aurotrone.chat", {
       sessionId: "census-custodian",
       reply: "Synthetic census caretaker ready.",
       action: "none",
@@ -604,7 +604,7 @@ function censusFixture(
 }
 
 function censusReady({ id, sessionKey }: { id: CensusRoute; sessionKey: string }) {
-  const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+  const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
   const present = (selector: string) =>
     [...document.querySelectorAll<HTMLElement>(selector)].some(
       (node) =>
@@ -615,54 +615,54 @@ function censusReady({ id, sessionKey }: { id: CensusRoute; sessionKey: string }
   const text = (selector: string, expected: string) =>
     [...document.querySelectorAll(selector)].some((node) => node.textContent?.includes(expected));
   if (id === "terminal") {
-    const panel = document.querySelector<HTMLElement>("o-terminal-page .tp");
+    const panel = document.querySelector<HTMLElement>("aurotrone-terminal-page .tp");
     if (
       !panel ||
-      present("o-terminal-page .tp-error") ||
+      present("aurotrone-terminal-page .tp-error") ||
       (gateway?.findRequests("terminal.open").length ?? 0) === 0
     ) {
       return false;
     }
     if (panel.classList.contains("tp--mobile")) {
       return (
-        !present("o-terminal-page .tp-session-menu") &&
-        present("o-terminal-page .tp-composer input") &&
-        present("o-terminal-page .tp-host canvas")
+        !present("aurotrone-terminal-page .tp-session-menu") &&
+        present("aurotrone-terminal-page .tp-composer input") &&
+        present("aurotrone-terminal-page .tp-host canvas")
       );
     }
     return (
       (gateway?.findRequests("terminal.list").length ?? 0) > 0 &&
-      present("o-terminal-page .tp-session-menu--inline .tp-session.is-current") &&
-      present("o-terminal-page .tp-session-menu--inline .tp-session-refresh") &&
-      text("o-terminal-page .tp-session.is-current .tp-session__name", "zsh") &&
-      text("o-terminal-page .tp-session.is-current .tp-session__cwd", "main") &&
+      present("aurotrone-terminal-page .tp-session-menu--inline .tp-session.is-current") &&
+      present("aurotrone-terminal-page .tp-session-menu--inline .tp-session-refresh") &&
+      text("aurotrone-terminal-page .tp-session.is-current .tp-session__name", "zsh") &&
+      text("aurotrone-terminal-page .tp-session.is-current .tp-session__cwd", "main") &&
       panel.querySelector(".tp-viewport")?.getAttribute("aria-hidden") === "true" &&
-      !present("o-terminal-page .tp-composer input")
+      !present("aurotrone-terminal-page .tp-composer input")
     );
   }
   if (id === "dashboard" || id === "dashboards") {
     return (
       text(
         id === "dashboard"
-          ? "o-board-view .board-report__text"
+          ? "aurotrone-board-view .board-report__text"
           : ".dashboard-preview .board-report__text",
         "Synthetic census board ready",
       ) &&
-      (id !== "dashboard" || window.oControlUi?.snapshot().sessionKey === sessionKey)
+      (id !== "dashboard" || window.aurotroneControlUi?.snapshot().sessionKey === sessionKey)
     );
   }
   if (id === "custodian") {
     return (
-      present("o-custodian-page textarea:not(:disabled)") &&
-      text("o-custodian-page .custodian__messages", "Synthetic census caretaker ready.") &&
-      !present("o-custodian-page .custodian__thinking")
+      present("aurotrone-custodian-page textarea:not(:disabled)") &&
+      text("aurotrone-custodian-page .custodian__messages", "Synthetic census caretaker ready.") &&
+      !present("aurotrone-custodian-page .custodian__thinking")
     );
   }
   if (id === "meetings") {
     return (
-      text("o-meetings-page", "Synthetic census summary ready") &&
-      present('o-meetings-page [role="tab"][aria-selected="true"]') &&
-      !present("o-meetings-page .meetings-loading")
+      text("aurotrone-meetings-page", "Synthetic census summary ready") &&
+      present('aurotrone-meetings-page [role="tab"][aria-selected="true"]') &&
+      !present("aurotrone-meetings-page .meetings-loading")
     );
   }
   if (id === "memory-import") {
@@ -736,51 +736,51 @@ function routeTarget(id: ProbeRoute, sessionKey: string): RouteTarget {
           ? "appearance"
           : id;
   const selectors: Partial<Record<ProbeRoute, string>> = {
-    roster: 'o-sidebar-agent-roster a[data-agent-id="main"]',
+    roster: 'aurotrone-sidebar-agent-roster a[data-agent-id="main"]',
     templates:
       "[data-templates-featured] [data-templates-entry] button.agents-home__template-card-link:not(:disabled)",
     worktrees:
-      'o-worktrees-page button[aria-label="Delete: synthetic-route-worktree"]:not(:disabled)',
+      'aurotrone-worktrees-page button[aria-label="Delete: synthetic-route-worktree"]:not(:disabled)',
     systems: ".systems-desktop .desktop-surface canvas",
-    portals: "o-portals-page .portals-preview__frame",
-    "portal-embedded": "o-portals-page[embedded] .portals-preview__frame",
+    portals: "aurotrone-portals-page .portals-preview__frame",
+    "portal-embedded": "aurotrone-portals-page[embedded] .portals-preview__frame",
     "desktop-document": ".desktop-document .desktop-surface canvas",
-    channels: "o-channels-page .channels-item, o-channels-page .channels-empty",
-    connection: "o-connection-page .settings-input-with-hint input:not(:disabled)",
+    channels: "aurotrone-channels-page .channels-item, aurotrone-channels-page .channels-empty",
+    connection: "aurotrone-connection-page .settings-input-with-hint input:not(:disabled)",
     profile:
-      "o-profile-page .settings-workspace__body input.settings-toggle__input:not(:disabled), o-profile-page #settings-profile-identity input:not([type=file]):not(:disabled)",
-    lobsterdex: "o-lobsterdex-page .lobsterdex-page__card",
-    device: "o-device-page .settings-workspace__body .settings-empty",
+      "aurotrone-profile-page .settings-workspace__body input.settings-toggle__input:not(:disabled), aurotrone-profile-page #settings-profile-identity input:not([type=file]):not(:disabled)",
+    lobsterdex: "aurotrone-lobsterdex-page .lobsterdex-page__card",
+    device: "aurotrone-device-page .settings-workspace__body .settings-empty",
     "device-permissions":
-      "o-device-permissions-page .settings-workspace__body .settings-empty",
-    notifications: "o-config-page .settings-section .settings-row__control .settings-status",
+      "aurotrone-device-permissions-page .settings-workspace__body .settings-empty",
+    notifications: "aurotrone-config-page .settings-section .settings-row__control .settings-status",
     secrets:
-      "o-secrets-page .secrets-store__table tbody tr, o-secrets-page .secrets-store__empty, o-secrets-page .settings-section .settings-empty",
-    approvals: "o-approvals-page .settings-empty",
-    search: 'o-search-page select[aria-label="Search provider"]:not(:disabled)',
-    labs: "o-labs-page .settings-section input[role=switch]:not(:disabled)",
-    about: "o-about-page nav a.about-link",
+      "aurotrone-secrets-page .secrets-store__table tbody tr, aurotrone-secrets-page .secrets-store__empty, aurotrone-secrets-page .settings-section .settings-empty",
+    approvals: "aurotrone-approvals-page .settings-empty",
+    search: 'aurotrone-search-page select[aria-label="Search provider"]:not(:disabled)',
+    labs: "aurotrone-labs-page .settings-section input[role=switch]:not(:disabled)",
+    about: "aurotrone-about-page nav a.about-link",
     memory: ".memory-page__panel :is(a.memory-page__link,button:not(:disabled))",
     devices:
-      "o-devices-page .device-entry, o-devices-page .settings-section .settings-empty",
+      "aurotrone-devices-page .device-entry, aurotrone-devices-page .settings-section .settings-empty",
     "cloud-workers":
-      "o-cloud-workers-page .settings-section .settings-empty, o-cloud-workers-page .settings-section button:not(:disabled)",
-    "plugin-settings": "o-plugins-page .plugins-settings-search input:not(:disabled)",
-    "skill-settings": "o-skills-page .plugins-item__detail-button",
-    sessions: "o-sessions-page .data-table tbody tr:not(.session-skeleton-row) a",
-    talk: 'o-config-page textarea[aria-label="Trigger words"]:not(:disabled)',
-    cron: "o-cron-page .cron-table__row .cron-table__name, o-cron-page .cron-empty-state:not([data-test-id])",
-    agents: "o-agents-page .agents-refresh-btn:not(:disabled)",
-    usage: "o-usage-page .usage-date-input",
+      "aurotrone-cloud-workers-page .settings-section .settings-empty, aurotrone-cloud-workers-page .settings-section button:not(:disabled)",
+    "plugin-settings": "aurotrone-plugins-page .plugins-settings-search input:not(:disabled)",
+    "skill-settings": "aurotrone-skills-page .plugins-item__detail-button",
+    sessions: "aurotrone-sessions-page .data-table tbody tr:not(.session-skeleton-row) a",
+    talk: 'aurotrone-config-page textarea[aria-label="Trigger words"]:not(:disabled)',
+    cron: "aurotrone-cron-page .cron-table__row .cron-table__name, aurotrone-cron-page .cron-empty-state:not([data-test-id])",
+    agents: "aurotrone-agents-page .agents-refresh-btn:not(:disabled)",
+    usage: "aurotrone-usage-page .usage-date-input",
     activity: activityMedia === "gallery" ? activityMediaTrigger : ".activity-feed__session",
     workboard: ".workboard button:not(:disabled)",
     plugins:
-      "o-plugins-page .plugin-catalog-card:not(.plugin-catalog-card--skeleton), o-plugins-page .plugin-catalog-results__body o-panel-empty-state",
-    appearance: "o-config-page .settings-theme-grid [data-theme-id]",
+      "aurotrone-plugins-page .plugin-catalog-card:not(.plugin-catalog-card--skeleton), aurotrone-plugins-page .plugin-catalog-results__body aurotrone-panel-empty-state",
+    appearance: "aurotrone-config-page .settings-theme-grid [data-theme-id]",
     "model-setup":
-      "o-model-setup-page .model-setup__manual :is(input,select,button):not(:disabled), o-model-setup-page .model-setup__row button:not(:disabled), o-model-setup-page .model-setup__recommendation button:not(:disabled)",
+      "aurotrone-model-setup-page .model-setup__manual :is(input,select,button):not(:disabled), aurotrone-model-setup-page .model-setup__row button:not(:disabled), aurotrone-model-setup-page .model-setup__recommendation button:not(:disabled)",
     "model-providers":
-      "o-model-providers-page .model-providers__provider-list :is(button:not(:disabled),.settings-empty)",
+      "aurotrone-model-providers-page .model-providers__provider-list :is(button:not(:disabled),.settings-empty)",
     chat: ".chat-pane-cache__pane--active .agent-chat__composer-combobox textarea",
     "new-session": ".new-session-page__message",
     sharing: ".chat-pane__sharing-panel :is(button,[role=menuitem],[role=menuitemradio])",
@@ -817,7 +817,7 @@ function routeTarget(id: ProbeRoute, sessionKey: string): RouteTarget {
     selector:
       selectors[id] ??
       selectors[route] ??
-      (configPages.has(route) ? `o-config-page .settings-section ${fields}` : undefined),
+      (configPages.has(route) ? `aurotrone-config-page .settings-section ${fields}` : undefined),
   };
 }
 
@@ -921,7 +921,7 @@ function fixtureFor(
             ]
           : []),
         ...(id === "search" ? ["webSearch.status"] : []),
-        ...(id === "model-setup" ? ["o.setup.detect"] : []),
+        ...(id === "model-setup" ? ["aurotrone.setup.detect"] : []),
         ...(creationFixture
           ? ["templates.catalog.search", "templates.drafts.create", "chat.send"]
           : []),
@@ -979,10 +979,10 @@ function fixtureFor(
                   title: "Route probe portal",
                   port: 3000,
                   listenPort: 3000,
-                  tokenQuery: "o_portal=synthetic",
+                  tokenQuery: "aurotrone_portal=synthetic",
                   createdAtMs: 1,
                   publicUrl: `${baseUrl}/route-probe-portal/`,
-                  url: `${baseUrl}/route-probe-portal/?o_portal=synthetic`,
+                  url: `${baseUrl}/route-probe-portal/?aurotrone_portal=synthetic`,
                 },
               ],
             },
@@ -1032,7 +1032,7 @@ function fixtureFor(
         : {}),
       ...(id === "model-setup"
         ? {
-            "o.setup.detect": {
+            "aurotrone.setup.detect": {
               candidates: [],
               manualProviders: [
                 {
@@ -1150,7 +1150,7 @@ async function readBuild(directory: string) {
     throw new Error(`Missing production build identity: ${root}`);
   }
   const build: { buildId: string; version: string } = JSON.parse(raw);
-  const descriptor = /id="o-navigation-preloads" content="([^"]+)"/u.exec(html)?.[1];
+  const descriptor = /id="aurotrone-navigation-preloads" content="([^"]+)"/u.exec(html)?.[1];
   const navigationPreloads: Record<string, string[]> =
     interactionIds.length && descriptor
       ? JSON.parse(await readFile(path.join(root, descriptor), "utf8"))
@@ -1375,14 +1375,14 @@ async function runCreationAction(
   ) => {
     await page.waitForFunction(
       ({ method, match, after }) =>
-        (window as MockGatewayWindow).oControlUiE2eGateway!.findRequests(method, match)
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.findRequests(method, match)
           .length > after,
       { method: receiptMethod, match: receiptMatch, after: seenCount },
     );
     return page.evaluate(
       ({ method, match }) =>
         (window as MockGatewayWindow)
-          .oControlUiE2eGateway!.findRequests(method, match)
+          .aurotroneControlUiE2eGateway!.findRequests(method, match)
           .at(-1)!,
       { method: receiptMethod, match: receiptMatch },
     );
@@ -1413,13 +1413,13 @@ async function runCreationAction(
   }
   if (id === "roster-create-template") {
     await page
-      .locator('o-sidebar-agent-roster a[data-agent-id="main"]')
+      .locator('aurotrone-sidebar-agent-roster a[data-agent-id="main"]')
       .click({ button: "right" });
     await page.locator('[role="menuitem"][data-value="create-template"]').click();
     const request = await receipt("templates.drafts.create", before.created);
     const sent = await receipt("chat.send", before.sent);
     await page.waitForFunction(
-      () => window.oControlUi?.snapshot().route?.matches[0]?.routeId === "chat",
+      () => window.aurotroneControlUi?.snapshot().route?.matches[0]?.routeId === "chat",
     );
     await page.locator(".chat-pane-cache__pane--active textarea").first().waitFor();
     return { request, sent };
@@ -1469,7 +1469,7 @@ async function runSecurityNavigation(
           rawBytes: resource.decodedBodySize,
         };
       }),
-      rpc: (window as MockGatewayWindow).oControlUiE2eGateway
+      rpc: (window as MockGatewayWindow).aurotroneControlUiE2eGateway
         ?.findRequests()
         .reduce<Record<string, number>>((counts, request) => {
           counts[request.method] = (counts[request.method] ?? 0) + 1;
@@ -1510,7 +1510,7 @@ async function runSecurityNavigation(
   const started = await page.evaluate(() => performance.now());
   await page.locator(`a.settings-sidebar__item[href="${pathForRoute("security")}"]`).click();
   await page.waitForFunction(() => {
-    const snapshot = window.oControlUi?.snapshot();
+    const snapshot = window.aurotroneControlUi?.snapshot();
     const root = document.querySelector(".security-page");
     const rows = [...(root?.querySelectorAll(".settings-row") ?? [])];
     const browser = rows.find(
@@ -1702,7 +1702,7 @@ try {
                 await page.addInitScript(
                   ({ scope }) => {
                     localStorage.setItem(
-                      `o.control.settings.v1:${scope}`,
+                      `aurotrone.control.settings.v1:${scope}`,
                       JSON.stringify({
                         gatewayUrl: scope,
                         sidebarAgentsMode: "roster",
@@ -1834,12 +1834,12 @@ try {
                 const rfb = await installScriptedRfbServer(page);
                 await page.waitForFunction(
                   () =>
-                    ((window as MockGatewayWindow).oControlUiE2eGateway?.findRequests(
+                    ((window as MockGatewayWindow).aurotroneControlUiE2eGateway?.findRequests(
                       "desktop.observe",
                     ).length ?? 0) > 0,
                 );
                 await page.evaluate(() =>
-                  (window as MockGatewayWindow).oControlUiE2eGateway?.resolveDeferred(
+                  (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.resolveDeferred(
                     "desktop.observe",
                   ),
                 );
@@ -1888,7 +1888,7 @@ try {
               }
               await page.waitForFunction(
                 ({ routeId, probeRoute, selector, requiredMethods, creationModelProbe }) => {
-                  const snapshot = window.oControlUi?.snapshot();
+                  const snapshot = window.aurotroneControlUi?.snapshot();
                   const approvalsSettled =
                     routeId !== "approvals" ||
                     (document
@@ -1899,7 +1899,7 @@ try {
                       document.querySelector(".standing-grants-empty")?.textContent?.trim() ===
                         "No standing grants yet. Choose Always allow on an automation approval to create one.");
                   // SAFETY: Every measured page receives this fixture before navigation.
-                  const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+                  const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
                   const enabled = (candidateSelector: string) =>
                     [...document.querySelectorAll<HTMLElement>(candidateSelector)].some(
                       (node) =>
@@ -1925,7 +1925,7 @@ try {
                       }).length ?? 0) > 0);
                   const worktreesSettled =
                     routeId !== "worktrees" ||
-                    (document.querySelector("o-worktrees-page .settings-row__title")
+                    (document.querySelector("aurotrone-worktrees-page .settings-row__title")
                       ?.textContent === "synthetic-route-worktree" &&
                       (gateway?.findRequests("worktrees.list", {}).length ?? 0) > 0);
                   const composerSettled =
@@ -1934,11 +1934,11 @@ try {
                       '.chat-controls__model-trigger[aria-disabled="false"][aria-busy="false"]',
                     ) &&
                       (probeRoute !== "roster" ||
-                        enabled('o-sidebar-agent-roster a[data-agent-id="main"]')));
+                        enabled('aurotrone-sidebar-agent-roster a[data-agent-id="main"]')));
                   const desktopSettled =
                     (routeId !== "systems" && routeId !== "desktop-document") ||
                     (() => {
-                      const panel = document.querySelector("o-desktop-panel");
+                      const panel = document.querySelector("aurotrone-desktop-panel");
                       const canvas =
                         panel?.querySelector<HTMLCanvasElement>(".desktop-surface canvas");
                       const pixel = canvas?.getContext("2d")?.getImageData(0, 0, 1, 1).data;
@@ -1973,7 +1973,7 @@ try {
                         document.querySelector("html.aurotrone-native-embed .shell--embed") !==
                           null &&
                         document.querySelector(
-                          ".native-embed-header o-settings-save-indicator",
+                          ".native-embed-header aurotrone-settings-save-indicator",
                         ) !== null &&
                         rows.length > 0 &&
                         rows.every(
@@ -1983,7 +1983,7 @@ try {
                             row.getBoundingClientRect().height >= 44,
                         ) &&
                         document.querySelector(
-                          ".shell-nav, o-app-topbar, .shell-chrome-controls, o-macos-titlebar-controls",
+                          ".shell-nav, aurotrone-app-topbar, .shell-chrome-controls, aurotrone-macos-titlebar-controls",
                         ) === null &&
                         document.documentElement.scrollWidth <= innerWidth
                       );
@@ -1992,7 +1992,7 @@ try {
                     probeRoute !== "portal-embedded" ||
                     (() => {
                       const identity = document.querySelector(
-                        "o-portals-page[embedded] .portals-embedded__identity",
+                        "aurotrone-portals-page[embedded] .portals-embedded__identity",
                       );
                       if (!identity) {
                         return false;
@@ -2145,7 +2145,7 @@ try {
                 }
                 assert.equal(await textarea.inputValue(), "Synthetic unsent draft");
                 const writes = await page.evaluate(() => {
-                  const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+                  const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
                   return ["templates.drafts.create", "sessions.create", "chat.send"].map(
                     (method) => gateway.findRequests(method).length,
                   );
@@ -2192,7 +2192,7 @@ try {
                 const actionBefore = await metrics(cdp);
                 const { started, appSessionKey } = await page.evaluate(() => ({
                   started: performance.now(),
-                  appSessionKey: window.oControlUi?.snapshot().sessionKey,
+                  appSessionKey: window.aurotroneControlUi?.snapshot().sessionKey,
                 }));
                 if (!appSessionKey) {
                   throw new Error("First App launch requires the live selected session");
@@ -2366,7 +2366,7 @@ try {
               if (creationWarmup && warmKey === "model-picker") {
                 await page.waitForFunction((baseUrl) => {
                   const descriptor = document
-                    .getElementById("o-navigation-preloads")
+                    .getElementById("aurotrone-navigation-preloads")
                     ?.getAttribute("content");
                   if (!descriptor) {
                     return false;
@@ -2398,7 +2398,7 @@ try {
                       };
                     })
                     .filter((resource) => resource.responseEnd <= cutoffMs),
-                  rpc: (window as MockGatewayWindow).oControlUiE2eGateway
+                  rpc: (window as MockGatewayWindow).aurotroneControlUiE2eGateway
                     ?.findRequests()
                     .reduce<Record<string, number>>((counts, request) => {
                       counts[request.method] = (counts[request.method] ?? 0) + 1;
@@ -2413,7 +2413,7 @@ try {
                     .map((node) => node.textContent),
                   portalIdentity: (() => {
                     const identity = document.querySelector(
-                      "o-portals-page[embedded] .portals-embedded__identity",
+                      "aurotrone-portals-page[embedded] .portals-embedded__identity",
                     );
                     if (!identity) {
                       return null;
@@ -2793,7 +2793,7 @@ try {
                       ? await page.evaluate(
                           ({ id: actionId }) => {
                             const gateway = (window as MockGatewayWindow)
-                              .oControlUiE2eGateway!;
+                              .aurotroneControlUiE2eGateway!;
                             if (actionId === "worktree-create") {
                               gateway.setMethodResponse("worktrees.branches", {
                                 branches: [{ name: "main" }],
@@ -2954,7 +2954,7 @@ try {
                     cell.sent = params;
                   } else if (id === "templates-search" || id === "model-search-and-compose") {
                     const writes = await page.evaluate(() => {
-                      const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+                      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
                       return {
                         drafts: gateway.findRequests("templates.drafts.create").length,
                         sends: gateway.findRequests("chat.send").length,
@@ -3041,7 +3041,7 @@ try {
                     capturedAtMs: performance.now(),
                     url: location.href,
                     text: document.body?.textContent,
-                    snapshot: window.oControlUi?.snapshot(),
+                    snapshot: window.aurotroneControlUi?.snapshot(),
                     visibilityState: document.visibilityState,
                     online: navigator.onLine,
                     saveData:

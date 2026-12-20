@@ -11,9 +11,9 @@ import { createFeatureClient } from "../src/plugin-sdk/feature-contract.js";
 import { connectProofClient } from "./helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const pluginId = "feature-diagnostic-proof";
@@ -37,8 +37,8 @@ const operations = Object.fromEntries(
   ]),
 );
 const auxiliaryNames = Array.from({ length: 70 }, (_, index) => `feature_diagnostic_${index}`);
-const source = `const { defineFeatureContract } = require("o/plugin-sdk/feature-contract");
-const { defineFeaturePlugin } = require("o/plugin-sdk/feature-plugin");
+const source = `const { defineFeatureContract } = require("aurotrone/plugin-sdk/feature-contract");
+const { defineFeaturePlugin } = require("aurotrone/plugin-sdk/feature-plugin");
 const contract = defineFeatureContract(${JSON.stringify({ pluginId, operations, events: {} })});
 const feature = defineFeaturePlugin({ contract, name: "Synthetic feature proof", description: "Synthetic runtime evidence", setup: () => Object.fromEntries(Object.keys(contract.operations).map(id => [id, input => input])) });
 let preparationDelayed = false;
@@ -72,7 +72,7 @@ it(
       },
       { signal },
     );
-    let gateway: OTestInstance | undefined;
+    let gateway: AurotroneTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     const observations: Record<string, unknown> = {
       provider: "synthetic loopback OpenAI-compatible HTTP; no paid/live model",
@@ -99,7 +99,7 @@ it(
       async () => {
         const baseUrl = await provider.listen();
         const mock = buildMockOpenAiResponsesProvider(baseUrl, "feature-proof-model");
-        gateway = await createOTestInstance({
+        gateway = await createAurotroneTestInstance({
           name: profile,
           signal,
           entrypoint: ["dist/index.js", "--profile", profile],
@@ -136,7 +136,7 @@ it(
           version: "1.0.0",
           aurotrone: { extensions: ["./index.cjs"] },
         });
-        await gateway.state.writeJson("fixture-plugin/o.plugin.json", {
+        await gateway.state.writeJson("fixture-plugin/aurotrone.plugin.json", {
           id: pluginId,
           activation: { onStartup: true },
           configSchema: { type: "object" },
@@ -231,7 +231,7 @@ it(
         observations.providerAdvertisedToolCounts = providerToolCounts;
         const artifact = process.env.AUROTRONE_FEATURE_PROOF_RECEIPT;
         if (artifact) {
-          assert.ok(path.resolve(artifact).startsWith(path.resolve(".o/tmp") + path.sep));
+          assert.ok(path.resolve(artifact).startsWith(path.resolve(".aurotrone/tmp") + path.sep));
           await fs.mkdir(path.dirname(artifact), { recursive: true });
           await fs.writeFile(artifact, JSON.stringify(observations, null, 2) + "\n");
         }

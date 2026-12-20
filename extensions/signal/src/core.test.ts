@@ -1,12 +1,12 @@
-import { buildExecApprovalPendingReplyPayload } from "o/plugin-sdk/approval-reply-runtime";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { buildExecApprovalPendingReplyPayload } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   type WizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveSignalAccount } from "./accounts.js";
 import { resolveSignalApprovalReactionTargetWithPersistence } from "./approval-reactions.js";
@@ -26,16 +26,16 @@ import * as transportDetectionModule from "./transport-detection.js";
 
 const reactionStores = await vi.hoisted(() => import("./approval-reactions.test-support.js"));
 
-function signalConfig(signal: NonNullable<OConfig["channels"]>["signal"]): OConfig {
+function signalConfig(signal: NonNullable<AurotroneConfig["channels"]>["signal"]): AurotroneConfig {
   return { channels: { signal } };
 }
 
 function approvalConfig(
-  signal: NonNullable<OConfig["channels"]>["signal"] = {
+  signal: NonNullable<AurotroneConfig["channels"]>["signal"] = {
     account: "+15550009999",
     allowFrom: [approvalTo],
   },
-): OConfig {
+): AurotroneConfig {
   return {
     ...signalConfig(signal),
     approvals: {
@@ -86,7 +86,7 @@ function approvalPayload(
   });
 }
 
-function renderApproval(cfg: OConfig, payload: ReplyPayload, accountId = "default") {
+function renderApproval(cfg: AurotroneConfig, payload: ReplyPayload, accountId = "default") {
   return required(outbound?.renderPresentation)({
     payload,
     presentation: payload.presentation ?? { blocks: [] },
@@ -108,7 +108,7 @@ function reactionTarget(
   });
 }
 
-function deliverApproval(cfg: OConfig, payload: ReplyPayload, accountId?: string) {
+function deliverApproval(cfg: AurotroneConfig, payload: ReplyPayload, accountId?: string) {
   return required(outbound?.afterDeliverPayload)({
     cfg,
     target: { channel: "signal", to: approvalTo, accountId },

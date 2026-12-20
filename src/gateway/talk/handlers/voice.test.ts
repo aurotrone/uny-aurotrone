@@ -8,9 +8,9 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import { assertNoRetainedSessionSharingReads } from "../../../config/sessions/session-accessor.sqlite-diagnostics.test-support.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import { releaseAgentRunDelegatedAuthority } from "../../../infra/agent-run-registry.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { prepareClientVoiceSessionClose } from "../../../talk/client-voice-session-lifecycle.js";
 import * as clientVoiceSession from "../../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
@@ -18,9 +18,9 @@ import type { RealtimeVoiceBridgeCreateRequest } from "../../../talk/provider-co
 import { makeBridge, makeVoiceProvider } from "../../../talk/session-runtime.test-support.js";
 import { withEnv } from "../../../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../agent-runtime-approval-authority.js";
 import { createDirectChatContext } from "../../server-chat.agent-events.test-helpers.js";
@@ -50,9 +50,9 @@ import {
   voiceRuntimes,
 } from "./voice-rpc.test-support.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ label: "talk-voice", scenario: "minimal" });
+  state = await createAurotroneTestState({ label: "talk-voice", scenario: "minimal" });
 });
 afterEach(() => state.cleanup());
 
@@ -474,8 +474,8 @@ describe("realtime relay close persistence", () => {
       const storePath = state.statePath("finalize-sessions.sqlite");
       const sessionKey = "agent:main:main";
       const agentDbPath = (env = process.env) =>
-        resolveOAgentSqlitePath({ agentId: "main", env });
-      const cfg: OConfig = { session: { store: storePath } };
+        resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+      const cfg: AurotroneConfig = { session: { store: storePath } };
       setRuntimeConfigSnapshot(cfg);
       await replaceSessionEntry(
         { agentId: "main", sessionKey, storePath },

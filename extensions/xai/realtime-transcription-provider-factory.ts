@@ -1,6 +1,6 @@
-import type { PluginCapabilityCatalogHostContext } from "o/plugin-sdk/plugin-entry";
-import type { RealtimeTranscriptionProviderPlugin } from "o/plugin-sdk/realtime-transcription-session";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { RealtimeTranscriptionProviderPlugin } from "aurotrone/plugin-sdk/realtime-transcription-session";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   XAI_TRANSCRIPTION_ENCODINGS,
   createXaiRealtimeTranscriptionProviderMetadata,

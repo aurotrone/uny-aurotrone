@@ -5,7 +5,7 @@ enum ChatModelCatalogIssue {
     case loadFailed
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     public nonisolated static let defaultModelSelectionID = "__default__"
     public nonisolated static let inheritedThinkingSelectionID = "__inherited__"
 
@@ -124,20 +124,20 @@ extension OChatViewModel {
 
     public static let verboseLevelOptions = ["off", "on", "full"]
 
-    public func modelSignInContext() async -> OChatModelSignInContext? {
+    public func modelSignInContext() async -> AurotroneChatModelSignInContext? {
         let session = self.currentSessionSnapshot()
-        let agentID = session.deliveryAgentID ?? OChatSessionKey.agentID(from: session.key) ?? self.activeAgentId
+        let agentID = session.deliveryAgentID ?? AurotroneChatSessionKey.agentID(from: session.key) ?? self.activeAgentId
         guard let context = await self.transport.acquireModelSignInContext(agentID: agentID) else {
             // The phone's accounts page says so in place.
             #if os(macOS)
             guard self.isCurrentSession(session) else { return nil }
             self.errorText = String(
-                localized: "Model sign-in needs a newer version of O. Update it or use /login.")
+                localized: "Model sign-in needs a newer version of Aurotrone. Update it or use /login.")
             #endif
             return nil
         }
         guard self.isCurrentSession(session) else { return nil }
-        return OChatModelSignInContext(
+        return AurotroneChatModelSignInContext(
             agentID: context.agentID,
             canRemoveSignIn: context.canRemoveSignIn,
             canStartSignIn: context.canStartSignIn,
@@ -195,7 +195,7 @@ extension OChatViewModel {
     }
 
     /// The model the session runs on right now, however it got there, so the picker can mark it.
-    public func isCurrentPickerModel(_ model: OChatModelChoice) -> Bool {
+    public func isCurrentPickerModel(_ model: AurotroneChatModelChoice) -> Bool {
         self.selectedModelChoice(for: self.currentSessionEntry())?.selectionID == model.selectionID
     }
 
@@ -218,7 +218,7 @@ extension OChatViewModel {
         }
     }
 
-    public func isModelUnavailable(_ model: OChatModelChoice) -> Bool {
+    public func isModelUnavailable(_ model: AurotroneChatModelChoice) -> Bool {
         self.modelAvailabilityIsSessionScoped && model.available == false
     }
 
@@ -244,12 +244,12 @@ extension OChatViewModel {
         return model.manualSelectionAllowed != false && !self.isModelUnavailable(model)
     }
 
-    public func modelUnavailableDescription(_ model: OChatModelChoice) -> String? {
+    public func modelUnavailableDescription(_ model: AurotroneChatModelChoice) -> String? {
         guard self.isModelUnavailable(model) else { return nil }
         return model.availabilityReason?.pickerDescription ?? String(localized: "Unavailable")
     }
 
-    public var selectedModelUnavailableReason: OChatModelUnavailableReason? {
+    public var selectedModelUnavailableReason: AurotroneChatModelUnavailableReason? {
         guard self.modelAvailabilityIsSessionScoped,
               let selectedKey = self.selectedModelAvailabilityKey()
         else { return nil }
@@ -354,7 +354,7 @@ extension OChatViewModel {
         return "\(provider.lowercased())/\(modelID)"
     }
 
-    public func isDefaultModel(_ model: OChatModelChoice) -> Bool {
+    public func isDefaultModel(_ model: AurotroneChatModelChoice) -> Bool {
         let defaults = self.modelPickerDefault
         return ChatModelPickerStore.isDefaultModel(
             model,
@@ -398,9 +398,9 @@ extension OChatViewModel {
             : Self.inheritedThinkingSelectionID
     }
 
-    private var fastModeProfile: OChatFastModeProfile {
+    private var fastModeProfile: AurotroneChatFastModeProfile {
         let session = self.currentSessionEntry()
-        return OChatFastModeProfile.resolve(session: session, model: self.selectedModelChoice(for: session))
+        return AurotroneChatFastModeProfile.resolve(session: session, model: self.selectedModelChoice(for: session))
     }
 
     public var fastModeSelectionID: String {
@@ -602,11 +602,11 @@ extension OChatViewModel {
         self.enqueueSessionSettingsPatch(requestID: requestID, target: target) { [weak self] routeLease in
             guard let self else { return }
             do {
-                guard let routeLease else { throw OChatTransportSendError.notDispatched }
+                guard let routeLease else { throw AurotroneChatTransportSendError.notDispatched }
                 let result = try await routeLease.patchSessionSettings(
                     target.canonicalSessionKey,
                     target.agentID,
-                    OChatSessionSettingsPatch(verboseLevel: .some(next)))
+                    AurotroneChatSessionSettingsPatch(verboseLevel: .some(next)))
                 let accepted = clearsOverride ? nil : (Self.normalizedVerboseLevel(result?.verboseLevel) ?? next)
                 self.acceptedVerboseLevelsByTarget[target] = accepted.map(VerboseLevelState.value)
                     ?? VerboseLevelState.none
@@ -666,7 +666,7 @@ extension OChatViewModel {
     }
 
     func performSelectFastMode(_ selectionID: String) {
-        let next: OChatFastMode?
+        let next: AurotroneChatFastMode?
         switch selectionID {
         case Self.inheritedThinkingSelectionID: next = nil
         case "on": next = .on
@@ -704,12 +704,12 @@ extension OChatViewModel {
             // Latest wins: a speed that a newer pick replaced before its turn is never sent.
             guard requestID == self.optimisticSettingsLanes[target]?.latestFastModeRequestID else { return }
             do {
-                guard let routeLease else { throw OChatTransportSendError.notDispatched }
+                guard let routeLease else { throw AurotroneChatTransportSendError.notDispatched }
                 let result = try await Self.retryingOnce {
                     try await routeLease.patchSessionSettings(
                         target.canonicalSessionKey,
                         target.agentID,
-                        OChatSessionSettingsPatch(fastMode: .some(next)))
+                        AurotroneChatSessionSettingsPatch(fastMode: .some(next)))
                 }
                 let acceptedOverride = next == nil ? nil : (result?.fastMode ?? next)
                 let acceptedEffective = result?.effectiveFastMode
@@ -762,7 +762,7 @@ extension OChatViewModel {
     }
 
     func applyModelControlPatchResult(
-        _ result: OChatModelPatchResult,
+        _ result: AurotroneChatModelPatchResult,
         sessionKey: String,
         fastOverrideCleared: Bool = false,
         verboseOverrideCleared: Bool = false)
@@ -782,15 +782,15 @@ extension OChatViewModel {
     }
 
     private func recordModelControlPatchSuccess(
-        result: OChatModelPatchResult?,
+        result: AurotroneChatModelPatchResult?,
         requestID: UInt64,
         target: ModelPatchTarget,
-        fastModeOverride: OChatFastMode?? = nil,
-        effectiveFastMode: OChatFastMode? = nil,
+        fastModeOverride: AurotroneChatFastMode?? = nil,
+        effectiveFastMode: AurotroneChatFastMode? = nil,
         verboseLevelOverride: String?? = nil)
     {
         let previous = self.lastSuccessfulSettingsPatchResultsByTarget[target]
-        let recordedFastMode: OChatFastMode? = if let fastModeOverride {
+        let recordedFastMode: AurotroneChatFastMode? = if let fastModeOverride {
             fastModeOverride
         } else {
             result?.fastMode ?? previous?.fastMode
@@ -807,7 +807,7 @@ extension OChatViewModel {
             self.lastSuccessfulVerboseOverrideClearedByTarget[target] = verboseLevelOverride == nil
         }
         self.lastSuccessfulSettingsPatchRequestIDsByTarget[target] = requestID
-        self.lastSuccessfulSettingsPatchResultsByTarget[target] = OChatModelPatchResult(
+        self.lastSuccessfulSettingsPatchResultsByTarget[target] = AurotroneChatModelPatchResult(
             key: result?.key ?? previous?.key ?? target.canonicalSessionKey,
             modelProvider: result?.modelProvider ?? previous?.modelProvider,
             model: result?.model ?? previous?.model,
@@ -839,8 +839,8 @@ extension OChatViewModel {
     }
 
     private func updateCurrentSessionFastMode(
-        _ mode: OChatFastMode?,
-        effective: OChatFastMode?,
+        _ mode: AurotroneChatFastMode?,
+        effective: AurotroneChatFastMode?,
         sessionKey: String,
         exactMatchOnly: Bool = false)
     {

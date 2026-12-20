@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { LegacyConfigIssue } from "../config/types.js";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import type { LegacyStateMigrationStepReceipt } from "../infra/state-migrations.types.js";
-import * as tempRoot from "../infra/tmp-o-dir.js";
+import * as tempRoot from "../infra/tmp-aurotrone-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -26,11 +26,11 @@ const handoffDirs = useAutoCleanupTempDirTracker((cleanup) =>
     cleanup();
   }),
 );
-let handoffResolver: MockInstance<typeof tempRoot.resolvePreferredOTmpDir> | undefined;
+let handoffResolver: MockInstance<typeof tempRoot.resolvePreferredAurotroneTmpDir> | undefined;
 beforeEach(() => {
-  const root = path.join(handoffDirs.make("o-preflight-handoff-"), "private");
+  const root = path.join(handoffDirs.make("aurotrone-preflight-handoff-"), "private");
   mkdirSync(root, { mode: 0o700 });
-  handoffResolver = vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(root);
+  handoffResolver = vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
   expect(resolveManagedUpdateLeaseDatabasePath()).toBe(
     path.join(root, "managed-update-handoffs.sqlite"),
   );

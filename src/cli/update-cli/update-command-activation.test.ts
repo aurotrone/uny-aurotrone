@@ -7,7 +7,7 @@ import { readRestartSentinelReadOnly } from "../../infra/restart-sentinel.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as state from "../../state/o-state-db.js";
+import * as state from "../../state/aurotrone-state-db.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import {
   withUpdateCommandExecutor,
@@ -27,10 +27,10 @@ function useActivationClock() {
 }
 afterEach(async () => {
   try {
-    await state.closeOStateDatabaseAsync();
+    await state.closeAurotroneStateDatabaseAsync();
   } finally {
     vi.useRealTimers();
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -116,7 +116,7 @@ it.each([false, true])("keeps custody after timeout (retained: %s)", async (reta
     expect(createManagedHandoffLeaseStore().read(ownedRoot)).toEqual({ kind: "absent" });
   }
   expect(vi.getTimerCount()).toBe(1);
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   expect(vi.getTimerCount()).toBe(0);
 });
 

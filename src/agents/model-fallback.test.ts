@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { TranscriptNotContinuableError } from "../../packages/agent-core/src/errors.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createAgentRunStaleLifecycleError } from "../infra/agent-lifecycle-error.js";
 import {
   onTrustedInternalDiagnosticEvent,
@@ -176,7 +176,7 @@ beforeEach(() => {
   setLoggerOverride({ level: "silent", consoleLevel: "silent" });
 });
 
-function makeProviderFallbackCfg(provider: string): OConfig {
+function makeProviderFallbackCfg(provider: string): AurotroneConfig {
   return createModelFallbackConfig(`${provider}/m1`, ["fallback/ok-model"]);
 }
 
@@ -242,7 +242,7 @@ function oauthCredential(provider: string) {
 
 function makeProviderOrderFallbackCfg(
   entries: Array<[provider: string, model: string]>,
-): OConfig {
+): AurotroneConfig {
   return {
     models: {
       providers: Object.fromEntries(
@@ -252,17 +252,17 @@ function makeProviderOrderFallbackCfg(
         ]),
       ),
     },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 function installAuthStore(store: AuthProfileStore): string {
-  const dir = `/tmp/o-auth-suite-mock/case-${++authTempCounter}`;
+  const dir = `/tmp/aurotrone-auth-suite-mock/case-${++authTempCounter}`;
   setAuthRuntimeStore(dir, store);
   return dir;
 }
 
 async function runWithStoredAuth(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: AuthProfileStore;
   provider: string;
   run: (provider: string, model: string) => Promise<string>;
@@ -626,7 +626,7 @@ describe("runWithModelFallback", () => {
   ])(
     "lets $runtime/$provider own auth despite provider cooldown",
     async ({ provider, model, runtime }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             model: { primary: `${provider}/${model}` },
@@ -668,7 +668,7 @@ describe("runWithModelFallback", () => {
         scope: "harness",
       });
       recordAgentHarnessPreflightOwner(refusal, harness.id);
-      const run = recoverAfter(refusal, "o-ok");
+      const run = recoverAfter(refusal, "aurotrone-ok");
       const onFallbackStep = vi.fn();
       const pending = runWithModelFallback({
         model: "gpt-5.5",
@@ -688,7 +688,7 @@ describe("runWithModelFallback", () => {
         expect(onFallbackStep).not.toHaveBeenCalled();
         return;
       }
-      expect((await pending).result).toBe("o-ok");
+      expect((await pending).result).toBe("aurotrone-ok");
       expect(run.mock.calls).toMatchObject([
         ["openai", "gpt-5.5", { isFinalFallbackAttempt: false }],
         ["anthropic", "claude-sonnet-4-6", { isFinalFallbackAttempt: true }],
@@ -975,7 +975,7 @@ describe("runWithModelFallback", () => {
   });
 
   it("sanitizes model identifiers in model_not_found warnings", async () => {
-    const warnLogs = createWarnLogCapture("o-model-fallback-test");
+    const warnLogs = createWarnLogCapture("aurotrone-model-fallback-test");
     try {
       const run = recoverAfter(new Error("Model not found: openai/gpt-6"));
 
@@ -1192,7 +1192,7 @@ describe("runWithModelFallback", () => {
   );
 
   it("resolves a raw slash-form alias before provider parsing", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: { primary: "openai/vendor/model", fallbacks: [] },
@@ -1208,7 +1208,7 @@ describe("runWithModelFallback", () => {
   it("keeps distinct proxy model IDs in the requested route and configured fallbacks", () => {
     const model = "openai/gpt-5.5";
     const fallback = "openai/openai/gpt-5.5";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { model: { fallbacks: ["openai/" + fallback] } } },
       models: {
         providers: {
@@ -1235,7 +1235,7 @@ describe("runWithModelFallback", () => {
   });
 
   it("does not reuse provider-order-sensitive configured fallback candidates", () => {
-    const resolve = (cfg: OConfig) =>
+    const resolve = (cfg: AurotroneConfig) =>
       resolveFallbackCandidateRefs({ cfg, provider: "", model: "", fallbacksOverride: [] });
     const anthropicFirst = makeProviderOrderFallbackCfg([
       ["anthropic", "claude-sonnet-4"],
@@ -1632,7 +1632,7 @@ describe("runWithModelFallback quota recovery", () => {
       );
       return { requiresAuthPreparation: true };
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...createModelFallbackConfig("openai/gpt-5.5", ["fallback/ok-model"]),
       models: {
         providers: { openai: { apiKey: "configured-platform-key", baseUrl: "", models: [] } },

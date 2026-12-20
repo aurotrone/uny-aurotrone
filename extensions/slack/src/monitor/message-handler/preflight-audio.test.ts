@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import type { SlackMessageEvent } from "../../types.js";
 import {
@@ -12,9 +12,9 @@ import {
 
 const transcribeFirstAudioMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/media-understanding-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>();
   return {
     ...actual,
     createChannelPreflightAudio: (
@@ -88,7 +88,7 @@ describe("Slack captionless audio preflight", () => {
   });
 
   it("removes preflight downloads when the transcript does not admit the message", () =>
-    withTempDir("o-slack-audio-preflight-", async (root) => {
+    withTempDir("aurotrone-slack-audio-preflight-", async (root) => {
       const audioPath = path.join(root, "voice.mp4");
       await fs.writeFile(audioPath, "voice");
       await discardSlackPreflightMedia([

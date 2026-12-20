@@ -8,7 +8,7 @@ import { getPairedDevice } from "../infra/device-pairing.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { gatewaySubsystems } from "../infra/gateway-subsystems.js";
 import { isMemoryPressureHigh } from "../infra/host-memory.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import type { WorkerExecutionMode, WorkerProfile } from "../plugins/types.js";
@@ -329,7 +329,7 @@ export async function createGatewayWorkerEnvironmentRuntime(params: {
       return;
     }
     signal?.throwIfAborted();
-    const packageRoot = resolveOPackageRootSync({
+    const packageRoot = resolveAurotronePackageRootSync({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: process.cwd(),
@@ -386,7 +386,7 @@ export async function createGatewayWorkerEnvironmentRuntime(params: {
         (mode === "remote-exec" &&
           (generation.registry !== registry || generation.metadata !== metadata))
       ) {
-        const packageRoot = resolveOPackageRootSync({
+        const packageRoot = resolveAurotronePackageRootSync({
           moduleUrl: import.meta.url,
           argv1: process.argv[1],
           cwd: process.cwd(),
@@ -572,7 +572,7 @@ export async function createGatewayWorkerEnvironmentRuntime(params: {
           enabledPluginIds: [...bootstrap.enabledPluginIds],
           workerBundleHash: bundle.bundleHash,
           workerArchiveSha256: bundle.tarballSha256,
-          oVersion: bundle.oVersion,
+          aurotroneVersion: bundle.aurotroneVersion,
           protocolFeatures: [...bundle.protocolFeatures],
         },
       };

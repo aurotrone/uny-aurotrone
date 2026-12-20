@@ -2426,7 +2426,7 @@ describe("handleSendChat", () => {
     ).toEqual(["user", "assistant"]);
     expect(
       inactiveCached.filter((message) => {
-        const marker = requireRecord(message, "cached terminal transcript")["__o"];
+        const marker = requireRecord(message, "cached terminal transcript")["__aurotrone"];
         return (
           marker &&
           typeof marker === "object" &&
@@ -3341,7 +3341,7 @@ describe("handleSendChat", () => {
         "chat.history": () => idleChatHistory(),
         "chat.send": (params: unknown) => sendAck(params, "reordered attachment send", "ok", 1),
       });
-      sessionStorage.setItem("o.control.outboxTab.v1", "test-outbox-tab");
+      sessionStorage.setItem("aurotrone.control.outboxTab.v1", "test-outbox-tab");
       const host = makeChatHost({
         client: clientWithRequest(request),
         connected: false,
@@ -5496,7 +5496,7 @@ describe("handleSendChat", () => {
   );
 
   it("surfaces a failed local command globally after a route switch", async () => {
-    const toastHost = document.createElement("o-toast-host");
+    const toastHost = document.createElement("aurotrone-toast-host");
     document.body.append(toastHost);
     const item = createQueuedLocalCommand("route-switched-command", "/think", {
       sessionKey: "agent:main:first",
@@ -5528,7 +5528,7 @@ describe("handleSendChat", () => {
   });
 
   it("names the failed agent's global session in the toast, not another agent's row", async () => {
-    const toastHost = document.createElement("o-toast-host");
+    const toastHost = document.createElement("aurotrone-toast-host");
     document.body.append(toastHost);
     const host = makeChatHost({
       requestHandlers: {

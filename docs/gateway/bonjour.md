@@ -13,17 +13,17 @@ Aurotrone can use Bonjour (mDNS/DNS-SD) to discover an active gateway (WebSocket
 If the node and gateway are on different networks, multicast mDNS can't cross the boundary. Keep the same discovery UX by switching to **unicast DNS-SD** ("Wide-Area Bonjour") over Tailscale:
 
 1. Run a DNS server on the gateway host, reachable over the Tailnet.
-2. Publish DNS-SD records for `_o-gw._tcp` under a dedicated zone (example: `o.internal.`).
+2. Publish DNS-SD records for `_aurotrone-gw._tcp` under a dedicated zone (example: `aurotrone.internal.`).
 3. Configure Tailscale **split DNS** so your chosen domain resolves via that DNS server for clients, including iOS.
 
-`o.internal.` above is just an example — Aurotrone supports any discovery domain. iOS/Android nodes browse both `local.` and your configured wide-area domain.
+`aurotrone.internal.` above is just an example — Aurotrone supports any discovery domain. iOS/Android nodes browse both `local.` and your configured wide-area domain.
 
 ### Gateway config
 
 ```json5
 {
   gateway: { bind: "tailnet" }, // tailnet-only (recommended)
-  discovery: { wideArea: { domain: "o.internal" } },
+  discovery: { wideArea: { domain: "aurotrone.internal" } },
 }
 ```
 
@@ -38,15 +38,15 @@ aurotrone dns setup --apply
 This command is macOS-only and requires Homebrew and a running Tailscale connection. It installs CoreDNS (`brew install coredns`) and configures it to:
 
 - listen on port 53 only on the gateway's Tailscale interfaces
-- serve your chosen domain (example: `o.internal.`) from `~/.aurotrone/dns/<domain>.db`
+- serve your chosen domain (example: `aurotrone.internal.`) from `~/.aurotrone/dns/<domain>.db`
 
 Run without `--apply` first to preview the plan (domain, zone file path, detected Tailnet IP, recommended config) without installing anything.
 
 Validate from a Tailnet-connected machine:
 
 ```bash
-dns-sd -B _o-gw._tcp o.internal.
-dig @<TAILNET_IPV4> -p 53 _o-gw._tcp.o.internal PTR +short
+dns-sd -B _aurotrone-gw._tcp aurotrone.internal.
+dig @<TAILNET_IPV4> -p 53 _aurotrone-gw._tcp.aurotrone.internal PTR +short
 ```
 
 ### Tailscale DNS settings
@@ -56,7 +56,7 @@ In the Tailscale admin console:
 - Add a nameserver pointing at the gateway's Tailnet IP (UDP/TCP 53).
 - Add split DNS so your discovery domain uses that nameserver.
 
-Once clients accept Tailnet DNS, iOS nodes and CLI discovery can browse `_o-gw._tcp` in your discovery domain without multicast.
+Once clients accept Tailnet DNS, iOS nodes and CLI discovery can browse `_aurotrone-gw._tcp` in your discovery domain without multicast.
 
 ### Gateway listener security
 
@@ -64,11 +64,11 @@ The gateway WS port (default `18789`) binds to loopback by default. For LAN/Tail
 
 ## What advertises
 
-Only the gateway advertises `_o-gw._tcp`. LAN multicast advertising comes from the bundled `bonjour` plugin when enabled; wide-area DNS-SD publishing stays gateway-owned.
+Only the gateway advertises `_aurotrone-gw._tcp`. LAN multicast advertising comes from the bundled `bonjour` plugin when enabled; wide-area DNS-SD publishing stays gateway-owned.
 
 ## Service types
 
-- `_o-gw._tcp` - gateway transport beacon, used by macOS/iOS/Android nodes.
+- `_aurotrone-gw._tcp` - gateway transport beacon, used by macOS/iOS/Android nodes.
 
 ## TXT keys (non-secret hints)
 
@@ -103,10 +103,10 @@ Built-in tools:
 
 ```bash
 # Browse instances
-dns-sd -B _o-gw._tcp local.
+dns-sd -B _aurotrone-gw._tcp local.
 
 # Resolve one instance (replace <instance>)
-dns-sd -L "<instance>" _o-gw._tcp local.
+dns-sd -L "<instance>" _aurotrone-gw._tcp local.
 ```
 
 If browsing works but resolving fails, you're usually hitting a LAN policy or mDNS resolver issue.
@@ -126,11 +126,11 @@ that responder's messages; they do not replace or filter the process console.
 
 When multiple Aurotrone gateways advertise from the same host, Bonjour may append suffixes such as `(2)` or `(3)` to keep service instance names unique. Those suffixes are normal conflict resolution.
 
-Bonjour uses the system hostname for the advertised `.local` host when it's a valid DNS label. If the system hostname contains spaces, underscores, or another invalid DNS-label character, Aurotrone falls back to `o.local`. Set `AUROTRONE_MDNS_HOSTNAME=<name>` before starting the gateway when you need an explicit host label.
+Bonjour uses the system hostname for the advertised `.local` host when it's a valid DNS label. If the system hostname contains spaces, underscores, or another invalid DNS-label character, Aurotrone falls back to `aurotrone.local`. Set `AUROTRONE_MDNS_HOSTNAME=<name>` before starting the gateway when you need an explicit host label.
 
 ## Debugging on iOS node
 
-The iOS node uses `NWBrowser` to discover `_o-gw._tcp`.
+The iOS node uses `NWBrowser` to discover `_aurotrone-gw._tcp`.
 
 To capture logs: Settings -> Gateway -> Advanced -> **Discovery Debug Logs**, then Settings -> Gateway -> Advanced -> **Discovery Logs** -> reproduce -> **Copy**. The log includes browser state transitions and result-set changes.
 
@@ -221,7 +221,7 @@ If a node no longer auto-discovers the gateway after Docker setup:
 4. If you deliberately enabled the Bonjour plugin in Docker and forced advertising with `AUROTRONE_DISABLE_BONJOUR=0`, test multicast from the host:
 
    ```bash
-   dns-sd -B _o-gw._tcp local.
+   dns-sd -B _aurotrone-gw._tcp local.
    ```
 
    If browsing is empty, or Gateway logs show repeated ciao check failures, restore `AUROTRONE_DISABLE_BONJOUR=1` and use a direct or Tailnet route.

@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import type { CronJob } from "../src/cron/types.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 it(
   "cron edit validates locally and preserves trigger.once across Gateway restart",
   { timeout: 180_000 },
   async ({ onTestFinished }) => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "cron-edit-trigger-preservation",
       config: { cron: { enabled: true, triggers: { enabled: true } } },
       env: { AUROTRONE_SKIP_CRON: "0" },
@@ -38,7 +38,7 @@ it(
     expect(await cronJson("status", "--json")).toMatchObject({
       enabled: true,
       storage: "sqlite",
-      sqlitePath: path.join(instance.stateDir, "state", "o.sqlite"),
+      sqlitePath: path.join(instance.stateDir, "state", "aurotrone.sqlite"),
     });
 
     const addedJob: CronJob = await cronJson(

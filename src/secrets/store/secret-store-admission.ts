@@ -1,8 +1,8 @@
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 
 export function secretStoreWriteAdmission(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   assertCallerCurrent?: () => void,
 ) {
   const assertCurrent = () => {

@@ -12,7 +12,7 @@ import {
   persistCronJobMutation,
 } from "./store.js";
 
-export async function reauthorizeOIdJobs(
+export async function reauthorizeAurotroneIdJobs(
   state: CronServiceState,
   reviewed: CronReauthorization[],
   assertCurrent: () => void,
@@ -46,7 +46,7 @@ export async function reauthorizeOIdJobs(
       source,
       method: "cron.update",
       assertCurrent: check,
-      jobMutation: { kind: "reauthorize-o-id", jobs: accepted },
+      jobMutation: { kind: "reauthorize-aurotrone-id", jobs: accepted },
       jobMutationSnapshot: {
         nowMs: state.deps.nowMs(),
         scheduler: await captureCronSchedulerSnapshot(state, undefined, source),

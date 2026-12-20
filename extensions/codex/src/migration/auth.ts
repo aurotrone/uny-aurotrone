@@ -1,4 +1,4 @@
-import { loadAuthProfileStoreWithoutExternalProfiles } from "o/plugin-sdk/agent-runtime";
+import { loadAuthProfileStoreWithoutExternalProfiles } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   createMigrationItem,
   markMigrationItemConflict,
@@ -6,10 +6,10 @@ import {
   markMigrationItemSkipped,
   mergeMigrationConfigValue,
   resolveMigrationConfigRuntime,
-} from "o/plugin-sdk/migration";
-import type { PlannedMigrationTargets } from "o/plugin-sdk/migration-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import type { MigrationItem, MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/migration";
+import type { PlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import type { MigrationItem, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
@@ -19,12 +19,12 @@ import {
   resolveOpenAICodexAuthIdentity,
   resolveOpenAICodexImportProfileName,
   updateAuthProfileStoreWithLock,
-  type OConfig,
-} from "o/plugin-sdk/provider-auth";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   isRecord,
   normalizeOptionalString as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   findMatchingAuthProfile,
   itemProfileTarget,
@@ -177,15 +177,15 @@ async function readCodexAuthCredentials(
   return [oauth, apiKey].filter((entry): entry is CodexAuthCredential => entry !== null);
 }
 
-function replaceConfigDraft(draft: OConfig, next: OConfig): void {
-  for (const key of Object.keys(draft) as Array<keyof OConfig>) {
+function replaceConfigDraft(draft: AurotroneConfig, next: AurotroneConfig): void {
+  for (const key of Object.keys(draft) as Array<keyof AurotroneConfig>) {
     delete draft[key];
   }
   Object.assign(draft, next);
 }
 
 function hasAuthProfileConfigConflict(
-  config: OConfig,
+  config: AurotroneConfig,
   profile: CodexAuthProfileConfig,
   overwrite: boolean,
 ): boolean {
@@ -208,12 +208,12 @@ function hasCurrentAuthProfileConfigConflict(
   let config = ctx.config;
   try {
     config =
-      (resolveMigrationConfigRuntime(ctx)?.current?.() as OConfig | undefined) ?? config;
+      (resolveMigrationConfigRuntime(ctx)?.current?.() as AurotroneConfig | undefined) ?? config;
   } catch {}
   return hasAuthProfileConfigConflict(config, profile, Boolean(ctx.overwrite));
 }
 
-function applyDefaultModelIfMissing(cfg: OConfig): OConfig {
+function applyDefaultModelIfMissing(cfg: AurotroneConfig): AurotroneConfig {
   const currentModel = cfg.agents?.defaults?.model;
   const primary =
     typeof currentModel === "string"
@@ -276,7 +276,7 @@ function authProfileConfigForCredential(
 async function applyCodexAuthProfileConfig(
   ctx: MigrationProviderContext,
   profile: CodexAuthProfileConfig,
-  applyConfig: (config: OConfig) => OConfig,
+  applyConfig: (config: AurotroneConfig) => AurotroneConfig,
 ): Promise<CodexAuthConfigApplyResult> {
   const configApi = resolveMigrationConfigRuntime(ctx);
   if (!configApi?.current || !configApi.mutateConfigFile) {
@@ -300,13 +300,13 @@ async function applyCodexAuthProfileConfig(
 }
 
 function applyCredentialConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   credential: CodexAuthCredential,
   profileId: string,
-): OConfig {
+): AurotroneConfig {
   const next = applyAuthProfileConfig(
     credential.kind === "oauth"
-      ? (mergeMigrationConfigValue(config, credential.configPatch) as OConfig)
+      ? (mergeMigrationConfigValue(config, credential.configPatch) as AurotroneConfig)
       : config,
     authProfileConfigForCredential(credential, profileId),
   );
@@ -342,7 +342,7 @@ export async function buildCodexAuthItems(params: {
         sensitive: true,
         reason: allowKeychainPrompt ? CODEX_REASON_AUTH_STORAGE_NOT_IMPORTABLE : undefined,
         message: allowKeychainPrompt
-          ? "No supported Codex credential could be imported. Continue with sign-in to connect O."
+          ? "No supported Codex credential could be imported. Continue with sign-in to connect Aurotrone."
           : "Codex credentials have not been inspected. Confirm credential import to check the current Codex sign-in.",
         details: {
           provider: OPENAI_PROVIDER_ID,
@@ -381,7 +381,7 @@ export async function buildCodexAuthItems(params: {
       kind: "auth",
       action: skipped || unavailable ? "skip" : "create",
       source: params.source.codexHome,
-      target: `${params.targets.agentDir}/o-agent.sqlite#auth_profile_store:${profileId}`,
+      target: `${params.targets.agentDir}/aurotrone-agent.sqlite#auth_profile_store:${profileId}`,
       status: skipped || unavailable ? "skipped" : conflict ? "conflict" : "planned",
       sensitive: true,
       reason: skipped

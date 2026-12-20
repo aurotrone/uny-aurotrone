@@ -2,12 +2,12 @@ import { vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import { resetHeartbeatEventsForTest } from "../infra/heartbeat-events.js";
 import { resetSystemEventsForTest } from "../infra/system-events.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { recordSessionStateEventAsync } from "./session-state-events.js";
 
 const tempDirs: string[] = [];
@@ -16,7 +16,7 @@ export const nestedWatcher = "agent:main:subagent:parent";
 export const child = "agent:main:subagent:child";
 
 export function createDatabaseOptions() {
-  const stateDir = makeTempDir(tempDirs, "o-session-state-");
+  const stateDir = makeTempDir(tempDirs, "aurotrone-session-state-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
 }
@@ -41,7 +41,7 @@ export function readCursor(
   watcherSessionKey = watcher,
   targetSessionKey = child,
 ) {
-  return openOStateDatabase(database)
+  return openAurotroneStateDatabase(database)
     .db.prepare(
       `SELECT last_seen_sequence, notified_sequence, material_sequence
        FROM session_watch_cursors
@@ -74,9 +74,9 @@ export function seedChild(
 
 export async function cleanupSessionStateTestState() {
   vi.useRealTimers();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   resetSystemEventsForTest();
   resetHeartbeatEventsForTest();
   cleanupTempDirs(tempDirs);

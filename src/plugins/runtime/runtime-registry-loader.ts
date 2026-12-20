@@ -2,7 +2,7 @@ import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/
 import { listAgentEntries } from "../../agents/agent-scope-config.js";
 import { CORE_SANDBOX_BACKEND_IDS } from "../../agents/sandbox/config-contract.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withActivatedPluginIds } from "../activation-context.js";
 import {
   resolveChannelPluginIds,
@@ -79,8 +79,8 @@ function resolveSandboxBackendPluginIds(
 
 export async function ensurePluginRegistryLoaded(options?: {
   scope?: PluginRegistryScope;
-  config?: OConfig;
-  activationSourceConfig?: OConfig;
+  config?: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   persistedSandboxBackendIds?: readonly string[];

@@ -7,10 +7,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { getTrackedWorkerLifecycleSnapshot } from "../../infra/worker-cpu.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOAgentDatabaseWrite } from "../../state/o-agent-db-write.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneAgentDatabaseWrite } from "../../state/aurotrone-agent-db-write.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../../trajectory/runtime-store.sqlite.js";
 import {
   appendSqliteTrajectoryRuntimeEvents,
@@ -39,7 +39,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["cold-batch", "cold-sweep", "cold-maintain"])(
   "lets a foreground write pass a queued %s on the same store",
   async (kind) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const fixture = await createSessionColdStorageFixture(
         state.statePath("archive-order.sqlite"),
       );
@@ -63,7 +63,7 @@ it.each(["cold-batch", "cold-sweep", "cold-maintain"])(
             return write(scope, run, operation, diagnostics, ...rest);
           }
           const enteredGate = createEnteredGate();
-          const held = runOAgentWorkerWrite(fixture.options, enteredGate.wait);
+          const held = runAurotroneAgentWorkerWrite(fixture.options, enteredGate.wait);
           await enteredGate.entered;
           const cleanup = write(
             scope,
@@ -75,7 +75,7 @@ it.each(["cold-batch", "cold-sweep", "cold-maintain"])(
             diagnostics,
             ...rest,
           );
-          const foreground = withOAgentDatabaseWrite(
+          const foreground = withAurotroneAgentDatabaseWrite(
             fixture.options,
             () => {
               order.push("foreground");
@@ -100,7 +100,7 @@ it.each(["cold-batch", "cold-sweep", "cold-maintain"])(
 );
 
 it("bounds restore reservations and lets a foreground writer finish before hot publication", async () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await createSessionColdStorageFixture(state.statePath("restore.sqlite"));
     await replaceTranscriptEvents(
       fixture.scope,
@@ -152,7 +152,7 @@ it("bounds restore reservations and lets a foreground writer finish before hot p
                       )
                       .get(historicalId)?.restored === 1
                   ) {
-                    const write = withOAgentDatabaseWrite(
+                    const write = withAurotroneAgentDatabaseWrite(
                       fixture.options,
                       () => {
                         foregroundSawCold = Boolean(
@@ -192,8 +192,8 @@ const measureAdmission = process.env.AUROTRONE_COLD_WRITER_BENCH === "1";
 it.each(measureAdmission ? [0, 1, 2, 3, 4, 5] : [0])(
   "queues a borrowed foreground write while a cold Worker owns admission (%i)",
   async () =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
-      const storePath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
       const fixture = await createSessionColdStorageFixture(storePath);
       const writerScope = { ...fixture.scope, sessionId: currentId };
       const currentBefore = loadTranscriptEventsSync(writerScope);
@@ -219,7 +219,7 @@ it.each(measureAdmission ? [0, 1, 2, 3, 4, 5] : [0])(
         appendSqliteTrajectoryRuntimeEvents(writerScope, [trace]);
       };
       const queueWrite = () => {
-        const write = withOAgentDatabaseWrite(
+        const write = withAurotroneAgentDatabaseWrite(
           fixture.options,
           foregroundWrite,
           expectedDatabase,
@@ -297,8 +297,8 @@ it.each(measureAdmission ? [0, 1, 2, 3, 4, 5] : [0])(
 it.each(["reference", "file"])(
   "retains hot history when a %s changes while awaiting archive admission",
   async (change) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
-      const storePath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
       const fixture = await createSessionColdStorageFixture(storePath);
       const original = archiveWorkers.runSqliteTranscriptArchiveWorkerOperation;
       let changed = false;
@@ -320,7 +320,7 @@ it.each(["reference", "file"])(
                   const [name] = await fs.readdir(directory);
                   await fs.writeFile(path.join(directory, name!), "damaged");
                 } else {
-                  runOAgentWriteTransaction(({ db }) => {
+                  runAurotroneAgentWriteTransaction(({ db }) => {
                     db.prepare(
                       "UPDATE session_nodes SET entry_json = ?, has_optional_references = 1 WHERE session_key = ?",
                     ).run(
@@ -352,7 +352,7 @@ it.each(["reference", "file"])(
 );
 
 it("releases only the idle archive carrier under pressure across two stores", async () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const first = await createSessionColdStorageFixture(state.statePath("first.sqlite"));
     const second = await createSessionColdStorageFixture(state.statePath("second.sqlite"));
     const expectSweep = (fixture: typeof first, archivedTranscripts: number) =>
@@ -367,7 +367,7 @@ it("releases only the idle archive carrier under pressure across two stores", as
       lifecycle()?.retired.find(({ reason }) => reason === "memory_pressure")?.count ?? 0;
     const retired = pressureRetirements();
     const before = lifecycle()?.started ?? 0;
-    const pressure = channel("o.memory.critical");
+    const pressure = channel("aurotrone.memory.critical");
     const started = () => (lifecycle()?.started ?? 0) - before;
     const clock = vi.spyOn(performance, "now");
     clock.mockReturnValue(10_000);

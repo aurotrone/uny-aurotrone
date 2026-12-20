@@ -6,9 +6,9 @@ import {
 } from "../config/sessions/legacy-inbound-context-labels.js";
 import { assertSqliteTranscriptDigestUnchanged } from "../config/sessions/session-accessor.sqlite-read.js";
 import { updateSqliteTranscriptEventJsonInTransaction } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { backupDoctorSqliteRepair } from "../infra/sqlite-index-recovery.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
 import { VERSION, resolveRuntimeServiceBuildId, resolveRuntimeServiceCommit } from "../version.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import type { ReadOnlySqliteTranscriptReader } from "./doctor-session-sqlite-transcript-readers.js";
@@ -21,7 +21,7 @@ import { countLabel } from "./doctor-state-integrity-format.js";
 const NOTE_TITLE = "Chat history labels";
 
 type SessionTranscriptLabelParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   shouldRepair: boolean;
   integrityCheck?: "quick" | "full";
@@ -127,7 +127,7 @@ export async function noteSessionTranscriptLabelHealth(
             preserved.add(target.sqlitePath);
             note(`- Saved pre-repair SQLite backup: ${backup}`, NOTE_TITLE);
           }
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             (writeDatabase) => {
               assertSqliteTranscriptDigestUnchanged(writeDatabase, sessionId, readResult.snapshot);
               updateSqliteTranscriptEventJsonInTransaction(writeDatabase, sessionId, updates);

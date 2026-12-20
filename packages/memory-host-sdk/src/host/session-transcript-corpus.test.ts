@@ -8,7 +8,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../../../src/config/sessions/session-accessor.js";
 import * as transcriptStats from "../../../../src/config/sessions/session-accessor.sqlite-transcript-stats-read.js";
@@ -16,31 +16,31 @@ import { markCanonicalSessionValidationPending } from "../../../../src/config/se
 import { seedCanonicalSessionValidation } from "../../../../src/config/sessions/session-canonical-validation.js";
 import * as transcriptResources from "../../../../src/config/sessions/session-transcript-worker-resources.js";
 import { runSqliteImmediateTransactionSync } from "../../../../src/infra/sqlite-transaction.js";
-import { closeOAgentDatabasesAsync } from "../../../../src/state/o-agent-db-lifecycle.js";
-import { registerOAgentDatabase } from "../../../../src/state/o-agent-db-registry.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../../src/state/aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabase } from "../../../../src/state/aurotrone-agent-db-registry.js";
 import {
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../../../src/state/o-agent-db.js";
-import { tableExists } from "../../../../src/state/o-state-db-schema-helpers.js";
-import { openOStateDatabase } from "../../../../src/state/o-state-db.js";
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../../../src/state/aurotrone-agent-db.js";
+import { tableExists } from "../../../../src/state/aurotrone-state-db-schema-helpers.js";
+import { openAurotroneStateDatabase } from "../../../../src/state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../../src/test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../../src/test-utils/aurotrone-test-state.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { observeSqliteReadSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { listSessionTranscriptCorpusEntriesForAgent as listCorpus } from "./session-files.js";
 import { readSessionTranscriptCorpusInventory } from "./session-transcript-corpus.worker.js";
 
-async function withCorpusState(run: (state: OTestState) => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+async function withCorpusState(run: (state: AurotroneTestState) => Promise<void>) {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     await run(state);
   });
 }
 
-async function configureStore(state: OTestState, storePath: string) {
+async function configureStore(state: AurotroneTestState, storePath: string) {
   const config = { session: { store: storePath } };
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
@@ -99,7 +99,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
       await withCorpusState(async (state) => {
         const storePath = path.join(state.sessionsDir(), "sessions.json");
         const { sessionKey, expected } = await seedSession(storePath, "corpus-admission");
-        const database = openOAgentDatabase({ agentId: "main", env: state.env });
+        const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
         const { db } = database;
         const commands: string[] = [];
         // oxlint-disable-next-line typescript/unbound-method -- call preserves the intercepted worker receiver.
@@ -147,11 +147,11 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
         if (readOnly) {
           expect(validity()).toBe(0);
           expect(db.isOpen).toBe(true);
-          expect(getOAgentDatabaseIfOpen({ agentId: "main", env: state.env })?.db).toBe(db);
+          expect(getAurotroneAgentDatabaseIfOpen({ agentId: "main", env: state.env })?.db).toBe(db);
           runSqliteImmediateTransactionSync(db, () => {
             markCanonicalSessionValidationPending(database, [sessionKey]);
           });
-          await closeOAgentDatabasesAsync(state.stateDir);
+          await closeAurotroneAgentDatabasesAsync(state.stateDir);
           expect(db.isOpen).toBe(false);
           await expect(listCorpus("main", options)).rejects.toThrow("aurotrone doctor --fix");
         } else {
@@ -212,7 +212,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
           },
           { sessionId: "cron-thread", updatedAt: 1 },
         );
-        const { db } = openOAgentDatabase({ agentId: "main", env: state.env });
+        const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
         if (!archiveTablePresent) {
           db.exec("DROP TABLE session_transcript_archives");
         }
@@ -271,12 +271,12 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
           /^\s*select\b[\s\S]*\bfrom\s+["`]?session_nodes\b/i.test(sql) &&
           /\bentry_json\b|\*/i.test(sql.split(/\bfrom\b/i)[0]!);
         try {
-          const { db } = openOAgentDatabase({ agentId: "main", env: state.env });
+          const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
           expect(
             db.prepare('select "session_key", "entry_json" from "session_nodes" where 0').all(),
           ).toEqual([]);
           expect(observed.queries.filter(isSummaryRead)).toHaveLength(1);
-          await closeOAgentDatabasesAsync(state.stateDir);
+          await closeAurotroneAgentDatabasesAsync(state.stateDir);
           observed.queries.length = 0;
           parse.mockClear();
           const entries = await listCorpus("main", {
@@ -353,8 +353,8 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
     await withCorpusState(async (state) => {
       const storePath = path.join(state.sessionsDir(), "sessions.json");
       const { sessionKey } = await seedSession(storePath, "revision-corpus");
-      const { path: agentPath } = openOAgentDatabase({ agentId: "main", env: state.env });
-      const leases = openOStateDatabase({ env: state.env }).db.prepare(
+      const { path: agentPath } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+      const leases = openAurotroneStateDatabase({ env: state.env }).db.prepare(
         "SELECT lease_id FROM agent_database_leases WHERE path = ?",
       );
       const admitted = new Set(leases.all(agentPath).map((row) => row.lease_id));
@@ -382,7 +382,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
       await withCorpusState(async (state) => {
         const sessionsDir = state.statePath("custom-sessions");
         const storePath = path.join(sessionsDir, "sessions.json");
-        const unsuffixedDatabase = path.join(sessionsDir, "o-agent.sqlite");
+        const unsuffixedDatabase = path.join(sessionsDir, "aurotrone-agent.sqlite");
         await fs.mkdir(sessionsDir, { recursive: true });
         await configureStore(state, storePath);
         if (change === "config") {
@@ -391,7 +391,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
             { sessionId: "original", updatedAt: 1 },
           );
         } else {
-          registerOAgentDatabase({ agentId: "ops", path: unsuffixedDatabase });
+          registerAurotroneAgentDatabase({ agentId: "ops", path: unsuffixedDatabase });
         }
         const { entered, release, discoverySpy } = pauseDirectoryDiscovery(sessionsDir);
         const listing = listCorpus("main", {
@@ -424,7 +424,7 @@ describe("listSessionTranscriptCorpusEntriesForAgent", () => {
             expect(entries.every((entry) => entry.storePath === storePath)).toBe(true);
           } else {
             expect(entries).toEqual([]);
-            expect(fsSync.existsSync(path.join(sessionsDir, "o-agent.main.sqlite"))).toBe(
+            expect(fsSync.existsSync(path.join(sessionsDir, "aurotrone-agent.main.sqlite"))).toBe(
               !readOnly,
             );
             expect(fsSync.existsSync(unsuffixedDatabase)).toBe(false);

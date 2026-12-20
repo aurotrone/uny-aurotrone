@@ -4,7 +4,7 @@ import { buildAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-ou
 import { captureRequesterOrigin } from "../../agents/requester-origin.js";
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { buildPersistedUserTurnMessage } from "../../sessions/user-turn-transcript.message.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import {
   stageSessionPendingInput,
@@ -19,7 +19,7 @@ afterEach(async () => {
     receipt.finish("interrupted", "failed");
     await receipt.settled?.();
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
 });
 
 it("preserves pre-normalization requester hashes without reviving unfinished input", async () => {
@@ -54,8 +54,8 @@ it("preserves pre-normalization requester hashes without reviving unfinished inp
     };
     const first = await stage({
       ...message,
-      __o: {
-        ...message["__o"],
+      __aurotrone: {
+        ...message["__aurotrone"],
         requesterOrigin: {
           ...origin,
           messageProvider: undefined,
@@ -80,15 +80,15 @@ it("preserves pre-normalization requester hashes without reviving unfinished inp
     first.finish("interrupted", "failed");
     await first.settled?.();
     rotateAgentEventLifecycleGeneration();
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await expect(stage({ ...message, content: "Changed worker result" })).rejects.toThrow(
       /conflicts with the accepted input/,
     );
     await expect(
       stage({
         ...message,
-        __o: {
-          ...message["__o"],
+        __aurotrone: {
+          ...message["__aurotrone"],
           requesterOrigin: { ...origin, operatorProfileId: "different-requester" },
         },
       }),

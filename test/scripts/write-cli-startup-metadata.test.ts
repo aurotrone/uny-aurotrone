@@ -230,7 +230,7 @@ describe("write-cli-startup-metadata", () => {
 
   it("finishes root help before rendering at most two command snapshots", async () => {
     const spawnMock = vi.mocked(spawn);
-    const metadata = metadataFixture("o-startup-metadata-scheduling-");
+    const metadata = metadataFixture("aurotrone-startup-metadata-scheduling-");
     const startedCommands: string[] = [];
     let activeCommands = 0;
     let maxActiveCommands = 0;
@@ -323,7 +323,7 @@ describe("write-cli-startup-metadata", () => {
 
   it("aborts and drains the default command batch before removing shared state", async () => {
     const spawnMock = vi.mocked(spawn);
-    const metadata = metadataFixture("o-startup-metadata-batch-failure-");
+    const metadata = metadataFixture("aurotrone-startup-metadata-batch-failure-");
     const { outputPath } = metadata;
     const events: string[] = [];
     const children: Array<ReturnType<typeof createSpawnTextChild> & { commandName: string }> = [];
@@ -384,7 +384,7 @@ describe("write-cli-startup-metadata", () => {
   it.runIf(process.platform !== "win32")(
     "preserves shared state when a canceled process group cannot be proven dead",
     async () => {
-      const metadata = metadataFixture("o-startup-metadata-undrained-tree-");
+      const metadata = metadataFixture("aurotrone-startup-metadata-undrained-tree-");
       const { sourceRootDir: tempRoot, outputPath } = metadata;
       const child = Object.assign(createSpawnTextChild(), { pid: 123 });
       const realProcessKill = process.kill.bind(process);
@@ -403,7 +403,7 @@ describe("write-cli-startup-metadata", () => {
             if (!taskContext) {
               throw new Error("missing render task context");
             }
-            return spawnHelp(["o.mjs", "browser", "--help"], {
+            return spawnHelp(["aurotrone.mjs", "browser", "--help"], {
               cwd: tempRoot,
               failureMessage: "browser render failed",
               killGraceMs: 10,
@@ -443,7 +443,7 @@ describe("write-cli-startup-metadata", () => {
   it.runIf(process.platform === "linux")(
     "writes startup metadata while exited descendants await reaping",
     async () => {
-      const metadata = metadataFixture("o-supervised-descendant-");
+      const metadata = metadataFixture("aurotrone-supervised-descendant-");
       const root = metadata.sourceRootDir;
       const actor = String.raw`
 import os
@@ -585,7 +585,7 @@ finally:
             HOME: path.join(root, "home"),
             TMPDIR: root,
             AUROTRONE_STATE_DIR: path.join(root, "state"),
-            AUROTRONE_CONFIG_PATH: path.join(root, "state/o.json"),
+            AUROTRONE_CONFIG_PATH: path.join(root, "state/aurotrone.json"),
             LANG: "C.UTF-8",
             CI: "1",
           },
@@ -624,7 +624,7 @@ finally:
     "cancels a default-batch sibling process tree after another command fails",
     async ({ signal }) => {
       const spawnMock = vi.mocked(spawn);
-      const metadata = metadataFixture("o-startup-metadata-batch-tree-");
+      const metadata = metadataFixture("aurotrone-startup-metadata-batch-tree-");
       const { sourceRootDir: tempRoot, outputPath } = metadata;
       const grandchildPidPath = path.join(tempRoot, "grandchild.pid");
       const startedCommands: string[] = [];
@@ -725,7 +725,7 @@ finally:
   ])(
     "drains descendants after command $mode",
     async ({ timeoutMs, terminal, error }, { signal }) => {
-      const tempRoot = createTempDir("o-startup-metadata-descendants-");
+      const tempRoot = createTempDir("aurotrone-startup-metadata-descendants-");
       const markerPath = path.join(tempRoot, "grandchild.pid");
       await expect(
         spawnHelp(["--input-type=module", "--eval", descendantScript(markerPath, terminal)], {
@@ -747,7 +747,7 @@ finally:
         sourceRootDir: tempRoot,
         distDir,
         outputPath,
-      } = metadataFixture("o-startup-metadata-signal-");
+      } = metadataFixture("aurotrone-startup-metadata-signal-");
       const fastCommandPath = path.join(tempRoot, "fast-command.mjs");
       const fastReadyPath = path.join(tempRoot, "fast-ready");
       const commandPath = path.join(tempRoot, "command.mjs");
@@ -883,7 +883,7 @@ finally:
     },
   );
   it("writes complete startup metadata with existing output and source-rendered help", async () => {
-    const tempRoot = createTempDir("o-startup-metadata-");
+    const tempRoot = createTempDir("aurotrone-startup-metadata-");
     const distDir = path.join(tempRoot, "dist");
     const extensionsDir = path.join(tempRoot, "extensions");
     const outputPath = path.join(distDir, "cli-startup-metadata.json");
@@ -925,7 +925,7 @@ finally:
   it.each(["partial write", "rename"] as const)(
     "preserves the prior startup metadata after a failed %s",
     async (failurePhase) => {
-      const metadata = metadataFixture("o-startup-metadata-publication-", false);
+      const metadata = metadataFixture("aurotrone-startup-metadata-publication-", false);
       const { distDir, outputPath } = metadata;
       let revision = "before";
       const options = {
@@ -977,7 +977,7 @@ finally:
   );
 
   it("does not source-fallback a bundled root resource failure", async () => {
-    const metadata = metadataFixture("o-startup-metadata-root-resource-failure-");
+    const metadata = metadataFixture("aurotrone-startup-metadata-root-resource-failure-");
     const { outputPath } = metadata;
     const renderSourceRootHelpText = vi.fn(() => "Usage: source fallback\n");
 
@@ -994,7 +994,7 @@ finally:
   });
 
   it("selects the .mjs root-help renderer beside a .js helper", async () => {
-    const metadata = metadataFixture("o-startup-metadata-bundle-selection-", false);
+    const metadata = metadataFixture("aurotrone-startup-metadata-bundle-selection-", false);
     const { sourceRootDir: tempRoot, distDir, outputPath } = metadata;
     const renderSourceRootHelpText = vi.fn(() => "Usage: source fallback\n");
 
@@ -1021,7 +1021,7 @@ finally:
   });
 
   it("does not let shared-state cleanup mask the primary render failure", async () => {
-    const metadata = metadataFixture("o-startup-metadata-cleanup-failure-");
+    const metadata = metadataFixture("aurotrone-startup-metadata-cleanup-failure-");
     const cleanupFailure = new Error("cleanup failed");
     const realRmSync = fs.rmSync.bind(fs);
     let renderStateDir = "";
@@ -1050,7 +1050,7 @@ finally:
   });
 
   it("regenerates nodes help when canvas or plugin CLI registration sources change", async () => {
-    const metadata = metadataFixture("o-startup-metadata-signature-");
+    const metadata = metadataFixture("aurotrone-startup-metadata-signature-");
     const { sourceRootDir: tempRoot, outputPath } = metadata;
     let nodesRenderCount = 0;
 
@@ -1085,7 +1085,7 @@ finally:
   });
 
   it("regenerates help when build version or commit changes", async () => {
-    const metadata = metadataFixture("o-startup-metadata-build-identity-");
+    const metadata = metadataFixture("aurotrone-startup-metadata-build-identity-");
     const { distDir, outputPath } = metadata;
     let renderCount = 0;
     let commandRenderCount = 0;

@@ -1,5 +1,5 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 function safeStringify(value: unknown, limit = 800): string {
   try {

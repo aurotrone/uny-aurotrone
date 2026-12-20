@@ -3,13 +3,13 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { buffer as consumeBuffer } from "node:stream/consumers";
-import { clearRuntimeAuthProfileStoreSnapshots } from "o/plugin-sdk/agent-runtime";
+import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   createRemoteEmbeddingProvider,
   type MemoryEmbeddingProviderCreateOptions,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { updateAuthProfileStoreWithLock } from "o/plugin-sdk/provider-auth";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { updateAuthProfileStoreWithLock } from "aurotrone/plugin-sdk/provider-auth";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
 import { createOpenAiEmbeddingProvider } from "./embedding-provider.js";
@@ -120,7 +120,7 @@ describe("OpenAI embedding provider HTTP contract", () => {
   ])(
     "selects compatible embedding auth with SIWC and $additional (custom=$custom, binding=$binding)",
     async ({ additional, custom, binding }) => {
-      const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-embedding-auth-"));
+      const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-embedding-auth-"));
       vi.stubEnv("OPENAI_API_KEY", "");
       try {
         const server = custom ? await startEmbeddingServer() : undefined;
@@ -211,7 +211,7 @@ describe("OpenAI embedding provider HTTP contract", () => {
         }
       } finally {
         clearRuntimeAuthProfileStoreSnapshots();
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         fs.rmSync(agentDir, { recursive: true, force: true });
         vi.unstubAllEnvs();
       }
@@ -219,7 +219,7 @@ describe("OpenAI embedding provider HTTP contract", () => {
   );
 
   it("uses the newly stored OAuth bearer on the next embedding request after re-login", async () => {
-    const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-embedding-relogin-"));
+    const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-embedding-relogin-"));
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("OPENAI_OAUTH_TOKEN", "");
     const publishBearer = async (access: string) => {
@@ -263,7 +263,7 @@ describe("OpenAI embedding provider HTTP contract", () => {
       expect(client.headers).not.toHaveProperty("Authorization");
     } finally {
       clearRuntimeAuthProfileStoreSnapshots();
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       fs.rmSync(agentDir, { recursive: true, force: true });
       vi.unstubAllEnvs();
     }

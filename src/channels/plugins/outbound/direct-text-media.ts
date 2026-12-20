@@ -1,6 +1,6 @@
 import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
 import { chunkText } from "../../../auto-reply/chunk.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { OutboundSendDeps } from "../../../infra/outbound/deliver.js";
 import { sanitizeForPlainText } from "../../../infra/outbound/sanitize-text.js";
 import type { OutboundMediaAccess } from "../../../media/load-options.js";
@@ -8,7 +8,7 @@ import { resolveChannelMediaMaxBytes } from "../media-limits.js";
 import type { ChannelOutboundAdapter, ChannelOutboundContext } from "../outbound.types.js";
 
 type DirectSendOptions = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   replyToId?: string | null;
   mediaUrl?: string;
@@ -32,7 +32,7 @@ function readNumberField(record: Record<string, unknown> | undefined, key: strin
 }
 
 export function createScopedChannelMediaMaxBytesResolver(channel: string) {
-  return (params: { cfg: OConfig; accountId?: string | null }) =>
+  return (params: { cfg: AurotroneConfig; accountId?: string | null }) =>
     resolveChannelMediaMaxBytes({
       cfg: params.cfg,
       accountId: params.accountId,
@@ -54,7 +54,7 @@ export function createDirectTextMediaOutbound<
   channel: string;
   resolveSender: (deps: OutboundSendDeps | undefined) => DirectSendFn<TOpts, TResult>;
   resolveMaxBytes: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => number | undefined;
   buildTextOptions: (params: DirectSendOptions) => TOpts;
@@ -91,7 +91,7 @@ export function createDirectTextMediaOutbound<
     textChunkLimit: 4000,
     sanitizeText: ({ text }) => sanitizeForPlainText(text),
     sendPayload: async (ctx) => {
-      const { sendTextMediaPayload } = await import("o/plugin-sdk/reply-payload");
+      const { sendTextMediaPayload } = await import("aurotrone/plugin-sdk/reply-payload");
       return await sendTextMediaPayload({ channel: params.channel, ctx, adapter: outbound });
     },
     sendText: (ctx) => sendDirect(ctx, params.buildTextOptions),

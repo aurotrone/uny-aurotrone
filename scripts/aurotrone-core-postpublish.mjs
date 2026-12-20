@@ -19,7 +19,7 @@ function requireValue(condition, message) {
   }
 }
 
-export function validateOCorePostpublishEvidence(evidence, expected) {
+export function validateAurotroneCorePostpublishEvidence(evidence, expected) {
   requireValue(isRecord(evidence), "Core npm postpublish evidence is invalid.");
   requireValue(
     evidence.version === 1 &&
@@ -29,16 +29,16 @@ export function validateOCorePostpublishEvidence(evidence, expected) {
       evidence.releasePublishRunId === String(expected.parentRunId) &&
       evidence.npmRegistrySignaturesVerified === true &&
       evidence.npmProvenanceAttestationMatched === true &&
-      typeof evidence.oNpmIntegrity === "string" &&
-      evidence.oNpmIntegrity.length > 0 &&
-      typeof evidence.oNpmTarball === "string" &&
-      evidence.oNpmTarball.length > 0,
+      typeof evidence.aurotroneNpmIntegrity === "string" &&
+      evidence.aurotroneNpmIntegrity.length > 0 &&
+      typeof evidence.aurotroneNpmTarball === "string" &&
+      evidence.aurotroneNpmTarball.length > 0,
     "Core npm postpublish evidence differs from the failed publisher.",
   );
   return evidence;
 }
 
-export async function verifyOCorePostpublish({
+export async function verifyAurotroneCorePostpublish({
   parent,
   artifact,
   releaseTag,
@@ -66,7 +66,7 @@ export async function verifyOCorePostpublish({
     maxExpandedBytes: MAX_EVIDENCE_BYTES,
     maxEntryBytes: () => MAX_EVIDENCE_BYTES,
   });
-  return validateOCorePostpublishEvidence(
+  return validateAurotroneCorePostpublishEvidence(
     JSON.parse(files.get(EVIDENCE_FILE).toString("utf8")),
     { releaseTag, npmDistTag, parentRunId: parent.id },
   );

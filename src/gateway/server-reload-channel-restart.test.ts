@@ -5,7 +5,7 @@ import { createDeferred, withinTest, withTestTimeout } from "../../test/helpers/
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginLifecycleLeaseAsync } from "../plugins/plugin-lifecycle-lease.js";
 import { writeProviderAuthConfig } from "../plugins/provider-auth-config.js";
 import {
@@ -20,7 +20,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { ChannelKind } from "./config-reload-plan.js";
 import { startGatewayConfigReloader } from "./config-reload.js";
 import { createChannelManager, type ChannelManager } from "./server-channels.js";
@@ -62,7 +62,7 @@ async function reloadChannels(
 
 function channelManager(
   getPluginRegistry = requireActivePluginChannelRegistry,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ) {
   return createChannelManager({
     scheduler: createTestGatewayScheduler(),
@@ -77,7 +77,7 @@ function installChannel(
   gateway: ChannelPlugin["gateway"],
   config: Partial<ChannelPlugin["config"]> = {},
   id = "discord",
-  runtimeConfig: OConfig = {},
+  runtimeConfig: AurotroneConfig = {},
 ) {
   const plugin = { ...createChannelTestPluginBase({ id, config }), gateway };
   setActivePluginRegistry(createTestRegistry([{ pluginId: id, plugin, source: "test" }]));
@@ -101,7 +101,7 @@ afterEach(async () => {
 it("the config watcher restarts a channel that can save provider settings after reload closes", ({
   signal,
 }) =>
-  withOTestState({ label: "channel-reload-login" }, async (state) => {
+  withAurotroneTestState({ label: "channel-reload-login" }, async (state) => {
     const initialConfig = {
       gateway: { reload: { mode: "hybrid" as const } },
       commands: { ownerAllowFrom: ["telegram:1"] },

@@ -10,7 +10,7 @@ import { findStartupMaintenanceRequiredError } from "../../infra/startup-mainten
 import { isTailscaleRouteOwnershipConflictError } from "../../infra/tailscale-route-ownership-error.js";
 import { withoutFileLogging } from "../../logging/state.js";
 import { defaultRuntime } from "../../runtime.js";
-import { ODatabaseSchemaPreflightError } from "../../state/o-database-preflight.messages.js";
+import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.messages.js";
 import { formatCliCommand } from "../command-format.js";
 
 export function isGatewayLockError(err: unknown): err is GatewayLockError {
@@ -39,21 +39,21 @@ export async function handleGatewayStartupMaintenance(error: unknown): Promise<b
   let refusal = maintenance;
   if (
     maintenance.kind === "newer-schema" &&
-    !(maintenance instanceof ODatabaseSchemaPreflightError)
+    !(maintenance instanceof AurotroneDatabaseSchemaPreflightError)
   ) {
     try {
-      const { preflightODatabaseSchemas } =
-        await import("../../state/o-database-preflight.js");
-      const schemas = await preflightODatabaseSchemas({ env: process.env });
+      const { preflightAurotroneDatabaseSchemas } =
+        await import("../../state/aurotrone-database-preflight.js");
+      const schemas = await preflightAurotroneDatabaseSchemas({ env: process.env });
       if (schemas.incompatible.length > 0) {
-        refusal = new ODatabaseSchemaPreflightError(schemas.incompatible);
+        refusal = new AurotroneDatabaseSchemaPreflightError(schemas.incompatible);
       }
     } catch {}
   }
   const stop = `Stop the service with ${formatCliCommand("aurotrone gateway stop")} (or its service owner), then`;
   const guidance =
     reason === "a newer Aurotrone build"
-      ? `${stop} restore your pre-update backup created with ${formatCliCommand("aurotrone backup create")}, then start it again with ${formatCliCommand("aurotrone gateway start")}. See https://docs.o.ai/install/updating#rollback.`
+      ? `${stop} restore your pre-update backup created with ${formatCliCommand("aurotrone backup create")}, then start it again with ${formatCliCommand("aurotrone gateway start")}. See https://docs.aurotrone.ai/install/updating#rollback.`
       : `${stop} run ${formatCliCommand("aurotrone doctor --fix")}, then start it again with ${formatCliCommand("aurotrone gateway start")}.`;
   const report = (message: string) => withoutFileLogging(() => defaultRuntime.error(message));
   let parked = false;
@@ -64,7 +64,7 @@ export async function handleGatewayStartupMaintenance(error: unknown): Promise<b
     report(`Failed to park the managed LaunchAgent: ${formatErrorMessage(parkError)}`);
   }
   const detail =
-    refusal instanceof ODatabaseSchemaPreflightError
+    refusal instanceof AurotroneDatabaseSchemaPreflightError
       ? formatErrorMessage(refusal)
       : `${formatErrorMessage(error)}. Gateway requires ${reason}. ${guidance}`;
   report(`Gateway failed to start: ${detail}${parked ? " Parked the managed LaunchAgent." : ""}`);

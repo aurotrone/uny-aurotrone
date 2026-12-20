@@ -13,7 +13,7 @@ import {
 import { withSessionEntriesFromStoreInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
 import { captureSessionStoreReadCandidates } from "../../../config/sessions/session-store-target-inventory.js";
 import { acquireTranscriptLease } from "../../../config/sessions/transcript-lease.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { SessionMutationFactsUnavailableError } from "../../../gateway/session-sharing-preparation.js";
 import { readDatabasePathIdentitySync } from "../../../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../../../routing/session-key.js";
@@ -86,7 +86,7 @@ function captureControllerMemoryFacts(
 }
 
 async function prepareControllerFacts(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   request: ReadRequest,
 ): Promise<Facts> {
@@ -175,7 +175,7 @@ class ControllerReadRequired extends Error {
 }
 
 export function createSubagentControllerRead(params: {
-  config: () => OConfig;
+  config: () => AurotroneConfig;
   agentSessionKey?: string;
   agentId?: string;
   assertCurrent: () => void;

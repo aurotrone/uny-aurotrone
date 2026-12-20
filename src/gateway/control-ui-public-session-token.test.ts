@@ -5,7 +5,7 @@ import { loadDeviceIdentityIfPresentAsync } from "../infra/device-identity-async
 import { deriveCanonicalEd25519PrivateKeyRaw } from "../infra/ed25519-signature.js";
 import { isSecretValueRegisteredForRedaction } from "../logging/secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   loadPublicSessionShareTokenCodec as loadCodec,
   mintExistingPublicSessionShareToken as mintPreview,
@@ -29,7 +29,7 @@ afterEach(() => {
 
 describe("public session share token", () => {
   it("round-trips opaque locators with fresh nonces and a stable cached identity", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
       const exec = vi.spyOn(DatabaseSync.prototype, "exec");
       const codec = await loadCodec();
@@ -50,7 +50,7 @@ describe("public session share token", () => {
   });
 
   it("fails closed for tampering, another installation, and malformed tokens", async () => {
-    const token = await withOTestState({ scenario: "minimal" }, async () => {
+    const token = await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const codec = await loadCodec();
       const created = codec.mint(LOCATOR);
       const last = created.at(-1) ?? "";
@@ -60,16 +60,16 @@ describe("public session share token", () => {
       expect(codec.resolve(`v2.${created.slice(3)}`)).toBeNull();
       return created;
     });
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       expect(await resolveShare(token)).toBeNull();
     });
   });
 
   it("does not create durable identity state from an anonymous token", async () => {
-    const foreignToken = await withOTestState({ scenario: "minimal" }, async () =>
+    const foreignToken = await withAurotroneTestState({ scenario: "minimal" }, async () =>
       (await loadCodec()).mint(LOCATOR),
     );
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       expect(await resolveShare(foreignToken)).toBeNull();
       expect(await mintPreview(LOCATOR)).toBeUndefined();
       expect(await mintWidget(LOCATOR, "widget-a")).toBeUndefined();
@@ -88,7 +88,7 @@ describe("public session share token", () => {
 
 describe("public session widget token", () => {
   it("binds one document, separates publication authority, and remains stable across renders", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const codec = await loadCodec();
       const shareToken = codec.mint(LOCATOR);
       const token = await mintWidget(LOCATOR, "widget-a");
@@ -124,7 +124,7 @@ describe("public session widget token", () => {
   });
 
   it("rejects authenticated claims with invalid documents or unexpected fields", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await loadCodec();
       const identity = await loadDeviceIdentityIfPresentAsync();
       const seed = deriveCanonicalEd25519PrivateKeyRaw(identity!.privateKeyPem);
@@ -132,13 +132,13 @@ describe("public session widget token", () => {
         hkdfSync(
           "sha256",
           seed,
-          "o.public-session-share-locator.salt.v1",
-          "o.public-session-share-locator.key.v1",
+          "aurotrone.public-session-share-locator.salt.v1",
+          "aurotrone.public-session-share-locator.key.v1",
           32,
         ),
       );
       seed.fill(0);
-      const seal = (claims: object, aad = "o.public-session-widget-locator.aad.v1") => {
+      const seal = (claims: object, aad = "aurotrone.public-session-widget-locator.aad.v1") => {
         const nonce = randomBytes(12);
         const cipher = createCipheriv("aes-256-gcm", key, nonce);
         cipher.setAAD(Buffer.from(aad));
@@ -151,7 +151,7 @@ describe("public session widget token", () => {
       expect(await resolveShare(seal({ v: 1, ...LOCATOR }))).toBeNull();
       expect(
         await resolveWidget(
-          seal({ v: 1, ...LOCATOR, doc: "widget" }, "o.public-session-share-locator.aad.v1"),
+          seal({ v: 1, ...LOCATOR, doc: "widget" }, "aurotrone.public-session-share-locator.aad.v1"),
         ),
       ).toBeNull();
       for (const extra of [

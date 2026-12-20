@@ -1,5 +1,5 @@
-import type { MediaPlaceholderTextFact } from "o/plugin-sdk/channel-inbound";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { normalizeIMessageMessageId } from "../message-guid.js";
 import { createPersistenceFailureReporter } from "../persistence-failure.js";
 import { getIMessageRuntime } from "../runtime.js";

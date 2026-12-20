@@ -2,7 +2,7 @@ import type {
   UpdateAvailable,
   UpdateScheduleState,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import type { GatewayScheduler } from "./gateway-scheduler.js";
 import type { UpdateCampaignController } from "./update-campaign.js";
@@ -26,7 +26,7 @@ export type UpdateCheckLifecycle = UpdateCheckNotifications & {
   isCurrent: () => boolean;
   packageRefreshRevision: number;
   manualPackageChannel?: UpdateChannel;
-  refreshes: WeakMap<OConfig, Promise<void>>;
+  refreshes: WeakMap<AurotroneConfig, Promise<void>>;
   run: <T>(work: (signal: AbortSignal) => Promise<T>) => Promise<T>;
   initialize: () => Promise<StartupInstallStatus>;
   schedule: (id: string, work: () => Promise<number>) => void;

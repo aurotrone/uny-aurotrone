@@ -7,7 +7,7 @@ import {
   readPersonalGitHubSecret,
   writePersonalGitHubSecret,
 } from "../secrets/store/secret-store-hidden-github.kernel.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import { stageUserGitHubConnectionCommit } from "./user-github-connection-events.js";
 import {
   userGitHubConnectionSchema,

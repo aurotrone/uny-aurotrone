@@ -1,8 +1,8 @@
-import type { OPluginServiceContext } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
 import type { McpEventsConfig } from "./config.js";
 import type { McpEventsRuntime } from "./state.js";
 
-type ServiceCron = NonNullable<ReturnType<NonNullable<OPluginServiceContext["getCron"]>>>;
+type ServiceCron = NonNullable<ReturnType<NonNullable<AurotronePluginServiceContext["getCron"]>>>;
 export type EventSourceSnapshot = Awaited<
   ReturnType<NonNullable<ServiceCron["readEventSources"]>>
 >[number];
@@ -11,10 +11,10 @@ export type McpEventsDependencies = {
   runtime: McpEventsRuntime;
   config: McpEventsConfig;
   scheduler: Pick<
-    NonNullable<OPluginServiceContext["scheduler"]>,
+    NonNullable<AurotronePluginServiceContext["scheduler"]>,
     "signal" | "now" | "schedule" | "beginClose"
   >;
   cron: EventCron;
-  prepareSource: NonNullable<OPluginServiceContext["mcpEvents"]>["prepareSource"];
-  logger: OPluginServiceContext["logger"];
+  prepareSource: NonNullable<AurotronePluginServiceContext["mcpEvents"]>["prepareSource"];
+  logger: AurotronePluginServiceContext["logger"];
 };

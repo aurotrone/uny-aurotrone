@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeProviderModelFixture } from "../../../agents/test-helpers/provider-model-fixture.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { LEGACY_IMPLICIT_PRIMARY_MODEL_REF } from "../../../config/utility-model-separation-migration.js";
 import { collectCodexRuntimeRouteHits } from "./codex-route-config-scan.js";
 
@@ -8,7 +8,7 @@ describe("Doctor implicit routes with agent utility settings", () => {
   it.each([false, true])(
     "resolves inherited implicit routes with utility separation %s",
     (separated) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...(separated ? { meta: { migrations: { utilityModelSeparation: true as const } } } : {}),
         agents: {
           ownership: "explicit",

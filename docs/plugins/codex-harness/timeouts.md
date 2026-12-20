@@ -24,7 +24,7 @@ after all earlier waiters have left. The five-minute idle grace starts after the
 Isolated clients remain owned by their caller's deadline, and Gateway shutdown
 still cancels shared startup.
 
-O-owned dynamic tool calls are bounded independently from
+Aurotrone-owned dynamic tool calls are bounded independently from
 `appServer.requestTimeoutMs`. Ordinary Codex `item/tool/call` requests use the
 first available timeout in this order (a tool whose schema allows no extra
 properties and does not declare the timeout argument does not receive it):

@@ -1,10 +1,10 @@
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
 import {
   defineChannelSetupContract,
   type ChannelSetupInput,
-} from "o/plugin-sdk/channel-setup";
-import { normalizeSecretInputString } from "o/plugin-sdk/secret-input";
-import { patchTopLevelChannelConfigSection } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/channel-setup";
+import { normalizeSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
 import {
   createAccountScopedAllowFromSection,
   createAccountScopedGroupAccessSection,
@@ -19,10 +19,10 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupDmPolicy,
   type ChannelSetupWizard,
-  type OConfig,
-} from "o/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "o/plugin-sdk/setup-tools";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { inspectSlackAccount } from "./account-inspect.js";
 import {
   buildSlackManifest,
@@ -43,7 +43,7 @@ type SlackSetupInput = ChannelSetupInput & {
   mode?: "socket" | "http" | "relay";
 };
 
-function enableSlackAccount(cfg: OConfig, accountId: string): OConfig {
+function enableSlackAccount(cfg: AurotroneConfig, accountId: string): AurotroneConfig {
   return patchChannelConfigForAccount({
     cfg,
     channel,
@@ -53,10 +53,10 @@ function enableSlackAccount(cfg: OConfig, accountId: string): OConfig {
 }
 
 function setSlackSetupIdentity(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   identity: "bot" | "user";
-}): OConfig {
+}): AurotroneConfig {
   const next = patchChannelConfigForAccount({
     cfg: params.cfg,
     channel,
@@ -436,7 +436,7 @@ export function createSlackSetupWizardBase(handlers: {
       applyAllowlist: ({ cfg, accountId, resolved }) =>
         setSlackChannelAllowlist(cfg, accountId, resolved),
     }),
-    disable: (cfg: OConfig) => setSetupChannelEnabled(cfg, channel, false),
+    disable: (cfg: AurotroneConfig) => setSetupChannelEnabled(cfg, channel, false),
   } satisfies ChannelSetupWizard;
 }
 export function createSlackSetupWizardProxy(

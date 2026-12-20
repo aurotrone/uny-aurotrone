@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, vi } from "vitest";
 import type { ConversationDeliveryStoreScope } from "../../config/sessions/conversation-delivery-store.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
@@ -89,7 +89,7 @@ export async function prepareConversationDelivery(
 }
 
 function queueDatabase(stateDir: string) {
-  return openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+  return openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
 }
 
 export function readQueueStatus(stateDir: string, id: string): string | undefined {
@@ -132,7 +132,7 @@ export async function loadPendingDeliveries(stateDir?: string): Promise<QueuedDe
 
 export function installDeliveryQueueTmpDirHooks(): { readonly tmpDir: () => string } {
   let tmpDir = "";
-  const dirs = useSessionStoreTempDirs(afterAll, "o-dq-suite-");
+  const dirs = useSessionStoreTempDirs(afterAll, "aurotrone-dq-suite-");
   beforeEach(() => {
     tmpDir = dirs.make();
   });

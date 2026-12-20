@@ -4,7 +4,7 @@ import { runAgentHarnessBeforeMessageWriteHook } from "../../agents/harness/hook
 import { captureRequesterOrigin } from "../../agents/requester-origin.js";
 import { prepareCommandTranscriptInput } from "../../config/sessions/command-transcript.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getGatewayLocalUserIngress } from "../../gateway/local-user-ingress.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { buildChannelUserTurnSender } from "../../sessions/user-turn-transcript.metadata.js";
@@ -25,7 +25,7 @@ const channelTurns = new WeakMap<object, CommandUserTurn>();
 
 export async function prepareChannelCommandUserTurn(params: {
   dispatch: object;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: FinalizedMsgContext;
   replyOptions:
     | {

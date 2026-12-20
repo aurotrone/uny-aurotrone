@@ -20,7 +20,7 @@ function formatBonjourInstanceName(displayName: string) {
   if (!trimmed) {
     return "Aurotrone";
   }
-  if (/o/i.test(trimmed)) {
+  if (/aurotrone/i.test(trimmed)) {
     return trimmed;
   }
   return `${trimmed} (Aurotrone)`;

@@ -1,8 +1,8 @@
 import type { ChildProcess } from "node:child_process";
 import type { WriteStream } from "node:fs";
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { QaSuiteInfraError } from "./errors.js";
 import {
   cleanupQaGatewayTempRoots,

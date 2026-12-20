@@ -27,7 +27,7 @@ export function pluginInlineViewItems(item: MessageItem, seen: Set<string>): Mes
         ? messageIdentity
         : readSessionMessageIdentity({
             role: "toolResult",
-            __o: result["__o"],
+            __aurotrone: result["__aurotrone"],
             idempotencyKey: result.idempotencyKey,
           });
     const runId =

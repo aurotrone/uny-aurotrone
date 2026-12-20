@@ -1,26 +1,26 @@
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
-import type { OStateDatabaseReadAdmission } from "./o-state-db-async-lifecycle.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import { captureOStateReadWorkerContext } from "./o-state-worker-context.js";
+import type { AurotroneStateDatabaseReadAdmission } from "./aurotrone-state-db-async-lifecycle.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
 import {
   captureUserPreferenceRead,
   retainUserPreferenceRead,
 } from "./user-preferences-publication.js";
 
 type PinSnapshot = { sessionKeys: readonly string[]; isCurrent: () => boolean };
-const snapshots = new WeakMap<OStateDatabaseReadAdmission, Promise<PinSnapshot>>();
+const snapshots = new WeakMap<AurotroneStateDatabaseReadAdmission, Promise<PinSnapshot>>();
 
 export async function preparePersonalSessionPins(
   options: { path?: string; env?: NodeJS.ProcessEnv } = {},
 ) {
-  const context = captureOStateReadWorkerContext(options);
+  const context = captureAurotroneStateReadWorkerContext(options);
   const key = context.admission;
   for (;;) {
     let pending = snapshots.get(key);
     if (!pending) {
       pending = (async (): Promise<PinSnapshot> => {
         const isCurrent = await captureUserPreferenceRead(context.admission);
-        const reply = await executeExistingOStateRead(
+        const reply = await executeExistingAurotroneStateRead(
           { path: context.admission.databasePath, env: context.environment },
           { type: "userPreferences.sessionPins" },
           { context, current: true },

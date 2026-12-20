@@ -1,6 +1,6 @@
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronScheduledToolCallerOrigin } from "../cron/scheduled-tool-policy.js";
 import {
   CRON_MANAGEMENT_METHODS,
@@ -181,7 +181,7 @@ export function captureActiveCronManagementAuthority(params: {
     : undefined;
 }
 
-export function bindCronManagementGrant(runId: string | undefined, config?: OConfig) {
+export function bindCronManagementGrant(runId: string | undefined, config?: AurotroneConfig) {
   if (!isCronModelManagementAllowed(config)) {
     return undefined;
   }

@@ -17,11 +17,11 @@ import { resolveExecutablePath } from "../infra/executable-path.js";
 import { createMainThreadStallMonitor, getMainThreadTaskName } from "../infra/main-thread-stall.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { resolveBootstrapFilesForRun } from "./bootstrap-files.js";
 import { registerWorkspaceBootstrapTests } from "./workspace-bootstrap.test-utils.js";
@@ -56,14 +56,14 @@ const HEARTBEAT = "HEARTBEAT.md";
 const SEEDED = { bootstrapSeededAt: "2026-07-15T10:00:00.000Z" };
 const COMPLETED = { ...SEEDED, setupCompletedAt: "2026-07-15T10:01:00.000Z" };
 const TIMESTAMP = /\d{4}-\d{2}-\d{2}T/;
-let testState: OTestState | undefined;
+let testState: AurotroneTestState | undefined;
 let tempDir: string;
 
 beforeEach(async () => {
   resetLegacyWorkspaceStateCheckForTest();
-  testState = await createOTestState({
+  testState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-workspace-state-",
+    prefix: "aurotrone-workspace-state-",
   });
   await fs.mkdir(testState.workspaceDir, { recursive: true });
   tempDir = await fs.realpath(testState.workspaceDir);
@@ -72,7 +72,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   resetLegacyWorkspaceStateCheckForTest();
   await testState?.cleanup();
   testState = undefined;
@@ -146,10 +146,10 @@ it.each([
   expect(
     resolveDefaultAgentWorkspaceDir({
       AUROTRONE_PROFILE: profile,
-      AUROTRONE_HOME: "/srv/o-home",
+      AUROTRONE_HOME: "/srv/aurotrone-home",
       HOME: "/home/other",
     }),
-  ).toBe(path.join(path.resolve("/srv/o-home"), stateDir, "workspace"));
+  ).toBe(path.join(path.resolve("/srv/aurotrone-home"), stateDir, "workspace"));
 });
 
 it("rejects invalid environment-only profile names", () => {
@@ -297,7 +297,7 @@ it.each([SOUL, IDENTITY, USER])(
     await attest(generatedHashes);
 
     for (let restart = 0; restart < 2; restart++) {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await expect(ensureWorkspace()).resolves.toMatchObject({ bootstrapPending: true });
       await fs.access(workspacePath(BOOTSTRAP));
       const current = await readWorkspaceStateSnapshot(tempDir);
@@ -435,7 +435,7 @@ it.each(["current", "6.1", "7.1", "8.2", "9.2", "9.3", "9.4", "9.6", "12.2"])(
       const fixture = new URL(`../../test/fixtures/bootstrap/2026.${version}.md`, import.meta.url);
       await writeWorkspaceFile(BOOTSTRAP, await fs.readFile(fixture, "utf8"));
     }
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await expect(ensureWorkspace()).resolves.toMatchObject({ bootstrapPending: true });
     await writeWorkspaceFile(IDENTITY, "# IDENTITY.md\n\n- **Name:** Example\n");
     await expect(resolveWorkspaceBootstrapStatus(tempDir)).resolves.toBe("pending");
@@ -490,7 +490,7 @@ it("keeps manually preseeded custom onboarding pending without a Template receip
   expect((await readWorkspaceStateSnapshot(tempDir)).setupExists).toBe(false);
 
   for (let restart = 0; restart < 2; restart++) {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await expect(ensureWorkspace()).resolves.toMatchObject({ bootstrapPending: true });
     expect(await readWorkspaceFile(BOOTSTRAP)).toBe(bootstrap);
     const snapshot = await readWorkspaceStateSnapshot(tempDir);

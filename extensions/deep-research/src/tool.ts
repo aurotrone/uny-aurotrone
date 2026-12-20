@@ -1,8 +1,8 @@
 import type {
-  OPluginApi,
-  OPluginToolContext,
-} from "o/plugin-sdk/plugin-entry";
-import { jsonResult } from "o/plugin-sdk/tool-results";
+  AurotronePluginApi,
+  AurotronePluginToolContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
 import { researchToolDefinition, researchToolSchema } from "./contract.js";
 import type { ResearchJobs } from "./jobs.js";
 import { managedClient } from "./managed.js";
@@ -11,8 +11,8 @@ import { parseValue } from "./validation.js";
 const RESULT_ENVELOPE_BYTES = 24_000;
 
 export function createResearchTool(
-  api: OPluginApi,
-  context: OPluginToolContext<2>,
+  api: AurotronePluginApi,
+  context: AurotronePluginToolContext<2>,
   jobs: ResearchJobs,
 ) {
   return {

@@ -12,7 +12,7 @@ import { cleanupSolid, mountSolid } from "../../../ui/src/test-helpers/mount-sol
 import { createSolidApplicationContextProvider } from "../../../ui/src/test-helpers/solid-application-context.tsx";
 import { waitForSolid } from "../../../ui/src/test-helpers/solid-settle.ts";
 import { createConfigFileSnapshot } from "../../config/io.snapshot-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadPluginManifest } from "../../plugins/manifest.js";
 import { initializeNativeSessionCatalogPreferences } from "../../plugins/native-session-catalog-config.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -25,7 +25,7 @@ if (!braveManifestResult.ok) {
 const braveManifest = braveManifestResult.manifest;
 
 const fixture = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
 }));
 vi.mock("../../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/config.js")>()),
@@ -85,12 +85,12 @@ it("uses server-owned inference providers without requesting a history choice", 
   const agentId = "research";
   Object.assign(context.agentSelection.state, { selectedId: agentId, scopeId: agentId });
   request.mockImplementation(async (method, params) => {
-    if (method === "o.setup.detect") {
+    if (method === "aurotrone.setup.detect") {
       const [response] = await invoke(method, makeContext().context, params);
       expect(response?.ok).toBe(true);
       return response?.payload;
     }
-    if (method === "o.setup.auth.start") {
+    if (method === "aurotrone.setup.auth.start") {
       return { done: true, status: "cancelled" };
     }
     throw new Error(`Unexpected setup RPC: ${method}`);
@@ -106,7 +106,7 @@ it("uses server-owned inference providers without requesting a history choice", 
   await waitForSolid(() =>
     expect(page.querySelector('[data-auth-choice="custom-api-key"] button')).not.toBeNull(),
   );
-  expect(request.mock.calls[0]?.slice(0, 2)).toEqual(["o.setup.detect", { agentId }]);
+  expect(request.mock.calls[0]?.slice(0, 2)).toEqual(["aurotrone.setup.detect", { agentId }]);
   for (const [choice, present] of [
     ["model", true],
     ["legacy", true],
@@ -117,12 +117,12 @@ it("uses server-owned inference providers without requesting a history choice", 
   }
   page.querySelector<HTMLButtonElement>('[data-auth-choice="custom-api-key"] button')!.click();
   await waitForSolid(() =>
-    expect(request.mock.calls.some(([method]) => method === "o.setup.auth.start")).toBe(
+    expect(request.mock.calls.some(([method]) => method === "aurotrone.setup.auth.start")).toBe(
       true,
     ),
   );
   const activation = request.mock.calls.find(
-    ([method]) => method === "o.setup.auth.start",
+    ([method]) => method === "aurotrone.setup.auth.start",
   )![1];
   expect(activation).toMatchObject({
     authChoice: "custom-api-key",

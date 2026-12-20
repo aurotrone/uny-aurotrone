@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createResolverContext } from "o/plugin-sdk/secret-ref-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createResolverContext } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it } from "vitest";
 import { collectRuntimeConfigAssignments } from "./secret-contract.js";
 
@@ -22,7 +22,7 @@ describe("Zalo secret contract", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const context = createResolverContext({ sourceConfig, env: {} });
 
     collectRuntimeConfigAssignments({ config: structuredClone(sourceConfig), context });
@@ -44,7 +44,7 @@ describe("Zalo secret contract", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const context = createResolverContext({ sourceConfig, env: {} });
 
     collectRuntimeConfigAssignments({ config: structuredClone(sourceConfig), context });

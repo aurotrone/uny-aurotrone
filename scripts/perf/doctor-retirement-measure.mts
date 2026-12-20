@@ -150,7 +150,7 @@ cp.spawn = function(command, args, options) {
     (args.includes('doctor') && (args.includes('--fix') || args.includes('--repair')));
   if (env.DOCTOR_BENCH_RETAINED_WAL === '1' &&
       runsDoctor) {
-    const filename = path.join(env.AUROTRONE_STATE_DIR, 'state', 'o.sqlite');
+    const filename = path.join(env.AUROTRONE_STATE_DIR, 'state', 'aurotrone.sqlite');
     record({ type: 'doctor-wal-input',
       walBytes: fs.existsSync(filename + '-wal') ? fs.statSync(filename + '-wal').size : 0,
       shmExists: fs.existsSync(filename + '-shm') });
@@ -159,7 +159,7 @@ cp.spawn = function(command, args, options) {
       runsDoctor) {
     // Retain the first Doctor's receipt before the second replaces it with completion.
     const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(path.join(env.AUROTRONE_STATE_DIR, 'state', 'o.sqlite'), { readOnly: true });
+    const db = new DatabaseSync(path.join(env.AUROTRONE_STATE_DIR, 'state', 'aurotrone.sqlite'), { readOnly: true });
     try {
       const row = db.prepare('SELECT steps_json FROM update_runs WHERE run_id = ?').get(env.AUROTRONE_UPDATE_RUN_ID);
       const receipt = JSON.parse(row.steps_json).find(step =>
@@ -412,7 +412,7 @@ try {
       }),
     );
     fs.writeFileSync(
-      path.join(pluginRoot, "o.plugin.json"),
+      path.join(pluginRoot, "aurotrone.plugin.json"),
       JSON.stringify({
         id,
         channels: [id],
@@ -440,7 +440,7 @@ try {
     );
     fs.writeFileSync(
       path.join(pluginRoot, "channel.js"),
-      `import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
+      `import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
 const id = "postpass-advisory";
 const account = () => ({ accountId: "default", enabled: true, configured: true });
 export const plugin = {
@@ -587,7 +587,7 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
     row.runtimeRoot = runtimeRoot;
     const child = spawn(
       process.execPath,
-      [...prefix, path.join(runtimeRoot, "o.mjs"), ...args],
+      [...prefix, path.join(runtimeRoot, "aurotrone.mjs"), ...args],
       {
         cwd: runtimeRoot,
         env: commandEnv,
@@ -689,7 +689,7 @@ export default { id: "postpass-advisory", register(api) { api.registerChannel({ 
   );
   await closeQaRuntimeStores(scratch);
   function retainCommittedWal() {
-    const filename = path.join(stateDir, "state", "o.sqlite");
+    const filename = path.join(stateDir, "state", "aurotrone.sqlite");
     assert.ok(fs.existsSync(filename), "Retained WAL requires the initialized shared database");
     const saved = fs.mkdtempSync(path.join(scratch, "retained-wal-"));
     const database = new DatabaseSync(filename);

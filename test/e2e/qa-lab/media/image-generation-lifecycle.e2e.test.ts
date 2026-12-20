@@ -1,6 +1,6 @@
 import { createServer, type ServerResponse } from "node:http";
 import { text } from "node:stream/consumers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   TINY_PNG_BASE64,
@@ -87,9 +87,9 @@ async function startControlledImageProvider() {
 }
 
 function configureImageProvider(
-  config: OConfig,
+  config: AurotroneConfig,
   imageProviderBaseUrl: string,
-): OConfig {
+): AurotroneConfig {
   const openAiProvider = config.models?.providers?.openai;
   if (!openAiProvider) {
     throw new Error("openai image provider is missing from QA gateway config");

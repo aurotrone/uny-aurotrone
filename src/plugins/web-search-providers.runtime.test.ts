@@ -1,4 +1,4 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createPluginManifestRecordFixture,
@@ -37,7 +37,7 @@ const { loadPluginManifestRegistryMock, loadInstalledPluginManifestRegistryMock 
 );
 let setActivePluginRegistry: RuntimeModule["setActivePluginRegistry"];
 let resolvePluginWebSearchProviders: WebSearchProvidersRuntimeModule["resolvePluginWebSearchProviders"];
-let loadOPluginsMock: ReturnType<typeof vi.fn>;
+let loadAurotronePluginsMock: ReturnType<typeof vi.fn>;
 let loaderModule: typeof import("./loader.js");
 let pluginAutoEnableModule: PluginAutoEnableModule;
 let applyPluginAutoEnableSpy: ReturnType<typeof vi.fn>;
@@ -106,7 +106,7 @@ function buildMockedWebSearchProviders(params?: {
 }
 
 function createWebSearchEnv() {
-  return { AUROTRONE_HOME: "/tmp/o-home" };
+  return { AUROTRONE_HOME: "/tmp/aurotrone-home" };
 }
 
 function toRuntimeProviderKeys(
@@ -127,7 +127,7 @@ function createManifestRegistryFixture(): PluginManifestRegistry {
         id,
         rootDir: `/tmp/${id}`,
         source: `/tmp/${id}/index.js`,
-        manifestPath: `/tmp/${id}/o.plugin.json`,
+        manifestPath: `/tmp/${id}/aurotrone.plugin.json`,
         syntheticAuthRefs: [],
         nonSecretAuthMarkers: [],
         configUiHints: { [hint]: { label } },
@@ -145,7 +145,7 @@ function createWebSearchManifestRecord(params: {
     id: params.id,
     rootDir: `/tmp/${params.id}`,
     source: `/tmp/${params.id}/index.js`,
-    manifestPath: `/tmp/${params.id}/o.plugin.json`,
+    manifestPath: `/tmp/${params.id}/aurotrone.plugin.json`,
     syntheticAuthRefs: [],
     nonSecretAuthMarkers: [],
     contracts: { webSearchProviders: [params.providerId] },
@@ -174,7 +174,7 @@ function requirePluginsConfig(params: Record<string, unknown>): Record<string, u
 function expectScopedWebSearchCandidates(pluginIds: readonly string[]) {
   expect(loadInstalledPluginManifestRegistryMock).toHaveBeenCalled();
   expect(
-    requireLastCallFirstArg(loadOPluginsMock, "loadOPlugins").onlyPluginIds,
+    requireLastCallFirstArg(loadAurotronePluginsMock, "loadAurotronePlugins").onlyPluginIds,
   ).toEqual([...pluginIds]);
 }
 
@@ -240,8 +240,8 @@ describe("resolvePluginWebSearchProviders", () => {
     loadPluginManifestRegistryMock.mockReturnValue(createManifestRegistryFixture());
     loadInstalledPluginManifestRegistryMock.mockReset();
     loadInstalledPluginManifestRegistryMock.mockReturnValue(createManifestRegistryFixture());
-    loadOPluginsMock = vi
-      .spyOn(loaderModule, "loadOPlugins")
+    loadAurotronePluginsMock = vi
+      .spyOn(loaderModule, "loadAurotronePlugins")
       .mockImplementation((params) => {
         const registry = createEmptyPluginRegistry();
         registry.webSearchProviders = buildMockedWebSearchProviders(params);
@@ -262,7 +262,7 @@ describe("resolvePluginWebSearchProviders", () => {
     expect(toRuntimeProviderKeys(providers)).toEqual(
       EXPECTED_BUNDLED_RUNTIME_WEB_SEARCH_PROVIDER_KEYS,
     );
-    expect(loadOPluginsMock).toHaveBeenCalledTimes(1);
+    expect(loadAurotronePluginsMock).toHaveBeenCalledTimes(1);
     expectScopedWebSearchCandidates(["brave"]);
   });
 
@@ -277,7 +277,7 @@ describe("resolvePluginWebSearchProviders", () => {
     });
 
     expect(toRuntimeProviderKeys(providers)).toEqual(["brave:brave"]);
-    expect(loadOPluginsMock).not.toHaveBeenCalled();
+    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
   });
 
   it("preserves Moonshot region setup without activating the plugin", async () => {
@@ -299,7 +299,7 @@ describe("resolvePluginWebSearchProviders", () => {
       prompter: { select } as never,
     });
 
-    expect(loadOPluginsMock).not.toHaveBeenCalled();
+    expect(loadAurotronePluginsMock).not.toHaveBeenCalled();
     expect(select.mock.calls.map(([params]) => requireRecord(params).message)).toEqual([
       "Kimi API region",
     ]);
@@ -343,7 +343,7 @@ describe("resolvePluginWebSearchProviders", () => {
       config: rawConfig,
       env: createWebSearchEnv(),
     });
-    const loaderParams = requireLastCallFirstArg(loadOPluginsMock, "loadOPlugins");
+    const loaderParams = requireLastCallFirstArg(loadAurotronePluginsMock, "loadAurotronePlugins");
     const plugins = requirePluginsConfig(loaderParams);
     expect(plugins.allow).toEqual(["brave", "perplexity"]);
   });
@@ -369,7 +369,7 @@ describe("resolvePluginWebSearchProviders", () => {
 
     expect(toRuntimeProviderKeys(providers)).toEqual(["brave:brave"]);
     expectScopedWebSearchCandidates(["brave"]);
-    const loaderParams = requireLastCallFirstArg(loadOPluginsMock, "loadOPlugins");
+    const loaderParams = requireLastCallFirstArg(loadAurotronePluginsMock, "loadAurotronePlugins");
     expect(requirePluginsConfig(loaderParams)).toEqual({
       allow: ["brave"],
       entries: { brave: { enabled: true } },
@@ -397,7 +397,7 @@ describe("resolvePluginWebSearchProviders", () => {
       "loadPluginManifestRegistryForInstalledIndex",
     );
     expect(manifestParams.workspaceDir).toBe("/tmp/runtime-workspace");
-    const loaderParams = requireLastCallFirstArg(loadOPluginsMock, "loadOPlugins");
+    const loaderParams = requireLastCallFirstArg(loadAurotronePluginsMock, "loadAurotronePlugins");
     expect(loaderParams.workspaceDir).toBe("/tmp/runtime-workspace");
     expect(loaderParams.onlyPluginIds).toEqual(["brave"]);
   });

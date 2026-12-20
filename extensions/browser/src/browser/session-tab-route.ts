@@ -1,4 +1,4 @@
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CloseTrackedCdpTargetResult } from "./cdp.helpers.js";
 import type { BrowserTabOwnership } from "./client.types.js";
 

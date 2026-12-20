@@ -6,7 +6,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { admitScheduledOccurrence } from "../../cron/execution-context-admission.js";
 import { CronService } from "../../cron/service.js";
 import { createNoopLogger } from "../../cron/service.test-harness.js";
@@ -19,7 +19,7 @@ import {
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
 import { dispatchGatewayRequestInProcess } from "../server-in-process-dispatch.js";
@@ -30,12 +30,12 @@ import type { GatewayClient } from "./types.js";
 it.each(["control-ui", "cli", "historical", "historical-channel"] as const)(
   "requires current write authority for %s scripts and executable edits",
   async (transport) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async ({ stateDir }) => {
         const email = "script-author@example.test";
         const profile = ensureProfileForEmail(email);
-        let config: OConfig = {
+        let config: AurotroneConfig = {
           agents: { defaults: { workspace: path.join(stateDir, "workspace") } },
           gateway: {
             auth: {

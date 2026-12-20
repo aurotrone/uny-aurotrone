@@ -45,23 +45,23 @@ const coreTools = [
   stubTool("pdf"),
 ];
 
-const createOToolsMock = vi.fn(
+const createAurotroneToolsMock = vi.fn(
   (options?: { recordToolPrepStage?: (name: string) => void }) => {
-    options?.recordToolPrepStage?.("o-tools:test-helper");
+    options?.recordToolPrepStage?.("aurotrone-tools:test-helper");
     return coreTools.map((tool) => Object.assign({}, tool));
   },
 );
 
 // mock-isolation: Policy fixtures use synthetic tools while retaining the real client-capability filter.
-vi.mock("../o-tools.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../o-tools.js")>();
+vi.mock("../aurotrone-tools.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../aurotrone-tools.js")>();
   return {
-    createOTools: createOToolsMock,
-    createOToolsAsync: async (...args: Parameters<typeof createOToolsMock>) =>
-      createOToolsMock(...args),
-    createOToolsWithPreparation: async (
-      options: Parameters<typeof actual.createOToolsWithPreparation>[0],
-    ) => createOToolsMock(options),
+    createAurotroneTools: createAurotroneToolsMock,
+    createAurotroneToolsAsync: async (...args: Parameters<typeof createAurotroneToolsMock>) =>
+      createAurotroneToolsMock(...args),
+    createAurotroneToolsWithPreparation: async (
+      options: Parameters<typeof actual.createAurotroneToolsWithPreparation>[0],
+    ) => createAurotroneToolsMock(options),
     testing: {
       setDepsForTest: () => {},
     },

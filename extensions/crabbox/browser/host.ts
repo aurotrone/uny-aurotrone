@@ -1,4 +1,4 @@
-import type { ControlUiAccessory } from "o/plugin-sdk/control-ui";
+import type { ControlUiAccessory } from "aurotrone/plugin-sdk/control-ui";
 import { describeAction, scalar } from "../console-shared.js";
 import { watchCrabboxCalls, type ToolActivity } from "./auto-panel.js";
 import { invoke, type Params, type Request, type Target } from "./client.js";

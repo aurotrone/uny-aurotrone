@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
 import type { CoreConfig, MatrixConfig } from "../../types.js";
 import type { MatrixAuth } from "../client.js";
 import type { MatrixClient } from "../sdk.js";
@@ -25,7 +25,7 @@ const loadMatrixStartupMaintenanceDeps = createLazyRuntimeModule(() =>
     import("./startup-verification.js"),
   ]).then(([configUpdateModule, deviceHealthModule, profileModule, startupVerificationModule]) => ({
     updateMatrixAccountConfig: configUpdateModule.updateMatrixAccountConfig,
-    listStaleOMatrixDevices: deviceHealthModule.listStaleOMatrixDevices,
+    listStaleAurotroneMatrixDevices: deviceHealthModule.listStaleAurotroneMatrixDevices,
     syncMatrixOwnProfile: profileModule.syncMatrixOwnProfile,
     ensureMatrixStartupVerification: startupVerificationModule.ensureMatrixStartupVerification,
   })),
@@ -93,12 +93,12 @@ export async function runMatrixStartupMaintenance(params: {
 
   try {
     throwIfMatrixStartupAborted(params.abortSignal);
-    const staleODevices = runtimeDeps.listStaleOMatrixDevices(
+    const staleAurotroneDevices = runtimeDeps.listStaleAurotroneMatrixDevices(
       await params.client.listOwnDevices(),
     );
-    if (staleODevices.length > 0) {
+    if (staleAurotroneDevices.length > 0) {
       params.logger.warn(
-        `matrix: stale Aurotrone devices detected for ${params.auth.userId}: ${staleODevices.map((device) => device.deviceId).join(", ")}. Run 'aurotrone matrix devices prune-stale --account ${params.effectiveAccountId}' to keep encrypted-room trust healthy.`,
+        `matrix: stale Aurotrone devices detected for ${params.auth.userId}: ${staleAurotroneDevices.map((device) => device.deviceId).join(", ")}. Run 'aurotrone matrix devices prune-stale --account ${params.effectiveAccountId}' to keep encrypted-room trust healthy.`,
       );
     }
   } catch (err) {

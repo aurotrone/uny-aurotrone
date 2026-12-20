@@ -14,50 +14,50 @@ import { runWithSqliteWorkerStateContext as runInContext } from "../infra/sqlite
 import * as workerStore from "../infra/sqlite-worker-store.js";
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
-  createODatabaseMaintenanceScope,
-  createOStateDatabaseAsyncLifecycle,
-} from "./o-state-db-async-lifecycle.js";
+  createAurotroneDatabaseMaintenanceScope,
+  createAurotroneStateDatabaseAsyncLifecycle,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission as captureAdmission,
-  closeOStateDatabaseAsync as closeDatabases,
-  closeOStateDatabaseByPath,
-  publishOStateDatabaseWorkerAdmission as publishAdmission,
-} from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+  captureAurotroneStateDatabaseReadAdmission as captureAdmission,
+  closeAurotroneStateDatabaseAsync as closeDatabases,
+  closeAurotroneStateDatabaseByPath,
+  publishAurotroneStateDatabaseWorkerAdmission as publishAdmission,
+} from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  executeExistingOStateRead,
-  withOStateDatabaseReadOnly as readOnly,
-} from "./o-state-db-readonly.js";
-import { withExistingOStateSchema as withSchema } from "./o-state-db-schema-policy.js";
-import { openOStateDatabase as openDatabase } from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  executeExistingAurotroneStateRead,
+  withAurotroneStateDatabaseReadOnly as readOnly,
+} from "./aurotrone-state-db-readonly.js";
+import { withExistingAurotroneStateSchema as withSchema } from "./aurotrone-state-db-schema-policy.js";
+import { openAurotroneStateDatabase as openDatabase } from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
-  captureOStateWorkerContext as captureContext,
-  prepareOStateReadSource,
-} from "./o-state-worker-context.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import { getOStateWorkerOwner as workerOwner } from "./o-state-worker-owner.js";
-import { runOStateWorkerOperation as runOperation } from "./o-state-worker-store.js";
-import { openExistingSqliteWorkerBackend as openBackend } from "./o-state.worker.js";
+  captureAurotroneStateWorkerContext as captureContext,
+  prepareAurotroneStateReadSource,
+} from "./aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import { getAurotroneStateWorkerOwner as workerOwner } from "./aurotrone-state-worker-owner.js";
+import { runAurotroneStateWorkerOperation as runOperation } from "./aurotrone-state-worker-store.js";
+import { openExistingSqliteWorkerBackend as openBackend } from "./aurotrone-state.worker.js";
 
 const ignoresHostBirthtime = process.platform === "linux" || process.platform === "android";
 
 function fixture(run: (fixture: ReturnType<typeof bindFixture>) => Promise<void>) {
-  return withOTestState({ label: "read-admission" }, (state) => run(bindFixture(state)));
+  return withAurotroneTestState({ label: "read-admission" }, (state) => run(bindFixture(state)));
 }
 
-function bindFixture({ env, statePath }: OTestState) {
+function bindFixture({ env, statePath }: AurotroneTestState) {
   return {
     statePath,
-    databasePath: resolveOStateSqlitePath(env),
+    databasePath: resolveAurotroneStateSqlitePath(env),
     context: (pathname?: string) => captureContext({ path: pathname, env }),
     open: (pathname?: string) => openDatabase({ path: pathname, env }),
     read: (pathname: string) => readOnly(() => "inspected", { path: pathname, env }),
-    prepare: (pathname: string) => prepareOStateReadSource({ path: pathname, env }),
+    prepare: (pathname: string) => prepareAurotroneStateReadSource({ path: pathname, env }),
     store: (namespace: string) =>
       createPluginStateKeyedStore<string>("discord", { namespace, maxEntries: 1, env }),
     empty: (version?: number) => {
@@ -173,7 +173,7 @@ it("permits a lazy native write after healthy peer changes when birthtime falls 
   });
 });
 
-async function retainExistingReader(context: OStateWorkerContext) {
+async function retainExistingReader(context: AurotroneStateWorkerContext) {
   const store = await workerOwner().open(context, { existingOnly: true });
   expect(store).toBeDefined();
   return store!;
@@ -187,7 +187,7 @@ it.each(["same scope", "different scope"] as const)(
       const context = capture(inspectedPath);
       const retained = await retainExistingReader(context);
       const maintenance =
-        ownership === "different scope" ? createODatabaseMaintenanceScope() : undefined;
+        ownership === "different scope" ? createAurotroneDatabaseMaintenanceScope() : undefined;
       const activeContext = maintenance ? maintenance.run(() => capture(inspectedPath)) : context;
       const store = keyedStore("active-replacement");
       let registration: Promise<unknown> | undefined;
@@ -247,7 +247,7 @@ it.each(["read", "refused-read", "closed-writer"] as const)(
         if (kind === "closed-writer") {
           open(inspectedPath);
           assertRetiredAdmission = captureAdmission(inspectedPath).assertCurrent;
-          closeOStateDatabaseByPath(inspectedPath);
+          closeAurotroneStateDatabaseByPath(inspectedPath);
         } else if (kind === "refused-read") {
           expect(read).toThrow(/newer schema/);
         } else {
@@ -318,7 +318,7 @@ it("reads the deletion journal when its writer publishes the first file during d
           return (await acquire(...args)) ?? (() => {});
         },
       );
-      const read = executeExistingOStateRead(
+      const read = executeExistingAurotroneStateRead(
         { path: databasePath },
         { type: "agentDeletionJournal.status", agentId: "main" },
         { context: captured, current: true, signal },
@@ -351,7 +351,7 @@ it("binds an in-flight first creation when a native alias publishes first", asyn
 
 it("keeps live aliases when an earlier recorded path becomes a directory", async () => {
   await fixture(async ({ statePath }) => {
-    const lifecycle = createOStateDatabaseAsyncLifecycle();
+    const lifecycle = createAurotroneStateDatabaseAsyncLifecycle();
     const originalPath = statePath("original.sqlite");
     const retainedAlias = statePath("retained.sqlite");
     const newAlias = statePath("new-alias.sqlite");
@@ -373,7 +373,7 @@ it("keeps live aliases when an earlier recorded path becomes a directory", async
 
 it("keeps a replacement and its aliases sealed until file exclusion releases", async () => {
   await fixture(async ({ statePath }) => {
-    const lifecycle = createOStateDatabaseAsyncLifecycle();
+    const lifecycle = createAurotroneStateDatabaseAsyncLifecycle();
     const databasePath = statePath("replaced.sqlite");
     const alias = statePath("alias.sqlite");
     fs.writeFileSync(databasePath, "original");

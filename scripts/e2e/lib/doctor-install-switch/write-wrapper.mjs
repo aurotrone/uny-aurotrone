@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 
-const [wrapperPath, npmBin, logPath = `${process.env.HOME}/o-wrapper-argv.log`] =
+const [wrapperPath, npmBin, logPath = `${process.env.HOME}/aurotrone-wrapper-argv.log`] =
   process.argv.slice(2);
 
 if (!wrapperPath || !npmBin || !logPath || logPath.startsWith("undefined/")) {

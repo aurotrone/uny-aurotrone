@@ -212,7 +212,7 @@ it("retains focused session menu controls through header refresh and restores fo
     mounted.unmount();
     mounted.container.remove();
   });
-  const menu = mounted.container.querySelector("o-chat-header-session-menu")!;
+  const menu = mounted.container.querySelector("aurotrone-chat-header-session-menu")!;
   await menu.updateComplete;
   const trigger = menu.querySelector<HTMLButtonElement>(".chat-header-session-menu__trigger")!;
   await selectNativeMenu(menu, "submenu:open-in");
@@ -226,7 +226,7 @@ it("retains focused session menu controls through header refresh and restores fo
     panelDefinitions: sidebarPanelDefinitions(),
   });
   await menu.updateComplete;
-  expect(mounted.container.querySelector("o-chat-header-session-menu")).toBe(menu);
+  expect(mounted.container.querySelector("aurotrone-chat-header-session-menu")).toBe(menu);
   expect(menu.querySelector(".chat-header-session-menu__trigger")).toBe(trigger);
   expect(menu.querySelector('[data-value="submenu:open-in"]')).toBe(openIn);
   expect(menu.querySelector('[data-value="split-right"]')).toBe(split);

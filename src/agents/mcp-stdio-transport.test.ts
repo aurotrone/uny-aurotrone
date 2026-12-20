@@ -13,7 +13,7 @@ import {
   disposeMcpClient,
   ensureMcpSessionConnected,
 } from "./mcp-client-lifecycle.js";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 import {
   createStdioProcessFixture,
   rejectStdioWrites,
@@ -35,10 +35,10 @@ vi.mock("../process/owned-stdio.js", async (importOriginal) => {
   };
 });
 
-const transports: OStdioClientTransport[] = [];
-type TransportParams = ConstructorParameters<typeof OStdioClientTransport>[0];
+const transports: AurotroneStdioClientTransport[] = [];
+type TransportParams = ConstructorParameters<typeof AurotroneStdioClientTransport>[0];
 function createTransport(params: Partial<TransportParams> = {}) {
-  const transport = new OStdioClientTransport({ command: "node", ...params });
+  const transport = new AurotroneStdioClientTransport({ command: "node", ...params });
   transports.push(transport);
   return transport;
 }
@@ -63,7 +63,7 @@ function readRequest(stdin: PassThrough) {
   return JSONRPCRequestSchema.parse(JSON.parse(stdin.read().toString("utf8")));
 }
 
-function disposeTransport(transport: OStdioClientTransport, timeout?: number) {
+function disposeTransport(transport: AurotroneStdioClientTransport, timeout?: number) {
   return disposeMcpClient(
     { transport, transportType: "stdio", client: { close: () => transport.close() } },
     timeout,
@@ -84,7 +84,7 @@ afterEach(async () => {
   closeMock.mockReset();
 });
 
-describe("OStdioClientTransport", () => {
+describe("AurotroneStdioClientTransport", () => {
   it.each(["exit", "error", "send", "close", "detached"] as const)(
     "keeps legacy probe eligibility and SDK callbacks through %s",
     async (mode) => {

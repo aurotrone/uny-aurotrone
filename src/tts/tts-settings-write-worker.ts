@@ -24,7 +24,7 @@ type TtsPreferenceWriter = {
 };
 
 const owners = resolveGlobalSingleton(
-  Symbol.for("o.ttsPreferenceWriters"),
+  Symbol.for("aurotrone.ttsPreferenceWriters"),
   () => new WeakMap<RetainedNativeWorkerSource, TtsPreferenceWriter>(),
 );
 

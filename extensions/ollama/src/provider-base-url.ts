@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 
 export function resolveOllamaBaseUrlForRun(params: {

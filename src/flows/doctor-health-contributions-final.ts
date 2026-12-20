@@ -1,7 +1,7 @@
 import type { DoctorOptions } from "../commands/doctor-prompter.js";
 import { shouldManageGatewayService } from "../commands/doctor-service-repair-policy.js";
 import { shouldDeferConfiguredPluginInstallRepair } from "../commands/doctor/shared/update-phase.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runFinalConfigValidationHealth } from "./doctor-config-validation-findings.js";
 import { hasActiveGatewayExecCredential } from "./doctor-gateway-exec-credential.js";
 import {
@@ -53,7 +53,7 @@ type PluginVersionRestartReadiness =
   import("../plugins/plugin-version-drift.js").PluginVersionRestartReadiness;
 
 async function collectWorkspaceStatusPluginVersionReadiness(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   options?: Pick<DoctorOptions, "allowExec" | "deep" | "nonInteractive">;
 }): Promise<PluginVersionRestartReadiness | undefined> {
   if (params.cfg.gateway?.mode === "remote" || !(await shouldManageGatewayService())) {

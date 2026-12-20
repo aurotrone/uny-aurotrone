@@ -10,7 +10,7 @@ import { packNpmSpecToArchive, withInstallWorkspace } from "../infra/install-sou
 import { resolveNpmCommand } from "../infra/npm-command.js";
 import { isExactRegistryVersion } from "../infra/npm-registry-spec.js";
 import { normalizePackageTagInput } from "../infra/package-tag.js";
-import { parseOReleaseVersion } from "../infra/semver.js";
+import { parseAurotroneReleaseVersion } from "../infra/semver.js";
 import { DEV_BRANCH, type UpdateChannel } from "../infra/update-channels.js";
 import type { NpmMetadataCommandRunner } from "../infra/update-check-package-target.js";
 import { fetchNpmTagVersion, resolveNpmChannelTag } from "../infra/update-check.js";
@@ -37,15 +37,15 @@ import type { RunStepOptions } from "../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../infra/update-step-result.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import {
-  parsePackageOSchemaVersions,
-  type OSchemaVersions,
-} from "../state/o-schema-versions.js";
+  parsePackageAurotroneSchemaVersions,
+  type AurotroneSchemaVersions,
+} from "../state/aurotrone-schema-versions.js";
 import { resolveGitReleaseCheckout } from "./git-wrapper.js";
 
 export type UpdateTarget = {
   version: string;
   engines?: { node?: string };
-  schemaVersions?: OSchemaVersions;
+  schemaVersions?: AurotroneSchemaVersions;
 } & (
   | { kind: "git"; checkout: string; sha: string; replayedRoot?: string }
   | { kind: "package"; spec: string; archivePath?: string }
@@ -66,7 +66,7 @@ export function resolveGitReleaseTag({
     return undefined;
   }
   const input = tag.trim();
-  const version = parseOReleaseVersion(input.replace(/^v/iu, ""));
+  const version = parseAurotroneReleaseVersion(input.replace(/^v/iu, ""));
   if (!version) {
     const alias = normalizePackageTagInput(input, ["aurotrone"]) ?? input;
     const revision =
@@ -183,7 +183,7 @@ export async function resolveTarget(params: {
     }
     const requestedTag = params.tag ?? "latest";
     let spec = resolveGlobalInstallSpec({ packageName: "aurotrone", tag: requestedTag });
-    if (!canResolveRegistryVersionForPackageTarget(spec) || spec !== `o@${requestedTag}`) {
+    if (!canResolveRegistryVersionForPackageTarget(spec) || spec !== `aurotrone@${requestedTag}`) {
       if (spec.startsWith("file:")) {
         spec = `file:${path.resolve(spec.slice(5))}`;
       } else if (spec.startsWith(".") || path.isAbsolute(spec)) {
@@ -198,7 +198,7 @@ export async function resolveTarget(params: {
       };
       const readTarget = async (cwd: string): Promise<UpdateTarget> => {
         const local = spec.replace(/^file:/u, "");
-        const staged = path.join(cwd, "o.tgz");
+        const staged = path.join(cwd, "aurotrone.tgz");
         let archive =
           path.isAbsolute(local) && /\.(?:tgz|tar\.gz)$/iu.test(local)
             ? await fs
@@ -228,12 +228,12 @@ export async function resolveTarget(params: {
           ...(params.staging ? { archivePath } : {}),
           version: manifest.version,
           engines: manifest.engines ?? {},
-          schemaVersions: parsePackageOSchemaVersions(manifest),
+          schemaVersions: parsePackageAurotroneSchemaVersions(manifest),
         };
       };
       return params.staging
         ? await readTarget(params.staging)
-        : await withInstallWorkspace("o-update-target-", readTarget);
+        : await withInstallWorkspace("aurotrone-update-target-", readTarget);
     }
     const npm = params.npm ? [params.npm] : resolveNpmCommand([]);
     const baseEnv = withNodeRuntimePath(process.env, params.npm ?? process.execPath);
@@ -255,7 +255,7 @@ export async function resolveTarget(params: {
     }
     return {
       kind: "package",
-      spec: `o@${selected.version}`,
+      spec: `aurotrone@${selected.version}`,
       version: selected.version,
       engines: selected.metadata?.nodeEngine ? { node: selected.metadata.nodeEngine } : undefined,
       schemaVersions: selected.metadata?.schemaVersions,
@@ -364,7 +364,7 @@ export async function resolveTarget(params: {
     const commitConfig: string[] = [];
     for (const [key, fallback] of Object.entries({
       "user.name": "Aurotrone",
-      "user.email": "o@localhost",
+      "user.email": "aurotrone@localhost",
     })) {
       if (!(await git(["-C", worktreeDir, "config", "--get", key], true))) {
         commitConfig.push(`${key}=${fallback}`);
@@ -441,6 +441,6 @@ export async function resolveTarget(params: {
     ...revision,
     version: manifest.version,
     engines: manifest.engines,
-    schemaVersions: parsePackageOSchemaVersions(manifest),
+    schemaVersions: parsePackageAurotroneSchemaVersions(manifest),
   };
 }

@@ -1,5 +1,5 @@
-import type { DB } from "../state/o-state-db.generated.js";
-import { patchOStateLeasePayloadInTransaction } from "../state/o-state-lease-store.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { patchAurotroneStateLeasePayloadInTransaction } from "../state/aurotrone-state-lease-store.js";
 import type {
   WorkerOperationHandlers,
   WorkerOperations,
@@ -24,7 +24,7 @@ export const restartLifecycleOperations = {
   ) =>
     writeAdmitted(
       ({ db }) =>
-        patchOStateLeasePayloadInTransaction(
+        patchAurotroneStateLeasePayloadInTransaction(
           db,
           { ...gatewayOwnerKey, owner },
           { externalRestartReceipt },

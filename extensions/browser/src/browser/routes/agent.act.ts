@@ -1,6 +1,6 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { BROWSER_ACT_KIND_FACTS, isActKind } from "../act-kinds.js";
 import { resolveExistingSessionActTimeouts } from "../act-policy.js";
 import type { ChromeMcpTargetOperation } from "../chrome-mcp-contracts.js";

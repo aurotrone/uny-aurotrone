@@ -1,19 +1,19 @@
 import { vi } from "vitest";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 
 type ConfigIO = ReturnType<typeof import("../config/io.factory.js").createConfigIO>;
 
-export function createPluginCliConfigSnapshot(config: OConfig): ConfigFileSnapshot {
-  const snapshot = createTestConfigSnapshot(config, config, "/tmp/o-config.json5");
+export function createPluginCliConfigSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
+  const snapshot = createTestConfigSnapshot(config, config, "/tmp/aurotrone-config.json5");
   return { ...snapshot, parsed: config, hash: "mock" };
 }
 
 export function createPluginCliConfigIO(params: {
   original: ConfigIO;
   configPath?: string;
-  persisted: ReadonlyMap<string, OConfig>;
-  getRuntimeConfig: () => OConfig;
+  persisted: ReadonlyMap<string, AurotroneConfig>;
+  getRuntimeConfig: () => AurotroneConfig;
   readSnapshot: ConfigIO["readConfigFileSnapshot"];
   readSnapshotForWrite: ConfigIO["readConfigFileSnapshotForWrite"];
 }): ConfigIO {

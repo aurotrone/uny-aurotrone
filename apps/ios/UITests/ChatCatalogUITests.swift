@@ -201,8 +201,8 @@ final class ChatCatalogUITests: XCTestCase {
 
     private func launchCatalogApp(_ app: XCUIApplication, setupCode: String) {
         app.launchArguments = [
-            "--o-reset-onboarding", "--o-initial-tab", "chat",
-            "--o-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
+            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { UTILITY_MODEL_NOT_OFFERED_NOTE } from "../commands/models/list.status-utility.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as gateway from "../gateway/call.js";
 import * as gatewayLock from "../infra/gateway-lock.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
@@ -17,7 +17,7 @@ beforeEach(() => {
     createdAt: "fixture",
   });
 });
-const detect = (cfg: OConfig, env?: NodeJS.ProcessEnv) =>
+const detect = (cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) =>
   modelReferenceCheck.detect({
     mode: "lint",
     env,
@@ -147,7 +147,7 @@ it("uses only prepared Gateway warnings in Doctor", async () => {
 });
 
 it("notes when the Gateway substituted the main model for an unoffered utility model", async () => {
-  const cfg: OConfig = { agents: { defaults: { model: "fixture/primary" } } };
+  const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/primary" } } };
   setCurrentPluginMetadataSnapshot(
     createPluginMetadataSnapshotFixture(
       {

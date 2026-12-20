@@ -13,7 +13,7 @@ import { bindSqliteWorkerDatabase } from "../../infra/sqlite-worker-binding.js";
 import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../../infra/sqlite-worker-database-context.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import { readTranscriptMessageIdempotencyKey } from "../session-transcript-entry-message.js";
 import type { PreparedTranscriptCommit } from "./transcript-commit-policy.js";
 import {
@@ -80,7 +80,7 @@ export function bindSqliteWorkerBackend(
       }
       const { input, plan } = prepared;
       prepared = undefined;
-      return runOAgentWriteTransaction(
+      return runAurotroneAgentWriteTransaction(
         (database) => {
           if (database.db !== context.database) {
             throw new Error("Worker transcript lost its canonical connection");

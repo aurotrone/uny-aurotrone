@@ -12,9 +12,9 @@ import {
   type IrohEndpointKey,
   type SignedStatement,
   type StatementSigner,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 
-export type OIdLinkPreparation = {
+export type AurotroneIdLinkPreparation = {
   auro_id: string;
   hostname: string;
   k_srv: IrohEndpointKey;
@@ -23,24 +23,24 @@ export type OIdLinkPreparation = {
   root_epoch: typeof ROOT_EPOCH;
 };
 
-export type OIdKit = {
+export type AurotroneIdKit = {
   text: string;
   rootFingerprint: string;
   rootPub: Ed25519PublicKey;
 };
 
-type OIdLinkStatements = {
+type AurotroneIdLinkStatements = {
   rootPub: Ed25519PublicKey;
   ownerDevice: SignedStatement<"MembershipChange">;
   binding: SignedStatement<"ServerBinding">;
 };
 
-export function createOIdCeremony() {
+export function createAurotroneIdCeremony() {
   let secret: Uint8Array | undefined;
   let root: StatementSigner | undefined;
-  let creating: Promise<OIdKit> | undefined;
+  let creating: Promise<AurotroneIdKit> | undefined;
 
-  const generate = async (): Promise<OIdKit> => {
+  const generate = async (): Promise<AurotroneIdKit> => {
     const nextSecret = generateKitSecret();
     const nextRoot = await deriveRootSigner(nextSecret);
     const rootPub = formatEd25519PublicKey(nextRoot.publicKey);
@@ -56,7 +56,7 @@ export function createOIdCeremony() {
   };
 
   return {
-    async createKit(): Promise<OIdKit> {
+    async createKit(): Promise<AurotroneIdKit> {
       creating ??= generate().finally(() => {
         creating = undefined;
       });
@@ -64,10 +64,10 @@ export function createOIdCeremony() {
     },
 
     async sign(
-      prep: OIdLinkPreparation,
+      prep: AurotroneIdLinkPreparation,
       device: StatementSigner,
       deviceLabel: string,
-    ): Promise<OIdLinkStatements> {
+    ): Promise<AurotroneIdLinkStatements> {
       if (!root) {
         throw new Error("create the recovery kit first");
       }

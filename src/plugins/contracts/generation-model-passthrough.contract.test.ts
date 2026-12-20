@@ -8,7 +8,7 @@ import {
   installProviderHttpMockCleanup,
 } from "../../plugin-sdk/provider-http-test-mocks.js";
 
-const UNLISTED_MODEL = "o-unlisted-model-7";
+const UNLISTED_MODEL = "aurotrone-unlisted-model-7";
 const sentinel = new Error("provider request intercepted");
 const { postJsonRequestMock, postMultipartRequestMock, fetchWithTimeoutMock } =
   getProviderHttpMocks();
@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const extensions = fileURLToPath(new URL("../../../extensions/", import.meta.url));
 const fixtures = fs.readdirSync(extensions).flatMap((dir) => {
-  const manifestPath = path.join(extensions, dir, "o.plugin.json");
+  const manifestPath = path.join(extensions, dir, "aurotrone.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     return [];
   }

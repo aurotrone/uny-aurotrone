@@ -17,7 +17,7 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("persists runtime receipts for an opted-in direct CLI run and clears its sink", async () => {
-  const root = tempDirs.make("o-agent-exec-audit-");
+  const root = tempDirs.make("aurotrone-agent-exec-audit-");
   let modelAdmission: PreparedAgentRunAdmission | undefined;
   let admittedRunContext: AdmittedRunContext | undefined;
   const requireToken = () => {
@@ -79,7 +79,7 @@ it("persists runtime receipts for an opted-in direct CLI run and clears its sink
     expect(recordRuntimeReceipt()).toBe(false);
     expect(recordModelRouting()).toBe(false);
     const token = requireToken();
-    using database = new DatabaseSync(path.join(root, "state", "o.sqlite"), {
+    using database = new DatabaseSync(path.join(root, "state", "aurotrone.sqlite"), {
       readOnly: true,
     });
     const identity = {

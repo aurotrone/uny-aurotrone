@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { invalidateConfigGetResponseCache } from "../config-get-response.js";
 import { SerializedJsonPayload, serializeGatewayFrame } from "../serialized-json.js";
 import { replyWithBillingRouteWarnings } from "./config-write-reply.js";
@@ -33,7 +33,7 @@ vi.mock("./config-write-flow.js", async (importOriginal) => ({
   }),
 }));
 vi.mock("../../secrets/runtime.js", () => ({
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: OConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
 }));
 vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/runtime-schema.js")>()),
@@ -41,7 +41,7 @@ vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
   loadGatewayRuntimeConfigSchema: () => mocks.schema,
 }));
 
-let storedConfig: OConfig;
+let storedConfig: AurotroneConfig;
 let storedHash: string;
 type Harness = ReturnType<typeof createConfigHandlerHarness>;
 function readSnapshot() {
@@ -71,7 +71,7 @@ beforeEach(() => {
   mocks.commit.mockImplementation(
     async (input: {
       snapshot: { hash: string };
-      nextConfig: OConfig;
+      nextConfig: AurotroneConfig;
       respond?: RespondFn;
     }) => {
       if (input.snapshot.hash !== storedHash) {

@@ -9,9 +9,9 @@ import {
   readAgentDatabaseAdmissionRefusal,
 } from "../../state/agent-database-admission.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
 import { readClaim } from "./legacy-main-session-migration-claims.js";
 import type {
   LegacyMainSessionMigrationResult,
@@ -101,13 +101,13 @@ export function readClaimsFromStores(params: {
   const candidates = new Map<PhysicalStore, Array<{ key: string; canonicalKey: string }>>();
   const readStore = <T>(
     store: PhysicalStore,
-    read: (database: OAgentReadOnlyDatabase) => T,
+    read: (database: AurotroneAgentReadOnlyDatabase) => T,
   ) => {
     try {
       if (inspectSessionStorePath(store.path) === "missing") {
         return undefined;
       }
-      const result = withOAgentDatabaseReadOnly(read, {
+      const result = withAurotroneAgentDatabaseReadOnly(read, {
         agentId: store.databaseAgentId,
         env: params.env,
         path: store.path,

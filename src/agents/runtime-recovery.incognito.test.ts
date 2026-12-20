@@ -14,7 +14,7 @@ import {
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
 import { waitForCapturedSessionNativeAttemptEnd } from "../sessions/session-controller.native-runtime.js";
 import { readSessionControllerOperationState } from "../sessions/session-controller.state.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { getEmbeddedRunAttachment } from "./embedded-agent-runner/run-state.js";
 import { claimAgentSessionWriter } from "./embedded-agent-runner/run/session-bootstrap.js";
 import {
@@ -48,7 +48,7 @@ beforeEach(() => {
   sql = observeHostDataSql();
 });
 const memoryPath = (root: string) =>
-  resolveIncognitoOAgentSqlitePath({ agentId: "main", env: { AUROTRONE_STATE_DIR: root } });
+  resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: { AUROTRONE_STATE_DIR: root } });
 beforeAll(() => {
   stateDir = tempDirs.make("runtime-recovery-incognito-");
   const owner = (root: string) =>

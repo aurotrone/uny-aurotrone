@@ -1,7 +1,7 @@
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { stripUndefinedFields } from "../internal/undefined-fields.js";
 import {
   BINDINGS_BY_THREAD_ID,

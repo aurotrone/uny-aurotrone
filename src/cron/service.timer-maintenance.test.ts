@@ -2,10 +2,10 @@ import { Cron } from "croner";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { runWithSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { loadCronStoreFromDatabase } from "./store/load.kernel.js";
 import { ensureCronRunReceiptSchema } from "./store/run-receipt-store.js";
@@ -18,14 +18,14 @@ import type { CronJob } from "./types.js";
 
 const NOW = Date.parse("2026-08-30T12:00:00.000Z");
 const CRON_SCHEDULE = { kind: "cron", expr: "0 * * * * *", tz: "UTC", staggerMs: 0 } as const;
-let fixture: Awaited<ReturnType<typeof createOTestState>>;
-let database: ReturnType<typeof openOStateDatabase>;
+let fixture: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let database: ReturnType<typeof openAurotroneStateDatabase>;
 let caseId = 0;
 const actors = new Map<string, string>();
 
 beforeAll(async () => {
-  fixture = await createOTestState({ label: "cron-timer-maintenance" });
-  database = openOStateDatabase();
+  fixture = await createAurotroneTestState({ label: "cron-timer-maintenance" });
+  database = openAurotroneStateDatabase();
   ensureCronRunReceiptSchema(database.db);
 });
 
@@ -80,7 +80,7 @@ function createScheduler(jobs: CronJob[]) {
       }),
     );
   withinWorker(() =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => saveCronStoreInDatabase(database, storeKey, { version: 1, jobs }),
       { database, path: database.path, env: fixture.env },
     ),

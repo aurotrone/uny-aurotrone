@@ -2,13 +2,13 @@ import {
   resolveCompatibleCyberAccessProgram,
   resolveTurnCyberAccessProgram,
   consumesCyberAccessPrograms,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   embeddedAgentLog,
   formatErrorMessage,
   runAgentHarnessLlmInputHook,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { emitContextHandoff } from "o/plugin-sdk/agent-harness-session-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { emitContextHandoff } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
 import {
   CodexAccessProgramUnavailableError,
   readCodexAccessProgramCatalog,
@@ -464,7 +464,7 @@ export async function prepareCodexAttemptTurnRequest(
         !params.skipPreparedUserTurnMessage &&
         !recorder?.isBlocked() &&
         recorder?.captureModelPromptProjection &&
-        recorder.getPersistedMessage?.()?.["__o"]?.modelPromptProjection === undefined
+        recorder.getPersistedMessage?.()?.["__aurotrone"]?.modelPromptProjection === undefined
       ) {
         const { prompt: builtPrompt, promptInputRange } = turnState.promptBuild;
         if (!promptInputRange) {

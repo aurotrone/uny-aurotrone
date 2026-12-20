@@ -15,7 +15,7 @@ interface TooltipProviderPolicy extends HTMLElement {
 const HOVER_DELAY = 150;
 const RICH_CONTENT_CLOSE_DELAY = 100;
 let nextTooltipId = 0;
-const createTooltipId = () => `o-tooltip-${++nextTooltipId}`;
+const createTooltipId = () => `aurotrone-tooltip-${++nextTooltipId}`;
 
 export interface TooltipPolicyProps {
   content?: string;
@@ -184,7 +184,7 @@ export class TooltipOwner {
     this.#tooltipProvider = null;
     let owner: Element | null = trigger;
     while (owner) {
-      const provider = owner.closest<TooltipProviderPolicy>("o-tooltip-provider");
+      const provider = owner.closest<TooltipProviderPolicy>("aurotrone-tooltip-provider");
       if (provider) {
         this.#tooltipProvider = provider;
         break;

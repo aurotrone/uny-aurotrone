@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import type { ChannelOutboundAdapter } from "../runtime-api.js";
 
 type FeishuSendContext = Pick<

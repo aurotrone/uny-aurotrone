@@ -29,7 +29,7 @@ import { applySessionEntryLifecycleMutation } from "../config/sessions/session-a
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { SessionEntry, SessionOrigin } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -127,8 +127,8 @@ function hasUnsyncedGatewayTestSessionConfig(): boolean {
 }
 
 function publishGatewayTestConfig(
-  config: OConfig = loadGatewayTestConfig(),
-): OConfig {
+  config: AurotroneConfig = loadGatewayTestConfig(),
+): AurotroneConfig {
   setRuntimeConfigSnapshot(config);
   return config;
 }
@@ -299,7 +299,7 @@ export async function writeSessionStore(params: {
 async function setupGatewayTestHome() {
   gatewayFixtureLifetime.assertReleased();
   gatewayEnvSnapshot = captureEnv([...GATEWAY_TEST_ENV_KEYS]);
-  tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-home-"));
+  tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-home-"));
   process.env.HOME = tempHome;
   process.env.USERPROFILE = tempHome;
   process.env.AUROTRONE_STATE_DIR = path.join(tempHome, ".aurotrone");
@@ -319,8 +319,8 @@ function applyGatewaySkipEnv() {
   vi.stubEnv(
     "AUROTRONE_BUNDLED_PLUGINS_DIR",
     tempHome
-      ? path.join(tempHome, "o-test-no-bundled-extensions")
-      : "o-test-no-bundled-extensions",
+      ? path.join(tempHome, "aurotrone-test-no-bundled-extensions")
+      : "aurotrone-test-no-bundled-extensions",
   );
 }
 
@@ -387,7 +387,7 @@ async function resetGatewayTestState(options: { uniqueConfigRoot: boolean }) {
   await fs.mkdir(tempControlUiRoot, { recursive: true });
   await fs.writeFile(
     path.join(tempControlUiRoot, "index.html"),
-    "<!doctype html><title>o-test-control-ui</title>\n",
+    "<!doctype html><title>aurotrone-test-control-ui</title>\n",
     "utf-8",
   );
   resetConfigRuntimeState();
@@ -443,7 +443,7 @@ async function resetGatewayTestRuntimeOnly() {
 
 export async function prepareGatewayReplyRuntimeForTest(options?: {
   force?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): Promise<void> {
   if (process.env.AUROTRONE_TEST_MINIMAL_GATEWAY !== "1") {
     return;
@@ -609,8 +609,8 @@ export function installGatewayTestHooks(
 export { onceMessage } from "../../test/helpers/gateway-websocket.js";
 export { getGatewayTestPort } from "./test-helpers.listener.js";
 
-const CONNECT_CHALLENGE_NONCE_KEY = "__oTestConnectChallengeNonce";
-const CONNECT_CHALLENGE_TRACKED_KEY = "__oTestConnectChallengeTracked";
+const CONNECT_CHALLENGE_NONCE_KEY = "__aurotroneTestConnectChallengeNonce";
+const CONNECT_CHALLENGE_TRACKED_KEY = "__aurotroneTestConnectChallengeTracked";
 type TrackedWs = WebSocket & Record<string, unknown>;
 
 export function getTrackedConnectChallengeNonce(ws: WebSocket): string | undefined {

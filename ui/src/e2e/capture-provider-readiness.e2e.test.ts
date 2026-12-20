@@ -40,7 +40,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/communications?section=transcripts");
         await gateway.waitForRequest("transcripts.status");
-        const capture = page.locator("o-meeting-capture-settings");
+        const capture = page.locator("aurotrone-meeting-capture-settings");
         await capture.getByRole("button", { name: "Edit source 1", exact: true }).click();
         const form = capture.locator("form");
         await form.getByRole("button", { name: "Save source", exact: true }).waitFor();

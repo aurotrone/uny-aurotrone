@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { MemoryWorkspaceWatchRequest } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MemoryWorkspaceWatchRequest } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, vi } from "vitest";
 
 export const request: MemoryWorkspaceWatchRequest = {
@@ -13,12 +13,12 @@ export const request: MemoryWorkspaceWatchRequest = {
 };
 
 export function memoryWatchFixture(reset: () => void, label: string) {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   const releases: Array<() => void> = [];
   const cleanup: Array<() => void | Promise<void>> = [];
   beforeEach(async () => {
     reset();
-    state = await createOTestState({ label });
+    state = await createAurotroneTestState({ label });
     vi.useFakeTimers();
   });
   afterEach(async () => {

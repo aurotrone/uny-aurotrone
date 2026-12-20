@@ -12,7 +12,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -33,7 +33,7 @@ const suite = createControlUiE2eSuite({
 suite.define(() => {
   it("keeps guest owner filters and Person grouping within readable sessions", async () => {
     const port = await getFreePort();
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "guest-owner-filter",
       layout: "home",
       env: {
@@ -113,7 +113,7 @@ suite.define(() => {
       });
       const route = gatewayProxyRoute(port, viewerEmail);
       proxy = await createGatewayProxy(state.workspaceDir, {
-        "/": { ...route, headers: { ...route.headers, "x-o-scopes": scopes.join(",") } },
+        "/": { ...route, headers: { ...route.headers, "x-aurotrone-scopes": scopes.join(",") } },
       });
       await proxy.listen();
       const gatewayUrl = new URL(proxy.resolvedUrls!.local[0]!);
@@ -130,7 +130,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
           await page.goto(url.href);
           await page
-            .locator("o-gateway-url-confirmation")
+            .locator("aurotrone-gateway-url-confirmation")
             .getByRole("button", { name: "Switch to " + gatewayUrl.host, exact: true })
             .click();
           await waitForControlUiGatewayReady(page);

@@ -5,47 +5,47 @@ import {
   AGENT_STORAGE_SCHEMA_VERSION,
   AGENT_TRAJECTORY_STORAGE_SCHEMA_VERSION,
   MEDIA_ROWS_MIGRATION_META_KEY,
-} from "../state/o-agent-db-contract.js";
-import { agentEngineInput } from "../state/o-agent-db-engine.js";
+} from "../state/aurotrone-agent-db-contract.js";
+import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
 import {
-  invalidateOAgentDatabaseIntegrityBeforeMutation,
+  invalidateAurotroneAgentDatabaseIntegrityBeforeMutation,
   renewAgentDatabaseMaintenanceAuthorityIfPresent,
-} from "../state/o-agent-db-lease.js";
-import { agentDatabaseLifecycle } from "../state/o-agent-db-lifecycle.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/o-agent-db-maintenance-authority.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
+} from "../state/aurotrone-agent-db-lease.js";
+import { agentDatabaseLifecycle } from "../state/aurotrone-agent-db-lifecycle.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
 import {
-  assertOAgentDatabaseForMaintenance,
-  assertOAgentDatabaseOwner,
-} from "../state/o-agent-db-maintenance.js";
-import { migrateOAgentDatabaseToMediaPrerequisiteSchemaSteps } from "../state/o-agent-db-media-migration.js";
+  assertAurotroneAgentDatabaseForMaintenance,
+  assertAurotroneAgentDatabaseOwner,
+} from "../state/aurotrone-agent-db-maintenance.js";
+import { migrateAurotroneAgentDatabaseToMediaPrerequisiteSchemaSteps } from "../state/aurotrone-agent-db-media-migration.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
-import { admitOAgentDatabaseSchema } from "../state/o-agent-db-schema-admission.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
+import { admitAurotroneAgentDatabaseSchema } from "../state/aurotrone-agent-db-schema-admission.js";
 import {
-  assertOAgentSchemaContains,
+  assertAurotroneAgentSchemaContains,
   assertSupportedAgentSchemaVersion,
-  getOAgentMigrationSchema,
+  getAurotroneAgentMigrationSchema,
   hasPendingCurrentVersionAgentDatabaseMigration,
-} from "../state/o-agent-db-schema-helpers.js";
+} from "../state/aurotrone-agent-db-schema-helpers.js";
 import {
-  ensureOAgentDatabaseSchemaSteps,
-  ensureOAgentSchema,
-} from "../state/o-agent-db-schema.js";
-import { assertSupportedAgentMigrationSchemas } from "../state/o-agent-db-session-migrations.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
+  ensureAurotroneAgentDatabaseSchemaSteps,
+  ensureAurotroneAgentSchema,
+} from "../state/aurotrone-agent-db-schema.js";
+import { assertSupportedAgentMigrationSchemas } from "../state/aurotrone-agent-db-session-migrations.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  clearOAgentDatabaseOpenFailure,
-} from "../state/o-agent-db.js";
-import { AGENT_FTS_SCHEMAS } from "../state/o-agent-fts-schema.js";
-import { repairSessionWindowOrphans } from "../state/o-agent-session-window-repair.js";
-import { readODatabaseQuarantineFailure } from "../state/o-quarantine-store.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db.js";
-import type { OStateLeaseContext } from "../state/o-state-lease.js";
+  clearAurotroneAgentDatabaseOpenFailure,
+} from "../state/aurotrone-agent-db.js";
+import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
+import { repairSessionWindowOrphans } from "../state/aurotrone-agent-session-window-repair.js";
+import { readAurotroneDatabaseQuarantineFailure } from "../state/aurotrone-quarantine-store.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
+import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
 import { VERSION } from "../version.js";
 import { isTruthyEnvValue } from "./env.js";
 import { formatErrorMessage } from "./errors.js";
@@ -105,7 +105,7 @@ import { Utf8InputError } from "./utf8-input.js";
 
 const PREVIOUS_MEDIA_SCHEMA_VERSION = AGENT_MEDIA_SCHEMA_VERSION - 1;
 
-type MediaMigrationDatabase = Pick<OAgentKyselyDatabase, "schema_meta">;
+type MediaMigrationDatabase = Pick<AurotroneAgentKyselyDatabase, "schema_meta">;
 
 async function migrateAgentDatabase(params: {
   agentId: string;
@@ -113,7 +113,7 @@ async function migrateAgentDatabase(params: {
   changes: string[];
   env: NodeJS.ProcessEnv;
   pathname: string;
-  maintenance: OStateLeaseContext;
+  maintenance: AurotroneStateLeaseContext;
   preparedArchives?: ReadonlySet<string>;
   migratedFromVersion?: number;
   integrityCheck?: "quick" | "full";
@@ -143,7 +143,7 @@ async function migrateAgentDatabase(params: {
     configureSqliteMaintenanceCache(database);
     database.exec(`PRAGMA busy_timeout = ${AUROTRONE_SQLITE_BUSY_TIMEOUT_MS};`);
     enableNodeSqliteKyselyStatementCache(database);
-    let metadata = assertOAgentDatabaseOwner(database, params);
+    let metadata = assertAurotroneAgentDatabaseOwner(database, params);
     assertSupportedAgentSchemaVersion(database, params.pathname);
     let userVersion = readSqliteUserVersion(database);
     if (userVersion < AUROTRONE_AGENT_SCHEMA_VERSION) {
@@ -154,17 +154,17 @@ async function migrateAgentDatabase(params: {
       userVersion === AUROTRONE_AGENT_SCHEMA_VERSION &&
       !hasPendingCurrentVersionAgentDatabaseMigration(database) &&
       !agentDatabaseLifecycle.terminal.peek(params.pathname) &&
-      !readODatabaseQuarantineFailure("agent", params.pathname, {
+      !readAurotroneDatabaseQuarantineFailure("agent", params.pathname, {
         env: params.env,
         fresh: true,
       }) &&
-      !assertOAgentDatabaseForMaintenance(database, {
+      !assertAurotroneAgentDatabaseForMaintenance(database, {
         agentId: params.agentId,
         pathname: params.pathname,
         allowStartupIndexRepair: true,
       })
     ) {
-      registerOAgentDatabase(schemaOptions);
+      registerAurotroneAgentDatabase(schemaOptions);
       return {
         deferred: true,
         rewrittenSessions: 0,
@@ -178,7 +178,7 @@ async function migrateAgentDatabase(params: {
     // Only a checked Doctor run may repair a quarantined store; unchecked reads can spin on corrupt B-trees.
     const quarantined =
       !check &&
-      readODatabaseQuarantineFailure("agent", params.pathname, {
+      readAurotroneDatabaseQuarantineFailure("agent", params.pathname, {
         env: params.env,
         fresh: true,
       });
@@ -186,7 +186,7 @@ async function migrateAgentDatabase(params: {
       throw quarantined;
     }
     if (migratedFromVersion === undefined) {
-      invalidateOAgentDatabaseIntegrityBeforeMutation(params.pathname);
+      invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(params.pathname);
     }
     const initialVersion = migratedFromVersion ?? userVersion;
     let preserved = false;
@@ -206,9 +206,9 @@ async function migrateAgentDatabase(params: {
       userVersion = readSqliteUserVersion(database);
       if (userVersion <= PREVIOUS_MEDIA_SCHEMA_VERSION) {
         await runSchema(
-          migrateOAgentDatabaseToMediaPrerequisiteSchemaSteps(database, schemaOptions),
+          migrateAurotroneAgentDatabaseToMediaPrerequisiteSchemaSteps(database, schemaOptions),
         );
-        metadata = assertOAgentDatabaseOwner(database, params);
+        metadata = assertAurotroneAgentDatabaseOwner(database, params);
         userVersion = readSqliteUserVersion(database);
       }
       if (metadata.schemaVersion !== userVersion) {
@@ -221,11 +221,11 @@ async function migrateAgentDatabase(params: {
           if (check && !readSqliteDatabaseIntegrityVerification(database)) {
             await runSchema(sqliteIntegrityCheckSteps(database, pathname, undefined, { check }));
           }
-          ensureOAgentSchema(database, params.agentId, params.pathname);
-          const admittedDb = admitOAgentDatabaseSchema(database, schemaOptions);
-          registerOAgentDatabase({ ...schemaOptions, admittedDb });
+          ensureAurotroneAgentSchema(database, params.agentId, params.pathname);
+          const admittedDb = admitAurotroneAgentDatabaseSchema(database, schemaOptions);
+          registerAurotroneAgentDatabase({ ...schemaOptions, admittedDb });
         } else {
-          await runSchema(ensureOAgentDatabaseSchemaSteps(database, schemaOptions));
+          await runSchema(ensureAurotroneAgentDatabaseSchemaSteps(database, schemaOptions));
         }
         userVersion = readSqliteUserVersion(database);
       }
@@ -239,7 +239,7 @@ async function migrateAgentDatabase(params: {
       }
       const assertCurrent = () => {
         assertAgentDatabaseMaintenanceAuthority(params.maintenance);
-        assertOAgentDatabaseOwner(database, params);
+        assertAurotroneAgentDatabaseOwner(database, params);
       };
       integrityChanges = await repairDoctorSqliteIndexCorruptionAsync(database, params.pathname, {
         ftsSchemas: AGENT_FTS_SCHEMAS,
@@ -261,7 +261,7 @@ async function migrateAgentDatabase(params: {
       integrityChanges.length > 0 ||
       (check &&
         (agentDatabaseLifecycle.terminal.peek(params.pathname) ||
-          readODatabaseQuarantineFailure("agent", params.pathname, {
+          readAurotroneDatabaseQuarantineFailure("agent", params.pathname, {
             env: params.env,
             fresh: true,
           })))
@@ -273,8 +273,8 @@ async function migrateAgentDatabase(params: {
             assertSqliteIntegrity(database, params.pathname);
           }
           assertAgentDatabaseMaintenanceAuthority();
-          assertOAgentDatabaseOwner(database, params);
-          if (!clearOAgentDatabaseOpenFailure(params.pathname, { env: params.env })) {
+          assertAurotroneAgentDatabaseOwner(database, params);
+          if (!clearAurotroneAgentDatabaseOpenFailure(params.pathname, { env: params.env })) {
             throw new Error(
               `Repaired ${params.pathname}, but its quarantine record could not be cleared.`,
             );
@@ -316,7 +316,7 @@ async function migrateAgentDatabase(params: {
         return;
       }
       assertAgentDatabaseMaintenanceAuthority();
-      getODatabaseMaintenanceScope()?.assertAgentSchemaMigration({
+      getAurotroneDatabaseMaintenanceScope()?.assertAgentSchemaMigration({
         agentId: params.agentId,
         path: params.pathname,
         foundVersion: userVersion,
@@ -325,15 +325,15 @@ async function migrateAgentDatabase(params: {
     };
     assertMediaSchemaMigration();
     const schemaMode = userVersion < AUROTRONE_AGENT_SCHEMA_VERSION ? "legacy" : "current";
-    const schemaSql = getOAgentMigrationSchema(userVersion);
+    const schemaSql = getAurotroneAgentMigrationSchema(userVersion);
     if (userVersion === PREVIOUS_MEDIA_SCHEMA_VERSION) {
       repairCanonicalSqliteIndexes(database, params.pathname, schemaSql, {
         integrity: params.integrityCheck ? { check: params.integrityCheck } : undefined,
         validateAfterRepair: () =>
-          assertOAgentSchemaContains(database, params.pathname, schemaSql, schemaMode),
+          assertAurotroneAgentSchemaContains(database, params.pathname, schemaSql, schemaMode),
       });
     }
-    assertOAgentSchemaContains(database, params.pathname, schemaSql, schemaMode);
+    assertAurotroneAgentSchemaContains(database, params.pathname, schemaSql, schemaMode);
     const db = getNodeSqliteKysely<MediaMigrationDatabase>(database);
     let rewritten = { rewrittenSessions: 0, rewrittenTrajectoryRows: 0 };
     if (mediaSchemaUpgrade || !hasMediaRowsMigrationReceipt(database)) {
@@ -417,7 +417,7 @@ async function migrateAgentDatabase(params: {
         },
       );
       if (mediaSchemaUpgrade) {
-        await runSchema(ensureOAgentDatabaseSchemaSteps(database, schemaOptions));
+        await runSchema(ensureAurotroneAgentDatabaseSchemaSteps(database, schemaOptions));
         userVersion = readSqliteUserVersion(database);
       }
       if (changedLegacySessions.size > 0) {
@@ -545,7 +545,7 @@ export async function migrateLegacyMediaPersistence(
         recoverableWarningCount = discovered.recoverableWarningCount;
         if (discovered.pendingDeletionTargets.length > 0) {
           const { preparePendingAgentDeletionDatabasesForMaintenance } =
-            await import("../state/o-agent-db-maintenance.js");
+            await import("../state/aurotrone-agent-db-maintenance.js");
           changes.push(
             ...(await preparePendingAgentDeletionDatabasesForMaintenance(
               { targets: discovered.pendingDeletionTargets, env },
@@ -560,7 +560,7 @@ export async function migrateLegacyMediaPersistence(
         for (const entry of discovered.targets) {
           if (recovered.get(entry.path)?.recovered) {
             maintenance.assertOwned();
-            unregisterOAgentDatabase({ agentId: entry.agentId, env, path: entry.path });
+            unregisterAurotroneAgentDatabase({ agentId: entry.agentId, env, path: entry.path });
           }
         }
         return { discovery: discovered, recoveries: recovered };

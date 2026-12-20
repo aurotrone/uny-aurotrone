@@ -1,5 +1,5 @@
 import { ComponentType, MessageFlags, StickerFormatType } from "discord-api-types/v10";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { ChannelType, DiscordError, type Client } from "../internal/discord.js";
 import { getCachedThreadStarter, setCachedThreadStarter } from "./threading.cache.js";

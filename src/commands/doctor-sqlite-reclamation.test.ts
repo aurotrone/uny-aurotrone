@@ -11,27 +11,27 @@ import * as sqliteSnapshots from "../infra/sqlite-snapshot-source.js";
 import { configureSqliteWalMaintenance } from "../infra/sqlite-wal.js";
 import type { AgentDatabaseMigrationTarget } from "../infra/state-migrations.media-persistence-targets.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { classifyDoctorMaintenanceRefusal } from "./doctor-maintenance-inspection.js";
 import { enableDoctorSqliteReclamation } from "./doctor-sqlite-reclamation.js";
 
 afterEach(() => vi.restoreAllMocks());
 
-async function seed(state: OTestState, withAgent = false) {
-  const shared = openOStateDatabase({ env: state.env }).path;
+async function seed(state: AurotroneTestState, withAgent = false) {
+  const shared = openAurotroneStateDatabase({ env: state.env }).path;
   const agents: AgentDatabaseMigrationTarget[] = [];
   if (withAgent) {
-    const agent = openOAgentDatabase({ agentId: "main", env: state.env });
+    const agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     agents.push({ agentId: "main", path: agent.path, realPath: agent.path, source: "configured" });
     agent.db.exec(`
       INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at)
@@ -51,8 +51,8 @@ async function seed(state: OTestState, withAgent = false) {
         $navigation_display,$message_role,$navigation_last_type,$navigation_last_custom_type,$navigation_valid)`)
       .run({ eventJson, ...deriveTranscriptPredicateFields(eventJson) });
   }
-  await closeOAgentDatabasesAsync(state.stateDir);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(state.stateDir);
+  await closeAurotroneStateDatabaseAsync();
   const paths = [shared, ...agents.map((agent) => agent.path)];
   for (const pathname of paths) {
     using db = openNodeSqliteDatabase(pathname);
@@ -76,7 +76,7 @@ function inspect(pathname: string) {
 }
 
 function convert(
-  state: OTestState,
+  state: AurotroneTestState,
   options: {
     agents?: AgentDatabaseMigrationTarget[];
     signal?: AbortSignal;
@@ -94,7 +94,7 @@ function convert(
 }
 
 it("converts legacy stores once, preserves canonical rowids/search, and enables later reclamation", async () => {
-  await withOTestState({ scenario: "external-service" }, async (state) => {
+  await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
     const { shared, agents, paths } = await seed(state, true);
     const pg = state.path("postgres.sqlite");
     writePortAnchor(pg, "synthetic-postgres-store", "doctor_reclamation");
@@ -184,7 +184,7 @@ it.each([
 ])(
   "preserves auto-vacuum=$mode data across $replaceAfter path replacement",
   async ({ mode, replaceAfter }) => {
-    await withOTestState({ scenario: "external-service" }, async (state) => {
+    await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
       const { shared } = await seed(state);
       const replacement = state.path("replacement.sqlite");
       const original = state.path("original.sqlite");
@@ -250,7 +250,7 @@ it.each([
 );
 
 it("observes an incremental mode committed only in WAL without changing its source artifacts", async () => {
-  await withOTestState({ scenario: "external-service" }, async (state) => {
+  await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
     const { shared } = await seed(state);
     using writer = openNodeSqliteDatabase(shared);
     writer.exec("PRAGMA wal_autocheckpoint=0; PRAGMA auto_vacuum=INCREMENTAL; VACUUM;");
@@ -269,7 +269,7 @@ it("observes an incremental mode committed only in WAL without changing its sour
 it.each(["low", "unknown"])(
   "defers optional conversion with %s capacity without rewriting data",
   async (capacity) => {
-    await withOTestState({ scenario: "external-service" }, async (state) => {
+    await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
       const { shared } = await seed(state);
       const before = fs.readFileSync(shared);
       vi.spyOn(diskSpace, "tryReadDiskSpace").mockReturnValue(
@@ -293,7 +293,7 @@ it.each(["low", "unknown"])(
 );
 
 it("defers a real reader-held initial WAL checkpoint after closing the compactor", async () => {
-  await withOTestState({ scenario: "external-service" }, async (state) => {
+  await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
     const { shared } = await seed(state);
     const reader = openNodeSqliteDatabase(shared);
     const writer = openNodeSqliteDatabase(shared);
@@ -318,7 +318,7 @@ it("defers a real reader-held initial WAL checkpoint after closing the compactor
 });
 
 it("preserves real integrity failure as unsafe when cancellation arrives with it", async () => {
-  await withOTestState({ scenario: "external-service" }, async (state) => {
+  await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
     const { shared } = await seed(state);
     const db = openNodeSqliteDatabase(shared);
     db.exec(
@@ -358,7 +358,7 @@ it("preserves real integrity failure as unsafe when cancellation arrives with it
 });
 
 it("delivers queued cancellation after verified closure and before the next database", async () => {
-  await withOTestState({ scenario: "external-service" }, async (state) => {
+  await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
     const { shared, agents } = await seed(state, true);
     const [agentTarget] = agents;
     assert.isDefined(agentTarget);

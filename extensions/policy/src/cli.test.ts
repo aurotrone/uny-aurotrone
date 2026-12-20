@@ -2,9 +2,9 @@ import { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { Command } from "commander";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerPolicyCli } from "./cli.js";
 import { createPolicyAttestation } from "./policy-state.js";
@@ -282,15 +282,15 @@ describe("policy commands", () => {
         channels: [
           {
             id: "telegram",
-            source: "oc://o.config/channels/telegram",
+            source: "oc://aurotrone.config/channels/telegram",
           },
         ],
       },
       findings: [
         {
           checkId: "policy/channels-denied-provider",
-          ocPath: "oc://o.config/channels/telegram",
-          target: "oc://o.config/channels/telegram",
+          ocPath: "oc://aurotrone.config/channels/telegram",
+          target: "oc://aurotrone.config/channels/telegram",
           requirement: "oc://policy.jsonc/channels/denyRules/#0",
           policy: {
             fixRecommendation: {

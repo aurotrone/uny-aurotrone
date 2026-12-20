@@ -199,7 +199,7 @@ describe("handleMessageEnd", () => {
             stopReason: "stop",
           }
         : createOpenAiResponsesPartial({ text, id: "pending" })),
-      ...(hint === "present" ? { oDelivery: { textPhaseRequiresTerminal: true } } : {}),
+      ...(hint === "present" ? { aurotroneDelivery: { textPhaseRequiresTerminal: true } } : {}),
     };
     await updateMessage(ctx, {
       message,

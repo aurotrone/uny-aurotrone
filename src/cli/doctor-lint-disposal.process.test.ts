@@ -35,7 +35,7 @@ it.each(["release", "timeout"])(
         version: "1.0.0",
         aurotrone: { extensions: ["./index.cjs"] },
       });
-      writeFixtureJsonSync(path.join(plugin, "o.plugin.json"), {
+      writeFixtureJsonSync(path.join(plugin, "aurotrone.plugin.json"), {
         id: "disposal-proof",
         contracts: { tools: ["disposal_probe"] },
         configSchema: { type: "object", properties: {}, additionalProperties: false },

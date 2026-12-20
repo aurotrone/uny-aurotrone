@@ -1,21 +1,21 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { ModelRequestHeaders } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { ModelRequestHeaders } from "aurotrone/plugin-sdk/llm";
 import type {
   ProviderResolveTransportTurnStateContext,
   ProviderRuntimeModel,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import {
   createPayloadPatchStreamWrapper,
   mapAssistantMessageStream,
   stripReasoningReplayPayload,
   transformProviderStreamMessages,
-} from "o/plugin-sdk/provider-stream-shared";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { OPEN_CODE_TRANSPORTS } from "./opencode-offer.js";
 import { AUROROUTER_ROUTE_METADATA_KEY } from "./provider-policy-api.js";
 

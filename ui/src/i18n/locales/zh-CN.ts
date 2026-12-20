@@ -1,1 +1,1 @@
-export { default as zh_CN } from "virtual:o-control-ui-locale/zh-CN";
+export { default as zh_CN } from "virtual:aurotrone-control-ui-locale/zh-CN";

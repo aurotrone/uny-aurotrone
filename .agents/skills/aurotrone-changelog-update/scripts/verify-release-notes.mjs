@@ -67,7 +67,7 @@ const excludedHandles = new Set([
   "hugin-bot",
   "roboauro-bot",
   "tideauro-bot",
-  "aarav-oai",
+  "aurotrone-oai",
 ]);
 const nonEditorialTypes = new Set([
   "build",
@@ -2623,8 +2623,8 @@ function formatThanks(handles) {
 }
 
 function formatInitialCredits(handles) {
-  const authors = handles.filter((handle) => handle.toLowerCase() === "aarav");
-  const thanked = handles.filter((handle) => handle.toLowerCase() !== "aarav");
+  const authors = handles.filter((handle) => handle.toLowerCase() === "aurotrone");
+  const thanked = handles.filter((handle) => handle.toLowerCase() !== "aurotrone");
   const parts = [];
   if (authors.length > 0) {
     parts.push(`Authored by ${formatThanks(authors)}.`);
@@ -3387,7 +3387,7 @@ function main() {
         ? [
             "CHANGELOG.md",
             "CHANGELOG/" + options.version + ".md",
-            "CHANGELOG.md" + options.version + ".md",
+            "CHANGELOG/records/" + options.version + ".md",
           ]
         : []),
     ];
@@ -3417,7 +3417,7 @@ function main() {
       for (const input of [
         "CHANGELOG.md",
         "CHANGELOG/" + releaseSource.version + ".md",
-        "CHANGELOG.md" + releaseSource.version + ".md",
+        "CHANGELOG/records/" + releaseSource.version + ".md",
       ]) {
         assertSeparateOutput(input, output, "source artifact must not be an output path");
       }

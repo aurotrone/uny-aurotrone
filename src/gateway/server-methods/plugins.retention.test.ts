@@ -18,7 +18,7 @@ import {
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
@@ -131,7 +131,7 @@ describe("plugins.inspect runtime retention disclosure", () => {
   it.each([false, true])(
     "reports a retained predecessor with a current instance: %s",
     async (hasCurrent) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const previous = captureActivePluginRegistrySnapshot();
         const fixture = retainedPlugin();
         const successor = createEmptyPluginRegistry();
@@ -165,7 +165,7 @@ describe("plugins.inspect runtime retention disclosure", () => {
   );
 
   it("does not disclose another Gateway's predecessor to owned or ownerless requests", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const previous = captureActivePluginRegistrySnapshot();
       const fixture = retainedPlugin();
       const successor = createEmptyPluginRegistry();
@@ -229,7 +229,7 @@ describe("plugins.inspect runtime retention disclosure", () => {
   });
 
   it("uses the request registry after another Gateway publishes during inventory", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const previous = captureActivePluginRegistrySnapshot();
       const request = retainedPlugin();
       const unrelated = retainedPlugin();

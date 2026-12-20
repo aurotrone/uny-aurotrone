@@ -2,9 +2,9 @@ import ConcurrencyExtras
 import CryptoKit
 import Foundation
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 import Synchronization
 
@@ -13,9 +13,9 @@ private let gatewayConnectionLogger = Logger(subsystem: "ai.aurotrone", category
 /// Owns one Gateway websocket shared by its callers. The primary app runtime
 /// uses `.shared`; saved-profile windows use independent connections.
 actor GatewayConnection: Observable {
-    nonisolated let chatSendOwnership = OChatSendOwnership()
-    var nativeChatSubscriptionOwners: [UUID: OChatSessionTarget] = [:]
-    var nativeChatSubscribedScopes: Set<OChatSendOwnership.Scope> = []
+    nonisolated let chatSendOwnership = AurotroneChatSendOwnership()
+    var nativeChatSubscriptionOwners: [UUID: AurotroneChatSessionTarget] = [:]
+    var nativeChatSubscribedScopes: Set<AurotroneChatSendOwnership.Scope> = []
     var nativeChatSubscriptionLease: ServerLease?
     var nativeChatSubscriptionTail: Task<Void, Error>?
 
@@ -42,24 +42,24 @@ actor GatewayConnection: Observable {
     }
 
     nonisolated static let operatorClientCaps = [
-        OGatewayClientCapability.agentKind,
-        OGatewayClientCapability.inlineWidgets,
-        OGatewayClientCapability.personalSessionPins,
-        OGatewayClientCapability.modelSelectionPolicy,
-        OGatewayClientCapability.sessionEditorAttachmentWarnings,
-        OGatewayClientCapability.ultrafast,
-        OGatewayClientCapability.usageRefreshing,
+        AurotroneGatewayClientCapability.agentKind,
+        AurotroneGatewayClientCapability.inlineWidgets,
+        AurotroneGatewayClientCapability.personalSessionPins,
+        AurotroneGatewayClientCapability.modelSelectionPolicy,
+        AurotroneGatewayClientCapability.sessionEditorAttachmentWarnings,
+        AurotroneGatewayClientCapability.ultrafast,
+        AurotroneGatewayClientCapability.usageRefreshing,
     ]
 
     typealias Config = (url: URL, token: String?, password: String?)
 
-    enum OIDTransport: Sendable {
+    enum AurotroneIDTransport: Sendable {
         case native(WebSocketSessionBox)
-        case browser(OIDNodeTunnel)
+        case browser(AurotroneIDNodeTunnel)
     }
 
     struct BrowserOnly: LocalizedError {
-        fileprivate let tunnel: OIDNodeTunnel
+        fileprivate let tunnel: AurotroneIDNodeTunnel
         let revision: UInt64?
 
         var isConnected: Bool {
@@ -73,7 +73,7 @@ actor GatewayConnection: Observable {
                 try await self.tunnel.authenticate()
             }
             guard self.revision == connection.selectedEndpointRevision else {
-                throw OIDNodeTransportError.closed
+                throw AurotroneIDNodeTransportError.closed
             }
         }
 
@@ -90,7 +90,7 @@ actor GatewayConnection: Observable {
         let revision: UInt64?
         let browserSession: GatewayBrowserSession?
         /// The Aurotrone ID operator tunnel serving this route; its generation is `routeAuthority`.
-        let AurotroneIDTransport: OIDTransport?
+        let openAuroIDTransport: AurotroneIDTransport?
 
         init(
             config: Config,
@@ -99,7 +99,7 @@ actor GatewayConnection: Observable {
             deviceAuthGatewayID: String? = nil,
             revision: UInt64? = nil,
             browserSession: GatewayBrowserSession? = nil,
-            AurotroneIDTransport: OIDTransport? = nil)
+            openAuroIDTransport: AurotroneIDTransport? = nil)
         {
             self.config = config
             self.tls = tls
@@ -107,7 +107,7 @@ actor GatewayConnection: Observable {
             self.deviceAuthGatewayID = deviceAuthGatewayID
             self.revision = revision
             self.browserSession = browserSession
-            self.AurotroneIDTransport = AurotroneIDTransport
+            self.openAuroIDTransport = openAuroIDTransport
         }
     }
 
@@ -123,7 +123,7 @@ actor GatewayConnection: Observable {
         let tls: GatewayTLSRoute?
         let deviceAuthGatewayID: String?
         let browserSession: GatewayBrowserSession?
-        let isOIDTunnel: Bool
+        let isAurotroneIDTunnel: Bool
         let activationOwnershipFingerprint: String?
 
         fileprivate init(
@@ -140,7 +140,7 @@ actor GatewayConnection: Observable {
             self.tls = endpoint.tls
             self.deviceAuthGatewayID = endpoint.deviceAuthGatewayID
             self.browserSession = endpoint.browserSession
-            self.isOIDTunnel = endpoint.AurotroneIDTransport != nil
+            self.isAurotroneIDTunnel = endpoint.openAuroIDTransport != nil
             self.activationOwnershipFingerprint = GatewayConnection.activationOwnershipFingerprint(
                 config: endpoint.config,
                 browserSession: endpoint.browserSession,
@@ -281,7 +281,7 @@ actor GatewayConnection: Observable {
     private let clientShutdown: @Sendable (GatewayChannelActor) async -> Void
     private let decoder = JSONDecoder()
     private var browserSessionExpiryTask: Task<Void, Never>?
-    var sourceResources: (lease: ServerLease, revision: UInt64, loader: OChatSourceResources)?
+    var sourceResources: (lease: ServerLease, revision: UInt64, loader: AurotroneChatSourceResources)?
     var sourceResourceRevision: UInt64 = 0
     var managedMediaTransfers: [UUID: Task<(Data, URLResponse), Error>] = [:]
 
@@ -686,7 +686,7 @@ actor GatewayConnection: Observable {
               let client = self.configuredConnection?.client
         else {
             if distinguishPreDispatchRouteChange {
-                throw OChatTransportSendError.notDispatched
+                throw AurotroneChatTransportSendError.notDispatched
             }
             throw CancellationError()
         }
@@ -713,7 +713,7 @@ actor GatewayConnection: Observable {
         ifCurrentServerLease lease: ServerLease) async throws -> Data
     {
         guard await isCurrentServerLease(lease) else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         // Untagged channel cancellation can follow a send. Only the guard above
         // proves this wrapper rejected the request before dispatch.
@@ -909,15 +909,15 @@ extension GatewayConnection {
             endpoint: endpoint,
             shutdownGeneration: shutdownGeneration)
         else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         guard let socketGeneration = await client.currentConnectionGeneration() else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         guard let authBinding = await client.authBinding(
             ifCurrentConnectionGeneration: socketGeneration)
         else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         let lease = ServerLease(
             route: Route(
@@ -929,7 +929,7 @@ extension GatewayConnection {
             endpointRevision: endpoint.revision,
             client: client)
         guard await self.isCurrentServerLease(lease) else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         return lease
     }
@@ -941,7 +941,7 @@ extension GatewayConnection {
         timeoutMs: Double) async throws -> ServerLease
     {
         guard await self.isCurrentRoute(previous.route) else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         // Restart reconciliation owns its overall deadline. One short, non-retrying
         // health request keeps a failed attempt from consuming the whole budget.
@@ -956,7 +956,7 @@ extension GatewayConnection {
               GatewayTLSRoute.hasSameConnectionIdentity(replacement.route.tls, previous.route.tls),
               replacement.route.deviceAuthGatewayID == previous.route.deviceAuthGatewayID
         else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         return replacement
     }
@@ -1057,12 +1057,12 @@ extension GatewayConnection {
     }
 
     func sessionRoutingIdentity(
-        ifCurrentRoute route: Route) async throws -> OChatSessionRoutingIdentity
+        ifCurrentRoute route: Route) async throws -> AurotroneChatSessionRoutingIdentity
     {
         let data = try await request(
-            OChatGatewayRequests.agentsList(),
+            AurotroneChatGatewayRequests.agentsList(),
             ifCurrentRoute: route)
-        return try OChatGatewayPayloadCodec.decodeSessionRoutingIdentity(data)
+        return try AurotroneChatGatewayPayloadCodec.decodeSessionRoutingIdentity(data)
     }
 
     func configuredGatewayURL() -> URL? {
@@ -1099,7 +1099,7 @@ extension GatewayConnection {
     {
         try self.requireCurrentShutdownGeneration(shutdownGeneration)
         let operatorSession: WebSocketSessionBox?
-        switch endpoint.AurotroneIDTransport {
+        switch endpoint.openAuroIDTransport {
         case let .browser(tunnel):
             throw BrowserOnly(tunnel: tunnel, revision: endpoint.revision)
         case let .native(session): operatorSession = session
@@ -1162,7 +1162,7 @@ extension GatewayConnection {
                 caps: Self.operatorClientCaps,
                 commands: [],
                 permissions: [:],
-                clientId: "o-macos",
+                clientId: "aurotrone-macos",
                 clientMode: "ui",
                 clientDisplayName: InstanceIdentity.displayName,
                 includeDeviceIdentity: self.includeDeviceIdentity,
@@ -1455,7 +1455,7 @@ extension GatewayConnection {
             self.lastSnapshot != nil
     }
 
-    private func sessionDefaultString(_ defaults: [String: OProtocol.AnyCodable]?, key: String) -> String {
+    private func sessionDefaultString(_ defaults: [String: AurotroneProtocol.AnyCodable]?, key: String) -> String {
         let raw = defaults?[key]?.value as? String
         return (raw ?? "").trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
     }
@@ -1711,7 +1711,7 @@ extension GatewayConnection {
 
     func healthOK(timeoutMs: Int = 8000) async throws -> Bool {
         let data = try await requestRaw(method: .health, timeoutMs: Double(timeoutMs))
-        return (try? self.decoder.decode(OGatewayHealthOK.self, from: data))?.ok ?? true
+        return (try? self.decoder.decode(AurotroneGatewayHealthOK.self, from: data))?.ok ?? true
     }
 
     // MARK: - Sessions
@@ -1721,13 +1721,13 @@ extension GatewayConnection {
         limit: Int? = nil,
         maxChars: Int? = nil,
         timeoutMs: Int? = nil,
-        ifCurrentServerLease lease: ServerLease) async throws -> OSessionsPreviewPayload
+        ifCurrentServerLease lease: ServerLease) async throws -> AurotroneSessionsPreviewPayload
     {
         let resolvedKeys = keys
             .map { self.canonicalizeSessionKey($0) }
             .filter { !$0.isEmpty }
         if resolvedKeys.isEmpty {
-            return OSessionsPreviewPayload(ts: 0, previews: [])
+            return AurotroneSessionsPreviewPayload(ts: 0, previews: [])
         }
         var params: [String: AnyCodable] = ["keys": AnyCodable(resolvedKeys)]
         if let limit {
@@ -1742,7 +1742,7 @@ extension GatewayConnection {
             timeoutMs: timeoutMs.map { Double($0) },
             ifCurrentServerLease: lease)
         do {
-            return try self.decoder.decode(OSessionsPreviewPayload.self, from: data)
+            return try self.decoder.decode(AurotroneSessionsPreviewPayload.self, from: data)
         } catch {
             throw GatewayDecodingError(method: Method.sessionsPreview.rawValue, message: error.localizedDescription)
         }
@@ -1767,9 +1767,9 @@ extension GatewayConnection {
         maxBytes: Int? = nil,
         timeoutMs: Int? = nil,
         inputRunIDs: [String]? = nil,
-        ifCurrentRoute route: Route? = nil) async throws -> OChatHistoryPayload
+        ifCurrentRoute route: Route? = nil) async throws -> AurotroneChatHistoryPayload
     {
-        let request = OChatGatewayRequests.history(
+        let request = AurotroneChatGatewayRequests.history(
             sessionKey: self.canonicalizeSessionKey(sessionKey),
             agentID: agentID,
             limit: limit,
@@ -1779,12 +1779,12 @@ extension GatewayConnection {
             maxBytes: maxBytes,
             timeoutMs: timeoutMs)
         let data = try await self.requestHistory(request, ifCurrentRoute: route)
-        return try self.decoder.decode(OChatHistoryPayload.self, from: data)
+        return try self.decoder.decode(AurotroneChatHistoryPayload.self, from: data)
     }
 
-    func conversationOwnershipScope(sessionKey: String, agentID: String?) -> OChatSendOwnership.Scope {
+    func conversationOwnershipScope(sessionKey: String, agentID: String?) -> AurotroneChatSendOwnership.Scope {
         let defaults = self.lastSnapshot?.snapshot.sessiondefaults
-        return OChatSendOwnership.Scope(
+        return AurotroneChatSendOwnership.Scope(
             sessionKey: sessionKey,
             agentID: agentID,
             scope: defaults?["scope"]?.value as? String,
@@ -1796,18 +1796,18 @@ extension GatewayConnection {
         sessionKey: String,
         agentID: String? = nil,
         expectedSessionRoutingContract: String? = nil,
-        expectedSessionSettings: OChatSessionSettingsExpectation? = nil,
-        queueMode: OChatQueueMode? = nil,
+        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
+        queueMode: AurotroneChatQueueMode? = nil,
         message: String,
         thinking: String?,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload],
+        attachments: [AurotroneChatAttachmentPayload],
         useTalkSettings: Bool = false,
         runTimeoutMs: Int? = nil,
         requestTimeoutMs: Int? = nil,
         replyToId: String? = nil,
         ifCurrentRoute route: Route? = nil,
-        distinguishPreDispatchRouteChange: Bool = false) async throws -> OChatSendResponse
+        distinguishPreDispatchRouteChange: Bool = false) async throws -> AurotroneChatSendResponse
     {
         let supportsSettingsCAS = if let route {
             await self.supportsServerCapability(
@@ -1817,14 +1817,14 @@ extension GatewayConnection {
             false
         }
         guard expectedSessionSettings == nil || supportsSettingsCAS else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         let supportsTalkSettings = if useTalkSettings, let route {
             await self.supportsServerCapability(.talkChatSettings, ifCurrentRoute: route) == true
         } else {
             false
         }
-        let request = OChatGatewayRequests.sendMessage(
+        let request = AurotroneChatGatewayRequests.sendMessage(
             sessionKey: self.canonicalizeSessionKey(sessionKey),
             agentID: agentID,
             expectedSessionRoutingContract: expectedSessionRoutingContract,
@@ -1844,7 +1844,7 @@ extension GatewayConnection {
             request,
             ifCurrentRoute: route,
             distinguishPreDispatchRouteChange: distinguishPreDispatchRouteChange)
-        return try self.decoder.decode(OChatSendResponse.self, from: data)
+        return try self.decoder.decode(AurotroneChatSendResponse.self, from: data)
     }
 }
 

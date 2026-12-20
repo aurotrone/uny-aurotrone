@@ -34,7 +34,7 @@ export function ChatPaneMobileHeader(props: {
     >
       <MobileNavToggle class="mobile-header__navigation" open={props.navDrawerOpen} />
       <Show when={props.incognito}>
-        <o-tooltip
+        <aurotrone-tooltip
           prop:content={t("sessionsView.incognitoDescriptionTooltip")}
           placement="bottom"
           prop:openOnClick={true}
@@ -46,7 +46,7 @@ export function ChatPaneMobileHeader(props: {
           >
             <Icon name="incognito" />
           </button>
-        </o-tooltip>
+        </aurotrone-tooltip>
       </Show>
       <div class="mobile-header__identity mobile-header__identity--title-only">
         <div class="mobile-header__title-row">

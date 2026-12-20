@@ -21,9 +21,9 @@ import {
   type SessionCatalogProvider,
 } from "./session-catalog.js";
 import type {
-  OPluginNodeHostCommand,
-  OPluginNodeHostCommandAvailabilityContext,
-  OPluginNodeInvokePolicy,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeHostCommandAvailabilityContext,
+  AurotronePluginNodeInvokePolicy,
 } from "./types.js";
 
 type SessionCatalogPage = {
@@ -564,8 +564,8 @@ export type SessionCatalogNodeHostBindingsOptions = {
   sessionIdPattern: RegExp;
   executable: string;
   args: (threadId: string) => string[];
-  listAvailable: (context: OPluginNodeHostCommandAvailabilityContext) => boolean;
-  terminalAvailable: (context: OPluginNodeHostCommandAvailabilityContext) => boolean;
+  listAvailable: (context: AurotronePluginNodeHostCommandAvailabilityContext) => boolean;
+  terminalAvailable: (context: AurotronePluginNodeHostCommandAvailabilityContext) => boolean;
   parseParams: (paramsJSON?: string | null) => unknown;
   list: (params: unknown) => Promise<SessionCatalogPage>;
   read: (params: unknown) => Promise<SessionsCatalogReadResult>;
@@ -579,10 +579,10 @@ export type SessionCatalogNodeHostBindingsOptions = {
 export function createSessionCatalogNodeHostBindings(
   options: SessionCatalogNodeHostBindingsOptions,
 ): {
-  commands: OPluginNodeHostCommand[];
-  policies: OPluginNodeInvokePolicy[];
+  commands: AurotronePluginNodeHostCommand[];
+  policies: AurotronePluginNodeInvokePolicy[];
 } {
-  const terminal: OPluginNodeHostCommand = {
+  const terminal: AurotronePluginNodeHostCommand = {
     command: options.terminalCommand,
     cap: options.capability,
     dangerous: false,
@@ -624,7 +624,7 @@ export function createSessionCatalogNodeHostBindings(
   };
   return {
     commands: [
-      ...(["list", "read"] as const).map((operation): OPluginNodeHostCommand => ({
+      ...(["list", "read"] as const).map((operation): AurotronePluginNodeHostCommand => ({
         command: options[`${operation}Command`],
         cap: options.capability,
         dangerous: false,

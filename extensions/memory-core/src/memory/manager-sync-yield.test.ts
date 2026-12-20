@@ -3,21 +3,21 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import {
   resolveSessionTranscriptsDirForAgent,
-  type OConfig,
+  type AurotroneConfig,
   type ResolvedMemorySearchConfig,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
-import type { SessionTranscriptCorpusEntry } from "o/plugin-sdk/memory-core-host-engine-sessions";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { SessionTranscriptCorpusEntry } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import {
   ensureMemoryIndexSchema,
   requireNodeSqlite,
   type MemorySource,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { buildSessionEntryMock } = vi.hoisted(() => ({ buildSessionEntryMock: vi.fn() }));
-vi.mock("o/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-sessions")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-sessions")>();
   const basename = (filePath: string) => filePath.split(/[\\/]/).pop() ?? filePath;
   return {
     ...actual,
@@ -50,7 +50,7 @@ function createDb(): DatabaseSync {
 }
 
 class SessionSyncYieldHarness extends MemorySyncTestHarness {
-  protected readonly cfg = {} as OConfig;
+  protected readonly cfg = {} as AurotroneConfig;
   protected readonly settings = {
     sync: { sessions: { deltaBytes: 100_000, deltaMessages: 50, postCompactionForce: true } },
   } as ResolvedMemorySearchConfig;
@@ -98,7 +98,7 @@ class SessionSyncYieldHarness extends MemorySyncTestHarness {
 
 describe("session sync responsiveness", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(os.tmpdir(), "o-session-sync-yield"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(os.tmpdir(), "aurotrone-session-sync-yield"));
   });
 
   afterEach(() => {

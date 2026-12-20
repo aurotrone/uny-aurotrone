@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, vi } from "vitest";
 import type { AuthProfileStore } from "../agents/auth-profiles.js";
-import { clearRuntimeConfigSnapshot, type OConfig } from "../config/config.js";
+import { clearRuntimeConfigSnapshot, type AurotroneConfig } from "../config/config.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import type { PluginWebSearchProviderEntry } from "../plugins/types.js";
@@ -21,8 +21,8 @@ vi.mock("../plugins/installed-plugin-index-records.js", () => ({
   loadInstalledPluginIndexInstallRecords: () => ({}),
 }));
 
-export function asConfig(value: unknown): OConfig {
-  return value as OConfig;
+export function asConfig(value: unknown): AurotroneConfig {
+  return value as AurotroneConfig;
 }
 
 export function loadAuthStoreWithProfiles(

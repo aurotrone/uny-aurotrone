@@ -32,7 +32,7 @@ fixtures.describeControlUiE2e("Control UI plugin runtime actions", () => {
     await page.goto(fixtures.server.baseUrl + "settings/plugins");
     await page.getByRole("link", { name: /Calendar Studio/ }).waitFor();
     await page.getByRole("tab", { name: "Advanced" }).click();
-    const manager = page.locator("o-plugin-manager");
+    const manager = page.locator("aurotrone-plugin-manager");
     const rows = manager.locator(".settings-row[role]");
     await rows.last().waitFor();
     expect(await rows.locator(".settings-row__title").allTextContents()).toEqual([
@@ -179,7 +179,7 @@ fixtures.describeControlUiE2e("Control UI plugin runtime actions", () => {
     expect(failureBounds!.x + failureBounds!.width).toBeLessThanOrEqual(mobileViewport.width);
     await gateway.setMethodResponse("plugins.list", fixtures.inventory([], 3));
     await button("Uninstall Calendar Plus").click();
-    const confirmation = page.locator("o-modal-dialog");
+    const confirmation = page.locator("aurotrone-modal-dialog");
     await confirmation.waitFor();
     expect(await confirmation.textContent()).toContain("all of its entries");
     expect(await gateway.getRequests("plugins.uninstall")).toHaveLength(0);

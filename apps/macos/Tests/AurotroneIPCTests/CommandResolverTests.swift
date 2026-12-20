@@ -19,7 +19,7 @@ import Testing
     @Test func `named profiles do not inherit the default development checkout`() throws {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let checkout = home.appendingPathComponent("Projects/o")
+        let checkout = home.appendingPathComponent("Projects/aurotrone")
         try FileManager.default.createDirectory(at: checkout, withIntermediateDirectories: true)
         let (suiteName, defaults) = self.makeDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -35,7 +35,7 @@ import Testing
             profile: namedProfile,
             homeDirectory: home).path == home.appendingPathComponent(".aurotrone-isolated").path)
 
-        defaults.set(checkout.path, forKey: "o.gatewayProjectRootPath")
+        defaults.set(checkout.path, forKey: "aurotrone.gatewayProjectRootPath")
         #expect(CommandResolver.projectRoot(
             defaults: defaults,
             profile: namedProfile,
@@ -46,24 +46,24 @@ import Testing
         let tmp = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: tmp) }
 
-        let oPath = tmp.appendingPathComponent("node_modules/.bin/o")
-        try makeExecutableForTests(at: oPath)
+        let aurotronePath = tmp.appendingPathComponent("node_modules/.bin/aurotrone")
+        try makeExecutableForTests(at: aurotronePath)
 
         let searchPaths = [tmp.appendingPathComponent("node_modules/.bin").path]
-        let cmd = await CommandResolver.localAurotroneCommand(
+        let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             searchPaths: searchPaths,
             projectRoot: tmp)
-        #expect(cmd.prefix(2).elementsEqual([oPath.path, "gateway"]))
+        #expect(cmd.prefix(2).elementsEqual([aurotronePath.path, "gateway"]))
     }
 
     @Test func `source checkout worker uses the freshness aware runner`() async throws {
         let tmp = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: tmp) }
         let runner = tmp.appendingPathComponent("scripts/run-node.mjs")
-        let sourceEntrypoint = tmp.appendingPathComponent("o.mjs")
+        let sourceEntrypoint = tmp.appendingPathComponent("aurotrone.mjs")
         let distEntrypoint = tmp.appendingPathComponent("dist/entry.js")
-        let projectExecutable = tmp.appendingPathComponent("node_modules/.bin/o")
+        let projectExecutable = tmp.appendingPathComponent("node_modules/.bin/aurotrone")
         let runtimeBin = tmp.appendingPathComponent("runtime/bin")
         let node = runtimeBin.appendingPathComponent("node")
         try FileManager().createDirectory(
@@ -93,13 +93,13 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let nodePath = tmp.appendingPathComponent("node_modules/.bin/node")
-        let scriptPath = tmp.appendingPathComponent("bin/o.js")
+        let scriptPath = tmp.appendingPathComponent("bin/aurotrone.js")
         try makeExecutableForTests(at: nodePath)
         try "#!/bin/sh\necho v24.22.1\n".write(to: nodePath, atomically: true, encoding: .utf8)
         try FileManager().setAttributes([.posixPermissions: 0o755], ofItemAtPath: nodePath.path)
         try makeExecutableForTests(at: scriptPath)
 
-        let cmd = await CommandResolver.localAurotroneCommand(
+        let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "rpc",
             searchPaths: [tmp.appendingPathComponent("node_modules/.bin").path],
             projectRoot: tmp)
@@ -117,17 +117,17 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let binDir = tmp.appendingPathComponent("bin")
-        let oPath = binDir.appendingPathComponent("aurotrone")
+        let aurotronePath = binDir.appendingPathComponent("aurotrone")
         let pnpmPath = binDir.appendingPathComponent("pnpm")
-        try makeExecutableForTests(at: oPath)
+        try makeExecutableForTests(at: aurotronePath)
         try makeExecutableForTests(at: pnpmPath)
 
-        let cmd = await CommandResolver.localAurotroneCommand(
+        let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "rpc",
             searchPaths: [binDir.path],
             projectRoot: tmp)
 
-        #expect(cmd.prefix(2).elementsEqual([oPath.path, "rpc"]))
+        #expect(cmd.prefix(2).elementsEqual([aurotronePath.path, "rpc"]))
     }
 
     @Test func `uses open auro binary without node runtime`() async throws {
@@ -135,15 +135,15 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
 
         let binDir = tmp.appendingPathComponent("bin")
-        let oPath = binDir.appendingPathComponent("aurotrone")
-        try makeExecutableForTests(at: oPath)
+        let aurotronePath = binDir.appendingPathComponent("aurotrone")
+        try makeExecutableForTests(at: aurotronePath)
 
-        let cmd = await CommandResolver.localAurotroneCommand(
+        let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             searchPaths: [binDir.path],
             projectRoot: tmp)
 
-        #expect(cmd.prefix(2).elementsEqual([oPath.path, "gateway"]))
+        #expect(cmd.prefix(2).elementsEqual([aurotronePath.path, "gateway"]))
     }
 
     @Test func `falls back to pnpm`() async throws {
@@ -151,7 +151,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
         let pnpmPath = try self.makePnpm(in: tmp)
 
-        let cmd = await CommandResolver.localAurotroneCommand(
+        let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "rpc",
             searchPaths: [tmp.appendingPathComponent("node_modules/.bin").path],
             projectRoot: tmp)
@@ -164,7 +164,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: tmp) }
         let pnpmPath = try self.makePnpm(in: tmp)
 
-        let cmd = await CommandResolver.localAurotroneCommand(
+        let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "health",
             extraArgs: ["--json", "--timeout", "5"],
             searchPaths: [tmp.appendingPathComponent("node_modules/.bin").path],
@@ -183,7 +183,7 @@ import Testing
         try "#!/bin/sh\necho v24.22.1\n".write(to: nodePath, atomically: true, encoding: .utf8)
         try FileManager().setAttributes([.posixPermissions: 0o755], ofItemAtPath: nodePath.path)
 
-        let cmd = await CommandResolver.localAurotroneCommand(
+        let cmd = await CommandResolver.localOpenauroCommand(
             subcommand: "status",
             searchPaths: [binDir.path],
             projectRoot: tmp)
@@ -237,7 +237,7 @@ import Testing
         let hostBase = home.appendingPathComponent(".aurotrone")
         let profileBase = home.appendingPathComponent(".aurotrone-onboardtest")
         for base in [hostBase, profileBase] {
-            try makeExecutableForTests(at: base.appendingPathComponent("bin/o"))
+            try makeExecutableForTests(at: base.appendingPathComponent("bin/aurotrone"))
             try FileManager().createDirectory(
                 at: base.appendingPathComponent("tools/node/bin"),
                 withIntermediateDirectories: true)
@@ -270,14 +270,14 @@ import Testing
                 home: home,
                 current: [staleBase.appendingPathComponent("bin").path, "/usr/bin"],
                 projectRoot: home,
-                validatedExecutable: staleBase.appendingPathComponent("bin/o").path,
+                validatedExecutable: staleBase.appendingPathComponent("bin/aurotrone").path,
                 profile: profile)
             #expect(!paths.contains(staleBase.appendingPathComponent("bin").path))
             #expect(paths.contains("/usr/bin"))
         }
 
-        // ~/.o2 is a lookalike, not the managed profile namespace; validation must survive.
-        for external in ["custom/bin/o", ".o2/bin/o"] {
+        // ~/.aurotrone2 is a lookalike, not the managed profile namespace; validation must survive.
+        for external in ["custom/bin/aurotrone", ".aurotrone2/bin/aurotrone"] {
             let customExecutable = home.appendingPathComponent(external)
             try makeExecutableForTests(at: customExecutable)
             let externalPaths = CommandResolver.preferredPaths(
@@ -350,22 +350,22 @@ import Testing
         defaults.set(executable.path, forKey: cliValidatedExecutableKey)
         defaults.set("2026.7.3", forKey: cliValidatedVersionKey)
 
-        #expect(CommandResolver.validatedOExecutable(
+        #expect(CommandResolver.validatedAurotroneExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.7.3") == executable.path)
-        #expect(CommandResolver.validatedOExecutable(
+        #expect(CommandResolver.validatedAurotroneExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.8.0") == nil)
 
         defaults.set("2026.7.3-beta.1", forKey: cliValidatedVersionKey)
-        #expect(CommandResolver.validatedOExecutable(
+        #expect(CommandResolver.validatedAurotroneExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.7.3") == nil)
         defaults.set("2026.7.3", forKey: cliValidatedVersionKey)
-        #expect(CommandResolver.validatedOExecutable(
+        #expect(CommandResolver.validatedAurotroneExecutable(
             defaults: defaults,
             fileManager: .default,
             requiredVersion: "2026.7.3-beta.1") == nil)
@@ -505,7 +505,7 @@ import Testing
         let (suiteName, defaults) = self.makeDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }
         defaults.set(AppState.ConnectionMode.remote.rawValue, forKey: connectionModeKey)
-        defaults.set("o@example.com:2222", forKey: remoteTargetKey)
+        defaults.set("aurotrone@example.com:2222", forKey: remoteTargetKey)
 
         let settings = CommandResolver.connectionSettings(
             defaults: defaults,
@@ -538,7 +538,7 @@ import Testing
 struct CommandResolverLocalRoutingTests {
     @Test func `unavailable CLI diagnostics remain literal shell data`() async throws {
         let message = "first line\n__AUROTRONE_ERR__\nprintf marker-executed >&2\n#"
-        let command = await CommandResolver.localAurotroneCommand(
+        let command = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             profile: AppProfile(environment: [:]),
             resolveCLI: { _, _ in .unavailable(message) })
@@ -556,15 +556,15 @@ struct CommandResolverLocalRoutingTests {
     }
 
     @Test(arguments: [
-        ["/fixture/managed/o"],
-        ["/fixture/node", "/fixture/project/o.mjs"],
+        ["/fixture/managed/aurotrone"],
+        ["/fixture/node", "/fixture/project/aurotrone.mjs"],
         ["/fixture/pnpm", "--silent", "aurotrone"],
     ])
     func `local service resolution selects the profile at the CLI root`(
         prefix: [String]) async
     {
         let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "routing-proof"])
-        let local = await CommandResolver.localAurotroneCommand(
+        let local = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway", extraArgs: ["install", "--allow-unconfigured"], profile: profile,
             resolveCLI: { _, _ in .executable(prefix) })
         #expect(local == prefix + [
@@ -573,7 +573,7 @@ struct CommandResolverLocalRoutingTests {
     }
 
     @Test func `a missing local CLI fails locally instead of falling back to the primary`() async {
-        let command = await CommandResolver.localAurotroneCommand(
+        let command = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway", profile: AppProfile(environment: [:]),
             resolveCLI: { _, _ in .unavailable("fixture CLI unavailable") })
         #expect(command.prefix(2) == ["/bin/sh", "-c"])

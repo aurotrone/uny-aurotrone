@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 struct WizardCliOptions {
     var url: String?
@@ -64,10 +64,10 @@ func runWizardCommand(_ args: [String], configURL: URL) async {
     let opts = WizardCliOptions.parse(args)
     if opts.help {
         print("""
-        o-mac wizard
+        aurotrone-mac wizard
 
         Usage:
-          o-mac wizard [--url <ws://host:port>] [--token <token>] [--password <password>]
+          aurotrone-mac wizard [--url <ws://host:port>] [--token <token>] [--password <password>]
                               [--mode <local|remote>] [--workspace <path>] [--json]
 
         Options:
@@ -100,7 +100,7 @@ func runWizardCommand(_ args: [String], configURL: URL) async {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-macos",
+                clientId: "aurotrone-macos",
                 clientMode: "ui",
                 clientDisplayName: Host.current().localizedName ?? "Aurotrone macOS Wizard CLI",
                 allowStoredDeviceAuth: false))

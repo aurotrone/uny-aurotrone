@@ -52,7 +52,7 @@ suite.define(() => {
         2,
       );
       await page.route(new URL("index.html", suite.server.baseUrl).href, async (route) => {
-        if (route.request().headers()["x-o-reachability-probe"] !== "1") {
+        if (route.request().headers()["x-aurotrone-reachability-probe"] !== "1") {
           await route.fallback();
           return;
         }

@@ -14,7 +14,7 @@ it("leaves direct optional dependencies to npm for published plugin packages", (
       return false;
     }
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as PluginManifest;
-    const release = manifest.o?.release;
+    const release = manifest.aurotrone?.release;
     return (
       release?.publishToNpm === true &&
       Object.keys(manifest.optionalDependencies ?? {}).length > 0 &&

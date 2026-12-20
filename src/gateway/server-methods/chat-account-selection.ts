@@ -5,7 +5,7 @@ import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
 import { resolveSessionAuthProfileOverrideSource } from "../../config/sessions/auth-profile-override-provenance.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
-import { captureOStateReadContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateReadContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   isUserModelAuthProfileId,
   parseUserModelAuthProfileId,
@@ -30,7 +30,7 @@ export async function prepareChatAccountSelection(params: {
   let ownerDisplayName: string | null | undefined;
   let isCurrent: (() => boolean) | undefined;
   if (authProfileId && isUserModelAuthProfileId(authProfileId)) {
-    const { admission } = captureOStateReadContext();
+    const { admission } = captureAurotroneStateReadContext();
     const linksCurrent = requesterProfileId
       ? captureUserProfileModelAccountLinksAuthority(admission, requesterProfileId)
       : undefined;

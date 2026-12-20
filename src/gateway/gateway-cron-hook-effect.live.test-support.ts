@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 export const CRON_HOOK_PROBE_ID = "cron-hook-effect-proof";
 
-export async function createCronHookEffectProbe(state: OTestState) {
+export async function createCronHookEffectProbe(state: AurotroneTestState) {
   const gates = new Map<
     string,
     { entered: ReturnType<typeof createDeferred<void>>; response?: ServerResponse; effects: number }
@@ -51,7 +51,7 @@ export async function createCronHookEffectProbe(state: OTestState) {
     }),
   );
   await fs.writeFile(
-    path.join(pluginPath, "o.plugin.json"),
+    path.join(pluginPath, "aurotrone.plugin.json"),
     JSON.stringify({
       id: CRON_HOOK_PROBE_ID,
       activation: { onStartup: true },
@@ -60,10 +60,10 @@ export async function createCronHookEffectProbe(state: OTestState) {
   );
   await fs.writeFile(
     path.join(pluginPath, "index.cjs"),
-    `const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } = require("o/plugin-sdk/ssrf-runtime");
+    `const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } = require("aurotrone/plugin-sdk/ssrf-runtime");
 const base = ${JSON.stringify(url)};
 // Startup methods and request-scoped plugin instances share one test observation owner.
-const state = globalThis[Symbol.for("o.test.cronHookEffect")] ??= {
+const state = globalThis[Symbol.for("aurotrone.test.cronHookEffect")] ??= {
   calls: {}, runs: new Map(), providerStarts: 0,
   settled: Object.fromEntries(["HOOK_ALLOWED", "HOOK_QUEUED"].map(marker => [marker, Promise.withResolvers()])),
 };

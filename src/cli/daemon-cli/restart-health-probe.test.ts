@@ -32,7 +32,7 @@ import {
 const { formatGatewayRestartFailure, renderRestartDiagnostics } =
   await import("./restart-health.js");
 
-const ownedPortUsage = portUsage([{ pid: 8000, commandLine: "o-gateway" }]);
+const ownedPortUsage = portUsage([{ pid: 8000, commandLine: "aurotrone-gateway" }]);
 const running = { status: "running", pid: 8000 } as const;
 
 describe("restart health", () => {

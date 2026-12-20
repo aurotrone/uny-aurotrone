@@ -690,7 +690,7 @@ describe("memory storage migration", () => {
         ),
       ).toBe(true);
       const count = renewals.length;
-      db.prepare("SELECT o_memory_embedding_from_json(?)").get("[2]");
+      db.prepare("SELECT aurotrone_memory_embedding_from_json(?)").get("[2]");
       expect(renewals).toHaveLength(count);
       expect(
         db

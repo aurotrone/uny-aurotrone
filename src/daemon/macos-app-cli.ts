@@ -25,16 +25,16 @@ export function macosAppCliDispatch(root: string, env: NodeJS.ProcessEnv, dirs: 
     .map((file) => `[ "$cli" -ef ${quote(file)} ]`)
     .join(" || ");
   const cli = macosAppCliScripts(state, normalizeProfileName(env.AUROTRONE_PROFILE) ?? "default");
-  const entry = fs.realpathSync.native(path.join(root, "o.mjs"));
+  const entry = fs.realpathSync.native(path.join(root, "aurotrone.mjs"));
   const matches = [cli.script, ...cli.previous]
     .map((script) => `printf '%s' ${quote(script)} | /usr/bin/cmp -s - "$profile"`)
     .join(" || ");
-  return `profile=${quote(path.join(state, "bin/o"))}
+  return `profile=${quote(path.join(state, "bin/aurotrone"))}
 use_profile_cli() {
   if [ "$cli" -ef "$profile" ]; then return 0; fi
   ${siblings} || return 1
   for dir in ${dirs.map(quote).join(" ")}; do
-    [ "$dir/o" -ef "$profile" ] && return 0
+    [ "$dir/aurotrone" -ef "$profile" ] && return 0
   done
   return 1
 }
@@ -61,7 +61,7 @@ export async function resolveMacosAppCliBinDir(params: {
       !(
         seed.length === 4 &&
         !seed[0]?.startsWith(".") &&
-        seed.slice(1).join("/") === "lib/node_modules/o"
+        seed.slice(1).join("/") === "lib/node_modules/aurotrone"
       ) &&
       readPackageReleaseSlotSync(slot)?.releaseRoot !== root
     ) {
@@ -69,7 +69,7 @@ export async function resolveMacosAppCliBinDir(params: {
     }
     const profile = normalizeProfileName(params.env.AUROTRONE_PROFILE) ?? "default";
     const cli = macosAppCliScripts(state, profile);
-    const launcher = path.join(state, "bin/o");
+    const launcher = path.join(state, "bin/aurotrone");
     if (
       (await readInstallOwner(cli.packageRoot))?.owner !== "macos-app" ||
       !isExecutableFile(launcher) ||
@@ -91,7 +91,7 @@ export async function resolveMacosAppCliBinDir(params: {
         !(await isManagedReleaseLauncher(cli.releaseLauncher, params.env)) ||
         (await readInstallOwner(selectedRoot))?.owner !== "macos-app" ||
         fs.realpathSync.native(entry) !==
-          fs.realpathSync.native(path.join(selectedRoot, "o.mjs"))
+          fs.realpathSync.native(path.join(selectedRoot, "aurotrone.mjs"))
       ) {
         return undefined;
       }

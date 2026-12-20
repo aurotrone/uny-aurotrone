@@ -64,7 +64,7 @@ describe("show_widget prompt", () => {
     expect(instructions).toContain("usable agent GitHub identity");
     expect(instructions).toContain("reconnect in Settings if unavailable");
     expect(instructions).toContain("github.actions.runs");
-    expect(instructions).toContain("o.data.query");
+    expect(instructions).toContain("aurotrone.data.query");
     expect(instructions).toContain("fixture.list");
     expect(instructions).toContain("List fixture items");
     expect(instructions).toContain("fixture.dispatch");

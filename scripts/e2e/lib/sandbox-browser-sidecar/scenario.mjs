@@ -40,7 +40,7 @@ const ownedContainerNames = new Set();
 process.env.HOME = path.join(root, "home");
 process.env.AUROTRONE_STATE_DIR = stateDir;
 process.env.AUROTRONE_CONFIG_PATH = configPath;
-const { resolveSandboxContext } = await import("o/plugin-sdk/agent-harness-runtime");
+const { resolveSandboxContext } = await import("aurotrone/plugin-sdk/agent-harness-runtime");
 
 const config = {
   skills: { load: { extraDirs: [path.join(root, "skill-source")] } },
@@ -115,7 +115,7 @@ async function listTaskContainers() {
     "ps",
     "-a",
     "--filter",
-    `label=o.sessionKey=${scopeKey}`,
+    `label=aurotrone.sessionKey=${scopeKey}`,
     "--format",
     "{{.Names}}",
   ]);

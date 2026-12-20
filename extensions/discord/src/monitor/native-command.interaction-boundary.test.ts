@@ -6,18 +6,18 @@ import {
   InteractionResponseType,
   InteractionType,
 } from "discord-api-types/v10";
-import * as channelInbound from "o/plugin-sdk/channel-inbound";
-import { withRegisteredChannelIngress } from "o/plugin-sdk/channel-ingress-test-runtime";
-import "o/plugin-sdk/compiled-subprocess-testing";
-import * as commandStatus from "o/plugin-sdk/command-status-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as runtimeConfig from "o/plugin-sdk/runtime-config-snapshot";
-import * as sessionStore from "o/plugin-sdk/session-store-runtime";
-import type * as SessionTranscriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
+import { withRegisteredChannelIngress } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import * as commandStatus from "aurotrone/plugin-sdk/command-status-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as runtimeConfig from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as sessionStore from "aurotrone/plugin-sdk/session-store-runtime";
+import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { discordPlugin } from "../channel.js";
 import {
@@ -39,7 +39,7 @@ import {
   createDiscordNativeCommand,
 } from "./native-command.js";
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SessionTranscriptRuntime>()),
   recordDeliveredCommandExchange: vi.fn(async () => ({ ok: true })),
 }));
@@ -52,13 +52,13 @@ const USER = "100000000000000004";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const root of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(root);
+      await closeAurotroneAgentDatabasesAsync(root);
     }
     cleanup();
   }),
 );
 
-function createConfig(): OConfig {
+function createConfig(): AurotroneConfig {
   return {
     commands: { allowFrom: { discord: [`user:${USER}`] } },
     agents: { defaults: { model: { primary: "test-provider/test-model" } } },
@@ -161,7 +161,7 @@ function createHarness(
     dispatch,
     session,
     patch,
-    replaceConfig: (next: OConfig) => {
+    replaceConfig: (next: AurotroneConfig) => {
       currentConfig = next;
     },
     replacePolicy: () => {
@@ -271,13 +271,13 @@ afterEach(() => vi.restoreAllMocks());
 it.for(["allowed", "denied"] as const)(
   "handles an archived native command source (%s)",
   async (access) => {
-    const storePath = join(tempDirs.make("o-discord-archived-"), "sessions.json");
-    const cfg: OConfig = {
+    const storePath = join(tempDirs.make("aurotrone-discord-archived-"), "sessions.json");
+    const cfg: AurotroneConfig = {
       ...createConfig(),
       commands: { allowFrom: { discord: [USER] } },
       session: { store: storePath },
     };
-    const denyCommands = (config: OConfig): OConfig => ({
+    const denyCommands = (config: AurotroneConfig): AurotroneConfig => ({
       ...config,
       commands: { allowFrom: { discord: ["100000000000000005"] } },
     });

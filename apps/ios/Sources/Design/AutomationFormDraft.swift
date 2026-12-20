@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 struct AutomationFormDraft: Equatable {
     enum Key: Hashable {

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { MSTeamsDelegatedTokens } from "./oauth.shared.js";
 import { getMSTeamsRuntime } from "./runtime.js";
 import { resolveMSTeamsAccountStateNamespace } from "./sqlite-state.js";

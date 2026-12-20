@@ -247,7 +247,7 @@ Some legacy stores require the owning process to be stopped before `aurotrone do
 
 <Accordion title="Remote computers and devices">
 
-Work no longer has to stay on the main machine running O. A configured [cloud worker](/gateway/cloud-workers) can start a session in a selected repository and later return it to the main machine, and the Control UI now identifies the service and profile behind a placement when that identity can be resolved safely. Crabbox profiles can leave machine sizing to the service or choose it for one session. An explicitly opted-in [paired computer](/gateway/cloud-sessions), including an eligible native Mac, can run a complete turn using a worker bundle verified and supplied by Aurotrone rather than whatever code happens to be installed there.
+Work no longer has to stay on the main machine running Aurotrone. A configured [cloud worker](/gateway/cloud-workers) can start a session in a selected repository and later return it to the main machine, and the Control UI now identifies the service and profile behind a placement when that identity can be resolved safely. Crabbox profiles can leave machine sizing to the service or choose it for one session. An explicitly opted-in [paired computer](/gateway/cloud-sessions), including an eligible native Mac, can run a complete turn using a worker bundle verified and supplied by Aurotrone rather than whatever code happens to be installed there.
 
 Those are two different paths with different requirements. Cloud workers need a configured profile and the Aurotrone runtime, while paired computers need compatible versions, consent, available capacity, and support for the requested commands. The portable worker bundle does not include the destination machine's native terminal module, so work that depends on a truly interactive terminal still has a real boundary.
 
@@ -654,7 +654,7 @@ The optional [Control UI lobster](/web/lobster) now reacts to status changes and
 - Add a session-seeded lobster status pet to the Control UI sidebar [#102766](https://github.com/aurotrone/aurotrone/pull/102766)
 - Make the Control UI lobster react to you and run outcomes [#103344](https://github.com/aurotrone/aurotrone/pull/103344)
 - Add lobster surprises to the CLI and Control UI [#103412](https://github.com/aurotrone/aurotrone/pull/103412)
-- Calm the working assistant and add turn recaps [#112060](https://github.com/aurotrone/aurotrone/pull/112060)
+- Calm the working auro and add turn recaps [#112060](https://github.com/aurotrone/aurotrone/pull/112060)
 - Expand the lobster pet with rare visitors and collection rewards [#112073](https://github.com/aurotrone/aurotrone/pull/112073)
 - Expand Lobsterdex with new palettes, lore, and a collection page [#114959](https://github.com/aurotrone/aurotrone/pull/114959)
 - Expand Lobsterdex with nine palettes, deep links, and shiny dates [#115179](https://github.com/aurotrone/aurotrone/pull/115179)
@@ -676,20 +676,20 @@ The optional [Control UI lobster](/web/lobster) now reacts to status changes and
 - Add responsive lobster mascot interactions [#103573](https://github.com/aurotrone/aurotrone/pull/103573)
 - Let the sidebar lobster occasionally stand in for the logo [#104748](https://github.com/aurotrone/aurotrone/pull/104748)
 - Enforce safe indexed access across core and the Control UI [#104981](https://github.com/aurotrone/aurotrone/pull/104981)
-- Replace the working spark with a pinching assistant [#105020](https://github.com/aurotrone/aurotrone/pull/105020)
+- Replace the working spark with a pinching auro [#105020](https://github.com/aurotrone/aurotrone/pull/105020)
 - Add a pixel lobster to the CLI wizard banner [#105119](https://github.com/aurotrone/aurotrone/pull/105119)
-- Animate the assistant banner on interactive startup [#105540](https://github.com/aurotrone/aurotrone/pull/105540)
-- Give the working assistant a clearer punching animation [#105597](https://github.com/aurotrone/aurotrone/pull/105597)
+- Animate the auro banner on interactive startup [#105540](https://github.com/aurotrone/aurotrone/pull/105540)
+- Give the working auro a clearer punching animation [#105597](https://github.com/aurotrone/aurotrone/pull/105597)
 - Standardize duration parsing and display across Aurotrone [#105988](https://github.com/aurotrone/aurotrone/pull/105988)
 - Finish the managed worktrees list redesign [#106514](https://github.com/aurotrone/aurotrone/pull/106514)
-- Add a assistant spinner to wizard wait steps [#108833](https://github.com/aurotrone/aurotrone/pull/108833)
+- Add a auro spinner to wizard wait steps [#108833](https://github.com/aurotrone/aurotrone/pull/108833)
 - Reduce agent startup overhead from TTS imports [#109344](https://github.com/aurotrone/aurotrone/pull/109344)
 - Reduce auth-expiry noise and add lobster logo scares [#110466](https://github.com/aurotrone/aurotrone/pull/110466)
 - Lazy-load the lobster pet after Control UI startup [#110628](https://github.com/aurotrone/aurotrone/pull/110628)
 - Fit the full Token Activity year without scrolling [#112006](https://github.com/aurotrone/aurotrone/pull/112006)
 - Format international phone numbers in Control UI and CLI displays [#112400](https://github.com/aurotrone/aurotrone/pull/112400)
-- Add three rare working-assistant animations [#112552](https://github.com/aurotrone/aurotrone/pull/112552)
-- Make working-assistant tricks rare one-shot surprises [#114025](https://github.com/aurotrone/aurotrone/pull/114025)
+- Add three rare working-auro animations [#112552](https://github.com/aurotrone/aurotrone/pull/112552)
+- Make working-auro tricks rare one-shot surprises [#114025](https://github.com/aurotrone/aurotrone/pull/114025)
 - Reduce Telegram streaming work on the Gateway hot path [#118349](https://github.com/aurotrone/aurotrone/pull/118349)
 - Add temporary and permanent lobster dismissal choices [#123789](https://github.com/aurotrone/aurotrone/pull/123789)
 - Add observed away duration to Slack presence events [#123805](https://github.com/aurotrone/aurotrone/pull/123805)

@@ -1,18 +1,18 @@
-import type { PluginCapabilityCatalogHostContext } from "o/plugin-sdk/plugin-entry";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderOverrides,
   SpeechProviderPlugin,
   SpeechSynthesisTarget,
-} from "o/plugin-sdk/speech";
-import { createSpeechDirectiveParser } from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech";
+import { createSpeechDirectiveParser } from "aurotrone/plugin-sdk/speech-provider";
 import {
   asFiniteNumberInRange,
   asOptionalObjectRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { XAI_BASE_URL } from "./model-definitions.js";
 import { XAI_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 

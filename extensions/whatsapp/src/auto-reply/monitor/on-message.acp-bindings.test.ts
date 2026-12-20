@@ -1,5 +1,5 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { ConfiguredBindingRouteResult } from "o/plugin-sdk/conversation-binding-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ConfiguredBindingRouteResult } from "aurotrone/plugin-sdk/conversation-binding-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const processMessageMock = vi.hoisted(() => vi.fn());
@@ -12,7 +12,7 @@ const transcribeFirstAudioMock = vi.hoisted(() => vi.fn());
 const maybeSendAckReactionMock = vi.hoisted(() => vi.fn());
 const createStatusReactionControllerMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/conversation-binding-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", () => ({
   resolveConfiguredBindingRoute: (...args: unknown[]) => resolveConfiguredBindingRouteMock(...args),
   ensureConfiguredBindingRouteReady: (...args: unknown[]) =>
     ensureConfiguredBindingRouteReadyMock(...args),
@@ -26,8 +26,8 @@ vi.mock("./ack-reaction.js", () => ({
   maybeSendAckReaction: (...args: unknown[]) => maybeSendAckReactionMock(...args),
 }));
 
-vi.mock("o/plugin-sdk/routing", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/routing")>();
+vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>();
   return {
     ...actual,
     buildGroupHistoryKey: () => "group-key",
@@ -175,7 +175,7 @@ function createCfg(kind: "direct" | "group" = "direct"): Record<string, unknown>
 
 function createGroupCfg(): Record<string, unknown> {
   return {
-    messages: { groupChat: { mentionPatterns: ["\\bo\\b"] } },
+    messages: { groupChat: { mentionPatterns: ["\\baurotrone\\b"] } },
     channels: { whatsapp: { groupPolicy: "open", accounts: { work: {} } } },
     broadcast: { "120363001234567890@g.us": ["main", "backup"] },
     agents: { entries: { main: {}, backup: {}, "sandboxed-agent": {} } },

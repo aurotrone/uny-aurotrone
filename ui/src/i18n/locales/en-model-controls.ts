@@ -19,7 +19,7 @@ const enModelControls = {
         anthropicApi: {
           label: "API · Aurotrone",
           detail:
-            "Uses the Anthropic API through O. API charges are separate from Claude subscriptions.",
+            "Uses the Anthropic API through Aurotrone. API charges are separate from Claude subscriptions.",
         },
         anthropicConfigured: {
           label: "Configured route",

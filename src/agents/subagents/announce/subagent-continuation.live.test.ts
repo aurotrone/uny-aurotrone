@@ -23,7 +23,7 @@ import {
   extractAssistantPhaseText,
   extractFirstTextBlock,
 } from "../../../shared/chat-message-content.js";
-import type { OTestState } from "../../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../../../test-utils/ports.js";
 import { isLiveTestEnabled } from "../../live-test-helpers.js";
 import { listSubagentRunsForRequester } from "../registry/subagent-registry-read.js";
@@ -42,7 +42,7 @@ const LIVE = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_
 const describeLive = LIVE ? describe : describe.skip;
 
 describeLive("subagent continuation live", () => {
-  let state: OTestState | undefined;
+  let state: AurotroneTestState | undefined;
   let server: GatewayServer | undefined;
   let client: GatewayClient | undefined;
 

@@ -1,5 +1,5 @@
 //! The companion owns a desktop-only CLI node; the CLI owns pairing and streaming.
-use crate::cli::OCli;
+use crate::cli::AurotroneCli;
 use crate::desktop_node_process::DesktopNodeProcess;
 use crate::gateway_profiles::GatewayProfiles;
 use crate::gateway_ws::{GatewayClient, GatewayGeneration, GatewayWsConfig};
@@ -153,7 +153,7 @@ impl DesktopNode {
         match self.sender.try_send(()) {
             Ok(()) | Err(mpsc::TrySendError::Full(())) => Ok(()),
             Err(mpsc::TrySendError::Disconnected(())) => {
-                Err("Desktop sharing stopped unexpectedly. Restart O.".into())
+                Err("Desktop sharing stopped unexpectedly. Restart Aurotrone.".into())
             }
         }
     }
@@ -344,7 +344,7 @@ fn prepare(
             return Ok((false, None));
         }
     }
-    let cli = OCli::locate().map_err(|_| {
+    let cli = AurotroneCli::locate().map_err(|_| {
         "Install or update the local Aurotrone CLI to prepare desktop sharing.".to_string()
     })?;
     let mut probe = |args: &[&str]| {

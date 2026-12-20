@@ -7,11 +7,11 @@ target="${2:?expected a newer published release}"
 installer="$(dirname "$0")/../install-cli.sh"
 state="$HOME/.aurotrone"
 prefix="$HOME/private-cli"
-auro="$prefix/bin/o"
-unit=o-gateway.service
-if [[ $(id -un) != o-e2e || -e "$prefix" || -e "$state" ||
+auro="$prefix/bin/aurotrone"
+unit=aurotrone-gateway.service
+if [[ $(id -un) != aurotrone-e2e || -e "$prefix" || -e "$state" ||
   $(systemctl --user show "$unit" --property=LoadState --value) != not-found ]]; then
-  echo 'Expected a fresh disposable o-e2e account with no Gateway.' >&2
+  echo 'Expected a fresh disposable aurotrone-e2e account with no Gateway.' >&2
   exit 1
 fi
 export PATH="$prefix/bin:$prefix/tools/node/bin:$PATH"
@@ -31,7 +31,7 @@ ready
 
 resident_gateway() {
   ready
-  "$auro" gateway status --json | jq -e --arg launcher "$state/git-install/o-launcher.mjs" --arg version "$target" '
+  "$auro" gateway status --json | jq -e --arg launcher "$state/git-install/aurotrone-launcher.mjs" --arg version "$target" '
     .service.loaded and (.service.command.programArguments | index($launcher) != null) and
     .service.layout.packageVersion == $version and .rpc.ok'
 }

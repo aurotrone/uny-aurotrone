@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { AgentWorkspaceAccess } from "o/plugin-sdk/agent-workspace-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AgentWorkspaceAccess } from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { handleDirFetch } from "./node-host/dir-fetch.js";
 import { createWorkspaceFile } from "./workspace-file-create.js";
 import { runNodeWorkspaceWorker, type NodeWorkspaceWorkerOptions } from "./workspace-worker.js";

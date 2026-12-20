@@ -54,13 +54,13 @@ async function interceptPublication(file: string, mutation: () => Promise<unknow
 }
 
 async function fixture(profile = "default", shell = "/bin/bash") {
-  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "o-terminal-")));
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-terminal-")));
   roots.push(root);
   const home = path.join(root, "home with '$ characters");
   await writeFixtureFile(path.join(home, ".hushlogin"), "");
   const packageRoot = path.join(root, "package with ' quote");
   await writeFixtureFile(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
-  const entrypoint = path.join(packageRoot, "o.mjs");
+  const entrypoint = path.join(packageRoot, "aurotrone.mjs");
   await writeFixtureFile(
     entrypoint,
     'console.log(JSON.stringify({profile: process.env.AUROTRONE_PROFILE, args: process.argv.slice(2)})); process.exitCode = process.argv.includes("fail") ? 23 : 0;',
@@ -73,7 +73,7 @@ async function fixture(profile = "default", shell = "/bin/bash") {
   };
   const warnings: string[] = [];
   const environment: NodeJS.ProcessEnv = {};
-  const launcher = path.join(home, ".aurotrone/bin/o");
+  const launcher = path.join(home, ".aurotrone/bin/aurotrone");
   const install = (selected = profile, entry = entrypoint) =>
     installGatewayTerminalCli({
       env: { ...env, AUROTRONE_PROFILE: selected },
@@ -128,7 +128,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       entry: process.argv[1],
     };
     const content =
-      "#!/bin/sh\n# O-Tauri runtime v1 " + JSON.stringify(marker) + "\nexit 0\n";
+      "#!/bin/sh\n# Aurotrone-Tauri runtime v1 " + JSON.stringify(marker) + "\nexit 0\n";
     await writeFixtureFile(f.launcher, content, 0o755);
     if (kind === "selected") {
       f.env.PATH = (await f.operator("operator/bin", "operator")) + ":/usr/bin:/bin";
@@ -185,13 +185,13 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       const f = await fixture();
       const modules = path.join(f.root, directory);
       await writeFixtureFile(
-        path.join(modules, "o/o.mjs"),
+        path.join(modules, "aurotrone/aurotrone.mjs"),
         "#!/bin/sh\nexit 0\n",
         0o755,
       );
       const runnerBin = path.join(modules, ".bin");
       await fs.mkdir(runnerBin, { recursive: true });
-      await fs.symlink("../o/o.mjs", path.join(runnerBin, "aurotrone"));
+      await fs.symlink("../aurotrone/aurotrone.mjs", path.join(runnerBin, "aurotrone"));
       f.env.PATH = [runnerBin, "/usr/bin", "/bin"].join(path.delimiter);
       await f.install();
       expect(f.warnings).toEqual([]);
@@ -449,7 +449,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
   it("keeps the first named default across later installs and upgrades its owned launcher", async () => {
     const f = await fixture("first");
     await f.install();
-    await fs.chmod(path.join(f.home, ".aurotrone-first/bin/o"), 0o644);
+    await fs.chmod(path.join(f.home, ".aurotrone-first/bin/aurotrone"), 0o644);
     await f.install();
     expect(f.run().profile).toBe("first");
     await f.install("second");
@@ -468,7 +468,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
     const f = await fixture("work");
     await f.install();
     await f.install("other");
-    const otherShim = path.join(f.home, ".aurotrone-other/bin/o");
+    const otherShim = path.join(f.home, ".aurotrone-other/bin/aurotrone");
     const previousOther = await fs.readFile(otherShim, "utf8");
     const prefix = resolveGitReleasePrefix(f.env);
     const slot = gitReleaseSlot(prefix);
@@ -490,7 +490,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
         }));`,
       );
     }
-    await fs.symlink("releases/first-release/o", slot);
+    await fs.symlink("releases/first-release/aurotrone", slot);
     const runtimeFlag = "--max-old-space-size=2048";
     const refresh = () =>
       installGatewayTerminalCli({
@@ -513,7 +513,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
       args: ["--version"],
     });
     await fs.unlink(slot);
-    await fs.symlink("releases/next-release/o", slot);
+    await fs.symlink("releases/next-release/aurotrone", slot);
     expect(f.run(["--version"])).toEqual({
       release: "next-release",
       profile: "work",
@@ -537,7 +537,7 @@ describe.skipIf(process.platform === "win32")("Gateway terminal installation", (
     await expectMissing(f.launcher);
     expect(f.warnings.join("\n")).toContain("another profile is configured");
     if (profile !== "default") {
-      const output = f.execute(path.join(f.home, ".aurotrone-new/bin/o"), ["qr"]);
+      const output = f.execute(path.join(f.home, ".aurotrone-new/bin/aurotrone"), ["qr"]);
       expect(JSON.parse(output)).toEqual({ profile: "new", args: ["qr"] });
     }
   });

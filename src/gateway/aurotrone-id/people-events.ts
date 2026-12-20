@@ -3,12 +3,12 @@ import { GATEWAY_EVENT_ID_PEOPLE_CHANGED } from "../events.js";
 import { authorizeOperatorScopesForMethod } from "../method-scopes.js";
 import type { GatewayBroadcastToConnIdsFn } from "../server-broadcast-types.js";
 import type { GatewayClientRegistry } from "../server/client-registry.js";
-import { resolveOIdClientChannel, resolveOIdClientPeerKey } from "./channel.js";
-import type { OIdService } from "./service.js";
+import { resolveAurotroneIdClientChannel, resolveAurotroneIdClientPeerKey } from "./channel.js";
+import type { AurotroneIdService } from "./service.js";
 
-export function startOIdPeopleEvents(params: {
+export function startAurotroneIdPeopleEvents(params: {
   clients: GatewayClientRegistry;
-  service: OIdService;
+  service: AurotroneIdService;
   broadcastToConnIds: GatewayBroadcastToConnIdsFn;
   log: { warn: (message: string) => void };
 }): { stop: () => void } {
@@ -18,8 +18,8 @@ export function startOIdPeopleEvents(params: {
       [...params.clients].map(async (client) => ({
         client,
         currentOwner: await params.service.prepareOwnerClientCheck(
-          resolveOIdClientChannel(client),
-          resolveOIdClientPeerKey(client),
+          resolveAurotroneIdClientChannel(client),
+          resolveAurotroneIdClientPeerKey(client),
         ),
       })),
     );
@@ -35,7 +35,7 @@ export function startOIdPeopleEvents(params: {
             client.connectionKind !== "worker" &&
             !client.connectionSignal?.aborted &&
             (client.connect.role ?? "operator") === "operator" &&
-            authorizeOperatorScopesForMethod("oId.people", client.connect.scopes ?? [])
+            authorizeOperatorScopesForMethod("aurotroneId.people", client.connect.scopes ?? [])
               .allowed &&
             currentOwner(),
         )
@@ -47,7 +47,7 @@ export function startOIdPeopleEvents(params: {
   };
   const changed = (payload: { activityOnly?: true }) => () => {
     void publish(payload).catch((error: unknown) =>
-      params.log.warn(`o-id: People invalidation failed: ${String(error)}`),
+      params.log.warn(`aurotrone-id: People invalidation failed: ${String(error)}`),
     );
   };
   const activityChanged = changed({ activityOnly: true });

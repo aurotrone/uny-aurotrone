@@ -78,7 +78,7 @@ async function startTree(request: OrphanFixtureStart): Promise<OrphanFixtureTree
         id: 1,
         method: "initialize",
         params: {
-          clientInfo: { name: "o_orphan_test", version: "1.0.0" },
+          clientInfo: { name: "aurotrone_orphan_test", version: "1.0.0" },
           capabilities: { experimentalApi: true },
         },
       });

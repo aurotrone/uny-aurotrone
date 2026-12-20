@@ -3,7 +3,7 @@ import { buildInitialChatSubmission } from "../pages/chat/user-message-content.t
 import { createChatSubmissions, type RetainedChatSubmission } from "./chat-submissions.ts";
 
 function message(text: string): NonNullable<RetainedChatSubmission["message"]> {
-  return { role: "user", content: [{ type: "text", text }], timestamp: 1, __o: {} };
+  return { role: "user", content: [{ type: "text", text }], timestamp: 1, __aurotrone: {} };
 }
 type Draft = RetainedChatSubmission["message"];
 function pending(sessionKey: string, draft: Draft = null, canDisplay = () => true) {
@@ -56,7 +56,7 @@ it("prepares accepted prompts only with explicit run ownership", () => {
   handoff.retain(buildInitialChatSubmission(sessionKey, item, client, "run"));
   const retained = handoff.readInitial("main", client);
   expect(retained?.pendingRunId).toBe("run");
-  expect(retained?.message?.["__o"].idempotencyKey).toBe("run:user");
+  expect(retained?.message?.["__aurotrone"].idempotencyKey).toBe("run:user");
 });
 
 it("exposes pre-admission bytes only to the live owner and retains route metadata after disposal", () => {

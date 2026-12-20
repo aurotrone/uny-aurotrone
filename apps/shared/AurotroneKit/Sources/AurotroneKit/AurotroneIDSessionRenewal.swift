@@ -2,22 +2,22 @@ import Foundation
 import Synchronization
 
 /// Where an app keeps its Discovery session and the issuer refresh token that renews it.
-public protocol OIDSessionStorage: Sendable {
+public protocol AurotroneIDSessionStorage: Sendable {
     /// The saved session with its refresh token, expired or not.
-    func load() -> OIDDiscoverySession?
+    func load() -> AurotroneIDDiscoverySession?
     /// Saves the session and its refresh token together; nil deletes both.
-    func save(_ session: OIDDiscoverySession?)
+    func save(_ session: AurotroneIDDiscoverySession?)
 }
 
 /// The Discovery session and the refresh token as two device-only Keychain items of one service.
-public struct OIDSessionKeychainStore: OIDSessionStorage {
+public struct AurotroneIDSessionKeychainStore: AurotroneIDSessionStorage {
     public let service: String
 
     public init(service: String) {
         self.service = service
     }
 
-    public func load() -> OIDDiscoverySession? {
+    public func load() -> AurotroneIDDiscoverySession? {
         guard let text = GenericPasswordKeychainStore.loadString(service: self.service, account: "discovery"),
               let fields = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
               let token = fields["token"] as? String, let account = fields["account_id"] as? String,
@@ -31,7 +31,7 @@ public struct OIDSessionKeychainStore: OIDSessionStorage {
             refreshToken: GenericPasswordKeychainStore.loadString(service: self.service, account: "refresh"))
     }
 
-    public func save(_ session: OIDDiscoverySession?) {
+    public func save(_ session: AurotroneIDDiscoverySession?) {
         guard let session else {
             GenericPasswordKeychainStore.delete(service: self.service, account: "refresh")
             GenericPasswordKeychainStore.delete(service: self.service, account: "discovery")
@@ -54,7 +54,7 @@ public struct OIDSessionKeychainStore: OIDSessionStorage {
 
 /// Keeps one saved Discovery session alive with its issuer refresh token. Renewal, the reaction
 /// to a refused session and sign-out run one at a time, so a refresh token is spent at most once.
-public actor OIDSessionRenewal {
+public actor AurotroneIDSessionRenewal {
     /// A session with less than this many seconds left is renewed.
     public static let lead: Int64 = 3600
     /// A held ID token with less than this many seconds left is replaced by a new refresh.
@@ -68,20 +68,20 @@ public actor OIDSessionRenewal {
         let refreshToken: String
     }
 
-    private let storage: any OIDSessionStorage
-    private let issuer: OIDIssuer
-    private let discovery: OIDDiscoveryAccount
+    private let storage: any AurotroneIDSessionStorage
+    private let issuer: AurotroneIDIssuer
+    private let discovery: AurotroneIDDiscoveryAccount
     private let now: @Sendable () -> Int64
-    private var running: Task<OIDDiscoverySession?, Never>?
+    private var running: Task<AurotroneIDDiscoverySession?, Never>?
     private var held: HeldIDToken?
     /// Counts sign-ins saved through `replace(with:)`. Held while storage is checked and written,
     /// so a sign-in is never overwritten by a renewal or sign-out that read the storage before it.
     private let signIns = Mutex<UInt64>(0)
 
     public init(
-        storage: any OIDSessionStorage,
-        issuer: OIDIssuer,
-        discovery: OIDDiscoveryAccount,
+        storage: any AurotroneIDSessionStorage,
+        issuer: AurotroneIDIssuer,
+        discovery: AurotroneIDDiscoveryAccount,
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) })
     {
         self.storage = storage
@@ -92,14 +92,14 @@ public actor OIDSessionRenewal {
 
     /// The saved session, renewed first when it is missing or within `lead` of expiry. A failed
     /// renewal keeps everything for the next call; a refused refresh token deletes the session.
-    public func session() async -> OIDDiscoverySession? {
+    public func session() async -> AurotroneIDDiscoverySession? {
         if let running { return await running.value }
         return await self.exclusive { await $0.renew() }
     }
 
     /// Discovery refused `session`. While it is still the saved one, it is renewed regardless of
     /// its expiry, or deleted when it has no refresh token.
-    public func refused(_ session: OIDDiscoverySession) async -> OIDDiscoverySession? {
+    public func refused(_ session: AurotroneIDDiscoverySession) async -> AurotroneIDDiscoverySession? {
         await self.exclusive { renewal in
             renewal.expire(session.token)
             return await renewal.renew()
@@ -108,7 +108,7 @@ public actor OIDSessionRenewal {
 
     /// Saves a newly signed-in session. A refresh token it replaces is revoked at the issuer in
     /// the background; saving never waits for the issuer.
-    public nonisolated func replace(with session: OIDDiscoverySession?) {
+    public nonisolated func replace(with session: AurotroneIDDiscoverySession?) {
         let replaced = self.signIns.withLock { count in
             let replaced = self.storage.load()?.refreshToken
             self.storage.save(session)
@@ -139,8 +139,8 @@ public actor OIDSessionRenewal {
     }
 
     private func exclusive(
-        _ work: @escaping @Sendable (isolated OIDSessionRenewal) async -> OIDDiscoverySession?)
-        async -> OIDDiscoverySession?
+        _ work: @escaping @Sendable (isolated AurotroneIDSessionRenewal) async -> AurotroneIDDiscoverySession?)
+        async -> AurotroneIDDiscoverySession?
     {
         while let running {
             _ = await running.value
@@ -154,7 +154,7 @@ public actor OIDSessionRenewal {
         return await task.value
     }
 
-    private func renew() async -> OIDDiscoverySession? {
+    private func renew() async -> AurotroneIDDiscoverySession? {
         guard let saved = self.storage.load() else { return nil }
         let usable = self.usable(saved)
         if usable != nil, saved.expiresAt > self.now() + Self.lead { return saved }
@@ -166,10 +166,10 @@ public actor OIDSessionRenewal {
             (idToken, rotated) = (held.token, spent)
         } else {
             self.held = nil
-            let tokens: OIDIssuerTokens
+            let tokens: AurotroneIDIssuerTokens
             do {
                 tokens = try await self.issuer.refresh(spent)
-            } catch OIDIssuerError.invalidGrant {
+            } catch AurotroneIDIssuerError.invalidGrant {
                 guard self.commit(nil, ifRefreshToken: spent) else { return self.current() }
                 return nil
             } catch {
@@ -182,7 +182,7 @@ public actor OIDSessionRenewal {
             else { return self.current() }
             self.held = Self.expiry(of: idToken).map { .init(token: idToken, expiresAt: $0, refreshToken: rotated) }
         }
-        let renewed: OIDDiscoverySession
+        let renewed: AurotroneIDDiscoverySession
         do {
             renewed = try await self.discovery.createSession(idToken: idToken, refreshToken: rotated)
         } catch {
@@ -195,7 +195,7 @@ public actor OIDSessionRenewal {
 
     /// Saves `session` only while the stored refresh token is still `refreshToken`.
     @discardableResult
-    private func commit(_ session: OIDDiscoverySession?, ifRefreshToken refreshToken: String) -> Bool {
+    private func commit(_ session: AurotroneIDDiscoverySession?, ifRefreshToken refreshToken: String) -> Bool {
         self.signIns.withLock { _ in
             guard self.storage.load()?.refreshToken == refreshToken else { return false }
             self.storage.save(session)
@@ -216,7 +216,7 @@ public actor OIDSessionRenewal {
         }
     }
 
-    private func usable(_ session: OIDDiscoverySession) -> OIDDiscoverySession? {
+    private func usable(_ session: AurotroneIDDiscoverySession) -> AurotroneIDDiscoverySession? {
         session.expiresAt > self.now() ? session : nil
     }
 
@@ -232,7 +232,7 @@ public actor OIDSessionRenewal {
         return (claims["exp"] as? NSNumber)?.int64Value
     }
 
-    private func current() -> OIDDiscoverySession? {
+    private func current() -> AurotroneIDDiscoverySession? {
         self.storage.load().flatMap(self.usable)
     }
 }

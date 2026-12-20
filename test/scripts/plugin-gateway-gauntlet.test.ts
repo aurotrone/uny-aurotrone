@@ -69,7 +69,7 @@ describe("plugin gateway gauntlet helpers", () => {
   }
 
   async function writeManifest(id: string, fields: Record<string, unknown> = {}) {
-    await writeFixture(`extensions/${id}/o.plugin.json`, JSON.stringify({ id, ...fields }));
+    await writeFixture(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id, ...fields }));
   }
 
   async function writeDependentPlugins() {
@@ -967,10 +967,10 @@ try {
       expect(summary.isolatedRunRootPreserved).toBe(true);
       await expect(fs.stat(summary.isolatedRunRoot)).resolves.toBeTruthy();
       const config = JSON.parse(
-        await fs.readFile(path.join(summary.isolatedRunRoot, "state", "o.json"), "utf8"),
+        await fs.readFile(path.join(summary.isolatedRunRoot, "state", "aurotrone.json"), "utf8"),
       );
       expect(config).toMatchObject({
-        logging: { file: path.join(summary.isolatedRunRoot, "logs", "o.log") },
+        logging: { file: path.join(summary.isolatedRunRoot, "logs", "aurotrone.log") },
       });
     } finally {
       await fs.rm(summary.isolatedRunRoot, { recursive: true, force: true });

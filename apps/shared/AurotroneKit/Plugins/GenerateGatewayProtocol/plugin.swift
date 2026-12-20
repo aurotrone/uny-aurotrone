@@ -73,7 +73,7 @@ struct GenerateGatewayProtocol: BuildToolPlugin {
     import(require("node:url").pathToFileURL(process.argv[1]).href).then((node) => console.log(JSON.stringify({
       execPath: process.execPath,
       version: process.version,
-      supported: node.isSupportedONodeVersion(process.version),
+      supported: node.isSupportedAurotroneNodeVersion(process.version),
       required: node.SUPPORTED_NODE_VERSIONS,
     })));
     """

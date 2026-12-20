@@ -11,35 +11,35 @@ import { readUpdateStateSchemaVersions } from "../infra/update-candidate-state.j
 import { updateStateSchemaVersionsMatch } from "../infra/update-candidate-state.versions.js";
 import { createUpdateRun, finishUpdateRun } from "../infra/update-run-ledger.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOAgentDatabaseReadOnly } from "./o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
-import { preflightODatabaseSchemas } from "./o-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { withOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
+import { preflightAurotroneDatabaseSchemas } from "./aurotrone-database-preflight.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { withAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  openExistingOStateDatabaseReadOnly,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openExistingAurotroneStateDatabaseReadOnly,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const MAX_PATH = 260;
 const AGENT_ID = "windows-long-path";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   });
 });
@@ -47,11 +47,11 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 function createDeepStateEnv(): NodeJS.ProcessEnv {
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: tempDirs.make("o-database-paths-windows-"),
+    AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-database-paths-windows-"),
   };
   while (
-    resolveOStateSqlitePath(env).length <= MAX_PATH ||
-    resolveOAgentSqlitePath({ agentId: AGENT_ID, env }).length <= MAX_PATH
+    resolveAurotroneStateSqlitePath(env).length <= MAX_PATH ||
+    resolveAurotroneAgentSqlitePath({ agentId: AGENT_ID, env }).length <= MAX_PATH
   ) {
     env.AUROTRONE_STATE_DIR = path.join(env.AUROTRONE_STATE_DIR, `segment-${"x".repeat(24)}`);
   }
@@ -70,9 +70,9 @@ function entries(databasePath: string) {
 describe.runIf(process.platform === "win32")("Aurotrone database paths on Windows", () => {
   it("migrates legacy namespace collisions through captured startup and Doctor", async () => {
     for (const repair of [false, true]) {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-native-legacy-alias-") };
-      const database = openOStateDatabase({ env });
-      const agentPath = resolveOAgentSqlitePath({ agentId: "main", env });
+      const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-native-legacy-alias-") };
+      const database = openAurotroneStateDatabase({ env });
+      const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
       const insert = database.db.prepare("INSERT INTO agent_databases VALUES ('main', ?, ?, ?, ?)");
       insert.run(agentPath, 18, 100, 10);
       insert.run(path.toNamespacedPath(agentPath), 20, 200, 20);
@@ -81,32 +81,32 @@ describe.runIf(process.platform === "win32")("Aurotrone database paths on Window
       database.db.exec(
         "PRAGMA user_version=8; UPDATE schema_meta SET schema_version=8 WHERE meta_key='primary'",
       );
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await withStateMigrationBackupForTest({ env }, () => {
         if (repair) {
-          expect(repairOStateDatabaseSchema({ env }).warnings).toEqual([]);
+          expect(repairAurotroneStateDatabaseSchema({ env }).warnings).toEqual([]);
         } else {
-          openOStateDatabase({ env });
+          openAurotroneStateDatabase({ env });
         }
       });
-      const migrated = openOStateDatabase({ env });
+      const migrated = openAurotroneStateDatabase({ env });
       expect(migrated.db.prepare("SELECT * FROM agent_databases").all()).toEqual([
         {
           agent_id: "main",
-          path: path.join("agents", "main", "agent", "o-agent.sqlite"),
+          path: path.join("agents", "main", "agent", "aurotrone-agent.sqlite"),
           schema_version: 20,
           last_seen_at: 200,
           size_bytes: 20,
         },
       ]);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 
   it("repairs aliases before a native update baseline and preserves active update inventories", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-native-doctor-alias-") };
-    const agent = openOAgentDatabase({ agentId: "main", env });
-    const state = openOStateDatabase({ env });
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-native-doctor-alias-") };
+    const agent = openAurotroneAgentDatabase({ agentId: "main", env });
+    const state = openAurotroneStateDatabase({ env });
     const addAlias = () =>
       state.db
         .prepare("INSERT INTO agent_databases VALUES ('main', ?, ?, ?, ?)")
@@ -144,24 +144,24 @@ describe.runIf(process.platform === "win32")("Aurotrone database paths on Window
   });
 
   it("registers a reopened native filename as the same relative inventory row", () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-native-registration-") };
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-native-registration-") };
     const options = { agentId: "main", env };
-    const first = openOAgentDatabase(options);
+    const first = openAurotroneAgentDatabase(options);
     const nativeFilename = requireNativeSqliteDatabase(first.db).location();
     expect(nativeFilename).toBe(path.toNamespacedPath(first.path));
     if (nativeFilename === null) {
       throw new Error("Expected a file-backed database");
     }
-    closeOAgentDatabasesForTest();
-    openOAgentDatabase({ ...options, path: nativeFilename });
-    const state = openOStateDatabase({ env });
+    closeAurotroneAgentDatabasesForTest();
+    openAurotroneAgentDatabase({ ...options, path: nativeFilename });
+    const state = openAurotroneStateDatabase({ env });
     expect(state.db.prepare("SELECT agent_id, path FROM agent_databases").all()).toEqual([
-      { agent_id: "main", path: path.join("agents", "main", "agent", "o-agent.sqlite") },
+      { agent_id: "main", path: path.join("agents", "main", "agent", "aurotrone-agent.sqlite") },
     ]);
 
-    const external = path.join(tempDirs.make("o-native-external-"), "agent.sqlite");
+    const external = path.join(tempDirs.make("aurotrone-native-external-"), "agent.sqlite");
     const externalNative = path.toNamespacedPath(external);
-    openOAgentDatabase({ agentId: "external", env, path: externalNative });
+    openAurotroneAgentDatabase({ agentId: "external", env, path: externalNative });
     expect(
       state.db.prepare("SELECT path FROM agent_databases WHERE agent_id = 'external'").get(),
     ).toEqual({ path: externalNative });
@@ -169,30 +169,30 @@ describe.runIf(process.platform === "win32")("Aurotrone database paths on Window
 
   it("opens, preflights, compacts, and reopens canonical databases beyond MAX_PATH", async () => {
     const env = createDeepStateEnv();
-    const statePath = resolveOStateSqlitePath(env);
-    const agentPath = resolveOAgentSqlitePath({ agentId: AGENT_ID, env });
+    const statePath = resolveAurotroneStateSqlitePath(env);
+    const agentPath = resolveAurotroneAgentSqlitePath({ agentId: AGENT_ID, env });
     expect(statePath.startsWith("\\\\?\\")).toBe(false);
     expect(agentPath.startsWith("\\\\?\\")).toBe(false);
     expect(statePath.length).toBeGreaterThan(MAX_PATH);
     expect(agentPath.length).toBeGreaterThan(MAX_PATH);
 
-    const state = openOStateDatabase({ env });
-    const agent = openOAgentDatabase({ agentId: AGENT_ID, env });
+    const state = openAurotroneStateDatabase({ env });
+    const agent = openAurotroneAgentDatabase({ agentId: AGENT_ID, env });
     expect(state.path).toBe(statePath);
     expect(agent.path).toBe(agentPath);
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
 
-    expect(withOStateDatabaseReadOnly(versionedPath, { env })).toEqual([
+    expect(withAurotroneStateDatabaseReadOnly(versionedPath, { env })).toEqual([
       statePath,
       { user_version: AUROTRONE_STATE_SCHEMA_VERSION },
     ]);
-    expect(withOAgentDatabaseReadOnly(versionedPath, { agentId: AGENT_ID, env })).toEqual({
+    expect(withAurotroneAgentDatabaseReadOnly(versionedPath, { agentId: AGENT_ID, env })).toEqual({
       found: true,
       value: [agentPath, { user_version: AUROTRONE_AGENT_SCHEMA_VERSION }],
     });
     expect(
-      await preflightODatabaseSchemas({
+      await preflightAurotroneDatabaseSchemas({
         env,
         supportedVersions: {
           state: AUROTRONE_STATE_SCHEMA_VERSION,
@@ -204,7 +204,7 @@ describe.runIf(process.platform === "win32")("Aurotrone database paths on Window
     fs.rmSync(`${statePath}-shm`, { force: true });
     const stateBytesBeforeReadOnly = fs.readFileSync(statePath);
     const stateEntriesBeforeReadOnly = entries(statePath);
-    const readOnlyState = await openExistingOStateDatabaseReadOnly({ env });
+    const readOnlyState = await openExistingAurotroneStateDatabaseReadOnly({ env });
     expect(readOnlyState?.path).toBe(statePath);
     const openedStatePath = readOnlyState?.db.prepare("PRAGMA database_list").get() as
       | { file?: unknown }
@@ -241,7 +241,7 @@ describe.runIf(process.platform === "win32")("Aurotrone database paths on Window
       walSizeAfterBytes: 0,
     });
 
-    expect(openOStateDatabase({ env }).path).toBe(statePath);
-    expect(openOAgentDatabase({ agentId: AGENT_ID, env }).path).toBe(agentPath);
+    expect(openAurotroneStateDatabase({ env }).path).toBe(statePath);
+    expect(openAurotroneAgentDatabase({ agentId: AGENT_ID, env }).path).toBe(agentPath);
   });
 });

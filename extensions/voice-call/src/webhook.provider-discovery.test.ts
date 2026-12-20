@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as plugins from "o/plugin-sdk/channel-test-helpers";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { getRealtimeTranscriptionProvider } from "o/plugin-sdk/realtime-transcription";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import * as plugins from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { getRealtimeTranscriptionProvider } from "aurotrone/plugin-sdk/realtime-transcription";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { CallManager } from "./manager.js";
 import { MockProvider } from "./providers/mock.js";
@@ -35,7 +35,7 @@ it.each([undefined, "configured-stt-alias"])(
               createSession: () => { throw new Error("startup must not start transcription"); },
             });
           } };`,
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id,
           configSchema: { type: "object", additionalProperties: false, properties: {} },
           contracts: { realtimeTranscriptionProviders: [id] },

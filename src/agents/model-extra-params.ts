@@ -2,7 +2,7 @@ import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeFastMode } from "@aurotrone/normalization-core/string-coerce";
 import type { CyberAccessProgram } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { resolveAgentEntry } from "./agent-scope-config.js";
 import { configuredModelKey } from "./configured-provider-model.js";
@@ -46,7 +46,7 @@ function withoutRepetitionRecovery(params: Record<string, unknown> | undefined) 
 }
 
 export function resolveModelExtraParamSources(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider: string;
   modelId?: string;
   agentId?: string;

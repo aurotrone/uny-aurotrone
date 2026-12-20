@@ -66,7 +66,7 @@ struct PushRelayHeaderIsolationTests {
             session: URLSession(configuration: configuration))
         let input = PushRelayRegistrationInput(
             installationId: "test-install",
-            bundleId: "ai.o.tests",
+            bundleId: "ai.aurotrone.tests",
             appVersion: "1.0",
             environment: .sandbox,
             relayProfile: .deviceSandbox,

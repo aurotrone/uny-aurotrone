@@ -103,7 +103,7 @@ const messages = Array.from({ length: 200 }, (_, index) => {
     seq: index + 1,
     transcriptPosition: { source: "synthetic-history", rawSeq: index + 1 },
   };
-  const fields = { timestamp: 1_700_000_000_000 + index, __o: metadata };
+  const fields = { timestamp: 1_700_000_000_000 + index, __aurotrone: metadata };
   switch (index % 10) {
     case 0:
     case 5:
@@ -145,7 +145,7 @@ const messages = Array.from({ length: 200 }, (_, index) => {
         ...fields,
         role: "system",
         content: [text("Compaction")],
-        __o: { ...metadata, kind: "compaction", tokensBefore: 20000, tokensAfter: 5000 },
+        __aurotrone: { ...metadata, kind: "compaction", tokensBefore: 20000, tokensAfter: 5000 },
       };
     case 6:
       return {
@@ -179,7 +179,7 @@ const messages = Array.from({ length: 200 }, (_, index) => {
         ...fields,
         role: "assistant",
         content: [text("model representation")],
-        oDisplayContent: [
+        aurotroneDisplayContent: [
           text("Presented result"),
           { type: "image", source: { type: "url", url: "https://example.invalid/chart.png" } },
         ],
@@ -242,8 +242,8 @@ if (messageMiB > 0) {
     role: "assistant",
     content: [text(large)],
     stopReason: "stop",
-    oDelivery: { mediaUrls: ["./managed.png"] },
-    __o: { id: "synthetic-large-message", seq: 1 },
+    aurotroneDelivery: { mediaUrls: ["./managed.png"] },
+    __aurotrone: { id: "synthetic-large-message", seq: 1 },
   });
 }
 if (values.inspection === "native") {
@@ -254,7 +254,7 @@ if (values.inspection === "tts") {
   messages.push({
     role: "assistant",
     content: [{ type: "audio", url: "https://example.invalid/synthetic.mp3" }],
-    oTtsSupplement: {
+    aurotroneTtsSupplement: {
       textSha256: createHash("sha256").update(spokenText).digest("hex"),
     },
   });

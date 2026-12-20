@@ -1,9 +1,9 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   createPluginStateKeyedStore,
   createPluginStateSyncKeyedStore,
-} from "o/plugin-sdk/plugin-state-store-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+} from "aurotrone/plugin-sdk/plugin-state-store-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import { getOptionalMatrixRuntime } from "../runtime.js";
 import {
   MATRIX_CREDENTIALS_MAX_ENTRIES,

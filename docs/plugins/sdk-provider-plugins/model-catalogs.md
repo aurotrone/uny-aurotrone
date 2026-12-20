@@ -16,7 +16,7 @@ Give each bundled manifest model a recognisable `name`, such as `"GPT-6 Luna"`.
 Pickers and errors show the provider separately. Contract tests reject missing
 names, names matching the ID and names containing "via".
 
-`o/plugin-sdk/model-ref-parse` normalizes model references without loading provider runtime:
+`aurotrone/plugin-sdk/model-ref-parse` normalizes model references without loading provider runtime:
 `normalizeGooglePreviewModelId`, `normalizeAntigravityPreviewModelId`,
 `normalizeOpenRouterModelFamilyId` (strips `openrouter/` and a leading `~` for family detection only), and
 `splitTrailingAuthProfile` (separates an auth profile but keeps version and quantization suffixes).
@@ -95,7 +95,7 @@ headers, caching, and static fallback.
 
 ### Local servers during setup
 
-Call `discoverOpenAICompatibleLocalModels` from `o/plugin-sdk/provider-setup` with the resolved API key,
+Call `discoverOpenAICompatibleLocalModels` from `aurotrone/plugin-sdk/provider-setup` with the resolved API key,
 `rawResult: true`, and `discoverRuntimeContext: false` to list models without updating the runtime catalog. Pass
 `configuredProvider: { config, id }` to apply that provider's headers, transport SecretRefs, private-network,
 proxy, and TLS policy. Use `rows` for the original listing and `catalogRows` to build catalogs. Set
@@ -108,11 +108,11 @@ enrich matching IDs. To restrict the list, return `undefined` from `readModelId(
 also the model ID. Pass `projectRows` when the API publishes richer metadata:
 
 ```typescript index.ts
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildLiveModelProviderConfig,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 
 const STATIC_MODELS = [
   {
@@ -239,7 +239,7 @@ A `ready` outcome may include:
 
 ### Separate metadata feeds
 
-For a separate authoritative metadata feed, `o/plugin-sdk/provider-catalog-live-runtime` exports
+For a separate authoritative metadata feed, `aurotrone/plugin-sdk/provider-catalog-live-runtime` exports
 `ProviderCatalogSnapshot`, which pairs each model with its lifecycle status.
 
 | Helper                                   | Use                                                                                                                                                                                                                                                                                                                                                                          |
@@ -254,7 +254,7 @@ effort list means no effort control, and a native `null` effort maps to `none`.
 
 ### Provider-owned pricing
 
-Official plugins use the private `o/plugin-sdk/model-catalog-pricing` subpath.
+Official plugins use the private `aurotrone/plugin-sdk/model-catalog-pricing` subpath.
 
 `normalizeModelPricingCatalog(rows, normalizePricing, options?)` returns a map of complete costs. Absent prices
 are omitted. Malformed prices, invalid or duplicate model IDs, and a feed with no usable prices return
@@ -277,10 +277,10 @@ writes; later entries win per price key. Absent cache rates default to zero. Inv
 ## Reading the vendor's row for a hosted model
 
 A provider that serves another vendor's model under its own name (Azure Foundry deployments, gateway routes) can
-read the vendor's bundled row with `o/plugin-sdk/vendor-model-row-runtime`:
+read the vendor's bundled row with `aurotrone/plugin-sdk/vendor-model-row-runtime`:
 
 ```ts
-import { resolveVendorModelRow } from "o/plugin-sdk/vendor-model-row-runtime";
+import { resolveVendorModelRow } from "aurotrone/plugin-sdk/vendor-model-row-runtime";
 
 const row = resolveVendorModelRow({ provider: "my-gateway", modelId: "openai/gpt-6.2-sol" });
 // row?.reasoning, row?.input, row?.contextWindow, row?.maxTokens,
@@ -289,12 +289,12 @@ const row = resolveVendorModelRow({ provider: "my-gateway", modelId: "openai/gpt
 
 Vendor-prefixed, dated, and tagged ids find their base model. It returns `undefined` on the vendor's own provider,
 for ambiguous keys, and for models no bundled vendor publishes, so keep a conservative default. Translate the row
-into your own wire contract. Raise your `o.compat.pluginApi` floor to the first host version that ships this
+into your own wire contract. Raise your `aurotrone.compat.pluginApi` floor to the first host version that ships this
 subpath.
 
 ## Selecting catalog augmentation hooks
 
-`augmentModelCatalogWithProviderPlugins` from `o/plugin-sdk/provider-catalog-runtime` returns supplemental
+`augmentModelCatalogWithProviderPlugins` from `aurotrone/plugin-sdk/provider-catalog-runtime` returns supplemental
 rows. Its optional top-level `providerIds` selects which `augmentModelCatalog` hooks run:
 
 - Omit it to run all hooks.
@@ -303,7 +303,7 @@ rows. Its optional top-level `providerIds` selects which `augmentModelCatalog` h
 
 It does **not** filter returned rows; a family hook may return rows for several providers. The v2026.9.4 export has
 no `providerIds` selector and may ignore it, so plugins that depend on it must require a newer host in
-`o.compat.pluginApi`.
+`aurotrone.compat.pluginApi`.
 
 In `catalog.run`, `ctx.providerIds` lists the provider identities selected for that catalog owner. Return `null`
 before resolving credentials or making requests when the hook serves none of them. Absent means the full catalog.
@@ -342,7 +342,7 @@ Aurotrone parses control markers or delivers it. Transforms apply only to this p
 For one text provider with API-key auth and one catalog, prefer `defineSingleProviderPluginEntry(...)`:
 
 ```typescript
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
 
 export default defineSingleProviderPluginEntry({
   id: "acme-ai",
@@ -400,12 +400,12 @@ return applyProviderManifestModelDefaults(provider, eligible);
 ```
 
 Track explicit choices from the account response, not from a catalog fallback. Defaults apply only to exact IDs. Both
-helpers live in the private `o/plugin-sdk/provider-catalog-shared` module; set `compat.pluginApi` to a host that
+helpers live in the private `aurotrone/plugin-sdk/provider-catalog-shared` module; set `compat.pluginApi` to a host that
 provides them.
 
 ### Onboarding presets
 
-Use `o/plugin-sdk/provider-onboard` when setup must patch `models.providers.*`, aliases, and the default model:
+Use `aurotrone/plugin-sdk/provider-onboard` when setup must patch `models.providers.*`, aliases, and the default model:
 
 | Helper                                                                                                                     | Use                                                                                                                                                                                           |
 | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -415,16 +415,16 @@ Use `o/plugin-sdk/provider-onboard` when setup must patch `models.providers.*`, 
 | `createDefaultModelPresetAppliers(...)`, `createDefaultModelsPresetAppliers(...)`, `createModelCatalogPresetAppliers(...)` | Public helpers that still copy catalog rows in ordinary mode.                                                                                                                                 |
 
 All preserve authored rows, existing aliases, and fallbacks. Independently published plugins must require a host release
-that contains the helpers in `o.compat.pluginApi`.
+that contains the helpers in `aurotrone.compat.pluginApi`.
 
 ### Other catalog helpers
 
 - `supportsNativeStreamingUsageCompat(...)` and `applyProviderNativeStreamingUsageCompat(...)` from
-  `o/plugin-sdk/provider-catalog-shared` detect streamed usage support from the endpoint, so you need no
+  `aurotrone/plugin-sdk/provider-catalog-shared` detect streamed usage support from the endpoint, so you need no
   provider-id checks on `openai-completions`.
 - `resolveFirstProviderCatalogAuth(ctx.resolveProviderApiKey, providerIds)` (private, same subpath) returns the first whole
   result with an `apiKey` or `discoveryApiKey`, in your order, or `undefined`. It never mixes fields across accounts.
-- `findNormalizedProviderKey(entries, providerId)` from the private `o/plugin-sdk/provider-model-metadata` matches
+- `findNormalizedProviderKey(entries, providerId)` from the private `aurotrone/plugin-sdk/provider-model-metadata` matches
   trimmed, lowercase keys. Check for an exact authored key first.
 - Keep `staticRun` network-free. Only when `ctx.providerIds` is set may it await provider-owned caches that your
   synchronous hooks read.

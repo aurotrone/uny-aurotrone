@@ -31,7 +31,7 @@ describe("theme mode toggle", () => {
 
     try {
       flush();
-      const toggle = view.container.querySelector("o-theme-mode-toggle")!;
+      const toggle = view.container.querySelector("aurotrone-theme-mode-toggle")!;
       expect(mode()).toBe("system");
       expect(toggle.querySelectorAll("button")).toHaveLength(1);
       expect(toggle.querySelector("button")?.getAttribute("aria-label")).toBe("Color mode: System");

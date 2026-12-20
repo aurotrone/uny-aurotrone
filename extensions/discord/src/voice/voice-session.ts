@@ -1,8 +1,8 @@
-import type { OConfig, DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import type { AurotroneConfig, DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { ChannelType, type Client } from "../internal/discord.js";
 import { normalizeDiscordSlug } from "../monitor/allow-list.js";
 import { buildDiscordRoutePeer } from "../monitor/route-resolution.js";
@@ -55,7 +55,7 @@ export class DiscordVoiceSessions {
     private readonly params: {
       accountId: string;
       botUserId?: string;
-      readConfig: () => OConfig;
+      readConfig: () => AurotroneConfig;
       client: Client;
       destroyed: () => boolean;
       signal: AbortSignal;
@@ -190,7 +190,7 @@ export class DiscordVoiceSessions {
     }
 
     const { createAudioInputBudgetReader } =
-      await import("o/plugin-sdk/media-understanding-runtime");
+      await import("aurotrone/plugin-sdk/media-understanding-runtime");
     if (authority && !authority.isCurrent()) {
       return failedJoinResult("Discord voice join was cancelled.");
     }

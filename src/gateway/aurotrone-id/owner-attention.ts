@@ -2,7 +2,7 @@ import type { StoredAuro } from "./auro-store.js";
 import { isEnrollmentApprover } from "./client-recovery.js";
 import { isPendingExpired } from "./invite-expiry.js";
 import type { PublishOutcome } from "./publisher.js";
-import type { OIdStatus } from "./service-status.js";
+import type { AurotroneIdStatus } from "./service-status.js";
 import type { BoundKeyRefusal } from "./tunnel-child/keyfile.js";
 
 type MemberDisplay = { displayName: string | null; email: string | null };
@@ -143,7 +143,7 @@ export function createOwnerAttentionAlerts(params: {
           isCurrent,
         );
       },
-      (error: unknown) => params.warn(`o-id: owner alert skipped: ${String(error)}`),
+      (error: unknown) => params.warn(`aurotrone-id: owner alert skipped: ${String(error)}`),
     );
   };
   const raiseKeys = (reason: BoundKeyRefusal | "binding_superseded") => {
@@ -164,7 +164,7 @@ export function createOwnerAttentionAlerts(params: {
         listOwnerAttention(params.record(), now()).forEach(raise);
       }
     },
-    observeStatus(status: OIdStatus): void {
+    observeStatus(status: AurotroneIdStatus): void {
       if (status.state === "keys_refused") {
         raiseKeys(status.reason);
       }

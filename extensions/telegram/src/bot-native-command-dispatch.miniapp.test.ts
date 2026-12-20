@@ -1,7 +1,7 @@
 import type { BotCommand } from "grammy/types";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { registerPluginCommand } from "o/plugin-sdk/plugin-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { registerPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { expect, it } from "vitest";
 import {
   apiCalls,
@@ -23,7 +23,7 @@ function sentMessage() {
 }
 
 it("registers and dispatches session /dashboard separately from owner-only /controlui", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: { publicOrigin: "https://gateway.example" },
     commands: { native: true, text: true },
     channels: { telegram: { dmPolicy: "open", allowFrom: ["*"], streaming: { mode: "off" } } },
@@ -67,7 +67,7 @@ it("registers and dispatches session /dashboard separately from owner-only /cont
   const granted = sentMessage();
   expect(granted).toEqual(
     expect.objectContaining({
-      text: "Open O.",
+      text: "Open Aurotrone.",
       reply_markup: {
         inline_keyboard: [[{ text: "Open Aurotrone", web_app: { url: expect.any(String) } }]],
       },

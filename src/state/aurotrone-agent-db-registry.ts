@@ -10,48 +10,48 @@ import {
 } from "./agent-deletion-journal.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  type OAgentDatabaseRegistrationObserver,
-} from "./o-agent-db-contract.js";
+  type AurotroneAgentDatabaseRegistrationObserver,
+} from "./aurotrone-agent-db-contract.js";
 import {
-  emitOAgentDatabaseRegistryChange,
-  recordOAgentDatabaseRegistryMutation,
-} from "./o-agent-db-registry-listing.js";
+  emitAurotroneAgentDatabaseRegistryChange,
+  recordAurotroneAgentDatabaseRegistryMutation,
+} from "./aurotrone-agent-db-registry-listing.js";
 import {
-  adoptOAgentDatabaseSchema,
-  invalidateOAgentDatabaseValidation,
-  invalidateOAgentDatabaseValidationsForAgent,
-  setOAgentDatabaseValidation,
-} from "./o-agent-db-validation-cache.js";
+  adoptAurotroneAgentDatabaseSchema,
+  invalidateAurotroneAgentDatabaseValidation,
+  invalidateAurotroneAgentDatabaseValidationsForAgent,
+  setAurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 import {
-  isPersistentOAgentDatabasePath,
-  isSameOAgentDatabasePath,
-} from "./o-agent-db.paths.js";
-import { requireOStateDatabaseIdentity } from "./o-state-db-cache.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
-import { runOStateWriteTransaction } from "./o-state-db.js";
+  isPersistentAurotroneAgentDatabasePath,
+  isSameAurotroneAgentDatabasePath,
+} from "./aurotrone-agent-db.paths.js";
+import { requireAurotroneStateDatabaseIdentity } from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
 import {
-  resolveOAgentDatabaseStoredPath,
-  resolveORegisteredAgentDatabasePath,
-} from "./o-state-db.paths.js";
+  resolveAurotroneAgentDatabaseStoredPath,
+  resolveAurotroneRegisteredAgentDatabasePath,
+} from "./aurotrone-state-db.paths.js";
 
 export {
-  inspectORegisteredAgentDatabases,
-  listORegisteredAgentDatabases,
-  readOAgentDatabaseRegistryToken,
-} from "./o-agent-db-registry-listing.js";
+  inspectAurotroneRegisteredAgentDatabases,
+  listAurotroneRegisteredAgentDatabases,
+  readAurotroneAgentDatabaseRegistryToken,
+} from "./aurotrone-agent-db-registry-listing.js";
 
-type OAgentRegistryDatabase = Pick<OStateKyselyDatabase, "agent_databases">;
+type AurotroneAgentRegistryDatabase = Pick<AurotroneStateKyselyDatabase, "agent_databases">;
 
 function resolveRegisteredAgentDatabaseStoredPath(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: { agentId: string; path: string },
 ): string {
-  const storedPath = resolveOAgentDatabaseStoredPath(database.path, params.path);
+  const storedPath = resolveAurotroneAgentDatabaseStoredPath(database.path, params.path);
   if (params.path !== resolveIdentityPathViaExistingAncestorSync(params.path)) {
     return storedPath;
   }
-  const db = getNodeSqliteKysely<OAgentRegistryDatabase>(database.db);
+  const db = getNodeSqliteKysely<AurotroneAgentRegistryDatabase>(database.db);
   const { rows } = executeSqliteQuerySync(
     database.db,
     db.selectFrom("agent_databases").select("path").where("agent_id", "=", params.agentId),
@@ -59,14 +59,14 @@ function resolveRegisteredAgentDatabaseStoredPath(
   return rows.some((row) => row.path === storedPath)
     ? storedPath
     : (rows.find((row) =>
-        isSameOAgentDatabasePath(
-          resolveORegisteredAgentDatabasePath(database.path, row.path),
+        isSameAurotroneAgentDatabasePath(
+          resolveAurotroneRegisteredAgentDatabasePath(database.path, row.path),
           params.path,
         ),
       )?.path ?? storedPath);
 }
 
-export function registerOAgentDatabase(
+export function registerAurotroneAgentDatabase(
   params: {
     agentId: string;
     path: string;
@@ -74,11 +74,11 @@ export function registerOAgentDatabase(
     schemaVersion?: number;
     admittedDb?: EngineConnection;
   },
-  observer?: OAgentDatabaseRegistrationObserver,
+  observer?: AurotroneAgentDatabaseRegistrationObserver,
 ): void {
-  if (!isPersistentOAgentDatabasePath(params.path, params.env)) {
+  if (!isPersistentAurotroneAgentDatabasePath(params.path, params.env)) {
     if (params.admittedDb) {
-      setOAgentDatabaseValidation({ ...params, db: params.admittedDb });
+      setAurotroneAgentDatabaseValidation({ ...params, db: params.admittedDb });
     }
     return;
   }
@@ -94,11 +94,11 @@ export function registerOAgentDatabase(
   }
   const lastSeenAt = Date.now();
   observer?.starting?.();
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       assertAgentDeletionPathFence(database, deletionFence);
       const storedPath = resolveRegisteredAgentDatabaseStoredPath(database, params);
-      const db = getNodeSqliteKysely<OAgentRegistryDatabase>(database.db);
+      const db = getNodeSqliteKysely<AurotroneAgentRegistryDatabase>(database.db);
       executeSqliteQuerySync(
         database.db,
         db
@@ -118,14 +118,14 @@ export function registerOAgentDatabase(
             }),
           ),
       );
-      recordOAgentDatabaseRegistryMutation(database, "upsert", [params]);
+      recordAurotroneAgentDatabaseRegistryMutation(database, "upsert", [params]);
       const onCommitted = observer?.committed;
       if (onCommitted) {
         const receipt = Object.freeze({
           agentId: params.agentId,
           agentPath: params.path,
           stateDatabasePath: database.path,
-          stateDatabaseIdentity: requireOStateDatabaseIdentity(database).key,
+          stateDatabaseIdentity: requireAurotroneStateDatabaseIdentity(database).key,
         });
         if (
           !stageSqliteTransactionState(database.db, {
@@ -139,33 +139,33 @@ export function registerOAgentDatabase(
           );
         }
       }
-      emitOAgentDatabaseRegistryChange(params.agentId, database.db);
+      emitAurotroneAgentDatabaseRegistryChange(params.agentId, database.db);
     },
     { env: params.env, initializationAgentPaths: [params.path] },
   );
   if (params.admittedDb) {
     const database = { ...params, db: params.admittedDb };
-    if (!adoptOAgentDatabaseSchema(database)) {
-      setOAgentDatabaseValidation(database);
+    if (!adoptAurotroneAgentDatabaseSchema(database)) {
+      setAurotroneAgentDatabaseValidation(database);
     }
   } else {
-    invalidateOAgentDatabaseValidation(
+    invalidateAurotroneAgentDatabaseValidation(
       params.path,
       "registration without an admitted connection",
     );
   }
 }
 
-export function unregisterOAgentDatabase(params: {
+export function unregisterAurotroneAgentDatabase(params: {
   agentId: string;
   path: string;
   env?: NodeJS.ProcessEnv;
 }): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       const storedPath = resolveRegisteredAgentDatabaseStoredPath(database, params);
       const matchingPaths = [...new Set([storedPath, params.path, path.resolve(params.path)])];
-      const db = getNodeSqliteKysely<OAgentRegistryDatabase>(database.db);
+      const db = getNodeSqliteKysely<AurotroneAgentRegistryDatabase>(database.db);
       executeSqliteQuerySync(
         database.db,
         db
@@ -173,41 +173,41 @@ export function unregisterOAgentDatabase(params: {
           .where("agent_id", "=", params.agentId)
           .where("path", "in", matchingPaths),
       );
-      recordOAgentDatabaseRegistryMutation(database, "remove", [params]);
-      emitOAgentDatabaseRegistryChange(params.agentId, database.db);
+      recordAurotroneAgentDatabaseRegistryMutation(database, "remove", [params]);
+      emitAurotroneAgentDatabaseRegistryChange(params.agentId, database.db);
     },
     { env: params.env, initializationAgentPaths: [params.path] },
   );
-  invalidateOAgentDatabaseValidation(params.path, "agent database unregistration");
+  invalidateAurotroneAgentDatabaseValidation(params.path, "agent database unregistration");
 }
 
-export function unregisterOAgentDatabases(params: {
+export function unregisterAurotroneAgentDatabases(params: {
   agentId: string;
   env?: NodeJS.ProcessEnv;
-  database?: OStateDatabase;
+  database?: AurotroneStateDatabase;
 }): void {
   const options = {
     env: params.env,
     ...(params.database ? { database: params.database, path: params.database.path } : {}),
   };
-  const removedPaths = runOStateWriteTransaction((database) => {
-    const db = getNodeSqliteKysely<OAgentRegistryDatabase>(database.db);
+  const removedPaths = runAurotroneStateWriteTransaction((database) => {
+    const db = getNodeSqliteKysely<AurotroneAgentRegistryDatabase>(database.db);
     const removed = executeSqliteQuerySync(
       database.db,
       db.deleteFrom("agent_databases").where("agent_id", "=", params.agentId).returning("path"),
     );
-    recordOAgentDatabaseRegistryMutation(
+    recordAurotroneAgentDatabaseRegistryMutation(
       database,
       "remove",
       removed.rows.map((row) => ({
         agentId: params.agentId,
-        path: resolveORegisteredAgentDatabasePath(database.path, row.path),
+        path: resolveAurotroneRegisteredAgentDatabasePath(database.path, row.path),
       })),
     );
-    emitOAgentDatabaseRegistryChange(params.agentId, database.db);
+    emitAurotroneAgentDatabaseRegistryChange(params.agentId, database.db);
     return removed.rows.map((row) =>
-      resolveORegisteredAgentDatabasePath(database.path, row.path),
+      resolveAurotroneRegisteredAgentDatabasePath(database.path, row.path),
     );
   }, options);
-  invalidateOAgentDatabaseValidationsForAgent(params.agentId, removedPaths);
+  invalidateAurotroneAgentDatabaseValidationsForAgent(params.agentId, removedPaths);
 }

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, expect, it } from "vitest";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import {
   getSessionWorkspaceFile,
   setSessionWorkspaceFile,
@@ -111,7 +111,7 @@ it("keeps a partial merge across restart and requires review of later guest edit
   await expectText(projection, "other.txt", "guest draft\n");
   await expect(review("source.txt")).rejects.toThrow("Missing Files version");
   await expect(review("sub/handover.md")).rejects.toThrow("Missing Files version");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await expect(settleProjection()).rejects.toThrow("conflict");
   expect((await readProjection())?.pending_ref).toBe(pending);
   await expectText(canonical, "other.txt", "original other\n");
@@ -162,7 +162,7 @@ it("keeps a restored neighbor through a partial save until its deletion is resol
   await writeText(canonical, "other.txt", "original other\n");
   await expect(save("merged\n")).resolves.toMatchObject({ status: "updated" });
   await expectText(canonical, "other.txt", "original other\n");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await expect(settleProjection()).rejects.toThrow("conflict");
   expect((await readProjection())?.pending_ref).toBe(pending);
   await expectText(canonical, "other.txt", "original other\n");
@@ -208,7 +208,7 @@ it.each(["unchanged", "restored", "matched", "deletion pending"])(
     if (host === "matched" || host === "deletion pending") {
       await writeText(canonical, "source.txt", "guest draft\n");
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     if (host === "deletion pending") {
       await expect(review("sub/handover.md")).rejects.toThrow("Missing Files version");
       await expectText(canonical, "other.txt", "administrator draft\n");

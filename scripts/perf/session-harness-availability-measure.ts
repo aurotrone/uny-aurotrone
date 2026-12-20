@@ -8,13 +8,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const [mode = "timing", baselineDir] = process.argv.slice(2);
 assert(mode === "timing" || mode === "counts" || mode === "allocation");
 assert(global.gc, "run with --expose-gc");
-const root = fs.mkdtempSync(path.join(tmpdir(), "o-harness-projection-"));
+const root = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-harness-projection-"));
 const sourceRoot = fileURLToPath(new URL("../..", import.meta.url));
 process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
@@ -199,7 +199,7 @@ try {
     },
     { provider: "codex", id: "gpt-test-1", name: "Fixture native", api: "openai-responses" },
   ];
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { model: "openai/gpt-test" } },
     models: { providers: {} },
   };

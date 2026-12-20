@@ -18,7 +18,7 @@ import {
   createTestUserTurnTranscriptTarget,
   readTranscriptMessages,
 } from "../../sessions/user-turn-transcript.test-support.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   replaceSessionEntry,
@@ -162,7 +162,7 @@ it.each([
       if (scenario === "unrelated-user") {
         await recorder("An unrelated new turn", "unrelated").persistApproved();
       } else if (scenario === "missing-generation") {
-        const database = openOAgentDatabase({
+        const database = openAurotroneAgentDatabase({
           agentId: target.agentId,
           path: expectDefined(sourceAnchor, "question answer did not persist").storePath,
         });

@@ -6,9 +6,9 @@ import {
   createSqliteWorkerOperationAdmission as createAdmission,
   withSqliteWorkerOperationAdmission as withAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { leaseHeartbeatState } from "./o-state-lease-heartbeat-shared.js";
-import { executeOStateLeaseCommand as executeLease } from "./o-state-lease-worker.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { leaseHeartbeatState } from "./aurotrone-state-lease-heartbeat-shared.js";
+import { executeAurotroneStateLeaseCommand as executeLease } from "./aurotrone-state-lease-worker.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
@@ -25,7 +25,7 @@ it.each(["renewed", "replaced", "expired", "refused"] as const)(
     const observation = new BigInt64Array(
       new SharedArrayBuffer((leaseHeartbeatState.ownerFence + 1) * BigInt64Array.BYTES_PER_ELEMENT),
     );
-    const database: OStateDatabase = {
+    const database: AurotroneStateDatabase = {
       db,
       path: databasePath,
       walMaintenance: {

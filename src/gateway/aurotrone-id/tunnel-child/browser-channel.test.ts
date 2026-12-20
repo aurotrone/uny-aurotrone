@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import vector from "../../../../packages/o-id-protocol/fixtures/v2/grant-publication.json" with { type: "json" };
+import vector from "../../../../packages/aurotrone-id-protocol/fixtures/v2/grant-publication.json" with { type: "json" };
 import {
   answerBrowserChannel,
   beginBrowserChannel,
@@ -19,7 +19,7 @@ import {
   verifyDiscoveryRoute,
   type BrowserChannel,
   type IrohEndpointKey,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   parseTunnelToGatewayMessage,
   type AnswerBrowserChannel,
@@ -113,7 +113,7 @@ async function setup(answer: AnswerBrowserChannel) {
   const socketPath = join(tmpdir(), `channel-${randomUUID()}.sock`);
   const seen: string[] = [];
   const upstream = createServer((req, res) => {
-    seen.push(`${req.url}:${String(req.headers["x-o-id-channel-id"])}`);
+    seen.push(`${req.url}:${String(req.headers["x-aurotrone-id-channel-id"])}`);
     res.end("ok");
   });
   upstream.listen(socketPath);
@@ -222,7 +222,7 @@ describe.skipIf(!binding)("browser admission over native loopback", () => {
           kind: "http",
           method: "GET",
           path: "/verified",
-          headers: [["X-O-Id-Channel-Id", "forged"]],
+          headers: [["X-Aurotrone-Id-Channel-Id", "forged"]],
         }),
       );
       await http.send.finish();

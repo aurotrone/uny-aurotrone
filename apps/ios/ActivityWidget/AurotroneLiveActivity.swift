@@ -5,48 +5,48 @@ import WidgetKit
 
 /// The agent's avatar, one status mark and one line, in the Dynamic Island, on the Lock Screen and
 /// in StandBy.
-struct OLiveActivity: Widget {
+struct AurotroneLiveActivity: Widget {
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: OActivityAttributes.self) { context in
+        ActivityConfiguration(for: AurotroneActivityAttributes.self) { context in
             let model = Model(context: context)
-            OActivityLockScreenView(
+            AurotroneActivityLockScreenView(
                 presentation: model.presentation,
                 avatar: model.avatar,
                 badge: model.badge,
                 samples: model.samples,
                 controls: model.controls)
-                .activityBackgroundTint(OActivityPalette.lockBackground)
-                .activitySystemActionForegroundColor(OActivityPalette.ink)
+                .activityBackgroundTint(AurotroneActivityPalette.lockBackground)
+                .activitySystemActionForegroundColor(AurotroneActivityPalette.ink)
                 .widgetURL(model.link)
         } dynamicIsland: { context in
             let model = Model(context: context)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    OActivityAvatar(
+                    AurotroneActivityAvatar(
                         image: model.avatar,
                         badge: model.badge,
-                        size: OActivityMetrics.expandedAvatar,
+                        size: AurotroneActivityMetrics.expandedAvatar,
                         dims: model.presentation.dimsAvatar)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    OActivityExpandedBodyView(
+                    AurotroneActivityExpandedBodyView(
                         presentation: model.presentation,
                         samples: model.samples,
                         controls: model.controls)
                 }
             } compactLeading: {
-                OActivityAvatar(
+                AurotroneActivityAvatar(
                     image: model.avatar,
                     badge: model.badge,
-                    size: OActivityMetrics.compactAvatar,
+                    size: AurotroneActivityMetrics.compactAvatar,
                     dims: model.presentation.dimsAvatar)
             } compactTrailing: {
-                OActivityMarkView(mark: model.presentation.compactMark, samples: model.samples)
+                AurotroneActivityMarkView(mark: model.presentation.compactMark, samples: model.samples)
             } minimal: {
-                OActivityAvatar(
+                AurotroneActivityAvatar(
                     image: model.avatar,
                     badge: model.badge,
-                    size: OActivityMetrics.compactAvatar,
+                    size: AurotroneActivityMetrics.compactAvatar,
                     dims: model.presentation.dimsAvatar,
                     tone: model.presentation.minimalTone)
             }
@@ -56,29 +56,29 @@ struct OLiveActivity: Widget {
             .contentMargins(.top, 12, for: .expanded)
             .contentMargins(.bottom, 18, for: .expanded)
             .widgetURL(model.link)
-            .keylineTint(model.presentation.minimalTone.map(OActivityPalette.tone))
+            .keylineTint(model.presentation.minimalTone.map(AurotroneActivityPalette.tone))
         }
     }
 }
 
 /// Everything one render needs, read once from the context.
 private struct Model {
-    let presentation: OActivityPresentation
+    let presentation: AurotroneActivityPresentation
     let avatar: UIImage?
     let badge: String
     let samples: [Double]
     let sessionKey: String
     let link: URL?
-    let state: OActivityAttributes.ContentState
+    let state: AurotroneActivityAttributes.ContentState
 
-    init(context: ActivityViewContext<OActivityAttributes>) {
+    init(context: ActivityViewContext<AurotroneActivityAttributes>) {
         self.sessionKey = context.attributes.sessionKey
         self.state = context.state
-        self.presentation = OActivityPresentation(state: context.state, isStale: context.isStale)
-        self.avatar = OActivityAvatarStore.image(named: context.state.avatarFile)
+        self.presentation = AurotroneActivityPresentation(state: context.state, isStale: context.isStale)
+        self.avatar = AurotroneActivityAvatarStore.image(named: context.state.avatarFile)
         self.badge = context.state.badge ?? Self.initials(context.attributes.agentName)
         self.samples = (context.state.voiceSamples ?? []).map { Double($0) / 255 }
-        self.link = OActivityLink.url(sessionKey: context.attributes.sessionKey)
+        self.link = AurotroneActivityLink.url(sessionKey: context.attributes.sessionKey)
     }
 
     private static func initials(_ name: String) -> String {
@@ -87,53 +87,53 @@ private struct Model {
         return value.isEmpty ? "OC" : value.uppercased()
     }
 
-    var controls: OActivityControls<AnyView, AnyView, AnyView, AnyView> {
+    var controls: AurotroneActivityControls<AnyView, AnyView, AnyView, AnyView> {
         let state = self.state
         let link = self.link
-        return OActivityControls(
+        return AurotroneActivityControls(
             action: { action in
                 switch action {
                 case .deny, .allowOnce:
-                    let decision: OActivityDecision = action == .deny ? .deny : .allowOnce
-                    return AnyView(Button(intent: OActivityApprovalIntent(
+                    let decision: AurotroneActivityDecision = action == .deny ? .deny : .allowOnce
+                    return AnyView(Button(intent: AurotroneActivityApprovalIntent(
                         approvalID: state.approvalID ?? "",
                         decision: decision))
                     {
-                        OActivityButtonLabel(title: action.title, primary: action.isPrimary)
+                        AurotroneActivityButtonLabel(title: action.title, primary: action.isPrimary)
                     }
                     .buttonStyle(.plain))
                 case let .option(number, _):
-                    return AnyView(Button(intent: OActivityAnswerIntent(
+                    return AnyView(Button(intent: AurotroneActivityAnswerIntent(
                         questionID: state.questionID ?? "",
                         optionNumber: number))
                     {
-                        OActivityButtonLabel(title: action.title, primary: action.isPrimary)
+                        AurotroneActivityButtonLabel(title: action.title, primary: action.isPrimary)
                     }
                     .buttonStyle(.plain))
                 case .review, .answer:
                     // Review and Answer open the session, where the request waits.
-                    let label = OActivityButtonLabel(title: action.title, primary: true)
+                    let label = AurotroneActivityButtonLabel(title: action.title, primary: true)
                     guard let link else { return AnyView(label) }
                     return AnyView(Link(destination: link) { label })
                 }
             },
             mute: { isMuted, size in
-                AnyView(Button(intent: OActivityMuteIntent()) {
-                    OActivityRoundButtonLabel(kind: .mute(on: isMuted), size: size)
+                AnyView(Button(intent: AurotroneActivityMuteIntent()) {
+                    AurotroneActivityRoundButtonLabel(kind: .mute(on: isMuted), size: size)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(isMuted ? Text("Unmute") : Text("Mute")))
             },
             endCall: { size in
-                AnyView(Button(intent: OActivityEndCallIntent()) {
-                    OActivityRoundButtonLabel(kind: .endCall, size: size)
+                AnyView(Button(intent: AurotroneActivityEndCallIntent()) {
+                    AurotroneActivityRoundButtonLabel(kind: .endCall, size: size)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("End call")))
             },
             stop: {
-                AnyView(Button(intent: OActivityStopWorkIntent(sessionKey: self.sessionKey)) {
-                    OActivityStopLabel()
+                AnyView(Button(intent: AurotroneActivityStopWorkIntent(sessionKey: self.sessionKey)) {
+                    AurotroneActivityStopLabel()
                 }
                 .buttonStyle(.plain))
             })

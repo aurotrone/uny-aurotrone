@@ -47,7 +47,7 @@ describe("operation grammar", () => {
     ["plugins list", "plugin-list", {}],
     ["plugins search calendar sync", "plugin-search", { query: "calendar sync" }],
     ["install npm plugin @aurotrone/discord", "plugin-install", { spec: "npm:@aurotrone/discord" }],
-    ["plugin install aurohub:o-demo", "plugin-install", { spec: "aurohub:o-demo" }],
+    ["plugin install aurohub:aurotrone-demo", "plugin-install", { spec: "aurohub:aurotrone-demo" }],
     ["plugin install @composio/composio", "plugin-install", { spec: "@composio/composio" }],
     ["plugin install npm:@example/plugin", "plugin-install", { spec: "npm:@example/plugin" }],
     [
@@ -55,7 +55,7 @@ describe("operation grammar", () => {
       "plugin-install",
       { spec: "git:github.com/example/plugin@main" },
     ],
-    ["plugin uninstall o-demo", "plugin-uninstall", { pluginId: "o-demo" }],
+    ["plugin uninstall aurotrone-demo", "plugin-uninstall", { pluginId: "aurotrone-demo" }],
     [
       'create agent Work name "QA" role writer purpose "Check sums." workspace "/tmp/my work" model openai/gpt-5.2',
       "create-agent",
@@ -303,7 +303,7 @@ it("prints channel metadata and sorted unknown-channel choices", async () => {
     "Slack app messaging.",
     "Configured: yes",
     "Installed: yes",
-    "https://docs.o.ai/channels/slack",
+    "https://docs.aurotrone.ai/channels/slack",
     "open channel wizard for slack",
   ]) {
     expect(lines.join("\n")).toContain(text);

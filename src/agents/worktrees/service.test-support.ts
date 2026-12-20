@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { ignoreMissingPath } from "../../infra/errno.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { captureFullEnv } from "../../test-utils/env.js";
 import { withWorktreeMutationLease } from "./allocation.js";
 import { git } from "./git-fixture.test-support.js";
@@ -84,7 +84,7 @@ export async function seedWorktreeRunLease(
 ): Promise<void> {
   await insertRegistryWorktree(env, record);
   const input = { worktreeId: record.id, token: record.id, now: 1, ...owner };
-  runOStateWriteTransaction(({ db }) => admitWorktreeRunLeaseInDatabase(db, input), { env });
+  runAurotroneStateWriteTransaction(({ db }) => admitWorktreeRunLeaseInDatabase(db, input), { env });
 }
 
 export async function initializeManagedWorktreeTestRepository(root: string): Promise<string> {
@@ -92,7 +92,7 @@ export async function initializeManagedWorktreeTestRepository(root: string): Pro
   await fs.mkdir(repo, { recursive: true });
   await git(repo, "init", "-b", "main");
   await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "o-test@example.invalid");
+  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
   await fs.writeFile(path.join(repo, "README.md"), "base\n");
   await git(repo, "add", "README.md");
   await git(repo, "commit", "-m", "initial");
@@ -116,7 +116,7 @@ export function useManagedWorktreeTestRepository(
     environment.restore();
   });
   beforeAll(async () => {
-    templateRoot = templateDirs.make("o-worktree-template-");
+    templateRoot = templateDirs.make("aurotrone-worktree-template-");
     const repo = await initializeManagedWorktreeTestRepository(templateRoot);
     await prepare?.(repo);
   });
@@ -146,7 +146,7 @@ export async function materializeManagedWorktreeFixtures(
       name,
       repoFingerprint,
       path: path.join(params.stateDir, "worktrees", repoFingerprint, name),
-      branch: `o/${name}`,
+      branch: `aurotrone/${name}`,
       ownerKind: params.ownerKind ?? "manual",
       ...(params.ownerId ? { ownerId: params.ownerId } : {}),
       createdAt: params.now,

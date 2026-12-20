@@ -13,8 +13,8 @@ const directories = useAutoCleanupTempDirTracker((cleanup) =>
 
 describe.skipIf(process.platform === "win32")("ensureOwnerDirectory", () => {
   it("names the directory and the storage requirement when another uid owns it", () => {
-    const root = directories.make("o-owner-dir-");
-    const directory = path.join(root, "tmp", "o-1001");
+    const root = directories.make("aurotrone-owner-dir-");
+    const directory = path.join(root, "tmp", "aurotrone-1001");
     const realUid = fs.statSync(root).uid;
     vi.spyOn(process, "getuid").mockReturnValue(realUid + 1);
 

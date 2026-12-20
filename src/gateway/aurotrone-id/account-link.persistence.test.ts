@@ -1,17 +1,17 @@
 import { afterAll, beforeAll, expect, onTestFinished, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
-import { bytesToBase64url } from "../../../packages/o-id-protocol/src/index.js";
+import { bytesToBase64url } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { stateTest } from "../../plugin-state/plugin-state-fixtures.test-support.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import {
-  readOIdLinkedProfile,
-  readOIdLinksOfProfile,
-} from "../../state/user-profile-o-id.js";
+  readAurotroneIdLinkedProfile,
+  readAurotroneIdLinksOfProfile,
+} from "../../state/user-profile-aurotrone-id.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
 import { preparePersonalProfileAction } from "../server-methods/personal-profile-authorization.js";
 import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
 import { readStoredAuro, writeStoredAuro } from "./auro-store.js";
-import { linkedAuro, ownerInvite, redemptionMail, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, ownerInvite, redemptionMail, serviceFor } from "./aurotrone-id.test-support.js";
 
 const ISSUER = "https://issuer.example.test/api/auth";
 const PROFILE_EMAIL = "person@example.test";
@@ -30,7 +30,7 @@ vi.mock("../server-methods/personal-profile-authorization.js", async (importOrig
 const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
 let approver = "ocid-other";
 let claims: Record<string, unknown> = {};
-let handlers: typeof import("../server-methods/o-id.js").oIdHandlers;
+let handlers: typeof import("../server-methods/aurotrone-id.js").aurotroneIdHandlers;
 
 beforeAll(async () => {
   vi.stubGlobal(
@@ -63,7 +63,7 @@ beforeAll(async () => {
       });
     }),
   );
-  ({ oIdHandlers: handlers } = await import("../server-methods/o-id.js"));
+  ({ aurotroneIdHandlers: handlers } = await import("../server-methods/aurotrone-id.js"));
 });
 
 afterAll(() => {
@@ -71,15 +71,15 @@ afterAll(() => {
 });
 
 const config = {
-  gateway: { oId: { enabled: true, issuerUrl: ISSUER, clientId: "control-ui" } },
+  gateway: { aurotroneId: { enabled: true, issuerUrl: ISSUER, clientId: "control-ui" } },
 };
-type Method = "oId.account" | "oId.authority" | "oId.people";
+type Method = "aurotroneId.account" | "aurotroneId.authority" | "aurotroneId.people";
 type Client = { connId: string };
 
 async function call(
   client: Client,
   params: Record<string, unknown>,
-  method: Method = "oId.account",
+  method: Method = "aurotroneId.account",
   service?: unknown,
 ) {
   let reply: { ok: boolean; payload?: unknown; code?: string } | undefined;
@@ -90,7 +90,7 @@ async function call(
       reply = { ok, payload, code: error?.details?.code };
     },
     context: {
-      oIdService: service,
+      aurotroneIdService: service,
       getRuntimeConfig: () => config,
       getClientConnIds: (match: (candidate: unknown) => boolean) =>
         new Set([client].filter(match).map((current) => current.connId)),
@@ -118,7 +118,7 @@ async function signIn(client: Client, sub: string, link: boolean, tokenClaims = 
   return { polled, held: (polled.payload as { idToken: string }).idToken };
 }
 
-const it = stateTest("o-id-account-link-persistence");
+const it = stateTest("aurotrone-id-account-link-persistence");
 
 it("links an admin's profile to the auro owner account through the owner browser's invite", async ({
   state,
@@ -133,7 +133,7 @@ it("links an admin's profile to the auro owner account through the owner browser
   const as = (
     client: Client,
     params: Record<string, unknown>,
-    method: Method = "oId.authority",
+    method: Method = "aurotroneId.authority",
   ) => call(client, params, method, service);
   try {
     const { polled, held } = await signIn(setup, "acct-owner", true);
@@ -145,12 +145,12 @@ it("links an admin's profile to the auro owner account through the owner browser
       proofKey: bytesToBase64url(invite.proofKey),
       existingProfileId: profile.id,
     };
-    expect(await as(setup, {}, "oId.people")).toMatchObject({
+    expect(await as(setup, {}, "aurotroneId.people")).toMatchObject({
       ok: false,
       code: "not_owner",
     });
     expect(await as(setup, register)).toMatchObject({ ok: false, code: "not_direct" });
-    expect(await as(owner, {}, "oId.people")).toMatchObject({
+    expect(await as(owner, {}, "aurotroneId.people")).toMatchObject({
       payload: { link: { existingProfiles: [{ id: profile.id }] } },
     });
     expect(await as(owner, register)).toMatchObject({ ok: true });
@@ -172,9 +172,9 @@ it("links an admin's profile to the auro owner account through the owner browser
     };
     const approval = { action: "submit", statement: await auro.sign(add) };
     expect(await as(setup, approval)).toMatchObject({ ok: false, code: "not_direct" });
-    expect(await readOIdLinkedProfile("acct-owner")).toBeNull();
+    expect(await readAurotroneIdLinkedProfile("acct-owner")).toBeNull();
     expect(await as(owner, approval)).toMatchObject({ ok: true });
-    expect(await readOIdLinksOfProfile(profile.id)).toEqual([
+    expect(await readAurotroneIdLinksOfProfile(profile.id)).toEqual([
       { accountId: "acct-owner", email: PROFILE_EMAIL },
     ]);
     expect(await call(setup, { action: "link_held", idToken: held })).toMatchObject({
@@ -216,7 +216,7 @@ it.for(cases)("first link for %s", async ([, own, tokenClaims, linked], { state 
     ok: true,
     payload: { link: linked ? "linked" : "link_approval_required" },
   });
-  expect(await readOIdLinksOfProfile(profile.id)).toHaveLength(linked ? 1 : 0);
+  expect(await readAurotroneIdLinksOfProfile(profile.id)).toHaveLength(linked ? 1 : 0);
 });
 
 it("applies the same rule to a held sign-in, then recognizes the link and refuses a second account", async ({
@@ -236,9 +236,9 @@ it("applies the same rule to a held sign-in, then recognizes the link and refuse
     expect(await call(connection, { action: "link_held", idToken: held })).toMatchObject({
       payload: { link },
     });
-    expect(await readOIdLinksOfProfile(profile.id)).toHaveLength(rows);
+    expect(await readAurotroneIdLinksOfProfile(profile.id)).toHaveLength(rows);
   }
-  expect(await readOIdLinkedProfile("ocid-other")).toBeNull();
+  expect(await readAurotroneIdLinkedProfile("ocid-other")).toBeNull();
 });
 
 it("shows a linked profile's account over the tunnel without allowing link changes", async ({
@@ -265,8 +265,8 @@ it("shows a linked profile's account over the tunnel without allowing link chang
     connect: { role: "operator", scopes: ["operator.read"] },
     internal: {
       authenticatedOperator: true,
-      oIdPeerKey: peerKey,
-      oIdPrincipal: { kind: "member", peerKey, accountId: "ocid-person", role: "operator" },
+      aurotroneIdPeerKey: peerKey,
+      aurotroneIdPrincipal: { kind: "member", peerKey, accountId: "ocid-person", role: "operator" },
     },
     authenticatedUserProfile: { profileId },
   });
@@ -285,7 +285,7 @@ it("shows a linked profile's account over the tunnel without allowing link chang
     ok: false,
     code: "not_personal_connection",
   });
-  expect(await readOIdLinksOfProfile(profile.id)).toEqual([
+  expect(await readAurotroneIdLinksOfProfile(profile.id)).toEqual([
     { accountId: "ocid-person", email: PROFILE_EMAIL },
   ]);
 });

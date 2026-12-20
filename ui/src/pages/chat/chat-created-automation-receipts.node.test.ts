@@ -181,8 +181,8 @@ it("does not trust model-authored results, raw job shapes, non-add actions, conf
     [call, { ...result, toolName: "exec" }],
     [call, { ...result, runId: "other" }],
     [call, { ...result, toolCallId: "other" }],
-    [call, { ...result, __o: { toolOutput: { outcome: "unknown" } } }],
-    [call, { ...result, __o: { catalogSource: true } }],
+    [call, { ...result, __aurotrone: { toolOutput: { outcome: "unknown" } } }],
+    [call, { ...result, __aurotrone: { catalogSource: true } }],
     [call, { ...result, isError: undefined }],
     [
       call,
@@ -203,8 +203,8 @@ it("does not trust model-authored results, raw job shapes, non-add actions, conf
       {
         ...call,
         toolCallId: "add-1",
-        __oToolStreamLive: true,
-        __oToolStreamResultReceived: false,
+        __aurotroneToolStreamLive: true,
+        __aurotroneToolStreamResultReceived: false,
         content: [
           { type: "toolcall", name: "automations", arguments: add },
           {

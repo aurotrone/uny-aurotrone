@@ -4,11 +4,11 @@ import type { GatewayStatus } from "../../lib/gateway-status.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 
 const wordmarkDarkText = new URL(
-  "../../assets/brand/o-horizontal-dark-text.svg",
+  "../../assets/brand/aurotrone-horizontal-dark-text.svg",
   import.meta.url,
 ).href;
 const wordmarkLightText = new URL(
-  "../../assets/brand/o-horizontal-light-text.svg",
+  "../../assets/brand/aurotrone-horizontal-light-text.svg",
   import.meta.url,
 ).href;
 
@@ -132,7 +132,7 @@ export function GatewayWordmarkText(props: {
       aria-label={props.label}
     >
       <g fill={props.fill} transform="translate(200.5 116.564)">
-        <use href="#o-wordmark-letters" />
+        <use href="#aurotrone-wordmark-letters" />
       </g>
     </svg>
   );

@@ -51,7 +51,7 @@ The model:
 
   <Step title="Start the Gateway container">
     ```bash
-    ./scripts/run-o-podman.sh launch
+    ./scripts/run-aurotrone-podman.sh launch
     ```
 
     Starts the container as your current uid/gid with `--userns=keep-id` and bind-mounts your Aurotrone state into the container.
@@ -60,12 +60,12 @@ The model:
 
   <Step title="Run onboarding inside the container">
     ```bash
-    ./scripts/run-o-podman.sh launch setup
+    ./scripts/run-aurotrone-podman.sh launch setup
     ```
 
     Then open `http://127.0.0.1:18789/` and use the token from `~/.aurotrone/.env`.
 
-    Model auth: use O-managed auth during setup (Anthropic API keys, or OpenAI Codex login for Codex-backed OpenAI). The Podman launcher does not mount host CLI credential homes such as `~/.claude` or `~/.codex` into the setup or gateway container. Existing host CLI logins are same-host convenience paths only -- for container installs, keep provider auth in the mounted `~/.aurotrone` state that setup manages.
+    Model auth: use Aurotrone-managed auth during setup (Anthropic API keys, or OpenAI Codex login for Codex-backed OpenAI). The Podman launcher does not mount host CLI credential homes such as `~/.claude` or `~/.codex` into the setup or gateway container. Existing host CLI logins are same-host convenience paths only -- for container installs, keep provider auth in the mounted `~/.aurotrone` state that setup manages.
 
   </Step>
 
@@ -132,20 +132,20 @@ See [Local models](/gateway/local-models) for provider configuration and [Docker
 
 ## Systemd (Quadlet, optional)
 
-If you ran `./scripts/podman/setup.sh --quadlet`, setup installs a Quadlet file at `~/.config/containers/systemd/o.container`.
+If you ran `./scripts/podman/setup.sh --quadlet`, setup installs a Quadlet file at `~/.config/containers/systemd/aurotrone.container`.
 
 | Action | Command                                    |
 | ------ | ------------------------------------------ |
-| Start  | `systemctl --user start o.service`  |
-| Stop   | `systemctl --user stop o.service`   |
-| Status | `systemctl --user status o.service` |
-| Logs   | `journalctl --user -u o.service -f` |
+| Start  | `systemctl --user start aurotrone.service`  |
+| Stop   | `systemctl --user stop aurotrone.service`   |
+| Status | `systemctl --user status aurotrone.service` |
+| Logs   | `journalctl --user -u aurotrone.service -f` |
 
 After editing the Quadlet file:
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user restart o.service
+systemctl --user restart aurotrone.service
 ```
 
 For boot persistence on SSH/headless hosts, enable lingering for your current user:
@@ -154,7 +154,7 @@ For boot persistence on SSH/headless hosts, enable lingering for your current us
 sudo loginctl enable-linger "$(whoami)"
 ```
 
-The generated Quadlet service keeps a fixed, hardened default shape: `127.0.0.1` published ports (`18789` gateway, `18790` bridge), `--bind lan` inside the container, `keep-id` user namespace, `AUROTRONE_NO_RESPAWN=1`, `Restart=on-failure`, and `TimeoutStartSec=300`. It reads `~/.aurotrone/.env` as a runtime `EnvironmentFile` for values such as `AUROTRONE_GATEWAY_TOKEN`, but does not consume the manual launcher's Podman-specific override allowlist. For custom publish ports, publish host, or other container-run flags, use the manual launcher instead, or edit `~/.config/containers/systemd/o.container` directly and then reload and restart the service.
+The generated Quadlet service keeps a fixed, hardened default shape: `127.0.0.1` published ports (`18789` gateway, `18790` bridge), `--bind lan` inside the container, `keep-id` user namespace, `AUROTRONE_NO_RESPAWN=1`, `Restart=on-failure`, and `TimeoutStartSec=300`. It reads `~/.aurotrone/.env` as a runtime `EnvironmentFile` for values such as `AUROTRONE_GATEWAY_TOKEN`, but does not consume the manual launcher's Podman-specific override allowlist. For custom publish ports, publish host, or other container-run flags, use the manual launcher instead, or edit `~/.config/containers/systemd/aurotrone.container` directly and then reload and restart the service.
 
 The generated Quadlet runs an image-managed Gateway, not the resident release
 launcher. Update it by replacing the image; do not copy its
@@ -169,7 +169,7 @@ Keep the generated `--bind lan`. Bind modes `loopback` and `tailnet` select host
 - **Config dir:** `~/.aurotrone`
 - **Workspace dir:** `~/.aurotrone/workspace`
 - **Token file:** `~/.aurotrone/.env`
-- **Launch helper:** `./scripts/run-o-podman.sh`
+- **Launch helper:** `./scripts/run-aurotrone-podman.sh`
 
 The launch script and Quadlet bind-mount host state into the container: `AUROTRONE_CONFIG_DIR` -> `/home/node/.aurotrone`, `AUROTRONE_WORKSPACE_DIR` -> `/home/node/.aurotrone/workspace`. By default those are host directories, not anonymous container state, so `aurotrone.json`, shared and per-agent SQLite auth stores, channel/provider state, sessions, and workspace survive container replacement. Setup also seeds `gateway.controlUi.allowedOrigins` for `127.0.0.1` and `localhost` on the published gateway port so the local dashboard works with the container's non-loopback bind.
 
@@ -187,7 +187,7 @@ Useful env vars for the manual launcher (persist these in `~/.aurotrone/.env`; t
 | `AUROTRONE_GATEWAY_BIND`                    | `lan`            | Gateway bind mode inside the container |
 | `AUROTRONE_PODMAN_USERNS`                   | `keep-id`        | `keep-id`, `auto`, or `host`           |
 
-If you use a non-default `AUROTRONE_CONFIG_DIR` or `AUROTRONE_WORKSPACE_DIR`, set the same variables for both `./scripts/podman/setup.sh` and later `./scripts/run-o-podman.sh launch` commands -- the repo-local launcher does not persist custom path overrides across shells.
+If you use a non-default `AUROTRONE_CONFIG_DIR` or `AUROTRONE_WORKSPACE_DIR`, set the same variables for both `./scripts/podman/setup.sh` and later `./scripts/run-aurotrone-podman.sh launch` commands -- the repo-local launcher does not persist custom path overrides across shells.
 
 ## Upgrading images
 
@@ -202,7 +202,7 @@ gateway normally:
 ```bash
 AUROTRONE_CONFIG_DIR="${AUROTRONE_CONFIG_DIR:-$HOME/.aurotrone}"
 AUROTRONE_WORKSPACE_DIR="${AUROTRONE_WORKSPACE_DIR:-$AUROTRONE_CONFIG_DIR/workspace}"
-AUROTRONE_PODMAN_IMAGE="${AUROTRONE_PODMAN_IMAGE:-${AUROTRONE_IMAGE:-o:local}}"
+AUROTRONE_PODMAN_IMAGE="${AUROTRONE_PODMAN_IMAGE:-${AUROTRONE_IMAGE:-aurotrone:local}}"
 
 podman run --rm -it \
   --userns=keep-id \
@@ -246,7 +246,7 @@ aurotrone doctor --json
 - **Container restarts after an image update:** Run the one-off `aurotrone doctor --fix` command in [Upgrading images](#upgrading-images), then start the gateway again.
 - **Container CLI commands hit the wrong target:** Use `aurotrone --container <name> ...` explicitly, or export `AUROTRONE_CONTAINER=<name>` in your shell.
 - **`aurotrone update` fails with `--container`:** Expected. Rebuild/pull the image, then restart the container or the Quadlet service.
-- **Quadlet service does not start:** Run `systemctl --user daemon-reload`, then `systemctl --user start o.service`. On headless systems you may also need `sudo loginctl enable-linger "$(whoami)"`.
+- **Quadlet service does not start:** Run `systemctl --user daemon-reload`, then `systemctl --user start aurotrone.service`. On headless systems you may also need `sudo loginctl enable-linger "$(whoami)"`.
 - **SELinux blocks bind mounts:** Leave the default mount behavior alone; the launcher auto-adds `:Z` on Linux when SELinux is enforcing or permissive.
 
 ## Related

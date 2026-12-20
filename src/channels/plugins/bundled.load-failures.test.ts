@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 it("does not reevaluate a bundled source entry after an initialization error", async () => {
-  const root = tempDirs.make("o-bundled-source-error-");
+  const root = tempDirs.make("aurotrone-bundled-source-error-");
   const pluginDir = path.join(root, "extensions", "alpha");
   const modulePath = path.join(pluginDir, "index.ts");
   const evaluationsPath = path.join(root, "evaluations.txt");

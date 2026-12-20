@@ -11,7 +11,7 @@ import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import { createOwnerProxy } from "./gateway-postgres-owner-proxy.test-support.js";
 import { acquireConfiguredGatewayPostgresOwner } from "./gateway-postgres-owner.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const cleanup: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
@@ -40,7 +40,7 @@ function install(postgres: { connection: string; ownership: "installation" }) {
 }
 function ownerBackends(schemaPrefix: string) {
   const key = createHash("sha256")
-    .update(`o.gateway-owner:${schemaPrefix}`)
+    .update(`aurotrone.gateway-owner:${schemaPrefix}`)
     .digest()
     .readBigUInt64BE();
   return query<{ pid: number }>(

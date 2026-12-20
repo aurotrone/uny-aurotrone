@@ -6,10 +6,10 @@ import {
 } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import * as entries from "../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { maybeGenerateSessionTitle } from "./dashboard-session-title.js";
 
 const generate = vi.hoisted(() => vi.fn());
@@ -18,7 +18,7 @@ vi.mock("../auto-reply/reply/conversation-label-generator.js", () => ({
   generateConversationLabelWithFallback: generate,
 }));
 const authority = { assertCurrent() {}, authorize() {} };
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { entries: { main: {} }, defaults: { model: { primary: "openai/gpt-5.5" } } },
 };
 const env = { AUROTRONE_STATE_DIR: "/synthetic/dashboard-title" };
@@ -28,7 +28,7 @@ async function fixture() {
   const sessionKey = "agent:main:dashboard:incognito-title";
   const owner = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   });
   const scope = { agentId: "main", sessionKey, storePath: owner.path };
   await entries.replaceSessionEntry(scope, { sessionId: "title", updatedAt: 1, incognito: true });

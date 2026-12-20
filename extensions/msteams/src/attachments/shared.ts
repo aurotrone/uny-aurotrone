@@ -1,12 +1,12 @@
 import { Buffer } from "node:buffer";
-import { responseWithRelease } from "o/plugin-sdk/fetch-runtime";
+import { responseWithRelease } from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   buildHostnameAllowlistPolicyFromSuffixAllowlist as resolveMediaSsrfPolicy,
   isHttpsUrlAllowedByHostnameSuffixAllowlist as isUrlAllowed,
   normalizeHostnameSuffixAllowlist,
-} from "o/plugin-sdk/ssrf-policy";
-import { fetchWithSsrFGuard, type LookupFn } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/ssrf-policy";
+import { fetchWithSsrFGuard, type LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   GRAPH_HOSTS,
   isGraphHost,

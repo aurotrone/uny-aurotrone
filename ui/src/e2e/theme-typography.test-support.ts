@@ -35,7 +35,7 @@ export function createThemedChatOpener(suite: ReturnType<typeof createControlUiE
         }
         sessionStorage.setItem("typography-seeded", "1");
         localStorage.setItem(
-          `o.control.settings.v1:${gatewayUrl}`,
+          `aurotrone.control.settings.v1:${gatewayUrl}`,
           JSON.stringify({ gatewayUrl, theme: initialTheme, themeMode: initialMode }),
         );
       },

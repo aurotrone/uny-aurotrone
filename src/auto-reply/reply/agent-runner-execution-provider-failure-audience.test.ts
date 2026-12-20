@@ -90,7 +90,7 @@ async function replyTo(
 }
 
 const privateLabels = /openai|anthropic|gpt-5\.5|claude|private-account|invalid_grant/iu;
-const shellGuidance = /\bo\s+(?:doctor|configure|logs|models\s+auth)\b|--profile-id/iu;
+const shellGuidance = /\baurotrone\s+(?:doctor|configure|logs|models\s+auth)\b|--profile-id/iu;
 const readerRepair =
   /(?:^|[.!?]\s+)(?:⚠️\s*)?(?:please\s+)?(?:open|visit|go to|configure|repair|sign in|log in|set up|update|check your|add (?:a|an|your)|pay|switch)\b|\/login\b/iu;
 const missingSetup =

@@ -4,13 +4,13 @@ import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createSessionHistoryVisibilityGuard,
   createSessionVisibilityChecker,
 } from "../../plugin-sdk/session-visibility.js";
-import { finalizeOTools } from "../o-tools.finalize.js";
-import type { OToolsOptions } from "../o-tools.types.js";
+import { finalizeAurotroneTools } from "../aurotrone-tools.finalize.js";
+import type { AurotroneToolsOptions } from "../aurotrone-tools.types.js";
 import { createOperationalRunInstanceRef } from "../operational-run-instance.js";
 import { wrapToolWithSessionReadInvocationPolicy } from "../session-read-invocation-policy.js";
 import { jsonResult } from "./common.js";
@@ -22,7 +22,7 @@ import { createSessionsSearchTool } from "./sessions-search-tool.js";
 const observed = "agent:main:observed";
 const internal = "agent:main:internal-session-effects:companion";
 const sibling = "agent:main:unrelated";
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: {} } },
   tools: { sessions: { visibility: "all" } },
 };
@@ -59,11 +59,11 @@ function createReadGateway(listedKeys?: string[]) {
 async function readPluginHistoryRow(
   key: string,
   options: Pick<
-    OToolsOptions,
+    AurotroneToolsOptions,
     "sessionReadScopeKey" | "toolBindings" | "scheduledToolTargets" | "runId"
   >,
 ) {
-  const tools = finalizeOTools({
+  const tools = finalizeAurotroneTools({
     tools: [
       {
         name: "workboard_sessions_board_read",

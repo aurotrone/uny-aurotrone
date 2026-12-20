@@ -3,8 +3,8 @@ import { createServer, request, type IncomingHttpHeaders, type Server } from "no
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { dispatchGatewayMethod } from "o/plugin-sdk/gateway-method-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { dispatchGatewayMethod } from "aurotrone/plugin-sdk/gateway-method-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createTeamReportsHttpHandler } from "./http.js";
@@ -17,17 +17,17 @@ import { createTeamReportsStore, type TeamReportsStore } from "./store.js";
 import type { Period, Person, PersonReport, ReportDocument, SummaryDocument } from "./types.js";
 import type { WorkSessions } from "./work-sessions.js";
 
-vi.mock("o/plugin-sdk/gateway-method-runtime", () => ({ dispatchGatewayMethod: vi.fn() }));
+vi.mock("aurotrone/plugin-sdk/gateway-method-runtime", () => ({ dispatchGatewayMethod: vi.fn() }));
 
 const runtimeScopeMock = vi.hoisted(() => vi.fn());
 const workerReads = vi.hoisted(() => ({ enabled: false, calls: 0, bytes: 0 }));
-vi.mock("o/plugin-sdk/database-engine-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/database-engine-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/database-engine-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/database-engine-runtime")>();
   const { trackWorkerReads } = await import("./reports-data.test-support.js");
   return { ...actual, runEngineStoreOperation: trackWorkerReads(actual, workerReads) };
 });
-vi.mock("o/plugin-sdk/plugin-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", () => ({
   getPluginRuntimeGatewayRequestScope: runtimeScopeMock,
 }));
 

@@ -207,7 +207,7 @@ it("applies a staged mixed workspace delta without per-entry worker verification
     "local-ignored.txt": "local only\n",
   });
   const operations: unknown[] = [];
-  const diagnostics = channel("o.git.operation");
+  const diagnostics = channel("aurotrone.git.operation");
   const record = (message: unknown) => operations.push(message);
   diagnostics.subscribe(record);
   let applied;
@@ -286,7 +286,7 @@ it("publishes the accepted manifest before advancing the journal", async () => {
 
 it("rejects unsafe claim ids before constructing a staged result ref", () => {
   expect(workerWorkspaceResultRef("6f77e833-83d2-4db4-bdd4-2ad1d37edc28")).toBe(
-    "refs/o/worker-results/6f77e833-83d2-4db4-bdd4-2ad1d37edc28",
+    "refs/aurotrone/worker-results/6f77e833-83d2-4db4-bdd4-2ad1d37edc28",
   );
   for (const claimId of ["", "claim.with-dot", "claim_with_underscore", "claim/with-slash"]) {
     expect(() => workerWorkspaceResultRef(claimId)).toThrow(
@@ -294,7 +294,7 @@ it("rejects unsafe claim ids before constructing a staged result ref", () => {
     );
   }
   const refresh = localWorkspaceBaseRefreshRef("a".repeat(64));
-  expect(refresh).toBe(`refs/o/workspace-base-refresh/${"a".repeat(64)}`);
+  expect(refresh).toBe(`refs/aurotrone/workspace-base-refresh/${"a".repeat(64)}`);
   expect(requireWorkerResultStorageRef(refresh)).toBe(refresh);
   expect(() => localWorkspaceBaseRefreshRef("claim-id")).toThrow("identity is invalid");
   expect(() => requireWorkerResultStorageRef(refresh + "/extra")).toThrow("reference is invalid");
@@ -483,7 +483,7 @@ it("resnapshots an offline local edit after the staged manifest committed", asyn
 });
 
 it("does not treat a Git probe failure as an absent staged result", async () => {
-  await fs.writeFile(path.join(local, ".git"), "gitdir: /missing/o-repository\n");
+  await fs.writeFile(path.join(local, ".git"), "gitdir: /missing/aurotrone-repository\n");
 
   await expect(
     hasWorkerWorkspaceResultRef({

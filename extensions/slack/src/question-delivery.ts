@@ -1,6 +1,6 @@
 import type { ActionsBlock } from "@slack/types";
 import type { Block, KnownBlock } from "@slack/web-api";
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
 import { buildSlackCompleteBlocksFallbackText } from "./blocks-fallback.js";
 import { escapeSlackMrkdwn } from "./monitor/mrkdwn.js";
 import {

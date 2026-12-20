@@ -46,7 +46,7 @@ export async function createControlUiBuildInputs(
     "src/gateway/assets/session-card/InstrumentSerif-Regular.ttf",
     ...directories.flatMap((id) => {
       const relative = `dist/extensions/${id}`;
-      const manifestPath = path.join(repoRoot, relative, "o.plugin.json");
+      const manifestPath = path.join(repoRoot, relative, "aurotrone.plugin.json");
       if (!fs.existsSync(manifestPath)) {
         return [];
       }
@@ -59,7 +59,7 @@ export async function createControlUiBuildInputs(
       }
       return [
         `${relative}/package.json`,
-        `${relative}/o.plugin.json`,
+        `${relative}/aurotrone.plugin.json`,
         `${relative}/dist/control-ui`,
       ];
     }),

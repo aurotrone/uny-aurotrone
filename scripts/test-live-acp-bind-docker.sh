@@ -15,18 +15,18 @@ if [[ -z "$TRUSTED_HARNESS_DIR" || ! -d "$TRUSTED_HARNESS_DIR" ]]; then
 fi
 TRUSTED_HARNESS_DIR="$(cd "$TRUSTED_HARNESS_DIR" && pwd)"
 source "$TRUSTED_HARNESS_DIR/scripts/lib/live-docker-auth.sh"
-IMAGE_NAME="${AUROTRONE_IMAGE:-o:local}"
+IMAGE_NAME="${AUROTRONE_IMAGE:-aurotrone:local}"
 LIVE_IMAGE_NAME="${AUROTRONE_LIVE_IMAGE:-${IMAGE_NAME}-live}"
 CONFIG_DIR="${AUROTRONE_CONFIG_DIR:-$HOME/.aurotrone}"
 WORKSPACE_DIR="${AUROTRONE_WORKSPACE_DIR:-$HOME/.aurotrone/workspace}"
-PROFILE_FILE="$(o_live_default_profile_file)"
+PROFILE_FILE="$(aurotrone_live_default_profile_file)"
 ACP_AGENT_LIST_RAW="${AUROTRONE_LIVE_ACP_BIND_AGENTS:-${AUROTRONE_LIVE_ACP_BIND_AGENT:-claude,codex,gemini}}"
 ACP_CLAUDE_AUTH_MODE="${AUROTRONE_LIVE_ACP_BIND_CLAUDE_AUTH:-auto}"
-ACP_SETUP_TIMEOUT_SECONDS="$(o_live_read_positive_int_env AUROTRONE_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS 180)"
+ACP_SETUP_TIMEOUT_SECONDS="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS 180)"
 DOCKER_TRUSTED_HARNESS_CONTAINER_DIR="/trusted-harness"
 DOCKER_TRUSTED_HARNESS_MOUNT=(-v "$TRUSTED_HARNESS_DIR":"$DOCKER_TRUSTED_HARNESS_CONTAINER_DIR":ro)
 
-o_live_acp_bind_resolve_auth_provider() {
+aurotrone_live_acp_bind_resolve_auth_provider() {
   case "${1:-}" in
     claude) printf '%s\n' "claude-cli" ;;
     codex) printf '%s\n' "codex-cli" ;;
@@ -40,7 +40,7 @@ o_live_acp_bind_resolve_auth_provider() {
   esac
 }
 
-o_live_acp_bind_resolve_agent_command() {
+aurotrone_live_acp_bind_resolve_agent_command() {
   case "${1:-}" in
     claude) printf '%s' "${AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND_CLAUDE:-${AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND:-}}" ;;
     codex) printf '%s' "${AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND_CODEX:-${AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND:-}}" ;;
@@ -60,10 +60,10 @@ case "$ACP_CLAUDE_AUTH_MODE" in
     ;;
 esac
 
-o_live_init_temp_dirs
-o_live_init_cli_tools_dir
-o_live_init_cache_home_dir
-o_live_acp_bind_load_factory_api_key_from_profile() {
+aurotrone_live_init_temp_dirs
+aurotrone_live_init_cli_tools_dir
+aurotrone_live_init_cache_home_dir
+aurotrone_live_acp_bind_load_factory_api_key_from_profile() {
   [[ -z "${FACTORY_API_KEY:-}" ]] || return 0
   [[ -f "$PROFILE_FILE" && -r "$PROFILE_FILE" ]] || return 0
   [[ "$PROFILE_FILE" != "$HOME/.profile" ]] || return 0
@@ -93,9 +93,9 @@ source "$trusted_scripts_dir/lib/live-docker-stage.sh"
 mkdir -p "$NPM_CONFIG_PREFIX" "$HOME/.local/bin" "$XDG_CACHE_HOME" "$COREPACK_HOME" "$NPM_CONFIG_CACHE"
 chmod 700 "$XDG_CACHE_HOME" "$COREPACK_HOME" "$NPM_CONFIG_CACHE" || true
 export PATH="$HOME/.local/bin:$NPM_CONFIG_PREFIX/bin:$PATH"
-o_live_stage_mounted_auth
+aurotrone_live_stage_mounted_auth
 run_setup_command() {
-  o_live_run_setup_command \
+  aurotrone_live_run_setup_command \
     "${AUROTRONE_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS:?missing live ACP bind setup timeout seconds}" \
     "live ACP bind setup" \
     "$@"
@@ -176,7 +176,7 @@ WRAP
     if [ ! -x "$NPM_CONFIG_PREFIX/bin/gemini" ]; then
       run_setup_command npm install -g @google/gemini-cli
     fi
-    o_live_stage_gemini_auth
+    aurotrone_live_stage_gemini_auth
     ;;
   opencode)
     if [ ! -x "$NPM_CONFIG_PREFIX/bin/opencode" ]; then
@@ -192,21 +192,21 @@ WRAP
     ;;
 esac
 tmp_dir="$(mktemp -d)"
-o_live_stage_workspace "$tmp_dir"
+aurotrone_live_stage_workspace "$tmp_dir"
 cd "$tmp_dir"
 export AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND="${AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND:-}"
-o_live_run_staged_script scripts/test-live -- ${AUROTRONE_LIVE_ACP_BIND_TEST_FILES:-src/gateway/gateway-acp-bind.live.test.ts}
+aurotrone_live_run_staged_script scripts/test-live -- ${AUROTRONE_LIVE_ACP_BIND_TEST_FILES:-src/gateway/gateway-acp-bind.live.test.ts}
 EOF
 
-o_live_require_build_extension acpx
+aurotrone_live_require_build_extension acpx
 AUROTRONE_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"
 
 IFS=',' read -r -a ACP_AGENT_TOKENS <<<"$ACP_AGENT_LIST_RAW"
 ACP_AGENTS=()
 for token in "${ACP_AGENT_TOKENS[@]}"; do
-  agent="$(o_live_trim "$token")"
+  agent="$(aurotrone_live_trim "$token")"
   [[ -n "$agent" ]] || continue
-  o_live_acp_bind_resolve_auth_provider "$agent" >/dev/null
+  aurotrone_live_acp_bind_resolve_auth_provider "$agent" >/dev/null
   ACP_AGENTS+=("$agent")
 done
 
@@ -216,17 +216,17 @@ if ((${#ACP_AGENTS[@]} == 0)); then
 fi
 
 for ACP_AGENT in "${ACP_AGENTS[@]}"; do
-  AUTH_PROVIDER="$(o_live_acp_bind_resolve_auth_provider "$ACP_AGENT")"
-  AGENT_COMMAND="$(o_live_acp_bind_resolve_agent_command "$ACP_AGENT")"
+  AUTH_PROVIDER="$(aurotrone_live_acp_bind_resolve_auth_provider "$ACP_AGENT")"
+  AGENT_COMMAND="$(aurotrone_live_acp_bind_resolve_agent_command "$ACP_AGENT")"
 
-  o_live_collect_auth_for_providers "$AUTH_PROVIDER"
+  aurotrone_live_collect_auth_for_providers "$AUTH_PROVIDER"
   DOCKER_AUTH_PRESTAGED=0
-  o_live_init_managed_home
-  o_live_init_profile_mount
-  o_live_finalize_auth_mounts
+  aurotrone_live_init_managed_home
+  aurotrone_live_init_profile_mount
+  aurotrone_live_finalize_auth_mounts
 
   if [[ "$ACP_AGENT" == "droid" ]]; then
-    o_live_acp_bind_load_factory_api_key_from_profile
+    aurotrone_live_acp_bind_load_factory_api_key_from_profile
   fi
   if [[ "$ACP_AGENT" == "droid" && -z "${FACTORY_API_KEY:-}" ]]; then
     echo "==> Run ACP bind live test in Docker"
@@ -255,8 +255,8 @@ for ACP_AGENT in "${ACP_AGENTS[@]}"; do
   if [[ "$ACP_AGENT" == "claude" ]]; then
     echo "==> Claude auth mode: $CLAUDE_AUTH_MODE"
   fi
-  if o_live_uses_managed_bind_dirs; then
-    o_live_chown_bind_dirs_for_container_user \
+  if aurotrone_live_uses_managed_bind_dirs; then
+    aurotrone_live_chown_bind_dirs_for_container_user \
       "$LIVE_IMAGE_NAME" \
       "$DOCKER_USER" \
       "$CLI_TOOLS_DIR" \
@@ -264,7 +264,7 @@ for ACP_AGENT in "${ACP_AGENTS[@]}"; do
       "${DOCKER_HOME_DIR:-}"
   fi
   DOCKER_RUN_ARGS=()
-  o_live_init_docker_run_args DOCKER_RUN_ARGS "${AUROTRONE_LIVE_ACP_BIND_DOCKER_RUN_TIMEOUT:-2700s}"
+  aurotrone_live_init_docker_run_args DOCKER_RUN_ARGS "${AUROTRONE_LIVE_ACP_BIND_DOCKER_RUN_TIMEOUT:-2700s}"
   DOCKER_AUTH_ENV=()
   if [[ "$ACP_AGENT" == "claude" && "$CLAUDE_AUTH_MODE" == "subscription" ]]; then
     DOCKER_AUTH_ENV+=(
@@ -295,7 +295,7 @@ for ACP_AGENT in "${ACP_AGENTS[@]}"; do
     -e OPENCODE_CONFIG_CONTENT \
     -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     -e HOME=/home/node \
-    -e NODE_OPTIONS="$(o_live_container_node_options)" \
+    -e NODE_OPTIONS="$(aurotrone_live_container_node_options)" \
     -e AUROTRONE_SKIP_CHANNELS=1 \
     -e AUROTRONE_VITEST_FS_MODULE_CACHE=0 \
     -e AUROTRONE_DOCKER_AUTH_PRESTAGED="$DOCKER_AUTH_PRESTAGED" \
@@ -318,17 +318,17 @@ for ACP_AGENT in "${ACP_AGENTS[@]}"; do
     -e AUROTRONE_LIVE_ACP_SPAWN_DEFAULTS_THINKING="${AUROTRONE_LIVE_ACP_SPAWN_DEFAULTS_THINKING:-}" \
     -e AUROTRONE_LIVE_ACP_SPAWN_DEFAULTS_TIMEOUT_MS="${AUROTRONE_LIVE_ACP_SPAWN_DEFAULTS_TIMEOUT_MS:-}" \
     -e AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND="$AGENT_COMMAND")
-  o_live_append_array DOCKER_RUN_ARGS DOCKER_AUTH_ENV
-  o_live_append_array DOCKER_RUN_ARGS DOCKER_HOME_MOUNT
-  o_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT
+  aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_AUTH_ENV
+  aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_HOME_MOUNT
+  aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT
   DOCKER_RUN_ARGS+=(\
     -v "$CACHE_HOME_DIR":/home/node/.cache \
     -v "$ROOT_DIR":/src:ro \
     -v "$CONFIG_DIR":/home/node/.aurotrone \
     -v "$WORKSPACE_DIR":/home/node/.aurotrone/workspace \
     -v "$CLI_TOOLS_DIR":/home/node/.npm-global)
-  o_live_append_array DOCKER_RUN_ARGS EXTERNAL_AUTH_MOUNTS
-  o_live_append_array DOCKER_RUN_ARGS PROFILE_MOUNT
+  aurotrone_live_append_array DOCKER_RUN_ARGS EXTERNAL_AUTH_MOUNTS
+  aurotrone_live_append_array DOCKER_RUN_ARGS PROFILE_MOUNT
   DOCKER_RUN_ARGS+=(\
     "$LIVE_IMAGE_NAME" \
     -lc "$LIVE_TEST_CMD")

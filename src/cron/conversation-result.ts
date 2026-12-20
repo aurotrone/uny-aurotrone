@@ -1,5 +1,5 @@
 import type { ReplyPayload } from "../auto-reply/reply-payload.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { commitBackgroundPayloadsToSession } from "../sessions/background-result-payloads.js";
 import type { BackgroundSessionTurn } from "../sessions/background-session-result.js";
 import type { CronCompletionDeliveryFence } from "./delivery-attempt-fence.js";
@@ -8,7 +8,7 @@ import { createCronExecutionId } from "./run-id.js";
 import type { CronRunDiagnostics } from "./types.js";
 
 export type CronConversationResultParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   jobId: string;
   runStartedAt: number;

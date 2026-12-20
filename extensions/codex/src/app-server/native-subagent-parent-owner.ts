@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { releaseCompletionCustody } from "./native-subagent-admission-custody.js";
 import type { CodexNativeSubagentAssignmentInventory } from "./native-subagent-assignment-inventory.js";
 import type { CodexNativeSubagentCloseOwner } from "./native-subagent-close-owner.js";

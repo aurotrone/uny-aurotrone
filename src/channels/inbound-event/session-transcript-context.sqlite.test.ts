@@ -13,7 +13,7 @@ import {
   readRecentUserAssistantTextForSession as readRecent,
 } from "../../config/sessions/transcript.js";
 import { persistUserTurnTranscript } from "../../sessions/user-turn-transcript.persistence.js";
-import { CRON_DIRECT_DELIVERY_CONTEXT_KIND } from "../../shared/transcript-only-o-assistant.js";
+import { CRON_DIRECT_DELIVERY_CONTEXT_KIND } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { runPreparedChannelTurn } from "../turn/execution.js";
 import { mergeSessionTranscriptContext } from "./session-transcript-context.runtime.js";
@@ -135,12 +135,12 @@ it.each([false, true])(
         "commentary",
         {
           stopReason: "stop",
-          oStreamFallback: {
+          aurotroneStreamFallback: {
             replacementText: "Checking",
             source: "segment",
             itemId: "item",
           },
-          __o: { mirrorOrigin, runId: "commentary-run" },
+          __aurotrone: { mirrorOrigin, runId: "commentary-run" },
         },
       ],
       ["failed", { stopReason: "error", errorMessage: "provider failed" }],
@@ -148,7 +148,7 @@ it.each([false, true])(
       ["truncated", { stopReason: "length" }],
       ["tool-progress", { stopReason: "toolUse" }],
       ["phased-commentary", { stopReason: "stop", phase: "commentary" }],
-      ["unsettled-native", { stopReason: "stop", __o: { mirrorOrigin } }],
+      ["unsettled-native", { stopReason: "stop", __aurotrone: { mirrorOrigin } }],
     ] as const;
     for (const [id, message] of incomplete) {
       await user(`request ${id}`, id);
@@ -160,7 +160,7 @@ it.each([false, true])(
       role: "assistant",
       content: "Done",
       stopReason: "stop",
-      __o: { mirrorOrigin, runTerminal: true },
+      __aurotrone: { mirrorOrigin, runTerminal: true },
     });
     ctx.Provider = "discord";
     ctx.ChannelStructuredContext = [];
@@ -380,7 +380,7 @@ it.each(["stop", "error", "aborted", "length", "commentary", "unsettled"])(
     const user = (id: string, metadata: Record<string, unknown>) => ({
       role: "user",
       content: `request ${id}`,
-      __o: { transport: { channel: "discord", messageId: id }, ...metadata },
+      __aurotrone: { transport: { channel: "discord", messageId: id }, ...metadata },
     });
     await persistTurn(scope, {
       updateMode: "none",
@@ -395,7 +395,7 @@ it.each(["stop", "error", "aborted", "length", "commentary", "unsettled"])(
           content: "Combined answer",
           stopReason: ["commentary", "unsettled"].includes(completion) ? "stop" : completion,
           ...(completion === "commentary" ? { phase: "commentary" } : {}),
-          __o: {
+          __aurotrone: {
             mirrorOrigin: "codex-app-server",
             runId: "accepted-run",
             ...(completion !== "unsettled" ? { runTerminal: true } : {}),
@@ -468,7 +468,7 @@ it.each([
         {
           role: "user",
           content: "pending",
-          __o: {
+          __aurotrone: {
             transport: { messageId: "pending" },
             runId: userRun,
             steerTargetRunId: targetRun,
@@ -478,7 +478,7 @@ it.each([
           role: "assistant",
           content: "answer",
           stopReason: "stop",
-          __o: { runId: answerRun },
+          __aurotrone: { runId: answerRun },
         },
       ].map((message) => ({ message })),
     });
@@ -514,7 +514,7 @@ it.each([
       {
         role: "user",
         content: "unanswered",
-        __o: { transport: { messageId: "unanswered" } },
+        __aurotrone: { transport: { messageId: "unanswered" } },
       },
       { role: "user", content },
       { role: "assistant", content: "image answer", stopReason: "stop" },

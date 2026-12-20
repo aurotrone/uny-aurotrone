@@ -1,5 +1,5 @@
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import SwiftUI
 
 /// An agent's portrait, or its emoji or initials once the app knows it has none.
@@ -32,15 +32,15 @@ private struct AgentAvatarArtwork: View {
                     .scaledToFill()
             } else {
                 Circle()
-                    .fill(OSidebarPalette.elevated)
-                    .overlay(Circle().strokeBorder(OSidebarPalette.hairline, lineWidth: 1))
+                    .fill(AurotroneSidebarPalette.elevated)
+                    .overlay(Circle().strokeBorder(AurotroneSidebarPalette.hairline, lineWidth: 1))
                 // Initials only once the portrait is known to be missing, so they never flash before it.
                 if self.knowsAvatar {
                     Text(verbatim: AgentIdentityPresentation.badge(
                         avatarText: self.agent.identity?["emoji"]?.value as? String,
                         displayName: AgentIdentityPresentation.displayName(for: self.agent)))
-                        .font(OType.caption2Bold)
-                        .foregroundStyle(OSidebarPalette.textStrong)
+                        .font(AurotroneType.caption2Bold)
+                        .foregroundStyle(AurotroneSidebarPalette.textStrong)
                         .minimumScaleFactor(0.65)
                         .lineLimit(1)
                 }

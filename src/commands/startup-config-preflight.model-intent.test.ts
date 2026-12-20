@@ -5,14 +5,14 @@ import { resolveConfiguredPrimaryModelForAgent } from "../agents/utility-model.j
 import { runConfigSet } from "../cli/config-cli.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listManualSetupInferenceDetection } from "../system-agent/setup-inference-detect.js";
 import { applySystemAgentModelSelection } from "../system-agent/setup-model-selection.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 import { createTestModelDefinition, createTestRuntime } from "./test-runtime-config-helpers.js";
 
-const freshConfig: OConfig = {
+const freshConfig: AurotroneConfig = {
   gateway: { mode: "local" },
   plugins: { allow: ["openai"] },
   models: {
@@ -27,10 +27,10 @@ const freshConfig: OConfig = {
 };
 
 it("keeps first-run model setup pending through the Workshop migration, an unrelated write, and two starts", async () => {
-  await withOTestState({ label: "fresh-model-intent" }, async (state) => {
+  await withAurotroneTestState({ label: "fresh-model-intent" }, async (state) => {
     await state.writeConfig(freshConfig);
     const io = createConfigIO({ configPath: state.configPath, env: state.env, observe: false });
-    const read = async (): Promise<OConfig> =>
+    const read = async (): Promise<AurotroneConfig> =>
       JSON.parse(await fs.readFile(state.configPath, "utf8"));
     const first = await runStartupConfigPreflight({ gateway: true, observe: false });
     expect(first.snapshot.valid).toBe(true);
@@ -65,7 +65,7 @@ it("keeps first-run model setup pending through the Workshop migration, an unrel
 });
 
 it("keeps a generic utility-only config write usable for chat and setup without recording separation", async () => {
-  await withOTestState({ label: "generic-utility-model" }, async (state) => {
+  await withAurotroneTestState({ label: "generic-utility-model" }, async (state) => {
     await state.writeConfig({ ...freshConfig, plugins: { enabled: false } });
     await runConfigSet({
       path: "agents.defaults.utilityModel",
@@ -73,7 +73,7 @@ it("keeps a generic utility-only config write usable for chat and setup without 
       cliOptions: {},
       runtime: createTestRuntime(),
     });
-    const saved: OConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
+    const saved: AurotroneConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
     expect(saved.agents?.defaults?.utilityModel).toBe("local-fixture/local");
     expect(saved.agents?.defaults?.model).toBeUndefined();
     expect(saved.meta?.migrations?.utilityModelSeparation).toBeUndefined();
@@ -86,7 +86,7 @@ it("keeps a generic utility-only config write usable for chat and setup without 
 });
 
 it("keeps setup pending after a generic utility-only write without provider rows when chat has no model", async () => {
-  await withOTestState({ label: "generic-utility-without-provider" }, async (state) => {
+  await withAurotroneTestState({ label: "generic-utility-without-provider" }, async (state) => {
     await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
     await runConfigSet({
       path: "agents.defaults.utilityModel",
@@ -94,7 +94,7 @@ it("keeps setup pending after a generic utility-only write without provider rows
       cliOptions: {},
       runtime: createTestRuntime(),
     });
-    const saved: OConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
+    const saved: AurotroneConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
     expect(saved.agents?.defaults?.model).toBeUndefined();
     expect(saved.meta?.migrations?.utilityModelSeparation).toBeUndefined();
     expect(resolveDefaultModelForAgent({ cfg: saved, agentId: "main" })).toBeUndefined();

@@ -2,7 +2,7 @@ import Foundation
 
 /// A person a message names: their profile and the UTF-16 range of "@Name" in the message text
 /// (packages/gateway-protocol/src/schema/human-mentions.ts).
-public struct OChatHumanMention: Codable, Hashable, Sendable {
+public struct AurotroneChatHumanMention: Codable, Hashable, Sendable {
     public let profileId: String
     public let start: Int
     public let end: Int
@@ -17,10 +17,10 @@ public struct OChatHumanMention: Codable, Hashable, Sendable {
 /// Mentions in rendered text (ui/src/lib/chat/human-mentions.ts). Only a recorded span over a visible
 /// "@Name" is a mention; typed "@here" or "@name" alone stays text.
 enum ChatHumanMentions {
-    static let scheme = "o-mention"
+    static let scheme = "aurotrone-mention"
 
     /// The message text with each valid mention as a link the renderer draws as a chip.
-    static func markdown(_ text: String, mentions: [OChatHumanMention]?) -> String {
+    static func markdown(_ text: String, mentions: [AurotroneChatHumanMention]?) -> String {
         guard let mentions, !mentions.isEmpty else { return text }
         let units = Array(text.utf16)
         var output = ""
@@ -51,7 +51,7 @@ enum ChatHumanMentions {
 
     /// ui/src/lib/chat/human-mentions.ts `isHumanMention`.
     private static func isValid(
-        _ mention: OChatHumanMention,
+        _ mention: AurotroneChatHumanMention,
         in units: [UInt16],
         after previousEnd: Int) -> Bool
     {

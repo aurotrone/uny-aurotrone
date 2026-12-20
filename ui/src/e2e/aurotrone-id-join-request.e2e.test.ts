@@ -17,10 +17,10 @@ async function openControlUi(page: Page) {
   const now = Math.floor(Date.now() / 1000);
   const gateway = await installMockGateway(page, {
     sessionKey: "agent:main:join-request-proof",
-    oIdEnabled: true,
-    featureMethods: [...defaultControlUiFeatureMethods, "oId.status", "oId.people"],
+    aurotroneIdEnabled: true,
+    featureMethods: [...defaultControlUiFeatureMethods, "aurotroneId.status", "aurotroneId.people"],
     methodResponses: {
-      "oId.people": {
+      "aurotroneId.people": {
         link: {
           linked: true,
           invites: [
@@ -38,7 +38,7 @@ async function openControlUi(page: Page) {
           ],
         },
       },
-      "oId.status": {
+      "aurotroneId.status": {
         status: { state: "on", tunnel: { state: "running", relayOnline: true } },
         channel: "local_operator",
         owner: true,
@@ -48,8 +48,8 @@ async function openControlUi(page: Page) {
     },
   });
   await page.goto(new URL("new", suite.server.baseUrl).href);
-  await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
-  await gateway.waitForRequest("oId.status");
+  await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
+  await gateway.waitForRequest("aurotroneId.status");
 }
 
 async function capture(page: Page, name: string) {
@@ -64,7 +64,7 @@ suite.define(() => {
   it("prompts an owner about a join request and lists it in the Inbox", async () => {
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       await openControlUi(page);
-      const prompt = page.locator("o-modal-dialog .exec-approval-card");
+      const prompt = page.locator("aurotrone-modal-dialog .exec-approval-card");
       await expect
         .poll(() => prompt.locator(".exec-approval-title").textContent())
         .toBe("Ada Lovelace asked to join");
@@ -75,8 +75,8 @@ suite.define(() => {
       await prompt.getByRole("button", { name: "Later" }).click();
       await expect.poll(() => prompt.count()).toBe(0);
 
-      await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
-      const row = page.locator('[data-attention-kind="AurotroneIdRequest"]');
+      await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
+      const row = page.locator('[data-attention-kind="openAuroIdRequest"]');
       await expect.poll(() => row.textContent()).toContain("Ada Lovelace asked to join");
       expect(await row.textContent()).toContain("3d left to decide");
       await capture(page, "inbox");
@@ -98,9 +98,9 @@ suite.define(() => {
       expect(labelFits).toBe(true);
       await page.setViewportSize(desktop);
       await page.reload();
-      await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
+      await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
       expect(page.url()).toBe(requestUrl);
-      await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
+      await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
       await expect.poll(() => row.count()).toBe(1);
       expect(await prompt.count()).toBe(0);
     });

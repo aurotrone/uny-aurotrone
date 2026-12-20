@@ -20,24 +20,24 @@ import { publishVerifiedSqliteFile } from "../infra/sqlite-snapshot.js";
 import { decodeUtf8Chunks } from "../infra/utf8-input.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { defaultRuntime } from "../runtime.js";
-import { assertOAgentDatabaseOwner } from "../state/o-agent-db-maintenance.js";
+import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
 import {
   assertAgentSchemaVersion,
   assertSupportedAgentSchemaVersion,
-  getOAgentMigrationSchema,
-} from "../state/o-agent-db-schema-helpers.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+  getAurotroneAgentMigrationSchema,
+} from "../state/aurotrone-agent-db-schema-helpers.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  getOStateReplaySchema,
-  AurotroneStateMigrationAssertions,
-} from "../state/o-state-db-maintenance.js";
+  getAurotroneStateReplaySchema,
+  openAuroStateMigrationAssertions,
+} from "../state/aurotrone-state-db-maintenance.js";
 import {
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
-} from "../state/o-state-db-schema-version.js";
+} from "../state/aurotrone-state-db-schema-version.js";
 import { gitBackupRedaction, redactGitBackupRow } from "./git-backup-sanitizer.js";
 import { hashSnapshotArtifact } from "./manifest.js";
-import { buildSnapshotValidator } from "./o-snapshot-copy.js";
+import { buildSnapshotValidator } from "./aurotrone-snapshot-copy.js";
 import { assertFreshRestoreTarget, assertNoSqliteSidecarsSync } from "./restore-paths.js";
 import { SNAPSHOT_SQLITE_FILENAME } from "./snapshot-provider.js";
 import { encodeSqliteValue, escapedSqliteText } from "./sqlite-cell-codec.js";
@@ -463,7 +463,7 @@ function validateRestoredOwner(
     return;
   }
   if (identity.role === "agent") {
-    assertOAgentDatabaseOwner(database, {
+    assertAurotroneAgentDatabaseOwner(database, {
       agentId: identity.agentId,
       pathname: databasePath,
     });
@@ -471,11 +471,11 @@ function validateRestoredOwner(
     assertAgentSchemaVersion(
       database,
       { agentId: identity.agentId, pathname: databasePath, version: userVersion },
-      getOAgentMigrationSchema(userVersion),
+      getAurotroneAgentMigrationSchema(userVersion),
     );
   } else {
     assertSupportedStateSchemaVersion(database, databasePath);
-    const historicalAssertion = AurotroneStateMigrationAssertions.get(
+    const historicalAssertion = openAuroStateMigrationAssertions.get(
       readStateSchemaContentVersion(database),
     );
     if (historicalAssertion) {
@@ -651,9 +651,9 @@ export async function restoreGitBackupDirectory(params: {
     database.exec(`PRAGMA user_version = ${manifest.userVersion};`);
     const ownerSchema =
       restoreIdentity.role === "global"
-        ? getOStateReplaySchema(database, { includeVersionLazyAdditiveTables: false })
+        ? getAurotroneStateReplaySchema(database, { includeVersionLazyAdditiveTables: false })
         : restoreIdentity.role === "agent"
-          ? getOAgentMigrationSchema(manifest.userVersion)
+          ? getAurotroneAgentMigrationSchema(manifest.userVersion)
           : undefined;
     if (
       ownerSchema &&

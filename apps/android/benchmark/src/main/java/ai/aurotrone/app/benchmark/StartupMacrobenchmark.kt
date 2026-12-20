@@ -1,4 +1,4 @@
-package ai.o.app.benchmark
+package ai.aurotrone.app.benchmark
 
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric

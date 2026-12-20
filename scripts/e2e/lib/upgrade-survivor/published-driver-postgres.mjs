@@ -24,11 +24,11 @@ fs.mkdirSync(artifacts, { recursive: true });
 process.umask(0o077);
 
 process.exitCode = await runCancelableCommand(async (signal) => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "o-published-postgres-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-published-postgres-"));
   const state = path.join(home, "state");
   const prefix = path.join(home, "npm");
   const bin = path.join(prefix, "bin");
-  const packageRoot = path.join(prefix, "lib/node_modules/o");
+  const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
   const cli = path.join(bin, "aurotrone");
   const configFile = path.join(state, "aurotrone.json");
   const env = {
@@ -76,7 +76,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
     await run("install-driver", "npm", [
       "install",
       "--global",
-      `o@${baseline}`,
+      `aurotrone@${baseline}`,
       "--no-audit",
       "--no-fund",
     ]);
@@ -240,14 +240,14 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       try {
         const stores = {};
         for (const [role, file] of [
-          ["state", "state/o.sqlite"],
-          ["agent", "agents/main/agent/o-agent.sqlite"],
+          ["state", "state/aurotrone.sqlite"],
+          ["agent", "agents/main/agent/aurotrone-agent.sqlite"],
         ]) {
           const local = new DatabaseSync(path.join(state, file), { readOnly: true });
           let anchor;
           try {
             anchor = local
-              .prepare("SELECT engine, schema, store_id FROM o_engine_anchor")
+              .prepare("SELECT engine, schema, store_id FROM aurotrone_engine_anchor")
               .get();
           } finally {
             local.close();
@@ -286,7 +286,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
     const after = await inspectStores("after");
     for (const role of ["state", "agent"]) {
       assert.equal(after[role].storeId, before[role].storeId);
-      assert.equal(after[role].version, targetManifest.o.schemaVersions[role]);
+      assert.equal(after[role].version, targetManifest.aurotrone.schemaVersions[role]);
     }
     await withGateway("after", targetBuild, assertPublishedData);
     console.log(

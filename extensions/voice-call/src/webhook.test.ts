@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import type { IncomingMessage } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import type { RealtimeTranscriptionProviderPlugin } from "o/plugin-sdk/realtime-transcription";
-import * as webhookRequestGuards from "o/plugin-sdk/webhook-request-guards";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { RealtimeTranscriptionProviderPlugin } from "aurotrone/plugin-sdk/realtime-transcription";
+import * as webhookRequestGuards from "aurotrone/plugin-sdk/webhook-request-guards";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { normalizeVoiceCallConfig } from "./config.js";
 import type { CallManager } from "./manager.js";

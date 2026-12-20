@@ -1,8 +1,8 @@
 import {
-  startOCrablineAdapter,
-  type StartOCrablineAdapterParams,
+  startAurotroneCrablineAdapter,
+  type StartAurotroneCrablineAdapterParams,
 } from "@aurotrone/crabline";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { telegramApi } from "./crabline-transport.test-support.js";
@@ -13,7 +13,7 @@ vi.mock("@aurotrone/crabline", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@aurotrone/crabline")>();
   return {
     ...actual,
-    startOCrablineAdapter: vi.fn(actual.startOCrablineAdapter),
+    startAurotroneCrablineAdapter: vi.fn(actual.startAurotroneCrablineAdapter),
   };
 });
 
@@ -25,7 +25,7 @@ const REJECTED_MARKER = "rejected lifecycle marker";
 const REJECTED_TEXT = `${REJECTED_MARKER}${"x".repeat(4097)}`;
 const FINAL_TEXT = "accepted final marker";
 
-type Observer = NonNullable<StartOCrablineAdapterParams["onEvent"]>;
+type Observer = NonNullable<StartAurotroneCrablineAdapterParams["onEvent"]>;
 type Sequence = Awaited<ReturnType<NonNullable<QaTransportAdapter["waitForOutboundSequence"]>>>;
 type TelegramFixture = {
   transport: QaTransportAdapter;
@@ -45,7 +45,7 @@ async function withTelegramTransport(run: (fixture: TelegramFixture) => Promise<
     });
     const transport = created.adapter;
     try {
-      const observe = vi.mocked(startOCrablineAdapter).mock.calls.at(-1)?.[0].onEvent;
+      const observe = vi.mocked(startAurotroneCrablineAdapter).mock.calls.at(-1)?.[0].onEvent;
       const api = telegramApi(transport);
       if (!observe || !transport.waitForOutboundSequence) {
         throw new Error("Crabline Telegram lifecycle fixture is incomplete");

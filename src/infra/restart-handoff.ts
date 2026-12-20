@@ -7,13 +7,13 @@ import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { truncateOptionalText } from "../shared/text-truncate.js";
 import {
-  executeExistingOStateRead,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  executeExistingAurotroneStateRead,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -43,7 +43,7 @@ const MAX_PROCESS_INSTANCE_ID_LENGTH = 120;
 const MAX_REASON_LENGTH = 200;
 
 const handoffLog = createSubsystemLogger("restart-handoff");
-type GatewayRestartHandoffDatabase = Pick<OStateKyselyDatabase, "gateway_restart_handoff">;
+type GatewayRestartHandoffDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_handoff">;
 type GatewayRestartHandoffRow = Omit<
   Selectable<GatewayRestartHandoffDatabase["gateway_restart_handoff"]>,
   "handoff_key" | "updated_at_ms"
@@ -253,7 +253,7 @@ export function selectGatewayRestartHandoffRowSync(
 function readGatewayRestartHandoffRowSync(env: NodeJS.ProcessEnv) {
   try {
     return (
-      withExistingOStateDatabaseReadOnly(
+      withExistingAurotroneStateDatabaseReadOnly(
         ({ db }) => selectGatewayRestartHandoffRowSync(db),
         { env },
       ) ?? null
@@ -307,14 +307,14 @@ export async function writeGatewayRestartHandoff(
     ...(restartTrace ? { restartTrace } : {}),
   };
 
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const check = () => {
     context.admission.assertCurrent();
     assertCurrent?.();
   };
   let admission: SqliteWorkerOperationAdmission | undefined;
   try {
-    await runOStateWorkerOperation(
+    await runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "restartLifecycle.writeHandoff", input: payload }),
       {
@@ -356,7 +356,7 @@ export async function readGatewayRestartHandoff(
   now = Date.now(),
 ): Promise<GatewayRestartHandoff | null> {
   try {
-    const result = await executeExistingOStateRead(
+    const result = await executeExistingAurotroneStateRead(
       { env },
       { type: "restartLifecycle.readHandoff", input: undefined },
       { snapshotPreparation: "awaited" },
@@ -381,7 +381,7 @@ export function consumeGatewayRestartHandoffSync(opts: {
   if (expectedPid === null) {
     throw new Error("expectedPid must be a positive safe integer");
   }
-  return runOStateWriteTransaction(({ db }) => {
+  return runAurotroneStateWriteTransaction(({ db }) => {
     const now = Date.now();
     const stateDb = getNodeSqliteKysely<GatewayRestartHandoffDatabase>(db);
     const row = selectGatewayRestartHandoffRowSync(db);

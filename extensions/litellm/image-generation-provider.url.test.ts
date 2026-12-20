@@ -1,12 +1,12 @@
-import "o/plugin-sdk/image-generation";
-import "o/plugin-sdk/provider-http";
-import type { ImageGenerationRequest } from "o/plugin-sdk/image-generation";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import "aurotrone/plugin-sdk/image-generation";
+import "aurotrone/plugin-sdk/provider-http";
+import type { ImageGenerationRequest } from "aurotrone/plugin-sdk/image-generation";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildLitellmImageGenerationProvider } from "./image-generation-provider.js";
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "fixture-provider-key", mode: "api-key" }),
 }));
 

@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.createChatController
-import ai.o.app.gateway.resolveGatewaySourcePreviewConfig
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.createChatController
+import ai.aurotrone.app.gateway.resolveGatewaySourcePreviewConfig
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -157,7 +157,7 @@ class ChatSourcePreviewsTest {
           listOf(JsonObject(valid + ("isError" to JsonPrimitive(true)))),
           listOf(call, valid),
           listOf(result(JsonObject(search() - "externalContent"))),
-          listOf(JsonObject(valid + ("__o" to buildJsonObject { put("runId", JsonPrimitive("other-run")) }))),
+          listOf(JsonObject(valid + ("__aurotrone" to buildJsonObject { put("runId", JsonPrimitive("other-run")) }))),
           listOf(JsonObject(valid + ("provenance" to buildJsonObject { put("kind", JsonPrimitive("internal_system")) }))),
         )
       for (rows in invalid) assertTrue(rows.toString(), previews(rows).isEmpty())
@@ -314,7 +314,7 @@ class ChatSourcePreviewsTest {
       assertEquals("A quiet route beside the inlet.", snippet.excerpt)
       assertEquals(false, snippet.pageExcerpt)
       // A spilled fetch's bare notice and a clipped envelope are not page prose.
-      val notice = "[Full output: /tmp/o-web-fetch-${"x".repeat(60)}.txt]"
+      val notice = "[Full output: /tmp/aurotrone-web-fetch-${"x".repeat(60)}.txt]"
       val spilled =
         JsonObject(
           fetch() + ("text" to JsonPrimitive(notice)) + ("spill" to buildJsonObject { put("path", JsonPrimitive("/tmp/x")) }),

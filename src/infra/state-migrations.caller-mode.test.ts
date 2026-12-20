@@ -4,14 +4,14 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginSetupModule from "../plugins/plugin-setup-module.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import {
   createCallerModeSnapshot,
@@ -32,7 +32,7 @@ function sha256(value: string | Buffer): string {
 }
 
 async function makeFixture() {
-  const root = await tempDirs.make("o-doctor-caller-mode-");
+  const root = await tempDirs.make("aurotrone-doctor-caller-mode-");
   const symlinkType = process.platform === "win32" ? "junction" : "dir";
   for (const candidateRoot of [root, path.join(root, "candidate")]) {
     fs.mkdirSync(candidateRoot, { recursive: true });
@@ -46,8 +46,8 @@ async function makeFixture() {
 }
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
   vi.restoreAllMocks();
 });
@@ -63,7 +63,7 @@ it("derives bundled migration authority from the supplied candidate root", async
       version: "0.0.0-test",
       aurotrone: { extensions: ["./index.js"] },
     },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: "candidate-only",
       configSchema: {},
       doctorContract: { stateMigrations: [{ id: "candidate-state" }] },
@@ -95,7 +95,7 @@ it("derives bundled migration authority from the supplied candidate root", async
   );
   expect(pluginLoader).not.toHaveBeenCalled();
   expect(snapshotFiles(fixture.root)).toEqual(before);
-  expect(fs.existsSync(resolveOStateSqlitePath(fixture.env))).toBe(false);
+  expect(fs.existsSync(resolveAurotroneStateSqlitePath(fixture.env))).toBe(false);
 });
 
 it("binds an ordinary -shm file when its unsuffixed sibling is a directory", async () => {
@@ -117,7 +117,7 @@ it("binds plan targets and identity to every resolved copied config input", asyn
   const fixture = await makeFixture();
   const intermediatePath = path.join(fixture.root, "planner-base.json");
   const includePath = path.join(fixture.root, "planner-agents.json");
-  const configFor = (agentId: string): OConfig => ({
+  const configFor = (agentId: string): AurotroneConfig => ({
     agents: { ownership: "explicit", entries: { [agentId]: {} } },
   });
   fs.writeFileSync(fixture.configPath, '{"$include":"./planner-base.json"}\n');
@@ -145,7 +145,7 @@ it("binds plan targets and identity to every resolved copied config input", asyn
       kind: "path",
       path: path.join(fixture.stateDir, "agents", agentId, "sessions/sessions.json"),
     },
-    { kind: "sqlite", path: resolveOStateSqlitePath(fixture.env) },
+    { kind: "sqlite", path: resolveAurotroneStateSqlitePath(fixture.env) },
   ];
   for (const stepId of configStepIds) {
     expect.soft(byId(first.steps, stepId)?.source).toEqual(expect.arrayContaining(configSources));
@@ -187,9 +187,9 @@ it.each(["AUROTRONE_AGENT_DIR", "PI_CODING_AGENT_DIR"] as const)(
   "excludes copied %s agent inputs without overriding live shared-auth authority",
   async (overrideKey) => {
     const fixture = await makeFixture();
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     fs.writeFileSync(fixture.configPath, `${JSON.stringify(cfg)}\n`);
-    openOStateDatabase({ env: fixture.env });
+    openAurotroneStateDatabase({ env: fixture.env });
     const legacyAgentDir = path.join(fixture.stateDir, "agent");
     const legacySessionStorePath = path.join(fixture.stateDir, "sessions/sessions.json");
     for (const [file, value] of [
@@ -199,7 +199,7 @@ it.each(["AUROTRONE_AGENT_DIR", "PI_CODING_AGENT_DIR"] as const)(
       writeFixtureFile(file, `${JSON.stringify(value)}\n`);
     }
     const externalAgentDir = path.join(fixture.root, `custom-${overrideKey.toLowerCase()}`);
-    const externalDatabasePath = path.join(externalAgentDir, "o-agent.sqlite");
+    const externalDatabasePath = path.join(externalAgentDir, "aurotrone-agent.sqlite");
     fs.mkdirSync(externalAgentDir, { recursive: true });
     for (const suffix of sqliteSuffixes) {
       fs.writeFileSync(`${externalDatabasePath}${suffix}`, `external${suffix}\n`);
@@ -307,7 +307,7 @@ it("keeps an unbound configured agent database unopened during copied-state plan
         CREATE TABLE external_probe (value TEXT NOT NULL);
         INSERT INTO external_probe(value) VALUES ('initial');
       `);
-    const cfg: OConfig = { session: { store: externalDatabasePath } };
+    const cfg: AurotroneConfig = { session: { store: externalDatabasePath } };
     fs.writeFileSync(fixture.configPath, `${JSON.stringify(cfg)}\n`);
     const snapshotExternalArtifacts = () =>
       Object.fromEntries(

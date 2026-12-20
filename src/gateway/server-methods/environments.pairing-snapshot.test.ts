@@ -3,11 +3,11 @@ import { withTestTimeout } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { persistDevicePairingStoreState } from "../../infra/device-pairing-store.js";
 import { withPairedDeviceRecords } from "../../infra/device-pairing.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { callEnvironmentMethod, pairedNodeDevice } from "./environments.test-support.js";
 
 it("serves committed environment inventory while a pairing update awaits cleanup", async () => {
-  const state = await createOTestState({ label: "environment-pairing-snapshot" });
+  const state = await createAurotroneTestState({ label: "environment-pairing-snapshot" });
   const device = pairedNodeDevice("node-snapshot", {
     displayName: "Committed node",
     sessionHost: true,

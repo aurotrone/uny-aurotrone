@@ -4,7 +4,7 @@ import { createDeferred, nextEventLoopTurn, withinTest } from "../../test/helper
 import { withTimeout } from "../infra/fs-safe.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -30,17 +30,17 @@ import type { CronJob } from "./types.js";
 
 const sqliteTransactionLabels = vi.hoisted(() => [] as string[]);
 
-vi.mock("../state/o-state-db.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/o-state-db.js")>();
-  const runOStateWriteTransaction: typeof actual.runOStateWriteTransaction = (
+vi.mock("../state/aurotrone-state-db.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/aurotrone-state-db.js")>();
+  const runAurotroneStateWriteTransaction: typeof actual.runAurotroneStateWriteTransaction = (
     operation,
     options,
     transactionOptions,
   ) => {
     sqliteTransactionLabels.push(transactionOptions?.operationLabel ?? "state.write");
-    return actual.runOStateWriteTransaction(operation, options, transactionOptions);
+    return actual.runAurotroneStateWriteTransaction(operation, options, transactionOptions);
   };
-  return { ...actual, runOStateWriteTransaction };
+  return { ...actual, runAurotroneStateWriteTransaction };
 });
 
 const { makeStorePath } = createCronStoreHarness();
@@ -104,7 +104,7 @@ async function readResponsiveCronSnapshot(cron: CronService) {
     message: "cron.status during service work timed out",
   });
   expect(status).toMatchObject({ enabled: true, storage: "sqlite", jobs: 1 });
-  expect(status.sqlitePath).toContain("o.sqlite");
+  expect(status.sqlitePath).toContain("aurotrone.sqlite");
   expect(status.storePath).toBe(status.sqlitePath);
   if (status.nextWakeAtMs !== null) {
     expect(status.nextWakeAtMs).toBeTypeOf("number");
@@ -138,8 +138,8 @@ function systemEventJob(id: string, schedule: CronJob["schedule"]) {
 
 function observeSchedulerRefreshes(holdReply?: (input: unknown) => Promise<void> | undefined) {
   const refreshes: Promise<unknown>[] = [];
-  const createLease = stateWorker.createOStateWorkerLease;
-  vi.spyOn(stateWorker, "createOStateWorkerLease").mockImplementation((...args) => {
+  const createLease = stateWorker.createAurotroneStateWorkerLease;
+  vi.spyOn(stateWorker, "createAurotroneStateWorkerLease").mockImplementation((...args) => {
     const lease = createLease(...args);
     const execute = lease.execute;
     vi.spyOn(lease, "execute").mockImplementation((command) => {
@@ -243,7 +243,7 @@ describe("CronService read operations", () => {
     await cron.status();
     sqliteTransactionLabels.length = 0;
     maintenance.mockClear();
-    const worker = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+    const worker = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
     for (const completed of [false, true]) {
       if (completed) {
         await expect(cron.run(jobs[0]!.id, "force")).resolves.toEqual({ ok: true, ran: true });

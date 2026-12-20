@@ -8,7 +8,7 @@ title: "Cloudflare Tunnel and Access"
 ---
 
 Run the Gateway on loopback, publish it through a Cloudflare Tunnel, and let Cloudflare
-Access authenticate every request before it reaches O. The Gateway keeps
+Access authenticate every request before it reaches Aurotrone. The Gateway keeps
 `gateway.bind: "loopback"`, so no port is exposed and no inbound firewall rule is
 needed; `cloudflared` dials out from the host.
 
@@ -110,7 +110,7 @@ until you explicitly trust one Access issuer, identity-provider ID, and claim na
         cloudflareAccessOidc: {
           issuer: "https://example.cloudflareaccess.com",
           providerId: "your-access-identity-provider-id",
-          githubAccountIdClaim: "https://o.ai/github-account-id",
+          githubAccountIdClaim: "https://aurotrone.ai/github-account-id",
         },
       },
     },
@@ -262,7 +262,7 @@ cost is that the node needs those two values before the join command, so a join 
 longer paste-and-go on its own.
 
 **Alternative: exempt the self-authenticating routes.** Allow `/j/*` and
-`/__o__/worker` without Access identity, keeping WebSocket upgrade enabled on the
+`/__aurotrone__/worker` without Access identity, keeping WebSocket upgrade enabled on the
 worker route. Both enforce their own short-lived credentials — a join code is single-use
 with a TTL, rate-limited per IP, and answers failures with an opaque 404; worker admission
 carries its own expiring credential. This keeps join links paste-and-go, at the cost of

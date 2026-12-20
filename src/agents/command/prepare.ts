@@ -9,7 +9,7 @@ import {
 import { formatCliCommand } from "../../cli/command-format.js";
 import { assertAgentInitializationCompleteInWorker } from "../../config/sessions/agent-initialization.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareSessionDelegatedOperatorAuthority } from "../../gateway/session-delegated-operator-source.js";
 import { createAbortError } from "../../infra/abort-signal.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
@@ -69,7 +69,7 @@ import { resolveSession } from "./session.js";
 import type { AgentCommandOpts } from "./types.js";
 
 export type PreparedAgentCommandRuntimeContext = Readonly<{
-  config: OConfig;
+  config: AurotroneConfig;
   pluginGeneration: PreparedModelRuntimePluginGeneration;
   freshChild?: boolean;
 }>;

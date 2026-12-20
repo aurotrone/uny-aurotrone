@@ -3,7 +3,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { formatCliCommand } from "../cli/command-format.js";
 import { splitArgsPreservingQuotes } from "../daemon/arg-split.js";
 import { parseWindowsNativeCommandLine } from "../process/windows-command-line.js";
-import { classifyOArgv } from "./gateway-process-argv.js";
+import { classifyAurotroneArgv } from "./gateway-process-argv.js";
 import { parseTcpListenerEndpoint } from "./ports-netstat.js";
 import type { PortListener, PortListenerKind, PortUsage } from "./ports-types.js";
 
@@ -17,7 +17,7 @@ export function classifyPortListener(listener: PortListener): PortListenerKind {
       ? (parseWindowsNativeCommandLine(listener.commandLine) ?? [])
       : splitArgsPreservingQuotes(listener.commandLine, { escapeMode: "backslash-quote-only" })
     : [listener.command ?? ""];
-  if (classifyOArgv(argv, { command: "gateway", pid: listener.pid }).kind === "aurotrone") {
+  if (classifyAurotroneArgv(argv, { command: "gateway", pid: listener.pid }).kind === "aurotrone") {
     return "gateway";
   }
   const executable = normalizeLowercaseStringOrEmpty(argv[0] ?? "");

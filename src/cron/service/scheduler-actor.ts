@@ -9,12 +9,12 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { registerOStateDatabaseAsyncResource } from "../../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
-  createOStateWorkerLease,
-  type OStateWorkerLease,
-} from "../../state/o-state-worker-store.js";
+  createAurotroneStateWorkerLease,
+  type AurotroneStateWorkerLease,
+} from "../../state/aurotrone-state-worker-store.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { getCronJobsStoreRevision } from "../store.js";
 import type {
@@ -39,9 +39,9 @@ import { noteLoadedCronStoreCommit, runPostPersistCronNotifications } from "./st
 
 type ActorConnection = {
   assertCurrent: () => void;
-  lease?: OStateWorkerLease;
-  borrowedLease?: OStateWorkerLease;
-  acquireLease: () => OStateWorkerLease;
+  lease?: AurotroneStateWorkerLease;
+  borrowedLease?: AurotroneStateWorkerLease;
+  acquireLease: () => AurotroneStateWorkerLease;
   channel: BroadcastChannel;
   channelName: string;
   unsubscribe: () => void;
@@ -110,7 +110,7 @@ function executeScheduler(
 async function releaseEmptyLease(
   state: CronServiceState,
   connection: ActorConnection,
-  lease: OStateWorkerLease,
+  lease: AurotroneStateWorkerLease,
   result: CronSchedulerResult,
 ) {
   if (
@@ -126,7 +126,7 @@ async function releaseEmptyLease(
   }
 }
 
-async function releaseBorrowedLease(connection: ActorConnection, lease: OStateWorkerLease) {
+async function releaseBorrowedLease(connection: ActorConnection, lease: AurotroneStateWorkerLease) {
   try {
     await lease.release();
   } finally {
@@ -181,14 +181,14 @@ export async function startCronScheduler(
   if (connections.has(state)) {
     return false;
   }
-  const channelName = `o.cron.${randomUUID()}`;
+  const channelName = `aurotrone.cron.${randomUUID()}`;
   const generation = state.lifecycleGeneration;
   const storeKey = state.deps.storeKey;
   const channel = new BroadcastChannel(channelName);
   channel.unref();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const acquireLease = () => {
-    const lease = createOStateWorkerLease(
+    const lease = createAurotroneStateWorkerLease(
       context,
       async (scope) => {
         await scope.execute({ type: "cron.schedulerStop", input: { storeKey, channelName } });
@@ -219,7 +219,7 @@ export async function startCronScheduler(
     () => refreshCronScheduler(state),
     () => drainCronRunQueue(state),
   );
-  connection.unregister = registerOStateDatabaseAsyncResource({
+  connection.unregister = registerAurotroneStateDatabaseAsyncResource({
     async close(identity) {
       if (identity && identity.key !== context.admission.identity.key) {
         return;

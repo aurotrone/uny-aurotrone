@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readConfigFileSnapshot } from "o/plugin-sdk/health";
-import type { MigrationPlan } from "o/plugin-sdk/plugin-entry";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
+import { readConfigFileSnapshot } from "aurotrone/plugin-sdk/health";
+import type { MigrationPlan } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { collectHermesProviders } from "./config-providers.js";
 import { resolveHermesModelRef } from "./model.js";
@@ -25,7 +25,7 @@ const endpoint = (base_url: string, model: string, transport?: string) => ({
 });
 function providers(
   plan: MigrationPlan,
-): NonNullable<NonNullable<OConfig["models"]>["providers"]> {
+): NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]> {
   return Object.assign(
     {},
     ...plan.items
@@ -50,7 +50,7 @@ describe("Hermes config migration", () => {
 memory: {provider: honcho, honcho: {project: hermes}}`,
     );
     await h.write("memories/MEMORY.md", "memory line\n");
-    const db = path.join(h.agentDir, "o-agent.sqlite");
+    const db = path.join(h.agentDir, "aurotrone-agent.sqlite");
     await writeFile(db, "not a SQLite database\n");
     const plan = await h.plan();
     expect(item(plan, "config:memory-plugin:honcho")?.status).toBe("planned");
@@ -432,7 +432,7 @@ describe("Hermes source encoding", () => {
     await writeFile(sourcePath, "");
     const bytes = Buffer.concat([Buffer.from(prefix), Buffer.from([0xff]), Buffer.from(suffix)]);
     await fs.writeFile(sourcePath, bytes);
-    const config: OConfig = { gateway: { mode: "local" } };
+    const config: AurotroneConfig = { gateway: { mode: "local" } };
     const before = structuredClone(config);
     await expect(h.import({ config })).rejects.toThrow(/UTF-8.*retry migration/s);
     expect(config).toEqual(before);

@@ -1,7 +1,7 @@
-import type { AuthorityState } from "../../../packages/o-id-protocol/src/index.js";
+import type { AuthorityState } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { runtimeConfigPublication } from "../../config/runtime-config-publication.js";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { linkCanonicalOIdUserProfile } from "../../state/user-profile-o-id.js";
+import type { linkCanonicalAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.js";
 import { isOperatorRoleEnforcedFor, operatorRoleSubject } from "../operator-role-enforcement.js";
 import {
   invalidateOperatorRolePolicy,
@@ -18,7 +18,7 @@ type MemberProfileDisplay = {
   effectiveRole?: string;
 };
 
-export type OIdMemberProfiles = {
+export type AurotroneIdMemberProfiles = {
   save: (input: {
     accountId: string;
     name?: string | null;
@@ -40,49 +40,49 @@ export type OIdMemberProfiles = {
   }) => Promise<{ id: string; displayName: string | null }>;
   deleteInvitePlaceholders: (profileIds: readonly string[]) => Promise<unknown>;
   link: (
-    input: Parameters<typeof linkCanonicalOIdUserProfile>[0],
-  ) => ReturnType<typeof linkCanonicalOIdUserProfile>;
+    input: Parameters<typeof linkCanonicalAurotroneIdUserProfile>[0],
+  ) => ReturnType<typeof linkCanonicalAurotroneIdUserProfile>;
 };
 
 export function createCanonicalMemberProfiles(
   onAccessReduced?: (profileId: string) => Promise<void>,
-): OIdMemberProfiles {
+): AurotroneIdMemberProfiles {
   return {
     async inviteProfiles() {
-      const { readOIdInviteProfiles } =
-        await import("../../state/user-profile-o-id.js");
-      return readOIdInviteProfiles();
+      const { readAurotroneIdInviteProfiles } =
+        await import("../../state/user-profile-aurotrone-id.js");
+      return readAurotroneIdInviteProfiles();
     },
     async ensureInvitePlaceholder(input) {
-      const { ensureCanonicalOIdInvitePlaceholder } =
+      const { ensureCanonicalAurotroneIdInvitePlaceholder } =
         await import("../../state/user-profile-writes.js");
-      return ensureCanonicalOIdInvitePlaceholder(input, {
+      return ensureCanonicalAurotroneIdInvitePlaceholder(input, {
         onCommitted: (id) => invalidateOperatorRolePolicy(id, { roleOnly: true }),
       });
     },
     async deleteInvitePlaceholders(profileIds) {
-      const { deleteCanonicalOIdInvitePlaceholders } =
+      const { deleteCanonicalAurotroneIdInvitePlaceholders } =
         await import("../../state/user-profile-writes.js");
-      return deleteCanonicalOIdInvitePlaceholders(
+      return deleteCanonicalAurotroneIdInvitePlaceholders(
         { profileIds },
         { onCommitted: (id) => invalidateOperatorRolePolicy(id, { roleOnly: true }) },
       );
     },
     async link(input) {
-      const { linkCanonicalOIdUserProfile } =
-        await import("../../state/user-profile-o-id.js");
-      return linkCanonicalOIdUserProfile(input);
+      const { linkCanonicalAurotroneIdUserProfile } =
+        await import("../../state/user-profile-aurotrone-id.js");
+      return linkCanonicalAurotroneIdUserProfile(input);
     },
     async save(input) {
-      const { ensureCanonicalUserProfileForOIdIdentity } =
-        await import("../../state/user-profile-o-id.js");
-      return ensureCanonicalUserProfileForOIdIdentity(input);
+      const { ensureCanonicalUserProfileForAurotroneIdIdentity } =
+        await import("../../state/user-profile-aurotrone-id.js");
+      return ensureCanonicalUserProfileForAurotroneIdIdentity(input);
     },
     async prepareRole(accountId, role, onlyIfUnassigned, membership, isCurrent = () => true) {
       const publication = runtimeConfigPublication.current;
-      const { ensureCanonicalUserProfileForOIdIdentity } =
+      const { ensureCanonicalUserProfileForAurotroneIdIdentity } =
         await import("../../state/user-profile-writes.js");
-      const profile = await ensureCanonicalUserProfileForOIdIdentity({ accountId });
+      const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId });
       const { prepareUserProfileRoleAuthority } =
         await import("../../state/user-channel-identity-operations.js");
       const target = await prepareUserProfileRoleAuthority(profile.id);
@@ -110,16 +110,16 @@ export function createCanonicalMemberProfiles(
         if (importingSources) {
           const { migrateLegacyMemberSessionSources } =
             await import("./member-source-role-import-sessions.js");
-          const { migrateSharedOIdMemberSources } =
+          const { migrateSharedAurotroneIdMemberSources } =
             await import("./member-source-role-import-shared.js");
           const input = { profileId: profile.id, accountId, role, policy };
           await migrateLegacyMemberSessionSources(input, config, assertCurrent);
-          await migrateSharedOIdMemberSources(input, assertCurrent);
+          await migrateSharedAurotroneIdMemberSources(input, assertCurrent);
         }
         let lostAccess: string | undefined;
         let changedProfile: string | undefined;
         const isMember = (members: AuthorityState["members"]) =>
-          target.oIdAccountIds?.some((id) => Object.hasOwn(members, id)) ?? false;
+          target.aurotroneIdAccountIds?.some((id) => Object.hasOwn(members, id)) ?? false;
         return {
           assignment: { accountId, profileId: profile.id, role, onlyIfUnassigned },
           assertCurrent,
@@ -128,8 +128,8 @@ export function createCanonicalMemberProfiles(
               before: isMember(membership.before),
               after: isMember(membership.after),
             };
-            const enforced = (oIdMember: boolean) =>
-              isOperatorRoleEnforcedFor(config, { profileId: change.profileId, oIdMember });
+            const enforced = (aurotroneIdMember: boolean) =>
+              isOperatorRoleEnforcedFor(config, { profileId: change.profileId, aurotroneIdMember });
             if (
               change.previousRole !== change.role ||
               enforced(transition.before) !== enforced(transition.after)
@@ -157,9 +157,9 @@ export function createCanonicalMemberProfiles(
       return undefined;
     },
     async read(accountIds) {
-      const { readOIdUserProfiles } =
-        await import("../../state/user-profile-o-id.js");
-      const profiles = await readOIdUserProfiles(accountIds);
+      const { readAurotroneIdUserProfiles } =
+        await import("../../state/user-profile-aurotrone-id.js");
+      const profiles = await readAurotroneIdUserProfiles(accountIds);
       const { prepareUserProfileRoleAuthority } =
         await import("../../state/user-channel-identity-operations.js");
       const config = getRuntimeConfigSnapshot() ?? {};
@@ -193,7 +193,7 @@ export const canonicalMemberProfiles = createCanonicalMemberProfiles();
 export async function retainMemberProfiles(
   previous: StoredAuro | undefined,
   next: StoredAuro,
-  profiles: OIdMemberProfiles,
+  profiles: AurotroneIdMemberProfiles,
   memberRolesEnabled: () => boolean,
   requestedRoles: ReadonlyMap<string, string> = new Map(),
 ): Promise<{ record: StoredAuro; roles: PreparedMemberRole[]; assertCurrent: () => void }> {

@@ -52,8 +52,8 @@ export async function resolveCiExtensionLintSelection(
         "scripts/ci-static-step.sh",
         "scripts/lib/plugin-sdk-entrypoints.json",
         "scripts/lib/plugin-sdk-private-local-only-subpaths.json",
-        "src/state/o-state-schema.sql",
-        "src/state/o-agent-schema.sql",
+        "src/state/aurotrone-state-schema.sql",
+        "src/state/aurotrone-agent-schema.sql",
       ].includes(file)
     ) {
       fullReasons.push(`lint or type policy: ${file}`);

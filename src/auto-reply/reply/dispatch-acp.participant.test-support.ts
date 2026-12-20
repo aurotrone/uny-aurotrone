@@ -4,14 +4,14 @@ import {
   listSessionParticipantsReadOnly,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 export async function expectAcpSessionParticipantInput(
   sessionKey: string,
   dispatch: () => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "codex-acp",
       env: state.env,
@@ -24,7 +24,7 @@ export async function expectAcpSessionParticipantInput(
     });
     await dispatch();
     await Promise.resolve();
-    await runOAgentWriteAdmission({ agentId: "codex-acp", env: state.env }, () => undefined);
+    await runAurotroneAgentWriteAdmission({ agentId: "codex-acp", env: state.env }, () => undefined);
     expect(listSessionParticipantsReadOnly(scope).get(sessionKey)).toHaveLength(1);
   });
 }

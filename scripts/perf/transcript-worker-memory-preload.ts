@@ -279,7 +279,7 @@ if (
         message &&
         typeof message === "object" &&
         "type" in message &&
-        message.type === "o.worker-task-port" &&
+        message.type === "aurotrone.worker-task-port" &&
         "port" in message &&
         message.port instanceof MessagePort
       ) {

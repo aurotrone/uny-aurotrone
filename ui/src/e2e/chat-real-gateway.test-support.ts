@@ -1,9 +1,9 @@
 import { expect } from "vitest";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 
 export function createChatGatewayInstance(options: {
   name: string;
@@ -19,7 +19,7 @@ export function createChatGatewayInstance(options: {
   config?: Record<string, unknown>;
   entrypoint?: string[];
 }) {
-  return createOTestInstance({
+  return createAurotroneTestInstance({
     name: options.name,
     entrypoint: options.entrypoint,
     env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
@@ -52,13 +52,13 @@ export function createChatGatewayInstance(options: {
   });
 }
 
-export async function runGatewayCli(instance: OTestInstance, args: string[]) {
+export async function runGatewayCli(instance: AurotroneTestInstance, args: string[]) {
   const result = await instance.cli(args);
   expect(result.code, result.stderr).toBe(0);
   return result.stdout;
 }
 
-export function connectChatGateway(instance: OTestInstance, signal: AbortSignal) {
+export function connectChatGateway(instance: AurotroneTestInstance, signal: AbortSignal) {
   return acquireGatewayTestClient(
     {
       url: instance.url,
@@ -80,7 +80,7 @@ export function connectChatGateway(instance: OTestInstance, signal: AbortSignal)
   );
 }
 
-export function createChatGatewayFixture(instance: () => OTestInstance) {
+export function createChatGatewayFixture(instance: () => AurotroneTestInstance) {
   let client: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
   return {
     resources: {
@@ -101,7 +101,7 @@ export function createChatGatewayFixture(instance: () => OTestInstance) {
 }
 
 export function callGateway(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   method: string,
   params: Record<string, unknown>,
 ) {
@@ -115,7 +115,7 @@ export function callGateway(
   ]);
 }
 
-export async function gatewayChatUrl(instance: OTestInstance, slug: string) {
+export async function gatewayChatUrl(instance: AurotroneTestInstance, slug: string) {
   const { browserUrl }: { browserUrl: string } = JSON.parse(
     await runGatewayCli(instance, ["dashboard", "--json"]),
   );

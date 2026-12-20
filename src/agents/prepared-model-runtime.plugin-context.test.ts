@@ -3,7 +3,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
@@ -15,7 +15,7 @@ import { prepareOwnedPluginLoadContext } from "./prepared-model-runtime.plugin-c
 afterEach(clearPluginMetadataLifecycleCaches);
 
 it("carries admitted activation decisions from activated config into a selected runtime", () => {
-  const config: OConfig = { plugins: { entries: { synthetic: {} } } };
+  const config: AurotroneConfig = { plugins: { entries: { synthetic: {} } } };
   const activatedConfig = structuredClone(config);
   activatedConfig.plugins!.entries!.synthetic!.enabled = true;
   const env = { AUROTRONE_ACTIVATION_TEST: "initial" };

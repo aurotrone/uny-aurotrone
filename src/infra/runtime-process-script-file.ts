@@ -15,13 +15,13 @@ export async function materializeRuntimeProcessScriptFileAsync(
   let directory: string;
   try {
     directory = await fsp.mkdtemp(
-      path.join(options.parentDirectory ?? os.tmpdir(), "o-script-"),
+      path.join(options.parentDirectory ?? os.tmpdir(), "aurotrone-script-"),
     );
   } catch (error) {
     if (options.parentDirectory !== undefined || process.platform === "win32") {
       throw error;
     }
-    directory = await fsp.mkdtemp(path.join("/tmp", "o-script-"));
+    directory = await fsp.mkdtemp(path.join("/tmp", "aurotrone-script-"));
   }
   const filename = path.join(directory, entry.fileName);
   let disposal: Promise<void> | undefined;
@@ -48,13 +48,13 @@ export function materializeRuntimeProcessScriptFile(
   let directory: string;
   try {
     directory = fs.mkdtempSync(
-      path.join(options.parentDirectory ?? os.tmpdir(), "o-script-"),
+      path.join(options.parentDirectory ?? os.tmpdir(), "aurotrone-script-"),
     );
   } catch (error) {
     if (options.parentDirectory !== undefined || process.platform === "win32") {
       throw error;
     }
-    directory = fs.mkdtempSync(path.join("/tmp", "o-script-"));
+    directory = fs.mkdtempSync(path.join("/tmp", "aurotrone-script-"));
   }
   const filename = path.join(directory, entry.fileName);
   let disposed = false;

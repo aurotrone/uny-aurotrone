@@ -1,8 +1,8 @@
 import Foundation
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     nonisolated static func encodeSessionSettingsExpectation(
-        _ expectation: OChatSessionSettingsExpectation?) -> String?
+        _ expectation: AurotroneChatSessionSettingsExpectation?) -> String?
     {
         guard let expectation,
               let data = try? JSONEncoder().encode(expectation)
@@ -11,11 +11,11 @@ extension OChatSQLiteTranscriptCache {
     }
 
     nonisolated static func decodeSessionSettingsExpectation(
-        _ raw: String?) throws -> OChatSessionSettingsExpectation?
+        _ raw: String?) throws -> AurotroneChatSessionSettingsExpectation?
     {
         guard let raw, !raw.isEmpty else { return nil }
         return try JSONDecoder().decode(
-            OChatSessionSettingsExpectation.self,
+            AurotroneChatSessionSettingsExpectation.self,
             from: Data(raw.utf8))
     }
 }

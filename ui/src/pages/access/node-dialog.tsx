@@ -254,7 +254,7 @@ function NodeDialogContent(props: NodeDialogProps) {
           This node invitation expired. Close this dialog and create a new invitation.
         </p>
       </Show>
-      <o-modal-actions class="exec-approval-actions">
+      <aurotrone-modal-actions class="exec-approval-actions">
         <button type="button" class="btn" onClick={() => props.onClose()}>
           Close
         </button>
@@ -286,19 +286,19 @@ function NodeDialogContent(props: NodeDialogProps) {
             Codes match — approve node
           </button>
         </Show>
-      </o-modal-actions>
+      </aurotrone-modal-actions>
     </div>
   );
 }
 
 export function NodeDialog(props: NodeDialogProps) {
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       label="Add node"
-      style={{ "--o-modal-width": "640px" }}
+      style={{ "--aurotrone-modal-width": "640px" }}
       onModal-cancel={() => props.onClose()}
     >
       <NodeDialogContent {...props} />
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }

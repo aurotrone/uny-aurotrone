@@ -1,7 +1,7 @@
 import { expectTypeOf } from "vitest";
 import type {
-  OPluginApi,
-  OPluginServiceContext,
+  AurotronePluginApi,
+  AurotronePluginServiceContext,
   PluginHookBeforeModelRequestEvent,
   PluginHookBeforeModelRequestResult,
   PluginMetricFamily,
@@ -13,7 +13,7 @@ import type {
 } from "../../src/plugin-sdk/plugin-entry.js";
 import type { PluginHookAgentTrigger } from "../../src/plugin-sdk/types.js";
 
-function registerScopedReplyHook(api: OPluginApi): void {
+function registerScopedReplyHook(api: AurotronePluginApi): void {
   api.on("before_agent_reply", async () => undefined, { eligibleTriggers: ["heartbeat", "cron"] });
 
   // @ts-expect-error Trigger eligibility is only supported for before_agent_reply.
@@ -22,7 +22,7 @@ function registerScopedReplyHook(api: OPluginApi): void {
   api.on("before_agent_reply", async () => undefined, { eligibleTriggers: [] });
 }
 
-function registerAuthorizedPromptHook(api: OPluginApi): void {
+function registerAuthorizedPromptHook(api: AurotronePluginApi): void {
   api.on(
     "before_prompt_build",
     async (_event, ctx) => {
@@ -44,8 +44,8 @@ void registerScopedReplyHook;
 void registerAuthorizedPromptHook;
 
 function registerNamedModelAndMetricsContracts(
-  api: OPluginApi,
-  ctx: OPluginServiceContext,
+  api: AurotronePluginApi,
+  ctx: AurotronePluginServiceContext,
 ) {
   api.on(
     "before_model_request",
@@ -72,7 +72,7 @@ function registerNamedModelAndMetricsContracts(
 
 void registerNamedModelAndMetricsContracts;
 
-expectTypeOf<OPluginApi["on"]>().toBeFunction();
+expectTypeOf<AurotronePluginApi["on"]>().toBeFunction();
 expectTypeOf<PluginHookAgentTrigger>().toEqualTypeOf<"cron" | "heartbeat" | "user">();
 expectTypeOf<WorkerMachineOption>().toEqualTypeOf<{
   readonly id: string;

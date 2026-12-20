@@ -16,7 +16,7 @@ import {
   resolveSubagentConfiguredModelSelection,
 } from "../agents/model-selection.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSubagentSessionKey } from "../routing/session-key.js";
 import { shouldPreserveSessionAuthProfileOverride } from "../sessions/auth-profile-preservation.js";
 import { ADMIN_SCOPE } from "./operator-scopes.js";
@@ -82,7 +82,7 @@ export function sessionCreatePolicyAdoptionError(
 
 async function existingSessionSelectionWouldChange(params: {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   catalogModel?: string;
   defaultModel: string | undefined;
   defaultProvider: string;

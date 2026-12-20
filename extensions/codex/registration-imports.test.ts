@@ -1,4 +1,4 @@
-import { findSourceImportBackedges } from "o/plugin-sdk/test-fixtures";
+import { findSourceImportBackedges } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 
 describe("Codex prepared-runtime registration import boundary", () => {
@@ -22,7 +22,7 @@ describe("Codex prepared-runtime registration import boundary", () => {
         "src/agents/provider-request-config.ts",
         "src/plugins/manifest-registry-installed.ts",
         "src/sessions/session-upstream-links.ts",
-        "src/state/o-state-db.ts",
+        "src/state/aurotrone-state-db.ts",
         "src/infra/net/undici-runtime.ts",
         "src/plugin-sdk/text-chunking.ts",
         "extensions/codex/src/app-server/protocol-validators.ts",

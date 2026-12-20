@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { migrateLegacyMediaPersistence } from "./state-migrations.media-persistence.js";
 import { createLegacyDatabaseFixture } from "./state-migrations.media-persistence.test-support.js";
 
 it.each(["database", "-wal", "-shm", "-journal", "archive"])(
   "preserves a misplaced database with divergent %s bytes",
   async (kind) => {
-    await withOTestState({ label: "owner-recovery-refusal" }, async (state) => {
+    await withAurotroneTestState({ label: "owner-recovery-refusal" }, async (state) => {
       const source = createLegacyDatabaseFixture({ env: state.env, eventsBySession: {} });
-      const target = state.statePath("agents", "cleaner", "agent", "o-agent.sqlite");
+      const target = state.statePath("agents", "cleaner", "agent", "aurotrone-agent.sqlite");
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(source, target);
       let evidencePath = target;
@@ -53,9 +53,9 @@ it.each(["database", "-wal", "-shm", "-journal", "archive"])(
 it.each(["symlink", "hardlink"])(
   "does not quarantine a %s alias as a copied database",
   async (kind) => {
-    await withOTestState({ label: "owner-recovery-alias" }, async (state) => {
+    await withAurotroneTestState({ label: "owner-recovery-alias" }, async (state) => {
       const source = createLegacyDatabaseFixture({ env: state.env, eventsBySession: {} });
-      const target = state.statePath("agents", "cleaner", "agent", "o-agent.sqlite");
+      const target = state.statePath("agents", "cleaner", "agent", "aurotrone-agent.sqlite");
       fs.mkdirSync(path.dirname(target), { recursive: true });
       if (kind === "symlink") {
         fs.symlinkSync(source, target);

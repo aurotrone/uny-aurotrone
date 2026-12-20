@@ -88,14 +88,14 @@ struct LicenseDocumentDetailView: View {
     var body: some View {
         ScrollView {
             Text(verbatim: self.document.body)
-                .font(OType.monoFootnote)
+                .font(AurotroneType.monoFootnote)
                 .foregroundStyle(.primary)
                 .textSelection(.enabled)
                 .accessibilityIdentifier("licenses-detail-text")
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(OProMetric.pagePadding)
+                .padding(AurotroneProMetric.pagePadding)
         }
-        .background(OProBackground())
+        .background(AurotroneProBackground())
         .navigationTitle(self.document.title)
         .navigationBarTitleDisplayMode(.inline)
     }

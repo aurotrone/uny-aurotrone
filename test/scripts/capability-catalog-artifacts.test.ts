@@ -26,9 +26,9 @@ it.each([
 ] as const)(
   "carries declarations into $runtimeFormat artifacts (browser: $browser)",
   ({ runtimeFormat, browser }) => {
-    const root = tempDirs.make("o-catalog-artifacts-");
+    const root = tempDirs.make("aurotrone-catalog-artifacts-");
     const plugin = path.join(root, "extensions", "catalog-fixture");
-    const readManifest = () => fs.readFileSync(path.join(plugin, "o.plugin.json"), "utf8");
+    const readManifest = () => fs.readFileSync(path.join(plugin, "aurotrone.plugin.json"), "utf8");
     const params = { repoRoot: root, packageDir: plugin };
     const manifest = {
       id: "catalog-fixture",
@@ -50,7 +50,7 @@ it.each([
     };
     writeFixtureFiles(root, { "package.json": { name: "aurotrone" } });
     writeFixtureFiles(plugin, {
-      "o.plugin.json": manifest,
+      "aurotrone.plugin.json": manifest,
       "package.json": {
         name: "@aurotrone/catalog-fixture",
         version: "2026.9.1",
@@ -81,7 +81,7 @@ it.each([
       : catalogs("./dist", extension);
     if (browser) {
       writeFixtureFiles(plugin, {
-        "dist/o.plugin.json": expected,
+        "dist/aurotrone.plugin.json": expected,
         ...emptyModules(plan.runtimeBuildOutputs),
       });
       const authoredBytes = readManifest();
@@ -99,7 +99,7 @@ it.each([
     expect(resolveAugmentedPluginNpmManifest(params).manifest).toMatchObject(expected);
 
     copyBundledPluginMetadata({ cwd: root, env: {} });
-    const emitted = readFixtureJson(root, "dist/extensions/catalog-fixture/o.plugin.json");
+    const emitted = readFixtureJson(root, "dist/extensions/catalog-fixture/aurotrone.plugin.json");
     expect(emitted).toMatchObject(browser ? expected : catalogs(".", extension));
     expect(JSON.parse(readManifest())).toEqual(manifest);
     expect(readFixtureJson(root, "dist/extensions/catalog-fixture/package.json").exports).toEqual({

@@ -142,7 +142,7 @@ export function UpdateRunView(props: {
     return props.run ? projectUpdateRun(props.run, props.connected, props.serving) : null;
   });
   return (
-    <o-update-run-view>
+    <aurotrone-update-run-view>
       <Show when={view()}>
         {(current) => (
           <section
@@ -298,6 +298,6 @@ export function UpdateRunView(props: {
           </section>
         )}
       </Show>
-    </o-update-run-view>
+    </aurotrone-update-run-view>
   );
 }

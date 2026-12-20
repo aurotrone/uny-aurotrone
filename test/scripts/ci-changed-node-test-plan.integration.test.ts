@@ -251,7 +251,7 @@ it.each(["node", "bun-all"])("keeps exact UI and core owners with %s timings", (
 it("keeps new-plugin, core, and manifest changes within the complete PR matrix cap", () => {
   const changedPaths = [
     "package.json",
-    "extensions/slack-huddles/o.plugin.json",
+    "extensions/slack-huddles/aurotrone.plugin.json",
     "extensions/slack-huddles/src/config.test.ts",
     "scripts/lib/official-external-plugin-catalog.json",
     "src/meeting-bot/status-call-source.ts",

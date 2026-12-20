@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveConfigWidePluginMetadataSnapshot } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { autoMigrateLegacyPluginDoctorState } from "../infra/state-migrations.plugin-doctor.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { clearPluginDoctorContractRegistryCache } from "./doctor-contract-registry.test-fixtures.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndexSync } from "./installed-plugin-index-store.js";
@@ -25,7 +25,7 @@ beforeEach(clearPluginMetadataLifecycleCaches);
 afterEach(() => {
   clearPluginDoctorContractRegistryCache();
   clearPluginMetadataLifecycleCaches();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -41,7 +41,7 @@ function migrationEnv(rootDir: string): NodeJS.ProcessEnv {
 
 describe("persisted plugin registry Doctor contract freshness", () => {
   it("persists a workspace registry without losing config-wide plugins or diagnostics", async () => {
-    const rootDir = tempDirs.make("o-plugin-registry-migration");
+    const rootDir = tempDirs.make("aurotrone-plugin-registry-migration");
     const stateDir = path.join(rootDir, "state");
     const primaryWorkspace = path.join(rootDir, "primary");
     const secondaryWorkspace = path.join(rootDir, "secondary");
@@ -62,7 +62,7 @@ describe("persisted plugin registry Doctor contract freshness", () => {
       });
     }
     const env = { ...migrationEnv(rootDir), AUROTRONE_HOME: rootDir };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -113,7 +113,7 @@ describe("persisted plugin registry Doctor contract freshness", () => {
   });
 
   it("replays state migrations after a Doctor-only contract change", async () => {
-    const rootDir = tempDirs.make("o-plugin-registry-migration");
+    const rootDir = tempDirs.make("aurotrone-plugin-registry-migration");
     const stateDir = path.join(rootDir, "state");
     const env = {
       ...migrationEnv(rootDir),

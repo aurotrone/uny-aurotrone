@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { onAgentEvent } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "o/plugin-sdk/session-transcript-runtime";
+import { onAgentEvent } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   hasCodexAppServerLiveThread,
@@ -1402,7 +1402,7 @@ describe("native pending assignment inventory through registered monitor admissi
       if (assignment !== "empty") {
         expect(notes[0]?.message).toMatchObject({
           role: "custom",
-          customType: "o.system-note",
+          customType: "aurotrone.system-note",
           display: true,
           content: expect.stringContaining(
             "A Codex subagent finished with status succeeded, but its result couldn't be delivered to this chat",

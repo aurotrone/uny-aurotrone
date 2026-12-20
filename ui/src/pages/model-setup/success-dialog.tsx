@@ -43,7 +43,7 @@ export function ModelSetupSuccessDialog(
             : t("modelSetup.success.openChat");
   return (
     <>
-      <o-modal-dialog
+      <aurotrone-modal-dialog
         prop:initialFocus={() => openChatButton}
         label={title()}
         description={description()}
@@ -98,7 +98,7 @@ export function ModelSetupSuccessDialog(
               </Show>
             </div>
           </div>
-          <o-modal-actions class="oc-dialog__footer model-setup-success__actions">
+          <aurotrone-modal-actions class="oc-dialog__footer model-setup-success__actions">
             {props.embedded && !utility() ? undefined : (
               <button type="button" class="btn" onClick={() => props.onSuccessClose()}>
                 {t("modelSetup.success.stayHere")}
@@ -118,9 +118,9 @@ export function ModelSetupSuccessDialog(
               {props.embedded && !utility() ? undefined : <Icon name="messageSquare" />}{" "}
               {actionLabel()}
             </button>
-          </o-modal-actions>
+          </aurotrone-modal-actions>
         </section>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     </>
   );
 }

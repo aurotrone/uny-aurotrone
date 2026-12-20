@@ -26,7 +26,7 @@ const connected = vi.fn();
 const disconnected = vi.fn();
 const changed = vi.fn<(host: Host, key: keyof Props) => void>();
 const Bridge = defineSolidBridge<Props, Methods>(
-  "o-solid-bridge-test",
+  "aurotrone-solid-bridge-test",
   (props, host) => {
     const local = { id: props.label };
     mounted(local);
@@ -96,7 +96,7 @@ function contextBridge(tag: string, textOnly = false) {
 
 it("runs Solid caller effects after the parent render completes", () => {
   const EffectBridge = defineSolidBridge<{ label: string }>(
-    "o-solid-effect-bridge-test",
+    "aurotrone-solid-effect-bridge-test",
     (props) => {
       const [label, setLabel] = createSignal("");
       createEffect(
@@ -162,7 +162,7 @@ it("reads the current owner commit only after the native bridge mounts", async (
   let ownerCompletion = Promise.resolve(true);
   const readOwnerCompletion = vi.fn(() => ownerCompletion);
   const CompletionBridge = defineSolidBridge<{ label: string }>(
-    "o-solid-completion-test",
+    "aurotrone-solid-completion-test",
     (props) => {
       ownerCompletion = pending.promise;
       return <output>{props.label}</output>;
@@ -190,7 +190,7 @@ it("reads the current owner commit only after the native bridge mounts", async (
 
 it("preserves enumerable declared props and their children value", async () => {
   const DeclaredChildren = defineSolidBridge<{ label: string; children: string; count: number }>(
-    "o-solid-declared-children-test",
+    "aurotrone-solid-declared-children-test",
     (props) => (
       <output>
         {Object.entries(props)
@@ -217,7 +217,7 @@ it("batches property bursts without invalidating unrelated Solid computations", 
   const counts = vi.fn((value: number) => value);
   let readLabel = () => "";
   const GranularBridge = defineSolidBridge<{ label: string; count: number }>(
-    "o-solid-granular-test",
+    "aurotrone-solid-granular-test",
     (props) => {
       readLabel = () =>
         createRoot((dispose) => {
@@ -324,7 +324,7 @@ it("uses a single Solid-owned host and preserves reactive props, children, event
       <span>{label()}</span>
     </Bridge>
   ));
-  expect(view.container.querySelectorAll("o-solid-bridge-test")).toHaveLength(1);
+  expect(view.container.querySelectorAll("aurotrone-solid-bridge-test")).toHaveLength(1);
   expect(mounted).toHaveBeenCalledTimes(1);
   expect(host?.className).toBe("direct");
   expect(connected).toHaveBeenCalledExactlyOnceWith(host);
@@ -357,7 +357,7 @@ it("accepts property publication while a Solid owner adopts a mounted bridge", a
 
 it("honors the public setter when updating an attribute", async () => {
   const SetterBridge = defineSolidBridge<{ label: string }>(
-    `o-solid-setter-${crypto.randomUUID()}`,
+    `aurotrone-solid-setter-${crypto.randomUUID()}`,
     (props, host) => {
       const property = Object.getOwnPropertyDescriptor(host, "label")!;
       Object.defineProperty(host, "label", {
@@ -379,7 +379,7 @@ it("honors the public setter when updating an attribute", async () => {
 
 it("provides the Solid application context, rebinds replacements, and unsubscribes", async () => {
   const { seen, connection, first, second, container, ContextBridge } = contextBridge(
-    "o-solid-context-test",
+    "aurotrone-solid-context-test",
   );
   document.body.append(container);
   const host = new ContextBridge.Element();
@@ -421,7 +421,7 @@ it("releases the old provider when a nearer provider takes over without moving t
     second,
     container: outer,
     ContextBridge,
-  } = contextBridge("o-solid-provider-handoff-test", true);
+  } = contextBridge("aurotrone-solid-provider-handoff-test", true);
   const inner = document.createElement("div");
   outer.append(inner);
   document.body.append(outer);
@@ -442,7 +442,7 @@ it("releases the old provider when a nearer provider takes over without moving t
 
 it("publishes an imperatively mounted page's layout traits to the existing shell owner", async () => {
   const LayoutBridge = defineSolidBridge(
-    "o-solid-native-layout-test",
+    "aurotrone-solid-native-layout-test",
     (props: { active: boolean }) => (
       <ShellLayoutBoundary traits={{ toolbarHeader: props.active }}>
         <h1>Page header</h1>

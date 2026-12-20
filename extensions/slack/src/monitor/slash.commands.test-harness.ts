@@ -1,14 +1,14 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { ChatCommandDefinition } from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { NativeCommandSpec } from "o/plugin-sdk/native-command-registry";
-import { clearPluginCommands, registerPluginCommand } from "o/plugin-sdk/plugin-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChatCommandDefinition } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { NativeCommandSpec } from "aurotrone/plugin-sdk/native-command-registry";
+import { clearPluginCommands, registerPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createEmptyPluginRegistry,
   getActivePluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import {
   firstCallPayload,
@@ -17,10 +17,10 @@ import {
   resetSlackSlashMocks,
 } from "./slash.test-harness.js";
 
-vi.mock("o/plugin-sdk/native-command-registry", async () => {
+vi.mock("aurotrone/plugin-sdk/native-command-registry", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/native-command-registry")
-  >("o/plugin-sdk/native-command-registry");
+    typeof import("aurotrone/plugin-sdk/native-command-registry")
+  >("aurotrone/plugin-sdk/native-command-registry");
   return {
     ...actual,
     loadCommandArgMenuModelCatalog: vi.fn(async () => []),
@@ -137,9 +137,9 @@ export function getSlackCommandFixtures() {
   return { pluginCommandFixtures, skillCommandFixtures };
 }
 
-vi.mock("o/plugin-sdk/command-auth-native", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/command-auth-native")>(
-    "o/plugin-sdk/command-auth-native",
+vi.mock("aurotrone/plugin-sdk/command-auth-native", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/command-auth-native")>(
+    "aurotrone/plugin-sdk/command-auth-native",
   );
   return {
     ...actual,
@@ -229,7 +229,7 @@ export function encodeValue(parts: {
 }
 
 export function createArgMenusHarness(
-  cfg: OConfig = { commands: { native: true, nativeSkills: false } },
+  cfg: AurotroneConfig = { commands: { native: true, nativeSkills: false } },
   scope?: {
     installationIdentity?:
       | { kind: "workspace"; teamId: string }

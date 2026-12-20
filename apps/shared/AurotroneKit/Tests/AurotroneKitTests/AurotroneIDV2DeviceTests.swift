@@ -1,12 +1,12 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
-struct OIDV2DeviceTests {
-    private typealias JSON = OIDCanonicalJSON
-    private typealias Context = OIDClientRecoveryContext
-    private typealias Identity = OIDNodeIdentity
+struct AurotroneIDV2DeviceTests {
+    private typealias JSON = AurotroneIDCanonicalJSON
+    private typealias Context = AurotroneIDClientRecoveryContext
+    private typealias Identity = AurotroneIDNodeIdentity
 
     private static let peer = "iroh:" + String(repeating: "ab", count: 32)
     private let edSeed = Data(repeating: 2, count: 32)
@@ -21,7 +21,7 @@ struct OIDV2DeviceTests {
         let kit: String
 
         init(synthetic: Bool = false) {
-            let pin = synthetic ? "pin-a" : OIDV2DeviceTests.digest(5)
+            let pin = synthetic ? "pin-a" : AurotroneIDV2DeviceTests.digest(5)
             self.context = Context(role: .member, auroID: "auro-a", generation: "g1", rootPin: pin, accountID: "acct-a")
             let checksum = synthetic
                 ? "0yFBLOFfLWr_5hN5li8zuFMRL09wfR2Qa7N-4ZZ_Vm4"
@@ -37,23 +37,23 @@ struct OIDV2DeviceTests {
             [
                 "accountId": .string("acct-a"), "auroId": .string("auro-a"), "generation": .string("g1"),
                 "role": .string("member"), "rootPin": .string(self.context.rootPin),
-                "recoveryKey": .string(recoveryKey), "bindingDigest": .string(OIDV2DeviceTests.digest(6)),
-                "grantId": .string("grant-a"), "scopeDigest": .string(OIDV2DeviceTests.digest(7)),
-                "predecessorRevision": .integer(0), "predecessorDigest": .string(OIDV2DeviceTests.digest(8)),
-                "operationId": .string("op-a"), "keys": keys, "challenge": .string(OIDV2DeviceTests.digest(4)),
+                "recoveryKey": .string(recoveryKey), "bindingDigest": .string(AurotroneIDV2DeviceTests.digest(6)),
+                "grantId": .string("grant-a"), "scopeDigest": .string(AurotroneIDV2DeviceTests.digest(7)),
+                "predecessorRevision": .integer(0), "predecessorDigest": .string(AurotroneIDV2DeviceTests.digest(8)),
+                "operationId": .string("op-a"), "keys": keys, "challenge": .string(AurotroneIDV2DeviceTests.digest(4)),
                 "expiresAtMs": .integer(120_001), "method": .string("kit"),
-                "peerKey": .string(OIDV2DeviceTests.peer),
+                "peerKey": .string(AurotroneIDV2DeviceTests.peer),
             ]
         }
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `membership proof matches the TypeScript browser device statement transcript`() throws {
-        let device = try OIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
+        let device = try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
         let context = Context(
             role: .owner, auroID: "auro-a", generation: "g1", rootPin: Self.digest(5), accountID: "acct-a")
         let statement = JSON.object([
-            "v": .integer(2), "kind": .string("membership-mutation"), "method": .string("oId.membership"),
+            "v": .integer(2), "kind": .string("membership-mutation"), "method": .string("aurotroneId.membership"),
             "auroId": .string("auro-a"), "generation": .string("g1"), "bindingDigest": .string(Self.digest(6)),
             "role": .string("owner"), "accountId": .string("acct-a"), "grantId": .string("grant-a"),
             "peerKey": .string(Self.peer), "revision": .integer(3), "digest": .string(Self.digest(8)),
@@ -65,7 +65,7 @@ struct OIDV2DeviceTests {
         ])
         let proof = try device.membershipProof(context: context, statement: statement).fields(["ed25519", "mlDsa87"])
         let expected = "npWI_w-m33VaiaFimDqLg2gdDRU1nE45yha-CuRxFdBxA1gD2BicJWQoi6HpxB6FcolGtT4Ws9z9X3vJrefHDg"
-        let payload = Data("o/membership-mutation/v2\0".utf8) + statement.encoded
+        let payload = Data("aurotrone/membership-mutation/v2\0".utf8) + statement.encoded
         let message = self.message(keys: device.keys, purpose: "statement", payload: payload, role: .owner)
         let ed = try Curve25519.Signing.PrivateKey(rawRepresentation: self.edSeed).publicKey
         let ml = try MLDSA87.PrivateKey(seedRepresentation: self.mlSeed, publicKey: nil).publicKey
@@ -80,9 +80,9 @@ struct OIDV2DeviceTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `only member approval permits an empty recovery key`() throws {
         let fixture = Enrollment()
-        let device = try OIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
+        let device = try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
         var request = fixture.request(keys: device.keys, recoveryKey: "")
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
             try device.enrollment(
                 context: fixture.context,
                 request: .object(request),
@@ -109,7 +109,7 @@ struct OIDV2DeviceTests {
                 generation: "g1",
                 rootPin: fixture.context.rootPin,
                 accountID: "acct-a")
-            #expect(throws: OIDNodeEnrollmentError.malformed) {
+            #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
                 try device.enrollment(
                     context: context,
                     request: .object(request),
@@ -127,12 +127,12 @@ struct OIDV2DeviceTests {
             "payload": .string(Identity.base64URL(payload)), "profile": .string("Ed25519+ML-DSA-87"),
             "purpose": .string(purpose), "role": .string(role.rawValue), "v": .integer(2),
         ])
-        return Data("o/browser-device/v2\0".utf8) + body.encoded
+        return Data("aurotrone/browser-device/v2\0".utf8) + body.encoded
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     private func proof(
-        _ device: OIDV2Device,
+        _ device: AurotroneIDV2Device,
         kit: String,
         context: Context,
         request: JSON,
@@ -141,7 +141,7 @@ struct OIDV2DeviceTests {
         let enrollment = try device.enrollment(
             context: context,
             request: request,
-            recoveryKey: OIDV2Device.recoveryKey(kit: kit, context: context),
+            recoveryKey: AurotroneIDV2Device.recoveryKey(kit: kit, context: context),
             peerKey: Self.peer,
             method: "kit",
             nowMs: nowMs)
@@ -176,7 +176,7 @@ struct OIDV2DeviceTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `client recovery fixture verifies all signatures and both transcript digests`() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../../../../packages/o-id-protocol/fixtures/v2/client-recovery.json")
+            .appendingPathComponent("../../../../../packages/aurotrone-id-protocol/fixtures/v2/client-recovery.json")
             .standardizedFileURL
         let vector = try JSON.parse(Data(contentsOf: url)).fields([
             "expected", "keys", "proof", "deviceSha256", "recoverySha256",
@@ -185,8 +185,8 @@ struct OIDV2DeviceTests {
             "accountId", "auroId", "generation", "role", "rootPin", "challenge", "recoveryKey", "requestDigest",
         ])
         let enrollment = Enrollment(synthetic: true)
-        let device = try OIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
-        let key = try OIDV2Device.recoveryKey(kit: enrollment.kit, context: enrollment.context)
+        let device = try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
+        let key = try AurotroneIDV2Device.recoveryKey(kit: enrollment.kit, context: enrollment.context)
         #expect(device.keys == vector["keys"])
         #expect(expected["recoveryKey"] == .string(key))
         for name in ["auroId", "generation", "role"] {
@@ -196,7 +196,7 @@ struct OIDV2DeviceTests {
         expected["profile"] = .string("ML-DSA-87")
         let payload = JSON.object(expected).encoded
         let message = self.message(keys: device.keys, purpose: "enroll", payload: payload)
-        let recovery = Data("o/client-recovery/enroll/v2\0".utf8) + message
+        let recovery = Data("aurotrone/client-recovery/enroll/v2\0".utf8) + message
         #expect(vector["deviceSha256"] == .string(Identity.base64URL(Data(SHA256.hash(data: message)))))
         #expect(vector["recoverySha256"] == .string(Identity.base64URL(Data(SHA256.hash(data: recovery)))))
         try self.verify(
@@ -215,7 +215,7 @@ struct OIDV2DeviceTests {
         #expect(ed.isValidSignature(signature.prefix(64), for: message))
         #expect(ml.isValidSignature(Data(signature.dropFirst(64)), for: message))
         let request = enrollment.request(keys: device.keys, recoveryKey: key)
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
             try self.proof(
                 device,
                 kit: enrollment.kit,
@@ -228,8 +228,8 @@ struct OIDV2DeviceTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `proof signs the complete request at the two minute limit`() throws {
         let enrollment = Enrollment()
-        let device = try OIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
-        let key = try OIDV2Device.recoveryKey(kit: enrollment.kit, context: enrollment.context)
+        let device = try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
+        let key = try AurotroneIDV2Device.recoveryKey(kit: enrollment.kit, context: enrollment.context)
         let request = enrollment.request(keys: device.keys, recoveryKey: key)
         let proof = try self.proof(
             device,
@@ -249,13 +249,13 @@ struct OIDV2DeviceTests {
             keys: device.keys,
             recoveryKey: key,
             message: message,
-            recoveryMessage: Data("o/client-recovery/enroll/v2\0".utf8) + message)
+            recoveryMessage: Data("aurotrone/client-recovery/enroll/v2\0".utf8) + message)
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `raw device signatures bind both halves to one purpose and binary payload`() throws {
         let enrollment = Enrollment()
-        let device = try OIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
+        let device = try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
         let payload = Data([0, 128, 255])
         let signature = try device.sign(context: enrollment.context, purpose: "channel", payload: payload)
         let ed = try Curve25519.Signing.PrivateKey(rawRepresentation: self.edSeed).publicKey
@@ -267,17 +267,17 @@ struct OIDV2DeviceTests {
         #expect(ml.isValidSignature(signature.dropFirst(64), for: bytes))
         #expect(!ed.isValidSignature(signature.prefix(64), for: other))
         #expect(!ml.isValidSignature(signature.dropFirst(64), for: other))
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
             try device.sign(context: enrollment.context, purpose: "reset", payload: payload)
         }
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
             try device.sign(context: enrollment.context, purpose: "channel", payload: Data())
         }
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
-            try OIDV2Device(edSeed: Data(), mlSeed: self.mlSeed)
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
+            try AurotroneIDV2Device(edSeed: Data(), mlSeed: self.mlSeed)
         }
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
-            try OIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed + Data([0]))
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
+            try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed + Data([0]))
         }
     }
 
@@ -285,8 +285,8 @@ struct OIDV2DeviceTests {
     @Test func `refuses substituted identities keys invalid commitments and unsafe clocks`() throws {
         let enrollment = Enrollment()
         let context = enrollment.context
-        let device = try OIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
-        let key = try OIDV2Device.recoveryKey(kit: enrollment.kit, context: context)
+        let device = try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: self.mlSeed)
+        let key = try AurotroneIDV2Device.recoveryKey(kit: enrollment.kit, context: context)
         let request = enrollment.request(keys: device.keys, recoveryKey: key)
         let pair = try device.keys.fields(["ed25519", "mlDsa87"])
         let changes: [(String, JSON?)] = try [
@@ -306,13 +306,13 @@ struct OIDV2DeviceTests {
         for (name, value) in changes {
             var changed = request
             changed[name] = value
-            #expect(throws: OIDNodeEnrollmentError.malformed, "Changed \(name)") {
+            #expect(throws: AurotroneIDNodeEnrollmentError.malformed, "Changed \(name)") {
                 try self.proof(device, kit: enrollment.kit, context: context, request: .object(changed), nowMs: 1)
             }
         }
         var unsafeExpiry = request
         unsafeExpiry["expiresAtMs"] = .integer(9_007_199_254_740_992)
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
             try self.proof(
                 device,
                 kit: enrollment.kit,
@@ -321,14 +321,14 @@ struct OIDV2DeviceTests {
                 nowMs: 9_007_199_254_740_991)
         }
         for kit in [enrollment.kit + "\n", Enrollment(synthetic: true).kit] {
-            #expect(throws: OIDNodeEnrollmentError.malformed) {
+            #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
                 try self.proof(device, kit: kit, context: context, request: .object(request), nowMs: 1)
             }
         }
         let seed = try context.withRecoverySeed(from: enrollment.kit) { Data($0) }
-        let reused = try OIDV2Device(edSeed: self.edSeed, mlSeed: seed)
+        let reused = try AurotroneIDV2Device(edSeed: self.edSeed, mlSeed: seed)
         let collision = enrollment.request(keys: reused.keys, recoveryKey: key)
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
             try self.proof(reused, kit: enrollment.kit, context: context, request: .object(collision), nowMs: 1)
         }
     }

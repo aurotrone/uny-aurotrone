@@ -47,8 +47,8 @@ describe("gateway supervision", () => {
   });
 
   it.each([
-    ["darwin", "macOS", "AUROTRONE_LAUNCHD_LABEL", "ai.o.gateway"],
-    ["linux", "Linux", "AUROTRONE_SYSTEMD_UNIT", "o-gateway.service"],
+    ["darwin", "macOS", "AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.gateway"],
+    ["linux", "Linux", "AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service"],
     ["win32", "Windows", "AUROTRONE_WINDOWS_TASK_NAME", "Aurotrone Gateway"],
   ] as const)(
     "rejects named-profile service overrides on %s",

@@ -1,19 +1,19 @@
 import Foundation
-import ODiscovery
+import AurotroneDiscovery
 import SwiftUI
 
 extension OnboardingView {
     @discardableResult
     func beginNodeInvitation() -> Task<Void, Never>? {
-        let task = self.AurotroneID.begin(.joinNode)
+        let task = self.openAuroID.begin(.joinNode)
         if task != nil { self.finishState.connectionCompletion = nil }
-        self.showOID = true
+        self.showAurotroneID = true
         return task
     }
 
-    func beginOIDSignIn() {
-        self.AurotroneID.begin(.connect)
-        self.showOID = true
+    func beginAurotroneIDSignIn() {
+        self.openAuroID.begin(.connect)
+        self.showAurotroneID = true
     }
 
     func selectLocalGateway() {
@@ -93,7 +93,7 @@ extension OnboardingView {
     func advanceAfterInference() {
         guard self.activePageIndex != self.reachabilityPageIndex,
               self.activePageIndex != self.readyPageIndex else { return }
-        if self.state.connectionMode == .local, MacOIDFeature.isEnabled,
+        if self.state.connectionMode == .local, MacAurotroneIDFeature.isEnabled,
            let cursor = self.pageOrder.firstIndex(of: self.reachabilityPageIndex)
         {
             withAnimation { self.currentPage = cursor }

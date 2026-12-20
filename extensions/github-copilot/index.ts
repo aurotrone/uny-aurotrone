@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   definePluginEntry,
   type ProviderAuthContext,
   type ProviderAuthResult,
   type ProviderAuthMethodNonInteractiveContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   applyProviderAuthConfigPatch,
@@ -14,9 +14,9 @@ import {
   normalizeOptionalSecretInput,
   resolveDefaultSecretProviderAlias,
   upsertAuthProfileWithLock,
-} from "o/plugin-sdk/provider-auth";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
-import { resolveRequiredConfiguredSecretRefInputString } from "o/plugin-sdk/secret-input-runtime";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
+import { resolveRequiredConfiguredSecretRefInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
 import { resolveFirstGithubToken } from "./auth.js";
 import {
   normalizeGithubCopilotDomain,
@@ -107,7 +107,7 @@ async function resolveInteractiveCopilotStarterModel(params: {
 function buildGithubCopilotDomainConfigPatch(
   domain: string,
   previousDomain: string,
-): Partial<OConfig> | undefined {
+): Partial<AurotroneConfig> | undefined {
   const isEnterprise = domain !== PUBLIC_GITHUB_COPILOT_DOMAIN;
   if (!isEnterprise && previousDomain === PUBLIC_GITHUB_COPILOT_DOMAIN) {
     return undefined;
@@ -120,12 +120,12 @@ function buildGithubCopilotDomainConfigPatch(
         },
       },
     },
-  } as unknown as Partial<OConfig>;
+  } as unknown as Partial<AurotroneConfig>;
 }
 
 async function runGitHubCopilotNonInteractiveAuth(
   ctx: ProviderAuthMethodNonInteractiveContext,
-): Promise<OConfig | null> {
+): Promise<AurotroneConfig | null> {
   const opts = ctx.opts as Record<string, unknown> | undefined;
   const flagValue = normalizeOptionalSecretInput(opts?.githubCopilotToken);
   const referenceMode = ctx.opts.secretInputMode === "ref";

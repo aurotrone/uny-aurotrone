@@ -96,7 +96,7 @@ suite.define(() => {
       const session = await context.newCDPSession(page);
       const manifest = await session.send("Page.getAppManifest");
       const buildId = requireString(
-        await page.locator("html").getAttribute("data-o-control-ui-build-id"),
+        await page.locator("html").getAttribute("data-aurotrone-control-ui-build-id"),
         "bundled public asset build id",
       );
       const manifestUrl = new URL("manifest.webmanifest", proxy.baseUrl);

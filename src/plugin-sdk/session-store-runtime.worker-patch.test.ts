@@ -2,7 +2,7 @@ import "../config/sessions/session-entry-patch-delivery.test-support.js";
 import { expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { createSessionCompoundWorkerFixture } from "../config/sessions/session-compound-worker.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   applySessionEntryPatch as applyPatch,
   prepareSessionEntryPatch as prepareEntry,
@@ -15,7 +15,7 @@ const delivery = getSessionEntryPatchDelivery();
 const changed = "Session entry changed before the conditional patch committed";
 type Fixture = ReturnType<typeof createSessionCompoundWorkerFixture>;
 const withFixture = (run: (fixture: Fixture) => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, async () =>
+  withAurotroneTestState({ scenario: "minimal" }, async () =>
     run(createSessionCompoundWorkerFixture()),
   );
 const preparePatch = (

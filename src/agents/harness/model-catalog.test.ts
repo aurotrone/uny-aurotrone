@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { resolveThinkingSelectionForModel } from "../../auto-reply/thinking.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { hasProfileDefaultOrigin } from "../../plugins/provider-manifest-defaults.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
@@ -36,7 +36,7 @@ const cfg = {
       },
     },
   },
-} as OConfig;
+} as AurotroneConfig;
 
 const apiModel: ModelCatalogEntry = {
   provider: "openai",
@@ -97,7 +97,7 @@ function catalogRegistry(
 }
 const registryWithCatalog = (load: () => Promise<readonly ModelCatalogEntry[]>) =>
   catalogRegistry({ codex: load });
-const pickerInput = (config: OConfig) => ({
+const pickerInput = (config: AurotroneConfig) => ({
   config,
   agentId: "main",
   agentDir: "/tmp/picker-agent",
@@ -115,7 +115,7 @@ function pickerConfig(
   name = "model",
   extraModels = {},
   runtimes = ["native-two"],
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: {

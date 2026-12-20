@@ -45,7 +45,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 function createTempDatabasePath(sql?: string): string {
-  const pathname = path.join(tempDirs.make("o-sqlite-readonly-"), "state.sqlite");
+  const pathname = path.join(tempDirs.make("aurotrone-sqlite-readonly-"), "state.sqlite");
   if (sql) {
     withDatabase(pathname, (database) => database.exec(sql));
   }
@@ -88,7 +88,7 @@ function readLogicalFamily(pathname: string): Map<string, Buffer> {
 it.each(["cache", "update-tmpdir"])(
   "keeps %s inspections byte-neutral across writer commits",
   async (placement) => {
-    const cacheRoot = path.join(tempDirs.make("o-sqlite-snapshot-cache-"), "missing");
+    const cacheRoot = path.join(tempDirs.make("aurotrone-sqlite-snapshot-cache-"), "missing");
     const homeCache = path.join(path.dirname(cacheRoot), "home-cache");
     const databasePath = createTempDatabasePath();
     const writer = new sqlite.DatabaseSync(databasePath);
@@ -181,7 +181,7 @@ it("preserves other rename errors and removes the failed snapshot", async () => 
 it.each([13, 778])(
   "retains SQLite destination write failure %i and identifies the snapshot cache",
   async (errcode) => {
-    const cacheRoot = tempDirs.make("o-sqlite-snapshot-full-");
+    const cacheRoot = tempDirs.make("aurotrone-sqlite-snapshot-full-");
     const stagingRoot = resolvePrivateSqliteSnapshotStagingRoot({
       ...process.env,
       XDG_CACHE_HOME: cacheRoot,
@@ -222,7 +222,7 @@ it.each([13, 778])(
 
 it("reports live WAL capacity without retrying or retaining an incomplete backup", async () => {
   const databasePath = createTempDatabasePath("CREATE TABLE writes(id INTEGER PRIMARY KEY)");
-  const cacheRoot = tempDirs.make("o-live-snapshot-full-");
+  const cacheRoot = tempDirs.make("aurotrone-live-snapshot-full-");
   const stagingRoot = resolvePrivateSqliteSnapshotStagingRoot({
     ...process.env,
     XDG_CACHE_HOME: cacheRoot,
@@ -250,7 +250,7 @@ it.each([
 ] as const)(
   "identifies %s private cache allocation failure before backup or copying",
   async (_mode, prepare, empty, code) => {
-    const cacheRoot = tempDirs.make("o-sqlite-snapshot-allocation-");
+    const cacheRoot = tempDirs.make("aurotrone-sqlite-snapshot-allocation-");
     const databasePath = createTempDatabasePath(
       empty ? undefined : "CREATE TABLE probe (value TEXT);",
     );
@@ -263,7 +263,7 @@ it.each([
     });
     const allocationError = Object.assign(new Error("snapshot directory allocation failed"), {
       code,
-      path: path.join(stagingRoot, "o-sqlite-readonly-stage"),
+      path: path.join(stagingRoot, "aurotrone-sqlite-readonly-stage"),
     });
     const backup = vi.spyOn(sqlite, "backup");
     const write = vi.spyOn(fs, "writeSync");
@@ -291,7 +291,7 @@ it.each([
 );
 
 it("preserves source failures inside the snapshot cache without staging guidance", async () => {
-  const cacheRoot = tempDirs.make("o-sqlite-snapshot-cached-source-");
+  const cacheRoot = tempDirs.make("aurotrone-sqlite-snapshot-cached-source-");
   const stagingRoot = resolvePrivateSqliteSnapshotStagingRoot({
     ...process.env,
     XDG_CACHE_HOME: cacheRoot,
@@ -315,7 +315,7 @@ it("preserves source failures inside the snapshot cache without staging guidance
 });
 
 it("identifies filesystem failures whose path belongs to the staging destination", async () => {
-  const cacheRoot = tempDirs.make("o-sqlite-snapshot-destination-path-");
+  const cacheRoot = tempDirs.make("aurotrone-sqlite-snapshot-destination-path-");
   const stagingRoot = resolvePrivateSqliteSnapshotStagingRoot({
     ...process.env,
     XDG_CACHE_HOME: cacheRoot,
@@ -338,7 +338,7 @@ it("identifies filesystem failures whose path belongs to the staging destination
 });
 
 it("preserves source corruption across acquisition and validation without staging quota errors", async () => {
-  const cacheRoot = tempDirs.make("o-sqlite-snapshot-corrupt-source-");
+  const cacheRoot = tempDirs.make("aurotrone-sqlite-snapshot-corrupt-source-");
   const databasePath = createTempDatabasePath(
     "CREATE TABLE probe (value TEXT); INSERT INTO probe VALUES ('corrupt');",
   );
@@ -399,7 +399,7 @@ it("preserves source corruption across acquisition and validation without stagin
 });
 
 it("keeps synchronous destination EDQUOT actionable without changing the source", async () => {
-  const cacheRoot = tempDirs.make("o-sqlite-snapshot-sync-full-");
+  const cacheRoot = tempDirs.make("aurotrone-sqlite-snapshot-sync-full-");
   const stagingRoot = resolvePrivateSqliteSnapshotStagingRoot({
     ...process.env,
     XDG_CACHE_HOME: cacheRoot,
@@ -433,7 +433,7 @@ it("keeps synchronous destination EDQUOT actionable without changing the source"
 
 it("keeps worker stderr valid at the Node buffer end", async () => {
   const stderr = `${"x".repeat(1024 * 1024 - 1)}🤖${"x".repeat(4_096)}`;
-  const tempDir = tempDirs.make("o-sqlite-readonly-stderr-");
+  const tempDir = tempDirs.make("aurotrone-sqlite-readonly-stderr-");
   const preloadPath = path.join(tempDir, "stderr-preload.cjs");
   fs.writeFileSync(
     preloadPath,
@@ -772,7 +772,7 @@ it.each([
 
 it("takes one read transaction when a live WAL writer outlasts every raw copy", async () => {
   const root = tempDirs.make("sqlite-live-metadata-");
-  const source = path.join(root, "state", "o.sqlite");
+  const source = path.join(root, "state", "aurotrone.sqlite");
   const staging = path.join(root, "staging");
   fs.mkdirSync(path.dirname(source));
   fs.mkdirSync(staging);
@@ -826,7 +826,7 @@ it("takes one read transaction when a live WAL writer outlasts every raw copy", 
 
 it("keeps a WAL family without its index byte-neutral when every raw copy changes", async () => {
   const root = tempDirs.make("sqlite-unindexed-churn-");
-  const source = path.join(root, "o.sqlite");
+  const source = path.join(root, "aurotrone.sqlite");
   {
     using db = new (requireNodeSqlite().DatabaseSync)(source);
     db.exec(
@@ -862,7 +862,7 @@ it.each(["absent", "unverifiable"])(
   "keeps %s ownership byte-neutral, refuses unknown holders, and rejects a replaced source identity",
   async (owner) => {
     const root = tempDirs.make("sqlite-offline-metadata-");
-    const source = path.join(root, "o.sqlite");
+    const source = path.join(root, "aurotrone.sqlite");
     {
       using db = new (requireNodeSqlite().DatabaseSync)(source);
       db.exec(

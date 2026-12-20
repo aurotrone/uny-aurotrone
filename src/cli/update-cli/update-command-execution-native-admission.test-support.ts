@@ -8,7 +8,7 @@ import { ServiceInspectionError } from "../../daemon/service-inspection-error.js
 import type { GatewayServiceState } from "../../daemon/service-types.js";
 import * as services from "../../daemon/service.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
@@ -36,7 +36,7 @@ async function executeOwned(
 ) {
   const control = path.join(dir, "leases");
   await fs.mkdir(control);
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
   params.opts.run = { runId, env };
   return withUpdateCommandExecutor(runId, async (executor) => {
@@ -66,8 +66,8 @@ export function registerNativeAdmissionTests() {
         await fs.writeFile(runtime, "original runtime");
         {
           using db = openNodeSqliteDatabase(anchor);
-          db.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-          db.prepare("INSERT INTO o_engine_anchor VALUES (?, ?, ?)").run(
+          db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+          db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, ?, ?)").run(
             "e3b4e990-c0f1-4ec7-a5d1-4e1c6824f80f",
             "postgres",
             "retained_workboard",
@@ -213,8 +213,8 @@ export function registerNativeAdmissionTests() {
           AUROTRONE_STATE_DIR: path.join(dir, "sibling"),
           ...(scenario.consumer === "same-profile-other-service"
             ? {
-                AUROTRONE_LAUNCHD_LABEL: "ai.o.other",
-                AUROTRONE_SYSTEMD_UNIT: "o-other",
+                AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.other",
+                AUROTRONE_SYSTEMD_UNIT: "aurotrone-other",
                 AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Other",
               }
             : {}),

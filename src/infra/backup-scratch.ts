@@ -20,9 +20,9 @@ import {
 } from "./sqlite-staging-token.js";
 
 const scratchName =
-  /^o-backup-(?:owned-|retired-)?(?:[A-Za-z0-9]{6}|[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/u;
-const ownedPrefix = "o-backup-owned-";
-const retiredPrefix = "o-backup-retired-";
+  /^aurotrone-backup-(?:owned-|retired-)?(?:[A-Za-z0-9]{6}|[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/u;
+const ownedPrefix = "aurotrone-backup-owned-";
+const retiredPrefix = "aurotrone-backup-retired-";
 
 export type BackupScratch = { directory: string; release: SqliteStagingToken; boundary: Root };
 
@@ -142,7 +142,7 @@ async function inspectScratchPayload(
           name === "archive.tar.gz")) ||
         (layout === "sqlite"
           ? /^database\.sqlite(?:-wal|-shm|-journal)?$/u.test(name)
-          : /^(?:o-state-db-\d+\.sqlite(?:-wal|-shm|-journal)?|legacy-audit-raw-\d+\.jsonl)$/u.test(
+          : /^(?:aurotrone-state-db-\d+\.sqlite(?:-wal|-shm|-journal)?|legacy-audit-raw-\d+\.jsonl)$/u.test(
               name,
             )))
     ) {

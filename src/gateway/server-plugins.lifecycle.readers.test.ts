@@ -36,7 +36,7 @@ installInstanceBindingConfigIo();
 
 it("stays ready and serves metadata throughout an admitted call drain", async (ctx) => {
   const { signal } = ctx;
-  const fixture = await prepareInstanceBindingFixture(tempDirs.make("o-drain-readers-"));
+  const fixture = await prepareInstanceBindingFixture(tempDirs.make("aurotrone-drain-readers-"));
   const entered = createTestCheckpoint();
   const release = createDeferredCore();
   fixture.coordinator.heldCall = { entered: entered.resolve, completion: release.promise };

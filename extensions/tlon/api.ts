@@ -4,7 +4,7 @@ export {
   fetchWithSsrFGuard,
   isBlockedHostnameOrIp,
   type LookupFn,
-  type OConfig,
+  type AurotroneConfig,
   type ReplyPayload,
   type RuntimeEnv,
   SsrFBlockedError,

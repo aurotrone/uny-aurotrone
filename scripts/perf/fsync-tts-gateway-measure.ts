@@ -105,7 +105,7 @@ writeGatewayGcTraceMarker("identify-start", profilePath);
 global.gc();
 writeGatewayGcTraceMarker("identify-stop", profilePath);
 const workerProbe = new Int32Array(new SharedArrayBuffer(4 * Int32Array.BYTES_PER_ELEMENT));
-workerThreads.setEnvironmentData("o.synthetic-tts-fsync", {
+workerThreads.setEnvironmentData("aurotrone.synthetic-tts-fsync", {
   control: workerProbe.buffer,
   delayMs: fsyncDelayMs,
 });
@@ -132,7 +132,7 @@ const ready = Promise.withResolvers<void>();
 const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "o-control-ui",
+  clientName: "aurotrone-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-tts-fsync",
@@ -322,7 +322,7 @@ try {
   Atomics.store(workerProbe, 0, 0);
   fs.fsyncSync = originalSync;
   workerThreads.Worker = OriginalWorker;
-  workerThreads.setEnvironmentData("o.synthetic-tts-fsync", undefined);
+  workerThreads.setEnvironmentData("aurotrone.synthetic-tts-fsync", undefined);
   syncBuiltinESMExports();
   loop.disable();
   observer.disconnect();

@@ -214,7 +214,7 @@ describe("Chrome MCP durable tab ownership", () => {
     ).rejects.toBe(error);
     expect(pages).toEqual([existingPage]);
     if (failure === "abort") {
-      expect(events.at(-1)).toMatch(/^close:about:blank#o-/);
+      expect(events.at(-1)).toMatch(/^close:about:blank#aurotrone-/);
     }
   });
 

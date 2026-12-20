@@ -2,19 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   autoMigrateLegacyStateDir,
   confirm,
   createDoctorRuntime,
   mockDoctorConfigSnapshot,
   readConfigFileSnapshot,
-  resolveOPackageRoot,
+  resolveAurotronePackageRoot,
   runCommandWithTimeout,
   updateCommand,
 } from "./doctor.e2e-harness.js";
@@ -38,7 +38,7 @@ beforeEach(async () => {
 });
 
 it("refuses a newer shared database before offering an interactive update", async () => {
-  const statePath = resolveOStateSqlitePath(process.env);
+  const statePath = resolveAurotroneStateSqlitePath(process.env);
   writeSchemaVersion(statePath, AUROTRONE_STATE_SCHEMA_VERSION + 1);
   mockInteractiveGitUpdate({ status: "ok" });
   const original = fs.readFileSync(statePath);
@@ -66,7 +66,7 @@ it.each([{ status: "ok" }, { status: "skipped", reason: "already-current" }] as 
 );
 
 it("diagnoses an unreadable shared state database", async () => {
-  const statePath = resolveOStateSqlitePath(process.env);
+  const statePath = resolveAurotroneStateSqlitePath(process.env);
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   fs.writeFileSync(statePath, "not a sqlite database");
 
@@ -86,7 +86,7 @@ function mockInteractiveGitUpdate(
   outcome: { status: "ok" } | { status: "skipped"; reason: "already-current" },
 ): void {
   delete process.env.AUROTRONE_UPDATE_IN_PROGRESS;
-  resolveOPackageRoot.mockResolvedValue("/repo");
+  resolveAurotronePackageRoot.mockResolvedValue("/repo");
   runCommandWithTimeout.mockResolvedValue(createCommandWithTimeoutResult("/repo\n"));
   updateCommand.mockImplementation(async ({ onResult }) => {
     onResult?.({ ...outcome, mode: "git", root: "/repo", steps: [], durationMs: 0 });
@@ -94,10 +94,10 @@ function mockInteractiveGitUpdate(
 }
 
 function writeNewerAgentSchema(): void {
-  openOStateDatabase();
-  const agentPath = resolveOAgentSqlitePath({ agentId: "main" });
+  openAurotroneStateDatabase();
+  const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   writeSchemaVersion(agentPath, AUROTRONE_AGENT_SCHEMA_VERSION + 1);
-  registerOAgentDatabase({ agentId: "main", path: agentPath });
+  registerAurotroneAgentDatabase({ agentId: "main", path: agentPath });
 }
 
 function writeSchemaVersion(statePath: string, version: number): void {

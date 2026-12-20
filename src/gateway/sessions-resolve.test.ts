@@ -4,7 +4,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as facadeRuntime from "../plugin-sdk/facade-runtime.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import {
@@ -12,7 +12,7 @@ import {
   publishPendingAgentDatabaseReadAdmission,
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
-import * as statePath from "../state/o-state-db.paths.js";
+import * as statePath from "../state/aurotrone-state-db.paths.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { createSessionConversationTestRegistry } from "../test-utils/session-conversation-registry.js";
 import { createSessionRowProjectionFixture } from "./session-row-projection.test-support.js";
@@ -31,7 +31,7 @@ const session = (sessionId: string, fields: Partial<SessionEntry> = {}): Session
 const resolved = (key: string, fields = {}) => ({ ok: true, key, agentId: "main", ...fields });
 let selectedStore: Omit<Fixture, "cfg">;
 let projections: ReturnType<typeof createSessionRowProjectionFixture>[];
-const resolve = (p: ResolveParams["p"], cfg: OConfig = {}) => {
+const resolve = (p: ResolveParams["p"], cfg: AurotroneConfig = {}) => {
   setRuntimeConfigSnapshot(cfg);
   const projection = createSessionRowProjectionFixture({
     ...selectedStore,
@@ -80,7 +80,7 @@ describe("resolveSessionKeyFromResolveParams", () => {
 
   it("checks database read admission once per candidate agent and checks again on the next resolve", async () => {
     await withStateDirEnv("resolve-admission-", async () => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...rolePolicyConfig(),
         agents: { entries: { main: {}, work: {} } },
       };
@@ -124,7 +124,7 @@ describe("resolveSessionKeyFromResolveParams", () => {
         const result = resolveWithClient({ client, p: { shortId: "12345678" }, projection });
         return "candidates" in result ? result.candidates.map(({ key }) => key).toSorted() : result;
       };
-      using statePaths = vi.spyOn(statePath, "resolveOStateSqlitePath");
+      using statePaths = vi.spyOn(statePath, "resolveAurotroneStateSqlitePath");
       expect(resolveCandidates()).toEqual(keys.toSorted());
       expect(checks.map(({ assertCurrent }) => assertCurrent.mock.calls.length)).toEqual([1, 1]);
       expect(statePaths).toHaveBeenCalledTimes(1);

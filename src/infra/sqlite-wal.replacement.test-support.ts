@@ -41,17 +41,17 @@ if (role === "worker") {
     ...process.env,
     AUROTRONE_STATE_DIR: path.join(path.dirname(databasePath), "state"),
   };
-  const { openOStateDatabase } = await import("../state/o-state-db.js");
-  const agent = role === "agent" ? await import("../state/o-agent-db.js") : undefined;
+  const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
+  const agent = role === "agent" ? await import("../state/aurotrone-agent-db.js") : undefined;
   if (agent) {
-    openOStateDatabase({ env });
+    openAurotroneStateDatabase({ env });
   }
   const scheduled = observeSqliteWalPeriodicWork();
   let stale: DatabaseSync;
   try {
     const database = agent
-      ? agent.openOAgentDatabase({ agentId: "main", path: databasePath, env }).db
-      : openOStateDatabase({ path: databasePath, env }).db;
+      ? agent.openAurotroneAgentDatabase({ agentId: "main", path: databasePath, env }).db
+      : openAurotroneStateDatabase({ path: databasePath, env }).db;
     if (isPostgresSqlConnection(database)) {
       throw new Error("WAL replacement fixture requires a SQLite database");
     }

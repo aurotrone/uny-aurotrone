@@ -13,7 +13,7 @@ import {
   startPluginServices,
   type PluginServicesHandle,
 } from "./services.test-support.js";
-import type { OPluginServiceContext } from "./types.js";
+import type { AurotronePluginServiceContext } from "./types.js";
 
 const { makeStorePath } = createCronStoreHarness({ prefix: "plugin-service-cron-" });
 const handles = new Set<PluginServicesHandle>();
@@ -53,7 +53,7 @@ function capturingRegistry(
   id = "maintenance",
   origin: Parameters<typeof createRegistry>[2] = "workspace",
 ) {
-  let context: OPluginServiceContext | undefined;
+  let context: AurotronePluginServiceContext | undefined;
   const registry = createRegistry(
     [
       {

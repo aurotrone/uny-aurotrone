@@ -5,7 +5,7 @@ import {
   captureSessionActorStorageOwner,
   readCapturedSessionActorEntry,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import type { TerminalAgentActionOutcome } from "../../gateway/terminal/session-manager.types.js";
 import { getActiveAgentRunDelegatedAuthority } from "../../infra/agent-run-registry.js";
@@ -75,7 +75,7 @@ type TerminalToolOptions = {
   agentId?: string;
   agentSessionKey?: string;
   sessionId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   execSession?: ExecSessionDefaults;
   execOverrides?: ExecPolicyOverrides & { mode?: ExecMode };
   approvalReviewerDeviceIds?: string[];

@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import type { ControlUiChannelSettingsView } from "o/plugin-sdk/control-ui";
+import type { ControlUiChannelSettingsView } from "aurotrone/plugin-sdk/control-ui";
 import { createSignal } from "solid-js";
 import { loadMessages } from "./i18n/locales.ts";
 import { WhatsAppCard } from "./settings.tsx";

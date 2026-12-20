@@ -1,13 +1,13 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { migrateLegacyConfigMachineState } from "./state-migrations.config-machine-state.js";
 import { migrateDaemonRuntimePins } from "./state-migrations.daemon-runtime-pins.js";
 import { createConfigMigrationSources } from "./state-migrations.prelude.js";
 import type { LegacyStateMigrationStep } from "./state-migrations.types.js";
 
 export function createConfigMachineStateStep(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   configPath: string;
   configIncludedPaths: readonly string[];
   stateDir: string;
@@ -19,10 +19,10 @@ export function createConfigMachineStateStep(params: {
     phase: "shared",
     source: [
       ...createConfigMigrationSources(params.configPath, params.configIncludedPaths),
-      { kind: "sqlite", path: resolveOStateSqlitePath(stateEnv) },
+      { kind: "sqlite", path: resolveAurotroneStateSqlitePath(stateEnv) },
     ],
     target: [
-      { kind: "sqlite", path: resolveOStateSqlitePath(stateEnv) },
+      { kind: "sqlite", path: resolveAurotroneStateSqlitePath(stateEnv) },
       { kind: "sqlite", path: resolveDaemonRuntimePinStorePath(stateEnv) },
     ],
     requiredness: "conditional",

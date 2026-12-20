@@ -107,7 +107,7 @@ export async function inspectPreparedDoctorRehearsal(params: {
   assertOwner();
   if (
     env.AUROTRONE_STATE_DIR !== stateDir ||
-    !/^o-update-canary-[a-z0-9]{6}$/iu.test(path.basename(stateDir))
+    !/^aurotrone-update-canary-[a-z0-9]{6}$/iu.test(path.basename(stateDir))
   ) {
     refuse("the selected root is not a prepared disposable copy");
   }
@@ -257,31 +257,31 @@ export async function inspectPreparedDoctorRehearsal(params: {
     configPaths,
   ] = await Promise.all([
     import("../config/io.factory.js"),
-    import("../state/o-agent-db-registry-listing.js"),
+    import("../state/aurotrone-agent-db-registry-listing.js"),
     import("../config/sessions/targets.js"),
-    import("../state/o-state-db-readonly.js"),
+    import("../state/aurotrone-state-db-readonly.js"),
     import("../infra/kysely-sync.js"),
-    import("../state/o-state-db-schema-helpers.js"),
-    import("../state/o-state-db.paths.js"),
+    import("../state/aurotrone-state-db-schema-helpers.js"),
+    import("../state/aurotrone-state-db.paths.js"),
     import("../infra/sqlite-files.js"),
     import("../config/paths.js"),
   ]);
   const { preparePluginDoctorMigrationBackupResources } =
     await import("../plugins/doctor-contract-preparation.js");
   const { isSqliteSnapshotFile } = await import("../infra/sqlite-file-header.js");
-  const shared = paths.resolveOStateSqlitePath(env);
+  const shared = paths.resolveAurotroneStateSqlitePath(env);
   if (!inspectPath(shared)?.isFile()) {
     refuse("the copied shared database is missing");
   }
   for (const companion of sqliteFiles.resolveSqliteDatabaseFilePaths(shared)) {
     inspectPath(companion);
   }
-  await stateReader.withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+  await stateReader.withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }) => {
       const queries =
         sqlite.getNodeSqliteKysely<
           Pick<
-            import("../state/o-state-db.generated.js").DB,
+            import("../state/aurotrone-state-db.generated.js").DB,
             "state_leases" | "agent_database_leases"
           >
         >(db);
@@ -305,7 +305,7 @@ export async function inspectPreparedDoctorRehearsal(params: {
     refuse("the copied configuration changed during inspection");
   }
   const config = snapshot.sourceConfigBeforeMigrations ?? snapshot.sourceConfig;
-  const registered = await registryApi.inspectORegisteredAgentDatabases({
+  const registered = await registryApi.inspectAurotroneRegisteredAgentDatabases({
     env,
     includeIncompatibleSchemaVersions: true,
   });

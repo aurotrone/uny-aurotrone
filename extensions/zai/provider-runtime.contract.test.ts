@@ -1,3 +1,3 @@
-import { describeZAIProviderRuntimeContract } from "o/plugin-sdk/provider-test-contracts";
+import { describeZAIProviderRuntimeContract } from "aurotrone/plugin-sdk/provider-test-contracts";
 
 describeZAIProviderRuntimeContract(() => import("./index.js"));

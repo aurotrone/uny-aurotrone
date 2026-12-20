@@ -38,7 +38,7 @@ export function installPaneChromeProbe() {
         ).map((section) => {
           const box = section.getBoundingClientRect();
           const panelBox = panel.getBoundingClientRect();
-          const host = panel.querySelector("o-chat-details-session");
+          const host = panel.querySelector("aurotrone-chat-details-session");
           const facts = host ? Reflect.get(host, "props") : undefined;
           return {
             section:

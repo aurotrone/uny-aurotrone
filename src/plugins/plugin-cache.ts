@@ -34,13 +34,13 @@ const state = resolveGlobalSingleton<{
     cache: PluginCache;
     completion: Promise<PromiseSettledResult<PluginHostCleanupResult>>;
   }>;
-}>(Symbol.for("o.pluginCache"), () => ({
+}>(Symbol.for("aurotrone.pluginCache"), () => ({
   snapshotOwners: new WeakMap(),
   retirements: [],
 }));
 
 const cacheRetainers = resolveGlobalSingleton(
-  Symbol.for("o.pluginCacheRetainers"),
+  Symbol.for("aurotrone.pluginCacheRetainers"),
   () =>
     new WeakMap<
       PluginCache,
@@ -54,7 +54,7 @@ const cacheRetainers = resolveGlobalSingleton(
 );
 
 const instanceCacheOwners = resolveGlobalSingleton(
-  Symbol.for("o.pluginInstanceCacheOwners"),
+  Symbol.for("aurotrone.pluginInstanceCacheOwners"),
   () => new WeakMap<PluginInstanceResource, Set<PluginCache>>(),
 );
 

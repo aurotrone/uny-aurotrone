@@ -58,7 +58,7 @@ describe("grouped chat rendering", () => {
       const fullMessage = createAssistantMessage(fullText, { timestamp: 1000 });
       const message = createAssistantMessage("Loading preview", {
         timestamp: 1000,
-        __o: { id: "media-recovery", seq: 1, truncated: true },
+        __aurotrone: { id: "media-recovery", seq: 1, truncated: true },
       });
       markdownRenderMock.withImplementation(renderMarkdownHtml, () => {
         renderAssistantEntry("media-order", message, {
@@ -197,7 +197,7 @@ describe("grouped chat rendering", () => {
   ) {
     renderAssistantMessage(
       createAssistantMessage(text, {
-        __o: { id: "assistant-disclosure-actions", seq: 1, truncated: true },
+        __aurotrone: { id: "assistant-disclosure-actions", seq: 1, truncated: true },
         ...message,
       }),
       {
@@ -280,7 +280,7 @@ describe("grouped chat rendering", () => {
     renderAssistantMessages(
       previews.map((text) =>
         createAssistantMessage(text, {
-          __o: { id: "shared-source", truncated: true },
+          __aurotrone: { id: "shared-source", truncated: true },
         }),
       ),
       {
@@ -314,7 +314,7 @@ describe("grouped chat rendering", () => {
         getAssistantMessageExpansion: () => undefined,
         onToggleAssistantMessageExpanded,
       },
-      { oMessageToolMirror: { toolName: "message", toolCallId: "call-1" } },
+      { aurotroneMessageToolMirror: { toolName: "message", toolCallId: "call-1" } },
       "mirrored text\n...(truncated)...",
     );
 
@@ -330,7 +330,7 @@ describe("grouped chat rendering", () => {
         getAssistantMessageExpansion: () => ({ status: "error", revision: 6 }),
         onToggleAssistantMessageExpanded,
       },
-      { __o: { id: "oversized-assistant-error", truncated: true, reason: "oversized" } },
+      { __aurotrone: { id: "oversized-assistant-error", truncated: true, reason: "oversized" } },
       "[chat.history omitted: message too large]",
     );
 

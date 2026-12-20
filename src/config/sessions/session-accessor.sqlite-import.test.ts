@@ -6,14 +6,14 @@ import { createTranscriptEventReader } from "../../infra/session-sqlite-migratio
 import { captureSqliteDatabaseDescriptorCustodyLocations } from "../../infra/sqlite-database-admission.js";
 import * as sqliteDirectories from "../../infra/sqlite-private-directory.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { listSessionBranches } from "./session-accessor.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { loadExactSessionEntry } from "./session-accessor.sqlite-entry.js";
@@ -26,7 +26,7 @@ import { loadTranscriptEventsSync } from "./session-accessor.sqlite-read.js";
 import { runSessionColdStorageMaintenance } from "./session-cold-storage.js";
 import { hasSessionTranscriptMessage } from "./session-transcript-message-presence.js";
 
-function target(state: OTestState, id: string) {
+function target(state: AurotroneTestState, id: string) {
   return {
     agentId: "main",
     env: state.env,
@@ -59,10 +59,10 @@ function readEvents(events: unknown[]) {
 function importEvents(params: Parameters<typeof importSqliteSessionRows>[0], events: unknown[]) {
   return importSqliteSessionRows({ ...params, readTranscriptEvents: readEvents(events) });
 }
-function rows(db: OAgentDatabase["db"], sql: string) {
+function rows(db: AurotroneAgentDatabase["db"], sql: string) {
   return db.prepare(sql).all();
 }
-function snapshot(db: OAgentDatabase["db"], ...tables: string[]) {
+function snapshot(db: AurotroneAgentDatabase["db"], ...tables: string[]) {
   return tables.map((table) => rows(db, `SELECT * FROM ${table}`));
 }
 function textTurn(
@@ -82,7 +82,7 @@ function leaf(parentId: string, appendParentId: string | null) {
 afterEach(() => vi.restoreAllMocks());
 
 it("preserves a current session introduced after staging while importing unrelated rows", async () => {
-  await withOTestState({ label: "import-current-admission" }, async (state) => {
+  await withAurotroneTestState({ label: "import-current-admission" }, async (state) => {
     const first = target(state, "first");
     const second = target(state, "second");
     const current = { sessionId: "current", updatedAt: 100, label: "Current metadata" };
@@ -92,7 +92,7 @@ it("preserves a current session introduced after staging while importing unrelat
           ...first,
           historicalOnly: true,
           beforePersistentApply: () =>
-            runOAgentWriteTransaction(
+            runAurotroneAgentWriteTransaction(
               (database) => writeSessionEntry(database, first.sessionKey, current),
               { agentId: "main", env: state.env },
             ),
@@ -109,18 +109,18 @@ function observeStages() {
   const allocation = vi.spyOn(sqliteDirectories, "createPrivateSqliteTempDirectorySync");
   return () =>
     allocation.mock.results.flatMap((result, index) =>
-      result.type === "return" && allocation.mock.calls[index]?.[1] === "o-session-import-"
+      result.type === "return" && allocation.mock.calls[index]?.[1] === "aurotrone-session-import-"
         ? [result.value]
         : [],
     );
 }
 
 it("leaves canonical rows unchanged and removes private staging after append failure", async () => {
-  await withOTestState({ label: "import-rollback" }, async (state) => {
+  await withAurotroneTestState({ label: "import-rollback" }, async (state) => {
     const first = target(state, "first");
     const second = target(state, "second");
     await importEvents(first, [message]);
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     const tables = ["transcript_events", "session_nodes"];
     const before = snapshot(database.db, ...tables);
     const descriptors = new Set(captureSqliteDatabaseDescriptorCustodyLocations());
@@ -161,7 +161,7 @@ it("leaves canonical rows unchanged and removes private staging after append fai
 });
 
 it("revalidates an earlier source after later batch readers finish", async () => {
-  await withOTestState({ label: "import-source-change" }, async (state) => {
+  await withAurotroneTestState({ label: "import-source-change" }, async (state) => {
     const first = target(state, "first");
     const filename = await state.writeText(
       "source.jsonl",
@@ -185,11 +185,11 @@ it("revalidates an earlier source after later batch readers finish", async () =>
 });
 
 it("refuses imports into archived history without replacing its owner or saved bytes", async () => {
-  await withOTestState({ label: "import-cold-history" }, async (state) => {
+  await withAurotroneTestState({ label: "import-cold-history" }, async (state) => {
     const params = target(state, "old");
     await importEvents(params, [{ ...message, timestamp: 1 }]);
     await importSqliteSessionRows({ ...params, entry: { sessionId: "current", updatedAt: 100 } });
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     database.db
       .prepare(
         "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
@@ -219,7 +219,7 @@ it("refuses imports into archived history without replacing its owner or saved b
 });
 
 it("deduplicates existing and incoming bytes and identities, preserves aliases, and reruns idempotently", async () => {
-  await withOTestState({ label: "import-dedupe" }, async (state) => {
+  await withAurotroneTestState({ label: "import-dedupe" }, async (state) => {
     const params = {
       ...target(state, "dedupe"),
       sessionKey: "agent:main:ALIAS",
@@ -242,7 +242,7 @@ it("deduplicates existing and incoming bytes and identities, preserves aliases, 
     ]);
     const stages = observeStages();
     await importEvents(params, [first]);
-    const db = openOAgentDatabase({ agentId: "main", env: state.env }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).db;
     const descriptors = new Set(captureSqliteDatabaseDescriptorCustodyLocations());
     db.prepare("UPDATE session_windows SET created_at = 7 WHERE session_id = ?").run(
       params.entry.sessionId,
@@ -283,10 +283,10 @@ it("deduplicates existing and incoming bytes and identities, preserves aliases, 
 });
 
 it.each([100, 50])("advances import freshness for new rows with source mtime %s", async (mtime) => {
-  await withOTestState({ label: "import-freshness" }, async (state) => {
+  await withAurotroneTestState({ label: "import-freshness" }, async (state) => {
     const params = target(state, "freshness");
     await importEvents({ ...params, transcriptMtimeMs: 100 }, [message]);
-    const db = openOAgentDatabase({ agentId: "main", env: state.env }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).db;
     const version = () =>
       db
         .prepare(`SELECT transcript_updated_at, generation FROM session_windows
@@ -305,7 +305,7 @@ it.each([100, 50])("advances import freshness for new rows with source mtime %s"
 });
 
 it("keeps legacy Codex assistant rows that precede later transcript rows during repair", async () => {
-  await withOTestState({ label: "import-codex-rows" }, async (state) => {
+  await withAurotroneTestState({ label: "import-codex-rows" }, async (state) => {
     const params = target(state, "codex");
     const codexReply = (id: string, parentId: string, content: string) =>
       turn(id, parentId, "assistant", content, {
@@ -333,7 +333,7 @@ it("keeps legacy Codex assistant rows that precede later transcript rows during 
 });
 
 it("reads legacy handoff bytes, duplicate IDs, timestamps and owner without normalization", async () => {
-  await withOTestState({ label: "import-exact" }, async (state) => {
+  await withAurotroneTestState({ label: "import-exact" }, async (state) => {
     const params = target(state, "exact");
     const owner = { actor: { type: "human" as const, id: "owner" }, assignedAt: 40 };
     const firstMessage = { ...message, timestamp: "2026-08-30T00:00:01.000Z" };
@@ -353,7 +353,7 @@ it("reads legacy handoff bytes, duplicate IDs, timestamps and owner without norm
       events: events.map((row) => ({ session_id: params.entry.sessionId, ...row })),
       transcriptMtimeMs: 50,
     });
-    const db = openOAgentDatabase({ agentId: "main", env: state.env }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).db;
     expect(
       rows(db, "SELECT seq, created_at, event_json FROM transcript_events ORDER BY seq"),
     ).toEqual(events);
@@ -382,7 +382,7 @@ it("reads legacy handoff bytes, duplicate IDs, timestamps and owner without norm
 });
 
 it("rejects batches spanning implicit agent stores before reading sources", async () => {
-  await withOTestState({ label: "import-store-boundary" }, async (state) => {
+  await withAurotroneTestState({ label: "import-store-boundary" }, async (state) => {
     const read = vi.fn();
     await expect(
       importSqliteSessionRowsBatch(
@@ -403,7 +403,7 @@ it.each(["implicit", "root", "opaque"])(
   "repairs an original-only prompt rewrite branch in staging (leaf control=%s)",
   async (mode) => {
     const leafControl = mode !== "implicit";
-    await withOTestState({ label: "import-branch-repair" }, async (state) => {
+    await withAurotroneTestState({ label: "import-branch-repair" }, async (state) => {
       const scope = target(state, "repair");
       const hasOpaque = mode === "opaque";
       const parent = textTurn("parent", null, "assistant", "previous");
@@ -471,7 +471,7 @@ it.each(["implicit", "root", "opaque"])(
 
 it("repairs an identical repeated event and reruns idempotently", async () => {
   const repeated = turn("repeated", "root", "assistant", "same replay");
-  await withOTestState({ label: "import-identical-replay" }, async (state) => {
+  await withAurotroneTestState({ label: "import-identical-replay" }, async (state) => {
     const scope = { ...target(state, "replay"), repairLegacyTranscript: true };
     const events = [header("replay"), turn("root", null, "user", "root"), repeated, repeated];
     const imported = await importEvents(scope, events);
@@ -485,7 +485,7 @@ it("repairs an identical repeated event and reruns idempotently", async () => {
 
     const rerun = await importEvents(scope, events);
     expect(rerun).toMatchObject({ recovery, transcriptEvents: 0 });
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     expect(
       rows(
         database.db,

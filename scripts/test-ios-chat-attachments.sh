@@ -6,7 +6,7 @@ cd "$root"
 baseline="${1:-}"
 output="$root/apps/ios/build/LifecycleTestResults"
 mkdir -p "$output"
-scratch="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/o-attachments.XXXXXX")"
+scratch="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/aurotrone-attachments.XXXXXX")"
 fixture_pid=""
 simulator=""
 before_checkout=""
@@ -46,15 +46,15 @@ run_test() {
   local tree="$1" stage="$2" suite="$3" expected_marker="$4"
   local scheme=Aurotrone result="$output/Attachment-${stage}-${suite}.xcresult"
   local log="$output/Attachment-${stage}-${suite}.log" status=0
-  local tests=(-only-testing:OTests/ManagedDocumentEnvelopeTests)
+  local tests=(-only-testing:AurotroneTests/ManagedDocumentEnvelopeTests)
   if [[ "$suite" == ui ]]; then
-    scheme=OUITests
-    tests=(-only-testing:OUITests/OSnapshotUITests/testManagedDocumentDownloadAndSystemShare)
+    scheme=AurotroneUITests
+    tests=(-only-testing:AurotroneUITests/AurotroneSnapshotUITests/testManagedDocumentDownloadAndSystemShare)
   elif [[ "$stage" == after ]]; then
-    tests+=(-only-testing:OTests/IOSMediaArtifactLoaderTests -only-testing:OTests/OTypographyTests)
+    tests+=(-only-testing:AurotroneTests/IOSMediaArtifactLoaderTests -only-testing:AurotroneTests/AurotroneTypographyTests)
   fi
   local test_action=test
-  local project_args=(-project "$tree/apps/ios/O.xcodeproj")
+  local project_args=(-project "$tree/apps/ios/Aurotrone.xcodeproj")
   if [[ "$stage" == after && "${IOS_TEST_BUILD_PREPARED:-false}" == true ]]; then
     test_action=test-without-building
     project_args+=(-clonedSourcePackagesDirPath "$root/apps/ios/build/SourcePackages")
@@ -123,17 +123,17 @@ if [[ -n "$baseline" ]]; then
   GIT_NO_LAZY_FETCH=1 git cat-file -e "$baseline^{commit}" || git -c gc.auto=0 fetch --no-tags origin "$baseline"
 
 
-  if ! git cat-file -e "$baseline:apps/shared/OKit/Sources/OChatUI/ChatFileAttachment.swift" 2>/dev/null; then
+  if ! git cat-file -e "$baseline:apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatFileAttachment.swift" 2>/dev/null; then
     before_checkout="$scratch/before"
     git worktree add --detach "$before_checkout" "$baseline"
     mkdir -p "$before_checkout/apps/ios/Tests/Fixtures"
     cp apps/ios/Tests/ManagedDocumentEnvelopeTests.swift "$before_checkout/apps/ios/Tests/"
     cp apps/ios/Tests/Fixtures/managed-document-message.json "$before_checkout/apps/ios/Tests/Fixtures/"
-    cp apps/ios/UITests/OSnapshotUITests.swift "$before_checkout/apps/ios/UITests/"
+    cp apps/ios/UITests/AurotroneSnapshotUITests.swift "$before_checkout/apps/ios/UITests/"
     (cd "$before_checkout" && pnpm install --frozen-lockfile)
-    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/OKit/Sources
+    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/AurotroneKit/Sources
     run_revision "$before_checkout" before
-    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/OKit/Sources
+    git -C "$before_checkout" diff --exit-code -- apps/ios/Sources apps/shared/AurotroneKit/Sources
   fi
 fi
 run_revision "$root" after

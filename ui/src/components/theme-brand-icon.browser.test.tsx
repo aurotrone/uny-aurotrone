@@ -34,7 +34,7 @@ function setupArtwork(responses: Record<string, () => Response | Promise<Respons
 }
 
 it("keeps custom working-indicator artwork at 18 pixels", async () => {
-  const artworkUrl = "/__o__/plugin-theme-art/synthetic/layout/icons/brand-size";
+  const artworkUrl = "/__aurotrone__/plugin-theme-art/synthetic/layout/icons/brand-size";
   setupArtwork({ [artworkUrl]: artwork });
   setCurrentThemeBranding(
     resolveThemeBranding({
@@ -49,14 +49,14 @@ it("keeps custom working-indicator artwork at 18 pixels", async () => {
     />
   ));
   await vi.dynamicImportSettled();
-  const icon = () => container.querySelector<HTMLElement>("o-theme-brand-icon");
+  const icon = () => container.querySelector<HTMLElement>("aurotrone-theme-brand-icon");
   await waitForSolid(() => expect(icon()?.querySelector("img")?.naturalWidth).toBe(256));
   expect([icon()!.clientWidth, icon()!.clientHeight]).toEqual([18, 18]);
 });
 
 it("shows the fallback while replacing artwork with a different URL", async () => {
-  const firstUrl = "/__o__/plugin-theme-art/synthetic/reload/icons/first";
-  const nextUrl = "/__o__/plugin-theme-art/synthetic/reload/icons/next";
+  const firstUrl = "/__aurotrone__/plugin-theme-art/synthetic/reload/icons/first";
+  const nextUrl = "/__aurotrone__/plugin-theme-art/synthetic/reload/icons/next";
   const next = Promise.withResolvers<Response>();
   const artworkFetch = setupArtwork({ [firstUrl]: artwork, [nextUrl]: () => next.promise });
   onTestFinished(() => next.resolve(artwork()));

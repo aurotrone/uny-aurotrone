@@ -1,14 +1,14 @@
 import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { withContendedConfigMutation } from "../../test/helpers/config-mutation-lock.js";
 import * as config from "../config/config.js";
 import { listConfiguredMcpServers, mcpConfigInternal } from "../config/mcp-config.js";
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest as closeState } from "../test-utils/database-cleanup.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
@@ -67,7 +67,7 @@ it.aroundEach((run) =>
       }
     },
     {
-      prefix: "o-mcp-config-oauth-",
+      prefix: "aurotrone-mcp-config-oauth-",
       skipSessionCleanup: true,
       env: {
         AUROTRONE_CONFIG_PATH: undefined,
@@ -79,7 +79,7 @@ it.aroundEach((run) =>
 it.each(["keep", "replace"] as const)(
   "keeps MCP mutation ownership off the host with %s custody",
   async (ending) => {
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     const owner = acquireGatewayStateOwner({
       databasePath,
       payload: {

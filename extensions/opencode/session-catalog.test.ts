@@ -1,22 +1,22 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import type { SessionTranscriptWriteContext } from "o/plugin-sdk/session-transcript-runtime";
-import { withEnvAsync } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { SessionTranscriptWriteContext } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSessionCatalogContinuationStore } from "../test-support/session-catalog-continuation.test-support.js";
 
 type ResolveAcpSessionAvailability =
-  (typeof import("o/plugin-sdk/acp-runtime"))["resolveAcpSessionAvailability"];
+  (typeof import("aurotrone/plugin-sdk/acp-runtime"))["resolveAcpSessionAvailability"];
 type RunCommandBuffered =
-  (typeof import("o/plugin-sdk/process-runtime"))["runCommandBuffered"];
-type RegisteredSessionCatalogProvider = Parameters<OPluginApi["registerSessionCatalog"]>[0];
+  (typeof import("aurotrone/plugin-sdk/process-runtime"))["runCommandBuffered"];
+type RegisteredSessionCatalogProvider = Parameters<AurotronePluginApi["registerSessionCatalog"]>[0];
 type SessionCatalogProvider = RegisteredSessionCatalogProvider;
-type NodeHostCommand = Parameters<OPluginApi["registerNodeHostCommand"]>[0];
-type NodeInvokePolicy = Parameters<OPluginApi["registerNodeInvokePolicy"]>[0];
+type NodeHostCommand = Parameters<AurotronePluginApi["registerNodeHostCommand"]>[0];
+type NodeInvokePolicy = Parameters<AurotronePluginApi["registerNodeInvokePolicy"]>[0];
 type CatalogListParams = Parameters<SessionCatalogProvider["list"]>[0];
 type CatalogReadParams = Parameters<SessionCatalogProvider["read"]>[0];
 
@@ -55,14 +55,14 @@ const transcriptMocks = vi.hoisted(() => ({
   messages: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   processRuntimeMocks.runCommandBuffered.mockImplementation(actual.runCommandBuffered);
   return { ...actual, runCommandBuffered: processRuntimeMocks.runCommandBuffered };
 });
 
-vi.mock("o/plugin-sdk/acp-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/acp-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>()),
   resolveAcpSessionAvailability: acpRuntimeMocks.resolveAcpSessionAvailability,
 }));
 
@@ -93,7 +93,7 @@ vi.mock("#test/session-transcript-lock-runtime", async (importOriginal) => {
 });
 
 // mock-isolation: Shared owner preserves real exports with fresh command-resolution mocks.
-vi.mock("o/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/node-host", nodeHostMocks.mockRuntime);
 
 import { registerOpenCodeSessionCatalog } from "./session-catalog-plugin.js";
 import {
@@ -114,7 +114,7 @@ const pairedNodeLocator = { hostId: "node:node-1", threadId: "ses_remote" } as c
 const removeDirectory = (directory: string) => fs.rm(directory, { recursive: true, force: true });
 
 function captureOpenCodeSessionRegistrations(
-  pluginConfig: OPluginApi["pluginConfig"] = {},
+  pluginConfig: AurotronePluginApi["pluginConfig"] = {},
   overrides: Record<string, unknown> = {},
 ) {
   const catalogs: SessionCatalogProvider[] = [];
@@ -127,8 +127,8 @@ function captureOpenCodeSessionRegistrations(
       runtime: {
         config: { current: () => ({}) },
         nodes: { list: vi.fn().mockResolvedValue({ nodes: [] }) },
-      } as unknown as OPluginApi["runtime"],
-      ...(overrides as Partial<OPluginApi>),
+      } as unknown as AurotronePluginApi["runtime"],
+      ...(overrides as Partial<AurotronePluginApi>),
       registerSessionCatalog: (catalog: RegisteredSessionCatalogProvider) =>
         catalogs.push(bindTestCatalogOwner(catalog)),
       registerNodeHostCommand: (command: NodeHostCommand) => commands.push(command),
@@ -234,7 +234,7 @@ async function installFakeOpenCode(
   version = 1,
   archivedFirst = false,
 ): Promise<string> {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-opencode-catalog-"));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-opencode-catalog-"));
   temporaryDirectories.push(directory);
   const executable = path.join(directory, "opencode");
   const session = {
@@ -681,7 +681,7 @@ describe("OpenCode session catalog", () => {
       'Tool call\n\nbash\n{"command":"pwd"}',
       "Tool result\n\n/workspace",
     ]);
-    expect(transcriptMocks.messages[0]?.["__o"]).toEqual({
+    expect(transcriptMocks.messages[0]?.["__aurotrone"]).toEqual({
       mirrorOrigin: "opencode-catalog-import",
       catalogDisplay: { type: "userMessage" },
     });

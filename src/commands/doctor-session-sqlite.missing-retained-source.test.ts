@@ -6,7 +6,7 @@ import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sql
 import { readDeferredPluginMigrations } from "../infra/deferred-plugin-migrations.js";
 import { readDeferredPluginSessionImport } from "../infra/deferred-plugin-session-sources.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 import { noteSessionTranscriptHealth } from "./doctor-session-transcripts.js";
@@ -21,7 +21,7 @@ const message = (id: string, parentId: string | null, content = id) => ({
 it.each(["import", "recover"] as const)(
   "%s settles a missing retained primary only when its recorded bytes match canonical history",
   async (mode) => {
-    await withOTestState({ label: "missing-retained-primary" }, async (state) => {
+    await withAurotroneTestState({ label: "missing-retained-primary" }, async (state) => {
       const { cfg, scope, storePath } = await seedDeferredPluginSessionSource(state, "default");
       const run = (importMode: "import" | "recover") =>
         runDoctorSessionSqlite({
@@ -47,7 +47,7 @@ it.each(["import", "recover"] as const)(
       fs.unlinkSync(transcript);
       fs.writeFileSync(
         transcript.replace(/\.jsonl$/, ".trajectory-path.json"),
-        '{"traceSchema":"o-trajectory-pointer","runtimeFile":"missing.trajectory.jsonl"}',
+        '{"traceSchema":"aurotrone-trajectory-pointer","runtimeFile":"missing.trajectory.jsonl"}',
       );
 
       const transcriptScope = { ...scope, sessionKey: "agent:main:kept", sessionId: "legacy-kept" };
@@ -79,7 +79,7 @@ it.each(["import", "recover"] as const)(
         await state.writeText(`${id}/index.cjs`, "module.exports = {};\n");
         const action = { id: "session-state", phase: "after-session-repair", doctorOnly: true };
         const manifest = { id, configSchema: {}, doctorContract: { stateMigrations: [action] } };
-        await state.writeJson(`${id}/o.plugin.json`, manifest);
+        await state.writeJson(`${id}/aurotrone.plugin.json`, manifest);
         await state.writeText(
           `${id}/doctor-contract-api.cjs`,
           `

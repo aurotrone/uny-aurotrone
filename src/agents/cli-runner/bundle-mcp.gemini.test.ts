@@ -31,7 +31,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
     const prepared = await prepareGemini({
       enabled: false,
       backend: { command: "gemini" },
-      workspaceDir: "/tmp/o-cli-gemini-web-search-disabled",
+      workspaceDir: "/tmp/aurotrone-cli-gemini-web-search-disabled",
       toolOverrides: { webSearch: false },
     });
     expect((await readSettings(prepared)).tools?.exclude).toEqual(["google_web_search"]);
@@ -44,7 +44,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
       additionalConfig: loopback({
         headers: {
           Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
-          "x-o-client-caps": "${AUROTRONE_MCP_CLIENT_CAPS}",
+          "x-aurotrone-client-caps": "${AUROTRONE_MCP_CLIENT_CAPS}",
         },
         excludeTools: ["global_delete"],
       }),
@@ -64,7 +64,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
       url: "http://127.0.0.1:23119/mcp",
       headers: {
         Authorization: "Bearer lb-tk-123",
-        "x-o-client-caps": "tool-events,inline-widgets",
+        "x-aurotrone-client-caps": "tool-events,inline-widgets",
       },
       excludeTools: ["delete_docs", "global_delete"],
     });
@@ -112,7 +112,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
     const prepared = await prepareGemini({
       config: { plugins: { enabled: false } },
       additionalConfig: loopback({
-        headers: { "x-o-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}" },
+        headers: { "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}" },
       }),
       env: { AUROTRONE_MCP_CLI_CAPTURE_KEY: "" },
     });
@@ -124,7 +124,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
 
     try {
       const raw = await readSettings({ ...prepared, env: attempt.env });
-      expect(raw.mcpServers?.aurotrone?.headers?.["x-o-cli-capture-key"]).toBe("attempt-123");
+      expect(raw.mcpServers?.aurotrone?.headers?.["x-aurotrone-cli-capture-key"]).toBe("attempt-123");
       expect(attempt.env?.GOOGLE_CLOUD_PROJECT).toBe("active-capture-project");
       expect(attempt.env?.GEMINI_CLI_SYSTEM_SETTINGS_PATH).not.toBe(
         prepared.env?.GEMINI_CLI_SYSTEM_SETTINGS_PATH,
@@ -139,7 +139,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
       config: { plugins: { enabled: false } },
       additionalConfig: loopback(),
     });
-    const dir = await cliBundleMcpHarness.tempHarness.createTempDir("o-gemini-policy-");
+    const dir = await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-gemini-policy-");
     const selectedPath = path.join(dir, "settings.json");
     const selected = { tools: { core: [] }, mcp: { allowed: ["per-run-none"] }, mcpServers: {} };
     await fs.writeFile(selectedPath, JSON.stringify(selected), "utf-8");
@@ -159,7 +159,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
 
   async function stageBackendHome() {
     const home = path.join(
-      await cliBundleMcpHarness.tempHarness.createTempDir("o-gemini-profiles-"),
+      await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-gemini-profiles-"),
       "profile",
     );
     const geminiDir = path.join(home, ".gemini");
@@ -172,7 +172,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
 
   async function prepareWithAdminSettings() {
     const adminPath = path.join(
-      await cliBundleMcpHarness.tempHarness.createTempDir("o-gemini-admin-"),
+      await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-gemini-admin-"),
       "settings.json",
     );
     await fs.writeFile(
@@ -229,16 +229,16 @@ describe("prepareCliBundleMcpConfig gemini", () => {
           mcp: { allowed: ["aurotrone"] },
           mcpServers: {
             aurotrone: expect.objectContaining({
-              headers: expect.objectContaining({ "x-o-cli-capture-key": "attempt-1" }),
+              headers: expect.objectContaining({ "x-aurotrone-cli-capture-key": "attempt-1" }),
             }),
           },
           tools: { exclude: ["google_web_search"] },
         });
-        expect((await readUser(homes[1])).mcpServers.o.headers).toMatchObject({
-          "x-o-cli-capture-key": "attempt-2",
+        expect((await readUser(homes[1])).mcpServers.aurotrone.headers).toMatchObject({
+          "x-aurotrone-cli-capture-key": "attempt-2",
         });
         expect(
-          (await readUser(homes[2])).mcpServers.o.headers?.["x-o-cli-capture-key"],
+          (await readUser(homes[2])).mcpServers.aurotrone.headers?.["x-aurotrone-cli-capture-key"],
         ).toBeUndefined();
         const attemptGeminiDir = path.join(homes[0] ?? "", ".gemini");
         expect(await fs.realpath(path.join(attemptGeminiDir, "tmp"))).toBe(
@@ -316,7 +316,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
       mcpServers: {
         aurotrone: {
           ...restrictedSettings.mcpServers.aurotrone,
-          headers: { "x-o-cli-capture-key": "attempt-1" },
+          headers: { "x-aurotrone-cli-capture-key": "attempt-1" },
         },
       },
     });
@@ -324,7 +324,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
   });
 
   it("does not stage a home the backend did not prepare", async () => {
-    const userHome = await cliBundleMcpHarness.tempHarness.createTempDir("o-gemini-user-");
+    const userHome = await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-gemini-user-");
     const prepared = await prepareGemini({
       config: { plugins: { enabled: false } },
       additionalConfig: loopback(),
@@ -389,8 +389,8 @@ describe("prepareCliBundleMcpConfig gemini", () => {
       const settings = JSON.parse(
         await fs.readFile(attempt.env?.GEMINI_CLI_SYSTEM_SETTINGS_PATH ?? "", "utf-8"),
       );
-      expect(settings.mcpServers.o.headers).toMatchObject({
-        "x-o-cli-capture-key": "attempt-123",
+      expect(settings.mcpServers.aurotrone.headers).toMatchObject({
+        "x-aurotrone-cli-capture-key": "attempt-123",
       });
     } finally {
       await attempt.cleanup?.();
@@ -402,7 +402,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
       config: { plugins: { enabled: false } },
       additionalConfig: loopback(),
     });
-    const dir = await cliBundleMcpHarness.tempHarness.createTempDir("o-gemini-policy-");
+    const dir = await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-gemini-policy-");
     const missingPath = path.join(dir, "missing.json");
     prepared.env = { ...prepared.env, GEMINI_CLI_SYSTEM_SETTINGS_PATH: missingPath };
 
@@ -412,7 +412,7 @@ describe("prepareCliBundleMcpConfig gemini", () => {
   });
 
   it("preserves inherited Gemini auth selection in generated system settings", async () => {
-    const dir = await cliBundleMcpHarness.tempHarness.createTempDir("o-gemini-settings-");
+    const dir = await cliBundleMcpHarness.tempHarness.createTempDir("aurotrone-gemini-settings-");
     const inheritedSettingsPath = path.join(dir, "settings.json");
     await fs.writeFile(
       inheritedSettingsPath,

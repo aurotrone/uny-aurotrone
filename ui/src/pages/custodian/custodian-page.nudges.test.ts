@@ -39,7 +39,7 @@ const questionReply = (isOther = false) =>
   chatReply("Choose one.", { question: { ...closedQuestion, isOther } });
 const nudge = (page: HTMLElement) => page.querySelector(".custodian__nudge");
 const alert = (page: HTMLElement) => page.querySelector('[role="alert"]');
-const question = (page: HTMLElement) => page.querySelector("o-option-card");
+const question = (page: HTMLElement) => page.querySelector("aurotrone-option-card");
 function skipQuestion(page: HTMLElement) {
   page.querySelector<HTMLButtonElement>(".option-card__skip")!.click();
 }

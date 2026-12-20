@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as providerRuntime from "../../../plugins/provider-runtime.js";
 import { setActivePluginRegistry } from "../../../plugins/runtime.js";
 import {
@@ -37,10 +37,10 @@ vi.mock("../../../plugins/providers.runtime-core.js", () => {
     }),
   };
 });
-vi.mock("../../o-plugin-tools.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../o-plugin-tools.js")>()),
-  resolveOPluginToolsForOptions: () => [],
-  resolveOPluginToolsForOptionsAsync: async () => [],
+vi.mock("../../aurotrone-plugin-tools.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../aurotrone-plugin-tools.js")>()),
+  resolveAurotronePluginToolsForOptions: () => [],
+  resolveAurotronePluginToolsForOptionsAsync: async () => [],
 }));
 vi.mock("../../agent-bundle-mcp-tools.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../agent-bundle-mcp-tools.js")>()),
@@ -57,7 +57,7 @@ afterEach(() => {
   setActivePluginRegistry(createTestRegistry([]));
 });
 
-const defaultConfig: OConfig = { agents: { entries: { main: {} } } };
+const defaultConfig: AurotroneConfig = { agents: { entries: { main: {} } } };
 const skillsPrompt = [
   "<available_skills>",
   "- github: Use the gh CLI for issues and pull requests.",

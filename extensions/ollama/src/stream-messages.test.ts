@@ -1,5 +1,5 @@
-import type { Message } from "o/plugin-sdk/llm";
-import { makeAgentAssistantMessage, makeAgentUserMessage } from "o/plugin-sdk/test-fixtures";
+import type { Message } from "aurotrone/plugin-sdk/llm";
+import { makeAgentAssistantMessage, makeAgentUserMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { makeTextToolResult } from "../../test-support/message-fixtures.test-support.js";
 import { convertToOllamaMessages } from "./stream-messages.js";

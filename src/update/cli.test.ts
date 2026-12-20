@@ -10,13 +10,13 @@ import * as prompts from "../commands/configure.shared.js";
 import type * as ConfigMutate from "../config/mutate.js";
 import { GatewayCredentialsRequiredError } from "../gateway/call-device-auth.js";
 import type { CallGatewayOptions } from "../gateway/call-options.js";
-import * as oRoot from "../infra/o-root.js";
+import * as aurotroneRoot from "../infra/aurotrone-root.js";
 import * as updateRunReader from "../infra/update-run-reader.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
 import { createUpdateRunRecordFixture } from "../infra/update-run-record.test-support.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { defaultRuntime } from "../runtime.js";
-import * as stateDatabaseCache from "../state/o-state-db-cache.js";
+import * as stateDatabaseCache from "../state/aurotrone-state-db-cache.js";
 import { createTempHomeEnv, type TempHomeEnv } from "../test-utils/temp-home.js";
 import { splitShellArgs } from "../utils/shell-argv.js";
 import { VERSION } from "../version.js";
@@ -81,16 +81,16 @@ vi.mock("./target.js", async (importOriginal) => ({
   ...(await importOriginal<typeof TargetModule>()),
   resolveTarget: async () => ({
     kind: "package",
-    spec: `o@${packageTarget.version}`,
+    spec: `aurotrone@${packageTarget.version}`,
     version: packageTarget.version,
   }),
 }));
 vi.mock("../infra/update-install-status.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/update-install-status.js")>()),
   resolveStartupInstallStatus: async () => ({
-    root: "/tmp/o-checkout",
+    root: "/tmp/aurotrone-checkout",
     status: {
-      root: "/tmp/o-checkout",
+      root: "/tmp/aurotrone-checkout",
       installKind: install.kind,
       packageManager: "pnpm",
       git: install.untrackedBranch
@@ -160,7 +160,7 @@ vi.mock("../gateway/call.js", async (importOriginal) => ({
       if (missingCredentials.enabled) {
         throw new GatewayCredentialsRequiredError({
           method: "update.run",
-          configPath: "/tmp/o-package/aurotrone.json",
+          configPath: "/tmp/aurotrone-package/aurotrone.json",
         });
       }
       request.onHelloOk?.({
@@ -243,7 +243,7 @@ it("prepares a dev-channel pinned commit locally so channel persistence waits fo
 
 it("retires shared-state custody before dispatching an update to the Gateway", async () => {
   const events: string[] = [];
-  vi.spyOn(stateDatabaseCache, "releaseOStateDatabaseCustody").mockImplementation(
+  vi.spyOn(stateDatabaseCache, "releaseAurotroneStateDatabaseCustody").mockImplementation(
     async () => {
       expect(sent).toEqual([]);
       events.push("released");
@@ -257,7 +257,7 @@ it("retires shared-state custody before dispatching an update to the Gateway", a
 });
 
 it("does not dispatch an update if shared-state custody cannot be released", async () => {
-  vi.spyOn(stateDatabaseCache, "releaseOStateDatabaseCustody").mockRejectedValue(
+  vi.spyOn(stateDatabaseCache, "releaseAurotroneStateDatabaseCustody").mockRejectedValue(
     new Error("State custody could not be released"),
   );
   await expect(
@@ -425,8 +425,8 @@ it.each(["restart window", "--timeout", "reconnect", "last poll"] as const)(
     const local = end === "--timeout";
     const trial = await createTrialPending({
       runId: local ? "run-cli" : gatewayRunId,
-      target: "releases/new/o",
-      previous: "releases/old/o",
+      target: "releases/new/aurotrone",
+      previous: "releases/old/aurotrone",
       version: "2026.11.10",
     });
     const failure = "new build failed to start";
@@ -468,7 +468,7 @@ it.each(["restart window", "--timeout", "reconnect", "last poll"] as const)(
     await runReleaseUpdateCli({
       json: true,
       restart: true,
-      runningRoot: local ? "/tmp/o-package" : root,
+      runningRoot: local ? "/tmp/aurotrone-package" : root,
       tag: local ? "2026.11.10" : undefined,
       timeoutMs: local ? 60_000 : 200_000,
     });
@@ -662,7 +662,7 @@ it.each(nextStartScenarios)(
       restartReply.mockRejectedValueOnce(
         new GatewayCredentialsRequiredError({
           method: "gateway.restart.request",
-          configPath: "/tmp/o-package/aurotrone.json",
+          configPath: "/tmp/aurotrone-package/aurotrone.json",
         }),
       );
     }
@@ -675,7 +675,7 @@ it.each(nextStartScenarios)(
     await runReleaseUpdateCli({
       json: false,
       restart,
-      runningRoot: "/tmp/o-package",
+      runningRoot: "/tmp/aurotrone-package",
       yes: true,
       tag: VERSION,
       timeoutMs: 5_000,
@@ -918,7 +918,7 @@ it.each([undefined, "beta"] as const)(
     await runReleaseUpdateCli({
       json: true,
       restart: true,
-      runningRoot: "/tmp/o-package",
+      runningRoot: "/tmp/aurotrone-package",
       tag: "2026.11.6",
       storedChannel,
       acceptCapabilities: true,
@@ -926,7 +926,7 @@ it.each([undefined, "beta"] as const)(
     expect(sent).toEqual([]);
     expect(prepared).toEqual([
       expect.objectContaining({
-        runningRoot: "/tmp/o-package",
+        runningRoot: "/tmp/aurotrone-package",
         channel: storedChannel ?? "stable",
         tag: "2026.11.6",
         acceptCapabilities: true,
@@ -967,7 +967,7 @@ it("does not claim consent was applied when the replacement Gateway still lacks 
       steps: [],
       after: {},
       origin: {
-        nextAction: "Run `node /installation-a/o.mjs update --accept-capabilities`.",
+        nextAction: "Run `node /installation-a/aurotrone.mjs update --accept-capabilities`.",
       },
     },
   }));
@@ -979,7 +979,7 @@ it("does not claim consent was applied when the replacement Gateway still lacks 
       acceptCapabilities: true,
     }),
   ).rejects.toThrow(
-    "Capability consent was not applied because the updated Gateway does not support it. Run `node /installation-a/o.mjs update --accept-capabilities`.",
+    "Capability consent was not applied because the updated Gateway does not support it. Run `node /installation-a/aurotrone.mjs update --accept-capabilities`.",
   );
   expect(sent).toEqual([{}]);
   expect(prepared).toEqual([]);
@@ -1064,7 +1064,7 @@ it("restarts the local Gateway after preparing an explicit package tag and follo
   await runReleaseUpdateCli({
     json: true,
     restart: true,
-    runningRoot: "/tmp/o-package",
+    runningRoot: "/tmp/aurotrone-package",
     tag: "2026.11.6",
   });
   expect(sent).toEqual([
@@ -1097,7 +1097,7 @@ it.each([
     await runReleaseUpdateCli({
       json: true,
       restart: false,
-      runningRoot: "/tmp/o-package",
+      runningRoot: "/tmp/aurotrone-package",
       channel: "beta",
       yes,
     });
@@ -1182,7 +1182,7 @@ it.each([
     if (pending || failedBuild) {
       const trial = await createTrialPending({
         runId: "prepared-without-forwarding",
-        target: "releases/prepared/o",
+        target: "releases/prepared/aurotrone",
         previous: resident,
         version,
         buildId: failedBuild,
@@ -1194,7 +1194,7 @@ it.each([
       }
     }
     if (failedBuild === "installed") {
-      vi.spyOn(oRoot, "resolveOPackageRoot").mockResolvedValue(frontend);
+      vi.spyOn(aurotroneRoot, "resolveAurotronePackageRoot").mockResolvedValue(frontend);
       await tryAdoptInstalledPackageForGateway({ json: false, action: "restart" });
       await expect(
         fs.stat(receipt),
@@ -1208,7 +1208,7 @@ it.each([
       );
       const [command, ...args] = splitShellArgs(retry ?? "") ?? [];
       expect(command).toBe("aurotrone");
-      const entry = path.join(frontend, "o.mjs");
+      const entry = path.join(frontend, "aurotrone.mjs");
       const forwarder = new URL("../../release-launcher-forward.mjs", import.meta.url).href;
       await fs.writeFile(
         entry,
@@ -1226,7 +1226,7 @@ it.each([
       return;
     }
     if (action) {
-      vi.spyOn(oRoot, "resolveOPackageRoot").mockResolvedValue(frontend);
+      vi.spyOn(aurotroneRoot, "resolveAurotronePackageRoot").mockResolvedValue(frontend);
       const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
       expect(await tryAdoptInstalledPackageForGateway({ json: true, action })).toBe(
         pending ? "prepared-without-forwarding" : undefined,
@@ -1262,7 +1262,7 @@ it.each([
       expect(log).toHaveBeenCalledWith(expect.stringContaining("It was not downgraded"));
       expect(log).toHaveBeenCalledWith(expect.stringContaining(`aurotrone update --tag ${version}`));
       expect(await fs.readFile(path.join(frontend, ".aurotrone-launcher"), "utf8")).toBe(
-        `${path.join(resolvePrefix(), "o-launcher.mjs")}\n`,
+        `${path.join(resolvePrefix(), "aurotrone-launcher.mjs")}\n`,
       );
     }
   },
@@ -1280,8 +1280,8 @@ it.each([
   async ({ phase, status, expected }) => {
     const trial = await createTrialPending({
       runId: "adopted-run",
-      target: "releases/new/o",
-      previous: "releases/old/o",
+      target: "releases/new/aurotrone",
+      previous: "releases/old/aurotrone",
       version: "2026.11.10",
     });
     await writeTrial({
@@ -1310,8 +1310,8 @@ it.each(["pending", "trial", "restoring"] as const)(
   async (phase) => {
     const trial = await createTrialPending({
       runId: "adopted-run",
-      target: "releases/new/o",
-      previous: "releases/old/o",
+      target: "releases/new/aurotrone",
+      previous: "releases/old/aurotrone",
       version: "2026.11.10",
     });
     const now = Date.now();
@@ -1328,8 +1328,8 @@ it.each(["pending", "trial", "restoring"] as const)(
 it("waits for activation of an old pending trial instead of expiring its preparation clock", async () => {
   const trial = await createTrialPending({
     runId: "delayed-adoption",
-    target: "releases/new/o",
-    previous: "releases/old/o",
+    target: "releases/new/aurotrone",
+    previous: "releases/old/aurotrone",
     version: "2026.11.10",
   });
   const readTrial = vi
@@ -1389,9 +1389,9 @@ it("logs phases once and deduplicates preparation progress across the restart", 
   await runReleaseUpdateCli({
     json: false,
     restart: true,
-    runningRoot: "/tmp/o-package",
+    runningRoot: "/tmp/aurotrone-package",
     yes: true,
-    tag: "./o-next.tgz",
+    tag: "./aurotrone-next.tgz",
   });
 
   expect(loggedDuringPrepare).toEqual([
@@ -1427,9 +1427,9 @@ it("does not log preparation progress for --tag --json", async () => {
   await runReleaseUpdateCli({
     json: true,
     restart: false,
-    runningRoot: "/tmp/o-package",
+    runningRoot: "/tmp/aurotrone-package",
     yes: true,
-    tag: "./o-next.tgz",
+    tag: "./aurotrone-next.tgz",
   });
 
   expect(log).not.toHaveBeenCalled();

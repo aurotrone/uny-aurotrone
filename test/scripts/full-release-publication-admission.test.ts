@@ -171,7 +171,7 @@ const isolatedWorker = { kind: "runtime", worker: true, inherited: [] };
 const platform = (id: string) => expect.objectContaining({ id });
 
 function selectedPlugins(...plugins: string[]) {
-  return { ...selection, publishAurotroneNpm: false, pluginPublishScope: "selected", plugins };
+  return { ...selection, publishOpenauroNpm: false, pluginPublishScope: "selected", plugins };
 }
 
 function bindSource(sourceAdmission: unknown, fields: Record<string, unknown> = {}) {
@@ -253,7 +253,7 @@ describe("publication dispatch transport", () => {
         processFixture,
         check,
       ) => {
-        const root = processFixture.createTempDir("o-publication-transport-");
+        const root = processFixture.createTempDir("aurotrone-publication-transport-");
         for (const file of PUBLICATION_TRANSPORT_PATHS) {
           const destination = join(root, "workflow", file);
           mkdirSync(dirname(destination), { recursive: true });
@@ -270,7 +270,7 @@ require("node:fs").appendFileSync(${JSON.stringify(calls)}, JSON.stringify(args)
 if (JSON.stringify(args) !== ${JSON.stringify(
             JSON.stringify([
               "api",
-              `repos/o/o/compare/${identity.sha}...main`,
+              `repos/aurotrone/aurotrone/compare/${identity.sha}...main`,
               "--method",
               "GET",
               "--jq",
@@ -322,7 +322,7 @@ console.log('{"status":"identical"}');
           const env: Record<string, string> = {
             PATH: [bin, dirname(nodeExecutable), process.env.PATH ?? ""].join(delimiter),
             HOME: root,
-            GITHUB_REPOSITORY: "o/o",
+            GITHUB_REPOSITORY: "aurotrone/aurotrone",
             GITHUB_OUTPUT: output,
           };
           Object.assign(env, workflowEnv(step.env, evaluate));
@@ -525,7 +525,7 @@ async function fixture(
         const manifest = readJson(manifestPath);
         const names = Array.from({ length: options.advisoryCount }, (_, n) => `advisory-${n}`);
         manifest.dependencies = Object.fromEntries(names.map((name) => [name, "1.2.3"]));
-        manifest.o.release.requireLatestDependencies = names;
+        manifest.aurotrone.release.requireLatestDependencies = names;
         writeFileSync(manifestPath, JSON.stringify(manifest));
       }
       write(
@@ -771,7 +771,7 @@ globalThis.fetch = async (input, init = {}) => {
     if (${JSON.stringify(options.registry)} === "npm-absent" &&
         url.pathname === ${JSON.stringify(`/${encodeURIComponent(options.absentNpmPackage ?? "@aurotrone/demo-plugin")}`)}) return response("", 404);
     if (${JSON.stringify(options.registry)} === "abort-peer") {
-      if (url.pathname === "/o") {
+      if (url.pathname === "/aurotrone") {
         await new Promise((resolve) => setTimeout(resolve, 10));
         return response("denied", 403);
       }
@@ -796,7 +796,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.pathname.endsWith("/trusted-publisher")) {
     return response({ trustedPublisher: ${JSON.stringify(options.registry)} === "missing-trust" ? null : {
       provider: ${JSON.stringify(options.registry)} === "prepared-trust" ? "other-provider" : "github-actions",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       workflowFilename: "plugin-aurohub-release.yml",
       environment: null
     } });
@@ -809,7 +809,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (options.legacyPlatforms) {
     write(
       tooling,
-      ".github/workflows/o-release-publish.yml",
+      ".github/workflows/aurotrone-release-publish.yml",
       [
         "jobs:",
         "  publish:",
@@ -907,7 +907,7 @@ globalThis.fetch = async (input, init = {}) => {
     join(bin, "gh"),
     `#!${process.execPath}
 const args = process.argv.slice(2);
-if (args[0] === "api" && args[1] === "repos/o/o/actions/artifacts/456") {
+if (args[0] === "api" && args[1] === "repos/aurotrone/aurotrone/actions/artifacts/456") {
   require("node:fs").appendFileSync(${JSON.stringify(requests)}, JSON.stringify(args) + "\\n");
   process.stdout.write(require("node:fs").readFileSync(${JSON.stringify(join(temporary, "upload-artifact.json"))}));
   process.exit(0);
@@ -916,7 +916,7 @@ if (${Boolean(options.qualification)}) {
   const fs = require("node:fs");
   const endpoint = args.find(arg => arg.startsWith("repos/"));
   fs.appendFileSync(${JSON.stringify(requests)}, JSON.stringify(args) + "\\n");
-  if (endpoint === "repos/o/o/actions/artifacts/70/zip") {
+  if (endpoint === "repos/aurotrone/aurotrone/actions/artifacts/70/zip") {
     if (${Boolean(options.legacyGhArchive)} && args.includes("--allow-escape-sequences")) {
       fs.writeSync(2, "unknown flag: --allow-escape-sequences\\n\\nUsage: gh api <endpoint> [flags]\\n");
       process.exit(1);
@@ -936,13 +936,13 @@ const expected = ${JSON.stringify(
       toolingFullRef === "refs/heads/main"
         ? [
             "api",
-            `repos/o/o/compare/${toolingSha}...main`,
+            `repos/aurotrone/aurotrone/compare/${toolingSha}...main`,
             "--method",
             "GET",
             "--jq",
             "{status}",
           ]
-        : ["api", `repos/o/o/git/ref/heads/${toolingRef}`, "--method", "GET"],
+        : ["api", `repos/aurotrone/aurotrone/git/ref/heads/${toolingRef}`, "--method", "GET"],
     )};
 if (JSON.stringify(args) !== JSON.stringify(expected)) {
   require("node:fs").appendFileSync(${JSON.stringify(forbidden)}, "unexpected gh request");
@@ -1021,10 +1021,10 @@ process.stdout.write(${JSON.stringify(
       sha: toolingSha,
       ref: toolingFullRef,
       ref_name: toolingRef,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       run_id: "123",
       run_attempt: 1,
-      workflow_ref: `o/o/${workflowPath}@${toolingFullRef}`,
+      workflow_ref: `aurotrone/aurotrone/${workflowPath}@${toolingFullRef}`,
     },
   };
   const evaluate = createEvaluator(context);
@@ -1137,7 +1137,7 @@ process.stdout.write(${JSON.stringify(
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
       GIT_NO_LAZY_FETCH: "1",
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       GITHUB_RUN_ID: "123",
       GITHUB_RUN_ATTEMPT: "1",
       GITHUB_SHA: toolingSha,
@@ -1225,7 +1225,7 @@ globalThis.Date = class extends OriginalDate {
   const observationText = existsSync(observationPath) ? readFileSync(observationPath, "utf8") : "";
   for (const privateValue of [
     root,
-    "o-publication-source-",
+    "aurotrone-publication-source-",
     "publication-parent-env-canary",
     '"packageDir"',
   ]) {
@@ -1276,7 +1276,7 @@ globalThis.Date = class extends OriginalDate {
     if (!scratchCleanedByOwner) {
       const scratch = dirname(snapshot);
       check(workerBoundary.home).toBe(join(scratch, "worker-home"));
-      check(scratch).toContain("o-publication-source-");
+      check(scratch).toContain("aurotrone-publication-source-");
       rmSync(scratch, { recursive: true, force: true });
     }
   }
@@ -1513,11 +1513,11 @@ describe("FRV required registry admission", () => {
           check(actualRequests).toEqual(
             expect.arrayContaining(
               [
-                [npm, "/o"],
-                [npm, "/%40o%2Fdemo-plugin"],
-                [aurohub, "/api/v1/packages/%40o%2Fdemo-plugin"],
-                [aurohub, "/api/v1/packages/%40o%2Fdemo-plugin/trusted-publisher"],
-                [aurohub, `/api/v1/packages/%40o%2Fdemo-plugin/versions/${version}`],
+                [npm, "/aurotrone"],
+                [npm, "/%40aurotrone%2Fdemo-plugin"],
+                [aurohub, "/api/v1/packages/%40aurotrone%2Fdemo-plugin"],
+                [aurohub, "/api/v1/packages/%40aurotrone%2Fdemo-plugin/trusted-publisher"],
+                [aurohub, `/api/v1/packages/%40aurotrone%2Fdemo-plugin/versions/${version}`],
               ].map(([origin, path]) => ({ kind: "request", origin, path })),
             ),
           );
@@ -1904,7 +1904,7 @@ describe("FRV publication source admission", () => {
       "core plus selected plugins",
       "core publication requires all-publishable plugins",
       {
-        selection: { ...selectedPlugins(pluginName), publishAurotroneNpm: true },
+        selection: { ...selectedPlugins(pluginName), publishOpenauroNpm: true },
       },
       { noParser: true },
     ),
@@ -1955,7 +1955,7 @@ describe("FRV publication source admission", () => {
       });
       check(result.status, result.stderr).toBe(0);
       const archiveRequests = result.requests.filter((args) =>
-        args.includes("repos/o/o/actions/artifacts/70/zip"),
+        args.includes("repos/aurotrone/aurotrone/actions/artifacts/70/zip"),
       );
       check(archiveRequests).toHaveLength(2);
       check(archiveRequests[0]).toContain("--allow-escape-sequences");
@@ -2108,11 +2108,11 @@ describe("FRV publication source admission", () => {
         check(result.requests).toEqual([
           [
             "api",
-            `repos/o/o/git/ref/${toolingFullRef.slice("refs/".length)}`,
+            `repos/aurotrone/aurotrone/git/ref/${toolingFullRef.slice("refs/".length)}`,
             "--method",
             "GET",
           ],
-          ["api", "repos/o/o/actions/artifacts/456"],
+          ["api", "repos/aurotrone/aurotrone/actions/artifacts/456"],
         ]);
       },
     ),
@@ -2208,7 +2208,7 @@ describe("FRV publication source admission", () => {
     withCase(
       async ([version, route, npmDistTag, targetContextRef, expected], processFixture, check) => {
         const publisher = parse(
-          readFileSync(join(repo, ".github/workflows/o-release-publish.yml"), "utf8"),
+          readFileSync(join(repo, ".github/workflows/aurotrone-release-publish.yml"), "utf8"),
         ) as Workflow;
         const enabled = createEvaluator({
           inputs: {
@@ -2336,7 +2336,7 @@ describe("FRV publication source admission", () => {
         selection: {
           ...selection,
           npmDistTag,
-          publishAurotroneNpm: core,
+          publishOpenauroNpm: core,
           route: npmDistTag === "extended-stable" ? npmDistTag : "normal",
         },
       });
@@ -2470,7 +2470,7 @@ describe("publication source intent and durable binding", () => {
     ["publish", ""],
     ["publish", JSON.stringify({ ...selection, extra: true })],
     ["publish", JSON.stringify({ ...selection, pluginPublishScope: "selected" })],
-    ["publish", JSON.stringify({ ...selection, route: "prepared", publishAurotroneNpm: false })],
+    ["publish", JSON.stringify({ ...selection, route: "prepared", publishOpenauroNpm: false })],
   ])("rejects contradictory purpose/selection %s %s", (purpose, value) => {
     expect(() => normalizePublicationIntent(purpose, value)).toThrow();
   });

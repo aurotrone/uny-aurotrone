@@ -19,16 +19,16 @@ import type { PluginDoctorCronJob } from "../../plugins/doctor-contract-module.j
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
 import { isLiveStateRead } from "../../state/artifact-preserving-state-reads.js";
-import { getODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseAsyncResource,
-  registerOStatePathAsyncResource,
-} from "../../state/o-state-db-cache.js";
-import { isStatePostgres } from "../../state/o-state-db-engine.js";
-import { isArtifactPreservingStateRead } from "../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStatePathAsyncResource,
+} from "../../state/aurotrone-state-db-cache.js";
+import { isStatePostgres } from "../../state/aurotrone-state-db-engine.js";
+import { isArtifactPreservingStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { restoreCronLoadError } from "./load-error.js";
 import { resolveCronStoreKeyAsync } from "./paths.js";
 import type {
@@ -43,7 +43,7 @@ import type { CronRunRecord } from "./run-history.types.js";
 import type { LoadedCronStore } from "./types.js";
 
 type CronReadPool = WorkerTaskPool<CronReadOnlyRequest, Extract<CronReadOnlyResult, { ok: true }>>;
-const readPools = resolveGlobalMap<string, CronReadPool>(Symbol.for("o.cronReadPools"));
+const readPools = resolveGlobalMap<string, CronReadPool>(Symbol.for("aurotrone.cronReadPools"));
 
 function createReadPool(): CronReadPool {
   ensureSqliteLibrarySelected();
@@ -61,7 +61,7 @@ function createReadPool(): CronReadPool {
 }
 
 function retainedReadPool(
-  admission: ReturnType<typeof captureOStateDatabaseReadAdmission>,
+  admission: ReturnType<typeof captureAurotroneStateDatabaseReadAdmission>,
 ): CronReadPool {
   const key = admission.coordinationKey;
   let pool = readPools.get(key);
@@ -69,7 +69,7 @@ function retainedReadPool(
     pool = createReadPool();
     readPools.set(key, pool);
     const retained = pool;
-    const unregister = registerOStatePathAsyncResource(admission, async () => {
+    const unregister = registerAurotroneStatePathAsyncResource(admission, async () => {
       await retained.close();
       readPools.delete(key);
       unregister();
@@ -92,7 +92,7 @@ export async function loadCronJobsStoreWithConfigJobsReadOnly(
   storePath: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<LoadedCronStore> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const storeKey = await resolveCronStoreKeyAsync(storePath, env, context);
   return loadCronJobsStoreWithConfigJobsReadOnlyByKey(storeKey, env);
 }
@@ -108,7 +108,7 @@ export async function readCronJobOwnerRowsReadOnly(
   storePath: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<CronOwnerInspectionRow[]> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const storeKey = await resolveCronStoreKeyAsync(storePath, env, context);
   return (await readCronState({ storeKey, env, inspect: "owners" })).owners ?? [];
 }
@@ -136,14 +136,14 @@ async function readCronState({
   history?: CronReadOnlyRequest["history"];
   inspect?: CronReadOnlyRequest["inspect"];
 }): Promise<Extract<CronReadOnlyResult, { ok: true }>> {
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   if (!(await canAccess(statePath))) {
     return { ok: true };
   }
-  const admission = captureOStateDatabaseReadAdmission(statePath);
+  const admission = captureAurotroneStateDatabaseReadAdmission(statePath);
   const identity = admission.identity;
   const canonicalPath = identity.canonicalPath;
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const preserveArtifacts =
     !isStatePostgres() &&
     (storeKey === undefined ||
@@ -207,7 +207,7 @@ async function readCronState({
       }
     },
   };
-  const unregister = registerOStateDatabaseAsyncResource(resource);
+  const unregister = registerAurotroneStateDatabaseAsyncResource(resource);
   const run = async () => {
     let loaded: Extract<CronReadOnlyResult, { ok: true }> = { ok: true };
     const failures: unknown[] = [];

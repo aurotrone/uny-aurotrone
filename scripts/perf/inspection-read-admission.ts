@@ -3,7 +3,7 @@ import os from "node:os";
 import { performance } from "node:perf_hooks";
 import { runWithSqliteDatabaseAdmissionTurn } from "../../src/infra/sqlite-database-admission-turn.js";
 import { runWithAgentDatabaseReadAdmissionTurn } from "../../src/state/agent-database-admission.js";
-import { getPendingOAgentDatabasePreparation } from "../../src/state/o-agent-execution.js";
+import { getPendingAurotroneAgentDatabasePreparation } from "../../src/state/aurotrone-agent-execution.js";
 
 const paths = Array.from({ length: 10_000 }, (_, index) => `/synthetic/agent-${index}.sqlite`);
 const iterations = 5_000;
@@ -11,7 +11,7 @@ const read = async () => undefined;
 async function workload(offset = 0) {
   await runWithSqliteDatabaseAdmissionTurn([], async () => {
     for (let index = 0; index < iterations; index++) {
-      void getPendingOAgentDatabasePreparation(
+      void getPendingAurotroneAgentDatabasePreparation(
         paths[(offset + index) % paths.length]!,
         "read",
       );

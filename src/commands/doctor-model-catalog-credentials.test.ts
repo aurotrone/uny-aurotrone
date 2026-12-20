@@ -27,21 +27,21 @@ import {
   PLUGIN_MODEL_CATALOG_GENERATED_BY,
   replacePersistedPluginModelCatalogs,
 } from "../agents/plugin-model-catalog.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   captureSqliteDatabaseAdmissions,
   retireSqliteDatabaseAdmissionForPath,
 } from "../infra/sqlite-database-admission.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { maybeMigrateModelCatalogCredentials } from "./doctor-model-catalog-credentials.js";
 import { createDoctorPrompter, type DoctorPrompter } from "./doctor-prompter.js";
 
@@ -51,17 +51,17 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note }));
 const tempDirs: string[] = [];
 
 function createState() {
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-doctor-catalog-credentials-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-catalog-credentials-"));
   tempDirs.push(stateDir);
   const env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
   return {
     agentDir,
     stateDir,
     env,
-    migrate: (cfg: OConfig = {}) =>
+    migrate: (cfg: AurotroneConfig = {}) =>
       maybeMigrateModelCatalogCredentials(migrationParams({ env }, cfg)),
   };
 }
@@ -75,7 +75,7 @@ function provider(apiKey: string) {
   };
 }
 
-function migrationParams(state: { env: NodeJS.ProcessEnv }, cfg: OConfig) {
+function migrationParams(state: { env: NodeJS.ProcessEnv }, cfg: AurotroneConfig) {
   return {
     cfg,
     env: state.env,
@@ -84,7 +84,7 @@ function migrationParams(state: { env: NodeJS.ProcessEnv }, cfg: OConfig) {
   };
 }
 
-const configWithKey = (key: string, name = "custom"): OConfig => ({
+const configWithKey = (key: string, name = "custom"): AurotroneConfig => ({
   models: { providers: { [name]: provider(key) } },
 });
 
@@ -139,10 +139,10 @@ function agentConfig(state: ReturnType<typeof createState>, agentId: string, age
 }
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   for (const dir of tempDirs.splice(0)) {
     const root = `${fs.realpathSync(dir)}${path.sep}`;
     closeAuthProfileReadPool({ kind: "root", rootPath: root });
@@ -180,7 +180,7 @@ describe("doctor model catalog credential migration", () => {
 
       const shared = loadPersistedSharedAuthProfileStore(state.env)!;
       expect(resolveSharedAuthStorePath(state.env)).toBe(
-        path.join(state.stateDir, "state", "o.sqlite"),
+        path.join(state.stateDir, "state", "aurotrone.sqlite"),
       );
       const local = loadPersistedAuthProfileStore(agentDir) ?? createAuthProfileStoreFixture({});
       expect(result.migrated).toBe(0);
@@ -301,7 +301,7 @@ describe("doctor model catalog credential migration", () => {
       const state = createState();
       const agentDir = path.join(state.stateDir, "agents", agentId, "agent");
       fs.mkdirSync(agentDir, { recursive: true });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: agentConfig(state, agentId, agentDir),
         ...configWithKey("${CUSTOM_PROVIDER_KEY}"),
       };

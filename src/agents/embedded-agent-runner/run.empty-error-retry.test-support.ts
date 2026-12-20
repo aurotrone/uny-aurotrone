@@ -9,8 +9,8 @@ import {
   createSessionProviderReview,
   issueProviderReviewAcknowledgment,
 } from "../../sessions/provider-review.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { hasRecordedModelFallbackStop } from "../failover-error.js";
 import { resolveAgentRunErrorLifecycleFields } from "../run-termination.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
@@ -30,7 +30,7 @@ import {
 } from "./run.shared-integration-harness.test-support.js";
 import type { EmbeddedRunAttemptResult } from "./run/types.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 let sessionAccess: typeof import("../../config/sessions/session-accessor.js");
 const anthropic = { provider: "anthropic", model: "claude-opus-4-8" };
@@ -268,7 +268,7 @@ describe("runEmbeddedAgent silent-error retry", () => {
         const params = createOverflowRunParams(state);
         const scope = { agentId: params.agentId, sessionKey: params.sessionKey };
         const options = toDatabaseOptions(resolveSqliteScope(scope));
-        const database = openOAgentDatabase(options);
+        const database = openAurotroneAgentDatabase(options);
         const target = { ...scope, sessionId: params.sessionId, storePath: database.path };
         const review = createSessionProviderReview({
           sessionId: params.sessionId,

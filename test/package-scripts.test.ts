@@ -227,7 +227,7 @@ describe("package scripts", () => {
   });
 
   it("uses the shipped package launcher for npm start", () => {
-    expect(readPackageJson().scripts.start).toBe("node o.mjs");
+    expect(readPackageJson().scripts.start).toBe("node aurotrone.mjs");
   });
 
   it("builds iOS against a generic simulator by default", () => {
@@ -293,21 +293,21 @@ describe("package scripts", () => {
       "test/helpers/run-node-script.test.ts",
       "test/scripts/vitest-worker-artifacts.test.ts",
       "test/scripts/vitest-worker-artifacts.transforms.test.ts",
-      "test/e2e/qa-lab/runtime/package-o-for-docker.e2e.test.ts",
+      "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
       "src/commands/doctor-gateway-auth-token.windows.test.ts",
       "src/infra/state-migrations.legacy-session-store.test.ts",
       "src/infra/sqlite-snapshot.test.ts",
-      "src/state/o-state-ownership.test.ts",
+      "src/state/aurotrone-state-ownership.test.ts",
       "src/media/local-media-path.windows.test.ts",
       "src/auto-reply/reply.triggers.trigger-handling.stages-inbound-media-into-sandbox-workspace.test.ts",
       "src/infra/ssh-client.windows.test.ts",
       "src/infra/ports.test.ts",
       "src/infra/advertised-lan-host.windows.test.ts",
-      "src/test-utils/o-test-state.test.ts",
+      "src/test-utils/aurotrone-test-state.test.ts",
       "src/snapshot/local-repository.windows.test.ts",
       "src/commands/backup-verify.test.ts",
       "src/config/sessions/session-accessor.sqlite-archive.worker.test.ts",
-      "test/scripts/o-cross-os-installer.windows.test.ts",
+      "test/scripts/aurotrone-cross-os-installer.windows.test.ts",
       "test/scripts/run-with-env.test.ts",
       "test/scripts/ts-topology.test.ts",
       "extensions/mxc/test/mxc-backend.test.ts",

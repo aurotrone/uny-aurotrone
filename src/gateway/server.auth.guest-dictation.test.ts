@@ -103,7 +103,7 @@ test("guest dictation crosses the real WebSocket authorization boundary", async 
     },
   });
   setTestPluginRegistry(registry);
-  const identityDir = tempDirs.make("o-guest-dictation-");
+  const identityDir = tempDirs.make("aurotrone-guest-dictation-");
   mark("gateway-start");
   await withGatewayServer(async ({ port }) => {
     mark("session-setup");

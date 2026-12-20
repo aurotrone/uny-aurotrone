@@ -10,7 +10,7 @@ import { createAgentHarnessCompletionScope } from "../../agent-harness-completio
 import { resizeExecApprovalContinuationPrompt } from "../../bash-tools.exec-approval-output.js";
 import { DEFAULT_CONTEXT_TOKENS } from "../../defaults.js";
 import { prepareDelegationCapability } from "../../delegation-capability.js";
-import { agentHarnessBuildsOTools } from "../../harness/tool-surface.js";
+import { agentHarnessBuildsAurotroneTools } from "../../harness/tool-surface.js";
 import { applyAuthHeaderOverride, applyLocalNoAuthHeaderOverride } from "../../model-auth.js";
 import {
   resolveTurnCyberAccessProgram,
@@ -235,7 +235,7 @@ export async function prepareAndDispatchEmbeddedRunAttempt(
   const { sessionManager } = params;
   const { nativeSessionRuntime } = preparedRuntime;
   const authProfileStore = resolveRunAttemptAuthProfileStore();
-  const toolAuthProfileStore = agentHarnessBuildsOTools(runtime.agentHarness.id)
+  const toolAuthProfileStore = agentHarnessBuildsAurotroneTools(runtime.agentHarness.id)
     ? attemptAuthProfileStore
     : undefined;
   const captureRuntimeArtifact = Boolean(params.onSuccessfulAuthBinding || expectedArtifact);

@@ -2,7 +2,7 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../../state/worker-operation-registry.js";
 import { prepareSkillLibraryUploadChunk, uploadSkillLibraryInDatabase } from "./import.kernel.js";
 import {
@@ -28,7 +28,7 @@ export const skillLibraryOperations = {
   "skillLibrary.publish": (input: SkillLibraryPublishInput, { open, stateOptions }) => {
     const options = { database: open(), ...stateOptions() };
     ensureSkillLibrarySchema(options, admit);
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         admit("transaction");
         const result = publishSkillLibraryInDatabase(db, input);
@@ -46,7 +46,7 @@ export const skillLibraryOperations = {
     );
   },
   "skillLibrary.mutate": (input: SkillLibraryMutateInput, { open, stateOptions }) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         admit("transaction");
         const result = mutateSkillLibraryInDatabase(db, input);
@@ -66,7 +66,7 @@ export const skillLibraryOperations = {
       hydrateSkillLibraryWorkerAuthority(input.authority),
     );
     ensureSkillLibrarySchema(options, admit);
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         admit("transaction");
         const result = uploadSkillLibraryInDatabase(db, input, bytes);

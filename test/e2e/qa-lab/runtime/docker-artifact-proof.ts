@@ -110,8 +110,8 @@ async function runScheduler(options: ProducerOptions, appendLog: (chunk: unknown
   await fs.mkdir(dockerRunDir, { recursive: true });
   let packageTgz = process.env.AUROTRONE_CURRENT_PACKAGE_TGZ;
   if (packageTgz) {
-    const packageDir = path.join(dockerRunDir, "o-package");
-    const evidencePackageTgz = path.join(packageDir, "o-current.tgz");
+    const packageDir = path.join(dockerRunDir, "aurotrone-package");
+    const evidencePackageTgz = path.join(packageDir, "aurotrone-current.tgz");
     const sourcePackageTgz = path.resolve(packageTgz);
     await fs.mkdir(packageDir, { recursive: true });
     if (sourcePackageTgz !== evidencePackageTgz) {
@@ -169,7 +169,7 @@ async function runDockerArtifactProofProducer(
         "scripts/test-docker-all.mjs",
         "scripts/lib/docker-e2e-plan.mts",
         "scripts/lib/docker-e2e-scenarios.mts",
-        "scripts/package-o-for-docker.mts",
+        "scripts/package-aurotrone-for-docker.mts",
       ],
       docsRefs: ["docs/install/docker.md", "contributing/help/testing.md"],
       id: options.lane,
@@ -187,7 +187,7 @@ async function runDockerArtifactProofProducer(
     }
     const identity = JSON.parse(await fs.readFile(result.identityPath, "utf8")) as ArtifactIdentity;
     assertIdentity(identity, options.lane);
-    const packagePath = path.join("docker-run", "o-package", "o-current.tgz");
+    const packagePath = path.join("docker-run", "aurotrone-package", "aurotrone-current.tgz");
     return await writer.write({
       artifacts: [
         { kind: "identity", filePath: "artifact-identities.json" },

@@ -4,11 +4,11 @@ import { runWithAgentToolExecutionContext } from "../../../../packages/agent-cor
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.entry.js";
 import { SessionWorkStartInvalidatedError } from "../../../config/sessions/work-start-error.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../../../test-utils/retention.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { createTestOperatorAuthority } from "../../admitted-run-context.test-support.js";
@@ -30,7 +30,7 @@ import { prepareEmbeddedAttemptToolCatalog } from "./attempt-tool-catalog.js";
 import { prepareEmbeddedAttemptToolBase } from "./attempt-tool-prepare.js";
 import type { EmbeddedRunAttemptInternalParams } from "./internal-params.js";
 
-const { createOCodingToolsMock: codingTools } = getHoisted();
+const { createAurotroneCodingToolsMock: codingTools } = getHoisted();
 beforeEach(() => resetEmbeddedAttemptHarness());
 afterEach(() => vi.restoreAllMocks());
 
@@ -89,13 +89,13 @@ async function createFixture(
   return { attempt, result, admission, [Symbol.asyncDispose]: () => lifetime.disposeAsync() };
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 let storePath: string;
 const dashboardSessionKey = "agent:main:dashboard:search-guidance";
 const childSessionKey = "agent:main:dashboard:search-denied-child";
 
 beforeAll(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "prepared-search-guidance",
     scenario: "minimal",
   });
@@ -259,7 +259,7 @@ it.each([
   { name: "native tools disabled", native: true, toolsDisabled: true, expected: false },
   { name: "native raw run", native: true, raw: true, expected: false },
 ])("keeps search guidance and admission truthful for $name on rebuild", async (scenario) => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     session: { store: storePath },
     tools: {
       codeMode: true,

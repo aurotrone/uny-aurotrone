@@ -1,7 +1,7 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearProtocol
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearRpcMethod
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.Bitmap

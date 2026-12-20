@@ -18,9 +18,9 @@ import {
 const settings: DebugProxySettings = {
   enabled: true,
   required: false,
-  dbPath: "/tmp/o-proxy-runtime-test.sqlite",
-  blobDir: "/tmp/o-proxy-runtime-test-blobs",
-  certDir: "/tmp/o-proxy-runtime-test-certs",
+  dbPath: "/tmp/aurotrone-proxy-runtime-test.sqlite",
+  blobDir: "/tmp/aurotrone-proxy-runtime-test-blobs",
+  certDir: "/tmp/aurotrone-proxy-runtime-test-certs",
   sessionId: "runtime-test-session",
   sourceProcess: "runtime-test",
 };

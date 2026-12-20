@@ -13,9 +13,9 @@ import type { ProjectedLifecycleMutation } from "../../src/config/sessions/sessi
 import { bindSqliteWorkerBackend } from "../../src/config/sessions/session-lifecycle-projection.worker.js";
 import { classifyWorkerRequest } from "../../src/infra/sqlite-worker-request-class.js";
 import { runWithSqliteWorkerStateContext } from "../../src/infra/sqlite-worker-state-context.js";
-import { readOAgentDatabaseIdentity } from "../../src/state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../../src/state/o-agent-db.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../src/state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 
 const { values } = parseArgs({ options: { allocation: { type: "boolean", default: false } } });
 const iterations = 5_000;
@@ -37,8 +37,8 @@ if (values.allocation) {
   inspector.connect();
 }
 try {
-  await withOTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
-    const database = openOAgentDatabase({ agentId: "main", env });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
+    const database = openAurotroneAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:synthetic-lifecycle-upsert";
     const removedKey = "agent:main:synthetic-lifecycle-remove";
     const original = {
@@ -78,7 +78,7 @@ try {
         selected: selectProjectedLifecycleRemovals(database, store, preparationInput.removals),
         archiveRecovery: {
           pending: false,
-          databaseIdentity: readOAgentDatabaseIdentity(database).identity,
+          databaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
         },
       };
       assert.deepEqual(backend.execute({ type: "prepare", input: preparationInput }), prepared);

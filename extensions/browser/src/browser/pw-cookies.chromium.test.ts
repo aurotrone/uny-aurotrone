@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const it = test.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1");
 it("exports only ordinary cookies through the route in the selected non-default context", async () => {
   await withChromiumPage(
-    tempDirs.make("o-cookie-partition-"),
+    tempDirs.make("aurotrone-cookie-partition-"),
     "<p>cookie qualification</p>",
     async ({ context, target }) => {
       const cookie = {

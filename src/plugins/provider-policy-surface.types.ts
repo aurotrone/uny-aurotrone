@@ -1,6 +1,6 @@
 import type { ProviderModelProfilePolicy } from "../agents/model-profile.types.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ProviderFastModePolicyContext,
   ProviderModelAuthPolicy,
@@ -45,7 +45,7 @@ type EmbeddingProviderSetupInspection = {
 };
 
 export type InspectEmbeddingProviderSetup = (params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   agentId: string;
   provider: string;
@@ -61,7 +61,7 @@ export type ProviderPolicySurface = ProviderModelProfilePolicy & {
   normalizeConfig?: (ctx: ProviderNormalizeConfigContext) => ModelProviderConfig | null | undefined;
   applyConfigDefaults?: (
     ctx: ProviderApplyConfigDefaultsContext,
-  ) => OConfig | null | undefined;
+  ) => AurotroneConfig | null | undefined;
   resolveProactiveCadenceMs?: (ctx: ProviderApplyConfigDefaultsContext) => number | undefined;
   resolveConfigApiKey?: (ctx: ProviderResolveConfigApiKeyContext) => string | null | undefined;
   resolveThinkingProfile?: (

@@ -1,6 +1,6 @@
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
 import {
   projectUserProfileDisplays,
   selectHasMultipleSessionSharingIdentities,
@@ -11,14 +11,14 @@ import type { UserProfileDisplay } from "./user-profiles.types.js";
 
 export function getUserProfileDisplaysNative(
   profileIds: readonly string[],
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Map<string, UserProfileDisplay | undefined> {
   const ids = [...new Set(profileIds)];
   if (!ids.length) {
     return new Map();
   }
   return (
-    withExistingOStateDatabaseReadOnly(({ db }) => {
+    withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
       if (!tableExists(db, "user_profiles")) {
         return new Map();
       }
@@ -30,9 +30,9 @@ export function getUserProfileDisplaysNative(
 
 export function readUserProfileAliasesNative(
   profileId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): ReadonlySet<string> {
-  const identity = withExistingOStateDatabaseReadOnly(
+  const identity = withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) =>
       tableExists(db, "user_profiles")
         ? selectUserProfileIdentityInDatabase(db, profileId)
@@ -44,10 +44,10 @@ export function readUserProfileAliasesNative(
 
 /** @deprecated Synchronous SDK tool construction only; runtime prepares the profile catalog. */
 export function hasMultipleSessionSharingIdentitiesNative(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   return (
-    withExistingOStateDatabaseReadOnly(
+    withExistingAurotroneStateDatabaseReadOnly(
       ({ db }) => tableExists(db, "user_profiles") && selectHasMultipleSessionSharingIdentities(db),
       options,
     ) ?? false

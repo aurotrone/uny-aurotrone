@@ -54,7 +54,7 @@ describe("VisitorAccessService", () => {
       { github: "Visitor" },
       {
         ...fixture.authority,
-        signInUrl: "https://team.o.ai",
+        signInUrl: "https://team.aurotrone.ai",
       },
     );
 

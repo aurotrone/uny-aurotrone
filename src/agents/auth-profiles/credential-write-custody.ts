@@ -16,13 +16,13 @@ import {
 import { currentSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { getSqliteWorkerStateIntegrityAdmission } from "../../infra/sqlite-worker-state-context.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { readTrackedStateDatabaseIdentity } from "../../state/o-state-db-handle.js";
-import { getODatabaseMaintenanceScope } from "../../state/o-state-maintenance-context.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readTrackedStateDatabaseIdentity } from "../../state/aurotrone-state-db-handle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-maintenance-context.js";
 import { getWorkerAuthProfileWrites } from "./runtime-scope.js";
 
 const retainedTransactions = resolveGlobalSingleton(
-  Symbol.for("o.authProfileCredentialWriteCustody"),
+  Symbol.for("aurotrone.authProfileCredentialWriteCustody"),
   () => new WeakMap<EngineConnection, { lease: StateDatabaseSchemaLease; unknown: boolean }>(),
 );
 
@@ -59,7 +59,7 @@ export function withAuthProfileCredentialOwner<T>(
   if (catalog) {
     return catalog.runSync(databasePath, operation);
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (maintenance?.ownsSchemaMaintenance) {
     maintenance.assertDatabaseAccess(databasePath);
     return operation();
@@ -111,7 +111,7 @@ export function withAuthProfileCredentialWriteCustody<T>(
   if (database.isTransaction && !hasSqlitePostCommitScope(sqlPublicationAnchor(database))) {
     throw new Error("Credential writes require their owning transaction publication scope");
   }
-  const agent = findOAgentDatabaseIdentity({ db: sqlPublicationAnchor(database) });
+  const agent = findAurotroneAgentDatabaseIdentity({ db: sqlPublicationAnchor(database) });
   const databasePath =
     agent?.ownerDatabasePath ??
     readTrackedStateDatabaseIdentity(sqlPublicationAnchor(database))?.canonicalPath;

@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 extension GatewaySessionInfo {
@@ -42,7 +42,7 @@ extension SettingsProTab {
                 .sheet(item: self.$systemReview) { ApprovalReviewSheet(prompt: $0) }
             }
         }
-        .font(OType.body)
+        .font(AurotroneType.body)
         .navigationTitle(title(for: route))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: route) {
@@ -52,14 +52,14 @@ extension SettingsProTab {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(title(for: route))
-                    .font(OType.headline)
+                    .font(AurotroneType.headline)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .accessibilityIdentifier("Settings.Title.\(route)")
                     .foregroundStyle(.primary)
             }
             if let headerSidebarAction {
-                OSidebarToolbarItem(
+                AurotroneSidebarToolbarItem(
                     action: headerSidebarAction,
                     placement: .topBarLeading)
             }
@@ -153,7 +153,7 @@ extension SettingsProTab {
                     description: .verbatim(watchStatus.appInstalled
                         ? String(localized: """
                         iPhone relay still works. \
-                        Direct mode connects your watch straight to O.
+                        Direct mode connects your watch straight to Aurotrone.
                         """)
                         : String(
                             localized: "Install the Aurotrone watch app before enabling direct mode.")),
@@ -262,20 +262,20 @@ extension SettingsProTab {
                         .fixedSize(horizontal: false, vertical: true)
                     if let command = scope.command {
                         Text(verbatim: command)
-                            .font(OType.mono)
+                            .font(AurotroneType.mono)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if let warningText = pendingApproval.warningText {
                     Text(warningText)
                         .font(SettingsType.description)
-                        .foregroundStyle(OBrand.warn)
+                        .foregroundStyle(AurotroneBrand.warn)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let errorText = self.appModel.pendingExecApprovalPromptErrorText {
                     Text(errorText)
                         .font(SettingsType.description)
-                        .foregroundStyle(OBrand.danger)
+                        .foregroundStyle(AurotroneBrand.danger)
                 }
                 if let resolvedText = self.appModel.pendingExecApprovalPromptResolvedText {
                     Text(resolvedText)
@@ -345,11 +345,11 @@ extension SettingsProTab {
     private var approvalOutcomeColor: Color {
         switch self.appModel.pendingExecApprovalPromptOutcome?.tone {
         case .success:
-            OBrand.ok
+            AurotroneBrand.ok
         case .danger:
-            OBrand.danger
+            AurotroneBrand.danger
         case .warning:
-            OBrand.warn
+            AurotroneBrand.warn
         case .neutral, nil:
             .secondary
         }
@@ -375,7 +375,7 @@ extension SettingsProTab {
                     value: .verbatim(DeviceInfoHelper.platformStringForDisplay()))
                 SettingsDetailRow(
                     "App",
-                    value: .verbatim(DeviceInfoHelper.AurotroneVersionString()))
+                    value: .verbatim(DeviceInfoHelper.openAuroVersionString()))
                 SettingsDetailRow("Model", value: .verbatim(DeviceInfoHelper.modelIdentifier()))
             } header: {
                 SettingsSectionTitle("Device")
@@ -399,7 +399,7 @@ extension SettingsProTab {
                 "No Licenses Bundled",
                 systemImage: "doc.text",
                 description: Text("License files aren’t available in this build."))
-                .font(OType.body)
+                .font(AurotroneType.body)
         } else {
             Section {
                 ForEach(documents) { document in
@@ -442,13 +442,13 @@ extension SettingsProTab {
         Group {
             Section {
                 VStack(spacing: 12) {
-                    OProMark(size: 96, shadowRadius: 18, interactive: true)
+                    AurotroneProMark(size: 96, shadowRadius: 18, interactive: true)
                         .accessibilityHidden(true)
                     VStack(spacing: 2) {
                         Text("Aurotrone")
-                            .font(OType.title2SemiBold)
+                            .font(AurotroneType.title2SemiBold)
                         Text("Personal AI on your devices")
-                            .font(OType.footnote)
+                            .font(AurotroneType.footnote)
                             .foregroundStyle(.secondary)
                         SettingsBuildMetadataStrip(metadata: DeviceInfoHelper.buildMetadata())
                             .padding(.top, 8)
@@ -475,13 +475,13 @@ extension SettingsProTab {
             }
 
             Section {
-                self.aboutLinkRow(title: "Support", url: URL(string: "https://community.o.ai/")!)
-                self.aboutLinkRow(title: "Website", url: URL(string: "https://o.ai")!)
-                self.aboutLinkRow(title: "Docs", url: URL(string: "https://docs.o.ai")!)
+                self.aboutLinkRow(title: "Support", url: URL(string: "https://community.aurotrone.ai/")!)
+                self.aboutLinkRow(title: "Website", url: URL(string: "https://aurotrone.ai")!)
+                self.aboutLinkRow(title: "Docs", url: URL(string: "https://docs.aurotrone.ai")!)
                 self.aboutLinkRow(title: "GitHub", url: URL(string: "https://github.com/aurotrone/aurotrone")!)
                 self.aboutLinkRow(
                     title: "Discord",
-                    url: URL(string: "https://o.ai/discord?from=o-app-ios-settings")!)
+                    url: URL(string: "https://aurotrone.ai/discord?from=aurotrone-app-ios-settings")!)
                 NavigationLink(value: SettingsRoute.licenses) {
                     Text("Licenses").font(SettingsType.label)
                 }
@@ -494,7 +494,7 @@ extension SettingsProTab {
     }
 
     /// About link row with explicit branded label; shorthand `Link("Title", ...)`
-    /// would bypass the typography audit and OType styling. The trailing arrow says the
+    /// would bypass the typography audit and AurotroneType styling. The trailing arrow says the
     /// row leaves the app, where a chevron would say it pushes a page.
     func aboutLinkRow(title: LocalizedStringKey, url: URL) -> some View {
         Link(destination: url) {
@@ -504,7 +504,7 @@ extension SettingsProTab {
                     .foregroundStyle(.primary)
                 Spacer()
                 Image(systemName: "arrow.up.right")
-                    .font(OType.footnoteSemiBold)
+                    .font(AurotroneType.footnoteSemiBold)
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
@@ -665,7 +665,7 @@ extension SettingsProTab {
                     self.gatewayNameDraft = entry.displayName
                     self.renamingGateway = entry
                 } label: {
-                    Label { Text("Rename").font(OType.body) } icon: { Image(systemName: "pencil") }
+                    Label { Text("Rename").font(AurotroneType.body) } icon: { Image(systemName: "pencil") }
                 }
                 if !isActive {
                     Button {
@@ -676,13 +676,13 @@ extension SettingsProTab {
                             self.refreshGatewayRegistry()
                         }
                     } label: {
-                        Text(keepsConnected ? "Disconnect" : "Keep connected").font(OType.body)
+                        Text(keepsConnected ? "Disconnect" : "Keep connected").font(AurotroneType.body)
                     }
                 }
                 Button(role: .destructive) {
                     self.pendingForgetGateway = entry
                 } label: {
-                    Label { Text("Forget").font(OType.body) } icon: { Image(systemName: "trash") }
+                    Label { Text("Forget").font(AurotroneType.body) } icon: { Image(systemName: "trash") }
                 }
                 .disabled(self.appModel.hasHeldWatchMessages(for: entry.stableID))
             } label: {
@@ -704,7 +704,7 @@ extension SettingsProTab {
             } label: {
                 Label {
                     Text("Forget")
-                        .font(OType.captionSemiBold)
+                        .font(AurotroneType.captionSemiBold)
                 } icon: {
                     Image(systemName: "trash")
                 }
@@ -751,7 +751,7 @@ extension SettingsProTab {
                 if let hostIssue = self.manualGatewayHostIssue {
                     Text(hostIssue)
                         .font(SettingsType.footnote)
-                        .foregroundStyle(OBrand.warn)
+                        .foregroundStyle(AurotroneBrand.warn)
                 }
                 if let helperText = self.manualGatewayTransport.helperText {
                     SettingsFootnote(verbatim: helperText)
@@ -931,7 +931,7 @@ extension SettingsProTab {
                 Spacer(minLength: 8)
                 // Like the system switch, the indicator overhangs the text line instead of
                 // making the row taller than a row with a native Toggle.
-                OToggleIndicator(isOn: isOn.wrappedValue).padding(.vertical, -4)
+                AurotroneToggleIndicator(isOn: isOn.wrappedValue).padding(.vertical, -4)
             }
             .contentShape(Rectangle())
         }

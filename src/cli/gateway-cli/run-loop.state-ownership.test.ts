@@ -16,7 +16,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import * as stateDb from "../../state/o-state-db.js";
+import * as stateDb from "../../state/aurotrone-state-db.js";
 import { runGatewayLoop } from "./run-loop.js";
 import {
   createGatewayServer,
@@ -36,7 +36,7 @@ vi.mock("../../infra/gateway-lock.js", async (original) => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
-  await stateDb.closeOStateDatabaseAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   resetGatewayRestartStateForInProcessRestart();
   setGatewayRestartPolicy();
   resetGatewayWorkAdmission();
@@ -46,7 +46,7 @@ afterEach(async () => {
 it.each(["none", "automatic", "manual"] as const)(
   "reacquires state after SIGUSR2 closes its scope (config recovery: %s)",
   async (recovery) => {
-    const stateDir = tempDirs.make("o-restart-state-owner-");
+    const stateDir = tempDirs.make("aurotrone-restart-state-owner-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", `${stateDir}/aurotrone.json`);
     for (const name of SUPERVISOR_HINT_ENV_VARS) {
@@ -88,7 +88,7 @@ it.each(["none", "automatic", "manual"] as const)(
           resolveRestartPort,
           onRestartStartupFailure,
           start: async () => {
-            stateDb.openOStateDatabase();
+            stateDb.openAurotroneStateDatabase();
             const lease = readGatewayOwnerLease({ current: true });
             const owner = lease?.owner;
             ownerPorts.push(lease?.port);

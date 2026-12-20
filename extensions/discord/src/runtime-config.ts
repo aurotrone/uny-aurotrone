@@ -1,11 +1,11 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getRuntimeConfigSourceSnapshot,
   getRuntimeConfigSnapshot,
   selectApplicableRuntimeConfig,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 
-export function selectDiscordRuntimeConfig(inputConfig: OConfig): OConfig {
+export function selectDiscordRuntimeConfig(inputConfig: AurotroneConfig): AurotroneConfig {
   return (
     selectApplicableRuntimeConfig({
       inputConfig,
@@ -26,7 +26,7 @@ function withSourceActivities(
   };
 }
 
-export function selectDiscordActivitiesRuntimeConfig(inputConfig: OConfig): OConfig {
+export function selectDiscordActivitiesRuntimeConfig(inputConfig: AurotroneConfig): AurotroneConfig {
   const runtimeConfig = selectDiscordRuntimeConfig(inputConfig);
   const sourceDiscord = getRuntimeConfigSourceSnapshot()?.channels?.discord;
   if (!sourceDiscord) {

@@ -2,8 +2,8 @@ import type {
   ChannelIngressQueue,
   ChannelIngressQueueClaim,
   ChannelIngressQueueRecord,
-} from "o/plugin-sdk/channel-outbound";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 
 export function createQueue<T>(
   options: {

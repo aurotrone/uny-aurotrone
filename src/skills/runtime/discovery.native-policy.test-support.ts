@@ -34,7 +34,7 @@ try {
               {
                 sourcePlan: {
                   workspaceDir: directory,
-                  roots: [{ dir: directory, source: "o-workspace", tier: "workspace" }],
+                  roots: [{ dir: directory, source: "aurotrone-workspace", tier: "workspace" }],
                   managedSkillsDir: directory,
                   pluginSkillRoots: [],
                 },

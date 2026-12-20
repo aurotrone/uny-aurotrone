@@ -668,7 +668,7 @@ runs in the sandbox.
 By default, the agent's managed GitHub identity is not injected into sandboxed
 execution: `GH_CONFIG_DIR` is absent, and `GH_TOKEN` and `GITHUB_TOKEN` are
 blanked. Set `agents.entries.<id>.tools.github.allowInSandbox: true` to mount
-it read-only at `/o/github` in that agent's Docker or Podman sandbox.
+it read-only at `/aurotrone/github` in that agent's Docker or Podman sandbox.
 Effective `"shared"` scope refuses this and logs a warning;
 `aurotrone security audit` warns for each opted-in agent. See
 [GitHub identity](/gateway/config-tools/github-identity#sandbox-opt-in).
@@ -746,11 +746,11 @@ validation rejects unknown scope names.
 
 Connection authority is resolved in this order:
 
-1. For trusted-proxy Control UI connections, `x-o-scopes` caps device
+1. For trusted-proxy Control UI connections, `x-aurotrone-scopes` caps device
    enrollment or upgrade requests; device authorization sets the persistent
    scopes. A device-less session contributes no self-declared scopes.
 2. A matching identity grant is unioned with those scopes.
-3. `x-o-scopes` caps the union. An absent header means no cap; an empty
+3. `x-aurotrone-scopes` caps the union. An absent header means no cap; an empty
    header yields no scopes. An `operator.write` grant with an `operator.read`
    cap yields `operator.read`.
 4. An effective named role's ceiling is applied.

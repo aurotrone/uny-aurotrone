@@ -12,9 +12,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-type Player = HTMLElementTagNameMap["o-chat-video-player"];
+type Player = HTMLElementTagNameMap["aurotrone-chat-video-player"];
 async function open(name: string, options: Partial<Player> = {}) {
-  const player = document.createElement("o-chat-video-player");
+  const player = document.createElement("aurotrone-chat-video-player");
   Object.assign(player, {
     src: `https://example.com/${name}.mp4`,
     sourceIdentity: `media:${name}`,
@@ -140,7 +140,7 @@ it("keeps one video element mounted across 202 preparation", async () => {
     .mockResolvedValueOnce(new Response(null, { status: 200 }));
   vi.stubGlobal("fetch", fetchMock);
   const onExpand = vi.fn();
-  const src = "/__o__/assistant-media?source=clip.avi&mediaTicket=ticket";
+  const src = "/__aurotrone__/assistant-media?source=clip.avi&mediaTicket=ticket";
   const player = await open("clip", { src, playback: "transcode", onExpand });
   const video = media(player);
   await vi.waitFor(() => expect(player.textContent).toContain("Preparing playback…"));
@@ -190,7 +190,7 @@ it("does not preserve a previous attachment when a new rendition fails", async (
 
   const fetchMock = vi.fn<typeof fetch>(async () => new Response(null, { status: 500 }));
   vi.stubGlobal("fetch", fetchMock);
-  player.src = "/__o__/assistant-media?source=second.caf&mediaTicket=ticket";
+  player.src = "/__aurotrone__/assistant-media?source=second.caf&mediaTicket=ticket";
   player.sourceIdentity = "media:second";
   player.playback = "transcode";
   player.authToken = "new-principal";
@@ -220,7 +220,7 @@ it("does not preserve a previous attachment when a new rendition fails", async (
   expect(status?.textContent).toBe("Video: Preview unavailable");
 
   fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
-  player.src = "/__o__/assistant-media?source=second.caf&mediaTicket=recovered";
+  player.src = "/__aurotrone__/assistant-media?source=second.caf&mediaTicket=recovered";
   await player.updateComplete;
   await vi.waitFor(() =>
     expect(source(media(player))).toContain("mediaTicket=recovered&playback=1"),

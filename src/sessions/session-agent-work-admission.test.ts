@@ -5,8 +5,8 @@ import { createEnteredGate as gate } from "../agents/entered-gate.test-support.j
 import { createAgentRunDirectAbortError } from "../agents/run-termination.js";
 import { runExclusiveSqliteSessionWrite as writeSession } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-journal.read.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   beginSessionEffect,
   closeAgentWorkAdmissions as closeAgent,
@@ -151,8 +151,8 @@ it.each(["session-first", "agent-first"] as const)(
 );
 
 it("refuses deletion from the target agent's own admitted turn before closing ingress", async () => {
-  await withOTestState({ label: "agent-admission-self-delete" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "agent-admission-self-delete" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const statePath = fs.realpathSync.native(database.path);
     const { target, begin } = fixture(state.stateDir);
     using stat = vi.spyOn(fs, "statSync");

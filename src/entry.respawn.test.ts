@@ -33,7 +33,7 @@ const caPrefix = ["--import", CLI_PARENT_BOUND_PRELOAD];
 const systemCa = "/etc/ssl/certs/ca-certificates.crt";
 const windowsNode = "C:\\Program Files\\nodejs\\node.exe";
 const windowsScript =
-  "C:\\Users\\alice\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\o.mjs";
+  "C:\\Users\\alice\\AppData\\Roaming\\npm\\node_modules\\aurotrone\\aurotrone.mjs";
 const windowsTail = [windowsScript, "node.exe", "status"];
 const voltaShim = "/home/alice/.volta/bin/volta-shim";
 
@@ -93,14 +93,14 @@ it.each([
   [
     "Volta shims respawn through node instead of calling the shim",
     {
-      argv: [voltaShim, "/usr/local/bin/o", "status"],
+      argv: [voltaShim, "/usr/local/bin/aurotrone", "status"],
       env: { PATH: "/home/alice/.volta/bin:/usr/bin:/bin" },
       execPath: voltaShim,
       autoNodeExtraCaCerts: systemCa,
     },
     {
       command: "node",
-      argv: [...caPrefix, "/usr/local/bin/o", "status"],
+      argv: [...caPrefix, "/usr/local/bin/aurotrone", "status"],
       detachForProcessTree: true,
     },
   ],
@@ -161,9 +161,9 @@ function mockChild() {
   return { child, spawn, detach };
 }
 it("spawns the standalone plan without adding runtime flags", async () => {
-  vi.stubGlobal("__oStandaloneRootUrl", "file:///app/runtime/");
+  vi.stubGlobal("__aurotroneStandaloneRootUrl", "file:///app/runtime/");
   const plan = requirePlan({
-    argv: [process.execPath, "/app/runtime/o.mjs", "doctor"],
+    argv: [process.execPath, "/app/runtime/aurotrone.mjs", "doctor"],
     platform: "darwin",
     autoNodeExtraCaCerts: systemCa,
   });
@@ -187,7 +187,7 @@ it("records status after the respawn child closes", async () => {
 
   const plan = {
     command: "/usr/bin/node",
-    argv: ["--import", CLI_PARENT_BOUND_PRELOAD, "/repo/o/dist/entry.js", "status"],
+    argv: ["--import", CLI_PARENT_BOUND_PRELOAD, "/repo/aurotrone/dist/entry.js", "status"],
     env: { [caReady]: "1" },
     detachForProcessTree: true,
   };

@@ -1,8 +1,8 @@
 import {
   buildOpenAICompatibleLiveModels,
   type OpenAICompatibleModelDiscoveryOptions,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { isMinimaxLegacyThinkingModel } from "./thinking.js";
 
 export function buildMinimaxModelDiscovery(

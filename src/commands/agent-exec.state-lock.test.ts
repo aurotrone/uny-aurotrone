@@ -20,13 +20,13 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteAuditRecordWriter } from "../infra/sqlite-audit-record-store.async.js";
 import { createSqliteAuditRecordStore } from "../infra/sqlite-audit-record-store.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  withOAgentDatabaseAsync,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  withAurotroneAgentDatabaseAsync,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { runAgentExecWithMock as runExec } from "./agent-exec.test-helpers.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -46,7 +46,7 @@ afterEach(() => {
 });
 const success = () => ({ payloads: [{ text: "done", mediaUrl: null }], meta: { durationMs: 1 } });
 function stateFixture() {
-  return { stateDir: tempDirs.make("o-agent-exec-lock-") };
+  return { stateDir: tempDirs.make("aurotrone-agent-exec-lock-") };
 }
 async function expectOwner(stateDir: string, held: boolean) {
   const env = {
@@ -219,8 +219,8 @@ describe("agent exec retained-state ownership", () => {
 });
 
 it("closes temporary databases before removal and preserves independent handles", async () => {
-  const independentRoot = tempDirs.make("o-agent-exec-independent-");
-  const independent = openOStateDatabase({
+  const independentRoot = tempDirs.make("aurotrone-agent-exec-independent-");
+  const independent = openAurotroneStateDatabase({
     env: { AUROTRONE_STATE_DIR: independentRoot },
   });
   const previousStateDir = process.env.AUROTRONE_STATE_DIR;
@@ -241,10 +241,10 @@ it("closes temporary databases before removal and preserves independent handles"
   try {
     const result = await runExec("inspect", { authEnvOnly: true }, runtime, async () => {
       runStateDir = process.env.AUROTRONE_STATE_DIR;
-      const shared = openOStateDatabase();
+      const shared = openAurotroneStateDatabase();
       handles.push(shared.db);
       statePath = shared.path;
-      await withOAgentDatabaseAsync({ agentId: "main" }, (database) => {
+      await withAurotroneAgentDatabaseAsync({ agentId: "main" }, (database) => {
         handles.push(database.db);
         agentPath = database.path;
       });
@@ -279,12 +279,12 @@ it("closes temporary databases before removal and preserves independent handles"
   } finally {
     removed.mockRestore();
     if (agentPath) {
-      await closeOAgentDatabaseByPathAsync(agentPath);
+      await closeAurotroneAgentDatabaseByPathAsync(agentPath);
     }
     if (statePath) {
-      await closeOStateDatabaseByPathAsync(statePath);
+      await closeAurotroneStateDatabaseByPathAsync(statePath);
     }
-    await closeOStateDatabaseByPathAsync(independent.path);
+    await closeAurotroneStateDatabaseByPathAsync(independent.path);
     if (runStateDir) {
       await remove(runStateDir, { recursive: true, force: true });
     }

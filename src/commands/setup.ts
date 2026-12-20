@@ -14,7 +14,7 @@ import {
 } from "../config/agent-roster-provenance.js";
 import { getConfigValueAtPath } from "../config/config-paths.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { defaultRuntime, writeRuntimeJson } from "../runtime.js";
@@ -79,7 +79,7 @@ async function planSetupConfig(snapshot: ConfigFileSnapshot, opts: SetupOptions 
     !snapshot.exists ||
     (!hasResolvedRosterBeforeMigrations(snapshot) && !configIncludeOwnsAgentRoster(snapshot));
   const cfg = shouldPersistRoster
-    ? (applyImplicitAgentRosterDefaults(snapshot.sourceConfig) as OConfig)
+    ? (applyImplicitAgentRosterDefaults(snapshot.sourceConfig) as AurotroneConfig)
     : snapshot.sourceConfig;
   const authoredDefaults = cfg.agents?.defaults ?? {};
   const resolvedDefaults = resolvedConfig.agents?.defaults ?? authoredDefaults;
@@ -138,7 +138,7 @@ async function planSetupConfig(snapshot: ConfigFileSnapshot, opts: SetupOptions 
     !defaultEntryWorkspace &&
     isInheritedPath(["agents", "defaults", "workspace"]);
 
-  const applyWrites = (base: OConfig): OConfig => {
+  const applyWrites = (base: AurotroneConfig): AurotroneConfig => {
     let next = base;
     if (shouldPersistRoster) {
       next = {
@@ -227,7 +227,7 @@ async function planSetupConfig(snapshot: ConfigFileSnapshot, opts: SetupOptions 
           ...(shouldWriteSkipBootstrap ? { skipBootstrap: true } : {}),
         },
       },
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
     allowIncludeAncestorExplicitSetPaths:
       writeInheritedWorkspaceOverride || shouldWriteSkipBootstrap || shouldWriteGatewayMode,
   };
@@ -347,7 +347,7 @@ async function setupWithGatewayOwner(
       ]);
     assertConfigWriteAllowedInCurrentMode({ configPath: snapshot.path });
     const env = writeOptions.envSnapshotForRestore ?? process.env;
-    const author = (nextConfig: OConfig, explicitSetPaths?: string[][]) =>
+    const author = (nextConfig: AurotroneConfig, explicitSetPaths?: string[][]) =>
       prepareConfigWriteValues({ snapshot, nextConfig, explicitSetPaths, env }).authoredConfig;
     const change = await prepareConfigOwnerChange({
       snapshot,

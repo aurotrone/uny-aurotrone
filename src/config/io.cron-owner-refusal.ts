@@ -6,7 +6,7 @@ import {
   resolveUpdateRehearsalRoot,
 } from "../infra/update-rehearsal-paths.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 type CronOwnerRefusalDeps = Pick<
   typeof import("../infra/gateway-lock.js"),
@@ -17,7 +17,7 @@ const RETRY = ' Run "aurotrone doctor --fix", then retry.';
 const CRON_OWNER_REFUSAL = "cron-owner-safety";
 
 export async function canDeferRehearsalCronMigration(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   configPath: string,
   env: NodeJS.ProcessEnv,
 ): Promise<boolean> {
@@ -62,7 +62,7 @@ async function loadDefaultDeps(): Promise<CronOwnerRefusalDeps> {
 }
 
 async function assertSafe(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   storePath: string,
   env: NodeJS.ProcessEnv,
   deps: CronOwnerRefusalDeps,
@@ -122,7 +122,7 @@ async function assertSafe(
 }
 
 export async function prepareCronOwnerWriteRefusal(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     storePath: string;
     provenOwnerAgentId?: string;

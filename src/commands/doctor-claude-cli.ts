@@ -15,7 +15,7 @@ import {
 import { resolveCliBackendConfig } from "../agents/cli-backends.js";
 import { resolveClaudeCliProjectDirForWorkspace } from "../agents/command/claude-cli-project-dir.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import { loadBundledPluginPublicArtifactModuleFromCandidatesSync } from "../plugins/public-surface-loader.js";
@@ -57,7 +57,7 @@ function readClaudeCliAuthentication(
   }
 }
 
-function usesClaudeCliModelSelection(cfg: OConfig): boolean {
+function usesClaudeCliModelSelection(cfg: AurotroneConfig): boolean {
   return [
     resolvePrimaryStringValue(cfg.agents?.defaults?.model),
     ...Object.keys(cfg.agents?.defaults?.models ?? {}),
@@ -83,7 +83,7 @@ function probeDirectoryHealth(dirPath: string): ClaudeCliDirHealth {
   return "present";
 }
 
-function resolveClaudeCliAgentIds(cfg: OConfig): string[] {
+function resolveClaudeCliAgentIds(cfg: AurotroneConfig): string[] {
   const agentIds = listAgentIds(cfg);
   const runtimeAgentIds = agentIds.filter(
     (agentId) => resolveModelAgentRuntimeMetadata({ cfg, agentId }).id === CLAUDE_CLI_PROVIDER,
@@ -99,7 +99,7 @@ function resolveClaudeCliAgentIds(cfg: OConfig): string[] {
 }
 
 export function noteClaudeCliHealth(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   deps?: {
     noteFn?: typeof note;
     workspaceDir?: string;

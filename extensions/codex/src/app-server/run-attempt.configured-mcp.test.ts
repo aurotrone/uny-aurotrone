@@ -1,10 +1,10 @@
 import "./run-attempt.configured-mcp.test-support.js";
 import { getEventListeners } from "node:events";
 import path from "node:path";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import * as attemptContext from "./attempt-context.js";
 import { createCronAuthorityCapabilityFixture } from "./codex-app-server.test-fixtures.js";

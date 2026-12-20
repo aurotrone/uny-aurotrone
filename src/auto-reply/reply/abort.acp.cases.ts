@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { registerSubagentRun } from "../../agents/subagents/registry/subagent-registry.js";
 import { getSubagentRunByChildSessionKey } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { getSessionBindingService } from "../../infra/outbound/session-binding-service.js";
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
@@ -17,14 +17,14 @@ type AbortAcpFixtures = {
     commandsTextEnabled?: boolean;
     sessionIdsByKey?: Record<string, string>;
     nowMs?: number;
-  }) => Promise<{ root: string; storePath: string; cfg: OConfig }>;
+  }) => Promise<{ root: string; storePath: string; cfg: AurotroneConfig }>;
   createAbortOperation: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     sessionKey: string,
     sessionId: string,
   ) => ReplyOperation;
   createActiveAbortOperation: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     sessionKey: string,
     sessionId: string,
     runId?: string,
@@ -34,12 +34,12 @@ type AbortAcpFixtures = {
   };
   enqueueQueuedFollowupRun: (params: {
     root: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionId: string;
     sessionKey: string;
   }) => FollowupRun;
   runStopCommand: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey?: string;
     parentSessionKey?: string;
     from: string;

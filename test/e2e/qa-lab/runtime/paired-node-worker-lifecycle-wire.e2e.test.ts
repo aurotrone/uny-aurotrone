@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import { sha256HexPrefixCore } from "@aurotrone/normalization-core/node-crypto";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
@@ -14,8 +14,8 @@ import {
   NODE_WORKER_SUPERVISOR_LAUNCH_COMMAND,
   NODE_WORKER_WORKSPACE_RETAIN_COMMAND,
 } from "../../../../src/infra/node-commands.js";
-import { withOStateDatabaseReadOnly } from "../../../../src/state/o-state-db-readonly.js";
-import type { DB as StateDatabase } from "../../../../src/state/o-state-db.generated.js";
+import { withAurotroneStateDatabaseReadOnly } from "../../../../src/state/aurotrone-state-db-readonly.js";
+import type { DB as StateDatabase } from "../../../../src/state/aurotrone-state-db.generated.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
@@ -148,7 +148,7 @@ async function describePlacement(gateway: WireGateway, key: string): Promise<Pla
 }
 
 function readPlacementOwner(gateway: WireGateway, key: string) {
-  return withOStateDatabaseReadOnly(
+  return withAurotroneStateDatabaseReadOnly(
     ({ db }) =>
       executeSqliteQueryTakeFirstSync(
         db,
@@ -323,7 +323,7 @@ describe("paired node worker lifecycle wire", () => {
       await runQaGatewayTestFixture(
         context,
         async ({ createTempDir, signal }) => {
-          const root = createTempDir("o-paired-node-worker-legacy-capability-");
+          const root = createTempDir("aurotrone-paired-node-worker-legacy-capability-");
           const caseSettlement = createWireWorkspaceSettlementWaiter();
           let legacyBundlePrewarm: unknown;
           try {
@@ -437,7 +437,7 @@ describe("paired node worker lifecycle wire", () => {
     "keeps local control usable across bundle loss, disconnect, and role removal",
     { timeout: TEST_TIMEOUT_MS },
     async ({ signal }) => {
-      const root = tempDirs.make("o-paired-node-worker-lifecycle-");
+      const root = tempDirs.make("aurotrone-paired-node-worker-lifecycle-");
       const published = await createPublishedWireWorkspace(root);
       let workerNode: PairedNodeWorkerHost | undefined;
       let testFailure: { error: unknown } | undefined;
@@ -581,7 +581,7 @@ describe("paired node worker lifecycle wire", () => {
           attachedSessionIds,
           tunnelStatus: "stopped",
         });
-        withOStateDatabaseReadOnly(
+        withAurotroneStateDatabaseReadOnly(
           ({ db }) => {
             const query = getNodeSqliteKysely<StateDatabase>(db);
             expect(

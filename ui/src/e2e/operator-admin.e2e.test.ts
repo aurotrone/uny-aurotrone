@@ -95,14 +95,14 @@ async function expectDenied(control: Locator, gateway: MockGatewayControls, meth
 async function expectAgentCreationDenied(page: Page, gateway: MockGatewayControls) {
   const createAgent = page.getByRole("button", { name: "New agent", exact: true });
   expect(await createAgent.count()).toBe(0);
-  expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+  expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
 }
 
 suite.define(() => {
   it("keeps read-only administration pages visible without dispatching mutations", async () => {
     await withPage(async (page) => {
       const learnedAtMs = Date.parse("2026-08-04T08:00:00.000Z");
-      const workspace = "/tmp/o-e2e/workspace";
+      const workspace = "/tmp/aurotrone-e2e/workspace";
       const agentFile = { name: "AGENTS.md", path: `${workspace}/AGENTS.md`, missing: false };
       const filesResponse = { agentId: "main", workspace };
       const readOnlyConfig = {
@@ -137,7 +137,7 @@ suite.define(() => {
           "skills.workshop.list": {
             agentId: "main",
             mode: "auto",
-            root: "/tmp/o-e2e/agents/main/workshop-skills",
+            root: "/tmp/aurotrone-e2e/agents/main/workshop-skills",
             skills: [
               {
                 name: "read-only-skill",
@@ -183,7 +183,7 @@ suite.define(() => {
 
       await page.goto(`${suite.server.baseUrl}settings/agents`);
       await gateway.waitForRequest("agents.list");
-      await selectAgent(page.locator(".settings-sidebar__agent o-agent-select"), "Reviewer");
+      await selectAgent(page.locator(".settings-sidebar__agent aurotrone-agent-select"), "Reviewer");
       await page.locator("#agents-tab-overview").click();
       await page.locator(".agents-page-menu__trigger").click();
       const setDefault = page.getByRole("menuitem", { name: "Set default", exact: true });
@@ -293,7 +293,7 @@ suite.define(() => {
 
       await page.goto(`${suite.server.baseUrl}settings/agents`);
       await gateway.waitForRequest("agents.list");
-      await selectAgent(page.locator(".settings-sidebar__agent o-agent-select"), "Reviewer");
+      await selectAgent(page.locator(".settings-sidebar__agent aurotrone-agent-select"), "Reviewer");
       await page.locator(".agents-page-menu__trigger").click();
       const setDefault = page.getByRole("menuitem", { name: "Set default", exact: true });
       expect(await setDefault.count()).toBe(0);

@@ -12,12 +12,12 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { recordAgentDatabaseAdmissions } from "../../state/agent-database-admission.js";
-import * as agentDatabase from "../../state/o-agent-db.js";
+import * as agentDatabase from "../../state/aurotrone-agent-db.js";
 import {
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { loadSessionEntry, loadTranscriptEvents } from "./session-accessor.js";
 import {
   deleteSessionEntryRows,
@@ -39,14 +39,14 @@ import { registerSessionMaintenancePreserveKeysProvider } from "./store-maintena
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sessionKey = "agent:main:age-kick";
-const maintenanceScopes: ReturnType<typeof createODatabaseMaintenanceScope>[] = [];
+const maintenanceScopes: ReturnType<typeof createAurotroneDatabaseMaintenanceScope>[] = [];
 
 afterEach(async () => {
-  await agentDatabase.closeOAgentDatabasesAsync();
+  await agentDatabase.closeAurotroneAgentDatabasesAsync();
   for (const maintenance of maintenanceScopes.splice(0)) {
     await maintenance.close();
   }
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   resetGatewayWorkAdmission();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -61,7 +61,7 @@ function createStore(pruneAfterMs = 1_000, { workerMaintenance = false } = {}) {
     maintenanceScopes,
   });
   const write = (...entries: [string, Partial<Parameters<typeof writeSessionEntry>[2]>][]) =>
-    runOAgentWriteTransaction((owner) => {
+    runAurotroneAgentWriteTransaction((owner) => {
       for (const [entryKey, fields] of entries) {
         writeSessionEntry(owner, entryKey, {
           sessionId: entryKey === sessionKey ? "age-kick" : entryKey,
@@ -92,7 +92,7 @@ function observeWarnings() {
 
 it("joins automatic worker maintenance while Doctor drainage waits on other work", async () => {
   const { request } = createStore(1_000, { workerMaintenance: true });
-  const maintenance = createODatabaseMaintenanceScope({
+  const maintenance = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
     assertDatabaseAccess() {},
@@ -274,7 +274,7 @@ it.for(["activity", "young-activity", "insert", "unlock", "remove"] as const)(
         if (change === "activity" || change === "young-activity") {
           writeActivity();
         } else {
-          runOAgentWriteTransaction((owner) => {
+          runAurotroneAgentWriteTransaction((owner) => {
             if (change === "remove") {
               deleteSessionEntryRows(owner, protectedKey, { deleteOwnedWindows: true });
             } else {
@@ -386,7 +386,7 @@ it("keeps a pending maintenance retry bounded while ordinary writes continue", a
     expectArchive(victimKey, "active-session-cap");
     expectArchive();
   } finally {
-    await agentDatabase.closeOAgentDatabasesAsync();
+    await agentDatabase.closeAurotroneAgentDatabasesAsync();
     unregister();
   }
 });
@@ -573,7 +573,7 @@ it("allows unrelated provider protection added at the automatic maintenance comm
     await withinTest(archived, signal);
     expectArchive(victimKey, "age-retention");
   } finally {
-    await agentDatabase.closeOAgentDatabasesAsync();
+    await agentDatabase.closeAurotroneAgentDatabasesAsync();
     unregister();
   }
 });

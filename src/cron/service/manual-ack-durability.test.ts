@@ -8,9 +8,9 @@ import {
 } from "../../infra/runtime-worker-url.js";
 import { runCommandBuffered } from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { resolveOStateDirForDatabasePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateDirForDatabasePath } from "../../state/aurotrone-state-db.paths.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { createCronMutationCompletion } from "../mutation-completion.js";
@@ -54,15 +54,15 @@ async function admissionFixture(id: string, count: number, command = false) {
 function receipt(runId: string, jobId: string) {
   const sql =
     "SELECT status, error_text FROM cron_run_receipts WHERE request_run_id = ? AND job_id = ?";
-  return openOStateDatabase().db.prepare(sql).get(runId, jobId);
+  return openAurotroneStateDatabase().db.prepare(sql).get(runId, jobId);
 }
 
 it("records the exact acknowledged manual request after SIGKILL before worker activation", async () => {
   const { storePath, job, blockers } = await admissionFixture("manual-before-dispatch", 8, true);
   const serviceUrl = resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.service);
   const schedulerClockUrl = resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.schedulerClock);
-  const stateDir = resolveOStateDirForDatabasePath(openOStateDatabase().path);
-  await closeOStateDatabaseAsync();
+  const stateDir = resolveAurotroneStateDirForDatabasePath(openAurotroneStateDatabase().path);
+  await closeAurotroneStateDatabaseAsync();
   const node = resolveTestNodeExecPath();
   const runChild = (killAfterAck: boolean) =>
     runCommandBuffered(
@@ -167,7 +167,7 @@ it.each(["removed", "write-failed"] as const)(
       },
     });
     inspectActiveCronRunReceipt({ storePath, jobId: job.id });
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     const completion = createCronMutationCompletion("cron.run");
     assert(completion, "Expected cron mutation completion");
     if (failure === "write-failed") {

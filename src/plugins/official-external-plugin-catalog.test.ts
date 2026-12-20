@@ -102,7 +102,7 @@ it("prefers feed install candidates before legacy install metadata", () => {
 
 it("resolves channel aliases, defaults, and secret contracts", () => {
   const entry = findEntry("qqbot")!;
-  expect(findEntry("o-qqbot")).toBe(entry);
+  expect(findEntry("aurotrone-qqbot")).toBe(entry);
   expect(resolveInstall(entry)?.defaultChoice).toBe("npm");
   expect(channelSecrets("qqbot")).toEqual({
     channelId: "qqbot",

@@ -5,7 +5,7 @@ type TrackedDispatcher = {
 };
 
 const activeDispatchers = resolveGlobalSet<TrackedDispatcher>(
-  Symbol.for("o.activeReplyDispatchers"),
+  Symbol.for("aurotrone.activeReplyDispatchers"),
   "close-only",
 );
 

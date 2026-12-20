@@ -54,7 +54,7 @@ audio as a file attachment; the WhatsApp send fails. See
 
 ## Supported providers
 
-<!-- o-plugin-inventory:speech-start -->
+<!-- aurotrone-plugin-inventory:speech-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -87,7 +87,7 @@ Run `aurotrone infer tts providers` to see providers on this host.
 | `xai`           | [xai](/plugins/reference/xai)                             | Included in Aurotrone                                                    |
 | `xiaomi`        | [xiaomi](/plugins/reference/xiaomi)                       | [Install separately](/plugins/reference/xiaomi#distribution)            |
 
-<!-- o-plugin-inventory:speech-end -->
+<!-- aurotrone-plugin-inventory:speech-end -->
 
 Authentication requirements vary by provider. See the linked plugin reference
 and [TTS configuration](/tools/tts/configuration) for setup.

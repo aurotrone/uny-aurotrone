@@ -1,5 +1,5 @@
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import { runChannelProbe } from "o/plugin-sdk/text-utility-runtime";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { createSlackProbeDispatcher } from "./client-options.js";
 import { createSlackReadClient } from "./client.js";
 import { formatSlackError } from "./errors.js";

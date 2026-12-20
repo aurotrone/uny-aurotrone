@@ -36,7 +36,7 @@ const select = vi.fn().mockResolvedValue("node");
 const note = vi.fn();
 export const transformConfigFile =
   vi.fn<typeof import("../config/config.js").transformConfigFile>();
-export const resolveOPackageRoot = vi.fn().mockResolvedValue(null);
+export const resolveAurotronePackageRoot = vi.fn().mockResolvedValue(null);
 export const updateCommand =
   vi.fn<typeof import("../cli/update-cli/update-command.js").updateCommand>();
 const listPluginDoctorLegacyConfigRules = vi.fn(() => []);
@@ -212,7 +212,7 @@ function createLegacyStateMigrationDetectionResult(params?: {
       preview: [],
     },
     sharedAuthStore: {
-      sourcePath: "/tmp/state/agents/main/agent/o-agent.sqlite",
+      sourcePath: "/tmp/state/agents/main/agent/aurotrone-agent.sqlite",
       hasLegacy: false,
     },
     worktrees: { hasLegacy: false, legacyIds: [], pathRewrites: [] },
@@ -250,7 +250,7 @@ function createLegacyStateMigrationDetectionResult(params?: {
       hasLegacy: false,
     },
     rescuePending: {
-      sourcePaths: ["/tmp/state/crestodian/rescue-pending", "/tmp/state/o/rescue-pending"],
+      sourcePaths: ["/tmp/state/crestodian/rescue-pending", "/tmp/state/aurotrone/rescue-pending"],
       hasLegacy: false,
     },
     channelPairing: {
@@ -292,7 +292,7 @@ vi.mock("../skills/discovery/status.js", () => ({
 
 vi.mock("../plugins/loader.js", () => ({
   isPluginRegistryLoadInFlight: () => false,
-  loadOPlugins: () => createEmptyPluginRegistry(),
+  loadAurotronePlugins: () => createEmptyPluginRegistry(),
   loadPluginRegistryHandle: () => createEmptyPluginRegistry(),
   resolveCompatibleRuntimePluginRegistry: () => null,
   resolveRuntimePluginRegistry: () => null,
@@ -367,22 +367,22 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
   runCommandWithTimeout,
 }));
 
-vi.mock("o/plugin-sdk/provider-auth", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
   isNonSecretApiKeyMarker: () => false,
 }));
 
-vi.mock("o/plugin-sdk/provider-model-shared", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-model-shared", () => ({
   DEFAULT_CONTEXT_TOKENS: 32768,
   normalizeProviderId: (value: string) => normalizeLowercaseStringOrEmpty(value),
 }));
 
-vi.mock("o/plugin-sdk/provider-stream-shared", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-stream-shared", () => ({
   createMoonshotThinkingWrapper: () => undefined,
   resolveMoonshotThinkingType: () => undefined,
   streamWithPayloadPatch: () => undefined,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   createSubsystemLogger: () => ({
     debug: () => {},
     info: () => {},
@@ -391,11 +391,11 @@ vi.mock("o/plugin-sdk/runtime-env", () => ({
   }),
 }));
 
-vi.mock("../infra/o-root.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../infra/o-root.js")>();
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../infra/aurotrone-root.js")>();
   return {
     ...actual,
-    resolveOPackageRoot,
+    resolveAurotronePackageRoot,
   };
 });
 
@@ -599,7 +599,7 @@ beforeEach(() => {
   transformConfigFile
     .mockReset()
     .mockImplementation(createDoctorConfigTransform(readConfigFileSnapshot));
-  resolveOPackageRoot.mockReset().mockResolvedValue(null);
+  resolveAurotronePackageRoot.mockReset().mockResolvedValue(null);
   updateCommand.mockReset().mockResolvedValue(undefined);
   listPluginDoctorLegacyConfigRules.mockReset().mockReturnValue([]);
   runDoctorHealthContributions.mockReset().mockImplementation(defaultRunDoctorHealthContributions);
@@ -652,7 +652,7 @@ beforeEach(() => {
   originalStateDir = process.env.AUROTRONE_STATE_DIR;
   originalUpdateInProgress = process.env.AUROTRONE_UPDATE_IN_PROGRESS;
   process.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
-  tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-doctor-state-"));
+  tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-state-"));
   process.env.AUROTRONE_STATE_DIR = tempStateDir;
   fs.mkdirSync(path.join(tempStateDir, "agents", "main", "sessions"), {
     recursive: true,

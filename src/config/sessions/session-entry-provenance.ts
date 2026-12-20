@@ -9,7 +9,7 @@ import type { SkillLibrarySelection } from "../../../packages/gateway-protocol/s
 import { SESSION_EXPANDED_PARTICIPANT_LIMIT } from "../../../packages/gateway-protocol/src/session-limits.js";
 import { buildAgentMainSessionKey } from "../../routing/session-key.js";
 import type { HookExternalContentSource } from "../../security/external-content.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 
 export type SessionActor = SchemaContract<
   Pick<ProjectedSessionCreatedActor, "type" | "id" | "label">
@@ -83,7 +83,7 @@ export const MAX_SESSION_PARTICIPANTS = SESSION_EXPANDED_PARTICIPANT_LIMIT;
 
 type ContributorSource = {
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   sessionKey: string;
   requesterProfileId?: string;
 };

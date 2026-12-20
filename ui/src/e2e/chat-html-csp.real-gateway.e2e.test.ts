@@ -6,9 +6,9 @@ import { expect, it } from "vitest";
 import { appendTranscriptMessage } from "../../../src/config/sessions/session-accessor.ts";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { ChatHtmlPreviewElement } from "../pages/chat/components/chat-html-preview-element.tsx";
 import { finishElementAnimations } from "../test-helpers/animations.ts";
@@ -66,7 +66,7 @@ add.onclick = () => { window.inspections.push("Garden"); count.textContent = Str
 exportButton.onclick = () => document.querySelector("#exported").value = JSON.stringify(window.inspections);`,
 };
 const viewport = { width: 1440, height: 1000 };
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let workspace: string;
 const suite = createControlUiE2eSuite({
@@ -74,7 +74,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   resources,
   async startServer() {
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "html-csp-proof",
       entrypoint: ["dist/index.js"],
       env: {
@@ -261,13 +261,13 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         await waitForControlUiGatewayReady(page);
         await page.locator('a.markdown-file-link[data-file-path="index.html"]').click();
-        const panel = page.locator("o-chat-detail-panel:visible");
+        const panel = page.locator("aurotrone-chat-detail-panel:visible");
         const outer = panel.locator(".chat-html-preview__frame");
         const document = outer.contentFrame().frameLocator("iframe");
         const heading = document.getByRole("heading", { name: "Inspection preview", exact: true });
         await heading.waitFor();
         await panel
-          .locator("o-chat-html-preview [role=status]")
+          .locator("aurotrone-chat-html-preview [role=status]")
           .waitFor({ state: "hidden" });
         await page
           .locator('[data-region="side"]')
@@ -419,7 +419,7 @@ suite.define(() => {
           .filter({ hasText: "index.html" })
           .click();
         await heading.waitFor();
-        const preview = panel.locator("o-chat-html-preview");
+        const preview = panel.locator("aurotrone-chat-html-preview");
         const beforeStrictAsset = new URL("app.js", (await outer.getAttribute("src"))!).href;
         expect((await page.request.get(beforeStrictAsset)).status()).toBe(200);
         await preview.evaluate((element: ChatHtmlPreviewElement) => {
@@ -430,7 +430,7 @@ suite.define(() => {
           .toBe("");
         await heading.waitFor();
         await panel
-          .locator("o-chat-html-preview [role=status]")
+          .locator("aurotrone-chat-html-preview [role=status]")
           .waitFor({ state: "hidden" });
         expect(await document.locator("#count").textContent()).toBe("0");
         expect(

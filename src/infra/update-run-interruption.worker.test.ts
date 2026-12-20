@@ -2,9 +2,9 @@ import fs from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createOnlineReadOnlyBackup } from "./sqlite-readonly-location.js";
 import { interruptedRunFixture } from "./update-run-fixture.test-support.js";
 import type { InterruptedUpdateGatewayObservation } from "./update-run-interruption-health.js";
@@ -19,7 +19,7 @@ vi.mock("./update-run-interruption-health.js", () => ({
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     health.observe.mockReset();
     cleanup();
   }),
@@ -61,8 +61,8 @@ it.each([false, true])(
     await entered.promise;
     try {
       if (replace) {
-        const pathname = resolveOStateSqlitePath(options.env);
-        await closeOStateDatabaseAsync();
+        const pathname = resolveAurotroneStateSqlitePath(options.env);
+        await closeAurotroneStateDatabaseAsync();
         const snapshot = await createOnlineReadOnlyBackup(
           pathname,
           tempDirs.make("update-source-snapshot-"),

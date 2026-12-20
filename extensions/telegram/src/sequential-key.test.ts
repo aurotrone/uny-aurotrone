@@ -26,7 +26,7 @@ const callback = (id: number, data: string) => ({
 });
 
 const addressed = (text: string) => ({
-  me: { username: "o_bot" } as never,
+  me: { username: "aurotrone_bot" } as never,
   message: forumMessage(text),
 });
 
@@ -40,7 +40,7 @@ describe("getTelegramSequentialKey", () => {
       "telegram:123:topic:9",
     ],
     [addressed("/stop@some_other_bot"), "telegram:-100:topic:5907"],
-    [addressed("/stop@o_bot!"), "telegram:-100:control"],
+    [addressed("/stop@aurotrone_bot!"), "telegram:-100:control"],
     [
       messageContext({
         text: "/stop",

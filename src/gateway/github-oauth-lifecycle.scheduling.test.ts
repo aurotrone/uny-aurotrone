@@ -3,9 +3,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as githubRecords from "../agents/github-oauth-records.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import * as userGitHubConnections from "../state/user-github-connections.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import {
@@ -30,14 +30,14 @@ vi.mock("../agents/github-oauth-client.js", async (importOriginal) => ({
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
 it("refreshes once after sleep while personal maintenance is pending, then stops scheduling", async () => {
-  closeOStateDatabaseForTest();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-github-oauth-scheduling-"));
+  closeAurotroneStateDatabaseForTest();
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-github-oauth-scheduling-"));
   const time = createGatewaySchedulerClock(NOW);
   vi.spyOn(Date, "now").mockImplementation(time.clock.now);
   const config = configForScope("system", identity(OLD_PROFILE, { oauth: true }));
@@ -89,9 +89,9 @@ it("refreshes once after sleep while personal maintenance is pending, then stops
 });
 
 it("skips empty OAuth inventories until a committed write makes work available", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-github-empty-oauth-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-github-empty-oauth-"));
   vi.spyOn(Date, "now").mockReturnValue(NOW);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const inventory = vi.spyOn(githubRecords, "listGitHubAuthorizationRecords");
   const time = createGatewaySchedulerClock(NOW);
   const lifecycle = createGitHubOAuthLifecycle({
@@ -115,7 +115,7 @@ it("skips empty OAuth inventories until a committed write makes work available",
 });
 
 it("resumes personal maintenance after a connection write and retains its expiry work", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-github-empty-personal-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-github-empty-personal-"));
   const clock = vi.spyOn(Date, "now").mockReturnValue(NOW);
   const owner = (await ensureCanonicalUserProfileForEmail("oauth-maintenance@example.test")).id;
   const records = vi.spyOn(userGitHubConnections, "listUserGitHubConnectionsAsync");

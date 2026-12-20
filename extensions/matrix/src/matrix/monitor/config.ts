@@ -4,10 +4,10 @@ import {
   canonicalizeAllowlistWithResolvedIds,
   patchAllowlistUsersInConfigEntries,
   summarizeMapping,
-} from "o/plugin-sdk/allow-from";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { normalizeStringEntries } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/allow-from";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { resolveMatrixTargets } from "../../resolve-targets.js";
 import type { CoreConfig, MatrixRoomConfig } from "../../types.js";
 import { resolveMatrixAccountConfig } from "../account-config.js";

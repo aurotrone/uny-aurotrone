@@ -11,10 +11,10 @@ if (directory) {
       fd,
       JSON.stringify({ timeNs: process.hrtime.bigint().toString(), threadId, ...event }) + "\n",
     );
-  channel("o.database.statement").subscribe(({ engine, sql, durationMs, outcome }) =>
+  channel("aurotrone.database.statement").subscribe(({ engine, sql, durationMs, outcome }) =>
     record({ kind: "diagnostic", engine, sql, durationMs, outcome }),
   );
-  channel("o.worker.task").subscribe(({ worker, outcome }) =>
+  channel("aurotrone.worker.task").subscribe(({ worker, outcome }) =>
     record({ kind: "worker", worker, outcome }),
   );
   const { DatabaseSync, StatementSync } = require("node:sqlite");

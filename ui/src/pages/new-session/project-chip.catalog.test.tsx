@@ -9,7 +9,7 @@ import { mountProjectChip, openProjectSearch } from "./project-chip.test-support
 function mountCatalog(
   fixture: ReturnType<typeof createRepositoryFixture>,
   nativeTerminal?: () => boolean,
-  workspace = "/home/o/.aurotrone/workspace",
+  workspace = "/home/aurotrone/.aurotrone/workspace",
 ) {
   const { browser } = fixture;
   return mountProjectChip(
@@ -36,7 +36,7 @@ function prepareCatalog(fixture: ReturnType<typeof createRepositoryFixture>, ope
   Object.assign(context.gateway.snapshot.hello!, { features: { methods: ["projects.list"] } });
   const popoverOpen = vi.spyOn(browser, "popoverOpen").mockReturnValue(open);
   vi.spyOn(place, "folder", "get").mockReturnValue("");
-  vi.spyOn(place, "workspacePath").mockReturnValue("/home/o/.aurotrone/workspace");
+  vi.spyOn(place, "workspacePath").mockReturnValue("/home/aurotrone/.aurotrone/workspace");
   vi.spyOn(place, "browseAvailable").mockReturnValue(true);
   vi.spyOn(place, "isAdmin").mockReturnValue(true);
   vi.spyOn(place, "canWrite").mockReturnValue(true);
@@ -124,8 +124,8 @@ it("keeps project search live through catalog reads and retires invalidated rows
   await waitForSolid(() => expect(rows()).toHaveLength(1));
   const alphaRow = rows()[0];
   expect(alphaRow?.textContent).toContain("Alpha project");
-  const alphaIcon = alphaRow?.querySelector("o-workspace-icon");
-  expect(alphaIcon?.routeUrl).toMatch(/\/__o__\/project-icon\/alpha$/);
+  const alphaIcon = alphaRow?.querySelector("aurotrone-workspace-icon");
+  expect(alphaIcon?.routeUrl).toMatch(/\/__aurotrone__\/project-icon\/alpha$/);
   expect(alphaIcon?.querySelector(".workspace-icon-fallback svg")).not.toBeNull();
   expect(view.container.querySelector('input[type="search"]')).toBe(input);
   expect(document.activeElement).toBe(input);
@@ -137,7 +137,7 @@ it("keeps project search live through catalog reads and retires invalidated rows
   type("acme-labs");
   expect(rows()).toHaveLength(2);
   expect(view.container.querySelector('[data-value="workspace"]')).toBeNull();
-  type("/home/o");
+  type("/home/aurotrone");
   expect(rows()).toHaveLength(0);
   type("acme-labs/beta");
   expect(rows()[0]?.textContent).toContain("Beta project");

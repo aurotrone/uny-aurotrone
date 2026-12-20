@@ -1,8 +1,8 @@
 import path from "node:path";
 import { afterAll, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   beginConversationDeliveryOperation,
@@ -30,7 +30,7 @@ import {
 import { resolveSqliteReadScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import { historyLane } from "./session-transcript-worker-resources.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-conversation-delivery-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-conversation-delivery-");
 const sessionKey = "agent:main:reef:direct:peer-agent";
 
 async function conversationStore() {
@@ -59,7 +59,7 @@ async function conversationStore() {
 it("preserves input conflicts without waiting for reader retirement that needs the next writer", async () => {
   const { scope, conversationRef, begin, get } = await conversationStore();
   const options = toDatabaseOptions(resolveSqliteReadScope(scope));
-  openOAgentDatabase(options);
+  openAurotroneAgentDatabase(options);
   const input = { operationKind: "send" as const, conversationRef, message: "original" };
   await begin("conflict", input);
   const historyRetiring = createDeferred();
@@ -71,7 +71,7 @@ it("preserves input conflicts without waiting for reader retirement that needs t
   });
   const reading = get("conflict", { ...input, message: "changed" });
   const outcome = reading.catch((error: unknown) => error);
-  const following = runOAgentWriteAdmission(options, () => {
+  const following = runAurotroneAgentWriteAdmission(options, () => {
     writerSettled.resolve();
     return "following writer";
   });
@@ -174,7 +174,7 @@ it.each(["maintenance", "guarded deletion"] as const)(
 
 it("removes only source-bound delivery evidence and its progress cache when fully deleted", async () => {
   const { scope, conversationRef, begin, get, send } = await conversationStore();
-  const { db } = openOAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
+  const { db } = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
   const progressJson = JSON.stringify({ lines: ["Working"] });
   const insertCache = db.prepare(
     "INSERT INTO cache_entries (scope, key, value_json, updated_at) VALUES (?, ?, ?, 1)",
@@ -214,7 +214,7 @@ it("rejects a reservation whose caller loses authority while queued", async () =
   const { scope, begin, get } = await conversationStore();
   const entered = createDeferred();
   const release = createDeferred();
-  const held = runOAgentWriteAdmission(
+  const held = runAurotroneAgentWriteAdmission(
     toDatabaseOptions(resolveSqliteReadScope(scope)),
     () => {
       entered.resolve();

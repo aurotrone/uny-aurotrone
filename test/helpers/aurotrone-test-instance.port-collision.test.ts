@@ -4,7 +4,7 @@ import net from "node:net";
 import { expect, it, vi } from "vitest";
 import { acquireGatewayE2ePortBlock } from "../../src/gateway/test-helpers.listener.js";
 import * as ports from "../../src/test-utils/ports.js";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { createDeferred } from "./promise.js";
 
 it("keeps overlapping fixture allocations exclusive before their reservation binds", async () => {
@@ -21,7 +21,7 @@ it("keeps overlapping fixture allocations exclusive before their reservation bin
   const firstClaim = createDeferred();
   const releaseClaim = createDeferred();
   const secondProbe = createDeferred();
-  const instances: Awaited<ReturnType<typeof createOTestInstance>>[] = [];
+  const instances: Awaited<ReturnType<typeof createAurotroneTestInstance>>[] = [];
   let gatedClaim = false;
   let releaseProbe: (() => void) | undefined;
   const realpath = fs.realpath;
@@ -35,7 +35,7 @@ it("keeps overlapping fixture allocations exclusive before their reservation bin
   });
   const probeSpy = vi.spyOn(net.Server.prototype, "close");
   const track = async (name: string) => {
-    const instance = await createOTestInstance({ name });
+    const instance = await createAurotroneTestInstance({ name });
     instances.push(instance);
     return instance;
   };
@@ -44,7 +44,7 @@ it("keeps overlapping fixture allocations exclusive before their reservation bin
     (value) => ({ value }),
     (error: unknown) => ({ error }),
   );
-  let second: ReturnType<typeof createOTestInstance> | undefined;
+  let second: ReturnType<typeof createAurotroneTestInstance> | undefined;
   try {
     await firstClaim.promise;
     probeSpy.mockImplementationOnce(function (this: net.Server, ...args) {
@@ -80,7 +80,7 @@ it("keeps an in-process Gateway E2E port out of fixture instance allocation", as
   const pickerSpy = vi
     .spyOn(ports, "getDeterministicFreePortBlock")
     .mockResolvedValueOnce(owner.port);
-  const instance = await createOTestInstance({ name: "in-process-port-owner" });
+  const instance = await createAurotroneTestInstance({ name: "in-process-port-owner" });
   try {
     expect(instance.port).not.toBe(owner.port);
   } finally {

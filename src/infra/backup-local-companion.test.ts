@@ -17,9 +17,9 @@ vi.mock("../commands/backup-shared.js", async (original) => ({
   ...(await original<typeof import("../commands/backup-shared.js")>()),
   resolveBackupPlanFromDisk: mocks.plan,
 }));
-vi.mock("../state/o-agent-db-registry-listing.js", async (original) => ({
-  ...(await original<typeof import("../state/o-agent-db-registry-listing.js")>()),
-  inspectORegisteredAgentDatabases: mocks.registry,
+vi.mock("../state/aurotrone-agent-db-registry-listing.js", async (original) => ({
+  ...(await original<typeof import("../state/aurotrone-agent-db-registry-listing.js")>()),
+  inspectAurotroneRegisteredAgentDatabases: mocks.registry,
 }));
 vi.mock("../snapshot/database-backup.js", async (original) => ({
   ...(await original<typeof import("../snapshot/database-backup.js")>()),
@@ -28,8 +28,8 @@ vi.mock("../snapshot/database-backup.js", async (original) => ({
 
 it("combines companion and template exclusions without exporting PostgreSQL rows", async () => {
   await withIsolatedBackupState({ layout: "state-only", scenario: "empty" }, async (state) => {
-    const shared = state.statePath("state/o.sqlite");
-    const agent = state.statePath("agents/retained/agent/o-agent.sqlite");
+    const shared = state.statePath("state/aurotrone.sqlite");
+    const agent = state.statePath("agents/retained/agent/aurotrone-agent.sqlite");
     const client = state.statePath("client/credentials.sqlite");
     for (const { file, id } of [
       { file: shared, id: "shared-store" },
@@ -38,10 +38,10 @@ it("combines companion and template exclusions without exporting PostgreSQL rows
       await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
       using database = new DatabaseSync(file);
       database.exec(
-        "CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)",
+        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)",
       );
       database
-        .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
         .run(id, `${id.replaceAll("-", "_")}_namespace`);
     }
     await fs.mkdir(path.dirname(client), { recursive: true, mode: 0o700 });

@@ -176,7 +176,7 @@ describe("sessionsCleanupCommand", () => {
     expect(logs).toHaveLength(1);
     expect(JSON.parse(logs[0] ?? "{}")).toEqual({
       ...applied,
-      storePath: "/resolved/o-agent.sqlite",
+      storePath: "/resolved/aurotrone-agent.sqlite",
     });
     expect(mocks.runSessionsCleanup).toHaveBeenCalledExactlyOnceWith({
       cfg: { session: { store: "/cfg/sessions.json" } },
@@ -242,10 +242,10 @@ describe("sessionsCleanupCommand", () => {
       allAgents: true,
       mode: "enforce",
       dryRun: false,
-      stores: [{ ...gatewayCleanupResult("/gateway/main/o-agent.sqlite"), appliedCount: 0 }],
+      stores: [{ ...gatewayCleanupResult("/gateway/main/aurotrone-agent.sqlite"), appliedCount: 0 }],
       partialError: {
         failingAgentId: "work",
-        failingStorePath: "/gateway/work/o-agent.sqlite",
+        failingStorePath: "/gateway/work/aurotrone-agent.sqlite",
         message: "Session cleanup failed for agent 'work': injected failure",
         lifecycleCommitted: false,
       },
@@ -259,7 +259,7 @@ describe("sessionsCleanupCommand", () => {
   });
 
   it("preserves a Gateway-owned store path in human output", async () => {
-    const remoteStorePath = "C:\\Users\\gateway\\.aurotrone\\o-agent.sqlite";
+    const remoteStorePath = "C:\\Users\\gateway\\.aurotrone\\aurotrone-agent.sqlite";
     mocks.callGateway.mockResolvedValue(gatewayCleanupResult(remoteStorePath));
     await cleanup({ enforce: true });
 
@@ -294,7 +294,7 @@ describe("sessionsCleanupCommand", () => {
     await cleanup({ dryRun: true });
 
     for (const text of [
-      "Session store: /resolved/o-agent.sqlite",
+      "Session store: /resolved/aurotrone-agent.sqlite",
       "Planned session actions:",
       "Would prune unreferenced artifacts: 2",
       "Would archive cap overflow: 1",

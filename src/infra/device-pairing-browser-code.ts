@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { buildBrowserPairCode } from "../shared/browser-pair.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { withDevicePairingLock } from "./device-pairing-lock.js";
 import { publishDevicePairingResolution } from "./device-pairing-resolution.js";
 import {
@@ -13,7 +13,7 @@ const BROWSER_PAIR_MAX_PENDING = 32;
 const BROWSER_PAIR_CODE_CANDIDATES = 4;
 
 type BrowserPairAuthority = {
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   assertCurrent?: () => void;
 };
 

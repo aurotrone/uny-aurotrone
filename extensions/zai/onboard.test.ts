@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
-import { expectProviderOnboardPreservesPrimary } from "o/plugin-sdk/provider-test-contracts";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
+import { expectProviderOnboardPreservesPrimary } from "aurotrone/plugin-sdk/provider-test-contracts";
 import { expect, it } from "vitest";
 import {
   ZAI_CN_BASE_URL,
@@ -12,7 +12,7 @@ import {
   ZAI_GLOBAL_BASE_URL,
 } from "./model-definitions.js";
 import { applyZaiConfig, applyZaiProviderConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 function withBaseUrl(baseUrl: string) {
   return {
@@ -29,7 +29,7 @@ it("zai onboard resolves catalog models through the selected Coding Plan or cust
     ["coding-cn", applyZaiConfig({}, { endpoint: "coding-cn" }), ZAI_CODING_CN_BASE_URL],
     ["custom", applyZaiConfig(withBaseUrl(customUrl)), customUrl],
   ] as const) {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), `o-zai-${name}-`));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-zai-${name}-`));
     try {
       const modelsPath = path.join(dir, "models.json");
       const zai = { ...cfg.models?.providers?.zai, apiKey: "test-key" };

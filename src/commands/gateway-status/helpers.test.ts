@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type { GatewayProbeResult } from "../../gateway/probe.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
@@ -20,7 +20,7 @@ function makeTarget(kind: GatewayStatusTarget["kind"], url: string): GatewayStat
   return { id: kind, kind, url, active: true };
 }
 
-function tokenConfig(surface: "auth" | "remote", id: string): OConfig {
+function tokenConfig(surface: "auth" | "remote", id: string): AurotroneConfig {
   const token = { source: "env" as const, provider: "default", id };
   return {
     secrets: { providers: { default: { source: "env" } } },
@@ -162,7 +162,7 @@ describe("gateway-status helpers", () => {
   });
 
   it("preserves explicit URL targets when a local port override is also present", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         mode: "remote",
         port: 18789,

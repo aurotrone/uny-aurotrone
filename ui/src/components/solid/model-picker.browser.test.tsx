@@ -26,7 +26,7 @@ async function mountPicker(params: () => Partial<ModelPickerParams>) {
     />
   ));
   await updatePickers(view.container);
-  const picker = view.container.querySelector<SelectPicker>("o-select-picker")!;
+  const picker = view.container.querySelector<SelectPicker>("aurotrone-select-picker")!;
   const option = (value: string) =>
     picker.querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)!;
   return { ...view, picker, option, onChange };
@@ -75,14 +75,14 @@ describe("Solid model picker interop", () => {
     }));
     flush();
     await updatePickers(view.container);
-    expect(view.container.querySelector("o-select-picker")).toBe(picker);
+    expect(view.container.querySelector("aurotrone-select-picker")).toBe(picker);
     expect(picker.querySelector<HTMLButtonElement>(".picker-select__trigger")?.disabled).toBe(true);
     expect(picker.textContent).toContain("New model");
     expect(trigger.textContent).toContain("Updated API");
   });
 
   it.each([
-    { commit: undefined, value: "__o_custom_model__", initiallyHidden: true },
+    { commit: undefined, value: "__aurotrone_custom_model__", initiallyHidden: true },
     { commit: "change" as const, value: "vendor/current", initiallyHidden: false },
   ])(
     "commits custom models on $commit without publishing the sentinel",
@@ -91,7 +91,7 @@ describe("Solid model picker interop", () => {
       const [params, setParams] = createSignal<ModelPickerParams>({
         label: "Model",
         value,
-        options: [{ value: "__o_custom_model__", label: "Real model" }],
+        options: [{ value: "__aurotrone_custom_model__", label: "Real model" }],
         custom: { label: "Custom model", commit },
         onChange,
       });
@@ -103,12 +103,12 @@ describe("Solid model picker interop", () => {
       const custom = [...picker.querySelectorAll<HTMLElement>('[role="option"]')].find(
         (row) => row.textContent?.trim() === "Custom model",
       )!;
-      await choosePickerValue(picker, "__o_custom_model__");
+      await choosePickerValue(picker, "__aurotrone_custom_model__");
       expect(input.hidden).toBe(true);
       await choosePickerValue(picker, custom.dataset.value!);
       expect(input.hidden).toBe(false);
       expect(document.activeElement).toBe(input);
-      expect(onChange).toHaveBeenCalledExactlyOnceWith("__o_custom_model__");
+      expect(onChange).toHaveBeenCalledExactlyOnceWith("__aurotrone_custom_model__");
       input.value = "vendor/custom model";
       input.dispatchEvent(new Event("input", { bubbles: true }));
       setParams((current) => ({ ...current, title: "Updated model information" }));
@@ -116,12 +116,12 @@ describe("Solid model picker interop", () => {
       expect(input.value).toBe("vendor/custom model");
       expect(document.activeElement).toBe(input);
       expect(onChange.mock.calls).toEqual([
-        ["__o_custom_model__"],
+        ["__aurotrone_custom_model__"],
         ...(commit === "change" ? [] : [["vendor/custom model"]]),
       ]);
       input.dispatchEvent(new Event("change", { bubbles: true }));
-      expect(onChange.mock.calls).toEqual([["__o_custom_model__"], ["vendor/custom model"]]);
-      await choosePickerValue(picker, "__o_custom_model__");
+      expect(onChange.mock.calls).toEqual([["__aurotrone_custom_model__"], ["vendor/custom model"]]);
+      await choosePickerValue(picker, "__aurotrone_custom_model__");
       expect(input.hidden).toBe(true);
       await choosePickerValue(picker, custom.dataset.value!);
       expect(input.hidden).toBe(false);
@@ -145,12 +145,12 @@ describe("Solid model picker interop", () => {
     });
     const view = mountSolid(() => <DecisionModelPicker {...params()} />);
     await updatePickers(view.container);
-    const picker = view.container.querySelector<SelectPicker>("o-select-picker")!;
+    const picker = view.container.querySelector<SelectPicker>("aurotrone-select-picker")!;
     const trigger = picker.querySelector<HTMLButtonElement>(".picker-select__trigger")!;
     expect(trigger.textContent).toContain("Use global default");
     await choosePickerValue(picker, "");
     expect(onChange).toHaveBeenLastCalledWith("");
-    await choosePickerValue(picker, "__o_inherit_decision__");
+    await choosePickerValue(picker, "__aurotrone_inherit_decision__");
     expect(onChange).toHaveBeenLastCalledWith(null);
     await choosePickerValue(picker, "fixture/quick");
     expect(onChange).toHaveBeenLastCalledWith("fixture/quick");
@@ -162,7 +162,7 @@ describe("Solid model picker interop", () => {
     }));
     flush();
     await updatePickers(view.container);
-    expect(view.container.querySelector("o-select-picker")).toBe(picker);
+    expect(view.container.querySelector("aurotrone-select-picker")).toBe(picker);
     expect(trigger.disabled).toBe(true);
     expect(picker.textContent).toContain("New decision model");
   });
@@ -235,7 +235,7 @@ describe("Solid model picker interop", () => {
       const row = option("openai/fixture-beta");
       expect(row.textContent).toContain("API");
       row.dispatchEvent(new MouseEvent("pointerover", { bubbles: true, composed: true }));
-      expect(document.querySelector("o-tooltip")?.content ?? "").toBe("");
+      expect(document.querySelector("aurotrone-tooltip")?.content ?? "").toBe("");
       row.click();
       await picker.updateComplete;
       expect(onChange).toHaveBeenCalledExactlyOnceWith("openai/fixture-beta");

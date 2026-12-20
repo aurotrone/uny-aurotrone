@@ -3,7 +3,7 @@ import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
 import { asRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { ConfigReplaceResult } from "../config/mutate.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import { hashStableJson } from "./installed-plugin-index-hash.js";
 import { resolveInstalledPluginIndexInstallOwner } from "./installed-plugin-index-install-owner.js";
 import type { InstalledPluginIndexWriteReceipt } from "./installed-plugin-index-store-write.js";
@@ -72,7 +72,7 @@ export class PluginInstallRuntimeBatch {
   private databasePath?: string;
 
   constructor(
-    private readonly options: Pick<OStateDatabaseOptions, "env" | "path" | "database">,
+    private readonly options: Pick<AurotroneStateDatabaseOptions, "env" | "path" | "database">,
     private readonly reload: PluginInstallBatchReload,
   ) {}
 

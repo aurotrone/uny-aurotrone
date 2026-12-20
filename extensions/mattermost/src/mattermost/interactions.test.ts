@@ -4,7 +4,7 @@ import {
   createMockIncomingRequest,
   createMockServerResponse,
   postRawWebhook,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { buildButtonAttachments } from "../../api.js";
@@ -43,7 +43,7 @@ type ButtonPropsInput = {
 };
 
 function buildButtonAttachmentsForTest(params: ButtonPropsInput): ButtonAttachments {
-  const signedChannelId = params.buttons[0]?.context?.["__o_channel_id"];
+  const signedChannelId = params.buttons[0]?.context?.["__aurotrone_channel_id"];
   const props = buildButtonProps({
     ...params,
     accountId: params.accountId ?? "default",
@@ -108,7 +108,7 @@ describe("setInteractionSecret / getInteractionSecret", () => {
       callbackUrl: "https://gateway.example.com/mattermost/interactions/default",
       buttons: [{ id: "probe", name: "Probe" }],
     });
-    const secret = createHmac("sha256", "o-mattermost-interactions")
+    const secret = createHmac("sha256", "aurotrone-mattermost-interactions")
       .update("test-bot-token")
       .digest("hex");
     expect(attachments[0]?.actions?.[0]?.integration.context["_token"]).toBe(
@@ -322,7 +322,7 @@ describe("createMattermostInteractionHandler", () => {
   function createActionContext(actionId = "approve", channelId = "chan-1") {
     const context = {
       action_id: actionId,
-      __o_channel_id: channelId,
+      __aurotrone_channel_id: channelId,
       callback_data: "::approve",
     };
     return { context, token: generateInteractionToken(context, "acct") };

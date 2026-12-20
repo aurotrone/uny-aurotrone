@@ -3,16 +3,16 @@ import AppKit
 import SwiftMath
 import SwiftUI
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatMathBlockViewTests {
     @Test(arguments: [false, true])
     func `display math retains its typeset bounds in transcript layout`(usesSplitView: Bool) throws {
         _ = NSApplication.shared
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "text",
                 text: "Before the equation.\n\n$$E = mc^2$$\n\nAfter the equation.",
                 mimeType: nil,
@@ -32,10 +32,10 @@ struct ChatMathBlockViewTests {
                     onToggleUserMessageExpanded: {},
                     inlineWidgetScope: ChatInlineWidgetScope(
                         modelID: ObjectIdentifier(Self.self),
-                        sessionTarget: OChatSessionTarget(sessionKey: "main", agentID: nil),
+                        sessionTarget: AurotroneChatSessionTarget(sessionKey: "main", agentID: nil),
                         sessionGeneration: 0),
                     mediaPlaybackAllowed: { false })
-                    .environment(\.AurotroneAssistantIdentity, ChatAssistantIdentity(name: "Aurotrone", avatarText: "OC"))
+                    .environment(\.openAuroAssistantIdentity, ChatAssistantIdentity(name: "Aurotrone", avatarText: "OC"))
             }
             .frame(maxWidth: .infinity)
         }

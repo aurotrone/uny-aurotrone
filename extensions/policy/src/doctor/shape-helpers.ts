@@ -1,5 +1,5 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { CHECK_IDS } from "./check-ids.js";
 
 export function isChannelDenyRule(value: unknown): value is {

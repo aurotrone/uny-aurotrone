@@ -1,4 +1,4 @@
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
 import { createBrowserControlContext, getBrowserControlState } from "./browser-control-state.js";
 import {
   readBrowserDashboardDefinition,

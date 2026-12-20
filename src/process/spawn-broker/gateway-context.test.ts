@@ -15,7 +15,7 @@ import { supportsSpawnBrokerCommandTransport } from "./pipe.js";
 
 vi.mock("node:child_process", async () => {
   const actual = await vi.importActual<typeof import("node:child_process")>("node:child_process");
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   const tracked = { ...actual };
   vi.spyOn(tracked, "spawn");
   return mockNodeBuiltinModule(() => Promise.resolve(actual), { spawn: tracked.spawn });
@@ -26,7 +26,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.skipIf(!supportsSpawnBrokerCommandTransport())(
   "routes detached Gateway git, commands, and guarded exec through the running broker",
   async () => {
-    const directory = tempDirs.make("o-gateway-spawn-");
+    const directory = tempDirs.make("aurotrone-gateway-spawn-");
     writeFakeContainerExecutable(
       directory,
       "docker",

@@ -4,7 +4,7 @@ export type MatrixManagedDeviceInfo = {
   current: boolean;
 };
 
-export function listStaleOMatrixDevices(
+export function listStaleAurotroneMatrixDevices(
   devices: MatrixManagedDeviceInfo[],
 ): MatrixManagedDeviceInfo[] {
   return devices.filter(

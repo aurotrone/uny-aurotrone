@@ -15,7 +15,7 @@ const QuestionPanel = lazy(() => import("./chat-question-panel.tsx"), {
 });
 
 export const ChatQuestionCard = defineSolidBridge<CardProps>(
-  "o-chat-question-card",
+  "aurotrone-chat-question-card",
   (props, host) => {
     host.style.display = "contents";
     return (
@@ -43,7 +43,7 @@ function QuestionCardContents(props: { panel: QuestionPanelProps; host: HTMLElem
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-question-card": HTMLAttributes<ChatQuestionCard> & {
+      "aurotrone-chat-question-card": HTMLAttributes<ChatQuestionCard> & {
         "prop:props"?: ChatQuestionCard["props"];
       };
     }

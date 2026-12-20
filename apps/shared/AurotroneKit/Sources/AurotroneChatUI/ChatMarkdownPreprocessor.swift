@@ -2,7 +2,7 @@ import Foundation
 import Markdown
 
 enum ChatMarkdownPreprocessor {
-    /// Provenance marker appended to every O-injected inbound context header.
+    /// Provenance marker appended to every Aurotrone-injected inbound context header.
     /// Keep byte-identical with `src/auto-reply/reply/inbound-context-marker.ts` INBOUND_CONTEXT_MARKER.
     private static let inboundContextMarker = "\u{27E6}aurotrone:ctx\u{27E7}"
 
@@ -134,7 +134,7 @@ enum ChatMarkdownPreprocessor {
     struct InlineImage: Identifiable {
         let id = UUID()
         let label: String
-        let image: OPlatformImage?
+        let image: AurotronePlatformImage?
         var original: Data?
         var mimeType: String?
     }
@@ -257,7 +257,7 @@ enum ChatMarkdownPreprocessor {
 
     private static func inlineImage(label: String, payload: Substring, mime: String? = nil) -> InlineImage {
         let data = Data(base64Encoded: String(payload))
-        let image = data.flatMap(OPlatformImage.init(data:))
+        let image = data.flatMap(AurotronePlatformImage.init(data:))
         return InlineImage(label: label, image: image, original: mime == nil ? nil : data, mimeType: mime)
     }
 

@@ -5,7 +5,7 @@ import { NodeRegistry } from "../../gateway/node-registry.js";
 import { presenceHandlers } from "../../gateway/server-methods/presence.js";
 import { createContext } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createOperationalRunInstanceRef,
   getAdmittedRunDelegatedAuthority,
@@ -150,7 +150,7 @@ describe("presence tool source authority", () => {
     { scopes: ["operator.sessions.write"], allowed: false },
     { scopes: [], allowed: false },
   ])("uses the original non-owner scopes $scopes", async ({ scopes, allowed }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const authority = scopes ? readerAuthority(scopes) : undefined;
       const { run, snapshot } = fixture();
       const pending = run(authority, () => createPresenceTool().execute("reader", {}));

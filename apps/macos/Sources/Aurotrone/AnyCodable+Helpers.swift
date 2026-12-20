@@ -1,6 +1,6 @@
 import Foundation
-import OKit
+import AurotroneKit
 
-// Prefer the OKit wrapper to keep gateway request payloads consistent.
-typealias AnyCodable = OKit.AnyCodable
-typealias InstanceIdentity = OKit.InstanceIdentity
+// Prefer the AurotroneKit wrapper to keep gateway request payloads consistent.
+typealias AnyCodable = AurotroneKit.AnyCodable
+typealias InstanceIdentity = AurotroneKit.InstanceIdentity

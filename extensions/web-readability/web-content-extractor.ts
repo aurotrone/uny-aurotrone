@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { WebContentExtractorPlugin } from "o/plugin-sdk/web-content-extractor";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { WebContentExtractorPlugin } from "aurotrone/plugin-sdk/web-content-extractor";
 
 const loadWorker = createLazyRuntimeModule(
   () => import("./web-content-extractor-worker.runtime.js"),

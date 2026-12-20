@@ -11,11 +11,11 @@ struct ChatInlineWidgetSnapshotRequest: Equatable {
     let id = UUID()
     let action: Action
     let generation: UUID
-    let resource: OChatWidgetResource
+    let resource: AurotroneChatWidgetResource
 }
 
 enum ChatInlineWidgetSnapshotOutcome {
-    case success(ChatInlineWidgetSnapshotRequest, OPlatformImage)
+    case success(ChatInlineWidgetSnapshotRequest, AurotronePlatformImage)
     case failure(ChatInlineWidgetSnapshotRequest)
 }
 
@@ -28,7 +28,7 @@ final class ChatInlineWidgetSnapshotCapture {
         _ request: ChatInlineWidgetSnapshotRequest?,
         from webView: WKWebView,
         generation: UUID,
-        resource: OChatWidgetResource,
+        resource: AurotroneChatWidgetResource,
         onSnapshot: @escaping @MainActor @Sendable (ChatInlineWidgetSnapshotOutcome) -> Void)
     {
         if self.webView !== webView || self.request?.generation != generation || self.request?.resource != resource {

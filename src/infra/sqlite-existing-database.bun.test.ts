@@ -14,7 +14,7 @@ it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
       process.env.BUN_BIN ?? "bun",
       [
         "--no-install",
-        "--conditions=o-custom",
+        "--conditions=aurotrone-custom",
         fileURLToPath(new URL("./sqlite-existing-database.bun.test-support.ts", import.meta.url)),
         home,
       ],

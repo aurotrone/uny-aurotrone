@@ -22,7 +22,7 @@ import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway
 import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -138,7 +138,7 @@ async function setupCronTestRun() {
 }
 
 type DirectCronState = GatewayCronState & {
-  getRuntimeConfig: () => import("../config/types.o.js").OConfig;
+  getRuntimeConfig: () => import("../config/types.aurotrone.js").AurotroneConfig;
   request: (method: string, params: Record<string, unknown>) => Promise<DirectCronResponse>;
   addJob: (name: string, overrides?: Partial<CronJobCreate>) => Promise<DirectCronResponse>;
 };
@@ -321,7 +321,7 @@ function holdIsolatedRun() {
 
 describe("gateway server cron", () => {
   beforeAll(async () => {
-    cronSuiteTempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-gw-cron-suite-"));
+    cronSuiteTempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gw-cron-suite-"));
     await Promise.all([
       import("../config/config.js"),
       import("./server-cron.js"),
@@ -362,7 +362,7 @@ describe("gateway server cron", () => {
     await request("cron.add", makeCronJob("First reminder"));
     const wake = (text: string) => request("wake", { mode: "next-heartbeat", text });
     expect((await wake("x".repeat(2001))).error?.message).toContain("prompt limit");
-    const savedNotice = openOStateDatabase().db.prepare(
+    const savedNotice = openAurotroneStateDatabase().db.prepare(
       "SELECT 1 FROM plugin_state_entries WHERE plugin_id = 'core:cron-deferred-notices' AND json_extract(value_json, '$.text') = ?",
     );
     const writer =
@@ -696,7 +696,7 @@ describe("gateway server cron", () => {
     expect(statusRes.ok).toBe(true);
     expect(statusRes.payload).toMatchObject({
       enabled: true,
-      storePath: expect.stringContaining("o.sqlite"),
+      storePath: expect.stringContaining("aurotrone.sqlite"),
     });
 
     await cronState.cron.start();

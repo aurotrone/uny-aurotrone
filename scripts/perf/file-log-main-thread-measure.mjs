@@ -103,7 +103,7 @@ try {
     logger = getLogger();
     const operation = qualifying
       ? () =>
-          resolveDefaultFileLogTarget("o-2000-01-01.log", {
+          resolveDefaultFileLogTarget("aurotrone-2000-01-01.log", {
             stateDir: process.env.AUROTRONE_STATE_DIR,
             tmpDir: process.env.TMPDIR,
           })

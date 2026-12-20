@@ -15,9 +15,9 @@ import {
 import { updateExecutorNativeEntrypoints } from "../cli/update-cli/update-command-executor-native-runtime.test-support.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { nativeBoundaryTestEntrypoints } from "./native-boundary-runtime.test-support.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 import { activeManagedServiceUpdateHandoffs } from "./update-managed-service-handoff-current.js";
@@ -32,7 +32,7 @@ import { startManagedServiceUpdateHandoff } from "./update-managed-service-hando
 const databaseUrl = resolveRuntimeWorkerUrl(nativeBoundaryTestEntrypoints.handoffDatabase);
 const leaseUrl = resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.handoffLease);
 const runtimeRoot = fileURLToPath(new URL("../", leaseUrl));
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 afterEach(async () => {
   for (const owner of activeManagedServiceUpdateHandoffs.values()) {
     await owner.closed;
@@ -47,7 +47,7 @@ afterEach(async () => {
 it.each([false, true])(
   "reports the actual lease instead of claiming an update is running (cancelled=%s)",
   async (cancelled) => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "handoff-busy",
       env: { AUROTRONE_PROFILE: "custody-fixture" },
     });
@@ -97,7 +97,7 @@ it.each([false, true])(
         root: install,
         restartDrainTimeoutMs: 1000,
         execPath: resolveTestNodeExecPath(),
-        argv1: path.join(install, "o.mjs"),
+        argv1: path.join(install, "aurotrone.mjs"),
         env: process.env,
         meta: {},
       });
@@ -123,7 +123,7 @@ it.each([false, true])(
 );
 
 it("refuses a Gateway update while an earlier Gateway's store still holds the installation", async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "handoff-earlier-gateway",
     env: { AUROTRONE_PROFILE: "custody-fixture" },
   });
@@ -152,7 +152,7 @@ it("refuses a Gateway update while an earlier Gateway's store still holds the in
       root: install,
       restartDrainTimeoutMs: 1000,
       execPath: resolveTestNodeExecPath(),
-      argv1: path.join(install, "o.mjs"),
+      argv1: path.join(install, "aurotrone.mjs"),
       env: process.env,
       meta: {},
     }),

@@ -4,8 +4,8 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { writeFakeContainerExecutable } from "../agents/sandbox/container-engine.scope.test-support.js";
-import type { OConfig } from "../config/types.o.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createCronScriptRuntimeFixture } from "./trigger-script.test-helpers.js";
 
 vi.mock("../agents/sandbox/docker-mount-source.js", async (importOriginal) => ({
@@ -18,7 +18,7 @@ afterEach(() => vi.unstubAllEnvs());
 it.skipIf(process.platform === "win32")(
   "recovers a stopped Docker container for cached cron scripts and conditions",
   async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       prefix: "cron-docker-",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
     });
@@ -70,7 +70,7 @@ if (args[0] === "info") finish(0, "cron-fixture-daemon\n");
 if (args[0] === "create") {
   if (state.exists) finish(1, "container name is already in use");
   state.exists = true;
-  state.hash = args.find(arg => arg.startsWith("o.configHash="))?.split("=")[1];
+  state.hash = args.find(arg => arg.startsWith("aurotrone.configHash="))?.split("=")[1];
   state.mounts = args.flatMap((arg, i) => {
     if (arg !== "-v" && arg !== "--volume") return [];
     const [Source, Destination, mode] = args[i + 1].split(":");
@@ -83,7 +83,7 @@ if (args[0] === "inspect") {
   if (!state.exists) finish(1, "No such container: " + args.at(-1));
   const status = {Running: state.running, Paused: false, Pid: state.running ? 1 : 0, StartedAt: "2026-11-20T00:00:00Z"};
   if (args[2] === "{{json .State}}") finish(0, JSON.stringify(status));
-  finish(0, JSON.stringify({Id: id, State: status, Labels: {"o.configHash": state.hash}, ReadonlyRootfs: true, Mounts: state.mounts, Tmpfs: {}}));
+  finish(0, JSON.stringify({Id: id, State: status, Labels: {"aurotrone.configHash": state.hash}, ReadonlyRootfs: true, Mounts: state.mounts, Tmpfs: {}}));
 }
 if (args[0] === "start") {
   if (args[1] !== id || !state.exists) finish(1, "No such container: " + args[1]);
@@ -108,7 +108,7 @@ finish(1, "Unexpected Docker fixture command: " + JSON.stringify(args));
       vi.stubEnv("PATH", `${bin}${path.delimiter}${process.env.PATH}`);
       vi.stubEnv("DOCKER_HOST", `unix://${socket}`);
       vi.stubEnv("DOCKER_CONTEXT", "");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: {
             workspace: state.workspaceDir,
@@ -119,7 +119,7 @@ finish(1, "Unexpected Docker fixture command: " + JSON.stringify(args));
               workspaceAccess: "rw",
               workspaceRoot: state.path("sandboxes"),
               docker: {
-                image: "o-sandbox:test",
+                image: "aurotrone-sandbox:test",
                 workdir: "/cron-workspace",
                 user: "1000:1000",
                 tmpfs: [],

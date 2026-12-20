@@ -81,7 +81,7 @@ it.each([
     false,
   ],
   ["exec", 'rg -n "foo|bar" notes.md', false],
-  ["exec", "gh search prs --repo o/o tool-mutation --json number,title,state", false],
+  ["exec", "gh search prs --repo aurotrone/aurotrone tool-mutation --json number,title,state", false],
   ["exec", "sed -n '1p' -i file.txt", true],
   ["exec", "rg 'literal'$(touch /tmp/out) notes.md", true],
   ["exec", "rg '--pre=touch' notes.md", true],
@@ -94,7 +94,7 @@ it.each([
   ["exec", "gh pr create --title fix --body body", true],
   ["exec", "gh pr view 123 -w", true],
   ["exec", "gh issue comment 123 --body fixed", true],
-  ["exec", "gh api --method POST repos/o/o/issues", true],
+  ["exec", "gh api --method POST repos/aurotrone/aurotrone/issues", true],
 ] as const)("classifies shell mutation for %s %s", (name, command, mutating) => {
   expect(isMutatingToolCall(name, { command })).toBe(mutating);
 });

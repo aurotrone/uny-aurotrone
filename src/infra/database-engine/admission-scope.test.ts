@@ -88,7 +88,7 @@ it("ends synchronous admission when a callback returns or throws", () => {
 });
 
 it("refuses main-thread construction and use after boot admission", async () => {
-  const connection = getEnvironmentData("o.test.workboard.connection");
+  const connection = getEnvironmentData("aurotrone.test.workboard.connection");
   await probeChild(
     new URL("./admission-main.test-support.ts", import.meta.url),
     { connection: typeof connection === "string" ? connection : undefined },

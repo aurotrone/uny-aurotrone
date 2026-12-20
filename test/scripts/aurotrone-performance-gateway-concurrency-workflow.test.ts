@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
   readPerformanceWorkflow,
   runPerformanceShell as runShell,
-} from "./o-performance-workflow.test-support.js";
+} from "./aurotrone-performance-workflow.test-support.js";
 
 const workflow = readPerformanceWorkflow();
 const job = workflow.jobs.gateway_concurrency!;

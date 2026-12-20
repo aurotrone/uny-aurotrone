@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import * as sessionAccessor from "../../config/sessions/session-accessor.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
@@ -28,7 +28,7 @@ import { withSessionTurn } from "../../sessions/session-controller.admission.js"
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { AsyncWorkScope, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { emitResetCommandHooks } from "./commands-reset-hooks.js";
 import { finalizeInboundContext } from "./inbound-context.js";
@@ -83,7 +83,7 @@ vi.mock("../../plugin-sdk/browser-maintenance.js", () => ({
   closeTrackedBrowserTabsForSessions: sessionCleanupMocks.closeTrackedBrowserTabsForSessions,
 }));
 
-const suiteTempDirs = createSuiteTempRootTracker({ prefix: "o-session-hooks-" });
+const suiteTempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-session-hooks-" });
 
 async function createStorePath(prefix: string): Promise<string> {
   const root = await suiteTempDirs.make(prefix);
@@ -112,7 +112,7 @@ async function createStoredSession(params: {
   return { storePath };
 }
 
-type SessionResetConfig = NonNullable<NonNullable<OConfig["session"]>["reset"]>;
+type SessionResetConfig = NonNullable<NonNullable<AurotroneConfig["session"]>["reset"]>;
 
 function expectFields(value: unknown, expected: Record<string, unknown>): void {
   expect(value).toMatchObject(expected);
@@ -191,7 +191,7 @@ describe("session hook context wiring", () => {
     const storePath = await createStorePath(`memory-${reason}`);
     const workspaceDir = path.join(path.dirname(storePath), "workspace");
     const automatic = reason === "daily" || reason === "idle";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: workspaceDir } },
       hooks: { internal: { enabled: true, entries: { "session-memory": { enabled: true } } } },
       session: { store: storePath, reset },
@@ -227,7 +227,7 @@ describe("session hook context wiring", () => {
         sessionKey,
         storePath,
       });
-      const database = openOAgentDatabase(
+      const database = openAurotroneAgentDatabase(
         toDatabaseOptions(
           resolveSqliteTranscriptReadScope({ agentId: "main", sessionId, sessionKey, storePath }),
         ),
@@ -438,7 +438,7 @@ describe("session hook context wiring", () => {
 
   it("runs an unawaited session_start hook outside the reply turn that emitted it", async () => {
     const sessionKey = "agent:main:hook-after-turn";
-    const storePath = await createStorePath("o-session-hook-after-turn");
+    const storePath = await createStorePath("aurotrone-session-hook-after-turn");
     await writeStore(storePath, {});
     const turnSettled = createDeferred();
     const hookAdmission = createDeferred<unknown>();
@@ -465,7 +465,7 @@ describe("session hook context wiring", () => {
   it("starts the first reply lifecycle for a session created by admission without resetting it", async () => {
     const sessionKey = "agent:main:dashboard:admitted-goal";
     const sessionId = "admitted-session";
-    const storePath = await createStorePath("o-session-hook-admission");
+    const storePath = await createStorePath("aurotrone-session-hook-admission");
     const now = Date.now();
     const seed: SessionEntry = {
       sessionId,
@@ -493,7 +493,7 @@ describe("session hook context wiring", () => {
     await writeStore(storePath, { [sessionKey]: seed });
     const params = {
       ctx: { Body: seed.goal?.objective, SessionKey: sessionKey },
-      cfg: { session: { store: storePath } } as OConfig,
+      cfg: { session: { store: storePath } } as AurotroneConfig,
       commandAuthorized: true,
       expectedExistingSessionId: sessionId,
       pinExpectedExistingSession: true,

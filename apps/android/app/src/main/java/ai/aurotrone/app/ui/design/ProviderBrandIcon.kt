@@ -1,4 +1,4 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box

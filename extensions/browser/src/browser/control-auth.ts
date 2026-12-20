@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveGatewayAuth, ensureGatewayStartupAuth } from "o/plugin-sdk/gateway-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveGatewayAuth, ensureGatewayStartupAuth } from "aurotrone/plugin-sdk/gateway-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { persistBrowserControlCredential } from "./config-mutations.js";
 
 export type BrowserControlAuth = {
@@ -14,7 +14,7 @@ export type BrowserControlAuth = {
 };
 
 export function resolveBrowserControlAuth(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): BrowserControlAuth {
   const auth = resolveGatewayAuth({
@@ -84,7 +84,7 @@ async function generateAndPersistBrowserControlCredential(params: {
 }
 
 export async function ensureBrowserControlAuth(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<{
   auth: BrowserControlAuth;

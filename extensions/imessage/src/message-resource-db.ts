@@ -1,4 +1,4 @@
-import type { SqliteWorkerStore } from "o/plugin-sdk/sqlite-runtime";
+import type { SqliteWorkerStore } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { isIMessageEmailChatIdentifier, type IMessageChatContext } from "./chat-context.js";
 import { openIMessageChatDbReader, type IMessageChatDbOperations } from "./chat-db.js";
 import { resolveLocalIMessageChatDbPath } from "./cli-path.js";

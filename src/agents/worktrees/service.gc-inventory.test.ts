@@ -6,7 +6,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import * as gitExec from "../../infra/git-exec.js";
-import * as stateDatabase from "../../state/o-state-db.js";
+import * as stateDatabase from "../../state/aurotrone-state-db.js";
 import * as checkoutInspection from "./checkout-inspection.js";
 import { requireGit } from "./git.js";
 import * as registryReads from "./registry-read.js";
@@ -37,7 +37,7 @@ describe("worktree GC inventories", () => {
 
   const initializeRepository = useManagedWorktreeTestRepository();
   async function fixture(names: string[], now = 1) {
-    const root = tempDirs.make("o-gc-");
+    const root = tempDirs.make("aurotrone-gc-");
     const repo = await initializeRepository(root);
     const stateDir = path.join(root, "state");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -97,8 +97,8 @@ describe("worktree GC inventories", () => {
     const service = new ManagedWorktreeService({ env });
     for (let pass = 0; pass < 2; pass++) {
       if (pass > 0) {
-        await stateDatabase.closeOStateDatabaseAsync();
-        stateDatabase.closeOStateDatabaseForTest();
+        await stateDatabase.closeAurotroneStateDatabaseAsync();
+        stateDatabase.closeAurotroneStateDatabaseForTest();
       }
       resetSpawns();
       const result = await service.gc();
@@ -188,14 +188,14 @@ describe("worktree GC inventories", () => {
     await seedWorktreeRunLease(
       env,
       makeWorktreeRecord(root, id, {
-        branch: `o/${id}`,
+        branch: `aurotrone/${id}`,
         ownerId: id,
       }),
     );
   }
 
   it("protects a sweep of live leases without writer admission or checkout inspection", async () => {
-    const root = tempDirs.make("o-gc-leases-");
+    const root = tempDirs.make("aurotrone-gc-leases-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
     const count = 2;
     for (let index = 0; index < count; index++) {
@@ -218,7 +218,7 @@ describe("worktree GC inventories", () => {
   });
 
   it("protects a late lease without loading removed history for cleanup limits", async () => {
-    const root = tempDirs.make("o-gc-late-lease-");
+    const root = tempDirs.make("aurotrone-gc-late-lease-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
     await addLeasedWorktree(env, root, "initial");
     await addLeasedWorktree(env, root, "second");

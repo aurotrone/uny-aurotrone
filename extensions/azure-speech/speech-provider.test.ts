@@ -1,14 +1,14 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { installPinnedHostnameTestHooks } from "o/plugin-sdk/test-media-understanding";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 
 type MaxBytes =
-  typeof import("o/plugin-sdk/media-generation-runtime").resolveGeneratedMediaMaxBytes;
+  typeof import("aurotrone/plugin-sdk/media-generation-runtime").resolveGeneratedMediaMaxBytes;
 const { maxBytesMock, profileFixture } = vi.hoisted(() => ({
   maxBytesMock: vi.fn<MaxBytes>(),
   profileFixture:
@@ -26,7 +26,7 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
 });
 
 // mock-isolation: The SDK facade imports host workers that trigger unrelated test-worker compilation.
-vi.mock("o/plugin-sdk/media-generation-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/media-generation-runtime", () => ({
   resolveGeneratedMediaMaxBytes: maxBytesMock,
 }));
 
@@ -114,7 +114,7 @@ describe("buildAzureSpeechProvider", () => {
 
   afterAll(() => {
     vi.doUnmock("./model-profiles/speech.generated.js");
-    vi.doUnmock("o/plugin-sdk/media-generation-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/media-generation-runtime");
     vi.resetModules();
   });
 

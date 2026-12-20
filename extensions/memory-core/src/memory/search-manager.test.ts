@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/memory-core-host-engine-foundation";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const builtinManager = vi.hoisted(() => ({}));
@@ -28,7 +28,7 @@ describe("builtin memory search manager", () => {
     );
 
     await expect(
-      getMemorySearchManager({ cfg: {} as OConfig, agentId: "main" }),
+      getMemorySearchManager({ cfg: {} as AurotroneConfig, agentId: "main" }),
     ).resolves.toMatchObject({
       manager: null,
       error: "index unavailable",
@@ -37,7 +37,7 @@ describe("builtin memory search manager", () => {
   });
 
   it("normalizes the agent id before scoped cleanup", async () => {
-    const cfg = {} as OConfig;
+    const cfg = {} as AurotroneConfig;
     await getMemorySearchManager({ cfg, agentId: " Main " });
 
     await closeMemorySearchManager({ cfg, agentId: " Main " });

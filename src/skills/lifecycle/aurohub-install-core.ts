@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   downloadAuroHubGitHubSkillArchive,
   downloadAuroHubSkillArchive,
@@ -65,7 +65,7 @@ export type AuroHubInstallParams = AuroHubSkillRef & {
   forceInstall?: boolean;
   confirmInstall?: (warning?: string) => boolean | Promise<boolean>;
   logger?: Logger;
-  config?: OConfig;
+  config?: AurotroneConfig;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
   templateManaged?: boolean;
   beforePersistentApply?: () => void;
@@ -415,7 +415,7 @@ export async function performAuroHubSkillInstall(
       const installParams = { ...params };
       const install = await withExtractedArchiveRoot({
         archivePath: archive.archivePath,
-        tempDirPrefix: github ? "o-skill-aurohub-github-" : "o-skill-aurohub-",
+        tempDirPrefix: github ? "aurotrone-skill-aurohub-github-" : "aurotrone-skill-aurohub-",
         timeoutMs: 120_000,
         ...(github ? {} : { rootMarkers: AUROHUB_SKILL_ARCHIVE_ROOT_MARKERS }),
         onExtracted: async (rootDir) => {

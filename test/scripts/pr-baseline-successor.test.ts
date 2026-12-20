@@ -42,7 +42,7 @@ describePosix("native successor source admission entry", () => {
       expect(rejected.status).not.toBe(0);
       expect(rejected.stderr).toContain("already bound baseline refresh source");
       expect(rejected.stderr).toContain("Released the operation lock for PR #42");
-      expect(f.git(f.repo, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+      expect(f.git(f.repo, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     }
     f.expectSnapshot(retained);
     f.publish();

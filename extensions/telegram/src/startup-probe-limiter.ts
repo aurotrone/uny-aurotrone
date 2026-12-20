@@ -1,4 +1,4 @@
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
 
 const TELEGRAM_STARTUP_PROBE_CONCURRENCY = 2;
 const startupProbePermits = createPermitPool(TELEGRAM_STARTUP_PROBE_CONCURRENCY);

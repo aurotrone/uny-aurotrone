@@ -2,8 +2,8 @@ import { createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from "no
 import { z } from "zod";
 import type { StorageBackend } from "./types.js";
 
-export const STORAGE_MARKER_KEY = "o-storage.json";
-const KEY_CHECK = "o-storage key check v1";
+export const STORAGE_MARKER_KEY = "aurotrone-storage.json";
+const KEY_CHECK = "aurotrone-storage key check v1";
 const base64 = (bytes: number) =>
   z.string().refine((value) => {
     const decoded = Buffer.from(value, "base64");

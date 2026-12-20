@@ -45,8 +45,8 @@ afterEach(() =>
 );
 const sha = "a".repeat(40);
 const ref = `release-publish/${sha.slice(0, 12)}-1`;
-const repository = "o/o";
-const parentWorkflow = ".github/workflows/o-release-publish.yml";
+const repository = "aurotrone/aurotrone";
+const parentWorkflow = ".github/workflows/aurotrone-release-publish.yml";
 const childWorkflow = ".github/workflows/plugin-aurohub-release.yml";
 const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const jobsPath = (run: number, attempt: number, page = 1) =>
@@ -129,7 +129,7 @@ function fixture(
     join(packageDir, "package.json"),
     JSON.stringify({ name: `@aurotrone/${packageId}`, version }),
   );
-  writeFileSync(join(packageDir, "o.plugin.json"), JSON.stringify({ id: packageId }));
+  writeFileSync(join(packageDir, "aurotrone.plugin.json"), JSON.stringify({ id: packageId }));
   const tarballPath = join(artifactDir, `${packageId}.tgz`);
   tar.createSync(
     {
@@ -140,7 +140,7 @@ function fixture(
       mtime: new Date("1985-10-26T08:15:00.000Z"),
       noPax: true,
     },
-    ["package/package.json", "package/o.plugin.json"],
+    ["package/package.json", "package/aurotrone.plugin.json"],
   );
   const tarball = readFileSync(tarballPath);
   const entry = readPackedAuroHubTransaction({
@@ -200,14 +200,14 @@ function fixture(
   };
   const receiptArtifact = artifact(
     1,
-    `o-aurohub-parent-authorization-v2-10-${parentRunAttempt}-20-1`,
+    `aurotrone-aurohub-parent-authorization-v2-10-${parentRunAttempt}-20-1`,
     10,
     "authorization.json",
     Buffer.from(JSON.stringify(receipt)),
   );
   const transactionsArtifact = artifact(
     2,
-    "o-aurohub-transactions-20-1",
+    "aurotrone-aurohub-transactions-20-1",
     20,
     "transactions.json",
     Buffer.from(JSON.stringify(transactions)),
@@ -215,13 +215,13 @@ function fixture(
   const packageArtifact = artifact(3, `package-${packageId}`, 20, `${packageId}.tgz`, tarball);
   const recoveryManifest = {
     schemaVersion: 1,
-    kind: "o-aurohub-recovery-manifest",
+    kind: "aurotrone-aurohub-recovery-manifest",
     identity,
     packages: [{ ...entry, publicationStatus: "pending", attemptId: "attempt-1" }],
   };
   const recoveryArtifact = artifact(
     6,
-    "o-aurohub-recovery-manifest-20-1",
+    "aurotrone-aurohub-recovery-manifest-20-1",
     20,
     "recovery-manifest.json",
     Buffer.from(JSON.stringify(recoveryManifest)),
@@ -241,7 +241,7 @@ function fixture(
   };
   const dispatchArtifact = artifact(
     4,
-    `o-release-children-10-${parentRunAttempt}`,
+    `aurotrone-release-children-10-${parentRunAttempt}`,
     10,
     "dispatch.json",
     Buffer.from(JSON.stringify(dispatch)),
@@ -256,7 +256,7 @@ function fixture(
       { total_count: 3, artifacts: [transactionsArtifact, packageArtifact, recoveryArtifact] },
     ],
     [
-      "actions/runs/20/artifacts?name=o-aurohub-transactions-20-1&per_page=100",
+      "actions/runs/20/artifacts?name=aurotrone-aurohub-transactions-20-1&per_page=100",
       { total_count: 1, artifacts: [transactionsArtifact] },
     ],
     [
@@ -431,9 +431,9 @@ function parentRecoveryFixture(f = fixture()) {
     f.metadata.set(`actions/artifacts/${id}`, artifact);
     return artifact;
   };
-  const approvalArtifact = addArtifact(7, "o-release-approval-v1-30-1", "approval.json", {
+  const approvalArtifact = addArtifact(7, "aurotrone-release-approval-v1-30-1", "approval.json", {
     version: 1,
-    kind: "o-release-approval",
+    kind: "aurotrone-release-approval",
     repository,
     parentWorkflow,
     parentRunId: "30",
@@ -450,7 +450,7 @@ function parentRecoveryFixture(f = fixture()) {
   });
   const requestArtifact = addArtifact(
     8,
-    "o-aurohub-recovery-request-30-1",
+    "aurotrone-aurohub-recovery-request-30-1",
     "dispatch.json",
     request,
   );
@@ -475,7 +475,7 @@ function parentRecoveryFixture(f = fixture()) {
       user: { login: "release-maintainer" },
     },
   ]);
-  f.metadata.set("actions/runs/30/artifacts?name=o-release-approval-v1-30-1&per_page=100", {
+  f.metadata.set("actions/runs/30/artifacts?name=aurotrone-release-approval-v1-30-1&per_page=100", {
     total_count: 1,
     artifacts: [approvalArtifact],
   });
@@ -519,7 +519,7 @@ function addSealedSibling(f: ReturnType<typeof fixture>) {
   sealParent(f);
   const manifest = {
     schemaVersion: 1,
-    kind: "o-aurohub-recovery-manifest",
+    kind: "aurotrone-aurohub-recovery-manifest",
     identity: f.transactions.identity,
     packages: f.transactions.packages.map((entry, index) => ({
       ...entry,
@@ -707,7 +707,7 @@ function originalPackedFixture(
   const f = authenticatedParentRecoveryFixture(mode);
   const seal = {
     schemaVersion: 1,
-    kind: "o-aurohub-recovery-manifest",
+    kind: "aurotrone-aurohub-recovery-manifest",
     identity: f.transactions.identity,
     packages: f.transactions.packages.map((entry) => ({
       ...entry,
@@ -862,7 +862,7 @@ function preparedFixture(selectionMode = "selected", packageId = "example", runA
   f.metadata.set(`actions/runs/20/attempts/${runAttempt}`, f.child);
   const packageArtifact = {
     ...f.packageArtifact,
-    name: `aurohub-package-o-${packageId}-${f.entry.version}-20-${runAttempt}`,
+    name: `aurohub-package-aurotrone-${packageId}-${f.entry.version}-20-${runAttempt}`,
   };
   f.metadata.set("actions/artifacts/3", packageArtifact);
   const matrix = [
@@ -1250,14 +1250,14 @@ function read(path) {
 }
 childProcess.execFileSync = (command, args) => {
   if (command !== "gh" || args[0] !== "api") throw new Error("Unexpected CLI fixture command");
-  return JSON.stringify(read(args[1].replace("repos/o/o/", "")));
+  return JSON.stringify(read(args[1].replace("repos/aurotrone/aurotrone/", "")));
 };
 syncBuiltinESMExports();
 globalThis.fetch = async (input, init) => {
   if (init?.method && init.method !== "GET") throw new Error("Unexpected CLI fixture write");
   const url = new URL(input);
   if (url.origin !== "https://api.github.com") throw new Error("Unexpected CLI fixture origin");
-  const path = url.pathname.replace("/repos/o/o/", "") + url.search;
+  const path = url.pathname.replace("/repos/aurotrone/aurotrone/", "") + url.search;
   const archive = /^actions\/artifacts\/(\d+)\/zip$/u.exec(path);
   return archive ? new Response(Buffer.from(archives.get(Number(archive[1])), "base64"))
     : Response.json(read(path));
@@ -1397,7 +1397,7 @@ globalThis.fetch = async (input, init) => {
       f.current.path =
         path === "bare" ? parentWorkflow : `${parentWorkflow}@${f.options.env.GITHUB_REF}`;
       const descriptor = await createOriginalPackedAuroHubDescriptor(f.options);
-      expect(descriptor).toEqual({ kind: "o-aurohub-original-packed", request: f.request });
+      expect(descriptor).toEqual({ kind: "aurotrone-aurohub-original-packed", request: f.request });
       const eventPath = join(f.directory, "child-event.json");
       writeFileSync(eventPath, JSON.stringify({ inputs: f.request.inputs }));
       const childOptions = {
@@ -2000,7 +2000,7 @@ describe("AuroHub detached postpublish verification", () => {
         f,
         f.dispatchArtifact,
         "dispatch.json",
-        JSON.parse(readFileSync(join(root, "o-release-children/dispatch.json"), "utf8")),
+        JSON.parse(readFileSync(join(root, "aurotrone-release-children/dispatch.json"), "utf8")),
       );
       expect(await verifyAuroHubPostpublish(f.options)).toMatchObject({
         complete,
@@ -2045,7 +2045,7 @@ describe("AuroHub detached postpublish verification", () => {
     const oldArtifact = {
       ...f.dispatchArtifact,
       id: 5,
-      name: "o-release-children-10-1",
+      name: "aurotrone-release-children-10-1",
     };
     replaceJsonArtifact(f, oldArtifact, "dispatch.json", {
       ...f.dispatch,
@@ -2088,7 +2088,7 @@ describe("AuroHub detached postpublish verification", () => {
       } else if (change === "failed producer") {
         f.originalProducer.conclusion = "failure";
       } else if (change === "future record") {
-        f.dispatchArtifact.name = "o-release-children-10-3";
+        f.dispatchArtifact.name = "aurotrone-release-children-10-3";
       } else if (change === "ambiguous records") {
         f.setArtifacts(10, [
           f.receiptArtifact,
@@ -2158,7 +2158,7 @@ describe("AuroHub detached postpublish verification", () => {
 
       const recoveryManifest = {
         schemaVersion: 1,
-        kind: "o-aurohub-recovery-manifest",
+        kind: "aurotrone-aurohub-recovery-manifest",
         identity: f.transactions.identity,
         packages: f.transactions.packages.map((entry) => ({
           ...entry,
@@ -2247,7 +2247,7 @@ describe("AuroHub detached postpublish verification", () => {
       sealParent(f);
       replaceJsonArtifact(f, f.recoveryArtifact, "recovery-manifest.json", {
         ...f.transactions,
-        kind: "o-aurohub-recovery-manifest",
+        kind: "aurotrone-aurohub-recovery-manifest",
         packages: f.transactions.packages.map((entry) => ({
           ...entry,
           publicationStatus: "unavailable",

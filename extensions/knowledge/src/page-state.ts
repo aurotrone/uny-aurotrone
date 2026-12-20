@@ -1,5 +1,5 @@
-import type { ControlUiViewContext } from "o/plugin-sdk/control-ui";
-import type { FeatureOutput } from "o/plugin-sdk/feature-contract";
+import type { ControlUiViewContext } from "aurotrone/plugin-sdk/control-ui";
+import type { FeatureOutput } from "aurotrone/plugin-sdk/feature-contract";
 import type { FullOutputContract } from "./contract.js";
 import { t } from "./i18n/index.js";
 import type { loadVocabulary } from "./inspection-client.js";

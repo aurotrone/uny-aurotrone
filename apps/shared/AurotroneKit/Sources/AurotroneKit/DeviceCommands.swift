@@ -1,46 +1,46 @@
 import Foundation
 
-public enum ODeviceCommand: String, Codable, Sendable {
+public enum AurotroneDeviceCommand: String, Codable, Sendable {
     case status = "device.status"
     case info = "device.info"
 }
 
-public enum OBatteryState: String, Codable, Sendable {
+public enum AurotroneBatteryState: String, Codable, Sendable {
     case unknown
     case unplugged
     case charging
     case full
 }
 
-public enum OThermalState: String, Codable, Sendable {
+public enum AurotroneThermalState: String, Codable, Sendable {
     case nominal
     case fair
     case serious
     case critical
 }
 
-public enum ONetworkPathStatus: String, Codable, Sendable {
+public enum AurotroneNetworkPathStatus: String, Codable, Sendable {
     case satisfied
     case unsatisfied
     case requiresConnection
 }
 
-public enum ONetworkInterfaceType: String, Codable, Sendable {
+public enum AurotroneNetworkInterfaceType: String, Codable, Sendable {
     case wifi
     case cellular
     case wired
     case other
 }
 
-public struct OBatteryStatusPayload: Codable, Sendable, Equatable {
+public struct AurotroneBatteryStatusPayload: Codable, Sendable, Equatable {
     public var level: Double?
     public var levelPercent: Int?
-    public var state: OBatteryState
+    public var state: AurotroneBatteryState
     public var lowPowerModeEnabled: Bool
 
     public init(
         level: Double?,
-        state: OBatteryState,
+        state: AurotroneBatteryState,
         lowPowerModeEnabled: Bool,
         levelPercent: Int? = nil)
     {
@@ -51,15 +51,15 @@ public struct OBatteryStatusPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct OThermalStatusPayload: Codable, Sendable, Equatable {
-    public var state: OThermalState
+public struct AurotroneThermalStatusPayload: Codable, Sendable, Equatable {
+    public var state: AurotroneThermalState
 
-    public init(state: OThermalState) {
+    public init(state: AurotroneThermalState) {
         self.state = state
     }
 }
 
-public struct OStorageStatusPayload: Codable, Sendable, Equatable {
+public struct AurotroneStorageStatusPayload: Codable, Sendable, Equatable {
     public var totalBytes: Int64
     public var freeBytes: Int64
     public var usedBytes: Int64
@@ -71,17 +71,17 @@ public struct OStorageStatusPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct ONetworkStatusPayload: Codable, Sendable, Equatable {
-    public var status: ONetworkPathStatus
+public struct AurotroneNetworkStatusPayload: Codable, Sendable, Equatable {
+    public var status: AurotroneNetworkPathStatus
     public var isExpensive: Bool
     public var isConstrained: Bool
-    public var interfaces: [ONetworkInterfaceType]
+    public var interfaces: [AurotroneNetworkInterfaceType]
 
     public init(
-        status: ONetworkPathStatus,
+        status: AurotroneNetworkPathStatus,
         isExpensive: Bool,
         isConstrained: Bool,
-        interfaces: [ONetworkInterfaceType])
+        interfaces: [AurotroneNetworkInterfaceType])
     {
         self.status = status
         self.isExpensive = isExpensive
@@ -90,18 +90,18 @@ public struct ONetworkStatusPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct ODeviceStatusPayload: Codable, Sendable, Equatable {
-    public var battery: OBatteryStatusPayload
-    public var thermal: OThermalStatusPayload
-    public var storage: OStorageStatusPayload
-    public var network: ONetworkStatusPayload
+public struct AurotroneDeviceStatusPayload: Codable, Sendable, Equatable {
+    public var battery: AurotroneBatteryStatusPayload
+    public var thermal: AurotroneThermalStatusPayload
+    public var storage: AurotroneStorageStatusPayload
+    public var network: AurotroneNetworkStatusPayload
     public var uptimeSeconds: Double
 
     public init(
-        battery: OBatteryStatusPayload,
-        thermal: OThermalStatusPayload,
-        storage: OStorageStatusPayload,
-        network: ONetworkStatusPayload,
+        battery: AurotroneBatteryStatusPayload,
+        thermal: AurotroneThermalStatusPayload,
+        storage: AurotroneStorageStatusPayload,
+        network: AurotroneNetworkStatusPayload,
         uptimeSeconds: Double)
     {
         self.battery = battery
@@ -112,7 +112,7 @@ public struct ODeviceStatusPayload: Codable, Sendable, Equatable {
     }
 }
 
-public struct ODeviceInfoPayload: Codable, Sendable, Equatable {
+public struct AurotroneDeviceInfoPayload: Codable, Sendable, Equatable {
     public var deviceName: String
     public var modelIdentifier: String
     public var systemName: String

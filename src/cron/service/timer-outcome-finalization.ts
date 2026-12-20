@@ -2,8 +2,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { raceWithTimeout } from "@aurotrone/retry";
 import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnostics.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import { clearCronJobActive, isCronActiveJobMarkerCurrent } from "../active-jobs.js";
 import { resolveCronRunErrorReason } from "../run-error-reason.js";
 import { getCronJobsStoreRevision, noteCronJobsStoreCommit } from "../store.js";
@@ -84,7 +84,7 @@ export async function finalizeCompletedCronRunOutcomes(
   }
   const context =
     results.find((outcome) => outcome.runReceiptContext)?.runReceiptContext ??
-    captureOStateWorkerContext();
+    captureAurotroneStateWorkerContext();
   const canPublish = (outcome: TimedCronRunOutcome) =>
     !(state.stopped && !state.handedOver && opts?.discardWhenStopped) &&
     isCronActiveJobMarkerCurrent(outcome.activeJobMarker);
@@ -190,7 +190,7 @@ export async function finalizeCompletedCronRunOutcomes(
           ),
         },
       };
-      const { outcome: result } = await executeOStateWorker(context, {
+      const { outcome: result } = await executeAurotroneStateWorker(context, {
         type: "cron.finalizeRuns",
         input,
       });
@@ -221,7 +221,7 @@ export async function finalizeCompletedCronRunOutcomes(
           };
           await retryContendedFinalization(
             () =>
-              executeOStateWorker(context, {
+              executeAurotroneStateWorker(context, {
                 type: "cron.finalizeRuns",
                 input: receiptInput,
               }),

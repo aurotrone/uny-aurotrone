@@ -1,11 +1,11 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import SwiftUI
 import Testing
 import UIKit
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatMediaImageBoxTests {
@@ -26,8 +26,8 @@ struct ChatMediaImageBoxTests {
 
     @Test func `video needs dimensions and either local bytes or a managed artifact`() {
         let managed = "artifact_managed_media_11111111-1111-4111-8111-111111111111"
-        func block(_ kind: String, _ id: String?, _ height: Int?) -> OChatMessageContent {
-            OChatMessageContent(
+        func block(_ kind: String, _ id: String?, _ height: Int?) -> AurotroneChatMessageContent {
+            AurotroneChatMessageContent(
                 type: kind,
                 artifactId: id,
                 url: "media://inbound/clip.mp4",
@@ -42,7 +42,7 @@ struct ChatMediaImageBoxTests {
         #expect(ChatInlineVideoSource(block("audio", managed, 640), local: nil) == nil)
         let inbound = block("video", nil, 640)
         #expect(ChatInlineVideoSource(inbound, local: nil) == nil)
-        let local = OPendingAttachment(
+        let local = AurotronePendingAttachment(
             url: nil,
             data: Data([0]),
             fileName: "clip.mp4",
@@ -83,7 +83,7 @@ struct ChatMediaImageBoxTests {
         let expectedWidth: CGFloat = paneWidth == 393 ? 296.02 : 400
         let isUser = role == "user"
         let id = (isUser ? "media://inbound/" : "artifact_managed_image_") + UUID().uuidString
-        let attachment = OChatMessageContent(
+        let attachment = AurotroneChatMessageContent(
             type: "image", artifactId: isUser ? nil : id, url: isUser ? id : nil, width: 1600, height: 900)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: paneWidth, height: 852))
         let row = ChatMessageBubble(
@@ -96,7 +96,7 @@ struct ChatMediaImageBoxTests {
                     sessionKey: "main",
                     agentID: nil),
                 sessionGeneration: 0), mediaPlaybackAllowed: { true })
-            .environment(\.AurotroneChatGateway, ChatGatewayResources(
+            .environment(\.openAuroChatGateway, ChatGatewayResources(
                 owner: ObjectIdentifier(window),
                 isResolverReady: { true },
                 faviconContext: { nil },
@@ -105,7 +105,7 @@ struct ChatMediaImageBoxTests {
                 loadMedia: { _, _, _ in .data(.init(
                     data: Self.png,
                     mimeType: "image/png")) }))
-            .environment(\.AurotroneChatColumn, column)
+            .environment(\.openAuroChatColumn, column)
             .frame(width: column.columnWidth)
         let host = UIHostingController(rootView: row)
         host.safeAreaRegions = []
@@ -128,15 +128,15 @@ struct ChatMediaImageBoxTests {
 
     @Test func `inline user photo keeps its original and wire format`() throws {
         let bytes = Data([1, 2, 3, 4])
-        let local = OChatMessageContent(
+        let local = AurotroneChatMessageContent(
             type: "image", mimeType: "image/jpeg", fileName: "phone.jpg", content: .init(bytes.base64EncodedString()))
-        let canonical = OChatMessageContent(
+        let canonical = AurotroneChatMessageContent(
             type: "image", fileName: "confirmed.jpg", url: "media://inbound/confirmed.jpg",
             content: .init(bytes.base64EncodedString()))
-        let malformed = OChatMessageContent(type: "image", fileName: "invalid.jpg", content: .init("!"))
-        let user = OChatMessage(role: "user", content: [local, canonical, malformed], timestamp: nil)
+        let malformed = AurotroneChatMessageContent(type: "image", fileName: "invalid.jpg", content: .init("!"))
+        let user = AurotroneChatMessage(role: "user", content: [local, canonical, malformed], timestamp: nil)
         let restored = try JSONDecoder().decode(
-            OChatMessage.self, from: JSONEncoder().encode(user))
+            AurotroneChatMessage.self, from: JSONEncoder().encode(user))
         for message in [user, restored] {
             let photo = try #require(ChatUserImageSource(message.content[0]))
             #expect(photo.local?.data == bytes)
@@ -150,23 +150,23 @@ struct ChatMediaImageBoxTests {
 
     @Test func `a sent photo reads from the Control UI's inbound media route`() throws {
         let source = "media://inbound/photo-63DF6636---5553a37d.jpg"
-        #expect(OChatInboundMedia.canonicalSource(" \(source) ") == source)
-        #expect(OChatInboundMedia.canonicalSource("media://inbound/a/b.jpg") == nil)
-        #expect(OChatInboundMedia.canonicalSource("media://inbound/..") == nil)
-        #expect(OChatInboundMedia.canonicalSource("/api/chat/media/outgoing/main/x/full") == nil)
+        #expect(AurotroneChatInboundMedia.canonicalSource(" \(source) ") == source)
+        #expect(AurotroneChatInboundMedia.canonicalSource("media://inbound/a/b.jpg") == nil)
+        #expect(AurotroneChatInboundMedia.canonicalSource("media://inbound/..") == nil)
+        #expect(AurotroneChatInboundMedia.canonicalSource("/api/chat/media/outgoing/main/x/full") == nil)
 
-        let context = try OChatSourceContext(
+        let context = try AurotroneChatSourceContext(
             gatewayURL: #require(URL(string: "https://gateway.example:8443")),
             basePath: "/control")
-        let url = try #require(OChatInboundMedia.thumbnailURL(
+        let url = try #require(AurotroneChatInboundMedia.thumbnailURL(
             source: source, context: context, sessionKey: "agent:main:ios-1", agentID: "main"))
-        #expect(url.absoluteString == "https://gateway.example:8443/control/__o__/assistant-media"
+        #expect(url.absoluteString == "https://gateway.example:8443/control/__aurotrone__/assistant-media"
             + "?source=media%3A%2F%2Finbound%2Fphoto-63DF6636---5553a37d.jpg"
             + "&sessionKey=agent%3Amain%3Aios-1&agentId=main&variant=thumbnail&width=1920&v=4")
         // The viewer reads the upload as is: the same URL without the rendition.
-        let original = try #require(OChatInboundMedia.originalURL(
+        let original = try #require(AurotroneChatInboundMedia.originalURL(
             source: source, context: context, sessionKey: "agent:main:ios-1", agentID: "main"))
-        #expect(original.absoluteString == "https://gateway.example:8443/control/__o__/assistant-media"
+        #expect(original.absoluteString == "https://gateway.example:8443/control/__aurotrone__/assistant-media"
             + "?source=media%3A%2F%2Finbound%2Fphoto-63DF6636---5553a37d.jpg"
             + "&sessionKey=agent%3Amain%3Aios-1&agentId=main")
     }
@@ -174,25 +174,25 @@ struct ChatMediaImageBoxTests {
     @Test func `a user's sent photos page together in the viewer and read as Photo`() {
         // Two names the app made up at pick time, and one the person chose.
         let names = [
-            OChatGeneratedAttachmentName.picked(.photo) + ".jpg",
-            OChatGeneratedAttachmentName.pasted(index: 0) + ".png",
+            AurotroneChatGeneratedAttachmentName.picked(.photo) + ".jpg",
+            AurotroneChatGeneratedAttachmentName.pasted(index: 0) + ".png",
             "photo-beach.jpg",
         ]
         let photos = names.enumerated().map { index, name in
-            OChatMessageContent(
+            AurotroneChatMessageContent(
                 type: "image",
                 mimeType: "image/jpeg",
                 fileName: name,
                 url: "media://inbound/photo-\(index + 1)---a1.jpg")
         }
-        let file = OChatMessageContent(type: "file", mimeType: "application/pdf", fileName: "notes.pdf")
+        let file = AurotroneChatMessageContent(type: "file", mimeType: "application/pdf", fileName: "notes.pdf")
         let gallery = ChatImageViewerItem.gallery(in: photos + [file], sentPhotos: true)
         #expect(gallery.map(\.artifactId) == photos.compactMap(\.url))
         #expect(gallery.allSatisfy { $0.label == "Photo" })
         #expect(gallery.map(\.title) == [nil, nil, "photo-beach.jpg"])
         // Processing sends a HEIC pick as JPEG; the made-up base name still counts.
-        #expect(OChatGeneratedAttachmentName.isGenerated("photo-1A2B3C4D.heic"))
-        #expect(!OChatGeneratedAttachmentName.isGenerated("photo-1a2b3c4d.jpg"))
+        #expect(AurotroneChatGeneratedAttachmentName.isGenerated("photo-1A2B3C4D.heic"))
+        #expect(!AurotroneChatGeneratedAttachmentName.isGenerated("photo-1a2b3c4d.jpg"))
         #expect(ChatImageViewerItem.viewerItems(gallery, opening: "media://inbound/photo-2---a1.jpg", label: "x")
             .count == 3)
         // An agent's message keeps the managed-artifact rule.
@@ -511,7 +511,7 @@ struct ChatMediaImageBoxTests {
                 counter.loads += 1
                 var iterator = release.stream.makeAsyncIterator()
                 _ = await iterator.next()
-                return .data(OChatMediaData(data: Self.png, mimeType: "image/png"))
+                return .data(AurotroneChatMediaData(data: Self.png, mimeType: "image/png"))
             })
         let controller = UIHostingController(rootView: view)
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
@@ -579,7 +579,7 @@ final class TranscriptImageShareTests: XCTestCase {
                 }
             }
             .background(ChatReadingRowMarker(key: .cell(.row(ids[index])), owner: position))
-        }.listStyle(.plain).environment(\.AurotroneReadingPosition, position))
+        }.listStyle(.plain).environment(\.openAuroReadingPosition, position))
         host.safeAreaRegions = []
         window.rootViewController = host
         window.makeKeyAndVisible()
@@ -631,7 +631,7 @@ final class TranscriptImageShareTests: XCTestCase {
                 resolverReady: false,
                 load: { _ in nil })
         }
-        let first = UIHostingController(rootView: portrait().environment(\.AurotroneChatGateway, ChatGatewayResources(
+        let first = UIHostingController(rootView: portrait().environment(\.openAuroChatGateway, ChatGatewayResources(
             owner: ObjectIdentifier(window),
             isResolverReady: { false },
             faviconContext: { nil },
@@ -706,7 +706,7 @@ final class TranscriptImageShareTests: XCTestCase {
     }
 
     func testRemovalAfterLateThumbnailShowsMessage() async throws {
-        typealias Receive = @MainActor @Sendable (OChatImageUpdate) async -> Void
+        typealias Receive = @MainActor @Sendable (AurotroneChatImageUpdate) async -> Void
         let started = expectation(description: "Original requested")
         var original: Receive?
         var thumbnail: Receive?
@@ -769,7 +769,7 @@ final class TranscriptImageShareTests: XCTestCase {
 
     func testStripFallbackFinishingAfterRemovalDoesNotRestorePreview() async throws {
         let started = expectation(description: "Original requested")
-        var receiveOriginal: (@MainActor @Sendable (OChatImageUpdate) async -> Void)?
+        var receiveOriginal: (@MainActor @Sendable (AurotroneChatImageUpdate) async -> Void)?
         let preview = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 3)).image { _ in }
         let items = ["first", "second"].map {
             ChatImageViewerItem(artifactId: $0, label: "Photo", title: nil, pixelSize: nil)
@@ -806,13 +806,13 @@ final class TranscriptImageShareTests: XCTestCase {
     func testCachedStripDisplaysOtherThumbnailsWhileFirstRevalidationWaits() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let cache = OChatMediaCache(directoryURL: directory)
+        let cache = AurotroneChatMediaCache(directoryURL: directory)
         defer { try? cache.close() }
         let items = ["first", "second"].map {
             ChatImageViewerItem(artifactId: $0, label: "Photo", title: nil, pixelSize: nil)
         }
-        func key(_ id: String) -> OChatMediaCacheKey {
-            OChatMediaCacheKey(
+        func key(_ id: String) -> AurotroneChatMediaCacheKey {
+            AurotroneChatMediaCacheKey(
                 gatewayID: "gateway",
                 credentialBinding: "binding",
                 sessionKey: "chat",
@@ -859,13 +859,13 @@ final class TranscriptImageShareTests: XCTestCase {
     }
 
     func testRevalidationPreservesZoomAndReleasesRemovedPixels() async throws {
-        let updates = AsyncStream<OChatImageUpdate>.makeStream()
+        let updates = AsyncStream<AurotroneChatImageUpdate>.makeStream()
         defer { updates.continuation.finish() }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let size = CGSize(width: 1024, height: 768)
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
-        func rendition(_ color: UIColor) async -> OChatImageUpdate {
+        func rendition(_ color: UIColor) async -> AurotroneChatImageUpdate {
             await .decoded(.init(data: renderer.pngData { context in
                 color.setFill()
                 context.fill(CGRect(origin: .zero, size: size))

@@ -2,10 +2,10 @@ import path from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
-import * as statePaths from "../state/o-state-db.paths.js";
+import * as statePaths from "../state/aurotrone-state-db.paths.js";
 
 export function useIsolatedStateGuard(): void {
-  const resolveStatePath = statePaths.resolveOStateSqlitePath;
+  const resolveStatePath = statePaths.resolveAurotroneStateSqlitePath;
   const openDatabase = nodeSqlite.openNodeSqliteDatabase;
   let restore = () => {};
   beforeEach(() => {
@@ -24,7 +24,7 @@ export function useIsolatedStateGuard(): void {
       }
     };
     const pathSpy = vi
-      .spyOn(statePaths, "resolveOStateSqlitePath")
+      .spyOn(statePaths, "resolveAurotroneStateSqlitePath")
       .mockImplementation((env) => {
         const pathname = resolveStatePath(env);
         assertOwnedPath(pathname);

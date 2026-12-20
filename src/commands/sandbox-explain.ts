@@ -43,7 +43,7 @@ type SandboxExplainOptions = {
   json: boolean;
 };
 
-const SANDBOX_DOCS_URL = "https://docs.o.ai/cli/sandbox";
+const SANDBOX_DOCS_URL = "https://docs.aurotrone.ai/cli/sandbox";
 
 const resolveExplainChannelId = (candidate?: string | null): string | undefined =>
   normalizeAnyChannelId(candidate) ?? normalizeChatChannelId(candidate) ?? undefined;
@@ -380,7 +380,7 @@ export async function sandboxExplainCommand(
   }
   lines.push(
     "",
-    `${key("Docs:")} ${formatDocsLink("/cli/sandbox", "docs.o.ai/cli/sandbox")}`,
+    `${key("Docs:")} ${formatDocsLink("/cli/sandbox", "docs.aurotrone.ai/cli/sandbox")}`,
   );
 
   runtime.log(`${lines.join("\n")}\n`);

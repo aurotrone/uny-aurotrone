@@ -19,7 +19,7 @@ import { buildCrabboxGateTransport, executeCrabbox } from "./pr-lib/crabbox-gate
 
 export { appendCrabboxOutputTail } from "./pr-lib/crabbox-gate-transport.mts";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const ORGANIZATION = "aurotrone";
 const WORKFLOW = ".github/workflows/pr-crabbox-gate-publisher.yml";
 const BOOTSTRAP_PATH = "scripts/crabbox-untrusted-bootstrap.sh";
@@ -132,7 +132,7 @@ function validatePullRequest(value, context) {
     throw new Error("pull request exact base, head, or head repository does not match");
   }
   if (base.ref !== "main" || record(base.repo, "pull request.base.repo").full_name !== REPOSITORY) {
-    throw new Error("pull request base must be o/o main");
+    throw new Error("pull request base must be aurotrone/aurotrone main");
   }
 }
 
@@ -290,7 +290,7 @@ function sanitizedCrabboxEnvironment(env, home) {
 }
 
 function buildCrabboxRunArgs(context, transport, minMemoryMiB) {
-  const label = `o-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`;
+  const label = `aurotrone-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`;
   const args =
     `run --provider aws --target linux --class standard --min-memory-mib ${minMemoryMiB} ` +
     `--market on-demand --network public ` +
@@ -337,7 +337,7 @@ export function validateBrokerProof({ bootstrap, context, events, log, now, prin
     );
   }
   if (
-    proof.label !== `o-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`
+    proof.label !== `aurotrone-pr-gate:${context.prNumber}:${context.baseSha}:${context.headSha}`
   ) {
     throw new Error("Crabbox run label does not bind the requested PR, base, and exact head");
   }
@@ -432,7 +432,7 @@ export function validateBrokerProof({ bootstrap, context, events, log, now, prin
 
 async function resolvePlanInDetachedWorktree(context) {
   const { resolveCrabboxGatePlan } = await import("./pr-lib/crabbox-gate-plan.mts");
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "o-crabbox-gate-plan-"));
+  const tempRoot = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-gate-plan-"));
   const worktree = path.join(tempRoot, "head");
   try {
     execFileSync("git", ["fetch", "--no-tags", "origin", context.headSha], {
@@ -536,7 +536,7 @@ export async function runPublisher({
   }
   if (phase === "proof") {
     const crabboxBin = requiredEnv(env, "CRABBOX_BIN");
-    const crabboxHome = mkdtempSync(path.join(tmpdir(), "o-crabbox-publisher-"));
+    const crabboxHome = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-publisher-"));
     let runAttempted = false;
     let cleanupConfirmed = false;
     try {

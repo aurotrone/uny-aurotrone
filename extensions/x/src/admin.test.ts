@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerXAllowlistMethods } from "./admin.js";
 import { openXSpend, XBudgetExceededError } from "./spend.js";
@@ -10,13 +10,13 @@ import { createXTestSpend } from "./test-support/spend.js";
 const getUserByUsername = vi.hoisted(() => vi.fn());
 const mutateConfigFile = vi.hoisted(() => vi.fn());
 // mock-isolation: The Gateway handler owns the mutation; keep host config files outside this fixture.
-vi.mock("o/plugin-sdk/config-mutation", () => ({ mutateConfigFile }));
+vi.mock("aurotrone/plugin-sdk/config-mutation", () => ({ mutateConfigFile }));
 vi.mock("./client.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./client.js")>()),
   getXApi: async () => ({ getUserByUsername }),
 }));
 
-type Handler = Parameters<OPluginApi["registerGatewayMethod"]>[1];
+type Handler = Parameters<AurotronePluginApi["registerGatewayMethod"]>[1];
 type Request = Parameters<Handler>[0];
 let gatewaySequence = 0;
 
@@ -32,7 +32,7 @@ const emptySpend = {
   cycleStart: expect.any(String),
 };
 
-function gatewayForX(x: NonNullable<OConfig["channels"]>["x"]) {
+function gatewayForX(x: NonNullable<AurotroneConfig["channels"]>["x"]) {
   return gateway(undefined, { channels: { x } });
 }
 
@@ -48,10 +48,10 @@ function expectError(response: Request["respond"], code: string) {
   expect(response).toHaveBeenCalledWith(false, undefined, expect.objectContaining({ code }));
 }
 
-function gateway(beforeWrite?: () => Promise<void>, configOverride?: OConfig) {
+function gateway(beforeWrite?: () => Promise<void>, configOverride?: AurotroneConfig) {
   const handlers = new Map<string, Handler>();
   const scopes = new Map<string, string | undefined>();
-  let config: OConfig = configOverride ?? {
+  let config: AurotroneConfig = configOverride ?? {
     channels: {
       x: {
         userId: "100",
@@ -63,7 +63,7 @@ function gateway(beforeWrite?: () => Promise<void>, configOverride?: OConfig) {
   };
   mutateConfigFile.mockImplementation(
     async (params: {
-      mutate: (draft: OConfig) => void;
+      mutate: (draft: AurotroneConfig) => void;
       writeOptions?: { assertCurrent?: () => void };
     }) => {
       const draft = structuredClone(config);

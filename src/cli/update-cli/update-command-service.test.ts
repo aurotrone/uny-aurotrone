@@ -16,11 +16,11 @@ import {
   recordUpdateRunStep,
 } from "../../infra/update-run-ledger.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import { verifyUpdatedGateway } from "./update-command-verification.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -85,7 +85,7 @@ function operatorRestart() {
   };
 }
 function gitResult(buildId: string | undefined) {
-  return resultFixture("/tmp/o-configured-ui-update", {
+  return resultFixture("/tmp/aurotrone-configured-ui-update", {
     mode: "git",
     after: { version: "2026.9.1", buildId },
   });
@@ -126,7 +126,7 @@ describe("maybeRestartService", () => {
       portUsage: {
         port: 18789,
         status: "busy",
-        listeners: [{ pid: 8000, commandLine: "o-gateway" }],
+        listeners: [{ pid: 8000, commandLine: "aurotrone-gateway" }],
         hints: [],
       },
       healthy: true,
@@ -745,13 +745,13 @@ describe("maybeRestartService", () => {
       const runtime = {
         status: "stopped",
         systemd: {
-          unit: "o-gateway.service",
+          unit: "aurotrone-gateway.service",
           ...(scenario === "unmasked"
             ? {}
             : {
                 startRefusal: {
                   reason: "masked" as const,
-                  message: "Run `systemctl --user unmask o-gateway.service`, then retry.",
+                  message: "Run `systemctl --user unmask aurotrone-gateway.service`, then retry.",
                 },
               }),
         },
@@ -761,7 +761,7 @@ describe("maybeRestartService", () => {
       onTestFinished(() => serviceSpy.mockRestore());
       if (!scenario.endsWith("health observation")) {
         mocks.runUpdatedInstallGatewayCommand.mockRejectedValueOnce(
-          new Error("systemctl restart failed: Unit o-gateway.service is masked."),
+          new Error("systemctl restart failed: Unit aurotrone-gateway.service is masked."),
         );
       } else {
         mocks.waitForGatewayHealthyRestart.mockResolvedValueOnce({
@@ -863,13 +863,13 @@ describe("maybeRestartService", () => {
         await fs.rm(gitReleaseSlot(prefix));
         await fs.symlink(checkout, gitReleaseSlot(prefix));
         await fs.writeFile(
-          path.join(checkout, "o.mjs"),
-          gitReleaseForwardingEntry(path.join(prefix, "o-launcher.mjs")),
+          path.join(checkout, "aurotrone.mjs"),
+          gitReleaseForwardingEntry(path.join(prefix, "aurotrone-launcher.mjs")),
         );
       }
       const entry =
         serviceStarts === "launcher"
-          ? path.join(prefix, "o-launcher.mjs")
+          ? path.join(prefix, "aurotrone-launcher.mjs")
           : path.join(checkout, "dist", "index.js");
       const managedService = createMockGatewayService({
         isLoaded: async () => true,
@@ -909,7 +909,7 @@ describe("maybeRestartService", () => {
         expect(managedService.stage).toHaveBeenCalledWith(
           expect.objectContaining({
             programArguments: expect.arrayContaining([
-              path.join(prefix, "o-launcher.mjs"),
+              path.join(prefix, "aurotrone-launcher.mjs"),
               "gateway",
               "--port",
               "18789",

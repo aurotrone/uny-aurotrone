@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 
 export const MEMORY_SYNC_DEFERRED = Symbol("memory-sync-deferred");
 export type MemorySyncOutcome = string | typeof MEMORY_SYNC_DEFERRED | undefined | void;

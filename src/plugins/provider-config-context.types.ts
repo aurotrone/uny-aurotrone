@@ -1,5 +1,5 @@
 import type { ModelProviderConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export type ProviderNormalizeConfigContext = {
   provider: string;
@@ -13,6 +13,6 @@ export type ProviderResolveConfigApiKeyContext = {
 
 export type ProviderApplyConfigDefaultsContext = {
   provider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 };

@@ -44,7 +44,7 @@ describe("channel registry helpers", () => {
     const line = formatChannelSelectionLine(telegram, formatTestLink);
     expect(line).not.toContain("Docs:");
     expect(line).toContain("/channels/telegram");
-    expect(line).toContain("https://o.ai");
+    expect(line).toContain("https://aurotrone.ai");
   });
 
   it("prefers an exact channel id over an earlier plugin alias", () => {

@@ -1,10 +1,10 @@
 import path from "node:path";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   loadUserTurnTranscriptRecorderFactoryForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { expect, it } from "vitest";
 import {
   bindProductionHarnessHostCapabilitiesForTest,
@@ -61,7 +61,7 @@ it("freezes only the hook-enriched current user projection before native dispatc
   let dispatchProjection: unknown;
   const harness = createStartedThreadHarness(async (method) => {
     if (method === "turn/start") {
-      dispatchProjection = recorder.getPersistedMessage?.()?.["__o"]?.modelPromptProjection;
+      dispatchProjection = recorder.getPersistedMessage?.()?.["__aurotrone"]?.modelPromptProjection;
     }
   });
   const run = runCodexAppServerAttempt(params);
@@ -69,10 +69,10 @@ it("freezes only the hook-enriched current user projection before native dispatc
   await harness.completeTurn({ threadId: "thread-1", turnId: "turn-1" });
   await run;
   expect(dispatchProjection).toEqual({ version: 1, text: expected });
-  expect(recorder.getPersistedMessage?.()?.["__o"]?.mirrorIdentity).toBe("turn-1:prompt");
+  expect(recorder.getPersistedMessage?.()?.["__aurotrone"]?.mirrorIdentity).toBe("turn-1:prompt");
   await expect(recorder.captureModelPromptProjection!(expected, () => {})).resolves.toMatchObject({
     content: "hello",
-    __o: { modelPromptProjection: { version: 1, text: expected } },
+    __aurotrone: { modelPromptProjection: { version: 1, text: expected } },
   });
 });
 
@@ -117,7 +117,7 @@ it("keeps a projection an earlier embedded fallback attempt froze", async () => 
   const sentText = getRequestInputText(harness);
   expect(sentText.endsWith(`codex attempt context\n\n${frozen}`)).toBe(true);
   expect(sentText).not.toContain("Retry after");
-  expect(recorder.getPersistedMessage?.()?.["__o"]?.modelPromptProjection).toEqual({
+  expect(recorder.getPersistedMessage?.()?.["__aurotrone"]?.modelPromptProjection).toEqual({
     version: 1,
     text: frozen,
   });
@@ -160,5 +160,5 @@ it("runs after an earlier candidate dispatched the turn without a projection", a
   await harness.completeTurn();
   await run;
   expect(getRequestInputText(harness)).toContain(params.prompt);
-  expect(recorder.getPersistedMessage?.()?.["__o"]?.modelPromptProjection).toBeUndefined();
+  expect(recorder.getPersistedMessage?.()?.["__aurotrone"]?.modelPromptProjection).toBeUndefined();
 });

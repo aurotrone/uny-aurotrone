@@ -21,9 +21,9 @@ it.each([
   ["split-key", ""],
 ] as const)("changes only ExecStart in an edited systemd unit (%s)", async (outcome, refusal) => {
   const f = await fixture("linux");
-  const runningRoot = path.join(f.env.HOME!, "lib/node_modules/o");
+  const runningRoot = path.join(f.env.HOME!, "lib/node_modules/aurotrone");
   const entry = path.join(runningRoot, "dist/index.js");
-  const launcher = path.join(f.env.AUROTRONE_STATE_DIR!, "git-install/o-launcher.mjs");
+  const launcher = path.join(f.env.AUROTRONE_STATE_DIR!, "git-install/aurotrone-launcher.mjs");
   await fs.mkdir(path.dirname(entry), { recursive: true });
   await fs.writeFile(entry, "");
   await fs.writeFile(
@@ -88,7 +88,7 @@ it.skipIf(!process.geteuid)(
   "skips the refresh and leaves a foreign-owned systemd definition unchanged",
   async () => {
     const f = await fixture("linux");
-    const runningRoot = path.join(f.env.HOME!, "lib/node_modules/o");
+    const runningRoot = path.join(f.env.HOME!, "lib/node_modules/aurotrone");
     const entry = path.join(runningRoot, "dist/index.js");
     await fs.mkdir(path.dirname(entry), { recursive: true });
     await fs.writeFile(entry, "");
@@ -111,7 +111,7 @@ it.skipIf(!process.geteuid)(
       }),
     );
     const warn = vi.fn();
-    const launcher = path.join(f.env.AUROTRONE_STATE_DIR!, "git-install/o-launcher.mjs");
+    const launcher = path.join(f.env.AUROTRONE_STATE_DIR!, "git-install/aurotrone-launcher.mjs");
     await stageReleaseService({ runningRoot, launcher, env: f.env, warn });
     expect(await fs.readFile(f.sourcePath, "utf8")).toBe(original);
     expect(warn).toHaveBeenCalledWith(

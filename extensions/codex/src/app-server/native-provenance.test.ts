@@ -1,15 +1,15 @@
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import type {
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   HarnessContextEngine as ContextEngine,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   assistantMessage,
@@ -44,7 +44,7 @@ function senderAttributedUserMessage(
   timestamp: number,
   sender: { senderId?: string; senderName?: string; senderUsername?: string },
 ): AgentMessage {
-  return { ...userMessage(text, timestamp), __o: sender } as unknown as AgentMessage;
+  return { ...userMessage(text, timestamp), __aurotrone: sender } as unknown as AgentMessage;
 }
 
 async function runProvenanceTurn(

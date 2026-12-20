@@ -10,7 +10,7 @@ The default local backend: its restricted defaults, GPU and Docker-out-of-Docker
 
 The Docker backend runs tools locally through the `docker` CLI. Its selection and error behavior are unchanged; it does not check or fall back to Podman.
 
-Defaults: `network: "none"` (no egress), `readOnlyRoot: true`, `capDrop: ["ALL"]`, image `o-sandbox:trixie-slim`.
+Defaults: `network: "none"` (no egress), `readOnlyRoot: true`, `capDrop: ["ALL"]`, image `aurotrone-sandbox:trixie-slim`.
 
 The agent Git wrapper records a stable absolute native Git path when prepared.
 It reads the target's executable header without running it and skips script
@@ -27,7 +27,7 @@ If no native Git is available, Git calls report an error; other sandbox tools
 remain available.
 
 Tmpfs mounts without an explicit `size=` option are capped at 1 GiB for `/tmp`,
-4 GiB for the managed dependency store at `/tmp/o-deps`, and 256 MiB for
+4 GiB for the managed dependency store at `/tmp/aurotrone-deps`, and 256 MiB for
 other paths. Existing explicit sizes are preserved. These are capacity limits,
 not reserved memory; writes beyond a mount's limit fail with no space left.
 Keep durable output in the disk-backed workspace. Dependency builders stop after
@@ -50,7 +50,7 @@ the default restricted runtime posture:
         scope: "session",
         workspaceAccess: "ro",
         docker: {
-          image: "o-sandbox:trixie-slim",
+          image: "aurotrone-sandbox:trixie-slim",
           readOnlyRoot: true,
           tmpfs: ["/tmp", "/var/tmp", "/run"],
           network: "none",
@@ -150,7 +150,7 @@ that first use; its host workspace and prepared dependency templates persist.
 
 Dependency installation that exhausts storage fails preparation with an actionable
 error rather than publishing a partial dependency template. Check free bytes and
-inodes in the workspace and `/tmp/o-deps`. For a full temporary pnpm store,
+inodes in the workspace and `/tmp/aurotrone-deps`. For a full temporary pnpm store,
 the existing `sandbox.docker.env.PNPM_CONFIG_STORE_DIR` setting can place the store
 on a disk-backed path inside the workspace before retrying.
 
@@ -174,7 +174,7 @@ package stores are not mounted or inherited by this default; separate sandbox
 workspaces keep separate stores.
 
 Managed task workspaces default XDG, npm, pip, uv, and Bun caches to
-`/tmp/o-deps/cache`; pnpm uses `/tmp/o-deps/data/pnpm/store`.
+`/tmp/aurotrone-deps/cache`; pnpm uses `/tmp/aurotrone-deps/data/pnpm/store`.
 These share the existing 4 GiB dependency tmpfs limit, not separate quotas.
 Explicit sandbox and command environment settings still override these defaults.
 Cache exhaustion reports no space left; remove disposable cache contents or use
@@ -222,7 +222,7 @@ or recreate the runtime while its recorded daemon is reachable.
 ### Sandboxed browser
 
 - The sandbox browser auto-starts and waits for CDP to become reachable when the browser tool needs it. Configure via `agents.defaults.sandbox.browser.autoStart` (default `true`) and `autoStartTimeoutMs` (default 12s).
-- Sandbox browser containers use a dedicated Docker network (`o-sandbox-browser`) instead of the global `bridge` network. Configure with `agents.defaults.sandbox.browser.network`.
+- Sandbox browser containers use a dedicated Docker network (`aurotrone-sandbox-browser`) instead of the global `bridge` network. Configure with `agents.defaults.sandbox.browser.network`.
 - Sandbox browser network mode `"none"` is unsupported because browser control requires host-published CDP ports. Use the dedicated default, `bridge`, or another custom bridge network. `aurotrone doctor --fix` disables affected persisted sidecars and restores the dedicated network without silently enabling egress.
 - `agents.defaults.sandbox.browser.cdpSourceRange` restricts container-edge CDP ingress with a CIDR allowlist (for example `172.21.0.1/32`).
 - noVNC observer access is password-protected by default; Aurotrone emits a short-lived token URL that serves a local bootstrap page and opens noVNC with the password in the URL fragment (not query string or header logs).

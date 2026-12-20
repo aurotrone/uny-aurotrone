@@ -1,9 +1,9 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.isTranscriptOnlyOAssistant
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.isTranscriptOnlyAurotroneAssistant
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +33,7 @@ import java.util.Date
 
 /** A bubble describes its own recorded call, never the latest session/run snapshot. */
 internal fun chatMessageMetadata(message: ChatMessage): List<Pair<String, String>> {
-  if (message.role != "assistant" || message.isSyntheticDisplay || message.isTranscriptOnlyOAssistant() || message.isForwardedBoundary()) return emptyList()
+  if (message.role != "assistant" || message.isSyntheticDisplay || message.isTranscriptOnlyAurotroneAssistant() || message.isForwardedBoundary()) return emptyList()
   return buildList {
     fun tokens(
       label: String,

@@ -5,7 +5,7 @@ import * as prepared from "../src/agents/prepared-model-runtime.js";
 import { resetInboundDedupe } from "../src/auto-reply/reply/inbound-dedupe.js";
 import { createChannelIngressQueue } from "../src/channels/message/ingress-queue.js";
 import { resolveIngressRetryDelayMs } from "../src/channels/message/ingress-retry-policy.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { waitForAbortSignal } from "../src/infra/abort-signal.js";
 import {
   captureSessionControllerStopCandidates,
@@ -27,7 +27,7 @@ const {
 it.each(["text", "photo", "buffered"])(
   "replays %s once after a controller restart during Telegram preparation",
   async (kind) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       commands: { native: false },
       messages: { inbound: { debounceMs: kind === "buffered" ? 50 : 0 } },
       channels: { telegram: { dmPolicy: "open", allowFrom: ["*"], streaming: { mode: "off" } } },

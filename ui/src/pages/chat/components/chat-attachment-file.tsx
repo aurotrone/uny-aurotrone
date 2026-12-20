@@ -154,12 +154,12 @@ export function CompactAttachmentFile(props: {
     <Show
       when={props.label !== undefined}
       fallback={
-        <o-tooltip
+        <aurotrone-tooltip
           prop:content={name()}
           prop:descriptionTarget={props.onOpen ? () => openButton ?? null : undefined}
         >
           {content()}
-        </o-tooltip>
+        </aurotrone-tooltip>
       }
     >
       {content()}

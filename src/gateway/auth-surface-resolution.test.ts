@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveGatewayInteractiveSurfaceAuth as interactiveAuth,
   resolveGatewayProbeSurfaceAuth as probeAuth,
@@ -13,7 +13,7 @@ const ambientAuth: NodeJS.ProcessEnv = {
 const missingSecretRef = (id: string) => ({ source: "env", provider: "default", id }) as const;
 
 function params(
-  gateway: NonNullable<OConfig["gateway"]>,
+  gateway: NonNullable<AurotroneConfig["gateway"]>,
   surface: "local" | "remote" = "local",
 ) {
   return {

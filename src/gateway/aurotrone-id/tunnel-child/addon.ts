@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type * as IrohNative from "../../../../crates/o-iroh-node/index.js";
+import type * as IrohNative from "../../../../crates/aurotrone-iroh-node/index.js";
 
 export type IrohRecvStream = {
   read(max: number): Promise<Buffer | null>;
@@ -56,7 +56,7 @@ export type IrohBinding = {
 };
 
 const PACKAGE_NAME = "@aurotrone/iroh-node";
-const SOURCE_CHECKOUT_PATH = path.join("crates", "o-iroh-node", "index.js");
+const SOURCE_CHECKOUT_PATH = path.join("crates", "aurotrone-iroh-node", "index.js");
 
 function findSourceCheckoutBinding(): string | undefined {
   let dir = path.dirname(fileURLToPath(import.meta.url));

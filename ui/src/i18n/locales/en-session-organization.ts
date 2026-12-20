@@ -65,8 +65,10 @@ const enSessionOrganization = {
     transcriptSearchIndexing: "Results may be incomplete. Search again shortly.",
     transcriptSearchArchivedExcluded: sharedSessions.transcriptSearchArchivedExcluded,
     transcriptSearchEmpty: "No messages match your search.",
+    transcriptSearchEmptyRecent:
+      "No matching messages in recent history. Add a distinctive word to search older messages.",
     transcriptSearchMatches: "Message matches: {count}",
-    transcriptSearchTruncated: "Showing the first 25 matches.",
+    transcriptSearchTruncated: "More matches may exist. Refine your search.",
     user: en.sessionsView.user,
     assistant: en.sessionsView.assistant,
     selected: "{count} selected",
@@ -316,7 +318,7 @@ const enSessionOrganization = {
     permissionReason: "Restore access to the worktree’s files before retrying.",
     retryCleanup: "Retry cleanup",
     confirmRetryCleanup:
-      "{reason}\n\nO deletes this worktree only after saving a safety snapshot.",
+      "{reason}\n\nAurotrone deletes this worktree only after saving a safety snapshot.",
     willRetryAfter: "Will retry after {time}",
     restore: "Restore",
     snapshotAndDelete: "Snapshot and delete",

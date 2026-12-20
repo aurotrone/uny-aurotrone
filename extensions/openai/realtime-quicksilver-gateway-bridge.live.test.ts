@@ -1,4 +1,4 @@
-import { readPcm16AudioStats } from "o/plugin-sdk/realtime-voice";
+import { readPcm16AudioStats } from "aurotrone/plugin-sdk/realtime-voice";
 import { describe, expect, it } from "vitest";
 import { openAIRealtimeHost } from "./realtime-host.js";
 import { OpenAIQuicksilverGatewayBridge } from "./realtime-quicksilver-gateway-bridge.js";

@@ -4,7 +4,7 @@ import { detectGatewayRespawnSupervisor, detectRespawnSupervisor } from "./super
 const service = { AUROTRONE_SERVICE_MARKER: " aurotrone ", AUROTRONE_SERVICE_KIND: " gateway " };
 const worker = { ...service, AUROTRONE_SERVICE_KIND: "worker" };
 const foreign = { ...service, AUROTRONE_SERVICE_MARKER: "other" };
-const macApp = { XPC_SERVICE_NAME: "ai.o.mac" };
+const macApp = { XPC_SERVICE_NAME: "ai.aurotrone.mac" };
 type Case = [
   NodeJS.Platform,
   NodeJS.ProcessEnv,
@@ -13,12 +13,12 @@ type Case = [
 ];
 
 it.each<Case>([
-  ["darwin", { AUROTRONE_LAUNCHD_LABEL: " ai.o.gateway " }, "launchd"],
+  ["darwin", { AUROTRONE_LAUNCHD_LABEL: " ai.aurotrone.gateway " }, "launchd"],
   ["darwin", { AUROTRONE_LAUNCHD_LABEL: "   " }, null],
-  ["darwin", { LAUNCH_JOB_LABEL: "ai.o.gateway" }, "launchd"],
-  ["darwin", { XPC_SERVICE_NAME: "ai.o.gateway" }, "launchd"],
-  ["darwin", { LAUNCH_JOB_NAME: "ai.o.work", AUROTRONE_PROFILE: "work" }, "launchd"],
-  ["darwin", { LAUNCH_JOB_LABEL: "ai.o.mac" }, null],
+  ["darwin", { LAUNCH_JOB_LABEL: "ai.aurotrone.gateway" }, "launchd"],
+  ["darwin", { XPC_SERVICE_NAME: "ai.aurotrone.gateway" }, "launchd"],
+  ["darwin", { LAUNCH_JOB_NAME: "ai.aurotrone.work", AUROTRONE_PROFILE: "work" }, "launchd"],
+  ["darwin", { LAUNCH_JOB_LABEL: "ai.aurotrone.mac" }, null],
   ["darwin", macApp, null],
   ["linux", service, null],
   ["linux", service, "systemd", true],
@@ -28,11 +28,11 @@ it.each<Case>([
   ["win32", service, "schtasks"],
   ["win32", worker, null],
   ["win32", foreign, null],
-  ["freebsd", { LAUNCH_JOB_LABEL: "ai.o.gateway" }, null],
+  ["freebsd", { LAUNCH_JOB_LABEL: "ai.aurotrone.gateway" }, null],
 ])("detects %s supervisor from %j", (platform, env, expected, optIn = false) => {
   expect(
     detectRespawnSupervisor(env, platform, {
-      includeLinuxOGatewayServiceMarker: optIn,
+      includeLinuxAurotroneGatewayServiceMarker: optIn,
     }),
   ).toBe(expected);
 });
@@ -40,7 +40,7 @@ it.each<Case>([
 it("keeps external ownership separate from native supervisor detection", () => {
   const env = {
     AUROTRONE_SUPERVISOR_MODE: "external",
-    AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway",
+    AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
   };
 
   expect(detectGatewayRespawnSupervisor(env, "darwin")).toBe("external");

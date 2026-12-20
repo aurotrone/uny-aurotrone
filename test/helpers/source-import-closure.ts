@@ -65,7 +65,7 @@ export function findSourceImportBackedges(
             !specifier.startsWith(".") &&
             !path.isAbsolute(specifier) &&
             !mapped &&
-            !specifier.startsWith("o/") &&
+            !specifier.startsWith("aurotrone/") &&
             !workspacePackage
           ) {
             continue;

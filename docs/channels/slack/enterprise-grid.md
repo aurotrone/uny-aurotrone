@@ -18,7 +18,7 @@ or HTTP Request URLs; relay mode is not supported for enterprise accounts. Both
 least-privilege manifests below enable the Enterprise message, mention,
 reaction, pin, channel-created, and channel-renamed event paths, immediate
 replies, listener-owned status reactions, Slack interactivity for Block Kit
-actions and modal submissions, and the single `/o` slash command.
+actions and modal submissions, and the single `/aurotrone` slash command.
 
 ### Socket Mode
 
@@ -32,7 +32,7 @@ actions and modal submissions, and the single `/o` slash command.
     "bot_user": { "display_name": "Aurotrone", "always_online": true },
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false
       }
@@ -89,7 +89,7 @@ actions and modal submissions, and the single `/o` slash command.
 Have an Enterprise Grid Org Admin or Org Owner approve the app, install it at
 the organization level, and choose the workspaces the installation covers.
 Confirm that the app is available in every intended workspace before starting
-O. Generate an app-level token with `connections:write` for Socket Mode,
+Aurotrone. Generate an app-level token with `connections:write` for Socket Mode,
 then copy the bot token from the org installation. Configure the account that
 uses the org-installed bot token:
 
@@ -129,7 +129,7 @@ Socket Mode connection. Replace the example URL with the Gateway's public
     "bot_user": { "display_name": "Aurotrone", "always_online": true },
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false,
         "url": "https://gateway-host.example.com/slack/events"
@@ -238,7 +238,7 @@ membership, reaction, pin, channel-created, channel-renamed, Block Kit action,
 modal, and configured shortcut and slash-command payloads plus
 workspace-qualified outbound messages and presence polling. Add any shortcuts to the app manifest's
 `features.shortcuts` list; Aurotrone accepts their callback IDs through the same
-interaction path. The manifest examples register the single `/o`
+interaction path. The manifest examples register the single `/aurotrone`
 command; native command mode still requires the administrator-managed command
 entries described in
 [Optional native slash commands](/channels/slack/manifest-and-scopes#optional-native-slash-commands).

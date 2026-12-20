@@ -12,7 +12,7 @@ import {
 } from "../plugins/hook-runner-global.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -38,12 +38,12 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 
 it("routes a loaded before_tool_call policy through the embedded approval boundary", async () => {
   recordHook.mockClear();
-  vi.stubGlobal("oQaHookRecord", recordHook);
+  vi.stubGlobal("aurotroneQaHookRecord", recordHook);
   useNoBundledPlugins();
   const plugin = writePlugin({
     id: pluginId,
     registration: `api.on("before_tool_call", (event, context) => {
-      globalThis.oQaHookRecord("before_tool_call", event, context);
+      globalThis.aurotroneQaHookRecord("before_tool_call", event, context);
       if (event.toolName !== "exec") {
         return;
       }
@@ -57,7 +57,7 @@ it("routes a loaded before_tool_call policy through the embedded approval bounda
       };
     });`,
   });
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     config: {
       plugins: {

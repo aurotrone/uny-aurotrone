@@ -1,3 +1,3 @@
-import { describeCloudflareAiGatewayProviderDiscoveryContract } from "o/plugin-sdk/provider-test-contracts";
+import { describeCloudflareAiGatewayProviderDiscoveryContract } from "aurotrone/plugin-sdk/provider-test-contracts";
 
 describeCloudflareAiGatewayProviderDiscoveryContract(() => import("./index.js"));

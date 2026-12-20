@@ -18,7 +18,7 @@ function scheduler(value: unknown) {
 
 export function hasNestedAutomationCreationCall(message: Record<string, unknown>): boolean {
   return (
-    message.customType === "o.nested-tool.v1" &&
+    message.customType === "aurotrone.nested-tool.v1" &&
     message.display !== false &&
     Array.isArray(message.content) &&
     message.content.some((value) => {
@@ -41,7 +41,7 @@ export function hasAutomationActivity(message: unknown): boolean {
   const cached = getMessageDerivations(m);
   return (cached.automationActivity ??=
     scheduler(m) ||
-    (m.customType === "o.nested-tool.v1" && scheduler(m.details)) ||
+    (m.customType === "aurotrone.nested-tool.v1" && scheduler(m.details)) ||
     (Array.isArray(m.content) &&
       m.content.some((block) => {
         const type = asOptionalRecord(block)?.type;

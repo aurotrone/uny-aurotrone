@@ -12,7 +12,7 @@ import { registerAgentWorkspaceAccess } from "../agents/workspace-access.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as boundaryFileRead from "../infra/boundary-file-read.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
@@ -23,10 +23,10 @@ import { registerProjectRegistry } from "../projects/project-registry.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import {
-  createOTestState,
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { finishFailedGatewayHttpResponse } from "./http-common.js";
 import { bindSessionRowProjection } from "./session-row-projection-access.js";
 import { createSessionRowProjection, type SessionRowProjection } from "./session-row-projection.js";
@@ -83,7 +83,7 @@ function holdIconRead() {
 const roots = useAutoCleanupTempDirTracker(afterEach);
 
 async function makeWorkspace(files: Record<string, Buffer>): Promise<string> {
-  const root = await fs.realpath(roots.make("o-ws-icon-"));
+  const root = await fs.realpath(roots.make("aurotrone-ws-icon-"));
   for (const [relative, body] of Object.entries(files)) {
     const absolute = path.join(root, relative);
     await fs.mkdir(path.dirname(absolute), { recursive: true });
@@ -123,8 +123,8 @@ describe("resolveWorkspaceIcon", () => {
 describe("handleWorkspaceIconHttpRequest", () => {
   let origin: string;
   let server: ReturnType<typeof createServer>;
-  let state: OTestState;
-  let cfg: OConfig;
+  let state: AurotroneTestState;
+  let cfg: AurotroneConfig;
   let projection: SessionRowProjection | undefined;
   const context = bindSessionRowProjection({}, () => projection);
 
@@ -154,7 +154,7 @@ describe("handleWorkspaceIconHttpRequest", () => {
   }
 
   beforeAll(async () => {
-    state = await createOTestState({ scenario: "minimal" });
+    state = await createAurotroneTestState({ scenario: "minimal" });
     cfg = {
       agents: {
         entries: { main: {} },
@@ -204,7 +204,7 @@ describe("handleWorkspaceIconHttpRequest", () => {
   });
 
   const iconRoute = (sessionKey: string) =>
-    `${origin}/__o__/workspace-icon/${encodeURIComponent(sessionKey)}`;
+    `${origin}/__aurotrone__/workspace-icon/${encodeURIComponent(sessionKey)}`;
   async function requestIcon(status = 200, key = "agent:main:one") {
     const response = await fetch(iconRoute(key));
     expect(response.status).toBe(status);
@@ -399,9 +399,9 @@ describe("handleWorkspaceIconHttpRequest", () => {
   );
 
   it.each([
-    ["/__o__/workspace-icon/", "GET", 404, null],
-    ["/__o__/plugin-icon/x", "GET", 418, null],
-    ["/__o__/workspace-icon/agent:main:one", "POST", 405, "GET, HEAD"],
+    ["/__aurotrone__/workspace-icon/", "GET", 404, null],
+    ["/__aurotrone__/plugin-icon/x", "GET", 418, null],
+    ["/__aurotrone__/workspace-icon/agent:main:one", "POST", 405, "GET, HEAD"],
   ] as const)("routes %s %s", async (pathname, method, status, allow) => {
     const response = await fetch(`${origin}${pathname}`, { method });
     expect(response.status).toBe(status);
@@ -429,7 +429,7 @@ describe("handleProjectIconHttpRequest", () => {
   let operatorScopes: string[];
   let origin: string;
   let server: ReturnType<typeof createServer>;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
 
   beforeAll(async () => {
     server = createServer((req, res) => {
@@ -460,7 +460,7 @@ describe("handleProjectIconHttpRequest", () => {
   });
 
   const projectRoute = (projectId: string) =>
-    `${origin}/__o__/project-icon/${encodeURIComponent(projectId)}`;
+    `${origin}/__aurotrone__/project-icon/${encodeURIComponent(projectId)}`;
 
   it("serves a listed project's icon to a read-scoped caller", async () => {
     const root = await makeWorkspace({ "public/favicon.svg": SVG_BYTES });
@@ -478,7 +478,7 @@ describe("handleProjectIconHttpRequest", () => {
   });
 
   it("hides a private registered project's icon from readers, including after a writer loads it", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const root = await makeWorkspace({ "favicon.png": PNG_BYTES });
       execFileSync("git", ["init", root], { stdio: "ignore" });
       execFileSync(

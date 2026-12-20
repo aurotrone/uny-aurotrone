@@ -77,7 +77,7 @@ suite.define(() => {
           row,
         });
         const expectedPathname = await page.evaluate((options) => {
-          const app = window.oControlUi;
+          const app = window.aurotroneControlUi;
           if (!app) {
             throw new Error("Control UI readiness hook is unavailable");
           }
@@ -89,14 +89,14 @@ suite.define(() => {
         await page.waitForFunction((key) => {
           // SAFETY: Registered chat panes expose their selected session key.
           const pane = document.querySelector(
-            "o-chat-pane.chat-pane-cache__pane--active",
+            "aurotrone-chat-pane.chat-pane-cache__pane--active",
           ) as (HTMLElement & { sessionKey?: string }) | null;
           return pane?.sessionKey === key;
         }, row.key);
       };
       try {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, foreign.key));
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const composer = pane.locator(".agent-chat__composer-combobox > textarea");
         await expect.poll(() => composer.isDisabled()).toBe(true);
         if (initialRun === "started") {
@@ -118,7 +118,7 @@ suite.define(() => {
         const key = String(request.key);
         const sessionId = "guest-created-session";
         const pendingThread = page.locator(
-          'o-pending-session-create[aria-hidden="false"] .chat-thread',
+          'aurotrone-pending-session-create[aria-hidden="false"] .chat-thread',
         );
         await expect
           .poll(() =>
@@ -127,7 +127,7 @@ suite.define(() => {
           .toBe(1);
         await expect
           .poll(() =>
-            page.locator('o-chat-pane[aria-hidden="true"]').evaluateAll((panes) =>
+            page.locator('aurotrone-chat-pane[aria-hidden="true"]').evaluateAll((panes) =>
               panes.map((parkedPane) => ({
                 inert: parkedPane.hasAttribute("inert"),
                 opacity: getComputedStyle(parkedPane).opacity,
@@ -142,7 +142,7 @@ suite.define(() => {
           );
         await expect.poll(() => pendingThread.textContent()).toContain("Help me plan my own work.");
         await captureUiProof(suite, page, `guest-${initialRun}-retained-panes.png`, {
-          surface: page.locator("o-chat-page"),
+          surface: page.locator("aurotrone-chat-page"),
           content: [pendingThread],
         });
         expect(await gateway.getRequests("chat.send")).toHaveLength(0);

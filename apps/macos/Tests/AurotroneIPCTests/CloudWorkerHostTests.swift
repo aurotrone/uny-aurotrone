@@ -9,31 +9,31 @@ struct CloudWorkerHostTests {
         let root = try ExecApprovalsSocketTestSupport.makeRoot()
         defer { try? FileManager.default.removeItem(at: root) }
         let cases: [(String, Int?, [String])] = [
-            ("ai.o.mac", 1, ["--cloud-worker-host"]),
-            ("ai.o.mac", 1, ["--cloud-worker-inspect-process", "123"]),
-            ("ai.o.mac.debug", 1, ["--background-only", "--cloud-worker-host"]),
-            ("ai.o.cloud-worker", nil, ["--cloud-worker-host"]),
-            ("ai.o.cloud-worker", 0, ["--cloud-worker-host"]),
-            ("ai.o.cloud-worker", 1, []),
-            ("ai.o.cloud-worker", 1, ["--dashboard"]),
-            ("ai.o.cloud-worker", 1, ["--cloud-worker-host", "--unknown", "value"]),
-            ("ai.o.cloud-worker", 1, ["--cloud-worker-inspect-process"]),
-            ("ai.o.cloud-worker", 1, ["--cloud-worker-inspect-process", "-1"]),
-            ("ai.o.cloud-worker", 1, ["--cloud-worker-inspect-process", "123", "-1"]),
+            ("ai.aurotrone.mac", 1, ["--cloud-worker-host"]),
+            ("ai.aurotrone.mac", 1, ["--cloud-worker-inspect-process", "123"]),
+            ("ai.aurotrone.mac.debug", 1, ["--background-only", "--cloud-worker-host"]),
+            ("ai.aurotrone.cloud-worker", nil, ["--cloud-worker-host"]),
+            ("ai.aurotrone.cloud-worker", 0, ["--cloud-worker-host"]),
+            ("ai.aurotrone.cloud-worker", 1, []),
+            ("ai.aurotrone.cloud-worker", 1, ["--dashboard"]),
+            ("ai.aurotrone.cloud-worker", 1, ["--cloud-worker-host", "--unknown", "value"]),
+            ("ai.aurotrone.cloud-worker", 1, ["--cloud-worker-inspect-process"]),
+            ("ai.aurotrone.cloud-worker", 1, ["--cloud-worker-inspect-process", "-1"]),
+            ("ai.aurotrone.cloud-worker", 1, ["--cloud-worker-inspect-process", "123", "-1"]),
         ]
         for (index, (identifier, marker, arguments)) in cases.enumerated() {
             let bundle = try self.makeBundle(root: root, name: String(index), identifier: identifier, marker: marker)
             var applicationConstructed = false
-            let result = OProcessEntrypoint.run(
+            let result = AurotroneProcessEntrypoint.run(
                 arguments: ["Aurotrone"] + arguments,
                 bundle: bundle,
                 launchApplication: { applicationConstructed = true })
             #expect(result == 2)
             #expect(!applicationConstructed)
         }
-        let normal = try self.makeBundle(root: root, name: "normal", identifier: "ai.o.mac", marker: nil)
+        let normal = try self.makeBundle(root: root, name: "normal", identifier: "ai.aurotrone.mac", marker: nil)
         var applicationConstructed = false
-        #expect(OProcessEntrypoint.run(
+        #expect(AurotroneProcessEntrypoint.run(
             arguments: ["Aurotrone"], bundle: normal, launchApplication: { applicationConstructed = true }) == nil)
         #expect(applicationConstructed)
     }
@@ -109,7 +109,7 @@ struct CloudWorkerHostTests {
             notificationCenter: notifications,
             artifactURL: { root.appendingPathComponent("cua-driver") },
             applicationSupportURL: { configuration.desktopDirectory },
-            bundleIdentifier: { "ai.o.test" },
+            bundleIdentifier: { "ai.aurotrone.test" },
             processLauncher: { _, onTermination in
                 launches += 1
                 let process = CloudHostDaemonProbe(
@@ -199,7 +199,7 @@ struct CloudWorkerHostTests {
         var plist: [String: Any] = [
             "CFBundleIdentifier": identifier, "CFBundleExecutable": "Aurotrone", "CFBundlePackageType": "APPL",
         ]
-        if let marker { plist["OCloudWorkerHostVersion"] = marker }
+        if let marker { plist["AurotroneCloudWorkerHostVersion"] = marker }
         try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
             .write(to: contents.appendingPathComponent("Info.plist"))
         return try #require(Bundle(url: application))
@@ -211,13 +211,13 @@ struct CloudWorkerHostTests {
             .appendingPathComponent(root.lastPathComponent)
         try FileManager.default.createDirectory(
             at: stateDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let cliDirectory = root.appendingPathComponent("runtime/node_modules/o", isDirectory: true)
+        let cliDirectory = root.appendingPathComponent("runtime/node_modules/aurotrone", isDirectory: true)
         try FileManager.default.createDirectory(at: cliDirectory, withIntermediateDirectories: true)
         try """
         printf '%s\\n' "$AUROTRONE_STATE_DIR" "$AUROTRONE_CUA_DRIVER_ENDPOINT" "$@" > "$AUROTRONE_STATE_DIR/observed.pending" &&
         /bin/mv "$AUROTRONE_STATE_DIR/observed.pending" "$AUROTRONE_STATE_DIR/observed"
         exec /bin/sleep 30
-        """.write(to: cliDirectory.appendingPathComponent("o.mjs"), atomically: true, encoding: .utf8)
+        """.write(to: cliDirectory.appendingPathComponent("aurotrone.mjs"), atomically: true, encoding: .utf8)
         try "synthetic-enrollment".write(
             to: stateDirectory.appendingPathComponent("setup-code"),
             atomically: true,

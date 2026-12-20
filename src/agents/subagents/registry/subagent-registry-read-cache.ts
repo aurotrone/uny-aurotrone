@@ -4,27 +4,27 @@ import { isVitestRuntimeEnv } from "../../../infra/env.js";
 import { getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
 import {
   isStateDatabaseReadAdmissionInvalidatedError,
-  type OStateDatabaseReadAdmission,
-} from "../../../state/o-state-db-async-lifecycle.js";
+  type AurotroneStateDatabaseReadAdmission,
+} from "../../../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  AurotroneStateDatabaseCache,
-} from "../../../state/o-state-db-cache.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  openAuroStateDatabaseCache,
+} from "../../../state/aurotrone-state-db-cache.js";
 import {
-  executeExistingOStateRead,
-  getActiveOStateDatabaseReadSnapshot,
-} from "../../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
-import type { OStateReadCommand } from "../../../state/o-state-read.types.js";
+  executeExistingAurotroneStateRead,
+  getActiveAurotroneStateDatabaseReadSnapshot,
+} from "../../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import type { AurotroneStateReadCommand } from "../../../state/aurotrone-state-read.types.js";
 import {
-  captureOStateReadContext,
-  type OStateReadContext,
-} from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+  captureAurotroneStateReadContext,
+  type AurotroneStateReadContext,
+} from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../../state/o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../../state/aurotrone-state-worker-error.js";
 import {
   freezeSubagentRunReadRecord,
   getSubagentSessionReadLookup,
@@ -54,7 +54,7 @@ type SubagentRunsCacheState<T extends SubagentRunReadRecord> = (
       changes?: Map<string, SubagentRunChange<T>>;
     }
 ) & {
-  admission?: OStateDatabaseReadAdmission;
+  admission?: AurotroneStateDatabaseReadAdmission;
   sourceIdentity?: string;
   pending?: {
     promise: Promise<void>;
@@ -88,13 +88,13 @@ export function shouldReadPersistedSubagentRuns(): boolean {
   return !isVitestRuntimeEnv() || process.env.AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE === "1";
 }
 
-function captureSubagentFactsAdmission(databasePath = resolveOStateSqlitePath()) {
-  return captureOStateDatabaseReadAdmission(databasePath);
+function captureSubagentFactsAdmission(databasePath = resolveAurotroneStateSqlitePath()) {
+  return captureAurotroneStateDatabaseReadAdmission(databasePath);
 }
 
 function matchesSubagentCacheAdmission(
-  previous: OStateDatabaseReadAdmission | undefined,
-  current: OStateDatabaseReadAdmission,
+  previous: AurotroneStateDatabaseReadAdmission | undefined,
+  current: AurotroneStateDatabaseReadAdmission,
 ): boolean {
   if (!previous) {
     return true;
@@ -134,7 +134,7 @@ function applySubagentRunChanges<T extends SubagentRunReadRecord>(
 
 export function selectSubagentCacheStateForRead<T extends SubagentRunReadRecord>(
   state: SubagentRunsCacheState<T>,
-  context?: Pick<OStateReadContext, "admission">,
+  context?: Pick<AurotroneStateReadContext, "admission">,
 ): SubagentRunsCacheState<T> {
   const identity = state.admission?.identity;
   const matches = context
@@ -143,8 +143,8 @@ export function selectSubagentCacheStateForRead<T extends SubagentRunReadRecord>
         state.sourceIdentity === context.admission.identity.key)
     : !identity ||
       identity ===
-        AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(
-          resolveOStateSqlitePath(),
+        openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(
+          resolveAurotroneStateSqlitePath(),
         );
   return matches ? state : {};
 }
@@ -155,7 +155,7 @@ export function rememberSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
   changedRunIds: readonly string[] | undefined,
   databasePath?: string,
 ): void {
-  let admission: OStateDatabaseReadAdmission;
+  let admission: AurotroneStateDatabaseReadAdmission;
   try {
     admission = captureSubagentFactsAdmission(databasePath);
   } catch (error) {
@@ -221,9 +221,9 @@ export function rememberSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
 
 export function getPersistedSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
   cache: SubagentRunsCache<T>,
-  prepared?: OStateReadContext,
+  prepared?: AurotroneStateReadContext,
 ): Map<string, T> | null {
-  const context = prepared ?? captureOStateReadContext();
+  const context = prepared ?? captureAurotroneStateReadContext();
   context.maintenanceScope?.assertAdmission();
   const admission = context.admission;
   if (selectSubagentCacheStateForRead(cache.state, context) !== cache.state) {
@@ -237,7 +237,7 @@ export function getPersistedSubagentRunsSnapshot<T extends SubagentRunReadRecord
 
 export function loadPersistedSubagentRunsForRead<T extends SubagentRunReadRecord>(
   cache: SubagentRunsCache<T>,
-  prepared?: OStateReadContext,
+  prepared?: AurotroneStateReadContext,
 ): Map<string, T> {
   const cached = getPersistedSubagentRunsSnapshot(cache, prepared);
   if (cached) {
@@ -246,7 +246,7 @@ export function loadPersistedSubagentRunsForRead<T extends SubagentRunReadRecord
   throw new Error("Subagent registry facts must be prepared before synchronous reads");
 }
 
-export function assertSubagentReadContext(context: OStateWorkerContext): void {
+export function assertSubagentReadContext(context: AurotroneStateWorkerContext): void {
   getAsyncWorkSignal()?.throwIfAborted();
   context.maintenanceScope?.assertAdmission();
   context.admission.assertCurrent();
@@ -256,7 +256,7 @@ export function getSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
   inMemoryRuns: Map<string, SubagentRunRecord>,
   cache: SubagentRunsCache<T>,
   scope?: {
-    context?: OStateReadContext;
+    context?: AurotroneStateReadContext;
     load?: () => Iterable<T>;
     liveRunIds?: ReadonlySet<string>;
     matches: (entry: SubagentRunReadRecord) => boolean;
@@ -290,8 +290,8 @@ export function getSubagentRunsSnapshot<T extends SubagentRunReadRecord>(
 
 export class SubagentSessionListUnavailableError extends Error {}
 
-export async function readCompactSubagentRuns(context: OStateWorkerContext) {
-  const reply = await executeExistingOStateRead(
+export async function readCompactSubagentRuns(context: AurotroneStateWorkerContext) {
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "subagents.sessionList" },
     { context },
@@ -301,9 +301,9 @@ export async function readCompactSubagentRuns(context: OStateWorkerContext) {
   }
   if ("unavailable" in reply) {
     const failure = new Error(reply.unavailable.message);
-    retainOStateWorkerErrorPayload(failure, reply.unavailable.error);
+    retainAurotroneStateWorkerErrorPayload(failure, reply.unavailable.error);
     throw new SubagentSessionListUnavailableError(reply.unavailable.message, {
-      cause: hydrateOStateWorkerError(failure, { includeOrdinary: true }),
+      cause: hydrateAurotroneStateWorkerError(failure, { includeOrdinary: true }),
     });
   }
   reply.runs.forEach(freezeSubagentRunReadRecord);
@@ -311,14 +311,14 @@ export async function readCompactSubagentRuns(context: OStateWorkerContext) {
 }
 
 export async function readFullSubagentRuns(
-  context: OStateWorkerContext,
-  scope: Extract<OStateReadCommand, { type: "subagents.runs" }>["scope"],
+  context: AurotroneStateWorkerContext,
+  scope: Extract<AurotroneStateReadCommand, { type: "subagents.runs" }>["scope"],
   options: { current?: boolean } = {},
 ) {
   if (scope.kind === "ids" && scope.runIds.length === 0) {
     return new Map<string, SubagentRunRecord>();
   }
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "subagents.runs", scope },
     options.current ? { context, current: true } : undefined,
@@ -337,12 +337,12 @@ export async function readFullSubagentRuns(
 
 export async function prepareSubagentRunsCache<T extends SubagentRunReadRecord>(
   cache: SubagentRunsCache<T>,
-  load: (context: OStateWorkerContext) => Promise<Map<string, T>>,
-  context: OStateWorkerContext,
+  load: (context: AurotroneStateWorkerContext) => Promise<Map<string, T>>,
+  context: AurotroneStateWorkerContext,
 ): Promise<Map<string, T>> {
   const sourceIdentity = context.admission.identity.key;
   if (
-    getActiveOStateDatabaseReadSnapshot({
+    getActiveAurotroneStateDatabaseReadSnapshot({
       path: context.admission.databasePath,
       env: context.environment,
     })
@@ -385,7 +385,7 @@ export async function prepareSubagentRunsCache<T extends SubagentRunReadRecord>(
 
 export async function consumeFreshSubagentRuns<T>(
   cache: SubagentRunsCache<SubagentRunRecord>,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   mode: SubagentRegistryPayloadMode,
   consume: (runs: Map<string, SubagentRunRecord>) => T,
 ): Promise<T> {
@@ -422,10 +422,10 @@ export async function consumeFreshSubagentRuns<T>(
 
 export function acceptedFullSnapshot(
   cache: SubagentRunsCache<SubagentRunRecord>,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ) {
   const state = selectSubagentCacheStateForRead(cache.state, context);
-  return !getActiveOStateDatabaseReadSnapshot({
+  return !getActiveAurotroneStateDatabaseReadSnapshot({
     path: context.admission.databasePath,
     env: context.environment,
   })
@@ -457,7 +457,7 @@ export function mergeSelectedFullRuns(
     select,
     freshPersisted = false,
   }: {
-    context?: OStateWorkerContext;
+    context?: AurotroneStateWorkerContext;
     runIds?: ReadonlySet<string>;
     select?: (
       lookup: SubagentSessionReadLookup,
@@ -481,7 +481,7 @@ export function mergeSelectedFullRuns(
   if (
     context &&
     !freshPersisted &&
-    !getActiveOStateDatabaseReadSnapshot({
+    !getActiveAurotroneStateDatabaseReadSnapshot({
       path: context.admission.databasePath,
       env: context.environment,
     })

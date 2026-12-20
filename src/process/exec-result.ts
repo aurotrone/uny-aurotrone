@@ -4,7 +4,7 @@ import {
 } from "@aurotrone/normalization-core/error-coercion";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 
-const commandCleanupUncertain = Symbol.for("o.command-cleanup-uncertain");
+const commandCleanupUncertain = Symbol.for("aurotrone.command-cleanup-uncertain");
 const commandCleanupMessage = "Command cleanup could not confirm that owned work stopped";
 
 function isCanonicalCommandProcessCleanupError(candidate: unknown): boolean {
@@ -70,7 +70,7 @@ export type SpawnResult = {
 };
 
 type CommandProcessCleanup = Promise<NonNullable<SpawnResult["cleanup"]>>;
-const commandProcessCleanup = Symbol.for("o.command-process-cleanup");
+const commandProcessCleanup = Symbol.for("aurotrone.command-process-cleanup");
 
 export function recordCommandProcessCleanup<Result extends object>(
   result: Result,
@@ -93,7 +93,7 @@ export type CommandProcessOutcome = Pick<
 > & {
   inputReleased?: boolean;
 };
-const commandFailureOutcome = Symbol.for("o.command-process-outcome");
+const commandFailureOutcome = Symbol.for("aurotrone.command-process-outcome");
 
 export function recordCommandProcessFailure(error: unknown, outcome: CommandProcessOutcome): Error {
   const failure = toErrorObject(error, "Command failed");

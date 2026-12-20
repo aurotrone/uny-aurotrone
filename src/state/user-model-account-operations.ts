@@ -5,15 +5,15 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerAdmissionFactory,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
 import {
-  captureOStateReadWorkerContext,
-  captureOStateWorkerContext,
-} from "./o-state-worker-context.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import type { OStateWorkerOperations } from "./o-state-worker-contract.js";
-import { runOStateWorkerOperation } from "./o-state-worker-store.js";
+  captureAurotroneStateReadWorkerContext,
+  captureAurotroneStateWorkerContext,
+} from "./aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperations } from "./aurotrone-state-worker-contract.js";
+import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
 import { withPersonalCredentialPublication } from "./user-model-account-authority.js";
 import { parseUserModelAuthProfileId } from "./user-model-account-id.js";
 import { registerUserModelAuthProfileSecrets } from "./user-model-accounts.js";
@@ -22,8 +22,8 @@ import {
   fenceUserProfileModelAccountLinks,
 } from "./user-profile-events.js";
 
-type AccountOptions = Pick<OStateDatabaseOptions, "path" | "env"> & {
-  context?: OStateWorkerContext;
+type AccountOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
+  context?: AurotroneStateWorkerContext;
 };
 type Mutation =
   | "userProfiles.modelAccount.connect"
@@ -31,7 +31,7 @@ type Mutation =
   | "userProfiles.modelAccount.unlink";
 
 function mutationAdmission(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   profileId: string,
   assertCurrent: (roles?: readonly ModelAccountRole[]) => void,
   authorityProfileIds: readonly string[] = [],
@@ -78,13 +78,13 @@ function mutationAdmission(
 
 function mutate<Key extends Mutation>(
   type: Key,
-  input: OStateWorkerOperations[Key]["input"],
+  input: AurotroneStateWorkerOperations[Key]["input"],
   assertCurrent: (roles?: readonly ModelAccountRole[]) => void,
   options: AccountOptions,
 ) {
-  const context = options.context ?? captureOStateWorkerContext(options);
+  const context = options.context ?? captureAurotroneStateWorkerContext(options);
   assertCurrent();
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type, input }),
     mutationAdmission(context, input.profileId, assertCurrent, input.authorityProfileIds),
@@ -99,9 +99,9 @@ export function enrollPersonalAuthProfileAuthorizationAsync(
   if (!locator) {
     throw new Error("Personal authorization enrollment requires an exact account ID");
   }
-  const context = options.context ?? captureOStateWorkerContext(options);
+  const context = options.context ?? captureAurotroneStateWorkerContext(options);
   params.assertCurrent();
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -126,12 +126,12 @@ export function connectUserModelAccountAsync(
   },
   options: AccountOptions = {},
 ) {
-  const context = options.context ?? captureOStateWorkerContext(options);
+  const context = options.context ?? captureAurotroneStateWorkerContext(options);
   const credential = structuredClone(params.credential);
   const { ownerProfileId: profileId, assertCurrent, matchesCredential } = params;
   const authorityProfileIds = [...(params.authorityProfileIds ?? [])];
   assertCurrent();
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     async (scope) => {
       const candidate = await scope.execute({
@@ -180,9 +180,9 @@ export function clearUserProfileAuthLinkAsync(
 
 async function read<
   Key extends "userProfiles.modelAccount.list" | "userProfiles.modelAccount.selected",
->(type: Key, input: OStateWorkerOperations[Key]["input"], options: AccountOptions) {
-  const context = options.context ?? captureOStateWorkerContext(options);
-  const result = await runOStateWorkerOperation(
+>(type: Key, input: AurotroneStateWorkerOperations[Key]["input"], options: AccountOptions) {
+  const context = options.context ?? captureAurotroneStateWorkerContext(options);
+  const result = await runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type, input }),
     { existingOnly: true },
@@ -202,8 +202,8 @@ export async function readUserModelAccountSummaryAsync(
   params: { profileId: string; authProfileId: string },
   options: AccountOptions = {},
 ) {
-  const context = options.context ?? captureOStateReadWorkerContext(options);
-  const reply = await executeExistingOStateRead(
+  const context = options.context ?? captureAurotroneStateReadWorkerContext(options);
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.summary", ...params },
     { context, current: true, preferIndependentWarmRead: true },
@@ -216,8 +216,8 @@ export async function readUserModelAccountSelectionAsync(
   params: { profileId?: string; authProfileId: string },
   options: AccountOptions = {},
 ) {
-  const context = options.context ?? captureOStateReadWorkerContext(options);
-  const reply = await executeExistingOStateRead(
+  const context = options.context ?? captureAurotroneStateReadWorkerContext(options);
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userModelAccounts.selection", ...params },
     { context, current: true, preferIndependentWarmRead: true },
@@ -235,7 +235,7 @@ export async function prepareUserModelAccountAuthority(
   if (!locator) {
     return undefined;
   }
-  const context = options.context ?? captureOStateWorkerContext(options);
+  const context = options.context ?? captureAurotroneStateWorkerContext(options);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const authority = await captureUserProfileAuthorityRead(
       context.admission,

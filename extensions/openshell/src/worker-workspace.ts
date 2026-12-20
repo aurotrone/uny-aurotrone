@@ -1,9 +1,9 @@
 import path from "node:path";
-import { listAgentIds } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/health";
-import { resolveEffectiveEnableState } from "o/plugin-sdk/plugin-config-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/health";
+import { resolveEffectiveEnableState } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedOpenShellPluginConfig } from "./config.js";
 
 type AgentWorkspace = NonNullable<
@@ -21,10 +21,10 @@ const WORKSPACE_COMMANDS = [
 ];
 
 export function prepareOpenShellAgentWorkspace(
-  config: OConfig,
+  config: AurotroneConfig,
   workspace: AgentWorkspace,
   nodeId: string,
-  runtimeConfig: OConfig,
+  runtimeConfig: AurotroneConfig,
 ) {
   const entry = config.plugins?.entries?.["file-transfer"];
   if (
@@ -108,8 +108,8 @@ export function prepareOpenShellAgentWorkspace(
       ".aurodhub/lock.json",
       ".aurotrone/skill-installs",
       ".aurotrone/skill-installs/**",
-      "media/inbound/o-staged-*",
-      "media/inbound/o-staged-*/**",
+      "media/inbound/aurotrone-staged-*",
+      "media/inbound/aurotrone-staged-*/**",
     ].map((relative) => root + "/" + relative),
   };
   return {

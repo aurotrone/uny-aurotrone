@@ -2,7 +2,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   CliBackendExecuteV2,
   CliBackendExecuteContextV2,
@@ -27,7 +27,7 @@ export const SUCCESS_RESULT = {
 
 export async function createExecution(
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     sessionEntry?: RunCliAgentParams["sessionEntry"];
     nativeTools?: string[];
     operatorScopes?: string[];
@@ -63,7 +63,7 @@ export async function createExecution(
     timeoutMs: options.timeoutMs ?? 5_000,
     sessionEntry: options.sessionEntry,
     ...(options.nativeTools
-      ? { cliToolAvailability: { native: options.nativeTools, Aurotrone: [] } }
+      ? { cliToolAvailability: { native: options.nativeTools, openAuro: [] } }
       : {}),
     systemPrompt: "  Follow host policy.  ",
     backend: {

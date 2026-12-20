@@ -9,7 +9,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createOwnedInstance } from "../plugins/plugin-instance.test-support.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
@@ -43,11 +43,11 @@ it.for(["logging.level", "models.providers.other.baseUrl"] as const)(
   async (changedPath, { signal }) => {
     const { mocks } = fixture;
     mocks.configuredAgentIds = ["main"];
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} }, defaults: { model: "fixture-provider/reasoner" } },
       models: { providers: { other: { baseUrl: "https://before.example/v1", models: [] } } },
     };
-    const next: OConfig =
+    const next: AurotroneConfig =
       changedPath === "logging.level"
         ? { ...cfg, logging: { level: "debug" } }
         : {

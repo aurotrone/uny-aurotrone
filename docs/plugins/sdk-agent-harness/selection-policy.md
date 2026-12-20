@@ -32,7 +32,7 @@ auth/runtime semantics or duplicate side effects.
 
 A failure that occurs before the harness starts any model work may use
 `AgentHarnessPreflightError` from
-`o/plugin-sdk/agent-harness-runtime`. The default error remains terminal
+`aurotrone/plugin-sdk/agent-harness-runtime`. The default error remains terminal
 for the whole model-fallback chain. Pass `{ scope: "harness" }` only when the
 failure is local to the selected harness and retrying another model on that same
 harness would repeat it. Aurotrone records the actual selected harness at the
@@ -89,7 +89,7 @@ or operator config, not in the shared runtime selector.
 
 Most harnesses should also register a provider. The provider makes model refs,
 auth status, model metadata, and `/model` selection visible to the rest of
-O. The harness then claims that provider in `supports(...)`.
+Aurotrone. The harness then claims that provider in `supports(...)`.
 
 The bundled Codex plugin follows this pattern:
 
@@ -107,7 +107,7 @@ select Codex only when its provider-owned route contract declares `codex`
 compatible: an exact official HTTPS Platform Responses or ChatGPT Responses
 route with no authored request override. The `openai/*` prefix alone never
 selects Codex. Custom endpoints, Completions adapters, and authored request
-behavior stay on O. Plaintext official HTTP endpoints are rejected. Older `codex/gpt-*`
+behavior stay on Aurotrone. Plaintext official HTTP endpoints are rejected. Older `codex/gpt-*`
 refs remain compatibility inputs. See
 [OpenAI implicit agent runtime](/providers/openai/runtimes#implicit-agent-runtime).
 

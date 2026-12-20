@@ -1,8 +1,8 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.CloudflareAccessNativeTest
-import ai.o.app.gateway.GatewaySessionTlsNativeTest
-import ai.o.app.ui.chat.ChatInlineWidgetTlsNativeTest
+import ai.aurotrone.app.gateway.CloudflareAccessNativeTest
+import ai.aurotrone.app.gateway.GatewaySessionTlsNativeTest
+import ai.aurotrone.app.ui.chat.ChatInlineWidgetTlsNativeTest
 import org.junit.runner.RunWith
 import org.junit.runners.Suite
 

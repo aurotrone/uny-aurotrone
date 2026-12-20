@@ -26,7 +26,7 @@ import {
 } from "../../../sessions/session-controller.steer.js";
 import { useSessionStoreTempDirs } from "../../../test-utils/session-state-cleanup.js";
 import { wrapToolWithAbortSignal } from "../../agent-tools.abort.js";
-import { createRequesterYieldCallback } from "../../o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../../aurotrone-tools.requester-yield.js";
 import {
   captureAgentPluginRuntimeRefresh,
   createAgentPluginRuntimeRefresh,
@@ -48,8 +48,8 @@ import {
 import { useContextEngineAttemptHarness } from "./attempt-context-engine.test-support.js";
 import { stripSessionsYieldArtifacts } from "./attempt-sessions-yield.js";
 
-const interruptType = "o.sessions_yield_interrupt";
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-sessions-yield-");
+const interruptType = "aurotrone.sessions_yield_interrupt";
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sessions-yield-");
 const user = {
   role: "user",
   content: [{ type: "text", text: "continue" }],
@@ -203,7 +203,7 @@ describe("runEmbeddedAttempt sessions_yield", () => {
         const steer = reserveSessionControllerSource(sessionKey, { policy: { mode: "steer" } });
         input = steer;
         const onYield = expectDefined(
-          hoisted.createOCodingToolsMock.mock.calls.at(-1)?.[0]?.onYield,
+          hoisted.createAurotroneCodingToolsMock.mock.calls.at(-1)?.[0]?.onYield,
           "attempt onYield",
         );
         const yieldTool = createSessionsYieldTool({
@@ -271,7 +271,7 @@ for (const scenario of [
       scenario.setup?.();
       let requests = 0;
       const outcomes: Extract<AgentEvent, { type: "tool_execution_end" }>[] = [];
-      hoisted.createOCodingToolsMock.mockImplementation((options) => [
+      hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => [
         createSessionsYieldTool({
           sessionId: scenario.sessionId,
           claimYield: createRequesterYieldCallback({
@@ -346,7 +346,7 @@ describe("embedded yield tool batch", () => {
     const handleStates: Array<{ name: string; canSteer?: boolean; isStopped?: boolean }> = [];
     const outcomes: Extract<AgentEvent, { type: "tool_execution_end" }>[] = [];
     let requests = 0;
-    hoisted.createOCodingToolsMock.mockImplementation((options) => {
+    hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => {
       const params = expectDefined(options, "tool options");
       const sibling = (name: string) => ({
         ...createStubTool(name),
@@ -481,7 +481,7 @@ describe("conditional handoff yield at the runtime boundary", () => {
       const outcomes: Extract<AgentEvent, { type: "tool_execution_end" }>[] = [];
       const aborts: unknown[] = [];
       let requests = 0;
-      hoisted.createOCodingToolsMock.mockImplementation((options) => {
+      hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => {
         const params = expectDefined(options, "tool options");
         const refresh = captureAgentPluginRuntimeRefresh();
         refresh.bindConsumer(() => true);
@@ -619,7 +619,7 @@ describe("GitHub publication with an earlier asynchronous result", () => {
   it("defers the handoff until the model has read the earlier result", async () => {
     const outcomes: Extract<AgentEvent, { type: "tool_execution_end" }>[] = [];
     let requests = 0;
-    hoisted.createOCodingToolsMock.mockImplementation((options) => {
+    hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => {
       const params = expectDefined(options, "tool options");
       const github = createGitHubPublishTool({
         sessionId: "embedded-session",

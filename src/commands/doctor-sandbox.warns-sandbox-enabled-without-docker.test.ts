@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { DEFAULT_SANDBOX_IMAGE } from "../agents/sandbox/constants.js";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import { withMockedPlatform as onPlatform } from "../test-utils/vitest-spies.js";
@@ -70,7 +70,7 @@ describe("sandbox health", () => {
     });
   });
 
-  function createSandboxConfig(mode: "off" | "all" | "non-main", network?: string): OConfig {
+  function createSandboxConfig(mode: "off" | "all" | "non-main", network?: string): AurotroneConfig {
     return {
       agents: { defaults: { sandbox: { mode, ...(network ? { docker: { network } } : {}) } } },
     };
@@ -99,7 +99,7 @@ describe("sandbox health", () => {
   );
 
   it("follows an agent's own sandbox mode when the defaults leave it off (#201988)", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { work: { sandbox: { mode: "all" } } } },
     };
     runExec.mockRejectedValue(new Error("Docker not installed"));
@@ -124,8 +124,8 @@ describe("sandbox health", () => {
           guest: { sessions: { others: "view" }, agents: "*", scopes: [], sandbox: "required" },
         },
       },
-    } as NonNullable<OConfig["gateway"]>;
-    const cfg: OConfig = {
+    } as NonNullable<AurotroneConfig["gateway"]>;
+    const cfg: AurotroneConfig = {
       gateway: roleRequired,
       agents: {
         defaults: { sandbox: { mode: "all" } },
@@ -160,14 +160,14 @@ describe("sandbox health", () => {
   it("reports sandbox settings the runtime rejects instead of failing Doctor", async () => {
     const cfg = {
       agents: { defaults: { sandbox: { ssh: { workspaceRoot: "relative/root" } } } },
-    } as OConfig;
+    } as AurotroneConfig;
     await expect(maybeRepairSandboxImages(cfg, mockRuntime, mockPrompter)).resolves.toEqual([
       expect.stringContaining("Doctor could not resolve these sandbox settings"),
     ]);
   });
 
   it("checks and offers to build the image when only a gateway role requires a sandbox", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         roles: {
           definitions: {
@@ -257,7 +257,7 @@ describe("sandbox health", () => {
 
   it("returns a nonblocking update warning when only the previous default image exists", async () => {
     runExec.mockImplementation(async (_command: string, args: string[]) => {
-      if (args[0] === "image" && args[2] !== "o-sandbox:bookworm-slim") {
+      if (args[0] === "image" && args[2] !== "aurotrone-sandbox:bookworm-slim") {
         throw Object.assign(new Error("missing image"), { stderr: "No such image" });
       }
       return { stdout: "", stderr: "" };
@@ -325,7 +325,7 @@ describe("sandbox health", () => {
         throw new Error("Unexpected host file in the namespace check");
       });
       try {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
           plugins: {
             entries: { codex: { enabled: true, config: { appServer: { mode: "guardian" } } } },
@@ -352,7 +352,7 @@ describe("sandbox health", () => {
   ] as const)(
     "keeps mixed %s (%s) and local Codex (%s) findings independent",
     async (backend, containerResult, localResult) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: {
             isolated: { sandbox: { mode: "all", backend, docker: { network: "none" } } },
@@ -452,7 +452,7 @@ describe("sandbox health", () => {
         guest: { sessions: { others: "view" }, agents: "*", scopes: [], sandbox: "required" },
       },
     },
-  } as NonNullable<OConfig["gateway"]>;
+  } as NonNullable<AurotroneConfig["gateway"]>;
   const agentOn = (network: string) => ({ sandbox: { mode: "all" as const, docker: { network } } });
   it.each([
     [
@@ -494,7 +494,7 @@ describe("sandbox health", () => {
   ] as const)(
     "probes the network namespace from each sandbox's resolved network: %s",
     async (_name, agents, gateway, probed) => {
-      await probeOnLinux({ agents, gateway } as OConfig);
+      await probeOnLinux({ agents, gateway } as AurotroneConfig);
       expect(probeCodexWorkspaceWriteSandbox.mock.calls.length > 0).toBe(probed);
     },
   );
@@ -590,15 +590,15 @@ describe("sandbox health", () => {
     }
 
     describe.each([
-      { kind: "default", image: "o-sandbox:trixie-slim", script: "sandbox-image-build.sh" },
+      { kind: "default", image: "aurotrone-sandbox:trixie-slim", script: "sandbox-image-build.sh" },
       {
         kind: "common",
-        image: "o-sandbox-common:trixie-slim",
+        image: "aurotrone-sandbox-common:trixie-slim",
         script: "sandbox-common-setup.sh",
       },
       {
         kind: "browser",
-        image: "o-sandbox-browser:trixie-slim",
+        image: "aurotrone-sandbox-browser:trixie-slim",
         script: "sandbox-browser-setup.sh",
       },
     ])("$kind builder", ({ kind, image, script }) => {
@@ -626,19 +626,19 @@ describe("sandbox health", () => {
             expectedRoot = mkPackage(scriptRel);
             argv1 = path.join(
               expectedRoot,
-              location === "source" ? "src/entry.ts" : "o.mjs",
+              location === "source" ? "src/entry.ts" : "aurotrone.mjs",
             );
             fs.mkdirSync(path.dirname(argv1), { recursive: true });
             cwd = mkPackage(scriptRel);
           } else if (location === "cwd" || location === "enclosing-launcher") {
-            const installedEntry = path.join(mkPackage(), "o.mjs");
+            const installedEntry = path.join(mkPackage(), "aurotrone.mjs");
             fs.writeFileSync(installedEntry, "");
             const otherPackage = mkPackage(scriptRel);
             cwd = path.join(otherPackage, "docs", "notes");
             fs.mkdirSync(cwd, { recursive: true });
             argv1 = installedEntry;
             if (location === "enclosing-launcher") {
-              argv1 = path.join(otherPackage, "o.mjs");
+              argv1 = path.join(otherPackage, "aurotrone.mjs");
               fs.symlinkSync(installedEntry, argv1);
             }
             expectedRoot = null;

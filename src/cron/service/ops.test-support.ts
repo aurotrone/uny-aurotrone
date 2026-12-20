@@ -5,7 +5,7 @@ import {
   createDueIsolatedJob,
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { loadCronStore, saveCronStore } from "../store.js";
 import { cronStoreKey } from "../store/key.js";
 import { inspectActiveCronRunReceipt } from "../store/run-receipt-store.test-support.js";
@@ -73,7 +73,7 @@ export async function createCronRunFixture(
     runIsolatedAgentJob,
     readJob: async () => (await loadCronStore(storePath)).jobs.find((entry) => entry.id === job.id),
     receipt: () =>
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare(
           "SELECT status FROM cron_run_receipts WHERE store_key = ? AND job_id = ? ORDER BY started_at_ms DESC LIMIT 1",
         )

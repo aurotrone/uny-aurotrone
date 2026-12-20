@@ -25,7 +25,7 @@ assert(values["state-dir"], "--state-dir is required");
 const root = path.resolve(values["state-dir"]);
 const entry = fileURLToPath(import.meta.url);
 const owner = fileURLToPath(
-  new URL("../../src/state/o-state-schema-preflight.ts", import.meta.url),
+  new URL("../../src/state/aurotrone-state-schema-preflight.ts", import.meta.url),
 );
 const loader = fileURLToPath(new URL("../tsx.mjs", import.meta.url));
 const count = (raw: string | undefined, label: string) =>
@@ -120,7 +120,7 @@ globalThis.__measureStateReadiness = function(operation) {
   }
 };
 registerHooks({ load(url, context, nextLoad) {
-  if (process.env.READINESS_SEED_SCHEMA === '1' && url === ${JSON.stringify(new URL("../../src/state/o-state-schema.ts", import.meta.url).href)}) {
+  if (process.env.READINESS_SEED_SCHEMA === '1' && url === ${JSON.stringify(new URL("../../src/state/aurotrone-state-schema.ts", import.meta.url).href)}) {
     return { format: 'module', shortCircuit: true, source: 'export const AUROTRONE_STATE_SCHEMA_SQL = ' + ${JSON.stringify(JSON.stringify(priorSchema))} + ';' };
   }
   if (!url.startsWith('file:') || fileURLToPath(url) !== ${JSON.stringify(owner)}) return nextLoad(url, context);
@@ -262,11 +262,11 @@ registerHooks({ load(url, context, nextLoad) {
     AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
   };
   Object.assign(process.env, env);
-  const { openOStateDatabase, closeOStateDatabaseAsync } =
-    await import("../../src/state/o-state-db.js");
+  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+    await import("../../src/state/aurotrone-state-db.js");
   if (values.mode === "seed") {
     writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}\n");
-    const state = openOStateDatabase({ env });
+    const state = openAurotroneStateDatabase({ env });
     const payload = Buffer.alloc(1024 * 1024, 120);
     const rows = count(values.gib, "gib") * 1024;
     const insert = state.db.prepare(
@@ -288,13 +288,13 @@ registerHooks({ load(url, context, nextLoad) {
     let agentBytes = 0;
     if (Number(values.gib) >= 14) {
       const {
-        openOAgentDatabase,
-        runOAgentWriteTransaction,
-        closeOAgentDatabasesAsync,
-      } = await import("../../src/state/o-agent-db.js");
+        openAurotroneAgentDatabase,
+        runAurotroneAgentWriteTransaction,
+        closeAurotroneAgentDatabasesAsync,
+      } = await import("../../src/state/aurotrone-agent-db.js");
       const agentOptions = { agentId: "synthetic", env };
-      const agent = openOAgentDatabase(agentOptions);
-      runOAgentWriteTransaction(() => {
+      const agent = openAurotroneAgentDatabase(agentOptions);
+      runAurotroneAgentWriteTransaction(() => {
         const node = agent.db.prepare(
           "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at,entry_valid) VALUES(?,?,?,1,1)",
         );
@@ -317,14 +317,14 @@ registerHooks({ load(url, context, nextLoad) {
       });
       const eventRows = count(values["agent-gib"], "agent-gib") * 1024;
       for (let offset = 0; offset < eventRows; offset += 64) {
-        runOAgentWriteTransaction(() => {
+        runAurotroneAgentWriteTransaction(() => {
           for (let i = offset; i < Math.min(offset + 64, eventRows); i++) {
             event.run(`synthetic-${i % 3000}`, Math.floor(i / 3000) + 1, eventPayload);
           }
         }, agentOptions);
         agent.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       }
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       agentBytes = statSync(agent.path).size;
       writeFileSync(
         env.AUROTRONE_CONFIG_PATH,
@@ -336,7 +336,7 @@ registerHooks({ load(url, context, nextLoad) {
         }),
       );
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     record({
       phase: "seed",
       bytes: statSync(state.path).size,
@@ -347,12 +347,12 @@ registerHooks({ load(url, context, nextLoad) {
       node: process.version,
     });
   } else if (values.mode === "reseal") {
-    openOStateDatabase({ env });
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase({ env });
+    await closeAurotroneStateDatabaseAsync();
     record({ phase: "reseal" });
   } else {
-    const { assertODatabasesReady } =
-      await import("../../src/state/o-database-preflight.js");
+    const { assertAurotroneDatabasesReady } =
+      await import("../../src/state/aurotrone-database-preflight.js");
     const { withLiveStateReads } =
       await import("../../src/state/artifact-preserving-state-reads.js");
     let counters;
@@ -360,7 +360,7 @@ registerHooks({ load(url, context, nextLoad) {
     const cpu = process.cpuUsage();
     const started = performance.now();
     await withLiveStateReads(() =>
-      assertODatabasesReady({
+      assertAurotroneDatabasesReady({
         env,
         config: JSON.parse(readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8")),
         operation: "gateway-startup",
@@ -378,6 +378,6 @@ registerHooks({ load(url, context, nextLoad) {
       counters,
       load,
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }

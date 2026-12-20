@@ -7,14 +7,14 @@ import {
 
 export function prepareChatHistoryFixture(messages: Record<string, unknown>[]) {
   const entries = messages.map((message, index) => {
-    const metadata = asOptionalRecord(message["__o"]);
+    const metadata = asOptionalRecord(message["__aurotrone"]);
     const messageId = message.messageId ?? metadata?.id ?? `fixture-message-${index}`;
     if (typeof messageId !== "string") {
       throw new Error("History fixture message ID must be a string");
     }
     return {
       messageId,
-      message: { ...message, __o: { ...metadata, id: messageId } },
+      message: { ...message, __aurotrone: { ...metadata, id: messageId } },
     };
   });
   return {

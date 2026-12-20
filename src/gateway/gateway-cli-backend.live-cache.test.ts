@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { OPluginToolFactory } from "../plugins/types.js";
+import type { AurotronePluginToolFactory } from "../plugins/types.js";
 import { GatewayClient } from "./client.js";
 import {
   CLI_ANNOUNCE_BARRIER_TOOL_NAME,
@@ -36,10 +36,10 @@ it("keeps the CLI announcement controller barrier out of child tools", async () 
     mcpSchema: false,
     announceBarrierUrl: "http://127.0.0.1:1/unused",
   });
-  const registrations: Array<AnyAgentTool | OPluginToolFactory> = [];
+  const registrations: Array<AnyAgentTool | AurotronePluginToolFactory> = [];
   const require = createRequire(import.meta.url);
   const plugin: {
-    register(api: { registerTool(tool: AnyAgentTool | OPluginToolFactory): void }): void;
+    register(api: { registerTool(tool: AnyAgentTool | AurotronePluginToolFactory): void }): void;
   } = require(path.join(pluginPath, "index.cjs"));
   plugin.register({ registerTool: (tool) => registrations.push(tool) });
   const toolsFor = (sessionKey: string) =>

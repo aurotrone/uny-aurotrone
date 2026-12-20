@@ -40,7 +40,7 @@ fs.writeFileSync(
   }),
 );
 fs.writeFileSync(
-  path.join(pluginDir, "o.plugin.json"),
+  path.join(pluginDir, "aurotrone.plugin.json"),
   JSON.stringify({
     id,
     name: "Native MCP registration fixture",
@@ -62,7 +62,7 @@ fs.writeFileSync(
     },
   }),
 );
-const configFile = path.join(stateDir, "o.json");
+const configFile = path.join(stateDir, "aurotrone.json");
 fs.writeFileSync(
   configFile,
   JSON.stringify({

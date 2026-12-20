@@ -250,10 +250,10 @@ export function createStandaloneMetadataAdapter({
       return { filename, rootDir: canonicalRoot };
     } catch { return; }
   };
-  globalThis.__oStandaloneIsEmbeddedModule = (filename) => get(imageFiles, filename) !== undefined;
-  globalThis.__oStandaloneImageStat = stat;
-  globalThis.__oStandaloneImageLstat = (filename) => stat(filename, true);
-  globalThis.__oStandaloneImageExists = (filename) => {
+  globalThis.__aurotroneStandaloneIsEmbeddedModule = (filename) => get(imageFiles, filename) !== undefined;
+  globalThis.__aurotroneStandaloneImageStat = stat;
+  globalThis.__aurotroneStandaloneImageLstat = (filename) => stat(filename, true);
+  globalThis.__aurotroneStandaloneImageExists = (filename) => {
     if (get(imageFiles, filename) !== undefined || get(imageDirectories, filename) !== undefined) return true;
     const entry = relative(filename);
     // Source-only module aliases are absent from standalone artifacts.
@@ -262,20 +262,20 @@ export function createStandaloneMetadataAdapter({
         /^extensions\\/[^/]+\\/[^/]+\\.(?:[cm]?ts|[cm]?js)$/.test(entry)) return false;
     return undefined;
   };
-  globalThis.__oStandaloneImageRealpath = (filename) => {
+  globalThis.__aurotroneStandaloneImageRealpath = (filename) => {
     if (get(imageDirectories, filename) !== undefined) return canonicalDirectory(filename);
     if (get(imageFiles, filename) === undefined) return;
     const parent = canonicalDirectory(path.dirname(filename));
     return parent && path.join(parent, path.basename(filename));
   };
-  globalThis.__oStandaloneSqliteWorkerModule = (sourceUrl) => {
+  globalThis.__aurotroneStandaloneSqliteWorkerModule = (sourceUrl) => {
     if (sourceUrl?.protocol !== "file:" || sourceUrl.search || sourceUrl.hash) return;
     const modulePath = path.resolve(fileURLToPath(sourceUrl));
     if (get(imageFiles, modulePath) === undefined) return;
     // The executable owns this module's identity; disk aliases cannot replace its code.
     return { modulePath, moduleUrl: pathToFileURL(modulePath).href };
   };
-  globalThis.__oStandaloneImageDirectory = (directory, read) => {
+  globalThis.__aurotroneStandaloneImageDirectory = (directory, read) => {
     const children = get(imageDirectories, directory);
     let existing;
     try { existing = read(); }
@@ -292,21 +292,21 @@ export function createStandaloneMetadataAdapter({
       isFIFO: () => false, isSocket: () => false,
     }))];
   };
-  globalThis.__oStandaloneImageCheck = (params) => {
+  globalThis.__aurotroneStandaloneImageCheck = (params) => {
     const selected = scope(params);
     return selected && { ok: true, path: selected.filename, rootRealPath: selected.rootDir, exists: true };
   };
-  globalThis.__oStandaloneModuleOpen = (params) =>
-    globalThis.__oStandaloneImageCheck({ rootDir: params.rootPath,
+  globalThis.__aurotroneStandaloneModuleOpen = (params) =>
+    globalThis.__aurotroneStandaloneImageCheck({ rootDir: params.rootPath,
       rootRealPath: params.rootRealPath,
       relativePath: path.relative(params.rootPath, params.filePath ?? params.absolutePath) });
-  globalThis.__oStandaloneHookEntry = (params) => {
-    if (params.source !== "o-bundled" ||
+  globalThis.__aurotroneStandaloneHookEntry = (params) => {
+    if (params.source !== "aurotrone-bundled" ||
         !/^dist(?:-runtime)?\\/bundled\\/[^/]+\\/(?:handler|index)\\.[cm]?js$/.test(relative(params.absolutePath))) return;
     const selected = scope({ rootDir: params.rootPath, relativePath: path.relative(params.rootPath, params.absolutePath) });
     return selected && { ok: true, path: selected.filename };
   };
-  globalThis.__oStandaloneImageRead = (params) => {
+  globalThis.__aurotroneStandaloneImageRead = (params) => {
     const selected = scope(params);
     const fact = selected && get(doctor, selected.filename);
     if (!fact) return;
@@ -314,7 +314,7 @@ export function createStandaloneMetadataAdapter({
     return { ok: true, path: selected.filename, rootRealPath: selected.rootDir, contents,
       hash: fact.hash, signature: { size: contents.length, mtimeMs: 0, ctimeMs: 0 } };
   };
-  globalThis.__oStandaloneDoctorHash = (filename) => get(doctor, filename)?.hash;
+  globalThis.__aurotroneStandaloneDoctorHash = (filename) => get(doctor, filename)?.hash;
 })();\n`;
   return {
     bootstrap,
@@ -328,7 +328,7 @@ export function createStandaloneMetadataAdapter({
     transform({ filename, contents }) {
       if (
         !moduleAdmissionPattern.test(contents) &&
-        !/fileContentMatches|pluginCache(?:Exists|Stat|Lstat|Realpath)Sync|readPluginCache(?:File|Directory)|checkPluginCacheEntry|collectBundledPluginPublicSurfaceArtifacts|resolveBundledPluginGeneratedPath|resolveManagedToolsMcpServerConfig|candidateDirsFromArgv1|resolveHostPackageRoot|loadHookFromDir|prepareInternalHooks|resolveMxcLauncherPath|resolveResolverScriptPath|resolveSqliteWorkerModuleUrl|normalizePathCandidate|resolveOCliEntryPath|isContainedPluginPath|findDependencyPackageDir|hasStalePersistedPluginMetadataFiles/.test(
+        !/fileContentMatches|pluginCache(?:Exists|Stat|Lstat|Realpath)Sync|readPluginCache(?:File|Directory)|checkPluginCacheEntry|collectBundledPluginPublicSurfaceArtifacts|resolveBundledPluginGeneratedPath|resolveManagedToolsMcpServerConfig|candidateDirsFromArgv1|resolveHostPackageRoot|loadHookFromDir|prepareInternalHooks|resolveMxcLauncherPath|resolveResolverScriptPath|resolveSqliteWorkerModuleUrl|normalizePathCandidate|resolveAurotroneCliEntryPath|isContainedPluginPath|findDependencyPackageDir|hasStalePersistedPluginMetadataFiles/.test(
           contents,
         )
       ) {
@@ -379,7 +379,7 @@ export function createStandaloneMetadataAdapter({
           edits.push([
             node.init.start,
             node.init.end,
-            `((manifest) => manifest === undefined ? ${slice(node.init)} : ${slice(node.init.callee.object)}.dirname(manifest))(globalThis.__oStandaloneNativeResolve(${join}(${current}, "package.json"), ${slice(node.init.arguments[2].argument)}.join("/") + "/package.json"))`,
+            `((manifest) => manifest === undefined ? ${slice(node.init)} : ${slice(node.init.callee.object)}.dirname(manifest))(globalThis.__aurotroneStandaloneNativeResolve(${join}(${current}, "package.json"), ${slice(node.init.arguments[2].argument)}.join("/") + "/package.json"))`,
           ]);
           adaptedOwners.add(owner);
         }
@@ -401,7 +401,7 @@ export function createStandaloneMetadataAdapter({
             }
             let fact;
             if (isModuleOpen) {
-              fact = `globalThis.__oStandaloneModuleOpen(${slice(options)})`;
+              fact = `globalThis.__aurotroneStandaloneModuleOpen(${slice(options)})`;
             } else {
               const absolute = options.properties.find(
                 (property) => property.key?.name === "absolutePath",
@@ -414,7 +414,7 @@ export function createStandaloneMetadataAdapter({
               if (!source) {
                 throw new Error(`Unsupported standalone hook owner: ${ownerName}`);
               }
-              fact = `globalThis.__oStandaloneHookEntry({ ...${slice(options)}, source: ${source} })`;
+              fact = `globalThis.__aurotroneStandaloneHookEntry({ ...${slice(options)}, source: ${source} })`;
               if (isHookDiscovery) {
                 fact += "?.path";
               }
@@ -470,7 +470,7 @@ export function createStandaloneMetadataAdapter({
             edits.push([
               node.start,
               node.end,
-              `(globalThis.__oStandaloneImageExists(${slice(node.arguments[0])}) ?? ${slice(node)})`,
+              `(globalThis.__aurotroneStandaloneImageExists(${slice(node.arguments[0])}) ?? ${slice(node)})`,
             ]);
           }
         }
@@ -481,14 +481,14 @@ export function createStandaloneMetadataAdapter({
             edits.push([
               node.body.start + 1,
               node.body.start + 1,
-              `\nconst __imageFact = globalThis.__oStandalone${hook}(${parameter});\nif (__imageFact !== undefined) return __imageFact;\n`,
+              `\nconst __imageFact = globalThis.__aurotroneStandalone${hook}(${parameter});\nif (__imageFact !== undefined) return __imageFact;\n`,
             ]);
           }
           if (node.id?.name === "resolveSqliteWorkerModuleUrl") {
             edits.push([
               node.body.start + 1,
               node.body.start + 1,
-              `\nconst __imageModule = globalThis.__oStandaloneSqliteWorkerModule(${parameter});\nif (__imageModule !== undefined) return __imageModule;\n`,
+              `\nconst __imageModule = globalThis.__aurotroneStandaloneSqliteWorkerModule(${parameter});\nif (__imageModule !== undefined) return __imageModule;\n`,
             ]);
             adaptedOwners.add(node);
           }
@@ -566,7 +566,7 @@ export function createStandaloneMetadataAdapter({
             edits.push([
               cachedReturn.end,
               cachedReturn.end,
-              `\nconst __imageFile = globalThis.__oStandaloneImageRead(${parameter});\nif (__imageFile !== undefined) {\n${cacheRoot.name} = ${slice(bind)}(${slice(root.init.arguments[0])}, __imageFile.rootRealPath);\n${cacheRoot.name}.files.set(${slice(cacheRead.arguments[0])}, __imageFile);\nreturn ${slice(returned.argument.callee)}(__imageFile, ${slice(returned.argument.arguments[1])});\n}\n`,
+              `\nconst __imageFile = globalThis.__aurotroneStandaloneImageRead(${parameter});\nif (__imageFile !== undefined) {\n${cacheRoot.name} = ${slice(bind)}(${slice(root.init.arguments[0])}, __imageFile.rootRealPath);\n${cacheRoot.name}.files.set(${slice(cacheRead.arguments[0])}, __imageFile);\nreturn ${slice(returned.argument.callee)}(__imageFile, ${slice(returned.argument.arguments[1])});\n}\n`,
             ]);
             adaptedOwners.add(node);
           }
@@ -583,7 +583,7 @@ export function createStandaloneMetadataAdapter({
           edits.push([
             node.start,
             node.end,
-            `globalThis.__oStandaloneImageDirectory(${slice(node.arguments[0])}, () => ${slice(node)})`,
+            `globalThis.__aurotroneStandaloneImageDirectory(${slice(node.arguments[0])}, () => ${slice(node)})`,
           ]);
         }
         if (
@@ -600,7 +600,7 @@ export function createStandaloneMetadataAdapter({
           edits.push([
             node.start,
             node.end,
-            `(globalThis.__oStandaloneImageExists(${slice(node.arguments[0])}) ?? ${slice(node)})`,
+            `(globalThis.__aurotroneStandaloneImageExists(${slice(node.arguments[0])}) ?? ${slice(node)})`,
           ]);
         }
         if (
@@ -610,15 +610,15 @@ export function createStandaloneMetadataAdapter({
           [
             "candidateDirsFromArgv1",
             "resolveHostPackageRoot",
-            "resolveOCliEntryPath",
+            "resolveAurotroneCliEntryPath",
           ].includes(owner?.id?.name)
         ) {
           edits.push([
             node.start,
             node.end,
-            `(globalThis.__oStandaloneImageRealpath(${slice(node.arguments[0])}) ?? ${slice(node)})`,
+            `(globalThis.__aurotroneStandaloneImageRealpath(${slice(node.arguments[0])}) ?? ${slice(node)})`,
           ]);
-          if (owner?.id?.name === "resolveOCliEntryPath") {
+          if (owner?.id?.name === "resolveAurotroneCliEntryPath") {
             adaptedOwners.add(owner);
           }
         }
@@ -634,7 +634,7 @@ export function createStandaloneMetadataAdapter({
           edits.push([
             node.start,
             node.end,
-            `(globalThis.__oStandaloneImageRealpath(${slice(node.arguments[0])}) ?? ${slice(node)})`,
+            `(globalThis.__aurotroneStandaloneImageRealpath(${slice(node.arguments[0])}) ?? ${slice(node)})`,
           ]);
           adaptedOwners.add(owner);
         }
@@ -653,7 +653,7 @@ export function createStandaloneMetadataAdapter({
               edits.push([
                 check.start,
                 check.end,
-                `(globalThis.__oStandaloneImageExists(${slice(check.arguments[0])}) ?? ${slice(check)})`,
+                `(globalThis.__aurotroneStandaloneImageExists(${slice(check.arguments[0])}) ?? ${slice(check)})`,
               ]);
             }
           });
@@ -686,7 +686,7 @@ export function createStandaloneMetadataAdapter({
           edits.push([
             targetDeclaration.end,
             targetDeclaration.end,
-            `\nconst __imageProjected = globalThis.__oStandaloneImageRealpath(${targetDeclaration.declarations[0].id.name});\nif (__imageProjected !== undefined) return __imageProjected;\n`,
+            `\nconst __imageProjected = globalThis.__aurotroneStandaloneImageRealpath(${targetDeclaration.declarations[0].id.name});\nif (__imageProjected !== undefined) return __imageProjected;\n`,
           ]);
           adaptedOwners.add(node);
         }
@@ -719,7 +719,7 @@ export function createStandaloneMetadataAdapter({
           edits.push([
             declaration.start,
             declaration.start,
-            `const __imageHash = globalThis.__oStandaloneDoctorHash(${node.params[0].name});\nif (__imageHash !== undefined) return __imageHash === ${node.params[1].name};\n`,
+            `const __imageHash = globalThis.__aurotroneStandaloneDoctorHash(${node.params[0].name});\nif (__imageHash !== undefined) return __imageHash === ${node.params[1].name};\n`,
           ]);
           adaptedOwners.add(node);
         }
@@ -734,7 +734,7 @@ export function createStandaloneMetadataAdapter({
             "prepareInternalHooks",
             "resolveSqliteWorkerModuleUrl",
             "normalizePathCandidate",
-            "resolveOCliEntryPath",
+            "resolveAurotroneCliEntryPath",
             "isContainedPluginPath",
             "findDependencyPackageDir",
             "hasStalePersistedPluginMetadataFiles",

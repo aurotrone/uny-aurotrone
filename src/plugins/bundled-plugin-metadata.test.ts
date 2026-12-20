@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { assert, beforeEach, describe, expect, it } from "vitest";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { collectBundledChannelConfigsCore } from "./bundled-channel-config-metadata.js";
 import { listBundledPluginMetadata } from "./bundled-plugin-metadata.js";
 import { resolveBundledPluginGeneratedPath } from "./bundled-plugin-scan.js";
@@ -40,7 +40,7 @@ function writeAlphaPlugin(pluginRoot: string, manifest: Record<string, unknown>)
     version: "0.0.1",
     aurotrone: { extensions: ["./index.ts"] },
   });
-  writeJsonFile(path.join(pluginRoot, "o.plugin.json"), {
+  writeJsonFile(path.join(pluginRoot, "aurotrone.plugin.json"), {
     id: "alpha",
     configSchema: { type: "object" },
     ...manifest,
@@ -188,7 +188,7 @@ describe("bundled plugin metadata", () => {
     const manifestRegistry = createRepoBundledManifestRegistry();
     const index = createInstalledPluginIndexForManifests(manifestRegistry);
     const channels = { telegram: { enabled: true, botToken: "test-token" } };
-    const plan = (config: OConfig) =>
+    const plan = (config: AurotroneConfig) =>
       resolveGatewayStartupPluginPlanFromRegistry({ config, env: {}, index, manifestRegistry })
         .pluginIds;
 
@@ -207,7 +207,7 @@ describe("bundled plugin metadata", () => {
   });
 
   it("prefers built generated paths when present and falls back to source paths", () => {
-    const tempRoot = createGeneratedPluginTempRoot("o-bundled-plugin-metadata-");
+    const tempRoot = createGeneratedPluginTempRoot("aurotrone-bundled-plugin-metadata-");
     const pluginRoot = path.join(tempRoot, "extensions", "plugin");
     const distPluginRoot = path.join(tempRoot, "dist", "extensions", "plugin");
 
@@ -219,7 +219,7 @@ describe("bundled plugin metadata", () => {
   });
 
   it("keeps generated entry path resolution inside bundled plugin roots", () => {
-    const tempRoot = createGeneratedPluginTempRoot("o-bundled-plugin-path-contained-");
+    const tempRoot = createGeneratedPluginTempRoot("aurotrone-bundled-plugin-path-contained-");
     const sourcePluginRoot = path.join(tempRoot, "extensions", "alpha");
     const absoluteEscape = writeEntry(tempRoot, "absolute.js");
     const absolutePluginEntry = writeEntry(sourcePluginRoot, "index.ts");
@@ -235,7 +235,7 @@ describe("bundled plugin metadata", () => {
   });
 
   it("scans direct plugin-tree overrides and resolves generated paths from that scan dir", () => {
-    const tempRoot = createGeneratedPluginTempRoot("o-bundled-plugin-direct-tree-");
+    const tempRoot = createGeneratedPluginTempRoot("aurotrone-bundled-plugin-direct-tree-");
     const pluginsDir = path.join(tempRoot, "bundled-plugins");
     const pluginRoot = path.join(pluginsDir, "alpha");
 
@@ -261,14 +261,14 @@ describe("bundled plugin metadata", () => {
   });
 
   it("reflects bundled manifest edits in the next lifecycle generation", () => {
-    const tempRoot = createGeneratedPluginTempRoot("o-bundled-plugin-fresh-");
+    const tempRoot = createGeneratedPluginTempRoot("aurotrone-bundled-plugin-fresh-");
     const pluginRoot = path.join(tempRoot, "extensions", "alpha");
 
     writeAlphaPlugin(pluginRoot, { name: "Before" });
 
     expect(listBundledPluginMetadata({ rootDir: tempRoot })[0]?.manifest.name).toBe("Before");
 
-    writeJsonFile(path.join(pluginRoot, "o.plugin.json"), {
+    writeJsonFile(path.join(pluginRoot, "aurotrone.plugin.json"), {
       id: "alpha",
       name: "After",
       configSchema: { type: "object" },

@@ -31,7 +31,7 @@ const packageJson = JSON.stringify({
 });
 
 async function sourceFixture(kind: "package" | "manifest") {
-  const root = tempDirs.make("o-template-source-");
+  const root = tempDirs.make("aurotrone-template-source-");
   const manifestPath = join(root, "AURO.md");
   const packagePath = join(root, "package.json");
   const manifest = ["---", manifestJson, "---", ""].join("\n");
@@ -110,7 +110,7 @@ describe("Template source reader", () => {
   });
 
   it("reads an unpackaged Template directory without bypassing declared package metadata", async () => {
-    const root = tempDirs.make("o-standalone-template-");
+    const root = tempDirs.make("aurotrone-standalone-template-");
     const source = join(root, "AURO.md");
     await writeFile(
       source,
@@ -128,7 +128,7 @@ describe("Template source reader", () => {
   });
 
   it("rejects a body with a case-folded nested workspace collision", async () => {
-    const root = tempDirs.make("o-template-markdown-soul-hierarchy-");
+    const root = tempDirs.make("aurotrone-template-markdown-soul-hierarchy-");
     const manifestPath = join(root, "AURO.md");
     await writeFile(
       manifestPath,
@@ -150,7 +150,7 @@ describe("Template source reader", () => {
       workspace: { files: [{ source: "package.json", path: "SOUL.md/child" }] },
     });
     assert(parsed.ok, "expected fixture manifest to parse");
-    const root = tempDirs.make("o-template-markdown-soul-direct-plan-");
+    const root = tempDirs.make("aurotrone-template-markdown-soul-direct-plan-");
     await writeFile(join(root, "package.json"), "{}", "utf8");
     const plan = await buildTemplateAddPlan({
       manifest: parsed.manifest,
@@ -178,7 +178,7 @@ describe("Template source reader", () => {
   });
 
   it("rejects a hardlinked AURO.md before planning", async () => {
-    const root = tempDirs.make("o-template-markdown-hardlink-");
+    const root = tempDirs.make("aurotrone-template-markdown-hardlink-");
     const original = join(root, "original.md");
     const manifestPath = join(root, "AURO.md");
     await writeFile(original, markdown("---\nPortable soul\n"), "utf8");
@@ -201,7 +201,7 @@ describe("Template source reader", () => {
   ])(
     "rejects HEARTBEAT.md that Add cannot import as cron scratch from $name",
     async ({ workspace }) => {
-      const root = tempDirs.make("o-template-heartbeat-");
+      const root = tempDirs.make("aurotrone-template-heartbeat-");
       await writeFile(join(root, "AURO.md"), markdown(`workspace:\n${workspace}---\n`));
       const heartbeat = join(root, "hb.md");
 

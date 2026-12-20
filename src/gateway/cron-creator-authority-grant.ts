@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { cloneCronRuntimeAuthority, type CronRuntimeAuthority } from "../cron/runtime-authority.js";
 import {
   normalizeCronScheduledToolCallerOrigin,
@@ -23,7 +23,7 @@ import type {
 } from "./cron-creator-authority-grant.types.js";
 
 export function isCronModelManagementAllowed(
-  config: OConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
+  config: AurotroneConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
 ): boolean {
   return config?.tools?.gatewayPolicy?.automations?.scope !== "caller";
 }

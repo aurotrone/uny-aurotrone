@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   createSessionEntryWithTranscript,
   prepareSessionEntryMutationDatabases,
@@ -33,9 +33,9 @@ const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 
 function fixture() {
-  const env = { AUROTRONE_STATE_DIR: `/tmp/o-memory-entry-${randomUUID()}` };
+  const env = { AUROTRONE_STATE_DIR: `/tmp/aurotrone-memory-entry-${randomUUID()}` };
   const agentId = "main";
-  const storePath = resolveIncognitoOAgentSqlitePath({ agentId, env });
+  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
   const sessionKey = "agent:main:dashboard:incognito-read";
   return {
     scope: { agentId, storePath, sessionKey, env },

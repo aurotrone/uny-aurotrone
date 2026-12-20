@@ -87,7 +87,7 @@ it(
       expect(
         messages.find((m) => messageRole(m) === "user" && messageText(m) === "Portrait photo"),
       ).toMatchObject({
-        __o: { media: [{ width: 296, height: 640 }] },
+        __aurotrone: { media: [{ width: 296, height: 640 }] },
       });
     } finally {
       client?.stop();

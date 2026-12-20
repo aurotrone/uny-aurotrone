@@ -39,7 +39,7 @@ vi.mock("../auto-reply/reply/queue/drain.js", () => {
 import { getRuntimeConfig } from "../config/config.js";
 import { runExclusiveSessionStoreWrite } from "../config/sessions/store-writer.js";
 import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayWorkerPlacementLocalDispatchBarrier } from "./server-worker-placement-local-dispatch.js";
 import {
   createGatewayWorkerPlacementMoveBarrier,
@@ -79,7 +79,7 @@ const abandonmentErrors = {
 
 type MoveTarget = Awaited<ReturnType<typeof resolveGatewaySessionStoreTargetInWorker>>;
 async function withMoveSession(run: (target: MoveTarget) => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const target = await resolveGatewaySessionStoreTargetInWorker({
       cfg: {},
       key: session.sessionKey,
@@ -128,7 +128,7 @@ describe("worker placement move destination", () => {
   )(
     "$action preserves another agent's controller work under the global key ($authority authority)",
     async ({ action, authority }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const { sessionKey, sessionId, agentId } = researchSession;
         let committed = false;
         const assertAuthority = () => {
@@ -141,7 +141,7 @@ describe("worker placement move destination", () => {
           canonicalKey: sessionKey,
           store: {},
           storeKeys: [sessionKey],
-          storePath: "/tmp/o-worker-placement-research.sqlite",
+          storePath: "/tmp/aurotrone-worker-placement-research.sqlite",
         };
         moveDestinationMocks.resolveGatewaySessionTarget.mockReturnValueOnce(target);
         moveDestinationMocks.resolveSessionTarget.mockResolvedValueOnce({
@@ -155,7 +155,7 @@ describe("worker placement move destination", () => {
           [Symbol.dispose]: () => {},
         });
         const effects: string[] = [];
-        const mainStorePath = "/tmp/o-worker-placement-main.sqlite";
+        const mainStorePath = "/tmp/aurotrone-worker-placement-main.sqlite";
         const mainAdmission = await beginSessionEffect({
           scope: mainStorePath,
           identities: [sessionKey, "main-global"],

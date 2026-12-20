@@ -14,10 +14,10 @@ const iosSourceRoots = [
 ];
 
 const sharedSourceRoots = [
-  path.join("..", "shared", "OKit", "Sources", "OChatUI"),
-  path.join("..", "shared", "OKit", "Sources", "OKit"),
-  path.join("..", "shared", "OKit", "Sources", "ONativeState"),
-  path.join("..", "shared", "OKit", "Sources", "OProtocol"),
+  path.join("..", "shared", "AurotroneKit", "Sources", "AurotroneChatUI"),
+  path.join("..", "shared", "AurotroneKit", "Sources", "AurotroneKit"),
+  path.join("..", "shared", "AurotroneKit", "Sources", "AurotroneNativeState"),
+  path.join("..", "shared", "AurotroneKit", "Sources", "AurotroneProtocol"),
   path.join("..", "swabble", "Sources", "SwabbleKit"),
 ];
 

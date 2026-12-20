@@ -94,6 +94,6 @@ Most failures here are not exotic exploits - they are "someone messaged the bot 
 
 Found a vulnerability in Aurotrone? Report responsibly:
 
-1. Email: [security@o.ai](mailto:security@o.ai)
+1. Email: [security@aurotrone.ai](mailto:security@aurotrone.ai)
 2. Do not post publicly until fixed.
 3. We will credit you (unless you prefer anonymity).

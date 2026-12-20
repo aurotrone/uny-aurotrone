@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { rollbackChatGptImportRun } from "./chatgpt-import.js";
 import { configureMemoryWikiCompiledCacheStore } from "./compiled-cache.js";
@@ -30,8 +30,8 @@ const rootControl = vi.hoisted(() => ({
   lists: [] as Array<{ rootDir: string; calls: [string, ...unknown[]][] }>,
 }));
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   const { observeRootMoves } = await import("./guarded-root.test-support.js");
   return {
     ...actual,

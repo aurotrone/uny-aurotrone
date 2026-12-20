@@ -46,8 +46,8 @@ import {
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
   getIndeterminateAgentDatabaseId,
-  getODatabaseReadinessFailure,
-} from "../../state/o-database-preflight.js";
+  getAurotroneDatabaseReadinessFailure,
+} from "../../state/aurotrone-database-preflight.js";
 import { VERSION } from "../../version.js";
 import { measureGatewayBootstrapStep } from "../startup-trace.js";
 import { automaticallyCleanUpdateRecovery } from "./automatic-cleanup.js";
@@ -191,7 +191,7 @@ export async function updateMigrateCommand(backupRoot: string): Promise<void> {
         [
           getIndeterminateAgentDatabaseId(row),
           row.path,
-          getODatabaseReadinessFailure(row),
+          getAurotroneDatabaseReadinessFailure(row),
         ] as const,
     ),
     ...(preflight.agentRefusals ?? []).map(

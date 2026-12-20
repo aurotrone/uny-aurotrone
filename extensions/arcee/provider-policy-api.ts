@@ -1,4 +1,4 @@
-import type { ProviderNormalizeModelCatalogIdContext } from "o/plugin-sdk/provider-model-types";
+import type { ProviderNormalizeModelCatalogIdContext } from "aurotrone/plugin-sdk/provider-model-types";
 
 export function normalizeModelCatalogId({
   provider,

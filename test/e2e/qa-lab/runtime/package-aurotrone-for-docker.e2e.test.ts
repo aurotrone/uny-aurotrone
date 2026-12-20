@@ -25,13 +25,13 @@ import {
 } from "../../../../scripts/package-manifest.mjs";
 import {
   buildPackageArtifacts,
-  packOPackageForDocker,
+  packAurotronePackageForDocker,
   parseArgs,
   prepareBundledAiRuntimePackage,
   runCaptureForTest,
   runCommandForTest,
   writePackageInventoryForDocker,
-} from "../../../../scripts/package-o-for-docker.mts";
+} from "../../../../scripts/package-aurotrone-for-docker.mts";
 import { maybeRepairPluginRegistryState } from "../../../../src/commands/doctor-plugin-registry.js";
 import {
   createCurrentIndexWithNpmRecord,
@@ -42,7 +42,7 @@ import {
 import { listDirectoryTreeStrictSync } from "../../../../src/infra/directory-walk.js";
 import { resolveInstalledPluginIndexStorePath } from "../../../../src/plugins/installed-plugin-index-store-path.js";
 import { writePersistedInstalledPluginIndex } from "../../../../src/plugins/installed-plugin-index-store-write.js";
-import { closeOStateDatabaseByPathAsync } from "../../../../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../../../src/state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../../../src/test-utils/env.js";
 import { createDeferred, withinTest } from "../../../helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
@@ -100,14 +100,14 @@ function installFixtureManifestLifecycle(sourceDir: string) {
 }
 
 function createSelectedPluginPackageFixture(runtimeExtension = ".js") {
-  const sourceDir = createPackageSourceFixture("o-selected-plugin-source-");
-  const outputDir = tempDirs.make("o-selected-plugin-output-");
+  const sourceDir = createPackageSourceFixture("aurotrone-selected-plugin-source-");
+  const outputDir = tempDirs.make("aurotrone-selected-plugin-output-");
   const packageJson = {
     name: "aurotrone",
     version: "2026.8.1",
     files: [
       "dist",
-      ".o-lifecycle-pending",
+      ".aurotrone-lifecycle-pending",
       "!dist/extensions/demo/**",
       "!dist/extensions/other/**",
       "!dist/extensions/*/node_modules/**",
@@ -130,14 +130,14 @@ function createSelectedPluginPackageFixture(runtimeExtension = ".js") {
   const files = {
     "package.json": JSON.stringify(packageJson),
     "extensions/demo/package.json": JSON.stringify(pluginPackage),
-    "extensions/demo/o.plugin.json": '{"id":"demo","configSchema":{"type":"object"}}',
+    "extensions/demo/aurotrone.plugin.json": '{"id":"demo","configSchema":{"type":"object"}}',
     "extensions/demo/index.ts": "export {};",
     "extensions/demo/worker.ts": "export {};",
     "dist/extensions/demo/package.json": JSON.stringify({
       ...pluginPackage,
-      aurotrone: { ...pluginPackage.o, extensions: [`./index${runtimeExtension}`] },
+      aurotrone: { ...pluginPackage.aurotrone, extensions: [`./index${runtimeExtension}`] },
     }),
-    "dist/extensions/demo/o.plugin.json": '{"id":"demo","configSchema":{"type":"object"}}',
+    "dist/extensions/demo/aurotrone.plugin.json": '{"id":"demo","configSchema":{"type":"object"}}',
     [`dist/extensions/demo/index${runtimeExtension}`]:
       'export { value } from "../../shared-runtime.js";',
     [`dist/extensions/demo/worker${runtimeExtension}`]: "export {};",
@@ -298,7 +298,7 @@ async function waitForExit(
   });
 }
 
-describe("package-o-for-docker", () => {
+describe("package-aurotrone-for-docker", () => {
   it.each([
     { pnpmPack: false, rootDecoy: true },
     { pnpmPack: true, rootDecoy: true },
@@ -306,7 +306,7 @@ describe("package-o-for-docker", () => {
     "packs a selected plugin's patched bundle and installed dependency closure (pnpm=$pnpmPack, root copy=$rootDecoy)",
     async ({ pnpmPack, rootDecoy }) => {
       const { sourceDir, outputDir, pluginPackage } = createSelectedPluginPackageFixture();
-      const codecStore = tempDirs.make("o-plugin-codec-store-");
+      const codecStore = tempDirs.make("aurotrone-plugin-codec-store-");
       const codecRoot = path.join(codecStore, "node_modules/fixture-codec");
       const supportRoot = path.join(codecStore, "node_modules/codec-support");
       const pluginRoot = path.join(sourceDir, "extensions/demo");
@@ -325,7 +325,7 @@ describe("package-o-for-docker", () => {
           JSON.stringify({
             ...selectedManifest,
             aurotrone: {
-              ...selectedManifest.o,
+              ...selectedManifest.aurotrone,
               extensions: [relative.startsWith("dist/") ? "./index.js" : "./index.ts"],
             },
           }),
@@ -377,12 +377,12 @@ describe("package-o-for-docker", () => {
         fs.linkSync(path.join(decoy, "index.cjs"), path.join(codecStore, "cached-index.cjs"));
       }
       const originalLink = fs.readlinkSync(codecLink);
-      const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+      const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipMetadataLifecycle,
         pnpmPack,
         bundlePlugins: ["demo"],
       });
-      const extractDir = tempDirs.make("o-plugin-codec-extract-");
+      const extractDir = tempDirs.make("aurotrone-plugin-codec-extract-");
       await tar.x({ file: tarball, cwd: extractDir });
       const packedRoot = path.join(extractDir, "package");
       const { createRequire } = await import("node:module");
@@ -404,17 +404,17 @@ describe("package-o-for-docker", () => {
 
   it("converges an existing same-version npm plugin onto the selected distribution", async () => {
     const { sourceDir, outputDir, files, pluginPackage } = createSelectedPluginPackageFixture();
-    const selected = await packOPackageForDocker(sourceDir, outputDir, {
+    const selected = await packAurotronePackageForDocker(sourceDir, outputDir, {
       ...skipMetadataLifecycle,
       bundlePlugins: ["demo"],
     });
-    const extractDir = tempDirs.make("o-selected-plugin-convergence-");
+    const extractDir = tempDirs.make("aurotrone-selected-plugin-convergence-");
     await tar.x({ file: selected, cwd: extractDir });
     const pluginRoot = path.join(extractDir, "package/dist/extensions/demo");
     const packedPackage = JSON.parse(
       fs.readFileSync(path.join(pluginRoot, "package.json"), "utf8"),
     );
-    const stateDir = tempDirs.make("o-selected-plugin-state-");
+    const stateDir = tempDirs.make("aurotrone-selected-plugin-state-");
     const managed = createManagedNpmPlugin({
       stateDir,
       id: "demo",
@@ -443,7 +443,7 @@ describe("package-o-for-docker", () => {
             origin: "bundled",
             packageName: packedPackage.name,
             packageVersion: packedPackage.version,
-            packageManifest: packedPackage.o,
+            packageManifest: packedPackage.aurotrone,
           },
         ],
         prompter: { shouldRepair: true },
@@ -460,7 +460,7 @@ describe("package-o-for-docker", () => {
         fs.readFileSync(path.join(sourceDir, "dist/extensions/demo/package.json"), "utf8"),
       ).toBe(files["dist/extensions/demo/package.json"]);
     } finally {
-      await closeOStateDatabaseByPathAsync(
+      await closeAurotroneStateDatabaseByPathAsync(
         resolveInstalledPluginIndexStorePath({ stateDir }),
       );
     }
@@ -494,14 +494,14 @@ describe("package-o-for-docker", () => {
       const options = {
         ...skipMetadataLifecycle,
       };
-      const selected = await packOPackageForDocker(sourceDir, outputDir, {
+      const selected = await packAurotronePackageForDocker(sourceDir, outputDir, {
         ...options,
         bundlePlugins: ["demo"],
       });
-      const extractDir = tempDirs.make("o-selected-plugin-extract-");
+      const extractDir = tempDirs.make("aurotrone-selected-plugin-extract-");
       await tar.x({ file: selected, cwd: extractDir });
       const packedRoot = path.join(extractDir, "package");
-      expect(fs.readFileSync(path.join(packedRoot, ".o-lifecycle-pending"), "utf8")).toBe(
+      expect(fs.readFileSync(path.join(packedRoot, ".aurotrone-lifecycle-pending"), "utf8")).toBe(
         "pending\n",
       );
       expect(
@@ -528,13 +528,13 @@ describe("package-o-for-docker", () => {
         PACKAGE_DIST_CONTENT_INVENTORY_RELATIVE_PATH,
         "dist/shared-runtime.js",
       ]);
-      expect(fs.existsSync(path.join(sourceDir, ".o-lifecycle-pending"))).toBe(false);
+      expect(fs.existsSync(path.join(sourceDir, ".aurotrone-lifecycle-pending"))).toBe(false);
       expect(fs.readFileSync(contentInventoryPath)).toEqual(originalContentInventory);
 
-      const ordinary = await packOPackageForDocker(sourceDir, outputDir, options);
+      const ordinary = await packAurotronePackageForDocker(sourceDir, outputDir, options);
       const ordinaryEntries: string[] = [];
       await tar.t({ file: ordinary, onentry: (entry) => ordinaryEntries.push(entry.path) });
-      expect(ordinaryEntries).toContain("package/.o-lifecycle-pending");
+      expect(ordinaryEntries).toContain("package/.aurotrone-lifecycle-pending");
       expect(
         ordinaryEntries.some((entry) => entry.startsWith("package/dist/extensions/demo/")),
       ).toBe(false);
@@ -555,7 +555,7 @@ describe("package-o-for-docker", () => {
   it.skipIf(process.platform === "win32").each(["pnpm", "corepack"])(
     "resolves pnpm from POSIX PATH through %s without inheriting another runner",
     async (tool) => {
-      const tempDir = tempDirs.make("o-package-corepack-runner-");
+      const tempDir = tempDirs.make("aurotrone-package-corepack-runner-");
       const bin = path.join(tempDir, "bin");
       const inherited = path.join(tempDir, "inherited", "pnpm");
       fs.mkdirSync(bin);
@@ -584,7 +584,7 @@ describe("package-o-for-docker", () => {
   it.runIf(process.platform === "win32")(
     "runs pnpm.cmd through the portable runner on Windows",
     async () => {
-      const tempDir = tempDirs.make("o-package-pnpm-runner-");
+      const tempDir = tempDirs.make("aurotrone-package-pnpm-runner-");
       fs.writeFileSync(
         path.join(tempDir, "pnpm.cmd"),
         '@echo off\r\nif "%~1"=="probe" echo package-pnpm-runner-ok\r\n',
@@ -612,7 +612,7 @@ describe("package-o-for-docker", () => {
   it.runIf(process.platform === "win32")(
     "kills pnpm.cmd descendants when the package command times out",
     async ({ signal }) => {
-      const tempDir = tempDirs.make("o-package-pnpm-timeout-");
+      const tempDir = tempDirs.make("aurotrone-package-pnpm-timeout-");
       const childPidPath = path.join(tempDir, "child.pid");
       const childScriptPath = path.join(tempDir, "child.cjs");
       fs.writeFileSync(
@@ -695,7 +695,7 @@ describe("package-o-for-docker", () => {
       throw new Error("unexpected pack");
     });
     await expect(
-      packOPackageForDocker(sourceDir, outputDir, {
+      packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipMetadataLifecycle,
         prepareBundledAiRuntime: skipBundledAiRuntime,
         bundlePlugins: ["demo"],
@@ -716,7 +716,7 @@ describe("package-o-for-docker", () => {
     const { sourceDir, outputDir, files } = createSelectedPluginPackageFixture();
     const runCaptureImpl = vi.fn();
     await expect(
-      packOPackageForDocker(sourceDir, outputDir, {
+      packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipMetadataLifecycle,
         bundlePlugins: [id],
         runCaptureImpl,
@@ -742,7 +742,7 @@ describe("package-o-for-docker", () => {
         fs.writeFileSync(packagePath, JSON.stringify(metadata));
       }
       await expect(
-        packOPackageForDocker(sourceDir, outputDir, {
+        packAurotronePackageForDocker(sourceDir, outputDir, {
           ...skipMetadataLifecycle,
           bundlePlugins: ["demo"],
         }),
@@ -767,7 +767,7 @@ describe("package-o-for-docker", () => {
       throw new Error("pack rejected");
     });
     await expect(
-      packOPackageForDocker(sourceDir, outputDir, {
+      packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipMetadataLifecycle,
         bundlePlugins: ["demo"],
         runCaptureImpl,
@@ -783,8 +783,8 @@ describe("package-o-for-docker", () => {
     expect(
       JSON.parse(fs.readFileSync(path.join(sourceDir, "dist/postinstall-inventory.json"), "utf8")),
     ).toEqual([PACKAGE_DIST_CONTENT_INVENTORY_RELATIVE_PATH, "dist/shared-runtime.js"]);
-    expect(fs.existsSync(path.join(sourceDir, "dist/o-install-guard"))).toBe(false);
-    expect(fs.existsSync(path.join(sourceDir, ".o-lifecycle-pending"))).toBe(false);
+    expect(fs.existsSync(path.join(sourceDir, "dist/aurotrone-install-guard"))).toBe(false);
+    expect(fs.existsSync(path.join(sourceDir, ".aurotrone-lifecycle-pending"))).toBe(false);
     expect(fs.readFileSync(contentInventoryPath)).toEqual(originalContentInventory);
   });
 
@@ -812,7 +812,7 @@ describe("package-o-for-docker", () => {
           if (
             failurePhase === "preparation" &&
             target === inventoryPath &&
-            JSON.parse(fs.readFileSync(pluginPath, "utf8")).o.build.bundledDist === true
+            JSON.parse(fs.readFileSync(pluginPath, "utf8")).aurotrone.build.bundledDist === true
           ) {
             throw new Error("selected inventory preparation failed");
           }
@@ -820,7 +820,7 @@ describe("package-o-for-docker", () => {
         });
       try {
         await expect(
-          packOPackageForDocker(sourceDir, outputDir, {
+          packAurotronePackageForDocker(sourceDir, outputDir, {
             ...skipTarballModeNormalization,
             prepareDocsMap: preparePackageDocsMap,
             restoreDocsMap: restorePackageDocsMap,
@@ -828,8 +828,8 @@ describe("package-o-for-docker", () => {
             restoreChangelog: async () => {},
             bundlePlugins: ["demo"],
             runCaptureImpl: async () => {
-              fs.writeFileSync(path.join(outputDir, "o-2026.8.1.tgz"), "package");
-              return "o-2026.8.1.tgz\n";
+              fs.writeFileSync(path.join(outputDir, "aurotrone-2026.8.1.tgz"), "package");
+              return "aurotrone-2026.8.1.tgz\n";
             },
           }),
         ).rejects.toThrow();
@@ -844,7 +844,7 @@ describe("package-o-for-docker", () => {
   );
 
   it("loads from a trusted harness checkout without installed dependencies", async ({ signal }) => {
-    const tempRoot = tempDirs.make("o-package-harness-");
+    const tempRoot = tempDirs.make("aurotrone-package-harness-");
     let child: ReturnType<typeof spawn> | undefined;
     const copiedFiles = [
       ...collectPackageRootModules([
@@ -853,7 +853,7 @@ describe("package-o-for-docker", () => {
       ]),
       "packages/normalization-core/src/number-coercion.ts",
       "packages/normalization-core/src/string-coerce.ts",
-      "scripts/package-o-for-docker.mts",
+      "scripts/package-aurotrone-for-docker.mts",
       "scripts/package-changelog.mjs",
       "scripts/package-docs-map.mjs",
       "scripts/package-source-dependencies.mjs",
@@ -875,7 +875,7 @@ describe("package-o-for-docker", () => {
       "scripts/lib/optional-bundled-clusters.mjs",
       "scripts/lib/output-root-guard.mjs",
       "scripts/lib/package-lifecycle-marker.mjs",
-      "scripts/lib/packed-o-tarballs.mts",
+      "scripts/lib/packed-aurotrone-tarballs.mts",
       "scripts/lib/record-shared.mjs",
       "scripts/lib/release-changelog.mjs",
       "scripts/lib/release-context.mjs",
@@ -900,7 +900,7 @@ describe("package-o-for-docker", () => {
         [
           "--import",
           tsxImport,
-          path.join(tempRoot, "scripts/package-o-for-docker.mts"),
+          path.join(tempRoot, "scripts/package-aurotrone-for-docker.mts"),
           "--invalid",
         ],
         { cwd: tempRoot, signal, stdio: ["ignore", "ignore", "pipe"] },
@@ -931,7 +931,7 @@ describe("package-o-for-docker", () => {
   });
 
   it("writes inventory for a frozen source checkout without the trusted helper", async () => {
-    const sourceDir = tempDirs.make("o-package-frozen-source-");
+    const sourceDir = tempDirs.make("aurotrone-package-frozen-source-");
     fs.mkdirSync(path.join(sourceDir, "dist"), { recursive: true });
     fs.mkdirSync(path.join(sourceDir, "scripts"), { recursive: true });
     fs.mkdirSync(path.join(sourceDir, "node_modules", "tsx"), { recursive: true });
@@ -984,18 +984,18 @@ describe("package-o-for-docker", () => {
 
   it("rejects package artifact output names that escape the output directory", () => {
     for (const outputName of [
-      "../o-current.tgz",
-      "nested/o-current.tgz",
-      "o-current.zip",
-      ".o-current.tgz",
+      "../aurotrone-current.tgz",
+      "nested/aurotrone-current.tgz",
+      "aurotrone-current.zip",
+      ".aurotrone-current.tgz",
     ]) {
       expect(() => parseArgs(["--output-name", outputName])).toThrow(
         `--output-name must be a tarball filename, not a path: ${outputName}`,
       );
     }
 
-    expect(parseArgs(["--output-name", "o-current.tar.gz"]).outputName).toBe(
-      "o-current.tar.gz",
+    expect(parseArgs(["--output-name", "aurotrone-current.tar.gz"]).outputName).toBe(
+      "aurotrone-current.tar.gz",
     );
   });
 
@@ -1010,7 +1010,7 @@ describe("package-o-for-docker", () => {
   ])(
     "uses the source build entrypoint for $mode packages",
     async ({ args: packageArgs, inheritedSkipDts, expectedSkipDts }) => {
-      const sourceDir = tempDirs.make("o-package-build-source-");
+      const sourceDir = tempDirs.make("aurotrone-package-build-source-");
       const calls: Array<{
         command: string;
         args: string[];
@@ -1102,8 +1102,8 @@ describe("package-o-for-docker", () => {
   );
 
   it("keeps root package exclusions in parity with reused private QA build inventory", async () => {
-    const sourceDir = createPackageSourceFixture("o-package-qa-exclusions-source-");
-    const outputDir = tempDirs.make("o-package-qa-exclusions-output-");
+    const sourceDir = createPackageSourceFixture("aurotrone-package-qa-exclusions-source-");
+    const outputDir = tempDirs.make("aurotrone-package-qa-exclusions-output-");
     const { files, version } = JSON.parse(
       fs.readFileSync(new URL("../../../../package.json", import.meta.url), "utf8"),
     ) as { files: string[]; version: string };
@@ -1118,10 +1118,10 @@ describe("package-o-for-docker", () => {
       fs.writeFileSync(path.join(sourceDir, file), "export {};\n");
     }
 
-    const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+    const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
       ...skipMetadataLifecycle,
     });
-    const extractDir = tempDirs.make("o-package-qa-exclusions-extract-");
+    const extractDir = tempDirs.make("aurotrone-package-qa-exclusions-extract-");
     await tar.x({ file: tarball, cwd: extractDir });
     const packedDist = path.join(extractDir, "package/dist");
     const inventory = JSON.parse(
@@ -1145,8 +1145,8 @@ describe("package-o-for-docker", () => {
   });
 
   it("omits stale hashed dist output when frozen sources expose only their own build", async () => {
-    const sourceDir = createPackageSourceFixture("o-package-clean-dist-source-");
-    const outputDir = tempDirs.make("o-package-clean-dist-output-");
+    const sourceDir = createPackageSourceFixture("aurotrone-package-clean-dist-source-");
+    const outputDir = tempDirs.make("aurotrone-package-clean-dist-output-");
     const stalePath = path.join(sourceDir, "dist", "runtime-OLDHASH.js");
     fs.mkdirSync(path.dirname(stalePath));
     fs.writeFileSync(stalePath, "export const stale = true;\n");
@@ -1168,7 +1168,7 @@ describe("package-o-for-docker", () => {
     );
 
     await buildPackageArtifacts(sourceDir);
-    const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+    const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
       ...skipMetadataLifecycle,
     });
     const entries: string[] = [];
@@ -1184,8 +1184,8 @@ describe("package-o-for-docker", () => {
   it.each([false, true])(
     "packs hardlinked bundled assets as regular files (pnpm=%s)",
     async (pnpmPack) => {
-      const sourceDir = createPackageSourceFixture("o-package-hardlinks-source-");
-      const outputDir = tempDirs.make("o-package-hardlinks-output-");
+      const sourceDir = createPackageSourceFixture("aurotrone-package-hardlinks-source-");
+      const outputDir = tempDirs.make("aurotrone-package-hardlinks-output-");
       const bundleDir = path.join(sourceDir, "node_modules/fixture-bundle");
       fs.mkdirSync(bundleDir);
       fs.mkdirSync(path.join(sourceDir, "dist"));
@@ -1209,7 +1209,7 @@ describe("package-o-for-docker", () => {
       fs.writeFileSync(path.join(bundleDir, assets[0]), contents);
       fs.linkSync(path.join(bundleDir, assets[0]), path.join(bundleDir, assets[1]));
 
-      const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+      const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipDocsMapLifecycle,
         pnpmPack,
         prepareChangelog: async () => {},
@@ -1217,7 +1217,7 @@ describe("package-o-for-docker", () => {
       });
       const types = new Map<string, string>();
       await tar.t({ file: tarball, onentry: (entry) => types.set(entry.path, entry.type) });
-      const extracted = tempDirs.make("o-package-hardlinks-extracted-");
+      const extracted = tempDirs.make("aurotrone-package-hardlinks-extracted-");
       await tar.x({ file: tarball, cwd: extracted });
       for (const asset of assets) {
         const relativePath = `package/node_modules/fixture-bundle/${asset}`;
@@ -1231,26 +1231,26 @@ describe("package-o-for-docker", () => {
   it.skipIf(process.platform === "win32").each([false, true])(
     "reports portable artifacts from owner-only sources (pnpm=%s)",
     async (pnpmPack) => {
-      const sourceDir = createPackageSourceFixture("o-package-modes-source-");
-      const outputDir = tempDirs.make("o-package-modes-output-");
+      const sourceDir = createPackageSourceFixture("aurotrone-package-modes-source-");
+      const outputDir = tempDirs.make("aurotrone-package-modes-output-");
       const distDir = path.join(sourceDir, "dist");
       fs.mkdirSync(distDir, { mode: 0o700 });
       fs.writeFileSync(path.join(distDir, "index.js"), "export {};\n", { mode: 0o600 });
-      fs.writeFileSync(path.join(sourceDir, "o.mjs"), "#!/usr/bin/env node\n", {
+      fs.writeFileSync(path.join(sourceDir, "aurotrone.mjs"), "#!/usr/bin/env node\n", {
         mode: 0o700,
       });
       fs.writeFileSync(
         path.join(sourceDir, "package.json"),
         `${JSON.stringify({
-          bin: { aurotrone: "o.mjs" },
-          files: ["dist", "o.mjs"],
+          bin: { aurotrone: "aurotrone.mjs" },
+          files: ["dist", "aurotrone.mjs"],
           name: "aurotrone",
           packageManager: JSON.parse(fs.readFileSync("package.json", "utf8")).packageManager,
           version: "2026.8.26",
         })}\n`,
       );
 
-      const callerNpmCache = tempDirs.make("o-package-modes-npm-cache-");
+      const callerNpmCache = tempDirs.make("aurotrone-package-modes-npm-cache-");
       let packedBytes: Buffer | undefined;
       const tarball = await withEnvAsync(
         {
@@ -1260,9 +1260,9 @@ describe("package-o-for-docker", () => {
           AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS: "20000",
         },
         async () =>
-          packOPackageForDocker(sourceDir, outputDir, {
+          packAurotronePackageForDocker(sourceDir, outputDir, {
             ...skipDocsMapLifecycle,
-            outputName: "o-current.tgz",
+            outputName: "aurotrone-current.tgz",
             ...(pnpmPack
               ? {
                   pnpmPack: true,
@@ -1270,7 +1270,7 @@ describe("package-o-for-docker", () => {
                     const umask = process.umask(0o077);
                     try {
                       const output = await runCaptureForTest(...args);
-                      packedBytes = fs.readFileSync(path.join(outputDir, "o-2026.8.26.tgz"));
+                      packedBytes = fs.readFileSync(path.join(outputDir, "aurotrone-2026.8.26.tgz"));
                       return output;
                     } finally {
                       process.umask(umask);
@@ -1311,11 +1311,11 @@ describe("package-o-for-docker", () => {
       });
       expect([...extendedAttributeHeaders]).toEqual([]);
       expect(entryModes.get("package/dist/index.js")).toBe(0o644);
-      expect(entryModes.get("package/o.mjs")).toBe(0o755);
+      expect(entryModes.get("package/aurotrone.mjs")).toBe(0o755);
       expect(entryModes.get("package/package.json")).toBe(0o644);
       if (pnpmPack) {
         expect(bytes).toEqual(packedBytes);
-        const installDir = tempDirs.make("o-package-modes-installed-");
+        const installDir = tempDirs.make("aurotrone-package-modes-installed-");
         await runCommandForTest(
           "npm",
           [
@@ -1334,11 +1334,11 @@ describe("package-o-for-docker", () => {
           sourceDir,
           { timeoutMs: 20_000 },
         );
-        const installed = path.join(installDir, "node_modules/o");
+        const installed = path.join(installDir, "node_modules/aurotrone");
         expect(fs.readFileSync(path.join(installed, "dist/index.js"), "utf8")).toBe("export {};\n");
         expect(fs.statSync(path.join(installed, "dist")).mode & 0o555).toBe(0o555);
-        expect(fs.statSync(path.join(installed, "o.mjs")).mode & 0o555).toBe(0o555);
-        expect(fs.readdirSync(outputDir)).toEqual(["o-current.tgz"]);
+        expect(fs.statSync(path.join(installed, "aurotrone.mjs")).mode & 0o555).toBe(0o555);
+        expect(fs.readdirSync(outputDir)).toEqual(["aurotrone-current.tgz"]);
         return;
       }
       const receipt = JSON.parse(fs.readFileSync(path.join(outputDir, "pack.json"), "utf8"));
@@ -1353,7 +1353,7 @@ describe("package-o-for-docker", () => {
         }),
       ]);
       expect(receipt[0].files).toHaveLength(files.length);
-      expect(fs.readdirSync(outputDir).toSorted()).toEqual(["o-current.tgz", "pack.json"]);
+      expect(fs.readdirSync(outputDir).toSorted()).toEqual(["aurotrone-current.tgz", "pack.json"]);
       const cachedArtifactCopies = listDirectoryTreeStrictSync(callerNpmCache)
         .map((walkEntry) => walkEntry.relativePath)
         .map((entry) => path.join(callerNpmCache, entry))
@@ -1363,8 +1363,8 @@ describe("package-o-for-docker", () => {
   );
 
   it("bundles and restores the separately packed AI runtime", async () => {
-    const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-ai-source-"));
-    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-ai-output-"));
+    const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-ai-source-"));
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-ai-output-"));
     const packageJsonPath = path.join(sourceDir, "package.json");
     const originalPackageJson = `${JSON.stringify(
       {
@@ -1382,7 +1382,7 @@ describe("package-o-for-docker", () => {
       null,
       2,
     )}\n`;
-    const installedAiPath = path.join(sourceDir, "node_modules", "@o", "ai");
+    const installedAiPath = path.join(sourceDir, "node_modules", "@aurotrone", "ai");
     const aiPackageJsonPath = path.join(sourceDir, "packages", "ai", "package.json");
     const originalAiPackageJson =
       '{"name":"@aurotrone/ai","version":"2026.6.17","devDependencies":{"@aurotrone/normalization-core":"workspace:*"}}\n';
@@ -1413,7 +1413,7 @@ describe("package-o-for-docker", () => {
           expect(
             JSON.parse(fs.readFileSync(aiPackageJsonPath, "utf8")).devDependencies,
           ).toBeUndefined();
-          fs.writeFileSync(path.join(outputDir, "o-ai-2026.6.17.tgz"), "ai package");
+          fs.writeFileSync(path.join(outputDir, "aurotrone-ai-2026.6.17.tgz"), "ai package");
           return "";
         },
         {
@@ -1478,7 +1478,7 @@ describe("package-o-for-docker", () => {
       expect(fs.readFileSync(path.join(installedAiPath, "original-marker"), "utf8")).toBe(
         "workspace package",
       );
-      expect(fs.existsSync(path.join(outputDir, "o-ai-2026.6.17.tgz"))).toBe(false);
+      expect(fs.existsSync(path.join(outputDir, "aurotrone-ai-2026.6.17.tgz"))).toBe(false);
     } finally {
       fs.rmSync(sourceDir, { recursive: true, force: true });
       fs.rmSync(outputDir, { recursive: true, force: true });
@@ -1486,8 +1486,8 @@ describe("package-o-for-docker", () => {
   });
 
   it("keeps real AI runtime pack failures visible for installer diagnostics", async () => {
-    const sourceDir = tempDirs.make("o-docker-ai-failure-source-");
-    const outputDir = tempDirs.make("o-docker-ai-failure-output-");
+    const sourceDir = tempDirs.make("aurotrone-docker-ai-failure-source-");
+    const outputDir = tempDirs.make("aurotrone-docker-ai-failure-output-");
     const packageJsonPath = path.join(sourceDir, "package.json");
     const originalPackageJson = `${JSON.stringify({
       dependencies: { "@aurotrone/ai": "workspace:*" },
@@ -1540,8 +1540,8 @@ describe("package-o-for-docker", () => {
   });
 
   it("reuses the source manifest lifecycle for ignore-scripts package artifacts", async () => {
-    const sourceDir = createPackageSourceFixture("o-docker-manifest-source-");
-    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-manifest-output-"));
+    const sourceDir = createPackageSourceFixture("aurotrone-docker-manifest-source-");
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-manifest-output-"));
     const scriptsDir = path.join(sourceDir, "scripts");
     const packageJsonPath = path.join(sourceDir, "package.json");
     const originalPackageJson = `${JSON.stringify(
@@ -1569,7 +1569,7 @@ describe("package-o-for-docker", () => {
     fs.writeFileSync(aiPackageJsonPath, originalAiPackageJson);
 
     try {
-      const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+      const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipDocsMapLifecycle,
         ...skipTarballModeNormalization,
         prepareBundledAiRuntime: async (_source, _output, _runCapture, options) => {
@@ -1590,13 +1590,13 @@ describe("package-o-for-docker", () => {
           };
           expect(packageJson.devDependencies).toEqual({ vitest: "4.1.10" });
           expect(fs.readFileSync(aiPackageJsonPath, "utf8")).toBe(originalAiPackageJson);
-          const packedPath = path.join(outputDir, "o-2026.8.1.tgz");
+          const packedPath = path.join(outputDir, "aurotrone-2026.8.1.tgz");
           fs.writeFileSync(packedPath, "package");
           return `${path.basename(packedPath)}\n`;
         },
       });
 
-      expect(tarball).toBe(path.join(outputDir, "o-2026.8.1.tgz"));
+      expect(tarball).toBe(path.join(outputDir, "aurotrone-2026.8.1.tgz"));
       expect(fs.readFileSync(packageJsonPath, "utf8")).toBe(originalPackageJson);
       expect(fs.readFileSync(aiPackageJsonPath, "utf8")).toBe(originalAiPackageJson);
       expect(
@@ -1611,14 +1611,14 @@ describe("package-o-for-docker", () => {
   });
 
   it("rejects runtime-only packaging before mutating a source without that lifecycle", async () => {
-    const sourceDir = createPackageSourceFixture("o-runtime-unsupported-source-");
-    const outputDir = tempDirs.make("o-runtime-unsupported-output-");
+    const sourceDir = createPackageSourceFixture("aurotrone-runtime-unsupported-source-");
+    const outputDir = tempDirs.make("aurotrone-runtime-unsupported-output-");
     const packagePath = path.join(sourceDir, "package.json");
     const original = fs.readFileSync(packagePath, "utf8");
     const runCaptureImpl = vi.fn();
 
     await expect(
-      packOPackageForDocker(sourceDir, outputDir, {
+      packAurotronePackageForDocker(sourceDir, outputDir, {
         runtimeOnly: true,
         runCaptureImpl,
       }),
@@ -1627,13 +1627,13 @@ describe("package-o-for-docker", () => {
     expect(runCaptureImpl).not.toHaveBeenCalled();
     expect(fs.readFileSync(packagePath, "utf8")).toBe(original);
     expect(fs.existsSync(path.join(sourceDir, ".artifacts"))).toBe(false);
-    expect(fs.existsSync(path.join(sourceDir, ".o-lifecycle-pending"))).toBe(false);
+    expect(fs.existsSync(path.join(sourceDir, ".aurotrone-lifecycle-pending"))).toBe(false);
     expect(fs.readdirSync(outputDir)).toEqual([]);
   });
 
   it("leaves pre-AI-workspace package sources unchanged", async () => {
-    const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-legacy-source-"));
-    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-legacy-output-"));
+    const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-legacy-source-"));
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-legacy-output-"));
     const packageJsonPath = path.join(sourceDir, "package.json");
     const originalPackageJson = `${JSON.stringify({
       dependencies: { "dep-a": "1.2.3" },
@@ -1670,8 +1670,8 @@ describe("package-o-for-docker", () => {
     ];
 
     for (const testCase of cases) {
-      const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-invalid-source-"));
-      const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-invalid-output-"));
+      const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-invalid-source-"));
+      const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-invalid-output-"));
       fs.writeFileSync(
         path.join(sourceDir, "package.json"),
         `${JSON.stringify({ dependencies: testCase.dependencies, name: "aurotrone" })}\n`,
@@ -1700,18 +1700,18 @@ describe("package-o-for-docker", () => {
   ])(
     "restores package artifacts after $failures pack failures (retryable=$retryable)",
     async ({ failures, retryable, attempts }) => {
-      const outputDir = tempDirs.make("o-package-output-");
-      const sourceDir = createPackageSourceFixture("o-package-source-");
+      const outputDir = tempDirs.make("aurotrone-package-output-");
+      const sourceDir = createPackageSourceFixture("aurotrone-package-source-");
       const calls: string[] = [];
       const packTimeouts: unknown[] = [];
-      const partialTarball = path.join(outputDir, "o-incomplete.tgz");
+      const partialTarball = path.join(outputDir, "aurotrone-incomplete.tgz");
       const failure = new Error(
         retryable ? "npm error Exit handler never called!" : "invalid package",
       );
       const packed = withEnvAsync(
         { AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS: undefined },
         async () =>
-          await packOPackageForDocker(sourceDir, outputDir, {
+          await packAurotronePackageForDocker(sourceDir, outputDir, {
             ...skipTarballModeNormalization,
             prepareBundledAiRuntime: skipBundledAiRuntime,
             prepareChangelog: async (cwd: string) => {
@@ -1734,7 +1734,7 @@ describe("package-o-for-docker", () => {
                 throw failure;
               }
               expect(fs.existsSync(partialTarball)).toBe(false);
-              return "o-2026.5.28.tgz\n";
+              return "aurotrone-2026.5.28.tgz\n";
             },
           }),
       );
@@ -1742,7 +1742,7 @@ describe("package-o-for-docker", () => {
       if (failures >= attempts) {
         await expect(packed).rejects.toBe(failure);
       } else {
-        await expect(packed).resolves.toBe(path.join(outputDir, "o-2026.5.28.tgz"));
+        await expect(packed).resolves.toBe(path.join(outputDir, "aurotrone-2026.5.28.tgz"));
       }
       expect(calls).toEqual([
         `prepare-docs:${sourceDir}`,
@@ -1761,15 +1761,15 @@ describe("package-o-for-docker", () => {
     "preserves the next package's marker after a failed=%s owner releases its receipt",
     async (firstFails) => {
       const { sourceDir, outputDir, files } = createSelectedPluginPackageFixture();
-      const secondOutput = tempDirs.make("o-next-package-");
-      const rejectedOutput = tempDirs.make("o-rejected-package-");
+      const secondOutput = tempDirs.make("aurotrone-next-package-");
+      const rejectedOutput = tempDirs.make("aurotrone-rejected-package-");
       fs.mkdirSync(path.join(sourceDir, "docs"));
       fs.writeFileSync(path.join(sourceDir, "docs/page.md"), "# Package docs\n");
       const sourceChangelog =
         "# Changelog\n\n## 2026.8.1\n- Current package notes with enough detail.\n";
       fs.writeFileSync(path.join(sourceDir, "CHANGELOG.md"), sourceChangelog);
       await writePackageDistInventoryForPublish(sourceDir);
-      const markerPath = path.join(sourceDir, ".o-lifecycle-pending");
+      const markerPath = path.join(sourceDir, ".aurotrone-lifecycle-pending");
       const receiptPath = path.join(sourceDir, ".artifacts/package-docs-map/receipt.json");
       const lifecycle = {
         ...skipTarballModeNormalization,
@@ -1783,32 +1783,32 @@ describe("package-o-for-docker", () => {
       let second: Promise<string> | undefined;
       let markerAtCapture: string | undefined;
       const firstError = new Error("first pack failed");
-      const first = packOPackageForDocker(sourceDir, outputDir, {
+      const first = packAurotronePackageForDocker(sourceDir, outputDir, {
         ...lifecycle,
         runCaptureImpl: async () => {
           const receipt = fs.readFileSync(receiptPath, "utf8");
           const marker = fs.readFileSync(markerPath, "utf8");
           await expect(
-            packOPackageForDocker(sourceDir, rejectedOutput, lifecycle),
+            packAurotronePackageForDocker(sourceDir, rejectedOutput, lifecycle),
           ).rejects.toMatchObject({ code: "PACKAGE_DOCS_MAP_ACTIVE" });
           expect(fs.readFileSync(receiptPath, "utf8")).toBe(receipt);
           expect(fs.readFileSync(markerPath, "utf8")).toBe(marker);
           if (firstFails) {
             throw firstError;
           }
-          fs.writeFileSync(path.join(outputDir, "o-2026.8.1.tgz"), "package");
-          return "o-2026.8.1.tgz\n";
+          fs.writeFileSync(path.join(outputDir, "aurotrone-2026.8.1.tgz"), "package");
+          return "aurotrone-2026.8.1.tgz\n";
         },
         restoreDocsMap: async (cwd) => {
           await restorePackageDocsMap(cwd);
-          second = packOPackageForDocker(sourceDir, secondOutput, {
+          second = packAurotronePackageForDocker(sourceDir, secondOutput, {
             ...lifecycle,
             runCaptureImpl: async () => {
               markerAtCapture = fs.readFileSync(markerPath, "utf8");
               ready.resolve();
               await finishSecond.promise;
-              fs.writeFileSync(path.join(secondOutput, "o-2026.8.1.tgz"), "package");
-              return "o-2026.8.1.tgz\n";
+              fs.writeFileSync(path.join(secondOutput, "aurotrone-2026.8.1.tgz"), "package");
+              return "aurotrone-2026.8.1.tgz\n";
             },
           });
           void second.catch(ready.reject);
@@ -1843,8 +1843,8 @@ describe("package-o-for-docker", () => {
   );
 
   it("keeps the docs-map lock when changelog restoration fails", async () => {
-    const sourceDir = createPackageSourceFixture("o-package-source-");
-    const outputDir = tempDirs.make("o-package-restore-order-");
+    const sourceDir = createPackageSourceFixture("aurotrone-package-source-");
+    const outputDir = tempDirs.make("aurotrone-package-restore-order-");
     const receiptPath = path.join(sourceDir, ".artifacts/package-docs-map/receipt.json");
     const mapPath = path.join(sourceDir, "docs/docs_map.md");
     fs.mkdirSync(path.join(sourceDir, "docs"));
@@ -1855,7 +1855,7 @@ describe("package-o-for-docker", () => {
 
     try {
       await expect(
-        packOPackageForDocker(sourceDir, outputDir, {
+        packAurotronePackageForDocker(sourceDir, outputDir, {
           prepareBundledAiRuntime: skipBundledAiRuntime,
           prepareChangelog: async () => {},
           prepareDocsMap: preparePackageDocsMap,
@@ -1870,7 +1870,7 @@ describe("package-o-for-docker", () => {
           runCaptureImpl: async () => {
             receipt = fs.readFileSync(receiptPath, "utf8");
             generatedMap = fs.readFileSync(mapPath, "utf8");
-            const packedPath = path.join(outputDir, "o-2026.8.1.tgz");
+            const packedPath = path.join(outputDir, "aurotrone-2026.8.1.tgz");
             fs.writeFileSync(packedPath, "package");
             return `${path.basename(packedPath)}\n`;
           },
@@ -1892,8 +1892,8 @@ describe("package-o-for-docker", () => {
   });
 
   it("packages Unreleased notes for explicitly non-publish stable artifacts", async () => {
-    const sourceDir = createPackageSourceFixture("o-unreleased-package-");
-    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-unreleased-output-"));
+    const sourceDir = createPackageSourceFixture("aurotrone-unreleased-package-");
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-unreleased-output-"));
     const sourceChangelog = [
       "# Changelog",
       "",
@@ -1923,7 +1923,7 @@ describe("package-o-for-docker", () => {
     );
 
     try {
-      const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+      const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipTarballModeNormalization,
         allowUnreleasedChangelog: true,
         prepareBundledAiRuntime: skipBundledAiRuntime,
@@ -1934,13 +1934,13 @@ describe("package-o-for-docker", () => {
           expect(fs.readFileSync(path.join(sourceDir, "docs", "docs_map.md"), "utf8")).toContain(
             "## page.md",
           );
-          const packedPath = path.join(outputDir, "o-2026.5.29.tgz");
+          const packedPath = path.join(outputDir, "aurotrone-2026.5.29.tgz");
           fs.writeFileSync(packedPath, "package");
-          return "o-2026.5.29.tgz\n";
+          return "aurotrone-2026.5.29.tgz\n";
         },
       });
 
-      expect(tarball).toBe(path.join(outputDir, "o-2026.5.29.tgz"));
+      expect(tarball).toBe(path.join(outputDir, "aurotrone-2026.5.29.tgz"));
       expect(fs.readFileSync(path.join(sourceDir, "CHANGELOG.md"), "utf8")).toBe(sourceChangelog);
       expect(fs.existsSync(path.join(sourceDir, "docs", "docs_map.md"))).toBe(false);
     } finally {
@@ -1950,8 +1950,8 @@ describe("package-o-for-docker", () => {
   });
 
   it("keeps the docs surface of a pre-map source package unchanged", async () => {
-    const sourceDir = createPackageSourceFixture("o-frozen-package-");
-    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-frozen-output-"));
+    const sourceDir = createPackageSourceFixture("aurotrone-frozen-package-");
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-frozen-output-"));
     const docsDir = path.join(sourceDir, "docs");
     fs.mkdirSync(docsDir);
     fs.writeFileSync(
@@ -1965,20 +1965,20 @@ describe("package-o-for-docker", () => {
     expect(fs.existsSync(path.join(sourceDir, "scripts", "package-docs-map.mjs"))).toBe(false);
 
     try {
-      const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+      const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipTarballModeNormalization,
         prepareBundledAiRuntime: skipBundledAiRuntime,
         prepareChangelog: async () => {},
         restoreChangelog: async () => {},
         runCaptureImpl: async () => {
           expect(fs.existsSync(path.join(docsDir, "docs_map.md"))).toBe(false);
-          const packedPath = path.join(outputDir, "o-2026.6.33.tgz");
+          const packedPath = path.join(outputDir, "aurotrone-2026.6.33.tgz");
           fs.writeFileSync(packedPath, "frozen package");
           return `${path.basename(packedPath)}\n`;
         },
       });
 
-      expect(tarball).toBe(path.join(outputDir, "o-2026.6.33.tgz"));
+      expect(tarball).toBe(path.join(outputDir, "aurotrone-2026.6.33.tgz"));
       expect(fs.existsSync(path.join(docsDir, "docs_map.md"))).toBe(false);
     } finally {
       fs.rmSync(sourceDir, { recursive: true, force: true });
@@ -1993,10 +1993,10 @@ describe("package-o-for-docker", () => {
   ])(
     "packs AI and external linked bundles with isolated workspace configuration (pnpm=$pnpmPack, runtimeOnly=$runtimeOnly)",
     async ({ pnpmPack, runtimeOnly }) => {
-      const sourceDir = createPackageSourceFixture("o-pnpm-bundled-source-");
-      const outputDir = tempDirs.make("o-pnpm-bundled-output-");
-      const storeDir = tempDirs.make("o-pnpm-bundled-store-");
-      const cacheDir = tempDirs.make("o-pnpm-bundled-cache-");
+      const sourceDir = createPackageSourceFixture("aurotrone-pnpm-bundled-source-");
+      const outputDir = tempDirs.make("aurotrone-pnpm-bundled-output-");
+      const storeDir = tempDirs.make("aurotrone-pnpm-bundled-store-");
+      const cacheDir = tempDirs.make("aurotrone-pnpm-bundled-cache-");
       const { packageManager, version } = JSON.parse(fs.readFileSync("package.json", "utf8")) as {
         packageManager: string;
         version: string;
@@ -2105,7 +2105,7 @@ describe("package-o-for-docker", () => {
         },
         async () => {
           try {
-            return await packOPackageForDocker(sourceDir, outputDir, {
+            return await packAurotronePackageForDocker(sourceDir, outputDir, {
               ...skipDocsMapLifecycle,
               ...(pnpmPack ? { pnpmPack: true } : {}),
               runtimeOnly,
@@ -2118,7 +2118,7 @@ describe("package-o-for-docker", () => {
           }
         },
       );
-      const extracted = tempDirs.make("o-pnpm-bundled-extracted-");
+      const extracted = tempDirs.make("aurotrone-pnpm-bundled-extracted-");
       await tar.x({ file: tarball, cwd: extracted });
       const packedRoot = path.join(extracted, "package");
       expect(fs.readFileSync(path.join(packedRoot, "dist/entry.js"), "utf8")).toBe(
@@ -2220,10 +2220,10 @@ describe("package-o-for-docker", () => {
   );
 
   it("rejects an incomplete linked bundle during real pnpm packaging without changing source links", async () => {
-    const sourceDir = createPackageSourceFixture("o-pnpm-incomplete-source-");
-    const outputDir = tempDirs.make("o-pnpm-incomplete-output-");
-    const storeDir = tempDirs.make("o-pnpm-incomplete-store-");
-    const cacheDir = tempDirs.make("o-pnpm-incomplete-cache-");
+    const sourceDir = createPackageSourceFixture("aurotrone-pnpm-incomplete-source-");
+    const outputDir = tempDirs.make("aurotrone-pnpm-incomplete-output-");
+    const storeDir = tempDirs.make("aurotrone-pnpm-incomplete-store-");
+    const cacheDir = tempDirs.make("aurotrone-pnpm-incomplete-cache-");
     const { packageManager, version } = JSON.parse(fs.readFileSync("package.json", "utf8")) as {
       packageManager: string;
       version: string;
@@ -2266,7 +2266,7 @@ describe("package-o-for-docker", () => {
 
     await expect(
       withEnvAsync({ NPM_CONFIG_CACHE: undefined, npm_config_cache: cacheDir }, () =>
-        packOPackageForDocker(sourceDir, outputDir, {
+        packAurotronePackageForDocker(sourceDir, outputDir, {
           pnpmPack: true,
           runtimeOnly: true,
           prepareDocsMap: preparePackageDocsMap,
@@ -2296,7 +2296,7 @@ describe("package-o-for-docker", () => {
     for (const relativePath of [
       ".artifacts/package-docs-map/receipt.json",
       ".artifacts/package-manifest/package.json.prepack-backup",
-      ".o-lifecycle-pending",
+      ".aurotrone-lifecycle-pending",
       "docs/docs_map.md",
     ]) {
       expect(fs.existsSync(path.join(sourceDir, relativePath)), relativePath).toBe(false);
@@ -2304,13 +2304,13 @@ describe("package-o-for-docker", () => {
   });
 
   it("normalizes npm 12 pack metadata for renamed package artifacts", async () => {
-    const sourceDir = createPackageSourceFixture("o-docker-pack-source-");
-    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-docker-pack-json-"));
+    const sourceDir = createPackageSourceFixture("aurotrone-docker-pack-source-");
+    const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docker-pack-json-"));
     const packJsonPath = path.join(outputDir, "pack.json");
     const npmPackOutput = JSON.stringify({
       aurotrone: {
         entryCount: 15_000,
-        filename: "o-2026.5.28.tgz",
+        filename: "aurotrone-2026.5.28.tgz",
         files: Array.from({ length: 15_000 }, (_, index) => ({
           mode: 0o644,
           path: `dist/generated/package-entry-${String(index).padStart(5, "0")}.js`,
@@ -2326,18 +2326,18 @@ describe("package-o-for-docker", () => {
     fs.writeFileSync(npmPackOutputPath, npmPackOutput);
 
     try {
-      const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+      const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
         ...skipDocsMapLifecycle,
         ...skipTarballModeNormalization,
-        outputName: "o-current.tgz",
+        outputName: "aurotrone-current.tgz",
         packJsonPath,
         prepareBundledAiRuntime: skipBundledAiRuntime,
         prepareChangelog: async () => {},
         restoreChangelog: async () => {},
         runCaptureImpl: async (_command, _args, cwd, options) => {
           if (!options.stdoutFilePath) {
-            fs.writeFileSync(path.join(outputDir, "o-2026.5.28.tgz"), "package");
-            return "o-2026.5.28.tgz\n";
+            fs.writeFileSync(path.join(outputDir, "aurotrone-2026.5.28.tgz"), "package");
+            return "aurotrone-2026.5.28.tgz\n";
           }
           return await runCaptureForTest(
             process.execPath,
@@ -2352,7 +2352,7 @@ describe("package-o-for-docker", () => {
         },
       });
 
-      expect(tarball).toBe(path.join(outputDir, "o-current.tgz"));
+      expect(tarball).toBe(path.join(outputDir, "aurotrone-current.tgz"));
       const packJson = JSON.parse(fs.readFileSync(packJsonPath, "utf8")) as Array<{
         entryCount: number;
         filename: string;
@@ -2361,7 +2361,7 @@ describe("package-o-for-docker", () => {
       expect(packJson).toHaveLength(1);
       expect(packJson[0]).toMatchObject({
         entryCount: 15_000,
-        filename: "o-current.tgz",
+        filename: "aurotrone-current.tgz",
       });
       expect(packJson[0]?.files).toHaveLength(15_000);
     } finally {
@@ -2370,11 +2370,11 @@ describe("package-o-for-docker", () => {
   });
 
   it("cleans receipts without obscuring runner and parse failures", async () => {
-    const sourceDir = createPackageSourceFixture("o-package-source-");
+    const sourceDir = createPackageSourceFixture("aurotrone-package-source-");
     const originalRm = fs.promises.rm.bind(fs.promises);
     for (const failure of ["runner", "parse"] as const) {
       for (const cleanupFails of [false, true]) {
-        const outputDir = tempDirs.make(`o-docker-pack-${failure}-`);
+        const outputDir = tempDirs.make(`aurotrone-docker-pack-${failure}-`);
         const cleanupError = new Error("receipt cleanup failed");
         let receiptPath = "";
         const rmSpy = vi.spyOn(fs.promises, "rm").mockImplementation(async (target, options) => {
@@ -2384,7 +2384,7 @@ describe("package-o-for-docker", () => {
           return await originalRm(target, options);
         });
         try {
-          const packPromise = packOPackageForDocker(sourceDir, outputDir, {
+          const packPromise = packAurotronePackageForDocker(sourceDir, outputDir, {
             ...skipDocsMapLifecycle,
             ...skipTarballModeNormalization,
             packJsonPath: path.join(outputDir, "pack.json"),
@@ -2393,8 +2393,8 @@ describe("package-o-for-docker", () => {
             restoreChangelog: async () => {},
             runCaptureImpl: async (_command, _args, _cwd, options) => {
               if (!options.stdoutFilePath) {
-                fs.writeFileSync(path.join(outputDir, "o-2026.5.28.tgz"), "package");
-                return "o-2026.5.28.tgz\n";
+                fs.writeFileSync(path.join(outputDir, "aurotrone-2026.5.28.tgz"), "package");
+                return "aurotrone-2026.5.28.tgz\n";
               }
               receiptPath = options.stdoutFilePath ?? "";
               if (failure === "runner") {
@@ -2428,18 +2428,18 @@ describe("package-o-for-docker", () => {
   });
 
   it("rejects path-like npm pack stdout before resolving Docker package tarballs", async () => {
-    const outputDir = tempDirs.make("o-package-output-");
-    const sourceDir = createPackageSourceFixture("o-package-source-");
+    const outputDir = tempDirs.make("aurotrone-package-output-");
+    const sourceDir = createPackageSourceFixture("aurotrone-package-source-");
     for (const filename of [
-      "../o-2026.6.17.tgz",
-      "/tmp/o-2026.6.17.tgz",
-      String.raw`C:\temp\o-2026.6.17.tgz`,
-      "o-nested/evil.tgz",
-      String.raw`o-nested\evil.tgz`,
-      "o-C:evil.tgz",
+      "../aurotrone-2026.6.17.tgz",
+      "/tmp/aurotrone-2026.6.17.tgz",
+      String.raw`C:\temp\aurotrone-2026.6.17.tgz`,
+      "aurotrone-nested/evil.tgz",
+      String.raw`aurotrone-nested\evil.tgz`,
+      "aurotrone-C:evil.tgz",
     ]) {
       await expect(
-        packOPackageForDocker(sourceDir, outputDir, {
+        packAurotronePackageForDocker(sourceDir, outputDir, {
           ...skipDocsMapLifecycle,
           prepareBundledAiRuntime: skipBundledAiRuntime,
           prepareChangelog: async () => {},
@@ -2451,8 +2451,8 @@ describe("package-o-for-docker", () => {
   });
 
   it("ignores unsafe and stale tarballs when scanning the package destination", async () => {
-    const sourceDir = createPackageSourceFixture("o-package-source-");
-    const outputDir = tempDirs.make("o-docker-pack-");
+    const sourceDir = createPackageSourceFixture("aurotrone-package-source-");
+    const outputDir = tempDirs.make("aurotrone-docker-pack-");
     const options = {
       ...skipDocsMapLifecycle,
       ...skipTarballModeNormalization,
@@ -2461,23 +2461,23 @@ describe("package-o-for-docker", () => {
       restoreChangelog: async () => {},
     };
     if (process.platform === "win32") {
-      fs.mkdirSync(path.join(outputDir, "o-nested"));
-      fs.writeFileSync(path.join(outputDir, "o-nested/evil.tgz"), "");
+      fs.mkdirSync(path.join(outputDir, "aurotrone-nested"));
+      fs.writeFileSync(path.join(outputDir, "aurotrone-nested/evil.tgz"), "");
     } else {
-      fs.writeFileSync(path.join(outputDir, "o-C:evil.tgz"), "");
-      fs.writeFileSync(path.join(outputDir, String.raw`o-nested\evil.tgz`), "");
+      fs.writeFileSync(path.join(outputDir, "aurotrone-C:evil.tgz"), "");
+      fs.writeFileSync(path.join(outputDir, String.raw`aurotrone-nested\evil.tgz`), "");
     }
     await expect(
-      packOPackageForDocker(sourceDir, outputDir, {
+      packAurotronePackageForDocker(sourceDir, outputDir, {
         ...options,
         runCaptureImpl: async () => "npm notice\n",
       }),
     ).rejects.toThrow("missing packed Aurotrone tarball");
 
-    fs.writeFileSync(path.join(outputDir, "o-9999.1.1.tgz"), "stale");
-    const currentTarball = path.join(outputDir, "o-2026.6.17.tgz");
+    fs.writeFileSync(path.join(outputDir, "aurotrone-9999.1.1.tgz"), "stale");
+    const currentTarball = path.join(outputDir, "aurotrone-2026.6.17.tgz");
     await expect(
-      packOPackageForDocker(sourceDir, outputDir, {
+      packAurotronePackageForDocker(sourceDir, outputDir, {
         ...options,
         runCaptureImpl: async () => {
           fs.writeFileSync(currentTarball, "current");
@@ -2485,7 +2485,7 @@ describe("package-o-for-docker", () => {
         },
       }),
     ).resolves.toBe(currentTarball);
-    expect(fs.existsSync(path.join(outputDir, "o-9999.1.1.tgz"))).toBe(false);
+    expect(fs.existsSync(path.join(outputDir, "aurotrone-9999.1.1.tgz"))).toBe(false);
     expect(fs.readFileSync(currentTarball, "utf8")).toBe("current");
   });
 
@@ -2514,7 +2514,7 @@ describe("package-o-for-docker", () => {
       return;
     }
 
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-package-process-tree-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-package-process-tree-"));
     const childPidPath = path.join(tempDir, "child.pid");
     let childPid = 0;
     try {
@@ -2557,7 +2557,7 @@ describe("package-o-for-docker", () => {
       return;
     }
 
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-package-grace-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-package-grace-"));
     const donePath = path.join(tempDir, "done");
     const childPidPath = path.join(tempDir, "child.pid");
     let childPid = 0;
@@ -2596,7 +2596,7 @@ describe("package-o-for-docker", () => {
       return;
     }
 
-    const tempDir = tempDirs.make("o-package-grace-exit-");
+    const tempDir = tempDirs.make("aurotrone-package-grace-exit-");
     const childPidPath = path.join(tempDir, "child.pid");
     let childPid = 0;
     const killSpy = vi.spyOn(process, "kill");
@@ -2654,7 +2654,7 @@ describe("package-o-for-docker", () => {
   });
 
   it("copies exact stdin bytes to a file and rejects capture conflicts", async () => {
-    const tempDir = tempDirs.make("o-package-stdout-file-");
+    const tempDir = tempDirs.make("aurotrone-package-stdout-file-");
     const stdinFilePath = path.join(tempDir, "stdin.bin");
     const stdoutFilePath = path.join(tempDir, "stdout.bin");
     const expected = Buffer.from([0, 1, 10, 13, 127, 128, 255]);
@@ -2680,17 +2680,17 @@ describe("package-o-for-docker", () => {
     if (process.platform === "win32") {
       return;
     }
-    const sourceDir = createPackageSourceFixture("o-package-source-");
-    const tempDir = tempDirs.make("o-package-receipt-signal-");
+    const sourceDir = createPackageSourceFixture("aurotrone-package-source-");
+    const tempDir = tempDirs.make("aurotrone-package-receipt-signal-");
     const markerPath = path.join(tempDir, "restored");
-    const scriptUrl = pathToFileURL(path.resolve("scripts/package-o-for-docker.mts")).href;
+    const scriptUrl = pathToFileURL(path.resolve("scripts/package-aurotrone-for-docker.mts")).href;
     const runnerScript = `
 import fs from "node:fs";
 const readFile = fs.promises.readFile.bind(fs.promises);
 fs.promises.readFile = async (...args) => { if (String(args[0]).endsWith("/pack.json")) { process.kill(process.pid, "SIGTERM"); await new Promise((resolve) => setTimeout(resolve, 50)); } return await readFile(...args); };
-const { packOPackageForDocker } = await import(${JSON.stringify(scriptUrl)});
+const { packAurotronePackageForDocker } = await import(${JSON.stringify(scriptUrl)});
 try {
-  await packOPackageForDocker(${JSON.stringify(sourceDir)}, ${JSON.stringify(tempDir)}, { packJsonPath: "result.json", normalizeTarballModes: async () => {}, prepareBundledAiRuntime: async () => async () => {}, prepareChangelog: async () => {}, prepareDocsMap: async () => {}, prepareManifest: async () => {}, restoreChangelog: async () => {}, restoreDocsMap: async () => { fs.writeFileSync(${JSON.stringify(markerPath)}, "done"); }, restoreManifest: async () => {}, runCaptureImpl: async (_command, _args, _cwd, options) => { if (options.stdoutFilePath) fs.writeFileSync(options.stdoutFilePath, '[{"filename":"o-2026.5.28.tgz"}]'); fs.writeFileSync(${JSON.stringify(path.join(tempDir, "o-2026.5.28.tgz"))}, "package"); return "o-2026.5.28.tgz\\n"; } });
+  await packAurotronePackageForDocker(${JSON.stringify(sourceDir)}, ${JSON.stringify(tempDir)}, { packJsonPath: "result.json", normalizeTarballModes: async () => {}, prepareBundledAiRuntime: async () => async () => {}, prepareChangelog: async () => {}, prepareDocsMap: async () => {}, prepareManifest: async () => {}, restoreChangelog: async () => {}, restoreDocsMap: async () => { fs.writeFileSync(${JSON.stringify(markerPath)}, "done"); }, restoreManifest: async () => {}, runCaptureImpl: async (_command, _args, _cwd, options) => { if (options.stdoutFilePath) fs.writeFileSync(options.stdoutFilePath, '[{"filename":"aurotrone-2026.5.28.tgz"}]'); fs.writeFileSync(${JSON.stringify(path.join(tempDir, "aurotrone-2026.5.28.tgz"))}, "package"); return "aurotrone-2026.5.28.tgz\\n"; } });
 } catch (error) { process.exit(error.exitCode ?? 1); }
 `;
     const runner = spawn(process.execPath, ["--input-type=module", "-e", runnerScript]);
@@ -2711,11 +2711,11 @@ try {
       return;
     }
 
-    // o-temp-dir: allow retains process identities if group/runner cleanup fails.
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-package-signal-"));
+    // aurotrone-temp-dir: allow retains process identities if group/runner cleanup fails.
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-package-signal-"));
     const parentPidPath = path.join(tempDir, "parent.pid");
     const childPidPath = path.join(tempDir, "child.pid");
-    const scriptUrl = pathToFileURL(path.resolve("scripts/package-o-for-docker.mts")).href;
+    const scriptUrl = pathToFileURL(path.resolve("scripts/package-aurotrone-for-docker.mts")).href;
     let parentPid: number | undefined;
     let runner: ReturnType<typeof spawn> | undefined;
     try {

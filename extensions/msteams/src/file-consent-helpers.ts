@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { buildFileConsentCard } from "./file-consent.js";
 import { storePendingUploadFs, type PendingUpload } from "./pending-uploads-fs.js";
 

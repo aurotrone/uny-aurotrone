@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   type WorkerProfile,
   type WorkerProvider,
   WorkerProviderError,
-} from "o/plugin-sdk/plugin-entry";
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
-import * as secretEgressRuntime from "o/plugin-sdk/secret-egress-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import * as secretEgressRuntime from "aurotrone/plugin-sdk/secret-egress-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ensureManagedCrabboxBinary, type CrabboxBinary } from "./crabbox-managed-binary.js";
 import type { CrabboxCommandRunner } from "./crabbox-worker-command.js";
@@ -32,15 +32,15 @@ import {
 // mock-isolation: Exercise provider lifecycle without downloading or executing a managed binary.
 vi.mock("./crabbox-managed-binary.js", () => ({ ensureManagedCrabboxBinary: vi.fn() }));
 
-vi.mock("o/plugin-sdk/secret-egress-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/secret-egress-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/secret-egress-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/secret-egress-runtime")>()),
   withSetupSecretEgress: vi.fn(),
 }));
 
 const SETUP_SECRETS = {
   ARTIFACT_TOKEN: { source: "store", provider: "default", id: "ARTIFACT_TOKEN" },
 } as const;
-const SETUP_SENTINEL = "o-secret-sentinel:fixture-artifact-token";
+const SETUP_SENTINEL = "aurotrone-secret-sentinel:fixture-artifact-token";
 const HOST_PROXY = "http://fixture-proxy-grant@127.0.0.1:4321";
 const CA_BUNDLE = "-----BEGIN CERTIFICATE-----\npublic-ca-fixture\n-----END CERTIFICATE-----";
 const revokeSetupGrant = vi.fn();
@@ -55,7 +55,7 @@ const SETUP_PROFILE = { ...PROFILE, setup: "install-node", setupSecrets: SETUP_S
 type ProvisionOptions = Parameters<WorkerProvider["provision"]>[2];
 const { createProvider } = createProviderTestHarness(
   { isExecutable: (candidate) => candidate === SIBLING_BINARY },
-  "o-crabbox-provider-",
+  "aurotrone-crabbox-provider-",
 );
 beforeEach(() => {
   revokeSetupGrant.mockReset();
@@ -331,7 +331,7 @@ it("runs profile setup with sentinels while keeping the proxy and enrollment cre
     "export no_proxy='localhost,127.0.0.1,::1'",
     "export NODE_USE_ENV_PROXY='1'",
     "trap 'rm -rf --",
-    "export CURL_CA_BUNDLE='/tmp/o-setup-egress.",
+    "export CURL_CA_BUNDLE='/tmp/aurotrone-setup-egress.",
     setup,
   ]);
   const secrets = [HOST_PROXY, "unforwarded-host-value", "unselected-secret", "secret-setup-value"];
@@ -597,7 +597,7 @@ it.each(["preparation", "setup", "completion", "diagnostics"] as const)(
           return {
             mode: "resume" as const,
             deviceId: "device-bound",
-            oVersion: "2026.8.1",
+            aurotroneVersion: "2026.8.1",
             nodeBootstrap: createNodeBootstrapFixture(),
             displayName: "Bound worker",
             signal: controller.signal,

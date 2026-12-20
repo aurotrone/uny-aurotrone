@@ -8,7 +8,7 @@ import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promis
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeConfigFile } from "../config/config.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 import * as sessionChangeEvent from "./server-methods/session-change-event.js";
 import * as gateway from "./server.auth.test-helpers.js";
@@ -30,7 +30,7 @@ const writerScopes: NonNullable<GatewayAuthConfig["identityScopes"]>[string] = [
 async function configureWriters(
   identityScopes: NonNullable<GatewayAuthConfig["identityScopes"]>,
   required = true,
-  roles?: NonNullable<OConfig["gateway"]>["roles"],
+  roles?: NonNullable<AurotroneConfig["gateway"]>["roles"],
 ) {
   const dedicated = { provider: "device", settings: { device: "paired" } };
   const auth: GatewayAuthConfig = {

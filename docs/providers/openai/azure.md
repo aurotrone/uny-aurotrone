@@ -114,7 +114,7 @@ Azure OpenAI and public OpenAI do not always accept the same image parameters.
 Azure may reject options public OpenAI allows (for example certain
 `background` values on `gpt-image-2`) or expose them only on specific model
 versions. These differences come from Azure and the underlying model, not
-O. If an Azure request fails with a validation error, check the
+Aurotrone. If an Azure request fails with a validation error, check the
 parameter set supported by your specific deployment and API version in the
 Azure portal.
 

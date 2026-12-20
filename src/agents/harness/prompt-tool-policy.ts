@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { rememberBoundedKey } from "../../infra/dedupe.js";
 import { logWarn } from "../../logger.js";
 import type { PluginHookToolRoute } from "../../plugins/hook-agent-context.types.js";
@@ -165,7 +165,7 @@ export function createAgentHarnessPromptToolPolicy<T extends NamedTool>(params: 
   catalogEntries?: readonly ToolSearchCatalogEntry[];
   codeModeControlsEnabled: boolean;
   catalogPrompt?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentId?: string;
     sessionKey?: string;
     contextTokenBudget?: number;

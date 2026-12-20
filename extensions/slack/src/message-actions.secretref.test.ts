@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { listSlackMessageActions } from "./message-actions.js";
 
@@ -18,7 +18,7 @@ describe("Slack message actions with an unavailable account SecretRef", () => {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 
   it("keeps healthy account actions discoverable", () => {
     expect(listSlackMessageActions(cfg)).toContain("send");

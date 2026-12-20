@@ -28,7 +28,7 @@ it.each([false, true])(
       vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
       vi.stubGlobal("webkit", {
         messageHandlers: {
-          oDeviceSettings: {
+          aurotroneDeviceSettings: {
             postMessage: async ({ type }: { type: string }) =>
               type === "chrome-extension-setup" ? createChromeExtensionSetupResult() : snapshot,
           },

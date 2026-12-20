@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.SessionDiffFile
-import ai.o.app.chat.SessionDiffSnapshot
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.chat.SessionDiffFile
+import ai.aurotrone.app.chat.SessionDiffSnapshot
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.content.ClipboardManager
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding

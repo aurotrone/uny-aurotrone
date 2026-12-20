@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
 import { hasExplicitMatrixAccountConfig } from "./matrix/account-config.js";
 import type { CoreConfig, MatrixConfig } from "./types.js";
 
@@ -11,7 +11,7 @@ type MatrixPolicyProjection = {
 };
 
 const projections = resolveGlobalMap<string, MatrixPolicyProjection>(
-  Symbol.for("o.matrix.room-tool-policy-projections"),
+  Symbol.for("aurotrone.matrix.room-tool-policy-projections"),
   "close-and-restart",
 );
 

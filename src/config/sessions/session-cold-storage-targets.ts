@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import { prepareOAgentDatabaseRegistrySnapshotRead } from "../../state/o-agent-db-registry-listing.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OConfig } from "../types.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../../state/aurotrone-agent-db-registry-listing.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneConfig } from "../types.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "./session-sqlite-target-paths.js";
 import type { SessionStoreTargetInventoryResult } from "./session-store-target-inventory.js";
 import { captureSessionStoreTargetInventory } from "./session-store-target-routing.js";
@@ -12,7 +12,7 @@ import {
 import { listConfiguredSessionStoreAgentIds } from "./targets.js";
 
 export async function withSessionColdStorageInventory<T>(
-  config: OConfig,
+  config: AurotroneConfig,
   kind: "status" | "maintenance",
   operation: (
     inventory: Extract<SessionStoreTargetInventoryResult, { kind: "session-target-inventory" }>,
@@ -26,8 +26,8 @@ export async function withSessionColdStorageInventory<T>(
     captureSessionStoreTargetInventory(config, agentIds, process.env, "configured");
   let captured = capture(listConfiguredSessionStoreAgentIds(config));
   const { env } = captured;
-  const context = captureOStateReadWorkerContext({ env });
-  const registryRead = prepareOAgentDatabaseRegistrySnapshotRead({ env });
+  const context = captureAurotroneStateReadWorkerContext({ env });
+  const registryRead = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env });
   const assertCurrent = () => {
     signal?.throwIfAborted();
     assertCallerCurrent?.();
@@ -125,7 +125,7 @@ export async function withSessionColdStorageInventory<T>(
 }
 
 export async function prepareSessionColdStorageTargets(
-  config: OConfig,
+  config: AurotroneConfig,
   assertCallerCurrent?: () => void,
   signal?: AbortSignal,
 ) {

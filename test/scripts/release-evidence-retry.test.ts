@@ -39,7 +39,7 @@ function readPluginArtifactMetadata() {
     process: {
       env: {
         ARTIFACT_NAME: "plugin-npm-package-source-fixture-demo+encoded",
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         RUN_ID: "42",
       },
       stdout: {
@@ -61,7 +61,7 @@ afterEach(() => {
 describe("release evidence API reads", () => {
   const sha = "a".repeat(40);
   const path = ".github/workflows/ci.yml";
-  const pinned = ["api", `repos/o/o/contents/${path}?ref=${sha}`];
+  const pinned = ["api", `repos/aurotrone/aurotrone/contents/${path}?ref=${sha}`];
   const workflowBlob = {
     type: "file",
     encoding: "base64",
@@ -88,7 +88,7 @@ describe("release evidence API reads", () => {
     failRead(502);
     failRead(429, headers);
     transport.read.mockReturnValueOnce("HTTP/2 200 OK\r\n\r\n" + JSON.stringify(workflowBlob));
-    const client = createReleaseEvidenceClient("o/o");
+    const client = createReleaseEvidenceClient("aurotrone/aurotrone");
     expect(client.getWorkflowSource(sha, path)).toBe("hello");
     expect(wait.mock.calls.map((call) => call[3])).toEqual([2000, delay]);
     expect(transport.read.mock.calls.map((call) => call[1])).toEqual([
@@ -104,7 +104,7 @@ describe("release evidence API reads", () => {
     transport.read.mockReturnValueOnce(
       "HTTP/2 200 OK\r\n\r\n" + JSON.stringify({ ...workflowBlob, sha }),
     );
-    const client = createReleaseEvidenceClient("o/o");
+    const client = createReleaseEvidenceClient("aurotrone/aurotrone");
     expect(() => client.getWorkflowSource(sha, path)).toThrow("blob mismatch");
   });
 
@@ -134,7 +134,7 @@ describe("release evidence API reads", () => {
         artifacts: artifacts.slice(start, start + 100),
       });
     });
-    const client = createReleaseEvidenceClient("o/o");
+    const client = createReleaseEvidenceClient("aurotrone/aurotrone");
     expect(client.getRunArtifacts("42")).toEqual(artifacts);
     expect(transport.read).toHaveBeenCalledTimes(2);
     artifacts = artifacts.slice(1);
@@ -160,11 +160,11 @@ describe("release evidence API reads", () => {
     expect(transport.read.mock.calls.map((call) => call[1])).toEqual([
       [
         "api",
-        "repos/o/o/actions/runs/42/artifacts?name=plugin-npm-package-source-fixture-demo%2Bencoded&per_page=100",
+        "repos/aurotrone/aurotrone/actions/runs/42/artifacts?name=plugin-npm-package-source-fixture-demo%2Bencoded&per_page=100",
       ],
       [
         "api",
-        "repos/o/o/actions/runs/42/artifacts?name=plugin-npm-package-source-fixture-demo%2Bencoded&per_page=100",
+        "repos/aurotrone/aurotrone/actions/runs/42/artifacts?name=plugin-npm-package-source-fixture-demo%2Bencoded&per_page=100",
       ],
     ]);
   });
@@ -208,7 +208,7 @@ describe("release evidence API reads", () => {
       transport.read.mockReturnValue(
         mode === "sync" ? '{"id":42}' : '{"total_count":1,"jobs":[{"id":7}]}',
       );
-      const client = createReleaseEvidenceClient("o/o");
+      const client = createReleaseEvidenceClient("aurotrone/aurotrone");
       const result = Promise.resolve().then(() =>
         mode === "sync" ? client.getRunAttempt("42", 1) : client.getRunAttemptJobs("42", 1),
       );
@@ -231,7 +231,7 @@ describe("release evidence API reads", () => {
     const fixtureJobs = fixture.client.getRunAttemptJobs;
     transport.read.mockImplementation(async (_bin: string, args: string[]) => {
       const match =
-        /^repos\/o\/o\/actions\/runs\/(\d+)\/attempts\/\d+\/jobs\?page=1&per_page=(\d+)$/u.exec(
+        /^repos\/aurotrone\/aurotrone\/actions\/runs\/(\d+)\/attempts\/\d+\/jobs\?page=1&per_page=(\d+)$/u.exec(
           args[1] ?? "",
         );
       if (args[0] !== "api" || args.length !== 2 || !match) {
@@ -243,7 +243,7 @@ describe("release evidence API reads", () => {
       const jobs = await fixtureJobs(match[1]!);
       return JSON.stringify({ total_count: jobs.length, jobs });
     });
-    const evidenceClient = createReleaseEvidenceClient("o/o");
+    const evidenceClient = createReleaseEvidenceClient("aurotrone/aurotrone");
     const evidence = await validateReleaseRunEvidence(
       {
         runId: fixture.runId,
@@ -284,7 +284,7 @@ describe("release evidence API reads", () => {
         const start = (Number(query.get("page")) - 1) * perPage;
         return JSON.stringify({ total_count: total, jobs: jobs.slice(start, start + perPage) });
       });
-      const read = createReleaseEvidenceClient("o/o").getRunAttemptJobs("42", 2, {
+      const read = createReleaseEvidenceClient("aurotrone/aurotrone").getRunAttemptJobs("42", 2, {
         requireComplete,
       });
       if (typeof result === "number") {
@@ -300,13 +300,13 @@ describe("release evidence API reads", () => {
   it.each([
     [
       "POST",
-      ["api", "repos/o/o/actions/runs/42/rerun", "--method", "POST"],
+      ["api", "repos/aurotrone/aurotrone/actions/runs/42/rerun", "--method", "POST"],
       "HTTP 502",
     ],
-    ["implicit POST", ["api", "repos/o/o/issues", "-f", "title=test"], "HTTP 502"],
+    ["implicit POST", ["api", "repos/aurotrone/aurotrone/issues", "-f", "title=test"], "HTTP 502"],
     ["GraphQL", ["api", "graphql"], "HTTP 502"],
-    ["forbidden", ["api", "repos/o/o/actions/runs/42"], "HTTP 403"],
-    ["rate limited", ["api", "repos/o/o/actions/runs/42"], "HTTP 429"],
+    ["forbidden", ["api", "repos/aurotrone/aurotrone/actions/runs/42"], "HTTP 403"],
+    ["rate limited", ["api", "repos/aurotrone/aurotrone/actions/runs/42"], "HTTP 429"],
   ])("does not retry %s", (_label, args, stderr) => {
     const wait = vi.spyOn(Atomics, "wait").mockReturnValue("timed-out");
     const failure = Object.assign(new Error("gh failed"), { stderr });
@@ -320,7 +320,7 @@ describe("release evidence API reads", () => {
 
   it("does not retry a malformed successful response", () => {
     transport.read.mockReturnValue("invalid JSON");
-    expect(() => createReleaseEvidenceClient("o/o").getRunAttempt("42", 1)).toThrow();
+    expect(() => createReleaseEvidenceClient("aurotrone/aurotrone").getRunAttempt("42", 1)).toThrow();
     expect(transport.read).toHaveBeenCalledOnce();
   });
 });

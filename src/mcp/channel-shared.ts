@@ -221,7 +221,7 @@ export function extractAttachmentsFromMessage(message: unknown): unknown[] {
   const mediaAttachments = (readPersistedMediaFacts(message) ?? [])
     .filter(isMeaningfulMediaFact)
     .map((media) => ({
-      type: "o_media" as const,
+      type: "aurotrone_media" as const,
       media: Object.fromEntries(Object.entries(media).filter(([, value]) => value !== undefined)),
     }));
   return [...contentAttachments, ...mediaAttachments];

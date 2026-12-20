@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { expect, it, vi } from "vitest";
-import { testing } from "./o-test-instance.js";
+import { testing } from "./aurotrone-test-instance.js";
 
 it.each([20, 30, undefined])(
   "classifies the final readiness backoff with child exit at %s ms",

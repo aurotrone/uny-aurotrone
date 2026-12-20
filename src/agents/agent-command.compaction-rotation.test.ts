@@ -7,9 +7,9 @@ import { getReplyPayloadMetadata } from "../auto-reply/reply-payload.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   agentCommand,
   agentCommandFromGatewayIngress,
@@ -50,7 +50,7 @@ beforeAll(async () => {
   const env = { AUROTRONE_STATE_DIR: actorDirs.make("agent-command-actor-") };
   commandActor = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   });
 });
 afterAll(async () => {
@@ -318,7 +318,7 @@ describe("agentCommand compaction transcript rotation", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     state.runAgentAttemptMock.mockResolvedValueOnce(
       makeResult({
         sessionId: "custom-provider-session",
@@ -336,7 +336,7 @@ describe("agentCommand compaction transcript rotation", () => {
       providerOverride: "tui-pty-mock",
       modelOverride: "gpt-5.5",
       pluginsEnabled: false,
-      userTurnTranscriptRecorder: { message: { __o: { senderIsOwner: true } } },
+      userTurnTranscriptRecorder: { message: { __aurotrone: { senderIsOwner: true } } },
     });
     expect(state.normalizeProviderModelIdWithRuntimeMock).not.toHaveBeenCalledWith(
       expect.objectContaining({ provider: "tui-pty-mock" }),
@@ -354,7 +354,7 @@ describe("agentCommand compaction transcript rotation", () => {
     expect(state.runAgentAttemptMock.mock.calls[0]?.[0]).toMatchObject({
       opts: { senderIsOwner: true, inputProvenance },
       userTurnTranscriptRecorder: {
-        message: { provenance: inputProvenance, __o: { senderIsOwner: owner } },
+        message: { provenance: inputProvenance, __aurotrone: { senderIsOwner: owner } },
       },
     });
   });

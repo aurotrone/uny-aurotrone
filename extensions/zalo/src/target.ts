@@ -1,4 +1,4 @@
-import { stripChannelTargetPrefix, stripTargetKindPrefix } from "o/plugin-sdk/channel-core";
+import { stripChannelTargetPrefix, stripTargetKindPrefix } from "aurotrone/plugin-sdk/channel-core";
 
 type ZaloChatKind = "direct" | "group";
 

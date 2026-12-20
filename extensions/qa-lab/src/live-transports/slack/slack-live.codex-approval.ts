@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { sleep } from "o/plugin-sdk/runtime-env";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { extractGatewayMessageText } from "../../gateway-log-sentinel.js";
 import { formatApprovalResultValue } from "../shared/live-approval-result.js";
 import {

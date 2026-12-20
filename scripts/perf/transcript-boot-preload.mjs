@@ -83,7 +83,7 @@ if (!isMainThread && /session-transcript\.worker\.[cm]?[jt]s$/.test(workerEntry)
         return;
       }
       delivered.add(message);
-      if (message.type === "o.worker-task-port" && message.port instanceof MessagePort) {
+      if (message.type === "aurotrone.worker-task-port" && message.port instanceof MessagePort) {
         observePort(message.port);
       }
       if (

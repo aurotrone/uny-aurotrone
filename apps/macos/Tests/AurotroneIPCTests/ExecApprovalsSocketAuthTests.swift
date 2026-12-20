@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -198,10 +198,10 @@ struct ExecApprovalsSocketAuthTests {
         #expect(decoded.approvalSource == "auto-review")
         #expect(decoded.approvalDecision == nil)
         #expect(decoded.policySnapshot?.allowlistRules == [
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
         ])
         switch ExecHostRequestEvaluator.validateRequest(decoded) {
         case let .success(validated):
@@ -221,7 +221,7 @@ struct ExecApprovalsSocketAuthTests {
         }
     }
 
-    private static let policySnapshot = OSystemRunApprovalPolicySnapshot(
+    private static let policySnapshot = AurotroneSystemRunApprovalPolicySnapshot(
         security: .full,
         ask: .off,
         askFallback: .deny,

@@ -41,10 +41,10 @@ vi.mock("./get-reply-run-execute.js", () => ({
 it.each([false, true])("keeps the admitted generation with native ownership=%s", async (native) => {
   setCurrentPluginMetadataSnapshot(undefined);
   vi.clearAllMocks();
-  const config = native ? { agents: { defaults: { modelProfile: "o/openai-gpt-5" } } } : {};
-  const workspaceDir = "/tmp/o-reply-workspace";
-  const gatewayWorkspaceDir = "/tmp/o-configured-workspace";
-  const agent = { agentId: "main", agentDir: "/tmp/o-reply-agent" };
+  const config = native ? { agents: { defaults: { modelProfile: "aurotrone/openai-gpt-5" } } } : {};
+  const workspaceDir = "/tmp/aurotrone-reply-workspace";
+  const gatewayWorkspaceDir = "/tmp/aurotrone-configured-workspace";
+  const agent = { agentId: "main", agentDir: "/tmp/aurotrone-reply-agent" };
   const metadataSnapshot = {
     index: { plugins: [] },
     policyHash: resolveInstalledPluginIndexPolicyHash(config),

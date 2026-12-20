@@ -2,7 +2,7 @@ import os from "node:os";
 import path from "node:path";
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { resolveAgentDir } from "../../agents/agent-scope-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveOsHomeDir } from "../../infra/home-dir.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import {
@@ -17,7 +17,7 @@ import { tryRealpath } from "./symlink-targets.js";
 const AGENT_SKILLS_DIR_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
 
 export function resolveAgentSkillsRoot(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   dirName: string;
   env?: NodeJS.ProcessEnv;
@@ -76,7 +76,7 @@ export function compactPromptSkills(skills: Skill[]): Skill[] {
     ...skill,
     filePath: shouldPreservePromptSkillPath(
       skill.filePath,
-      resolveSkillSource(skill) === "o-workshop" ||
+      resolveSkillSource(skill) === "aurotrone-workshop" ||
         isInsideAny(preservedRoots, skill.filePath),
       tildeRoots,
     )

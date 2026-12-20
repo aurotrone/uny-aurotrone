@@ -6,7 +6,7 @@ import { buildUsageWithNoCost } from "../../stream-message-shared.js";
 import { isRunnerAbortError } from "../abort.js";
 import { preserveTrailingTranscriptMetadata } from "./transcript-tail-metadata.js";
 
-const SESSIONS_YIELD_INTERRUPT_CUSTOM_TYPE = "o.sessions_yield_interrupt";
+const SESSIONS_YIELD_INTERRUPT_CUSTOM_TYPE = "aurotrone.sessions_yield_interrupt";
 
 export function createYieldAbortedResponse(model: {
   api?: string;

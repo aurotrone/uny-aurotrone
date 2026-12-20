@@ -1,18 +1,18 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ChannelInboundTurnPlan } from "o/plugin-sdk/channel-inbound";
-import { recordOutboundMessageIdentity } from "o/plugin-sdk/channel-outbound";
+import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
+import { recordOutboundMessageIdentity } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createPluginRuntimeMock,
   createTestRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { nextcloudTalkPlugin } from "../channel-plugin-api.js";
@@ -246,8 +246,8 @@ async function withNativeAutomaticReply(
         },
       });
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       setActivePluginRegistry(createTestRegistry([]));
       vi.unstubAllEnvs();
     }
@@ -274,7 +274,7 @@ describe("nextcloud-talk inbound behavior", () => {
         id: "quoted-parent",
         senderId: "users/quoted-author",
         senderName: "Quoted author",
-        body: "UNSEEN_QUOTED_CONTEXT /status @o",
+        body: "UNSEEN_QUOTED_CONTEXT /status @aurotrone",
       },
     };
     const request = await allowedInbound({ message });
@@ -283,7 +283,7 @@ describe("nextcloud-talk inbound behavior", () => {
         messageId: "quoted-parent",
         senderId: "users/quoted-author",
         sender: "Quoted author",
-        body: "UNSEEN_QUOTED_CONTEXT /status @o",
+        body: "UNSEEN_QUOTED_CONTEXT /status @aurotrone",
         isQuote: true,
       },
     ]);
@@ -330,7 +330,7 @@ describe("nextcloud-talk inbound behavior", () => {
     installPairingController(vi.fn(async () => []));
     const message = {
       ...createMessage({ isGroupChat: true, text: "Current message" }),
-      quote: { id: "parent", senderId: "user-1", senderName: "Alice", body: "@o /status" },
+      quote: { id: "parent", senderId: "user-1", senderName: "Alice", body: "@aurotrone /status" },
     };
     await inbound({
       message,
@@ -470,9 +470,9 @@ describe("nextcloud-talk inbound behavior", () => {
   });
 
   it.each([
-    { message: "its own file share", senderId: "users/o-api", fileId: "81", own: true },
-    { message: "another API user file", senderId: "users/o-api", fileId: "82", own: false },
-    { message: "API user text", senderId: "users/o-api", fileId: undefined, own: false },
+    { message: "its own file share", senderId: "users/aurotrone-api", fileId: "81", own: true },
+    { message: "another API user file", senderId: "users/aurotrone-api", fileId: "82", own: false },
+    { message: "API user text", senderId: "users/aurotrone-api", fileId: undefined, own: false },
     { message: "another sender's same file", senderId: "user-1", fileId: "81", own: false },
   ])("pairing DM policy: $message", async ({ senderId, fileId, own }) => {
     const issueChallenge = vi.fn();
@@ -484,7 +484,7 @@ describe("nextcloud-talk inbound behavior", () => {
       channel: "nextcloud-talk",
       accountId: "default",
       conversationId: "room-1",
-      sourceId: "file:users/o-api:81",
+      sourceId: "file:users/aurotrone-api:81",
     });
     const runtime = createRuntimeSpies();
     await inbound({

@@ -1,6 +1,6 @@
-import OProtocol
+import AurotroneProtocol
 
-extension OChatSessionEntry {
+extension AurotroneChatSessionEntry {
     public struct Owner: Codable, Sendable, Hashable {
         public let actor: CreatedActor
         public let assignedBy: CreatedActor?

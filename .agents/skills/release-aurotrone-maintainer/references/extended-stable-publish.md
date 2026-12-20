@@ -32,7 +32,7 @@ or candidate backport, never a moving-main fallback.
 
 1. On `extended-stable/YYYY.M.33`, verify the root and every publishable official
    plugin have the intended version. Generate and commit the complete
-   `CHANGELOG.md` entry with `### Highlights`, `### Changes`, and
+   `CHANGELOG/YYYY.M.P.md` entry with `### Highlights`, `### Changes`, and
    `### Fixes`. Carry the full current-main Docker
    release-channel unit: workflow, promoter, policy, shared classifier, tests,
    and workflow validation. Run focused checks and freeze the untagged tip SHA.

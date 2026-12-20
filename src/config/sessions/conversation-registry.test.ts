@@ -6,15 +6,15 @@ import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import * as admissionTurn from "../../infra/sqlite-database-admission-turn.js";
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES } from "../../infra/sqlite-worker-contract.js";
-import { withAgentDatabaseCloseFence } from "../../state/o-agent-db-resources.js";
+import { withAgentDatabaseCloseFence } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import * as executionOwner from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import * as executionOwner from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { buildConversationIdentity } from "./conversation-identity.js";
 import {
   listConversations,
@@ -139,9 +139,9 @@ describe("conversation registry", () => {
     return scope;
   };
   const openDatabase = (scope: Parameters<typeof resolveSqliteReadScope>[0]) =>
-    openOAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
+    openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
   const reopenDatabase = async (scope: Parameters<typeof resolveSqliteReadScope>[0]) => {
-    await closeOAgentDatabasesAsync(tempDir);
+    await closeAurotroneAgentDatabasesAsync(tempDir);
     return openDatabase(scope);
   };
   const changeRows = async (
@@ -158,14 +158,14 @@ describe("conversation registry", () => {
       unsubscribe();
     }
     for (const dir of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(dir);
-      closeOAgentDatabasesForTest(dir);
+      await closeAurotroneAgentDatabasesAsync(dir);
+      closeAurotroneAgentDatabasesForTest(dir);
     }
     tempDirs.cleanup();
   });
 
   beforeEach(() => {
-    tempDir = tempDirs.make("o-conversations-");
+    tempDir = tempDirs.make("aurotrone-conversations-");
     storePath = path.join(tempDir, "sessions.json");
   });
 
@@ -208,7 +208,7 @@ describe("conversation registry", () => {
       };
       const entered = createDeferred();
       const release = createDeferred();
-      const held = runOAgentWorkerWrite(
+      const held = runAurotroneAgentWorkerWrite(
         { agentId: "main", path: databasePath, env: scope.env },
         async () => {
           entered.resolve();
@@ -218,12 +218,12 @@ describe("conversation registry", () => {
       let pending: Promise<unknown> | undefined;
       const captured = createDeferred();
       const queued = createDeferred();
-      const capture = executionOwner.captureOAgentDatabaseExecutionAsync;
+      const capture = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
       const enqueue = admissionTurn.runWithSqliteDatabaseAdmissionTurn;
       try {
         await awaitGateBeforeSettlement(entered.promise, held, "Writer did not acquire its lane");
         const captureSpy = vi
-          .spyOn(executionOwner, "captureOAgentDatabaseExecutionAsync")
+          .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync")
           .mockImplementation(async (...args) => {
             const execution = await capture(...args);
             captured.resolve();
@@ -457,8 +457,8 @@ describe("conversation registry", () => {
         .where("role", "=", "primary"),
     );
     expect(Number(updatedAssociation.numAffectedRows)).toBe(1);
-    await closeOAgentDatabasesAsync(tempDir);
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync(tempDir);
+    closeAurotroneAgentDatabasesForTest();
 
     expect(await read(conversationRef)).not.toMatchObject({ routeContextObserved: true });
     const unobserved = await primary(scope, "ops-session");
@@ -626,7 +626,7 @@ describe("conversation registry", () => {
       address(peerId, undefined, { channel: "fixture", kind: "channel" })!,
     );
     const write = (index: number, updatedAt: number, routeContext?: { guildId: string }) =>
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         const identity = identities[index]!;
         upsertConversationIdentities(
           database,
@@ -654,7 +654,7 @@ describe("conversation registry", () => {
     });
     const committedReceipts = [...receipts];
     expect(() =>
-      runOAgentWriteTransaction(() => {
+      runAurotroneAgentWriteTransaction(() => {
         write(0, 30);
         throw new Error("rollback conversation");
       }, options),

@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { nodePreparedWorkspacePublication } from "./node-worker-prepared-workspace-publication.js";
 import { NodeWorkerPreparedWorkspaceStore } from "./node-worker-prepared-workspace-store.js";
 
 it("publishes every prepared-workspace transition before the awaited owner returns", async () => {
-  await withOTestState({ layout: "state-only" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
     const store = new NodeWorkerPreparedWorkspaceStore({ env: state.env });
     const states: string[] = [];
     const unsubscribe = nodePreparedWorkspacePublication.subscribeFacts((change) => {
@@ -55,7 +55,7 @@ it("publishes every prepared-workspace transition before the awaited owner retur
 });
 
 it("replaces and publishes only an available, unbound prepared baseline", async () => {
-  await withOTestState({ layout: "state-only" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
     const store = new NodeWorkerPreparedWorkspaceStore({ env: state.env });
     const registration = {
       action: "register" as const,

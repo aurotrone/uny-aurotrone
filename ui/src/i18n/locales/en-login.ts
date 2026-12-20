@@ -24,7 +24,7 @@ const enLogin = {
       failed: "Couldn’t open your browser. Copy this page’s address into an up-to-date browser.",
     },
     heading: "Connect to Aurotrone",
-    lede: "Enter the Gateway URL and secret, or open the one-time link from aurotrone dashboard on the computer running O.",
+    lede: "Enter the Gateway URL and secret, or open the one-time link from aurotrone dashboard on the computer running Aurotrone.",
     gatewayUrl: "Gateway URL",
     gatewaySettings: "Gateway settings",
     noAccess: "Your account can’t view anything on this Gateway. Ask an admin for access.",
@@ -166,17 +166,17 @@ const enLogin = {
         metadataTitle: "Re-approve this browser",
         restoreTitle: "Approve this browser again",
         restoreSummary:
-          "This browser’s {role} access to {host} isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running O.",
+          "This browser’s {role} access to {host} isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running Aurotrone.",
         roleSummary:
-          "Couldn’t connect to {host} because this browser is asking for the {role} role, which it doesn’t have yet. Approve the request on the computer running O.",
+          "Couldn’t connect to {host} because this browser is asking for the {role} role, which it doesn’t have yet. Approve the request on the computer running Aurotrone.",
         scopeSummary:
-          "Couldn’t connect to {host} because this browser is asking for more access: {scopes}. Approve the request on the computer running O.",
+          "Couldn’t connect to {host} because this browser is asking for more access: {scopes}. Approve the request on the computer running Aurotrone.",
         summary:
-          "Couldn’t connect to {host} until this browser is approved. Approve it on the computer running O.",
+          "Couldn’t connect to {host} until this browser is approved. Approve it on the computer running Aurotrone.",
         upgradeSummary:
-          "Couldn’t connect to {host} with the requested access. Approve the new request on the computer running O.",
+          "Couldn’t connect to {host} with the requested access. Approve the new request on the computer running Aurotrone.",
         stepDashboard:
-          "If you manage this Gateway and intend to give this browser admin access, run aurotrone dashboard on the computer running O. Open the one-time link in this browser.",
+          "If you manage this Gateway and intend to give this browser admin access, run aurotrone dashboard on the computer running Aurotrone. Open the one-time link in this browser.",
         stepProfile:
           "If the Gateway uses a named profile, use that profile. For example: aurotrone --profile work {approve}",
         stepLatest:
@@ -224,7 +224,7 @@ const enLogin = {
       protocol: {
         title: "Incompatible versions",
         summary:
-          "Couldn’t connect because this page and the Gateway use incompatible versions. Choose Refresh page or reopen O.",
+          "Couldn’t connect because this page and the Gateway use incompatible versions. Choose Refresh page or reopen Aurotrone.",
         refresh: "Refresh page",
         stepDashboard:
           "If you manage this Gateway, run aurotrone dashboard on the computer running Aurotrone to reopen its Control UI.",
@@ -237,11 +237,11 @@ const enLogin = {
         title: "Gateway connection failed",
         summary: "Couldn’t connect to {host}. Check the Gateway URL and your network connection.",
         stepGateway:
-          "If you manage the Gateway, run aurotrone status on the computer running O. If you normally run the Gateway in a terminal and it’s stopped, start it with aurotrone gateway run.",
+          "If you manage the Gateway, run aurotrone status on the computer running Aurotrone. If you normally run the Gateway in a terminal and it’s stopped, start it with aurotrone gateway run.",
         stepUrl:
           "If you reach this Gateway over HTTPS, including through Tailscale Serve, use its wss:// address in Gateway URL.",
         stepDashboard:
-          "If you manage the Gateway, run aurotrone dashboard --no-open on the computer running O. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
+          "If you manage the Gateway, run aurotrone dashboard --no-open on the computer running Aurotrone. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
       },
     },
   },

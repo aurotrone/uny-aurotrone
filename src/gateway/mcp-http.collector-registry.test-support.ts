@@ -10,9 +10,9 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 
 export function useMcpCollectorRegistry(
   entry: Pick<
@@ -20,10 +20,10 @@ export function useMcpCollectorRegistry(
     "runId" | "childSessionKey" | "outputSchema"
   >,
 ) {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeAll(async () => {
-    state = await createOTestState({
-      prefix: "o-mcp-collector-registry-",
+    state = await createAurotroneTestState({
+      prefix: "aurotrone-mcp-collector-registry-",
       layout: "state-only",
     });
   });

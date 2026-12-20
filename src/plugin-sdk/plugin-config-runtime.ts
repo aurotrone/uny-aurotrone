@@ -1,5 +1,5 @@
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolvePluginConfigObject } from "../plugins/config-state.js";
 import { freezeJsonSnapshot, isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 
@@ -37,7 +37,7 @@ export function createPluginConfigParser<T>(
   };
 }
 
-export function requireRuntimeConfig(config: OConfig, context: string): OConfig {
+export function requireRuntimeConfig(config: AurotroneConfig, context: string): AurotroneConfig {
   if (config) {
     return config;
   }
@@ -47,7 +47,7 @@ export function requireRuntimeConfig(config: OConfig, context: string): OConfig 
 }
 
 export function resolveLivePluginConfigObject(
-  runtimeConfigLoader: (() => OConfig | undefined) | undefined,
+  runtimeConfigLoader: (() => AurotroneConfig | undefined) | undefined,
   pluginId: string,
   startupPluginConfig?: Record<string, unknown>,
 ): Record<string, unknown> | undefined {

@@ -11,7 +11,7 @@ import {
   patchSessionEntryCore,
 } from "../../../src/config/sessions/session-accessor.ts";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { ConfigSnapshot } from "../api/types.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -36,8 +36,8 @@ const expectedIds = ["question", "reasoning-one", "commentary", "reasoning-two",
 const visibleOrder = [reasoning[0], commentary, reasoning[1], answer];
 const text = (value: string) => ({ type: "text", text: value });
 const messageId = (message: unknown) =>
-  asOptionalRecord(asOptionalRecord(message)?.["__o"])?.id;
-let instance: OTestInstance;
+  asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 const suite = createControlUiE2eSuite({
   name: "Completed assistant history through a real Gateway",
@@ -144,7 +144,7 @@ suite.define(() => {
             message: {
               role: "user",
               content: [text(latest)],
-              __o: { replyToId: "trip-budget" },
+              __aurotrone: { replyToId: "trip-budget" },
             },
           },
         ],
@@ -281,7 +281,7 @@ suite.define(() => {
                 role: "assistant",
                 stopReason: "stop",
                 content: [text(reply)],
-                __o: { runId },
+                __aurotrone: { runId },
               },
             },
           ],
@@ -469,7 +469,7 @@ suite.define(() => {
             .poll(() =>
               thread.evaluate((el) => {
                 const bounds = el.getBoundingClientRect();
-                return Array.from(CSS.highlights.get("o-chat-search") ?? [], (range) => {
+                return Array.from(CSS.highlights.get("aurotrone-chat-search") ?? [], (range) => {
                   const box = (range as Range).getBoundingClientRect();
                   return box.height > 0 && box.top >= bounds.top && box.bottom <= bounds.bottom;
                 });
@@ -612,7 +612,7 @@ suite.define(() => {
     const append = (id: string, role: string, content: string) =>
       appendTranscriptMessages(scope, {
         messages: [
-          { eventId: id, message: { role, content: [text(content)], __o: { runId: id } } },
+          { eventId: id, message: { role, content: [text(content)], __aurotrone: { runId: id } } },
         ],
       });
     const report = (runId: string, content: string, childRunId?: string) =>
@@ -706,7 +706,7 @@ suite.define(() => {
       role: "assistant",
       content,
       stopReason,
-      __o: { runId: "saved-evidence" },
+      __aurotrone: { runId: "saved-evidence" },
     });
     await appendTranscriptMessages(
       { agentId: "main", sessionKey, sessionId: created.sessionId, env: instance.env },
@@ -912,7 +912,7 @@ suite.define(() => {
         await page.unroute(resetUrl);
         await page.evaluate(async (record) => {
           const database = await new Promise<IDBDatabase>((resolve, reject) => {
-            const request = indexedDB.open("o-chat-snapshots");
+            const request = indexedDB.open("aurotrone-chat-snapshots");
             request.addEventListener("success", () => resolve(request.result));
             request.addEventListener("error", () =>
               reject(request.error ?? new Error("Snapshot open failed")),

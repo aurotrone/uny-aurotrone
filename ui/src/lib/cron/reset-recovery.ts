@@ -175,7 +175,7 @@ function createRecovery(gateway: ApplicationGateway) {
         const unsubscribe = gateway.subscribeEvents(({ event, payload }) => {
           if (
             event === "cron.inventory.changed" ||
-            (event === "oId.people.changed" &&
+            (event === "aurotroneId.people.changed" &&
               asNullableRecord(payload)?.activityOnly !== true)
           ) {
             void refresh("automatic");

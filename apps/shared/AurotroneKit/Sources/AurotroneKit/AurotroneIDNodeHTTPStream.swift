@@ -1,29 +1,29 @@
 import Foundation
 
-public actor OIDNodeHTTPStream {
-    private let tunnel: OIDNodeTunnel
-    private let reader: OIDNodeFrameReader
-    private let stream: any OIDNodeStream
-    private var head: Task<OIDNodeTunnelCodec.ResponseHead, Error>?
+public actor AurotroneIDNodeHTTPStream {
+    private let tunnel: AurotroneIDNodeTunnel
+    private let reader: AurotroneIDNodeFrameReader
+    private let stream: any AurotroneIDNodeStream
+    private var head: Task<AurotroneIDNodeTunnelCodec.ResponseHead, Error>?
     private var writer: Task<Void, Error>?
     private var finishedBody = false
     private var canceled = false
 
-    private init(tunnel: OIDNodeTunnel, stream: any OIDNodeStream) {
+    private init(tunnel: AurotroneIDNodeTunnel, stream: any AurotroneIDNodeStream) {
         self.tunnel = tunnel
         self.stream = stream
-        self.reader = OIDNodeFrameReader(stream: stream)
+        self.reader = AurotroneIDNodeFrameReader(stream: stream)
     }
 
     public static func open(
-        tunnel: OIDNodeTunnel, method: String, path: String, headers: [[String]] = []) async throws
-        -> OIDNodeHTTPStream
+        tunnel: AurotroneIDNodeTunnel, method: String, path: String, headers: [[String]] = []) async throws
+        -> AurotroneIDNodeHTTPStream
     {
-        let bytes = try OIDNodeTunnelCodec.requestHead(path: path, headers: headers, method: method)
+        let bytes = try AurotroneIDNodeTunnelCodec.requestHead(path: path, headers: headers, method: method)
         let stream = try await tunnel.openStream()
         do {
-            try await AurotroneIDNodeDeadline(.seconds(10), clock: .init()) { try await stream.write(bytes) }
-            return OIDNodeHTTPStream(tunnel: tunnel, stream: stream)
+            try await openAuroIDNodeDeadline(.seconds(10), clock: .init()) { try await stream.write(bytes) }
+            return AurotroneIDNodeHTTPStream(tunnel: tunnel, stream: stream)
         } catch {
             await stream.reset(code: 4)
             await stream.stop(code: 4)
@@ -32,14 +32,14 @@ public actor OIDNodeHTTPStream {
     }
 
     public func writeBody(_ bytes: Data) async throws {
-        guard !self.canceled, !self.finishedBody else { throw OIDNodeTransportError.closed }
-        let frame = try OIDNodeTunnelCodec.frame(bytes, limit: OIDNodeTunnelProtocol.maximumHTTPDataBytes)
+        guard !self.canceled, !self.finishedBody else { throw AurotroneIDNodeTransportError.closed }
+        let frame = try AurotroneIDNodeTunnelCodec.frame(bytes, limit: AurotroneIDNodeTunnelProtocol.maximumHTTPDataBytes)
         let previous = self.writer
         let stream = self.stream
         let task = Task {
             if let previous { try await previous.value }
             try Task.checkCancellation()
-            try await AurotroneIDNodeDeadline(.seconds(120), clock: .init()) { try await stream.write(frame) }
+            try await openAuroIDNodeDeadline(.seconds(120), clock: .init()) { try await stream.write(frame) }
         }
         self.writer = task
         do {
@@ -51,7 +51,7 @@ public actor OIDNodeHTTPStream {
     }
 
     public func finishBody() async throws {
-        guard !self.canceled, !self.finishedBody else { throw OIDNodeTransportError.closed }
+        guard !self.canceled, !self.finishedBody else { throw AurotroneIDNodeTransportError.closed }
         self.finishedBody = true
         do {
             if let writer = self.writer { try await writer.value }
@@ -63,18 +63,18 @@ public actor OIDNodeHTTPStream {
         }
     }
 
-    public func responseHead() async throws -> OIDNodeTunnelCodec.ResponseHead {
-        guard !self.canceled else { throw OIDNodeTransportError.closed }
+    public func responseHead() async throws -> AurotroneIDNodeTunnelCodec.ResponseHead {
+        guard !self.canceled else { throw AurotroneIDNodeTransportError.closed }
         if let head = self.head { return try await self.waitForHead(head) }
         let reader = self.reader
         let tunnel = self.tunnel
         let task = Task {
-            try await AurotroneIDNodeDeadline(.seconds(120), clock: .init()) {
-                guard let bytes = try await reader.next(limit: OIDNodeTunnelProtocol.maximumHeadBytes) else {
-                    throw OIDNodeTransportError.truncatedFrame
+            try await openAuroIDNodeDeadline(.seconds(120), clock: .init()) {
+                guard let bytes = try await reader.next(limit: AurotroneIDNodeTunnelProtocol.maximumHeadBytes) else {
+                    throw AurotroneIDNodeTransportError.truncatedFrame
                 }
-                let response = try OIDNodeTunnelCodec.responseHead(bytes)
-                guard response.status != 101 else { throw OIDNodeTransportError.invalidHead }
+                let response = try AurotroneIDNodeTunnelCodec.responseHead(bytes)
+                guard response.status != 101 else { throw AurotroneIDNodeTransportError.invalidHead }
                 await tunnel.received()
                 return response
             }
@@ -84,8 +84,8 @@ public actor OIDNodeHTTPStream {
     }
 
     private func waitForHead(
-        _ task: Task<OIDNodeTunnelCodec.ResponseHead, Error>) async throws
-        -> OIDNodeTunnelCodec.ResponseHead
+        _ task: Task<AurotroneIDNodeTunnelCodec.ResponseHead, Error>) async throws
+        -> AurotroneIDNodeTunnelCodec.ResponseHead
     {
         do {
             return try await withTaskCancellationHandler {
@@ -105,8 +105,8 @@ public actor OIDNodeHTTPStream {
         _ = try await self.responseHead()
         let reader = self.reader
         do {
-            let bytes = try await AurotroneIDNodeDeadline(.seconds(120), clock: .init()) {
-                try await reader.next(limit: OIDNodeTunnelProtocol.maximumHTTPDataBytes)
+            let bytes = try await openAuroIDNodeDeadline(.seconds(120), clock: .init()) {
+                try await reader.next(limit: AurotroneIDNodeTunnelProtocol.maximumHTTPDataBytes)
             }
             if bytes != nil { await self.tunnel.received() }
             return bytes

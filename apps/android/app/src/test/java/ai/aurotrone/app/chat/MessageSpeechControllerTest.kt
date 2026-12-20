@@ -1,9 +1,9 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.RpcResult
-import ai.o.app.voice.LocalSpeechSpeaking
-import ai.o.app.voice.TalkAudioPlaying
-import ai.o.app.voice.TalkSpeakAudio
+import ai.aurotrone.app.gateway.RpcResult
+import ai.aurotrone.app.voice.LocalSpeechSpeaking
+import ai.aurotrone.app.voice.TalkAudioPlaying
+import ai.aurotrone.app.voice.TalkSpeakAudio
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle

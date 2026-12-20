@@ -19,9 +19,9 @@ assert(!(values.counts && values.allocation));
 const sources = [
   "src/plugin-state/plugin-state-publication.ts",
   "src/plugin-state/plugin-state-worker-client.ts",
-  "src/state/o-state-db-async-lifecycle.ts",
-  "src/state/o-state-worker-context.capture.ts",
-  "src/state/o-state-db-schema-policy.ts",
+  "src/state/aurotrone-state-db-async-lifecycle.ts",
+  "src/state/aurotrone-state-worker-context.capture.ts",
+  "src/state/aurotrone-state-db-schema-policy.ts",
 ];
 const root = new URL("../../", import.meta.url).href;
 const paths = new Map(
@@ -92,7 +92,7 @@ const { seedPluginStateEntriesForTests } =
   await import("../../src/plugin-state/plugin-state-store.test-helpers.js");
 const { harnessRegistry } = await import("../../src/agents/model-catalog-fixtures.test-support.js");
 const { setActivePluginRegistry } = await import("../../src/plugins/runtime.js");
-const { withOTestState } = await import("../../src/test-utils/o-test-state.js");
+const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
 const { MAX_SESSION_ROW_FACTS_KEYS } =
   await import("../../src/config/sessions/session-transcript-worker.types.js");
 
@@ -130,7 +130,7 @@ function ownerBytes(node: HeapProfiler.SamplingHeapProfileNode, parentIsOwner = 
   );
 }
 
-await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
   seedPluginStateEntriesForTests(
     rows.map(({ key }) => ({
       pluginId,
@@ -156,11 +156,11 @@ await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async
       await import("../../src/gateway/session-row-projection.js");
     const { retainSessionListForegroundWork } =
       await import("../../src/gateway/session-projection-work.js");
-    const { runOAgentWriteTransaction } =
-      await import("../../src/state/o-agent-db.js");
+    const { runAurotroneAgentWriteTransaction } =
+      await import("../../src/state/aurotrone-agent-db.js");
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-write.js");
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         for (const { key, entry } of rows) {
           writeSessionEntry(database, key, entry);

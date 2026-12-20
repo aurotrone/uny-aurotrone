@@ -5,7 +5,7 @@ export const GATEWAY_NATIVE_APPROVAL_METHODS = [
   "exec.approval.resolve",
   "plugin.approval.list",
   "plugin.approval.resolve",
-  "o.approval.list",
+  "aurotrone.approval.list",
 ] as const;
 
 export type GatewayNativeApprovalMethod = (typeof GATEWAY_NATIVE_APPROVAL_METHODS)[number];

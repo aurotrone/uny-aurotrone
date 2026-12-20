@@ -121,7 +121,7 @@ export function buildAdapterWrapperScript(params: {
   installedBinPath?: string;
   envSetup: string;
   envConfigSetup?: string;
-  AurotroneWrapperArgs?: string[];
+  openAuroWrapperArgs?: string[];
   stderrLogFileNamePrefix?: string;
 }): string {
   return `#!/usr/bin/env node
@@ -136,13 +136,13 @@ ${params.envSetup}
 const stderrLogFileNamePrefix = ${params.stderrLogFileNamePrefix ? JSON.stringify(params.stderrLogFileNamePrefix) : "undefined"};
 const stderrLogMaxChars = 256 * 1024;
 
-const AurotroneWrapperArgs = new Set([
+const openAuroWrapperArgs = new Set([
   ${JSON.stringify(AUROTRONE_ACPX_LEASE_ID_ARG)},
   ${JSON.stringify(AUROTRONE_GATEWAY_INSTANCE_ID_ARG)},
-  ${(params.AurotroneWrapperArgs ?? []).map((arg) => JSON.stringify(arg)).join(",\n  ")}
+  ${(params.openAuroWrapperArgs ?? []).map((arg) => JSON.stringify(arg)).join(",\n  ")}
 ]);
 
-function readOWrapperArg(args, name) {
+function readAurotroneWrapperArg(args, name) {
   const index = args.indexOf(name);
   if (index < 0) {
     return undefined;
@@ -151,7 +151,7 @@ function readOWrapperArg(args, name) {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function readOWrapperArgs(args, name) {
+function readAurotroneWrapperArgs(args, name) {
   const values = [];
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] !== name) {
@@ -176,7 +176,7 @@ function resolveStderrLogPath(args) {
     return undefined;
   }
   const leaseId =
-    readOWrapperArg(args, ${JSON.stringify(AUROTRONE_ACPX_LEASE_ID_ARG)}) ||
+    readAurotroneWrapperArg(args, ${JSON.stringify(AUROTRONE_ACPX_LEASE_ID_ARG)}) ||
     "pid-" + process.pid;
   const fileName = stderrLogFileNamePrefix + "." + safeDiagnosticFilePart(leaseId) + ".log";
   return fileURLToPath(new URL("./" + fileName, import.meta.url));
@@ -295,11 +295,11 @@ function finishStderrLog() {
   writeRedactedStderrLog(text);
 }
 
-function stripOWrapperArgs(args) {
+function stripAurotroneWrapperArgs(args) {
   const stripped = [];
   for (let index = 0; index < args.length; index += 1) {
     const value = args[index];
-    if (AurotroneWrapperArgs.has(value)) {
+    if (openAuroWrapperArgs.has(value)) {
       index += 1;
       continue;
     }
@@ -319,7 +319,7 @@ if (stderrLogPath) {
   }
 }
 
-const configuredArgs = stripOWrapperArgs(rawConfiguredArgs);
+const configuredArgs = stripAurotroneWrapperArgs(rawConfiguredArgs);
 
 function resolveNpmCliPath() {
   const candidate = path.resolve(

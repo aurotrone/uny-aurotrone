@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it, vi } from "vitest";
 import { readQaScenarioById } from "./scenario-catalog.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";
@@ -64,7 +64,7 @@ it("waits for the restart wake before using restored capabilities", () => {
 });
 
 it("restores an absent Control UI config after a failed wake", async () => {
-  const original: OConfig = {
+  const original: AurotroneConfig = {
     gateway: {},
     tools: { deny: ["browser"] },
     agents: { defaults: { mediaModels: { image: { primary: "openai/gpt-image-1" } } } },

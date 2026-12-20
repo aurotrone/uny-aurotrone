@@ -1,20 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
-import { createOIdAuthority } from "./authority.js";
-import type { OIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import {
   checkDeviceTokenPeer,
   recordDeviceTokenPeer,
   setDeviceTokenBindingOwner,
   setDeviceTokenBindingsLoading,
 } from "./device-token-binding.js";
-import { linkedAuro, serviceFor, TEST_K_SRV } from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+import { linkedAuro, serviceFor, TEST_K_SRV } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 import {
-  prepareOIdTunnelPrincipal,
-  isOIdTunnelPrincipalCurrent,
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
+  prepareAurotroneIdTunnelPrincipal,
+  isAurotroneIdTunnelPrincipalCurrent,
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
 } from "./tunnel-principal.js";
 
 const tunnel = vi.hoisted(() => ({ started: undefined as (() => Promise<void>) | undefined }));
@@ -33,8 +33,8 @@ vi.mock("./tunnel-runtime.js", () => ({
 
 afterEach(() => {
   tunnel.started = undefined;
-  setOIdTunnelPrincipalLookup(undefined);
-  setOIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
   setDeviceTokenBindingOwner(undefined);
   setDeviceTokenBindingsLoading(Promise.resolve());
 });
@@ -65,7 +65,7 @@ describe("saved device-token bindings at Gateway start", () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => ({ enabled: false }),
       getStateDir: () => auro.stateDir,
       getGatewayServer: () => undefined,
@@ -114,7 +114,7 @@ describe("saved device-token bindings at Gateway start", () => {
       load: async () => {
         throw new Error("state database is locked");
       },
-    } as unknown as OIdAuthority;
+    } as unknown as AurotroneIdAuthority;
     const { service, log } = serviceFor(unreadable, { enabled: false });
     await service.loadTokenBindings();
     expect(await ordinary("laptop")).toEqual({
@@ -132,7 +132,7 @@ it("hydrates recovery authority locally before tunnel startup and keeps it throu
   const principal = (await auro.authority.resolvePeer(auro.w1))!;
   const before = structuredClone((await auro.authority.load())?.authority);
   const enteredGate = createEnteredGate();
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     getConfig: () => ({ enabled: true }),
     getStateDir: () => auro.stateDir,
     getGatewayServer: () => {
@@ -145,44 +145,44 @@ it("hydrates recovery authority locally before tunnel startup and keeps it throu
     },
   });
   try {
-    const pending = prepareOIdTunnelPrincipal(principal);
+    const pending = prepareAurotroneIdTunnelPrincipal(principal);
     await enteredGate.entered;
-    expect(isOIdTunnelPrincipalCurrent(principal)).toBe(false);
+    expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(false);
     enteredGate.release();
     await pending;
     await service.reconcileRuntimePolicy();
     expect(service.status()).toMatchObject({ state: "unconfigured" });
-    expect(isOIdTunnelPrincipalCurrent(principal)).toBe(true);
+    expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(true);
     expect((await auro.authority.load())?.authority).toEqual(before);
   } finally {
     enteredGate.release();
     await service.stop();
   }
-  await expect(prepareOIdTunnelPrincipal(principal)).rejects.toThrow();
+  await expect(prepareAurotroneIdTunnelPrincipal(principal)).rejects.toThrow();
 });
 
 it("makes concurrent source recovery join the same pending authority load", async () => {
   const auro = await linkedAuro();
   const principal = (await auro.authority.resolvePeer(auro.w1))!;
-  const owner = createOIdAuthority(auro.store);
+  const owner = createAurotroneIdAuthority(auro.store);
   const load = owner.load;
   const enteredGate = createEnteredGate();
   vi.spyOn(owner, "load").mockImplementation(async () => {
     await enteredGate.hold();
     return await load();
   });
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     getConfig: () => ({ enabled: true }),
     getStateDir: () => auro.stateDir,
     getGatewayServer: () => undefined,
     log: { info: () => {}, warn: () => {} },
     createAuthority: async () => owner,
   });
-  const first = prepareOIdTunnelPrincipal(principal);
+  const first = prepareAurotroneIdTunnelPrincipal(principal);
   const pending = [first];
   try {
     await enteredGate.entered;
-    const second = prepareOIdTunnelPrincipal(principal);
+    const second = prepareAurotroneIdTunnelPrincipal(principal);
     pending.push(second);
     const joined = Promise.all(pending);
     void joined.catch(() => {});
@@ -202,11 +202,11 @@ it("keeps a stopped Gateway from observing or publishing after a late cold load"
   const auro = await linkedAuro();
   await auro.authority.bindToken("browser-a", "operator", auro.w1);
   const principal = (await auro.authority.resolvePeer(auro.w1))!;
-  const owner = createOIdAuthority(auro.store);
+  const owner = createAurotroneIdAuthority(auro.store);
   const observe = vi.spyOn(owner, "onPeopleChanged");
   const expiry = vi.spyOn(owner, "nextOwnerExpiry");
   const enteredGate = createEnteredGate();
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     getConfig: () => ({ enabled: true }),
     getStateDir: () => auro.stateDir,
     getGatewayServer: () => undefined,
@@ -216,7 +216,7 @@ it("keeps a stopped Gateway from observing or publishing after a late cold load"
       return owner;
     },
   });
-  const late = [prepareOIdTunnelPrincipal(principal), service.loadTokenBindings()];
+  const late = [prepareAurotroneIdTunnelPrincipal(principal), service.loadTokenBindings()];
   await enteredGate.entered;
   await service.stop();
   enteredGate.release();
@@ -224,7 +224,7 @@ it("keeps a stopped Gateway from observing or publishing after a late cold load"
   await service.reconcileRuntimePolicy();
   expect(observe).not.toHaveBeenCalled();
   expect(expiry).not.toHaveBeenCalled();
-  expect(isOIdTunnelPrincipalCurrent(principal)).toBe(false);
+  expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(false);
   expect(await ordinary("browser-a")).toEqual({ ok: true });
   expect(service.status()).toEqual({ state: "off" });
 });

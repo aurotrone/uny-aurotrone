@@ -122,7 +122,7 @@ it("reports the main auth store for inherited profiles", async () => {
         },
       },
     },
-    "/tmp/o-agent-custom",
+    "/tmp/aurotrone-agent-custom",
   );
 
   expect(result.effective).toEqual({

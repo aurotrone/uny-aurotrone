@@ -163,7 +163,7 @@ it.each([
     );
     const metadata = (v: string) => ({
       ...npmMetadata(v),
-      packageO: { compat: { pluginApi: ">=" + v } },
+      packageAurotrone: { compat: { pluginApi: ">=" + v } },
     });
     vi.mocked(loadNpmPackageVersions).mockResolvedValue(published);
     vi.mocked(resolveNpmSpecMetadata).mockImplementation(async ({ spec }) => {
@@ -195,7 +195,7 @@ it.each([[["2026.12.10", "2026.12.11"]], [null]])(
             ok: true,
             metadata: {
               ...npmMetadata("2026.12.11"),
-              packageO: { compat: { pluginApi: ">=2026.12.11" } },
+              packageAurotrone: { compat: { pluginApi: ">=2026.12.11" } },
             },
           },
     );

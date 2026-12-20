@@ -1,7 +1,7 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.foundation.layout.Box

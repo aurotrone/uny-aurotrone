@@ -28,9 +28,9 @@ import {
   resolveConfigEnvVars,
 } from "../config/env-substitution.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { loadPinnedRuntimeConfigAsync } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { formatConcreteConfigPath } from "../shared/dot-path.js";
@@ -46,7 +46,7 @@ type TouchedModelRef = {
 };
 
 type ConfigModelRefResolver = (params: {
-  config: OConfig;
+  config: AurotroneConfig;
   ref: TouchedModelRef;
 }) => Promise<string | undefined>;
 
@@ -103,7 +103,7 @@ function collectTextModelConfigRefs(params: {
   return refs;
 }
 
-function collectTextModelRefs(config: OConfig): TouchedModelRef[] {
+function collectTextModelRefs(config: AurotroneConfig): TouchedModelRef[] {
   const refs = collectTextModelConfigRefs({
     model: config.agents?.defaults?.model,
     path: "agents.defaults.model",
@@ -133,7 +133,7 @@ function modelRefComparisonKey(ref: TouchedModelRef): string {
 }
 
 function inheritsDefaultModelRef(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   ref: TouchedModelRef,
 ): boolean {
@@ -144,8 +144,8 @@ function inheritsDefaultModelRef(
 }
 
 function collectTouchedTextModelRefs(params: {
-  config: OConfig;
-  previousConfig?: OConfig;
+  config: AurotroneConfig;
+  previousConfig?: AurotroneConfig;
   touchedPaths: readonly (readonly string[])[];
 }): TouchedModelRef[] {
   const listedAgentEntries = listAgentEntriesWithSource(params.config);
@@ -242,7 +242,7 @@ function collectTouchedTextModelRefs(params: {
 }
 
 function resolveFallbackRef(
-  config: OConfig,
+  config: AurotroneConfig,
   value: string,
   manifestPlugins?: ModelManifestNormalizationContext["manifestPlugins"],
   agentId?: string,
@@ -268,7 +268,7 @@ function resolveFallbackRef(
 }
 
 function resolveCanonicalModelRef(
-  config: OConfig,
+  config: AurotroneConfig,
   ref: TouchedModelRef,
   manifestPlugins?: ModelManifestNormalizationContext["manifestPlugins"],
 ) {
@@ -276,7 +276,7 @@ function resolveCanonicalModelRef(
   if (ref.fallback) {
     return resolveFallbackRef(config, ref.value, manifestPlugins, agentId)?.ref;
   }
-  const validationConfig: OConfig = {
+  const validationConfig: AurotroneConfig = {
     ...config,
     agents: {
       ...config.agents,
@@ -296,7 +296,7 @@ function resolveCanonicalModelRef(
   return resolved?.model ? resolved : undefined;
 }
 
-function scopedModelRefComparisonKey(config: OConfig, ref: TouchedModelRef): string {
+function scopedModelRefComparisonKey(config: AurotroneConfig, ref: TouchedModelRef): string {
   return modelRefComparisonKey({
     ...ref,
     agentId: ref.agentId ?? tryResolveLegacyCompatibilityAgentId(config),
@@ -304,7 +304,7 @@ function scopedModelRefComparisonKey(config: OConfig, ref: TouchedModelRef): str
 }
 
 function expandInheritedDefaultRefs(
-  config: OConfig,
+  config: AurotroneConfig,
   refs: TouchedModelRef[],
 ): TouchedModelRef[] {
   const agentEntries = listAgentEntries(config);
@@ -440,15 +440,15 @@ async function createRuntimeModelRefResolver(): Promise<ConfigModelRefResolver> 
   };
 }
 
-function materializeValidationRoster(config: OConfig): OConfig {
+function materializeValidationRoster(config: AurotroneConfig): AurotroneConfig {
   return hasAgentRosterProperty(config)
     ? config
-    : (applyImplicitAgentRosterDefaults(config) as OConfig);
+    : (applyImplicitAgentRosterDefaults(config) as AurotroneConfig);
 }
 
 export async function checkTouchedTextModelRefs(params: {
-  config: OConfigWithLegacyRoster;
-  previousConfig?: OConfigWithLegacyRoster;
+  config: AurotroneConfigWithLegacyRoster;
+  previousConfig?: AurotroneConfigWithLegacyRoster;
   touchedPaths: readonly (readonly string[])[];
   env?: NodeJS.ProcessEnv;
   previousEnv?: NodeJS.ProcessEnv;
@@ -487,18 +487,18 @@ export async function checkTouchedTextModelRefs(params: {
   const previousAuthoredValuesByPath = new Map(
     collectTextModelRefs(params.previousConfig ?? {}).map((ref) => [ref.path, ref.value]),
   );
-  let validationConfig: OConfig;
-  let validationPreviousConfig: OConfig | undefined;
+  let validationConfig: AurotroneConfig;
+  let validationPreviousConfig: AurotroneConfig | undefined;
   const unresolvedPaths = new Set<string>();
   try {
     const env = params.env ?? process.env;
     validationConfig = resolveConfigEnvVars(params.config, env, {
       onMissing: ({ configPath }: EnvSubstitutionWarning) => unresolvedPaths.add(configPath),
-    }) as OConfig;
+    }) as AurotroneConfig;
     validationPreviousConfig = params.previousConfig
       ? (resolveConfigEnvVars(params.previousConfig, params.previousEnv ?? env, {
           onMissing: () => {},
-        }) as OConfig)
+        }) as AurotroneConfig)
       : undefined;
   } catch (cause) {
     const detail = coerceErrorMessage(cause);

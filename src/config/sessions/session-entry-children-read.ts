@@ -1,4 +1,4 @@
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type { SessionEntryReadScope, SessionEntrySummary } from "./session-accessor.types.js";
@@ -18,7 +18,7 @@ export async function listSessionChildEntriesReadOnly(
   const storePath =
     captured.scope.storePath ??
     (captured.agentId &&
-      resolveOAgentSqlitePath({ agentId: captured.agentId, env: captured.env }));
+      resolveAurotroneAgentSqlitePath({ agentId: captured.agentId, env: captured.env }));
   if (!storePath) {
     throw new Error("Cannot resolve SQLite session scope without an agent id");
   }

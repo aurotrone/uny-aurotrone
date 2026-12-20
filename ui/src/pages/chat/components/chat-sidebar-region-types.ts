@@ -94,7 +94,7 @@ export type SidebarRegionParams = {
   onRegionElementRef?: (element: HTMLElement) => void | (() => void);
   onHeaderElementRef?: (element: HTMLElement) => void | (() => void);
   onRegionViewRef?: (
-    element: HTMLElementTagNameMap["o-chat-sidebar-region"],
+    element: HTMLElementTagNameMap["aurotrone-chat-sidebar-region"],
   ) => void | (() => void);
   presentationId: string;
   presentation?: "desktop" | "mobile";

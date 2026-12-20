@@ -137,13 +137,13 @@ to stop those workers first.
 
 ## macOS image prerequisites
 
-Prepare a macOS 15 or later worker image with `/Applications/OCloudWorker.app`, signed with a Developer ID Application identity and containing its bundled CUA driver. Build the dedicated app from a source checkout on macOS:
+Prepare a macOS 15 or later worker image with `/Applications/AurotroneCloudWorker.app`, signed with a Developer ID Application identity and containing its bundled CUA driver. Build the dedicated app from a source checkout on macOS:
 
 ```bash
 AUROTRONE_MAC_CLOUD_WORKER_HOST=1 scripts/package-mac-app.sh
 ```
 
-Install the resulting `dist/OCloudWorker.app` in the image. Grant **Aurotrone Cloud Worker** Accessibility and Screen Recording access for the intended worker account, install Google Chrome, and sign in to an unlocked desktop. The cloud app has its own bundle identity and permission grants, separate from the ordinary Aurotrone app. Provisioning verifies the signed cloud-host capability before starting it; an older or ordinary app does not satisfy this requirement.
+Install the resulting `dist/AurotroneCloudWorker.app` in the image. Grant **Aurotrone Cloud Worker** Accessibility and Screen Recording access for the intended worker account, install Google Chrome, and sign in to an unlocked desktop. The cloud app has its own bundle identity and permission grants, separate from the ordinary Aurotrone app. Provisioning verifies the signed cloud-host capability before starting it; an older or ordinary app does not satisfy this requirement.
 
 The app uses the existing [local CUA trust boundary](/nodes/computer-use#trust-model): processes running as the worker account can discover and use its desktop resources. Desktop profile and tool-policy settings govern managed Aurotrone entry points; they do not sandbox authorized shell code. Use a separate account or image without these desktop grants when isolation from that code is required.
 

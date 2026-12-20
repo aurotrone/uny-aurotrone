@@ -23,12 +23,12 @@ import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
 import {
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { bumpGatewayAccessRevision } from "../gateway-access-revision.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -130,7 +130,7 @@ it.for([
 ] as const)(
   "checks $projection access once at admission when access changes ($change) during the read",
   async ({ projection, change }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "usage-publication", prepareProfileCatalog: true },
       async (state) => {
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -239,7 +239,7 @@ it.for([
 it.for(["owner", "invited viewer"] as const)(
   "answers the %s overview when sessions are created and access changes during every read",
   async (who) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "usage-admission", prepareProfileCatalog: true },
       async (state) => {
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -301,7 +301,7 @@ it.for(["owner", "invited viewer"] as const)(
 it.for(["owner", "invited viewer"] as const)(
   "reuses the %s overview after a store retry and session creation, and reloads visible changes",
   async (who) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "usage-snapshot-reuse", prepareProfileCatalog: true },
       async (state) => {
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -372,7 +372,7 @@ it.for(["owner", "invited viewer"] as const)(
 );
 
 it("reloads a keyed read after any session is created, since a new exact key can take it over", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "usage-keyed-reload", prepareProfileCatalog: true },
     async (state) => {
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -422,7 +422,7 @@ it("reloads a keyed read after any session is created, since a new exact key can
 });
 
 it("reloads a restricted per-session overview after access is granted", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "usage-fallback-grant", prepareProfileCatalog: true },
     async (state) => {
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -467,7 +467,7 @@ it("reloads a restricted per-session overview after access is granted", async ()
 });
 
 it("sums the unfiltered overview in SQL and shows the same rows as per-session reads", async () => {
-  await withOTestState({ label: "usage-summed" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-summed" }, async (state) => {
     await state.writeConfig({
       agents: { ownership: "explicit", entries: { main: {}, opus: {} } },
       plugins: { enabled: false },
@@ -598,7 +598,7 @@ it("sums the unfiltered overview in SQL and shows the same rows as per-session r
                 {
                   message: {
                     role: "custom",
-                    customType: "o.nested-tool.v1",
+                    customType: "aurotrone.nested-tool.v1",
                     content: "read",
                     display: true,
                     details: { toolName: "read", toolCallId: "n1", parentToolCallId: "c1" },
@@ -638,7 +638,7 @@ it("sums the unfiltered overview in SQL and shows the same rows as per-session r
         }
       }
       for (const agentId of ["main", "opus"]) {
-        openOAgentDatabase({ agentId }).db.exec(`
+        openAurotroneAgentDatabase({ agentId }).db.exec(`
           UPDATE transcript_events
             SET event_json = json_remove(event_json, '$.timestamp', '$.message.timestamp')
             WHERE event_json LIKE '%-untimed"%';
@@ -773,7 +773,7 @@ it("sums the unfiltered overview in SQL and shows the same rows as per-session r
       expect(allTime.aggregates.tools.tools).toContainEqual({ name: "grep", count: 6 });
       const { projection: _projection, ...costRequest } = request;
       for (const agentId of ["main", "opus"]) {
-        openOAgentDatabase({ agentId }).db.exec(`
+        openAurotroneAgentDatabase({ agentId }).db.exec(`
           UPDATE session_usage_sources
             SET rollup_facts = replace(rollup_facts, '"version":${USAGE_COST_ROLLUP_VERSION},', '"version":14,');
           UPDATE cache_entries
@@ -803,7 +803,7 @@ it("sums the unfiltered overview in SQL and shows the same rows as per-session r
         expect.arrayContaining([{ name: "wait", count: 4 }]),
       );
       for (const agentId of ["main", "opus"]) {
-        openOAgentDatabase({ agentId }).db.exec(`
+        openAurotroneAgentDatabase({ agentId }).db.exec(`
           UPDATE session_usage_sources
             SET rollup_facts = replace(rollup_facts, '"version":14,', '"version":12,');
           UPDATE cache_entries
@@ -826,7 +826,7 @@ it("sums the unfiltered overview in SQL and shows the same rows as per-session r
         expect(settled(rebuilt.totals)).toEqual(settled(families.totals));
         expect(rebuilt.aggregates.tools.tools).toEqual(families.aggregates.tools.tools);
         for (const agentId of ["main", "opus"]) {
-          openOAgentDatabase({ agentId }).db.exec(`
+          openAurotroneAgentDatabase({ agentId }).db.exec(`
             UPDATE session_usage_sources SET pricing_fingerprint = 'older-catalog',
               rollup_facts = json_set(rollup_facts, '$.pricingFingerprint', 'older-catalog');
             UPDATE cache_entries
@@ -845,7 +845,7 @@ it("sums the unfiltered overview in SQL and shows the same rows as per-session r
             ),
           { timeout: 10_000, interval: 100 },
         );
-        openOAgentDatabase({ agentId: "main" }).db.exec(`
+        openAurotroneAgentDatabase({ agentId: "main" }).db.exec(`
           UPDATE session_usage_sources SET applied_seq = applied_seq - 1, scanned_at = 0
             WHERE source_id = (SELECT min(source_id) FROM session_usage_sources
               WHERE applied_seq > 0 AND session_id IS NOT NULL);
@@ -867,7 +867,7 @@ it("sums the unfiltered overview in SQL and shows the same rows as per-session r
 it.each(["family", "instance"] as const)(
   "keeps zero-total agents in an empty date range (%s)",
   async (groupBy) => {
-    await withOTestState({ label: "usage-empty-range" }, async (state) => {
+    await withAurotroneTestState({ label: "usage-empty-range" }, async (state) => {
       await state.writeConfig({
         agents: { ownership: "explicit", entries: { main: {}, opus: {}, empty: {} } },
         plugins: { enabled: false },
@@ -886,7 +886,7 @@ it.each(["family", "instance"] as const)(
           await writeUsage(scope, state.workspaceDir, 17, at);
           await refreshUsage({ config, agentId, waitForRefresh: true });
         }
-        openOAgentDatabase({ agentId: "empty" });
+        openAurotroneAgentDatabase({ agentId: "empty" });
         const params = {
           agentScope: "all",
           projection: "overview",
@@ -933,7 +933,7 @@ it.each(["family", "instance"] as const)(
 it.each([false, true])(
   "keeps a deleted session's spend in the summed totals (file sources: %s)",
   async (withFiles) => {
-    await withOTestState({ label: "usage-retained" }, async (state) => {
+    await withAurotroneTestState({ label: "usage-retained" }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
       await captureRuntimeConfigAsyncReader()();
       try {
@@ -1028,7 +1028,7 @@ it.each([false, true])(
           expect(after.totals.totalCost).toBeCloseTo(0.03, 9);
           expect(creatorTokens(after)).toEqual({ [ada.id]: 103, [bob.id]: 20 });
           expect(await readCost()).toBe(123);
-          const { db } = openOAgentDatabase({ agentId });
+          const { db } = openAurotroneAgentDatabase({ agentId });
           db.exec("ALTER TABLE session_usage_sources DROP COLUMN applied_seq;");
           expect((await readUsage(request)).totals.totalTokens).toBe(103);
           db.exec("ALTER TABLE session_usage_sources ADD COLUMN applied_seq INTEGER;");
@@ -1057,7 +1057,7 @@ it.each([
 ])(
   "replays a deleted session the report calendar splits (archive retained: %s, usage at %s)",
   async (archive, time) => {
-    await withOTestState({ label: "usage-retained-split" }, async (state) => {
+    await withAurotroneTestState({ label: "usage-retained-split" }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
       await captureRuntimeConfigAsyncReader()();
       try {
@@ -1118,7 +1118,7 @@ it.each([
 );
 
 it("keeps Activity fresh while another creator needs a usage rebuild", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "usage-activity-creator", prepareProfileCatalog: true },
     async (state) => {
       const ada = ensureProfileForEmail("ada@activity.test");
@@ -1148,7 +1148,7 @@ it("keeps Activity fresh while another creator needs a usage rebuild", async () 
         await writeUsage(target, state.workspaceDir, tokens, now);
       }
       await refreshUsage({ config, agentId, waitForRefresh: true });
-      openOAgentDatabase({ agentId }).db.exec(`
+      openAurotroneAgentDatabase({ agentId }).db.exec(`
         UPDATE session_usage_sources SET rollup_facts = replace(rollup_facts,
           '"version":${USAGE_COST_ROLLUP_VERSION},', '"version":12,') WHERE session_id = 'bob';
         UPDATE cache_entries SET value_json = replace(value_json,
@@ -1187,7 +1187,7 @@ it("keeps Activity fresh while another creator needs a usage rebuild", async () 
 });
 
 it("reports archives the refresh has not summarized yet as pending", async () => {
-  await withOTestState({ label: "usage-summed-archives" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-summed-archives" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     try {
@@ -1260,7 +1260,7 @@ it("reports archives the refresh has not summarized yet as pending", async () =>
 });
 
 it("reports every session as pending before the usage tables exist", async () => {
-  await withOTestState({ label: "usage-summed-no-tables" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-summed-no-tables" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     try {
@@ -1281,7 +1281,7 @@ it("reports every session as pending before the usage tables exist", async () =>
         });
       }
       expect(
-        openOAgentDatabase({ agentId: "main" })
+        openAurotroneAgentDatabase({ agentId: "main" })
           .db.prepare(
             "SELECT count(*) AS count FROM sqlite_master WHERE name LIKE 'session_usage_%'",
           )
@@ -1315,7 +1315,7 @@ it("reports every session as pending before the usage tables exist", async () =>
 });
 
 it("sums an operator's view in SQL by the session filter's rule, deleted sessions included", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "usage-summed-viewer", prepareProfileCatalog: true },
     async (state) => {
       const ada = ensureProfileForEmail("ada@viewer.test");
@@ -1515,7 +1515,7 @@ it("sums an operator's view in SQL by the session filter's rule, deleted session
             });
           }
           await refresh();
-          openOAgentDatabase({ agentId }).db.exec(`
+          openAurotroneAgentDatabase({ agentId }).db.exec(`
             UPDATE session_usage_sources
               SET created_actor_type = NULL, created_actor_id = NULL, private = NULL
               WHERE session_id = 'ada-gone';`);
@@ -1546,7 +1546,7 @@ it("sums an operator's view in SQL by the session filter's rule, deleted session
 });
 
 it("keeps the stored p95 for a range without timed transcript turns", async () => {
-  await withOTestState({ label: "usage-cold-p95" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-cold-p95" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     try {
@@ -1569,7 +1569,7 @@ it("keeps the stored p95 for a range without timed transcript turns", async () =
         ],
       });
       await refreshUsage({ config: getRuntimeConfig(), agentId, waitForRefresh: true });
-      const { db } = openOAgentDatabase({ agentId });
+      const { db } = openAurotroneAgentDatabase({ agentId });
       db.exec("UPDATE session_usage_quarters SET latency_p95 = 1234 WHERE latency_count > 0");
       const p95 = async (range: string, projection?: "overview") => {
         const result = await readUsage({
@@ -1612,7 +1612,7 @@ it("keeps the stored p95 for a range without timed transcript turns", async () =
 });
 
 it("samples p95 from the turns billing counts", async () => {
-  await withOTestState({ label: "usage-billed-p95" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-billed-p95" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     try {
@@ -1641,7 +1641,7 @@ it("samples p95 from the turns billing counts", async () => {
         });
       }
       await refreshUsage({ config: getRuntimeConfig(), agentId, waitForRefresh: true });
-      const { db } = openOAgentDatabase({ agentId });
+      const { db } = openAurotroneAgentDatabase({ agentId });
       const slowReply = (sessionId: string) =>
         "(SELECT min(seq) FROM transcript_events WHERE session_id = '" +
         sessionId +
@@ -1671,14 +1671,14 @@ it("samples p95 from the turns billing counts", async () => {
 });
 
 it("sums in SQL beside a live private session", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "usage-summed-private", prepareProfileCatalog: true },
     async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
       await captureRuntimeConfigAsyncReader()();
       const viewer = ensureProfileForEmail("viewer@private.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
-      const incognitoPath = resolveIncognitoOAgentSqlitePath({
+      const incognitoPath = resolveIncognitoAurotroneAgentSqlitePath({
         agentId: "main",
         env: state.env,
       });

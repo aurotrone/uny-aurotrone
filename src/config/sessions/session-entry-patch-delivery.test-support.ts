@@ -14,8 +14,8 @@ const delivery = vi.hoisted(() => ({
   beforeCommit: undefined as (() => void) | undefined,
   commands: [] as string[],
 }));
-vi.mock("../../state/o-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/o-agent-execution.js")>();
+vi.mock("../../state/aurotrone-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/aurotrone-agent-execution.js")>();
   const { decorateSessionExecutionCaptures } =
     await import("./session-execution-delivery.test-support.js");
   return {

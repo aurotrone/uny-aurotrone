@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasConfiguredSecretInput } from "../../config/types.secrets.js";
 import type { SkillConfig } from "../../config/types.skills.js";
 import {
@@ -26,7 +26,7 @@ const DEFAULT_CONFIG_VALUES: Record<string, boolean> = {
 
 export { hasBinary };
 
-export function resolveSkillsInstallPreferences(config?: OConfig): SkillsInstallPreferences {
+export function resolveSkillsInstallPreferences(config?: AurotroneConfig): SkillsInstallPreferences {
   return {
     preferBrew: config?.skills?.install?.preferBrew ?? true,
     nodeManager: config?.skills?.install?.nodeManager ?? "npm",
@@ -34,14 +34,14 @@ export function resolveSkillsInstallPreferences(config?: OConfig): SkillsInstall
 }
 
 export function isSkillConfigPathTruthy(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   pathStr: string,
 ): boolean {
   return isConfigPathTruthyWithDefaults(config, pathStr, DEFAULT_CONFIG_VALUES);
 }
 
 export function resolveSkillConfig(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   skillKey: string,
 ): SkillConfig | undefined {
   return config?.skills?.entries?.[skillKey];
@@ -73,9 +73,9 @@ export function isSkillEnvRequirementSatisfied(params: {
   );
 }
 
-const BUNDLED_SOURCES = new Set(["o-bundled", "o-custodian"]);
+const BUNDLED_SOURCES = new Set(["aurotrone-bundled", "aurotrone-custodian"]);
 
-export function resolveBundledAllowlist(config?: OConfig): ReadonlySet<string> | undefined {
+export function resolveBundledAllowlist(config?: AurotroneConfig): ReadonlySet<string> | undefined {
   const configured = config?.skills?.allowBundled;
   return configured === undefined ? undefined : new Set(normalizeStringEntries(configured));
 }
@@ -94,14 +94,14 @@ export function isSkillEntrySelected(
   skillOverrides: Readonly<Record<string, boolean>> | undefined,
 ): boolean {
   return (
-    resolveSkillSource(entry.skill) === "o-workshop" ||
+    resolveSkillSource(entry.skill) === "aurotrone-workshop" ||
     isSessionSkillEnabled(entry.skill.name, skillFilter, skillOverrides, resolveSkillKey(entry))
   );
 }
 
 export function shouldIncludeSkill(params: {
   entry: SkillEntry;
-  config?: OConfig;
+  config?: AurotroneConfig;
   bundledAllowlist: ReadonlySet<string> | undefined;
   eligibility?: SkillEligibilityContext;
   hasBin?: (bin: string) => boolean;
@@ -142,7 +142,7 @@ export function shouldIncludeSkill(params: {
 export async function prepareSkillBinaryProbe(
   entries: SkillEntry[],
   opts?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     eligibility?: SkillEligibilityContext;
     skillFilter?: string[];
     skillOverrides?: Readonly<Record<string, boolean>>;

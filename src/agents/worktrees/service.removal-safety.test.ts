@@ -14,7 +14,7 @@ import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import * as gitExec from "../../infra/git-exec.js";
 import * as commandRunner from "../../process/exec-runner.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import * as checkoutGitOwner from "./checkout-git-config.js";
 import * as checkoutInspection from "./checkout-inspection.js";
@@ -45,7 +45,7 @@ describe("managed removal custody", () => {
   let service: ManagedWorktreeService;
 
   beforeEach(async () => {
-    root = tempDirs.make("o-removal-");
+    root = tempDirs.make("aurotrone-removal-");
     repo = await initializeRepository(root);
     env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
     await captureRuntimeConfigAsyncReader()();
@@ -348,7 +348,7 @@ describe("managed removal custody", () => {
     });
     expect(await git(repo, "branch", "--list", created.branch)).toBe("");
     await expect(
-      git(repo, "show-ref", "--verify", `refs/o/removals/${created.id}`),
+      git(repo, "show-ref", "--verify", `refs/aurotrone/removals/${created.id}`),
     ).rejects.toThrow();
     const restored = await service.restore({ id: created.id });
     expect(await read(restored.path)).toBe("restorable archived edit\n");
@@ -417,7 +417,7 @@ describe("managed removal custody", () => {
     );
     expect(await git(repo, "rev-parse", snapshotRef!)).toBe(snapshot);
     expect(await git(repo, "show", `${snapshot}:README.md`)).toBe("complete recovery content");
-    expect(await git(repo, "rev-parse", `refs/o/removals/${created.id}`)).toBe(snapshot);
+    expect(await git(repo, "rev-parse", `refs/aurotrone/removals/${created.id}`)).toBe(snapshot);
   });
 
   it("expires a pending HEAD pin after snapshot-loss removal without orphaning it", async () => {
@@ -433,7 +433,7 @@ describe("managed removal custody", () => {
       return execute(cwd, args, options);
     });
     const head = await git(created.path, "rev-parse", "HEAD");
-    const pendingRef = `refs/o/removals/${created.id}`;
+    const pendingRef = `refs/aurotrone/removals/${created.id}`;
     const requireGit = gitOwner.requireGit;
     const fault = vi
       .spyOn(gitOwner, "requireGit")
@@ -485,7 +485,7 @@ describe("managed exact-state retirement", () => {
   const temps = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(() => {
       vi.restoreAllMocks();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     }),
   );
@@ -531,7 +531,7 @@ describe("managed exact-state retirement", () => {
       },
     });
   beforeEach(async () => {
-    const root = temps.make("o-exact-state-");
+    const root = temps.make("aurotrone-exact-state-");
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
     env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };

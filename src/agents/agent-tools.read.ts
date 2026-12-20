@@ -75,7 +75,7 @@ const ADAPTIVE_READ_CONTEXT_SHARE = 0.1;
 const CHARS_PER_TOKEN_ESTIMATE = 4;
 const MAX_ADAPTIVE_READ_PAGES = 4;
 
-type OReadToolOptions = {
+type AurotroneReadToolOptions = {
   modelContextWindowTokens?: number;
   imageSanitization?: ImageSanitizationLimits;
   cwd?: string;
@@ -119,7 +119,7 @@ type ReadTruncationDetails = {
 const READ_CONTINUATION_NOTICE_RE =
   /\n\n\[(?:Showing (?:lines|part of line) [^\]]*|Read output capped [^\]]*|\d+ more lines? in file\. [^\]]*)\]\s*$/;
 
-export function resolveAdaptiveReadMaxBytes(options?: OReadToolOptions): number {
+export function resolveAdaptiveReadMaxBytes(options?: AurotroneReadToolOptions): number {
   const contextWindowTokens = asPositiveFiniteNumber(options?.modelContextWindowTokens);
   if (contextWindowTokens === undefined) {
     return DEFAULT_READ_PAGE_MAX_BYTES;
@@ -595,7 +595,7 @@ export function createSandboxedReadTool(params: SandboxToolParams) {
     }),
   );
   return withSandboxToolAbortSignal(
-    createOReadTool(base, {
+    createAurotroneReadTool(base, {
       modelContextWindowTokens: params.modelContextWindowTokens,
       imageSanitization: params.imageSanitization,
       cwd: params.root,
@@ -650,9 +650,9 @@ export function createHostWorkspaceEditTool(root: string, options?: HostWorkspac
   return createHostWorkspaceMutationTool("edit", root, options);
 }
 
-export function createOReadTool(
+export function createAurotroneReadTool(
   base: AnyAgentTool<ReadToolDetails>,
-  options?: OReadToolOptions,
+  options?: AurotroneReadToolOptions,
 ): AnyAgentTool<ReadToolDetails> {
   const modelBudget = resolveToolResultBudget(options?.modelContextWindowTokens);
   return {
@@ -692,7 +692,7 @@ export function createOReadTool(
 export function wrapReadToolWithSkillContent(
   tool: AnyAgentTool<ReadToolDetails>,
   skills: readonly SkillReadContent[] | undefined,
-  options?: OReadToolOptions & {
+  options?: AurotroneReadToolOptions & {
     cwd?: string;
     containerWorkdir?: string;
     instructionPaths?: readonly string[];
@@ -778,7 +778,7 @@ export function wrapReadToolWithSkillContent(
       };
       const instructionTool =
         typeof instructionContent.get(instructionPath) === "string"
-          ? (virtualRead ??= createOReadTool(
+          ? (virtualRead ??= createAurotroneReadTool(
               eraseSessionFileTool(
                 createReadTool("/", {
                   maxBytes: resolveAdaptiveReadMaxBytes(options),

@@ -4,8 +4,8 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import { parseUserModelAuthProfileId } from "./user-model-account-id.js";
 import type { UserProfilesDatabase } from "./user-profiles.types.js";
 

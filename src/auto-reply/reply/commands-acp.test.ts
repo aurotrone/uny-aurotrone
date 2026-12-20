@@ -13,7 +13,7 @@ import {
   withConversationBindingRouteFacts,
 } from "../../channels/conversation-binding-route-facts.js";
 import { createChannelAdmissionAudit } from "../../channels/message-access/admission-evidence.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
 import type { SessionBindingBindInput } from "../../infra/outbound/session-binding.types.js";
@@ -153,11 +153,11 @@ const baseCfg = {
     scope: "per-sender",
     threadBindings: { enabled: true, spawnSessions: true },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 function createParams(
   commandBody: string,
-  cfg: OConfig = baseCfg,
+  cfg: AurotroneConfig = baseCfg,
   ctx: Partial<MsgContext> = {},
 ) {
   const channel = ctx.Provider ?? "discord";
@@ -307,13 +307,13 @@ function mockBoundThreadSession(options?: Parameters<typeof createAcpSessionEntr
 
 async function runCommand(
   commandBody: string,
-  cfg: OConfig = baseCfg,
+  cfg: AurotroneConfig = baseCfg,
   ctx: Partial<MsgContext> = {},
 ) {
   return handleAcpCommand(createParams(commandBody, cfg, ctx), true);
 }
 
-async function runThreadAcpCommand(commandBody: string, cfg: OConfig = baseCfg) {
+async function runThreadAcpCommand(commandBody: string, cfg: AurotroneConfig = baseCfg) {
   return runCommand(commandBody, cfg, { MessageThreadId: defaultThreadId });
 }
 
@@ -425,7 +425,7 @@ describe("/acp command", () => {
   });
 
   it("spawns a configured owner's workspace and binds a child thread", async () => {
-    const workspace = tempDirs.make("o-codex-");
+    const workspace = tempDirs.make("aurotrone-codex-");
     const cfg = { ...baseCfg, agents: { entries: { codex: { workspace } } } };
     const result = await runCommand("/acp spawn codex", cfg);
     expectReplyText(
@@ -487,20 +487,20 @@ describe("/acp command", () => {
   });
 
   it("keeps freshly spawned Slack-bound ACP metadata readable for the immediate follow-up", async () => {
-    const directory = tempDirs.make("o-acp-bound-followup-");
-    const databasePath = path.join(directory, "state", "o.sqlite");
+    const directory = tempDirs.make("aurotrone-acp-bound-followup-");
+    const databasePath = path.join(directory, "state", "aurotrone.sqlite");
     await withEnvAsync({ AUROTRONE_STATE_DIR: directory }, async () => {
       const cfg = {
         ...baseCfg,
         session: { ...baseCfg.session, store: path.join(directory, "sessions.json") },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const sessionMeta = await vi.importActual<typeof import("../../acp/runtime/session-meta.js")>(
         "../../acp/runtime/session-meta.js",
       );
       const { createTestAdmittedRunContext } =
         await import("../../agents/admitted-run-context.test-support.js");
-      const { closeOStateDatabaseByPathAsync } =
-        await import("../../state/o-state-db-cache.js");
+      const { closeAurotroneStateDatabaseByPathAsync } =
+        await import("../../state/aurotrone-state-db-cache.js");
 
       hoisted.upsertAcpSessionMetaMock.mockImplementation((input) =>
         sessionMeta.upsertAcpSessionMeta({ ...input, cfg, databasePath, now: () => 1 }),
@@ -549,10 +549,10 @@ describe("/acp command", () => {
         expect(hoisted.runTurnMock).toHaveBeenCalledTimes(1);
       } finally {
         acpManagerTesting.resetAcpSessionManagerForTests();
-        const { closeOAgentDatabasesAsync } =
-          await import("../../state/o-agent-db.js");
-        await closeOAgentDatabasesAsync();
-        await closeOStateDatabaseByPathAsync(databasePath);
+        const { closeAurotroneAgentDatabasesAsync } =
+          await import("../../state/aurotrone-agent-db.js");
+        await closeAurotroneAgentDatabasesAsync();
+        await closeAurotroneStateDatabaseByPathAsync(databasePath);
       }
     });
   });
@@ -600,7 +600,7 @@ describe("/acp command", () => {
   ])(
     "applies the operator's agent limit to ACP spawn $harness (configured=$configured)",
     async ({ harness, configured, allowed }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...baseCfg,
         agents: {
           ownership: "explicit",
@@ -637,7 +637,7 @@ describe("/acp command", () => {
     const cfg = {
       ...baseCfg,
       channels: { matrix: { threadBindings: { enabled: true, spawnSessions: false } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = await runCommand("/acp spawn codex", cfg, {
       Provider: "matrix",
@@ -741,7 +741,7 @@ describe("/acp command", () => {
           ownership: "explicit",
           entries: { research: { sandbox: { mode: sandboxMode } }, ops: {} },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const params = createParams("/acp spawn codex --thread off", cfg);
       params.sessionKey = "global";
       params.agentId = "research";
@@ -771,7 +771,7 @@ describe("/acp command", () => {
       const cfg = {
         ...baseCfg,
         logging: { audit: { executionIdentity: true } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const params = createParams(
         `/acp steer --session ${defaultAcpSessionKey} tighten logging`,
         cfg,
@@ -895,7 +895,7 @@ describe("/acp command", () => {
     const cfg = {
       ...baseCfg,
       agents: { ownership: "explicit", entries: { main: {}, work: {} } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     mockGatewaySessionResolution("global");
     hoisted.readAcpSessionEntryMock.mockReturnValue(
       createAcpSessionEntry({ sessionKey: "global" }),
@@ -951,7 +951,7 @@ describe("/acp command", () => {
       cfg: {
         ...baseCfg,
         channels: { discord: { defaultAccount: "work" } },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       accountId: "work",
     },
     { name: "default account without channel config", cfg: {}, accountId: "default" },
@@ -993,7 +993,7 @@ describe("/acp command", () => {
     const cfg = {
       ...baseCfg,
       acp: { ...baseCfg.acp, dispatch: { enabled: false } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const result = await runCommand("/acp steer tighten logging", cfg);
     expect(result?.reply?.text).toContain("ACP dispatch is disabled by policy");
     expect(hoisted.runTurnMock).not.toHaveBeenCalled();

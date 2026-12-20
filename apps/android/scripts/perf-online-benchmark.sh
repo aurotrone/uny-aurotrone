@@ -5,8 +5,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ANDROID_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 RESULTS_DIR="$ANDROID_DIR/benchmark/results"
 
-PACKAGE="ai.o.app.debug"
-ACTIVITY="ai.o.app.MainActivity"
+PACKAGE="ai.aurotrone.app.debug"
+ACTIVITY="ai.aurotrone.app.MainActivity"
 DEVICE_SERIAL=""
 INSTALL_APP="1"
 LAUNCH_RUNS="4"
@@ -27,8 +27,8 @@ Assumes the app can reach a live gateway and will show "Connected" in the UI.
 
 Options:
   --device <serial>          adb device serial
-  --package <pkg>            package name (default: ai.o.app.debug)
-  --activity <activity>      launch activity (default: ai.o.app.MainActivity)
+  --package <pkg>            package name (default: ai.aurotrone.app.debug)
+  --activity <activity>      launch activity (default: ai.aurotrone.app.MainActivity)
   --skip-install             skip :app:installPlayDebug
   --launch-runs <n>          launch-to-connected runs (default: 4)
   --screen-loops <n>         screen benchmark loops (default: 6)

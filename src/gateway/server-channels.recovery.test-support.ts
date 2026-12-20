@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { ChannelGatewayContext } from "../channels/plugins/types.adapters.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { waitForAbortSignal } from "../infra/abort-signal.js";
 import { sleepWithAbort } from "../infra/backoff.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
@@ -127,7 +127,7 @@ export function registerChannelAutostartRecoveryTests({
   });
 
   it("monitors a healthy sibling without resolving disabled or blocked credentials", async () => {
-    const resolveAccount = vi.fn((_cfg: OConfig, accountId?: string | null) => {
+    const resolveAccount = vi.fn((_cfg: AurotroneConfig, accountId?: string | null) => {
       if (accountId !== "healthy") {
         throw new Error("unresolved SecretRef");
       }

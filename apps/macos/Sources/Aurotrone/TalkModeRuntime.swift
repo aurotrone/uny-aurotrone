@@ -1,9 +1,9 @@
 import AVFoundation
 import ConcurrencyExtras
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import os
 import OSLog
 import Speech
@@ -746,12 +746,12 @@ extension TalkModeRuntime {
         var absentCustody = false
         // The Gateway owns the run deadline; a short observation timeout is not completion.
         while !completed, self.isCurrent(generation), !Task.isCancelled {
-            let request = OChatGatewayRequests.agentWait(runID: runId, timeoutMs: 5000)
+            let request = AurotroneChatGatewayRequests.agentWait(runID: runId, timeoutMs: 5000)
             do {
                 let data = try await self.gateway.request(request, ifCurrentRoute: route)
                 guard self.isCurrent(generation), !Task.isCancelled else { return nil }
                 if await self.gatewayBootChanged(from: bootID) { return nil }
-                switch try OChatGatewayPayloadCodec.decodeAgentWaitObservation(data) {
+                switch try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(data) {
                 case .terminal(.completed):
                     completed = true
                 case .terminal, .unavailable:
@@ -817,14 +817,14 @@ extension TalkModeRuntime {
         }
 
         let sessionId: String?
-        let sessionInfo: OChatSessionInfo?
+        let sessionInfo: AurotroneChatSessionInfo?
         let inputReceipts: [Receipt]?
     }
 
     private func runCustodyIsAbsent(
         sessionKey: String, runId: String, route: GatewayConnection.Route) async throws -> Bool
     {
-        let request = OChatGatewayRequests.history(
+        let request = AurotroneChatGatewayRequests.history(
             sessionKey: sessionKey, agentID: nil, inputRunIDs: [runId])
         let data = try await self.gateway.request(request, ifCurrentRoute: route)
         let custody = try JSONDecoder().decode(TalkRunCustody.self, from: data)
@@ -861,18 +861,18 @@ extension TalkModeRuntime {
         do {
             let history = try await self.gateway.chatHistory(
                 sessionKey: sessionKey, inputRunIDs: [runId], ifCurrentRoute: route)
-            guard var assistant = OChatHistoryPresentation.completedReply(
+            guard var assistant = AurotroneChatHistoryPresentation.completedReply(
                 from: history.messages ?? [],
                 runID: runId,
                 inputConsumptions: history.inputConsumptions) else { return nil }
             if assistant.isTruncated {
                 guard let messageID = assistant.transcriptMessageID, !messageID.isEmpty else { return nil }
-                let request = OChatGatewayRequests.fullMessage(
+                let request = AurotroneChatGatewayRequests.fullMessage(
                     sessionKey: sessionKey, agentID: nil, messageID: messageID)
                 let data = try await self.gateway.request(request, ifCurrentRoute: route)
                 let result = try JSONDecoder().decode(ChatMessageGetResult.self, from: data)
                 guard result.ok, let encoded = result.message,
-                      let full = try? GatewayPayloadDecoding.decode(encoded, as: OChatMessage.self),
+                      let full = try? GatewayPayloadDecoding.decode(encoded, as: AurotroneChatMessage.self),
                       !full.isTruncated, full.transcriptMessageID == messageID,
                       full.transcriptRunID == assistant.transcriptRunID,
                       full.idempotencyKey == assistant.idempotencyKey,

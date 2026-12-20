@@ -11,7 +11,7 @@ import {
   useTempStateDir,
   createAmbientVerifiedBinding,
   type MemoryImportStepParams,
-  type OConfig,
+  type AurotroneConfig,
 } from "./chat-engine.test-support.js";
 import * as hostedSetup from "./hosted-setup.runtime.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
@@ -20,8 +20,8 @@ function createEngine(options: Parameters<typeof createChatEngine>[0] = {}) {
   return createChatEngine({ runAgentTurn: async () => null, ...options });
 }
 
-function prepareMemoryConfig(workspace: string): OConfig {
-  const config: OConfig = {
+function prepareMemoryConfig(workspace: string): AurotroneConfig {
+  const config: AurotroneConfig = {
     ...sharedVerifiedInferenceConfig,
     agents: { ...sharedVerifiedInferenceConfig.agents, defaults: { workspace } },
   };
@@ -97,7 +97,7 @@ it.each([
     if (kind === "audit-failure") {
       throw new Error("audit store is read-only");
     }
-    return "state/o.sqlite";
+    return "state/aurotrone.sqlite";
   });
   vi.spyOn(audit, "appendSystemAgentAuditEntry").mockImplementation(appendAuditEntry);
   vi.spyOn(hostedSetup, "runHostedMemoryImport").mockResolvedValueOnce(outcomes[kind]);

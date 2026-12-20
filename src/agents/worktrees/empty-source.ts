@@ -13,7 +13,7 @@ import { captureWorktreeRunEndContext } from "./run-end-lifecycle.js";
 import type { ManagedWorktreeRecord } from "./types.js";
 
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
-const INITIAL_COMMIT = `tree ${EMPTY_TREE}\nauthor Aurotrone <o@localhost> 0 +0000\ncommitter Aurotrone <o@localhost> 0 +0000\n\nEmpty workspace\n`;
+const INITIAL_COMMIT = `tree ${EMPTY_TREE}\nauthor Aurotrone <aurotrone@localhost> 0 +0000\ncommitter Aurotrone <aurotrone@localhost> 0 +0000\n\nEmpty workspace\n`;
 const INITIAL_COMMIT_ID = createHash("sha1")
   .update(`commit ${Buffer.byteLength(INITIAL_COMMIT)}\0${INITIAL_COMMIT}`)
   .digest("hex");

@@ -3,7 +3,7 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime
 import { runSessionTurnCountTests } from "./session-turn-commit.test-support.js";
 import { useTempSessionsFixture } from "./test-helpers.js";
 
-const fixture = useTempSessionsFixture("o-turn-count-");
+const fixture = useTempSessionsFixture("aurotrone-turn-count-");
 beforeEach(() => setRuntimeConfigSnapshot({}));
 afterEach(() => {
   vi.restoreAllMocks();

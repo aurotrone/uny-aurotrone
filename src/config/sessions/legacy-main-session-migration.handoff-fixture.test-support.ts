@@ -1,7 +1,7 @@
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import {
   databasePath,
@@ -30,8 +30,8 @@ export function createLegacyMainSessionHandoff(
   ];
   const seed = (target: ClaimTarget) => seedClaim({ ...target, entry, events });
   seed(source);
-  const withDatabase = <T>(target: ClaimTarget, run: (db: OAgentDatabase) => T) =>
-    runOAgentWriteTransaction(run, {
+  const withDatabase = <T>(target: ClaimTarget, run: (db: AurotroneAgentDatabase) => T) =>
+    runAurotroneAgentWriteTransaction(run, {
       agentId: target.databaseAgentId,
       env: fixture.env,
       path: target.databasePath,

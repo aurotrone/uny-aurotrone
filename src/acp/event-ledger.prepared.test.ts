@@ -3,10 +3,10 @@ import { constants } from "node:sqlite";
 import { afterEach, describe, expect, it as baseIt } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
@@ -15,7 +15,7 @@ import { expectAcpReplayUtf8Accounting } from "./event-ledger.test-support.js";
 import { acpReplayOperations } from "./event-ledger.worker.js";
 
 const it = baseIt.extend<{ dir: string }>({
-  dir: async ({ task }, use) => withTestDir({ prefix: `o-acp-${task.id}-` }, use),
+  dir: async ({ task }, use) => withTestDir({ prefix: `aurotrone-acp-${task.id}-` }, use),
 });
 
 const content = (text: string) => ({ type: "text" as const, text });
@@ -25,7 +25,7 @@ const update = (text: string) => ({
 });
 const defaultSession = { sessionId: "session", sessionKey: "key", cwd: "/work", complete: true };
 const nativeDatabase = (options: { path: string }) =>
-  requireNativeSqliteDatabase(openOStateDatabase(options).db);
+  requireNativeSqliteDatabase(openAurotroneStateDatabase(options).db);
 const expectValues = (db: ReturnType<typeof nativeDatabase>, query: string) =>
   expect(db.prepare(`SELECT ${query}`).all().flatMap(Object.values));
 function seedSession(
@@ -53,12 +53,12 @@ function seedSession(
   }
 }
 function workerFixture(options: { path: string }) {
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   const context: WorkerWriteOperationContext = {
     open: () => database,
     stateOptions: () => ({ path: options.path, env: process.env }),
-    write: (operation) => runOStateWriteTransaction(operation, options),
-    writeAdmitted: (operation) => runOStateWriteTransaction(operation, options),
+    write: (operation) => runAurotroneStateWriteTransaction(operation, options),
+    writeAdmitted: (operation) => runAurotroneStateWriteTransaction(operation, options),
   };
   return { db: requireNativeSqliteDatabase(database.db), context };
 }
@@ -79,12 +79,12 @@ async function fixture(
 }
 
 describe("ACP replay worker", () => {
-  afterEach(() => closeOStateDatabaseAsync());
+  afterEach(() => closeAurotroneStateDatabaseAsync());
 
   it("appends without reading earlier payload columns", async ({ dir }) => {
     const { options, session, record } = await fixture(dir);
     await record("prior payload");
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const { db, context } = workerFixture(options);
     db.setAuthorizer((action, table, column) =>
       action === constants.SQLITE_READ && table === "acp_replay_events" && column === "update_json"
@@ -141,7 +141,7 @@ describe("ACP replay worker", () => {
       7,
     ]);
     expectAcpReplayUtf8Accounting(db);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await f.record("after reopen");
     const reopened = await f.ledger.readReplayBySessionId(f.session);
     expect(reopened.events.at(-1)).toMatchObject({ seq: 7, update: update("after reopen") });
@@ -174,7 +174,7 @@ describe("ACP replay worker", () => {
       const options = { path: path.join(dir, "state.sqlite") };
       const { db, context } = workerFixture(options);
       const payloads = Array<string>(130).fill(JSON.stringify(update("x".repeat(64 * 1024))));
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         for (const id of ["a", "b", "c"]) {
           seedSession(db, id, id, "", payloads, 1, understated && id === "a");
         }
@@ -217,7 +217,7 @@ describe("ACP replay worker", () => {
       "b",
       ...Array.from({ length: 199 }, (_, index) => "c" + String(index).padStart(3, "0")),
     ];
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       for (const sessionId of sessionIds) {
         const payloads = Array.from(
           { length: sessionId === "a" || sessionId === "b" ? 5_001 : 0 },

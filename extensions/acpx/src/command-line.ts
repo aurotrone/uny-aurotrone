@@ -1,13 +1,13 @@
-import { createAgentRegistry, resolvePreferredInstalledAgentCommand } from "@aurotrone/acpx-cli/agent-registry";
-import type { AcpAgentRegistry } from "@aurotrone/acpx-cli/runtime";
-import { getRootOptionAwareCommandPath } from "o/plugin-sdk/cli-argv";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import { createAgentRegistry, resolvePreferredInstalledAgentCommand } from "acpx/agent-registry";
+import type { AcpAgentRegistry } from "acpx/runtime";
+import { getRootOptionAwareCommandPath } from "aurotrone/plugin-sdk/cli-argv";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { CODEX_ACP_PACKAGE } from "./codex-adapter.js";
 
 export type AcpxAgentCommand = string | string[];
 
 /** Generated adapter wrappers run the configured command that follows this argument. */
-export const RUN_CONFIGURED_COMMAND_SENTINEL = "--o-run-configured";
+export const RUN_CONFIGURED_COMMAND_SENTINEL = "--aurotrone-run-configured";
 
 export function renderAgentCommand(command: AcpxAgentCommand): string {
   return typeof command === "string"
@@ -156,7 +156,7 @@ function isAcpCommand(
   return scriptName === params.executableName || scriptName === `${params.executableName}-wrapper`;
 }
 
-export function isOBridgeCommand(command: AcpxAgentCommand | undefined): boolean {
+export function isAurotroneBridgeCommand(command: AcpxAgentCommand | undefined): boolean {
   const [executable = "", ...args] = command ? unwrapEnvCommand(splitCommandParts(command)) : [];
   const runtime =
     basename(executable) !== "aurotrone" &&
@@ -187,7 +187,7 @@ export function isClaudeAcpCommand(command: AcpxAgentCommand | undefined): boole
 /**
  * npm reads project config (`.npmrc`) and local packages from its working
  * directory, which is the session workspace. Resolve npx and npm exec launches
- * from an O-owned prefix instead; the agent process still starts in the
+ * from an Aurotrone-owned prefix instead; the agent process still starts in the
  * workspace, and user and environment npm config still apply. Built-in
  * commands that acpx replaces with an installed binary are left unchanged.
  * A command that already carries this prefix is recomputed from its logical

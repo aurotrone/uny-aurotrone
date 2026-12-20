@@ -11,7 +11,7 @@ function runBuiltCli(stateDir: string, homeDir: string, args: string[]) {
     ...process.env,
     HOME: homeDir,
     USERPROFILE: homeDir,
-    OPENAI_API_KEY: "sk-fake-o-onboard-regression",
+    OPENAI_API_KEY: "sk-fake-aurotrone-onboard-regression",
     AUROTRONE_SKIP_CHANNELS: "1",
     AUROTRONE_STATE_DIR: stateDir,
     NO_COLOR: "1",
@@ -32,7 +32,7 @@ function runBuiltCli(stateDir: string, homeDir: string, args: string[]) {
   ]) {
     delete env[key];
   }
-  return spawnSync(process.execPath, [path.resolve("o.mjs"), ...args], {
+  return spawnSync(process.execPath, [path.resolve("aurotrone.mjs"), ...args], {
     cwd: path.resolve("."),
     encoding: "utf8",
     env,
@@ -43,7 +43,7 @@ function runBuiltCli(stateDir: string, homeDir: string, args: string[]) {
 
 describe("non-interactive onboarding plugin validation", () => {
   it("does not warn about bundled plugins enabled by the documented OpenAI setup", () => {
-    const rootDir = tempDirs.make("o-onboard-plugin-warnings-", "/tmp");
+    const rootDir = tempDirs.make("aurotrone-onboard-plugin-warnings-", "/tmp");
     const homeDir = path.join(rootDir, "home");
     const stateDir = path.join(rootDir, "state");
     fs.mkdirSync(homeDir, { recursive: true });
@@ -71,7 +71,7 @@ describe("non-interactive onboarding plugin validation", () => {
     expect(onboard.stderr).not.toContain("plugin not found: openai");
     expect(onboard.stderr).not.toContain("plugin not installed: codex");
 
-    const config = JSON.parse(fs.readFileSync(path.join(stateDir, "o.json"), "utf8")) as {
+    const config = JSON.parse(fs.readFileSync(path.join(stateDir, "aurotrone.json"), "utf8")) as {
       plugins?: { entries?: Record<string, { enabled?: boolean }> };
     };
     expect(config.plugins?.entries?.openai?.enabled).toBe(true);

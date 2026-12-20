@@ -5,14 +5,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { isSessionMutationActive } from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntryReadOnly } from "./session-accessor.js";
 import { createAdmissionWork } from "./session-accessor.sqlite-admission.test-support.js";
 import { observeNativeSqliteIntegrityChecks } from "./session-accessor.sqlite-native-integrity.test-support.js";
@@ -54,11 +54,11 @@ vi.mock("./session-accessor.sqlite-archive.js", async (importOriginal) => {
   };
 });
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 const { releases, own, releaseAndSettle } = createAdmissionWork();
 
 beforeEach(async () => {
-  testState = await createOTestState({
+  testState = await createAurotroneTestState({
     prefix: "history-cold-parent-repro-",
     layout: "state-only",
   });
@@ -69,7 +69,7 @@ afterEach(async () => {
   hook.beforePlan = undefined;
   hook.afterMaterialize = undefined;
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await testState.cleanup();
 });
 
@@ -104,8 +104,8 @@ it.each(["initial", "replan"] as const)(
           "session.history.eviction-prepare",
         ),
       );
-    await closeOAgentDatabaseByPathAsync(options.path);
-    const database = openOAgentDatabase(options);
+    await closeAurotroneAgentDatabaseByPathAsync(options.path);
+    const database = openAurotroneAgentDatabase(options);
     database.walMaintenance.checkpoint();
     const peerBytes = 2 * 1024 * 1024;
     fs.writeFileSync(path.join(sessionsDir, "synthetic-pressure.bin"), Buffer.alloc(peerBytes));

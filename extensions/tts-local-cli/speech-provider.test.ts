@@ -1,9 +1,9 @@
 import { truncateSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import "o/plugin-sdk/process-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { SpeechProviderConfig, SpeechSynthesisRequest } from "o/plugin-sdk/speech-core";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import "aurotrone/plugin-sdk/process-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { SpeechProviderConfig, SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech-core";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type SpeechSynthesisTarget = SpeechSynthesisRequest["target"];
@@ -11,11 +11,11 @@ type SpeechSynthesisTarget = SpeechSynthesisRequest["target"];
 const runFfmpegMock = vi.hoisted(() => vi.fn<(args: string[]) => Promise<string | void>>());
 const debugLogMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/media-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({
   runFfmpeg: runFfmpegMock,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   createSubsystemLogger: () => ({ debug: debugLogMock }),
 }));
 
@@ -33,7 +33,7 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
   };
 });
 
-const TEST_CFG: OConfig = {};
+const TEST_CFG: AurotroneConfig = {};
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const MAX_AUDIO_OUTPUT_BYTES = 50 * 1024 * 1024;
 const VALID_MPEG_FRAME_HEADER = [0xff, 0xfb, 0x90, 0x64] as const;
@@ -43,7 +43,7 @@ const EMPTY_ID3V24_HEADER_WITH_FOOTER = EMPTY_ID3V2_HEADER.with(5, 0x10);
 const EMPTY_ID3V24_FOOTER = [...Buffer.from("3DI"), ...EMPTY_ID3V24_HEADER_WITH_FOOTER.slice(3)];
 
 function createCliFixture(audio?: readonly number[]): string {
-  const dir = tempDirs.make("o-cli-tts-test-");
+  const dir = tempDirs.make("aurotrone-cli-tts-test-");
   const script = path.join(dir, "write-audio.mjs");
   writeFileSync(
     script,
@@ -424,7 +424,7 @@ mkdirSync(process.argv[outIndex + 1]);
     "keeps spoken text out of %s debug logs",
     async (method) => {
       const text = "private spoken message 😀";
-      const providerConfig = { command: "missing-o-tts-test-command" };
+      const providerConfig = { command: "missing-aurotrone-tts-test-command" };
       const run = synthesize(providerConfig, { text, method });
       await expect(run).rejects.toThrow();
 

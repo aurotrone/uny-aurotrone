@@ -2,7 +2,7 @@ import { Socket } from "node:net";
 import tls from "node:tls";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as noteRuntime from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as serviceRuntime from "../daemon/service.js";
 import { fetchWithRuntimeDispatcher } from "../infra/net/runtime-fetch.js";
 import { noteWebFetchProxyDiagnostic } from "./doctor-web-fetch-proxy.js";
@@ -63,7 +63,7 @@ it.each([
   });
   try {
     await diagnose({ env: proxyEnv });
-    expectNote("Web fetch proxy", `Direct TLS connectivity to docs.o.ai:443 ${outcome}.`);
+    expectNote("Web fetch proxy", `Direct TLS connectivity to docs.aurotrone.ai:443 ${outcome}.`);
     expect(socket.destroyed).toBe(true);
   } finally {
     socket.destroy();
@@ -100,7 +100,7 @@ it.each([
       ...sources.map((label) => "HTTP(S) proxy environment detected in the " + label),
       "web_fetch still uses direct connections",
       "tools.web.fetch.useTrustedEnvProxy is not enabled",
-      "Direct TLS connectivity to docs.o.ai:443 " +
+      "Direct TLS connectivity to docs.aurotrone.ai:443 " +
         (connectivity === "reachable" ? "succeeded" : "failed"),
       "aurotrone config set tools.web.fetch.useTrustedEnvProxy true",
     );
@@ -112,7 +112,7 @@ it.each([
   },
 );
 
-it.each<[string, OConfig, boolean]>([
+it.each<[string, AurotroneConfig, boolean]>([
   ["no HTTP(S) proxy is effective", {}, false],
   [
     "trusted proxy opt-in is enabled",

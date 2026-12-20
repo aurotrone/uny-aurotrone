@@ -151,9 +151,9 @@ describe("envelope", () => {
     const revocation = vectors.valid.find((entry) => entry.statement.type === "Revocation")!;
     const input = signingInput("Revocation", revocation.statement.body as never);
     expect(new TextDecoder().decode(input.slice(0, statementDomain("Revocation").length))).toBe(
-      "o/Revocation/v1\0",
+      "aurotrone/Revocation/v1\0",
     );
-    expect(utf8("o/Revocation/v1\0").at(-1)).toBe(0);
+    expect(utf8("aurotrone/Revocation/v1\0").at(-1)).toBe(0);
   });
 });
 

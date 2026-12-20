@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getTelegramRuntime } from "./runtime.js";
 import { normalizeTelegramStateAccountId } from "./state-account-id.js";
 import {
@@ -160,7 +160,7 @@ export async function prepareTelegramAccount(params: {
       if (rotation.previousBotId !== null && rotation.previousBotId !== rotation.currentBotId) {
         const queue = getTelegramRuntime().state.openChannelIngressQueue({ accountId });
         if (!queue.purge) {
-          throw new Error("The host does not support ingress identity resets; update O.");
+          throw new Error("The host does not support ingress identity resets; update Aurotrone.");
         }
         params.abortSignal?.throwIfAborted();
         await queue.purge({ signal: params.abortSignal });

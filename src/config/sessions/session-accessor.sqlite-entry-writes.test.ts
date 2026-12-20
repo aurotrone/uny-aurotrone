@@ -1,16 +1,16 @@
 import { expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { ensureOAgentBoardSchemaInTransaction } from "../../state/o-agent-board-schema.js";
+import { ensureAurotroneAgentBoardSchemaInTransaction } from "../../state/aurotrone-agent-board-schema.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   bindPreparedSessionEntryPublication,
   readPreparedSessionEntryChange,
@@ -32,12 +32,12 @@ import * as sessionStatus from "./session-accessor.sqlite-status.js";
 import { appendTranscriptMessageSync } from "./session-accessor.sqlite-transcript-write.kernel.js";
 import type { SessionEntry } from "./types.js";
 
-function entryFixture(state: OTestState, sessionId: string) {
+function entryFixture(state: AurotroneTestState, sessionId: string) {
   const key = `agent:main:${sessionId}`;
   const scope = { agentId: "main", env: state.env, sessionKey: key };
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const write = (fields: Partial<SessionEntry>) =>
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (writer) => writeSessionEntry(writer, key, { sessionId, updatedAt: 10, ...fields }),
       scope,
     );
@@ -47,7 +47,7 @@ function entryFixture(state: OTestState, sessionId: string) {
 const withEntryFixture = (
   id: string,
   run: (fixture: ReturnType<typeof entryFixture>) => void | Promise<void>,
-) => withOTestState({ scenario: "minimal" }, async (state) => run(entryFixture(state, id)));
+) => withAurotroneTestState({ scenario: "minimal" }, async (state) => run(entryFixture(state, id)));
 
 type Writer = Parameters<typeof writeSessionEntryPatchInDatabase>[0];
 type Patch = Parameters<typeof writeSessionEntryPatchInDatabase>[1];
@@ -133,7 +133,7 @@ it("publishes canonical side metadata through cold, warm, and field-only writes"
       actor: { type: "human", id: "cache-owner" },
     };
     const assignOwner = (assignment: typeof owner | undefined) =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writer) => replaceSessionOwnerInTransaction(writer, scope.sessionKey, assignment),
         scope,
       );
@@ -188,7 +188,7 @@ it("skips unchanged entry and snapshot writes while retaining current transcript
     const assertCommitAllowed = vi.fn();
     const savedPatch = () => ({ skillsSnapshot: structuredClone(skillsSnapshot) });
     const patch = async (fields: Partial<SessionEntry>) =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (writer) =>
           patchEntry(
             writer,
@@ -287,8 +287,8 @@ it.each(["entry", "target"] as const)(
           )
           .run(scope.sessionKey);
       };
-      runOAgentWriteTransaction((writer) => {
-        ensureOAgentBoardSchemaInTransaction(writer.db);
+      runAurotroneAgentWriteTransaction((writer) => {
+        ensureAurotroneAgentBoardSchemaInTransaction(writer.db);
         addSideTables("first-member");
       }, scope);
       const sql = trackSqliteStatementExecutions(
@@ -306,7 +306,7 @@ it.each(["entry", "target"] as const)(
                   : null,
       );
       try {
-        runOAgentWriteTransaction((writer) => {
+        runAurotroneAgentWriteTransaction((writer) => {
           const fresh = readSnapshot(writer);
           expect(sql.counts.participants).toBe(0);
           expect(sql.counts.metadata).toBe(selection === "entry" ? 1 : 2);

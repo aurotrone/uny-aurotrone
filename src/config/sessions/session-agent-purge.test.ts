@@ -3,11 +3,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../io.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import * as archives from "./session-accessor.sqlite-archive.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
@@ -45,11 +45,11 @@ function onCommit(visit: (publication: Record<string, unknown>) => void) {
 }
 
 function fixture(storePath: string) {
-  const database = openOAgentDatabase({ agentId: "main", path: storePath });
+  const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
   const cfg = {
     agents: { ownership: "explicit", entries: { main: {}, ops: {} } },
     session: { store: database.path, maintenance: { mode: "warn" } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   setRuntimeConfigSnapshot(cfg);
   const scope = { agentId: "ops", sessionKey: "agent:ops:chat", storePath: database.path };
   const sharedScope = { ...scope, agentId: "main", sessionKey: "agent:main:survivor" };
@@ -92,7 +92,7 @@ function fixture(storePath: string) {
 }
 
 it("purges only entry-referenced generations and retains history and surviving references", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const f = fixture(state.statePath("shared.sqlite"));
     await state.writeConfig(f.cfg);
     await f.purge();
@@ -110,7 +110,7 @@ it.each([
 ] as const)(
   "revalidates a foreign commit with %s after planning",
   (change, agentId, sessionKey, sessionId) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const f = fixture(state.statePath("shared.sqlite"));
       await state.writeConfig(f.cfg);
       const materialize = archives.materializeSessionStateDeletePlans;
@@ -149,7 +149,7 @@ it.each([
 it.each([false, true])(
   "enforces maintenance during purge with new survivor protection: %s",
   (protectAtCommit) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const f = fixture(state.statePath("shared.sqlite"));
       const oldKey = "agent:main:maintenance-old";
       replaceSessionEntrySync(
@@ -162,7 +162,7 @@ it.each([false, true])(
           ...f.cfg.session,
           maintenance: { mode: "enforce", maxEntries: 1, preserveRecent: false },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       const previous = [f.read(), f.read(oldKey), f.read("agent:main:survivor")];

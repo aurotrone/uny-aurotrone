@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { normalizeOptionalSecretInput } from "../utils/normalize-secret-input.js";
 import type { ProviderNonInteractiveApiKeyCredentialParams } from "./provider-auth-types.js";
@@ -36,10 +36,10 @@ type ProviderApiKeyAuthMethodOptions = {
   metadata?: Record<string, string>;
   noteMessage?: string;
   noteTitle?: string;
-  applyConfig?: (cfg: OConfig) => OConfig;
+  applyConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
   resolveDefaultModel?: (params: {
     apiKey: string;
-    config: OConfig;
+    config: AurotroneConfig;
     signal?: AbortSignal;
   }) => Promise<string | undefined>;
 };
@@ -122,7 +122,7 @@ function resolveProfileIds(params: Parameters<typeof createProviderApiKeyAuthMet
 
 async function resolveDefaultModel(
   params: ProviderApiKeyAuthMethodOptions,
-  context: { apiKey: string; config: OConfig; signal?: AbortSignal },
+  context: { apiKey: string; config: AurotroneConfig; signal?: AbortSignal },
 ): Promise<string | undefined> {
   if (!params.resolveDefaultModel) {
     return params.defaultModel;

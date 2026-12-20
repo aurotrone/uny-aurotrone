@@ -145,7 +145,7 @@ export function createProviderRegistrars(state: PluginRegistryState) {
     }
     registry.cliBackends.push(
       createRegistration(record, {
-        builtWithOVersion: record.builtWithOVersion,
+        builtWithAurotroneVersion: record.builtWithAurotroneVersion,
         backend: { ...backend, id },
       }),
     );

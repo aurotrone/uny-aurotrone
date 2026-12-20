@@ -1,6 +1,6 @@
 import type { CyberAccessProgram } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginHookAgentContext } from "../../plugins/hook-agent-context.types.js";
 import type { PluginHookBeforeModelResolveResult } from "../../plugins/hook-before-agent-start.types.js";
 import type { PreparedAgentRunAdmission } from "../admitted-run-context.js";
@@ -82,7 +82,7 @@ export type EmbeddedAgentRunEntryParams<T extends EmbeddedAgentRunResult> = {
   implicitChildSettlement?: "turn-end";
   modelResolve?: RunEntryModelResolve;
   selection: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     provider: string;
     model: string;
     requestedRouteResolution?: ModelFallbackRouteResolution;

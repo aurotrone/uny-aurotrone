@@ -71,7 +71,7 @@ export function subagentCompletionMessage(
   options: { timestamp?: number; derived?: boolean } = {},
 ) {
   const record = asOptionalRecord(source);
-  const metadata = asOptionalRecord(record?.["__o"]);
+  const metadata = asOptionalRecord(record?.["__aurotrone"]);
   const position = options.derived
     ? undefined
     : readTranscriptDisplayPosition(metadata?.transcriptPosition);
@@ -88,7 +88,7 @@ export function subagentCompletionMessage(
     timestamp: options.timestamp ?? record?.timestamp,
     subagentCompletions: completions,
     ...(runId ? { runId } : {}),
-    __o: {
+    __aurotrone: {
       ...(position ? { transcriptPosition: position } : {}),
       ...(metadata?.id ? { id: metadata.id } : {}),
       ...(runId ? { runId } : {}),
@@ -145,7 +145,7 @@ export function preserveCollectedSubagentCompletions<T>(message: T): T {
   const role = typeof record?.role === "string" ? record.role.toLowerCase() : "";
   const name = record?.toolName ?? record?.tool_name ?? record?.name;
   if (
-    asOptionalRecord(record?.["__o"])?.catalogSource === true ||
+    asOptionalRecord(record?.["__aurotrone"])?.catalogSource === true ||
     !["toolresult", "tool_result", "tool", "function"].includes(role) ||
     typeof name !== "string" ||
     unwrapToolCallForDisplay({ name }).name !== "agents_wait"

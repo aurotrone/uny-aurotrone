@@ -10,17 +10,17 @@ import {
   isSessionStoreReadCandidateCurrent,
 } from "../config/sessions/session-store-read-candidates.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import { captureSessionMutationRouting } from "./session-sharing-preparation.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 import { omitInternalSessionEffectsEntries } from "./session-utils-store-selection.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "./session-utils-store-worker.js";
 
 function captureMemoryRead(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   key: string;
   agentId?: string;
   env?: NodeJS.ProcessEnv;
@@ -83,7 +83,7 @@ function captureMemoryRead(params: {
 
 export async function withGatewaySessionEntryReadOnly<T>(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     key: string;
     agentId?: string;
     env?: NodeJS.ProcessEnv;
@@ -129,7 +129,7 @@ export async function retainGatewaySessionEntryReadOnly(
   sessionKey: string,
   agentId: string | undefined,
   allowMetadataChanges?: (previous: SessionEntry, current: SessionEntry) => boolean,
-  cfg: OConfig = getRuntimeConfig(),
+  cfg: AurotroneConfig = getRuntimeConfig(),
   options: {
     exactRead?: true;
     preserveQualifiedAddress?: true;
@@ -228,7 +228,7 @@ export async function retainGatewaySessionEntryReadOnly(
         matches,
         projection: options.projection ?? "list",
       });
-      unregister = registerOAgentDatabaseAsyncResource({
+      unregister = registerAurotroneAgentDatabaseAsyncResource({
         agentId: source.agentId,
         path: source.path,
         revoke: release,

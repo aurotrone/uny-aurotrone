@@ -5,10 +5,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import {
-  closeOStateDatabaseByPathAsync as closeDatabase,
-  openOStateDatabase as openDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext as captureContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseByPathAsync as closeDatabase,
+  openAurotroneStateDatabase as openDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext as captureContext } from "../state/aurotrone-state-worker-context.js";
 import { readProfileAuthority } from "../state/user-profile-authority.js";
 import {
   captureUserProfileAuthorityRead as captureAuthority,
@@ -42,7 +42,7 @@ const roots = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 async function fixture() {
-  const options = { path: path.join(roots.make("profile-admission-"), "o.sqlite") };
+  const options = { path: path.join(roots.make("profile-admission-"), "aurotrone.sqlite") };
   paths.push(options.path);
   const profile = ensureProfileForEmail("person@example.test", options);
   const context = captureContext(options);

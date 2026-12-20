@@ -1,26 +1,26 @@
 import {
   listNativeCommandSpecsForConfig,
   prepareSkillCommandsForAgents,
-} from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   mergeNativeCommandSpecs,
   type NativeCommandSpec,
-} from "o/plugin-sdk/native-command-registry";
-import type { PluginCommandNativeCandidate } from "o/plugin-sdk/plugin-command-runtime";
-import { danger, warn, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/native-command-registry";
+import type { PluginCommandNativeCandidate } from "aurotrone/plugin-sdk/plugin-command-runtime";
+import { danger, warn, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { DISCORD_VOICE_COMMAND_SPEC } from "../voice/command.js";
 
 type DiscordProviderCommandSpec = NativeCommandSpec | PluginCommandNativeCandidate;
 
 const loadPluginCommandRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/plugin-command-runtime"),
+  () => import("aurotrone/plugin-sdk/plugin-command-runtime"),
 );
 
 export async function resolveDiscordProviderCommandSpecs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   nativeEnabled: boolean;
   nativeSkillsEnabled: boolean;

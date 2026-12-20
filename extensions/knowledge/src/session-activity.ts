@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { Type, type Static } from "typebox";
 import { text, type LoadedRecord } from "./model.js";
 

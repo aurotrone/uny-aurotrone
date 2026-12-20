@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe("GitHub CLI preflight", () => {
   it("recognizes CLI installation changes without synchronous filesystem calls", async () => {
-    await withTestDir({ prefix: "o-github-cli-" }, async (binDir) => {
+    await withTestDir({ prefix: "aurotrone-github-cli-" }, async (binDir) => {
       const executableName = process.platform === "win32" ? "gh.cmd" : "gh";
       const executablePath = path.join(binDir, executableName);
       const env = {

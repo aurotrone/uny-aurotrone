@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { streamSimple } from "../llm/stream.js";
 import type { Context, Model } from "../llm/types.js";
 import { registerSingleProviderPlugin } from "../plugin-sdk/plugin-test-runtime.js";
@@ -145,7 +145,7 @@ describe("AuroRouter native xAI Responses replay", () => {
         models: {
           providers: { aurorouter: { baseUrl: "https://router.example/v1", apiKey: key } },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
       env: {},
       resolveProviderAuth: () => ({
         apiKey: key,

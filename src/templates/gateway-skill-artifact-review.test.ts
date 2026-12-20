@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { projectTemplateAddPlan } from "./gateway-plan-projection.js";
 import { packageInstallPlan } from "./packages.test-support.js";
@@ -7,7 +7,7 @@ import { packageInstallPlan } from "./packages.test-support.js";
 const root = "/tmp/template-skill-artifact-review";
 const oldIntegrity = `sha256:${"a".repeat(64)}`;
 const newIntegrity = `sha256:${"b".repeat(64)}`;
-const addConfig: OConfig = { agents: { entries: {} } };
+const addConfig: AurotroneConfig = { agents: { entries: {} } };
 
 function addPlan() {
   const plan = packageInstallPlan([

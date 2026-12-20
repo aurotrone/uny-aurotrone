@@ -3,7 +3,7 @@ import {
   executeSqliteQueryTakeFirstSync,
   prepareSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptMessageAppendOptions } from "./session-accessor.sqlite-contract.js";
 import {
   findAssistantTranscriptEventInDatabase,
@@ -22,7 +22,7 @@ import {
 } from "./transcript-payload.js";
 
 export function createTranscriptIdentityInserter(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   ignoreConflicts: boolean,
 ) {
@@ -61,7 +61,7 @@ export function createTranscriptIdentityInserter(
 }
 
 export function readCommittedShellReceipts(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   keys: readonly string[],
 ): Set<string> {
@@ -106,7 +106,7 @@ export function readCommittedShellReceipts(
 }
 
 export function readIdempotencyKeyOwner(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   idempotencyKey: string,
 ): { eventId: string; seq: number } | undefined {
@@ -124,7 +124,7 @@ export function readIdempotencyKeyOwner(
 }
 
 function readTranscriptMessageByIdentity(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   scope: ResolvedTranscriptScope,
   identity: { eventId: string; seq: number },
 ): { messageId: string; message: unknown } | undefined {
@@ -151,7 +151,7 @@ function readTranscriptMessageByIdentity(
 }
 
 export function readTranscriptMessageByEventId(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   eventId: string,
 ): { messageId: string; message: unknown } | undefined {
@@ -175,7 +175,7 @@ export function readTranscriptEventIdentity(event: unknown) {
 }
 
 export function readTranscriptMessageByScopedIdempotencyKey(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   scope: ResolvedTranscriptScope,
   idempotencyKey: string,
   lookup: TranscriptMessageAppendOptions<unknown>["idempotencyLookup"],

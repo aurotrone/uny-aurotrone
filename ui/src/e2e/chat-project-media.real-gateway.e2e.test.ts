@@ -10,9 +10,9 @@ import { setAvatar } from "../../../src/state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { withEnvAsync } from "../../../src/test-utils/env.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { readControlUiE2eDownload } from "../test-helpers/control-ui-e2e-download.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -23,7 +23,7 @@ import { createLocalNetworkControlUiContextOptions } from "./control-ui-browser-
 import { createControlUiE2eSuite, tooltipTitleText } from "./control-ui-e2e-suite.test-support.ts";
 
 const execFileAsync = promisify(execFile);
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let client: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
 const suite = createControlUiE2eSuite({
   name: "Control UI project media with a real Gateway",
@@ -40,7 +40,7 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "control-ui-project-media",
       config: {
         gateway: { controlUi: { enabled: true } },
@@ -156,7 +156,7 @@ suite.define(() => {
       await selectedTitle.hover();
       await expect.poll(() => tooltipTitleText(selectedTitle)).toContain(outsideImage);
       await page
-        .locator("o-tooltip .tooltip-content")
+        .locator("aurotrone-tooltip .tooltip-content")
         .filter({ hasText: outsideImage })
         .waitFor({ state: "visible" });
       await allow(selected).click();
@@ -166,7 +166,7 @@ suite.define(() => {
       await expect.poll(() => decoded(allowedPreview)).toBeGreaterThan(0);
       expect(await allow(other).count()).toBe(1);
 
-      const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
       const permissionTrigger = pane.locator('[data-chat-permission-select="true"]');
       const selectPermission = async (mode: "full" | "workspace") => {
         await permissionTrigger.click();
@@ -197,7 +197,7 @@ suite.define(() => {
         role: "user",
         timestamp: Date.now(),
         content: "Synthetic original-filename download proof.",
-        __o: {
+        __aurotrone: {
           media: [
             {
               url: `media://inbound/${saved.id}`,
@@ -224,7 +224,7 @@ suite.define(() => {
       await fileCard
         .getByRole("button", { name: `Open ${filename} in the side panel`, exact: true })
         .click();
-      await downloadFile(page.locator("o-chat-detail-panel:visible").locator("a[download]"));
+      await downloadFile(page.locator("aurotrone-chat-detail-panel:visible").locator("a[download]"));
     });
   });
 });

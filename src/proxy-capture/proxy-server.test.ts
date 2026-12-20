@@ -11,7 +11,7 @@ import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { startDebugProxyServer } from "./proxy-server.js";
 import { createDebugProxyCaptureReaderAsync } from "./store-readonly.async.js";
@@ -27,7 +27,7 @@ function originalMethod<Owner, Key extends keyof Owner>(owner: Owner, key: Key) 
 }
 
 async function startProxy(host?: string) {
-  const testRoot = tempDirs.make("o-debug-proxy-server-");
+  const testRoot = tempDirs.make("aurotrone-debug-proxy-server-");
   vi.stubEnv("AUROTRONE_STATE_DIR", testRoot);
   const settings = {
     ...resolveDebugProxySettings({ AUROTRONE_STATE_DIR: testRoot }),
@@ -285,7 +285,7 @@ afterEach(async () => {
     await stop();
   }
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);

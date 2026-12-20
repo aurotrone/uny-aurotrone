@@ -5,7 +5,7 @@ import { resolveInboundReplyToolAuthorityOverlay } from "../../auto-reply/reply/
 import type { ReplyToolAuthorityInput } from "../../auto-reply/reply/reply-tool-authority.types.js";
 import { prepareSteeringDelivery } from "../../auto-reply/reply/steering-delivery-preparation.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   captureReplyExecutionSelection,
   isSameReplyExecutionSelection,
@@ -209,7 +209,7 @@ describe("CLI question creator binding", () => {
       agentDir: "/agent",
     });
     const hookCap = ["group:fs", "group:runtime", "message", "session_status", "WebSearch"];
-    const Aurotrone = [
+    const openAuro = [
       "read",
       "write",
       "edit",
@@ -222,11 +222,11 @@ describe("CLI question creator binding", () => {
     ];
 
     const withNativeTool = authority.finalizeSessionEventSourcePolicy(
-      { ...params, cliToolAvailability: { native: ["WebSearch"], Aurotrone } },
+      { ...params, cliToolAvailability: { native: ["WebSearch"], openAuro } },
       hookCap,
     ).toolsAllow;
     const withoutNativeTool = authority.finalizeSessionEventSourcePolicy(
-      { ...params, cliToolAvailability: { native: [], Aurotrone } },
+      { ...params, cliToolAvailability: { native: [], openAuro } },
       hookCap,
     ).toolsAllow;
 
@@ -276,7 +276,7 @@ describe("CLI question creator binding", () => {
   it("allows the same Telegram topic owner to steer an active CLI requester-settle run", async () => {
     const sessionKey = "agent:main:telegram:group:-100123456:topic:42";
     const sessionId = "settle-topic-session";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       channels: {
         telegram: {
           groups: {
@@ -538,7 +538,7 @@ describe("CLI question creator binding", () => {
   it("preserves requesterOrigin messageThreadId for embedded requester-settle steering even without opts.threadId", async () => {
     const sessionKey = "agent:main:telegram:group:-100123456:topic:42";
     const sessionId = "settle-embedded-topic-session";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       channels: {
         telegram: {
           groups: {
@@ -700,7 +700,7 @@ describe("CLI question creator binding", () => {
 });
 
 describe("CLI steering join observation", () => {
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   const workspace = {
     agentId: "main",
     workspaceDir: "/workspace",

@@ -14,17 +14,17 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { removeStateAndLinkedPaths } from "./cleanup-utils.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function cleanupFixture() {
-  const stateDir = tempDirs.make("o-cleanup-handle-");
+  const stateDir = tempDirs.make("aurotrone-cleanup-handle-");
   const configPath = path.join(stateDir, "aurotrone.json");
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   fs.writeFileSync(configPath, "{}\n");
   const options = { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
   const paths = {
@@ -157,11 +157,11 @@ it("refuses state removal while a peer owns a cached database, then removes afte
   const moduleUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase);
   const { child, closed, receive } = startPeer(
     `
-    import { openOStateDatabase, closeOStateDatabase } from ${JSON.stringify(moduleUrl.href)};
-    const owner = openOStateDatabase();
+    import { openAurotroneStateDatabase, closeAurotroneStateDatabase } from ${JSON.stringify(moduleUrl.href)};
+    const owner = openAurotroneStateDatabase();
     process.send({ ready: true, path: owner.path });
     process.once("message", () => {
-      closeOStateDatabase();
+      closeAurotroneStateDatabase();
       process.disconnect();
     });
   `,
@@ -188,7 +188,7 @@ it("refuses state removal while a peer owns a cached database, then removes afte
 
 it("drains the local cache and excludes reopening throughout awaited removal", async () => {
   const { stateDir, configPath, options, remove: removeState } = cleanupFixture();
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   const retainedStatement = database.db.prepare("PRAGMA data_version");
   retainedStatement.get();
   const unlinked = createDeferred();
@@ -221,14 +221,14 @@ it("drains the local cache and excludes reopening throughout awaited removal", a
     expect(database.db.isOpen).toBe(false);
     expect(() => retainedStatement.get()).toThrow(/finalized|database is not open/);
     const before = fs.statSync(database.path, { bigint: true });
-    expect(() => openOStateDatabase(options)).toThrow(
+    expect(() => openAurotroneStateDatabase(options)).toThrow(
       "without an active schema lease or maintenance scope",
     );
     expect(fs.statSync(database.path, { bigint: true })).toEqual(before);
     removal.resume();
     await expectFirst("unlinked", { unlinked: unlinked.promise, removed: deleting });
     expect([database.path, path.dirname(database.path)].map(fs.existsSync)).toEqual([false, false]);
-    expect(() => openOStateDatabase(options)).toThrow(
+    expect(() => openAurotroneStateDatabase(options)).toThrow(
       "without an active schema lease or maintenance scope",
     );
     expect([database.path, path.dirname(database.path)].map(fs.existsSync)).toEqual([false, false]);
@@ -238,11 +238,11 @@ it("drains the local cache and excludes reopening throughout awaited removal", a
     await deleting.finally(() => {
       removal.restore();
       discovery.mockRestore();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     });
   }
   expect(fs.existsSync(stateDir)).toBe(false);
-  const reopened = openOStateDatabase(options);
+  const reopened = openAurotroneStateDatabase(options);
   expect(reopened.db.isOpen).toBe(true);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });

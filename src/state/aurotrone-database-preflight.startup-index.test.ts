@@ -11,7 +11,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { activateGatewayAgentDatabaseStartup } from "../gateway/server-agent-database-startup.js";
 import { createContext } from "../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { prepareGatewayStartupSessions } from "../gateway/server-startup-session-migration.js";
@@ -33,17 +33,17 @@ import {
   openRawDatabase,
 } from "./database-preflight-fixtures.test-support.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 const repairMessage = "Rebuilt canonical agent SQLite indexes";
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   await flushLogger();
   clearRuntimeConfigSnapshot();
@@ -92,10 +92,10 @@ async function createFixture(
       updatedAt: 1,
     });
     expect(entry).not.toBeNull();
-    agents.push({ agentId, path: resolveOAgentSqlitePath(session), session, entry });
+    agents.push({ agentId, path: resolveAurotroneAgentSqlitePath(session), session, entry });
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   for (const agent of damage ? agents : []) {
     const writer = openRawDatabase(agent.path);
@@ -129,7 +129,7 @@ async function createFixture(
 
 function activateStartup(
   admission: Parameters<Parameters<typeof withAgentDatabaseStartupAdmission>[0]>[0],
-  config: OConfig,
+  config: AurotroneConfig,
 ) {
   const activate = admission.activate.bind(admission);
   vi.spyOn(admission, "activate").mockImplementation((activation) =>
@@ -218,7 +218,7 @@ it.for(["missing", "drifted"] as const)(
       }
       expect(loadSessionEntry(agent.session)).toEqual(agent.entry);
     }
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await flushLogger();
     const repairs = () =>
       fs
@@ -243,7 +243,7 @@ it.for(["missing", "drifted"] as const)(
     );
     await expect(fixture.ready(config, "gateway-restart")).resolves.toBeUndefined();
     await fixture.prepare();
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await flushLogger();
     expect(repairs()).toHaveLength(3);
   },

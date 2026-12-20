@@ -3,7 +3,7 @@ import SwiftUI
 import Synchronization
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatVoiceObservationTests {

@@ -39,7 +39,7 @@ if ! command -v corepack >/dev/null 2>&1; then
   log "Corepack is required. Install a Corepack version compatible with the target pnpm pin, then retry."
   exit 1
 fi
-pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-pnpm.XXXXXX")"
+pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")"
 if ! corepack enable --install-directory "$pnpm_dir" pnpm || [ ! -x "$pnpm_dir/pnpm" ]; then
   log "Corepack could not create scoped pnpm shims. Repair Corepack before retrying; no Git update was attempted."
   exit 1
@@ -145,7 +145,7 @@ done
 # Match CLI updates: build runtime artifacts unless declarations were explicitly requested.
 AUROTRONE_UPDATE_IN_PROGRESS=1 run_pnpm build
 
-restart_cmd="${AUROTRONE_UPDATE_RESTART_CMD-o gateway restart}"
+restart_cmd="${AUROTRONE_UPDATE_RESTART_CMD-aurotrone gateway restart}"
 if [ -n "$restart_cmd" ]; then
   log "restarting gateway: $restart_cmd"
   bash -c "$restart_cmd"

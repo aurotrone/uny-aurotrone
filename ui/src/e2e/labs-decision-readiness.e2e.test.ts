@@ -26,7 +26,7 @@ suite.define(() => {
           methodResponses: { "config.get": configSnapshot({}, "labs-picker-1") },
         });
         await page.goto(suite.server.baseUrl + "settings/labs");
-        const labs = page.locator("o-labs-page");
+        const labs = page.locator("aurotrone-labs-page");
         const picker = labs.getByRole("combobox", { name: "Prediction model" });
         const next = labs.getByText("Speech bubbles", { exact: true });
         await labs.getByRole("switch", { name: "Decision assistance" }).waitFor();
@@ -70,7 +70,7 @@ suite.define(() => {
           .poll(() => typography.locator(".settings-segmented__input:checked").inputValue())
           .toBe("140");
         await page.goto(suite.server.baseUrl + "settings/labs");
-        const labs = page.locator("o-labs-page");
+        const labs = page.locator("aurotrone-labs-page");
         const link = labs.getByRole("link", { name: "Learn more" });
         const decision = labs.getByRole("switch", { name: "Decision assistance" });
         await decision.waitFor();
@@ -116,7 +116,7 @@ suite.define(() => {
         code: "UNAVAILABLE",
         message: "Configuration temporarily unavailable",
       });
-      const row = page.locator("o-labs-page .settings-row", {
+      const row = page.locator("aurotrone-labs-page .settings-row", {
         has: page.locator(".settings-row__title", { hasText: "Decision assistance" }),
       });
       await row
@@ -146,7 +146,7 @@ suite.define(() => {
           ],
         },
       });
-      const alert = page.locator("o-labs-page").getByRole("alert");
+      const alert = page.locator("aurotrone-labs-page").getByRole("alert");
       await alert.waitFor();
       if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
         const artifacts = createControlUiE2eArtifactDir("labs-save-readiness-review");

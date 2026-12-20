@@ -21,8 +21,8 @@ export const OPENAI_CODEX_RESPONSES_EMPTY_INPUT_TEXT = " ";
 export const OPENAI_CODEX_RESPONSES_DEFAULT_INSTRUCTIONS = "Follow the user request.";
 export const AZURE_RESPONSES_FIRST_EVENT_TIMEOUT_MS = 30_000;
 export const RESPONSE_FAILED_NO_DETAILS_MESSAGE = "Unknown error (no error details in response)";
-export const OPENAI_RESPONSES_REASONING_REPLAY_META_KEY = "__o_replay";
-export const OPENAI_RESPONSES_REASONING_REPLAY_BLOCK_META_KEY = "oReasoningReplay";
+export const OPENAI_RESPONSES_REASONING_REPLAY_META_KEY = "__aurotrone_replay";
+export const OPENAI_RESPONSES_REASONING_REPLAY_BLOCK_META_KEY = "aurotroneReasoningReplay";
 export const OPENAI_RESPONSES_REPLAY_ITEM_ID_MAX_LENGTH = 64;
 
 export function isSafeResponsesReplayItemId(id: unknown): id is string {
@@ -38,9 +38,9 @@ export const OPENAI_RESPONSES_APIS: ReadonlySet<Api> = new Set([
   "openai-responses",
   "azure-openai-responses",
   "openai-chatgpt-responses",
-  "o-openai-responses-transport",
-  "o-openai-chatgpt-responses-transport",
-  "o-azure-openai-responses-transport",
+  "aurotrone-openai-responses-transport",
+  "aurotrone-openai-chatgpt-responses-transport",
+  "aurotrone-azure-openai-responses-transport",
 ]);
 export const OPENAI_RESPONSES_TOOL_CALL_PROVIDERS: ReadonlySet<string> = new Set([
   "openai",

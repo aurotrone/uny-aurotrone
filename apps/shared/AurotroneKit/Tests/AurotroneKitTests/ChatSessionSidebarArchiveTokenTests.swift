@@ -1,15 +1,15 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 extension ChatSessionSidebarArchiveUndoTests {
     private var tokenCapabilities: [String] {
         ["personal-session-pins", "session-archive-undo-v1"]
     }
 
-    private func target(_ row: OChatSessionEntry, _ fields: [String: AnyCodable] = [:]) -> [String: AnyCodable] {
+    private func target(_ row: AurotroneChatSessionEntry, _ fields: [String: AnyCodable] = [:]) -> [String: AnyCodable] {
         var params = fields
         params["key"] = .init(row.key)
         params["agentId"] = .init(row.agentId!)
@@ -25,11 +25,11 @@ extension ChatSessionSidebarArchiveUndoTests {
     func `single archive offers only negotiated tokens and confirms the restored incarnation`(
         _ reply: SingleTokenReply) async throws
     {
-        let row = try self.row(), batch = ChatSessionSidebarBatch(), owner = OChatSessionSidebarData()
+        let row = try self.row(), batch = ChatSessionSidebarBatch(), owner = AurotroneChatSessionSidebarData()
         owner.receive([row], read: owner.beginRead())
         let negotiated = reply != .unsolicited
         let capabilities = negotiated ? self.tokenCapabilities : ["personal-session-pins"]
-        var calls: [OChatGatewayRequest] = []
+        var calls: [AurotroneChatGatewayRequest] = []
         let connection = try self.connection(capabilities: capabilities) { request in
             calls.append(request)
             if calls.count == 1 {
@@ -60,7 +60,7 @@ extension ChatSessionSidebarArchiveUndoTests {
         let restore = self.target(row, ["archived": .init(false), "archiveUndoToken": .init("single-ticket")])
         #expect(Array(calls.dropFirst()) == [.init(method: "sessions.patch", params: restore, timeoutMs: 15000)])
         #expect(owner.row(key: row.key, agentID: row.agentId)?.isArchived == (reply != .accepted))
-        let errorTargets = reply == .accepted ? [] : [OChatSessionSidebarData.identity(row)]
+        let errorTargets = reply == .accepted ? [] : [AurotroneChatSessionSidebarData.identity(row)]
         #expect(Array(batch.errors.keys) == errorTargets)
     }
 
@@ -116,10 +116,10 @@ extension ChatSessionSidebarArchiveUndoTests {
             rows[$0],
             ["archived": .init(false), "archiveUndoToken": .init("ticket-\($0)")]) }
         #expect(restores.count == expected.count && Set(restores) == Set(expected))
-        let tail = OChatSessionSidebarData.identity(rows[200])
+        let tail = AurotroneChatSessionSidebarData.identity(rows[200])
         var errors = [tail: URLError(.networkConnectionLost).localizedDescription]
         for index in refused {
-            errors[OChatSessionSidebarData.identity(rows[index])] = "Archive denied"
+            errors[AurotroneChatSessionSidebarData.identity(rows[index])] = "Archive denied"
         }
         #expect(batch.errors == errors)
     }
@@ -137,7 +137,7 @@ extension ChatSessionSidebarArchiveUndoTests {
         var marked = try self.row("marked")
         marked.incognito = true
         let privateKeys = [routed.key, marked.key], batch = ChatSessionSidebarBatch()
-        var calls: [OChatGatewayRequest] = []
+        var calls: [AurotroneChatGatewayRequest] = []
         let connection = try self.connection(capabilities: self.tokenCapabilities) { request in
             calls.append(request)
             if request.method == "sessions.patch" {
@@ -173,10 +173,10 @@ extension ChatSessionSidebarArchiveUndoTests {
             mainKey: "main",
             connection: connection)
         #expect(successes.map(\.key) == [first.key, routed.key, marked.key, last.key])
-        #expect(batch.errors == [OChatSessionSidebarData.identity(denied): "Archive refused"])
+        #expect(batch.errors == [AurotroneChatSessionSidebarData.identity(denied): "Archive refused"])
         let chunks = [([first], negotiated), ([routed, marked], ordinary), ([denied, last], negotiated)]
         let expected = chunks.map { rows, patch in
-            OChatGatewayRequest(method: "sessions.patchMany", params: [
+            AurotroneChatGatewayRequest(method: "sessions.patchMany", params: [
                 "targets": .init(rows.map { self.target($0) }), "patch": .init(patch),
             ], timeoutMs: 600_000)
         }
@@ -216,7 +216,7 @@ extension ChatSessionSidebarArchiveUndoTests {
         let archived = await batch.run(.archived(true), rows: rows, mainKey: "main", connection: connection)
         #expect(calls == 1)
         #expect(archived == (negotiated ? [] : rows))
-        #expect(Set(batch.errors.keys) == (negotiated ? Set(rows.map(OChatSessionSidebarData.identity)) : []))
+        #expect(Set(batch.errors.keys) == (negotiated ? Set(rows.map(AurotroneChatSessionSidebarData.identity)) : []))
         #expect(batch.archiveUndo == nil)
     }
 }

@@ -25,7 +25,7 @@ import {
   writeRestartToolCall,
 } from "../../test/gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { prepareGatewayMatrixProcessOwner } from "../lib/code-mode-matrix-process-owner.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -228,7 +228,7 @@ const base = restartModelConfig(
     timeoutSeconds: 180,
   },
 );
-const instance = await createOTestInstance({
+const instance = await createAurotroneTestInstance({
   name: "loaded-shutdown",
   cwd: values.checkout,
   entrypoint: [
@@ -308,7 +308,7 @@ const wait = async (predicate: () => boolean, timeoutMs = 60_000) => {
   }
 };
 function readDurableTranscripts() {
-  const database = new DatabaseSync(path.join(instance.state.agentDir(), "o-agent.sqlite"), {
+  const database = new DatabaseSync(path.join(instance.state.agentDir(), "aurotrone-agent.sqlite"), {
     readOnly: true,
   });
   try {
@@ -342,19 +342,19 @@ try {
         mode: constants.COPYFILE_FICLONE,
       });
     }
-    const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-      await import("../../src/state/o-agent-db.js");
-    const { closeOStateDatabaseAsync } =
-      await import("../../src/state/o-state-db.js");
+    const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+      await import("../../src/state/aurotrone-agent-db.js");
+    const { closeAurotroneStateDatabaseAsync } =
+      await import("../../src/state/aurotrone-state-db.js");
     const { assertSqliteIntegrity } = await import("../../src/infra/sqlite-integrity.js");
-    const fixtureDatabase = openOAgentDatabase({
+    const fixtureDatabase = openAurotroneAgentDatabase({
       agentId: "main",
       env: instance.state.env,
     });
     assert(fixtureDatabase.db instanceof DatabaseSync, "This fixture requires SQLite");
     assertSqliteIntegrity(fixtureDatabase.db, "synthetic shutdown fixture", { check: "full" });
-    await closeOAgentDatabasesAsync(instance.state.env.AUROTRONE_STATE_DIR);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync(instance.state.env.AUROTRONE_STATE_DIR);
+    await closeAurotroneStateDatabaseAsync();
   }
   const pluginDir = instance.state.path("slow-cron-finalizer");
   const channelIds = values["channel-transports"] ? ["discord", "slack", "clickclack", "x"] : [];
@@ -548,7 +548,7 @@ try {
     (key) => readRestartSession(instance.state.agentDir(), key)?.resumeAfterRestart,
   ).length;
   if (values.fixture) {
-    const databasePath = path.join(instance.state.agentDir(), "o-agent.sqlite");
+    const databasePath = path.join(instance.state.agentDir(), "aurotrone-agent.sqlite");
     const database = new DatabaseSync(databasePath, { readOnly: true });
     try {
       result.storedSessionRows = database

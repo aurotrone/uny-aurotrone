@@ -1,4 +1,4 @@
-import type { CliBackendThinkingLevel } from "o/plugin-sdk/cli-backend";
+import type { CliBackendThinkingLevel } from "aurotrone/plugin-sdk/cli-backend";
 
 export type QaThinkingLevel = CliBackendThinkingLevel;
 

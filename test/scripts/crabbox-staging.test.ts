@@ -107,8 +107,8 @@ async function withFixture(scenario: (context: ReturnType<typeof createFixture>)
 function createFixture(diagnostics?: FixtureDiagnostics) {
   const nodeExecutable = resolveTestNodeExecPath();
   const nodeArgs = resolveNodeCompilerArgs();
-  // o-temp-dir: allow retain input ownership when a child cannot be joined
-  const root = mkdtempSync(join(tmpdir(), "o-crabbox-recovery-"));
+  // aurotrone-temp-dir: allow retain input ownership when a child cannot be joined
+  const root = mkdtempSync(join(tmpdir(), "aurotrone-crabbox-recovery-"));
   const source = join(root, "source"),
     staging = join(root, "staging"),
     bin = join(root, "bin"),
@@ -1534,7 +1534,7 @@ git(ctx.repository,'clone','--quiet','--no-hardlinks',ctx.repository,source);
 const files=git(source,'ls-files','--stage','-z').split('\\0').filter(Boolean).map(line=>{
   const [metadata,path]=line.split('\\t');const [mode,blob]=metadata.split(' ');return {path,mode,blob};
 });
-const bundle='.o-crabbox-changed-gate.bundle';
+const bundle='.aurotrone-crabbox-changed-gate.bundle';
 git(source,'bundle','create',bundle,'--all');git(source,'add',bundle);
 // The old producer sealed here; native SSH sync materialized the final root tree later.
 owner.prepared({files,deleted:[]},{gitDir:join(ctx.repository,'.git'),ref:'refs/heads/main',commit:git(ctx.repository,'rev-parse','HEAD').trim()});
@@ -1728,12 +1728,12 @@ registerHooks({ load(url, context, nextLoad) {
       "reconciles only independently retained added outputs and resumes interrupted removal",
       async () =>
         withFixture(async (f) => {
-          const output = ".o/tmp/failure.bin";
+          const output = ".aurotrone/tmp/failure.bin";
           const stage = await f.prepare(
             admit +
               diagnostics +
               "cap.staging.settled();" +
-              `fs.mkdirSync(join(cap.directory,'.o','tmp'),{recursive:true});fs.writeFileSync(join(cap.directory,${JSON.stringify(output)}),Buffer.from([0,255,128,10,65]));`,
+              `fs.mkdirSync(join(cap.directory,'.aurotrone','tmp'),{recursive:true});fs.writeFileSync(join(cap.directory,${JSON.stringify(output)}),Buffer.from([0,255,128,10,65]));`,
           );
           const manifest = readFileSync(join(stage.root, "manifest.json"));
           const witness = join(f.root, "retained-output");
@@ -1744,7 +1744,7 @@ registerHooks({ load(url, context, nextLoad) {
           const selected = ["--witness-repo", witness, "--witness-ref", "refs/heads/main"];
           expect((await f.recover(stage, selected)).report.recovered).toBe(false);
           expect(readFileSync(join(stage.source, output))).toEqual(artifactBytes);
-          mkdirSync(join(witness, ".o/tmp"), { recursive: true });
+          mkdirSync(join(witness, ".aurotrone/tmp"), { recursive: true });
           writeFileSync(join(witness, output), "wrong output");
           f.commit(witness);
           expect((await f.recover(stage, selected)).report.recovered).toBe(false);
@@ -2208,14 +2208,14 @@ if(evicted)throw new Error('unjoined mirror was evicted');
       async () =>
         withFixture(async (f) => {
           const stage = await f.prepare(),
-            cursor = join(f.staging, "o-crabbox-sync-discovery");
+            cursor = join(f.staging, "aurotrone-crabbox-sync-discovery");
           mkdirSync(cursor);
           writeFileSync(join(cursor, "operator-note"), "unknown cursor bytes\n");
           const inspected = await f.wrapper(["inspect"]);
           expect(inspected.status, inspected.stderr).toBe(0);
           expect((JSON.parse(inspected.stdout) as Inspection).entries).toContainEqual(
             expect.objectContaining({
-              id: "o-crabbox-sync-discovery",
+              id: "aurotrone-crabbox-sync-discovery",
               status: "protected",
             }),
           );

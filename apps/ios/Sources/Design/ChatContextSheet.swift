@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 struct ChatContextWeight: Decodable, Equatable, Sendable {
@@ -192,7 +192,7 @@ struct ChatContextWeightRead: Hashable {
         let sessions: [Row]
     }
 
-    let target: OChatSessionTarget
+    let target: AurotroneChatSessionTarget
     let gatewayID: String?
     let sessionID: String?
     let model: String?
@@ -222,7 +222,7 @@ struct ChatContextWeightRead: Hashable {
 
 struct ChatContextSheet: View {
     let read: ChatContextWeightRead
-    let usage: OChatContextUsage
+    let usage: AurotroneChatContextUsage
     let latestRun: (input: Int, output: Int)?
     let canCompact: Bool
     let compact: () -> Void
@@ -261,8 +261,8 @@ struct ChatContextSheet: View {
                                 format: String(localized: "%@ in · %@ out"),
                                 ChatCompactTokenCountFormatter.string(Double(latestRun.input)),
                                 ChatCompactTokenCountFormatter.string(Double(latestRun.output))))
-                                .font(OType.body).monospacedDigit()
-                        } label: { Text("Latest run").font(OType.body) }
+                                .font(AurotroneType.body).monospacedDigit()
+                        } label: { Text("Latest run").font(AurotroneType.body) }
                     }
                 }
             }
@@ -273,20 +273,20 @@ struct ChatContextSheet: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
-                        Text("Context").font(OType.headline)
+                        Text("Context").font(AurotroneType.headline)
                         if let percent = self.usage.percentUsed {
                             Text(verbatim: String(format: String(localized: "%lld%% used"), percent))
-                                .font(OType.caption).foregroundStyle(.secondary)
+                                .font(AurotroneType.caption).foregroundStyle(.secondary)
                         }
                     }.accessibilityElement(children: .combine)
                 }
-                OSheetCloseItem(identifier: "chat-context-sheet-close") { self.dismiss() }
+                AurotroneSheetCloseItem(identifier: "chat-context-sheet-close") { self.dismiss() }
             }
             .safeAreaInset(edge: .bottom) {
                 HStack {
                     Spacer()
                     Button(action: self.compact) { Text("Compact").padding(.horizontal, 6) }
-                        .AurotroneGlassButton().controlSize(.large).disabled(!self.canCompact)
+                        .openAuroGlassButton().controlSize(.large).disabled(!self.canCompact)
                         .accessibilityIdentifier("chat-context-sheet-compact")
                 }.padding(.horizontal, 20).padding(.bottom, 8)
             }
@@ -349,7 +349,7 @@ struct ChatContextSheet: View {
                     Text(verbatim: String(format: String(localized: "%@ tokens used"), usedLabel))
                 }
             }
-            .font(OType.footnote).foregroundStyle(.secondary).monospacedDigit()
+            .font(AurotroneType.footnote).foregroundStyle(.secondary).monospacedDigit()
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
@@ -358,15 +358,15 @@ struct ChatContextSheet: View {
     private var unavailable: some View {
         ContentUnavailableView {
             Label {
-                Text("Breakdown Unavailable").font(OType.headline)
+                Text("Breakdown Unavailable").font(AurotroneType.headline)
             } icon: { Image(systemName: "square.3.layers.3d") }
         } description: {
-            Text("Couldn’t load the context breakdown.").font(OType.subhead)
+            Text("Couldn’t load the context breakdown.").font(AurotroneType.subhead)
         } actions: {
             Button {
                 self.loaded = nil
                 self.attempt += 1
-            } label: { Text("Try Again").font(OType.subheadMedium) }
+            } label: { Text("Try Again").font(AurotroneType.subheadMedium) }
                 .buttonStyle(.bordered)
         }
     }
@@ -387,10 +387,10 @@ struct ChatContextSheet: View {
                     ForEach(category.entries) { entry in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: entry.name).font(OType.monoFootnote).lineLimit(1)
+                                Text(verbatim: entry.name).font(AurotroneType.monoFootnote).lineLimit(1)
                                     .truncationMode(.middle)
                                 if let detail = entry.detail?.trimmedNonEmpty {
-                                    Text(verbatim: detail).font(OType.footnote).foregroundStyle(.secondary)
+                                    Text(verbatim: detail).font(AurotroneType.footnote).foregroundStyle(.secondary)
                                         .lineLimit(1).truncationMode(.middle)
                                 }
                             }
@@ -407,9 +407,9 @@ struct ChatContextSheet: View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 3).fill(category.kind.color).frame(width: 10, height: 10)
                 .accessibilityHidden(true)
-            Text(verbatim: category.kind.label).font(OType.body)
+            Text(verbatim: category.kind.label).font(AurotroneType.body)
             if !category.entries.isEmpty {
-                Text(verbatim: category.entries.count.formatted()).font(OType.body)
+                Text(verbatim: category.entries.count.formatted()).font(AurotroneType.body)
                     .foregroundStyle(.secondary).monospacedDigit()
             }
             Spacer(minLength: 8)
@@ -421,6 +421,6 @@ struct ChatContextSheet: View {
     private func tokens(_ value: Int?) -> some View {
         Text(verbatim: value.map { ChatCompactTokenCountFormatter.string(Double($0)) } ??
             String(localized: "Unverified"))
-            .font(OType.body).foregroundStyle(.secondary).monospacedDigit()
+            .font(AurotroneType.body).foregroundStyle(.secondary).monospacedDigit()
     }
 }

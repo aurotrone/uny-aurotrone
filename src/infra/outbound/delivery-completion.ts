@@ -35,10 +35,10 @@ import { resolveStateDir } from "../../config/state-dir.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import {
-  isSameOAgentDatabasePath,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  isSameAurotroneAgentDatabasePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import {
   resolveDeliveryQueueStateEnv,
@@ -75,7 +75,7 @@ export function captureConversationDeliveryTarget(
   scope: PreparedConversationRegistryScope,
 ): ConversationDeliveryTarget {
   return {
-    workerContext: captureOStateWorkerContext({ env: scope.env }),
+    workerContext: captureAurotroneStateWorkerContext({ env: scope.env }),
     agentId: scope.agentId,
     databaseAgentId: scope.databaseAgentId,
     storePath: scope.storePath,
@@ -108,7 +108,7 @@ export function resolveConversationDeliveryScope(
   if (
     normalizeAgentId(scope.agentId) !== normalizeAgentId(target.agentId) ||
     options.agentId !== target.databaseAgentId ||
-    !isSameOAgentDatabasePath(resolveOAgentSqlitePath(options), target.storePath)
+    !isSameAurotroneAgentDatabasePath(resolveAurotroneAgentSqlitePath(options), target.storePath)
   ) {
     throw new Error("Conversation delivery target does not match durable custody");
   }

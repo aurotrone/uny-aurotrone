@@ -31,7 +31,7 @@ describe("worktree Git size estimates", () => {
   }
 
   async function partialClone() {
-    const root = tempDirs.make("o-partial-worktree-");
+    const root = tempDirs.make("aurotrone-partial-worktree-");
     const source = await initializeGitFixture(root, "source", "base.txt", "base\n");
     const origin = path.join(root, "origin.git");
     const clone = path.join(root, "clone");
@@ -65,7 +65,7 @@ describe("worktree Git size estimates", () => {
   });
 
   it("reuses unchanged blob sizes when a complete commit advances", async () => {
-    const root = tempDirs.make("o-complete-worktree-");
+    const root = tempDirs.make("aurotrone-complete-worktree-");
     const repo = await initializeGitFixture(root, "repo", "base.txt", "base\n");
     const commands = vi.spyOn(commandExec, "runCommandBuffered");
     const calls = (arg: string) => commands.mock.calls.filter(([argv]) => argv.includes(arg));
@@ -81,7 +81,7 @@ describe("worktree Git size estimates", () => {
   });
 
   it.each(["blob", "commit"])("sizes the target when a cached %s is gone", async (missing) => {
-    const root = tempDirs.make("o-collected-checkout-size-");
+    const root = tempDirs.make("aurotrone-collected-checkout-size-");
     const repo = await initializeGitFixture(root, "repo", "old.txt", "x".repeat(5000));
     const oldCommit = await git(repo, "rev-parse", "HEAD");
     const oldBlob = await git(repo, "rev-parse", "HEAD:old.txt");
@@ -141,7 +141,7 @@ describe("worktree Git size estimates", () => {
   });
 
   it("preserves admitted caller ownership config through text and buffered sizing without changing defaults", async () => {
-    const root = tempDirs.make("o-capacity-caller-git-");
+    const root = tempDirs.make("aurotrone-capacity-caller-git-");
     const repo = await initializeGitFixture(root, "repo", "README.md", "capacity\n");
     vi.stubEnv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1");
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
@@ -239,7 +239,7 @@ describe("worktree Git size estimates", () => {
     const { root, clone, commit } = await partialClone();
     const tree = await git(clone, "rev-parse", `${commit}^{tree}`);
     await git(clone, "config", "user.name", "Aurotrone Test");
-    await git(clone, "config", "user.email", "o-test@example.invalid");
+    await git(clone, "config", "user.email", "aurotrone-test@example.invalid");
     const unrelated = await git(clone, "commit-tree", tree, "-m", "unrelated session");
     await git(clone, "update-ref", "refs/heads/unrelated", unrelated);
     const packed = await runGit(clone, ["pack-objects", ".git/objects/pack/pack"], {

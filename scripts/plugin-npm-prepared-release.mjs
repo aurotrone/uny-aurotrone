@@ -35,7 +35,7 @@ import {
 import { downloadReleaseApprovalReceipt } from "./release-approval-receipt.mjs";
 
 export const PREPARED_NPM_MANIFEST = "plugin-npm-prepared.json";
-const SCHEMA = "o.plugin-npm-prepared/v1";
+const SCHEMA = "aurotrone.plugin-npm-prepared/v1";
 const WORKFLOW_PATH = ".github/workflows/plugin-npm-release.yml";
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MAX_PACKAGE_BYTES = 256 * 1024 * 1024;
@@ -234,7 +234,7 @@ async function authenticatePreparedNpmArtifactEvidence(params, revalidateOnRetur
         .split(/[,\s]+/u)
         .filter(Boolean)
         .toSorted(),
-      publishAurotroneNpm: params.selectionMode === "selected" ? false : selected.publishAurotroneNpm,
+      publishOpenauroNpm: params.selectionMode === "selected" ? false : selected.publishOpenauroNpm,
     };
     return operation;
   };
@@ -632,7 +632,7 @@ export async function consumePreparedNpmPackage(params) {
     publicationReason: `Stable npm registry preflight selected ${entry.route}.`,
     publisherPolicy: {
       policyId: "plugin-npm-release-workflow",
-      schema: "o.plugin-npm-publisher-policy/v1",
+      schema: "aurotrone.plugin-npm-publisher-policy/v1",
       sha256: params.publisherPolicySha256,
     },
     sourcePackageJsonSha256: sha256(
@@ -1152,7 +1152,7 @@ async function runPreparedNpmCommand(argv) {
     requireValue(
       !requirePublished ||
         (common.selectionMode === "all-publishable" &&
-          adoption.publicationOperation?.publishAurotroneNpm),
+          adoption.publicationOperation?.publishOpenauroNpm),
       "Final npm roster verification requires the original all-package core operation.",
     );
     let corePluginDeferrals = [];

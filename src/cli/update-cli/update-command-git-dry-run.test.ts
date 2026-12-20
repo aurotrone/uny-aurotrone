@@ -36,7 +36,7 @@ function createGitFixture(base: string, options: { partial?: boolean } = {}) {
   git(remote, "config", "uploadpack.allowFilter", "true");
   git(source, "init", "--initial-branch=main");
   git(source, "config", "user.name", "Aurotrone Test");
-  git(source, "config", "user.email", "o@example.com");
+  git(source, "config", "user.email", "aurotrone@example.com");
   commitFile(source, "package.json", JSON.stringify({ name: "aurotrone", version: "2026.9.1" }));
   git(source, "remote", "add", "origin", remote);
   git(source, "push", "--set-upstream", "origin", "main");

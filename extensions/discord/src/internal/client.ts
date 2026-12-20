@@ -6,8 +6,8 @@ import {
   type APIApplicationCommand,
   type APIInteraction,
 } from "discord-api-types/v10";
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
-import { asOptionalObjectRecord, asRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { asOptionalObjectRecord, asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { DiscordCommandDeployHashStore } from "../command-deploy-store.js";
 import { getGuild, getGuildMember } from "./api.guild.js";
 import { getChannel } from "./api.messages.js";

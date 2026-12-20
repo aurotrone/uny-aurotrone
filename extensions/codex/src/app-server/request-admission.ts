@@ -1,4 +1,4 @@
-import { coerceErrorMessage, toStringifiedError } from "o/plugin-sdk/error-runtime";
+import { coerceErrorMessage, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
 import type { CodexRequestAttempt } from "./request-attempt.js";
 import { CodexAppServerScopedRequestRejectedError } from "./rpc-error.js";
 

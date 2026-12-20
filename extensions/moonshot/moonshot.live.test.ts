@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { toErrorObject as toLintErrorObject } from "o/plugin-sdk/error-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import {
   streamSimple,
   type AssistantMessage,
@@ -9,9 +9,9 @@ import {
   type Model,
   type ProviderContext,
   type Tool,
-} from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {

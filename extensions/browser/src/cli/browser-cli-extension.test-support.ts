@@ -1,4 +1,4 @@
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
 import { vi } from "vitest";
 import { createCliRuntimeCapture } from "../../test-support.js";
 

@@ -71,7 +71,7 @@ function publicationOptions(f: ReturnType<typeof candidatePublicationFixture>) {
     expectedPublicationSelection: {
       route: "normal",
       npmDistTag: "beta",
-      publishAurotroneNpm: true,
+      publishOpenauroNpm: true,
       pluginPublishScope: "all-publishable",
       plugins: [],
     } satisfies PublicationSelection,
@@ -92,7 +92,7 @@ describe("authenticated publication eligibility", () => {
         authenticateFullReleaseValidationEvidence(
           {
             run: f.parentRun,
-            expectedRepository: "o/o",
+            expectedRepository: "aurotrone/aurotrone",
             expectedRunId: f.runId,
             expectedRunAttempt: 1,
             expectedTargetSha: f.targetSha,
@@ -173,7 +173,7 @@ describe("authenticated publication eligibility", () => {
           expectedPublicationSelection: undefined,
           expectedPublicationOperation: {
             ...options.expectedPublicationSelection,
-            publishAurotroneNpm: false,
+            publishOpenauroNpm: false,
             pluginPublishScope: "selected",
             plugins,
           },
@@ -193,7 +193,7 @@ describe("authenticated publication eligibility", () => {
     const f = candidatePublicationFixture();
     const options = publicationOptions(f);
     const authenticated = await authenticateFullReleaseValidationEvidence(options, f.client);
-    const operation = { ...options.expectedPublicationSelection, publishAurotroneNpm: false };
+    const operation = { ...options.expectedPublicationSelection, publishOpenauroNpm: false };
     const pluginOptions = {
       ...options,
       expectedPublicationSelection: undefined,
@@ -222,7 +222,7 @@ describe("authenticated publication eligibility", () => {
           ...options.expectedPublicationSelection,
           windowsNodeTag: "v0.6.3",
           windowsNodeInstallerDigests: {
-            "OCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
+            "AurotroneCompanion-Setup-x64.exe": `sha256:${"d".repeat(64)}`,
           },
         },
       }),

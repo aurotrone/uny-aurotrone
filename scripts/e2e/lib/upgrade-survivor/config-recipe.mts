@@ -126,7 +126,7 @@ const scenarioConfigSteps = new Map<string, ConfigStep[]>([
       {
         id: "logging-file",
         intent: "logging",
-        argv: ["config", "set", "logging.file", "~/o-upgrade-survivor/gateway.jsonl"],
+        argv: ["config", "set", "logging.file", "~/aurotrone-upgrade-survivor/gateway.jsonl"],
       },
       {
         id: "logging-level",
@@ -136,12 +136,12 @@ const scenarioConfigSteps = new Map<string, ConfigStep[]>([
     ],
   ],
   [
-    "acpx-o-tools-bridge",
+    "acpx-aurotrone-tools-bridge",
     [
       {
         ...configSetJsonFile(
-          "plugins-acpx-o-tools-bridge",
-          "acpx-o-tools-bridge",
+          "plugins-acpx-aurotrone-tools-bridge",
+          "acpx-aurotrone-tools-bridge",
           "plugins",
         ),
         prepublishPluginPackages: ["@aurotrone/acpx"],
@@ -161,7 +161,7 @@ const scenarioConfigSteps = new Map<string, ConfigStep[]>([
       {
         id: "logging-file",
         intent: "logging",
-        argv: ["config", "set", "logging.file", "~/o-upgrade-survivor/gateway.jsonl"],
+        argv: ["config", "set", "logging.file", "~/aurotrone-upgrade-survivor/gateway.jsonl"],
       },
     ],
   ],
@@ -437,7 +437,7 @@ export function resolveUpgradeSurvivorConfigStepsForBaseline(
   ];
 }
 
-export function resolveUpgradeSurvivorOCommand(
+export function resolveUpgradeSurvivorAurotroneCommand(
   argv: string[],
   params: UpgradeSurvivorCommandParams = {},
 ) {
@@ -447,7 +447,7 @@ export function resolveUpgradeSurvivorOCommand(
     command: windows
       ? (params.comSpec ?? resolveWindowsCmdExePath(params.env ?? process.env))
       : "aurotrone",
-    args: windows ? ["/d", "/s", "/c", buildCmdExeCommandLine("o.cmd", argv)] : argv,
+    args: windows ? ["/d", "/s", "/c", buildCmdExeCommandLine("aurotrone.cmd", argv)] : argv,
     commandLabel: ["aurotrone", ...argv].join(" "),
     shell: false,
     ...(windows ? { windowsVerbatimArguments: true } : {}),
@@ -458,8 +458,8 @@ function errorCode(error: unknown) {
   return error && typeof error === "object" && "code" in error ? String(error.code) : undefined;
 }
 
-export function runUpgradeSurvivorOStep(step: ConfigStep, params: ConfigCommandParams = {}) {
-  const invocation = resolveUpgradeSurvivorOCommand(step.argv);
+export function runUpgradeSurvivorAurotroneStep(step: ConfigStep, params: ConfigCommandParams = {}) {
+  const invocation = resolveUpgradeSurvivorAurotroneCommand(step.argv);
   const run: SpawnSyncCommand = params.spawnSyncCommand ?? spawnSync;
   const timeoutMs = params.timeoutMs ?? CONFIG_COMMAND_TIMEOUT_MS;
   const maxBuffer = params.maxBufferBytes ?? CONFIG_COMMAND_MAX_BUFFER_BYTES;
@@ -500,7 +500,7 @@ function applyRecipe() {
     scenario: string;
     acceptedIntents: string[];
     baselineSkillLibraryToolSplit?: boolean;
-    steps: ReturnType<typeof runUpgradeSurvivorOStep>[];
+    steps: ReturnType<typeof runUpgradeSurvivorAurotroneStep>[];
   } = {
     source: "baseline-cli-command-recipe",
     recipe: "upgrade-survivor-v1",
@@ -511,7 +511,7 @@ function applyRecipe() {
   };
 
   for (const step of adaptRecipeForBaseline(recipeSteps, baselineVersion, scenario)) {
-    const outcome = runUpgradeSurvivorOStep(step);
+    const outcome = runUpgradeSurvivorAurotroneStep(step);
     summary.steps.push(outcome);
     if (outcome.ok) {
       for (const intent of step.intents ?? [step.intent]) {

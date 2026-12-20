@@ -54,7 +54,7 @@ function audioProvider(
 it.each(["provider capture prep", "DNS resolution"] as const)(
   "rechecks request authority after %s before upload",
   async (revokeAt) => {
-    await withAudioFixture("o-audio-authority", async ({ cache }) => {
+    await withAudioFixture("aurotrone-audio-authority", async ({ cache }) => {
       const paused = createDeferred();
       const resume = createDeferred();
       const pauseAt = async (stage: typeof revokeAt) => {
@@ -99,7 +99,7 @@ it.each(["provider capture prep", "DNS resolution"] as const)(
 );
 
 it("rechecks admission after attachment/auth preparation", async () => {
-  await withAudioFixture("o-admission-provider", async ({ cache }) => {
+  await withAudioFixture("aurotrone-admission-provider", async ({ cache }) => {
     const transcribeAudio = vi.fn(async () => ({ text: "must not upload" }));
     const assertCurrent = vi.fn(() => {
       throw new Error("admission expired");
@@ -119,7 +119,7 @@ it("rechecks admission after attachment/auth preparation", async () => {
 
 it("includes the catalog repair hint for a media provider contract", async () => {
   await expect(runAudio({ entry: { provider: "groq" } })).rejects.toThrow(
-    /Media provider not available: groq .*aurotrone plugins install .*@o\/groq-provider.*aurotrone plugins registry --refresh.*stop and start the gateway service.*aurotrone doctor --fix/,
+    /Media provider not available: groq .*aurotrone plugins install .*@aurotrone\/groq-provider.*aurotrone plugins registry --refresh.*stop and start the gateway service.*aurotrone doctor --fix/,
   );
 });
 
@@ -133,7 +133,7 @@ it.each([
     ownerId,
     appendConfigPathSegment("tools.media.audio.request.headers", sharedHeader),
   );
-  await withAudioFixture("o-media-header-owner", async ({ cache }) => {
+  await withAudioFixture("aurotrone-media-header-owner", async ({ cache }) => {
     const transcribeAudioWithContext = vi.fn<
       NonNullable<MediaUnderstandingProvider["transcribeAudioWithContext"]>
     >(async () => ok({ text: "transcribed" }));

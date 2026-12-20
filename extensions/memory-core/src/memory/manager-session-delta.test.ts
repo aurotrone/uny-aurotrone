@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { publishSessionTranscriptUpdateByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+import { publishSessionTranscriptUpdateByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   createManagerIndexFixture,

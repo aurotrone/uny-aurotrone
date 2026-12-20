@@ -71,7 +71,7 @@ function MobileHostBoundary(props: { children: Element; fallback?: Element }) {
 export function SidebarRegionView(props: SidebarRegionViewProps) {
   const macTitlebar = isNativeMacWebChromeHost();
   let shell!: HTMLElement;
-  let regionView: HTMLElementTagNameMap["o-chat-sidebar-region"] | undefined;
+  let regionView: HTMLElementTagNameMap["aurotrone-chat-sidebar-region"] | undefined;
   let detailsMount!: HTMLDivElement;
   let region!: HTMLDivElement;
   let header!: HTMLDivElement;
@@ -168,10 +168,10 @@ export function SidebarRegionView(props: SidebarRegionViewProps) {
   }
   function RegionRuntime() {
     const regionRefs = [
-      elementRef((element: HTMLElementTagNameMap["o-chat-sidebar-region"]) =>
+      elementRef((element: HTMLElementTagNameMap["aurotrone-chat-sidebar-region"]) =>
         props.onRegionViewRef?.(element),
       ),
-      elementRef((element: HTMLElementTagNameMap["o-chat-sidebar-region"]) => {
+      elementRef((element: HTMLElementTagNameMap["aurotrone-chat-sidebar-region"]) => {
         regionView = element;
         return () => {
           regionView = undefined;
@@ -428,8 +428,8 @@ export function SidebarRegionView(props: SidebarRegionViewProps) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-sidebar-region": HTMLAttributes<
-        HTMLElementTagNameMap["o-chat-sidebar-region"]
+      "aurotrone-chat-sidebar-region": HTMLAttributes<
+        HTMLElementTagNameMap["aurotrone-chat-sidebar-region"]
       > &
         ElementProperties<RegionProps>;
     }

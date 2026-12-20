@@ -3,8 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { getSqliteReadScopeRevision } from "../../infra/sqlite-schema-facts.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { runOAgentWriteTransaction as writeTransaction } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction as writeTransaction } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { resolveSqliteTranscriptScope } from "./session-accessor.sqlite-scope.js";
@@ -26,7 +26,7 @@ import { readTranscriptAppendPostimage as readPostimage } from "./session-transc
 
 let f: ReturnType<typeof createSessionCompoundWorkerFixture>;
 it.aroundEach(async (runTest) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     f = createSessionCompoundWorkerFixture();
     await runTest();
   }),

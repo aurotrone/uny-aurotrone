@@ -5,7 +5,7 @@ import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { isRenderableControlUiAvatarUrl, resolveChatAvatarRenderUrl } from "../lib/avatar.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
 
-const LOCAL_USER_IDENTITY_KEY = "o.control.user.v1";
+const LOCAL_USER_IDENTITY_KEY = "aurotrone.control.user.v1";
 const MAX_LOCAL_USER_NAME = 50;
 const MAX_LOCAL_USER_TEXT_AVATAR = 16;
 const MAX_LOCAL_USER_IMAGE_AVATAR = 2_000_000;

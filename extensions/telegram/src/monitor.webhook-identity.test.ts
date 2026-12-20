@@ -1,12 +1,12 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
   createPluginStateKeyedStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { monitorTelegramProvider } from "./monitor.js";
 import { setTelegramRuntime } from "./runtime.js";
@@ -109,7 +109,7 @@ it.each([false, true])("isolates webhook update IDs (polling offset: %s)", (hasP
           payload: JSON.stringify(telegramMessageUpdate(42, text)),
         });
         expect(response.status).toBe(200);
-        expect(response.headers.get("x-o-delivery-accepted")).toBe("durable");
+        expect(response.headers.get("x-aurotrone-delivery-accepted")).toBe("durable");
         await ingress.waitForIdle();
       } finally {
         abort.abort();
@@ -132,8 +132,8 @@ it.each([false, true])("isolates webhook update IDs (polling offset: %s)", (hasP
       expectDelivered("bot A", "bot B", "bot C");
     } finally {
       clearTelegramRuntimeForTest();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   }),
 );

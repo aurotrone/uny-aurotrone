@@ -1,4 +1,4 @@
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { r2StorageProvider } from "./api.js";
 import plugin from "./index.js";
@@ -6,7 +6,7 @@ import { r2Endpoint, type R2Settings } from "./settings.js";
 
 const settings = {
   accountId: "0123456789abcdef0123456789abcdef",
-  bucket: "o-artifacts",
+  bucket: "aurotrone-artifacts",
   accessKeyId: { source: "env", provider: "default", id: "R2_ACCESS_KEY_ID" },
   secretAccessKey: { source: "env", provider: "default", id: "R2_SECRET_ACCESS_KEY" },
 } satisfies R2Settings;
@@ -26,7 +26,7 @@ describe("Cloudflare R2 provider settings", () => {
       resolveSecret,
     });
     try {
-      expect(backend.displayTarget).toBe("r2://o-artifacts");
+      expect(backend.displayTarget).toBe("r2://aurotrone-artifacts");
       expect(resolveSecret.mock.calls).toEqual([
         [settings.accessKeyId],
         [settings.secretAccessKey],

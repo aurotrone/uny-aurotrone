@@ -670,7 +670,7 @@ if(process.argv[1]===${JSON.stringify(path.join(repoRoot, "scripts/lib/vitest-wo
 
   it.for([
     { pool: "forks", failRun: true },
-    { pool: "o-forks", custom: true },
+    { pool: "aurotrone-forks", custom: true },
     { pool: "threads", isolate: true, custom: true },
     { pool: "forks", isolate: true, custom: true, projects: true },
     { pool: "threads", failRun: true, failProfile: true },
@@ -711,10 +711,10 @@ if(process.argv[1]===${JSON.stringify(path.join(repoRoot, "scripts/lib/vitest-wo
         files.write(
           "custom.config.ts",
           `import fs from "node:fs";
-${pool === "o-forks" ? `import { diagnosticForksPool } from ${JSON.stringify(pathToFileURL(path.join(repoRoot, "test/vitest/vitest.forks-pool.ts")).href)};` : ""}
+${pool === "aurotrone-forks" ? `import { diagnosticForksPool } from ${JSON.stringify(pathToFileURL(path.join(repoRoot, "test/vitest/vitest.forks-pool.ts")).href)};` : ""}
 fs.appendFileSync(${JSON.stringify(configLoads)}, "loaded\\n");
 export default { test: {
-  ${pool === "o-forks" ? "pool: diagnosticForksPool," : ""}
+  ${pool === "aurotrone-forks" ? "pool: diagnosticForksPool," : ""}
   include: ["*.test.ts"], exclude: ["config-excluded.test.ts"], reporters: ["default", "json"], outputFile: "report.json",
   globalSetup: "./custom-setup.ts",
   ${custom && !projects ? 'runner: "./custom-runner.ts",' : ""}
@@ -754,7 +754,7 @@ function retain_${name}_heap_workload() {
 }
 it("retains the selected execution context", async () => {
   // Keep a real named allocation alive through the sampler's final GC and stop.
-  process[Symbol.for("o.test.heap-workload.${name}")] = retain_${name}_heap_workload();
+  process[Symbol.for("aurotrone.test.heap-workload.${name}")] = retain_${name}_heap_workload();
   vi.resetModules();
   expect(inject("customSetupCount")).toBe(1);
   expect(isMainThread).toBe(${pool !== "threads"});
@@ -784,7 +784,7 @@ it("retains the selected execution context", async () => {
           configPath,
           "--configLoader",
           "native",
-          ...(pool === "o-forks" ? [] : ["--pool", pool]),
+          ...(pool === "aurotrone-forks" ? [] : ["--pool", pool]),
           `--isolate=${isolate}`,
           "--maxWorkers",
           "1",

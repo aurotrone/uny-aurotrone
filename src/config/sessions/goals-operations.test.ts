@@ -20,7 +20,7 @@ import { SESSION_TOTAL_TOKENS_VERSION } from "./types.js";
 
 describe("Goal operation persistence", () => {
   afterAll(clearRuntimeConfigSnapshot);
-  const fixture = useTempSessionsFixture("o-goal-operations-");
+  const fixture = useTempSessionsFixture("aurotrone-goal-operations-");
   const sessionKey = "agent:main:goal-operations";
   const sessionId = "goal-session-1";
   const now = Date.now();

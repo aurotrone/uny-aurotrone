@@ -108,7 +108,7 @@ it("caps the quiet card's reasoning rows at an explicit maxLines", async () => {
   const rows = rowIdsPerMessage(messages);
   for (const ids of rows) {
     expect(ids.length).toBeLessThanOrEqual(4);
-    expect(ids[0]).toBe("o_summary");
+    expect(ids[0]).toBe("aurotrone_summary");
   }
   expect(messages.flatMap((message) => reasoningIdsOf(message))).toEqual(range(1, 9));
   expect(carriesText(messages.at(-1) ?? [])).toBe(true);

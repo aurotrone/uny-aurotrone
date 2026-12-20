@@ -15,7 +15,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import type {
@@ -24,7 +24,7 @@ import type {
   UserProfileIdentity,
 } from "../../state/user-profiles.types.js";
 import { createGatewayMethodRegistry } from "../methods/registry.js";
-import { setOIdTunnelPrincipalLookup } from "../o-id/tunnel-principal.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import type { GatewayClient } from "./client-types.js";
@@ -130,14 +130,14 @@ vi.mock("../../infra/fs-safe.js", async (importOriginal) => {
 });
 
 afterEach(() => {
-  setOIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
   clearRuntimeConfigSnapshot();
 });
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 let workspace: string;
 let client: GatewayClient;
 let connected: boolean;
-let config: OConfig;
+let config: AurotroneConfig;
 let controller: AbortController;
 
 beforeEach(async () => {
@@ -192,11 +192,11 @@ describe("personal USER.md self-service", () => {
   function toolTurn(scopes = ["operator.read"]) {
     client.connect.scopes = scopes;
     const sessionKey = "agent:main:dashboard:someone-elses-project";
-    const principal = client.internal?.oIdPrincipal;
+    const principal = client.internal?.aurotroneIdPrincipal;
     const authority = createTestOperatorAuthority({
       profileId: "alice-alias",
       scopes,
-      oIdPrincipal: principal,
+      aurotroneIdPrincipal: principal,
       readCurrentRoleFacts: principal ? () => ({ assignedRole: state.role }) : undefined,
     });
     client = {
@@ -243,7 +243,7 @@ describe("personal USER.md self-service", () => {
           accountId: "alice",
           role: "reader",
         };
-        client.internal = { oIdPrincipal: principal };
+        client.internal = { aurotroneIdPrincipal: principal };
         config.gateway = {
           roles: {
             default: "reader",
@@ -253,7 +253,7 @@ describe("personal USER.md self-service", () => {
             },
           },
         };
-        setOIdTunnelPrincipalLookup(() => principal);
+        setAurotroneIdTunnelPrincipalLookup(() => principal);
         setRuntimeConfigSnapshot(config);
       }
       const { identity } = toolTurn([scope]);

@@ -14,7 +14,7 @@ const appPreview = (mcpApp: Record<string, unknown>) => ({
   mcpApp,
 });
 
-const statusView = { id: "cv_status", url: "/__o__/canvas/documents/cv_status/index.html" };
+const statusView = { id: "cv_status", url: "/__aurotrone__/canvas/documents/cv_status/index.html" };
 it("preserves a valid pinned board widget identity", () => {
   expect(fromText({ view: { ...statusView, boardWidgetName: "release-status" } })).toMatchObject({
     viewId: "cv_status",

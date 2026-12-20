@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { ChannelMessageSendResult } from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage, toStringifiedError } from "o/plugin-sdk/error-runtime";
-import { extensionForMime } from "o/plugin-sdk/media-mime";
-import { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import type { ChannelMessageSendResult } from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
+import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { fetchMediaWithZaloSendContext } from "./send-context.js";
 import { createZalouserSendReceipt } from "./send-receipt.js";
 import { sliceTextStyles } from "./text-styles-ranges.js";

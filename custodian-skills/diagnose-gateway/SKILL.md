@@ -57,4 +57,4 @@ If access, logs, or the gateway are unavailable, report that exact blocker rathe
 
 Findings in causal order with evidence for each; current gateway/config/SecretRef/channel/port state; one recommended next skill or operator action. State explicitly that no config/service repairs or state migrations were performed.
 
-Further reference: https://docs.aurotrone.eu.cc/gateway/troubleshooting
+Further reference: https://docs.aurotrone.ai/gateway/troubleshooting

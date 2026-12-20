@@ -4,7 +4,7 @@ import {
   createAssistantMessageEventStream,
   type Context,
   type Model,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";

@@ -1,9 +1,9 @@
-import type { MusicGenerationRequest } from "o/plugin-sdk/music-generation";
+import type { MusicGenerationRequest } from "aurotrone/plugin-sdk/music-generation";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
 import { expect, it, vi } from "vitest";
 import { buildFalMusicGenerationProvider } from "./music-generation-provider.js";
 

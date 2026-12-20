@@ -2,11 +2,11 @@
 import AppKit
 import Foundation
 import Observation
-import OWebKitTestSupport
+import AurotroneWebKitTestSupport
 import SwiftUI
 import Testing
 import WebKit
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatInlineWidgetLifecycleTests {
@@ -34,12 +34,12 @@ struct ChatInlineWidgetLifecycleTests {
 
         // WebKit installs Screen Time after presentation, not when the document title arrives.
         _ = try await original.takeSnapshot(configuration: nil)
-        #expect(OWebKitTestSupportDidSuppressScreenTime(original))
+        #expect(AurotroneWebKitTestSupportDidSuppressScreenTime(original))
 
         original.navigationDelegate?.webView?(
             original, didFailProvisionalNavigation: nil, withError: URLError(.cannotLoadFromNetwork))
         #expect(fixture.resolver.requests.count == 1)
-        let updated = OChatWidgetResource(
+        let updated = AurotroneChatWidgetResource(
             url: fixture.resource.url,
             tlsFingerprintSHA256: nil,
             surfaceRole: .operatorSurface,
@@ -90,7 +90,7 @@ struct ChatInlineWidgetLifecycleTests {
         switch change {
         case .model: fixture.modelOwner = NSObject()
         case .session:
-            fixture.target = OChatSessionTarget(sessionKey: "other", agentID: "other-agent")
+            fixture.target = AurotroneChatSessionTarget(sessionKey: "other", agentID: "other-agent")
         case .generation: fixture.sessionGeneration += 1
         }
         fixture.update()
@@ -139,14 +139,14 @@ enum WidgetScopeChange: Sendable {
 private final class WidgetResolverProbe {
     struct Request {
         let path: String
-        let failedResource: OChatWidgetResource?
-        var continuation: CheckedContinuation<OChatWidgetResource?, Never>?
+        let failedResource: AurotroneChatWidgetResource?
+        var continuation: CheckedContinuation<AurotroneChatWidgetResource?, Never>?
     }
 
     private(set) var requests: [Request] = []
     private(set) var completedCount = 0
 
-    func resolve(path: String, failedResource: OChatWidgetResource?) async -> OChatWidgetResource? {
+    func resolve(path: String, failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource? {
         let resource = await withCheckedContinuation { continuation in
             self.requests.append(Request(path: path, failedResource: failedResource, continuation: continuation))
         }
@@ -158,7 +158,7 @@ private final class WidgetResolverProbe {
         await waitForObservedState { self.requests.count >= count }
     }
 
-    func complete(_ index: Int, with resource: OChatWidgetResource?) {
+    func complete(_ index: Int, with resource: AurotroneChatWidgetResource?) {
         let continuation = self.requests[index].continuation
         self.requests[index].continuation = nil
         continuation?.resume(returning: resource)
@@ -176,16 +176,16 @@ private final class WidgetResolverProbe {
 private final class WidgetLifecycleFixture {
     var resolver = WidgetResolverProbe()
     var modelOwner = NSObject()
-    var target = OChatSessionTarget(sessionKey: "main", agentID: nil)
+    var target = AurotroneChatSessionTarget(sessionKey: "main", agentID: nil)
     var sessionGeneration: UInt64 = 0
     private(set) var webView: WKWebView?
     private(set) var loadedWebView: WKWebView?
     private var renderedReady: Bool?
     private var ready = true
     private let server: GatewayHTTPFixture
-    let resource: OChatWidgetResource
-    let replacement: OChatWidgetResource
-    private let message: OChatMessage
+    let resource: AurotroneChatWidgetResource
+    let replacement: AurotroneChatWidgetResource
+    private let message: AurotroneChatMessage
     private let host = WidgetLifecycleHost(rootView: AnyView(EmptyView()))
     private let window: NSWindow
     @ObservationIgnored private var titleObservation: NSKeyValueObservation?
@@ -213,15 +213,15 @@ private final class WidgetLifecycleFixture {
         self.server = server
         let firstURL = origin.appendingPathComponent("first.html")
         let secondURL = origin.appendingPathComponent("second.html")
-        self.resource = OChatWidgetResource(url: firstURL)
-        self.replacement = OChatWidgetResource(url: secondURL)
-        let preview = OChatCanvasPreview(
+        self.resource = AurotroneChatWidgetResource(url: firstURL)
+        self.replacement = AurotroneChatWidgetResource(url: secondURL)
+        let preview = AurotroneChatCanvasPreview(
             kind: "canvas", surface: "assistant_message", render: "url", title: "Synthetic widget",
-            preferredHeight: 180, url: "/__o__/canvas/documents/fixture/index.html", viewId: nil,
+            preferredHeight: 180, url: "/__aurotrone__/canvas/documents/fixture/index.html", viewId: nil,
             sandbox: "scripts")
-        self.message = OChatMessage(
+        self.message = AurotroneChatMessage(
             role: "assistant",
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "canvas", text: nil, mimeType: nil, fileName: nil, content: nil, preview: preview)],
             timestamp: nil)
         self.window = NSWindow(
@@ -260,7 +260,7 @@ private final class WidgetLifecycleFixture {
                 sessionTarget: self.target,
                 sessionGeneration: self.sessionGeneration),
             mediaPlaybackAllowed: { false })
-            .environment(\.AurotroneChatGateway, gateway)
+            .environment(\.openAuroChatGateway, gateway)
             .onChange(of: ready, initial: true) { [weak self] _, value in
                 self?.renderedReady = value
             })

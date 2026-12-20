@@ -21,7 +21,7 @@ import {
 } from "../extensions/qa-lab/test-api.js";
 import type { CodeModeExecutorId } from "../src/agents/code-mode-executor-types.js";
 import type { AgentExecEnvelope } from "../src/commands/agent-exec-result.ts";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { requireOptionArgument } from "./lib/arg-utils.mts";
 import { summarizeGatewayMatrixOutcomes } from "./lib/code-mode-matrix-comparison.ts";
 import { createAgentExecMatrixConfig } from "./lib/code-mode-matrix-config.ts";
@@ -1091,7 +1091,7 @@ async function prepareRuntimeEntrypoint(repoRoot: string, runtimeRoot: string) {
 
   const entries = await fs.readdir(physicalNodeModules, { withFileTypes: true });
   for (const entry of entries) {
-    if (entry.name.startsWith(".") || entry.name === "@o") {
+    if (entry.name.startsWith(".") || entry.name === "@aurotrone") {
       continue;
     }
     await fs.symlink(
@@ -1101,17 +1101,17 @@ async function prepareRuntimeEntrypoint(repoRoot: string, runtimeRoot: string) {
     );
   }
 
-  const overlayO = path.join(overlayNodeModules, "@o");
-  const physicalO = path.join(physicalNodeModules, "@o");
-  await fs.mkdir(overlayO);
-  for (const entry of await fs.readdir(physicalO, { withFileTypes: true })) {
+  const overlayAurotrone = path.join(overlayNodeModules, "@aurotrone");
+  const physicalAurotrone = path.join(physicalNodeModules, "@aurotrone");
+  await fs.mkdir(overlayAurotrone);
+  for (const entry of await fs.readdir(physicalAurotrone, { withFileTypes: true })) {
     const worktreePackage = path.join(repoRoot, "packages", entry.name);
     const target = (await pathIsDirectory(path.join(worktreePackage, "dist")))
       ? worktreePackage
-      : path.join(physicalO, entry.name);
+      : path.join(physicalAurotrone, entry.name);
     await fs.symlink(
       target,
-      path.join(overlayO, entry.name),
+      path.join(overlayAurotrone, entry.name),
       process.platform === "win32" ? "junction" : "dir",
     );
   }
@@ -1129,7 +1129,7 @@ export function buildCodeModeMatrixAgentEnv(
   baseEnv: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
   const provider = model.slice(0, model.indexOf("/"));
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { allow: [provider], entries: { [provider]: { enabled: true } } },
   };
   return {
@@ -1256,7 +1256,7 @@ async function runMatrixCell(params: RunCellParams): Promise<CodeModeMatrixCellR
   }
   const root = params.keepState
     ? retainedRoot
-    : await fs.mkdtemp(path.join(os.tmpdir(), "o-code-mode-matrix-"));
+    : await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-code-mode-matrix-"));
   const stateDir = path.join(root, "state");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(stateDir, { recursive: true });
@@ -1627,7 +1627,7 @@ export async function runCodeModeModelMatrix(
 
   const runtimeRoot = deps.runCell
     ? undefined
-    : await fs.mkdtemp(path.join(os.tmpdir(), "o-code-mode-runtime-"));
+    : await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-code-mode-runtime-"));
   const abortController = new AbortController();
   const interrupt = () => abortController.abort(new Error("Code Mode matrix interrupted"));
   process.once("SIGINT", interrupt);

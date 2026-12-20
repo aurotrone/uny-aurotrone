@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   createScopedAccountReplyToModeResolver,
   createStaticReplyToModeResolver,
@@ -8,7 +8,7 @@ import {
 
 describe("createStaticReplyToModeResolver", () => {
   it("returns the configured mode", () => {
-    expect(createStaticReplyToModeResolver("all")({ cfg: {} as OConfig })).toBe("all");
+    expect(createStaticReplyToModeResolver("all")({ cfg: {} as AurotroneConfig })).toBe("all");
   });
 });
 
@@ -18,12 +18,12 @@ describe("createTopLevelChannelReplyToModeResolver", () => {
   it.each([
     {
       name: "reads the top-level channel config",
-      cfg: { channels: { "demo-top-level": { replyToMode: "first" } } } as OConfig,
+      cfg: { channels: { "demo-top-level": { replyToMode: "first" } } } as AurotroneConfig,
       expected: "first",
     },
     {
       name: "falls back to off",
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       expected: "off",
     },
   ])("$name", ({ cfg, expected }) => {
@@ -61,7 +61,7 @@ describe("createScopedAccountReplyToModeResolver", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolver({ cfg, accountId })).toBe(expected);
   });
@@ -76,7 +76,7 @@ describe("createScopedAccountReplyToModeResolver", () => {
       },
     });
 
-    expect(resolver({ cfg: {} as OConfig, chatType: "group" })).toBe("first");
+    expect(resolver({ cfg: {} as AurotroneConfig, chatType: "group" })).toBe("first");
     expect(seen).toEqual(["group"]);
   });
 });

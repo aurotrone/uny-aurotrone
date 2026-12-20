@@ -2,7 +2,7 @@ import UIKit
 import Vision
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func verifyApprovalNotificationsNavigation() async throws {
         try XCTSkipUnless(
             ProcessInfo.processInfo.environment["AUROTRONE_IOS_APPROVAL_FIXTURE_URL"] != nil,
@@ -115,20 +115,20 @@ extension OSnapshotUITests {
         let app = XCUIApplication()
         setupSnapshot(app)
         app.launchArguments += [
-            "--o-initial-tab",
+            "--aurotrone-initial-tab",
             target.initialTab,
-            "--o-initial-destination",
+            "--aurotrone-initial-destination",
             target.initialDestination,
-            "--o-sidebar-visibility",
+            "--aurotrone-sidebar-visibility",
             initialSidebarVisible ? "visible" : "hidden",
-            "--o-ui-test-readiness",
+            "--aurotrone-ui-test-readiness",
         ]
         if screenshotMode {
-            app.launchArguments.append("--o-screenshot-mode")
+            app.launchArguments.append("--aurotrone-screenshot-mode")
         }
         app.launchArguments += additionalArguments
         if let appearance {
-            app.launchArguments += ["--o-appearance", appearance]
+            app.launchArguments += ["--aurotrone-appearance", appearance]
         }
         return app
     }
@@ -388,15 +388,15 @@ extension OSnapshotUITests {
 
         let app = XCUIApplication()
         app.launchArguments += [
-            "--o-reset-onboarding",
-            "--o-initial-tab",
+            "--aurotrone-reset-onboarding",
+            "--aurotrone-initial-tab",
             initialTab,
-            "--o-initial-destination",
+            "--aurotrone-initial-destination",
             initialDestination,
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]
-        if let appearance { app.launchArguments += ["--o-appearance", appearance] }
+        if let appearance { app.launchArguments += ["--aurotrone-appearance", appearance] }
         app.launch()
         self.app = app
 
@@ -415,9 +415,9 @@ extension OSnapshotUITests {
         self.terminateCurrentApp()
         let app = XCUIApplication()
         app.launchArguments += [
-            "--o-initial-tab",
+            "--aurotrone-initial-tab",
             initialTab,
-            "--o-initial-destination",
+            "--aurotrone-initial-destination",
             initialDestination,
         ]
         app.launch()

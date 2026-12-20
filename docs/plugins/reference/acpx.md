@@ -7,8 +7,8 @@ title: "ACPx plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Aurotrone ACP runtime backend with plugin-owned session and transport management.
 
@@ -21,7 +21,7 @@ Aurotrone ACP runtime backend with plugin-owned session and transport management
 
 - Skills
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Configuration
 
@@ -37,7 +37,7 @@ an unknown key is rejected.
 | `permissionMode`                                | `approve-all` / `approve-reads` / `deny-all`                                                                       | `approve-reads`                               |
 | `nonInteractivePermissions`                     | `deny` / `fail`                                                                                                    | `fail`                                        |
 | `pluginToolsMcpBridge`                          | boolean                                                                                                            | `false`                                       |
-| `AurotroneToolsMcpBridge`                        | boolean                                                                                                            | `false`                                       |
+| `openAuroToolsMcpBridge`                        | boolean                                                                                                            | `false`                                       |
 | `timeoutSeconds`                                | number ≥ 0.001                                                                                                     | `120`                                         |
 | `agentProcessEnvAllow` / `agentProcessEnvBlock` | environment-variable name lists                                                                                    | unset                                         |
 | `piSessionCatalog.enabled`                      | boolean                                                                                                            | `true`                                        |
@@ -71,7 +71,7 @@ from the directory containing their `settings.json` file.
 Turn **Pi Session Catalog** off under **Config > Plugins > ACPX Runtime** to
 disable discovery. It is enabled by default.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->
 
 ## Related docs
 

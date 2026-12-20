@@ -1,26 +1,26 @@
-import { listAgentIds, resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { AcquireConfiguredProviderLocalService } from "o/plugin-sdk/embedding-providers";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { listAgentIds, resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   asToolParamsRecord,
   jsonResult,
   resolveMemorySearchSourceConfig,
   type MemoryPluginRuntime,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
-import { resolveMemoryBackendConfig } from "o/plugin-sdk/memory-core-host-runtime-files";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { resolveMemoryBackendConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
 import {
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
-} from "o/plugin-sdk/param-readers";
-import { normalizePluginsConfig } from "o/plugin-sdk/plugin-config-runtime";
+} from "aurotrone/plugin-sdk/param-readers";
+import { normalizePluginsConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import {
   definePluginEntry,
   type AnyAgentTool,
-  type OPluginToolContext,
-  type OPluginApi,
-} from "o/plugin-sdk/plugin-entry";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+  type AurotronePluginToolContext,
+  type AurotronePluginApi,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { registerMemoryCoreCli } from "./cli-metadata.js";
 import { buildMemoryFlushPlan } from "./src/flush-plan.js";
 import { configureMemoryCoreState } from "./src/memory-core-state.js";
@@ -114,7 +114,7 @@ const StandingIntentSchema = {
 };
 
 function createLazyStandingIntentTool(
-  ctx: OPluginToolContext,
+  ctx: AurotronePluginToolContext,
   reportUnavailable: (reason: string) => void,
 ): AnyAgentTool | null {
   const cfg = ctx.getRuntimeConfig?.() ?? ctx.runtimeConfig ?? ctx.config;
@@ -163,7 +163,7 @@ function createLazyStandingIntentTool(
 }
 
 function resolveMemoryToolOptions(
-  ctx: OPluginToolContext,
+  ctx: AurotronePluginToolContext,
   host: MemoryCoreRuntimeHost,
 ): MemoryToolOptions {
   const getConfig = ctx.getRuntimeConfig
@@ -207,7 +207,7 @@ function createLazyMemoryRuntime(host: MemoryCoreRuntimeHost): MemoryPluginRunti
   };
 }
 
-function registerStandingIntents(api: OPluginApi) {
+function registerStandingIntents(api: AurotronePluginApi) {
   let stopIntentMaintenance: (() => void) | undefined;
   api.registerService({
     apiVersion: 2,
@@ -251,7 +251,7 @@ function registerStandingIntents(api: OPluginApi) {
       if (!module.isEligibleStandingIntentTurn(ctx)) {
         return undefined;
       }
-      const config = (api.runtime.config?.current?.() ?? api.config) as OConfig;
+      const config = (api.runtime.config?.current?.() ?? api.config) as AurotroneConfig;
       const agentId = resolveSessionAgentIdStrict({
         sessionKey: ctx.sessionKey,
         config,
@@ -411,7 +411,7 @@ export default definePluginEntry({
         const liveConfig = api.runtime.config?.current ? api.runtime.config.current() : api.config;
         const context = resolveMemoryToolContext({
           // SAFETY: Runtime config is host-validated and this resolver only reads the snapshot.
-          config: liveConfig as OConfig,
+          config: liveConfig as AurotroneConfig,
           agentId: params.agentId,
           agentSessionKey: params.agentSessionKey,
         });
@@ -422,7 +422,7 @@ export default definePluginEntry({
       publicArtifacts: {
         async listArtifacts(params) {
           const { listMemoryHostPublicArtifacts } =
-            await import("o/plugin-sdk/memory-host-core");
+            await import("aurotrone/plugin-sdk/memory-host-core");
           return await listMemoryHostPublicArtifacts(params);
         },
       },

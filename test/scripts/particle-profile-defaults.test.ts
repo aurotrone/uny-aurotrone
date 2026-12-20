@@ -6,7 +6,7 @@ it("publishes Particle-1 high without private provenance and restores its offici
     pluginDir: "particle",
     provider: "particle",
     providerCatalogEntry: null,
-    installedProfiles: { "particle-ai/particle-1": "o/particle-1" },
+    installedProfiles: { "particle-ai/particle-1": "aurotrone/particle-1" },
     alternate: "off",
     profileFile: "model-profiles/particle-1.yml",
     modelId: "particle-ai/particle-1",

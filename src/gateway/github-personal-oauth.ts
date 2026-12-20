@@ -24,12 +24,12 @@ import {
   isRecoverableOAuthRefreshFailure,
 } from "../shared/oauth-refresh-outcome.js";
 import { createPendingPromiseTracker } from "../shared/pending-promises.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  withOStateLeaseAsync,
-  type OStateAsyncLeaseContext,
-} from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateAsyncLeaseContext,
+} from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { observeUserGitHubConnectionAuthority } from "../state/user-github-connection-events.js";
 import {
   cancelUserGitHubAuthorizationSync,
@@ -61,9 +61,9 @@ const profileDir = (profileId: string) =>
   resolveManagedGitHubProfileDir({ agentId: "", scope: "personal", profileId });
 const withProfileLease = <T>(
   profileId: string,
-  run: (lease: OStateAsyncLeaseContext) => Promise<T>,
+  run: (lease: AurotroneStateAsyncLeaseContext) => Promise<T>,
 ) =>
-  withOStateLeaseAsync(
+  withAurotroneStateLeaseAsync(
     {
       scope: "personal-github-profile",
       key: profileId,
@@ -71,7 +71,7 @@ const withProfileLease = <T>(
       waitMs: 30000,
       heartbeat: "worker",
     },
-    captureOStateWorkerContext(),
+    captureAurotroneStateWorkerContext(),
     run,
   );
 
@@ -302,7 +302,7 @@ export function createPersonalGitHubOAuthLifecycle() {
     owner: string,
     id: string,
     operationId: string,
-    lease: OStateAsyncLeaseContext,
+    lease: AurotroneStateAsyncLeaseContext,
   ): Promise<void> => {
     const canonical = await readCanonicalUserGitHubConnectionAsync(owner);
     if (!canonical) {
@@ -506,7 +506,7 @@ export function createPersonalGitHubOAuthLifecycle() {
     for (const id of retirements) {
       await retire(id);
     }
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     if (
       connectionScan?.databasePath === databasePath &&
       connectionScan.current &&

@@ -58,7 +58,7 @@ const SAME_CHANNEL_SDK_GUARDS: GuardedSource[] = [
     return paths.map((path): GuardedSource => [
       id,
       path,
-      [new RegExp(`["']o/plugin-sdk/${id}["']`), new RegExp(`plugin-sdk-internal/${id}`)],
+      [new RegExp(`["']aurotrone/plugin-sdk/${id}["']`), new RegExp(`plugin-sdk-internal/${id}`)],
     ]);
   }),
   ...["src/account-inspect.ts", "src/accounts.ts", "src/token.ts"].map((path): GuardedSource => [
@@ -235,8 +235,8 @@ function expectNoPluginFacades(file: string, imports: string[], core = false): v
   for (const specifier of imports) {
     const targetSubpath = core
       ? (specifier.split("/plugin-sdk/")[1]?.replace(/\.[cm]?[jt]sx?$/u, "") ?? "")
-      : specifier.startsWith("o/plugin-sdk/")
-        ? specifier.slice("o/plugin-sdk/".length)
+      : specifier.startsWith("aurotrone/plugin-sdk/")
+        ? specifier.slice("aurotrone/plugin-sdk/".length)
         : "";
     const targetExtensionId = findExtensionId(
       targetSubpath,
@@ -266,10 +266,10 @@ describe("channel import guardrails", () => {
     [
       "root and compat SDK",
       [
-        '"o/plugin-sdk"',
-        "'o/plugin-sdk'",
-        '"o/plugin-sdk/compat"',
-        "'o/plugin-sdk/compat'",
+        '"aurotrone/plugin-sdk"',
+        "'aurotrone/plugin-sdk'",
+        '"aurotrone/plugin-sdk/compat"',
+        "'aurotrone/plugin-sdk/compat'",
       ],
     ],
     ["legacy send-deps", ["src/infra/outbound/send-deps"]],
@@ -354,7 +354,7 @@ describe("channel import guardrails", () => {
         expect(
           text,
           `${normalized} should import ${extensionId} helpers via the local api barrel`,
-        ).not.toMatch(new RegExp(`["']o/plugin-sdk/${extensionId}(?:["'/])`, "u"));
+        ).not.toMatch(new RegExp(`["']aurotrone/plugin-sdk/${extensionId}(?:["'/])`, "u"));
       }
     }
   });

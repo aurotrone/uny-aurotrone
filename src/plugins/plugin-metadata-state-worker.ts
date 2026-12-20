@@ -1,7 +1,7 @@
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-} from "../state/o-state-db-readonly.js";
+} from "../state/aurotrone-state-db-readonly.js";
 import type {
   PluginMetadataStateKey,
   PluginMetadataStateRow,
@@ -24,7 +24,7 @@ async function readPluginMetadataState(
             : "plugins.bundledDiscovery",
         ];
   const read = () =>
-    executeExistingOStateRead(
+    executeExistingAurotroneStateRead(
       options,
       {
         type: "plugins.metadata.read",

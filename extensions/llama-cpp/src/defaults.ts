@@ -3,9 +3,9 @@ import path from "node:path";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { resolveManagedResourceStateDir } from "o/plugin-sdk/state-paths";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { resolveManagedResourceStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const LLAMA_CPP_HF_PREFIX = /^(?:hf|huggingface):(?:\/\/)?/iu;
 export const LLAMA_CPP_PROVIDER_ID = "llama-cpp";

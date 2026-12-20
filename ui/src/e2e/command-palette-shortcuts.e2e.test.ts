@@ -53,7 +53,7 @@ suite.define(() => {
           expect(await prevented()).toBe(true);
           await input.waitFor({ state: "hidden" });
           module.release();
-          await page.waitForFunction(() => customElements.get("o-command-palette"));
+          await page.waitForFunction(() => customElements.get("aurotrone-command-palette"));
           for (const chord of ["p", "Shift+p", "k"]) {
             await composer.focus();
             await page.keyboard.press(modifier + "+" + chord);

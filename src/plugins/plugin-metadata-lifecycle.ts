@@ -37,7 +37,7 @@ type GatewayMetadataOwner = {
   }>;
 };
 const gatewayMetadata = resolveGlobalSingleton<{ owner?: GatewayMetadataOwner }>(
-  Symbol.for("o.gatewayPluginMetadataOwner"),
+  Symbol.for("aurotrone.gatewayPluginMetadataOwner"),
   () => ({}),
 );
 

@@ -95,7 +95,7 @@ it("disposes an explicitly cancelled diagnostic handoff without a dead attach", 
   const diagnostic = terminals[0]!;
   dockButton(panel).click();
   expect(panel.hostedTabs).toHaveLength(0);
-  expect(sessionStorage.getItem("o.terminal.actions.v1")).toBeNull();
+  expect(sessionStorage.getItem("aurotrone.terminal.actions.v1")).toBeNull();
   expect(diagnostic.dispose).not.toHaveBeenCalled();
   panel.closeTerminalPanel();
   expect(diagnostic.dispose).toHaveBeenCalledOnce();

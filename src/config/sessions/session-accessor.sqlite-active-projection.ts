@@ -1,5 +1,5 @@
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import {
   readCurrentProjectionSnapshot,
@@ -34,8 +34,8 @@ export function withCurrentProjectionSnapshot<T>(
   const readSnapshot = (database: CurrentTranscriptProjection["database"]) =>
     readCurrentProjectionSnapshot(database, resolved, read);
   const result = options.readOnly
-    ? withOAgentDatabaseReadOnly(readSnapshot, databaseOptions, { snapshot: true })
-    : { found: true as const, value: readSnapshot(openOAgentDatabase(databaseOptions)) };
+    ? withAurotroneAgentDatabaseReadOnly(readSnapshot, databaseOptions, { snapshot: true })
+    : { found: true as const, value: readSnapshot(openAurotroneAgentDatabase(databaseOptions)) };
   if (!result.found) {
     throw new SessionTranscriptStorageUnavailableError(result.reason);
   }

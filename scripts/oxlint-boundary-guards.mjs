@@ -569,7 +569,7 @@ function noWidenThenAssertRule({ roots }) {
 }
 
 export default {
-  meta: { name: "o-boundaries" },
+  meta: { name: "aurotrone-boundaries" },
   rules: {
     "no-forced-process-exit": noForcedProcessExit,
     "no-operator-permission-read": noOperatorPermissionRead,
@@ -581,7 +581,7 @@ export default {
       allowedFiles: [
         "ui/src/lib/editor-links.ts",
         "ui/src/lib/open-external-url.ts",
-        "ui/src/lib/o-id/same-origin-window.ts",
+        "ui/src/lib/aurotrone-id/same-origin-window.ts",
       ],
       roots: ["ui/src", "test/fixtures/oxlint-boundary-guards"],
       property: "open",

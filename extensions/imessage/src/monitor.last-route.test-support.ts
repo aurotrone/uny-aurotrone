@@ -160,7 +160,7 @@ export type MonitorRunParams = {
   session?: Record<string, unknown>;
   messages?: Record<string, unknown>;
   agents?: Record<string, unknown>;
-  bindings?: import("o/plugin-sdk/config-contracts").OConfig["bindings"];
+  bindings?: import("aurotrone/plugin-sdk/config-contracts").AurotroneConfig["bindings"];
   runtime?: import("./monitor/types.js").MonitorIMessageOpts["runtime"];
   allowlist?: boolean;
 };

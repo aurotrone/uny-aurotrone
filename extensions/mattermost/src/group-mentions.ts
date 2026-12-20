@@ -1,7 +1,7 @@
 import {
   buildChannelGroupsScopeTree,
   resolveScopeRequireMention,
-} from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-policy";
 import type { ChannelGroupContext } from "../runtime-api.js";
 import { resolveMattermostAccount } from "./mattermost/accounts.js";
 

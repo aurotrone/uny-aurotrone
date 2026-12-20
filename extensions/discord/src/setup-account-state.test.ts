@@ -1,11 +1,11 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   inspectDiscordSetupAccount,
   resolveDiscordSetupAccountConfig,
 } from "./setup-account-state.js";
 
-const config = (discord: NonNullable<OConfig["channels"]>["discord"]): OConfig => ({
+const config = (discord: NonNullable<AurotroneConfig["channels"]>["discord"]): AurotroneConfig => ({
   channels: { discord },
 });
 const inspectToken = (token: DiscordAccountConfig["token"], rootToken?: string) =>

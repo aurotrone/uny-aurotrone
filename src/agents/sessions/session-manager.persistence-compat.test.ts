@@ -14,7 +14,7 @@ import { replaceTranscriptEventsSync } from "../../config/sessions/session-acces
 import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/session-transcript-reconcile.js";
 import { withOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context.js";
 import { appendAssistantMessageToSessionTranscript } from "../../config/sessions/transcript.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE } from "../internal-runtime-context.js";
 import { parseOpaqueLeafEntry } from "./session-manager-codec.js";
 import {
@@ -32,8 +32,8 @@ afterEach(async () => {
 });
 
 function createScope(sessionId: string) {
-  const dir = tempDirs.make("o-session-manager-compat-");
-  const scope = sessionScope(path.join(dir, "o-agent.sqlite"), sessionId);
+  const dir = tempDirs.make("aurotrone-session-manager-compat-");
+  const scope = sessionScope(path.join(dir, "aurotrone-agent.sqlite"), sessionId);
   const persist = (eventId: string, message: unknown) =>
     appendTranscriptMessage(scope, { cwd: dir, eventId, message });
   const open = (limits?: Parameters<typeof SessionManager.open>[2]) =>
@@ -70,7 +70,7 @@ describe("SessionManager persistence compatibility", () => {
     manager.appendMessage(tagged);
     expect(tagged.content).toEqual(text("Final answer"));
     expect(tagged).toMatchObject({
-      oDelivery: {
+      aurotroneDelivery: {
         audioAsVoice: true,
         replyToId: "message-7",
         tts: {
@@ -86,7 +86,7 @@ describe("SessionManager persistence compatibility", () => {
         const message = buildAssistantMessage(input);
         manager.appendMessage(message);
         expect(message.content).toEqual(text(expected ?? input));
-        expect(message).not.toHaveProperty("oDelivery");
+        expect(message).not.toHaveProperty("aurotroneDelivery");
         return message;
       }),
     ];
@@ -114,7 +114,7 @@ describe("SessionManager persistence compatibility", () => {
     ).toBe(true);
     await waitForSessionTranscriptIndexReconcile({
       agentId: scope.agentId,
-      path: path.join(dir, "o-agent.sqlite"),
+      path: path.join(dir, "aurotrone-agent.sqlite"),
     });
 
     const manager = open();
@@ -171,7 +171,7 @@ describe("SessionManager persistence compatibility", () => {
     const originalEvents = loadTranscriptEventsSync(scope);
     const limits = { maxEvents: 3, maxBytes: 4096 };
     const manager = open(limits);
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: scope.agentId,
       path: resolveSessionTranscriptDatabasePath(scope),
     });

@@ -152,7 +152,7 @@ export async function removeOutboxPayloads(references: readonly PayloadReference
   } catch {}
 }
 
-const TAB_STORAGE_KEY = "o.control.outboxTab.v1";
+const TAB_STORAGE_KEY = "aurotrone.control.outboxTab.v1";
 let tabPromise: Promise<string> | null = null;
 export function outboxPayloadTab(): Promise<string> {
   return (tabPromise ??= (async () => {
@@ -169,7 +169,7 @@ export function outboxPayloadTab(): Promise<string> {
     const claim = (id: string) =>
       new Promise<boolean>((resolve, reject) => {
         void locks
-          .request(`o-outbox:${id}`, { ifAvailable: true }, (lock) => {
+          .request(`aurotrone-outbox:${id}`, { ifAvailable: true }, (lock) => {
             resolve(Boolean(lock));
             return lock ? new Promise<void>(() => {}) : undefined;
           })

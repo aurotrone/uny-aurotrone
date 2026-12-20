@@ -12,7 +12,7 @@ const suite = createControlUiE2eSuite({
 });
 const openThemedChat = createThemedChatOpener(suite);
 const id = "ghost-auro-theme/ghost-auro";
-const darkUrl = "/__o__/plugin-theme-art/ghost-auro-theme/ghost-auro/background/dark?v=1";
+const darkUrl = "/__aurotrone__/plugin-theme-art/ghost-auro-theme/ghost-auro/background/dark?v=1";
 const darkImage = Buffer.from("UklGRh4AAABXRUJQVlA4TBEAAAAvD0ACAAfQtXZUp/+BiOh/AAA=", "base64");
 const definition: ThemeDefinition = {
   name: "Ghost Auro",
@@ -42,7 +42,7 @@ suite.define(() => {
       methodResponses: { "themes.list": catalog, "themes.get": catalog },
     });
     const artRequests: string[] = [];
-    await page.route("**/__o__/plugin-theme-art/**", (route) => {
+    await page.route("**/__aurotrone__/plugin-theme-art/**", (route) => {
       artRequests.push(new URL(route.request().url()).pathname);
       return route.fulfill({ contentType: "image/webp", body: darkImage });
     });

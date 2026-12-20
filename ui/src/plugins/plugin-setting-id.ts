@@ -16,7 +16,7 @@ function declaredEntry(settings: DeclaredSettings, id: string) {
 export function declaredPluginSetting(settings: DeclaredSettings, id: string): PluginSettingId {
   if (!declaredEntry(settings, id)) {
     throw new Error(
-      `Setting ID "${id}" is not declared for this Settings view. Declare it in o.plugin.json controlUi.settingsViews[].settings.`,
+      `Setting ID "${id}" is not declared for this Settings view. Declare it in aurotrone.plugin.json controlUi.settingsViews[].settings.`,
     );
   }
   // SAFETY: the view's manifest declares this ID, which is what the brand names.

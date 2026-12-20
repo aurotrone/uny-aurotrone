@@ -6,14 +6,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getMediaDir, saveMediaBuffer } from "../media/store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createOCodingTools } from "./agent-tools.js";
-import { createOTools } from "./o-tools.js";
-import { applyNodesToolWorkspaceGuard } from "./o-tools.registration.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
+import { applyNodesToolWorkspaceGuard } from "./aurotrone-tools.registration.js";
 import { createHostSandboxFsBridge } from "./test-helpers/host-sandbox-fs-bridge.js";
 import { loadMediaToolReferences } from "./tools/media-tool-shared.js";
 
-vi.mock("./o-plugin-tools.js", () => ({
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", () => ({
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -28,7 +28,7 @@ it.each([
   ["/workspace/capture.mp4", true],
   ["/etc/passwd", false],
 ] as const)("guards node output %s (sandbox=%s)", async (outPath, sandbox) => {
-  const workspaceDir = tempDirs.make("o-nodes-workspace-");
+  const workspaceDir = tempDirs.make("aurotrone-nodes-workspace-");
   const execute = vi.fn(async () => ({ content: [], details: {} }));
   const tool = applyNodesToolWorkspaceGuard(
     { name: "nodes", label: "Nodes", description: "Nodes", parameters: Type.Object({}), execute },
@@ -52,10 +52,10 @@ it.each([
     );
   }
 });
-function createMediaTool(name: string, options: Parameters<typeof createOTools>[0]) {
-  const tool = createOTools({
+function createMediaTool(name: string, options: Parameters<typeof createAurotroneTools>[0]) {
+  const tool = createAurotroneTools({
     config: { plugins: { enabled: false } },
-    agentDir: tempDirs.make("o-media-agent-"),
+    agentDir: tempDirs.make("aurotrone-media-agent-"),
     modelHasVision: true,
     ...options,
   }).find((candidate) => candidate.name === name);
@@ -71,8 +71,8 @@ async function expectLoadedImage(tool: ReturnType<typeof createMediaTool>, image
 }
 
 async function sessionFiles(name = "reference.png") {
-  const workspaceDir = tempDirs.make("o-media-canonical-");
-  const sessionRoot = tempDirs.make("o-media-worktree-");
+  const workspaceDir = tempDirs.make("aurotrone-media-canonical-");
+  const sessionRoot = tempDirs.make("aurotrone-media-worktree-");
   const cwd = path.join(sessionRoot, "task");
   await fs.mkdir(cwd);
   const imagePath = path.join(sessionRoot, name);
@@ -88,14 +88,14 @@ const expectOutside = (result: Promise<unknown>) =>
   expect(result).rejects.toThrow(/not under an allowed directory/i);
 
 it("applies the admitted sender read policy to host media while preserving inbound images", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-media-policy-state-"));
-  const workspaceDir = tempDirs.make("o-media-policy-workspace-");
-  const agentDir = tempDirs.make("o-media-policy-agent-");
-  const hostImage = path.join(tempDirs.make("o-media-policy-host-"), "private.png");
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-media-policy-state-"));
+  const workspaceDir = tempDirs.make("aurotrone-media-policy-workspace-");
+  const agentDir = tempDirs.make("aurotrone-media-policy-agent-");
+  const hostImage = path.join(tempDirs.make("aurotrone-media-policy-host-"), "private.png");
   await fs.writeFile(hostImage, png);
   const inbound = await saveMediaBuffer(png, "image/png", "inbound");
   const inspect = (senderId: string) => {
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       config: {
         plugins: { enabled: false },
         tools: {
@@ -121,18 +121,18 @@ it("applies the admitted sender read policy to host media while preserving inbou
 });
 
 it("loads Gateway media with workspace-only access while rejecting outside files and symlinks", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-media-state-"));
-  const workspaceDir = tempDirs.make("o-media-worktree-");
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-media-state-"));
+  const workspaceDir = tempDirs.make("aurotrone-media-worktree-");
   const tool = createMediaTool("view_image", {
     workspaceDir,
     fsPolicy: { workspaceOnly: true, root: workspaceDir },
   });
-  for (const subdir of ["browser", "inbound/o-staged-fixture", "generated"]) {
+  for (const subdir of ["browser", "inbound/aurotrone-staged-fixture", "generated"]) {
     const saved = await saveMediaBuffer(png, "image/png", subdir);
     await expectLoadedImage(tool, saved.path);
   }
 
-  const outsidePath = path.join(tempDirs.make("o-media-outside-"), "private.png");
+  const outsidePath = path.join(tempDirs.make("aurotrone-media-outside-"), "private.png");
   await fs.writeFile(outsidePath, png);
   const aliasPath = path.join(getMediaDir(), "escape.png");
   await fs.symlink(outsidePath, aliasPath);
@@ -154,7 +154,7 @@ it("loads session-worktree images with workspaceOnly=true", async () => {
 
 it("keeps sandbox media on its bridge despite a different host session root", async () => {
   const { imagePath: hostImage, options } = await sessionFiles("host.png");
-  const sandboxRoot = tempDirs.make("o-media-sandbox-");
+  const sandboxRoot = tempDirs.make("aurotrone-media-sandbox-");
   await fs.writeFile(path.join(sandboxRoot, "screenshot.png"), png);
   const tool = createMediaTool("view_image", {
     ...options,
@@ -169,7 +169,7 @@ it("keeps sandbox media on its bridge despite a different host session root", as
 });
 
 it("discards an image when the run is cancelled during a sandbox read", async () => {
-  const sandboxRoot = tempDirs.make("o-media-sandbox-");
+  const sandboxRoot = tempDirs.make("aurotrone-media-sandbox-");
   await fs.writeFile(path.join(sandboxRoot, "screenshot.png"), png);
   const bridge = createHostSandboxFsBridge(sandboxRoot);
   const readStarted = createDeferredCore();
@@ -236,7 +236,7 @@ it("image_generate shared reference loader follows the task cwd and session boun
 it.runIf(process.platform !== "win32")(
   "reports a missing folder under a symlinked state dir as not found (#194406)",
   async () => {
-    const base = tempDirs.make("o-media-alias-");
+    const base = tempDirs.make("aurotrone-media-alias-");
     const realState = path.join(base, "stronghold");
     const aliasState = path.join(base, "aurotrone");
     await fs.mkdir(path.join(realState, "workspace"), { recursive: true });

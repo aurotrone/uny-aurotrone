@@ -310,7 +310,7 @@ describe("UsagePage detail requests", () => {
       agentId: "aurotrone",
       needsOwnerHint: false,
       globalScope: false,
-      href: "/chat/o/usage",
+      href: "/chat/aurotrone/usage",
     },
   ])(
     "routes every selected $key detail through its listed agent",

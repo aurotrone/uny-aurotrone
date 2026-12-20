@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -8,8 +8,8 @@ struct RootSidebarProjectionTests {
     @Test func `ordinary selections reuse sections without hiding visibility changes`() throws {
         let model = RootSidebarModel()
         let now = Date(timeIntervalSince1970: 1_600_000_000)
-        func row(_ key: String, _ title: String) -> OChatSessionEntry {
-            var entry = OChatSessionEntry(key: key)
+        func row(_ key: String, _ title: String) -> AurotroneChatSessionEntry {
+            var entry = AurotroneChatSessionEntry(key: key)
             entry.label = title
             entry.updatedAt = 100
             return entry

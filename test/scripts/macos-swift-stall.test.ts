@@ -25,7 +25,7 @@ test("a late Swift profile has native frames on disk before symbolication", asyn
       if (bin === "/bin/ps") {
         done(null, `42 ${process.pid} S 0.0 swiftpm-testing-helper`, "");
       } else if (bin === "/usr/bin/sample") {
-        const file = path.join(dir, "o-native-test-logs", `stall-${path.basename(dir)}.log`);
+        const file = path.join(dir, "aurotrone-native-test-logs", `stall-${path.basename(dir)}.log`);
         atSymbolication = fs.readFileSync(file, "utf8");
         done(null, "", "");
       } else {

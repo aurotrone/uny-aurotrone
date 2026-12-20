@@ -1,12 +1,12 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarFiltersModelTests {
     @Test func `drawer grouping preserves browse and search order`() {
-        let sessions: [OChatSessionEntry] = [
+        let sessions: [AurotroneChatSessionEntry] = [
             .init(key: "hit-recent-old", updatedAt: 10, category: "Unknown"),
             .init(key: "other", updatedAt: 50, category: "Work"),
             .init(key: "hit-child", updatedAt: 20, category: "Work", parentSessionKey: "hit-parent"),
@@ -14,8 +14,8 @@ struct ChatSessionSidebarFiltersModelTests {
             .init(key: "hit-parent", updatedAt: 30, category: "Work", childSessions: ["hit-child"]),
             .init(key: "hit-recent-new", updatedAt: 40),
         ]
-        let groups = [OChatSessionGroup(name: "Work", position: 1), .init(name: "Empty", position: 0)]
-        func projection(_ groups: [OChatSessionGroup], query: String) -> [[String]] {
+        let groups = [AurotroneChatSessionGroup(name: "Work", position: 1), .init(name: "Empty", position: 0)]
+        func projection(_ groups: [AurotroneChatSessionGroup], query: String) -> [[String]] {
             ChatSessionSidebarModel.sections(
                 sessions: sessions,
                 currentSessionKey: "hit-parent",
@@ -39,7 +39,7 @@ struct ChatSessionSidebarFiltersModelTests {
     }
 
     @Test func `owner filtering preserves visible parents descendant summaries`() throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(#"""
         [{"key":"parent","owner":{"actor":{"type":"human","id":"alice"}},"childSessions":["child"]},
          {"key":"child","owner":{"actor":{"type":"human","id":"bob"}},"unread":true,"status":"failed",
           "label":"Child work","lastRunError":"Needs repair","childSessions":["grandchild"]},
@@ -74,7 +74,7 @@ struct ChatSessionSidebarFiltersModelTests {
     }
 
     @Test func `sidebar category zones retain empty destinations and suppress archived descendants`() throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"plain","createdAt":2},
           {"key":"channel","kind":"group","category":"Research","childSessions":["release-child"]},
@@ -98,7 +98,7 @@ struct ChatSessionSidebarFiltersModelTests {
 
     @Test
     func `sidebar grouping uses canonical projects identities and flat mode without changing shared callers`() throws {
-        let page = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let page = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"owners":[{"type":"human","id":"self","label":"Zed"},{"type":"human","id":"other","label":"Amy"}],
          "sessions":[
           {"key":"pin","pinned":true,"pinnedAt":10},
@@ -127,7 +127,7 @@ struct ChatSessionSidebarFiltersModelTests {
                 owners: page.owners,
                 selfOwnerID: "self")
         }
-        let catalog = try JSONDecoder().decode(OChatSessionGroupsResponse.self, from: Data(#"""
+        let catalog = try JSONDecoder().decode(AurotroneChatSessionGroupsResponse.self, from: Data(#"""
         {"groups":[{"name":"Research","position":0},{"name":"Ops","position":1}],
          "sectionOrder":["work","category:Research","groups","ungrouped","category:retired","work"]}
         """#.utf8))
@@ -181,7 +181,7 @@ struct ChatSessionSidebarFiltersModelTests {
     ])
     func `Coding classification follows web display key parsing`(key: String, coding: Bool) {
         let sections = ChatSessionSidebarModel.sections(
-            sessions: [OChatSessionEntry(key: "ordinary"), OChatSessionEntry(key: key)],
+            sessions: [AurotroneChatSessionEntry(key: "ordinary"), AurotroneChatSessionEntry(key: key)],
             currentSessionKey: "ordinary",
             query: "",
             viewOptions: .init())
@@ -189,7 +189,7 @@ struct ChatSessionSidebarFiltersModelTests {
     }
 
     @Test func `Person headers retain the first sorted row owner projection`() throws {
-        let rows = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(#"""
         [{"key":"newer","createdAt":2,"owner":{"actor":{"type":"human","id":"person","label":"Current name",
           "identity":{"type":"profile","id":"person"}}}},
          {"key":"older","createdAt":1,"owner":{"actor":{"type":"human","id":"person","label":"Old name",

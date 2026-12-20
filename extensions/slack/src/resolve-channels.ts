@@ -1,5 +1,5 @@
 import type { WebClient } from "@slack/web-api";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createSlackLookupClient } from "./client.js";
 import { collectSlackCursorPages, fetchSlackChannelListPage } from "./cursor-pages.js";
 import { resolveWorkspaceQualifiedSlackTarget } from "./target-parsing.js";

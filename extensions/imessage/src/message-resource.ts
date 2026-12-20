@@ -1,4 +1,4 @@
-import { createActionGate } from "o/plugin-sdk/channel-actions";
+import { createActionGate } from "aurotrone/plugin-sdk/channel-actions";
 import type { ResolvedIMessageAccount } from "./accounts.js";
 import { chatContextFromIMessageTarget } from "./chat-context.js";
 import {

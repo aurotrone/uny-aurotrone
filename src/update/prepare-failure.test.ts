@@ -25,13 +25,13 @@ import * as updateWrites from "../infra/update-run-write.async.js";
 import * as processExec from "../process/exec.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createCommandResult } from "../test-utils/process-result.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { VERSION } from "../version.js";
@@ -50,7 +50,7 @@ it("refuses before staging when npm is on PATH but not beside the selected Node"
   const runningRoot = path.join(root, "package");
   await fs.mkdir(runningRoot);
   try {
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     const npm = path.join("~", path.relative(root, npmBesideNode(node)));
     const outcome = await prepareUpdate({
@@ -70,8 +70,8 @@ it("refuses before staging when npm is on PATH but not beside the selected Node"
     expect(diagnostic).toContain("ENOENT");
     expect(record?.steps.some((step) => step.step === "staging")).toBe(false);
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -98,7 +98,7 @@ it("removes a published package when staging its service fails", async () => {
     throw new Error("fixture service staging failed");
   });
   try {
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     const outcome = await prepareUpdate({
       runId: run.runId,
@@ -122,8 +122,8 @@ it("removes a published package when staging its service fails", async () => {
     expect(await readTrial()).toBeNull();
     expect(await fs.readdir(path.join(resolvePrefix(), "releases"))).toEqual([]);
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -136,7 +136,7 @@ it("keeps a published release when the pending trial write reports a post-public
     throw Object.assign(new Error("fixture trial directory sync failed"), { code: "EIO" });
   });
   try {
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     expect(
       await prepareUpdate({
@@ -155,8 +155,8 @@ it("keeps a published release when the pending trial write reports a post-public
       (await exec("git", ["-C", checkout, "worktree", "list", "--porcelain"])).stdout,
     ).toContain(`worktree ${release}\n`);
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -174,7 +174,7 @@ it.each(["refused", "remaining", "exhausted"])(
     const git = (...args: string[]) => exec("git", ["-C", target.checkout, ...args]);
     const started = path.join(root, "release-check-started");
     if (bounded) {
-      const entry = path.join(target.checkout, "o.mjs");
+      const entry = path.join(target.checkout, "aurotrone.mjs");
       await fs.writeFile(
         entry,
         (await fs.readFile(entry, "utf8")).replace(
@@ -184,7 +184,7 @@ it.each(["refused", "remaining", "exhausted"])(
             "await new Promise(resolve => setTimeout(resolve, 4000));",
         ),
       );
-      await git("add", "o.mjs");
+      await git("add", "aurotrone.mjs");
       await git(
         "-c",
         "user.name=Prepare Fixture",
@@ -203,7 +203,7 @@ it.each(["refused", "remaining", "exhausted"])(
     const beforeRegistrations = (await fs.readdir(registrations)).toSorted();
     const beforeManifest = await fs.readFile(path.join(unrelated, "package.json"), "utf8");
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const timeoutMs = 10_000;
       const began = Date.now();
@@ -260,8 +260,8 @@ it.each(["refused", "remaining", "exhausted"])(
       expect(await fs.readFile(path.join(unrelated, "package.json"), "utf8")).toBe(beforeManifest);
       expect((await git("status", "--porcelain")).stdout).toBe("");
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   },
   30_000,
@@ -272,7 +272,7 @@ it.each(["normal", "bare"])(
   async (header) => {
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       const token = "sk-abcdefghijklmnopqrstuv";
       const error = new Error(`preparation lock failed; Authorization: Bearer ${token}`);
@@ -297,8 +297,8 @@ it.each(["normal", "bare"])(
       expect(detail?.length).toBeLessThanOrEqual(1024);
       expect(await readTrial()).toBeNull();
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   },
 );
@@ -314,7 +314,7 @@ it("does not publish a trial when preparation outcome bookkeeping throws", async
       : recordPhase(id, phase, ...rest),
   );
   try {
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     expect(
       await prepareUpdate({
@@ -345,15 +345,15 @@ it("does not publish a trial when preparation outcome bookkeeping throws", async
       before,
     );
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
 it("preserves an over-budget preparer's custody and running record", async ({ signal }) => {
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
   const { checkout } = await repository(false, ">=1", true);
-  openOStateDatabase({ env: process.env });
+  openAurotroneStateDatabase({ env: process.env });
   const first = await createUpdateRunAsync({ trigger: "cli" });
   const entered = Promise.withResolvers<void>();
   const resume = Promise.withResolvers<void>();
@@ -407,8 +407,8 @@ it("preserves an over-budget preparer's custody and running record", async ({ si
   } finally {
     resume.resolve();
     await preparing;
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -417,15 +417,15 @@ it.each(["trial", "restoring"] as const)(
   async (phase) => {
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const trialRun = await createUpdateRunAsync({ trigger: "cli" });
       const preparingRun = await createUpdateRunAsync({ trigger: "cli" });
       const mkdir = fs.mkdir;
       vi.spyOn(fs, "mkdir").mockImplementationOnce(async (...args) => {
         const trial = await createTrialPending({
           runId: trialRun.runId,
-          target: "releases/new/o",
-          previous: "releases/old/o",
+          target: "releases/new/aurotrone",
+          previous: "releases/old/aurotrone",
           version: VERSION,
         });
         await writeTrial({ ...trial, phase });
@@ -446,8 +446,8 @@ it.each(["trial", "restoring"] as const)(
       });
       expect(await readTrial()).toMatchObject({ runId: trialRun.runId, phase });
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   },
 );
@@ -473,11 +473,11 @@ it.each(["normal", "failure", "systemd", "archive", "override"])(
     );
     await switchLink(serving);
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const pending = await createUpdateRunAsync({ trigger: "cli" });
       await createTrialPending({
         runId: pending.runId,
-        target: "releases/pending/o",
+        target: "releases/pending/aurotrone",
         previous: path.relative(prefix, serving),
         version: VERSION,
       });
@@ -535,8 +535,8 @@ it.each(["normal", "failure", "systemd", "archive", "override"])(
         mode === "failure",
       );
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   },
 );
@@ -564,7 +564,7 @@ it("settles the serving trial before retiring foreign unfinished runs", async ()
     .spyOn(targets, "resolveTarget")
     .mockRejectedValue(new Error("admission observed"));
   try {
-    openOStateDatabase({ env: process.env });
+    openAurotroneStateDatabase({ env: process.env });
     const foreign = [];
     for (let i = 0; i < 101; i++) {
       foreign.push(await createUpdateRunAsync({ trigger: "cli" }));
@@ -590,7 +590,7 @@ it("settles the serving trial before retiring foreign unfinished runs", async ()
     const run = await createUpdateRunAsync({ trigger: "cli" });
     expect(
       await withArtifactPreservingStateReads(() =>
-        withOStateDatabaseReadSnapshot(
+        withAurotroneStateDatabaseReadSnapshot(
           async () => {
             await listUpdateRunsAsync({ active: true });
             return prepareUpdate({
@@ -616,8 +616,8 @@ it("settles the serving trial before retiring foreign unfinished runs", async ()
     }
     expect(await readTrial(prefix)).toEqual(committed);
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -635,13 +635,13 @@ it.each([
   let lease: ManagedHandoffLease | undefined;
   let store: Awaited<ReturnType<typeof prepareManagedHandoffLeaseStore>> | undefined;
   try {
-    const state = openOStateDatabase({ env: process.env });
+    const state = openAurotroneStateDatabase({ env: process.env });
     const foreign = await createUpdateRunAsync({ trigger: "cli" });
     const run = await createUpdateRunAsync({ trigger: "cli" });
     const pending = await createTrialPending({
       runId: foreign.runId,
-      target: "releases/prepared/o",
-      previous: "releases/old/o",
+      target: "releases/prepared/aurotrone",
+      previous: "releases/old/aurotrone",
       version: VERSION,
     });
     if (guard === "restore-directory") {
@@ -698,8 +698,8 @@ it.each([
     if (store && lease) {
       expect(store.release(lease)).toBe(true);
     }
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -738,7 +738,7 @@ it.each([
     const reachedStaging = new Error("fixture: reached staging allocation");
     const staging = vi.spyOn(updateStore, "allocateStaging").mockRejectedValue(reachedStaging);
     try {
-      openOStateDatabase({ env: process.env });
+      openAurotroneStateDatabase({ env: process.env });
       const run = await createUpdateRunAsync({ trigger: "cli" });
       vi.spyOn(processExec, "runCommandWithTimeout").mockImplementation(async (args) =>
         createCommandResult({ code: args[0] === npmBesideNode(node) ? 0 : 1 }),
@@ -785,8 +785,8 @@ it.each([
       expect(query).toHaveBeenCalledTimes(owned || unavailable ? 1 : 0);
       expect(await readTrial()).toBeNull();
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   },
 );

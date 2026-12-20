@@ -1,5 +1,5 @@
 import Foundation
-import ONativeState
+import AurotroneNativeState
 
 public struct MacControlRequest: Codable, Sendable {
     public var operation: String

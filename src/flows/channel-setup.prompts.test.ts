@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import type { ChannelSetupDmPolicy } from "../channels/plugins/setup-wizard-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 import { maybeConfigureCommandOwner, maybeConfigureDmPolicies } from "./channel-setup.prompts.js";
@@ -21,7 +21,7 @@ describe("maybeConfigureDmPolicies", () => {
       policyKey: "channels.telegram.dmPolicy",
       allowFromKey: "channels.telegram.allowFrom",
       getCurrent: () => "pairing",
-      setPolicy: (cfg: OConfig) => cfg,
+      setPolicy: (cfg: AurotroneConfig) => cfg,
     };
 
     await withEnvAsync({ AUROTRONE_LOCALE: "zh-CN" }, async () => {

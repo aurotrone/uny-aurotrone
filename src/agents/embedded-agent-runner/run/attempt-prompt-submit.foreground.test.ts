@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import { describe, afterEach, expect, it, vi } from "vitest";
 import { makeUserMessage } from "../../../../test/helpers/user-message.js";
 import { upsertSessionEntryCore } from "../../../config/sessions/session-accessor.js";
@@ -9,8 +9,8 @@ import type { Context } from "../../../llm/types.js";
 import type { PersistedUserTurnMessage } from "../../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
 import { createStageTimingTracker } from "../../../shared/stage-timing.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   prepareSystemAgentRunAdmission,
   resolveAdmittedRunActiveAssertion,
@@ -55,7 +55,7 @@ it("keeps the request prefix when bounded reload truncates earlier history", asy
     env,
     sessionId,
     sessionKey: `agent:main:dashboard:incognito-${sessionId}`,
-    storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   const authority = { assertCurrent() {}, authorize() {} };
   const binding = await acquireSessionActorStorage(scope, {
@@ -142,7 +142,7 @@ it("keeps the request prefix when bounded reload truncates earlier history", asy
           "x".repeat(5_000),
         ),
         excludeFromContext: true,
-        oModelPlacement: "pending",
+        aurotroneModelPlacement: "pending",
       };
       await sessionManager.appendMessageAsync(pending);
       await sessionManager.reloadPersistedTranscriptAsync();
@@ -313,7 +313,7 @@ it.each(["tool", "steer", "steer-backlog", "cancelled", "initial-backlog", "agen
     const updates = sessionManager
       .getBranch()
       .filter(
-        (entry) => entry.type === "custom_message" && entry.customType === "o.system-update",
+        (entry) => entry.type === "custom_message" && entry.customType === "aurotrone.system-update",
       );
     if (cancelled) {
       expect(requests).toHaveLength(1);
@@ -393,12 +393,12 @@ describe("provider retry and cold history", () => {
   ] as const)(
     "keeps an unanswered user across an error-row retry: %s (unsupported projection: %s)",
     async (api, unsupportedProjection) => {
-      await withOTestState({ label: "orphan-provider-retry" }, async (state) => {
+      await withAurotroneTestState({ label: "orphan-provider-retry" }, async (state) => {
         const target = {
           agentId: "main",
           sessionId,
           sessionKey: "agent:main:orphan-provider-retry",
-          storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
         const seed = await SessionManager.openAsync(target, state.workspaceDir);
@@ -408,7 +408,7 @@ describe("provider retry and cold history", () => {
           timestamp: 1_717_570_800_000,
           idempotencyKey: "orphan:user",
           ...(unsupportedProjection
-            ? { __o: { modelPromptProjection: { version: 99, text: "unreadable hint" } } }
+            ? { __aurotrone: { modelPromptProjection: { version: 99, text: "unreadable hint" } } }
             : {}),
         };
         await seed.appendMessageAsync(orphan);
@@ -569,12 +569,12 @@ describe("provider retry and cold history", () => {
           },
         },
       });
-      await withOTestState({ label: "runtime-context-persistence" }, async (state) => {
+      await withAurotroneTestState({ label: "runtime-context-persistence" }, async (state) => {
         const target = {
           agentId: "main",
           sessionId,
           sessionKey: "agent:main:runtime-context-persistence",
-          storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
         const settingsManager = SettingsManager.inMemory({
@@ -672,7 +672,7 @@ describe("provider retry and cold history", () => {
         expect(users[1]).not.toHaveProperty("provenance");
         const carriers = entries.filter(
           (entry) =>
-            entry.type === "custom_message" && entry.customType === "o.runtime-context",
+            entry.type === "custom_message" && entry.customType === "aurotrone.runtime-context",
         );
         expect(carriers).toHaveLength(2);
         for (const carrier of carriers) {

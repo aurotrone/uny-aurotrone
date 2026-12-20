@@ -8,8 +8,8 @@ import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-
 import { captureSessionEntryMetadataRead } from "../../config/sessions/session-entry-source-authority.js";
 import { prepareSessionSourceAuthority } from "../../config/sessions/session-source-authority.js";
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { assertRepositoryWorkspaceDiskIdentity } from "../../state/session-repository-workspaces.authority.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import type { SessionRepositoryWorkspaceRecord } from "../../state/session-repository-workspaces.types.js";
@@ -62,7 +62,7 @@ export function createRepositoryWorkspaceMutationService(options: {
         throw new Error("Repository child export requires its original disk");
       }
       const store = getSessionRepositoryWorkspaceStore();
-      const source = captureOStateWorkerContext({ path: store.path });
+      const source = captureAurotroneStateWorkerContext({ path: store.path });
       return await options.workspaceOperations.run(authority.environmentId, async () => {
         const currentSource = await prepareSessionSourceAuthority(params.assertCurrent);
         let child: SessionRepositoryWorkspaceRecord | undefined;
@@ -191,7 +191,7 @@ export function createRepositoryWorkspaceMutationService(options: {
               sessionKey: scope.sessionKey,
               acquiring: true,
             });
-            unregister = registerOAgentDatabaseAsyncResource({
+            unregister = registerAurotroneAgentDatabaseAsyncResource({
               ...database,
               revoke: release,
               close: async () => release(),

@@ -1,27 +1,27 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createAssistantMessageEventStream, streamSimple } from "o/plugin-sdk/llm";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createAssistantMessageEventStream, streamSimple } from "aurotrone/plugin-sdk/llm";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   clampPositiveTimerTimeoutMs,
   finiteSecondsToTimerSafeMilliseconds,
-} from "o/plugin-sdk/number-runtime";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { isNonSecretApiKeyMarker } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/number-runtime";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth";
 import {
   buildAssistantMessage,
   buildGuardedModelFetch,
   createEmptyTransportUsage,
-} from "o/plugin-sdk/provider-transport-runtime";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
 import {
   asPositiveSafeInteger,
   asOptionalRecord,
   asRecord,
   filterStringEntries,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { createLmstudioChatStream, type LmstudioStreamOptions } from "./chat.js";
 import { LMSTUDIO_PROVIDER_ID } from "./defaults.js";
 import {

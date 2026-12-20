@@ -13,7 +13,7 @@ import { readSourceConfigBestEffort } from "../../config/config.js";
 import { applyImplicitAgentRosterDefaults } from "../../config/implicit-agent-roster.js";
 import { formatConfigIssueLines } from "../../config/issue-format.js";
 import { isDefaultInstallIdentity, resolveIsNixMode } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../../config/validation-core.js";
 import {
   auditGatewayServiceConfig,
@@ -52,7 +52,7 @@ import { updateRunWarningMessages } from "../../infra/update-run-step.js";
 import { redactSensitiveText } from "../../logging/redact.js";
 import { defaultRuntime } from "../../runtime.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { withArtifactPreservingStateSnapshot } from "../../state/o-state-inspection-snapshot.js";
+import { withArtifactPreservingStateSnapshot } from "../../state/aurotrone-state-inspection-snapshot.js";
 import { canWriteUpdatePackage } from "../../update/package-write-access.js";
 import { resolveSafeTimeoutDelayMs } from "../../utils/timer-delay.js";
 import { VERSION } from "../../version.js";
@@ -130,7 +130,7 @@ async function inspectUpdateStatus(
 
   const [root, config, runtimeFindings] = await Promise.all([
     inspect<string | null>("installation root", resolveUpdateRoot, null),
-    inspect<OConfig>("configuration", readSourceConfigBestEffort, {}),
+    inspect<AurotroneConfig>("configuration", readSourceConfigBestEffort, {}),
     inspect("Node runtime", collectNodeRuntimeFindings, []),
   ]);
   const migrationWarningErrors: string[] = [];

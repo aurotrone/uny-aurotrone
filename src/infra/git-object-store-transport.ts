@@ -26,7 +26,7 @@ export async function withGitObjectStoreTransport<T>(
   const separator = metadata.indexOf("\n");
   const format = metadata.slice(0, separator);
   const shallow = metadata.slice(separator + 1);
-  const staging = await fs.mkdtemp(path.join(os.tmpdir(), "o-project-fetch-"));
+  const staging = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-project-fetch-"));
   let retainStaging = false;
   try {
     await command(staging, ["init", "--bare", "--template=", `--object-format=${format}`]);
@@ -52,11 +52,11 @@ export async function withGitFetchQuarantine<T>(
   }) => Promise<T>,
 ): Promise<T> {
   for (const name of await fs.readdir(objects)) {
-    const dead = /^tmp_objdir-o-fetch-(\d+)-/u.exec(name);
+    const dead = /^tmp_objdir-aurotrone-fetch-(\d+)-/u.exec(name);
     if (dead && !isPidAlive(Number(dead[1]))) {
       const claimed = path.join(
         objects,
-        `tmp_objdir-o-fetch-${process.pid}-${name.slice(dead[0].length)}`,
+        `tmp_objdir-aurotrone-fetch-${process.pid}-${name.slice(dead[0].length)}`,
       );
       if (await fs.rename(path.join(objects, name), claimed).then(() => true, ignoreMissingPath)) {
         await publishFetchedObjects(claimed, objects);
@@ -65,7 +65,7 @@ export async function withGitFetchQuarantine<T>(
     }
   }
   const quarantine = await fs.mkdtemp(
-    path.join(objects, `tmp_objdir-o-fetch-${process.pid}-`),
+    path.join(objects, `tmp_objdir-aurotrone-fetch-${process.pid}-`),
   );
   let retainQuarantine = false;
   try {

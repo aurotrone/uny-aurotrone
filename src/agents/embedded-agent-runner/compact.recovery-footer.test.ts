@@ -13,7 +13,7 @@ import { SettingsManager } from "../sessions/settings-manager.js";
 import { createStubTool } from "../test-helpers/agent-tool-stubs.js";
 import { useCompactHooksSessionFixture } from "./compact.hooks.fixture.test-support.js";
 import {
-  createOCodingToolsMock,
+  createAurotroneCodingToolsMock,
   limitHistoryTurnsMock,
   loadCompactHooksHarness,
   resolveContextWindowInfoMock,
@@ -47,7 +47,7 @@ it.each([
   const { resolveEmbeddedAgentStream } = await import("./stream-resolution.js");
   const model = { ...testModel, contextWindow: 32_768, maxTokens: 1_024 };
   const manager = SessionManager.inMemory(prepared.workspaceDir);
-  createOCodingToolsMock.mockReturnValueOnce(
+  createAurotroneCodingToolsMock.mockReturnValueOnce(
     ["read", "sessions_search", "sessions_history"].map(createStubTool) as never,
   );
   for (let turn = 0; turn < 4; turn++) {

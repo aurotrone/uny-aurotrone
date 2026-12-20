@@ -29,7 +29,7 @@ import {
 
 export abstract class ChatPaneSidePanels extends ChatPaneStateOwner {
   sidebarRegionElement: HTMLElement | null = null;
-  sidebarRegionView: HTMLElementTagNameMap["o-chat-sidebar-region"] | null = null;
+  sidebarRegionView: HTMLElementTagNameMap["aurotrone-chat-sidebar-region"] | null = null;
   protected reviewReturn?: { content: SidebarContent; source: HTMLButtonElement };
   private headerVersionsPresentation:
     | { scope: string | undefined; close: (() => void) | undefined }
@@ -273,7 +273,7 @@ export abstract class ChatPaneSidePanels extends ChatPaneStateOwner {
           source?.isConnected &&
           (this.mobilePresentation.destination.slot !== "link-reader" ||
             active === source ||
-            active?.closest(".chat-mobile-host")?.closest("o-chat-pane") === this.element)
+            active?.closest(".chat-mobile-host")?.closest("aurotrone-chat-pane") === this.element)
         ) {
           source.focus({ preventScroll: true });
         }
@@ -586,7 +586,7 @@ export abstract class ChatPaneSidePanels extends ChatPaneStateOwner {
       return;
     }
     const sessionKey = state.sessionKey;
-    await customElements.whenDefined("o-chat-sidebar-region");
+    await customElements.whenDefined("aurotrone-chat-sidebar-region");
     await new Promise<void>((resolve) => {
       state.renderLifecycle.afterCommit(() => resolve(), resolve);
     });

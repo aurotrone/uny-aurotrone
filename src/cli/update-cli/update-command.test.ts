@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as gatewayService from "../../daemon/service.js";
 import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import * as nativeLaunchAgentRecovery from "../daemon-cli/launchd-recovery.js";
 import * as restartHealth from "../daemon-cli/restart-health.js";
@@ -26,7 +26,7 @@ import { verifyUpdatedGateway } from "./update-command-verification.js";
 
 const tempDirs = createTempDirTracker();
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -82,12 +82,12 @@ describe("update environment snapshots", () => {
       try {
         const caller = {
           Home: "/caller/home",
-          O_State_Dir: "/caller/state",
-          O_Config_Path: "/caller/config.json",
-          O_Profile: "caller",
+          Aurotrone_State_Dir: "/caller/state",
+          Aurotrone_Config_Path: "/caller/config.json",
+          Aurotrone_Profile: "caller",
         };
         const snapshot = resolveServiceRefreshEnv(caller);
-        caller.O_State_Dir = "/later/state";
+        caller.Aurotrone_State_Dir = "/later/state";
         if (platform === "win32") {
           expect(snapshot).toEqual({
             HOME: "/caller/home",
@@ -97,7 +97,7 @@ describe("update environment snapshots", () => {
           });
           const owned = resolveOwnedManagedUpdateEnv({
             processEnv: snapshot,
-            serviceEnv: { O_State_Dir: "/service/state" },
+            serviceEnv: { Aurotrone_State_Dir: "/service/state" },
           });
           expect(owned.AUROTRONE_STATE_DIR).toBe("/service/state");
           expect(owned.AUROTRONE_CONFIG_PATH).toBeUndefined();
@@ -135,7 +135,7 @@ describe("resolveUpdateTargetEnv", () => {
 describe("resolveUpdatedInstallCommandEnv", () => {
   it("keeps operator scratch and SecretRef inputs while applying managed service selectors", () => {
     const env = resolveUpdatedInstallCommandEnv({
-      invocationCwd: "/srv/o",
+      invocationCwd: "/srv/aurotrone",
       processEnv: {
         AUROTRONE_GATEWAY_AUTH_TOKEN: "runtime-token",
         AUROTRONE_STATE_DIR: "/wrong/state",
@@ -158,7 +158,7 @@ describe("resolveUpdatedInstallCommandEnv", () => {
     });
 
     expect(env.AUROTRONE_GATEWAY_AUTH_TOKEN).toBe("runtime-token");
-    expect(env.AUROTRONE_STATE_DIR).toBe(path.join("/srv/o", "daemon-state"));
+    expect(env.AUROTRONE_STATE_DIR).toBe(path.join("/srv/aurotrone", "daemon-state"));
     expect(env.PATH).toBe("/daemon/bin");
     expect(env.AUROTRONE_HOME).toBe("/daemon/home");
     expect(env.AUROTRONE_PROFILE).toBe("work");
@@ -209,7 +209,7 @@ describe("recoverInstalledLaunchAgentAfterUpdate", () => {
       });
       const message =
         "Gateway LaunchAgent was installed but not loaded; re-bootstrapped launchd service.";
-      const guidance = "System LaunchDaemon system/ai.o.stomme owns this label";
+      const guidance = "System LaunchDaemon system/ai.aurotrone.stomme owns this label";
       const recover = vi
         .spyOn(nativeLaunchAgentRecovery, "recoverInstalledLaunchAgent")
         .mockImplementation(async ({ result }) => {
@@ -247,7 +247,7 @@ describe("recoverInstalledLaunchAgentAfterUpdate", () => {
 
 describe("recoverLaunchAgentAndRecheckGatewayHealth", () => {
   beforeEach(() => {
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(
       tempDirs.make("update-native-repair-locks-"),
     );
   });

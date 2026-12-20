@@ -183,7 +183,7 @@ export function createScopedVitestConfig(
     exclude?: string[];
     execArgv?: string[];
     argv?: string[];
-    includeORuntimeSetup?: boolean;
+    includeAurotroneRuntimeSetup?: boolean;
     isolate?: boolean;
     name?: string;
     fileParallelism?: boolean;
@@ -228,7 +228,7 @@ export function createScopedVitestConfig(
     ...new Set([
       ...(baseTest.setupFiles ?? []),
       ...(options?.setupFiles ?? []),
-      ...(options?.includeORuntimeSetup === false ? [] : ["test/setup-o-runtime.ts"]),
+      ...(options?.includeAurotroneRuntimeSetup === false ? [] : ["test/setup-aurotrone-runtime.ts"]),
     ]),
   ].map(resolveRepoRootPath);
   const useNonIsolatedRunner = options?.useNonIsolatedRunner ?? !isolate;

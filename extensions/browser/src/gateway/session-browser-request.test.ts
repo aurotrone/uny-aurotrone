@@ -1,4 +1,4 @@
-import type { GatewayRequestHandlers } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayRequestHandlers } from "aurotrone/plugin-sdk/gateway-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { deferredOperation } from "./browser-request.test-support.js";
 import { handleSessionBrowserGatewayRequest } from "./session-browser-request.js";

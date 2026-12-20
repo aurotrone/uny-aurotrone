@@ -103,7 +103,7 @@ describe("config form array integrity", () => {
     });
 
     const draftHost = expectElement(
-      container.querySelector("o-config-form-collection-draft"),
+      container.querySelector("aurotrone-config-form-collection-draft"),
       "string-number array draft",
     );
     const addDraftValue = (value: string) => {
@@ -160,7 +160,7 @@ describe("config form array integrity", () => {
     }
     function submitDraft(text: string) {
       const host = expectElement(
-        container.querySelector("o-config-form-collection-draft"),
+        container.querySelector("aurotrone-config-form-collection-draft"),
         "array draft",
       );
       flush();
@@ -292,7 +292,7 @@ describe("config form array integrity", () => {
       onPatch,
     });
     const draftHost = expectElement(
-      container.querySelector("o-config-form-collection-draft"),
+      container.querySelector("aurotrone-config-form-collection-draft"),
       "nullable scalar collection draft",
     );
     expectElement(findAddButton(container), "nullable scalar array add").click();

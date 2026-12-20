@@ -23,7 +23,7 @@ import {
 } from "../../plugins/update-cohort-recovery.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveNodeRunner, type UpdateCommandOptions } from "./shared.js";
 import {
   readUpdateConfigSnapshot,
@@ -170,7 +170,7 @@ export async function assertUpdatePluginCohortReportingAdmission(
   settlementFailed: boolean,
 ): Promise<void> {
   const env = params.ownedManagedUpdateEnv ?? params.opts.run?.env ?? process.env;
-  const targetPath = resolveOStateSqlitePath(env);
+  const targetPath = resolveAurotroneStateSqlitePath(env);
   await withUpdateStateRead(
     async () => {
       await assertUpdateRecoveryAdmission({ env, path: targetPath, pluginCohort });
@@ -179,7 +179,7 @@ export async function assertUpdatePluginCohortReportingAdmission(
           ...params.opts,
           run: { ...params.opts.run, env },
         });
-        if (resolveOStateSqlitePath(params.opts.run.env) !== targetPath) {
+        if (resolveAurotroneStateSqlitePath(params.opts.run.env) !== targetPath) {
           await assertUpdateRecoveryAdmission({ env: params.opts.run.env, pluginCohort });
           assertUpdateCommandRecoveryState(params.opts);
         }

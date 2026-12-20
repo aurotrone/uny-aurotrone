@@ -3,20 +3,20 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type Model } from "aurotrone/plugin-sdk/llm";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   buildOpenAICompletionsParams as buildParams,
   failTransportStream,
-} from "o/plugin-sdk/provider-transport-runtime";
-import { useAutoCleanupTempDirTracker, withServer } from "o/plugin-sdk/test-env";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -40,8 +40,8 @@ vi.mock("./src/llama-server-install.js", async (importOriginal) => ({
   ensureLlamaServerInstalled: mocks.ensureRuntime,
   sha256File: async () => "a".repeat(64),
 }));
-vi.mock("o/plugin-sdk/embedding-providers", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/embedding-providers")>()),
+vi.mock("aurotrone/plugin-sdk/embedding-providers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/embedding-providers")>()),
   getEmbeddingProvider: () => ({ create: mocks.genericCreate }),
 }));
 vi.mock("./src/managed-server.js", async (importOriginal) => ({
@@ -73,7 +73,7 @@ import { llamaCppEmbeddingProviderAdapter } from "./src/embedding-provider.js";
 import * as assets from "./src/llama-server-assets.js";
 import * as modelCatalog from "./src/model-catalog.js";
 
-const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("o.localEmbeddingRuntimeFacts");
+const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("aurotrone.localEmbeddingRuntimeFacts");
 const runtimeFacts = {
   buildInfo: "b10357 (689e227db)",
   endpoints: { health: "ready", metrics: "ready" },
@@ -413,7 +413,7 @@ describe("llama.cpp provider plugin", () => {
       sequence,
     );
     const forwarded = mocks.genericCreate.mock.calls[0]?.[0] as Pick<
-      OPluginApi["runtime"]["llm"],
+      AurotronePluginApi["runtime"]["llm"],
       "acquireLocalService"
     >;
     const target = { providerId: PROVIDER_ID, baseUrl: "http://127.0.0.1:19432/v1" };

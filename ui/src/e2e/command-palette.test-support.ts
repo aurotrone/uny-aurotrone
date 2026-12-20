@@ -110,7 +110,7 @@ export async function openFromForeground(page: Page, baseUrl: string) {
   }, caret);
   const url = page.url();
   await page.keyboard.press("ControlOrMeta+K");
-  const palette = page.locator("o-command-palette");
+  const palette = page.locator("aurotrone-command-palette");
   const input = palette.locator(".cmd-palette__input");
   await input.waitFor({ state: "visible" });
   await expect

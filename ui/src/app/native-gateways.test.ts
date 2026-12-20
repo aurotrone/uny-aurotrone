@@ -27,7 +27,7 @@ afterEach(() => {
   for (const [type, listener] of vi.mocked(window.addEventListener).mock.calls) {
     window.removeEventListener(type, listener);
   }
-  document.documentElement.removeAttribute("data-o-remote-ingress");
+  document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
   document.body.replaceChildren();
   Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_GATEWAYS__");
   vi.unstubAllGlobals();
@@ -37,7 +37,7 @@ afterEach(() => {
 
 function installBridge() {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oGateways: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneGateways: { postMessage } } });
   return postMessage;
 }
 
@@ -108,7 +108,7 @@ describe("embedder gateways", () => {
     async (context) => {
       const bridge = installEmbedderGatewayTestBridge();
       if (context === "unmarked frame") {
-        document.documentElement.removeAttribute("data-o-remote-ingress");
+        document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
       } else {
         vi.stubGlobal("parent", window);
       }
@@ -128,14 +128,14 @@ describe("embedder gateways", () => {
     bridge.publish();
     const listener = vi.fn();
     capability.subscribe(listener);
-    const data = { type: "o.embedder.gateways", version: 1, snapshot: embedderSnapshot };
+    const data = { type: "aurotrone.embedder.gateways", version: 1, snapshot: embedderSnapshot };
     const localGateway = { ...embedderSnapshot.gateways[0], kind: "local" };
     for (const source of [window, null]) {
       window.dispatchEvent(new MessageEvent("message", { source, data }));
     }
     for (const invalid of [
       null,
-      { ...data, type: "o.embedder.hello" },
+      { ...data, type: "aurotrone.embedder.hello" },
       { ...data, version: 2 },
       { ...data, snapshot: { ...embedderSnapshot, currentId: 3 } },
       { ...data, snapshot: { ...embedderSnapshot, gateways: [{}] } },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { claimPendingAgentQuestionAnswer } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { claimPendingAgentQuestionAnswer } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { isJsonObject } from "./protocol.js";
 import { createCodexUserInputBridge } from "./user-input-bridge.js";

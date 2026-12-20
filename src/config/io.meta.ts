@@ -16,7 +16,7 @@ import { materializeModelPolicyAllowlist } from "./model-policy-allowlist-migrat
 import { cloneConfigWithResolutionFacts } from "./resolution-facts.js";
 import { materializeSkillLibraryToolSplit } from "./skill-library-tool-split-migration.js";
 import { stampSkillWorkshopPluginMigration } from "./skill-workshop-plugin-migration.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export const AUTO_MANAGED_CONFIG_META_PATHS = [
   ["meta", "lastTouchedVersion"],
@@ -27,8 +27,8 @@ export const AUTO_MANAGED_CONFIG_META_PATHS = [
 ] as const;
 
 export function hasWebhookMigrationProgress(
-  previous: OConfig,
-  next: OConfig,
+  previous: AurotroneConfig,
+  next: AurotroneConfig,
 ): boolean {
   const before = previous.meta?.migrations?.webhookListeners;
   const after = next.meta?.migrations?.webhookListeners;
@@ -36,8 +36,8 @@ export function hasWebhookMigrationProgress(
 }
 
 export function projectWebhookMigrationIncludeWrite(
-  previous: OConfig,
-  next: OConfig,
+  previous: AurotroneConfig,
+  next: AurotroneConfig,
 ) {
   if (!hasWebhookMigrationProgress(previous, next)) {
     return undefined;
@@ -69,11 +69,11 @@ export function projectWebhookMigrationIncludeWrite(
 }
 
 export function stampConfigWriteMetadata(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   version?: string,
   previousConfig?: unknown,
   env: NodeJS.ProcessEnv = process.env,
-): OConfig {
+): AurotroneConfig {
   const migrationStamped =
     previousConfig === undefined
       ? cfg
@@ -112,7 +112,7 @@ export function stampConfigWriteMetadata(
 }
 
 export async function resolveConfigWriteStateSelection(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<Result<DatabaseEngineSelection, unknown>> {
   const owned = getDatabaseEngineSelection();

@@ -7,7 +7,7 @@ import {
   captureGitHubPublicationWorkerReceipt,
   githubPublicationReceipts,
 } from "./github-publication-receipts.js";
-import { openTrackedStateDatabase } from "./o-state-db-handle.js";
+import { openTrackedStateDatabase } from "./aurotrone-state-db-handle.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 

@@ -46,7 +46,7 @@ a withdrawal, not a fallback to older instructions.
 A `systemPrompt` replacement, including an empty one, replaces the base instructions
 too, as the replacement replaces the whole prompt on the default engine. Aurotrone sends
 an empty base and does not move its policy into the developer instructions, so the
-replacement is the only O-supplied policy. An existing thread keeps its ID and
+replacement is the only Aurotrone-supplied policy. An existing thread keeps its ID and
 history: the changed base takes the cold-resume path, which settles and unloads the
 thread before `thread/resume` replaces its saved base in place. Every cold resume sends
 the intended base. When Codex configuration authors `model_instructions_file` or

@@ -59,7 +59,7 @@ export function createPluginSdkScope(_repoRoot: string): TopologyScope {
   const entrypoints = publicPluginSdkEntrypoints.map((entrypoint) => ({
     entrypoint,
     sourcePath: `src/plugin-sdk/${entrypoint}.ts`,
-    importSpecifier: `o/plugin-sdk/${entrypoint}`,
+    importSpecifier: `aurotrone/plugin-sdk/${entrypoint}`,
   }));
   return buildScopeFromEntrypoints("plugin-sdk", "Aurotrone plugin-sdk public surface", entrypoints);
 }

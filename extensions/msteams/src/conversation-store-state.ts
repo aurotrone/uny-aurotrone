@@ -1,6 +1,6 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { parseDateStringTimestampMs } from "o/plugin-sdk/number-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   MSTeamsConversationStore,
   MSTeamsConversationStoreEntry,

@@ -16,7 +16,7 @@ if (isMainThread) {
       if (
         !Object.getOwnPropertyDescriptor(
           globalThis,
-          Symbol.for("o.stallFlightRecorder.capture"),
+          Symbol.for("aurotrone.stallFlightRecorder.capture"),
         )
       ) {
         return;

@@ -118,7 +118,7 @@
   --desktop-panel-width: min(var(--side-panel-width), 100%);
 }
 
-.mcp-app-workspace .agent-chat__composer-lede o-mcp-app-catalog {
+.mcp-app-workspace .agent-chat__composer-lede aurotrone-mcp-app-catalog {
   display: none;
 }
 

@@ -5,9 +5,9 @@ import type { SessionsListParams } from "../../packages/gateway-protocol/src/ind
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { SessionEntry } from "../config/sessions.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import type { GatewayClient } from "./server-methods/types.js";
@@ -41,14 +41,14 @@ beforeEach(() => {
   vi.stubEnv("AUROTRONE_STATE_DIR", stateRoot);
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   roots.cleanup();
 });
 
 function createProfile(id: string): void {
   const profile = ensureProfileForEmail(`${id}@activity.test`);
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   db.prepare("UPDATE user_profiles SET id = ? WHERE id = ?").run(id, profile.id);
   db.prepare("UPDATE user_profile_emails SET profile_id = ? WHERE profile_id = ?").run(
     id,
@@ -121,7 +121,7 @@ it("resolves retained profile without a durable row", async () => {
     expect(empty.involvingProfileId, reference).toBe(retained);
     expect(empty.sessions, reference).toEqual([]);
   }
-  expect(fs.existsSync(path.join(stateRoot, "state", "o.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(stateRoot, "state", "aurotrone.sqlite"))).toBe(false);
   createProfile(other);
   await expect(listActivity([retained], prefix, emptySearch)).rejects.toThrow(
     "Person link is ambiguous",
@@ -180,7 +180,7 @@ it("leaves missing and invalid person references unresolved without creating pro
     expect(result.involvingProfileId).toBeUndefined();
     expect(result.sessions).toEqual([]);
   }
-  expect(fs.existsSync(path.join(stateRoot, "state", "o.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(stateRoot, "state", "aurotrone.sqlite"))).toBe(false);
 });
 
 it.each([

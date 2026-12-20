@@ -1,11 +1,11 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { resolveOPackageRootsSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootsSync } from "../infra/aurotrone-root.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { maintainRetainedUpdateRuntimes } from "../infra/temp-artifact-cleanup.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { holdDoctorMaintenanceExit } from "./doctor-maintenance-exit.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import { inspectDoctorTemporaryDirectories } from "./doctor/shared/temporary-directories.js";
@@ -27,7 +27,7 @@ export async function prepareRetainedUpdateRuntimeMaintenance(
 ) {
   const { directories, warnings } = await inspectDoctorTemporaryDirectories(env, options);
   const packageRoots = [
-    ...resolveOPackageRootsSync({
+    ...resolveAurotronePackageRootsSync({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: process.cwd(),
@@ -60,15 +60,15 @@ export async function cleanupRetainedUpdateRuntimesBeforeMaintenance(
   const exit = holdDoctorMaintenanceExit();
   try {
     const maintain = await prepareRetainedUpdateRuntimeMaintenance(env);
-    const [{ captureRetainedNativeWorkerSource }, { retireIdleOStateReadWorkers }] =
+    const [{ captureRetainedNativeWorkerSource }, { retireIdleAurotroneStateReadWorkers }] =
       await Promise.all([
         import("../infra/worker-native-lifecycle.js"),
-        import("../state/o-state-read-worker.js"),
+        import("../state/aurotrone-state-read-worker.js"),
       ]);
     const nativeSource = captureRetainedNativeWorkerSource();
     let readersRetired: boolean;
     try {
-      readersRetired = await retireIdleOStateReadWorkers(nativeSource);
+      readersRetired = await retireIdleAurotroneStateReadWorkers(nativeSource);
       await nativeSource.retireIdleBroker();
     } catch (cause) {
       throw new DoctorMaintenanceRefusalError(
@@ -106,7 +106,7 @@ export async function prepareRetainedUpdateRuntimeCleanup(
   env: NodeJS.ProcessEnv,
   options?: { inspectService?: boolean },
 ) {
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const maintain = await prepareRetainedUpdateRuntimeMaintenance(env, options);
   return async (
     shouldRepair: boolean,

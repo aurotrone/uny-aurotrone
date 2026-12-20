@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { readMirroredSessionHistoryMessages } from "./attempt-context.js";
 import { requestParams } from "./run-attempt-continuity.test-support.js";
@@ -92,7 +92,7 @@ describe("Codex bounded assistant continuity", () => {
         ...assistantMessage(answer, timestamp + 2),
         provider: "aurotrone",
         model: "delivery-mirror",
-        oDeliveryMirror: {
+        aurotroneDeliveryMirror: {
           kind: "message-tool-source-reply",
           sourceTurnId,
           toolCallId: "send",
@@ -102,8 +102,8 @@ describe("Codex bounded assistant continuity", () => {
       const progress = {
         ...receipt,
         content: [{ type: "text" as const, text: "Working on it." }],
-        oDeliveryMirror: {
-          ...receipt.oDeliveryMirror,
+        aurotroneDeliveryMirror: {
+          ...receipt.aurotroneDeliveryMirror,
           toolCallId: "progress",
           final: false,
         },
@@ -166,11 +166,11 @@ describe("Codex bounded assistant continuity", () => {
         ...(source === "exec"
           ? { provenance: { kind: "internal_system", sourceTool: "exec" } }
           : {}),
-        __o: { mirrorIdentity: `turn-${i}:prompt` },
+        __aurotrone: { mirrorIdentity: `turn-${i}:prompt` },
       };
       const answer = {
         ...assistantMessage(reply, 2 * i + 1),
-        __o: { mirrorIdentity: `turn-${i}:assistant` },
+        __aurotrone: { mirrorIdentity: `turn-${i}:assistant` },
       };
       manager.appendMessage(prompt);
       manager.appendMessage(answer);
@@ -239,7 +239,7 @@ describe("Codex bounded assistant continuity", () => {
     const explanation = "Migrate the blue database first, verify the checksum, then switch reads.";
     const mirroredAnswer = {
       ...assistantMessage(explanation, 20),
-      __o: { mirrorIdentity: "codex-app-server:prior-answer" },
+      __aurotrone: { mirrorIdentity: "codex-app-server:prior-answer" },
     };
     manager.appendMessage(mirroredAnswer);
     const history = await readMirroredSessionHistoryMessages({ ...params, agentId: "main" });
@@ -346,7 +346,7 @@ describe("Codex bounded assistant continuity", () => {
       inputProvenance: { kind: "inter_session", sourceTool: "sessions_send" },
     });
     const wrappedPluginSystemContext = (text: string) =>
-      `---\n\nO plugin-injected system context. This block is not workspace file content.\n\n${text}\n\n---`;
+      `---\n\nAurotrone plugin-injected system context. This block is not workspace file content.\n\n${text}\n\n---`;
     const pluginSystemContexts = `${wrappedPluginSystemContext("pre system")}\n\n${wrappedPluginSystemContext("post system")}`;
     const developerInstructions = requestParams(harness, "thread/start").developerInstructions;
     assert(typeof developerInstructions === "string");

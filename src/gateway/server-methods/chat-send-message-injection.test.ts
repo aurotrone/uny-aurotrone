@@ -56,10 +56,10 @@ import { prepareSessionParticipantInput } from "../../sessions/session-participa
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { expectPartialCall } from "../../test-utils/expect-partial-call.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setGatewayDedupeEntry } from "../agent-turn/agent-job.js";
 import type { ChatImageContent } from "../chat-attachments.js";
 import { broadcastChatError, broadcastChatFinal } from "./chat-broadcast.js";
@@ -220,10 +220,10 @@ describe("createChatSendMessageInjectionStarter admission fence", () => {
       const { mode, legacy, delivery } = scenario;
       const modelMismatch = "modelMismatch" in scenario;
       const grant = "grant" in scenario ? scenario.grant : undefined;
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const entry = { sessionId: "session-1", updatedAt: 1 };
         const sessionKey = "agent:main:dashboard:task-surface";
-        const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+        const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
         await upsertSessionEntryCore({ agentId: "main", sessionKey, storePath }, entry);
         const operation = createReplyOperation({
           sessionKey,
@@ -389,11 +389,11 @@ describe("createChatSendMessageInjectionStarter admission fence", () => {
           ).resolves.toMatchObject({ kind: "prepared" });
           const failedStore = state.statePath(
             "delivery",
-            "agents/main/agent/o-agent.sqlite",
+            "agents/main/agent/aurotrone-agent.sqlite",
           );
           if (delivery === "unreadable") {
             await state.writeText(
-              "delivery/agents/main/agent/o-agent.sqlite",
+              "delivery/agents/main/agent/aurotrone-agent.sqlite",
               "unreadable session database",
             );
           }
@@ -437,10 +437,10 @@ describe("createChatSendMessageInjectionStarter admission fence", () => {
   it.for(["normal", "source canceled", "backend unavailable", "backend replaced"] as const)(
     "rechecks collaborative admission after awaited projection: %s",
     async (change, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const initial = { sessionId: "session-1", updatedAt: 1 };
         const sessionKey = `agent:main:dashboard:projection-${change.replaceAll(" ", "-")}`;
-        const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+        const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
         const scope = { agentId: "main", sessionKey, storePath };
         await upsertSessionEntryCore(scope, initial);
         const refusal = new Error("source canceled during projection");
@@ -575,9 +575,9 @@ describe("createChatSendMessageInjectionStarter admission fence", () => {
   );
 
   it("keeps ordinary and retried inputs queued when session execution metadata is unreadable", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = await state.writeText(
-        "agents/main/agent/o-agent.sqlite",
+        "agents/main/agent/aurotrone-agent.sqlite",
         "unreadable session database",
       );
       const params = makeStarterParams({
@@ -829,7 +829,7 @@ describe("createChatSendMessageInjectionStarter", () => {
   it.for(["answer", "denied", "progress"] as const)(
     "uses the queued target's question policy: %s",
     async (policy, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const params = makeSteerStarterParams({ body: "Keep the direction." });
         params.replaceQuestion = vi.fn();
         if (policy === "progress") {
@@ -911,7 +911,7 @@ describe("createChatSendMessageInjectionStarter", () => {
   it.each([true, false])(
     "preserves the original image and recording order through an accepted steer (image first: %s)",
     async (imageFirst) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { session } = await createTestSession();
         onTestFinished(() => session.dispose());
         const admission = vi.spyOn(session.agent, "admitSteeringMessage");
@@ -969,7 +969,7 @@ describe("createChatSendMessageInjectionStarter", () => {
   );
 
   it("retains the original queued image through native hydration", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const image = {
         type: "image" as const,
         mimeType: "image/png",

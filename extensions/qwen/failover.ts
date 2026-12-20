@@ -1,7 +1,7 @@
 import type {
   ProviderFailoverErrorContext,
   ProviderPlugin,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 
 export const classifyQwenFailoverReason: NonNullable<ProviderPlugin["classifyFailoverReason"]> = (
   context: ProviderFailoverErrorContext,

@@ -19,7 +19,7 @@ const ServiceUrlSchema = z
   .trim()
   .refine(isServiceUrl, "must be an https URL (http only for localhost testbeds)");
 
-export const GatewayOIdConfigSchema = z.strictObject({
+export const GatewayAurotroneIdConfigSchema = z.strictObject({
   enabled: z.boolean().optional(),
   protocol: z.enum(["v1", "v2"]).optional(),
   issuerUrl: ServiceUrlSchema.optional(),

@@ -36,7 +36,7 @@ suite.define(() => {
           const record = (ids: string[]) =>
             sibling.evaluate(
               (entries) =>
-                localStorage.setItem("o.control.lobsterdex.v1", JSON.stringify(entries)),
+                localStorage.setItem("aurotrone.control.lobsterdex.v1", JSON.stringify(entries)),
               ids,
             );
           const count = page.locator(".lobsterdex-page__count");
@@ -71,7 +71,7 @@ suite.define(() => {
         await installMockGateway(page);
         await page.addInitScript(() => {
           localStorage.setItem(
-            "o.control.lobsterdex.v1",
+            "aurotrone.control.lobsterdex.v1",
             JSON.stringify({
               crimson: { name: "Copper", firstSeenAt: 1780704000000, shinySeenAt: 1785715200000 },
               blue: { name: "Harbor Keeper of the Northern Sound", firstSeenAt: 1783123200000 },
@@ -116,7 +116,7 @@ suite.define(() => {
             }),
           )
           .toBe(true);
-        const cards = page.locator("o-lobsterdex-page article");
+        const cards = page.locator("aurotrone-lobsterdex-page article");
         expect(await cards.getByRole("button", { name: "Copy link", exact: true }).count()).toBe(0);
       },
     );

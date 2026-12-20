@@ -51,8 +51,8 @@ export type InstallHooksResult =
     };
 
 export const HOOK_INSTALL_ERROR_CODE = {
-  MISSING_AUROTRONE_HOOKS: "missing_o_hooks",
-  EMPTY_AUROTRONE_HOOKS: "empty_o_hooks",
+  MISSING_AUROTRONE_HOOKS: "missing_aurotrone_hooks",
+  EMPTY_AUROTRONE_HOOKS: "empty_aurotrone_hooks",
 } as const;
 
 export type { HookNpmIntegrityDriftParams };
@@ -366,7 +366,7 @@ async function installHookPackageFromDir(
   if (!Array.isArray(hooks)) {
     return {
       ok: false,
-      error: "package.json missing o.hooks",
+      error: "package.json missing aurotrone.hooks",
       code: HOOK_INSTALL_ERROR_CODE.MISSING_AUROTRONE_HOOKS,
     };
   }
@@ -374,7 +374,7 @@ async function installHookPackageFromDir(
   if (hookEntries.length === 0) {
     return {
       ok: false,
-      error: "package.json o.hooks is empty",
+      error: "package.json aurotrone.hooks is empty",
       code: HOOK_INSTALL_ERROR_CODE.EMPTY_AUROTRONE_HOOKS,
     };
   }
@@ -411,7 +411,7 @@ async function installHookPackageFromDir(
     if (!runtime.isPathInside(params.packageDir, hookDir)) {
       return {
         ok: false,
-        error: `o.hooks entry escapes package directory: ${entry}`,
+        error: `aurotrone.hooks entry escapes package directory: ${entry}`,
       };
     }
     await validateHookDir(hookDir);
@@ -422,7 +422,7 @@ async function installHookPackageFromDir(
     ) {
       return {
         ok: false,
-        error: `o.hooks entry resolves outside package directory: ${entry}`,
+        error: `aurotrone.hooks entry resolves outside package directory: ${entry}`,
       };
     }
     const hookName = await resolveHookNameFromDir(hookDir);
@@ -514,7 +514,7 @@ async function installHooksFromArchive(
 
   return await runtime.withExtractedArchiveRoot({
     archivePath,
-    tempDirPrefix: "o-hook-",
+    tempDirPrefix: "aurotrone-hook-",
     timeoutMs,
     workTimeoutMs,
     logger,
@@ -552,7 +552,7 @@ export async function installHooksFromNpmSpec(
   if (!parsedSpec.ok) {
     return parsedSpec;
   }
-  return await runtime.withInstallWorkspace("o-hook-pack-", async (tmpDir) => {
+  return await runtime.withInstallWorkspace("aurotrone-hook-pack-", async (tmpDir) => {
     const packed = await runtime.packNpmSpecToArchive({
       spec: spec.trim(),
       timeoutMs,

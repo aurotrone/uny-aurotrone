@@ -1,13 +1,13 @@
 import process from "node:process";
-import { parseDateFirstTimestampMs } from "o/plugin-sdk/number-runtime";
+import { parseDateFirstTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   SessionCatalogContinueProviderResult,
   SessionUpstreamActivity,
   SessionUpstreamProbe,
-} from "o/plugin-sdk/session-catalog";
-import { readSessionCatalogJsonlActivity } from "o/plugin-sdk/session-catalog-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { readSessionCatalogJsonlActivity } from "aurotrone/plugin-sdk/session-catalog-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { piMessageText, readPiSessionFileBaseline } from "./pi-session-store.js";
 
 function readFilePath(probe: SessionUpstreamProbe): string | undefined {

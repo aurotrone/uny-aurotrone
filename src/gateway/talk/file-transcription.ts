@@ -2,15 +2,15 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { normalizeMediaProviderId } from "../../../packages/media-understanding-common/src/provider-id.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir } from "../../agents/agent-scope-config.js";
-import type { OConfig } from "../../config/types.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import type { AurotroneConfig } from "../../config/types.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import type { MediaUnderstandingProvider } from "../../media-understanding/provider-types.js";
 import type { RealtimeTranscriptionSessionCallbacks } from "../../realtime-transcription/provider-types.js";
 import { resolveTalkSessionAgentId } from "../../talk/agent-target.js";
 import { mulawToPcmInto } from "../../talk/audio-codec.js";
 
 export type TalkFileTranscriptionConfig = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;
@@ -22,7 +22,7 @@ export type TalkFileTranscriptionConfig = {
 };
 
 export async function resolveTalkFileTranscriptionConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId?: string,
 ): Promise<TalkFileTranscriptionConfig | undefined> {
   if (!cfg.tools?.media?.models?.length || cfg.tools.media.audio?.enabled === false) {
@@ -160,7 +160,7 @@ export function createTalkFileTranscriptionSession(
       const audio = Buffer.concat(chunks, bytes);
       chunks.length = 0;
       bytes = 0;
-      const root = resolvePreferredOTmpDir();
+      const root = resolvePreferredAurotroneTmpDir();
       await fs.mkdir(root, { recursive: true, mode: 0o700 });
       const directory = await fs.mkdtemp(path.join(root, "talk-stt-"));
       try {

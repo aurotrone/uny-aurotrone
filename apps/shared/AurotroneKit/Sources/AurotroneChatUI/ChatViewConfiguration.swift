@@ -2,20 +2,20 @@ import SwiftUI
 
 extension EnvironmentValues {
     #if os(iOS)
-    @Entry public var AurotroneChatPluginTile: (@MainActor (String, String) -> AnyView)?
+    @Entry public var openAuroChatPluginTile: (@MainActor (String, String) -> AnyView)?
     #endif
-    @Entry public var AurotroneChatIsObscured: Bool = false
-    @Entry public var AurotroneChatWrapCodeLines: Bool = false
-    @Entry public var AurotroneChatUsesFloatingComposer = false
-    @Entry public var AurotroneChatFloatingHeader: AnyView?
-    @Entry public var AurotroneOpenChildChat: (@MainActor (String, String) -> Void)?
-    @Entry public var AurotroneChatComposerAccessory: AnyView?
-    @Entry public var AurotroneChatStatusBarInset: CGFloat = 0
-    @Entry public var AurotroneChatInteractionsDisabled = false
-    @Entry public var AurotroneChatDraftIdentity: AnyView?
-    @Entry public var AurotroneChatShowsDisconnectNotice = true
+    @Entry public var openAuroChatIsObscured: Bool = false
+    @Entry public var openAuroChatWrapCodeLines: Bool = false
+    @Entry public var openAuroChatUsesFloatingComposer = false
+    @Entry public var openAuroChatFloatingHeader: AnyView?
+    @Entry public var openAuroOpenChildChat: (@MainActor (String, String) -> Void)?
+    @Entry public var openAuroChatComposerAccessory: AnyView?
+    @Entry public var openAuroChatStatusBarInset: CGFloat = 0
+    @Entry public var openAuroChatInteractionsDisabled = false
+    @Entry public var openAuroChatDraftIdentity: AnyView?
+    @Entry public var openAuroChatShowsDisconnectNotice = true
     /// Pulling the transcript past its end opens this; nil turns the pull off.
-    @Entry public var AurotroneChatEndPull: OChatEndPull?
+    @Entry public var openAuroChatEndPull: AurotroneChatEndPull?
 }
 
 /// The transcript's visible height, between the chat header and the composer. The composer's slash panel sits
@@ -45,7 +45,7 @@ final class ChatTranscriptRoom {
 struct ChatSlashPanelAnchor: PreferenceKey {
     struct Presentation {
         let editor: Anchor<CGRect>
-        let composer: OChatComposer
+        let composer: AurotroneChatComposer
     }
 
     static var defaultValue: Presentation? {
@@ -87,7 +87,7 @@ struct ChatSafeAreaBar<Bar: View>: ViewModifier {
     }
 }
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     func focusDraft() {
         guard self.isComposerEnabled, self.interactionEnabled else { return }
         self.isFocused = true
@@ -96,8 +96,8 @@ extension OChatComposer {
 
 /// Only an explicitly requested draft takes focus, after the covering drawer finishes closing.
 struct ChatNewDraftFocus: ViewModifier {
-    @Environment(\.AurotroneChatIsObscured) private var isObscured
-    let composer: OChatComposer
+    @Environment(\.openAuroChatIsObscured) private var isObscured
+    let composer: AurotroneChatComposer
 
     func body(content: Content) -> some View {
         let model = self.composer.viewModel
@@ -123,7 +123,7 @@ struct ChatTranscriptNoticeInset<Banner: View>: ViewModifier {
     }
 }
 
-public struct OChatDisplayOptions: OptionSet, Sendable {
+public struct AurotroneChatDisplayOptions: OptionSet, Sendable {
     public let rawValue: UInt8
 
     public init(rawValue: UInt8) {
@@ -142,9 +142,9 @@ public struct OChatDisplayOptions: OptionSet, Sendable {
     }
 }
 
-extension OChatDisplayOptions {
+extension AurotroneChatDisplayOptions {
     /// What the View switches decide before the row's own content does; nil leaves it to the content.
-    func presetVisibility(of message: OChatMessage, activeRunIDs: Set<String>) -> Bool? {
+    func presetVisibility(of message: AurotroneChatMessage, activeRunIDs: Set<String>) -> Bool? {
         if self.contains(.hidesFinishedCommentary), message.streamSegmentID != nil,
            !(message.workRunID.map(activeRunIDs.contains) ?? false)
         {
@@ -160,7 +160,7 @@ extension OChatDisplayOptions {
     }
 }
 
-extension OChatView {
+extension AurotroneChatView {
     public enum Style {
         case standard
         case onboarding
@@ -241,7 +241,7 @@ func chatErrorToastText(_ errorText: String?, transcriptHasContent: Bool) -> Str
     guard transcriptHasContent,
           let text = ChatPayloadDecoding.trimmedNonEmptyString(errorText),
           !chatErrorIsDisconnected(text),
-          text != OChatTransportUpgradeMessage.progressCardAgentScope
+          text != AurotroneChatTransportUpgradeMessage.progressCardAgentScope
     else { return nil }
     return text
 }
@@ -253,10 +253,10 @@ struct ChatColumnLayout: Equatable {
     #if os(iOS)
     /// The safe-area bar travels with the keyboard; count the surface's inset toward the gap.
     @MainActor static func keyboardPadding(
-        style: OChatView.Style, chrome: OChatView.ComposerChrome, visible: Bool) -> CGFloat
+        style: AurotroneChatView.Style, chrome: AurotroneChatView.ComposerChrome, visible: Bool) -> CGFloat
     {
         guard visible, UIDevice.current.userInterfaceIdiom == .phone else { return 0 }
-        let inset = OChatComposer.surfaceInset(style: style, chrome: chrome)
+        let inset = AurotroneChatComposer.surfaceInset(style: style, chrome: chrome)
         return max(0, Self.compactMargin / 2 - inset)
     }
     #endif
@@ -285,7 +285,7 @@ struct ChatColumnLayout: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var AurotroneChatColumn = ChatColumnLayout(paneWidth: 0)
+    @Entry var openAuroChatColumn = ChatColumnLayout(paneWidth: 0)
 }
 
 extension View {

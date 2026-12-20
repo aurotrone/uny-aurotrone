@@ -1,22 +1,22 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AndroidScreenshotFixture
-import ai.o.app.AndroidScreenshotScene
-import ai.o.app.AppearanceTextScale
-import ai.o.app.AppearanceThemeMode
-import ai.o.app.HomeDestination
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.SecurePrefs
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.i18n.NativeStringResources
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.AuroTypography
+import ai.aurotrone.app.AndroidScreenshotFixture
+import ai.aurotrone.app.AndroidScreenshotScene
+import ai.aurotrone.app.AppearanceTextScale
+import ai.aurotrone.app.AppearanceThemeMode
+import ai.aurotrone.app.HomeDestination
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.i18n.NativeStringResources
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.AuroTypography
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -314,7 +314,7 @@ class ScreenTypographyLayoutTest {
   fun appTextSizeReachesTheNativeMessageReaderTitle() {
     model.setAppearanceTextScale(AppearanceTextScale.Largest)
     showApp {
-      ai.o.app.ui.chat
+      ai.aurotrone.app.ui.chat
         .ChatTextReaderDialog("Reader body", "Native reader scale", "Done", {})
     }
     val layouts = mutableListOf<TextLayoutResult>()
@@ -522,7 +522,7 @@ class ScreenTypographyLayoutTest {
     show { SettingsDetailScreen(model, SettingsRoute.Profile, onBack = {}) }
     capture("profile-detail-dark")
     assertTextStyle("Profile", type.display)
-    assertTextStyle("How this phone appears to O.", type.body)
+    assertTextStyle("How this phone appears to Aurotrone.", type.body)
     composeRule.onNodeWithText("Save Profile").assertIsDisplayed()
   }
 
@@ -565,7 +565,7 @@ class ScreenTypographyLayoutTest {
         val scale by model.appearanceTextScale.collectAsState()
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-          OTheme(textScale = scale) {
+          AurotroneTheme(textScale = scale) {
             AuroDesignTheme {
               type = AuroTheme.type
               content()

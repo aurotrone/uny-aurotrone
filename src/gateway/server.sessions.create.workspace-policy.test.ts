@@ -41,7 +41,7 @@ import {
 
 let gitWorkspaceTemplate: string;
 const { createSessionStoreDir, openClient } = setupSessionCreateTestHarness(async (makeTempDir) => {
-  gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("o-session-git-template-"));
+  gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("aurotrone-session-git-template-"));
 });
 const execFileAsync = promisify(execFile);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -212,7 +212,7 @@ test.each([
 ] as const)(
   "sessions.create rejects %s cwd without creating state",
   async (kind, code, message) => {
-    const root = tempDirs.make("o-session-cwd-");
+    const root = tempDirs.make("aurotrone-session-cwd-");
     const workspace = path.join(root, "workspace");
     let cwd = path.join(root, kind === "file" ? "workspace.txt" : "outside");
     await fs.mkdir(workspace);
@@ -251,7 +251,7 @@ test.each([
 test.each(["operator.admin", "operator.write"])(
   "sessions.create canonicalizes sandbox workspace aliases for %s",
   async (scope) => {
-    const root = tempDirs.make("o-session-cwd-workspace-");
+    const root = tempDirs.make("aurotrone-session-cwd-workspace-");
     const workspace = path.join(root, "workspace");
     const alias = path.join(root, "alias");
     const cwd = path.join(workspace, "packages", "app");
@@ -276,7 +276,7 @@ test.each(["operator.admin", "operator.write"])(
 );
 
 test("an ordinary session created through a workspace alias can adopt without accepting another cwd", async () => {
-  const root = tempDirs.make("o-session-adopt-alias-");
+  const root = tempDirs.make("aurotrone-session-adopt-alias-");
   const workspace = path.join(root, "workspace");
   const alias = path.join(root, "alias");
   const other = path.join(root, "other");
@@ -410,7 +410,7 @@ test("an ordinary session created through a workspace alias can adopt without ac
 });
 
 test("sessions.create requires admin for full permission mode", async () => {
-  const workspace = tempDirs.make("o-session-full-mode-");
+  const workspace = tempDirs.make("aurotrone-session-full-mode-");
   testState.agentConfig = { workspace };
   using writer = await openWorkspaceClient(workspace, "operator.write", "writer");
   using admin = await openWorkspaceClient(workspace, "operator.admin", "admin");
@@ -429,7 +429,7 @@ test("sessions.create requires admin for full permission mode", async () => {
 });
 
 test("sessions.create names a non-git requested cwd when refusing a worktree", async () => {
-  const cwd = await makeNonGitTempDir("o-session-direct-cwd-");
+  const cwd = await makeNonGitTempDir("aurotrone-session-direct-cwd-");
   const created = await createSession({ cwd, worktree: true });
   expectInvalid(created, `requested working directory is not a git checkout: ${cwd}`);
 });
@@ -441,7 +441,7 @@ test.each([
 ] as const)(
   "sessions.create reset-in-place reports cleanup truth for $name",
   async ({ outcome }) => {
-    await using fixture = await setupResetWorktree("o-reset-retained-worktree-");
+    await using fixture = await setupResetWorktree("aurotrone-reset-retained-worktree-");
     using diagnosticLogging = vi.spyOn(sessionLog, "isEnabled");
     diagnosticLogging.mockReturnValue(false);
     using warnSpy = vi.spyOn(sessionLog, "warn").mockImplementation(() => {});
@@ -495,7 +495,7 @@ test.each([
 );
 
 test("sessions.create reset-in-place detaches the prior worktree permission boundary", async () => {
-  await using fixture = await setupResetWorktree("o-reset-session-worktree-", {
+  await using fixture = await setupResetWorktree("aurotrone-reset-session-worktree-", {
     primary: "openai/current-model",
   });
   const { workspace, storePath, scope } = fixture;
@@ -588,7 +588,7 @@ test("sessions.create reset-in-place detaches the prior worktree permission boun
 });
 
 test("an open Files editor cannot save into a replacement managed workspace", async () => {
-  await using fixture = await setupResetWorktree("o-files-source-reset-");
+  await using fixture = await setupResetWorktree("aurotrone-files-source-reset-");
   const editor = await openWorkspaceEditor(fixture);
   const staleSave = () => editor.save("draft from the original workspace\n");
   const sourceChanged = { error: { details: { type: "session_file_source_changed" } } };
@@ -616,7 +616,7 @@ test("an open Files editor cannot save into a replacement managed workspace", as
 });
 
 test("sessions.create rejects worktrees for agent workspaces without a commit", async () => {
-  const workspace = await makeNonGitTempDir("o-session-unborn-workspace-");
+  const workspace = await makeNonGitTempDir("aurotrone-session-unborn-workspace-");
   await execFileAsync("git", ["init", workspace]);
   testState.agentConfig = { workspace };
   await createSessionStoreDir();
@@ -631,7 +631,7 @@ test("sessions.create rejects worktrees for agent workspaces without a commit", 
 });
 
 test("an explicit cwd reset refuses the previous managed file source", async () => {
-  await using fixture = await setupResetWorktree("o-files-explicit-cwd-");
+  await using fixture = await setupResetWorktree("aurotrone-files-explicit-cwd-");
   const editor = await openWorkspaceEditor(fixture);
   const { worktree: original, opened } = editor;
   const replacement = path.join(fixture.workspace, "replacement");

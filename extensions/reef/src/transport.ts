@@ -1,10 +1,10 @@
-import { toStringifiedError as asError } from "o/plugin-sdk/error-runtime";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { toStringifiedError as asError } from "aurotrone/plugin-sdk/error-runtime";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { sha256Hex, signDeviceRequest, utf8 } from "../protocol/index.js";
 import type { Envelope, SignedReceipt } from "../protocol/index.js";
 import { ReefRelayUnavailableError, redactReefRelayErrorMessage } from "./transport-errors.js";
@@ -37,7 +37,7 @@ export class ReefProtocolCompatibilityError extends ReefRelayError {
   constructor(
     status: 400 | 409,
     code: "invalid_request" | "client_upgrade_required",
-    readonly upgradeRequired: "reef-relay" | "o-client",
+    readonly upgradeRequired: "reef-relay" | "aurotrone-client",
     message: string,
   ) {
     super(status, message, code);
@@ -172,7 +172,7 @@ export class ReefTransportClient {
           throw new ReefProtocolCompatibilityError(
             409,
             error.code,
-            "o-client",
+            "aurotrone-client",
             "Aurotrone is outdated for this Reef relay. Update Aurotrone, then approve the fresh pairing challenge again.",
           );
         }

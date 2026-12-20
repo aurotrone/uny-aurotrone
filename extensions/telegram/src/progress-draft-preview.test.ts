@@ -1,4 +1,4 @@
-import { buildChannelProgressDraftLineForEntry as lineFor } from "o/plugin-sdk/channel-outbound";
+import { buildChannelProgressDraftLineForEntry as lineFor } from "aurotrone/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 import { renderTelegramProgressDraftPreview as renderPreview } from "./progress-draft-preview.js";
 

@@ -6,7 +6,7 @@ import {
   WorkspaceAliasRepointedError,
   WorkspaceVanishedError,
 } from "../../agents/workspace-state-identity.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildGetReplyCtx, registerGetReplyRuntimeOverrides } from "./get-reply.test-fixtures.js";
 import "./get-reply.test-runtime-mocks.js";
 import type { InternalGetReplyOptions } from "./get-reply.types.js";
@@ -53,7 +53,7 @@ it.each([
 
 it("rejects queued reply preparation after abort without workspace effects", async ({ signal }) => {
   vi.stubEnv("AUROTRONE_TEST_FAST", "0");
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     layout: "state-only",
     prefix: "reply-workspace-authority-",
   });

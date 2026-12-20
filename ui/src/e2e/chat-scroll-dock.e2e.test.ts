@@ -266,7 +266,7 @@ suite.define(() => {
     const runId = "dock-growing-run";
     const runMessage = (id: string, seq: number, fields: Record<string, unknown>) => ({
       timestamp: Date.now(),
-      __o: { id, runId, seq },
+      __aurotrone: { id, runId, seq },
       ...fields,
     });
     const runHistory: unknown[] = [
@@ -275,7 +275,7 @@ suite.define(() => {
         role: "user",
         content: "Inspect the workspace",
         timestamp: baseTs + 50,
-        __o: { id: "dock-user", idempotencyKey: `${runId}:user`, seq: 31 },
+        __aurotrone: { id: "dock-user", idempotencyKey: `${runId}:user`, seq: 31 },
       },
       runMessage("dock-commentary", 32, {
         role: "assistant",
@@ -371,7 +371,7 @@ suite.define(() => {
         runMessage(`dock-progress-${step}`, 34 + step * 2, {
           role: "assistant",
           content: [{ type: "text", text }],
-          oStreamFallback: {
+          aurotroneStreamFallback: {
             replacementText: text,
             source: "segment",
             itemId: `dock-progress-${step}`,

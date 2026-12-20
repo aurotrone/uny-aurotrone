@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { REDACTED_SENTINEL } from "../config/redact-sentinel.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import {
@@ -11,7 +11,7 @@ import {
   resolveGatewayProbeTarget,
 } from "./probe-auth.js";
 
-type Gateway = NonNullable<OConfig["gateway"]>;
+type Gateway = NonNullable<AurotroneConfig["gateway"]>;
 type Input = Parameters<typeof resolveGatewayProbeAuthSafeWithSecretInputs>[0];
 type Auth = Awaited<ReturnType<typeof resolveGatewayProbeAuthSafeWithSecretInputs>>["auth"];
 type ProbeCase = [string, Input, Auth, string[]?];
@@ -22,7 +22,7 @@ const AMBIENT_AUTH = {
   AUROTRONE_GATEWAY_PASSWORD: "ambient-password",
 };
 const ref = (id: string) => ({ source: "env" as const, provider: "default", id });
-const config = (gateway: Gateway): OConfig => ({
+const config = (gateway: Gateway): AurotroneConfig => ({
   gateway,
   secrets: { providers: { default: { source: "env" } } },
 });
@@ -108,9 +108,9 @@ describe("newer state database schema", () => {
   const tempDirs = useStateDatabaseTempDirs();
   const STORE_TOKEN = { source: "store" as const, provider: "default", id: "GATEWAY_TOKEN" };
   function createNewerSchemaStateDir(): string {
-    const stateDir = tempDirs.make("o-probe-auth-");
+    const stateDir = tempDirs.make("aurotrone-probe-auth-");
     fs.mkdirSync(path.join(stateDir, "state"));
-    using database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"));
+    using database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
     database.exec(
       "CREATE TABLE schema_meta (meta_key TEXT PRIMARY KEY, app_version TEXT NOT NULL);" +
         "INSERT INTO schema_meta (meta_key, app_version) VALUES ('primary', '2099.1.1');" +

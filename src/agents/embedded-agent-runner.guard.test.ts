@@ -1,17 +1,17 @@
 import { readFileSync } from "node:fs";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFileBackedSessionManagerForTest } from "../../test/helpers/session-manager-file-fixture.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { makeUserMessage } from "../../test/helpers/user-message.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   attachRuntimePromptMediaFacts,
   readRuntimePromptMediaFacts,
@@ -224,7 +224,7 @@ describe("guardSessionManager integration", () => {
       preparedUserTurnMessage: makeUserMessage("prepared previous turn", 2),
       prepareAssistantTranscriptMessage: (message) => ({
         ...message,
-        oDelivery: { mediaUrls: ["./previous.png"] },
+        aurotroneDelivery: { mediaUrls: ["./previous.png"] },
       }),
       ...previous,
     });
@@ -244,7 +244,7 @@ describe("guardSessionManager integration", () => {
     await Promise.all([pending, queued, queuedAssistant]);
 
     expect(getMessages(sm)).toMatchObject([
-      { role: "assistant", display: false, __o: { runId: "previous" } },
+      { role: "assistant", display: false, __aurotrone: { runId: "previous" } },
       {
         role: "user",
         content: "prepared previous turn",
@@ -254,8 +254,8 @@ describe("guardSessionManager integration", () => {
       {
         role: "assistant",
         display: false,
-        __o: { runId: "previous" },
-        oDelivery: { mediaUrls: ["./previous.png"] },
+        __aurotrone: { runId: "previous" },
+        aurotroneDelivery: { mediaUrls: ["./previous.png"] },
       },
     ]);
     expect(previous.onMessagePersisted).toHaveBeenCalledTimes(3);
@@ -282,7 +282,7 @@ describe("guardSessionManager integration", () => {
     );
     const prepared = {
       ...makeUserMessage("already durable", 1),
-      __o: { senderName: "Alice" },
+      __aurotrone: { senderName: "Alice" },
     };
     const onUserMessagePersistenceSuppressed = vi.fn();
     const { sm, appendMessage } = createGuard({
@@ -336,7 +336,7 @@ describe("guardSessionManager integration", () => {
     expect(getMessages(sm)[1]).toMatchObject({
       role: "toolResult",
       display: false,
-      __o: { runId: "private-run" },
+      __aurotrone: { runId: "private-run" },
     });
     expect(onMessagePersisted).toHaveBeenCalledOnce();
   });
@@ -346,7 +346,7 @@ describe("guardSessionManager integration", () => {
     (role) => {
       const prepared: PersistedUserTurnMessage = {
         ...makeUserMessage("private", 1),
-        __o: {
+        __aurotrone: {
           senderId: "person",
           senderIdentity: { type: "profile", id: "person" },
           senderIsOwner: true,
@@ -360,7 +360,7 @@ describe("guardSessionManager integration", () => {
       };
       const replacement =
         role === "user"
-          ? { role, content: "redacted", timestamp: 2, __o: { hookOwned: true } }
+          ? { role, content: "redacted", timestamp: 2, __aurotrone: { hookOwned: true } }
           : makeAgentAssistantMessage({ content: text("rewritten") });
       installWriteHook(() => ({ message: replacement }));
       expect(runAgentHarnessBeforeMessageWriteHook({ message: prepared })).toEqual(replacement);
@@ -368,7 +368,7 @@ describe("guardSessionManager integration", () => {
       appendMessage(makeUserMessage("runtime", 3));
       expect(getMessages(sm)).toEqual([
         role === "user"
-          ? { ...replacement, __o: { hookOwned: true, senderIsOwner: true } }
+          ? { ...replacement, __aurotrone: { hookOwned: true, senderIsOwner: true } }
           : replacement,
       ]);
     },
@@ -379,7 +379,7 @@ describe("guardSessionManager integration", () => {
     (mode) => {
       installWriteHook((event) => {
         const message = (event as { message: PersistedUserTurnMessage }).message;
-        const metadata = message["__o"]!;
+        const metadata = message["__aurotrone"]!;
         if (mode === "in-place") {
           (metadata.senderIdentity as { id: string }).id = "forged";
         }
@@ -392,7 +392,7 @@ describe("guardSessionManager integration", () => {
       const recorder = createUserTurnTranscriptRecorder({
         message: {
           ...makeUserMessage("queued", 1),
-          __o: {
+          __aurotrone: {
             senderId: "author",
             senderIsOwner: true,
             ...(mode === "forge" ? {} : { senderIdentity: identity }),
@@ -403,17 +403,17 @@ describe("guardSessionManager integration", () => {
       const { sm } = createGuard();
       sm.appendMessage(queuedRuntime(recorder, "runtime", 2));
       expect(getMessages(sm)[0]).toMatchObject({
-        __o: { senderId: "author", senderIsOwner: true },
+        __aurotrone: { senderId: "author", senderIsOwner: true },
       });
       expect(
-        (getMessages(sm)[0] as PersistedUserTurnMessage)["__o"]?.senderIdentity,
+        (getMessages(sm)[0] as PersistedUserTurnMessage)["__aurotrone"]?.senderIdentity,
       ).toEqual(mode === "retain" ? { type: "profile", id: "author" } : undefined);
       expect(recorder.hasPersisted()).toBe(true);
     },
   );
 
   it("commits queued group sender metadata to JSONL and completes its recorder", () => {
-    const dir = tempDirs.make("o-queued-group-turn-");
+    const dir = tempDirs.make("aurotrone-queued-group-turn-");
     const sessionManager = createFileBackedSessionManagerForTest(dir, dir);
     const sessionFile = expectDefined(sessionManager.getSessionFile(), "session file");
     const recorder = createUserTurnTranscriptRecorder({
@@ -438,7 +438,7 @@ describe("guardSessionManager integration", () => {
     expect(entries.find((entry) => entry.message?.role === "user")?.message).toMatchObject({
       role: "user",
       content: "visible group prompt",
-      __o: {
+      __aurotrone: {
         senderId: "user-42",
         senderName: "Ada",
         senderUsername: "ada42",
@@ -478,7 +478,7 @@ describe("guardSessionManager integration", () => {
       role: "user",
       content: text("blocked"),
       timestamp: 124,
-      __o: { beforeAgentRunBlocked: { blockedBy: "test", blockedAt: 123 } },
+      __aurotrone: { beforeAgentRunBlocked: { blockedBy: "test", blockedAt: 123 } },
     } as AgentMessage;
     appendMessage(structuredClone(blocked));
     appendMessage({ role: "user", content: "runtime prompt" } as AgentMessage);
@@ -502,7 +502,7 @@ describe("guardSessionManager integration", () => {
         logging: {
           redactPatterns: [String.raw`([\w]|[-.])+@([\w]|[-.])+\.\w+`],
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       skipBeforeMessageWriteHooks: true,
     });
     const assistantContent = [

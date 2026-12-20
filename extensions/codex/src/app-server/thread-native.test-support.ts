@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import http from "node:http";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type { TestContext } from "vitest";
 import type { CodexAppServerClient } from "./client.js";
 import type { createCodexNativeTestState } from "./native-app-server.test-support.js";

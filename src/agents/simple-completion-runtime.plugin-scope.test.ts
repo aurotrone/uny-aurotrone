@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { streamSimple } from "../llm/stream.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
@@ -42,11 +42,11 @@ import {
   startCompletionServer,
 } from "./simple-completion.test-support.js";
 
-const tempRoots = createSyncSuiteTempRootTracker("o-simple-completion-plugin-scope");
+const tempRoots = createSyncSuiteTempRootTracker("aurotrone-simple-completion-plugin-scope");
 type PluginFixture = ReturnType<typeof createColdPluginFixture>;
 function pluginConfig(
   plugins: PluginFixture[],
-  slots: NonNullable<OConfig["plugins"]>["slots"] = { memory: "none" },
+  slots: NonNullable<AurotroneConfig["plugins"]>["slots"] = { memory: "none" },
 ) {
   return {
     load: { paths: plugins.map((plugin) => plugin.rootDir) },
@@ -66,7 +66,7 @@ function fixtureConfig(
   baseUrl: string,
   provider: Partial<ModelProviderConfig> = {},
   others: PluginFixture[] = [],
-): OConfig {
+): AurotroneConfig {
   return completionConfig(
     fixture.providerId,
     {
@@ -113,7 +113,7 @@ function createTransportOwnerFixture(
   fs.writeFileSync(
     fixture.runtimeSource,
     `const fs = require("node:fs");
-const { getApiProvider } = require("o/plugin-sdk/llm");
+const { getApiProvider } = require("aurotrone/plugin-sdk/llm");
 const owner = ${JSON.stringify(owner)};
 const reconcileFailureMarker = ${JSON.stringify(reconcileFailureMarker)};
 fs.writeFileSync(${JSON.stringify(fixture.runtimeMarker)}, "loaded", "utf8");
@@ -201,7 +201,7 @@ it.each([
     });
     fs.writeFileSync(
       selected.runtimeSource,
-      `const { getApiProvider } = require("o/plugin-sdk/llm");
+      `const { getApiProvider } = require("aurotrone/plugin-sdk/llm");
 module.exports = {
   id: ${JSON.stringify(selected.pluginId)},
   register(api) {
@@ -247,7 +247,7 @@ module.exports = {
     let restoreDns: (() => void) | undefined;
     let dnsRevoked = false;
     try {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...fixtureConfig(selected, server.baseUrl, {
           api: stream?.startsWith("google") ? "google-generative-ai" : "openai-completions",
         }),
@@ -438,7 +438,7 @@ module.exports = {
       memory: "expensive-memory",
       contextEngine: "expensive-context",
     }),
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const modelResolver: SimpleCompletionModelResolver = async (
     provider,
     modelId,

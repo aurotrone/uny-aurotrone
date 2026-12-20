@@ -1,24 +1,24 @@
 import { ComponentType, type APIContainerComponent } from "discord-api-types/v10";
-import { resolveDefaultModelForAgent } from "o/plugin-sdk/agent-runtime";
+import { resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   resolveEffectiveAgentRuntime,
   resolveStoredModelOverrideAsync,
   serializeCommandArgs,
   type ChatCommandDefinition,
   type CommandArgs,
-} from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 import {
   getSessionEntryAsync,
   resolveStorePath,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { recordDeliveredCommandExchange } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { recordDeliveredCommandExchange } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { BaseComponentInteraction, CommandInteraction } from "../internal/discord.js";
 import { splitDiscordModelRef } from "./model-picker-preference-primitives.js";
 import {
@@ -41,7 +41,7 @@ import type { ThreadBindingManager } from "./thread-bindings.js";
 type DiscordNativeChoiceInteraction = CommandInteraction | BaseComponentInteraction;
 
 export function createDiscordModelPickerSessionReader(
-  params: { cfg: OConfig; route: ResolvedAgentRoute },
+  params: { cfg: AurotroneConfig; route: ResolvedAgentRoute },
   readConsistency?: "latest",
 ) {
   const storePath = resolveStorePath(params.cfg.session?.store, { agentId: params.route.agentId });
@@ -110,7 +110,7 @@ export function buildDiscordModelPickerNoticePayload(message: string): {
 
 export async function resolveDiscordModelPickerRoute(params: {
   interaction: DiscordNativeChoiceInteraction;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   threadBindings: ThreadBindingManager;
 }) {
@@ -126,7 +126,7 @@ export async function resolveDiscordModelPickerRoute(params: {
 
 export async function resolveDiscordNativeChoiceContext(params: {
   interaction: DiscordNativeChoiceInteraction;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   threadBindings: ThreadBindingManager;
   route?: ResolvedAgentRoute;
@@ -174,7 +174,7 @@ export async function resolveDiscordNativeChoiceContext(params: {
 }
 
 export async function resolveDiscordModelPickerCurrentModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   route: ResolvedAgentRoute;
   data: Awaited<ReturnType<typeof loadDiscordModelPickerData>>;
   sessionEntry: SessionEntry | undefined;
@@ -212,7 +212,7 @@ export function resolveDiscordModelPickerCurrentRuntime(params: {
 
 export async function replyWithDiscordModelPickerProviders(params: {
   interaction: DiscordNativeChoiceInteraction;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   command: DiscordModelPickerCommandContext;
   userId: string;
   accountId: string;

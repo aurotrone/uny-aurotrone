@@ -1,13 +1,13 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createTestPluginServiceScheduler,
   createTestPluginApi,
-} from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { notifySubscriberStoreKey, type NotifySubscription } from "./notify-state.js";
 
 // mock-isolation: Supply deterministic requests without reading real device-pair state.
-vi.mock("o/plugin-sdk/device-bootstrap", () => ({
+vi.mock("aurotrone/plugin-sdk/device-bootstrap", () => ({
   listDevicePairing: async () => ({
     pending: [{ requestId: "request-1", deviceId: "device-1", ts: 2_000 }],
   }),

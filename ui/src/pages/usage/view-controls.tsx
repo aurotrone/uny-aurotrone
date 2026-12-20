@@ -164,7 +164,7 @@ export function createUsageControls(
   );
   const partialStatus = () => (
     <span class="usage-summary-strip__status">
-      <o-tooltip
+      <aurotrone-tooltip
         open-on-click
         class={["usage-partial-notice", { "usage-partial-notice--off": !partialNotice() }]}
         role="note"
@@ -178,7 +178,7 @@ export function createUsageControls(
           {t("usage.partialShort")}
         </button>
         <span slot="content">{partialNotice()}</span>
-      </o-tooltip>
+      </aurotrone-tooltip>
     </span>
   );
   const queryBar = () => (

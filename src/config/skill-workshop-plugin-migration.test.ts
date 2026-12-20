@@ -7,12 +7,12 @@ import {
   findSkillWorkshopPolicyWriteRefusal,
   materializeSkillWorkshopPlugin,
 } from "./skill-workshop-plugin-migration.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
-const resolveWorkshopSkillsDir = (config: OConfig, agentId: string) =>
+const resolveWorkshopSkillsDir = (config: AurotroneConfig, agentId: string) =>
   resolveAgentSkillsRoot({ config, agentId, dirName: "workshop-skills" });
 
-const builtInEraConfig = (): OConfig => ({
+const builtInEraConfig = (): AurotroneConfig => ({
   plugins: {
     allow: ["diffs"],
     deny: ["skill-workshop"],
@@ -50,7 +50,7 @@ describe("materializeSkillWorkshopPlugin", () => {
     ["an entry", { entries: { "skill-workshop": { enabled: false } } }],
     ["a deny", { deny: ["skill-workshop"] }],
   ])("refuses plugins writes while %s from the built-in era is ignored", (_name, plugins) => {
-    const previousConfig: OConfig = { plugins };
+    const previousConfig: AurotroneConfig = { plugins };
     const refusal = (writesPlugins: boolean, nextConfig: unknown = previousConfig) =>
       findSkillWorkshopPolicyWriteRefusal({ previousConfig, nextConfig, writesPlugins });
 
@@ -90,7 +90,7 @@ describe("materializeSkillWorkshopPlugin", () => {
 it("keeps the plugin's declared learned skill folder equal to core Workshop's folder", () => {
   const manifest = JSON.parse(
     fs.readFileSync(
-      path.resolve(import.meta.dirname, "../../extensions/skill-workshop/o.plugin.json"),
+      path.resolve(import.meta.dirname, "../../extensions/skill-workshop/aurotrone.plugin.json"),
       "utf8",
     ),
   ) as { agentSkillsDir?: string };

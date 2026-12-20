@@ -14,7 +14,7 @@ function createStubPluginRegistry(): PluginRegistry {
 }
 
 const GATEWAY_TEST_PLUGIN_REGISTRY_STATE_KEY = Symbol.for(
-  "o.gatewayTestHelpers.pluginRegistryState",
+  "aurotrone.gatewayTestHelpers.pluginRegistryState",
 );
 
 const pluginRegistryState = resolveGatewayTestFileFixture(

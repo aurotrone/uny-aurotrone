@@ -31,7 +31,7 @@ export function isToolBatchBoundarySafe(evidence: {
   );
 }
 
-const DEFERRED_KEY = Symbol.for("o.boundaryMaintenanceDeferred");
+const DEFERRED_KEY = Symbol.for("aurotrone.boundaryMaintenanceDeferred");
 const deferredRuns = resolveGlobalSingleton(DEFERRED_KEY, () => new Set<string>());
 
 export function deferBoundaryMaintenanceOnce(runId: string | undefined): boolean {
@@ -42,7 +42,7 @@ export function deferBoundaryMaintenanceOnce(runId: string | undefined): boolean
   return true;
 }
 
-const DECLINED_KEY = Symbol.for("o.engineCompactionDeclined");
+const DECLINED_KEY = Symbol.for("aurotrone.engineCompactionDeclined");
 const declinedRuns = resolveGlobalSingleton(DECLINED_KEY, () => new Set<string>());
 
 export function declineEngineCompaction(runId: string): void {

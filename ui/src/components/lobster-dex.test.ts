@@ -27,7 +27,7 @@ describe("lobsterdex", () => {
   });
 
   it("migrates v1 array entries and backfills memories on the next visit", () => {
-    localStorage.setItem("o.control.lobsterdex.v1", JSON.stringify(["crimson"]));
+    localStorage.setItem("aurotrone.control.lobsterdex.v1", JSON.stringify(["crimson"]));
     const migrated = dex.getLobsterdexEntries().get("crimson");
     expect(migrated).toEqual({ firstSeenAt: null, name: null, shinySeenAt: null });
     expect(dex.getLobsterdex().has("crimson")).toBe(true);
@@ -50,7 +50,7 @@ describe("lobsterdex", () => {
   });
 
   it("tolerates corrupt storage", () => {
-    localStorage.setItem("o.control.lobsterdex.v1", "{not json");
+    localStorage.setItem("aurotrone.control.lobsterdex.v1", "{not json");
     expect(dex.getLobsterdex().size).toBe(0);
     dex.recordLobsterVisit("blue");
     expect(dex.getLobsterdex().has("blue")).toBe(true);

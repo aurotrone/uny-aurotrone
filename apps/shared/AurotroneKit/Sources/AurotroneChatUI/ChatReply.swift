@@ -1,6 +1,6 @@
 import Foundation
 
-public struct OChatReplyTarget: Equatable, Sendable {
+public struct AurotroneChatReplyTarget: Equatable, Sendable {
     public let selectionID: UUID
     public let messageID: UUID
     public let text: String
@@ -43,7 +43,7 @@ enum ChatReplyQuote {
         return (truncated, text.utf16.count > self.previewUTF16Limit)
     }
 
-    static func prepend(message: String, replyTarget: OChatReplyTarget) -> String {
+    static func prepend(message: String, replyTarget: AurotroneChatReplyTarget) -> String {
         let senderLabel = replyTarget.senderLabel.trimmingCharacters(in: .whitespacesAndNewlines)
         let label = self.escapeMarkdownInline(senderLabel.isEmpty ? "User" : senderLabel)
         let body = replyTarget.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -84,7 +84,7 @@ enum ChatReplyQuote {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     func isLocalChatSend(_ messageID: UUID) -> Bool {
         self.optimisticSendMessageID == messageID || self.outboxState(for: messageID) != nil ||
             self.pendingLocalUserEchoMessageIDsByRunID.values.contains(messageID)
@@ -94,7 +94,7 @@ extension OChatViewModel {
         self.replyTarget = nil
     }
 
-    func setReplyTarget(_ message: OChatMessage, assistantName: String?) {
+    func setReplyTarget(_ message: AurotroneChatMessage, assistantName: String?) {
         self.setReplyTarget(
             messageID: message.id,
             text: ChatMessageVisibleText.visibleText(in: message),
@@ -102,7 +102,7 @@ extension OChatViewModel {
             sourceMessageID: message.transcriptMessageID)
     }
 
-    func replySenderLabel(for message: OChatMessage, assistantName: String?) -> String {
+    func replySenderLabel(for message: AurotroneChatMessage, assistantName: String?) -> String {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let name = assistantName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let sender = message.chatSender
@@ -119,7 +119,7 @@ extension OChatViewModel {
     func setReplyTarget(messageID: UUID, text: String, senderLabel: String, sourceMessageID: String? = nil) {
         let text = ChatReplyQuote.targetText(text)
         guard !text.isEmpty else { return }
-        self.replyTarget = OChatReplyTarget(
+        self.replyTarget = AurotroneChatReplyTarget(
             messageID: messageID,
             text: text,
             senderLabel: senderLabel.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -130,7 +130,7 @@ extension OChatViewModel {
     /// the quote was delivered with the submitted message, and web behaves the
     /// same (chat-send.ts clears chatReplyTarget on accept by messageId alone).
     /// Selection identity is already stricter: a re-selected target survives.
-    func consumeReplyTarget(_ target: OChatReplyTarget?, sessionKey: String) {
+    func consumeReplyTarget(_ target: AurotroneChatReplyTarget?, sessionKey: String) {
         guard let target else { return }
         if self.replyTarget == target {
             self.replyTarget = nil

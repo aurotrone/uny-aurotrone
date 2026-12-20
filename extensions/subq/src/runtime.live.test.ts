@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import type { DecisionProviderV1 } from "o/plugin-sdk/decisions";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { DecisionProviderV1 } from "aurotrone/plugin-sdk/decisions";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { expect, it, vi } from "vitest";
 import plugin from "../index.js";
 
 // mock-isolation: The live adapter test supplies its protected key without opening host secret state.
-vi.mock("o/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
   getPreparedPluginSecretInput: () => ({ revision: 1, value: process.env.SUBQ_API_KEY }),
 }));
 

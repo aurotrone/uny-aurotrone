@@ -6,7 +6,7 @@ import {
   getRuntimeConfigSnapshotMetadata,
   hashRuntimeConfigValue,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureRemoteModelCatalogStartupSnapshot } from "../model-catalog/remote-overlay.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -154,8 +154,8 @@ export function rebindInputToCommittedConfiguredOwner(
 }
 
 export function preparedModelRuntimeConfigsMatch(
-  left: OConfig,
-  right: OConfig,
+  left: AurotroneConfig,
+  right: AurotroneConfig,
 ): boolean {
   if (left === right) {
     return true;
@@ -167,14 +167,14 @@ export function preparedModelRuntimeConfigsMatch(
   }
 }
 
-function modelRuntimeConfigFingerprint(config: OConfig): string {
+function modelRuntimeConfigFingerprint(config: AurotroneConfig): string {
   const published = config === getRuntimeConfigSnapshot() && getRuntimeConfigSnapshotMetadata();
   return published ? published.fingerprint : hashRuntimeConfigValue(config);
 }
 
 export function advancePreparedModelRuntimeOwnerConfig(
   owner: PreparedModelRuntimeOwner,
-  config: OConfig,
+  config: AurotroneConfig,
 ): void {
   owner.input = { ...owner.input, config };
   if (owner.snapshot) {

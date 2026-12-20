@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import type { SubsystemLogger } from "../logging/subsystem.js";
 import { startGmailWatcher } from "./gmail-watcher.js";
 
 export async function startGmailWatcherWithLogs(
   params: Parameters<typeof startGmailWatcher>[1] & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     log: Pick<SubsystemLogger, "info" | "warn" | "error">;
     onSkipped?: () => void;
   },

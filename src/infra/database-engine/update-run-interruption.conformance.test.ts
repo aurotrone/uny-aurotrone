@@ -1,11 +1,11 @@
 import { channel } from "node:diagnostics_channel";
 import { describe, expect, it } from "vitest";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../kysely-sync.js";
 import { requireNodeSqlite } from "../node-sqlite.js";
 import { interruptedRunFixture } from "../update-run-fixture.test-support.js";
@@ -30,7 +30,7 @@ describe.each(engines)("%s interrupted update cleanup", (engine) => {
         options,
         () => {},
       ).run!;
-      const { db } = openOStateDatabase(options);
+      const { db } = openAurotroneStateDatabase(options);
       const ledger = getNodeSqliteKysely<Pick<DB, "update_runs">>(db);
       const target = { version: "/synthetic/retained-target" };
       const diagnostics = Array.from({ length: 14 }, (_, index) => ({
@@ -38,7 +38,7 @@ describe.each(engines)("%s interrupted update cleanup", (engine) => {
         status: "completed",
         detail: "d".repeat(1_024),
       }));
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         () =>
           executeSqliteQuerySync(
             db,
@@ -55,7 +55,7 @@ describe.each(engines)("%s interrupted update cleanup", (engine) => {
       const expected = readUpdateRunRecord(db, fixture.id)!;
       let reads = 0;
       const isRunRead = (sql: string) => /^select .* from "update_runs"/iu.test(sql);
-      const observation = channel("o.database.statement");
+      const observation = channel("aurotrone.database.statement");
       const observer = createSqlStatementObserver(isRunRead, () => {
         reads += 1;
       });

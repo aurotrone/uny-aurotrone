@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveConfigPath } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { withDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import { bindConfigOwner } from "./config-cli-owner-patch.js";
@@ -9,7 +9,7 @@ import { bindConfigOwner } from "./config-cli-owner-patch.js";
 let lastCommitted: unknown;
 
 async function commitThroughOwner(
-  change: { previous: OConfig; next: OConfig },
+  change: { previous: AurotroneConfig; next: AurotroneConfig },
   owner: { hash?: string; config?: unknown } = {},
   patchResponse: Record<string, unknown> = {},
 ) {
@@ -47,12 +47,12 @@ describe("bindConfigOwner", () => {
   });
 
   it("sends only the change, with array replacement and deletion as explicit intent", async () => {
-    const previous: OConfig = {
+    const previous: AurotroneConfig = {
       gateway: { reload: { mode: "hybrid" }, nodes: { commands: { allow: ["a", "b"] } } },
       agents: { entries: { main: { skills: ["notes"] } } },
       tools: { toolSearch: { include: [{ source: "mcp" }] } },
     };
-    const next: OConfig = {
+    const next: AurotroneConfig = {
       gateway: { reload: { mode: "off" }, nodes: { commands: { allow: ["b"] } } },
       agents: { entries: {} },
       tools: { toolSearch: false },

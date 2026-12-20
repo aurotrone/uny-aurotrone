@@ -1,12 +1,12 @@
 import type { ChannelId } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveOfficialExternalChannelCompatibilityMigration } from "../../plugins/official-external-plugin-catalog.js";
 import { LEGACY_CONFIG_MIGRATIONS } from "../doctor/shared/legacy-config-migrations.js";
 
 export function normalizeExternalChannelSetupConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
-}): OConfig {
+}): AurotroneConfig {
   const migrationId = resolveOfficialExternalChannelCompatibilityMigration(params.channel);
   if (!migrationId) {
     return params.cfg;
@@ -18,7 +18,7 @@ export function normalizeExternalChannelSetupConfig(params: {
     );
   }
 
-  const next = structuredClone(params.cfg) as OConfig;
+  const next = structuredClone(params.cfg) as AurotroneConfig;
   migration.apply(next as Record<string, unknown>, []);
   return next;
 }

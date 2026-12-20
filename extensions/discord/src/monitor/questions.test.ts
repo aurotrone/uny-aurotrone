@@ -1,5 +1,5 @@
 import { InteractionResponseType, MessageFlags } from "discord-api-types/v10";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createInteraction as createDiscordInteraction,
@@ -17,9 +17,9 @@ vi.mock("./agent-components-guild-auth.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./agent-components-guild-auth.js")>()),
   resolveAuthorizedComponentInteraction: dependencies.authorize,
 }));
-vi.mock("o/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/question-gateway-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/question-gateway-runtime")>();
   return {
     ...actual,
     questionGatewayRuntime: {

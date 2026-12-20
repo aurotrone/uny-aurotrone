@@ -9,7 +9,7 @@ import { installDistArtifactScripts } from "./dist-artifact-fixture.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const consumer = "src/state/consumer.ts";
 const coreConfig = "config/tsconfig/oxlint.core.json";
-const output = ".artifacts/kysely/o-state-db.generated.ts";
+const output = ".artifacts/kysely/aurotrone-state-db.generated.ts";
 
 function createLintFixture() {
   const root = tempDirs.make("oxlint-kysely-");
@@ -36,11 +36,11 @@ function createLintFixture() {
     "test/tsconfig/tsconfig.test.root.json": '{"extends":"../../tsconfig.json"}',
     ".oxlintrc.json":
       '{"plugins":["typescript"],"categories":{"correctness":"off"},"rules":{"typescript/no-redundant-type-constituents":"error"}}',
-    "src/state/o-state-schema.sql": schema,
-    "src/state/o-state-db.generated.ts":
-      'export type * from "../../.artifacts/kysely/o-state-db.generated.js";',
+    "src/state/aurotrone-state-schema.sql": schema,
+    "src/state/aurotrone-state-db.generated.ts":
+      'export type * from "../../.artifacts/kysely/aurotrone-state-db.generated.js";',
     [consumer]:
-      'import type { DB } from "./o-state-db.generated.js"; export type Row = DB["records"] | null;',
+      'import type { DB } from "./aurotrone-state-db.generated.js"; export type Row = DB["records"] | null;',
   })) {
     write(name, contents);
   }
@@ -113,7 +113,7 @@ describe("typed lint Kysely prerequisites", () => {
     ({ args, invalid = false }) => {
       const fixture = createLintFixture();
       if (invalid) {
-        fixture.write("src/state/o-state-schema.sql", "not valid SQL");
+        fixture.write("src/state/aurotrone-state-schema.sql", "not valid SQL");
         fixture.write(consumer, "export const valid = true;\n");
       }
       const result = fixture.run(args);
@@ -265,8 +265,8 @@ process.exitCode = await runDistArtifactChild(process.cwd(), resolve("invoke.mts
     expect(skipped.stdout).toContain("no-redundant-type-constituents");
     for (const args of [
       ["scripts/run-oxlint.mjs", "--version"],
-      [...direct, "--o-focused-config"],
-      [...striped, "--o-focused-config"],
+      [...direct, "--aurotrone-focused-config"],
+      [...striped, "--aurotrone-focused-config"],
     ]) {
       const result = fixture.run(args);
       expect(result.status, result.stdout + result.stderr).toBe(0);

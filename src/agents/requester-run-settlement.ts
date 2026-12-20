@@ -8,7 +8,7 @@ import {
 import type { RunEmbeddedAgentParams } from "./embedded-agent-runner/run/params.js";
 import type { EmbeddedAgentRunResult } from "./embedded-agent-runner/types.js";
 import { recordModelFallbackStop } from "./failover-error.js";
-import { isSchedulerOwnedRequesterYield } from "./o-tools.requester-yield.js";
+import { isSchedulerOwnedRequesterYield } from "./aurotrone-tools.requester-yield.js";
 import { createSessionPlacementSettlementClosedAbortError } from "./run-termination.js";
 import {
   markRequesterTurnYielded,
@@ -16,7 +16,7 @@ import {
 } from "./subagents/registry/subagent-registry.js";
 
 const settlementFailures = resolveGlobalSingleton(
-  Symbol.for("o.requesterSettlementFailures"),
+  Symbol.for("aurotrone.requesterSettlementFailures"),
   () => new WeakSet<object>(),
 );
 type RequesterRunParams = Pick<

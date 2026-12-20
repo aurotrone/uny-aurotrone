@@ -6,7 +6,7 @@ import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { forceFullGc } from "../test-utils/retention.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
-import type { OAgentDatabaseRegistryReadResult } from "./o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseRegistryReadResult } from "./aurotrone-agent-db-contract.js";
 
 const mocks = vi.hoisted(() => ({
   assertCurrent: vi.fn<() => void>(),
@@ -15,19 +15,19 @@ const mocks = vi.hoisted(() => ({
     (options: {
       path?: string;
       env?: NodeJS.ProcessEnv;
-    }) => Promise<OAgentDatabaseRegistryReadResult | undefined>
+    }) => Promise<AurotroneAgentDatabaseRegistryReadResult | undefined>
   >(),
 }));
 // mock-isolation: Exercise snapshot admission with controlled receipts, not a live worker context.
-vi.mock("./o-state-worker-context.js", () => ({
-  captureOStateReadContext: (pathname: string) => {
+vi.mock("./aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateReadContext: (pathname: string) => {
     mocks.capture(pathname);
     return { admission: { assertCurrent: mocks.assertCurrent } };
   },
 }));
-vi.mock("./o-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-readonly.js")>()),
-  executeExistingOStateRead: async (options: { path?: string; env?: NodeJS.ProcessEnv }) => {
+vi.mock("./aurotrone-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-readonly.js")>()),
+  executeExistingAurotroneStateRead: async (options: { path?: string; env?: NodeJS.ProcessEnv }) => {
     const result = await mocks.read(options);
     return result === undefined
       ? undefined
@@ -35,13 +35,13 @@ vi.mock("./o-state-db-readonly.js", async (importOriginal) => ({
   },
 }));
 
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
 import {
   invalidateRegisteredAgentDatabasesMemo as invalidateMemo,
-  listORegisteredAgentDatabases as listDatabases,
-  prepareOAgentDatabaseRegistrySnapshotRead as prepareRead,
-  readOAgentDatabaseRegistryToken as readToken,
-} from "./o-agent-db-registry-listing.js";
+  listAurotroneRegisteredAgentDatabases as listDatabases,
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead as prepareRead,
+  readAurotroneAgentDatabaseRegistryToken as readToken,
+} from "./aurotrone-agent-db-registry-listing.js";
 
 const options = {
   path: "/fixture/registry/state.sqlite",
@@ -181,8 +181,8 @@ it.each(["unavailable", "appeared"] as const)(
 );
 
 it("reads separate registries without retrying against another database's memo", async () => {
-  const firstReply = createDeferred<OAgentDatabaseRegistryReadResult>();
-  const secondReply = createDeferred<OAgentDatabaseRegistryReadResult>();
+  const firstReply = createDeferred<AurotroneAgentDatabaseRegistryReadResult>();
+  const secondReply = createDeferred<AurotroneAgentDatabaseRegistryReadResult>();
   mocks.read
     .mockImplementationOnce(() => firstReply.promise)
     .mockImplementationOnce(() => secondReply.promise)

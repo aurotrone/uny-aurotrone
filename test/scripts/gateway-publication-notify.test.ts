@@ -17,7 +17,7 @@ const publication = (name = "aurotrone", version = "2026.9.9") => ({
   package_name: name,
   package_version: version,
   package_integrity: digest,
-  source_repository: "o/o",
+  source_repository: "aurotrone/aurotrone",
   source_commit: sourceCommit,
 });
 const registry = (value = publication()) =>
@@ -44,7 +44,7 @@ describe("gateway publication notification", () => {
     }
     const output = join(root, "outputs");
     const packages = [
-      ["aurotrone", "2026.9.9", "o_publication"],
+      ["aurotrone", "2026.9.9", "aurotrone_publication"],
       ["@aurotrone/gateway-protocol", "2026.9.8-beta.1", "gateway_protocol_publication"],
     ] as const;
     for (const [name, version, key] of packages) {
@@ -56,7 +56,7 @@ describe("gateway publication notification", () => {
     writeFileSync(
       join(root, "preflight-tarball/preflight-manifest.json"),
       JSON.stringify({
-        tarballName: "o_publication.tgz",
+        tarballName: "aurotrone_publication.tgz",
         corePackageTarballs: [
           {
             packageName: "@aurotrone/gateway-protocol",
@@ -66,7 +66,7 @@ describe("gateway publication notification", () => {
         ],
       }),
     );
-    const parent = parse(readFileSync(".github/workflows/o-release-publish.yml", "utf8"));
+    const parent = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
     const step = parent.jobs.notify_gateway_publication.steps.find(
       (entry: { id?: string }) => entry.id === "publications",
     );
@@ -104,7 +104,7 @@ describe("gateway publication notification", () => {
     await notifyPublications(values, token);
     for (const [index, value] of values.entries()) {
       const [url, request] = fetchMock.mock.calls[index * 2 + 1]!;
-      expect(url).toBe("https://api.github.com/repos/o/o-windows-node/dispatches");
+      expect(url).toBe("https://api.github.com/repos/aurotrone/aurotrone-windows-node/dispatches");
       expect(request).toMatchObject({
         method: "POST",
         redirect: "error",
@@ -203,26 +203,26 @@ describe("gateway publication notification", () => {
 });
 
 it("notifies Windows only after the parent finishes core readback", () => {
-  const parent = parse(readFileSync(".github/workflows/o-release-publish.yml", "utf8"));
-  const child = parse(readFileSync(".github/workflows/o-npm-release.yml", "utf8"));
+  const parent = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
+  const child = parse(readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8"));
   const notification = parent.jobs.notify_gateway_publication;
   expect(notification).toBeDefined();
   expect(notification.needs).toEqual(["resolve_release_target", "publish"]);
   expect(notification.if).toContain("needs.publish.result == 'success'");
-  expect(notification.if).toContain("inputs.publish_o_npm");
+  expect(notification.if).toContain("inputs.publish_aurotrone_npm");
   expect(notification["continue-on-error"]).toBe(true);
   expect(child.jobs.notify_gateway_publication).toBeUndefined();
 });
 
-const workflow = parse(readFileSync(".github/workflows/o-npm-release.yml", "utf8")) as {
-  jobs: { publish_o_npm: { steps: { id?: string; run?: string }[] } };
+const workflow = parse(readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8")) as {
+  jobs: { publish_aurotrone_npm: { steps: { id?: string; run?: string }[] } };
 };
 
 it.each(["core", "protocol"])("stops publication after %s failure", (fault) => {
   const root = tempDirs.make("gateway-publication-workflow-");
   mkdirSync(join(root, "preflight-tarball"));
   writeFileSync(join(root, "preflight-tarball/protocol.tgz"), "");
-  const script = workflow.jobs.publish_o_npm.steps.find(
+  const script = workflow.jobs.publish_aurotrone_npm.steps.find(
     (step) => step.id === "publish",
   )?.run;
   expect(script).toBeTruthy();

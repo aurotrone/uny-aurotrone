@@ -6,11 +6,11 @@ import { expectDefined } from "@aurotrone/normalization-core/expect";
 import {
   createPluginStateKeyedStoreForTests as createPluginStateKeyedStore,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 
@@ -19,8 +19,8 @@ let env: NodeJS.ProcessEnv;
 const migration = expectDefined(stateMigrations[0], "Workboard retirement detector");
 
 beforeAll(() => {
-  // o-temp-dir: allow closes the database owner before removing the suite fixture.
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-workboard-retired-"));
+  // aurotrone-temp-dir: allow closes the database owner before removing the suite fixture.
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-workboard-retired-"));
   env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
 });
 

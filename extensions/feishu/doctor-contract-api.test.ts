@@ -1,9 +1,9 @@
-import { buildChannelConfigSchema } from "o/plugin-sdk/channel-config-schema";
+import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
 import { describe, expect, it, vi } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { FeishuConfigSchema } from "./src/config-validator.js";
 
-vi.mock(import("o/plugin-sdk/channel-config-schema"), async (importOriginal) => {
+vi.mock(import("aurotrone/plugin-sdk/channel-config-schema"), async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, buildChannelConfigSchema: vi.fn(actual.buildChannelConfigSchema) };
 });

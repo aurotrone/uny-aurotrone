@@ -24,28 +24,28 @@ import {
   pluginStateWorkerOperations,
 } from "../plugin-state/plugin-state-worker-contract.js";
 import { isTemplateAddStateCommand } from "../templates/add-state-worker-contract.js";
-import { executeAgentDatabaseCleanupCommand } from "./o-agent-execution-cleanup.worker.js";
+import { executeAgentDatabaseCleanupCommand } from "./aurotrone-agent-execution-cleanup.worker.js";
 import {
-  AurotroneStateDatabaseCache,
-  retainOStateDatabase,
-} from "./o-state-db-cache.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import type { ExistingOStateWriter } from "./o-state-db-existing-write.js";
-import { ensureSecretStoreSchema } from "./o-state-db-schema-additive.js";
+  openAuroStateDatabaseCache,
+  retainAurotroneStateDatabase,
+} from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import type { ExistingAurotroneStateWriter } from "./aurotrone-state-db-existing-write.js";
+import { ensureSecretStoreSchema } from "./aurotrone-state-db-schema-additive.js";
 import {
-  openOStateDatabase,
-  reconcileOStateSchemaPublication,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  openAurotroneStateDatabase,
+  reconcileAurotroneStateSchemaPublication,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 import {
-  acquireOStateLeaseInWorker,
-  executeOStateLeaseCommand,
-} from "./o-state-lease-worker.js";
+  acquireAurotroneStateLeaseInWorker,
+  executeAurotroneStateLeaseCommand,
+} from "./aurotrone-state-lease-worker.js";
 import type {
-  OStateWorkerBackend,
-  OStateWorkerOperations,
-} from "./o-state-worker-contract.js";
-import { stateWorkerRegistry } from "./o-state-worker-registry.js";
+  AurotroneStateWorkerBackend,
+  AurotroneStateWorkerOperations,
+} from "./aurotrone-state-worker-contract.js";
+import { stateWorkerRegistry } from "./aurotrone-state-worker-registry.js";
 import {
   createWorkerOperationRegistry,
   type WorkerWriteOperationContext,
@@ -54,10 +54,10 @@ import {
 const commandRegistry = createWorkerOperationRegistry<
   WorktreeTemplateWorkerOperations &
     Pick<
-      OStateWorkerOperations,
+      AurotroneStateWorkerOperations,
       | "worktrees.reserveCapacity"
       | "worktrees.recoverPending"
-      | Extract<keyof OStateWorkerOperations, `restartLifecycle.${string}`>
+      | Extract<keyof AurotroneStateWorkerOperations, `restartLifecycle.${string}`>
     >,
   WorkerWriteOperationContext
 >({
@@ -97,8 +97,8 @@ function stateDatabaseInitializationEnvironment(): NodeJS.ProcessEnv {
 export function createSqliteWorkerBackend(
   _input: undefined,
   context: { databasePath: string },
-): OStateWorkerBackend {
-  const database = openOStateDatabase({
+): AurotroneStateWorkerBackend {
+  const database = openAurotroneStateDatabase({
     path: context.databasePath,
     env: stateDatabaseInitializationEnvironment(),
     initializationAgentPaths: getSqliteWorkerStateContext().initializationAgentPaths,
@@ -109,7 +109,7 @@ export function createSqliteWorkerBackend(
 export function openExistingSqliteWorkerBackend(
   _input: undefined,
   context: { databasePath: string; existingIdentity: string },
-): OStateWorkerBackend {
+): AurotroneStateWorkerBackend {
   const identity = context.existingIdentity;
   assertExistingDatabaseIdentity(context.databasePath, identity);
   const backend = createSharedStateWorkerBackend(context, undefined, identity);
@@ -125,12 +125,12 @@ export function openExistingSqliteWorkerBackend(
 
 function createSharedStateWorkerBackend(
   context: { databasePath: string },
-  initialDatabase?: OStateDatabase,
+  initialDatabase?: AurotroneStateDatabase,
   existingIdentity?: string,
-): OStateWorkerBackend {
+): AurotroneStateWorkerBackend {
   let nativeDatabase = initialDatabase;
-  let updateRunWriter: ExistingOStateWriter | undefined;
-  let borrow = nativeDatabase ? retainOStateDatabase(nativeDatabase) : undefined;
+  let updateRunWriter: ExistingAurotroneStateWriter | undefined;
+  let borrow = nativeDatabase ? retainAurotroneStateDatabase(nativeDatabase) : undefined;
   let closed = false;
   let secretSchemaAdmitted = false;
   let publicationSourceReader:
@@ -138,47 +138,47 @@ function createSharedStateWorkerBackend(
     | undefined;
   const retainCachedDatabase = () => {
     if (!nativeDatabase) {
-      const database = AurotroneStateDatabaseCache.getCachedOStateDatabase(
+      const database = openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(
         context.databasePath,
       );
       if (database) {
-        borrow = retainOStateDatabase(database);
+        borrow = retainAurotroneStateDatabase(database);
         nativeDatabase = database;
       }
     }
   };
-  const retainedDatabase = (): OStateDatabase => {
+  const retainedDatabase = (): AurotroneStateDatabase => {
     if (!nativeDatabase) {
-      const opened = openOStateDatabase({
+      const opened = openAurotroneStateDatabase({
         path: context.databasePath,
         env: stateDatabaseInitializationEnvironment(),
         initializationAgentPaths: getSqliteWorkerStateContext().initializationAgentPaths,
       });
-      borrow = retainOStateDatabase(opened);
+      borrow = retainAurotroneStateDatabase(opened);
       nativeDatabase = opened;
     }
     if (
       !nativeDatabase.db.isOpen ||
-      AurotroneStateDatabaseCache.getCachedOStateDatabase(nativeDatabase.path) !==
+      openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(nativeDatabase.path) !==
         nativeDatabase
     ) {
       throw new Error("Shared-state worker lost its retained native database");
     }
     return nativeDatabase;
   };
-  const open = (): OStateDatabase =>
-    openOStateDatabase({
+  const open = (): AurotroneStateDatabase =>
+    openAurotroneStateDatabase({
       database: retainedDatabase(),
       path: context.databasePath,
       env: getSqliteWorkerStateContext().environment,
     });
   const write = <T>(
-    operation: (database: OStateDatabase) => T,
+    operation: (database: AurotroneStateDatabase) => T,
     transactionOptions?: Parameters<WorkerWriteOperationContext["write"]>[1],
     database = retainedDatabase(),
     env: NodeJS.ProcessEnv = getSqliteWorkerStateContext().environment,
   ): T =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       operation,
       {
         database,
@@ -401,18 +401,18 @@ function createSharedStateWorkerBackend(
         if (command.input.schemaPolicy === "existing" && existingIdentity) {
           assertExistingDatabaseIdentity(context.databasePath, existingIdentity);
         }
-        return acquireOStateLeaseInWorker(command.input, context.databasePath, open);
+        return acquireAurotroneStateLeaseInWorker(command.input, context.databasePath, open);
       }
       if (
         command.type === "stateLease.verify" ||
         command.type === "stateLease.renew" ||
         command.type === "stateLease.release"
       ) {
-        return executeOStateLeaseCommand(command, open());
+        return executeAurotroneStateLeaseCommand(command, open());
       }
       if (command.type === "database.publishSchema") {
         try {
-          return reconcileOStateSchemaPublication({
+          return reconcileAurotroneStateSchemaPublication({
             path: context.databasePath,
             env: getSqliteWorkerStateContext().environment,
           });
@@ -427,7 +427,7 @@ function createSharedStateWorkerBackend(
         };
         return (
           database.walMaintenance.maintainPeriodic?.(command.input, admit, () =>
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               ({ db }) => {
                 admit("transaction");
                 if (!isPostgresSqlConnection(db)) {
@@ -470,7 +470,7 @@ function createSharedStateWorkerBackend(
         );
       }
       if (command.type === "secrets.write" && !secretSchemaAdmitted) {
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => ensureSecretStoreSchema(db),
           { database: open() },
           {

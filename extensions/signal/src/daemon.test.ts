@@ -11,8 +11,8 @@ const spawnMock = vi.hoisted(() => vi.fn());
 const ensurePortAvailableMock = vi.hoisted(() => vi.fn());
 const subsystemWarnMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     createSubsystemLogger: (subsystem: string) => ({
@@ -22,8 +22,8 @@ vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   ensurePortAvailableMock.mockImplementation(actual.ensurePortAvailable);
   return {
     ...actual,
@@ -32,7 +32,7 @@ vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
 });
 
 // mock-isolation: Keep process owners and worker runtimes out of this daemon fixture.
-vi.mock("o/plugin-sdk/process-runtime", () => ({ spawnOomScoreAdjusted: spawnMock }));
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ spawnOomScoreAdjusted: spawnMock }));
 
 function createMockChild() {
   return Object.assign(new EventEmitter(), {
@@ -178,9 +178,9 @@ describe("spawnSignalDaemon", () => {
       LocalAppData: "C:\\Users\\signal\\AppData\\Local",
     };
     try {
-      const env = daemonEnvironment({ ...essentials, Aurotrone_Hook_Token: "synthetic-hook-token" });
+      const env = daemonEnvironment({ ...essentials, Openauro_Hook_Token: "synthetic-hook-token" });
       expect(env).toMatchObject(essentials);
-      expect(env).not.toHaveProperty("Aurotrone_Hook_Token");
+      expect(env).not.toHaveProperty("Openauro_Hook_Token");
     } finally {
       Object.defineProperty(process, "platform", platform);
     }

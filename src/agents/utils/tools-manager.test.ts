@@ -93,7 +93,7 @@ function mockDownload(response: Response, release = vi.fn(async () => {})) {
 }
 
 beforeEach(() => {
-  tempAgentDir = fs.mkdtempSync(join(tmpdir(), "o-tools-manager-"));
+  tempAgentDir = fs.mkdtempSync(join(tmpdir(), "aurotrone-tools-manager-"));
   stubHome(tempAgentDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", join(tempAgentDir, "aurotrone.json"));
   vi.stubEnv("AUROTRONE_AGENT_DIR", tempAgentDir);

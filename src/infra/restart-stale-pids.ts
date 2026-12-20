@@ -20,7 +20,7 @@ import { formatErrorMessage, hasErrnoCode } from "./errors.js";
 import { readGatewayLockProcessCmdline } from "./gateway-lock-process.js";
 import { readGatewayOwnerLease, readGatewayOwnerLeaseAsync } from "./gateway-owner-lease.js";
 import type { GatewayOwnerLeaseIdentity } from "./gateway-owner-lease.types.js";
-import { classifyOArgv } from "./gateway-process-argv.js";
+import { classifyAurotroneArgv } from "./gateway-process-argv.js";
 import { resolveLsofCommandSync } from "./ports-lsof.js";
 import { resolveDiagnosticProcessEnv } from "./process-env.js";
 import { spawnPsSync } from "./spawn-ps.js";
@@ -298,7 +298,7 @@ function parsePidsFromLsofOutput(
     const args = readUnixProcessArgsSync(pid, spawnTimeoutMs);
     if (
       args != null &&
-      classifyOArgv(args, { command: "gateway", pid }).kind === "aurotrone"
+      classifyAurotroneArgv(args, { command: "gateway", pid }).kind === "aurotrone"
     ) {
       pids.push(pid);
     }
@@ -310,7 +310,7 @@ function verifyWindowsGatewayArgv(pid: number, args: string[] | null): boolean {
   if (!args) {
     return false;
   }
-  const identity = classifyOArgv(args, { command: "gateway", pid });
+  const identity = classifyAurotroneArgv(args, { command: "gateway", pid });
   if (identity.kind === "unclassified") {
     restartLog.warn(`Could not classify PID ${pid}: ${identity.reason}; leaving listener running.`);
   }

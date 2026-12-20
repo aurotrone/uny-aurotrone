@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { normalizeSubmittedConfigModelRefs } from "../config/model-input-normalization.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareBundledDiscoveryMode } from "../plugins/bundled-discovery-state.js";
 import { hasInstalledPluginIndexWorkspaceScopeMismatch } from "../plugins/installed-plugin-index.js";
 import { resolvePluginControlPlaneFingerprint } from "../plugins/plugin-control-plane-context.js";
@@ -11,12 +11,12 @@ import {
   resolvePluginMetadataSnapshotAsync,
   type PluginMetadataSnapshot,
 } from "../plugins/plugin-metadata-snapshot.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
 import type { PathSegment } from "./config-cli-path.js";
 
 export function shouldNormalizeConfigMutationProviderCatalogs(params: {
-  before: OConfig;
-  after: OConfig;
+  before: AurotroneConfig;
+  after: AurotroneConfig;
   touchedPaths: readonly (readonly PathSegment[])[];
   env?: NodeJS.ProcessEnv;
 }): boolean {
@@ -41,13 +41,13 @@ export function shouldNormalizeConfigMutationProviderCatalogs(params: {
 }
 
 export async function normalizeConfigMutationModelRefs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: {
     pluginMetadataSnapshot?: PluginMetadataSnapshot;
     env?: NodeJS.ProcessEnv;
     normalizeProviderCatalogs?: boolean;
   } = {},
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const needsCatalogPolicy =
     options.normalizeProviderCatalogs !== false &&
     Object.values(cfg.models?.providers ?? {}).some(

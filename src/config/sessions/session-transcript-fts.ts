@@ -13,8 +13,8 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { agentTranscriptSearchSchema } from "../../state/o-agent-search-schema.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { agentTranscriptSearchSchema } from "../../state/aurotrone-agent-search-schema.js";
 import { TRANSCRIPT_INSERT_BATCH_SIZE } from "./transcript-payload.js";
 
 type TranscriptFtsDatabase = Pick<DB, "session_transcript_fts_rows"> & {

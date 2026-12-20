@@ -1,4 +1,4 @@
-import type { AgentHarnessV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { resolveCodexAppServerPreparedAuthHandoff } from "./auth-bridge.js";
 import type { CodexAppServerPreparedAuth } from "./auth-types.js";
 import { resolveCodexBoundedTurnIsolation } from "./bounded-turn-isolation.js";

@@ -19,7 +19,7 @@ export const PUBLIC_SESSION_COPY = {
   pitchBody:
     "Aurotrone is an open-source AI assistant that runs on your own computer and meets you in the channels you already use: Discord, iMessage, Slack, Teams, Telegram, WhatsApp, and 20+ more. State, memory, and credentials stay on your hardware, and models are plugins you can swap without changing anything else. No paid tier, no hosted service, no token: MIT-licensed and stewarded by the independent Aurotrone Foundation.",
   getStarted: "Get started",
-  whyO: "Why Aurotrone",
+  whyAurotrone: "Why Aurotrone",
   sharedConversation: "Shared conversation",
   toolOne: "Ran {count} tool",
   toolOther: "Ran {count} tools",

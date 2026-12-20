@@ -12,8 +12,8 @@ import { withTempDirSync, withTestDir } from "./temp-dir.js";
 const parentRoots = useAutoCleanupTempDirTracker(afterEach);
 
 it("keeps the cached async prefix root while another case is active", async () => {
-  const parentDir = parentRoots.make("o-temp-dir-helper-test-");
-  const options = { prefix: "o-shared-root-", parentDir };
+  const parentDir = parentRoots.make("aurotrone-temp-dir-helper-test-");
+  const options = { prefix: "aurotrone-shared-root-", parentDir };
   const firstCanFinish = Promise.withResolvers<void>();
   const first = withTestDir(options, async () => firstCanFinish.promise);
   const firstSettled = first.catch(() => {});
@@ -30,9 +30,9 @@ it("keeps the cached async prefix root while another case is active", async () =
 });
 
 it("removes the cached sync prefix root when the case finishes", async () => {
-  const parentDir = parentRoots.make("o-temp-dir-helper-test-");
+  const parentDir = parentRoots.make("aurotrone-temp-dir-helper-test-");
 
-  withTempDirSync({ prefix: "o-leak-check-sync-", parentDir }, (dir) => {
+  withTempDirSync({ prefix: "aurotrone-leak-check-sync-", parentDir }, (dir) => {
     fsSync.writeFileSync(path.join(dir, "marker.txt"), "ok");
   });
 
@@ -54,7 +54,7 @@ try {
 }`,
     ],
   ])("admits a private workspace under a group-writable umask (%s)", (_kind, run) => {
-    const parentDir = parentRoots.make("o-temp-dir-helper-test-");
+    const parentDir = parentRoots.make("aurotrone-temp-dir-helper-test-");
     const tempDirUrl = resolveRuntimeWorkerUrl(tempDirEntrypoint);
     const nodeExecutable = resolveTestNodeExecPath();
     const stdout = execFileSync(

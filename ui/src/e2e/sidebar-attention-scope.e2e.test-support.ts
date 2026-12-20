@@ -109,7 +109,7 @@ export async function runSidebarAttentionScopeFlow(params: SidebarAttentionScope
         sessionKey: "agent:main:main",
       },
     });
-    const sidebar = page.locator("o-app-sidebar");
+    const sidebar = page.locator("aurotrone-app-sidebar");
     const dot = sidebar.locator(".sidebar-rail .sidebar-automations__failed");
     const clock = sidebar.getByRole("link", { name: "Automations", exact: true });
     const inbox = sidebar.locator(".sidebar-issues-button");
@@ -138,7 +138,7 @@ export async function runSidebarAttentionScopeFlow(params: SidebarAttentionScope
     const pages = await openSidebarPages(page);
     await pages.getByRole("link", { name: "Usage", exact: true }).click();
     await waitForControlUiRoute(page, { pathname: "/usage", routeId: "usage" });
-    const pageScope = page.locator(".agent-scope-control o-agent-select");
+    const pageScope = page.locator(".agent-scope-control aurotrone-agent-select");
     const selectScope = async (label: string, agentId: string | null) => {
       await pageScope.locator(".agent-select__trigger").click();
       await pageScope
@@ -177,7 +177,7 @@ export async function runSidebarAttentionScopeFlow(params: SidebarAttentionScope
     });
 
     const sidebarUpdate = sidebar.locator(
-      'o-sidebar-update-card[data-attention-kind="updateAvailable"]',
+      'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
     );
     await expectCount(sidebar.locator(".sidebar-issues-button__count"), 1);
     await sidebar.locator(".sidebar-issues-button").click();

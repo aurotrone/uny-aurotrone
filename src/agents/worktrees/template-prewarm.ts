@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { canPrepareOrdinaryTemplate } from "./checkout-policy-key.js";
 import { isSandboxWritableWorktreeSource } from "./checkout-policy.js";
@@ -81,7 +81,7 @@ function suspendRepositoryDiscovery(
 // The idle pass runs it for every recent repository, and maintenance runs it for one after a
 // create, because a host that is never idle would otherwise leave templates behind origin.
 export async function prewarmRecentManagedTemplates(params: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   signal: AbortSignal;
   shouldDefer?: () => Promise<boolean>;
   repoRoot?: string;

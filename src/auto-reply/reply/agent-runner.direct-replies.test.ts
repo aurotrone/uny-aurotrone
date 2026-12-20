@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import type { RunEmbeddedAgentInternalParams } from "../../agents/embedded-agent-runner/run/internal-params.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ReplyPayload } from "../reply-payload.js";
 import {
   rootDir,
@@ -26,7 +26,7 @@ async function runEmptyDirectReply({
   payloads?: ReplyPayload[];
   error?: { kind: "tool_result_mismatch"; message: string };
   agentEvents?: Parameters<NonNullable<RunEmbeddedAgentInternalParams["onAgentEvent"]>>[0][];
-  config?: OConfig;
+  config?: AurotroneConfig;
   onBlockReply?: (payload: unknown) => Promise<void> | void;
   onAgentRunTerminalOutcome?: (outcome: "completed" | "failed" | "aborted") => void;
 }) {

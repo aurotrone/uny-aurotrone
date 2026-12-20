@@ -54,7 +54,7 @@ export function renderTriagePrompt(params: {
     return severity || left.checkId.localeCompare(right.checkId);
   });
   const lines = [
-    "You are repairing THIS machine's Aurotrone installation. Diagnose the root cause, apply the repair autonomously within your existing permissions, and verify the result. Preserve configuration, history, and databases. Use read-only `aurotrone doctor --lint --json`, `aurotrone status --all`, and `aurotrone logs` for diagnostics. Product documentation: https://docs.o.ai.",
+    "You are repairing THIS machine's Aurotrone installation. Diagnose the root cause, apply the repair autonomously within your existing permissions, and verify the result. Preserve configuration, history, and databases. Use read-only `aurotrone doctor --lint --json`, `aurotrone status --all`, and `aurotrone logs` for diagnostics. Product documentation: https://docs.aurotrone.ai.",
     "",
     "## Environment",
     "",

@@ -47,7 +47,7 @@ const defaults = getDefaultRedactPatterns();
 let tempDirs: string[] = [];
 
 function writeConfig(source: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-redact-config-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-redact-config-"));
   tempDirs.push(dir);
   const configPath = path.join(dir, "aurotrone.json");
   fs.writeFileSync(configPath, source);
@@ -177,14 +177,14 @@ describe("redactSensitiveText", () => {
     const input = [
       "https://browser-user:browser-password-1234567890@api.example.test/v1",
       "https://:empty-username-password-1234567890@api.example.test/v1",
-      "postgres://secret:secret@db.example.test/o",
+      "postgres://secret:secret@db.example.test/aurotrone",
       "mongodb+srv://mongo:mongodb-password-1234567890@cluster.example.test/app",
     ].join(" ");
     expect(redactSensitiveText(input)).toBe(
       [
         "https://browser-user:browse…7890@api.example.test/v1",
         "https://:empty-…7890@api.example.test/v1",
-        "postgres://secret:***@db.example.test/o",
+        "postgres://secret:***@db.example.test/aurotrone",
         "mongodb+srv://mongo:mongod…7890@cluster.example.test/app",
       ].join(" "),
     );
@@ -202,7 +202,7 @@ describe("redactSensitiveText", () => {
       ].join("\n"),
       "Use either --password or --password-file.",
       [
-        "npm_telegram_package_spec ask_o_query_patterns team_management risk_assessment glpat-docs gloas-docs gldt-docs glcbt-docs glptt-docs glft-docs glimt-docs glagent-docs glwt-docs glsoat-docs glffct-docs glrt-docs glrtr-docs GOCSPX-docs GR1348941-docs _gitlab_session=short dapi-example sbp_short nfp_site CCIPAT_docs ATATT-example fw-tooshort fw_tooshort fpk_tooshort",
+        "npm_telegram_package_spec ask_aurotrone_query_patterns team_management risk_assessment glpat-docs gloas-docs gldt-docs glcbt-docs glptt-docs glft-docs glimt-docs glagent-docs glwt-docs glsoat-docs glffct-docs glrt-docs glrtr-docs GOCSPX-docs GR1348941-docs _gitlab_session=short dapi-example sbp_short nfp_site CCIPAT_docs ATATT-example fw-tooshort fw_tooshort fpk_tooshort",
         `fixturefw-${"C".repeat(40)}`,
         `fixture_fw_${"A".repeat(40)}`,
         `fixture_fpk_${"B".repeat(40)}`,
@@ -289,7 +289,7 @@ describe("redactSensitiveText", () => {
     const customValue = ["Y3VzdG", "9tOnBh", "c3M="].join("");
     const accessValue = ["sample", "access", "value", "1234567890"].join("-");
     const googleValue = ["sample", "google", "value", "1234567890"].join("-");
-    const AurotroneToken = "supersecretgatewaytoken1234567890";
+    const openAuroToken = "supersecretgatewaytoken1234567890";
     const pomeriumJwt = "eyJheaderabcd.eyJpayloadabcd.signatureabcd123456";
     const apiKey = "shortsecret";
     const keyHeader = ["api", "-", "key"].join("");
@@ -317,13 +317,13 @@ describe("redactSensitiveText", () => {
       ],
       [
         [
-          `X-O-Token: ${AurotroneToken}`,
+          `X-Aurotrone-Token: ${openAuroToken}`,
           `x-pomerium-jwt-assertion: ${pomeriumJwt}`,
           `X-Api-Key=${apiKey}`,
         ].join("\n"),
         undefined,
-        [AurotroneToken, pomeriumJwt, apiKey],
-        ["X-O-Token: supers…7890", "x-pomerium-jwt-assertion: eyJhea…3456", "X-Api-Key=***"],
+        [openAuroToken, pomeriumJwt, apiKey],
+        ["X-Aurotrone-Token: supers…7890", "x-pomerium-jwt-assertion: eyJhea…3456", "X-Api-Key=***"],
       ],
       [
         `${keyHeader}: ${value}, request_id=example, status=500`,
@@ -332,7 +332,7 @@ describe("redactSensitiveText", () => {
         [", request_id=example, status=500"],
       ],
       ["X-Api-Key: prefix&secret#suffix", "X-Api-Key: prefix…ffix"],
-      ["X-O-Token=prefix&actual-secret#tail", "X-O-Token=prefix…tail"],
+      ["X-Aurotrone-Token=prefix&actual-secret#tail", "X-Aurotrone-Token=prefix…tail"],
       ["x-access-token=prefix&actual-secret#tail", "x-access-token=prefix…tail"],
     ]);
   });
@@ -475,10 +475,10 @@ describe("redactSensitiveText", () => {
   it("masks resource-scoped hosted-media bearer query tokens", () => {
     const id = "a".repeat(24);
     const token = "b".repeat(48);
-    const input = `GET https://gateway.example.com/webhooks/sms?safe=value&__o_mms_token_${id}=${token}`;
+    const input = `GET https://gateway.example.com/webhooks/sms?safe=value&__aurotrone_mms_token_${id}=${token}`;
     const output = redactSensitiveText(input, { mode: "tools" });
 
-    expect(output).toContain(`safe=value&__o_mms_token_${id}=`);
+    expect(output).toContain(`safe=value&__aurotrone_mms_token_${id}=`);
     expect(output).not.toContain(token);
   });
 
@@ -540,7 +540,7 @@ describe("redactSensitiveText", () => {
       JSON.stringify({
         Authorization: "opaque-credential-1234567890abcdef",
         "Proxy-Authorization": "opaque-credential-1234567890abcdef",
-        "X-O-Gateway-Authorization": "opaque-credential-1234567890abcdef",
+        "X-Aurotrone-Gateway-Authorization": "opaque-credential-1234567890abcdef",
       }),
     );
     expect(redactSensitiveText(opaque)).toBe(
@@ -548,7 +548,7 @@ describe("redactSensitiveText", () => {
         JSON.stringify({
           Authorization: "opaque…cdef",
           "Proxy-Authorization": "opaque…cdef",
-          "X-O-Gateway-Authorization": "opaque…cdef",
+          "X-Aurotrone-Gateway-Authorization": "opaque…cdef",
         }),
       ),
     );

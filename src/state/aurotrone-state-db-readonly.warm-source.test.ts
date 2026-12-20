@@ -4,8 +4,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getSqliteRuntimeCapabilities } from "../infra/bun-sqlite-library.js";
 import * as sqliteBackup from "../infra/sqlite-backup.js";
-import * as reads from "./o-state-db-readonly.js";
-import * as state from "./o-state-db.js";
+import * as reads from "./aurotrone-state-db-readonly.js";
+import * as state from "./aurotrone-state-db.js";
 
 const stateKey = "readonly.warm-source.fixture";
 const request = { type: "tui.lastSession.read", stateKey } as const;
@@ -24,8 +24,8 @@ const expectedSnapshotReply = getSqliteRuntimeCapabilities()
   : { ...expectedReply, nativeCleanupFailure: { error: undefined } };
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await state.closeOStateDatabaseAsync();
-    state.closeOStateDatabaseForTest();
+    await state.closeAurotroneStateDatabaseAsync();
+    state.closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -33,18 +33,18 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function createSource() {
-  const root = tempDirs.make("o-warm-read-source-");
+  const root = tempDirs.make("aurotrone-warm-read-source-");
   vi.stubEnv("XDG_CACHE_HOME", path.join(root, "cache"));
   const options = {
-    path: path.join(root, "state", "o.sqlite"),
+    path: path.join(root, "state", "aurotrone.sqlite"),
     env: { AUROTRONE_STATE_DIR: root, AUROTRONE_TEST_FAST: "1" },
   };
-  const database = state.openOStateDatabase(options);
+  const database = state.openAurotroneStateDatabase(options);
   database.db.prepare(insert).run(stateKey, valueJson, 1);
   const backup = vi.spyOn(sqliteBackup, "backupNodeSqliteDatabase");
   const read = (preferIndependentWarmRead?: true) =>
     reads.withArtifactPreservingStateReads(() =>
-      reads.executeExistingOStateRead(options, request, { preferIndependentWarmRead }),
+      reads.executeExistingAurotroneStateRead(options, request, { preferIndependentWarmRead }),
     );
   const verifyRead = async (independent: boolean, snapshot = !independent) => {
     await expect(read(independent ? true : undefined)).resolves.toEqual(

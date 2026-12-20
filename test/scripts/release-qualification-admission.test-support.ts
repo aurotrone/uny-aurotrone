@@ -13,13 +13,13 @@ import {
 } from "../../scripts/release-qualification-admission.mjs";
 import { makeStoredZip } from "./actions-artifact-zip.test-support.js";
 
-export const repository = "o/o";
+export const repository = "aurotrone/aurotrone";
 export const candidateSha = "a".repeat(40);
 export const publisherSha = "b".repeat(40);
 export const transportRef = "release-ci/aaaaaaaaaaaa-123";
 export const qualificationBaselinesJson = JSON.stringify({
-  upgradeBaseline: "o@2026.7.9",
-  upgradeSurvivorBaselines: ["o@2026.6.34", "o@2026.7.8", "o@2026.7.9"],
+  upgradeBaseline: "aurotrone@2026.7.9",
+  upgradeSurvivorBaselines: ["aurotrone@2026.6.34", "aurotrone@2026.7.8", "aurotrone@2026.7.9"],
 });
 const requestId = "12345678-1234-1234-1234-123456789abc";
 const digest = (bytes: Uint8Array) => "sha256:" + createHash("sha256").update(bytes).digest("hex");
@@ -116,7 +116,7 @@ export function fixture(
     tagSha: admissionSha,
   };
   const policy = options.policy ?? {
-    schema: "o.release-qualification-policy/v1",
+    schema: "aurotrone.release-qualification-policy/v1",
     profiles: { beta: ["ci"], stable: ["ci"], full: ["ci"] },
     children: [
       {

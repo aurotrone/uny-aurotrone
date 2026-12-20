@@ -1,14 +1,14 @@
 const sharedOwners = [
   /^apps\/ios\/Sources\//u,
   /^apps\/ios\/Resources\//u,
-  /^apps\/shared\/OKit\/Sources\//u,
+  /^apps\/shared\/AurotroneKit\/Sources\//u,
   /^apps\/swabble\/Sources\/SwabbleKit\//u,
   /^apps\/shared\/mermaid\//u,
   /^packages\/mermaid-renderer\//u,
   /^apps\/ios\/(?:project\.yml|[^/]+\.plist|[^/]+\.xcconfig|Config\/|Tests\/Info\.plist)/u,
-  /^apps\/(?:shared\/OKit|swabble)\/Package\.(?:swift|resolved)$/u,
-  /^apps\/macos\/Tests\/OIPCTests\/(?:AsyncTestGate|DashboardHTTPFixture|GatewayWebSocketTestSupport|TestWait)\.swift$/u,
-  /^apps\/shared\/OKit\/Tests\/OKitTests\/(?:NativeGatewayWebSocketFixture|ChatMermaidRenderModelTests|ChatSelectableTextViewTests|ChatPasteboardTests)\.swift$/u,
+  /^apps\/(?:shared\/AurotroneKit|swabble)\/Package\.(?:swift|resolved)$/u,
+  /^apps\/macos\/Tests\/AurotroneIPCTests\/(?:AsyncTestGate|DashboardHTTPFixture|GatewayWebSocketTestSupport|TestWait)\.swift$/u,
+  /^apps\/shared\/AurotroneKit\/Tests\/AurotroneKitTests\/(?:NativeGatewayWebSocketFixture|ChatMermaidRenderModelTests|ChatSelectableTextViewTests|ChatPasteboardTests)\.swift$/u,
 ];
 
 const buildOwners = [
@@ -25,16 +25,16 @@ const buildOwners = [
 const voiceOwners = [
   /^apps\/ios\/WatchApp\/(?:Sources\/|Info\.plist$)/u,
   /^apps\/ios\/ActivityWidget\//u,
-  /^apps\/ios\/Tests\/(?:TalkRealtimeVoiceSessionCleanupTests|TalkRealtimeConsultCancellationTests|TalkRealtimeTranscriptWriteQueueTests|TalkModeConfigParsingTests|TalkTranscriptCompletionTests|ManagedDocumentEnvelopeTests|IOSMediaArtifactLoaderTests|OTypographyTests)\.swift$/u,
+  /^apps\/ios\/Tests\/(?:TalkRealtimeVoiceSessionCleanupTests|TalkRealtimeConsultCancellationTests|TalkRealtimeTranscriptWriteQueueTests|TalkModeConfigParsingTests|TalkTranscriptCompletionTests|ManagedDocumentEnvelopeTests|IOSMediaArtifactLoaderTests|AurotroneTypographyTests)\.swift$/u,
   /^apps\/ios\/Tests\/Fixtures\/managed-document-message\.json$/u,
 ];
 
 const lifecycleOwners = [
-  /^apps\/ios\/UITests\/OSnapshotUITests\+Chat\.swift$/u,
+  /^apps\/ios\/UITests\/AurotroneSnapshotUITests\+Chat\.swift$/u,
   /^apps\/ios\/Tests\/QRScannerResultHandoffTests\.swift$/u,
   /^scripts\/ios-access-restart-proof\.py$/u,
-  /^apps\/ios\/Tests\/(?:CloudflareAccessClientTests|CloudflareAccessBrowserPresenterTests|CloudflareAccessTransferTests|CloudflareAccessSessionStoreTests|CloudflareAccessTestTokens|ChatTypingFocusTests|ChatSendHydrationTests|SettingsHubTests|GatewayIngressControllerTests|GatewayIngressActivationTests|GatewayIngressWireTests|GatewayIngressLoginPreparationTests|GatewayAccessDeviceAuthBindingTests|GatewayAccessRestartTests|GatewayOperatorFleetTests|GatewayConnectionControllerTests|GatewayConnectionSecurityTests|GatewaySettingsStoreTests|IOSMediaArtifactLoaderTests|OTypographyTests)\.swift$/u,
-  /^apps\/shared\/OKit\/Tests\/OKitTests\/(?:ChatComposerTextViewIOSTests|ChatSessionsCodingTests|ToolResultIngestionTransport)\.swift$/u,
+  /^apps\/ios\/Tests\/(?:CloudflareAccessClientTests|CloudflareAccessBrowserPresenterTests|CloudflareAccessTransferTests|CloudflareAccessSessionStoreTests|CloudflareAccessTestTokens|ChatTypingFocusTests|ChatSendHydrationTests|SettingsHubTests|GatewayIngressControllerTests|GatewayIngressActivationTests|GatewayIngressWireTests|GatewayIngressLoginPreparationTests|GatewayAccessDeviceAuthBindingTests|GatewayAccessRestartTests|GatewayOperatorFleetTests|GatewayConnectionControllerTests|GatewayConnectionSecurityTests|GatewaySettingsStoreTests|IOSMediaArtifactLoaderTests|AurotroneTypographyTests)\.swift$/u,
+  /^apps\/shared\/AurotroneKit\/Tests\/AurotroneKitTests\/(?:ChatComposerTextViewIOSTests|ChatSessionsCodingTests|ToolResultIngestionTransport)\.swift$/u,
 ];
 
 export function resolveIosSimulatorTestSelection(

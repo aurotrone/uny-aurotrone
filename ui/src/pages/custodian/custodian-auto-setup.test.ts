@@ -22,7 +22,7 @@ function result(status: SetupAutoResult["status"] = "activated"): SetupAutoResul
   return { status, selected, alternatives: [alternative], attempts: [], installedPlugins: [] };
 }
 const methods = ["chat", "setup.auto", "setup.activate", "setup.auth.start"].map(
-  (method) => "o." + method,
+  (method) => "aurotrone." + method,
 );
 const agentsList: AgentsListResult = makeBootRoster({ scope: "global" });
 const reply = { sessionId: "setup-session", reply: "Welcome.", action: "none" };
@@ -31,15 +31,15 @@ type Request = Parameters<typeof createContext>[0];
 const text = (page: Page) => expect(page.textContent);
 const alertText = (page: Page) => expect(page.querySelector('[role="alert"]')?.textContent);
 const expectRpc = (request: Request, method: string, params: unknown) =>
-  expect(request).toHaveBeenCalledWith("o.setup." + method, params, { timeoutMs: null });
+  expect(request).toHaveBeenCalledWith("aurotrone.setup." + method, params, { timeoutMs: null });
 function setupRequest(
   auto: () => unknown = () => result(),
   handlers: Record<string, (params?: { answer?: unknown }) => unknown> = {},
 ) {
   return vi.fn(async (method: string, params?: { answer?: unknown }) =>
-    method === "o.chat.history"
+    method === "aurotrone.chat.history"
       ? (handlers[method]?.(params) ?? { turns: [] })
-      : method === "o.setup.auto"
+      : method === "aurotrone.setup.auto"
         ? auto()
         : (handlers[method]?.(params) ?? reply),
   );
@@ -103,12 +103,12 @@ it.each([true, false])("presents a held activation and its outcome (success=%s)"
   const setup = createDeferred<SetupAutoResult>();
   const activation = createDeferred<{ ok: boolean; error?: string }>();
   const request = setupRequest(() => setup.promise, {
-    "o.setup.activate": () => activation.promise,
+    "aurotrone.setup.activate": () => activation.promise,
   });
   const { context } = setupContext(request);
   const { page } = await mountPage(context);
   text(page).toContain("Connecting your AI");
-  expect(request.mock.calls.map(([method]) => method)).toEqual(["o.setup.auto"]);
+  expect(request.mock.calls.map(([method]) => method)).toEqual(["aurotrone.setup.auto"]);
   expectRpc(request, "auto", {});
   setup.resolve(result(ok ? "configured" : "activated"));
   await settled(page);
@@ -119,7 +119,7 @@ it.each([true, false])("presents a held activation and its outcome (success=%s)"
   button.click();
   await waitForFast(() => expect(page.querySelector(".custodian-setup__progress")).not.toBeNull());
   expect(
-    request.mock.calls.filter(([method]) => method === "o.setup.activate"),
+    request.mock.calls.filter(([method]) => method === "aurotrone.setup.activate"),
   ).toHaveLength(1);
   expect(page.store.autoSetup.result?.selected).toEqual(selected);
   expect(
@@ -131,7 +131,7 @@ it.each([true, false])("presents a held activation and its outcome (success=%s)"
   await settled(page);
   expectRpc(request, "activate", { kind: "ollama" });
   text(page).toContain(ok ? "Using Local model (ollama/qwen3) on gateway.test" : "Using ChatGPT");
-  expect(request.mock.calls.filter(([method]) => method === "o.setup.auto")).toHaveLength(1);
+  expect(request.mock.calls.filter(([method]) => method === "aurotrone.setup.auto")).toHaveLength(1);
   if (!ok) {
     alertText(page).toContain("Local model is offline");
   }
@@ -140,7 +140,7 @@ it.each([true, false])("presents a held activation and its outcome (success=%s)"
 it("retires a held activation when the visible store is replaced", async () => {
   const activation = createDeferred<{ ok: boolean; error: string }>();
   const request = setupRequest(() => result(), {
-    "o.setup.activate": () => activation.promise,
+    "aurotrone.setup.activate": () => activation.promise,
   });
   const { page } = await mountSetup(request);
   findButton(page, "Local model").click();
@@ -181,10 +181,10 @@ it("follows a replacement store without accepting the old store's dismissal", as
 
 it("activates an alternative from the standalone compact onboarding surface", async () => {
   const request = setupRequest(() => result(), {
-    "o.setup.activate": () => ({ ok: true, modelRef: alternative.modelRef }),
+    "aurotrone.setup.activate": () => ({ ok: true, modelRef: alternative.modelRef }),
   });
   const { page, provider } = await mountSetup(request);
-  const surface = document.createElement("o-custodian-surface");
+  const surface = document.createElement("aurotrone-custodian-surface");
   surface.store = page.store;
   surface.onboarding = true;
   surface.compact = true;
@@ -206,7 +206,7 @@ it.each(["needs-sign-in", "configured"] as const)("refreshes sign-in from %s", a
     ? { ...result(status), selected: { ...selected, shared: true }, separateSignIn: signIn }
     : { ...unavailable(), status, installedPlugins: ["codex"], signIn };
   const request = setupRequest(() => (autoCalls++ ? result() : initial), {
-    "o.setup.auth.start": () => ({ sessionId: "auth-session", done: false }),
+    "aurotrone.setup.auth.start": () => ({ sessionId: "auth-session", done: false }),
     "wizard.next": (params) =>
       params?.answer
         ? { done: true, status: "done" }
@@ -218,7 +218,7 @@ it.each(["needs-sign-in", "configured"] as const)("refreshes sign-in from %s", a
   const { page } = await mountSetup(request);
   const setup = page.store.autoSetup;
   if (!shared) {
-    expect(request.mock.calls.filter(([method]) => method === "o.chat")).toHaveLength(0);
+    expect(request.mock.calls.filter(([method]) => method === "aurotrone.chat")).toHaveLength(0);
   } else {
     text(page).toContain("Using your existing Codex login · sessions shared with Codex");
   }
@@ -238,7 +238,7 @@ it.each(["cancelled", ""])("explains a sign-in the Gateway cancelled (%j)", asyn
   const request = setupRequest(
     () => ({ ...unavailable(), status: "needs-sign-in", installedPlugins: ["codex"], signIn }),
     {
-      "o.setup.auth.start": () => ({ sessionId: "auth-session", done: false }),
+      "aurotrone.setup.auth.start": () => ({ sessionId: "auth-session", done: false }),
       "wizard.next": () => ({ done: true, status: "cancelled", error }),
     },
   );
@@ -268,7 +268,7 @@ it.each([false, true])(
   async (failedAttempt) => {
     const snapshot = createNativeDeviceSettingsSnapshot();
     const post = vi.fn().mockResolvedValue(snapshot);
-    vi.stubGlobal("webkit", { messageHandlers: { oDeviceSettings: { postMessage: post } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneDeviceSettings: { postMessage: post } } });
     vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
     const nativeDeviceSettings = createNativeDeviceSettingsCapability()!;
     const request = vi.fn(async () =>
@@ -350,7 +350,7 @@ it("keeps cancellation available during an answer and resumes after protected ca
       signIn: { authOptionId: "codex-sign-in", label: "ChatGPT" },
     }),
     {
-      "o.setup.auth.start": () => ({ done: false }),
+      "aurotrone.setup.auth.start": () => ({ done: false }),
       "wizard.next": (params) =>
         params?.answer
           ? answer.promise
@@ -416,7 +416,7 @@ it("ignores an old Gateway result after connection ownership changes", async () 
 
 it("preserves the existing caretaker flow without the advertised method", async () => {
   const request = vi.fn(async () => reply);
-  const { context } = createContext(request, ["o.chat"], { agentsList });
+  const { context } = createContext(request, ["aurotrone.chat"], { agentsList });
   const { page } = await mountPage(context, { onboarding: false });
   await settled(page);
   expect(page.querySelector(".custodian-setup")).toBeNull();

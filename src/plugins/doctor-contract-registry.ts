@@ -11,7 +11,7 @@ import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../config/bundled-cha
 import { getDeferredPluginMigrationConfigFacts } from "../config/deferred-plugin-migration-config.js";
 import { discoverConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
 import type { LegacyConfigRule } from "../config/legacy.shared.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -126,7 +126,7 @@ export function isTrustedForDurableStores(record: PluginManifestRegistryRecord):
 type PluginManifestRegistryRecord = PluginManifestRegistry["plugins"][number];
 
 export type PluginDoctorRegistryParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -141,7 +141,7 @@ export type PluginDoctorConfigContracts = {
   providerRenames: ProviderRename[];
   isDeferred: (pluginId: string) => boolean;
   applyCompatibilityMigrations: (
-    config: OConfig,
+    config: AurotroneConfig,
     options?: Omit<PluginDoctorCompatibilityOptions, "historicalWebhookListeners">,
   ) => PluginDoctorCompatibilityResult;
 };
@@ -407,16 +407,16 @@ async function prepareDoctorContractRecords(
 }
 
 export function restoreDoctorConfigEnvRefsWithTransform<
-  Source extends { resolved: OConfig },
+  Source extends { resolved: AurotroneConfig },
 >(
   restore: (
     contracts: PluginDoctorConfigContracts,
-    candidate: OConfig,
+    candidate: AurotroneConfig,
     source: Source | undefined,
     explicitSetPaths?: readonly (readonly string[])[],
     migrationOptions?: { appliedPluginIdMigrations?: Readonly<Record<string, string>> },
-  ) => OConfig,
-  candidate: OConfig,
+  ) => AurotroneConfig,
+  candidate: AurotroneConfig,
   source: Source | undefined,
   explicitSetPaths?: readonly (readonly string[])[],
   migrationOptions: { appliedPluginIdMigrations?: Readonly<Record<string, string>> } = {},
@@ -435,7 +435,7 @@ export function restoreDoctorConfigEnvRefsWithTransform<
 export function planLegacyConfigForUpdateChannelWithTransform<
   Identity,
   Validation,
-  Result extends { config: OConfig; changes: readonly string[] } | undefined,
+  Result extends { config: AurotroneConfig; changes: readonly string[] } | undefined,
 >(
   plan: (
     contracts: PluginDoctorConfigContracts,
@@ -852,7 +852,7 @@ export function resolvePluginDoctorStateMigrationRecords(
 
 function filterPluginDoctorStateMigrationRecords(
   candidates: readonly PluginManifestRegistryRecord[],
-  config?: OConfig,
+  config?: AurotroneConfig,
   includeDisabled = false,
 ): PluginManifestRegistryRecord[] {
   const records: PluginManifestRegistryRecord[] = [];
@@ -899,7 +899,7 @@ export type PluginDoctorStateMigrationInventory = {
 };
 
 function listPluginDoctorStateMigrationInventory(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   candidateRoot?: string;
 }): PluginDoctorStateMigrationInventory {
@@ -940,7 +940,7 @@ function listPluginDoctorStateMigrationInventory(params?: {
 }
 
 export function resolvePluginDoctorStateMigrationInventory(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   candidateRoot?: string;
   artifactPreservingReadOnly?: boolean;
@@ -988,7 +988,7 @@ export function resolvePluginDoctorStateMigrationInventory(params: {
 }
 
 export type LiveDoctorInventoryParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 };
 

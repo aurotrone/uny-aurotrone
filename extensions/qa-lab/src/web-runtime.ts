@@ -4,9 +4,9 @@ import { existsSync } from "node:fs";
 import {
   resolveOptionalIntegerOption,
   resolvePositiveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 
 type QaWebSession = {

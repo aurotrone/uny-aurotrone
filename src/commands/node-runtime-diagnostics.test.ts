@@ -48,7 +48,7 @@ function mockCliRuntime(version: string, text = true) {
 }
 
 function useInvalidConfig() {
-  const stateDir = tempDirs.make("o-doctor-node-note-");
+  const stateDir = tempDirs.make("aurotrone-doctor-node-note-");
   const configPath = path.join(stateDir, "aurotrone.json");
   fs.writeFileSync(configPath, JSON.stringify({ gateway: { mode: 42 } }));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);

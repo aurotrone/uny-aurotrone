@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { registerReplyDispatcherSettledTask, withReplyDispatcher } from "./dispatch-dispatcher.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "./reply-payload.js";
 import type { ReplyDispatchBeforeDeliver } from "./reply/reply-dispatcher.js";
@@ -112,7 +112,7 @@ async function installProjectedBeforeDeliver(
   hoisted.dispatchReplyFromConfigMock.mockResolvedValueOnce({ text: "ok" });
   await dispatchInboundMessageWithProjectedDispatcher({
     ctx: buildTestCtx({ Surface: "webchat", SessionKey: "agent:test:main" }),
-    cfg: {} as OConfig,
+    cfg: {} as AurotroneConfig,
     dispatcherOptions: { deliver: async () => undefined },
     ...overrides,
   });
@@ -159,7 +159,7 @@ describe("withReplyDispatcher", () => {
 
     await dispatchInboundMessage({
       ctx: buildTestCtx(),
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       dispatcher,
       onSettled: () => {
         order.push("onSettled");
@@ -244,7 +244,7 @@ describe("withReplyDispatcher", () => {
 
     await dispatchInboundMessageWithBufferedDispatcher({
       ctx: buildTestCtx(),
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       dispatcherOptions: { deliver: async () => undefined },
       replyOptions: { onTypingController: channelObserver },
     });
@@ -270,7 +270,7 @@ describe("withReplyDispatcher", () => {
 
     await dispatchInboundMessageWithBufferedDispatcher({
       ctx: buildTestCtx(),
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       toolsAllow: ["message"],
       dispatcherOptions: {
         deliver: async () => undefined,
@@ -300,7 +300,7 @@ describe("withReplyDispatcher", () => {
 
     await dispatchInboundMessageWithDispatcher({
       ctx: buildTestCtx({ Surface: "telegram", SessionKey: "agent:test:session" }),
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       dispatcherOptions: {
         deliver: async () => undefined,
       },
@@ -370,7 +370,7 @@ describe("withReplyDispatcher", () => {
         SessionKey: "agent:test:main",
         OriginatingTo: "main",
       }),
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       dispatcherOptions: { deliver: async () => undefined },
       onSessionMetadataChanges,
       replyOptions: { runId: "run-web" },
@@ -448,7 +448,7 @@ describe("withReplyDispatcher", () => {
 
     await dispatchInboundMessage({
       ctx: buildTestCtx({ Surface: "discord", SessionKey: "agent:test:session" }),
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       dispatcher,
       replyOptions: { runId: "run-456" },
       replyResolver: async () => ({ text: "ok" }),
@@ -503,7 +503,7 @@ describe("withReplyDispatcher", () => {
 
     await dispatchInboundMessageWithDispatcher({
       ctx: buildTestCtx({ Surface: "telegram", SessionKey: "agent:test:session" }),
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       dispatcherOptions: {
         deliver: async () => undefined,
         beforeDeliver: customBeforeDeliver,

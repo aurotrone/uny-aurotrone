@@ -9,7 +9,7 @@ import { setImmediate as nextTurn, setTimeout as delay } from "node:timers/promi
 import { getHeapStatistics } from "node:v8";
 import { Worker } from "node:worker_threads";
 import { transformSync } from "esbuild";
-import type { OPluginApi } from "../../src/plugin-sdk/plugin-runtime.js";
+import type { AurotronePluginApi } from "../../src/plugin-sdk/plugin-runtime.js";
 import { createTestPluginApi } from "../../src/plugin-sdk/plugin-test-api.js";
 
 const concurrency = Number(process.argv[2] ?? 1);
@@ -130,7 +130,7 @@ try {
             return searchPublicGitHubItems(params, undefined, fetchFixture);
           },
         },
-      } as OPluginApi["runtime"],
+      } as AurotronePluginApi["runtime"],
       registerTool(factory) {
         assert(typeof factory === "object" && "create" in factory);
         for (let index = 0; index < concurrency; index++) {

@@ -15,7 +15,7 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { createSessionDiffBaselineCaptureClaim } from "../config/sessions/session-diff-baseline-capture.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { rotateAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { defaultRuntime } from "../runtime.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
@@ -39,7 +39,7 @@ type CaptureSessionDiffBaseline =
 type CliCompaction = typeof import("./command/cli-compaction.js").runCliTurnCompactionLifecycle;
 
 const compactionTestState = vi.hoisted(() => ({
-  cfg: undefined as OConfig | undefined,
+  cfg: undefined as AurotroneConfig | undefined,
   workspaceDir: undefined as string | undefined,
   agentDir: undefined as string | undefined,
   runAgentAttemptMock: vi.fn<RunAgentAttempt>(),
@@ -99,10 +99,10 @@ vi.mock("./agent-scope.js", async () => {
     markAutoFallbackPrimaryProbe: vi.fn(),
     resolveAutoFallbackPrimaryProbe: () => undefined,
     resolveAgentConfig: () => undefined,
-    resolveAgentDir: () => compactionTestState.agentDir ?? "/tmp/o-agent",
+    resolveAgentDir: () => compactionTestState.agentDir ?? "/tmp/aurotrone-agent",
     resolveDefaultAgentId: () => "main",
     resolveSessionAgentId: () => "main",
-    resolveAgentWorkspaceDir: () => compactionTestState.workspaceDir ?? "/tmp/o-workspace",
+    resolveAgentWorkspaceDir: () => compactionTestState.workspaceDir ?? "/tmp/aurotrone-workspace",
   };
 });
 
@@ -287,7 +287,7 @@ export function registerAgentCommandCompactionTestHooks(): void {
         return { deliverySucceeded: true };
       },
     );
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-rotation-e2e-"));
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-rotation-e2e-"));
     compactionTestState.workspaceDir = path.join(tmpDir, "workspace");
     compactionTestState.agentDir = path.join(tmpDir, "agent");
     await fs.mkdir(compactionTestState.workspaceDir, { recursive: true });
@@ -304,7 +304,7 @@ export function registerAgentCommandCompactionTestHooks(): void {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
   });
 
   afterEach(async () => {

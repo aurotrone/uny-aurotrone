@@ -5,15 +5,15 @@ import {
   type WAMessage,
   type WASocket,
 } from "baileys";
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
-import { resolveInboundDebounceMs } from "o/plugin-sdk/channel-inbound-debounce";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { getChildLogger } from "o/plugin-sdk/logging-core";
-import { parseStrictFiniteNumber } from "o/plugin-sdk/number-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import { resolveInboundDebounceMs } from "aurotrone/plugin-sdk/channel-inbound-debounce";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { getChildLogger } from "aurotrone/plugin-sdk/logging-core";
+import { parseStrictFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { maybeResolveWhatsAppApprovalReaction } from "../approval-reactions.js";
 import { logWhatsAppVerbose } from "../auto-reply/loggers.js";
 import { warnWhatsAppGroupNotRegistered } from "../auto-reply/monitor/group-registry-warning.js";
@@ -70,8 +70,8 @@ function recordAcceptedInboundActivity(accountId: string): void {
 }
 
 type WhatsAppMessageDeliveryOptions = {
-  cfg: OConfig;
-  loadConfig?: () => OConfig;
+  cfg: AurotroneConfig;
+  loadConfig?: () => AurotroneConfig;
   verbose: boolean;
   accountId: string;
   authDir: string;

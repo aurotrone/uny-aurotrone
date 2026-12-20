@@ -15,9 +15,9 @@ import { composeSessionSourceAssertion } from "../config/sessions/session-source
 import * as targetReads from "../config/sessions/session-transcript-read-worker-runtime.js";
 import { readSessionTranscriptBoundedMessageTailPageAsync } from "../gateway/session-transcript-readers.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { agentDatabaseWriteAdmissionState } from "../state/o-agent-write-admission-state.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { agentDatabaseWriteAdmissionState } from "../state/aurotrone-agent-write-admission-state.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
@@ -289,7 +289,7 @@ describe("client voice session lifecycle", () => {
         expect(send).toHaveBeenCalledTimes(1);
         if (incognito) {
           await expect(
-            fs.stat(resolveIncognitoOAgentSqlitePath({ agentId: "main" })),
+            fs.stat(resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" })),
           ).rejects.toMatchObject({ code: "ENOENT" });
         }
       });
@@ -309,7 +309,7 @@ describe("client voice session lifecycle", () => {
       expect(send).not.toHaveBeenCalled();
 
       const writerGate = createEnteredGate();
-      const blocker = runOAgentWorkerWrite(mainTarget, writerGate.wait);
+      const blocker = runAurotroneAgentWorkerWrite(mainTarget, writerGate.wait);
       await writerGate.entered;
       let settled = false;
       const registering = registerRun({ ...binding, config: {} }).then((release) => {

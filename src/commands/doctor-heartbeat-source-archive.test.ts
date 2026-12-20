@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
   collectHeartbeatScratchMigrationFindings,
   maybeMigrateHeartbeatFilesToScratch,
@@ -17,20 +17,20 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
 );
 
 async function fixture() {
-  const root = tempDirs.make("o-heartbeat-archive-");
+  const root = tempDirs.make("aurotrone-heartbeat-archive-");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(workspace);
   const sourcePath = path.join(workspace, "HEARTBEAT.md");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: { workspace, heartbeat: { every: "30m" } },
       entries: { main: { workspace } },

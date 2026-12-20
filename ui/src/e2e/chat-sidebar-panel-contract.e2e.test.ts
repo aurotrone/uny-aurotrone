@@ -77,7 +77,7 @@ const populatedBrowser = (id: string, title: string, url: string) => [
   browserScreenshot(`${id}-target`, url, `/proof/${id}.png`),
 ];
 const mediaRoute = (page: Page) =>
-  page.route("**/__o__/assistant-media?*", (route) =>
+  page.route("**/__aurotrone__/assistant-media?*", (route) =>
     route.fulfill({ body: ONE_PIXEL_PNG, contentType: "image/png" }),
   );
 const INVENTORY = "environments.status";
@@ -269,7 +269,7 @@ async function seedRetainedDesktopSlot(
   );
   await page.addInitScript(() => {
     localStorage.setItem(
-      "o.desktopPanel",
+      "aurotrone.desktopPanel",
       JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
     );
   });
@@ -283,7 +283,7 @@ async function openRetainedDesktop(
   const gateway = await installMockGateway(page, retainedDesktopScenario(coldOpenScenario()));
   await page.goto(controlUiSessionUrl(suite.server.baseUrl, RETAINED_DESKTOP_SESSION_KEY));
   await waitForControlUiGatewayReady(page);
-  const desktop = page.locator("o-desktop-panel");
+  const desktop = page.locator("aurotrone-desktop-panel");
   return { gateway, desktop, canvas: desktop.locator("canvas") };
 }
 
@@ -326,7 +326,7 @@ async function readSlotColdOpenOutcome(
     }
 
     if (label === "Processes") {
-      const processes = page.locator("o-chat-processes-panel");
+      const processes = page.locator("aurotrone-chat-processes-panel");
       await processes
         .getByText(
           expectedOutcome === "content"
@@ -341,7 +341,7 @@ async function readSlotColdOpenOutcome(
       }
     }
     if (label === "Subagents") {
-      const subagents = page.locator("o-chat-subagents-panel");
+      const subagents = page.locator("aurotrone-chat-subagents-panel");
       if (expectedOutcome === "content") {
         const row = subagents.locator('[data-session-key="agent:main:subagent:panel-content"]');
         await row.getByText("Check panel content", { exact: true }).waitFor();
@@ -376,7 +376,7 @@ suite.define(() => {
           "/workspace/coastal-survey/release-tools/field-equipment-calibration/portable-monitoring-station/bin/verify-sampling-manifest";
         const choices = await openColdSidebar(page, coldOpenScenario(true, name));
         await choices.filter({ hasText: "Processes" }).click();
-        const panel = page.locator("o-chat-processes-panel");
+        const panel = page.locator("aurotrone-chat-processes-panel");
         const open = panel.getByRole("button", { name, exact: true });
         await open.press("Enter");
         const title = panel.locator(".chat-processes__detail-name");
@@ -440,8 +440,8 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat`);
       await waitForControlUiGatewayReady(page);
       await openChatSidePanelType(page, "Browser");
-      const browser = page.locator("o-browser-panel");
-      await browser.locator("o-panel-empty-state").waitFor();
+      const browser = page.locator("aurotrone-browser-panel");
+      await browser.locator("aurotrone-panel-empty-state").waitFor();
 
       const initialRequests = await gateway.getRequests("browser.request");
       expect(initialRequests.map((request) => request.params)).toEqual([
@@ -721,12 +721,12 @@ suite.define(() => {
         } else {
           await clickSidebarTab(page, "Desktop");
         }
-        const desktop = page.locator("o-desktop-panel").first();
+        const desktop = page.locator("aurotrone-desktop-panel").first();
         await expect.poll(() => rfb.events()).toEqual(["authenticated:1"]);
         await desktop.locator("canvas").waitFor({ state: "visible" });
 
         await selectChatLayoutAction(page, "Open split view");
-        const panes = page.locator("o-chat-pane.chat-split-view__pane");
+        const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
         await expect.poll(() => panes.count()).toBe(2);
         await panes.last().locator(".agent-chat__composer-combobox textarea").click();
         await expect
@@ -740,7 +740,7 @@ suite.define(() => {
         expect(await desktop.locator("canvas").isVisible()).toBe(true);
         expect(await rfb.events()).not.toContain("closed:1");
 
-        const firstCanvas = panes.first().locator("o-desktop-panel canvas");
+        const firstCanvas = panes.first().locator("aurotrone-desktop-panel canvas");
         await panes.first().locator(".chat-pane__header").click();
         await selectChatLayoutAction(panes.first(), "Minimize side panel");
         await firstCanvas.waitFor({ state: "hidden" });

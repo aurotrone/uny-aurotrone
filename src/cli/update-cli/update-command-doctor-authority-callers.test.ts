@@ -7,8 +7,8 @@ import { readConfigFileSnapshot } from "../../config/config.js";
 import { recordDeferredPluginMigrations } from "../../infra/deferred-plugin-migrations.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
-import * as packageRoot from "../../infra/o-root.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as packageRoot from "../../infra/aurotrone-root.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import {
   DoctorMaintenanceRefusalError,
   UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
@@ -25,17 +25,17 @@ import {
 import { recordCommandProcessFailure } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { removePreparedWorkerOwnershipColumns } from "../../state/o-state-schema-v17.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { removePreparedWorkerOwnershipColumns } from "../../state/aurotrone-state-schema-v17.test-support.js";
 import { linkUserChannelIdentity } from "../../state/user-channel-identities.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../../version.js";
 import type { PostCorePluginUpdateResult } from "./update-command-plugins.js";
 
@@ -115,11 +115,11 @@ const pluginUpdate: PostCorePluginUpdateResult = {
   integrityDrifts: [],
   warnings: [],
 };
-let state: OTestState;
+let state: AurotroneTestState;
 let dispatched: string[];
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "doctor-authority-callers",
     env: {
       AUROTRONE_UPDATE_RUN_ID: undefined,
@@ -135,7 +135,7 @@ beforeEach(async () => {
   await state.writeJson("package.json", { name: "aurotrone", version: VERSION, type: "module" });
   const control = state.path("control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   dispatched = [];
   mocks.entrypoint.mockReset().mockResolvedValue(state.path("dist/index.js"));
   mocks.plugins.mockReset().mockResolvedValue(pluginUpdate);
@@ -230,7 +230,7 @@ describe("unproved Doctor authority callers", () => {
       const authority = await requesterAuthority.createManagedUpdateRequesterAuthority(requester);
       expect(authority.isCurrent()).toBe(true);
       const run = createUpdateRun({ trigger: "chat", origin: { requester } });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const resultPath = state.statePath("scoped-result.json");
       vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
       await state.writeJson("handoff.json", { completionOwner: "parent" });
@@ -292,10 +292,10 @@ describe("unproved Doctor authority callers", () => {
       });
       const resultPath = state.statePath("post-core-result.json");
       vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
-      vi.spyOn(packageRoot, "resolveOPackageRootSync").mockReturnValue(state.root);
+      vi.spyOn(packageRoot, "resolveAurotronePackageRootSync").mockReturnValue(state.root);
       const scratch = state.path("executor");
       await fs.mkdir(scratch, { mode: 0o700 });
-      vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(scratch);
+      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(scratch);
       let current = true;
       let settled = false;
       vi.spyOn(requesterAuthority, "createManagedUpdateRequesterAuthority").mockResolvedValue({
@@ -349,8 +349,8 @@ describe("unproved Doctor authority callers", () => {
     await state.writeJson("handoff.json", { completionOwner: "parent" });
     vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
     vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
-    const databasePath = openOStateDatabase({ env: state.env }).path;
-    await closeOStateDatabaseAsync();
+    const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+    await closeAurotroneStateDatabaseAsync();
     const prior = new DatabaseSync(databasePath);
     try {
       prior.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");

@@ -855,7 +855,7 @@ test("sessions.compact maxLines does not interrupt an active run when no transcr
 });
 
 test("sessions.patch preserves nested model ids under provider overrides", async () => {
-  await withTestDir({ prefix: "o-gw-sessions-nested-" }, async (dir) => {
+  await withTestDir({ prefix: "aurotrone-gw-sessions-nested-" }, async (dir) => {
     const storePath = path.join(dir, "sessions.json");
     const runtimeConfig = {
       agents: {

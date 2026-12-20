@@ -10,7 +10,7 @@ import type { PreparedOperatorModelPolicy } from "../agents/operator-model-polic
 import { createRestartResumeMarker } from "../config/sessions/session-restart-resume-scope.js";
 import { restartResumeSkipReason } from "../config/sessions/session-run-lifecycle-projection.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadPairedDevicePairingStoreRecordReadOnly } from "../infra/device-pairing-store-readonly.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { intersectOperatorScopes } from "../shared/operator-scope-compat.js";
@@ -127,11 +127,11 @@ export async function captureGatewayOperatorRecoverySnapshot(params: {
   client: GatewayClient;
   authority: Pick<
     AdmittedRunOperatorAuthority,
-    "profileId" | "scopes" | "gatewayAccessGrant" | "oIdPrincipal"
+    "profileId" | "scopes" | "gatewayAccessGrant" | "aurotroneIdPrincipal"
   >;
   modelPolicy: PreparedOperatorModelPolicy | undefined;
   identity: Awaited<ReturnType<typeof prepareUserProfileIdentity>>;
-  config: OConfig;
+  config: AurotroneConfig;
 }): Promise<
   {
     device?: AdmittedRunOperatorAuthority["device"];
@@ -143,7 +143,7 @@ export async function captureGatewayOperatorRecoverySnapshot(params: {
   )
 > {
   const { client, authority, identity } = params;
-  const ocid = authority.oIdPrincipal?.authority !== undefined;
+  const ocid = authority.aurotroneIdPrincipal?.authority !== undefined;
   const sourcePolicy =
     client.authPolicy ??
     (ocid
@@ -202,7 +202,7 @@ export async function captureGatewayOperatorRecoverySnapshot(params: {
     const profile = identity.readCurrentProfile();
     const snapshot = normalizeGatewayOperatorRecoverySnapshot({
       profileId: authority.profileId,
-      oIdPrincipal: authority.oIdPrincipal,
+      aurotroneIdPrincipal: authority.aurotroneIdPrincipal,
       scopes: [...authority.scopes],
       assignedRole: profile.assignedRole,
       githubLogin: profile.githubLogin ?? null,
@@ -240,7 +240,7 @@ export async function captureGatewayOperatorRecoverySnapshot(params: {
   const profile = identity.readCurrentProfile();
   const source = {
     profileId: authority.profileId,
-    oIdPrincipal: authority.oIdPrincipal,
+    aurotroneIdPrincipal: authority.aurotroneIdPrincipal,
     scopes: [...authority.scopes],
     assignedRole: profile.assignedRole,
     githubLogin: profile.githubLogin ?? null,

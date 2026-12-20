@@ -1,4 +1,4 @@
-package ai.o.app.accessibility
+package ai.aurotrone.app.accessibility
 
 import android.graphics.Rect
 import android.text.InputType
@@ -152,7 +152,7 @@ class AccessibilitySnapshotterTest {
   @Test
   fun executorRejectsAnActionFromTheWrongSnapshotGeneration() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val executor = AccessibilityActionExecutor(connectionProvider = { testConnection(service) })
       val observed = executor.observe()
 
@@ -216,7 +216,7 @@ class AccessibilitySnapshotterTest {
   @Test
   fun coordinateGestureFailsClosedWhenPackageIdentityIsMissingOrChanged() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val cases =
         listOf(
           null to "example.current",
@@ -245,7 +245,7 @@ class AccessibilitySnapshotterTest {
   @Test
   fun coordinateGestureIsStaleAfterUiEpochAdvances() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val executor =
         AccessibilityActionExecutor(
           connectionProvider = { testConnection(service) },
@@ -253,17 +253,17 @@ class AccessibilitySnapshotterTest {
           foregroundPackageProvider = { "example.package" },
         )
       val observed = executor.observe()
-      val capturedEpoch = OAccessibilityService.uiEpoch
+      val capturedEpoch = AurotroneAccessibilityService.uiEpoch
 
       sendAccessibilityEvent(service, AccessibilityEvent.TYPE_VIEW_FOCUSED)
-      assertEquals(capturedEpoch, OAccessibilityService.uiEpoch)
+      assertEquals(capturedEpoch, AurotroneAccessibilityService.uiEpoch)
       sendAccessibilityEvent(service, AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
       sendAccessibilityEvent(service, AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
       sendAccessibilityEvent(service, AccessibilityEvent.TYPE_WINDOWS_CHANGED)
       sendAccessibilityEvent(service, AccessibilityEvent.TYPE_VIEW_SCROLLED)
       sendAccessibilityEvent(service, AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED)
       sendAccessibilityEvent(service, AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED)
-      assertEquals(capturedEpoch + 6, OAccessibilityService.uiEpoch)
+      assertEquals(capturedEpoch + 6, AurotroneAccessibilityService.uiEpoch)
       val result = executor.act(observed.id, MobileUiAction.Tap(10, 20))
 
       assertEquals(ActionOutcomeCode.TargetStale, result.code)
@@ -275,7 +275,7 @@ class AccessibilitySnapshotterTest {
   @Test
   fun actionIsStaleAfterAccessibilityServiceReconnects() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       var connectionGeneration = 70L
       val executor =
         AccessibilityActionExecutor(
@@ -299,7 +299,7 @@ class AccessibilitySnapshotterTest {
   @Suppress("DEPRECATION")
   fun observeCannotPublishAGenerationAfterExecutorCloses() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val node = AccessibilityNodeInfo.obtain()
       lateinit var executor: AccessibilityActionExecutor
       executor =
@@ -328,7 +328,7 @@ class AccessibilitySnapshotterTest {
   @Test
   fun nodeActionFailsClosedWhenPackageIdentityIsMissingOrChanged() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val cases =
         listOf(
           null to "example.current",
@@ -358,7 +358,7 @@ class AccessibilitySnapshotterTest {
   @Suppress("DEPRECATION")
   fun nodeActionUsesNodeFreshnessInsteadOfUiEpoch() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val node = AccessibilityNodeInfo.obtain()
       var uiEpoch = 50L
       val executor =
@@ -392,7 +392,7 @@ class AccessibilitySnapshotterTest {
   @Suppress("DEPRECATION")
   fun setTextChecksSecureContentAfterTheFinalNodeRefresh() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val node =
         AccessibilityNodeInfo.obtain().apply {
           isEditable = true
@@ -434,7 +434,7 @@ class AccessibilitySnapshotterTest {
   @Test
   fun globalActionDoesNotRequirePackageIdentity() =
     runTest {
-      val service = Robolectric.buildService(OAccessibilityService::class.java).create().get()
+      val service = Robolectric.buildService(AurotroneAccessibilityService::class.java).create().get()
       val executor =
         AccessibilityActionExecutor(
           connectionProvider = { testConnection(service) },
@@ -451,9 +451,9 @@ class AccessibilitySnapshotterTest {
 }
 
 private fun testConnection(
-  service: OAccessibilityService,
+  service: AurotroneAccessibilityService,
   generation: Long = 0,
-): AccessibilityServiceConnection<OAccessibilityService> = AccessibilityServiceConnection(instance = service, generation = generation)
+): AccessibilityServiceConnection<AurotroneAccessibilityService> = AccessibilityServiceConnection(instance = service, generation = generation)
 
 private fun fakeCapture(
   id: String,
@@ -474,7 +474,7 @@ private fun fakeCapture(
 
 @Suppress("DEPRECATION")
 private fun sendAccessibilityEvent(
-  service: OAccessibilityService,
+  service: AurotroneAccessibilityService,
   eventType: Int,
 ) {
   val event = AccessibilityEvent.obtain(eventType)

@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 export function needsSchemaDowngrade(before, after, changedPaths) {
   if (
     ["state", "agent"].some(
-      (store) => before.o.schemaVersions[store] !== after.o.schemaVersions[store],
+      (store) => before.aurotrone.schemaVersions[store] !== after.aurotrone.schemaVersions[store],
     )
   ) {
     return true;
@@ -57,7 +57,7 @@ function prepareSchemaDowngrade(repo, sourceTarball, directory, base) {
   const baselineSchema = path.join(directory, "previous-agent-schema.sql");
   fs.writeFileSync(
     baselineSchema,
-    execFileSync("git", ["show", `${base}:src/state/o-agent-schema.sql`], { cwd: repo }),
+    execFileSync("git", ["show", `${base}:src/state/aurotrone-agent-schema.sql`], { cwd: repo }),
   );
   execFileSync(
     process.execPath,
@@ -74,7 +74,7 @@ function prepareSchemaDowngrade(repo, sourceTarball, directory, base) {
         GIT_COMMIT: head,
         AUROTRONE_SCHEMA_DOWNGRADE_BASE_SHA: base,
         AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE_SCHEMA: baselineSchema,
-        AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE: String(previous.o.schemaVersions.agent),
+        AUROTRONE_UPGRADE_SURVIVOR_BULK_BASELINE: String(previous.aurotrone.schemaVersions.agent),
       },
       stdio: "inherit",
     },
@@ -96,7 +96,7 @@ function prepareSchemaDowngrade(repo, sourceTarball, directory, base) {
     run("pnpm", ["build:ci-artifacts"]);
     run("node", ["--import", "./scripts/tsx.mjs", "scripts/write-unified-entry-dts.ts"]);
     run("node", [
-      "scripts/package-o-for-docker.mjs",
+      "scripts/package-aurotrone-for-docker.mjs",
       "--skip-build",
       "--allow-unreleased-changelog",
       "--output-dir",

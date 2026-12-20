@@ -1,6 +1,6 @@
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { resolveIntegerOption } from "o/plugin-sdk/number-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { IMessageAccountConfig } from "../account-types.js";
 import { getIMessageRuntime } from "../runtime.js";
 import {

@@ -1,9 +1,9 @@
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import type { HarnessContextEngine as ContextEngine } from "o/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { HarnessContextEngine as ContextEngine } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import {
@@ -99,7 +99,7 @@ describe("runCodexAppServerAttempt context-engine overflow recovery", () => {
   ])(
     "retries resumed context overflow only with host model ownership (expected native: $nativeOwned, revoked after birth: $revokeAfterBirth)",
     async ({ nativeOwned, revokeAfterBirth }) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "codex-overflow-binding-birth", layout: "state-only", applyEnv: false },
         async (fixture) => {
           const { workspaceDir, params } = createOverflowFixture();

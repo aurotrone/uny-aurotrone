@@ -17,22 +17,22 @@ import { skillLibraryRevisionDir } from "../skills/library/paths.js";
 import { loadSkillLibrarySelection } from "../skills/library/selection.js";
 import { ensureSkillLibrarySchema } from "../skills/library/store.js";
 import { captureDatabaseArtifact } from "../snapshot/database-backup.js";
-import { ensureSessionRepositoryWorkspaceSchema } from "../state/o-state-db-schema-additive.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { ensureSessionRepositoryWorkspaceSchema } from "../state/aurotrone-state-db-schema-additive.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { mergeCanonicalUserProfiles } from "../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { restoreSessionDependencies } from "./database-restore-session-dependencies.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let input: string;
 let seal: string;
 let profileId: string;
@@ -43,7 +43,7 @@ const sessionKey = "agent:main:recovery";
 const content =
   "---\nname: recovered\ndescription: Selected recovery guide\n---\n# Original instructions\n";
 const skill = prepareSkillLibraryBundle([{ path: "SKILL.md", content }]);
-const checkpointRef = "refs/o/worker-results/recovered";
+const checkpointRef = "refs/aurotrone/worker-results/recovered";
 const git = (root: string, ...args: string[]) =>
   requireGit(
     root,
@@ -60,7 +60,7 @@ const git = (root: string, ...args: string[]) =>
   );
 
 beforeAll(async () => {
-  state = await createOTestState({ layout: "state-only", scenario: "minimal" });
+  state = await createAurotroneTestState({ layout: "state-only", scenario: "minimal" });
   await state.writeConfig({
     plugins: { enabled: false },
     agents: { entries: { main: { workspace: state.workspaceDir } } },
@@ -89,10 +89,10 @@ beforeAll(async () => {
   });
   const profile = ensureProfileForEmail("recovery@example.invalid", { env: state.env });
   profileId = profile.id;
-  const database = openOStateDatabase({ env: state.env });
+  const database = openAurotroneStateDatabase({ env: state.env });
   ensureSkillLibrarySchema({ database, env: state.env }, () => {});
   ensureSessionRepositoryWorkspaceSchema(database.db);
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const query = getNodeSqliteKysely<DB>(db);
       executeSqliteQuerySync(
@@ -131,7 +131,7 @@ beforeAll(async () => {
           run_setup_script: 0,
           base_commit: baseCommit,
           base_manifest_hash: base.manifestRef,
-          branch: "o/recovered",
+          branch: "aurotrone/recovered",
           checkpoint_ref: checkpointRef,
           manifest_hash: current.manifestRef,
           revision: 1,
@@ -143,9 +143,9 @@ beforeAll(async () => {
     },
     { database },
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const shared = path.join(input, "shared.sqlite");
-  await fs.copyFile(state.statePath("state/o.sqlite"), shared);
+  await fs.copyFile(state.statePath("state/aurotrone.sqlite"), shared);
   const source = await captureDatabaseArtifact(shared);
   const request = JSON.stringify({
     version: 1,
@@ -160,8 +160,8 @@ beforeAll(async () => {
   });
   await fs.writeFile(path.join(input, "request.json"), request);
   seal = createHash("sha256").update(request).digest("hex");
-  const destination = openOStateDatabase({ env: state.env });
-  runOStateWriteTransaction(
+  const destination = openAurotroneStateDatabase({ env: state.env });
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const query = getNodeSqliteKysely<DB>(db);
       executeSqliteQuerySync(db, query.deleteFrom("skill_library_revisions"));
@@ -181,7 +181,7 @@ beforeAll(async () => {
       ],
     },
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 afterAll(async () => {
   await state?.cleanup();
@@ -228,9 +228,9 @@ it.each(["foreign profile", "reassigned skill"])(
         ],
       },
     );
-    const database = openOStateDatabase({ env: state.env });
+    const database = openAurotroneStateDatabase({ env: state.env });
     if (conflict === "reassigned skill") {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           executeSqliteQuerySync(
             db,
@@ -252,7 +252,7 @@ it.each(["foreign profile", "reassigned skill"])(
       );
     }
     const readRows = () => {
-      const { db } = openOStateDatabase({ env: state.env });
+      const { db } = openAurotroneStateDatabase({ env: state.env });
       return {
         entries: db.prepare("SELECT * FROM skill_library_entries ORDER BY skill_id").all(),
         revisions: db
@@ -271,7 +271,7 @@ it.each(["foreign profile", "reassigned skill"])(
     const before = readRows();
     const sessionScope = { cfg: {}, env: state.env, agentId: "main", sessionKey };
     const sessionBefore = await readResolvedSessionEntryInWorker(sessionScope);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const destinations = [
       skillLibraryRevisionDir(skillId, skill.revision, state.env),
       state.statePath("state/repository-workspaces", workspaceId + ".git"),
@@ -287,13 +287,13 @@ it.each(["foreign profile", "reassigned skill"])(
       );
       expect(readRows()).toEqual(before);
       expect(await readResolvedSessionEntryInWorker(sessionScope)).toEqual(sessionBefore);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       for (const destination of destinations) {
         await expect(fs.lstat(destination)).rejects.toMatchObject({ code: "ENOENT" });
       }
     } finally {
-      const current = openOStateDatabase({ env: state.env });
-      runOStateWriteTransaction(
+      const current = openAurotroneStateDatabase({ env: state.env });
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           executeSqliteQuerySync(
             db,
@@ -304,7 +304,7 @@ it.each(["foreign profile", "reassigned skill"])(
         },
         { database: current },
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await Promise.all(
         destinations.map((destination) => fs.rm(destination, { recursive: true, force: true })),
       );
@@ -364,7 +364,7 @@ it("restores a merged owner's selected revision and checkpoint privately and rep
       ],
     },
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const result = await restoreSessionDependencies({ input, sha256: seal });
   expect(result).toMatchObject({ ok: true, skillRestored: true, workspaceRestored: true });
   expect(
@@ -389,7 +389,7 @@ it("restores a merged owner's selected revision and checkpoint privately and rep
       expect(await fs.readdir(restored.stagingRoot)).toHaveLength(1);
     },
   );
-  const database = openOStateDatabase({ env: state.env });
+  const database = openAurotroneStateDatabase({ env: state.env });
   expect(
     database.db
       .prepare(
@@ -397,13 +397,13 @@ it("restores a merged owner's selected revision and checkpoint privately and rep
       )
       .get(skillId),
   ).toEqual({ owner_profile_id: profileId, shared: 0, enabled: 0 });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await expect(restoreSessionDependencies({ input, sha256: seal })).resolves.toMatchObject({
     skillRestored: false,
     workspaceRestored: false,
   });
-  const changed = openOStateDatabase({ env: state.env });
-  runOStateWriteTransaction(
+  const changed = openAurotroneStateDatabase({ env: state.env });
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       executeSqliteQuerySync(
         db,
@@ -415,6 +415,6 @@ it("restores a merged owner's selected revision and checkpoint privately and rep
     },
     { database: changed },
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await expect(restoreSessionDependencies({ input, sha256: seal })).rejects.toThrow("conflicts");
 });

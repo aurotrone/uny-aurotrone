@@ -8,7 +8,7 @@ import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { listSessionChildEntriesReadOnly } from "../config/sessions/session-entry-children-read.js";
 import { withSessionStoreReaderInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 import {
   createLocalPublicationFixture,
   useRealSessionReads,
@@ -48,7 +48,7 @@ describe("private local checkout publication", () => {
     await source.git("commit", "-m", "Implement private task");
     const location = {
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
     };
     onTestFinished(() => memorySessionActorOwners.closeDatabase(location));
     const created = await createGatewaySession({

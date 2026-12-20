@@ -1,4 +1,4 @@
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
 import {
   FormatCapabilityProfile,
   isAutoLinkedFileRef,
@@ -10,7 +10,7 @@ import {
   type MarkdownStyle,
   type MarkdownTableCell,
   type MarkdownTableMeta,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import {
   inputRichBlocksToPlainText,
   MAX_RICH_BLOCK_NESTING,

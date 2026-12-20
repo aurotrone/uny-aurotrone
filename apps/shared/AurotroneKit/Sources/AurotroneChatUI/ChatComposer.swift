@@ -1,7 +1,7 @@
 import CoreTransferable
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -16,20 +16,20 @@ import UIKit
 
 /// The camera hands us an immutable snapshot, but UIKit does not expose it as
 /// Sendable. This wrapper is only used for one detached JPEG encoding pass.
-private struct OSendableCameraImage: @unchecked Sendable {
+private struct AurotroneSendableCameraImage: @unchecked Sendable {
     let value: UIImage
 }
 #endif
 #endif
 
 @MainActor
-struct OChatAttachmentCaptureOwner {
-    let viewModel: OChatViewModel
-    let session: OChatViewModel.SessionSnapshot
+struct AurotroneChatAttachmentCaptureOwner {
+    let viewModel: AurotroneChatViewModel
+    let session: AurotroneChatViewModel.SessionSnapshot
 }
 
-extension OChatAttachmentCaptureOwner {
-    init(viewModel: OChatViewModel) {
+extension AurotroneChatAttachmentCaptureOwner {
+    init(viewModel: AurotroneChatViewModel) {
         self.init(viewModel: viewModel, session: viewModel.currentSessionSnapshot())
     }
 
@@ -54,19 +54,19 @@ struct ChatComposerSection<Content: View>: View {
     }
 }
 
-struct OChatComposerPresentationOwner: Equatable {
+struct AurotroneChatComposerPresentationOwner: Equatable {
     let viewModelID: ObjectIdentifier
-    let session: OChatViewModel.SessionSnapshot
+    let session: AurotroneChatViewModel.SessionSnapshot
 
     @MainActor
-    init(viewModel: OChatViewModel) {
+    init(viewModel: AurotroneChatViewModel) {
         self.viewModelID = ObjectIdentifier(viewModel)
         self.session = viewModel.currentSessionSnapshot()
     }
 }
 
 @MainActor
-struct OChatComposer: View {
+struct AurotroneChatComposer: View {
     enum ModelSignInAction {
         case open
         case refresh
@@ -77,24 +77,24 @@ struct OChatComposer: View {
         let action: ModelSignInAction
     }
 
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    @Bindable var viewModel: OChatViewModel
-    let style: OChatView.Style
+    @Bindable var viewModel: AurotroneChatViewModel
+    let style: AurotroneChatView.Style
     let showsSessionSwitcher: Bool
     let userAccent: Color?
-    let composerChrome: OChatView.ComposerChrome
+    let composerChrome: AurotroneChatView.ComposerChrome
     let isComposerEnabled: Bool
     let isAttachmentInputEnabled: Bool
     let messagePlaceholder: String?
     var compactMessagePlaceholder: String?
-    let talkControl: OChatTalkControl?
-    let dictationControl: OChatDictationControl?
-    let voiceNoteControl: OChatVoiceNoteControl?
+    let talkControl: AurotroneChatTalkControl?
+    let dictationControl: AurotroneChatDictationControl?
+    let voiceNoteControl: AurotroneChatVoiceNoteControl?
     var focusRequest = 0
-    var resolveInputModel: (@MainActor () -> OChatViewModel?)?
+    var resolveInputModel: (@MainActor () -> AurotroneChatViewModel?)?
 
     @State private var isSlashPopoverPresented = false
     @State private var suppressNextSlashPopoverUpdate = false
@@ -109,7 +109,7 @@ struct OChatComposer: View {
     @State var sendsAfterDictation = false
     /// Set on the tap that sends a message expecting a reply; see `ChatComposerPrimaryButton.swift`.
     @State var primaryReplyMark: UUID?
-    @State private var signInContext: OChatModelSignInContext?
+    @State private var signInContext: AurotroneChatModelSignInContext?
     @State private var modelSignInRequest: ModelSignInRequest?
     @State private var modelSignInTask: Task<Void, Never>?
     #if !os(macOS)
@@ -117,18 +117,18 @@ struct OChatComposer: View {
     @State private var showsPhotoPicker = false
     @State private var showsFileImporter = false
     @State private var showsCameraPicker = false
-    @State private var photoPickerOwner: OChatAttachmentCaptureOwner?
-    @State private var fileImporterOwner: OChatAttachmentCaptureOwner?
+    @State private var photoPickerOwner: AurotroneChatAttachmentCaptureOwner?
+    @State private var fileImporterOwner: AurotroneChatAttachmentCaptureOwner?
     #if canImport(UIKit)
     @State private var cameraEncodingTask: Task<Void, Never>?
-    @State private var cameraCaptureOwner: OChatAttachmentCaptureOwner?
+    @State private var cameraCaptureOwner: AurotroneChatAttachmentCaptureOwner?
     #endif
     #if os(iOS)
     /// UIKit owns first responder; its bridge needs stored state, not an unbound SwiftUI FocusState.
     @State var isFocused = false
     @State private var focusedEditor: UITextView?
     @Environment(\.isEnabled) var interactionEnabled
-    @Environment(\.AurotroneChatComposerPanels) var composerPanels
+    @Environment(\.openAuroChatComposerPanels) var composerPanels
     @State private var slashCommandColumnWidth: CGFloat = 0
     @State var showsPermissionsSheet = false
     @State var showsAddSheet = false
@@ -137,7 +137,7 @@ struct OChatComposer: View {
     /// The draft had the keyboard when the "+" sheet opened; it gets it back once the sheet, or the picker
     /// it opened, closes.
     @State var addSheetReturnsFocus = false
-    @State private var addSheetBranchFocusOwner: OChatComposerPresentationOwner?
+    @State private var addSheetBranchFocusOwner: AurotroneChatComposerPresentationOwner?
     @State var pickedAttachmentFocusIDs: Set<UUID> = []
     /// Text or an attachment tile keeps the composer open when the keyboard goes down; only an empty
     /// composer closes to one row.
@@ -157,10 +157,10 @@ struct OChatComposer: View {
             {
                 HStack(alignment: .center, spacing: 10) {
                     Image(systemName: "key.fill")
-                        .foregroundStyle(OChatTheme.warning)
+                        .foregroundStyle(AurotroneChatTheme.warning)
                         .accessibilityHidden(true)
                     Text(message)
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                         .help(message)
@@ -175,7 +175,7 @@ struct OChatComposer: View {
                         if self.modelSignInAction == .refresh {
                             ProgressView().controlSize(.small)
                         } else {
-                            Text("Retry").font(OChatTypography.caption)
+                            Text("Retry").font(AurotroneChatTypography.caption)
                         }
                     }
                     .buttonStyle(.borderless)
@@ -193,7 +193,7 @@ struct OChatComposer: View {
             if self.viewModel.modelCatalogMessage != nil || self.showsModelSignInRow {
                 HStack {
                     if let message = self.viewModel.modelCatalogMessage {
-                        Text(message).font(OChatTypography.caption)
+                        Text(message).font(AurotroneChatTypography.caption)
                     }
                     Spacer()
                     if self.showsModelSignInRow {
@@ -212,7 +212,7 @@ struct OChatComposer: View {
                     }
                 })) {
                     if let context = self.signInContext {
-                        OChatModelSignInSheet(context: context) { await self.viewModel.refreshModelSignIn() }
+                        AurotroneChatModelSignInSheet(context: context) { await self.viewModel.refreshModelSignIn() }
                     }
             }
         #endif
@@ -229,7 +229,7 @@ struct OChatComposer: View {
                     guard self.isAttachmentInputEnabled, !assets.isEmpty else { return }
                     self.viewModel.addRecentPhotos(
                         assets,
-                        owner: OChatAttachmentCaptureOwner(viewModel: self.viewModel))
+                        owner: AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel))
                 },
                 onClose: self.closeAddSheet,
                 onBranchSwitch: self.closeAddSheetForBranchSwitch)
@@ -338,7 +338,7 @@ struct OChatComposer: View {
             }
             .fileImporter(
                 isPresented: self.fileImporterPresentation,
-                allowedContentTypes: OChatPickerAttachmentMetadata.allowedFileContentTypes,
+                allowedContentTypes: AurotroneChatPickerAttachmentMetadata.allowedFileContentTypes,
                 allowsMultipleSelection: true,
                 onCompletion: { result in
                     let owner = self.fileImporterOwner
@@ -365,7 +365,7 @@ struct OChatComposer: View {
                 },
                 content: {
                     let owner = self.cameraCaptureOwner
-                    OChatCameraPicker { image in
+                    AurotroneChatCameraPicker { image in
                         guard let owner else { return }
                         self.stagePickerSelection { self.addCameraImage(image, owner: owner) }
                     }
@@ -440,7 +440,7 @@ struct OChatComposer: View {
                 self.composerContextRows
 
                 if let voiceNoteControl, voiceNoteControl.recorder.isRecording {
-                    OVoiceNoteRecordingRow(recorder: voiceNoteControl.recorder)
+                    AurotroneVoiceNoteRecordingRow(recorder: voiceNoteControl.recorder)
                         .padding(self.composerPadding)
                 } else {
                     self.editor
@@ -483,8 +483,8 @@ struct OChatComposer: View {
         }
     }
 
-    private var presentationOwner: OChatComposerPresentationOwner {
-        OChatComposerPresentationOwner(viewModel: self.viewModel)
+    private var presentationOwner: AurotroneChatComposerPresentationOwner {
+        AurotroneChatComposerPresentationOwner(viewModel: self.viewModel)
     }
 
     #if !os(macOS)
@@ -493,7 +493,7 @@ struct OChatComposer: View {
             get: { self.showsPhotoPicker },
             set: { isPresented in
                 if isPresented {
-                    self.photoPickerOwner = OChatAttachmentCaptureOwner(viewModel: self.viewModel)
+                    self.photoPickerOwner = AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel)
                 }
                 self.showsPhotoPicker = isPresented
                 if !isPresented { self.returnFocusAfterAddSheet() }
@@ -505,7 +505,7 @@ struct OChatComposer: View {
             get: { self.showsFileImporter },
             set: { isPresented in
                 if isPresented {
-                    self.fileImporterOwner = OChatAttachmentCaptureOwner(viewModel: self.viewModel)
+                    self.fileImporterOwner = AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel)
                 }
                 self.showsFileImporter = isPresented
                 if !isPresented { self.returnFocusAfterAddSheet() }
@@ -518,7 +518,7 @@ struct OChatComposer: View {
             set: { isPresented in
                 #if canImport(UIKit)
                 if isPresented {
-                    self.cameraCaptureOwner = OChatAttachmentCaptureOwner(viewModel: self.viewModel)
+                    self.cameraCaptureOwner = AurotroneChatAttachmentCaptureOwner(viewModel: self.viewModel)
                 }
                 #endif
                 self.showsCameraPicker = isPresented
@@ -541,21 +541,21 @@ struct OChatComposer: View {
                         topTrailing: 0),
                     style: .continuous)
                 shape
-                    .fill(OChatTheme.composerBackground)
-                    .overlay(shape.strokeBorder(OChatTheme.composerBorder, lineWidth: 1))
+                    .fill(AurotroneChatTheme.composerBackground)
+                    .overlay(shape.strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
                     .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             } else {
                 let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 shape
-                    .fill(OChatTheme.composerBackground)
-                    .overlay(shape.strokeBorder(OChatTheme.composerBorder, lineWidth: 1))
+                    .fill(AurotroneChatTheme.composerBackground)
+                    .overlay(shape.strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
                     .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             }
             #else
             let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             shape
-                .fill(OChatTheme.composerBackground)
-                .overlay(shape.strokeBorder(OChatTheme.composerBorder, lineWidth: 1))
+                .fill(AurotroneChatTheme.composerBackground)
+                .overlay(shape.strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
             #endif
         }
@@ -582,7 +582,7 @@ struct OChatComposer: View {
                     }
                     if self.viewModel.showsModelPicker {
                         self.modelPicker
-                        if self.viewModel.modelSelectionID != OChatViewModel.defaultModelSelectionID {
+                        if self.viewModel.modelSelectionID != AurotroneChatViewModel.defaultModelSelectionID {
                             self.modelPinButton
                         }
                     }
@@ -599,7 +599,7 @@ struct OChatComposer: View {
                 self.refreshButton
                 self.attachmentPicker
                 if let voiceNoteControl, !voiceNoteControl.isTalkActive {
-                    OVoiceNoteButton(
+                    AurotroneVoiceNoteButton(
                         control: voiceNoteControl,
                         isComposerEnabled: self.isComposerEnabled,
                         isAttachmentInputEnabled: self.isAttachmentInputEnabled)
@@ -611,10 +611,10 @@ struct OChatComposer: View {
 
     private func contextUsageIndicator(_ fraction: Double) -> some View {
         let percentage = Int((fraction * 100).rounded())
-        let color = fraction >= 0.8 ? OChatTheme.warning : OChatTheme.muted
+        let color = fraction >= 0.8 ? AurotroneChatTheme.warning : AurotroneChatTheme.muted
         return ZStack {
             Circle()
-                .stroke(OChatTheme.muted.opacity(0.2), lineWidth: 2)
+                .stroke(AurotroneChatTheme.muted.opacity(0.2), lineWidth: 2)
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round))
@@ -645,7 +645,7 @@ struct OChatComposer: View {
     }
 
     private var attachmentsStrip: some View {
-        OChatAttachmentsStrip(
+        AurotroneChatAttachmentsStrip(
             attachments: self.viewModel.composerAttachments,
             preparing: self.viewModel.composerPreparingAttachments,
             onRemove: { self.viewModel.removeAttachment($0) })
@@ -700,7 +700,7 @@ struct OChatComposer: View {
             self.editorOverlay
 
             Rectangle()
-                .fill(OChatTheme.divider)
+                .fill(AurotroneChatTheme.divider)
                 .frame(height: 1)
                 .padding(.horizontal, 2)
 
@@ -730,10 +730,10 @@ struct OChatComposer: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(OChatTheme.composerField)
+                .fill(AurotroneChatTheme.composerField)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(OChatTheme.composerBorder)))
+                        .strokeBorder(AurotroneChatTheme.composerBorder)))
         .padding(composerPadding)
     }
 
@@ -762,7 +762,7 @@ struct OChatComposer: View {
                 .padding(.horizontal, CleanChatComposerMetrics.footerInlineInset)
             #endif
 
-            VStack(alignment: .leading, spacing: OChatAttachmentsStrip.spacingToDraft) {
+            VStack(alignment: .leading, spacing: AurotroneChatAttachmentsStrip.spacingToDraft) {
                 if self.showsAttachmentsStrip {
                     self.attachmentsStrip
                 }
@@ -772,7 +772,7 @@ struct OChatComposer: View {
                 #endif
 
                 if let voiceNoteControl, voiceNoteControl.recorder.isRecording {
-                    OVoiceNoteRecordingRow(
+                    AurotroneVoiceNoteRecordingRow(
                         recorder: voiceNoteControl.recorder,
                         embedded: true)
                         #if os(iOS)
@@ -837,7 +837,7 @@ struct OChatComposer: View {
     }
     #endif
 
-    func talkHelpText(_ talkControl: OChatTalkControl) -> String {
+    func talkHelpText(_ talkControl: AurotroneChatTalkControl) -> String {
         if !talkControl.isGatewayConnected, !talkControl.isEnabled {
             return "Connect the gateway before starting realtime chat"
         }
@@ -887,7 +887,7 @@ struct OChatComposer: View {
                 isEnabled: self.isComposerEnabled,
                 placeholder: self.placeholderText,
                 textColor: self.isDesktopLayout
-                    ? NSColor(OChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast))
+                    ? NSColor(AurotroneChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast))
                     : .textColor,
                 minHeight: self.textMinHeight,
                 maxHeight: self.textMaxHeight,
@@ -947,7 +947,7 @@ struct OChatComposer: View {
                 "",
                 text: self.inputText,
                 axis: .vertical)
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
                 .textFieldStyle(.plain)
                 .lineLimit(1...4)
                 .fixedSize(horizontal: false, vertical: true)
@@ -987,7 +987,7 @@ struct OChatComposer: View {
     }
 }
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     private var slashQuery: String? {
         Self.slashQuery(forDraft: inputModel?.input ?? "")
     }
@@ -1029,7 +1029,7 @@ extension OChatComposer {
                     HStack(spacing: 10) {
                         ProgressView()
                         Text("Loading commands")
-                            .font(OChatTypography.caption)
+                            .font(AurotroneChatTypography.caption)
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, minHeight: 96)
@@ -1038,16 +1038,16 @@ extension OChatComposer {
                 {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Commands unavailable")
-                            .font(OChatTypography.footnoteSemiBold)
+                            .font(AurotroneChatTypography.footnoteSemiBold)
                         Text(error)
-                            .font(OChatTypography.caption)
+                            .font(AurotroneChatTypography.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(3)
                         Button {
                             self.viewModel.refreshSlashCommands()
                         } label: {
                             Text("Retry")
-                                .font(OChatTypography.captionSemiBold)
+                                .font(AurotroneChatTypography.captionSemiBold)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
@@ -1056,7 +1056,7 @@ extension OChatComposer {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else if matches.isEmpty {
                     Text("No matching commands")
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, minHeight: 96)
                 } else {
@@ -1136,7 +1136,7 @@ extension OChatComposer {
                     ZStack(alignment: .leading) {
                         ForEach(matches) { command in
                             Text(verbatim: command.displayInvocation)
-                                .font(OChatTypography.phoneSlashCommand)
+                                .font(AurotroneChatTypography.phoneSlashCommand)
                                 .fixedSize()
                         }
                     }
@@ -1158,10 +1158,10 @@ extension OChatComposer {
         }
     }
 
-    private func phoneSlashCommandRow(_ command: OChatCommandChoice, query: String) -> some View {
+    private func phoneSlashCommandRow(_ command: AurotroneChatCommandChoice, query: String) -> some View {
         HStack(spacing: 12) {
             Self.phoneSlashInvocation(command.displayInvocation, typed: query)
-                .font(OChatTypography.phoneSlashCommand)
+                .font(AurotroneChatTypography.phoneSlashCommand)
                 .lineLimit(1)
                 .frame(minWidth: self.slashCommandColumnWidth, alignment: .leading)
             ChatSlashCommandDescription(
@@ -1194,7 +1194,7 @@ extension OChatComposer {
             return
         }
         let viewModel = self.viewModel
-        strip.post(OChatStatus(
+        strip.post(AurotroneChatStatus(
             id: Self.slashCommandsStatusID,
             priority: Self.slashCommandsStatusPriority,
             text: String(localized: "Commands unavailable"),
@@ -1208,20 +1208,20 @@ extension OChatComposer {
 
     #if !os(iOS)
     private func slashCommandRow(
-        _ command: OChatCommandChoice,
+        _ command: AurotroneChatCommandChoice,
         isHighlighted: Bool) -> some View
     {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(command.displayInvocation)
-                    .font(OChatTypography.mono(
+                    .font(AurotroneChatTypography.mono(
                         size: 15,
                         weight: .semibold,
                         relativeTo: .subheadline))
                     .lineLimit(1)
                 if !command.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(command.description)
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
@@ -1260,7 +1260,7 @@ extension OChatComposer {
 
     #endif
 
-    private func selectSlashCommand(_ command: OChatCommandChoice) {
+    private func selectSlashCommand(_ command: AurotroneChatCommandChoice) {
         guard let inputModel else { return }
         self.suppressNextSlashPopoverUpdate = true
         inputModel.applySlashCommandSelection(command)
@@ -1374,14 +1374,14 @@ extension OChatComposer {
     #endif
 }
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     private var inputText: Binding<String> {
         Binding(
             get: { self.inputModel?.input ?? "" },
             set: { self.inputModel?.input = $0 })
     }
 
-    var inputModel: OChatViewModel? {
+    var inputModel: AurotroneChatViewModel? {
         // Resolve synchronous input at delivery time, including callbacks from the previous render.
         if let resolveInputModel {
             return resolveInputModel()
@@ -1399,7 +1399,7 @@ extension OChatComposer {
                     ProgressView().controlSize(.mini)
                 } else {
                     Image(systemName: "stop.fill")
-                        .font(.system(size: OChatTypography.scaled(17), weight: .semibold))
+                        .font(.system(size: AurotroneChatTypography.scaled(17), weight: .semibold))
                 }
             }
             .buttonStyle(.plain)
@@ -1425,7 +1425,7 @@ extension OChatComposer {
                     ProgressView().controlSize(.mini)
                 } else {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: OChatTypography.scaled(18), weight: .semibold))
+                        .font(.system(size: AurotroneChatTypography.scaled(18), weight: .semibold))
                 }
             }
             .buttonStyle(.plain)
@@ -1452,10 +1452,10 @@ extension OChatComposer {
                             switch mode {
                             case .steer:
                                 Label("Steer Now", systemImage: "arrow.turn.up.right")
-                                    .font(OChatTypography.body)
+                                    .font(AurotroneChatTypography.body)
                             case .followup:
                                 Label("Queue Next", systemImage: "clock")
-                                    .font(OChatTypography.body)
+                                    .font(AurotroneChatTypography.body)
                             }
                         }
                     }
@@ -1478,13 +1478,13 @@ extension OChatComposer {
         Self.padding(style: self.style, chrome: self.composerChrome)
     }
 
-    private static func padding(style: OChatView.Style, chrome: OChatView.ComposerChrome) -> CGFloat {
+    private static func padding(style: AurotroneChatView.Style, chrome: AurotroneChatView.ComposerChrome) -> CGFloat {
         style == .onboarding ? 5 : (chrome == .clean ? 4 : 6)
     }
 
     /// How far the visible composer sits inside its frame, so a card stacked on it can share its edges.
     /// The clean surface is drawn inside the padding; the full background is drawn around it.
-    static func surfaceInset(style: OChatView.Style, chrome: OChatView.ComposerChrome) -> CGFloat {
+    static func surfaceInset(style: AurotroneChatView.Style, chrome: AurotroneChatView.ComposerChrome) -> CGFloat {
         chrome == .clean ? self.padding(style: style, chrome: chrome) : 0
     }
 
@@ -1517,7 +1517,7 @@ extension OChatComposer {
         self.addSheetDidDismiss()
     }
 
-    private func canRestoreBranchFocus(for owner: OChatComposerPresentationOwner) -> Bool {
+    private func canRestoreBranchFocus(for owner: AurotroneChatComposerPresentationOwner) -> Bool {
         let current = self.presentationOwner
         return !self.viewModel.isTransportDetached && current.viewModelID == owner.viewModelID &&
             (current.session == owner.session || self.viewModel.didRecoverBranch(from: owner.session))
@@ -1658,8 +1658,8 @@ extension OChatComposer {
         panel.title = "Select attachments"
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
-        panel.allowedContentTypes = OChatPickerAttachmentMetadata.allowedFileContentTypes
-        let owner = OChatAttachmentCaptureOwner(viewModel: viewModel)
+        panel.allowedContentTypes = AurotroneChatPickerAttachmentMetadata.allowedFileContentTypes
+        let owner = AurotroneChatAttachmentCaptureOwner(viewModel: viewModel)
         panel.begin { resp in
             guard resp == .OK else { return }
             owner.addAttachments(urls: panel.urls)
@@ -1670,7 +1670,7 @@ extension OChatComposer {
         guard self.isAttachmentInputEnabled else { return false }
         let fileProviders = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
         guard !fileProviders.isEmpty else { return false }
-        let owner = OChatAttachmentCaptureOwner(viewModel: viewModel)
+        let owner = AurotroneChatAttachmentCaptureOwner(viewModel: viewModel)
         for item in fileProviders {
             item.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
                 guard let data = item as? Data,
@@ -1686,7 +1686,7 @@ extension OChatComposer {
     #else
     private func handleFileImport(
         _ result: Result<[URL], Error>,
-        owner: OChatAttachmentCaptureOwner?)
+        owner: AurotroneChatAttachmentCaptureOwner?)
     {
         guard self.isAttachmentInputEnabled else { return }
         guard let owner,
@@ -1704,14 +1704,14 @@ extension OChatComposer {
     }
 
     #if canImport(UIKit)
-    private func addCameraImage(_ image: UIImage, owner: OChatAttachmentCaptureOwner) {
+    private func addCameraImage(_ image: UIImage, owner: AurotroneChatAttachmentCaptureOwner) {
         guard self.isAttachmentInputEnabled else { return }
         guard self.viewModel === owner.viewModel,
               owner.viewModel.isCurrentSession(owner.session)
         else { return }
         self.cancelActiveCameraEncoding()
-        let sendableImage = OSendableCameraImage(value: image)
-        let fileName = "\(OChatGeneratedAttachmentName.picked(.camera)).jpg"
+        let sendableImage = AurotroneSendableCameraImage(value: image)
+        let fileName = "\(AurotroneChatGeneratedAttachmentName.picked(.camera)).jpg"
         let viewModel = owner.viewModel
         let session = owner.session
         // The photo is already in hand, so its tile shows it dimmed under the spinner while it encodes.
@@ -1732,7 +1732,7 @@ extension OChatComposer {
             else { return }
             guard let data else {
                 viewModel.reportAttachmentFailure(
-                    OChatViewModel.couldNotAttachMessage(fileName, preparation: preparation),
+                    AurotroneChatViewModel.couldNotAttachMessage(fileName, preparation: preparation),
                     preparation: preparation)
                 return
             }
@@ -1770,7 +1770,7 @@ extension OChatComposer {
 
     private func stagePhotosPickerItems(
         _ items: [PhotosPickerItem],
-        owner: OChatAttachmentCaptureOwner?)
+        owner: AurotroneChatAttachmentCaptureOwner?)
     {
         guard self.isAttachmentInputEnabled,
               let owner,
@@ -1786,12 +1786,12 @@ extension OChatComposer {
             let type = item.supportedContentTypes.first(where: {
                 $0.conforms(to: .movie) || $0.conforms(to: .image)
             }) ?? item.supportedContentTypes.first ?? .image
-            let metadata = OChatPickerAttachmentMetadata.resolve(contentType: type)
-            let baseName = OChatGeneratedAttachmentName.picked(type.conforms(to: .movie) ? .video : .photo)
+            let metadata = AurotroneChatPickerAttachmentMetadata.resolve(contentType: type)
+            let baseName = AurotroneChatGeneratedAttachmentName.picked(type.conforms(to: .movie) ? .video : .photo)
             let preparation = viewModel.beginAttachmentPreparation(
                 fileName: "\(baseName).\(metadata.fileExtension)",
                 mimeType: metadata.mimeType)
-            let pick = OPhotosPick(item: item, type: type, baseName: baseName, preparation: preparation)
+            let pick = AurotronePhotosPick(item: item, type: type, baseName: baseName, preparation: preparation)
             owner.setReload(preparation, pick.load)
             return pick
         }
@@ -1806,7 +1806,7 @@ extension OChatComposer {
     }
     #endif
 
-    func sendDraftIfEnabled(queueMode: OChatQueueMode? = nil) {
+    func sendDraftIfEnabled(queueMode: AurotroneChatQueueMode? = nil) {
         guard self.canSendMessage else { return }
         ChatBehaviorProbe.mark("send")
         #if os(iOS)
@@ -1828,7 +1828,7 @@ private struct ChatSlashCommandDescription: View {
     var body: some View {
         let overflows = self.textWidth > self.roomWidth + 0.5
         Text(verbatim: self.text)
-            .font(OChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+            .font(AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .fixedSize()

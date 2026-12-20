@@ -47,14 +47,14 @@ import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { withPluginRuntimePluginScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
-import * as terminalOpen from "../../state/o-agent-db-terminal.js";
+import * as terminalOpen from "../../state/aurotrone-agent-db-terminal.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withRestoredMocks } from "../../test-utils/vitest-spies.js";
 import { createEnteredGate, waitForGate } from "../entered-gate.test-support.js";
 import {
@@ -92,7 +92,7 @@ const questionAndAnswer = [
 const contextLimits = { maxBytes: 8192, maxEvents: 20 };
 
 const privateAnswer = (upstreamUserText: string, text = "answer") =>
-  Object.assign(assistantText(text), { __o: { upstreamUserText } });
+  Object.assign(assistantText(text), { __aurotrone: { upstreamUserText } });
 function openCohort(target: Parameters<typeof SessionManager.openAsync>[0], maxEvents = 20) {
   return SessionManager[sessionManagerOpenTranscriptCohort](
     target,
@@ -305,7 +305,7 @@ it("reuses resident transcript bytes for admitted reads outside the actor withou
   }));
 
 it("reloads a durable sibling transcript under the parent writer without borrowing its actor", () =>
-  withOTestState({ label: "sibling-transcript-reload" }, async (state) => {
+  withAurotroneTestState({ label: "sibling-transcript-reload" }, async (state) => {
     const parent = sessionScope(state.statePath("transcript.sqlite"), "parent");
     const sibling = { ...parent, sessionId: "sibling", sessionKey: "agent:main:sibling" };
     const updatedAt = Date.now();
@@ -447,10 +447,10 @@ it("retains the full-context read owner until an awaited consumer settles", () =
       await consumingGate.hold();
       return Array.from(messages, disclose);
     });
-    let closing: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+    let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
     try {
       await consumingGate.waitForEntry(pending, "Context consumer was not reached");
-      closing = closeOAgentDatabaseByPathAsync(target.storePath);
+      closing = closeAurotroneAgentDatabaseByPathAsync(target.storePath);
       consumingGate.release();
       await expect(pending).rejects.toThrow(/revoked|closed|current|admission/i);
       expect(disclose).not.toHaveBeenCalled();
@@ -466,7 +466,7 @@ it("reads full durable context through workers and preserves the deprecated sync
     const manager = await SessionManager.openAsync(target);
     const seeded = await manager.appendMessageWithTranscriptAnchorAsync(
       Object.assign(userMessage("full fidelity", 1), {
-        __o: { upstreamUserText: "synthetic-private-native-text" },
+        __aurotrone: { upstreamUserText: "synthetic-private-native-text" },
       }),
     );
     assert(seeded.anchor, "Missing initial transcript anchor");
@@ -519,8 +519,8 @@ it("reads full durable context through workers and preserves the deprecated sync
 it.each(["durable", "admitted", "incognito"] as const)(
   "keeps projected initial messages detached from the stored view (%s)",
   (mode) =>
-    withOTestState({ label: "shared-model-context" }, async (state) => {
-      const storePath = path.join(state.agentDir("main"), "o-agent.sqlite");
+    withAurotroneTestState({ label: "shared-model-context" }, async (state) => {
+      const storePath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
       const scope = {
         ...sessionScope(storePath, "shared-context"),
         sessionKey:
@@ -531,7 +531,7 @@ it.each(["durable", "admitted", "incognito"] as const)(
       if (mode === "incognito") {
         memoryOwners.push({
           agentId: "main",
-          path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+          path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
         });
       } else {
         await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -686,7 +686,7 @@ it.each([
 ] as const)(
   "reuses complete hydration without losing durable model bytes after %s",
   (change, expectedReads) =>
-    withOTestState({ label: "hydrated-model-context" }, async (state) => {
+    withAurotroneTestState({ label: "hydrated-model-context" }, async (state) => {
       const target = sessionScope(
         change === "default-selector"
           ? resolveDefaultSessionStorePath("main")
@@ -867,10 +867,10 @@ it("rejects prepared context from a revoked writer inside a replacement run", ()
   }));
 
 it("rejects a removed user admission before the bounded reader captures its witness", () =>
-  withOTestState({ label: "bounded-removed-admission" }, async (state) => {
+  withAurotroneTestState({ label: "bounded-removed-admission" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const scope = sessionScope(
-      path.join(state.agentDir("main"), "o-agent.sqlite"),
+      path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
       "bounded-removed-admission",
     );
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
@@ -959,15 +959,15 @@ it("retries a bounded context snapshot after a foreign rewrite before consuming 
   withSessionState("foreign-context", async ({ scope }) => {
     const { entryId: userId } = await seedUser(scope);
     const databaseOptions = { agentId: scope.agentId, path: scope.storePath };
-    const database = openOAgentDatabase(databaseOptions);
+    const database = openAurotroneAgentDatabase(databaseOptions);
     const row = readTranscriptEventRows(database, scope.sessionId).find(
       ({ eventJson }) => asOptionalRecord(JSON.parse(eventJson))?.id === userId,
     );
     assert(row, "Missing committed context fixture message");
     const event = asOptionalRecord(JSON.parse(row.eventJson));
-    await closeOAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
     await withSelectedTranscriptReader(scope, async () => {
-      expect(getOAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
       const options = { limits: contextLimits };
       const spy = afterModelRead(() => {
         const foreign = openNodeSqliteDatabase(scope.storePath);
@@ -996,7 +996,7 @@ it("retries a bounded context snapshot after a foreign rewrite before consuming 
         expect(await readMessages(scope, options)).toMatchObject([{ content: "foreign rewrite" }]);
         expect(spy).toHaveBeenCalledTimes(2);
       });
-      expect(getOAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
       expect(await readMessages(scope, options)).toMatchObject([{ content: "foreign rewrite" }]);
     });
   }));

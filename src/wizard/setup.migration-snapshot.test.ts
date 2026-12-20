@@ -14,7 +14,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.runIf(process.platform !== "win32")(
   "preserves persisted migration fingerprints across filesystem traversal changes",
   async () => {
-    const root = tempDirs.make("o-migration-fingerprint-");
+    const root = tempDirs.make("aurotrone-migration-fingerprint-");
     const workspaceDir = path.join(root, "workspace");
     const stateDir = path.join(root, "state");
     await fs.mkdir(path.join(workspaceDir, "nested"), { recursive: true });

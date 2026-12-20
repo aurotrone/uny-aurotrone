@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("Chat source resources", .timeLimit(.minutes(1)))
 struct ChatSourceResourceTests {
@@ -38,7 +38,7 @@ struct ChatSourceResourceTests {
         _ = await loader.loadFavicon(host: "docs.example.com")
         let expectedMount = mount.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         #expect(await fixture.requests.first?.url.absoluteString ==
-            "https://gateway.example.com/" + expectedMount + "/__o__/link-favicon/docs.example.com")
+            "https://gateway.example.com/" + expectedMount + "/__aurotrone__/link-favicon/docs.example.com")
     }
 
     @Test func `explicit UI base path overrides the native control page mount`() async throws {
@@ -47,7 +47,7 @@ struct ChatSourceResourceTests {
         #expect(await loader.loadContext()?.basePath == "/control")
         _ = await loader.loadFavicon(host: "docs.example.com")
         #expect(await fixture.requests.first?.url.absoluteString ==
-            "https://gateway.example.com/control/__o__/link-favicon/docs.example.com")
+            "https://gateway.example.com/control/__aurotrone__/link-favicon/docs.example.com")
     }
 
     @Test func `bootstrap with an empty UI base path preserves the native mount`() async throws {
@@ -58,7 +58,7 @@ struct ChatSourceResourceTests {
         _ = await loader.loadFavicon(host: "docs.example.com")
         #expect(await fixture.requests.map(\.url.absoluteString) == [
             "https://gateway.example.com/team/control-ui-config.json",
-            "https://gateway.example.com/team/__o__/link-favicon/docs.example.com",
+            "https://gateway.example.com/team/__aurotrone__/link-favicon/docs.example.com",
         ])
     }
 
@@ -127,7 +127,7 @@ struct ChatSourceResourceTests {
         }
         let request = try #require(await fixture.requests.first)
         #expect(request.url.absoluteString ==
-            "https://gateway.example.com/control/__o__/link-favicon/docs.example.com")
+            "https://gateway.example.com/control/__aurotrone__/link-favicon/docs.example.com")
         #expect(request.maximumBytes == 65536)
     }
 
@@ -277,7 +277,7 @@ struct ChatSourceResourceTests {
         var request = try URLRequest(url: #require(URL(string: "https://gateway.example.com/control/resource")))
         request.setValue("Basic synthetic-proxy", forHTTPHeaderField: "Authorization")
         request.setValue("synthetic-edge", forHTTPHeaderField: "CF-Access-Token")
-        let (_, response) = try await OChatSourceResources.performAuthenticatedRequest(
+        let (_, response) = try await AurotroneChatSourceResources.performAuthenticatedRequest(
             request, bearer: "synthetic-gateway", send: { try await fixture.send($0) })
         let retries = firstStatus == 401 || firstStatus == 403
         #expect((response as? HTTPURLResponse)?.statusCode == (retries ? 200 : firstStatus))
@@ -292,7 +292,7 @@ struct ChatSourceResourceTests {
         var request = try URLRequest(url: #require(URL(string: "https://gateway.example.com/resource")))
         request.setValue("Basic synthetic-proxy", forHTTPHeaderField: "Authorization")
         await #expect(throws: CancellationError.self) {
-            try await OChatSourceResources.performAuthenticatedRequest(
+            try await AurotroneChatSourceResources.performAuthenticatedRequest(
                 request, bearer: "synthetic-gateway", send: { try await fixture.send($0) })
         }
         #expect(await fixture.requests.count == 1)
@@ -301,7 +301,7 @@ struct ChatSourceResourceTests {
     @Test func `Gateway bearer without proxy authorization is sent once`() async throws {
         let fixture = SourceAuthorizationFixture(statuses: [401, 200])
         let request = try URLRequest(url: #require(URL(string: "https://gateway.example.com/resource")))
-        _ = try await OChatSourceResources.performAuthenticatedRequest(
+        _ = try await AurotroneChatSourceResources.performAuthenticatedRequest(
             request, bearer: "synthetic-gateway", send: { try await fixture.send($0) })
         #expect(await fixture.requests.map { $0.value(forHTTPHeaderField: "Authorization") } ==
             ["Bearer synthetic-gateway"])
@@ -311,7 +311,7 @@ struct ChatSourceResourceTests {
         let fixture = SourceAuthorizationFixture(statuses: [403, 200])
         var request = try URLRequest(url: #require(URL(string: "https://gateway.example.com/resource")))
         request.setValue("Basic synthetic-proxy", forHTTPHeaderField: "Authorization")
-        _ = try await OChatSourceResources.performAuthenticatedRequest(
+        _ = try await AurotroneChatSourceResources.performAuthenticatedRequest(
             request, bearer: nil, send: { try await fixture.send($0) })
         #expect(await fixture.requests.map { $0.value(forHTTPHeaderField: "Authorization") } ==
             ["Basic synthetic-proxy"])
@@ -330,9 +330,9 @@ struct ChatSourceResourceTests {
 
     private func loader(
         _ fixture: SourceResourceFixture,
-        nativeControlPage: String? = nil) throws -> OChatSourceResources
+        nativeControlPage: String? = nil) throws -> AurotroneChatSourceResources
     {
-        try OChatSourceResources(
+        try AurotroneChatSourceResources(
             gatewayURL: #require(URL(string: "wss://gateway.example.com/socket")),
             nativeControlPageURL: nativeControlPage.flatMap(URL.init(string:)),
             request: { try await fixture.request(url: $0, maximumBytes: $1) },

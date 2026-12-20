@@ -27,7 +27,7 @@ const BOUNDARY_LABEL = "merge-risk: 🚨 security-boundary";
 const OLD = "2026-07-01T00:00:00Z";
 const WARNING = "2026-08-01T00:00:00Z";
 const RECENT = "2026-10-14T10:00:00Z";
-const bot = { id: 257215752, type: "Bot", login: "o-barnacle[bot]" };
+const bot = { id: 257215752, type: "Bot", login: "aurotrone-barnacle[bot]" };
 const human = { id: 123, type: "User", login: "contributor" };
 const warningBody =
   "This pull request has been automatically marked as stale due to inactivity.\nPlease add updates or it will be closed.";
@@ -606,7 +606,7 @@ describe("Barnacle unified lifecycle", () => {
         const receipt = h.state.comments[0];
         if (mutation.startsWith("legacy-support-")) {
           receipt.body =
-            "Please use [our support server](https://discord.gg/aurod) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.o.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.\n\n" +
+            "Please use [our support server](https://discord.gg/aurod) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.\n\n" +
             "<!-- barnacle-response:v1 item=10 kind=issue head=none episode=initial rule=c889f01529d282b2a0193e96488bb308b182f0279d12720bdc45d2306010bdc7 -->\n";
         }
         if (mutation === "missing") {
@@ -1224,7 +1224,7 @@ describe("Barnacle PR inactivity", () => {
     seed.checkRollup = "FAILURE";
     seed.runs.push({
       head_sha: HEAD,
-      name: "o/ci-gate",
+      name: "aurotrone/ci-gate",
       status: "completed",
       conclusion: "success",
     });
@@ -1299,7 +1299,7 @@ describe("Barnacle PR inactivity", () => {
             ? [
                 {
                   head_sha: HEAD,
-                  name: "o/ci-gate",
+                  name: "aurotrone/ci-gate",
                   status: "completed",
                   conclusion: "success",
                 },
@@ -1782,7 +1782,7 @@ describe("Barnacle PR inactivity", () => {
     }));
     seed.runs.push({
       head_sha: HEAD,
-      name: "o/ci-gate",
+      name: "aurotrone/ci-gate",
       status: "completed",
       conclusion: "success",
     });
@@ -1821,8 +1821,8 @@ describe("Barnacle PR inactivity", () => {
   it("uses the latest status for each named context", () => {
     const seed = snapshot();
     seed.statuses = [
-      { context: "o/ci-gate", state: "failure" },
-      { context: "o/ci-gate", state: "success" },
+      { context: "aurotrone/ci-gate", state: "failure" },
+      { context: "aurotrone/ci-gate", state: "success" },
     ];
     assert.equal(evaluateItem(seed, NOW).action, "close");
     seed.statuses.reverse();
@@ -2017,7 +2017,7 @@ describe("Barnacle PR inactivity", () => {
               ? [
                   {
                     head_sha: HEAD,
-                    name: "o/ci-gate",
+                    name: "aurotrone/ci-gate",
                     status: "completed",
                     conclusion: "success",
                   },

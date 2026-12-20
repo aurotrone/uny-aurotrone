@@ -1,6 +1,6 @@
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct GatewayLiveTextProjectionTests {
     private func chat(_ fields: [String: AnyCodable], runID: String = "run") -> EventFrame {

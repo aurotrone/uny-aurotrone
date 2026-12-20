@@ -6,7 +6,7 @@ import {
   GEN_AI_TOKEN_USAGE_BUCKETS,
 } from "./service-constants.js";
 
-const DEFAULT_METRIC_NAME_PREFIX = "o.";
+const DEFAULT_METRIC_NAME_PREFIX = "aurotrone.";
 type SessionRowSelectionBaseline = {
   selections: Map<string, { calls: number; rows: number }>;
   resets: number;

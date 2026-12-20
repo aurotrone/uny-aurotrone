@@ -1,21 +1,21 @@
-import { resolveApprovalApprovers } from "o/plugin-sdk/approval-auth-runtime";
+import { resolveApprovalApprovers } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import {
   createChannelExecApprovalProfileAsync,
   isChannelExecApprovalClientEnabledFromConfig,
   isChannelExecApprovalTargetRecipient,
   matchesApprovalRequestFilters,
-} from "o/plugin-sdk/approval-client-runtime";
-import { doesApprovalRequestSelectChannelAccountAsync } from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-client-runtime";
+import { doesApprovalRequestSelectChannelAccountAsync } from "aurotrone/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
-import { resolveCommandOwnerEntries } from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import { resolveCommandOwnerEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
 import type {
-  OConfig,
+  AurotroneConfig,
   TelegramExecApprovalConfig,
-} from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/config-contracts";
 import { resolveDefaultTelegramAccountId, resolveTelegramAccount } from "./accounts.js";
 import { normalizeTelegramChatId, resolveTelegramTargetChatType } from "./targets.js";
 
@@ -25,7 +25,7 @@ function normalizeTelegramDirectApproverId(value: string | number): string | und
 }
 
 export function resolveTelegramExecApprovalConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): TelegramExecApprovalConfig | undefined {
   const account = resolveTelegramAccount(params);
@@ -39,7 +39,7 @@ export function resolveTelegramExecApprovalConfig(params: {
 }
 
 export function getTelegramExecApprovalApprovers(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): string[] {
   return resolveApprovalApprovers({
@@ -54,7 +54,7 @@ export function getTelegramExecApprovalApprovers(params: {
 }
 
 export function isTelegramExecApprovalTargetRecipient(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   senderId?: string | null;
   accountId?: string | null;
 }): boolean {
@@ -69,7 +69,7 @@ export function isTelegramExecApprovalTargetRecipient(params: {
 }
 
 function isTelegramExecApprovalAccountEligible(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   request: ExecApprovalRequest | PluginApprovalRequest | SystemAgentApprovalRequest;
 }): boolean {
@@ -93,7 +93,7 @@ function isTelegramExecApprovalAccountEligible(params: {
 }
 
 async function matchesTelegramRequestAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   request: ExecApprovalRequest | PluginApprovalRequest | SystemAgentApprovalRequest;
 }): Promise<boolean> {
@@ -126,7 +126,7 @@ export const shouldHandleTelegramExecApprovalRequest =
   telegramExecApprovalProfile.shouldHandleRequest;
 
 export function shouldInjectTelegramExecApprovalButtons(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
 }): boolean {

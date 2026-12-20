@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 
 const fixture = fileURLToPath(new URL("./transport-owner-exit.test-helper.ts", import.meta.url));

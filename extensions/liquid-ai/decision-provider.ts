@@ -1,6 +1,6 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import type { DecisionProviderV2, DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { DecisionProviderV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   decodeLiquidDecisionResult,
   encodeLiquidDecisionRequest,
@@ -10,7 +10,7 @@ import {
 
 const BASE_URL = "https://api.liquid.ai/decisions/v1";
 const loadDecisionHttp = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/decisions-http-runtime"),
+  () => import("aurotrone/plugin-sdk/decisions-http-runtime"),
 );
 
 function hasUnsupportedParams(context: DecisionProviderContextV2): boolean {

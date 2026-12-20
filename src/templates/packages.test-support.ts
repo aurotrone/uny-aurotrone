@@ -13,7 +13,7 @@ export const emptyPluginPlanEvidence = {
   detectedFormat: "aurotrone" as const,
   mapped: [],
   unavailable: [],
-  adapterIdentity: "o/test",
+  adapterIdentity: "aurotrone/test",
   declaredCapabilities: emptyPluginCapabilityEvidence.declared,
   capabilityGrants: emptyPluginCapabilityEvidence.grants,
   capabilityGrantsByPluginId: emptyPluginCapabilityEvidence.grantsByPluginId,
@@ -24,7 +24,7 @@ export function packageInstallPlan(
   ownerAction: "install" | "reuse" = "install",
 ): TemplateAddPlan {
   return {
-    schemaVersion: "o.templateAddPlan.v1",
+    schemaVersion: "aurotrone.templateAddPlan.v1",
     manifestSchemaVersion: 1,
     stability: "experimental",
     dryRun: true,

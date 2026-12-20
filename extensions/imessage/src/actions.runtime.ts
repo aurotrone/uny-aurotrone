@@ -1,7 +1,7 @@
 import { basename, parse, win32 } from "node:path";
-import { sanitizeUntrustedFileName } from "o/plugin-sdk/security-runtime";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { sanitizeUntrustedFileName } from "aurotrone/plugin-sdk/security-runtime";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   type IMessageActionTransportOptions,
   runIMessageAction,
@@ -77,7 +77,7 @@ async function withTempFile<T>(
   fn: (path: string) => Promise<T>,
 ): Promise<T> {
   return await withTempWorkspace(
-    { rootDir: resolvePreferredOTmpDir(), prefix: "o-imessage-" },
+    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-imessage-" },
     async (workspace) => {
       const safeFilename = sanitizeUntrustedFileName(input.filename, "upload.bin");
       const { name, ext: safeExtension } = parse(safeFilename);

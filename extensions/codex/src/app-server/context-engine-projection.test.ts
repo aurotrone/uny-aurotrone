@@ -2,7 +2,7 @@ import {
   buildSessionContext,
   IMAGE_BLOCK_TOKENS,
   type AgentMessage,
-} from "o/plugin-sdk/agent-core";
+} from "aurotrone/plugin-sdk/agent-core";
 import { describe, expect, it } from "vitest";
 import { makeTextToolResult } from "../../../test-support/message-fixtures.test-support.js";
 import {
@@ -29,7 +29,7 @@ function senderAttributedTextMessage(
 ) {
   return {
     ...textMessage("user", text),
-    __o: sender,
+    __aurotrone: sender,
   };
 }
 

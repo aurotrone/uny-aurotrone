@@ -1,9 +1,9 @@
 import { CLIENT_CREDENTIAL_SOURCE_TABLES } from "../infra/client-credential-schema.js";
-import { AGENT_TRAJECTORY_STORAGE_SCHEMA_VERSION } from "./o-agent-db-contract.js";
+import { AGENT_TRAJECTORY_STORAGE_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
 import {
   CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION,
   MEETING_TRANSCRIPT_START_TIME_SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
+} from "./aurotrone-state-db-contract.js";
 
 export const SCHEMA_MIGRATION_BACKUP_TABLES: Record<
   "agent" | "state",

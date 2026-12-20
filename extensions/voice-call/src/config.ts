@@ -1,18 +1,18 @@
-import { mergeDeep } from "o/plugin-sdk/plugin-config-runtime";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_POLICIES } from "o/plugin-sdk/realtime-voice";
-import { normalizeAgentId, parseAgentSessionKey } from "o/plugin-sdk/routing";
+import { mergeDeep } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL_POLICIES } from "aurotrone/plugin-sdk/realtime-voice";
+import { normalizeAgentId, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   buildSecretInputSchema,
   hasConfiguredSecretInput,
   normalizeResolvedSecretInputString,
-} from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/secret-input";
 import {
   canonicalizeMainSessionAlias,
   type SessionScope,
-} from "o/plugin-sdk/session-store-runtime";
-import { resolveSpeechProviderApiKey } from "o/plugin-sdk/speech-core";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeWebhookPath } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { resolveSpeechProviderApiKey } from "aurotrone/plugin-sdk/speech-core";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeWebhookPath } from "aurotrone/plugin-sdk/webhook-ingress";
 import { z } from "zod";
 import { TtsConfigSchema } from "../api.js";
 import { normalizePhoneNumber } from "./allowlist.js";

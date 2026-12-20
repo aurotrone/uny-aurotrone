@@ -11,7 +11,7 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 it("skips unrelated source scans while preserving HTTP/2 import diagnostics and exclusions", async ({
   command,
 }) => {
-  const root = command.createTempDir("o-http2-guard-");
+  const root = command.createTempDir("aurotrone-http2-guard-");
   const sources = {
     "src/unrelated.ts": '// unrelated-scan-marker\nexport const protocol = "https";',
     "src/static.ts": '\nimport { connect } from "node:http2";',

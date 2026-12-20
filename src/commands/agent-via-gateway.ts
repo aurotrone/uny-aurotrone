@@ -28,7 +28,7 @@ import {
   readGatewayDispatchConfigWithShellEnvFallback,
 } from "../config/gateway-dispatch-config.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   callGateway,
   isGatewayCredentialsRequiredError,
@@ -102,7 +102,7 @@ type RemoteGatewayRoster = {
 };
 type AgentDispatchOpts = Omit<AgentCliOpts, "messageFile"> & {
   message: string;
-  gatewayDispatchConfig?: OConfig;
+  gatewayDispatchConfig?: AurotroneConfig;
   remoteGatewayRoster?: RemoteGatewayRoster;
   localGatewayCompatibilityAgentId?: string;
 };
@@ -116,7 +116,7 @@ function usesImplicitRemoteCompatibilityDefault(roster: RemoteGatewayRoster): bo
   );
 }
 
-function resolveImplicitCliAgentId(cfg: OConfig, remote?: RemoteGatewayRoster): string {
+function resolveImplicitCliAgentId(cfg: AurotroneConfig, remote?: RemoteGatewayRoster): string {
   const selected = remote
     ? remote.selectionRequired
       ? undefined
@@ -139,18 +139,18 @@ const AGENT_CLI_SIGNAL_EXIT_CODES: Record<ProcessSignal, number> = {
   SIGTERM: 143,
 };
 
-async function loadRuntimeConfig(): Promise<OConfig> {
+async function loadRuntimeConfig(): Promise<AurotroneConfig> {
   const { captureRuntimeConfigAsyncReader } = await import("../config/io.js");
   return await captureRuntimeConfigAsyncReader()();
 }
 
-function usesRemoteGateway(cfg: OConfig): boolean {
+function usesRemoteGateway(cfg: AurotroneConfig): boolean {
   return Boolean(
     cfg.gateway?.mode === "remote" || normalizeOptionalString(process.env.AUROTRONE_GATEWAY_URL),
   );
 }
 
-async function loadRemoteGatewayRoster(cfg: OConfig): Promise<RemoteGatewayRoster> {
+async function loadRemoteGatewayRoster(cfg: AurotroneConfig): Promise<RemoteGatewayRoster> {
   const result = await callGateway<AgentsListResult>({
     method: "agents.list",
     beforeDeviceIdentityLoad: prepareCliGatewayStateAccess,
@@ -174,8 +174,8 @@ async function loadRemoteGatewayRoster(cfg: OConfig): Promise<RemoteGatewayRoste
 }
 
 async function loadRemoteGatewayRosterWithShellEnvFallback(
-  cfg: OConfig,
-): Promise<{ config: OConfig; roster: RemoteGatewayRoster }> {
+  cfg: AurotroneConfig,
+): Promise<{ config: AurotroneConfig; roster: RemoteGatewayRoster }> {
   try {
     return { config: cfg, roster: await loadRemoteGatewayRoster(cfg) };
   } catch (error) {
@@ -281,7 +281,7 @@ async function normalizeSessionKeyOptsForDispatch(
   const hasExplicitSessionTarget =
     Boolean(opts.sessionId?.trim()) ||
     [rawSessionKey, rawTo].some((value) => classifySessionKeyShape(value) === "agent");
-  let selectionCfg: OConfig | undefined;
+  let selectionCfg: AurotroneConfig | undefined;
   let remoteGatewayRoster: RemoteGatewayRoster | undefined;
   if (opts.local !== true) {
     const cfg = readGatewayDispatchConfig();
@@ -432,7 +432,7 @@ async function agentViaGatewayCommand(
 ) {
   const body = opts.message;
   const explicitSessionKey = opts.sessionKey?.trim();
-  let cfg: OConfig = opts.gatewayDispatchConfig ?? readGatewayDispatchConfig();
+  let cfg: AurotroneConfig = opts.gatewayDispatchConfig ?? readGatewayDispatchConfig();
   const remoteGateway = usesRemoteGateway(cfg);
   const remoteRosterIsSole =
     opts.remoteGatewayRoster?.ownership === "sole" ||
@@ -579,7 +579,7 @@ async function agentViaGatewayCommand(
   };
   const follower = createYieldFollower({ json: opts.json, timeoutSeconds, runtime });
   let followedResponse: GatewayAgentResponse | undefined;
-  const dispatchGatewayAgentCall = async (activeCfg: OConfig) =>
+  const dispatchGatewayAgentCall = async (activeCfg: AurotroneConfig) =>
     await withProgress(
       {
         label: "Waiting for agent reply…",

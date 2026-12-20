@@ -103,11 +103,11 @@ export const en = {
       trustedProxyLoopbackWarning:
         "Any local process can impersonate a loopback reverse proxy by sending identity headers to the Gateway.\nOnly enable this when the reverse proxy is the sole local listener for incoming user traffic, direct Gateway access is locked down, and you trust local processes.\nThe proxy must authenticate users and strip or overwrite client-supplied identity headers.",
       trustedProxyLoopbackRefused:
-        "Loopback proxy requests will be rejected at runtime (trusted_proxy_loopback_source).\nUse a non-loopback proxy address, or rerun gateway configuration and explicitly allow loopback after reviewing the security warning.\nDocs: https://docs.o.ai/gateway/trusted-proxy-auth",
+        "Loopback proxy requests will be rejected at runtime (trusted_proxy_loopback_source).\nUse a non-loopback proxy address, or rerun gateway configuration and explicitly allow loopback after reviewing the security warning.\nDocs: https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
       websocketUrl: "Gateway WebSocket URL",
     },
     gatewayTailscale: {
-      docsNote: "Docs:\nhttps://docs.o.ai/gateway/tailscale\nhttps://docs.o.ai/web",
+      docsNote: "Docs:\nhttps://docs.aurotrone.ai/gateway/tailscale\nhttps://docs.aurotrone.ai/web",
       funnel: "Funnel",
       funnelHint: "Public HTTPS via Tailscale Funnel (internet)",
       missingBinNote:
@@ -309,7 +309,7 @@ export const en = {
       localGateway: "Gateway: runs locally, private to this machine (token auth).",
       applyPrompt: "Say **yes** and I'll set all of that up now.",
       security:
-        "Heads up: your agent gets real access to this machine — https://docs.o.ai/gateway/security",
+        "Heads up: your agent gets real access to this machine — https://docs.aurotrone.ai/gateway/security",
       afterSetup:
         "Afterwards: `talk to agent` to meet your agent right here. Channels are optional: use `connect discord`, `connect slack`, `connect telegram`, `connect whatsapp` (or `channels` for the full list) if you want to chat from another service.",
       setupModelNext:
@@ -332,7 +332,7 @@ export const en = {
     guided: {
       laneQuestion: "How would you like to start?",
       laneSecurityLine:
-        "Aurotrone runs an AI agent with real access to this machine. Security guide: https://docs.o.ai/gateway/security",
+        "Aurotrone runs an AI agent with real access to this machine. Security guide: https://docs.aurotrone.ai/gateway/security",
       laneQuickLabel: "Quick start (recommended)",
       laneQuickHint: "Find AI access, choose a connection to verify, then open the web dashboard.",
       laneCustomLabel: "Custom setup",
@@ -368,7 +368,7 @@ export const en = {
       codingAgentQuip:
         "I can see {labels} on this machine — good taste. Once your AI works I can bring their memories along too.",
       controlUiPreparing: "Preparing the Control UI…",
-      custodianIntro: "Hi — I'm O. I keep this system running. Let's get you set up.",
+      custodianIntro: "Hi — I'm Aurotrone. I keep this system running. Let's get you set up.",
       findMeLater:
         "You can always find me later — run `aurotrone` in a terminal, or open Settings in the dashboard.",
       hatchingNow: "Hatching your agent now…",
@@ -553,7 +553,7 @@ export const en = {
       containerBrewManual:
         "Use a custom image with Homebrew preinstalled or install those dependencies manually.",
       containerInstallsTitle: "Container skill installs",
-      docsLine: "Docs: https://docs.o.ai/tools/skills",
+      docsLine: "Docs: https://docs.aurotrone.ai/tools/skills",
       enterEnv: "Enter {env}",
       homebrewCommand: "Show Homebrew install command?",
       homebrewInstallTitle: "Homebrew install",
@@ -920,7 +920,7 @@ export const en = {
       linkedPhonePrompt: "Which WhatsApp number will you link?",
       linkedPhoneSeparate: "A separate number for the agent",
       linkedPhoneSeparateHint:
-        "Message it from your phone. You approve each new person in O.",
+        "Message it from your phone. You approve each new person in Aurotrone.",
       linkingTitle: "WhatsApp linking",
       numberTitle: "WhatsApp number",
       ownerNumberNote: "We need the sender/owner number so Aurotrone can allowlist you.",
@@ -1208,9 +1208,9 @@ export const en = {
       codexNativeSearchOnly: "Used only for Codex-capable models.",
       codexNativeSearchTitle: "Codex native search",
       controlUiTitle: "Control UI",
-      controlUiDocs: "Docs: https://docs.o.ai/web/control-ui",
-      dashboardCopyPaste: "Copy/paste this URL in a browser on this machine to control O.",
-      dashboardOpened: "Opened in your browser. Keep that tab to control O.",
+      controlUiDocs: "Docs: https://docs.aurotrone.ai/web/control-ui",
+      dashboardCopyPaste: "Copy/paste this URL in a browser on this machine to control Aurotrone.",
+      dashboardOpened: "Opened in your browser. Keep that tab to control Aurotrone.",
       dashboardOpenAnytime: "Open the dashboard anytime: {command}",
       dashboardTitle: "Dashboard",
       dashboardReady: "Dashboard ready",
@@ -1264,9 +1264,9 @@ export const en = {
       nodeIos: "iOS app (camera/canvas)",
       nodeMac: "macOS app (system + notifications)",
       optionalApps: "Optional apps",
-      outroDashboardLink: "Onboarding complete. Use the dashboard link above to control O.",
+      outroDashboardLink: "Onboarding complete. Use the dashboard link above to control Aurotrone.",
       outroDashboardOpened:
-        "Onboarding complete. Dashboard opened; keep that tab to control O.",
+        "Onboarding complete. Dashboard opened; keep that tab to control Aurotrone.",
       outroHealthCheckFailed:
         "Onboarding complete, but the gateway health check failed. Fix the issue above, then verify with {command}.",
       outroSeeded:
@@ -1280,7 +1280,7 @@ export const en = {
       containerSystemdUnavailable:
         "Systemd user services are not available inside this container. Aurotrone is skipping only the background service install; run the Gateway in the foreground or use your container supervisor.",
       securityReminder:
-        "Running agents on your computer is risky — harden your setup: https://docs.o.ai/gateway/security",
+        "Running agents on your computer is risky — harden your setup: https://docs.aurotrone.ai/gateway/security",
       secretRefAuthFailed: "Could not resolve {field} SecretRef for setup auth.",
       skipHealthNextTime: "Or skip this check next time: {command}",
       skipControlUi: "Skipping Control UI/TUI prompts.",
@@ -1295,7 +1295,7 @@ export const en = {
       sessionGatewayStarted: "Session Gateway started.",
       sessionGatewayStartFailed: "Session Gateway failed to start.",
       terminalHatch: "Hatch in Terminal (recommended)",
-      webDocs: "Docs: https://docs.o.ai/tools/web",
+      webDocs: "Docs: https://docs.aurotrone.ai/tools/web",
       webSearchAutoDetected: "Web search is available via {provider} (auto-detected).",
       webSearchDisabled: "Web search ({provider}) is configured but disabled.",
       webSearchEnabled:
@@ -1318,10 +1318,10 @@ export const en = {
       webSearchUnavailableAction:
         "web_search will not work until the provider is re-enabled or a different provider is selected.",
       webUiUrl: "Web UI: {url}",
-      whatNow: 'What now: https://o.ai/showcase ("What People Are Building").',
+      whatNow: 'What now: https://aurotrone.ai/showcase ("What People Are Building").',
       whatNowTitle: "What now",
       workspaceBackupTitle: "Workspace backup",
-      workspaceDocs: "Docs: https://docs.o.ai/concepts/agent-workspace",
+      workspaceDocs: "Docs: https://docs.aurotrone.ai/concepts/agent-workspace",
       workspaceReady: "Your workspace is ready.",
     },
     gatewayNotes: {

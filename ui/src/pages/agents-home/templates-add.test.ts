@@ -35,7 +35,7 @@ const chatAdd = { mode: "chat", source, agentId: "workflow-operator" };
 const sessionKey = "agent:workflow-operator:team-room";
 
 async function prepareDeferredAdd(surface: "card" | "detail") {
-  const toast = document.createElement("o-toast-host");
+  const toast = document.createElement("aurotrone-toast-host");
   document.body.append(toast);
   await toast.updateComplete;
   const fixture = createAddSurface(surface, { templatesEnabled: true });

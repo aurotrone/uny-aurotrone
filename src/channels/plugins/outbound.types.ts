@@ -1,5 +1,5 @@
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ChannelApprovalKind } from "../../infra/approval-types.js";
 import type { OutboundDeliveryResult } from "../../infra/outbound/deliver-types.js";
 import type { OutboundDeliveryFormattingOptions } from "../../infra/outbound/formatting.js";
@@ -92,7 +92,7 @@ type ChannelOutboundChunkContext = Pick<ChannelOutboundContext, "formatting">;
 
 type ChannelOutboundNormalizePayloadParams = {
   payload: ReplyPayload;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 };
 
@@ -109,7 +109,7 @@ export type ChannelOutboundAdapter = {
   chunkerMode?: "text" | "markdown";
   chunkedTextFormatting?: OutboundDeliveryFormattingOptions;
   extractMarkdownImages?: boolean;
-  preserveMarkdownDetails?: (params: { cfg: OConfig; accountId?: string | null }) => boolean;
+  preserveMarkdownDetails?: (params: { cfg: AurotroneConfig; accountId?: string | null }) => boolean;
   textChunkLimit?: number;
   prepareConversationTurnMessageId?: (
     params: Pick<ChannelOutboundContext, "cfg" | "to" | "text" | "accountId" | "threadId">,
@@ -117,7 +117,7 @@ export type ChannelOutboundAdapter = {
   sanitizeText?: (params: {
     text: string;
     payload: ReplyPayload;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     accountId?: string;
   }) => string;
   pollMaxOptions?: number;
@@ -131,7 +131,7 @@ export type ChannelOutboundAdapter = {
   sendPayloadGroupsMedia?: boolean;
   shouldSkipPlainTextSanitization?: (params: { payload: ReplyPayload }) => boolean;
   resolveEffectiveTextChunkLimit?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     fallbackLimit?: number;
     formatting?: OutboundDeliveryFormattingOptions;
@@ -143,19 +143,19 @@ export type ChannelOutboundAdapter = {
     params: ChannelOutboundNormalizePayloadParams & { hint?: ChannelOutboundPayloadHint },
   ) => Promise<boolean>;
   beforeDeliverPayload?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     target: ChannelOutboundTargetRef;
     payload: ReplyPayload;
     hint?: ChannelOutboundPayloadHint;
   }) => Promise<void> | void;
   afterDeliverPayload?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     target: ChannelOutboundTargetRef;
     payload: ReplyPayload;
     results: readonly OutboundDeliveryResult[];
   }) => Promise<void> | void;
   adoptTargetFromDelivery?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     target: ChannelOutboundTargetRef;
     result: OutboundDeliveryResult;
   }) => { threadId: string | number } | null | undefined;
@@ -171,7 +171,7 @@ export type ChannelOutboundAdapter = {
     ctx: ChannelOutboundPayloadContext;
   }) => Promise<ReplyPayload | null> | ReplyPayload | null;
   pinDeliveredMessage?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     target: ChannelOutboundTargetRef;
     messageId: string;
     pin: ReplyPayloadDeliveryPin;
@@ -199,7 +199,7 @@ export type ChannelOutboundAdapter = {
     targetThreadId?: string;
   }) => boolean;
   resolveTarget?: (params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     to?: string;
     allowFrom?: string[];
     accountId?: string | null;

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as packageRoot from "../infra/o-root.js";
+import * as packageRoot from "../infra/aurotrone-root.js";
 import * as commands from "../process/exec.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import { fixtureGit } from "./doctor-git.test-support.js";
@@ -19,12 +19,12 @@ type UiProtocolFreshnessIssue = Awaited<ReturnType<typeof detectUiProtocolFreshn
 
 const issue = {
   kind: "missing-assets",
-  root: "/repo/o",
-  uiIndexPath: "/repo/o/dist/control-ui/index.html",
+  root: "/repo/aurotrone",
+  uiIndexPath: "/repo/aurotrone/dist/control-ui/index.html",
   canBuild: true,
 } satisfies UiProtocolFreshnessIssue;
 
-async function createORoot(prefix = "o-doctor-ui-"): Promise<string> {
+async function createAurotroneRoot(prefix = "aurotrone-doctor-ui-"): Promise<string> {
   const root = await fs.realpath(tempRoots.make(prefix));
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
   return root;
@@ -42,7 +42,7 @@ it.each(["missing-assets", "stale-assets"] as const)("maps %s findings/effects",
   expect(uiProtocolFreshnessIssueToHealthFinding(current)).toMatchObject({
     checkId: "core/doctor/ui-protocol-freshness",
     severity: "warning",
-    path: "/repo/o/dist/control-ui/index.html",
+    path: "/repo/aurotrone/dist/control-ui/index.html",
     fixHint: expect.stringContaining(`aurotrone doctor --fix${stale ? " --force" : ""}`),
     ...(stale ? { message: expect.stringContaining("abc123 schema change") } : {}),
   });
@@ -50,7 +50,7 @@ it.each(["missing-assets", "stale-assets"] as const)("maps %s findings/effects",
     {
       kind: "process",
       action: stale ? "would-rebuild-control-ui" : "would-build-control-ui",
-      target: "/repo/o",
+      target: "/repo/aurotrone",
       dryRunSafe: false,
     },
   ]);
@@ -65,8 +65,8 @@ it("gives packaged installs an actionable recovery hint instead of a missing bui
 });
 
 it.each([true, false])("inspects real protocol history (available=%s)", async (available) => {
-  const root = await createORoot("o-doctor-ui-owner's source-");
-  const unrelated = await createORoot();
+  const root = await createAurotroneRoot("aurotrone-doctor-ui-owner's source-");
+  const unrelated = await createAurotroneRoot();
   await touch(path.join(root, "ui/package.json"), new Date("2026-01-02"));
   await touch(path.join(root, "dist/control-ui/index.html"), new Date("2026-01-02"));
   vi.spyOn(process, "cwd").mockReturnValue(unrelated);
@@ -85,7 +85,7 @@ it.each([true, false])("inspects real protocol history (available=%s)", async (a
   } else {
     vi.spyOn(commands, "runCommandWithTimeout").mockResolvedValue(createCommandResult({ code: 1 }));
   }
-  vi.spyOn(packageRoot, "resolveOPackageRoot").mockResolvedValue(root);
+  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
   const findings = await detectUiProtocolFreshnessIssues();
   if (!available) {
     expect(findings).toEqual([]);

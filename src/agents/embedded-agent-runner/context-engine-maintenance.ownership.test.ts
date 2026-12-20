@@ -34,7 +34,7 @@ type Maintain = NonNullable<ContextEngine["maintain"]>;
 async function withTranscriptOwners(
   run: (owners: Awaited<ReturnType<typeof createTranscriptOwners>>) => Promise<void>,
 ) {
-  await withStateDirEnv("o-maintenance-owners-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-maintenance-owners-", async ({ stateDir }) => {
     resetCommandQueueStateForTest();
     const owners = await createTranscriptOwners(stateDir);
     try {

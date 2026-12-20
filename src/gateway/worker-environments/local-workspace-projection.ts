@@ -25,13 +25,13 @@ import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-
 import { captureSessionEntryMetadataRead } from "../../config/sessions/session-entry-source-authority.js";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/session-transcript-writer-claim-error.js";
 import { captureSessionTranscriptTargetBinding } from "../../config/sessions/transcript-target-binding.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { isPathInside } from "../../infra/path-guards.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { OStateLeaseError } from "../../state/o-state-lease-error.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
 import { createWorkerWorkspaceConflictTranscriptHandlers } from "../worker-workspace-conflict-transcript.js";
 import { localWorkspaceProjectionPath } from "./local-workspace-checkout.js";
 import {
@@ -118,7 +118,7 @@ async function joinLocalWorkspaceOperation<T>(
       if (
         pending.signal?.aborted &&
         (error === pending.signal.reason ||
-          (error instanceof OStateLeaseError &&
+          (error instanceof AurotroneStateLeaseError &&
             error.code === "AUROTRONE_STATE_LEASE_ABORTED" &&
             error.cause === pending.signal.reason))
       ) {
@@ -200,7 +200,7 @@ export async function withSettledLocalWorkspace<T>(
   const env = { ...(params.env ?? process.env), ...context.environment };
   const persistentRetirements: Array<{ finish: () => Promise<void> }> = [];
   if (params.retireRuntime) {
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env },
       { type: "localWorkspace.get", input: { id: params.worktree.id } },
       { context, current: true, live: true },
@@ -536,7 +536,7 @@ export async function expireLocalWorkspaceProjection(params: {
 }
 
 export async function resolveLocalWorkspaceOwner(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   workspaceDir?: string;
@@ -613,7 +613,7 @@ export async function resolveLocalWorkspaceOwner(params: {
           },
           (database, identity) => {
             databaseIdentity = identity.key;
-            unregister = registerOAgentDatabaseAsyncResource({
+            unregister = registerAurotroneAgentDatabaseAsyncResource({
               agentId: database.agentId,
               path: database.path,
               revoke: release,

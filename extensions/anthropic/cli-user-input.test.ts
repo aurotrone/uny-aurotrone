@@ -1,4 +1,4 @@
-import type { CliBackendExecuteContextV2 } from "o/plugin-sdk/cli-backend";
+import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
 import { expect, it, vi } from "vitest";
 import { createClaudeCliUserInputAuthorizer } from "./cli-user-input.js";
 

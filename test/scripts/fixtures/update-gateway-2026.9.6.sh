@@ -30,8 +30,8 @@ trim_command() {
 
 # Preserve the documented exact-empty restart override as manual lifecycle.
 # Validate automatic commands before even Corepack/Git can have side effects.
-restart_cmd="${AUROTRONE_UPDATE_RESTART_CMD-o gateway restart}"
-stop_cmd="${AUROTRONE_UPDATE_STOP_CMD-o gateway stop --force}"
+restart_cmd="${AUROTRONE_UPDATE_RESTART_CMD-aurotrone gateway restart}"
+stop_cmd="${AUROTRONE_UPDATE_STOP_CMD-aurotrone gateway stop --force}"
 manual_lifecycle=0
 if [ "${AUROTRONE_UPDATE_RESTART_CMD+x}" = x ] && [ -z "$restart_cmd" ]; then
   if [ "${AUROTRONE_UPDATE_STOP_CMD+x}" = x ]; then
@@ -75,7 +75,7 @@ if ! command -v corepack >/dev/null 2>&1; then
   log "Corepack is required. Install a Corepack version compatible with the target pnpm pin, then retry."
   exit 1
 fi
-pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-pnpm.XXXXXX")"
+pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")"
 if ! corepack enable --install-directory "$pnpm_dir" pnpm || [ ! -x "$pnpm_dir/pnpm" ]; then
   log "Corepack could not create scoped pnpm shims. Repair Corepack before retrying; no Git update was attempted."
   exit 1

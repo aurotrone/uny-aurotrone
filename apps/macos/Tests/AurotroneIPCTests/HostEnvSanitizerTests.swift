@@ -9,7 +9,7 @@ struct HostEnvSanitizerTests {
     func `app owned paths resolve local helpers and reject request overrides`(shellWrapper: Bool) throws {
         let home = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: home) }
-        let helper = home.appendingPathComponent(".local/bin/o-path-test-helper")
+        let helper = home.appendingPathComponent(".local/bin/aurotrone-path-test-helper")
         try makeExecutableForTests(at: helper)
         let searchPaths = CommandResolver.preferredPaths(
             home: home,
@@ -17,8 +17,8 @@ struct HostEnvSanitizerTests {
             projectRoot: home,
             profile: AppProfile(environment: [:]))
         let command = shellWrapper
-            ? ["/bin/sh", "-c", "o-path-test-helper"]
-            : ["o-path-test-helper"]
+            ? ["/bin/sh", "-c", "aurotrone-path-test-helper"]
+            : ["aurotrone-path-test-helper"]
 
         for overrides in [nil, ["PATH": "/request-owned/bin", "Path": "/request-owned/bin"]] {
             let env = HostEnvSanitizer.sanitize(

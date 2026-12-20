@@ -7,11 +7,11 @@ import { resolveDoctorUpdateAdmission } from "../commands/doctor-maintenance-adm
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
 import { StateDatabaseOfflineMaintenanceError } from "../infra/gateway-state-owner-errors.js";
 import * as gatewayStateOwner from "../infra/gateway-state-owner.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   GATEWAY_OWNER,
   GATEWAY_PORT,
@@ -115,8 +115,8 @@ function mockGatewayProcess(
 
 function prepareDoctorAdmission(env: GatewayFixture["env"]) {
   env.AUROTRONE_STATE_DIR = path.join(expectDefined(env.USERPROFILE, "fixture home"), ".aurotrone");
-  openOStateDatabase({ env });
-  closeOStateDatabaseForTest();
+  openAurotroneStateDatabase({ env });
+  closeAurotroneStateDatabaseForTest();
   return resolveDoctorUpdateAdmission(env);
 }
 
@@ -165,13 +165,13 @@ describe("Scheduled Task stop/restart cleanup", () => {
           return captured.exclusion;
         },
       );
-      let resources: ReturnType<typeof getODatabaseMaintenanceScope>;
+      let resources: ReturnType<typeof getAurotroneDatabaseMaintenanceScope>;
       let failCleanup = true;
       const stopFailure = new Error("native stop authority refused");
       const cleanupFailure = new Error("native state close failed");
       const assertCurrent = () => {
         admission.assertCurrent();
-        const currentScope = getODatabaseMaintenanceScope();
+        const currentScope = getAurotroneDatabaseMaintenanceScope();
         if (currentScope && !resources) {
           resources = currentScope;
           resources.own({}, "shared-resources", () => {
@@ -497,7 +497,7 @@ describe("Scheduled Task stop/restart cleanup", () => {
         {
           ProcessId: 3131,
           CommandLine:
-            '"C:\\Program Files\\nodejs\\node.exe" "C:\\other-o.cjs" gateway --port 18789',
+            '"C:\\Program Files\\nodejs\\node.exe" "C:\\other-aurotrone.cjs" gateway --port 18789',
         },
         ...(!forced
           ? [

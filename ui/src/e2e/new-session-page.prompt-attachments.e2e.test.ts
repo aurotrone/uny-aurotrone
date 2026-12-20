@@ -258,7 +258,7 @@ suite.define(() => {
       await preview.waitFor({ state: "visible" });
       await pollAttribute(preview, "src").toMatch(/^data:image\/png;base64,/u);
       await previewButton.click();
-      const lightbox = page.locator("o-image-lightbox");
+      const lightbox = page.locator("aurotrone-image-lightbox");
       const dialog = page.getByRole("dialog", { name: "Image preview: favicon-32.png" });
       await dialog.waitFor({ state: "visible" });
       await expect(lightbox.getAttribute("title")).resolves.toBeNull();
@@ -321,7 +321,7 @@ suite.define(() => {
                   },
                 ],
                 timestamp: activeOutputTimestamp,
-                __o: { id: "active-assistant", seq: 2 },
+                __aurotrone: { id: "active-assistant", seq: 2 },
               },
               {
                 role: "toolResult",
@@ -329,7 +329,7 @@ suite.define(() => {
                 toolName: "read",
                 content: [{ type: "text", text: "working" }],
                 timestamp: activeOutputTimestamp + 1,
-                __o: { id: "active-tool-result", seq: 3 },
+                __aurotrone: { id: "active-tool-result", seq: 3 },
               },
             ],
           },
@@ -371,7 +371,7 @@ suite.define(() => {
         .toBeGreaterThan(socketsBeforeReconnect);
       await gateway.setOnline(true);
       await expect
-        .poll(() => page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase))
+        .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase))
         .toBe("connected");
       await pollLocatorText(page.locator(".chat-group.user")).toContain(message);
       await pollCount(page.locator(".chat-group.user")).toBe(1);
@@ -387,7 +387,7 @@ suite.define(() => {
       const imageBytes = await readFile(path.join(process.cwd(), "ui/public/apple-touch-icon.png"));
       const { promise: mediaGate, resolve: releaseMedia } = createDeferred();
       let metadataRequested = false;
-      await page.route("**/__o__/assistant-media?**", async (route) => {
+      await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
         const url = new URL(route.request().url());
         expect(url.searchParams.get("source")).toBe(source);
         const metadata = url.searchParams.get("meta") === "1";
@@ -403,7 +403,7 @@ suite.define(() => {
       });
       const authoritative = chatMessage("user", message, {
         timestamp: Date.now(),
-        __o: {
+        __aurotrone: {
           id: "persisted-image-prompt",
           idempotencyKey: `${runId}:user`,
           seq: 1,
@@ -543,7 +543,7 @@ suite.define(() => {
         expect(await userImage.getAttribute("data-initial-image-node")).toBe("true");
         expect((await captureThumbnail()).equals(initialPixels)).toBe(true);
         await userRow.locator(".chat-message-image-button").click();
-        const lightbox = page.locator("o-image-lightbox");
+        const lightbox = page.locator("aurotrone-image-lightbox");
         const dialog = lightbox.getByRole("dialog");
         await dialog.waitFor({ state: "visible" });
         expect(initialImageAlt).toBe("pixel.png");
@@ -702,7 +702,7 @@ suite.define(() => {
             Storage.prototype.setItem = function (key: string, value: string) {
               if (
                 this === window.sessionStorage &&
-                key.startsWith("o.control.chatComposer.v4:")
+                key.startsWith("aurotrone.control.chatComposer.v4:")
               ) {
                 proof.rejectedWrites += 1;
                 throw new DOMException("Quota exceeded", "QuotaExceededError");

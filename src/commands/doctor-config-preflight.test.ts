@@ -10,7 +10,7 @@ import { createConfigHealthFingerprint } from "../config/io.observe-state.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -31,12 +31,12 @@ import { loggingState } from "../logging/state.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins/installed-plugin-index-records.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -136,17 +136,17 @@ const doctorRepairOptions = {
 describe("runDoctorConfigPreflight", () => {
   it("prepares canonical exec policy asynchronously when invalid config cannot drive migrations", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, { plugins: { enabled: false } });
+      const configPath = await writeAurotroneConfig(home, { plugins: { enabled: false } });
       const invalidConfig = '{"gateway":{"port":"invalid"},"plugins":{"enabled":false}}';
       await fs.writeFile(configPath, invalidConfig);
-      const source = openOStateDatabase();
+      const source = openAurotroneStateDatabase();
       const pathname = source.path;
       const raw = JSON.stringify({
         version: 1,
         agents: { main: { allowlist: ["/usr/bin/git"] } },
       });
       writeExecApprovalsConfigRow({ db: source.db, file: { version: 1 }, raw, now: 73 });
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       let inspected = false;
       const result = await runDoctorConfigPreflight({
         ...doctorRepairOptions,
@@ -172,7 +172,7 @@ describe("runDoctorConfigPreflight", () => {
       expect(result.snapshot.valid).toBe(false);
       expect(result.stateMigrationUnsettled).toBe(false);
       expect(await fs.readFile(configPath, "utf8")).toBe(invalidConfig);
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const row = database.db
         .prepare(
           "SELECT raw_json, updated_at_ms FROM exec_approvals_config WHERE config_key='current'",
@@ -198,7 +198,7 @@ describe("runDoctorConfigPreflight", () => {
     "retains unresolved migration outcomes for retirement admission (%s, %s)",
     async (warningDisposition, outcome, expected) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        await writeOConfig(home, { plugins: { enabled: false } });
+        await writeAurotroneConfig(home, { plugins: { enabled: false } });
         const retiredState = await import("./doctor-retired-state-repair.js");
         vi.spyOn(retiredState, "repairRetiredDoctorState").mockResolvedValueOnce({
           changes: [],
@@ -246,7 +246,7 @@ describe("runDoctorConfigPreflight", () => {
               type: "oauth",
               provider: "openai-codex",
               oauthRef: {
-                source: "o-credentials",
+                source: "aurotrone-credentials",
                 provider: "openai-codex",
                 id: "a".repeat(32),
               },
@@ -291,7 +291,7 @@ describe("runDoctorConfigPreflight", () => {
 
   it("reports stale legacy update recovery without modifying the run", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      await writeOConfig(home, { gateway: { mode: "local" } });
+      await writeAurotroneConfig(home, { gateway: { mode: "local" } });
       const now = Date.now();
       const inactiveAt = now - ABANDONED_UPDATE_RUN_MS - 10;
       const clock = vi.spyOn(Date, "now").mockReturnValue(inactiveAt);
@@ -307,7 +307,7 @@ describe("runDoctorConfigPreflight", () => {
   });
 
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     resetLogger();
     noteMock.mockClear();
     vi.restoreAllMocks();
@@ -321,7 +321,7 @@ describe("runDoctorConfigPreflight", () => {
           gateway: { mode: "local" as const },
           plugins: { enabled: false, entries: { wecom: { config: { retained: true } } } },
         };
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           ...config,
           plugins: { ...config.plugins, installs: {} },
         });
@@ -365,7 +365,7 @@ describe("runDoctorConfigPreflight", () => {
           agents: { entries: { main: { name: "Operator" } } },
           plugins: { enabled: false },
         };
-        const configPath = await writeOConfig(home, config);
+        const configPath = await writeAurotroneConfig(home, config);
         const canonical = { source: "path" as const, installPath: path.join(home, "canonical") };
         const legacy = { source: "path" as const, installPath: path.join(home, "legacy") };
         await seedInstalledPluginIndex({ existing: canonical }, { config });
@@ -394,7 +394,7 @@ describe("runDoctorConfigPreflight", () => {
 
   it("does not recover invalid config owned by a legacy update parent", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, { gateway: { mode: "local" } });
+      const configPath = await writeAurotroneConfig(home, { gateway: { mode: "local" } });
       await seedLastKnownGood(home, configPath, { gateway: { mode: "local" } });
       const original = '{"gateway":{"port":"invalid"}}';
       await fs.writeFile(configPath, original);
@@ -427,7 +427,7 @@ describe("runDoctorConfigPreflight", () => {
       const consoleSink = loggingState.rawConsole ?? console;
       const warnSpy = vi.spyOn(consoleSink, "warn").mockImplementation(() => undefined);
       await withDoctorConfigPreflightHome(async (home) => {
-        await writeOConfig(home, {
+        await writeAurotroneConfig(home, {
           plugins: { deny: ["missing-doctor-warning-plugin"] },
         });
         const preflight = await runDoctorConfigPreflight({
@@ -466,7 +466,7 @@ describe("runDoctorConfigPreflight", () => {
 
   it("migrates last-known-good loopback bind before restoring", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         gateway: { mode: "local" },
       });
       await seedLastKnownGood(home, configPath, {
@@ -492,7 +492,7 @@ describe("runDoctorConfigPreflight", () => {
       async (home) => {
         const storePath = path.join(home, "custom-cron", "jobs.json");
         const configPath = await observeDoctorConfigStep("write-config", () =>
-          writeOConfig(home, {
+          writeAurotroneConfig(home, {
             gateway: { mode: "local", port: 19091 },
           }),
         );
@@ -608,7 +608,7 @@ describe("runDoctorConfigPreflight", () => {
 
   it("restores last-known-good for malformed plugin policy values", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         gateway: { mode: "local", port: 19091 },
       });
       await promoteConfigSnapshotToLastKnownGood(await readConfigFileSnapshot());
@@ -653,7 +653,7 @@ describe("runDoctorConfigPreflight", () => {
   });
   it("migrates session keys and a legacy roster at startup and preserves the authored backup", async () => {
     await withUnscopedDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         gateway: { mode: "local" },
         session: { idleMinutes: 45 },
         agents: { list: [{ id: "work" }] },
@@ -686,7 +686,7 @@ describe("runDoctorConfigPreflight", () => {
   it("admits unchanged tilde paths across core-only and prepared plugin reads", async () => {
     await withUnscopedDoctorConfigPreflightHome(async (home) => {
       await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           meta: { migrations: { webhookListeners: true } },
           gateway: { mode: "local" },
           plugins: {
@@ -725,7 +725,7 @@ describe("runDoctorConfigPreflight", () => {
           AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
         },
         async () => {
-          const configPath = await writeOConfig(home, {
+          const configPath = await writeAurotroneConfig(home, {
             gateway: { mode: "local" },
             agents: { entries: { main: {} } },
             plugins: { enabled: false },
@@ -752,12 +752,12 @@ describe("runDoctorConfigPreflight", () => {
             },
           };
           const originalJson = JSON.stringify(historicalEvent);
-          const databasePath = resolveOAgentSqlitePath(scope);
+          const databasePath = resolveAurotroneAgentSqlitePath(scope);
           const readEventJson = () => {
             const { DatabaseSync } = requireNodeSqlite();
             const database = new DatabaseSync(databasePath, { readOnly: true });
             try {
-              const history = getNodeSqliteKysely<OAgentKyselyDatabase>(database);
+              const history = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database);
               return executeSqliteQueryTakeFirstSync(
                 database,
                 history
@@ -792,7 +792,7 @@ describe("runDoctorConfigPreflight", () => {
                 ...historicalEvent.message,
                 content: [{ type: "text", text: "Historical answer" }],
                 display: true,
-                oDelivery: { replyToCurrent: true },
+                aurotroneDelivery: { replyToCurrent: true },
               },
             });
           } finally {
@@ -805,7 +805,7 @@ describe("runDoctorConfigPreflight", () => {
   it("preserves a legacy multi-agent owner when repairing active config before recovery", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
       const configPath = await observeDoctorConfigStep("write-config", () =>
-        writeOConfig(home, {
+        writeAurotroneConfig(home, {
           gateway: { mode: "local", port: 19091 },
         }),
       );
@@ -862,7 +862,7 @@ describe("runDoctorConfigPreflight", () => {
 
   it("does not restore last-known-good for stale plugins.deny entries", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeOConfig(home, {
+      const configPath = await writeAurotroneConfig(home, {
         gateway: { mode: "local", port: 19091 },
       });
       await promoteConfigSnapshotToLastKnownGood(await readConfigFileSnapshot());
@@ -882,7 +882,7 @@ describe("runDoctorConfigPreflight", () => {
   });
   it("reports persisted literal and interpolated OTel grpc as legacy config", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      await writeOConfig(home, {
+      await writeAurotroneConfig(home, {
         diagnostics: { otel: { enabled: false, protocol: "grpc" } },
       });
 

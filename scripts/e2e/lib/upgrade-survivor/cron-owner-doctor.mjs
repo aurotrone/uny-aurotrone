@@ -71,7 +71,7 @@ function paths() {
     stateDir,
     configPath,
     artifacts,
-    databasePath: path.join(stateDir, "state/o.sqlite"),
+    databasePath: path.join(stateDir, "state/aurotrone.sqlite"),
   };
 }
 
@@ -140,7 +140,7 @@ function observeProcess() {
     return;
   }
   const fixture = readJson(fixturePath);
-  if (fixture.databasePath !== path.join(process.env.AUROTRONE_STATE_DIR, "state/o.sqlite")) {
+  if (fixture.databasePath !== path.join(process.env.AUROTRONE_STATE_DIR, "state/aurotrone.sqlite")) {
     return;
   }
   const receipt = {
@@ -234,7 +234,7 @@ function seedSession(p) {
   assert.equal(history.sessionId, created.sessionId);
   assert(
     history.messages.some(
-      ({ __o: metadata, content }) =>
+      ({ __aurotrone: metadata, content }) =>
         metadata?.id === injected.messageId && JSON.stringify(content).includes(sessionMarker),
     ),
   );
@@ -435,7 +435,7 @@ function assertUpdated(p, observations, packageRoot) {
   assert.equal(update.run.runId, update.runId);
   assert.equal(update.run.status, "succeeded");
   assert.equal(update.run.phase, "finished");
-  const candidateSchema = readJson(path.join(packageRoot, "package.json")).o.schemaVersions
+  const candidateSchema = readJson(path.join(packageRoot, "package.json")).aurotrone.schemaVersions
     .state;
   const sharedSchema = readDatabase(p.databasePath, (db) => {
     const userVersion = db.prepare("PRAGMA user_version").get().user_version;

@@ -2,8 +2,8 @@ import http from "node:http";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceProviderPlugin,
-} from "o/plugin-sdk/realtime-voice";
-import type { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import type { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { onTestFinished, vi } from "vitest";
 import type { CallManager } from "../manager.js";
 import { connectWs, startUpgradeWsServer } from "../websocket-test-support.js";

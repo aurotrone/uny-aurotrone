@@ -99,14 +99,14 @@ public enum DeviceSettingsAppearance: String, Encodable, Sendable {
     case system, light, dark
 }
 
-public typealias DeviceSettingsLocationMode = OLocationMode
+public typealias DeviceSettingsLocationMode = AurotroneLocationMode
 
-extension OLocationMode {
-    public init(_ mode: OLocationMode) {
+extension AurotroneLocationMode {
+    public init(_ mode: AurotroneLocationMode) {
         self = mode
     }
 
-    public var nativeMode: OLocationMode {
+    public var nativeMode: AurotroneLocationMode {
         self
     }
 }
@@ -120,7 +120,7 @@ public struct NodePermissionRequest: Codable, Equatable, Sendable {
     public var nodeName: String?
     public var command: String
     public var capabilities: [String]
-    public var state: OPermissionState
+    public var state: AurotronePermissionState
 }
 
 public enum DeviceSettingsRequest: Equatable, Sendable {
@@ -450,12 +450,12 @@ public struct DeviceSettingsSnapshot: Encodable, Sendable {
         public struct Entry: Encodable, Sendable {
             public let id: DeviceSettingsPermission
             public let status: DeviceSettingsPermissionStatus
-            public let state: OPermissionState?
+            public let state: AurotronePermissionState?
 
             public init(
                 id: DeviceSettingsPermission,
                 status: DeviceSettingsPermissionStatus,
-                state: OPermissionState? = nil)
+                state: AurotronePermissionState? = nil)
             {
                 self.id = id
                 self.status = status

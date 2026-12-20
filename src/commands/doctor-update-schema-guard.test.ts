@@ -14,7 +14,7 @@ import { buildBackupArchivePath } from "../infra/backup-archive-path-policy.js";
 import * as backupCreate from "../infra/backup-create.js";
 import { withGatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import * as packageRoot from "../infra/o-root.js";
+import * as packageRoot from "../infra/aurotrone-root.js";
 import { revokeSqliteDatabaseAdmissions } from "../infra/sqlite-database-admission.js";
 import * as sqliteSnapshot from "../infra/sqlite-snapshot-source.js";
 import { resolveUpdateCaptureRoot } from "../infra/update-capture-paths.js";
@@ -22,33 +22,33 @@ import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js"
 import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
-import { persistAgentSchemaMetadata } from "../state/o-agent-db-metadata-write.js";
-import { unregisterOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
+import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
+import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesAsync,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/o-agent-db.test-support.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "../state/o-agent-schema-v21.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/o-agent-schema-v24.test-support.js";
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "../state/aurotrone-agent-schema-v21.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
 import {
-  createODatabaseMaintenanceScope,
-  getODatabaseMaintenanceScope,
-} from "../state/o-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withStateMigrationBackupForTest } from "../state/o-state-schema.test-support.js";
+  createAurotroneDatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
+} from "../state/aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../version.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import * as backupVerify from "./backup-verify.js";
@@ -80,9 +80,9 @@ afterEach(restoreMocksAndEnvs);
 type AgentFixture = Awaited<ReturnType<typeof legacyAgentFixture>>;
 function withLegacyAgent(
   postCore: boolean,
-  run: (fixture: AgentFixture, state: OTestState) => Promise<void>,
+  run: (fixture: AgentFixture, state: AurotroneTestState) => Promise<void>,
 ) {
-  return withOTestState({ scenario: "minimal" }, async (state) =>
+  return withAurotroneTestState({ scenario: "minimal" }, async (state) =>
     run(await legacyAgentFixture(postCore), state),
   );
 }
@@ -103,7 +103,7 @@ function repairOptions(f: AgentFixture, assertCurrent = () => {}) {
 
 function migrateAgent(pathname: string, env: NodeJS.ProcessEnv) {
   return withAgentDatabaseMaintenanceLease({ env }, (lease) =>
-    migrateOAgentDatabaseForMaintenance({ agentId: "main", pathname }, lease),
+    migrateAurotroneAgentDatabaseForMaintenance({ agentId: "main", pathname }, lease),
   );
 }
 
@@ -131,8 +131,8 @@ async function legacyAgentFixture(postCore: boolean, version = "2026.9.2") {
   const root = path.join(resolveStateDir(), "npm", "candidate");
   fs.mkdirSync(root, { recursive: true });
   writeFixtureJsonSync(path.join(root, "package.json"), { name: "aurotrone", version: VERSION });
-  vi.spyOn(packageRoot, "resolveOPackageRoot").mockResolvedValue(root);
-  const agent = openOAgentDatabase({ agentId: "main" });
+  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
+  const agent = openAurotroneAgentDatabase({ agentId: "main" });
   const pathname = agent.path;
   const run = createUpdateRun({
     trigger: "cli",
@@ -146,7 +146,7 @@ async function legacyAgentFixture(postCore: boolean, version = "2026.9.2") {
   if (postCore) {
     recordUpdateRunStep(run.runId, { step: "post-update verification", status: "in_progress" });
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await closeStateDatabaseForTest();
   withDatabase(pathname, false, (db) => {
     restoreEmptyV21StorageForHistoricalFixture(db);
@@ -171,7 +171,7 @@ async function legacyAgentFixture(postCore: boolean, version = "2026.9.2") {
 
 it("rehearses shared-only schema changes before the shipped package rollback is discarded", async () => {
   await withLegacyAgent(false, async (f) => {
-    const pathname = resolveOStateSqlitePath();
+    const pathname = resolveAurotroneStateSqlitePath();
     withDatabase(pathname, false, (database) => {
       database.exec(`PRAGMA user_version = 15;
         DELETE FROM config_machine_state WHERE state_key = 'state.schema.contentVersion';`);
@@ -191,9 +191,9 @@ it("rehearses shared-only schema changes before the shipped package rollback is 
 it.each(["ordinary", "flag-only", "candidate", "rehearsal"])(
   "protects older service state while admitting authorized %s Doctor migration",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = await legacyAgentFixture(true, VERSION);
-      const { db, path: pathname } = openOStateDatabase();
+      const { db, path: pathname } = openAurotroneStateDatabase();
       if (mode !== "ordinary") {
         db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
           UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
@@ -215,7 +215,7 @@ it.each(["ordinary", "flag-only", "candidate", "rehearsal"])(
       };
       const doctor = withGatewayServiceInstallation({ installation }, async () => {
         await preflightUpdateDoctorCli({});
-        await withStateMigrationBackupForTest({}, () => openOStateDatabase());
+        await withStateMigrationBackupForTest({}, () => openAurotroneStateDatabase());
       });
       if (mode === "ordinary" || mode === "flag-only") {
         await expect(doctor).rejects.toThrow(/Gateway service runs 2026\.10\.3/u);
@@ -304,7 +304,7 @@ it("stops pre-migration backup production when Doctor accepts SIGINT", async () 
         expect(onVerifiedBackup).not.toHaveBeenCalled();
       });
       expect(fs.readdirSync(resolveUpdateCaptureRoot(state.stateDir))).toEqual([]);
-      expect(fs.readdirSync(scratch).filter((name) => name.startsWith("o-backup-"))).toEqual(
+      expect(fs.readdirSync(scratch).filter((name) => name.startsWith("aurotrone-backup-"))).toEqual(
         [],
       );
       expectUnchanged();
@@ -390,7 +390,7 @@ it.each<AdmissionCase>([
 });
 
 it("retains a verified canonical backup before permitting the normal schema migration", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const f = await legacyAgentFixture(true);
     const config = JSON.parse(fs.readFileSync(state.configPath, "utf8"));
     config.agents = {
@@ -437,7 +437,7 @@ it("retains a verified canonical backup before permitting the normal schema migr
               beforeRename: () => lease.assertOwned(),
             });
             expect(fs.statSync(f.pathname).ino).not.toBe(before.ino);
-            await migrateOAgentDatabaseForMaintenance(
+            await migrateAurotroneAgentDatabaseForMaintenance(
               { agentId: "main", pathname: f.pathname },
               lease,
             );
@@ -535,11 +535,11 @@ it.each([
 
 it("refuses early unregistered WAL state and admits post-core repair after verified capture", async () => {
   await withLegacyAgent(false, async (f, state) => {
-    unregisterOAgentDatabase({ agentId: "main", path: f.pathname });
+    unregisterAurotroneAgentDatabase({ agentId: "main", path: f.pathname });
     await closeStateDatabaseForTest();
     const agentDir = state.path("external-agent");
     fs.mkdirSync(agentDir);
-    const pathname = state.path("external-agent", "o-agent.sqlite");
+    const pathname = state.path("external-agent", "aurotrone-agent.sqlite");
     fs.renameSync(f.pathname, pathname);
     await state.writeConfig({
       plugins: { enabled: false },
@@ -629,7 +629,7 @@ it.each([false, true])(
       const onVerifiedBackup = vi.fn();
       const expectUnchanged = captureBytes([
         f.pathname,
-        resolveOStateSqlitePath(),
+        resolveAurotroneStateSqlitePath(),
         state.configPath,
       ]);
       const result = await guardUpdateDoctorSchemaUpgrade({
@@ -660,8 +660,8 @@ it.each(["owned", "flag-only", "changed namespace", "released owner", "replaced 
       if (mode === "flag-only") {
         vi.stubEnv("TMPDIR", path.dirname(stateDir));
       }
-      const owner = acquireGatewayStateOwner({ databasePath: resolveOStateSqlitePath() });
-      const maintenance = createODatabaseMaintenanceScope({
+      const owner = acquireGatewayStateOwner({ databasePath: resolveAurotroneStateSqlitePath() });
+      const maintenance = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: owner.assertCurrent,
         assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -711,11 +711,11 @@ it("retains disposable coverage through the real migration of a mixed backed-up 
   await withLegacyAgent(true, async (f, state) => {
     const externalDir = state.path("external-agent");
     fs.mkdirSync(externalDir);
-    const external = openOAgentDatabase({
+    const external = openAurotroneAgentDatabase({
       agentId: "external",
-      path: path.join(externalDir, "o-agent.sqlite"),
+      path: path.join(externalDir, "aurotrone-agent.sqlite"),
     }).path;
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await closeStateDatabaseForTest();
     fs.unlinkSync(external);
     withDatabase(external, false, (database) => {
@@ -741,7 +741,7 @@ it("retains disposable coverage through the real migration of a mixed backed-up 
     await withDoctorMaintenance({}, async (maintenance) => {
       await maintenance.run(async () => {
         const scope = expectDefined(
-          getODatabaseMaintenanceScope(),
+          getAurotroneDatabaseMaintenanceScope(),
           "native maintenance scope",
         );
         await guardUpdateDoctorSchemaUpgrade({

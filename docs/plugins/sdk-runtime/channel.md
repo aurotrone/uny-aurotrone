@@ -64,13 +64,13 @@ idempotent.
 
     Failed HTTP responses report the status and a short body excerpt when available. A successful response with no body is rejected as empty media.
 
-    Remote media options and `fetchWithSsrFGuard(...)` from `o/plugin-sdk/ssrf-runtime` accept a synchronous `beforeRequest` callback that runs immediately before every request, including each redirect hop and retry. If it throws, the request is not sent and the error propagates. Promise or thenable results are rejected.
+    Remote media options and `fetchWithSsrFGuard(...)` from `aurotrone/plugin-sdk/ssrf-runtime` accept a synchronous `beforeRequest` callback that runs immediately before every request, including each redirect hop and retry. If it throws, the request is not sent and the error propagates. Promise or thenable results are rejected.
 
     For `saveRemoteMedia(...)`, pass a synchronous `assertCurrent` callback when a read can lose permission while its body downloads. It is rechecked through requests, streaming, and saving the file, and unsaved files are cleaned up on failure. Also forward cancellation with `requestInit.signal`.
 
-    Guarded fetch also accepts a synchronous `resolveDispatcherPolicy(url)` override, evaluated for each redirect. An undefined result uses `dispatcherPolicy`, or direct routing when none is set. To keep operator-configured proxy routing, use `resolveEnvHttpProxyAgentOptions` and `matchesNoProxy` from `o/plugin-sdk/fetch-runtime` for each hop. The `trusted_explicit_proxy` mode allows HTTP, HTTPS, `socks:`, and `socks5:` proxy URLs and lets the trusted proxy resolve target DNS; proxy-host and target-host policy still apply. Direct hops keep DNS pinning. Strict mode rejects SOCKS proxies, and the trusted-env-proxy mode is HTTP(S)-only.
+    Guarded fetch also accepts a synchronous `resolveDispatcherPolicy(url)` override, evaluated for each redirect. An undefined result uses `dispatcherPolicy`, or direct routing when none is set. To keep operator-configured proxy routing, use `resolveEnvHttpProxyAgentOptions` and `matchesNoProxy` from `aurotrone/plugin-sdk/fetch-runtime` for each hop. The `trusted_explicit_proxy` mode allows HTTP, HTTPS, `socks:`, and `socks5:` proxy URLs and lets the trusted proxy resolve target DNS; proxy-host and target-host policy still apply. Direct hops keep DNS pinning. Strict mode rejects SOCKS proxies, and the trusted-env-proxy mode is HTTP(S)-only.
 
-    When returning a guarded response for streaming, wrap it with `responseWithRelease(response, release)` from `o/plugin-sdk/fetch-runtime` so the request is released when the body completes, fails, or is cancelled. Consume or cancel bodies explicitly; garbage collection cleanup is best effort.
+    When returning a guarded response for streaming, wrap it with `responseWithRelease(response, release)` from `aurotrone/plugin-sdk/fetch-runtime` so the request is released when the body completes, fails, or is cancelled. Consume or cancel bodies explicitly; garbage collection cleanup is best effort.
 
     Guarded fetch accepts `streamTimeoutMs` for header and body inactivity, separate from the whole-request `timeoutMs`; when both are supplied, `timeoutMs` takes precedence. `createPinnedDispatcher` accepts `streamTimeoutMs` as its fifth argument. Connection deadlines still apply, and omitted values use the default transport policy.
 
@@ -121,7 +121,7 @@ Reply options accept `onVisibleWorkSessions(sessions)` to receive visible work s
 ## Awaited conversation binding mutations
 
 Import routing and service helpers from
-`o/plugin-sdk/conversation-binding-runtime`.
+`aurotrone/plugin-sdk/conversation-binding-runtime`.
 
 Await `service.bind(input)` and `service.unbind(input)` before publishing a binding
 change. A failed or uncertain write must not be replayed.
@@ -171,7 +171,7 @@ const result = inspectRuntimeConversationBindingRoute({
 });
 ```
 
-Import `resolveAgentRoute` from `o/plugin-sdk/routing`. A bound agent can
+Import `resolveAgentRoute` from `aurotrone/plugin-sdk/routing`. A bound agent can
 supply the route even when the roster requires an explicit selection.
 Agent-scoped session keys take precedence; unscoped targets can use
 `metadata.agentId`. Missing, ignored cron-run, and plugin-owned bindings, and

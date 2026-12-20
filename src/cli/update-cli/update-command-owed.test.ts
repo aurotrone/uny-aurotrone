@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as ledger from "../../infra/update-run-ledger.js";
-import * as state from "../../state/o-state-db.js";
+import * as state from "../../state/aurotrone-state-db.js";
 import { recordOwedUpdateStep, settleOwedStepsAfterFinalization } from "./update-command-owed.js";
 import {
   createOwedPluginStepWarning,
@@ -11,12 +11,12 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.useRealTimers();
-  await state.closeOStateDatabaseAsync();
-  state.closeOStateDatabaseForTest();
+  await state.closeAurotroneStateDatabaseAsync();
+  state.closeAurotroneStateDatabaseForTest();
 });
 
 it("leaves a step owed by the earlier update when the update that took it over fails", () => {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-update-owed-") } };
+  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-owed-") } };
   vi.useFakeTimers({ toFake: ["Date"], now: 1_800_000_000_000 });
   const earlier = ledger.createUpdateRun({ trigger: "cli" }, options).runId;
   ledger.finishUpdateRun(earlier, { status: "succeeded" }, options);
@@ -41,7 +41,7 @@ it.each([
 ] as const)(
   "repair owes a plugin step only when its plugin phase $phase",
   async ({ status, owes }) => {
-    const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-update-owed-") } };
+    const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-owed-") } };
     const run = { runId: ledger.createUpdateRun({ trigger: "cli" }, options).runId, ...options };
     const step = { id: "post-plugin-doctor" as const, reason: "state database is locked" };
     const plugins = createPostCorePluginUpdateResult({
@@ -72,7 +72,7 @@ it.each([
 ])(
   "an earlier update's plugin convergence stays owed=$owed when repair's plugin phase $phase",
   async ({ warnings, owed }) => {
-    const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-update-owed-") } };
+    const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-owed-") } };
     vi.useFakeTimers({ toFake: ["Date"], now: 1_800_000_000_000 });
     const earlier = ledger.createUpdateRun({ trigger: "cli" }, options).runId;
     ledger.finishUpdateRun(earlier, { status: "succeeded" }, options);

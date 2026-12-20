@@ -43,7 +43,7 @@ type Registration = {
   isPublished: () => boolean;
 };
 
-const state = resolveGlobalSingleton(Symbol.for("o.pluginMetrics"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.pluginMetrics"), () => ({
   listeners: new Set<PluginMetricsListener>(),
   registrations: new Set<Registration>(),
   exported: new Map<string, PluginMetricFamily>(),
@@ -112,7 +112,7 @@ function sameShape(a: PluginMetricFamily, b: PluginMetricFamily): boolean {
 
 function pluginMetricPrefix(pluginId: string): string {
   const id = pluginId.toLowerCase().replace(/[^a-z0-9_]+/gu, "_");
-  return `o_plugin_${id.replace(/^_+|_+$/gu, "")}_`;
+  return `aurotrone_plugin_${id.replace(/^_+|_+$/gu, "")}_`;
 }
 
 function admitFamily(prefix: string, input: PluginMetricFamilyDeclaration): PluginMetricFamily {

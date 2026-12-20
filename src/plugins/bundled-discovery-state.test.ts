@@ -14,7 +14,7 @@ const roots: string[] = [];
 let snapshot: ReturnType<typeof captureEnv>;
 async function createRoot(mode?: "compat") {
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-bundled-discovery-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bundled-discovery-")),
   );
   roots.push(root);
   setTestEnvValue("AUROTRONE_STATE_DIR", root);

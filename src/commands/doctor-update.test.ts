@@ -69,15 +69,15 @@ afterEach(() => {
 });
 
 it("reports a host-owned install before Git discovery", async () => {
-  const root = tempDirs.make("o-doctor-host-");
+  const root = tempDirs.make("aurotrone-doctor-host-");
   await fs.writeFile(
-    path.join(root, "o-install-owner.json"),
+    path.join(root, "aurotrone-install-owner.json"),
     MACOS_APP_INSTALL_OWNER_MARKER,
   );
   await expectSkipped({ root, options: { nonInteractive: true } });
   expect(mocks.git).not.toHaveBeenCalled();
   expect(mocks.note).toHaveBeenCalledExactlyOnceWith(
-    "Managed by O.app. Update O.app to update this Gateway.",
+    "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
     "Update",
   );
 });

@@ -13,7 +13,7 @@ import {
 import { getRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { captureRuntimeConfig } from "../runtime-source-projection.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { resolveAgentsDirFromSessionStorePath, resolveSessionStorePathCore } from "./paths.js";
 import type { SessionStoreRegistryRead } from "./session-sqlite-target.js";
 import { isPerAgentSessionStoreConfig } from "./session-store-config.js";
@@ -24,7 +24,7 @@ import type {
 import { listConfiguredSessionStoreAgentIds } from "./targets-configured-agents.js";
 
 type InventoryEnvironment = {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   serialized: Readonly<NodeJS.ProcessEnv & { AUROTRONE_STATE_DIR: string }>;
@@ -32,14 +32,14 @@ type InventoryEnvironment = {
 };
 let publishedInventoryEnvironment:
   | {
-      config: OConfig;
+      config: AurotroneConfig;
       publication: ReturnType<typeof getPublishedConfigRuntimeEnvState>;
       captured: InventoryEnvironment;
     }
   | undefined;
 
 export function captureSessionStoreEnvironment(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   inputEnv?: NodeJS.ProcessEnv,
 ): InventoryEnvironment {
   const config = captureRuntimeConfig(cfg);
@@ -119,7 +119,7 @@ export function captureSessionStoreInventoryRouting(
 export type SessionStoreTargetInventoryRequest = {
   preserveSourceArtifacts?: true;
   selection?: "configured" | "recovery" | "known-owners";
-  config: OConfig;
+  config: AurotroneConfig;
   agentIds: string[];
   env: NodeJS.ProcessEnv;
   paths: CapturedSessionStorePaths;
@@ -148,7 +148,7 @@ export type SessionStoreInventoryExclusions = {
 };
 
 export function captureSessionStoreTargetInventory(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   inputAgentIds: readonly string[],
   inputEnv?: NodeJS.ProcessEnv,
   selection?: SessionStoreTargetInventoryRequest["selection"],

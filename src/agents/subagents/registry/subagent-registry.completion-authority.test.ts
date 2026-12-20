@@ -10,7 +10,7 @@ import {
   upsertSessionEntryCore,
 } from "../../../config/sessions/session-accessor.js";
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../../gateway/agent-runtime-approval-authority.js";
 import { callGateway } from "../../../gateway/call.js";
 import * as operatorCapture from "../../../gateway/operator-run-authority.js";
@@ -35,12 +35,12 @@ import {
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createAdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { createOperationalRunInstanceRef } from "../../operational-run-instance.js";
@@ -73,7 +73,7 @@ vi.mock("../../../gateway/call.js", { spy: true });
 vi.mock("../../../gateway/server-lifecycle-runtime-context.js", { spy: true });
 vi.mock("../../../infra/agent-events.js", { spy: true });
 
-function useConfig<T extends OConfig>(cfg: T) {
+function useConfig<T extends AurotroneConfig>(cfg: T) {
   config.setRuntimeConfigSnapshot(cfg);
   vi.mocked(config.getRuntimeConfig).mockReturnValue(cfg);
   return cfg;
@@ -170,7 +170,7 @@ describe("registered completion source custody", () => {
   ] as const)(
     "publishes accepted-run registration with current authority at each boundary (%s)",
     async (transition) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         useConfig({ session: { store: state.path("sessions.json") } });
         const runId = "worker-registration";
         const entered = createDeferredCore();
@@ -191,9 +191,9 @@ describe("registered completion source custody", () => {
             }
           }
         });
-        const execute = stateWorker.runOStateWorkerOperation;
+        const execute = stateWorker.runAurotroneStateWorkerOperation;
         const held = vi
-          .spyOn(stateWorker, "runOStateWorkerOperation")
+          .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
           .mockImplementationOnce(async (owner, run, options) => {
             entered.resolve();
             await release.promise;
@@ -304,7 +304,7 @@ describe("registered completion source custody", () => {
   );
 
   it("delivers registered completion at the final outbound adapter", async ({ signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = useConfig({ session: { store: state.path("sessions.json") } });
       const requesterSessionKey = "agent:main:discord:dm:registered-completion";
       const runtimePolicySessionKey = "agent:main:discord:default:direct:registered-completion";
@@ -413,7 +413,7 @@ describe("registered completion source custody", () => {
               role: "assistant",
               content: [{ type: "text", text: content }],
               stopReason: "stop",
-              __o: { runId },
+              __aurotrone: { runId },
             },
           },
         );
@@ -480,7 +480,7 @@ describe("registered completion source custody", () => {
     "revoked System custody",
     "mixed System scopes",
   ] as const)("preserves registered completion authority for %s", async (scenario) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = useConfig({ session: { store: state.path("sessions.json") } });
       const requesterSessionKey = "agent:main:main";
       const handler = ({ client, respond }: GatewayRequestHandlerOptions) => {
@@ -587,8 +587,8 @@ describe("registered completion source custody", () => {
   ] as const)(
     "preserves the selected registration owner when %s changes during preparation",
     async (changed) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
-        let cfg: OConfig = { session: { store: state.path("original.sqlite") } };
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+        let cfg: AurotroneConfig = { session: { store: state.path("original.sqlite") } };
         config.setRuntimeConfigSnapshot(cfg);
         const { context, client } = operatorFixture("preparing-registration");
         context.getRuntimeConfig = () => cfg;
@@ -711,7 +711,7 @@ describe("registered completion source custody", () => {
     "mixed-cancellation-same-source",
     "stale-batch-member",
   ] as const)("outlives execution and closes on %s", async (ending) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       config.setRuntimeConfigSnapshot({});
       const { context, resolveGatewayContext, client, source } =
         await retainedOperatorFixture("completion-owner");

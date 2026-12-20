@@ -48,14 +48,14 @@ async function openTerminalSession(page: Page) {
   await page.goto(
     controlUiSessionUrl(new URL(`${basePath}/`, suite.server.baseUrl).href, sessionKey),
   );
-  const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+  const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
   await expect
     .poll(() => activePane.evaluate((pane) => (pane as ChatPaneElement).sessionKey))
     .toBe(sessionKey);
   return {
     gateway,
     menuTrigger: activePane.getByRole("button", { name: "Actions for Terminal continuation" }),
-    dropdown: activePane.locator("o-chat-header-session-menu"),
+    dropdown: activePane.locator("aurotrone-chat-header-session-menu"),
   };
 }
 
@@ -89,7 +89,7 @@ suite.define(() => {
         await action.waitFor({ state: "visible" });
         await action.click();
 
-        const dialog = page.locator("o-modal-dialog.continue-in-terminal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog.continue-in-terminal-dialog");
         await dialog.waitFor({ state: "visible" });
         await action.waitFor({ state: "hidden" });
         const command = (await dialog.locator("code").textContent()) ?? "";
@@ -140,7 +140,7 @@ suite.define(() => {
           .getByRole("menuitem", { name: "Continue in terminal…", exact: true })
           .click();
         await page
-          .locator("o-modal-dialog.continue-in-terminal-dialog")
+          .locator("aurotrone-modal-dialog.continue-in-terminal-dialog")
           .waitFor({ state: "visible" });
       },
     );

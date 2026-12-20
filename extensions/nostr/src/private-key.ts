@@ -3,7 +3,7 @@ import {
   hasConfiguredSecretInput,
   normalizeSecretInputString,
   type SecretInput,
-} from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/secret-input";
 
 export const NOSTR_PRIVATE_KEY_ENV_VAR = "NOSTR_PRIVATE_KEY";
 const SECP256K1_ORDER = BigInt(

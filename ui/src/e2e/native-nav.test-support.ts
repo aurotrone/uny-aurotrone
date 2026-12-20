@@ -21,14 +21,14 @@ export async function installNativeWebChrome(page: Page): Promise<void> {
       canGoForward: false,
     };
     const stamp = () => {
-      document.documentElement.classList.add("o-native-macos", "o-native-web-chrome");
-      document.documentElement.style.setProperty("--o-native-titlebar-height", "40px");
+      document.documentElement.classList.add("aurotrone-native-macos", "aurotrone-native-web-chrome");
+      document.documentElement.style.setProperty("--aurotrone-native-titlebar-height", "40px");
       const style = document.createElement("style");
-      style.id = "o-native-macos-chrome";
+      style.id = "aurotrone-native-macos-chrome";
       style.textContent = `@media (min-width: 700px) {
         html.aurotrone-native-macos .sidebar-shell,
         html.aurotrone-native-macos .settings-sidebar__header {
-          padding-top: max(14px, var(--o-native-titlebar-height)) !important;
+          padding-top: max(14px, var(--aurotrone-native-titlebar-height)) !important;
         }
       }`;
       (document.head ?? document.documentElement).appendChild(style);

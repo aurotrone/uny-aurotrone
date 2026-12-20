@@ -50,7 +50,7 @@ function mockOwnedFile(target: string, uid: number, mode = 0o100644) {
 
 describe.runIf(process.platform !== "win32")("extension install ownership policy", () => {
   it("allows only explicit read-only root-owned inputs", async () => {
-    const target = "/opt/o/native-host-entry.js";
+    const target = "/opt/aurotrone/native-host-entry.js";
     mockOwnedFile(target, 0);
     await expect(
       assertOwnedPath(target, "file", { allowRootOwner: true }),
@@ -63,7 +63,7 @@ describe.runIf(process.platform !== "win32")("extension install ownership policy
     { label: "root-owned group-writable input", uid: 0, mode: 0o100660, allowRootOwner: true },
     { label: "user-owned world-writable input", uid: 1000, mode: 0o100602, allowRootOwner: false },
   ])("rejects $label", async ({ uid, mode, allowRootOwner }) => {
-    const target = "/opt/o/unsafe";
+    const target = "/opt/aurotrone/unsafe";
     mockOwnedFile(target, uid, mode);
     await expect(assertOwnedPath(target, "file", { allowRootOwner })).rejects.toThrow(
       uid !== 1000 && !(allowRootOwner && uid === 0) ? "foreign owner" : "group/world-writable",
@@ -330,7 +330,7 @@ describe("Chrome preferences discovery", () => {
 
     expect(status.discovered).toEqual([]);
     expect(status.manualSetupRequired).toBe(true);
-    expect(status.issues.join("\n")).toContain("not O-owned");
+    expect(status.issues.join("\n")).toContain("not Aurotrone-owned");
   });
 });
 

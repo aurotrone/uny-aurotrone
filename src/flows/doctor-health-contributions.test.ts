@@ -3,10 +3,10 @@ import nodePath from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDoctorConfigSnapshot } from "../commands/doctor-config-snapshot.test-helpers.js";
 import { createAuthProfileImportResult } from "../commands/doctor/auth-profile-repair.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { fetchNpmPackageTargetStatus } from "../infra/update-check-package-target.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 import {
   createDoctorHealthContribution,
@@ -116,21 +116,21 @@ const mocks = vi.hoisted(() => ({
       checkId: "core/doctor/legacy-plugin-manifests",
       severity: "warning" as const,
       message: `Plugin manifest ${migration.pluginId} uses legacy top-level capability keys.`,
-      path: "/tmp/o-plugin/o.plugin.json",
+      path: "/tmp/aurotrone-plugin/aurotrone.plugin.json",
       target: migration.pluginId,
       requirement: "contracts-capability-keys",
     }),
   ),
   maybeRepairLegacyPluginManifestContracts: vi.fn().mockResolvedValue(undefined),
-  listAgentIds: vi.fn<(_cfg: OConfig) => string[]>(() => ["default"]),
+  listAgentIds: vi.fn<(_cfg: AurotroneConfig) => string[]>(() => ["default"]),
   listAgentEntries: vi.fn(() => [{ id: "default" }]),
-  tryResolveSoleAgentId: vi.fn<(_cfg: OConfig) => string | undefined>(() => "default"),
-  resolveAgentWorkspaceDir: vi.fn<(_cfg: OConfig, agentId: string) => string>(
-    () => "/tmp/o-workspace",
+  tryResolveSoleAgentId: vi.fn<(_cfg: AurotroneConfig) => string | undefined>(() => "default"),
+  resolveAgentWorkspaceDir: vi.fn<(_cfg: AurotroneConfig, agentId: string) => string>(
+    () => "/tmp/aurotrone-workspace",
   ),
-  tryResolveConfiguredAgentWorkspaceDir: vi.fn(() => "/tmp/o-workspace"),
-  tryResolveSystemAgentWorkspaceDir: vi.fn(() => "/tmp/o-workspace"),
-  resolveDefaultAgentId: vi.fn<(_cfg: OConfig) => string>(() => "default"),
+  tryResolveConfiguredAgentWorkspaceDir: vi.fn(() => "/tmp/aurotrone-workspace"),
+  tryResolveSystemAgentWorkspaceDir: vi.fn(() => "/tmp/aurotrone-workspace"),
+  resolveDefaultAgentId: vi.fn<(_cfg: AurotroneConfig) => string>(() => "default"),
   resolveAgentContextLimits: vi.fn(
     (cfg: { agents?: { defaults?: { contextLimits?: unknown } } }) =>
       cfg.agents?.defaults?.contextLimits ?? {},
@@ -202,8 +202,8 @@ const mocks = vi.hoisted(() => ({
     (typeof import("../daemon/systemd.js"))["findInstalledSystemdGatewayScope"]
   >(async () => ({
     scope: "user",
-    unitName: "o-gateway.service",
-    unitPath: "/home/alice/.config/systemd/user/o-gateway.service",
+    unitName: "aurotrone-gateway.service",
+    unitPath: "/home/alice/.config/systemd/user/aurotrone-gateway.service",
   })),
   isSystemdUserServiceAvailable: vi.fn(async () => true),
   readSystemdUserLingerStatus: vi.fn(
@@ -476,7 +476,7 @@ vi.mock("../version.js", async () => ({
 
 vi.mock("../commands/doctor/shared/config-flow-steps.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../commands/doctor/shared/config-flow-steps.js")>()),
-  restoreDoctorConfigReferences: (_contracts: unknown, cfg: OConfig) => cfg,
+  restoreDoctorConfigReferences: (_contracts: unknown, cfg: AurotroneConfig) => cfg,
 }));
 
 vi.mock("../config/config.js", async (importOriginal) => ({
@@ -597,7 +597,7 @@ vi.mock("../utils.js", async (importOriginal) => {
   return {
     ...actual,
     isRecord: mocks.isRecord,
-    resolveConfigDir: vi.fn(() => "/tmp/o-config"),
+    resolveConfigDir: vi.fn(() => "/tmp/aurotrone-config"),
     resolveUserPath: vi.fn((value: string) => value),
     shortenHomePath: mocks.shortenHomePath,
   };
@@ -655,7 +655,7 @@ function createDoctorContext({
 }
 
 function createPendingConfigWrite(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   { configResult, ...overrides }: NonNullable<Parameters<typeof createDoctorContext>[0]> = {},
 ) {
   return createDoctorContext({
@@ -672,7 +672,7 @@ function createOwnershipRefusalFixture() {
   const laterRun = vi.fn(async () => undefined);
   const cfg = {
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-  } as OConfig;
+  } as AurotroneConfig;
   const ctx = createPendingConfigWrite(cfg, { options: { repair: true } });
   mocks.detectLegacyStateMigrations.mockResolvedValue({
     preview: ["- Workspace setup and attestations: legacy files → shared SQLite state"],
@@ -705,11 +705,11 @@ function heartbeatValidationError(message: string) {
 }
 
 function createDoctorLintFixture(
-  cfg: OConfig | Record<string, unknown> = {},
+  cfg: AurotroneConfig | Record<string, unknown> = {},
   overrides: Omit<Parameters<typeof createDoctorLintContext>[0], "cfg"> = {},
 ) {
   return createDoctorLintContext({
-    cfg: cfg as OConfig,
+    cfg: cfg as AurotroneConfig,
     mode: "lint",
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
     ...overrides,
@@ -818,7 +818,7 @@ describe("doctor health contributions", () => {
           : credentialWork === "none"
             ? []
             : ["doctor:auth-profile-migration"];
-      const state = await createOTestState({ layout: "state-only" });
+      const state = await createAurotroneTestState({ layout: "state-only" });
       await using resources = new AsyncDisposableStack();
       resources.defer(state.cleanup);
       const routeModule = await import("../commands/doctor/shared/codex-route-warnings.js");
@@ -948,7 +948,7 @@ describe("doctor health contributions", () => {
 
   it("rejects a failed initial config write before later work runs", async () => {
     const laterRun = vi.fn(async () => undefined);
-    const cfg = { gateway: { mode: "invalid" } } as unknown as OConfig;
+    const cfg = { gateway: { mode: "invalid" } } as unknown as AurotroneConfig;
     const ctx = createPendingConfigWrite(cfg, { updateWarnings: ["earlier warning"] });
     mocks.replaceConfigFile.mockRejectedValueOnce(new Error("Config validation failed"));
 
@@ -969,13 +969,13 @@ describe("doctor health contributions", () => {
     expect(check.defaultEnabled).toBe(false);
 
     const migration = {
-      manifestPath: "/tmp/o-plugin/o.plugin.json",
+      manifestPath: "/tmp/aurotrone-plugin/aurotrone.plugin.json",
       pluginId: "legacy-plugin",
       nextRaw: {},
       changeLines: ["- moved tools to contracts.tools"],
     };
     mocks.collectLegacyPluginManifestContractMigrations.mockReturnValueOnce([migration]);
-    const ctx = createDoctorLintFixture({ plugins: { load: { paths: ["/tmp/o-plugin"] } } });
+    const ctx = createDoctorLintFixture({ plugins: { load: { paths: ["/tmp/aurotrone-plugin"] } } });
 
     expect(mocks.collectLegacyPluginManifestContractMigrations).not.toHaveBeenCalled();
 
@@ -1021,7 +1021,7 @@ describe("doctor health contributions", () => {
   });
 
   it("commits config migrations before reporting a runtime schema diagnostic failure", async () => {
-    const cfg = { channels: { discord: { streaming: { mode: "partial" } } } } as OConfig;
+    const cfg = { channels: { discord: { streaming: { mode: "partial" } } } } as AurotroneConfig;
     const ctx = createPendingConfigWrite(cfg);
     const failure = new Error("runtime plugin schema inspection failed");
     const check = CORE_HEALTH_CHECKS.find(
@@ -1051,7 +1051,7 @@ describe("doctor health contributions", () => {
   it("reports unapplied fixes and holds change panels when write validation refuses the candidate", async () => {
     const cfg = {
       agents: { defaults: { heartbeat: { every: 5 } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const ctx = createPendingConfigWrite(cfg, {
       configResult: { pendingChangePanels: ["- gatway"] },
       sourceConfigValid: false,
@@ -1109,7 +1109,7 @@ describe("doctor health contributions", () => {
   });
 
   it("describes only the failed later write after an earlier pass committed", async () => {
-    const cfg = { gateway: { mode: "local" } } as OConfig;
+    const cfg = { gateway: { mode: "local" } } as AurotroneConfig;
     const ctx = createPendingConfigWrite(cfg);
 
     await requireDoctorContribution("doctor:write-config-migrations").run(ctx);
@@ -1118,7 +1118,7 @@ describe("doctor health contributions", () => {
     ctx.cfg = {
       ...ctx.cfg,
       agents: { defaults: { heartbeat: { every: 5 } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     mocks.note.mockClear();
     mocks.replaceConfigFile.mockRejectedValueOnce(
       heartbeatValidationError("Config validation failed: agents.defaults.heartbeat.every"),
@@ -1137,7 +1137,7 @@ describe("doctor health contributions", () => {
   });
 
   it("prints held change panels as Doctor changes only after the write commits", async () => {
-    const cfg = { gateway: { mode: "local" } } as OConfig;
+    const cfg = { gateway: { mode: "local" } } as AurotroneConfig;
     const ctx = createPendingConfigWrite(cfg, {
       configResult: {
         pendingChangePanels: ["- gatway"],
@@ -1459,7 +1459,7 @@ describe("doctor health contributions", () => {
     "keeps workspace diagnostics without unavailable daemon readiness: %s",
     async (mode) => {
       const contribution = requireDoctorContribution("doctor:workspace-status");
-      const cfg: OConfig =
+      const cfg: AurotroneConfig =
         mode === "status-failed"
           ? {}
           : {
@@ -1527,7 +1527,7 @@ describe("doctor health contributions", () => {
     const ctx = createDoctorHealthFlowContext({
       configResult: { heartbeatMigrationSource: source },
       prompter: createDoctorPrompterFixture(true),
-      env: { AUROTRONE_STATE_DIR: "/tmp/o-state" },
+      env: { AUROTRONE_STATE_DIR: "/tmp/aurotrone-state" },
     });
     await contribution.run(ctx);
     await requireDoctorContribution("doctor:heartbeat-scratch-migration").run(ctx);
@@ -1544,7 +1544,7 @@ describe("doctor health contributions", () => {
     async (kind, id, collect) => {
       const check = await requireDoctorHealthCheck(`core/doctor/${id}`);
       const cfg = { agents: { defaults: { heartbeat: { every: "15m" } } } };
-      const env = { AUROTRONE_STATE_DIR: `/tmp/o-${kind}-detector-state` };
+      const env = { AUROTRONE_STATE_DIR: `/tmp/aurotrone-${kind}-detector-state` };
 
       await check.detect(createDoctorLintFixture(cfg, { env }));
 
@@ -1815,7 +1815,7 @@ describe("doctor health contributions", () => {
       findings: [],
       retiredProfileCleanupPlans: [
         {
-          agentDir: "/tmp/o/agents/main",
+          agentDir: "/tmp/aurotrone/agents/main",
           profileIds: ["anthropic:claude-cli"],
         },
       ],
@@ -1838,7 +1838,7 @@ describe("doctor health contributions", () => {
     );
     expect(mocks.removeAuthProfilesAcrossOwnerStores).toHaveBeenCalledWith(
       expect.objectContaining({
-        agentDir: "/tmp/o/agents/main",
+        agentDir: "/tmp/aurotrone/agents/main",
         profileIds: ["anthropic:claude-cli"],
       }),
     );
@@ -1860,7 +1860,7 @@ describe("doctor health contributions", () => {
       findings: [],
       retiredProfileCleanupPlans: [
         {
-          agentDir: "/tmp/o/agents/main",
+          agentDir: "/tmp/aurotrone/agents/main",
           profileIds: ["anthropic:claude-cli"],
         },
       ],
@@ -1967,8 +1967,8 @@ describe("doctor health contributions", () => {
     mocks.isContainerEnvironment.mockReturnValue(true);
     mocks.findInstalledSystemdGatewayScope.mockResolvedValue({
       scope: "system",
-      unitName: "o-gateway.service",
-      unitPath: "/etc/systemd/system/o-gateway.service",
+      unitName: "aurotrone-gateway.service",
+      unitPath: "/etc/systemd/system/aurotrone-gateway.service",
     });
     const contribution = requireDoctorContribution("doctor:systemd-linger");
     const checks = await resolveDoctorContributionHealthChecks();
@@ -2036,7 +2036,7 @@ describe("doctor health contributions", () => {
           "Back up your workspace before major repair work.",
         ),
       finding: { severity: "info", message: "Back up your workspace before major repair work." },
-      args: () => ["/tmp/o-workspace"],
+      args: () => ["/tmp/aurotrone-workspace"],
     },
     {
       id: "legacy-whatsapp-crontab",
@@ -2075,7 +2075,7 @@ describe("doctor health contributions", () => {
     collect: object;
     seed: (finding: HealthFinding) => void;
     finding?: Partial<HealthFinding>;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     args?: (ctx: ReturnType<typeof createDoctorLintFixture>) => unknown[];
   }>)(
     "keeps $id opt-in and delegates selected lint to its owner",
@@ -2103,11 +2103,11 @@ describe("doctor health contributions", () => {
   });
 
   it("preserves the shipped legacy dependency selector as a non-destructive deprecation", async () => {
-    const AurotroneState = await createOTestState({
+    const openAuroState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-legacy-plugin-deps-lint-",
+      prefix: "aurotrone-legacy-plugin-deps-lint-",
     });
-    const stateDir = AurotroneState.stateDir;
+    const stateDir = openAuroState.stateDir;
     const legacyRuntimeRoot = nodePath.join(stateDir, "plugin-runtime-deps");
     fs.mkdirSync(legacyRuntimeRoot, { recursive: true });
     try {
@@ -2135,7 +2135,7 @@ describe("doctor health contributions", () => {
       });
       expect(fs.existsSync(legacyRuntimeRoot)).toBe(true);
     } finally {
-      await AurotroneState.cleanup();
+      await openAuroState.cleanup();
     }
   });
 
@@ -2336,14 +2336,14 @@ describe("doctor health contributions", () => {
   });
 
   it("keeps legacy cron store opt-in for default lint selection", async () => {
-    const ctx = createDoctorLintFixture({ cron: { store: "/tmp/o-cron/jobs.json" } });
+    const ctx = createDoctorLintFixture({ cron: { store: "/tmp/aurotrone-cron/jobs.json" } });
 
     mocks.collectLegacyCronStoreHealthFindings.mockResolvedValueOnce([
       {
         checkId: "core/doctor/legacy-cron-store",
         severity: "warning",
         message: "Legacy JSON cron store was found.",
-        path: "/tmp/o-cron/jobs.json",
+        path: "/tmp/aurotrone-cron/jobs.json",
         requirement: "legacy-cron-store",
       },
     ]);
@@ -2447,7 +2447,7 @@ describe("doctor health contributions", () => {
 
     expect(mocks.runDoctorHealthRepairs).toHaveBeenCalledWith(
       expect.objectContaining({
-        cwd: "/tmp/o-workspace",
+        cwd: "/tmp/aurotrone-workspace",
         configPath: "/tmp/fake-aurotrone.json",
       }),
       { checks: contribution.healthChecks, dryRun: false, progress: true },
@@ -2633,7 +2633,7 @@ describe("doctor health contributions", () => {
       defaultEnabled?: boolean;
     };
 
-    function lintWriteConfig(configPath = "/tmp/o-home/aurotrone.json") {
+    function lintWriteConfig(configPath = "/tmp/aurotrone-home/aurotrone.json") {
       return runDoctorLintChecks(createDoctorLintFixture({}, { configPath }), {
         checks: [check],
         onlyIds: ["core/doctor/write-config"],
@@ -2661,7 +2661,7 @@ describe("doctor health contributions", () => {
     });
 
     it("reports an unwritable config directory for an existing config", async () => {
-      const configPath = "/tmp/o-home/aurotrone.json";
+      const configPath = "/tmp/aurotrone-home/aurotrone.json";
       vi.spyOn(fs, "existsSync").mockImplementation((path) => path === configPath);
       vi.spyOn(fs, "statSync").mockReturnValue({
         isDirectory: () => true,
@@ -2674,7 +2674,7 @@ describe("doctor health contributions", () => {
         findings: [
           expect.objectContaining({
             checkId: "core/doctor/write-config",
-            path: "/tmp/o-home",
+            path: "/tmp/aurotrone-home",
             target: configPath,
             requirement: "writable-config-directory",
           }),
@@ -2705,7 +2705,7 @@ describe("doctor health contributions", () => {
     it("reports a dangling symlink that blocks the config directory path", async () => {
       vi.spyOn(fs, "existsSync").mockImplementation((path) => path === "/tmp");
       vi.spyOn(fs, "lstatSync").mockImplementation((path) => {
-        if (path === "/tmp/o-home") {
+        if (path === "/tmp/aurotrone-home") {
           return { isDirectory: () => false } as fs.Stats;
         }
         throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
@@ -2719,8 +2719,8 @@ describe("doctor health contributions", () => {
         findings: [
           expect.objectContaining({
             checkId: "core/doctor/write-config",
-            path: "/tmp/o-home",
-            target: "/tmp/o-home",
+            path: "/tmp/aurotrone-home",
+            target: "/tmp/aurotrone-home",
             requirement: "config-directory-path",
           }),
         ],
@@ -2790,7 +2790,7 @@ describe("doctor health contributions", () => {
   });
 
   it("does not commit deferred cron migration when the config write fails", async () => {
-    const cfg = { agents: { defaults: { models: {} } } } as OConfig;
+    const cfg = { agents: { defaults: { models: {} } } } as AurotroneConfig;
     mocks.replaceConfigFile.mockRejectedValueOnce(new Error("config write failed"));
     const ctx = createDoctorContext({
       cfg,
@@ -2810,7 +2810,7 @@ describe("doctor health contributions", () => {
   });
 
   it("keeps deferred legacy cron migration after the early write without repair mode", async () => {
-    const cfg = { agents: { defaults: { models: {} } } } as OConfig;
+    const cfg = { agents: { defaults: { models: {} } } } as AurotroneConfig;
     const retiredModelRefConfig = { agents: { defaults: { model: "openai/retired-model" } } };
     const ctx = createDoctorContext({
       cfg,
@@ -2853,7 +2853,7 @@ describe("doctor health contributions", () => {
     });
 
     function buildWriteConfigCtx(env: Record<string, string | undefined>) {
-      const cfg: OConfig = { gateway: { mode: "local" } };
+      const cfg: AurotroneConfig = { gateway: { mode: "local" } };
       return createDoctorContext({
         cfg,
         cfgForPersistence: { gateway: { mode: "remote" } },

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type * as UI from "o/plugin-sdk/control-ui";
+import type * as UI from "aurotrone/plugin-sdk/control-ui";
 import { expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./control-ui.js";
 import type { MaintenanceStatus } from "./maintenance-contract.js";

@@ -21,7 +21,7 @@ export function checkpointRef(workspace: RepositoryCheckpointBaseline, ref?: str
     );
   }
   const selected = ref ?? workspace.checkpointRef;
-  if (!selected || !/^refs\/o\/worker-results\/[A-Za-z0-9-]+$/u.test(selected)) {
+  if (!selected || !/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(selected)) {
     throw new Error("Repository workspace has no valid checkpoint");
   }
   return selected;

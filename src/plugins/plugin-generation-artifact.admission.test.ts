@@ -3,11 +3,11 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { expect, it, vi, type MockInstance } from "vitest";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
 import { retirePluginCache, withPluginCache } from "./plugin-cache.js";
@@ -30,8 +30,8 @@ import {
   settlePluginNativeAdmissions,
 } from "./plugin-native-admission-state.js";
 import {
-  auditOPeerDependenciesInManagedNpmRoot,
-  relinkOPeerDependenciesInManagedNpmRoot,
+  auditAurotronePeerDependenciesInManagedNpmRoot,
+  relinkAurotronePeerDependenciesInManagedNpmRoot,
 } from "./plugin-peer-link.js";
 import { withPluginSourceAdmissionPublisher } from "./plugin-source-admission-context.js";
 import { createPluginSourceAdmissionPublisher } from "./plugin-source-admission-store.js";
@@ -91,7 +91,7 @@ function fixtureConfig(root: string) {
 }
 
 it("shares first native admission across private inspections and publishes after install settlement", async () => {
-  await withOTestState({ label: "native-inspection-admission" }, async (state) => {
+  await withAurotroneTestState({ label: "native-inspection-admission" }, async (state) => {
     await using resources = captureResources();
     const fixture = createFixture(state.path("installed"), true);
     await writePersistedInstalledPluginIndex(fixture.index, { stateDir: state.stateDir });
@@ -157,7 +157,7 @@ it("shares first native admission across private inspections and publishes after
 it.each([false, true])(
   "requires a writable admission before publishing inspected native bytes (writable=%s)",
   async (writable) => {
-    await withOTestState({ label: "native-readonly-admission" }, async (state) => {
+    await withAurotroneTestState({ label: "native-readonly-admission" }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("installed"), true);
       await writePersistedInstalledPluginIndex(fixture.index, { stateDir: state.stateDir });
@@ -189,7 +189,7 @@ it.each([false, true])(
 );
 
 it("keeps deferred native admission publication with its original state directory", async () => {
-  await withOTestState({ label: "native-publication-origin" }, async (state) => {
+  await withAurotroneTestState({ label: "native-publication-origin" }, async (state) => {
     await using resources = captureResources();
     const fixture = createFixture(state.path("installed"), true);
     const replacementState = state.path("replacement-state");
@@ -215,15 +215,15 @@ it("keeps deferred native admission publication with its original state director
       }
     } finally {
       await retirePluginCache(cache);
-      await closeOStateDatabaseByPathAsync(
-        resolveOStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: replacementState }),
+      await closeAurotroneStateDatabaseByPathAsync(
+        resolveAurotroneStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: replacementState }),
       );
     }
   });
 });
 
 it("pins a custody fork's publisher before deferred native materialization", async () => {
-  await withOTestState({ label: "native-custody-publisher" }, async (state) => {
+  await withAurotroneTestState({ label: "native-custody-publisher" }, async (state) => {
     await using resources = captureResources();
     const fixture = createFixture(state.path("installed"), true);
     await writePersistedInstalledPluginIndex(fixture.index, { stateDir: state.stateDir });
@@ -266,7 +266,7 @@ it("pins a custody fork's publisher before deferred native materialization", asy
 it.each(["retained", "partial"] as const)(
   "rejects missing bytes in retained or partially present native namespaces (%s)",
   async (missing) => {
-    await withOTestState({ label: "native-missing-admission" }, async (state) => {
+    await withAurotroneTestState({ label: "native-missing-admission" }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("installed"), true);
       writeTree(fixture.root, { "README.md": "native companion" });
@@ -302,7 +302,7 @@ it.each(["retained", "partial"] as const)(
 it.each(["npm", "aurohub"] as const)(
   "admits %s native bytes once across captures and a fresh cache reading persisted receipts",
   async (source) => {
-    await withOTestState({ label: "native-admission-managed" }, async (state) => {
+    await withAurotroneTestState({ label: "native-admission-managed" }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("installed"), true, source);
       const dependencyRoot = path.join(fixture.installRoot, "node_modules", "native-addon");
@@ -321,7 +321,7 @@ it.each(["npm", "aurohub"] as const)(
         }),
       );
       writeTree(fixture.root, {
-        "child.cjs": "module.exports = require('o/plugin-sdk/identity');\n",
+        "child.cjs": "module.exports = require('aurotrone/plugin-sdk/identity');\n",
         "sidecar.txt": "native companion",
       });
       const hosts = ["first", "second"].map((id) => createSdkHost(state.path(`host-${id}`), id));
@@ -354,11 +354,11 @@ it.each(["npm", "aurohub"] as const)(
         const native = fs.statSync(dependencyNative);
         expect(fs.statSync(retainedNative)).toMatchObject({ dev: native.dev, ino: native.ino });
         const onPackageReadError = vi.fn();
-        await auditOPeerDependenciesInManagedNpmRoot({
+        await auditAurotronePeerDependenciesInManagedNpmRoot({
           npmRoot: fixture.installRoot,
           onPackageReadError,
         });
-        await relinkOPeerDependenciesInManagedNpmRoot({
+        await relinkAurotronePeerDependenciesInManagedNpmRoot({
           npmRoot: fixture.installRoot,
           logger: {},
           onPackageReadError,
@@ -430,7 +430,7 @@ it.each(["npm", "aurohub"] as const)(
         expect(readChildSdk(warm.value)).toBe("first");
         const native = receipt.nativeArtifacts[fixture.filename]!;
         const namespace = receipt.nativeNamespaces[native.namespace]!;
-        expect(fs.realpathSync(path.join(namespace.capturedRoot, "node_modules/o"))).toBe(
+        expect(fs.realpathSync(path.join(namespace.capturedRoot, "node_modules/aurotrone"))).toBe(
           fs.realpathSync(hosts[0]!),
         );
 
@@ -475,7 +475,7 @@ it.each(["npm", "aurohub"] as const)(
 );
 
 it("keeps a correct capture host junction and repairs a missing or redirected one", async () => {
-  await withOTestState({ label: "capture-host-link" }, async (state) => {
+  await withAurotroneTestState({ label: "capture-host-link" }, async (state) => {
     await using resources = captureResources();
     const host = createSdkHost(state.path("host"), "expected");
     const otherHost = createSdkHost(state.path("other-host"), "unexpected");
@@ -508,12 +508,12 @@ it("keeps a correct capture host junction and repairs a missing or redirected on
 });
 
 it("readmits a retained native capture after a package swap strands its host link", async () => {
-  await withOTestState({ label: "native-host-package-swap" }, async (state) => {
+  await withAurotroneTestState({ label: "native-host-package-swap" }, async (state) => {
     await using resources = captureResources();
     const fixture = createFixture(state.path("installed"), true);
-    const firstHost = createSdkHost(state.path(".pnpm/o@1/node_modules/o"), "first");
-    const nextHost = createSdkHost(state.path(".pnpm/o@2/node_modules/o"), "next");
-    const logicalHost = state.path("node_modules/o");
+    const firstHost = createSdkHost(state.path(".pnpm/aurotrone@1/node_modules/aurotrone"), "first");
+    const nextHost = createSdkHost(state.path(".pnpm/aurotrone@2/node_modules/aurotrone"), "next");
+    const logicalHost = state.path("node_modules/aurotrone");
     fs.mkdirSync(path.dirname(logicalHost), { recursive: true });
     fs.symlinkSync(firstHost, logicalHost, "junction");
 
@@ -530,7 +530,7 @@ it("readmits a retained native capture after a package swap strands its host lin
     const originalReceipt = onlyReceipt(persisted);
     const originalHostLink = path.join(
       originalReceipt.nativeArtifacts[fixture.filename]!.namespace,
-      "node_modules/o",
+      "node_modules/aurotrone",
     );
     expect(fs.realpathSync(originalHostLink)).toBe(fs.realpathSync(firstHost));
     const heldHost = state.path("package-rollback");
@@ -552,7 +552,7 @@ it("readmits a retained native capture after a package swap strands its host lin
     expect(nextReceipt.nativeArtifacts[fixture.filename]!.capturedPath).toBe(nextNative);
     const nextHostLink = path.join(
       nextReceipt.nativeArtifacts[fixture.filename]!.namespace,
-      "node_modules/o",
+      "node_modules/aurotrone",
     );
     expect(fs.realpathSync(nextHostLink)).toBe(fs.realpathSync(nextHost));
 
@@ -568,7 +568,7 @@ it("readmits a retained native capture after a package swap strands its host lin
 it.each([false, true])(
   "admits native source with an unavailable persisted capture (unrelated=%s)",
   async (unrelated) => {
-    await withOTestState({ label: "native-admission-missing-capture" }, async (state) => {
+    await withAurotroneTestState({ label: "native-admission-missing-capture" }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("installed"), true);
       const companion = path.join(fixture.root, "README.md");
@@ -636,7 +636,7 @@ it.each([false, true])(
 it.each(["direct", "transitive"] as const)(
   "keeps %s native companions current across independent cache admissions",
   async (ownership) => {
-    await withOTestState({ label: `native-admission-${ownership}` }, async (state) => {
+    await withAurotroneTestState({ label: `native-admission-${ownership}` }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("installed"), true);
       const transitive = ownership === "transitive";
@@ -707,7 +707,7 @@ it.each(["direct", "transitive"] as const)(
 it.each([false, true])(
   "captures managed native packages that share a companion dependency (copied=%s)",
   async (copied) => {
-    await withOTestState({ label: "native-shared-companion" }, async (state) => {
+    await withAurotroneTestState({ label: "native-shared-companion" }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("installed"), true);
       fs.rmSync(fixture.filename);
@@ -762,7 +762,7 @@ it.each([false, true])(
 );
 
 it("snapshots a mutable native edit once while retained generations keep their previous bytes", async () => {
-  await withOTestState({ label: "native-admission-mutable" }, async (state) => {
+  await withAurotroneTestState({ label: "native-admission-mutable" }, async (state) => {
     await using resources = captureResources();
     const fixture = createFixture(state.path("source"), false);
     const helper = path.join(fixture.root, "helper.cjs");
@@ -818,7 +818,7 @@ it("snapshots a mutable native edit once while retained generations keep their p
 it.each(["companion", "source-path"] as const)(
   "keeps only the current namespace after a %s edit releases retired generations",
   async (change) => {
-    await withOTestState({ label: "native-admission-retention" }, async (state) => {
+    await withAurotroneTestState({ label: "native-admission-retention" }, async (state) => {
       await using resources = captureResources();
       const fixture = createFixture(state.path("source"), false);
       const helper = path.join(fixture.root, "helper.cjs");

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveDaemonRuntimePinStorePath } from "./runtime-pin-paths.js";
 import {
   assertDaemonRuntimePinCurrent,
@@ -13,7 +13,7 @@ import {
 } from "./runtime-pin-state.js";
 
 const runtimePath = "/runtime tools/node";
-const command = { programArguments: [runtimePath, "/app/o.mjs", "gateway"] };
+const command = { programArguments: [runtimePath, "/app/aurotrone.mjs", "gateway"] };
 const pin = { runtime: "node" as const, path: runtimePath };
 beforeEach(() => {
   vi.stubEnv("AUROTRONE_PROFILE", `runtime-pin-test-${process.pid}`);
@@ -24,26 +24,26 @@ describe("transactional runtime pin state", () => {
   it.each(["node", "standalone"] as const)(
     "keeps %s intent local with PostgreSQL selected and the shared database unavailable",
     async (runtime) => {
-      await withOTestState({ label: "runtime-pin-local" }, async (state) => {
+      await withAurotroneTestState({ label: "runtime-pin-local" }, async (state) => {
         fs.writeFileSync(
           state.statePath("aurotrone.json"),
           JSON.stringify({
             database: {
               engine: "postgres",
-              postgres: { connection: "postgres://unreachable.invalid/o" },
+              postgres: { connection: "postgres://unreachable.invalid/aurotrone" },
             },
           }),
         );
         const scope = { kind: "gateway" as const, env: state.env };
         await withDaemonRuntimePinMigration(state.env, () => undefined);
-        const selectedPath = runtime === "standalone" ? "/runtime tools/o" : runtimePath;
+        const selectedPath = runtime === "standalone" ? "/runtime tools/aurotrone" : runtimePath;
         const selectedCommand =
           runtime === "standalone" ? { programArguments: [selectedPath, "gateway"] } : command;
         const expected = readDaemonRuntimePin(scope, selectedCommand);
         const selectedPin = { runtime, path: selectedPath };
         commitDaemonRuntimePin(scope, { expected, pin: selectedPin }, selectedCommand);
         expect(readDaemonRuntimePin(scope, selectedCommand).pin).toEqual(selectedPin);
-        expect(fs.existsSync(state.statePath("state", "o.sqlite"))).toBe(false);
+        expect(fs.existsSync(state.statePath("state", "aurotrone.sqlite"))).toBe(false);
         if (process.platform !== "win32") {
           expect(fs.statSync(resolveDaemonRuntimePinStorePath(state.env)).mode & 0o777).toBe(0o600);
           expect(fs.statSync(state.statePath("control")).mode & 0o777).toBe(0o700);
@@ -53,7 +53,7 @@ describe("transactional runtime pin state", () => {
   );
 
   it("observes another writer's committed changes and rejects stale writes", async () => {
-    await withOTestState({ label: "runtime-pin-current" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-current" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       await withDaemonRuntimePinMigration(state.env, () => undefined);
       commitDaemonRuntimePin(scope, { expected: readDaemonRuntimePin(scope, null), pin }, command);
@@ -73,7 +73,7 @@ describe("transactional runtime pin state", () => {
   });
 
   it("surfaces malformed records and refuses unsupported local schemas", async () => {
-    await withOTestState({ label: "runtime-pin-malformed" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-malformed" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       await withDaemonRuntimePinMigration(state.env, () => undefined);
       commitDaemonRuntimePin(scope, { expected: readDaemonRuntimePin(scope, null), pin }, command);
@@ -92,7 +92,7 @@ describe("transactional runtime pin state", () => {
     });
   });
   it("refuses a linked local store instead of following another owner's file", async () => {
-    await withOTestState({ label: "runtime-pin-link" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-link" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       await withDaemonRuntimePinMigration(state.env, () => undefined);
       commitDaemonRuntimePin(scope, { expected: readDaemonRuntimePin(scope, null), pin }, command);
@@ -104,7 +104,7 @@ describe("transactional runtime pin state", () => {
   });
 
   it("refuses a linked control directory before writing into it", async () => {
-    await withOTestState({ label: "runtime-pin-directory-link" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-directory-link" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       await withDaemonRuntimePinMigration(state.env, () => undefined);
       const expected = readDaemonRuntimePin(scope, null);
@@ -120,7 +120,7 @@ describe("transactional runtime pin state", () => {
   });
 
   it("recovers an interrupted first store creation without inventing intent", async () => {
-    await withOTestState({ label: "runtime-pin-first-create" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-first-create" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       fs.mkdirSync(state.statePath("control"), { mode: 0o700 });
       fs.writeFileSync(resolveDaemonRuntimePinStorePath(state.env), "", { mode: 0o600 });
@@ -133,7 +133,7 @@ describe("transactional runtime pin state", () => {
   });
 
   it("keeps absent/default state read-only and persists explicit intent across reopen", async () => {
-    await withOTestState({ label: "runtime-pin" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       expect(() => readDaemonRuntimePin(scope, command)).toThrow(/migration pending/);
       expect(fs.existsSync(state.statePath("control", "services.sqlite"))).toBe(false);
@@ -142,7 +142,7 @@ describe("transactional runtime pin state", () => {
       );
       expect(empty.pin).toBeUndefined();
       commitDaemonRuntimePin(scope, { expected: empty, pin }, command);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(readDaemonRuntimePin(scope, command).pin).toEqual(pin);
       expect(readDaemonRuntimePin({ ...scope, kind: "node" }, command).pin).toBeUndefined();
       expect(
@@ -160,7 +160,7 @@ describe("transactional runtime pin state", () => {
     });
   });
   it("rejects stale plans and definition mismatch without adopting operator overrides", async () => {
-    await withOTestState({ label: "runtime-pin-stale" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-stale" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       await withDaemonRuntimePinMigration(state.env, () => undefined);
       const original = readDaemonRuntimePin(scope, command);
@@ -182,7 +182,7 @@ describe("transactional runtime pin state", () => {
     });
   });
   it("retains inactive wrapper pins separately and clears intent transactionally", async () => {
-    await withOTestState({ label: "runtime-pin-wrapper" }, async (state) => {
+    await withAurotroneTestState({ label: "runtime-pin-wrapper" }, async (state) => {
       const scope = { kind: "gateway" as const, env: state.env };
       await withDaemonRuntimePinMigration(state.env, () => undefined);
       const wrapped = { programArguments: ["/wrapper", "gateway"] };
@@ -193,7 +193,7 @@ describe("transactional runtime pin state", () => {
         wrapped,
       );
       expect(readDaemonRuntimePin(scope, wrapped).pin).toEqual(bun);
-      const updated = { programArguments: [bun.path, "/new/o.mjs", "gateway"] };
+      const updated = { programArguments: [bun.path, "/new/aurotrone.mjs", "gateway"] };
       commitDaemonRuntimePin(
         scope,
         { expected: readDaemonRuntimePin(scope, wrapped), pin: bun },

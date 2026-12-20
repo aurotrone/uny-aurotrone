@@ -181,7 +181,7 @@ try:
     measure("seed", "indexPack", lambda: index_pack(seed, seed_pack))
     (seed / ".git/shallow").write_text(base + "\n")
     measure("seed", "checkout", lambda: git(
-        seed, ["checkout", "--quiet", "-b", "o-template", base],
+        seed, ["checkout", "--quiet", "-b", "aurotrone-template", base],
         trace=output / "seed-checkout.trace2.jsonl",
     ))
     (seed / "node_modules").mkdir()
@@ -227,7 +227,7 @@ try:
         checkout_started = time.perf_counter()
         pid = os.fork()
         if pid == 0:
-            os.execvpe("git", ["git", "-C", str(target), "checkout", "--quiet", "-B" if retained else "-b", "o-template", commit], env | {"GIT_TRACE2_EVENT": str(output / f"{arm}-checkout.trace2.jsonl")})
+            os.execvpe("git", ["git", "-C", str(target), "checkout", "--quiet", "-B" if retained else "-b", "aurotrone-template", commit], env | {"GIT_TRACE2_EVENT": str(output / f"{arm}-checkout.trace2.jsonl")})
         os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT)
         io = {key: int(value) for key, value in (line.split(": ") for line in Path(f"/proc/{pid}/io").read_text().splitlines())}
         _, exit_status, usage = os.wait4(pid, 0)

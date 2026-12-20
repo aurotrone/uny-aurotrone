@@ -12,15 +12,15 @@ export function resolveSkillSource(skill: Partial<Pick<Skill, "source" | "source
 
 export function resolveSkillTelemetrySourceValue(value: unknown): SkillTelemetrySource {
   const source = normalizeOptionalString(value) ?? "";
-  if (source === "bundled" || source === "o-bundled" || source === "o-custodian") {
+  if (source === "bundled" || source === "aurotrone-bundled" || source === "aurotrone-custodian") {
     return "bundled";
   }
   if (
     source === "workspace" ||
-    source === "o-workspace" ||
-    source === "o-workshop" ||
-    source === "o-managed" ||
-    source === "o-extra" ||
+    source === "aurotrone-workspace" ||
+    source === "aurotrone-workshop" ||
+    source === "aurotrone-managed" ||
+    source === "aurotrone-extra" ||
     source === "agents-skills-personal" ||
     source === "agents-skills-project"
   ) {

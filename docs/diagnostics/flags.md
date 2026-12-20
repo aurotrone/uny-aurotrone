@@ -121,7 +121,7 @@ and runtime timing events as JSONL, for external QA harnesses:
 
 ```bash
 AUROTRONE_DIAGNOSTICS=timeline \
-AUROTRONE_DIAGNOSTICS_TIMELINE_PATH=/tmp/o-timeline.jsonl \
+AUROTRONE_DIAGNOSTICS_TIMELINE_PATH=/tmp/aurotrone-timeline.jsonl \
 aurotrone gateway run
 ```
 
@@ -155,7 +155,7 @@ Event-loop delay samples in the timeline need one more opt-in beyond
 `timeline`: set `AUROTRONE_DIAGNOSTICS_EVENT_LOOP=1` (or `on`/`true`/`yes`) on
 top of enabling the timeline.
 
-Timeline records use the `o.diagnostics.v1` envelope and can include
+Timeline records use the `aurotrone.diagnostics.v1` envelope and can include
 process ids, phase names, span names, durations, plugin ids, dependency
 counts, event-loop delay samples, provider operation names, child-process exit
 state, and startup error names/messages. Treat timeline files as local
@@ -209,11 +209,11 @@ requests or external runtime billing.
 Flags emit logs into the standard diagnostics log file. By default:
 
 ```
-~/.aurotrone/logs/o-YYYY-MM-DD.log
+~/.aurotrone/logs/aurotrone-YYYY-MM-DD.log
 ```
 
-Named profiles use `~/.aurotrone-<profile>/logs/o-<profile>-YYYY-MM-DD.log`; for
-example, `--dev` uses `o-dev-YYYY-MM-DD.log`.
+Named profiles use `~/.aurotrone-<profile>/logs/aurotrone-<profile>-YYYY-MM-DD.log`; for
+example, `--dev` uses `aurotrone-dev-YYYY-MM-DD.log`.
 
 If you set `logging.file`, use that path instead. Logs are JSONL (one JSON
 object per line). Redaction still applies; it is always on.

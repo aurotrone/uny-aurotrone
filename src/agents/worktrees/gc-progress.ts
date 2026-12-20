@@ -1,6 +1,6 @@
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { formatErrorMessage } from "../../infra/errors.js";
-import { OStateLeaseError } from "../../state/o-state-lease.js";
+import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease.js";
 import { WorktreeRemovalContentionError } from "./errors.js";
 import { retainedCreationIssues } from "./gc-result.js";
 import { classifyWorktreeRemovalError, WorktreeBranchMovedError } from "./removal-errors.js";
@@ -117,7 +117,7 @@ export class WorktreeGcProgress {
     const outcome =
       reason === "busy" ||
       reason === "foreign-lock" ||
-      (error instanceof OStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_HELD")
+      (error instanceof AurotroneStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_HELD")
         ? "deferred"
         : "failed";
     this.record(stage, outcome, `${reason}: ${formatErrorMessage(error)}`, id, source);

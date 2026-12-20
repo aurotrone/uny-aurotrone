@@ -10,10 +10,10 @@ import {
   setRuntimeConfigSnapshot,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeSecretStoreEntryForConfigRefInDatabase } from "../secrets/store/secret-store-config-ref.kernel.js";
 import * as secretStore from "../secrets/store/secret-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { SystemAgentOperationExitError } from "./operations-execution-helpers.js";
 import { executeSystemAgentOperation } from "./operations.js";
 import * as setupInference from "./setup-inference.js";
@@ -24,13 +24,13 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
   setRuntimeConfigSnapshotRefreshHandler(null);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
 });
 
 async function prepareConfig(raw = "{}\n") {
-  const stateDir = tempDirs.make("o-config-write-");
+  const stateDir = tempDirs.make("aurotrone-config-write-");
   const configPath = path.join(stateDir, "aurotrone.json");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
@@ -174,7 +174,7 @@ describe("chat secret config-write recovery", () => {
   const team = { kind: "team" } as const;
 
   async function prepareSecretConfig() {
-    const initial: OConfig = { gateway: { mode: "local", port: 18789 } };
+    const initial: AurotroneConfig = { gateway: { mode: "local", port: 18789 } };
     const configPath = await prepareConfig(JSON.stringify(initial));
     vi.spyOn(secretStore, "writeSecretStoreEntryForConfigRef").mockImplementation(
       async (params) => {
@@ -231,10 +231,10 @@ describe("chat secret config-write recovery", () => {
     "reconciles %s state after a real postcommit refresh fault",
     async (state) => {
       const configPath = await prepareSecretConfig();
-      let committed: OConfig | undefined;
+      let committed: AurotroneConfig | undefined;
       setRuntimeConfigSnapshotRefreshHandler({
         refresh: async () => {
-          committed = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+          committed = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
           expect(committed.gateway?.auth?.token).toMatchObject({ source: "store" });
           if (state !== "restored") {
             const concurrent = structuredClone(committed);
@@ -273,7 +273,7 @@ describe("chat secret config-write recovery", () => {
       }
       expect(failure.message).toContain("other config keys or auth profiles may use it");
       if (state !== "invalid-read") {
-        const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+        const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
         const ref = { source: "store", provider: "default", id: name };
         if (state === "shared") {
           expect(saved.gateway?.remote?.token).toEqual(ref);

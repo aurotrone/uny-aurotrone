@@ -1,14 +1,14 @@
 ---
 summary: "How the installer scripts work (install.sh, install-cli.sh, install.ps1), flags, and automation"
 read_when:
-  - You want to understand `o.ai/install.sh`
+  - You want to understand `aurotrone.ai/install.sh`
   - You want to automate installs (CI / headless)
   - You want to install from a GitHub checkout
   - You want to install a private Node runtime without reinstalling Aurotrone
 title: "Installer internals"
 ---
 
-Aurotrone ships three installer scripts, served from `o.ai`.
+Aurotrone ships three installer scripts, served from `aurotrone.ai`.
 
 Node remains the default runtime. `install.sh --runtime bun` is an explicit
 Bun-only alternative on macOS and glibc Linux, on x64 and arm64. It installs the
@@ -75,17 +75,17 @@ The shell installers use your user, global, and environment npm settings for reg
 
 On macOS, a failed Homebrew bootstrap stops `install.sh` before Node provisioning. Quiet and verbose modes preserve the bootstrap's exit status and error output; neither reports Homebrew success after a failure.
 
-Before changing packages, every installer checks the exact npm executable it will use. npm 11.15 and earlier installs normally; npm 11.16 and later, including npm 12, receives `--allow-scripts` for only the npm-resolved Aurotrone candidate identity. An unreadable npm version stops before package mutation. A remaining `.aurotrone-lifecycle-pending` marker or legacy `dist/o-install-guard` makes the install fail instead of reporting a lifecycle-skipped package as successful.
+Before changing packages, every installer checks the exact npm executable it will use. npm 11.15 and earlier installs normally; npm 11.16 and later, including npm 12, receives `--allow-scripts` for only the npm-resolved Aurotrone candidate identity. An unreadable npm version stops before package mutation. A remaining `.aurotrone-lifecycle-pending` marker or legacy `dist/aurotrone-install-guard` makes the install fail instead of reporting a lifecycle-skipped package as successful.
 
 On npm 12, local `.tgz` and `.tar.gz` installs and updates need a comma-free archive filename and parent path. npm uses commas to separate lifecycle approvals, so move the archive to a comma-free path before retrying. Relative tarball arguments are still supported; the installer resolves their full path for approval.
 
 Install-method switches verify the replacement before retiring the current owner. Source wrappers use a same-directory atomic replacement; when an npm shim shares that path, the installer moves only an identity-matched source wrapper aside and restores it if npm installation, lifecycle checks, or candidate verification fails. On upgrades, `install.sh` and `install.ps1` run `aurotrone doctor --fix`; repair or final verification failure exits nonzero, and the success banner appears only after those steps complete.
 
-Installer help includes [official Aurotrone support](https://community.o.ai/) alongside the self-service FAQ. Handled installation failures also show the support link in human-readable output; `install-cli.sh --json` keeps its existing error and completion events without human support text. Review diagnostics for credentials and personal data before sharing them.
+Installer help includes [official Aurotrone support](https://community.aurotrone.ai/) alongside the self-service FAQ. Handled installation failures also show the support link in human-readable output; `install-cli.sh --json` keeps its existing error and completion events without human support text. Review diagnostics for credentials and personal data before sharing them.
 
 ## Private Node recovery
 
-When the active Node.js is unsupported, the CLI can offer `Update NodeJS: Y/N [N]:` before loading O. Enter **Y** to install a checksum-verified private runtime and retry the same command. Provisioning leaves system Node.js, shell settings, Aurotrone packages, and Gateway services unchanged; the retried command keeps its normal behavior. Enter **N**, press Enter, or cancel to receive manual upgrade instructions.
+When the active Node.js is unsupported, the CLI can offer `Update NodeJS: Y/N [N]:` before loading Aurotrone. Enter **Y** to install a checksum-verified private runtime and retry the same command. Provisioning leaves system Node.js, shell settings, Aurotrone packages, and Gateway services unchanged; the retried command keeps its normal behavior. Enter **N**, press Enter, or cancel to receive manual upgrade instructions.
 
 The installation offer requires both stdin and stderr to be interactive terminals. The CLI never prompts or installs a runtime in CI or with `--json`, `--yes`, or `--non-interactive`. Recovery supports x64/ARM64 macOS, Windows, and glibc Linux; Alpine/musl and other architectures require manual installation. Commands with an exact process identity requirement, including `hooks relay` and `webhooks gmail run`, keep their existing runtime requirement.
 
@@ -130,31 +130,31 @@ checkout-pinned toolchain rather than reusing an older ambient launcher.
 <Tabs>
   <Tab title="install.sh">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
     ```
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --help
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --help
     ```
 
   </Tab>
   <Tab title="install-cli.sh">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash
     ```
 
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash -s -- --help
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --help
     ```
 
   </Tab>
   <Tab title="install.ps1">
     ```powershell
-    iwr -useb https://o.ai/install.ps1 | iex
+    iwr -useb https://aurotrone.ai/install.ps1 | iex
     ```
 
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -Tag beta -NoOnboard -DryRun
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -Tag beta -NoOnboard -DryRun
     ```
 
   </Tab>
@@ -239,7 +239,7 @@ can still start a stopped Gateway.
   </Step>
   <Step title="Install Aurotrone">
     - `npm` method (default): global npm install. On macOS, npm prepares the new package in a temporary directory while the running Gateway keeps its old files. Publication switches the package path to the new release before the service restarts. Volumes that support swap-renaming switch atomically. On other volumes the package path is briefly absent between two renames. If publication fails, the installer restores the previous package or reports where to recover it.
-    - `git` method: clone/update repo, install deps with pnpm, build, then install wrapper at `~/.local/bin/o`
+    - `git` method: clone/update repo, install deps with pnpm, build, then install wrapper at `~/.local/bin/aurotrone`
 
   </Step>
   <Step title="Post-install tasks">
@@ -263,7 +263,7 @@ you use a custom startup directory. With `ZDOTDIR` unset, zsh uses `$HOME`.
 ### Bun runtime
 
 ```sh
-curl -fsSL https://o.ai/install.sh | bash -s -- --runtime bun
+curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --runtime bun
 ```
 
 The Bun path resolves dist-tags from npm’s small tag document without Node
@@ -304,7 +304,7 @@ so the service never retains the installer's disposable scratch directory.
 
 On macOS, the installer uses `AUROTRONE_SQLITE_LIBRARY` when set; otherwise it
 ensures Homebrew SQLite is installed and exports `HOMEBREW_PREFIX`. It validates
-SQLite before installing O. When a fresh interactive install sets up the
+SQLite before installing Aurotrone. When a fresh interactive install sets up the
 Gateway service, onboarding uses `--install-daemon --daemon-runtime bun` and the
 installer pins the service to the exact Bun runtime path. If onboarding is enabled
 and `AUROTRONE_CONFIG_PATH` points to a missing custom config, the macOS installer prints
@@ -326,7 +326,7 @@ For fixture mirrors, `AUROTRONE_INSTALL_NPM_REGISTRY` replaces
 `https://registry.npmjs.org`, `AUROTRONE_INSTALL_BUN_PIN_URL` sets a pin URL (an
 optional `{version}` is replaced with the resolved version), and
 `AUROTRONE_INSTALL_BUN_RELEASE_BASE_URL` replaces
-`https://github.com/o/bun/releases/download`.
+`https://github.com/aurotrone/bun/releases/download`.
 
 ### Existing nvm installations
 
@@ -393,32 +393,32 @@ or stash those files, or choose a clean checkout with `--git-dir`, then retry.
 <Tabs>
   <Tab title="Default">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
     ```
   </Tab>
   <Tab title="Skip onboarding">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --no-onboard
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard
     ```
   </Tab>
   <Tab title="Git install">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git
     ```
   </Tab>
   <Tab title="GitHub main checkout">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git --version main
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main
     ```
   </Tab>
   <Tab title="Dry run">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --dry-run
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --dry-run
     ```
   </Tab>
   <Tab title="Verify after install">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --no-onboard --verify
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-onboard --verify
     ```
   </Tab>
 </Tabs>
@@ -435,7 +435,7 @@ or stash those files, or choose a clean checkout with `--git-dir`, then retry.
 | `--git \| --github`                     | Shortcut for git method                                                 |
 | `--version <version\|dist-tag\|spec>`   | npm version, dist-tag, or package spec (default: `latest`)              |
 | `--beta`                                | Use beta dist-tag if available, else fall back to `latest`              |
-| `--git-dir \| --dir <path>`             | Checkout directory (default: `~/o`)                              |
+| `--git-dir \| --dir <path>`             | Checkout directory (default: `~/aurotrone`)                              |
 | `--no-git-update`                       | Skip rebasing local `main`. Git fetches can still occur.                |
 | `--no-prompt`                           | Disable prompts                                                         |
 | `--no-onboard`                          | Skip onboarding                                                         |
@@ -506,12 +506,12 @@ install unless Git already ignores them.
     On FreeBSD, install Git with `pkg install git` before retrying.
   </Step>
   <Step title="Install Aurotrone under prefix">
-    - `npm` method (default): installs under the prefix with npm, then writes wrapper to `<prefix>/bin/o`
-    - `git` method: clones/updates a checkout (default `~/o`) and still writes the wrapper to `<prefix>/bin/o`
+    - `npm` method (default): installs under the prefix with npm, then writes wrapper to `<prefix>/bin/aurotrone`
+    - `git` method: clones/updates a checkout (default `~/aurotrone`) and still writes the wrapper to `<prefix>/bin/aurotrone`
 
   </Step>
   <Step title="Verify the installed CLI">
-    Runs `<prefix>/bin/o --version` and stops with an error unless the
+    Runs `<prefix>/bin/aurotrone --version` and stops with an error unless the
     installed wrapper exits successfully with a nonempty version.
   </Step>
   <Step title="Refresh loaded gateway service">
@@ -580,32 +580,32 @@ its existing service-refresh behavior.
 <Tabs>
   <Tab title="Default">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash
     ```
   </Tab>
   <Tab title="Custom prefix + version">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash -s -- --prefix /opt/o --version latest
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --prefix /opt/aurotrone --version latest
     ```
   </Tab>
   <Tab title="Node only">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash -s -- --node-only --prefix "$HOME/.aurotrone/tools/cli-node"
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --node-only --prefix "$HOME/.aurotrone/tools/cli-node"
     ```
   </Tab>
   <Tab title="Git install (macOS/Linux/WSL)">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash -s -- --install-method git --git-dir ~/o
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --install-method git --git-dir ~/aurotrone
     ```
   </Tab>
   <Tab title="Automation JSON output">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash -s -- --json --prefix /opt/o
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --json --prefix /opt/aurotrone
     ```
   </Tab>
   <Tab title="Run onboarding">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash -s -- --onboard
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --onboard
     ```
   </Tab>
 </Tabs>
@@ -619,7 +619,7 @@ its existing service-refresh behavior.
 | `--install-method \| --method npm\|git` | Choose install method (default: `npm`)                                            |
 | `--npm`                                 | Shortcut for npm method                                                           |
 | `--git \| --github`                     | Shortcut for git method                                                           |
-| `--git-dir \| --dir <path>`             | Git checkout directory (default: `~/o`)                                    |
+| `--git-dir \| --dir <path>`             | Git checkout directory (default: `~/aurotrone`)                                    |
 | `--no-git-update`                       | Skip rebasing local `main`. Git fetches can still occur.                          |
 | `--version <ver>`                       | Aurotrone version or dist-tag (default: `latest`)                                  |
 | `--compatible-with <ver>`               | Refuse a CLI that cannot modify config written by `<ver>`                         |
@@ -652,7 +652,7 @@ its existing service-refresh behavior.
 </AccordionGroup>
 
 <Note>
-`o@main` and other GitHub source specs are not valid `--version` targets for npm installs. On macOS/Linux/WSL, use `--install-method git --version main` instead. FreeBSD requires a published npm version or a compatible built package.
+`aurotrone@main` and other GitHub source specs are not valid `--version` targets for npm installs. On macOS/Linux/WSL, use `--install-method git --version main` instead. FreeBSD requires a published npm version or a compatible built package.
 </Note>
 
 ---
@@ -676,7 +676,7 @@ its existing service-refresh behavior.
   </Step>
   <Step title="Install Aurotrone">
     - `npm` method (default): global npm install using the selected `-Tag`, launched from a writable installer temp directory so shells opened in protected folders such as `C:\` still work
-    - `git` method: clone/update repo, install/build with pnpm, and install wrapper at `%USERPROFILE%\.local\bin\o.cmd`. If Git is missing, the script bootstraps user-local MinGit under `%LOCALAPPDATA%\Aurotrone\deps\portable-git` and adds it to the current process and user PATH.
+    - `git` method: clone/update repo, install/build with pnpm, and install wrapper at `%USERPROFILE%\.local\bin\aurotrone.cmd`. If Git is missing, the script bootstraps user-local MinGit under `%LOCALAPPDATA%\Aurotrone\deps\portable-git` and adds it to the current process and user PATH.
 
   </Step>
   <Step title="Post-install tasks">
@@ -702,32 +702,32 @@ The complete native Windows launcher → PowerShell → downloaded Node handoff 
 <Tabs>
   <Tab title="Default">
     ```powershell
-    iwr -useb https://o.ai/install.ps1 | iex
+    iwr -useb https://aurotrone.ai/install.ps1 | iex
     ```
   </Tab>
   <Tab title="Node only">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -NodeOnly -NodePrefix "$HOME\.aurotrone\tools\cli-node\tools\node"
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NodeOnly -NodePrefix "$HOME\.aurotrone\tools\cli-node\tools\node"
     ```
   </Tab>
   <Tab title="Git install">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -InstallMethod git
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -InstallMethod git
     ```
   </Tab>
   <Tab title="GitHub main checkout">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -InstallMethod git -Tag main
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -InstallMethod git -Tag main
     ```
   </Tab>
   <Tab title="Custom git directory">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -InstallMethod git -GitDir "C:\aurotrone"
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -InstallMethod git -GitDir "C:\aurotrone"
     ```
   </Tab>
   <Tab title="Dry run">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -DryRun
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -DryRun
     ```
   </Tab>
 </Tabs>
@@ -779,23 +779,23 @@ Use non-interactive flags/env vars for predictable runs.
 <Tabs>
   <Tab title="install.sh (non-interactive npm)">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --no-prompt --no-onboard
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --no-prompt --no-onboard
     ```
   </Tab>
   <Tab title="install.sh (non-interactive git)">
     ```bash
     AUROTRONE_INSTALL_METHOD=git AUROTRONE_NO_PROMPT=1 \
-      curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash
+      curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash
     ```
   </Tab>
   <Tab title="install-cli.sh (JSON)">
     ```bash
-    curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install-cli.sh | bash -s -- --json --prefix /opt/o
+    curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install-cli.sh | bash -s -- --json --prefix /opt/aurotrone
     ```
   </Tab>
   <Tab title="install.ps1 (skip onboarding)">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -NoOnboard
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NoOnboard
     ```
   </Tab>
 </Tabs>
@@ -826,7 +826,7 @@ Use non-interactive flags/env vars for predictable runs.
 
     ```powershell
     Set-PSDebug -Trace 1
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -NoOnboard
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NoOnboard
     Set-PSDebug -Trace 0
     ```
 

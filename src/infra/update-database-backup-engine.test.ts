@@ -29,8 +29,8 @@ afterEach(() => vi.restoreAllMocks());
 const storeId = "00000000-0000-4000-8000-000000000001";
 function writePostgresAnchor(file: string, namespace = "store_schema") {
   using db = new DatabaseSync(file);
-  db.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-  db.prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)").run(
+  db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+  db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)").run(
     storeId,
     namespace,
   );
@@ -39,7 +39,7 @@ function writePostgresAnchor(file: string, namespace = "store_schema") {
 async function fixture() {
   const root = fs.realpathSync(dirs.make("update-backup-engine-"));
   const stateDir = path.join(root, "state");
-  const shared = path.join(stateDir, "state/o.sqlite");
+  const shared = path.join(stateDir, "state/aurotrone.sqlite");
   const backupRoot = path.join(root, "backup");
   const directory = `${backupRoot}.databases`;
   const stagingRoot = path.join(root, "staging");

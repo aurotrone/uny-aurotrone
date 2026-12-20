@@ -1,3 +1,6 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { resolveAgentReasoningOption } from "../../../../packages/agent-core/src/reasoning.js";
 import {
@@ -7,8 +10,21 @@ import {
   textBlock,
   userMessage,
 } from "../../../../packages/ai/src/provider-transport-parity.test-support.js";
-import { resolveSupportedThinkingLevel } from "../../../auto-reply/thinking.js";
-import type { OConfig } from "../../../config/types.o.js";
+import { buildGoogleInteractionsParams } from "../../../../packages/ai/src/providers/google-interactions-request.js";
+import { buildGoogleInteractionsSimpleThinking } from "../../../../packages/ai/src/providers/google-shared.js";
+import {
+  normalizeThinkLevel,
+  resolveSupportedThinkingLevel,
+} from "../../../auto-reply/thinking.js";
+import { createConfigIO } from "../../../config/io.factory.js";
+import {
+  loadSessionEntry,
+  replaceSessionEntry,
+} from "../../../config/sessions/session-accessor.js";
+import { clearSessionStoreCacheForTest } from "../../../config/sessions/store-writer-state.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { sanitizeGoogleThinkingPayload } from "../../../llm/providers/stream-wrappers/google-thinking-payload.js";
+import { loadPluginManifest } from "../../../plugins/manifest.js";
 import { prepareProviderManifestModelDefaults } from "../../../plugins/provider-manifest-defaults.js";
 import * as providerThinking from "../../../plugins/provider-thinking.js";
 import { prepareCandidateModelProfile } from "../../model-profile-selection.js";
@@ -62,7 +78,7 @@ describe("resolveInitialThinkLevel", () => {
           config,
         });
         const { resolved } = preparedModelProfile.modelProfile;
-        expect(resolved.profileId).toBe("o/base");
+        expect(resolved.profileId).toBe("aurotrone/base");
         expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toBeUndefined();
         expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toBeUndefined();
 
@@ -123,7 +139,7 @@ describe("resolveInitialThinkLevel", () => {
     "preserves catalog and standalone defaults for %s",
     (modelId, standalone, restricted) => {
       const provider = "deepseek";
-      const profileId = `o/${modelId}`;
+      const profileId = `aurotrone/${modelId}`;
       const { defaults } = prepareProviderManifestModelDefaults({
         pluginId: provider,
         origin: "bundled",
@@ -140,7 +156,7 @@ describe("resolveInitialThinkLevel", () => {
         thinkingLevelMap: { xhigh: "high", max: "max" },
       };
       const route = { provider, modelId, agentId: "main", agentRuntime: "aurotrone" };
-      const prepare = (config: OConfig) => ({
+      const prepare = (config: AurotroneConfig) => ({
         ...route,
         config,
         model,
@@ -175,7 +191,7 @@ describe("resolveInitialThinkLevel", () => {
 
       for (const [defaultProfile, agentProfile, source, expected] of [
         [profileId, undefined, "defaults-explicit", "high"],
-        ["o/base", profileId, "agent-explicit", "high"],
+        ["aurotrone/base", profileId, "agent-explicit", "high"],
         [profileId, "auto", "model", standalone],
       ] as const) {
         const named = prepare({
@@ -238,7 +254,7 @@ describe("resolveInitialThinkLevel", () => {
       const provider = "zai";
       const modelId = "glm-5.2";
       const model = { id: modelId, reasoning: true, parameterCount: 25_000_000_000 };
-      const modelProfile = "o/zai-glm-5-3";
+      const modelProfile = "aurotrone/zai-glm-5-3";
       const config = { agents: { defaults: { modelProfile, thinkingDefault } } };
       const preparedModelProfile = prepareCandidateModelProfile({
         config,
@@ -384,5 +400,176 @@ describe("resolveInitialThinkLevel", () => {
         model: { reasoning: true },
       }),
     ).toBe("ultra");
+  });
+
+  it("loads persisted adaptive config and session records cleanly across Google families", async () => {
+    const manifest = loadPluginManifest(path.resolve("extensions/google"));
+    if (!manifest.ok) {
+      throw new Error(`failed to load google manifest: ${manifest.error}`);
+    }
+    const manifestModels = new Map(
+      (manifest.manifest.modelCatalog?.providers?.google?.models ?? []).map((entry) => [
+        entry.id,
+        entry,
+      ]),
+    );
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-google-adaptive-compat-"));
+    try {
+      const configPath = path.join(tempDir, "aurotrone.json");
+      const storePath = path.join(tempDir, "sessions.json");
+      await fs.writeFile(
+        configPath,
+        JSON.stringify(
+          {
+            agents: {
+              defaults: {
+                thinkingDefault: "adaptive",
+                model: { primary: "google/gemini-4-carbon" },
+              },
+            },
+            session: { store: storePath },
+          },
+          null,
+          2,
+        ),
+        "utf8",
+      );
+
+      const loadedConfig = createConfigIO({ configPath }).loadConfig();
+      expect(loadedConfig.agents?.defaults?.thinkingDefault).toBe("adaptive");
+
+      const cases = [
+        {
+          modelId: "gemini-4-carbon",
+          expectedAdmitted: "medium",
+          expectedInteractions: { thinking_summaries: "auto", thinking_level: "medium" },
+          expectedGenerateContent: { includeThoughts: true, thinkingLevel: "MEDIUM" },
+        },
+        {
+          modelId: "gemini-4-neon",
+          expectedAdmitted: "medium",
+          expectedInteractions: { thinking_summaries: "auto", thinking_level: "medium" },
+          expectedGenerateContent: { includeThoughts: true, thinkingLevel: "MEDIUM" },
+        },
+        {
+          modelId: "gemini-4-hydrogen",
+          expectedAdmitted: "medium",
+          expectedInteractions: { thinking_summaries: "auto", thinking_level: "medium" },
+          expectedGenerateContent: { includeThoughts: true, thinkingLevel: "MEDIUM" },
+        },
+        {
+          modelId: "gemini-2.5-flash",
+          expectedAdmitted: "adaptive",
+          expectedInteractions: { thinking_summaries: "auto", thinking_level: "high" },
+          expectedGenerateContent: { includeThoughts: true, thinkingBudget: -1 },
+        },
+      ] as const;
+
+      for (const testCase of cases) {
+        const sessionKey = `agent:main:saved-${testCase.modelId}`;
+        await replaceSessionEntry(
+          { sessionKey, storePath },
+          {
+            sessionId: `saved-${testCase.modelId}`,
+            updatedAt: 1_700_000_000_000,
+            providerOverride: "google",
+            modelOverride: testCase.modelId,
+            thinkingLevel: "adaptive",
+          },
+        );
+      }
+
+      clearSessionStoreCacheForTest();
+
+      for (const testCase of cases) {
+        const row = manifestModels.get(testCase.modelId);
+        expect(row).toBeDefined();
+        const catalogModel = {
+          provider: "google",
+          id: testCase.modelId,
+          name: row?.name ?? testCase.modelId,
+          api: "google-interactions" as const,
+          baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+          reasoning: row?.reasoning ?? true,
+          input: ["text" as const],
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+          contextWindow: row?.contextWindow ?? 128_000,
+          maxTokens: row?.maxTokens ?? 8_192,
+          thinkingLevelMap: row?.thinkingLevelMap,
+        };
+
+        const configInitial = resolveInitialThinkLevel({
+          config: loadedConfig,
+          provider: "google",
+          modelId: testCase.modelId,
+          model: catalogModel,
+          agentRuntime: "aurotrone",
+        });
+        expect(configInitial).toBe("adaptive");
+        expect(
+          resolveSupportedThinkingLevel({
+            provider: "google",
+            model: testCase.modelId,
+            level: configInitial,
+            catalogResolver: () => catalogModel,
+            agentRuntime: "aurotrone",
+          }),
+        ).toBe(testCase.expectedAdmitted);
+
+        const sessionKey = `agent:main:saved-${testCase.modelId}`;
+        const loadedSession = loadSessionEntry({ sessionKey, storePath });
+        expect(loadedSession?.thinkingLevel).toBe("adaptive");
+        const sessionInitial = resolveInitialThinkLevel({
+          requested: normalizeThinkLevel(loadedSession?.thinkingLevel),
+          config: loadedConfig,
+          provider: "google",
+          modelId: testCase.modelId,
+          model: catalogModel,
+          agentRuntime: "aurotrone",
+        });
+        const admitted = resolveSupportedThinkingLevel({
+          provider: "google",
+          model: testCase.modelId,
+          level: sessionInitial,
+          catalogResolver: () => catalogModel,
+          agentRuntime: "aurotrone",
+        });
+        expect(admitted).toBe(testCase.expectedAdmitted);
+
+        const providerLevel = mapThinkingLevelForProvider(admitted, catalogModel);
+        const coreLevel = mapThinkingLevel(providerLevel);
+        const interactionsThinking = buildGoogleInteractionsSimpleThinking(catalogModel, {
+          reasoning: coreLevel,
+        });
+        const interactionsPayload = buildGoogleInteractionsParams(
+          catalogModel,
+          { messages: [userMessage("pong")] },
+          { thinking: interactionsThinking },
+        );
+        expect(interactionsPayload.generation_config).toEqual(testCase.expectedInteractions);
+
+        const generateContentPayload = {
+          generationConfig: {
+            thinkingConfig: {
+              includeThoughts: true,
+              thinkingLevel: "HIGH",
+              thinkingBudget: 8192,
+            },
+          },
+        };
+        sanitizeGoogleThinkingPayload({
+          payload: generateContentPayload,
+          modelId: testCase.modelId,
+          thinkingLevel: providerLevel,
+          thinkingLevelMap: row?.thinkingLevelMap,
+        });
+        expect(generateContentPayload.generationConfig.thinkingConfig).toEqual(
+          testCase.expectedGenerateContent,
+        );
+      }
+    } finally {
+      clearSessionStoreCacheForTest();
+      await fs.rm(tempDir, { recursive: true, force: true });
+    }
   });
 });

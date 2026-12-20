@@ -1,5 +1,5 @@
 import { afterEach, it, expect, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
@@ -22,8 +22,8 @@ import {
 } from "./model-selection.js";
 import { createModelVisibilityPolicy } from "./model-visibility-policy.js";
 
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
-type Entries = NonNullable<OConfig["agents"]>["entries"];
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type Entries = NonNullable<AurotroneConfig["agents"]>["entries"];
 const ref = (provider: string, model: string) => ({ provider, model });
 const row = (provider: string, id: string, name = id): ModelCatalogEntry => ({
   provider,
@@ -36,10 +36,10 @@ function config(defaults: Defaults = {}, entries?: Entries, providers?: Record<s
   return {
     agents: { defaults, ...(entries ? { entries } : {}) },
     ...(providers ? { models: { providers } } : {}),
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 function allowed(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   catalog: ModelCatalogEntry[] = [],
   options: Partial<Omit<Parameters<typeof buildAllowedModelSet>[0], "cfg" | "catalog">> = {},
 ) {
@@ -102,7 +102,7 @@ function providerModels(providers: Record<string, readonly string[]>) {
 }
 
 function resolveConfiguredRefForTest(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: Partial<Omit<Parameters<typeof resolveConfiguredModelRef>[0], "cfg">> = {},
 ) {
   return resolveConfiguredModelRef({
@@ -168,7 +168,7 @@ it.each([
   ],
   [
     "does not infer a provider for a qualified transcript model",
-    { runtimeModel: "o/command" },
+    { runtimeModel: "aurotrone/command" },
     null,
   ],
   [
@@ -219,7 +219,7 @@ it.each(["defaults", "agent", "configured catalog", "catalog"] as const)(
   (scope) => {
     const rows = [row("first", "model"), row("second", "MODEL"), row("third", "Model")];
     const models = Object.fromEntries(rows.map((entry) => [`${entry.provider}/${entry.id}`, {}]));
-    const cfg: OConfig =
+    const cfg: AurotroneConfig =
       scope === "defaults"
         ? config({ models })
         : scope === "agent"
@@ -545,7 +545,7 @@ it.each([
     'Model "openai/" could not be resolved. Choose a provider/model in Settings → Models.',
   ],
 ] as const)("%s", async (_name, primary, options, expected, warningText) => {
-  const warnLogs = createWarnLogCapture("o-model-selection-test");
+  const warnLogs = createWarnLogCapture("aurotrone-model-selection-test");
   try {
     expect(resolveConfiguredRefForTest(config({ model: { primary } }), options)).toEqual(expected);
     const warning = await warnLogs.findText(warningText);

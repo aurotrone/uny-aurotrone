@@ -10,7 +10,7 @@ async function measure() {
     process.env.AUROTRONE_RETENTION_ENTRY ?? root + "/src/auto-reply/reply/reply-dispatcher.ts";
   const { createReplyDispatcher } = await import(pathToFileURL(entry));
   const getTotalPendingReplies = () => {
-    const registry = globalThis[Symbol.for("o.activeReplyDispatchers")];
+    const registry = globalThis[Symbol.for("aurotrone.activeReplyDispatchers")];
     return [...(registry ?? [])].reduce(
       (sum, item) => sum + (typeof item.pending === "function" ? item.pending() : item.pending),
       0,

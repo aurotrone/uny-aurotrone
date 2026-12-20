@@ -9,7 +9,7 @@ import { ChatComposerNoticesContent } from "../chat-view-notices-content.tsx";
 
 const conflict = {
   paths: ["src/local.ts"],
-  stagedResultRef: "refs/o/worker-results/claim-test",
+  stagedResultRef: "refs/aurotrone/worker-results/claim-test",
 };
 
 afterEach(async () => {
@@ -87,7 +87,7 @@ describe("workspace conflict copy actions", () => {
     await vi.waitFor(() => expect(button?.textContent?.trim()).toBe(expected));
     expect(button?.getAttribute("aria-label")).toBeNull();
     expect(writeText).toHaveBeenCalledWith(
-      "git show 'refs/o/worker-results/claim-test:src/local.ts'",
+      "git show 'refs/aurotrone/worker-results/claim-test:src/local.ts'",
     );
   });
 });

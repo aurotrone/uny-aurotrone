@@ -10,14 +10,14 @@ import "./toast-host.tsx";
 
 const EXIT_MS = 200;
 
-async function settleHost(host: HTMLElementTagNameMap["o-toast-host"]) {
+async function settleHost(host: HTMLElementTagNameMap["aurotrone-toast-host"]) {
   await host.updateComplete;
   await vi.dynamicImportSettled();
   flush();
 }
 
 async function mountHost() {
-  const host = document.createElement("o-toast-host");
+  const host = document.createElement("aurotrone-toast-host");
   document.body.append(host);
   await settleHost(host);
   return host;
@@ -132,7 +132,7 @@ describe("shared toast", () => {
     await settleHost(host);
     await vi.advanceTimersByTimeAsync(5_000);
 
-    const modal = document.createElement("o-modal-dialog");
+    const modal = document.createElement("aurotrone-modal-dialog");
     document.body.append(modal);
     await modal.updateComplete;
     await vi.advanceTimersByTimeAsync(1_000);
@@ -150,7 +150,7 @@ describe("shared toast", () => {
     const appHost = await mountHost();
     const shadowOwner = document.createElement("div");
     const shadowRoot = shadowOwner.attachShadow({ mode: "open" });
-    const modal = document.createElement("o-modal-dialog");
+    const modal = document.createElement("aurotrone-modal-dialog");
     modal.open = true;
     shadowRoot.append(modal);
     document.body.append(shadowOwner);
@@ -169,7 +169,7 @@ describe("shared toast", () => {
 
   it("does not resurrect a modal toast when document content is removed", async () => {
     const host = await mountHost();
-    const modal = document.createElement("o-modal-dialog");
+    const modal = document.createElement("aurotrone-modal-dialog");
     document.body.append(modal);
     await modal.updateComplete;
     const onDismiss = vi.fn();
@@ -188,8 +188,8 @@ describe("shared toast", () => {
 
   it("presents toasts in the outer modal after a nested modal closes", async () => {
     const appHost = await mountHost();
-    const outer = document.createElement("o-modal-dialog");
-    const inner = document.createElement("o-modal-dialog");
+    const outer = document.createElement("aurotrone-modal-dialog");
+    const inner = document.createElement("aurotrone-modal-dialog");
     outer.append(inner);
     document.body.append(outer);
     await outer.updateComplete;
@@ -211,7 +211,7 @@ describe("shared toast", () => {
     const host = await mountHost();
     const shadowOwner = document.createElement("div");
     const root = shadowOwner.attachShadow({ mode: "open" });
-    const modal = document.createElement("o-modal-dialog");
+    const modal = document.createElement("aurotrone-modal-dialog");
     modal.open = true;
     root.append(modal);
     document.body.append(shadowOwner);
@@ -253,7 +253,7 @@ describe("shared toast", () => {
     const host = await mountHost();
     const shadowOwner = document.createElement("div");
     const root = shadowOwner.attachShadow({ mode: "open" });
-    const modal = document.createElement("o-modal-dialog");
+    const modal = document.createElement("aurotrone-modal-dialog");
     modal.open = true;
     root.append(modal);
     document.body.append(shadowOwner);
@@ -281,7 +281,7 @@ describe("shared toast", () => {
     shell.className = "shell";
     const drawer = document.createElement("nav");
     drawer.className = "shell-nav";
-    const host = document.createElement("o-toast-host");
+    const host = document.createElement("aurotrone-toast-host");
     shell.append(drawer, host);
     app.append(shell);
     document.body.append(app);
@@ -501,7 +501,7 @@ describe("shared toast", () => {
     await vi.advanceTimersByTimeAsync(40);
     host.querySelector<HTMLButtonElement>(".app-toast__dismiss")!.focus();
     await vi.advanceTimersByTimeAsync(200);
-    const modal = document.createElement("o-modal-dialog");
+    const modal = document.createElement("aurotrone-modal-dialog");
     document.body.append(modal);
     await modal.updateComplete;
     modal.getOverlayContainer()!.append(host);

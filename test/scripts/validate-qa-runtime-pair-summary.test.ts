@@ -33,7 +33,7 @@ function scenario(
     runtimeParity: {
       scenarioId: name.toLowerCase().replaceAll(" ", "-"),
       drift: options.drift ?? (status === "pass" ? "none" : "failure-mode"),
-      cells: { aurotrone: cell("aurotrone", options.o), codex: cell("codex", options.codex) },
+      cells: { aurotrone: cell("aurotrone", options.aurotrone), codex: cell("codex", options.codex) },
     },
   };
 }
@@ -124,7 +124,7 @@ function reportFor(fixture: ReturnType<typeof summary>, secondCodexStatus = "pas
     status: "pass",
     drift: entry.runtimeParity.drift,
     driftDetails: undefined,
-    oStatus: "pass",
+    aurotroneStatus: "pass",
     codexStatus: index === 1 ? secondCodexStatus : "pass",
   }));
   return {
@@ -159,7 +159,7 @@ describe("frozen QA runtime-pair validation", () => {
   it.each(["cell status", "zero skipped count"])("accepts legacy missing %s", (missing) => {
     const fixture = summary([scenario("legacy passing")]);
     if (missing === "cell status") {
-      delete fixture.scenarios[0]!.runtimeParity.cells.o.status;
+      delete fixture.scenarios[0]!.runtimeParity.cells.aurotrone.status;
       delete fixture.scenarios[0]!.runtimeParity.cells.codex.status;
     } else {
       delete (fixture.counts as { skipped?: number }).skipped;

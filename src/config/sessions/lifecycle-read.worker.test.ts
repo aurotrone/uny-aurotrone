@@ -2,11 +2,11 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { resolveSessionLifecycleTimestampsAsync } from "./lifecycle-read.js";
 import { resolveSessionLifecycleTimestamps } from "./lifecycle.js";
 import { upsertSessionEntryCore } from "./session-accessor.entry.js";
@@ -16,7 +16,7 @@ import {
 } from "./session-accessor.sqlite-transcript-write.test-support.js";
 import * as transcriptReaders from "./session-transcript-execution-read.js";
 
-const scopeFor = (state: OTestState) => ({
+const scopeFor = (state: AurotroneTestState) => ({
   agentId: "main",
   sessionId: "lifecycle-header",
   sessionKey: "agent:main:lifecycle-header",
@@ -26,10 +26,10 @@ const scopeFor = (state: OTestState) => ({
 const header = { type: "session", id: "lifecycle-header", version: 3, timestamp: "2026" };
 
 it("recovers lifecycle timestamps without caller SQL and observes foreign header commits", async () => {
-  await withOTestState({ label: "lifecycle-header-worker" }, async (state) => {
+  await withAurotroneTestState({ label: "lifecycle-header-worker" }, async (state) => {
     const scope = scopeFor(state);
     await replaceTranscriptEvents(scope, [header]);
-    await closeOAgentDatabaseByPathAsync(scope.storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
     const entry = { sessionId: scope.sessionId, updatedAt: 42, lastInteractionAt: 7 };
     const read = async (currentEntry: typeof entry & { sessionStartedAt?: number } = entry) => {
       const sql = observeHostDataSql();
@@ -65,13 +65,13 @@ it("recovers lifecycle timestamps without caller SQL and observes foreign header
 it.each(["rewrite", "close"] as const)(
   "rejects lifecycle header disclosure after an intervening %s",
   async (intervention) => {
-    await withOTestState({ label: "lifecycle-header-revocation" }, async (state) => {
+    await withAurotroneTestState({ label: "lifecycle-header-revocation" }, async (state) => {
       const scope = scopeFor(state);
       const entry = { sessionId: scope.sessionId, updatedAt: 42 };
       await upsertSessionEntryCore(scope, entry);
       await replaceTranscriptEvents(scope, [header]);
       const createReaders = transcriptReaders.createPreparedSessionTranscriptReads;
-      let closing: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+      let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
       let intercepted = false;
       const spy = vi
         .spyOn(transcriptReaders, "createPreparedSessionTranscriptReads")
@@ -89,7 +89,7 @@ it.each(["rewrite", "close"] as const)(
                   ).toBe(true);
                 } else {
                   closing = runInDetachedAsyncContext(() =>
-                    closeOAgentDatabaseByPathAsync(scope.storePath),
+                    closeAurotroneAgentDatabaseByPathAsync(scope.storePath),
                   );
                 }
               }

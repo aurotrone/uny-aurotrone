@@ -22,7 +22,7 @@ describe("mergeInstallInvocationEnv", () => {
       scenario === "forged receipt"
         ? { AUROTRONE_SECRET_EGRESS_PROXY_ENV: JSON.stringify(operator) }
         : createSecretEgressProxyEnvironment(
-            "http://o:test-token@127.0.0.1:9000",
+            "http://aurotrone:test-token@127.0.0.1:9000",
             "/state/secret-egress-proxy/gateway-test/trust-bundle.pem",
           );
     const env = mergeInstallInvocationEnv({
@@ -64,8 +64,8 @@ describe("mergeInstallInvocationEnv", () => {
     (platform, override, installed) => {
       vi.stubGlobal("process", { ...process, platform });
       const caKey = platform === "win32" ? "node_extra_ca_certs" : "NODE_EXTRA_CA_CERTS";
-      const ca = "/opt/o/corporate-ca.pem";
-      const currentCa = "/opt/o/current-shell-ca.pem";
+      const ca = "/opt/aurotrone/corporate-ca.pem";
+      const currentCa = "/opt/aurotrone/current-shell-ca.pem";
       const env = mergeInstallInvocationEnv({
         env: {
           [platform === "win32" ? "Path" : "PATH"]: "/usr/bin",

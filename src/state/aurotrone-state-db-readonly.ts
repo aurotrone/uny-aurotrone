@@ -22,38 +22,38 @@ import {
   withArtifactPreservingStateReads,
 } from "./artifact-preserving-state-reads.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  AurotroneStateDatabaseCache,
-} from "./o-state-db-cache.js";
-import { readAdmittedStateContentVersion } from "./o-state-db-content-version.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  openAuroStateDatabaseCache,
+} from "./aurotrone-state-db-cache.js";
+import { readAdmittedStateContentVersion } from "./aurotrone-state-db-content-version.js";
 import type {
-  OStateDatabaseOptions,
-  OStateSchemaReadAdmission,
-} from "./o-state-db-contract.js";
-import { assertStateFileSnapshotAllowed, isStatePostgres } from "./o-state-db-engine.js";
+  AurotroneStateDatabaseOptions,
+  AurotroneStateSchemaReadAdmission,
+} from "./aurotrone-state-db-contract.js";
+import { assertStateFileSnapshotAllowed, isStatePostgres } from "./aurotrone-state-db-engine.js";
 import {
   assertStateReadSchema,
-  openOStateReadOnlyLocation,
-  withOStateReadOnlyLocation,
-} from "./o-state-db-read-connection.js";
+  openAurotroneStateReadOnlyLocation,
+  withAurotroneStateReadOnlyLocation,
+} from "./aurotrone-state-db-read-connection.js";
 import {
-  withCachedOStateDatabaseReadOnly,
-  withMaintenanceOStateDatabaseReadOnly,
-  type ReusedOStateReadOnlyDatabase,
-} from "./o-state-db-readonly-reuse.js";
-import { isExistingOStateSchema } from "./o-state-db-schema-policy.js";
-import { existingPathOrUndefined, resolveDatabasePath } from "./o-state-db.paths.js";
+  withCachedAurotroneStateDatabaseReadOnly,
+  withMaintenanceAurotroneStateDatabaseReadOnly,
+  type ReusedAurotroneStateReadOnlyDatabase,
+} from "./aurotrone-state-db-readonly-reuse.js";
+import { isExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
+import { existingPathOrUndefined, resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 import {
-  getODatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
   hasAdmittedMaintenanceLiveAuthorityReads,
-} from "./o-state-maintenance-context.js";
-import { postgresStateReadSnapshot } from "./o-state-postgres-snapshot-context.js";
+} from "./aurotrone-state-maintenance-context.js";
+import { postgresStateReadSnapshot } from "./aurotrone-state-postgres-snapshot-context.js";
 import {
   isStateReadReply,
-  startOStateReadOperation,
-  type OStateReadCompletion,
+  startAurotroneStateReadOperation,
+  type AurotroneStateReadCompletion,
   type StateReadReply,
-} from "./o-state-read-operation.js";
+} from "./aurotrone-state-read-operation.js";
 import {
   assertRetainedReadScopeAdmission,
   bindRetainedReadScope,
@@ -61,30 +61,30 @@ import {
   readRetainedStateSnapshot,
   runRetainedReadScope,
   runSynchronousReadScope,
-} from "./o-state-read-scope.js";
-import { prepareOStateReadSnapshotSource } from "./o-state-read-snapshot-source.js";
+} from "./aurotrone-state-read-scope.js";
+import { prepareAurotroneStateReadSnapshotSource } from "./aurotrone-state-read-snapshot-source.js";
 import type {
-  OStateReadReceipt,
-  OStateReadOptions,
-  OStateReadCommand,
-  OStateReadOnlyDatabase,
+  AurotroneStateReadReceipt,
+  AurotroneStateReadOptions,
+  AurotroneStateReadCommand,
+  AurotroneStateReadOnlyDatabase,
   StateReadScopeOptions,
   RetainedReadScope,
-  OStateReadSnapshotScope,
-} from "./o-state-read.types.js";
-import { captureOStateReadWorkerContext } from "./o-state-worker-context.js";
+  AurotroneStateReadSnapshotScope,
+} from "./aurotrone-state-read.types.js";
+import { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
 
 export { isArtifactPreservingStateRead, withArtifactPreservingStateReads };
 
 const REUSE_IMAGE = { reuse: true } as const;
 const disposableStateReads = resolveGlobalSingleton(
-  Symbol.for("o.disposableStateReads"),
+  Symbol.for("aurotrone.disposableStateReads"),
   () => new AsyncLocalStorage<RetainedReadScope[]>(),
 );
 
 const stateSnapshotReads = resolveGlobalSingleton(
-  Symbol.for("o.stateSnapshotReads"),
-  () => new AsyncLocalStorage<OStateReadSnapshotScope>(),
+  Symbol.for("aurotrone.stateSnapshotReads"),
+  () => new AsyncLocalStorage<AurotroneStateReadSnapshotScope>(),
 );
 
 function exitStateReadSnapshot<T>(operation: () => T): T {
@@ -97,38 +97,38 @@ function resolveStateReadCallerSignal(): AbortSignal | undefined {
   return snapshot && signal === snapshot.work.signal ? snapshot.callerSignal : signal;
 }
 
-export function hasActiveOStateDatabaseReadSnapshot(
-  options: OStateDatabaseOptions = {},
+export function hasActiveAurotroneStateDatabaseReadSnapshot(
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   const current = stateSnapshotReads.getStore();
-  return current?.active === true && current.path === resolveOStateReadPath(options);
+  return current?.active === true && current.path === resolveAurotroneStateReadPath(options);
 }
 
-export function getActiveOStateDatabaseReadSnapshot(
-  options: OStateDatabaseOptions = {},
+export function getActiveAurotroneStateDatabaseReadSnapshot(
+  options: AurotroneStateDatabaseOptions = {},
 ): Readonly<{ location: string }> | undefined {
   const current = stateSnapshotReads.getStore();
-  return current?.path === resolveOStateReadPath(options) ? current.readSource() : undefined;
+  return current?.path === resolveAurotroneStateReadPath(options) ? current.readSource() : undefined;
 }
 
-export async function getActiveOStateDatabaseReadSnapshotAsync(
-  options: OStateDatabaseOptions = {},
+export async function getActiveAurotroneStateDatabaseReadSnapshotAsync(
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<Readonly<{ location: string }> | undefined> {
   const current = stateSnapshotReads.getStore();
-  if (current?.path !== resolveOStateReadPath(options)) {
+  if (current?.path !== resolveAurotroneStateReadPath(options)) {
     return undefined;
   }
   return current.work.track(async () => {
     await current.prepareSource?.();
     resolveStateReadCallerSignal()?.throwIfAborted();
-    return getActiveOStateDatabaseReadSnapshot(options);
+    return getActiveAurotroneStateDatabaseReadSnapshot(options);
   });
 }
 
-export async function forkActiveOStateDatabaseReadSnapshot(
-  options: OStateDatabaseOptions = {},
+export async function forkActiveAurotroneStateDatabaseReadSnapshot(
+  options: AurotroneStateDatabaseOptions = {},
 ) {
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   const current = stateSnapshotReads.getStore();
   if (current?.path !== pathname) {
     return undefined;
@@ -139,7 +139,7 @@ export async function forkActiveOStateDatabaseReadSnapshot(
   return current.work.track(() => current.forkSource(signal));
 }
 
-export async function withOStateDatabaseReadSnapshot<T>(
+export async function withAurotroneStateDatabaseReadSnapshot<T>(
   operation: () => Promise<T>,
   options: StateReadScopeOptions = {},
 ): Promise<T> {
@@ -150,12 +150,12 @@ export async function withOStateDatabaseReadSnapshot<T>(
       : (options.signal ?? inheritedSignal);
   callerSignal?.throwIfAborted();
   const postgres = isStatePostgres();
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   const current = stateSnapshotReads.getStore();
   if (current?.active && current.path === pathname) {
     return await operation();
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const live =
     isLiveStateRead() ||
     Boolean(maintenance && hasAdmittedMaintenanceLiveAuthorityReads(maintenance, pathname)) ||
@@ -170,7 +170,7 @@ export async function withOStateDatabaseReadSnapshot<T>(
   const controller = new AbortController();
   let closeSnapshotWork: ((reason: unknown) => void) | undefined;
   const run = async () => {
-    const source = await prepareOStateReadSnapshotSource({
+    const source = await prepareAurotroneStateReadSnapshotSource({
       pathname,
       env,
       postgres,
@@ -221,10 +221,10 @@ export async function withOStateDatabaseReadSnapshot<T>(
   });
 }
 
-export function recoverOStateRollbackJournalForStartup(
-  options: OStateDatabaseOptions = {},
+export function recoverAurotroneStateRollbackJournalForStartup(
+  options: AurotroneStateDatabaseOptions = {},
 ): void {
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   const current = stateSnapshotReads.getStore();
   if (current?.path === pathname) {
     assertRetainedReadScopeAdmission(pathname, [current]);
@@ -232,14 +232,14 @@ export function recoverOStateRollbackJournalForStartup(
   }
 }
 
-export async function withDisposableOStateReads<T>(
+export async function withDisposableAurotroneStateReads<T>(
   pathname: string,
   operation: () => Promise<T>,
 ): Promise<T> {
-  const resolvedPath = resolveOStateReadPath({ path: pathname });
+  const resolvedPath = resolveAurotroneStateReadPath({ path: pathname });
   const scope = createRetainedReadScope(
     resolvedPath,
-    captureOStateDatabaseReadAdmission(resolvedPath).identity,
+    captureAurotroneStateDatabaseReadAdmission(resolvedPath).identity,
   );
   return await runRetainedReadScope(scope, () =>
     disposableStateReads.run([...(disposableStateReads.getStore() ?? []), scope], operation),
@@ -250,7 +250,7 @@ function requiresArtifactPreservingSnapshot(pathname: string): boolean {
   if (isStatePostgres() || isLiveStateRead()) {
     return false;
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (maintenance && hasAdmittedMaintenanceLiveAuthorityReads(maintenance, pathname)) {
     return false;
   }
@@ -265,9 +265,9 @@ function requiresArtifactPreservingSnapshot(pathname: string): boolean {
   return required;
 }
 
-type ScopedRead = ReturnType<typeof openOStateReadOnlyLocation>;
+type ScopedRead = ReturnType<typeof openAurotroneStateReadOnlyLocation>;
 const synchronousReadSnapshots = resolveGlobalSingleton(
-  Symbol.for("o.synchronousStateReadSnapshots"),
+  Symbol.for("aurotrone.synchronousStateReadSnapshots"),
   (): { current: Map<string, ScopedRead> | undefined; currentAuthorityPath?: string } => ({
     current: undefined,
   }),
@@ -275,10 +275,10 @@ const synchronousReadSnapshots = resolveGlobalSingleton(
 
 export function withSynchronousArtifactPreservingStateSnapshot<T>(
   operation: () => T,
-  options?: { current?: OStateDatabaseOptions },
+  options?: { current?: AurotroneStateDatabaseOptions },
 ): T {
   if (options?.current) {
-    const pathname = resolveOStateReadPath(options.current);
+    const pathname = resolveAurotroneStateReadPath(options.current);
     const inherited = synchronousReadSnapshots.current;
     const inheritedAuthority = synchronousReadSnapshots.currentAuthorityPath;
     if (inherited && inheritedAuthority === pathname) {
@@ -313,29 +313,29 @@ export function withSynchronousArtifactPreservingStateSnapshot<T>(
   );
 }
 
-export function resolveOStateReadPath(options: OStateDatabaseOptions): string {
+export function resolveAurotroneStateReadPath(options: AurotroneStateDatabaseOptions): string {
   const pathname = resolveDatabasePath(options);
-  assertOStateReadPathCurrent(pathname);
+  assertAurotroneStateReadPathCurrent(pathname);
   return pathname;
 }
 
-export function assertOStateReadPathCurrent(pathname: string): void {
+export function assertAurotroneStateReadPathCurrent(pathname: string): void {
   const snapshot = stateSnapshotReads.getStore();
   const disposable = disposableStateReads.getStore();
   if (snapshot || disposable?.length) {
     assertRetainedReadScopeAdmission(pathname, [snapshot, ...(disposable ?? [])]);
   }
-  isExistingOStateSchema(pathname);
+  isExistingAurotroneStateSchema(pathname);
 }
 
-function withOStateDatabaseReadOnlyIfOpen<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
+function withAurotroneStateDatabaseReadOnlyIfOpen<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
   pathname: string,
   currentAuthority = false,
-): ReusedOStateReadOnlyDatabase<T> {
+): ReusedAurotroneStateReadOnlyDatabase<T> {
   const snapshot = stateSnapshotReads.getStore();
   if (snapshot?.active && snapshot.path === pathname) {
-    AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(
+    openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
       pathname,
       snapshot.env,
     );
@@ -352,22 +352,22 @@ function withOStateDatabaseReadOnlyIfOpen<T>(
   ) {
     return { reused: false };
   }
-  return withCachedOStateDatabaseReadOnly(
+  return withCachedAurotroneStateDatabaseReadOnly(
     operation,
     pathname,
     currentAuthority || synchronousReadSnapshots.currentAuthorityPath === pathname,
   );
 }
 
-function withFreshOStateDatabaseReadOnly<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
-  options: OStateDatabaseOptions,
+function withFreshAurotroneStateDatabaseReadOnly<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  options: AurotroneStateDatabaseOptions,
   pathname: string,
 ): T {
   const env = options.env ?? process.env;
-  AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+  openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
   if (synchronousReadSnapshots.currentAuthorityPath === pathname) {
-    const maintained = withMaintenanceOStateDatabaseReadOnly(operation, pathname);
+    const maintained = withMaintenanceAurotroneStateDatabaseReadOnly(operation, pathname);
     if (maintained.reused) {
       return maintained.value;
     }
@@ -376,7 +376,7 @@ function withFreshOStateDatabaseReadOnly<T>(
   if (readers && requiresArtifactPreservingSnapshot(pathname)) {
     let opened = readers.get(pathname);
     if (!opened) {
-      opened = openOStateReadOnlyLocation(
+      opened = openAurotroneStateReadOnlyLocation(
         pathname,
         prepareSqliteReadOnlyLocationSync(pathname, undefined, REUSE_IMAGE),
       );
@@ -392,42 +392,42 @@ function withFreshOStateDatabaseReadOnly<T>(
   const prepared = requiresArtifactPreservingSnapshot(pathname)
     ? prepareSqliteReadOnlyLocationSync(pathname, undefined, REUSE_IMAGE)
     : undefined;
-  return withOStateReadOnlyLocation(
+  return withAurotroneStateReadOnlyLocation(
     operation,
     pathname,
     prepared ?? pathname,
     undefined,
     undefined,
     undefined,
-    !isMainThread && !getODatabaseMaintenanceScope(),
+    !isMainThread && !getAurotroneDatabaseMaintenanceScope(),
   );
 }
 
-export function withOStateDatabaseReadOnly<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
-  options: OStateDatabaseOptions = {},
+export function withAurotroneStateDatabaseReadOnly<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  options: AurotroneStateDatabaseOptions = {},
 ): T {
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   if (synchronousReadSnapshots.current?.has(pathname)) {
-    return withFreshOStateDatabaseReadOnly(operation, options, pathname);
+    return withFreshAurotroneStateDatabaseReadOnly(operation, options, pathname);
   }
-  const reused = withOStateDatabaseReadOnlyIfOpen(operation, pathname);
+  const reused = withAurotroneStateDatabaseReadOnlyIfOpen(operation, pathname);
   if (reused.reused) {
     return reused.value;
   }
-  return withFreshOStateDatabaseReadOnly(operation, options, pathname);
+  return withFreshAurotroneStateDatabaseReadOnly(operation, options, pathname);
 }
 
-export function isOStateDatabaseDefinitelyAbsent(
+export function isAurotroneStateDatabaseDefinitelyAbsent(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   try {
-    const pathname = resolveOStateReadPath({ env });
+    const pathname = resolveAurotroneStateReadPath({ env });
     const snapshot = stateSnapshotReads.getStore();
     if (
       synchronousReadSnapshots.current?.has(pathname) ||
       (snapshot?.active && snapshot.path === pathname && snapshot.readSource()) ||
-      AurotroneStateDatabaseCache.getCachedOStateDatabase(pathname)?.db.isOpen
+      openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(pathname)?.db.isOpen
     ) {
       return false;
     }
@@ -442,36 +442,36 @@ export function isOStateDatabaseDefinitelyAbsent(
   }
 }
 
-export function withExistingOStateDatabaseReadOnly<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
-  options: OStateDatabaseOptions = {},
+export function withExistingAurotroneStateDatabaseReadOnly<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  options: AurotroneStateDatabaseOptions = {},
 ): T | undefined {
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   if (synchronousReadSnapshots.current?.has(pathname)) {
-    return withFreshOStateDatabaseReadOnly(operation, options, pathname);
+    return withFreshAurotroneStateDatabaseReadOnly(operation, options, pathname);
   }
-  const reused = withOStateDatabaseReadOnlyIfOpen(operation, pathname);
+  const reused = withAurotroneStateDatabaseReadOnlyIfOpen(operation, pathname);
   if (reused.reused) {
     return reused.value;
   }
   const existingPath = existingPathOrUndefined(pathname);
   return existingPath === undefined
     ? undefined
-    : withFreshOStateDatabaseReadOnly(operation, options, existingPath);
+    : withFreshAurotroneStateDatabaseReadOnly(operation, options, existingPath);
 }
 
-export function executeExistingOStateRead<Command extends OStateReadCommand>(
-  options: OStateDatabaseOptions,
+export function executeExistingAurotroneStateRead<Command extends AurotroneStateReadCommand>(
+  options: AurotroneStateDatabaseOptions,
   command: Command,
-  readOptions: OStateReadOptions = {},
+  readOptions: AurotroneStateReadOptions = {},
 ): Promise<StateReadReply<Command["type"]> | undefined> {
   const type = command.type;
   const { context, current, live, mapError } = readOptions;
-  const receipt: OStateReadReceipt = { phase: "before-read" };
-  let completion: OStateReadCompletion;
+  const receipt: AurotroneStateReadReceipt = { phase: "before-read" };
+  let completion: AurotroneStateReadCompletion;
   try {
     context?.admission.assertCurrent();
-    const execute = () => startRetainedOStateRead(options, command, receipt, readOptions);
+    const execute = () => startRetainedAurotroneStateRead(options, command, receipt, readOptions);
     const read = live
       ? () => artifactPreservingReads.run(false, () => exitStateReadSnapshot(execute))
       : current
@@ -491,10 +491,10 @@ export function executeExistingOStateRead<Command extends OStateReadCommand>(
   });
 }
 
-function startRetainedOStateRead(
-  options: OStateDatabaseOptions,
-  command: OStateReadCommand,
-  receipt: OStateReadReceipt,
+function startRetainedAurotroneStateRead(
+  options: AurotroneStateDatabaseOptions,
+  command: AurotroneStateReadCommand,
+  receipt: AurotroneStateReadReceipt,
   {
     context: capturedContext,
     signal,
@@ -505,10 +505,10 @@ function startRetainedOStateRead(
     snapshotPreparation,
     onChunk,
     onChunkAsync,
-  }: OStateReadOptions,
-): OStateReadCompletion {
+  }: AurotroneStateReadOptions,
+): AurotroneStateReadCompletion {
   const currentRead = current || live;
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   const inherited = stateSnapshotReads.getStore();
   const snapshot = inherited?.active && inherited.path === pathname ? inherited : undefined;
   const scopes: RetainedReadScope[] = [
@@ -518,7 +518,7 @@ function startRetainedOStateRead(
     ),
   ];
   const env = snapshot?.env ?? options.env;
-  const context = capturedContext ?? captureOStateReadWorkerContext({ path: pathname, env });
+  const context = capturedContext ?? captureAurotroneStateReadWorkerContext({ path: pathname, env });
   if (capturedContext) {
     if (context.admission.databasePath !== pathname) {
       throw new Error("Shared-state read context does not match its selected source");
@@ -539,7 +539,7 @@ function startRetainedOStateRead(
       ? undefined
       : synchronousReadSnapshots.current?.get(pathname)?.snapshotSource?.retain();
     const start = () =>
-      startOStateReadOperation(command, {
+      startAurotroneStateReadOperation(command, {
         pathname,
         snapshot: inheritedSource ?? snapshot?.readSource(),
         scopes,
@@ -571,7 +571,7 @@ function startRetainedOStateRead(
     }
     return start();
   };
-  const tracked = scopes.reduceRight<() => OStateReadCompletion>(
+  const tracked = scopes.reduceRight<() => AurotroneStateReadCompletion>(
     (operation, scope) => () =>
       scope.work.run(() => {
         const completion = operation();
@@ -581,7 +581,7 @@ function startRetainedOStateRead(
     run,
   );
   const maintenance = context.maintenanceScope;
-  let completion: OStateReadCompletion | undefined;
+  let completion: AurotroneStateReadCompletion | undefined;
   if (maintenance) {
     void maintenance.run(() => {
       const accepted = tracked();
@@ -600,34 +600,34 @@ function startRetainedOStateRead(
   return completion;
 }
 
-export function withExistingOStateDatabaseArtifactPreservingReadOnly<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
-  options: OStateDatabaseOptions = {},
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
+export function withExistingAurotroneStateDatabaseArtifactPreservingReadOnly<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  options: AurotroneStateDatabaseOptions = {},
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
 ): T | undefined {
   if (openStateSchemaReadAdmission) {
-    return withExistingOStateDatabaseCurrentReadOnly(
+    return withExistingAurotroneStateDatabaseCurrentReadOnly(
       operation,
       options,
       openStateSchemaReadAdmission,
     );
   }
   return withArtifactPreservingStateReads(() =>
-    withExistingOStateDatabaseReadOnly(operation, options),
+    withExistingAurotroneStateDatabaseReadOnly(operation, options),
   );
 }
 
-export function withExistingOStateDatabaseCurrentReadOnly<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
-  options: OStateDatabaseOptions & {
+export function withExistingAurotroneStateDatabaseCurrentReadOnly<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  options: AurotroneStateDatabaseOptions & {
     allowNativeRead?: true;
   } = {},
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
 ): T | undefined {
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   return exitStateReadSnapshot(() => {
     if (!openStateSchemaReadAdmission) {
-      const reused = withOStateDatabaseReadOnlyIfOpen(operation, pathname, true);
+      const reused = withAurotroneStateDatabaseReadOnlyIfOpen(operation, pathname, true);
       if (reused.reused) {
         return reused.value;
       }
@@ -635,7 +635,7 @@ export function withExistingOStateDatabaseCurrentReadOnly<T>(
     if (existingPathOrUndefined(pathname) === undefined) {
       return undefined;
     }
-    AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(
+    openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
       pathname,
       options.env ?? process.env,
     );
@@ -646,7 +646,7 @@ export function withExistingOStateDatabaseCurrentReadOnly<T>(
     if (!directRead) {
       assertStateFileSnapshotAllowed();
     }
-    return withOStateReadOnlyLocation(
+    return withAurotroneStateReadOnlyLocation(
       operation,
       pathname,
       directRead ? pathname : prepareSqliteReadOnlyLocationSync(pathname, undefined, REUSE_IMAGE),
@@ -655,25 +655,25 @@ export function withExistingOStateDatabaseCurrentReadOnly<T>(
   });
 }
 
-export function withExistingOStateDatabaseArtifactPreservingReadOnlyAsync<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
-  options: OStateDatabaseOptions = {},
+export function withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<T | undefined> {
   return withArtifactPreservingStateReads(async () => {
-    const pathname = resolveOStateReadPath(options);
+    const pathname = resolveAurotroneStateReadPath(options);
     const snapshot = stateSnapshotReads.getStore();
     if (snapshot?.path === pathname && snapshot.prepareSource && !isStatePostgres()) {
       return snapshot.work.track(async () => {
         await snapshot.prepareSource!();
         resolveStateReadCallerSignal()?.throwIfAborted();
         const reused = withEngineStoreAdmission(() =>
-          withOStateDatabaseReadOnlyIfOpen(operation, pathname),
+          withAurotroneStateDatabaseReadOnlyIfOpen(operation, pathname),
         );
         return reused.reused ? reused.value : undefined;
       });
     }
     const reused = withEngineStoreAdmission(() =>
-      withOStateDatabaseReadOnlyIfOpen(operation, pathname),
+      withAurotroneStateDatabaseReadOnlyIfOpen(operation, pathname),
     );
     if (reused.reused) {
       return reused.value;
@@ -682,10 +682,10 @@ export function withExistingOStateDatabaseArtifactPreservingReadOnlyAsync<T>(
       return undefined;
     }
     const env = options.env ?? process.env;
-    AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+    openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
     if (!requiresArtifactPreservingSnapshot(pathname)) {
       return withEngineStoreAdmission(() =>
-        withOStateReadOnlyLocation(operation, pathname, pathname),
+        withAurotroneStateReadOnlyLocation(operation, pathname, pathname),
       );
     }
     const prepared = await prepareSqliteReadOnlyLocation(pathname, {
@@ -693,29 +693,29 @@ export function withExistingOStateDatabaseArtifactPreservingReadOnlyAsync<T>(
       reuse: true,
     });
     try {
-      AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+      openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
     } catch (error) {
       prepared.cleanup();
       throw error;
     }
     return withEngineStoreAdmission(() =>
-      withOStateReadOnlyLocation(operation, pathname, prepared),
+      withAurotroneStateReadOnlyLocation(operation, pathname, prepared),
     );
   });
 }
 
-export function readCurrentOStateDatabaseContentVersion(
-  options: OStateDatabaseOptions = {},
+export function readCurrentAurotroneStateDatabaseContentVersion(
+  options: AurotroneStateDatabaseOptions = {},
 ): string | undefined {
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   const env = options.env ?? process.env;
   return exitStateReadSnapshot(() => readAdmittedStateContentVersion(pathname, env));
 }
 
-export function withCurrentOStateReadScope<T>(
-  options: OStateDatabaseOptions,
+export function withCurrentAurotroneStateReadScope<T>(
+  options: AurotroneStateDatabaseOptions,
   operation: (pathname: string) => T,
 ): T {
-  const pathname = resolveOStateReadPath(options);
+  const pathname = resolveAurotroneStateReadPath(options);
   return exitStateReadSnapshot(() => operation(pathname));
 }

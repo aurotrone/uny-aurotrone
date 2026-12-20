@@ -1,4 +1,4 @@
-import { createPluginStateKeyedStoreV2ForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FaceTimeHelperPeer } from "../src/helper-rpc.js";
 import {

@@ -3,8 +3,8 @@ import { fetchRadiusCatalog } from "./catalog.js";
 import { catalogModel } from "./test-support.js";
 
 const fetchGuard = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchGuard,
 }));
 

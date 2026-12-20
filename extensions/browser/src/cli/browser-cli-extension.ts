@@ -1,9 +1,9 @@
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Command } from "commander";
-import { runCommandWithRuntime, theme } from "o/plugin-sdk/cli-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { defaultRuntime, info } from "o/plugin-sdk/runtime-env";
+import { runCommandWithRuntime, theme } from "aurotrone/plugin-sdk/cli-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { defaultRuntime, info } from "aurotrone/plugin-sdk/runtime-env";
 import {
   resolveBrowserConfig,
   resolveFirstExtensionProfileName,
@@ -279,7 +279,7 @@ export function registerBrowserExtensionCommands(
   extension
     .command("uninstall-store")
     .description(
-      "Remove O-owned Store install requests; Chrome may remove the extension on restart",
+      "Remove Aurotrone-owned Store install requests; Chrome may remove the extension on restart",
     )
     .option("--json", "Print a machine-readable removal report")
     .action(async (opts, command) => {
@@ -310,7 +310,7 @@ export function registerBrowserExtensionCommands(
 
   extension
     .command("uninstall-host")
-    .description("Remove only O-owned Chrome native-host registrations")
+    .description("Remove only Aurotrone-owned Chrome native-host registrations")
     .option("--native-host-executable <path>", "Local self-contained Windows bootstrap executable")
     .option("--browser-profile <name>", "Local extension profile")
     .option("--remove-store", "Remove owned Windows Store requests before native registration")

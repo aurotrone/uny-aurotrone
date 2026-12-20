@@ -14,23 +14,23 @@ import {
   redeemDevicePairingJoinCodeInWorker,
 } from "./device-pairing-join-code.worker.js";
 import {
-  approveOIdNodeInWorker,
-  consumeOIdNodePairingInWorker,
-  removeOIdNodePairingsInWorker,
-  setOIdMemberOperatorGrantInWorker,
-} from "./device-pairing-o-id.worker.js";
+  approveAurotroneIdNodeInWorker,
+  consumeAurotroneIdNodePairingInWorker,
+  removeAurotroneIdNodePairingsInWorker,
+  setAurotroneIdMemberOperatorGrantInWorker,
+} from "./device-pairing-aurotrone-id.worker.js";
 import * as tokens from "./device-pairing-tokens.kernel.js";
 
 export const devicePairingOperations = {
-  "devicePairing.approveOIdNode": devicePairingMutation(
-    (input: Parameters<typeof approveOIdNodeInWorker>[1], { database }) =>
-      approveOIdNodeInWorker(database.db, input),
+  "devicePairing.approveAurotroneIdNode": devicePairingMutation(
+    (input: Parameters<typeof approveAurotroneIdNodeInWorker>[1], { database }) =>
+      approveAurotroneIdNodeInWorker(database.db, input),
   ),
-  "devicePairing.removeOIdNodes": devicePairingMutation(
-    removeOIdNodePairingsInWorker,
+  "devicePairing.removeAurotroneIdNodes": devicePairingMutation(
+    removeAurotroneIdNodePairingsInWorker,
   ),
-  "devicePairing.setOIdMemberGrant": devicePairingMutation(
-    setOIdMemberOperatorGrantInWorker,
+  "devicePairing.setAurotroneIdMemberGrant": devicePairingMutation(
+    setAurotroneIdMemberOperatorGrantInWorker,
   ),
   "devicePairing.registerJoinCode": devicePairingMutation(
     (input: Parameters<typeof registerDevicePairingJoinCodeInWorker>[1], { database }) =>
@@ -145,7 +145,7 @@ export const devicePairingOperations = {
     (input: Parameters<typeof tokens.ensureDeviceTokenInWorker>[0], { database }) => {
       const token = tokens.ensureDeviceTokenInWorker(input);
       if (token?.role === "node" && token.approval) {
-        consumeOIdNodePairingInWorker(database.db, token.approval);
+        consumeAurotroneIdNodePairingInWorker(database.db, token.approval);
       }
       return token;
     },

@@ -62,7 +62,7 @@ function history() {
               : { command: `printf 'step ${step} check ${call + 1} complete'` },
           },
         ],
-        { stopReason: "toolUse", __o: { runId } },
+        { stopReason: "toolUse", __aurotrone: { runId } },
       );
       const lines = Array.from(
         { length: 8 + ((turn + call) % 20) },
@@ -77,7 +77,7 @@ function history() {
               : `step ${step} check ${call + 1} complete\nchecked ${2 + (turn % 7)} files\nexit 0`,
           ),
         ],
-        { toolCallId: id, toolName: read ? "read" : "exec", isError: false, __o: { runId } },
+        { toolCallId: id, toolName: read ? "read" : "exec", isError: false, __aurotrone: { runId } },
       );
     }
     let answer = `Answer ${step}: ${prose[turn % 4]}\n\n`;
@@ -93,7 +93,7 @@ function history() {
         ? `- ${prose[(turn + part) % 4]}\n- ${prose[(turn + part + 1) % 4]}`
         : prose[(turn + part) % 4]!.repeat(1 + ((turn + part) % 3)),
     ).join("\n\n");
-    add("assistant", [text(answer)], { stopReason: "stop", __o: { runId } });
+    add("assistant", [text(answer)], { stopReason: "stop", __aurotrone: { runId } });
   }
   return messages;
 }
@@ -180,7 +180,7 @@ suite.define(() => {
             content: `Notebook entry ${index + 1}.`,
           }));
           const reply = "The notebook is ready.";
-          const run = { __o: { runId: "notebook" } };
+          const run = { __aurotrone: { runId: "notebook" } };
           await installMockGateway(page, {
             historyMessages: [
               ...notes.slice(0, 10),
@@ -289,7 +289,7 @@ suite.define(() => {
           const channel = new MessageChannel();
           channel.port1.addEventListener("message", () => {
             const view = element.getBoundingClientRect();
-            const footer = element.closest("o-chat-pane")?.querySelector(".chat-footer");
+            const footer = element.closest("aurotrone-chat-pane")?.querySelector(".chat-footer");
             const footerBox = footer?.getBoundingClientRect();
             const footerTop = footerBox?.height ? footerBox.top : view.bottom;
             const blocks: Record<string, number> = {};

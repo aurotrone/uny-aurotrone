@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { resolveStateDir } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { shouldRejectHardlinkedPluginFiles } from "../../plugins/hardlink-policy.js";
@@ -153,7 +153,7 @@ export function loadSkillRootRecords(
     source: string;
     pluginId?: string;
     worktree?: boolean;
-    config?: OConfig;
+    config?: AurotroneConfig;
     rejectHardlinks?: boolean;
     mode?: "audit";
     terminal?: true;
@@ -193,7 +193,7 @@ export function loadSkillRootRecords(
     });
   const allowedSymlinkTargetRealPaths = resolveAllowedSkillSymlinkTargetRealPaths(params.config);
   const unlimitedDirectSkills =
-    params.source === "o-workshop" && params.pluginId === "skill-workshop";
+    params.source === "aurotrone-workshop" && params.pluginId === "skill-workshop";
   const discovered = discoverSkillCandidates({
     dir: params.dir,
     source: params.source,
@@ -409,7 +409,7 @@ function selectPluginEntries(
 
 export function loadWorkspaceSkillSourceEntries(
   plan: WorkspaceSkillSourcePlan,
-  config?: OConfig,
+  config?: AurotroneConfig,
   batch?: SkillSourceReadBatch,
 ): WorkspaceSkillSources["entries"] {
   const grouped = new Map<string, WorkspaceSkillSources["entries"]>();
@@ -520,7 +520,7 @@ export function loadWorkspaceSkillSourceEntries(
       pluginSkillRoots,
       uncoveredTargets,
       directLinkNames,
-      source: "o-extra",
+      source: "aurotrone-extra",
       limits: resolveSkillDiscoveryLimits(config),
     };
     const generated = readSource(batch, ["generated", input], () =>
@@ -553,7 +553,7 @@ export function loadWorkspaceSkillSourceEntries(
 
 export function loadExecutionSkillEntries(
   executionWorkspaceDir: string,
-  config?: OConfig,
+  config?: AurotroneConfig,
   batch?: SkillSourceReadBatch,
 ): SkillEntry[] {
   return resolveWorkspaceSkillDirectories(executionWorkspaceDir).flatMap((root) => {

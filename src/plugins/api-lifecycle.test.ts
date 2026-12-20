@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { buildPluginApi } from "./api-builder.js";
 import { runPluginRegistration } from "./api-lifecycle.js";
 import type { PluginRuntime } from "./runtime/types.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 function createPluginApi(handlers: Parameters<typeof buildPluginApi>[0]["handlers"] = {}) {
   return buildPluginApi({
@@ -83,7 +83,7 @@ it.each<[string, unknown, boolean]>([
     const output = { forwarded: true };
     const handler = vi.fn(async () => output);
     const path = methodName.split(".");
-    const invoke = (api: OPluginApi) => {
+    const invoke = (api: AurotronePluginApi) => {
       const method = path.reduce<unknown>(
         (value, key) => (value && typeof value === "object" ? Reflect.get(value, key) : undefined),
         api,

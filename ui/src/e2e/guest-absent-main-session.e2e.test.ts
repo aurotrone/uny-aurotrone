@@ -21,7 +21,7 @@ suite.define(() => {
       methodResponses: { "chat.startup": absentHistory, "chat.history": absentHistory },
     });
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, mainKey));
-    const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+    const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
     const composer = pane.locator(".agent-chat__composer-combobox > textarea");
     await expect.poll(() => composer.isEditable()).toBe(true);
     await composer.fill("Hello from a member.");

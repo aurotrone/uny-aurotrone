@@ -15,20 +15,20 @@ import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-p
 import { createLegacyDatabaseFixture } from "../infra/state-migrations.media-persistence.test-support.js";
 import { reconstructAgentDeletionJournal } from "./agent-deletion-journal-recovery.js";
 import {
-  closeOAgentDatabasesForTest as closeAgentDbsForTest,
-  ensureOAgentDatabaseSchema as ensureAgentSchema,
-  openOAgentDatabase as openAgentDb,
-} from "./o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath as incognitoSqlitePath } from "./o-agent-db.paths.js";
-import { prepareStateDatabaseInitialization } from "./o-state-db-initialization.js";
+  closeAurotroneAgentDatabasesForTest as closeAgentDbsForTest,
+  ensureAurotroneAgentDatabaseSchema as ensureAgentSchema,
+  openAurotroneAgentDatabase as openAgentDb,
+} from "./aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath as incognitoSqlitePath } from "./aurotrone-agent-db.paths.js";
+import { prepareStateDatabaseInitialization } from "./aurotrone-state-db-initialization.js";
 import {
-  closeOStateDatabaseForTest as closeStateDbForTest,
-  initializeNativeOStateDatabase as initializeNativeState,
-  openOStateDatabase as openStateDb,
-  runOStateWriteTransaction as writeState,
-  withOStateStartupMigrationCheckpointDatabase as withCheckpoint,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath as stateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest as closeStateDbForTest,
+  initializeNativeAurotroneStateDatabase as initializeNativeState,
+  openAurotroneStateDatabase as openStateDb,
+  runAurotroneStateWriteTransaction as writeState,
+  withAurotroneStateStartupMigrationCheckpointDatabase as withCheckpoint,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 afterEach(() => {
   closeAgentDbsForTest();
@@ -142,7 +142,7 @@ it("ignores a reconstructed reindex-lock hold while still reporting a missing re
   lock.exec("CREATE TABLE coordination (id INTEGER)");
   const missingPath = path.join(
     env.AUROTRONE_STATE_DIR,
-    "agents/o/agent/o-agent.sqlite",
+    "agents/aurotrone/agent/aurotrone-agent.sqlite",
   );
   reconstruct(env, lockPath);
 
@@ -163,7 +163,7 @@ it("ignores a reconstructed reindex-lock hold while still reporting a missing re
 it("preserves independently managed external agent bytes when history is reconstructed", () => {
   const env = makeEnv();
   const agentDir = tempDirs.make("journal-independent-external-");
-  const pathname = path.join(agentDir, "o-agent.sqlite");
+  const pathname = path.join(agentDir, "aurotrone-agent.sqlite");
   openStateDb({ env });
   fs.mkdirSync(agentDir, { recursive: true });
   using db = new DatabaseSync(pathname);
@@ -293,7 +293,7 @@ it.each(["empty-agent-wal", "unresolved-storage-env"] as const)(
   (source) => {
     const env = makeEnv();
     if (source === "empty-agent-wal") {
-      const pathname = path.join(env.AUROTRONE_STATE_DIR, "agents/main/agent/o-agent.sqlite");
+      const pathname = path.join(env.AUROTRONE_STATE_DIR, "agents/main/agent/aurotrone-agent.sqlite");
       fs.mkdirSync(path.dirname(pathname), { recursive: true });
       fs.writeFileSync(pathname, "");
       fs.writeFileSync(`${pathname}-wal`, Buffer.alloc(64));
@@ -317,7 +317,7 @@ it("retains selected storage environment when an agent lease opens shared state"
     STORE_ROOT: path.join(root, "retained"),
   };
   fs.mkdirSync(env.STORE_ROOT);
-  const retained = path.join(env.STORE_ROOT, "o-agent.sqlite");
+  const retained = path.join(env.STORE_ROOT, "aurotrone-agent.sqlite");
   const database = new DatabaseSync(retained);
   database.exec(
     "CREATE TABLE retained_history (value TEXT); INSERT INTO retained_history VALUES ('kept')",

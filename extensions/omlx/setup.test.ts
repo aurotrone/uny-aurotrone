@@ -1,21 +1,21 @@
-import type { ProviderAppGuidedSetupContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderAppGuidedSetupContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createQueuedWizardPrompter,
   createNonExitingRuntimeEnv,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   applyProviderAuthConfigPatch,
   buildApiKeyCredential,
   ensureAuthProfileStoreAsync,
-  type OConfig,
-} from "o/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import type {
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderCatalogContext,
-} from "o/plugin-sdk/provider-setup";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/provider-setup";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import {
   configureOmlxInteractive,
@@ -29,7 +29,7 @@ import {
 
 const modelId = "mlx-community/Qwen3-4B-Instruct-4bit";
 const localUrl = "http://127.0.0.1:8000/v1";
-function configWithProvider(overrides: Partial<ModelProviderConfig>): OConfig {
+function configWithProvider(overrides: Partial<ModelProviderConfig>): AurotroneConfig {
   return { models: { providers: { omlx: { baseUrl: localUrl, models: [], ...overrides } } } };
 }
 
@@ -88,7 +88,7 @@ function interactiveContext(key = "", baseUrl = `${localUrl}/`): ProviderAuthCon
 }
 
 function nonInteractiveContext(
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ): ProviderAuthMethodNonInteractiveContext {
   return {
     authChoice: "omlx",
@@ -103,7 +103,7 @@ function nonInteractiveContext(
   };
 }
 
-async function expectSetupFailure(expected: RegExp, config: OConfig = {}) {
+async function expectSetupFailure(expected: RegExp, config: AurotroneConfig = {}) {
   const interactive = { ...interactiveContext(), config };
   const failure = configureOmlxInteractive(interactive);
   await expect(failure).rejects.toThrow(expected);
@@ -134,7 +134,7 @@ describe("oMLX setup through the inference catalog", () => {
     const fetchMock = fixture();
     vi.stubEnv("OMLX_API_KEY", envKey);
     vi.stubEnv("OMLX_MISSING_KEY", undefined);
-    await withOTestState({ label: "omlx-setup-profile" }, async (state) => {
+    await withAurotroneTestState({ label: "omlx-setup-profile" }, async (state) => {
       await state.writeAuthProfiles({
         version: 1,
         profiles: {
@@ -377,7 +377,7 @@ describe("oMLX setup through the inference catalog", () => {
       } as const;
       vi.stubEnv("OMLX_API_KEY", ambientKey);
       vi.stubEnv(selectedRef.id, selectedKey);
-      await withOTestState({ label: "omlx-initial-credential" }, async (state) => {
+      await withAurotroneTestState({ label: "omlx-initial-credential" }, async (state) => {
         const expectedCredential = {
           type: "api_key",
           provider: "omlx",
@@ -393,7 +393,7 @@ describe("oMLX setup through the inference catalog", () => {
             "omlx:default": { type: "api_key", provider: "omlx", key: "other-agent-key" },
           },
         });
-        let config: OConfig;
+        let config: AurotroneConfig;
         if (mode === "interactive") {
           const ctx = interactiveContext(selectedKey);
           ctx.agentDir = agentDir;
@@ -687,7 +687,7 @@ describe("oMLX setup through the inference catalog", () => {
     fixture([
       { id: modelId, model_type: "llm", max_model_len: 32_768, parameterCount: 4_000_000_000 },
     ]);
-    const config: OConfig = { models: { mode: "replace" } };
+    const config: AurotroneConfig = { models: { mode: "replace" } };
     const live = await discoverOmlxProvider(catalogContext());
     assert(live && "provider" in live);
     expect(live.provider.models).toMatchObject([{ id: modelId, parameterCount: 4_000_000_000 }]);

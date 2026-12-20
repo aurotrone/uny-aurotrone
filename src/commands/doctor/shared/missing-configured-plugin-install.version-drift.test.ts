@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { parseRegistryNpmSpec } from "../../../infra/npm-registry-spec.js";
 import {
@@ -93,7 +93,7 @@ function createDriftedInstalls({
   installedVersion = oldVersion,
   packages = defaultPackages,
 }) {
-  const stateDir = tempDirs.make("o-doctor-plugin-version-drift-");
+  const stateDir = tempDirs.make("aurotrone-doctor-plugin-version-drift-");
   const env = {
     ...testEnv,
     AUROTRONE_STATE_DIR: stateDir,
@@ -105,7 +105,7 @@ function createDriftedInstalls({
     fs.mkdirSync(installPath, { recursive: true });
     writePackage(installPath, packageName, installedVersion);
     fs.writeFileSync(path.join(installPath, "index.js"), "export default function register() {}\n");
-    writePluginJson(installPath, "o.plugin.json", { id, configSchema: { type: "object" } });
+    writePluginJson(installPath, "aurotrone.plugin.json", { id, configSchema: { type: "object" } });
     records[id] = {
       source: "npm",
       spec: `${packageName}@${installedVersion}`,
@@ -116,7 +116,7 @@ function createDriftedInstalls({
       installPath,
     };
   }
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     update: { channel: hostVersion.includes("-beta.") ? "beta" : "stable" },
     plugins: {
       allow: Object.keys(records),

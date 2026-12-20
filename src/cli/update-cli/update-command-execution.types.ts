@@ -11,7 +11,7 @@ import type {
 import type { UpdateRecoveryFence } from "../../infra/update-run-recovery.js";
 import type { UpdateRunWriteOptions } from "../../infra/update-run-write.async.js";
 import type { UpdateStepProgress } from "../../infra/update-runner-types.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import type { StagedPackageInstallUpdate } from "./update-command-package.js";
 import type { ManagedServiceRootRedirect } from "./update-command-service-context-types.js";
@@ -52,7 +52,7 @@ export type MutableUpdateExecutionParams = {
   packageInstallEnv?: NodeJS.ProcessEnv;
   stagedPackage?: StagedPackageInstallUpdate;
   packageTargetVersion?: string;
-  packageTargetSchemaVersions?: OSchemaVersions;
+  packageTargetSchemaVersions?: AurotroneSchemaVersions;
   packageUpdateNodeRunner?: string;
   packageActivationRuntime?: PackageActivationRuntime;
   managedServiceNodeRunner?: string;

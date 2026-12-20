@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { registerTelegramNativeCommands } from "./src/bot-native-commands.js";
 import {
   createCommandBot,
@@ -13,7 +13,7 @@ import { setTelegramRuntime } from "./src/runtime.js";
 import { clearTelegramRuntimeForTest } from "./src/runtime.test-support.js";
 
 export async function createTelegramNativeCommandTestDriver(options: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: PluginRuntime;
 }) {
   resetNativeCommandMenuMocks();

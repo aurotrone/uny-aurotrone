@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { FeatureClient, FeatureOutput } from "o/plugin-sdk/feature-contract";
+import type { FeatureClient, FeatureOutput } from "aurotrone/plugin-sdk/feature-contract";
 import { afterEach, expect, it, vi } from "vitest";
 import type { FullOutputContract } from "./contract.js";
 import { originalDownload } from "./evidence-view.js";

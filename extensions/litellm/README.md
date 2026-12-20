@@ -21,5 +21,5 @@ Refresh the proxy's catalog with
 The proxy owns upstream credentials and model availability. Installing this
 plugin does not start a proxy.
 
-See the [LiteLLM guide](https://docs.o.ai/providers/litellm) for endpoint,
+See the [LiteLLM guide](https://docs.aurotrone.ai/providers/litellm) for endpoint,
 image generation, and routing setup.

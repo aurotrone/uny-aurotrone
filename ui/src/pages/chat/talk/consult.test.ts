@@ -119,7 +119,7 @@ describe("RealtimeTalkSession consult handoff", () => {
     expect(request).toHaveBeenCalledWith("talk.client.toolCall", {
       sessionKey: "agent:main:main",
       voiceSessionId: "voice-1",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       callId: "call-1",
       args: { question: "Are the basement lights off?" },
     });

@@ -1,5 +1,5 @@
 import { tryResolveAmbientOwnerAgentId } from "../../../agents/agent-scope-config.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { listAvailableManifestContractValues } from "../../../plugins/manifest-contract-eligibility.js";
 import type { PluginMetadataSnapshot } from "../../../plugins/plugin-metadata-snapshot.types.js";
@@ -50,7 +50,7 @@ export async function resolveCatalogProviderSelection<T extends { provider: { id
 export type TalkTranscriptionMetadata = Pick<PluginMetadataSnapshot, "index" | "plugins">;
 
 export async function buildTalkTranscriptionCatalog(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   onReadinessError: (error: unknown) => false,
   metadata?: Promise<TalkTranscriptionMetadata | undefined>,

@@ -7,7 +7,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type {
   WorkerDesktopEndpoint,
   WorkerNodeEnrollment,
@@ -15,12 +15,12 @@ import type {
   WorkerSshEndpoint,
 } from "../../plugins/types.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import type { WorkerInstallationArtifact } from "./bundle.js";
@@ -60,24 +60,24 @@ export const DESKTOP: WorkerDesktopEndpoint = {
   apps: [
     {
       id: "browser",
-      executablePath: "/usr/local/bin/o-worker-browser",
+      executablePath: "/usr/local/bin/aurotrone-worker-browser",
       cdpPort: 9222,
     },
-    { id: "terminal", executablePath: "/usr/local/bin/o-worker-terminal" },
+    { id: "terminal", executablePath: "/usr/local/bin/aurotrone-worker-terminal" },
   ],
 };
 export const BUNDLE_HASH = "a".repeat(64);
 export const BOOTSTRAP_RECEIPT = {
   bundleHash: BUNDLE_HASH,
-  oVersion: "2026.7.2",
+  aurotroneVersion: "2026.7.2",
   protocolFeatures: [],
 };
 export const NODE_BOOTSTRAP: WorkerNodeEnrollment["nodeBootstrap"] = {
-  url: `https://gateway.example.test/__o__/worker-bootstrap/artifacts/${"b".repeat(64)}`,
+  url: `https://gateway.example.test/__aurotrone__/worker-bootstrap/artifacts/${"b".repeat(64)}`,
   token: "t".repeat(43),
   sha256: "b".repeat(64),
   bytes: 1,
-  oVersion: "2026.8.1",
+  aurotroneVersion: "2026.8.1",
   enabledPluginIds: ["runtime-plugin"],
 };
 export const BUNDLE_ARTIFACT: Extract<WorkerInstallationArtifact, { install: "bundle" }> = {
@@ -93,7 +93,7 @@ export const NPM_ARTIFACT: WorkerInstallationArtifact = {
   protocolFeatures: [],
   install: "npm",
   packageIntegrity: `sha512-${Buffer.alloc(64).toString("base64")}`,
-  packageSpec: "o@2026.7.2",
+  packageSpec: "aurotrone@2026.7.2",
 };
 export const CREDENTIAL = ["worker", "credential", "fixture"].join("-");
 const LIVE_EVENT_ACK = { ok: true as const, result: { ackedSeq: 1 } };
@@ -106,10 +106,10 @@ type LiveOpts = Partial<Pick<LiveEventRequest, "lastAckedSeq" | "runEpoch" | "ru
 
 export const testState = {} as {
   root: string;
-  stateDb: OStateDatabase;
+  stateDb: AurotroneStateDatabase;
   store: WorkerEnvironmentStore;
   service: WorkerEnvironmentService | undefined;
-  config: OConfig;
+  config: AurotroneConfig;
   nowMs: number;
   providersEnabled: boolean;
   releaseTurnOwners: Array<() => void | Promise<void>>;
@@ -118,7 +118,7 @@ export const testState = {} as {
 };
 
 async function openWorkerEnvironmentStore() {
-  testState.stateDb = openOStateDatabase({
+  testState.stateDb = openAurotroneStateDatabase({
     env: { AUROTRONE_STATE_DIR: testState.root },
   });
   testState.store = await createWorkerEnvironmentStore({
@@ -128,12 +128,12 @@ async function openWorkerEnvironmentStore() {
 }
 
 export function setupWorkerEnvironmentServiceSuite(
-  configureConfig?: (config: OConfig, root: string) => void,
+  configureConfig?: (config: AurotroneConfig, root: string) => void,
 ) {
   beforeEach(async () => {
     testState.releaseTurnOwners = [];
     testState.root = await fs.mkdtemp(
-      path.join(await fs.realpath(os.tmpdir()), "o-worker-service-"),
+      path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-service-"),
     );
     testState.nowMs = 1_000;
     testState.providersEnabled = true;
@@ -152,7 +152,7 @@ export function setupWorkerEnvironmentServiceSuite(
     );
     testState.bootstrapWorker = vi.fn(async ({ installation }) => ({
       bundleHash: installation.bundleHash,
-      oVersion: installation.oVersion,
+      aurotroneVersion: installation.aurotroneVersion,
       protocolFeatures: [...installation.protocolFeatures],
     }));
   });
@@ -168,13 +168,13 @@ export function setupWorkerEnvironmentServiceSuite(
       clearRuntimeConfigSnapshot();
     }
     await cleanupSessionStateForTest({ stateDir: testState.root });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(testState.root, { recursive: true, force: true });
   });
 
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   });
 }
 
@@ -188,8 +188,8 @@ export function getDevelopmentProfile() {
 export async function reopenWorkerEnvironmentStore() {
   await testState.service?.stop();
   testState.service = undefined;
-  await closeOStateDatabaseByPathAsync(testState.stateDb.path);
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseByPathAsync(testState.stateDb.path);
+  closeAurotroneStateDatabaseForTest();
   await openWorkerEnvironmentStore();
 }
 

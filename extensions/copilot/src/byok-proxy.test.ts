@@ -1,14 +1,14 @@
 import { request as httpRequest } from "node:http";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCopilotByokProxy } from "./byok-proxy.js";
 import { resolveCopilotProvider } from "./provider-bridge.js";
 
 const ssrfRuntimeMock = vi.hoisted(() => ({ fetchWithSsrFGuard: vi.fn() }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: ssrfRuntimeMock.fetchWithSsrFGuard,
 }));
 
@@ -16,7 +16,7 @@ function getProxyCredentialHeader(headers: Record<string, string>): [string, str
   return expectDefined(
     Object.entries(headers).find(
       ([name, value]) =>
-        /^x-o-copilot-byok-[a-f0-9]{24}$/.test(name) && /^[a-f0-9]{24}$/.test(value),
+        /^x-aurotrone-copilot-byok-[a-f0-9]{24}$/.test(name) && /^[a-f0-9]{24}$/.test(value),
     ),
     "proxy credential header",
   );
@@ -129,8 +129,8 @@ describe("createCopilotByokProxy", () => {
 
   it("preserves binary request bytes across a redirect", async () => {
     const { fetchWithSsrFGuard } = await vi.importActual<
-      typeof import("o/plugin-sdk/ssrf-runtime")
-    >("o/plugin-sdk/ssrf-runtime");
+      typeof import("aurotrone/plugin-sdk/ssrf-runtime")
+    >("aurotrone/plugin-sdk/ssrf-runtime");
     ssrfRuntimeMock.fetchWithSsrFGuard.mockImplementation(fetchWithSsrFGuard);
     const clientFetch = globalThis.fetch;
     const received: Buffer[] = [];
@@ -261,7 +261,7 @@ describe("createCopilotByokProxy", () => {
     async (authHeader) => {
       mockResponse("azure-ok");
       const configuredHeaders = {
-        "X-O-Copilot-Byok-Proxy-Token": "configured-value",
+        "X-Aurotrone-Copilot-Byok-Proxy-Token": "configured-value",
         "X-Trace": "test",
       };
       const proxy = await startProxy(
@@ -282,7 +282,7 @@ describe("createCopilotByokProxy", () => {
       expectUpstream("https://example.openai.azure.com/openai/v1/responses?trace=request", {
         "accept-encoding": "identity",
         ...(authHeader ? {} : { "api-key": "azure-key" }),
-        "x-o-copilot-byok-proxy-token": "configured-value",
+        "x-aurotrone-copilot-byok-proxy-token": "configured-value",
         "x-trace": "test",
       });
       expect(upstreamRequest().init.headers).not.toHaveProperty(proxyCredentialHeader);

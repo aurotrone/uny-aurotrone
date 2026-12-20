@@ -1,4 +1,4 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { BrowserRouteContext } from "../server-context.js";
 

@@ -4,8 +4,8 @@ import { azLoginDeviceCodeWithOptions } from "./cli.js";
 
 const runUtf8CommandWithTimeoutMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return { ...actual, runUtf8CommandWithTimeout: runUtf8CommandWithTimeoutMock };
 });
 

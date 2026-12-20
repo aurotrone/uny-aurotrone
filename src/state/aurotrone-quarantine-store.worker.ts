@@ -4,7 +4,7 @@ import {
 } from "../infra/sqlite-worker-identity.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { currentSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-settlement.js";
-import { recordODatabaseQuarantine } from "./o-quarantine-store.js";
+import { recordAurotroneDatabaseQuarantine } from "./aurotrone-quarantine-store.js";
 import type { WorkerOperationContext } from "./worker-operation-registry.js";
 
 export const quarantineOperations = {
@@ -26,7 +26,7 @@ export const quarantineOperations = {
       );
     };
     context.open();
-    recordODatabaseQuarantine(input.pathname, input.reason, {
+    recordAurotroneDatabaseQuarantine(input.pathname, input.reason, {
       env: context.stateOptions().env,
       assertCurrent: () =>
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined }),

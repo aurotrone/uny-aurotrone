@@ -3,12 +3,12 @@ import { createDueIsolatedJob } from "../../../test/helpers/cron/service-regress
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { runWithSqliteWorkerStateContext as withWorkerState } from "../../infra/sqlite-worker-state-context.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { readCronRunHistoryPageForTests } from "../run-history.test-support.js";
 import { claimCronRecoveryReceipt } from "../service/run-recovery.test-support.js";
@@ -30,7 +30,7 @@ type Outcome =
   CronRuntimeWorkerOperations["cron.finalizeRuns"]["input"]["snapshot"]["outcomes"][number];
 const notRequested = { status: "not-requested" } as const;
 const finalize = (
-  database: ReturnType<typeof openOStateDatabase>,
+  database: ReturnType<typeof openAurotroneStateDatabase>,
   storeKey: string,
   endedAt: number,
   outcome: Omit<Outcome, "jobId" | "startedAt" | "endedAt">,
@@ -57,7 +57,7 @@ function finalizeWithoutQueueRead(...args: Parameters<typeof finalize>) {
 }
 
 it("commits execution, delivery, and history once despite an owner edit and a duplicate terminal result", async () => {
-  await withOTestState({ label: "cron-terminal-result" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-terminal-result" }, async (fixture) => {
     const now = Date.now();
     const storePath = fixture.statePath("cron", "jobs.json");
     const job = createDueIsolatedJob({ id: "completed", nowMs: now, nextRunAtMs: now });
@@ -68,7 +68,7 @@ it("commits execution, delivery, and history once despite an owner edit and a du
     job.state.runningReceiptId = receipt.receiptId;
     const edited = { ...job, name: "edited while running", agentId: "replacement-agent" };
     await saveCronStore(storePath, { version: 1, jobs: [edited] });
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const row = (sql: string, id: string) => database.db.prepare(sql).get(id);
     const finish = (status: "ok" | "error") =>
       withWorkerState({ environment: { AUROTRONE_STATE_DIR: fixture.stateDir } }, () =>
@@ -132,7 +132,7 @@ it("commits execution, delivery, and history once despite an owner edit and a du
 it.each([undefined, "timeout"] as const)(
   "persists the prepared failure reason %s without provider inference",
   async (errorReason) => {
-    await withOTestState({ label: "cron-prepared-reason" }, async (fixture) => {
+    await withAurotroneTestState({ label: "cron-prepared-reason" }, async (fixture) => {
       const startedAt = Date.now();
       const storeKey = fixture.statePath("cron", "jobs.json");
       const job = createDueIsolatedJob({
@@ -144,7 +144,7 @@ it.each([undefined, "timeout"] as const)(
       await saveCronStore(storeKey, { version: 1, jobs: [job] });
       const receipt = claimCronRecoveryReceipt(storeKey, job, startedAt, "main");
       withWorkerState({ environment: { AUROTRONE_STATE_DIR: fixture.stateDir } }, () =>
-        finalize(openOStateDatabase(), cronStoreKey(storeKey), startedAt + 10, {
+        finalize(openAurotroneStateDatabase(), cronStoreKey(storeKey), startedAt + 10, {
           job,
           runReceipt: receipt,
           status: "error",
@@ -172,7 +172,7 @@ it.each([undefined, "timeout"] as const)(
 it.each(["cancel", "disable", "quiet check"] as const)(
   "coalesces deferred receipts without replay after %s",
   async (terminalAction) => {
-    await withOTestState({ label: "cron-deferred-receipts" }, async (fixture) => {
+    await withAurotroneTestState({ label: "cron-deferred-receipts" }, async (fixture) => {
       const now = 1_800_000_000_000;
       const storeKey = fixture.statePath("cron", "jobs.json");
       const original = queueJob("deferred", now, {
@@ -186,8 +186,8 @@ it.each(["cancel", "disable", "quiet check"] as const)(
         original.state.lastDeliveryStatus = "unknown";
       }
       await saveCronStore(storeKey, { version: 1, jobs: [original] });
-      await closeOStateDatabaseAsync();
-      const database = openOStateDatabase();
+      await closeAurotroneStateDatabaseAsync();
+      const database = openAurotroneStateDatabase();
       withWorkerState({ environment: { AUROTRONE_STATE_DIR: fixture.stateDir } }, () => {
         const request = scheduled(storeKey, original, now);
         let attemptAt = now;
@@ -305,12 +305,12 @@ const makeJob = (id: string, onExit = false) =>
 it.each([false, true])(
   "keeps authored job bytes and row ownership when requesting an exit event: %s",
   async (onExit) => {
-    await withOTestState({ label: "cron-queue-authored-data" }, async (fixture) => {
+    await withAurotroneTestState({ label: "cron-queue-authored-data" }, async (fixture) => {
       const storeKey = fixture.statePath("cron", "jobs.json");
       const job = makeJob("authored", onExit);
       const queue = await queueStore(storeKey, [job], now);
-      await closeOStateDatabaseAsync();
-      let db = openOStateDatabase().db;
+      await closeAurotroneStateDatabaseAsync();
+      let db = openAurotroneStateDatabase().db;
       db.prepare(
         "UPDATE cron_jobs SET owner_agent_id = 'main', grant_definition_generation = 17, job_json = json_set(json_remove(job_json, '$.enabled'), '$.authoredNote', 'preserve me') WHERE store_key = ? AND job_id = ?",
       ).run(storeKey, job.id);
@@ -321,15 +321,15 @@ it.each([false, true])(
           )
           .get(storeKey, job.id);
       const before = read()!;
-      await closeOStateDatabaseAsync();
-      const context = captureOStateWorkerContext();
-      await executeOStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
+      await closeAurotroneStateDatabaseAsync();
+      const context = captureAurotroneStateWorkerContext();
+      await executeAurotroneStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
       const current = (await queue.read()).jobs[0]!;
       const result = await queue.request([requestForJob(storeKey, current, now)]);
       expect(result.rejected).toEqual([]);
       expect(result.accepted).toHaveLength(1);
-      await closeOStateDatabaseAsync();
-      db = openOStateDatabase().db;
+      await closeAurotroneStateDatabaseAsync();
+      db = openAurotroneStateDatabase().db;
       const after = read()!;
       expect({ ...after, job_json: undefined }).toEqual({ ...before, job_json: undefined });
       expect(onExit ? JSON.parse(String(after.job_json)) : after.job_json).toEqual(
@@ -341,15 +341,15 @@ it.each([false, true])(
 );
 
 it("preserves a durable claim when its runtime queue marker is absent", async () => {
-  await withOTestState({ label: "cron-queue-claim-conflict" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-queue-claim-conflict" }, async (fixture) => {
     const storeKey = fixture.statePath("cron", "jobs.json");
     const job = makeJob("claimed");
     const queue = await queueStore(storeKey, [job], now);
     const request = requestForJob(storeKey, job, now);
     const first = await queue.request([request]);
     expect(first.accepted).toHaveLength(1);
-    await closeOStateDatabaseAsync();
-    const db = openOStateDatabase().db;
+    await closeAurotroneStateDatabaseAsync();
+    const db = openAurotroneStateDatabase().db;
     db.prepare("UPDATE cron_jobs SET state_json = ? WHERE store_key = ? AND job_id = ?").run(
       JSON.stringify(job.state),
       storeKey,
@@ -358,7 +358,7 @@ it("preserves a durable claim when its runtime queue marker is absent", async ()
     const before = db
       .prepare("SELECT * FROM cron_run_receipts WHERE receipt_id = ?")
       .get(request.receiptId);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const competing = { ...request, mode: "force" as const, receiptId: "cron:request:competing" };
     const retry = await queue.request([request, competing], now + 1);
     expect(retry.accepted).toEqual([]);
@@ -366,9 +366,9 @@ it("preserves a durable claim when its runtime queue marker is absent", async ()
       { jobId: job.id, receiptId: request.receiptId, reason: "already-requested" },
       { jobId: job.id, receiptId: competing.receiptId, reason: "already-running" },
     ]);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("SELECT * FROM cron_run_receipts WHERE store_key = ?")
         .all(storeKey),
     ).toEqual([before]);
@@ -376,16 +376,16 @@ it("preserves a durable claim when its runtime queue marker is absent", async ()
 });
 
 it("keeps requested occurrences and siblings intact when activation rolls back", async () => {
-  await withOTestState({ label: "cron-queue-activation-rollback" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-queue-activation-rollback" }, async (fixture) => {
     const storeKey = fixture.statePath("cron", "jobs.json");
     const jobs = ["failing", "sibling"].map((id) => makeJob(id));
     const queue = await queueStore(storeKey, jobs, now);
-    const context = captureOStateWorkerContext();
-    await executeOStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
+    const context = captureAurotroneStateWorkerContext();
+    await executeAurotroneStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
     const requests = jobs.map((job) => requestForJob(storeKey, job, now));
     expect((await queue.request(requests)).accepted).toHaveLength(2);
-    await closeOStateDatabaseAsync();
-    const database = openOStateDatabase();
+    await closeAurotroneStateDatabaseAsync();
+    const database = openAurotroneStateDatabase();
     database.db.exec(`CREATE TRIGGER fail_queue_activation
       BEFORE UPDATE OF state_json ON cron_jobs
       WHEN NEW.job_id = 'failing' AND json_extract(NEW.state_json, '$.runningAtMs') IS NOT NULL
@@ -426,7 +426,7 @@ it("keeps requested occurrences and siblings intact when activation rolls back",
 });
 
 it("preserves capacity and cancellation contexts when draining receipts", async () => {
-  await withOTestState({ label: "cron-drain-receipt-reads" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-drain-receipt-reads" }, async (fixture) => {
     const storeKey = fixture.statePath("cron", "local.json");
     const foreignStoreKey = fixture.statePath("cron", "foreign.json");
     const jobs = ["blocker", "z-first", "a-second", "cancelled", "omitted"].map((id) =>
@@ -435,8 +435,8 @@ it("preserves capacity and cancellation contexts when draining receipts", async 
     const foreignJob = queueJob("foreign-cancelled", now);
     await saveCronStore(storeKey, { version: 1, jobs });
     await saveCronStore(foreignStoreKey, { version: 1, jobs: [foreignJob] });
-    await closeOStateDatabaseAsync();
-    const database = openOStateDatabase();
+    await closeAurotroneStateDatabaseAsync();
+    const database = openAurotroneStateDatabase();
     withWorkerState({ environment: { AUROTRONE_STATE_DIR: fixture.stateDir } }, () => {
       const requests = jobs.map((job) => scheduled(storeKey, job, now));
       const [blocker, first, second, cancelled, omitted] = requests;
@@ -488,7 +488,7 @@ it("preserves capacity and cancellation contexts when draining receipts", async 
 const quiet = { script: "return { fire: false }" };
 
 it("keeps checks beyond three queued in due order, off the run slots", async () => {
-  await withOTestState({ label: "cron-condition-checks" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-condition-checks" }, async (fixture) => {
     const storeKey = fixture.statePath("cron", "jobs.json");
     const watch = (id: string, dueAtMs: number) =>
       queueJob(id, now, { trigger: quiet, state: { nextRunAtMs: dueAtMs } });
@@ -513,7 +513,7 @@ it("keeps checks beyond three queued in due order, off the run slots", async () 
     expect(await launch()).toEqual([]);
     const fired = first.launches[1]!.runReceipt;
     const fire = () =>
-      executeOStateWorker(captureOStateWorkerContext(), {
+      executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
         type: "cron.reconcileRunSlot",
         input: { storeKey, jobId: fired.jobId, receiptId: fired.receiptId },
       });
@@ -532,7 +532,7 @@ it("keeps checks beyond three queued in due order, off the run slots", async () 
 });
 
 it("gives freed run slots to fired conditions and queued runs in due order", async () => {
-  await withOTestState({ label: "cron-run-slot-order" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-run-slot-order" }, async (fixture) => {
     const storeKey = fixture.statePath("cron", "jobs.json");
     const jobs = [
       ...["long-a", "long-b"].map((id) =>
@@ -549,7 +549,7 @@ it("gives freed run slots to fired conditions and queued runs in due order", asy
     expect(await launch(2)).toEqual(["long-a", "long-b", "watch"]);
     const watch = (await queue.read()).jobs.find((job) => job.id === "watch")!;
     const fire = () =>
-      executeOStateWorker(captureOStateWorkerContext(), {
+      executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
         type: "cron.reconcileRunSlot",
         input: { storeKey, jobId: watch.id, receiptId: watch.state.runningReceiptId! },
       });
@@ -563,7 +563,7 @@ it("gives freed run slots to fired conditions and queued runs in due order", asy
 });
 
 it("keeps a review offer across runs and drops only the offer when the definition changes", async () => {
-  await withOTestState({ label: "cron-review" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-review" }, async (fixture) => {
     const start = Date.now();
     const storePath = fixture.statePath("cron", "jobs.json");
     const job = createDueIsolatedJob({ id: "disk", nowMs: start, nextRunAtMs: start });
@@ -571,7 +571,7 @@ it("keeps a review offer across runs and drops only the offer when the definitio
     job.payload = { kind: "agentTurn", message: "Check disk usage and say so above 85%." };
     job.agentId = "main";
     await saveCronStore(storePath, { version: 1, jobs: [job] });
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const inWorker = <T>(work: () => T) =>
       withWorkerState({ environment: { AUROTRONE_STATE_DIR: fixture.stateDir } }, work);
     const offer = { kind: "prompt" as const, message: "Check disk usage.", reason: "Shorter." };
@@ -630,7 +630,7 @@ it("keeps a review offer across runs and drops only the offer when the definitio
 });
 
 it("does not read announcement receipts for an admitted none run after a delivery edit", async () => {
-  await withOTestState({ label: "cron-admitted-no-announcement" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-admitted-no-announcement" }, async (fixture) => {
     const startedAt = Date.now();
     const storePath = fixture.statePath("cron", "jobs.json");
     const job = createDueIsolatedJob({
@@ -647,7 +647,7 @@ it("does not read announcement receipts for an admitted none run after a deliver
       version: 1,
       jobs: [{ ...job, delivery: { mode: "announce", channel: "matrix", to: "!new:example" } }],
     });
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     withWorkerState({ environment: { AUROTRONE_STATE_DIR: fixture.stateDir } }, () => {
       finalizeWithoutQueueRead(database, cronStoreKey(storePath), startedAt + 10, {
         job,

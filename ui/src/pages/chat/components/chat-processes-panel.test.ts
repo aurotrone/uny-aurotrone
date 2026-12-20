@@ -33,7 +33,7 @@ function process(overrides: Partial<SessionsProcessesListResult["processes"][num
 }
 
 function processDetails(sessionKey: string) {
-  const details = document.createElement("o-chat-details-session");
+  const details = document.createElement("aurotrone-chat-details-session");
   details.props = {
     sessionKey,
     currentAgentId: "main",
@@ -65,7 +65,7 @@ function mountProcesses(
     document.body.append(provider);
   };
   function mountDetails(
-    panel: HTMLElementTagNameMap["o-chat-processes-panel"],
+    panel: HTMLElementTagNameMap["aurotrone-chat-processes-panel"],
     desktop = true,
   ) {
     const details = processDetails(panel.sessionKey);
@@ -93,7 +93,7 @@ it.each([false, true])("distinguishes retired vs unlisted (truncated: %s)", asyn
   let holdRefresh = false;
   const { connection, mount } = mountProcesses(() => (holdRefresh ? refresh.promise : result));
   onTestFinished(() => refresh.resolve(result));
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:parent";
   mount(panel);
 
@@ -156,7 +156,7 @@ it.each([false, true])(
       .mockReturnValueOnce(refreshed.promise)
       .mockReturnValueOnce(replacement.promise);
     const { connection, mount } = mountProcesses(request);
-    const panel = document.createElement("o-chat-processes-panel");
+    const panel = document.createElement("aurotrone-chat-processes-panel");
     panel.sessionKey = "agent:main:parent";
     panel.mobile = mobile;
     onTestFinished(() => {
@@ -202,7 +202,7 @@ it("keeps Stop separate from opening output and restores list focus after return
     method === "sessions.processes.stop" ? stopped.promise : result,
   );
   const { connection, mount } = mountProcesses(request);
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:parent";
   panel.mobile = true;
   mount(panel);
@@ -274,7 +274,7 @@ it("retires stop authority immediately and reads the complete replacement scope"
     } satisfies SessionsProcessesListResult;
   });
   const { mount } = mountProcesses(request);
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:parent";
   mount(panel);
 
@@ -340,7 +340,7 @@ it.each(["empty", "populated", "focus moved"] as const)(
       .mockReturnValueOnce(rejected.promise)
       .mockReturnValueOnce(recovered.promise);
     const { mount } = mountProcesses(request);
-    const panel = document.createElement("o-chat-processes-panel");
+    const panel = document.createElement("aurotrone-chat-processes-panel");
     panel.sessionKey = "agent:main:parent";
     const elsewhere = document.createElement("button");
     mount(panel);
@@ -384,7 +384,7 @@ it("keeps the full panel read-error flow while compact Details retains its share
     .mockRejectedValueOnce(new Error("Worker reconnecting"))
     .mockReturnValueOnce(retry.promise);
   const { connection, mountDetails } = mountProcesses(request);
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:parent";
   const details = mountDetails(panel);
   await settle(panel, 0);
@@ -434,7 +434,7 @@ it("keeps a shared held read and Stop alive when one presentation moves away", a
     return first.promise;
   });
   const { mountDetails } = mountProcesses(request);
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:parent";
   const details = mountDetails(panel);
   await settle(panel, 0);
@@ -493,7 +493,7 @@ it("retires a held Stop before a same-session replacement connection renders", a
       : { ...completeList, processes: [process({ canStop: true })] },
   );
   const { connection, mount } = mountProcesses(request);
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:parent";
   mount(panel);
   await settle(panel, 0);
@@ -546,7 +546,7 @@ it("keeps history in the panel and recovers legacy Details after access denial",
     }
     return result;
   });
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:preview";
   const details = mountDetails(panel, false);
   await settle(details, 0);
@@ -580,7 +580,7 @@ it("recovers Details when a session change arrives before an access denial settl
     .mockReturnValueOnce(denied.promise)
     .mockReturnValueOnce(current.promise);
   const { connection, mountDetails } = mountProcesses(request);
-  const panel = document.createElement("o-chat-processes-panel");
+  const panel = document.createElement("aurotrone-chat-processes-panel");
   panel.sessionKey = "agent:main:parent";
   const details = mountDetails(panel);
   await settle(details, 0);

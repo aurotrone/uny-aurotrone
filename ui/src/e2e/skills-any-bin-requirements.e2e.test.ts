@@ -16,7 +16,7 @@ const suite = createControlUiE2eSuite({
 function codingAgentSkill(missingAnyBins: string[]) {
   return createSkill({
     name: "Coding Agent",
-    source: "o-bundled",
+    source: "aurotrone-bundled",
     bundled: true,
     skillKey: "coding-agent",
     primaryEnv: undefined,
@@ -43,8 +43,8 @@ async function openSkill(page: Page, missing: string[], install = false) {
     ...(install ? { featureMethods: ["chat.metadata", "chat.startup", "skills.install"] } : {}),
     methodResponses: {
       "skills.status": {
-        workspaceDir: "/tmp/o-e2e/workspace",
-        managedSkillsDir: "/tmp/o-e2e/skills",
+        workspaceDir: "/tmp/aurotrone-e2e/workspace",
+        managedSkillsDir: "/tmp/aurotrone-e2e/skills",
         skills: [codingAgentSkill(missing)],
       },
       ...(install ? { "skills.install": { message: "Installed Codex CLI" } } : {}),

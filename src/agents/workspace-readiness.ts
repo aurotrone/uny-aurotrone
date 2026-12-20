@@ -10,7 +10,7 @@ export type AgentWorkspaceReadiness = Readonly<{
 }>;
 
 const workspaceReadiness = resolveGlobalSingleton(
-  Symbol.for("o.agentWorkspaceReadiness"),
+  Symbol.for("aurotrone.agentWorkspaceReadiness"),
   () => new AsyncLocalStorage<AgentWorkspaceReadiness | undefined>(),
 );
 

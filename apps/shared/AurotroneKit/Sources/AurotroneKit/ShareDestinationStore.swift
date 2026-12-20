@@ -10,11 +10,11 @@ public final class ShareDestinationStore: @unchecked Sendable {
     static let schemaVersion: Int32 = 1
 
     public static let shared: ShareDestinationStore? = FileManager.default
-        .containerURL(forSecurityApplicationGroupIdentifier: OAppGroup.identifier)
+        .containerURL(forSecurityApplicationGroupIdentifier: AurotroneAppGroup.identifier)
         .map { ShareDestinationStore(directoryURL: $0.appendingPathComponent("Library/Caches", isDirectory: true)) }
 
     public let fileURL: URL
-    private let queue = DispatchQueue(label: "ai.o.share-destinations")
+    private let queue = DispatchQueue(label: "ai.aurotrone.share-destinations")
 
     public init(directoryURL: URL) {
         self.fileURL = directoryURL.appendingPathComponent(Self.filename, isDirectory: false)

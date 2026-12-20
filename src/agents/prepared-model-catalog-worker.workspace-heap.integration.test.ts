@@ -64,7 +64,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
   api.registerProvider({id:${JSON.stringify(PROVIDER_ID)},label:"Workspace fixture",auth:[],catalog:{run}});
 } };
 `,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: PROVIDER_ID,
       providers: [PROVIDER_ID],
       modelCatalog: { discovery: { [PROVIDER_ID]: "runtime" }, runtimeAugment: true },
@@ -153,7 +153,7 @@ it("sends only current published catalog bytes and preserves scoped prices on a 
   stubCatalogEnv(fixture.env);
   writeFixtureFiles(path.join(fixture.root, "plugin"), {
     "index.cjs": `module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register() {} };`,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
       configSchema: { type: "object" },

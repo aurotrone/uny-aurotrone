@@ -1,9 +1,9 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import { parseStrictInteger } from "o/plugin-sdk/number-runtime";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import { parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   isRecord,
   normalizeOptionalString as stringFromUnknown,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { IMessageActionTransportOptions } from "./actions-transport.js";
 import { normalizeDirectChatIdentifier } from "./chat-context.js";
 import { createIMessageRpcClient } from "./client.js";

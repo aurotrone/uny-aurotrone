@@ -78,7 +78,7 @@ export const legacyOutputCapCheck: HealthCheck = {
           "A provider catalog limit may leave the output cap unchanged or lower it when the saved value is removed.",
         fixHint:
           "If you did not choose these values, remove maxTokens from those model rows to use the provider catalog limit or the new default. Keep them if your server needs the lower cap.",
-        docsUrl: "https://docs.o.ai/concepts/model-providers/custom-providers",
+        docsUrl: "https://docs.aurotrone.ai/concepts/model-providers/custom-providers",
       });
     }
     return findings;

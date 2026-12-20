@@ -11,7 +11,7 @@ import {
   TUNNEL_ALPN,
   type IrohEndpointKey,
   type TunnelRequestHead,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import type { AnswerBrowserChannel } from "../tunnel-ipc.js";
 import type { IrohConnection, IrohEndpoint, IrohRecvStream, IrohSendStream } from "./addon.js";
 import { exchangeBrowserChannel } from "./browser-channel.js";

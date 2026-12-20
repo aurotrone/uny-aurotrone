@@ -1,4 +1,4 @@
-import { MAX_DATE_TIMESTAMP_MS } from "o/plugin-sdk/number-runtime";
+import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   CodexAppInventoryCache,

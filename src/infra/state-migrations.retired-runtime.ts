@@ -8,8 +8,8 @@ import {
   upsertPluginBindingApprovalInDatabase,
 } from "../plugins/conversation-binding-state.kernel.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { resolveRequiredHomeDir } from "./home-dir.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { updateCurrentConversationBindingRecordInDatabase } from "./outbound/current-conversation-bindings.kernel.js";
@@ -143,14 +143,14 @@ export async function migrateRetiredRuntimeState(
       return file.bindings.map(normalizeLegacyBinding);
     },
     (records) => {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           params.assertCurrent();
           for (const record of records) {
             const existing = executeSqliteQueryTakeFirstSync(
               db,
               getNodeSqliteKysely<
-                Pick<OStateKyselyDatabase, "current_conversation_bindings">
+                Pick<AurotroneStateKyselyDatabase, "current_conversation_bindings">
               >(db)
                 .selectFrom("current_conversation_bindings")
                 .select("binding_key")
@@ -201,7 +201,7 @@ export async function migrateRetiredRuntimeState(
         });
       },
       (approvals) => {
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             params.assertCurrent();
             const existing = readPluginBindingApprovalsInDatabase(db);

@@ -14,7 +14,7 @@ import {
   STREAM_RESET,
   syntheticPeerAddress,
   type IrohEndpointKey,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../../../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv } from "../../../infra/runtime-worker-url.js";
 import {
@@ -49,7 +49,7 @@ beforeAll(async () => {
   if (!binding) {
     return;
   }
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-id-child-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-id-child-"));
   const socketPath = path.join(dir, "ingress.sock");
   upstream = http.createServer((req, res) => {
     seen.push(req);
@@ -81,7 +81,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => {
     upstream.listen(socketPath, resolve);
   });
-  const entry = resolveRuntimeProcessEntrypointUrl("oIdTunnel");
+  const entry = resolveRuntimeProcessEntrypointUrl("aurotroneIdTunnel");
   const onReady = vi.fn();
   supervisor = createTunnelSupervisor({
     launch: { entry, execArgv: resolveRuntimeWorkerArgv(entry).slice(0, -1) },
@@ -146,8 +146,8 @@ describe.skipIf(!binding)("tunnel child", () => {
           ["host", "auro.example.test"],
           ["origin", "https://auro.example.test"],
           ["x-forwarded-user", "mallory"],
-          ["x-o-id-peer-key", "iroh:" + "00".repeat(32)],
-          ["x-o-id-proxy-token", "forged"],
+          ["x-aurotrone-id-peer-key", "iroh:" + "00".repeat(32)],
+          ["x-aurotrone-id-proxy-token", "forged"],
           ["x-forwarded-for", "127.0.0.1"],
           ["forwarded", "for=127.0.0.1"],
         ],
@@ -156,8 +156,8 @@ describe.skipIf(!binding)("tunnel child", () => {
       expect(response.head.status).toBe(200);
       expect(response.body).toEqual(body);
       const req = seen.at(-1)!;
-      expect(req.headers["x-o-id-peer-key"]).toBe(client.peerKey);
-      expect(req.headers["x-o-id-proxy-token"]).toBe(PROXY_TOKEN);
+      expect(req.headers["x-aurotrone-id-peer-key"]).toBe(client.peerKey);
+      expect(req.headers["x-aurotrone-id-proxy-token"]).toBe(PROXY_TOKEN);
       expect(req.headers["x-forwarded-for"]).toBe(
         await syntheticPeerAddress(client.peerKey as IrohEndpointKey),
       );
@@ -278,7 +278,7 @@ describe.skipIf(!binding)("tunnel child for a linked auro", () => {
   });
 
   async function startBound(keyPath: string, expected: string) {
-    const entry = resolveRuntimeProcessEntrypointUrl("oIdTunnel");
+    const entry = resolveRuntimeProcessEntrypointUrl("aurotroneIdTunnel");
     const bound = createTunnelSupervisor({
       launch: { entry, execArgv: resolveRuntimeWorkerArgv(entry).slice(0, -1) },
       startMessage: () => ({
@@ -398,7 +398,7 @@ it.skipIf(!binding)(
 );
 
 function forkChild() {
-  const entry = resolveRuntimeProcessEntrypointUrl("oIdTunnel");
+  const entry = resolveRuntimeProcessEntrypointUrl("aurotroneIdTunnel");
   return fork(fileURLToPath(entry), [], {
     execArgv: resolveRuntimeWorkerArgv(entry).slice(0, -1),
     serialization: "advanced",

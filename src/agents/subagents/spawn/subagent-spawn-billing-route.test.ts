@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../../plugins/plugin-metadata-snapshot.types.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
@@ -186,7 +186,7 @@ describe("resolveSpawnBillingRoute", () => {
 });
 
 function preparedOwner(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   entries: ModelCatalogEntry[];
   authModes: Record<string, unknown>;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -216,7 +216,7 @@ function restoreRegistry() {
 }
 
 describe("resolveSpawnBillingRoute with a prepared Codex login", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { entries: { codex: { enabled: true } } },
     agents: { defaults: { models: { "openai/gpt-5.4": { agentRuntime: { id: "codex" } } } } },
   };
@@ -258,7 +258,7 @@ describe("resolveSpawnBillingRoute with a prepared Codex login", () => {
 });
 
 describe("resolveSpawnBillingRoute with a prepared Claude CLI login", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         models: { "anthropic/claude-haiku-4-5": { agentRuntime: { id: "claude-cli" } } },

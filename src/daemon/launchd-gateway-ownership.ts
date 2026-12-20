@@ -12,7 +12,7 @@ import { resolveConfigDir } from "../infra/config-dir.js";
 import { loadParsedDotEnvFiles, readDotEnvFileAsyncCore } from "../infra/dotenv-global-core.js";
 import { resolveGatewayDotEnvPath } from "../infra/dotenv-global-paths.js";
 import { ignoreMissingPath } from "../infra/errno.js";
-import { classifyOArgv } from "../infra/gateway-process-argv.js";
+import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
 import { GIT_RELEASE_LAUNCHER } from "../infra/git-release-paths.js";
 import {
   resolveFilesystemPath,
@@ -144,7 +144,7 @@ export async function readLaunchAgentGatewayForRemoval(
       args.slice(0, entry).some((arg) => /^--env-file(?:-if-exists)?(?:=|$)/u.test(arg)) ||
       (!standalone &&
         !configuredWrapper &&
-        classifyOArgv(resolveServiceRuntimeArguments(args), {
+        classifyAurotroneArgv(resolveServiceRuntimeArguments(args), {
           command: "gateway",
           cwd: workingDirectory,
           requirePackageIdentity: true,

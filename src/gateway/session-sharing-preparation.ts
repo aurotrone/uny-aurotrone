@@ -21,7 +21,7 @@ import {
 } from "../config/sessions/session-store-target-routing.js";
 import { prepareSessionStoreTargetInventoryRead } from "../config/sessions/session-store-target-runtime.js";
 import { prepareSessionStoreCandidatesInWorker } from "../config/sessions/session-transcript-worker-resources.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { observeDiagnosticsTimelinePhases } from "../infra/diagnostics-timeline.js";
 import { getSqliteDatabaseAdmissionSourceForPath } from "../infra/sqlite-database-admission.js";
 import {
@@ -42,13 +42,13 @@ import {
   type SessionRowChange,
 } from "../sessions/session-row-changes.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import type { AgentDatabaseRegistryChange } from "../state/o-agent-db-contract.js";
-import { isOAgentDatabaseRegistryChange } from "../state/o-agent-db-registry-listing.js";
-import { matchesAgentDatabaseReadCandidatePath } from "../state/o-agent-db-resources.js";
+import type { AgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-contract.js";
+import { isAurotroneAgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-registry-listing.js";
+import { matchesAgentDatabaseReadCandidatePath } from "../state/aurotrone-agent-db-resources.js";
 import {
-  getPendingOAgentDatabasePreparation,
-  readPendingOAgentDatabaseIdentity,
-} from "../state/o-agent-execution.js";
+  getPendingAurotroneAgentDatabasePreparation,
+  readPendingAurotroneAgentDatabaseIdentity,
+} from "../state/aurotrone-agent-execution.js";
 import { createSessionSharingFactAcquisition } from "./session-sharing-facts-read.js";
 import { SessionMutationFactsUnavailableError } from "./session-sharing-incognito.js";
 import { prepareMemorySessionMutationFacts } from "./session-sharing-memory-facts.js";
@@ -148,14 +148,14 @@ export async function prepareSessionMutationFacts(
   const changed = (change: SessionRowChange) => {
     if ("all" in change) {
       if (isSessionStoreTopologyChange(change)) {
-        if (initialDiscovery && isOAgentDatabaseRegistryChange(change)) {
+        if (initialDiscovery && isAurotroneAgentDatabaseRegistryChange(change)) {
           return;
         }
         if (
           beforeDiscovery ||
           (facts &&
             (facts.target ||
-              (singleOwnerAbsence && !isOAgentDatabaseRegistryChange(change))) &&
+              (singleOwnerAbsence && !isAurotroneAgentDatabaseRegistryChange(change))) &&
             typeof change.scope === "object" &&
             change.scope.agentId &&
             change.scope.agentId !== agentId &&
@@ -167,7 +167,7 @@ export async function prepareSessionMutationFacts(
           (pendingTopologyChanges ??= []).push(change);
           return;
         }
-        if (isOAgentDatabaseRegistryChange(change) && assertRegistryPublication) {
+        if (isAurotroneAgentDatabaseRegistryChange(change) && assertRegistryPublication) {
           try {
             assertRegistryPublication();
           } catch {
@@ -304,8 +304,8 @@ export async function prepareSessionMutationFacts(
         assertRoutingCurrent(params.cfg);
       }
       const opening =
-        readPendingOAgentDatabaseIdentity(candidate.path) ??
-        readPendingOAgentDatabaseIdentity(candidate.physicalPath);
+        readPendingAurotroneAgentDatabaseIdentity(candidate.path) ??
+        readPendingAurotroneAgentDatabaseIdentity(candidate.physicalPath);
       const source = candidate.identity
         ? { identity: candidate.identity, canonicalPath: candidate.identity.canonicalPath }
         : (getSqliteDatabaseAdmissionSourceForPath(candidate.path) ??
@@ -403,7 +403,7 @@ export async function prepareSessionMutationFacts(
     }
     const preparations = readiness ? [readiness] : [];
     for (const { candidate } of candidateIdentities) {
-      const pending = getPendingOAgentDatabasePreparation(candidate.physicalPath, "read");
+      const pending = getPendingAurotroneAgentDatabasePreparation(candidate.physicalPath, "read");
       if (pending) {
         preparations.push(pending);
       }
@@ -668,7 +668,7 @@ export async function prepareSessionMutationFacts(
     pendingTopologyChanges = undefined;
     assertActive();
     assertSource = inventoryRead.assertRegistryCurrent;
-    const readCurrent = (cfg: OConfig) => {
+    const readCurrent = (cfg: AurotroneConfig) => {
       let boundary = "lifetime";
       try {
         assertActive();

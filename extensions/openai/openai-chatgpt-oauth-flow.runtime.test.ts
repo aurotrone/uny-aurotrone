@@ -1,22 +1,22 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { lookup } from "node:dns/promises";
 import { once } from "node:events";
 import { Agent, createServer, get, type IncomingHttpHeaders, type Server } from "node:http";
 import { connect, type Socket } from "node:net";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import { createTestWizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
-import { isRecoverableOAuthRefreshFailure } from "o/plugin-sdk/provider-oauth-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import { isRecoverableOAuthRefreshFailure } from "aurotrone/plugin-sdk/provider-oauth-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAsyncGate } from "../test-support/async-gate.test-support.js";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
 
 const ssrfMocks = vi.hoisted(() => ({ fetchWithSsrFGuard: vi.fn() }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-    "o/plugin-sdk/ssrf-runtime",
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+    "aurotrone/plugin-sdk/ssrf-runtime",
   );
   return {
     ...actual,
@@ -28,7 +28,7 @@ import {
   resolvePinnedHostnameWithPolicy,
   type LookupFn,
   type SsrFPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   loginOpenAICodex,
   refreshOpenAICodexToken,
@@ -458,7 +458,7 @@ describe("OpenAI Codex OAuth flow", () => {
     let authUrl = "";
     await expect(
       loginOpenAICodex({
-        originator: "o-test",
+        originator: "aurotrone-test",
         onAuth: ({ url }) => {
           authUrl = url;
           throw new Error("stop after authorize URL");
@@ -468,7 +468,7 @@ describe("OpenAI Codex OAuth flow", () => {
     ).rejects.toThrow("stop after authorize URL");
     const url = new URL(authUrl);
     expect(url.searchParams.get("state")).toMatch(/^[\w-]{43}$/u);
-    expect(url.searchParams.get("originator")).toBe("o-test");
+    expect(url.searchParams.get("originator")).toBe("aurotrone-test");
     expect(url.searchParams.get("redirect_uri")).toBe(
       `http://${resolveOpenAICallbackHost()}:1455/auth/callback`,
     );
@@ -530,7 +530,7 @@ describe("OpenAI Codex OAuth flow", () => {
         .then(resolveOpenAICredentials)
         .catch((caught: unknown) => caught);
       expect(error).toMatchObject({ name: "ProviderAuthFailure", reason });
-      expect((error as Error).message).not.toMatch(/o |\/login/u);
+      expect((error as Error).message).not.toMatch(/aurotrone |\/login/u);
       if (detail) {
         expect((error as Error).message).toContain(detail);
       }

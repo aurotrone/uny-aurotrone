@@ -15,7 +15,7 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerAdmissionRequest,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { withOTestState as withState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
 import {
   createAgentDatabaseInspectionRefusal as inspectionRefusal,
   preparePendingAgentDatabase as preparePending,
@@ -23,11 +23,11 @@ import {
   recordAgentDatabaseAdmissions as recordAdmissions,
 } from "./agent-database-admission.js";
 import { publishAgentDeletionJournalStatus } from "./agent-deletion-journal-status.js";
-import { invalidateOAgentDatabaseValidation } from "./o-agent-db-validation-cache.js";
-import { openOAgentDatabase as openAgentDb } from "./o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import { captureOAgentDatabaseExecution as captureExecution } from "./o-agent-execution.js";
-import { resolveOStateSqlitePath as stateSqlitePath } from "./o-state-db.paths.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
+import { openAurotroneAgentDatabase as openAgentDb } from "./aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import { captureAurotroneAgentDatabaseExecution as captureExecution } from "./aurotrone-agent-execution.js";
+import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 it.each([
   "normal-startup-normal",
@@ -132,7 +132,7 @@ it.each([
         );
       };
       const revokeIntegrity = () => {
-        invalidateOAgentDatabaseValidation(database.path, "a maintenance write");
+        invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
         revokeSqliteDatabaseAdmissionsForPath(database.path);
         expect(readSqliteDatabaseIntegrityVerification(database.path)).toBeUndefined();
       };

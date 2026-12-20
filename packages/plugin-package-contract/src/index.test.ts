@@ -36,12 +36,12 @@ describe("@aurotrone/plugin-package-contract", () => {
         version: "1.2.3",
         aurotrone: {
           compat: { pluginApi: `>=${gatewayVersion}`, minGatewayVersion: gatewayVersion },
-          build: { oVersion: gatewayVersion, pluginSdkVersion: "0.9.0" },
+          build: { aurotroneVersion: gatewayVersion, pluginSdkVersion: "0.9.0" },
         },
       }),
     ).toEqual({
       pluginApiRange: ">=2026.3.24-beta.2",
-      builtWithOVersion: gatewayVersion,
+      builtWithAurotroneVersion: gatewayVersion,
       pluginSdkVersion: "0.9.0",
       minGatewayVersion: gatewayVersion,
     });
@@ -58,7 +58,7 @@ describe("@aurotrone/plugin-package-contract", () => {
       }),
     ).toEqual({
       pluginApiRange: ">=1.0.0",
-      builtWithOVersion: "1.2.3",
+      builtWithAurotroneVersion: "1.2.3",
       minGatewayVersion: gatewayVersion,
     });
   });
@@ -67,17 +67,17 @@ describe("@aurotrone/plugin-package-contract", () => {
     const packageJson = { aurotrone: { compat: {}, build: {} } };
 
     expect(listMissingExternalCodePluginFieldPaths(packageJson)).toEqual([
-      "o.compat.pluginApi",
-      "o.build.oVersion",
+      "aurotrone.compat.pluginApi",
+      "aurotrone.build.aurotroneVersion",
     ]);
     expect(validateExternalCodePluginPackageJson(packageJson).issues).toEqual([
       {
-        fieldPath: "o.compat.pluginApi",
-        message: "o.compat.pluginApi is required for external code plugin packages.",
+        fieldPath: "aurotrone.compat.pluginApi",
+        message: "aurotrone.compat.pluginApi is required for external code plugin packages.",
       },
       {
-        fieldPath: "o.build.oVersion",
-        message: "o.build.oVersion is required for external code plugin packages.",
+        fieldPath: "aurotrone.build.aurotroneVersion",
+        message: "aurotrone.build.aurotroneVersion is required for external code plugin packages.",
       },
     ]);
   });

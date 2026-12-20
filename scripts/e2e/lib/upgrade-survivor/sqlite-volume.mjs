@@ -46,7 +46,7 @@ const PREEXISTING_SESSION_FIXTURES = [
 export function measureVolumeDoctorBudget(stateDir) {
   const counts = { sessions: 0, events: 0, cronJobs: 0, pluginRoots: 0 };
   for (const agentId of VOLUME_AGENT_IDS) {
-    readDatabase(path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite"), (db) => {
+    readDatabase(path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"), (db) => {
       counts.sessions += Number(
         db.prepare("SELECT count(*) AS count FROM session_nodes").get().count,
       );
@@ -55,7 +55,7 @@ export function measureVolumeDoctorBudget(stateDir) {
       );
     });
   }
-  readDatabase(path.join(stateDir, "state", "o.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
     counts.cronJobs = Number(db.prepare("SELECT count(*) AS count FROM cron_jobs").get().count);
   });
   const index = readPluginInstallIndex({ stateDir, configPath: null, summary: true });
@@ -152,7 +152,7 @@ export function getVolumeTranscriptEvent(index, sessionId, sequence) {
       version: 3,
       id: sessionId,
       timestamp: "2026-07-01T10:00:00.000Z",
-      cwd: "/tmp/o-upgrade-survivor-workspace",
+      cwd: "/tmp/aurotrone-upgrade-survivor-workspace",
     };
   }
   const textSize = sequence % 3 === 1 ? 257 : sequence % 3 === 2 ? 1025 : 32;
@@ -314,7 +314,7 @@ export async function seedPublishedCronJobs(stateDir, packageRoot, jobs) {
     "cron SDK version differs from the installed CLI",
   );
   const installedRequire = createRequire(packageJsonPath);
-  const sdkUrl = pathToFileURL(installedRequire.resolve("o/plugin-sdk/cron-store-runtime"));
+  const sdkUrl = pathToFileURL(installedRequire.resolve("aurotrone/plugin-sdk/cron-store-runtime"));
   const { loadCronStore, saveCronStore } = await import(sdkUrl.href);
   const storePath = path.join(stateDir, "cron", "jobs.json");
   await saveCronStore(storePath, { version: 1, jobs });
@@ -368,7 +368,7 @@ export function assertUpgradeVolumeMigrated(stateDir, stage) {
     !fs.existsSync(path.join(stateDir, "cron", "jobs.json")),
     "volume cron fixture created a retired JSON store",
   );
-  const stateDatabasePath = path.join(stateDir, "state", "o.sqlite");
+  const stateDatabasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   assertHealthySqlite(stateDatabasePath, (db) => {
     const rows = db
       .prepare(
@@ -494,7 +494,7 @@ export function assertUpgradeVolumeMigrated(stateDir, stage) {
     const expectedEvents =
       agentFixtures.filter((fixture) => !fixture.metadataOnly && !fixture.missingTranscript)
         .length * spec.eventsPerSession;
-    const databasePath = path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+    const databasePath = path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
     const counts = assertHealthySqlite(databasePath, (db) => {
       const sessionRows = db
         .prepare(

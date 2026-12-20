@@ -3,14 +3,14 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withTimeout } from "o/plugin-sdk/security-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withTimeout } from "aurotrone/plugin-sdk/security-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { ircPlugin } from "./channel.js";
 import { onIrcTestLine, startIrcTestServer } from "./irc-server.test-support.js";
@@ -30,7 +30,7 @@ async function withIngressQueue<T>(
   fn: (queue: IrcIngressQueue, resources: IrcResources) => Promise<T>,
   accountId = "default",
 ): Promise<T> {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-irc-monitor-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-irc-monitor-"));
   const stateDir = await fs.realpath(created);
   const queues = new Map<string, IrcIngressQueue>();
   const openQueue = (id: string) => {
@@ -65,8 +65,8 @@ async function withIngressQueue<T>(
       await dispose();
     }
     queue.complete = complete;
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   }
 }

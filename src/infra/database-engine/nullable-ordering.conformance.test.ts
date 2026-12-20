@@ -9,8 +9,8 @@ import { hydrateSessionActorState } from "../../config/sessions/session-actor-hy
 import { sessionActorFileTarget } from "../../config/sessions/session-actor-worker.test-support.js";
 import { listSessionTranscriptInstances } from "../../config/sessions/session-history-read.js";
 import { queryDebugProxyCapturePreset } from "../../proxy-capture/store-readonly.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -30,7 +30,7 @@ describe.each(mixedAgentConnection ? (["sqlite", "postgres"] as const) : (["sqli
 
     it("puts missing hosts first among tied proxy preset counts", () =>
       withEngineStoreAdmission(() => {
-        const { db } = openOStateDatabase();
+        const { db } = openAurotroneStateDatabase();
         runSqliteImmediateTransactionSync(db, () => {
           db.prepare(
             "INSERT INTO capture_sessions (id, started_at, mode, source_scope, source_process) VALUES ('nullable-hosts', 1, 'test', 'test', 'test')",
@@ -64,7 +64,7 @@ describe.each(mixedAgentConnection ? (["sqlite", "postgres"] as const) : (["sqli
 
     it("includes undated dead letters first before applying the listing limit", () =>
       withEngineStoreAdmission(() => {
-        const { db } = openOStateDatabase();
+        const { db } = openAurotroneStateDatabase();
         runSqliteImmediateTransactionSync(db, () => {
           const insert = db.prepare(
             "INSERT INTO channel_ingress_events (queue_name, event_id, channel_id, account_id, status, payload_json, received_at, updated_at, failed_at, failed_reason) VALUES (?, ?, 'test', 'default', ?, '{}', 1, 99, ?, 'test')",
@@ -92,7 +92,7 @@ describe.each(mixedAgentConnection ? (["sqlite", "postgres"] as const) : (["sqli
 
     it("puts unprompted participants first in standalone, fused, and actor reads", () =>
       withEngineStoreAdmission(() => {
-        const database = openOAgentDatabase({ agentId: "main" });
+        const database = openAurotroneAgentDatabase({ agentId: "main" });
         const key = "agent:main:nullable-participants";
         runSqliteImmediateTransactionSync(database.db, () => {
           writeSessionEntry(database, key, { sessionId: "nullable-participants", updatedAt: 1 });
@@ -147,7 +147,7 @@ describe.each(mixedAgentConnection ? (["sqlite", "postgres"] as const) : (["sqli
 
     it("puts unused sandbox runtimes last after filtering, with stable name ties", () =>
       withEngineStoreAdmission(() => {
-        const { db } = openOStateDatabase();
+        const { db } = openAurotroneStateDatabase();
         runSqliteImmediateTransactionSync(db, () => {
           const insert = db.prepare(
             "INSERT INTO sandbox_registry_entries (registry_kind, container_name, session_key, backend_id, last_used_at_ms, entry_json, updated_at) VALUES ('container', ?, ?, ?, ?, '{}', 1)",
@@ -168,7 +168,7 @@ describe.each(mixedAgentConnection ? (["sqlite", "postgres"] as const) : (["sqli
 
     it("puts windows without transcripts last only when they are included", () =>
       withEngineStoreAdmission(() => {
-        const database = openOAgentDatabase({ agentId: "windows" });
+        const database = openAurotroneAgentDatabase({ agentId: "windows" });
         runSqliteImmediateTransactionSync(database.db, () => {
           const update = database.db.prepare(
             "UPDATE session_windows SET transcript_updated_at = ? WHERE session_id = ?",

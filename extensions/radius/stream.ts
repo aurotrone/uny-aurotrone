@@ -7,9 +7,9 @@ import {
   type StreamFunction,
   type ToolCall,
   type Usage,
-} from "o/plugin-sdk/llm";
-import { createProviderHttpError } from "o/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+} from "aurotrone/plugin-sdk/llm";
+import { createProviderHttpError } from "aurotrone/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import {
   applyProviderPayloadHook,
   buildGuardedModelFetch,
@@ -20,8 +20,8 @@ import {
   parseTerminalToolCallArguments,
   iterateSseFrames,
   mergeTransportHeaders,
-} from "o/plugin-sdk/provider-transport-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type RadiusStreamOptions = SimpleStreamOptions & {
   toolChoice?: "auto" | "none" | "required" | { type: "function"; function: { name: string } };

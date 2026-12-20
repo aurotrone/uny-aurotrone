@@ -1,4 +1,4 @@
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
@@ -12,15 +12,15 @@ afterEach(() => {
   vi.doUnmock("../logging/subsystem.js");
 });
 
-const ENV: NodeJS.ProcessEnv = { HOME: "/tmp/o-test-home" };
+const ENV: NodeJS.ProcessEnv = { HOME: "/tmp/aurotrone-test-home" };
 let loadCase = 0;
 
 const RECORDS: Record<string, PluginInstallRecord> = {
   weixin: {
     source: "npm",
-    spec: "@tencent-weixin/o-weixin@2.3.7",
+    spec: "@tencent-weixin/aurotrone-weixin@2.3.7",
     installPath:
-      "/tmp/o-test-home/.aurotrone/npm/node_modules/@tencent-weixin/o-weixin",
+      "/tmp/aurotrone-test-home/.aurotrone/npm/node_modules/@tencent-weixin/aurotrone-weixin",
   } as PluginInstallRecord,
 };
 
@@ -45,7 +45,7 @@ async function loadWithMocks(params: {
     return params.loadRecords ? params.loadRecords(opts.env) : RECORDS;
   });
 
-  vi.doMock("./discovery.js", () => ({ discoverOPlugins: discoverSpy }));
+  vi.doMock("./discovery.js", () => ({ discoverAurotronePlugins: discoverSpy }));
   vi.doMock("./installed-plugin-index-record-reader.js", () => ({
     loadInstalledPluginIndexInstallRecordsSync: loadRecordsSpy,
   }));
@@ -87,10 +87,10 @@ function createChannelCandidate(params: {
 }): PluginCandidate {
   return {
     idHint: params.idHint ?? "hint-plugin",
-    source: "/tmp/o-test-plugin/index.js",
-    rootDir: "/tmp/o-test-plugin",
+    source: "/tmp/aurotrone-test-plugin/index.js",
+    rootDir: "/tmp/aurotrone-test-plugin",
     origin: params.origin ?? "global",
-    packageName: "@vendor/o-test-plugin",
+    packageName: "@vendor/aurotrone-test-plugin",
     packageManifest: {
       ...(params.pluginId ? { plugin: { id: params.pluginId } } : {}),
       channel: {
@@ -168,9 +168,9 @@ describe("listChannelCatalogEntries", () => {
       {
         pluginId: "package-plugin",
         origin: "global",
-        packageName: "@vendor/o-test-plugin",
+        packageName: "@vendor/aurotrone-test-plugin",
         workspaceDir: undefined,
-        rootDir: "/tmp/o-test-plugin",
+        rootDir: "/tmp/aurotrone-test-plugin",
         channel: {
           id: "test-channel",
           name: "Test Channel",
@@ -218,7 +218,7 @@ describe("listChannelCatalogEntries", () => {
     { name: "local npm archive", origin: "global", source: "npm", archive: true },
   ] as const)("retains the canonical trust decision for $name", async (scenario) => {
     const { module } = await loadWithMocks({});
-    const rootDir = "/tmp/o-test-slack/current";
+    const rootDir = "/tmp/aurotrone-test-slack/current";
     const candidate = recordPluginCandidateInstallOwner(
       {
         ...createChannelCandidate({ idHint: "slack", origin: scenario.origin }),
@@ -245,7 +245,7 @@ describe("listChannelCatalogEntries", () => {
             source: "npm",
             spec: "@aurotrone/slack@2026.9.4",
             resolvedName: "conflict" in scenario ? "@vendor/slack" : "@aurotrone/slack",
-            installPath: "stalePath" in scenario ? "/tmp/o-test-slack/previous" : rootDir,
+            installPath: "stalePath" in scenario ? "/tmp/aurotrone-test-slack/previous" : rootDir,
             ...("archive" in scenario ? { sourcePath: "/tmp/slack.tgz" } : {}),
           };
     const entry = module.listChannelCatalogEntries({

@@ -32,7 +32,7 @@ type CodexThreadForkSettings = {
 };
 
 const clients = defineCodexBuildState(
-  "o.codexClientForkSettings",
+  "aurotrone.codexClientForkSettings",
   () => new WeakMap<CodexAppServerClient, Map<string, CodexThreadForkSettings>>(),
 )();
 

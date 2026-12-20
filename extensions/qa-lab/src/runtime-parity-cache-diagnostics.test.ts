@@ -1,5 +1,5 @@
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeQaRuntimeStores } from "o/plugin-sdk/qa-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
 import { afterAll, afterEach, expect, it } from "vitest";
 import { captureRuntimeParityCell as captureCell } from "./runtime-parity.js";
 import { createRuntimeParityTranscriptHarness } from "./runtime-parity.test-helper.js";
@@ -15,7 +15,7 @@ async function captureCacheTranscript(
   turns: Array<Record<string, unknown>>,
   runtime: "aurotrone" | "codex" = "aurotrone",
 ) {
-  const tempRoot = await tempDirs.makeTempDir("o-qa-runtime-parity-cache-");
+  const tempRoot = await tempDirs.makeTempDir("aurotrone-qa-runtime-parity-cache-");
   await seedRuntimeParityTranscript({
     tempRoot,
     sessionId: "runtime-parity-cache-miss",

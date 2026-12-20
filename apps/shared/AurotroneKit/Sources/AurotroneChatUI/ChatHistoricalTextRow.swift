@@ -5,14 +5,14 @@ import SwiftUI
 /// but not the content or actions of an unrelated historical reply.
 struct ChatHistoricalTextRowInputs: Equatable {
     let scope: ChatInlineWidgetScope
-    let message: OChatMessage
+    let message: AurotroneChatMessage
     let metadata: ChatMessageMetadata?
     let sources: [ChatSourcePreview]
-    let calls: [OChatPendingToolCall]
+    let calls: [AurotroneChatPendingToolCall]
     let reply: ChatReplyLine?
     let tokens: Int?
     let variant: ChatMarkdownVariant
-    let options: OChatDisplayOptions
+    let options: AurotroneChatDisplayOptions
     let showsAvatar: Bool
     let footerState: Bool?
     let speech: ObjectIdentifier?
@@ -20,7 +20,7 @@ struct ChatHistoricalTextRowInputs: Equatable {
     let showsComposer: Bool
     let assistantName: String?
 
-    static func accepts(_ message: OChatMessage) -> Bool {
+    static func accepts(_ message: AurotroneChatMessage) -> Bool {
         message.role == "assistant" && message.presentationBlockIndex == nil &&
             !message.content.isEmpty && message.content.allSatisfy { $0.type == "text" }
     }

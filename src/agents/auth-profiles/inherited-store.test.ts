@@ -9,11 +9,11 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   createAuthProfileStoreFixture,
   createOAuthRefreshCredential,
@@ -57,7 +57,7 @@ beforeEach(() => {
 });
 
 function persist(store: AuthProfileStore, agentId: string) {
-  const database = openOAgentDatabase({ agentId, env });
+  const database = openAurotroneAgentDatabase({ agentId, env });
   writePersistedAuthProfileStoreRaw(store, path.dirname(database.path), database);
   return database;
 }
@@ -70,13 +70,13 @@ function replaceFile(file: string, contents: string | Buffer) {
 afterEach(() => {
   clearRuntimeAuthProfileStoreSnapshots();
   closeAuthProfileReadPool();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
 it("omits only the current inherited owner's pending admission", () => {
-  const databasePath = path.join(mainDir, "o-agent.sqlite");
+  const databasePath = path.join(mainDir, "aurotrone-agent.sqlite");
   const pending = createAgentDatabaseInspectionRefusal({
     agentId: "main",
     paths: [databasePath],
@@ -123,7 +123,7 @@ it("omits only the current inherited owner's pending admission", () => {
 it("preserves unreadable, schema and unexpected inherited-store failures", () => {
   recordAgentDatabaseAdmissions([], { env, source: "startup" });
   for (const error of [
-    new AuthProfileStoreUnreadableError(path.join(mainDir, "o-agent.sqlite")),
+    new AuthProfileStoreUnreadableError(path.join(mainDir, "aurotrone-agent.sqlite")),
     new AgentDatabaseSchemaAdmissionInvalidError(),
     new Error("Owner store read failed"),
   ]) {
@@ -142,7 +142,7 @@ it("preserves unreadable, schema and unexpected inherited-store failures", () =>
 it.each(["shared-only", "local-and-shared"] as const)(
   "selects the scoped shared snapshot for %s auth reads",
   (mode) => {
-    const ambientRoot = tempDirs.make("o-auth-ambient-");
+    const ambientRoot = tempDirs.make("aurotrone-auth-ambient-");
     const ambient = createStore("custom:shared", "ambient-fixture");
     const scoped = createStore("custom:shared", "scoped-fixture");
     const local = createStore("custom:local", "local-fixture");
@@ -188,8 +188,8 @@ it.each([
   const inherited = createStore("custom:shared", "inherited-fixture");
   const mainPath = persist(inherited, "main").path;
   persist(local, "worker");
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   const original = fs.readFileSync(mainPath);
   const runtime = createAuthProfileStoreRuntime(
     createExternalAuthRuntime(
@@ -256,7 +256,7 @@ function prepareModel(
   agentDir: string,
   inheritedAuthDir = agentDir,
 ) {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   return runtime.prepareAuthProfileStoreForModelRuntime(
     agentDir,
     { config: {}, inheritedAuthDir },
@@ -298,7 +298,7 @@ it.each(["explicit empty ids", "authoritative empty", "no overlay", "published o
       setRuntimeAuthProfileStoreSnapshot(published, agentDir);
     }
     if (emptyOverlay) {
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       closeAuthProfileReadPool();
       fs.writeFileSync(database.path, "The unused persisted source is unavailable");
     }

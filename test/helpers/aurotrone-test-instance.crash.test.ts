@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { killPidIfAlive } from "../../src/test-utils/process-tree.js";
 import { fixtureReceiptClientSource, openFixtureReceiptChannel } from "./fixture-receipts.js";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { isProcessAlive } from "./process-wait.js";
 import { withinTest } from "./promise.js";
 import { useAutoCleanupTempDirTracker } from "./temp-dir.js";
@@ -12,7 +12,7 @@ it.skipIf(process.platform === "win32")(
   "retains detached grandchildren across command crash and restart, then extinguishes custody",
   async ({ signal }) => {
     const receipts = await openFixtureReceiptChannel();
-    const home = tempDirs.make("o-command-crash-");
+    const home = tempDirs.make("aurotrone-command-crash-");
     const grandchild = `
       ${fixtureReceiptClientSource(receipts.endpoint)}
       process.send(process.pid);
@@ -47,7 +47,7 @@ it.skipIf(process.platform === "win32")(
         }).listen(port, "127.0.0.1");
       });
     `;
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "command-crash",
       entrypoint: ["--input-type=module", "-e", command, "--"],
       signal,

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type {
   PluginHookBeforeToolCallResult,
   PluginHookToolContext,
-} from "o/plugin-sdk/types";
+} from "aurotrone/plugin-sdk/types";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   OnePasswordBroker,

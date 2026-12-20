@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CapabilityModelProviderCandidate } from "../../../packages/media-generation-core/src/capability-model-ref.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
 import { buildMediaUnderstandingRegistry } from "../../media-understanding/provider-registry.js";
 import type { MediaUnderstandingProvider } from "../../media-understanding/provider-types.js";
 import type { ImageDescriptionRequest } from "../../plugin-sdk/media-understanding.js";
 import { createAuthProfileStoreFixture } from "../auth-profiles/credential-fixtures.test-support.js";
 import { getApiKeyForModelCore, hasUsableCustomProviderApiKey } from "../model-auth.js";
-import { resolveImageToolFactoryAvailable } from "../o-tools.media-factory-plan.js";
+import { resolveImageToolFactoryAvailable } from "../aurotrone-tools.media-factory-plan.js";
 import { createImageTool } from "./image-tool.js";
 import { createRequiredImageTool, ONE_PIXEL_PNG_B64, testing } from "./image-tool.test-support.js";
 import { hasProviderAuthForTool } from "./model-config.helpers.js";
@@ -61,7 +61,7 @@ function makeVisionModel(id: string) {
   } satisfies ModelDefinitionConfig;
 }
 
-function createUserReportedConfig(includeApiKey = true): OConfig {
+function createUserReportedConfig(includeApiKey = true): AurotroneConfig {
   return {
     agents: { defaults: { model: { primary: USER_PRIMARY } } },
     models: {
@@ -76,7 +76,7 @@ function createUserReportedConfig(includeApiKey = true): OConfig {
     },
   };
 }
-function createBedrockSdkConfig(): OConfig {
+function createBedrockSdkConfig(): AurotroneConfig {
   return {
     agents: { defaults: { model: { primary: `${BEDROCK_PROVIDER}/text-1` } } },
     models: {
@@ -97,7 +97,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("image custom provider auth regression", () => {
   let agentDir: string;
-  const tool = (config: OConfig, modelHasVision?: boolean) =>
+  const tool = (config: AurotroneConfig, modelHasVision?: boolean) =>
     createImageTool({
       config,
       agentDir,
@@ -110,7 +110,7 @@ describe("image custom provider auth regression", () => {
   };
 
   beforeEach(() => {
-    agentDir = tempDirs.make("o-image-auth-regression-");
+    agentDir = tempDirs.make("aurotrone-image-auth-regression-");
     mediaRuntimeMock.optimizeImageBufferForWebMedia.mockClear();
     for (const key of USER_PROVIDER_AUTH_ENV_KEYS) {
       vi.stubEnv(key, "");
@@ -234,7 +234,7 @@ async function executeImage(params: {
   configuredProvider?: string;
   paths?: string[];
 }) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         imageModel: {

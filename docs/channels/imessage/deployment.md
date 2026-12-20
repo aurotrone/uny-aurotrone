@@ -43,7 +43,7 @@ Topologies for running `imsg` next to a signed-in Messages account, and the conf
       channels: {
         imessage: {
           enabled: true,
-          cliPath: "/home/o/.aurotrone/scripts/imsg-ssh",
+          cliPath: "/home/aurotrone/.aurotrone/scripts/imsg-ssh",
           remoteHost: "bot@mac-mini.tailnet-1234.ts.net",
           includeAttachments: true,
           dbPath: "/Users/bot/Library/Messages/chat.db",

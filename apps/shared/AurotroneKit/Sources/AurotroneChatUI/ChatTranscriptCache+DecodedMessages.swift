@@ -5,9 +5,9 @@ final class DecodedTranscriptMessages: TransactionObserver {
     final class Entry {
         fileprivate let partition: [Data]
         fileprivate let json: Data
-        fileprivate let message: OChatMessage
+        fileprivate let message: AurotroneChatMessage
 
-        fileprivate init(partition: [Data], json: Data, message: OChatMessage) {
+        fileprivate init(partition: [Data], json: Data, message: AurotroneChatMessage) {
             self.partition = partition
             self.json = json
             self.message = message
@@ -23,7 +23,7 @@ final class DecodedTranscriptMessages: TransactionObserver {
     }
 
     func message(
-        rowID: Int64, partition: [Data], json: Data, decoder: JSONDecoder) throws -> OChatMessage
+        rowID: Int64, partition: [Data], json: Data, decoder: JSONDecoder) throws -> AurotroneChatMessage
     {
         let key = NSNumber(value: rowID)
         if let entry = self.entries.object(forKey: key), entry.partition == partition, entry.json == json {
@@ -31,9 +31,9 @@ final class DecodedTranscriptMessages: TransactionObserver {
             message.id = UUID()
             return message
         }
-        let message = try decoder.decode(OChatMessage.self, from: json)
-        let cost = json.count * 2 + MemoryLayout<OChatMessage>.stride +
-            message.content.count * MemoryLayout<OChatMessageContent>.stride
+        let message = try decoder.decode(AurotroneChatMessage.self, from: json)
+        let cost = json.count * 2 + MemoryLayout<AurotroneChatMessage>.stride +
+            message.content.count * MemoryLayout<AurotroneChatMessageContent>.stride
         if cost <= self.entries.totalCostLimit {
             self.entries.setObject(Entry(partition: partition, json: json, message: message), forKey: key, cost: cost)
         }

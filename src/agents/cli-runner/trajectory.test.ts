@@ -18,7 +18,7 @@ const { prepareContext } = vi.hoisted(() => ({ prepareContext: vi.fn() }));
 // mock-isolation: Credential and plugin discovery only; the runner, recovery, executor, and SQLite stay real.
 vi.mock("./prepare.runtime.js", () => ({ prepareCliRunContext: prepareContext }));
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cli-trajectory-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-trajectory-");
 
 async function runCliAgent(params: RunCliAgentParams) {
   const admission = prepareSystemAgentRunAdmission({}, params.runId, "main", "trajectory-fixture");
@@ -57,7 +57,7 @@ async function fixture(
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
   const target = {
     agentId: "main",
-    sessionId: "o-session",
+    sessionId: "aurotrone-session",
     sessionKey: "agent:main:trajectory",
     storePath: path.join(root, "agents", "main", "sessions", "sessions.json"),
   };
@@ -96,7 +96,7 @@ async function fixture(
   }
   if (options.recover) {
     context.reusableCliSession = { mode: "reuse", sessionId: "stale-session" };
-    context.AurotroneHistoryPrompt = "Earlier history\nExplain the fixture";
+    context.openAuroHistoryPrompt = "Earlier history\nExplain the fixture";
   }
   const execute: CliBackendExecuteV2 = async function* (execution) {
     const child = spawn(execution.command, execution.args, {
@@ -181,7 +181,7 @@ it("persists a complete pure Claude CLI turn by default before resolving", async
     usage: { input: 12, output: 534 },
   });
   expect(recorded.at(-1)?.data).toMatchObject({ status: "success" });
-  expect(recorded.every((event) => event.sessionId === "o-session")).toBe(true);
+  expect(recorded.every((event) => event.sessionId === "aurotrone-session")).toBe(true);
   expect(recorded.every((event) => event.provider === "claude-cli")).toBe(true);
 });
 

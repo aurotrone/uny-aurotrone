@@ -8,7 +8,7 @@ import { isPendingInputVisibleToProfile } from "../config/sessions/session-pendi
 import { readSessionPendingInput } from "../config/sessions/session-pending-input-history.js";
 import { readSessionTranscriptAnchorsAsync } from "../config/sessions/session-transcript-anchor-read.js";
 import { sameTranscriptEntryAnchor } from "../config/sessions/transcript-entry-anchor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { FsSafeError, openLocalFileSafely } from "../infra/fs-safe.js";
 import { createHttpRequestAbortSignal } from "../infra/http-request-lifecycle.js";
 import { buildInboundMediaUriFromPath } from "../media/inbound-media-path.js";
@@ -244,7 +244,7 @@ export async function handleControlUiAssistantMediaRequest(
   res: ServerResponse,
   opts?: Partial<GatewayHttpRequestAuthOptions> & {
     basePath?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentId?: string;
     getGatewayRequestContext?: () =>
       | Pick<

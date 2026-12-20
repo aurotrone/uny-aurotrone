@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig as Config } from "../config/types.js";
+import type { AurotroneConfig as Config } from "../config/types.js";
 import type { PluginInstallRecord as Install } from "../config/types.plugins.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import { attachPluginInstallTransaction } from "../plugins/install-transaction.js";
@@ -12,9 +12,9 @@ import * as UpdateConsent from "../plugins/update-capability-consent.js";
 import { updateNpmInstalledPlugins } from "../plugins/update.js";
 import { defaultRuntime } from "../runtime.js";
 import {
-  withOTestState,
-  type OTestState as State,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState as State,
+} from "../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../version.js";
 import { runPluginUpdateCommand } from "./plugins-update-command.js";
 
@@ -63,7 +63,7 @@ function writePackage(root: string, version: string, doctor = false) {
       phase: "after-session-repair",
     },
   ];
-  write("o.plugin.json", {
+  write("aurotrone.plugin.json", {
     id: "codex",
     configSchema: { type: "object" },
     ...(doctor ? { doctorContract: { configRepair: true, stateMigrations: actions } } : {}),
@@ -90,7 +90,7 @@ function withInstalledPlugin(
   source: "aurohub" | "npm",
   run: (fixture: PluginFixture) => Promise<void>,
 ) {
-  return withOTestState(
+  return withAurotroneTestState(
     { label: "plugin-update", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const root = state.statePath("extensions", "codex");

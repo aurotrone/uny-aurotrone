@@ -14,7 +14,7 @@ import {
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   createSessionEntryWithTranscript,
@@ -35,7 +35,7 @@ it.each(["commit", "rollback", "revoked"])(
   "settles incognito native binding deletion without MAIN SQL (%s)",
   async (mode) => {
     const rollback = mode === "rollback";
-    await withOTestState({ label: "memory-native-binding" }, async ({ env }) => {
+    await withAurotroneTestState({ label: "memory-native-binding" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:dashboard:incognito-native-binding";
       const scope = { agentId: "main", sessionKey, env };

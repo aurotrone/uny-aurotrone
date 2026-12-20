@@ -14,8 +14,8 @@ import type {
   SqliteWorkerStore,
 } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../../infra/sqlite-worker-database-context.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/o-state-db-contract.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
 import {
   publishUnchangedSessionTranscriptAuthority,
   readStagedSessionTranscriptAuthority,

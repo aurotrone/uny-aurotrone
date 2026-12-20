@@ -5,13 +5,13 @@ import {
   resolveProfilesUnavailableReason,
   type AuthProfileFailureReason,
   type AuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 import type {
   DiscordAccountConfig,
   DiscordAutoPresenceConfig,
-} from "o/plugin-sdk/config-contracts";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import { warn } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { warn } from "aurotrone/plugin-sdk/runtime-env";
 import type { UpdatePresenceData } from "../internal/plugin-contract.js";
 import { resolveDiscordPresenceUpdate } from "./presence.js";
 

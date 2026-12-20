@@ -80,7 +80,7 @@ const {
   createMessageSentEmitter,
 } = channelTurnMocks;
 
-const tempDirs = createSuiteTempRootTracker({ prefix: "o-channel-turn-delivery-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-channel-turn-delivery-" });
 const { mattermostPlugin } = await loadBundledPluginFacade<{ mattermostPlugin: ChannelPlugin }>({
   pluginId: "mattermost",
   artifactBasename: "channel-plugin-api.js",

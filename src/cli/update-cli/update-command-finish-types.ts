@@ -1,11 +1,11 @@
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import type { PackageUpdateTransaction } from "../../infra/package-update-swap-contract.js";
 import type { UpdateStateSchemaVersion } from "../../infra/update-candidate-state.js";
 import type { UpdateChannel } from "../../infra/update-channels.js";
 import type { readControlPlaneUpdateSentinelMeta } from "../../infra/update-control-plane-sentinel.js";
 import type { UpdateDatabaseBackup } from "../../infra/update-database-backup.js";
 import type { loadInstalledPluginIndexInstallRecords } from "../../plugins/installed-plugin-index-records.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import type {
   OriginalManagedServiceRuntime,
@@ -33,8 +33,8 @@ export type FinishUpdateParams = UpdateRestartParams & {
   packageTransaction?: PackageUpdateTransaction;
   databaseBackup?: UpdateDatabaseBackup;
   schemaVersions?: UpdateStateSchemaVersion[];
-  candidateSchemaVersions?: OSchemaVersions;
-  previousSchemaVersions?: OSchemaVersions;
+  candidateSchemaVersions?: AurotroneSchemaVersions;
+  previousSchemaVersions?: AurotroneSchemaVersions;
   previousVerified?: boolean;
   originalManagedServiceRuntime?: OriginalManagedServiceRuntime;
   activationConfig?: import("./update-command-config-snapshot.js").UpdateConfigSnapshot;

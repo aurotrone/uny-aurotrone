@@ -1,12 +1,12 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as plugins from "o/plugin-sdk/plugin-test-runtime";
-import * as configSnapshot from "o/plugin-sdk/runtime-config-snapshot";
-import * as sessionBindings from "o/plugin-sdk/session-binding-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as plugins from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as configSnapshot from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import * as sessionBindings from "aurotrone/plugin-sdk/session-binding-runtime";
 import {
   enqueueSystemEvent,
   peekSystemEventEntries,
-} from "o/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MatrixConfigSchema } from "../../config-schema.js";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";

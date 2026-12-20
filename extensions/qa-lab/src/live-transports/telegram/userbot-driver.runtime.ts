@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import readline from "node:readline";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type TelegramTextEntity = {
   offset: number;

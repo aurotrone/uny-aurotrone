@@ -268,7 +268,7 @@ new files does not change it.
 ### Systemd stop deadlines
 
 The Gateway reads the running unit's effective `TimeoutStopUSec`, including
-drop-ins, and caps cleanup to the remaining stop budget. O-managed units
+drop-ins, and caps cleanup to the remaining stop budget. Aurotrone-managed units
 request `TimeoutStopSec=330`; this is an outer safety allowance, not a request to
 wait for agent work to finish.
 
@@ -278,8 +278,8 @@ generated unit policy; operator-owned drop-ins remain your responsibility. Inspe
 them with:
 
 ```bash
-systemctl --user cat o-gateway.service
-systemctl --user show o-gateway.service -p TimeoutStopUSec
+systemctl --user cat aurotrone-gateway.service
+systemctl --user show aurotrone-gateway.service -p TimeoutStopUSec
 ```
 
 Omit `--user` for a system service. If inspection fails, the Gateway logs a warning

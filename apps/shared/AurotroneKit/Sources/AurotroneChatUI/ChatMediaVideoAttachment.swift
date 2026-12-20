@@ -20,7 +20,7 @@ struct ChatMediaVideoAttachment: View {
     let height: Int?
     let resolverReady: Bool
     let playbackAllowed: @MainActor @Sendable () -> Bool
-    let load: @MainActor @Sendable (String) async throws -> OChatLoadedMedia?
+    let load: @MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?
 
     @State private var state: LoadState = .loading
     @State private var retryGeneration = 0
@@ -52,7 +52,7 @@ struct ChatMediaVideoAttachment: View {
         HStack(spacing: 8) {
             ProgressView()
             Text(message)
-                .font(OChatTypography.footnote)
+                .font(AurotroneChatTypography.footnote)
                 .foregroundStyle(.secondary)
         }
         .frame(minHeight: self.reservedHeight)
@@ -97,7 +97,7 @@ struct ChatMediaVideoAttachment: View {
 
                 if player.isPlaybackBlocked {
                     Text(String(localized: "Pause Talk mode before playing this attachment."))
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -182,7 +182,7 @@ final class ChatMediaVideoPlayer: ChatMediaPlayer {
     @ObservationIgnored private let playbackCoordinator: ChatMediaPlaybackCoordinator
 
     convenience init(
-        loaded: OChatLoadedMedia,
+        loaded: AurotroneChatLoadedMedia,
         title: String,
         playbackAllowed: @escaping @MainActor @Sendable () -> Bool,
         playbackCoordinator: ChatMediaPlaybackCoordinator = .shared) async throws
@@ -400,12 +400,12 @@ final class ChatMediaVideoPlayer: ChatMediaPlayer {
     }
 
     private nonisolated static func writeTemporaryVideo(
-        _ media: OChatMediaData) async throws -> URL
+        _ media: AurotroneChatMediaData) async throws -> URL
     {
         try await Task.detached(priority: .userInitiated) {
             let fileExtension = UTType(mimeType: media.mimeType)?.preferredFilenameExtension ?? "mp4"
             let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("o-chat-video-\(UUID().uuidString)")
+                .appendingPathComponent("aurotrone-chat-video-\(UUID().uuidString)")
                 .appendingPathExtension(fileExtension)
             try media.data.write(to: url, options: [.atomic])
             return url

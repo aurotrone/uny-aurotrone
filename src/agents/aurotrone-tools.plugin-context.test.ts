@@ -4,7 +4,7 @@ import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { pluginFixtureConfig } from "../plugins/loader-fixture-builders.test-support.js";
-import { loadOPluginsAsync } from "../plugins/loader.js";
+import { loadAurotronePluginsAsync } from "../plugins/loader.js";
 import { writePlugin } from "../plugins/loader.test-fixtures.js";
 import { resolveMemoryAudienceFromEntry } from "../plugins/memory-audience.js";
 import { fakeSessionOwner } from "../plugins/memory-audience.test-support.js";
@@ -14,9 +14,9 @@ import { withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import { readLanceDbImportPage } from "./knowledge-memory-import.js";
 import {
-  resolveOPluginToolInputs,
-  type OPluginToolOptions,
-} from "./o-tools.plugin-context.js";
+  resolveAurotronePluginToolInputs,
+  type AurotronePluginToolOptions,
+} from "./aurotrone-tools.plugin-context.js";
 
 vi.mock("../config/sessions/session-delivery-generation.js", async () => {
   const { fakeSessionGenerationModule } =
@@ -24,8 +24,8 @@ vi.mock("../config/sessions/session-delivery-generation.js", async () => {
   return fakeSessionGenerationModule;
 });
 
-function resolve(options: OPluginToolOptions) {
-  return resolveOPluginToolInputs({
+function resolve(options: AurotronePluginToolOptions) {
+  return resolveAurotronePluginToolInputs({
     options: { config: {}, ...options },
     resolvedConfig: options.config,
   }).context;
@@ -45,7 +45,7 @@ it("forwards one host-minted memory audience and its currency assertion", async 
       sessionKey,
       sessionId,
       senderIsOwner: true,
-      storePath: "/tmp/o-tools/main.sqlite",
+      storePath: "/tmp/aurotrone-tools/main.sqlite",
     },
     entry,
   );
@@ -113,7 +113,7 @@ it.each(["active", "slot-disabled"] as const)(
       await withEnvAsync(
         { AUROTRONE_STATE_DIR: path.join(root, "state"), AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
         async () => {
-          const registry = await loadOPluginsAsync({
+          const registry = await loadAurotronePluginsAsync({
             config,
             onlyPluginIds: [id],
             cache: false,

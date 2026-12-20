@@ -2,9 +2,9 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { addSession } from "./bash-process-registry.js";
 import { createProcessSessionFixture } from "./bash-process-registry.test-helpers.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
@@ -23,11 +23,11 @@ vi.mock("../sessions/owed.js", async (importOriginal) => ({
 }));
 
 it("delivers a finished command's result when its owed row cannot be stored", async () => {
-  await withOTestState({ label: "exec-owe-failure" }, async (state) => {
+  await withAurotroneTestState({ label: "exec-owe-failure" }, async (state) => {
     const sessionKey = "agent:main:exec-owe-failure";
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-    openOStateDatabase({ env: state.env });
-    writeSessionEntry(openOAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
+    openAurotroneStateDatabase({ env: state.env });
+    writeSessionEntry(openAurotroneAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
       sessionId: "exec-owe-failure",
       updatedAt: Date.now(),
     });

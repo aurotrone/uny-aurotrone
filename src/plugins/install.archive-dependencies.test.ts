@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 it("installs runnable native archive dependencies with a companion bundle", async () => {
-  const rootDir = tempDirs.make("o-archive-dependencies-");
+  const rootDir = tempDirs.make("aurotrone-archive-dependencies-");
   const packageDir = path.join(rootDir, "package");
   const stateDir = path.join(rootDir, "state");
   const npmConfig = { userconfig: "user.npmrc", globalconfig: "global.npmrc" };
@@ -53,7 +53,7 @@ it("installs runnable native archive dependencies with a companion bundle", asyn
     }),
   );
   await fs.writeFile(
-    path.join(packageDir, "o.plugin.json"),
+    path.join(packageDir, "aurotrone.plugin.json"),
     JSON.stringify({ id: "native-archive", configSchema: { type: "object", properties: {} } }),
   );
   await fs.writeFile(

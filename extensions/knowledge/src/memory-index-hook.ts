@@ -1,6 +1,6 @@
 import { lstat } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { Check } from "typebox/value";
 import { memoryPrincipal } from "./access.js";
 import { parseKeywordQuery } from "./keyword-query.js";
@@ -129,7 +129,7 @@ export async function readMemoryIndex(
   return result.text;
 }
 
-export function registerMemoryIndexHook(api: OPluginApi, stores: Stores): void {
+export function registerMemoryIndexHook(api: AurotronePluginApi, stores: Stores): void {
   api.on(
     "before_prompt_build",
     async (event, ctx) => {

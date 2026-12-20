@@ -22,7 +22,7 @@ suite.define(() => {
     async ({ width, extension, mimeType }) => {
       const { context, page } = await newChatPage(suite, { viewport: { width, height: 900 } });
       const filename = `pasted-notes.${extension}`;
-      const mediaUrl = `/__o__/assistant-media?source=${filename}&mediaTicket=text-preview`;
+      const mediaUrl = `/__aurotrone__/assistant-media?source=${filename}&mediaTicket=text-preview`;
       const reads: Array<{ url: string; authorization: string | undefined }> = [];
       let downloads = 0;
       page.on("download", () => {
@@ -44,7 +44,7 @@ suite.define(() => {
         offsets: [0],
         createListener: () =>
           createServer((req, res) => {
-            if (req.url?.startsWith("/__o__/assistant-media?")) {
+            if (req.url?.startsWith("/__aurotrone__/assistant-media?")) {
               reads.push({ url: req.url, authorization: req.headers.authorization });
               res.writeHead(200, {
                 "content-type": `${mimeType}; charset=utf-8`,
@@ -80,7 +80,7 @@ suite.define(() => {
         await card
           .getByRole("button", { name: `Open ${filename} in the side panel`, exact: true })
           .click();
-        const panel = page.locator("o-chat-detail-panel:visible");
+        const panel = page.locator("aurotrone-chat-detail-panel:visible");
         const reader = panel.locator(extension === "md" ? "article" : "pre");
         await reader.waitFor();
         if (width === 1280 && extension === "md") {

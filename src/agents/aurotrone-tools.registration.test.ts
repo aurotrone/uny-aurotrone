@@ -1,7 +1,7 @@
 import path from "node:path";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import { setEmbeddedMode } from "../infra/embedded-mode.js";
@@ -13,7 +13,7 @@ import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
 import { finalizeAgentToolAvailability } from "./agent-tool-availability.js";
 import { getAgentToolExecutionLocation } from "./agent-tool-metadata.js";
-import { createOCodingTools, createOCodingToolsInternal } from "./agent-tools.js";
+import { createAurotroneCodingTools, createAurotroneCodingToolsInternal } from "./agent-tools.js";
 import { buildCliMcpGrantContext } from "./cli-runner/mcp-grant-context.js";
 import { createCodeModeTools } from "./code-mode.js";
 import {
@@ -22,16 +22,16 @@ import {
 } from "./cron-creator-authority-context.js";
 import { prepareAttemptSystemPromptAdditions } from "./embedded-agent-runner/run/attempt-system-prompt-additions.js";
 import { createLazyExecTool } from "./lazy-exec-tool.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import {
-  shouldIncludePrimarySessionToolForOTools,
-  shouldIncludeProgressCardToolForOTools,
-} from "./o-tools.registration.js";
+  shouldIncludePrimarySessionToolForAurotroneTools,
+  shouldIncludeProgressCardToolForAurotroneTools,
+} from "./aurotrone-tools.registration.js";
 import { resolveSandboxToolPolicyForAgent } from "./sandbox/tool-policy.js";
 import { withPreparedSessionCapabilityRead } from "./subagents/spawn/subagent-session-store.js";
 import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandbox-context.js";
 import {
-  createOOnlyToolConstructionPlan,
+  createAurotroneOnlyToolConstructionPlan,
   createPluginOnlyToolConstructionPlan,
 } from "./test-helpers/tool-construction-plan.js";
 import { resolveCoreToolFactoryFamily } from "./tool-catalog.js";
@@ -41,8 +41,8 @@ import {
 } from "./tools/gateway-caller-context.js";
 import * as inProcessGateway from "./tools/in-process-gateway.js";
 
-vi.mock("./o-plugin-tools.js", () => ({
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", () => ({
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 
 const switches = vi.hoisted(() => ({ portals: true }));
@@ -51,24 +51,24 @@ vi.mock(import("../infra/gateway-subsystems.js"), async (original) => ({
   gatewaySubsystems: switches,
 }));
 
-type CreateOToolsOptions = NonNullable<Parameters<typeof createOTools>[0]>;
+type CreateAurotroneToolsOptions = NonNullable<Parameters<typeof createAurotroneTools>[0]>;
 beforeEach(() => setRuntimeConfigSnapshot({}));
 afterEach(() => clearRuntimeConfigSnapshot());
 
-function withDefaultRoster(config: OConfig | undefined): OConfig {
+function withDefaultRoster(config: AurotroneConfig | undefined): AurotroneConfig {
   return {
     ...config,
     agents: config?.agents ?? { entries: { main: {} } },
   };
 }
 
-function toolNames(tools: ReturnType<typeof createOTools>): string[] {
+function toolNames(tools: ReturnType<typeof createAurotroneTools>): string[] {
   return tools.map((tool) => tool.name);
 }
 
-function createFastToolNames(options: CreateOToolsOptions): string[] {
+function createFastToolNames(options: CreateAurotroneToolsOptions): string[] {
   return toolNames(
-    createTestOTools({
+    createTestAurotroneTools({
       disableMessageTool: true,
       disablePluginTools: true,
       wrapBeforeToolCallHook: false,
@@ -77,17 +77,17 @@ function createFastToolNames(options: CreateOToolsOptions): string[] {
   );
 }
 
-function createTestOTools(options: CreateOToolsOptions) {
-  return createOTools({
+function createTestAurotroneTools(options: CreateAurotroneToolsOptions) {
+  return createAurotroneTools({
     ...options,
     config: withDefaultRoster(options.config),
   });
 }
 
 function expectToolNamed(
-  tools: ReturnType<typeof createOTools>,
+  tools: ReturnType<typeof createAurotroneTools>,
   name: string,
-): ReturnType<typeof createOTools>[number] {
+): ReturnType<typeof createAurotroneTools>[number] {
   const tool = tools.find((candidate) => candidate.name === name);
   if (!tool) {
     throw new Error(`Expected tool ${name} to be registered`);
@@ -96,11 +96,11 @@ function expectToolNamed(
 }
 
 it("keeps top-level tool argument names distinct from the required schema keyword", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: { main: {} } },
     tools: { swarm: true },
   };
-  const directTools = createOCodingTools({
+  const directTools = createAurotroneCodingTools({
     config,
     sessionKey: "agent:main:main",
     wrapBeforeToolCallHook: false,
@@ -108,7 +108,7 @@ it("keeps top-level tool argument names distinct from the required schema keywor
       includeBaseCodingTools: true,
       includeShellTools: true,
       includeChannelTools: false,
-      includeOTools: true,
+      includeAurotroneTools: true,
       includePluginTools: false,
     },
   });
@@ -138,12 +138,12 @@ it.each([
 ] as const)(
   "keeps the yield owner's availability through tool assembly (%s onYield)",
   (_label, onYield, reason) => {
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       config: withDefaultRoster(undefined),
       sessionKey: "agent:main:main",
       sessionId: "session",
       ...(onYield ? { onYield } : {}),
-      toolConstructionPlan: createOOnlyToolConstructionPlan(),
+      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
     });
     expect(getAgentToolExecutionLocation(expectToolNamed(tools, "sessions_yield"))).toEqual(
       reason ? { kind: "gateway", unavailableReason: reason } : { kind: "gateway" },
@@ -151,7 +151,7 @@ it.each([
   },
 );
 
-describe("o-tools progress_card gating", () => {
+describe("aurotrone-tools progress_card gating", () => {
   afterEach(() => {
     setEmbeddedMode(false);
   });
@@ -160,7 +160,7 @@ describe("o-tools progress_card gating", () => {
     "keeps progress-card policy with the admitted sandbox owner (allowed: %s)",
     async (allowed) => {
       const available = await withPreparedSessionCapabilityRead(() =>
-        shouldIncludeProgressCardToolForOTools({
+        shouldIncludeProgressCardToolForAurotroneTools({
           config: {
             agents: {
               entries: {
@@ -184,7 +184,7 @@ describe("o-tools progress_card gating", () => {
       const identityCount = vi
         .spyOn(userProfileList, "hasMultipleSessionSharingIdentitiesNative")
         .mockReturnValue(multipleProfiles);
-      const tools = createOCodingTools({
+      const tools = createAurotroneCodingTools({
         sessionKey: "agent:main:dashboard:project",
         runSessionKey: "agent:main:dashboard:project",
         cwd: "/project/worktree",
@@ -211,14 +211,14 @@ describe("o-tools progress_card gating", () => {
   it("keeps human-question tools on permitted primary sessions", async () => {
     for (const toolName of ["ask_user", "secrets"] as const) {
       const includeTool = (agentSessionKey?: string) =>
-        shouldIncludePrimarySessionToolForOTools(toolName, { agentSessionKey });
+        shouldIncludePrimarySessionToolForAurotroneTools(toolName, { agentSessionKey });
       expect(includeTool()).toBe(false);
       expect(includeTool("agent:main:main")).toBe(true);
       expect(includeTool("agent:main:subagent:worker")).toBe(false);
       expect(includeTool("agent:main:acp:worker")).toBe(false);
     }
     expect(
-      shouldIncludePrimarySessionToolForOTools("secrets", {
+      shouldIncludePrimarySessionToolForAurotroneTools("secrets", {
         agentSessionKey: "agent:main:main",
         pluginToolDenylist: ["secrets"],
       }),
@@ -241,7 +241,7 @@ describe("o-tools progress_card gating", () => {
 
   it("keeps message tool in embedded message-tool-only completions", () => {
     setEmbeddedMode(true);
-    const tools = createTestOTools({
+    const tools = createTestAurotroneTools({
       agentChannel: "webchat",
       disablePluginTools: true,
       wrapBeforeToolCallHook: false,
@@ -293,7 +293,7 @@ describe("o-tools progress_card gating", () => {
           runId: "run-local",
         }),
         disabledTools: createFastToolNames({
-          config: { transcripts: { enabled: false } } as OConfig,
+          config: { transcripts: { enabled: false } } as AurotroneConfig,
           runId: "run-local",
         }),
       }),
@@ -308,7 +308,7 @@ describe("o-tools progress_card gating", () => {
       cwd: "/repo",
       taskSuggestionDeliveryMode: "gateway",
     });
-    const withoutSink = createTestOTools({
+    const withoutSink = createTestAurotroneTools({
       agentSessionKey: "agent:main:main",
       cwd: "/repo",
       disableMessageTool: true,
@@ -333,19 +333,19 @@ describe("o-tools progress_card gating", () => {
 
   it("keeps explicitly allowed message tool in embedded completions", () => {
     setEmbeddedMode(true);
-    const fromRuntimeAllowlist = createTestOTools({
+    const fromRuntimeAllowlist = createTestAurotroneTools({
       agentChannel: "webchat",
       disablePluginTools: true,
       pluginToolAllowlist: ["message"],
       wrapBeforeToolCallHook: false,
     });
-    const fromGlobalAlsoAllow = createTestOTools({
-      config: { tools: { profile: "minimal", alsoAllow: ["message"] } } as OConfig,
+    const fromGlobalAlsoAllow = createTestAurotroneTools({
+      config: { tools: { profile: "minimal", alsoAllow: ["message"] } } as AurotroneConfig,
       agentChannel: "webchat",
       disablePluginTools: true,
       wrapBeforeToolCallHook: false,
     });
-    const denied = createTestOTools({
+    const denied = createTestAurotroneTools({
       agentChannel: "webchat",
       disablePluginTools: true,
       pluginToolAllowlist: ["message"],
@@ -360,7 +360,7 @@ describe("o-tools progress_card gating", () => {
 
   it("lets an explicit updatePlan false override an allowlist that includes the tool", () => {
     expect(
-      shouldIncludeProgressCardToolForOTools({
+      shouldIncludeProgressCardToolForAurotroneTools({
         config: { tools: { updatePlan: false, allow: ["update_plan"] } },
       }),
     ).toBe(false);
@@ -416,7 +416,7 @@ describe("gateway client capability tool filtering", () => {
     registerPresenters(widgetPresenter({ present }));
 
     try {
-      const tools = createOTools({
+      const tools = createAurotroneTools({
         agentChannel: "discord",
         agentAccountId: "configured",
         nativeChannelId: "channel-1",
@@ -452,11 +452,11 @@ describe("gateway client capability tool filtering", () => {
     try {
       expect(
         hasTool(
-          createOTools({ agentChannel: "discord", agentAccountId: "unconfigured" }),
+          createAurotroneTools({ agentChannel: "discord", agentAccountId: "unconfigured" }),
           "show_widget",
         ),
       ).toBe(false);
-      expect(hasTool(createOTools({ agentChannel: "slack" }), "show_widget")).toBe(false);
+      expect(hasTool(createAurotroneTools({ agentChannel: "slack" }), "show_widget")).toBe(false);
     } finally {
       resetPluginRuntimeStateForTest();
     }
@@ -467,7 +467,7 @@ describe("gateway client capability tool filtering", () => {
     registerPresenters(widgetPresenter({ match }), widgetPresenter({ match }));
 
     try {
-      expect(hasTool(createOTools({ agentChannel: "discord" }), "show_widget")).toBe(false);
+      expect(hasTool(createAurotroneTools({ agentChannel: "discord" }), "show_widget")).toBe(false);
     } finally {
       resetPluginRuntimeStateForTest();
     }
@@ -483,7 +483,7 @@ describe("gateway client capability tool filtering", () => {
         return { ok: true } as never;
       });
 
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       config: withDefaultRoster(undefined),
       sessionKey: "agent:main:main",
       clientCaps: ["ui-commands"],
@@ -497,23 +497,23 @@ describe("gateway client capability tool filtering", () => {
   });
 
   it("exposes GitHub publication only from a prepared session capability", () => {
-    expect(hasTool(createOTools(), "github_publish")).toBe(false);
-    expect(hasTool(createOTools(), "github_identity_status")).toBe(false);
+    expect(hasTool(createAurotroneTools(), "github_publish")).toBe(false);
+    expect(hasTool(createAurotroneTools(), "github_identity_status")).toBe(false);
     expect(
-      hasTool(createOTools({ githubPublicationAvailable: false }), "github_publish"),
+      hasTool(createAurotroneTools({ githubPublicationAvailable: false }), "github_publish"),
     ).toBe(true);
     expect(
-      hasTool(createOTools({ githubPublicationAvailable: false }), "github_identity_status"),
+      hasTool(createAurotroneTools({ githubPublicationAvailable: false }), "github_identity_status"),
     ).toBe(true);
     expect(
-      hasTool(createOTools({ githubPublicationAvailable: true }), "github_publish"),
+      hasTool(createAurotroneTools({ githubPublicationAvailable: true }), "github_publish"),
     ).toBe(true);
   });
 
   it("offers session_project only for a session admitted in the default workspace", () => {
-    const built = (eligible?: boolean, tools?: OConfig["tools"]) =>
+    const built = (eligible?: boolean, tools?: AurotroneConfig["tools"]) =>
       hasTool(
-        createTestOTools({
+        createTestAurotroneTools({
           agentSessionKey: "agent:main:main",
           config: { tools },
           sessionProjectMoveEligible: eligible,
@@ -528,7 +528,7 @@ describe("gateway client capability tool filtering", () => {
   it("selects the Home schema from the run's routing config", () => {
     setRuntimeConfigSnapshot({ session: { mainKey: "resident" } });
     const allowsMove = (sessionKey: string) => {
-      const tools = createTestOTools({
+      const tools = createTestAurotroneTools({
         agentSessionKey: sessionKey,
         config: { session: { mainKey: "run-home" } },
         sessionProjectMoveEligible: true,
@@ -548,7 +548,7 @@ describe("gateway client capability tool filtering", () => {
       pluginExecutionAuthority?: AdmittedRunOperatorAuthority;
     }) =>
       expectToolNamed(
-        createOCodingToolsInternal({
+        createAurotroneCodingToolsInternal({
           config: withDefaultRoster(undefined),
           sessionKey: "agent:main:dashboard:project",
           sessionProjectMoveEligible: true,
@@ -587,7 +587,7 @@ describe("gateway client capability tool filtering", () => {
     const workspaceDir = path.resolve("project-move-default");
     const alternateDir = path.resolve("project-move-alternate");
     const projectDir = path.resolve("project-move-checkout");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { workspace: workspaceDir } } },
       tools: { profile: "full", updatePlan: false },
     };
@@ -664,7 +664,7 @@ describe("gateway client capability tool filtering", () => {
               modelId: run.modelId,
               modelProvider: run.provider,
             });
-      const tools = createTestOTools({
+      const tools = createTestAurotroneTools({
         config,
         agentSessionKey: scenario.sessionKey,
         workspaceDir: scenario.workspaceDir,
@@ -683,7 +683,7 @@ describe("gateway client capability tool filtering", () => {
     ];
     const tuiCaps = ["tool-events", "chat-only-assistant-text"];
     const assemble = (caps: string[]) =>
-      createTestOTools({
+      createTestAurotroneTools({
         githubPublicationAvailable: false,
         listingClientCaps: caps,
         clientCaps: caps,
@@ -701,7 +701,7 @@ describe("gateway client capability tool filtering", () => {
   });
 
   it("refuses GitHub reconnect from a Control UI without the settings capability", async () => {
-    const olderTools = createOTools({
+    const olderTools = createAurotroneTools({
       githubPublicationAvailable: false,
       clientCaps: ["ui-commands"],
     });
@@ -719,7 +719,7 @@ describe("gateway client capability tool filtering", () => {
     });
     const listingClientCaps = ["ui-commands", "ui-agent-github-settings"];
     const assemble = (clientCaps: string[]) =>
-      createTestOTools({
+      createTestAurotroneTools({
         githubPublicationAvailable: false,
         listingClientCaps,
         clientCaps,
@@ -766,7 +766,7 @@ describe("gateway client capability tool filtering", () => {
       expected: true,
     },
   ])("uses manual reconnect guidance when $name", ({ allow, actions, expected }) => {
-    const tools = createTestOTools({
+    const tools = createTestAurotroneTools({
       githubPublicationAvailable: false,
       clientCaps: ["ui-commands", "ui-agent-github-settings"],
       config: {
@@ -857,7 +857,7 @@ describe("gateway client capability tool filtering", () => {
           }),
         },
         () =>
-          createOCodingToolsInternal({
+          createAurotroneCodingToolsInternal({
             config: cfg,
             sessionKey,
             sandbox: createAgentToolsSandboxContext({
@@ -869,7 +869,7 @@ describe("gateway client capability tool filtering", () => {
             additionalInheritedToolNamesRef,
             senderIsOwner: false,
             wrapBeforeToolCallHook: false,
-            toolConstructionPlan: createOOnlyToolConstructionPlan(),
+            toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
           }),
       );
       expect(additionalInheritedToolNamesRef.includes("github_publish")).toBe(
@@ -938,7 +938,7 @@ describe("gateway client capability tool filtering", () => {
     { name: "unprepared publication", config: {}, available: undefined, expected: false },
   ] satisfies {
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     available: boolean | undefined;
     expected: boolean;
   }[])("filters sandbox GitHub publication with $name", async ({ config, available, expected }) => {
@@ -957,14 +957,14 @@ describe("gateway client capability tool filtering", () => {
         return { requestId: "publication-1", status: "requested" } as never;
       });
 
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       config: cfg,
       sessionKey,
       sandbox,
       githubPublicationAvailable: available,
       senderIsOwner: false,
       wrapBeforeToolCallHook: false,
-      toolConstructionPlan: createOOnlyToolConstructionPlan(),
+      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
     });
     expect(hasTool(tools, "github_publish")).toBe(expected);
     if (expected && available) {
@@ -994,21 +994,21 @@ describe("gateway client capability tool filtering", () => {
   });
 
   it("omits host UI runtime tools for sandboxed agents", () => {
-    expect(hasTool(createOTools({ agentSessionKey: "agent:main:main" }), "terminal")).toBe(
+    expect(hasTool(createAurotroneTools({ agentSessionKey: "agent:main:main" }), "terminal")).toBe(
       true,
     );
-    expect(hasTool(createOTools({ agentSessionKey: "agent:main:main" }), "portal")).toBe(
+    expect(hasTool(createAurotroneTools({ agentSessionKey: "agent:main:main" }), "portal")).toBe(
       true,
     );
     expect(
       hasTool(
-        createOTools({ agentSessionKey: "agent:main:main", sandboxed: true }),
+        createAurotroneTools({ agentSessionKey: "agent:main:main", sandboxed: true }),
         "terminal",
       ),
     ).toBe(false);
     expect(
       hasTool(
-        createOTools({ agentSessionKey: "agent:main:main", sandboxed: true }),
+        createAurotroneTools({ agentSessionKey: "agent:main:main", sandboxed: true }),
         "portal",
       ),
     ).toBe(false);
@@ -1036,13 +1036,13 @@ describe("gateway client capability tool filtering", () => {
     },
   ] satisfies {
     name: string;
-    gateway: NonNullable<OConfig["gateway"]>;
+    gateway: NonNullable<AurotroneConfig["gateway"]>;
     theme: boolean;
     terminal: boolean;
   }[])(
     "offers theme and terminal by feature setting with $name",
     ({ gateway, theme, terminal }) => {
-      const tools = createOTools({
+      const tools = createAurotroneTools({
         agentSessionKey: "agent:main:main",
         config: { gateway },
       });
@@ -1052,7 +1052,7 @@ describe("gateway client capability tool filtering", () => {
   );
 
   it("does not let tools.allow resurrect a gated tool for a channel run", () => {
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       messageProvider: "telegram",
       disableMessageTool: true,
       config: { tools: { allow: ["show_widget"] } },
@@ -1060,7 +1060,7 @@ describe("gateway client capability tool filtering", () => {
         includeBaseCodingTools: false,
         includeShellTools: false,
         includeChannelTools: false,
-        includeOTools: true,
+        includeAurotroneTools: true,
         includePluginTools: true,
       },
     });
@@ -1073,13 +1073,13 @@ describe("gateway client capability tool filtering", () => {
 
     expect(
       hasTool(
-        createOCodingTools({ messageProvider: "telegram", toolConstructionPlan: plan }),
+        createAurotroneCodingTools({ messageProvider: "telegram", toolConstructionPlan: plan }),
         "show_widget",
       ),
     ).toBe(false);
     expect(
       hasTool(
-        createOCodingTools({
+        createAurotroneCodingTools({
           messageProvider: "webchat",
           clientCaps: ["inline-widgets"],
           toolConstructionPlan: plan,
@@ -1089,7 +1089,7 @@ describe("gateway client capability tool filtering", () => {
     ).toBe(false);
     expect(
       hasTool(
-        createOCodingTools({ messageProvider: "webchat", toolConstructionPlan: plan }),
+        createAurotroneCodingTools({ messageProvider: "webchat", toolConstructionPlan: plan }),
         "progress_card",
       ),
     ).toBe(false);

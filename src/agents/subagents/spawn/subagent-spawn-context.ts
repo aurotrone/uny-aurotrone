@@ -2,7 +2,7 @@ import { finiteSecondsToTimerSafeMilliseconds } from "@aurotrone/normalization-c
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { resolveThreadBindingSpawnPolicy } from "../../../channels/thread-bindings-policy.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { ContextEngine, SubagentSpawnPreparation } from "../../../context-engine/types.js";
 import { rememberCliForkRequester } from "../../cli-fork-requester.js";
 import { summarizeSpawnError } from "../../spawn-pipeline.js";
@@ -35,7 +35,7 @@ type PreparedSpawnContext =
 
 export async function prepareSubagentSessionContext(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   contextMode: SpawnSubagentContextMode;
   requesterAgentId: string;
   targetAgentId: string;
@@ -128,7 +128,7 @@ export type PreparedContextEngineSubagentSpawn = SubagentSpawnPreparation & {
 
 export async function prepareContextEngineSubagentSpawn(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   context: PreparedSpawnContext & { status: "ok" };
   requesterInternalKey: string;
   childSessionKey: string;
@@ -202,7 +202,7 @@ export async function rollbackPreparedContextEngine(
 export function resolveSubagentContextMode(params: {
   requestedContext?: SpawnSubagentContextMode;
   threadRequested: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requester: {
     channel?: string;
     accountId?: string;

@@ -1,5 +1,5 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { projectPlacementTurnClaim, required } from "./placement-record.js";
 import {
   fromRow,

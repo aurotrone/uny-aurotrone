@@ -6,16 +6,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import type { OConfig } from "../../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.ts";
 import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
 } from "../../../src/test-helpers/proxy-tls-fixture.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 
@@ -27,7 +27,7 @@ export const loginSessionKey = "agent:main:browser-login";
 export const loginHistoryMarker = "Existing fixture history.";
 
 type ProviderBrowserLoginBootstrap = (context: {
-  instance: OTestInstance;
+  instance: AurotroneTestInstance;
   startCandidate: () => Promise<void>;
   seedConversation: () => Promise<void>;
 }) => Promise<void>;
@@ -38,13 +38,13 @@ export type ProviderBrowserLoginOptions = {
   bootstrap?: ProviderBrowserLoginBootstrap;
   firstRun?: boolean;
   beforeModelListing?: () => Promise<void>;
-  agents?: OConfig["agents"];
+  agents?: AurotroneConfig["agents"];
 };
 
 export const localModelName = "Local fixture model";
 
 export async function startProviderBrowserLoginFixture(options: ProviderBrowserLoginOptions = {}) {
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "provider-browser-login",
     cwd: options.cwd,
     entrypoint: options.entrypoint,
@@ -230,7 +230,7 @@ export async function startProviderBrowserLoginFixture(options: ProviderBrowserL
         AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER: edgeConfig,
         NODE_EXTRA_CA_CERTS: certPath,
       });
-      const config: OConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+      const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await instance.state.writeConfig({
         ...config,
         gateway: {
@@ -333,7 +333,7 @@ export async function startProviderBrowserLoginFixture(options: ProviderBrowserL
 
 export async function connectPairedGateway(
   page: Page,
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
 ): Promise<void> {
   const secret = page.getByLabel("Gateway secret", { exact: true });
   await secret.waitFor();

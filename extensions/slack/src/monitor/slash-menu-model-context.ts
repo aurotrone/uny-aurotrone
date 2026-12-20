@@ -1,10 +1,10 @@
-import { resolveDefaultModelForAgent } from "o/plugin-sdk/agent-runtime";
+import { resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   resolveEffectiveAgentRuntime,
   resolveStoredModelOverrideAsync,
-} from "o/plugin-sdk/command-auth-native";
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/command-auth-native";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { SlackMonitorContext } from "./context.js";
 
 export async function resolveSlackCommandMenuModelContext(params: {

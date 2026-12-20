@@ -9,10 +9,10 @@ import { registerSecretValueForRedaction } from "../logging/secret-redaction-reg
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseByPath,
-  closeOStateDatabaseByPathAsync,
-} from "../state/o-state-db-cache.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+  closeAurotroneStateDatabaseByPath,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../state/aurotrone-state-db-cache.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import { resolveDebugProxySettings, type DebugProxySettings } from "./env.js";
 import { proxyCaptureNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import {
@@ -62,7 +62,7 @@ function secretPrefix() {
 }
 
 function readCapture(root: string, settings: DebugProxySettings, payloadFlowId?: string) {
-  return withExistingOStateDatabaseReadOnly(
+  return withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) => {
       const rows = readDebugProxyCaptureSessionEvents(db, settings.sessionId);
       const blobId = (
@@ -206,7 +206,7 @@ it.each(["close", "error", "finalize", "event", "retired"] as const)(
         store.close();
       } else if (mode === "event" || mode === "retired") {
         if (mode === "retired") {
-          closeOStateDatabaseByPath(store.dbPath);
+          closeAurotroneStateDatabaseByPath(store.dbPath);
         }
         assert.throws(
           finish,
@@ -262,7 +262,7 @@ it.each(["close", "error", "finalize", "event", "retired"] as const)(
       }
     } finally {
       store.close();
-      closeOStateDatabaseByPath(store.dbPath);
+      closeAurotroneStateDatabaseByPath(store.dbPath);
       for (const value of streams) {
         await value.response.body?.cancel().catch(() => undefined);
         await value.settled;
@@ -362,7 +362,7 @@ it("isolates same-session databases through independent finalization", async () 
       await stream.response.body?.cancel();
       await stream.settled;
       stores[index]!.close();
-      closeOStateDatabaseByPath(stores[index]!.dbPath);
+      closeAurotroneStateDatabaseByPath(stores[index]!.dbPath);
     }
   }
 });
@@ -590,7 +590,7 @@ it.each(["host-only", "legacy-first", "async-first"])(
       } else {
         await stream.response.body?.cancel();
       }
-      await closeOStateDatabaseByPathAsync(path.join(root, "state", "o.sqlite"));
+      await closeAurotroneStateDatabaseByPathAsync(path.join(root, "state", "aurotrone.sqlite"));
     }
   },
 );

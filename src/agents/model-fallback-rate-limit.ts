@@ -1,5 +1,5 @@
 import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getProviderRateLimitState } from "../llm/provider-rate-limit.js";
 import { isStoredCredentialCompatibleWithAuthProvider } from "./auth-profiles/order.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
@@ -29,7 +29,7 @@ import { prepareAgentRuntimeAuth } from "./runtime-plan/prepare-auth.js";
 type CandidateRateLimit = { eligible: boolean; retryAt?: number };
 type RateLimitSnapshot = ReadonlyMap<ModelFallbackCandidate, CandidateRateLimit>;
 type RateLimitContext = {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   agentId?: string;
   agentDir?: string;
   sessionId?: string;

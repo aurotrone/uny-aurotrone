@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { loadBundledProviderPlugin } from "../../test/helpers/media-generation/bundled-provider-builders.js";
 import {
@@ -120,7 +120,7 @@ describe("formatAssistantErrorText", () => {
     ],
     ["request ended without sending any chunks", "LLM request timed out."],
     [
-      "file lock timeout for /tmp/o-oauth-refresh.lock",
+      "file lock timeout for /tmp/aurotrone-oauth-refresh.lock",
       "Another sign-in is still in progress. Wait a moment, then try again.",
     ],
     ["403 <!DOCTYPE html><html><body>Access denied</body></html>", authInvalidTokenCopy],

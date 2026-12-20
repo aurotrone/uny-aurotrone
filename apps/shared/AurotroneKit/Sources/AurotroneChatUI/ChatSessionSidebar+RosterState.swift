@@ -2,7 +2,7 @@
 import SwiftUI
 
 extension ChatSessionSidebar {
-    var rosterData: OChatSessionSidebarData? {
+    var rosterData: AurotroneChatSessionSidebarData? {
         self.viewModel.sidebarData.flatMap { $0.isQueryEnabled ? $0 : nil }
     }
 
@@ -61,7 +61,7 @@ extension ChatSessionSidebar {
 }
 
 struct ChatSessionSidebarRosterState: View {
-    let data: OChatSessionSidebarData
+    let data: AurotroneChatSessionSidebarData
 
     var body: some View {
         Group {
@@ -85,7 +85,7 @@ struct ChatSessionSidebarRosterState: View {
                 Text(String(format: format, self.data.archivedTranscriptsExcluded)).foregroundStyle(.secondary)
             }
         }
-        .font(OChatTypography.caption)
+        .font(AurotroneChatTypography.caption)
         .listRowSeparator(.hidden)
         .selectionDisabled()
     }

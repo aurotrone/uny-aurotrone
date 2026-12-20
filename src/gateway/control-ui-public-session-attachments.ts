@@ -14,7 +14,7 @@ export type PublicSessionAttachment = { id: string; name: string; image: boolean
 type Attachment = PublicSessionAttachment & { source?: string; path?: string; data?: string };
 
 export function getPublicSessionEntryId(message: unknown): string | undefined {
-  const id = asOptionalRecord(asOptionalRecord(message)?.["__o"])?.id;
+  const id = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
   return typeof id === "string" && id.length > 0 && id.length <= 1024 ? id : undefined;
 }
 

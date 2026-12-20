@@ -1,6 +1,6 @@
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForEffectPreparation } from "../../../test-support/effect-preparation.test-support.js";
 
@@ -11,8 +11,8 @@ const fetchFixture = await vi.hoisted(async () => {
 });
 const fetchImpl = vi.mocked(fetchFixture.current);
 const fetchWithSsrFGuardMock = fetchFixture.fetchWithSsrFGuard;
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return { ...actual, fetchWithSsrFGuard: fetchFixture.fetchWithSsrFGuard };
 });
 

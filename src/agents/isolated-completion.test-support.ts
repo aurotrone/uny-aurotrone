@@ -111,8 +111,8 @@ vi.mock("@aurotrone/fs-safe/temp", () => ({
   withTempWorkspace: async (_options: unknown, run: (value: { dir: string }) => unknown) =>
     await run({ dir: "/tmp/isolated" }),
 }));
-vi.mock("../infra/tmp-o-dir.js", () => ({
-  resolvePreferredOTmpDir: () => "/tmp",
+vi.mock("../infra/tmp-aurotrone-dir.js", () => ({
+  resolvePreferredAurotroneTmpDir: () => "/tmp",
 }));
 
 const { runIsolatedCompletion } = await import("./isolated-completion.js");
@@ -234,7 +234,7 @@ export function resetIsolatedCompletionTestState(): void {
   mocks.resolveAgentHarnessSelectionDecision.mockReturnValue({
     policy: { runtime: "aurotrone" },
     selectedHarnessId: "aurotrone",
-    selectedReason: "forced_o",
+    selectedReason: "forced_aurotrone",
     candidates: [],
     builtIn: true,
   });

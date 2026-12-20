@@ -12,10 +12,10 @@ import {
 import * as backoff from "../../infra/backoff.js";
 import * as commandExec from "../../process/exec.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
-import { withOStateLease } from "../../state/o-state-lease.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneStateLease } from "../../state/aurotrone-state-lease.js";
 import * as allocation from "./allocation.js";
 import { captureWorktreeMutationHeartbeat } from "./allocation.test-support.js";
 import * as capacityStore from "./capacity-store.js";
@@ -45,7 +45,7 @@ describe("ManagedWorktreeService capacity", () => {
   beforeEach(async () => {
     useInProcessWorktreeCapacityTransport();
     root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-worktree-capacity-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-worktree-capacity-")),
     );
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
@@ -63,8 +63,8 @@ describe("ManagedWorktreeService capacity", () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   });
 
@@ -109,7 +109,7 @@ describe("ManagedWorktreeService capacity", () => {
             ),
             signal,
           );
-          expect(await git(repo, "branch", "--list", "o/parallel")).toBe("");
+          expect(await git(repo, "branch", "--list", "aurotrone/parallel")).toBe("");
         } else {
           const created = await withinTest(creation, signal);
           expect(await fs.readFile(path.join(created.path, "README.md"), "utf8")).toBe("base\n");
@@ -228,7 +228,7 @@ describe("ManagedWorktreeService capacity", () => {
         service.create({ repoRoot: repo, name: "split-volumes", baseRef: "HEAD" }),
       ).rejects.toThrow(/disk space/i);
       expect(await service.listRegistryRecords()).toEqual([]);
-      expect(await git(repo, "branch", "--list", "o/split-volumes")).toBe("");
+      expect(await git(repo, "branch", "--list", "aurotrone/split-volumes")).toBe("");
       expect(await git(repo, "worktree", "list", "--porcelain")).not.toContain("split-volumes");
 
       recovered = true;
@@ -256,7 +256,7 @@ describe("ManagedWorktreeService capacity", () => {
     await git(repo, "update-ref", "refs/remotes/origin/moving", originalCommit);
     availableBytes = 4 * GiB + 8 * 1024 ** 2;
 
-    const branch = "o/moving-base";
+    const branch = "aurotrone/moving-base";
     let destination: string | undefined;
     let materializedBeforeAdmission = false;
     const realRun = commandExec.runCommandWithTimeout;
@@ -302,7 +302,7 @@ describe("ManagedWorktreeService capacity", () => {
       let closed = false;
       let destination: string | undefined;
       const params = { repoRoot: repo, name: "cancelled-registration", baseRef: "HEAD" };
-      const branch = `o/${params.name}`;
+      const branch = `aurotrone/${params.name}`;
       const realRun = commandExec.runCommandWithTimeout;
       const commands = vi
         .spyOn(commandExec, "runCommandWithTimeout")
@@ -352,7 +352,7 @@ describe("ManagedWorktreeService capacity", () => {
     "preserves materialized files and their branch when %s loses checkout ownership",
     async (operation) => {
       const params = { repoRoot: repo, name: "lost-allocation", baseRef: "HEAD" };
-      const branch = `o/${params.name}`;
+      const branch = `aurotrone/${params.name}`;
       const originalHead = await git(repo, "rev-parse", "HEAD");
       const archived = operation === "restore" ? await service.create(params) : undefined;
       if (archived) {
@@ -428,7 +428,7 @@ describe("ManagedWorktreeService capacity", () => {
     expect(await service.listRegistryRecords()).toEqual([]);
     expect(destination).toBeDefined();
     expect(await fs.stat(destination!)).toBeDefined();
-    expect(await git(repo, "branch", "--list", "o/retry-hydration")).not.toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/retry-hydration")).not.toBe("");
   });
 
   it("requires a readable capacity sample before creating a checkout", async () => {
@@ -439,7 +439,7 @@ describe("ManagedWorktreeService capacity", () => {
       service.create({ repoRoot: repo, name: "unknown-space", baseRef: "HEAD" }),
     ).rejects.toThrow(/determine.*disk space|disk space.*unavailable/i);
     expect(await service.listRegistryRecords()).toEqual([]);
-    expect(await git(repo, "branch", "--list", "o/unknown-space")).toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/unknown-space")).toBe("");
   });
 
   it("rejects insufficient headroom without waiting for a debt-free repository", async ({
@@ -492,7 +492,7 @@ describe("ManagedWorktreeService capacity", () => {
           signal,
         ),
       ).rejects.toThrow(/Insufficient disk space/);
-      expect(await git(otherRepo, "branch", "--list", "o/*")).toBe("");
+      expect(await git(otherRepo, "branch", "--list", "aurotrone/*")).toBe("");
     } finally {
       controller.abort();
       availableBytes = 100 * GiB;
@@ -559,7 +559,7 @@ describe("ManagedWorktreeService capacity", () => {
     const created = (await service.listRegistryRecords())[0]!;
     expect(await fs.readFile(path.join(created.path, "README.md"), "utf8")).toBe("base\n");
     const rejectedRepo = created.repoRoot === repo ? otherRepo : repo;
-    expect(await git(rejectedRepo, "branch", "--list", "o/*")).toBe("");
+    expect(await git(rejectedRepo, "branch", "--list", "aurotrone/*")).toBe("");
   });
 
   it.for(["release", "abort"] as const)(
@@ -567,7 +567,7 @@ describe("ManagedWorktreeService capacity", () => {
     async (ending, { signal }) => {
       const held = createDeferred();
       const release = createDeferred();
-      const holder = withOStateLease(
+      const holder = withAurotroneStateLease(
         {
           scope: "core:managed-worktrees:create",
           key: "capacity",
@@ -630,7 +630,7 @@ describe("ManagedWorktreeService capacity", () => {
             code: "AUROTRONE_STATE_LEASE_ABORTED",
           });
           expect(await service.listRegistryRecords()).toEqual([]);
-          expect(await git(repo, "branch", "--list", "o/waiting")).toBe("");
+          expect(await git(repo, "branch", "--list", "aurotrone/waiting")).toBe("");
         } else {
           release.resolve();
           await holder;
@@ -701,7 +701,7 @@ describe("ManagedWorktreeService capacity", () => {
     expect(pressureInjected).toBe(true);
     await expect(fs.stat(marker)).rejects.toMatchObject({ code: "ENOENT" });
     expect(await service.listRegistryRecords()).toEqual([]);
-    expect(await git(repo, "branch", "--list", "o/setup-space")).toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/setup-space")).toBe("");
   });
 
   describe.skipIf(process.platform === "win32")("repository setup allowance", () => {
@@ -764,7 +764,7 @@ describe("ManagedWorktreeService capacity", () => {
       expect(setupDemands().at(-1)?.bytes).toBe(5 * GiB);
       expect(await service.listRegistryRecords()).toEqual([]);
       expect(await readPendingWorktrees(env)).toEqual([]);
-      expect(await git(repo, "branch", "--list", "o/large-setup")).toBe("");
+      expect(await git(repo, "branch", "--list", "aurotrone/large-setup")).toBe("");
       pressure.mockRestore();
       availableBytes = 100 * GiB;
       pressureAfterCheckout(setupThreshold + 16 * 1024 ** 2);
@@ -785,7 +785,7 @@ describe("ManagedWorktreeService capacity", () => {
         service.create({ repoRoot: repo, name: "setup-retry", baseRef: "HEAD" }),
       ).rejects.toThrow(/worktree setup/);
       expect(await service.listRegistryRecords()).toEqual([]);
-      expect(await git(repo, "branch", "--list", "o/setup-retry")).toBe("");
+      expect(await git(repo, "branch", "--list", "aurotrone/setup-retry")).toBe("");
 
       await fs.rm(path.join(repo, "fail-setup"));
       availableBytes = 8 * GiB + 64 * 1024 ** 2;

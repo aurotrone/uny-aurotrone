@@ -41,9 +41,9 @@ export type SidebarAttentionItem = SidebarInboxEntryBase<"system"> & {
     | { kind: "navigate"; routeId: NavigationRouteId; search?: string }
     | { kind: "askCustodian"; alert: CustodianAlert }
     | { kind: "gatewayHealth"; facts: string[]; canAsk: boolean; repair?: boolean }
-    | { kind: "AurotroneIdRecovery"; label: string }
-    | { kind: "AurotroneIdStandby" }
-    | { kind: "AurotroneIdBrowserApproval"; remote: boolean; enrollment?: boolean; label: string };
+    | { kind: "openAuroIdRecovery"; label: string }
+    | { kind: "openAuroIdStandby" }
+    | { kind: "openAuroIdBrowserApproval"; remote: boolean; enrollment?: boolean; label: string };
   inlineAction?: { label: string; routeId: "model-providers"; agentId: string | null };
   signature: string;
 };

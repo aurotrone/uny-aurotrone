@@ -110,7 +110,7 @@ export async function createPreparationPool(nativeSource: RetainedNativeWorkerSo
   };
 }
 const preparationOwners = resolveGlobalSingleton(
-  Symbol.for("o.pluginPreparationOwners"),
+  Symbol.for("aurotrone.pluginPreparationOwners"),
   () => new WeakMap<RetainedNativeWorkerSource, PreparationOwner>(),
 );
 

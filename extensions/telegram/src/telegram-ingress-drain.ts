@@ -5,10 +5,10 @@ import {
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
   type ChannelIngressQueueRecord,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { clampPositiveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { clampPositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   fitsTelegramCallbackData,
   hasTelegramApprovalCallbackPrefix,
@@ -320,7 +320,7 @@ type TelegramIngressDrainDispatch = (
 
 type CreateTelegramIngressMonitorParams = {
   queue: ChannelIngressQueue<TelegramSpooledUpdatePayload>;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   accountId: string;
   botInfo?: TelegramBotInfo;
   nativeCommandNames?: ReadonlyMap<string, string>;

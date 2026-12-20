@@ -1,5 +1,5 @@
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
-import { convertMarkdownTables, FormatCapabilityProfile } from "o/plugin-sdk/text-chunking";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
+import { convertMarkdownTables, FormatCapabilityProfile } from "aurotrone/plugin-sdk/text-chunking";
 
 export type MatrixSpoilerMarkers = { open: string; close: string; padding: string };
 export type MatrixSpoilerProtection = { markdown: string; markers?: MatrixSpoilerMarkers };

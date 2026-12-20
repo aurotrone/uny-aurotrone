@@ -3,7 +3,7 @@ import { listAgentIds } from "../../agents/agent-scope-config.js";
 import { resolveCodeModeConfig } from "../../agents/code-mode-runtime.js";
 import { participantCodeModeBlocker } from "../../agents/embedded-agent-runner/run/participation-tool-series.js";
 import { resolveDefaultModelForAgent } from "../../agents/model-selection-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolvePluginCodeModeExecutor } from "../../plugins/code-mode-executor.js";
 
 type GuestCodeModeAgent =
@@ -13,7 +13,7 @@ type GuestCodeModeAgent =
 type RoleCodeModeReadiness = { ready: true } | { ready: false; agents: GuestCodeModeAgent[] };
 
 export function readRoleCodeModeReadiness(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   agents: "*" | readonly string[],
 ): RoleCodeModeReadiness {
   const roster = listAgentIds(cfg ?? {});

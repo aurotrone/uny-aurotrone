@@ -1,8 +1,8 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { SpeechSynthesisRequest } from "o/plugin-sdk/speech";
-import * as speechProvider from "o/plugin-sdk/speech-provider";
-import { installPinnedHostnameTestHooks } from "o/plugin-sdk/test-media-understanding";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech";
+import * as speechProvider from "aurotrone/plugin-sdk/speech-provider";
+import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { buildGradiumSpeechProvider } from "./speech-provider.js";

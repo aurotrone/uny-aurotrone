@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 
@@ -9,9 +9,9 @@ const resolveDefaultGroupPolicy = vi.hoisted(() => vi.fn());
 const warnMissingProviderGroupPolicyFallbackOnce = vi.hoisted(() => vi.fn());
 const sendGoogleChatMessage = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/channel-pairing", () => ({ createChannelPairingController }));
-vi.mock("o/plugin-sdk/dangerous-name-runtime", () => ({ isDangerousNameMatchingEnabled }));
-vi.mock("o/plugin-sdk/runtime-group-policy", () => ({
+vi.mock("aurotrone/plugin-sdk/channel-pairing", () => ({ createChannelPairingController }));
+vi.mock("aurotrone/plugin-sdk/dangerous-name-runtime", () => ({ isDangerousNameMatchingEnabled }));
+vi.mock("aurotrone/plugin-sdk/runtime-group-policy", () => ({
   GROUP_POLICY_BLOCKED_LABEL: { space: "space" },
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
@@ -98,9 +98,9 @@ describe("googlechat inbound access policy", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/channel-pairing");
-    vi.doUnmock("o/plugin-sdk/dangerous-name-runtime");
-    vi.doUnmock("o/plugin-sdk/runtime-group-policy");
+    vi.doUnmock("aurotrone/plugin-sdk/channel-pairing");
+    vi.doUnmock("aurotrone/plugin-sdk/dangerous-name-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/runtime-group-policy");
     vi.doUnmock("./api.js");
     vi.resetModules();
   });

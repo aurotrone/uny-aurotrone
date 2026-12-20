@@ -1,18 +1,18 @@
 import { resolveStateDir } from "../config/state-dir.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { isGatewayExternallySupervised } from "./gateway-supervision.js";
 
 export type DeliveryQueueStateContext = {
   stateDir: string;
-  workerContext: OStateWorkerContext;
+  workerContext: AurotroneStateWorkerContext;
   supervisorMode?: "external";
 };
 
 export function captureDeliveryQueueStateContext(stateDir?: string): DeliveryQueueStateContext {
   const env = resolveDeliveryQueueStateEnv(stateDir);
   return {
-    workerContext: captureOStateWorkerContext({ env }),
+    workerContext: captureAurotroneStateWorkerContext({ env }),
     stateDir: resolveStateDir(env),
     ...(isGatewayExternallySupervised(process.env) ? { supervisorMode: "external" as const } : {}),
   };

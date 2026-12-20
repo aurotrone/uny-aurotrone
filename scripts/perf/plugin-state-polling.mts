@@ -242,7 +242,7 @@ try {
   });
   const { createPluginStateKeyedStoreV2 } =
     await import("../../src/plugin-state/plugin-state-store.ts");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
   try {
     const seed = (
       namespace: string,
@@ -341,7 +341,7 @@ try {
       });
     }
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   const networkGuard = path.join(fixture, "loopback-only.mjs");
   writeFileSync(
@@ -520,7 +520,7 @@ try {
         ),
       );
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   }
   const phases = new Map<string, { requests: number; main: number; shapes: Map<string, number> }>();

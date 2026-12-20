@@ -14,7 +14,7 @@ import {
   handleMessageStart,
   handleMessageEnd,
 } from "./embedded-agent-subscribe.handlers.messages.lifecycle.js";
-import { isSubscribeTranscriptOnlyOAssistantMessage } from "./embedded-agent-subscribe.handlers.messages.stream.js";
+import { isSubscribeTranscriptOnlyAurotroneAssistantMessage } from "./embedded-agent-subscribe.handlers.messages.stream.js";
 import { handleMessageUpdate } from "./embedded-agent-subscribe.handlers.messages.update.js";
 import { handleToolExecutionEnd } from "./embedded-agent-subscribe.handlers.tools.completion.js";
 import { handleToolExecutionUpdate } from "./embedded-agent-subscribe.handlers.tools.progress.js";
@@ -83,7 +83,7 @@ export function createEmbeddedAgentSessionEventHandler(ctx: EmbeddedAgentSubscri
         evt.type === "message_update" ||
         evt.type === "message_end") &&
       evt.message.role === "assistant" &&
-      !isSubscribeTranscriptOnlyOAssistantMessage(evt.message)
+      !isSubscribeTranscriptOnlyAurotroneAssistantMessage(evt.message)
     ) {
       if (evt.type === "message_start" || !assistantSource) {
         assistantSource = {};
@@ -94,8 +94,8 @@ export function createEmbeddedAgentSessionEventHandler(ctx: EmbeddedAgentSubscri
       }
       bindAgentAssistantSource(evt.message, assistantSource);
       if (evt.type === "message_end" && assistantReplyToId) {
-        evt.message.oDelivery = {
-          ...evt.message.oDelivery,
+        evt.message.aurotroneDelivery = {
+          ...evt.message.aurotroneDelivery,
           sourceMessageId: assistantReplyToId,
         };
       }

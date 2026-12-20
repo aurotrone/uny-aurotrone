@@ -10,7 +10,7 @@ import type { GatewayClient } from "./server-methods/types.js";
 
 const DOWNLOAD_TTL_MS = 5 * 60_000;
 const MAX_DOWNLOADS_PER_CONNECTION = 128;
-export const SESSION_FILE_PREVIEW_RESOURCE_PATH = "/__o__/file-preview/";
+export const SESSION_FILE_PREVIEW_RESOURCE_PATH = "/__aurotrone__/file-preview/";
 
 type SessionFilePreviewResource = { body: Uint8Array; mimeType: string };
 

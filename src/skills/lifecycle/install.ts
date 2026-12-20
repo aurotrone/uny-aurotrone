@@ -6,7 +6,7 @@ import {
   WorkspaceAccessUnavailableError,
   type AgentWorkspaceAccess,
 } from "../../agents/workspace-access.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveBrewExecutable } from "../../infra/brew.js";
 import { isDefaultAuroHubBaseUrl } from "../../infra/aurohub-client.js";
 import { AUROHUB_SKILLS_SH_TRUST_STATE } from "../../infra/aurohub-skills.js";
@@ -74,7 +74,7 @@ type SkillInstallRequest = {
   skillName: string;
   installId: string;
   timeoutMs?: number;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 export type { SkillInstallSkipReason } from "./install-types.js";
 
@@ -450,9 +450,9 @@ export async function installSkill(params: SkillInstallRequest): Promise<SkillIn
       "Remote skill dependency installation is unavailable",
     );
   }
-  const managed = skillSource === "o-managed";
-  const extra = skillSource === "o-extra";
-  const bundled = skillSource === "o-bundled";
+  const managed = skillSource === "aurotrone-managed";
+  const extra = skillSource === "aurotrone-extra";
+  const bundled = skillSource === "aurotrone-bundled";
   const auroHubLink =
     managed && (!access || resolveSkillFileHost(entry.skill) === "gateway")
       ? resolveAuroHubSkillStatusLinkSync({

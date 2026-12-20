@@ -46,7 +46,7 @@ const { GatewayPlugin, HttpsAgent, proxyAgent, MockWebSocket, guardedFetch } = a
     }
     const guarded = vi.fn(
       async (
-        params: Parameters<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
+        params: Parameters<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>[0],
       ) => {
         const source = await mocks.fetch(params.url, params.init);
         return {
@@ -76,26 +76,26 @@ vi.mock("../internal/gateway.js", async () => ({
   GatewayPlugin,
 }));
 vi.mock("node:https", () => ({ Agent: HttpsAgent }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   createNodeProxyAgent: ({ proxyUrl }: { proxyUrl: string }) => {
     mocks.proxyAgent(proxyUrl);
     return proxyAgent;
   },
 }));
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: MockWebSocket,
 }));
-vi.mock("o/plugin-sdk/proxy-capture", () => ({
+vi.mock("aurotrone/plugin-sdk/proxy-capture", () => ({
   captureHttpExchangeAsync: mocks.httpCapture,
   captureWsEventAsync: mocks.wsCapture,
   resolveEffectiveDebugProxyUrl: (configured?: string) =>
     configured?.trim() || process.env.AUROTRONE_DEBUG_PROXY_URL,
   resolveDebugProxySettings: mocks.debugSettings,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardedFetch,
 }));
 

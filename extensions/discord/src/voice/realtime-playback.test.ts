@@ -1,7 +1,7 @@
 import type { PassThrough } from "node:stream";
 import { finished } from "node:stream/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resamplePcm } from "o/plugin-sdk/realtime-voice";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resamplePcm } from "aurotrone/plugin-sdk/realtime-voice";
 import type { MockCallSource } from "./manager.e2e.test-support.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
@@ -81,8 +81,8 @@ defineDiscordVoiceTests(
       const bridgeParams = lastRealtimeBridgeParams();
       expect(bridgeParams?.cfg).toBe(cfg);
       expect(bridgeParams?.autoRespondToAudio).toBe(false);
-      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("o_agent_consult");
-      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("o_agent_control");
+      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("aurotrone_agent_consult");
+      expect(bridgeParams?.tools?.map((tool) => tool.name)).toContain("aurotrone_agent_control");
       const player = getLastAudioPlayer();
       bridgeParams?.audioSink?.sendAudio(Buffer.alloc(24_000));
       expect(player.play).toHaveBeenCalled();
@@ -92,7 +92,7 @@ defineDiscordVoiceTests(
         {
           itemId: "item-1",
           callId: "call-1",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: { question: "what did I ask?" },
         },
         realtimeSessionMock,
@@ -119,14 +119,14 @@ defineDiscordVoiceTests(
           {
             itemId: "disabled-control-item",
             callId: "disabled-control",
-            name: "o_agent_control",
+            name: "aurotrone_agent_control",
             args: { text: "cancel", mode: "cancel" },
           },
           realtimeSessionMock,
         );
         expect(controlRealtimeVoiceAgentRunMock).not.toHaveBeenCalled();
         expect(realtimeSessionMock.submitToolResult).toHaveBeenCalledWith("disabled-control", {
-          error: 'Tool "o_agent_control" not available',
+          error: 'Tool "aurotrone_agent_control" not available',
         });
       } finally {
         await manager.destroy();
@@ -156,7 +156,7 @@ defineDiscordVoiceTests(
         {
           itemId: "item-control",
           callId: "call-control",
-          name: "o_agent_control",
+          name: "aurotrone_agent_control",
           args: { text: "revísalo en WebUI", mode: "steer" },
         },
         realtimeSessionMock,
@@ -193,7 +193,7 @@ defineDiscordVoiceTests(
           {
             itemId: "revoked",
             callId: "revoked",
-            name: "o_agent_control",
+            name: "aurotrone_agent_control",
             args: { text: "cancel" },
           },
           realtimeSessionMock,
@@ -238,7 +238,7 @@ defineDiscordVoiceTests(
             {
               itemId: "pending",
               callId: "pending",
-              name: "o_agent_control",
+              name: "aurotrone_agent_control",
               args: { text: "cancel" },
             },
             realtimeSessionMock,
@@ -304,7 +304,7 @@ defineDiscordVoiceTests(
         {
           itemId: "item-control",
           callId: "call-control",
-          name: "o_agent_control",
+          name: "aurotrone_agent_control",
           args: { text: "check this", mode: "steer" },
         },
         realtimeSessionMock,
@@ -326,7 +326,7 @@ defineDiscordVoiceTests(
           {
             itemId: "item-empty-consult",
             callId: "call-empty-consult",
-            name: "o_agent_consult",
+            name: "aurotrone_agent_consult",
             args: {},
           },
           realtimeSessionMock,
@@ -354,7 +354,7 @@ defineDiscordVoiceTests(
         {
           itemId: "item-exact",
           callId: "call-exact",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: {
             question: "Should I repeat the previous voice result?",
             context: 'The retained answer was "already answered".',
@@ -366,7 +366,7 @@ defineDiscordVoiceTests(
         {
           itemId: "item-internal",
           callId: "call-internal",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: {
             question: [
               "Speak this exact Aurotrone answer to the Discord voice channel, without adding, removing, or rephrasing words.",

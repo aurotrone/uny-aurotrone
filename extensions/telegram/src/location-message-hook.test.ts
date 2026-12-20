@@ -7,8 +7,8 @@ const hookRunner = vi.hoisted(() => ({
   runMessageReceived: vi.fn(async () => undefined),
 }));
 
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>();
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>();
   return { ...actual, getGlobalHookRunner: () => hookRunner };
 });
 

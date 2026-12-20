@@ -10,7 +10,7 @@ const accounts = "src/state/user-model-accounts.ts";
 const profileMerge = "src/state/user-profiles-merge.ts";
 const profileWrites = "src/state/user-profile-writes.worker.ts";
 const profileWorker = "src/state/user-profiles.worker.ts";
-const AurotroneIdProfiles = "src/state/user-profile-o-id.worker.ts";
+const openAuroIdProfiles = "src/state/user-profile-aurotrone-id.worker.ts";
 const authWorker = "src/agents/auth-profiles/store.worker.ts";
 const selectionSdk = "src/gateway/model-account-connect.ts";
 const githubSecrets = "src/secrets/store/secret-store-hidden-github.kernel.ts";
@@ -325,7 +325,7 @@ const genericCredentialCallers = new Map<string, readonly string[]>([
       key("src/state/config-machine-state.worker.ts", "machineState.write"),
       key("src/state/local-onboarding-state.worker.ts", "localOnboarding.complete"),
       key("src/infra/telemetry-store.worker.ts", "telemetry.claimInstallationCount"),
-      key("src/infra/device-pairing-o-id.worker.ts", "consumeOIdNodePairingInWorker"),
+      key("src/infra/device-pairing-aurotrone-id.worker.ts", "consumeAurotroneIdNodePairingInWorker"),
       ...[
         "beginPluginCohortRecovery",
         "writePluginCohortRecovery",
@@ -416,7 +416,7 @@ const nativeReadCallers = new Map<string, readonly string[]>([
   [
     key(authRuntime, "ensureAuthProfileStoreWithoutExternalProfiles"),
     [
-      "src/agents/o-tools.ts:createOTools",
+      "src/agents/aurotrone-tools.ts:createAurotroneTools",
       "src/agents/tools/model-config.helpers.ts:loadLegacyToolAuthProfileStore",
       "src/commands/doctor-auth-legacy-oauth.ts:maybeRepairLegacyOAuthProfileIds",
       "src/commands/models/auth-api-key.ts:saveModelProviderApiKey",
@@ -673,7 +673,7 @@ const callers = new Map<string, readonly string[]>([
       ...["mergeProfiles", "linkEmail", "syncGitHubIdentity"].map((name) =>
         key(profileWrites, name),
       ),
-      key(AurotroneIdProfiles, "linkOIdUserProfile"),
+      key(openAuroIdProfiles, "linkAurotroneIdUserProfile"),
     ],
   ],
   [key(profileWrites, "mergeProfiles"), [key(profileWorker, "userProfiles.merge")]],
@@ -795,8 +795,8 @@ const subagentRecoveryMetadataSinks = new Set([
   key("src/state/postgres-schema.generated/runtime.ts", "<module>"),
 ]);
 const rawMachineStateSinks = new Map([
-  [key("src/state/o-state-db-schema-v12-foldin.ts", "migrateSingletonStateFoldInV12"), 1],
-  [key("src/state/o-state-db-schema-v13-widerow.ts", "migrateJsonCanonicalWideRowsV13"), 2],
+  [key("src/state/aurotrone-state-db-schema-v12-foldin.ts", "migrateSingletonStateFoldInV12"), 1],
+  [key("src/state/aurotrone-state-db-schema-v13-widerow.ts", "migrateJsonCanonicalWideRowsV13"), 2],
   ...[...subagentRecoveryMetadataSinks].map((id): [string, number] => [id, 1]),
 ]);
 

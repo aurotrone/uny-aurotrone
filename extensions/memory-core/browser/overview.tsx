@@ -3,7 +3,7 @@ import type {
   DoctorMemoryStatusPayload,
   ControlUiSettingsContext,
   ControlUiSettingsSnapshot,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { createMemo, Show } from "solid-js";
 import { createSettingsComponents } from "./components.tsx";
 import { createTranslator } from "./i18n/index.ts";

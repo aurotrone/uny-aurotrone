@@ -1,7 +1,7 @@
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import type { SessionMemberPermissionLevel } from "../../packages/gateway-protocol/src/schema/sessions-sharing.js";
 import type { CapturedSessionEntryReadSource } from "../config/sessions/session-entry-read-source.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareProjectedAgentRunProgressState } from "../infra/agent-run-registry.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -146,8 +146,8 @@ export type SessionRowReadView = {
   selectEntries(query: { key: string }): records.EntryRow[];
   readonly physicalPaths: (locator: string, agentId?: string) => readonly string[];
   readonly state: Readonly<{
-    cfg: OConfig;
-    policyConfig: OConfig;
+    cfg: AurotroneConfig;
+    policyConfig: AurotroneConfig;
     rowContext: SessionListRowContext;
   }>;
 };
@@ -162,7 +162,7 @@ const rowSharingMembership = {
     readMemberAccess?.(storePath, storeKey, id),
 };
 
-export function prepareSessionRowSharing(cfg: OConfig, client: GatewayClient | null) {
+export function prepareSessionRowSharing(cfg: AurotroneConfig, client: GatewayClient | null) {
   let owner = client ? rowSharingOwners.get(client) : undefined;
   if (client && !owner) {
     owner = {};
@@ -177,7 +177,7 @@ export type PreparedPrivateSessionRepository = {
   repository: PreparedRepositoryWorkspace;
 };
 
-export function privateSessionRowReadKey(cfg: OConfig, query: records.Lookup) {
+export function privateSessionRowReadKey(cfg: AurotroneConfig, query: records.Lookup) {
   const key = resolveIncognitoSessionStoreKey(cfg, query.agentId, query.key);
   return key && JSON.stringify([query.agentId, key]);
 }
@@ -185,10 +185,10 @@ export function privateSessionRowReadKey(cfg: OConfig, query: records.Lookup) {
 export function readPreparedSessionRows<T>(
   owner: SessionRowReadView & {
     isCurrent(row: records.Row): boolean;
-    getPolicyConfig(): OConfig;
+    getPolicyConfig(): AurotroneConfig;
   },
   isActive: () => boolean,
-  queries: (config: OConfig) => readonly records.Lookup[],
+  queries: (config: AurotroneConfig) => readonly records.Lookup[],
   consume: (read: SessionRowReadView) => T,
   privateRepositories?: ReadonlyMap<string, PreparedPrivateSessionRepository>,
   capturedPrivateRows?: ReadonlyMap<string, records.Row | undefined>,
@@ -365,17 +365,17 @@ export function readPreparedSessionRows<T>(
 export async function withReadySessionRows<T>(
   owner: {
     withPreparedExactRows<U>(
-      queries: (config: OConfig) => readonly records.Lookup[],
+      queries: (config: AurotroneConfig) => readonly records.Lookup[],
       consume: (read: SessionRowReadView) => U,
       options?: SessionRowPreparationOptions,
     ): Promise<U>;
   },
-  queries: (config: OConfig) => readonly records.Lookup[],
+  queries: (config: AurotroneConfig) => readonly records.Lookup[],
   consume: (read: SessionRowReadView) => T,
   options?: SessionRowPreparationOptions,
 ): Promise<T> {
   const signal = getAsyncWorkSignal();
-  const select = (config: OConfig) => {
+  const select = (config: AurotroneConfig) => {
     signal?.throwIfAborted();
     return queries(config);
   };

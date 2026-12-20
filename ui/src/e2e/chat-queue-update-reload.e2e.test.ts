@@ -17,7 +17,7 @@ const suite = createControlUiE2eSuite({
   name: "Queued correction update recovery",
   trackBrowserContexts: true,
 });
-const activePane = "o-chat-pane.chat-pane-cache__pane--active";
+const activePane = "aurotrone-chat-pane.chat-pane-cache__pane--active";
 const composerSelector = ".agent-chat__composer-combobox textarea";
 
 async function installQueueGateway(page: Page, names = ["original", "second"]) {
@@ -38,7 +38,7 @@ async function disconnectGateway(page: Page, gateway: Gateway) {
   await gateway.setOnline(false);
   await page.clock.fastForward(2_000);
   await page.waitForFunction(
-    () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+    () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
   );
 }
 
@@ -84,8 +84,8 @@ async function reviewStaleBuild(page: Page, gateway: Gateway, build: string) {
     details: { code: "PROTOCOL_MISMATCH", gatewayBuildId: build, reloadRequired: true },
     retryable: false,
   });
-  const refresh = page.getByRole("button", { name: /O was updated/u });
-  const dialog = page.locator('o-modal-dialog[label="Unsent Incognito draft"]');
+  const refresh = page.getByRole("button", { name: /Aurotrone was updated/u });
+  const dialog = page.locator('aurotrone-modal-dialog[label="Unsent Incognito draft"]');
   const outcome = await Promise.race([
     automaticReload.then(() => "reloaded" as const),
     (async () => {
@@ -163,14 +163,14 @@ suite.define(() => {
       await disconnectGateway(page, gateway);
       await gateway.setServerBuildId("e2e-next-queued-edit");
       await resumeGateway(page, gateway);
-      const refresh = page.getByRole("button", { name: /O was updated/u });
+      const refresh = page.getByRole("button", { name: /Aurotrone was updated/u });
       await refresh.waitFor();
       await refresh.press("Enter");
       await page
         .getByText("Save or cancel your queued message edit before reloading.", { exact: true })
         .waitFor();
       if (otherPage) {
-        await page.evaluate(() => window.oControlUi?.navigate("sessions"));
+        await page.evaluate(() => window.aurotroneControlUi?.navigate("sessions"));
         await page.waitForURL((url) => url.pathname.endsWith("/sessions"));
       }
       await exactButton(page, "Review edit").click();
@@ -182,7 +182,7 @@ suite.define(() => {
         await expect
           .poll(() =>
             page
-              .locator("o-chat-pane.chat-pane-cache__pane--active")
+              .locator("aurotrone-chat-pane.chat-pane-cache__pane--active")
               .evaluate((element) => (element as HTMLElement & { paneId: string }).paneId),
           )
           .toBe("p1");
@@ -248,9 +248,9 @@ suite.define(() => {
         }
       }
       const retainedPanes = page
-        .locator("o-chat-pane.chat-pane-cache__pane--active")
+        .locator("aurotrone-chat-pane.chat-pane-cache__pane--active")
         .locator("..")
-        .locator(":scope > o-chat-pane");
+        .locator(":scope > aurotrone-chat-pane");
       await expect.poll(() => retainedPanes.count()).toBe(overflow ? 4 : 3);
       await page
         .locator('[data-session-key="agent:main:original"] a.sidebar-recent-session__link')
@@ -299,10 +299,10 @@ suite.define(() => {
     let reloads = 0;
     await page.goto(`${suite.server.baseUrl}chat/main/dashboard/incognito-update-draft`);
     const privatePane = page.locator(
-      'o-chat-pane[aria-hidden="false"][data-mcp-app-owner-key*="incognito-update-draft"]',
+      'aurotrone-chat-pane[aria-hidden="false"][data-mcp-app-owner-key*="incognito-update-draft"]',
     );
     const siblingPane = page.locator(
-      'o-chat-pane[aria-hidden="false"][data-mcp-app-owner-key*="ordinary-sibling"]',
+      'aurotrone-chat-pane[aria-hidden="false"][data-mcp-app-owner-key*="ordinary-sibling"]',
     );
     const composer = ".agent-chat__composer-combobox textarea";
     await privatePane.locator(composer).waitFor();
@@ -378,7 +378,7 @@ suite.define(() => {
       });
       await page.getByText("private-start.txt", { exact: true }).first().waitFor();
       if (settings) {
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await sidebar.locator(".sidebar-identity-card").click();
         await sidebar
           .locator(".sidebar-identity-menu")
@@ -406,7 +406,7 @@ suite.define(() => {
         await page.setViewportSize({ width: 520, height: 900 });
       }
       await exactButton(dialog, "Keep in this tab").click();
-      await page.getByRole("button", { name: /O was updated/u }).click();
+      await page.getByRole("button", { name: /Aurotrone was updated/u }).click();
       await exactButton(page, "Review private draft").click();
       const reloaded = page.waitForEvent("domcontentloaded");
       await exactButton(dialog, "Discard this draft and refresh").click();

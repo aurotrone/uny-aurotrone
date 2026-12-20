@@ -7,12 +7,12 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { createCliProcessFixture } from "./isolated-process-fixture.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cli-fork-recovery-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-fork-recovery-");
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 it("keeps a concurrent durable rebind when a stale CLI fork reports its successor", async () => {
   const root = sessionDirs.make();
@@ -38,7 +38,7 @@ it("keeps a concurrent durable rebind when a stale CLI fork reports its successo
       type: "module",
       aurotrone: { extensions: ["./index.js"] },
     }),
-    writeJson(path.join(pluginDir, "o.plugin.json"), {
+    writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
       id: "cli-fork-process-proof",
       cliBackends: ["proof-cli"],
       activation: { onStartup: false },
@@ -135,7 +135,7 @@ if (!await accessor.replaceSessionEntry(scope, rebound)) throw new Error("proof 
   });
 
   const entry = {
-    sessionId: "o-process-session",
+    sessionId: "aurotrone-process-session",
     lifecycleRevision: "process-lifecycle",
     activeWriterRunId: "process-writer",
     updatedAt: 1,
@@ -147,7 +147,7 @@ if (!await accessor.replaceSessionEntry(scope, rebound)) throw new Error("proof 
     resumeCheckpointId: checkpointId,
   });
   await replaceSessionEntry({ sessionKey, storePath, env }, entry);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 
   const result = await fixture.run([
     "agent",
@@ -163,7 +163,7 @@ if (!await accessor.replaceSessionEntry(scope, rebound)) throw new Error("proof 
 
   expect(result, JSON.stringify(result)).toMatchObject({ code: 1, signal: null });
   expect(result.stderr).toContain("Session state changed while preparing session-entry.patch");
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   expect(
     loadSessionEntryReadOnly({ sessionKey, storePath, env })?.cliSessionBindings?.["proof-cli"]
       ?.sessionId,

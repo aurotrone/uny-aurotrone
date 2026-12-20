@@ -2,16 +2,16 @@ import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { readFileHandleBounded, root } from "o/plugin-sdk/file-access-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { readFileHandleBounded, root } from "aurotrone/plugin-sdk/file-access-runtime";
 import type {
-  OPluginNodeHostCommandIo,
-  OPluginNodeWorkspaceLease,
-} from "o/plugin-sdk/node-host";
-import { createBoundedLineFramer } from "o/plugin-sdk/process-runtime";
-import { sanitizeEnvVars } from "o/plugin-sdk/sandbox";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+  AurotronePluginNodeHostCommandIo,
+  AurotronePluginNodeWorkspaceLease,
+} from "aurotrone/plugin-sdk/node-host";
+import { createBoundedLineFramer } from "aurotrone/plugin-sdk/process-runtime";
+import { sanitizeEnvVars } from "aurotrone/plugin-sdk/sandbox";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveManagedCodexAppServerStartOptions,
   resolveManagedCodexNativeCommand,
@@ -117,8 +117,8 @@ function decodeFrame(frame: Uint8Array): Record<string, unknown> {
 
 export async function runCodexNodeAppServer(params: {
   command: string;
-  workspace: OPluginNodeWorkspaceLease;
-  io: OPluginNodeHostCommandIo;
+  workspace: AurotronePluginNodeWorkspaceLease;
+  io: AurotronePluginNodeHostCommandIo;
   activeProcesses: Set<() => Promise<void>>;
   assertExecAuthorized: () => void;
   sessionId: string;
@@ -280,7 +280,7 @@ export async function runCodexNodeAppServer(params: {
             signal,
             assertExecAuthorized: assertCurrent,
           });
-          const id = "o-environment-" + randomUUID();
+          const id = "aurotrone-environment-" + randomUUID();
           const response = createDeferred<unknown>();
           internal.set(id, response);
           await send({
@@ -354,7 +354,7 @@ export async function runCodexNodeAppServer(params: {
       const outcome = await Promise.race([closed.promise, failed.promise]);
       await outgoing;
       await frames.send(
-        Buffer.from(JSON.stringify({ method: "o/process/exited", params: outcome })),
+        Buffer.from(JSON.stringify({ method: "aurotrone/process/exited", params: outcome })),
       );
       if (outcome.code !== 0 || outcome.signal) {
         throw new Error("Worker app-server exited unsuccessfully");

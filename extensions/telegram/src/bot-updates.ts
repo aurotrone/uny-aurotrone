@@ -1,5 +1,5 @@
 import type { Message } from "grammy/types";
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
 import type { TelegramAmbientTranscriptWatermark } from "./bot-message-context.types.js";
 import type { TelegramContext } from "./bot/types.js";
 

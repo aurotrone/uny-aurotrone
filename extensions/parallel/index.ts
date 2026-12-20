@@ -1,5 +1,5 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
 import { buildParallelDecisionProvider } from "./src/decision-provider.js";
 import { createParallelFreeWebSearchProvider } from "./src/parallel-free-web-search-provider.js";
 import { createParallelWebSearchProvider } from "./src/parallel-web-search-provider.js";

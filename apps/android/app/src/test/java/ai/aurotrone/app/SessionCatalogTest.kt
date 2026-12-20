@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -40,7 +40,7 @@ class SessionCatalogTest {
                     "threadId": "thread-new",
                     "sourceHomeId": "home-1",
                     "name": "Newer",
-                    "cwd": "C:/work/o",
+                    "cwd": "C:/work/aurotrone",
                     "status": "active",
                     "recencyAt": 200,
                     "sessionKey": "agent:main:codex:new",
@@ -78,7 +78,7 @@ class SessionCatalogTest {
     assertTrue(host.connected)
     assertEquals("next-page", host.nextCursor)
     assertEquals("main", host.sessions.first().agentId)
-    assertEquals("C:/work/o", host.sessions.first().cwd)
+    assertEquals("C:/work/aurotrone", host.sessions.first().cwd)
     assertNull(host.sessions.last().cwd)
     assertEquals(100.0, host.sessions.last().recencyAt ?: 0.0, 0.0)
     assertEquals("host unavailable", catalog.hosts.last().errorText)

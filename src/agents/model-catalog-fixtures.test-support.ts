@@ -1,5 +1,5 @@
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import type { AgentHarness } from "./harness/types.js";
@@ -51,8 +51,8 @@ export const model = (
 export const providerConfig = (
   provider: string,
   declaration: ModelProviderConfig,
-): OConfig => ({ models: { providers: { [provider]: declaration } } });
-export const runtimeConfig = (runtimes: Record<string, string | undefined>): OConfig => ({
+): AurotroneConfig => ({ models: { providers: { [provider]: declaration } } });
+export const runtimeConfig = (runtimes: Record<string, string | undefined>): AurotroneConfig => ({
   agents: {
     defaults: {
       models: Object.fromEntries(

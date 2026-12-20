@@ -3,9 +3,9 @@ import { afterEach, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireGitCommand } from "../infra/git-exec.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { restoreGitBackupDirectory } from "./git-backup-codec.js";
 import { createGitBackupRowTransform } from "./git-backup-sanitizer.js";
 import { createGitBackup } from "./git-backup.js";
@@ -19,8 +19,8 @@ import { withDatabase } from "./local-repository.test-support.js";
 
 const roots = createTempDirTracker();
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   roots.cleanup();
 });
 

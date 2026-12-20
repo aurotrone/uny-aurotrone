@@ -3,7 +3,7 @@ import CryptoKit
 import Foundation
 import Network
 import Security
-@testable import OKit
+@testable import AurotroneKit
 
 /// Mutable state is confined to queue; test-facing access synchronizes with that queue.
 final class NativeGatewayWebSocketFixture: @unchecked Sendable {

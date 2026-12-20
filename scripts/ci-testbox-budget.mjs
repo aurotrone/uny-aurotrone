@@ -64,7 +64,7 @@ export function planTestboxAdmission(
   const slots = profile === "check-memory" ? HIGH_MEMORY_LEASES : CONCURRENT_LEASES;
   const slot = createHash("sha256").update(id).digest().readUInt32BE(0) % slots;
   return {
-    group: `o-testbox-budget-v1-${slot}`,
+    group: `aurotrone-testbox-budget-v1-${slot}`,
     runner: selectedRunner,
     minutes: timeout,
     expires_at: expiresAt,

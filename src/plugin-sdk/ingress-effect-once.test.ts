@@ -23,7 +23,7 @@ let stateDir: string;
 
 beforeEach(() => {
   resetPluginStateStoreForTests();
-  stateDir = tempDirs.make("o-ingress-effect-once-");
+  stateDir = tempDirs.make("aurotrone-ingress-effect-once-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
 });
 

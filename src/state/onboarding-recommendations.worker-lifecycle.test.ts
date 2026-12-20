@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createMockStateReadSource } from "./o-state-read-mock.test-support.js";
-import type { OStateReadOutcome } from "./o-state-read.types.js";
+import { createMockStateReadSource } from "./aurotrone-state-read-mock.test-support.js";
+import type { AurotroneStateReadOutcome } from "./aurotrone-state-read.types.js";
 
 const mocks = vi.hoisted(() => {
   const writableClosed = new Error("Writable SQLite actor admission is closed");
@@ -12,16 +12,16 @@ const mocks = vi.hoisted(() => {
     write: vi.fn(async () => {
       throw writableClosed;
     }),
-    read: vi.fn<() => Promise<OStateReadOutcome>>(),
+    read: vi.fn<() => Promise<AurotroneStateReadOutcome>>(),
     close: vi.fn(async () => undefined),
   };
 });
-vi.mock("./o-state-worker-store.js", () => ({
-  executeOStateWorker: mocks.write,
-  runOStateWorkerOperation: mocks.write,
+vi.mock("./aurotrone-state-worker-store.js", () => ({
+  executeAurotroneStateWorker: mocks.write,
+  runAurotroneStateWorkerOperation: mocks.write,
 }));
-vi.mock("./o-state-read-worker.js", () => ({
-  captureOStateReadSource: () =>
+vi.mock("./aurotrone-state-read-worker.js", () => ({
+  captureAurotroneStateReadSource: () =>
     createMockStateReadSource({
       read: mocks.read,
       close: mocks.close,
@@ -29,11 +29,11 @@ vi.mock("./o-state-read-worker.js", () => ({
 }));
 
 import { createOnboardingRecommendationsStore } from "./onboarding-recommendations.js";
-import { closeOStateDatabaseAsync } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );

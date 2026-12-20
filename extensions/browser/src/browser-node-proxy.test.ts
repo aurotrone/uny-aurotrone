@@ -1,5 +1,5 @@
-import type { callGatewayTool } from "o/plugin-sdk/agent-harness-runtime";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import type { callGatewayTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 
 type BrowserNodeResponse = {
@@ -17,8 +17,8 @@ const uploads = vi.hoisted(() => ({
   prepareBrowserProxyUploadRequest: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
   callGatewayTool: runtime.callGatewayTool,
 }));
 vi.mock("./browser/client-fetch.js", async (importOriginal) => ({
@@ -58,7 +58,7 @@ function createSessionProxy(
   });
 }
 
-const originalBody = { paths: ["/tmp/o/uploads/report.txt"], ref: "e12" };
+const originalBody = { paths: ["/tmp/aurotrone/uploads/report.txt"], ref: "e12" };
 const uploadRequest = { method: "POST", path: "/hooks/file-chooser", body: originalBody };
 const upload = {
   envelope: "browser-upload-v1",

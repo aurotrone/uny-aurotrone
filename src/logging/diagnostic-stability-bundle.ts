@@ -44,7 +44,7 @@ const DIAGNOSTIC_STABILITY_BUNDLE_VERSION = 1;
 const DIAGNOSTIC_STABILITY_BUNDLE_RETENTION = 20;
 export const MAX_DIAGNOSTIC_STABILITY_BUNDLE_BYTES = 5 * 1024 * 1024;
 
-const BUNDLE_PREFIX = "o-stability-";
+const BUNDLE_PREFIX = "aurotrone-stability-";
 const BUNDLE_SUFFIX = ".json";
 const REDACTED_HOSTNAME = "<redacted-hostname>";
 const MAX_SAFE_ERROR_MESSAGE_LENGTH = 500;
@@ -113,7 +113,7 @@ export type DiagnosticStabilityBundle = {
     arch: string;
     node: string;
     uptimeMs: number;
-    oVersion?: string;
+    aurotroneVersion?: string;
     buildId?: string;
     commit?: string;
   };
@@ -236,10 +236,10 @@ function isBundleFile(name: string): boolean {
 function readProcessBuildIdentity(source: Record<string, unknown>) {
   const identity: Pick<
     DiagnosticStabilityBundle["process"],
-    "oVersion" | "buildId" | "commit"
+    "aurotroneVersion" | "buildId" | "commit"
   > = {};
   for (const [field, pattern] of [
-    ["oVersion", /^[A-Za-z0-9.+_-]{1,256}$/u],
+    ["aurotroneVersion", /^[A-Za-z0-9.+_-]{1,256}$/u],
     ["buildId", /^[A-Za-z0-9._-]{1,96}$/u],
     ["commit", /^[0-9a-f]{7,40}$/iu],
   ] as const) {
@@ -805,7 +805,7 @@ export function writeDiagnosticStabilityBundleForFailureSync(
         node: process.versions.node,
         uptimeMs: Math.round(process.uptime() * 1000),
         ...readProcessBuildIdentity({
-          oVersion: VERSION,
+          aurotroneVersion: VERSION,
           buildId: resolveRuntimeServiceBuildId(),
           commit: resolveRuntimeServiceCommit(),
         }),

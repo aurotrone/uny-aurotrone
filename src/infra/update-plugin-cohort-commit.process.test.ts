@@ -7,7 +7,7 @@ import { createManagedHandoffTestBinding } from "../../test/helpers/managed-hand
 import { withUpdateCommandExecutor } from "../cli/update-cli/update-command-executor.js";
 import { useExecutorFixture } from "../cli/update-cli/update-command-executor.test-support.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readPackageVersion } from "./package-json.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
@@ -44,7 +44,7 @@ it.each([false, true])(
     if (!buildId) {
       throw new Error("Commit worker fixture has no compiled build identity");
     }
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "post-ready-cohort-commit", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });

@@ -15,8 +15,8 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
-import { revokeAgentDatabaseResources } from "../../state/o-agent-db-resources.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { revokeAgentDatabaseResources } from "../../state/aurotrone-agent-db-resources.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { captureAuthProfileCredentialAuthority } from "../../state/user-model-account-authority.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import * as fileState from "./file-state.js";
@@ -84,7 +84,7 @@ function createRuntime(overlayExternalAuthProfiles = (store: AuthProfileStore) =
 }
 
 function setup(label: string, overlay?: Parameters<typeof createRuntime>[0]) {
-  const root = tempDirs.make(`o-auth-${label}-`);
+  const root = tempDirs.make(`aurotrone-auth-${label}-`);
   const agentDir = path.join(root, "agents/worker/agent");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
   const runtime = createRuntime(overlay);
@@ -113,7 +113,7 @@ function setupWorker(label: string, overlay?: Parameters<typeof createRuntime>[0
 
 function writeInspectionStore(agentDir: string, store: AuthProfileStore) {
   fs.mkdirSync(agentDir, { recursive: true });
-  const databasePath = path.join(agentDir, "o-agent.sqlite");
+  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
   using database = openNodeSqliteDatabase(databasePath);
   database.exec(
     "CREATE TABLE IF NOT EXISTS auth_profile_store (store_key TEXT PRIMARY KEY, store_json TEXT)",
@@ -288,7 +288,7 @@ it.each([false, true])(
     writeInspectionStore(agentDir, local);
     const inheritedDir = path.join(root, "agents/main/agent");
     fs.mkdirSync(inheritedDir, { recursive: true });
-    const inheritedPath = path.join(inheritedDir, "o-agent.sqlite");
+    const inheritedPath = path.join(inheritedDir, "aurotrone-agent.sqlite");
     const original = "unreadable synthetic SQLite source";
     fs.writeFileSync(inheritedPath, original);
     recordAgentDatabaseAdmissions(
@@ -333,13 +333,13 @@ it.each(["agent", "shared"] as const)(
     });
     createCacheDatabase(agentDir);
     fs.mkdirSync(path.join(root, "state"));
-    using sharedDatabase = openNodeSqliteDatabase(path.join(root, "state/o.sqlite"));
+    using sharedDatabase = openNodeSqliteDatabase(path.join(root, "state/aurotrone.sqlite"));
     sharedDatabase.exec("CREATE TABLE cache_fixture (value)");
     noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, env);
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const databasePath =
       source === "agent"
-        ? path.join(agentDir, "o-agent.sqlite")
+        ? path.join(agentDir, "aurotrone-agent.sqlite")
         : context.admission.databasePath;
     const persisted = customStore(profileId, "persisted-fixture");
     reader.read.mockResolvedValue(readableRows(persisted));
@@ -476,7 +476,7 @@ it("shares canonical rows while keeping scoped read-through credentials separate
 
 function createCacheDatabase(agentDir: string): void {
   fs.mkdirSync(agentDir, { recursive: true });
-  using database = openNodeSqliteDatabase(path.join(agentDir, "o-agent.sqlite"));
+  using database = openNodeSqliteDatabase(path.join(agentDir, "aurotrone-agent.sqlite"));
   database.exec("CREATE TABLE cache_fixture (value)");
 }
 
@@ -560,7 +560,7 @@ it.each(["matching inherited", "unrelated inherited", "selected"] as const)(
     const root = "/fixture/async-auth-inheritance";
     const localDir = `${root}/agents/worker/agent`;
     const inheritedDir = `${root}/agents/main/agent`;
-    const inheritedPath = `${inheritedDir}/o-agent.sqlite`;
+    const inheritedPath = `${inheritedDir}/aurotrone-agent.sqlite`;
     const env = { AUROTRONE_STATE_DIR: root };
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     const local = customStore("custom:local");
@@ -580,7 +580,7 @@ it.each(["matching inherited", "unrelated inherited", "selected"] as const)(
           agentId: refusedOwner === "selected" ? "worker" : "main",
           paths: [
             refusedOwner === "selected"
-              ? `${localDir}/o-agent.sqlite`
+              ? `${localDir}/aurotrone-agent.sqlite`
               : refusedOwner === "matching inherited"
                 ? inheritedPath
                 : `${root}/unrelated.sqlite`,
@@ -696,7 +696,7 @@ it("does not publish a migration refusal after its reader retires during metadat
     await retirement;
     expect(() =>
       migration.assertAuthProfileMigrationStateAtDatabasePath(
-        path.join(agentDir, "o-agent.sqlite"),
+        path.join(agentDir, "aurotrone-agent.sqlite"),
         "custom",
       ),
     ).not.toThrow();
@@ -728,7 +728,7 @@ it("refuses a cold runtime read retired during registry discovery", async () => 
       }),
     ]);
     const closing = Promise.all(
-      revokeAgentDatabaseResources({ path: path.join(agentDir, "o-agent.sqlite") }),
+      revokeAgentDatabaseResources({ path: path.join(agentDir, "aurotrone-agent.sqlite") }),
     );
     gate.release();
     await closing;

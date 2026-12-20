@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
@@ -24,15 +24,15 @@ const inboundMessage = (overrides: Partial<MsgContext>): MsgContext => ({
   MessageSid: "msg-1",
   ...overrides,
 });
-const mentionConfig = (mentionPatterns: string[]): OConfig => ({
+const mentionConfig = (mentionPatterns: string[]): AurotroneConfig => ({
   messages: { groupChat: { mentionPatterns } },
 });
-const botMention = "\\bo\\b";
-const policyConfig = (channels: OConfig["channels"]): OConfig => ({
+const botMention = "\\baurotrone\\b";
+const policyConfig = (channels: AurotroneConfig["channels"]): AurotroneConfig => ({
   ...mentionConfig([botMention]),
   channels,
 });
-const policyMentions = (cfg: OConfig, provider: string, conversationId: string) =>
+const policyMentions = (cfg: AurotroneConfig, provider: string, conversationId: string) =>
   patterns(cfg, undefined, { provider, conversationId });
 const authorizedNormalTurn = {
   CommandTurn: normalTurn,
@@ -145,7 +145,7 @@ describe("inbound dedupe", () => {
   });
 });
 
-const senderMetaTempDirs = useSessionStoreTempDirs(afterAll, "o-sender-meta-");
+const senderMetaTempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sender-meta-");
 
 it.each([
   ["group", "agent:main:whatsapp:group:123@g.us"],
@@ -216,7 +216,7 @@ it("respects LINE prefixed group keys in reply-stage requireMention resolution",
       { pluginId: "line", plugin: createChannelTestPluginBase({ id: "line" }), source: "test" },
     ]),
   );
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: { line: { groups: { r123: { requireMention: false } } } },
   };
   const { group } = prepareReplyConversation({

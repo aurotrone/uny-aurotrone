@@ -10,14 +10,14 @@ import { requireExactTestResults } from "./lib/ios-test-results.mjs";
 import { parseReleaseVersion } from "./lib/release-version.mjs";
 
 export const IOS_RELEASE_TESTS = [
-  "OUITests/OSnapshotUITests/testLiveGatewayPairChatAndRelaunch",
-  "OUITests/OSnapshotUITests/testKeyboardOpenPreservesTranscriptAndFollowsLiveEdgeAfterSend",
+  "AurotroneUITests/AurotroneSnapshotUITests/testLiveGatewayPairChatAndRelaunch",
+  "AurotroneUITests/AurotroneSnapshotUITests/testKeyboardOpenPreservesTranscriptAndFollowsLiveEdgeAfterSend",
 ] as const;
 export const MODEL_REF = "openai/ios-e2e";
 const IOS_RELEASE_CHAT_FAILURE =
   /IOS_RELEASE_CHAT_FAILURE (first|second|relaunch) (submission|reply) draft=(true|false) keyboard=(true|false) reply=(true|false) (?:working|writing)=(true|false) jump=(true|false) foreground=(true|false) input=(true|false) transcript=(true|false) send=(true|false)/u;
 export const IOS_RELEASE_TEST_FAILURE_LOCATION =
-  /(?:^|\/)(OSnapshotUITests(?:\+(?:Chat|Helpers))?\.swift):([1-9][0-9]{0,4})(?::[0-9]+)?: error:/gmu;
+  /(?:^|\/)(AurotroneSnapshotUITests(?:\+(?:Chat|Helpers))?\.swift):([1-9][0-9]{0,4})(?::[0-9]+)?: error:/gmu;
 const SAMPLE_INTERVAL_MS = 1_000;
 const MAX_SAMPLE_GAP_MS = 3_000;
 const MAX_MEASUREMENT_TIMINGS = 4_096;

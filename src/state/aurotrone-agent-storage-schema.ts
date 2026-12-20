@@ -1,8 +1,8 @@
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { TRANSCRIPT_FTS_ROW_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { withoutSessionEntrySnapshotsSchema } from "./o-agent-session-snapshots-schema.js";
-import { withoutAgentColdCleanupMarks } from "./o-agent-session-transcript-archive-schema.js";
-import { withDeployedTranscriptFtsRowSchema } from "./o-agent-transcript-fts-schema-source.js";
+import { TRANSCRIPT_FTS_ROW_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { withoutSessionEntrySnapshotsSchema } from "./aurotrone-agent-session-snapshots-schema.js";
+import { withoutAgentColdCleanupMarks } from "./aurotrone-agent-session-transcript-archive-schema.js";
+import { withDeployedTranscriptFtsRowSchema } from "./aurotrone-agent-transcript-fts-schema-source.js";
 
 const LEGACY_STORAGE_TABLES = {
   transcript_events: `CREATE TABLE IF NOT EXISTS transcript_events (

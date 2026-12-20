@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import type { StdioBrokerGeneration } from "o/plugin-sdk/process-runtime";
+import type { StdioBrokerGeneration } from "aurotrone/plugin-sdk/process-runtime";
 import {
   findCodexStdioBrokerParent,
   isDeadProcessState,

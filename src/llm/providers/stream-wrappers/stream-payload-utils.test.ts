@@ -1,5 +1,5 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import { streamWithPayloadPatch, wrapProviderPayloadHook } from "./stream-payload-utils.js";
 

@@ -3,7 +3,7 @@ import {
   walkRootDirectory,
   type RootWalkEntry,
   type RootWalkOptions,
-} from "o/plugin-sdk/root-walk";
+} from "aurotrone/plugin-sdk/root-walk";
 
 const MEMORY_WIKI_WALK_MAX_DEPTH = 128;
 const MEMORY_WIKI_WALK_MAX_ENTRIES = 20_000;

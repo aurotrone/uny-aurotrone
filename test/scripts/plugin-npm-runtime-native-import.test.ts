@@ -16,7 +16,7 @@ function writeFile(root: string, relative: string, content: string | Record<stri
 }
 
 function fixture(format = "esm", declaration = "peerDependencies") {
-  const root = tempDirs.make("o-native-import-");
+  const root = tempDirs.make("aurotrone-native-import-");
   const write = (relative: string, content: string) => writeFile(root, relative, content);
   fs.mkdirSync(path.join(root, "src"));
   write("pnpm-workspace.yaml", "packages:\n  - extensions/*\n");
@@ -67,10 +67,10 @@ function fixture(format = "esm", declaration = "peerDependencies") {
   writeFile(
     packageDir,
     "index.ts",
-    `import { resolveFfmpegBin } from "o/plugin-sdk/media-ffmpeg";
-import { createRealtimeVoiceOutputActivityTracker, isRealtimeVoiceAudioAudible } from "o/plugin-sdk/realtime-voice-playback";
-import { canonicalizeBase64 } from "o/plugin-sdk/realtime-voice-provider";
-import { findGraphemeChunkEnd } from "o/plugin-sdk/text-grapheme";
+    `import { resolveFfmpegBin } from "aurotrone/plugin-sdk/media-ffmpeg";
+import { createRealtimeVoiceOutputActivityTracker, isRealtimeVoiceAudioAudible } from "aurotrone/plugin-sdk/realtime-voice-playback";
+import { canonicalizeBase64 } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { findGraphemeChunkEnd } from "aurotrone/plugin-sdk/text-grapheme";
 import { thirdParty } from "fixture-dep";
 import { writeFileSync } from "node:fs";
 writeFileSync("executed", "yes");
@@ -128,7 +128,7 @@ function snapshot(root: string, directories: string[]) {
 
 function rejectionFixture() {
   const { root } = fixture();
-  const outside = tempDirs.make("o-native-import-outside-");
+  const outside = tempDirs.make("aurotrone-native-import-outside-");
   writeFile(outside, "marker", "keep");
   return {
     root,
@@ -153,7 +153,7 @@ const outputError = /run node scripts\/lib\/plugin-npm-runtime-build.mjs/u;
 const directoryError = /not a real directory/u;
 
 it("rejects excess argv before loading or modifying a JS-only package", () => {
-  const root = tempDirs.make("o-native-import-argv-");
+  const root = tempDirs.make("aurotrone-native-import-argv-");
   const jsDir = path.join(root, "javascript-only");
   writeFile(jsDir, "package.json", {
     name: "@aurotrone/arity-js-fixture",
@@ -181,7 +181,7 @@ it.each([
   expect(fs.existsSync(path.join(packageDir, "node_modules"))).toBe(false);
   const missing = nativeImport(root, entry, format);
   expect(missing.status).not.toBe(0);
-  expect(missing.stderr).toMatch(/Cannot find (?:package|module) 'o/u);
+  expect(missing.stderr).toMatch(/Cannot find (?:package|module) 'aurotrone/u);
 
   writeFile(packageDir, "node_modules/keep/marker", "unrelated local contents");
   const directories = [
@@ -193,7 +193,7 @@ it.each([
   const before = snapshot(root, directories);
   runCli(root, ["--prepare-native-import", "extensions/demo"]);
   expect(fs.existsSync(path.join(root, "executed"))).toBe(false);
-  const link = path.join(packageDir, "node_modules/o");
+  const link = path.join(packageDir, "node_modules/aurotrone");
   expect(fs.realpathSync(link)).toBe(root);
   const linkBefore = fs.lstatSync(link, { bigint: true });
   runCli(root, ["extensions/demo", "--prepare-native-import"]);
@@ -210,7 +210,7 @@ it.each([
 it("does not infer a host declaration from devDependencies or publication metadata", () => {
   const { root, packageDir } = fixture("esm", "devDependencies");
   const result = runCli(root, ["--prepare-native-import", "extensions/demo"], 1);
-  expect(result.stderr).toMatch(/does not declare o/u);
+  expect(result.stderr).toMatch(/does not declare aurotrone/u);
   expect(fs.existsSync(path.join(packageDir, "node_modules"))).toBe(false);
 });
 

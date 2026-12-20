@@ -1,4 +1,4 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 import { researchRequestSchema } from "./contract.js";
 import { hash, ResearchStartRejectedError } from "./job-state.js";
@@ -29,7 +29,7 @@ const schemas = {
 };
 
 export function registerResearchViewApi(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   getJobs: () => ResearchJobs | undefined,
 ) {
   for (const action of ["list", "read", "start", "cancel", "resume"] as const) {

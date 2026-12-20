@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { escapeRegExp, formatEnvelopeTimestamp } from "o/plugin-sdk/channel-test-helpers";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { escapeRegExp, formatEnvelopeTimestamp } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createAcceptedWhatsAppSendResult } from "../../inbound/send-result.test-helper.js";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";

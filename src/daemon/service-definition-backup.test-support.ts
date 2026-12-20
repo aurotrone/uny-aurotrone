@@ -47,8 +47,8 @@ async function fixture(
     USERPROFILE: root,
     AUROTRONE_STATE_DIR: path.join(root, "state"),
     ...(platform === "win32" ? { AUROTRONE_GATEWAY_PORT: "18789" } : {}),
-    AUROTRONE_SYSTEMD_UNIT: "o-owned",
-    AUROTRONE_LAUNCHD_LABEL: "ai.o.receipt-fixture",
+    AUROTRONE_SYSTEMD_UNIT: "aurotrone-owned",
+    AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.receipt-fixture",
     USERNAME: "operator",
     AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
   };

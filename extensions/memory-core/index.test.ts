@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi, OPluginService } from "o/plugin-sdk/core";
-import type { AnyAgentTool } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi, AurotronePluginService } from "aurotrone/plugin-sdk/core";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { Value } from "typebox/value";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { buildMemoryFlushPlan } from "./src/flush-plan.js";
@@ -40,9 +40,9 @@ const hostRuntime = {
       throw new Error("Registration must not open a state store");
     }),
   },
-} as unknown as OPluginApi["runtime"];
+} as unknown as AurotronePluginApi["runtime"];
 
-function hostRuntimeWithConfig(current: () => OConfig) {
+function hostRuntimeWithConfig(current: () => AurotroneConfig) {
   return createPluginRuntimeMock({
     ...hostRuntime,
     config: { ...hostRuntime.config, current },
@@ -53,11 +53,11 @@ type ApiOptions = Parameters<typeof createTestPluginApi>[0];
 
 function captureCapability(
   overrides: ApiOptions = {},
-  configure?: (api: OPluginApi) => void,
+  configure?: (api: AurotronePluginApi) => void,
 ) {
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
-  const registerMemoryCapability = vi.fn<OPluginApi["registerMemoryCapability"]>();
-  const services: OPluginService[] = [];
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+  const registerMemoryCapability = vi.fn<AurotronePluginApi["registerMemoryCapability"]>();
+  const services: AurotronePluginService[] = [];
   const backgroundTasks: unknown[] = [];
   const disposals: Array<() => void | Promise<void>> = [];
   const api = createTestPluginApi({
@@ -101,7 +101,7 @@ function captureCapability(
   };
 }
 
-function captureMemoryModelContract(initialConfig: OConfig) {
+function captureMemoryModelContract(initialConfig: AurotroneConfig) {
   const { promptBuilder, tools } = captureCapability({
     config: initialConfig,
     runtime: hostRuntimeWithConfig(() => initialConfig),
@@ -120,7 +120,7 @@ function captureMemoryModelContract(initialConfig: OConfig) {
   return { search: create("memory_search"), get: create("memory_get"), promptBuilder };
 }
 
-function indexConfig(memory?: string): OConfig {
+function indexConfig(memory?: string): AurotroneConfig {
   return {
     agents: { entries: { main: {}, research: {} } },
     ...(memory ? { plugins: { slots: { memory } } } : {}),
@@ -136,7 +136,7 @@ describe("buildPromptSection", () => {
         return { agentId: "unrelated" };
       },
     };
-    const config: OConfig = { agents: { defaults, entries: { main: {}, unrelated: {} } } };
+    const config: AurotroneConfig = { agents: { defaults, entries: { main: {}, unrelated: {} } } };
     const { search, get, promptBuilder } = captureMemoryModelContract(config);
     expect(search.description).toContain("MEMORY.md");
     expect(get.description).toContain("MEMORY.md");
@@ -149,7 +149,7 @@ describe("buildPromptSection", () => {
   it.each([true, false])(
     "adds only safe project write guidance with search enabled=%s",
     (enabled) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {} } },
         memory: { search: { enabled } },
       };
@@ -165,8 +165,8 @@ describe("buildPromptSection", () => {
           projectKey,
         }).join("\n");
 
-      expect(prompt("github.com/O/O")).toContain(
-        "<!-- project: github.com/O/O -->",
+      expect(prompt("github.com/Aurotrone/Aurotrone")).toContain(
+        "<!-- project: github.com/Aurotrone/Aurotrone -->",
       );
       for (const projectKey of [undefined, "path:/tmp/unsafe-->note", "path:/tmp/a\nb"]) {
         expect(prompt(projectKey)).not.toContain("<!-- project:");
@@ -241,7 +241,7 @@ describe("buildPromptSection", () => {
     const config = {
       agents: { entries: { main: { memory: { search } } } },
       memory: { search: { provider: "none", extraPaths: sourceCase.extraPaths } },
-    } as OConfig;
+    } as AurotroneConfig;
     const lazy = captureMemoryModelContract(config);
     for (const text of [lazy.search.description, lazy.get.description]) {
       expect(text).toContain("MEMORY.md, USER.md");
@@ -311,7 +311,7 @@ describe("memory-core plugin runtime registration", () => {
   it("matches intents against the native chat rather than a routed topic id", async () => {
     const match = vi.spyOn(intents, "matchStandingIntents").mockResolvedValue([]);
     onTestFinished(() => match.mockRestore());
-    const on = vi.fn<OPluginApi["on"]>();
+    const on = vi.fn<AurotronePluginApi["on"]>();
     captureCapability({ on });
     const hook = on.mock.calls.find(([name]) => name === "before_prompt_build")?.[1];
     assert(hook, "Expected standing-intent prompt hook");
@@ -332,7 +332,7 @@ describe("memory-core plugin runtime registration", () => {
     const factory = tools.find(([, options]) => options?.names?.includes("intent"))?.[0];
     assert(factory && "contextVersion" in factory, "Expected v2 intent factory");
     expect(factory.contextVersion).toBe(2);
-    const intentFactory = (ctx: { config?: OConfig }) =>
+    const intentFactory = (ctx: { config?: AurotroneConfig }) =>
       factory.create({ ...ctx, assertInvocationCurrent: () => {} });
     expect(intentFactory({})).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("runtime config is unavailable"));
@@ -382,10 +382,10 @@ describe("memory-core plugin runtime registration", () => {
   it.each(["full", "discovery", "memory-backend"] as const)(
     "keeps Knowledge workspace features separate from a passive provider (%s)",
     (registrationMode) => {
-      const registerMemoryCapability = vi.fn<OPluginApi["registerMemoryCapability"]>();
-      const registerGatewayMethod = vi.fn<OPluginApi["registerGatewayMethod"]>();
+      const registerMemoryCapability = vi.fn<AurotronePluginApi["registerMemoryCapability"]>();
+      const registerGatewayMethod = vi.fn<AurotronePluginApi["registerGatewayMethod"]>();
       const registerCli = vi.fn();
-      const registerService = vi.fn<OPluginApi["registerService"]>();
+      const registerService = vi.fn<AurotronePluginApi["registerService"]>();
       plugin.register(
         createTestPluginApi({
           id: "memory-core",
@@ -532,7 +532,7 @@ describe("memory-core plugin runtime registration", () => {
         llm: { configurable: true, enumerable: true, get: llmGetter },
         state: { configurable: true, enumerable: true, get: stateGetter },
       },
-    ) as OPluginApi["runtime"];
+    ) as AurotronePluginApi["runtime"];
     const { runtime } = captureCapability({ runtime: host });
 
     expect(llmGetter).not.toHaveBeenCalled();
@@ -545,7 +545,7 @@ describe("memory-core plugin runtime registration", () => {
       throw new Error("expected memory-core host operations");
     }
 
-    const target: Parameters<OPluginApi["runtime"]["llm"]["acquireLocalService"]>[0] = {
+    const target: Parameters<AurotronePluginApi["runtime"]["llm"]["acquireLocalService"]>[0] = {
       providerId: "local",
       baseUrl: "http://127.0.0.1:11434",
       onReadinessWait: vi.fn(),
@@ -586,12 +586,12 @@ describe("memory-core plugin runtime registration", () => {
 });
 
 describe("buildMemoryFlushPlan", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { userTimezone: "America/New_York" } },
   };
   const configuredFlush = (
     memoryFlush: NonNullable<
-      NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["compaction"]
+      NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["compaction"]
     >["memoryFlush"],
   ) => buildMemoryFlushPlan({ cfg: { agents: { defaults: { compaction: { memoryFlush } } } } });
 

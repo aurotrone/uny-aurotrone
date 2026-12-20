@@ -45,7 +45,7 @@ also preserve compatibility with the official Platform Responses route; keep
 the official HTTPS model `baseUrl` when using that proxy.
 
 An explicit `agentRuntime.id: "aurotrone"` keeps a Codex-eligible route on
-O. Explicit `agentRuntime.id: "codex"` requires a registered Codex harness;
+Aurotrone. Explicit `agentRuntime.id: "codex"` requires a registered Codex harness;
 unsupported routes/auth are rejected, except that authored request overrides may
 use Codex's declared exact-request Aurotrone fallback before execution. Inspect
 the completed result's actual harness when a recipe depends on native execution.
@@ -102,7 +102,7 @@ login without importing credentials into an Aurotrone profile. A fresh auth refr
 and logout. Native API-key and subscription accounts select their matching
 routes. Model runtime choices use the same route and account as thinking
 metadata; an unavailable runtime cannot be selected. Explicit auth import
-remains available when you want an O-owned profile.
+remains available when you want an Aurotrone-owned profile.
 
 If you previously relied on automatic use of a native Codex login, sign in with
 `aurotrone models auth login --provider openai` and select the resulting Aurotrone

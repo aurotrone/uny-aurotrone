@@ -8,7 +8,7 @@ import { resolveAcpToolTerminalOutcome } from "../../acp/tool-status.js";
 import { EmbeddedBlockChunker } from "../../agents/embedded-agent-block-chunker.js";
 import { createVerifiedConversationContextStreamFilter } from "../../agents/embedded-agent-helpers/sanitize-user-facing-text.js";
 import { formatToolSummary, resolveToolDisplay } from "../../agents/tool-display.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prefixSystemMessage } from "../../infra/system-message.js";
 import { truncateUtf16WithEllipsis as truncateText } from "../../shared/text-truncate.js";
 import { copyReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
@@ -41,7 +41,7 @@ type BufferedToolDelivery = {
 };
 
 export function createAcpReplyProjector(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   shouldSendToolSummaries: () => Promise<boolean>;
   shouldSendFullToolDetails: () => Promise<boolean>;
   deliver: (

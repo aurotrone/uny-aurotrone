@@ -1,13 +1,13 @@
 # @aurotrone/logbook
 
-An automatic work journal for O. Logbook captures periodic screen
+An automatic work journal for Aurotrone. Logbook captures periodic screen
 snapshots from a paired node, builds a timeline of your day, and produces
 standup summaries and answers grounded in that timeline.
 
 The standalone package requires Aurotrone 2026.9.5 or newer. Logbook is also
 included in Aurotrone and disabled by default. Enable it only
 after reviewing the capture and model setup in the
-[Logbook guide](https://docs.o.ai/plugins/logbook).
+[Logbook guide](https://docs.aurotrone.ai/plugins/logbook).
 
 You need a connected screen-capture node, a compatible structured vision route,
 and a working default agent model. The guide covers node permissions, model

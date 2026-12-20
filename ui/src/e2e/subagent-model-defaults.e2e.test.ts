@@ -63,7 +63,7 @@ suite.define(() => {
       await defaults.locator("#model-providers-utility-model").waitFor();
 
       const picker = defaults.locator(
-        "o-select-picker:has(#model-providers-subagent-model)",
+        "aurotrone-select-picker:has(#model-providers-subagent-model)",
       );
       const trigger = picker.locator(".picker-select__trigger");
       expect(await trigger.textContent()).toContain("Not set");
@@ -108,7 +108,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}settings/agents/main/overview`);
         await gateway.waitForRequest("config.get");
-        const agentsPage = page.locator("o-agents-page");
+        const agentsPage = page.locator("aurotrone-agents-page");
         const more = agentsPage.getByRole("button", { name: "More settings", exact: true });
         await expect.poll(() => more.count()).toBe(1);
         for (const title of ["Effort", "Speed"]) {
@@ -146,7 +146,7 @@ suite.define(() => {
         const picker = agentsPage
           .locator(".settings-row")
           .filter({ has: page.getByText("Subagent model", { exact: true }) })
-          .locator("o-select-picker");
+          .locator("aurotrone-select-picker");
         const trigger = picker.locator(".picker-select__trigger");
         expect(await trigger.textContent()).toContain("Inherit default (fixture/runner)");
         await selectPickerValue(picker, "fixture/orchestrator");

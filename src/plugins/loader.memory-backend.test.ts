@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
@@ -65,7 +65,7 @@ function writeMemoryPlugin(id: string, dir: string, manifestExtra: Record<string
       },
     };`,
   });
-  const manifestPath = path.join(dir, "o.plugin.json");
+  const manifestPath = path.join(dir, "aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as Record<string, unknown>;
   fs.writeFileSync(
     manifestPath,
@@ -90,7 +90,7 @@ function loadMemoryPlugins(params: {
   );
   const store = writeMemoryPlugin("memory-store", path.join(root, "store"));
   delete (globalThis as FixtureGlobal)[modesKey];
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       load: { paths: [owner.file, store.file] },
       allow: [owner.id, store.id],
@@ -103,7 +103,7 @@ function loadMemoryPlugins(params: {
       },
     },
   };
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     activate: params.activate,
     workspaceDir: root,
@@ -145,12 +145,12 @@ it.each([true, false])(
         api.registerGatewayMethod("memory.fixture", () => {});
       `,
     });
-    const manifest = path.join(plugin.dir, "o.plugin.json");
+    const manifest = path.join(plugin.dir, "aurotrone.plugin.json");
     fs.writeFileSync(
       manifest,
       JSON.stringify({ ...JSON.parse(fs.readFileSync(manifest, "utf8")), kind: "memory" }),
     );
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       activate,
       workspaceDir: root,

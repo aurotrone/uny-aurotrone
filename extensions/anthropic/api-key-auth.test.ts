@@ -1,20 +1,20 @@
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   applyProviderAuthConfigPatch,
-  type OConfig,
+  type AurotroneConfig,
   type ProviderAuthContext,
-} from "o/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { describe, expect, it, vi } from "vitest";
 import { buildAnthropicProvider } from "./register.runtime.js";
 
 const workspaceId = "wrkspc_synthetic_workspace_test";
 const apiKey = "sk-ant-api03-workspace-test-not-real";
 const provider: ModelProviderConfig = { baseUrl: "https://api.anthropic.com", models: [] };
-const config: OConfig = {
+const config: AurotroneConfig = {
   models: { providers: { anthropic: { ...provider, headers: { "X-Route": "preserve" } } } },
 };
 
@@ -69,7 +69,7 @@ describe("Anthropic API-key workspace setup", () => {
       },
     ];
     for (const override of overrides) {
-      const configured: OConfig = {
+      const configured: AurotroneConfig = {
         models: {
           providers: { anthropic: { ...config.models!.providers!.anthropic!, ...override } },
         },

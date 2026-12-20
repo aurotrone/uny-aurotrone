@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { UPDATE_RUN_DRIVER_LIMIT } from "../../packages/gateway-protocol/src/update-run-vocabulary.js";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -453,7 +453,7 @@ export function reconcilePackageOwnerRefusal(
   if (!isUnacknowledgedPackageOwnerRefusal(expected)) {
     return false;
   }
-  return runExistingOStateWriteTransaction(
+  return runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       const query = getNodeSqliteKysely<LedgerDatabase>(db).selectFrom("update_runs");
       const latest = executeSqliteQueryTakeFirstSync(
@@ -525,7 +525,7 @@ export function finishInterruptedUpdatePreview(
   if (expected.status !== "running" || expected.phase !== "requested") {
     throw new Error("Preview interruption requires an active admission");
   }
-  runExistingOStateWriteTransaction(
+  runExistingAurotroneStateWriteTransaction(
     ({ db }) => finishInterruptedRunInTransaction(db, expected, "skipped", options),
     options,
     { schemaSql: schema, operationLabel: "update.preview.interrupted" },
@@ -551,7 +551,7 @@ export function finishInterruptedUpdateBeforeActivation(
   });
   assertCurrent();
   let updateResult: UpdateResultPayload | undefined;
-  runExistingOStateWriteTransaction(
+  runExistingAurotroneStateWriteTransaction(
     ({ db, path: pathname }) => {
       assertCurrent();
       if (!isPostgresSqlConnection(db)) {

@@ -51,7 +51,7 @@ describe.skipIf(process.platform === "win32")("Crabbox dependency hydration", ()
   it.skipIf(process.platform !== "linux").each(["hydrate", "hydrate-github"] as const)(
     "recovers a timed-out main fetch in %s",
     (job) => {
-      const root = tempDirs.make("o-hydrate-fetch-");
+      const root = tempDirs.make("aurotrone-hydrate-fetch-");
       const server = path.join(root, "server");
       const checkout = path.join(root, "checkout");
       const bin = path.join(root, "bin");
@@ -147,7 +147,7 @@ exit 0
     ["hydrate", 1, 0],
     ["hydrate", 0, 100],
   ] as const)("prepares %s UI E2E (pnpm %s, APT %s)", (job, pnpmExit, aptExit) => {
-    const root = realpathSync(tempDirs.make("o-ui-e2e-hydrate-"));
+    const root = realpathSync(tempDirs.make("aurotrone-ui-e2e-hydrate-"));
     const lease = path.join(root, "lease");
     const workspace = path.join(lease, "aurotrone");
     const artifacts = path.join(workspace, ".artifacts");
@@ -228,7 +228,7 @@ exit 0
   it.each(["hydrate", "hydrate-github"] as const)(
     "%s hands off a POSIX umask without loosening stricter masks",
     (job) => {
-      const home = tempDirs.make("o-hydrate-umask-");
+      const home = tempDirs.make("aurotrone-hydrate-umask-");
       const bin = path.join(home, "bin");
       write(bin, "docker", "#!/bin/sh\nexit 1\n", 0o755);
       const ready = workflow.jobs[job].steps.find((step) => step.name === "Mark Crabbox ready");
@@ -275,7 +275,7 @@ exit 0
   ] as const)(
     "preserves prepared pnpm and frozen policy (%s, prepared: %s)",
     (frozen, prepared) => {
-      const root = tempDirs.make("o-frozen-bootstrap-");
+      const root = tempDirs.make("aurotrone-frozen-bootstrap-");
       const bin = path.join(root, "bin");
       const nodeBin = path.join(root, "node-bin");
       mkdirSync(bin);
@@ -330,7 +330,7 @@ fi
   it.skipIf(process.platform !== "linux").each(["failed", "complete", "incomplete"] as const)(
     "settles one pnpm attempt with %s install artifacts",
     (outcome) => {
-      const root = tempDirs.make("o-hydrate-install-result-");
+      const root = tempDirs.make("aurotrone-hydrate-install-result-");
       const bin = path.join(root, "bin");
       const calls = path.join(root, "calls");
       mkdirSync(bin);
@@ -402,7 +402,7 @@ fi
     "%s handles %s dependencies during frozen installs",
     (entrypoint, initialState) => {
       const job = entrypoint === "GitHub hydration" ? "hydrate-github" : "hydrate";
-      const root = tempDirs.make("o-hydrate-dependencies-");
+      const root = tempDirs.make("aurotrone-hydrate-dependencies-");
       const workspace = path.join(root, "workspace");
       const ui = path.join(workspace, "ui");
       const bin = path.join(root, "bin");
@@ -565,11 +565,11 @@ fi
       }
 
       const externalRoot = usesFallback
-        ? path.join(cacheRoot, "o/pnpm/install")
+        ? path.join(cacheRoot, "aurotrone/pnpm/install")
         : initialState === "unknown"
           ? path.join(root, "unrelated-install")
           : installRoot;
-      const legacyStore = usesFallback ? path.join(cacheRoot, "o/pnpm/store") : store;
+      const legacyStore = usesFallback ? path.join(cacheRoot, "aurotrone/pnpm/store") : store;
       const externalModules = path.join(externalRoot, "node_modules");
       const linkedModules =
         initialState === "unknown-newline" ? `${externalModules}\n` : externalModules;
@@ -625,7 +625,7 @@ fi
       const setupIndex = steps.findIndex((step) => step.name === setupName);
       if (entrypoint === "default hydration") {
         for (const [name, value] of Object.entries(workflow.env)) {
-          env[name] = value.replaceAll("/var/tmp/o-pnpm", installRoot);
+          env[name] = value.replaceAll("/var/tmp/aurotrone-pnpm", installRoot);
         }
         const setup = steps[setupIndex]?.run;
         expect(setup).toBeDefined();
@@ -643,7 +643,7 @@ fi
         const retirement = steps
           .slice(0, setupIndex)
           .find((step) => step.name === "Retire legacy Crabbox dependencies")?.run;
-        script = `${retirement ?? ""}\n${script}`.replaceAll("/var/tmp/o-pnpm", installRoot);
+        script = `${retirement ?? ""}\n${script}`.replaceAll("/var/tmp/aurotrone-pnpm", installRoot);
       }
 
       if (

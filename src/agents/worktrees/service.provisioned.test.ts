@@ -29,13 +29,13 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import * as commandRunner from "../../process/exec-runner.js";
 import { isPidAlive } from "../../shared/pid-alive.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { withWorktreeGitConfig } from "./checkout-git-config.js";
 import { git } from "./git-fixture.test-support.js";
@@ -63,7 +63,7 @@ async function initializeRepository(root: string, gitTemplate: string): Promise<
   await fs.mkdir(repo, { recursive: true });
   await git(repo, "init", "-b", "main", `--template=${gitTemplate}`);
   await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "o-test@example.invalid");
+  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
   await git(repo, "config", "maintenance.auto", "false");
   await fs.writeFile(path.join(repo, "README.md"), "base\n");
   await git(repo, "add", "README.md");
@@ -93,7 +93,7 @@ describe("ManagedWorktreeService provisioned state", () => {
   beforeAll(async () => {
     receipts = await openFixtureReceiptChannel();
     const tempRoot = await fs.realpath(os.tmpdir());
-    templateRoot = await fs.mkdtemp(path.join(tempRoot, "o-worktree-state-template-"));
+    templateRoot = await fs.mkdtemp(path.join(tempRoot, "aurotrone-worktree-state-template-"));
     gitTemplate = path.join(templateRoot, "git-template");
     await fs.mkdir(path.join(gitTemplate, "hooks"), { recursive: true });
     templateRepo = await initializeRepository(templateRoot, gitTemplate);
@@ -106,11 +106,11 @@ describe("ManagedWorktreeService provisioned state", () => {
 
   beforeEach(async () => {
     const tempRoot = await fs.realpath(os.tmpdir());
-    root = await fs.mkdtemp(path.join(tempRoot, "o-worktree-state-"));
+    root = await fs.mkdtemp(path.join(tempRoot, "aurotrone-worktree-state-"));
     repo = path.join(root, "repo");
     await fs.cp(templateRepo, repo, { mode: fsConstants.COPYFILE_FICLONE, recursive: true });
     repo = await fs.realpath(repo);
-    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "o-state") };
+    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "aurotrone-state") };
     setRuntimeConfigSnapshot({}, {});
     now = 1_700_000_000_000;
     service = new ManagedWorktreeService({ env });
@@ -119,8 +119,8 @@ describe("ManagedWorktreeService provisioned state", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     resetConfigRuntimeState();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   });
 
@@ -418,7 +418,7 @@ describe("ManagedWorktreeService provisioned state", () => {
         const write = createWriter(...args);
         return async (...effectArgs) => {
           if (!ownershipLost && effectArgs[0].type === "worktree.snapshot-provisioned-reset") {
-            runOStateWriteTransaction(
+            runAurotroneStateWriteTransaction(
               ({ db }) => {
                 const changed = executeSqliteQuerySync(
                   db,
@@ -456,10 +456,10 @@ describe("ManagedWorktreeService provisioned state", () => {
     await fs.writeFile(path.join(repo, "settings.local"), bytes);
     const record = await service.create({ repoRoot: repo, name: "uncertain", baseRef: "HEAD" });
     const uncertain = new SqliteWorkerError("Synthetic lost native settlement", "outcome-unknown");
-    const run = stateWorker.runOStateWorkerOperation;
+    const run = stateWorker.runAurotroneStateWorkerOperation;
     let writes = 0;
     const settlement = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementation((context, operation, options) => {
         let loseSettlement = false;
         return run(
@@ -599,14 +599,14 @@ describe("ManagedWorktreeService provisioned state", () => {
     await git(repo, "commit", "-m", "ignore local environment");
     await addRemote(root, repo);
     const legacyPath = path.join(root, "legacy-worktree");
-    await git(repo, "worktree", "add", "-b", "o/legacy", legacyPath, "HEAD");
+    await git(repo, "worktree", "add", "-b", "aurotrone/legacy", legacyPath, "HEAD");
     await insertRegistryWorktree(env, {
       id: "legacy",
       name: "legacy",
       repoFingerprint: "legacy-fingerprint",
       repoRoot: repo,
       path: legacyPath,
-      branch: "o/legacy",
+      branch: "aurotrone/legacy",
       baseRef: "HEAD",
       ownerKind: "session",
       createdAt: now,

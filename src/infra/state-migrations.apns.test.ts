@@ -4,7 +4,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
@@ -26,7 +26,7 @@ const DIRECT = {
   nodeId: "legacy-direct",
   transport: "direct" as const,
   [APNS_DEVICE_FIELD]: APNS_DEVICE_IDENTIFIER,
-  topic: "ai.o.ios",
+  topic: "ai.aurotrone.ios",
   environment: "sandbox" as const,
   updatedAtMs: 1_000,
 };
@@ -36,10 +36,10 @@ const RELAY = {
   relayHandle: "relay-handle-123",
   sendGrant: "send-grant-123",
   installationId: "installation-123",
-  topic: "ai.o.ios",
+  topic: "ai.aurotrone.ios",
   environment: "sandbox" as const,
   distribution: "official" as const,
-  relayOrigin: "https://ios-push-relay-sandbox.o.ai",
+  relayOrigin: "https://ios-push-relay-sandbox.aurotrone.ai",
   tokenDebugSuffix: "abcd1234",
   updatedAtMs: 2_000,
 };
@@ -58,7 +58,7 @@ describe("legacy APNs Doctor migration", () => {
   });
 
   function useStateDir(): string {
-    const directory = tempDirs.make("o-apns-migration-");
+    const directory = tempDirs.make("aurotrone-apns-migration-");
     envSnapshot ??= captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_APNS_RELAY_ALLOW_HTTP"]);
     setTestEnvValue("AUROTRONE_STATE_DIR", directory);
     return directory;
@@ -77,7 +77,7 @@ describe("legacy APNs Doctor migration", () => {
     return {
       ...direct,
       [APNS_DEVICE_FIELD]: `<${APNS_DEVICE_IDENTIFIER.toUpperCase()}>`,
-      topic: " ai.o.ios ",
+      topic: " ai.aurotrone.ios ",
       environment: "invalid-old-value",
       ...overrides,
     };
@@ -86,7 +86,7 @@ describe("legacy APNs Doctor migration", () => {
   function relayRegistration(overrides: Record<string, unknown> = {}) {
     return {
       ...RELAY,
-      relayOrigin: "https://ios-push-relay-sandbox.o.ai/",
+      relayOrigin: "https://ios-push-relay-sandbox.aurotrone.ai/",
       tokenDebugSuffix: " abcd-1234 ",
       ...overrides,
     };
@@ -138,7 +138,7 @@ describe("legacy APNs Doctor migration", () => {
     ).resolves.toBe(true);
   }
   function receipt(columns: string) {
-    return openOStateDatabase()
+    return openAurotroneStateDatabase()
       .db.prepare(`SELECT ${columns} FROM migration_sources WHERE migration_kind = ?`)
       .get("legacy-apns-registrations-json");
   }
@@ -147,7 +147,7 @@ describe("legacy APNs Doctor migration", () => {
       nodeId,
       transport: "direct",
       [APNS_DEVICE_FIELD]: APNS_DEVICE_IDENTIFIER,
-      topic: "ai.o.ios",
+      topic: "ai.aurotrone.ios",
       environment: "production",
       baseDir: stateDir,
     });
@@ -220,7 +220,7 @@ describe("legacy APNs Doctor migration", () => {
     const result = await migrate({ env });
 
     expect(result.warnings).toEqual([]);
-    const row = openOStateDatabase({ env })
+    const row = openAurotroneStateDatabase({ env })
       .db.prepare("SELECT relay_origin FROM apns_registrations WHERE node_id = ?")
       .get("legacy-relay");
     expect(row).toEqual({ relay_origin: "http://127.0.0.1:18791" });
@@ -293,13 +293,13 @@ describe("legacy APNs Doctor migration", () => {
       "legacy-only": directRegistration({ nodeId: "legacy-only" }),
       [privateMarker]: directRegistration({ nodeId: privateMarker }),
     });
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare(
         `INSERT INTO apns_registrations (
            node_id, transport, topic, environment, updated_at_ms
          ) VALUES (?, ?, ?, ?, ?)`,
       )
-      .run(privateMarker, "unknown", "ai.o.ios", "sandbox", 1);
+      .run(privateMarker, "unknown", "ai.aurotrone.ios", "sandbox", 1);
 
     const result = await migrate();
 
@@ -336,7 +336,7 @@ describe("legacy APNs Doctor migration", () => {
   it("rejects symlinks, hardlinks, and invalid UTF-8", async () => {
     for (const kind of ["symlink", "hardlink", "invalid-utf8"] as const) {
       await closeStateDatabaseForTest();
-      stateDir = tempDirs.make(`o-apns-${kind}-`);
+      stateDir = tempDirs.make(`aurotrone-apns-${kind}-`);
       const sourcePath = path.join(stateDir, "push", "apns-registrations.json");
       const targetPath = path.join(stateDir, "target.json");
       await fsp.mkdir(path.dirname(sourcePath), { recursive: true });

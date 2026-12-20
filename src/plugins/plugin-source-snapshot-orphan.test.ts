@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { readCurrentInstalledPluginIndex } from "./installed-plugin-index-store.js";
 import { updatePluginSnapshotCandidates } from "./installed-plugin-snapshot-candidates.js";
 import { withPluginLifecycleLeaseAsync } from "./plugin-lifecycle-lease.js";
@@ -14,7 +14,7 @@ import { pluginProcessRuntimeEntrypoints } from "./process-runtime.test-support.
 
 const temp = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );

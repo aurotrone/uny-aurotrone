@@ -107,7 +107,7 @@ const enUpdateHistory = {
         restarting: "Gateway is restarting",
         couldntUpdate: "Couldn’t update to {target}",
         didntFinish: "Update didn’t finish",
-        askO: "Ask Aurotrone",
+        askAurotrone: "Ask Aurotrone",
         reconnecting: "Reconnecting to the Gateway",
         next: "Next: {status}",
       },

@@ -143,7 +143,7 @@ suite.define(() => {
           await expect.poll(order).toEqual(["openai", "anthropic", "google"]);
           expect(
             await page.evaluate(() =>
-              JSON.parse(localStorage.getItem("o.control.modelProviderOrder.v1") ?? "null"),
+              JSON.parse(localStorage.getItem("aurotrone.control.modelProviderOrder.v1") ?? "null"),
             ),
           ).toEqual(["openai", "anthropic", "google"]);
           await page.keyboard.press("Escape");
@@ -578,7 +578,7 @@ suite.define(() => {
           });
         }
         await expect.poll(() => star.isEnabled()).toBe(true);
-        const notice = page.locator("o-toast-host").getByRole("alert");
+        const notice = page.locator("aurotrone-toast-host").getByRole("alert");
         await expect.poll(() => notice.textContent()).toContain("Couldn’t save favorites.");
         expect(await picker.getByRole("alert").count()).toBe(0);
         const settledActiveTag = await page.evaluate(() => document.activeElement?.tagName);

@@ -37,7 +37,7 @@ vi.mock("./gateway-rpc.js", () => ({ callGatewayFromCliWithTransport: mocks.call
 
 const { registerQrCli } = await import("./qr-cli.js");
 const { runDevicesJoinCodeCommand } = await import("./devices-cli-join.js");
-const logs = createSuiteLogPathTracker("o-qr-log-");
+const logs = createSuiteLogPathTracker("aurotrone-qr-log-");
 const setupCode = encodePairingSetupCode({
   url: "ws://127.0.0.1:18789",
   bootstrapToken: "synthetic-qr-bootstrap",

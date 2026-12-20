@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type {
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
 
 type FakeDatabase = {
   isOpen: boolean;
@@ -15,7 +15,7 @@ type FakeDatabase = {
   close: () => void;
 };
 const mock = vi.hoisted(() => ({
-  handler: vi.fn<(input: unknown) => Promise<OStateReadReply>>(),
+  handler: vi.fn<(input: unknown) => Promise<AurotroneStateReadReply>>(),
   open: vi.fn<(location: string) => FakeDatabase>(),
   read: vi.fn<(sql: string) => unknown>(),
   close: vi.fn<() => void>(),
@@ -24,7 +24,7 @@ const mock = vi.hoisted(() => ({
 }));
 vi.mock("../infra/worker-task-server.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/worker-task-server.js")>()),
-  serveOwnedWorkerTasks: (handler: (input: unknown) => Promise<OStateReadReply>) => {
+  serveOwnedWorkerTasks: (handler: (input: unknown) => Promise<AurotroneStateReadReply>) => {
     mock.handler.mockImplementation(handler);
   },
 }));
@@ -36,34 +36,34 @@ vi.mock("./backup-run-records.kernel.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./backup-run-records.kernel.js")>()),
   readBackupRunsInDatabase: mock.query,
 }));
-vi.mock("./o-agent-db-lease.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-agent-db-lease.js")>()),
-  claimOAgentDatabaseLease: mock.claimAgentLease,
-  releaseOAgentDatabaseLease: vi.fn(),
+vi.mock("./aurotrone-agent-db-lease.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-agent-db-lease.js")>()),
+  claimAurotroneAgentDatabaseLease: mock.claimAgentLease,
+  releaseAurotroneAgentDatabaseLease: vi.fn(),
 }));
 // mock-isolation: Quarantine cleanup runs against a fake state reader, not a real SQLite connection.
-vi.mock("./o-state-db-read-connection.js", () => ({
-  closeRetainedOStateReadConnections: vi.fn(),
-  closeIdleOStateReadConnections: vi.fn(),
-  withOStateReadOnlyLocation: (operation: (source: { db: object }) => unknown) =>
+vi.mock("./aurotrone-state-db-read-connection.js", () => ({
+  closeRetainedAurotroneStateReadConnections: vi.fn(),
+  closeIdleAurotroneStateReadConnections: vi.fn(),
+  withAurotroneStateReadOnlyLocation: (operation: (source: { db: object }) => unknown) =>
     operation({ db: {} }),
 }));
 
-import "./o-state-read.worker.js";
+import "./aurotrone-state-read.worker.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 beforeEach(() => {
   mock.read.mockReset().mockReturnValue({ user_version: 0 });
   mock.close.mockReset();
   mock.query.mockReset().mockReturnValue([]);
   mock.claimAgentLease.mockClear();
   mock.open.mockReset().mockImplementation((location) => {
-    if (!location.endsWith("o-quarantine.sqlite")) {
+    if (!location.endsWith("aurotrone-quarantine.sqlite")) {
       throw new Error(`Unexpected source database open: ${location}`);
     }
     const database: FakeDatabase = {
@@ -79,12 +79,12 @@ beforeEach(() => {
   });
 });
 
-function request(): OStateReadRequest {
-  const root = tempDirs.make("o-quarantine-cleanup-");
+function request(): AurotroneStateReadRequest {
+  const root = tempDirs.make("aurotrone-quarantine-cleanup-");
   const state = path.join(root, "state");
   fs.mkdirSync(state);
-  fs.writeFileSync(path.join(state, "o-quarantine.sqlite"), "mock quarantine store");
-  const databasePath = path.join(state, "o.sqlite");
+  fs.writeFileSync(path.join(state, "aurotrone-quarantine.sqlite"), "mock quarantine store");
+  const databasePath = path.join(state, "aurotrone.sqlite");
   fs.writeFileSync(databasePath, "mock state source");
   return {
     context: { environment: { AUROTRONE_STATE_DIR: root } },
@@ -111,9 +111,9 @@ function fail(error: Error) {
   };
 }
 
-function openFailure(options: Parameters<typeof openOAgentDatabase>[0]) {
+function openFailure(options: Parameters<typeof openAurotroneAgentDatabase>[0]) {
   try {
-    openOAgentDatabase(options);
+    openAurotroneAgentDatabase(options);
   } catch (error) {
     assert(error instanceof Error);
     return error;
@@ -168,7 +168,7 @@ it.each([
       expect(mock.close).toHaveBeenCalledOnce();
       return;
     }
-    const agentPath = path.join(path.dirname(input.databasePath), "o-agent.sqlite");
+    const agentPath = path.join(path.dirname(input.databasePath), "aurotrone-agent.sqlite");
     fs.writeFileSync(agentPath, "mock agent source");
     const options = {
       agentId: "quarantine-agent",
@@ -190,7 +190,7 @@ it.each([
       } else {
         expect(failure).toBeInstanceOf(AggregateError);
         expect(failure).toMatchObject({
-          name: "OQuarantineReadCleanupError",
+          name: "AurotroneQuarantineReadCleanupError",
           errors: failures,
         });
         expect(failure.cause).toBe(readFails ? readFailure : closeFailure);

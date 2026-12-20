@@ -22,18 +22,18 @@ import { migrateLegacyConfigHealth } from "../infra/state-migrations.runtime-sta
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { withOStateDatabaseReadSnapshot as readDatabaseSnapshot } from "../state/o-state-db-readonly.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { withAurotroneStateDatabaseReadSnapshot as readDatabaseSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction as writeTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as worker from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction as writeTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as worker from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
@@ -115,7 +115,7 @@ describe("warnings", () => {
   );
 
   function createHealthDeps(warn = vi.fn()) {
-    return createHealthFixture(directories.make("o-health-warning-"), warn);
+    return createHealthFixture(directories.make("aurotrone-health-warning-"), warn);
   }
 
   function configFixture() {
@@ -123,7 +123,7 @@ describe("warnings", () => {
   }
 
   function makeNewerSchema(deps: ReturnType<typeof createHealthDeps>) {
-    const databasePath = resolveOStateSqlitePath(deps.env);
+    const databasePath = resolveAurotroneStateSqlitePath(deps.env);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
@@ -150,7 +150,7 @@ describe("warnings", () => {
   describe("config health-state warnings", () => {
     it("observes config on the worker and durably reopens without main-thread SQLite", async () => {
       const { deps, configPath, raw, options } = configFixture();
-      const databasePath = resolveOStateSqlitePath(deps.env);
+      const databasePath = resolveAurotroneStateSqlitePath(deps.env);
       const snapshot = await createConfigIO({
         ...options,
         observe: false,
@@ -225,7 +225,7 @@ describe("warnings", () => {
 
     it("keeps an async non-file health store best-effort", async () => {
       const deps = createHealthDeps();
-      const databasePath = resolveOStateSqlitePath(deps.env);
+      const databasePath = resolveAurotroneStateSqlitePath(deps.env);
       fs.mkdirSync(databasePath, { recursive: true });
       const store = captureHealth(deps, "/config.json");
       const previous = await store.read();
@@ -243,7 +243,7 @@ describe("warnings", () => {
       const store = captureHealth(deps, configPath);
       const previous = await store.read();
       await store.update({ lastObservedSuspiciousSignature: "seed" }, previous);
-      openOStateDatabase(deps).db.exec(`
+      openAurotroneStateDatabase(deps).db.exec(`
       CREATE TRIGGER reject_async_health_write BEFORE INSERT ON config_health_entries
       BEGIN SELECT RAISE(ABORT, 'health write rejected'); END;
     `);
@@ -260,9 +260,9 @@ describe("warnings", () => {
 
     it("propagates audit migration required from health writes and config snapshots", async () => {
       const deps = createHealthDeps();
-      const { path: databasePath } = openOStateDatabase(deps);
+      const { path: databasePath } = openAurotroneStateDatabase(deps);
       await closeDatabase();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       fs.renameSync(databasePath, `${databasePath}.seed`);
       fs.copyFileSync(`${databasePath}.seed`, databasePath);
       const db = new DatabaseSync(databasePath);
@@ -292,7 +292,7 @@ describe("warnings", () => {
 
     it("reports changed failures and re-arms only after a successful health write", () => {
       const deps = createHealthDeps();
-      const { db } = openOStateDatabase(deps);
+      const { db } = openAurotroneStateDatabase(deps);
       db.exec("PRAGMA query_only = ON");
       patchHealth(deps);
       readHealth(deps);
@@ -324,7 +324,7 @@ describe("warnings", () => {
 
     it("does not re-arm a repeated warning when a nested successful write rolls back", () => {
       const deps = createHealthDeps();
-      const { db } = openOStateDatabase(deps);
+      const { db } = openAurotroneStateDatabase(deps);
       db.exec("PRAGMA query_only = ON");
       patchHealth(deps);
       expect(deps.logger.warn).toHaveBeenCalledTimes(1);
@@ -347,7 +347,7 @@ describe("warnings", () => {
       const warn = vi.fn();
       const stores = [createHealthDeps(warn), createHealthDeps(warn)] as const;
       for (const deps of stores) {
-        openOStateDatabase(deps).db.exec("PRAGMA query_only = ON");
+        openAurotroneStateDatabase(deps).db.exec("PRAGMA query_only = ON");
       }
       for (let i = 0; i < 2; i++) {
         for (const deps of stores) {
@@ -355,7 +355,7 @@ describe("warnings", () => {
         }
       }
       expect(warn).toHaveBeenCalledTimes(2);
-      openOStateDatabase(stores[1]).db.exec("PRAGMA query_only = OFF");
+      openAurotroneStateDatabase(stores[1]).db.exec("PRAGMA query_only = OFF");
       patchHealth(stores[1]);
       patchHealth(stores[0]);
       expect(warn).toHaveBeenCalledTimes(2);
@@ -367,7 +367,7 @@ describe("observation scope", () => {
   const signaturePatch = (signature: string) => ({ lastObservedSuspiciousSignature: signature });
 
   function fixture() {
-    const deps = createHealthFixture(directories.make("o-health-scope-"));
+    const deps = createHealthFixture(directories.make("aurotrone-health-scope-"));
     const { configPath } = deps;
     const setSignature = (value: string, target = configPath) =>
       patchHealthEntry(deps, target, signaturePatch(value));
@@ -392,7 +392,7 @@ describe("observation scope", () => {
   it.each([false, true])("shares health until committed write (live=%s)", async (live) => {
     const { deps, configPath, capture, setSignature } = fixture();
     await closeDatabase();
-    const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const copies = vi.spyOn(snapshots, "prepareSqliteReadOnlyLocationAwaited");
     const selection = { effectiveEngines: createSqliteFamilyEngines() };
     const read = () => capture().read();
@@ -424,12 +424,12 @@ describe("observation scope", () => {
   });
 
   it("leaves unpublished health receipts uncached until their own worker commits", async () => {
-    const left = createHealthFixture(directories.make("o-health-unpublished-left-"));
-    const right = createHealthFixture(directories.make("o-health-unpublished-right-"));
+    const left = createHealthFixture(directories.make("aurotrone-health-unpublished-left-"));
+    const right = createHealthFixture(directories.make("aurotrone-health-unpublished-right-"));
     for (const deps of [left, right]) {
-      openOStateDatabase({ env: deps.env });
+      openAurotroneStateDatabase({ env: deps.env });
     }
-    const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const first = captureHealth(left, left.configPath);
     const second = captureHealth(right, right.configPath);
     const before = await first.read();
@@ -457,7 +457,7 @@ describe("observation scope", () => {
   it("does not classify a failed read as a conditional-write conflict", async () => {
     const { capture, signature } = fixture();
     const read = vi
-      .spyOn(stateReads, "executeExistingOStateRead")
+      .spyOn(stateReads, "executeExistingAurotroneStateRead")
       .mockRejectedValueOnce(new Error("synthetic health read failure"));
     const owner = capture();
     const previous = await owner.read();
@@ -474,7 +474,7 @@ describe("observation scope", () => {
     async (writerKind) => {
       const { deps, configPath, capture, setSignature, signature } = fixture();
       await closeDatabase();
-      using writer = new DatabaseSync(resolveOStateSqlitePath(deps.env));
+      using writer = new DatabaseSync(resolveAurotroneStateSqlitePath(deps.env));
       const owner = capture();
       if (writerKind === "sync") {
         await owner.read();
@@ -529,7 +529,7 @@ describe("observation scope", () => {
   it("compares every raw health field and absence before applying an observed patch", async () => {
     const { deps, configPath, observe } = fixture();
     await closeDatabase();
-    using writer = new DatabaseSync(resolveOStateSqlitePath(deps.env));
+    using writer = new DatabaseSync(resolveAurotroneStateSqlitePath(deps.env));
     const row = () =>
       writer.prepare("SELECT * FROM config_health_entries WHERE config_path = ?").get(configPath);
     for (const [column, value] of [
@@ -597,7 +597,7 @@ describe("observation scope", () => {
     const { deps, configPath, capture, setSignature } = fixture();
     const planning = capture();
     expect(await planning.read()).not.toBeNull();
-    deps.env.AUROTRONE_STATE_DIR = directories.make("o-other-health-store-");
+    deps.env.AUROTRONE_STATE_DIR = directories.make("aurotrone-other-health-store-");
     setSignature("other-store");
     const retained = (await planning.read()).state.entries?.[configPath];
     expect(retained).toMatchObject(signaturePatch("before"));
@@ -663,9 +663,9 @@ describe("observation scope", () => {
   it("keeps a confirmed health write successful when its database is then closed", async () => {
     const { deps, observe, signature } = fixture();
     const { observation, before } = await observe();
-    const execute = worker.runOStateWorkerOperation;
+    const execute = worker.runAurotroneStateWorkerOperation;
     let applied: unknown;
-    vi.spyOn(worker, "runOStateWorkerOperation").mockImplementation(
+    vi.spyOn(worker, "runAurotroneStateWorkerOperation").mockImplementation(
       new Proxy(execute, {
         async apply(target, receiver, args) {
           const result: unknown = await Reflect.apply(target, receiver, args);
@@ -690,7 +690,7 @@ describe("observation freshness", () => {
   }
 
   function readHealthRow(
-    db: ReturnType<typeof openOStateDatabase>["db"],
+    db: ReturnType<typeof openAurotroneStateDatabase>["db"],
     configPath: string,
   ) {
     return executeSqliteQueryTakeFirstSync(
@@ -712,7 +712,7 @@ describe("observation freshness", () => {
   ])(
     "preserves newer persisted health facts $phase (existing row: $present, suspicious: $suspicious)",
     async ({ phase, present, suspicious }) => {
-      const context = fixture("o-observation-freshness-", "state-root");
+      const context = fixture("aurotrone-observation-freshness-", "state-root");
       const { home, configPath } = context;
       const siblingPath = path.join(home, "sibling.json");
       const env = {
@@ -764,7 +764,7 @@ describe("observation freshness", () => {
         lastPromotedGood: oldPromotion,
       });
       const baseline = readHealth(options);
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       const readUpdatedAt = () => readHealthRow(db, configPath)?.updated_at_ms;
       if (present) {
         expect(readUpdatedAt()).toBe(timestamp);
@@ -806,8 +806,8 @@ describe("observation freshness", () => {
           },
         );
       } else if (phase === "after basis read") {
-        const read = stateReads.executeExistingOStateRead;
-        vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(
+        const read = stateReads.executeExistingAurotroneStateRead;
+        vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
           async (...args) => {
             const reply = await read(...args);
             if (!intervened && args[1].type === "config.health.read") {
@@ -878,12 +878,12 @@ describe("observation freshness", () => {
   it.each([' { "hash" : "legacy" } ', "{invalid"])(
     "compares raw legacy health facts without tightening their decoder: %s",
     async (legacyText) => {
-      const deps = fixture("o-health-legacy-basis-");
+      const deps = fixture("aurotrone-health-legacy-basis-");
       const { configPath, env } = deps;
       patchHealthEntry(deps, configPath, {
         lastObservedSuspiciousSignature: "seed",
       });
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       const readRow = () => readHealthRow(db, configPath);
       const writeRaw = (text: string) =>
         writeTransaction(

@@ -2,7 +2,7 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
 import { describe, expect, it } from "vitest";
 import { relayTestKey } from "../../chrome-extension/relay-key.test-support.js";
 import {
@@ -27,7 +27,7 @@ const writePrivate = (file: string, content: string, mode = 0o600) =>
 const writeJson = (file: string, value: unknown) =>
   writePrivate(file, `${JSON.stringify(value)}\n`);
 const extensionArgs = (...args: string[]) => [
-  path.resolve("o.mjs"),
+  path.resolve("aurotrone.mjs"),
   "browser",
   "extension",
   ...args,
@@ -109,7 +109,7 @@ describe.skipIf(process.platform === "win32")("native host registration", () => 
       const manifest = path.join(directory, "manifest.json");
       await writePrivate(launcher, "fixture owned launcher", 0o700);
       await writeJson(manifest, {
-        name: "ai.o.browser_bootstrap",
+        name: "ai.aurotrone.browser_bootstrap",
         description: "Aurotrone browser extension bootstrap",
         path: launcher,
         type: "stdio",
@@ -231,7 +231,7 @@ describe.skipIf(process.platform === "win32")("native host registration", () => 
       ).rejects.toThrow("AUROTRONE_CONFIG_PATH");
       expect(await fs.readFile(registration.manifestPath)).toEqual(savedManifest);
       expect(await fs.readFile(manifest.path)).toEqual(savedLauncher);
-      const gatewayStatePath = path.join(stateDir, "state", "o.sqlite");
+      const gatewayStatePath = path.join(stateDir, "state", "aurotrone.sqlite");
       const configBefore = await fs.readFile(configPath);
       await expect(fs.stat(gatewayStatePath)).rejects.toMatchObject({ code: "ENOENT" });
       const host = spawnSync(

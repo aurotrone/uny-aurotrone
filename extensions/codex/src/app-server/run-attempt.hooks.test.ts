@@ -1,22 +1,22 @@
 import {
   abortAgentHarnessRun,
   resolveActiveEmbeddedRunSessionId,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import {
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
   type DiagnosticEventPrivateData,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   onTrustedInternalDiagnosticEvent,
   withAdmittedSessionTurnForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import type { CodexAppServerClient } from "./client.js";

@@ -128,7 +128,7 @@ it.each(scenarios)(
     await vi.dynamicImportSettled();
     await waitForSolid(() => {
       const menu = expectDefined(
-        fixture.mount.querySelector("o-session-diff-menu"),
+        fixture.mount.querySelector("aurotrone-session-diff-menu"),
         "Review menu",
       );
       expect(Boolean(menu.querySelector('button[value="edit"]'))).toBe(scenario.editable);
@@ -154,9 +154,9 @@ it("keeps a delayed edit capability with the menu that requested it", async () =
   flush();
   await waitForSolid(() => expect(fixture.sessions.getFile).toHaveBeenCalledTimes(1));
   expect(
-    fixture.mount.querySelector('o-session-diff-menu button[value="open-file"]'),
+    fixture.mount.querySelector('aurotrone-session-diff-menu button[value="open-file"]'),
   ).not.toBeNull();
-  expect(fixture.mount.querySelector('o-session-diff-menu button[value="edit"]')).toBeNull();
+  expect(fixture.mount.querySelector('aurotrone-session-diff-menu button[value="edit"]')).toBeNull();
   expectDefined(triggers[1], "second file menu").click();
   flush();
   await waitForSolid(() => expect(fixture.sessions.getFile).toHaveBeenCalledTimes(2));
@@ -167,7 +167,7 @@ it("keeps a delayed edit capability with the menu that requested it", async () =
   flush();
   await waitForSolid(() =>
     expect(
-      fixture.mount.querySelector('o-session-diff-menu button[value="edit"]'),
+      fixture.mount.querySelector('aurotrone-session-diff-menu button[value="edit"]'),
     ).toBeNull(),
   );
   expect(fixture.state.sessionWorkspaceState?.previews).toHaveLength(0);

@@ -1,38 +1,38 @@
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import type { SessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, describe, expect, it } from "vitest";
 import { resolveMatrixOutboundSessionRoute } from "./session-route.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeOAgentDatabasesAsync(sessionRoot);
+    await closeAurotroneAgentDatabasesAsync(sessionRoot);
     cleanup();
   });
 });
 const sessionRoot = tempDirs.make("matrix-session-route-");
 const currentDmSessionKey = "agent:main:matrix:channel:!dm:example.org";
-type MatrixChannelConfig = NonNullable<NonNullable<OConfig["channels"]>["matrix"]>;
+type MatrixChannelConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["matrix"]>;
 
 const perRoomDmMatrixConfig = { dm: { sessionScope: "per-room" } } satisfies MatrixChannelConfig;
 
 async function createMatrixRouteConfig(
   entry: SessionEntry,
   matrix: MatrixChannelConfig = perRoomDmMatrixConfig,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const tempDir = tempDirs.make("case-", sessionRoot);
   const storePath = path.join(tempDir, "sessions.json");
   await upsertSessionEntry({ sessionKey: currentDmSessionKey, storePath, entry });
   return {
     session: { store: storePath },
     channels: { matrix },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 function createStoredDirectDmSession(
@@ -66,7 +66,7 @@ function createStoredDirectDmSession(
 }
 
 function resolveUserRoute(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   target?: string;
   currentSessionKey?: string;

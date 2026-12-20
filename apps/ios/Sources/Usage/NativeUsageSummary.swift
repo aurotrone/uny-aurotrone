@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 /// The metric the Usage tab shows. One control switches the chart, the comparison, and the rankings.
 enum NativeUsageMetric: Hashable { case tokens, cost }

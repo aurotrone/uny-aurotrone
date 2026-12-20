@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { setImmediate as waitForNextTask } from "node:timers/promises";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { mutateConfigFile } from "o/plugin-sdk/config-mutation";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { logInfo } from "o/plugin-sdk/logging-core";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { logInfo } from "aurotrone/plugin-sdk/logging-core";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   danger,
   info,
   success,
   defaultRuntime,
   type RuntimeEnv,
-} from "o/plugin-sdk/runtime-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/runtime-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { resolveWhatsAppAccount } from "./accounts.js";
 import { getActiveWebListener } from "./active-listener.js";
 import {
@@ -566,7 +566,7 @@ export async function waitForWebLogin(
 }
 
 export async function recordQrLinkedOwner(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   e164: string | null;
 }): Promise<void> {

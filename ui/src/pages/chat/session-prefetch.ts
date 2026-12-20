@@ -391,7 +391,7 @@ export function createSessionPrefetch(
     }
     const source = context;
     const panes = chatPanesWithin(paneRoot).filter(
-      (pane) => pane.closest("o-app-shell") === paneRoot.closest("o-app-shell"),
+      (pane) => pane.closest("aurotrone-app-shell") === paneRoot.closest("aurotrone-app-shell"),
     );
     const openSessionKeys = panes.flatMap((pane) => (pane.sessionKey ? [pane.sessionKey] : []));
     const sessions = source.sessions;
@@ -427,7 +427,7 @@ export function createSessionPrefetch(
       (target): target is HTMLElement =>
         target instanceof HTMLElement && target.hasAttribute("data-session-key"),
     );
-    if (row && row.closest("o-app-shell") !== paneRoot.closest("o-app-shell")) {
+    if (row && row.closest("aurotrone-app-shell") !== paneRoot.closest("aurotrone-app-shell")) {
       return;
     }
     const sidebarAction =
@@ -441,7 +441,7 @@ export function createSessionPrefetch(
   }
 
   function sync(): void {
-    const root = host.closest("o-app-shell") ?? host;
+    const root = host.closest("aurotrone-app-shell") ?? host;
     if (root !== paneRoot) {
       paneListeners?.abort();
       paneRoot = root;

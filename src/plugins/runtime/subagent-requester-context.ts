@@ -17,7 +17,7 @@ type PluginSubagentRequesterScope = {
 };
 
 const PLUGIN_SUBAGENT_REQUESTER_SCOPE_KEY: unique symbol = Symbol.for(
-  "o.pluginSubagentRequesterScope",
+  "aurotrone.pluginSubagentRequesterScope",
 );
 
 const pluginSubagentRequesterScope = resolveGlobalSingleton<

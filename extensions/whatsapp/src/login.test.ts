@@ -1,4 +1,4 @@
-import { resetLogger, setLoggerOverride, success } from "o/plugin-sdk/runtime-env";
+import { resetLogger, setLoggerOverride, success } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { restoreCredsFromBackupIfNeeded } from "./auth-store.js";
 import { loginWeb } from "./login.js";

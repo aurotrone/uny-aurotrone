@@ -1,5 +1,5 @@
 import chalk from "chalk";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 
 const originalChalkLevel = chalk.level;

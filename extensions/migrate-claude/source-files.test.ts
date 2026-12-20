@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { buildClaudeMigrationProvider } from "./provider.js";
 import { makeContext, writeFile } from "./test/provider-helpers.js";
@@ -14,8 +14,8 @@ const at = (...parts: string[]) => path.join(workspace.dir, ...parts);
 
 beforeEach(async () => {
   workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-claude-source-files-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-claude-source-files-",
   });
   ctx = makeContext({
     source: at("project"),

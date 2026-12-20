@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import * as models from "../../test-utils/turn-model-selection-differential.js";
@@ -54,7 +54,7 @@ it.each([
           defaults: { model: "openai/global-model", ...aliased("openai/global-model") },
           entries: { worker: aliased("anthropic/worker-model") },
         },
-      } as unknown as OConfig);
+      } as unknown as AurotroneConfig);
   await resolveVisibleRepliesPolicy({
     cfg,
     chatType: "direct",

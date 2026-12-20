@@ -14,7 +14,7 @@ import {
 } from "./restart-health.test-helpers.js";
 
 function listenerUsage(pid = 4300, errors?: string[]) {
-  return portUsage([{ pid, commandLine: "o-gateway" }], { errors });
+  return portUsage([{ pid, commandLine: "aurotrone-gateway" }], { errors });
 }
 
 async function waitForListener(
@@ -67,7 +67,7 @@ it("clears a prior probe failure after the next external-listener poll succeeds"
 });
 
 it("checks replacement ownership and health in the selected Gateway state directory", async () => {
-  const env = { AUROTRONE_STATE_DIR: "/tmp/o-selected-gateway" };
+  const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-selected-gateway" };
   const previousLockIdentity = mockGatewayLockReplacement();
   const replacement = { ...previousLockIdentity, ownerId: "selected-replacement", pid: 4300 };
   readActiveGatewayLockIdentity.mockImplementation(async (options?: { env?: NodeJS.ProcessEnv }) =>

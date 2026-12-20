@@ -6,12 +6,12 @@ import { afterEach, expect, it } from "vitest";
 import { CLI_PARENT_BOUND_PRELOAD } from "../../cli-parent-lifetime.mjs";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../helpers/aurotrone-test-instance.js";
 
 const nodeExecPath = resolveTestNodeExecPath();
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 afterEach(async () => {
   await Promise.all(instances.splice(0).map((instance) => instance.cleanup()));
 });
@@ -50,7 +50,7 @@ it.each([
   async ({ source }) => {
     const service = source === "legacy-service";
     const legacy = source === "legacy" || service;
-    const instance = await createOTestInstance({ name: `runtime-env-${source}` });
+    const instance = await createAurotroneTestInstance({ name: `runtime-env-${source}` });
     instances.push(instance);
     const workspace = path.join(instance.homeDir, "checkout");
     const manager = path.join(instance.homeDir, "sibling-nvm");
@@ -67,7 +67,7 @@ it.each([
       const unitDir = path.join(configHome, "systemd", "user");
       await fs.mkdir(unitDir, { recursive: true });
       await fs.writeFile(
-        path.join(unitDir, "o-gateway.service"),
+        path.join(unitDir, "aurotrone-gateway.service"),
         `[Service]\nExecStart="${node}" /fixture/dist/index.js gateway run\n`,
       );
       instance.env.XDG_CONFIG_HOME = configHome;
@@ -126,7 +126,7 @@ it.each([
           [
             "--import",
             pathToFileURL(preload).href,
-            path.resolve(source === "launcher" ? "o.mjs" : "dist/entry.js"),
+            path.resolve(source === "launcher" ? "aurotrone.mjs" : "dist/entry.js"),
             ...(startupRespawn ? ["update", "status"] : ["doctor", "--non-interactive", "--fix"]),
           ],
           {

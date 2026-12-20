@@ -2,7 +2,7 @@ import type { Page } from "playwright";
 import { expect } from "vitest";
 
 export async function selectAgentFileWorkspace(page: Page, name: string) {
-  const select = page.locator(".settings-sidebar__agent o-agent-select");
+  const select = page.locator(".settings-sidebar__agent aurotrone-agent-select");
   await select.locator(".agent-select__trigger").click();
   await select
     .locator(".agent-select__option[data-agent-option]")

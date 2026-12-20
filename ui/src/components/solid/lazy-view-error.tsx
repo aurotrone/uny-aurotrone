@@ -50,7 +50,7 @@ export function LazyElementModal(props: {
   return (
     <Show when={props.state}>
       {(state) => (
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           class={state().status === "loading" ? "lazy-element-loading-modal" : undefined}
           label={state().element.label}
           onModal-cancel={() => props.onClose()}
@@ -91,7 +91,7 @@ export function LazyElementModal(props: {
               </div>
             </section>
           </Show>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       )}
     </Show>
   );
@@ -170,9 +170,9 @@ export function PanelErrorState(props: {
       <div class="lazy-view-error__subtitle">{props.subtitle}</div>
       <ErrorDetails error={props.detail} />
       {props.actions ? (
-        <o-modal-actions class="lazy-view-error__actions">
+        <aurotrone-modal-actions class="lazy-view-error__actions">
           {props.actions}
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       ) : undefined}
     </div>
   );

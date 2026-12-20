@@ -30,7 +30,7 @@ function resolveLocalPin(tls: GatewayTlsConfig) {
 
 describe("Gateway client certificate inspection", () => {
   it.each(["default", "custom"])("does not provision missing %s TLS files", async (location) => {
-    const root = await tempDirs.make("o-tls-owner-client-");
+    const root = await tempDirs.make("aurotrone-tls-owner-client-");
     pinConfigDir({ AUROTRONE_STATE_DIR: root });
     const tlsDir = path.join(root, location === "default" ? "gateway/tls" : "custom/tls");
     const tls =
@@ -51,7 +51,7 @@ describe("Gateway client certificate inspection", () => {
   it.each([undefined, " \t", "custom"])(
     "pins existing public certificate (%j) without a key or CA",
     async (location) => {
-      const root = await tempDirs.make("o-tls-owner-client-");
+      const root = await tempDirs.make("aurotrone-tls-owner-client-");
       pinConfigDir({ AUROTRONE_STATE_DIR: root });
       const certPath = path.join(
         root,
@@ -79,7 +79,7 @@ describe("Gateway client certificate inspection", () => {
   );
 
   it("leaves malformed certificates unchanged and returns no implicit pin", async () => {
-    const root = await tempDirs.make("o-tls-owner-client-");
+    const root = await tempDirs.make("aurotrone-tls-owner-client-");
     const certPath = path.join(root, "bad.pem");
     await fs.writeFile(certPath, "not a certificate");
     await expect(

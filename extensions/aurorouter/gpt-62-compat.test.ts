@@ -1,7 +1,7 @@
 import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
-import type { Model } from "o/plugin-sdk/llm";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   buildAuroRouterProviderConfig,

@@ -25,7 +25,7 @@ import { decodeClaudeCliNodeRunParams } from "../node-host/invoke-agent-cli-clau
 import { runClaudeCliNodeCommand } from "../node-host/invoke-agent-cli-claude.js";
 import type { NodeInvokeRequestPayload } from "../node-host/invoke-types.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
-import type { OPluginNodeHostCommandIo } from "../plugins/types.js";
+import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
   loadSkillLibrarySelection,
@@ -234,7 +234,7 @@ async function fixture(
             progress(text, seq++);
           },
         });
-        const io: OPluginNodeHostCommandIo = {
+        const io: AurotronePluginNodeHostCommandIo = {
           signal: controller.signal,
           emitChunk: async () => {
             throw new Error("unexpected raw duplex output");
@@ -466,7 +466,7 @@ it("requires the additive node capability before dispatching a selected bundle",
 
 const authorScript = `
 const fs=require('node:fs'); const config=JSON.parse(fs.readFileSync(process.argv[process.argv.indexOf('--mcp-config')+1],'utf8'));
-async function call(method,params,id){const r=await fetch(config.mcpServers.o.url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id,method,params})});return r.json();}
+async function call(method,params,id){const r=await fetch(config.mcpServers.aurotrone.url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id,method,params})});return r.json();}
 (async()=>{await call('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'synthetic-claude',version:'1'}},1);
  const listed=await call('tools/list',{},2);
  const created=await call('tools/call',{name:'skill_library',arguments:{action:'create',name:'node-created',proposal_content:${JSON.stringify(content)},files:[{path:'scripts/task.sh',content:'#!/bin/sh\\nprintf owned',executable:true}]}},3);

@@ -3,14 +3,14 @@ import * as configEnv from "../../config/config-env-vars.js";
 import { loadSessionEntryForAdmission } from "../../config/sessions/session-accessor.sqlite-entry-admission.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { prepareCronSession } from "./session.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await state.cleanup();
@@ -28,7 +28,7 @@ it.each(["admission", "cron discovery"] as const)(
     const windowsEnv = vi
       .spyOn(configEnv, "cloneEnvWithPlatformSemantics")
       .mockImplementation((env) => {
-        const source: NodeJS.ProcessEnv = { ...env, o_state_dir: env.AUROTRONE_STATE_DIR };
+        const source: NodeJS.ProcessEnv = { ...env, aurotrone_state_dir: env.AUROTRONE_STATE_DIR };
         delete source.AUROTRONE_STATE_DIR;
         const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
         Object.defineProperty(process, "platform", { value: "win32" });

@@ -3,27 +3,27 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { Writable } from "node:stream";
-import { listAgentIds } from "o/plugin-sdk/agent-scope-runtime";
+import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import {
   readWorkspaceSkillResources,
   resolveWorkspaceWorkerArgv,
-} from "o/plugin-sdk/agent-workspace-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
-  OPluginApi,
-  OPluginNodeHostCommand,
-} from "o/plugin-sdk/plugin-entry";
-import { canonicalPathFromExistingAncestor } from "o/plugin-sdk/security-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+  AurotronePluginApi,
+  AurotronePluginNodeHostCommand,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/security-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { evaluateFileReadPolicySnapshot } from "../shared/policy.js";
 import { readWorkspaceMemoryRequest } from "../shared/workspace-memory-request.js";
 import { readWorkspaceSkillsRequest } from "../shared/workspace-skills-request.js";
 import { prepareSkillSource, retireSkillSource } from "./workspace-skill-source.js";
 
 export async function handleWorkspaceCommand(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   kind: "memory" | "skills",
-  ...[paramsJSON, io]: Parameters<OPluginNodeHostCommand["handle"]>
+  ...[paramsJSON, io]: Parameters<AurotronePluginNodeHostCommand["handle"]>
 ): Promise<string> {
   if (!io?.frames) {
     throw new Error("Workspace workers require node duplex transport");

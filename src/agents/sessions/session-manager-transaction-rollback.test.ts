@@ -9,15 +9,15 @@ import {
   resolveSessionTranscriptDatabasePath as databasePath,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { runOAgentWriteTransaction as transaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction as transaction } from "../../state/aurotrone-agent-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { sessionScope } from "./session-manager-fixtures.test-support.js";
 import { SessionManager as Manager } from "./session-manager.js";
 
-async function createTarget(state: OTestState, name: string, lazy = false) {
+async function createTarget(state: AurotroneTestState, name: string, lazy = false) {
   const scope = { agentId: "main", env: state.env, sessionKey: `agent:main:dashboard:${name}` };
   const target = {
     ...sessionScope(resolveSessionStorePathCore(undefined, scope), name),
@@ -67,7 +67,7 @@ const view = (manager: Manager) =>
 it.each(["keyed replay", "same-target reload", "bounded branch", "lazy header"] as const)(
   "restores the live view and continuation after %s rolls back",
   (scenario) =>
-    withOTestState({ label: "manager-transaction-rollback" }, async (state) => {
+    withAurotroneTestState({ label: "manager-transaction-rollback" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const lazy = scenario === "lazy header";
       const bounded = scenario === "bounded branch";
@@ -164,7 +164,7 @@ it.each(["keyed replay", "same-target reload", "bounded branch", "lazy header"] 
 );
 
 it("rolls back only the inner savepoint while the enclosing transaction commits", () =>
-  withOTestState({ label: "manager-savepoint-rollback" }, async (state) => {
+  withAurotroneTestState({ label: "manager-savepoint-rollback" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const target = await createTarget(state, "savepoint");
     const manager = Manager.open(target, state.workspaceDir);
@@ -191,7 +191,7 @@ it("rolls back only the inner savepoint while the enclosing transaction commits"
 it.each(["rollback", "top-level", "enclosing transaction"] as const)(
   "keeps the rebound target selected after %s rejection",
   (mode) =>
-    withOTestState({ label: "manager-rebound-rejection" }, async (state) => {
+    withAurotroneTestState({ label: "manager-rebound-rejection" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const first = await createTarget(state, "first");
       const second = await createTarget(state, "second");

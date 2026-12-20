@@ -1,13 +1,13 @@
 import path from "node:path";
 import { setImmediate } from "node:timers";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, test } from "vitest";
 import {
   configureMemoryCoreState,
@@ -22,7 +22,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     configureMemoryCoreState(() => {
       throw new Error("memory workspace test store is closed");
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -55,7 +55,7 @@ function createFixture(onMutation?: (operation: "register" | "delete") => void, 
     scope,
     foreignWorkspace: { ...scope, workspaceDir: path.join(root, "foreign-workspace") },
     foreignNamespace: { ...scope, namespace: "workspace-other" },
-    database: openOStateDatabase({ env }),
+    database: openAurotroneStateDatabase({ env }),
   };
 }
 
@@ -79,8 +79,8 @@ test("workspace enumeration isolates corrupt neighbors while preserving order an
   await writeValues(scope, { a: "a", b: "b", c: "c", expired: "expired" });
   await writeValue(foreignWorkspace, "foreign", "foreign");
   await writeValue(foreignNamespace, "other", "other");
-  await closeOStateDatabaseAsync();
-  let database = openOStateDatabase({ env });
+  await closeAurotroneStateDatabaseAsync();
+  let database = openAurotroneStateDatabase({ env });
   const prefix = `${memoryCoreWorkspaceStateKey(scope.workspaceDir)}:`;
   const foreignPrefix = `${memoryCoreWorkspaceStateKey(foreignWorkspace.workspaceDir)}:`;
   database.db
@@ -120,8 +120,8 @@ test("workspace enumeration isolates corrupt neighbors while preserving order an
   ).toEqual({ value_json: "{" });
 
   await writeValue(scope, "corrupt", "selected");
-  await closeOStateDatabaseAsync();
-  database = openOStateDatabase({ env });
+  await closeAurotroneStateDatabaseAsync();
+  database = openAurotroneStateDatabase({ env });
   corrupt(prefix);
   for (const operation of [
     () => readMemoryCoreWorkspaceEntries(scope),

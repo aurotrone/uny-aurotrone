@@ -37,8 +37,8 @@ type Props = Pick<
     canUpdate: boolean;
     notice?: JSX.Element;
   };
-const INHERIT_UTILITY = "__o_inherit_utility__";
-const INHERIT_SUBAGENT = "__o_inherit_subagent__";
+const INHERIT_UTILITY = "__aurotrone_inherit_utility__";
+const INHERIT_SUBAGENT = "__aurotrone_inherit_subagent__";
 function inheritLabel(value?: string | null) {
   return value
     ? t("agents.overview.inheritDefaultModel", { model: value })

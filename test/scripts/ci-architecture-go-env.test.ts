@@ -25,7 +25,7 @@ describe.skipIf(process.platform === "win32")("architecture CI Go memory environ
       if (typeof script !== "string") {
         throw new Error("Architecture CI command owner is missing");
       }
-      const root = tempDirs.make("o-architecture-go-env-");
+      const root = tempDirs.make("aurotrone-architecture-go-env-");
       const bin = join(root, "bin");
       const capture = join(root, "command.json");
       mkdirSync(bin);

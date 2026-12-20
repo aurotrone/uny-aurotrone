@@ -4,15 +4,15 @@ import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatProvisionError } from "../../scripts/pr-lib/worktree-provision-error.mjs";
 import { markSqliteNativeOpenFailure } from "../../src/infra/sqlite-error-diagnostics.js";
-import { markOStateDatabaseFailure } from "../../src/state/o-state-db-failure.js";
-import { OStateLeaseAcquisitionError } from "../../src/state/o-state-lease-error.js";
+import { markAurotroneStateDatabaseFailure } from "../../src/state/aurotrone-state-db-failure.js";
+import { AurotroneStateLeaseAcquisitionError } from "../../src/state/aurotrone-state-lease-error.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { createMainRefreshFixture } from "./pr-main-refresh.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const unavailable = "Provisioning failed; diagnostic unavailable.";
 const storage = (cause: unknown) =>
-  new OStateLeaseAcquisitionError(
+  new AurotroneStateLeaseAcquisitionError(
     "managed worktree allocation lease",
     { kind: "store-unavailable", reason: "storage-error" },
     cause,
@@ -27,7 +27,7 @@ describe("native PR provisioning diagnostics", () => {
       errno: -5,
     });
     markSqliteNativeOpenFailure(leaf);
-    markOStateDatabaseFailure(leaf, "/fixture/refused.sqlite");
+    markAurotroneStateDatabaseFailure(leaf, "/fixture/refused.sqlite");
     const out = render(storage(leaf));
     expect(out.outcome).toEqual({ kind: "store-unavailable", reason: "storage-error" });
     const root = out.error.nodes[out.error.root];
@@ -45,7 +45,7 @@ describe("native PR provisioning diagnostics", () => {
     { outcome: { kind: "held", holder: { owner: "fixture-owner", epoch: 7 } }, code: "HELD" },
     { outcome: { kind: "aborted", reason: "caller-signal", elapsedMs: 23 }, code: "ABORTED" },
   ] as const)("retains $outcome.kind acquisition outcomes", ({ outcome, code }) => {
-    const out = render(new OStateLeaseAcquisitionError("lease", outcome));
+    const out = render(new AurotroneStateLeaseAcquisitionError("lease", outcome));
     expect(out.outcome).toEqual(outcome);
     expect(out.error.nodes[0].code).toBe(`AUROTRONE_STATE_LEASE_${code}`);
   });
@@ -73,7 +73,7 @@ describe("native PR provisioning diagnostics", () => {
     expect(text).toContain("***");
     expect(formatProvisionError("Authorization: Bearer " + credential)).not.toContain(credential);
     const outcome = { kind: "held", holder: { owner: "api_key=" + credential, epoch: 7 } } as const;
-    const held = render(new OStateLeaseAcquisitionError("lease", outcome));
+    const held = render(new AurotroneStateLeaseAcquisitionError("lease", outcome));
     expect(held.outcome.holder.owner).not.toContain(credential);
   });
 
@@ -116,7 +116,7 @@ describe("native PR provisioning diagnostics", () => {
   ] as const)(
     "reports a lock-check $fault without provisioning a checkout",
     ({ fault, status, signal }) => {
-      const f = createMainRefreshFixture(tempDirs.make("o-pr-lock-diagnostic-"), {
+      const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-lock-diagnostic-"), {
         precreateWorktree: false,
       });
       const preload = join(f.root, "lock-check-fault.mjs");
@@ -163,14 +163,14 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
       expect(existsSync(f.worktree)).toBe(false);
       expect(f.git(f.canonical, "rev-parse", "refs/heads/temp/pr-42")).toBe(f.main);
       expect(result.stderr).toContain("Released the operation lock for PR #42 after exit code 1");
-      expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     },
   );
 
   it.skipIf(process.platform === "win32")(
     "reports the real native storage failure, keeps its exit status, and releases the drained lock",
     () => {
-      const f = createMainRefreshFixture(tempDirs.make("o-pr-diagnostic-"), {
+      const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-diagnostic-"), {
         precreateWorktree: false,
       });
       f.env.AUROTRONE_STATE_DIR = join(f.root, "state");
@@ -178,7 +178,7 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
       writeFileSync(f.env.AUROTRONE_CONFIG_PATH, "{}\n");
       const state = join(f.canonical, ".local", "pr-state", "state");
       mkdirSync(state, { recursive: true });
-      const database = join(state, "o.sqlite");
+      const database = join(state, "aurotrone.sqlite");
       const corrupt = "private fixture: not a SQLite database\n";
       writeFileSync(database, corrupt);
       const result = f.run("review-init");
@@ -199,7 +199,7 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
       expect(existsSync(f.worktree)).toBe(false);
       expect(f.git(f.canonical, "rev-parse", "refs/heads/temp/pr-42")).toBe(f.main);
       expect(result.stderr).toContain("Released the operation lock for PR #42 after exit code 1");
-      expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     },
   );
 });

@@ -6,11 +6,11 @@ import * as authStore from "../../agents/auth-profiles/store.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { buildModelAliasIndex } from "../../agents/model-selection-shared.js";
 import { createFixtureRouteModels } from "../../agents/test-helpers/model-fallback-config-fixture.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { clearSessionStoreCacheForTest } from "../../config/sessions/store-writer-state.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   createChannelCommandSource,
@@ -20,7 +20,7 @@ import {
 import type { ModelAliasIndex } from "./model-selection-directive.js";
 
 const readPreparedModelCatalog = vi.hoisted(() => vi.fn(async () => modelCatalog));
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-reset-model-lock-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-reset-model-lock-");
 const sessionKey = "agent:main:dm:1";
 const alternateModel = { providerOverride: "minimax", modelOverride: "m2.7" };
 const defaultModel = { providerOverride: "openai", modelOverride: "gpt-4o-mini" };
@@ -39,7 +39,7 @@ const modelCatalog: ModelCatalogEntry[] = [
 ];
 
 function createResetFixture(entry: Partial<SessionEntry> = {}) {
-  const cfg = {} as OConfig;
+  const cfg = {} as AurotroneConfig;
   const aliasIndex: ModelAliasIndex = { byAlias: new Map(), byKey: new Map() };
   const sessionEntry: SessionEntry = {
     sessionId: "s1",
@@ -247,7 +247,7 @@ describe("applyResetModelOverride", () => {
   });
 
   it("prepares a cold auth pin asynchronously and observes a subsequent owner write", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       const profileId = "team:prod";
       await prepareSharedAuthStoreOwnership(state.env);
       const writeCredential = (provider: string) =>

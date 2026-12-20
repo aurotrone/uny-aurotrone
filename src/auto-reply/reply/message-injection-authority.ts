@@ -3,17 +3,17 @@ import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 
 const injectionQueues = resolveGlobalSingleton(
-  Symbol.for("o.messageInjectionQueues"),
+  Symbol.for("aurotrone.messageInjectionQueues"),
   () => new WeakMap<object, KeyedAsyncQueue>(),
 );
 
 type MessageInjectionAdmission = <T>(consume: () => T) => Promise<T>;
 const injectionAdmissions = resolveGlobalSingleton(
-  Symbol.for("o.messageInjectionAdmissions"),
+  Symbol.for("aurotrone.messageInjectionAdmissions"),
   () => new WeakMap<() => Promise<void>, MessageInjectionAdmission>(),
 );
 const questionAssertionFrame = resolveGlobalSingleton(
-  Symbol.for("o.messageInjectionQuestionAssertionFrame"),
+  Symbol.for("aurotrone.messageInjectionQuestionAssertionFrame"),
   () => ({ active: false }),
 );
 

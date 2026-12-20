@@ -31,7 +31,7 @@ describe("reset boundary planning", () => {
         model: "automation-result",
       }),
       excludeFromContext: true,
-      oModelPlacement: "pending",
+      aurotroneModelPlacement: "pending",
     });
     const events: unknown[] = [pending];
     for (let turn = 1; turn <= 3; turn++) {

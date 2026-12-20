@@ -4,7 +4,7 @@ import { Socket } from "node:net";
 import path from "node:path";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   onTrustedInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
@@ -36,9 +36,9 @@ it.each([false, true])(
       pluginId: "review",
       name: "Review",
       revision: "one",
-      entryUrl: "/control/__o__/plugins/control-ui/review/one/index.js",
-      styles: ["/control/__o__/plugins/control-ui/review/one/index.css"],
-      imports: ["/control/__o__/plugins/control-ui/review/one/chunk.js"],
+      entryUrl: "/control/__aurotrone__/plugins/control-ui/review/one/index.js",
+      styles: ["/control/__aurotrone__/plugins/control-ui/review/one/index.css"],
+      imports: ["/control/__aurotrone__/plugins/control-ui/review/one/chunk.js"],
     };
     const catalog = vi.spyOn(pluginAssets, "listControlUiPluginCatalog");
     if (catalogFails) {
@@ -49,10 +49,10 @@ it.each([false, true])(
     const root = dirs.make("bootstrap-document-");
     fs.writeFileSync(
       path.join(root, "index.html"),
-      "<!doctype html>\n<html><head></head><body><o-app></o-app></body></html>",
+      "<!doctype html>\n<html><head></head><body><aurotrone-app></aurotrone-app></body></html>",
     );
     const name = '"><script>alert(1)</script> $$ $`';
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { workspace: root, identity: { name, emoji: "🔭" } } } },
       gateway: { terminal: { enabled: false } },
     };
@@ -117,12 +117,12 @@ it.each(
   async ({ enabled, basePath }) => {
     const root = dirs.make("id-callback-document-");
     fs.writeFileSync(path.join(root, "index.html"), "<html><head></head><body></body></html>");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { identity: { name: "Private owner profile" } } } },
-      gateway: { oId: { enabled } },
+      gateway: { aurotroneId: { enabled } },
     };
     const req = new IncomingMessage(new Socket());
-    req.url = `${basePath}/o-id/callback`;
+    req.url = `${basePath}/aurotrone-id/callback`;
     req.method = "GET";
     req.headers = {};
     const response = makeMockHttpResponse();
@@ -137,7 +137,7 @@ it.each(
     expect(response.res.statusCode).toBe(200);
     expect(body).not.toContain(CONTROL_UI_BOOTSTRAP_CONFIG_ATTRIBUTE);
     expect(body).not.toContain("Private owner profile");
-    expect(body).toContain(`data-o-control-ui-base-path="${basePath}"`);
-    expect(body.includes('data-o-id-enabled="true"')).toBe(enabled === true);
+    expect(body).toContain(`data-aurotrone-control-ui-base-path="${basePath}"`);
+    expect(body.includes('data-aurotrone-id-enabled="true"')).toBe(enabled === true);
   },
 );

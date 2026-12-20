@@ -1,6 +1,6 @@
 import type { createDeferredCore } from "../../../shared/deferred.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
-import type { DomainScope } from "../../../state/o-state-worker-store.types.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import type { DomainScope } from "../../../state/aurotrone-state-worker-store.types.js";
 import type { SubagentRunMutation } from "./subagent-registry-mutation.types.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 
@@ -11,7 +11,7 @@ export type SubagentRegistryWriteFailure = Error & {
 
 export type PendingRegistryWrite = {
   runIds: ReadonlySet<string>;
-  admission: OStateWorkerContext["admission"];
+  admission: AurotroneStateWorkerContext["admission"];
   settled: ReturnType<typeof createDeferredCore<void>>;
   uncertain?: SubagentRegistryWriteFailure;
   killClaim?: SubagentRunRecord;
@@ -25,7 +25,7 @@ export type PendingRegistryWrite = {
 };
 
 export type RegistrySourceQueue = {
-  admission: OStateWorkerContext["admission"];
+  admission: AurotroneStateWorkerContext["admission"];
   tails: Map<string, Promise<void>>;
   restore?: Promise<void>;
 };
@@ -39,7 +39,7 @@ export type SubagentRunMutationOptions<P extends SubagentRunMutation<unknown>> =
   runs?: Map<string, SubagentRunRecord>;
   deleteOnly?: boolean;
   preparedRows?: () => ReadonlyMap<string, SubagentRunRecord>;
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   assertCurrent?: () => void;
   pendingKillClaim?: SubagentRunRecord;
   onPublished?: (

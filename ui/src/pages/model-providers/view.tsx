@@ -56,7 +56,7 @@ function AddProvider(props: ModelProvidersViewProps) {
     props.unconfiguredProviders.find((entry) => entry.id === props.addProviderId);
   return (
     <Show when={props.addProviderOpen}>
-      <o-modal-dialog
+      <aurotrone-modal-dialog
         label={t(
           props.addProviderProfileId
             ? "modelProviders.apiKey.replaceNamed"
@@ -103,7 +103,7 @@ function AddProvider(props: ModelProvidersViewProps) {
             </Show>
             {renderMutationMessage(props.messages.add)}
           </div>
-          <o-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
+          <aurotrone-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
             <button class="btn" disabled={busy()} onClick={() => props.onAddProviderToggle()}>
               {t(props.addStartChat ? "common.close" : "common.cancel")}
             </button>
@@ -142,9 +142,9 @@ function AddProvider(props: ModelProvidersViewProps) {
                 </button>
               )}
             </Show>
-          </o-modal-actions>
+          </aurotrone-modal-actions>
         </div>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     </Show>
   );
 }
@@ -427,7 +427,7 @@ export function renderModelProvidersPageShell(props: {
         subtitle={
           <>
             {t("subtitles.modelProviders")}{" "}
-            <LearnMoreLink url={"https://docs.o.ai/concepts/model-providers"} />
+            <LearnMoreLink url={"https://docs.aurotrone.ai/concepts/model-providers"} />
           </>
         }
       />

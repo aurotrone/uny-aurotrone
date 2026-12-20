@@ -8,7 +8,7 @@ describe("Reef legacy key guard", () => {
   const tempDirs: string[] = [];
 
   function tempDir() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-reef-keys-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reef-keys-"));
     tempDirs.push(dir);
     return dir;
   }

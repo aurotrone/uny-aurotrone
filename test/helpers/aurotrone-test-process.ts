@@ -8,7 +8,7 @@ import type { ProcessExtinctionResult } from "../../src/process/supervisor/types
 import { scheduleAbsoluteDeadline } from "../../src/utils/absolute-deadline.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 
-export type OTestProcess = EventEmitter & {
+export type AurotroneTestProcess = EventEmitter & {
   readonly pid?: number;
   readonly memoryRootPid?: number;
   exitCode: number | null;
@@ -19,7 +19,7 @@ export type OTestProcess = EventEmitter & {
   kill: (signal?: NodeJS.Signals) => boolean;
 };
 
-export async function createOTestProcess(params: {
+export async function createAurotroneTestProcess(params: {
   argv: string[];
   cwd: string;
   env: NodeJS.ProcessEnv;
@@ -85,7 +85,7 @@ export async function createOTestProcess(params: {
   const stdout = new PassThrough();
   const stderr = new PassThrough();
   let shutdownTimer: NodeJS.Timeout | undefined;
-  const child: OTestProcess = Object.assign(new EventEmitter(), {
+  const child: AurotroneTestProcess = Object.assign(new EventEmitter(), {
     pid: adapter.pid,
     exitCode: null as number | null,
     signalCode: null as NodeJS.Signals | null,

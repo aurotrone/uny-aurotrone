@@ -2,18 +2,18 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { normalizeSqlWhitespace } from "../infra/sqlite-schema-sql.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   AGENT_INDEX_RETIREMENT_SCHEMA_VERSION as retirementVersion,
   AUROTRONE_AGENT_SCHEMA_VERSION as currentVersion,
-} from "./o-agent-db-contract.js";
-import { AGENT_DATABASE_MAINTENANCE_LEASE } from "./o-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease as withLease } from "./o-agent-db-maintenance-lease.js";
-import { getOAgentMigrationSchema as migrationSchema } from "./o-agent-db-schema-helpers.js";
-import { ensureOAgentDatabaseSchema as ensureDatabase } from "./o-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_V27_SQL } from "./o-agent-schema-v25.test-support.js";
-import { assertOMigrationWitnessPreserved as assertWitness } from "./o-migration-witness.js";
-import { openOStateDatabase } from "./o-state-db.js";
+} from "./aurotrone-agent-db-contract.js";
+import { AGENT_DATABASE_MAINTENANCE_LEASE } from "./aurotrone-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease as withLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { getAurotroneAgentMigrationSchema as migrationSchema } from "./aurotrone-agent-db-schema-helpers.js";
+import { ensureAurotroneAgentDatabaseSchema as ensureDatabase } from "./aurotrone-agent-db-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_V27_SQL } from "./aurotrone-agent-schema-v25.test-support.js";
+import { assertAurotroneMigrationWitnessPreserved as assertWitness } from "./aurotrone-migration-witness.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import {
   agentWitness,
   expectVersion,
@@ -91,7 +91,7 @@ it.each([
   ["index repair", "commit"],
   ["index repair", "deletion"],
 ] as const)("keeps shared writers available during %s and guards %s", async (phase, outcome) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const pathname = state.statePath("registered-migration.sqlite");
     using database = new DatabaseSync(pathname);
     if (phase === "index repair") {
@@ -106,7 +106,7 @@ it.each([
     const previousVersion = row(database, "PRAGMA user_version");
     const before = retained(database);
     const indexes = allIndexes(database);
-    const shared = openOStateDatabase({ env: state.env });
+    const shared = openAurotroneStateDatabase({ env: state.env });
     using writer = new DatabaseSync(shared.path);
     writer.exec("PRAGMA busy_timeout = 0");
     let wroteDuringDdl = false;

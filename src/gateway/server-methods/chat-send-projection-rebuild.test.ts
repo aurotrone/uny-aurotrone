@@ -17,7 +17,7 @@ import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/se
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { getSessionControllerWorkCount } from "../../sessions/session-controller.lifecycle.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { pendingChatSendDedupeKey } from "../server-shared.js";
 import { dispatchInboundMessageMock, installGatewayTestHooks } from "../test-helpers.js";
@@ -47,7 +47,7 @@ async function createRebuildingFixture() {
   await waitForSessionTranscriptIndexReconcile(databaseOptions);
   const before = loadTranscriptEventsSync(fixture.scope);
   const markRebuilding = () =>
-    openOAgentDatabase(databaseOptions)
+    openAurotroneAgentDatabase(databaseOptions)
       .db.prepare(
         "UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?",
       )

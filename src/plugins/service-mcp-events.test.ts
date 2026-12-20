@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { McpConnectionAuthorityError } from "../agents/mcp-connection-authority-error.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronStoredJob } from "../cron/types.js";
 import { createGatewayRequestContext } from "../gateway/server-request-context.js";
 import { makeContextParams } from "../gateway/server-request-context.test-support.js";
@@ -166,7 +166,7 @@ function fixture(pluginId = "mcp-events") {
     payload: { kind: "agentTurn", message: "Summarize the change", toolsAllow: [] },
     state: { sourceIdentity: source.sourceIdentity },
   };
-  const state: { cfg: OConfig; job: CronStoredJob; removed: boolean } = {
+  const state: { cfg: AurotroneConfig; job: CronStoredJob; removed: boolean } = {
     cfg: { mcp: { servers: { calendar: calendarServer() } } },
     job,
     removed: false,

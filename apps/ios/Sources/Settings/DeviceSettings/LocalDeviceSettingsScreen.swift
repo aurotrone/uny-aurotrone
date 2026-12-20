@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -109,9 +109,9 @@ struct LocalDeviceSettingsScreen: View {
                 get: { snapshot.app?.appearance?.rawValue ?? "system" },
                 set: { self.perform(.set(.appearance, .string($0))) }))
             {
-                Text("System").font(OType.body).tag("system")
-                Text("Light").font(OType.body).tag("light")
-                Text("Dark").font(OType.body).tag("dark")
+                Text("System").font(AurotroneType.body).tag("system")
+                Text("Light").font(AurotroneType.body).tag("light")
+                Text("Dark").font(AurotroneType.body).tag("dark")
             } label: {
                 Text("Appearance").font(SettingsType.label)
             }
@@ -165,7 +165,7 @@ struct LocalDeviceSettingsScreen: View {
             Text(
                 """
                 Voice needs a supported device and microphone access. \
-                Change the provider and voice in O.
+                Change the provider and voice in Aurotrone.
                 """)
                 .font(SettingsType.footnote)
         }
@@ -196,15 +196,15 @@ struct LocalDeviceSettingsScreen: View {
     private var talkLanguagePicker: some View {
         let choices = TalkSpeechLocale.choices()
         return Picker(selection: self.$talkLanguage) {
-            Text("Automatic").font(OType.body).tag("")
+            Text("Automatic").font(AurotroneType.body).tag("")
             Section {
                 ForEach(choices.phone) { choice in
-                    Text(verbatim: choice.name).font(OType.body).tag(choice.id)
+                    Text(verbatim: choice.name).font(AurotroneType.body).tag(choice.id)
                 }
             }
             Section {
                 ForEach(choices.others) { choice in
-                    Text(verbatim: choice.name).font(OType.body).tag(choice.id)
+                    Text(verbatim: choice.name).font(AurotroneType.body).tag(choice.id)
                 }
             }
         } label: {
@@ -224,9 +224,9 @@ struct LocalDeviceSettingsScreen: View {
                 get: { snapshot.permissions.location.mode.rawValue },
                 set: { self.perform(.set(.locationMode, .string($0))) }))
             {
-                Text("Off").font(OType.body).tag("off")
-                Text("While using").font(OType.body).tag("whileUsing")
-                Text("Always").font(OType.body).tag("always")
+                Text("Off").font(AurotroneType.body).tag("off")
+                Text("While using").font(AurotroneType.body).tag("whileUsing")
+                Text("Always").font(AurotroneType.body).tag("always")
             } label: {
                 Text("Location access").font(SettingsType.label)
             }
@@ -283,7 +283,7 @@ struct LocalDeviceSettingsScreen: View {
         {
             Text(title).font(SettingsType.label)
         }
-        .tint(OBrand.switchOn)
+        .tint(AurotroneBrand.switchOn)
         .disabled(onlyOff && value != true)
         .accessibilityIdentifier("LocalDeviceSettings." + key.rawValue)
     }

@@ -31,7 +31,7 @@ final class ChatPluginRecommendationUITests: XCTestCase {
     }
 
     func testInstalledStaysWhenTheCatalogRefreshFails() {
-        let app = self.launch(readOnly: false, extra: ["--o-aurohub-refresh-fails"])
+        let app = self.launch(readOnly: false, extra: ["--aurotrone-aurohub-refresh-fails"])
         let install = app.buttons["chat-plugin-install-ch_github"]
         XCTAssertTrue(install.waitForExistence(timeout: 15))
         install.tap()
@@ -47,7 +47,7 @@ final class ChatPluginRecommendationUITests: XCTestCase {
     }
 
     func testReplyWithOnlyARecommendationShowsItsTile() {
-        let app = self.launch(readOnly: false, extra: ["--o-aurohub-cards-only"])
+        let app = self.launch(readOnly: false, extra: ["--aurotrone-aurohub-cards-only"])
         XCTAssertTrue(app.buttons["chat-plugin-detail-ch_github"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["chat-plugin-install-ch_github"].waitForExistence(timeout: 5))
     }
@@ -68,10 +68,10 @@ final class ChatPluginRecommendationUITests: XCTestCase {
         let app = XCUIApplication()
         setupSnapshot(app)
         app.launchArguments += [
-            "--o-initial-tab", "chat", "--o-initial-destination", "chat",
-            "--o-sidebar-visibility", "hidden", "--o-screenshot-mode", "--o-aurohub-fixture",
+            "--aurotrone-initial-tab", "chat", "--aurotrone-initial-destination", "chat",
+            "--aurotrone-sidebar-visibility", "hidden", "--aurotrone-screenshot-mode", "--aurotrone-aurohub-fixture",
         ]
-        if readOnly { app.launchArguments.append("--o-aurohub-read-only") }
+        if readOnly { app.launchArguments.append("--aurotrone-aurohub-read-only") }
         app.launchArguments += extra
         app.launch()
         return app

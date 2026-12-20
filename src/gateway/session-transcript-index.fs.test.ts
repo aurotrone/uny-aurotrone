@@ -200,7 +200,7 @@ test("falls back from late archive corruption within each source page's preparat
   expect(messages).toMatchObject([
     { content: content(99) },
     { content: content(100) },
-    { __o: { kind: "reset", id: "reset" } },
+    { __aurotrone: { kind: "reset", id: "reset" } },
     { content: "new reply" },
   ]);
   await expect(

@@ -1,4 +1,4 @@
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { ResolvedTranscriptScope } from "./session-accessor.sqlite-scope.js";
 import type { TranscriptAppendCursor } from "./session-accessor.sqlite-transcript-append.types.js";
 import { hasStoredTranscriptEvents } from "./session-accessor.sqlite-transcript-presence.js";
@@ -8,7 +8,7 @@ import { SessionTranscriptColdError } from "./session-transcript-cold-error.js";
 import { createSessionTranscriptHeader } from "./transcript-header.js";
 
 export function ensureTranscriptHeader(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   cwd: string | undefined,
   projection?: {

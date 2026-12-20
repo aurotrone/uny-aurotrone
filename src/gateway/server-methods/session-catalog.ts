@@ -11,7 +11,7 @@ import {
   type SessionCatalogLocator,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { allowsProcessHomeSessionScan } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   SessionCatalogCreateTarget,
   SessionCatalogProvider,
@@ -65,7 +65,7 @@ type SessionCatalogCreateTargetResolution =
 export function resolveRegisteredCatalogCreateTarget(
   catalogId: string,
   agentId: string,
-  config: OConfig,
+  config: AurotroneConfig,
 ): SessionCatalogCreateTargetResolution {
   const registration = catalogRegistrationSnapshot().registrations.find(
     (entry) => entry.provider.id === catalogId,

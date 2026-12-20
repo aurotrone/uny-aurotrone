@@ -1,12 +1,12 @@
 import { pathToFileURL } from "node:url";
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   installCodexToolResultMiddleware,
-  resetOOwnedToolHooks,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { RemoteWorkspaceFileReader } from "o/plugin-sdk/file-access-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+  resetAurotroneOwnedToolHooks,
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { Type } from "typebox";
 import { afterEach, beforeEach } from "vitest";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
@@ -156,16 +156,16 @@ async function createRemoteMediaDelivery(
   return { events, bridge, execute, sources };
 }
 
-let AurotroneState: OTestState;
+let openAuroState: AurotroneTestState;
 beforeEach(async () => {
-  AurotroneState = await createOTestState({
+  openAuroState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-codex-media-state-",
+    prefix: "aurotrone-codex-media-state-",
   });
 });
 afterEach(async () => {
-  resetOOwnedToolHooks();
-  await AurotroneState.cleanup();
+  resetAurotroneOwnedToolHooks();
+  await openAuroState.cleanup();
 });
 
 describe("CodexAppServerEventProjector media projection", () => {

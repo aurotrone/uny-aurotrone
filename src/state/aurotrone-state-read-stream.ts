@@ -1,19 +1,19 @@
 import type { WorkerTaskChannel } from "../infra/worker-task-server.js";
 import type {
-  OStateReadCommand,
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
+  AurotroneStateReadCommand,
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
 
 export async function prepareStateStream(
-  input: OStateReadRequest,
+  input: AurotroneStateReadRequest,
   command: Extract<
-    OStateReadCommand,
+    AurotroneStateReadCommand,
     { type: "subagents.restore" | "meetingTranscripts.export" }
   >,
   channel: WorkerTaskChannel | undefined,
   onAdmitted: () => void,
-): Promise<() => Promise<OStateReadReply>> {
+): Promise<() => Promise<AurotroneStateReadReply>> {
   if (command.type === "subagents.restore") {
     const { streamSubagentRegistryInWorker } =
       await import("../agents/subagents/registry/subagent-registry.store.restore.worker.js");

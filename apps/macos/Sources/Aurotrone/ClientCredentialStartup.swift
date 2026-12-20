@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import ONativeState
+import AurotroneKit
+import AurotroneNativeState
 import OSLog
 
 @MainActor
@@ -23,7 +23,7 @@ enum ClientCredentialStartup {
                 try Task.checkCancellation()
                 try await self.admitAppRootsOnce(identityRoot: identityRoot, executionRoot: executionRoot)
                 return
-            } catch let busy as ONativeStateError
+            } catch let busy as AurotroneNativeStateError
                 where busy.isStateOwnerBusy && waits < self.maintenanceRetryLimit
             {
                 if waits == 0 {
@@ -40,10 +40,10 @@ enum ClientCredentialStartup {
         do {
             try DeviceCredentialAccess.prepareAppRoots(identityRoot: identityRoot, executionRoot: executionRoot)
         } catch let source as VersionedCredentialSource {
-            let identity = try OClientCredentialStore.canonicalPath(identityRoot)
-            let database = URL(fileURLWithPath: identity).appendingPathComponent("state/o.sqlite")
+            let identity = try AurotroneClientCredentialStore.canonicalPath(identityRoot)
+            let database = URL(fileURLWithPath: identity).appendingPathComponent("state/aurotrone.sqlite")
             guard BundledRuntime.isBundledApp, source.databaseURL.path == database.path,
-                  try identity != OClientCredentialStore.canonicalPath(executionRoot) else { throw source }
+                  try identity != AurotroneClientCredentialStore.canonicalPath(executionRoot) else { throw source }
             // Native custody has unwound. Doctor verifies shared ownership before migrating this root.
             try await self.prepare(
                 root: identityRoot,
@@ -98,11 +98,11 @@ enum ClientCredentialStartup {
                 throw invalidConfig
             }
             if !result.timedOut, result.stderr.contains(Self.credentialBusyDiagnostic) {
-                throw ONativeStateError(
+                throw AurotroneNativeStateError(
                     "Could not prepare local client credentials. " + Self.credentialBusyDiagnostic,
                     code: .busy)
             }
-            throw ONativeStateError("Could not prepare local client credentials. " + detail.suffix(4000))
+            throw AurotroneNativeStateError("Could not prepare local client credentials. " + detail.suffix(4000))
         }
     }
 

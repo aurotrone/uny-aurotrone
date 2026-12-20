@@ -1,8 +1,8 @@
 import type {
   ModelDefinitionConfig,
   ProviderPlugin,
-} from "o/plugin-sdk/provider-model-shared";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { probeClaudeCliAuthStatus } from "./cli-auth-seam.js";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_CLI_NATIVE_AUTH_MARKER } from "./cli-constants.js";
 import { discoverClaudeCliModels } from "./cli-model-discovery.js";

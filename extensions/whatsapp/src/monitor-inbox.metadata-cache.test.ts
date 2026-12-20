@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { GroupMetadata } from "baileys";
-import * as sqliteRuntimeTesting from "o/plugin-sdk/sqlite-runtime-testing";
+import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   EXPECTED_WHATSAPP_GROUP_METADATA_CACHE_MAX_ENTRIES,
@@ -408,7 +408,7 @@ describe("web monitor inbox state lifecycle", () => {
     deliberateFailure: boolean;
     removals: { databaseClosed: boolean; rootAbsent: boolean }[];
   }[] = [];
-  const closeDatabase = sqliteRuntimeTesting.closeOStateDatabaseByPathAsync;
+  const closeDatabase = sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync;
   const remove = fs.rmSync;
   let restoreObservers: () => void;
 
@@ -416,7 +416,7 @@ describe("web monitor inbox state lifecycle", () => {
     // Record this path's fulfilled close; seeing only the call would miss a
     // teardown that removes the root without awaiting its database resources.
     const closeObserver = vi
-      .spyOn(sqliteRuntimeTesting, "closeOStateDatabaseByPathAsync")
+      .spyOn(sqliteRuntimeTesting, "closeAurotroneStateDatabaseByPathAsync")
       .mockImplementation(async (...args) => {
         const result = await closeDatabase(...args);
         const [databasePath] = args;
@@ -443,7 +443,7 @@ describe("web monitor inbox state lifecycle", () => {
     const root = getWhatsAppRuntime().state.resolveStateDir();
     const observation = {
       root,
-      databasePath: path.join(root, "state", "o.sqlite"),
+      databasePath: path.join(root, "state", "aurotrone.sqlite"),
       closedDatabasePaths: [] as string[],
       databaseCreated: false,
       listenerClosed: false,

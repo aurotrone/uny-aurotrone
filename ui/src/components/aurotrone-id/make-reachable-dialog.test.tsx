@@ -2,7 +2,7 @@
 import "../modal-dialog.tsx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import "../../lib/toast-host.tsx";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
 import { installSafeLocalStorageForTesting } from "../../test-helpers/storage.ts";
@@ -19,13 +19,13 @@ const signedIn = {
 
 let endFeature = () => {};
 beforeEach(() => {
-  endFeature = startOIdFeatureLifetime();
+  endFeature = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => endFeature());
 
 const keyEvents = vi.hoisted(() => [] as string[]);
 // mock-isolation: key generation and the root ceremony are replaced so the dialog's step flow runs deterministically.
-vi.mock("../../lib/o-id/device-key.ts", () => ({
+vi.mock("../../lib/aurotrone-id/device-key.ts", () => ({
   ensureOwnerDeviceSigner: async () => {
     keyEvents.push("stored");
     return {};
@@ -33,9 +33,9 @@ vi.mock("../../lib/o-id/device-key.ts", () => ({
   announceOwnerDeviceKey: () => keyEvents.push("announced"),
 }));
 // mock-isolation: key generation and the root ceremony are replaced so the dialog's step flow runs deterministically.
-vi.mock("../../lib/o-id/link.ts", () => ({
+vi.mock("../../lib/aurotrone-id/link.ts", () => ({
   linkCodePageUrl: () => "https://auros.test/link",
-  createOIdCeremony: () => ({
+  createAurotroneIdCeremony: () => ({
     createKit: async () => ({ text: "synthetic kit", rootFingerprint: "synthetic fingerprint" }),
     sign: async () => ({}),
     discard: () => {},
@@ -62,12 +62,12 @@ const relayState = () =>
 
 function signIn() {
   installSafeLocalStorageForTesting().setItem(
-    "o.oId.account",
+    "aurotrone.aurotroneId.account",
     JSON.stringify(signedIn),
   );
   window.dispatchEvent(
     new StorageEvent("storage", {
-      key: "o.oId.account",
+      key: "aurotrone.aurotroneId.account",
       newValue: JSON.stringify(signedIn),
     }),
   );
@@ -85,12 +85,12 @@ describe("Make reachable publication outcome", () => {
   afterEach(() => {
     cleanupSolid();
     keyEvents.length = 0;
-    localStorage.removeItem("o.oId.account");
-    window.dispatchEvent(new StorageEvent("storage", { key: "o.oId.account" }));
+    localStorage.removeItem("aurotrone.aurotroneId.account");
+    window.dispatchEvent(new StorageEvent("storage", { key: "aurotrone.aurotroneId.account" }));
   });
 
   const publicationStopped =
-    "Aurotrone couldn’t publish this Auro’s address. Check the remote access settings on the computer running O.";
+    "Aurotrone couldn’t publish this Auro’s address. Check the remote access settings on the computer running Aurotrone.";
 
   it.each([
     { code: "unavailable", retryable: true, expected: "will keep trying", online: true },
@@ -118,7 +118,7 @@ describe("Make reachable publication outcome", () => {
     "maps publication $code (retryable $retryable) without claiming readiness",
     async ({ code, retryable, expected, online }) => {
       const request = vi.fn(async (method: string, params: { action?: string }) => {
-        if (method === "oId.status") {
+        if (method === "aurotroneId.status") {
           return { status: { state: "on", tunnel: { state: "running", relayOnline: online } } };
         }
         if (params.action === "account_link_code") {
@@ -138,10 +138,10 @@ describe("Make reachable publication outcome", () => {
         return { auro_id: "synthetic-auro", hostname: "studio-test.auros.test", available: true };
       });
       const storage = installSafeLocalStorageForTesting();
-      storage.setItem("o.oId.account", JSON.stringify(signedIn));
+      storage.setItem("aurotrone.aurotroneId.account", JSON.stringify(signedIn));
       window.dispatchEvent(
         new StorageEvent("storage", {
-          key: "o.oId.account",
+          key: "aurotrone.aurotroneId.account",
           newValue: JSON.stringify(signedIn),
         }),
       );
@@ -193,14 +193,14 @@ describe("Make reachable over a personal sign-in", () => {
     cleanupSolid();
     keyEvents.length = 0;
     showDeviceSignInDialog.mockReset();
-    localStorage.removeItem("o.oId.account");
-    window.dispatchEvent(new StorageEvent("storage", { key: "o.oId.account" }));
+    localStorage.removeItem("aurotrone.aurotroneId.account");
+    window.dispatchEvent(new StorageEvent("storage", { key: "aurotrone.aurotroneId.account" }));
   });
 
   function gateway(profileLink: string | null, online: boolean[] = [true]) {
     let reads = 0;
     return vi.fn(async (method: string, params: { action?: string }) => {
-      if (method === "oId.status") {
+      if (method === "aurotroneId.status") {
         const relayOnline = online[Math.min(reads++, online.length - 1)];
         return { status: { state: "on", tunnel: { state: "running", relayOnline } } };
       }
@@ -223,11 +223,11 @@ describe("Make reachable over a personal sign-in", () => {
     document.querySelectorAll<HTMLElement>(".aurotrone-id-steps__item")[1]?.dataset.state;
   const close = () =>
     document
-      .querySelector("o-modal-dialog")!
+      .querySelector("aurotrone-modal-dialog")!
       .dispatchEvent(new CustomEvent("modal-cancel", { cancelable: true }));
 
   it("toasts failed kit export and unknown link outcome without losing recovery controls", async () => {
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const request = gateway(null);
     const respond = request.getMockImplementation()!;
@@ -404,7 +404,7 @@ describe("Make reachable over a personal sign-in", () => {
     expect(await done).toBe(true);
     linking.resolve({ signedIn, link: "linked" });
     await linking.promise;
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it("keeps the note and offers the link again when the sign-in fails", async () => {
@@ -467,8 +467,8 @@ describe("Make reachable preparation", () => {
   afterEach(() => {
     cleanupSolid();
     vi.restoreAllMocks();
-    localStorage.removeItem("o.oId.account");
-    window.dispatchEvent(new StorageEvent("storage", { key: "o.oId.account" }));
+    localStorage.removeItem("aurotrone.aurotroneId.account");
+    window.dispatchEvent(new StorageEvent("storage", { key: "aurotrone.aurotroneId.account" }));
   });
 
   it.each([
@@ -483,7 +483,7 @@ describe("Make reachable preparation", () => {
         "Aurotrone couldn’t save the recovery kit this way. Choose one of the other options.",
     },
   ])("keeps the recovery kit unsaved when printing is $failure", async ({ failure, expected }) => {
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     vi.spyOn(window, "open").mockImplementation(() => {
       if (failure === "thrown") {
         throw new Error("Synthetic browser failure");
@@ -507,7 +507,7 @@ describe("Make reachable preparation", () => {
       await click("Continue");
       await click("Print or save as PDF");
 
-      const kit = document.querySelector("#o-recovery-kit")!;
+      const kit = document.querySelector("#aurotrone-recovery-kit")!;
       expect(kit.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
       expect(kit.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
       await vi.waitFor(() => {
@@ -524,7 +524,7 @@ describe("Make reachable preparation", () => {
       const preparations: ((value: unknown) => void)[] = [];
       const enrollment = Promise.withResolvers<{ code: string }>();
       const request = vi.fn((method: string, params: { action?: string }) => {
-        if (method === "oId.status") {
+        if (method === "aurotroneId.status") {
           return Promise.resolve({ status: { state: "on", tunnel: { state: "running" } } });
         }
         if (params.action === "prepare") {
@@ -538,12 +538,12 @@ describe("Make reachable preparation", () => {
         return Promise.resolve({ hostname: "studio-test.auros.test", available: true });
       });
       installSafeLocalStorageForTesting().setItem(
-        "o.oId.account",
+        "aurotrone.aurotroneId.account",
         JSON.stringify(signedIn),
       );
       window.dispatchEvent(
         new StorageEvent("storage", {
-          key: "o.oId.account",
+          key: "aurotrone.aurotroneId.account",
           newValue: JSON.stringify(signedIn),
         }),
       );
@@ -553,14 +553,14 @@ describe("Make reachable preparation", () => {
         signedIn,
       });
       await vi.waitFor(() =>
-        expect(document.querySelector("#o-id-auro-name")).not.toBeNull(),
+        expect(document.querySelector("#aurotrone-id-auro-name")).not.toBeNull(),
       );
-      expect(document.querySelector("#o-id-link-code")).toBeNull();
+      expect(document.querySelector("#aurotrone-id-link-code")).toBeNull();
       expect(document.body.textContent).toContain("Signed in as owner@example.test.");
       if (manualCode) {
         enrollment.reject(new Error("Synthetic link-code failure"));
         const input = await vi.waitFor(() => {
-          const field = document.querySelector<HTMLInputElement>("#o-id-link-code");
+          const field = document.querySelector<HTMLInputElement>("#aurotrone-id-link-code");
           expect(field).not.toBeNull();
           return field!;
         });
@@ -578,12 +578,12 @@ describe("Make reachable preparation", () => {
       });
       if (manualCode) {
         document
-          .querySelector("#o-id-link-code")!
+          .querySelector("#aurotrone-id-link-code")!
           .dispatchEvent(new Event("change", { bubbles: true }));
       }
       await vi.waitFor(() =>
         expect(request).toHaveBeenCalledWith(
-          "oId.authority",
+          "aurotroneId.authority",
           expect.objectContaining({ action: "check_name", enrollmentCode: "synthetic-code" }),
         ),
       );
@@ -614,7 +614,7 @@ describe("Make reachable preparation", () => {
       expect(document.querySelector('[role="alert"]')).toBeNull();
       expect(document.querySelector('input[autocomplete="new-password"]')).not.toBeNull();
       document
-        .querySelector("o-modal-dialog")!
+        .querySelector("aurotrone-modal-dialog")!
         .dispatchEvent(new CustomEvent("modal-cancel", { cancelable: true }));
       await click("Cancel");
       expect(await done).toBe(false);
@@ -633,7 +633,7 @@ describe("Make reachable and the Labs switch", () => {
       loaderDomain: "auros.test",
     });
     expect(linked).toBe(false);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -642,9 +642,9 @@ describe("Make reachable and the Labs switch", () => {
       client: { request: vi.fn() } as unknown as GatewayBrowserClient,
       loaderDomain: "auros.test",
     });
-    await vi.waitFor(() => expect(document.querySelector("o-modal-dialog")).not.toBeNull());
+    await vi.waitFor(() => expect(document.querySelector("aurotrone-modal-dialog")).not.toBeNull());
     endFeature();
     expect(await done).toBe(false);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 });

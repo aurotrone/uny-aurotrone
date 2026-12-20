@@ -2,11 +2,11 @@ import { readFile } from "node:fs/promises";
 import {
   resolveApiKeyForProvider,
   resolveDefaultAgentDir,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   isAuthErrorMessage,
   isBillingErrorMessage,
@@ -18,8 +18,8 @@ import {
   isTimeoutErrorMessage,
   isTruthyEnvValue,
   readLiveTestConfig,
-} from "o/plugin-sdk/test-live";
-import { collectProviderApiKeys, getShellEnvAppliedKeys } from "o/plugin-sdk/test-live-auth";
+} from "aurotrone/plugin-sdk/test-live";
+import { collectProviderApiKeys, getShellEnvAppliedKeys } from "aurotrone/plugin-sdk/test-live-auth";
 import {
   DEFAULT_LIVE_VIDEO_MODELS,
   canRunBufferBackedImageToVideoLiveLane,
@@ -32,14 +32,14 @@ import {
   resolveConfiguredLiveProviderModels,
   resolveLiveAuthStore,
   resolveLiveVideoResolution,
-} from "o/plugin-sdk/test-media-generation";
+} from "aurotrone/plugin-sdk/test-media-generation";
 import type {
   GeneratedVideoAsset,
   VideoGenerationMode,
   VideoGenerationModeCapabilities,
   VideoGenerationProvider,
   VideoGenerationRequest,
-} from "o/plugin-sdk/test-media-generation";
+} from "aurotrone/plugin-sdk/test-media-generation";
 import { describe, expect, it, vi } from "vitest";
 import alibabaPlugin from "./alibaba/index.js";
 import byteplusPlugin from "./byteplus/index.js";

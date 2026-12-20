@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { readPreparedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createOperatorRecoveryFixture,
   pairedOperator,
@@ -12,7 +12,7 @@ import { getSessionControllerOperation } from "../../sessions/session-controller
 import { roleScopesAllow } from "../../shared/operator-scope-compat.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareChannelRunAdmission } from "./channel-run-admission.js";
 import type { FollowupExecutionResult } from "./followup-turn-execution.js";
 import { enqueueFollowupRun, type FollowupRun } from "./queue.js";
@@ -149,11 +149,11 @@ it("releases the admitted operation when source adoption fails", async () => {
 it.each([false, true])(
   "prepares queued execution with current requester scopes (narrowed=%s)",
   async (narrowed) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async ({ stateDir }) => {
         const profile = ensureProfileForEmail("followup-scope@example.test");
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           gateway: {
             roles: {
               default: "writer",

@@ -1,9 +1,9 @@
-import type { OAgentDatabaseReadOnlyResult } from "../../state/o-agent-db-readonly-open.js";
+import type { AurotroneAgentDatabaseReadOnlyResult } from "../../state/aurotrone-agent-db-readonly-open.js";
 
 export class SessionTranscriptStorageUnavailableError extends Error {
   constructor(
     readonly reason?: Extract<
-      OAgentDatabaseReadOnlyResult<never>,
+      AurotroneAgentDatabaseReadOnlyResult<never>,
       { found: false }
     >["reason"],
   ) {

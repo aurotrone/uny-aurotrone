@@ -35,7 +35,7 @@ export function seedTranscriptPlanStatsFixture(db: DatabaseSync, count = 20_000)
         timestamp: "2026-11-14T00:00:00.000Z",
         ...(type === "custom_message"
           ? {
-              customType: "o.system-update",
+              customType: "aurotrone.system-update",
               content: "update",
               display: false,
               details: { kind: "prompt-update" },

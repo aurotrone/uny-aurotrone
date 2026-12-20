@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct OChatPickerAttachmentMetadata: Equatable, Sendable {
+struct AurotroneChatPickerAttachmentMetadata: Equatable, Sendable {
     /// Match the web composer's picker hint. Drops and pasted file URLs use
     /// the same size admission as the web, without a separate type denylist.
     static let allowedFileContentTypes: [UTType] = [.image, .audio, .movie, .pdf, .text] +
@@ -129,7 +129,7 @@ struct OChatPickerAttachmentMetadata: Equatable, Sendable {
 /// Names the app makes up for media that arrives without one: a Photos pick ("photo-1A2B3C4D"), a
 /// camera shot ("camera-1A2B3C4D") or a pasted image ("pasted-image-1"), each with its extension.
 /// They name nothing the person chose, so the image viewer does not show them.
-enum OChatGeneratedAttachmentName {
+enum AurotroneChatGeneratedAttachmentName {
     enum Source: String, CaseIterable {
         case photo
         case video

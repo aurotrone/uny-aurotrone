@@ -11,7 +11,7 @@ function runLogs(args: string[], logError = "", jobStatus?: string, log?: string
     gh,
     `#!${process.execPath}
 const args = process.argv.slice(2);
-const jobPath = "repos/o/o/actions/jobs/123";
+const jobPath = "repos/aurotrone/aurotrone/actions/jobs/123";
 const expected = jobPath + "/logs";
 if (args[0] === "api" && args.includes(jobPath) && ${JSON.stringify(jobStatus ?? null)}) {
   process.stdout.write(JSON.stringify({id: 123, name: "tests", status: ${JSON.stringify(jobStatus ?? null)}}));

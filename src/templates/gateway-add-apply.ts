@@ -1,14 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
 import { withCurrentConfigPolicyReader } from "../config/io.runtime.js";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createAgentConfigEntry } from "../gateway/server-methods/agents-config-mutations.js";
 import type { PluginInstallBatchReload } from "../plugins/install-runtime-batch.js";
 import { withPluginLifecycleLeaseAsync } from "../plugins/plugin-lifecycle-lease.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { defaultRuntime } from "../runtime.js";
-import { withOStateLeaseAsync } from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { readRetainedTemplateInitialization, workspaceIdentity } from "./add-checkpoint.js";
 import {
   applyTemplateAddPlanStateless,
@@ -61,12 +61,12 @@ export async function applyTemplateAddForGateway(
   input: GatewayTemplateAddInput,
 ): Promise<GatewayTemplateAddApplyResult> {
   input.assertCurrent();
-  const stateContext = captureOStateWorkerContext({ env: input.policyConfig.env });
+  const stateContext = captureAurotroneStateWorkerContext({ env: input.policyConfig.env });
   let settledResult: GatewayTemplateAddApplyResult | undefined;
   let readySessionKey: string | undefined;
   let admitted: AdmittedTemplateAgent | undefined;
   let initialized = false;
-  const withoutAdmission = (config: OConfig): OConfig => {
+  const withoutAdmission = (config: AurotroneConfig): AurotroneConfig => {
     if (!admitted) {
       return config;
     }
@@ -122,7 +122,7 @@ export async function applyTemplateAddForGateway(
           input.mode === "chat"
             ? await selectChatTemplateAgentId(admissionContext, input)
             : normalizeAgentId(input.agentId);
-        await withOStateLeaseAsync(
+        await withAurotroneStateLeaseAsync(
           {
             scope: "core:agent-deletion",
             key: admissionAgentId,
@@ -274,7 +274,7 @@ export async function applyTemplateAddForGateway(
       ...(input.timeoutMs ? { timeoutMs: input.timeoutMs } : {}),
       ...(input.stateDir ? { stateDir: input.stateDir } : {}),
       run: async (source, trust, persistSource) =>
-        await withOStateLeaseAsync(
+        await withAurotroneStateLeaseAsync(
           {
             scope: "core:template-add-allocation",
             key: normalizeAgentId(source.manifest.agent.id),
@@ -320,7 +320,7 @@ export async function applyTemplateAddForGateway(
                   "This Template cannot be added right now.",
               );
             }
-            return await withOStateLeaseAsync(
+            return await withAurotroneStateLeaseAsync(
               {
                 scope: "core:agent-deletion",
                 key: initialPlan.agent.finalId,
@@ -597,7 +597,7 @@ export async function applyTemplateAddForGateway(
                             : {}),
                           ...(input.prepareAgentChat && input.waitForAgentRuntime
                             ? {
-                                prepareAgentSession: async (config: OConfig) => {
+                                prepareAgentSession: async (config: AurotroneConfig) => {
                                   const rollback = await input.prepareAgentChat!(
                                     persistedPlan.agent.finalId,
                                     config,

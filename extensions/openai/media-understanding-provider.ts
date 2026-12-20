@@ -1,4 +1,4 @@
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
 import { OPENAI_DEFAULT_AUDIO_TRANSCRIPTION_MODEL } from "./default-models.js";
 
 export const openaiMediaUnderstandingProvider: MediaUnderstandingProvider = {
@@ -7,11 +7,11 @@ export const openaiMediaUnderstandingProvider: MediaUnderstandingProvider = {
   defaultModels: { image: "gpt-6-astra", audio: OPENAI_DEFAULT_AUDIO_TRANSCRIPTION_MODEL },
   autoPriority: { image: 20, audio: 20 },
   async describeImage(req) {
-    const { describeImageWithModel } = await import("o/plugin-sdk/media-understanding");
+    const { describeImageWithModel } = await import("aurotrone/plugin-sdk/media-understanding");
     return describeImageWithModel(req);
   },
   async describeImages(req) {
-    const { describeImagesWithModel } = await import("o/plugin-sdk/media-understanding");
+    const { describeImagesWithModel } = await import("aurotrone/plugin-sdk/media-understanding");
     return describeImagesWithModel(req);
   },
   async transcribeAudio(req) {

@@ -146,7 +146,7 @@ const selected = Object.fromEntries(groups.flatMap(config =>
   Object.entries(config.entry).filter(([, source]) => config.dts.entry.some(entry => path.resolve(entry) === path.resolve(source)))
 ));
 const declarations = Object.fromEntries(groups.map(config => [config.name, config.dts.entry]));
-const inputs = configs.filter(config => config.name === "o-unified")
+const inputs = configs.filter(config => config.name === "aurotrone-unified")
   .flatMap(config => Object.values(config.entry));
 process.stdout.write(JSON.stringify({ inputs, selected, declarations }));
 `,
@@ -170,7 +170,7 @@ process.stdout.write(JSON.stringify({ inputs, selected, declarations }));
 export function createDeclarationFixture(
   command: Pick<CommandFixture, "createTempDir">,
   groups: readonly string[] = TSDOWN_PLUGIN_SDK_DTS_CONFIG_GROUPS,
-  root = path.join(fs.realpathSync(command.createTempDir("o-sdk-declarations-")), "Project"),
+  root = path.join(fs.realpathSync(command.createTempDir("aurotrone-sdk-declarations-")), "Project"),
   extraEntrypoints: readonly string[] = [],
 ) {
   return createFixture(groups, root, extraEntrypoints);
@@ -237,9 +237,9 @@ export function createFixture(
   );
   fs.mkdirSync(path.join(root, "extensions"));
   write(
-    "extensions/code-mode-quickjs/o.plugin.json",
+    "extensions/code-mode-quickjs/aurotrone.plugin.json",
     fs.readFileSync(
-      path.join(sourceRoot, "extensions/code-mode-quickjs/o.plugin.json"),
+      path.join(sourceRoot, "extensions/code-mode-quickjs/aurotrone.plugin.json"),
       "utf8",
     ),
   );
@@ -276,7 +276,7 @@ export function createFixture(
   }
   if (groups === TSDOWN_UNIFIED_DTS_CONFIG_GROUPS) {
     for (const id of ["fixture-a", "fixture-b"]) {
-      write(`extensions/${id}/o.plugin.json`, JSON.stringify({ id }));
+      write(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
       write(
         `extensions/${id}/package.json`,
         JSON.stringify({ name: `@aurotrone/${id}`, exports: { ".": "./dist/index.js" } }),

@@ -1,14 +1,14 @@
-import { fingerprint } from "../../../packages/o-id-protocol/src/index.js";
+import { fingerprint } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import type { PreparedMemberRole } from "./member-profile-role-contract.js";
-import { retainMemberProfiles, type OIdMemberProfiles } from "./member-profiles.js";
+import { retainMemberProfiles, type AurotroneIdMemberProfiles } from "./member-profiles.js";
 import type { MemberRecoveryUse } from "./member-recovery-use-contract.js";
 import { describeMemberDevices } from "./membership-views.js";
 
 export async function retainMemberRecoveryUses(
   previous: StoredAuro | undefined,
   candidate: StoredAuro,
-  profiles: OIdMemberProfiles,
+  profiles: AurotroneIdMemberProfiles,
   memberRolesEnabled: () => boolean,
   requestedRoles?: ReadonlyMap<string, string>,
 ): Promise<{ record: StoredAuro; roles: PreparedMemberRole[]; assertCurrent: () => void }> {

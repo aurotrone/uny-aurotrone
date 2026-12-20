@@ -8,7 +8,7 @@ import {
 } from "../../../packages/gateway-protocol/src/version.js";
 import { resolveReadOnlyLocalGatewayAuth } from "../../gateway/call-device-auth.js";
 import * as gatewayCall from "../../gateway/call.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withUpdateCommandExecutor } from "../update-cli/update-command-executor.js";
 import { useExecutorFixture } from "../update-cli/update-command-executor.test-support.js";
 import { confirmGatewayReachable } from "./restart-health-probe.js";
@@ -18,7 +18,7 @@ const retainedProtocol = MIN_CLIENT_PROTOCOL_VERSION - 1;
 it.each(["none", "token"] as const)(
   "old/current local readiness control with %s auth",
   async (mode) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { env: { AUROTRONE_GATEWAY_TOKEN: undefined, AUROTRONE_GATEWAY_PASSWORD: undefined } },
       async (state) =>
         withProtocolGateway(mode, async ({ port, config, observed, failures, httpRequests }) => {
@@ -115,7 +115,7 @@ it.each([
 ] as const)("real executor readiness: $effect", async ({ authority }) => {
   const { root, control } = executorFixture();
   let revoked = false;
-  await withOTestState(
+  await withAurotroneTestState(
     { env: { AUROTRONE_GATEWAY_TOKEN: undefined, AUROTRONE_GATEWAY_PASSWORD: undefined } },
     async (state) =>
       withProtocolGateway(

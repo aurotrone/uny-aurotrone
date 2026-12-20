@@ -8,13 +8,13 @@ import { racePromiseWithAbortSignal as abortable } from "../../infra/abort-signa
 import * as sqlite from "../../infra/node-sqlite.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntry, replaceSessionEntrySync } from "./session-accessor.js";
 import { runExclusiveSqliteTranscriptArchiveWorker } from "./session-accessor.sqlite-archive.js";
 import type { SqliteSessionReclamationDiagnostics } from "./session-accessor.sqlite-contract.js";
@@ -55,7 +55,7 @@ export function registerSessionMaintenancePreparationTests() {
   it.each(["no-op", "preservation", "statistics", "empty-finalization"] as const)(
     "keeps resident rows warm after %s Worker maintenance",
     async (operation) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { stale, database, plan: seededPlan } = makeFixture(state);
         const maintenancePlan: Extract<SqliteSessionReclamationPlan, { kind: "maintenance-plan" }> =
           seededPlan;
@@ -66,7 +66,7 @@ export function registerSessionMaintenancePreparationTests() {
         maintenancePlan.input.preservation.providerKeys = [stale.sessionKey];
         maintenancePlan.input.maintenance.pruneAfterMs = 60 * 60 * 1000;
         const originalFile = statSync(database.path, { bigint: true });
-        const originalIdentity = readOAgentDatabaseIdentity(database);
+        const originalIdentity = readAurotroneAgentDatabaseIdentity(database);
         const plan: SqliteSessionReclamationPlan =
           operation === "statistics"
             ? statistics(databaseOptions)
@@ -119,13 +119,13 @@ export function registerSessionMaintenancePreparationTests() {
   it.for(["maintenance-plan", "maintenance-statistics"] as const)(
     "runs cold %s without opening or querying a host database",
     async (kind, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const fixture = makeFixture(state);
         const plan =
           kind === "maintenance-plan" ? fixture.plan : statistics(fixture.plan.databaseOptions);
         const opened = vi.spyOn(sqlite, "openNodeSqliteDatabase");
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
         opened.mockClear();
         const sql = observeHostDataSql();
         const diagnostics: SqliteSessionReclamationDiagnostics = {};
@@ -183,7 +183,7 @@ export function registerSessionMaintenancePreparationTests() {
   it("lets foreground changes to selected rows invalidate maintenance without caller-thread data SQL", async ({
     signal,
   }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { active, stale, database, plan, archivedEntries } = makeFixture(state);
       const preparation = pausedStep();
       let preparations = 0;
@@ -254,7 +254,7 @@ export function registerSessionMaintenancePreparationTests() {
   it.for(["caller revocation", "lost preparation reply"] as const)(
     "preserves rows and admitted readers after %s and lets the next maintenance pass proceed",
     async (failure, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { active, stale, plan, archivedEntries } = makeFixture(state);
         const admitted = await loadSessionEntryForAdmission(active);
         const claim = admitted.databaseClaim;
@@ -328,14 +328,14 @@ export function registerSessionMaintenancePreparationTests() {
   it.runIf(process.platform !== "win32")(
     "joins the prepared native owner on path replacement before rejecting its caller",
     async ({ signal }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { stale, database, plan, archivedEntries } = makeFixture(state);
         const successorPath = state.statePath("successor", "store.sqlite");
         replaceSessionEntrySync(
           { sessionKey: stale.sessionKey, storePath: successorPath },
           { sessionId: "successor", updatedAt: 1, label: "successor untouched" },
         );
-        await closeOAgentDatabaseByPathAsync(successorPath);
+        await closeAurotroneAgentDatabaseByPathAsync(successorPath);
         const successorBytes = await fs.readFile(successorPath);
         const heldPath = `${database.path}.held`;
         const replacementPath = `${database.path}.replacement`;

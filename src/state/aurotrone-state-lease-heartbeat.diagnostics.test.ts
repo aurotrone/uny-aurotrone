@@ -5,7 +5,7 @@ import {
   leaseHeartbeatState as state,
   type LeaseHeartbeatReply,
   type LeaseHeartbeatWorkerData,
-} from "./o-state-lease-heartbeat-shared.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
 
 const fixture = vi.hoisted(() => ({
   parent: undefined as MessagePort | undefined,
@@ -52,8 +52,8 @@ vi.mock("../infra/sqlite-transaction.js", () => ({
   runSqliteReadSnapshotSync: (_db: unknown, run: () => unknown) => run(),
   retainSqliteWriteAdmissionService: () => () => {},
 }));
-vi.mock("./o-state-db-handle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-handle.js")>()),
+vi.mock("./aurotrone-state-db-handle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-handle.js")>()),
   openTrackedStateDatabase: () => ({ exec() {} }),
   readTrackedStateDatabaseIdentity: () => ({ key: "file:12:34", birthtime: "0" }),
   closeTrackedStateDatabase() {},
@@ -63,10 +63,10 @@ vi.mock("../infra/sqlite-worker-identity.js", async (importOriginal) => ({
   assertExistingDatabaseIdentity() {},
 }));
 // mock-isolation: Renewal outcomes are injected to classify loss causes without real lease rows.
-vi.mock("./o-state-lease-store.js", () => ({
-  renewOStateLeaseInTransaction: fixture.renew,
-  readOStateLeaseExpiry: fixture.readExpiry,
-  readOStateLeaseLoss: () => ({ reason: "missing" }),
+vi.mock("./aurotrone-state-lease-store.js", () => ({
+  renewAurotroneStateLeaseInTransaction: fixture.renew,
+  readAurotroneStateLeaseExpiry: fixture.readExpiry,
+  readAurotroneStateLeaseLoss: () => ({ reason: "missing" }),
 }));
 
 const acquiredAt = 1_800_000_000_000;
@@ -146,7 +146,7 @@ it.each([
         }
       },
     );
-    await import("./o-state-lease-heartbeat.worker.js");
+    await import("./aurotrone-state-lease-heartbeat.worker.js");
     await ready.promise;
     if (reason === "admission-failed") {
       fixture.assertAccess.mockImplementation(() => {

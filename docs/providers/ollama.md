@@ -128,7 +128,7 @@ Each entry points at the page that now holds the content.
 - <a id="ollama-not-detected" />[Ollama not detected](/providers/ollama/troubleshooting#ollama-not-detected)
 - <a id="no-models-available" />[No models available](/providers/ollama/troubleshooting#no-models-available)
 - <a id="connection-refused" />[Connection refused](/providers/ollama/troubleshooting#connection-refused)
-- <a id="remote-host-works-with-curl-but-not-o" />[Remote host works with curl but not Aurotrone](/providers/ollama/troubleshooting#remote-host-works-with-curl-but-not-o)
+- <a id="remote-host-works-with-curl-but-not-aurotrone" />[Remote host works with curl but not Aurotrone](/providers/ollama/troubleshooting#remote-host-works-with-curl-but-not-aurotrone)
 - <a id="model-outputs-tool-json-as-text" />[Model outputs tool calls as text](/providers/ollama/troubleshooting#model-outputs-tool-calls-as-text)
 - <a id="kimi-or-glm-returns-garbled-symbols" />[Kimi or GLM returns garbled symbols](/providers/ollama/troubleshooting#kimi-or-glm-returns-garbled-symbols)
 - <a id="cold-local-model-times-out" />[Cold local model times out](/providers/ollama/troubleshooting#cold-local-model-times-out)

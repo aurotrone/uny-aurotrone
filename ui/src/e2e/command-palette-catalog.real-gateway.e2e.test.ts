@@ -7,9 +7,9 @@ import { expect, it } from "vitest";
 import type { GatewayClient } from "../../../src/gateway/client.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import { modelCatalogEventInvalidation } from "../lib/model-catalog-cache.ts";
@@ -29,7 +29,7 @@ const models = (id: string) => [
   { id: "anchor", name: "Anchor" },
   { id, name: id },
 ];
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let readback: GatewayClient;
 let providerMode: "ready" | "failed" | "empty" = "ready";
 let providerModel = "refresh-fixture:latest";
@@ -71,7 +71,7 @@ const suite = createControlUiE2eSuite({
       throw new Error("Ollama fixture did not bind a TCP port");
     }
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "palette-catalog-publication",
         env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, OLLAMA_API_KEY: "" },
         config: {
@@ -244,12 +244,12 @@ suite.define(() => {
           acquisitionDiagnostics.trigger("prefetch");
           await page.goto(url.href);
           await waitForControlUiGatewayReady(page);
-          const settings = page.locator("o-model-providers-page");
+          const settings = page.locator("aurotrone-model-providers-page");
           const refreshButton = settings.locator(".model-providers__refresh-button");
           const catalogProgress = settings.locator(
             '.model-providers__catalog-progress[role="status"]',
           );
-          const pickers = settings.locator(".model-providers__defaults o-select-picker");
+          const pickers = settings.locator(".model-providers__defaults aurotrone-select-picker");
           const primary = pickers.first();
           const trigger = primary.locator(".picker-select__trigger");
           const capture = async (name: string) => {
@@ -484,7 +484,7 @@ suite.define(() => {
         });
         await page.goto(new URL("/automations", browserUrl).href);
         await waitForControlUiGatewayReady(page);
-        const automations = page.locator("o-cron-page");
+        const automations = page.locator("aurotrone-cron-page");
         await automations.waitFor({ state: "visible" });
 
         providerMode = "failed";
@@ -727,7 +727,7 @@ suite.define(() => {
           await status.waitFor({ state: "hidden" });
           await input.press("Enter");
           await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/model-providers");
-          const settings = page.locator("o-model-providers-page");
+          const settings = page.locator("aurotrone-model-providers-page");
           await settings.waitFor({ state: "visible" });
           if (captureEnabled) {
             await page.screenshot({ path: path.join(suite.artifactDir, "recovered.png") });
@@ -735,7 +735,7 @@ suite.define(() => {
           await page.goBack();
           await settings.waitFor({ state: "hidden" });
           rejectCatalogReplies = true;
-          const sidebar = page.locator("o-app-sidebar");
+          const sidebar = page.locator("aurotrone-app-sidebar");
           await sidebar.getByRole("button", { name: /Switch agent/ }).click();
           await sidebar.getByRole("menuitem", { name: "Reviewer fixture", exact: true }).click();
           await expect.poll(() => new URL(page.url()).pathname).toBe("/chat/reviewer");

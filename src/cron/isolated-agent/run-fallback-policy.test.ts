@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CronJob } from "../types.js";
 import {
   prepareCronModelResolveInput,
@@ -41,7 +41,7 @@ function makeJob(
 function subagentConfig(
   model: { primary?: string; fallbacks: string[] },
   options: { agentPrimary?: boolean; defaultFallbacks?: string[] } = {},
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -59,7 +59,7 @@ function makeConfig(
   fallbacks?: string[],
   primary = "anthropic/claude-opus-4-6",
   agentModel?: string,
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -75,7 +75,7 @@ function makeConfig(
 
 type FallbackCase = [
   name: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: Partial<Omit<Parameters<typeof resolveCronFallbacksOverride>[0], "cfg">>,
   expected: string[] | undefined,
 ];

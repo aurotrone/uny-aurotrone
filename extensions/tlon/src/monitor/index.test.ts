@@ -5,14 +5,14 @@ import os from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TLON_PENDING_APPROVAL_LIMIT, type PendingApproval } from "../settings.js";
 import { useTlonMonitorFixture } from "./monitor.test-harness.js";
@@ -446,7 +446,7 @@ describe("monitorTlonProvider reply prefixes", () => {
     afterEach(async () => {
       try {
         for (const dir of tempDirs.dirs) {
-          await closeOAgentDatabasesAsync(dir);
+          await closeAurotroneAgentDatabasesAsync(dir);
         }
         cleanup();
         if (vi.isFakeTimers()) {
@@ -458,8 +458,8 @@ describe("monitorTlonProvider reply prefixes", () => {
     }),
   );
   it("delivers the selected model prefix through the shared dispatcher", async ({ signal }) => {
-    const actual = await vi.importActual<typeof import("o/plugin-sdk/channel-inbound")>(
-      "o/plugin-sdk/channel-inbound",
+    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-inbound")>(
+      "aurotrone/plugin-sdk/channel-inbound",
     );
     signal.throwIfAborted();
     const stateDir = tempDirs.make("tlon-prefix-");
@@ -559,7 +559,7 @@ describe("monitorTlonProvider inbound media truth", () => {
         }
         return {
           id: `photo-${index}.png`,
-          path: `/tmp/o/media/inbound/photo-${index}.png`,
+          path: `/tmp/aurotrone/media/inbound/photo-${index}.png`,
           size: 10,
           contentType: "image/png",
         };
@@ -574,7 +574,7 @@ describe("monitorTlonProvider inbound media truth", () => {
       const expectedMedia = Array.from({ length: Math.min(imageCount, 8) }, (_, index) => index)
         .filter((index) => !failedIndexes.includes(index))
         .map((index) => ({
-          path: `/tmp/o/media/inbound/photo-${index}.png`,
+          path: `/tmp/aurotrone/media/inbound/photo-${index}.png`,
           contentType: "image/png",
         }));
       const expectedMediaPrompt = [
@@ -894,8 +894,8 @@ describe("monitorTlonProvider shutdown", () => {
     };
     const actualAuth = await vi.importActual<typeof import("../urbit/auth.js")>("../urbit/auth.js");
     const actualRuntimeEnv = await vi.importActual<
-      typeof import("o/plugin-sdk/runtime-env")
-    >("o/plugin-sdk/runtime-env");
+      typeof import("aurotrone/plugin-sdk/runtime-env")
+    >("aurotrone/plugin-sdk/runtime-env");
     authenticateMock.mockImplementation(actualAuth.authenticate);
     sleepWithAbortMock.mockImplementation(actualRuntimeEnv.sleepWithAbort);
     inboundRuntimeMock.dispatch.mockImplementation(
@@ -1026,7 +1026,7 @@ describe("monitorTlonProvider shutdown", () => {
       stream?.end();
       await monitor.catch(() => undefined);
       await scheduler.stop();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await fs.rm(stateDir, { recursive: true, force: true });
     }
   });

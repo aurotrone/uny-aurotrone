@@ -6,7 +6,7 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as workerRequests from "../infra/worker-request-diagnostics.js";
 import {
   createAgentDatabaseInspectionRefusal,
@@ -15,25 +15,25 @@ import {
   type AgentDatabaseAdmissionRefusal,
 } from "../state/agent-database-admission.js";
 import { reconstructAgentDeletionJournal } from "../state/agent-deletion-journal-recovery.js";
-import { withAgentDatabaseCloseFence } from "../state/o-agent-db-resources.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { withAgentDatabaseCloseFence } from "../state/aurotrone-agent-db-resources.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { makeCronJob } from "./delivery.test-helpers.js";
 import { runSessionRegistryMaintenance } from "./session-registry-maintenance.js";
 import * as cronStore from "./store.js";
 import * as cronReadStore from "./store/read-only.js";
 
 const DAY_MS = 24 * 60 * 60_000;
-let state: OTestState;
+let state: AurotroneTestState;
 const maintain = (apply = true, cronStorePath = state.statePath("cron/jobs.json")) =>
   runSessionRegistryMaintenance({ apply, cronStorePath });
-async function configure(config: OConfig) {
+async function configure(config: AurotroneConfig) {
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
 }
@@ -53,7 +53,7 @@ async function writeStaleCronSession(
 
 describe("runSessionRegistryMaintenance", () => {
   aroundEach((run) =>
-    withOTestState(
+    withAurotroneTestState(
       { layout: "state-only", label: "session-registry-maintenance" },
       async (fixture) => {
         state = fixture;
@@ -205,8 +205,8 @@ describe("runSessionRegistryMaintenance", () => {
       const main = await writeStaleCronSession("main");
       const retained = await writeStaleCronSession("retained");
       const databasePath = resolveSqliteTargetFromSessionStorePath(retained.storePath).path;
-      await closeOAgentDatabasesAsync(state.stateDir);
-      runOStateWriteTransaction((database) => {
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      runAurotroneStateWriteTransaction((database) => {
         database.db.exec("DROP TABLE agent_deletion_journal");
         if (history === "reconstructed") {
           reconstructAgentDeletionJournal(database, [{ agentId: "retained", path: databasePath }]);
@@ -235,7 +235,7 @@ describe("runSessionRegistryMaintenance", () => {
 
   it("keeps a corrupt store terminal", async () => {
     const retiredStorePath = path.join(state.sessionsDir("retired"), "sessions.json");
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     const sqlitePath = resolveSqliteTargetFromSessionStorePath(retiredStorePath).path;
     await fs.mkdir(path.dirname(sqlitePath), { recursive: true });
     await fs.writeFile(sqlitePath, "not a sqlite database");

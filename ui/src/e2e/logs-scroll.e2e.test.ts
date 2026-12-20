@@ -156,7 +156,7 @@ suite.define(() => {
         const beforeBack = await beginReading();
         await openSettingsLink("/settings/about");
         await page.waitForURL("**/settings/about", { waitUntil: "commit" });
-        await page.locator("o-about-page").waitFor();
+        await page.locator("aurotrone-about-page").waitFor();
         await stream.waitFor({ state: "detached" });
         await page.requestGC();
         await page.goBack({ waitUntil: "commit" });
@@ -165,13 +165,13 @@ suite.define(() => {
 
         await page.goForward({ waitUntil: "commit" });
         await page.waitForURL("**/settings/about", { waitUntil: "commit" });
-        await page.locator("o-about-page").waitFor();
+        await page.locator("aurotrone-about-page").waitFor();
         await stream.waitFor({ state: "detached" });
         await openSettingsLink("/logs");
         const beforeForward = await beginReading();
         await page.goBack({ waitUntil: "commit" });
         await page.waitForURL("**/settings/about", { waitUntil: "commit" });
-        await page.locator("o-about-page").waitFor();
+        await page.locator("aurotrone-about-page").waitFor();
         await stream.waitFor({ state: "detached" });
         await page.requestGC();
         await page.goForward({ waitUntil: "commit" });

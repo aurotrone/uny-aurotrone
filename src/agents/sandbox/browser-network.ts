@@ -1,1 +1,1 @@
-export const DEFAULT_SANDBOX_BROWSER_NETWORK = "o-sandbox-browser";
+export const DEFAULT_SANDBOX_BROWSER_NETWORK = "aurotrone-sandbox-browser";

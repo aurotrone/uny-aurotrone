@@ -159,7 +159,7 @@ suite.define(() => {
               role: "user",
               content: message,
               timestamp: Date.now(),
-              __o: { id: "synthetic-first-input", seq: 1, runId },
+              __aurotrone: { id: "synthetic-first-input", seq: 1, runId },
             },
           ],
           pendingInputs: { total: 0, queuedCount: 0, items: [] },

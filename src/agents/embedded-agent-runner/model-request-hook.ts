@@ -4,7 +4,7 @@ import {
   sanitizeSurrogates,
 } from "@aurotrone/ai/internal/shared";
 import { getRuntimeContextDataRanges, getRuntimeContextDataText } from "@aurotrone/llm-core/types";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import type { PluginHookModelRequestKind } from "../../plugins/hook-model.types.js";
 import { getGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import type { PluginHookAgentContext } from "../../plugins/hook-types.js";

@@ -3,14 +3,14 @@ import {
   createChannelIngressMonitor,
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
-} from "o/plugin-sdk/channel-outbound";
-import { collectErrorGraphCandidates, formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { collectErrorGraphCandidates, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asNullableRecord as asRecord,
   normalizeNullableString as nonEmptyString,
   readStringField as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getTlonRuntime } from "../runtime.js";
 import { UrbitAuthError, UrbitHttpError } from "../urbit/errors.js";
 

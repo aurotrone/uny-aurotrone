@@ -1,9 +1,9 @@
-import { extractErrorCode, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { withFileLock } from "o/plugin-sdk/file-lock";
-import { serveWorkerTasks } from "o/plugin-sdk/worker-task-server";
+import { extractErrorCode, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { withFileLock } from "aurotrone/plugin-sdk/file-lock";
+import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
 import {
-  prepareOProfile,
-  usesOMockKeychain,
+  prepareAurotroneProfile,
+  usesAurotroneMockKeychain,
 } from "./src/browser/chrome.profile-decoration.js";
 import { ensureOutputDirectory } from "./src/browser/output-directories.js";
 
@@ -14,7 +14,7 @@ export type ProfileFilesystemCommand =
   | {
       type: "decorate";
       userDataDir: string;
-      options: NonNullable<Parameters<typeof prepareOProfile>[1]>;
+      options: NonNullable<Parameters<typeof prepareAurotroneProfile>[1]>;
     };
 
 export type ProfileFilesystemReply = {
@@ -48,9 +48,9 @@ serveWorkerTasks<ProfileFilesystemReply, ProfileFilesystemCommand>(
           await ensureOutputDirectory(command.path);
           return {};
         case "mock-keychain":
-          return { mockKeychain: usesOMockKeychain(command.userDataDir) };
+          return { mockKeychain: usesAurotroneMockKeychain(command.userDataDir) };
         case "decorate":
-          await prepareOProfile(command.userDataDir, command.options);
+          await prepareAurotroneProfile(command.userDataDir, command.options);
           return {};
         default:
           throw new Error("Unknown browser profile filesystem operation");

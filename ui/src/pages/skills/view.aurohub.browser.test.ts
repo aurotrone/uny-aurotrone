@@ -6,7 +6,7 @@ import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 import { cleanupSkillsViews, renderSkills } from "./view.solid.test-support.tsx";
 import { createProps, createReport, createSkill } from "./view.test-support.ts";
 
-const container = document.createElement("o-skills-page");
+const container = document.createElement("aurotrone-skills-page");
 
 afterEach(() => {
   cleanupSkillsViews();
@@ -26,7 +26,7 @@ it("appends grouped inventory without moving focus and completes later filters",
     createSkill({
       name: `Inventory skill ${String(index).padStart(4, "0")}`,
       skillKey: `inventory-${index}`,
-      source: index % 2 === 0 ? "o-workspace" : "o-managed",
+      source: index % 2 === 0 ? "aurotrone-workspace" : "aurotrone-managed",
     }),
   );
   const [query, setQuery] = createSignal("");
@@ -170,7 +170,7 @@ it("windows skill discovery while preserving keyboard traversal, notices, detail
     .querySelector(".plugin-catalog-card__content")!
     .getBoundingClientRect().height;
   const enlargedRows = document.createElement("style");
-  enlargedRows.textContent = `o-skills-page .plugin-catalog-row__main { min-height: ${Math.ceil(contentHeight) + 24}px; }`;
+  enlargedRows.textContent = `aurotrone-skills-page .plugin-catalog-row__main { min-height: ${Math.ceil(contentHeight) + 24}px; }`;
   container.scrollTop = container.scrollHeight;
   container.append(enlargedRows);
   try {

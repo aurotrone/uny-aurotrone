@@ -1,4 +1,4 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import type { MdAst } from "./ast.js";
 import type { SlotSub, WalkContext } from "./find-types.js";
 import {

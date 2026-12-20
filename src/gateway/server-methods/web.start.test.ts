@@ -118,7 +118,7 @@ function missingPluginHint(channelId: string, label: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.normalizeChannelId.mockImplementation((channelId: string) =>
-    channelId === "wechat" || channelId === "weixin" ? "o-weixin" : channelId,
+    channelId === "wechat" || channelId === "weixin" ? "aurotrone-weixin" : channelId,
   );
   mocks.resolveMissingOfficialExternalChannelPluginRepairHints.mockReturnValue([]);
 });
@@ -289,7 +289,7 @@ describe("webHandlers web.login.start", () => {
     });
     mocks.listChannelPlugins.mockReturnValue([
       provider({ loginWithQrStart: whatsappLogin, loginWithQrWait: vi.fn() }),
-      provider({ loginWithQrStart: weixinLogin, loginWithQrWait: vi.fn() }, "o-weixin"),
+      provider({ loginWithQrStart: weixinLogin, loginWithQrWait: vi.fn() }, "aurotrone-weixin"),
     ]);
     const respond = await invokeWeb("web.login.start", { channel: "wechat", accountId: "work" });
 
@@ -378,7 +378,7 @@ describe("webHandlers web.login.start", () => {
     const weixinLogin = vi.fn();
     mocks.listChannelPlugins.mockReturnValue([
       provider({ loginWithQrStart: whatsappLogin }),
-      provider({ loginWithQrStart: weixinLogin }, "o-weixin"),
+      provider({ loginWithQrStart: weixinLogin }, "aurotrone-weixin"),
     ]);
     await invokeWeb("web.login.start", {});
 
@@ -434,7 +434,7 @@ describe("webHandlers web.login.wait", () => {
     const weixinWait = vi.fn().mockResolvedValue({ connected: true, message: "connected" });
     mocks.listChannelPlugins.mockReturnValue([
       provider({ loginWithQrStart: vi.fn(), loginWithQrWait: whatsappWait }),
-      provider({ loginWithQrStart: vi.fn(), loginWithQrWait: weixinWait }, "o-weixin"),
+      provider({ loginWithQrStart: vi.fn(), loginWithQrWait: weixinWait }, "aurotrone-weixin"),
     ]);
     await invokeWeb("web.login.wait", {
       channel: "weixin",

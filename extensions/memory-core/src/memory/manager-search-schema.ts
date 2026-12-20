@@ -1,4 +1,4 @@
 export {
   memoryTextSearchSchema,
   memoryVectorSearchSchema,
-} from "o/plugin-sdk/memory-core-host-engine-schema";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-schema";

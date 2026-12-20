@@ -1,9 +1,9 @@
-import type { ProviderCatalogOutcome } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderCatalogOutcome } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OPENAI_CODEX_RESPONSES_BASE_URL } from "./base-url.js";
 
 type OpenAIModelRoute = { api: string; baseUrl: string; runtimeIds: readonly string[] };

@@ -1,5 +1,5 @@
 import Foundation
-import OIPC
+import AurotroneIPC
 
 struct MacCLIContext {
     let arguments: [String]
@@ -30,13 +30,13 @@ struct MacCLIContext {
         }
         self.arguments = remaining
         self.profile = try MacControlProfile(rawValue: profileValue ?? environment["AUROTRONE_PROFILE"])
-        self.configURL = resolveOConfigURL(
+        self.configURL = resolveAurotroneConfigURL(
             profile: self.profile, environment: environment, homeDirectory: homeDirectory)
     }
 
     var defaultsSuites: [String] {
         // Named profiles share one app domain across release and debug bundle identities.
-        self.profile.name.map { ["ai.o.mac.profile.\($0)"] }
-            ?? ["ai.o.mac", "ai.o.mac.debug"]
+        self.profile.name.map { ["ai.aurotrone.mac.profile.\($0)"] }
+            ?? ["ai.aurotrone.mac", "ai.aurotrone.mac.debug"]
     }
 }

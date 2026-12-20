@@ -2,11 +2,11 @@ import {
   consumeChannelAdmissionEvidence,
   readChannelContextAdmissionEvidence,
   withRegisteredChannelIngress,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import { resolveCommandAuthorization } from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { resolveCommandAuthorization } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import { discordPlugin } from "../../channel-plugin-api.js";
 import * as discordRuntime from "../runtime.js";
@@ -14,8 +14,8 @@ import { resolveDiscordTextCommandAccess } from "./dm-command-auth.js";
 import { buildDiscordMessageProcessContext as buildProcessContext } from "./message-handler.context.js";
 import { createBaseDiscordMessageContext } from "./message-handler.test-harness.js";
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   shouldLogVerbose: () => true,
   logVerbose: vi.fn(),
 }));
@@ -91,9 +91,9 @@ it("preserves batched reply identities", async () => {
 });
 
 it("preserves bot sender scope and live owner authority through the host builder", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const senderId = "123456789012345678";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: state.path("sessions.json") },
       commands: { ownerAllowFrom: [`discord:${senderId}`] },
     };
@@ -154,9 +154,9 @@ it("preserves bot sender scope and live owner authority through the host builder
 });
 
 it("binds the sender of a group DM message to the turn", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const senderId = "123456789012345678";
-    const cfg: OConfig = { session: { store: state.path("sessions.json") } };
+    const cfg: AurotroneConfig = { session: { store: state.path("sessions.json") } };
     await withRegisteredChannelIngress(
       {
         plugin: discordPlugin,

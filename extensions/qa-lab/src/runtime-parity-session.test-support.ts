@@ -1,12 +1,12 @@
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeQaRuntimeStores } from "o/plugin-sdk/qa-runtime";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   appendSqliteTrajectoryRuntimeEvents,
   formatSqliteSessionFileMarker,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach } from "vitest";
 import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
@@ -50,7 +50,7 @@ export function createParitySessionFixture() {
       appendSqliteTrajectoryRuntimeEvents(
         identity,
         params.trajectoryEvents.map((event, index) => ({
-          traceSchema: "o-trajectory",
+          traceSchema: "aurotrone-trajectory",
           schemaVersion: 1,
           traceId: sessionId,
           source: "runtime",

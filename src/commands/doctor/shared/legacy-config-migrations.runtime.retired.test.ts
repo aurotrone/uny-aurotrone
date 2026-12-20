@@ -76,7 +76,7 @@ it("removes hook registrations while retaining canonical discovery", () => {
   const canonical = {
     enabled: true,
     entries: { canonical: { enabled: true } },
-    load: { extraDirs: ["/opt/o/hooks"] },
+    load: { extraDirs: ["/opt/aurotrone/hooks"] },
     sibling: "preserved",
   };
   const raw = configWithPath("hooks.internal", {

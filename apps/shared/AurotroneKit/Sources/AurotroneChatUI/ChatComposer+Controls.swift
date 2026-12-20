@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     var thinkingPicker: some View {
         self.thinkingSelectionPicker.pickerStyle(.menu)
     }
@@ -11,18 +11,18 @@ extension OChatComposer {
             set: { next in self.viewModel.selectThinkingLevel(next) }))
         {
             Text(String(localized: "Default (inherited)"))
-                .font(OChatTypography.captionSemiBold)
-                .tag(OChatViewModel.inheritedThinkingSelectionID)
+                .font(AurotroneChatTypography.captionSemiBold)
+                .tag(AurotroneChatViewModel.inheritedThinkingSelectionID)
             ForEach(self.viewModel.thinkingLevelOptions) { option in
                 Text(String(
                     format: String(localized: "%@ (override)"),
                     option.label))
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
                     .tag(option.id)
             }
         } label: {
             Text("Thinking")
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
         }
         .controlSize(.small)
         .frame(maxWidth: 140, alignment: .leading)
@@ -35,20 +35,20 @@ extension OChatComposer {
             set: { self.viewModel.selectVerboseLevel($0) }))
         {
             Text(String(localized: "Default (inherited)"))
-                .font(OChatTypography.captionSemiBold)
-                .tag(OChatViewModel.inheritedThinkingSelectionID)
+                .font(AurotroneChatTypography.captionSemiBold)
+                .tag(AurotroneChatViewModel.inheritedThinkingSelectionID)
             Text(String(localized: "Off"))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .tag("off")
             Text(String(localized: "On"))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .tag("on")
             Text(String(localized: "Full"))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .tag("full")
         } label: {
             Text(String(localized: "Verbosity"))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
         }
         .pickerStyle(.menu)
         .controlSize(.small)
@@ -61,19 +61,19 @@ extension OChatComposer {
             set: { self.viewModel.selectFastMode($0) }))
         {
             Text(String(localized: "Default (inherited)"))
-                .font(OChatTypography.captionSemiBold)
-                .tag(OChatViewModel.inheritedThinkingSelectionID)
+                .font(AurotroneChatTypography.captionSemiBold)
+                .tag(AurotroneChatViewModel.inheritedThinkingSelectionID)
             Text(String(localized: "On"))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .tag("on")
                 .disabled(!self.viewModel.selectedModelSupportsFastMode)
             Text(String(localized: "Off"))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .tag("off")
                 .disabled(!self.viewModel.selectedModelSupportsFastMode)
         } label: {
             Label(String(localized: "Fast"), systemImage: "bolt")
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
         }
         .pickerStyle(.menu)
         .controlSize(.small)
@@ -87,14 +87,14 @@ extension OChatComposer {
                 if self.viewModel.canSelectDefaultModel {
                     self.modelMenuOption(
                         self.viewModel.defaultModelLabel,
-                        selectionID: OChatViewModel.defaultModelSelectionID)
+                        selectionID: AurotroneChatViewModel.defaultModelSelectionID)
                 }
                 if !sections.pinned.isEmpty {
                     Section {
                         self.modelOptions(sections.pinned)
                     } header: {
                         Text("Pinned")
-                            .font(OChatTypography.captionSemiBold)
+                            .font(AurotroneChatTypography.captionSemiBold)
                     }
                 }
                 if !sections.recent.isEmpty {
@@ -102,7 +102,7 @@ extension OChatComposer {
                         self.modelOptions(sections.recent)
                     } header: {
                         Text("Recent")
-                            .font(OChatTypography.captionSemiBold)
+                            .font(AurotroneChatTypography.captionSemiBold)
                     }
                 }
                 ForEach(sections.providers) { provider in
@@ -113,7 +113,7 @@ extension OChatComposer {
                             Text(provider.displayName)
                             if provider.isDefaultProvider {
                                 Text(String(localized: "Default"))
-                                    .font(OChatTypography.caption)
+                                    .font(AurotroneChatTypography.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -121,9 +121,9 @@ extension OChatComposer {
                 }
             }
         } label: {
-            Text(self.viewModel.modelSelectionID == OChatViewModel.defaultModelSelectionID
+            Text(self.viewModel.modelSelectionID == AurotroneChatViewModel.defaultModelSelectionID
                 ? self.viewModel.defaultModelLabel : self.viewModel.canonicalModelSelectionID)
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
         }
         .accessibilityLabel("Model")
         .controlSize(.small)
@@ -131,7 +131,7 @@ extension OChatComposer {
         .disabled(self.viewModel.isUpdatingSessionSettings)
     }
 
-    func modelOptions(_ models: [OChatModelChoice], showsDefaultBadge: Bool = true) -> some View {
+    func modelOptions(_ models: [AurotroneChatModelChoice], showsDefaultBadge: Bool = true) -> some View {
         ForEach(models) { model in
             let unavailable = self.viewModel.modelUnavailableDescription(model)
             let defaultBadge = showsDefaultBadge && self.viewModel.isDefaultModel(model)
@@ -155,7 +155,7 @@ extension OChatComposer {
             set: { requested in
                 if requested { self.viewModel.selectModel(selectionID) }
             })) {
-                Text(verbatim: title).font(OChatTypography.body)
+                Text(verbatim: title).font(AurotroneChatTypography.body)
             }
             .accessibilityAddTraits(selected ? .isSelected : [])
         #else
@@ -172,7 +172,7 @@ extension OChatComposer {
                 Text(verbatim: title)
             }
         }
-        .font(OChatTypography.captionSemiBold)
+        .font(AurotroneChatTypography.captionSemiBold)
         .accessibilityLabel(title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         #endif
@@ -196,12 +196,12 @@ extension OChatComposer {
         {
             ForEach(self.viewModel.sessionChoices, id: \.key) { session in
                 Text(session.displayName ?? session.key)
-                    .font(OChatTypography.mono(size: 12, relativeTo: .caption))
+                    .font(AurotroneChatTypography.mono(size: 12, relativeTo: .caption))
                     .tag(session.key)
             }
         } label: {
             Text("Thread")
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
         }
         .labelsHidden()
         .pickerStyle(.menu)
@@ -221,9 +221,9 @@ extension OChatComposer {
                     })) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(Self.branchTitle(branch))
-                                .font(OChatTypography.captionSemiBold)
+                                .font(AurotroneChatTypography.captionSemiBold)
                             Text(Self.branchMetadata(branch))
-                                .font(OChatTypography.caption)
+                                .font(AurotroneChatTypography.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -242,12 +242,12 @@ extension OChatComposer {
         .disabled(!self.viewModel.canSwitchSessionBranch)
     }
 
-    static func branchTitle(_ branch: OChatSessionBranch) -> String {
+    static func branchTitle(_ branch: AurotroneChatSessionBranch) -> String {
         let headline = branch.headline.trimmingCharacters(in: .whitespacesAndNewlines)
         return headline.isEmpty ? String(localized: "Untitled branch") : headline
     }
 
-    static func branchMetadata(_ branch: OChatSessionBranch) -> String {
+    static func branchMetadata(_ branch: AurotroneChatSessionBranch) -> String {
         var parts = [Self.branchMessageCount(branch.messageCount)]
         if let updatedAt = branch.updatedAt,
            let date = try? Date(updatedAt, strategy: .iso8601)

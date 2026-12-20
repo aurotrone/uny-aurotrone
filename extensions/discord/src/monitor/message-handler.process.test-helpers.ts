@@ -1,4 +1,4 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, vi } from "vitest";
 import { firstMockArg } from "../test-support/mock-calls.js";
 export { firstMockArg } from "../test-support/mock-calls.js";
@@ -143,7 +143,7 @@ export async function createBlockModeContext() {
   return await createAutomaticDraftContext({
     cfg: {
       messages: { ackReaction: "👀" },
-      session: { store: "/tmp/o-discord-process-test-sessions.json" },
+      session: { store: "/tmp/aurotrone-discord-process-test-sessions.json" },
       channels: {
         discord: {
           streaming: {

@@ -28,19 +28,19 @@ import { runInDetachedAsyncContext } from "../../shared/detached-async-context.j
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { runQueuedStoreWrite, type StoreWriterQueue } from "../../shared/store-writer-queue.js";
 import {
-  registerOAgentDatabaseAsyncResource,
-  registerOAgentDatabaseReadCandidateResource,
-} from "../../state/o-agent-db-resources.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+  registerAurotroneAgentDatabaseAsyncResource,
+  registerAurotroneAgentDatabaseReadCandidateResource,
+} from "../../state/aurotrone-agent-db-resources.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseAsyncResource,
-} from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { BashExecutionMessage, CustomMessage } from "./messages.js";
 import type { SessionManagerCore } from "./session-manager-core.js";
 import {
@@ -56,12 +56,12 @@ import { receiveSessionManagerCommit } from "./session-manager-persistence-error
 import type { AppendPersistenceOptions } from "./session-manager-types.js";
 
 const managerWriterQueues = resolveGlobalSingleton(
-  Symbol.for("o.sessionManagerDetachedWriterQueues"),
+  Symbol.for("aurotrone.sessionManagerDetachedWriterQueues"),
   () => new WeakMap<object, Map<string, StoreWriterQueue>>(),
 );
 
 const managerWriteAssertions = resolveGlobalSingleton(
-  Symbol.for("o.sessionManagerWriteAssertions"),
+  Symbol.for("aurotrone.sessionManagerWriteAssertions"),
   () => new AsyncLocalStorage<ReadonlyMap<object, () => void>>(),
 );
 
@@ -86,8 +86,8 @@ export function captureSessionManagerWriteAssertion(manager: object): (() => voi
 }
 
 export type SessionManagerWriteAdmission = {
-  database: OAgentDatabaseExecution | SessionManagerIncognitoDatabase;
-  options: OAgentDatabaseOptions;
+  database: AurotroneAgentDatabaseExecution | SessionManagerIncognitoDatabase;
+  options: AurotroneAgentDatabaseOptions;
   assertCurrent(): void;
 };
 
@@ -187,14 +187,14 @@ async function withSessionManagerDatabaseWrite<T>(
   }
   const options = toDatabaseOptions(resolveSqliteReadScope(identity));
   options.env = captureSessionTranscriptStorageEnvironment(options.env ?? process.env);
-  options.path = resolveOAgentSqlitePath(options);
-  const captured = captureOAgentDatabaseExecutionAsync(options).then(
+  options.path = resolveAurotroneAgentSqlitePath(options);
+  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
     (database) => ok(database),
     (error: unknown) => err<never, unknown>(error),
   );
   try {
     return await runSessionManagerWrite(manager, () =>
-      runOAgentWriteAdmission(
+      runAurotroneAgentWriteAdmission(
         options,
         async () => {
           const acquired = await captured;
@@ -331,8 +331,8 @@ export async function appendSessionTranscriptNote(
     unresolved.path,
     unresolved.agentId || captured.storePath.endsWith(".sqlite") ? undefined : "sibling-family",
   );
-  const state = captureOStateDatabaseReadAdmission(
-    resolveOStateSqlitePath(captured.env),
+  const state = captureAurotroneStateDatabaseReadAdmission(
+    resolveAurotroneStateSqlitePath(captured.env),
   );
   const assertOwned = captureOwnedTranscriptWriteAssertion(captured);
   const completion = createDeferredCore();
@@ -365,18 +365,18 @@ export async function appendSessionTranscriptNote(
       const resource = { path: pathname, revoke, close: () => completion.promise };
       releases.push(
         unresolved.agentId
-          ? registerOAgentDatabaseAsyncResource({
+          ? registerAurotroneAgentDatabaseAsyncResource({
               ...resource,
               agentId: unresolved.agentId,
             })
-          : registerOAgentDatabaseReadCandidateResource({
+          : registerAurotroneAgentDatabaseReadCandidateResource({
               ...resource,
               scope: candidate.scope,
             }),
       );
     }
     releases.push(
-      registerOStateDatabaseAsyncResource({
+      registerAurotroneStateDatabaseAsyncResource({
         admission: state,
         close: async () => {
           revoke();
@@ -386,7 +386,7 @@ export async function appendSessionTranscriptNote(
     );
     assertCurrent();
     return await trackAsyncWork(() =>
-      runOAgentWriteAdmission(
+      runAurotroneAgentWriteAdmission(
         { agentId: captured.agentId, path: unresolved.path, env: captured.env },
         async () => {
           assertCurrent();

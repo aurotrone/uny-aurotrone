@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import { discordIdentityLink } from "./identity-link.js";
 import { fetchDiscordJson } from "./oauth-http.js";
@@ -7,7 +7,7 @@ vi.mock("./oauth-http.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./oauth-http.js")>()),
   fetchDiscordJson: vi.fn(),
 }));
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     discord: {
       activities: { applicationId: "123456789012345678", clientSecret: "test-client-secret" },

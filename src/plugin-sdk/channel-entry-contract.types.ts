@@ -1,5 +1,5 @@
 import type { ChannelLegacyStateMigrationPlan } from "../channels/plugins/legacy-state-migration.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginModuleLoaderFactory } from "../plugins/plugin-module-loader-cache.js";
 
 export type BundledChannelLegacySessionSurface = {
@@ -16,7 +16,7 @@ export type BundledChannelLegacySessionSurface = {
  * Removal plan: remove the setup-entry adapter after the 2027.1 external-plugin migration window.
  */
 export type BundledChannelLegacyStateMigrationDetector = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   oauthDir: string;

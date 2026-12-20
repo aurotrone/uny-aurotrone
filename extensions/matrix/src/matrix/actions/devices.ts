@@ -1,4 +1,4 @@
-import { listStaleOMatrixDevices } from "../device-health.js";
+import { listStaleAurotroneMatrixDevices } from "../device-health.js";
 import { withResolvedActionClient } from "./client.js";
 import type { MatrixActionClientOpts } from "./types.js";
 
@@ -12,7 +12,7 @@ export async function listMatrixOwnDevices(opts: MatrixActionClientOpts = {}) {
 export async function pruneMatrixStaleGatewayDevices(opts: MatrixActionClientOpts = {}) {
   return await withResolvedActionClient(opts, async (client) => {
     const devices = await client.listOwnDevices();
-    const staleGatewayDeviceIds = listStaleOMatrixDevices(devices).map(
+    const staleGatewayDeviceIds = listStaleAurotroneMatrixDevices(devices).map(
       (device) => device.deviceId,
     );
     const deleted =

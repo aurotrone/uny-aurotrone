@@ -17,13 +17,13 @@ import { inspectManagedProcessGroup } from "../../scripts/lib/managed-child-proc
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { closeGatewayTestWebSocket } from "../../test/helpers/gateway-websocket.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { waitForGate } from "../agents/entered-gate.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentEventPayload } from "../infra/agent-events.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import type { Deferred } from "../shared/deferred.js";
@@ -219,7 +219,7 @@ async function cleanupConcurrentStreamResources(owners: {
 }
 
 function resourceCleanup(
-  gateway: OTestInstance | undefined,
+  gateway: AurotroneTestInstance | undefined,
   mock: MockProcessOwner | undefined,
   closeClient: () => Promise<void> = async () => {},
   settleStreams: () => Promise<unknown> = async () => {},
@@ -256,12 +256,12 @@ const cases = [
 
 describe("Gateway concurrent HTTP streams", () => {
   it("retains backing state when mock shutdown resolves without native closure", (context) => {
-    let gateway: OTestInstance | undefined;
+    let gateway: AurotroneTestInstance | undefined;
     let mock: MockProcessOwner | undefined;
     return runConcurrentStreamFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        const stateOwner = await createOTestInstance({
+        const stateOwner = await createAurotroneTestInstance({
           name: "concurrent-stream-retention",
           signal,
           verifyCleanup,
@@ -328,7 +328,7 @@ describe("Gateway concurrent HTTP streams", () => {
   it("keeps both streams isolated while global observers retain every run", (context) => {
     const { signal } = context;
     const abort = new AbortController();
-    let ownedGateway: OTestInstance | undefined;
+    let ownedGateway: AurotroneTestInstance | undefined;
     let client: ReturnType<typeof createGatewayWsClient> | undefined;
     let mock: MockProcessOwner | undefined;
     const streams: Array<{
@@ -362,7 +362,7 @@ describe("Gateway concurrent HTTP streams", () => {
         expect(buildInfo.commit).toBe(checkoutSha);
         signal.throwIfAborted();
         const token = `fanout-${randomUUID()}`;
-        const gateway = await createOTestInstance({
+        const gateway = await createAurotroneTestInstance({
           name: "concurrent-streams",
           cwd,
           signal,
@@ -460,7 +460,7 @@ describe("Gateway concurrent HTTP streams", () => {
             },
             plugins: { slots: { memory: "none" } },
             tools: { profile: "minimal" },
-          } satisfies OConfig;
+          } satisfies AurotroneConfig;
           signal.throwIfAborted();
           await state.writeConfig(cfg);
           signal.throwIfAborted();
@@ -513,7 +513,7 @@ describe("Gateway concurrent HTTP streams", () => {
                 headers: {
                   authorization: `Bearer ${token}`,
                   "content-type": "application/json",
-                  "x-o-session-key": item.sessionKey,
+                  "x-aurotrone-session-key": item.sessionKey,
                 },
                 body: JSON.stringify(body),
                 signal: abort.signal,

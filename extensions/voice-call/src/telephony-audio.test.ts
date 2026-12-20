@@ -1,4 +1,4 @@
-import { convertPcmToMulaw8k } from "o/plugin-sdk/realtime-voice";
+import { convertPcmToMulaw8k } from "aurotrone/plugin-sdk/realtime-voice";
 import { describe, expect, it } from "vitest";
 
 function makeSinePcm(

@@ -8,12 +8,12 @@ import { extractBuiltTemplateArtifact } from "./project-build.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const { tempRoot } = vi.hoisted(() => ({ tempRoot: { shared: "", private: "" } }));
 
-vi.mock("../infra/tmp-o-dir.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../infra/tmp-o-dir.js")>();
+vi.mock("../infra/tmp-aurotrone-dir.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../infra/tmp-aurotrone-dir.js")>();
   return {
     ...actual,
-    resolvePreferredOTmpDir: () =>
-      actual.resolvePreferredOTmpDir({
+    resolvePreferredAurotroneTmpDir: () =>
+      actual.resolvePreferredAurotroneTmpDir({
         preferredDir: tempRoot.private,
         tmpdir: () => tempRoot.shared,
       }),
@@ -25,10 +25,10 @@ afterEach(() => vi.unstubAllEnvs());
 it.runIf(process.platform !== "win32")(
   "extracts and disposes an artifact when the system temp directory is shared",
   async () => {
-    tempRoot.shared = tempDirs.make("o-template-shared-temp-");
+    tempRoot.shared = tempDirs.make("aurotrone-template-shared-temp-");
     tempRoot.private = path.join(tempRoot.shared, "aurotrone");
     await fs.chmod(tempRoot.shared, 0o1777);
-    const source = tempDirs.make("o-template-artifact-source-");
+    const source = tempDirs.make("aurotrone-template-artifact-source-");
     await fs.mkdir(path.join(source, "package"));
     await fs.writeFile(path.join(source, "package", "AURO.md"), "artifact content");
     const artifact = path.join(source, "template.tgz");

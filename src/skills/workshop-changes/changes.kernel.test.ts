@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   listWorkshopChangesInDatabase,
   readWorkshopActivityInDatabase,
@@ -21,9 +21,9 @@ const change = (id: string, createdAtMs: number): WorkshopChange => ({
 
 describe("workshop change storage", () => {
   it("orders timestamp ties by the portable cursor and reuses a deleted maximum", async () => {
-    const state = await createOTestState({ layout: "state-only" });
+    const state = await createAurotroneTestState({ layout: "state-only" });
     try {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const { db } = database;
       for (const id of ["first", "second"]) {
         runSqliteImmediateTransactionSync(db, () =>
@@ -52,9 +52,9 @@ describe("workshop change storage", () => {
   });
 
   it("updates activity per live skill without regressing on an older timestamp", async () => {
-    const state = await createOTestState({ layout: "state-only" });
+    const state = await createAurotroneTestState({ layout: "state-only" });
     try {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const { db } = database;
       const record = (row: WorkshopChange) =>
         runSqliteImmediateTransactionSync(db, () => recordWorkshopChangeInDatabase(database, row));
@@ -72,9 +72,9 @@ describe("workshop change storage", () => {
   });
 
   it("retains committed changes after a failed first append and reuses admitted schema", async () => {
-    const state = await createOTestState({ layout: "state-only" });
+    const state = await createAurotroneTestState({ layout: "state-only" });
     try {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const { db } = database;
       db.exec("DROP TABLE IF EXISTS skill_workshop_changes");
       expect(listWorkshopChangesInDatabase(db, { agentId: "main", limit: 10 })).toEqual([]);

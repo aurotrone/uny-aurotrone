@@ -22,8 +22,8 @@ const ARTIFACT_ID = "789";
 const ARTIFACT_NAME = "docker-e2e-shared-images-release-aabbccddeeff-123456-2";
 const ARTIFACT_RUN_ATTEMPT = "2";
 const ARTIFACT_RUN_ID = "123456";
-const CRON_REQUESTER_IMAGE = `o-cron-requester-browser:${"e".repeat(64)}`;
-const IMAGE_REFS = ["o-docker-e2e-bare:pkg-test", "o-docker-e2e-functional:pkg-test"];
+const CRON_REQUESTER_IMAGE = `aurotrone-cron-requester-browser:${"e".repeat(64)}`;
+const IMAGE_REFS = ["aurotrone-docker-e2e-bare:pkg-test", "aurotrone-docker-e2e-functional:pkg-test"];
 
 function imageId(ref: string): string {
   return `sha256:${createHash("sha256").update(ref).digest("hex")}`;
@@ -128,7 +128,7 @@ function expectRejectedUpload(
 }
 
 function createFixture() {
-  const root = temps.make("o-shared-image-artifact-");
+  const root = temps.make("aurotrone-shared-image-artifact-");
   const bin = join(root, "bin");
   const artifactDir = join(root, "artifact");
   const dockerLog = join(root, "docker.log");
@@ -229,7 +229,7 @@ if (tool === "docker") {
     FAKE_GH_STATE: ghState,
     FAKE_SLEEP_LOG: sleepLog,
     GH_TOKEN: "test-token",
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_RUN_ATTEMPT: "2",
     GITHUB_RUN_ID: "123456",
     PATH: `${bin}:${process.env.PATH ?? ""}`,
@@ -273,14 +273,14 @@ function expectRejectedLoad(
 
 describe("shared Docker image artifacts", () => {
   it("prevents shared image preparation from writing Actions caches", () => {
-    const job = readWorkflow(".github/workflows/o-live-and-e2e-checks-reusable.yml").jobs
+    const job = readWorkflow(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml").jobs
       .prepare_docker_e2e_image;
     expect(job["cache-mode"]).toBe("read");
   });
 
   it("requires the browser image only for executing cron requester lanes", () => {
     const steps: WorkflowStep[] = readWorkflow(
-      ".github/workflows/o-live-and-e2e-checks-reusable.yml",
+      ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
     ).jobs.prepare_docker_e2e_image.steps;
     const command = expectDefined(
       requiredWorkflowStep(steps, "Plan Docker E2E images").run,
@@ -292,7 +292,7 @@ describe("shared Docker image artifacts", () => {
       ["", "false", "1"],
       ["", "true", "1"],
     ] as const) {
-      const root = temps.make("o-cron-requester-image-plan-");
+      const root = temps.make("aurotrone-cron-requester-image-plan-");
       symlinkSync(resolve("."), join(root, ".release-harness"), "dir");
       const output = join(root, "output");
       const result = spawnSync("bash", ["-ec", command], {
@@ -305,8 +305,8 @@ describe("shared Docker image artifacts", () => {
           INCLUDE_RELEASE_PATH_SUITES: "true",
           INCLUDE_OPENWEBUI: "false",
           RELEASE_TEST_PROFILE: "full",
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@2026.12.7",
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "o@2026.12.7",
+          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.12.7",
+          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "aurotrone@2026.12.7",
           AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "cron-requester-admission",
           GITHUB_OUTPUT: output,
         },
@@ -318,7 +318,7 @@ describe("shared Docker image artifacts", () => {
 
   it("rejects unsupported cron requester image sources before preparation", () => {
     const steps: WorkflowStep[] = readWorkflow(
-      ".github/workflows/o-live-and-e2e-checks-reusable.yml",
+      ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
     ).jobs.prepare_docker_e2e_image.steps;
     const refusal = requiredWorkflowStep(steps, "Validate cron requester image source");
     expect(steps.indexOf(refusal)).toBeLessThan(
@@ -351,7 +351,7 @@ describe("shared Docker image artifacts", () => {
 
   it("transports the selected cron requester image through the strict archive owner", () => {
     const workflow = readFileSync(
-      resolve(".github/workflows/o-live-and-e2e-checks-reusable.yml"),
+      resolve(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml"),
       "utf8",
     );
     const expectedRefs = [...IMAGE_REFS, CRON_REQUESTER_IMAGE];
@@ -398,7 +398,7 @@ describe("shared Docker image artifacts", () => {
     mkdirSync(harnessScripts, { recursive: true });
     copyFileSync(HELPER, join(harnessScripts, "shared-image-artifact.sh"));
     const workflow = readFileSync(
-      resolve(".github/workflows/o-live-and-e2e-checks-reusable.yml"),
+      resolve(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml"),
       "utf8",
     );
     const expiry = expectDefined(
@@ -556,7 +556,7 @@ describe("shared Docker image artifacts", () => {
     }
     expectRejectedLoad(fixture, expectedArchiveEnv(fixture), "image ref 1", [
       expectDefined(IMAGE_REFS[0], "first shared Docker image reference"),
-      "o-docker-e2e-functional:wrong",
+      "aurotrone-docker-e2e-functional:wrong",
     ]);
 
     const archivePath = join(fixture.artifactDir, "shared-images.tar.zst");

@@ -26,9 +26,9 @@ vi.mock("../../components/board/board-view.tsx", () => {
   lazyMocks.boardImportAttempts += 1;
   return {
     BoardView: () => (
-      <o-board-view>
+      <aurotrone-board-view>
         <input aria-label="Board draft" />
-      </o-board-view>
+      </aurotrone-board-view>
     ),
   };
 });
@@ -42,9 +42,9 @@ vi.mock("./components/chat-files-panel.tsx", () => {
         throw new Error("File renderer unavailable");
       }
       return (
-        <o-chat-files-panel>
+        <aurotrone-chat-files-panel>
           <input aria-label="Files draft" />
-        </o-chat-files-panel>
+        </aurotrone-chat-files-panel>
       );
     },
   };
@@ -179,7 +179,7 @@ describe("chat pane lazy sidebar failures", () => {
     expect(placeholders.map((panel) => panel.getAttribute("data-region"))).toEqual(["main"]);
     expect(
       placeholders[0]
-        ?.querySelector("o-panel-loading-skeleton")
+        ?.querySelector("aurotrone-panel-loading-skeleton")
         ?.getAttribute("data-panel-skeleton"),
     ).toBe("board");
     expect(container.querySelector(".sidebar-region__primary")?.getAttribute("data-region")).toBe(

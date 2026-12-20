@@ -1,5 +1,5 @@
 import { createServer, type ServerResponse } from "node:http";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import { TINY_PNG_BASE64 } from "../../../../extensions/qa-lab/api.js";
 import { readMockRequests, useMediaGateway } from "./media-gateway.test-support.js";
@@ -32,7 +32,7 @@ async function startImageProvider() {
   return { baseUrl: listener.url, requests: () => requests, stop: () => listener.stop() };
 }
 
-function configureImageProvider(config: OConfig, baseUrl: string): OConfig {
+function configureImageProvider(config: AurotroneConfig, baseUrl: string): AurotroneConfig {
   const openAiProvider = config.models?.providers?.openai;
   if (!openAiProvider) {
     throw new Error("openai image provider is missing from QA gateway config");

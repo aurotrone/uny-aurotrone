@@ -6,7 +6,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { registerPreparedModelRuntimeClose } from "../agents/prepared-model-runtime.lifecycle.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   getLegacyPluginSdkResourceHost,
@@ -59,8 +59,8 @@ const startupOptions = () => gatewayStartupOptions(token);
 async function configureStartup(
   state: Awaited<ReturnType<typeof createStartupTestState>>,
   port: number,
-  gateway: NonNullable<OConfig["gateway"]> = {},
-  config: OConfig = {},
+  gateway: NonNullable<AurotroneConfig["gateway"]> = {},
+  config: AurotroneConfig = {},
 ) {
   await state.writeConfig({
     ...config,

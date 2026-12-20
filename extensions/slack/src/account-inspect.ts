@@ -1,14 +1,14 @@
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
-import type { SlackAccountConfig } from "o/plugin-sdk/config-contracts";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
+import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeSecretInputString,
   resolveSecretInputString,
-} from "o/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { hasSlackAccountCredentials } from "./account-configured.js";
 import {
   buildSlackAccountSurfaceFields,
@@ -61,7 +61,7 @@ function inspectSlackToken(
 }
 
 export function inspectSlackAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   envBotToken?: string | null;
   envAppToken?: string | null;

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-root=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/o-xcode-trust-test.XXXXXX")
+root=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/aurotrone-xcode-trust-test.XXXXXX")
 cleanup() {
   /bin/rm -rf "$root"
 }

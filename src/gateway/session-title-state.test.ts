@@ -52,7 +52,7 @@ it.each(["fulfilled", "rejected"])(
     expect(
       sessionTitleRequests.isPending({
         ...target,
-        storePath: "/synthetic/agents/main/agent/o-agent.sqlite",
+        storePath: "/synthetic/agents/main/agent/aurotrone-agent.sqlite",
       }),
     ).toBe(true);
     expect(

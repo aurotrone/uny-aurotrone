@@ -25,9 +25,9 @@ import {
   sessionChanges,
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
-import { agentDatabaseBorrowers } from "../../state/o-agent-db-borrower.js";
-import { registerOAgentDatabaseReadCandidateResource } from "../../state/o-agent-db-resources.js";
-import { getOAgentDatabaseIfOpen } from "../../state/o-agent-db.js";
+import { agentDatabaseBorrowers } from "../../state/aurotrone-agent-db-borrower.js";
+import { registerAurotroneAgentDatabaseReadCandidateResource } from "../../state/aurotrone-agent-db-resources.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
 import { readSessionEntryCreatedEntry } from "./session-accessor.sqlite-entry-cache-publication-state.js";
 import { assertSessionEntryCreationPublication } from "./session-accessor.sqlite-entry-cache-publication.js";
 import {
@@ -249,7 +249,7 @@ async function prepareSessionGenerationLease(
       paths.add(path.resolve(candidate.physicalPath));
       for (const pathname of new Set([candidate.path, candidate.physicalPath])) {
         releases.push(
-          registerOAgentDatabaseReadCandidateResource({
+          registerAurotroneAgentDatabaseReadCandidateResource({
             ...candidate,
             path: pathname,
             revoke,
@@ -322,7 +322,7 @@ async function prepareSessionGenerationLease(
           });
           releases.push(prepared.release);
           const nativeOptions = { ...read!.database, path: source.path };
-          let native = getOAgentDatabaseIfOpen(nativeOptions);
+          let native = getAurotroneAgentDatabaseIfOpen(nativeOptions);
           let nativeRevision = native && readSqliteNativeMutationRevision(native.db);
           const schemaChanged = () => {
             diag.flip("schema-invalidated");
@@ -346,7 +346,7 @@ async function prepareSessionGenerationLease(
             return native;
           };
           assertNativeCurrent = (current) => {
-            observeNativeHandle(getOAgentDatabaseIfOpen(nativeOptions));
+            observeNativeHandle(getAurotroneAgentDatabaseIfOpen(nativeOptions));
             if (!native) {
               return;
             }

@@ -1,4 +1,4 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const events: string[] = [];
@@ -59,8 +59,8 @@ vi.mock("../../identity.js", async (importOriginal) => ({
   getSenderIdentity: () => ({ e164: "+15550000002", name: "Alice" }),
 }));
 
-vi.mock("o/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/routing")>()),
+vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
   buildGroupHistoryKey: () => "group-key",
   resolveAgentRoute: () => ({
     agentId: "main",

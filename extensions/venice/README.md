@@ -10,4 +10,4 @@ aurotrone plugins install @aurotrone/venice-provider
 
 ## Docs
 
-See `docs/providers/venice.md` in the Aurotrone repository, or the published docs at `https://docs.o.ai/providers/venice`.
+See `docs/providers/venice.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/providers/venice`.

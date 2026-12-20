@@ -3,9 +3,9 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import type { BackupManifest } from "../commands/backup-verify-manifest.js";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { buildBackupArchivePath } from "./backup-archive-path-policy.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import { readIndependentClientCredentialSource } from "./client-credential-native-bootstrap.js";
@@ -373,7 +373,7 @@ export function prepareUpdateClientCredentialRestore(options: {
   env: NodeJS.ProcessEnv;
 }): (() => void) | undefined {
   const sharedPath = resolvePathViaExistingAncestorSync(
-    resolveOStateSqlitePath(options.env),
+    resolveAurotroneStateSqlitePath(options.env),
   );
   const localPath = resolvePathViaExistingAncestorSync(
     resolveClientCredentialStorePath(options.env),

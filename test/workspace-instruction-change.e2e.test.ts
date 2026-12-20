@@ -37,7 +37,7 @@ it.each<FakeTransport>(["anthropic-messages", "openai-responses"])(
   "%s delivers an edited workspace rule as a history update without changing the prefix",
   { timeout: 240_000 },
   async (api) => {
-    const fixture = await createFixture("o-instruction-change-", TOKEN);
+    const fixture = await createFixture("aurotrone-instruction-change-", TOKEN);
     const requests: WireRequest[] = [];
     let ordinal = 0;
     const server = createServer((request, response) => {

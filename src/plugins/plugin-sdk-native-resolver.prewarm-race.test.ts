@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createPluginModuleLoader } from "./loader-module-runtime.js";
 import { resetPluginCache } from "./plugin-cache.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
-import { installOPluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
+import { installAurotronePluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
 import { writeArtifact as writeFile } from "./public-surface.test-support.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";
 import { createPluginRecord } from "./status.test-fixtures.js";
@@ -36,14 +36,14 @@ function tempRoot(prefix: string) {
 type SdkModule = { value: string };
 
 function racingFixture(sdkSource: string, sdkImport: "alias" | "host") {
-  const root = tempRoot("o-prewarm-race-");
+  const root = tempRoot("aurotrone-prewarm-race-");
   fs.mkdirSync(path.join(root, "extensions"));
   writeFile(
     path.join(root, "package.json"),
     JSON.stringify({
       name: "aurotrone",
       type: "module",
-      bin: { aurotrone: "./o.mjs" },
+      bin: { aurotrone: "./aurotrone.mjs" },
       exports: { "./plugin-sdk/used": "./dist/plugin-sdk/used.js" },
     }),
   );
@@ -54,11 +54,11 @@ function racingFixture(sdkSource: string, sdkImport: "alias" | "host") {
   writeFile(path.join(pluginDir, "package.json"), JSON.stringify({ name: "external-fixture" }));
   writeFile(
     path.join(pluginDir, "lazy.cjs"),
-    'module.exports = require("o/plugin-sdk/used");',
+    'module.exports = require("aurotrone/plugin-sdk/used");',
   );
   const entry = writeFile(
     path.join(pluginDir, "index.cjs"),
-    'module.exports = { start: () => import("o/plugin-sdk/used"), lazy: () => import("./lazy.cjs") };',
+    'module.exports = { start: () => import("aurotrone/plugin-sdk/used"), lazy: () => import("./lazy.cjs") };',
   );
   const record = createPluginRecord({
     id: "external",
@@ -74,7 +74,7 @@ function racingFixture(sdkSource: string, sdkImport: "alias" | "host") {
   ) as { start: () => Promise<SdkModule>; lazy: () => Promise<{ default: SdkModule }> };
   let start = plugin.start;
   if (sdkImport === "host") {
-    installOPluginSdkNativeResolver({
+    installAurotronePluginSdkNativeResolver({
       pluginModulePath: entry,
       devSourceRoot: root,
       pluginSdkResolution: "dist",
@@ -86,7 +86,7 @@ function racingFixture(sdkSource: string, sdkImport: "alias" | "host") {
     start = (requireFixture(host) as { start: () => Promise<SdkModule> }).start;
   }
   const unrelated = writeFile(
-    path.join(tempRoot("o-prewarm-unrelated-"), "importer.cjs"),
+    path.join(tempRoot("aurotrone-prewarm-unrelated-"), "importer.cjs"),
     "module.exports = (url) => import(url);",
   );
   const importUnrelated = requireFixture(unrelated) as (url: string) => Promise<SdkModule>;

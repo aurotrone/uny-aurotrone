@@ -360,8 +360,8 @@ export async function finalizeChatSendDispatchedReplies(
         if (params.commandText !== undefined && message && appended.messageId) {
           message = {
             ...message,
-            __o: {
-              ...asOptionalRecord(message["__o"]),
+            __aurotrone: {
+              ...asOptionalRecord(message["__aurotrone"]),
               id: appended.messageId,
             },
           };
@@ -383,7 +383,7 @@ export async function finalizeChatSendDispatchedReplies(
               : {}),
           ...(fallbackText ? { text: fallbackText } : {}),
           timestamp: Date.now(),
-          ...(ttsSupplementMarker ? { oTtsSupplement: ttsSupplementMarker } : {}),
+          ...(ttsSupplementMarker ? { aurotroneTtsSupplement: ttsSupplementMarker } : {}),
           stopReason,
           usage: { input: 0, output: 0, totalTokens: 0 },
         };

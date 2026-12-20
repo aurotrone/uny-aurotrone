@@ -5,14 +5,14 @@ import { setPreparedModelRuntimeStartupStatus } from "../../agents/prepared-mode
 import { createGatewayHostLifecycle } from "../../cli/gateway-cli/host-lifecycle.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as childRuntime from "../../infra/child-runtime-viability.js";
 import { beginLifecycleWriteCustody } from "../../infra/lifecycle-write-custody.js";
 import { recordStartupMigrationWarnings } from "../../infra/state-migrations.messages.js";
 import { withStateDirEnv } from "../../test-helpers/state-dir-env.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { HealthSummary, ReadinessChecker } from "../health/types.js";
 import type { GatewayHostLifecycle } from "../server-public.js";
 import * as processVitals from "../server/process-vitals.js";
@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 async function callStatus(
-  config: OConfig,
+  config: AurotroneConfig,
   scopes = ["operator.read"],
   options: { includeCliProjection?: boolean } = {},
   hostLifecycle?: GatewayHostLifecycle,
@@ -50,7 +50,7 @@ async function callStatus(
   return result;
 }
 
-function statusConfig(stateDir: string, agents: OConfig["agents"]): OConfig {
+function statusConfig(stateDir: string, agents: AurotroneConfig["agents"]): AurotroneConfig {
   return {
     agents,
     session: { store: path.join(stateDir, "agents", "{agentId}", "sessions.json") },
@@ -156,8 +156,8 @@ describe("Gateway status owner routing", () => {
   });
 
   it("omits an agent deleted while the final worker-pool read is pending", async () => {
-    await withOTestState({ label: "status-worker-pool-publication" }, async (state) => {
-      const config: OConfig = {
+    await withAurotroneTestState({ label: "status-worker-pool-publication" }, async (state) => {
+      const config: AurotroneConfig = {
         agents: { ownership: "explicit", entries: { deleting: {}, survivor: {} } },
       };
       for (const id of ["deleting", "survivor"]) {
@@ -200,7 +200,7 @@ describe("Gateway status owner routing", () => {
   });
 
   it("reports only the current host's recorded shutdown budget and resident PID", async () => {
-    await withStateDirEnv("o-gateway-budget-status-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-gateway-budget-status-", async ({ stateDir }) => {
       const config = {
         agents: { entries: { main: {} } },
         session: { store: path.join(stateDir, "sessions.json") },
@@ -243,7 +243,7 @@ describe("Gateway status owner routing", () => {
   it.each(["status", "cached health", "refreshed health"] as const)(
     "reports current model acquisition and recovery through %s",
     async (surface) => {
-      await withStateDirEnv("o-gateway-model-status-", async ({ stateDir }) => {
+      await withStateDirEnv("aurotrone-gateway-model-status-", async ({ stateDir }) => {
         const config = statusConfig(stateDir, { entries: { main: {}, second: {} } });
         const degraded = {
           degraded: true,
@@ -274,7 +274,7 @@ describe("Gateway status owner routing", () => {
   it.each(["status", "cached health", "refreshed health"] as const)(
     "keeps the runtime path private while reporting availability on %s",
     async (surface) => {
-      await withStateDirEnv("o-gateway-runtime-visibility-", async ({ stateDir }) => {
+      await withStateDirEnv("aurotrone-gateway-runtime-visibility-", async ({ stateDir }) => {
         const removed = { execPath: "/fixture/private-runtime/node", available: false };
         vi.spyOn(childRuntime, "prepareChildRuntimeViability").mockResolvedValue({
           publish: () => removed,
@@ -313,7 +313,7 @@ describe("Gateway status owner routing", () => {
   it.each([false, true])(
     "uses live event-loop diagnostics without changing the published sample (reset=%s)",
     async (reset) => {
-      await withStateDirEnv("o-gateway-health-diagnostics-", async ({ stateDir }) => {
+      await withStateDirEnv("aurotrone-gateway-health-diagnostics-", async ({ stateDir }) => {
         const initial = {
           degraded: false,
           degradedSinceMs: null,
@@ -346,7 +346,7 @@ describe("Gateway status owner routing", () => {
   );
 
   it("projects requested CLI facts without choosing a fleet owner or widening read scopes", async () => {
-    await withStateDirEnv("o-gateway-cli-status-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-gateway-cli-status-", async ({ stateDir }) => {
       const config = {
         ...statusConfig(stateDir, {
           ownership: "explicit",
@@ -354,7 +354,7 @@ describe("Gateway status owner routing", () => {
         }),
         update: { channel: "beta" },
         plugins: { slots: { memory: "none" } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
 
       const ordinary = await callStatus(config);
       expect(ordinary).not.toHaveProperty("cliProjection");
@@ -388,7 +388,7 @@ describe("Gateway status owner routing", () => {
   });
 
   it("restricts startup migration details to admins while retaining the reader's repair hint", async () => {
-    await withStateDirEnv("o-gateway-startup-warning-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-gateway-startup-warning-", async ({ stateDir }) => {
       const config = statusConfig(stateDir, { entries: { main: {} } });
       const warning = `EACCES: permission denied, open '${path.join(stateDir, "private-bindings.json")}'`;
       const hint =
@@ -405,7 +405,7 @@ describe("Gateway status owner routing", () => {
   });
 
   it("reports process memory and worker pools", async () => {
-    await withStateDirEnv("o-gateway-status-vitals-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-gateway-status-vitals-", async ({ stateDir }) => {
       vi.spyOn(process, "memoryUsage").mockReturnValue({
         rss: 5120,
         heapUsed: 3072,

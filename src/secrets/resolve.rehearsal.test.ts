@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import { resolveAndApplySecretAssignments } from "./runtime-owner-assignments.js";
@@ -13,7 +13,7 @@ it("keeps an unavailable provider cold only in the complete private rehearsal", 
   const root = dirs.make("secret-rehearsal-");
   const ref = { source: "exec", provider: "vault", id: "op://fixture/key" } as const;
   const target: Record<string, unknown> = { apiKey: ref };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     secrets: {
       providers: { vault: { source: "exec", command: path.join(root, "missing-resolver") } },
     },
@@ -82,7 +82,7 @@ it("keeps malformed SecretRefs fatal during rehearsal", async () => {
       serviceRepairPolicy: "external",
     }),
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     secrets: {
       providers: { vault: { source: "exec", command: path.join(root, "missing-resolver") } },
     },

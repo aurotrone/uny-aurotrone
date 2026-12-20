@@ -51,7 +51,7 @@ function createFixture() {
     ...snapshot,
     hello: {
       ...snapshot.hello,
-      features: { methods: ["o.setup.detect", "o.setup.verify"] },
+      features: { methods: ["aurotrone.setup.detect", "aurotrone.setup.verify"] },
     },
   };
   publishGatewaySnapshot(connectedSnapshot);
@@ -64,7 +64,7 @@ function createFixture() {
         phase,
         hello: phase === "connected" ? { ...connectedSnapshot.hello } : null,
       }),
-    detectCalls: () => callsFor(request, "o.setup.detect"),
+    detectCalls: () => callsFor(request, "aurotrone.setup.detect"),
   };
 }
 
@@ -100,7 +100,7 @@ describe("ModelSetupPage detection ownership", () => {
       const warnings = vi.spyOn(console, "warn");
       const { context, request, setGatewayPhase, detectCalls } = fixture;
       request.mockImplementation(async (method) =>
-        method === "o.setup.detect" ? detection : {},
+        method === "aurotrone.setup.detect" ? detection : {},
       );
       if (ready === "gateway") {
         setGatewayPhase("reconnecting");
@@ -133,7 +133,7 @@ describe("ModelSetupPage detection ownership", () => {
       return stale.promise;
     });
     request.mockImplementation(async (method) =>
-      method === "o.setup.detect"
+      method === "aurotrone.setup.detect"
         ? {
             ...detection,
             candidates: [candidate("openai-api-key", "provider/current-model", true)],
@@ -197,7 +197,7 @@ describe("ModelSetupPage detection ownership", () => {
     let oldWizardSignal: AbortSignal | undefined;
     let nextCalls = 0;
     request.mockImplementation(async (method, _params, options) => {
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return running;
       }
       if (method === "wizard.next") {
@@ -220,13 +220,13 @@ describe("ModelSetupPage detection ownership", () => {
       if (method === "config.get") {
         return sourceConfigSnapshot();
       }
-      return method === "o.setup.detect" ? detection : {};
+      return method === "aurotrone.setup.detect" ? detection : {};
     });
     const page = await mountPage(context);
     await waitForElement(page, '[data-auth-choice="provider-auth"]');
     authButton(page, "provider-auth")!.click();
     await vi.waitFor(() => expect(oldWizardSignal).toBeInstanceOf(AbortSignal));
-    const start = request.mock.calls.find(([method]) => method === "o.setup.auth.start")!;
+    const start = request.mock.calls.find(([method]) => method === "aurotrone.setup.auth.start")!;
 
     setGatewayPhase("reconnecting");
     setGatewayPhase("connected");
@@ -237,7 +237,7 @@ describe("ModelSetupPage detection ownership", () => {
       );
     });
     expect(oldWizardSignal?.aborted).toBe(true);
-    expect(callsFor(request, "o.setup.auth.start")).toHaveLength(1);
+    expect(callsFor(request, "aurotrone.setup.auth.start")).toHaveLength(1);
     expect(callsFor(request, "wizard.cancel")).toHaveLength(0);
     expect(request.mock.calls.findLast(([method]) => method === "wizard.next")?.[1]).toEqual({
       sessionId: (start[1] as { sessionId: string }).sessionId,

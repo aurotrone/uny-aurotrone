@@ -1,17 +1,17 @@
 import type { Message } from "grammy/types";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig, TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createPluginStateKeyedStoreV2ForTests,
   executeSqliteQuerySync,
   getNodeSqliteKysely,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   resetPluginStateStoreForTests,
-  type OStateKyselyDatabaseForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+  type AurotroneStateKyselyDatabaseForTests,
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createTelegramMessageContextRuntime,
@@ -40,12 +40,12 @@ const TOPIC_ID = 77;
 let storeScopeId = 0;
 
 const resolveStorePathMock = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/session-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/session-store-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>()),
   resolveStorePath: resolveStorePathMock,
 }));
 
-function createRuntime(cfg: OConfig = {}, accountId = "default") {
+function createRuntime(cfg: AurotroneConfig = {}, accountId = "default") {
   const runtime = createTelegramMessageContextRuntime({
     cfg,
     accountId,
@@ -73,7 +73,7 @@ function createRuntime(cfg: OConfig = {}, accountId = "default") {
 
 function isolateStoreScope() {
   resolveStorePathMock.mockReturnValue(
-    `/tmp/o-telegram-thread-recovery-${++storeScopeId}/store.json`,
+    `/tmp/aurotrone-telegram-thread-recovery-${++storeScopeId}/store.json`,
   );
 }
 
@@ -108,7 +108,7 @@ describe("resolveCachedMessageThreadSpec", () => {
   it("keeps account cache ownership separate from a topic-routed session owner", async () => {
     const resolveStorePath = resolveStorePathMock.mockImplementation(
       (_store?: string, options?: { agentId?: string }) =>
-        `/tmp/o-telegram-owner-${options?.agentId}.json`,
+        `/tmp/aurotrone-telegram-owner-${options?.agentId}.json`,
     );
     const cfg = {
       agents: {
@@ -116,7 +116,7 @@ describe("resolveCachedMessageThreadSpec", () => {
         entries: { main: {}, ops: {}, research: {} },
       },
       bindings: [{ agentId: "main", match: { channel: "telegram", accountId: "*" } }],
-    } as OConfig;
+    } as AurotroneConfig;
     createRuntime(cfg, "primary");
     const sessionRuntime = createTelegramMessageSessionRuntime({
       accountId: "primary",
@@ -137,7 +137,7 @@ describe("resolveCachedMessageThreadSpec", () => {
     ]);
     expect(session).toMatchObject({
       agentId: "research",
-      storePath: "/tmp/o-telegram-owner-research.json",
+      storePath: "/tmp/aurotrone-telegram-owner-research.json",
     });
     expect(session.sessionKey).toContain("agent:research:");
   });
@@ -179,7 +179,7 @@ describe("automatic Telegram retained history workload", () => {
   const scope = resolveTelegramMessageCacheScope(storePath);
   const keyPrefix = `${resolveTelegramMessageCachePersistentScopeKey(scope)}:${accountId}:${chatId}:`;
   const date = 1_736_380_800;
-  let state: OTestState;
+  let state: AurotroneTestState;
   let reads = emptyReads();
 
   function archivedMessage(messageId: number): Message {
@@ -200,7 +200,7 @@ describe("automatic Telegram retained history workload", () => {
   }
 
   function historyRuntime(telegramCfg: TelegramAccountConfig = { groupPolicy: "open" }) {
-    const cfg: OConfig = { channels: { telegram: telegramCfg } };
+    const cfg: AurotroneConfig = { channels: { telegram: telegramCfg } };
     resolveStorePathMock.mockReturnValue(storePath);
     return {
       runtime: createRuntime(cfg, accountId),
@@ -218,14 +218,14 @@ describe("automatic Telegram retained history workload", () => {
   }
 
   beforeAll(async () => {
-    closeOStateDatabaseForTest();
-    state = await createOTestState({
+    closeAurotroneStateDatabaseForTest();
+    state = await createAurotroneTestState({
       label: "telegram-automatic-history",
       layout: "state-only",
     });
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     const kysely =
-      getNodeSqliteKysely<Pick<OStateKyselyDatabaseForTests, "plugin_state_entries">>(db);
+      getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabaseForTests, "plugin_state_entries">>(db);
     for (let offset = 0; offset < archiveSize; offset += 512) {
       const rows = Array.from({ length: Math.min(512, archiveSize - offset) }, (_, index) => {
         const messageId = offset + index + 1;
@@ -284,7 +284,7 @@ describe("automatic Telegram retained history workload", () => {
 
   afterAll(async () => {
     resetPluginStateStoreForTests();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await state.cleanup();
   });
 
@@ -355,12 +355,12 @@ describe("automatic Telegram retained history workload", () => {
 
 describe("Telegram same-turn reset context", () => {
   it("keeps soft-reset context but drops a hard reset in group chats", async () => {
-    const cfg: OConfig = { channels: { telegram: { groupPolicy: "open" } } };
+    const cfg: AurotroneConfig = { channels: { telegram: { groupPolicy: "open" } } };
     const previous = {
       ...forumMessage(100),
       chat: { id: 7, type: "group", title: "Room" },
     } satisfies Message;
-    for (const text of ["/new", "/reset@o_bot", "/reset soft continue"]) {
+    for (const text of ["/new", "/reset@aurotrone_bot", "/reset soft continue"]) {
       isolateStoreScope();
       const runtime = createRuntime(cfg);
       await runtime.recordMessageForReplyChain(previous);

@@ -47,4 +47,4 @@ review. The run ending or a new user message cancels its review. Gateway info
 logs record review token usage, whether a correction was steered, and each
 cancelled review with its reason and running time.
 
-Docs: https://docs.o.ai/plugins/reference/advisor
+Docs: https://docs.aurotrone.ai/plugins/reference/advisor

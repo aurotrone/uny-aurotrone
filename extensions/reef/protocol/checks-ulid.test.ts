@@ -42,7 +42,7 @@ it.each([
         "github.com.example.org",
         "github.com@evil.example",
         "example.org",
-      ].map((host) => `https://${host}/o/o/commit/${hash}`),
+      ].map((host) => `https://${host}/aurotrone/aurotrone/commit/${hash}`),
       ...["?next=", "#", "?next='", "#'"].map((suffix) => `https://example.org/${suffix}${commit}`),
       `_https://example.org/?next=${commit}/file_`,
       ...["1", "."].map((prefix) => `${prefix}https://example.org/?next=${commit}`),
@@ -60,7 +60,7 @@ it.each([
   [
     "known credentials throughout GitHub URLs",
     [
-      `https://github.com/o/${token}/commit/${hash}`,
+      `https://github.com/aurotrone/${token}/commit/${hash}`,
       `https://github.com/aurotrone/aurotrone/commit/${token}`,
       `https://github.com/aurotrone/aurotrone/blob/${hash}/${token}`,
       `https://github.com/aurotrone/aurotrone/commit/${hash}?token=${token}`,

@@ -1,18 +1,18 @@
 import { inspect } from "node:util";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AudioTranscriptionRequest } from "o/plugin-sdk/media-understanding";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { withEnvAsync } from "o/plugin-sdk/test-env";
+import type { AudioTranscriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import {
   createRequestCaptureJsonFetch,
   installPinnedHostnameTestHooks,
-} from "o/plugin-sdk/test-media-understanding";
+} from "aurotrone/plugin-sdk/test-media-understanding";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openaiMediaUnderstandingProvider } from "./media-understanding-provider.js";
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: vi.fn(),
 }));
 const authMocks = { resolve: vi.mocked(resolveApiKeyForProvider) };
@@ -65,8 +65,8 @@ describe("provider-owned audio transcription", () => {
     ["whisper-1", "backup"],
   ] as const)("honors the cooldown only for transcription model %s", async (model, expected) => {
     const realAuth = await vi.importActual<
-      typeof import("o/plugin-sdk/provider-auth-runtime")
-    >("o/plugin-sdk/provider-auth-runtime");
+      typeof import("aurotrone/plugin-sdk/provider-auth-runtime")
+    >("aurotrone/plugin-sdk/provider-auth-runtime");
     const store: AuthProfileStore = {
       version: 1,
       profiles: {
@@ -337,9 +337,9 @@ describe("provider-owned audio transcription", () => {
           { withPluginRuntimeRegistryScope },
           { default: plugin },
         ] = await Promise.all([
-          import("o/plugin-sdk/plugin-test-contracts"),
-          import("o/plugin-sdk/plugin-test-runtime"),
-          import("o/plugin-sdk/channel-test-helpers"),
+          import("aurotrone/plugin-sdk/plugin-test-contracts"),
+          import("aurotrone/plugin-sdk/plugin-test-runtime"),
+          import("aurotrone/plugin-sdk/channel-test-helpers"),
           import("./index.js"),
         ]);
         const cfg = makeConfig(apiKey, "https://api.openai.com/v1", [
@@ -361,8 +361,8 @@ describe("provider-owned audio transcription", () => {
           registerMediaUnderstandingProvider: api.registerMediaUnderstandingProvider,
         });
         const realAuth = await vi.importActual<
-          typeof import("o/plugin-sdk/provider-auth-runtime")
-        >("o/plugin-sdk/provider-auth-runtime");
+          typeof import("aurotrone/plugin-sdk/provider-auth-runtime")
+        >("aurotrone/plugin-sdk/provider-auth-runtime");
         const store: AuthProfileStore = {
           version: 1,
           profiles: {

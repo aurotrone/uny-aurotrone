@@ -5,7 +5,7 @@ import { promptYesNo } from "../../cli/prompt.js";
 import { readConfigFileSnapshotForWrite, replaceConfigFile } from "../../config/config.js";
 import { formatConfigIssueLines } from "../../config/issue-format.js";
 import type { AgentModelEntryConfig } from "../../config/types.agent-defaults.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { AuroHubRequestError } from "../../infra/aurohub-client.js";
 import { fetchAuroHubPromotion, type AuroHubPromotion } from "../../infra/aurohub-promotions.js";
 import { enablePluginWithCapabilityConsent } from "../../plugins/enable.js";
@@ -82,7 +82,7 @@ function promotionClaimContract(promotion: AuroHubPromotion): string {
   });
 }
 
-function resolveAuthChoice(promotion: AuroHubPromotion, provider: string, cfg: OConfig) {
+function resolveAuthChoice(promotion: AuroHubPromotion, provider: string, cfg: AurotroneConfig) {
   const authChoiceId = promotion.authChoiceId?.trim();
   if (!authChoiceId) {
     return undefined;
@@ -294,7 +294,7 @@ export async function promosClaimCommand(
       }
       registered.push(key);
     }
-    let next: OConfig = {
+    let next: AurotroneConfig = {
       ...base,
       agents: {
         ...base.agents,

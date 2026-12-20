@@ -3,7 +3,7 @@ import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createSessionGoal, updateSessionGoalStatus } from "../config/sessions/goals.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
@@ -12,7 +12,7 @@ it(
   "keeps ordinary chat independent, and resumes, clears, or finishes a goal on request",
   { timeout: 120_000 },
   async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "goal-tool-resume-clear",
         env: {

@@ -4,12 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 const secretRef = { source: "env", provider: "default", id: "MY_PROVIDER_API_KEY" } as const;
 const key = "fake-canonical-key";
 const stale = "fake-stale-key";
@@ -17,9 +17,9 @@ const migrate = (env: NodeJS.ProcessEnv, prompter = { confirmAutoFix: async () =
   maybeMigrateAuthProfileJsonStoresToSqlite({ cfg: {}, prompter, env });
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-doctor-canonical-api-key-",
+    prefix: "aurotrone-doctor-canonical-api-key-",
     env: {
       AUROTRONE_AGENT_DIR: undefined,
       PI_CODING_AGENT_DIR: undefined,

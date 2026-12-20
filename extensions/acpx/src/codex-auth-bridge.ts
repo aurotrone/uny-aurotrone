@@ -4,8 +4,8 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { tryReadJson } from "@aurotrone/fs-safe/json";
-import { isRecord as isConfigRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { isRecord as isConfigRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { parse as parseToml } from "smol-toml";
 import { buildAdapterWrapperScript } from "./adapter-wrapper-script.js";
 import {
@@ -99,7 +99,7 @@ function buildCodexAcpWrapperScript(installedBinPath?: string): string {
     binName: CODEX_ACP_BIN,
     installedBinPath,
     stderrLogFileNamePrefix: "codex-acp-wrapper.stderr",
-    AurotroneWrapperArgs: [AUROTRONE_CODEX_CONFIG_ARG],
+    openAuroWrapperArgs: [AUROTRONE_CODEX_CONFIG_ARG],
     envSetup: `const codexHome = fileURLToPath(new URL("./codex-home/", import.meta.url));
 const codexAuthPath = fileURLToPath(new URL("./codex-home/auth.json", import.meta.url));
 const codexApiKey = (process.env.CODEX_API_KEY || process.env.OPENAI_API_KEY || "").trim();
@@ -150,11 +150,11 @@ function mergeCodexConfig(base, override) {
   return merged;
 }
 
-const AurotroneCodexConfigs = readOWrapperArgs(
+const openAuroCodexConfigs = readAurotroneWrapperArgs(
   rawConfiguredArgs,
   ${JSON.stringify(AUROTRONE_CODEX_CONFIG_ARG)},
 );
-if (AurotroneCodexConfigs.length > 0) {
+if (openAuroCodexConfigs.length > 0) {
   let existingCodexConfig = {};
   if (typeof env.CODEX_CONFIG === "string" && env.CODEX_CONFIG.trim()) {
     try {
@@ -169,17 +169,17 @@ if (AurotroneCodexConfigs.length > 0) {
       return;
     }
   }
-  for (const AurotroneCodexConfig of AurotroneCodexConfigs) {
+  for (const openAuroCodexConfig of openAuroCodexConfigs) {
     try {
-      const parsedOCodexConfig = JSON.parse(AurotroneCodexConfig);
+      const parsedAurotroneCodexConfig = JSON.parse(openAuroCodexConfig);
       if (
-        !parsedOCodexConfig ||
-        typeof parsedOCodexConfig !== "object" ||
-        Array.isArray(parsedOCodexConfig)
+        !parsedAurotroneCodexConfig ||
+        typeof parsedAurotroneCodexConfig !== "object" ||
+        Array.isArray(parsedAurotroneCodexConfig)
       ) {
         throw new Error("invalid Aurotrone Codex config");
       }
-      existingCodexConfig = mergeCodexConfig(existingCodexConfig, parsedOCodexConfig);
+      existingCodexConfig = mergeCodexConfig(existingCodexConfig, parsedAurotroneCodexConfig);
     } catch {
       console.error("[aurotrone] invalid generated Codex ACP startup config");
       process.exitCode = 1;

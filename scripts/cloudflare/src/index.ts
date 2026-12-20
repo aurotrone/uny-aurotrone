@@ -1,4 +1,4 @@
-export { OContainer } from "./container.js";
+export { AurotroneContainer } from "./container.js";
 
 interface ContainerStub {
   fetch(request: Request): Promise<Response>;
@@ -16,7 +16,7 @@ interface WorkerHandler {
   fetch(request: Request, env: WorkerEnv): Promise<Response>;
 }
 
-const INSTALLATION_INSTANCE = "o-installation";
+const INSTALLATION_INSTANCE = "aurotrone-installation";
 
 const worker: WorkerHandler = {
   async fetch(request, env) {

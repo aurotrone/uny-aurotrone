@@ -48,7 +48,7 @@ function browserCases(
 }
 const png = createSolidPngBuffer(1, 1, { r: 255, g: 255, b: 255 });
 const routeMedia = (page: Page) =>
-  page.route("**/__o__/assistant-media**", (route) =>
+  page.route("**/__aurotrone__/assistant-media**", (route) =>
     route.fulfill({
       contentType: "image/png",
       body: png,
@@ -127,7 +127,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}chat/main`);
         await page.getByText("Browser panel ready.").first().waitFor();
         await openChatSidePanelType(page, "Browser");
-        const panel = page.locator("o-browser-panel:visible");
+        const panel = page.locator("aurotrone-browser-panel:visible");
         await panel.locator(".bp-shot").waitFor();
         const address = panel.getByRole("textbox", { name: "Page address" });
         await expect.poll(() => address.inputValue()).toBe(tab.url);
@@ -184,9 +184,9 @@ suite.define(() => {
         await page.goto(
           `${suite.server.baseUrl}focus/browser?sessionKey=agent%3Amain%3Awork&target=node&node=worker-a&profile=work&targetId=existing`,
         );
-        const panel = page.locator("o-browser-panel");
+        const panel = page.locator("aurotrone-browser-panel");
         await panel.locator('.bp-shot[alt="Selected page"]').waitFor();
-        expect(await page.locator("o-app-shell, o-desktop-panel").count()).toBe(0);
+        expect(await page.locator("aurotrone-app-shell, aurotrone-desktop-panel").count()).toBe(0);
         expect(await panel.getByRole("button", { name: "New tab", exact: true }).count()).toBe(0);
         await page.setViewportSize({ width: 400, height: 400 });
         await panel.locator(".bp-input").click({ position: { x: 20, y: 20 } });
@@ -241,7 +241,7 @@ suite.define(() => {
         await page.goto(
           `${suite.server.baseUrl}focus/browser?sessionKey=agent%3Amain%3Awork&target=host&profile=work&targetId=existing`,
         );
-        const panel = page.locator("o-browser-panel");
+        const panel = page.locator("aurotrone-browser-panel");
         await panel.locator(".bp-shot").waitFor();
         await panel.getByRole("button", { name: "Reload" }).click();
         const alert = panel.getByRole("alert");
@@ -294,7 +294,7 @@ suite.define(() => {
         await page.goto(
           `${suite.server.baseUrl}focus/browser?sessionKey=agent%3Amain%3Awork&target=host&profile=work&targetId=existing`,
         );
-        const panel = page.locator("o-browser-panel");
+        const panel = page.locator("aurotrone-browser-panel");
         await panel.locator('.bp-shot[alt="Design review"]').waitFor();
         const draft = "studio/assets/56f03e68c20240a98eeff51dfa791bc9";
         const address = panel.getByRole("textbox", { name: "Page address" });
@@ -333,7 +333,7 @@ suite.define(() => {
         await page.goto(
           `${suite.server.baseUrl}focus/browser?sessionKey=agent%3Amain%3Awork&target=host&profile=work&targetId=existing`,
         );
-        await page.locator("o-browser-document .connect-splash").waitFor();
+        await page.locator("aurotrone-browser-document .connect-splash").waitFor();
         await gateway.waitForRequest("connect");
         await gateway.resolveDeferred("connect");
         await page
@@ -357,7 +357,7 @@ suite.define(() => {
         });
         expect(ringFits).toBe(true);
         expect(await gateway.getRequests("browser.request")).toEqual([]);
-        expect(await page.locator("o-app-shell, o-desktop-panel").count()).toBe(0);
+        expect(await page.locator("aurotrone-app-shell, aurotrone-desktop-panel").count()).toBe(0);
       },
     );
   });
@@ -442,7 +442,7 @@ suite.define(() => {
           await page.goto(`${suite.server.baseUrl}chat`);
           await page.getByText("History is ready.", { exact: true }).waitFor();
           await expectRequestCountStable(gateway, "browser.request", 0);
-          expect(await page.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await page.locator("aurotrone-browser-tab-card").count()).toBe(0);
           for (const selector of [".chat-activity-group__summary", ".chat-tool-msg-summary"]) {
             for (const summary of await page.locator(selector).all()) {
               if ((await summary.getAttribute("aria-expanded")) !== "true") {
@@ -526,7 +526,7 @@ suite.define(() => {
           await expectToolOutput("live-0", "Live ordinary output 0");
           await expectToolOutput("live-1", "Live ordinary output 1");
           await expectRequestCountStable(gateway, "browser.request", 0);
-          expect(await page.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await page.locator("aurotrone-browser-tab-card").count()).toBe(0);
 
           await openChatSidePanelType(page, "Browser");
           const panel = page.locator("section.bp");
@@ -539,7 +539,7 @@ suite.define(() => {
             "browser",
           );
           await expectToolOutput("live-after-open", "Live output after opening Browser");
-          expect(await page.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await page.locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await panel.locator('.bp-shot[alt="Configured default"]').isVisible()).toBe(true);
           const requests = await browserRequests();
           expect(requests.some((request) => requestPath(request) === "/screenshot")).toBe(true);
@@ -558,7 +558,7 @@ suite.define(() => {
               url: "https://default.example/",
             },
           });
-          expect(await page.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await page.locator("aurotrone-browser-tab-card").count()).toBe(0);
           await expect.poll(() => panel.locator(".bp-profile").textContent()).toBe("managed");
           await expect
             .poll(async () =>
@@ -655,7 +655,7 @@ suite.define(() => {
               .filter((request) => requestPath(request) === "/tabs/focus");
           await page.goto(`${suite.server.baseUrl}chat`);
           await page.getByText("The pages are ready.", { exact: true }).waitFor();
-          expect(await page.locator("o-browser-tab-card").count()).toBe(0);
+          expect(await page.locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await page.locator("section.bp").count()).toBe(0);
           expect(await browserRequests()).toEqual([]);
           const panel = page.locator("section.bp");

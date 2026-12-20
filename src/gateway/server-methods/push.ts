@@ -42,7 +42,7 @@ import {
   setCanonicalUserPreferences,
 } from "../../state/user-preferences.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
-import { prepareDeviceTokenBindingLookup } from "../o-id/device-token-binding.js";
+import { prepareDeviceTokenBindingLookup } from "../aurotrone-id/device-token-binding.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "../operator-role-enforcement.js";
 import { resolveNodePushTransport } from "./node-push-transport.js";
 import { respondError, respondUnavailableOnThrow } from "./response.js";
@@ -286,7 +286,7 @@ export const pushHandlers = {
       await respondUnavailableOnThrow(respond, async () => {
         try {
           const requester = createWebPushRequestGuard(options);
-          const principal = client?.internal?.oIdPrincipal;
+          const principal = client?.internal?.aurotroneIdPrincipal;
           const devicePeer = principal ? await prepareDeviceTokenBindingLookup() : undefined;
           const guard = requester.prepareMutation();
           const assertCurrent = () => {

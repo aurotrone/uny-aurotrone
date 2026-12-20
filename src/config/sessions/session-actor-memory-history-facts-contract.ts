@@ -39,7 +39,7 @@ type Reads = {
         role: "user";
         idempotencyKey: unknown;
         provenance: unknown;
-        __o: { runId: unknown; steerTargetRunId: unknown; idempotencyKey: unknown };
+        __aurotrone: { runId: unknown; steerTargetRunId: unknown; idempotencyKey: unknown };
       };
     }>;
   };

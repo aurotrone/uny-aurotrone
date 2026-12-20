@@ -73,7 +73,7 @@ suite.define(() => {
             .map((request) => asNullableRecord(request.params))
             .filter((params) => params?.source === "activity");
 
-        await page.locator("o-activity-page").getByRole("searchbox").fill("Subagent");
+        await page.locator("aurotrone-activity-page").getByRole("searchbox").fill("Subagent");
         await expect
           .poll(async () =>
             (await activityRequests()).some(

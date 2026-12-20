@@ -1,14 +1,14 @@
 import pLimit from "p-limit";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { WorkerTaskError } from "../infra/worker-task-pool.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import { getExistingOStateSchemaPath } from "./o-state-db-schema-policy.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import { getExistingAurotroneStateSchemaPath } from "./aurotrone-state-db-schema-policy.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
 import {
-  captureOStateReadContext,
-  captureOStateWorkerContext,
-} from "./o-state-worker-context.js";
+  captureAurotroneStateReadContext,
+  captureAurotroneStateWorkerContext,
+} from "./aurotrone-state-worker-context.js";
 import { isProfileDisplayRow } from "./user-profile-display-validation.js";
 import { onUserProfilesChanged, readUserProfileVersion } from "./user-profile-events.js";
 import { profileCatalogPath } from "./user-profile-identity.read.js";
@@ -102,14 +102,14 @@ async function readAvatar<T>(operation: (signal: AbortSignal) => Promise<T>): Pr
 
 export function createProfileAvatarReader(
   profileId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): ProfileAvatarReader {
   const pathname = profileCatalogPath(options);
   const share = !(
     options.env ||
     options.database ||
-    getODatabaseMaintenanceScope() ||
-    getExistingOStateSchemaPath()
+    getAurotroneDatabaseMaintenanceScope() ||
+    getExistingAurotroneStateSchemaPath()
   );
   const residentRevision = () =>
     share ? readResidentUserProfileRevision(profileId, pathname) : undefined;
@@ -120,11 +120,11 @@ export function createProfileAvatarReader(
   }
   let context = share
     ? undefined
-    : captureOStateWorkerContext({
+    : captureAurotroneStateWorkerContext({
         ...options,
         path: options.database?.path ?? pathname,
       });
-  const readContext = context ?? captureOStateReadContext(pathname);
+  const readContext = context ?? captureAurotroneStateReadContext(pathname);
   let inspection: Promise<PreparedProfileAvatar> | undefined;
   const reader: ProfileAvatarReader = {
     inspect() {
@@ -161,7 +161,7 @@ export function createProfileAvatarReader(
   };
   async function inspect(): Promise<PreparedProfileAvatar> {
     const captured = (context ??= {
-      ...captureOStateWorkerContext({ path: pathname }),
+      ...captureAurotroneStateWorkerContext({ path: pathname }),
       ...readContext,
     });
     const location = { path: captured.admission.databasePath, env: captured.environment };
@@ -169,7 +169,7 @@ export function createProfileAvatarReader(
       const revision = readUserProfileVersion();
       const row = residentRevision();
       const reply = await readAvatar((signal) =>
-        executeExistingOStateRead(
+        executeExistingAurotroneStateRead(
           location,
           { type: "userProfiles.avatar.inspect", profileId },
           { context: captured, current: true, signal },
@@ -194,7 +194,7 @@ export function createProfileAvatarReader(
           return undefined;
         }
         const result = await readAvatar((signal) =>
-          executeExistingOStateRead(
+          executeExistingAurotroneStateRead(
             location,
             {
               type: "userProfiles.avatar.read",
@@ -269,15 +269,15 @@ function requireAvatarProfile(profile: UserProfile | undefined, profileId: strin
 export async function adoptTailscaleProfileAvatar(
   profileId: string,
   profilePic: string | undefined,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
-  const first = captureOStateWorkerContext({
+  const first = captureAurotroneStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  const { executeOStateWorker, runOStateWorkerOperation } =
-    await import("./o-state-worker-store.js");
-  const before = await executeOStateWorker(first, {
+  const { executeAurotroneStateWorker, runAurotroneStateWorkerOperation } =
+    await import("./aurotrone-state-worker-store.js");
+  const before = await executeAurotroneStateWorker(first, {
     type: "userProfiles.avatar.inspect",
     input: { profileId },
   });
@@ -286,14 +286,14 @@ export async function adoptTailscaleProfileAvatar(
     return initial;
   }
   const avatar = await fetchTailscaleAvatar(profilePic);
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     ...options,
     path: first.admission.databasePath,
   });
   if (!avatar) {
     return requireAvatarProfile(
       (
-        await executeOStateWorker(context, {
+        await executeAurotroneStateWorker(context, {
           type: "userProfiles.avatar.inspect",
           input: { profileId },
         })
@@ -306,7 +306,7 @@ export async function adoptTailscaleProfileAvatar(
   let publication: ReturnType<typeof retainUserProfileMutationPublication> | undefined;
   let admission: ReturnType<typeof createSqliteWorkerOperationAdmission> | undefined;
   try {
-    return await runOStateWorkerOperation(
+    return await runAurotroneStateWorkerOperation(
       context,
       async (scope) => {
         const receipt = await scope.execute({

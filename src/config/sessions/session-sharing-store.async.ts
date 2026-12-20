@@ -13,10 +13,10 @@ import type { SqliteWorkerStore } from "../../infra/sqlite-worker-store.js";
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { openOAgentSqliteWorkerStore } from "../../state/o-agent-worker-store.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { readResidentUserProfileAliases } from "../../state/user-profile-list.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
@@ -148,14 +148,14 @@ export async function runSessionCollaborationWrite<
     const options = {
       ...resolvedOptions,
       env,
-      path: resolveOAgentSqlitePath({ ...resolvedOptions, env }),
+      path: resolveAurotroneAgentSqlitePath({ ...resolvedOptions, env }),
     };
     const location = {
       agentId: resolved.agentId,
       storePath: options.path,
       sessionKey: resolved.sessionKey,
     };
-    const execution = await captureOAgentDatabaseExecutionAsync(options);
+    const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
     const assertQueuedCurrent = () => {
       execution.assertCurrent();
       assertCurrent();
@@ -171,7 +171,7 @@ export async function runSessionCollaborationWrite<
       input: { ...command.input, scope: commandScope },
     };
     try {
-      return await runOAgentWriteAdmission(
+      return await runAurotroneAgentWriteAdmission(
         options,
         async () => {
           assertQueuedCurrent();
@@ -204,7 +204,7 @@ export async function runSessionCollaborationWrite<
           let mutationAdmission: typeof activeAdmission;
           let candidate: SessionSharingCommitReceipt | undefined;
           const entryMetadata = new Map<string, SessionEntryMetadataFact>();
-          const worker = await openOAgentSqliteWorkerStore<SessionSharingWorkerOperations>(
+          const worker = await openAurotroneAgentSqliteWorkerStore<SessionSharingWorkerOperations>(
             options,
             { execution },
             {
@@ -454,7 +454,7 @@ export async function runSessionCollaborationWrite<
     }
   };
   return reservationScope
-    ? runOAgentWriteAdmission(toDatabaseOptions(reservationScope), run, true)
+    ? runAurotroneAgentWriteAdmission(toDatabaseOptions(reservationScope), run, true)
     : run();
 }
 

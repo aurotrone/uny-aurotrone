@@ -5,14 +5,14 @@ import { readSessionEntryPages } from "../config/sessions/session-entry-read-pag
 import { prepareSessionStoreTargetInventory } from "../config/sessions/session-store-target-inventory.js";
 import { withSessionHistoryWorkerReadCandidates } from "../config/sessions/session-transcript-worker-resources.js";
 import { withSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
-import { prepareOAgentDatabaseRegistrySnapshotRead } from "../state/o-agent-db-registry-listing.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
 
 export async function clearRemovedSessionAuthProfiles(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   removedByAgent: ReadonlyMap<string, ReadonlySet<string>>;
-  rewriteConfig: (cfg: OConfig) => OConfig;
+  rewriteConfig: (cfg: AurotroneConfig) => AurotroneConfig;
 }): Promise<void> {
   clearRemovedQueuedAuthProfiles(params);
   if (params.removedByAgent.size === 0) {
@@ -21,7 +21,7 @@ export async function clearRemovedSessionAuthProfiles(params: {
   const { candidates, ...inventory } = prepareSessionStoreTargetInventory(params.cfg, [
     ...params.removedByAgent.keys(),
   ]);
-  const registry = prepareOAgentDatabaseRegistrySnapshotRead({ env: inventory.env });
+  const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env: inventory.env });
   await withSessionHistoryWorkerReadCandidates(candidates, async (discovery) => {
     let sources = await discovery.readTargetInventory({
       ...inventory,

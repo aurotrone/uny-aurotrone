@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { ComputerInvokeParams } from "../../../packages/gateway-protocol/src/schema/computer.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { AgentRunDelegatedAuthority } from "../../infra/agent-run-authority.types.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
@@ -59,7 +59,7 @@ type HostRuntime = {
 };
 
 export function createGatewayComputerService(options: {
-  getConfig(): OConfig;
+  getConfig(): AurotroneConfig;
   getPluginRegistry(): PluginRegistry;
   hostDesktopService?: HostDesktopService;
 }) {
@@ -69,7 +69,7 @@ export function createGatewayComputerService(options: {
   let declaration:
     | {
         command: PluginNodeHostCommandRegistration["command"];
-        config: OConfig;
+        config: AurotroneConfig;
         computerUse: ComputerUseCapabilityDescriptor;
       }
     | undefined;

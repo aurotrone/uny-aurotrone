@@ -1,8 +1,8 @@
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createStageTimingTracker, formatStageTimings } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createStageTimingTracker, formatStageTimings } from "aurotrone/plugin-sdk/time-runtime";
 import { isCodexAppServerProfilerEnabled } from "./profiler-flag.js";
 
 export function createCodexAttemptPreparationTiming(

@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it } from "vitest";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   operatorMcpOAuthIdentity,
   requesterMcpOAuthIdentity,
@@ -46,7 +46,7 @@ it.each(
 )(
   "keeps registration matching current for $name:$port ($match at $position)",
   async ({ host, suffix, port, match, position }) => {
-    await withOTestState({ prefix: "o-mcp-redirect-property-" }, async () => {
+    await withAurotroneTestState({ prefix: "aurotrone-mcp-redirect-property-" }, async () => {
       const identity = operatorMcpOAuthIdentity("redirect-property", serverUrl);
       const redirectUrl = `http://${host}:${port}${suffix}`;
       const registered = match === "exact" ? redirectUrl : `http://${host}${suffix}`;
@@ -74,7 +74,7 @@ it.each(
 );
 
 it("uses the legacy default and only ignores ports for HTTP loopback registrations", async () => {
-  await withOTestState({ prefix: "o-mcp-oauth-registered-redirect-" }, async () => {
+  await withAurotroneTestState({ prefix: "aurotrone-mcp-oauth-registered-redirect-" }, async () => {
     const identity = operatorMcpOAuthIdentity("redirects", serverUrl);
     const cases: [string, string | undefined, boolean][] = [
       [defaultRedirect, undefined, true],
@@ -125,7 +125,7 @@ it("uses the legacy default and only ignores ports for HTTP loopback registratio
 });
 
 it("reopens persisted reads without parent SQL", async () => {
-  await withOTestState({ prefix: "o-mcp-oauth-worker-read-" }, async () => {
+  await withAurotroneTestState({ prefix: "aurotrone-mcp-oauth-worker-read-" }, async () => {
     requireNodeSqlite();
     const operator = operatorMcpOAuthIdentity("worker-read", serverUrl);
     const first = requester("first");
@@ -142,7 +142,7 @@ it("reopens persisted reads without parent SQL", async () => {
         identity === first ? "fixture-pending-state" : undefined,
       );
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     const sql = observeMainThreadSql();
     try {
@@ -156,12 +156,12 @@ it("reopens persisted reads without parent SQL", async () => {
           first.storeKey,
         );
         expect(await countMcpOAuthPrincipals(operator)).toBe(2);
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
       sql.expectIdle();
     } finally {
       try {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       } finally {
         sql.restore();
       }
@@ -170,13 +170,13 @@ it("reopens persisted reads without parent SQL", async () => {
 });
 
 it("rejects a retired captured store instead of reopening it for a read", async () => {
-  await withOTestState({ prefix: "o-mcp-captured-read-" }, async () => {
+  await withAurotroneTestState({ prefix: "aurotrone-mcp-captured-read-" }, async () => {
     const identity = operatorMcpOAuthIdentity("retired-reader", serverUrl);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const absent = () =>
       expect(fs.stat(context.admission.databasePath)).rejects.toMatchObject({ code: "ENOENT" });
     await absent();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(readMcpOAuthStoreReadOnly(identity.storeKey, context)).rejects.toMatchObject(
       retiredRead,
     );

@@ -1,5 +1,5 @@
-import { createChannelConfigUiHints } from "o/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "o/plugin-sdk/channel-core";
+import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/channel-core";
 
 const observedGroupHistoryHint = {
   help: "Automatic observed-message context uses a default of 50 and a maximum of 200 messages; 0 disables automatic injection. The JSON integer maximum selects the 50-message default. Chat history trimming separately counts user turns, where 0 means no trimming. The observed-message cap does not rewrite saved values.",

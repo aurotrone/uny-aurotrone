@@ -72,7 +72,7 @@ export async function prepareNpmGitSourceInstallSpec(params: {
     return result;
   }
 
-  const packDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-update-pack-"));
+  const packDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-pack-"));
   params.onPackDir(packDir);
   const packStep = await params.runStep({
     name: "package-pack",

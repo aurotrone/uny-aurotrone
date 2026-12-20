@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function withTempLog(run: (logPath: string) => void): void {
-  const root = tempDirs.make("o-line-reader-");
+  const root = tempDirs.make("aurotrone-line-reader-");
   run(path.join(root, "output.log"));
 }
 

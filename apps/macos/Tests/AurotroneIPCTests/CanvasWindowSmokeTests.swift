@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OIPC
+import AurotroneIPC
 import Testing
 @testable import Aurotrone
 
@@ -9,7 +9,7 @@ import Testing
 struct CanvasWindowSmokeTests {
     @Test func `panel controller shows and hides`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-canvas-test-\(UUID().uuidString)")
+            .appendingPathComponent("aurotrone-canvas-test-\(UUID().uuidString)")
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager().removeItem(at: root) }
 
@@ -47,37 +47,37 @@ struct CanvasWindowSmokeTests {
     }
 
     @Test func `hosted Canvas URL resolver keeps capability scope`() throws {
-        let surface = "https://gateway.example/root/__o__/cap/token%20value"
+        let surface = "https://gateway.example/root/__aurotrone__/cap/token%20value"
         let canvas = try #require(CanvasHostedURLResolver.resolve(
             surfaceURL: surface,
-            target: "/__o__/canvas/demo%20page.html?mode=proof#result"))
+            target: "/__aurotrone__/canvas/demo%20page.html?mode=proof#result"))
         #expect(canvas.absoluteString ==
-            "https://gateway.example/root/__o__/cap/token%20value/__o__/canvas/demo%20page.html?mode=proof#result")
+            "https://gateway.example/root/__aurotrone__/cap/token%20value/__aurotrone__/canvas/demo%20page.html?mode=proof#result")
 
         #expect(CanvasHostedURLResolver.resolve(surfaceURL: surface, target: "/local.html") == nil)
         #expect(CanvasHostedURLResolver.resolve(surfaceURL: surface, target: "https://example.com/") == nil)
         #expect(CanvasHostedURLResolver.resolve(
             surfaceURL: surface,
-            target: "/__o__/canvas/../other/") == nil)
+            target: "/__aurotrone__/canvas/../other/") == nil)
         #expect(CanvasHostedURLResolver.resolve(
             surfaceURL: surface,
-            target: "/__o__/canvas/%252e%252e/other/") == nil)
+            target: "/__aurotrone__/canvas/%252e%252e/other/") == nil)
         #expect(CanvasHostedURLResolver.resolve(
             surfaceURL: surface,
-            target: "/__o__/canvas/%25252525252e%25252525252e/other/") == nil)
+            target: "/__aurotrone__/canvas/%25252525252e%25252525252e/other/") == nil)
         #expect(CanvasHostedURLResolver.resolve(
             surfaceURL: "https://gateway.example/not-capability-scoped",
-            target: "/__o__/canvas/") == nil)
+            target: "/__aurotrone__/canvas/") == nil)
     }
 
     @Test func `Canvas target resolver accepts only hosted paths and app-local URLs`() {
         #expect(CanvasHostedURLResolver.isHostedTarget(
-            "/__o__/canvas/documents/widget/index.html"))
-        #expect(CanvasHostedURLResolver.isAppLocalTarget("o-canvas://main/widget/index.html"))
+            "/__aurotrone__/canvas/documents/widget/index.html"))
+        #expect(CanvasHostedURLResolver.isAppLocalTarget("aurotrone-canvas://main/widget/index.html"))
 
         #expect(!CanvasHostedURLResolver.isAppLocalTarget("https://example.com/widget.html"))
         #expect(!CanvasHostedURLResolver.isAppLocalTarget("file:///tmp/widget.html"))
-        #expect(!CanvasHostedURLResolver.isAppLocalTarget("o-canvas:///widget.html"))
-        #expect(!CanvasHostedURLResolver.isAppLocalTarget("o-canvas://main/%252e%252e/secret"))
+        #expect(!CanvasHostedURLResolver.isAppLocalTarget("aurotrone-canvas:///widget.html"))
+        #expect(!CanvasHostedURLResolver.isAppLocalTarget("aurotrone-canvas://main/%252e%252e/secret"))
     }
 }

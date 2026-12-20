@@ -33,7 +33,7 @@ function shouldIncludeOptionalBundledClusters(env = process.env) {
 function hasReleasedBundledInstall(packageJson) {
   return (
     typeof packageJson?.aurotrone?.install?.npmSpec === "string" &&
-    packageJson.o.install.npmSpec.trim().length > 0
+    packageJson.aurotrone.install.npmSpec.trim().length > 0
   );
 }
 

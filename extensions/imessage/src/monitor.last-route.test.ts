@@ -1,23 +1,23 @@
 import path from "node:path";
-import * as channelInbound from "o/plugin-sdk/channel-inbound";
+import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createPluginRuntimeMock,
   createTestInboundDebounceFlush,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   recordInboundSession,
   type ensureConfiguredBindingRouteReady,
-} from "o/plugin-sdk/conversation-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { resetPluginRuntimeStateForTest } from "o/plugin-sdk/plugin-test-runtime";
-import type { dispatchReplyWithBufferedBlockDispatcher } from "o/plugin-sdk/reply-runtime";
-import { getSessionEntry, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
-import type { waitForTransportReady } from "o/plugin-sdk/transport-ready-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { resetPluginRuntimeStateForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { dispatchReplyWithBufferedBlockDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
+import { getSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { waitForTransportReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { createIMessageRpcClient } from "./client.js";
 import {
@@ -112,12 +112,12 @@ const createChannelInboundDebouncerMock = vi.hoisted(() =>
   ),
 );
 
-vi.mock("o/plugin-sdk/transport-ready-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/transport-ready-runtime", () => ({
   waitForTransportReady: waitForTransportReadyMock,
 }));
 
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>();
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>();
   return {
     ...actual,
     ensureConfiguredBindingRouteReady: ensureConfiguredBindingRouteReadyMock,
@@ -126,8 +126,8 @@ vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     createChannelInboundDebouncer: createChannelInboundDebouncerMock,
@@ -181,12 +181,12 @@ async function runChannelInboundEventForLastRouteTest(params: RunChannelInboundE
 describe("iMessage monitor last-route updates", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterAll(async () => {
-      await closeOAgentDatabasesAsync(sessionRoot);
+      await closeAurotroneAgentDatabasesAsync(sessionRoot);
       cleanup();
     });
   });
-  const sessionRoot = tempDirs.make("o-imessage-last-route-");
-  const AurotroneStates: OTestState[] = [];
+  const sessionRoot = tempDirs.make("aurotrone-imessage-last-route-");
+  const openAuroStates: AurotroneTestState[] = [];
 
   beforeEach(() => {
     vi.spyOn(channelInbound, "runChannelInboundEvent").mockImplementation(
@@ -216,7 +216,7 @@ describe("iMessage monitor last-route updates", () => {
     vi.restoreAllMocks();
     resetPluginRuntimeStateForTest();
     vi.useRealTimers();
-    await Promise.all(AurotroneStates.splice(0).map((state) => state.cleanup()));
+    await Promise.all(openAuroStates.splice(0).map((state) => state.cleanup()));
     vi.unstubAllEnvs();
   });
 
@@ -229,7 +229,7 @@ describe("iMessage monitor last-route updates", () => {
     } as const;
     setAvailablePrivateApiMethods(["watch.subscribe", "send", "typing", "read"]);
     const stateDir = createTestStateDir(
-      `o-imsg-direct-route-${label.replaceAll(" ", "-")}-`,
+      `aurotrone-imsg-direct-route-${label.replaceAll(" ", "-")}-`,
     );
     const configuredStore = path.join(stateDir, "sessions.json");
     const storePath = resolveStorePath(configuredStore, { agentId: "main" });
@@ -562,7 +562,7 @@ describe("iMessage monitor last-route updates", () => {
       error: "ACP backend unavailable",
     });
     const runtime = { error: vi.fn(), exit: vi.fn(), log: vi.fn() };
-    const stateDir = createTestStateDir("o-imsg-acp-readiness-effects-");
+    const stateDir = createTestStateDir("aurotrone-imsg-acp-readiness-effects-");
 
     const client = await runMessageCase({
       requests: {
@@ -693,7 +693,7 @@ describe("iMessage monitor last-route updates", () => {
       expect(onToolResult).toBeTypeOf("function");
       await onToolResult?.({
         text: "💨Fast: auto-off(75s>=60s)",
-        channelData: { oProgressKind: "fast-mode-auto" },
+        channelData: { aurotroneProgressKind: "fast-mode-auto" },
       });
       typingController.markRunComplete();
       typingController.markDispatchIdle();
@@ -934,7 +934,7 @@ describe("iMessage monitor last-route updates", () => {
   });
 
   it("routes legacy catchup through durable ingress and rejects a live GUID overlap", async () => {
-    const dbPath = await createRecoveryChatDb("o-imsg-catchup-window-");
+    const dbPath = await createRecoveryChatDb("aurotrone-imsg-catchup-window-");
     const createdAt = new Date().toISOString();
     const historyMessage = createInboundMessage({
       id: 4995,
@@ -966,7 +966,7 @@ describe("iMessage monitor last-route updates", () => {
   });
 
   it("does not treat startup-boundary rows as recovery replay without a prior cursor", async () => {
-    const dbPath = await createRecoveryChatDb("o-imsg-first-run-boundary-");
+    const dbPath = await createRecoveryChatDb("aurotrone-imsg-first-run-boundary-");
     const thirtyMinAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
 
     const client = await runMessageCase({
@@ -985,7 +985,7 @@ describe("iMessage monitor last-route updates", () => {
   });
 
   it("records a suppressed live row so a later replay of the same row is deduped, not delivered", async () => {
-    const dbPath = await createRecoveryChatDb("o-imsg-suppress-record-");
+    const dbPath = await createRecoveryChatDb("aurotrone-imsg-suppress-record-");
     const thirtyMinAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
 
     await runMessageCase({
@@ -1011,7 +1011,7 @@ describe("iMessage monitor last-route updates", () => {
 
   it("advances the recovery cursor after durable enqueue before dispatch", async () => {
     debouncerControl.holdEntries = true;
-    const dbPath = await createRecoveryChatDb("o-imsg-recovery-failed-", 4990);
+    const dbPath = await createRecoveryChatDb("aurotrone-imsg-recovery-failed-", 4990);
     const thirtyMinAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
 
     const client = await runMessageCase({
@@ -1034,7 +1034,7 @@ describe("iMessage monitor last-route updates", () => {
   });
 
   it("does not self-fence past the first row inserted while an empty rebuilt chat.db starts", async () => {
-    const stateDir = createTestStateDir("o-imsg-db-rebuilt-startup-race-");
+    const stateDir = createTestStateDir("aurotrone-imsg-db-rebuilt-startup-race-");
     const dbPath = path.join(stateDir, "chat.db");
     await advanceIMessageRecoveryCursor(
       "default",
@@ -1093,10 +1093,10 @@ describe("iMessage monitor last-route updates", () => {
   });
 
   it("repairs anchorless group watch payloads before routing or cursor updates", async () => {
-    AurotroneStates.push(
-      await createOTestState({
+    openAuroStates.push(
+      await createAurotroneTestState({
         layout: "state-only",
-        prefix: "o-imsg-anchor-repair-",
+        prefix: "aurotrone-imsg-anchor-repair-",
       }),
     );
 
@@ -1131,7 +1131,7 @@ describe("iMessage monitor last-route updates", () => {
         chat_id: 0,
         sender: "+15550001111",
         is_from_me: false,
-        text: "@o check this https://example.com",
+        text: "@aurotrone check this https://example.com",
         is_group: false,
         chat_guid: "",
         chat_identifier: "",
@@ -1143,7 +1143,7 @@ describe("iMessage monitor last-route updates", () => {
 
     await runIMessageMonitor({
       imessage: { groupPolicy: "open", groups: { "*": { requireMention: true } } },
-      messages: { groupChat: { mentionPatterns: ["@o"] } },
+      messages: { groupChat: { mentionPatterns: ["@aurotrone"] } },
       allowlist: false,
     });
 
@@ -1232,16 +1232,16 @@ describe("iMessage monitor last-route updates", () => {
   it("reads current pairing state once per DM and observes the next owner write", async ({
     signal,
   }) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-imsg-pairing-freshness-",
+      prefix: "aurotrone-imsg-pairing-freshness-",
     });
-    AurotroneStates.push(state);
+    openAuroStates.push(state);
     const { addChannelAllowFromStoreEntry } =
-      await import("o/plugin-sdk/plugin-state-test-runtime");
+      await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
     const { readChannelAllowFromStore } = await vi.importActual<
-      typeof import("o/plugin-sdk/conversation-runtime")
-    >("o/plugin-sdk/conversation-runtime");
+      typeof import("aurotrone/plugin-sdk/conversation-runtime")
+    >("aurotrone/plugin-sdk/conversation-runtime");
     const addSender = (entry: string) =>
       addChannelAllowFromStoreEntry({
         channel: "imessage",
@@ -1297,13 +1297,13 @@ describe("iMessage monitor last-route updates", () => {
     await runMessageCase({
       monitor: {
         imessage: { groupPolicy: "open", groups: { "123": { requireMention: true } } },
-        messages: { groupChat: { mentionPatterns: ["@o"] } },
+        messages: { groupChat: { mentionPatterns: ["@aurotrone"] } },
       },
       onClose: async (notify) => {
         notify({ ...row, text: "Wednesday" });
         const early = { ...row, type: "edited", text: "Thursday" };
         notify(early);
-        notify({ ...row, id: 12, guid: "question", text: "@o when?" });
+        notify({ ...row, id: 12, guid: "question", text: "@aurotrone when?" });
         const { ctx, replyOptions } = await withinTest(queued.promise, signal);
         const entries = ctx.InboundHistory ?? [];
         const read = replyOptions?.pendingGroupHistory?.retainQueuedRows?.(() => entries, signal);
@@ -1332,7 +1332,7 @@ describe("iMessage monitor last-route updates", () => {
         }),
         attachments: [
           {
-            original_path: "/Users/o/Library/Messages/Attachments/AA/BB/photo.heic",
+            original_path: "/Users/aurotrone/Library/Messages/Attachments/AA/BB/photo.heic",
             mime_type: "image/heic",
             missing: false,
           },
@@ -1347,7 +1347,7 @@ describe("iMessage monitor last-route updates", () => {
           groupPolicy: "open",
           groups: { "*": { requireMention: true } },
         },
-        messages: { groupChat: { mentionPatterns: ["@o"] } },
+        messages: { groupChat: { mentionPatterns: ["@aurotrone"] } },
       },
     });
     expect(readChannelAllowFromStoreMock).not.toHaveBeenCalled();
@@ -1359,7 +1359,7 @@ describe("iMessage monitor last-route updates", () => {
       name: "admits an attachment-only message when the image is unavailable",
       attachments: [
         {
-          original_path: "/Users/o/Library/Messages/Attachments/missing.heic",
+          original_path: "/Users/aurotrone/Library/Messages/Attachments/missing.heic",
           mime_type: "image/heic",
           missing: true,
         },
@@ -1376,12 +1376,12 @@ describe("iMessage monitor last-route updates", () => {
       name: "uses the first materialized attachment type when earlier media is unavailable",
       attachments: [
         {
-          original_path: "/Users/o/Library/Messages/Attachments/missing.heic",
+          original_path: "/Users/aurotrone/Library/Messages/Attachments/missing.heic",
           mime_type: "image/heic",
           missing: true,
         },
         {
-          original_path: "/Users/o/Library/Messages/Attachments/report.pdf",
+          original_path: "/Users/aurotrone/Library/Messages/Attachments/report.pdf",
           mime_type: "application/pdf",
           missing: false,
         },
@@ -1390,7 +1390,7 @@ describe("iMessage monitor last-route updates", () => {
         attachments: [
           { contentType: "image/heic", kind: "image" as const },
           {
-            path: "/Users/o/Library/Messages/Attachments/report.pdf",
+            path: "/Users/aurotrone/Library/Messages/Attachments/report.pdf",
             contentType: "application/pdf",
             kind: "document" as const,
           },
@@ -1399,7 +1399,7 @@ describe("iMessage monitor last-route updates", () => {
       },
       expectedBody: "[imessage attachment unavailable]",
       expectedMediaTypes: ["image/heic", "application/pdf"],
-      expectedMediaUrls: ["", "/Users/o/Library/Messages/Attachments/report.pdf"],
+      expectedMediaUrls: ["", "/Users/aurotrone/Library/Messages/Attachments/report.pdf"],
     },
   ])(
     "$name",
@@ -1422,7 +1422,7 @@ describe("iMessage monitor last-route updates", () => {
           runtime,
           imessage: {
             includeAttachments: true,
-            attachmentRoots: ["/Users/o/Library/Messages/Attachments"],
+            attachmentRoots: ["/Users/aurotrone/Library/Messages/Attachments"],
             groupPolicy: "open",
           },
         },

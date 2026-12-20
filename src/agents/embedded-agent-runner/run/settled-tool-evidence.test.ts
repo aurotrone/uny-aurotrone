@@ -206,7 +206,7 @@ describe("runEmbeddedAgent incomplete-turn safety", () => {
       });
       if (hasContext) {
         attempt.settledTurnFinalizationContext = {
-          source: "o-transcript",
+          source: "aurotrone-transcript",
           messages: attempt.messagesSnapshot,
         };
       }

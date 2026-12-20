@@ -1,11 +1,11 @@
 import type { Command } from "commander";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import * as cli from "./cli-shared.js";
 import { resolveMatrixAccountConfig } from "./matrix/accounts.js";
 import { listMatrixOwnDevices } from "./matrix/actions/devices.js";
 import { updateMatrixOwnProfile } from "./matrix/actions/profile.js";
 import { resolveMatrixConfigPath, updateMatrixAccountConfig } from "./matrix/config-update.js";
-import { listStaleOMatrixDevices } from "./matrix/device-health.js";
+import { listStaleAurotroneMatrixDevices } from "./matrix/device-health.js";
 import type { MatrixProfileSyncResult } from "./matrix/profile.js";
 import { getMatrixRuntime } from "./runtime.js";
 import type { maybeBootstrapNewEncryptedMatrixAccount } from "./setup-bootstrap.js";
@@ -20,7 +20,7 @@ type MatrixCliAccountAddResult = {
   encryptionEnabled: boolean;
   deviceHealth: {
     currentDeviceId: string | null;
-    staleODeviceIds: string[];
+    staleAurotroneDeviceIds: string[];
     error?: string;
   };
   verificationBootstrap: Awaited<ReturnType<typeof maybeBootstrapNewEncryptedMatrixAccount>>;
@@ -194,14 +194,14 @@ export function registerMatrixAccountCommands(root: Command): void {
                 const addedDevices = await listMatrixOwnDevices({ accountId, cfg: updated });
                 deviceHealth = {
                   currentDeviceId: addedDevices.find((device) => device.current)?.deviceId ?? null,
-                  staleODeviceIds: listStaleOMatrixDevices(addedDevices).map(
+                  staleAurotroneDeviceIds: listStaleAurotroneMatrixDevices(addedDevices).map(
                     (device) => device.deviceId,
                   ),
                 };
               } catch (err) {
                 deviceHealth = {
                   currentDeviceId: null,
-                  staleODeviceIds: [],
+                  staleAurotroneDeviceIds: [],
                   error: formatErrorMessage(err),
                 };
               }
@@ -253,8 +253,8 @@ export function registerMatrixAccountCommands(root: Command): void {
               console.error(
                 `Matrix device health warning: ${cli.formatMatrixCliText(result.deviceHealth.error)}`,
               );
-            } else if (result.deviceHealth.staleODeviceIds.length > 0) {
-              const staleDeviceIds = result.deviceHealth.staleODeviceIds
+            } else if (result.deviceHealth.staleAurotroneDeviceIds.length > 0) {
+              const staleDeviceIds = result.deviceHealth.staleAurotroneDeviceIds
                 .map((deviceId) => cli.formatMatrixCliText(deviceId))
                 .join(", ");
               console.log(

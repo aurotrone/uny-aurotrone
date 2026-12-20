@@ -35,7 +35,7 @@ import * as maintenance from "../../config/sessions/session-accessor.sqlite-main
 import { observeNextPeriodicMaintenance } from "../../config/sessions/session-accessor.sqlite-maintenance.test-support.js";
 import { withSessionEntriesFromStoresInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { sessionStoreLane } from "../../config/sessions/session-transcript-worker-resources.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDirectChatContext } from "../../gateway/server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../../gateway/session-row-projection-access.js";
 import { createSessionRowProjection } from "../../gateway/session-row-projection.js";
@@ -50,13 +50,13 @@ import {
 import { getSessionControllerEntryForOperation } from "../../sessions/session-controller.state.js";
 import { testing } from "../../sessions/session-controller.test-support.js";
 import { waitForReplyRunSuccessorAdmission } from "../../sessions/session-controller.wait.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { MessageInjectionAuthorityError } from "./message-injection-authority.js";
 import {
@@ -78,8 +78,8 @@ afterEach(() => {
 const executionKey = "agent:main:authority-execution";
 const policyKey = "agent:main:authority-policy";
 
-function withState(run: (state: OTestState, config: OConfig) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, (state) => run(state, {}));
+function withState(run: (state: AurotroneTestState, config: AurotroneConfig) => Promise<void>) {
+  return withAurotroneTestState({ scenario: "minimal" }, (state) => run(state, {}));
 }
 
 function seed(sessionKey: string, entry: Partial<SessionEntry>, agentId = "main") {
@@ -97,7 +97,7 @@ it("evaluates retained reply authority without main-thread filesystem polling", 
 }) => {
   await withState(async (state, config) => {
     setRuntimeConfigSnapshot(config);
-    const database = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+    const database = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
     let seedMaintenanceCompleted = false;
     const completed = observeSessionMaintenanceCompletion(database, {
       accept: () => (seedMaintenanceCompleted = true),
@@ -246,8 +246,8 @@ it.each([false, true])(
 );
 
 async function prepareEmbedded(
-  state: OTestState,
-  config: OConfig,
+  state: AurotroneTestState,
+  config: AurotroneConfig,
   runId: string,
   overrides: Partial<Parameters<typeof withPreparedEmbeddedRunToolAuthority>[1]> = {},
   boundary = "worker-authority-test",
@@ -315,7 +315,7 @@ it.each(["main", "policy", "borrowed"] as const)(
   "retains the %s-agent source while rereading changed sandbox policy before steering",
   async (policyAgent) => {
     await withState(async (state) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { sandbox: { mode: "all" } }, entries: { main: {}, policy: {} } },
         tools: { sandbox: { tools: { deny: ["exec"] } } },
       };
@@ -414,7 +414,7 @@ it.each(["execution", "separate"] as const)(
       const scope = {
         agentId: "main",
         sessionKey: executionKey,
-        storePath: resolveOAgentSqlitePath({ agentId: "main", env: state.env }),
+        storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
       };
       const original = {
         sessionId: "execution",
@@ -755,7 +755,7 @@ it("propagates a lineage database failure before submitTurn", async () => {
       "database-failure-test",
     );
     try {
-      const brokenPath = resolveOAgentSqlitePath({ agentId: "broken", env: state.env });
+      const brokenPath = resolveAurotroneAgentSqlitePath({ agentId: "broken", env: state.env });
       fs.mkdirSync(path.dirname(brokenPath), { recursive: true });
       fs.writeFileSync(brokenPath, "not a SQLite database");
       const submitTurn = vi.fn(async () => "submitted");
@@ -768,8 +768,8 @@ it("propagates a lineage database failure before submitTurn", async () => {
 });
 
 it("keeps the run session's required sandbox when a direct-message peer key classifies the turn", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const config: OConfig = { agents: { defaults: { sandbox: { mode: "off" } } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const config: AurotroneConfig = { agents: { defaults: { sandbox: { mode: "off" } } } };
     setRuntimeConfigSnapshot(config);
     await seed("agent:main:main", {
       sessionId: "main-session",

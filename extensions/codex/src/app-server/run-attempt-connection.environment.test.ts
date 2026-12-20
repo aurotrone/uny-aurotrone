@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   createAdmittedHostCapabilityTestFixture,
   createPluginRuntimeMock,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { useCodexWorkerProvisioningFixture } from "../node-app-server-command.test-support.js";
 import { codexAppServerStartOptionsKey } from "./config-options.js";

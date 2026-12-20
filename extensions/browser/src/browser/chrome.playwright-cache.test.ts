@@ -65,7 +65,7 @@ function installFullChromium(cache: string): string {
 it.each(["npm_config_playwright_browsers_path", "npm_package_config_playwright_browsers_path"])(
   "discovers full Chromium installed through %s",
   (variable) => {
-    const cache = tempDirs.make("o-browser-cache-alias-");
+    const cache = tempDirs.make("aurotrone-browser-cache-alias-");
     const executable = installFullChromium(cache);
     vi.stubEnv("PLAYWRIGHT_BROWSERS_PATH", undefined);
     vi.stubEnv("npm_config_playwright_browsers_path", undefined);
@@ -81,7 +81,7 @@ it.each(["npm_config_playwright_browsers_path", "npm_package_config_playwright_b
 it.each(["INIT_CWD", "npm_config_init_cwd", "npm_package_config_init_cwd"])(
   "resolves relative installation paths against %s",
   (variable) => {
-    const installRoot = tempDirs.make("o-browser-cache-relative-");
+    const installRoot = tempDirs.make("aurotrone-browser-cache-relative-");
     const executable = installFullChromium(path.join(installRoot, "browsers"));
     vi.stubEnv("PLAYWRIGHT_BROWSERS_PATH", "browsers");
     vi.stubEnv("INIT_CWD", undefined);
@@ -199,7 +199,7 @@ it.each([
 );
 
 it("skips incomplete cache entries and chooses the newest executable revision", () => {
-  const cache = tempDirs.make("o-browser-cache-");
+  const cache = tempDirs.make("aurotrone-browser-cache-");
   vi.stubEnv("PLAYWRIGHT_BROWSERS_PATH", cache);
   for (const revision of ["99", "100", "101"]) {
     const directory = path.join(
@@ -232,7 +232,7 @@ it("finds the macOS default cache without a configured browser path", () => {
 });
 
 it("keeps explicit shell identity discoverable independently of configured launch mode", () => {
-  const executable = path.join(tempDirs.make("o-explicit-shell-"), "chrome-headless-shell");
+  const executable = path.join(tempDirs.make("aurotrone-explicit-shell-"), "chrome-headless-shell");
   fs.writeFileSync(executable, "", { mode: 0o755 });
   expect(
     resolveBrowserExecutableForPlatform(

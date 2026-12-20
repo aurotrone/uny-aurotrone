@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoreConfig, NextcloudTalkAccountConfig } from "./types.js";
 
@@ -130,7 +130,7 @@ describe("nextcloud-talk doctor", () => {
   it.each([false, true])(
     "preserves config and refuses retired replay state (present=%s)",
     (hasLegacyFile) =>
-      withTempDir("o-nextcloud-doctor-", async (stateDir) => {
+      withTempDir("aurotrone-nextcloud-doctor-", async (stateDir) => {
         const canonicalStateDir = await fs.realpath(stateDir);
         const legacyDir = path.join(canonicalStateDir, "nextcloud-talk", "replay-dedupe");
         const legacyPath = path.join(legacyDir, "account-a.json");

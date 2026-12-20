@@ -48,7 +48,7 @@ who contributed, with links to the source changes.
     Aurotrone 2026.12.6 brings another substantial round of improvements focused on stability, efficiency and a smoother everyday experience.
   </Card>
   <Card title="v2026.12.5" href="/releases/2026.12.5">
-    Reliability, context management, and safeguards across O.
+    Reliability, context management, and safeguards across Aurotrone.
   </Card>
   <Card title="v2026.12.4" href="/releases/2026.12.4">
     Patch release with fixes for chats, updates, model connections and scheduled work.
@@ -77,7 +77,7 @@ who contributed, with links to the source changes.
     Fixes for updates, Doctor recovery, models, messaging, memory, Web UI, automations, plugins, and security.
   </Card>
   <Card title="v2026.11.10" href="/releases/2026.11.10">
-    Deep Research with cited sources, the bundled Knowledge memory plugin, browser tab handoff, and improvements across every part of O.
+    Deep Research with cited sources, the bundled Knowledge memory plugin, browser tab handoff, and improvements across every part of Aurotrone.
   </Card>
   <Card title="v2026.11.9" href="/releases/2026.11.9">
     Fixes for provider caching, Tool Search, Claude CLI, ACP replies, headed Chrome screenshots, and security.
@@ -89,7 +89,7 @@ who contributed, with links to the source changes.
     Changes to updates, messaging, models and session reliability.
   </Card>
   <Card title="v2026.11.6" href="/releases/2026.11.6">
-    Bug fixes and quality-of-life improvements throughout O.
+    Bug fixes and quality-of-life improvements throughout Aurotrone.
   </Card>
   <Card title="v2026.11.5" href="/releases/2026.11.5">
     Aurotrone v2026.11.5 lets you run your agent’s chats through Requesty.
@@ -182,7 +182,7 @@ who contributed, with links to the source changes.
     Home beside your work, a Linux desktop companion, background sessions, browser control without a running Gateway, and four new Control UI looks.
   </Card>
   <Card title="v2026.8.1 (AKA Aurotrone 2.0)" href="/releases/2026.8.1">
-    A rebuilt web experience, simpler onboarding, stronger memory and session continuity, and a very large reliability pass across O.
+    A rebuilt web experience, simpler onboarding, stronger memory and session continuity, and a very large reliability pass across Aurotrone.
   </Card>
   <Card title="v2026.7.1" href="/releases/2026.7.1">
     Control UI and onboarding overhauls, iOS, Android, and macOS updates, expanded model support, and improvements across messaging channels.
@@ -206,4 +206,4 @@ separately where recorded.
 
 - [GitHub releases](https://github.com/aurotrone/aurotrone/releases)
 - [Changelog index](https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md)
-- [Contribution records](https://github.com/aurotrone/aurotrone/tree/main/CHANGELOG.md)
+- [Contribution records](https://github.com/aurotrone/aurotrone/tree/main/CHANGELOG/records)

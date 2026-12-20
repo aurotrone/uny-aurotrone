@@ -172,7 +172,7 @@ await runWithFailedTrailer("macos-native", async () => {
         if (
           ![
             "test/helpers/macos-mlx-settings-producer.ts",
-            "apps/macos/Tests/OIPCTests/MLXSettingsUpgradeTests.swift",
+            "apps/macos/Tests/AurotroneIPCTests/MLXSettingsUpgradeTests.swift",
           ].includes(relative)
         ) {
           throw new Error("Unexpected settings overlay");
@@ -222,7 +222,7 @@ await runWithFailedTrailer("macos-native", async () => {
       throw new Error("App-host mode requires an actual .app and compiled test executable.");
     }
     appHostConfiguration = {
-      executable: path.join(app, "Contents/MacOS/ORecoveryTestHost"),
+      executable: path.join(app, "Contents/MacOS/AurotroneRecoveryTestHost"),
       testBundle,
       filters,
     };
@@ -498,7 +498,7 @@ await runWithFailedTrailer("macos-native", async () => {
         settings.proofComplete = true;
         return;
       } else if (appHostConfiguration) {
-        const diagnostics = fs.mkdtempSync(path.join(env.RUNNER_TEMP, "o-recovery-events-"));
+        const diagnostics = fs.mkdtempSync(path.join(env.RUNNER_TEMP, "aurotrone-recovery-events-"));
         console.error(`[macos-native] App-host event artifacts: ${diagnostics}`);
         if (env.GITHUB_OUTPUT) {
           fs.appendFileSync(env.GITHUB_OUTPUT, `recovery-artifact-path=${diagnostics}\n`);
@@ -545,7 +545,7 @@ await runWithFailedTrailer("macos-native", async () => {
       }
       try {
         const exported = fs.mkdtempSync(
-          path.join(env.RUNNER_TEMP, `o-menu-${profileMode}-`),
+          path.join(env.RUNNER_TEMP, `aurotrone-menu-${profileMode}-`),
         );
         const names =
           profileMode === "default"

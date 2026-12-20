@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { resolveSharedAuthStoreOwnership } from "../../agents/auth-profiles/path-resolve.js";
 import { prepareFreshSharedAuthStoreWriteAsync } from "../../agents/auth-profiles/shared-store-bootstrap-async.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../sqlite-database-admission.js";
 import * as receipts from "../sqlite-worker-operation-admission.js";
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
@@ -17,14 +17,14 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     useMixedAgentPair(engine, engine);
 
     it("bootstraps empty shared auth after reopening an unsealed legacy source", async () => {
-      const source = admit(() => openOAgentDatabase({ agentId: "main" }));
+      const source = admit(() => openAurotroneAgentDatabase({ agentId: "main" }));
       if (engine === "postgres") {
         admit(() =>
-          source.db.exec("UPDATE o_schema_meta SET server_major = 0 WHERE store = 'agent'"),
+          source.db.exec("UPDATE aurotrone_schema_meta SET server_major = 0 WHERE store = 'agent'"),
         );
       }
-      admit(() => closeOAgentDatabaseByPath(source.path));
-      await closeOAgentDatabaseByPathAsync(source.path);
+      admit(() => closeAurotroneAgentDatabaseByPath(source.path));
+      await closeAurotroneAgentDatabaseByPathAsync(source.path);
       retireSqliteDatabaseAdmissionForPath(source.path);
       const committed: unknown[] = [];
       const observe = receipts.observeSqliteWorkerCommittedFacts;

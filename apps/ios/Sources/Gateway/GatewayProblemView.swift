@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 import UIKit
 
@@ -56,14 +56,14 @@ struct GatewayProblemBanner: View {
     var onShowDetails: (() -> Void)?
 
     var body: some View {
-        ONoticeBanner(
+        AurotroneNoticeBanner(
             icon: self.iconName,
             title: .verbatim(self.problem.localizedTitle),
             message: .verbatim(self.problem.localizedMessage),
             ownerLabel: .localized(self.ownerLabel),
             tint: self.tint,
-            detail: self.problem.requestId.map(ONoticeDetail.requestID),
-            primaryActionTitle: self.primaryActionTitle.map(OTextValue.verbatim),
+            detail: self.problem.requestId.map(AurotroneNoticeDetail.requestID),
+            primaryActionTitle: self.primaryActionTitle.map(AurotroneTextValue.verbatim),
             onPrimaryAction: self.onPrimaryAction,
             secondaryActionTitle: self.problem.docsURL == GatewayConnectionIssue.tailscaleSetupURL
                 ? "Set up Tailscale" : "Details",
@@ -107,11 +107,11 @@ struct GatewayProblemBanner: View {
              .pairingRoleUpgradeRequired,
              .pairingScopeUpgradeRequired,
              .pairingMetadataUpgradeRequired:
-            OBrand.warn
+            AurotroneBrand.warn
         case .timeout, .connectionRefused, .reachabilityFailed, .websocketCancelled:
-            OBrand.warn
+            AurotroneBrand.warn
         default:
-            OBrand.danger
+            AurotroneBrand.danger
         }
     }
 
@@ -136,7 +136,7 @@ struct GatewayProblemBanner: View {
 /// (Open Settings, Retry…), the same one the banner offers, and an alternate command is copied from its label.
 struct GatewayProblemDetailsSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.AurotroneToastPresenter) private var toastPresenter
+    @Environment(\.openAuroToastPresenter) private var toastPresenter
 
     let problem: GatewayConnectionProblem
     var primaryActionTitle: String?
@@ -148,9 +148,9 @@ struct GatewayProblemDetailsSheet: View {
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(verbatim: self.problem.localizedTitle)
-                            .font(OType.title3)
+                            .font(AurotroneType.title3)
                         Text(verbatim: self.problem.localizedMessage)
-                            .font(OType.body)
+                            .font(AurotroneType.body)
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,7 +163,7 @@ struct GatewayProblemDetailsSheet: View {
                 {
                     Section {
                         Text(verbatim: requestId)
-                            .font(OType.mono)
+                            .font(AurotroneType.mono)
                             .textSelection(.enabled)
                     } header: {
                         self.header("Request", copying: requestId, label: "Copy request ID")
@@ -173,7 +173,7 @@ struct GatewayProblemDetailsSheet: View {
                 if let actionCommand = self.problem.actionCommand {
                     Section {
                         Text(verbatim: actionCommand)
-                            .font(OType.mono)
+                            .font(AurotroneType.mono)
                             .textSelection(.enabled)
                     } header: {
                         self.header(
@@ -188,12 +188,12 @@ struct GatewayProblemDetailsSheet: View {
                         Link(destination: docsURL) {
                             HStack(spacing: 8) {
                                 Label("Open docs", systemImage: "book")
-                                    .font(OType.body)
-                                    .foregroundStyle(OBrand.textStrong)
+                                    .font(AurotroneType.body)
+                                    .foregroundStyle(AurotroneBrand.textStrong)
                                 Spacer(minLength: 8)
                                 Image(systemName: "arrow.up.right")
                                     .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(OBrand.textTertiary)
+                                    .foregroundStyle(AurotroneBrand.textTertiary)
                                     .accessibilityHidden(true)
                             }
                         }
@@ -203,7 +203,7 @@ struct GatewayProblemDetailsSheet: View {
                 if let technicalDetails = self.problem.technicalDetails {
                     Section {
                         Text(verbatim: technicalDetails)
-                            .font(OType.monoFootnote)
+                            .font(AurotroneType.monoFootnote)
                             .foregroundStyle(.secondary)
                             .textSelection(.enabled)
                     } header: {
@@ -211,14 +211,14 @@ struct GatewayProblemDetailsSheet: View {
                     }
                 }
             }
-            .AurotroneSheetHeaderEdge()
+            .openAuroSheetHeaderEdge()
             .navigationTitle("Connection problem")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                OSheetCloseItem { self.dismiss() }
+                AurotroneSheetCloseItem { self.dismiss() }
                 ToolbarItem(placement: .principal) {
                     Text("Connection problem")
-                        .font(OType.headline)
+                        .font(AurotroneType.headline)
                 }
             }
             .safeAreaBar(edge: .bottom) {
@@ -239,10 +239,10 @@ struct GatewayProblemDetailsSheet: View {
             Button {
                 self.copy(actionCommand, confirmation: String(localized: "Command copied"))
             } label: {
-                OFloatingActionLabel("Copy command", systemImage: "doc.on.doc")
+                AurotroneFloatingActionLabel("Copy command", systemImage: "doc.on.doc")
                     .frame(maxWidth: .infinity)
             }
-            .AurotroneFloatingAction(prominent: true)
+            .openAuroFloatingAction(prominent: true)
         } else if let primaryActionTitle, let onPrimaryAction {
             Button {
                 self.dismiss()
@@ -251,7 +251,7 @@ struct GatewayProblemDetailsSheet: View {
                 Text(verbatim: primaryActionTitle)
                     .frame(maxWidth: .infinity)
             }
-            .AurotroneFloatingAction(prominent: true)
+            .openAuroFloatingAction(prominent: true)
         }
     }
 
@@ -263,7 +263,7 @@ struct GatewayProblemDetailsSheet: View {
     {
         HStack {
             Text(title)
-                .font(OType.captionSemiBold)
+                .font(AurotroneType.captionSemiBold)
             Spacer()
             if let value {
                 Button {

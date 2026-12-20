@@ -348,7 +348,7 @@ describe("runDoctorSessionSqlite", () => {
 
 function createRecoveryStore() {
   const store = createLegacyStore();
-  const sqlitePath = path.join(store.stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const sqlitePath = path.join(store.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(sqlitePath), { recursive: true });
   return {
     sqlitePath,

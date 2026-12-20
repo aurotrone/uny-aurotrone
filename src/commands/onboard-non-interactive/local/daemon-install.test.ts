@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import { installGatewayDaemonNonInteractive } from "./daemon-install.js";
 
 const readDaemonRuntimePinForInstall = vi.hoisted(() =>
@@ -72,7 +72,7 @@ describe("installGatewayDaemonNonInteractive", () => {
         "/usr/bin/node",
         "--max-old-space-size=24576",
         "--require=/tmp/service-preload.js",
-        "/usr/local/bin/o",
+        "/usr/local/bin/aurotrone",
         "gateway",
       ],
       environment: { NODE_OPTIONS: "--max-heap-size=32768", UNRELATED: "not-persisted" },
@@ -97,7 +97,7 @@ describe("installGatewayDaemonNonInteractive", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       opts: { installDaemon: true },
       runtime,
       port: 18789,
@@ -125,7 +125,7 @@ describe("installGatewayDaemonNonInteractive", () => {
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 
     await installGatewayDaemonNonInteractive({
-      nextConfig: {} as OConfig,
+      nextConfig: {} as AurotroneConfig,
       opts: { installDaemon: true, daemonRuntime: "bun" },
       runtime,
       port: 18789,
@@ -145,7 +145,7 @@ describe("installGatewayDaemonNonInteractive", () => {
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 
     await installGatewayDaemonNonInteractive({
-      nextConfig: {} as OConfig,
+      nextConfig: {} as AurotroneConfig,
       opts: { installDaemon: true },
       runtime,
       port: 18789,
@@ -173,7 +173,7 @@ describe("installGatewayDaemonNonInteractive", () => {
 
     try {
       const result = await installGatewayDaemonNonInteractive({
-        nextConfig: {} as OConfig,
+        nextConfig: {} as AurotroneConfig,
         opts: { installDaemon: true },
         runtime,
         port: 18789,
@@ -204,7 +204,7 @@ describe("installGatewayDaemonNonInteractive", () => {
       const pin = { runtime: "bun", path: "/opt/pinned/bun" } as const;
       const expected = { revision: "installed-pin", stored: true, pin };
       const existingCommand = {
-        programArguments: [pin.path, "/app/o.mjs", "gateway"],
+        programArguments: [pin.path, "/app/aurotrone.mjs", "gateway"],
         environment: { AUROTRONE_WRAPPER: "/opt/wrapper" },
       };
       serviceReadCommand.mockResolvedValue(existingCommand);

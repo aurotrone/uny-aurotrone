@@ -8,20 +8,20 @@ import {
 } from "../agents/prepared-model-runtime.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { requireKnownModelProvider } from "../commands/models/shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   clearPluginLoaderCache,
-  loadOPlugins,
+  loadAurotronePlugins,
   writePlugin,
 } from "../plugins/loader.test-fixtures.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { writeFixtureJsonSync } from "./cli-fixtures.test-support.js";
 import { checkTouchedTextModelRefs } from "./config-model-validation.js";
 
@@ -30,7 +30,7 @@ const fallback = "pin-beta/exact-supported";
 const providerIds = ["pin-alpha", "pin-beta", "pin-unrelated"];
 
 function writeProvider(
-  state: OTestState,
+  state: AurotroneTestState,
   id: string,
   modelContexts: Record<string, number>,
   options: {
@@ -76,7 +76,7 @@ module.exports = {
   },
 };`,
   });
-  writeFixtureJsonSync(path.join(plugin.dir, "o.plugin.json"), {
+  writeFixtureJsonSync(path.join(plugin.dir, "aurotrone.plugin.json"), {
     id,
     configSchema: { type: "object", additionalProperties: false, properties: {} },
     providers: [id],
@@ -99,8 +99,8 @@ async function clearRuntimeState() {
 
 async function withProviderFixtures(
   run: (fixture: {
-    config: OConfig;
-    state: OTestState;
+    config: AurotroneConfig;
+    state: AurotroneTestState;
     imported: (provider: string) => boolean;
     resolved: (provider: string) => unknown;
   }) => Promise<void>,
@@ -110,7 +110,7 @@ async function withProviderFixtures(
     provider?: string;
   } = {},
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "config-model-runtime",
       env: {
@@ -145,7 +145,7 @@ async function withProviderFixtures(
             : { "exact-supported": 32000 };
         return writeProvider(state, id, modelContexts, id === normalizationProvider ? options : {});
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: { workspace: state.workspaceDir, model: { primary } },
           entries: { main: {} },
@@ -223,7 +223,7 @@ describe("config model validation with provider runtime", () => {
           if (ambient === "foreign") {
             ambientConfig.plugins!.entries!["pin-alpha"] = { enabled: false };
           }
-          loadOPlugins({
+          loadAurotronePlugins({
             config: ambientConfig,
             workspaceDir: state.workspaceDir,
             onlyPluginIds: [ambient === "matching" ? "pin-alpha" : "pin-beta"],
@@ -349,7 +349,7 @@ describe("config model validation with provider runtime", () => {
           body: `require("node:fs").writeFileSync(${JSON.stringify(state.path("acp-fixture.imported"))}, "loaded");
 module.exports = { id: "harness-fixture", register() {} };`,
         });
-        writeFixtureJsonSync(path.join(harness.dir, "o.plugin.json"), {
+        writeFixtureJsonSync(path.join(harness.dir, "aurotrone.plugin.json"), {
           id: "harness-fixture",
           configSchema: { type: "object", additionalProperties: false, properties: {} },
           activation: { onAgentHarnesses: ["acp-fixture"] },
@@ -465,7 +465,7 @@ module.exports = { id: "harness-fixture", register() {} };`,
   },
 };`,
         });
-        writeFixtureJsonSync(path.join(plugin.dir, "o.plugin.json"), {
+        writeFixtureJsonSync(path.join(plugin.dir, "aurotrone.plugin.json"), {
           id,
           configSchema: { type: "object", additionalProperties: false, properties: {} },
           activation: { onAgentHarnesses: [id] },
@@ -498,7 +498,7 @@ module.exports = { id: "harness-fixture", register() {} };`,
     "rejects a %s provider even when an ambient registry has its hook",
     async (policy) => {
       await withProviderFixtures(async ({ config, state, imported }) => {
-        const ambient = loadOPlugins({
+        const ambient = loadAurotronePlugins({
           config,
           workspaceDir: state.workspaceDir,
           onlyPluginIds: ["pin-alpha"],

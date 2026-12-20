@@ -14,7 +14,7 @@ import {
 } from "../../infra/diagnostic-events.js";
 import * as logging from "../../logging/logger.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type {
   SqliteSessionArtifactPreparationDiagnostics,
   SqliteSessionReclamationDiagnostics,
@@ -52,7 +52,7 @@ function writer(env: NodeJS.ProcessEnv, agentId = "main") {
 }
 
 async function withFileLog(run: (env: NodeJS.ProcessEnv) => Promise<void>) {
-  return withOTestState(
+  return withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_FILE_LOG: "1" } },
     async (state) => {
       const logPath = state.path("sqlite-write.log");
@@ -75,9 +75,9 @@ async function withFileLog(run: (env: NodeJS.ProcessEnv) => Promise<void>) {
 test.each([undefined, "agent:main:dashboard:incognito-root"])(
   "keeps an explicit incognito root outside the ambient root (key: %s)",
   async (sessionKey) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const root = state.path("captured-root");
-      const storePath = path.join(root, "agents/main/agent/incognito-o-agent.sqlite");
+      const storePath = path.join(root, "agents/main/agent/incognito-aurotrone-agent.sqlite");
       const scope = { agentId: "main", storePath, sessionKey, sessionId: "captured-session" };
       const resolved = resolveSqliteReadScope(scope);
       expect(resolved).toMatchObject({
@@ -264,11 +264,11 @@ test.each(["ok", "error"] as const)(
 );
 
 test("captures fast writer failure without error payloads or identities", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     let clock = 0;
     vi.spyOn(performance, "now").mockImplementation(() => clock);
     const events: unknown[] = [];
-    const diagnostics = channel("o.session.write");
+    const diagnostics = channel("aurotrone.session.write");
     const collect = (event: unknown) => events.push(event);
     const result = { payload: "synthetic-private-writer-result" };
     const failure = new Error("synthetic-private-writer-error");
@@ -303,7 +303,7 @@ test("captures fast writer failure without error payloads or identities", async 
 });
 
 test("slow writer failure separates waiting and execution", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     let clock = 0;
     const wallStart = Date.now();
     vi.spyOn(performance, "now").mockImplementation(() => clock);

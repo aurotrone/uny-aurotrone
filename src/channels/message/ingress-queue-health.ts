@@ -1,6 +1,6 @@
 import { formatErrorMessage } from "../../infra/errors.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { resolveChannelIngressStateEnv } from "./ingress-queue-client.js";
 import { channelIngressHealthCache } from "./ingress-queue-health-cache.js";
 import type {
@@ -12,7 +12,7 @@ import type {
 export async function countFailedChannelIngressQueueEntries(
   stateDir?: string,
 ): Promise<ChannelIngressFailedHealth[]> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env: resolveChannelIngressStateEnv(stateDir) },
     { type: "channelIngress.failedHealth" },
   );
@@ -30,7 +30,7 @@ export type ChannelIngressQueueHealth = {
 
 export async function countChannelIngressQueueHealth(
   stateDir?: string,
-  context?: OStateWorkerContext,
+  context?: AurotroneStateWorkerContext,
 ): Promise<ChannelIngressQueueHealth> {
   const cache = context ? channelIngressHealthCache(context) : undefined;
   const now = Date.now();
@@ -45,7 +45,7 @@ export async function countChannelIngressQueueHealth(
     return { failed, pressure };
   }
   try {
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       { env: resolveChannelIngressStateEnv(stateDir) },
       {
         type: "channelIngress.health",

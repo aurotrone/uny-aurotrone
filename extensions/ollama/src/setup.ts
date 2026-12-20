@@ -1,7 +1,7 @@
 import {
   createLazyRuntimeMethodBinder,
   createLazyRuntimeModule,
-} from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/lazy-runtime";
 
 export { resolveOllamaSetupDefaultBaseUrl } from "./defaults.js";
 export { buildOllamaProvider } from "./provider-models.js";

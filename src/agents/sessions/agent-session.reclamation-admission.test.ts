@@ -16,10 +16,10 @@ import {
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { runWithAsyncWorkResources } from "../../shared/async-work-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { extensionFixture, sessionTarget } from "./agent-session-boundary.test-support.js";
 import {
@@ -81,14 +81,14 @@ let storePath: string;
 const targetFor = (sessionId: string) => sessionTarget(storePath, sessionId);
 
 beforeEach(() => {
-  const root = tempDirs.make("o-session-reclamation-transcript-");
+  const root = tempDirs.make("aurotrone-session-reclamation-transcript-");
   storePath = path.join(root, "agents", "main", "sessions", "sessions.json");
 });
 
 afterEach(async () => {
   checkpoint.startForeground = undefined;
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 registerAgentSessionLoopTestLifecycle();
@@ -120,7 +120,7 @@ it("retains a void extension message until its durable append and publication pr
     }
   });
   const gate = createEnteredGate();
-  const writer = runOAgentWorkerWrite(
+  const writer = runAurotroneAgentWorkerWrite(
     toDatabaseOptions(resolveSqliteReadScope(target)),
     gate.wait,
   );

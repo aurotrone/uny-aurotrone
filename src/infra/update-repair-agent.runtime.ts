@@ -12,7 +12,7 @@ import { SessionManager } from "../agents/sessions/session-manager.js";
 import { isToolAllowedByPolicies } from "../agents/tool-policy-match.js";
 import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "../agents/tool-policy.js";
 import { buildExecRunConfig } from "../commands/agent-exec-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createLegacyPluginSdkReplyDispatch } from "../plugins/legacy-sdk-reply-dispatch.js";
 import {
   getBoundLegacyPluginSdkResourceHost,
@@ -20,7 +20,7 @@ import {
 } from "../plugins/legacy-sdk-resource-host.js";
 import { hasRetainedPluginRuntimeCloseError } from "../plugins/runtime-close-error.js";
 import { monotonicDeadlineAfter, remainingMonotonicMs } from "../shared/monotonic-time.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import type { SystemAgentConfiguredRoute } from "../system-agent/inference-route.js";
 import { settleWithCleanup } from "./error-graph-internal.js";
 import { GatewayScheduler } from "./gateway-scheduler.js";
@@ -121,7 +121,7 @@ async function withRepairResources<T>(run: () => Promise<T>): Promise<T> {
   if (!existingHost) {
     host.bindScheduler(scheduler);
   }
-  const resources = createODatabaseMaintenanceScope();
+  const resources = createAurotroneDatabaseMaintenanceScope();
   return settleWithCleanup(
     Promise.resolve().then(() => {
       host.assertOpen();
@@ -184,7 +184,7 @@ export async function prepareUpdateRepairInference(signal: AbortSignal, timeoutM
 function repairRunConfig(
   route: SystemAgentConfiguredRoute,
   fallbacks: string[],
-): Result<{ runConfig: OConfig; modelFallbacks: string[] }, string> {
+): Result<{ runConfig: AurotroneConfig; modelFallbacks: string[] }, string> {
   const base = route.runConfig;
   const exec = resolveExecToolConfig({ cfg: base, agentId: route.agentId });
   if (

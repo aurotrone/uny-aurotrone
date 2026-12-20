@@ -2,7 +2,7 @@ import type {
   AudioTranscriptionRequest,
   AudioTranscriptionResult,
   MediaUnderstandingProvider,
-} from "o/plugin-sdk/media-understanding";
+} from "aurotrone/plugin-sdk/media-understanding";
 import {
   assertOkOrThrowHttpError,
   buildAudioTranscriptionFormData,
@@ -10,8 +10,8 @@ import {
   readProviderJsonObjectResponse,
   requireTranscriptionText,
   resolveProviderHttpRequestConfig,
-} from "o/plugin-sdk/provider-http";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createXaiMediaUnderstandingProviderMetadata } from "./capability-provider-metadata-factory.js";
 import { XAI_BASE_URL } from "./model-definitions.js";
 

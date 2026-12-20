@@ -2,7 +2,7 @@ import { TOOL_NAME_SEPARATOR } from "../../agent-bundle-mcp-names.js";
 import { mayMatchGlobWithPrefix } from "../../glob-pattern.js";
 import {
   type CoreToolFactoryFamily,
-  type OCodingToolConstructionPlan,
+  type AurotroneCodingToolConstructionPlan,
   listCoreToolFactoryDescriptors,
   resolveCoreToolFactoryFamily,
 } from "../../tool-catalog.js";
@@ -21,12 +21,12 @@ import {
 
 function createUniformCodingToolConstructionPlan(
   include: boolean,
-): OCodingToolConstructionPlan {
+): AurotroneCodingToolConstructionPlan {
   return {
     includeBaseCodingTools: include,
     includeShellTools: include,
     includeChannelTools: include,
-    includeOTools: include,
+    includeAurotroneTools: include,
     includePluginTools: include,
   };
 }
@@ -134,7 +134,7 @@ export function mergeForcedEmbeddedAttemptToolsAllow(
 
 function resolveCodingToolConstructionPlanForAllowlist(
   toolsAllow?: string[],
-): OCodingToolConstructionPlan {
+): AurotroneCodingToolConstructionPlan {
   if (!toolsAllow) {
     return createUniformCodingToolConstructionPlan(true);
   }
@@ -164,7 +164,7 @@ function resolveCodingToolConstructionPlanForAllowlist(
     includeBaseCodingTools: coreFamilies.has("base-coding"),
     includeShellTools: coreFamilies.has("shell"),
     includeChannelTools: includePluginTools,
-    includeOTools: coreFamilies.has("aurotrone"),
+    includeAurotroneTools: coreFamilies.has("aurotrone"),
     includePluginTools,
   };
 }
@@ -179,7 +179,7 @@ export function resolveEmbeddedAttemptToolConstructionPlan(params: {
   constructTools: boolean;
   includeCoreTools: boolean;
   runtimeToolAllowlist?: string[];
-  codingToolConstructionPlan: OCodingToolConstructionPlan;
+  codingToolConstructionPlan: AurotroneCodingToolConstructionPlan;
 } {
   if (
     params.disableTools === true ||
@@ -199,7 +199,7 @@ export function resolveEmbeddedAttemptToolConstructionPlan(params: {
   const includeCoreTools =
     codingToolConstructionPlan.includeBaseCodingTools ||
     codingToolConstructionPlan.includeShellTools ||
-    codingToolConstructionPlan.includeOTools;
+    codingToolConstructionPlan.includeAurotroneTools;
   const constructTools =
     includeCoreTools ||
     codingToolConstructionPlan.includeChannelTools ||

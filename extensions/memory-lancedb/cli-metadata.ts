@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/core";
+import { definePluginEntry } from "aurotrone/plugin-sdk/core";
 import { isMemoryMachineOutput } from "./cli-output-mode.js";
 
 export default definePluginEntry({

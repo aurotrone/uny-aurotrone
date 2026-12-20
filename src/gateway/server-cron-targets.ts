@@ -28,7 +28,7 @@ import {
 } from "../config/sessions.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { matchesSessionGeneration } from "../config/sessions/session-delivery-generation.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { activeCronJobNoticeIds, isCronJobActive } from "../cron/active-jobs.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import type { ScheduledRequesterRef } from "../cron/execution-context.js";
@@ -158,7 +158,7 @@ export function createGatewayCronTargetResolver(
   };
 
   const resolveCronSessionKey = (paramsValue: {
-    runtimeConfig: OConfig;
+    runtimeConfig: AurotroneConfig;
     agentId: string;
     requestedSessionKey?: string | null;
   }) => {

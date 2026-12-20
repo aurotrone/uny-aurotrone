@@ -163,7 +163,7 @@ describe("Code Mode guest source validation", () => {
     ["return import.meta.url;", "1:8"],
   ])("rejects malformed JavaScript %j at %s", (code, location) => {
     expect(() => prepareSource(code)).toThrow(
-      "SyntaxError at o-code-mode:user.js:" + location,
+      "SyntaxError at aurotrone-code-mode:user.js:" + location,
     );
   });
 
@@ -193,7 +193,7 @@ describe("Code Mode guest source validation", () => {
       error = cause;
     }
     expect(error).toBeInstanceOf(Error);
-    expect(String(error)).toContain("SyntaxError at o-code-mode:user.js:1:");
+    expect(String(error)).toContain("SyntaxError at aurotrone-code-mode:user.js:1:");
     expect(String(error).length).toBeLessThan(500);
   });
 
@@ -211,7 +211,7 @@ describe("Code Mode guest source validation", () => {
     const code = `const patch = "${"x".repeat(900)}"; return patch);`;
     const column = code.indexOf(");");
     expect(() => prepareSource(code)).toThrow(
-      `SyntaxError at o-code-mode:user.js:1:${column + 1}: Unexpected token.\n…${code.slice(column - 30)}\n${" ".repeat(31)}^\n`,
+      `SyntaxError at aurotrone-code-mode:user.js:1:${column + 1}: Unexpected token.\n…${code.slice(column - 30)}\n${" ".repeat(31)}^\n`,
     );
   });
 
@@ -224,7 +224,7 @@ describe("Code Mode guest source validation", () => {
     ],
   ])("reports a program that ends mid-statement %j", (code, location, excerpt) => {
     expect(() => prepareSource(code)).toThrow(
-      `SyntaxError at o-code-mode:user.js:${location}: the program ends unexpectedly after line ${location.split(":")[0]}, mid-statement:\n${excerpt}^\n`,
+      `SyntaxError at aurotrone-code-mode:user.js:${location}: the program ends unexpectedly after line ${location.split(":")[0]}, mid-statement:\n${excerpt}^\n`,
     );
   });
 
@@ -265,13 +265,13 @@ describe("Code Mode guest source validation", () => {
 
   it("aligns the caret under the token after wide characters", () => {
     expect(() => prepareSource("const 文 = ;")).toThrow(
-      `SyntaxError at o-code-mode:user.js:1:11: Unexpected token.\nconst 文 = ;\n${" ".repeat(11)}^\n`,
+      `SyntaxError at aurotrone-code-mode:user.js:1:11: Unexpected token.\nconst 文 = ;\n${" ".repeat(11)}^\n`,
     );
   });
 
   it("locates an extra closing brace instead of reporting an early end", () => {
     expect(() => prepareSource("return 1;\n}")).toThrow(
-      "SyntaxError at o-code-mode:user.js:2:1: Unexpected token.\n}\n^\n",
+      "SyntaxError at aurotrone-code-mode:user.js:2:1: Unexpected token.\n}\n^\n",
     );
   });
 

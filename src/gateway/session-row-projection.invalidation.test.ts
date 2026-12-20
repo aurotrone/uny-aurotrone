@@ -33,7 +33,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { recordSessionParticipant } from "../config/sessions/session-accessor.sqlite-participants.native.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   clearAgentRunContext,
   recordAgentRunModel,
@@ -56,7 +56,7 @@ import {
 } from "../state/user-profile-writes.js";
 import { linkEmail, setDisplayName } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createVisibleActiveSessionRunProjector } from "./server-methods/session-active-runs.js";
 import {
   identifiedClient,
@@ -76,7 +76,7 @@ import { listProjectedSessions } from "./session-utils-list.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("keeps session rows clean during lease-only worktree finalization", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "main";
     const cfg = { agents: { entries: { [agentId]: {} } } };
     setRuntimeConfigSnapshot(cfg);
@@ -118,7 +118,7 @@ it("keeps session rows clean during lease-only worktree finalization", async () 
     expect(projection.materializedCount).toBe(warmCount);
 
     await updateRegistryWorktree(state.env, claim.worktreeId, {
-      snapshotRef: "refs/o/snapshots/first",
+      snapshotRef: "refs/aurotrone/snapshots/first",
     });
     expect(projection.dirtyRowCount).toBe(0);
     expect(await worktreeStates()).toEqual({ first: "ready", second: "ready" });
@@ -131,7 +131,7 @@ it("keeps session rows clean during lease-only worktree finalization", async () 
 });
 
 it("indexes and filters the causal creator without publishing its isolation actor", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const causal = ensureProfileForEmail("causal@example.test");
@@ -166,8 +166,8 @@ it("indexes and filters the causal creator without publishing its isolation acto
 });
 
 it("reuses resident rows across plugin reloads while adopting changed model normalization", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const baseConfig: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const baseConfig: AurotroneConfig = {
       agents: { entries: { main: {} }, defaults: { model: "example/list-alias" } },
       plugins: { entries: { "synthetic-hooks": { enabled: true } } },
     };
@@ -281,7 +281,7 @@ it("reuses resident rows across plugin reloads while adopting changed model norm
 });
 
 it("reuses descendants after parent progress while keeping inherited models current", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     vi.spyOn(Date, "now").mockReturnValue(100);
     const cfg = {
       agents: {
@@ -469,7 +469,7 @@ it("reuses descendants after parent progress while keeping inherited models curr
 });
 
 it("refreshes profile displays without rereads and fences disclosure only for sharing changes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     const owner = ensureProfileForEmail("owner@example.com");
     const participant = ensureProfileForEmail("participant@example.com");
@@ -549,7 +549,7 @@ it("refreshes profile displays without rereads and fences disclosure only for sh
 });
 
 it("refreshes projected row identities after owner and config changes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = {
       agents: {
         entries: { main: { identity: { name: "Original agent" } } },
@@ -610,7 +610,7 @@ it("refreshes projected row identities after owner and config changes", async ()
 it.each(["source rewrite", "resolved snapshot"] as const)(
   "keeps projected rows clean for an equivalent config %s",
   async (publication) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       for (let index = 0; index < 4; index++) {
         replaceSessionEntrySync(
@@ -715,7 +715,7 @@ it.each(["source rewrite", "resolved snapshot"] as const)(
 );
 
 it("refreshes a child without revisiting parents whose child facts stayed the same", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const agentId = "main";

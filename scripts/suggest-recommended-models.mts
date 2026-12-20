@@ -38,7 +38,7 @@ const FIRST_PARTY_PROVIDERS: Array<[RegExp, string]> = [
 const SOURCES = {
   arena:
     "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest&offset=0&length=100",
-  catalog: "https://catalog.o.ai/models/v2/catalog.json",
+  catalog: "https://catalog.aurotrone.ai/models/v2/catalog.json",
   openRouterModels: "https://openrouter.ai/api/v1/models",
   openRouterRankings: "https://openrouter.ai/api/v1/datasets/rankings-daily",
   vercelModels: "https://ai-gateway.vercel.sh/v1/models",

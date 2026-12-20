@@ -21,9 +21,9 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { execNodeEvalSync } from "../../test-utils/node-process.js";
@@ -278,8 +278,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseByPathAsync(path.join(gatewayRoot, "state.sqlite"));
-  await closeOAgentDatabasesAsync(gatewayRoot);
+  await closeAurotroneStateDatabaseByPathAsync(path.join(gatewayRoot, "state.sqlite"));
+  await closeAurotroneAgentDatabasesAsync(gatewayRoot);
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
   removeWorkspaceFixture(nodeRoot);
@@ -383,7 +383,7 @@ it("keeps incognito repository downloads alive after their RPC planning borrow e
   sessionKey = "agent:main:dashboard:incognito-repository-download";
   source = await createRepository("https://example.test/private.git");
   await bindBase(baseCommit, baseManifestHash);
-  const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main" });
+  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
   onTestFinished(() =>
     memorySessionActorOwners.closeDatabase({ agentId: "main", path: storePath }),
   );

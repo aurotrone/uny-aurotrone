@@ -9,10 +9,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
-o_resolve_frozen_agent_bundle_mcp_contract "$SOURCE_ROOT" || exit $?
-IMAGE_NAME="$(docker_e2e_resolve_image "o-agent-bundle-mcp-tools-e2e" AUROTRONE_IMAGE)"
-CONTAINER_NAME="o-agent-bundle-mcp-tools-e2e-$$"
-RUN_LOG="$(mktemp -t o-agent-bundle-mcp-tools-log.XXXXXX)"
+aurotrone_resolve_frozen_agent_bundle_mcp_contract "$SOURCE_ROOT" || exit $?
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-agent-bundle-mcp-tools-e2e" AUROTRONE_IMAGE)"
+CONTAINER_NAME="aurotrone-agent-bundle-mcp-tools-e2e-$$"
+RUN_LOG="$(mktemp -t aurotrone-agent-bundle-mcp-tools-log.XXXXXX)"
 LEGACY_CLIENT_SOURCE_ROOT=""
 
 cleanup() {
@@ -25,7 +25,7 @@ CLIENT_PATH="$AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_CLIENT_PATH"
 CLIENT_MOUNT_ARGS=()
 if [ "$AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE" = "legacy" ]; then
 
-  LEGACY_CLIENT_SOURCE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/o-frozen-agent-bundle-mcp-tools.XXXXXX")"
+  LEGACY_CLIENT_SOURCE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-frozen-agent-bundle-mcp-tools.XXXXXX")"
 
 
   GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 git -C "$SOURCE_ROOT" archive "$AUROTRONE_SELECTED_SHA" -- \
@@ -46,7 +46,7 @@ if [ "$AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE" = "legacy" ]; then
       exit 2
     fi
   done
-  LEGACY_CLIENT_ROOT="/tmp/o-frozen-agent-bundle-mcp-tools"
+  LEGACY_CLIENT_ROOT="/tmp/aurotrone-frozen-agent-bundle-mcp-tools"
   CLIENT_PATH="$LEGACY_CLIENT_ROOT/$CLIENT_PATH"
   ln -s /app/dist "$LEGACY_CLIENT_SOURCE_ROOT/dist"
   ln -s /app/node_modules "$LEGACY_CLIENT_SOURCE_ROOT/node_modules"
@@ -69,8 +69,8 @@ docker_e2e_run_with_harness \
   ${CLIENT_MOUNT_ARGS[@]+"${CLIENT_MOUNT_ARGS[@]}"} \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
-    source scripts/lib/o-e2e-instance.sh
-    o_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
+    source scripts/lib/aurotrone-e2e-instance.sh
+    aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
     tsx $CLIENT_PATH
   " >"$RUN_LOG" 2>&1
 status=${PIPESTATUS[0]}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { describeAcpSpawnTargetParameter, resolveTargetAcpAgentId } from "./acp-spawn-target.js";
 
 const coder = { runtime: { type: "acp" as const } };
@@ -10,9 +10,9 @@ const none = `No ACP harness id is allowed. ${required}`;
 const example = (ids: string, suffix = required) =>
   `ACP harness id, for example: ${ids}. ${suffix}`;
 function config(
-  entries: NonNullable<OConfig["agents"]>["entries"],
-  acp?: OConfig["acp"],
-): OConfig {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
+  acp?: AurotroneConfig["acp"],
+): AurotroneConfig {
   return { agents: { entries }, ...(acp ? { acp } : {}) };
 }
 
@@ -44,7 +44,7 @@ describe("describeAcpSpawnTargetParameter", () => {
       `ACP harness id from: claude, codex. ${required}`,
     ],
     ["non-granting wildcard", config({}, { allowedAgents: ["*"], ...defaultAcp }), none],
-  ] satisfies Array<[string, OConfig, string]>)("describes %s", (_label, cfg, expected) => {
+  ] satisfies Array<[string, AurotroneConfig, string]>)("describes %s", (_label, cfg, expected) => {
     expect(describeAcpSpawnTargetParameter(cfg)).toBe(expected);
   });
 
@@ -67,7 +67,7 @@ describe("describeAcpSpawnTargetParameter", () => {
         },
         `ACP harness id from: coder, codex. ${required}`,
       ],
-    ] satisfies Array<[string, OConfig, string]>)(
+    ] satisfies Array<[string, AurotroneConfig, string]>)(
       "describes %s",
       (_label, cfg, expected) => {
         expect(describeAcpSpawnTargetParameter(cfg, "main")).toBe(expected);

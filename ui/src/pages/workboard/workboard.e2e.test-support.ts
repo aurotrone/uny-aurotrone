@@ -26,7 +26,7 @@ export function configSnapshot(hash: string, enabled = true, indent?: number) {
   return {
     config,
     hash,
-    path: "/tmp/o-e2e/aurotrone.json",
+    path: "/tmp/aurotrone-e2e/aurotrone.json",
     raw: JSON.stringify(config, null, indent),
     resolved: config,
     sourceConfig: config,

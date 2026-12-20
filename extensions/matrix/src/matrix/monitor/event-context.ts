@@ -1,8 +1,8 @@
 import {
   normalizeOptionalString,
   readStringValue,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { formatMatrixMessageText, resolveMatrixReplacementContent } from "../media-text.js";
 import { formatPollAsText, isPollStartType, parsePollStart } from "../poll-types.js";
 import type { MatrixClient } from "../sdk.js";

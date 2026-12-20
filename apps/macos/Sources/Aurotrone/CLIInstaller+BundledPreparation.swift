@@ -193,7 +193,7 @@ extension CLIInstaller {
                       status: status,
                       launchAgentUsesManagedCLI: CLIInstallPrompter.launchAgentUsesManagedCLI(
                           programArguments: cli.prefix + ["gateway"]),
-                      gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+                      gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
                       installPolicy: CLIInstallPolicy.storedPolicy(),
                       launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled())
             else {
@@ -220,7 +220,7 @@ extension CLIInstaller {
                 dispatchedReceipt = PostAppUpdateReceiptStore.recordSetupRecovery(
                     fromVersion: found,
                     toVersion: required,
-                    runtimeBuildID: Bundle.main.infoDictionary?["ORuntimeBuildID"] as? String)
+                    runtimeBuildID: Bundle.main.infoDictionary?["AurotroneRuntimeBuildID"] as? String)
             },
             statusHandler: statusHandler)
         if case let .failure(message, details) = outcome {
@@ -243,7 +243,7 @@ extension CLIInstaller {
         CLIInstallPrompter.managedRepairGatesOpen(
             launchAgentUsesManagedCLI: CLIInstallPrompter.launchAgentUsesManagedCLI(
                 programArguments: cli.prefix + ["gateway"]),
-            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
             installPolicy: CLIInstallPolicy.storedPolicy(),
             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled())
     }

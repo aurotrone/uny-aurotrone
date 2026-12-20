@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { makeTextToolResult } from "../../test/helpers/text-tool-result.js";
-import { createOReadTool } from "./agent-tools.read.js";
+import { createAurotroneReadTool } from "./agent-tools.read.js";
 import type { ExecProcessOutcome } from "./bash-tools.exec-output.js";
 import { buildExecForegroundResult } from "./bash-tools.exec-support.js";
 import { boundToolResult } from "./embedded-agent-runner/tool-result-bound.js";
@@ -88,7 +88,7 @@ describe("tool-result bounds", () => {
   );
 
   it("web_fetch reuses its own spill file instead of writing a second one", async () => {
-    const producerFile = `${tempDirs.make("o-web-fetch-")}/page.log`;
+    const producerFile = `${tempDirs.make("aurotrone-web-fetch-")}/page.log`;
     await fs.writeFile(producerFile, full);
     const raw = {
       content: [{ type: "text" as const, text: full }],
@@ -110,7 +110,7 @@ describe("tool-result bounds", () => {
     const path = spillPath(
       await boundSessionToolResult(sm, { content: [{ type: "text", text: line }], details: {} }),
     )!;
-    const read = createOReadTool(createReadTool(tempDirs.make("o-read-")));
+    const read = createAurotroneReadTool(createReadTool(tempDirs.make("aurotrone-read-")));
 
     let args: Record<string, unknown> = { path };
     let found = false;

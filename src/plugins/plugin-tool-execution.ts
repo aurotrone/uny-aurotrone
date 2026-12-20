@@ -5,7 +5,7 @@ import { PluginHostObject } from "./plugin-instance-owned-values.js";
 type ToolExecutionBinding = <T extends object>(tool: T) => T;
 
 const ToolExecutionOwner = resolveGlobalSingleton(
-  Symbol.for("o.pluginToolExecutionOwner"),
+  Symbol.for("aurotrone.pluginToolExecutionOwner"),
   () =>
     class extends PluginHostObject {
       #bind: ToolExecutionBinding;
@@ -25,7 +25,7 @@ export function bindPluginToolExecutionSource<T extends object>(target: object, 
   return ToolExecutionOwner.bindSource(target, source);
 }
 
-const SOURCE_TOOL = Symbol.for("o.beforeToolCallSourceTool");
+const SOURCE_TOOL = Symbol.for("aurotrone.beforeToolCallSourceTool");
 
 export function createPluginToolExecutionBinding(context: {
   admit: <T>(run: () => T) => T;

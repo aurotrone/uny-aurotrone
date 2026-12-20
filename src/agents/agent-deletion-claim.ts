@@ -6,20 +6,20 @@ import {
 import { normalizeAgentId } from "../routing/session-key.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { withAgentDeletionJournalPublication } from "../state/agent-deletion-journal-publication.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 
 export function claimCompletedAgentDeletion(
   agentId: string,
   operationId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<boolean> {
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({

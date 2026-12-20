@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatIrohEndpointKey } from "../../../packages/o-id-protocol/src/index.js";
+import { formatIrohEndpointKey } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import { linkedAuro, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, serviceFor } from "./aurotrone-id.test-support.js";
 
 const { spawnCommand } = vi.hoisted(() => ({ spawnCommand: vi.fn() }));
 // mock-isolation: engine process I/O is synthetic; config and target selection remain real.
@@ -180,12 +180,12 @@ it.each(["docker", "podman"])(
     expect(spawnCommand.mock.calls.some(([argv]) => argv.includes("info"))).toBe(true);
     expect(
       spawnCommand.mock.calls.some(([argv]) =>
-        argv.join(" ").includes("image inspect o-sandbox:trixie-slim"),
+        argv.join(" ").includes("image inspect aurotrone-sandbox:trixie-slim"),
       ),
     ).toBe(true);
     spawnCommand.mockImplementation(async (argv: string[]) =>
       argv.includes("inspect")
-        ? engineReply(true, "Error: No such image: o-sandbox:trixie-slim")
+        ? engineReply(true, "Error: No such image: aurotrone-sandbox:trixie-slim")
         : engineReply(false),
     );
     expect(await guestReadiness({ backend, mode: "off" })).toMatchObject({
@@ -193,7 +193,7 @@ it.each(["docker", "podman"])(
         ready: false,
         reason: "image_missing",
         backend,
-        image: "o-sandbox:trixie-slim",
+        image: "aurotrone-sandbox:trixie-slim",
         doctorBuilds: backend === "docker",
       },
     });
@@ -249,8 +249,8 @@ it("checks each agent's own sandbox image and leaves roles without a sandbox unp
 
 it("names Doctor only for the image Doctor builds", async () => {
   spawnCommand.mockImplementation(async (argv: string[]) =>
-    argv.includes("o-sandbox:trixie-slim")
-      ? engineReply(true, "Error: No such image: o-sandbox:trixie-slim")
+    argv.includes("aurotrone-sandbox:trixie-slim")
+      ? engineReply(true, "Error: No such image: aurotrone-sandbox:trixie-slim")
       : engineReply(false),
   );
   setRuntimeConfigSnapshot({
@@ -258,7 +258,7 @@ it("names Doctor only for the image Doctor builds", async () => {
     agents: {
       defaults: { sandbox: { docker: { image: "custom/sandbox:1" } } },
       entries: {
-        main: { sandbox: { docker: { image: "o-sandbox:trixie-slim" } } },
+        main: { sandbox: { docker: { image: "aurotrone-sandbox:trixie-slim" } } },
       },
     },
   });
@@ -271,7 +271,7 @@ it("names Doctor only for the image Doctor builds", async () => {
           name: "guest",
           sandbox: {
             reason: "image_missing",
-            image: "o-sandbox:trixie-slim",
+            image: "aurotrone-sandbox:trixie-slim",
             doctorBuilds: false,
           },
         },
@@ -291,11 +291,11 @@ it("leaves non-container backend readiness unknown without probing Docker", asyn
 });
 
 it("does not probe engines or load authority when Aurotrone ID is disabled", async () => {
-  const { createOIdService } = await import("./service.js");
+  const { createAurotroneIdService } = await import("./service.js");
   const createAuthority = vi.fn();
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     getConfig: () => ({ enabled: false }),
-    getStateDir: () => "/nonexistent/o-id-disabled-test",
+    getStateDir: () => "/nonexistent/aurotrone-id-disabled-test",
     getGatewayServer: () => undefined,
     createAuthority,
     log: { info() {}, warn() {} },

@@ -19,7 +19,7 @@ import { readRegistryWorktrees } from "../agents/worktrees/registry-read.js";
 import { updateRegistryWorktree } from "../agents/worktrees/registry.js";
 import { ManagedWorktreeService } from "../agents/worktrees/service.js";
 import type { CreateManagedWorktreeParams } from "../agents/worktrees/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { waitForSessionRunEnd } from "../sessions/session-controller.native-runtime.js";
 import type { Deferred } from "../shared/deferred.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
@@ -111,7 +111,7 @@ async function writeRecordingChannel(root: string, captureUrl: string) {
     version: "1.0.0",
     aurotrone: { extensions: ["./index.cjs"] },
   });
-  await writeJson("o.plugin.json", {
+  await writeJson("aurotrone.plugin.json", {
     id,
     channels: [id],
     activation: { onStartup: true },
@@ -288,7 +288,7 @@ it(
         },
         worktreeAcceleration: false,
         gateway: { auth: { mode: "token", token: "worktree-proof" } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       gateway = await startGatewayWithClient({
         cfg,
         configPath: state.configPath,

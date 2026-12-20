@@ -66,7 +66,7 @@ async function fixture(command: CommandFixture) {
   const head = await git(["rev-parse", "HEAD"]);
   const branches = () => git(["for-each-ref", "--format=%(refname) %(objectname)", "refs/heads/"]);
   const outcomes = () =>
-    git(["for-each-ref", "--format=%(refname) %(objectname)", "refs/o/pr-merge-outcomes/"]);
+    git(["for-each-ref", "--format=%(refname) %(objectname)", "refs/aurotrone/pr-merge-outcomes/"]);
   const worktrees = () => git(["worktree", "list", "--porcelain"]);
   const add = async (
     pr: number,
@@ -109,7 +109,7 @@ test "$(repo_root)" = "$FIXTURE_REPO"
 unexpected_gh() { echo "Unexpected GitHub call: $*" >&2; exit 97; }
 pr_gh() {
   [ "$#" = 7 ] && [ "$1 $2" = 'pr view' ] && [ "$4 $5 $6 $7" = '--json state --jq .state' ] || unexpected_gh "$@"
-  git show-ref --verify --quiet "refs/o/pr-operation-locks/$3" || exit 97
+  git show-ref --verify --quiet "refs/aurotrone/pr-operation-locks/$3" || exit 97
   printf '%s\\n' "$*" >> "$FIXTURE_ROOT/gh-calls"
   printf '%s\\n' "$FIXTURE_STATE"
 }
@@ -166,13 +166,13 @@ ${commands.join("\n")}
     writeFileSync(file, JSON.stringify(value));
     const result = await run([
       `acquire_pr_operation_lock ${pr}`,
-      `MERGE_OUTCOME_REF=refs/o/pr-merge-outcomes/${pr}`,
+      `MERGE_OUTCOME_REF=refs/aurotrone/pr-merge-outcomes/${pr}`,
       'MERGE_OUTCOME_OID=""',
       'merge_outcome_write "$(cat "$FIXTURE_ROOT/outcome-input.json")"',
       "release_pr_operation_lock",
     ]);
     expect(result.status, result.output).toBe(0);
-    return `refs/o/pr-merge-outcomes/${pr}`;
+    return `refs/aurotrone/pr-merge-outcomes/${pr}`;
   };
   return { root, repo, env, head, git, add, run, record, branches, outcomes, worktrees };
 }
@@ -370,7 +370,7 @@ process.stdout.write(JSON.stringify({
       expect(actual.output).toContain("removed .worktrees/pr-910009");
       expect(await f.outcomes()).toBe("");
       expect(
-        await f.git(["for-each-ref", "--format=%(refname)", "refs/o/pr-operation-locks/"]),
+        await f.git(["for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks/"]),
       ).toBe("");
       expect(existsSync(join(f.root, "trash"))).toBe(false);
     },

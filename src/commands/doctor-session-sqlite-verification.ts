@@ -36,8 +36,8 @@ import type { SqliteFileGeneration } from "../infra/sqlite-file-generation.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { normalizeLegacySessionEntryDelivery } from "../infra/state-migrations.legacy-session-store.js";
 import { migrateLegacySessionCreator } from "../state/creator-namespace-migration.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import { inspectOAgentDatabaseOwner } from "../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { inspectAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db.js";
 import type { LegacySessionRecord } from "./doctor-session-sqlite-discovery.js";
 import {
   isRecoveryDestinationReplaced,
@@ -97,7 +97,7 @@ export function createRecoveryDestinationVerifier(
       const expected = destinations.get(target.sqlitePath);
       let agentId = expected?.agentId;
       if (!expected) {
-        const owner = inspectOAgentDatabaseOwner(target.sqlitePath);
+        const owner = inspectAurotroneAgentDatabaseOwner(target.sqlitePath);
         agentId = owner.status === "owned" ? owner.agentId : undefined;
       }
       if (!target.databaseIdentity && agentId !== target.agentId) {
@@ -230,7 +230,7 @@ export function verifyHistoricalMigrationArtifact(params: {
           .map((item) => item.sourcePath)
       : [],
   );
-  const verified = withOAgentDatabaseReadOnly(
+  const verified = withAurotroneAgentDatabaseReadOnly(
     (database) => {
       const db = getSessionKysely(database.db);
       for (const [key, raw] of entries) {

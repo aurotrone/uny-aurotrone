@@ -202,7 +202,7 @@ async function confirmOwner(
 }
 
 function ownerControls(page: Page) {
-  const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+  const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
   const row = page.locator(`[data-session-key="${sessionKey}"]`);
   const assignTo = page.getByRole("menuitem", { name: /^Assign to…?$/u });
   return {
@@ -271,7 +271,7 @@ suite.define(() => {
         { ...createControlUiE2eContextOptions(), viewport: { width, height: 900 } },
         async ({ page }) => {
           const gateway = await installOwnerGateway(page, false, [], "sessions");
-          const roster = page.locator("o-sessions-page");
+          const roster = page.locator("aurotrone-sessions-page");
           const row = roster.locator(".session-row").filter({
             has: page.getByRole("link", { name: "Owner outcome", exact: true }),
           });
@@ -426,7 +426,7 @@ suite.define(() => {
         await page.addInitScript(
           ({ gatewayUrl }) => {
             localStorage.setItem(
-              `o.control.settings.v1:${gatewayUrl}`,
+              `aurotrone.control.settings.v1:${gatewayUrl}`,
               JSON.stringify({ gatewayUrl, theme: "dash", themeMode: "dark" }),
             );
           },
@@ -440,7 +440,7 @@ suite.define(() => {
         const trigger = row.locator(".sidebar-recent-session__link");
         await row.click({ button: "right" });
 
-        const menu = page.locator("o-session-menu");
+        const menu = page.locator("aurotrone-session-menu");
         await expect
           .poll(async () =>
             (await sessionMenuLabels(menu.locator(".session-menu__panel"))).filter((label) =>
@@ -455,7 +455,7 @@ suite.define(() => {
         await expectBrowser(ownerItems).toHaveText(ownerNames);
         const paint = await readThemedPopupPaint(panel, "surface");
         expect(paint.actual).toEqual(paint.expected);
-        const selfAvatar = assignee(panel, "Me").locator("o-viewer-avatar img");
+        const selfAvatar = assignee(panel, "Me").locator("aurotrone-viewer-avatar img");
         try {
           await expectBrowser(selfAvatar).toHaveCount(1);
           await expect
@@ -465,7 +465,7 @@ suite.define(() => {
           recordControlUiE2eFailureFacts(page, avatarRequests);
           await withTimeout(
             page.evaluate(() => {
-              const browserMenu = document.querySelector("o-session-menu");
+              const browserMenu = document.querySelector("aurotrone-session-menu");
               const browserTrigger = browserMenu?.querySelector(
                 '[role="menuitem"][aria-label="Assign to…"]',
               );
@@ -474,7 +474,7 @@ suite.define(() => {
               const me = browserPanel?.querySelector(
                 '[data-value="assign-owner:human:profile-ada"]',
               );
-              const avatar = me?.querySelector("o-viewer-avatar");
+              const avatar = me?.querySelector("aurotrone-viewer-avatar");
               const user = avatar?.user;
               const face = avatar?.querySelector(".viewer-avatar");
               const image = avatar?.querySelector("img");
@@ -561,7 +561,7 @@ suite.define(() => {
               )
             : [];
         const gateway = await installOwnerGateway(page, true, extraNames);
-        const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         await expectBrowser(activePane.locator(".agent-chat__disabled-banner")).toContainText(
           "This session is archived.",
         );
@@ -699,7 +699,7 @@ suite.define(() => {
         },
         async ({ page }) => {
           const gateway = await installOwnerGateway(page);
-          const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+          const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
           const row = page.locator(`[data-session-key="${sessionKey}"]`);
           if (surface === "header") {
             const menuTrigger = activePane.getByRole("button", {

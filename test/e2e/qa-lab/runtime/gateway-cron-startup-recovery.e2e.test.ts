@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { createCronRunHandle, finishCronRun } from "../../../../src/cron/service/run-history.js";
 import { createCronServiceState } from "../../../../src/cron/service/state.js";
 import { saveCronStore } from "../../../../src/cron/store.js";
@@ -9,7 +9,7 @@ import {
   disconnectGatewayClient,
   startGatewayWithClient,
 } from "../../../../src/gateway/test-helpers.e2e.js";
-import { closeOStateDatabaseForTest } from "../../../../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../../../src/state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../../../src/test-utils/gateway-scheduler-clock.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { prepareRecoveryHome, resetGatewayState } from "./gateway-startup-routing.test-support.js";
@@ -45,13 +45,13 @@ describe("Gateway cron startup recovery", () => {
   afterEach(resetGatewayState);
 
   it("reports lifecycle-owned retry and disable state through cron.list", async () => {
-    const tempHome = tempDirs.make("o-gateway-cron-recovery-");
+    const tempHome = tempDirs.make("aurotrone-gateway-cron-recovery-");
     const token = `gateway-cron-recovery-${process.pid}`;
     const { stateDir, configPath, workspaceDir, envSnapshot } = await prepareRecoveryHome(
       tempHome,
       token,
     );
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
     const startedAtMs = Date.now() - 30_000;
     const endedAtMs = startedAtMs + 2_000;
@@ -109,7 +109,7 @@ describe("Gateway cron startup recovery", () => {
       },
       gateway: { auth: { mode: "token", token } },
       plugins: { slots: { memory: "none" } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     try {
@@ -159,7 +159,7 @@ describe("Gateway cron startup recovery", () => {
         await disconnectGatewayClient(gateway.client);
         await gateway.server.close({ reason: "Gateway cron startup recovery test complete" });
       }
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       envSnapshot.restore();
     }
   });

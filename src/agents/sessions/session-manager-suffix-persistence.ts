@@ -31,7 +31,7 @@ import {
   captureOwnedTranscriptWriteAssertion,
   withOwnedSessionTranscriptWriterFence,
 } from "../../config/sessions/transcript-write-context.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { recordModelFallbackStop } from "../model-fallback-stop.js";
 import { isIndexedSessionEntry, parseOpaqueLeafEntry } from "./session-manager-codec.js";
 import { prepareSessionManagerSync } from "./session-manager-incognito-scope.js";
@@ -198,7 +198,7 @@ export class SessionManagerSuffixPersistence extends SessionManagerPersistence {
         ? yield* sessionPersistenceStep(
             () =>
               readTranscriptIdentityByEventId(
-                openOAgentDatabase(
+                openAurotroneAgentDatabase(
                   toDatabaseOptions(resolveSqliteTranscriptReadScope(target)),
                 ),
                 target.sessionId,

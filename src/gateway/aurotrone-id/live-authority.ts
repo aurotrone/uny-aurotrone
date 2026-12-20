@@ -12,8 +12,8 @@ import {
   verifyOwnership,
   type RegistrationLeaseRequest,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority, type OIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority, type AurotroneIdAuthority } from "./authority.js";
 import type { EnrollRelay } from "./ceremony-relay.js";
 import { clearStoredAuro, readStoredAuro, writeStoredAuro, type StoredAuro } from "./auro-store.js";
 import type { ClientRecoveryTrustSource } from "./client-recovery-operations.js";
@@ -280,7 +280,7 @@ export async function createLiveAuthority(
     }
     return record;
   }
-  const authority: OIdAuthority = createOIdAuthority(
+  const authority: AurotroneIdAuthority = createAurotroneIdAuthority(
     {
       async read() {
         const stored = await readStoredAuro();
@@ -486,7 +486,7 @@ export async function createLiveAuthority(
     const { bindingDigest } = stored.binding;
     if (
       createHash("sha256")
-        .update("o/discovery-rows/v2\0" + canonicalize(rows))
+        .update("aurotrone/discovery-rows/v2\0" + canonicalize(rows))
         .digest("base64url") !== accepted.checkpoint.projectionDigest
     ) {
       return null;

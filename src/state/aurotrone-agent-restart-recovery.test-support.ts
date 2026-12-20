@@ -4,7 +4,7 @@ import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promis
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { operatorRefusalText } from "../gateway/operator-refusal.js";
 import { activateGatewayAgentDatabaseStartup } from "../gateway/server-agent-database-startup.js";
 import { createContext } from "../gateway/server-plugin-in-process-dispatch.test-support.js";
@@ -22,14 +22,14 @@ import {
   readAgentDatabaseReadAdmissionRefusal,
 } from "./agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "./agent-database-startup.js";
-import { invalidateOAgentDatabaseValidation as invalidateValidation } from "./o-agent-db-validation-cache.js";
+import { invalidateAurotroneAgentDatabaseValidation as invalidateValidation } from "./aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase as openAgent,
-} from "./o-agent-db.js";
-import { assertODatabasesReady } from "./o-database-preflight.js";
-import { withOStateDatabaseReadSnapshot } from "./o-state-db-readonly.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase as openAgent,
+} from "./aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "./aurotrone-database-preflight.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "./aurotrone-state-db-readonly.js";
 import { setUserProfileRole } from "./user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "./user-profiles.js";
 
@@ -45,7 +45,7 @@ export function registerRestartRecoveryAdmissionTests({ makeEnv }: NativeIntegri
       vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
       const sharedStore =
         outcome === "shared" ? path.join(env.AUROTRONE_STATE_DIR, "shared.sqlite") : undefined;
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { ownership: "explicit", entries: { main: {}, ready: {} } },
         ...(outcome === "ready" ? { session: { mainKey: "restart-admission" } } : {}),
         ...(sharedStore ? { session: { store: sharedStore } } : {}),
@@ -132,8 +132,8 @@ export function registerRestartRecoveryAdmissionTests({ makeEnv }: NativeIntegri
       }
       setUserProfileRole(profile.id, "reader");
       const pathname = database.path;
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
       {
         using db = openNodeSqliteDatabase(pathname);
         db.exec("UPDATE session_key_contract SET canonical_ready=NULL");
@@ -144,8 +144,8 @@ export function registerRestartRecoveryAdmissionTests({ makeEnv }: NativeIntegri
       revokeSqliteDatabaseAdmissionsForPath(pathname);
 
       await withAgentDatabaseStartupAdmission(async (admission) => {
-        await withOStateDatabaseReadSnapshot(
-          () => assertODatabasesReady({ env, config, operation: "gateway-startup" }),
+        await withAurotroneStateDatabaseReadSnapshot(
+          () => assertAurotroneDatabasesReady({ env, config, operation: "gateway-startup" }),
           { env },
         );
         const owner = admission.adopt();

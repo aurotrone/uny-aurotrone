@@ -18,11 +18,11 @@ import {
   type NodeClaudeSkillInit,
 } from "../infra/node-claude-skill-protocol.js";
 import { removeTemporaryArtifacts } from "../infra/temp-artifact-cleanup.js";
-import type { OPluginNodeHostCommandIo } from "../plugins/types.js";
+import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { materializeSkillResources } from "../skills/runtime/resources.js";
 
-export async function prepareNodeClaudeSkillSession(io: OPluginNodeHostCommandIo) {
+export async function prepareNodeClaudeSkillSession(io: AurotronePluginNodeHostCommandIo) {
   const frames = io.frames;
   if (!frames) {
     throw new Error("Upgrade and restart this node host for Claude skill resource support.");
@@ -112,7 +112,7 @@ export async function prepareNodeClaudeSkillSession(io: OPluginNodeHostCommandIo
     const argv: string[] = artifacts ? ["--add-dir", artifacts.directory] : [];
     const workshop = init.workshop;
     if (workshop) {
-      directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-node-claude-skills-"));
+      directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-skills-"));
       assertCurrent();
       const route = `/mcp/${randomUUID()}`;
       server = http.createServer((req, res) => {
@@ -127,7 +127,7 @@ export async function prepareNodeClaudeSkillSession(io: OPluginNodeHostCommandIo
             return;
           }
           const mcp = new Server(
-            { name: "o-node-skills", version: "1" },
+            { name: "aurotrone-node-skills", version: "1" },
             { capabilities: { tools: {} } },
           );
           const transport = new NodeStreamableHTTPServerTransport({
@@ -217,7 +217,7 @@ export async function prepareNodeClaudeSkillSession(io: OPluginNodeHostCommandIo
         { mode: 0o600, flag: "wx" },
       );
       assertCurrent();
-      argv.push("--mcp-config", configPath, "--allowedTools", "mcp__o__skill_library");
+      argv.push("--mcp-config", configPath, "--allowedTools", "mcp__aurotrone__skill_library");
     }
     return {
       argv,

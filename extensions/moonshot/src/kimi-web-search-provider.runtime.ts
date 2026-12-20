@@ -1,10 +1,10 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   createProviderHttpError,
   normalizeBaseUrl,
   readProviderJsonObjectResponse,
-} from "o/plugin-sdk/provider-http";
-import type { OConfig } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-http";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   externalContentStamp,
   buildSearchCacheKey,
@@ -25,11 +25,11 @@ import {
   withTrustedWebSearchEndpoint,
   wrapWebContent,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
+} from "aurotrone/plugin-sdk/provider-web-search";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isNativeMoonshotBaseUrl,
   MOONSHOT_BASE_URL,
@@ -43,13 +43,13 @@ type KimiConfig = {
   baseUrl?: string;
 };
 
-function resolveKimiBaseUrl(kimi?: KimiConfig, AurotroneConfig?: OConfig): string {
+function resolveKimiBaseUrl(kimi?: KimiConfig, openAuroConfig?: AurotroneConfig): string {
   const explicitBaseUrl = normalizeOptionalString(kimi?.baseUrl);
   if (explicitBaseUrl) {
     return normalizeBaseUrl(explicitBaseUrl) || DEFAULT_KIMI_BASE_URL;
   }
 
-  const moonshotBaseUrl = AurotroneConfig?.models?.providers?.moonshot?.baseUrl;
+  const moonshotBaseUrl = openAuroConfig?.models?.providers?.moonshot?.baseUrl;
   if (typeof moonshotBaseUrl === "string") {
     const normalizedMoonshotBaseUrl = normalizeBaseUrl(moonshotBaseUrl);
     if (normalizedMoonshotBaseUrl && isNativeMoonshotBaseUrl(normalizedMoonshotBaseUrl)) {
@@ -61,7 +61,7 @@ function resolveKimiBaseUrl(kimi?: KimiConfig, AurotroneConfig?: OConfig): strin
 }
 
 export async function executeKimiWebSearchProviderTool(
-  ctx: { config?: OConfig; searchConfig?: SearchConfigRecord },
+  ctx: { config?: AurotroneConfig; searchConfig?: SearchConfigRecord },
   args: Record<string, unknown>,
   opts?: { signal?: AbortSignal },
 ): Promise<Record<string, unknown>> {
@@ -87,7 +87,7 @@ export async function executeKimiWebSearchProviderTool(
       error: "missing_kimi_api_key",
       message:
         "web_search (kimi) needs a Moonshot API key. Set KIMI_API_KEY or MOONSHOT_API_KEY in the Gateway environment, or configure plugins.entries.moonshot.config.webSearch.apiKey. If you do not want to configure a search API key, use web_fetch for a specific URL or the browser tool for interactive pages.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
 

@@ -29,15 +29,15 @@ container memory limit; extra host RAM alone does not raise it.
 Prefer a normal app download over the CLI? Aurotrone ships desktop companions:
 
 - **Windows (recommended)**: the native [Windows Hub](/platforms/windows#recommended-windows-hub) companion app — a signed installer you download and run like any Windows app, with setup, tray status, chat, and node mode:
-  - [OCompanion-Setup-x64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/OCompanion-Setup-x64.exe)
-  - [OCompanion-Setup-arm64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/OCompanion-Setup-arm64.exe)
+  - [AurotroneCompanion-Setup-x64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-x64.exe)
+  - [AurotroneCompanion-Setup-arm64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-arm64.exe)
   - All Hub releases: [Windows Hub releases page](https://github.com/aurotrone/aurotrone-windows-node/releases/latest)
-- **macOS**: the [macOS menu bar app](/platforms/macos) — download the `O-<version>.dmg` (preferred) or `.zip` asset from [Aurotrone GitHub releases](https://github.com/aurotrone/aurotrone/releases), then install and launch **O.app**. See the [macOS app page](/platforms/macos) for details, including what to do when the newest release ships no macOS asset.
+- **macOS**: the [macOS menu bar app](/platforms/macos) — download the `Aurotrone-<version>.dmg` (preferred) or `.zip` asset from [Aurotrone GitHub releases](https://github.com/aurotrone/aurotrone/releases), then install and launch **Aurotrone.app**. See the [macOS app page](/platforms/macos) for details, including what to do when the newest release ships no macOS asset.
 
 Stable Windows downloads for the cross-platform
 [Tauri desktop app](/platforms/windows#backup-tauri-desktop-app) are **paused**.
 Regular Aurotrone releases do not currently include its
-`O-<version>-windows-x86_64.exe` installer. Use Windows Hub above, the
+`Aurotrone-<version>-windows-x86_64.exe` installer. Use Windows Hub above, the
 PowerShell installer below, or [WSL2](/platforms/windows#wsl2-gateway) instead.
 
 Both native desktop apps can provision a local Gateway during first-run setup, or connect to an existing remote Gateway.
@@ -53,12 +53,12 @@ For Windows desktop setup, we recommend the native [Windows Hub](/platforms/wind
 <Tabs>
   <Tab title="macOS / Linux / WSL2">
     ```bash
-    curl -fsSL https://o.ai/install.sh | bash
+    curl -fsSL https://aurotrone.ai/install.sh | bash
     ```
   </Tab>
   <Tab title="Windows (PowerShell)">
     ```powershell
-    iwr -useb https://o.ai/install.ps1 | iex
+    iwr -useb https://aurotrone.ai/install.ps1 | iex
     ```
   </Tab>
 </Tabs>
@@ -68,12 +68,12 @@ To install without running onboarding:
 <Tabs>
   <Tab title="macOS / Linux / WSL2">
     ```bash
-    curl -fsSL https://o.ai/install.sh | bash -s -- --no-onboard
+    curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --no-onboard
     ```
   </Tab>
   <Tab title="Windows (PowerShell)">
     ```powershell
-    & ([scriptblock]::Create((iwr -useb https://o.ai/install.ps1))) -NoOnboard
+    & ([scriptblock]::Create((iwr -useb https://aurotrone.ai/install.ps1))) -NoOnboard
     ```
   </Tab>
 </Tabs>
@@ -88,7 +88,7 @@ Use this when you want Aurotrone and Node kept under a local prefix such as
 `~/.aurotrone`, without depending on a system-wide Node install:
 
 ```bash
-curl -fsSL https://o.ai/install-cli.sh | bash
+curl -fsSL https://aurotrone.ai/install-cli.sh | bash
 ```
 
 It supports npm installs by default, plus git-checkout installs under the same
@@ -107,7 +107,7 @@ If you already manage Node yourself:
     On npm 12 or npm 11.16+:
 
     ```bash
-    npm install -g o@latest --allow-scripts=aurotrone
+    npm install -g aurotrone@latest --allow-scripts=aurotrone
     aurotrone onboard --install-daemon
     ```
 
@@ -137,7 +137,7 @@ If you already manage Node yourself:
   </Tab>
   <Tab title="pnpm">
     ```bash
-    pnpm add -g --allow-build=aurotrone o@latest
+    pnpm add -g --allow-build=aurotrone aurotrone@latest
     aurotrone onboard --install-daemon
     ```
 
@@ -148,7 +148,7 @@ If you already manage Node yourself:
   </Tab>
   <Tab title="bun">
     ```bash
-    bun add -g --trust o@latest
+    bun add -g --trust aurotrone@latest
     bun run --bun aurotrone onboard --install-daemon --daemon-runtime bun
     ```
 
@@ -172,11 +172,11 @@ git clone https://github.com/aurotrone/aurotrone.git
 cd aurotrone
 corepack enable
 pnpm install && pnpm build && pnpm ui:build
-pnpm add --global "o@link:$PWD"
+pnpm add --global "aurotrone@link:$PWD"
 aurotrone onboard --install-daemon
 ```
 
-`pnpm add --global "o@link:$PWD"` links the CLI to this checkout without changing its package files. If pnpm reports that its global bin directory is not on `PATH`, run `pnpm setup`, reopen your shell, and retry.
+`pnpm add --global "aurotrone@link:$PWD"` links the CLI to this checkout without changing its package files. If pnpm reports that its global bin directory is not on `PATH`, run `pnpm setup`, reopen your shell, and retry.
 
 For a server checkout that only runs Aurotrone, use `pnpm build:runtime` to build
 the JavaScript, plugins, Control UI, and metadata without TypeScript declarations.
@@ -206,7 +206,7 @@ and the update boundary.
 ### Install from the GitHub main checkout
 
 ```bash
-curl -fsSL --proto '=https' --tlsv1.2 https://o.ai/install.sh | bash -s -- --install-method git --version main
+curl -fsSL --proto '=https' --tlsv1.2 https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main
 ```
 
 ### Containers and package managers

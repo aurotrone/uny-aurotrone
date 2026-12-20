@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   listXAccountIds,
   listXRuntimeAccountIds,
@@ -18,7 +18,7 @@ import { getXGuestStatus } from "./guests.js";
 import { openXSpend, XBudgetExceededError, type XSpendStatus } from "./spend.js";
 import { getXGitHubStatus } from "./verified-github.js";
 
-type Request = Parameters<Parameters<OPluginApi["registerGatewayMethod"]>[1]>[0];
+type Request = Parameters<Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>[0];
 
 export type XAllowlistSnapshot = {
   accountId: string;
@@ -53,7 +53,7 @@ function assertAdmin(request: Request) {
   request.sessionMutationCommitGuard?.();
 }
 
-function hasXAccount(cfg: OConfig, accountId: string) {
+function hasXAccount(cfg: AurotroneConfig, accountId: string) {
   return (
     listXAccountIds(cfg).includes(accountId) || resolveXAccountKey(cfg, accountId) !== undefined
   );
@@ -72,10 +72,10 @@ function callerIdentity(request: Request): string {
 }
 
 export function registerXAllowlistMethods(
-  api: Pick<OPluginApi, "registerGatewayMethod" | "logger"> & {
+  api: Pick<AurotronePluginApi, "registerGatewayMethod" | "logger"> & {
     runtime: {
-      state: Pick<OPluginApi["runtime"]["state"], "openKeyedStore" | "resolveStateDir">;
-      logging: Pick<OPluginApi["runtime"]["logging"], "getChildLogger">;
+      state: Pick<AurotronePluginApi["runtime"]["state"], "openKeyedStore" | "resolveStateDir">;
+      logging: Pick<AurotronePluginApi["runtime"]["logging"], "getChildLogger">;
     };
   },
 ) {
@@ -94,7 +94,7 @@ export function registerXAllowlistMethods(
   };
   const snapshot = async (
     request: Request,
-    cfg: OConfig = request.context.getRuntimeConfig(),
+    cfg: AurotroneConfig = request.context.getRuntimeConfig(),
     selectedAccountId?: string,
   ): Promise<XAllowlistSnapshot> => {
     const account = selectedAccountId
@@ -132,7 +132,7 @@ export function registerXAllowlistMethods(
         throw new XAdminError("INVALID_REQUEST", "enabled must be a boolean.");
       }
       const { account } = accountFor(request);
-      const { mutateConfigFile } = await import("o/plugin-sdk/config-mutation");
+      const { mutateConfigFile } = await import("aurotrone/plugin-sdk/config-mutation");
       const committed = await mutateConfigFile({
         afterWrite: { mode: "auto" },
         writeOptions: { assertCurrent: () => assertAdmin(request) },

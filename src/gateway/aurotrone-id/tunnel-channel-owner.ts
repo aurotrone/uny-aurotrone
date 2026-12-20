@@ -1,7 +1,7 @@
-import type { Bytes } from "../../../packages/o-id-protocol/src/bytes.js";
-import type { BrowserChannel } from "../../../packages/o-id-protocol/src/index.js";
+import type { Bytes } from "../../../packages/aurotrone-id-protocol/src/bytes.js";
+import type { BrowserChannel } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { TunnelChannelRequest, TunnelChannelReply } from "./tunnel-ipc.js";
-import { guardBrowserChannel, type OIdTunnelPrincipal } from "./tunnel-principal.js";
+import { guardBrowserChannel, type AurotroneIdTunnelPrincipal } from "./tunnel-principal.js";
 
 export type BrowserChannelStart = Pick<
   BrowserChannel,
@@ -32,7 +32,7 @@ type Entry = {
   challenge?: Challenge;
   admission?: {
     isCurrent: BrowserChannelAdmission["isCurrent"];
-    principal: OIdTunnelPrincipal;
+    principal: AurotroneIdTunnelPrincipal;
   };
 };
 
@@ -92,7 +92,7 @@ export function createTunnelChannelOwner(
         return refuse();
       }
       const { auroId, generation, grantId } = grant;
-      const principal: OIdTunnelPrincipal = Object.freeze({
+      const principal: AurotroneIdTunnelPrincipal = Object.freeze({
         ...(grant.role === "member"
           ? { kind: "member" as const, accountId: grant.accountId, role: grant.memberRole }
           : { kind: grant.role }),
@@ -121,7 +121,7 @@ export function createTunnelChannelOwner(
   return {
     receive,
     clear: () => channels.clear(),
-    resolve(id: number, peerKey: string): OIdTunnelPrincipal | undefined {
+    resolve(id: number, peerKey: string): AurotroneIdTunnelPrincipal | undefined {
       const entry = channels.get(id);
       if (!entry || entry.peerKey !== peerKey || !entry.admission) {
         return undefined;

@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   collectSecretInputAssignment,
   createChannelSecretTargetRegistryEntries,
@@ -6,7 +6,7 @@ import {
   hasOwnProperty,
   type ResolverContext,
   type SecretDefaults,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
 
 export const secretTargetRegistryEntries = createChannelSecretTargetRegistryEntries({
   channelKey: "msteams",

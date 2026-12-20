@@ -1,8 +1,8 @@
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
 import {
   normalizeStringEntries,
   normalizeStringEntriesLower,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getPolicyPath } from "../policy-value.js";
 export { readBooleanPath as readPolicyBoolean } from "../policy-state-helpers.js";
 

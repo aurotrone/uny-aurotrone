@@ -13,11 +13,11 @@ import { drainPendingSessionDelivery } from "../infra/session-delivery-queue-rec
 import * as queue from "../infra/session-delivery-queue-storage.js";
 import { chatRef } from "../sessions/chat-ref.js";
 import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { deliverQueuedSessionDelivery } from "./server-restart-sentinel.js";
 
 afterEach(() => {
@@ -31,7 +31,7 @@ async function withMediaSession(
   channel: "discord" | "webchat" = "discord",
   options: { originatingTurn?: boolean } = {},
 ) {
-  await withOTestState({ prefix: "media-queue-binding-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "media-queue-binding-" }, async (state) => {
     const fixture = await createMediaFixture(state, channel, options);
     try {
       await run(fixture);
@@ -42,7 +42,7 @@ async function withMediaSession(
 }
 
 async function createMediaFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   channel: "discord" | "webchat",
   options: { originatingTurn?: boolean },
 ) {
@@ -79,7 +79,7 @@ async function createMediaFixture(
   });
   assert(handle, "Expected admitted media operation");
   const mediaPath = state.statePath("media", "lighthouse.png");
-  const queueContext = captureOStateWorkerContext();
+  const queueContext = captureAurotroneStateWorkerContext();
   const send = vi.spyOn(messageRuntime, "sendDurableMessageBatchCore").mockResolvedValue({
     status: "sent",
     results: [{ channel: "discord", messageId: "media-message" }],

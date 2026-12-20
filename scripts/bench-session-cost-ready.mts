@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs, promisify } from "node:util";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "./lib/gateway-bench-child.ts";
 import { getFreePort } from "./lib/gateway-bench-probes.ts";
@@ -229,18 +229,18 @@ try {
   try {
     process.env = { ...seeded.env };
     const [
-      { runOAgentWriteTransaction, closeOAgentDatabasesAsync },
+      { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
       entries,
       state,
       { appendTranscriptEventsInTransaction },
     ] = await Promise.all([
-      import("../src/state/o-agent-db.js"),
+      import("../src/state/aurotrone-agent-db.js"),
       import("../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-      import("../src/state/o-state-db.js"),
+      import("../src/state/aurotrone-state-db.js"),
       import("../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
     ]);
     try {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           for (const [index, sender] of senders.entries()) {
             const originalKey = `agent:main:team-shape-session-${index}`;
@@ -288,14 +288,14 @@ try {
         { agentId: "main", env: seeded.env },
       );
     } finally {
-      await closeOAgentDatabasesAsync();
-      await state.closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await state.closeAurotroneStateDatabaseAsync();
     }
   } finally {
     process.env = previousEnv;
   }
   const configPath = path.join(fixture, "aurotrone.json");
-  const cfg = JSON.parse(readFileSync(configPath, "utf8")) as OConfig;
+  const cfg = JSON.parse(readFileSync(configPath, "utf8")) as AurotroneConfig;
   applyMockOpenAiModelConfig(cfg, { mockPort, modelRef: "openai/gpt-4.1" });
   cfg.agents = { ...cfg.agents, defaults: { ...cfg.agents?.defaults, skipBootstrap: true } };
   cfg.session = { ...cfg.session, dmScope: "per-channel-peer" };

@@ -14,7 +14,7 @@ import {
   isSecretRefHeaderValueMarker,
 } from "../agents/model-auth-markers.js";
 import { normalizeProviderId } from "../agents/model-selection.js";
-import { resolveStateDir, type OConfig } from "../config/config.js";
+import { resolveStateDir, type AurotroneConfig } from "../config/config.js";
 import { coerceSecretRef, resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import { formatErrorMessage, hasErrnoCode } from "../infra/errors.js";
 import { JsonFileReadError, readJsonSync } from "../infra/json-files.js";
@@ -120,7 +120,7 @@ function trackAuthProviderState(
 }
 
 function collectConfigSecrets(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   configPath: string;
   collector: AuditCollector;
   env: NodeJS.ProcessEnv;
@@ -305,7 +305,7 @@ function collectModelsJsonSecrets(params: {
 }
 
 function collectLegacyAuthSourceFindings(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
   collector: AuditCollector;
@@ -346,7 +346,7 @@ function collectLegacyAuthSourceFindings(params: {
 
 async function collectUnresolvedRefFindings(params: {
   collector: AuditCollector;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   allowExec: boolean;
 }): Promise<{ refsChecked: number; skippedExecRefs: number }> {
@@ -533,7 +533,7 @@ export async function runSecretsAudit(
 
   const stateDir = resolveStateDir(env, os.homedir);
   const envPaths = listSecretsDotEnvPaths({ configPath, stateDir });
-  const config = snapshot.valid ? snapshot.config : ({} as OConfig);
+  const config = snapshot.valid ? snapshot.config : ({} as AurotroneConfig);
   let resolution = {
     refsChecked: 0,
     skippedExecRefs: 0,

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runSessionTranscriptsHealth } from "../flows/doctor-health-contribution-runners.state.js";
 import {
   readDeferredPluginMigrations,
@@ -15,11 +15,11 @@ import { clearPluginDoctorContractRegistryCache } from "../plugins/doctor-contra
 import { writePersistedInstalledPluginIndexInstallRecordsWithLease } from "../plugins/installed-plugin-index-records.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { assertDoctorPreflightMigrationsComplete } from "./doctor-config-preflight-migrations.js";
@@ -37,8 +37,8 @@ const contents = (root: string, name: string) => fs.readFileSync(path.join(root,
 
 afterEach(() => {
   clearPluginDoctorContractRegistryCache();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each(["deferred-doctor", "doctor"] as const)(
@@ -47,7 +47,7 @@ it.each(["deferred-doctor", "doctor"] as const)(
     await withHome(async (home) => {
       const stateDir = path.join(home, ".aurotrone");
       const bundledRoot = path.join(home, "bundled");
-      const externalRoot = path.join(home, "npm", "lib", "node_modules", "@o");
+      const externalRoot = path.join(home, "npm", "lib", "node_modules", "@aurotrone");
       const externalPath = (pluginId: string) => path.join(externalRoot, pluginId);
       for (const root of [bundledRoot, externalRoot]) {
         for (const { pluginId, id } of actions) {
@@ -68,10 +68,10 @@ it.each(["deferred-doctor", "doctor"] as const)(
             aurotrone: {
               extensions: ["./index.cjs"],
               compat: { pluginApi: `>=${version}` },
-              build: { oVersion: version },
+              build: { aurotroneVersion: version },
             },
           });
-          write("o.plugin.json", {
+          write("aurotrone.plugin.json", {
             id: pluginId,
             configSchema: {},
             doctorContract: { stateMigrations: [action] },
@@ -92,7 +92,7 @@ module.exports = { stateMigrations: [{
           );
         }
       }
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { mode: "local" },
         agents: { entries: { main: { workspace: path.join(home, "workspace") } } },
         plugins: {
@@ -101,7 +101,7 @@ module.exports = { stateMigrations: [{
           load: { paths: actions.map(({ pluginId }) => externalPath(pluginId)) },
         },
       };
-      const configPath = await writeOConfig(home, cfg);
+      const configPath = await writeAurotroneConfig(home, cfg);
       await withEnvAsync(
         {
           AUROTRONE_STATE_DIR: stateDir,
@@ -112,7 +112,7 @@ module.exports = { stateMigrations: [{
         },
         async () => {
           const env = process.env;
-          openOStateDatabase({ env });
+          openAurotroneStateDatabase({ env });
           if (caller === "deferred-doctor") {
             await withPluginLifecycleLease({ env }, (lease) =>
               writePersistedInstalledPluginIndexInstallRecordsWithLease(

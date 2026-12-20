@@ -1,6 +1,6 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.testDeviceIdentityStore
+import ai.aurotrone.app.gateway.testDeviceIdentityStore
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive

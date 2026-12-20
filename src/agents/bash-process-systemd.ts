@@ -42,11 +42,11 @@ const command = (argv: string[], options: ControlOptions = {}): Promise<RunExit>
   runDurableControlCommand(argv, options, failure);
 
 function durableProcessUnitName(id: string): string {
-  return `o-proc-${createHash("sha256").update(id).digest("hex")}.service`;
+  return `aurotrone-proc-${createHash("sha256").update(id).digest("hex")}.service`;
 }
 
 function control(args: string[], unit: string, options?: ControlOptions) {
-  if (!/^o-proc-[a-f0-9]{64}\.service$/.test(unit)) {
+  if (!/^aurotrone-proc-[a-f0-9]{64}\.service$/.test(unit)) {
     throw new Error("Invalid durable process unit identity.");
   }
   return command(["systemctl", "--user", "--no-ask-password", ...args, "--", unit], options);

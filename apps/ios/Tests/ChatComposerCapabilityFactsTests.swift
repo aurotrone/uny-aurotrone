@@ -1,20 +1,20 @@
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatComposerCapabilityFactsTests {
     @Test func currentSessionFollowsAliasSwitchDraftAndRosterChanges() throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo), activeAgentId: "main"
         )
         defer { model.detachTransport() }
-        let home = OChatSessionEntry(key: "agent:main:main")
-        let other = OChatSessionEntry(key: "agent:main:other")
+        let home = AurotroneChatSessionEntry(key: "agent:main:main")
+        let other = AurotroneChatSessionEntry(key: "agent:main:other")
         model.sessions = [other, home]
         #expect(model.currentSessionEntry()?.key == home.key)
 
-        model.sessions.append(OChatSessionEntry(key: "main"))
+        model.sessions.append(AurotroneChatSessionEntry(key: "main"))
         #expect(model.currentSessionEntry()?.key == "main")
         model.sessions.removeLast()
         #expect(model.currentSessionEntry()?.key == home.key)
@@ -33,10 +33,10 @@ struct ChatComposerCapabilityFactsTests {
     }
 
     @Test func indexKeepsAliasOrderRoutingAndOwnership() {
-        let contract = OChatSessionRoutingContract.make(scope: "global", mainKey: "home", defaultAgentID: "main")
-        var global = OChatSessionEntry(key: "global")
+        let contract = AurotroneChatSessionRoutingContract.make(scope: "global", mainKey: "home", defaultAgentID: "main")
+        var global = AurotroneChatSessionEntry(key: "global")
         global.agentId = "work"
-        var wrongOwner = OChatSessionEntry(key: "agent:main:MAIN")
+        var wrongOwner = AurotroneChatSessionEntry(key: "agent:main:MAIN")
         wrongOwner.agentId = "work"
         let rows = [
             global, wrongOwner, .init(key: "agent:main:home"), .init(key: "agent:work:home"),
@@ -54,7 +54,7 @@ struct ChatComposerCapabilityFactsTests {
                             "matrix:channel:Opaque", "matrix:channel:opaque", "AGENT:WORK:task"]
                 {
                     let expected = rows.firstIndex { row in
-                        OChatViewModel.matchesCurrentSessionKey(
+                        AurotroneChatViewModel.matchesCurrentSessionKey(
                             incoming: row.key,
                             agentId: row.agentId,
                             current: key,
@@ -71,8 +71,8 @@ struct ChatComposerCapabilityFactsTests {
 
     @Test func `resolves session once for skills connectors and tools`() async {
         let transport = LocalFixtureChatTransport(fixture: .appleReviewDemo)
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
-        model.sessions = [OChatSessionEntry(key: "agent:main:main")]
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+        model.sessions = [AurotroneChatSessionEntry(key: "agent:main:main")]
         await model.loadComposerCapabilities()
 
         var resolutions = 0

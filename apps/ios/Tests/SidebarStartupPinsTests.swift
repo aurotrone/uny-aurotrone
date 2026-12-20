@@ -1,12 +1,12 @@
 import GRDB
-import OKit
+import AurotroneKit
 import os
 import SwiftUI
 import UIKit
 import Vision
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class SidebarStartupPinsTests: XCTestCase {
@@ -14,12 +14,12 @@ final class SidebarStartupPinsTests: XCTestCase {
         let databases = try self.makeRosterDatabases()
         let cache = databases.store(gatewayID: "gateway-a")
         let otherGateway = databases.store(gatewayID: "gateway-b")
-        let first = OChatSessionEntry(key: "first", kind: "direct", updatedAt: 3, label: "First")
-        let second = OChatSessionEntry(key: "second", kind: "direct", updatedAt: 2, label: "Second")
-        let removed = OChatSessionEntry(key: "third", kind: "direct", updatedAt: 1, label: "Third")
-        let updated = OChatSessionEntry(key: second.key, kind: "direct", updatedAt: 2, label: "Renamed")
-        let peer = OChatSessionEntry(key: second.key, kind: "direct", updatedAt: 2, label: "Peer")
-        let roster = OChatSQLiteTranscriptCache.SidebarRoster(
+        let first = AurotroneChatSessionEntry(key: "first", kind: "direct", updatedAt: 3, label: "First")
+        let second = AurotroneChatSessionEntry(key: "second", kind: "direct", updatedAt: 2, label: "Second")
+        let removed = AurotroneChatSessionEntry(key: "third", kind: "direct", updatedAt: 1, label: "Third")
+        let updated = AurotroneChatSessionEntry(key: second.key, kind: "direct", updatedAt: 2, label: "Renamed")
+        let peer = AurotroneChatSessionEntry(key: second.key, kind: "direct", updatedAt: 2, label: "Peer")
+        let roster = AurotroneChatSQLiteTranscriptCache.SidebarRoster(
             profileID: "viewer", credentialBinding: "binding", pinKeys: [second.key])
         await cache.storeSidebarSessions([first, second, removed], agentID: "main", roster: roster)
         await cache.storeSidebarSessions([peer], agentID: "other", roster: roster)
@@ -65,10 +65,10 @@ final class SidebarStartupPinsTests: XCTestCase {
     func testRosterWriteFailureRollsBackRowsAndConfirmation() async throws {
         let databases = try self.makeRosterDatabases()
         let cache = databases.store(gatewayID: "gateway")
-        let keep = OChatSessionEntry(key: "keep", kind: "direct", label: "Original")
-        let remove = OChatSessionEntry(key: "remove", kind: "direct", label: "Removal rejected")
-        let changed = OChatSessionEntry(key: keep.key, kind: "direct", label: "Changed")
-        let roster = OChatSQLiteTranscriptCache.SidebarRoster(
+        let keep = AurotroneChatSessionEntry(key: "keep", kind: "direct", label: "Original")
+        let remove = AurotroneChatSessionEntry(key: "remove", kind: "direct", label: "Removal rejected")
+        let changed = AurotroneChatSessionEntry(key: keep.key, kind: "direct", label: "Changed")
+        let roster = AurotroneChatSQLiteTranscriptCache.SidebarRoster(
             profileID: "viewer", credentialBinding: "binding", pinKeys: [keep.key])
         await cache.storeSidebarSessions([keep, remove], agentID: "main", roster: roster)
         try await databases.cacheQueue.write { db in
@@ -78,7 +78,7 @@ final class SidebarStartupPinsTests: XCTestCase {
             BEGIN SELECT RAISE(ABORT, 'test prevents row removal'); END;
             """)
         }
-        let attemptedRoster = OChatSQLiteTranscriptCache.SidebarRoster(
+        let attemptedRoster = AurotroneChatSQLiteTranscriptCache.SidebarRoster(
             profileID: "replacement", credentialBinding: "new-binding", pinKeys: [])
         await cache.storeSidebarSessions([changed], agentID: "main", roster: attemptedRoster)
         let original = await cache.loadSidebarSessions(
@@ -91,9 +91,9 @@ final class SidebarStartupPinsTests: XCTestCase {
         XCTAssertNil(attempted)
     }
 
-    private func makeRosterDatabases() throws -> OClientDatabases {
+    private func makeRosterDatabases() throws -> AurotroneClientDatabases {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         self.addTeardownBlock {
             try databases.close()
             try FileManager.default.removeItem(at: directory)
@@ -101,7 +101,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         return databases
     }
 
-    private func rosterWrites(_ databases: OClientDatabases) async throws -> [String] {
+    private func rosterWrites(_ databases: AurotroneClientDatabases) async throws -> [String] {
         try await databases.cacheQueue.read { db in
             try String.fetchAll(db, sql: "SELECT operation || ':' || session_key FROM roster_writes ORDER BY rowid")
         }
@@ -110,7 +110,7 @@ final class SidebarStartupPinsTests: XCTestCase {
     func testColdLaunchShowsOlderPersonalPinsBeforeGatewayResponds() async {
         let gateway = UUID().uuidString
         let rows = (0..<54).map { index in
-            OChatSessionEntry(key: "agent:main:s\(index)", kind: "direct", updatedAt: Double(index))
+            AurotroneChatSessionEntry(key: "agent:main:s\(index)", kind: "direct", updatedAt: Double(index))
         }
         let order = [rows[1].key, rows[0].key]
         let pins = IOSSidebarPins(entries: order.map { "session:\($0)" })
@@ -202,7 +202,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         let binding = try XCTUnwrap(app.sidebarCredentialBinding)
         await app.prepareClientDatabases()
         let cache = try XCTUnwrap(app.makeChatOfflineStore())
-        let pin = OChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
+        let pin = AurotroneChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
         let account = GatewaySessionInfo(profileID: "viewer")
         let model = RootSidebarModel()
         app.apply(.attemptStarted, to: .operator, route: nil)
@@ -248,15 +248,15 @@ final class SidebarStartupPinsTests: XCTestCase {
         await model.prepareClientDatabases()
         let cache = try XCTUnwrap(model.makeChatOfflineStore())
         let rows = (0..<2000).map { index in
-            OChatSessionEntry(key: "agent:main:session-\(index)", kind: "direct", updatedAt: Double(index))
+            AurotroneChatSessionEntry(key: "agent:main:session-\(index)", kind: "direct", updatedAt: Double(index))
         }
         await cache.storeSessions(rows, agentID: "main")
         let unconfirmed = await cache.loadSessions(agentID: "main")
-        let expected = rows.suffix(OChatSQLiteTranscriptCache.maxCachedSessions).reversed()
+        let expected = rows.suffix(AurotroneChatSQLiteTranscriptCache.maxCachedSessions).reversed()
         XCTAssertEqual(unconfirmed.map(\.key), expected.map(\.key))
 
         let pin = rows[0]
-        let roster = OChatSQLiteTranscriptCache.SidebarRoster(
+        let roster = AurotroneChatSQLiteTranscriptCache.SidebarRoster(
             profileID: "viewer", credentialBinding: "test-binding", pinKeys: [pin.key])
         await cache.storeSidebarSessions([pin], agentID: "main", roster: roster)
         await cache.storeSessions(rows, agentID: "main")
@@ -287,11 +287,11 @@ final class SidebarStartupPinsTests: XCTestCase {
         app.gatewayDefaultAgentId = "main"
         app.apply(.connected(.init(profileID: "viewer")), to: .operator, route: nil)
         let drawer = RootSidebarModel()
-        let old = OChatSessionEntry(key: "agent:main:notes", kind: "direct", label: "Atlas notes")
+        let old = AurotroneChatSessionEntry(key: "agent:main:notes", kind: "direct", label: "Atlas notes")
         drawer.testRosterLoad = { .init(sessions: [old], isCached: false) }
         await drawer.refresh(appModel: app) { _ in IOSSidebarPins() }
         app.connectedGatewayID = birch
-        let other = OChatSessionEntry(key: old.key, kind: "direct", label: "Birch notes")
+        let other = AurotroneChatSessionEntry(key: old.key, kind: "direct", label: "Birch notes")
         drawer.testRosterLoad = {
             XCTAssertTrue(drawer.isPreparingDrawerSessions(appModel: app))
             XCTAssertTrue(drawer.sessions.isEmpty)
@@ -299,7 +299,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         }
         await drawer.refresh(appModel: app) { _ in IOSSidebarPins() }
         app.connectedGatewayID = atlas
-        let updated = OChatSessionEntry(key: old.key, kind: "direct", label: "Atlas revised notes")
+        let updated = AurotroneChatSessionEntry(key: old.key, kind: "direct", label: "Atlas revised notes")
         drawer.testRosterLoad = {
             XCTAssertFalse(drawer.isPreparingDrawerSessions(appModel: app))
             XCTAssertEqual(drawer.sessions.map(\.label), [old.label])
@@ -324,8 +324,8 @@ final class SidebarStartupPinsTests: XCTestCase {
         defer { DeviceAuthStore.clearToken(deviceId: device.deviceId, role: "operator", gatewayID: gateway) }
         let account = GatewaySessionInfo(profileID: "viewer")
         model.apply(.connected(account), to: .operator, route: nil)
-        let recent = OChatSessionEntry(key: "agent:main:recent", kind: "direct", updatedAt: 2)
-        let pin = OChatSessionEntry(key: "agent:main:pin", kind: "direct", updatedAt: 1)
+        let recent = AurotroneChatSessionEntry(key: "agent:main:recent", kind: "direct", updatedAt: 2)
+        let pin = AurotroneChatSessionEntry(key: "agent:main:pin", kind: "direct", updatedAt: 1)
         let drawer = RootSidebarModel()
         drawer.testRosterLoad = {
             await model.storeCachedChatSessions([recent, pin], gatewayID: gateway, agentID: "main")
@@ -338,7 +338,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         await cache.storeSessions([recent], agentID: "main")
 
         model.setSelectedAgentId("other")
-        let other = OChatSessionEntry(key: "agent:other:notes", kind: "direct")
+        let other = AurotroneChatSessionEntry(key: "agent:other:notes", kind: "direct")
         drawer.testRosterLoad = { .init(sessions: [other], isCached: false) }
         await drawer.refresh(appModel: model) { _ in IOSSidebarPins() }
         model.apply(.dropped, to: .operator, route: nil)
@@ -350,7 +350,7 @@ final class SidebarStartupPinsTests: XCTestCase {
 
         model.apply(.connected(account), to: .operator, route: nil)
         model.setSelectedAgentId("other")
-        let fresh = OChatSessionEntry(key: "agent:other:new", kind: "direct")
+        let fresh = AurotroneChatSessionEntry(key: "agent:other:new", kind: "direct")
         drawer.testRosterLoad = { .init(sessions: [fresh], isCached: false, isComplete: false) }
         await drawer.refresh(appModel: model)
         XCTAssertEqual(drawer.sessions.map(\.key), [fresh.key])
@@ -369,7 +369,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         let account = GatewaySessionInfo(profileID: "viewer")
         app.apply(.connected(account), to: .operator, route: nil)
         let rows = (0..<53).map { index in
-            OChatSessionEntry(key: "agent:main:c\(index)", kind: "direct", updatedAt: Double(index))
+            AurotroneChatSessionEntry(key: "agent:main:c\(index)", kind: "direct", updatedAt: Double(index))
         }
         let old = rows[0].key
         let added = rows[1].key
@@ -466,7 +466,7 @@ final class SidebarStartupPinsTests: XCTestCase {
     func testColdLaunchRetriesSidebarWhenGatewayAccessConfigArrives() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: UUID().uuidString)
+        let state = try TemporaryAurotroneState(instanceID: UUID().uuidString)
         defer { state.restore() }
         let gateway = UUID().uuidString
         let application = try CloudflareAccessTestTokens.application()
@@ -525,7 +525,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         ingressIsCurrent.withLock { $0 = true }
         await warm.prepareClientDatabases()
         let store = try XCTUnwrap(warm.makeChatOfflineStore())
-        let pin = OChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
+        let pin = AurotroneChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
         await store.storeSidebarSessions(
             [pin], agentID: "main", roster: .init(profileID: "viewer", credentialBinding: binding, pinKeys: [pin.key]))
 
@@ -549,7 +549,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         XCTAssertEqual(drawer.sessions.map(\.key), [pin.key])
     }
 
-    func testDrawerShowsOBrandBeforeFirstRoster() throws {
+    func testDrawerShowsAurotroneBrandBeforeFirstRoster() throws {
         let app = NodeAppModel()
         app.connectedGatewayID = UUID().uuidString
         let sidebar = RootSidebar(
@@ -586,7 +586,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         let account = GatewaySessionInfo(profileID: "sidebar-viewer")
         app.apply(.connected(account), to: .operator, route: nil)
         let model = RootSidebarModel()
-        let row = OChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
+        let row = AurotroneChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
         let pins = IOSSidebarPins(entries: ["session:\(row.key)"])
         app.personalSidebarPins = pins
         model.testRosterLoad = { .init(sessions: [row], isCached: false) }
@@ -613,7 +613,7 @@ final class SidebarStartupPinsTests: XCTestCase {
             "Refreshing must not replace ready rows with a skeleton")
         XCTAssertEqual(app.displayedSidebarPins, pins)
 
-        let fresh = OChatSessionEntry(key: "agent:main:travel", kind: "direct", label: "Travel")
+        let fresh = AurotroneChatSessionEntry(key: "agent:main:travel", kind: "direct", label: "Travel")
         let partial = ChatSessionRosterSnapshot(sessions: [fresh], isCached: false, isComplete: false)
         model.testRosterLoad = { partial }
         await model.refreshSessions(appModel: app)
@@ -648,7 +648,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         let account = GatewaySessionInfo(profileID: "sidebar-viewer")
         app.apply(.connected(account), to: .operator, route: nil)
         let model = RootSidebarModel()
-        let atlas = OChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
+        let atlas = AurotroneChatSessionEntry(key: "agent:main:atlas", kind: "direct", label: "Atlas")
         model.testRosterLoad = { .init(sessions: [atlas], isCached: false, isComplete: false) }
         await model.refresh(appModel: app)
         model.testRosterLoad = { .init(sessions: [atlas], isCached: false) }
@@ -675,7 +675,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         XCTAssertTrue(model.showsRefreshIndicator(for: model.pendingRosterOwner(appModel: app)))
 
         app.apply(.connected(account), to: .operator, route: nil)
-        let travel = OChatSessionEntry(key: "agent:main:travel", kind: "direct", label: "Travel")
+        let travel = AurotroneChatSessionEntry(key: "agent:main:travel", kind: "direct", label: "Travel")
         model.testRosterLoad = { .init(sessions: [atlas, travel], isCached: false) }
         let rowsUpdated = expectation(description: "The roster does not wait for pin preferences")
         withObservationTracking { _ = model.sessions } onChange: { rowsUpdated.fulfill() }
@@ -706,7 +706,7 @@ final class SidebarStartupPinsTests: XCTestCase {
         let app = NodeAppModel()
         let controller = GatewayConnectionController(appModel: app, startDiscovery: false)
         let model = RootSidebarModel()
-        func row(_ name: String, updated: Double) -> OChatSessionEntry {
+        func row(_ name: String, updated: Double) -> AurotroneChatSessionEntry {
             let key = "agent:main:\(name.lowercased())"
             return .init(key: key, kind: "direct", updatedAt: updated, sessionId: key, label: name)
         }

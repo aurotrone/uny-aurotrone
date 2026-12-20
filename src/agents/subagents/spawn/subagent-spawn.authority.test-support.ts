@@ -102,7 +102,7 @@ export function installSpawnAuthorityFixture() {
     }
     schedulerWork = observeSwarmSchedulerWork();
     pluginSnapshot = plugins.captureActivePluginRegistrySnapshot();
-    stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "o-spawn-authority-")));
+    stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "aurotrone-spawn-authority-")));
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
     setTestEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
     await configure({

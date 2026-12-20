@@ -4,8 +4,8 @@ import { DoctorUnreadableStateDatabaseError } from "../infra/state-repair-messag
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { createUpdateFailureFact } from "../infra/update-failure-facts.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { OAgentDatabaseLeaseActiveError } from "../state/o-agent-db-lease.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/o-state-db-doctor-schema.js";
+import { AurotroneAgentDatabaseLeaseActiveError } from "../state/aurotrone-agent-db-lease.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
 import { sleep } from "../utils/sleep.js";
 import {
   DOCTOR_MAINTENANCE_WAIT_PROGRESS_INTERVAL_MS,
@@ -49,14 +49,14 @@ export async function preflightExternalDoctorAgentLease(
   updateRepair: boolean,
   signal = resolveSqliteInspectionSignal(),
 ): Promise<void> {
-  const { readActiveOAgentDatabaseLeasesReadOnly } =
-    await import("../state/o-agent-db-lease-inspection.js");
+  const { readActiveAurotroneAgentDatabaseLeasesReadOnly } =
+    await import("../state/aurotrone-agent-db-lease-inspection.js");
   let ownerPids: number[] = [];
   try {
     ownerPids = [
       ...new Set(
         (
-          await readActiveOAgentDatabaseLeasesReadOnly(
+          await readActiveAurotroneAgentDatabaseLeasesReadOnly(
             { env },
             openDoctorStateSchemaReadAdmission,
             signal,
@@ -94,10 +94,10 @@ export async function assertDoctorAgentLeaseAdmission(
   env: NodeJS.ProcessEnv,
   signal = resolveSqliteInspectionSignal(),
 ): Promise<void> {
-  const { assertNoOAgentDatabaseLeasesReadOnly } =
-    await import("../state/o-agent-db-lease-inspection.js");
+  const { assertNoAurotroneAgentDatabaseLeasesReadOnly } =
+    await import("../state/aurotrone-agent-db-lease-inspection.js");
   try {
-    await assertNoOAgentDatabaseLeasesReadOnly(
+    await assertNoAurotroneAgentDatabaseLeasesReadOnly(
       { env },
       openDoctorStateSchemaReadAdmission,
       signal,
@@ -107,12 +107,12 @@ export async function assertDoctorAgentLeaseAdmission(
       throw error;
     }
     signal?.throwIfAborted();
-    if (error instanceof OAgentDatabaseLeaseActiveError) {
+    if (error instanceof AurotroneAgentDatabaseLeaseActiveError) {
       throw createDoctorAgentLeaseRefusal(env, { cause: error, ownerPids: error.ownerPids });
     }
-    const { preflightODatabaseSchemas, getODatabaseReadinessFailure } =
-      await import("../state/o-database-preflight.js");
-    const schemas = await preflightODatabaseSchemas({
+    const { preflightAurotroneDatabaseSchemas, getAurotroneDatabaseReadinessFailure } =
+      await import("../state/aurotrone-database-preflight.js");
+    const schemas = await preflightAurotroneDatabaseSchemas({
       env,
       scope: "state",
       openStateSchemaReadAdmission: openDoctorStateSchemaReadAdmission,
@@ -120,7 +120,7 @@ export async function assertDoctorAgentLeaseAdmission(
     const unreadable = schemas.indeterminate.find((database) => database.kind === "state");
     if (unreadable) {
       throw new DoctorUnreadableStateDatabaseError(unreadable.path, unreadable.reason, {
-        cause: getODatabaseReadinessFailure(unreadable),
+        cause: getAurotroneDatabaseReadinessFailure(unreadable),
       });
     }
     throw error;
@@ -144,8 +144,8 @@ export async function admitDoctorAgentLeases(params: {
   signal: AbortSignal;
   log: (message: string) => void;
 }): Promise<void> {
-  const { readActiveOAgentDatabaseLeasesReadOnly } =
-    await import("../state/o-agent-db-lease-inspection.js");
+  const { readActiveAurotroneAgentDatabaseLeasesReadOnly } =
+    await import("../state/aurotrone-agent-db-lease-inspection.js");
   const foreignHolders = (pids: readonly number[]) =>
     pids.length > 0 && !pids.includes(process.pid) ? pids : undefined;
   const startedAt = performance.now();
@@ -168,7 +168,7 @@ export async function admitDoctorAgentLeases(params: {
     } catch (error) {
       const cause = error instanceof DoctorMaintenanceRefusalError ? error.cause : undefined;
       const foreign =
-        params.wait && cause instanceof OAgentDatabaseLeaseActiveError
+        params.wait && cause instanceof AurotroneAgentDatabaseLeaseActiveError
           ? foreignHolders(cause.ownerPids)
           : undefined;
       if (!foreign) {
@@ -213,7 +213,7 @@ export async function admitDoctorAgentLeases(params: {
         live = [
           ...new Set(
             (
-              await readActiveOAgentDatabaseLeasesReadOnly(
+              await readActiveAurotroneAgentDatabaseLeasesReadOnly(
                 { env: params.state.env },
                 openDoctorStateSchemaReadAdmission,
                 params.signal,

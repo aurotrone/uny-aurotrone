@@ -1,6 +1,6 @@
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { runPluginCommandWithTimeout } from "o/plugin-sdk/run-command";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { runPluginCommandWithTimeout } from "aurotrone/plugin-sdk/run-command";
 import { toRepoRelativePath } from "./cli-paths.js";
 import { captureQaEvidenceLaunchIdentity } from "./evidence-environment.js";
 import { createQaEvidenceInvocation } from "./evidence-invocation.js";

@@ -20,7 +20,7 @@ import {
 const enabled = process.env.AUROTRONE_CODE_MODE_MEASURE === "1";
 const rounds = Number(process.env.AUROTRONE_CODE_MODE_MEASURE_ROUNDS ?? 12);
 const allocationSampling = process.env.AUROTRONE_CODE_MODE_MEASURE_ALLOCATIONS === "1";
-const diagnostics = channel("o.worker.task");
+const diagnostics = channel("aurotrone.worker.task");
 type TaskTiming = {
   queueMs: number;
   preparationMs: number;

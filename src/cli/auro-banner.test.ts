@@ -75,9 +75,9 @@ it("wipes, shimmers once, and snips once within the startup pause budget", async
   expect(chunks[0]).toBe("\x1b[?25l");
   expect(chunks).toContain("\x1b[?25h");
   const animation = frames(chunks);
-  const Aurotrones = "•●•.:.        .:.•●•\n:●●●•:        :•●●●:";
+  const openAuros = "•●•.:.        .:.•●•\n:●●●•:        :•●●●:";
   const auros = animation.map((frame) => rows(frame).slice(0, 2).join("\n"));
-  expect(auros.filter((auro) => auro === Aurotrones)).toHaveLength(1);
+  expect(auros.filter((auro) => auro === openAuros)).toHaveLength(1);
   expect(rows(animation.at(-1) ?? "")).toEqual(staticRows);
 });
 

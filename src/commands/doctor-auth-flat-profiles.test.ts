@@ -27,14 +27,14 @@ import {
 } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { clearAgentHarnesses, registerAgentHarness } from "../agents/harness/registry.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import {
   listSessionEntriesReadOnly,
   loadSessionEntry,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { markCanonicalSessionValidationPending } from "../config/sessions/session-canonical-key.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDoctorPrompterFixture as makePrompter } from "../flows/doctor-health-context.test-support.js";
 import {
   detectSharedAuthStoreMigration,
@@ -42,20 +42,20 @@ import {
 } from "../infra/state-migrations.shared-auth-store.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { authProfileCredentialPublication } from "../state/user-model-account-authority.js";
 import { buildStatusText } from "../status/status-text.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   collectOpenAICodexAuthProfileStoreIdMap,
   maybeMigrateAuthProfileJsonStoresToSqlite,
@@ -73,10 +73,10 @@ type MigrationReceiptTestApi = {
 };
 
 const { recordAuthProfileMigrationImported } = (globalThis as Record<PropertyKey, unknown>)[
-  Symbol.for("o.authProfileMigrationReceiptsTestApi")
+  Symbol.for("aurotrone.authProfileMigrationReceiptsTestApi")
 ] as MigrationReceiptTestApi;
 
-const states: OTestState[] = [];
+const states: AurotroneTestState[] = [];
 
 function migrateAuthProfiles(
   params: Partial<Parameters<typeof maybeMigrateAuthProfileJsonStoresToSqlite>[0]> = {},
@@ -88,29 +88,29 @@ function migrateAuthProfiles(
   });
 }
 
-function collectProfileIds(state: OTestState, cfg: OConfig = {}) {
+function collectProfileIds(state: AurotroneTestState, cfg: AurotroneConfig = {}) {
   return collectOpenAICodexAuthProfileStoreIdMap({ cfg, env: state.env });
 }
 
 function migrateMappedProfiles(
-  state: OTestState,
+  state: AurotroneTestState,
   profileIdMap: ReadonlyMap<string, string>,
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ) {
   return migrateAuthProfiles({ cfg, env: state.env, openAICodexAuthProfileIdMap: profileIdMap });
 }
 
 function repairRoutes(
-  state: OTestState,
+  state: AurotroneTestState,
   params: Partial<Parameters<typeof maybeRepairCodexSessionRoutes>[0]>,
 ) {
   return maybeRepairCodexSessionRoutes({ cfg: {}, env: state.env, shouldRepair: true, ...params });
 }
 
-async function makeTestState(): Promise<OTestState> {
-  const state = await createOTestState({
+async function makeTestState(): Promise<AurotroneTestState> {
+  const state = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-doctor-flat-auth-",
+    prefix: "aurotrone-doctor-flat-auth-",
     env: {
       AUROTRONE_AGENT_DIR: undefined,
     },
@@ -125,8 +125,8 @@ async function makeSessionState() {
 }
 
 async function expectSelectedCodexAccountStatus(params: {
-  cfg: OConfig;
-  state: OTestState;
+  cfg: AurotroneConfig;
+  state: AurotroneTestState;
   session: ReturnType<typeof sessionFixture>;
 }): Promise<void> {
   const usageProfileIds: Array<string | undefined> = [];
@@ -186,12 +186,12 @@ async function expectSelectedCodexAccountStatus(params: {
   }
 }
 
-function writeLegacyAuthProfilesJson(state: OTestState, value: unknown, agentId = "main") {
+function writeLegacyAuthProfilesJson(state: AurotroneTestState, value: unknown, agentId = "main") {
   return state.writeJson(`agents/${agentId}/agent/auth-profiles.json`, value);
 }
 
 function writeLegacyProfiles(
-  state: OTestState,
+  state: AurotroneTestState,
   profiles: Record<string, unknown>,
   agentId = "main",
 ) {
@@ -222,17 +222,17 @@ function modelAuthConfig(authProfileId: string) {
   };
 }
 
-function expectModelAuthProfile(config: OConfig, authProfileId: string) {
+function expectModelAuthProfile(config: AurotroneConfig, authProfileId: string) {
   expect(config).toMatchObject(modelAuthConfig(authProfileId));
 }
 
-function configProfiles(profiles: Record<string, unknown>): OConfig {
-  return { auth: { profiles } } as unknown as OConfig;
+function configProfiles(profiles: Record<string, unknown>): AurotroneConfig {
+  return { auth: { profiles } } as unknown as AurotroneConfig;
 }
 
 async function expectConfigImport(
-  state: OTestState,
-  cfg: OConfig,
+  state: AurotroneTestState,
+  cfg: AurotroneConfig,
   profileId: string,
   credential: Record<string, unknown>,
   now: number,
@@ -249,7 +249,7 @@ async function expectConfigImport(
   return result;
 }
 
-function sessionFixture(state: OTestState, agentId = "main") {
+function sessionFixture(state: AurotroneTestState, agentId = "main") {
   const context = {
     storePath: path.join(state.sessionsDir(agentId), "sessions.json"),
     sessionKey: `agent:${agentId}:main`,
@@ -263,11 +263,11 @@ function sessionFixture(state: OTestState, agentId = "main") {
   };
 }
 
-function writeJson(state: OTestState, pathname: string, value: unknown) {
+function writeJson(state: AurotroneTestState, pathname: string, value: unknown) {
   return state.writeText(pathname, `${JSON.stringify(value)}\n`);
 }
 
-function writeRotationState(state: OTestState, profileId: string) {
+function writeRotationState(state: AurotroneTestState, profileId: string) {
   return writeJson(state, "agents/main/agent/auth-state.json", {
     version: 1,
     order: { "openai-codex": [profileId] },
@@ -298,8 +298,8 @@ afterEach(async () => {
   for (const state of states.splice(0)) {
     await state.cleanup();
   }
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
@@ -318,7 +318,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
     const migrate = (repair = true) =>
       migrateAuthProfiles({ prompter: makePrompter(repair, true), env: state.env });
     await migrate();
-    const db = openOStateDatabase({ env: state.env }).db;
+    const db = openAurotroneStateDatabase({ env: state.env }).db;
     const receipt = db
       .prepare("SELECT report_json FROM migration_sources WHERE source_path = ?")
       .get(authPath) as { report_json: string };
@@ -400,7 +400,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
     const authPath = await writeLegacyProfiles(state, {
       "openai:json-era": createApiKeyCredential("openai", "sk-json-era"),
     });
-    const legacyDatabasePath = path.join(state.agentDir(), "o-agent.sqlite");
+    const legacyDatabasePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
     expect(fs.existsSync(legacyDatabasePath)).toBe(false);
 
     for (const key of ["sk-first-write", "sk-second-write"]) {
@@ -411,7 +411,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
       );
     }
 
-    const beforeDoctor = openOStateDatabase({ env: state.env });
+    const beforeDoctor = openAurotroneStateDatabase({ env: state.env });
     expect(
       beforeDoctor.db
         .prepare("SELECT value_json FROM config_machine_state WHERE state_key = ?")
@@ -480,7 +480,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
     const receipt = prepareAuthProfileSourceReceipt({
       pathname: sourcePath,
       now: Date.now,
-      targetDatabasePath: path.join(state.agentDir(), "o-agent.sqlite"),
+      targetDatabasePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       targetTable: "bogus_table" as AuthProfileMigrationSourceReceipt["targetTable"],
       env: state.env,
     });
@@ -583,7 +583,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
         },
         order: { openai: ["openai:default"] },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await migrateAuthProfiles({ cfg, env: state.env });
 
@@ -619,7 +619,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const profileIdMap = collectProfileIds(state, legacyConfig);
     expect(profileIdMap.get("openai-codex:bravo")).toBe("openai:chatgpt-bravo");
     const cfg = maybeRepairOpenAICodexAuthConfig(legacyConfig, { profileIdMap }).config;
@@ -713,7 +713,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
           "openai-codex:default": { provider: "openai-codex", mode: "oauth" },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = await withPersistedAuthProfileStoreRead(
       (agentDir, _options, original) =>
@@ -781,7 +781,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const result = await migrateAuthProfiles({ cfg, now: () => 467 });
 
@@ -842,7 +842,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
           ...("auth" in hints ? hints.auth : {}),
           profiles: { [profileId]: { key: "sk-config" } },
         },
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
       const result = await expectConfigImport(state, cfg, profileId, { key: "sk-config" }, now);
 
       const authPath = `${state.agentDir()}/auth-profiles.json`;
@@ -874,7 +874,7 @@ describe("maybeMigrateAuthProfileJsonStoresToSqlite", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     const result = await migrateAuthProfiles({ cfg, now: () => 475 });
 
@@ -1054,7 +1054,7 @@ describe("maybeRepairOpenAICodexAuthConfig", () => {
               auth: { profiles, order: { openai: ["openai:default"], "openai-codex": [legacyId] } },
             }
           : {}),
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
       const profileIdMap =
         scenario === "order-only"
           ? undefined
@@ -1132,7 +1132,7 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     await session.write({
       sessionId: "config-only-selected-session",
       updatedAt: Date.now(),
@@ -1232,7 +1232,7 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
 
   it("keeps failed agent accounts separate while repairing verified and inherited main accounts", async () => {
     const state = await makeTestState();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { authInheritance: { agentId: "main" } },
         entries: {
@@ -1253,7 +1253,7 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
           provider: "openai-codex",
           accountId: "failed-different-account",
           oauthRef: {
-            source: "o-credentials",
+            source: "aurotrone-credentials",
             id: "0123456789abcdef0123456789abcdef",
             provider: "openai-codex",
           },
@@ -1313,7 +1313,7 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
 
   it("does not read a canonical session database as JSON during route preview or repair", async () => {
     const state = await makeTestState();
-    const storePath = path.join(state.agentDir(), "o-agent.sqlite");
+    const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
     const sessionKey = "agent:main:main";
     await replaceSessionEntry(
       { storePath, sessionKey, env: state.env },
@@ -1350,8 +1350,8 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
       modelProvider: "openai-codex",
       model: "gpt-5.5",
     });
-    const sqlitePath = path.join(state.agentDir(), "o-agent.sqlite");
-    const database = openOAgentDatabase({
+    const sqlitePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+    const database = openAurotroneAgentDatabase({
       agentId: "main",
       env: state.env,
       path: sqlitePath,
@@ -1360,8 +1360,8 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
       .prepare("UPDATE session_nodes SET entry_valid = 0 WHERE session_key = ?")
       .run(sessionKey);
     markCanonicalSessionValidationPending(database, [sessionKey]);
-    await closeOAgentDatabasesAsync(state.root);
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync(state.root);
+    closeAurotroneAgentDatabasesForTest();
     expect(() =>
       listSessionEntriesReadOnly({ storePath, agentId: "main", env: state.env }),
     ).toThrow("invalid persisted session row requires repair");
@@ -1389,9 +1389,9 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
     const { state, session } = await makeSessionState();
     const { sessionKey } = session;
     await session.write({ sessionId: "retained-codex-window", updatedAt: 10 });
-    await closeOAgentDatabasesAsync(state.root);
-    closeOAgentDatabasesForTest();
-    const sqlitePath = path.join(state.agentDir(), "o-agent.sqlite");
+    await closeAurotroneAgentDatabasesAsync(state.root);
+    closeAurotroneAgentDatabasesForTest();
+    const sqlitePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
     const database = new DatabaseSync(sqlitePath);
     database
       .prepare("UPDATE session_nodes SET entry_json = '{}' WHERE session_key = ?")
@@ -1434,7 +1434,7 @@ describe("legacy OpenAI auth profiles through the canonical migration owner", ()
     const { state, session } = await makeSessionState();
     const { storePath, sessionKey } = session;
     const sessionUpdatedAt = Date.now();
-    const legacyConfig: OConfigWithLegacyRoster = {
+    const legacyConfig: AurotroneConfigWithLegacyRoster = {
       auth: {
         profiles: {
           "openai:default": { provider: "openai", mode: "api_key" },

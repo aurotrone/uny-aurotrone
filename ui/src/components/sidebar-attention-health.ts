@@ -1,23 +1,23 @@
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import type { ModelAuthStatusResult } from "../api/types.ts";
 import { t } from "../i18n/index.ts";
-import { registerOIdEnglish } from "../i18n/locales/en-o-id.ts";
+import { registerAurotroneIdEnglish } from "../i18n/locales/en-aurotrone-id.ts";
 import { formatDurationHuman } from "../lib/format-duration.ts";
 import { formatDateTimeMs } from "../lib/format.ts";
-import { readMembership, usesMembership } from "../lib/o-id/membership.ts";
+import { readMembership, usesMembership } from "../lib/aurotrone-id/membership.ts";
 import type {
-  OIdPeopleLink,
-  OIdPublication,
-  OIdStatusResult,
-} from "../lib/o-id/types.ts";
+  AurotroneIdPeopleLink,
+  AurotroneIdPublication,
+  AurotroneIdStatusResult,
+} from "../lib/aurotrone-id/types.ts";
 import { planDeadlineItems, nextChangeAt } from "./sidebar-attention-auth-deadline.ts";
 import type { SidebarAttentionItem } from "./sidebar-attention-entries.ts";
 
-registerOIdEnglish();
+registerAurotroneIdEnglish();
 
-function buildOIdKeyAttention(
-  status: OIdStatusResult,
-  publication?: OIdPublication | null,
+function buildAurotroneIdKeyAttention(
+  status: AurotroneIdStatusResult,
+  publication?: AurotroneIdPublication | null,
 ): SidebarAttentionItem | null {
   if (status.channel !== "local_operator" || !status.link.linked || status.status.state === "off") {
     return null;
@@ -29,7 +29,7 @@ function buildOIdKeyAttention(
   return {
     type: "attention",
     category: "system",
-    kind: "AurotroneIdKeys",
+    kind: "openAuroIdKeys",
     severity: "error",
     icon: "key",
     requiresAction: true,
@@ -41,17 +41,17 @@ function buildOIdKeyAttention(
     label: t(
       refused
         ? status.status.reason === "key_mismatch"
-          ? "oId.keysMismatch"
-          : "oId.keysMissing"
-        : "oId.bindingSuperseded",
+          ? "aurotroneId.keysMismatch"
+          : "aurotroneId.keysMissing"
+        : "aurotroneId.bindingSuperseded",
     ),
-    detail: t(refused ? "oId.keysRefusedDetail" : "oId.bindingSupersededDetail"),
-    action: { kind: "AurotroneIdRecovery", label: t("oId.moveToNewKeys") },
+    detail: t(refused ? "aurotroneId.keysRefusedDetail" : "aurotroneId.bindingSupersededDetail"),
+    action: { kind: "openAuroIdRecovery", label: t("aurotroneId.moveToNewKeys") },
   };
 }
 
-function buildOIdStandbyAttention(
-  status: OIdStatusResult,
+function buildAurotroneIdStandbyAttention(
+  status: AurotroneIdStatusResult,
 ): SidebarAttentionItem | null {
   const reason = status.status.reason;
   if (
@@ -70,21 +70,21 @@ function buildOIdStandbyAttention(
   return {
     type: "attention",
     category: "system",
-    kind: "AurotroneIdStandby",
+    kind: "openAuroIdStandby",
     severity: reason === "unreachable" ? "warning" : "error",
     icon: "alertTriangle",
     requiresAction: true,
     dismissal: null,
     signature: JSON.stringify([status.link.auroId, reason]),
-    label: t(`oId.${label}`),
-    detail: t(`oId.${label}Detail`, {
-      hostname: status.status.hostname ?? status.link.hostname ?? t("oId.thisAuro"),
+    label: t(`aurotroneId.${label}`),
+    detail: t(`aurotroneId.${label}Detail`, {
+      hostname: status.status.hostname ?? status.link.hostname ?? t("aurotroneId.thisAuro"),
     }),
-    action: { kind: "AurotroneIdStandby" },
+    action: { kind: "openAuroIdStandby" },
   };
 }
 
-function listJoinRequests(link: OIdPeopleLink) {
+function listJoinRequests(link: AurotroneIdPeopleLink) {
   return [
     ...(link.invites ?? []).map((invite) => ({
       kind: "member" as const,
@@ -119,19 +119,19 @@ function joinRequestAttention(
   return {
     type: "attention",
     category: "system",
-    kind: "AurotroneIdRequest",
+    kind: "openAuroIdRequest",
     severity: "warning",
     icon: "users",
     requiresAction: true,
     dismissal: null,
     signature: JSON.stringify([request.kind, request.inviteId, request.requestedAt]),
     label: t(
-      request.kind === "node" ? "oId.nodeAskedToJoin" : "oId.memberAskedToJoin",
+      request.kind === "node" ? "aurotroneId.nodeAskedToJoin" : "aurotroneId.memberAskedToJoin",
       { name: request.name },
     ),
-    detail: t("oId.joinRequestDetail"),
+    detail: t("aurotroneId.joinRequestDetail"),
     meta: {
-      status: t("oId.joinRequestTimeLeft", {
+      status: t("aurotroneId.joinRequestTimeLeft", {
         time: formatDurationHuman(request.decideByMs - nowMs),
       }),
     },
@@ -146,20 +146,20 @@ function joinRequestAttention(
 
 function recoveryUseAttention(
   auroId: string | undefined,
-  use: NonNullable<OIdPeopleLink["recoveryUses"]>[number],
+  use: NonNullable<AurotroneIdPeopleLink["recoveryUses"]>[number],
 ): SidebarAttentionItem {
   const signature = JSON.stringify([auroId, use.seq]);
   return {
     type: "attention",
     category: "system",
-    kind: "AurotroneIdRecoveryUse",
+    kind: "openAuroIdRecoveryUse",
     severity: "warning",
     icon: "key",
     requiresAction: true,
-    dismissal: { kind: "AurotroneIdRecoveryUse", signature },
+    dismissal: { kind: "openAuroIdRecoveryUse", signature },
     signature,
-    label: t("oId.memberUsedRecoveryKit", { name: use.memberName }),
-    detail: t("oId.memberRecoveryUseDetail", { browser: use.deviceLabel }),
+    label: t("aurotroneId.memberUsedRecoveryKit", { name: use.memberName }),
+    detail: t("aurotroneId.memberRecoveryUseDetail", { browser: use.deviceLabel }),
     meta: {
       context: use.deviceLabel,
       status: formatDateTimeMs(use.usedAt * 1000, {
@@ -185,16 +185,16 @@ function timeLeftRefreshMs(remainingMs: number): number {
   return remainingMs > 86_400_000 ? 3_600_000 : remainingMs > 3_600_000 ? 60_000 : 5_000;
 }
 
-type OIdAttention = {
+type AurotroneIdAttention = {
   items(nowMs: number): SidebarAttentionItem[];
   nextChangeAt(nowMs: number): number | undefined;
 };
 
-async function readOIdAttention(
+async function readAurotroneIdAttention(
   client: GatewayBrowserClient,
   current: () => boolean,
-): Promise<OIdAttention | null> {
-  const status = await client.request<OIdStatusResult>("oId.status", {});
+): Promise<AurotroneIdAttention | null> {
+  const status = await client.request<AurotroneIdStatusResult>("aurotroneId.status", {});
   if (!current()) {
     return null;
   }
@@ -212,7 +212,7 @@ async function readOIdAttention(
                   accountId?: string;
                   expiresAtMs: number;
                 } | null;
-              }>("oId.enrollment.pending", {})
+              }>("aurotroneId.enrollment.pending", {})
               .then(
                 ({ pending }) => pending,
                 () => null,
@@ -226,11 +226,11 @@ async function readOIdAttention(
     status.status.state !== "off" &&
     status.owner &&
     status.link.linked
-      ? (await client.request<{ link: OIdPeopleLink }>("oId.people", {})).link
+      ? (await client.request<{ link: AurotroneIdPeopleLink }>("aurotroneId.people", {})).link
       : null;
   const key =
-    buildOIdStandbyAttention(status) ??
-    buildOIdKeyAttention(status, link?.publication);
+    buildAurotroneIdStandbyAttention(status) ??
+    buildAurotroneIdKeyAttention(status, link?.publication);
   const requests =
     inventory?.role === "owner"
       ? inventory.invites.flatMap((invite) =>
@@ -269,7 +269,7 @@ async function readOIdAttention(
             {
               type: "attention",
               category: "system",
-              kind: "AurotroneIdBrowserRequest",
+              kind: "openAuroIdBrowserRequest",
               severity: "warning",
               icon: "monitor",
               requiresAction: true,
@@ -280,15 +280,15 @@ async function readOIdAttention(
                 enrollment.role,
                 enrollment.expiresAtMs,
               ]),
-              label: t("oId.approveAnotherDevice"),
-              detail: t("oId.joinRequestTimeLeft", {
+              label: t("aurotroneId.approveAnotherDevice"),
+              detail: t("aurotroneId.joinRequestTimeLeft", {
                 time: formatDurationHuman(enrollment.expiresAtMs - nowMs),
               }),
               action: {
-                kind: "AurotroneIdBrowserApproval",
+                kind: "openAuroIdBrowserApproval",
                 remote: status.channel === "tunnel",
                 enrollment: true,
-                label: t("oId.approveNewDevice"),
+                label: t("aurotroneId.approveNewDevice"),
               },
             } satisfies SidebarAttentionItem,
           ]
@@ -296,39 +296,39 @@ async function readOIdAttention(
       ...pendingBrowsers(nowMs).map((request): SidebarAttentionItem => ({
         type: "attention",
         category: "system",
-        kind: "AurotroneIdBrowserRequest",
+        kind: "openAuroIdBrowserRequest",
         severity: "warning",
         icon: "monitor",
         requiresAction: true,
         dismissal: null,
         signature: JSON.stringify(["member-browser", request.requestId, request.requestedAt]),
-        label: t("oId.browserRequestClaim", {
-          name: request.displayName || request.email || t("oId.browserRequestMember"),
+        label: t("aurotroneId.browserRequestClaim", {
+          name: request.displayName || request.email || t("aurotroneId.browserRequestMember"),
         }),
         detail: [
-          t("oId.browserRequestContext", {
+          t("aurotroneId.browserRequestContext", {
             browser: request.label,
             time: formatDurationHuman(request.expiresAt * 1000 - nowMs),
           }),
           request.email && request.email !== request.displayName ? request.email : null,
           request.location
-            ? t("oId.browserRequestLocation", { location: request.location })
+            ? t("aurotroneId.browserRequestLocation", { location: request.location })
             : null,
         ]
           .filter(Boolean)
           .join("\n"),
         meta: {
-          status: t("oId.browserRequestUnverified"),
-          context: t("oId.browserRequestContext", {
+          status: t("aurotroneId.browserRequestUnverified"),
+          context: t("aurotroneId.browserRequestContext", {
             browser: request.label,
             time: formatDurationHuman(request.expiresAt * 1000 - nowMs),
           }),
         },
         arrivedAtMs: request.requestedAt * 1000,
         action: {
-          kind: "AurotroneIdBrowserApproval",
+          kind: "openAuroIdBrowserApproval",
           remote: status.channel === "tunnel",
-          label: t("oId.approveNewDevice"),
+          label: t("aurotroneId.approveNewDevice"),
         },
       })),
       ...(inventory?.role === "owner"
@@ -353,8 +353,8 @@ async function readOIdAttention(
   };
 }
 
-export type SidebarHealthAttention = OIdAttention & {
-  AurotroneId: OIdAttention | null;
+export type SidebarHealthAttention = AurotroneIdAttention & {
+  openAuroId: AurotroneIdAttention | null;
 };
 
 export function readSidebarHealthAttention(
@@ -370,20 +370,20 @@ export function readSidebarHealthAttention(
     return;
   }
   const attention: SidebarHealthAttention = {
-    AurotroneId: enabled ? (previous?.AurotroneId ?? null) : null,
+    openAuroId: enabled ? (previous?.openAuroId ?? null) : null,
     items: (now) => [
-      ...(attention.AurotroneId?.items(now) ?? []),
+      ...(attention.openAuroId?.items(now) ?? []),
       ...planDeadlineItems(status(), agentId(), now),
     ],
     nextChangeAt: (now) =>
-      Math.min(attention.AurotroneId?.nextChangeAt(now) ?? Infinity, nextChangeAt(status(), now)),
+      Math.min(attention.openAuroId?.nextChangeAt(now) ?? Infinity, nextChangeAt(status(), now)),
   };
   publish(attention);
   if (enabled) {
-    void readOIdAttention(client, current)
-      .then((AurotroneId) => {
-        if (AurotroneId && current()) {
-          attention.AurotroneId = AurotroneId;
+    void readAurotroneIdAttention(client, current)
+      .then((openAuroId) => {
+        if (openAuroId && current()) {
+          attention.openAuroId = openAuroId;
           publish(attention);
         }
       })

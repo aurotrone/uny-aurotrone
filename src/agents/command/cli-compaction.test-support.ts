@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { vi } from "vitest";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as contextEngineInit from "../../context-engine/init.js";
 import * as contextEngineRegistry from "../../context-engine/registry.js";
 import type { ContextEngine } from "../../context-engine/types.js";
@@ -97,7 +97,7 @@ const systemCompactionHost = {
 } satisfies Parameters<typeof runCliTurnCompactionLifecycle>[1];
 
 export function createPreparedRuntimeLease(input: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir: string;
   agentId?: string;
   workspaceDir?: string;
@@ -134,7 +134,7 @@ export async function prepareCompactionScenario(params: {
   provider?: string;
   model?: string;
   sessionEntry?: Partial<SessionEntry>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   cwd?: string;
   compact?: ContextEngine["compact"];
   contextEngine?: (compactCalls: CompactParams[]) => ContextEngine;

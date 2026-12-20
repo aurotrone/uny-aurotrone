@@ -25,7 +25,7 @@ import {
 } from "./server-prefs.ts";
 import { loadSettings, patchSettings } from "./settings.ts";
 
-const pendingKey = (scope: string) => `o.control.serverPrefs.pending.v1:${scope}`;
+const pendingKey = (scope: string) => `aurotrone.control.serverPrefs.pending.v1:${scope}`;
 const readPending = (gateway = scope) =>
   JSON.parse(localStorage.getItem(pendingKey(gateway)) ?? "{}") as Record<string, unknown>;
 
@@ -173,7 +173,7 @@ describe("server preferences", () => {
   it("rejects malformed accents in a minimal persisted settings record", () => {
     const { gatewayUrl } = loadSettings();
     localStorage.setItem(
-      `o.control.settings.v1:${gatewayUrl}`,
+      `aurotrone.control.settings.v1:${gatewayUrl}`,
       JSON.stringify({ gatewayUrl, accent: "#abc" }),
     );
     expect(loadSettings().accent).toBeUndefined();
@@ -280,7 +280,7 @@ describe("server preferences", () => {
       chatSendShortcut: "enter",
     });
     const persisted = JSON.parse(
-      localStorage.getItem(`o.control.settings.v1:${reset.gatewayUrl}`) ?? "{}",
+      localStorage.getItem(`aurotrone.control.settings.v1:${reset.gatewayUrl}`) ?? "{}",
     ) as Record<string, unknown>;
     expect(Object.hasOwn(persisted, "accent")).toBe(false);
     expect(Object.hasOwn(persisted, "chatSendShortcut")).toBe(false);
@@ -395,7 +395,7 @@ describe("server preferences", () => {
 });
 
 describe("read-only server preference lifecycle", () => {
-  const retainedKey = `o.control.serverPrefs.retained-local.v1:${scope}`;
+  const retainedKey = `aurotrone.control.serverPrefs.retained-local.v1:${scope}`;
   it("retains read-only edits made before the first snapshot", () => {
     const initial = configWithPrefs({ theme: "auro" });
     patchSettings({ theme: "knot" });

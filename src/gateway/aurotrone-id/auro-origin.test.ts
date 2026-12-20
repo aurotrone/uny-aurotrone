@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { checkGatewayWsBrowserOrigin } from "../origin-check.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import {
   auroOriginOfRecord,
-  isOIdAuroOrigin,
-  setOIdAuroOriginResolver,
+  isAurotroneIdAuroOrigin,
+  setAurotroneIdAuroOriginResolver,
 } from "./auro-origin.js";
-import { linkedAuro, memoryStore, TEST_K_SRV } from "./o-id.test-support.js";
+import { linkedAuro, memoryStore, TEST_K_SRV } from "./aurotrone-id.test-support.js";
 
 const AURO = "https://studio-k7x2q.auros.example.test";
 
-afterEach(() => setOIdAuroOriginResolver(undefined));
+afterEach(() => setAurotroneIdAuroOriginResolver(undefined));
 
 describe("Aurotrone ID auro origin", () => {
   it("is the hostname of the linked auro's owner-signed binding", async () => {
@@ -31,9 +31,9 @@ describe("Aurotrone ID auro origin", () => {
         body: { ...record.binding!.body, hostname: "lab-k7x2q.auros.example.test" },
       },
     };
-    setOIdAuroOriginResolver(() => auroOriginOfRecord(relinked));
-    expect(isOIdAuroOrigin("https://lab-k7x2q.auros.example.test")).toBe(true);
-    expect(isOIdAuroOrigin(AURO)).toBe(false);
+    setAurotroneIdAuroOriginResolver(() => auroOriginOfRecord(relinked));
+    expect(isAurotroneIdAuroOrigin("https://lab-k7x2q.auros.example.test")).toBe(true);
+    expect(isAurotroneIdAuroOrigin(AURO)).toBe(false);
   });
 
   it("does not exist after an unlink (no authority)", async () => {
@@ -42,7 +42,7 @@ describe("Aurotrone ID auro origin", () => {
   });
 
   it("does not exist for a hostname that is only prepared", async () => {
-    const authority = createOIdAuthority(memoryStore());
+    const authority = createAurotroneIdAuthority(memoryStore());
     const prep = await authority.prepareLink({
       kSrv: TEST_K_SRV,
       kGw: `ed25519:${"11".repeat(32)}`,
@@ -54,13 +54,13 @@ describe("Aurotrone ID auro origin", () => {
   });
 
   it("matches the published origin only, case-insensitively", () => {
-    setOIdAuroOriginResolver(() => AURO);
-    expect(isOIdAuroOrigin("https://STUDIO-k7x2q.auros.example.test")).toBe(true);
-    expect(isOIdAuroOrigin("https://team-k7x2q.auros.example.test")).toBe(false);
-    expect(isOIdAuroOrigin("http://studio-k7x2q.auros.example.test")).toBe(false);
-    expect(isOIdAuroOrigin(undefined)).toBe(false);
-    setOIdAuroOriginResolver(undefined);
-    expect(isOIdAuroOrigin(AURO)).toBe(false);
+    setAurotroneIdAuroOriginResolver(() => AURO);
+    expect(isAurotroneIdAuroOrigin("https://STUDIO-k7x2q.auros.example.test")).toBe(true);
+    expect(isAurotroneIdAuroOrigin("https://team-k7x2q.auros.example.test")).toBe(false);
+    expect(isAurotroneIdAuroOrigin("http://studio-k7x2q.auros.example.test")).toBe(false);
+    expect(isAurotroneIdAuroOrigin(undefined)).toBe(false);
+    setAurotroneIdAuroOriginResolver(undefined);
+    expect(isAurotroneIdAuroOrigin(AURO)).toBe(false);
   });
 });
 
@@ -69,31 +69,31 @@ describe("WebSocket origin policy for a linked auro", () => {
     origin: AURO,
     requestHost: "localhost",
     isLocalClient: false,
-    oIdTunnel: true,
+    aurotroneIdTunnel: true,
   };
 
   it("accepts the auro's own origin over the tunnel without allowedOrigins", () => {
-    setOIdAuroOriginResolver(() => AURO);
+    setAurotroneIdAuroOriginResolver(() => AURO);
     expect(checkGatewayWsBrowserOrigin(tunnel, {})).toEqual({
       ok: true,
-      matchedBy: "o-id-auro",
+      matchedBy: "aurotrone-id-auro",
     });
   });
 
   it("refuses it before the auro is linked and after Aurotrone ID stops", () => {
     expect(checkGatewayWsBrowserOrigin(tunnel, {}).ok).toBe(false);
-    setOIdAuroOriginResolver(() => undefined);
+    setAurotroneIdAuroOriginResolver(() => undefined);
     expect(checkGatewayWsBrowserOrigin(tunnel, {}).ok).toBe(false);
   });
 
   it("refuses the auro origin on a connection that did not come through the tunnel", () => {
-    setOIdAuroOriginResolver(() => AURO);
-    const { oIdTunnel: _tunnel, ...direct } = tunnel;
+    setAurotroneIdAuroOriginResolver(() => AURO);
+    const { aurotroneIdTunnel: _tunnel, ...direct } = tunnel;
     expect(checkGatewayWsBrowserOrigin(direct, {}).ok).toBe(false);
   });
 
   it("refuses a different auro address under the same loader domain over the tunnel", () => {
-    setOIdAuroOriginResolver(() => "https://studio-e61zr.crabd.xyz");
+    setAurotroneIdAuroOriginResolver(() => "https://studio-e61zr.crabd.xyz");
     const own = { ...tunnel, origin: "https://studio-e61zr.crabd.xyz" };
     expect(checkGatewayWsBrowserOrigin(own, {}).ok).toBe(true);
     for (const origin of [
@@ -108,7 +108,7 @@ describe("WebSocket origin policy for a linked auro", () => {
   });
 
   it("leaves direct loopback unchanged: local rules still decide, the auro origin is not special", () => {
-    setOIdAuroOriginResolver(() => AURO);
+    setAurotroneIdAuroOriginResolver(() => AURO);
     const local = {
       origin: "http://localhost:18790",
       requestHost: "localhost:18790",

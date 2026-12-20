@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// The iPhone app shows one at a time, under the chat's top bar and above any sheet. Every action
 /// a toast offers is also reachable somewhere else in the app; the toast is a shortcut.
-public struct OToast {
+public struct AurotroneToast {
     /// Picks the system notification haptic; a plain confirmation (Copied) plays none.
     public enum Kind: Equatable {
         case confirmation
@@ -84,12 +84,12 @@ public struct OToast {
         return false
     }
 
-    public static func copied(_ text: String = String(localized: "Copied")) -> OToast {
-        OToast(text, systemImage: "doc.on.doc")
+    public static func copied(_ text: String = String(localized: "Copied")) -> AurotroneToast {
+        AurotroneToast(text, systemImage: "doc.on.doc")
     }
 
-    public static func failure(_ text: String, retry: (@MainActor () -> Void)? = nil) -> OToast {
-        OToast(
+    public static func failure(_ text: String, retry: (@MainActor () -> Void)? = nil) -> AurotroneToast {
+        AurotroneToast(
             text,
             systemImage: "exclamationmark.circle",
             kind: .error,
@@ -102,13 +102,13 @@ public struct OToast {
 /// One toast at a time: a new one replaces the current one in place. About 2 s without an action and
 /// about 5 s with one. A touch holds the timer. While an assistive technology that moves focus by
 /// itself is running (VoiceOver, Switch Control), a toast with an action stays until it is dismissed.
-public struct OToastSchedule {
+public struct AurotroneToastSchedule {
     public static let plainLifetime: Duration = .seconds(2)
     public static let actionLifetime: Duration = .seconds(5)
 
     public struct Entry: Identifiable {
         public let id: Int
-        public let toast: OToast
+        public let toast: AurotroneToast
         /// When the toast leaves on its own; nil while it is held or when it stays until dismissed.
         public fileprivate(set) var deadline: ContinuousClock.Instant?
         /// Time left when a touch held the timer.
@@ -121,7 +121,7 @@ public struct OToastSchedule {
 
     public init() {}
 
-    public static func lifetime(for toast: OToast, assistiveTechnologyRunning: Bool) -> Duration? {
+    public static func lifetime(for toast: AurotroneToast, assistiveTechnologyRunning: Bool) -> Duration? {
         guard toast.action != nil else { return self.plainLifetime }
         return assistiveTechnologyRunning ? nil : self.actionLifetime
     }
@@ -129,7 +129,7 @@ public struct OToastSchedule {
     /// Shows `toast`, replacing whatever is showing. Returns the new entry's id.
     @discardableResult
     public mutating func post(
-        _ toast: OToast,
+        _ toast: AurotroneToast,
         at now: ContinuousClock.Instant,
         assistiveTechnologyRunning: Bool) -> Int
     {
@@ -182,8 +182,8 @@ public struct OToastSchedule {
 /// The one owner of the app's toast. Anything can post to it; the iPhone app draws what it holds.
 @MainActor
 @Observable
-public final class OToastPresenter {
-    public private(set) var schedule = OToastSchedule()
+public final class AurotroneToastPresenter {
+    public private(set) var schedule = AurotroneToastSchedule()
     @ObservationIgnored private var expiry: Task<Void, Never>?
     @ObservationIgnored private let assistiveTechnologyRunning: @MainActor () -> Bool
 
@@ -191,11 +191,11 @@ public final class OToastPresenter {
         self.assistiveTechnologyRunning = assistiveTechnologyRunning
     }
 
-    public var current: OToastSchedule.Entry? {
+    public var current: AurotroneToastSchedule.Entry? {
         self.schedule.current
     }
 
-    public func post(_ toast: OToast) {
+    public func post(_ toast: AurotroneToast) {
         self.schedule.post(toast, at: .now, assistiveTechnologyRunning: self.assistiveTechnologyRunning())
         self.armExpiry()
     }
@@ -235,5 +235,5 @@ public final class OToastPresenter {
 
 extension EnvironmentValues {
     /// Set by the iPhone app. Nil elsewhere (macOS keeps its own feedback), so callers branch on it.
-    @Entry public var AurotroneToastPresenter: OToastPresenter?
+    @Entry public var openAuroToastPresenter: AurotroneToastPresenter?
 }

@@ -36,7 +36,7 @@ function expectMessage(host: Host, message: unknown) {
 }
 function appRequest(ticket: string, params: Partial<Parameters<typeof request>[0]> = {}) {
   return request({
-    url: "/__o__/mcp-app/view",
+    url: "/__aurotrone__/mcp-app/view",
     authorization: `MCP-App ${ticket}`,
     ...params,
   });
@@ -112,7 +112,7 @@ describe("MCP App standalone host", () => {
   it.each([false, true])(
     "keeps GET and HEAD metadata aligned over HTTP (authorized=%s)",
     async (authorized) => {
-      const path = `/__o__/mcp-app${authorized ? "/view" : ""}`;
+      const path = `/__aurotrone__/mcp-app${authorized ? "/view" : ""}`;
       const originalHtml = view.html;
       view.html = "<!doctype html><p>caf\u00e9 \ud83e\udd9e</p>";
       const ticket = authorized ? issue().ticket : undefined;
@@ -168,7 +168,7 @@ describe("MCP App standalone host", () => {
       );
       expect(host.timeout).toHaveBeenCalledWith(30_000);
       expect(host.fetch).toHaveBeenCalledWith(
-        "/__o__/mcp-app/view",
+        "/__aurotrone__/mcp-app/view",
         expect.objectContaining({ signal: initialSignal }),
       );
     } finally {
@@ -178,7 +178,7 @@ describe("MCP App standalone host", () => {
 
   it("returns capabilities only for handlers installed on the live view", async () => {
     const issued = issue();
-    const route = "/__o__/mcp-app/view";
+    const route = "/__aurotrone__/mcp-app/view";
     expect((await request({ url: route })).res.statusCode).toBe(401);
     expect((await request({ url: `${route}?ticket=${issued.ticket}` })).res.statusCode).toBe(401);
     const accepted = await appRequest(issued.ticket);
@@ -550,10 +550,10 @@ describe("MCP App standalone host", () => {
 
   it("is path-scoped and rejects malformed operations", async () => {
     const issued = issue();
-    expect((await request({ url: "/__o__/mcp-app", method: "POST" })).res.statusCode).toBe(
+    expect((await request({ url: "/__aurotrone__/mcp-app", method: "POST" })).res.statusCode).toBe(
       404,
     );
-    expect((await request({ url: "/__o__/mcp-app/other" })).handled).toBe(false);
+    expect((await request({ url: "/__aurotrone__/mcp-app/other" })).handled).toBe(false);
     expect(
       await appStatus(issued.ticket, {
         method: "POST",
@@ -606,7 +606,7 @@ describe("standalone channel launch", () => {
     expect(action).toEqual({
       type: "web-app",
       url: expect.stringMatching(
-        /^https:\/\/node\.tailnet\.ts\.net\/__o__\/mcp-app#v1\.[A-Za-z0-9_-]+\.\d+\.[A-Za-z0-9_-]+$/u,
+        /^https:\/\/node\.tailnet\.ts\.net\/__aurotrone__\/mcp-app#v1\.[A-Za-z0-9_-]+\.\d+\.[A-Za-z0-9_-]+$/u,
       ),
     });
     if (action?.type !== "web-app" || !action.url) {

@@ -1,16 +1,16 @@
 import {
   getPluginToolMeta,
   projectRuntimeToolInputSchema,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { applyGatewayToolPolicy } from "o/plugin-sdk/agent-harness-tool-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { applyGatewayToolPolicy } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   type JsonSchemaObject,
   validateJsonSchemaValue,
-} from "o/plugin-sdk/json-schema-runtime";
-import { normalizeOpenAIStrictCompatSchema } from "o/plugin-sdk/provider-tools";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
+import { normalizeOpenAIStrictCompatSchema } from "aurotrone/plugin-sdk/provider-tools";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexDynamicToolsLoading } from "./config.js";
 import {
   CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
@@ -100,7 +100,7 @@ export function createCodexDynamicToolSpecs(params: {
 
 export function projectCodexDynamicTools<T extends CodexToolDescriptor>(
   tools: readonly T[],
-  gatewayPolicy?: { config?: OConfig },
+  gatewayPolicy?: { config?: AurotroneConfig },
 ): {
   tools: ProjectedCodexDynamicTool<T>[];
   quarantinedTools: CodexDynamicToolSchemaQuarantine[];

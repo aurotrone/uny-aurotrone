@@ -6,7 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import {
@@ -27,7 +27,7 @@ const root = path.resolve(process.argv[2]);
 const fixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
-assert(isRecord(fixture) && fixture.format === "o-team-shape-v1");
+assert(isRecord(fixture) && fixture.format === "aurotrone-team-shape-v1");
 assert(typeof fixture.profile === "string");
 const output = path.resolve(process.argv[3]);
 mkdirSync(output, { mode: 0o700 });
@@ -36,7 +36,7 @@ while (port < 40000) {
   port = await getFreePort();
 }
 const config = path.join(root, "aurotrone.json");
-const cfg: OConfig = JSON.parse(readFileSync(config, "utf8"));
+const cfg: AurotroneConfig = JSON.parse(readFileSync(config, "utf8"));
 cfg.agents = {
   ...cfg.agents,
   defaults: {
@@ -66,7 +66,7 @@ const env = createGatewayBenchEnv(path.join(root, "home"), config, {
     TMPDIR: path.join(root, "tmp"),
     OPENAI_API_KEY: "synthetic-fixture",
     AUROTRONE_PROFILE: fixture.profile,
-    AUROTRONE_SYSTEMD_UNIT: `o-gateway-team-shape-${port}`,
+    AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-team-shape-${port}`,
     AUROTRONE_SHUTDOWN_MEASURE_OUTPUT: output,
     AUROTRONE_SHUTDOWN_MEASURE_ALLOCATIONS: process.argv.includes("--allocations") ? "1" : "0",
   },

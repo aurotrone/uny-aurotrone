@@ -48,7 +48,7 @@ it("imports and deduplicates in the supplied config store without polluting runt
       const runtimeConfig = { ...config, session: { store: competing.storePath } };
       const defaultDatabasePath = path.join(
         fs.realpathSync(home),
-        ".aurotrone/agents/main/agent/o-agent.sqlite",
+        ".aurotrone/agents/main/agent/aurotrone-agent.sqlite",
       );
       const previous = getRuntimeConfigSnapshot();
       const previousSource = getRuntimeConfigSourceSnapshot();
@@ -125,7 +125,7 @@ it("imports and deduplicates in the supplied config store without polluting runt
       }
     },
     {
-      prefix: "o-catalog-import-store-",
+      prefix: "aurotrone-catalog-import-store-",
       env: { AUROTRONE_CONFIG_PATH: (home) => path.join(home, ".aurotrone", "aurotrone.json") },
     },
   );
@@ -208,7 +208,7 @@ it("preserves inline fallback through native storage, text catalog and untrusted
           toolName: "show_incident",
           toolCallId: "call-1",
           ...result,
-          __o: { runId: "run-1" },
+          __aurotrone: { runId: "run-1" },
           timestamp: 1000,
         },
       });
@@ -241,7 +241,7 @@ it("preserves inline fallback through native storage, text catalog and untrusted
       });
       const stored = await readMessages(scope);
       expect(stored[0]).toMatchObject({
-        message: { details: result.details, __o: { runId: "run-1" } },
+        message: { details: result.details, __aurotrone: { runId: "run-1" } },
       });
       const catalog = await readSessionTranscriptCatalogPage({
         ...scope,

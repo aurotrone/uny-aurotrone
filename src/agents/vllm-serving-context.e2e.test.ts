@@ -1,8 +1,8 @@
 import { createServer } from "node:http";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { resolveCompactionContextTokenBudget } from "./embedded-agent-runner/compaction-runtime-context.js";
 import { resolveExplicitModelWithRegistry } from "./embedded-agent-runner/model.registry-resolution.js";
@@ -37,7 +37,7 @@ function model(id: string, overrides: Partial<ModelDefinitionConfig> = {}): Mode
 afterEach(() => vi.unstubAllEnvs());
 
 it("keeps observed serving limits through authored overrides and catalog refresh", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "vllm-serving-context",
     env: { VLLM_API_KEY: "vllm-local" },
   });
@@ -84,7 +84,7 @@ it("keeps observed serving limits through authored overrides and catalog refresh
       baseUrl,
       models: cases.filter(([id]) => id !== "implicit").map(([id, , config]) => model(id, config)),
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: ["vllm"], entries: { vllm: { enabled: true } }, slots: { memory: "none" } },
       agents: { defaults: { model: "vllm/upper", models: { "vllm/*": {} } } },
       models: { providers: { vllm } },
@@ -189,7 +189,7 @@ it("keeps observed serving limits through authored overrides and catalog refresh
     served = undefined;
     const missing = await workerCatalog(true);
     expectBudget(missing, "upper", 131_072);
-    const changedRoute: OConfig = {
+    const changedRoute: AurotroneConfig = {
       ...config,
       models: { providers: { vllm: { ...vllm, baseUrl: baseUrl + "/replacement" } } },
     };

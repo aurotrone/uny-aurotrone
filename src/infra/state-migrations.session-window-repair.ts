@@ -1,7 +1,7 @@
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/o-agent-db-maintenance-authority.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { assertOAgentDatabaseOwner } from "../state/o-agent-db-maintenance.js";
-import { repairSessionWindowOrphans } from "../state/o-agent-session-window-repair.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
+import { repairSessionWindowOrphans } from "../state/aurotrone-agent-session-window-repair.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import type { AgentDatabaseMigrationTarget } from "./state-migrations.media-persistence-targets.js";
 
@@ -23,7 +23,7 @@ export async function repairDoctorSessionWindowsBeforeMigration(params: {
             target.path,
             () => {
               assertAgentDatabaseMaintenanceAuthority(maintenance);
-              assertOAgentDatabaseOwner(database, {
+              assertAurotroneAgentDatabaseOwner(database, {
                 agentId: target.agentId,
                 pathname: target.path,
               });

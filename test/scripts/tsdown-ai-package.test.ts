@@ -24,7 +24,7 @@ function linkDependencies(root: string, dependencies: Record<string, string>) {
 }
 
 it("loads bundled provider SDKs and Bun proxy support from production dependencies", async () => {
-  const root = createTempDir("o-ai-package-");
+  const root = createTempDir("aurotrone-ai-package-");
   const outDir = path.join(root, "dist");
   const { bundles } = await build({
     ...config,

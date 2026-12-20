@@ -10,7 +10,7 @@ import { runMigrationApply } from "./apply.js";
 import type { MigrateApplyOptions } from "./types.js";
 
 let stateDir = "";
-const suiteTempDirs = createSuiteTempRootTracker({ prefix: "o-migrate-apply-" });
+const suiteTempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-migrate-apply-" });
 
 vi.mock("../../config/paths.js", async (importActual) => ({
   ...(await importActual<typeof import("../../config/paths.js")>()),

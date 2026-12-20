@@ -1,4 +1,4 @@
-import { shouldComputeCommandAuthorized } from "o/plugin-sdk/command-detection";
+import { shouldComputeCommandAuthorized } from "aurotrone/plugin-sdk/command-detection";
 import { describe, expect, it, vi } from "vitest";
 import { createRuntimeEnv, setupFeishuBroadcastTestHarness } from "./bot.broadcast.test-support.js";
 import { createFeishuTestConfig, createFeishuTestEvent } from "./bot.test-support.js";

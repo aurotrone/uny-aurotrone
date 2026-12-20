@@ -7,7 +7,7 @@ import { createTrackedTempDirs } from "./tracked-temp-dirs.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("removes every allocated directory and supports reuse without retaining prefix roots", async () => {
-  const sandbox = tempDirs.make("o-tracked-temp-dirs-");
+  const sandbox = tempDirs.make("aurotrone-tracked-temp-dirs-");
   const prefix = path.join(path.basename(sandbox), "fixture-");
   const tracked = createTrackedTempDirs();
   const dirs = await Promise.all([tracked.make(prefix), tracked.make(prefix)]);

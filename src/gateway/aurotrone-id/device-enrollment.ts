@@ -4,8 +4,8 @@ import {
   deviceEnrollmentCode,
   enrollmentChallengeBytes,
   type ClientRecoveryRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { OIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import type { EnrollRelay } from "./ceremony-relay.js";
 import { isEnrollmentApprover } from "./client-recovery.js";
 import type { ClientTrust } from "./client-trust.js";
@@ -35,7 +35,7 @@ export function createDeviceEnrollment(inputs: {
   signer(): V2GatewaySigner | undefined;
   holder(): string | null;
   trust(): ClientTrust | undefined;
-  recovery: Pick<OIdAuthority["clientRecovery"], "prepare" | "complete" | "deny">;
+  recovery: Pick<AurotroneIdAuthority["clientRecovery"], "prepare" | "complete" | "deny">;
   notify(): void;
 }) {
   const open = new Map<string, Enrollment>();

@@ -1,22 +1,22 @@
 import type {
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/core";
-import { LiveModelCatalogHttpError } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { readProviderJsonArrayFieldResponse } from "o/plugin-sdk/provider-http";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/core";
+import { LiveModelCatalogHttpError } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { readProviderJsonArrayFieldResponse } from "aurotrone/plugin-sdk/provider-http";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   normalizeModelCompat,
   resolveDefaultModelMaxTokens,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asPositiveSafeInteger,
   normalizeOptionalLowercaseString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveCopilotModelCompat,
   resolveCopilotThinkingLevelMap,

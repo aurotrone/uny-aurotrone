@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { createPluginRecord } from "../../plugins/loader-records.js";
 import { getPluginInstance } from "../../plugins/plugin-instance-scope.js";
 import { createTestPluginRegistry } from "../../plugins/registry-runtime.test-helpers.js";
@@ -15,7 +15,7 @@ import { createWorkerEnvironmentService } from "./service.js";
 import { NODE_BOOTSTRAP, type WorkerEnvironmentServiceOptions } from "./service.test-support.js";
 
 export function installStandingPolicy(
-  config: OConfig,
+  config: AurotroneConfig,
   builder = createTestPluginRegistry(),
 ) {
   const previous = builder.registry.plugins.find((record) => record.id === "standing-policy");
@@ -81,12 +81,12 @@ export function createStandingService(
         setupId: pending.nodeSetupId!,
         setupCode: "synthetic-setup",
         displayName: "Standing reserve",
-        oVersion: artifacts.oVersion,
+        aurotroneVersion: artifacts.aurotroneVersion,
         nodeBootstrap: {
           ...NODE_BOOTSTRAP,
           sha256: artifacts.nodeBootstrapSha256,
           enabledPluginIds: [],
-          oVersion: artifacts.oVersion,
+          aurotroneVersion: artifacts.aurotroneVersion,
         },
         waitForDeviceId: async () => "node:" + record.provisionOperationId,
       };

@@ -21,7 +21,7 @@ import {
 import { inspectConfigJsonRootSuffixWithContext } from "../config/io.recovery.js";
 import { resolveOAuthDir, resolveStateDir } from "../config/paths.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import {
   createRetiredStateInspectionError,
@@ -91,7 +91,7 @@ function listExistingAgentDirsFromState(
 }
 
 function listAuthProfileStoreCandidates(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   onUnavailable?: (pathname: string) => void,
 ): AuthProfileRepairCandidate[] {
@@ -123,7 +123,7 @@ function listAuthProfileStoreCandidates(
 }
 
 export function listAuthProfileRepairCandidates(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   onUnavailable?: (pathname: string) => void,
 ): AuthProfileRepairCandidate[] {
@@ -155,7 +155,7 @@ export function resolveLegacyFlatAuthPath(agentDir?: string): string {
 
 export function listReferencedLegacyOAuthSidecarPaths(
   env: NodeJS.ProcessEnv,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   stateDir?: string,
 ): string[] {
   const runtimeEnv = cfg ? createConfigRuntimeEnv(cfg, env) : env;

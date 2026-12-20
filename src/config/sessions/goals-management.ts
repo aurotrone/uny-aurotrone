@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import { executeOAgentWorkerPublication } from "../../state/o-agent-worker-store.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { executeAurotroneAgentWorkerPublication } from "../../state/aurotrone-agent-worker-store.js";
 import type { SessionGoalManagementInput } from "./goals-operations.types.js";
 import type {
   SessionGoalManagementCandidate,
@@ -22,9 +22,9 @@ import {
 } from "./session-source-authority.js";
 
 export async function mutateSessionGoalInWorker(
-  database: OAgentDatabaseOptions & { path: string },
+  database: AurotroneAgentDatabaseOptions & { path: string },
   agentId: string,
-  execution: OAgentDatabaseExecution,
+  execution: AurotroneAgentDatabaseExecution,
   input: SessionGoalManagementInput,
   assertion: SessionSourceAssertion | undefined,
 ): Promise<SessionGoalManagementResult> {
@@ -65,7 +65,7 @@ export async function mutateSessionGoalInWorker(
     },
     run: (worker, commit) =>
       commit(() =>
-        executeOAgentWorkerPublication<
+        executeAurotroneAgentWorkerPublication<
           SessionGoalManagementOperations,
           "session.goal.mutate"
         >(worker, {

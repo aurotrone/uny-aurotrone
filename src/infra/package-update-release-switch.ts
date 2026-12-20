@@ -276,7 +276,7 @@ async function switchStagedPackageRelease(
       return retainedAssertion;
     };
     const transaction: PackageUpdateTransaction = {
-      backupRoot: path.join(globalRoot, `.o.package-backup-${process.pid}-${Date.now()}`),
+      backupRoot: path.join(globalRoot, `.aurotrone.package-backup-${process.pid}-${Date.now()}`),
       assertRollbackSafe: () => assertPackageReleaseIdentity(previous!),
       rollback: (assertion) => {
         const assertRollbackCurrent = retainAuthority(assertion);

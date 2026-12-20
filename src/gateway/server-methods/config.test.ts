@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configFor, modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
 import { invalidateGatewayRuntimeConfigSchema } from "../../config/runtime-schema.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
@@ -45,7 +45,7 @@ vi.mock("../../config/validation.js", async (importOriginal) => {
           pluginMetadataSnapshot: pluginValidationMocks.currentPluginMetadataSnapshot,
         };
   const mockValidation = (validate: typeof actual.validateConfigObjectWithPlugins) =>
-    vi.fn((config: OConfig, params: Parameters<typeof validate>[1]) =>
+    vi.fn((config: AurotroneConfig, params: Parameters<typeof validate>[1]) =>
       pluginValidationMocks.currentPluginMetadataSnapshot
         ? validate(config, resolveValidationParams(params))
         : { ok: true, config, warnings: [] },
@@ -58,7 +58,7 @@ vi.mock("../../config/validation.js", async (importOriginal) => {
 });
 
 vi.mock("../../secrets/runtime.js", () => ({
-  prepareSecretsRuntimeSnapshot: vi.fn(async ({ config }: { config: OConfig }) => ({
+  prepareSecretsRuntimeSnapshot: vi.fn(async ({ config }: { config: AurotroneConfig }) => ({
     config,
   })),
 }));
@@ -106,7 +106,7 @@ function seedCustomModel() {
   });
 }
 
-let storedConfig: OConfig;
+let storedConfig: AurotroneConfig;
 let storedHash: string;
 let nextHash: number;
 let modelNormalizationPluginMetadata: PluginMetadataSnapshot | undefined;
@@ -375,11 +375,11 @@ describe("config.openFile", () => {
 it.each(["config.set", "config.apply", "config.patch"] as const)(
   "%s distinguishes literal nulls from omitted values at its write boundary",
   async (method) => {
-    const source: OConfig = {
+    const source: AurotroneConfig = {
       gateway: { port: 18789 },
       agents: { defaults: { params: { temperature: 0.2, topP: 0.8 } } },
     };
-    const runtime: OConfig = {
+    const runtime: AurotroneConfig = {
       ...source,
       agents: { defaults: { ...source.agents?.defaults, maxConcurrent: 4 } },
     };

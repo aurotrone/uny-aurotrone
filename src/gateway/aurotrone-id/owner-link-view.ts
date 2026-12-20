@@ -2,9 +2,9 @@ import {
   isAdmitted,
   type IrohEndpointKey,
   type MemberRecord,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import type { StoredAuro } from "./auro-store.js";
 import { listInviteViews } from "./invites-view.js";
 import { listMemberBrowserRequests } from "./member-browser-requests.js";
@@ -12,13 +12,13 @@ import { describeMemberDevices } from "./membership-views.js";
 import { listNodeInviteViews } from "./node-invites.js";
 import type { createPublicationRetry } from "./publication-retry.js";
 import type { PublishOutcome } from "./publisher.js";
-import type { OIdEffects } from "./service.js";
+import type { AurotroneIdEffects } from "./service.js";
 
 export async function readOwnerLinkStatus(params: {
   enabled: boolean;
   includeRoleReadiness?: true;
-  getAuthority: () => Promise<OIdAuthority>;
-  getEffects: () => Promise<OIdEffects> | undefined;
+  getAuthority: () => Promise<AurotroneIdAuthority>;
+  getEffects: () => Promise<AurotroneIdEffects> | undefined;
   lastPublish: PublishOutcome | undefined;
   publicationRetry: Pick<
     ReturnType<typeof createPublicationRetry>,

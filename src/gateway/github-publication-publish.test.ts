@@ -5,7 +5,7 @@ import path from "node:path";
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGitHubPublicationFailure } from "./github-publication-failure.js";
 import { captureGitHubPublicationWorkspaceSnapshot } from "./github-publication-git-transport.js";
 
@@ -42,7 +42,7 @@ vi.mock("../process/exec.js", async (original) => {
         return await actual.runCommandBuffered(argv, options);
       }
       const endpoint = argv.find((arg) => arg.startsWith("repos/")) ?? "";
-      if (endpoint === "repos/o/o/git/ref/heads/main") {
+      if (endpoint === "repos/aurotrone/aurotrone/git/ref/heads/main") {
         const sha = (
           await actual.runCommandBuffered(["git", "rev-parse", "refs/heads/main"], {
             cwd: github.bare,
@@ -53,9 +53,9 @@ vi.mock("../process/exec.js", async (original) => {
           .trim();
         return reply({ ref: "refs/heads/main", sha });
       }
-      if (endpoint.startsWith("repos/o/o/pulls?head=")) {
+      if (endpoint.startsWith("repos/aurotrone/aurotrone/pulls?head=")) {
         const head = decodeURIComponent(/head=([^&]+)/u.exec(endpoint)![1]!);
-        const repo = { full_name: "O/O" };
+        const repo = { full_name: "Aurotrone/Aurotrone" };
         const ref = head.split(":")[1]!;
         return reply(
           github.pulls
@@ -67,7 +67,7 @@ vi.mock("../process/exec.js", async (original) => {
             })),
         );
       }
-      if (endpoint === "repos/o/o/pulls" && argv.includes("POST")) {
+      if (endpoint === "repos/aurotrone/aurotrone/pulls" && argv.includes("POST")) {
         github.posts += 1;
         if (github.crashBeforeCreate) {
           github.crashBeforeCreate = false;
@@ -93,7 +93,7 @@ vi.mock("../process/exec.js", async (original) => {
 
 const { publishGitHubWorktree } = await import("./github-publication-publish.js");
 
-const BRANCH = "o/linear-publication";
+const BRANCH = "aurotrone/linear-publication";
 const env = {
   ...process.env,
   GIT_CONFIG_GLOBAL: os.devNull,
@@ -117,7 +117,7 @@ async function withPublication(
     remoteHead: () => string;
   }) => Promise<void>,
 ) {
-  await withOTestState({ label: "linear-publication" }, async (state) => {
+  await withAurotroneTestState({ label: "linear-publication" }, async (state) => {
     github.pulls = [];
     github.posts = 0;
     github.loseCreateResponse = false;
@@ -161,8 +161,8 @@ async function withPublication(
           env: { GH_TOKEN: "synthetic-publication-token" },
         },
         target: {
-          pushRepository: "o/o",
-          repository: "o/o",
+          pushRepository: "aurotrone/aurotrone",
+          repository: "aurotrone/aurotrone",
           branch: BRANCH,
           baseBranch: "main",
           pushOwner: "aurotrone",

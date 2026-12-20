@@ -2,8 +2,8 @@ import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderModelProfileClassesContext,
   ProviderThinkingProfile,
-} from "o/plugin-sdk/plugin-entry";
-import { resolveEffortThinkingProfile } from "o/plugin-sdk/provider-thinking-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
 import { OPENROUTER_DEEPSEEK_V4_DEFAULT_THINKING_LEVEL } from "./model-profiles/deepseek-v4.generated.js";
 import { isOpenRouterDeepSeekV4ModelId } from "./models.js";
 import { isOpenRouterCatalogRoute } from "./provider-defaults.js";

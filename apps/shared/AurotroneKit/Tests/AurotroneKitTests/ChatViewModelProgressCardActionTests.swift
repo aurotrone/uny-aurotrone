@@ -1,8 +1,8 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Minimal transport for the task-list header actions; unrelated protocol methods keep
 /// their defaults.
@@ -77,13 +77,13 @@ private final class ProgressCardActionTestTransport: @unchecked Sendable, ChatTr
         self.lock.withLock { self.cardStorage = card }
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        OChatHistoryPayload(
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "sess-main",
             messages: [],
             thinkingLevel: "off",
-            sessionInfo: OChatSessionInfo(hasActiveRun: false, key: "agent:main:main", agentId: "main"))
+            sessionInfo: AurotroneChatSessionInfo(hasActiveRun: false, key: "agent:main:main", agentId: "main"))
     }
 
     func sendMessage(
@@ -91,7 +91,7 @@ private final class ProgressCardActionTestTransport: @unchecked Sendable, ChatTr
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw NSError(domain: "ProgressCardActionTestTransport", code: 1)
     }
@@ -119,7 +119,7 @@ private final class ProgressCardActionTestTransport: @unchecked Sendable, ChatTr
     func refreshProgressCard(
         sessionKey _: String,
         agentID _: String?,
-        idempotencyKey: String) async throws -> OChatProgressCardRefreshResult
+        idempotencyKey: String) async throws -> AurotroneChatProgressCardRefreshResult
     {
         let (error, baseline) = self.lock.withLock {
             self.refreshKeysStorage.append(idempotencyKey)
@@ -134,7 +134,7 @@ private final class ProgressCardActionTestTransport: @unchecked Sendable, ChatTr
                 break
             }
         }
-        return try OChatGatewayPayloadCodec.decodeProgressCardRefresh(Data(
+        return try AurotroneChatGatewayPayloadCodec.decodeProgressCardRefresh(Data(
             "{\"runId\":\"fixture-refresh\",\"status\":\"accepted\",\"revision\":\(baseline)}".utf8))
     }
 }
@@ -149,8 +149,8 @@ private func progressCard(revision: Int) -> ProgressCard {
 }
 
 @MainActor
-private func loadedViewModel(_ transport: ProgressCardActionTestTransport) async throws -> OChatViewModel {
-    let vm = OChatViewModel(sessionKey: "main", transport: transport)
+private func loadedViewModel(_ transport: ProgressCardActionTestTransport) async throws -> AurotroneChatViewModel {
+    let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
     vm.load()
     await vm.bootstrapTask?.value
     await waitForObservedState { vm.progressCard?.revision == 7 }
@@ -313,7 +313,7 @@ struct ChatViewModelProgressCardActionTests {
     ])
     func `malformed refresh receipts are rejected`(_ json: String) {
         #expect(throws: Error.self) {
-            try OChatGatewayPayloadCodec.decodeProgressCardRefresh(Data(json.utf8))
+            try AurotroneChatGatewayPayloadCodec.decodeProgressCardRefresh(Data(json.utf8))
         }
     }
 

@@ -1,4 +1,4 @@
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { buildGoogleMeetExportManifest, googleMeetExportFileNames } from "./src/cli-export.js";
 import { fetchLatestGoogleMeetConferenceRecord } from "./src/meet-api.js";

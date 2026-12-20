@@ -21,7 +21,7 @@ it.each(["projection", "construction"])("joins cleanup after %s fails", async (s
       throw new Error("registered resource teardown failed");
     }
   });
-  hoisted.createOCodingToolsMock.mockImplementation((options) => {
+  hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => {
     toolSignal = options?.abortSignal;
     expectDefined(options?.registerRunCleanup, "cleanup registrar")(cleanup);
     if (stage === "construction") {
@@ -70,7 +70,7 @@ it("bounds registered one-shot cleanup after a completed turn", async () => {
   const held = createDeferred();
   const started = createDeferred();
   const cleanupScope = createAgentCleanupScope();
-  hoisted.createOCodingToolsMock.mockImplementation((options) => {
+  hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => {
     const register = expectDefined(options?.registerRunCleanup, "cleanup");
     register(async () => {
       started.resolve();
@@ -139,7 +139,7 @@ it("classifies timeout during pending LSP acquisition through the full attempt",
     return acquisition.promise.finally(() => abortSignal?.removeEventListener("abort", onAbort));
   });
   const cleanup = vi.fn(async (_reason: string) => {});
-  hoisted.createOCodingToolsMock.mockImplementation((options) => {
+  hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => {
     options?.registerRunCleanup?.(cleanup);
     return [createStubTool("read")];
   });

@@ -56,7 +56,7 @@ Native runtime selection and sending can offer **Continue for this session** whe
 administrator explicitly chooses the native agent's own permissions. This
 combines the optional sandbox opt-out with Full access and consent bound to that
 chat and runtime. Optional native tool and workspace restrictions are then
-delegated to the native agent; O-hosted tools keep their existing policy.
+delegated to the native agent; Aurotrone-hosted tools keep their existing policy.
 If setup already remembered consent for that runtime on the chat's owning agent,
 the administrator can recover without another prompt. Otherwise, both ordinary
 agent chats and global chats require explicit confirmation.

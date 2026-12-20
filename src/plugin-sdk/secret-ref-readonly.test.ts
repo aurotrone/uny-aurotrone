@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 import { resolveReadOnlyEnvSecretRef } from "./secret-ref-readonly.js";
 
-type Providers = NonNullable<NonNullable<OConfig["secrets"]>["providers"]>;
+type Providers = NonNullable<NonNullable<AurotroneConfig["secrets"]>["providers"]>;
 const file = { source: "file", path: "/unused" } satisfies Providers[string];
-const config = (env = "default", providers?: Providers): OConfig => ({
+const config = (env = "default", providers?: Providers): AurotroneConfig => ({
   secrets: { defaults: { env }, providers },
 });
 const envConfig = (allowlist?: string[]) =>

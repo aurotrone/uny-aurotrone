@@ -1,4 +1,4 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import {
   collectStreamEvents,
   createFakeStream,

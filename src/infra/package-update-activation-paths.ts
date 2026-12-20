@@ -14,7 +14,7 @@ import {
 import { packageUpdateRefusal } from "./package-update-refusal.js";
 import type { ImmutableInstallDescriptor } from "./update-immutable-install-schema.js";
 
-const PACKAGE_ACTIVATION_PREFIX = ".o.package-activation-";
+const PACKAGE_ACTIVATION_PREFIX = ".aurotrone.package-activation-";
 export const LEGACY_PACKAGE_RECOVERY_HELPER =
   "e08dfc1fb3ba7962f9e01d7a6770117c6cd77406b3fa4f7ba94788a670030ba0";
 

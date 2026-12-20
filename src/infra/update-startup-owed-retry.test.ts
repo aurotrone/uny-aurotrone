@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { computeNextRunAtMs } from "../cron/schedule.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   closeUpdateFixtureDatabases,
   resetUpdateFixtureModules,
@@ -10,9 +10,9 @@ import { idleActiveWorkInspectors } from "./update-startup-suite.test-support.js
 
 let { createGatewaySchedulerClock, createTestGatewayScheduler } =
   await import("../test-utils/gateway-scheduler-clock.js");
-let { createOTestState } = await import("../test-utils/o-test-state.js");
+let { createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
 let { writeConfigMachineState } = await import("../state/config-machine-state-write.js");
-let { resolveOPackageRoot } = await import("./o-root.js");
+let { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
 let { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");
 let { checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js");
 let ledger = await import("./update-run-ledger.js");
@@ -23,9 +23,9 @@ let { getUpdateAvailable, getUpdateSchedule } = await import("./update-status-st
 async function importUpdateFixtureModules() {
   ({ createGatewaySchedulerClock, createTestGatewayScheduler } =
     await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ createOTestState } = await import("../test-utils/o-test-state.js"));
+  ({ createAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js"));
   ({ writeConfigMachineState } = await import("../state/config-machine-state-write.js"));
-  ({ resolveOPackageRoot } = await import("./o-root.js"));
+  ({ resolveAurotronePackageRoot } = await import("./aurotrone-root.js"));
   ({ createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js"));
   ({ checkUpdateStatus, resolveNpmChannelTag } = await import("./update-check.js"));
   ledger = await import("./update-run-ledger.js");
@@ -40,9 +40,9 @@ const { checkTelemetryUpdateMock, detectRespawnSupervisorMock, versionMock } = a
 
 const HOUR_MS = 60 * 60_000;
 const realDateNow = Date.now.bind(Date);
-const stable: OConfig = { update: { channel: "stable", auto: { enabled: true } } };
+const stable: AurotroneConfig = { update: { channel: "stable", auto: { enabled: true } } };
 
-let state: OTestState;
+let state: AurotroneTestState;
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
 let lifecycle: ReturnType<typeof createGatewayUpdateLifecycle>;
@@ -51,7 +51,7 @@ let runAuto: ReturnType<typeof vi.fn<typeof autoRun.runAutoUpdateCommand>>;
 beforeEach(async () => {
   await resetUpdateFixtureModules();
   await importUpdateFixtureModules();
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     layout: "state-only",
     prefix: "update-owed-retry-",
     env: {
@@ -68,9 +68,9 @@ beforeEach(async () => {
   vi.spyOn(Date, "now").mockImplementation(clock.clock.now);
   scheduler = createTestGatewayScheduler(clock.clock);
   lifecycle = createGatewayUpdateLifecycle(scheduler);
-  vi.mocked(resolveOPackageRoot).mockResolvedValue("/opt/o");
+  vi.mocked(resolveAurotronePackageRoot).mockResolvedValue("/opt/aurotrone");
   vi.mocked(checkUpdateStatus).mockResolvedValue({
-    root: "/opt/o",
+    root: "/opt/aurotrone",
     installKind: "package",
     packageManager: "npm",
   });
@@ -96,7 +96,7 @@ function registry(tag: string, version: string) {
   checkTelemetryUpdateMock.mockResolvedValue({ version });
 }
 
-function check(cfg: OConfig = stable) {
+function check(cfg: AurotroneConfig = stable) {
   return runGatewayUpdateCheck({
     getConfig: () => cfg,
     log: { info: vi.fn() },
@@ -106,7 +106,7 @@ function check(cfg: OConfig = stable) {
   });
 }
 
-async function hourlyCheck(cfg: OConfig = stable) {
+async function hourlyCheck(cfg: AurotroneConfig = stable) {
   await check(cfg);
   await clock.advanceBy(60_000);
 }
@@ -138,11 +138,11 @@ function owedUpdate(
 
 const owed = () => ledger.readOwedUpdateSteps().map(({ id, runId }) => ({ id, runId }));
 
-const daily: OConfig = {
+const daily: AurotroneConfig = {
   update: { channel: "stable", auto: { enabled: true, schedule: "0 3 * * *" } },
 };
 
-function nextWindow(cfg: OConfig, atMs: number): number {
+function nextWindow(cfg: AurotroneConfig, atMs: number): number {
   return computeNextRunAtMs({ kind: "cron", expr: cfg.update!.auto!.schedule! }, atMs - 1)!;
 }
 
@@ -325,7 +325,7 @@ describe("automatic retry of owed plugin steps", () => {
   });
 
   it("waits an hour after the installing automatic update on a five-minute cron schedule", async () => {
-    const cron: OConfig = {
+    const cron: AurotroneConfig = {
       update: { channel: "stable", auto: { enabled: true, schedule: "*/5 * * * *" } },
     };
     owedUpdate();
@@ -425,7 +425,7 @@ describe("automatic retry of owed plugin steps", () => {
     { name: "the registry naming an older version", latest: "1.9.0" },
   ] satisfies Array<{
     name: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     env?: boolean;
     external?: boolean;
     supervisor?: null;

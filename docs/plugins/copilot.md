@@ -155,7 +155,7 @@ through Copilot BYOK instead.
 Copilot BYOK endpoints must be public HTTPS URLs. The harness gives the
 Copilot SDK a per-attempt loopback proxy, then forwards provider traffic
 through Aurotrone's guarded fetch path so DNS pinning and SSRF policy stay
-owned by O. Use the native Aurotrone runtime for local Ollama, LM
+owned by Aurotrone. Use the native Aurotrone runtime for local Ollama, LM
 Studio, or LAN model servers.
 
 ## BYOK
@@ -230,7 +230,7 @@ Precedence, applied per agent during `runCopilotAttempt`:
 Each agent gets its own `copilotHome` so Copilot CLI tokens, sessions, and
 config never leak between agents on the same machine. Default:
 `<agentDir>/copilot` (keeps SDK state out of the same directory as
-Aurotrone's `models.json` / `o-agent.sqlite`), or
+Aurotrone's `models.json` / `aurotrone-agent.sqlite`), or
 `~/.aurotrone/agents/<agentId>/copilot` when no agent directory is supplied.
 Override with `copilotHome: <path>` on the attempt input for a custom
 location (for example, a shared mount for migration).
@@ -276,7 +276,7 @@ When `harness.compact` runs, the Copilot SDK harness:
 3. Returns the SDK compaction outcome without writing compatibility marker
    files under the workspace.
 
-The O-side transcript journal (below) keeps receiving post-compaction
+The Aurotrone-side transcript journal (below) keeps receiving post-compaction
 messages, so user-facing chat history stays consistent.
 
 ## Transcript persistence
@@ -357,7 +357,7 @@ Permission enforcement for bridged Aurotrone tools happens **inside the tool
 wrapper**, not via the SDK's `permissions.onRequest` callback. The same
 `wrapToolWithBeforeToolCallHook` that PI uses
 (`src/agents/agent-tools.before-tool-call.ts`) is applied by
-`createOCodingToolsAsync` to every coding tool: loop detection, trusted
+`createAurotroneCodingToolsAsync` to every coding tool: loop detection, trusted
 plugin policies, before-tool-call hooks, and two-phase plugin approvals via
 the gateway (`plugin.approval.request`) all run through the exact same code
 path as native PI attempts.
@@ -366,7 +366,7 @@ Each SDK tool returned by the Copilot tool bridge is marked with:
 
 - `overridesBuiltInTool: true` — replaces the Copilot CLI's built-in tool of
   the same name (edit, read, write, bash, ...) so every tool call routes back
-  to O.
+  to Aurotrone.
 - `skipPermission: true` — tells the SDK not to fire
   `permissions.onRequest({kind: "custom-tool"})` before invoking the tool. The
   wrapped `execute()` already performs the richer Aurotrone policy check; an
@@ -400,7 +400,7 @@ can enforce at the SDK boundary: `includeCoreTools`, the runtime tool
 allowlist, and `toolConstructionPlan`.
 
 The bridge also uses the shared harness tool-surface helper from
-`o/plugin-sdk/agent-harness-tool-runtime` for PI parity. When
+`aurotrone/plugin-sdk/agent-harness-tool-runtime` for PI parity. When
 tool-search is enabled, the SDK sees compact control tools plus a hidden
 catalog executor instead of every Aurotrone tool schema. The shared Tool Search
 directory and mode-specific calling instructions enter the SDK developer prompt

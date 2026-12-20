@@ -8,7 +8,7 @@ import {
   type HeaderPair,
   type TunnelResponseHead,
   type WsMessage,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import type { IrohBinding, IrohRecvStream, IrohSendStream } from "./addon.js";
 import { FrameReader, writeDataFrames, writeFrame } from "./frames.js";
 

@@ -76,7 +76,7 @@ Auto-join example:
 | `voice.mode`            | Behavior                                                                                                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `agent-proxy` (default) | A realtime voice model handles timing and playback and delegates substantive work to the routed Aurotrone agent, as if the speaker had typed the request.                                     |
-| `bidi`                  | The realtime model converses directly and can call the agent through `o_agent_consult`. Direct history stays with each speaker's connection; use the consult for shared room history. |
+| `bidi`                  | The realtime model converses directly and can call the agent through `aurotrone_agent_consult`. Direct history stays with each speaker's connection; use the consult for shared room history. |
 | `stt-tts`               | Batch speech-to-text, then an agent reply, then text-to-speech. New conversational turns are not admitted while a reply plays.                                                               |
 
 All speakers share one agent conversation and one playback queue, but each has a separate provider connection (at most eight per room). More speakers use more provider connections, and account limits apply. For example configs, see [Voice configuration examples](/channels/discord/voice-follow#configuration-examples).

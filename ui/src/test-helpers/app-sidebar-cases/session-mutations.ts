@@ -97,7 +97,7 @@ describe("AppSidebar session mutation feedback", () => {
   }
 
   async function mountToastHost() {
-    const host = document.createElement("o-toast-host");
+    const host = document.createElement("aurotrone-toast-host");
     document.body.append(host);
     await host.updateComplete;
     return host;
@@ -378,7 +378,7 @@ describe("AppSidebar session mutation feedback", () => {
     const menu = await openSessionMenu(sidebar, row.key);
     menu.querySelector<HTMLElement>('[value="stop-cloud-worker"]')?.click();
     const actions = await waitForConfirmDialogActions();
-    expect(document.body.querySelector("o-modal-dialog")?.textContent).toContain(
+    expect(document.body.querySelector("aurotrone-modal-dialog")?.textContent).toContain(
       "Stop this cloud device?",
     );
     answerConfirmDialog(actions, "confirm");
@@ -642,7 +642,7 @@ describe("AppSidebar session mutation feedback", () => {
     answerConfirmDialog(worktreeActions, "confirm");
 
     await waitForFast(() =>
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull(),
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull(),
     );
     expect(request).not.toHaveBeenCalled();
   });

@@ -5,7 +5,7 @@
   "compilerOptions": { "allowJs": false },
   "files": [
     "../src/agents/sessions/keybindings.ts",
-    "../src/cli/program/o-command.ts",
+    "../src/cli/program/aurotrone-command.ts",
     "../src/agents/bash-tools.exec.resolve-env-hook.test.ts",
     "../src/plugin-sdk/channel-inbound.test.ts",
     "../src/infra/host-env-security-policy.d.ts"

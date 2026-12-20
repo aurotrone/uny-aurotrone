@@ -1,7 +1,7 @@
 import path from "node:path";
 import { resolveIdentityPathViaExistingAncestorSync } from "../../infra/path-existence.js";
 import { normalizeWindowsPathForComparison } from "../../infra/path-guards.js";
-import { assertNotOIdKey } from "../o-id-key-path.js";
+import { assertNotAurotroneIdKey } from "../aurotrone-id-key-path.js";
 import type { SandboxFsBridge } from "./fs-bridge.types.js";
 
 type SandboxFileIdentityParams = {
@@ -10,7 +10,7 @@ type SandboxFileIdentityParams = {
   signal?: AbortSignal;
 };
 
-export const SANDBOX_FILE_IDENTITY = Symbol.for("o.sandboxFileIdentity");
+export const SANDBOX_FILE_IDENTITY = Symbol.for("aurotrone.sandboxFileIdentity");
 
 type SandboxFileIdentityBridge = SandboxFsBridge & {
   [SANDBOX_FILE_IDENTITY](params: SandboxFileIdentityParams): string | Promise<string>;
@@ -50,6 +50,6 @@ export async function resolveSandboxFileMutationQueueKey(params: {
   signal?: AbortSignal;
 }): Promise<string> {
   const identity = await resolveSandboxFileIdentity(params);
-  assertNotOIdKey(identity);
+  assertNotAurotroneIdKey(identity);
   return `${params.root}\0${identity}`;
 }

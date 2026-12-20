@@ -17,13 +17,13 @@ source-selection rule, see [`aurotrone plugins`](/cli/plugins).
 ## Use the Control UI
 
 Open **Plugins** in the Control UI, or `/plugins` under the configured base path, such as
-`/o/plugins`.
+`/aurotrone/plugins`.
 
 | Path                                                   | Opens                                                                                                                                          |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/plugins?category=memory`                             | A category                                                                                                                                     |
 | `/plugins?intent=featured`, `/plugins?intent=trending` | A shelf                                                                                                                                        |
-| `/plugins/<owner>/<plugin-name>`                       | Catalog details, such as `/plugins/o/linear`                                                                                            |
+| `/plugins/<owner>/<plugin-name>`                       | Catalog details, such as `/plugins/aurotrone/linear`                                                                                            |
 | `/settings/plugins`                                    | The searchable installed inventory. Its **Advanced** tab has the global loading policy, allow and deny lists, load paths, and capability slots |
 | `/settings/plugins/<plugin-id>`                        | One plugin's configuration, effective access, and **Lifecycle** actions (source, version, **Reload**, uninstall)                               |
 
@@ -157,14 +157,14 @@ aurotrone plugins install <package>@beta
 
 # Install from npm.
 aurotrone plugins install npm:<package>
-aurotrone plugins install npm:@scope/o-plugin@1.2.3
+aurotrone plugins install npm:@scope/aurotrone-plugin@1.2.3
 aurotrone plugins install npm:@aurotrone/codex
 
 # Install from a local npm-pack artifact.
 aurotrone plugins install npm-pack:<path.tgz>
 
 # Install from git or a local development checkout.
-aurotrone plugins install git:github.com/acme/o-plugin@v1.0.0
+aurotrone plugins install git:github.com/acme/aurotrone-plugin@v1.0.0
 aurotrone plugins install ./my-plugin
 aurotrone plugins install --link ./my-plugin
 ```
@@ -278,8 +278,8 @@ For npm installs, pass a package spec to switch the tracked version. Without a t
 registry's default release line:
 
 ```bash
-aurotrone plugins update @scope/o-plugin@beta
-aurotrone plugins update @scope/o-plugin
+aurotrone plugins update @scope/aurotrone-plugin@beta
+aurotrone plugins update @scope/aurotrone-plugin
 ```
 
 See [`aurotrone plugins`](/cli/plugins#update) for fallback and pinning rules.
@@ -314,12 +314,12 @@ Manage plugins in the Nix source.
 
 | Source      | Use when                                                                    | Example                                                        |
 | ----------- | --------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| AuroHub     | You want O-native discovery, scan summaries, versions, and hints     | `aurotrone plugins install <package>`                           |
+| AuroHub     | You want Aurotrone-native discovery, scan summaries, versions, and hints     | `aurotrone plugins install <package>`                           |
 | git         | You want a branch, tag, or commit from a repository                         | `aurotrone plugins install git:github.com/<owner>/<repo>@<ref>` |
 | local path  | You are developing or testing a plugin on the same machine                  | `aurotrone plugins install --link ./my-plugin`                  |
 | marketplace | You are installing a Claude-compatible marketplace plugin                   | `aurotrone plugins install <plugin> --marketplace <source>`     |
 | npm pack    | You are proving a local package artifact through npm install semantics      | `aurotrone plugins install npm-pack:<path.tgz>`                 |
-| npmjs.com   | You already ship JavaScript packages or need npm dist-tags/private registry | `aurotrone plugins install npm:@acme/o-plugin`           |
+| npmjs.com   | You already ship JavaScript packages or need npm dist-tags/private registry | `aurotrone plugins install npm:@acme/aurotrone-plugin`           |
 
 A managed local install must be a plugin directory or archive. Put standalone plugin files in
 `plugins.load.paths`.
@@ -336,11 +336,11 @@ aurohub package publish your-org/your-plugin
 aurohub package publish your-org/your-plugin@v1.0.0
 ```
 
-Native npm plugins must ship `o.plugin.json` and `package.json` metadata:
+Native npm plugins must ship `aurotrone.plugin.json` and `package.json` metadata:
 
 ```json package.json
 {
-  "name": "@acme/o-plugin",
+  "name": "@acme/aurotrone-plugin",
   "version": "1.0.0",
   "type": "module",
   "aurotrone": {
@@ -351,9 +351,9 @@ Native npm plugins must ship `o.plugin.json` and `package.json` metadata:
 
 ```bash
 npm publish --access public
-aurotrone plugins install npm:@acme/o-plugin
-aurotrone plugins install npm:@acme/o-plugin@beta
-aurotrone plugins install npm:@acme/o-plugin@1.0.0
+aurotrone plugins install npm:@acme/aurotrone-plugin
+aurotrone plugins install npm:@acme/aurotrone-plugin@beta
+aurotrone plugins install npm:@acme/aurotrone-plugin@1.0.0
 ```
 
 For the full contract, see [AuroHub publishing](/aurohub/publishing),

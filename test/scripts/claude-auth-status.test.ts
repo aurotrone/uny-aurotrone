@@ -10,7 +10,7 @@ describe("claude-auth-status.sh", () => {
   const harness = createScriptTestHarness();
 
   it("prints expiry timestamps on macOS without GNU date", () => {
-    const root = harness.createTempDir("o-claude-auth-status-");
+    const root = harness.createTempDir("aurotrone-claude-auth-status-");
     const bin = path.join(root, "bin");
     mkdirSync(bin, { recursive: true });
     const aurotrone = path.join(bin, "aurotrone");
@@ -69,9 +69,9 @@ describe("claude-auth-status.sh", () => {
     .each(["anthropic:work", "anthropic:default"])(
     "reports the expiry of %s in fallback JSON",
     (profileId) => {
-      const root = harness.createTempDir("o-auth-json-");
+      const root = harness.createTempDir("aurotrone-auth-json-");
       const bin = path.join(root, "bin");
-      const auth = path.join(root, ".o/agents/main/agent");
+      const auth = path.join(root, ".aurotrone/agents/main/agent");
       mkdirSync(bin, { recursive: true });
       mkdirSync(auth, { recursive: true });
       const aurotrone = path.join(bin, "aurotrone");
@@ -88,7 +88,7 @@ describe("claude-auth-status.sh", () => {
         env: { ...process.env, HOME: root, PATH: `${bin}:${process.env.PATH ?? ""}` },
       });
       expect(result.status).toBe(0);
-      expect(JSON.parse(result.stdout).o).toEqual({
+      expect(JSON.parse(result.stdout).aurotrone).toEqual({
         status: expect.stringMatching(/^OK:/),
         expires_at_ms: expires,
       });

@@ -11,40 +11,40 @@ import { captureSqliteWorkerCreationPaths } from "../infra/sqlite-worker-broker-
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { captureSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import { createOwnedWorkerTaskPool } from "../infra/worker-task-pool.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import {
-  resolveOStateSqlitePath,
+  resolveAurotroneStateSqlitePath,
   resolveQuarantineStorePath,
-} from "./o-state-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+} from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 import type {
   SummaryInput,
   SummaryResult,
   SummaryScenario,
-} from "./o-state.worker.summary.test-support.js";
+} from "./aurotrone-state.worker.summary.test-support.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 beforeEach(async () => {
   expect(isMainThread).toBe(true);
-  state = await createOTestState({ prefix: "o-native-handles-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "aurotrone-native-handles-", applyEnv: true });
 });
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await state.cleanup();
 });
 
 async function runSummary(scenario: SummaryScenario, signal: AbortSignal) {
-  const databasePath = resolveOStateSqlitePath(state.env);
+  const databasePath = resolveAurotroneStateSqlitePath(state.env);
   if (scenario.kind === "promotion") {
     mkdirSync(path.dirname(databasePath), { recursive: true });
     writeFileSync(databasePath, "");
   } else {
-    openOStateDatabase({ env: state.env });
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase({ env: state.env });
+    await closeAurotroneStateDatabaseAsync();
   }
-  const context = captureOStateWorkerContext({ path: databasePath, env: state.env });
+  const context = captureAurotroneStateWorkerContext({ path: databasePath, env: state.env });
   const identity = context.admission.identity;
   const assertCurrent = () => {
     signal.throwIfAborted();
@@ -69,7 +69,7 @@ async function runSummary(scenario: SummaryScenario, signal: AbortSignal) {
     }),
   });
   const pool = createOwnedWorkerTaskPool<SummaryInput, SummaryResult>({
-    workerUrl: new URL("./o-state.worker.summary.test-support.ts", import.meta.url),
+    workerUrl: new URL("./aurotrone-state.worker.summary.test-support.ts", import.meta.url),
     maxWorkers: 1,
     idleTimeoutMs: 0,
   });

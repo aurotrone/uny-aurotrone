@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readMacOSDesktopGenerationFingerprint } from "./desktop-generation-fingerprint.js";
 import { createCodexDesktopGenerationOwner } from "./desktop-generation-owner.js";
@@ -48,7 +48,7 @@ describe("Codex desktop generation owner", () => {
   });
 
   it("settles a replaced desktop bundle as a new generation", async () => {
-    await withTempDir("o-codex-generation-replacement-", async (root) => {
+    await withTempDir("aurotrone-codex-generation-replacement-", async (root) => {
       const appBundlePath = path.join(root, "ChatGPT.app");
       const resources = path.join(appBundlePath, "Contents/Resources");
       const chatGpt = {

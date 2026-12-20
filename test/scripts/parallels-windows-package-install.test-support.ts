@@ -15,7 +15,7 @@ class Environment {
 }
 $prefix = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $prefix | Out-Null
-New-Item -ItemType File -Path (Join-Path $prefix 'o.cmd') | Out-Null
+New-Item -ItemType File -Path (Join-Path $prefix 'aurotrone.cmd') | Out-Null
 $previousPath = 'C:\\fixture\\existing'${alreadyOnPath ? ' + ";" + $prefix.ToUpperInvariant()' : ""}
 [Environment]::UserPath = $previousPath
 function curl.exe { $global:LASTEXITCODE = 0 }
@@ -23,10 +23,10 @@ function npm.cmd {
   if ($args[0] -eq 'prefix') { Write-Output $prefix; $global:LASTEXITCODE = 0; return }
   & $env:ComSpec /d /s /c 'echo npm notice 1>&2 & exit /b ${exitCode}'
 }
-function Invoke-O { Write-Output 'Aurotrone fixture'; $global:LASTEXITCODE = 0 }
+function Invoke-Aurotrone { Write-Output 'Aurotrone fixture'; $global:LASTEXITCODE = 0 }
 try {
   & {
-${windowsPackageInstallScript("https://example.test/o.tgz", "o-fixture.tgz")}
+${windowsPackageInstallScript("https://example.test/aurotrone.tgz", "aurotrone-fixture.tgz")}
   } *>&1 | Out-String | Write-Output
   $expectedPath = ${alreadyOnPath ? "$previousPath" : '"$previousPath;$prefix"'}
   if ([Environment]::UserPath -cne $expectedPath) { throw 'incorrect persistent CLI PATH handoff' }

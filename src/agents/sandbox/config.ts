@@ -4,7 +4,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import type { AgentSandboxConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SandboxSshSettings } from "../../config/types.sandbox.js";
 import { normalizeSecretInputString } from "../../config/types.secrets.js";
 import { resolveAgentConfig } from "../agent-scope-config.js";
@@ -46,7 +46,7 @@ export const DANGEROUS_SANDBOX_DOCKER_BOOLEAN_KEYS = [
 ] as const;
 
 const DEFAULT_SANDBOX_SSH_COMMAND = "ssh";
-const DEFAULT_SANDBOX_SSH_WORKSPACE_ROOT = "/tmp/o-sandboxes";
+const DEFAULT_SANDBOX_SSH_WORKSPACE_ROOT = "/tmp/aurotrone-sandboxes";
 
 type DangerousSandboxDockerBooleanKey = (typeof DANGEROUS_SANDBOX_DOCKER_BOOLEAN_KEYS)[number];
 type DangerousSandboxDockerBooleans = Pick<SandboxDockerConfig, DangerousSandboxDockerBooleanKey>;
@@ -295,7 +295,7 @@ function resolveSandboxWorkspaceMountConfig(
 }
 
 export function resolveSandboxWorkspaceMountConfigForAgent(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   agentId: string,
 ): SandboxWorkspaceMountConfig & { browserDocker?: SandboxDockerConfig } {
   const agent = cfg?.agents?.defaults?.sandbox;
@@ -320,7 +320,7 @@ export function resolveSandboxWorkspaceMountConfigForAgent(
 }
 
 export function resolveSandboxConfigForAgent(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   agentId?: string,
 ): SandboxConfig {
   const agent = cfg?.agents?.defaults?.sandbox;

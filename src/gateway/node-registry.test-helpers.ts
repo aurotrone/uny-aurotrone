@@ -57,7 +57,7 @@ export function makeClient(
       minProtocol: 1,
       maxProtocol: 1,
       client: {
-        id: opts.clientId ?? "o-macos",
+        id: opts.clientId ?? "aurotrone-macos",
         version: opts.version ?? "1.0.0",
         platform: opts.platform ?? "darwin",
         mode: "node",

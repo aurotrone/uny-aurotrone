@@ -9,13 +9,13 @@ SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
 RUN_ID="$(node -p 'require("node:crypto").randomUUID()')"
-IMAGE_NAME="${AUROTRONE_CONTAINER_IMAGE_UPGRADE_IMAGE:-o-container-image-upgrade:local}"
+IMAGE_NAME="${AUROTRONE_CONTAINER_IMAGE_UPGRADE_IMAGE:-aurotrone-container-image-upgrade:local}"
 ARTIFACTS="$ROOT_DIR/.artifacts/docker-tests/container-image-upgrade-$RUN_ID"
 mkdir -p "$ARTIFACTS"
 CONTAINERS=()
 ACTIVE_HELPER=""
 VOLUMES=()
-LABEL="org.o.e2e.run"
+LABEL="org.aurotrone.e2e.run"
 cleanup() {
   local result=$?
   trap - EXIT
@@ -60,7 +60,7 @@ node "$ROOT_DIR/scripts/e2e/lib/container-image-upgrade/assert-launch.mjs" "$ART
 IMAGE_ID="$(docker_e2e_docker_cmd image inspect -f '{{.Id}}' "$IMAGE_NAME")"
 
 for cell in default compose unsafe; do
-  name="o-image-upgrade-$RUN_ID-$cell"
+  name="aurotrone-image-upgrade-$RUN_ID-$cell"
   volume="$name-state"
   if docker_e2e_docker_cmd volume inspect "$volume" >/dev/null 2>&1; then
     echo "Refusing preexisting fixture volume $volume" >&2

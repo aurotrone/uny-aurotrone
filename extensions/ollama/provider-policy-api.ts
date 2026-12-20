@@ -2,16 +2,16 @@ import {
   findNormalizedProviderValue,
   isCloudModelRef,
   normalizeProviderId,
-} from "o/plugin-sdk/model-ref-parse";
+} from "aurotrone/plugin-sdk/model-ref-parse";
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderNormalizeResolvedModelContext,
   ProviderThinkingProfile,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   ModelProviderConfig,
   ProviderToolSearchPolicyContext,
-} from "o/plugin-sdk/provider-model-types";
+} from "aurotrone/plugin-sdk/provider-model-types";
 import { OLLAMA_CLOUD_THINKING_DEFAULT_THINKING_LEVELS } from "./model-profiles/cloud-thinking.generated.js";
 import {
   OLLAMA_CLOUD_PROVIDER_ID,

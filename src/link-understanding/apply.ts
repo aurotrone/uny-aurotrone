@@ -3,7 +3,7 @@ import { decodeResponseBytes } from "../agents/tools/web-shared.js";
 import { finalizeInboundContext } from "../auto-reply/reply/inbound-context.js";
 import type { MsgContext } from "../auto-reply/templating.js";
 import { applyTemplate } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logVerbose, shouldLogVerbose } from "../globals.js";
 import { createAbortError, isAbortError } from "../infra/abort-signal.js";
 import { cancelUnreadResponseBody, readResponseWithLimit } from "../infra/http-body.js";
@@ -35,7 +35,7 @@ async function fetchLinkContent(params: {
     init: {
       headers: {
         Accept: "text/*,application/json,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "User-Agent": "O-LinkUnderstanding/1.0",
+        "User-Agent": "Aurotrone-LinkUnderstanding/1.0",
       },
     },
   });
@@ -68,7 +68,7 @@ function bareLinks(message: string) {
 
 export async function applyLinkUnderstanding(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   onPreparedLinks?: (select: (edited: string) => string) => void;
   signal?: AbortSignal;
 }): Promise<void> {

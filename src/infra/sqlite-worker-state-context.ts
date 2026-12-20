@@ -4,8 +4,8 @@ import {
   withArtifactPreservingStateReads,
   withLiveStateReads,
 } from "../state/artifact-preserving-state-reads.js";
-import type { OStateIntegrityAdmission } from "../state/o-state-db-async-lifecycle.js";
-import { withExistingOStateSchema } from "../state/o-state-db-schema-policy.js";
+import type { AurotroneStateIntegrityAdmission } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { withExistingAurotroneStateSchema } from "../state/aurotrone-state-db-schema-policy.js";
 import {
   getDatabaseEngineSelection,
   type DatabaseEngineSelection,
@@ -26,7 +26,7 @@ export type SqliteWorkerStateContext = {
   initializationAgentPaths?: readonly string[];
   existingSchemaPath?: string;
   gatewayServiceInstallation?: GatewayServiceInstallation;
-  stateIntegrity?: OStateIntegrityAdmission;
+  stateIntegrity?: AurotroneStateIntegrityAdmission;
   artifactPreservingReads?: true;
   liveStateReads?: true;
   scheduledMaintenanceSuspension?: SharedArrayBuffer;
@@ -84,7 +84,7 @@ export function sqliteWorkerRequestBytes(
 }
 
 const stateContexts = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWorkerStateContext"),
+  Symbol.for("aurotrone.sqliteWorkerStateContext"),
   () =>
     new AsyncLocalStorage<
       SqliteWorkerStateContext & {
@@ -126,7 +126,7 @@ export function getSqliteWorkerExistingDatabaseIdentity(databasePath: string): s
 }
 
 export function getSqliteWorkerStateIntegrityAdmission():
-  | OStateIntegrityAdmission
+  | AurotroneStateIntegrityAdmission
   | undefined {
   return stateContexts.getStore()?.stateIntegrity;
 }
@@ -140,7 +140,7 @@ export function runWithSqliteWorkerStateContext<T>(
       stateContexts.run(context, () =>
         context.existingSchemaPath === undefined
           ? operation()
-          : withExistingOStateSchema({ path: context.existingSchemaPath }, operation),
+          : withExistingAurotroneStateSchema({ path: context.existingSchemaPath }, operation),
       ),
     );
   const inspect = () =>

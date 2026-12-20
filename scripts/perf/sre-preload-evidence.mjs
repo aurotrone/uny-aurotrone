@@ -50,7 +50,7 @@ export function installPreloadEvidence(mode, source, start, stop, snapshot, prep
       writeFileSync(
         process.env.AUROTRONE_SRE_EVIDENCE_PATH,
         JSON.stringify({
-          format: "o-team-sre-preload-v1",
+          format: "aurotrone-team-sre-preload-v1",
           mode,
           sourceSha256,
           initializedAt,

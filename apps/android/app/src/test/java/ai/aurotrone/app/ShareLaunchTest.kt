@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 import android.content.ClipData
 import android.content.Intent
@@ -307,7 +307,7 @@ class ShareLaunchTest {
       parseShare(
         Intent(Intent.ACTION_SEND)
           .setType("image/jpeg")
-          .putExtra(Intent.EXTRA_STREAM, Uri.parse("file:///data/data/ai.o.app/private.jpg")),
+          .putExtra(Intent.EXTRA_STREAM, Uri.parse("file:///data/data/ai.aurotrone.app/private.jpg")),
       ),
     )
     assertNull(parseShare(Intent(Intent.ACTION_SEND).setType("text/plain")))
@@ -473,8 +473,8 @@ class ShareLaunchTest {
     agentId: String,
     sessionKey: String,
     gatewayStableId: String = "gateway",
-  ): ai.o.app.chat.ChatComposerOwner =
-    ai.o.app.chat.ChatComposerOwner(
+  ): ai.aurotrone.app.chat.ChatComposerOwner =
+    ai.aurotrone.app.chat.ChatComposerOwner(
       gatewayStableId = gatewayStableId,
       agentId = agentId,
       sessionKey = sessionKey,

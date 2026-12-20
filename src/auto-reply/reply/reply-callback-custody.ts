@@ -1,4 +1,4 @@
-export const replyCallbackCustody = Symbol.for("o.replyCallbackCustody");
+export const replyCallbackCustody = Symbol.for("aurotrone.replyCallbackCustody");
 export type ReplyCallbackCustodyBinding = {
   [replyCallbackCustody]?: { retain: () => () => void };
 };

@@ -1,7 +1,7 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { resolveMattermostOutboundSessionRoute } from "../session-route.js";
-import type { OConfig } from "./runtime-api.js";
+import type { AurotroneConfig } from "./runtime-api.js";
 import { resolveMattermostOpaqueTarget } from "./target-resolution.js";
 
 const PUBLIC_CHANNEL_ID = "abcdefghijklmnopqrstuvwxyz";
@@ -48,7 +48,7 @@ describe("Mattermost opaque channel resolution over real HTTP", () => {
               network: { dangerouslyAllowPrivateNetwork: true },
             },
           },
-        } as OConfig;
+        } as AurotroneConfig;
 
         for (const { id, kind } of cases) {
           const resolved = await resolveMattermostOpaqueTarget({

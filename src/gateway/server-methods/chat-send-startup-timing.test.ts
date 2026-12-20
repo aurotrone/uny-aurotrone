@@ -18,7 +18,7 @@ import {
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
 } from "../../infra/diagnostic-events.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { WorkspaceResultLimitError } from "../worker-environments/workspace-inventory-limits.js";
 import * as agentDispatch from "./chat-send-agent-dispatch.js";
@@ -28,7 +28,7 @@ import * as workspace from "./session-create-project.js";
 test.each(["admission_wait", "workspace_readiness"] as const)(
   "attributes accepted dispatch %s without charging model execution",
   async (phase) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await loadOrCreateProcessDeviceIdentityAsync();
       const sessionKey = "agent:main:startup-timing";
       const sessionId = "startup-timing-session";
@@ -232,7 +232,7 @@ test.each([
       "Error: private credentials /private/worktree database is locked WORKSPACE_RESULT_LIMIT",
   },
 ])("preserves $name through accepted chat.send", async ({ failure, notice, diagnostic }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await loadOrCreateProcessDeviceIdentityAsync();
     const sessionKey = "agent:main:startup-storage-failure";
     const sessionId = "startup-storage-failure-session";

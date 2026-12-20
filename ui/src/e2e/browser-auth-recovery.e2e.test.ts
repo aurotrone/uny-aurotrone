@@ -161,7 +161,7 @@ suite.define(() => {
             outgoingRequests += 1;
             return serveMedia(route, false);
           });
-          await context.route("**/__o__/assistant-media?**", (route) => {
+          await context.route("**/__aurotrone__/assistant-media?**", (route) => {
             const metadata = new URL(route.request().url()).searchParams.get("meta") === "1";
             metadataRequests += Number(metadata);
             return serveMedia(route, metadata);
@@ -196,7 +196,7 @@ suite.define(() => {
               () => navigator.serviceWorker.controller?.state === "activated",
             );
           }
-          await page.waitForFunction(() => customElements.get("o-modal-dialog"));
+          await page.waitForFunction(() => customElements.get("aurotrone-modal-dialog"));
           await context.route("**/assets/**", async (route) =>
             (await expired(route)) ? route.fulfill(redirect()) : route.fallback(),
           );
@@ -214,7 +214,7 @@ suite.define(() => {
             .waitFor();
           probeGate.resolve();
           const modal = page
-            .locator("o-modal-dialog")
+            .locator("aurotrone-modal-dialog")
             .filter({ hasText: "Sign in to continue loading content" });
           if (renewal === "interactive") {
             await modal.waitFor();
@@ -297,14 +297,14 @@ suite.define(() => {
         const composer = page.locator(".agent-chat__composer-combobox textarea");
         const draft = "Keep this unsent draft while I sign in.";
         await composer.fill(draft);
-        await page.waitForFunction(() => customElements.get("o-modal-dialog"));
+        await page.waitForFunction(() => customElements.get("aurotrone-modal-dialog"));
         const sockets = await gateway.getSocketCount();
         signedIn = false;
         await gateway.setOnline(false);
         await expect.poll(() => gateway.getSocketCount()).toBeGreaterThan(sockets);
         await gateway.closeLatest(1006, "");
         const modal = page
-          .locator("o-modal-dialog")
+          .locator("aurotrone-modal-dialog")
           .filter({ hasText: "Sign in to continue loading content" });
         await modal.waitFor();
         expect(await composer.inputValue()).toBe(draft);
@@ -316,7 +316,7 @@ suite.define(() => {
         await modal.getByRole("button", { name: "Check again", exact: true }).click();
         await modal.waitFor({ state: "detached" });
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
         );
         expect(await composer.inputValue()).toBe(draft);
         await composer.press("Enter");

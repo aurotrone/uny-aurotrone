@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { buildTypedExecApprovalPendingReplyPayload } from "o/plugin-sdk/approval-reply-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+import { buildTypedExecApprovalPendingReplyPayload } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IMessageRpcClient } from "./client.js";
 
-let sendDurableMessageBatch: typeof import("o/plugin-sdk/channel-outbound").sendDurableMessageBatch;
-let createTestRegistry: typeof import("o/plugin-sdk/channel-test-helpers").createTestRegistry;
-let resetPluginRuntimeStateForTest: typeof import("o/plugin-sdk/channel-test-helpers").resetPluginRuntimeStateForTest;
-let setActivePluginRegistry: typeof import("o/plugin-sdk/channel-test-helpers").setActivePluginRegistry;
-let drainPendingDeliveries: typeof import("o/plugin-sdk/delivery-queue-runtime").drainPendingDeliveries;
+let sendDurableMessageBatch: typeof import("aurotrone/plugin-sdk/channel-outbound").sendDurableMessageBatch;
+let createTestRegistry: typeof import("aurotrone/plugin-sdk/channel-test-helpers").createTestRegistry;
+let resetPluginRuntimeStateForTest: typeof import("aurotrone/plugin-sdk/channel-test-helpers").resetPluginRuntimeStateForTest;
+let setActivePluginRegistry: typeof import("aurotrone/plugin-sdk/channel-test-helpers").setActivePluginRegistry;
+let drainPendingDeliveries: typeof import("aurotrone/plugin-sdk/delivery-queue-runtime").drainPendingDeliveries;
 let resolveIMessageApprovalReactionTargetWithPersistence: typeof import("./approval-reactions.js").resolveIMessageApprovalReactionTargetWithPersistence;
 let imessagePlugin: typeof import("./channel.js").imessagePlugin;
 let cliOutput: typeof import("./cli-output.js");
@@ -18,10 +18,10 @@ let sendMessageIMessage: typeof import("./send.js").sendMessageIMessage;
 
 beforeEach(async () => {
   vi.resetModules();
-  ({ sendDurableMessageBatch } = await import("o/plugin-sdk/channel-outbound"));
+  ({ sendDurableMessageBatch } = await import("aurotrone/plugin-sdk/channel-outbound"));
   ({ createTestRegistry, resetPluginRuntimeStateForTest, setActivePluginRegistry } =
-    await import("o/plugin-sdk/channel-test-helpers"));
-  ({ drainPendingDeliveries } = await import("o/plugin-sdk/delivery-queue-runtime"));
+    await import("aurotrone/plugin-sdk/channel-test-helpers"));
+  ({ drainPendingDeliveries } = await import("aurotrone/plugin-sdk/delivery-queue-runtime"));
   ({ resolveIMessageApprovalReactionTargetWithPersistence } =
     await import("./approval-reactions.js"));
   ({ imessagePlugin } = await import("./channel.js"));
@@ -78,7 +78,7 @@ function attachment(stateDir: string, filename: string, contents: Buffer) {
   return { sourcePath, mediaAccess: mediaAccessFor(workspaceDir) };
 }
 
-const durableConfig: OConfig = { channels: { imessage: { accounts: { default: {} } } } };
+const durableConfig: AurotroneConfig = { channels: { imessage: { accounts: { default: {} } } } };
 
 describe("imessagePlugin contracts", () => {
   it("rejects unqualified provider identifiers and exposes qualification guidance", async () => {
@@ -193,7 +193,7 @@ describe("imessagePlugin contracts", () => {
         sentText: "caption",
         receipt: structuredClone(nativeReceipt),
       });
-      const cfg: OConfig = { channels: { imessage: { accounts: { secondary: {} } } } };
+      const cfg: AurotroneConfig = { channels: { imessage: { accounts: { secondary: {} } } } };
       const context = {
         ...messageContext(sendIMessage),
         cfg,
@@ -260,7 +260,7 @@ describe("imessagePlugin contracts", () => {
   ])(
     "rejects %s before native iMessage delivery",
     async (_name, filename, contents, readerCalls) => {
-      await withStateDirEnv("o-imessage-media-policy-", async ({ stateDir }) => {
+      await withStateDirEnv("aurotrone-imessage-media-policy-", async ({ stateDir }) => {
         const stateRoot = fs.realpathSync(stateDir);
         const workspaceDir = path.join(stateRoot, "workspace");
         fs.mkdirSync(workspaceDir);
@@ -312,7 +312,7 @@ describe("imessagePlugin contracts", () => {
       sentText: "hello",
       receipt: structuredClone(nativeReceipt),
     });
-    const cfg: OConfig = { channels: { imessage: { accounts: { secondary: {} } } } };
+    const cfg: AurotroneConfig = { channels: { imessage: { accounts: { secondary: {} } } } };
 
     const result = await sendText({
       ...messageContext(sendIMessage),
@@ -370,7 +370,7 @@ describe("imessagePlugin contracts", () => {
           }
         });
 
-        await withStateDirEnv("o-imessage-durable-", async ({ stateDir }) => {
+        await withStateDirEnv("aurotrone-imessage-durable-", async ({ stateDir }) => {
           const { sourcePath, mediaAccess } = attachment(
             stateDir,
             phase === "caption" ? "workspace-image.png" : "custody-report.pdf",

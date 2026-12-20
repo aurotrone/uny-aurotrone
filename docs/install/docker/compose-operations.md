@@ -38,31 +38,31 @@ needed. See [Manual flow](/install/docker#manual-flow) for setup and extra mount
 
 | Task             | Command                                                            |
 | ---------------- | ------------------------------------------------------------------ |
-| Start            | `docker compose up -d o-gateway`                            |
+| Start            | `docker compose up -d aurotrone-gateway`                            |
 | Stop the stack   | `docker compose down`                                              |
-| Restart          | `docker compose restart o-gateway`                          |
+| Restart          | `docker compose restart aurotrone-gateway`                          |
 | Container status | `docker compose ps`                                                |
-| Follow logs      | `docker compose logs -f o-gateway`                          |
-| Gateway shell    | `docker compose exec o-gateway bash`                        |
-| CLI              | `docker compose run --rm o-cli <command>`                   |
-| Dashboard URL    | `docker compose run --rm o-cli dashboard --no-open`         |
-| List devices     | `docker compose run --rm o-cli devices list`                |
-| Approve a device | `docker compose run --rm o-cli devices approve <requestId>` |
-| Inspect config   | `docker compose run --rm o-cli config get <path>`           |
+| Follow logs      | `docker compose logs -f aurotrone-gateway`                          |
+| Gateway shell    | `docker compose exec aurotrone-gateway bash`                        |
+| CLI              | `docker compose run --rm aurotrone-cli <command>`                   |
+| Dashboard URL    | `docker compose run --rm aurotrone-cli dashboard --no-open`         |
+| List devices     | `docker compose run --rm aurotrone-cli devices list`                |
+| Approve a device | `docker compose run --rm aurotrone-cli devices approve <requestId>` |
+| Inspect config   | `docker compose run --rm aurotrone-cli config get <path>`           |
 
 Start the gateway before using the shell or CLI commands. For a custom host port,
 adjust the printed dashboard URL as described in [Containerized Gateway](/install/docker#containerized-gateway).
 Use [Health checks](/install/docker#health-checks) to verify the gateway and
-[Update Aurotrone](/install/docker-vm-runtime#update-o) for image updates.
+[Update Aurotrone](/install/docker-vm-runtime#update-aurotrone) for image updates.
 
-The `o-cli` service shares the Gateway's PID namespace
-(`pid: "service:o-gateway"`) as well as its network, so ownership checks
+The `aurotrone-cli` service shares the Gateway's PID namespace
+(`pid: "service:aurotrone-gateway"`) as well as its network, so ownership checks
 can see the Gateway's processes and config or channel changes reach the running
 Gateway. Keep both settings if you define your own CLI service; sharing the
 network alone does not share the PID namespace. Stopping or recreating the
-Gateway container also ends any running `o-cli` container.
+Gateway container also ends any running `aurotrone-cli` container.
 You can also run the TUI inside the Gateway container with
-`docker compose exec o-gateway aurotrone tui`. A different PID namespace
+`docker compose exec aurotrone-gateway aurotrone tui`. A different PID namespace
 cannot inspect the original Gateway's processes. `tui --local` starts an embedded
 agent and is not a PID-namespace workaround for shared state.
 
@@ -100,37 +100,37 @@ does not reveal the full token.
     Disable Compose pseudo-TTY allocation with `-T`:
 
     ```bash
-    docker compose run -T --rm o-cli gateway probe
-    docker compose run -T --rm o-cli devices list --json
+    docker compose run -T --rm aurotrone-cli gateway probe
+    docker compose run -T --rm aurotrone-cli devices list --json
     ```
 
   </Accordion>
 
   <Accordion title="Shared-network security note">
-    `o-cli` uses `network_mode: "service:o-gateway"` and `pid: "service:o-gateway"` so CLI commands can reach the gateway over `127.0.0.1` and verify that it owns the shared state. Treat this as a shared trust boundary: the CLI container can also see and signal Gateway processes. The compose config drops `NET_RAW`/`NET_ADMIN` and enables `no-new-privileges` on both `o-gateway` and `o-cli`.
+    `aurotrone-cli` uses `network_mode: "service:aurotrone-gateway"` and `pid: "service:aurotrone-gateway"` so CLI commands can reach the gateway over `127.0.0.1` and verify that it owns the shared state. Treat this as a shared trust boundary: the CLI container can also see and signal Gateway processes. The compose config drops `NET_RAW`/`NET_ADMIN` and enables `no-new-privileges` on both `aurotrone-gateway` and `aurotrone-cli`.
   </Accordion>
 
-  <Accordion title="Docker Desktop DNS failures in o-cli">
-    Some Docker Desktop setups fail DNS lookups from the shared-network `o-cli` sidecar after `NET_RAW` is dropped, showing up as `EAI_AGAIN` during npm-backed commands like `aurotrone plugins install`. Keep the default hardened compose file for normal operation. The override below restores default capabilities for the `o-cli` container only — use it for the one-off command that needs registry access, not as your default invocation:
+  <Accordion title="Docker Desktop DNS failures in aurotrone-cli">
+    Some Docker Desktop setups fail DNS lookups from the shared-network `aurotrone-cli` sidecar after `NET_RAW` is dropped, showing up as `EAI_AGAIN` during npm-backed commands like `aurotrone plugins install`. Keep the default hardened compose file for normal operation. The override below restores default capabilities for the `aurotrone-cli` container only — use it for the one-off command that needs registry access, not as your default invocation:
 
     ```bash
     printf '%s\n' \
       'services:' \
-      '  o-cli:' \
+      '  aurotrone-cli:' \
       '    cap_drop: !reset []' \
       > docker-compose.cli-no-dropped-caps.local.yml
 
-    docker compose -f docker-compose.yml -f docker-compose.cli-no-dropped-caps.local.yml run --rm o-cli plugins install <package>
+    docker compose -f docker-compose.yml -f docker-compose.cli-no-dropped-caps.local.yml run --rm aurotrone-cli plugins install <package>
     ```
 
-    If you already created a long-running `o-cli` container, recreate it with the same override — `docker compose exec`/`docker exec` can't change Linux capabilities on an already-created container.
+    If you already created a long-running `aurotrone-cli` container, recreate it with the same override — `docker compose exec`/`docker exec` can't change Linux capabilities on an already-created container.
 
   </Accordion>
 
   <Accordion title="Permissions and EACCES">
     The image runs as `node` (UID 1000). For a first-run permission error, [prepare the host directories](/install/docker#prepare-the-host-directories), including the auth-profile secrets directory. If an existing installation still fails, check the owner and permissions of the specific Aurotrone file or directory named in the error. Do not recursively change ownership of a mounted project.
 
-    The same mismatch can show up as `blocked plugin candidate: suspicious ownership (... uid=1000, expected uid=0 or root)` followed by `plugin present but blocked` — the process uid and the mounted plugin directory owner disagree. Prefer running as the default uid 1000 and fixing the bind mount ownership. Only chown `/path/to/o-config/npm` to `root:root` if you intentionally run Aurotrone as root long term.
+    The same mismatch can show up as `blocked plugin candidate: suspicious ownership (... uid=1000, expected uid=0 or root)` followed by `plugin present but blocked` — the process uid and the mounted plugin directory owner disagree. Prefer running as the default uid 1000 and fixing the bind mount ownership. Only chown `/path/to/aurotrone-config/npm` to `root:root` if you intentionally run Aurotrone as root long term.
 
   </Accordion>
 
@@ -152,7 +152,7 @@ does not reveal the full token.
 
     The same Dockerfile preserves the production runtime contract: digest-pinned
     Node and Bun bases, non-root uid 1000, `tini`, the built-in health check, and
-    the `/usr/local/bin/o` symlink. Dependabot refreshes the reviewed base
+    the `/usr/local/bin/aurotrone` symlink. Dependabot refreshes the reviewed base
     digests; do not replace them with floating `FROM node:24-trixie` tags.
 
   </Accordion>
@@ -160,7 +160,7 @@ does not reveal the full token.
   <Accordion title="Power-user container options">
     The default image is security-first and runs as non-root `node`. For a more full-featured container:
 
-    1. **Persist `/home/node`**: `export AUROTRONE_HOME_VOLUME="o_home"`
+    1. **Persist `/home/node`**: `export AUROTRONE_HOME_VOLUME="aurotrone_home"`
     2. **Bake system deps**: `export AUROTRONE_IMAGE_APT_PACKAGES="git curl jq"`
     3. **Bake Python deps**: `export AUROTRONE_IMAGE_PIP_PACKAGES="requests==2.32.5 humanize==4.14.0"`
     4. **Bake Playwright Chromium**: `export AUROTRONE_INSTALL_BROWSER=1`, or use the official `-browser` image tag
@@ -182,8 +182,8 @@ does not reveal the full token.
 CLI cost depends on the command: some commands load plugins and open database
 connections, while lightweight commands such as `config file` do less work.
 Running CLI jobs inside the Gateway container
-(`docker compose exec o-gateway aurotrone <command>`) or through the one-shot
-`o-cli` service (`docker compose run --rm o-cli <command>`) still
+(`docker compose exec aurotrone-gateway aurotrone <command>`) or through the one-shot
+`aurotrone-cli` service (`docker compose run --rm aurotrone-cli <command>`) still
 competes for the same host resources and shared Aurotrone state. The supplied
 Compose file reserves no CPU or memory for those jobs. Avoid overlapping
 scheduled CLI polls on a busy host; use the Gateway's
@@ -202,7 +202,7 @@ budget, add this service setting to your existing Compose configuration:
 
 ```yaml
 services:
-  o-gateway:
+  aurotrone-gateway:
     stop_grace_period: 340s
 ```
 

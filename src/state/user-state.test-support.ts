@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { afterEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseByPathAsync } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "./aurotrone-state-db.js";
 import { setUserPreferences } from "./user-preferences.test-support.js";
 
 export function fillUserPreferences(
@@ -28,12 +28,12 @@ export function useUserStateFixture(prefix: string, releaseReaders = () => {}) {
       releaseReaders();
       vi.restoreAllMocks();
       for (const pathname of paths.splice(0)) {
-        await closeOStateDatabaseByPathAsync(pathname);
+        await closeAurotroneStateDatabaseByPathAsync(pathname);
       }
       cleanup();
     });
   });
-  return (filename = "o.sqlite") => {
+  return (filename = "aurotrone.sqlite") => {
     const path = join(roots.make(prefix), filename);
     paths.push(path);
     return { path };

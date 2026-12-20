@@ -6,7 +6,7 @@ import { expect, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import * as serviceChildControl from "../process/supervisor/service-child-control-reader.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { workerBackgroundExecEntrypoints } from "../worker/worker-runtime-background-exec-entrypoints.test-support.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
 import { NodeWorkerLaunchStore, type NodeWorkerLaunchClaim } from "./node-worker-launch-store.js";
@@ -67,7 +67,7 @@ function writeSupervisorOwnerScript(root: string, waitForCompletedTurn: boolean)
           return finishing;
         };
       }
-      const receipt = await supervisor.launch(input, ${JSON.stringify({ kind: "unix", socketPath: "/tmp/o-worker/gateway.sock" })});
+      const receipt = await supervisor.launch(input, ${JSON.stringify({ kind: "unix", socketPath: "/tmp/aurotrone-worker/gateway.sock" })});
       if (${waitForCompletedTurn}) await completed.promise;
       process.stdout.write(JSON.stringify(receipt) + "\\n");
       setInterval(() => {}, 1000);
@@ -299,7 +299,7 @@ export async function insertNodeWorkerRecoveryLaunch(params: {
   worker?: NodeWorkerProcessIdentity;
   turn?: true;
 }) {
-  const database = openOStateDatabase({ env: params.env }).db;
+  const database = openAurotroneStateDatabase({ env: params.env }).db;
   const identity = testNodeWorkerLaunchIdentity(params.input);
   const state = params.turn ? "pending" : params.state;
   database

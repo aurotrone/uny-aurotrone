@@ -13,7 +13,7 @@ import {
   transcriptEventJsonSql,
 } from "../config/sessions/transcript-payload.js";
 import { iterateSqliteQuerySync } from "../infra/kysely-sync.js";
-import { tableExists, tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 
 type TranscriptSnapshotDigest = SqliteTranscriptSnapshotDigest;
 

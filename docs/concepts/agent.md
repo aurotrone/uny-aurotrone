@@ -47,7 +47,7 @@ Blank files are skipped. Large files are trimmed and truncated with a marker so 
 
 After a workspace has been observed, Aurotrone stores its setup state and
 attestation in the shared SQLite database at
-`~/.aurotrone/state/o.sqlite`. If a recently attested workspace
+`~/.aurotrone/state/aurotrone.sqlite`. If a recently attested workspace
 disappears or is wiped, startup refuses to silently reseed `BOOTSTRAP.md`.
 Restore the workspace, or use a full onboard reset, so the workspace and its
 database state are cleared together.
@@ -87,7 +87,7 @@ Skills can be gated by config/env (see `skills` in [Gateway configuration](/gate
 
 ## Runtime boundaries
 
-The embedded agent runtime is O-owned: model discovery, tool wiring,
+The embedded agent runtime is Aurotrone-owned: model discovery, tool wiring,
 prompt assembly, session management, and channel delivery share one integrated
 runtime surface.
 
@@ -95,13 +95,13 @@ runtime surface.
 
 Session rows are stored in the per-agent SQLite database:
 
-- `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+- `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
 
 Transcript JSONL files can still live under
 `~/.aurotrone/agents/<agentId>/sessions/` as legacy migration inputs, deleted or
 reset archives, imports, exports, and support artifacts. Active agent history is
 stored in SQLite with the session rows. The session ID is stable and chosen by
-O. Aurotrone does not read session folders from other tools.
+Aurotrone. Aurotrone does not read session folders from other tools.
 
 ## Steering while streaming
 

@@ -5,7 +5,7 @@
     "memory"
   ],
   "name": "Knowledge",
-  "description": "Evidence-backed knowledge, inspectable in O.",
+  "description": "Evidence-backed knowledge, inspectable in Aurotrone.",
   "version": "0.1.0",
   "catalog": {
     "sidebar": true

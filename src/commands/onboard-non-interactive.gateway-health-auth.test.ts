@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withSetupHealthGateway } from "../../test/helpers/setup-health-gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
   gatewayReachableState,
@@ -32,7 +32,7 @@ function expectAuthCall(mock: unknown, expected: OnboardGatewayHealthCall = {}) 
 }
 
 describe("onboard (non-interactive): gateway health auth", () => {
-  const { withStateDir } = useGatewayOnboardTestHarness("o-gateway-health-auth-");
+  const { withStateDir } = useGatewayOnboardTestHarness("aurotrone-gateway-health-auth-");
 
   afterEach(async () => {
     gatewayReachableState.mock = undefined;
@@ -53,7 +53,7 @@ describe("onboard (non-interactive): gateway health auth", () => {
 
   async function runHealthSetup(
     stateDir: string,
-    config: OConfig,
+    config: AurotroneConfig,
     reachable: boolean,
     port = SETUP_GATEWAY_PORT,
   ): Promise<unknown> {

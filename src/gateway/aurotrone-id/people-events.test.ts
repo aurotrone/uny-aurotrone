@@ -8,7 +8,7 @@ import {
   randomBytes,
   ROOT_EPOCH,
   signStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { notifyGatewayWorkMetricsChanged } from "../../infra/gateway-work-metrics-events.js";
 import {
   controllerSource,
@@ -23,14 +23,14 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { GatewayClientRegistry } from "../server/client-registry.js";
 import type { GatewayWsClient } from "../server/ws-types.js";
 import { applyMailboxMessage } from "./mailbox-reader.js";
-import { linkedAuro, ownerInvite, redemptionMail, serviceFor } from "./o-id.test-support.js";
-import { startOIdPeopleEvents } from "./people-events.js";
+import { linkedAuro, ownerInvite, redemptionMail, serviceFor } from "./aurotrone-id.test-support.js";
+import { startAurotroneIdPeopleEvents } from "./people-events.js";
 
 function client(connId: string, peerKey?: string, scopes = ["operator.admin"]): GatewayWsClient {
   return {
     connId,
     connect: { role: "operator", scopes, client: { id: "test" } },
-    internal: { isLocalClient: true, ...(peerKey ? { oIdPeerKey: peerKey } : {}) },
+    internal: { isLocalClient: true, ...(peerKey ? { aurotroneIdPeerKey: peerKey } : {}) },
   } as GatewayWsClient;
 }
 
@@ -45,7 +45,7 @@ async function fixture() {
   const broadcast = vi.fn((event: string, payload: unknown, ids: ReadonlySet<string>) => {
     receipt.resolve({ event, payload, ids: [...ids] });
   });
-  const events = startOIdPeopleEvents({
+  const events = startAurotroneIdPeopleEvents({
     clients,
     service,
     broadcastToConnIds: broadcast,
@@ -109,7 +109,7 @@ describe("Aurotrone ID People invalidations", () => {
     const member = client("member-admin", mail.peerKey);
     h.clients.add(member);
     expect(await connected).toEqual({
-      event: "oId.people.changed",
+      event: "aurotroneId.people.changed",
       payload: { activityOnly: true },
       ids: ["local", "owner"],
     });

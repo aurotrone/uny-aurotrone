@@ -57,7 +57,7 @@ function authorizeCapability(
 
 function makeRefreshClient() {
   return makeClient({
-    pluginSurfaceUrls: { canvas: "http://127.0.0.1:18789/__o__/cap/old-token" },
+    pluginSurfaceUrls: { canvas: "http://127.0.0.1:18789/__aurotrone__/cap/old-token" },
     pluginNodeCapabilitySurfaces: { canvas: { surface: "canvas", ttlMs: 100 } },
   });
 }
@@ -125,19 +125,19 @@ describe("plugin node capability helpers", () => {
         "http://127.0.0.1:18789/root/?debug=1#hash",
         "token value",
       ),
-    ).toBe("http://127.0.0.1:18789/root/__o__/cap/token%20value");
+    ).toBe("http://127.0.0.1:18789/root/__aurotrone__/cap/token%20value");
     expect(buildPluginNodeCapabilityScopedHostUrl("not a url", "token")).toBeUndefined();
     expect(buildPluginNodeCapabilityScopedHostUrl("http://127.0.0.1:18789", " ")).toBeUndefined();
   });
 
   test("normalizes scoped urls and moves capability into the query string", () => {
     const normalized = normalizePluginNodeCapabilityScopedUrl(
-      "/__o__/cap/token%20value/__o__/canvas/file.txt?download=1",
+      "/__aurotrone__/cap/token%20value/__aurotrone__/canvas/file.txt?download=1",
     );
     expect(normalized).toEqual({
-      pathname: "/__o__/canvas/file.txt",
+      pathname: "/__aurotrone__/canvas/file.txt",
       capability: "token value",
-      rewrittenUrl: "/__o__/canvas/file.txt?download=1&oc_cap=token+value",
+      rewrittenUrl: "/__aurotrone__/canvas/file.txt?download=1&oc_cap=token+value",
       scopedPath: true,
       malformedScopedPath: false,
     });
@@ -146,14 +146,14 @@ describe("plugin node capability helpers", () => {
   test("detects conflicting scoped host capabilities across rewritten hosts", () => {
     expect(
       pluginNodeCapabilityScopedHostUrlsConflict(
-        "http://127.0.0.1:18789/__o__/cap/token%20value",
-        "https://gateway.example:7443/__o__/cap/token%20value",
+        "http://127.0.0.1:18789/__aurotrone__/cap/token%20value",
+        "https://gateway.example:7443/__aurotrone__/cap/token%20value",
       ),
     ).toBe(false);
     expect(
       pluginNodeCapabilityScopedHostUrlsConflict(
-        "https://gateway.example/__o__/cap/old-token",
-        "https://gateway.example/__o__/cap/new-token",
+        "https://gateway.example/__aurotrone__/cap/old-token",
+        "https://gateway.example/__aurotrone__/cap/new-token",
       ),
     ).toBe(true);
     expect(pluginNodeCapabilityScopedHostUrlsConflict("not-a-url", "also-not-a-url")).toBe(false);
@@ -164,11 +164,11 @@ describe("plugin node capability helpers", () => {
       pluginNodeCapabilities: { canvas: { capability: "current-token", expiresAtMs: 1_500 } },
     });
     const surface = { surface: "canvas" };
-    const url = "https://gateway.example/__o__/cap/current-token";
+    const url = "https://gateway.example/__aurotrone__/cap/current-token";
     expect(authorizedUrl(client, surface, url, 1_000)).toBe(true);
     expect(client.pluginNodeCapabilities?.canvas?.expiresAtMs).toBe(1_500);
     expect(
-      authorizedUrl(client, surface, "https://gateway.example/__o__/cap/other-token", 1_000),
+      authorizedUrl(client, surface, "https://gateway.example/__aurotrone__/cap/other-token", 1_000),
     ).toBe(false);
     expect(authorizedUrl(client, surface, url, 1_500)).toBe(false);
     expect(authorizedUrl(makeClient(), surface, url, 1_000)).toBe(false);
@@ -179,19 +179,19 @@ describe("plugin node capability helpers", () => {
 
   test("treats the scoped path capability as authoritative over a stale query", () => {
     const normalized = normalizePluginNodeCapabilityScopedUrl(
-      "/__o__/cap/current-token/__o__/canvas/?oc_cap=stale-token",
+      "/__aurotrone__/cap/current-token/__aurotrone__/canvas/?oc_cap=stale-token",
     );
     expect(normalized).toEqual({
-      pathname: "/__o__/canvas/",
+      pathname: "/__aurotrone__/canvas/",
       capability: "current-token",
-      rewrittenUrl: "/__o__/canvas/?oc_cap=current-token",
+      rewrittenUrl: "/__aurotrone__/canvas/?oc_cap=current-token",
       scopedPath: true,
       malformedScopedPath: false,
     });
   });
 
   test("marks malformed scoped urls without authorizing a path capability", () => {
-    const normalized = normalizePluginNodeCapabilityScopedUrl("/__o__/cap/broken");
+    const normalized = normalizePluginNodeCapabilityScopedUrl("/__aurotrone__/cap/broken");
     expect(normalized.scopedPath).toBe(true);
     expect(normalized.malformedScopedPath).toBe(true);
     expect(normalized.capability).toBeUndefined();
@@ -202,7 +202,7 @@ describe("plugin node capability helpers", () => {
     "rejects an ambiguous inner path starting with %s",
     (leading) => {
       const normalized = normalizePluginNodeCapabilityScopedUrl(
-        `/__o__/cap/token${leading}example/canvas`,
+        `/__aurotrone__/cap/token${leading}example/canvas`,
       );
       expect(normalized.scopedPath).toBe(true);
       expect(normalized.malformedScopedPath).toBe(true);
@@ -351,7 +351,7 @@ describe("plugin node capability helpers", () => {
     const close = vi.fn();
     const changed = makeClient({
       connect: { ...makeClient().connect, caps: [] },
-      pluginSurfaceUrls: { files: "https://gateway.example/__o__/cap/current-token" },
+      pluginSurfaceUrls: { files: "https://gateway.example/__aurotrone__/cap/current-token" },
       pluginNodeCapabilitySurfaces: { files: { ...surface, ttlMs: 100 } },
       pluginNodeCapabilities: {
         "files\0publisher:files": { capability: "current-token", expiresAtMs: 2_000 },
@@ -376,8 +376,8 @@ describe("plugin node capability helpers", () => {
     expect(refreshed).toMatchObject({ surface: "canvas", expiresAtMs: 1_100 });
     expect(refreshed?.capability).toBeTypeOf("string");
     expect(refreshed?.capability).not.toBe("");
-    expect(refreshed?.scopedUrl).toContain("/__o__/cap/");
-    expect(refreshed?.scopedUrl).not.toContain("old-token/__o__/cap/");
+    expect(refreshed?.scopedUrl).toContain("/__aurotrone__/cap/");
+    expect(refreshed?.scopedUrl).not.toContain("old-token/__aurotrone__/cap/");
     expect(client.pluginSurfaceUrls?.canvas).toBe(refreshed?.scopedUrl);
     expect(client.pluginNodeCapabilities?.canvas).toEqual({
       capability: refreshed?.capability,
@@ -390,7 +390,7 @@ describe("plugin node capability helpers", () => {
 
     expect(refresh(client, "canvas", Number.NaN)).toBeUndefined();
     expect(client.pluginSurfaceUrls?.canvas).toBe(
-      "http://127.0.0.1:18789/__o__/cap/old-token",
+      "http://127.0.0.1:18789/__aurotrone__/cap/old-token",
     );
     expect(client.pluginNodeCapabilities).toBeUndefined();
   });

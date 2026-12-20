@@ -8,11 +8,11 @@ import {
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import type { WorkerCredentialRecord } from "./credential.js";
 import type { WorkerEnvironmentRecord } from "./environment-record.js";
 import { createWorkerEnvironmentCommitAdmission } from "./store-commit-authority.js";
@@ -41,7 +41,7 @@ const environment: WorkerEnvironmentRecord = {
   nodeDeviceId: "node",
   sharedHost: false,
   desktop: null,
-  bootstrapReceipt: { bundleHash: "a".repeat(64), oVersion: "test", protocolFeatures: [] },
+  bootstrapReceipt: { bundleHash: "a".repeat(64), aurotroneVersion: "test", protocolFeatures: [] },
   ownerEpoch: 1,
   teardownTerminalState: null,
   attachedSessionIds: [],
@@ -336,12 +336,12 @@ it("fences both environments while a conversation attachment moves", () => {
 });
 
 it("publishes native fields only after commit and before reentrant observers without host reads", async () => {
-  const database = openOStateDatabase({
+  const database = openAurotroneStateDatabase({
     env: { AUROTRONE_STATE_DIR: tempDirs.make("worker-inventory-patches-") },
   });
   const { db } = database;
   const owner = workerEnvironmentProjections.acquire(() =>
-    requireOStateDatabaseIdentity(database),
+    requireAurotroneStateDatabaseIdentity(database),
   );
   install(owner, environment);
   const observed: Array<string | null | undefined> = [];
@@ -385,6 +385,6 @@ it("publishes native fields only after commit and before reentrant observers wit
     unsubscribe();
     owner.close();
     workerEnvironmentProjections.remove(owner);
-    await closeOStateDatabaseByPathAsync(database.path);
+    await closeAurotroneStateDatabaseByPathAsync(database.path);
   }
 });

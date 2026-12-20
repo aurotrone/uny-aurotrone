@@ -14,7 +14,7 @@ describe("models auth overview deprecation warnings", () => {
       emitted.push({ code: warning.code, message: warning.message });
     const emitWarning = vi.spyOn(process, "emitWarning");
     (globalThis as unknown as Record<symbol, Set<string>>)[
-      Symbol.for("o.pluginSdkDeprecations")
+      Symbol.for("aurotrone.pluginSdkDeprecations")
     ]?.clear();
     process.on("warning", onWarning);
 

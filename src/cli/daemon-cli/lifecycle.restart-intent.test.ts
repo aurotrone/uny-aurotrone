@@ -17,11 +17,11 @@ import {
 import * as snapshotWorker from "../../infra/sqlite-readonly-worker.js";
 import * as processOwners from "../../infra/state-lease-process-owner.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { beforeIntentWriteAdmission } from "./lifecycle.restart-intent.test-support.js";
 import {
   createGatewayServiceRunArgs,
@@ -48,7 +48,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const { runServiceRestart } = await import("./lifecycle-core.js");
 
 function readIntent() {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare("SELECT pid, reason FROM gateway_restart_intent")
     .get();
 }
@@ -72,7 +72,7 @@ async function expectRestartRefused(message?: string, json = true) {
 
 function acquireServingStateOwner(env: NodeJS.ProcessEnv = process.env) {
   return acquireGatewayStateOwner({
-    databasePath: resolveOStateSqlitePath(env),
+    databasePath: resolveAurotroneStateSqlitePath(env),
     payload: {
       pid: process.pid,
       processNamespace: readGatewayLockProcessNamespace(),
@@ -88,11 +88,11 @@ function publishServingOwner(
   mode: "supervised" | "foreground" = "supervised",
   supervisor: GatewayOwnerSupervisor | null = {
     kind: "systemd",
-    name: "o-gateway.service",
+    name: "aurotrone-gateway.service",
   },
   host = hostname(),
 ) {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const now = Date.now();
   db.prepare(
     `INSERT INTO state_leases
@@ -124,7 +124,7 @@ beforeEach(() => {
   resetLifecycleRuntimeLogs();
   lifecycleTestRuntime.error.mockClear();
   resetLifecycleServiceMocks();
-  const environment = { AUROTRONE_STATE_DIR: tempDirs.make("o-restart-intent-cli-") };
+  const environment = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-restart-intent-cli-") };
   vi.stubEnv("AUROTRONE_STATE_DIR", environment.AUROTRONE_STATE_DIR);
   service.readCommand.mockResolvedValue({ programArguments: [], environment });
   vi.stubEnv("AUROTRONE_PROFILE", "default");
@@ -134,20 +134,20 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
 it.each([
-  { platform: "linux", supervisor: { kind: "systemd", name: "o-gateway" } },
-  { platform: "darwin", supervisor: { kind: "launchd", name: "ai.o.gateway" } },
+  { platform: "linux", supervisor: { kind: "systemd", name: "aurotrone-gateway" } },
+  { platform: "darwin", supervisor: { kind: "launchd", name: "ai.aurotrone.gateway" } },
 ] as const)(
   "delivers the managed $platform/$supervisor.name restart intent to the serving owner in its service state",
   async ({ platform, supervisor }) => {
     const nativePlatform = process.platform;
-    const stateDir = tempDirs.make("o-serving-state-");
+    const stateDir = tempDirs.make("aurotrone-serving-state-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     const coordinator = acquireServingStateOwner(env);
     const lease = acquireGatewayOwnerLease({
@@ -171,10 +171,10 @@ it.each([
       service.readRuntime.mockResolvedValue({
         status: "running",
         pid: process.pid + 1,
-        ...(platform === "linux" ? { systemd: { unit: "o-gateway.service" } } : {}),
+        ...(platform === "linux" ? { systemd: { unit: "aurotrone-gateway.service" } } : {}),
       });
       service.readCommand.mockResolvedValue({
-        programArguments: ["node", "o.mjs", "gateway", "run"],
+        programArguments: ["node", "aurotrone.mjs", "gateway", "run"],
         environment: { AUROTRONE_STATE_DIR: stateDir },
       });
       let consumed: GatewayRestartIntent | null = null;
@@ -228,9 +228,9 @@ it("targets the replacement at write admission despite stopped native status", a
 });
 
 it.each([
-  { state: "hostname-drift", mode: "supervised", name: "o-gateway.service" },
-  { state: "unknown", mode: "supervised", name: "o-gateway.service" },
-  { state: "live", mode: "foreground", name: "o-gateway.service" },
+  { state: "hostname-drift", mode: "supervised", name: "aurotrone-gateway.service" },
+  { state: "unknown", mode: "supervised", name: "aurotrone-gateway.service" },
+  { state: "live", mode: "foreground", name: "aurotrone-gateway.service" },
   { state: "live", mode: "supervised", name: "another-gateway.service" },
   { state: "live", mode: "supervised", name: null },
 ] as const)(
@@ -240,7 +240,7 @@ it.each([
     if (state !== "hostname-drift") {
       vi.spyOn(processOwners, "readStateLeaseProcessOwnerStatus").mockReturnValue(state);
     }
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     const coordinator = acquireServingStateOwner();
     try {
       publishServingOwner(
@@ -266,18 +266,18 @@ it.each([
 );
 
 it.each([
-  { owner: "legacy", host: hostname(), name: "o-gateway.service", legacy: true },
-  { owner: "foreign", host: "another-host", name: "o-gateway.service", legacy: false },
+  { owner: "legacy", host: hostname(), name: "aurotrone-gateway.service", legacy: true },
+  { owner: "foreign", host: "another-host", name: "aurotrone-gateway.service", legacy: false },
   { owner: "other service", host: hostname(), name: "another-gateway.service", legacy: false },
   {
     owner: "unavailable namespace",
     host: hostname(),
-    name: "o-gateway.service",
+    name: "aurotrone-gateway.service",
     legacy: false,
   },
 ])("offers stop/start recovery only for a matching local legacy owner ($owner)", async (test) => {
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const coordinator = acquireServingStateOwner();
   try {
     publishServingOwner(process.pid, "supervised", { kind: "systemd", name: test.name }, test.host);
@@ -303,7 +303,7 @@ it.each(["command inspection", "missing command", "intent recording"])(
   "refuses native restart after failed %s",
   async (failure) => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     if (failure === "command inspection") {
       publishServingOwner(process.pid);
       vi.spyOn(processOwners, "readStateLeaseProcessOwnerStatus").mockReturnValue("live");
@@ -334,16 +334,16 @@ it.each([false, true])(
   "admits stopped-service startup only without an active owner (active=%s)",
   async (active) => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     const coordinator = active
-      ? acquireGatewayStateOwner({ databasePath: resolveOStateSqlitePath(process.env) })
+      ? acquireGatewayStateOwner({ databasePath: resolveAurotroneStateSqlitePath(process.env) })
       : undefined;
     if (!active) {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
     service.readRuntime.mockResolvedValue({ status: "stopped" });
     service.restart.mockImplementationOnce(async () => {
-      const exclusion = tryAcquireGatewayStateOwner(resolveOStateSqlitePath(process.env));
+      const exclusion = tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(process.env));
       expect(exclusion).not.toBeNull();
       exclusion?.release();
       return { outcome: "completed" };
@@ -381,7 +381,7 @@ it.each(["runtime", "command", "write admission"])(
   "revalidates update authority after native %s inspection before recording intent",
   async (inspection) => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     let current = true;
     if (inspection === "runtime") {
       service.readRuntime.mockImplementationOnce(async () => {

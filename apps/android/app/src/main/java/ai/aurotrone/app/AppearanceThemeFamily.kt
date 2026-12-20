@@ -1,4 +1,4 @@
-package ai.o.app
+package ai.aurotrone.app
 
 /** Profile-synced Aurotrone theme families supported by the official Web UI. */
 enum class AppearanceThemeFamily(

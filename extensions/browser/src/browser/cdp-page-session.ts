@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import type { CdpProtocolSend } from "./cdp-ax.js";
 import { assertCdpEndpointAllowed, type CdpSendFn, withCdpSocket } from "./cdp.helpers.js";
 

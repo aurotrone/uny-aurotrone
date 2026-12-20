@@ -1,5 +1,5 @@
-import * as replyRuntime from "o/plugin-sdk/reply-runtime";
-import { mockPinnedHostnameResolution } from "o/plugin-sdk/test-env";
+import * as replyRuntime from "aurotrone/plugin-sdk/reply-runtime";
+import { mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, vi } from "vitest";
 import { lineResult } from "./channel.sendPayload.test-support.js";
 import * as markdown from "./markdown-to-line.js";

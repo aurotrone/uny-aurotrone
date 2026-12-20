@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Command } from "commander";
-import { inheritOptionFromParent } from "o/plugin-sdk/cli-runtime";
+import { inheritOptionFromParent } from "aurotrone/plugin-sdk/cli-runtime";
 import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "o/plugin-sdk/number-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { shortenHomePath } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shortenHomePath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { SnapshotResult } from "../browser/client.js";
 import { writeExternalFileWithinOutputRoot } from "../browser/output-files.js";
 import {

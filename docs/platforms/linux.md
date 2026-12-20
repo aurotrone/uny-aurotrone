@@ -24,17 +24,17 @@ onboarding and under **Settings → Import Memory**.
 On Windows, use [Windows Hub](/platforms/windows#recommended-windows-hub); stable
 downloads of the [Windows Tauri app](/platforms/windows#backup-tauri-desktop-app)
 are paused. The macOS Tauri build is an opt-in test bundle named
-**O-Tauri**, separate from the [native macOS app](/platforms/macos).
+**Aurotrone-Tauri**, separate from the [native macOS app](/platforms/macos).
 
 ### Download
 
-Stable releases attach `O-<version>-amd64.deb`,
-`O-<version>-amd64.AppImage`, and `SHA256SUMS.linux-app.txt` to the
+Stable releases attach `Aurotrone-<version>-amd64.deb`,
+`Aurotrone-<version>-amd64.AppImage`, and `SHA256SUMS.linux-app.txt` to the
 [GitHub release](https://github.com/aurotrone/aurotrone/releases). Linux files can
 appear after the Gateway release; download only from a release that lists them.
 
 ```bash
-sudo apt install ./O-<version>-amd64.deb
+sudo apt install ./Aurotrone-<version>-amd64.deb
 ```
 
 Or mark the AppImage executable and run it. AppImages need FUSE 2
@@ -182,11 +182,11 @@ For a blank or frozen window on a Pi with Mesa (source-built ARM64), quit fully
 and launch with:
 
 ```bash
-WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 o-desktop
+WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 aurotrone-desktop
 ```
 
-For memory pressure, try `JSC_useJIT=false o-desktop`, which trades
-JavaScript speed for memory. For an AppImage, replace `o-desktop` with its
+For memory pressure, try `JSC_useJIT=false aurotrone-desktop`, which trades
+JavaScript speed for memory. For an AppImage, replace `aurotrone-desktop` with its
 path. For headless hosts, see [Raspberry Pi swap setup](/install/raspberry-pi#setup).
 
 ### Quick Chat
@@ -227,7 +227,7 @@ The CLI is the simplest option for a headless server or VPS:
 1. Install [Node 24.16.0+ on 24.x or Node 26.1.0+](/install/node) with a
    WAL-reset-safe linked SQLite library. Node 26 is recommended. For security,
    Node 24.24.0+ on 24.x or Node 26.15.1+ is strongly recommended.
-2. On npm 12 or npm 11.16+, run `npm i -g o@latest --allow-scripts=aurotrone`. On npm 11.15 and earlier, omit `--allow-scripts=aurotrone`.
+2. On npm 12 or npm 11.16+, run `npm i -g aurotrone@latest --allow-scripts=aurotrone`. On npm 11.15 and earlier, omit `--allow-scripts=aurotrone`.
 3. `aurotrone onboard --install-daemon`
 4. From your laptop: `ssh -N -L 18789:127.0.0.1:18789 <user>@<host>`
 5. Open `http://127.0.0.1:18789/` and authenticate with the configured shared
@@ -290,7 +290,7 @@ supervisor, such as rc.d. `aurotrone gateway status --deep` then reports
 updates.
 
 Write a unit by hand only for a custom setup. Minimal user-unit example
-(`~/.config/systemd/user/o-gateway[-<profile>].service`):
+(`~/.config/systemd/user/aurotrone-gateway[-<profile>].service`):
 
 ```ini
 [Unit]
@@ -301,7 +301,7 @@ StartLimitBurst=10
 StartLimitIntervalSec=300
 
 [Service]
-ExecStart=/usr/local/bin/o gateway --port 18789
+ExecStart=/usr/local/bin/aurotrone gateway --port 18789
 Restart=always
 RestartSec=5
 RestartPreventExitStatus=78
@@ -320,7 +320,7 @@ WantedBy=default.target
 Enable it:
 
 ```bash
-systemctl --user enable --now o-gateway[-<profile>].service
+systemctl --user enable --now aurotrone-gateway[-<profile>].service
 ```
 
 In custom units:
@@ -336,7 +336,7 @@ Host shutdown can cut the Gateway's five-minute drain short, because it also sto
 `user@<uid>.service` (Ubuntu 24.04 allows it five seconds). Doctor and Gateway
 status warn when that timeout is below 90 seconds. Check it with
 `systemctl show user@$(id -u).service -p TimeoutStopUSec`, and raise it in
-`/etc/systemd/system/user@<uid>.service.d/zz-o-stop-timeout.conf`:
+`/etc/systemd/system/user@<uid>.service.d/zz-aurotrone-stop-timeout.conf`:
 
 ```ini
 [Service]
@@ -388,7 +388,7 @@ missing, reboot or check enclosing slices for settings such as
 
 When memory runs out, Aurotrone makes its child processes the kernel's preferred
 victims so the Gateway survives. Commands, PTY shells, MCP stdio servers, local
-model and embedding services, O-launched browsers, and file and SQLite
+model and embedding services, Aurotrone-launched browsers, and file and SQLite
 helpers get `oom_score_adj` `1000`. Sandbox backends keep their own policy.
 
 To check a child, run `cat /proc/<child-pid>/oom_score_adj`. The adjustment is

@@ -44,7 +44,7 @@ import {
   normalizeProviderConfigForConfigDefaults,
 } from "./provider-policy.js";
 import type { ModelDefinitionConfig } from "./types.models.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 type ProviderPolicyDefaultsOptions = {
   env?: NodeJS.ProcessEnv;
@@ -124,7 +124,7 @@ export function resolveNormalizedProviderModelMaxTokens(params: {
     : Math.min(MISTRAL_UNKNOWN_MODEL_SAFE_MAX_TOKENS, params.contextWindow);
 }
 
-export function applyMessageDefaults(cfg: OConfig): OConfig {
+export function applyMessageDefaults(cfg: AurotroneConfig): AurotroneConfig {
   const messages = cfg.messages;
   if (
     messages?.ackReactionScope !== undefined &&
@@ -146,7 +146,7 @@ export function applyMessageDefaults(cfg: OConfig): OConfig {
   };
 }
 
-export function applySessionDefaults(cfg: OConfig): OConfig {
+export function applySessionDefaults(cfg: AurotroneConfig): AurotroneConfig {
   const session = cfg.session;
   if (!session || session.mainKey === undefined) {
     return cfg;
@@ -154,7 +154,7 @@ export function applySessionDefaults(cfg: OConfig): OConfig {
 
   const trimmed = session.mainKey.trim();
 
-  const next: OConfig = {
+  const next: AurotroneConfig = {
     ...cfg,
     session: { ...session, mainKey: "main" },
   };
@@ -230,9 +230,9 @@ function buildManifestCatalogModelLookup(
 }
 
 export function applyModelDefaults(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ProviderPolicyDefaultsOptions = {},
-): OConfig {
+): AurotroneConfig {
   const providerConfig = cfg.models?.providers;
   const nextProviders = { ...providerConfig };
   if (providerConfig) {
@@ -480,7 +480,7 @@ export function applyModelDefaults(
   };
 }
 
-export function applyAgentDefaults(cfg: OConfig): OConfig {
+export function applyAgentDefaults(cfg: AurotroneConfig): AurotroneConfig {
   const defaults = cfg.agents?.defaults;
   return {
     ...cfg,
@@ -502,7 +502,7 @@ export function applyAgentDefaults(cfg: OConfig): OConfig {
   };
 }
 
-export function hasAnthropicDefaultSignal(cfg: OConfig, env: NodeJS.ProcessEnv): boolean {
+export function hasAnthropicDefaultSignal(cfg: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
   if (env.ANTHROPIC_API_KEY?.trim() || env.ANTHROPIC_OAUTH_TOKEN?.trim()) {
     return true;
   }
@@ -524,9 +524,9 @@ export function hasAnthropicDefaultSignal(cfg: OConfig, env: NodeJS.ProcessEnv):
 }
 
 export function applyContextPruningDefaults(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ProviderPolicyDefaultsOptions = {},
-): OConfig {
+): AurotroneConfig {
   if (!cfg.agents?.defaults) {
     return cfg;
   }

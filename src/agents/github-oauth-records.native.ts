@@ -4,9 +4,9 @@ import {
   deleteHiddenGitHubSecretInDatabase,
   readHiddenGitHubSecretInDatabase,
 } from "../secrets/store/secret-store-hidden-github.kernel.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   githubDeviceRecordName,
   githubOAuthRecordName,
@@ -15,7 +15,7 @@ import {
 
 export function readGitHubDeviceAuthorizationRecordNative(requestId: string) {
   const name = githubDeviceRecordName(requestId);
-  const raw = withExistingOStateDatabaseReadOnly(({ db }) =>
+  const raw = withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
     readHiddenGitHubSecretInDatabase(db, name, Date.now()),
   );
   if (raw !== undefined) {
@@ -26,13 +26,13 @@ export function readGitHubDeviceAuthorizationRecordNative(requestId: string) {
 
 function remove(name: string) {
   try {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => deleteHiddenGitHubSecretInDatabase(db, name),
       undefined,
       { operationLabel: "secrets.store.delete-hidden-github" },
     );
   } finally {
-    publishSecretStoreChange(resolveOStateSqlitePath(), [name]);
+    publishSecretStoreChange(resolveAurotroneStateSqlitePath(), [name]);
   }
 }
 

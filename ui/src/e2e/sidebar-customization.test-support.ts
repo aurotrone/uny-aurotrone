@@ -67,7 +67,7 @@ export async function openSidebarCustomizationPage(
   const page = await context.newPage();
   await installMockGateway(page);
   await page.goto(`${suite.server.baseUrl}chat`);
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   await sidebar.waitFor();
   const pages = await openSidebarPages(page);
   for (const label of ["Dashboards", "Systems"]) {
@@ -82,7 +82,7 @@ export async function openSidebarCustomizationPage(
 }
 
 export async function openSidebarPages(page: Page): Promise<Locator> {
-  const sidebar = page.locator("o-app-sidebar:visible");
+  const sidebar = page.locator("aurotrone-app-sidebar:visible");
   const pages = sidebar.locator(".sidebar-pages-menu");
   const more = sidebar.locator("[data-rail-more]");
   if ((await more.getAttribute("aria-expanded")) !== "true") {
@@ -94,7 +94,7 @@ export async function openSidebarPages(page: Page): Promise<Locator> {
 
 export async function openSidebarPinMenu(page: Page, entry = "route:dashboards"): Promise<Locator> {
   const row = page
-    .locator("o-app-sidebar:visible")
+    .locator("aurotrone-app-sidebar:visible")
     .locator(`[data-sidebar-entry="${entry}"]`);
   await row.locator("a, button").first().click({ button: "right" });
   const menu = page.locator(".sidebar-rail-pin-menu");

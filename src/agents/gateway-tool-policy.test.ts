@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -35,7 +35,7 @@ import {
 } from "./tool-search.js";
 import { createPresenceTool } from "./tools/presence-tool.js";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   tools: { gatewayPolicy: { allow: ["sessions"], actions: { sessions: ["list"] } } },
 };
 
@@ -111,7 +111,7 @@ describe("required Gateway tool policy", () => {
   it.each(["search", "code-mode"] as const)(
     "keeps %s controls usable over only permitted targets",
     async (mode) => {
-      const currentConfig: OConfig = { tools: { ...config.tools, toolSearch: true } };
+      const currentConfig: AurotroneConfig = { tools: { ...config.tools, toolSearch: true } };
       setRuntimeConfigSnapshot(currentConfig);
       const ctx = { config: currentConfig, catalogRef: createToolSearchCatalogRef() };
       const source = actionTool();
@@ -233,7 +233,7 @@ describe("required Gateway tool policy", () => {
   });
 
   it("narrows the built-in presence tool action schema and enforces allowed actions", () => {
-    const presenceConfig: OConfig = {
+    const presenceConfig: AurotroneConfig = {
       tools: {
         gatewayPolicy: { allow: ["presence"], actions: { presence: ["list", "person"] } },
       },

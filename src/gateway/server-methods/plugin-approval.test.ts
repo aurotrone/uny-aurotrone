@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -451,7 +451,7 @@ describe("createPluginApprovalHandlers", () => {
     it("binds an initiating TUI as the least-privilege approval reviewer", async () => {
       const reviewerClient = createClient({
         connId: "conn-tui-reviewer",
-        clientId: "o-tui",
+        clientId: "aurotrone-tui",
         deviceId: "device-tui-reviewer",
         scopes: ["operator.approvals"],
       });

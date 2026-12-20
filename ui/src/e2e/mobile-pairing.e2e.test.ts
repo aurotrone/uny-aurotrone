@@ -4,7 +4,7 @@ import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@aurotrone/gateway-client/br
 import type { Page } from "playwright";
 import qrcode from "qrcode";
 import { beforeEach, expect, it } from "vitest";
-import type { OModalDialog } from "../components/modal-dialog.tsx";
+import type { AurotroneModalDialog } from "../components/modal-dialog.tsx";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -300,7 +300,7 @@ suite.define(() => {
         expect(dialogBox?.width).toBeLessThanOrEqual(390);
         await captureUiProof(page, "01-mobile-access-selection.png");
 
-        const helpDocumentUrl = "https://docs.o.ai/channels/pairing";
+        const helpDocumentUrl = "https://docs.aurotrone.ai/channels/pairing";
         const helpUrl = `${helpDocumentUrl}#pair-from-the-control-ui-recommended`;
         await page.context().route(helpDocumentUrl, (route) =>
           route.fulfill({
@@ -532,9 +532,9 @@ suite.define(() => {
                   admin: gatewaySnapshot.hello?.auth?.scopes?.includes("operator.admin") ?? false,
                   pairingOpen: overlay.devicePairSetupOpen,
                   pairingPhase: overlay.devicePairSetupLifecycle.phase,
-                  modalLayers: document.AurotroneModalLayers?.size ?? 0,
+                  modalLayers: document.openAuroModalLayers?.size ?? 0,
                   hosts: Array.from(
-                    document.querySelectorAll<OModalDialog>("o-modal-dialog"),
+                    document.querySelectorAll<AurotroneModalDialog>("aurotrone-modal-dialog"),
                     (host) => ({
                       open: host.open,
                       connected: host.isConnected,

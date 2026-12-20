@@ -4,8 +4,8 @@ import type { Duplex } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const resolveRequestClientIpMock = vi.fn();
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>()),
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
   resolveRequestClientIp: () => resolveRequestClientIpMock(),
 }));
 
@@ -47,8 +47,8 @@ vi.mock("../config.js", async (importOriginal) => ({
 }));
 
 const configState = vi.hoisted(() => ({ allowLegacyAuth: true }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => ({
     browser: { extensionRelay: { allowLegacyAuth: configState.allowLegacyAuth } },
   }),
@@ -107,13 +107,13 @@ function req(url = RELAY_PATH, headers: Record<string, string> = {}): IncomingMe
 
 function relayReq(token = TOKEN, headers: Record<string, string> = {}): IncomingMessage {
   return req(RELAY_PATH, {
-    "sec-websocket-protocol": `o-extension-relay, o-extension-token.${token}`,
+    "sec-websocket-protocol": `aurotrone-extension-relay, aurotrone-extension-token.${token}`,
     ...headers,
   });
 }
 
 function v2Req(url = RELAY_PATH): IncomingMessage {
-  return req(url, { "sec-websocket-protocol": "o-extension-relay.v2" });
+  return req(url, { "sec-websocket-protocol": "aurotrone-extension-relay.v2" });
 }
 
 function stateWithExtensionProfile() {
@@ -143,7 +143,7 @@ afterEach(() => {
 });
 
 async function mockSuccessfulUpgrade() {
-  const wsMod = await import("o/plugin-sdk/websocket-runtime");
+  const wsMod = await import("aurotrone/plugin-sdk/websocket-runtime");
   const ws = Object.assign(new EventEmitter(), {
     readyState: 1,
     close: vi.fn(),
@@ -252,7 +252,7 @@ describe("handleGatewayExtensionUpgrade", () => {
 
     const mixed = await upgrade(
       req("/browser/extension", {
-        "sec-websocket-protocol": `o-extension-relay.v2, o-extension-relay, o-extension-token.${TOKEN}`,
+        "sec-websocket-protocol": `aurotrone-extension-relay.v2, aurotrone-extension-relay, aurotrone-extension-token.${TOKEN}`,
       }),
     );
     expect(mixed.response).toContain("400");

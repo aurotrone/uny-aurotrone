@@ -72,7 +72,7 @@ suite.define(() => {
             },
           },
         );
-        await page.route("**/__o__/**", (route) => {
+        await page.route("**/__aurotrone__/**", (route) => {
           const asset = fixture.assets.get(new URL(route.request().url()).pathname);
           return asset ? route.fulfill(asset) : route.fallback();
         });
@@ -93,7 +93,7 @@ suite.define(() => {
         console.info(`Details proof: ${suite.artifactDir}`);
         expect(await details.getByText("Coding subsession", { exact: true }).count()).toBe(0);
         expect(await details.getByText("Research subsession", { exact: true }).count()).toBe(0);
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const parent = sidebar.locator(`[data-session-key="${sessionKey}"]`).first();
         const expand = parent.locator("button[aria-expanded]").first();
         if ((await expand.count()) && (await expand.getAttribute("aria-expanded")) === "false") {

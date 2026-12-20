@@ -117,7 +117,7 @@ type PreviewView = {
 };
 
 export const ChatHtmlPreview = defineSolidBridge<HtmlPreviewProps>(
-  "o-chat-html-preview",
+  "aurotrone-chat-html-preview",
   (props, host) => {
     const context = useApplication();
     const gateway = context && projectGateway(context.gateway);
@@ -458,14 +458,14 @@ export const ChatHtmlPreview = defineSolidBridge<HtmlPreviewProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-html-preview": ChatHtmlPreviewElement;
+    "aurotrone-chat-html-preview": ChatHtmlPreviewElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-html-preview": HTMLAttributes<ChatHtmlPreviewElement> & {
+      "aurotrone-chat-html-preview": HTMLAttributes<ChatHtmlPreviewElement> & {
         [Key in keyof HtmlPreviewProps as `prop:${Key}`]?: HtmlPreviewProps[Key];
       };
     }

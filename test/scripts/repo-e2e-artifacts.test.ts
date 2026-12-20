@@ -23,7 +23,7 @@ function transferThroughWorkflowHarness(
   let harness = workflowHarnesses.get(jobName);
   if (!harness) {
     const workflow = parse(
-      fs.readFileSync(".github/workflows/o-repo-e2e-reusable.yml", "utf8"),
+      fs.readFileSync(".github/workflows/aurotrone-repo-e2e-reusable.yml", "utf8"),
     );
     const checkout = workflow.jobs[jobName].steps.find(
       (step: { name?: string }) => step.name === "Checkout trusted artifact harness",
@@ -78,7 +78,7 @@ function fixture() {
     "dist/build-info.json": '{"buildId":"production-build"}\n',
     "extensions/demo/assets/.bundle.hash": "generated-hash\n",
     "extensions/demo/assets/runtime.js": "generated-runtime\n",
-    "extensions/demo/dist/o.plugin.json": JSON.stringify({
+    "extensions/demo/dist/aurotrone.plugin.json": JSON.stringify({
       controlUi: { entry: browserEntry },
     }),
     [`extensions/demo/${browserEntry}`]: "generated-browser\n",
@@ -96,7 +96,7 @@ function fixture() {
     aurotrone: {
       assetScripts: {
         build: "fixture-build",
-        buildOutputs: ["assets/.bundle.hash", "dist/o.plugin.json"],
+        buildOutputs: ["assets/.bundle.hash", "dist/aurotrone.plugin.json"],
       },
       build: { staticAssets: [{ source: asset, output: asset }] },
     },
@@ -159,7 +159,7 @@ describe("repo E2E artifact transfer", () => {
 
   it("reuses restored deployment assets without selecting a reduced UI inventory", () => {
     const workflow = parse(
-      fs.readFileSync(".github/workflows/o-repo-e2e-reusable.yml", "utf8"),
+      fs.readFileSync(".github/workflows/aurotrone-repo-e2e-reusable.yml", "utf8"),
     );
     const steps = workflow.jobs.test.steps;
     const runIndex = steps.findIndex(

@@ -9,7 +9,7 @@ import { loadReplySessionInitializationSnapshot } from "../../config/sessions/se
 import { buildSessionCreationStamp } from "../../config/sessions/session-entry-provenance.js";
 import { resolveSessionKey } from "../../config/sessions/session-key.js";
 import { DEFAULT_RESET_TRIGGERS, type SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isVitestRuntimeEnv } from "../../infra/env.js";
 import {
   isModelSelectionLocked,
@@ -39,15 +39,15 @@ function isSlowReplyTestAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
   );
 }
 
-export function withFullRuntimeReplyConfig<T extends OConfig>(config: T): T {
+export function withFullRuntimeReplyConfig<T extends AurotroneConfig>(config: T): T {
   return markReplyConfigRuntimeMode(config, "full");
 }
 
 export function resolveGetReplyConfig(params: {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   isFastTestEnv: boolean;
-  configOverride?: OConfig;
-}): OConfig {
+  configOverride?: AurotroneConfig;
+}): AurotroneConfig {
   const { configOverride } = params;
   if (configOverride == null) {
     return params.getRuntimeConfig();
@@ -60,11 +60,11 @@ export function resolveGetReplyConfig(params: {
       "Fast reply tests must pass with withFastReplyConfig()/markCompleteReplyConfig(); set AUROTRONE_ALLOW_SLOW_REPLY_TESTS=1 to opt out.",
     );
   }
-  return applyMergePatch(params.getRuntimeConfig(), configOverride) as OConfig;
+  return applyMergePatch(params.getRuntimeConfig(), configOverride) as AurotroneConfig;
 }
 
 export function shouldUseReplyFastTestRuntime(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   isFastTestEnv: boolean;
 }): boolean {
   return (
@@ -74,7 +74,7 @@ export function shouldUseReplyFastTestRuntime(params: {
 
 export async function initFastReplySessionState(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   commandAuthorized: boolean;
   workspaceDir: string;

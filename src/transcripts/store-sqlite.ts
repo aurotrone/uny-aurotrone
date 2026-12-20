@@ -9,7 +9,7 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import type {
   TranscriptSessionDescriptor,
   TranscriptSourceLocator,
@@ -17,15 +17,15 @@ import type {
 } from "./types.js";
 
 type MeetingTranscriptsDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "meeting_transcript_sessions" | "meeting_transcript_summaries" | "meeting_transcript_utterances"
 >;
 
 export type MeetingTranscriptSessionRow = Selectable<
-  OStateKyselyDatabase["meeting_transcript_sessions"]
+  AurotroneStateKyselyDatabase["meeting_transcript_sessions"]
 >;
 type MeetingTranscriptUtteranceRow = Selectable<
-  OStateKyselyDatabase["meeting_transcript_utterances"]
+  AurotroneStateKyselyDatabase["meeting_transcript_utterances"]
 >;
 
 export function meetingTranscriptDb(db: EngineConnection) {

@@ -125,7 +125,7 @@ allowlists, required binaries, and OS restrictions still apply.
 When selected skills exceed the delivery limit, supporting files are omitted with a
 notice. A skill whose instructions do not fit is reported as unavailable.
 
-Library data lives in `state/o.sqlite` and `skill-library/` in the state
+Library data lives in `state/aurotrone.sqlite` and `skill-library/` in the state
 directory. Do not edit it directly. Use the editor, the
 [Skills library CLI](/cli/skills#personal-skill-library), or the agent.
 
@@ -149,12 +149,12 @@ per-resource credentials.
 
 ## Plugins and skills
 
-Plugins ship skills by listing `skills` directories in `o.plugin.json`, with
+Plugins ship skills by listing `skills` directories in `aurotrone.plugin.json`, with
 paths relative to the plugin root. They load when the plugin is enabled, at the lowest
 precedence. If two plugins use the same skill name, the first plugin root wins. If
 plugin skills are missing, increase `skills.limits.maxSkillsLoadedPerSource`.
 
-Gate a plugin skill with `metadata.o.requires`. For multi-account channel
+Gate a plugin skill with `metadata.aurotrone.requires`. For multi-account channel
 plugins, gate on the channel subtree (for example, `channels.discord`), not a root
 token field. An eligible skill does not grant tool access. See
 [Plugins](/tools/plugin).
@@ -253,7 +253,7 @@ object or a YAML mapping.
 | `command-dispatch`         | no       | —       | `tool`: the slash command bypasses the model and calls a registered tool.                                      |
 | `command-tool`             | no       | —       | Tool to invoke when `command-dispatch: tool` is set.                                                           |
 | `command-arg-mode`         | no       | `raw`   | Tool dispatch forwards `{ command: "<raw args>", commandName: "<slash command>", skillName: "<skill name>" }`. |
-| `homepage`                 | no       | —       | URL shown as "Website" in the macOS Skills UI. Also accepted as `metadata.o.homepage`.                  |
+| `homepage`                 | no       | —       | URL shown as "Website" in the macOS Skills UI. Also accepted as `metadata.aurotrone.homepage`.                  |
 
 Use `{baseDir}` in the body to reference files in the skill directory, for example
 `{baseDir}/scripts/run.sh`.
@@ -337,7 +337,7 @@ metadata:
   brew-only installers are hidden; use a custom image or install the dependency yourself.
 - **Go:** requires Go 1.21 or newer. If `go` is missing, Aurotrone installs it with
   Homebrew, or with `apt-get` on Linux (as root or with passwordless `sudo`). Binaries go
-  to an O-managed bin directory, not your `GOBIN`.
+  to an Aurotrone-managed bin directory, not your `GOBIN`.
 - **Download:** `url` (required), `sha256` (optional 64-character hex digest), `archive`
   (`tar.gz` | `tar.bz2` | `zip`), `extract` (default: auto for archives),
   `stripComponents`, `targetDir` (default: `~/.aurotrone/tools/<skillKey>`). Downloads are

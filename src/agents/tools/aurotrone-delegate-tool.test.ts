@@ -10,7 +10,7 @@ import {
   setRuntimeConfigAppliedHash,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestHandler } from "../../gateway/server-methods/types.js";
 import { createContext } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { applySessionExecutionSettings } from "../../gateway/session-execution-settings.js";
@@ -29,7 +29,7 @@ import type { PreparedModelRuntimePluginGeneration } from "../prepared-model-run
 import { resolveStoredSessionPermissionPolicy } from "../tool-fs-policy.js";
 import * as callerScope from "./gateway-caller-context.js";
 import { callInProcessGatewayTool } from "./in-process-gateway.js";
-import { createODelegateToolsForRun as createTools } from "./o-delegate-tool.js";
+import { createAurotroneDelegateToolsForRun as createTools } from "./aurotrone-delegate-tool.js";
 
 // mock-isolation: Observe delegated Gateway calls without executing privileged Gateway operations.
 vi.mock("./in-process-gateway.js", () => ({ callInProcessGatewayTool: vi.fn() }));
@@ -60,7 +60,7 @@ beforeEach(() => {
   setRuntimeConfigAppliedHash(hashRuntimeConfigValue({}));
 });
 
-function committedSnapshot(config: OConfig) {
+function committedSnapshot(config: AurotroneConfig) {
   return createConfigFileSnapshot({
     path: "/synthetic/aurotrone.json",
     exists: true,
@@ -240,7 +240,7 @@ it("cancels a delegated Gateway wait while its handler remains unsettled", async
     await release.promise;
     respond(true, { reply: "Applied.", action: "none" });
   };
-  const context = createContext([["o.chat", "operator.admin", "system-agent", handler]]);
+  const context = createContext([["aurotrone.chat", "operator.admin", "system-agent", handler]]);
   const controller = new AbortController();
   const stopped = new Error("synthetic turn stopped");
   const pending = callerScope.withGatewayToolCallerIdentity(

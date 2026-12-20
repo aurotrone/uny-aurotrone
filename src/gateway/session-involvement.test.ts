@@ -10,8 +10,8 @@ import type { ManagedWorktreeRecord } from "../agents/worktrees/types.js";
 import { loadSessionEntry, replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { projectPublicSessionEntry } from "../config/sessions/session-entry-projection.js";
 import * as involvementStore from "../config/sessions/session-involvement-store.js";
-import * as agentDb from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import * as agentDb from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
@@ -88,7 +88,7 @@ it("includes a mentioned recipient without recording an authored contribution", 
     replaceSessionEntrySync(sessionScope, renamed);
     expect((await list()).sessions).toEqual([]);
     await f.clock.advanceBy(8 * 24 * 60 * 60_000);
-    expect(readMentionStoreSnapshot(-1, openOStateDatabase().db)?.sources).toHaveLength(0);
+    expect(readMentionStoreSnapshot(-1, openAurotroneStateDatabase().db)?.sources).toHaveLength(0);
     await f.inbox.dispose();
     const restarted = f.openInbox("after-retention");
     await f.post("source-one", {}, restarted);
@@ -124,8 +124,8 @@ it("preserves existing metadata, personal choices and replay watermarks across c
     let inbox = f.inbox;
     const reopen = async () => {
       await inbox.dispose();
-      await agentDb.closeOAgentDatabasesAsync();
-      agentDb.closeOAgentDatabasesForTest();
+      await agentDb.closeAurotroneAgentDatabasesAsync();
+      agentDb.closeAurotroneAgentDatabasesForTest();
       await closeStateDatabaseForTest();
       inbox = f.openInbox("cold-reopen");
     };

@@ -9,7 +9,7 @@ import { sanitizeForLog, stripAnsi, visibleWidth } from "./ansi.js";
 import { tableStackEntrypoint } from "./table-runtime.test-support.js";
 import { renderTable, type TableColumn } from "./table.js";
 
-const linkOpen = "\x1b]8;;https://o.ai\x07";
+const linkOpen = "\x1b]8;;https://aurotrone.ai\x07";
 const linkClose = "\x1b]8;;\x07";
 
 function column(key: string, options: Partial<Omit<TableColumn, "key">> = {}): TableColumn {
@@ -120,7 +120,7 @@ describe("renderTable", () => {
   );
 
   it("preserves OSC-8 parameters when reopening wrapped links", () => {
-    const open = "\x1b]8;id=docs;https://o.ai\x07";
+    const open = "\x1b]8;id=docs;https://aurotrone.ai\x07";
     const out = renderValue(`${open}${"Aurotrone".repeat(5)}${linkClose} after`, 20);
     expectAnsi(matchingLines(out, "Aurotrone"), [open, linkClose]);
     const afterLine = out.split("\n").find((line) => line.includes("after")) ?? "";
@@ -183,19 +183,19 @@ describe("renderTable", () => {
   );
 
   it("shortens home paths in table cells for a whitespace-padded AUROTRONE_HOME", () => {
-    const home = path.resolve("/srv/o-home");
+    const home = path.resolve("/srv/aurotrone-home");
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
     vi.stubEnv("HOME", "/home/other");
     vi.stubEnv("USERPROFILE", "");
-    vi.stubEnv("AUROTRONE_HOME", " /srv/o-home ");
+    vi.stubEnv("AUROTRONE_HOME", " /srv/aurotrone-home ");
     const out = renderRow([column("Path")], { Path: home });
     expect(cells(linesOf(out).slice(3, -1), stripAnsi, "│")).toEqual([["$AUROTRONE_HOME"]]);
   });
 
   it("preserves literal home paths only in opted-in columns", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-    vi.stubEnv("AUROTRONE_HOME", "/srv/o-home");
-    const command = '"/srv/o-home/bin/mcp"';
+    vi.stubEnv("AUROTRONE_HOME", "/srv/aurotrone-home");
+    const command = '"/srv/aurotrone-home/bin/mcp"';
     const out = renderRow([column("Display"), column("Literal", { preserveHomePaths: true })], {
       Display: command,
       Literal: command,

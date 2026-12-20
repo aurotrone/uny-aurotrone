@@ -11,10 +11,10 @@ import {
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { captureRuntimeConfigAsyncReader, getRuntimeConfigSnapshot } from "../io.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../legacy.default-agent-owner.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { updateSessionEntry } from "./session-accessor.entry-mutation.js";
 import { resolveSessionEntryFromStore } from "./session-accessor.entry.js";
@@ -58,7 +58,7 @@ import {
 import type { SessionEntry } from "./types.js";
 
 function resolveTranscriptTurnAgentId(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   scopeAgentId?: string;
   sessionKey: string;
   storePath?: string;
@@ -455,7 +455,7 @@ async function prepareTranscriptTurnTarget(
   scope: SessionTranscriptWriteScope & {
     sessionStore?: Record<string, SessionEntry>;
   },
-  config?: OConfig,
+  config?: AurotroneConfig,
   preparation: { deferRuntimeTarget?: boolean; reuseResidentEntry?: boolean } = {},
 ) {
   const sessionKey = scope.sessionKey?.trim();
@@ -516,7 +516,7 @@ async function prepareTranscriptTurnTarget(
       readRetainedSessionEntryFacts(
         {
           agentId: database.agentId,
-          path: database.path ?? resolveOAgentSqlitePath(database),
+          path: database.path ?? resolveAurotroneAgentSqlitePath(database),
         },
         { sessionKeys: [binding.sessionKey], projection: "full" },
       );

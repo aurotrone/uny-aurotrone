@@ -25,7 +25,7 @@ function createInventoryRepository() {
     execFileSync("git", [...gitOptions, ...args], { cwd: root, env, encoding: "utf8" }).trim();
   const write = (file: string, value: unknown) => writeJsonFile(path.join(root, file), value);
   const manifest = (dir: string, value: unknown) =>
-    write(`extensions/${dir}/o.plugin.json`, value);
+    write(`extensions/${dir}/aurotrone.plugin.json`, value);
   const commit = () => {
     git("add", ".");
     git("commit", "-qm", "fixture");
@@ -123,15 +123,15 @@ it("rejects duplicate IDs, malformed JSON and unavailable or non-commit identiti
   manifest("source", { id: "core" });
   commit();
   expect(() => read()).toThrow("duplicate manifest ids: core");
-  fs.writeFileSync(path.join(root, "extensions/source/o.plugin.json"), "{");
+  fs.writeFileSync(path.join(root, "extensions/source/aurotrone.plugin.json"), "{");
   commit();
   expect(() => read()).toThrow(SyntaxError);
 });
 
 it("rejects non-regular metadata instead of following its working-tree target", () => {
   const { git, read } = createInventoryRepository();
-  const oid = git("rev-parse", "HEAD:extensions/core/o.plugin.json");
-  git("update-index", "--cacheinfo", `120000,${oid},extensions/core/o.plugin.json`);
+  const oid = git("rev-parse", "HEAD:extensions/core/aurotrone.plugin.json");
+  git("update-index", "--cacheinfo", `120000,${oid},extensions/core/aurotrone.plugin.json`);
   git("commit", "-qm", "non-regular metadata");
   expect(() => read()).toThrow("regular Git blob");
 });
@@ -275,7 +275,7 @@ it("skips reference pages for plugins with a hand-written plugin page", () => {
 
   fs.writeFileSync(
     page("reference/external.md"),
-    "<!-- o-plugin-reference:manual-start -->\nAuthored\n<!-- o-plugin-reference:manual-end -->\n",
+    "<!-- aurotrone-plugin-reference:manual-start -->\nAuthored\n<!-- aurotrone-plugin-reference:manual-end -->\n",
   );
   const manual = run("--write");
   expect(manual.status).toBe(1);
